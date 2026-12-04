@@ -181,6 +181,22 @@ describe("TC-global-launch-023 무료 결과·궁합은 접속 나라와 상관�
       const html = await renderOk(`${country} 결과 페이지`, () => resultPageElement({ locale: "en", country, id: created.resultId }));
       sharedHtml.push(found(freeResultWithoutOffer(html), `${country} 무료 결과 구획`));
     }
+    // PROBE-TASK-27 (커밋하지 않는다)
+    {
+      const tagsOf = (html: string) => html.match(/<[^/][^>]*>/g) ?? [];
+      const de = tagsOf(sharedHtml[0] ?? "");
+      const us = tagsOf(sharedHtml[3] ?? "");
+      console.log(`PROBE 태그 수 DE ${de.length} US ${us.length} · 길이 ${sharedHtml.map((s) => s.length).join(",")}`);
+      de.forEach((tag, index) => {
+        if (tag !== us[index]) console.log(`PROBE #${index}\n  DE: ${tag}\n  US: ${us[index]}`);
+      });
+      const textOf = (html: string) => html.replace(/<[^>]*>/g, "");
+      console.log(`PROBE 글 같음: ${new Set(sharedHtml.map(textOf)).size === 1}`);
+      for (const [index, html] of sharedHtml.entries()) {
+        const layouts = (html.match(/<[^>]*data-result-layout[^>]*>/g) ?? []).join(" | ");
+        console.log(`PROBE ${COUNTRIES[index]} layout 태그: ${layouts}`);
+      }
+    }
     expect(new Set(sharedHtml).size, "한 결과를 네 나라에서 연 무료 결과 구획의 종류 수").toBe(1);
 
     const separateHtml: string[] = [];
