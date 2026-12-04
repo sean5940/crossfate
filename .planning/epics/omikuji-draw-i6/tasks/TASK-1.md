@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-21
 last-reviewed: 2026-11-21
-status: todo
+status: done
 epic-key: omikuji-draw-i6
 task-id: TASK-1
 deps: [TASK-0m]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-omikuji-draw-i6-TASK-1-b41b0c5acdcd
 ---
 
 # TASK-1: 저장 영역을 부모 간격·음수 여백 없이 「버튼 → 저장 상태 문단 → 저장 안내」 순으로 고치고 간격 측정 스크립트를 완성하며, 소리·수묵화·이벤트 코드는 바꾸지 않고 시험·서명이 지키는지 확인한다

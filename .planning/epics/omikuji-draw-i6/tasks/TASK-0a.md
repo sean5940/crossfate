@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-21
 last-reviewed: 2026-11-21
-status: blocked
+status: done
 epic-key: omikuji-draw-i6
 task-id: TASK-0a
 deps: []
@@ -18,6 +18,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-omikuji-draw-i6-TASK-0a-1ac834180574
 ---
 
 # TASK-0a: ADR-0048 6절 새 심볼을 두되 함께 쓰는 값(`uxKeyI6`·`save-gap.ts` 상수와 여백 함수)은 실제로 채우고 측정 판정 함수는 스텁으로 두며, ADR N절 확인 항목 여섯을 Source 에서 확인해 적는다

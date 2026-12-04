@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-21
 last-reviewed: 2026-11-21
-status: todo
+status: done
 epic-key: omikuji-draw-i6
 task-id: TASK-0d
 deps: [TASK-0a]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-omikuji-draw-i6-TASK-0d-bedfd9d93320
 ---
 
 # TASK-0d: 테스트 계획의 자동 TC 여덟(001~008)을 인수 테스트로 쓰고 시험 환경을 확인하는 env 시험을 둔다
