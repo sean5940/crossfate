@@ -121,17 +121,19 @@ export async function seedPeriodRowsThroughStore(store: PurchaseStore, rows: rea
       amount: row.amount,
       startedAt: row.paymentConfirmedAt ?? PENDING_STARTED_AT,
     });
-    const found = await store.findPeriodPurchase(query);
-    if (created.status !== "created" || found === null || found.id !== created.purchase.id) {
-      throw new Error(
+    const notStored = (readBack: string) =>
+      new Error(
         `저장소가 기간 행을 저장하지 않았다: ${label}. 기간 행 저장은 구매 저장소 구현(TASK-3)이 채운 뒤에 seed 할 수 있다 ` +
-          `(만들기 결과 ${created.status}, 다시 읽기 ${found === null ? "없음" : found.id})`,
+          `(만들기 결과 ${created.status}, 다시 읽기 ${readBack})`,
       );
-    }
+    const stored = created.status === "created" ? await store.findById(created.purchase.id) : null;
+    if (created.status !== "created" || stored === null) throw notStored(stored === null ? "없음" : stored.id);
     const id = created.purchase.id;
     if (row.paymentConfirmedAt !== null) {
       const settled = await store.settlePeriodPurchase({ purchaseId: id, paymentKey: row.paymentKey, paidAt: row.paymentConfirmedAt });
       if (!settled.settled) throw new Error(`결제 확인 처리가 되지 않았다: ${label}`);
+      const found = await store.findPeriodPurchase(query);
+      if (found === null || found.id !== id) throw notStored(found === null ? "없음" : found.id);
     }
     if (row.openedAt !== null) {
       const opened = await store.markOpened(id, row.openedAt);
