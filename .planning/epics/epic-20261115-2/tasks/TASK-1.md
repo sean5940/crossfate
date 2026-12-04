@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: done
 epic-key: epic-20261115-2
 task-id: TASK-1
 deps: [TASK-0m]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261115-2-TASK-1-211bfa16c241
 ---
 
 # TASK-1: 공유·초대 버튼이 내보내는 링크에 수단·자리별 출처 표지를 붙인다

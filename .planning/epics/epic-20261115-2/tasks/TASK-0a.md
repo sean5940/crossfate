@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: done
 epic-key: epic-20261115-2
 task-id: TASK-0a
 deps: []
@@ -17,6 +17,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261115-2-TASK-0a-0180ad7d88b0
 ---
 
 # TASK-0a: ADR-0034 6절 모듈을 스텁으로 두고 시험 도움 모듈 둘과 UX Key 여덟을 더하며 Source 확인 결과를 대응표로 남긴다

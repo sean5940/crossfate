@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: done
 epic-key: epic-20261115-2
 task-id: TASK-2
 deps: [TASK-0m]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261115-2-TASK-2-e72c298ac882
 ---
 
 # TASK-2: Worker 가 외부 문서 요청마다 착지 한 건을 Analytics Engine 에 쓰고 연기 테스트가 착지 제외 표지를 실으며 보고 스크립트와 배포 체크리스트를 둔다

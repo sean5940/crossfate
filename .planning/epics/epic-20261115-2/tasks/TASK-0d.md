@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: done
 epic-key: epic-20261115-2
 task-id: TASK-0d
 deps: [TASK-0a]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261115-2-TASK-0d-80b2a8ee451f
 ---
 
 # TASK-0d: 인수 테스트 TC 열넷과 공유 기준 주소 골든을 쓰고 앞 에픽 인수 TC 둘의 기대값을 표지 꼴로 고치며 시험 실행 환경을 환경 시험으로 확인한다
@@ -59,3 +60,9 @@ superseded-by: null
 - TC 원문은 `context/TASK-1.md` 5절(001~007)과 `context/TASK-2.md` 6절(008~014)이다. TC 문장이나 오라클을 task 글로 바꾸지 않는다. 문장대로 쓸 수 없으면 `spec_gap` 으로 멈춘다.
 - 카카오: Source 의 궁합 보내기 상자는 `Kakao.Share.sendScrap({ requestUrl })` 를 부른다. TC-003 의 「카드·버튼의 모든 링크」 는 `captureOutgoingShares` 가 모은 `urls` 로 읽는다(`sendScrap` 이면 `requestUrl` 하나).
 - 남은 위험: TC-014 3의 소스 글 검사는 `scripts/smoke.mjs` 하나만 본다. 연기 테스트가 다른 파일에서 문맥을 만들게 바뀌면 이 검사가 그것을 보지 못한다.
+
+### blocked 사유 (2026-11-15)
+
+멈춘 이유: 인수 테스트가 assertion 실패로만 red 가 아니거나 테스트가 없는 TC 가 있거나 --exclude-tags acceptance 실행이 green 이 아니다 (`red_first_missing`)
+재개 조건: 인수 테스트를 assertion 실패로 red 가 되게 고치고 나머지 테스트를 green 으로 맞춘 뒤 todo 로 되돌린다
+근거: PR #593 · head ab1ec03 · tests: {"counts": {"TC-epic-20261104-029": 1, "TC-epic-20261115-2-001": 1, "TC-epic-20261115-2-002": 1, "TC-epic-20261115-2-003": 1, "TC-epic-20261115-2-004": 1, "TC-epic-20261115-2-005": 1, "TC-epic-20261115-2-006": 1, "TC-epic-20261115-2-007": 1, "TC-epic-20261115-2-008": 9, "TC-epic-20261115-2-009": 3, "TC-epic-20261115-2-010": 2, "TC-epic-20261115-2-011": 4, "TC-epic-20261115-2-012": 2, "TC-epic-2026… · 검증: sdlc_task_verify (2026-11-15)
