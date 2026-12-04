@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: done
 epic-key: epic-20261104
 task-id: TASK-28
 deps: [TASK-0m]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: .planning/epics/epic-20261104/tasks/TASK-24.md
 superseded-by: null
+evidence: verify-epic-20261104-TASK-28-6ee0b2dbb310
 ---
 
 # TASK-28: 홈 카드 파일의 raw_color·ai_tell_hex 판정 TC-039 를 baseline green 인수 테스트로 쓴다

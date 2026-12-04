@@ -88,6 +88,7 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify epic-20261104   # 어긋�
 | [TASK-26](./TASK-26.md) | TC-001 이 「이 결과 지우기」 를 새 Key 03.delete_result 로 찾고 거짓 통과 방지 단언을 더하게 인수 시험을 고친다 | todo | TASK-0m | 4 |
 | [TASK-27](./TASK-27.md) | 결과 화면의 「이 결과 지우기」 조작에 Key ux.epic_20261104.03.delete_result 를 단다 | todo | TASK-0m, TASK-26 | 4 |
 | [TASK-28](./TASK-28.md) | 홈 카드 파일의 raw_color·ai_tell_hex 판정 TC-039 를 baseline green 인수 테스트로 쓴다 | todo | TASK-0m | 3 |
+| [TASK-29](./TASK-29.md) | TASK-6 을 막은 시험 고치기(시험 수정) | todo | _N/A_ | 3 |
 
 ## 3. 실행 순서
 

@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-12
 last-reviewed: 2026-11-12
-status: todo
+status: done
 epic-key: epic-20261104
 task-id: TASK-6
 deps: [TASK-0m, TASK-1, TASK-2, TASK-3, TASK-4, TASK-5]
@@ -23,6 +23,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261104-TASK-6-c928846682b4-r2
 ---
 
 # TASK-6: 모든 화면을 잇는 통합 흐름으로 남은 합니다체·83건 문장을 닫고 이벤트 묶음·GA4 차단 동작을 확인하며 불러오는 중 표시, 대비·첫 화면 검사 스크립트, 배포 체크리스트를 둔다
@@ -102,3 +103,36 @@ QA 시험 수정 task TASK-18 PR #506 가 에픽 브랜치에 머지됐다. 하�
 고칠 결함: S5 기기 서명 fail: TC-epic-20261104-034 (SGN-epic-20261104-06), S5 기기 서명 fail: TC-epic-20261104-047 (SGN-epic-20261104-08)
 고칠 것: 실패 TC TC-epic-20261104-034, TC-epic-20261104-047 가 통과하도록 구현을 고친다. 인수 테스트와 테스트 실행 환경은 잠금 대상이라 고치지 않는다
 근거: 상태 디렉토리 `stages/<epic>/S5.back-edge.json` · sha256 앞 12자 14f1eb436ce3
+
+### S5 되돌림 3회차 (2026-11-15)
+
+다시 연 이유: S5 가 이 task 의 TC 로 결함을 재현했다. L0 가 done 에서 todo 로 다시 열었다
+고칠 결함: S5 기기 서명 fail: TC-epic-20261104-047 (SGN-epic-20261104-09)
+고칠 것: 실패 TC TC-epic-20261104-047 가 통과하도록 구현을 고친다. 인수 테스트와 테스트 실행 환경은 잠금 대상이라 고치지 않는다
+근거: 상태 디렉토리 `stages/<epic>/S5.back-edge.json` · sha256 앞 12자 778ca245cd21
+
+### blocked 사유 (2026-11-15)
+
+멈춘 이유: 이 task 의 TC 실행 수가 진입 웨이브에서 얼린 TC 별 테스트 수(잠금 기록 tc_counts)와 다르거나 skip 이 있거나 red 다 (`tc_mismatch`)
+재개 조건: TC 이름 앞머리·skip·실패를 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #540 · head 7c34fd7 · tests: {"red": ["TC-epic-20261104-043"]} · {"assigned": ["TC-epic-20261104-030", "TC-epic-20261104-031", "TC-epic-20261104-043", "TC-epic-20261104-044", "TC-epic-20261104-045", "TC-epic-20261104-046"], "counts": {"TC-epic-20261104-001": {"run": 1, "skipped": 0}, "TC-epic-20261104-002": {"run": 1, "skipped": 0}, "TC-epic-20261104-004": {"run": 1, "skipped": 0}, "TC-epic-20261104-005": {"run": 1, "skipped": 0}, "TC-epic-20261104-006": {"run"… · 검증: sdlc_task_verify (2026-11-15)
+
+### base 충돌 되돌림 (2026-11-15)
+
+무슨 일: 워커 뒤 검증 에서 PR 가지가 epic root 와 충돌했다. 막지 않고 task 를 todo 로 되돌렸다
+다음: 다음 워커 기동 때 하네스가 병합 중 worktree 를 준비하고 그 task 를 집은 워커가 충돌을 푼다
+근거: PR #540 · head b2968b8 · base epic/epic-20261104 · 검증: sdlc_task_verify (2026-11-15)
+
+### blocked 사유 (2026-11-15)
+
+멈춘 이유: 구현은 끝났는데 QA 소유 시험이 낡았거나 테스트 계획과 다르거나 ADR 대로 바꾼 이름을 아직 써서 그 시험을 고쳐야 통과한다(워커가 밝혔거나 검증이 래칫 red 를 그렇게 다시 읽었다) (`needs_test_fix`)
+재개 조건: QA 시험 수정 task 가 원 task PR 가지에서 시험을 고쳐 그 가지에 머지하면 하네스가 in_progress 로 돌리고 고아 복구가 다시 검증한다(pipeline.yaml test_fix: auto). 꺼져 있었으면 `sdlc model-config-set test_fix auto` 로 켠 뒤 `sdlc model-task-unblock <epic> <task>` 를 부르면 미룬 요청으로 시험 수정 task 를 연다
+근거: PR #540 · head d846e9e · tests: {"ratchet_red": ["TC-epic-20261104-036"], "ratchet_red_files": ["integration_test/acceptance/epic-20261104/task3-pastel.test.ts"]} · {"assigned": ["TC-epic-20261104-030", "TC-epic-20261104-031", "TC-epic-20261104-043", "TC-epic-20261104-044", "TC-epic-20261104-045", "TC-epic-20261104-046"], "counts": {"TC-epic-20261104-001": {"run": 1, "skipped": 0}, "TC-epic-20261104-002": {"run": 1, "skipped": 0}, "TC-epic-20261104-004": {"run": 1, "skipped": 0}, "TC-epic-20261104-005": {"run": 1, "skipped": 0}, "TC-epic-20261104-006": {"run"… · 검증: sdlc_task_verify (2026-11-15)
+
+### 시험 수정 요청 (2026-11-15)
+
+QA 시험 수정 task TASK-29 를 만들었다. 대상: `integration_test/acceptance/epic-20261104/task3-pastel.test.ts`. 그 PR 은 이 task PR 가지 `feat/epic-20261104-TASK-6-r3` 로 올라간다. 머지되면 하네스가 이 task 를 in_progress 로 돌리고 고아 복구가 다시 검증한다.
+
+### 시험 수정 머지 (2026-11-15, TASK-29)
+
+QA 시험 수정 task TASK-29 PR #544 가 에픽 브랜치에 머지됐다. 하네스가 이 task 를 in_progress 로 돌렸고 고아 복구가 에픽 브랜치를 이 PR 에 합친 뒤 구현 문서에 결정 기록 줄을 더하고 다시 검증한다.

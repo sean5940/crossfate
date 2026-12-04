@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: done
 epic-key: epic-20261104
 task-id: TASK-26
 deps: [TASK-0m]
@@ -20,6 +20,7 @@ related:
   - .planning/epics/epic-20261104/tasks/TASK-27.md
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261104-TASK-26-9a6695046a9e
 ---
 
 # TASK-26: TC-001 이 「이 결과 지우기」 를 새 Key 03.delete_result 로 찾고 거짓 통과 방지 단언을 더하게 인수 시험을 고친다

@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-14
 last-reviewed: 2026-11-14
-status: blocked
+status: done
 epic-key: epic-20261104
 task-id: TASK-21
 deps: [TASK-0m]
@@ -22,6 +22,7 @@ related:
   - .planning/epics/epic-20261104/tasks/TASK-23.md
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261104-TASK-21-4ad88b2f6899
 ---
 
 # TASK-21: 결제 미리보기 카드 투명도 가드 TC-049 와 앞 에픽 시험 묶음 자식 실행 TC-034 를 인수 테스트로 쓰고 골든 prior-acceptance-inventory.json 을 뽑는다
@@ -64,3 +65,9 @@ superseded-by: null
 멈춘 이유: 인수 테스트가 assertion 실패로만 red 가 아니거나 테스트가 없는 TC 가 있거나 --exclude-tags acceptance 실행이 green 이 아니다 (`red_first_missing`)
 재개 조건: 인수 테스트를 assertion 실패로 red 가 되게 고치고 나머지 테스트를 green 으로 맞춘 뒤 todo 로 되돌린다
 근거: PR #528 · head e5e354f · tests: {"counts": {"TC-epic-20261104-034": 1, "TC-epic-20261104-049": 2}, "exclude_green": true, "exclude_run": 4012, "load_errors": [], "mode": "red_first", "preserved": ["TC-epic-20261104-034"], "tcs": {"TC-epic-20261104-034": "green", "TC-epic-20261104-049": "exception_red"}, "test_kinds": {"TC-epic-20261104-034": {"앞 에픽 시험 묶음 TC-epic-20261104-034 앞 에픽 인수 시험 묶음·smoke·결과 문장 골든 시험이 새 판에서 실패 0 이고 골든의 TC … · 검증: sdlc_task_verify (2026-11-14)
+
+### blocked 사유 (2026-11-15)
+
+멈춘 이유: 인수 테스트가 assertion 실패로만 red 가 아니거나 테스트가 없는 TC 가 있거나 --exclude-tags acceptance 실행이 green 이 아니다 (`red_first_missing`)
+재개 조건: 인수 테스트를 assertion 실패로 red 가 되게 고치고 나머지 테스트를 green 으로 맞춘 뒤 todo 로 되돌린다
+근거: PR #528 · head 7c08330 · tests: {"counts": {"TC-epic-20261104-034": 1, "TC-epic-20261104-049": 2}, "exclude_green": true, "exclude_run": 4014, "load_errors": [], "mode": "red_first", "tcs": {"TC-epic-20261104-034": "assertion_red", "TC-epic-20261104-049": "green"}, "test_kinds": {"TC-epic-20261104-034": {"앞 에픽 시험 묶음 TC-epic-20261104-034 앞 에픽 인수 시험 묶음·smoke·결과 문장 골든 시험이 새 판에서 실패 0 이고 골든의 TC 를 모두 통과한다": "assertion_red"}, "TC-epic-… · 검증: sdlc_task_verify (2026-11-15)

@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-14
 last-reviewed: 2026-11-14
-status: todo
+status: done
 epic-key: epic-20261104
 task-id: TASK-23
 deps: [TASK-0m, TASK-21]
@@ -22,6 +22,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261104-TASK-23-d6687c97c46c-r1
 ---
 
 # TASK-23: 결과 공유 상자의 보조 버튼 「공유」 글자를 gold 에서 gold-soft 로 바꾼다
@@ -55,3 +56,10 @@ superseded-by: null
 - stack_references: ~/.ai-config/stacks/nextjs/*.md, ~/.ai-config/references/ui-quality.md
 - 버튼 글자색을 클래스 값으로 단언하는 시험은 두지 않는다(디자인 상수 단언). 실제 대비는 S5 의 TC-epic-20261104-047 이 「측정 범위 확인」 ① 로 잰다. 화면 batch 를 끝낼 때 결과 화면을 375·1280 폭으로 찍어 PR 본문에 붙이고, 개발 서버에서 `apps/web/scripts/qa/contrast-audit.ts` 를 돌릴 수 있으면 결과 화면 결과를 함께 적는다.
 - 남은 위험: TASK-1 PR #520 이 같은 파일을 고쳤다면 base 충돌이 난다. 하네스 base 충돌 되돌림 경로가 다룬다.
+
+### S5 되돌림 3회차 (2026-11-15)
+
+다시 연 이유: S5 가 이 task 의 TC 로 결함을 재현했다. L0 가 done 에서 todo 로 다시 열었다
+고칠 결함: S5 기기 서명 fail: TC-epic-20261104-047 (SGN-epic-20261104-09)
+고칠 것: 실패 TC TC-epic-20261104-047 가 통과하도록 구현을 고친다. 인수 테스트와 테스트 실행 환경은 잠금 대상이라 고치지 않는다
+근거: 상태 디렉토리 `stages/<epic>/S5.back-edge.json` · sha256 앞 12자 778ca245cd21

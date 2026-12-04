@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: done
 epic-key: epic-20261104
 task-id: TASK-27
 deps: [TASK-0m, TASK-26]
@@ -23,6 +23,7 @@ related:
   - .planning/epics/epic-20261104/tasks/TASK-26.md
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261104-TASK-27-7b99525407e0
 ---
 
 # TASK-27: 결과 화면의 「이 결과 지우기」 조작에 Key ux.epic_20261104.03.delete_result 를 단다

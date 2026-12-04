@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-14
 last-reviewed: 2026-11-14
-status: todo
+status: done
 epic-key: epic-20261104
 task-id: TASK-22
 deps: [TASK-0m, TASK-1, TASK-21]
@@ -22,6 +22,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261104-TASK-22-ac89371904de-r1
 ---
 
 # TASK-22: 결제 미리보기 카드 안 글을 card 위 불투명 text·muted 로 그리고 색 투명도 클래스를 걷는다
@@ -57,3 +58,10 @@ superseded-by: null
 - stack_references: ~/.ai-config/stacks/nextjs/*.md, ~/.ai-config/references/ui-quality.md
 - 실제 대비 값은 jsdom 이 내지 못한다. 화면 batch 를 끝낼 때 `ui-quality.md` 5절 순서로 결제 화면 두 상품을 375·1280 폭으로 찍어 PR 본문에 붙이고, 개발 서버에서 `apps/web/scripts/qa/contrast-audit.ts` 를 돌릴 수 있으면 결제 두 화면의 결과를 함께 적는다. 판정은 S5 의 TC-epic-20261104-047 서명이다.
 - 남은 위험: `plain` 거짓 갈래(산 리포트)의 글자색이 바뀌어 result-expectation-gap·seo-geo-aeo 의 렌더 골든이 깨질 수 있다. 2절 스냅숏 규칙으로 다룬다.
+
+### S5 되돌림 3회차 (2026-11-15)
+
+다시 연 이유: S5 가 이 task 의 TC 로 결함을 재현했다. L0 가 done 에서 todo 로 다시 열었다
+고칠 결함: S5 기기 서명 fail: TC-epic-20261104-047 (SGN-epic-20261104-09)
+고칠 것: 실패 TC TC-epic-20261104-047 가 통과하도록 구현을 고친다. 인수 테스트와 테스트 실행 환경은 잠금 대상이라 고치지 않는다
+근거: 상태 디렉토리 `stages/<epic>/S5.back-edge.json` · sha256 앞 12자 778ca245cd21
