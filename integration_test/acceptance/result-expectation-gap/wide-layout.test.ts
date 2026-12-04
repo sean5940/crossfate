@@ -12,9 +12,9 @@
  * 폭 390·1280 렌더는 `vi.stubGlobal` 로 `innerWidth`·`matchMedia` 만 바꾸고 렌더마다 되돌린다(ADR-0020 7절).
  * 영어 문맥은 이 에픽 지원 모듈의 `@/i18n/config` 대체로 켠다. 환경 값 대입은 쓰지 않는다.
  *
- * CR 대기: 테스트 계획 TC-036 은 모든 경우에서 운세 요약이 결과 본문의 첫 요소 자식이라고 본다.
- * epic-20261104 는 유형 덩어리를 맨 앞으로 옮겼다(AC-epic-20261104-001 · Product decisions/adr/0029 2.1 `RESULT_BODY_CHILD_ORDER`).
- * 첫 요소 자식은 유형 덩어리로 보고 운세 요약은 그 바로 뒤로 본다. page-order TC-001 이 같은 규칙을 쓴다.
+ * 결과 본문 직계 자식의 순서 줄은 기대 순서를 시험에 다시 적지 않고 `RESULT_BODY_CHILD_ORDER` 를 import 해 읽는다
+ * (AC-result-expectation-gap-2-001 · ADR-0054 2.1·2.6). 그 렌더에 없는 유료 안내 자리는 상수 목록에서 걸러 낸다.
+ * page-order TC-001 이 같은 규칙을 쓴다.
  */
 
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
@@ -156,6 +156,10 @@ describe("폭 1024 이상 배치 마크업 계약", () => {
     const layoutModule = await import("@/components/result-layout/layout");
     const { RESULT_BODY_CHUNK_ELEMENTS } = await import("@/components/result-layout/ux-key");
     const chunkKeys: readonly string[] = RESULT_BODY_CHUNK_ELEMENTS;
+    // 순서 줄의 기대값은 상수 앞 넷(본문 덩어리 순서)에서 읽는다(AC-result-expectation-gap-2-001, ADR-0054 2.6).
+    const { RESULT_BODY_CHILD_ORDER } = await import("@/server/result-view/assemble");
+    const bodyOrder: readonly string[] = RESULT_BODY_CHILD_ORDER.slice(0, 4);
+    expect(bodyOrder.includes(uxKey("01.fortune_summary")), "RESULT_BODY_CHILD_ORDER 에 운세 요약이 있다").toBe(true);
 
     // 상수
     expect(layoutModule.RESULT_WIDE_BREAKPOINT_PX, "RESULT_WIDE_BREAKPOINT_PX").toBe(1024);
@@ -263,16 +267,19 @@ describe("폭 1024 이상 배치 마크업 계약", () => {
           const keys = children.map((child) => child.getAttribute("data-ux-key") ?? "");
           expect.soft(keys.filter((key) => key === "").length, `${label} data-ux-key 없는 직계 자식 수`).toBe(0);
           expect.soft(keys.filter((key, index) => keys.indexOf(key) !== index), `${label} 두 번 이상 나온 직계 자식 Key`).toEqual([]);
-          expect.soft(body?.firstElementChild?.getAttribute("data-ux-key") ?? null, `${label} 결과 본문 첫 요소 자식 Key`).toBe(uxKey("01.type_block"));
+          // 이 렌더의 기대 순서: 상수 앞 넷에서 없는 유료 안내 자리를 걸러 낸다(AC-result-expectation-gap-2-001).
+          const order = bodyOrder.filter((key) => hasSlot || key !== uxKey("01.paid_slot"));
+          const keyBefore = (key: string) => order[order.indexOf(key) - 1] ?? null;
+          expect.soft(body?.firstElementChild?.getAttribute("data-ux-key") ?? null, `${label} 결과 본문 첫 요소 자식 Key`).toBe(order[0]);
           const summaries = findAllByKey(document, uxKey("01.fortune_summary"));
           expect.soft(summaries.length, `${label} 의 01.fortune_summary 수`).toBe(1);
           const summary = summaries[0] ?? null;
-          expect.soft(summary !== null && summary.previousElementSibling === (body?.firstElementChild ?? null), `${label} 운세 요약이 첫 요소 자식 바로 뒤인지`).toBe(true);
+          expect.soft(summary?.previousElementSibling?.getAttribute("data-ux-key") ?? null, `${label} 운세 요약 바로 앞 요소 형제 Key`).toBe(keyBefore(uxKey("01.fortune_summary")));
           const slots = findAllByKey(document, uxKey("01.paid_slot"));
           expect.soft(slots.length, `${label} 의 01.paid_slot 수`).toBe(hasSlot ? 1 : 0);
           const slot = slots[0] ?? null;
           if (hasSlot && slot !== null) {
-            expect.soft(summary?.nextElementSibling === slot, `${label} 01.paid_slot 이 운세 요약의 다음 요소 형제인지`).toBe(true);
+            expect.soft(slot.previousElementSibling?.getAttribute("data-ux-key") ?? null, `${label} 01.paid_slot 바로 앞 요소 형제 Key`).toBe(keyBefore(uxKey("01.paid_slot")));
             expect.soft(isHidden(slot), `${label} 01.paid_slot 의 조상에 hidden 이 있는지`).toBe(false);
           }
           expect.soft(keys.filter((key) => chunkKeys.includes(key)).length, `${label} 덩어리 Key 직계 자식 수`).toBe(hasSlot ? 4 : 3);

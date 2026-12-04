@@ -158,12 +158,19 @@ describe("결과 화면 덩어리 순서와 머리", () => {
 
         const afterKey = browser === "creator" ? REACTION_LIST_KEY : TIMING_BLOCK_KEY;
         const byUxKey = (key: string) => () => allByKey(document, key);
+        // 결과 본문 안 요소의 순서 몫은 시험에 다시 적지 않고 `RESULT_BODY_CHILD_ORDER` 앞 넷에서 읽는다
+        // (AC-result-expectation-gap-2-001, ADR-0054 2.1·2.6). 유료 안내 자리는 그 안의 안내 카드로, 접힌 구획 목록은 첫 묶음 소제목으로 본다.
+        // 머리·다음 행동·지우기처럼 결과 본문 밖 요소의 자리는 그대로 둔다.
+        const bodySlots = RESULT_BODY_CHILD_ORDER.slice(0, 4).flatMap((key): (readonly [string, () => Element[]])[] => {
+          if (key === FORTUNE_SUMMARY_KEY) return [["fortune_summary", byUxKey(FORTUNE_SUMMARY_KEY)]];
+          if (key === PAID_SLOT_KEY) return hasGuideCard ? [["guide_card", byUxKey(epicKey("03.guide_card"))]] : [];
+          if (key === TYPE_BLOCK_KEY) return [["type_block", byUxKey(TYPE_BLOCK_KEY)]];
+          if (key === SECTION_LIST_KEY) return [["section_group_heading", byUxKey(epicKey("03.section_group_heading"))]];
+          return expect.fail(`RESULT_BODY_CHILD_ORDER 에 이 시험이 모르는 본문 자리가 있다: ${key}`);
+        });
         const creatorSlots: readonly (readonly [string, () => Element[]])[] = [
           ["result_title", byUxKey(epicKey("03.result_title"))],
-          ["type_block", byUxKey(TYPE_BLOCK_KEY)],
-          ["fortune_summary", byUxKey(FORTUNE_SUMMARY_KEY)],
-          ...(hasGuideCard ? [["guide_card", byUxKey(epicKey("03.guide_card"))] as const] : []),
-          ["section_group_heading", byUxKey(epicKey("03.section_group_heading"))],
+          ...bodySlots,
           ["after_sections", byUxKey(afterKey)],
           ["next_actions", byUxKey(epicKey("03.next_actions"))],
           ["delete_result", byUxKey(DELETE_KEY)],
@@ -224,11 +231,11 @@ describe("결과 화면 덩어리 순서와 머리", () => {
       expect(assembled.ok, `isCreator=${isCreator} 조립이 던지지 않아야 한다`).toBe(true);
       if (!assembled.ok) throw assembled.error;
       const model = assembled.value;
+      // 조립 덩어리 목록도 `RESULT_BODY_CHILD_ORDER` 차례로 만들고 모델에 없는 덩어리만 걸러 낸다(AC-result-expectation-gap-2-001).
       const chunks = [
-        TYPE_BLOCK_KEY,
-        FORTUNE_SUMMARY_KEY,
-        ...(model.paidSlotContent !== null ? [PAID_SLOT_KEY] : []),
-        ...(model.sectionGroups.length > 0 ? [SECTION_LIST_KEY] : []),
+        ...RESULT_BODY_CHILD_ORDER.slice(0, 4).filter(
+          (key) => (key !== PAID_SLOT_KEY || model.paidSlotContent !== null) && (key !== SECTION_LIST_KEY || model.sectionGroups.length > 0),
+        ),
         model.reactions !== null ? REACTION_LIST_KEY : TIMING_BLOCK_KEY,
       ];
       expect(chunks, `isCreator=${isCreator} 조립 본문 덩어리`).toEqual([
