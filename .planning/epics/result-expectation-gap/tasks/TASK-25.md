@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-21
 last-reviewed: 2026-11-21
-status: in_progress
+status: done
 epic-key: result-expectation-gap
 task-id: TASK-25
 deps: [TASK-0m, TASK-23, TASK-24]
@@ -24,6 +24,7 @@ related:
   - .planning/epics/result-expectation-gap/tasks/TASK-26.md
 supersedes: null
 superseded-by: null
+evidence: verify-result-expectation-gap-TASK-25-2d0b203fb1e2
 ---
 
 # TASK-25: 결과 페이지를 폭 1024 이상 두 단 배치(`ResultPageFrame`·`data-result-layout`·격자 클래스)로 구현하고 판정 함수와 폭 실측 스크립트를 짓는다
