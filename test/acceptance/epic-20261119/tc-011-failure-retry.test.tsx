@@ -87,8 +87,11 @@ const FAIL_SERVER = "뽑기를 받지 못했어요. 남은 횟수는 그대로�
 const FAIL_OFFLINE = "인터넷 연결이 끊겨 뽑기를 받지 못했어요. 남은 횟수는 그대로예요.";
 const WAIT = "뽑기를 받는 중이에요";
 
-/** 막대가 올라오는 시간과 머무는 시간의 합이다(독립 값). */
-const PULL_TOTAL = 560 + 700;
+/**
+ * 막대가 올라오는 시간과 머무는 시간의 합이다(독립 값). 660ms 올라와 160ms 머문다.
+ * svg-css-8-280ms 에픽이 연출 값을 바꿨다(ADR-0056 6절, 커밋 17af1289). 옛 값은 560 + 700 이었다.
+ */
+const PULL_TOTAL = 660 + 160;
 
 interface Run {
   root: HTMLElement;

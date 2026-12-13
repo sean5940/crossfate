@@ -144,8 +144,11 @@ export function openDrawWorld(kind: SensorKind, opts: { random?: Parameters<type
   installMotion(kind === "unavailable" ? "none" : kind);
   installNavigation();
   installIntersectionObserver();
+  // 가짜 시계는 T0 에서 설치한다. fake-timers 는 rAF 를 설치 시각 기준 16ms 격자에 맞추는데, 실제 시각에 설치한 뒤
+  // setSystemTime(T0) 로 시계를 과거로 돌리면 (now - start) 가 음수라 다음 프레임이 16~31ms 뒤로 밀렸다.
+  // 그 밀림이 실제 시각의 ms 값에 따라 달라 「한 프레임 뒤」 를 보는 TC-003 이 실행마다 갈렸다(2026-12-14 CIC-0002).
   useFakeClock();
-  vi.setSystemTime(new Date(T0));
+  vi.useFakeTimers({ now: T0, toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance", "Date", "setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
   const world = makeWorld("memory", T0);
   const server = fakeServer(opts.random === undefined ? { world } : { world, random: opts.random });
   const clock = captureT0();

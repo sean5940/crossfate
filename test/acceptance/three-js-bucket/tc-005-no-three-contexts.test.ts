@@ -19,6 +19,8 @@ const CANVAS = "ux.three_js_bucket.01.bucket_3d";
 const BUCKET = "ux.epic_20261119_i2.01.bucket";
 const ARM_KEY = "omikuji:render-arm";
 const LOAD_TIMEOUT = 4000;
+/** 판이 정해지기를 기다리는 상한이다. 넘기면 기다림을 멈추고 아래 단언이 그때 값을 본다. */
+const SETTLE_LIMIT = 60_000;
 const PATH = "/ko/omikuji";
 
 type Kind = "K" | "R" | "O" | "W";
@@ -71,6 +73,18 @@ async function observe(kind: Kind, baseUrl: string): Promise<Observed> {
   const page: Page = await context.newPage();
   await page.goto(baseUrl + PATH, { waitUntil: "load", timeout: 120_000 });
   if (kind === "O") await context.setOffline(true);
+  // 판(data-render)이 정해질 때까지 먼저 기다린다. 고정 5초만 기다리면 인수 묶음 전체를 돌리는 부하에서
+  // 하이드레이션이 늦어 대조 (K) 의 판이 null 인 채 끝났다(2026-12-14 로컬 전체 실행). 그 뒤 예전과 같은 5초를 더 본다.
+  await page
+    .waitForFunction(
+      (key: string) => {
+        const value = document.querySelector(`[data-ux-key="${key}"]`)?.getAttribute("data-render") ?? null;
+        return value !== null && value !== "pending";
+      },
+      SLOT,
+      { timeout: SETTLE_LIMIT, polling: 100 },
+    )
+    .catch(() => undefined);
   await page.waitForTimeout(LOAD_TIMEOUT + 1000);
   await Promise.all(pending);
   const slot = page.locator(`[data-ux-key="${SLOT}"]`);

@@ -24,7 +24,8 @@ export interface HomeOmikujiEntryCopy {
 
 /**
  * `apps/web/i18n/ko/home-omikuji-entry.json` 의 `homeOmikujiEntry.*` 두 키다.
- * 영어 문구는 두지 않는다. `HomeMessages` 에 칸을 더하지 않으려고 문구 파일을 따로 뒀다.
+ * 입구는 한국어에서만 그린다. 영어 짝(`i18n/en/home-omikuji-entry.json`)은 문구 파일 키 짝 검사(TC-global-launch-004)를 맞추려고 둔다.
+ * `HomeMessages` 에 칸을 더하지 않으려고 문구 파일을 따로 뒀다.
  */
 export const HOME_OMIKUJI_ENTRY_COPY_KO: HomeOmikujiEntryCopy = {
   lead: koEntry.homeOmikujiEntry.lead,
