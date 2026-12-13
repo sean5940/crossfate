@@ -129,14 +129,20 @@ export function d1Store(db: D1Database): Store {
     async deleteReading(id: string) {
       // 결과를 지우면 그것을 쓴 궁합도 함께 지운다. 한쪽이 없으면 열리지 않는다.
       // 외래키 cascade 에 기대지 않고 한 묶음으로 직접 지운다. 그 결과의 반응도 같은 묶음이다.
+      // 지우는 궁합을 가리키는 초대 지문 행은 궁합보다 먼저 지운다. 궁합이 사라진 뒤에는 고를 수 없다.
       const res = await db.batch([
         db.prepare("delete from result_reactions where result_id = ?").bind(id),
+        db
+          .prepare(
+            "delete from invite_submissions where match_id in (select id from matches where reading_a = ? or reading_b = ?)",
+          )
+          .bind(id, id),
         db
           .prepare("delete from matches where reading_a = ? or reading_b = ?")
           .bind(id, id),
         db.prepare("delete from readings where id = ?").bind(id),
       ]);
-      return (res[2]?.meta.changes ?? 0) > 0;
+      return (res[3]?.meta.changes ?? 0) > 0;
     },
 
     async saveMatch(a: string, b: string) {
@@ -149,6 +155,54 @@ export function d1Store(db: D1Database): Store {
         .bind(id, a, b, createdAt)
         .run();
       return { id, a, b, createdAt } satisfies StoredMatch;
+    },
+
+    async saveInviteMatch(inviteId: string, inputKey: string, input: BirthInput, nickname?: string, marker?: SmokeMarker | null) {
+      // 낡은 지문 행을 지우고 한 번 더 하는 것까지 두 번만 한다.
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const partnerId = freshId();
+        const matchId = freshId();
+        const now = new Date();
+        const createdAt = now.toISOString();
+        // 선점 행을 맨 앞에 둔다. D1 batch 는 한 트랜잭션이라 선점이 충돌하면 결과·궁합도 남지 않는다.
+        const statements = [
+          db
+            .prepare("insert into invite_submissions (invite_id, input_key, match_id, created_at) values (?, ?, ?, ?)")
+            .bind(inviteId, inputKey, matchId, createdAt),
+          db
+            .prepare("insert into readings (id, nickname, input, created_at) values (?, ?, ?, ?)")
+            .bind(partnerId, nickname ?? null, JSON.stringify(input), createdAt),
+          ...(marker ? [smokeMarkerInsertStatement(db, partnerId, marker, now)] : []),
+          db
+            .prepare("insert into matches (id, reading_a, reading_b, created_at) values (?, ?, ?, ?)")
+            .bind(matchId, inviteId, partnerId, createdAt),
+        ];
+        try {
+          await db.batch(statements);
+          return { kind: "created", matchId, partnerId } as const;
+        } catch (error) {
+          if (!String(error).includes("UNIQUE constraint failed")) throw error;
+        }
+
+        // 같은 초대·같은 지문이 이미 있다. 그 궁합이 남아 있으면 그리로 보낸다.
+        const claimed = await db
+          .prepare(
+            `select s.match_id as match_id, m.id as live
+               from invite_submissions s left join matches m on m.id = s.match_id
+              where s.invite_id = ? and s.input_key = ?`,
+          )
+          .bind(inviteId, inputKey)
+          .first<{ match_id: string; live: string | null }>();
+        if (claimed?.live) return { kind: "existing", matchId: claimed.match_id } as const;
+        // 궁합이 지워졌다. 그 지문 행만 지우고 다시 한다.
+        if (claimed) {
+          await db
+            .prepare("delete from invite_submissions where invite_id = ? and input_key = ? and match_id = ?")
+            .bind(inviteId, inputKey, claimed.match_id)
+            .run();
+        }
+      }
+      throw new Error("초대 제출을 저장하지 못했다(지문 선점이 두 번 충돌했다)");
     },
 
     async getMatch(id: string) {
@@ -279,6 +333,12 @@ export function d1Store(db: D1Database): Store {
         db
           .prepare(`delete from result_reactions where result_id in (${expired})`)
           .bind(readingsBefore),
+        // 지울 궁합을 가리키는 초대 지문 행은 궁합보다 먼저 지운다.
+        db
+          .prepare(
+            `delete from invite_submissions where match_id in (select id from matches where reading_a in (${expired}) or reading_b in (${expired}))`,
+          )
+          .bind(readingsBefore, readingsBefore),
         db
           .prepare(
             `delete from matches where reading_a in (${expired}) or reading_b in (${expired})`,
@@ -289,9 +349,9 @@ export function d1Store(db: D1Database): Store {
         db.prepare("delete from purchases where paid_at < ?").bind(purchasesBefore),
       ]);
       return {
-        // 앞에 반응 지우기·궁합 지우기 두 문장과 그룹 문장들이 있다.
-        readings: res[2 + groups.length]?.meta.changes ?? 0,
-        purchases: res[3 + groups.length]?.meta.changes ?? 0,
+        // 앞에 반응·초대 지문·궁합 지우기 세 문장과 그룹 문장들이 있다.
+        readings: res[3 + groups.length]?.meta.changes ?? 0,
+        purchases: res[4 + groups.length]?.meta.changes ?? 0,
       };
     },
   };

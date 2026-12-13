@@ -16,6 +16,18 @@ export function shareButtonMethod(navigatorShare: boolean): ShareMethodName {
 }
 
 /**
+ * 카카오 버튼 하나를 눌러 나간 링크가 표지 없는 공유 주소 그대로인지 본다(ADR-0060 2.1 의 4).
+ * 나간 항목이 정확히 1개이고 수단이 kakao 이며 카드 링크 두 칸(`webUrl`·`mobileWebUrl`)이 모두 `plainUrl` 과 글자까지 같아야 한다.
+ */
+export function expectPlainKakaoPress(button: PressedButton, plainUrl: string, what: string): void {
+  expect.soft(button.sent, `${what} 「${button.name}」 를 누를 때 나간 항목 수`).toHaveLength(1);
+  for (const share of button.sent) {
+    expect.soft(share.method, `${what} 「${button.name}」 가 나간 수단`).toBe("kakao");
+    expect.soft(share.urls, `${what} 「${button.name}」 카드 링크 두 칸이 표지 없는 주소`).toEqual([plainUrl, plainUrl]);
+  }
+}
+
+/**
  * 누른 버튼마다 세 가지를 본다.
  * 나간 항목이 정확히 1개인지, 그 수단이 기대와 같은지, 항목의 링크마다 `tag` 가 `{ source: <그 항목의 method>, medium: 'share', campaign }` 이고 `order` 가 source 에서 medium 으로 campaign 순인지다.
  * `methods[i]` 가 없으면 그 버튼의 수단은 따지지 않고 표지만 본다(그 버튼을 Key 로 못 찾았을 때다).

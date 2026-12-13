@@ -1,4 +1,4 @@
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -496,8 +496,127 @@ describe.each([
   });
 });
 
+/**
+ * 같은 초대에 같은 입력 지문으로 낸 제출은 궁합 하나로 모인다(ADR-0060 2.2 의 3·4).
+ * 파일 저장소는 지문 행을 같은 store.json 에 두므로 파일에서 그 칸을 직접 센다.
+ */
+describe.each([
+  [
+    "파일 저장소",
+    () => ({
+      store: fileStore(),
+      claims: async () => {
+        const raw = await readFile(path.join(DATA, "store.json"), "utf8").catch(() => "{}");
+        const db = JSON.parse(raw) as { inviteSubmissions?: unknown[] };
+        return db.inviteSubmissions?.length ?? 0;
+      },
+      // 지문 행은 남기고 궁합만 없앤다. 지우기 경로를 거치지 않고 낡은 행이 남은 상태를 만든다.
+      dropMatchOnly: async (matchId: string) => {
+        const file = path.join(DATA, "store.json");
+        const db = JSON.parse(await readFile(file, "utf8")) as { matches: Record<string, unknown> };
+        delete db.matches[matchId];
+        await writeFile(file, JSON.stringify(db));
+      },
+    }),
+  ],
+  [
+    "D1 저장소",
+    () => {
+      const db = sqliteD1();
+      return {
+        store: d1Store(db),
+        claims: async () => (await db.prepare("select count(*) as n from invite_submissions").first<{ n: number }>())?.n ?? 0,
+        dropMatchOnly: async (matchId: string) => {
+          await db.prepare("delete from matches where id = ?1").bind(matchId).run();
+        },
+      };
+    },
+  ],
+] as const)("초대 제출 한 번만 받기: %s", (_name, make) => {
+  afterEach(async () => {
+    await rm(path.join(DATA, "store.json"), { force: true });
+  });
+
+  const KEY = "v1:" + "a".repeat(64);
+  const P2 = { date: "1985-11-03" } as const;
+
+  it("같은 초대·같은 지문의 둘째 제출은 새로 만들지 않고 첫 궁합을 돌려준다", async () => {
+    const { store: s } = make();
+    const inviter = await s.saveReading({ date: "1994-03-15" });
+
+    const first = await s.saveInviteMatch(inviter.id, KEY, P2);
+    const second = await s.saveInviteMatch(inviter.id, KEY, P2);
+
+    expect(first.kind).toBe("created");
+    expect(second).toEqual({ kind: "existing", matchId: first.matchId });
+    const match = await s.getMatch(first.matchId);
+    expect(match?.a).toBe(inviter.id);
+    if (first.kind === "created") {
+      expect(match?.b).toBe(first.partnerId);
+      expect((await s.getReading(first.partnerId))?.input.date).toBe("1985-11-03");
+    }
+  });
+
+  it("지문이나 초대가 다르면 따로 만든다", async () => {
+    const { store: s } = make();
+    const inviter = await s.saveReading({ date: "1994-03-15" });
+    const other = await s.saveReading({ date: "1991-08-23" });
+
+    const a = await s.saveInviteMatch(inviter.id, KEY, P2);
+    const b = await s.saveInviteMatch(inviter.id, "v1:" + "b".repeat(64), P2);
+    const c = await s.saveInviteMatch(other.id, KEY, P2);
+
+    expect([a.kind, b.kind, c.kind]).toEqual(["created", "created", "created"]);
+    expect(new Set([a.matchId, b.matchId, c.matchId]).size).toBe(3);
+  });
+
+  it("받은 사람 결과를 지워 궁합이 사라지면 같은 지문으로 새로 만들고 지문 행도 함께 지워졌다", async () => {
+    const { store: s, claims } = make();
+    const inviter = await s.saveReading({ date: "1994-03-15" });
+    const first = await s.saveInviteMatch(inviter.id, KEY, P2);
+    if (first.kind !== "created") throw new Error("첫 제출이 새로 만들지 않았다");
+    expect(await claims()).toBe(1);
+
+    expect(await s.deleteReading(first.partnerId)).toBe(true);
+    expect(await s.getMatch(first.matchId)).toBeNull();
+    expect(await claims()).toBe(0);
+
+    const again = await s.saveInviteMatch(inviter.id, KEY, P2);
+    expect(again.kind).toBe("created");
+    expect(again.matchId).not.toBe(first.matchId);
+  });
+
+  it("지문 행만 남고 궁합이 없으면 낡은 행을 바꿔 새로 만든다", async () => {
+    const { store: s, claims, dropMatchOnly } = make();
+    const inviter = await s.saveReading({ date: "1994-03-15" });
+    const first = await s.saveInviteMatch(inviter.id, KEY, P2);
+    await dropMatchOnly(first.matchId);
+    expect(await claims()).toBe(1);
+
+    const again = await s.saveInviteMatch(inviter.id, KEY, P2);
+
+    expect(again.kind).toBe("created");
+    expect(again.matchId).not.toBe(first.matchId);
+    expect(await s.getMatch(again.matchId)).not.toBeNull();
+    expect(await claims()).toBe(1);
+    expect(await s.saveInviteMatch(inviter.id, KEY, P2)).toEqual({ kind: "existing", matchId: again.matchId });
+  });
+
+  it("보관 기간 정리로 궁합이 지워지면 그 지문 행도 지운다", async () => {
+    const { store: s, claims } = make();
+    const inviter = await s.saveReading({ date: "1994-03-15" });
+    await s.saveInviteMatch(inviter.id, KEY, P2);
+    expect(await claims()).toBe(1);
+
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await s.purgeExpired(new Date().toISOString(), "2000-01-01T00:00:00.000Z");
+
+    expect(await claims()).toBe(0);
+  });
+});
+
 describe("D1 결과 지우기 묶음", () => {
-  it("결과를 지우는 요청은 반응과 궁합과 결과를 db.batch 한 번에 담는다", async () => {
+  it("결과를 지우는 요청은 반응과 초대 지문과 궁합과 결과를 db.batch 한 번에 담는다", async () => {
     const db = sqliteD1();
     const batch = vi.spyOn(db, "batch");
     const s = d1Store(db);
@@ -506,7 +625,7 @@ describe("D1 결과 지우기 묶음", () => {
     await s.deleteReading(a.id);
 
     expect(batch).toHaveBeenCalledTimes(1);
-    expect(batch.mock.calls[0]?.[0]).toHaveLength(3);
+    expect(batch.mock.calls[0]?.[0]).toHaveLength(4);
   });
 });
 

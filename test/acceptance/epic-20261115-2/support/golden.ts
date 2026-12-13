@@ -40,9 +40,9 @@ export function expectGoldenMatch(spot: ShareSpot, navigatorShare: boolean, pres
   ).toEqual(entries.map((entry) => entry.button_name).sort());
   for (const button of pressed) {
     const entry = entries.find((candidate) => candidate.button_name === button.name);
-    expect.soft(
-      button.sent.flatMap((share) => share.urls.map((url) => splitTag(url).base)),
-      `${what} 「${button.name}」 링크 base 가 골든 urls 와 글자까지 같다`,
-    ).toEqual(entry?.urls ?? []);
+    const bases = button.sent.flatMap((share) => share.urls.map((url) => splitTag(url).base));
+    // ADR-0060 2.1 이 카카오 호출을 링크 하나(sendScrap)에서 카드 링크 두 칸(sendDefault)으로 바꿨다. 카카오 항목은 나간 base 의 종류만 견준다.
+    const compared = entry?.method === "kakao" ? [...new Set(bases)] : bases;
+    expect.soft(compared, `${what} 「${button.name}」 링크 base 가 골든 urls 와 글자까지 같다`).toEqual(entry?.urls ?? []);
   }
 }

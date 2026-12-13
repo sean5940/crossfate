@@ -213,7 +213,8 @@
     "partnerTitle": "お相手の生年月日",
     "partnerLead": "招待を受けた方は、ここにご自身の生年月日を入れてください。入力すると、招待した人も二人の相性の結果を見られます。",
     "submit": "相性を見る",
-    "partnerNickname": "お相手のニックネーム"
+    "partnerNickname": "お相手のニックネーム",
+    "submitStoreError": "相性を作れませんでした。入力した内容はそのまま残っているので、もう一度押してください。"
   },
   "inviteLink": {
     "title": "相手に送るリンク",

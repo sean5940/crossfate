@@ -91,6 +91,7 @@ export default async function InvitePage({ params }: Params) {
           nicknameLabel={t.partnerNickname}
           minAge={minAge}
           underAgeNotice={minAge === null ? undefined : underAgeNoticeText(minAge, ui.errors)}
+          storeErrorText={t.submitStoreError}
           uxKeys={{
             form: formUxKey("06", "invite_form"),
             field: formUxKey("06", "birth_field"),

@@ -78,8 +78,15 @@
       "created": 0,
       "view_error_display": null,
       "client": {
-        "display": null,
-        "crashed": true
+        "display": {
+          "own_key": "ux.epic_20261104_i2_redo.03.submit_error",
+          "after_key": null,
+          "role": "alert",
+          "aria_live": null,
+          "message_key": "ui.invite.submitStoreError",
+          "alt_keys": []
+        },
+        "crashed": false
       }
     }
   }

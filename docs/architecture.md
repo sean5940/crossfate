@@ -161,6 +161,7 @@ crossfate/
   - `apps/web/migrations/0006_fortune_calendar.sql` — `purchases` 를 다시 만들어 `period_key`·`viewer_result_id` 열을 더하고 표 제약 `unique(product_id, target_id)` 를 유일 색인 `purchases_period_uq` 로 바꿈. 상세 스냅숏 `period_deep_snapshots`, 그룹 `work_groups`·`work_group_members`, 남긴 판 `group_deep_kept_panels`·`group_deep_kept_peers`, 주간 열람 `weekly_views`, 재방문 보고 `revisit_reports` 표를 만듦
   - `apps/web/migrations/0007_purchase_currency_channel.sql` — 통화 `currency`(기본 `KRW`)·결제 채널 `pay_channel`(기본 `domestic`)·`settle_failure`·`settle_checked_at` 열 추가
   - `apps/web/migrations/0008_result_reactions.sql` — 결과 반응 표 `result_reactions(result_id, item_key, value 'yes'|'no', reacted_at)` 와 색인 `result_reactions_reacted_idx`
+  - `apps/web/migrations/0013_invite_submissions.sql` — 초대 제출 지문 표 `invite_submissions(invite_id, input_key, match_id, created_at)`, 기본 키 `(invite_id, input_key)`. 같은 초대에 같은 입력으로 낸 제출을 궁합 하나로 모은다(ADR-0060 2.2). `saveInviteMatch` 가 이 행을 먼저 선점하고 궁합을 만든다
   - `readings(id, nickname, input JSON 문자열, created_at)`
   - `matches(id, reading_a, reading_b, created_at)` — 두 참조 모두 `on delete cascade`
   - `purchases(id, product_id, target_id, transaction_id, settled 0/1, paid_at, amount, payment_id, refunded_at, consented_at, opened_at, refund_claimed_at, refund_inquiry_at, period_key, viewer_result_id, currency, pay_channel, settle_failure, settle_checked_at)` — 표 제약 `unique(product_id, target_id)` 는 0006 이 뺐다. 대신 유일 색인 `purchases_period_uq`(`product_id`, `target_id`, 빈 값을 `''` 로 바꾼 `period_key`·`viewer_result_id`)가 `period_key` 가 없거나 환불하지 않은 행끼리만 유일하게 한다. 결제 아이디가 있는 행끼리만 유일한 부분 인덱스 `purchases_payment_id_unique` 는 0006 이 같은 정의로 다시 만들었다.
@@ -170,7 +171,7 @@ crossfate/
 - 파일(로컬 개발 전용): `apps/web/.data/store.json`(예전 `readings.json` 도 읽는다). 동시 쓰기에 맞지 않는다. 계정 없이 받아서 바로 돌려볼 수 있게 남겨 둔 길이다.
 - 시험 대역 D1: `apps/web/lib/__tests__/sqliteD1.ts` 의 `sqliteD1` 은 Node 내장 SQLite 에 이관 파일을 적용한 것이다. 이 대역의 `batch` 는 문장을 차례로 돌릴 뿐 실제 D1 의 batch 원자성도 요청당 문장 수·바인딩 수 한도도 흉내 내지 않는다. 그래서 대역 위 시험이 통과해도 운영 한도 안이라는 뜻은 아니다. 멤버 열 명 그룹 지우기 batch 가 문장 112개로 재지만(`apps/web/server/groups/__tests__/group-delete-batch.test.ts`) 운영 한도 안인지는 알 수 없다.
 - 결과 삭제 연쇄: 서버 액션 `deleteMyReading`(`apps/web/app/actions.ts`)이 `deleteReading` 을 부른 뒤 `onResultDeleted`(`apps/web/server/groups/on-result-deleted.ts`)를 부른다.
-  - `deleteReading` 은 그 결과의 반응(`result_reactions`)과 그 결과를 쓴 궁합(`matches`)과 결과 행을 한 쓰기 묶음으로 지운다. D1 은 `db.batch` 한 번이고 파일 저장소는 `save` 한 번이다.
+  - `deleteReading` 은 그 결과의 반응(`result_reactions`)과 그 결과를 쓴 궁합을 가리키는 초대 제출 지문(`invite_submissions`)과 그 궁합(`matches`)과 결과 행을 한 쓰기 묶음으로 지운다. `purgeExpired` 도 궁합보다 지문 행을 먼저 지운다. D1 은 `db.batch` 한 번이고 파일 저장소는 `save` 한 번이다.
   - `onResultDeleted` 는 `removeResultEverywhere` 로 그 결과의 그룹 멤버 행(`work_group_members`)과 남긴 판(`group_deep_kept_panels`·`group_deep_kept_peers`)을 지우고 비게 된 그룹(`work_groups`)도 지운다.
   - 그룹 정리가 던지면 서버 로그(`결과 지우기 뒤 그룹 정리에 실패했다`)에만 남기고 지우기는 성공으로 둔다. 남은 멤버 행은 볼 때 거른다고 코드 주석이 밝힌다.
   - 보관 기간이 지나 `purgeExpired` 가 지울 때는 `onResultDeleted` 를 거치지 않고 저장소 안에서 같은 정리를 한다. 구매 기록은 결과 삭제로 지우지 않고 보관 기간(`apps/web/lib/db/retention.ts`)에 따로 지운다.

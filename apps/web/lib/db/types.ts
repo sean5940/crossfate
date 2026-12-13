@@ -28,6 +28,11 @@ export interface StoredMatch {
   createdAt: string;
 }
 
+/** 초대 제출 쓰기의 결과다. 새로 만들었으면 받은 사람 결과 id 도 함께 낸다(소유권을 그 결과에 준다). */
+export type InviteMatchSave =
+  | { kind: "created"; matchId: string; partnerId: string }
+  | { kind: "existing"; matchId: string };
+
 export interface Purchase {
   id: string;
   productId: ProductId;
@@ -67,6 +72,20 @@ export interface Store {
 
   saveMatch(a: string, b: string): Promise<StoredMatch>;
   getMatch(id: string): Promise<StoredMatch | null>;
+
+  /**
+   * 초대받은 사람의 결과와 궁합을 한 쓰기로 만든다(ADR-0060 2.2).
+   * 같은 초대(`inviteId`, 초대한 사람의 결과 id)에 같은 입력 지문으로 만든 궁합이 남아 있으면 새로 만들지 않고
+   * 그 궁합 id 를 `existing` 으로 돌려준다. 그 궁합이 지워졌으면 낡은 지문 행을 지우고 새로 만든다.
+   * 쓰기가 실패하면 결과·궁합·지문 행 어느 것도 남기지 않고 던진다.
+   */
+  saveInviteMatch(
+    inviteId: string,
+    inputKey: string,
+    input: BirthInput,
+    nickname?: string,
+    marker?: SmokeMarker | null,
+  ): Promise<InviteMatchSave>;
 
   findPurchase(productId: ProductId, targetId: string): Promise<Purchase | null>;
   /**

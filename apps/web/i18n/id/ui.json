@@ -213,7 +213,8 @@
     "partnerTitle": "Tanggal lahir pasangan",
     "partnerLead": "Kalau kamu menerima undangan, masukkan tanggal lahirmu sendiri di sini. Setelah diisi, orang yang mengundangmu juga bisa melihat hasil kecocokan kalian berdua.",
     "submit": "Cek kecocokan",
-    "partnerNickname": "Nama panggilan pasangan"
+    "partnerNickname": "Nama panggilan pasangan",
+    "submitStoreError": "Kecocokan belum bisa dibuat. Data yang kamu isi masih ada, jadi tekan lagi ya."
   },
   "inviteLink": {
     "title": "Tautan untuk pasanganmu",

@@ -213,7 +213,8 @@
     "partnerTitle": "Partner's date of birth",
     "partnerLead": "If you've been invited, enter your own date of birth here. Once you do, the person who invited you will see your compatibility results too.",
     "submit": "See our compatibility",
-    "partnerNickname": "Partner's nickname"
+    "partnerNickname": "Partner's nickname",
+    "submitStoreError": "We couldn't create your compatibility reading. Your details are still here, so please tap again."
   },
   "inviteLink": {
     "title": "Link to send your partner",

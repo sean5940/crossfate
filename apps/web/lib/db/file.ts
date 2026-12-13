@@ -37,6 +37,22 @@ export interface Database {
   reactions: StoredReaction[];
   /** 연기 테스트 표지(결과 아이디별). 표지를 쓰기 전에 저장한 파일에는 없다. 칸이 있을 때만 되쓰므로 기존 출력은 그대로다. */
   smokeMarkers?: Record<string, { markedAt: string; runId: string }>;
+  /** 초대 제출 지문 행(D1 `invite_submissions`). 이 칸이 생기기 전 파일에는 없고 있을 때만 되쓴다. */
+  inviteSubmissions?: StoredInviteSubmission[];
+}
+
+/** 같은 초대·같은 입력 지문으로 만든 궁합 하나를 가리킨다. 원문 값은 담지 않는다. */
+export interface StoredInviteSubmission {
+  inviteId: string;
+  inputKey: string;
+  matchId: string;
+  createdAt: string;
+}
+
+/** 지운 궁합을 가리키는 지문 행을 뗀다. 칸이 없던 파일이면 그대로 둔다. */
+function dropInviteSubmissions(db: Database, removedMatchIds: Set<string>): void {
+  if (!db.inviteSubmissions || removedMatchIds.size === 0) return;
+  db.inviteSubmissions = db.inviteSubmissions.filter((s) => !removedMatchIds.has(s.matchId));
 }
 
 /** 반응 저장소도 같은 파일을 읽고 쓰므로 폴더를 받아 내보낸다. */
@@ -70,6 +86,7 @@ export async function loadFileDb(dir: string = DATA_DIR): Promise<Database> {
         reactions: parsed.reactions ?? [],
         // 표지 칸은 있을 때만 담는다. 옛 파일을 되써도 키가 새로 생기지 않는다.
         ...(parsed.smokeMarkers ? { smokeMarkers: parsed.smokeMarkers } : {}),
+        ...(parsed.inviteSubmissions ? { inviteSubmissions: parsed.inviteSubmissions } : {}),
       };
     } catch {
       // 다음 후보를 본다. 예전 이름으로 저장된 파일도 받아들인다.
@@ -147,9 +164,14 @@ export function fileStore(): Store {
 
         delete db.readings[id];
         // 그 결과를 쓴 궁합도 함께 지운다. 한쪽이 없으면 열리지 않는다.
+        const removed = new Set<string>();
         for (const [key, m] of Object.entries(db.matches)) {
-          if (m.a === id || m.b === id) delete db.matches[key];
+          if (m.a === id || m.b === id) {
+            delete db.matches[key];
+            removed.add(m.id);
+          }
         }
+        dropInviteSubmissions(db, removed);
         db.reactions = db.reactions.filter((r) => r.resultId !== id);
         await save(db);
         return true;
@@ -169,6 +191,30 @@ export function fileStore(): Store {
         db.matches[match.id] = match;
         await save(db);
         return match;
+      });
+    },
+
+    saveInviteMatch(inviteId: string, inputKey: string, input: BirthInput, nickname?: string, marker?: SmokeMarker | null) {
+      // 지문 확인과 쓰기가 한 번의 읽기·저장 안에서 끝나야 두 제출이 같은 빈자리를 보지 않는다.
+      return exclusive(async () => {
+        const db = await load();
+        const submissions = db.inviteSubmissions ?? [];
+        const claimed = submissions.find((s) => s.inviteId === inviteId && s.inputKey === inputKey);
+        if (claimed && db.matches[claimed.matchId]) return { kind: "existing", matchId: claimed.matchId } as const;
+
+        const createdAt = new Date().toISOString();
+        const reading: StoredReading = { id: newId(randomBytes(6)), ...(nickname ? { nickname } : {}), input, createdAt };
+        const match: StoredMatch = { id: newId(randomBytes(6)), a: inviteId, b: reading.id, createdAt };
+        db.readings[reading.id] = reading;
+        if (marker) db.smokeMarkers = { ...db.smokeMarkers, [reading.id]: { markedAt: createdAt, runId: marker.runId } };
+        db.matches[match.id] = match;
+        // 궁합이 지워진 낡은 지문 행은 새 행으로 바꾼다.
+        db.inviteSubmissions = [
+          ...submissions.filter((s) => s !== claimed),
+          { inviteId, inputKey, matchId: match.id, createdAt },
+        ];
+        await save(db);
+        return { kind: "created", matchId: match.id, partnerId: reading.id } as const;
       });
     },
 
@@ -250,9 +296,14 @@ export function fileStore(): Store {
             .map((r) => r.id),
         );
         for (const id of expired) delete db.readings[id];
+        const removed = new Set<string>();
         for (const [key, m] of Object.entries(db.matches)) {
-          if (expired.has(m.a) || expired.has(m.b)) delete db.matches[key];
+          if (expired.has(m.a) || expired.has(m.b)) {
+            delete db.matches[key];
+            removed.add(m.id);
+          }
         }
+        dropInviteSubmissions(db, removed);
         db.reactions = db.reactions.filter((r) => !expired.has(r.resultId));
         let purchases = 0;
         for (const [key, p] of Object.entries(db.purchases)) {

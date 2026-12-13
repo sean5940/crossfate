@@ -213,7 +213,8 @@
     "partnerTitle": "상대방 생년월일",
     "partnerLead": "초대받았다면 여기에 내 생년월일을 넣어 주세요. 초대한 사람도 같은 궁합 결과를 볼 수 있어요.",
     "submit": "궁합 보기",
-    "partnerNickname": "상대 닉네임"
+    "partnerNickname": "상대 닉네임",
+    "submitStoreError": "궁합을 만들지 못했어요. 넣은 값은 그대로 있으니 다시 눌러 주세요."
   },
   "inviteLink": {
     "title": "상대에게 보낼 링크",

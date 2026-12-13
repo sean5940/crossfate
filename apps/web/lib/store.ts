@@ -9,7 +9,8 @@ import type { BirthInput } from "@crossfate/engines";
 
 import type { SmokeMarker } from "../server/smoke-marker/marker";
 
-import { store } from "./db";
+import { store, type StoredMatch } from "./db";
+import type { InviteMatchSave } from "./db/types";
 
 export type { StoredMatch, StoredReading } from "./db";
 
@@ -21,8 +22,24 @@ export async function getReading(id: string) {
   return store().getReading(id);
 }
 
-export async function saveMatch(a: string, b: string) {
-  return store().saveMatch(a, b);
+/** 초대받은 사람의 새 결과다. `inputKey` 는 `inviteInputKey` 가 만든 입력 지문이다. */
+export interface InvitePartner {
+  input: BirthInput;
+  inputKey: string;
+  nickname?: string;
+  marker?: SmokeMarker | null;
+}
+
+/**
+ * 궁합을 쓴다. 둘째 인자가 결과 id 면 두 결과를 잇고 초대받은 사람의 새 결과면
+ * 그 결과와 궁합을 한 쓰기로 만들며 같은 입력의 다시 내기는 첫 궁합으로 모은다(ADR-0060 2.2).
+ * 초대 경로도 이 이름을 지나므로 궁합 쓰기를 막는 시험 대역 하나가 두 길을 함께 막는다.
+ */
+export async function saveMatch(a: string, b: string): Promise<StoredMatch>;
+export async function saveMatch(inviteId: string, partner: InvitePartner): Promise<InviteMatchSave>;
+export async function saveMatch(a: string, b: string | InvitePartner): Promise<StoredMatch | InviteMatchSave> {
+  if (typeof b === "string") return store().saveMatch(a, b);
+  return store().saveInviteMatch(a, b.inputKey, b.input, b.nickname, b.marker);
 }
 
 export async function getMatch(id: string) {

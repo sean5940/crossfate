@@ -20,6 +20,15 @@ const CALL_SITE_OF_ENTRY: Readonly<Record<string, { file: string; fn: string }>>
   "apps/web/app/actions.ts#pickGender": { file: "apps/web/lib/genderPick.ts", fn: "addGenderReading" },
 };
 
+/**
+ * 결과 행을 `saveReading` 이 아닌 다른 저장 함수로 쓰는 항목이다.
+ * 초대 궁합은 ADR-0060 부터 상대 결과와 궁합을 `saveMatch(초대 id, { …, marker })` 한 번에 쓴다.
+ * 저장소의 `saveInviteMatch` 가 그 표지를 상대 결과 id 에 남긴다(d1.ts·file.ts).
+ */
+const SAVE_CALL_OF_ENTRY: Readonly<Record<string, string>> = {
+  "apps/web/lib/birth-submit.ts#submitMatch": "saveMatch",
+};
+
 function withoutCommentLines(source: string): string {
   return source
     .split("\n")
@@ -55,13 +64,14 @@ describe("개인 결과를 쓰는 호출부가 표지를 결과 저장에 넘기
     }
   });
 
-  it("항목마다 saveReading 호출이 한 번 이상 있고 모든 호출 줄이 표지를 인자로 넘긴다", async () => {
+  it("항목마다 결과 저장 호출이 한 번 이상 있고 모든 호출 줄이 표지를 인자로 넘긴다", async () => {
     for (const entry of RESULT_ROW_WRITERS) {
       const { file, fn } = CALL_SITE_OF_ENTRY[entry] ?? splitEntry(entry);
       const { body } = await readFunctionBody(file, fn);
+      const saveCall = SAVE_CALL_OF_ENTRY[entry] ?? "saveReading";
 
-      const calls = body.split("\n").filter((line) => /\bsaveReading\(/.test(line));
-      expect(calls.length, `${entry} 의 saveReading 호출 수`).toBeGreaterThanOrEqual(1);
+      const calls = body.split("\n").filter((line) => new RegExp(`\\b${saveCall}\\(`).test(line));
+      expect(calls.length, `${entry} 의 ${saveCall} 호출 수`).toBeGreaterThanOrEqual(1);
       for (const line of calls) expect(line, `${entry} 의 호출 줄`).toMatch(/\bmarker\b/);
     }
   });
