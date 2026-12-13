@@ -3,7 +3,7 @@
 doc-type: task-index
 template-version: task-index/v1.0
 created: 2026-12-01
-last-reviewed: 2026-12-02
+last-reviewed: 2026-12-14
 status: active
 epic-key: epic-20261104-i2-redo
 input-docs:
@@ -38,8 +38,8 @@ superseded-by: null
 상태·의존성·검증 항목 수는 각 `tasks/TASK-N.md`에서 파생된다. 표를 손으로 고치지 말고 task 파일을 고친 뒤 아래를 돌린다.
 
 ```bash
-python3 ~/.ai-config/scripts/task_index_sync.py sync epic-20261104-i2-redo     # 세 컬럼을 task에 맞춘다
-python3 ~/.ai-config/scripts/task_index_sync.py verify epic-20261104-i2-redo   # 어긋난 셀 0건이어야 한다
+~/.ai-config/rust-bin/aic-task-index-sync sync epic-20261104-i2-redo     # 세 컬럼을 task에 맞춘다
+~/.ai-config/rust-bin/aic-task-index-sync verify epic-20261104-i2-redo   # 어긋난 셀 0건이어야 한다
 ```
 
 | Task | 제목 | 상태 | 의존성 | 검증 항목 수 |
@@ -92,6 +92,12 @@ TASK-3   (dropped: 시간 상자가 뺐다. TASK-2 도 dropped)
 
 ## N. Notes
 
+- 2026-12-14 S4a 다섯 번째 재계획(S3 재실행 승인 뒤 반복 1). 입력 사본에 `findings/` 가 없다. 새 `[S3]` 질문·답도 없다. elicitation-log 에는 이미 반영한 Q-01·Q-02 선조치 두 줄만 있다.
+  - 상류 내용은 바뀌지 않았다. PRD 는 같은 blob(`110fd8e0`)이다. 테스트 계획은 `18b1240e` 에서 `ebfbf607` 로 바뀌었지만 N절 15 와 `last-reviewed` 만 달라졌다. TC·링크 줄·5절 회귀 보존은 그대로다. ADR-0060 은 `c9c8f3e8` 에서 `e8d73940` 으로 바뀌었다. 달라진 곳은 N절의 2026-12-13 재실행 줄과 7절 「로컬 게이트와 차이」 의 출처 설명뿐이다. 결정·6절 시그니처·7절 CIC 명령은 같다. UXDR-0055·`ux/keys.md`·화면 명세·analytics-spec·release.json 도 내용이 같다.
+  - 그래서 task 파일과 `context/` 사본은 고치지 않았다. TASK-0a·0d·0m·1 은 done, TASK-2·3 은 dropped 그대로다. TASK-3 을 되살리지 않는다. 시간 상자 미룸 기록(AC-epic-20261104-i2-redo-007)과 어긋나지 않게 하기 위해서다. 새 진입 웨이브 task 가 없어 TASK-0m 도 done 그대로다. 묶음은 늘지 않는다.
+  - `context/` 사본 머리의 해시는 옛 blob 이다. `context/TASK-3.md` 는 테스트 계획 `18b1240e`·ADR-0060 `c9c8f3e8` 이다. 위 차이는 그 사본이 옮긴 TC 원문과 절 밖이다. `context/TASK-1.md` 는 더 앞 판(테스트 계획 `7bf8d027`, ADR-0060 `f521ebc2`)이다. 그 task 는 done 이라 다시 쓰지 않는다. 다음 증분이 TASK-3 사본을 출발점으로 쓸 때 새 blob(`ebfbf607`·`e8d73940`)과 대조한다.
+  - 고친 곳은 이 INDEX 의 `last-reviewed`, 2절 동기화 명령(템플릿의 `aic-task-index-sync` 로 바꿈), 이 줄뿐이다.
+  - 드레인 설정 `ultra.config.json` 은 여전히 작업 디렉터리 루트의 심볼릭 링크다(대상은 Source 루트). 그래서 고치지 않았다. 이 세션은 링크 대상을 읽지 못한다. ADR-0060 N절 「로컬 게이트 맞춤」(2026-12-13)대로 `gates` 는 CIC-0001 다섯 pnpm 명령이어야 한다. Flutter 템플릿 값으로 덮이지 않았는지 사람이 한 번 본다. 남은 구현 task 가 없어 S4b 드레인이 이 파일로 워커를 띄울 일은 없다.
 - 2026-12-02 S4a 네 번째 재계획(반복 1). 입력 사본에 `findings/` 가 없다. 새 `[S3]` 질문·답도 없다. 테스트 계획 blob 은 세 번째 재계획과 같다(`18b1240e`).
   - 그 사이 TASK-3 세 번째 판(PR #996)이 `scope_violation` 으로 blocked 였다. 위반 경로는 모두 다른 에픽(ko-omikuji-2026-11-i2-redo)의 Product 파일이었다. 근거는 그 에픽 L1 세션과 하네스 쓰기 기록이다(`cross_epic`). 이 task 의 범위 결함으로 보이지 않는다. 사람이 PR #996 diff 를 확인할 일로 남긴다.
   - 이어서 시간 상자가 증분 기한(2026-12-02T08:03:05+09:00)에 TASK-3 을 dropped 로 뺐다. AC-epic-20261104-i2-redo-007 은 미룸 기록으로 다음 증분에 넘어갔다. 그 소절은 TASK-3 N절 「시간 상자로 뺌」 에 있다.
