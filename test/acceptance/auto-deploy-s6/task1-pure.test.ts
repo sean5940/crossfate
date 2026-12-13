@@ -234,13 +234,32 @@ describe("TC-auto-deploy-s6-011 사전 점검", () => {
     { name: "(6) 환경은 비었고 wrangler 로그인과 설정 파일 계정 id 가 있다", env: {}, whoami: true, configAccountId: "acct-from-config", missing: [], lines: ["deploy_doctor ok"] },
   ];
 
+  // 사전 점검이 권한·미리보기 설정을 더 보게 된 뒤에도(ADR-0058 2.6) 이 TC 가 보는 인증·계정 id 판정만 남도록
+  // 권한은 둘 다 참, 설정은 자리 표시가 아닌 값, 측정 비밀은 넣어 둔다. 기대값(빠진 이름과 그 순서)은 그대로다.
+  const doctorConfig = {
+    productionOrigin: "https://crossfate.app",
+    previewOrigin: "https://crossfate-preview.test",
+    previewEnv: "preview",
+    productionWorker: "crossfate",
+    d1: { production: "crossfate-db", preview: "crossfate-preview-db" },
+  };
+
   for (const item of cases) {
     it(`TC-auto-deploy-s6-011 ${item.name}`, async () => {
       expect(TOKEN, "머리: 시험 토큰 값").toBe("token-test-0123456789");
-      const result = await checkDeployCredentials(item.env, { whoami: async () => item.whoami, configAccountId: item.configAccountId });
+      const result = await checkDeployCredentials(
+        { ...item.env, GA4_MP_API_SECRET: "mp-secret-test-0123456789" },
+        {
+          whoami: async () => item.whoami,
+          configAccountId: item.configAccountId,
+          checkPermissions: async () => ({ workersWrite: true, d1Write: true, method: "token_policy" as const }),
+          config: doctorConfig,
+          previewDatabaseId: "d1-preview-0001",
+        },
+      );
       const lines = formatDoctor(result);
 
-      expect(result).toEqual({ ok: item.missing.length === 0, missing: item.missing });
+      expect(result).toMatchObject({ ok: item.missing.length === 0, missing: item.missing });
       expect(lines).toEqual(item.lines);
       for (const line of lines) expect(line).not.toContain(TOKEN);
     });

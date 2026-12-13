@@ -15,6 +15,9 @@ export const WATCH_MIN_REQUESTS = 6;
  */
 export const WATCH_MIN_ERRORS = 2;
 
+/** 감시 요청 하나의 시간 제한(ms)이다. 스텁 값 0 이라 아직 쓰지 않는다. TASK-1 이 10_000 과 시간 제한 동작을 함께 채운다. */
+export const WATCH_REQUEST_TIMEOUT_MS = 0;
+
 /**
  * 감시가 돌아가며 요청하는 공개 경로다. `/result/<없는 아이디>` 는 `getReading`(D1)을 읽은 뒤 404 를 낸다.
  * 감시는 5xx 만 세므로 404 는 정상이고 D1 이 죽으면 5xx 로 드러난다.

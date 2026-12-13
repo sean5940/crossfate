@@ -7,6 +7,9 @@ import { readFileSync } from "node:fs";
 
 import type { Clock } from "../../server/time.ts";
 import { checkDeployCredentials, formatDoctor } from "./doctor.ts";
+import type { EpicReleaseEntry } from "./finish.ts";
+import type { GitLog } from "./git-log.ts";
+import type { MeasurementSender, ReleaseMigrationEvent } from "./measurement.ts";
 import { evaluateSmoke, SMOKE_CHECK_LABELS_KO, type SmokeDriver } from "./preview-smoke.ts";
 import {
   formatRecordLine,
@@ -17,7 +20,13 @@ import {
   type ReleaseMigrationRecord,
 } from "./records.ts";
 import { redactSecrets } from "./redact.ts";
-import { RELEASE_STEP_LABELS_KO, type ReleaseConfig, type ReleaseStep, type ReleaseTarget } from "./types.ts";
+import {
+  RELEASE_STEP_LABELS_KO,
+  type MeasurementEnv,
+  type ReleaseConfig,
+  type ReleaseStep,
+  type ReleaseTarget,
+} from "./types.ts";
 import { watchProduction, type WatchProbe } from "./watch.ts";
 
 /**
@@ -28,15 +37,26 @@ import { watchProduction, type WatchProbe } from "./watch.ts";
  */
 export const REQUIRED_BUILD_ENV: readonly string[] = ["NEXT_PUBLIC_SITE_URL", "GA4_MEASUREMENT_ID"];
 
-/** `humanApprovals` 기본은 0 이다. */
+/** `humanApprovals` 기본은 0 이다. `env` 기본은 `production` 이다. `epic` 이 없으면 git 에서 찾은 것만 쓴다. */
 export interface ReleaseInput {
   mergeCommit: string;
   mergeCommitAt: Date;
   declaredMigrations: readonly string[];
   humanApprovals?: number;
+  epic?: string;
+  env?: MeasurementEnv;
 }
 
+/**
+ * ADR-0043 의 칸에 ADR-0058 6절의 다섯 칸(`git`·`sender`·`readMigrationSql`·`readEnvFile`·`previewDatabaseId`)을 더했다.
+ * 새 칸은 아직 차례가 쓰지 않는다. TASK-1 이 끝맺음·사전 점검에 잇는다.
+ */
 export interface ReleaseDeps {
+  git: GitLog;
+  sender: MeasurementSender;
+  readMigrationSql(name: string): Promise<string>;
+  readEnvFile(): Promise<Record<string, string>>;
+  previewDatabaseId: string | null;
   target: ReleaseTarget;
   smoke: SmokeDriver;
   probe: WatchProbe;
@@ -54,7 +74,18 @@ export interface ReleaseResult {
   deployed: ReleaseDeployedRecord;
   migration: ReleaseMigrationRecord | null;
   report: string[];
+  /** 에픽마다의 기록이다. 끝맺음(`finishRelease`)을 잇기 전이라 지금은 빈 목록이다. */
+  epics: EpicReleaseEntry[];
+  migrationEvent: ReleaseMigrationEvent | null;
+  measurement: { sent: boolean; reason: string | null };
 }
+
+/** 끝맺음을 잇기 전의 새 칸 값이다(TASK-1 이 `finishRelease` 결과로 바꾼다). */
+const NOT_FINISHED: Pick<ReleaseResult, "epics" | "migrationEvent" | "measurement"> = {
+  epics: [],
+  migrationEvent: null,
+  measurement: { sent: false, reason: "미구현" },
+};
 
 export function emptyDeployed(input: Pick<ReleaseInput, "mergeCommit" | "mergeCommitAt">, now: Date): ReleaseDeployedRecord {
   return {
@@ -81,6 +112,19 @@ export function emptyDeployed(input: Pick<ReleaseInput, "mergeCommit" | "mergeCo
 }
 
 type Env = Readonly<Record<string, string | undefined>>;
+
+/** 사전 점검이 받는 의존이다. `runRelease`·두 단계가 같은 꼴로 넘긴다. */
+export function doctorDeps(
+  deps: Pick<ReleaseDeps, "target" | "configAccountId" | "config" | "previewDatabaseId">,
+): Parameters<typeof checkDeployCredentials>[1] {
+  return {
+    whoami: () => deps.target.whoami(),
+    configAccountId: deps.configAccountId,
+    checkPermissions: () => deps.target.checkPermissions(),
+    config: deps.config,
+    previewDatabaseId: deps.previewDatabaseId,
+  };
+}
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -269,7 +313,7 @@ export async function runRelease(input: ReleaseInput, deps: ReleaseDeps): Promis
   let current: ReleaseStep = "doctor";
   try {
     // 1 사전 점검
-    const doctor = await checkDeployCredentials(deps.env, { whoami: () => target.whoami(), configAccountId: deps.configAccountId });
+    const doctor = await checkDeployCredentials(deps.env, doctorDeps(deps));
     if (!doctor.ok) {
       for (const line of formatDoctor(doctor)) deps.log(secure(line));
       halt("doctor", `빠진 항목: ${doctor.missing.join(", ")}`, 2);
@@ -402,7 +446,7 @@ export async function runRelease(input: ReleaseInput, deps: ReleaseDeps): Promis
   const report = renderReleaseReport(deployed, migration).map(secure);
   // 기록 줄은 맨 끝에 한 번이다.
   deps.log(secure(formatRecordLine(deployed)));
-  return { exitCode, deployed, migration, report };
+  return { exitCode, deployed, migration, report, ...NOT_FINISHED, measurement: { ...NOT_FINISHED.measurement } };
 }
 
 export interface MigrateResult {
