@@ -4,14 +4,14 @@
 
 | 원본 | git_blob |
 |---|---|
-| Product `decisions/adr/0063-saju-judgment-value.md` | 12f88999534427d044d7e55e598f557f7c8901b3 |
-| Product `epics/epic-20261115-i3-redo/test-plan.md` | 86fe02da7b94fdaee3da2278ae5a0d86599064ed |
+| Product `decisions/adr/0063-saju-judgment-value.md` | 0b4bbd4b1d3b537c08d2b5573d9d306d6d6643b5 |
+| Product `epics/epic-20261115-i3-redo/test-plan.md` | 668902c064297b868a9c7d8d361f65859e5270a4 |
 | Product `epics/epic-20261115-i3-redo/prd.md` | 3e815c69a024694c9b3ea0bf0f598183fa89bebb |
 | Product `decisions/uxdr/0058-target-judgment-source-line.md` | f382dd37b014e15593a629400a5f62897da23f1f |
 
 ## 1. ADR-0063 2.1·2.2·2.4·2.5 사본
 
-원본: Product `decisions/adr/0063-saju-judgment-value.md` (git_blob 12f88999534427d044d7e55e598f557f7c8901b3)
+원본: Product `decisions/adr/0063-saju-judgment-value.md` (git_blob 0b4bbd4b1d3b537c08d2b5573d9d306d6d6643b5)
 
 ### 2.1 사주 판정 값(REQ-epic-20261115-i3-redo-001·002, PRD N절 용어집)
 
@@ -48,7 +48,7 @@
 
 ## 2. ADR-0063 6절 사본(공개 API 시그니처)
 
-원본: 같은 ADR (git_blob 12f88999534427d044d7e55e598f557f7c8901b3)
+원본: 같은 ADR (git_blob 0b4bbd4b1d3b537c08d2b5573d9d306d6d6643b5)
 
 ADR-0033·0040 6절을 잇고 바뀌거나 새로 생기는 것만 적는다. 거기서 바뀌지 않는 심볼(`inScopeSystems`·`targetSystems`·`auditRowOf`·`dependentSystems`·`oppositeSentences`·`fieldItemOf`·`sentenceGroupRuns`·`SectionSentences`·`sourceNotesFor`·`SourceNote`·`sourceNoteUxKey`·`AUDIT_SYSTEM_ATTR`·`readJudgmentGolden`·`judgmentValueOf`·`sentencesForValue`·`findOppositeSentences`·`regressionSnapshot`·`compatSnapshot`·`diffOutsideFixed`·`REGRESSION_FIXTURE_INPUTS`·`REGRESSION_PAIRS`·`seedLegacyResults`·`observeFixedJudgmentScreen`·`observeSourceNotes`·`fixtureShowingSystem`·`ruleSourceText`·`baseSentencesForValue`·`baseJudgmentValue`)은 다시 적지 않는다. 2증분이 실제 코드에서 다른 이름을 썼으면 대조 task 가 지금 이름에 맞추되 꼴(인자·반환)은 지킨다. UX Key 는 2증분 `ux.epic_20261115_i2.01.<element>` 그대로다.
 
@@ -112,7 +112,7 @@ apps/web/test-support/source-note-screen.ts   // 바뀌는 것만
 
 ## 3. 픽스처 L 고르는 조건과 기준 시각(테스트 계획 1절 사본)
 
-원본: Product `epics/epic-20261115-i3-redo/test-plan.md` (git_blob 86fe02da7b94fdaee3da2278ae5a0d86599064ed) 1절 「공통 규칙」 가운데 둘.
+원본: Product `epics/epic-20261115-i3-redo/test-plan.md` (git_blob 668902c064297b868a9c7d8d361f65859e5270a4) 1절 「공통 규칙」 가운데 둘.
 
 - 기준 시각: `R0 = new Date('2026-12-13T00:00:00+09:00')`. 기준 시각을 받는 함수에는 늘 인자로 넘긴다. 기준 task 는 회귀 기준을 `referenceTime` R0 로 뽑는다. 사주 판정 값은 시계를 읽지 않으므로(ADR-0063 2.1) 골든 셈은 기준 시각에 기대지 않는다. 테스트는 `TZ` 를 정하지 않는다(ADR-0063 7절).
 - 바꾸기 전 결과 픽스처 L: `seedLegacyResults(db, LEGACY_JUDGMENT_RESULTS_PATH)` 가 넣은 결과들이다. 기준 task 가 `JUDGMENT_BASE_COMMIT`(이 증분 epic root) 판정 코드로 `judgment-golden.json` 케이스 가운데 골라 결과를 만들고 행을 덤프한다(ADR-0063 2.5). 덤프 행마다 `goldenCaseId`·`system`·`beforeValue`(그 커밋의 화면 판정 값)를 함께 적는다. 고르는 조건: (가) 고친 판정이 있으면 `FIXED_SYSTEMS` 의 행마다 바꾼 판에서 화면 판정 값이 바뀔 것으로 대조표·골든이 가리키는 케이스 하나 이상(AC-epic-20261115-i3-redo-003 「화면 판정 값이 바뀌는 픽스처 하나 이상」), (나) 결과를 만든 브라우저의 반응 항목에 `TARGET_TRAIT_AXES` 축 항목이 드는 케이스가 골든에 있으면 그 가운데 하나 이상, (다) 재물·사업 대상 판정이 있으면 그 케이스 하나 이상.
@@ -126,6 +126,8 @@ TC-006 이 임시 디렉터리에 복사하는 세 파일(테스트 계획 TC-00
 원본: 같은 ADR N절.
 
 - 대조 task 가 확인해 이 절에 적을 것: 범위 안 행 목록과 각 행이 소축 행인지 영역 행인지, 점수→판정 값 함수의 지금 이름, `rules/saju.ts` 에서 행마다 고른 심볼, 행마다 고른 문헌과 판본 또는 `none` 이유, `match`·`mismatch` 수, `TARGET_SYSTEMS`·`FIXED_SYSTEMS`·`DEPENDENT_SYSTEMS`·`TARGET_TRAIT_AXES`, 궁합·올해·이번 주·다른 분야 판정의 `inputsFrom` 에 고친 판정이 드는지, 2증분 시험 도움 모듈의 실제 이름과 6절 이름의 대응, `JUDGMENT_BASE_COMMIT` 값.
+- 확인 항목(S4a 첫 task 가 Source 에서 확인해 이 절에 적는다): `ci.yml` CIC-0001 에 `release:build` 단계가 있는지, 그 단계가 운영 측정 ID·소유 확인 값(ADR-0055 2.3·ADR-0064)을 job 환경에 두지 않고 어디서 받아 도는지. ADR-0066 N절 확인 항목 6 이 같은 것을 먼저 확인했으면 그 기록을 옮긴다. 6 이 CI 에 없으면 ADR-0066 확인 결과대로 더하되 운영 값을 workflow 에 적지 않는다.
+- ADR-0063 7절 사본(이 확인이 견줄 명령): CIC-0001 은 이 순서로 여섯 명령이다. 1 `corepack pnpm install --frozen-lockfile --prefer-offline`, 2 `corepack pnpm test --exclude '**/acceptance/**'`, 3 `corepack pnpm typecheck`, 4 `corepack pnpm --filter @crossfate/web lint`, 5 `corepack pnpm build`, 6 `corepack pnpm --filter @crossfate/web release:build`. 「로컬 게이트와 차이: 없다. 입력 사본 `settings/local-gates.json` 의 `gates` 여섯과 같은 명령·같은 순서다(출처는 Source `ultra.config.json`, 템플릿이 아니다).」 「`GA4_MEASUREMENT_ID`·`GLOBAL_LAUNCH`·`ENABLED_LOCALES`·`TZ` 를 CIC-0002 환경에 넣지 않는다. 운영 측정 ID 값을 workflow 에 적지 않는다. CIC-0001 의 6 이 빌드 값을 어디서 받는지(저장소 `.env.production` 이나 게이트 실행기)는 이 에픽이 바꾸지 않고 N절 확인 항목대로 앞 에픽 설정을 그대로 쓴다. CI 를 green 으로 만들려고 키나 자리값을 새로 넣지 않는다.」
 - 대상 판정 0개일 때(PRD N절, hypothesis 3절 조기 중단 셋째): 대조 task 가 한 영역(성격 또는 재물·사업)에 문헌을 하나도 정하지 못하면 그 영역 AC(001 또는 002)는 설 수 없고, 성격이 0개이거나 반응 항목을 내는 대상 판정이 없으면 AC-epic-20261115-i3-redo-007 도 설 수 없으며 판정 기간을 시작하지 않는다. 대조 task 는 이 절에 그 사실을 적고 허브에 알린다. PRD 가 이 경우 질문을 열지 않기로 했으므로 여기서도 열지 않는다. 출처 줄·회귀·대조 장치(AC-epic-20261115-i3-redo-003~006)는 그래도 선다.
 - 상류 확인 요청(조건부): (PO, 범위 안 행 가운데 사주 규칙을 하나도 읽지 않는 판정이 있을 때) 그 행은 사주 판정 값이 없어 REQ·AC-epic-20261115-i3-redo-006(`codeRule` 이 `rules/saju.ts` 안)을 지킬 수 없다. 선택지: (a) 그 행을 「범위 안 소축」 정의에서 빼고 출처 줄도 두지 않는다 / (b) 그 행을 범위 안에 두고 `codeRule` 을 그 판정 규칙 파일로 두며 REQ-epic-20261115-i3-redo-006 을 「사주 몫이 있는 행」 으로 좁힌다. 제안: (b). 제안 표지: `[S2]`.
 
@@ -148,4 +150,5 @@ TC-006 이 임시 디렉터리에 복사하는 세 파일(테스트 계획 TC-00
   - 시험: `__tests__/adr-0040-exports.test.ts`·`judgment-base.test.ts`(「기준 파일 넷의 머리」·「규칙 원문 기준」·「판정 골든」 등)·`source-note-copy.test.ts`(`source note copy passes korean sentence guard`)·`target-trait-axes.test.ts`.
 - `apps/web/scripts/dump-judgment-base.ts`: 가드 경로 `JUDGMENT_CODE_PATHSPECS` 가 `packages/engines`·`packages/axes`·`packages/narrate`(`packages/narrate/src/audit`·`**/__tests__/**`·`*.test.ts` 제외)이고 `packages/match` 가 없다. 회귀 기준 꼴은 `{ baseCommit, referenceTime, snapshots: { <id>: { <locale>: RegressionSnapshot } }, compat: { <pair>: { <locale>: CompatSnapshot } } }` 로 궁합은 이미 로캘별로 담는다. L 행은 `{ id, input, createdAt, goldenCaseId, system, beforeValue }`.
 - `apps/web/server/result-view/fixed-judgments.ts`: `IN_SCOPE_SYSTEMS`·`TARGET_SYSTEMS`·`FIXED_SYSTEMS`·`DEPENDENT_SYSTEMS`·`TARGET_TRAIT_AXES`(성격 대상 행의 `subAxis`, 없으면 `'type'`, `TRAIT_AXES` 순서, `E2`·`E3` 제외)·`fieldItemOf`. 모두 대조표에서 끌어낸다.
+- `.github/workflows/ci.yml`(S4a 가 2026-12-13 epic 브랜치에서 읽음): `cic-0001-local-gates` 의 `run:` 단계는 install·test·typecheck·lint·build 다섯이고(45~55행) `release:build` 단계가 없다. `apps/web/scripts/release/build-env.mjs`·`measurement-id-check.ts` 가 `release:build` 앞에서 도는 검사다. three-js-bucket `impl/TASK-0a.md` 6번은 로컬에서 `release:build` 가 「빌드 실패: GA4_MEASUREMENT_ID 가 비었다」 로 멈췄다고 적었다. 그 경우 같은 묶기를 `cf:build` 로 돌려 확인했다.
 - 출처 줄은 2증분 PR #684 로 운영 코드에 있다(`sourceNotesFor`·`SourceNote`·`sourceNoteUxKey`·`AUDIT_SYSTEM_ATTR`). 대상 판정 행의 `source` 가 문헌이면 코드 변경 없이 문헌 이름·요지를 보인다(UXDR-0058).

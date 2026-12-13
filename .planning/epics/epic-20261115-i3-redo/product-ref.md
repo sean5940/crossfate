@@ -1,9 +1,9 @@
 ---
 doc-type: product-ref
 product-project: crossfate
-product-commit: b9f93ff33e3eb0ed906a6619d588c4742dd543df
-approval: INDEX-epic-20261115-i3-redo@cc1ede8ef01b0241b72e4e71b5bef2ce60f894a4
-approved-at: 2026-12-13T13:59:16+09:00
+product-commit: 5063a061bde1417772b22ca36e73d7c6de528a07
+approval: INDEX-epic-20261115-i3-redo@7bba3c68d700e674bfdde69068cc1eebe2101031
+approved-at: 2026-12-13T15:19:03+09:00
 ---
 
 # epic-20261115-i3-redo Product 참조

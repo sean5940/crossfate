@@ -4,14 +4,14 @@
 
 | 원본 | git_blob |
 |---|---|
-| Product `epics/epic-20261115-i3-redo/test-plan.md` | 86fe02da7b94fdaee3da2278ae5a0d86599064ed |
-| Product `decisions/adr/0063-saju-judgment-value.md` | 12f88999534427d044d7e55e598f557f7c8901b3 |
+| Product `epics/epic-20261115-i3-redo/test-plan.md` | 668902c064297b868a9c7d8d361f65859e5270a4 |
+| Product `decisions/adr/0063-saju-judgment-value.md` | 0b4bbd4b1d3b537c08d2b5573d9d306d6d6643b5 |
 | Product `epics/epic-20261115-i3-redo/analytics-spec.md` | 9d8da938b0b280eec2839a57fcd8b324e116b511 |
 | Product `epics/epic-20261115-i3-redo/ux/keys.md` | 581fbdcd669ec2fbea0e29575247ac0175b81ab5 |
 
 ## 1. 테스트 계획 1절 사본(공통 규칙)
 
-원본: Product `epics/epic-20261115-i3-redo/test-plan.md` (git_blob 86fe02da7b94fdaee3da2278ae5a0d86599064ed)
+원본: Product `epics/epic-20261115-i3-redo/test-plan.md` (git_blob 668902c064297b868a9c7d8d361f65859e5270a4)
 
 코드 앵커: TC-ID 를 테스트 이름 문자열 앞머리에 둔다. 예: `it('TC-epic-20261115-i3-redo-001 출처를 정한 성격 소축의 사주 판정 값이 문헌 골든과 같다', ...)`. 테스트 태그에는 두지 않는다.
 
@@ -77,9 +77,9 @@ verifies: AC-epic-20261115-i3-redo-005; oracle: golden; baseline: green
 ### TC-epic-20261115-i3-redo-006 범위 안 소축 행이 모두 사주 규칙을 가리키고 출처 없음 행의 그 규칙 글을 한 글자 바꾸면 규칙 원문 기준 비교가 그 행을 짚는다
 verifies: AC-epic-20261115-i3-redo-006; oracle: integration; baseline: green
 
-- 전제: 머리 단언(AC-epic-20261115-i3-redo-006, ADR-0063 2.2·2.5): `IN_SCOPE_SYSTEMS` 가 `inScopeSystems(JUDGMENT_AUDIT)` 와 같고 비어 있지 않다. 대상으로 고를 행 `u`: 범위 안 출처 없음 행 가운데 `FIXED_SYSTEMS` 밖인 첫 행이다. 없으면 범위 안 행 가운데 `FIXED_SYSTEMS` 밖인 첫 행이고, 그것도 없으면 메시지 「규칙 글을 바꿔 볼 고치지 않은 범위 안 행이 없다」 로 실패한다. 임시 디렉터리 `tmp` 를 만들고 `ruleSourceDiff` 가 읽는 파일(`packages/axes/src/rules/saju.ts`, 대조표 `packages/narrate/src/audit/` 의 `JUDGMENT_AUDIT` 정의 파일, `judgment-rule-source-base.json`)을 같은 상대 경로로 복사한다.
-- 동작: 원본 `packages/axes/src/rules/saju.ts` 의 sha256 을 잰다. `ruleSourceDiff(tmp)` 를 한 번 부른다(바꾸기 전). `tmp` 의 `saju.ts` 에서 TypeScript 구문 트리로 `u.codeRule.symbols[0]` 선언을 찾아 본문 안 첫 숫자 리터럴의 마지막 자리를 다른 숫자로 한 글자 바꾼다(숫자 리터럴이 없으면 본문 여는 `{` 바로 뒤 첫 글자 앞에 공백 한 글자를 넣는다). `ruleSourceDiff(tmp)` 를 다시 부른다. 원본 `saju.ts` 의 sha256 을 다시 잰다. 도움 함수 꼴은 ADR-0063 6절 `ruleSourceDiff(rootDir)` 이다.
-- 관측 결과: 범위 안 행마다 `codeRule.file` 이 `'packages/axes/src/rules/saju.ts'` 이고 `symbols` 가 비어 있지 않으며 `scoresFor`·`crossRead` 를 담지 않는다(`rules/saju.ts` 밖을 가리키는 행 0개). 바꾸기 전 `ruleSourceDiff(tmp)` 가 빈 목록이다. 바꾼 뒤 `ruleSourceDiff(tmp)` 가 `u` 의 행 열쇠를 담는다. 원본 `saju.ts` 의 두 sha256 이 같다(작업 트리를 바꾸지 않음, ADR-0063 7절). 실패 메시지에 `codeRule` 이 틀린 행 열쇠와 `ruleSourceDiff` 결과를 싣는다.
+- 전제: 머리 단언(AC-epic-20261115-i3-redo-006, ADR-0063 2.2·2.5): `IN_SCOPE_SYSTEMS` 가 `inScopeSystems(JUDGMENT_AUDIT)` 와 같고 비어 있지 않다. `FIXED_SYSTEMS` 가 `fixedSystems(JUDGMENT_AUDIT)` 와 같다. 대상으로 고를 행 `u`: 범위 안 출처 없음 행 가운데 `FIXED_SYSTEMS` 밖인 첫 행이다. 없으면 범위 안 행 가운데 `FIXED_SYSTEMS` 밖인 첫 행이고, 그것도 없으면 메시지 「규칙 글을 바꿔 볼 고치지 않은 범위 안 행이 없다」 로 실패한다. 임시 디렉터리 `tmp` 를 만들고 `ruleSourceDiff` 가 읽는 파일(`packages/axes/src/rules/saju.ts`, 대조표 `packages/narrate/src/audit/` 의 `JUDGMENT_AUDIT` 정의 파일, `judgment-rule-source-base.json`)을 같은 상대 경로로 복사한다.
+- 동작: 원본 `packages/axes/src/rules/saju.ts` 의 sha256 을 잰다. `ruleSourceDiff(tmp)` 를 한 번 부른다(바꾸기 전, 결과를 `before` 로 둔다). `tmp` 의 `saju.ts` 에서 TypeScript 구문 트리로 `u.codeRule.symbols[0]` 선언을 찾아 본문 안 첫 숫자 리터럴의 마지막 자리를 다른 숫자로 한 글자 바꾼다(숫자 리터럴이 없으면 본문 여는 `{` 바로 뒤 첫 글자 앞에 공백 한 글자를 넣는다). `ruleSourceDiff(tmp)` 를 다시 부른다(결과를 `after` 로 둔다). 원본 `saju.ts` 의 sha256 을 다시 잰다. 도움 함수 꼴은 ADR-0063 6절 `ruleSourceDiff(rootDir)` 이다.
+- 관측 결과: 범위 안 행마다 `codeRule.file` 이 `'packages/axes/src/rules/saju.ts'` 이고 `symbols` 가 비어 있지 않으며 `scoresFor`·`crossRead` 를 담지 않는다(`rules/saju.ts` 밖을 가리키는 행 0개). `before` 가운데 `FIXED_SYSTEMS` 밖 행 열쇠가 0개다(고친 판정 행은 판정을 고치는 task 가 그 사주 규칙을 바꾸고 규칙 원문 기준은 그 뒤 다시 뽑지 않으므로 `before` 에 들 수 있다. ADR-0063 2.5 와 6절 필수 게이트 시험 `'rule source of unverifiable rows equals base'` 와 같은 범위다). `u` 의 행 열쇠는 `before` 에 없고 `after` 에 있다. 원본 `saju.ts` 의 두 sha256 이 같다(작업 트리를 바꾸지 않음, ADR-0063 7절). 실패 메시지에 `codeRule` 이 틀린 행 열쇠와 `ruleSourceDiff` 결과를 싣는다.
 
 ### TC-epic-20261115-i3-redo-007 대상 판정 반응 항목의 맞다를 저장하면 trait_feedback 이 대상 판정 축 값으로 1건 나가고 출생 입력 값이 없다
 verifies: AC-epic-20261115-i3-redo-007; oracle: widget; observes: EVT-epic-20261115-i3-redo-01; baseline: green

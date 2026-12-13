@@ -4,16 +4,16 @@
 
 | 원본 | git_blob |
 |---|---|
-| Product `decisions/adr/0063-saju-judgment-value.md` | 12f88999534427d044d7e55e598f557f7c8901b3 |
+| Product `decisions/adr/0063-saju-judgment-value.md` | 0b4bbd4b1d3b537c08d2b5573d9d306d6d6643b5 |
 | Product `decisions/uxdr/0058-target-judgment-source-line.md` | f382dd37b014e15593a629400a5f62897da23f1f |
 | Product `epics/epic-20261115-i3-redo/ux/screens/UX-epic-20261115-i3-redo-01.md` | 76dc52461fa0ac4889ead1a68d4f85d4ecf633c5 |
 | Product `epics/epic-20261115-i3-redo/ux/screens/UX-epic-20261115-i3-redo-02.md` | 7b2c2a99dfc81c8395a0b239e56e225e3d0ba5ae |
-| Product `epics/epic-20261115-i3-redo/release.json` | 8ea4799d692b41718d13c0b42efdb55e0109de5d |
-| Product `epics/epic-20261115-i3-redo/test-plan.md` | 86fe02da7b94fdaee3da2278ae5a0d86599064ed |
+| Product `epics/epic-20261115-i3-redo/release.json` | db471f5938cfe01764ab2af4600e44778f0e98b9 |
+| Product `epics/epic-20261115-i3-redo/test-plan.md` | 668902c064297b868a9c7d8d361f65859e5270a4 |
 
 ## 1. ADR-0063 2.3·2.6·2.7 사본
 
-원본: Product `decisions/adr/0063-saju-judgment-value.md` (git_blob 12f88999534427d044d7e55e598f557f7c8901b3)
+원본: Product `decisions/adr/0063-saju-judgment-value.md` (git_blob 0b4bbd4b1d3b537c08d2b5573d9d306d6d6643b5)
 
 ### 2.3 고치기와 문장(REQ-epic-20261115-i3-redo-001·002·003)
 
@@ -60,9 +60,12 @@
   3. `corepack pnpm typecheck`
   4. `corepack pnpm --filter @crossfate/web lint`
   5. `corepack pnpm build`
-- 이 에픽에서 덮는 것: 6절 「시험(비인수, 필수 게이트)」 다섯이 2 에서 돈다. 범위 안 행의 `codeRule` 이 `rules/saju.ts` 밖을 가리키거나, 골든이 화면 판정 값 기준으로 남거나, 출처 없음 행의 사주 규칙 글이 기준과 달라지거나, 문장 데이터가 대조표의 고친 글과 다르거나, 요지가 해요체 검사를 어기면 병합이 막힌다. 3 이 `JudgmentGoldenCase.basis`·`RegressionBase` 타입을 본다.
+  6. `corepack pnpm --filter @crossfate/web release:build`
+- 로컬 게이트와 차이: 없다. 입력 사본 `settings/local-gates.json` 의 `gates` 여섯과 같은 명령·같은 순서다(출처는 Source `ultra.config.json`, 템플릿이 아니다). 2 는 이미 인수 테스트를 뺀 꼴이다. `ci.yml` 의 CIC-0001 에 6 이 있는지와 운영 측정 ID 없이 도는지는 N절 확인 항목이 본다(TASK-0a 확인 기록).
+- main 머지 PR: Product `pipeline.yaml` `test_scope.merge_drop`·`merge_related` 가 2 를 바뀐 파일의 관련 시험(`corepack pnpm exec vitest run --changed {base} --passWithNoTests --exclude '**/acceptance/**'`)으로 바꾼다. 3~6 은 그대로 돈다. task PR 은 여섯 줄 그대로다.
+- 이 에픽에서 덮는 것: 6절 「시험(비인수, 필수 게이트)」 다섯이 2 에서 돈다. 범위 안 행의 `codeRule` 이 `rules/saju.ts` 밖을 가리키거나, 골든이 화면 판정 값 기준으로 남거나, 출처 없음 행의 사주 규칙 글이 기준과 달라지거나, 문장 데이터가 대조표의 고친 글과 다르거나, 요지가 해요체 검사를 어기면 병합이 막힌다. 3 이 `JudgmentGoldenCase.basis`·`RegressionBase` 타입을 본다. 5·6 이 규칙·문장을 고친 판에서 운영 빌드가 깨지지 않는지 본다(유형 페이지 글이 따라 바뀌는 경우 포함).
 - CIC-0002 인수 테스트(job `.github/workflows/ci.yml#cic-0002-acceptance`). 비필수. 명령 `corepack pnpm test test/acceptance integration_test/acceptance --reporter=default --reporter=json --outputFile.json=acceptance-report.json`. 이 에픽이 바꾸는 것: 없다.
-- 이 에픽이 지킬 전제: 시험은 네트워크·운영 GA4·운영 D1·문헌 웹 판본을 쓰지 않는다. `GA4_MEASUREMENT_ID`·`GLOBAL_LAUNCH`·`ENABLED_LOCALES`·`TZ` 를 두 job 환경에 넣지 않는다. CI 를 green 으로 만들려고 키나 자리값을 넣지 않는다. 판정 계산은 시계를 읽지 않아 실행기 시간대와 상관없다(ADR-0026 2.4).
+- 이 에픽이 지킬 전제: 시험은 네트워크·운영 GA4·운영 D1·문헌 웹 판본을 쓰지 않는다. `GA4_MEASUREMENT_ID`·`GLOBAL_LAUNCH`·`ENABLED_LOCALES`·`TZ` 를 CIC-0002 환경에 넣지 않는다. 운영 측정 ID 값을 workflow 에 적지 않는다. CIC-0001 의 6 이 빌드 값을 어디서 받는지(저장소 `.env.production` 이나 게이트 실행기)는 이 에픽이 바꾸지 않고 앞 에픽 설정을 그대로 쓴다. CI 를 green 으로 만들려고 키나 자리값을 새로 넣지 않는다. 판정 계산은 시계를 읽지 않아 실행기 시간대와 상관없다(ADR-0026 2.4).
 
 ## 4. 화면(UXDR-0058 2절 사본)
 
@@ -80,13 +83,13 @@ S4a 더함: 이 결정은 코드 변경 없이 대조표 값으로만 선다(ADR
 
 ## 5. release.json 사본
 
-원본: Product `epics/epic-20261115-i3-redo/release.json` (git_blob 8ea4799d692b41718d13c0b42efdb55e0109de5d)
+원본: Product `epics/epic-20261115-i3-redo/release.json` (git_blob db471f5938cfe01764ab2af4600e44778f0e98b9)
 
 ```json
 {
   "template": "release/v1",
   "epic": "epic-20261115-i3-redo",
-  "adr": "ADR-9001",
+  "adr": "ADR-0063",
   "target": "cloudflare-workers",
   "project": "crossfate",
   "service_name": "교차운세",

@@ -49,7 +49,7 @@ superseded-by: null
 
 ## 4. 검증 기준
 
-- [ ] V1: `~/.ai-config/rust-bin/aic-gate-verify run` 이 green 이다(CIC-0001. 인수 시험은 `--exclude '**/acceptance/**'` 로 빠진다). `git diff --name-only epic/epic-20261115-i3-redo...HEAD -- packages apps .github` 출력이 비어 있다.
+- [ ] V1: `~/.ai-config/rust-bin/aic-gate-verify run` 이 green 이다(ADR-0063 7절 CIC-0001 여섯 명령. 인수 시험은 `--exclude '**/acceptance/**'` 로 빠진다). `git diff --name-only epic/epic-20261115-i3-redo...HEAD -- packages apps .github` 출력이 비어 있다.
 - [ ] V2: `git grep -n "TC-epic-20261115-i3-redo-00" -- test/acceptance/epic-20261115-i3-redo integration_test/acceptance/epic-20261115-i3-redo` 가 TC-001~009 아홉을 각각 테스트 이름 앞머리로 하나 이상 찾는다. golden·integration 파일 머리는 `// @vitest-environment node`, widget 파일 머리는 `// @vitest-environment jsdom` 이다.
 - [ ] V3: `corepack pnpm test test/acceptance/epic-20261115-i3-redo integration_test/acceptance/epic-20261115-i3-redo` 에서 `baseline: green` TC(004·005·006·007·008·009)가 통과하고 건너뜀이 0 이다. TC-001·002·003 은 컴파일되고, 실패하면 머리 단언이 아니라 관측 결과 단언(골든·기대 문장과 다른 값)에서 실패한다. 통과하면 PR 본문에 그 TC 와 까닭(대조 결과가 모두 `match` 이거나 고친 판정 0개)을 적는다.
 - [ ] V4: `corepack pnpm test test/acceptance/epic-20261115-i2 integration_test/acceptance/epic-20261115-i2` 가 통과한다(TC-epic-20261115-i2-001 만 남음). `git grep -nE "TC-epic-20261115-i2-00[2-9]" -- test/acceptance integration_test/acceptance` 가 0건이다.

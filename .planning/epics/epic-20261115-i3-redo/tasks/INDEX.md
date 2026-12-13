@@ -80,15 +80,18 @@ TASK-1
 ## N. Notes
 
 - 2026-12-13 S4a 엔지니어 반복 1. 직전 findings 없음(입력 사본에 findings 디렉터리가 없다). questions.md·elicitation-log.md 에 `[S4]` 질문이 없다.
+- 2026-12-13 S4a 재실행(입력 사본 sid `…-s4a-2026121315144882583c0a221-001-engineer-i01-produce`). findings 없음. 앞 승인(INDEX@cc1ede8) 뒤 상류 셋이 바뀌어 다시 냈다.
+  - ADR-0063(blob 12f8899 → 0b4bbd4): 7절 CIC-0001 이 여섯 명령(여섯째 `release:build`)이 됐고 N절에 `ci.yml` 확인 항목이 생겼다. task V 세 곳(TASK-0a·0d·1 V1)의 게이트 설명을 여섯 명령으로 고쳤다. 확인 항목은 TASK-0a V5 와 N절 기본 갈래로 옮겼다.
+  - 테스트 계획(blob 86fe02d → 668902c): TC-006 이 바꾸기 전 `ruleSourceDiff` 의 `FIXED_SYSTEMS` 밖 행 0개를 본다. `context/TASK-0d.md` 사본을 고쳤다. TASK-0a V3 (바)는 이미 같은 범위라 그대로다.
+  - release.json(blob 8ea4799 → db471f5): `adr` 가 `ADR-0063` 이다. `context/TASK-1.md` 사본을 고쳤다.
+  - task 구성·deps·TC 배정·V 개수는 바뀌지 않았다.
 - 구현 task 는 TASK-1 하나다(ADR-0067). 사주 규칙과 그 규칙에 매인 문장, 다시 뽑을 골든이 한 흐름이라 나누면 영향 경로가 겹친다. 고칠 양은 대조 결과에 달려 있고 ADR-0063 3절이 고친 판정 0개도 받아들인다.
 - 대조 task 와 기준 task(ADR-0063 N절)는 TASK-0a 하나에 차례로 둔다. 진입 웨이브로 세는 번호 밖 task 는 진입 웨이브가 아니고, `baseline: green` TC-004~009 가 작성 시점에 둘의 결과를 읽기 때문이다(2증분 TASK-0a 선례, 테스트 계획 N절).
 - TASK-0b 를 두지 않는다. 이 저장소에서 `test/acceptance/`·`integration_test/acceptance/` 는 QA 소유(Product `pipeline.yaml` `owns.qa.source`)라 엔지니어 TASK-0a 가 쓰면 `foreign_owned` 로 막힌다. 앞 에픽(epic-20261115-i2, ad-mode-global-redo)처럼 QA task TASK-0d 가 TASK-0a 뒤에서 인수 시험을 쓰고 `authors` 를 모두 가진다. 테스트 계획이 「TASK-0b」·「시험 작성 task」 라 부르는 자리가 TASK-0d 다. TASK-0a 의 「인수 시험을 CI 필수 체크에서 빼는 명령」 은 TASK-0a V1 의 `corepack pnpm test --exclude '**/acceptance/**'` 다(`plan-infra-07`).
 - TASK-0c 를 두지 않는다. `.github/workflows/ci.yml` 에 CIC-0001·CIC-0002 job 이 이미 있다(ADR-0003 7절, ADR-0063 7절). CIC-0001 테스트 명령이 인수 시험을 뺀다(`plan-infra-05`).
-- 드레인 설정: 작업 디렉토리 루트에 `ultra.config.json` 이 없어(입력 사본 local-gates 출처 `template` 과 같다) 이 세션이 썼다.
-  - `gates` 는 ADR-0063 7절·N절 다섯 명령에 release.json `build.command`(`corepack pnpm --filter @crossfate/web release:build`)를 마지막 줄로 더했다. `pnpm build` 와 운영 빌드가 둘 다 돌아 게이트가 길어진다. `ultra_config_gate_repeat` 경고가 나면 사람이 둘 가운데 하나를 고른다.
-  - `bundle_gates`·`related_gate` 는 ADR-0063 7절 main 머지 관련 시험과 같은 명령이다. 이 저장소는 vitest 설정 표준(`--project`)을 따르지 않아 `--exclude` 꼴이다.
-  - `allowlist` 에 대조 task 의 문헌 읽기용 `WebFetch`·`WebSearch` 와 기준 덤프·문장 고르기 덤프 스크립트, task V 의 `git grep`·`corepack pnpm test <경로>` 꼴을 넣었다. 웹 시험 규칙은 경로가 붙은 꼴만 둔다(ADR-0064 2.4).
-  - 2증분 때는 Source 루트 정본이 있었다(ADR-0063 N절). L0 가 이 파일을 Source 루트로 옮길 때 정본이 이미 있으면 정본이 이긴다.
+- 드레인 설정: 작업 디렉토리 루트의 `ultra.config.json` 은 Source 루트 정본으로 이어진 심볼릭 링크다. 이 세션은 고치지 않았다(sdlc-plan 처리 절차 3). 이 세션은 `--restricted` 라 링크 너머를 읽지 못했다.
+  - ADR-0063 7절·N절에 따르면 정본 `gates` 는 CIC-0001 여섯 명령과 같고 마지막 줄이 release.json `build.command` 다. 테스트 명령은 인수 시험을 뺀다(`plan-infra-05`).
+  - 앞 시도가 이 자리에 썼던 판(문헌 읽기용 `WebFetch`·`WebSearch`, 기준 덤프 스크립트, `git grep`·`corepack pnpm test <경로>` 꼴 허용)이 정본에 들었는지는 보지 못했다. 단계 루프 게이트 `ultra_config_check` 가 task V 명령을 받지 않으면 WARNING 으로 알린다.
 - 웹 venture 기본 task(SEO 파일·지표 동의 배너·바닥 법적 링크, `plan-infra-08`): 이 앱에는 앞 에픽(ADR-0009·ADR-0024·ADR-0032)이 두었고 이 증분은 바꾸지 않는다(PRD 5절, ADR-0063 2.8). 구현 task 하나 원칙에 따라 따로 task 를 두지 않는다. 검색 정적 검사·법적 링크·`ui_lint` 는 TASK-1 V5, 이벤트와 동의는 TC-007~009(`observes` EVT-01~04, `plan-qa-06`)가 본다. 앞 에픽 i4·ko-omikuji-2026-11 과 같은 처리다.
 - 외부 도구: 새 도구 없음. 등록부 「Cloudflare(Workers·Pages·도메인)」·「Cloudflare D1」·「GA4」 줄과 3절 「Cloudflare Workers + OpenNext」 그대로다. TASK-1 `stack_references` 에 `~/.ai-config/references/infra/cloudflare-workers.md` 를 적었다.
 - 경로 차이: 테스트 계획 4절은 인수 시험을 「`apps/web` 기준 `test/acceptance/…`」 에 둔다고 적었다. 이 저장소 인수 시험 루트는 저장소 루트이고 CIC-0002 명령도 그 경로를 돈다. TASK-0d 가 저장소 루트로 진행한다.
@@ -98,7 +101,8 @@ TASK-1
   - 골든 칸은 지금 이름(`id`·`expectedValue`)을 두고 `basis` 를 더한다.
   - ADR-0063 6절 시험 이름 가운데 `judgment golden cases are saju based`·`rule source of unverifiable rows equals base`(TASK-0a)와 `sentence data equals audit after`(TASK-1)는 지금 저장소에 없어 새로 둔다.
 - 열린 점(막지 않는다):
-  1. 대조 task 가 공개 웹 판본을 읽지 못하면 TASK-0a 가 `needs_human` 으로 멈춘다. `allowlist` 에 `WebFetch`·`WebSearch` 를 넣었다.
+  1. 대조 task 가 공개 웹 판본을 읽지 못하면 TASK-0a 가 `needs_human` 으로 멈춘다. Source 루트 정본 `allowlist` 에 `WebFetch`·`WebSearch` 가 있어야 한다(이 세션은 확인하지 못했다).
   2. `owns.qa.snapshots` 가 Product `pipeline.yaml` 에 있는지 이 세션은 보지 못했다. TASK-1 이 앞 에픽 렌더 골든을 다시 뽑아야 하는데 그 경로가 QA 소유면 `needs_test_fix` 로 시험 수정 task 가 붙는다. 없으면 「`owns.qa.snapshots` 에 렌더 스냅숏 glob 을 더한다」.
   3. TC-001~003 은 대조 결과가 모두 `match` 이거나 고친 판정 0개면 작성 시점에 green 이다. 그때 red-first 판정은 하네스와 사람이 정한다(테스트 계획 N절).
   4. 대상 판정 0개면 AC-001·002·007 이 설 수 없다(PRD N절, ADR-0063 N절). TC 가 메시지를 싣고 실패하고 S5 에서 WVR 여부를 사람이 정한다.
+  5. `ci.yml` CIC-0001 에 `release:build` 단계가 없다(45~55행 다섯 단계). ADR-0063 7절은 여섯 명령이라 적었다. 로컬에서 `release:build` 는 `GA4_MEASUREMENT_ID` 가 없으면 멈춘다(three-js-bucket `impl/TASK-0a.md` 6번). 운영 값을 workflow 에 적을 수 없어 TASK-0c 를 두지 않았다. TASK-0a 가 확인해 기록하고(V5) 더할지는 허브가 ADR-0066 확인 결과로 정한다. 그때까지 운영 빌드는 게이트(`aic-gate-verify run`)와 S6 가 본다.
