@@ -1,6 +1,8 @@
 /**
  * 운영 기록 검사 CLI다. `--dir` 의 `query-research.md`·`ops-log.md`·`metrics.md` 를 읽어 단계별 규칙으로 검사한다.
  * 문제마다 `<AC> <파일>: <문장>` 한 줄을 내고 하나라도 있으면 종료 코드 1이다.
+ * ADR-0064 2.5 의 「검색 도구」 덧붙인 열(sitemap_read_count·checked_on·epic)과 「색인 조건 확인」 표 꼴도 단계와 상관없이 본다.
+ * 덧붙인 열이 빈 옛 줄은 그 검사를 받지 않는다(`server/seo-ops/records.ts`).
  *
  * 운영자가 `node apps/web/scripts/ops/seo-records-check.ts` 로 직접 돌린다(tsx 없음).
  * 상대 import 에 `.ts` 를 붙이고 `@/` 별칭을 쓰지 않는다. 지워도 남는 문법만 쓴다.

@@ -13,21 +13,26 @@ import { GA4_MEASUREMENT_ENV, measurementIdFromEnv } from "../../lib/analytics/m
 
 type ReleaseBuildEnvReason = "missing" | "malformed" | "not_in_bundle";
 
-const REASON_TEXT: Readonly<Record<ReleaseBuildEnvReason, string>> = {
-  missing: "GA4_MEASUREMENT_ID 가 비었다",
-  malformed: "GA4_MEASUREMENT_ID 꼴이 G-로 시작하는 측정 ID 가 아니다",
-  not_in_bundle: "GA4_MEASUREMENT_ID 가 빌드 산출물에 들지 않았다",
-};
+/** 운영 빌드가 검사하는 환경 이름이다. 소유 확인 둘은 ADR-0064 2.4 가 더했다. */
+type ReleaseBuildEnvVariable = "GA4_MEASUREMENT_ID" | "GOOGLE_SITE_VERIFICATION" | "NAVER_SITE_VERIFICATION";
 
-/** 메시지에는 변수 이름과 까닭만 싣고 값은 싣지 않는다. */
+function reasonText(variable: ReleaseBuildEnvVariable, reason: ReleaseBuildEnvReason): string {
+  if (reason === "missing") return `${variable} 가 비었다`;
+  if (reason === "not_in_bundle") return `${variable} 가 빌드 산출물에 들지 않았다`;
+  if (variable === "GA4_MEASUREMENT_ID") return `${variable} 꼴이 G-로 시작하는 측정 ID 가 아니다`;
+  return `${variable} 꼴이 맞지 않는다`;
+}
+
+/** 메시지에는 변수 이름과 까닭만 싣고 값은 싣지 않는다. 이름을 넘기지 않으면 측정 ID 오류다. */
 export class ReleaseBuildEnvError extends Error {
-  readonly variable = "GA4_MEASUREMENT_ID" as const;
+  readonly variable: ReleaseBuildEnvVariable;
   readonly reason: ReleaseBuildEnvReason;
 
-  constructor(reason: ReleaseBuildEnvReason) {
-    super(REASON_TEXT[reason]);
+  constructor(reason: ReleaseBuildEnvReason, variable: ReleaseBuildEnvVariable = "GA4_MEASUREMENT_ID") {
+    super(reasonText(variable, reason));
     this.name = "ReleaseBuildEnvError";
     this.reason = reason;
+    this.variable = variable;
   }
 }
 
