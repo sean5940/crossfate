@@ -98,6 +98,14 @@ superseded-by: null
 - 이 PR 은 `build.mjs`·`build-env.mjs`·`measurement-id-check*.ts` 를 바꾸지 않는다. 새 `site-verification-check.ts` 는 `build.mjs` 가 부르지 않는다. 그래서 이 red 는 게이트를 도는 환경에 `GA4_MEASUREMENT_ID` 가 없어서 나는 base red 다.
 - 코드는 고치지 않았다. task 2절이 `build.mjs`·`measurement-id-check.ts` 를 범위 밖으로 둔다. 값은 코드·문서에 적지 않는 비밀 성격이라 워커가 채울 수 없다.
 
+### 게이트 red 원인 (2026-12-14 재개)
+
+- 재개 세션이 cc3e7753 에서 래퍼를 다시 돌렸다. 넷은 green 이고 `release:build` 만 같은 메시지로 red 다.
+- `apps/web/.env.production:19` 에 측정 ID 값이 이미 있다. Next 빌드는 이 파일을 읽는다(`apps/web/next.config.ts:15`).
+- `build.mjs:35` 의 사전 검사는 `process.env` 만 본다(`build.mjs:15`). `.env.production` 을 읽지 않아 셸에 값이 없으면 멈춘다.
+- `origin/main`(92f6902a)도 같은 코드다. 이 게이트는 어느 에픽 task 에서도 셸 환경에 값이 없으면 red 다.
+- 푸는 길은 셋이다. (1) `build-env.mjs` 가 `.env.production` 값을 채운다. (2) 게이트를 도는 셸에 값을 넣는다. (3) `ultra.config.json` gates 에서 이 줄을 뺀다. 셋 다 이 task 범위 밖이라 사람이 고른다.
+
 ## N. Notes
 
 - 6절 심볼 상태는 `context/TASK-0a.md` 6절 표와 같다. `checkHomeVerification` 스텁은 task N절대로 문제 하나를 낸다.
