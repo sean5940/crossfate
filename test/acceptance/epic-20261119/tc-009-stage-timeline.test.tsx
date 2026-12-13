@@ -76,9 +76,14 @@ const E_HOLD = "ux.epic_20261119_i2.01.hold_draw";
 const E_SHAKE = "ux.epic_20261119_i2.01.shake_start";
 const E_GAUGE = "ux.epic_20261119_i2.01.gauge";
 
-/** 시험 시간표(독립 계산). 최소 흔들림은 네 번이고 한 번이 280ms 다. 막대는 560ms 올라와 700ms 머문다. */
-const MIN_SHAKE = 4 * 280;
-const PULL_TOTAL = 560 + 700;
+/**
+ * 시험 시간표(독립 계산). 최소 흔들림은 두 번이고 한 번이 280ms 다. 막대는 660ms 올라와 160ms 머문다.
+ * svg-css-8-280ms 에픽이 연출 값을 바꿨다(ADR-0056 6절, 커밋 17af1289). 옛 값은 네 번·560ms·700ms 였다.
+ * 시험 이름의 「네 번」 은 TC 이름이라 그대로 두고 값만 새 설계를 따른다.
+ */
+const MIN_SHAKE_CYCLES = 2;
+const MIN_SHAKE = MIN_SHAKE_CYCLES * 280;
+const PULL_TOTAL = 660 + 160;
 
 interface Run {
   root: HTMLElement;
@@ -186,9 +191,9 @@ describe("TC-epic-20261119-009 연출 시각표", () => {
   it("TC-epic-20261119-009 뽑기를 확정하면 통이 적어도 네 번 흔들린 뒤 막대 하나가 올라오고 머문 뒤 결과 화면으로 가며 응답이 늦으면 늦은 만큼 흔들림이 길어진다", async () => {
     // 머리: 연출 상수와 앞 증분 누르기 시간
     expect(STAGE_MOTION.SHAKE_PERIOD_MS, "머리: 흔들림 한 번").toBe(280);
-    expect(STAGE_MOTION.SHAKE_MIN_CYCLES, "머리: 최소 흔들림 횟수").toBe(4);
-    expect(STAGE_MOTION.PULL_RISE_MS, "머리: 막대가 올라오는 시간").toBe(560);
-    expect(STAGE_MOTION.PULL_HOLD_MS, "머리: 막대가 머무는 시간").toBe(700);
+    expect(STAGE_MOTION.SHAKE_MIN_CYCLES, "머리: 최소 흔들림 횟수").toBe(MIN_SHAKE_CYCLES);
+    expect(STAGE_MOTION.PULL_RISE_MS, "머리: 막대가 올라오는 시간").toBe(660);
+    expect(STAGE_MOTION.PULL_HOLD_MS, "머리: 막대가 머무는 시간").toBe(160);
     expect(Number.isInteger(HOLD_ADVANCE_MS) && HOLD_ADVANCE_MS > 0, "머리: HOLD_ADVANCE_MS 는 양의 정수").toBe(true);
     expect(Number.isInteger(SHAKE_TARGET_BASE) && SHAKE_TARGET_BASE >= 1, "머리: SHAKE_TARGET_BASE 는 1 이상의 정수").toBe(true);
 
@@ -209,8 +214,8 @@ describe("TC-epic-20261119-009 연출 시각표", () => {
             const soft = softChecks();
             const run = await startRun("hold", true);
             const lateAt = 1500;
-            // 흔들림은 응답이 올 때까지 이어지다 280ms 한 번이 끝나는 시각에 멈춘다: max(4, ceil(1500 / 280)) × 280 = 1680
-            const shakeEnd = Math.max(4, Math.ceil(lateAt / 280)) * 280;
+            // 흔들림은 응답이 올 때까지 이어지다 280ms 한 번이 끝나는 시각에 멈춘다: max(2, ceil(1500 / 280)) × 280 = 1680
+            const shakeEnd = Math.max(MIN_SHAKE_CYCLES, Math.ceil(lateAt / 280)) * 280;
             await advanceTo(run.t0 + lateAt);
             run.server.release();
             await flush();

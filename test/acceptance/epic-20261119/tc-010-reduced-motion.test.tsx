@@ -110,15 +110,34 @@ interface Seen {
   movers: number;
 }
 
-const MOVE_DECLARATION = /(^|;)\s*(animation|transition|transform)[\w-]*\s*:/i;
+/**
+ * 움직임을 만드는 인라인 선언이다. `animation*`·`transition*` 은 값이 `none` 이 아니면 움직임이다.
+ * `transform` 은 정지 자리가 아니면 움직임으로 센다. svg-css-8-280ms 에픽(ADR-0056 2.1·2.3, 커밋 17af1289)이
+ * 움직임 줄이기에서도 막대를 올라온 자리(`translateY(-52px)`)에 정지 transform 으로 두고 통에 회전 축(`transform-origin`)을 단다.
+ * 둘은 이동이 아니라서 옛 꼴(`transform[\w-]*` 를 모두 움직임으로 셈)에서 뺐다.
+ */
+const MOTION_DECLARATION = /^(animation|transition)[\w-]*$/i;
+const STAND_TRANSFORM = "translateY(-52px)";
+
+function isMoverStyle(style: string): boolean {
+  return style
+    .split(";")
+    .map((part) => part.split(":"))
+    .filter((pair) => pair.length >= 2)
+    .some(([rawName = "", ...rest]) => {
+      const name = rawName.trim().toLowerCase();
+      const value = rest.join(":").trim();
+      if (MOTION_DECLARATION.test(name)) return value.toLowerCase() !== "none";
+      if (name === "transform") return value.replace(/\s+/g, "") !== STAND_TRANSFORM.replace(/\s+/g, "");
+      return false;
+    });
+}
 
 /** 지금 화면에서 연출 표시를 읽는다. 통 요소가 없으면 단언 실패로 멈춘다. */
 function observe(root: HTMLElement): Seen {
   const bucket = one(root, E_BUCKET, "통");
   const family = [bucket, ...bucket.querySelectorAll("*")];
-  const movers = family.filter(
-    (el) => MOVE_DECLARATION.test(el.getAttribute("style") ?? "") || [...el.classList].some((name) => name.startsWith("animate-")),
-  );
+  const movers = family.filter((el) => isMoverStyle(el.getAttribute("style") ?? "") || [...el.classList].some((name) => name.startsWith("animate-")));
   return {
     stage: bucket.getAttribute("data-stage"),
     motion: bucket.getAttribute("data-motion"),
@@ -158,7 +177,8 @@ function expectMovedToResult(soft: SoftChecks, label: string): void {
 describe("TC-epic-20261119-010 움직임 줄이기 연출", () => {
   it("TC-epic-20261119-010 움직임 줄이기에서는 이동 애니메이션이 없고 응답이 오면 바로 막대 하나가 보이다 결과 화면으로 간다", async () => {
     // 머리: 막대가 머무는 시간
-    expect(STAGE_MOTION.PULL_HOLD_MS, "머리: 막대가 머무는 시간").toBe(PULL_HOLD);
+    // 움직임 줄이기의 머묾은 svg-css-8-280ms 에픽(ADR-0056 6절, 커밋 17af1289)이 REDUCED_HOLD_MS 칸으로 옮겼다. 값 700 은 그대로다.
+    expect(STAGE_MOTION.REDUCED_HOLD_MS, "머리: 막대가 머무는 시간").toBe(PULL_HOLD);
     expect(Number.isInteger(HOLD_ADVANCE_MS) && HOLD_ADVANCE_MS > 0, "머리: HOLD_ADVANCE_MS 는 양의 정수").toBe(true);
 
     await runSteps(
