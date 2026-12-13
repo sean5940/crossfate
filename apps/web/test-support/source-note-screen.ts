@@ -15,8 +15,15 @@ import { resultPageElement } from "@/components/result-layout/result-page-elemen
 import { AUDIT_SYSTEM_ATTR, sourceNoteUxKey } from "@/components/result-layout/ux-key";
 import { creatorCookieHeader } from "@/server/result-view/creator-check";
 
+import { TARGET_TRAIT_AXES } from "@/server/result-view/fixed-judgments";
+import { selectReactionItemsFor } from "@/server/result-view/reaction-items";
+import { buildReadingBundle } from "@/server/result-view/result-reading";
+import { traitAxisOfSource } from "@/server/result-view/timing-item";
+import type { TraitAxis } from "@/server/result-view/timing-item";
+
 import { setFixtureCookieHeader } from "./epic-20261104/fixtures";
-import { REGRESSION_BASE_PATH, REGRESSION_FIXTURE_INPUTS } from "./judgment-regression";
+import { JUDGMENT_GOLDEN_PATH } from "./judgment-golden";
+import { REGRESSION_BASE_PATH, REGRESSION_FIXTURE_INPUTS, REGRESSION_REFERENCE_TIME } from "./judgment-regression";
 import type { RegressionSnapshot } from "./judgment-regression";
 
 export interface SourceNoteObservation {
@@ -98,4 +105,24 @@ export function fixtureShowingSystem(system: string): { inputId: string; input: 
   ];
   const found = ordered.find(({ id }) => (base.snapshots[id]?.ko?.judgments[system] ?? null) !== null);
   return found === undefined ? null : { inputId: found.id, input: found.input };
+}
+
+/**
+ * 골든 픽스처 가운데 결과를 만든 브라우저의 반응 항목에 `TARGET_TRAIT_AXES` 축 항목이 든 첫 픽스처(ADR-0063 6절).
+ * 골든 입력을 `REGRESSION_FIXTURE_INPUTS` 순서로 돌며 한국어 결과를 기준 시각 R0 로 만들어 반응 항목을 고른다.
+ * 대상 성격 축이 없거나 어느 골든 픽스처에도 그 축 항목이 없으면 null 이다(AC-epic-20261115-i3-redo-007).
+ */
+export function fixtureWithTargetReaction(): { inputId: string; input: BirthInput; axis: TraitAxis } | null {
+  if (TARGET_TRAIT_AXES.length === 0) return null;
+  const golden = JSON.parse(readFileSync(resolve(REPO_ROOT, JUDGMENT_GOLDEN_PATH), "utf8")) as { input: BirthInput }[];
+  const goldenInputs = new Set(golden.map((item) => JSON.stringify(item.input)));
+  for (const { id, input } of REGRESSION_FIXTURE_INPUTS) {
+    if (!goldenInputs.has(JSON.stringify(input))) continue;
+    const { reading } = buildReadingBundle(input, "ko", REGRESSION_REFERENCE_TIME);
+    for (const item of selectReactionItemsFor(reading.personality)) {
+      const axis = traitAxisOfSource(item.source);
+      if (TARGET_TRAIT_AXES.includes(axis)) return { inputId: id, input, axis };
+    }
+  }
+  return null;
 }

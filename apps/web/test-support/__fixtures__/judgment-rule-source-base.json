@@ -1,126 +1,135 @@
 {
-  "baseCommit": "80fa60607fa6aa78bce6471148ce53bc44e4c267",
-  "referenceTime": "2026-11-17T00:00:00+09:00",
+  "baseCommit": "92f6902adac9c825443cafd48a1276a97faa33e2",
+  "referenceTime": "2026-12-13T00:00:00+09:00",
   "rules": {
     "axis:A1": {
-      "file": "packages/axes/src/index.ts",
+      "file": "packages/axes/src/rules/saju.ts",
       "symbols": [
-        "scoresFor",
-        "crossRead"
+        "SAJU_RULES.A1",
+        "diff"
       ],
-      "text": "function scoresFor(axis: AxisDef, readings: BirthReadings): AxisScore[] {\n  const out: AxisScore[] = [];\n\n  for (const system of axis.participants) {\n    let result: Pick<AxisScore, \"score\" | \"basis\"> | undefined;\n    switch (system) {\n      case \"saju\":\n        result = SAJU_RULES[axis.id]?.(readings.saju.raw);\n        break;\n      case \"thai\":\n        result = THAI_RULES[axis.id]?.(readings.thai.raw);\n        break;\n      case \"western\":\n        result = WESTERN_RULES[axis.id]?.(readings.western.raw);\n        break;\n      case \"numerology\":\n        result = NUMEROLOGY_RULES[axis.id]?.(readings.numerology.raw);\n        break;\n    }\n\n    if (!result) {\n      throw new Error(\n        `${axis.id} 축의 참여 체계로 ${system}이 선언됐는데 규칙이 없습니다.`,\n      );\n    }\n    out.push({ system, score: result.score, basis: result.basis });\n  }\n\n  return out;\n}\n\nexport function crossRead(readings: BirthReadings): CrossReading {\n  const indicators = timingIndicatorsFromReadings(readings);\n  const timing = { e2: judgeE2(indicators), e3: judgeE3(indicators) };\n  const verdicts = AXES.map((axis) => {\n    if (axis.id === \"E2\") return timingVerdict(axis, timing.e2.value);\n    if (axis.id === \"E3\") return timingVerdict(axis, timing.e3.value);\n    return judge(axis, scoresFor(axis, readings));\n  });\n  const byAxis = Object.fromEntries(\n    verdicts.map((v) => [v.axis.id, v]),\n  ) as Record<AxisId, AxisVerdict>;\n\n  return {\n    verdicts,\n    byAxis,\n    splits: verdicts.filter((v) => v.kind === \"split\"),\n    consensus: verdicts.filter((v) => v.kind === \"consensus\"),\n    timing,\n  };\n}"
+      "text": "A1: (r) => ({\n    // 식상과 비겁은 밖으로 뻗고, 인성과 관성은 안으로 거둔다.\n    score: diff(r.groups.식상 + r.groups.비겁, r.groups.인성 + r.groups.관성),\n    basis: vs([term(r, \"식상\"), term(r, \"비겁\")], [term(r, \"인성\"), term(r, \"관성\")]),\n  })\n\nfunction diff(positive: number, negative: number): Score {\n  return clampScore(positive - negative);\n}"
     },
     "axis:A2": {
-      "file": "packages/axes/src/index.ts",
+      "file": "packages/axes/src/rules/saju.ts",
       "symbols": [
-        "scoresFor",
-        "crossRead"
+        "SAJU_RULES.A2",
+        "diff"
       ],
-      "text": "function scoresFor(axis: AxisDef, readings: BirthReadings): AxisScore[] {\n  const out: AxisScore[] = [];\n\n  for (const system of axis.participants) {\n    let result: Pick<AxisScore, \"score\" | \"basis\"> | undefined;\n    switch (system) {\n      case \"saju\":\n        result = SAJU_RULES[axis.id]?.(readings.saju.raw);\n        break;\n      case \"thai\":\n        result = THAI_RULES[axis.id]?.(readings.thai.raw);\n        break;\n      case \"western\":\n        result = WESTERN_RULES[axis.id]?.(readings.western.raw);\n        break;\n      case \"numerology\":\n        result = NUMEROLOGY_RULES[axis.id]?.(readings.numerology.raw);\n        break;\n    }\n\n    if (!result) {\n      throw new Error(\n        `${axis.id} 축의 참여 체계로 ${system}이 선언됐는데 규칙이 없습니다.`,\n      );\n    }\n    out.push({ system, score: result.score, basis: result.basis });\n  }\n\n  return out;\n}\n\nexport function crossRead(readings: BirthReadings): CrossReading {\n  const indicators = timingIndicatorsFromReadings(readings);\n  const timing = { e2: judgeE2(indicators), e3: judgeE3(indicators) };\n  const verdicts = AXES.map((axis) => {\n    if (axis.id === \"E2\") return timingVerdict(axis, timing.e2.value);\n    if (axis.id === \"E3\") return timingVerdict(axis, timing.e3.value);\n    return judge(axis, scoresFor(axis, readings));\n  });\n  const byAxis = Object.fromEntries(\n    verdicts.map((v) => [v.axis.id, v]),\n  ) as Record<AxisId, AxisVerdict>;\n\n  return {\n    verdicts,\n    byAxis,\n    splits: verdicts.filter((v) => v.kind === \"split\"),\n    consensus: verdicts.filter((v) => v.kind === \"consensus\"),\n    timing,\n  };\n}"
+      "text": "A2: (r) => ({\n    score: diff(\n      r.groups.비겁 + r.tenGods.상관 + r.tenGods.편관,\n      r.groups.인성 + r.tenGods.정관,\n    ),\n    basis: list(r, [\"비견\", \"겁재\", \"상관\", \"편관\", \"정관\"]),\n  })\n\nfunction diff(positive: number, negative: number): Score {\n  return clampScore(positive - negative);\n}"
     },
     "axis:A3": {
-      "file": "packages/axes/src/index.ts",
+      "file": "packages/axes/src/rules/saju.ts",
       "symbols": [
-        "scoresFor",
-        "crossRead"
+        "SAJU_RULES.A3",
+        "diff"
       ],
-      "text": "function scoresFor(axis: AxisDef, readings: BirthReadings): AxisScore[] {\n  const out: AxisScore[] = [];\n\n  for (const system of axis.participants) {\n    let result: Pick<AxisScore, \"score\" | \"basis\"> | undefined;\n    switch (system) {\n      case \"saju\":\n        result = SAJU_RULES[axis.id]?.(readings.saju.raw);\n        break;\n      case \"thai\":\n        result = THAI_RULES[axis.id]?.(readings.thai.raw);\n        break;\n      case \"western\":\n        result = WESTERN_RULES[axis.id]?.(readings.western.raw);\n        break;\n      case \"numerology\":\n        result = NUMEROLOGY_RULES[axis.id]?.(readings.numerology.raw);\n        break;\n    }\n\n    if (!result) {\n      throw new Error(\n        `${axis.id} 축의 참여 체계로 ${system}이 선언됐는데 규칙이 없습니다.`,\n      );\n    }\n    out.push({ system, score: result.score, basis: result.basis });\n  }\n\n  return out;\n}\n\nexport function crossRead(readings: BirthReadings): CrossReading {\n  const indicators = timingIndicatorsFromReadings(readings);\n  const timing = { e2: judgeE2(indicators), e3: judgeE3(indicators) };\n  const verdicts = AXES.map((axis) => {\n    if (axis.id === \"E2\") return timingVerdict(axis, timing.e2.value);\n    if (axis.id === \"E3\") return timingVerdict(axis, timing.e3.value);\n    return judge(axis, scoresFor(axis, readings));\n  });\n  const byAxis = Object.fromEntries(\n    verdicts.map((v) => [v.axis.id, v]),\n  ) as Record<AxisId, AxisVerdict>;\n\n  return {\n    verdicts,\n    byAxis,\n    splits: verdicts.filter((v) => v.kind === \"split\"),\n    consensus: verdicts.filter((v) => v.kind === \"consensus\"),\n    timing,\n  };\n}"
+      "text": "A3: (r) => ({\n    score: diff(\n      r.tenGods.상관 + r.tenGods.편재 + r.tenGods.겁재,\n      r.tenGods.정재 + r.tenGods.정관 + r.tenGods.정인,\n    ),\n    basis: vs([term(r, \"상관\", \"편재\", \"겁재\")], [term(r, \"정재\", \"정관\", \"정인\")]),\n  })\n\nfunction diff(positive: number, negative: number): Score {\n  return clampScore(positive - negative);\n}"
     },
     "axis:A4": {
-      "file": "packages/axes/src/index.ts",
+      "file": "packages/axes/src/rules/saju.ts",
       "symbols": [
-        "scoresFor",
-        "crossRead"
+        "SAJU_RULES.A4",
+        "diff"
       ],
-      "text": "function scoresFor(axis: AxisDef, readings: BirthReadings): AxisScore[] {\n  const out: AxisScore[] = [];\n\n  for (const system of axis.participants) {\n    let result: Pick<AxisScore, \"score\" | \"basis\"> | undefined;\n    switch (system) {\n      case \"saju\":\n        result = SAJU_RULES[axis.id]?.(readings.saju.raw);\n        break;\n      case \"thai\":\n        result = THAI_RULES[axis.id]?.(readings.thai.raw);\n        break;\n      case \"western\":\n        result = WESTERN_RULES[axis.id]?.(readings.western.raw);\n        break;\n      case \"numerology\":\n        result = NUMEROLOGY_RULES[axis.id]?.(readings.numerology.raw);\n        break;\n    }\n\n    if (!result) {\n      throw new Error(\n        `${axis.id} 축의 참여 체계로 ${system}이 선언됐는데 규칙이 없습니다.`,\n      );\n    }\n    out.push({ system, score: result.score, basis: result.basis });\n  }\n\n  return out;\n}\n\nexport function crossRead(readings: BirthReadings): CrossReading {\n  const indicators = timingIndicatorsFromReadings(readings);\n  const timing = { e2: judgeE2(indicators), e3: judgeE3(indicators) };\n  const verdicts = AXES.map((axis) => {\n    if (axis.id === \"E2\") return timingVerdict(axis, timing.e2.value);\n    if (axis.id === \"E3\") return timingVerdict(axis, timing.e3.value);\n    return judge(axis, scoresFor(axis, readings));\n  });\n  const byAxis = Object.fromEntries(\n    verdicts.map((v) => [v.axis.id, v]),\n  ) as Record<AxisId, AxisVerdict>;\n\n  return {\n    verdicts,\n    byAxis,\n    splits: verdicts.filter((v) => v.kind === \"split\"),\n    consensus: verdicts.filter((v) => v.kind === \"consensus\"),\n    timing,\n  };\n}"
+      "text": "A4: (r) => ({\n    score: diff(r.groups.식상, r.groups.인성),\n    basis: vs([term(r, \"식상\")], [term(r, \"인성\")]),\n  })\n\nfunction diff(positive: number, negative: number): Score {\n  return clampScore(positive - negative);\n}"
     },
     "domain:A": {
-      "file": "packages/narrate/src/domainCopy.ts",
+      "file": "packages/axes/src/rules/saju.ts",
       "symbols": [
-        "domainCopy",
-        "domainNuance"
+        "SAJU_RULES.A1",
+        "SAJU_RULES.A2",
+        "SAJU_RULES.A3",
+        "SAJU_RULES.A4",
+        "diff"
       ],
-      "text": "export function domainCopy(domain: DomainId, average: number, locale: Locale): DomainCopy {\n  const all = pack(locale).domains.copy as Record<DomainId, Record<Side, DomainCopy>>;\n  return all[domain][average >= 0 ? \"positive\" : \"negative\"];\n}\n\nexport function domainNuance(domain: DomainId, locale: Locale): string {\n  return (pack(locale).domains.nuance as Record<DomainId, string>)[domain];\n}"
+      "text": "A1: (r) => ({\n    // 식상과 비겁은 밖으로 뻗고, 인성과 관성은 안으로 거둔다.\n    score: diff(r.groups.식상 + r.groups.비겁, r.groups.인성 + r.groups.관성),\n    basis: vs([term(r, \"식상\"), term(r, \"비겁\")], [term(r, \"인성\"), term(r, \"관성\")]),\n  })\n\nA2: (r) => ({\n    score: diff(\n      r.groups.비겁 + r.tenGods.상관 + r.tenGods.편관,\n      r.groups.인성 + r.tenGods.정관,\n    ),\n    basis: list(r, [\"비견\", \"겁재\", \"상관\", \"편관\", \"정관\"]),\n  })\n\nA3: (r) => ({\n    score: diff(\n      r.tenGods.상관 + r.tenGods.편재 + r.tenGods.겁재,\n      r.tenGods.정재 + r.tenGods.정관 + r.tenGods.정인,\n    ),\n    basis: vs([term(r, \"상관\", \"편재\", \"겁재\")], [term(r, \"정재\", \"정관\", \"정인\")]),\n  })\n\nA4: (r) => ({\n    score: diff(r.groups.식상, r.groups.인성),\n    basis: vs([term(r, \"식상\")], [term(r, \"인성\")]),\n  })\n\nfunction diff(positive: number, negative: number): Score {\n  return clampScore(positive - negative);\n}"
     },
     "axis:B1": {
-      "file": "packages/axes/src/index.ts",
+      "file": "packages/axes/src/rules/saju.ts",
       "symbols": [
-        "scoresFor",
-        "crossRead"
+        "SAJU_RULES.B1",
+        "diff"
       ],
-      "text": "function scoresFor(axis: AxisDef, readings: BirthReadings): AxisScore[] {\n  const out: AxisScore[] = [];\n\n  for (const system of axis.participants) {\n    let result: Pick<AxisScore, \"score\" | \"basis\"> | undefined;\n    switch (system) {\n      case \"saju\":\n        result = SAJU_RULES[axis.id]?.(readings.saju.raw);\n        break;\n      case \"thai\":\n        result = THAI_RULES[axis.id]?.(readings.thai.raw);\n        break;\n      case \"western\":\n        result = WESTERN_RULES[axis.id]?.(readings.western.raw);\n        break;\n      case \"numerology\":\n        result = NUMEROLOGY_RULES[axis.id]?.(readings.numerology.raw);\n        break;\n    }\n\n    if (!result) {\n      throw new Error(\n        `${axis.id} 축의 참여 체계로 ${system}이 선언됐는데 규칙이 없습니다.`,\n      );\n    }\n    out.push({ system, score: result.score, basis: result.basis });\n  }\n\n  return out;\n}\n\nexport function crossRead(readings: BirthReadings): CrossReading {\n  const indicators = timingIndicatorsFromReadings(readings);\n  const timing = { e2: judgeE2(indicators), e3: judgeE3(indicators) };\n  const verdicts = AXES.map((axis) => {\n    if (axis.id === \"E2\") return timingVerdict(axis, timing.e2.value);\n    if (axis.id === \"E3\") return timingVerdict(axis, timing.e3.value);\n    return judge(axis, scoresFor(axis, readings));\n  });\n  const byAxis = Object.fromEntries(\n    verdicts.map((v) => [v.axis.id, v]),\n  ) as Record<AxisId, AxisVerdict>;\n\n  return {\n    verdicts,\n    byAxis,\n    splits: verdicts.filter((v) => v.kind === \"split\"),\n    consensus: verdicts.filter((v) => v.kind === \"consensus\"),\n    timing,\n  };\n}"
+      "text": "B1: (r) => ({\n    // 편재는 흐르는 돈, 정재는 고정된 돈이다.\n    score: diff(r.wealthBalance.편재, r.wealthBalance.정재),\n    basis: list(r, [\"편재\", \"정재\"]),\n  })\n\nfunction diff(positive: number, negative: number): Score {\n  return clampScore(positive - negative);\n}"
     },
     "axis:B2": {
-      "file": "packages/axes/src/index.ts",
+      "file": "packages/axes/src/rules/saju.ts",
       "symbols": [
-        "scoresFor",
-        "crossRead"
+        "SAJU_RULES.B2",
+        "diff"
       ],
-      "text": "function scoresFor(axis: AxisDef, readings: BirthReadings): AxisScore[] {\n  const out: AxisScore[] = [];\n\n  for (const system of axis.participants) {\n    let result: Pick<AxisScore, \"score\" | \"basis\"> | undefined;\n    switch (system) {\n      case \"saju\":\n        result = SAJU_RULES[axis.id]?.(readings.saju.raw);\n        break;\n      case \"thai\":\n        result = THAI_RULES[axis.id]?.(readings.thai.raw);\n        break;\n      case \"western\":\n        result = WESTERN_RULES[axis.id]?.(readings.western.raw);\n        break;\n      case \"numerology\":\n        result = NUMEROLOGY_RULES[axis.id]?.(readings.numerology.raw);\n        break;\n    }\n\n    if (!result) {\n      throw new Error(\n        `${axis.id} 축의 참여 체계로 ${system}이 선언됐는데 규칙이 없습니다.`,\n      );\n    }\n    out.push({ system, score: result.score, basis: result.basis });\n  }\n\n  return out;\n}\n\nexport function crossRead(readings: BirthReadings): CrossReading {\n  const indicators = timingIndicatorsFromReadings(readings);\n  const timing = { e2: judgeE2(indicators), e3: judgeE3(indicators) };\n  const verdicts = AXES.map((axis) => {\n    if (axis.id === \"E2\") return timingVerdict(axis, timing.e2.value);\n    if (axis.id === \"E3\") return timingVerdict(axis, timing.e3.value);\n    return judge(axis, scoresFor(axis, readings));\n  });\n  const byAxis = Object.fromEntries(\n    verdicts.map((v) => [v.axis.id, v]),\n  ) as Record<AxisId, AxisVerdict>;\n\n  return {\n    verdicts,\n    byAxis,\n    splits: verdicts.filter((v) => v.kind === \"split\"),\n    consensus: verdicts.filter((v) => v.kind === \"consensus\"),\n    timing,\n  };\n}"
+      "text": "B2: (r) => ({\n    score: diff(\n      r.tenGods.편재 + r.groups.식상,\n      r.tenGods.정재 + r.groups.인성,\n    ),\n    basis: vs([term(r, \"편재\", \"식상\")], [term(r, \"정재\", \"인성\")]),\n  })\n\nfunction diff(positive: number, negative: number): Score {\n  return clampScore(positive - negative);\n}"
     },
     "axis:B3": {
-      "file": "packages/axes/src/index.ts",
+      "file": "packages/axes/src/rules/saju.ts",
       "symbols": [
-        "scoresFor",
-        "crossRead"
+        "SAJU_RULES.B3",
+        "diff"
       ],
-      "text": "function scoresFor(axis: AxisDef, readings: BirthReadings): AxisScore[] {\n  const out: AxisScore[] = [];\n\n  for (const system of axis.participants) {\n    let result: Pick<AxisScore, \"score\" | \"basis\"> | undefined;\n    switch (system) {\n      case \"saju\":\n        result = SAJU_RULES[axis.id]?.(readings.saju.raw);\n        break;\n      case \"thai\":\n        result = THAI_RULES[axis.id]?.(readings.thai.raw);\n        break;\n      case \"western\":\n        result = WESTERN_RULES[axis.id]?.(readings.western.raw);\n        break;\n      case \"numerology\":\n        result = NUMEROLOGY_RULES[axis.id]?.(readings.numerology.raw);\n        break;\n    }\n\n    if (!result) {\n      throw new Error(\n        `${axis.id} 축의 참여 체계로 ${system}이 선언됐는데 규칙이 없습니다.`,\n      );\n    }\n    out.push({ system, score: result.score, basis: result.basis });\n  }\n\n  return out;\n}\n\nexport function crossRead(readings: BirthReadings): CrossReading {\n  const indicators = timingIndicatorsFromReadings(readings);\n  const timing = { e2: judgeE2(indicators), e3: judgeE3(indicators) };\n  const verdicts = AXES.map((axis) => {\n    if (axis.id === \"E2\") return timingVerdict(axis, timing.e2.value);\n    if (axis.id === \"E3\") return timingVerdict(axis, timing.e3.value);\n    return judge(axis, scoresFor(axis, readings));\n  });\n  const byAxis = Object.fromEntries(\n    verdicts.map((v) => [v.axis.id, v]),\n  ) as Record<AxisId, AxisVerdict>;\n\n  return {\n    verdicts,\n    byAxis,\n    splits: verdicts.filter((v) => v.kind === \"split\"),\n    consensus: verdicts.filter((v) => v.kind === \"consensus\"),\n    timing,\n  };\n}"
+      "text": "B3: (r) => ({\n    score: diff(\n      r.tenGods.편재 + r.tenGods.겁재 + r.tenGods.편관,\n      r.tenGods.정재 + r.tenGods.정관 + r.tenGods.정인,\n    ),\n    basis: list(r, [\"편재\", \"겁재\", \"편관\", \"정재\", \"정관\", \"정인\"]),\n  })\n\nfunction diff(positive: number, negative: number): Score {\n  return clampScore(positive - negative);\n}"
     },
     "axis:B4": {
-      "file": "packages/axes/src/index.ts",
+      "file": "packages/axes/src/rules/saju.ts",
       "symbols": [
-        "scoresFor",
-        "crossRead"
+        "SAJU_RULES.B4",
+        "diff"
       ],
-      "text": "function scoresFor(axis: AxisDef, readings: BirthReadings): AxisScore[] {\n  const out: AxisScore[] = [];\n\n  for (const system of axis.participants) {\n    let result: Pick<AxisScore, \"score\" | \"basis\"> | undefined;\n    switch (system) {\n      case \"saju\":\n        result = SAJU_RULES[axis.id]?.(readings.saju.raw);\n        break;\n      case \"thai\":\n        result = THAI_RULES[axis.id]?.(readings.thai.raw);\n        break;\n      case \"western\":\n        result = WESTERN_RULES[axis.id]?.(readings.western.raw);\n        break;\n      case \"numerology\":\n        result = NUMEROLOGY_RULES[axis.id]?.(readings.numerology.raw);\n        break;\n    }\n\n    if (!result) {\n      throw new Error(\n        `${axis.id} 축의 참여 체계로 ${system}이 선언됐는데 규칙이 없습니다.`,\n      );\n    }\n    out.push({ system, score: result.score, basis: result.basis });\n  }\n\n  return out;\n}\n\nexport function crossRead(readings: BirthReadings): CrossReading {\n  const indicators = timingIndicatorsFromReadings(readings);\n  const timing = { e2: judgeE2(indicators), e3: judgeE3(indicators) };\n  const verdicts = AXES.map((axis) => {\n    if (axis.id === \"E2\") return timingVerdict(axis, timing.e2.value);\n    if (axis.id === \"E3\") return timingVerdict(axis, timing.e3.value);\n    return judge(axis, scoresFor(axis, readings));\n  });\n  const byAxis = Object.fromEntries(\n    verdicts.map((v) => [v.axis.id, v]),\n  ) as Record<AxisId, AxisVerdict>;\n\n  return {\n    verdicts,\n    byAxis,\n    splits: verdicts.filter((v) => v.kind === \"split\"),\n    consensus: verdicts.filter((v) => v.kind === \"consensus\"),\n    timing,\n  };\n}"
+      "text": "B4: (r) => {\n    // 재성이 앞쪽 기둥에 있으면 일찍, 뒤쪽에 있으면 늦게 붙는 재물로 본다.\n    const early = r.stages\n      .filter((s) => s.stage === \"초년\" || s.stage === \"청년\")\n      .filter((s) => s.tenGod === \"정재\" || s.tenGod === \"편재\").length;\n    const late = r.stages\n      .filter((s) => s.stage === \"중년\" || s.stage === \"말년\")\n      .filter((s) => s.tenGod === \"정재\" || s.tenGod === \"편재\").length;\n    return {\n      score: diff(late * 2, early * 2),\n      basis: { key: \"saju.wealthPosition\", early, late },\n    };\n  }\n\nfunction diff(positive: number, negative: number): Score {\n  return clampScore(positive - negative);\n}"
     },
     "domain:B": {
-      "file": "packages/narrate/src/domainCopy.ts",
+      "file": "packages/axes/src/rules/saju.ts",
       "symbols": [
-        "domainCopy",
-        "domainNuance"
+        "SAJU_RULES.B1",
+        "SAJU_RULES.B2",
+        "SAJU_RULES.B3",
+        "SAJU_RULES.B4",
+        "diff"
       ],
-      "text": "export function domainCopy(domain: DomainId, average: number, locale: Locale): DomainCopy {\n  const all = pack(locale).domains.copy as Record<DomainId, Record<Side, DomainCopy>>;\n  return all[domain][average >= 0 ? \"positive\" : \"negative\"];\n}\n\nexport function domainNuance(domain: DomainId, locale: Locale): string {\n  return (pack(locale).domains.nuance as Record<DomainId, string>)[domain];\n}"
+      "text": "B1: (r) => ({\n    // 편재는 흐르는 돈, 정재는 고정된 돈이다.\n    score: diff(r.wealthBalance.편재, r.wealthBalance.정재),\n    basis: list(r, [\"편재\", \"정재\"]),\n  })\n\nB2: (r) => ({\n    score: diff(\n      r.tenGods.편재 + r.groups.식상,\n      r.tenGods.정재 + r.groups.인성,\n    ),\n    basis: vs([term(r, \"편재\", \"식상\")], [term(r, \"정재\", \"인성\")]),\n  })\n\nB3: (r) => ({\n    score: diff(\n      r.tenGods.편재 + r.tenGods.겁재 + r.tenGods.편관,\n      r.tenGods.정재 + r.tenGods.정관 + r.tenGods.정인,\n    ),\n    basis: list(r, [\"편재\", \"겁재\", \"편관\", \"정재\", \"정관\", \"정인\"]),\n  })\n\nB4: (r) => {\n    // 재성이 앞쪽 기둥에 있으면 일찍, 뒤쪽에 있으면 늦게 붙는 재물로 본다.\n    const early = r.stages\n      .filter((s) => s.stage === \"초년\" || s.stage === \"청년\")\n      .filter((s) => s.tenGod === \"정재\" || s.tenGod === \"편재\").length;\n    const late = r.stages\n      .filter((s) => s.stage === \"중년\" || s.stage === \"말년\")\n      .filter((s) => s.tenGod === \"정재\" || s.tenGod === \"편재\").length;\n    return {\n      score: diff(late * 2, early * 2),\n      basis: { key: \"saju.wealthPosition\", early, late },\n    };\n  }\n\nfunction diff(positive: number, negative: number): Score {\n  return clampScore(positive - negative);\n}"
     },
     "axis:D1": {
-      "file": "packages/axes/src/index.ts",
+      "file": "packages/axes/src/rules/saju.ts",
       "symbols": [
-        "scoresFor",
-        "crossRead"
+        "SAJU_RULES.D1",
+        "diff"
       ],
-      "text": "function scoresFor(axis: AxisDef, readings: BirthReadings): AxisScore[] {\n  const out: AxisScore[] = [];\n\n  for (const system of axis.participants) {\n    let result: Pick<AxisScore, \"score\" | \"basis\"> | undefined;\n    switch (system) {\n      case \"saju\":\n        result = SAJU_RULES[axis.id]?.(readings.saju.raw);\n        break;\n      case \"thai\":\n        result = THAI_RULES[axis.id]?.(readings.thai.raw);\n        break;\n      case \"western\":\n        result = WESTERN_RULES[axis.id]?.(readings.western.raw);\n        break;\n      case \"numerology\":\n        result = NUMEROLOGY_RULES[axis.id]?.(readings.numerology.raw);\n        break;\n    }\n\n    if (!result) {\n      throw new Error(\n        `${axis.id} 축의 참여 체계로 ${system}이 선언됐는데 규칙이 없습니다.`,\n      );\n    }\n    out.push({ system, score: result.score, basis: result.basis });\n  }\n\n  return out;\n}\n\nexport function crossRead(readings: BirthReadings): CrossReading {\n  const indicators = timingIndicatorsFromReadings(readings);\n  const timing = { e2: judgeE2(indicators), e3: judgeE3(indicators) };\n  const verdicts = AXES.map((axis) => {\n    if (axis.id === \"E2\") return timingVerdict(axis, timing.e2.value);\n    if (axis.id === \"E3\") return timingVerdict(axis, timing.e3.value);\n    return judge(axis, scoresFor(axis, readings));\n  });\n  const byAxis = Object.fromEntries(\n    verdicts.map((v) => [v.axis.id, v]),\n  ) as Record<AxisId, AxisVerdict>;\n\n  return {\n    verdicts,\n    byAxis,\n    splits: verdicts.filter((v) => v.kind === \"split\"),\n    consensus: verdicts.filter((v) => v.kind === \"consensus\"),\n    timing,\n  };\n}"
+      "text": "D1: (r) => ({\n    score: diff(r.groups.식상 + r.groups.비겁, r.groups.관성),\n    basis: vs([term(r, \"식상\", \"비겁\")], [term(r, \"관성\")]),\n  })\n\nfunction diff(positive: number, negative: number): Score {\n  return clampScore(positive - negative);\n}"
     },
     "axis:D2": {
-      "file": "packages/axes/src/index.ts",
+      "file": "packages/axes/src/rules/saju.ts",
       "symbols": [
-        "scoresFor",
-        "crossRead"
+        "SAJU_RULES.D2",
+        "diff"
       ],
-      "text": "function scoresFor(axis: AxisDef, readings: BirthReadings): AxisScore[] {\n  const out: AxisScore[] = [];\n\n  for (const system of axis.participants) {\n    let result: Pick<AxisScore, \"score\" | \"basis\"> | undefined;\n    switch (system) {\n      case \"saju\":\n        result = SAJU_RULES[axis.id]?.(readings.saju.raw);\n        break;\n      case \"thai\":\n        result = THAI_RULES[axis.id]?.(readings.thai.raw);\n        break;\n      case \"western\":\n        result = WESTERN_RULES[axis.id]?.(readings.western.raw);\n        break;\n      case \"numerology\":\n        result = NUMEROLOGY_RULES[axis.id]?.(readings.numerology.raw);\n        break;\n    }\n\n    if (!result) {\n      throw new Error(\n        `${axis.id} 축의 참여 체계로 ${system}이 선언됐는데 규칙이 없습니다.`,\n      );\n    }\n    out.push({ system, score: result.score, basis: result.basis });\n  }\n\n  return out;\n}\n\nexport function crossRead(readings: BirthReadings): CrossReading {\n  const indicators = timingIndicatorsFromReadings(readings);\n  const timing = { e2: judgeE2(indicators), e3: judgeE3(indicators) };\n  const verdicts = AXES.map((axis) => {\n    if (axis.id === \"E2\") return timingVerdict(axis, timing.e2.value);\n    if (axis.id === \"E3\") return timingVerdict(axis, timing.e3.value);\n    return judge(axis, scoresFor(axis, readings));\n  });\n  const byAxis = Object.fromEntries(\n    verdicts.map((v) => [v.axis.id, v]),\n  ) as Record<AxisId, AxisVerdict>;\n\n  return {\n    verdicts,\n    byAxis,\n    splits: verdicts.filter((v) => v.kind === \"split\"),\n    consensus: verdicts.filter((v) => v.kind === \"consensus\"),\n    timing,\n  };\n}"
+      "text": "D2: (r) => ({\n    score: diff(\n      r.groups.식상 + r.tenGods.편재,\n      r.groups.인성 + r.tenGods.정관,\n    ),\n    basis: vs([term(r, \"식상\", \"편재\")], [term(r, \"인성\", \"정관\")]),\n  })\n\nfunction diff(positive: number, negative: number): Score {\n  return clampScore(positive - negative);\n}"
     },
     "axis:D3": {
-      "file": "packages/axes/src/index.ts",
+      "file": "packages/axes/src/rules/saju.ts",
       "symbols": [
-        "scoresFor",
-        "crossRead"
+        "SAJU_RULES.D3",
+        "diff"
       ],
-      "text": "function scoresFor(axis: AxisDef, readings: BirthReadings): AxisScore[] {\n  const out: AxisScore[] = [];\n\n  for (const system of axis.participants) {\n    let result: Pick<AxisScore, \"score\" | \"basis\"> | undefined;\n    switch (system) {\n      case \"saju\":\n        result = SAJU_RULES[axis.id]?.(readings.saju.raw);\n        break;\n      case \"thai\":\n        result = THAI_RULES[axis.id]?.(readings.thai.raw);\n        break;\n      case \"western\":\n        result = WESTERN_RULES[axis.id]?.(readings.western.raw);\n        break;\n      case \"numerology\":\n        result = NUMEROLOGY_RULES[axis.id]?.(readings.numerology.raw);\n        break;\n    }\n\n    if (!result) {\n      throw new Error(\n        `${axis.id} 축의 참여 체계로 ${system}이 선언됐는데 규칙이 없습니다.`,\n      );\n    }\n    out.push({ system, score: result.score, basis: result.basis });\n  }\n\n  return out;\n}\n\nexport function crossRead(readings: BirthReadings): CrossReading {\n  const indicators = timingIndicatorsFromReadings(readings);\n  const timing = { e2: judgeE2(indicators), e3: judgeE3(indicators) };\n  const verdicts = AXES.map((axis) => {\n    if (axis.id === \"E2\") return timingVerdict(axis, timing.e2.value);\n    if (axis.id === \"E3\") return timingVerdict(axis, timing.e3.value);\n    return judge(axis, scoresFor(axis, readings));\n  });\n  const byAxis = Object.fromEntries(\n    verdicts.map((v) => [v.axis.id, v]),\n  ) as Record<AxisId, AxisVerdict>;\n\n  return {\n    verdicts,\n    byAxis,\n    splits: verdicts.filter((v) => v.kind === \"split\"),\n    consensus: verdicts.filter((v) => v.kind === \"consensus\"),\n    timing,\n  };\n}"
+      "text": "D3: (r) => ({\n    // 정관과 정재는 실적으로, 식상은 드러나는 평판으로 값을 받는다.\n    score: diff(r.groups.식상, r.tenGods.정관 + r.tenGods.정재),\n    basis: vs([term(r, \"식상\")], [term(r, \"정관\", \"정재\")]),\n  })\n\nfunction diff(positive: number, negative: number): Score {\n  return clampScore(positive - negative);\n}"
     },
     "axis:D4": {
-      "file": "packages/axes/src/index.ts",
+      "file": "packages/axes/src/rules/saju.ts",
       "symbols": [
-        "scoresFor",
-        "crossRead"
+        "SAJU_RULES.D4",
+        "diff"
       ],
-      "text": "function scoresFor(axis: AxisDef, readings: BirthReadings): AxisScore[] {\n  const out: AxisScore[] = [];\n\n  for (const system of axis.participants) {\n    let result: Pick<AxisScore, \"score\" | \"basis\"> | undefined;\n    switch (system) {\n      case \"saju\":\n        result = SAJU_RULES[axis.id]?.(readings.saju.raw);\n        break;\n      case \"thai\":\n        result = THAI_RULES[axis.id]?.(readings.thai.raw);\n        break;\n      case \"western\":\n        result = WESTERN_RULES[axis.id]?.(readings.western.raw);\n        break;\n      case \"numerology\":\n        result = NUMEROLOGY_RULES[axis.id]?.(readings.numerology.raw);\n        break;\n    }\n\n    if (!result) {\n      throw new Error(\n        `${axis.id} 축의 참여 체계로 ${system}이 선언됐는데 규칙이 없습니다.`,\n      );\n    }\n    out.push({ system, score: result.score, basis: result.basis });\n  }\n\n  return out;\n}\n\nexport function crossRead(readings: BirthReadings): CrossReading {\n  const indicators = timingIndicatorsFromReadings(readings);\n  const timing = { e2: judgeE2(indicators), e3: judgeE3(indicators) };\n  const verdicts = AXES.map((axis) => {\n    if (axis.id === \"E2\") return timingVerdict(axis, timing.e2.value);\n    if (axis.id === \"E3\") return timingVerdict(axis, timing.e3.value);\n    return judge(axis, scoresFor(axis, readings));\n  });\n  const byAxis = Object.fromEntries(\n    verdicts.map((v) => [v.axis.id, v]),\n  ) as Record<AxisId, AxisVerdict>;\n\n  return {\n    verdicts,\n    byAxis,\n    splits: verdicts.filter((v) => v.kind === \"split\"),\n    consensus: verdicts.filter((v) => v.kind === \"consensus\"),\n    timing,\n  };\n}"
+      "text": "D4: (r) => ({\n    score: diff(r.tenGods.편관 * 2, r.groups.인성),\n    basis: list(r, [\"편관\", \"인성\"]),\n  })\n\nfunction diff(positive: number, negative: number): Score {\n  return clampScore(positive - negative);\n}"
     },
     "domain:D": {
-      "file": "packages/narrate/src/domainCopy.ts",
+      "file": "packages/axes/src/rules/saju.ts",
       "symbols": [
-        "domainCopy",
-        "domainNuance"
+        "SAJU_RULES.D1",
+        "SAJU_RULES.D2",
+        "SAJU_RULES.D3",
+        "SAJU_RULES.D4",
+        "diff"
       ],
-      "text": "export function domainCopy(domain: DomainId, average: number, locale: Locale): DomainCopy {\n  const all = pack(locale).domains.copy as Record<DomainId, Record<Side, DomainCopy>>;\n  return all[domain][average >= 0 ? \"positive\" : \"negative\"];\n}\n\nexport function domainNuance(domain: DomainId, locale: Locale): string {\n  return (pack(locale).domains.nuance as Record<DomainId, string>)[domain];\n}"
+      "text": "D1: (r) => ({\n    score: diff(r.groups.식상 + r.groups.비겁, r.groups.관성),\n    basis: vs([term(r, \"식상\", \"비겁\")], [term(r, \"관성\")]),\n  })\n\nD2: (r) => ({\n    score: diff(\n      r.groups.식상 + r.tenGods.편재,\n      r.groups.인성 + r.tenGods.정관,\n    ),\n    basis: vs([term(r, \"식상\", \"편재\")], [term(r, \"인성\", \"정관\")]),\n  })\n\nD3: (r) => ({\n    // 정관과 정재는 실적으로, 식상은 드러나는 평판으로 값을 받는다.\n    score: diff(r.groups.식상, r.tenGods.정관 + r.tenGods.정재),\n    basis: vs([term(r, \"식상\")], [term(r, \"정관\", \"정재\")]),\n  })\n\nD4: (r) => ({\n    score: diff(r.tenGods.편관 * 2, r.groups.인성),\n    basis: list(r, [\"편관\", \"인성\"]),\n  })\n\nfunction diff(positive: number, negative: number): Score {\n  return clampScore(positive - negative);\n}"
     }
   }
 }

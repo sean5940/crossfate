@@ -21,6 +21,7 @@ import { weeklyLine } from "../server/fortune-calendar/weekly-content";
 import { yearFortune } from "../server/fortune-calendar/year-content";
 import { buildReadingBundle } from "../server/result-view/result-reading";
 import type { ReadingSentence } from "../server/result-view/result-reading-source";
+import { sajuJudgmentValueOf } from "../../../packages/narrate/src/audit/saju-judgment";
 import { judgmentValueOf } from "./judgment-golden";
 
 import { JUDGMENT_BASE_COMMIT, REGRESSION_BASE_PATH as BASE_PATH } from "./judgment-base";
@@ -31,8 +32,8 @@ export const REGRESSION_BASE_PATH: string = BASE_PATH;
 /** 기준 커밋. 1증분 `dump-judgment-regression` 스크립트가 쓰는 옛 이름이라 `JUDGMENT_BASE_COMMIT` 과 같은 값의 별칭으로 둔다. */
 export const REGRESSION_BASE_COMMIT: string = JUDGMENT_BASE_COMMIT;
 
-/** 기준 시각 R0 의 글(테스트 계획 1절). 기준 파일 머리의 `referenceTime` 이 이 글이다. */
-export const REGRESSION_REFERENCE_TEXT: string = "2026-11-17T00:00:00+09:00";
+/** 기준 시각 R0 의 글(이 증분 테스트 계획 1절). 기준 파일 머리의 `referenceTime` 이 이 글이다. */
+export const REGRESSION_REFERENCE_TEXT: string = "2026-12-13T00:00:00+09:00";
 
 /** 기준 시각 R0(테스트 계획 1절). */
 export const REGRESSION_REFERENCE_TIME: Date = new Date(REGRESSION_REFERENCE_TEXT);
@@ -114,10 +115,89 @@ export interface RegressionSnapshot {
   timing: { e2: E2Judgement; e3: E3Judgement };
   /** 대조표 행 열쇠(기둥 행 포함) → 그 판정의 판정 값. 그 판정의 문장이 결과에 안 나오면 null 이다. */
   judgments: Readonly<Record<string, string | null>>;
+  /**
+   * 범위 안 행 열쇠 → 사주 판정 값(ADR-0063 2.1, `sajuJudgmentValueOf`). 언어와 상관없는 값이다.
+   * 소축 사주 점수가 0 이면 null 이다. 2증분 기준 파일에는 없던 칸이라 선택 칸으로 둔다.
+   */
+  sajuJudgments?: Readonly<Record<string, string | null>>;
 }
 
 export interface CompatSnapshot {
   axes: readonly { id: string; value: string; text: string }[];
+}
+
+/**
+ * 회귀 기준 파일을 읽은 꼴(ADR-0063 6절). `fixtures`·`compat` 는 한국어 판이다.
+ * 기준 파일 자체는 로캘마다 담으므로(`snapshots[id][locale]`·`compat[pair][locale]`) 그 원본도 함께 둔다.
+ */
+export interface RegressionBase {
+  baseCommit: string;
+  referenceTime: string;
+  /** 픽스처 id → 한국어 스냅숏. `sajuJudgments` 가 반드시 있다. */
+  fixtures: Readonly<Record<string, RegressionSnapshot & { sajuJudgments: Readonly<Record<string, string | null>> }>>;
+  /** `REGRESSION_PAIRS` id → 한국어 궁합 6축. */
+  compat: Readonly<Record<string, CompatSnapshot>>;
+  /** 기준 파일 원본. 픽스처 id → 로캘 → 스냅숏. */
+  snapshotsByLocale: Readonly<Record<string, Readonly<Record<string, RegressionSnapshot>>>>;
+  /** 기준 파일 원본. 짝 id → 로캘 → 궁합. */
+  compatByLocale: Readonly<Record<string, Readonly<Record<string, CompatSnapshot>>>>;
+}
+
+/** 회귀 기준 파일 원본 꼴. `dump-judgment-base` 가 이 꼴로 쓴다. */
+export interface RegressionBaseFile {
+  baseCommit: string;
+  referenceTime: string;
+  snapshots: Record<string, Record<string, RegressionSnapshot>>;
+  compat: Record<string, Record<string, CompatSnapshot>>;
+}
+
+/**
+ * 회귀 기준 파일을 읽는다(기본 `REGRESSION_BASE_PATH`, 저장소 뿌리 기준 상대 경로나 절대 경로).
+ * 한국어 스냅숏에 `sajuJudgments` 가 없는 픽스처가 있으면 던진다(2증분 기준 파일을 잘못 읽은 것이다).
+ */
+export function readRegressionBase(path: string = REGRESSION_BASE_PATH): Promise<RegressionBase> {
+  const file = JSON.parse(readFileSync(resolve(REPO_ROOT, path), "utf8")) as RegressionBaseFile;
+  const fixtures: Record<string, RegressionSnapshot & { sajuJudgments: Readonly<Record<string, string | null>> }> = {};
+  for (const [id, byLocale] of Object.entries(file.snapshots)) {
+    const ko = byLocale.ko;
+    if (ko === undefined || ko.sajuJudgments === undefined) {
+      throw new Error(`회귀 기준 ${path} 의 ${id} 에 한국어 사주 판정 값이 없다`);
+    }
+    fixtures[id] = { ...ko, sajuJudgments: ko.sajuJudgments };
+  }
+  const compat: Record<string, CompatSnapshot> = {};
+  for (const [id, byLocale] of Object.entries(file.compat)) {
+    const ko = byLocale.ko;
+    if (ko !== undefined) compat[id] = ko;
+  }
+  return Promise.resolve({
+    baseCommit: file.baseCommit,
+    referenceTime: file.referenceTime,
+    fixtures,
+    compat,
+    snapshotsByLocale: file.snapshots,
+    compatByLocale: file.compat,
+  });
+}
+
+/** 궁합 축 수(`MATCH_AXES`). 기준과 견줄 때 이 수가 아니면 꼴이 틀린 것이다. */
+const COMPAT_AXIS_COUNT = 6;
+
+/**
+ * 두 궁합 스냅숏이 다른 자리의 경로 목록(ADR-0063 6절). 같으면 빈 목록이다.
+ * 어느 쪽이든 축 수가 6이 아니면 `['axes.length']` 만 낸다.
+ * 자리마다 `axes[i].id`·`axes[i].value`·`axes[i].text` 를 따로 견준다.
+ */
+export function diffCompat(before: CompatSnapshot, after: CompatSnapshot): readonly string[] {
+  if (before.axes.length !== COMPAT_AXIS_COUNT || after.axes.length !== COMPAT_AXIS_COUNT) return ["axes.length"];
+  const paths: string[] = [];
+  before.axes.forEach((left, index) => {
+    const right = after.axes[index]!;
+    if (left.id !== right.id) paths.push(`axes[${index}].id`);
+    if (left.value !== right.value) paths.push(`axes[${index}].value`);
+    if (left.text !== right.text) paths.push(`axes[${index}].text`);
+  });
+  return paths;
 }
 
 const STEM_NAMES = ["갑", "을", "병", "정", "무", "기", "경", "신", "임", "계"];
@@ -146,8 +226,10 @@ export async function regressionSnapshot(
 ): Promise<RegressionSnapshot> {
   const raw = computeSajuBirth(input).raw;
   const judgments: Record<string, string | null> = {};
+  const sajuJudgments: Record<string, string | null> = {};
   for (const row of JUDGMENT_AUDIT) {
     judgments[row.system] = await judgmentValueOf(row.system, input, locale, referenceTime);
+    if (row.area !== "pillars") sajuJudgments[row.system] = sajuJudgmentValueOf(row.system, input);
   }
   const { reading } = buildReadingBundle(input, locale, referenceTime);
   const person = personOf(input);
@@ -176,6 +258,7 @@ export async function regressionSnapshot(
     sections,
     timing: crossRead(computeAll(input, referenceTime)).timing,
     judgments,
+    sajuJudgments,
   };
 }
 

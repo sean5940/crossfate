@@ -1,14 +1,16 @@
 /**
- * 판정을 고치기 전 판의 값을 뽑아 기준 파일 넷을 쓴다(ADR-0040 2.5·6절). 1증분 `dump-judgment-regression.ts` 를 잇는다.
+ * 판정을 고치기 전 판의 값을 뽑아 기준 파일 넷을 쓴다(ADR-0040 2.5·ADR-0063 2.5·6절). 1증분 `dump-judgment-regression.ts` 를 잇는다.
  * 판정 코드가 `--base-commit`(이 증분 epic root 커밋)과 같은 판일 때만 쓴다. CI 에서는 돌리지 않는다.
  *
  * 사용법: `node apps/web/scripts/dump-judgment-base.ts --out-dir <apps/web/test-support/__fixtures__> --base-commit <40자 sha>`
  * 쓰는 파일(`--out-dir` 아래):
- *   - judgment-regression-base.json: `{ baseCommit, referenceTime, snapshots, compat }`. 스냅숏마다 `judgments`(행 열쇠 → 판정 값)가 든다.
+ *   - judgment-regression-base.json: `{ baseCommit, referenceTime, snapshots, compat }`. 스냅숏마다 `judgments`(행 열쇠 → 화면 판정 값)와
+ *     `sajuJudgments`(범위 안 행 열쇠 → 사주 판정 값)가 들고 `compat` 은 궁합 짝마다 6축이다.
  *   - sentence-table-base.json: 범위 안 행의 판정 값마다 매인 한국어·영어 문장(slot 순).
- *   - judgment-rule-source-base.json: 범위 안 행마다 코드 규칙이 가리키는 심볼 원문.
+ *   - judgment-rule-source-base.json: 범위 안 행마다 코드 규칙(`rules/saju.ts` 심볼)의 원문.
  *   - legacy-judgment-results.json: 픽스처 L. 판정 골든 케이스에서 고른 결과 행 덤프.
- * 판정 코드 경로(`packages/engines`·`packages/axes`·`packages/narrate` 의 `audit/` 밖)가 base-commit 과 다르면 아무것도 쓰지 않고 종료 코드 1 이다.
+ * 판정 코드 경로(`JUDGMENT_CODE_PATHS`: `packages/engines`·`packages/axes`·`packages/match`·`packages/narrate` 의 `audit/` 밖)가
+ * base-commit 과 다르면 아무것도 쓰지 않고 종료 코드 1 이다.
  */
 
 import { execFileSync } from "node:child_process";
@@ -28,12 +30,16 @@ const USAGE =
 const REPO_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 
 /**
- * 판정 값과 소축·유형 목록을 정하는 경로다. 대조표(`audit/`)와 시험 파일은 판정이 아니라서 뺀다.
+ * 판정 값과 소축·유형 목록·궁합 축을 정하는 경로다(`judgment-base.ts` 의 `JUDGMENT_CODE_PATHS` 와 같은 목록).
+ * 대조표(`audit/`)와 시험 파일은 판정이 아니라서 뺀다.
  * 시험 파일을 빼는 까닭은 대조 task 가 `packages/narrate/src/__tests__` 에 시험을 더하기 때문이다.
+ * 정적 import 가 아니라 여기 다시 적는 것은 가드가 판정 모듈을 불러오기 전에 돌아야 해서다.
+ * 두 목록이 같은지는 `judgment-base.test.ts` 가 본다.
  */
-const JUDGMENT_CODE_PATHSPECS: readonly string[] = [
+export const JUDGMENT_CODE_PATHSPECS: readonly string[] = [
   "packages/engines",
   "packages/axes",
+  "packages/match",
   "packages/narrate",
   ":(exclude)packages/narrate/src/audit",
   ":(exclude,glob)**/__tests__/**",
@@ -139,19 +145,17 @@ export const main = async (argv: string[] = []): Promise<OpsResult> => {
     };
     const beforeOf = (c: (typeof golden)[number]) => judgmentValueOf(c.system, c.input, "ko", REGRESSION_REFERENCE_TIME);
     const { fixedSystems, inScopeSystems } = await import("@crossfate/narrate");
+    const { sajuJudgmentValueOf } = await import("../../../packages/narrate/src/audit/saju-judgment.ts");
     const inScope = new Set(inScopeSystems(JUDGMENT_AUDIT));
-    // (가) 고친 판정마다 바꾸기 전 값이 기대 값과 다른 케이스 하나 이상.
+    // (가) 고친 판정마다 바꾸기 전 사주 판정 값이 골든 기대값(출처 규칙으로 센 사주 판정 값)과 다른 케이스 하나 이상.
+    // 규칙을 고치면 그 케이스의 사주 점수가 바뀌어 화면 판정 값이 바뀔 수 있다. 한 판정에 그런 케이스가 여럿이면 모두 넣는다.
     for (const system of fixedSystems(JUDGMENT_AUDIT).filter((s) => inScope.has(s))) {
       for (const c of golden.filter((item) => item.system === system)) {
-        const before = await beforeOf(c);
-        if (before !== c.expectedValue) {
-          pick(c, before);
-          break;
-        }
+        if (sajuJudgmentValueOf(c.system, c.input) !== c.expectedValue) pick(c, await beforeOf(c));
       }
     }
     // (나) 반응 항목에 대상 성격 판정의 축이 드는 케이스 하나 이상. 반응 항목은 결과를 렌더해야 알 수 있어
-    // 지금은 케이스가 가리키는 성격 행의 축이 대상 축에 드는 케이스로 갈음한다(골든이 비어 있어 실제로 고른 케이스는 없다).
+    // 지금은 케이스가 가리키는 성격 행의 축이 대상 축에 드는 케이스로 갈음한다(성격 대상 판정이 없어 실제로 고른 케이스는 없다).
     const { TARGET_SYSTEMS, TARGET_TRAIT_AXES } = await import("../server/result-view/fixed-judgments.ts");
     const traitCase = golden.find((c) => {
       const row = rowOf.get(c.system);

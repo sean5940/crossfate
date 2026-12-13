@@ -116,8 +116,9 @@ describe("ADR-0040 이 값을 정한 상수", () => {
     expect(AUDIT_SYSTEM_ATTR).toBe("data-audit-system");
   });
 
-  it("바꾸기 전 커밋은 epic root 의 40자 sha 이고 기준 파일 경로는 시험 픽스처 폴더 아래다", () => {
-    expect(JUDGMENT_BASE_COMMIT).toBe("80fa60607fa6aa78bce6471148ce53bc44e4c267");
+  it("바꾸기 전 커밋은 40자 sha 이고 기준 파일 경로는 시험 픽스처 폴더 아래다", () => {
+    // 값은 증분마다 그 증분 epic root 로 바뀐다(ADR-0063 2.5). 지금 값은 adr-0063-exports.test.ts 가 고정한다.
+    expect(JUDGMENT_BASE_COMMIT).toMatch(/^[0-9a-f]{40}$/);
     expect(SENTENCE_TABLE_BASE_PATH).toBe("apps/web/test-support/__fixtures__/sentence-table-base.json");
     expect(RULE_SOURCE_BASE_PATH).toBe("apps/web/test-support/__fixtures__/judgment-rule-source-base.json");
   });

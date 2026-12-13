@@ -11,8 +11,22 @@ import ts from "typescript";
 
 import type { RegressionSnapshot } from "./judgment-regression";
 
-/** 이 증분 epic root 커밋(1증분 기둥 수정이 들어간 main). 기준 파일 넷의 `baseCommit` 이 이 값이다. */
-export const JUDGMENT_BASE_COMMIT: string = "80fa60607fa6aa78bce6471148ce53bc44e4c267";
+/** 이 증분 epic root 커밋(main 머지 커밋 92f6902a). 기준 파일 넷의 `baseCommit` 이 이 값이다(ADR-0063 2.5). */
+export const JUDGMENT_BASE_COMMIT: string = "92f6902adac9c825443cafd48a1276a97faa33e2";
+
+/**
+ * 판정 코드 경로(저장소 뿌리 기준). `packages/narrate/src/audit/` 는 뺀다(대조표·도움 모듈이라 판정 코드가 아니다).
+ * 기준 덤프 가드가 이 경로의 내용이 `JUDGMENT_BASE_COMMIT` 과 같을 때만 기준 파일을 쓴다(ADR-0063 2.5).
+ */
+export const JUDGMENT_CODE_PATHS: readonly string[] = [
+  "packages/engines",
+  "packages/axes",
+  "packages/match",
+  "packages/narrate",
+];
+
+/** `JUDGMENT_CODE_PATHS` 가운데 판정 코드가 아니라 빼는 경로. */
+export const JUDGMENT_CODE_EXCLUDED_PATHS: readonly string[] = ["packages/narrate/src/audit"];
 
 /**
  * 회귀 기준 경로(저장소 뿌리 기준). `judgment-regression.ts` 가 이 상수를 다시 내보낸다.
@@ -72,23 +86,53 @@ function declaredNames(statement: ts.Statement): string[] {
   return [];
 }
 
-/**
- * TypeScript 구문 트리에서 `ref.file` 의 `ref.symbols` 최상위 선언 원문을 이 순서로 이은 글이다.
- * 앞의 주석은 빼고 선언 자체(`export` 와 본문 포함)만 담는다. 선언을 찾지 못하면 던진다.
- */
-export async function ruleSourceText(ref: CodeRuleRef): Promise<string> {
+/** 최상위 변수 선언 `name` 의 초기값이 객체 리터럴이면 그 속성 `prop` 의 원문. 없으면 null. */
+function propertyText(statement: ts.Statement, name: string, prop: string, source: ts.SourceFile): string | null {
+  if (!ts.isVariableStatement(statement)) return null;
+  const declaration = statement.declarationList.declarations.find(
+    (d) => ts.isIdentifier(d.name) && d.name.text === name,
+  );
+  const init = declaration?.initializer;
+  if (init === undefined || !ts.isObjectLiteralExpression(init)) return null;
+  const property = init.properties.find(
+    (p) => p.name !== undefined && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) && p.name.text === prop,
+  );
+  return property === undefined ? null : property.getText(source);
+}
+
+/** `rootDir` 아래 `ref.file` 에서 심볼 원문을 이은 글. `ruleSourceText` 와 `ruleSourceDiff` 가 함께 쓴다. */
+function ruleSourceTextAt(rootDir: string, ref: CodeRuleRef): string {
   const source = ts.createSourceFile(
     ref.file,
-    readFileSync(resolve(REPO_ROOT, ref.file), "utf8"),
+    readFileSync(resolve(rootDir, ref.file), "utf8"),
     ts.ScriptTarget.Latest,
     true,
   );
   const texts = ref.symbols.map((symbol) => {
-    const found = source.statements.find((statement) => declaredNames(statement).includes(symbol));
+    const [head, prop] = symbol.split(".");
+    if (head === undefined) throw new Error(`${ref.file} 심볼 이름이 비었다`);
+    if (prop !== undefined) {
+      for (const statement of source.statements) {
+        const text = propertyText(statement, head, prop, source);
+        if (text !== null) return text;
+      }
+      throw new Error(`${ref.file} 에 ${head} 의 속성 ${prop} 이 없다`);
+    }
+    const found = source.statements.find((statement) => declaredNames(statement).includes(head));
     if (found === undefined) throw new Error(`${ref.file} 에 최상위 선언 ${symbol} 이 없다`);
     return found.getText(source);
   });
   return texts.join("\n\n");
+}
+
+/**
+ * TypeScript 구문 트리에서 `ref.file` 의 `ref.symbols` 원문을 이 순서로 이은 글이다.
+ * 심볼이 최상위 선언 이름이면 앞의 주석을 뺀 선언 자체(`export` 와 본문 포함)를 담는다.
+ * `<최상위 const>.<속성>`(예: `SAJU_RULES.B2`)이면 그 객체 리터럴 속성 원문(`B2: (r) => ...`)을 담는다.
+ * 찾지 못하면 던진다.
+ */
+export async function ruleSourceText(ref: CodeRuleRef): Promise<string> {
+  return ruleSourceTextAt(REPO_ROOT, ref);
 }
 
 /** 규칙 원문 기준 파일에 적힌 그 행의 규칙 원문. 기준 파일에 없는 행이면 던진다. */
@@ -96,6 +140,44 @@ export async function baseRuleSourceText(system: string): Promise<string> {
   const rule = readJson<RuleSourceBase>(RULE_SOURCE_BASE_PATH).rules[system];
   if (rule === undefined) throw new Error(`규칙 원문 기준에 ${system} 행이 없다`);
   return rule.text;
+}
+
+/**
+ * `rootDir` 저장소 사본에서 범위 안 행마다 규칙 원문을 다시 만들어 기준과 다른 행 열쇠 목록을 낸다(ADR-0063 2.5).
+ * 규칙 파일과 기준 파일(`judgment-rule-source-base.json`)은 `rootDir` 아래에서 읽고 대조표는 import 한 `JUDGMENT_AUDIT` 를 쓴다.
+ * 기준에 없는 행이나 기준과 `file`·`symbols` 가 다른 행도 다른 행으로 센다.
+ */
+export async function ruleSourceDiff(rootDir: string): Promise<readonly string[]> {
+  const { JUDGMENT_AUDIT } = await import("@crossfate/narrate");
+  const base = JSON.parse(readFileSync(resolve(rootDir, RULE_SOURCE_BASE_PATH), "utf8")) as RuleSourceBase;
+  const differing: string[] = [];
+  for (const row of JUDGMENT_AUDIT) {
+    if (row.area === "pillars" || row.codeRule === null) continue;
+    const before = base.rules[row.system];
+    const sameRef =
+      before !== undefined &&
+      before.file === row.codeRule.file &&
+      before.symbols.join("\n") === row.codeRule.symbols.join("\n");
+    let text: string | null;
+    try {
+      text = ruleSourceTextAt(rootDir, row.codeRule);
+    } catch {
+      text = null;
+    }
+    if (!sameRef || text === null || text !== before.text) differing.push(row.system);
+  }
+  return differing;
+}
+
+/**
+ * 회귀 기준 파일(바꾸기 전 판)에서 그 입력(`REGRESSION_FIXTURE_INPUTS` 의 id)의 사주 판정 값을 낸다.
+ * 사주 판정 값은 언어와 상관없어 한국어 스냅숏의 `sajuJudgments` 를 읽는다. 없으면 null 이다.
+ */
+export function baseSajuJudgmentValue(system: string, inputId: string): Promise<string | null> {
+  const base = readJson<{
+    snapshots: Record<string, Record<string, { sajuJudgments?: Record<string, string | null> }>>;
+  }>(REGRESSION_BASE_PATH);
+  return Promise.resolve(base.snapshots[inputId]?.ko?.sajuJudgments?.[system] ?? null);
 }
 
 /**

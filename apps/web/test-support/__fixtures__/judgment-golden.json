@@ -1,1 +1,38 @@
-[]
+[
+  {
+    "id": "b2-pos-above-1975-0506",
+    "system": "axis:B2",
+    "input": { "date": "1975-05-06", "time": "12:28" },
+    "expectedValue": "B2_positive",
+    "boundary": "above",
+    "handComputation": "기둥은 pillar-golden.json jie-1975-ipha-plus 의 을묘 신사 임자 병오다. 일간 임(수·양). 일곱 자리 십신: 연간 을 상관, 연지 묘 상관, 월간 신 정인, 월지 사 정재, 일지 자 비견, 시간 병 편재, 시지 오 편재. 편재 2, 정인 1. 편재 − 정인 = +1 이라 경계(같음) 바로 위의 B2_positive 다.",
+    "basis": "saju"
+  },
+  {
+    "id": "b2-pos-1980-1207",
+    "system": "axis:B2",
+    "input": { "date": "1980-12-07", "time": "08:02" },
+    "expectedValue": "B2_positive",
+    "boundary": "none",
+    "handComputation": "기둥은 pillar-golden.json jie-1980-daeseol-plus 의 경신 무자 갑인 무진이다. 일간 갑(목·양). 일곱 자리 십신: 연간 경 편관, 연지 신 편관, 월간 무 편재, 월지 자 편인, 일지 인 비견, 시간 무 편재, 시지 진 편재. 편재 3, 정인 0. 편재 − 정인 = +3 이라 B2_positive 다.",
+    "basis": "saju"
+  },
+  {
+    "id": "b2-neg-below-1990-0516",
+    "system": "axis:B2",
+    "input": { "date": "1990-05-16", "time": "00:30" },
+    "expectedValue": "B2_negative",
+    "boundary": "below",
+    "handComputation": "기둥은 pillar-golden.json zi-1990-0516-0030 의 경오 신사 신사 무자다. 일간 신(금·음). 일곱 자리 십신: 연간 경 겁재, 연지 오 정관, 월간 신 비견, 월지 사 편관, 일지 사 편관, 시간 무 정인, 시지 자 상관. 편재 0, 정인 1. 편재 − 정인 = −1 이라 경계(같음) 바로 아래의 B2_negative 다.",
+    "basis": "saju"
+  },
+  {
+    "id": "b2-neg-1990-0204",
+    "system": "axis:B2",
+    "input": { "date": "1990-02-04", "time": "11:13" },
+    "expectedValue": "B2_negative",
+    "boundary": "none",
+    "handComputation": "기둥은 pillar-golden.json jie-1990-ipchun-minus 의 기사 정축 경자 임오다. 일간 경(금·양). 일곱 자리 십신: 연간 기 정인, 연지 사 정관, 월간 정 정관, 월지 축 정인, 일지 자 식신, 시간 임 식신, 시지 오 편관. 편재 0, 정인 2. 편재 − 정인 = −2 라 B2_negative 다.",
+    "basis": "saju"
+  }
+]

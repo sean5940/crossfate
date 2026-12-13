@@ -18,16 +18,22 @@ export const JUDGMENT_GOLDEN_PATH: string = "apps/web/test-support/__fixtures__/
 
 const REPO_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 
+/**
+ * 판정 골든 한 경우. ADR-0063 6절의 `inputId`·`expected` 는 2증분부터 쓴 이름 `id`·`expectedValue` 로 둔다.
+ * `id` 는 경우 아이디이고 입력 아이디는 `REGRESSION_FIXTURE_INPUTS` 가 입력에서 끌어낸다(`g01`…).
+ */
 export interface JudgmentGoldenCase {
   id: string;
   system: string;
   input: BirthInput;
-  /** 출처 규칙이 그 입력에 주는 판정 값(`SentenceSource.verdict`). */
+  /** 출처 규칙이 그 입력에 주는 사주 판정 값(ADR-0063 2.1, `SentenceSource.verdict` 와 같은 이름). */
   expectedValue: string;
   /** 규칙 경계의 앞뒤 픽스처인가. */
   boundary: "none" | "below" | "above";
   /** 코드를 돌리지 않고 출처 규칙으로 낸 셈 과정. */
   handComputation: string;
+  /** 기대값이 사주 판정 값이라는 표지. 이 증분 골든은 모두 `saju` 다. */
+  basis: "saju";
 }
 
 export function readJudgmentGolden(): Promise<readonly JudgmentGoldenCase[]> {

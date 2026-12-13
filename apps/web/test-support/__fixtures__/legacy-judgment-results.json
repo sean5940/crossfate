@@ -1,5 +1,39 @@
 {
-  "baseCommit": "80fa60607fa6aa78bce6471148ce53bc44e4c267",
-  "referenceTime": "2026-11-17T00:00:00+09:00",
-  "rows": []
+  "baseCommit": "92f6902adac9c825443cafd48a1276a97faa33e2",
+  "referenceTime": "2026-12-13T00:00:00+09:00",
+  "rows": [
+    {
+      "id": "legacy-judgment-1",
+      "input": {
+        "date": "1990-05-16",
+        "time": "00:30"
+      },
+      "createdAt": "2026-12-12T15:00:00.000Z",
+      "goldenCaseId": "b2-neg-below-1990-0516",
+      "system": "axis:B2",
+      "beforeValue": "B2_negative"
+    },
+    {
+      "id": "legacy-judgment-2",
+      "input": {
+        "date": "1990-02-04",
+        "time": "11:13"
+      },
+      "createdAt": "2026-12-12T15:00:00.000Z",
+      "goldenCaseId": "b2-neg-1990-0204",
+      "system": "axis:B2",
+      "beforeValue": null
+    },
+    {
+      "id": "legacy-judgment-3",
+      "input": {
+        "date": "1975-05-06",
+        "time": "12:28"
+      },
+      "createdAt": "2026-12-12T15:00:00.000Z",
+      "goldenCaseId": "b2-pos-above-1975-0506",
+      "system": "axis:B2",
+      "beforeValue": null
+    }
+  ]
 }
