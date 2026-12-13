@@ -30,7 +30,10 @@ superseded-by: null
   - 첫 화면은 `force-dynamic` 이라 미리 그린 HTML 이 없다. 그래서 `homeHtmlHasVerification` 은 null 을 내고 빌드 산출물 검사는 건너뛴다(TASK-0a 확인 5).
   - 「검색 도구」 표의 덧붙인 줄은 seo-geo-aeo 의 AC-025·026·033 검사에서 뺀다. 그 검사는 도구마다 한 줄과 상태 "성공" 을 요구하는데 ADR-0064 줄은 `success|error|pending` 을 쓴다.
   - `checkSitemapUrl` 은 canonical 과 사이트맵 주소를 `URL.href` 로 맞춰 비교한다. Next 는 루트 canonical 을 `https://crossfate.app`(끝 `/` 없음)으로 내고 사이트맵은 `https://crossfate.app/` 을 쓴다(TASK-0d 구현 문서 「남은 위험」).
+  - CLI 는 페이지를 Google 소유 확인 봇 UA(`Mozilla/5.0 (compatible; Google-Site-Verification/1.0)`)로 받는다. robots.txt·sitemap.xml 만 ADR-0064 2.3 의 두 UA 로 받는다. Next 16 은 `HTML_LIMITED_BOT_UA_RE` 에 걸리는 UA 에만 메타데이터를 `<head>` 에 막아 넣는다. curl 로 받으면 동적 페이지의 robots·소유 확인 `<meta>` 가 스트리밍으로 `<head>` 밖에 와 거짓 실패가 난다(사전 리뷰에서 찾음).
 - 남은 위험:
+  - 운영 빌드 산출물 검사(`home` 모드)가 실패하면 빠진 쪽과 상관없이 두 이름을 다 찍는다. 첫 화면이 동적이라 지금은 이 갈래를 건너뛴다.
+  - `REQUIRED_BUILD_ENV` 를 `release:dev` 도 쓰므로 미리보기 단계도 두 소유 확인 값이 있어야 돈다.
   - 이 워커에서는 Playwright 브라우저 설치와 `cf:build` 가 권한으로 막혔다. V5 화면 찍기와 V6 의 `aic-seo-static` 은 돌리지 못했다. 화면 파일 변경은 `/birth` 의 robots 한 줄과 import 뿐이다.
   - 운영에서 사이트맵·robots 가 일부 user-agent 에 403 이면 앞단 설정 문제다. 코드가 고칠 일이 아니라 운영자 확인 몫이다.
 

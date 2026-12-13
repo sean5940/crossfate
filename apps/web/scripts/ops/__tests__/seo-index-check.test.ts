@@ -4,12 +4,17 @@
  * 첫 시험 이름은 6절 필수 게이트 시험 이름이다. 마지막 시험은 진짜 Node 로 파일을 읽을 수 있는지 본다(tsx 없음).
  */
 import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
 import type { ResponseView } from "../../../server/seo/indexability";
-import { CHECK_USER_AGENTS, main, runIndexCheck } from "../seo-index-check";
+import { CHECK_USER_AGENTS, PAGE_USER_AGENT, main, runIndexCheck } from "../seo-index-check";
+
+const { HTML_LIMITED_BOT_UA_RE } = createRequire(import.meta.url)("next/dist/shared/lib/router/utils/html-bots") as {
+  HTML_LIMITED_BOT_UA_RE: RegExp;
+};
 
 const REPO_ROOT = fileURLToPath(new URL("../../../../../", import.meta.url));
 const ORIGIN = "https://crossfate.app";
@@ -69,6 +74,11 @@ describe("운영 색인 조건 확인", () => {
         expect(good.calls.some((c) => c.url === `${ORIGIN}/${file}` && c.userAgent === userAgent), `${file} ${userAgent}`).toBe(true);
       }
     }
+    // 페이지는 Next 가 메타데이터를 <head> 에 막아 넣는 user-agent 로만 요청한다.
+    const pageCalls = good.calls.filter((c) => !/\/(robots\.txt|sitemap\.xml)$/.test(c.url));
+    expect(pageCalls.length).toBeGreaterThan(0);
+    expect(pageCalls.every((c) => c.userAgent === PAGE_USER_AGENT)).toBe(true);
+    expect(HTML_LIMITED_BOT_UA_RE.test(PAGE_USER_AGENT)).toBe(true);
     expect(clean.rows.every((row) => /^\| [^|]+ \| [^|]+ \| \d{3} \| ok \| 2026-12-14 \|$/.test(row)), clean.rows.join("\n")).toBe(true);
     expect((await main(["--origin", ORIGIN, "--checked-on", CHECKED_ON], good.fetcher)).exitCode).toBe(0);
 

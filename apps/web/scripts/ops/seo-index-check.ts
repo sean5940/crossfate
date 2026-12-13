@@ -27,8 +27,15 @@ import type { ResponseView, UrlIndexProblem } from "../../server/seo/indexabilit
 import { runAsEntry } from "./ops-cli.ts";
 import type { OpsResult } from "./ops-cli.ts";
 
-/** 두 파일을 요청하는 user-agent 다(ADR-0064 2.3). 첫째 것으로 페이지도 요청한다. */
+/** robots.txt·sitemap.xml 을 요청하는 user-agent 다(ADR-0064 2.3). */
 export const CHECK_USER_AGENTS = ["curl/8.7.1", "Python-urllib/3.12"] as const;
+
+/**
+ * 페이지를 요청하는 user-agent 다. Google 소유 확인 봇이 쓰는 값이다.
+ * Next 는 이 꼴(`HTML_LIMITED_BOT_UA_RE`)에만 메타데이터를 `<head>` 에 막아 넣는다.
+ * curl 같은 일반 값으로 받으면 동적 페이지의 robots·소유 확인 `<meta>` 가 스트리밍으로 `<head>` 밖에 와서 거짓 실패가 난다.
+ */
+export const PAGE_USER_AGENT = "Mozilla/5.0 (compatible; Google-Site-Verification/1.0)";
 
 /** 비공개 경로 첫 조각이다(`public-pages.ts` 의 PRIVATE_PATH_SEGMENTS). `@/` 별칭 모듈이라 가져오지 못해 다시 적는다. */
 const PRIVATE_SEGMENTS = ["result", "match", "invite"] as const;
@@ -73,7 +80,7 @@ export async function runIndexCheck(
   const base = new URL(origin).origin;
   const rows: string[] = [];
   const problems: UrlIndexProblem[] = [];
-  const pageAgent = CHECK_USER_AGENTS[0];
+  const pageAgent = PAGE_USER_AGENT;
 
   const cache = new Map<string, Promise<ResponseView | null>>();
   const get = (url: string, userAgent: string): Promise<ResponseView | null> => {
