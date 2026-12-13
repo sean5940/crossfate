@@ -302,8 +302,13 @@ describe("env: GPT 대역", () => {
     expect(gpt.scripts()).toHaveLength(0);
     expect(gpt.calls).toEqual([]);
 
-    const pending = gptRewardedAdDriver.show({ unitPath: "/1234/unit", customData: "burn-x" });
+    // 드라이버는 ad-mode-global-redo 에픽(ADR-0061 2.1, 커밋 73a88c96)부터 prepare 가 rewardedSlotReady 를 쥐고 준비된 광고의 show() 가 띄운다.
+    const preparing = gptRewardedAdDriver.prepare({ unitPath: "/1234/unit", customData: "burn-x" });
     await vi.waitFor(() => expect(gpt.calls.some((call) => call.name === "display")).toBe(true));
+    expect(gpt.fire("rewardedSlotReady", { makeRewardedVisible: () => true })).toBe(1);
+    const prepared = await preparing;
+    if (prepared.kind !== "prepared") throw new Error(`준비된 광고여야 한다: ${prepared.reason}`);
+    const pending = prepared.show();
     expect(gpt.fire("rewardedSlotGranted")).toBe(1);
     gpt.fire("rewardedSlotClosed");
     const outcome = await pending;
@@ -320,7 +325,7 @@ describe("env: GPT 대역", () => {
 
   it("env: 걷으면 달린 광고 스크립트와 googletag 가 모두 지워진다", async () => {
     const gpt = installGptStub();
-    void gptRewardedAdDriver.show({ unitPath: "/1234/unit", customData: "burn-y" });
+    void gptRewardedAdDriver.prepare({ unitPath: "/1234/unit", customData: "burn-y" });
     await vi.waitFor(() => expect(gpt.scripts()).toHaveLength(1));
 
     gpt.restore();

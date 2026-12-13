@@ -213,12 +213,15 @@ describe("env: 광고 시험 대역", () => {
     expect(new URLSearchParams(good).get("signature")).not.toBe(new URLSearchParams(bad).get("signature"));
   });
 
+  // 드라이버는 ad-mode-global-redo 에픽(ADR-0061 2.1, 커밋 73a88c96)부터 prepare 로 준비하고 준비된 광고의 show() 로 띄운다.
   it("env: fakeRewardedAdDriver 는 호출 인자를 calls 에 쌓고 결과를 차례로 낸다", async () => {
     const { fakeRewardedAdDriver } = await import("@/test-support/ad-unlock");
     const driver = fakeRewardedAdDriver(["no_fill", "closed_after_grant"]);
 
-    const first = await driver.show({ unitPath: "/u", customData: "c1" });
-    const second = await driver.show({ unitPath: "/u", customData: "c2" });
+    const first = await driver.prepare({ unitPath: "/u", customData: "c1" });
+    const prepared = await driver.prepare({ unitPath: "/u", customData: "c2" });
+    if (prepared.kind !== "prepared") throw new Error("closed_after_grant 는 준비된 광고여야 한다");
+    const second = await prepared.show();
 
     expect([first.kind, second.kind]).toEqual(["unavailable", "closed_after_grant"]);
     expect(driver.calls).toEqual([
