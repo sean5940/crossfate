@@ -1,13 +1,60 @@
 import type { AuditSource, JudgmentAuditRow } from "./judgment-audit";
-import { axisRow, domainRow } from "./row-builders";
+import { axisRow, domainRow, type LiteratureAudit } from "./row-builders";
 
-/** 재물 행 다섯이 함께 쓰는 출처. 읽은 후보에서 판정의 두 쪽을 가르는 조건을 찾지 못해 자체 해석이다. */
+/** 『연해자평』 판본. 위키문헌 『淵海子平大全』 이다. 쪽에 「미완성」·「출처 미확인」 표지가 붙어 있다. */
+const YUANHAI_EDITION =
+  "위키문헌 『淵海子平大全』 https://zh.wikisource.org/zh-hant/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3%E5%A4%A7%E5%85%A8 (2026-12-13 읽음, 미완성·출처 미확인 표지 있음)";
+
+/** B2 를 뺀 재물 행 넷이 함께 쓰는 출처. 읽은 후보에서 판정의 두 쪽을 사주 값으로 가르는 조건을 찾지 못해 자체 해석이다. */
 const WEALTH_SOURCE: AuditSource = {
   kind: "none",
   reason:
-    "후보 (1) 『자평진전』 은 공개 판본을 직접 읽지 못했다(위키문헌에 없고 ctext 는 자동 접근을 막는다). " +
-    "후보 (2) 『적천수』 육친론·귀천빈부길흉수요론(위키문헌 집요본 38·41편)과 『적천수천미』 하지장(김승종·김기승 2021 옮김)은 재성으로 부자인가만 가르고 이 판정의 두 쪽을 가르는 조건을 적지 않았다. " +
-    "이 판정 값은 네 체계 점수의 평균이라 사주 문헌 한 대목으로 손으로 셀 수 없다.",
+    "후보 (1) 『자평진전』 은 공개 판본을 읽지 못했다(위키문헌 쪽이 404 이고 ctext 는 자동 접근을 막는다). " +
+    "후보 (2) 『연해자평』(위키문헌 淵海子平大全)은 「論正財」·「論偏財」·「論印綬」 를 읽었다. " +
+    "B2 말고는 이 판정의 두 쪽을 십신 개수로 가르는 대목이 없었다. " +
+    "B4 는 「日下時中有財官，先貧後富」 한 줄이 있으나 재성과 관성을 함께 말해 재성 위치만 보는 규칙과 견줄 수 없다. " +
+    "후보 (3) 『적천수』 육친론·귀천빈부길흉수요론과 『적천수천미』 하지장은 재성으로 부자인가만 가른다. " +
+    "영역 B 는 소축 사주 점수의 평균이라 문헌 한 대목으로 셀 수 없다.",
+};
+
+/** B2 축적 성향의 출처. 편재는 돈을 쓰고 정인(인수)은 돈을 묶어 둔다는 두 대목이다. */
+const B2_SOURCE: AuditSource = {
+  kind: "literature",
+  title: { ko: "『연해자평』", en: "Yuanhai Ziping" },
+  locator: {
+    ko: "「論正財」 안의 「論偏財」 단락과 「論印綬」",
+    en: "the \"On Indirect Wealth\" paragraph in \"On Direct Wealth\", and \"On the Seal\"",
+  },
+  edition: YUANHAI_EDITION,
+  gist: {
+    ko: "편재가 있는 사람은 손이 커서 돈을 아끼지 않고 정인이 있는 사람은 주머니를 묶어 둬요.",
+    en: "Indirect Wealth makes a person open-handed with money, while the Seal makes a person keep the purse tied.",
+  },
+};
+
+/**
+ * B2 대조 칸. 출처는 편재(「偏財主人慷慨、不甚吝財」)와 정인(「蓋印綬畏財，主人括囊」) 두 십신만 말한다.
+ * 코드는 양쪽에 식상·정재·편인을 더 넣어 출처와 어긋난다. 문장 뜻은 출처와 같은 쪽이라 반대 문장은 없다.
+ */
+const B2_LITERATURE: LiteratureAudit = {
+  sourceRef: "『연해자평』 「論正財」 안의 「論偏財」 단락, 「論印綬」",
+  sourceRule:
+    "편재가 많으면 돈을 아끼지 않고 쓴다(偏財主人慷慨、不甚吝財). 정인(인수)이 많으면 돈을 묶어 둔다(印綬畏財，主人括囊). " +
+    "개수 세는 법은 이 표의 해석이다: 연·월·시 천간과 네 지지 일곱 자리에서 편재와 정인을 세어 " +
+    "편재가 많으면 B2_positive, 정인이 많으면 B2_negative, 같으면 판정하지 않는다.",
+  verdict: "mismatch",
+  meanings: {
+    B2_positive: "편재가 정인보다 많아 돈을 아끼지 않고 돌려 쓴다.",
+    B2_negative: "정인이 편재보다 많아 돈을 묶어 두고 모은다.",
+  },
+  evidence: [
+    { locale: "ko", before: "편재·식상 {n} 대 정재·인성 {n}", after: "편재 {n} 대 정인 {n}" },
+    {
+      locale: "en",
+      before: "Indirect Wealth + Output ({n}) vs Direct Wealth + Resource ({n})",
+      after: "Indirect Wealth ({n}) vs Direct Resource ({n})",
+    },
+  ],
 };
 
 /**
@@ -49,7 +96,8 @@ export const WEALTH_ROWS: readonly JudgmentAuditRow[] = [
     area: "wealth",
     name: "축적 성향",
     nameEn: "Saving tendency",
-    source: WEALTH_SOURCE,
+    source: B2_SOURCE,
+    literature: B2_LITERATURE,
     positive: {
       ko: [
         "잔고는 늘 얼마 없는데 여기저기 넣어 둔 돈은 꽤 돼요.",

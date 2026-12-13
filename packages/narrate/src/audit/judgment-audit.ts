@@ -65,7 +65,10 @@ export type AuditSource =
     }
   | { kind: "none"; reason: string };
 
-/** 코드 규칙이 있는 파일 하나와 그 파일의 최상위 선언 이름(규칙 함수와 그것이 부르는 판정 도움 함수). */
+/**
+ * 코드 규칙이 있는 파일 하나와 그 파일의 심볼 이름(규칙과 그것이 부르는 판정 도움 함수).
+ * 심볼은 최상위 선언 이름이거나 `<최상위 선언>.<속성>`(예: `SAJU_RULES.B2`)이다.
+ */
 export interface CodeRuleRef {
   file: string;
   symbols: readonly string[];
@@ -133,9 +136,19 @@ export function auditRowOf(
   return audit.find((row) => row.system === system) ?? null;
 }
 
-/** 규칙이 출처와 어긋나 고치는 판정의 `system`. */
+/**
+ * 고치는 판정의 `system`(ADR-0063 2.4). 규칙이 출처와 어긋난 행과
+ * 규칙은 맞아도 출처와 뜻이 반대인 문장이 있는 문헌 행이다.
+ */
 export function fixedSystems(audit: readonly JudgmentAuditRow[] = JUDGMENT_AUDIT): readonly string[] {
-  return audit.filter((row) => row.verdict === "mismatch").map((row) => row.system);
+  return audit
+    .filter(
+      (row) =>
+        row.verdict === "mismatch" ||
+        (row.source?.kind === "literature" &&
+          row.values.some((value) => value.sentences.some((sentence) => sentence.opposite))),
+    )
+    .map((row) => row.system);
 }
 
 /** 고친 판정의 값을 입력으로 읽는 행의 `system`. 고친 판정 자신은 뺀다. */

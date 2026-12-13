@@ -161,21 +161,39 @@ function sourceFormErrors(audit: readonly JudgmentAuditRow[]): string[] {
     }
 
     if (codeRule === null) errors.push(`no codeRule: ${row.system}`);
-    else if (codeRule.symbols.length === 0) errors.push(`empty codeRule symbols: ${row.system}`);
-
-    if (row.verdict === "match" && oppositeSentences([row]).length > 0) {
-      errors.push(`opposite sentence in match row: ${row.system}`);
+    else {
+      if (codeRule.symbols.length === 0) errors.push(`empty codeRule symbols: ${row.system}`);
+      if (codeRule.file !== SAJU_RULE_FILE) errors.push(`codeRule not saju: ${row.system}`);
+      if (codeRule.symbols.some((symbol) => FOUR_SYSTEM_SYMBOLS.includes(symbol))) {
+        errors.push(`codeRule reads four systems: ${row.system}`);
+      }
     }
   }
   return errors;
 }
 
-/** `ref.file` 에 최상위 선언(function·const)으로 없는 심볼 이름. */
+/** 사주 규칙 파일(ADR-0063 2.2). 범위 안 행의 코드 규칙은 이 파일만 가리킨다. */
+const SAJU_RULE_FILE = "packages/axes/src/rules/saju.ts";
+
+/** 네 체계 점수를 모으는 심볼. 사주 판정 값의 코드 규칙에 들면 안 된다. */
+const FOUR_SYSTEM_SYMBOLS: readonly string[] = ["scoresFor", "crossRead"];
+
+/**
+ * `ref.file` 에 없는 심볼 이름. 심볼은 최상위 선언(function·const) 이름이거나
+ * `<최상위 const>.<속성>` 이다. 뒤의 것은 그 const 선언 뒤에 `  <속성>:` 줄이 있어야 한다.
+ */
 function missingSymbols(ref: CodeRuleRef): string[] {
   const text = readFileSync(`${REPO_ROOT}${ref.file}`, "utf8");
-  return ref.symbols.filter(
-    (symbol) => !new RegExp(`^(?:export )?(?:async )?(?:function|const) ${symbol}\\b`, "m").test(text),
-  );
+  const declared = (name: string) =>
+    new RegExp(`^(?:export )?(?:async )?(?:function|const) ${name}\\b`, "m").exec(text);
+  return ref.symbols.filter((symbol) => {
+    const [head, prop] = symbol.split(".");
+    if (head === undefined) return true;
+    const found = declared(head);
+    if (found === null) return true;
+    if (prop === undefined) return false;
+    return !new RegExp(`^  ${prop}:`, "m").test(text.slice(found.index));
+  });
 }
 
 /** 문장 데이터에서 그 행·값이 매인 글을 slot 순으로 뽑는다. 문장 데이터를 대조표와 따로 읽는다. */
@@ -281,7 +299,7 @@ describe("judgment audit rows are well formed", () => {
   });
 
   it("합성 표에서 출처·코드 규칙 칸이 어긋난 곳마다 오류 한 줄을 낸다", () => {
-    const codeRule: CodeRuleRef = { file: "f", symbols: ["x"] };
+    const codeRule: CodeRuleRef = { file: SAJU_RULE_FILE, symbols: ["x"] };
     const defective: JudgmentAuditRow[] = [
       makeRow({ system: "pillars", area: "pillars", source: { kind: "none", reason: "x" } }),
       makeRow({ system: "axis:A1", subAxis: "A1", nameEn: "" }),
@@ -300,14 +318,14 @@ describe("judgment audit rows are well formed", () => {
           title: { ko: "합성 문헌", en: "Synthetic Text" },
           gist: { ko: "요지", en: "" },
         },
-        codeRule: { file: "f", symbols: [] },
+        codeRule: { file: SAJU_RULE_FILE, symbols: [] },
       }),
       makeRow({
         system: "axis:A4",
         subAxis: "A4",
         source: LITERATURE,
         verdict: "match",
-        codeRule,
+        codeRule: { file: "packages/axes/src/index.ts", symbols: ["scoresFor"] },
         values: [
           {
             value: "A4_positive",
@@ -318,15 +336,17 @@ describe("judgment audit rows are well formed", () => {
       }),
     ];
 
+    // 규칙이 맞아도 문장 뜻이 반대일 수 있어(ADR-0063 2.4) match 행의 반대 문장은 오류가 아니다.
     expect(sourceFormErrors(defective).sort()).toEqual(
       [
+        "codeRule not saju: axis:A4",
+        "codeRule reads four systems: axis:A4",
         "empty codeRule symbols: axis:A3",
         "empty gist.en: axis:A3",
         "empty nameEn: axis:A1",
         "empty reason: axis:A2",
         "no codeRule: axis:A1",
         "no source: axis:A1",
-        "opposite sentence in match row: axis:A4",
         "pillars with source: pillars",
         "source kind vs verdict: axis:A2",
         "source kind vs verdict: axis:A3",
@@ -345,14 +365,26 @@ describe("judgment audit rows are well formed", () => {
     expect(sourceFormErrors(JUDGMENT_AUDIT)).toEqual([]);
   });
 
-  it("범위 안 행의 코드 규칙 심볼은 그 파일에 최상위 선언으로 있다", () => {
+  it("범위 안 행의 코드 규칙 심볼은 사주 규칙 파일에 있다", () => {
     const refs = JUDGMENT_AUDIT.flatMap((row) => (row.codeRule === null ? [] : [row.codeRule]));
 
     expect(refs).toHaveLength(15);
+    expect(refs.every((ref) => ref.file === SAJU_RULE_FILE)).toBe(true);
     expect(refs.flatMap(missingSymbols)).toEqual([]);
-    expect(missingSymbols({ file: "packages/axes/src/index.ts", symbols: ["scoresFor", "noSuchRule"] })).toEqual([
-      "noSuchRule",
-    ]);
+    expect(
+      missingSymbols({
+        file: SAJU_RULE_FILE,
+        symbols: ["diff", "SAJU_RULES.B2", "SAJU_RULES.Z9", "noSuchRule"],
+      }),
+    ).toEqual(["SAJU_RULES.Z9", "noSuchRule"]);
+  });
+
+  it("소축 행은 자기 소축 규칙을, 영역 행은 그 영역 소축 규칙 전부를 가리킨다", () => {
+    for (const row of JUDGMENT_AUDIT) {
+      if (row.codeRule === null) continue;
+      const ids = row.subAxis !== null ? [row.subAxis] : row.inputsFrom.map((s) => s.split(":")[1]);
+      expect(row.codeRule.symbols, row.system).toEqual([...ids.map((id) => `SAJU_RULES.${id}`), "diff"]);
+    }
   });
 });
 
@@ -367,6 +399,18 @@ describe("대조표에서 끌어내는 함수", () => {
 
   it("fixedSystems 는 mismatch 행의 system 만 낸다", () => {
     expect(fixedSystems(audit)).toEqual(["axis:A1", "axis:A2"]);
+  });
+
+  it("fixedSystems 는 규칙이 맞아도 반대 문장이 있는 문헌 행을 넣고 자체 해석 행은 넣지 않는다", () => {
+    const flip = makeSentence(0, "반대 글", { opposite: true, after: "고친 글" });
+    const withFlip = { value: "A3_positive", sourceMeaning: "", sentences: [flip] };
+    const rows = [
+      makeRow({ system: "axis:A3", subAxis: "A3", source: LITERATURE, verdict: "match", values: [withFlip] }),
+      makeRow({ system: "axis:A4", subAxis: "A4", source: LITERATURE, verdict: "match" }),
+      makeRow({ system: "axis:A1", subAxis: "A1", source: { kind: "none", reason: "x" }, values: [withFlip] }),
+    ];
+
+    expect(fixedSystems(rows)).toEqual(["axis:A3"]);
   });
 
   it("dependentSystems 는 고친 판정을 입력으로 읽는 행만 내고 고친 판정 자신은 뺀다", () => {
@@ -454,17 +498,37 @@ describe("대조표 행 구성", () => {
     expect(rows.every((row) => row.verdict === "unverifiable")).toBe(true);
   });
 
-  it("재물 행은 소축 B1~B4 와 영역 B 다섯 개이고 모두 unverifiable 이다", () => {
+  it("재물 행은 소축 B1~B4 와 영역 B 다섯 개이고 B2 만 문헌과 어긋나 mismatch 다", () => {
     const rows = JUDGMENT_AUDIT.filter((row) => row.area === "wealth");
 
-    expect(rows.map((row) => row.system)).toEqual([
-      "axis:B1",
-      "axis:B2",
-      "axis:B3",
-      "axis:B4",
-      "domain:B",
+    expect(rows.map((row) => [row.system, row.verdict])).toEqual([
+      ["axis:B1", "unverifiable"],
+      ["axis:B2", "mismatch"],
+      ["axis:B3", "unverifiable"],
+      ["axis:B4", "unverifiable"],
+      ["domain:B", "unverifiable"],
     ]);
-    expect(rows.every((row) => row.verdict === "unverifiable")).toBe(true);
+  });
+
+  it("B2 행은 『연해자평』 두 대목을 출처로 두고 값마다 출처 뜻과 근거 보기 고친 글이 있다", () => {
+    const b2 = auditRowOf("axis:B2");
+
+    expect(b2?.source?.kind).toBe("literature");
+    expect(b2?.sourceRule).toContain("偏財主人慷慨");
+    expect(b2?.sourceRule).toContain("印綬畏財");
+    expect(b2?.values.map((value) => [value.value, value.sourceMeaning !== ""])).toEqual([
+      ["B2_positive", true],
+      ["B2_negative", true],
+    ]);
+    expect(b2?.evidence.map((e) => e.locale)).toEqual(["ko", "en"]);
+    expect(b2?.evidence.every((e) => e.before !== e.after)).toBe(true);
+    expect(oppositeSentences([b2!])).toEqual([]);
+  });
+
+  it("고칠 판정은 B2 하나이고 그 값을 읽는 행은 영역 B 다", () => {
+    expect(targetSystems()).toEqual(["axis:B2"]);
+    expect(fixedSystems()).toEqual(["axis:B2"]);
+    expect(dependentSystems()).toEqual(["domain:B"]);
   });
 
   it("사업 행은 소축 D1~D4 와 영역 D 다섯 개이고 모두 unverifiable 이다", () => {
@@ -480,7 +544,7 @@ describe("대조표 행 구성", () => {
     expect(rows.every((row) => row.verdict === "unverifiable")).toBe(true);
   });
 
-  it("표는 기둥 1행과 성격·재물·사업 각 5행의 열여섯 행이고 모두 unverifiable 이다", () => {
+  it("표는 기둥 1행과 성격·재물·사업 각 5행의 열여섯 행이고 B2 말고는 unverifiable 이다", () => {
     const count = (area: JudgmentAuditRow["area"]) =>
       JUDGMENT_AUDIT.filter((row) => row.area === area).length;
 
@@ -488,6 +552,7 @@ describe("대조표 행 구성", () => {
     expect([count("pillars"), count("personality"), count("wealth"), count("business")]).toEqual([
       1, 5, 5, 5,
     ]);
-    expect(JUDGMENT_AUDIT.filter((row) => row.verdict === "unverifiable")).toHaveLength(16);
+    expect(JUDGMENT_AUDIT.filter((row) => row.verdict === "unverifiable")).toHaveLength(15);
+    expect(JUDGMENT_AUDIT.filter((row) => row.verdict === "match")).toHaveLength(0);
   });
 });
