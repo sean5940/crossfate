@@ -1,9 +1,9 @@
 ---
 doc-type: product-ref
 product-project: crossfate
-product-commit: 3599bbfae1a2de3ac5d0ea10526dde8693552957
-approval: INDEX-ko-omikuji-2026-11-i2-redo@82f74b66452654681bf1ad04a035e01a0626393e
-approved-at: 2026-12-13T14:01:48+09:00
+product-commit: 925da3b03bad17e530e90a1b73bce184bfbf51e5
+approval: INDEX-ko-omikuji-2026-11-i2-redo@0595177245734e01359b87ecb3dee975933390a4
+approved-at: 2026-12-14T02:40:10+09:00
 ---
 
 # ko-omikuji-2026-11-i2-redo Product 참조

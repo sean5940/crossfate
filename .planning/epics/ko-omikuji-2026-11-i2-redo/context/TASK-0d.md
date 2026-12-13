@@ -6,8 +6,8 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-0d 가 �
 
 | 원본(Product) | git_blob |
 |---|---|
-| epics/ko-omikuji-2026-11-i2-redo/test-plan.md | cd24080493fb7668f81cd326b67cefcbd1917a2b |
-| decisions/adr/0064-indexability-check-and-search-tools.md | 7d6d00269ab32a1683f2d1ceac487a120584d7ee |
+| epics/ko-omikuji-2026-11-i2-redo/test-plan.md | d350ddf219ba8ebc2c597cddec4ca11dcf3ee126 |
+| decisions/adr/0064-indexability-check-and-search-tools.md | fa938dc021045a5bbcf09ed31f6b91c5fae1a7df |
 | epics/ko-omikuji-2026-11-i2-redo/analytics-spec.md | 7e0584cd893d61cde9c2a30f44f955aedb2606de |
 | epics/ko-omikuji-2026-11-i2-redo/ux/keys.md | 6db75f56245a60ce076f7d12406adcaf9cd66635 |
 
@@ -124,7 +124,7 @@ verifies: AC-ko-omikuji-2026-11-i2-redo-002; oracle: integration; observes: EVT-
 
 ## 4. ADR-0064 6절 시그니처
 
-원문은 `context/TASK-0a.md` 3절과 같은 blob(7d6d00269ab32a1683f2d1ceac487a120584d7ee)의 같은 절이다. 이 task 가 import 하는 이름만 다시 옮긴다(원문 줄 그대로).
+원문은 `context/TASK-0a.md` 3절과 같은 blob(fa938dc021045a5bbcf09ed31f6b91c5fae1a7df)의 같은 절이다. 이 task 가 import 하는 이름만 다시 옮긴다(원문 줄 그대로).
 
 ```text
 apps/web/server/seo/indexability.ts

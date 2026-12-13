@@ -6,9 +6,11 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-0a 가 �
 
 | 원본(Product) | git_blob |
 |---|---|
-| decisions/adr/0064-indexability-check-and-search-tools.md | 7d6d00269ab32a1683f2d1ceac487a120584d7ee |
-| decisions/uxdr/0059-home-unchanged-indexing.md | 6e5715146de00081aef33e559630f18077d84f33 |
-| epics/ko-omikuji-2026-11-i2-redo/test-plan.md | cd24080493fb7668f81cd326b67cefcbd1917a2b |
+| decisions/adr/0064-indexability-check-and-search-tools.md | fa938dc021045a5bbcf09ed31f6b91c5fae1a7df |
+| decisions/uxdr/0059-home-unchanged-indexing.md | 818212bded11bae503ba5d1508dc19744ab0e4dc |
+| epics/ko-omikuji-2026-11-i2-redo/test-plan.md | d350ddf219ba8ebc2c597cddec4ca11dcf3ee126 |
+
+2026-12-13 S4a 재계획 때 S3 다시 생산본의 blob 으로 바꿨다. 아래 원문 절은 옛 blob(ADR 7d6d002, UXDR 6e57151, 테스트 계획 cd24080)과 글자가 같다. 다시 생산에서 바뀐 곳은 ADR N절·7절 「로컬 게이트와 차이」 출처 문장과 테스트 계획 N절뿐이다.
 
 ## 2. ADR-0064 결정 한 줄과 2.1(원문)
 

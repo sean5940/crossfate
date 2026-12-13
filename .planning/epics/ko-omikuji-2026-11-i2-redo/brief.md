@@ -9,7 +9,7 @@ project: crossfate
 stack: null
 epic-key: ko-omikuji-2026-11-i2-redo
 input-docs:
-  - epics/ko-omikuji-2026-11-i2-redo/approvals/DESIGN-ko-omikuji-2026-11-i2-redo@b0fb1d84009844b8a3db748a1e6e345fd18ce804.md
+  - epics/ko-omikuji-2026-11-i2-redo/approvals/DESIGN-ko-omikuji-2026-11-i2-redo@fb276b41a6c753c19915f97515ed71e5745a6252.md
   - epics/ko-omikuji-2026-11-i2-redo/approvals/PRD-ko-omikuji-2026-11-i2-redo@37b82519009e73a68fa532ebb92305f0383237b1.md
 related: []
 supersedes: null
@@ -25,7 +25,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
 | S2 | PRD-ko-omikuji-2026-11-i2-redo | 37b82519009e73a68fa532ebb92305f0383237b1 | epics/ko-omikuji-2026-11-i2-redo/approvals/PRD-ko-omikuji-2026-11-i2-redo@37b82519009e73a68fa532ebb92305f0383237b1.md |
-| S3 | DESIGN-ko-omikuji-2026-11-i2-redo | b0fb1d84009844b8a3db748a1e6e345fd18ce804 | epics/ko-omikuji-2026-11-i2-redo/approvals/DESIGN-ko-omikuji-2026-11-i2-redo@b0fb1d84009844b8a3db748a1e6e345fd18ce804.md |
+| S3 | DESIGN-ko-omikuji-2026-11-i2-redo | fb276b41a6c753c19915f97515ed71e5745a6252 | epics/ko-omikuji-2026-11-i2-redo/approvals/DESIGN-ko-omikuji-2026-11-i2-redo@fb276b41a6c753c19915f97515ed71e5745a6252.md |
 
 ## 2. S2 대상 파일
 
@@ -37,23 +37,23 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 | Product 경로 | blob |
 |---|---|
-| DESIGN.md | c9c9aa97874010f370846d2b968ec6021f05e319 |
-| decisions/adr/0064-indexability-check-and-search-tools.md | 7d6d00269ab32a1683f2d1ceac487a120584d7ee |
+| DESIGN.md | afdcae06a38e66246bea61315a8bbf3314de59e8 |
+| decisions/adr/0064-indexability-check-and-search-tools.md | fa938dc021045a5bbcf09ed31f6b91c5fae1a7df |
 | decisions/uxdr/0019-dashboard-home-and-checkout-fold.md | 34e6a2a8864840e0beba9d33d6c6617da835b840 |
 | decisions/uxdr/0051-home-omikuji-entry.md | 8a6aba0c0552d529e52f09c42f662ab0d5f31a57 |
-| decisions/uxdr/0059-home-unchanged-indexing.md | d5867c5b803a7659bd46cf2601b86f70533cd7bd |
+| decisions/uxdr/0059-home-unchanged-indexing.md | 022e5259d643ebc76eb5a3f5c40a7e26ac960cea |
 | epics/ko-omikuji-2026-11-i2-redo/analytics-spec.md | 7e0584cd893d61cde9c2a30f44f955aedb2606de |
-| epics/ko-omikuji-2026-11-i2-redo/criteria.json | 4e497be309f455ff5f0d873dc5223ded3196f2e9 |
-| epics/ko-omikuji-2026-11-i2-redo/release.json | 205ba16e9b069af7903c2c12d0d55f0319623e14 |
-| epics/ko-omikuji-2026-11-i2-redo/test-plan.md | cd24080493fb7668f81cd326b67cefcbd1917a2b |
-| epics/ko-omikuji-2026-11-i2-redo/ux/analysis.md | 80383bdc272f2771004ab6814fd4d4a1e4ce34e6 |
+| epics/ko-omikuji-2026-11-i2-redo/criteria.json | 22173447ff2c765a1e13240a3cd57a1079785c88 |
+| epics/ko-omikuji-2026-11-i2-redo/release.json | 6a2ff973ce6b1d10135224c2082b001b576156ad |
+| epics/ko-omikuji-2026-11-i2-redo/test-plan.md | d350ddf219ba8ebc2c597cddec4ca11dcf3ee126 |
+| epics/ko-omikuji-2026-11-i2-redo/ux/analysis.md | bd8f5dcfa2f2ee43eae8f7de7e8ab9a825bb738a |
 | epics/ko-omikuji-2026-11-i2-redo/ux/flows.json | 484fde60151e2ac9b1e71f1b252df1276c4a65d7 |
 | epics/ko-omikuji-2026-11-i2-redo/ux/keys.md | 6db75f56245a60ce076f7d12406adcaf9cd66635 |
 | epics/ko-omikuji-2026-11-i2-redo/ux/screens/UX-ko-omikuji-2026-11-i2-redo-01.default.png | 85bc047277c2eaed77d78ddfc69b37520899a659 |
-| epics/ko-omikuji-2026-11-i2-redo/ux/screens/UX-ko-omikuji-2026-11-i2-redo-01.md | 3dab25fb28684a7ce5cc8c8765e9ad17d1511a1c |
-| epics/ko-omikuji-2026-11-i2-redo/ux/screens/source.json | 467bd2420158507e9f8005d16c01fe9740c3692b |
+| epics/ko-omikuji-2026-11-i2-redo/ux/screens/UX-ko-omikuji-2026-11-i2-redo-01.md | 17659595a929ad5b279b655974be8fe453e9164b |
+| epics/ko-omikuji-2026-11-i2-redo/ux/screens/source.json | c42b1147c8e96fe81069c685c7c05f2e827aa735 |
 | epics/ko-omikuji-2026-11-i2-redo/ux/screens/source/claude-design/UX-ko-omikuji-2026-11-i2-redo-01.default.dc.html | adacfa7f7045c8605298a9a40e6e2d5725388ca8 |
-| epics/ko-omikuji-2026-11-i2-redo/ux/screens/source/claude-design/canvas.json | e287e0a6cd80c16bb0f5360bf5782302bfeb7d3c |
+| epics/ko-omikuji-2026-11-i2-redo/ux/screens/source/claude-design/canvas.json | 6bfb28553837ad66fd1cd352effab99a77cdc19e |
 | epics/ko-omikuji-2026-11-i2-redo/ux/screens/source/claude-design/support.js | c0b2c5ab16a51be58fb3fb0366fd75724cd1e987 |
 
 ## 4. UX 요지
@@ -62,7 +62,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 ### 4.1 UX-ko-omikuji-2026-11-i2-redo-01 한국어 첫 화면(보이는 것은 그대로)
 
-- 출처: `epics/ko-omikuji-2026-11-i2-redo/ux/screens/UX-ko-omikuji-2026-11-i2-redo-01.md` (승인 blob `3dab25fb28684a7ce5cc8c8765e9ad17d1511a1c`)
+- 출처: `epics/ko-omikuji-2026-11-i2-redo/ux/screens/UX-ko-omikuji-2026-11-i2-redo-01.md` (승인 blob `17659595a929ad5b279b655974be8fe453e9164b`)
 - decided-by: UXDR-0059, UXDR-0051, UXDR-0019
 - `na:` 상태: loading, empty, error, offline
 
@@ -144,7 +144,7 @@ Decision 절 원문:
 
 ### 4.4 UXDR-0059: 색인 조건과 소유 확인은 첫 화면의 보이는 것을 바꾸지 않고 맞춘다
 
-- 출처: `decisions/uxdr/0059-home-unchanged-indexing.md` (승인 blob `d5867c5b803a7659bd46cf2601b86f70533cd7bd`)
+- 출처: `decisions/uxdr/0059-home-unchanged-indexing.md` (승인 blob `022e5259d643ebc76eb5a3f5c40a7e26ac960cea`)
 
 Decision 절 원문:
 
@@ -154,7 +154,7 @@ Decision 절 원문:
 
 ### 4.5 프로젝트 DESIGN.md
 
-- 출처: `DESIGN.md` (승인 blob `c9c9aa97874010f370846d2b968ec6021f05e319`)
+- 출처: `DESIGN.md` (승인 blob `afdcae06a38e66246bea61315a8bbf3314de59e8`)
 
 원문:
 
@@ -170,7 +170,7 @@ Decision 절 원문:
 > 2026-11-29 추가(svg-css-8-280ms S3): 뽑기 연출 값만 바꿨다(frontmatter `motion` 의 bucket-tilt-live·bucket-shake·stick-pull·paper-unfold·budget·reduced, UXDR-0052). 색·서체·반경·주 색은 그대로다.
 > 2026-12-01 추가(three-js-bucket S3): 뽑기 화면 산통의 three.js 판을 더했다(frontmatter `components.ink-bucket-3d`, `motion` 의 sticks-roll·bucket-3d-handover·bucket-3d-fallback, stick-pull scope 한 줄, UXDR-0053). 새 색·서체·반경이 없고 주 색은 그대로다.
 > 2026-12-01 추가(omikuji-shake-sound-haptics S3): 흔들림 세기에 맞춘 산가지 소리와 진동 값을 더했다(frontmatter `motion` 의 stick-sound·shake-haptic·feedback-on, `components.feedback-note-calm`, 효과 시점 다음 줄, 그 에픽의 UXDR-0054). 새 색·서체·반경이 없고 주 색은 그대로다.
-> 2026-12-02 추가(epic-20261119-i4-redo S3): 뽑기 화면과 길·보통 결과의 공유 페이지 맨 아래에 첫 화면으로 가는 글자 링크 「처음으로」 하나를 더했다(첫 화면 뽑기 입구 링크와 같은 꼴, 「뽑기 화면의 차분한 판」 절 마지막 줄, 그 에픽의 UXDR-0058). 새 색·서체·반경이 없고 주 색은 그대로다.
+> 2026-12-02 추가(epic-20261119-i4-redo S3): 뽑기 화면과 길·보통 결과의 공유 페이지 맨 아래에 첫 화면으로 가는 글자 링크 「처음으로」 하나를 더했다(첫 화면 뽑기 입구 링크와 같은 꼴, 「뽑기 화면의 차분한 판」 절 마지막 줄, 그 에픽의 처음으로 링크 UX 결정 기록). 새 색·서체·반경이 없고 주 색은 그대로다.
 > 처음 쓴 판(2026-11-02, epic-20261102 S3)은 와이어프레임 중립값을 정본으로 적어 실제 사이트와 달랐다. 그 판에서 나온 결정 가운데 화면 구조에 관한 것(기능 줄, 결과 수 줄, 고지 띠, 접힘, 동의 띠, 보조 진입 링크, 시기 특징 문단)은 이 판의 토큰으로 옮겨 살렸다.
 >
 > ## Overview
@@ -368,7 +368,7 @@ Decision 절 원문:
 > - 흔드는 동안의 소리·진동(epic omikuji-shake-sound-haptics): 「소리·진동 켜기」 가 켜진 동안에만 흔드는 세기에 맞춘 산가지 딱 소리(stick-sound)와 같은 순간의 짧은 진동(shake-haptic)이 난다. 세게 흔들수록 크고 잦으며 진동이 길다. 위 결과 단계 효과 한 번은 그대로이고 흔드는 동안의 소리는 결과 효과보다 앞서 끝난다. 화면에 더하는 것은 켜진 동안 남은 횟수 줄 아래 muted 13px 안내 한 줄(feedback-note-calm)뿐이다. 소리 크기를 보여 주는 막대·파형·숫자를 두지 않는다. 세기는 통의 기울기가 이미 보인다.
 > - 서비스 이름 줄(epic-20261119-i3, UXDR-0047): 사이트 틀(`[locale]/layout.tsx`)에 머리가 없어 세 화면 본문 열 맨 위에 「교차운세」 한 줄을 둔다. 제목 서체 17px 400 text(ink 위 13.83:1), 위아래 여백 10, 아래 line 1px 구분선, 그 아래 16 띄우고 각 화면의 첫 줄이 온다. 링크·버튼·`h1` 이 아니고 장밋빛·아이콘·로고 그림을 쓰지 않는다. 본문 열과 같은 왼쪽 기준선이다.
 > - 흉 결과(epic-20261119-i2): 소흉·중흉·대흉 결과 화면은 길과 같은 판이고 불태우기 낱말·가격·구매로 가는 링크·본편 안내와 본편 길이 없이 「오늘 해 볼 일」 한 줄과 저장·공유·다시 뽑기로 끝난다.
-> - 처음으로 링크(epic-20261119-i4-redo, UXDR-0058): 뽑기 화면은 모든 상태에서, 결과별 공유 페이지는 대운·중운·소운·보통 결과에서만 본문 열 맨 아래에 첫 화면(`/`)으로 가는 글자 링크 「처음으로」 하나를 둔다. 첫 화면 뽑기 입구 링크와 같은 꼴(gold 14px 700, 밑줄 4px 띄움, 높이 44 이상의 inline-flex, gold/ink 4.91:1)이고 버튼이 아니라 주 버튼과 위계를 다투지 않는다. 바로 위 묶음과 12 띄우고 선을 더 긋지 않는다. 화살표·아이콘·경로 표시(첫 화면 › 뽑기)를 붙이지 않는다. 서비스 이름 줄은 그대로 링크가 아니다. 흉 결과의 공유 페이지와 결과 화면에는 두지 않는다.
+> - 처음으로 링크(epic-20261119-i4-redo 의 처음으로 링크 UX 결정 기록): 뽑기 화면은 모든 상태에서, 결과별 공유 페이지는 대운·중운·소운·보통 결과에서만 본문 열 맨 아래에 첫 화면(`/`)으로 가는 글자 링크 「처음으로」 하나를 둔다. 첫 화면 뽑기 입구 링크와 같은 꼴(gold 14px 700, 밑줄 4px 띄움, 높이 44 이상의 inline-flex, gold/ink 4.91:1)이고 버튼이 아니라 주 버튼과 위계를 다투지 않는다. 바로 위 묶음과 12 띄우고 선을 더 긋지 않는다. 화살표·아이콘·경로 표시(첫 화면 › 뽑기)를 붙이지 않는다. 서비스 이름 줄은 그대로 링크가 아니다. 흉 결과의 공유 페이지와 결과 화면에는 두지 않는다.
 >
 > ## 화면 규칙 (UI/UX 개선 기준)
 >

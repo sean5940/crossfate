@@ -100,3 +100,11 @@ TASK-1
   1. S6 빌드 환경 허용 목록과 배포 환경에 `GOOGLE_SITE_VERIFICATION`·`NAVER_SITE_VERIFICATION` 을 넣는다. 없으면 TASK-1 뒤 운영 빌드가 멈춘다.
   2. `/sitemap.xml` 403 원인 가르기와 Cloudflare 앞단 설정 변경(ADR-0064 2.3). 앱 쪽 원인이면 TASK-0a 확인 6 과 TASK-1 범위가 다룬다.
   3. 배포 뒤 두 검색 도구 제출·상태 확인과 `ops-log.md` 기록, 판정 기간 시작일 넘기기(TC-009).
+- 2026-12-13 S4a 재계획(반복 1, 직전 findings 없음). S3 를 다시 생산해 승인 blob 이 바뀌었다. ADR-0064 는 7d6d002 에서 fa938dc 로, 테스트 계획은 cd24080 에서 d350ddf 로, UXDR-0059 는 6e57151 에서 818212b 로 바뀌었다.
+  - 대조 결과: ADR-0064 2절·6절·7절 명령, UXDR-0059 결정, 테스트 계획 TC 원문은 글자가 같다. 바뀐 곳은 ADR N절과 7절 「로컬 게이트와 차이」 출처 문장, 테스트 계획 N절뿐이다.
+  - 그래서 task 분해·deps·V 는 그대로 두었다. `context/TASK-0a.md`·`TASK-0d.md`·`TASK-1.md` 의 출처 해시만 새 blob 으로 바꿨다.
+  - 위 상류 확인 요청 1~4 는 새 테스트 계획·ADR 에서도 그대로 남아 있다.
+  - `ultra.config.json` 은 작업 디렉토리 루트에 있어 고치지 않았다.
+- 2026-12-14 S4a 다시 생산(반복 1, 직전 findings 없음). 입력 매니페스트의 상류 blob 이 위 재계획 때와 같다(ADR-0064 fa938dc, 테스트 계획 d350ddf, UXDR-0059 818212b, analytics-spec 7e0584c, keys.md 6db75f5). 그래서 task 분해·deps·V·context 사본을 바꾸지 않았다.
+  - Source 사실을 다시 대조했다. `.github/workflows/ci.yml` 49행이 `corepack pnpm test --exclude '**/acceptance/**'` 다. `TC-epic-20261115-i2-008`·`009` 는 `test/acceptance/epic-20261115-i2/checkout-view.test.tsx`·`purchase-click.test.tsx` 에 있다. `ultra.config.json` 의 gates 둘째 줄과 `related_gate` 가 같은 제외를 쓴다.
+  - `ultra.config.json` 은 루트에 있어 고치지 않았다. 상류 확인 요청 1~4 는 그대로 남는다.
