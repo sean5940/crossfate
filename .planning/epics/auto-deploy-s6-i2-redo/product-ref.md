@@ -1,9 +1,9 @@
 ---
 doc-type: product-ref
 product-project: crossfate
-product-commit: 7640744f64bc7f84933cbde2290a77f933df4711
-approval: INDEX-auto-deploy-s6-i2-redo@5f76cddfa5b3d65ed1a191e3527810e861e6799f
-approved-at: 2026-12-02T13:21:40+09:00
+product-commit: 0876973902a9b5cd4c24f5f2fb7a885ca9833537
+approval: INDEX-auto-deploy-s6-i2-redo@3a0eaad4e2874622823edea5521f5b152b8bd100
+approved-at: 2026-12-13T14:32:35+09:00
 ---
 
 # auto-deploy-s6-i2-redo Product 참조

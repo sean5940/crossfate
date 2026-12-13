@@ -3,7 +3,7 @@
 doc-type: task-index
 template-version: task-index/v1.0
 created: 2026-12-01
-last-reviewed: 2026-12-02
+last-reviewed: 2026-12-13
 status: active
 epic-key: auto-deploy-s6-i2-redo
 input-docs:
@@ -104,6 +104,14 @@ TASK-0d(QA)가 자동 TC 열넷을 모두 쓴다. 모든 파일은 `test/accepta
 
 ## N. Notes
 
+- 2026-12-13 다시 계획(S4a 다시 열림, 반복 1). 입력 사본에 `findings/` 가 없다.
+  - 상류가 12-02 계획 때와 같다. 매니페스트의 `git_blob` 다섯(PRD `4380a3a`·ADR-0058 `caddc5e`·analytics-spec `79ee0a5`·release.json `fda076e`·test-plan `6cf577a`)이 brief.md 승인 표와 context 사본 머리 해시와 같다. questions.md 는 여전히 비었다.
+  - 다시 열린 까닭: 새로 만든 brief.md 의 S3 대상 `DESIGN.md` blob 이 `afdcae0…` 다. 12-02 계획 때는 `7d659bb…` 였다. 다른 에픽이 공용 `DESIGN.md` 를 또 고쳤다.
+  - 이 에픽의 상류 문서는 바뀌지 않았다. 화면이 없어(PRD 3절, brief 4절 「화면 명세가 없다」) `DESIGN.md` 변경이 task 에 닿지 않는다.
+  - 그래서 task 파일과 context 사본을 고치지 않았다. task 본문은 박제다. 이 INDEX 의 `last-reviewed` 와 이 줄만 고쳤다.
+  - 상태는 그대로다. TASK-0a·0d·0m·2 는 done 이고 TASK-1 은 시간 상자로 뺐다(dropped). S4b 에 남은 task 가 없다.
+  - 뺀 TASK-1 몫(AC-001~007)을 이 에픽에 다시 두지 않았다. 까닭은 12-02 줄과 같다. 미룸 기록(WVR `defer: timebox`)이 S5 에서 제외로 세고 다음 증분 에픽이 맡는다(ADR-0053). 다시 두려면 사람이 정한다.
+  - 드레인 설정 `ultra.config.json` 은 Source 루트 정본으로 이어진 심볼릭 링크라 열지도 고치지도 않았다.
 - 2026-12-02 다시 계획(S4a 다시 열림, 반복 1). 입력 사본에 `findings/` 가 없다.
   - 다시 열린 까닭: brief.md 의 S3 대상에 프로젝트 `DESIGN.md`(blob `7d659bb…`)가 들었다. 그 파일은 다른 에픽(epic-20261119-i4-redo S3)이 2026-12-02 에 고쳤다.
   - 이 에픽의 상류는 그대로다. PRD·ADR-0058·analytics-spec·release.json·test-plan 의 blob 이 첫 계획의 context 사본 머리 해시와 같다. questions.md 는 여전히 비었다. 화면이 없어 DESIGN.md 변경이 task 에 닿지 않는다.
