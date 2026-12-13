@@ -77,7 +77,13 @@ describe("운영 빌드의 측정 ID 검사", () => {
 
     // build.mjs: 측정 ID 가 없으면 설치 전에 종료 코드 1 로 멈추고 실패 줄에 변수 이름이 있다.
     const { bin, log } = fakeCorepack();
-    const env: NodeJS.ProcessEnv = { ...process.env, PATH: `${bin}:${process.env.PATH ?? ""}` };
+    // 소유 확인 값 검사(ADR-0064 2.4)가 측정 ID 검사보다 먼저 돈다. 이 시험은 측정 ID 만 보려고 시험용 고정 값을 넣는다.
+    const env: NodeJS.ProcessEnv = {
+      ...process.env,
+      PATH: `${bin}:${process.env.PATH ?? ""}`,
+      GOOGLE_SITE_VERIFICATION: "test-google-token",
+      NAVER_SITE_VERIFICATION: "test-naver-token",
+    };
     delete env.GA4_MEASUREMENT_ID;
     const run = spawnSync(process.execPath, [BUILD_SCRIPT], { env, encoding: "utf8", timeout: 60_000 });
     expect(run.status).toBe(1);
