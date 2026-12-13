@@ -90,6 +90,14 @@ superseded-by: null
 |---|---|---|---|---|
 | 1 (커밋 1: 스텁·export 시험·확인 기록) | V1 게이트 래퍼 결과는 PR 본문 확인 기록에 적는다 · V2 `adr-0064-exports.test.ts` 통과 · V3 응답·빌드 파일 diff 없음 · V4 위 「확인 기록」 · V5 바뀐 파일이 범위 안 | 쓰지 않음(링크 출처를 파일로 바로 읽음) | 스텁 파일이 없을 때 시험이 모듈 못 찾음으로 red(부분 게이트 `GATE_PARTIAL_RESULT=red`), 스텁을 둔 뒤 green | 테스트: `apps/web/test-support/__tests__/adr-0064-exports.test.ts`<br>테스트 이름: `ADR-0064 6절 공개 이름`·`ADR-0064 실제 심볼의 값`·`ADR-0064 스텁 심볼의 꼴`<br>케이스 판단: 6절 표의 이름마다 export 줄, `NOINDEX_ROBOTS` 값, 함수 이름이 함수인지만 본다. 스텁 반환값은 단언하지 않는다(task 2절)<br>주석 문체: 동료에게 말하는 평서문 |
 
+### 게이트 red 다시 보기 (2026-12-14)
+
+- 하네스가 `gate_red` 로 막은 까닭은 `corepack pnpm --filter @crossfate/web release:build` 한 줄이다. 나머지 넷(설치·관련 시험·typecheck·lint)은 green 이다.
+- 실패 메시지는 `빌드 실패: GA4_MEASUREMENT_ID 가 비었다` 다. `apps/web/scripts/release/build.mjs:35` 의 측정 ID 검사가 설치·빌드 전에 환경값을 보고 멈춘다.
+- base(`origin/epic/ko-omikuji-2026-11-i2-redo`, b61f3fb8)를 따로 받은 worktree 에서 같은 명령을 돌렸다. 같은 메시지로 같은 자리에서 멈췄다.
+- 이 PR 은 `build.mjs`·`build-env.mjs`·`measurement-id-check*.ts` 를 바꾸지 않는다. 새 `site-verification-check.ts` 는 `build.mjs` 가 부르지 않는다. 그래서 이 red 는 게이트를 도는 환경에 `GA4_MEASUREMENT_ID` 가 없어서 나는 base red 다.
+- 코드는 고치지 않았다. task 2절이 `build.mjs`·`measurement-id-check.ts` 를 범위 밖으로 둔다. 값은 코드·문서에 적지 않는 비밀 성격이라 워커가 채울 수 없다.
+
 ## N. Notes
 
 - 6절 심볼 상태는 `context/TASK-0a.md` 6절 표와 같다. `checkHomeVerification` 스텁은 task N절대로 문제 하나를 낸다.
