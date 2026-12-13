@@ -7,6 +7,7 @@ export const SECTION_COLUMNS = {
   "검색어 조사": ["slug", "lang", "target_query", "source", "researched_on"],
   배포: ["name", "commit", "finished_at", "indexing", "locales"],
   "검색 도구": ["tool", "origin", "verification", "verified_on", "sitemap_url", "sitemap_status", "submitted_on"],
+  "색인 조건 확인": ["check", "url", "status", "result", "checked_on"],
   "앞단 설정": ["setting", "value", "checked_on"],
   "크롤러 확인": ["user_agent", "url", "status", "title_found", "checked_on"],
   "robots 대조": ["matched", "checked_on"],
@@ -20,6 +21,12 @@ export const SECTION_COLUMNS = {
   "영어 유입": ["week_start", "week_end", "value", "measured_on"],
   "영어 판정": ["after_average", "judgment", "judged_on", "note"],
 } as const satisfies Record<string, readonly string[]>;
+
+/**
+ * ADR-0064 2.5 가 「검색 도구」 표 끝에 덧붙인 열이다. 그 에픽이 적는 줄(덧붙인 줄)만 이 칸을 채운다.
+ * 열이 없는 옛 줄은 세 칸이 빈칸이고 덧붙인 열 검사를 받지 않는다.
+ */
+export const TOOL_APPENDED_COLUMNS = ["sitemap_read_count", "checked_on", "epic"] as const;
 
 type Row = Record<string, string>;
 
@@ -207,6 +214,19 @@ export interface ToolRow {
   sitemapUrl: string;
   sitemapStatus: string;
   submittedOn: IsoDate | "";
+  /** 덧붙인 세 열(TOOL_APPENDED_COLUMNS)의 원문. 옛 줄은 빈 문자열이다. 이 칸이 없던 때 만든 값은 칸이 없다. */
+  sitemapReadCount?: string;
+  checkedOn?: string;
+  epic?: string;
+}
+
+/** 「색인 조건 확인」 표 한 줄이다(ADR-0064 6절 `seo-index-check` 출력). status 는 요청 실패면 빈칸이다. */
+export interface IndexCheckRow {
+  check: string;
+  url: string;
+  status: string;
+  result: string;
+  checkedOn: string;
 }
 
 export interface EdgeSettingRow {
@@ -227,6 +247,8 @@ export interface SeoRecords {
   queries: readonly QueryResearchRow[];
   deploys: readonly DeployRow[];
   tools: readonly ToolRow[];
+  /** 「색인 조건 확인」 표. 이 표가 없던 때 만든 값은 칸이 없다. */
+  indexChecks?: readonly IndexCheckRow[];
   edge: readonly EdgeSettingRow[];
   crawler: readonly CrawlerCheckRow[];
   robotsMatch: { matched: boolean; checkedOn: IsoDate } | null;
@@ -269,6 +291,16 @@ export function parseSeoRecords(files: {
       sitemapUrl: text(r, "sitemap_url"),
       sitemapStatus: text(r, "sitemap_status"),
       submittedOn: text(r, "submitted_on"),
+      sitemapReadCount: text(r, "sitemap_read_count"),
+      checkedOn: text(r, "checked_on"),
+      epic: text(r, "epic"),
+    })),
+    indexChecks: rowsOf(log, "색인 조건 확인").map((r) => ({
+      check: cell(r, "check"),
+      url: cell(r, "url"),
+      status: cell(r, "status"),
+      result: cell(r, "result"),
+      checkedOn: cell(r, "checked_on"),
     })),
     edge: rowsOf(log, "앞단 설정").map((r) => ({
       setting: cell(r, "setting"),
@@ -393,15 +425,54 @@ function checkQueryResearch(records: SeoRecords, firstCommitOf: ((slug: string, 
   return out;
 }
 
+/** 덧붙인 세 열 가운데 하나라도 채운 줄이다. ADR-0064 2.5 뒤 에픽이 도구마다 적는 줄이라 seo-geo-aeo 의 도구 검사에서 뺀다. */
+const isAppendedToolRow = (row: ToolRow): boolean =>
+  [row.sitemapReadCount, row.checkedOn, row.epic].some((value) => (value ?? "") !== "");
+
+/** seo-geo-aeo 가 적은 옛 줄이다. AC-025·026·033 은 이 줄만 본다. */
+const legacyTools = (records: SeoRecords): ToolRow[] => records.tools.filter((row) => !isAppendedToolRow(row));
+
+const SITEMAP_STATUSES = ["success", "error", "pending"];
+
+/** ADR-0064 2.5: 「검색 도구」 덧붙인 줄의 꼴. 열이 없는 옛 줄은 보지 않는다. */
+function checkAppendedTools(records: SeoRecords): RecordProblem[] {
+  const out: RecordProblem[] = [];
+  const add = (message: string) => void out.push(issue("ops-log.md", "ADR-0064 2.5", message));
+  for (const row of records.tools.filter(isAppendedToolRow)) {
+    const label = `검색 도구 ${row.tool} (${row.epic || "epic 빈칸"})`;
+    if ((row.epic ?? "") === "") add(`${label} 의 epic 이 비어 있다`);
+    if (!isIsoDate(row.checkedOn ?? "")) add(`${label} 의 checked_on 이 YYYY-MM-DD 날짜가 아니다: ${row.checkedOn || "빈칸"}`);
+    if (!/^\d+$/.test(row.sitemapReadCount ?? "")) add(`${label} 의 sitemap_read_count 가 0 이상 정수가 아니다: ${row.sitemapReadCount || "빈칸"}`);
+    if (!SITEMAP_STATUSES.includes(row.sitemapStatus)) add(`${label} 의 sitemap_status 가 success·error·pending 이 아니다: ${row.sitemapStatus || "빈칸"}`);
+  }
+  return out;
+}
+
+/** ADR-0064 2.5: 「색인 조건 확인」 표 줄의 꼴(`seo-index-check` 출력을 옮긴 것). */
+function checkIndexChecks(records: SeoRecords): RecordProblem[] {
+  const out: RecordProblem[] = [];
+  const add = (message: string) => void out.push(issue("ops-log.md", "ADR-0064 2.5", message));
+  for (const row of records.indexChecks ?? []) {
+    const label = `색인 조건 확인 ${row.check || "check 빈칸"} ${row.url || "url 빈칸"}`;
+    if (row.check === "") add(`${label} 의 check 가 비어 있다`);
+    if (row.url === "") add(`${label} 의 url 이 비어 있다`);
+    if (row.status !== "" && !/^\d{3}$/.test(row.status)) add(`${label} 의 status 가 세 자리 숫자도 빈칸도 아니다: ${row.status}`);
+    if (row.result === "") add(`${label} 의 result 가 비어 있다`);
+    if (!isIsoDate(row.checkedOn)) add(`${label} 의 checked_on 이 YYYY-MM-DD 날짜가 아니다: ${row.checkedOn || "빈칸"}`);
+  }
+  return out;
+}
+
 /** AC-025: 소유 확인 */
 function checkOwnership(records: SeoRecords, a: IsoDate | null, b: IsoDate | null): RecordProblem[] {
   const out: RecordProblem[] = [];
   const add = (message: string) => void out.push(issue("ops-log.md", "AC-seo-geo-aeo-025", message));
+  const tools = legacyTools(records);
   for (const tool of TOOL_NAMES) {
-    const count = records.tools.filter((t) => t.tool === tool).length;
+    const count = tools.filter((t) => t.tool === tool).length;
     if (count !== 1) add(`검색 도구 ${tool} 행이 ${count}개다. 정확히 1개여야 한다`);
   }
-  for (const row of records.tools) {
+  for (const row of tools) {
     if (row.verification !== "확인됨") add(`${row.tool} 의 소유 확인이 ${row.verification || "빈칸"} 이다`);
     if (!isIsoDate(row.verifiedOn)) add(`${row.tool} 의 verified_on 이 달력 날짜가 아니다: ${row.verifiedOn}`);
     else if (a && row.verifiedOn < a) add(`${row.tool} 의 verified_on ${row.verifiedOn} 이 배포 A ${a} 보다 앞이다`);
@@ -452,7 +523,7 @@ function checkPhaseAverages(records: SeoRecords, phase: WeeklyValueRow["phase"],
  * 소유 확인 기록이 없거나 깨졌으면 AC-025 가 따로 내므로 null 을 주어 주 계산을 건너뛰게 한다.
  */
 function baselineAnchor(records: SeoRecords): IsoDate | null {
-  const verified = TOOL_NAMES.map((tool) => records.tools.find((t) => t.tool === tool)?.verifiedOn ?? "");
+  const verified = TOOL_NAMES.map((tool) => legacyTools(records).find((t) => t.tool === tool)?.verifiedOn ?? "");
   return verified.every(isIsoDate) ? verified.reduce((x, y) => (x > y ? x : y)) : null;
 }
 
@@ -484,7 +555,7 @@ function checkBaseline(records: SeoRecords, a: IsoDate | null, b: IsoDate | null
 function checkSitemapSubmission(records: SeoRecords, b: IsoDate | null): RecordProblem[] {
   const out: RecordProblem[] = [];
   const add = (message: string) => void out.push(issue("ops-log.md", "AC-seo-geo-aeo-033", message));
-  for (const row of records.tools) {
+  for (const row of legacyTools(records)) {
     if (row.sitemapUrl !== `${row.origin}/sitemap.xml`) add(`${row.tool} 의 sitemap_url ${row.sitemapUrl || "빈칸"} 이 ${row.origin}/sitemap.xml 이 아니다`);
     if (row.sitemapStatus !== "성공") add(`${row.tool} 의 sitemap_status 가 ${row.sitemapStatus || "빈칸"} 이다`);
     if (!isIsoDate(row.submittedOn)) add(`${row.tool} 의 submitted_on 이 달력 날짜가 아니다: ${row.submittedOn || "빈칸"}`);
@@ -630,6 +701,8 @@ export function checkSeoRecords(
   return [
     ...checkQueryResearch(records, opts.firstCommitOf),
     ...checkOwnership(records, a, b),
+    ...checkAppendedTools(records),
+    ...checkIndexChecks(records),
     ...checkBaseline(records, a, b),
     ...checkAiCitations(records, opts.stage, baseline, after),
     ...(opts.stage === "baseline" ? [] : [...checkAfterWeeks(records, onDate, judged), ...checkSitemapSubmission(records, b), ...checkEnglish(records, enDate, judged)]),

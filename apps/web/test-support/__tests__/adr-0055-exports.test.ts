@@ -158,7 +158,10 @@ describe("ADR-0055 스텁 심볼의 꼴", () => {
     expectTypeOf(bundleHasMeasurementId).parameters.toEqualTypeOf<[string, string]>();
     expectTypeOf(bundleHasMeasurementId).returns.toEqualTypeOf<Promise<boolean>>();
 
-    expectTypeOf<ReleaseBuildEnvError["variable"]>().toEqualTypeOf<"GA4_MEASUREMENT_ID">();
+    // ADR-0064 6절이 두 소유 확인 이름을 더했다. 까닭만 넘기면 지금처럼 GA4_MEASUREMENT_ID 다(위 시험).
+    expectTypeOf<ReleaseBuildEnvError["variable"]>().toEqualTypeOf<
+      "GA4_MEASUREMENT_ID" | "GOOGLE_SITE_VERIFICATION" | "NAVER_SITE_VERIFICATION"
+    >();
     expectTypeOf<ReleaseBuildEnvError["reason"]>().toEqualTypeOf<"missing" | "malformed" | "not_in_bundle">();
   });
 });

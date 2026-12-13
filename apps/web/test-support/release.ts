@@ -224,7 +224,13 @@ export function createReleaseTestWorld(options: ReleaseWorldOptions = {}): Relea
       tick(ms);
       return Promise.resolve();
     },
-    env: options.env ?? { CLOUDFLARE_API_TOKEN: "test-token", CLOUDFLARE_ACCOUNT_ID: "test-account" },
+    // 소유 확인 두 값은 `.env.production` 에 없고 운영 빌드 필수다(ADR-0064 2.4). 시험용 고정 값을 넣는다.
+    env: options.env ?? {
+      CLOUDFLARE_API_TOKEN: "test-token",
+      CLOUDFLARE_ACCOUNT_ID: "test-account",
+      GOOGLE_SITE_VERIFICATION: "test-google-token",
+      NAVER_SITE_VERIFICATION: "test-naver-token",
+    },
     config: TEST_CONFIG,
     configAccountId: options.configAccountId ?? null,
     build() {
