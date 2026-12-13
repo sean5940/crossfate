@@ -75,7 +75,7 @@ async function seedRegressionRows(): Promise<void> {
 }
 
 /**
- * 공유 그림 안 유형 그림(`/types/*.svg`)을 `apps/web/public` 에서 읽어 주는 `fetch` 대역을 걸고 `run` 을 돈다.
+ * 공유 그림 안 유형 그림(`/types/` 아래 파일)을 `apps/web/public` 에서 읽어 주는 `fetch` 대역을 걸고 `run` 을 돈다.
  * 나머지 요청은 원래 `fetch` 로 보내고, 끝나면 원래 `fetch` 로 되돌린다.
  */
 async function withTypeArtFetch<T>(run: () => Promise<T>): Promise<T> {

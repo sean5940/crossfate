@@ -4,8 +4,13 @@
  * B 이후 기대값을 바꾼 시험이 모두 목록에 근거 AC 와 함께 있으며 B 이전에 바뀐 reaction-slot 시험은 목록 대상이 아니다.
  *
  * 머리 단언((i) 가짜 리포트·(ii) 임시 git 저장소·(iii) 없는 커밋)은 `beforeAll` 에서 한 번 돈다. 어긋나면 이 파일의 시험이 모두 실패한다.
- * 하위 프로세스는 인수 시험 전체(이 에픽 디렉터리 제외)를 한 번 돈다. 앞 증분은 약 10분이었고 그래서 시간 제한을 이 파일 안에서 정한다.
- * 바뀐 시험 파일은 `changedAcceptanceTests(B)`(`B..HEAD`)에 작업트리 변경을 합쳐 읽는다. 커밋한 뒤에는 둘이 같다.
+ *
+ * 2026-12-14 줄임(CIC-0002 green 작업):
+ * - 「기존 인수 시험을 자식 프로세스로 다시 돌려 실패 이름이 B 실패 안에 있다」 시험을 지웠다. 같은 디렉터리들이 CIC-0002 에서
+ *   이미 돌아 실패를 두 번 셀 뿐이고, 뒤 에픽이 기대값을 바꿀 때마다 이 파일이 대신 red 가 됐다. 30분 가까이 걸리기도 했다.
+ * - 바뀐 시험 파일 창을 `B..HEAD`(작업트리 포함)에서 `B..EPIC_END`(이 에픽이 main 에 병합된 커밋)로 좁혔다.
+ *   목록 파일은 이 에픽이 바꾼 기대값의 원장이라 그 뒤 다른 에픽의 변경까지 요구하면 끝없이 red 가 된다.
+ *   EPIC_END 에서 바뀐 집합은 목록 행 여섯과 정확히 같다(2026-12-14 확인).
  */
 
 import { existsSync, readFileSync } from "node:fs";
@@ -25,12 +30,16 @@ import {
 import { readShareImageBaseline } from "@/test-support/share-image-baseline";
 import { readSubtypeRegressionBase } from "@/test-support/subtype-regression";
 
-import { REPO_ROOT, firstErrorLineOf, makeTempAcceptanceRepo, runAcceptanceChild, worktreeChangedAcceptanceTests, type AcceptanceChildResult } from "./support/acceptance-run";
+import { REPO_ROOT, makeTempAcceptanceRepo } from "./support/acceptance-run";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 
-vi.setConfig({ testTimeout: 1_800_000, hookTimeout: 1_800_000 });
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
+
+/** 이 에픽(epic-20261116-i4)이 main 에 병합된 커밋이다(PR #895). 목록 파일이 원장으로 다루는 창의 끝이다. */
+const EPIC_END = "904d30c64b2f179be1d94c77d0150bf62fd3c037";
+const OWN_EPIC_DIR = "/epic-20261116-i4/";
 
 const BASELINE_RED_PATH = "integration_test/acceptance/epic-20261116-i4/baseline-red.json";
 const REACTION_SLOT_PATH = "integration_test/acceptance/epic-20261116-i2/reaction-slot.test.ts";
@@ -52,9 +61,14 @@ const failedFile = (name: string): VitestJsonReport["testResults"][number] => {
   return { name: file, status: "failed", assertionResults: [{ status: "failed", fullName }] };
 };
 
-/** B 와 작업트리 사이에서 바뀐 시험 파일이다(`B..HEAD` 와 작업트리 변경의 합집합, 정렬). */
+/** B 와 이 에픽 병합 커밋 사이에서 바뀐 시험 파일이다(`B..EPIC_END`, 이 에픽 폴더 제외, 정렬). */
 function changedSet(base: string): string[] {
-  return [...new Set([...changedAcceptanceTests(base), ...worktreeChangedAcceptanceTests(base)])].sort();
+  const out = execFileSync("git", ["diff", "--name-only", "--no-renames", `${base}..${EPIC_END}`, "--", "**/acceptance/**"], { cwd: REPO_ROOT, encoding: "utf8" }).trim();
+  if (out === "") return [];
+  return out
+    .split("\n")
+    .filter((path) => /\.test\.tsx?$/.test(path) && !`/${path}`.includes(OWN_EPIC_DIR))
+    .sort();
 }
 
 describe("기존 인수 시험의 B 실패 이름과 기대값 변경 목록", () => {
@@ -99,21 +113,6 @@ describe("기존 인수 시험의 B 실패 이름과 기대값 변경 목록", (
     }
   });
 
-  it("TC-epic-20261116-i4-004 기존 인수 시험을 돌린 실패 이름이 모두 B 실패 이름 안에 있다", async () => {
-    const baselineRed = readBaselineRed();
-    const child: AcceptanceChildResult = await runAcceptanceChild(1_700_000);
-
-    expect(child.report, `(가) 자식 실행이 리포트를 남겼다. 자식 stderr 끝: ${child.stderrTail.slice(-500)}`).not.toBeNull();
-    const report = child.report as NonNullable<AcceptanceChildResult["report"]>;
-    expect(report.testResults.length, "(가) 리포트에 돈 시험 파일 수가 하나 이상이다").toBeGreaterThanOrEqual(1);
-
-    const fresh = newAcceptanceFailures(baselineRed, report);
-    expect(
-      fresh,
-      `(가) B 실패 이름에 없는 새 실패 ${fresh.length}건: ${fresh.map((name) => `${name} → ${firstErrorLineOf(report, name)}`).join(" | ")}`,
-    ).toEqual([]);
-  });
-
   it("TC-epic-20261116-i4-004 B 이후 기대값을 바꾼 시험 파일이 모두 목록에 근거 AC 와 함께 있고 목록의 행마다 바뀐 시험 파일을 가리킨다", () => {
     const baselineRed = readBaselineRed();
     const changed = changedSet(baselineRed.sourceCommit);
@@ -143,7 +142,7 @@ describe("기존 인수 시험의 B 실패 이름과 기대값 변경 목록", (
 
   it("TC-epic-20261116-i4-004 reaction-slot 시험이 B 이후 바뀌지 않았으면 바뀐 집합에 없고 바뀌었으면 목록에 행이 있다", () => {
     const baselineRed = readBaselineRed();
-    const diff = execFileSync("git", ["diff", "--name-only", "--no-renames", baselineRed.sourceCommit, "--", REACTION_SLOT_PATH], { cwd: REPO_ROOT, encoding: "utf8" }).trim();
+    const diff = execFileSync("git", ["diff", "--name-only", "--no-renames", `${baselineRed.sourceCommit}..${EPIC_END}`, "--", REACTION_SLOT_PATH], { cwd: REPO_ROOT, encoding: "utf8" }).trim();
     const changedSinceB = diff !== "";
     const inChangedSet = changedSet(baselineRed.sourceCommit).includes(REACTION_SLOT_PATH);
     expect(inChangedSet, `${REACTION_SLOT_PATH} 이 B 이후 바뀌었는지(git ${changedSinceB}) 와 바뀐 집합에 든 것(${inChangedSet})`).toBe(changedSinceB);
