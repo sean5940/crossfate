@@ -23,7 +23,7 @@ import type { TraitAxis } from "@/server/result-view/timing-item";
 
 import { setFixtureCookieHeader } from "./epic-20261104/fixtures";
 import { JUDGMENT_GOLDEN_PATH } from "./judgment-golden";
-import { REGRESSION_BASE_PATH, REGRESSION_FIXTURE_INPUTS, REGRESSION_REFERENCE_TIME } from "./judgment-regression";
+import { JUDGMENT_REFERENCE_TIME, REGRESSION_BASE_PATH, REGRESSION_FIXTURE_INPUTS } from "./judgment-regression";
 import type { RegressionSnapshot } from "./judgment-regression";
 
 export interface SourceNoteObservation {
@@ -118,7 +118,7 @@ export function fixtureWithTargetReaction(): { inputId: string; input: BirthInpu
   const goldenInputs = new Set(golden.map((item) => JSON.stringify(item.input)));
   for (const { id, input } of REGRESSION_FIXTURE_INPUTS) {
     if (!goldenInputs.has(JSON.stringify(input))) continue;
-    const { reading } = buildReadingBundle(input, "ko", REGRESSION_REFERENCE_TIME);
+    const { reading } = buildReadingBundle(input, "ko", JUDGMENT_REFERENCE_TIME);
     for (const item of selectReactionItemsFor(reading.personality)) {
       const axis = traitAxisOfSource(item.source);
       if (TARGET_TRAIT_AXES.includes(axis)) return { inputId: id, input, axis };

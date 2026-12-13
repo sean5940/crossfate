@@ -1,7 +1,7 @@
 /**
  * ADR-0033 판정 대조표에서 끌어낸 목록과 시험 도움 모듈을 지킨다.
- * 대조표 열여섯 행이 모두 `unverifiable` 이라 고친 판정은 0개다(고친 판정 0 - 근거 보기에 규칙 출처 없음).
- * 그래서 고친 판정이 있을 때의 도출은 합성 표로 미리 고정한다.
+ * epic-20261115-i3-redo 대조 task 가 B2 를 문헌과 견줘 mismatch 로 적어 고친 판정은 B2 하나다.
+ * 고친 판정의 다른 경우 도출은 합성 표로 고정한다.
  */
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -25,6 +25,7 @@ import {
 import { buildResultReading } from "@/server/result-view/result-reading";
 import { TRAIT_AXES } from "@/server/result-view/timing-item";
 
+import { sajuJudgmentValueOf } from "../../../../packages/narrate/src/audit/saju-judgment";
 import {
   judgmentValueOf,
   readJudgmentGolden,
@@ -39,7 +40,8 @@ import {
   REGRESSION_FIXTURE_INPUTS,
   REGRESSION_LOCALES,
   REGRESSION_PAIRS,
-  REGRESSION_REFERENCE_TIME,
+  // 판정 기준 넷은 이 증분 기준 시각으로 뽑았다(ADR-0063, 테스트 계획 1절).
+  JUDGMENT_REFERENCE_TIME as REGRESSION_REFERENCE_TIME,
   compatSnapshot,
   diffOutsideFixed,
   regressionSnapshot,
@@ -295,9 +297,8 @@ describe("회귀 기준 스냅숏", () => {
   });
 });
 
-describe("판정 골든 점검(고친 판정 0 - 근거 보기에 규칙 출처 없음)", () => {
-  // 대조표 열여섯 행이 모두 unverifiable 이라 대조할 행(match·mismatch)이 없고 골든은 빈 배열이다.
-  // 그래서 행마다·값마다·경계 단언은 0건 통과한다. 케이스가 생기면 같은 점검이 바로 걸리도록 점검 함수를 합성 표로 먼저 고정한다.
+describe("판정 골든 점검", () => {
+  // 대조할 행(match·mismatch)은 B2 하나다. 점검 함수는 합성 표로도 고정한다.
   const comparedRows = (audit: readonly JudgmentAuditRow[]) =>
     audit.filter((row) => row.verdict === "match" || row.verdict === "mismatch");
 
@@ -352,6 +353,7 @@ describe("판정 골든 점검(고친 판정 0 - 근거 보기에 규칙 출처 
     expectedValue: "A1_positive",
     boundary: "none",
     handComputation: "손으로 센 과정",
+    basis: "saju",
     ...over,
   });
 
@@ -378,14 +380,14 @@ describe("판정 골든 점검(고친 판정 0 - 근거 보기에 규칙 출처 
     expect(nearTermCases([onTerm, far])).toEqual(["near"]);
   });
 
-  it("고친 행마다 지금 판의 판정 값이 기대 값과 다른 케이스가 하나 이상이다", async () => {
+  // 골든 기대값은 사주 판정 값이라(ADR-0063 2.5) 지금 판의 사주 판정 값과 견준다.
+  it("고친 행마다 지금 판의 사주 판정 값이 기대 값과 다른 케이스가 하나 이상이다", async () => {
     const cases = await readJudgmentGolden();
     const missing: string[] = [];
     for (const row of comparedRows(JUDGMENT_AUDIT).filter((r) => r.verdict === "mismatch")) {
       const differing: string[] = [];
       for (const c of cases.filter((item) => item.system === row.system)) {
-        const now = await judgmentValueOf(row.system, c.input, "ko", REGRESSION_REFERENCE_TIME);
-        if (now !== c.expectedValue) differing.push(c.id);
+        if (sajuJudgmentValueOf(row.system, c.input) !== c.expectedValue) differing.push(c.id);
       }
       if (differing.length === 0) missing.push(row.system);
     }

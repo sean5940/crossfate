@@ -32,11 +32,20 @@ export const REGRESSION_BASE_PATH: string = BASE_PATH;
 /** 기준 커밋. 1증분 `dump-judgment-regression` 스크립트가 쓰는 옛 이름이라 `JUDGMENT_BASE_COMMIT` 과 같은 값의 별칭으로 둔다. */
 export const REGRESSION_BASE_COMMIT: string = JUDGMENT_BASE_COMMIT;
 
-/** 기준 시각 R0 의 글(이 증분 테스트 계획 1절). 기준 파일 머리의 `referenceTime` 이 이 글이다. */
-export const REGRESSION_REFERENCE_TEXT: string = "2026-12-13T00:00:00+09:00";
+/**
+ * 2증분 기준 시각 R0 의 글. 서브유형 기준(`subtype-regression`)과 다른 에픽 인수 시험이 함께 쓰므로 바꾸지 않는다.
+ * 이 증분 판정 기준 넷은 `JUDGMENT_REFERENCE_TEXT` 를 쓴다.
+ */
+export const REGRESSION_REFERENCE_TEXT: string = "2026-11-17T00:00:00+09:00";
 
-/** 기준 시각 R0(테스트 계획 1절). */
+/** 2증분 기준 시각 R0. */
 export const REGRESSION_REFERENCE_TIME: Date = new Date(REGRESSION_REFERENCE_TEXT);
+
+/** 이 증분 기준 시각 R0 의 글(epic-20261115-i3-redo 테스트 계획 1절). 판정 기준 넷 머리의 `referenceTime` 이 이 글이다. */
+export const JUDGMENT_REFERENCE_TEXT: string = "2026-12-13T00:00:00+09:00";
+
+/** 이 증분 기준 시각 R0. */
+export const JUDGMENT_REFERENCE_TIME: Date = new Date(JUDGMENT_REFERENCE_TEXT);
 
 export const REGRESSION_LOCALES: readonly AppLocale[] = ["ko", "en"];
 

@@ -91,8 +91,8 @@ export const main = async (argv: string[] = []): Promise<OpsResult> => {
       REGRESSION_FIXTURE_INPUTS,
       REGRESSION_LOCALES,
       REGRESSION_PAIRS,
-      REGRESSION_REFERENCE_TEXT,
-      REGRESSION_REFERENCE_TIME,
+      JUDGMENT_REFERENCE_TEXT: REGRESSION_REFERENCE_TEXT,
+      JUDGMENT_REFERENCE_TIME: REGRESSION_REFERENCE_TIME,
       compatSnapshot,
       regressionSnapshot,
     } = await import("../test-support/judgment-regression.ts");

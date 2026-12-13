@@ -5,35 +5,24 @@
     {
       "id": "legacy-judgment-1",
       "input": {
-        "date": "1990-05-16",
-        "time": "00:30"
+        "date": "1990-05-19",
+        "time": "22:00"
       },
       "createdAt": "2026-12-12T15:00:00.000Z",
-      "goldenCaseId": "b2-neg-below-1990-0516",
+      "goldenCaseId": "b2-neg-below-1990-0519-2200",
       "system": "axis:B2",
-      "beforeValue": "B2_negative"
+      "beforeValue": "B2_positive"
     },
     {
       "id": "legacy-judgment-2",
       "input": {
-        "date": "1990-02-04",
-        "time": "11:13"
+        "date": "1990-05-20",
+        "time": "14:00"
       },
       "createdAt": "2026-12-12T15:00:00.000Z",
-      "goldenCaseId": "b2-neg-1990-0204",
+      "goldenCaseId": "b2-pos-above-1990-0520",
       "system": "axis:B2",
-      "beforeValue": null
-    },
-    {
-      "id": "legacy-judgment-3",
-      "input": {
-        "date": "1975-05-06",
-        "time": "12:28"
-      },
-      "createdAt": "2026-12-12T15:00:00.000Z",
-      "goldenCaseId": "b2-pos-above-1975-0506",
-      "system": "axis:B2",
-      "beforeValue": null
+      "beforeValue": "B2_positive"
     }
   ]
 }
