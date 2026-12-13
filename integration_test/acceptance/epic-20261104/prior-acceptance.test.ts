@@ -14,7 +14,13 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { isDeferredName, readDeferred } from "@/test-support/acceptance-deferred";
+
 import { CHILD_TIMEOUT_MS, REPO_ROOT, assertReportSane, repoRelative, runChildTests } from "./support/child-run";
+
+// 시간 상자가 미룬 AC 의 시험(.planning/epics/*/deferred-tests.json)은 자식 실행에서 skip 으로 돈다.
+// 그 TC 는 통과 요구와 skip 셈에서 뺀다. 다음 증분이 목록에서 지우면 다시 센다.
+const DEFERRED = readDeferred(REPO_ROOT);
 
 const GOLDEN_PATH = join(REPO_ROOT, "test/acceptance/epic-20261104/__golden__/prior-acceptance-inventory.json");
 const PRIOR_EPICS = ["epic-20261102", "result-expectation-gap", "fortune-calendar", "open-to-unlock", "e2-e3-54-23"] as const;
@@ -57,6 +63,8 @@ describe("앞 에픽 시험 묶음", () => {
           if (assertion.status === "passed") {
             const head = TC_HEAD.exec(assertion.title);
             if (head) passed.add(head[0]);
+          } else if ((assertion.status === "pending" || assertion.status === "skipped") && isDeferredName(assertion.fullName ?? assertion.title, DEFERRED)) {
+            continue;
           } else if (assertion.status === "pending" || assertion.status === "skipped" || assertion.status === "todo") {
             skipped += 1;
           }
@@ -72,7 +80,7 @@ describe("앞 에픽 시험 묶음", () => {
       for (const [file, expected] of Object.entries(golden.files)) {
         const now = current.get(file);
         if (now === undefined) continue;
-        for (const id of expected.tc_ids) if (!now.passed.has(id)) missingIds.push(`${file} :: ${id}`);
+        for (const id of expected.tc_ids) if (!now.passed.has(id) && !isDeferredName(id, DEFERRED)) missingIds.push(`${file} :: ${id}`);
         if (now.skipped > expected.skipped) moreSkipped.push(`${file} :: skip·todo ${expected.skipped} → ${now.skipped}`);
       }
       expect(missingIds, "골든 TC ID 가운데 지금 통과 시험 앞머리에 없는 것(파일 :: TC ID)").toEqual([]);

@@ -1,0 +1,39 @@
+{
+  "schema": "deferred-tests/v1",
+  "epic": "epic-20261116-i4",
+  "entries": [
+    {
+      "epic": "epic-20261116-i4",
+      "ac": "AC-epic-20261116-i4-001",
+      "tc": "TC-epic-20261116-i4-001",
+      "file": "integration_test/acceptance/epic-20261116-i4/type-page-overlap.test.ts",
+      "name": "TC-epic-20261116-i4-001",
+      "reason": "timebox 2026-11-27: 증분 기한에 안 끝난 task 가 검증하던 AC(2026-12-14 소급 등록, CIC-0002 red)",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-14"
+    },
+    {
+      "epic": "epic-20261116-i4",
+      "ac": "AC-epic-20261116-i4-002",
+      "tc": "TC-epic-20261116-i4-002",
+      "file": "test/acceptance/epic-20261116-i4/regression.test.ts",
+      "name": "TC-epic-20261116-i4-002",
+      "reason": "timebox 2026-11-27: 증분 기한에 안 끝난 task 가 검증하던 AC(2026-12-14 소급 등록, CIC-0002 red)",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-14"
+    },
+    {
+      "epic": "epic-20261116-i4",
+      "ac": "AC-epic-20261116-i4-003",
+      "tc": "TC-epic-20261116-i4-003",
+      "file": "test/acceptance/epic-20261116-i4/share-image-baseline.test.ts",
+      "name": "TC-epic-20261116-i4-003",
+      "reason": "timebox 2026-11-27: 증분 기한에 안 끝난 task 가 검증하던 AC(2026-12-14 소급 등록, CIC-0002 red)",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-14"
+    }
+  ]
+}
