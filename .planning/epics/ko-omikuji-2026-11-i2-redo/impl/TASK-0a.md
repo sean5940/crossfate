@@ -106,6 +106,13 @@ superseded-by: null
 - `origin/main`(92f6902a)도 같은 코드다. 이 게이트는 어느 에픽 task 에서도 셸 환경에 값이 없으면 red 다.
 - 푸는 길은 셋이다. (1) `build-env.mjs` 가 `.env.production` 값을 채운다. (2) 게이트를 도는 셸에 값을 넣는다. (3) `ultra.config.json` gates 에서 이 줄을 뺀다. 셋 다 이 task 범위 밖이라 사람이 고른다.
 
+### 하네스 결정 뒤 다시 돌린 게이트 (2026-12-14 두 번째 재개)
+
+- 하네스가 (3)을 골랐다. Source 루트 `ultra.config.json` gates 에서 `release:build` 줄을 뺐다. 운영 빌드는 S6 가 본다(ADR-0060·ADR-0064).
+- 코드는 바꾸지 않았다. 2a77a896 에서 래퍼를 다시 돌렸다. 결과는 `GATE_VERIFY_RESULT=green checks=4 sha=2a77a896`(설치·관련 시험·typecheck·lint)이다.
+- `aic-tc-preview` 는 `TC_PREVIEW=green tcs=0` 이다. 이 task 에 배정된 TC 가 없다.
+- `aic-verify-reported-tests` 는 `REPORTED_TESTS=green diff=1 missing=0` 이다.
+
 ## N. Notes
 
 - 6절 심볼 상태는 `context/TASK-0a.md` 6절 표와 같다. `checkHomeVerification` 스텁은 task N절대로 문제 하나를 낸다.
