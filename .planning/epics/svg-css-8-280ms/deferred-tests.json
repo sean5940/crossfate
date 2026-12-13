@@ -1,0 +1,17 @@
+{
+  "schema": "deferred-tests/v1",
+  "epic": "svg-css-8-280ms",
+  "entries": [
+    {
+      "epic": "svg-css-8-280ms",
+      "ac": "AC-svg-css-8-280ms-007",
+      "tc": "TC-svg-css-8-280ms-010",
+      "file": "test/acceptance/svg-css-8-280ms/tc-010-prior-acceptance.test.ts",
+      "name": "TC-svg-css-8-280ms-010",
+      "reason": "timebox 2026-11-30: 증분 기한에 안 끝난 task 가 검증하던 AC(2026-12-14 소급 등록, CIC-0002 red)",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-14"
+    }
+  ]
+}

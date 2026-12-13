@@ -1,0 +1,28 @@
+{
+  "schema": "deferred-tests/v1",
+  "epic": "epic-20261116-i2",
+  "entries": [
+    {
+      "epic": "epic-20261116-i2",
+      "ac": "AC-epic-20261116-i2-005",
+      "tc": "TC-epic-20261116-i2-005",
+      "file": "integration_test/acceptance/epic-20261116-i2/type-page-overlap.test.ts",
+      "name": "TC-epic-20261116-i2-005",
+      "reason": "timebox 2026-11-20: 증분 기한에 안 끝난 task 가 검증하던 AC(2026-12-14 소급 등록, CIC-0002 red)",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-14"
+    },
+    {
+      "epic": "epic-20261116-i2",
+      "ac": "AC-epic-20261116-i2-008",
+      "tc": "TC-epic-20261116-i2-008",
+      "file": "integration_test/acceptance/epic-20261116-i2/changed-expectations.test.ts",
+      "name": "TC-epic-20261116-i2-008",
+      "reason": "timebox 2026-11-20: 증분 기한에 안 끝난 task 가 검증하던 AC(2026-12-14 소급 등록, CIC-0002 red)",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-14"
+    }
+  ]
+}

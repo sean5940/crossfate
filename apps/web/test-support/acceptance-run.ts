@@ -13,6 +13,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { type DeferredEntry, isDeferredName, readDeferred } from "./acceptance-deferred";
+
 export interface AcceptanceDirCount {
   total: number;
   passed: number;
@@ -20,6 +22,8 @@ export interface AcceptanceDirCount {
   skipped: number;
   todo: number;
   failedFiles: number;
+  /** 미룸 목록(.planning/epics/*\/deferred-tests.json)이 skip 으로 돌린 시험 수다. skipped 에 넣지 않는다. */
+  deferred: number;
 }
 
 export interface AcceptanceRunSummary extends AcceptanceDirCount {
@@ -27,6 +31,7 @@ export interface AcceptanceRunSummary extends AcceptanceDirCount {
   perDir: Readonly<Record<string, AcceptanceDirCount>>;
   failedNames: readonly string[];
   skippedNames: readonly string[];
+  deferredNames: readonly string[];
   ignoredFiles: readonly string[];
 }
 
@@ -94,22 +99,25 @@ export function validateAcceptanceDirs(dirs: readonly string[]): void {
 /**
  * vitest JSON 리포트를 디렉터리별로 센다. `skipped` 는 리포트 상태 `pending`·`skipped` 의 합이고
  * `failedFiles` 는 시험을 하나도 올리지 못하고 실패한 파일 수다. 어느 디렉터리에도 맞지 않는 파일은
- * 셈에서 빼고 저장소 기준 경로를 `ignoredFiles` 에 둔다.
+ * 셈에서 빼고 저장소 기준 경로를 `ignoredFiles` 에 둔다. 미룸 목록이 skip 으로 돌린 시험은 `skipped` 가 아니라
+ * `deferred` 로 센다. 미룬 AC 의 시험은 다음 증분이 다시 켤 때까지 돌지 않는 것이 맞기 때문이다.
  */
 export function summarizeAcceptanceReport(
   report: AcceptanceJsonReport,
   dirs: readonly string[],
   repoRoot: string,
+  deferredEntries: readonly DeferredEntry[] = readDeferred(repoRoot),
 ): AcceptanceRunSummary {
   const keys = dirs.map(trimSlash);
   const perDir: Record<string, AcceptanceDirCount> = {};
   const fileCount: Record<string, number> = {};
   for (const key of keys) {
-    perDir[key] = { total: 0, passed: 0, failed: 0, skipped: 0, todo: 0, failedFiles: 0 };
+    perDir[key] = { total: 0, passed: 0, failed: 0, skipped: 0, todo: 0, failedFiles: 0, deferred: 0 };
     fileCount[key] = 0;
   }
   const failedNames: string[] = [];
   const skippedNames: string[] = [];
+  const deferredNames: string[] = [];
   const ignoredFiles: string[] = [];
 
   for (const file of report.testResults) {
@@ -129,6 +137,9 @@ export function summarizeAcceptanceReport(
       else if (assertion.status === "failed") {
         count.failed += 1;
         failedNames.push(assertion.fullName);
+      } else if ((assertion.status === "pending" || assertion.status === "skipped") && isDeferredName(assertion.fullName, deferredEntries)) {
+        count.deferred += 1;
+        deferredNames.push(assertion.fullName);
       } else if (assertion.status === "pending" || assertion.status === "skipped") {
         count.skipped += 1;
         skippedNames.push(assertion.fullName);
@@ -148,10 +159,12 @@ export function summarizeAcceptanceReport(
     skipped: sum("skipped"),
     todo: sum("todo"),
     failedFiles: sum("failedFiles"),
+    deferred: sum("deferred"),
     dirs: keys,
     perDir,
     failedNames,
     skippedNames,
+    deferredNames,
     ignoredFiles,
   };
 }

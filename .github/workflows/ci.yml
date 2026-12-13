@@ -16,7 +16,8 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# runs-on 은 저장소 변수 CI_RUNNER 를 먼저 본다. 지금은 self-hosted(맥 자체 러너)이고 변수를 지우면 ubuntu-latest 로 돌아간다.
+# runs-on 은 저장소 변수 CI_RUNNER 를 먼저 본다. 지금은 그 변수가 없어 GitHub 호스트 러너 ubuntu-latest 에서 돈다(2026-12-14 gh variable list 로 확인).
+# 자체 러너로 옮기려면 변수에 그 러너 라벨을 넣는다.
 jobs:
   # 머지를 막는 필수 체크다(open-step-deployment ADR 7절 CIC-0001). 설치·테스트·타입 검사·린트·빌드를 이 순서로 한 job 에서 돌린다. 하나라도 실패하면 job 이 실패한다.
   # 명령은 로컬 무인 게이트 설정(ultra.config.json 의 gates, 저장소에 올리지 않는 로컬 파일) 다섯 줄과 글자까지 같다. 로컬 게이트가 green 이면 이 job 도 green 이어야 하기 때문이다.
@@ -71,6 +72,9 @@ jobs:
         with:
           # 푸시할 일이 없으니 토큰을 .git/config 에 남기지 않는다.
           persist-credentials: false
+          # 기본값 1 이면 커밋 하나만 받는다. 옛 커밋의 파일·해시를 기준으로 견주는 인수 시험이
+          # 「commit unreachable」·「git cat-file -e 실패」 로 떨어졌다(2026-11-15 이후 CIC-0002 red 의 한 원인). 전체 기록을 받는다.
+          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           # Node 버전은 .nvmrc 한 곳에서만 고친다.
@@ -81,6 +85,7 @@ jobs:
       - run: corepack enable
       - name: install
         run: corepack pnpm install --frozen-lockfile --prefer-offline
+      # 시간 상자가 미룬 AC 의 인수 시험은 .planning/epics/*/deferred-tests.json 에 적혀 skip 으로 센다(루트 vitest.config.ts).
       # 폭·위치를 재는 인수 시험이 실제 Chromium 을 띄운다(ADR-0054 7절 명령 2). 그래서 시험 앞에서 브라우저를 받는다.
       # playwright 는 루트 개발 의존성이다. --filter 꼴로 불러도 pnpm 이 워크스페이스 루트의 실행 파일을 찾는다.
       # --with-deps 는 Linux 러너에서 시스템 꾸러미까지 받고 맥 자체 러너에서는 브라우저만 받는다.
