@@ -103,7 +103,7 @@ superseded-by: null
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | V1 충족 · static 게이트 래퍼 `GATE_VERIFY_RESULT=green`(단위·타입·린트)<br>V2 충족 · unit `adr-0069-exports.test.ts` 32건<br>V3 충족 · static `git grep` 0줄<br>V4 충족 · unit 「해시가 비면 사본이 없고」 (빈 해시 갈래)<br>V5 일부 · integration `d1-draw-store.test.ts` green. `d1:local` 은 무인 권한에서 막혀 돌리지 못했다<br>V6 충족 · 이 문서 N절<br>V7 충족 · static | 미사용(스텁 심볼만 더함) | 새 export 시험은 구현 전 `box-3d/load` 모듈 없음으로 red 였다 | 테스트: 새 2파일, 고친 5파일<br>테스트 이름: 한국어 서술형<br>케이스 판단: 스텁이라 값·꼴·경계만 본다<br>주석 문체: 한국어 평서문 |
+| 1 | V1 충족 · static 게이트 래퍼 `GATE_VERIFY_RESULT=green`(단위·타입·린트)<br>V2 충족 · unit `adr-0069-exports.test.ts` 32건<br>V3 충족 · static `git grep` 0줄<br>V4 충족 · unit 「해시가 비면 사본이 없고」 (빈 해시 갈래)<br>V5 일부 · integration `d1-draw-store.test.ts` green. `d1:local` 은 무인 권한에서 막혀 돌리지 못했다<br>V6 충족 · 이 문서 N절<br>V7 충족 · static | 미사용(스텁 심볼만 더함) | 새 export 시험은 구현 전 `box-3d/load` 모듈 없음으로 red 였다 | 테스트: 새 2파일 `apps/web/test-support/__tests__/adr-0069-exports.test.ts`(꼴·값·경계 결함), `apps/web/test-support/__tests__/seeded-random.test.ts`(옮긴 결정론 시험)<br>고친 5파일 `apps/web/server/omikuji/__tests__/exports.test.ts`(옮긴 이름 빼기), `apps/web/server/omikuji/__tests__/handle-draw.test.ts`(지역 순환 난수), `apps/web/server/omikuji/__tests__/omikuji.test.ts`(시드 시험 옮김), `apps/web/server/omikuji/__tests__/omikuji-three-js-bucket.test.ts`(물러섬 이유 이름), `apps/web/test-support/__tests__/adr-0057-exports.test.ts`(Legacy 이름)<br>모두 게이트 래퍼 관련 시험으로 green<br>테스트 이름: 한국어 서술형<br>케이스 판단: 스텁이라 값·꼴·경계만 본다<br>주석 문체: 한국어 평서문 |
 
 ## N. Notes
 
