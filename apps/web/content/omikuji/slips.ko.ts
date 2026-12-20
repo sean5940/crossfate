@@ -6,18 +6,10 @@
  * 흉 문구는 겁주지 않고 할 일로 끝낸다. `validateOmikujiSlips` 가 개수·겹침·금지어를 본다.
  */
 
-export const OMIKUJI_SLIP_GRADES = [
-  "daikichi",
-  "kichi",
-  "chukichi",
-  "shokichi",
-  "hankichi",
-  "suekichi",
-  "sueshokichi",
-  "shokyo",
-  "kyo",
-  "daikyo",
-] as const;
+import { OMIKUJI_SLIP_GRADE_VALUES } from "../../server/omikuji/grades";
+
+// 값은 `grades.ts` 한 곳에 둔다. 분석 이벤트 허용 값 표가 이 큰 문구 파일을 끌어오지 않게 하려는 것이다.
+export const OMIKUJI_SLIP_GRADES = OMIKUJI_SLIP_GRADE_VALUES;
 
 export type OmikujiSlipGrade = (typeof OMIKUJI_SLIP_GRADES)[number];
 

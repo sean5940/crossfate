@@ -8,6 +8,28 @@ export type OmikujiGrade = "daeun" | "jungun" | "soun" | "botong" | "sohyung" | 
 
 export const OMIKUJI_GRADES = ["daeun", "jungun", "soun", "botong", "sohyung", "junghyung", "daehyung"] as const;
 
+/**
+ * 쪽지 판 열 등급의 값이다(ADR-0069 6절). `slips.ko.ts` 의 `OMIKUJI_SLIP_GRADES` 가 이 배열을 그대로 내보낸다.
+ * 분석 이벤트 허용 값 표가 클라이언트 번들에서 큰 문구 풀을 끌어오지 않게 상수만 여기 둔다.
+ */
+export const OMIKUJI_SLIP_GRADE_VALUES = [
+  "daikichi",
+  "kichi",
+  "chukichi",
+  "shokichi",
+  "hankichi",
+  "suekichi",
+  "sueshokichi",
+  "shokyo",
+  "kyo",
+  "daikyo",
+] as const;
+
+export type OmikujiSlipGradeValue = (typeof OMIKUJI_SLIP_GRADE_VALUES)[number];
+
+/** 결과·공유 화면과 분석 이벤트가 받는 등급이다. 옛 일곱 단계와 쪽지 열 등급을 함께 받는다. */
+export type OmikujiAnyGrade = OmikujiGrade | OmikujiSlipGradeValue;
+
 /** 흉 셋. 이 단계의 문구는 불안 표현·결제로 모는 표현·가격을 쓰지 않는다. */
 export const HYUNG_GRADES = ["sohyung", "junghyung", "daehyung"] as const;
 

@@ -4,6 +4,9 @@ import { ANALYTICS_EVENT_PARAMS, ANALYTICS_EVENT_PARAM_VALUES, sanitizeEventPara
 
 // 일곱 단계 값은 ADR-0035 2.5 표의 글자다. 구현 상수를 가져오지 않고 글자째 옮겼다.
 const GRADES = ["daeun", "jungun", "soun", "botong", "sohyung", "junghyung", "daehyung"];
+// 쪽지 열 등급은 ADR-0069 6절 표의 글자다. 결과·공유 화면 이벤트는 옛 기록과 쪽지를 함께 받는다.
+const SLIP_GRADES = ["daikichi", "kichi", "chukichi", "shokichi", "hankichi", "suekichi", "sueshokichi", "shokyo", "kyo", "daikyo"];
+const RESULT_GRADES = [...GRADES, ...SLIP_GRADES];
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -33,8 +36,18 @@ describe("뽑기 이벤트 여섯의 허용 키", () => {
       visit: ["first", "return", "repeat"],
       render: ["webgl", "fallback", "svg_control", "svg_only"],
     });
-    expect(ANALYTICS_EVENT_PARAM_VALUES.omikuji_share).toEqual({ grade: GRADES, method: ["image", "link", "native"] });
-    expect(ANALYTICS_EVENT_PARAM_VALUES.omikuji_shared_view).toEqual({ grade: GRADES });
+    expect(ANALYTICS_EVENT_PARAM_VALUES.omikuji_share).toEqual({ grade: RESULT_GRADES, method: ["image", "link", "native"] });
+    expect(ANALYTICS_EVENT_PARAM_VALUES.omikuji_shared_view).toEqual({ grade: RESULT_GRADES });
+  });
+
+  it("결과·공유 화면 이벤트 다섯은 쪽지 열 등급도 통과시킨다", () => {
+    for (const grade of SLIP_GRADES) {
+      expect(sanitizeEventParams("omikuji_share_view", { grade } as never)).toEqual({ grade });
+      expect(sanitizeEventParams("omikuji_share", { grade, method: "link" } as never)).toEqual({ grade, method: "link" });
+      expect(sanitizeEventParams("omikuji_saju_cta_view", { grade } as never)).toEqual({ grade });
+      expect(sanitizeEventParams("omikuji_saju_cta_click", { grade } as never)).toEqual({ grade });
+      expect(sanitizeEventParams("omikuji_shared_view", { grade } as never)).toEqual({ grade });
+    }
   });
 });
 

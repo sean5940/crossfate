@@ -10,14 +10,14 @@ import { useEffect } from "react";
 
 import { trackEvent } from "@/lib/analytics/client";
 import type { DateKey } from "@/server/fortune-calendar/kst-period";
-import type { OmikujiDrawIndex, OmikujiGrade } from "@/server/omikuji/grades";
+import type { OmikujiAnyGrade, OmikujiDrawIndex } from "@/server/omikuji/grades";
 
 import { takeFreshDraw } from "./draw-client";
 
 export function OmikujiDrawTracker(props: {
   kstDay: DateKey;
   drawIndex: OmikujiDrawIndex;
-  grade: OmikujiGrade;
+  grade: OmikujiAnyGrade;
   storage?: Storage;
 }): null {
   const { kstDay, drawIndex, grade, storage } = props;
