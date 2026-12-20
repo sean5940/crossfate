@@ -129,12 +129,17 @@ const ALLOWED_KEYS: Readonly<Record<(typeof FOUR_EVENTS)[number], readonly strin
   omikuji_shared_view: ["grade"],
 };
 const ALLOWED_VALUES: Readonly<Record<string, readonly string[]>> = {
-  grade: ["daeun", "jungun", "soun", "botong", "sohyung", "junghyung", "daehyung"],
+  // 옛 일곱 단계는 옛 기록 결과·공유 화면 몫이고 새 뽑기는 열 단계를 쓴다(ADR-0069 2.7).
+  grade: [
+    "daeun", "jungun", "soun", "botong", "sohyung", "junghyung", "daehyung",
+    "daikichi", "kichi", "chukichi", "shokichi", "hankichi", "suekichi", "sueshokichi", "shokyo", "kyo", "daikyo",
+  ],
   draw_index: ["1", "2", "3"],
   input: ["shake", "alt"],
   visit: ["first", "return", "repeat"],
   method: ["image", "link", "native"],
-  render: ["webgl", "fallback", "svg_control", "svg_only"],
+  // 판 배정이 걷혀 비교 판 값은 더 나오지 않는다(ADR-0069 2.9).
+  render: ["webgl", "fallback", "svg_only"],
 };
 
 /** 연출 단계 이름이다. 내용 겹의 금지 값에 들어가고 `input` 칸에는 적용하지 않는다. */
