@@ -21,7 +21,7 @@ export interface FakeBoxScene extends BoxScene {
 }
 
 /**
- * 상자 장면 모듈을 흉내 낸다. `load()` 가 `createBoxScene` 하나를 가진 모듈을 낸다(`fakeBucketSceneModule` 과 같은 꼴).
+ * 상자 장면 모듈을 흉내 낸다. `load()` 가 `createBoxScene` 하나를 가진 모듈을 낸다.
  * 만든 장면은 `scenes` 에 쌓인다. 장면은 `fps`(기본 60)만큼 `setInterval` 로 `onFrame(fps)` 을 부르므로 가짜 타이머로 몬다.
  * `dispose()` 뒤에는 부르지 않는다. `playFlip(stickNo, t0)` 은 `t0 + EXIT_AT_MS`·`t0 + OPEN_AT_MS` 를 돌려준다.
  * `failLoad` 면 `load()` 가 거부되고 `neverResolve` 면 풀리지 않는다.
