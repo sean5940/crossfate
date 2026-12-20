@@ -119,7 +119,8 @@ describe("epic-20261220 쪽지 문구 풀", () => {
         const file = join(PUBLIC_DIR, art.src);
         expect(existsSync(file), art.src).toBe(true);
         const text = existsSync(file) ? readFileSync(file, "utf8") : "";
-        expect(text.trimStart().startsWith("<svg"), art.src).toBe(true);
+        // XML 선언과 주석은 svg 앞에 와도 된다.
+        expect(text, art.src).toMatch(/^\s*(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*<svg[\s>]/);
         expect(text.includes('href="http'), art.src).toBe(false);
 
         const pathPrev = pathOwner.get(art.src);

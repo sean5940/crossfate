@@ -15,6 +15,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { RAPIER_MARKERS } from "@/test-support/omikuji-box";
 
+import { THREE_MARKERS } from "../three-js-bucket/web-server";
 import { filesContaining, filesUnder } from "./support/kit";
 import { startMeasuredWeb, type MeasuredWeb } from "./support/web";
 
@@ -66,7 +67,10 @@ function bundleHits(files: readonly string[]): string[] {
   return files.flatMap((file) => {
     const text = readFileSync(file, "utf8");
     const names = SEEDED_NAMES.filter((name) => text.includes(name));
-    return [...names, ...(SEEDED_CONSTANT.test(text) ? ["0x6D2B79F5"] : [])].map((hit) => `${file}: ${hit}`);
+    // three 의 MathUtils.seededRandom 이 같은 상수를 쓴다. three 청크에서는 상수를 세지 않고 이름만 본다.
+    const isThree = THREE_MARKERS.some((marker) => text.includes(marker));
+    const constantHit = !isThree && SEEDED_CONSTANT.test(text);
+    return [...names, ...(constantHit ? ["0x6D2B79F5"] : [])].map((hit) => `${file}: ${hit}`);
   });
 }
 

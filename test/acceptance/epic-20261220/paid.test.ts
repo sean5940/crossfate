@@ -181,7 +181,8 @@ async function readPaidView(page: Page, url: string, openPosts: () => number): P
       return n;
     }, sel(KEYS.reportArea))
     .catch(() => -1);
-  const pageText = await textOf(page.locator("main").first());
+  // main 이 없는 화면에서 빈 글을 읽으면 가격 단언이 헛돈다. 그때는 body 전체를 본다.
+  const pageText = (await page.locator("main").count()) > 0 ? await textOf(page.locator("main").first()) : await textOf(page.locator("body"));
   const buyButtons = await page
     .locator("button, a")
     .allInnerTexts()

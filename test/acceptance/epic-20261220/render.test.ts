@@ -221,16 +221,25 @@ describe("epic-20261220 상자 장면 렌더", () => {
     const chunks = filesUnder(join(web.webRoot, ".next", "static", "chunks"), ".js");
     expect(filesContaining(chunks, RAPIER_MARKERS).length).toBeGreaterThanOrEqual(1);
 
-    const webgl = await openTab(browser, web.baseUrl, { width: 1280 });
-    try {
-      await routeSceneChunks(webgl.context, "abort", MARKERS);
-      const scripts = collectScripts(webgl.page);
-      for (const path of ["/ko/omikuji", "/omikuji", "/ko", "/"]) await visit(webgl.page, `${web.baseUrl}${path}`);
-      await sleep(1000);
-      expect(scripts.bodies.filter((body) => isSceneScript(body.text, THREE_MARKERS, RAPIER_MARKERS)).map((b) => b.url)).toEqual([]);
-    } finally {
-      await webgl.close();
+    // WebGL 문맥에서 장면 청크는 나중에 받아도 되므로 HTML 이 처음부터 싣는 스크립트(<script src>·modulepreload)만 본다.
+    // 장면 청크를 끊고 받은 본문을 보면 끊긴 청크가 목록에 없어 단언이 늘 참이 된다.
+    const initial: string[] = [];
+    for (const path of ["/ko/omikuji", "/omikuji", "/ko", "/"]) {
+      const html = await (await fetch(`${web.baseUrl}${path}`)).text();
+      const srcs = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g), ...html.matchAll(/<link[^>]*rel="modulepreload"[^>]*href="([^"]+)"/g)]
+        .map((match) => match[1] ?? "")
+        .filter((src) => src.length > 0);
+      initial.push(...srcs.map((src) => new URL(src.replace(/&amp;/g, "&"), web.baseUrl).toString()));
     }
+    const unique = [...new Set(initial)];
+    // 목록이 비면 아래 단언이 헛돈다.
+    expect(unique.length).toBeGreaterThanOrEqual(1);
+    const sceneInitial: string[] = [];
+    for (const url of unique) {
+      const body = await (await fetch(url)).text();
+      if (isSceneScript(body, THREE_MARKERS, RAPIER_MARKERS)) sceneInitial.push(url);
+    }
+    expect(sceneInitial).toEqual([]);
   });
 
   for (const latency of [0, 0.25]) {
@@ -308,17 +317,19 @@ function audioCover(latency: number): string {
 }
 
 /**
- * `start` 기록을 `when` 으로 묶는다(10ms 안은 한 소리). 묶음마다 귀에 닿는 절대 시각을 이른 차례로 낸다.
- * 귀에 닿는 시각 = 기록 시각 + (when − currentTime + outputLatency) × 1000.
+ * `start` 기록을 귀에 닿는 절대 시각으로 묶는다(10ms 안은 한 소리). 묶음마다 첫 시각을 이른 차례로 낸다.
+ * 귀에 닿는 시각 = 기록 시각 + (max(when, currentTime) − currentTime + outputLatency) × 1000.
+ * `when` 으로 묶으면 `start(0)` 으로 바로 부르는 구현의 딸깍·열림이 한 묶음으로 합쳐진다.
  */
 function groupStarts(starts: readonly { when: number; currentTime: number; at: number; latency: number }[]): number[] {
-  const sorted = [...starts].sort((a, b) => a.when - b.when);
-  const groups: { when: number; audible: number }[] = [];
-  for (const start of sorted) {
-    const audible = start.at + (Math.max(start.when, start.currentTime) - start.currentTime + start.latency) * 1000;
+  const audible = starts
+    .map((start) => start.at + (Math.max(start.when, start.currentTime) - start.currentTime + start.latency) * 1000)
+    .sort((a, b) => a - b);
+  const groups: number[] = [];
+  for (const at of audible) {
     const last = groups[groups.length - 1];
-    if (last !== undefined && start.when - last.when <= 0.01) continue;
-    groups.push({ when: start.when, audible });
+    if (last !== undefined && at - last <= 10) continue;
+    groups.push(at);
   }
-  return groups.map((group) => group.audible);
+  return groups;
 }

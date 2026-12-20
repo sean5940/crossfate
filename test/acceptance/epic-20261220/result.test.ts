@@ -128,7 +128,9 @@ describe("epic-20261220 결과 화면", () => {
         expect(await textOf(page.locator(sel(KEYS.gradeName)))).toContain(row.ko);
         expect(await textOf(page.locator(sel(KEYS.gradeHanja)))).toContain(row.hanja);
 
-        const art = page.locator(`${sel(KEYS.resultArt)} img, img${sel(KEYS.resultArt)}`).first();
+        // 별칭마다 「Key 요소 안의 img」 와 「Key 가 붙은 img」 를 따로 만든다. 묶은 선택자에 img 를 붙이면 마지막 별칭에만 붙는다.
+        const artSelector = KEYS.resultArt.flatMap((key) => [`[data-ux-key="${key}"] img`, `img[data-ux-key="${key}"]`]).join(", ");
+        const art = page.locator(artSelector).first();
         const src = (await art.getAttribute("src", { timeout: 3000 }).catch(() => null)) ?? "";
         expect(src).toMatch(new RegExp(`/omikuji/art/${row.grade}-\\d+\\.svg`));
         expect(((await art.getAttribute("alt", { timeout: 3000 }).catch(() => null)) ?? "").trim().length).toBeGreaterThan(0);
@@ -289,6 +291,8 @@ describe("epic-20261220 결과 화면", () => {
       // slip 행 수를 보는 단언이 헛돌지 않게 다른 날 slip 한 장을 넣어 저장되는지 본다.
       const control = await seedSlip(token, 40, "kichi", 50);
       expect(control.ok).toBe(true);
+      // 늘 null 을 돌려주는 조회도 위 null 단언을 통과하므로 넣은 대조 slip 은 찾혀야 한다.
+      expect(await store.findSlipByDay(token, control.kstDay, 1).catch(() => null)).not.toBeNull();
       expect(await snapshot()).toEqual(before);
     } finally {
       await tab.close();

@@ -109,6 +109,22 @@ base sha `23a70193`, 파일마다 `aic-gate-verify run --only <파일>` 로 돌�
 - 전체 게이트 `aic-gate-verify run --base origin/epic/epic-20261220` 는 `GATE_VERIFY_RESULT=green` 이다.
 - TC-019 시드 확인: 같은 빌드에 `store.json` 을 넣고 `/ko/result/tcfree-r1` 을 받았다. 유형 블록과 섹션 목록이 그려졌다. 시드 모양이 맞고 red 는 Key 부재 때문이다.
 
+### 리뷰 1회차에서 고친 것
+
+`/review --base origin/epic/epic-20261220` 가 구현 뒤에도 헛돌거나 영영 red 로 남을 단언을 찾았다.
+
+| 파일 | 고친 것 | 이유 |
+|---|---|---|
+| `result.test.ts` TC-012 | 그림 선택자를 별칭마다 따로 만든다 | 묶은 선택자 뒤에 `img` 를 붙이면 마지막 별칭에만 붙어 `figure` 가 잡혔다 |
+| `result.test.ts` TC-017 | 대조 slip 을 `findSlipByDay` 로 다시 찾는다 | 늘 null 을 돌려주는 조회도 앞의 null 단언을 통과한다 |
+| `render.test.ts` TC-007 | WebGL 갈래를 HTML 이 처음 싣는 스크립트 검사로 바꿨다 | 장면 청크를 끊고 받은 본문을 보면 단언이 늘 참이다 |
+| `render.test.ts` TC-008 | 소리 묶음을 `when` 대신 귀에 닿는 시각으로 묶는다 | `start(0)` 으로 바로 부르면 딸깍·열림이 한 묶음으로 합쳐진다 |
+| `slip-pool.test.ts` TC-016 | XML 선언·주석이 앞에 있는 SVG 도 받는다 | 정상 SVG 를 떨어뜨리지 않게 한다 |
+| `paid.test.ts` TC-019 | `main` 이 없으면 `body` 글을 읽는다 | 빈 글이면 가격 단언이 헛돈다 |
+| `seeded-random.test.ts` TC-011 | three 청크에서는 mulberry32 상수를 세지 않는다 | three 의 `MathUtils.seededRandom` 이 같은 상수를 쓴다. 이름 검사는 그대로 둔다 |
+
+- 고친 다섯 파일을 `--only` 로 다시 돌렸다. 모두 AssertionError 로만 red 이고 첫 실패 줄은 위 표와 같다.
+
 ## N. Notes
 
 - 테스트 이름: `TC-epic-20261220-NNN <시나리오>`. 한 TC 의 갈래는 이름 끝 괄호로 나눈다.
