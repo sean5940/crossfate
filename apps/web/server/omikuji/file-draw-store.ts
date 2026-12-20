@@ -56,6 +56,10 @@ export function createFileDrawStore(dir: string): DrawStore {
   }
 
   return {
+    // ADR-0069 쪽지 발급 스텁이다. 파일에 쪽지 행을 두는 일은 뒤 task 가 채운다.
+    issueSlip: async () => ({ status: "exhausted" }),
+    findSlipByDay: async () => null,
+    findSlipByRequestKey: async () => null,
     issueDraw: async (input) => {
       const { draws: rows, shares } = loadFile();
       const earlier = rows.find((row) => row.token === input.token && row.requestKey === input.requestKey);

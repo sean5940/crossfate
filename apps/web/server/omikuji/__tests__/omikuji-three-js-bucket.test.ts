@@ -90,7 +90,7 @@ const ALL_EVENTS: readonly RenderEvent[] = [
   { type: "handover_allowed" },
   { type: "fail", reason: "load_error" },
   { type: "fail", reason: "timeout" },
-  { type: "fail", reason: "slow" },
+  { type: "fail", reason: "low_fps" },
   { type: "fail", reason: "context_lost" },
   { type: "draw_confirmed" },
   { type: "leave" },
@@ -197,7 +197,7 @@ describe("ADR-0057 게이트", () => {
       for (const event of [
         { type: "fail", reason: "load_error" },
         { type: "fail", reason: "timeout" },
-        { type: "fail", reason: "slow" },
+        { type: "fail", reason: "low_fps" },
         { type: "fail", reason: "context_lost" },
         { type: "draw_confirmed" },
         { type: "leave" },
@@ -211,7 +211,7 @@ describe("ADR-0057 게이트", () => {
     }
     // 넘겨받은 뒤: 실패면 fallback 을 한 번 더 내고 뽑기 확정은 webgl 을 지킨다.
     expect(step(WEBGL, { type: "fail", reason: "context_lost" })).toEqual({ state: { ...WEBGL, render: "fallback" }, emit: "fallback", stopLoading: false });
-    expect(step(WEBGL, { type: "fail", reason: "slow" })).toEqual({ state: { ...WEBGL, render: "fallback" }, emit: "fallback", stopLoading: false });
+    expect(step(WEBGL, { type: "fail", reason: "low_fps" })).toEqual({ state: { ...WEBGL, render: "fallback" }, emit: "fallback", stopLoading: false });
     expect(step(WEBGL, { type: "draw_confirmed" })).toEqual({ state: WEBGL, emit: null, stopLoading: false });
     expect(step(WEBGL, { type: "leave" })).toEqual({ state: WEBGL, emit: null, stopLoading: false });
     // 정해진 판(fallback·svg_control·svg_only)은 어떤 사건에도 그대로다.
@@ -233,11 +233,11 @@ describe("ADR-0057 게이트", () => {
   });
 
   it("omikuji render eligibility and arm", () => {
-    // 여덟 조합 가운데 셋 모두 맞는 하나만 받을 수 있다.
+    // 여덟 조합 가운데 셋 모두 맞는 하나만 받을 수 있다. 받을 수 있으면 ADR-0069 6절대로 "webgl" 이다.
     for (const reducedMotion of [false, true]) {
       for (const online of [false, true]) {
         for (const webgl2 of [false, true]) {
-          const expected = !reducedMotion && online && webgl2 ? "eligible" : "svg_only";
+          const expected = !reducedMotion && online && webgl2 ? "webgl" : "svg_only";
           expect(renderEligibility({ reducedMotion, online, webgl2 }), JSON.stringify({ reducedMotion, online, webgl2 })).toBe(expected);
         }
       }

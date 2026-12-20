@@ -31,9 +31,13 @@ export type DrawResponse =
       resultPath: string;
       replay: boolean;
       visit: OmikujiVisit;
+      /** 쪽지 발급 길(ADR-0069)에서만 싣는 막대 번호. 옛 원통 길은 싣지 않는다. */
+      stickNo?: number;
     }
   | { status: "exhausted"; kstDay: DateKey; remaining: 0; lastResultPath: string }
   | { status: "error"; code: DrawErrorCode };
+
+export type DrawIssuedResponse = Extract<DrawResponse, { status: "issued" }>;
 
 /** newId 기본은 crypto.randomUUID, newToken 기본은 newDrawToken 이다. */
 export interface DrawDeps {

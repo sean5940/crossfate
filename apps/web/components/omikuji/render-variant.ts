@@ -1,16 +1,26 @@
 /**
- * 산통을 3D 장면(three)으로 그릴지 SVG 로 그릴지 정하는 순수 모듈이다 (ADR-0057 2.2·2.3·6절).
+ * 산통을 3D 장면(three)으로 그릴지 SVG 로 그릴지 정하는 순수 모듈이다 (ADR-0057 2.2·2.3·6절, ADR-0069 6절).
  * 저장소·난수·시각은 인자로 받는다. three 를 부르지 않는다.
+ *
+ * ADR-0069 의 새 이름(`OMIKUJI_RENDERS` 세 값·`RENDER_LIMITS` 의 camelCase 키·`FallbackReason`)을 먼저 둔다.
+ * 지금 화면(원통 장면·A/B 배정)은 `LEGACY_OMIKUJI_RENDERS` 네 값과 대문자 한도 키를 그대로 쓴다.
+ * 옛 이름을 걷는 일은 TASK-2 가 한다.
  */
 
 import type { DrawStage } from "./draw-stage";
 
-export const OMIKUJI_RENDERS = ["webgl", "fallback", "svg_control", "svg_only"] as const;
+/** ADR-0069 6절의 판 이름 셋이다. A/B 대조군(`svg_control`)이 없다. */
+export const OMIKUJI_RENDERS = ["webgl", "fallback", "svg_only"] as const;
 
 export type OmikujiRender = (typeof OMIKUJI_RENDERS)[number];
 
+/** 지금 화면과 분석 이벤트가 쓰는 ADR-0057 의 판 이름 넷이다. TASK-2 가 걷는다. */
+export const LEGACY_OMIKUJI_RENDERS = ["webgl", "fallback", "svg_control", "svg_only"] as const;
+
+export type LegacyOmikujiRender = (typeof LEGACY_OMIKUJI_RENDERS)[number];
+
 /** 슬롯 `data-render` 값이다. 판을 정하기 전에는 pending 이다. */
-export type SlotRender = "pending" | OmikujiRender;
+export type SlotRender = "pending" | LegacyOmikujiRender;
 
 export type RenderArm = "webgl" | "svg_control";
 
@@ -18,6 +28,13 @@ export type RenderArm = "webgl" | "svg_control";
 export const RENDER_ARM_KEY = "omikuji:render-arm" as const;
 
 export const RENDER_LIMITS = {
+  /** ADR-0069 6절: 상자 장면 불러오기 한도 */
+  loadTimeoutMs: 6000,
+  warmupMs: 600,
+  warmupFps: 24,
+  runningWindowMs: 2000,
+  runningFps: 20,
+  /** 아래는 지금 원통 장면이 쓰는 ADR-0057 값이다. TASK-2 가 걷는다. */
   /** 배정부터 scene_ready 까지 */
   LOAD_TIMEOUT_MS: 4000,
   /** 넘겨받기 전 준비 구간 */
@@ -31,9 +48,9 @@ export const RENDER_LIMITS = {
   HANDOVER_MS: 200,
 } as const;
 
-/** 움직임 줄이기·오프라인·WebGL2 없음 가운데 하나라도 맞으면 svg_only 다. */
-export function renderEligibility(env: { reducedMotion: boolean; online: boolean; webgl2: boolean }): "eligible" | "svg_only" {
-  return !env.reducedMotion && env.online && env.webgl2 ? "eligible" : "svg_only";
+/** 움직임 줄이기·오프라인·WebGL2 없음 가운데 하나라도 맞으면 svg_only 다. 아니면 webgl 이다(ADR-0069 6절). */
+export function renderEligibility(env: { webgl2: boolean; reducedMotion: boolean; online: boolean }): "webgl" | "svg_only" {
+  return !env.reducedMotion && env.online && env.webgl2 ? "webgl" : "svg_only";
 }
 
 function isRenderArm(value: unknown): value is RenderArm {
@@ -57,7 +74,8 @@ export function pickRenderArm(storage: Storage | null | undefined, random: () =>
   }
 }
 
-export type FallbackReason = "load_error" | "timeout" | "slow" | "context_lost";
+/** ADR-0069 6절. ADR-0057 의 "slow" 는 "low_fps" 로 이름을 바꿨다. */
+export type FallbackReason = "load_error" | "timeout" | "low_fps" | "context_lost";
 
 export type RenderEvent =
   | { type: "svg_only" }
@@ -68,6 +86,9 @@ export type RenderEvent =
   | { type: "draw_confirmed" }
   | { type: "leave" }
   | { type: "freeze" };
+
+/** ADR-0069 6절 `renderStep` 의 입력 이름이다. 지금은 `RenderEvent` 와 같다. */
+export type RenderInput = RenderEvent;
 
 export interface RenderState {
   readonly render: SlotRender;
@@ -81,7 +102,7 @@ export function initialRenderState(): RenderState {
 }
 
 /** 2.3 표 그대로다. 표에 없는 조합은 상태 그대로·emit null·stopLoading false 다. */
-export function renderStep(state: RenderState, event: RenderEvent): { state: RenderState; emit: OmikujiRender | null; stopLoading: boolean } {
+export function renderStep(state: RenderState, event: RenderEvent): { state: RenderState; emit: LegacyOmikujiRender | null; stopLoading: boolean } {
   const stay = { state, emit: null, stopLoading: false };
   if (state.frozen) return stay;
   if (event.type === "freeze") {

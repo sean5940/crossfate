@@ -30,6 +30,7 @@
     "@crossfate/engines": "workspace:*",
     "@crossfate/match": "workspace:*",
     "@crossfate/narrate": "workspace:*",
+    "@dimforge/rapier3d-compat": "0.21.0",
     "@portone/browser-sdk": "^0.1.13",
     "next": "16.3.4",
     "react": "19.2.8",
