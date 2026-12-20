@@ -12,7 +12,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { handleDrawRequest } from "@/server/omikuji/handle-draw";
-import { createSeededRandom } from "@/server/omikuji/random";
+import { createSeededRandom } from "@/test-support/seeded-random";
 
 import { cookieOf, drawReq, expectOk } from "../omikuji-draw-i5/support/helpers";
 import { resetHolder } from "../epic-20261119/support/modules";

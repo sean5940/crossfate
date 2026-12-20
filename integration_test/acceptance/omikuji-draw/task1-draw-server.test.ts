@@ -19,7 +19,8 @@ import type { ReactElement } from "react";
 import { OMIKUJI_DRAW_COLUMNS, type DrawStore } from "@/server/omikuji/draw-store";
 import { OMIKUJI_GRADES, OMIKUJI_GRADE_WEIGHTS } from "@/server/omikuji/grades";
 import { REQUEST_KEY_PATTERN, handleDrawRequest } from "@/server/omikuji/handle-draw";
-import { createSeededRandom, drawOutcome, type RandomSource } from "@/server/omikuji/random";
+import { drawOutcome, type RandomSource } from "@/server/omikuji/random";
+import { createSeededRandom } from "@/test-support/seeded-random";
 import { DRAW_TOKEN_COOKIE, readDrawToken } from "@/server/omikuji/token";
 import { verseFor } from "@/server/omikuji/verses";
 

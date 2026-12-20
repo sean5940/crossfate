@@ -12,7 +12,8 @@ import { expect } from "vitest";
 import { omikujiPageDeps, type OmikujiTestWorld } from "@/test-support/omikuji";
 import type { DrawRecord } from "@/server/omikuji/draw-store";
 import { OMIKUJI_DRAWS_ENDPOINT } from "@/server/omikuji/handle-draw";
-import { createSeededRandom, drawOutcome } from "@/server/omikuji/random";
+import { drawOutcome } from "@/server/omikuji/random";
+import { createSeededRandom } from "@/test-support/seeded-random";
 import type { OmikujiPageDeps } from "@/server/omikuji/result-view";
 
 import { BIRTH_TEXT, PROD_ORIGIN, SHARE_PATH_RE, TOKEN_A, TOKEN_B, TOKEN_COOKIE, WISH_TEXT } from "./constants";

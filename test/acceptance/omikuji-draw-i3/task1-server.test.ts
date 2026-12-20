@@ -20,7 +20,8 @@ import { SHARE_ID_MAX_ATTEMPTS, ShareIdConflictError } from "@/server/omikuji/dr
 import { OMIKUJI_VISITS } from "@/server/omikuji/grades";
 import { handleDrawRequest } from "@/server/omikuji/handle-draw";
 import { OMIKUJI_SHARE_QUERY, displayShareUrl, omikujiSharePath, omikujiShareUrl } from "@/server/omikuji/paths";
-import { createSeededRandom, type RandomSource } from "@/server/omikuji/random";
+import type { RandomSource } from "@/server/omikuji/random";
+import { createSeededRandom } from "@/test-support/seeded-random";
 import { loadResultView, loadSharedView } from "@/server/omikuji/result-view";
 import { SHARE_ID_PATTERN, newShareId } from "@/server/omikuji/share-id";
 import { HYUNG_FORBIDDEN_TERMS, validateOmikujiVerses, verseFor } from "@/server/omikuji/verses";

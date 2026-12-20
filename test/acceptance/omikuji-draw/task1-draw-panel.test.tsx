@@ -20,7 +20,7 @@ import { OMIKUJI_DRAW_COPY_KO } from "@/components/omikuji/copy";
 import { HOLD_DURATION_MS, SHAKE_NOISE_FLOOR, SHAKE_TARGET } from "@/components/omikuji/gauge";
 import { remainingFor } from "@/server/omikuji/draw-store";
 import { createMemoryDrawStore, type MemoryDrawStore } from "@/server/omikuji/memory-draw-store";
-import { createSeededRandom } from "@/server/omikuji/random";
+import { createSeededRandom } from "@/test-support/seeded-random";
 
 import {
   DAY0,

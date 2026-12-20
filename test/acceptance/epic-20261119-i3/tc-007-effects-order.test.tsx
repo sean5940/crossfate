@@ -19,7 +19,7 @@
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createSeededRandom } from "@/server/omikuji/random";
+import { createSeededRandom } from "@/test-support/seeded-random";
 import { HOLD_ADVANCE_MS } from "@/test-support/omikuji";
 
 import { installResizeObserverStub, resetResizeObserverStub } from "../epic-20261102/support/consent-render";

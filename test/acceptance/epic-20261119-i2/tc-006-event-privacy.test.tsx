@@ -21,7 +21,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 
 import { renderOmikujiSharedPage } from "@/app/[locale]/omikuji/s/[shareId]/page";
 import { SHAKE_TARGET_BASE } from "@/components/omikuji/gauge";
-import { createSeededRandom } from "@/server/omikuji/random";
+import { createSeededRandom } from "@/test-support/seeded-random";
 import { verseFor } from "@/server/omikuji/verses";
 
 import { installResizeObserverStub, resetResizeObserverStub } from "../epic-20261102/support/consent-render";

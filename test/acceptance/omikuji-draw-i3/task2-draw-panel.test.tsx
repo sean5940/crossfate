@@ -22,7 +22,7 @@ import { OMIKUJI_DRAW_COPY_KO } from "@/components/omikuji/copy";
 import { SHAKE_NOISE_FLOOR, SHAKE_TARGET } from "@/components/omikuji/gauge";
 import { ANALYTICS_EVENT_PARAMS } from "@/lib/analytics/events";
 import type { MemoryDrawStore } from "@/server/omikuji/memory-draw-store";
-import { createSeededRandom } from "@/server/omikuji/random";
+import { createSeededRandom } from "@/test-support/seeded-random";
 import { verseFor } from "@/server/omikuji/verses";
 import { HOLD_ADVANCE_MS } from "@/test-support/omikuji";
 

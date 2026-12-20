@@ -20,7 +20,7 @@ import NotFound from "@/app/[locale]/omikuji/s/[shareId]/not-found";
 import { renderOmikujiSharedPage } from "@/app/[locale]/omikuji/s/[shareId]/page";
 import { trackEvent } from "@/lib/analytics/client";
 import { ANALYTICS_EVENT_PARAMS, ANALYTICS_EVENT_PARAM_VALUES } from "@/lib/analytics/events";
-import { createSeededRandom } from "@/server/omikuji/random";
+import { createSeededRandom } from "@/test-support/seeded-random";
 import { verseFor } from "@/server/omikuji/verses";
 
 import { mountFlow, newStartCalls, newStore, PAID_RESULT, recordingOpener } from "../../../integration_test/acceptance/epic-20261102/support/checkout-flow";
