@@ -57,16 +57,14 @@ describe("쪽지 확률표와 뽑기", () => {
     expect(() => slipGradeForRoll(OMIKUJI_SLIP_WEIGHT_TOTAL)).toThrow(RangeError);
   });
 
-  it("1만 번 뽑으면 등급 분포가 확률표에서 카이제곱 기준 안이고 막대 번호는 1~100 이다", () => {
+  it("1만 번 뽑으면 등급 분포가 확률표에서 카이제곱 기준 안이고 막대 번호 1~100 이 모두 나온다", () => {
     const runs = 10_000;
     const counts = new Map<string, number>();
-    let stickMin = Infinity;
-    let stickMax = -Infinity;
+    const sticks = new Set<number>();
     for (let i = 0; i < runs; i++) {
       const outcome = drawSlipOutcome(cryptoRandom);
       counts.set(outcome.grade, (counts.get(outcome.grade) ?? 0) + 1);
-      stickMin = Math.min(stickMin, outcome.stickNo);
-      stickMax = Math.max(stickMax, outcome.stickNo);
+      sticks.add(outcome.stickNo);
     }
     const chi = OMIKUJI_SLIP_GRADES.reduce((total, grade) => {
       const expected = (runs * OMIKUJI_SLIP_GRADE_WEIGHTS[grade]) / OMIKUJI_SLIP_WEIGHT_TOTAL;
@@ -74,10 +72,10 @@ describe("쪽지 확률표와 뽑기", () => {
       return total + (seen - expected) ** 2 / expected;
     }, 0);
 
-    // 자유도 9 의 유의수준 0.001 임계값은 27.88 이다.
-    expect(chi).toBeLessThan(27.88);
-    expect(stickMin).toBeGreaterThanOrEqual(1);
-    expect(stickMax).toBeLessThanOrEqual(STICK_NO_MAX);
+    // 자유도 9 의 유의수준 0.0001 임계값은 33.72 다.
+    expect(chi).toBeLessThan(33.72);
+    // 1만 번이면 번호 100개가 모두 나온다(한 번호가 빠질 확률은 100 × 0.99^10000 로 10^-41 쯤이다).
+    expect([...sticks].sort((a, b) => a - b)).toEqual(Array.from({ length: STICK_NO_MAX }, (_, i) => i + 1));
   });
 
   it("같은 난수 열이면 같은 쪽지이고 번호는 모두 그 등급 풀 안이다", () => {

@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 
+import type { D1Database } from "@/lib/db/d1";
 import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
 
 import { createD1DrawStore, SLIP_COLUMNS } from "../d1-draw-store";
@@ -156,6 +157,32 @@ describe("쪽지 화면 값", () => {
     const legacy = await loadSharedView(shareId, { store });
 
     expect([shared?.stickNo, shared?.previewPath, legacy]).toEqual([1, "/omikuji/og/v1/botong-1.png", null]);
+  });
+});
+
+describe("옛 기록 결과 열기(D1)", () => {
+  /** 준비한 SQL 문장을 모두 적어 두는 D1 이다. */
+  function recordingD1(): { db: D1Database; sql: string[] } {
+    const inner = sqliteD1();
+    const sql: string[] = [];
+    const db = { ...inner, prepare: (query: string) => (sql.push(query), inner.prepare(query)) } as D1Database;
+    return { db, sql };
+  }
+
+  it("옛 판 결과 화면 값을 만들어도 omikuji_draws 에 쓰는 문장이 없고 행 값이 그대로다", async () => {
+    const { db, sql } = recordingD1();
+    const store = createD1DrawStore(db);
+    await store.issueDraw(legacyInput(1));
+    const before = await store.listDrawRows();
+    sql.length = 0;
+
+    const view = await loadResultView(TOKEN, DAY, 1, { store, clock: { now: () => new Date(ISSUED) } });
+    const read = await loadResultView(store, TOKEN, DAY, 1);
+
+    const writesToDraws = sql.filter((query) => /^\s*(insert|update|delete)\b[\s\S]*\bomikuji_draws\b/i.test(query));
+    expect([view?.grade, read?.kind]).toEqual(["botong", "legacy"]);
+    expect(writesToDraws).toEqual([]);
+    expect(await store.listDrawRows()).toEqual(before);
   });
 });
 
