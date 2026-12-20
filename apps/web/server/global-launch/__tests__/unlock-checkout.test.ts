@@ -8,6 +8,8 @@ import { TEST_PORTONE_CONFIG, TEST_PORTONE_CONFIG_NO_EXIMBAY } from "@/server/pa
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 
 vi.mock("@/server/purchases/purchase-store", () => ({ getPurchaseStore: vi.fn() }));
+// 무료 열기 전의 유료 흐름을 본다(ADR-0069 2.8).
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 
 const CORE_CHECKOUT: PaymentCheckout = {
   storeId: "store-core",

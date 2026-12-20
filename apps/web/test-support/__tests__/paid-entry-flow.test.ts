@@ -39,6 +39,8 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/ko/result",
 }));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined, revalidateTag: () => undefined }));
+// 무료 열기 전의 유료 흐름을 본다(ADR-0069 2.8).
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 vi.mock("@/lib/db", () => ({
   store: () => ({
     kind: "file" as const,
