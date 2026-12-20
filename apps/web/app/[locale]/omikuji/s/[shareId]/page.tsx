@@ -30,7 +30,6 @@ type Params = { params: Promise<{ locale: string; shareId: string }> };
 
 const COPY = OMIKUJI_SHARED_COPY_KO;
 
-/** 없는 공유 ID 와 한국어가 아닌 요청은 던지지 않고 색인만 막는다. 화면 쪽이 404 로 응답한다. */
 /** 쪽지 판(새 표) 공유 기록을 먼저 보고 없으면 옛 판 기록을 본다(ADR-0069 2.6). */
 async function loadAnySharedView(
   shareId: string,
@@ -42,6 +41,7 @@ async function loadAnySharedView(
   return legacy === null ? null : { kind: "legacy", view: legacy };
 }
 
+/** 없는 공유 ID 와 한국어가 아닌 요청은 던지지 않고 색인만 막는다. 화면 쪽이 404 로 응답한다. */
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale, shareId } = await params;
   const view = locale === "ko" ? (await loadAnySharedView(shareId))?.view ?? null : null;

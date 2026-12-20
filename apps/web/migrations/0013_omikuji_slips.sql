@@ -16,3 +16,5 @@ create table omikuji_slips (
   unique (draw_token, kst_day, draw_index)
 );
 create index omikuji_slips_token_day on omikuji_slips (draw_token, kst_day);
+-- 새 발급마다 130일 지난 쪽지를 지운다(purgeIssuedBefore). 옛 표의 omikuji_draws_issued_idx 와 같은 자리다.
+create index omikuji_slips_issued_idx on omikuji_slips (issued_at);
