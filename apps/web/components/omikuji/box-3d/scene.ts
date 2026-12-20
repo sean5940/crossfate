@@ -33,6 +33,7 @@ import {
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
+import { hexWallPose, yawQuaternion } from "./hex-walls";
 import { EXIT_AT_MS, GRIP_PITCH_DEG, OPEN_AT_MS, STICK_COUNT } from "./proto-constants";
 
 /** 막대가 상자 입구를 나오는 시각과 번호가 보이는 시각이다. 둘 다 `performance.now()` 기준 밀리초다. */
@@ -200,13 +201,12 @@ export async function createBoxScene(host: HTMLElement, opts: BoxSceneOptions): 
   const sideHalf = INNER.apothem * Math.tan(Math.PI / 6) + 0.004;
   const midY = (INNER.ceilY + INNER.floorY) / 2;
   for (let side = 0; side < 6; side += 1) {
-    const angle = (side * Math.PI) / 3;
-    const r = INNER.apothem + wallHalf.thick;
-    const q = new Quaternion().setFromEuler(new Euler(0, -angle, 0));
+    // 벽 중심이 놓인 방향과 벽 법선이 같아야 한다. 부호가 어긋나면 네 벽이 틀어져 막대가 통 밖으로 샌다.
+    const pose = hexWallPose(side, INNER.apothem + wallHalf.thick);
     world.createCollider(
       RAPIER.ColliderDesc.cuboid(sideHalf * PHYS, wallHalf.height * PHYS, wallHalf.thick * PHYS)
-        .setTranslation(Math.sin(angle) * r * PHYS, midY * PHYS, Math.cos(angle) * r * PHYS)
-        .setRotation({ x: q.x, y: q.y, z: q.z, w: q.w })
+        .setTranslation(pose.x * PHYS, midY * PHYS, pose.z * PHYS)
+        .setRotation(yawQuaternion(pose.yaw))
         .setFriction(0.3),
     );
   }
