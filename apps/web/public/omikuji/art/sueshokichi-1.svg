@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" width="200" height="160" fill="none" stroke="#2e2530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 말소길: 가랑비 뒤 물방울 맺힌 풀잎 -->
+  <path d="M60 140q10-50 50-90"/>
+  <path d="M90 140q20-40 70-60"/>
+  <path d="M110 50q-4 8 0 12q4-4 0-12"/>
+  <path d="M160 80q-4 8 0 12q4-4 0-12"/>
+  <path d="M40 30l-4 10M70 20l-4 10M140 24l-4 10M170 34l-4 10"/>
+  <path d="M30 70q10-12 22-4q8-10 20-2q8 2 6 8h-48"/>
+  <path d="M52 66a4 4 0 1 1-4-4"/>
+</svg>

@@ -1,6 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 
+// 무료 열기 전의 유료 흐름을 본다(ADR-0069 2.8).
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
+
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 
 const loadGroupDeepBody = vi.hoisted(() => vi.fn());

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" width="200" height="160" fill="none" stroke="#2e2530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 소길: 처마 밑 제비 둥지 -->
+  <path d="M10 40q90 20 180 0"/>
+  <path d="M20 44v14M180 44v14"/>
+  <path d="M70 52q30 40 60 0"/>
+  <path d="M76 62q24 10 48 0M82 72q18 6 36 0"/>
+  <path d="M140 100q14-10 30-6l-12 6l14 8q-18 2-32-8z"/>
+  <path d="M150 98l-10 14"/>
+  <path d="M30 130q10-12 22-4q8-10 20-2q8 2 6 8h-48"/>
+  <path d="M52 126a4 4 0 1 1-4-4"/>
+</svg>

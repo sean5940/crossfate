@@ -13,7 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import type { JSX } from "react";
 
 import { trackEvent } from "@/lib/analytics/client";
-import type { OmikujiGrade } from "@/server/omikuji/grades";
+import type { OmikujiAnyGrade } from "@/server/omikuji/grades";
 import { displayShareUrl } from "@/server/omikuji/paths";
 
 import { CALM_OUTLINE, CALM_URL_LINE, CALM_WRAP } from "./calm";
@@ -29,7 +29,7 @@ const COPY_DONE_MS = 2000;
 
 export interface OmikujiShareBoxProps {
   url: string;
-  grade: OmikujiGrade;
+  grade: OmikujiAnyGrade;
   copy: OmikujiResultCopy;
   nav?: Navigator;
 }

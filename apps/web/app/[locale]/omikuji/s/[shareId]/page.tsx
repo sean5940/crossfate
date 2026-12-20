@@ -13,8 +13,15 @@ import type { JSX } from "react";
 import { OMIKUJI_SHARED_COPY_KO } from "@/components/omikuji/copy";
 import { OmikujiServiceNameLine } from "@/components/omikuji/OmikujiServiceNameLine";
 import { OmikujiShared } from "@/components/omikuji/OmikujiShared";
+import { OmikujiSlipShared } from "@/components/omikuji/OmikujiSlipShared";
 import { omikujiPath, omikujiSharePath } from "@/server/omikuji/paths";
-import { loadSharedView, type OmikujiPageDeps } from "@/server/omikuji/result-view";
+import {
+  loadSharedView,
+  loadSlipSharedView,
+  type OmikujiPageDeps,
+  type OmikujiSharedView,
+  type OmikujiSlipSharedView,
+} from "@/server/omikuji/result-view";
 import { absoluteUrl } from "@/server/seo/site-origin";
 
 export const dynamic = "force-dynamic";
@@ -23,10 +30,21 @@ type Params = { params: Promise<{ locale: string; shareId: string }> };
 
 const COPY = OMIKUJI_SHARED_COPY_KO;
 
+/** 쪽지 판(새 표) 공유 기록을 먼저 보고 없으면 옛 판 기록을 본다(ADR-0069 2.6). */
+async function loadAnySharedView(
+  shareId: string,
+  deps?: Partial<OmikujiPageDeps>,
+): Promise<{ kind: "slip"; view: OmikujiSlipSharedView } | { kind: "legacy"; view: OmikujiSharedView } | null> {
+  const slip = await loadSlipSharedView(shareId, deps);
+  if (slip !== null) return { kind: "slip", view: slip };
+  const legacy = await loadSharedView(shareId, deps);
+  return legacy === null ? null : { kind: "legacy", view: legacy };
+}
+
 /** 없는 공유 ID 와 한국어가 아닌 요청은 던지지 않고 색인만 막는다. 화면 쪽이 404 로 응답한다. */
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale, shareId } = await params;
-  const view = locale === "ko" ? await loadSharedView(shareId) : null;
+  const view = locale === "ko" ? (await loadAnySharedView(shareId))?.view ?? null : null;
   if (view === null) return { title: COPY.notFoundTitle, robots: { index: false } };
   const title = COPY.pageTitle(view.gradeName);
   const description = COPY.description(view.gradeName);
@@ -50,12 +68,16 @@ export async function renderOmikujiSharedPage(
   deps?: Partial<OmikujiPageDeps>,
 ): Promise<JSX.Element> {
   if (params.locale !== "ko") notFound();
-  const view = await loadSharedView(params.shareId, deps);
-  if (view === null) notFound();
+  const found = await loadAnySharedView(params.shareId, deps);
+  if (found === null) notFound();
   return (
     <main data-calm="true" className="mx-auto w-full max-w-md px-6 pt-8 sm:px-8 sm:pt-20">
       <OmikujiServiceNameLine />
-      <OmikujiShared view={view} copy={COPY} drawHref={omikujiPath()} />
+      {found.kind === "slip" ? (
+        <OmikujiSlipShared view={found.view} copy={COPY} drawHref={omikujiPath()} />
+      ) : (
+        <OmikujiShared view={found.view} copy={COPY} drawHref={omikujiPath()} />
+      )}
     </main>
   );
 }

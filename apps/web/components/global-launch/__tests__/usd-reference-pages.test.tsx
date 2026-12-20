@@ -14,6 +14,9 @@
 import { isValidElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+// 무료 열기 전의 유료 흐름을 본다(ADR-0069 2.8).
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
+
 import { matchPageElement, resultPageElement } from "@/components/global-launch/__tests__/sale-screens";
 import { StickyBuyBar } from "@/components/premium/StickyBuyBar";
 import { checkoutPageElement } from "@/test-support/epic-20261104/checkout";

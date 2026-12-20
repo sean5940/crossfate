@@ -1,13 +1,19 @@
 // 시그니처는 ADR-0012 6절 그대로.
 import type { AppLocale } from "@/i18n/config";
 import { buildCheckoutParams, type PortOneCheckoutParams } from "@/server/payment/checkout-params";
+import { isFreeOpen } from "@/server/paid-sale/free-open";
 import { getPortOneConfig, type PortOneConfig } from "@/server/payment/portone-config";
 import { getPurchaseStore, type PremiumProduct, type PurchaseStore } from "@/server/purchases/purchase-store";
 import { systemClock } from "@/server/time";
 
 import { resolveSaleOffer, type SaleContext } from "./sale-offer";
 
-export type StartCheckoutRejectCode = "sale_unavailable" | "channel_unavailable" | "invalid_input" | "store_failed";
+export type StartCheckoutRejectCode =
+  | "free_open"
+  | "sale_unavailable"
+  | "channel_unavailable"
+  | "invalid_input"
+  | "store_failed";
 
 export type StartCheckoutResult =
   | { status: "ready"; purchaseId: string; checkout: PortOneCheckoutParams }
@@ -30,6 +36,8 @@ export async function startCheckout(
   ctx: SaleContext,
   deps?: StartCheckoutDeps,
 ): Promise<StartCheckoutResult> {
+  // 무료 열기 동안에는 구매 기록을 만들기 전에 거절한다(ADR-0069 2.8).
+  if (isFreeOpen()) return { status: "rejected", code: "free_open" };
   if (!input.subjectId.trim() || !SELLABLE_PRODUCTS.includes(input.product)) {
     return { status: "rejected", code: "invalid_input" };
   }

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" width="200" height="160" fill="none" stroke="#2e2530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 흉: 몰려오는 비구름과 처마에 건 쟁기 -->
+  <path d="M30 64q14-20 34-8q12-18 34-8q20-6 24 12q16 0 14 14h-104q-12-4-2-10z"/>
+  <path d="M64 58a7 7 0 1 1-7-7M98 52a6 6 0 1 0 6 6"/>
+  <path d="M50 90l-6 14M74 90l-6 14M98 90l-6 14M122 90l-6 14"/>
+  <path d="M140 120h50M150 120v-30M150 90l30 30"/>
+  <path d="M20 140h170"/>
+</svg>

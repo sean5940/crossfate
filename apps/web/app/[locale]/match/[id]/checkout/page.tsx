@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { unlockReport } from "@/app/actions";
 import { checkoutPageContent } from "@/components/checkout/checkout-page";
@@ -11,6 +11,9 @@ import { paymentAdapter } from "@/lib/purchase";
 import { getMatch, getReading } from "@/lib/store";
 import { canShowPeriodCheckout } from "@/server/fortune-calendar/period-checkout";
 import { getNow } from "@/server/fortune-calendar/now-source";
+import { checkoutRedirectPath } from "@/server/paid-sale/checkout-redirect";
+import { checkoutRedirectLookup } from "@/server/paid-sale/checkout-redirect-lookup";
+import { isFreeOpen } from "@/server/paid-sale/free-open";
 
 type Params = {
   params: Promise<{ locale: string; id: string }>;
@@ -29,6 +32,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function MatchCheckoutPage({ params, searchParams }: Params) {
   const { locale } = await pageContext(params);
   const { id } = await params;
+  // 무료 열기 동안은 next.config 의 rewrite 가 이 주소를 307 라우트로 먼저 돌린다. 여기는 그 rewrite 를 거치지 않은 경우의 대비다.
+  if (isFreeOpen()) redirect(await checkoutRedirectPath({ kind: "match", id, locale }, checkoutRedirectLookup()));
   const { product } = await searchParams;
 
   if (product !== "year-deep" && product !== "week-deep") {

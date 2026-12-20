@@ -8,6 +8,7 @@ import type { FormState } from "@/app/actions";
 import { useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
 import { formatPriceLine, isLocaleClosedOffer, type SaleOffer } from "@/server/global-launch/sale-offer";
+import { isFreeOpen } from "@/server/paid-sale/free-open";
 
 import { CheckoutUnavailable } from "./global-launch/CheckoutUnavailable";
 import { getSaleMessages } from "./global-launch/sale-messages";
@@ -71,6 +72,9 @@ export function Paywall({
     sectionRef.current?.scrollIntoView({ block: "start" });
     sectionRef.current?.focus({ preventScroll: true });
   }, []);
+
+  // 무료 열기 동안은 결제 자리를 그리지 않는다(ADR-0069 2.8).
+  if (isFreeOpen()) return null;
 
   // 판매 스위치가 꺼진 영어 화면은 결제 화면 자리를 그리지 않는다. 결제 불가 안내도 두지 않는다(ADR-0012 2절).
   if (sale !== undefined && isLocaleClosedOffer(sale)) return null;

@@ -12,6 +12,9 @@
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+// 무료 열기 전의 유료 흐름을 본다(ADR-0069 2.8).
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
+
 import { periodCheckoutScreenElement } from "@/components/fortune-calendar/__tests__/period-screens";
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
 

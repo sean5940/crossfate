@@ -4,6 +4,8 @@
  * 제목(`deep_title`)은 부모 `PeriodDeepArea` 가 그린다. 담긴 것 목록은 누를 수 없고 구매 링크만 누를 수 있다.
  */
 
+import { isFreeOpen } from "@/server/paid-sale/free-open";
+
 import { card } from "../ui";
 import type { NotBoughtMessages } from "./messages";
 import { fcKeyAttr } from "./ux-key";
@@ -15,6 +17,8 @@ export interface NotBoughtBlockProps {
 }
 
 export function NotBoughtBlock({ screen, messages, buyHref }: NotBoughtBlockProps) {
+  // 무료 열기 동안은 구매 자리를 그리지 않는다(ADR-0069 2.8).
+  if (isFreeOpen()) return null;
   return (
     <>
       <p className="mt-3 text-[15px] leading-relaxed break-keep" {...fcKeyAttr(screen, "deep_intro")}>

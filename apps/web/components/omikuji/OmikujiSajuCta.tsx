@@ -12,13 +12,16 @@ import type { JSX, MouseEvent } from "react";
 
 import { TrackOnFirstView } from "@/components/analytics/TrackOnFirstView";
 import { trackEvent, trackEventThen } from "@/lib/analytics/client";
-import type { OmikujiGrade } from "@/server/omikuji/grades";
+import type { OmikujiAnyGrade } from "@/server/omikuji/grades";
 
 import { CALM_WRAP } from "./calm";
 import { uxKeyE20261119I2 } from "./ux-key";
 
-export function OmikujiSajuCta(props: { grade: OmikujiGrade; href: string; label: string }): JSX.Element {
-  const { grade, href, label } = props;
+/** 옛 판의 글자 링크 꼴이다. 쪽지 판은 주 버튼 꼴(`CALM_PRIMARY`)을 `className` 으로 넘긴다. */
+const LINK_CLASS = `inline-flex min-h-11 items-center ${CALM_WRAP} text-sm font-bold text-[var(--color-gold)] underline underline-offset-4`;
+
+export function OmikujiSajuCta(props: { grade: OmikujiAnyGrade; href: string; label: string; className?: string }): JSX.Element {
+  const { grade, href, label, className = LINK_CLASS } = props;
 
   const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.button !== 0) return;
@@ -42,7 +45,7 @@ export function OmikujiSajuCta(props: { grade: OmikujiGrade; href: string; label
         href={href}
         onClick={onClick}
         onAuxClick={onAuxClick}
-        className={`inline-flex min-h-11 items-center ${CALM_WRAP} text-sm font-bold text-[var(--color-gold)] underline underline-offset-4`}
+        className={className}
       >
         {label}
       </a>

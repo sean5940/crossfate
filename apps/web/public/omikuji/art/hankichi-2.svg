@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" width="200" height="160" fill="none" stroke="#2e2530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 반길: 강가에서 기다리는 나룻배 -->
+  <path d="M50 104q50 18 100 0l-10 14h-80z"/>
+  <path d="M100 104v-50M100 54l30 40h-30"/>
+  <path d="M10 126q30-8 60 0t60 0t60 0"/>
+  <path d="M10 142q30-8 60 0t60 0t60 0"/>
+  <path d="M130 40q10-12 22-4q8-10 20-2q8 2 6 8h-48"/>
+  <path d="M152 36a4 4 0 1 1-4-4"/>
+</svg>

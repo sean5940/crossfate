@@ -11,6 +11,7 @@
 import { useState } from "react";
 
 import type { PeriodDeepBody } from "@/server/fortune-calendar/deep-content";
+import { isFreeOpen } from "@/server/paid-sale/free-open";
 import type { PeriodDeepView } from "@/server/fortune-calendar/period-deep-view";
 
 import { DeepBody } from "./DeepBody";
@@ -37,12 +38,16 @@ export function PeriodDeepArea({ view, messages, buyHref, showPaidNotice, endpoi
     if (response.body.product === view.product) setOpenedBody(response.body);
   }
 
+  // 무료 열기(ADR-0069 2.8)면 본문만 그린다. 본문이 없는 판은 구매·열기 안내 대신 자리째 뺀다. 결제 확인 문구도 두지 않는다.
+  const freeOpen = isFreeOpen();
+  if (freeOpen && view.kind !== "opened") return null;
+
   return (
     <section className="mt-12" {...fcKeyAttr(screen, "deep_area")}>
       <h2 className="font-display text-2xl font-bold break-keep" {...fcKeyAttr(screen, "deep_title")}>
         {messages.title}
       </h2>
-      {showPaidNotice && view.kind !== "not_bought" ? <PaidNotice screen={screen} text={messages.paidNotice} /> : null}
+      {!freeOpen && showPaidNotice && view.kind !== "not_bought" ? <PaidNotice screen={screen} text={messages.paidNotice} /> : null}
       {view.kind === "not_bought" ? (
         <NotBoughtBlock screen={screen} messages={{ ...messages.notBought, contents: view.contents }} buyHref={buyHref} />
       ) : view.kind === "opened" ? (

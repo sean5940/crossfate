@@ -18,6 +18,7 @@ import { getUnconfirmedMessages } from "@/components/global-launch/unconfirmed-m
 import { OfferArea } from "@/components/global-launch/OfferArea";
 import { getSaleMessages } from "@/components/global-launch/sale-messages";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
+import { FreeOpenReport } from "@/components/paid-sale/FreeOpenReport";
 import { getSaleContext } from "@/server/global-launch/access-country-source";
 import { formatPriceLine, resolveSaleOffer, withOfferPrice, withOfferProduct } from "@/server/global-launch/sale-offer";
 import { ReportArea } from "@/components/open-step/ReportArea";
@@ -74,6 +75,8 @@ import type { ResultYearView } from "@/server/fortune-calendar/result-year-view"
 import { getKeptDeepPanels } from "@/server/groups/kept-view";
 import { getResultGroupArea } from "@/server/groups/result-group-area";
 import { getReportView } from "@/server/open-step/report-view";
+import { isFreeOpen } from "@/server/paid-sale/free-open";
+import { loadFreeOpenReport } from "@/server/paid-sale/free-open-report";
 import { getReactionStore, type ReactionValue } from "@/server/reactions/reaction-store";
 import { assembleResultBody, insertSectionAfter, paidSlotInputOf } from "@/server/result-view/assemble";
 import { getCreatorCheck } from "@/server/result-view/creator-check";
@@ -239,20 +242,26 @@ export default async function ResultPage({ params, searchParams }: Params) {
     hasGender: stored.input.gender !== undefined,
     owner,
   });
+  // 판정 순서는 무료 열기 → 확정 구매 → 광고 열기 → 광고 모드 제안 → 지금 그대로다(ADR-0069 2.8).
+  // 무료 열기면 산 결과와 같은 리포트 자리로 두고 안내 카드·광고·구매 진입을 만들지 않는다.
+  const freeOpen = isFreeOpen();
+  const freeReport = freeOpen ? await loadFreeOpenReport("luck-deep", id, now, reportLocale) : null;
   // 유료 안내 자리에 무엇을 그릴지는 조립의 판정 하나로 정한다. 산 결과 → 닫힌 언어 판 → 판매 열림 → 판매 불가 순서다.
-  const slotInput = paidSlotInputOf({
-    reportView,
-    legacyBodyOpen: legacyBodyOpen(reportView, purchase),
-    locale,
-    reportLocale,
-    offer,
-  });
+  const slotInput = freeOpen
+    ? { purchased: true, saleOpen: false, salesOffSlot: "notice" as const }
+    : paidSlotInputOf({
+        reportView,
+        legacyBodyOpen: legacyBodyOpen(reportView, purchase),
+        locale,
+        reportLocale,
+        offer,
+      });
   // 결제 화면은 열 해 흐름의 첫 장이 없는 결과(성별 없이 만든 결과)를 결과 화면으로 되돌려 보낸다(`checkout-page.tsx`).
   // 그런 결과에 카드·고정 구매 막대·진입을 그리면 눌러도 제자리로 돌아오는 막힌 길이라 구매 진입을 두지 않는다.
   const sellable = luckReport?.chapters[0] !== undefined;
   // 광고 열기 갈래는 구매 흔적이 없고 ko·en 화면이며 팔 수 있는 결과에서만 읽는다(ADR-0037). 그 밖에는 이 칸이 비어 결제 모드와 같다.
   const monetization =
-    reportView.kind === "unchanged" && !legacyBodyOpen(reportView, purchase) && locale === reportLocale && sellable
+    !freeOpen && reportView.kind === "unchanged" && !legacyBodyOpen(reportView, purchase) && locale === reportLocale && sellable
       ? await loadMonetizationSlot("luck-deep", id)
       : undefined;
   const adSlot = monetization !== undefined && monetization.kind !== "unchanged" ? monetization : null;
@@ -361,8 +370,8 @@ export default async function ResultPage({ params, searchParams }: Params) {
       matchHref={localePath(locale, `/invite/${id}`)}
       // ko·en 은 이 에픽 새 문구, 그 밖 로캘은 그 로캘 ui.json 의 궁합 주 버튼 글이다.
       matchLabel={isEpicDictionaryLocale(locale) ? resultDictionary[locale].resultNext.matchButton : t.matchCta}
-      // 광고 갈래에서는 궁합 안내 줄의 가격 조각을 뺀다. 광고로 여는 화면에 가격을 보이면 사야 한다고 읽힌다.
-      matchNote={adSlot !== null ? withoutPriceSegments(matchCtaNote) : matchCtaNote}
+      // 무료 열기와 광고 갈래에서는 궁합 안내 줄의 가격 조각을 뺀다. 가격을 보이면 사야 한다고 읽힌다.
+      matchNote={freeOpen || adSlot !== null ? withoutPriceSegments(matchCtaNote) : matchCtaNote}
       share={<ShareBar path={`/result/${id}`} />}
       group={groupBlock}
     />
@@ -425,8 +434,23 @@ export default async function ResultPage({ params, searchParams }: Params) {
       />
     ) : null;
   // 산 결과는 리포트 자리다. 결제 확인 뒤 구매는 getReportView 가 그리고 이 에픽 전에 연 본문은 열 해 흐름을 그대로 보인다.
+  // 무료 열기는 구매 여부와 상관없이 같은 리포트를 모두 펼친다. 계약 내용 줄도 두지 않는다(구매 여부 표시 없음).
+  // 성별 없이 만든 결과를 만든 브라우저에는 가격·구매 막대 없는 성별 고르기를 그 아래 둔다. 고르면 열 해 흐름 리포트가 된다.
   const reportArea =
-    model.paidSlotContent !== "report_area" ? null : reportView.kind !== "unchanged" ? (
+    model.paidSlotContent !== "report_area" ? null : freeReport !== null ? (
+      <>
+        {/* 성별 없이 만든 결과에 펼칠 풀이가 없으면 불러오기 오류 대신 성별 고르기만 둔다. 고장이 아니라 아직 없는 풀이다. */}
+        {(freeReport.sections.length > 0 || view !== "pick") && (
+          <FreeOpenReport
+            locale={reportLocale}
+            title={freeReport.title}
+            sections={freeReport.sections}
+            reloadHref={localePath(locale, `/result/${id}`)}
+          />
+        )}
+        {view === "pick" && <GenderPick readingId={id} product={luckDeepProduct} t={ui.genderPick} free />}
+      </>
+    ) : reportView.kind !== "unchanged" ? (
       <>
         <ReportArea
           view={reportView}
@@ -468,7 +492,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
         paidSlotShown: model.paidSlotShown,
         slotRendered: (guideCard ?? reportArea ?? rewardCard ?? salesOffNotice) !== null,
       }),
-      viewKind: reportView.kind,
+      viewKind: freeOpen ? "opened" : reportView.kind,
     }),
   );
 

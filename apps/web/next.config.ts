@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 import { defaultLocaleRewrites, enabledLocalesBuildEnv } from "./i18n/config";
 import { guideRedirectsForConfig } from "./server/guides/guide-redirects";
+import { checkoutRedirectRewrites } from "./server/paid-sale/checkout-redirect";
+import { isFreeOpen } from "./server/paid-sale/free-open";
 import { isIndexingReleased } from "./server/seo/release";
 
 const nextConfig: NextConfig = {
@@ -21,7 +23,10 @@ const nextConfig: NextConfig = {
    * 쓰지 않아 요청마다 도는 코드가 없다.
    */
   async rewrites() {
-    return { beforeFiles: [], afterFiles: defaultLocaleRewrites(), fallback: [] };
+    // 무료 열기 동안 결제 화면 주소는 렌더 전에 307 라우트 핸들러로 간다(ADR-0069 2.8).
+    // 결제 화면 page 는 loading.tsx 아래라 page 안에서 redirect() 를 부르면 200 으로 흘러 나간다.
+    const beforeFiles = isFreeOpen() ? checkoutRedirectRewrites() : [];
+    return { beforeFiles, afterFiles: defaultLocaleRewrites(), fallback: [] };
   },
 
   /**

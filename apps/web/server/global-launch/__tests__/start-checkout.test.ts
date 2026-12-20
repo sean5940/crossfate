@@ -18,6 +18,8 @@ vi.mock("@/server/payment/portone-config", async (importOriginal) => ({
   getPortOneConfig: spies.getPortOneConfig,
 }));
 vi.mock("@/server/purchases/purchase-store", () => ({ getPurchaseStore: spies.getPurchaseStore }));
+// 무료 열기 전의 유료 흐름을 본다(ADR-0069 2.8).
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 
 const INPUT = { product: "luck-deep", subjectId: "res-1", locale: "en" } as const;
 const US = saleContextFor({ country: "US", locale: "en", salesOpen: true, overseasSales: true });

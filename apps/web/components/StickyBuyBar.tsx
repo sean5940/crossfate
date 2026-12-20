@@ -3,6 +3,7 @@
 import { useEffect, useState, type RefObject } from "react";
 
 import { showStickyBuy } from "@/lib/stickyBuy";
+import { isFreeOpen } from "@/server/paid-sale/free-open";
 
 import { buttonPrimaryBase } from "./ui";
 
@@ -52,6 +53,9 @@ export function StickyBuyBar({ targetRef, name, price }: Props) {
     paywallIntersecting: intersecting,
     paywallAbove: above,
   });
+
+  // 무료 열기 동안은 결제 바를 그리지 않는다(ADR-0069 2.8).
+  if (isFreeOpen()) return null;
 
   function goToPaywall() {
     const target = targetRef.current;

@@ -25,6 +25,7 @@ import {
 
 import type { PeriodCheckoutMessages } from "@/components/fortune-calendar/messages";
 import { PeriodCheckoutBlock } from "@/components/fortune-calendar/PeriodCheckoutBlock";
+import { loadPortOne } from "@/components/payment/portone-loader";
 import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
 
@@ -178,7 +179,7 @@ function LegacyCheckoutForm({
   }, [state]);
 
   // 서버가 준 결제 값으로 결제창을 연다. 결제 아이디마다 한 번만 연다.
-  // SDK 는 브라우저 전용이라 이때 처음 불러온다(개발용 경로에는 싣지 않는다).
+  // 결제창 스크립트는 브라우저 전용이라 이때 처음 불러온다(개발용 경로에는 싣지 않는다. npm 패키지는 번들에 싣지 않는다).
   useEffect(() => {
     if (!checkout || startedRef.current === checkout.paymentId) return;
     startedRef.current = checkout.paymentId;
@@ -193,7 +194,7 @@ function LegacyCheckoutForm({
     async function run(c: NonNullable<FormState["checkout"]>) {
       try {
         setPayError(null);
-        const PortOne = await import("@portone/browser-sdk/v2");
+        const PortOne = await loadPortOne();
         const response = await PortOne.requestPayment({
           storeId: c.storeId,
           channelKey: c.channelKey,

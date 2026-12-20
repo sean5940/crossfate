@@ -9,7 +9,7 @@ import type { D1Database } from "@/lib/db/d1";
 import { sqliteD1, sqliteD1UpTo } from "@/lib/__tests__/sqliteD1";
 
 import { createD1DrawStore } from "../d1-draw-store";
-import type { DrawStore, IssueDrawInput } from "../draw-store";
+import { isSlipRecord, type DrawStore, type IssueDrawInput } from "../draw-store";
 import { createFileDrawStore } from "../file-draw-store";
 import { createMemoryDrawStore } from "../memory-draw-store";
 
@@ -107,7 +107,8 @@ describe.each(stores)("%s 저장소의 공유 ID", (_name, make) => {
 
     const found = await store.findByShareId(ID_A);
 
-    expect([found?.drawId, found?.grade, found?.verseNo]).toEqual(["draw-id-1", "daehyung", 4]);
+    const verseNo = found !== null && !isSlipRecord(found) ? found.verseNo : null;
+    expect([found?.drawId, found?.grade, verseNo]).toEqual(["draw-id-1", "daehyung", 4]);
     expect(await store.findByShareId("bad")).toBeNull();
     expect(await store.findByShareId(ID_C)).toBeNull();
   });

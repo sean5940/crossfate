@@ -113,6 +113,27 @@ export const OMIKUJI_RESULT_COPY_KO: OmikujiResultCopy = {
 };
 
 /**
+ * 쪽지 판 결과 화면의 고정 문구다 (UX-epic-20261220-02). 저장·공유·다시 뽑기 문구는 `OMIKUJI_RESULT_COPY_KO` 를 함께 쓴다.
+ * 번호 줄의 한자(제·번)는 UI 문구라 코드 점 이스케이프로 적는다.
+ */
+export interface OmikujiSlipResultCopy {
+  stickLine(stickNo: number): string;
+  itemListLabel: string;
+  entertainmentNote: string;
+  sajuLead: string;
+  sajuCta: string;
+}
+
+export const OMIKUJI_SLIP_RESULT_COPY_KO: OmikujiSlipResultCopy = {
+  stickLine: (stickNo) => `\u7b2c ${stickNo} \u756a`,
+  itemListLabel: "항목별 운세",
+  entertainmentNote: "재미로 뽑는 쪽지예요. 건강이나 돈이 걸린 일은 그 분야 전문가와 상의해 주세요.",
+  sajuLead:
+    "생년월일을 넣으면 사주, 서양 점성술, 수비학, 태국 점성술 네 가지 풀이를 겹친 내 운세를 볼 수 있어요. 모든 풀이를 결제 없이 볼 수 있어요.",
+  sajuCta: "생년월일로 교차운세 보기",
+};
+
+/**
  * 지난 날짜 결과의 회차 줄이다 (ADR-0044 6절). 예: '2026년 11월 26일 첫 번째 뽑기'.
  * 월·일에 0 을 붙이지 않는다. 회차 낱말은 오늘 줄(`ordinal`)과 같다.
  */

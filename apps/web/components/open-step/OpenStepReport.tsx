@@ -18,6 +18,7 @@ import { useReducer, useRef, type JSX } from "react";
 
 import type { AppLocale } from "@/i18n/config";
 import type { MatchPaidItems, ReportSection } from "@/server/open-step/report-content";
+import { isFreeOpen } from "@/server/paid-sale/free-open";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
 import { MatchPaidItemsView } from "./MatchPaidItemsView";
@@ -81,7 +82,7 @@ async function readOpenedBody(response: Response): Promise<{ sections: ReportSec
   return null;
 }
 
-export function OpenStepReport(props: OpenStepReportProps): JSX.Element {
+export function OpenStepReport(props: OpenStepReportProps): JSX.Element | null {
   const [state, dispatch] = useReducer(openStepReducer, { phase: "idle" });
   const requesting = useRef(false);
   const screen = screenOf(props.product);
@@ -125,6 +126,9 @@ export function OpenStepReport(props: OpenStepReportProps): JSX.Element {
       </>
     );
   }
+
+  // 무료 열기 동안은 열기 전 차례(목차·열기 단추)를 그리지 않는다. 화면은 무료 리포트를 대신 그린다(ADR-0069 2.8).
+  if (isFreeOpen()) return null;
 
   const loading = state.phase === "loading";
 

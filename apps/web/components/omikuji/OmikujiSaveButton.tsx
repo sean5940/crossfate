@@ -19,9 +19,9 @@ import type { JSX } from "react";
 
 import { TrackOnFirstView } from "@/components/analytics/TrackOnFirstView";
 import { trackEvent } from "@/lib/analytics/client";
-import type { OmikujiGrade } from "@/server/omikuji/grades";
+import type { OmikujiAnyGrade } from "@/server/omikuji/grades";
 
-import { CALM_PRIMARY, CALM_WRAP } from "./calm";
+import { CALM_OUTLINE, CALM_PRIMARY, CALM_WRAP } from "./calm";
 import type { OmikujiResultCopy } from "./copy";
 import { SAVE_NOTE_MARGIN_CLASS, saveStatusMarginClass } from "./save-gap";
 import { saveShareImage } from "./share-image";
@@ -30,12 +30,21 @@ import { uxKeyE20261119I2, uxKeyI6 } from "./ux-key";
 
 type SaveState = "idle" | "busy" | "done" | "failed";
 
+/** 저장 버튼 꼴이다. 옛 판은 주 버튼, 쪽지 판은 본편 길이 주 행동이라 테두리 버튼이다(UX-epic-20261220-02). */
+export type OmikujiSaveVariant = "primary" | "outline";
+
+const SAVE_BUTTON_CLASS: Readonly<Record<OmikujiSaveVariant, string>> = {
+  primary: CALM_PRIMARY,
+  outline: `${CALM_OUTLINE} w-full bg-[var(--color-card)]`,
+};
+
 export function OmikujiSaveButton(props: {
-  grade: OmikujiGrade;
+  grade: OmikujiAnyGrade;
   copy: OmikujiResultCopy;
   save?: typeof saveShareImage;
+  variant?: OmikujiSaveVariant;
 }): JSX.Element {
-  const { grade, copy, save = saveShareImage } = props;
+  const { grade, copy, save = saveShareImage, variant = "primary" } = props;
   const image = useShareImage();
   const [state, setState] = useState<SaveState>("idle");
   const [node, setNode] = useState<Element | null>(null);
@@ -80,7 +89,7 @@ export function OmikujiSaveButton(props: {
           data-ux-key={uxKeyE20261119I2("02", "save_image")}
           aria-disabled={busy}
           onClick={onClick}
-          className={`${CALM_PRIMARY} ${CALM_WRAP} aria-disabled:bg-[var(--color-ink-soft)] aria-disabled:text-[var(--color-muted)]`}
+          className={`${SAVE_BUTTON_CLASS[variant]} ${CALM_WRAP} aria-disabled:bg-[var(--color-ink-soft)] aria-disabled:text-[var(--color-muted)]`}
         >
           {busy ? copy.saveBusy : copy.saveButton}
         </button>

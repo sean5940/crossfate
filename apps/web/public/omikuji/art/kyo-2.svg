@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" width="200" height="160" fill="none" stroke="#2e2530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 흉: 얼어붙은 강가에 묶인 배 -->
+  <path d="M10 110h180"/>
+  <path d="M30 110l10 10M70 110l-8 12M110 110l10 12M150 110l-8 10"/>
+  <path d="M50 96q30 10 60 0l-6 10h-48z"/>
+  <path d="M50 96l-20-20v-10"/>
+  <path d="M140 140h40v-30h-40z"/>
+  <path d="M136 110l24-16l24 16"/>
+  <path d="M30 40q10-12 22-4q8-10 20-2q8 2 6 8h-48"/>
+  <path d="M52 36a4 4 0 1 1-4-4"/>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" width="200" height="160" fill="none" stroke="#2e2530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 중길: 도는 물레방아 -->
+  <circle cx="90" cy="84" r="36"/>
+  <circle cx="90" cy="84" r="8"/>
+  <path d="M90 48v72M54 84h72M64 58l52 52M116 58l-52 52"/>
+  <path d="M130 40h40v8h-36M134 48q4 16-4 30"/>
+  <path d="M30 136q16-6 30 0t30 0t30 0t30 0"/>
+  <path d="M26 30q10-12 22-4q8-10 20-2q8 2 6 8h-48"/>
+  <path d="M48 26a4 4 0 1 1-4-4"/>
+</svg>

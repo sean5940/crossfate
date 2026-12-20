@@ -19,6 +19,8 @@ interface Props {
   readingId: string;
   product: Product;
   t: UiMessages["genderPick"];
+  /** 무료 열기(ADR-0069 2.8)면 금액 줄과 붙박이 구매 막대를 그리지 않는다. */
+  free?: boolean;
 }
 
 /**
@@ -27,7 +29,7 @@ interface Props {
  * 상세 리포트는 성별이 있어야 계산된다. 무엇을 얼마에 받는지 먼저 보여 주고, 성별을 고르면
  * 같은 생년월일로 만든 새 결과의 결제 구획으로 보낸다. 생년월일은 다시 받지 않는다.
  */
-export function GenderPick({ readingId, product, t }: Props) {
+export function GenderPick({ readingId, product, t, free = false }: Props) {
   const { locale, t: messages } = useI18n();
   const [state, formAction, pending] = useActionState<FormState, FormData>(pickGender, {});
   const sectionRef = useRef<HTMLElement>(null);
@@ -37,7 +39,8 @@ export function GenderPick({ readingId, product, t }: Props) {
   return (
     <>
       <section ref={sectionRef} id={GENDER_PICK_ANCHOR} tabIndex={-1} data-gender-pick className={PRODUCT_SECTION_CLASS}>
-        <div className="p-6">
+        {/* 무료 열기에서는 상품 소개(무엇을 받는지)를 빼고 성별 고르기만 둔다. 위 리포트가 이미 그 내용을 펼친다. */}
+        {!free && <div className="p-6">
           <p className="font-display text-xs font-bold tracking-[0.08em] text-[var(--color-gold)]">
             {product.eyebrow}
           </p>
@@ -56,25 +59,27 @@ export function GenderPick({ readingId, product, t }: Props) {
               </li>
             ))}
           </ul>
-        </div>
+        </div>}
 
-        <form action={formAction} className="border-t border-[var(--color-line)] px-6 py-5">
+        <form action={formAction} className={`${free ? "" : "border-t border-[var(--color-line)] "}px-6 py-5`}>
           {/* 새 결과를 만드는 동안 눌렸는지 알 수 있게 계산 중 화면으로 가린다. */}
           {pending && <LoadingScreen variant="reading" />}
 
           <input type="hidden" name="readingId" value={readingId} />
           <input type="hidden" name="locale" value={locale} />
 
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-            <span className="text-[13px] whitespace-nowrap text-[var(--color-muted)]">
-              {messages.paywall.amount}
-            </span>
-            <span className="font-display text-2xl font-bold break-keep text-[var(--color-gold)] sm:text-right">
-              {product.priceLabel}
-            </span>
-          </div>
+          {!free && (
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+              <span className="text-[13px] whitespace-nowrap text-[var(--color-muted)]">
+                {messages.paywall.amount}
+              </span>
+              <span className="font-display text-2xl font-bold break-keep text-[var(--color-gold)] sm:text-right">
+                {product.priceLabel}
+              </span>
+            </div>
+          )}
 
-          <h3 className="mt-5 font-display text-xl font-bold break-keep text-[var(--color-gold-soft)]">
+          <h3 className={`${free ? "" : "mt-5 "}font-display text-xl font-bold break-keep text-[var(--color-gold-soft)]`}>
             {t.title}
           </h3>
           <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">{t.lead}</p>
@@ -106,11 +111,13 @@ export function GenderPick({ readingId, product, t }: Props) {
           <p className="mt-3 text-[12px] leading-relaxed text-[var(--color-muted)]">{t.note}</p>
         </form>
       </section>
-      <StickyBuyBar
-        targetRef={sectionRef}
-        name={product.name}
-        price={fmt(messages.paywall.stickyPrice, { price: product.price.toLocaleString(thousands) })}
-      />
+      {!free && (
+        <StickyBuyBar
+          targetRef={sectionRef}
+          name={product.name}
+          price={fmt(messages.paywall.stickyPrice, { price: product.price.toLocaleString(thousands) })}
+        />
+      )}
     </>
   );
 }

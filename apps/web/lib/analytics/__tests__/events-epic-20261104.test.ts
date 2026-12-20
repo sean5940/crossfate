@@ -18,6 +18,20 @@ import {
 
 const ORIGIN = "https://crossfate.app";
 const OMIKUJI_GRADES = ["daeun", "jungun", "soun", "botong", "sohyung", "junghyung", "daehyung"];
+// 결과·공유 화면 이벤트는 옛 일곱 단계 뒤에 쪽지 열 등급(ADR-0069 6절)을 함께 받는다. 뽑기 이벤트는 아직 옛 일곱 단계다.
+const OMIKUJI_RESULT_GRADES = [
+  ...OMIKUJI_GRADES,
+  "daikichi",
+  "kichi",
+  "chukichi",
+  "shokichi",
+  "hankichi",
+  "suekichi",
+  "sueshokichi",
+  "shokyo",
+  "kyo",
+  "daikyo",
+];
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -125,11 +139,11 @@ describe("ADR-0029 가 정한 분석·구획 상수", () => {
         visit: ["first", "return", "repeat"],
         render: ["webgl", "fallback", "svg_control", "svg_only"],
       },
-      omikuji_share_view: { grade: OMIKUJI_GRADES },
-      omikuji_share: { grade: OMIKUJI_GRADES, method: ["image", "link", "native"] },
-      omikuji_saju_cta_view: { grade: OMIKUJI_GRADES },
-      omikuji_saju_cta_click: { grade: OMIKUJI_GRADES },
-      omikuji_shared_view: { grade: OMIKUJI_GRADES },
+      omikuji_share_view: { grade: OMIKUJI_RESULT_GRADES },
+      omikuji_share: { grade: OMIKUJI_RESULT_GRADES, method: ["image", "link", "native"] },
+      omikuji_saju_cta_view: { grade: OMIKUJI_RESULT_GRADES },
+      omikuji_saju_cta_click: { grade: OMIKUJI_RESULT_GRADES },
+      omikuji_shared_view: { grade: OMIKUJI_RESULT_GRADES },
       omikuji_entry_click: { placement: ["home"] },
       omikuji_render: { render: ["webgl", "fallback", "svg_control", "svg_only"] },
     });

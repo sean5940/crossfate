@@ -8,6 +8,9 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+// 무료 열기 전의 유료 흐름을 본다(ADR-0069 2.8).
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
+
 import { epicUxKey } from "@/components/checkout/ux-key";
 import { resultPageElement, saleContextOfInput } from "@/components/global-launch/__tests__/sale-screens";
 import { paidEntryOpenForLocale } from "@/server/global-launch/sale-offer";

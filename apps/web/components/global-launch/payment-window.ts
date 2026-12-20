@@ -1,4 +1,5 @@
 // 시그니처는 ADR-0012 6절 그대로. 포트원 브라우저 SDK 로 결제창을 여는 어댑터다.
+import { loadPortOne } from "@/components/payment/portone-loader";
 import type { PortOneCheckoutParams } from "@/server/payment/checkout-params";
 
 export type PaymentWindowResult =
@@ -16,8 +17,8 @@ const CANCELED_CODE = "PAY_PROCESS_CANCELED";
 export function getPaymentWindowOpener(): PaymentWindowOpener {
   return {
     async open(params) {
-      // SDK 는 브라우저 전용이라 결제창을 열 때 처음 불러온다.
-      const PortOne = await import("@portone/browser-sdk/v2");
+      // 결제창 스크립트는 브라우저 전용이라 결제창을 열 때 처음 불러온다(npm 패키지는 번들에 싣지 않는다).
+      const PortOne = await loadPortOne();
       const response = await PortOne.requestPayment({
         storeId: params.storeId,
         channelKey: params.channelKey,

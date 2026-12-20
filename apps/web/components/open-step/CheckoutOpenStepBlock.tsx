@@ -17,6 +17,8 @@
 
 import type { ButtonHTMLAttributes, InputHTMLAttributes, JSX, ReactNode } from "react";
 
+import { isFreeOpen } from "@/server/paid-sale/free-open";
+
 import { CheckoutNoticeFold } from "./CheckoutNoticeFold";
 import { CHECKOUT_FOLD_MESSAGES_KO, splitWithdrawalNotice } from "./checkout-messages";
 import type { CheckoutFoldMessages, CheckoutSectionHeadings, OpenStepCheckoutMessages } from "./checkout-messages";
@@ -67,7 +69,9 @@ export function CheckoutOpenStepBlock({
   headings,
   buyerFields,
   statusSlot,
-}: CheckoutOpenStepBlockProps): JSX.Element {
+}: CheckoutOpenStepBlockProps): JSX.Element | null {
+  // 무료 열기 동안은 결제 구획을 그리지 않는다(ADR-0069 2.8).
+  if (isFreeOpen()) return null;
   const { beforeOpen, restriction } = splitWithdrawalNotice(messages.withdrawalNotice);
   const foldedWithdrawalNotice = foldMessages.keepFullWithdrawalNotice ? messages.withdrawalNotice : beforeOpen;
 

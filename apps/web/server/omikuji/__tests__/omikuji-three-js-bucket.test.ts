@@ -64,16 +64,13 @@ function throwingStorage(on: "get" | "set"): Storage {
   };
 }
 
-/** 시드 난수(mulberry32)다. 1,000번 나눔을 결정적으로 만든다. */
-function mulberry32(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+/**
+ * [0, 1) 을 count 칸으로 고르게 나눠 칸 가운데 값을 차례로 낸다. 1,000번 나눔을 결정적으로 만든다.
+ * 운영 소스 디렉토리에 시드 난수 이름을 두지 않는다(ADR-0069 2.3).
+ */
+function evenSteps(count: number): () => number {
+  let i = 0;
+  return () => ((i++ % count) + 0.5) / count;
 }
 
 const PENDING: RenderState = { render: "pending", arm: null, sceneReady: false, frozen: false };
@@ -274,7 +271,7 @@ describe("ADR-0057 게이트", () => {
   });
 
   it("omikuji render arm split", () => {
-    const random = mulberry32(20261201);
+    const random = evenSteps(1000);
     let webgl = 0;
     for (let i = 0; i < 1000; i += 1) {
       const arm = pickRenderArm(memoryStorage(), random);
