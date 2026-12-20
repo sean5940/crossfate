@@ -1,5 +1,6 @@
 /**
  * three-js-bucket 브라우저 갈래(TC-002·003·005) 시험 도움 모듈이다(ADR-0057 6절 시그니처 그대로). 파일 이름이 시험 꼴이 아니라 vitest 가 시험으로 줍지 않는다.
+ * 원통 산통 장면 시험은 ADR-0069 2.9 에 따라 지웠고 이 모듈만 epic-20261220 브라우저 시험이 이어 쓴다. 판 배정 인자(`arm`)는 판 배정이 걷혀 뺐다.
  * node 환경 시험에서만 부른다.
  *
  * - `startProductionWeb()`: 운영과 같은 `next build` 결과를 빈 포트의 `next start` 로 띄운다. `ref` 가 있으면 임시 git worktree 에서
@@ -23,8 +24,6 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import type { Browser, BrowserContextOptions } from "playwright";
-
-export type RenderArm = "webgl" | "svg_control";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const SERVER_READY_MS = 180_000;
@@ -253,7 +252,7 @@ const LCP_INIT = `
  * 모바일 실험실 조건(뷰포트 412×823·DPR 1.75, CPU 4배 느리게, 왕복 150ms·내려받기 1.6Mbps·올리기 750kbps)에서
  * 매 회 새 맥락으로 `path` 를 열고 마지막 largest-contentful-paint 시각(ms)을 낸다.
  */
-export async function measureMobileLcp(baseUrl: string, path: string, opts: { runs: 5; arm?: RenderArm }): Promise<number[]> {
+export async function measureMobileLcp(baseUrl: string, path: string, opts: { runs: 5 }): Promise<number[]> {
   const browser = await launchChromium({ webgl: true });
   const values: number[] = [];
   try {
@@ -261,9 +260,6 @@ export async function measureMobileLcp(baseUrl: string, path: string, opts: { ru
     for (let i = -1; i < opts.runs; i += 1) {
       const context = await browser.newContext({ viewport: { width: 412, height: 823 }, deviceScaleFactor: 1.75, isMobile: true, hasTouch: true });
       try {
-        if (opts.arm !== undefined) {
-          await context.addInitScript((arm: string) => window.sessionStorage.setItem("omikuji:render-arm", arm), opts.arm);
-        }
         await context.addInitScript(LCP_INIT);
         const page = await context.newPage();
         const cdp = await context.newCDPSession(page);

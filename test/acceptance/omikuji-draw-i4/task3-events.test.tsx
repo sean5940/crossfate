@@ -17,7 +17,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { trackEvent } from "@/lib/analytics/client";
 import { ANALYTICS_EVENT_PARAMS, ANALYTICS_EVENT_PARAM_VALUES } from "@/lib/analytics/events";
-import { createSeededRandom } from "@/server/omikuji/random";
+import { createSeededRandom } from "@/test-support/seeded-random";
 import { verseFor } from "@/server/omikuji/verses";
 import { HOLD_ADVANCE_MS } from "@/test-support/omikuji";
 

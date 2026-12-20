@@ -35,6 +35,8 @@ import { expectUxKeysMatchRegistry, registryKey } from "./support/ux-registry";
 process.env.TZ = "UTC";
 // 첫 페이지 렌더가 페이지 모듈 전체를 처음 불러와 기본 제한 시간 5초를 넘긴다.
 vi.setConfig({ testTimeout: 60_000 });
+// 무료 열기(ADR-0069 2.8)를 끈 갈래로 범위를 줄인다. 켠 갈래는 epic-20261220 TC-019·020 이 본다.
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/server/open-step/report-content-source", async () => (await import("./support/report-source-mock")).reportContentSourceModule);
 vi.mock("@/server/open-step/match-paid-items-source", async () => (await import("./support/match-paid-items")).matchPaidItemsSourceModule);

@@ -36,6 +36,9 @@ import { fakeAdServer, type FakeAdServer } from "./support/fake-server";
 import { advance, allByKey, flush, found, installGa4, one, press, React, renderWithConsent, resetAdWorld, useAdClock, userParams, type Ga4Double } from "./support/helpers";
 import { seedSubject } from "./support/subjects";
 
+// 무료 열기(ADR-0069 2.8)를 끈 갈래로 범위를 줄인다. 켠 갈래는 epic-20261220 TC-019·020 이 본다.
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
+
 const adDriver = vi.hoisted(() => ({ current: null as RewardedAdDriver | null }));
 
 // 루트 node_modules 에는 next 와 server-only 가 없고 apps/web 에만 있다. 대체 키는 apps/web 쪽 실제 파일 경로다.

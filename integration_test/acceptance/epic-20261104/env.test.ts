@@ -52,6 +52,8 @@ import {
 import { ALL_COPY, BIRTH_COPY, CHECKOUT_COPY, INVITE_COPY, MATCH_COPY, RECEIPT_COPY, RESULT_COPY, flattenCopyStrings, readCopySpec } from "./support/copy";
 import { assertGuideCardCopy, assertInviteCopy, assertLegalCopy, assertResultCopy } from "./support/copy-heads";
 
+// 무료 열기(ADR-0069 2.8)를 끈 갈래로 범위를 줄인다. 켠 갈래는 epic-20261220 TC-019·020 이 본다.
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/i18n/config", async (o) => (await import("./support/context")).englishConfigModule(await o<typeof import("@/i18n/config")>()));

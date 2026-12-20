@@ -43,6 +43,8 @@ import { seedSubject } from "./support/subjects";
 // ADR-0061 로 바뀐 문구·Key 는 다음 에픽 상수를 그대로 쓴다. 두 에픽이 같은 문자열을 따로 적어 갈라지지 않게 하려는 것이다.
 import { EARLY_KO, REWATCH_KO, rKey, UNSUP_KO } from "../ad-mode-global-redo/support/constants";
 
+// 무료 열기(ADR-0069 2.8)를 끈 갈래로 범위를 줄인다. 켠 갈래는 epic-20261220 TC-019·020 이 본다.
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 // 루트 node_modules 에는 next 와 server-only 가 없고 apps/web 에만 있다. 대체 키는 apps/web 쪽 실제 파일 경로다.
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));

@@ -26,6 +26,8 @@ import { C, plus } from "./support/times";
 process.env.TZ = "UTC";
 // server-only 를 비우고 리포트 원천을 가짜로 바꾼다. 접근 판정은 언제나 허용한다.
 // 구매 저장소는 시험이 useStore 로 갈아 끼운 메모리 저장소를 돌려준다.
+// 무료 열기(ADR-0069 2.8)를 끈 갈래로 범위를 줄인다. 켠 갈래는 epic-20261220 TC-019·020 이 본다.
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/server/open-step/report-content-source", async () => (await import("./support/report-source-mock")).reportContentSourceModule);
 vi.mock("@/server/open-step/report-access", async () => {

@@ -41,6 +41,8 @@ import { BIRTH_KO, CTA_LABEL, K, PROD_ORIGIN, TYPE_COUNT, TYPE_SLUGS } from "../
 import { installResizeObserverStub, renderWithConsent, resetResizeObserverStub } from "../epic-20261102/support/consent-render";
 import { countErrors } from "../e2-e3-54-23/support/task7-support";
 
+// 무료 열기(ADR-0069 2.8)를 끈 갈래로 범위를 줄인다. 켠 갈래는 epic-20261220 TC-019·020 이 본다.
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 // 루트 node_modules 에는 next 와 server-only 가 없고 apps/web 에만 있다. 대체 키는 apps/web 쪽 실제 파일 경로다.
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));

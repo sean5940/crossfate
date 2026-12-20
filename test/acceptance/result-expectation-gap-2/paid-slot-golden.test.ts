@@ -33,6 +33,8 @@ import { byKey, loadFixtures, renderResult, resetRenderContext } from "./support
 import type { PurchaseState } from "./support/result-render";
 
 vi.setConfig({ testTimeout: 120_000 });
+// 무료 열기(ADR-0069 2.8)를 끈 갈래로 범위를 줄인다. 켠 갈래는 epic-20261220 TC-019·020 이 본다.
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 vi.mock("@/i18n/config", async (importOriginal) =>
   (await import("../../../integration_test/acceptance/result-expectation-gap/support/english-context")).englishConfigModule(
     await importOriginal<typeof import("@/i18n/config")>(),
