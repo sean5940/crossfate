@@ -32,7 +32,7 @@ import {
 import { OMIKUJI_DRAWS_ENDPOINT, REQUEST_KEY_PATTERN } from "../handle-draw";
 import { createMemoryDrawStore } from "../memory-draw-store";
 import { displayShareUrl, omikujiShareUrl, parseResultParams } from "../paths";
-import { createSeededRandom, uniformInt, type RandomSource } from "../random";
+import { uniformInt, type RandomSource } from "../random";
 import { inkArtSrc } from "../result-view";
 import { drawTokenCookieString, newDrawToken, readDrawToken } from "../token";
 import {
@@ -182,28 +182,7 @@ describe("고른 정수 뽑기", () => {
   });
 });
 
-describe("시드 난수", () => {
-  it("시드 1 의 첫 값은 xorshift32(13·17·5) 손 계산 값 270369 다", () => {
-    expect(createSeededRandom(1)()).toBe(270369);
-  });
-
-  it("같은 시드로 만든 두 난수는 같은 열을 낸다", () => {
-    const a = createSeededRandom(42);
-    const b = createSeededRandom(42);
-    const first = Array.from({ length: 20 }, () => a());
-    expect(Array.from({ length: 20 }, () => b())).toEqual(first);
-    expect(new Set(first).size).toBeGreaterThan(1);
-  });
-
-  it("시드 0 을 포함해 내는 값은 모두 0 이상 2^32 미만 정수다", () => {
-    for (const seed of [0, 1, 2 ** 32 - 1]) {
-      const random = createSeededRandom(seed);
-      const values = Array.from({ length: 200 }, () => random());
-      expect(values.filter((v) => !Number.isInteger(v) || v < 0 || v >= 2 ** 32)).toEqual([]);
-      expect(new Set(values).size).toBeGreaterThan(1);
-    }
-  });
-});
+// 시드 난수 시험은 시드 난수와 함께 `apps/web/test-support/__tests__/seeded-random.test.ts` 로 옮겼다(ADR-0069 2.3).
 
 const TOKEN_B = "fedcba9876543210fedcba9876543210";
 const DAY = "2026-11-15";

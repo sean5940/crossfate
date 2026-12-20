@@ -34,6 +34,19 @@ export function createMemoryDrawStore(seed: readonly DrawRecord[] = []): MemoryD
     rows.filter((row) => row.token === token && row.kstDay === kstDay);
 
   return {
+    // ADR-0069 쪽지 발급 스텁이다. failNext 는 새 메서드에도 걸린다.
+    issueSlip: async () => {
+      throwIfPending("issueSlip");
+      return { status: "exhausted" };
+    },
+    findSlipByDay: async () => {
+      throwIfPending("findSlipByDay");
+      return null;
+    },
+    findSlipByRequestKey: async () => {
+      throwIfPending("findSlipByRequestKey");
+      return null;
+    },
     issueDraw: async (input) => {
       throwIfPending("issueDraw");
       const earlier = rows.find((row) => row.token === input.token && row.requestKey === input.requestKey);

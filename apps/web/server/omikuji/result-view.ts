@@ -12,10 +12,16 @@ import type { OmikujiVerse } from "@/content/omikuji/verses.ko";
 import { kstDateKey, type DateKey } from "@/server/fortune-calendar/kst-period";
 import { systemClock, type Clock } from "@/server/time";
 
-import { getDrawStore, remainingFor, type DrawStore } from "./draw-store";
+import { getDrawStore, remainingFor, type DrawRecord, type DrawStore, type SlipRecord } from "./draw-store";
 import { OMIKUJI_GRADE_NAMES_KO, type OmikujiDrawIndex, type OmikujiGrade } from "./grades";
 import { omikujiPreviewPath } from "./paths";
 import { readingSummary, verseFor } from "./verses";
+
+/**
+ * 결과 화면이 그릴 한 장이다(ADR-0069 6절). 새 쪽지 행이면 slip, 옛 원통 행이면 legacy 다.
+ * ADR 의 새 `loadResultView` 는 아래 기존 함수와 이름이 겹쳐 뒤 task 가 바꿀 때 함께 들인다.
+ */
+export type ResultView = { kind: "slip"; record: SlipRecord } | { kind: "legacy"; record: DrawRecord };
 
 export interface OmikujiResultView {
   kstDay: DateKey;

@@ -33,8 +33,10 @@ import {
   type StickPose,
 } from "../../components/omikuji/bucket-3d/sticks-roll";
 import { OmikujiBucketSlot } from "../../components/omikuji/OmikujiBucketSlot";
+// ADR-0069(epic-20261220 TASK-0a)가 `OMIKUJI_RENDERS`·`renderEligibility` 를 새 값으로 바꿨다.
+// ADR-0057 의 네 판 이름은 `LEGACY_OMIKUJI_RENDERS` 로 남아 지금 화면이 쓴다. 이 시험은 그 이름으로 옛 값을 본다.
 import {
-  OMIKUJI_RENDERS,
+  LEGACY_OMIKUJI_RENDERS as OMIKUJI_RENDERS,
   RENDER_ARM_KEY,
   RENDER_LIMITS,
   canHandover,
@@ -44,7 +46,7 @@ import {
   pickRenderArm,
   renderEligibility,
   renderStep,
-  type OmikujiRender,
+  type LegacyOmikujiRender as OmikujiRender,
   type RenderArm,
   type RenderState,
   type SlotRender,
@@ -62,8 +64,8 @@ const EXPORT_TABLE: readonly (readonly [string, readonly (readonly [string, Stat
   [
     "apps/web/components/omikuji/render-variant.ts",
     [
-      ["OMIKUJI_RENDERS", "실제"],
-      ["OmikujiRender", "타입"],
+      ["LEGACY_OMIKUJI_RENDERS", "실제"],
+      ["LegacyOmikujiRender", "타입"],
       ["SlotRender", "타입"],
       ["RenderArm", "타입"],
       ["RENDER_ARM_KEY", "실제"],
@@ -175,7 +177,8 @@ describe("ADR-0057 6절 공개 이름", () => {
     expectTypeOf<OmikujiRender>().toEqualTypeOf<"webgl" | "fallback" | "svg_control" | "svg_only">();
     expectTypeOf<SlotRender>().toEqualTypeOf<"pending" | OmikujiRender>();
     expectTypeOf<RenderArm>().toEqualTypeOf<"webgl" | "svg_control">();
-    expectTypeOf(renderEligibility).returns.toEqualTypeOf<"eligible" | "svg_only">();
+    // ADR-0069 6절이 반환을 'webgl'|'svg_only' 로 바꿨다.
+    expectTypeOf(renderEligibility).returns.toEqualTypeOf<"webgl" | "svg_only">();
     expectTypeOf(pickRenderArm).returns.toEqualTypeOf<RenderArm | null>();
     expectTypeOf(initialRenderState).returns.toEqualTypeOf<RenderState>();
     expectTypeOf(renderStep).returns.toEqualTypeOf<{ state: RenderState; emit: OmikujiRender | null; stopLoading: boolean }>();
@@ -192,7 +195,8 @@ describe("ADR-0057 실제 상수의 값", () => {
   it("판 이름·배정 키·한도가 6절 값과 같다", () => {
     expect(OMIKUJI_RENDERS).toEqual(["webgl", "fallback", "svg_control", "svg_only"]);
     expect(RENDER_ARM_KEY).toBe("omikuji:render-arm");
-    expect(RENDER_LIMITS).toEqual({
+    // ADR-0069 의 camelCase 키가 함께 있다(그 값은 adr-0069-exports 시험이 본다).
+    expect(RENDER_LIMITS).toMatchObject({
       LOAD_TIMEOUT_MS: 4000,
       WARMUP_MS: 600,
       WARMUP_MIN_FPS: 24,

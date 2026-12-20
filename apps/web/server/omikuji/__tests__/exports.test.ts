@@ -35,7 +35,8 @@ const EXPORT_TABLE: readonly (readonly [string, readonly string[]])[] = [
   ["server/omikuji/visit.ts", ["RETURN_WINDOW_DAYS", "DrawKey", "kstDayDiff", "drawVisit"]],
   [
     "server/omikuji/random.ts",
-    ["RandomSource", "cryptoRandom", "createSeededRandom", "uniformInt", "DrawOutcome", "drawOutcome"],
+    // 시드 난수는 ADR-0069 2.3 에 따라 시험 지원으로 옮겼다(`test-support/__tests__/adr-0069-exports.test.ts` 가 본다).
+    ["RandomSource", "cryptoRandom", "uniformInt", "DrawOutcome", "drawOutcome"],
   ],
   ["content/omikuji/verses.ko.ts", ["OmikujiVerse", "OMIKUJI_VERSES_KO"]],
   [

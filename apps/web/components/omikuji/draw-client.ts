@@ -8,7 +8,8 @@ import type { DateKey } from "../../server/fortune-calendar/kst-period";
 import { OMIKUJI_GRADES, OMIKUJI_VISITS, type OmikujiDrawIndex, type OmikujiGrade, type OmikujiInput, type OmikujiVisit } from "../../server/omikuji/grades";
 import type { DrawResponse } from "../../server/omikuji/handle-draw";
 
-import { OMIKUJI_RENDERS, type OmikujiRender } from "./render-variant";
+// ADR-0069 의 새 판 이름 셋으로 바꾸는 일은 TASK-2 몫이다. 지금 화면은 옛 네 값을 그대로 적고 읽는다.
+import { LEGACY_OMIKUJI_RENDERS as OMIKUJI_RENDERS, type LegacyOmikujiRender as OmikujiRender } from "./render-variant";
 
 /**
  * `grade` 는 발급 응답 머리글(`OMIKUJI_GRADE_HEADER`)에서 읽는다. 머리글이 없거나 허용 등급 밖이면 칸을 두지 않는다.

@@ -20,7 +20,8 @@ import type { InviteRole } from "@/server/invite/invite-role";
 import { OMIKUJI_GRADES, OMIKUJI_VISITS } from "@/server/omikuji/grades";
 import type { OmikujiGrade, OmikujiInput, OmikujiVisit } from "@/server/omikuji/grades";
 import type { TypeCtaPosition } from "@/server/type-pages/ux-key";
-import { OMIKUJI_RENDERS, type OmikujiRender } from "@/components/omikuji/render-variant";
+// ADR-0069 의 새 판 이름 셋으로 바꾸는 일은 TASK-1·2 몫이다. 그때까지는 지금 화면이 보내는 옛 네 값을 허용한다.
+import { LEGACY_OMIKUJI_RENDERS as OMIKUJI_RENDERS, type LegacyOmikujiRender as OmikujiRender } from "@/components/omikuji/render-variant";
 
 export type CheckoutProduct = "luck-deep" | "match-deep";
 
@@ -68,6 +69,8 @@ export interface AnalyticsEventParamMap {
   page_view: { page_location: string };
   // 뽑기 화면 산통을 어느 판으로 그렸는지 알린다(ADR-0057 2.3). 허용 값 표는 TASK-1 이 더한다. 그전까지는 거르기가 막아 보내지 않는다.
   omikuji_render: { render: OmikujiRender };
+  // 상자 장면이 SVG 로 물러섰다(ADR-0069 6절). 매개변수는 없다. 보내는 코드는 뒤 task 가 둔다.
+  omikuji_fallback: Record<string, never>;
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventParamMap;
@@ -102,6 +105,7 @@ export const ANALYTICS_EVENT_PARAMS = {
   calc_start: [],
   page_view: ["page_location"],
   omikuji_render: ["render"],
+  omikuji_fallback: [],
 } as const satisfies Readonly<Record<AnalyticsEventName, readonly string[]>>;
 
 export const ANALYTICS_PARAM_VALUES = {

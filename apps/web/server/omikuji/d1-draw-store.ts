@@ -59,6 +59,16 @@ function toRecord(row: DrawRow): DrawRecord {
 
 export function createD1DrawStore(db: D1Database): DrawStore {
   return {
+    // ADR-0069 쪽지 발급 스텁이다. 표 omikuji_slips 를 읽고 쓰는 일은 뒤 task 가 채운다.
+    async issueSlip() {
+      return { status: "exhausted" };
+    },
+    async findSlipByDay() {
+      return null;
+    },
+    async findSlipByRequestKey() {
+      return null;
+    },
     async issueDraw(input) {
       await db
         .prepare(INSERT_DRAW)

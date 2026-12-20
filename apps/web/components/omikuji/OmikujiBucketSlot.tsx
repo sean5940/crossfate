@@ -31,7 +31,7 @@ import {
   renderEligibility,
   renderStep,
   type FallbackReason,
-  type OmikujiRender,
+  type LegacyOmikujiRender,
   type RenderEvent,
   type RenderState,
   type SlotRender,
@@ -51,7 +51,7 @@ export interface BucketSlotHandle {
   /** renderStep(draw_confirmed) */
   confirmDraw(): void;
   /** confirmDraw 뒤에만 부른다. pending 이면 'fallback' 을 정해 낸다(방어). */
-  currentRender(): OmikujiRender;
+  currentRender(): LegacyOmikujiRender;
 }
 
 export interface OmikujiBucketSlotProps {
@@ -206,7 +206,7 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
             const fps = meanFps(warmup);
             warmup.length = 0;
             if (fps < RENDER_LIMITS.WARMUP_MIN_FPS) {
-              apply({ type: "fail", reason: "slow" });
+              apply({ type: "fail", reason: "low_fps" });
               return;
             }
             if (loadTimer.current !== null) clearTimeout(loadTimer.current);
@@ -224,7 +224,7 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
           running.push(t);
           // 창 밖 프레임은 하나만 남긴다. 그 하나가 「창이 찼는지」 를 알려 준다.
           while (running.length > 1 && (running[1] ?? t) < t - RENDER_LIMITS.RUNNING_WINDOW_MS) running.shift();
-          if (isSlow(running, t, RENDER_LIMITS.RUNNING_WINDOW_MS, RENDER_LIMITS.RUNNING_MIN_FPS)) apply({ type: "fail", reason: "slow" });
+          if (isSlow(running, t, RENDER_LIMITS.RUNNING_WINDOW_MS, RENDER_LIMITS.RUNNING_MIN_FPS)) apply({ type: "fail", reason: "low_fps" });
         }),
       );
       kick();

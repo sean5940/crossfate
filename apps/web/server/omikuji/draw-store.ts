@@ -10,6 +10,7 @@ import { DATA_DIR } from "@/lib/db/file";
 import type { DateKey } from "@/server/fortune-calendar/kst-period";
 
 import { createD1DrawStore } from "./d1-draw-store";
+import type { SlipOutcome } from "./draw";
 import { createFileDrawStore } from "./file-draw-store";
 import { OMIKUJI_DAILY_LIMIT, type OmikujiDrawIndex, type OmikujiGrade } from "./grades";
 import type { DrawKey } from "./visit";
@@ -61,7 +62,46 @@ export interface IssueDrawInput {
 
 export type IssueDrawResult = { kind: "issued"; record: DrawRecord; fresh: boolean } | { kind: "exhausted" };
 
+/** 쪽지 발급 표 `omikuji_slips` 의 칸이다(ADR-0069 6절, 이관 0013). 생년월일·IP·센서 값 칸은 없다. */
+export const OMIKUJI_SLIP_COLUMNS = [
+  "draw_id",
+  "request_key",
+  "draw_token",
+  "kst_day",
+  "draw_index",
+  "grade",
+  "stick_no",
+  "poem_no",
+  "art_no",
+  "item_lines",
+  "issued_at",
+] as const;
+
+/** 쪽지 발급 한 행이다. `issuedAt` 은 ISO 문자열이다. */
+export interface SlipRecord extends SlipOutcome {
+  drawId: string;
+  requestKey: string;
+  drawToken: string;
+  kstDay: DateKey;
+  drawIndex: OmikujiDrawIndex;
+  issuedAt: string;
+}
+
+export interface IssueSlipInput {
+  drawToken: string;
+  requestKey: string;
+  kstDay: DateKey;
+  issuedAt: string;
+  outcome: SlipOutcome;
+}
+
 export interface DrawStore {
+  /** 쪽지 한 장을 발급한다. 같은 요청 키면 처음 행을 돌려주고 그날 세 장을 다 썼으면 exhausted 다. ADR-0069 스텁. */
+  issueSlip(input: IssueSlipInput): Promise<SlipRecord | { status: "exhausted" }>;
+  /** ADR-0069 스텁. */
+  findSlipByDay(drawToken: string, kstDay: DateKey, drawIndex: OmikujiDrawIndex): Promise<SlipRecord | null>;
+  /** ADR-0069 스텁. */
+  findSlipByRequestKey(drawToken: string, requestKey: string): Promise<SlipRecord | null>;
   /** 넣기 한 문장 뒤 다시 읽는다. 실패하면 던진다. */
   issueDraw(input: IssueDrawInput): Promise<IssueDrawResult>;
   findDraw(token: string, kstDay: DateKey, drawIndex: OmikujiDrawIndex): Promise<DrawRecord | null>;
