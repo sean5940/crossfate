@@ -28,6 +28,8 @@ import { advance, installGa4, one, press, React, useAdClock, userParams, type Ga
 import { UNAVAILABLE_PARAMS, UNAVAILABLE_REASONS, aKey, rKey, type Screen } from "./support/constants";
 import { count, panel, resetRedoWorld, waitForKey, waitUntil, type Locale, type PanelOptions, type PanelView } from "./support/panel";
 
+// 무료 열기(ADR-0069 2.8)를 끈 갈래로 범위를 줄인다. 켠 갈래는 epic-20261220 TC-019·020 이 본다.
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 // 루트 node_modules 에는 next 와 server-only 가 없고 apps/web 에만 있다. 대체 키는 apps/web 쪽 실제 파일 경로다.
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));

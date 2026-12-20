@@ -3,10 +3,13 @@
  * 던짐을 값으로 받는 도우미와 Key·문구 먼저 대조 도우미가 약속대로 서는지 확인한다.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { expectKeysEqualRegistry, expectMessagesEqual } from "./support/key-check";
 import { settle, settleRender } from "./support/observe";
+
+// 무료 열기(ADR-0069 2.8)를 끈 갈래로 범위를 줄인다. 켠 갈래는 epic-20261220 TC-019·020 이 본다.
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 
 describe("env: 던짐을 값으로 받기", () => {
   it("env: 동기로 던지는 함수를 부르면 다시 던지지 않고 던진 값을 돌려준다", async () => {

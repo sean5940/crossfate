@@ -22,6 +22,8 @@ import { C, HOUR_MS, plus } from "./support/times";
 process.env.TZ = "UTC";
 // openReport 가 리포트 원천을 읽는다. 원천 모듈과 server-only 를 대체한다.
 // 접근 판정과 구매 저장소를 꺼내는 모듈도 대체해서 운영 DB 쪽 import 가 수집을 깨뜨리지 않게 한다.
+// 무료 열기(ADR-0069 2.8)를 끈 갈래로 범위를 줄인다. 켠 갈래는 epic-20261220 TC-019·020 이 본다.
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/server/open-step/report-content-source", async () => (await import("./support/report-source-mock")).reportContentSourceModule);
 vi.mock("@/server/open-step/report-access", async () => {

@@ -18,6 +18,8 @@ import { renderStreamDocument } from "./support/dom";
 import { createLockedMatch, resetFixtureWorld } from "./support/fixtures";
 import { RESULT_BODY_KEY, RESULT_LOADING_KEY, TYPE_NAME_KEY, byKey, epicKey } from "./support/keys";
 
+// 무료 열기(ADR-0069 2.8)를 끈 갈래로 범위를 줄인다. 켠 갈래는 epic-20261220 TC-019·020 이 본다.
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/i18n/config", async (o) => (await import("./support/context")).englishConfigModule(await o<typeof import("@/i18n/config")>()));

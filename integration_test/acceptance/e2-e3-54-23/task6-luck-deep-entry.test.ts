@@ -34,6 +34,8 @@ import { CONTEXTS, CONTEXT_LABEL, followInContext, readSaleInContext, type Conte
 import { assertEnglishEnabled, createResult, openResultWorld, resetResultWorld } from "./support/result-world";
 import { FOREIGN_SALE_COUNTRY, assertEntryPriceHead, assertForeignSaleHead, buyButtonsOf } from "./support/sale-spot";
 
+// 무료 열기(ADR-0069 2.8)를 끈 갈래로 범위를 줄인다. 켠 갈래는 epic-20261220 TC-019·020 이 본다.
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/i18n/config", async (o) => (await import("../result-expectation-gap/support/english-context")).englishConfigModule(await o<typeof import("@/i18n/config")>()));
