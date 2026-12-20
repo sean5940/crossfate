@@ -6,7 +6,7 @@
  * 재생 예정 시각 = 장면 시각 − 출력 지연이다. 이미 지났으면 바로 재생하고 `omikuji:sync-late` 를 남긴다.
  * 표지 이름(`SYNC_MARKS`)은 ADR 값 그대로다. 인수 시험이 `performance.mark` 이름으로 본다.
  *
- * 딸깍·열림은 소리 파일 없이 Web Audio 버퍼로 합성한다. 한 소리는 버퍼 소스 하나만 쓴다.
+ * 딸깍·열림은 소리 파일 없이 Web Audio 발진기로 합성한다. 한 소리는 발진기 하나만 쓴다.
  * 시험이 모든 소스 마디의 start 시각을 소리 하나로 묶어 보므로 늦게 시작하는 마디를 두지 않는다.
  */
 
@@ -48,51 +48,36 @@ export function effectiveOutputLatency(ctx: AudioContext): number {
   return finiteLatency(source.outputLatency) ?? finiteLatency(source.baseLatency) ?? 0;
 }
 
-/** 나무 막대가 구멍 가장자리를 치는 짧은 소리다. 잡음 차분과 높은 울림을 빠르게 줄인다. */
-function clickSample(t: number, raw: number, previous: number): number {
-  const dry = (raw - previous) * Math.exp(-t / 0.006);
-  const knock = 0.6 * Math.sin(2 * Math.PI * 2100 * t) * Math.exp(-t / 0.005);
-  return dry + knock;
-}
+/** 거의 0 인 음량이다. 지수 램프는 0 을 끝값으로 받지 않는다. */
+const SILENT = 0.0001;
 
-const buffers = new WeakMap<AudioContext, Partial<Record<Cue, AudioBuffer>>>();
-
-/** 연출용 소리라 시드 없는 Math.random 을 쓴다. 번호·등급과 상관없다. */
-function cueBuffer(ctx: AudioContext, cue: Cue): AudioBuffer {
-  const cached = buffers.get(ctx) ?? {};
-  const hit = cached[cue];
-  if (hit) return hit;
-  const rate = ctx.sampleRate;
-  const length = Math.max(1, Math.round(CUE_SECONDS[cue] * rate));
-  const buffer = ctx.createBuffer(1, length, rate);
-  const data = buffer.getChannelData(0);
-  let previous = 0;
-  let low = 0;
-  const end = length / rate;
-  for (let i = 0; i < length; i += 1) {
-    const t = i / rate;
-    const raw = Math.random() * 2 - 1;
-    if (cue === "click") {
-      data[i] = PEAK * clickSample(t, raw, previous);
-    } else {
-      // 종이를 펴는 소리: 낮은 쪽만 남긴 잡음이 올라왔다가 천천히 사라진다. 끝 20ms 는 0 으로 줄인다.
-      low += 0.25 * (raw - low);
-      const envelope = t < 0.06 ? t / 0.06 : Math.exp(-(t - 0.06) / 0.18);
-      const tail = Math.min(1, (end - t) / 0.02);
-      data[i] = PEAK * 2 * low * envelope * tail;
-    }
-    previous = raw;
-  }
-  cached[cue] = buffer;
-  buffers.set(ctx, cached);
-  return buffer;
-}
-
+/**
+ * 한 소리를 발진기 하나와 음량 마디 하나로 낸다.
+ * 딸깍은 높은 사인파를 6ms 안에 줄인 나무 두드림이다.
+ * 열림은 낮게 내려가는 삼각파가 60ms 동안 올라왔다가 천천히 사라지는 종이 펴는 소리다.
+ * 버퍼 소스를 쓰지 않는다. 버퍼 소스는 start 를 따로 가져 AudioScheduledSourceNode.start 를 거치지 않는다.
+ */
 function playAt(ctx: AudioContext, cue: Cue, when: number): void {
-  const source = ctx.createBufferSource();
-  source.buffer = cueBuffer(ctx, cue);
-  source.connect(ctx.destination);
-  source.start(when);
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const end = when + CUE_SECONDS[cue];
+  if (cue === "click") {
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(2100, when);
+    gain.gain.setValueAtTime(PEAK, when);
+    gain.gain.exponentialRampToValueAtTime(SILENT, when + 0.03);
+  } else {
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(360, when);
+    osc.frequency.exponentialRampToValueAtTime(180, end);
+    gain.gain.setValueAtTime(SILENT, when);
+    gain.gain.linearRampToValueAtTime(PEAK * 0.6, when + 0.06);
+    gain.gain.exponentialRampToValueAtTime(SILENT, end);
+  }
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(when);
+  osc.stop(end);
 }
 
 function mark(name: string, startTime?: number): void {

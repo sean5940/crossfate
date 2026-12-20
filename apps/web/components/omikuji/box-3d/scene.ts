@@ -90,6 +90,12 @@ const easeInOut = (t: number): number => {
 };
 const easeOut = (t: number): number => 1 - (1 - clamp01(t)) ** 3;
 
+/** 막대 번호 텍스처의 바탕(옅은 나무)과 글자(먹) 색이다. 빛 색과 같은 숫자 꼴로 둔다. */
+const STICK_PAPER = 0xe9d9b4;
+const STICK_INK = 0x2b1d12;
+/** 캔버스 fillStyle 이 받는 `#rrggbb` 꼴로 바꾼다. */
+const cssHex = (color: number): string => `#${color.toString(16).padStart(6, "0")}`;
+
 /** 「第 NN 番」을 세로로 쓴 캔버스 텍스처다. 페이지 글꼴 파일을 새로 받지 않고 시스템 명조(`serif`)를 쓴다. */
 function stickNumberTexture(stickNo: number): CanvasTexture {
   const canvas = document.createElement("canvas");
@@ -97,9 +103,9 @@ function stickNumberTexture(stickNo: number): CanvasTexture {
   canvas.height = 256;
   const ctx = canvas.getContext("2d");
   if (ctx !== null) {
-    ctx.fillStyle = "#e9d9b4";
+    ctx.fillStyle = cssHex(STICK_PAPER);
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#2b1d12";
+    ctx.fillStyle = cssHex(STICK_INK);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     const glyphs = ["第", ...String(stickNo).padStart(2, "0").split(""), "番"];

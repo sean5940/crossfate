@@ -38,11 +38,21 @@ function makeContext(latency: { outputLatency?: number; baseLatency?: number }) 
     },
     createGain: node,
     createBiquadFilter: node,
-    createBufferSource: () => ({ ...node(), buffer: null, start: (when = 0) => void starts.push(when), stop: vi.fn() }),
+    createBufferSource: vi.fn(() => ({ ...node(), buffer: null, start: (when = 0) => void starts.push(when), stop: vi.fn() })),
+    createOscillator: () => ({ ...node(), type: "sine", start: (when = 0) => void starts.push(when), stop: vi.fn() }),
     ...latency,
   };
   return { ctx: ctx as unknown as AudioContext, starts };
 }
+
+describe("소리 마디 종류", () => {
+  it("버퍼 소스를 쓰지 않는다 — 버퍼 소스는 start 를 따로 가져 AudioScheduledSourceNode.start 로 잡히지 않는다", () => {
+    const { ctx, starts } = makeContext({});
+    scheduleSyncedCues(ctx, timeline, () => NOW_MS);
+    expect((ctx as unknown as { createBufferSource: ReturnType<typeof vi.fn> }).createBufferSource).not.toHaveBeenCalled();
+    expect(starts).toHaveLength(2);
+  });
+});
 
 const timeline = { exitAt: NOW_MS + EXIT_AT_MS, openAt: NOW_MS + OPEN_AT_MS };
 

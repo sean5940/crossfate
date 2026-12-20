@@ -1,124 +1,173 @@
 // @vitest-environment jsdom
 
 /**
- * 탭이 숨었다 돌아온 뒤 산통 슬롯이 숨기 전 프레임으로 빠르기를 재지 않는지 본다(ADR-0057 2.6).
- * 설계는 탭이 보이지 않는 동안의 프레임을 버리고 준비 구간을 다시 재라고 한다.
- * 숨은 탭은 rAF 가 멈춰 프레임 사이가 크게 벌어지므로 숨기 전 기록이 남으면 빠른 장면도 느리다고 판정된다.
- * 프레임은 시험이 손으로 보낸다. 루트 vitest 설정에 globals 가 없어서 afterEach(cleanup) 을 직접 둔다.
+ * 상자 슬롯이 판에 따라 3D 장면 자리와 SVG 상자 가운데 하나만 보이는지 본다(ADR-0069 2.1·6절).
+ * 장면 모듈은 `fakeBoxSceneModule` 로 바꾸고 프레임은 가짜 타이머로 몬다.
+ * 루트 vitest 설정에 globals 가 없어서 afterEach(cleanup) 을 직접 둔다.
  */
 
 import { act, cleanup, render } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { StrictMode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { BucketSceneModule } from "../bucket-3d/load";
-import type { BucketScene } from "../bucket-3d/scene";
-import type { DrawStage } from "../draw-stage";
+import { fakeBoxSceneModule } from "@/test-support/omikuji-box";
+
+import type { BoxSceneModule } from "../box-3d/scene";
 import { OmikujiBucketSlot } from "../OmikujiBucketSlot";
-import { RENDER_ARM_KEY } from "../render-variant";
+
+const tracked = vi.hoisted(() => [] as { name: string; params: unknown }[]);
+vi.mock("@/lib/analytics/client", () => ({
+  trackEvent: (name: string, params: unknown) => {
+    tracked.push({ name, params });
+  },
+}));
 
 const SLOT = "ux.three_js_bucket.01.bucket_slot";
-const FRAME_MS = 1000 / 60;
-
-let visibility: DocumentVisibilityState = "visible";
+const BOX_SCENE = "ux.epic_20261220.01.box_scene";
+const FALLBACK_BOX = "ux.epic_20261220.01.fallback_box";
 
 beforeEach(() => {
-  visibility = "visible";
-  Object.defineProperty(document, "visibilityState", { configurable: true, get: () => visibility });
-  window.sessionStorage.clear();
-  window.sessionStorage.setItem(RENDER_ARM_KEY, "webgl");
+  tracked.length = 0;
+  vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance", "Date", "setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
 });
 
 afterEach(() => {
   cleanup();
-  window.sessionStorage.clear();
+  vi.useRealTimers();
 });
 
-/** 프레임을 손으로 보내는 장면 대역이다. */
-function manualScene(): { sceneModule: BucketSceneModule; emit: (t: number) => void } {
-  const frames = new Set<(t: number) => void>();
-  const scene: BucketScene = {
-    renderFrame: () => {},
-    setLiveTilt: () => {},
-    playShake: () => {},
-    settleAndPull: () => {},
-    standStill: () => {},
-    onFrame: (cb) => {
-      frames.add(cb);
-      return () => frames.delete(cb);
-    },
-    onContextLost: () => () => {},
-    dispose: () => frames.clear(),
-  };
-  const sceneModule = { createBucketScene: () => scene } as unknown as BucketSceneModule;
-  return { sceneModule, emit: (t) => frames.forEach((cb) => cb(t)) };
+interface MountOptions {
+  webgl2?: boolean;
+  loadScene: () => Promise<BoxSceneModule>;
+  strict?: boolean;
 }
 
-async function mountSlot(stage: DrawStage) {
-  const fake = manualScene();
-  const props = {
-    motion: "full" as const,
-    shakeAngleDeg: 8,
-    gauge: 0,
-    holding: false,
-    pulledGrade: null,
-    storage: window.sessionStorage,
-    random: () => 0,
-    detectWebGL2: () => true,
-    online: () => true,
-    loadScene: () => Promise.resolve(fake.sceneModule),
-  };
-  const view = render(<OmikujiBucketSlot {...props} stage={stage} />);
-  await act(async () => {});
-  const renderOf = () => view.container.querySelector(`[data-ux-key="${SLOT}"]`)?.getAttribute("data-render") ?? null;
-  const rerender = async (next: DrawStage) => {
-    view.rerender(<OmikujiBucketSlot {...props} stage={next} />);
-    await act(async () => {});
-  };
-  return { emit: fake.emit, renderOf, rerender };
-}
-
-/** from 부터 ms 동안 60fps 로 프레임을 보낸다. 마지막 시각을 돌려준다. */
-function run(emit: (t: number) => void, from: number, ms: number): number {
-  let t = from;
-  act(() => {
-    for (; t <= from + ms; t += FRAME_MS) emit(t);
+async function mountSlot(opts: MountOptions) {
+  const loadCalls = { count: 0 };
+  const slot = (
+    <OmikujiBucketSlot
+      stage="idle"
+      motion="full"
+      shakeAngleDeg={8}
+      detectWebGL2={() => opts.webgl2 ?? true}
+      online={() => true}
+      loadScene={() => {
+        loadCalls.count += 1;
+        return opts.loadScene();
+      }}
+    />
+  );
+  const view = render(opts.strict === true ? <StrictMode>{slot}</StrictMode> : slot);
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(0);
   });
-  return t;
+  const el = (key: string) => view.container.querySelector<HTMLElement>(`[data-ux-key="${key}"]`);
+  /** 그 요소나 조상에 hidden 이 없으면 보이는 것으로 본다. */
+  const shown = (key: string): boolean => {
+    const node = el(key);
+    return node !== null && node.closest("[hidden]") === null;
+  };
+  const renderOf = () => el(SLOT)?.getAttribute("data-render") ?? null;
+  const advance = async (ms: number) => {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(ms);
+    });
+  };
+  return { el, shown, renderOf, advance, loadCalls };
 }
 
-function hideAndShow(): void {
-  act(() => {
-    visibility = "hidden";
-    document.dispatchEvent(new Event("visibilitychange"));
-  });
-  act(() => {
-    visibility = "visible";
-    document.dispatchEvent(new Event("visibilitychange"));
-  });
-}
+const events = (name: string) => tracked.filter((e) => e.name === name);
 
-describe("탭이 숨었다 돌아온 뒤의 산통 슬롯 빠르기 재기", () => {
-  it("준비 구간 중 탭이 숨었다 돌아와도 60fps 장면은 넘겨받는다", async () => {
-    const slot = await mountSlot("idle");
+describe("상자 슬롯 판과 보이는 것", () => {
+  it("WebGL2 가 없으면 장면을 부르지 않고 SVG 상자를 보이며 svg_only 를 한 번 낸다", async () => {
+    const fake = fakeBoxSceneModule();
+    const slot = await mountSlot({ webgl2: false, loadScene: fake.load });
+
+    expect(slot.loadCalls.count).toBe(0);
+    expect(slot.renderOf()).toBe("svg_only");
+    expect(slot.shown(FALLBACK_BOX)).toBe(true);
+    expect(slot.shown(BOX_SCENE)).toBe(false);
+    expect(slot.el(FALLBACK_BOX)?.getAttribute("aria-label")).toBe("황동 마개를 씌운 육각 나무 오미쿠지 상자");
+    expect(events("omikuji_render")).toEqual([{ name: "omikuji_render", params: { render: "svg_only" } }]);
+    expect(events("omikuji_fallback")).toEqual([]);
+  });
+
+  it("판을 정하기 전에는 장면 자리도 SVG 상자도 DOM 에 있지만 숨어 있다", async () => {
+    const fake = fakeBoxSceneModule({ neverResolve: true });
+    const slot = await mountSlot({ loadScene: fake.load });
+
     expect(slot.renderOf()).toBe("pending");
-
-    run(slot.emit, 0, 300);
-    hideAndShow();
-    run(slot.emit, 5000, 700);
-
-    expect(slot.renderOf()).toBe("webgl");
+    expect(slot.el(BOX_SCENE)).not.toBeNull();
+    expect(slot.shown(BOX_SCENE)).toBe(false);
+    // SVG 상자가 보이면 물러선 것으로 읽힌다. 판이 fallback·svg_only 로 정해진 뒤에만 보인다.
+    expect(slot.el(FALLBACK_BOX)).not.toBeNull();
+    expect(slot.shown(FALLBACK_BOX)).toBe(false);
   });
 
-  it("넘겨받은 뒤 흔드는 중에 탭이 숨었다 돌아와도 60fps 장면은 물러서지 않는다", async () => {
-    const slot = await mountSlot("idle");
-    run(slot.emit, 0, 700);
-    expect(slot.renderOf()).toBe("webgl");
-
-    await slot.rerender("shake");
-    run(slot.emit, 1000, 300);
-    hideAndShow();
-    run(slot.emit, 9000, 2500);
+  it("60fps 장면이면 장면 자리를 보이고 webgl 을 한 번 낸다", async () => {
+    const fake = fakeBoxSceneModule({ fps: 60 });
+    const slot = await mountSlot({ loadScene: fake.load, strict: true });
+    await slot.advance(1000);
 
     expect(slot.renderOf()).toBe("webgl");
+    expect(slot.shown(BOX_SCENE)).toBe(true);
+    expect(slot.shown(FALLBACK_BOX)).toBe(false);
+    // 개발 모드의 두 번 마운트에서도 장면은 하나만 만든다.
+    expect(slot.loadCalls.count).toBe(1);
+    expect(fake.scenes).toHaveLength(1);
+    const created = fake.scenes[0]?.calls[0];
+    expect(created?.args[0]).toBe(slot.el(BOX_SCENE));
+    expect((created?.args[1] as { glbUrl: string }).glbUrl).toBe("/omikuji/box/omikuji-box.glb");
+    expect(events("omikuji_render")).toEqual([{ name: "omikuji_render", params: { render: "webgl" } }]);
+    expect(events("omikuji_fallback")).toEqual([]);
+  });
+
+  it("장면 모듈을 받지 못하면 SVG 상자로 바꾸고 fallback 과 omikuji_fallback 을 한 번씩 낸다", async () => {
+    const fake = fakeBoxSceneModule({ failLoad: true });
+    const slot = await mountSlot({ loadScene: fake.load });
+    await slot.advance(100);
+
+    expect(slot.renderOf()).toBe("fallback");
+    expect(slot.shown(FALLBACK_BOX)).toBe(true);
+    expect(slot.shown(BOX_SCENE)).toBe(false);
+    expect(events("omikuji_render")).toEqual([{ name: "omikuji_render", params: { render: "fallback" } }]);
+    expect(events("omikuji_fallback")).toEqual([{ name: "omikuji_fallback", params: {} }]);
+  });
+
+  it("6초가 지나도 장면이 오지 않으면 SVG 상자로 바꾸고 이벤트를 한 번씩 낸다", async () => {
+    const fake = fakeBoxSceneModule({ neverResolve: true });
+    const slot = await mountSlot({ loadScene: fake.load });
+    await slot.advance(5000);
+    expect(slot.renderOf()).toBe("pending");
+    expect(slot.shown(FALLBACK_BOX)).toBe(false);
+    await slot.advance(1500);
+
+    expect(slot.renderOf()).toBe("fallback");
+    expect(slot.shown(FALLBACK_BOX)).toBe(true);
+    expect(events("omikuji_render")).toEqual([{ name: "omikuji_render", params: { render: "fallback" } }]);
+    expect(events("omikuji_fallback")).toEqual([{ name: "omikuji_fallback", params: {} }]);
+    await slot.advance(5000);
+    expect(events("omikuji_render")).toHaveLength(1);
+  });
+
+  it("그리던 중 문맥을 잃으면 장면을 버리고 SVG 상자로 바꾼다", async () => {
+    const fake = fakeBoxSceneModule({ fps: 60 });
+    const slot = await mountSlot({ loadScene: fake.load });
+    await slot.advance(1000);
+    expect(slot.renderOf()).toBe("webgl");
+
+    await act(async () => {
+      fake.scenes[0]?.loseContext();
+    });
+
+    expect(slot.renderOf()).toBe("fallback");
+    expect(slot.shown(FALLBACK_BOX)).toBe(true);
+    expect(slot.shown(BOX_SCENE)).toBe(false);
+    expect(fake.scenes[0]?.calls.filter((c) => c.name === "dispose")).toHaveLength(1);
+    expect(events("omikuji_render")).toEqual([
+      { name: "omikuji_render", params: { render: "webgl" } },
+      { name: "omikuji_render", params: { render: "fallback" } },
+    ]);
+    expect(events("omikuji_fallback")).toEqual([{ name: "omikuji_fallback", params: {} }]);
   });
 });
