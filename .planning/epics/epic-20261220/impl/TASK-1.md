@@ -42,6 +42,8 @@ superseded-by: null
 | 재개 확인 | V2 충족: `aic-gate-verify run --base origin/epic/epic-20261220` 이 `GATE_VERIFY_RESULT=green checks=4 sha=c20fb1d2`. V1: `aic-tc-preview` 가 TC-011 하나만 red. V7 충족: `aic-ui-lint apps/web` 출력 0줄 | - | - | 결정 기록(TC-011): Rapier 표지 ≥ 1 전제 한 줄(`seeded-random.test.ts` 83행)을 빼는 임시 탐침에서 `TC_PREVIEW=green tcs=11`. 계획 원문은 `context/TASK-0d.md` TC-011 관측 「세 곳 모두 0곳」. 탐침은 되돌렸다.<br>결정 기록(앞 에픽 골든): `test/acceptance/seo-geo-aeo/golden-private.test.ts` 만 red(같은 묶음의 `golden-body-text`·`fortune-calendar/golden-closed-phase`·`golden-non-korean` 은 green). 스냅숏 비교만 빼는 탐침에서 나머지 단언(체계 비교가 접힘 안)이 green. diff 는 결과 화면 무료 열기 리포트(`ux.epic_20261220.03.*`)가 펼쳐진 것이다. 탐침은 되돌렸다. |
 | 리뷰 반영 | V3 유지: 쪽지 표에 `issued_at` 인덱스를 더했다(새 발급마다 도는 130일 지우기가 표 전체를 훑지 않게). 0013 은 `origin/main` 에 없어 운영에 적용되지 않았으므로 새 번호 대신 0013 안에 넣었다. 공유 화면 페이지의 겹친 문서 주석을 제 함수 위로 옮겼다 | 미실행 | 미실행 | 바꾼 시험 없음. 게이트로 다시 확인 |
 
+- 결정 기록 (2026-12-21, 하네스): `test/acceptance/epic-20261220/seeded-random.test.ts`, `test/acceptance/seo-geo-aeo/golden-private.test.ts` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-3(PR #1014)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-3 -->
+
 ## N. 구현 중 확인
 
 - 같은 요청 키 replay 는 쪽지 표를 먼저 보고 없으면 옛 표를 본다(`handle-draw.ts`). 어느 표든 처음 행을 돌려준다.
