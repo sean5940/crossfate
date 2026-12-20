@@ -10,6 +10,7 @@ import type { PaymentConfig } from "@/lib/payment/config";
 import { readPaymentConfig } from "@/lib/payment/env";
 import { fetchPayment } from "@/lib/payment/portoneClient";
 import { getMatch, getReading } from "@/lib/store";
+import { isFreeOpen } from "@/server/paid-sale/free-open";
 import type { PeriodProduct, PurchaseRecord } from "@/server/purchases/purchase-store";
 
 import type { CheckoutRequest } from "./payment-requester";
@@ -119,7 +120,7 @@ export async function confirmPeriodCheckout(
   return { status: "confirmed", purchase: settled.purchase };
 }
 
-export type StartPeriodCheckoutError = "badProduct" | "needConsent" | "payUnavailable";
+export type StartPeriodCheckoutError = "free_open" | "badProduct" | "needConsent" | "payUnavailable";
 
 export type StartPeriodCheckoutResult =
   | { ok: true; checkout: CheckoutRequest }
@@ -139,6 +140,8 @@ export async function startPeriodCheckout(
   deps?: StartPeriodCheckoutDeps,
 ): Promise<StartPeriodCheckoutResult> {
   const { productId, targetId, locale, consent, cookieHeader = null } = input;
+  // 무료 열기 동안에는 구매 기록을 만들기 전에 거절한다(ADR-0069 2.8).
+  if (isFreeOpen()) return { ok: false, error: "free_open" };
   if (!isPeriodProduct(productId) || targetId === "") return { ok: false, error: "badProduct" };
   if (!consent) return { ok: false, error: "needConsent" };
   const { targetExists, start } = deps ?? { targetExists: defaultTargetExists, start: startPeriodPurchase };

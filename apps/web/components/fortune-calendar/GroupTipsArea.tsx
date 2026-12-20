@@ -14,6 +14,7 @@ import { useState, type JSX } from "react";
 
 import type { GroupDeepBody, GroupTipMember } from "@/server/groups/group-deep-content";
 import type { GroupTipsView } from "@/server/groups/group-deep-view";
+import { isFreeOpen } from "@/server/paid-sale/free-open";
 
 import { GROUP_PAGE_MESSAGES_KO } from "./group-messages";
 import type { GroupPageMessages } from "./group-messages";
@@ -72,7 +73,8 @@ export function GroupTipsArea(props: GroupTipsAreaProps): JSX.Element {
           <p className="mt-3 text-[15px] leading-relaxed break-keep" {...fcKeyAttr("07", "tips_intro")}>
             {messages.tipsIntro(view.year)}
           </p>
-          {props.buyHref !== undefined ? (
+          {/* 무료 열기 동안은 구매 링크를 그리지 않는다(ADR-0069 2.8). */}
+          {props.buyHref !== undefined && !isFreeOpen() ? (
             <a
               href={props.buyHref}
               className="mt-6 flex h-14 w-full items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-bold text-[var(--color-ink)]"

@@ -19,6 +19,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
+// 무료 열기 전의 유료 흐름을 본다(ADR-0069 2.8).
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("@/lib/store", () => ({

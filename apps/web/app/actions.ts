@@ -21,6 +21,7 @@ import type { SaleContext } from "@/server/global-launch/sale-offer";
 import { decideUnlockCheckout, type UnlockCheckoutRejectCode } from "@/server/global-launch/unlock-checkout";
 import type { PortOneCheckoutParams } from "@/server/payment/checkout-params";
 import { onResultDeleted } from "@/server/groups/on-result-deleted";
+import { isFreeOpen } from "@/server/paid-sale/free-open";
 import { paidCheckoutRejection } from "@/server/paid-sale/paid-sale-gate";
 import { getRequestSmokeMarker } from "@/server/smoke-marker/smoke-marker-source";
 import { systemClock } from "@/server/time";
@@ -140,6 +141,10 @@ export async function unlockReport(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
+  // 무료 열기 동안에는 어떤 판정보다 먼저 결제 시작을 거절한다. 구매 기록도 결제 대행사 호출도 없다(ADR-0069 2.8).
+  if (isFreeOpen()) {
+    return { error: getMessages(readLocale(formData)).ui.errors.payUnavailable, rejectCode: "free_open" };
+  }
   // 판매 스위치(GLOBAL_SALES)가 꺼져 있으면 결제가 닫힌 언어의 결제 시작을 구매 기록·결제 대행사 호출 전에 거절한다(ADR-0021).
   // 켜져 있으면 거절하지 않고 아래 판매 제안 판정(decideUnlockCheckout)만 따른다. EU·영국 접속은 거기서 sale_unavailable 이다.
   // 한국어는 스위치와 상관없이 열려 있어 판매 맥락은 영어 요청에서만 미리 읽는다. 그 밖의 언어는 판매 맥락이 없어 늘 거절된다.
@@ -164,7 +169,11 @@ export async function unlockReport(
       // 쿠키는 group-deep 만 쓴다. week-deep·year-deep 은 헤더를 읽지 않는다.
       cookieHeader: rawProductId === "group-deep" ? (await headers()).get("cookie") : null,
     });
-    if (!started.ok) return { error: getMessages(locale).ui.errors[started.error] };
+    if (!started.ok) {
+      const errors = getMessages(locale).ui.errors;
+      if (started.error === "free_open") return { error: errors.payUnavailable, rejectCode: "free_open" };
+      return { error: errors[started.error] };
+    }
     return { checkout: started.checkout };
   }
 

@@ -16,7 +16,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { OMIKUJI_DRAW_COPY_KO } from "@/components/omikuji/copy";
 import { OMIKUJI_SOUND_SRC, SOUND_PREF_KEY } from "@/components/omikuji/sound";
-import { createSeededRandom } from "@/server/omikuji/random";
+import { createSeededRandom } from "@/test-support/seeded-random";
 import { HOLD_ADVANCE_MS } from "@/test-support/omikuji";
 
 import { DAY0, i2Key, key, oldKey, resultPathOf } from "./support/constants";

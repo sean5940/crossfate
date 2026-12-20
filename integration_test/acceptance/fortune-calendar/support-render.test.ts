@@ -4,11 +4,14 @@
  * 같은 Key 가 여럿인 영역을 제목 글자로 가르는지 확인한다.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { React } from "../open-to-unlock/support/web-modules";
 import { areaTextByTitle, renderGuarded, renderPageModule, uxKeysInOrder } from "./support/render";
 import type { PageModule } from "./support/render";
+
+// 무료 열기(ADR-0069 2.8)를 끈 갈래로 범위를 줄인다. 켠 갈래는 epic-20261220 TC-019·020 이 본다.
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 
 const TWO_DEEP_AREAS = `
   <section data-ux-key="ux.fortune_calendar.01.week_area">

@@ -10,14 +10,23 @@ import { useEffect } from "react";
 
 import { trackEvent } from "@/lib/analytics/client";
 import type { DateKey } from "@/server/fortune-calendar/kst-period";
-import type { OmikujiDrawIndex, OmikujiGrade } from "@/server/omikuji/grades";
+import {
+  OMIKUJI_SLIP_GRADE_VALUES,
+  type OmikujiAnyGrade,
+  type OmikujiDrawIndex,
+  type OmikujiSlipGradeValue,
+} from "@/server/omikuji/grades";
 
 import { takeFreshDraw } from "./draw-client";
+
+function isSlipGrade(grade: OmikujiAnyGrade): grade is OmikujiSlipGradeValue {
+  return (OMIKUJI_SLIP_GRADE_VALUES as readonly string[]).includes(grade);
+}
 
 export function OmikujiDrawTracker(props: {
   kstDay: DateKey;
   drawIndex: OmikujiDrawIndex;
-  grade: OmikujiGrade;
+  grade: OmikujiAnyGrade;
   storage?: Storage;
 }): null {
   const { kstDay, drawIndex, grade, storage } = props;
@@ -25,6 +34,8 @@ export function OmikujiDrawTracker(props: {
   useEffect(() => {
     const fresh = takeFreshDraw(kstDay, drawIndex, storage);
     if (fresh === null) return;
+    // 새 발급은 늘 쪽지 열 등급이다. 옛 일곱 단계 값은 허용 표에 없어 보내지 않는다(ADR-0069 2.7).
+    if (!isSlipGrade(grade)) return;
     trackEvent("omikuji_draw", {
       grade,
       draw_index: String(drawIndex) as "1" | "2" | "3",

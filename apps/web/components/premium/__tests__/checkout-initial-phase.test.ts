@@ -9,6 +9,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
+// 무료 열기 전의 유료 흐름을 본다(ADR-0069 2.8).
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
+
 import { PRODUCT_IDS, products, type ProductId } from "@crossfate/narrate";
 
 import { withI18nProvider } from "@/components/open-step/refund-policy-page";

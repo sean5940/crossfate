@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" width="200" height="160" fill="none" stroke="#2e2530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 말소길: 돌을 돌아 흐르는 실개천 -->
+  <path d="M30 20q40 30 20 60t40 60"/>
+  <path d="M60 20q40 30 20 60t40 60"/>
+  <ellipse cx="60" cy="74" rx="10" ry="6"/>
+  <path d="M150 140q-20-30 0-60q20 30 0 60z"/>
+  <path d="M120 40q10-12 22-4q8-10 20-2q8 2 6 8h-48"/>
+  <path d="M142 36a4 4 0 1 0 4 4"/>
+</svg>

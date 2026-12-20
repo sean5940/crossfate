@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" width="200" height="160" fill="none" stroke="#2e2530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 대길: 구름 위로 떠오르는 해 -->
+  <circle cx="100" cy="70" r="26" stroke="#b4475f"/>
+  <path d="M100 30v-12M100 122v-10M60 70h-12M152 70h-12M72 42l-8-8M136 106l-8-8M128 42l8-8M64 106l8-8" stroke="#b4475f"/>
+  <path d="M30 118q12-16 28-6q8-14 26-6q14-4 16 10q12 0 12 10h-82q-8 0 0-8z"/>
+  <path d="M58 112a6 6 0 1 1-6-6M84 106a5 5 0 1 0 5 5"/>
+  <path d="M118 126q10-12 24-4q8-10 22-2q10 2 8 10h-54"/>
+  <path d="M142 122a4 4 0 1 1-4-4"/>
+</svg>

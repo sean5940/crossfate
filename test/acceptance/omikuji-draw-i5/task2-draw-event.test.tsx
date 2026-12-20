@@ -16,7 +16,7 @@ import { cleanup, fireEvent } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ANALYTICS_EVENT_PARAMS, ANALYTICS_EVENT_PARAM_VALUES } from "@/lib/analytics/events";
-import { createSeededRandom } from "@/server/omikuji/random";
+import { createSeededRandom } from "@/test-support/seeded-random";
 import { verseFor } from "@/server/omikuji/verses";
 
 import { installResizeObserverStub, resetResizeObserverStub } from "../epic-20261102/support/consent-render";

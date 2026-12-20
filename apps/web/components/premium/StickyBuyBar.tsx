@@ -10,6 +10,7 @@
 import { useEffect, useState, type JSX } from "react";
 
 import { epicUxKey } from "@/components/checkout/ux-key";
+import { isFreeOpen } from "@/server/paid-sale/free-open";
 
 import type { GuideScreen } from "./PurchaseGuideCard";
 import { isCardPassedAbove } from "./sticky-buy-bar-visibility";
@@ -56,6 +57,8 @@ export function StickyBuyBar({ screen, href, productLine, buttonLabel, showAfter
     };
   }, [showAfterId, hideWhenId]);
 
+  // 무료 열기 동안은 구매 띠를 그리지 않는다(ADR-0069 2.8).
+  if (isFreeOpen()) return null;
   if (!cardPassed || hideTargetIntersecting) return null;
 
   return (

@@ -9,6 +9,9 @@
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+// 무료 열기 전의 유료 흐름을 본다(ADR-0069 2.8).
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
+
 import { Paywall } from "@/components/Paywall";
 import { withI18nProvider } from "@/components/open-step/refund-policy-page";
 import { uxKeyGL } from "@/components/global-launch/ux-key";

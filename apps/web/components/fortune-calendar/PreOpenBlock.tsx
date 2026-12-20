@@ -16,6 +16,7 @@ import { card } from "../ui";
 import { useReducer, useRef, type JSX } from "react";
 
 import { NOTICE_BOX_CLASS } from "@/components/open-step/notice-style";
+import { isFreeOpen } from "@/server/paid-sale/free-open";
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
 
 import type { PreOpenMessages } from "./messages";
@@ -83,6 +84,8 @@ export function PreOpenBlock<B>(props: PreOpenBlockProps<B>): JSX.Element | null
   }
 
   if (state.phase === "opened") return null;
+  // 무료 열기 동안은 열기 전 차례(목차·열기 단추)를 그리지 않는다. 서버 뷰가 이미 열린 판을 준다(ADR-0069 2.8).
+  if (isFreeOpen()) return null;
 
   const loading = state.phase === "loading";
 

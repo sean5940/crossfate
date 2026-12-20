@@ -10,6 +10,7 @@ import { DATA_DIR } from "@/lib/db/file";
 import type { DateKey } from "@/server/fortune-calendar/kst-period";
 
 import { createD1DrawStore } from "./d1-draw-store";
+import type { SlipOutcome } from "./draw";
 import { createFileDrawStore } from "./file-draw-store";
 import { OMIKUJI_DAILY_LIMIT, type OmikujiDrawIndex, type OmikujiGrade } from "./grades";
 import type { DrawKey } from "./visit";
@@ -61,13 +62,62 @@ export interface IssueDrawInput {
 
 export type IssueDrawResult = { kind: "issued"; record: DrawRecord; fresh: boolean } | { kind: "exhausted" };
 
+/** 쪽지 발급 표 `omikuji_slips` 의 칸이다(ADR-0069 6절, 이관 0013). 생년월일·IP·센서 값 칸은 없다. */
+export const OMIKUJI_SLIP_COLUMNS = [
+  "draw_id",
+  "request_key",
+  "draw_token",
+  "kst_day",
+  "draw_index",
+  "grade",
+  "stick_no",
+  "poem_no",
+  "art_no",
+  "item_lines",
+  "issued_at",
+] as const;
+
+/** 쪽지 발급 한 행이다. `issuedAt` 은 ISO 문자열이다. */
+export interface SlipRecord extends SlipOutcome {
+  drawId: string;
+  requestKey: string;
+  drawToken: string;
+  kstDay: DateKey;
+  drawIndex: OmikujiDrawIndex;
+  issuedAt: string;
+}
+
+export interface IssueSlipInput {
+  drawToken: string;
+  requestKey: string;
+  kstDay: DateKey;
+  issuedAt: string;
+  outcome: SlipOutcome;
+}
+
+/** 공유 ID 로 읽은 한 장이다. 쪽지 행이면 `stickNo` 가 있다(`isSlipRecord`). */
+export type SharedRecord = SlipRecord | DrawRecord;
+
+export function isSlipRecord(record: SharedRecord): record is SlipRecord {
+  return "stickNo" in record;
+}
+
 export interface DrawStore {
-  /** 넣기 한 문장 뒤 다시 읽는다. 실패하면 던진다. */
+  /**
+   * 쪽지 한 장을 발급한다(ADR-0069 2.3). 회차는 그날 옛 행 수 + 쪽지 행 수 + 1 이고 합이 3 이상이면 exhausted 다.
+   * 같은 토큰·요청 키의 쪽지 행이 있으면 다시 뽑지 않고 그 행을 돌려준다. 뽑기 ID 는 저장소가 만든다.
+   */
+  issueSlip(input: IssueSlipInput): Promise<SlipRecord | { status: "exhausted" }>;
+  findSlipByDay(drawToken: string, kstDay: DateKey, drawIndex: OmikujiDrawIndex): Promise<SlipRecord | null>;
+  findSlipByRequestKey(drawToken: string, requestKey: string): Promise<SlipRecord | null>;
+  /** 옛 원통 표에서 같은 토큰·요청 키의 행을 찾는다. 옛 기록 다시 받기를 가리는 데만 쓴다. */
+  findDrawByRequestKey(token: string, requestKey: string): Promise<DrawRecord | null>;
+  /** 넣기 한 문장 뒤 다시 읽는다. 실패하면 던진다. 옛 원통 길이라 옛 표만 센다. */
   issueDraw(input: IssueDrawInput): Promise<IssueDrawResult>;
   findDraw(token: string, kstDay: DateKey, drawIndex: OmikujiDrawIndex): Promise<DrawRecord | null>;
-  /** 0~3 */
+  /** 0~3. 옛 표와 쪽지 표의 그날 행을 함께 센다. */
   countDraws(token: string, kstDay: DateKey): Promise<number>;
-  /** 그 토큰의 모든 행의 날짜·회차. 순서는 정하지 않는다. */
+  /** 그 토큰의 모든 행(옛 표와 쪽지 표)의 날짜·회차. 순서는 정하지 않는다. */
   listTokenDraws(token: string): Promise<readonly DrawKey[]>;
   /**
    * 그 뽑기의 공유 ID. 있으면 그 값이고 없으면 `newId` 로 만들어 넣고 읽는다(같은 뽑기는 늘 같은 ID).
@@ -75,11 +125,11 @@ export interface DrawStore {
    * `ShareIdConflictError` 를 던진다. 저장 실패도 던진다.
    */
   ensureShareId(drawId: string, newId?: () => string): Promise<string>;
-  /** 공유 ID 로 뽑기 행을 읽는다. 꼴이 틀린 ID 는 저장소를 부르지 않고 null 이다. */
-  findByShareId(shareId: string): Promise<DrawRecord | null>;
+  /** 공유 ID 로 쪽지 행을 먼저, 없으면 옛 뽑기 행을 읽는다. 꼴이 틀린 ID 는 저장소를 부르지 않고 null 이다. */
+  findByShareId(shareId: string): Promise<SharedRecord | null>;
   /** 시험·운영 확인용 전체 공유 행 */
   listShareRows(): Promise<{ drawId: string; shareId: string; createdAt: Date }[]>;
-  /** 지운 행 수(뽑기 행만 센다). 지울 뽑기의 공유 행도 함께 지운다. */
+  /** 지운 행 수(옛 뽑기 행과 쪽지 행을 센다). 지울 행의 공유 행도 함께 지운다. */
   purgeIssuedBefore(cutoff: Date): Promise<number>;
   /** 시험·운영 확인용 전체 행 */
   listDrawRows(): Promise<DrawRecord[]>;

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" width="200" height="160" fill="none" stroke="#2e2530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 길: 구름 걷힌 둥근 달과 밤길 -->
+  <circle cx="132" cy="54" r="24"/>
+  <path d="M20 140q40-20 80-16q40 4 80-10"/>
+  <path d="M60 132v-14M56 118h8"/>
+  <path d="M28 70q10-14 24-6q8-12 22-4q12 0 10 10h-56"/>
+  <path d="M52 64a5 5 0 1 1-5-5M74 66a4 4 0 1 0 4 4"/>
+</svg>

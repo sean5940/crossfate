@@ -27,7 +27,7 @@ export type PeriodDeepBody =
 /**
  * 기간 키 꼴이 맞고 짝(week)이나 사람(year)이 저장소에 있을 때만 본문을 만든다. 아니면 null 이다.
  * 사람 출처를 읽다 던진 오류는 가리지 않는다. 부른 쪽이 `store_failed` 로 바꾼다.
- * 부르는 곳은 `period-deep-view.ts`·`open-period-deep.ts` 뿐이다.
+ * 부르는 곳은 `period-deep-view.ts`·`open-period-deep.ts`·`paid-sale/free-open-report.ts`(무료 열기) 뿐이다.
  */
 export async function loadPeriodDeepBody(input: {
   product: "week-deep" | "year-deep";

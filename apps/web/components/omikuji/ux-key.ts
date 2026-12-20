@@ -139,6 +139,17 @@ export const MOVED_UX_KEYS: readonly { readonly from: string; readonly to: strin
   ...MOVED_PREV_EPIC,
 ];
 
+/** 쪽지 여덟 항목의 이름이다. `slips.ko.ts` 의 `OMIKUJI_FORTUNE_ITEMS` 와 같은 값이다. */
+type SlipItemName = "wish" | "waiting" | "lost" | "travel" | "business" | "study" | "love" | "health";
+
+/** 이 에픽(epic-20261220) 쪽지 판 결과 화면(02)이 새로 만드는 요소다. 나머지 요소는 앞 에픽 Key 를 그대로 쓴다. */
+export type E20261220ResultElement = "stick_line" | "grade_hanja" | "item_list" | `item_${SlipItemName}`;
+
+/** 이 에픽(epic-20261220) 쪽지 판 결과 화면의 UX Key 이름이다 (UX-epic-20261220-02). */
+export function uxKeyE20261220Result(element: E20261220ResultElement): string {
+  return `ux.epic_20261220.02.${element}`;
+}
+
 /** 결과 화면 본편 안내 문단의 Key 다 (ADR-0052 6절). `EPIC_20261119_I2_KEYS` 에는 넣지 않는다. */
 export const UX_KEY_MAIN_PATH_GUIDE = "ux.epic_20261119_i3.02.main_path_guide";
 

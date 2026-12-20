@@ -64,6 +64,9 @@ import { isPhaseReleased } from "@/server/fortune-calendar/release";
 import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
 import { matchPageMode } from "@/server/open-step/legacy-body-gate";
 import { getReportView } from "@/server/open-step/report-view";
+import { isFreeOpen } from "@/server/paid-sale/free-open";
+import { loadFreeOpenReport } from "@/server/paid-sale/free-open-report";
+import { FreeOpenReport } from "@/components/paid-sale/FreeOpenReport";
 
 /** 고정 구매 막대가 나타나고 숨는 기준 요소 id 다. 안내 카드를 지나면 나타나고 끝 요소가 보이면 숨는다. */
 const GUIDE_CARD_ID = "match-guide-card";
@@ -119,7 +122,10 @@ export default async function MatchPage({ params, searchParams }: Params) {
   // 결제 미확인 갈래의 제목과 안내는 영어와 한국어만 있어 그 밖의 언어는 한국어로 읽는다.
   const reportLocale: AppLocale = locale === "en" ? "en" : "ko";
   const reportView = await getReportView("match-deep", id, undefined, reportLocale);
-  const mode = matchPageMode(reportView, purchase);
+  // 판정 순서는 무료 열기 → 확정 구매 → 광고 열기 → 광고 모드 제안 → 지금 그대로다(ADR-0069 2.8).
+  // 무료 열기면 잠금 갈래를 건너뛰고 점수·유료 항목·리포트를 모두 펼친다. 구매 여부와 상관없이 같은 화면이다.
+  const freeOpen = isFreeOpen();
+  const mode = freeOpen ? "free_open" : matchPageMode(reportView, purchase);
   // 요청마다 접속 나라로 판매 제안을 정한다. 판매 불가(EU·영국)면 안내 카드 대신 판매 안내 문장을 낸다.
   const saleContext = await getSaleContext(reportLocale);
   const offer = resolveSaleOffer(saleContext, "match-deep");
@@ -232,7 +238,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
   // 상세 리포트는 결제 화면의 미리보기와 무료 기간 기록의 기존 렌더에만 쓴다.
   // 열어보기 단계 뒤 구매는 ReportArea 가 그리므로 계산하지 않는다.
   const detail =
-    reportView.kind === "unchanged"
+    reportView.kind === "unchanged" && !freeOpen
       ? buildMatchReport(
           [...profile.strengths, ...profile.ordinary, ...profile.frictions, ...profile.neutral],
           crossA,
@@ -339,7 +345,8 @@ export default async function MatchPage({ params, searchParams }: Params) {
 
   // paid 가 참인 구획(강점 카드·부딪힘 카드)과 아래 조언은 궁합 유료 항목이다.
   // 열어보기 단계를 지나는 구매는 이 항목을 ReportArea 가 연 뒤에만 그린다.
-  const legacy = mode === "legacy";
+  const legacy = mode === "legacy" || mode === "free_open";
+  const freeReport = freeOpen ? await loadFreeOpenReport("match-deep", id, now ?? getNow(), reportLocale) : null;
   const sections = [
     { items: profile.strengths, title: t.strengthsTitle, intro: t.strengthsIntro, paid: true },
     { items: profile.frictions, title: t.frictionsTitle, intro: t.frictionsIntro, paid: true },
@@ -398,7 +405,15 @@ export default async function MatchPage({ params, searchParams }: Params) {
 
       {/* 열기 전·연 뒤 구매는 리포트를 ReportArea 로 그린다. 기존 MatchReportView 는 무료 기간 기록만 남는다. */}
       {/* 이름표는 열기 전에도 넘긴다. 방금 연 구매가 같은 화면에서 궁합 유료 항목을 그리려면 미리 받아야 한다. */}
-      {reportView.kind !== "unchanged" ? (
+      {/* 무료 열기는 계약 내용 줄 없이 같은 리포트를 모두 펼친다(구매 여부 표시 없음). */}
+      {freeReport !== null ? (
+        <FreeOpenReport
+          locale={reportLocale}
+          title={freeReport.title}
+          sections={freeReport.sections}
+          reloadHref={localePath(locale, `/match/${id}`)}
+        />
+      ) : reportView.kind !== "unchanged" ? (
         <>
           <ReportArea
             view={reportView}

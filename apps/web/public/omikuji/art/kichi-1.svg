@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" width="200" height="160" fill="none" stroke="#2e2530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 길: 매화 가지 -->
+  <path d="M30 140q30-30 60-40q30-10 50-40q10-14 30-20"/>
+  <path d="M90 100q4-20 20-30M140 60q16 4 26 18"/>
+  <circle cx="112" cy="66" r="8"/>
+  <circle cx="112" cy="66" r="2"/>
+  <circle cx="166" cy="80" r="7"/>
+  <circle cx="166" cy="80" r="2"/>
+  <circle cx="68" cy="112" r="7"/>
+  <circle cx="68" cy="112" r="2"/>
+  <path d="M30 40q10-12 22-4q8-10 20-2q8 2 6 8h-48"/>
+  <path d="M52 36a4 4 0 1 1-4-4"/>
+</svg>

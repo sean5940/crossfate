@@ -31,7 +31,8 @@ import {
   gradeForRoll,
   validateGradeWeights,
 } from "@/server/omikuji/grades";
-import { createSeededRandom, drawOutcome, uniformInt } from "@/server/omikuji/random";
+import { drawOutcome, uniformInt } from "@/server/omikuji/random";
+import { createSeededRandom } from "@/test-support/seeded-random";
 import { verseFor } from "@/server/omikuji/verses";
 
 import { runSteps } from "../omikuji-draw-i5/support/helpers";

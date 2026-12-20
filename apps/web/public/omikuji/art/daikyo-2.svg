@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" width="200" height="160" fill="none" stroke="#2e2530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 대흉: 바람 지난 바닷가에서 다시 매는 돛 -->
+  <path d="M10 120q20-16 40 0t40 0t40 0t40 0t30 0"/>
+  <path d="M60 104q40 12 80 0l-8 12h-64z"/>
+  <path d="M100 104v-60M100 44q30 20 0 52"/>
+  <path d="M30 60q10-12 22-4q8-10 20-2q8 2 6 8h-48"/>
+  <path d="M52 56a4 4 0 1 1-4-4"/>
+  <path d="M150 50q10-12 22-4"/>
+</svg>

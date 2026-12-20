@@ -18,6 +18,8 @@ import { confirmPeriodPayment, precheckPeriodPayment } from "./start-purchase";
 import type { StartPeriodPurchaseResult } from "./start-purchase";
 
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
+// 무료 열기 전의 유료 흐름을 본다(ADR-0069 2.8).
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 
 const NOW = new Date("2026-10-14T03:00:00Z");
 const PERIOD_KEY: Record<PeriodProduct, string> = {

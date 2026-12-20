@@ -30,7 +30,9 @@ vi.mock("next/navigation", async (importOriginal) => ({
   useRouter: () => ({ push: mocks.push, replace: mocks.replace }),
 }));
 vi.mock("@/app/actions", () => ({ confirmPayment: mocks.confirmPayment }));
-vi.mock("@portone/browser-sdk/v2", () => ({ requestPayment: mocks.requestPayment }));
+vi.mock("@/components/payment/portone-loader", () => ({ loadPortOne: async () => ({ requestPayment: mocks.requestPayment }) }));
+// 무료 열기 전의 유료 흐름을 본다(ADR-0069 2.8).
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 
 import { CheckoutForm } from "../CheckoutForm";
 

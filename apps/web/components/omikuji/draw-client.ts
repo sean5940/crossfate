@@ -5,17 +5,25 @@
  */
 
 import type { DateKey } from "../../server/fortune-calendar/kst-period";
-import { OMIKUJI_GRADES, OMIKUJI_VISITS, type OmikujiDrawIndex, type OmikujiGrade, type OmikujiInput, type OmikujiVisit } from "../../server/omikuji/grades";
+import {
+  OMIKUJI_GRADES,
+  OMIKUJI_SLIP_GRADE_VALUES,
+  OMIKUJI_VISITS,
+  type OmikujiAnyGrade,
+  type OmikujiDrawIndex,
+  type OmikujiInput,
+  type OmikujiVisit,
+} from "../../server/omikuji/grades";
 import type { DrawResponse } from "../../server/omikuji/handle-draw";
 
 import { OMIKUJI_RENDERS, type OmikujiRender } from "./render-variant";
 
 /**
  * `grade` 는 발급 응답 머리글(`OMIKUJI_GRADE_HEADER`)에서 읽는다. 머리글이 없거나 허용 등급 밖이면 칸을 두지 않는다.
- * 3D 산통이 뽑힌 막대를 고르는 데만 쓴다(ADR-0057 2.5).
+ * 쪽지 열 등급과 옛 일곱 단계를 모두 받는다. 화면은 이 값으로 번호·등급을 정하지 않는다(번호는 본문 `stickNo`).
  */
 export type PostDrawResult =
-  | { kind: "issued"; body: Extract<DrawResponse, { status: "issued" }>; grade?: OmikujiGrade }
+  | { kind: "issued"; body: Extract<DrawResponse, { status: "issued" }>; grade?: OmikujiAnyGrade }
   | { kind: "exhausted"; body: Extract<DrawResponse, { status: "exhausted" }> }
   | { kind: "server_failed" }
   | { kind: "network_failed" };
@@ -26,7 +34,7 @@ const DRAWS_ENDPOINT = "/api/omikuji/draws";
 const DRAW_INDEXES: readonly unknown[] = [1, 2, 3];
 const INPUTS: readonly unknown[] = ["shake", "alt"];
 const VISITS: readonly unknown[] = OMIKUJI_VISITS;
-const GRADES: readonly unknown[] = OMIKUJI_GRADES;
+const GRADES: readonly unknown[] = [...OMIKUJI_SLIP_GRADE_VALUES, ...OMIKUJI_GRADES];
 const RENDERS: readonly unknown[] = OMIKUJI_RENDERS;
 
 /** `OMIKUJI_GRADE_HEADER`(handle-draw) 와 같은 값이다. 처리기에서 값을 가져오지 않으려고 따로 적는다. 시험이 둘이 같은지 본다. */
@@ -40,7 +48,8 @@ function isIssuedBody(body: Record<string, unknown>): body is Extract<DrawRespon
     typeof body.remaining === "number" &&
     typeof body.resultPath === "string" &&
     typeof body.replay === "boolean" &&
-    VISITS.includes(body.visit)
+    VISITS.includes(body.visit) &&
+    (body.stickNo === undefined || (typeof body.stickNo === "number" && Number.isInteger(body.stickNo)))
   );
 }
 
@@ -76,7 +85,7 @@ export async function postDraw(requestKey: string, fetchImpl?: typeof fetch, end
   } catch {
     grade = null;
   }
-  return GRADES.includes(grade) ? { kind: "issued", body: fields, grade: grade as OmikujiGrade } : { kind: "issued", body: fields };
+  return GRADES.includes(grade) ? { kind: "issued", body: fields, grade: grade as OmikujiAnyGrade } : { kind: "issued", body: fields };
 }
 
 export const FRESH_DRAW_KEY = "omikuji:fresh";

@@ -5,7 +5,7 @@
  * 캔버스(1080x1350)에 단계 이름·시조 세 줄·수묵화·풀이 첫 문장·오늘 해 볼 일·표기만 그린다.
  */
 
-import type { OmikujiResultView } from "../../server/omikuji/result-view";
+import type { OmikujiResultView, OmikujiSlipContent } from "../../server/omikuji/result-view";
 
 import { OMIKUJI_RESULT_COPY_KO, type OmikujiResultCopy } from "./copy";
 
@@ -35,7 +35,12 @@ export interface ShareImageSpec {
   todoLine: string;
   artSrc: string;
   footer: string;
+  /** 그림의 가로 나누기 세로다. 없으면 옛 수묵화 비율 2 다. 쪽지 그림(200x160)은 1.25 다. */
+  artRatio?: number;
 }
+
+/** 쪽지 그림 SVG 의 가로 나누기 세로다(`public/omikuji/art/*.svg` 의 viewBox 200x160). */
+export const SLIP_ART_RATIO = 200 / 160;
 
 /** 풀이의 첫 문장이다. 마침표·물음표·느낌표가 없으면 전체다. */
 function firstSentence(reading: string): string {
@@ -55,6 +60,26 @@ export function buildShareImageSpec(
     todoLine: `${copy.todoPrefix}${verse.todo}`,
     artSrc: view.inkSrc,
     footer: copy.imageFooter,
+  };
+}
+
+/**
+ * 쪽지 판 이미지 명세다. 등급 이름에 한자 라벨을 붙이고 풀이 자리에는 첫 항목(소원) 줄을 쓴다.
+ * 할 일 줄이 없어 그 자리는 비워 둔다. 막대 번호·토큰·뽑기 ID 는 담지 않는다.
+ */
+export function buildSlipShareImageSpec(
+  view: Pick<OmikujiSlipContent, "gradeName" | "gradeHanja" | "poem" | "items" | "art">,
+  copy: OmikujiResultCopy = OMIKUJI_RESULT_COPY_KO,
+): ShareImageSpec {
+  const first = view.items[0];
+  return {
+    gradeName: `${view.gradeName} ${view.gradeHanja}`,
+    sijo: [view.poem[0], view.poem[1], view.poem[2]],
+    readingSummary: first === undefined ? "" : `${first.label}: ${first.line}`,
+    todoLine: "",
+    artSrc: view.art.src,
+    footer: copy.imageFooter,
+    artRatio: SLIP_ART_RATIO,
   };
 }
 
@@ -139,10 +164,11 @@ export async function renderShareImage(spec: ShareImageSpec, doc: Document = doc
   });
 
   if (art !== null) {
-    // 수묵화는 가로세로 2:1 이다. 칸 높이 360 안에 들도록 너비 기준으로 높이를 잡는다(dw / dh = 2).
+    // 옛 수묵화는 가로세로 2:1 이다. 칸 높이 360 안에 들도록 너비 기준으로 높이를 잡는다(dw / dh = 비율).
     const boxH = 360;
-    const w = Math.min(width - 240, boxH * 2);
-    const h = w / 2;
+    const ratio = spec.artRatio ?? 2;
+    const w = Math.min(width - 240, boxH * ratio);
+    const h = w / ratio;
     ctx.drawImage(art, (width - w) / 2, 580 + (boxH - h) / 2, w, h);
   }
 

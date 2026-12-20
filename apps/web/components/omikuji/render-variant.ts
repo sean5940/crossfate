@@ -1,119 +1,85 @@
 /**
- * 산통을 3D 장면(three)으로 그릴지 SVG 로 그릴지 정하는 순수 모듈이다 (ADR-0057 2.2·2.3·6절).
- * 저장소·난수·시각은 인자로 받는다. three 를 부르지 않는다.
+ * 상자를 3D 장면으로 그릴지 SVG 로 그릴지 정하는 순수 모듈이다 (ADR-0069 2.1·6절).
+ * 시각은 입력으로 받는다. three·Rapier 를 부르지 않는다.
+ *
+ * 받을 수 있는 기기는 모두 상자 장면을 받는다. A/B 배정은 없다.
+ * 불러오기 실패·Rapier 초기화 실패·GLB 실패(`load_error`), 시간 한도(`timeout`), 프레임 하한(`low_fps`),
+ * 문맥 잃음(`context_lost`)은 모두 같은 처리다: SVG 상자로 바꾸고 `fallback` 을 한 번 낸다.
  */
 
-import type { DrawStage } from "./draw-stage";
-
-export const OMIKUJI_RENDERS = ["webgl", "fallback", "svg_control", "svg_only"] as const;
+/** ADR-0069 6절의 판 이름 셋이다. */
+export const OMIKUJI_RENDERS = ["webgl", "fallback", "svg_only"] as const;
 
 export type OmikujiRender = (typeof OMIKUJI_RENDERS)[number];
 
 /** 슬롯 `data-render` 값이다. 판을 정하기 전에는 pending 이다. */
 export type SlotRender = "pending" | OmikujiRender;
 
-export type RenderArm = "webgl" | "svg_control";
-
-/** 배정을 남기는 sessionStorage 키다. 쿠키·localStorage 에는 남기지 않는다. */
-export const RENDER_ARM_KEY = "omikuji:render-arm" as const;
-
 export const RENDER_LIMITS = {
-  /** 배정부터 scene_ready 까지 */
-  LOAD_TIMEOUT_MS: 4000,
-  /** 넘겨받기 전 준비 구간 */
-  WARMUP_MS: 600,
-  WARMUP_MIN_FPS: 24,
-  /** 넘겨받은 뒤 움직이는 동안 */
-  RUNNING_WINDOW_MS: 2000,
-  RUNNING_MIN_FPS: 20,
-  MAX_PIXEL_RATIO: 2,
-  /** DESIGN.md motion.bucket-3d-handover */
-  HANDOVER_MS: 200,
+  /** `import('./scene')` 시작부터 첫 프레임까지(Rapier 초기화·GLB 포함) */
+  loadTimeoutMs: 6000,
+  /** 첫 프레임 뒤 준비 구간 */
+  warmupMs: 600,
+  warmupFps: 24,
+  /** 그린 뒤 프레임을 재는 창 */
+  runningWindowMs: 2000,
+  runningFps: 20,
 } as const;
 
-/** 움직임 줄이기·오프라인·WebGL2 없음 가운데 하나라도 맞으면 svg_only 다. */
-export function renderEligibility(env: { reducedMotion: boolean; online: boolean; webgl2: boolean }): "eligible" | "svg_only" {
-  return !env.reducedMotion && env.online && env.webgl2 ? "eligible" : "svg_only";
+/**
+ * 그린 뒤 두 프레임 사이가 이보다 길면 탭이 숨었다 돌아온 것으로 보고 창을 새로 연다.
+ * 숨은 탭은 rAF 가 멈추므로 프레임 하한으로 세지 않는다.
+ */
+const RESUME_GAP_MS = 1000;
+
+/** 움직임 줄이기·오프라인·WebGL2 없음 가운데 하나라도 맞으면 svg_only 다. 아니면 webgl 이다(ADR-0069 6절). */
+export function renderEligibility(env: { webgl2: boolean; reducedMotion: boolean; online: boolean }): "webgl" | "svg_only" {
+  return !env.reducedMotion && env.online && env.webgl2 ? "webgl" : "svg_only";
 }
 
-function isRenderArm(value: unknown): value is RenderArm {
-  return value === "webgl" || value === "svg_control";
-}
+/** ADR-0069 6절. 모듈·Rapier·GLB 실패는 모두 `load_error` 다. */
+export type FallbackReason = "load_error" | "timeout" | "low_fps" | "context_lost";
 
 /**
- * 저장된 값이 RenderArm 이면 그대로 낸다. 없거나 틀리면 `random() < 0.5 ? 'webgl' : 'svg_control'` 을 적고 낸다.
- * 읽기·쓰기 예외면 null(→ svg_only)이다.
+ * `renderStep` 의 입력이다.
+ * - ineligible: 받을 수 없는 기기다. 장면을 불러오지 않는다.
+ * - start: 장면 불러오기를 시작한 시각이다.
+ * - frame: 장면이 한 프레임을 그린 시각이다(rAF 시각, ms).
+ * - tick: 프레임이 없어도 시간 한도를 보려고 넣는 시각이다.
+ * - fail: 불러오기 실패나 문맥 잃음이다.
+ * - draw_confirmed: 장면이 준비되기 전에 발급이 확정됐다. SVG 로 이어 간다.
+ * - freeze: 결과로 넘어간다. 그 뒤로는 판을 바꾸지 않는다.
  */
-export function pickRenderArm(storage: Storage | null | undefined, random: () => number): RenderArm | null {
-  if (storage === null || storage === undefined) return null;
-  try {
-    const stored = storage.getItem(RENDER_ARM_KEY);
-    if (isRenderArm(stored)) return stored;
-    const arm: RenderArm = random() < 0.5 ? "webgl" : "svg_control";
-    storage.setItem(RENDER_ARM_KEY, arm);
-    return arm;
-  } catch {
-    return null;
-  }
-}
-
-export type FallbackReason = "load_error" | "timeout" | "slow" | "context_lost";
-
-export type RenderEvent =
-  | { type: "svg_only" }
-  | { type: "assigned"; arm: RenderArm }
-  | { type: "scene_ready"; canHandover: boolean }
-  | { type: "handover_allowed" }
+export type RenderInput =
+  | { type: "ineligible" }
+  | { type: "start"; at: number }
+  | { type: "frame"; at: number }
+  | { type: "tick"; at: number }
   | { type: "fail"; reason: FallbackReason }
   | { type: "draw_confirmed" }
-  | { type: "leave" }
   | { type: "freeze" };
 
 export interface RenderState {
   readonly render: SlotRender;
-  readonly arm: RenderArm | null;
-  readonly sceneReady: boolean;
+  readonly startedAt: number | null;
+  readonly firstFrameAt: number | null;
+  /** 준비 구간이면 첫 프레임부터, 그린 뒤면 창 안의 프레임 시각이다. */
+  readonly frames: readonly number[];
+  /** 그린 뒤 창을 연 시각이다. */
+  readonly runningSince: number | null;
   readonly frozen: boolean;
 }
 
+export interface RenderStepResult {
+  state: RenderState;
+  /** `omikuji_render` 로 보낼 판이다. 없으면 null 이다. */
+  emit: OmikujiRender | null;
+  /** 물러섰으면 그 원인이다. 이때 `omikuji_fallback` 을 한 번 보낸다. */
+  fallback: FallbackReason | null;
+}
+
 export function initialRenderState(): RenderState {
-  return { render: "pending", arm: null, sceneReady: false, frozen: false };
-}
-
-/** 2.3 표 그대로다. 표에 없는 조합은 상태 그대로·emit null·stopLoading false 다. */
-export function renderStep(state: RenderState, event: RenderEvent): { state: RenderState; emit: OmikujiRender | null; stopLoading: boolean } {
-  const stay = { state, emit: null, stopLoading: false };
-  if (state.frozen) return stay;
-  if (event.type === "freeze") {
-    return state.render === "pending" || state.render === "webgl" ? { state: { ...state, frozen: true }, emit: null, stopLoading: false } : stay;
-  }
-  if (state.render === "pending" && state.arm === null) {
-    if (event.type === "svg_only") return { state: { ...state, render: "svg_only" }, emit: "svg_only", stopLoading: false };
-    if (event.type === "assigned") {
-      if (event.arm === "svg_control") return { state: { ...state, render: "svg_control", arm: "svg_control" }, emit: "svg_control", stopLoading: false };
-      return { state: { ...state, arm: "webgl" }, emit: null, stopLoading: false };
-    }
-    return stay;
-  }
-  if (state.render === "pending" && state.arm === "webgl") {
-    if (event.type === "fail" || event.type === "draw_confirmed" || event.type === "leave") {
-      return { state: { ...state, render: "fallback" }, emit: "fallback", stopLoading: true };
-    }
-    if (!state.sceneReady && event.type === "scene_ready") {
-      return event.canHandover
-        ? { state: { ...state, render: "webgl", sceneReady: true }, emit: "webgl", stopLoading: false }
-        : { state: { ...state, sceneReady: true }, emit: null, stopLoading: false };
-    }
-    if (state.sceneReady && event.type === "handover_allowed") return { state: { ...state, render: "webgl" }, emit: "webgl", stopLoading: false };
-    return stay;
-  }
-  if (state.render === "webgl" && event.type === "fail") return { state: { ...state, render: "fallback" }, emit: "fallback", stopLoading: false };
-  return stay;
-}
-
-/** stage 가 idle 이고 게이지가 0 이며 누르고 있지 않을 때만 참이다. */
-export function canHandover(s: { stage: DrawStage; gauge: number; holding: boolean }): boolean {
-  return s.stage === "idle" && s.gauge === 0 && !s.holding;
+  return { render: "pending", startedAt: null, firstFrameAt: null, frames: [], runningSince: null, frozen: false };
 }
 
 /** (n−1) / (마지막 − 처음) × 1000 이다. 두 개 미만이면 0 이다. */
@@ -124,13 +90,61 @@ export function meanFps(frameTimesMs: readonly number[]): number {
   return ((frameTimesMs.length - 1) / (last - first)) * 1000;
 }
 
-/** nowMs − windowMs 안의 시각만 본다. 창이 덜 찼으면 false 다. */
-export function isSlow(frameTimesMs: readonly number[], nowMs: number, windowMs: number, minFps: number): boolean {
-  const first = frameTimesMs[0];
-  if (first === undefined || nowMs - first < windowMs) return false;
-  const from = nowMs - windowMs;
-  const inWindow = frameTimesMs.filter((t) => t >= from && t <= nowMs);
+function fallBack(state: RenderState, reason: FallbackReason): RenderStepResult {
+  return { state: { ...state, render: "fallback", frames: [] }, emit: "fallback", fallback: reason };
+}
+
+function stay(state: RenderState): RenderStepResult {
+  return { state, emit: null, fallback: null };
+}
+
+function pendingStep(state: RenderState, input: RenderInput): RenderStepResult {
+  if (input.type === "ineligible") {
+    return state.startedAt === null ? { state: { ...state, render: "svg_only" }, emit: "svg_only", fallback: null } : stay(state);
+  }
+  if (input.type === "start") return state.startedAt === null ? stay({ ...state, startedAt: input.at }) : stay(state);
+  if (state.startedAt === null) return stay(state);
+  if (input.type === "fail") return fallBack(state, input.reason);
+  if (input.type === "draw_confirmed") return fallBack(state, "timeout");
+
+  const at = input.type === "frame" || input.type === "tick" ? input.at : null;
+  if (at === null) return stay(state);
+  if (state.firstFrameAt === null) {
+    if (at - state.startedAt > RENDER_LIMITS.loadTimeoutMs) return fallBack(state, "timeout");
+    if (input.type === "tick") return stay(state);
+    return stay({ ...state, firstFrameAt: at, frames: [at] });
+  }
+
+  const frames = input.type === "frame" ? [...state.frames, at] : state.frames;
+  if (at - state.firstFrameAt < RENDER_LIMITS.warmupMs) return stay({ ...state, frames });
+  // 준비 구간이 끝났다. 프레임이 멈췄으면 마지막 프레임 대신 지금 시각까지로 잰다.
+  const measured = input.type === "tick" ? [...frames, at] : frames;
+  const fps = input.type === "tick" ? (frames.length / (at - state.firstFrameAt)) * 1000 : meanFps(measured);
+  if (fps < RENDER_LIMITS.warmupFps - 1e-9) return fallBack(state, "low_fps");
+  return { state: { ...state, render: "webgl", frames: [at], runningSince: at }, emit: "webgl", fallback: null };
+}
+
+function runningStep(state: RenderState, input: RenderInput): RenderStepResult {
+  if (input.type === "fail") return fallBack(state, input.reason);
+  if (input.type !== "frame") return stay(state);
+  const at = input.at;
+  const last = state.frames[state.frames.length - 1];
+  if (last !== undefined && at - last > RESUME_GAP_MS) return stay({ ...state, frames: [at], runningSince: at });
+  const from = at - RENDER_LIMITS.runningWindowMs;
+  const frames = [...state.frames.filter((t) => t >= from), at];
+  const since = state.runningSince ?? at;
+  if (at - since < RENDER_LIMITS.runningWindowMs) return stay({ ...state, frames });
   // 창 안 프레임 간격 수를 창 길이로 나눈 값이다. 하한 그대로는 느리지 않다.
-  const fps = (Math.max(inWindow.length - 1, 0) / windowMs) * 1000;
-  return fps < minFps - 1e-9;
+  const fps = ((frames.length - 1) / RENDER_LIMITS.runningWindowMs) * 1000;
+  if (fps < RENDER_LIMITS.runningFps - 1e-9) return fallBack(state, "low_fps");
+  return stay({ ...state, frames });
+}
+
+/** 판 상태를 한 걸음 옮긴다. fallback·svg_only 는 끝 상태라 어떤 입력에도 그대로다. */
+export function renderStep(state: RenderState, input: RenderInput): RenderStepResult {
+  if (state.frozen) return stay(state);
+  if (input.type === "freeze") return stay({ ...state, frozen: true });
+  if (state.render === "pending") return pendingStep(state, input);
+  if (state.render === "webgl") return runningStep(state, input);
+  return stay(state);
 }

@@ -17,12 +17,16 @@ import type { SubtypeCode } from "@/server/result-view/subtypes";
 import type { MatchShareMethod, MatchShareState } from "@/components/ShareBar";
 import type { InviteRole } from "@/server/invite/invite-role";
 // 이 줄만 값 import 다. grades.ts 는 다른 모듈을 import 하지 않는 상수 파일이라 번들에 끌려오는 것이 없다.
-import { OMIKUJI_GRADES, OMIKUJI_VISITS } from "@/server/omikuji/grades";
-import type { OmikujiGrade, OmikujiInput, OmikujiVisit } from "@/server/omikuji/grades";
+import { OMIKUJI_GRADES, OMIKUJI_SLIP_GRADE_VALUES, OMIKUJI_VISITS } from "@/server/omikuji/grades";
+import type { OmikujiAnyGrade, OmikujiInput, OmikujiSlipGradeValue, OmikujiVisit } from "@/server/omikuji/grades";
 import type { TypeCtaPosition } from "@/server/type-pages/ux-key";
+// 판 이름 셋(webgl·fallback·svg_only)이다(ADR-0069 2.7). render-variant 는 다른 모듈을 끌어오지 않는 순수 파일이다.
 import { OMIKUJI_RENDERS, type OmikujiRender } from "@/components/omikuji/render-variant";
 
 export type CheckoutProduct = "luck-deep" | "match-deep";
+
+/** 결과·공유 화면 이벤트(저장·공유·본편 길·공유 페이지)가 받는 등급이다. 옛 일곱 단계 기록과 쪽지 열 등급을 함께 받는다. */
+const OMIKUJI_RESULT_GRADES: readonly string[] = [...OMIKUJI_GRADES, ...OMIKUJI_SLIP_GRADE_VALUES];
 
 type InviteRoleValue = InviteRole;
 type MatchShareStateValue = MatchShareState;
@@ -54,12 +58,13 @@ export interface AnalyticsEventParamMap {
   reward_ad_start: { product: RewardProduct; surface: RewardSurface; locale: RewardLocale };
   reward_ad_granted: { product: CheckoutProduct; locale: RewardLocale };
   reward_ad_unavailable: { product: CheckoutProduct; locale: RewardLocale; reason: RewardUnavailableReason };
-  omikuji_draw: { grade: OmikujiGrade; draw_index: "1" | "2" | "3"; input: OmikujiInput; visit: OmikujiVisit; render: OmikujiRender };
-  omikuji_share_view: { grade: OmikujiGrade };
-  omikuji_share: { grade: OmikujiGrade; method: "image" | "link" | "native" };
-  omikuji_saju_cta_view: { grade: OmikujiGrade };
-  omikuji_saju_cta_click: { grade: OmikujiGrade };
-  omikuji_shared_view: { grade: OmikujiGrade };
+  // 새로 뽑으면 늘 쪽지 열 등급이다. 허용 값 표도 열 등급만 둔다(ADR-0069 2.7).
+  omikuji_draw: { grade: OmikujiSlipGradeValue; draw_index: "1" | "2" | "3"; input: OmikujiInput; visit: OmikujiVisit; render: OmikujiRender };
+  omikuji_share_view: { grade: OmikujiAnyGrade };
+  omikuji_share: { grade: OmikujiAnyGrade; method: "image" | "link" | "native" };
+  omikuji_saju_cta_view: { grade: OmikujiAnyGrade };
+  omikuji_saju_cta_click: { grade: OmikujiAnyGrade };
+  omikuji_shared_view: { grade: OmikujiAnyGrade };
   // 한국어 첫 화면의 뽑기 입구를 눌렀다(ADR-0055 2.2). 자리 값은 home 하나뿐이다.
   omikuji_entry_click: { placement: "home" };
   // 출생 정보 입력을 시작한 사실만 보낸다. 매개변수는 없다. 보내는 코드는 뒤 task 가 둔다.
@@ -68,6 +73,8 @@ export interface AnalyticsEventParamMap {
   page_view: { page_location: string };
   // 뽑기 화면 산통을 어느 판으로 그렸는지 알린다(ADR-0057 2.3). 허용 값 표는 TASK-1 이 더한다. 그전까지는 거르기가 막아 보내지 않는다.
   omikuji_render: { render: OmikujiRender };
+  // 상자 장면이 SVG 로 물러섰다(ADR-0069 6절). 매개변수는 없다. 보내는 코드는 뒤 task 가 둔다.
+  omikuji_fallback: Record<string, never>;
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventParamMap;
@@ -102,6 +109,7 @@ export const ANALYTICS_EVENT_PARAMS = {
   calc_start: [],
   page_view: ["page_location"],
   omikuji_render: ["render"],
+  omikuji_fallback: [],
 } as const satisfies Readonly<Record<AnalyticsEventName, readonly string[]>>;
 
 export const ANALYTICS_PARAM_VALUES = {
@@ -130,12 +138,12 @@ export const ANALYTICS_EVENT_PARAM_VALUES: Readonly<
   reward_ad_start: { product: ["luck-deep", "match-deep"], surface: ["result_card", "detail"], locale: ["ko", "en"] },
   reward_ad_granted: { product: ["luck-deep", "match-deep"], locale: ["ko", "en"] },
   reward_ad_unavailable: { product: ["luck-deep", "match-deep"], locale: ["ko", "en"], reason: ["no_fill", "unsupported", "no_consent"] },
-  omikuji_draw: { grade: OMIKUJI_GRADES, draw_index: ["1", "2", "3"], input: ["shake", "alt"], visit: OMIKUJI_VISITS, render: OMIKUJI_RENDERS },
-  omikuji_share_view: { grade: OMIKUJI_GRADES },
-  omikuji_share: { grade: OMIKUJI_GRADES, method: ["image", "link", "native"] },
-  omikuji_saju_cta_view: { grade: OMIKUJI_GRADES },
-  omikuji_saju_cta_click: { grade: OMIKUJI_GRADES },
-  omikuji_shared_view: { grade: OMIKUJI_GRADES },
+  omikuji_draw: { grade: OMIKUJI_SLIP_GRADE_VALUES, draw_index: ["1", "2", "3"], input: ["shake", "alt"], visit: OMIKUJI_VISITS, render: OMIKUJI_RENDERS },
+  omikuji_share_view: { grade: OMIKUJI_RESULT_GRADES },
+  omikuji_share: { grade: OMIKUJI_RESULT_GRADES, method: ["image", "link", "native"] },
+  omikuji_saju_cta_view: { grade: OMIKUJI_RESULT_GRADES },
+  omikuji_saju_cta_click: { grade: OMIKUJI_RESULT_GRADES },
+  omikuji_shared_view: { grade: OMIKUJI_RESULT_GRADES },
   omikuji_entry_click: { placement: ["home"] },
   omikuji_render: { render: OMIKUJI_RENDERS },
 };

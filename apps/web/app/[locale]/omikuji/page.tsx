@@ -60,14 +60,14 @@ export default async function OmikujiPage({ params }: Params): Promise<JSX.Eleme
   const ld = webPageJsonLdBlock(findPublicPage("omikuji"), "ko", COPY.intro);
 
   return (
-    <main data-calm="true" className="mx-auto w-full max-w-md px-6 pt-14 sm:px-8 sm:pt-20">
+    <main data-calm="true" className="mx-auto w-full max-w-[40rem] px-6 pt-14 sm:px-8 sm:pt-20">
       <OmikujiServiceNameLine />
       <OmikujiPageViewTracker />
       {ld && <JsonLdScript json={ld} />}
       <h1 data-ux-key={`${UX}page_title`} className={`${CALM_WRAP} font-display text-3xl font-bold`}>
         {COPY.title}
       </h1>
-      <p className={`mt-3 ${CALM_WRAP} text-base leading-relaxed text-[var(--color-muted)]`}>{COPY.intro}</p>
+      <p className={`mt-3 ${CALM_WRAP} text-base leading-relaxed text-[var(--color-muted)]`}>{COPY.lead}</p>
       <div className="mt-6">
         <OmikujiDrawPanelKo remaining={remaining} lastResultPath={remaining === 0 ? omikujiResultPath(today, 3) : null} />
       </div>

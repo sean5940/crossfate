@@ -5,8 +5,18 @@ import type { DrawStore } from "../draw-store";
 import { OMIKUJI_DAILY_LIMIT } from "../grades";
 import { drawResponse, handleDrawRequest, parseDrawRequest } from "../handle-draw";
 import { createMemoryDrawStore } from "../memory-draw-store";
-import { createSeededRandom, drawOutcome } from "../random";
+import { drawSlipOutcome } from "../draw";
+import type { RandomSource } from "../random";
 import { DRAW_TOKEN_COOKIE } from "../token";
+
+/**
+ * 주어진 값을 차례로 되풀이해 내는 난수다. 운영 소스 디렉토리에 시드 난수 이름을 두지 않으려고(ADR-0069 2.3)
+ * 시험 지원의 시드 난수 대신 이 파일에서 쓴다. 값은 모두 2^32 미만이라 `uniformInt` 가 버리지 않는다.
+ */
+function cyclingRandom(...values: number[]): RandomSource {
+  let i = 0;
+  return () => values[i++ % values.length] ?? 0;
+}
 
 const TOKEN_A = "a".repeat(32);
 const NOW = new Date("2026-12-01T01:00:00.000Z");
@@ -164,22 +174,39 @@ describe("handleDrawRequest 발급 결과", () => {
     expect(again.body).toMatchObject({ status: "issued", drawIndex: 1, remaining: 1, replay: true, visit: "first" });
   });
 
-  it("단계와 글은 본문과 상관없이 난수만으로 정해지고 응답에는 싣지 않는다", async () => {
+  it("쪽지 등급·막대·시조는 본문과 상관없이 난수만으로 정해지고 응답에는 막대 번호만 싣는다", async () => {
     const store = createMemoryDrawStore();
-    const extra = { requestKey: rk(1), grade: "daeun", verseNo: 0 };
+    const extra = { requestKey: rk(1), grade: "daeun", verseNo: 0, stickNo: 1 };
+    const values = [2_718_281_828, 314_159_265, 1_414_213_562];
 
-    const result = await handleDrawRequest(req({ body: extra }), { store, clock, random: createSeededRandom(99) });
+    const result = await handleDrawRequest(req({ body: extra, cookie: cookieHeader(TOKEN_A) }), {
+      store,
+      clock,
+      random: cyclingRandom(...values),
+    });
 
-    const expected = drawOutcome(createSeededRandom(99));
-    expect((await store.listDrawRows()).map((row) => [row.grade, row.verseNo])).toEqual([[expected.grade, expected.verseNo]]);
-    expect(Object.keys(result.body).sort()).toEqual(["drawIndex", "kstDay", "remaining", "replay", "resultPath", "status", "visit"]);
+    const expected = drawSlipOutcome(cyclingRandom(...values));
+    const slip = await store.findSlipByDay(TOKEN_A, DAY, 1);
+    expect([slip?.grade, slip?.stickNo, slip?.poemNo]).toEqual([expected.grade, expected.stickNo, expected.poemNo]);
+    expect(await store.listDrawRows()).toEqual([]);
+    expect(Object.keys(result.body).sort()).toEqual([
+      "drawIndex",
+      "kstDay",
+      "remaining",
+      "replay",
+      "resultPath",
+      "status",
+      "stickNo",
+      "visit",
+    ]);
+    expect(result.body).toMatchObject({ stickNo: expected.stickNo });
   });
 });
 
 describe("handleDrawRequest 저장소 실패", () => {
   it("발급이 던지면 500 이고 쿠키가 없다", async () => {
     const store = createMemoryDrawStore();
-    store.failNext("issueDraw");
+    store.failNext("issueSlip");
 
     const result = await handleDrawRequest(req(), { store, clock });
 
@@ -242,10 +269,11 @@ describe("발급 등급 머리글", () => {
     const store = createMemoryDrawStore();
     const cookie = cookieHeader(TOKEN_A);
 
-    const first = drawResponse(await handleDrawRequest(req({ body: { requestKey: rk(1) }, cookie }), { store, clock, random: createSeededRandom(7) }));
-    const again = drawResponse(await handleDrawRequest(req({ body: { requestKey: rk(1) }, cookie }), { store, clock, random: createSeededRandom(8) }));
+    const first = drawResponse(await handleDrawRequest(req({ body: { requestKey: rk(1) }, cookie }), { store, clock, random: cyclingRandom(123_456_789, 42) }));
+    const again = drawResponse(await handleDrawRequest(req({ body: { requestKey: rk(1) }, cookie }), { store, clock, random: cyclingRandom(4_000_000_000, 7) }));
 
-    const stored = (await store.listDrawRows())[0]?.grade;
+    const stored = (await store.findSlipByDay(TOKEN_A, DAY, 1))?.grade;
+    expect(stored).toBeDefined();
     expect([first.headers.get("x-omikuji-grade"), again.headers.get("x-omikuji-grade")]).toEqual([stored, stored]);
   });
 

@@ -17,7 +17,8 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 import { OMIKUJI_SOUND_MAX_MS, type SoundCue } from "../../components/omikuji/sound.ts";
-import { createSeededRandom, type RandomSource } from "../../server/omikuji/random.ts";
+import type { RandomSource } from "../../server/omikuji/random.ts";
+import { createSeededRandom } from "../../test-support/seeded-random.ts";
 import { runAsEntry } from "../ops/ops-cli.ts";
 import type { OpsResult } from "../ops/ops-cli.ts";
 

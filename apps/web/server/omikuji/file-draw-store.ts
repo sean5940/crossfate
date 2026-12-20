@@ -11,7 +11,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { SHARE_ID_MAX_ATTEMPTS, ShareIdConflictError, type DrawRecord, type DrawStore } from "./draw-store";
+import { SHARE_ID_MAX_ATTEMPTS, ShareIdConflictError, type DrawRecord, type DrawStore, type SlipRecord } from "./draw-store";
 import { OMIKUJI_DAILY_LIMIT, type OmikujiDrawIndex } from "./grades";
 import { SHARE_ID_PATTERN, newShareId } from "./share-id";
 import type { DrawKey } from "./visit";
@@ -33,29 +33,66 @@ const toRecord = (row: StoredDraw): DrawRecord => ({ ...row, issuedAt: new Date(
 export function createFileDrawStore(dir: string): DrawStore {
   const file = path.join(/*turbopackIgnore: true*/ dir, DRAW_FILE_NAME);
 
-  function loadFile(): { draws: StoredDraw[]; shares: StoredShare[] } {
+  function loadFile(): { draws: StoredDraw[]; shares: StoredShare[]; slips: SlipRecord[] } {
     try {
       const parsed: unknown = JSON.parse(readFileSync(/*turbopackIgnore: true*/ file, "utf8"));
-      const { draws, shares } = (parsed ?? {}) as { draws?: unknown; shares?: unknown };
+      const { draws, shares, slips } = (parsed ?? {}) as { draws?: unknown; shares?: unknown; slips?: unknown };
       return {
         draws: Array.isArray(draws) ? (draws as StoredDraw[]) : [],
         shares: Array.isArray(shares) ? (shares as StoredShare[]) : [],
+        slips: Array.isArray(slips) ? (slips as SlipRecord[]) : [],
       };
     } catch {
-      return { draws: [], shares: [] };
+      return { draws: [], shares: [], slips: [] };
     }
   }
 
   const load = (): StoredDraw[] => loadFile().draws;
 
-  function save(draws: readonly StoredDraw[], shares: readonly StoredShare[]): void {
+  /** 쪽지 행을 건드리지 않는 옛 쓰기는 `slips` 를 넘기지 않는다. 그때는 파일의 쪽지 행을 그대로 둔다. */
+  function save(draws: readonly StoredDraw[], shares: readonly StoredShare[], slips: readonly SlipRecord[] = loadFile().slips): void {
     mkdirSync(/*turbopackIgnore: true*/ dir, { recursive: true });
     const temp = `${file}.${crypto.randomUUID()}.tmp`;
-    writeFileSync(/*turbopackIgnore: true*/ temp, JSON.stringify({ draws, shares }, null, 2), "utf8");
+    writeFileSync(/*turbopackIgnore: true*/ temp, JSON.stringify({ draws, shares, slips }, null, 2), "utf8");
     renameSync(/*turbopackIgnore: true*/ temp, /*turbopackIgnore: true*/ file);
   }
 
+  const slipsOfDay = (slips: readonly SlipRecord[], token: string, kstDay: string): SlipRecord[] =>
+    slips.filter((slip) => slip.drawToken === token && slip.kstDay === kstDay);
+
   return {
+    issueSlip: async (input) => {
+      const { draws, shares, slips } = loadFile();
+      const earlier = slips.find((slip) => slip.drawToken === input.drawToken && slip.requestKey === input.requestKey);
+      if (earlier !== undefined) return earlier;
+      const used =
+        draws.filter((row) => row.token === input.drawToken && row.kstDay === input.kstDay).length +
+        slipsOfDay(slips, input.drawToken, input.kstDay).length;
+      if (used >= OMIKUJI_DAILY_LIMIT) return { status: "exhausted" };
+      const record: SlipRecord = {
+        grade: input.outcome.grade,
+        stickNo: input.outcome.stickNo,
+        poemNo: input.outcome.poemNo,
+        artNo: input.outcome.artNo,
+        itemLines: [...input.outcome.itemLines],
+        drawId: crypto.randomUUID(),
+        requestKey: input.requestKey,
+        drawToken: input.drawToken,
+        kstDay: input.kstDay,
+        drawIndex: (used + 1) as OmikujiDrawIndex,
+        issuedAt: input.issuedAt,
+      };
+      save(draws, shares, [...slips, record]);
+      return record;
+    },
+    findSlipByDay: async (token, kstDay, drawIndex) =>
+      slipsOfDay(loadFile().slips, token, kstDay).find((slip) => slip.drawIndex === drawIndex) ?? null,
+    findSlipByRequestKey: async (token, requestKey) =>
+      loadFile().slips.find((slip) => slip.drawToken === token && slip.requestKey === requestKey) ?? null,
+    findDrawByRequestKey: async (token, requestKey) => {
+      const found = load().find((row) => row.token === token && row.requestKey === requestKey);
+      return found === undefined ? null : toRecord(found);
+    },
     issueDraw: async (input) => {
       const { draws: rows, shares } = loadFile();
       const earlier = rows.find((row) => row.token === input.token && row.requestKey === input.requestKey);
@@ -81,12 +118,18 @@ export function createFileDrawStore(dir: string): DrawStore {
       return found === undefined ? null : toRecord(found);
     },
 
-    countDraws: async (token, kstDay) => load().filter((row) => row.token === token && row.kstDay === kstDay).length,
+    countDraws: async (token, kstDay) => {
+      const { draws, slips } = loadFile();
+      return draws.filter((row) => row.token === token && row.kstDay === kstDay).length + slipsOfDay(slips, token, kstDay).length;
+    },
 
-    listTokenDraws: async (token) =>
-      load()
-        .filter((row) => row.token === token)
-        .map((row): DrawKey => ({ kstDay: row.kstDay, drawIndex: row.drawIndex })),
+    listTokenDraws: async (token) => {
+      const { draws, slips } = loadFile();
+      return [
+        ...draws.filter((row) => row.token === token).map((row): DrawKey => ({ kstDay: row.kstDay, drawIndex: row.drawIndex })),
+        ...slips.filter((slip) => slip.drawToken === token).map((slip): DrawKey => ({ kstDay: slip.kstDay, drawIndex: slip.drawIndex })),
+      ];
+    },
 
     ensureShareId: async (drawId, newId = newShareId) => {
       const { draws, shares } = loadFile();
@@ -103,9 +146,12 @@ export function createFileDrawStore(dir: string): DrawStore {
 
     findByShareId: async (shareId) => {
       if (!SHARE_ID_PATTERN.test(shareId)) return null;
-      const { draws, shares } = loadFile();
+      const { draws, shares, slips } = loadFile();
       const share = shares.find((row) => row.shareId === shareId);
-      const found = share === undefined ? undefined : draws.find((row) => row.drawId === share.drawId);
+      if (share === undefined) return null;
+      const slip = slips.find((row) => row.drawId === share.drawId);
+      if (slip !== undefined) return slip;
+      const found = draws.find((row) => row.drawId === share.drawId);
       return found === undefined ? null : toRecord(found);
     },
 
@@ -113,14 +159,17 @@ export function createFileDrawStore(dir: string): DrawStore {
       loadFile().shares.map((share) => ({ ...share, createdAt: new Date(share.createdAt) })),
 
     purgeIssuedBefore: async (cutoff) => {
-      const { draws: rows, shares } = loadFile();
+      const { draws: rows, shares, slips } = loadFile();
       const kept = rows.filter((row) => new Date(row.issuedAt).getTime() >= cutoff.getTime());
-      if (kept.length !== rows.length) {
-        const keptIds = new Set(kept.map((row) => row.drawId));
-        const purgedIds = new Set(rows.filter((row) => !keptIds.has(row.drawId)).map((row) => row.drawId));
-        save(kept, shares.filter((share) => !purgedIds.has(share.drawId)));
+      const keptSlips = slips.filter((slip) => Date.parse(slip.issuedAt) >= cutoff.getTime());
+      const purgedIds = new Set([
+        ...rows.filter((row) => !kept.includes(row)).map((row) => row.drawId),
+        ...slips.filter((slip) => !keptSlips.includes(slip)).map((slip) => slip.drawId),
+      ]);
+      if (purgedIds.size > 0) {
+        save(kept, shares.filter((share) => !purgedIds.has(share.drawId)), keptSlips);
       }
-      return rows.length - kept.length;
+      return rows.length - kept.length + slips.length - keptSlips.length;
     },
 
     listDrawRows: async () => load().map(toRecord),

@@ -25,7 +25,9 @@ export function checkoutPayReducer(state: CheckoutPayState, event: CheckoutPayEv
     case "starting":
       if (event.type === "started") return { phase: "window_open" };
       if (event.type === "start_rejected") {
-        return event.code === "sale_unavailable" ? { phase: "unavailable" } : { phase: "failed" };
+        return event.code === "sale_unavailable" || event.code === "free_open"
+          ? { phase: "unavailable" }
+          : { phase: "failed" };
       }
       return state;
     case "window_open":

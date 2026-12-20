@@ -16,7 +16,7 @@
  */
 
 import { cleanup, fireEvent, render } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { installResizeObserverStub, resetResizeObserverStub } from "./support/consent-render";
 import {
@@ -37,6 +37,9 @@ import {
   resetLocationRecorder,
   viewEventCount,
 } from "./support/shared";
+
+// 무료 열기(ADR-0069 2.8)를 끈 갈래로 범위를 줄인다. 켠 갈래는 epic-20261220 TC-019·020 이 본다.
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 
 afterEach(cleanup);
 afterEach(() => {

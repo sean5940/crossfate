@@ -15,7 +15,7 @@ import { cleanup, fireEvent } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { OMIKUJI_SOUND_SRC, SOUND_PREF_KEY } from "@/components/omikuji/sound";
-import { createSeededRandom } from "@/server/omikuji/random";
+import { createSeededRandom } from "@/test-support/seeded-random";
 import { HOLD_ADVANCE_MS, stubAudio } from "@/test-support/omikuji";
 
 import { SOUND_OPEN, SOUND_PREF, SOUND_SHAKE, k4, o3 } from "./support/constants";

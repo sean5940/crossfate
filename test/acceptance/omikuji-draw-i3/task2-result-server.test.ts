@@ -16,7 +16,8 @@ import type { ReactElement } from "react";
 
 import { OMIKUJI_RESULT_COPY_KO } from "@/components/omikuji/copy";
 import { REQUEST_KEY_PATTERN, handleDrawRequest } from "@/server/omikuji/handle-draw";
-import { createSeededRandom, type RandomSource } from "@/server/omikuji/random";
+import type { RandomSource } from "@/server/omikuji/random";
+import { createSeededRandom } from "@/test-support/seeded-random";
 import { verseFor } from "@/server/omikuji/verses";
 
 import { React, ReactDOMServer } from "../../../integration_test/acceptance/open-to-unlock/support/web-modules";

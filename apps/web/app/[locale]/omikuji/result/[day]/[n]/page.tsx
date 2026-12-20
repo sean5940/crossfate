@@ -14,9 +14,10 @@ import type { JSX } from "react";
 
 import { OmikujiResult } from "@/components/omikuji/OmikujiResult";
 import { OmikujiResultNotFound } from "@/components/omikuji/OmikujiResultNotFound";
+import { OmikujiSlipResult } from "@/components/omikuji/OmikujiSlipResult";
 import { birthInputPath } from "@/server/guides/guide-routing";
 import { OMIKUJI_RESULT_ROBOTS, omikujiPath, omikujiShareUrl, parseResultParams } from "@/server/omikuji/paths";
-import { loadResultView, type OmikujiPageDeps } from "@/server/omikuji/result-view";
+import { loadResultView, loadSlipResultView, type OmikujiPageDeps } from "@/server/omikuji/result-view";
 import { DRAW_TOKEN_COOKIE, readDrawToken } from "@/server/omikuji/token";
 import { getSiteOrigin } from "@/server/seo/site-origin";
 
@@ -41,9 +42,26 @@ export async function resolveOmikujiResultPage(
   const parsed = parseResultParams(params.day, params.n);
   if (parsed === null) return notFoundOutcome;
   const token = readDrawToken(await cookieHeaderOf(deps));
+  // 사이트 주소는 기록을 찾은 뒤에만 읽는다. 찾을 수 없음 길은 주소 설정 없이도 404 로 끝나야 한다.
+  const originOf = (): string => deps?.siteOrigin ?? getSiteOrigin();
+  // 쪽지 판(새 표) 기록을 먼저 본다. 없으면 옛 판 길을 그대로 탄다(ADR-0069 2.6).
+  const slip = await loadSlipResultView(token, parsed.kstDay, parsed.drawIndex, deps);
+  if (slip !== null) {
+    return {
+      kind: "found",
+      element: (
+        <OmikujiSlipResult
+          view={slip}
+          shareUrl={omikujiShareUrl(originOf(), slip.shareId)}
+          sajuHref={birthInputPath("ko")}
+          redrawHref={omikujiPath()}
+        />
+      ),
+    };
+  }
   const view = await loadResultView(token, parsed.kstDay, parsed.drawIndex, deps);
   if (view === null) return notFoundOutcome;
-  const shareUrl = omikujiShareUrl(deps?.siteOrigin ?? getSiteOrigin(), view.shareId);
+  const shareUrl = omikujiShareUrl(originOf(), view.shareId);
   return {
     kind: "found",
     element: <OmikujiResult view={view} shareUrl={shareUrl} sajuHref={birthInputPath("ko")} redrawHref={omikujiPath()} />,

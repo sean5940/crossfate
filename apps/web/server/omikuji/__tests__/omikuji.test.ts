@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 
-import { OMIKUJI_DRAW_COPY_KO, OMIKUJI_RESULT_COPY_KO } from "@/components/omikuji/copy";
+import { OMIKUJI_DRAW_COPY_KO, OMIKUJI_RESULT_COPY_KO, stickNumberLabel } from "@/components/omikuji/copy";
 import { FRESH_DRAW_KEY } from "@/components/omikuji/draw-client";
 import {
   HOLD_DURATION_MS,
@@ -32,7 +32,7 @@ import {
 import { OMIKUJI_DRAWS_ENDPOINT, REQUEST_KEY_PATTERN } from "../handle-draw";
 import { createMemoryDrawStore } from "../memory-draw-store";
 import { displayShareUrl, omikujiShareUrl, parseResultParams } from "../paths";
-import { createSeededRandom, uniformInt, type RandomSource } from "../random";
+import { uniformInt, type RandomSource } from "../random";
 import { inkArtSrc } from "../result-view";
 import { drawTokenCookieString, newDrawToken, readDrawToken } from "../token";
 import {
@@ -182,28 +182,7 @@ describe("고른 정수 뽑기", () => {
   });
 });
 
-describe("시드 난수", () => {
-  it("시드 1 의 첫 값은 xorshift32(13·17·5) 손 계산 값 270369 다", () => {
-    expect(createSeededRandom(1)()).toBe(270369);
-  });
-
-  it("같은 시드로 만든 두 난수는 같은 열을 낸다", () => {
-    const a = createSeededRandom(42);
-    const b = createSeededRandom(42);
-    const first = Array.from({ length: 20 }, () => a());
-    expect(Array.from({ length: 20 }, () => b())).toEqual(first);
-    expect(new Set(first).size).toBeGreaterThan(1);
-  });
-
-  it("시드 0 을 포함해 내는 값은 모두 0 이상 2^32 미만 정수다", () => {
-    for (const seed of [0, 1, 2 ** 32 - 1]) {
-      const random = createSeededRandom(seed);
-      const values = Array.from({ length: 200 }, () => random());
-      expect(values.filter((v) => !Number.isInteger(v) || v < 0 || v >= 2 ** 32)).toEqual([]);
-      expect(new Set(values).size).toBeGreaterThan(1);
-    }
-  });
-});
+// 시드 난수 시험은 시드 난수와 함께 `apps/web/test-support/__tests__/seeded-random.test.ts` 로 옮겼다(ADR-0069 2.3).
 
 const TOKEN_B = "fedcba9876543210fedcba9876543210";
 const DAY = "2026-11-15";
@@ -303,6 +282,8 @@ describe("두 화면 고정 문구", () => {
   it("뽑기 화면 문구 칸이 화면 명세 표와 글자까지 같다", () => {
     const { remaining, ...fixed } = OMIKUJI_DRAW_COPY_KO;
     void remaining;
+    // 번호 표시는 「第 17 番」 꼴이다(UX-epic-20261220-01).
+    expect(stickNumberLabel(17)).toBe("\u7b2c 17 \u756a");
     expect(fixed).toEqual({
       title: "흔들어 뽑는 오늘의 운세",
       intro:
@@ -323,6 +304,12 @@ describe("두 화면 고정 문구", () => {
       retry: "다시 시도",
       exhausted: "오늘 뽑기 세 번을 모두 썼어요. 다음 뽑기는 한국 시간 내일 0시부터 할 수 있어요.",
       lastResultLink: "오늘 마지막 결과 다시 보기",
+      // 상자 판(UX-epic-20261220-01) 표에서 옮겼다.
+      lead: "하루 세 번, 오미쿠지 상자를 흔들어 대길부터 대흉까지 열 등급 가운데 하나를 뽑아요. 결과는 등급 그림과 시조 한 수, 소원부터 건강까지 여덟 항목 풀이로 보여 드려요.",
+      soundNote: "막대가 나올 때 딸깍, 번호가 보일 때 열리는 소리가 나요.",
+      entertainmentNote: "재미로 보는 운세예요. 중요한 결정은 스스로 판단해 주세요.",
+      boxAlt: "황동 마개를 씌운 육각 나무 오미쿠지 상자",
+      boxLabel: "운세",
     });
   });
 
