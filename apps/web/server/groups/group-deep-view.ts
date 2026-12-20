@@ -9,6 +9,7 @@
 import { loadGroupDeepBody } from "@/server/fortune-calendar/deep-content";
 import { kstYear } from "@/server/fortune-calendar/kst-period";
 import type { PersonSource } from "@/server/fortune-calendar/person-source";
+import { isFreeOpen } from "@/server/paid-sale/free-open";
 import { getPurchaseStore } from "@/server/purchases/purchase-store";
 import type { PurchaseRecord, PurchaseStore } from "@/server/purchases/purchase-store";
 
@@ -68,12 +69,23 @@ export async function getGroupDeepView(
   deps?: GroupDeepViewDeps,
 ): Promise<GroupDeepView | null> {
   const { groupId, viewerResultId, now, peerCount } = input;
+  const year = kstYear(now);
+  // 무료 열기(ADR-0069 2.8)면 구매 행을 보지 않고 축 부분과 지금 해 요령을 모두 연다. 혼자면 자리를 그리지 않는다.
+  if (isFreeOpen()) {
+    if (peerCount === 0) return null;
+    const axes = await groupAxisMembers(
+      { groupId, viewerResultId },
+      deps === undefined ? undefined : { groups: deps.groups, persons: deps.persons },
+    );
+    const body = await loadGroupDeepBody({ groupId, viewerResultId, year });
+    const tips = body.members.map((member) => ({ memberNo: member.memberNo, workTip: member.workTip }));
+    return { kind: "axes_open", axes, current: { kind: "opened", year, tips } };
+  }
   const purchases = deps?.purchases ?? getPurchaseStore();
   const bought = await listBoughtRows(purchases, groupId, viewerResultId);
 
   if (peerCount === 0) return bought.length > 0 ? { kind: "all_left" } : null;
 
-  const year = kstYear(now);
   if (!bought.some((row) => row.openedAt !== null)) {
     const thisYear = bought.some((row) => row.periodKey === String(year));
     return thisYear
@@ -94,6 +106,12 @@ export async function getGroupTipsView(
   deps?: GroupDeepViewDeps,
 ): Promise<GroupTipsView | { kind: "all_left" } | null> {
   const { groupId, viewerResultId, year, peerCount, axesOpen } = input;
+  // 무료 열기면 산 해가 아니어도 그해 요령을 연다.
+  if (isFreeOpen()) {
+    if (peerCount === 0) return { kind: "all_left" };
+    const body = await loadGroupDeepBody({ groupId, viewerResultId, year });
+    return { kind: "opened", year, tips: body.members.map((member) => ({ memberNo: member.memberNo, workTip: member.workTip })) };
+  }
   const purchases = deps?.purchases ?? getPurchaseStore();
   const bought = await listBoughtRows(purchases, groupId, viewerResultId);
 

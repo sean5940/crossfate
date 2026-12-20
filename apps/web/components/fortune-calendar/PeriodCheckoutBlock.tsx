@@ -11,6 +11,7 @@ import type React from "react";
 
 import { NOTICE_BOX_CLASS } from "@/components/open-step/notice-style";
 import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
+import { isFreeOpen } from "@/server/paid-sale/free-open";
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
 
 import type { PeriodCheckoutMessages } from "./messages";
@@ -34,6 +35,8 @@ export function PeriodCheckoutBlock({
   payButtonProps,
   children,
 }: PeriodCheckoutBlockProps) {
+  // 무료 열기 동안은 결제 구획을 그리지 않는다(ADR-0069 2.8).
+  if (isFreeOpen()) return null;
   const screen = checkoutScreenOf(product);
   return (
     <>

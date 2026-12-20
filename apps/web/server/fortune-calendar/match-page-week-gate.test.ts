@@ -11,6 +11,9 @@ import type { ReactElement } from "react";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+// 무료 열기 전의 유료 흐름을 본다(ADR-0069 2.8).
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
+
 import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
 import { YearMatchLine } from "@/components/fortune-calendar/YearMatchLine";
 import { LockedMatchBody, type LockedMatchBodyProps } from "@/components/match/LockedMatchBody";

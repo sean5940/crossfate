@@ -4,7 +4,10 @@ import { getPaymentWindowOpener } from "@/components/global-launch/payment-windo
 import type { PortOneCheckoutParams } from "@/server/payment/checkout-params";
 
 const requestPayment = vi.fn();
-vi.mock("@portone/browser-sdk/v2", () => ({ requestPayment: (request: unknown) => requestPayment(request) }));
+// 결제창 스크립트 불러오기(ADR-0069 2.8 뒤 npm 패키지 대신 쓰는 것)를 대신해 `requestPayment` 인자를 받는다.
+vi.mock("@/components/payment/portone-loader", () => ({
+  loadPortOne: async () => ({ requestPayment: (request: unknown) => requestPayment(request) }),
+}));
 
 const DOMESTIC: PortOneCheckoutParams = {
   storeId: "store-1",

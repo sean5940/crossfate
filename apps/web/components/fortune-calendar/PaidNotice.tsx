@@ -10,6 +10,7 @@
 import { useEffect } from "react";
 
 import { NOTICE_BOX_CLASS } from "@/components/open-step/notice-style";
+import { isFreeOpen } from "@/server/paid-sale/free-open";
 
 import { fcKeyAttr } from "./ux-key";
 
@@ -25,6 +26,9 @@ export function PaidNotice({ screen, text }: PaidNoticeProps) {
     url.searchParams.delete("paid");
     window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
   }, []);
+
+  // 무료 열기 동안은 결제 확인 문구를 그리지 않는다(ADR-0069 2.8).
+  if (isFreeOpen()) return null;
 
   return (
     <p className={`mt-4 ${NOTICE_BOX_CLASS}`} role="status" {...fcKeyAttr(screen, "paid_notice")}>

@@ -10,6 +10,7 @@ import { epicUxKey } from "@/components/checkout/ux-key";
 import { card } from "@/components/ui";
 import type { AppLocale } from "@/i18n/config";
 import checkoutDictionary from "@/i18n/epic-20261104-checkout.json";
+import { isFreeOpen } from "@/server/paid-sale/free-open";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
 export type GuideScreen = "03" | "07";
@@ -25,7 +26,9 @@ export interface PurchaseGuideCardProps {
   buttonLabel: string;
 }
 
-export function PurchaseGuideCard({ screen, href, name, intro, includes, priceLabel, buttonLabel }: PurchaseGuideCardProps): JSX.Element {
+export function PurchaseGuideCard({ screen, href, name, intro, includes, priceLabel, buttonLabel }: PurchaseGuideCardProps): JSX.Element | null {
+  // 무료 열기 동안은 구매 안내를 그리지 않는다(ADR-0069 2.8).
+  if (isFreeOpen()) return null;
   return (
     <section
       data-ux-key={epicUxKey(screen, "guide_card")}

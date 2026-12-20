@@ -10,7 +10,7 @@
  * 국내 판매(KG이니시스)는 이 에픽 전처럼 이름·국내 휴대폰·이메일 세 칸을 받고 셋을 결제창에 싣는다.
  * 해외 결제 스위치(OVERSEAS_SALES)가 꺼지면 한국 밖 접속은 결제 칸 대신 결제 불가 안내를 본다.
  *
- * 대체 머리는 en-paywall-pages.test.tsx 와 같다. 결제창 SDK(`@portone/browser-sdk/v2`)만 대신해 `requestPayment` 인자를 받는다.
+ * 대체 머리는 en-paywall-pages.test.tsx 와 같다. 결제창 스크립트 불러오기(`components/payment/portone-loader`)만 대신해 `requestPayment` 인자를 받는다.
  * 서버 액션 `unlockReport` 는 판매 갈래에 맞는 결제창 값을 돌려주는 대역이다.
  */
 
@@ -63,7 +63,9 @@ vi.mock("@/node_modules/next/server.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ...(await import(/* @vite-ignore */ `${ACCEPTANCE}global-launch/support/render.ts`)).nextServerConnection,
 }));
-vi.mock("@portone/browser-sdk/v2", () => ({ requestPayment }));
+vi.mock("@/components/payment/portone-loader", () => ({ loadPortOne: async () => ({ requestPayment }) }));
+// 무료 열기 전의 유료 흐름을 본다(ADR-0069 2.8).
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 
 vi.setConfig({ testTimeout: 120_000 });
 

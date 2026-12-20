@@ -7,6 +7,7 @@ import type { FormState } from "@/app/actions";
 import { periodCheckoutMinorNotice } from "@/components/checkout/minor-notice";
 import { CheckoutForm } from "@/components/premium/CheckoutForm";
 import { PERIOD_PRODUCT_PRICE, periodKeyOf } from "@/server/fortune-calendar/products";
+import { isFreeOpen } from "@/server/paid-sale/free-open";
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
 
 import { periodCheckoutMessagesKo } from "./messages";
@@ -22,6 +23,8 @@ export interface PeriodCheckoutSectionProps {
 }
 
 export function PeriodCheckoutSection({ product, subjectId, now, live, payerName, action }: PeriodCheckoutSectionProps) {
+  // 무료 열기 동안은 결제 구획을 그리지 않는다(ADR-0069 2.8).
+  if (isFreeOpen()) return null;
   const messages = periodCheckoutMessagesKo(product, periodKeyOf(product, now));
   return (
     <CheckoutForm

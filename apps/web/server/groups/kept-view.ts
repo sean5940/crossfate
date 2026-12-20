@@ -8,6 +8,7 @@ import { getOwnershipReader } from "@/server/fortune-calendar/ownership";
 import type { OwnershipReader } from "@/server/fortune-calendar/ownership";
 import { getPersonSource } from "@/server/fortune-calendar/person-source";
 import type { PersonSource } from "@/server/fortune-calendar/person-source";
+import { isFreeOpen } from "@/server/paid-sale/free-open";
 import { getPurchaseStore } from "@/server/purchases/purchase-store";
 import type { PurchaseStore } from "@/server/purchases/purchase-store";
 
@@ -59,10 +60,11 @@ export async function getKeptDeepPanels(
       if ((await persons.person(peer.peerResultId)) !== null) peers.push(peer);
     }
 
+    // 무료 열기(ADR-0069 2.8)면 열기 전 판도 굳힌 content 를 그대로 연다. 열어보기 요청을 보내지 않는다.
     const state: KeptPanelState =
       peers.length === 0
         ? { kind: "all_left" }
-        : purchase.openedAt === null
+        : purchase.openedAt === null && !isFreeOpen()
           ? { kind: "pre_open", toc: GROUP_DEEP_SECTION_TITLES }
           : { kind: "opened", members: peers.map((peer) => peer.content) };
 

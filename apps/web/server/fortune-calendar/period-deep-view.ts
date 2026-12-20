@@ -10,6 +10,7 @@
  * TASK-3 이 키를 넓힌다 (`server/purchases/file-purchase-store.ts:25-100`·`lib/db/file.ts:77`).
  */
 
+import { isFreeOpen } from "@/server/paid-sale/free-open";
 import { getPurchaseStore } from "@/server/purchases/purchase-store";
 import type { PeriodProduct, PurchaseRecord, PurchaseStore } from "@/server/purchases/purchase-store";
 
@@ -62,9 +63,18 @@ export async function resolvePeriodBody(
   return body;
 }
 
+/**
+ * 무료 열기(ADR-0069 2.8)면 구매 행을 보지 않고 지금 사전으로 본문을 만들어 연 판으로 낸다.
+ * 산 사람과 사지 않은 사람이 같은 본문을 보게 스냅숏도 읽지 않는다. 본문을 못 만들면 `not_bought` 이고 화면이 자리를 그리지 않는다.
+ */
 export async function getPeriodDeepView(input: PeriodDeepInput, deps?: PeriodDeepViewDeps): Promise<PeriodDeepView> {
-  const store = deps?.store ?? getPurchaseStore();
   const { product, subjectId, periodKey } = input;
+  if (isFreeOpen()) {
+    const body = await loadPeriodDeepBody(input);
+    if (body === null) return { kind: "not_bought", product, subjectId, periodKey, contents: deepOutline(product) };
+    return { kind: "opened", product, subjectId, periodKey, body };
+  }
+  const store = deps?.store ?? getPurchaseStore();
   const purchase = await store.findPeriodPurchase({ product, subjectId, periodKey });
 
   if (purchase === null || purchase.refundedAt !== null) {
