@@ -44,7 +44,7 @@ superseded-by: null
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 시드 난수 경로 | V5 충족 · 제품 코드 0 | 미사용(import 경로만 바꿈) | 해당 없음(시험 지원 경로 이동) | 테스트: 22개 파일 import 바꿈<br>주석 문체: 바꾼 주석 없음 |
-| 2 무료 열기 대역 | V4 부분 · integration `aic-gate-verify --only open-to-unlock·epic-20261104` green | 미사용 | 해당 없음(대역 추가) | 테스트: 195개 파일에 대역 두 줄<br>주석 문체: 한 줄 한국어 설명 |
+| 2 무료 열기 대역 | V4 부분 · integration `aic-gate-verify --only open-to-unlock·epic-20261104` green | 미사용 | 해당 없음(대역 추가) | 테스트: 195개 파일에 대역 두 줄(5번에서 둘을 되돌려 193개)<br>주석 문체: 한 줄 한국어 설명 |
 | 3 이벤트 허용 값 | V2 충족(`svg_control` 0건) · integration `--only epic-20261119·-i2·omikuji-draw-i5·-i6` green | 미사용 | 해당 없음 | 테스트: 네 파일 `ALLOWED_VALUES`<br>주석 문체: ADR 절을 단 한 줄 |
 | 4 three 장면 시험 지움 | V3 충족(기록 칸 시험 삭제 없음) · `--only three-js-bucket` green | 미사용 | 해당 없음(삭제) | 테스트: 15개 파일 삭제, `web-server.ts` 판 배정 인자 뺌 |
 | 5 동의 시험 되돌림 | 회귀 금지(분석 쿠키 동의) 유지 · `--only type-intro-pages-32·epic-20261102` green | 미사용 | red 확인: 대역을 넣은 판에서 type-intro-pages-32 TC-006 이 블롭 해시 차이로 실패 | 테스트: consent-banner·consent-withdraw 를 base 와 같게 되돌림 |
