@@ -8,4 +8,4 @@
 
 export const OMIKUJI_BOX_GLB_URL = "/omikuji/box/omikuji-box.glb";
 
-export const OMIKUJI_BOX_GLB_SHA256: string = "";
+export const OMIKUJI_BOX_GLB_SHA256: string = "557b41f285e6b50961d50e3cea9da1402ffe25087ad1df05b2ed3ab83b300453";
