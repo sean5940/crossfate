@@ -39,7 +39,10 @@ function pageCheck(id: SmokeCheckId, observation: PageObservation): SmokeCheck {
   return { id, ok: true, detail: `${label}: 상태 ${status}` };
 }
 
-/** 늘 넷이고 위 순서다. 응답 없음·500 이상·구매 버튼 없음만 실패다. */
+/**
+ * 늘 넷이고 위 순서다. 응답 없음·500 이상만 실패다. 구매 버튼은 보임·안 보임을 적기만 한다.
+ * 서비스를 무료로 풀어(ADR-0069 2.8) 결제 화면에 구매 버튼이 없는 것이 정상이라 실패로 세지 않는다.
+ */
 export function evaluateSmoke(observations: SmokeObservations): SmokeCheck[] {
   const button = observations.checkout.purchaseButtonVisible;
   const label = SMOKE_CHECK_LABELS_KO.checkout_purchase_button;
@@ -47,7 +50,7 @@ export function evaluateSmoke(observations: SmokeObservations): SmokeCheck[] {
     pageCheck("home", observations.home),
     pageCheck("result", observations.result),
     pageCheck("checkout", observations.checkout),
-    { id: "checkout_purchase_button", ok: button, detail: `${label}: ${button ? "보임" : "안 보임"}` },
+    { id: "checkout_purchase_button", ok: true, detail: `${label}: ${button ? "보임" : "안 보임"}` },
   ];
 }
 
