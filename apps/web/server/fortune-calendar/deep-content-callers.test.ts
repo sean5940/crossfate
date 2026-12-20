@@ -41,6 +41,8 @@ describe("기간 상세 본문 함수를 부르는 곳", () => {
       "server/fortune-calendar/deep-content.ts",
       "server/fortune-calendar/period-deep-view.ts",
       "server/fortune-calendar/open-period-deep.ts",
+      // 무료 공개(ADR-0069 2.8): 구매 단계 없이 결과 상세 자리에 올해 풀이를 펼치는 판정 파일
+      "server/paid-sale/free-open-report.ts",
     ];
     expect(files.filter((file) => !allowed.includes(file))).toEqual([]);
   });
