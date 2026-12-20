@@ -13,17 +13,22 @@
  *
  * 효과음 파일(ADR-0044 2.4): 플레이어를 만들 때는 받지 않는다. 켜짐이 저장돼 있으면 마운트 뒤, 아니면 켜는 누름에서 `prepare()` 로 받기 시작한다.
  * 꺼져 있으면 `prepare`·`unlock`·`play` 를 부르지 않는다. 발급 뒤 이동은 소리를 기다리지 않고 소리 실패를 화면에 알리지 않는다.
+ *
+ * 상자 판(ADR-0069 2.2·2.3): 확정 때 슬롯 판이 webgl 이면 SVG 단계 기계를 돌리지 않는다. 발급 응답이 온 순간을 t0 로 잡아
+ * 장면을 뒤집고(`playFlip`) 소리가 켜져 있으면 같은 시각표로 딸깍·열림을 Web Audio 에 한꺼번에 예약한다.
+ * 번호는 OPEN_AT_MS 뒤 첫 프레임에 그리고 같은 콜백에서 `omikuji:number-shown` 표지를 남긴 뒤 결과로 간다.
+ * AudioContext 는 「소리·진동 켜기」 누름(또는 켜진 채 누른 뽑기)에서 만든다. 결과로 옮기는 순간에는 닫지 않고 패널이 언마운트된 뒤 열림 소리가 끝날 만큼 기다려 닫는다.
  */
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useReducer, useRef, useState, type CSSProperties, type JSX } from "react";
+import { flushSync } from "react-dom";
 
 import { card } from "../ui";
 import { CALM_OUTLINE, CALM_PRIMARY, CALM_REMAINING_ROW, CALM_WRAP } from "./calm";
-import { OMIKUJI_DRAW_COPY_KO, type OmikujiDrawCopy } from "./copy";
+import { OMIKUJI_DRAW_COPY_KO, stickNumberLabel, type OmikujiDrawCopy } from "./copy";
 import { postDraw, rememberFreshDraw } from "./draw-client";
-import { drawStageReducer, initialDrawStage, pullDurationMs, resultEffectsDue, shakeEndDelayMs, type DrawStage, type DrawStageState } from "./draw-stage";
-import type { OmikujiGrade } from "@/server/omikuji/grades";
+import { STAGE_MOTION, drawStageReducer, initialDrawStage, pullDurationMs, resultEffectsDue, shakeEndDelayMs, type DrawStageState } from "./draw-stage";
 import {
   drawPageReducer,
   gaugeValue,
@@ -36,15 +41,18 @@ import {
 import { motionSupport, requestMotionPermission, type MotionSample } from "./gauge";
 import { rememberFreshUnfold } from "./paper-unfold";
 import { OmikujiBucketSlot, type BucketSlotHandle } from "./OmikujiBucketSlot";
-import { TILT_MOTION, confirmShakeAngleDeg, createTiltHistory, liveTiltDeg, restDue, shakeMagnitude } from "./shake-tilt";
+import { TILT_MOTION, confirmShakeAngleDeg, createTiltHistory, liveTiltDeg, restDue, shakeMagnitude, shakeStrength } from "./shake-tilt";
 import {
+  OPEN_VIBRATION_PATTERN,
   createFeedbackGate,
   createSoundPlayer,
   readSoundPreference,
+  vibrate,
   writeSoundPreference,
   type FeedbackGate,
   type SoundPlayer,
 } from "./sound";
+import { SYNC_MARKS, scheduleSyncedCues } from "./sound-sync";
 import { SoundToggle } from "./SoundToggle";
 import { useHoldPress, type HoldPressHandlers } from "./use-hold-press";
 import { usePrefersReducedMotion } from "./use-reduced-motion";
@@ -77,6 +85,12 @@ function panelReducer(state: DrawPageState, action: PanelAction): DrawPageState 
 /** 누르고 있는 동안 글 선택·길게 누르기 메뉴·화면 끌기가 끼어들지 않게 한다. */
 const holdGuard = "select-none touch-none [-webkit-touch-callout:none]";
 
+/** 꾹 누르는 동안 상자가 좌우로 한 번 오가는 ms 다. SVG 판 흔들림 주기(STAGE_MOTION.SHAKE_PERIOD_MS)와 같다. */
+const HOLD_SWING_PERIOD_MS = STAGE_MOTION.SHAKE_PERIOD_MS;
+
+/** 판이 사라진 뒤 AudioContext 를 닫기까지 기다리는 ms 다. 결과로 옮길 때 울리던 열림 소리(0.5초)가 끝나게 둔다. */
+export const AUDIO_CLOSE_DELAY_MS = 1000;
+
 /** 주 버튼 셋(흔들기 시작·다시 시도·오늘 마지막 결과 다시 보기)이 함께 쓰는 꼴이다. */
 const primaryControl = [CALM_PRIMARY, CALM_WRAP].join(" ");
 
@@ -95,6 +109,26 @@ const ICON_PATHS = {
   alert: "M8 1.5a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13M8 4.75v3.5M8 11.25h.01",
   offline: "M2 2l12 12M8 13h.01M5.5 10.5a3.5 3.5 0 0 1 4-.7M2.5 7.5a8 8 0 0 1 3-1.8M13.5 7.5a8 8 0 0 0-3.7-2",
 };
+
+/** 번호를 보인 순간 표지를 남긴다. 표지는 관측용이라 실패해도 흐름은 그대로 간다. */
+function markNumberShown(): void {
+  try {
+    performance.mark(SYNC_MARKS.numberShown);
+  } catch {
+    // 표지를 못 남겨도 번호와 이동은 그대로다.
+  }
+}
+
+/** 브라우저가 Web Audio 를 주지 않으면 null 이다. */
+function createAudioContext(): AudioContext | null {
+  try {
+    return typeof window.AudioContext === "function" ? new window.AudioContext() : null;
+  } catch {
+    return null;
+  }
+}
+
+type IssueEntry = Omit<Parameters<typeof rememberFreshDraw>[0], "render">;
 
 function NoticeIcon({ kind }: { kind: keyof typeof ICON_PATHS }): JSX.Element {
   return (
@@ -121,15 +155,15 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
   const shakeStartedAt = useRef(0);
   // 발급 응답은 결과 단계까지 여기에 담아 둔다. 효과를 낸 요청 키와 바로 앞 단계 상태도 기억한다.
   // render 는 결과 단계에 닿을 때 슬롯에서 읽어 붙인다(ADR-0057 2.7).
-  const pendingIssue = useRef<{ requestKey: string; entry: Omit<Parameters<typeof rememberFreshDraw>[0], "render">; resultPath: string; remaining: number } | null>(null);
-  // 3D 산통이 뽑을 막대를 고르는 서버 응답 등급이다(응답 머리글). 결과 화면 등급은 여전히 결과 페이지가 정한다.
-  const [pulledGrade, setPulledGrade] = useState<OmikujiGrade | null>(null);
-  // 막대 단계 중에 3D 판이 물러서면 SVG 막대 궤적을 처음부터 다시 돌도록 막대 단계 타이머를 다시 건다(ADR-0057 2.6).
-  const [pullEpoch, setPullEpoch] = useState(0);
+  const pendingIssue = useRef<{ requestKey: string; entry: IssueEntry; resultPath: string; remaining: number; stickNo: number | null } | null>(null);
   const slotRef = useRef<BucketSlotHandle>(null);
-  const onFallback = useCallback((stage: DrawStage) => {
-    if (stage === "pull") setPullEpoch((n) => n + 1);
-  }, []);
+  // 응답 `stickNo` 로 그리는 번호다. 화면에 하나만 둔다.
+  const [stickNo, setStickNo] = useState<number | null>(null);
+  // 확정 때 슬롯 판이 webgl 이었으면 참이다. 참이면 SVG 단계 기계를 돌리지 않고 장면 시각표를 따른다.
+  const boxModeRef = useRef(false);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openFrame = useRef<number | null>(null);
   const effectsFiredFor = useRef<string | null>(null);
   const prevStage = useRef<DrawStageState>(drawStage);
   // 처음부터 소진으로 연 화면은 앞 상태도 소진이라 포커스를 옮기지 않는다.
@@ -154,7 +188,24 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
   }, []);
   const onShake = useCallback((gauge: number) => fill("shake_progress", gauge), [fill]);
   const onSilent = useCallback(() => dispatch({ event: { type: "sensor_silent" } }), []);
-  const hold = useHoldPress((gauge) => fill("hold_progress", gauge), () => dispatch({ event: { type: "hold_released" } }));
+  // 꾹 누르는 동안에도 상자 장면을 흔든다. 세기는 게이지를 따르고 기울기는 그 세기만큼 좌우로 오간다.
+  // 장면 판이 아니면 슬롯이 받지 않는다. SVG 판의 흔들림은 확정 뒤 --shake-angle 키프레임이 맡는다.
+  const holdShake = useCallback((gauge: number) => {
+    if (tiltOffRef.current || gauge >= 100) return;
+    const strength = Math.min(1, Math.max(0, gauge / 100));
+    const swing = Math.sin((performance.now() / HOLD_SWING_PERIOD_MS) * Math.PI * 2);
+    slotRef.current?.setShake({ tilt: TILT_MOTION.HOLD_SHAKE_DEG * strength * swing, strength });
+  }, []);
+  const hold = useHoldPress(
+    (gauge) => {
+      holdShake(gauge);
+      fill("hold_progress", gauge);
+    },
+    () => {
+      slotRef.current?.setShake({ tilt: 0, strength: 0 });
+      dispatch({ event: { type: "hold_released" } });
+    },
+  );
 
   // 표본마다 산통을 흔든 세기만큼 기울인다. 약한 표본이 이어져 쉰 지 오래면 천천히 세운다.
   const onSample = useCallback((sample: MotionSample) => {
@@ -173,7 +224,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
       return;
     }
     bucket.style.transform = `rotate(${deg.toFixed(2)}deg)`;
-    slotRef.current?.setLiveTilt(deg);
+    slotRef.current?.setShake({ tilt: deg, strength: deg === 0 ? 0 : shakeStrength(sample) });
     lastDegRef.current = deg;
     tiltHistory.push(now, deg);
   }, [tiltHistory]);
@@ -185,7 +236,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
     if (state.phase === "shaking") return;
     slotRef.current?.svgBucket()?.style.removeProperty("transform");
     slotRef.current?.svgBucket()?.style.removeProperty("--tilt-follow");
-    slotRef.current?.setLiveTilt(0);
+    slotRef.current?.setShake({ tilt: 0, strength: 0 });
     lastDegRef.current = 0;
     lastActiveRef.current = null;
   }, [state.phase]);
@@ -207,10 +258,64 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
     gateRef.current = createFeedbackGate({ enabled: () => soundOnRef.current, player, nav: nav ?? window.navigator });
   }, [sound, storage, nav]);
 
+  // 상자 판의 발급 뒤 흐름이다. 응답이 온 지금을 t0 로 잡아 장면을 뒤집고 소리를 같은 시각표로 예약한다.
+  // 번호는 OPEN_AT_MS 뒤 첫 프레임에 그리고 같은 콜백에서 표지를 남긴 뒤 결과로 간다.
+  // 장면이 이미 물러섰거나 번호가 없으면 거짓을 내고 부른 쪽이 SVG 단계로 이어 간다.
+  const playBoxFlip = useCallback(
+    (issue: NonNullable<typeof pendingIssue.current>): boolean => {
+      const slot = slotRef.current;
+      const n = issue.stickNo;
+      if (n === null || slot === null) return false;
+      const t0 = performance.now();
+      const timeline = slot.playFlip(n, t0);
+      if (timeline === null) return false;
+      const ctx = audioCtxRef.current;
+      if (soundOnRef.current && ctx !== null) scheduleSyncedCues(ctx, timeline);
+      openTimer.current = setTimeout(() => {
+        openTimer.current = null;
+        openFrame.current = requestAnimationFrame(() => {
+          openFrame.current = null;
+          if (effectsFiredFor.current === issue.requestKey) return;
+          effectsFiredFor.current = issue.requestKey;
+          // 번호와 줄어든 남은 횟수를 이 프레임에 함께 그린 뒤 표지를 남긴다(ADR-0052 2.4).
+          flushSync(() => {
+            setStickNo(n);
+            dispatch({ event: { type: "issued", remaining: issue.remaining } });
+          });
+          markNumberShown();
+          // 열림 소리는 위에서 예약했다. 효과음 파일은 틀지 않고 진동만 낸다.
+          if (soundOnRef.current) vibrate(OPEN_VIBRATION_PATTERN, nav ?? window.navigator);
+          rememberFreshDraw({ ...issue.entry, render: slotRef.current?.currentRender() ?? "webgl" });
+          rememberFreshUnfold(issue.resultPath);
+          router.replace(issue.resultPath);
+        });
+      }, Math.max(0, timeline.openAt - performance.now()));
+      return true;
+    },
+    [nav, router],
+  );
+
+  // 화면을 떠나면 번호 타이머를 지우고 패널이 만든 AudioContext 를 닫는다.
+  // 결과로 옮기면 열림 소리(0.5초)가 울리는 도중에 판이 사라질 수 있어 AUDIO_CLOSE_DELAY_MS 뒤에 닫는다.
+  useEffect(
+    () => () => {
+      if (openTimer.current !== null) clearTimeout(openTimer.current);
+      if (openFrame.current !== null) cancelAnimationFrame(openFrame.current);
+      const ctx = audioCtxRef.current;
+      audioCtxRef.current = null;
+      if (ctx === null) return;
+      setTimeout(() => {
+        if (ctx.state !== "closed") void ctx.close().catch(() => {});
+      }, AUDIO_CLOSE_DELAY_MS);
+    },
+    [],
+  );
+
   useEffect(() => {
     if (state.phase !== "loading" || state.requestKey === null || state.input === null || sending.current) return;
     sending.current = true;
     const input = state.input;
+    const motion = reducedMotion ? "reduced" : "full";
     // 연출은 요청 키마다 한 번 시작한다. 「다시 시도」 는 같은 키라 흔들지 않고 응답이 오면 막대 단계로 간다.
     if (beganKey.current !== state.requestKey) {
       beganKey.current = state.requestKey;
@@ -221,17 +326,23 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
       slotRef.current?.svgBucket()?.style.removeProperty("--tilt-follow");
       lastDegRef.current = 0;
       lastActiveRef.current = null;
-      // 넘겨받기 전에 확정되면 3D 판은 물러선다. 넘겨받은 뒤면 그대로다(ADR-0057 2.3).
+      // 장면이 준비되기 전에 확정되면 슬롯은 SVG 로 물러선다. 이미 webgl 이면 상자 판으로 뽑는다.
       slotRef.current?.confirmDraw();
-      stageDispatch({ type: "begin", motion: reducedMotion ? "reduced" : "full" });
+      boxModeRef.current = slotRef.current?.currentRender() === "webgl";
+      if (!boxModeRef.current) stageDispatch({ type: "begin", motion });
     }
     const requestKey = state.requestKey;
     void postDraw(requestKey, undefined, endpoint).then((result) => {
       if (result.kind === "issued") {
-        const { kstDay, drawIndex, remaining, resultPath, visit } = result.body;
-        // 소리·진동·남은 횟수와 이동은 연출이 결과 단계에 닿은 뒤에 한다(아래 done 효과, ADR-0050 2.2).
-        pendingIssue.current = { requestKey, entry: { kstDay, drawIndex, input, visit }, resultPath, remaining };
-        setPulledGrade(result.grade ?? null);
+        const { kstDay, drawIndex, remaining, resultPath, visit, stickNo: no } = result.body;
+        const issue = { requestKey, entry: { kstDay, drawIndex, input, visit }, resultPath, remaining, stickNo: no ?? null };
+        pendingIssue.current = issue;
+        if (boxModeRef.current && playBoxFlip(issue)) return;
+        // SVG 판: 소리·진동·남은 횟수와 이동은 연출이 결과 단계에 닿은 뒤에 한다(아래 done 효과, ADR-0050 2.2).
+        if (boxModeRef.current) {
+          boxModeRef.current = false;
+          stageDispatch({ type: "begin", motion });
+        }
         stageDispatch({ type: "response_ok" });
         return;
       }
@@ -240,7 +351,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
       if (result.kind === "exhausted") dispatch({ event: { type: "exhausted", lastResultPath: result.body.lastResultPath } });
       else dispatch({ event: { type: result.kind } });
     });
-  }, [state.phase, state.requestKey, state.input, endpoint, reducedMotion]);
+  }, [state.phase, state.requestKey, state.input, endpoint, reducedMotion, playBoxFlip, tiltHistory]);
 
   // 응답이 오면 흔들림은 오가던 한 번을 마저 오간 끝에서 멈춘다. 막대 단계는 올라와 머문 시간이 지나면 끝난다.
   // 마운트를 떠나면 타이머를 지운다.
@@ -253,13 +364,17 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
       const timer = setTimeout(() => {
         // 남은 횟수 갱신을 막대 단계를 끝내는 갱신과 같은 콜백에서 보내 한 번에 그린다.
         // 그래야 아래 done 효과에서 결과로 옮길 때 화면에 줄어든 값이 이미 그려져 있다(ADR-0052 2.4).
+        // 번호도 같은 갱신에 실어 결과 단계와 함께 그린다.
         const issue = pendingIssue.current;
-        if (issue !== null && effectsFiredFor.current !== issue.requestKey) dispatch({ event: { type: "issued", remaining: issue.remaining } });
+        if (issue !== null && effectsFiredFor.current !== issue.requestKey) {
+          dispatch({ event: { type: "issued", remaining: issue.remaining } });
+          if (issue.stickNo !== null) setStickNo(issue.stickNo);
+        }
         stageDispatch({ type: "pull_end" });
       }, pullDurationMs(drawStage.motion));
       return () => clearTimeout(timer);
     }
-  }, [drawStage, pullEpoch]);
+  }, [drawStage]);
 
   // 단계가 막 done 이 되면 담아 둔 응답으로 소리·진동을 낸 뒤 새 발급 표시를 남기고 결과로 간다. 남은 횟수는 위 타이머에서 이미 줄였다.
   // 요청 키마다 한 번이다. 라우터가 렌더마다 새 객체여도, 효과가 두 번 돌아도 기록을 먼저 남겨 다시 내지 않는다.
@@ -269,6 +384,8 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
     const issue = pendingIssue.current;
     if (issue === null || !resultEffectsDue(prev, drawStage, effectsFiredFor.current === issue.requestKey)) return;
     effectsFiredFor.current = issue.requestKey;
+    // 번호는 막대 단계를 끝낸 갱신에서 이미 그렸다.
+    if (issue.stickNo !== null) markNumberShown();
     // 꺼진 브라우저는 게이트가 막아 재생·진동 요청이 나가지 않는다.
     gateRef.current?.onIssued();
     // 이 뽑기를 그린 판이다. 슬롯이 done 에서 판을 얼린 뒤라 이동 뒤 떠남이 바꾸지 않는다(ADR-0057 2.7).
@@ -286,8 +403,17 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
   }, [state.phase]);
 
   // 브라우저는 사용자가 누른 처리기 안에서 연 소리만 재생하게 해 준다. 그래서 켜짐이면 누를 때 소리를 연다.
+  // 상자 판 소리를 낼 AudioContext 다. 누름 처리기 안에서 만들고 깨운다. 이미 있으면 깨우기만 한다.
+  const wakeAudio = () => {
+    audioCtxRef.current ??= createAudioContext();
+    const ctx = audioCtxRef.current;
+    if (ctx !== null && ctx.state !== "running") void ctx.resume().catch(() => {});
+  };
+
   const unlockIfOn = () => {
-    if (soundOnRef.current) playerRef.current?.unlock();
+    if (!soundOnRef.current) return;
+    playerRef.current?.unlock();
+    wakeAudio();
   };
 
   const onSoundChange = (on: boolean) => {
@@ -298,6 +424,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
     if (on) {
       playerRef.current?.prepare();
       playerRef.current?.unlock();
+      wakeAudio();
     }
   };
 
@@ -337,17 +464,14 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
 
       {/* 통의 기울임이 좁은 폭에서 가로 스크롤을 만들지 않게 묶음 바깥에서 자른다(ADR-0050 2.4). */}
       <div className="overflow-x-clip">
-        <OmikujiBucketSlot
-          ref={slotRef}
-          stage={drawStage.stage}
-          motion={reducedMotion ? "reduced" : "full"}
-          shakeAngleDeg={shakeAngleDeg}
-          gauge={gauge}
-          holding={state.holdGauge > 0}
-          pulledGrade={pulledGrade}
-          onFallback={onFallback}
-        />
+        <OmikujiBucketSlot ref={slotRef} stage={drawStage.stage} motion={reducedMotion ? "reduced" : "full"} shakeAngleDeg={shakeAngleDeg} />
       </div>
+
+      {stickNo !== null && (
+        <p data-ux-key="ux.epic_20261220.01.stick_number" role="status" className="text-center text-2xl font-bold tabular-nums">
+          {stickNumberLabel(stickNo)}
+        </p>
+      )}
 
       {phase === "exhausted" ? (
         <>
@@ -374,7 +498,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
             aria-valuemax={100}
             aria-valuenow={gauge}
             style={gaugeStyle}
-            className="h-5 w-full overflow-hidden rounded-md border border-[var(--color-border)] bg-[var(--color-ink-soft)]"
+            className="h-2 w-full overflow-hidden rounded-sm bg-[var(--color-line)]"
           >
             <div className="h-full w-full origin-left scale-x-[var(--gauge)] bg-[var(--color-text)] transition-transform duration-100 motion-reduce:scale-x-[var(--gauge-step)] motion-reduce:transition-none" />
           </div>
@@ -442,8 +566,16 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
               </button>
             </>
           )}
+
+          <p data-ux-key="ux.omikuji_shake_sound_haptics.01.feedback_note" className={`${CALM_WRAP} text-sm leading-relaxed text-[var(--color-muted)]`}>
+            {copy.soundNote}
+          </p>
         </>
       )}
+
+      <p data-ux-key="ux.epic_20261220.01.notice" className={`${CALM_WRAP} text-xs leading-relaxed text-[var(--color-muted)]`}>
+        {copy.entertainmentNote}
+      </p>
     </section>
   );
 }

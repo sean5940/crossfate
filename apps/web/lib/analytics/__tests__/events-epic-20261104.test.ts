@@ -18,9 +18,8 @@ import {
 
 const ORIGIN = "https://crossfate.app";
 const OMIKUJI_GRADES = ["daeun", "jungun", "soun", "botong", "sohyung", "junghyung", "daehyung"];
-// 결과·공유 화면 이벤트는 옛 일곱 단계 뒤에 쪽지 열 등급(ADR-0069 6절)을 함께 받는다. 뽑기 이벤트는 아직 옛 일곱 단계다.
-const OMIKUJI_RESULT_GRADES = [
-  ...OMIKUJI_GRADES,
+// 쪽지 열 등급은 ADR-0069 6절 표의 글자다. 뽑기 이벤트는 이 열 등급만 받는다(ADR-0069 2.7).
+const OMIKUJI_SLIP_GRADES = [
   "daikichi",
   "kichi",
   "chukichi",
@@ -32,6 +31,8 @@ const OMIKUJI_RESULT_GRADES = [
   "kyo",
   "daikyo",
 ];
+// 결과·공유 화면 이벤트는 옛 일곱 단계 뒤에 쪽지 열 등급을 함께 받는다.
+const OMIKUJI_RESULT_GRADES = [...OMIKUJI_GRADES, ...OMIKUJI_SLIP_GRADES];
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -133,11 +134,11 @@ describe("ADR-0029 가 정한 분석·구획 상수", () => {
       reward_ad_granted: { product: ["luck-deep", "match-deep"], locale: ["ko", "en"] },
       reward_ad_unavailable: { product: ["luck-deep", "match-deep"], locale: ["ko", "en"], reason: ["no_fill", "unsupported", "no_consent"] },
       omikuji_draw: {
-        grade: OMIKUJI_GRADES,
+        grade: OMIKUJI_SLIP_GRADES,
         draw_index: ["1", "2", "3"],
         input: ["shake", "alt"],
         visit: ["first", "return", "repeat"],
-        render: ["webgl", "fallback", "svg_control", "svg_only"],
+        render: ["webgl", "fallback", "svg_only"],
       },
       omikuji_share_view: { grade: OMIKUJI_RESULT_GRADES },
       omikuji_share: { grade: OMIKUJI_RESULT_GRADES, method: ["image", "link", "native"] },
@@ -145,7 +146,7 @@ describe("ADR-0029 가 정한 분석·구획 상수", () => {
       omikuji_saju_cta_click: { grade: OMIKUJI_RESULT_GRADES },
       omikuji_shared_view: { grade: OMIKUJI_RESULT_GRADES },
       omikuji_entry_click: { placement: ["home"] },
-      omikuji_render: { render: ["webgl", "fallback", "svg_control", "svg_only"] },
+      omikuji_render: { render: ["webgl", "fallback", "svg_only"] },
     });
   });
 

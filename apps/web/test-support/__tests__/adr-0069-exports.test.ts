@@ -1,5 +1,5 @@
 /**
- * ADR-0069 6절이 정한 새 공개 이름이 모두 있는지 확인한다(선례 `adr-0057-exports.test.ts`).
+ * ADR-0069 6절이 정한 새 공개 이름이 모두 있는지 확인한다(앞 증분의 `adr-0057-exports.test.ts` 를 본떴다).
  * 「실제」 는 몸체가 있는 심볼이고 「스텁」 은 꼴만 있는 심볼이며 「타입」 은 값이 없는 타입 이름이다.
  * 스텁 함수의 동작은 여기서 보지 않는다. 동작은 뒤 task 의 시험과 인수 시험이 본다.
  * 상수는 ADR 값과 같은지 본다. `result-view.ts` 는 `server-only` 를 불러오므로 export 줄만 본다.
@@ -87,15 +87,15 @@ const EXPORT_TABLE: readonly (readonly [string, readonly (readonly [string, Stat
       ["FallbackReason", "타입"],
       ["renderEligibility", "실제"],
       ["RenderInput", "타입"],
-      ["renderStep", "스텁"],
+      ["renderStep", "실제"],
     ],
   ],
   [
     "apps/web/components/omikuji/sound-sync.ts",
     [
       ["SyncedCues", "타입"],
-      ["scheduleSyncedCues", "스텁"],
-      ["effectiveOutputLatency", "스텁"],
+      ["scheduleSyncedCues", "실제"],
+      ["effectiveOutputLatency", "실제"],
       ["SYNC_MARKS", "실제"],
     ],
   ],
@@ -382,8 +382,11 @@ describe("시험 지원", () => {
 });
 
 describe("장면 불러오기 경계", () => {
-  it("scene.ts 는 스텁이라 three·Rapier 를 부르지 않고 load.ts 가 import('./scene') 하나만 둔다", () => {
-    expect(readRepo("apps/web/components/omikuji/box-3d/scene.ts")).not.toMatch(/from ["'](?:three|@dimforge\/[^"']+)["']/);
+  // 전체 import 그래프(첫 화면 닫힘·다른 소스 0곳)는 `server/omikuji/__tests__/omikuji-three-js-bucket.test.ts` 가 본다.
+  it("scene.ts 가 three·Rapier 를 부르고 load.ts 가 import('./scene') 하나만 둔다", () => {
+    const scene = readRepo("apps/web/components/omikuji/box-3d/scene.ts");
+    expect(scene).toMatch(/from "three";$/m);
+    expect(scene).toMatch(/from "@dimforge\/rapier3d-compat";$/m);
     const load = readRepo("apps/web/components/omikuji/box-3d/load.ts");
     expect(load.match(/(?<!typeof )import\("\.\/scene"\)/g)).toHaveLength(1);
     expect(load).not.toMatch(/^import [^t].*["']\.\/scene["']/m);
