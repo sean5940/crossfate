@@ -17,7 +17,7 @@
  * 상자 판(ADR-0069 2.2·2.3): 확정 때 슬롯 판이 webgl 이면 SVG 단계 기계를 돌리지 않는다. 발급 응답이 온 순간을 t0 로 잡아
  * 장면을 뒤집고(`playFlip`) 소리가 켜져 있으면 같은 시각표로 딸깍·열림을 Web Audio 에 한꺼번에 예약한다.
  * 번호는 OPEN_AT_MS 뒤 첫 프레임에 그리고 같은 콜백에서 `omikuji:number-shown` 표지를 남긴 뒤 결과로 간다.
- * AudioContext 는 「소리·진동 켜기」 누름(또는 켜진 채 누른 뽑기)에서 만들고 닫지 않는다. 결과 이동이 같은 문서 안이라서다.
+ * AudioContext 는 「소리·진동 켜기」 누름(또는 켜진 채 누른 뽑기)에서 만든다. 결과로 옮기는 순간에는 닫지 않고 패널이 언마운트된 뒤 열림 소리가 끝날 만큼 기다려 닫는다.
  */
 
 import { useRouter } from "next/navigation";
@@ -28,7 +28,7 @@ import { card } from "../ui";
 import { CALM_OUTLINE, CALM_PRIMARY, CALM_REMAINING_ROW, CALM_WRAP } from "./calm";
 import { OMIKUJI_DRAW_COPY_KO, stickNumberLabel, type OmikujiDrawCopy } from "./copy";
 import { postDraw, rememberFreshDraw } from "./draw-client";
-import { drawStageReducer, initialDrawStage, pullDurationMs, resultEffectsDue, shakeEndDelayMs, type DrawStageState } from "./draw-stage";
+import { STAGE_MOTION, drawStageReducer, initialDrawStage, pullDurationMs, resultEffectsDue, shakeEndDelayMs, type DrawStageState } from "./draw-stage";
 import {
   drawPageReducer,
   gaugeValue,
@@ -84,6 +84,12 @@ function panelReducer(state: DrawPageState, action: PanelAction): DrawPageState 
 
 /** 누르고 있는 동안 글 선택·길게 누르기 메뉴·화면 끌기가 끼어들지 않게 한다. */
 const holdGuard = "select-none touch-none [-webkit-touch-callout:none]";
+
+/** 꾹 누르는 동안 상자가 좌우로 한 번 오가는 ms 다. SVG 판 흔들림 주기(STAGE_MOTION.SHAKE_PERIOD_MS)와 같다. */
+const HOLD_SWING_PERIOD_MS = STAGE_MOTION.SHAKE_PERIOD_MS;
+
+/** 판이 사라진 뒤 AudioContext 를 닫기까지 기다리는 ms 다. 결과로 옮길 때 울리던 열림 소리(0.5초)가 끝나게 둔다. */
+export const AUDIO_CLOSE_DELAY_MS = 1000;
 
 /** 주 버튼 셋(흔들기 시작·다시 시도·오늘 마지막 결과 다시 보기)이 함께 쓰는 꼴이다. */
 const primaryControl = [CALM_PRIMARY, CALM_WRAP].join(" ");
@@ -182,7 +188,24 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
   }, []);
   const onShake = useCallback((gauge: number) => fill("shake_progress", gauge), [fill]);
   const onSilent = useCallback(() => dispatch({ event: { type: "sensor_silent" } }), []);
-  const hold = useHoldPress((gauge) => fill("hold_progress", gauge), () => dispatch({ event: { type: "hold_released" } }));
+  // 꾹 누르는 동안에도 상자 장면을 흔든다. 세기는 게이지를 따르고 기울기는 그 세기만큼 좌우로 오간다.
+  // 장면 판이 아니면 슬롯이 받지 않는다. SVG 판의 흔들림은 확정 뒤 --shake-angle 키프레임이 맡는다.
+  const holdShake = useCallback((gauge: number) => {
+    if (tiltOffRef.current || gauge >= 100) return;
+    const strength = Math.min(1, Math.max(0, gauge / 100));
+    const swing = Math.sin((performance.now() / HOLD_SWING_PERIOD_MS) * Math.PI * 2);
+    slotRef.current?.setShake({ tilt: TILT_MOTION.HOLD_SHAKE_DEG * strength * swing, strength });
+  }, []);
+  const hold = useHoldPress(
+    (gauge) => {
+      holdShake(gauge);
+      fill("hold_progress", gauge);
+    },
+    () => {
+      slotRef.current?.setShake({ tilt: 0, strength: 0 });
+      dispatch({ event: { type: "hold_released" } });
+    },
+  );
 
   // 표본마다 산통을 흔든 세기만큼 기울인다. 약한 표본이 이어져 쉰 지 오래면 천천히 세운다.
   const onSample = useCallback((sample: MotionSample) => {
@@ -272,11 +295,18 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
     [nav, router],
   );
 
-  // 화면을 떠나면 번호 타이머를 지운다.
+  // 화면을 떠나면 번호 타이머를 지우고 패널이 만든 AudioContext 를 닫는다.
+  // 결과로 옮기면 열림 소리(0.5초)가 울리는 도중에 판이 사라질 수 있어 AUDIO_CLOSE_DELAY_MS 뒤에 닫는다.
   useEffect(
     () => () => {
       if (openTimer.current !== null) clearTimeout(openTimer.current);
       if (openFrame.current !== null) cancelAnimationFrame(openFrame.current);
+      const ctx = audioCtxRef.current;
+      audioCtxRef.current = null;
+      if (ctx === null) return;
+      setTimeout(() => {
+        if (ctx.state !== "closed") void ctx.close().catch(() => {});
+      }, AUDIO_CLOSE_DELAY_MS);
     },
     [],
   );

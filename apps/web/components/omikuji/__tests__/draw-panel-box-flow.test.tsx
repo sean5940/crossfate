@@ -27,7 +27,7 @@ vi.mock("@/lib/analytics/client", () => ({ trackEvent: () => {} }));
 import { OPEN_AT_MS } from "../box-3d/proto-constants";
 import { OMIKUJI_DRAW_COPY_KO } from "../copy";
 import { HOLD_DURATION_MS } from "../gauge";
-import { OmikujiDrawPanel } from "../OmikujiDrawPanel";
+import { AUDIO_CLOSE_DELAY_MS, OmikujiDrawPanel } from "../OmikujiDrawPanel";
 import { uxKeyE20261119I2 } from "../ux-key";
 
 vi.setConfig({ testTimeout: 60_000 });
@@ -57,11 +57,13 @@ function stubAudioContext() {
   const starts: number[] = [];
   const created: unknown[] = [];
   const resume = vi.fn(async () => {});
+  const close = vi.fn(async () => {});
   class FakeAudioContext {
     currentTime = 0;
     sampleRate = 8000;
     destination = {};
     resume = resume;
+    close = close;
     constructor() {
       created.push(this);
     }
@@ -73,7 +75,26 @@ function stubAudioContext() {
     }
   }
   vi.stubGlobal("AudioContext", FakeAudioContext);
-  return { starts, created, resume };
+  return { starts, created, resume, close };
+}
+
+function stubFetchWithoutStickNo() {
+  const fetchMock = vi.fn(() =>
+    Promise.resolve({
+      status: 200,
+      ok: true,
+      headers: { get: () => null },
+      json: async () => ({ status: "issued", kstDay: "2026-12-21", drawIndex: 1, remaining: 2, resultPath: RESULT_PATH, replay: true, visit: "first" }),
+    } as unknown as Response),
+  );
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+type ShakeSample = { tilt: number; strength: number };
+
+function shakeCalls(scene: { calls: { name: string; args: unknown[] }[] } | undefined): ShakeSample[] {
+  return (scene?.calls ?? []).filter((call) => call.name === "setShake").map((call) => call.args[0] as ShakeSample);
 }
 
 async function settle() {
@@ -175,6 +196,100 @@ describe("상자 판의 뽑기 흐름", () => {
     expect(audio.starts).toHaveLength(2);
     expect(audio.created).toHaveLength(1);
     expect(sound.play.mock.calls.filter((call) => call[0] === "open")).toHaveLength(0);
+  });
+});
+
+describe("꾹 누르는 동안의 상자 흔들림", () => {
+  it("상자 판에서 꾹 누르는 동안 게이지만큼 장면을 흔들고 떼면 흔들림을 0 으로 돌린다", async () => {
+    const { q } = mountPanel();
+    await settle();
+    await advance(1500);
+    expect(q("ux.three_js_bucket.01.bucket_slot")?.getAttribute("data-render")).toBe("webgl");
+    const scene = box.module?.scenes[0];
+    const before = shakeCalls(scene).length;
+
+    const hold = q(uxKeyE20261119I2("01", "hold_draw"));
+    if (hold === null) throw new Error("꾹 눌러서 뽑기 버튼이 없다");
+    fireEvent.pointerDown(hold);
+    await advance(HOLD_DURATION_MS / 2);
+    const during = shakeCalls(scene).slice(before);
+    expect(during.some((sample) => sample.strength > 0 && sample.tilt !== 0)).toBe(true);
+    expect(during.every((sample) => sample.strength >= 0 && sample.strength <= 1)).toBe(true);
+
+    fireEvent.pointerUp(hold);
+    await settle();
+    expect(shakeCalls(scene).at(-1)).toEqual({ tilt: 0, strength: 0 });
+  });
+
+  it("꾹 눌러 확정하면 뒤집기 전에 흔들림을 0 으로 돌린다", async () => {
+    stubFetch();
+    const { q } = mountPanel();
+    await settle();
+    await advance(1500);
+    await holdToDraw(q);
+    const calls = box.module?.scenes[0]?.calls ?? [];
+    const flipAt = calls.findIndex((call) => call.name === "playFlip");
+    expect(flipAt).toBeGreaterThan(-1);
+    const shakesBeforeFlip = calls.slice(0, flipAt).filter((call) => call.name === "setShake");
+    expect(shakesBeforeFlip.some((call) => (call.args[0] as ShakeSample).strength > 0)).toBe(true);
+    expect(shakesBeforeFlip.at(-1)?.args[0]).toEqual({ tilt: 0, strength: 0 });
+  });
+
+  it("SVG 판에서는 꾹 눌러 확정하면 정한 흔들림 각도로 통을 흔든다", async () => {
+    box.webgl2 = false;
+    stubFetch();
+    const { q } = mountPanel();
+    await settle();
+    await holdToDraw(q);
+    const bucket = q(uxKeyE20261119I2("01", "bucket")) as HTMLElement | null;
+    expect(bucket?.getAttribute("data-stage")).toBe("shake");
+    expect(bucket?.style.getPropertyValue("--shake-angle")).toBe("8deg");
+  });
+});
+
+describe("상자 판인데 번호가 없는 발급 응답", () => {
+  it("SVG 상자를 보이고 단계 기계로 이어 가 결과로 간다", async () => {
+    stubFetchWithoutStickNo();
+    const { q } = mountPanel();
+    await settle();
+    await advance(1500);
+    expect(q("ux.three_js_bucket.01.bucket_slot")?.getAttribute("data-render")).toBe("webgl");
+
+    await holdToDraw(q);
+    const bucket = q(uxKeyE20261119I2("01", "bucket"));
+    expect(bucket?.closest("[hidden]")).toBeNull();
+    expect(q("ux.epic_20261220.01.box_scene")?.hasAttribute("hidden")).toBe(true);
+    expect(box.module?.scenes[0]?.calls.some((call) => call.name === "playFlip")).toBe(false);
+
+    for (let i = 0; i < 20; i += 1) await advance(250);
+    expect(router.replace.mock.calls).toEqual([[RESULT_PATH]]);
+  });
+});
+
+describe("상자 판 소리 문맥 닫기", () => {
+  it("결과로 옮길 때는 닫지 않고 판이 사라진 뒤 열림 소리가 끝날 만큼 기다려 한 번 닫는다", async () => {
+    stubFetch();
+    const audio = stubAudioContext();
+    const { q, unmount } = mountPanel();
+    await settle();
+    await advance(1500);
+    const toggle = q(uxKeyE20261119I2("01", "sound_toggle"));
+    if (toggle === null) throw new Error("소리 토글이 없다");
+    fireEvent.click(toggle);
+
+    await holdToDraw(q);
+    await advance(OPEN_AT_MS + 100);
+    expect(router.replace).toHaveBeenCalledTimes(1);
+    expect(audio.close).toHaveBeenCalledTimes(0);
+
+    unmount();
+    expect(audio.close).toHaveBeenCalledTimes(0);
+    await advance(AUDIO_CLOSE_DELAY_MS - 1);
+    expect(audio.close).toHaveBeenCalledTimes(0);
+    await advance(1);
+    expect(audio.close).toHaveBeenCalledTimes(1);
+    await advance(5000);
+    expect(audio.close).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -224,10 +224,13 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
     [apply],
   );
 
-  const webgl = render === "webgl";
-  const svg = render === "fallback" || render === "svg_only";
+  // 상자 판은 SVG 단계 기계를 돌리지 않아 단계가 idle 에 머문다. webgl 인데 단계가 움직였다면
+  // 뒤집기를 못 하고(번호 없는 응답 등) SVG 단계로 이어 간 것이라 화면만 SVG 상자로 바꾼다. 판과 지표는 그대로다.
+  const svgStages = render === "webgl" && stage !== "idle";
+  const webgl = render === "webgl" && !svgStages;
+  const svg = render === "fallback" || render === "svg_only" || svgStages;
   // 장면 자리와 SVG 상자는 판을 정하기 전부터 숨긴 채 둔다. 모듈이 먼저 와도 붙일 자리가 있게 한다.
-  // SVG 상자는 판이 fallback·svg_only 로 정해진 뒤에만 보인다. 기다리는 동안에는 빈 칸이다.
+  // SVG 상자는 판이 fallback·svg_only 로 정해졌거나 위처럼 SVG 단계로 이어 갈 때만 보인다. 기다리는 동안에는 빈 칸이다.
   // 높이는 폭 390 에서 300px, 넓은 화면에서 420px 이다.
   return (
     <div data-ux-key={SLOT_KEY} data-render={render} className="relative mx-auto h-[300px] w-full overflow-hidden rounded-2xl bg-ink-soft lg:h-[420px]">

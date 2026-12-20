@@ -108,7 +108,8 @@ function stickNumberTexture(stickNo: number): CanvasTexture {
     ctx.fillStyle = cssHex(STICK_INK);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    const glyphs = ["第", ...String(stickNo).padStart(2, "0").split(""), "番"];
+    // 화면 번호(`stickNumberLabel`)와 같은 꼴로 0 을 채우지 않는다.
+    const glyphs = ["第", ...String(stickNo).split(""), "番"];
     const step = canvas.height / (glyphs.length + 0.5);
     ctx.font = `600 ${Math.floor(step * 0.82)}px serif`;
     glyphs.forEach((glyph, index) => ctx.fillText(glyph, canvas.width / 2, step * (index + 0.75)));
@@ -458,6 +459,8 @@ export async function createBoxScene(host: HTMLElement, opts: BoxSceneOptions): 
         });
       }
       renderer.dispose();
+      // 문맥 잃음 리스너를 뗀 뒤라 onContextLost 가 다시 나가지 않는다. GC 를 기다리지 않고 WebGL 문맥을 돌려준다.
+      renderer.forceContextLoss();
       canvas.remove();
     },
   };
