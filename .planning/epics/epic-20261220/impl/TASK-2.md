@@ -45,12 +45,19 @@ superseded-by: null
 ## 7. 검증 결과
 
 - V1: `test/acceptance/epic-20261220` 전체 green(TC-001~020, 건너뜀 0). `aic-tc-preview` 결과는 `TC_PREVIEW=green`(TC-001~009 기대 수와 실행 수 일치).
-- V2: `aic-gate-verify run --base origin/epic/epic-20261220` 결과는 `GATE_VERIFY_RESULT=green`(task 묶음 모드, 4a6678cf).
+- V2: `aic-gate-verify run --base origin/epic/epic-20261220` 결과는 `GATE_VERIFY_RESULT=green`(task 묶음 모드, 리뷰 반영 뒤 1f7a38e9). 같은 커밋에서 에픽 인수 시험도 다시 green 이다.
 - V3: render-variant·scheduleSyncedCues·import 그래프·GLB sha256 단위 시험 green.
 - V4: `git grep -n "svg_control\|pickRenderArm\|seedRenderArm" -- apps/web/components/omikuji apps/web/lib/analytics` 0줄.
 - V5: 미확인. 이 런타임이 `cf:build`·`opennextjs-cloudflare build` 실행을 거절했다. `corepack pnpm build`(Next 빌드)는 통과했다.
 - V6: `aic-ui-lint apps/web` 0건.
-- V7: Rapier 가 든 클라이언트 청크 `apps/web/.next/static/chunks/2f9clgi-_nxyb.js` 는 4,992,120 바이트(약 4.76MiB)다. 상한 25MiB 아래다. 패키지 원본 `rapier.mjs`(wasm 내장)는 4,340,292 바이트다.
+- V7: Rapier 가 든 클라이언트 청크 `apps/web/.next/static/chunks/2f9clgi-_nxyb.js` 는 4,992,120 바이트(약 4.76MiB)다. 상한 25MiB 아래다. 패키지 원본 `rapier.mjs`(wasm 내장)는 4,340,292 바이트다. 잰 곳은 Next 빌드 결과(`.next`)이고 `.open-next` 는 cf:build 가 막혀 재지 못했다. OpenNext 는 같은 정적 청크를 자산으로 옮기므로 크기가 달라질 까닭은 없다고 본다.
+- 리뷰 반영(1f7a38e9): 꾹 누르는 동안 상자 장면에 흔들림을 넣는다. 번호 없는 발급 응답은 SVG 상자로 잇는다. AudioContext 를 언마운트 1초 뒤 닫는다. 장면 번호판은 0 을 채우지 않는다. dispose 가 `forceContextLoss` 를 부른다.
+
+### 리뷰에서 남긴 확인 항목
+
+- 소리 시각: `getOutputTimestamp` 로 옮긴 뒤 `outputLatency` 를 한 번 더 빼는지 TC-021 실기기에서 잰다. context 가 정한 식을 그대로 따랐다.
+- 지표 해석: 발급 응답을 기다리는 동안 장면이 아직 오지 않았거나 숨은 탭에서 tick 이 멎으면 `timeout` 으로 물러설 수 있다. 지표를 읽을 때 이 갈래를 함께 본다.
+- 번호 없는 응답으로 SVG 상자를 보인 뽑기도 `rememberFreshDraw` 에는 `render: "webgl"` 로 남는다. 새 원인을 만들지 않으려고 그대로 두었다.
 - V8: 아래 「TC-021 실기기 서명 절차」.
 
 ### 앞 에픽 인수 시험
