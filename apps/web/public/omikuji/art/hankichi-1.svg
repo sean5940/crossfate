@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" width="200" height="160" fill="none" stroke="#2e2530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 반길: 구름에 반쯤 가린 해 -->
+  <path d="M76 84a28 28 0 0 1 56 0"/>
+  <path d="M104 42v-10M74 54l-7-7M134 54l7-7"/>
+  <path d="M50 96q12-16 28-6q10-14 28-6q16-4 18 10q14 0 12 12h-90q-8-4 4-10z"/>
+  <path d="M78 90a6 6 0 1 1-6-6M106 84a5 5 0 1 0 5 5"/>
+  <path d="M30 138h140"/>
+</svg>

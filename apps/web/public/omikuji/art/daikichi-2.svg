@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" width="200" height="160" fill="none" stroke="#2e2530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 대길: 구름 사이로 날아오르는 학 -->
+  <path d="M60 86q30-6 52-2q14 2 26-8l10-6"/>
+  <path d="M148 70l8-2l-6 6"/>
+  <path d="M82 84q-10-30-40-44q24 4 48 30"/>
+  <path d="M104 84q8-34 44-52q-20 14-34 46"/>
+  <path d="M74 88l-16 18M80 88l-10 22"/>
+  <path d="M24 130q10-14 24-6q8-12 22-4q12 0 10 10h-56"/>
+  <path d="M48 124a5 5 0 1 1-5-5"/>
+  <path d="M120 138q10-12 22-4q8-10 20-2q10 2 8 8h-50"/>
+  <path d="M142 134a4 4 0 1 0 4 4"/>
+</svg>

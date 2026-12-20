@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" width="200" height="160" fill="none" stroke="#2e2530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 소길: 개울을 건너는 조약돌 -->
+  <path d="M10 90q30-8 60 0t60 0t60 0"/>
+  <path d="M10 130q30-8 60 0t60 0t60 0"/>
+  <ellipse cx="50" cy="110" rx="14" ry="6"/>
+  <ellipse cx="96" cy="108" rx="12" ry="5"/>
+  <ellipse cx="142" cy="112" rx="14" ry="6"/>
+  <path d="M160 70v-14M160 56q-8-8 0-14q8 6 0 14M172 72v-10M172 62q-6-6 0-10q6 4 0 10"/>
+  <path d="M24 40q10-12 22-4q8-10 20-2q8 2 6 8h-48"/>
+  <path d="M46 36a4 4 0 1 0 4 4"/>
+</svg>

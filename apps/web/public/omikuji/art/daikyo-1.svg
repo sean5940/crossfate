@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" width="200" height="160" fill="none" stroke="#2e2530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 대흉: 긴 겨울밤의 초승달과 화로 -->
+  <path d="M140 30a24 24 0 1 0 14 40a20 20 0 1 1-14-40z"/>
+  <path d="M70 120h60l-8 20h-44z"/>
+  <path d="M90 112q-4-10 4-16q2 8 8 4q4 8-2 12"/>
+  <path d="M40 40l3 3M43 40l-3 3M80 24l3 3M83 24l-3 3M60 70l3 3M63 70l-3 3"/>
+  <path d="M20 140h40M140 140h40"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" width="200" height="160" fill="none" stroke="#2e2530" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 말길: 언 땅에서 고개 드는 새싹 -->
+  <path d="M20 120q80-10 160 0"/>
+  <path d="M100 120v-30"/>
+  <path d="M100 100q-20-4-24-20q18 0 24 20M100 94q18-4 22-20q-18 2-22 20"/>
+  <path d="M100 120q-6 10-14 14M100 120q6 10 16 12"/>
+  <path d="M40 40l4 4M44 40l-4 4M150 30l4 4M154 30l-4 4M70 60l3 3M73 60l-3 3M130 64l3 3M133 64l-3 3"/>
+  <path d="M136 150q10-12 22-4q8-10 20-2q8 2 6 8h-48"/>
+</svg>

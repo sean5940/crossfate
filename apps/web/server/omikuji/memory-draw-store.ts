@@ -7,7 +7,7 @@
  * `failNext` 는 메서드마다 대기 오류를 하나 두고, 그 메서드의 다음 호출이 상태를 건드리기 전에 한 번 던진 뒤 비운다.
  */
 
-import { SHARE_ID_MAX_ATTEMPTS, ShareIdConflictError, type DrawRecord, type DrawStore } from "./draw-store";
+import { SHARE_ID_MAX_ATTEMPTS, ShareIdConflictError, type DrawRecord, type DrawStore, type SlipRecord } from "./draw-store";
 import { OMIKUJI_DAILY_LIMIT, type OmikujiDrawIndex } from "./grades";
 import { SHARE_ID_PATTERN, newShareId } from "./share-id";
 
@@ -16,9 +16,11 @@ export interface MemoryDrawStore extends DrawStore {
 }
 
 const copyRecord = (record: DrawRecord): DrawRecord => ({ ...record, issuedAt: new Date(record.issuedAt.getTime()) });
+const copySlip = (slip: SlipRecord): SlipRecord => ({ ...slip, itemLines: [...slip.itemLines] });
 
 export function createMemoryDrawStore(seed: readonly DrawRecord[] = []): MemoryDrawStore {
   let rows: DrawRecord[] = seed.map(copyRecord);
+  let slips: SlipRecord[] = [];
   let shares: { drawId: string; shareId: string; createdAt: Date }[] = [];
   const pendingErrors = new Map<keyof DrawStore, Error>();
 
@@ -32,20 +34,43 @@ export function createMemoryDrawStore(seed: readonly DrawRecord[] = []): MemoryD
 
   const rowsOfDay = (token: string, kstDay: string): DrawRecord[] =>
     rows.filter((row) => row.token === token && row.kstDay === kstDay);
+  const slipsOfDay = (token: string, kstDay: string): SlipRecord[] =>
+    slips.filter((slip) => slip.drawToken === token && slip.kstDay === kstDay);
 
   return {
-    // ADR-0069 쪽지 발급 스텁이다. failNext 는 새 메서드에도 걸린다.
-    issueSlip: async () => {
+    issueSlip: async (input) => {
       throwIfPending("issueSlip");
-      return { status: "exhausted" };
+      const earlier = slips.find((slip) => slip.drawToken === input.drawToken && slip.requestKey === input.requestKey);
+      if (earlier !== undefined) return copySlip(earlier);
+      const used = rowsOfDay(input.drawToken, input.kstDay).length + slipsOfDay(input.drawToken, input.kstDay).length;
+      if (used >= OMIKUJI_DAILY_LIMIT) return { status: "exhausted" };
+      const record: SlipRecord = {
+        ...input.outcome,
+        itemLines: [...input.outcome.itemLines],
+        drawId: crypto.randomUUID(),
+        requestKey: input.requestKey,
+        drawToken: input.drawToken,
+        kstDay: input.kstDay,
+        drawIndex: (used + 1) as OmikujiDrawIndex,
+        issuedAt: input.issuedAt,
+      };
+      slips.push(record);
+      return copySlip(record);
     },
-    findSlipByDay: async () => {
+    findSlipByDay: async (token, kstDay, drawIndex) => {
       throwIfPending("findSlipByDay");
-      return null;
+      const found = slipsOfDay(token, kstDay).find((slip) => slip.drawIndex === drawIndex);
+      return found === undefined ? null : copySlip(found);
     },
-    findSlipByRequestKey: async () => {
+    findSlipByRequestKey: async (token, requestKey) => {
       throwIfPending("findSlipByRequestKey");
-      return null;
+      const found = slips.find((slip) => slip.drawToken === token && slip.requestKey === requestKey);
+      return found === undefined ? null : copySlip(found);
+    },
+    findDrawByRequestKey: async (token, requestKey) => {
+      throwIfPending("findDrawByRequestKey");
+      const found = rows.find((row) => row.token === token && row.requestKey === requestKey);
+      return found === undefined ? null : copyRecord(found);
     },
     issueDraw: async (input) => {
       throwIfPending("issueDraw");
@@ -68,11 +93,14 @@ export function createMemoryDrawStore(seed: readonly DrawRecord[] = []): MemoryD
     },
     countDraws: async (token, kstDay) => {
       throwIfPending("countDraws");
-      return rowsOfDay(token, kstDay).length;
+      return rowsOfDay(token, kstDay).length + slipsOfDay(token, kstDay).length;
     },
     listTokenDraws: async (token) => {
       throwIfPending("listTokenDraws");
-      return rows.filter((row) => row.token === token).map(({ kstDay, drawIndex }) => ({ kstDay, drawIndex }));
+      return [
+        ...rows.filter((row) => row.token === token).map(({ kstDay, drawIndex }) => ({ kstDay, drawIndex })),
+        ...slips.filter((slip) => slip.drawToken === token).map(({ kstDay, drawIndex }) => ({ kstDay, drawIndex })),
+      ];
     },
     ensureShareId: async (drawId, newId = newShareId) => {
       throwIfPending("ensureShareId");
@@ -91,7 +119,10 @@ export function createMemoryDrawStore(seed: readonly DrawRecord[] = []): MemoryD
       if (!SHARE_ID_PATTERN.test(shareId)) return null;
       throwIfPending("findByShareId");
       const share = shares.find((row) => row.shareId === shareId);
-      const found = share === undefined ? undefined : rows.find((row) => row.drawId === share.drawId);
+      if (share === undefined) return null;
+      const slip = slips.find((row) => row.drawId === share.drawId);
+      if (slip !== undefined) return copySlip(slip);
+      const found = rows.find((row) => row.drawId === share.drawId);
       return found === undefined ? null : copyRecord(found);
     },
     listShareRows: async () => {
@@ -100,11 +131,15 @@ export function createMemoryDrawStore(seed: readonly DrawRecord[] = []): MemoryD
     },
     purgeIssuedBefore: async (cutoff) => {
       throwIfPending("purgeIssuedBefore");
-      const before = rows.length;
-      const purgedIds = new Set(rows.filter((row) => row.issuedAt.getTime() < cutoff.getTime()).map((row) => row.drawId));
+      const before = rows.length + slips.length;
+      const purgedIds = new Set([
+        ...rows.filter((row) => row.issuedAt.getTime() < cutoff.getTime()).map((row) => row.drawId),
+        ...slips.filter((slip) => Date.parse(slip.issuedAt) < cutoff.getTime()).map((slip) => slip.drawId),
+      ]);
       shares = shares.filter((share) => !purgedIds.has(share.drawId));
       rows = rows.filter((row) => !purgedIds.has(row.drawId));
-      return before - rows.length;
+      slips = slips.filter((slip) => !purgedIds.has(slip.drawId));
+      return before - rows.length - slips.length;
     },
     listDrawRows: async () => {
       throwIfPending("listDrawRows");

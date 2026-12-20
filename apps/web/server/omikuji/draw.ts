@@ -1,16 +1,28 @@
 /**
- * 쪽지 한 장의 내용을 고른다 (ADR-0069 6절).
+ * 쪽지 한 장의 내용을 고른다 (ADR-0069 2.3·6절).
  *
- * 지금은 스텁이다. 난수를 쓰지 않고 늘 같은 첫 칸을 돌려준다. 확률표와 문구 풀로 고르는 일은 뒤 task 가 채운다.
- * 기존 원통 뽑기(`random.ts` 의 `drawOutcome`)는 그대로 둔다.
+ * 난수는 넘겨받은 `RandomSource` 하나만 쓰고 모두 거절 표본 `uniformInt` 로 뽑는다.
+ * 순서는 등급 → 막대 번호 → 시조 → 그림 → 항목 여덟이다. 등급은 확률표(만분율) 위에서 고르고
+ * 막대 번호는 등급과 따로 1부터 `STICK_NO_MAX` 사이에서 고른다. 시조·그림·항목 문구 번호는 그 등급 목록 길이로 각각 고른다.
+ * 기존 원통 뽑기(`random.ts` 의 `drawOutcome`)는 옛 기록 시험이 쓰므로 그대로 둔다.
  */
 
-import { OMIKUJI_FORTUNE_ITEMS, OMIKUJI_SLIP_POOL_KO, type OmikujiSlipGrade, type OmikujiSlipPool } from "@/content/omikuji/slips.ko";
+import {
+  OMIKUJI_FORTUNE_ITEMS,
+  OMIKUJI_SLIP_GRADES,
+  OMIKUJI_SLIP_GRADE_WEIGHTS,
+  OMIKUJI_SLIP_POOL_KO,
+  type OmikujiSlipGrade,
+  type OmikujiSlipPool,
+} from "@/content/omikuji/slips.ko";
 
-import type { RandomSource } from "./random";
+import { uniformInt, type RandomSource } from "./random";
 
 /** 막대 번호의 상한. 번호는 1부터 이 값까지다(이관 0013 의 check 와 같다). */
 export const STICK_NO_MAX = 100;
+
+/** 쪽지 확률표의 합이다. 만분율이라 10000 이다. */
+export const OMIKUJI_SLIP_WEIGHT_TOTAL = 10000;
 
 export interface SlipOutcome {
   grade: OmikujiSlipGrade;
@@ -21,13 +33,27 @@ export interface SlipOutcome {
   itemLines: readonly number[];
 }
 
-/** 스텁: 첫 등급과 1번 칸을 돌려준다. */
-export function drawSlipOutcome(_random: RandomSource, _pool: OmikujiSlipPool = OMIKUJI_SLIP_POOL_KO): SlipOutcome {
-  return {
-    grade: "daikichi",
-    stickNo: 1,
-    poemNo: 1,
-    artNo: 1,
-    itemLines: OMIKUJI_FORTUNE_ITEMS.map(() => 1),
-  };
+/**
+ * roll(0 이상 10000 미만 정수)이 속한 누적 구간의 등급을 낸다.
+ * 등급 순서는 `OMIKUJI_SLIP_GRADES` 이고 각 구간은 [앞 등급까지의 합, 자기까지의 합) 이다.
+ */
+export function slipGradeForRoll(roll: number): OmikujiSlipGrade {
+  if (!Number.isInteger(roll) || roll < 0 || roll >= OMIKUJI_SLIP_WEIGHT_TOTAL) {
+    throw new RangeError(`slipGradeForRoll: roll 은 0 이상 ${OMIKUJI_SLIP_WEIGHT_TOTAL} 미만 정수여야 한다 (${roll})`);
+  }
+  let upTo = 0;
+  for (const grade of OMIKUJI_SLIP_GRADES) {
+    upTo += OMIKUJI_SLIP_GRADE_WEIGHTS[grade];
+    if (roll < upTo) return grade;
+  }
+  throw new RangeError(`slipGradeForRoll: 확률표 합이 ${OMIKUJI_SLIP_WEIGHT_TOTAL} 에 못 미친다 (${upTo})`);
+}
+
+export function drawSlipOutcome(random: RandomSource, pool: OmikujiSlipPool = OMIKUJI_SLIP_POOL_KO): SlipOutcome {
+  const grade = slipGradeForRoll(uniformInt(random, OMIKUJI_SLIP_WEIGHT_TOTAL));
+  const stickNo = uniformInt(random, STICK_NO_MAX) + 1;
+  const poemNo = uniformInt(random, pool.poems[grade].length) + 1;
+  const artNo = uniformInt(random, pool.art[grade].length) + 1;
+  const itemLines = OMIKUJI_FORTUNE_ITEMS.map((item) => uniformInt(random, pool.lines[grade][item].length) + 1);
+  return { grade, stickNo, poemNo, artNo, itemLines };
 }

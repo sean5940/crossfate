@@ -113,10 +113,10 @@ const EXPORT_TABLE: readonly (readonly [string, readonly (readonly [string, Stat
       ["OmikujiPoem", "타입"],
       ["OmikujiArt", "타입"],
       ["OmikujiSlipPool", "타입"],
-      ["OMIKUJI_SLIP_POOL_KO", "스텁"],
-      ["HYUNG_SLIP_FORBIDDEN_TERMS", "스텁"],
-      ["HEALTH_FORBIDDEN_TERMS", "스텁"],
-      ["validateOmikujiSlips", "스텁"],
+      ["OMIKUJI_SLIP_POOL_KO", "실제"],
+      ["HYUNG_SLIP_FORBIDDEN_TERMS", "실제"],
+      ["HEALTH_FORBIDDEN_TERMS", "실제"],
+      ["validateOmikujiSlips", "실제"],
     ],
   ],
   [
@@ -124,7 +124,7 @@ const EXPORT_TABLE: readonly (readonly [string, readonly (readonly [string, Stat
     [
       ["STICK_NO_MAX", "실제"],
       ["SlipOutcome", "타입"],
-      ["drawSlipOutcome", "스텁"],
+      ["drawSlipOutcome", "실제"],
     ],
   ],
   ["apps/web/server/omikuji/handle-draw.ts", [["DrawIssuedResponse", "타입"]]],
@@ -139,8 +139,8 @@ const EXPORT_TABLE: readonly (readonly [string, readonly (readonly [string, Stat
   [
     "apps/web/server/paid-sale/free-open.ts",
     [
-      ["FREE_OPEN", "스텁"],
-      ["isFreeOpen", "스텁"],
+      ["FREE_OPEN", "실제"],
+      ["isFreeOpen", "실제"],
     ],
   ],
   ["apps/web/test-support/seeded-random.ts", [["createSeededRandom", "실제"]]],
@@ -289,7 +289,7 @@ describe("ADR-0069 상수의 값", () => {
     expect(Array.isArray(HEALTH_FORBIDDEN_TERMS)).toBe(true);
   });
 
-  it("막대 번호 상한·기록 칸·무료 열기 스텁", () => {
+  it("막대 번호 상한·기록 칸·무료 열기", () => {
     expect(STICK_NO_MAX).toBe(100);
     expect(OMIKUJI_SLIP_COLUMNS).toEqual([
       "draw_id",
@@ -304,8 +304,8 @@ describe("ADR-0069 상수의 값", () => {
       "item_lines",
       "issued_at",
     ]);
-    // 스텁에서는 거짓이다. TASK-1 이 참으로 바꾼다.
-    expect(FREE_OPEN).toBe(false);
+    // 유료였던 자리를 모두 여는 스위치다(ADR-0069 2.8).
+    expect(FREE_OPEN).toBe(true);
   });
 
   it("메모리 저장소에 새 메서드 셋이 있다", () => {
