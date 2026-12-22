@@ -370,6 +370,270 @@ const E04: Pair = [
   ),
 ];
 
+// ───── 5. 발산-순환-만전-확장-만기 (A3: 1 한곳에 오래 머묾 / 2 새 곳으로 옮겨 다님) ─────
+
+const K05: Pair = [
+  set(
+    [
+      "동네를 떠나지 않으면서 그 동네 사람을 다 사귀는 사람이에요.",
+      "슈퍼에 우유 하나 사러 나갔다가 아는 얼굴을 만나 한참 서서 얘기해요. 새 동네로 이사하면 정이 붙기까지 몇 달이 걸려요.",
+      "산책길이 정해져 있어서 발이 알아서 가요.",
+      "좋아하는 노래 한 곡을 한 달 내내 틀어 놔요.",
+      "동호회를 하나 들면 회원이 다 바뀌도록 남아 있어요.",
+      "가게에 가면 늘 앉던 창가 쪽이 비었는지부터 살펴요.",
+      "집에 손님을 부르는 게 밖에서 만나는 것보다 좋아요.",
+    ],
+    [
+      "버는 돈은 널뛰어도 사는 곳과 쓰는 물건은 오래가는 사람이에요.",
+      "돈이 많이 들어온 달에도 살던 집과 타던 차를 바꾸지 않아요. 익숙한 살림에 하나씩 더하는 데 돈을 써요.",
+      "가구 하나를 사면 십 년은 쓴다고 생각해요.",
+      "장은 늘 같은 시장에서 보고 덤을 받아 와요.",
+      "적게 번 달에는 집에서 해 먹는 밥으로 버텨요.",
+      "이사 비용이 아까워서 계약을 여러 번 이어 갔어요.",
+      "값이 올라도 쓰던 화장품을 계속 사요.",
+    ],
+  ),
+  set(
+    [
+      "어제와 다른 풍경을 봐야 말문이 트이는 사람이에요.",
+      "처음 보는 사람 옆에 앉아서 고향 얘기부터 꺼내요. 낯익은 곳에만 있으면 표정이 심심해져요.",
+      "산책할 때마다 일부러 다른 길을 골라요.",
+      "노래 목록을 매주 새로 갈아 끼워요.",
+      "동호회를 서너 군데 돌아다니며 조금씩 다 해 봤어요.",
+      "가구 위치를 철마다 바꿔야 집이 덜 답답해요.",
+      "버스를 잘못 타도 짜증 내지 않고 내린 곳을 구경해요.",
+    ],
+    [
+      "지갑이 두둑해지면 사는 환경부터 바꿔 보고 싶은 사람이에요.",
+      "돈이 많이 들어온 달에는 안 해 본 취미나 안 가 본 식당에 돈을 써요. 적게 번 달에는 가진 걸 팔아서 새로 시작할 돈을 만들어요.",
+      "가구는 중고로 사서 쓰다가 금방 되팔아요.",
+      "장을 볼 때마다 가는 마트가 달라요.",
+      "한 달 살기에 쓸 돈을 따로 떼어 둔 적이 있어요.",
+      "계약이 끝날 때마다 다른 동네 집값을 알아봐요.",
+      "새로 나온 맛이 보이면 값을 안 보고 집어요.",
+    ],
+  ),
+];
+
+const E05: Pair = [
+  set(
+    [
+      "You never leave the neighborhood, and you know everyone in it.",
+      "You go out for a carton of milk and end up standing and talking with someone you know. When you do move, it takes months before the new place feels like yours.",
+      "Your walking route is so fixed that your feet know the way.",
+      "You play one favorite song for a whole month.",
+      "Once you join a club, you're still there after every other member has changed.",
+      "At a restaurant, you check first whether your usual window seat is free.",
+      "You'd rather have people over than meet them out.",
+    ],
+    [
+      "Your earnings leap around, but your home and your things last for years.",
+      "Even in a month with plenty coming in, you keep the same home and the same car. You spend on adding one thing at a time to what you're used to.",
+      "When you buy a piece of furniture, you expect to use it for ten years.",
+      "You shop at the same market every time and come home with a little extra thrown in.",
+      "In a low month, you get by on meals cooked at home.",
+      "Moving costs seemed such a waste that you've renewed your lease several times.",
+      "Even when the price goes up, you keep buying the same skincare.",
+    ],
+  ),
+  set(
+    [
+      "You need a different view from yesterday's before the words start flowing.",
+      "You sit down beside a stranger and open with where you grew up. Keep you somewhere familiar and your face goes bored.",
+      "You pick a different route on purpose every time you take a walk.",
+      "You swap out your whole playlist every week.",
+      "You've drifted through three or four clubs and tried a bit of each.",
+      "You have to rearrange the furniture every season or the house feels stuffy.",
+      "Get on the wrong bus and you don't get annoyed; you look around wherever you got off.",
+    ],
+    [
+      "When your wallet fills up, you want to change your surroundings first.",
+      "In a month with plenty coming in, you pay for a hobby or a restaurant you've never tried. In a low month, you sell what you own to fund a fresh start.",
+      "You buy furniture secondhand and resell it before long.",
+      "The supermarket you go to is different every time.",
+      "You've set money aside just to live somewhere else for a month.",
+      "Each time a lease ends, you look up rents in another part of town.",
+      "When you see a new flavor on the shelf, you grab it without checking the price.",
+    ],
+  ),
+];
+
+// ───── 6. 발산-순환-만전-확장-조기 (B1: 1 고르게 / 2 몰렸다 비었다) ─────
+
+const K06: Pair = [
+  set(
+    [
+      "떠들썩하게 놀아도 정한 시간이 되면 일어나는 사람이에요.",
+      "모임에서 제일 크게 웃다가도 막차 시간 전에는 가방을 챙겨요. 내일도 오늘만큼 놀 수 있어야 한다고 생각해요.",
+      "친구 만나는 날을 한 달에 몇 번으로 정해 뒀어요.",
+      "빨래와 청소를 하는 요일이 따로 있어요.",
+      "책을 읽으면 하루에 몇 쪽씩 꾸준히 넘겨요.",
+      "좋은 일이 있어도 나쁜 일이 있어도 밥은 제때 먹어요.",
+      "연락이 뜸해지지 않게 생일마다 안부를 챙겨요.",
+    ],
+    [
+      "들어오는 돈이 출렁여도 한 달 쓰는 돈은 일정한 사람이에요.",
+      "많이 번 달의 돈을 남겨서 적게 번 달에 채워 넣어요. 스스로에게 월급을 주듯 매달 같은 액수만 꺼내 써요.",
+      "생활비 통장에는 늘 비슷한 액수가 들어 있어요.",
+      "적은 돈이라도 매주 들어오는 일을 하나 갖고 있어요.",
+      "외식은 한 주에 몇 번까지라고 정해 놨어요.",
+      "보너스를 열두 달로 나눠서 쓴 적이 있어요.",
+      "일을 맡을 때 언제 입금되는지를 가장 먼저 물어요.",
+    ],
+  ),
+  set(
+    [
+      "한 달 놀 것을 사흘에 몰아서 노는 사람이에요.",
+      "사람을 만나기 시작하면 아침부터 밤까지 약속을 줄줄이 붙여요. 그러고는 한동안 전화도 안 받고 푹 쉬어요.",
+      "빨래가 산처럼 쌓이면 하루 날을 잡아 다 해치워요.",
+      "책 한 권을 하룻밤에 끝내고 몇 달은 안 읽어요.",
+      "끼니를 거르다가 한 번에 두 끼를 먹을 때가 있어요.",
+      "벌여 놓은 일이 많아서 어제 뭘 했는지 헷갈려요.",
+      "기분이 좋은 날에는 연락처를 뒤져 여러 명한테 전화해요.",
+    ],
+    [
+      "한 번 벌 때 크게 벌고 다음 벌이까지 그 돈으로 버티는 사람이에요.",
+      "바쁜 철에 몇 달 치를 벌고 한가한 철에는 거의 안 벌어요. 이쪽 일이 끊기면 저쪽 일을 끌어와서 메워요.",
+      "한 해 수입을 물으면 어림잡아 말할 수밖에 없어요.",
+      "지난 한 해 동안 돈을 준 사람이 다섯 명은 넘어요.",
+      "큰돈이 들어온 주에는 외식이 부쩍 늘어요.",
+      "카드값이 많이 나온 달 다음에는 거의 안 쓰는 달이 와요.",
+      "취미로 하던 일을 돈 받고 해 준 적이 있어요.",
+    ],
+  ),
+];
+
+const E06: Pair = [
+  set(
+    [
+      "However loud the party, you get up to leave at the time you set.",
+      "You laugh the hardest in the room and still have your bag packed before the last train. You want to be able to have just as much fun tomorrow.",
+      "You've settled on how many times a month you see friends.",
+      "You have fixed days for laundry and for cleaning.",
+      "When you read, you get through a steady few pages a day.",
+      "On good days and bad days alike, you eat your meals on time.",
+      "You send a birthday message every year so nobody drifts away.",
+    ],
+    [
+      "The money coming in sways, but what you spend each month stays level.",
+      "You hold back money from a big month to fill in a small one. You take out the same amount every month, as if paying yourself a salary.",
+      "Your everyday account always holds about the same amount.",
+      "You keep one job that pays weekly, even if it doesn't pay much.",
+      "You've set a limit on how many times you eat out in a week.",
+      "You've divided a bonus by twelve and spent it over the year.",
+      "When you take on work, the first thing you ask is when you'll be paid.",
+    ],
+  ),
+  set(
+    [
+      "You pack a month's worth of fun into three days.",
+      "Once you start seeing people, you line up plans from morning to night. Then for a while you don't even answer the phone and just rest.",
+      "When laundry is piled like a mountain, you set aside one day and finish it all.",
+      "You finish a book in one night, then don't read for months.",
+      "You sometimes skip meals and then eat two at once.",
+      "You have so much going on that you mix up what you did yesterday.",
+      "On a good-mood day, you scroll your contacts and call several people.",
+    ],
+    [
+      "You earn big when you earn, and live on that until the next time.",
+      "In busy season you make several months' pay, and in slow season almost nothing. When one kind of work stops, you pull in another to cover it.",
+      "Asked about your yearly income, you can only give a rough guess.",
+      "More than five different people paid you over the past year.",
+      "In a week when big money arrives, you eat out a lot more.",
+      "After a month with a huge card bill comes a month when you hardly spend.",
+      "You've been paid for something you used to do just as a hobby.",
+    ],
+  ),
+];
+
+// ───── 7. 발산-순환-만전-심화-만기 (A1: 1 혼자 있어야 충전 / 2 사람을 만나야 충전) ─────
+
+const K07: Pair = [
+  set(
+    [
+      "앞에 서면 빛나는데 끝나면 뒷문으로 조용히 빠져나가는 사람이에요.",
+      "발표나 공연처럼 남들 앞에 서는 일을 잘 해내요. 박수를 받고 나면 아무도 모르는 카페에 가서 한 시간쯤 앉아 있어요.",
+      "취미 하나를 깊게 파는데 대부분 혼자 하는 일이에요.",
+      "영화는 혼자 봐야 내용이 온전히 들어와요.",
+      "모임 전날보다 모임 다음 날을 비워 두는 게 중요해요.",
+      "사람을 좋아하지만 한집에 오래 묵는 손님은 버거워요.",
+      "말을 많이 한 날에는 밤에 음악도 틀지 않아요.",
+    ],
+    [
+      "돈이 넉넉한 달에 혼자 몰두할 거리를 사는 사람이에요.",
+      "많이 번 달이면 취미 장비처럼 혼자 오래 쓸 물건을 골라요. 적게 번 달에는 약속을 줄이고 있는 장비로 놀아요.",
+      "비싼 물건을 샀다는 얘기를 남한테 잘 안 해요.",
+      "모임 회비보다 책값이나 재료비가 더 나가요.",
+      "수입이 줄면 혼자 며칠 고민하고 나서 가족한테 말해요.",
+      "값이 조금 더 나가도 조용한 가게를 골라요.",
+      "여행 경비를 줄여야 하면 동행을 구하지 않고 날짜를 줄여요.",
+    ],
+  ),
+  set(
+    [
+      "좋아하는 걸 같이 좋아해 줄 사람이 있어야 신이 나는 사람이에요.",
+      "취미 하나를 깊게 파면서 주변 사람까지 가르쳐서 데려와요. 연습도 여럿이 모여서 할 때 두 배로 오래 해요.",
+      "공연이 끝나면 같이 본 사람과 한참 얘기해야 집에 가요.",
+      "혼자 간 전시에서는 금방 보고 나와 버려요.",
+      "힘든 한 주를 보내고 나면 금요일에 꼭 누굴 만나요.",
+      "집에 손님이 며칠 묵으면 떠나는 날 아쉬워요.",
+      "잠이 안 오면 누워 있지 않고 친구한테 연락해요.",
+    ],
+    [
+      "번 돈이 사람 만나는 비용으로 나갈 때 아깝지 않은 사람이에요.",
+      "많이 번 달이면 표를 여러 장 끊어서 친구들을 데려가요. 적게 번 달에도 돈 안 드는 공원 모임을 만들어서 얼굴을 봐요.",
+      "같이 배우자고 친구 수강료까지 내준 적이 있어요.",
+      "재료비보다 뒤풀이 값이 더 나와요.",
+      "수입이 줄면 아는 사람들한테 바로 말하고 일감을 물어봐요.",
+      "값이 조금 더 나가도 여럿이 앉기 좋은 가게를 골라요.",
+      "여행 경비를 줄여야 하면 인원을 늘려서 나눠 내요.",
+    ],
+  ),
+];
+
+const E07: Pair = [
+  set(
+    [
+      "You shine up front, then slip out the back door once it's over.",
+      "You do well at anything in front of an audience, like a talk or a show. After the applause, you go sit for an hour in a café where nobody knows you.",
+      "You go deep into one hobby, and it's mostly something you do alone.",
+      "You have to watch a movie by yourself to take it all in.",
+      "Keeping the day after a party free matters more to you than the day before.",
+      "You like people, but a guest who stays for days wears you down.",
+      "After a day of heavy talking, you don't even play music at night.",
+    ],
+    [
+      "In a rich month, you buy something you can lose yourself in alone.",
+      "When you've earned a lot, you pick things you'll use by yourself for years, like hobby gear. When you've earned little, you cut plans and play with the gear you have.",
+      "You rarely tell others you've bought something expensive.",
+      "Books and materials cost you more than club dues do.",
+      "When your income drops, you mull it over alone for days before telling your family.",
+      "You choose the quiet restaurant even if it costs a little more.",
+      "If you have to trim a travel budget, you shorten the trip rather than look for company.",
+    ],
+  ),
+  set(
+    [
+      "You get excited when there's someone to love the same thing with you.",
+      "You go deep into one hobby and end up teaching the people around you until they join. You practice twice as long when it's with a group.",
+      "After a show, you need a long talk with whoever watched it with you before you go home.",
+      "At an exhibition by yourself, you're in and out in no time.",
+      "After a hard week, you always meet someone on Friday.",
+      "When a guest stays for a few days, you're sorry on the day they leave.",
+      "When you can't sleep, you message a friend instead of lying there.",
+    ],
+    [
+      "You never regret what you earn going toward time with people.",
+      "In a good month, you buy several tickets and bring friends along. In a poor month, you set up a free picnic in the park so you can still see everyone.",
+      "You've paid a friend's class fee just so you could learn together.",
+      "The after-party costs you more than the materials do.",
+      "When your income drops, you tell people right away and ask if they know of any work.",
+      "You choose the restaurant with room for a big group even if it costs a little more.",
+      "If you have to trim a travel budget, you invite more people and split it.",
+    ],
+  ),
+];
+
 // ───── 8. 발산-순환-만전-심화-조기 (A1: 1 혼자 있어야 충전 / 2 사람을 만나야 충전) ─────
 
 const K08: Pair = [
@@ -554,6 +818,9 @@ export const SUBTYPE_SENTENCES_01_16: Readonly<
     "발산-순환-속전-확장-조기": K02,
     "발산-순환-속전-심화-만기": K03,
     "발산-순환-속전-심화-조기": K04,
+    "발산-순환-만전-확장-만기": K05,
+    "발산-순환-만전-확장-조기": K06,
+    "발산-순환-만전-심화-만기": K07,
     "발산-순환-만전-심화-조기": K08,
     "발산-축적-만전-심화-만기": K15,
   },
@@ -562,6 +829,9 @@ export const SUBTYPE_SENTENCES_01_16: Readonly<
     "발산-순환-속전-확장-조기": E02,
     "발산-순환-속전-심화-만기": E03,
     "발산-순환-속전-심화-조기": E04,
+    "발산-순환-만전-확장-만기": E05,
+    "발산-순환-만전-확장-조기": E06,
+    "발산-순환-만전-심화-만기": E07,
     "발산-순환-만전-심화-조기": E08,
     "발산-축적-만전-심화-만기": E15,
   },
