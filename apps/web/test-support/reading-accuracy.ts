@@ -15,10 +15,11 @@ import path from "node:path";
 import tls from "node:tls";
 import { fileURLToPath } from "node:url";
 
-import type { SubAxisId, TimingDirection, TypeKey } from "@crossfate/axes";
+import { computeAxes, type SubAxisId, type TimingDirection, type TypeKey } from "@crossfate/axes";
 import {
   ascendant,
   computeAll,
+  computeBirthReadings,
   moonLongitude,
   sunLongitude,
   type BirthInput,
@@ -31,6 +32,7 @@ import { buildLuckReport, isChildChapter, pack, timingSentenceEntries } from "@c
 
 import type { AppLocale } from "../i18n/config";
 import type { D1Database } from "../lib/db/d1";
+import { sortKeys } from "../scripts/sorted-json";
 import { kstYear } from "../server/fortune-calendar/kst-period";
 import { FIXED_READING_REFERENCE_TIME } from "../server/reading-reference-time";
 import { buildResultReading } from "../server/result-view/result-reading";
@@ -123,6 +125,7 @@ export function sentenceCodeOf({ system, verdict, slot }: SentenceSource): strin
   const axis = system === "axis" ? /^(E[123])_(.+)$/.exec(verdict) : null;
   if (axis === null) return `${system}.${verdict}.${slot}`;
   const [, id, side] = axis as unknown as [string, string, string];
+  if (side === "neutral") return `neutral.${id}`;
   const sideName = id === "E2" ? ({ positive: "early", negative: "late" }[side] ?? side) : side;
   return `${id.toLowerCase()}.${sideName}.${slot}`;
 }
@@ -194,10 +197,15 @@ export async function resultSentences(input: BirthInput, locale: AppLocale): Pro
   };
 }
 
-/** 결과 전체의 지문. 재생성 스크립트와 함께 채운다. 아직 빈 문자열이다. */
+/**
+ * 결과 전체의 지문. 유형 키·소축 값·시기 제목·문장 코드·체계 값을 키 순서로 세운 JSON 글이다.
+ * 해시가 아니라 글이라서 두 지문이 다르면 어느 값이 갈렸는지 바로 보인다.
+ */
 export async function readingFingerprint(input: BirthInput): Promise<string> {
-  void input;
-  return "";
+  const { typeKey, subAxes } = computeAxes(input);
+  const { timingTitle, codes } = await resultSentences(input, "ko");
+  const systems = Object.fromEntries(Object.entries(computeBirthReadings(input)).map(([id, reading]) => [id, reading.raw]));
+  return JSON.stringify(sortKeys({ typeKey, subAxes, timingTitle, codes, systems }));
 }
 
 // ---------------------------------------------------------------- 하늘 위치
@@ -374,12 +382,17 @@ export async function openSharedResult(
   return { typeKeys, sentenceCodes };
 }
 
-/** 재생성을 두 번 돌려 바이트가 같은지 본다. 재생성 스크립트와 함께 채운다. */
+/** 재생성을 두 번 돌려 디스크에 쓴 바이트가 같은지 본다. `diff` 는 다른 파일의 저장소 상대 경로다. */
 export async function regenerateTwice(
   outDirA: string,
   outDirB: string,
 ): Promise<{ identical: boolean; diff: readonly string[] }> {
-  void outDirA;
-  void outDirB;
-  return { identical: false, diff: [] };
+  const { regenerateReadingData } = await import("../scripts/regenerate-reading-data");
+  const baseDump = await loadBaseDump();
+  const { files } = await regenerateReadingData({ outDir: outDirA, baseDump });
+  await regenerateReadingData({ outDir: outDirB, baseDump });
+  const diff = files
+    .map((file) => file.path)
+    .filter((file) => !readFileSync(path.join(outDirA, file)).equals(readFileSync(path.join(outDirB, file))));
+  return { identical: diff.length === 0, diff };
 }

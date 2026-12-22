@@ -7,6 +7,7 @@
  */
 
 import { AXES } from "./definitions";
+import { alignedTimingValue, subAxisValuesOf, timingDirectionOf } from "./timing/sign";
 import type { AxisId, AxisVerdict, DomainId } from "./types";
 
 export type SubAxisId = AxisId;
@@ -53,9 +54,14 @@ export const TYPE_KEYS: readonly TypeKey[] = [
   "축적-축적-만전-심화-조기",
 ];
 
-function domainAverage(verdicts: readonly AxisVerdict[], domain: DomainId): number {
+/**
+ * 영역 하나의 평균. 유형 키와 결과 문장이 함께 쓴다. 판정이 없는 영역은 0 이다.
+ * 시기 영역(E)은 소축마다 양수의 뜻이 달라 부호를 늦은 쪽에 맞춘 값을 낸다(ADR-0073 2.1).
+ */
+export function domainAverage(verdicts: readonly AxisVerdict[], domain: DomainId): number {
   const items = verdicts.filter((v) => v.axis.domain === domain);
   if (items.length === 0) return 0;
+  if (domain === "E") return alignedTimingValue(subAxisValuesOf(items));
   return items.reduce((sum, v) => sum + v.average, 0) / items.length;
 }
 
@@ -72,6 +78,6 @@ export function typeKeyOf(verdicts: readonly AxisVerdict[]): TypeKey {
     side("B", "순환", "축적"),
     side("C", "속전", "만전"),
     side("D", "확장", "심화"),
-    side("E", "만기", "조기"),
+    timingDirectionOf(domainAverage(verdicts, "E")) === "late" ? "만기" : "조기",
   ].join("-");
 }

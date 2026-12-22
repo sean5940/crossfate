@@ -11,6 +11,11 @@ import {
   type AxisVerdict,
   type CrossReading,
   type DomainId,
+  TIMING_DOMAIN_SUB_AXES,
+  type TimingSubAxisId,
+  alignedSubAxis,
+  domainAverage,
+  timingDirectionOf,
   typeKeyOf,
 } from "@crossfate/axes";
 import type { SystemId } from "@crossfate/engines";
@@ -23,6 +28,7 @@ import { fmt } from "./format";
 import type { Locale } from "./locale";
 import { axisNames, domainLabel, systemLabel, type AxisNames } from "./names";
 import { pack } from "./packs";
+import { reconcileTimingSentence, timingTraitCode } from "./timing-reconcile";
 import { TYPE_NAME_PREFIX_MIN_SPLITS, typeNameFor } from "./typeNames";
 import type { AxisCopyBook, DirectionCopy } from "./types";
 
@@ -124,11 +130,12 @@ export interface Profile {
   cautions: Array<{ title: string; body: string }>;
 }
 
-function domainAverage(verdicts: AxisVerdict[], domain: DomainId): number {
-  const items = verdicts.filter((v) => v.axis.domain === domain);
-  if (items.length === 0) return 0;
-  return items.reduce((sum, v) => sum + v.average, 0) / items.length;
-}
+const isTimingSubAxis = (id: string): id is TimingSubAxisId =>
+  (TIMING_DOMAIN_SUB_AXES as readonly string[]).includes(id);
+
+/** 소축이 영역의 양수 쪽을 가리키면 양수다. 시기 소축은 부호를 늦은 쪽에 맞춘다. */
+const leanOf = ({ axis, direction }: AxisVerdict): number =>
+  isTimingSubAxis(axis.id) ? alignedSubAxis(axis.id, direction) : direction;
 
 /** 체계들이 얼마나 한목소리인지 0에서 100으로 잰다. */
 function agreementOf(verdicts: AxisVerdict[]): number {
@@ -266,9 +273,11 @@ export function buildProfile(
     // 결론과 반대쪽으로 기운 소축은 뺀다. 예전에는 "늦게 풀리는 운" 바로
     // 아래에 "스물다섯이면 벌써…"가 붙어 한 문단이 제 말을 뒤집었다.
     const positive = avg >= 0;
-    const fromAxes = items
-      .filter((v) => v.kind !== "none" && v.direction !== 0 && v.direction > 0 === positive)
-      .sort((a, b) => Math.abs(b.average) - Math.abs(a.average))
+    const judged = items
+      .filter((v) => v.kind !== "none" && v.direction !== 0)
+      .sort((a, b) => Math.abs(b.average) - Math.abs(a.average));
+    const fromAxes = judged
+      .filter((v) => leanOf(v) > 0 === positive)
       .flatMap((v) => {
         const c = book[v.axis.id];
         const side = v.direction > 0 ? c.positive : c.negative;
@@ -278,6 +287,18 @@ export function buildProfile(
           source: { system: "axis", verdict: `${v.axis.id}_${sideName}`, slot },
         }));
       });
+    // 시기 영역은 제목과 반대로 기운 소축을 빼지 않고 그 소축의 중립 문장으로 바꾼다(ADR-0073 2.2).
+    // 중립 문장은 한국어와 영어만 있어 다른 언어는 다른 영역처럼 뺀다.
+    const neutralized =
+      d.id === "E" && (locale === "ko" || locale === "en")
+        ? judged.flatMap((v) => {
+            const id = v.axis.id;
+            if (!isTimingSubAxis(id) || leanOf(v) > 0 === positive) return [];
+            const code = timingTraitCode(id, v.direction > 0 ? "positive" : "negative", 0);
+            const { text } = reconcileTimingSentence(code, id, timingDirectionOf(avg), locale);
+            return [{ text, source: { system: "axis", verdict: `${id}_neutral`, slot: 0 } }];
+          })
+        : [];
     const fromDomain = copy.points.map((text, i) => ({
       text,
       source: { system: "domain", verdict: `${d.id}_${positive ? "positive" : "negative"}`, slot: 2 + i },
@@ -286,7 +307,7 @@ export function buildProfile(
     // 소축에서 뽑은 것을 앞에 두고, 모자라면 대축 문장으로 채운다.
     // 같은 글이 겹치면 처음 나온 것을 남긴다.
     const picked = new Map<string, PointSource>();
-    for (const p of [...fromAxes, ...fromDomain]) {
+    for (const p of [...fromAxes, ...neutralized, ...fromDomain]) {
       if (!picked.has(p.text)) picked.set(p.text, p.source);
     }
     const pointEntries = [...picked].slice(0, 5);

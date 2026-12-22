@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { JUDGMENT_AUDIT } from "@crossfate/narrate";
 import { describe, expect, it, vi } from "vitest";
 
+import { READING_REGEN_GOLDEN_BASE } from "@/scripts/regenerate-reading-data";
 import { TARGET_SYSTEMS } from "@/server/result-view/fixed-judgments";
 
 import {
@@ -59,13 +60,14 @@ const IN_SCOPE_ROWS = JUDGMENT_AUDIT.filter((row) => row.area !== "pillars");
 
 describe("기준 파일 넷의 머리", () => {
   it.each([
-    ["회귀 기준", REGRESSION_BASE_PATH],
-    ["문장표 기준", SENTENCE_TABLE_BASE_PATH],
-    ["규칙 원문 기준", RULE_SOURCE_BASE_PATH],
-    ["바꾸기 전 결과 L", LEGACY_JUDGMENT_RESULTS_PATH],
-  ])("%s 파일 머리의 baseCommit 은 epic root 커밋이고 referenceTime 은 R0 다", (_name, path) => {
+    // 회귀 기준만 재생성 스크립트가 다시 뽑아 그 스크립트가 정한 커밋을 적는다.
+    ["회귀 기준", REGRESSION_BASE_PATH, READING_REGEN_GOLDEN_BASE],
+    ["문장표 기준", SENTENCE_TABLE_BASE_PATH, JUDGMENT_BASE_COMMIT],
+    ["규칙 원문 기준", RULE_SOURCE_BASE_PATH, JUDGMENT_BASE_COMMIT],
+    ["바꾸기 전 결과 L", LEGACY_JUDGMENT_RESULTS_PATH, JUDGMENT_BASE_COMMIT],
+  ])("%s 파일 머리의 baseCommit 은 뽑은 커밋이고 referenceTime 은 R0 다", (_name, path, commit) => {
     const head = readJson<Head>(path);
-    expect(head.baseCommit).toBe(JUDGMENT_BASE_COMMIT);
+    expect(head.baseCommit).toBe(commit);
     expect(head.referenceTime).toBe(REGRESSION_REFERENCE_TEXT);
     expect(head.referenceTime).toBe("2026-11-17T00:00:00+09:00");
   });

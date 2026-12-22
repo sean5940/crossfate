@@ -31,16 +31,17 @@ export const THAI_DAY_START_HOUR = 6;
 /**
  * 날짜(`YYYY-MM-DD`)와 시각(`HH:MM`)으로 태국식 요일을 정한다.
  *
- * 수요일에 태어났고 시각이 18시 이후이거나 6시 이전이면 밤 수요일로 본다.
- * 시각을 모르면 낮 수요일로 둔다.
+ * 6시 이전에 태어났으면 아직 전날이다. 수요일 18시부터 목요일 6시 이전까지는 밤 수요일이다.
+ * 시각을 모르면 달력 요일을 쓰고 수요일은 낮 수요일로 둔다.
  */
 export function thaiDayKeyOf(date: string, time?: string): ThaiDayKey {
   const civil = parseBirth({ date, time });
-  const jdn = julianDayNumber(civil.year, civil.month, civil.day);
+  const beforeDayStart = Boolean(time) && civil.hour < THAI_DAY_START_HOUR;
+  const jdn = julianDayNumber(civil.year, civil.month, civil.day) - (beforeDayStart ? 1 : 0);
   // JDN 0은 월요일이다. 일요일이 0이 되도록 1을 더한다.
   const key = WEEKDAY_ORDER[(jdn + 1) % 7]!;
 
-  if (key === "wed" && time && (civil.hour >= 18 || civil.hour < THAI_DAY_START_HOUR)) return "wedNight";
+  if (key === "wed" && time && (beforeDayStart || civil.hour >= 18)) return "wedNight";
   return key;
 }
 

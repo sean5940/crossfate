@@ -1,8 +1,7 @@
 /**
  * 시기 제목과 시기 문장의 방향을 맞추는 자리.
  *
- * 문장마다 코드를 붙이고 제목과 반대 방향인 문장을 중립 문장으로 바꾸는 규칙을 여기에 모은다.
- * 지금은 이름과 자료만 두고 고르기는 하지 않는다. 받은 값을 그대로 돌려줘 결과가 바뀌지 않는다.
+ * 문장마다 코드를 붙이고 제목과 반대 방향인 문장을 중립 문장으로 바꾸는 규칙을 여기에 모은다(ADR-0073 2.2).
  *
  * 문장 코드는 `<갈래>.<쪽>.<자리>` 꼴이다. `timing.late` 는 구간 고정 문장이고
  * `e2.early.0` 은 E2 이른 쪽 첫 문장이며 `domain.E_positive.0` 은 시기 영역 제목줄이다.
@@ -10,6 +9,8 @@
 
 import {
   TIMING_DOMAIN_SUB_AXES,
+  alignedTimingValue,
+  timingDirectionOf,
   type AxesResult,
   type TimingBand,
   type TimingDirection,
@@ -22,8 +23,46 @@ import { E2_E3_TRAIT_SENTENCES, TIMING_SENTENCES, type NarrateLocale } from "./t
 
 export type TimingSentenceDirection = TimingDirection | "neutral";
 
-/** 문장 코드마다 가리키는 방향. 문장을 읽고 분류하는 일이 남아 아직 비어 있다. */
-export const TIMING_SENTENCE_DIRECTION: Readonly<Record<string, TimingSentenceDirection>> = {};
+/** 자리 이름마다 같은 방향을 붙인다. */
+const directed = (
+  prefix: string,
+  slots: readonly (string | number)[],
+  direction: TimingSentenceDirection,
+): Record<string, TimingSentenceDirection> =>
+  Object.fromEntries(slots.map((slot) => [`${prefix}.${slot}`, direction]));
+
+/**
+ * 문장 코드마다 가리키는 방향. 문장을 읽고 붙였다.
+ * 인수 시험이 QA 가 따로 만든 분류표와 견준다. 문장을 더하거나 뜻을 바꾸면 두 표를 함께 고친다.
+ */
+export const TIMING_SENTENCE_DIRECTION: Readonly<Record<string, TimingSentenceDirection>> = {
+  "timing.early": "early",
+  "timing.mid": "neutral",
+  "timing.late": "late",
+  ...directed("e1.about", [0], "neutral"),
+  ...directed("e1.split", [0], "neutral"),
+  ...directed("e1.positive", ["headline", 0, 1, 2], "late"),
+  ...directed("e1.negative", ["headline", 0, 1], "early"),
+  ...directed("e2.about", [0], "neutral"),
+  ...directed("e2.split", [0], "neutral"),
+  ...directed("e2.early", ["headline", 0, 1, 2], "early"),
+  ...directed("e2.mid", [0, 1, 2, 3], "neutral"),
+  ...directed("e2.late", ["headline", 0, 1, 2], "late"),
+  ...directed("e3.about", [0], "neutral"),
+  ...directed("e3.split", [0], "neutral"),
+  ...directed("e3.positive", ["headline", 0, 1], "late"),
+  ...directed("e3.negative", ["headline", 0, 1], "early"),
+  ...directed("domain.E_positive", [0, 1, 2, 3, 4, 5, 6], "late"),
+  ...directed("domain.E_negative", [0, 1, 2, 3, 4, 5, 6], "early"),
+  ...directed("domain.E_nuance", [0], "neutral"),
+  "neutral.E1": "neutral",
+  "neutral.E2": "neutral",
+  "neutral.E3": "neutral",
+};
+
+/** 방향이 있는 두 값이 서로 반대면 참이다. 중립은 어느 제목과도 부딪히지 않는다. */
+const opposes = (direction: TimingSentenceDirection, title: TimingDirection): boolean =>
+  direction !== "neutral" && direction !== title;
 
 /** 제목과 반대인 문장 자리에 넣는 중립 문장. */
 export const TIMING_NEUTRAL_SENTENCES: Readonly<
@@ -46,6 +85,18 @@ export interface TimingSentenceEntry {
   text: string;
 }
 
+const SIDE_NAMES = {
+  E1: { positive: "positive", negative: "negative" },
+  // E2 는 양수가 이른 쪽이다(ADR-0026 2.2). 코드에는 부호 대신 뜻을 적는다.
+  E2: { positive: "early", negative: "late" },
+  E3: { positive: "positive", negative: "negative" },
+} as const;
+
+/** 소축 특징 문장의 코드. 쪽은 소축 원값의 부호이고 자리는 `points` 의 순번이다. */
+export function timingTraitCode(axis: TimingSubAxisId, side: "positive" | "negative", slot: number): string {
+  return `${axis.toLowerCase()}.${SIDE_NAMES[axis][side]}.${slot}`;
+}
+
 const numbered = (prefix: string, texts: readonly string[]): TimingSentenceEntry[] =>
   texts.map((text, i) => ({ code: `${prefix}.${i}`, text }));
 
@@ -56,12 +107,6 @@ const numbered = (prefix: string, texts: readonly string[]): TimingSentenceEntry
  */
 export function timingSentenceEntries(locale: NarrateLocale): readonly TimingSentenceEntry[] {
   const book = copyBook(locale);
-  const sideNames = {
-    E1: { positive: "positive", negative: "negative" },
-    // E2 는 양수가 이른 쪽이다(ADR-0026 2.2). 코드에는 부호 대신 뜻을 적는다.
-    E2: { positive: "early", negative: "late" },
-    E3: { positive: "positive", negative: "negative" },
-  } as const;
 
   const axisEntries = TIMING_DOMAIN_SUB_AXES.flatMap((id) => {
     const copy = book[id];
@@ -70,7 +115,7 @@ export function timingSentenceEntries(locale: NarrateLocale): readonly TimingSen
       { code: `${axis}.about.0`, text: copy.about },
       { code: `${axis}.split.0`, text: copy.split },
       ...(["positive", "negative"] as const).flatMap((side) => {
-        const prefix = `${axis}.${sideNames[id][side]}`;
+        const prefix = `${axis}.${SIDE_NAMES[id][side]}`;
         return [{ code: `${prefix}.headline`, text: copy[side].headline }, ...numbered(prefix, copy[side].points)];
       }),
     ];
@@ -95,12 +140,12 @@ export function timingSentenceEntries(locale: NarrateLocale): readonly TimingSen
   ];
 }
 
-/** 제목 방향에 맞춘 구간. 지금은 제목을 보지 않고 받은 구간을 그대로 낸다. */
+/** 구간 문장을 고를 때 쓸 구간. 제목과 반대 끝이면 가운데로 옮긴다. E2 판정의 구간은 바꾸지 않는다. */
 export function reconcileTimingBand(band: TimingBand, title: TimingDirection): TimingBand {
-  return band;
+  return band !== "mid" && band !== title ? "mid" : band;
 }
 
-/** 제목 방향에 맞춘 문장. 지금은 받은 코드의 문장을 그대로 낸다. 모르는 코드면 던진다. */
+/** 제목 방향에 맞춘 문장. 제목과 반대인 문장은 같은 소축의 중립 문장으로 바꾼다. 모르는 코드면 던진다. */
 export function reconcileTimingSentence(
   code: string,
   axis: TimingSubAxisId,
@@ -108,12 +153,15 @@ export function reconcileTimingSentence(
   locale: NarrateLocale,
 ): { code: string; text: string } {
   const entry = timingSentenceEntries(locale).find((e) => e.code === code);
-  if (entry === undefined) throw new Error(`모르는 시기 문장 코드: ${code} (${axis}, ${title})`);
-  return { code: entry.code, text: entry.text };
+  const direction = TIMING_SENTENCE_DIRECTION[code];
+  if (entry === undefined || direction === undefined) {
+    throw new Error(`모르는 시기 문장 코드: ${code} (${axis}, ${title})`);
+  }
+  const { code: picked, text } = opposes(direction, title) ? TIMING_NEUTRAL_SENTENCES[locale][axis] : entry;
+  return { code: picked, text };
 }
 
-/** 결과가 지금 보여 주는 시기 제목의 방향. 유형 키와 같이 E1·E2·E3 원값의 평균으로 정한다. */
+/** 결과가 보여 주는 시기 제목의 방향. 유형 키의 시기 칸과 같은 맞춘 값으로 정한다. */
 export function timingTitleDirection(axes: AxesResult): TimingDirection {
-  const sum = TIMING_DOMAIN_SUB_AXES.reduce((acc, id) => acc + axes.subAxes[id], 0);
-  return sum / TIMING_DOMAIN_SUB_AXES.length >= 0 ? "late" : "early";
+  return timingDirectionOf(alignedTimingValue(axes.subAxes));
 }

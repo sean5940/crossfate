@@ -13,6 +13,7 @@ import { parseArgs } from "node:util";
 
 import { runAsEntry } from "./ops/ops-cli.ts";
 import type { OpsResult } from "./ops/ops-cli.ts";
+import { sortedJson } from "./sorted-json.ts";
 import type { ReadingBaseDump } from "../test-support/reading-accuracy.ts";
 
 const USAGE =
@@ -57,7 +58,7 @@ function planShares(samples: ReadingBaseDump["samples"]) {
   // 앞 세 그룹·궁합의 첫 사람을 바꿔 넣으므로 남는 사람과 겹치지 않는 표본에서 고른다.
   const seated = new Set([...groups, ...compats].flatMap((ids) => ids.slice(1)));
   const conflicts = samples
-    .filter((s) => (s.subAxes.E1 + s.subAxes.E2 + s.subAxes.E3) / 3 >= 0 && s.subAxes.E2 > 0 && !seated.has(s.id))
+    .filter((s) => s.timingTitle === "late" && s.subAxes.E2 > 0 && !seated.has(s.id))
     .slice(0, CONFLICT_COUNT)
     .map((s) => s.id);
   if (conflicts.length < CONFLICT_COUNT) throw new Error("제목과 E2 가 어긋나는 표본이 모자란다.");
@@ -162,17 +163,6 @@ export async function buildReadingBaseDump(options: {
   };
 }
 
-/** 객체 키를 이름순으로 세운다. 배열 순서는 그대로 둔다. */
-function sortKeys(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(sortKeys);
-  if (value === null || typeof value !== "object") return value;
-  return Object.fromEntries(
-    Object.entries(value)
-      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-      .map(([key, item]) => [key, sortKeys(item)]),
-  );
-}
-
 function readMoonTimes(file: string): MoonTimeInput[] {
   const values = JSON.parse(readFileSync(file, "utf8")) as unknown;
   if (!Array.isArray(values)) throw new Error("--moon-times 파일은 배열이어야 한다.");
@@ -207,7 +197,7 @@ export const main = async (argv: string[] = []): Promise<OpsResult> => {
       ...(moonTimesFile === undefined ? {} : { moonTimes: readMoonTimes(moonTimesFile) }),
     });
     mkdirSync(dirname(out), { recursive: true });
-    writeFileSync(out, `${JSON.stringify(sortKeys(dump), null, 2)}\n`);
+    writeFileSync(out, sortedJson(dump));
     const shares = (kind: LegacyShare["kind"]) => dump.legacyShares.filter((s) => s.kind === kind).length;
     return {
       exitCode: 0,

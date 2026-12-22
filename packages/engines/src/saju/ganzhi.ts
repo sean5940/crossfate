@@ -49,11 +49,6 @@ export function stemPolarity(stem: Stem): Polarity {
   return STEMS.indexOf(stem) % 2 === 0 ? "양" : "음";
 }
 
-/** 지지도 짝수 인덱스가 양이다. */
-export function branchPolarity(branch: Branch): Polarity {
-  return BRANCHES.indexOf(branch) % 2 === 0 ? "양" : "음";
-}
-
 /** 지지마다 가장 센 지장간(정기)의 천간. */
 export const BRANCH_MAIN_STEM: Readonly<Record<Branch, Stem>> = {
   자: "계",
@@ -69,6 +64,11 @@ export const BRANCH_MAIN_STEM: Readonly<Record<Branch, Stem>> = {
   술: "무",
   해: "임",
 };
+
+/** 지지의 음양. 순번이 아니라 정기 천간의 음양을 따라 자·오는 음이고 사·해는 양이다. */
+export function branchPolarity(branch: Branch): Polarity {
+  return stemPolarity(BRANCH_MAIN_STEM[branch]);
+}
 
 /** 일간에서 본 지지의 십신. 지지의 음양은 `branchPolarity` 를 따른다. */
 export function branchTenGod(dayMaster: Stem, branch: Branch): TenGod {
