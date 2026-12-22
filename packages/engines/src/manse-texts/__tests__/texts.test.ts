@@ -52,9 +52,11 @@ describe("택일 글", () => {
 
   // 규칙 글이 실제 고르는 표와 어긋나면 틀린 안내가 나간다.
   it("규칙 글은 목적마다 고르는 십신을 표와 같은 차례로 적는다", () => {
-    for (const purpose of PURPOSES) {
-      expect(TAEKIL_RULES_TEXT, purpose).toContain(TAEKIL_RULES[purpose].favored.join("·"));
-    }
+    const written = [...TAEKIL_RULES_TEXT.matchAll(/(이사|혼인|개업|계약)[은는] ([가-힣·]+)/g)].map(
+      ([, name, gods]) => [name, gods?.replace(/의$/, "")],
+    );
+    const names = { move: "이사", marriage: "혼인", opening: "개업", contract: "계약" };
+    expect(written).toEqual(PURPOSES.map((purpose) => [names[purpose], TAEKIL_RULES[purpose].favored.join("·")]));
   });
 });
 

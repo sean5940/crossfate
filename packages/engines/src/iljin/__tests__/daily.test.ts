@@ -20,6 +20,12 @@ describe("오늘의 일진", () => {
     });
   });
 
+  // 서머타임 한 시간을 빼면 1987-07-09 밤 11시 30분이다. 7월 9일은 기, 10일은 경의 날이다.
+  it("서머타임을 빼서 전날이 되면 전날 천간으로 본다", () => {
+    const input = { date: "1987-07-10", time: "00:30", tzOffsetMinutes: 600, dstMinutes: 60 };
+    expect(dailyIljin(input, "2027-02-01")).toMatchObject({ dayMaster: "기", relation: "식신" });
+  });
+
   it.each([
     ["1900-02-30", "2027-02-01", "invalid_date"],
     ["1899-12-31", "2027-02-01", "out_of_range"],

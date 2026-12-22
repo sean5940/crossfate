@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { computeSajuBirth } from "../../saju";
+import { BRANCHES, STEMS } from "../../saju/ganzhi";
 import type { BirthInput } from "../../types";
 import { computeManseTable } from "../table";
 
@@ -41,6 +42,26 @@ describe("만세력 표", () => {
     expect(luck).toHaveLength(8);
     expect(daewoon?.rows.slice(0, 8)).toEqual(
       luck?.map((period, index) => ({ index, startAge: period.fromAge, pillar: period.pillar })),
+    );
+  });
+
+  // 아홉째·열째 줄은 기존 결과에 없어 견줄 값이 없다. 앞줄에서 이어지는지로 본다.
+  it.each([
+    ["male", 1],
+    ["female", -1],
+  ] as const)("%s 대운은 열째 줄까지 열 살마다 간지가 %i 칸씩 간다", (gender, step) => {
+    const rows = tableOf({ date: "1990-05-15", time: "14:30", gender }).daewoon?.rows ?? [];
+    expect(rows).toHaveLength(10);
+    const first = rows[0]!;
+    expect(rows).toEqual(
+      rows.map((_, index) => ({
+        index,
+        startAge: first.startAge + index * 10,
+        pillar: {
+          stem: STEMS[(STEMS.indexOf(first.pillar.stem) + step * index + 60) % 10],
+          branch: BRANCHES[(BRANCHES.indexOf(first.pillar.branch) + step * index + 60) % 12],
+        },
+      })),
     );
   });
 

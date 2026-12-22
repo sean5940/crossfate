@@ -48,6 +48,12 @@ describe("택일", () => {
     expect(all.filter((pick) => pick.reason === "")).toEqual([]);
   });
 
+  // 서머타임을 빼면 1987-07-09(기의 날)다. 2027-02-01 은 신의 날이라 기에게 식신이고 10일의 경에게는 겁재다.
+  it("서머타임을 빼서 전날이 되면 전날 천간으로 본다", () => {
+    const input = { date: "1987-07-10", time: "00:30", tzOffsetMinutes: 600, dstMinutes: 60 };
+    expect(monthOf(input, "opening", "2027-02").days[0]?.relation).toBe("식신");
+  });
+
   it("그 달의 모든 날을 담는다", () => {
     const { days } = monthOf(GAP_DAY, "move", "2028-02");
     expect(days).toHaveLength(29);

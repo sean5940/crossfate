@@ -23,7 +23,8 @@ describe("새로 더한 경로 목록과 실제 파일", () => {
   it("새 디렉터리의 실제 파일 목록과 같다", () => {
     const actual = ["lunar", "manse", "iljin", "taekil", "manse-texts"]
       .flatMap(filesUnder)
-      .filter((path) => !EXISTING_LUNAR.includes(path));
+      // 맥이 만드는 `.DS_Store` 같은 파일은 세지 않는다.
+      .filter((path) => path.endsWith(".ts") && !EXISTING_LUNAR.includes(path));
     expect([...MANSE_DAILY_TAEKIL_NEW_PATHS].sort()).toEqual([`${SRC}/date-tools.ts`, ...actual].sort());
   });
 });
