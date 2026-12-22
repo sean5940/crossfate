@@ -9,6 +9,9 @@ import type { BirthInput, Branch, Stem, TenGod } from "@crossfate/engines";
 export const loadEngines = () => import("../../../../packages/engines/src/index");
 export const loadGanzhi = () => import("../../../../packages/engines/src/saju/ganzhi");
 export const loadAxes = () => import("../../../../packages/axes/src/index");
+/** 시계 이력·경도·23시 갈래를 골라 끄는 계산 입구다(ADR-0080 2.7). */
+export const loadEnginesCorrections = () => import("../../../../packages/engines/src/internal/corrections");
+export const loadAxesCorrections = () => import("../../../../packages/axes/src/internal/corrections");
 export const loadAxesTimingSign = () => import("../../../../packages/axes/src/timing/sign");
 export const loadAxesTimingJudge = () => import("../../../../packages/axes/src/timing/judge");
 export const loadAxesTimingIndicators = () => import("../../../../packages/axes/src/timing/indicators");

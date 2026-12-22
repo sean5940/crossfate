@@ -65,3 +65,13 @@ describe("대운 순역행", () => {
     expect(raw.luck).toBeNull();
   });
 });
+
+describe("지금 대운의 나이", () => {
+  it("표준시가 UTC+8:30 이던 해의 12월 31일 밤 11시 45분에 태어나도 태어난 해부터 센다", () => {
+    const ageOf = (time: string) =>
+      computeSaju({ date: "1955-12-31", time, gender: "male" }, NOW).raw.currentLuck?.age;
+
+    expect(ageOf("12:00")).toBe(2026 - 1955 + 1);
+    expect(ageOf("23:45")).toBe(2026 - 1955 + 1);
+  });
+});

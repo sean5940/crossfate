@@ -87,6 +87,32 @@ interface PwModule {
 
 const NAV_TIMEOUT_MS = 15_000;
 
+/** 못 연 화면이 있을 때 처음부터 보는 횟수. 다 채우면 마지막 관측값을 낸다. */
+export const SMOKE_ATTEMPTS = 3;
+const SMOKE_RETRY_WAIT_MS = 10_000;
+
+/**
+ * 미리보기 버전을 올린 직후에 폼 제출이 응답하지 않는 일이 있었다(2026-12-22 두 번, 몇 분 뒤에는 정상).
+ * 응답 없음일 때만 다시 본다. 500 이상은 앱 결함이라 곧바로 낸다.
+ */
+export function withSmokeRetry(
+  driver: SmokeDriver,
+  wait: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+): SmokeDriver {
+  return {
+    async observe(baseUrl) {
+      let seen = await driver.observe(baseUrl);
+      for (let attempt = 1; attempt < SMOKE_ATTEMPTS; attempt += 1) {
+        const statuses = [seen.home.status, seen.result.status, seen.checkout.status];
+        if (!statuses.includes(null) || statuses.some((status) => status !== null && status >= 500)) break;
+        await wait(SMOKE_RETRY_WAIT_MS);
+        seen = await driver.observe(baseUrl);
+      }
+      return seen;
+    },
+  };
+}
+
 function sameOrigin(base: string, url: string): boolean {
   try {
     return new URL(url).origin === new URL(base).origin;
@@ -100,7 +126,7 @@ function sameOrigin(base: string, url: string): boolean {
  * 결과를 만들고 결과 화면과 결제 화면을 연다. 브라우저가 미리보기 출처를 벗어나면 그 화면은 응답 없음이다.
  */
 export function createBrowserSmokeDriver(): SmokeDriver {
-  return {
+  return withSmokeRetry({
     async observe(baseUrl) {
       const base = baseUrl.replace(/\/+$/, "");
       const result: SmokeObservations = {
@@ -141,12 +167,13 @@ export function createBrowserSmokeDriver(): SmokeDriver {
             .first()
             .isVisible();
         }
-      } catch {
+      } catch (error) {
+        console.error(`미리보기 스모크가 멈춘 까닭: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
         // 여기까지 채운 관측값이 그대로 판정 입력이다. 못 연 화면은 응답 없음으로 남는다.
       } finally {
         await browser?.close().catch(() => undefined);
       }
       return result;
     },
-  };
+  });
 }

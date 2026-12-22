@@ -7,6 +7,7 @@
  * 확정하면 막대 하나가 선 자리에 바로 보인 뒤 `REDUCED_HOLD`(700ms)에 결과로 가는지 본다.
  * 결과 판은 처음부터 펼친 꼴이고 흐름 전체에 `animate` 호출이 없는지도 본다.
  * 움직임 줄이기 문맥은 센서 문맥을 놓은 뒤 앞 증분 도우미 `installMatchMedia({ reduceMotion: true })` 로 덧놓는다(테스트 계획 「움직임 문맥」 과 같은 뜻).
+ * 화선지 판은 옛 원통 기록에만 남아(ADR-0069 2.6) 같은 결과 경로의 옛 기록으로 보고 방금 뽑은 새 쪽지도 이어서 본다.
  */
 
 import { act } from "@testing-library/react";
@@ -37,16 +38,20 @@ import {
   FOLD2,
   FOLD3,
   FRAME,
+  FRESH_KEY,
   GRADE,
   READING,
   REDUCED_HOLD,
   SETTLE,
   SHAKE_START,
+  SLIP_AT_ONCE,
   STICK,
   UNFOLD,
   countKey,
   firstKey,
+  legacyResultWorld,
   openDrawWorld,
+  readSlipResult,
   routeOnce,
   tick,
   unmountPanel,
@@ -180,8 +185,10 @@ describe("TC-svg-css-8-280ms-005 움직임 줄이기", () => {
     // (라)
     if (movesAt === 1) {
       const route = routeOnce("(라)");
+      const fresh = window.sessionStorage.getItem(FRESH_KEY);
       unmountPanel();
-      await renderResult(world, server.token(), route);
+      const legacy = await legacyResultWorld(server.token(), route);
+      await renderResult(legacy, server.token(), route);
       await flushMount();
       const read = () => ({
         paper: firstKey(document, ART)?.getAttribute("data-paper") ?? null,
@@ -192,6 +199,10 @@ describe("TC-svg-css-8-280ms-005 움직임 줄이기", () => {
       const atMount = read();
       await tick(UNFOLD + SETTLE);
       const later = read();
+      const slip = await readSlipResult(world, server.token(), route, anim.calls, fresh);
+      soft.check("(6)", () => {
+        expect(slip, "(6) 새 쪽지 결과").toEqual(SLIP_AT_ONCE);
+      });
       soft.check("(5)", () => {
         expect(atMount, "(5) 렌더 직후 판").toEqual({ paper: "open", folds: [0, 0], grade: true, reading: true });
         expect(later, "(5) 뒤 읽기 판").toEqual({ paper: "open", folds: [0, 0], grade: true, reading: true });

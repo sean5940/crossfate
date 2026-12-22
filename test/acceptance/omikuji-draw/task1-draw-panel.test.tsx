@@ -299,8 +299,8 @@ it("TC-omikuji-draw-004 뽑기 화면의 남은 횟수가 3·2·1·0 으로 줄�
   for (let drawn = 1; drawn <= 3; drawn += 1) {
     const hold = found(allByKey(view.container, K.holdButton)[0], `(2) ${drawn}번째 뽑기에 누를 01.hold_button`);
     pressHold(hold, HOLD_DURATION_MS);
-    const issued = await until(async () => (await store.listDrawRows()).length === drawn && replaceSpy.mock.calls.length >= drawn);
-    expect(issued, `(2) ${drawn}번째 요청이 풀려 저장소 행이 ${drawn}개가 되고 이동한다`).toBe(true);
+    const issued = await until(async () => (await store.countDraws(server.token() ?? "", DAY0)) === drawn && replaceSpy.mock.calls.length >= drawn);
+    expect(issued, `(2) ${drawn}번째 요청이 풀려 저장소의 오늘 기록이 ${drawn}개가 되고 이동한다`).toBe(true);
     cleanup();
     const token = found(server.token(), `(2) ${drawn}번째 뽑기 뒤 단지의 토큰`);
     const left = await remainingFor(store, token, DAY0);
@@ -335,5 +335,5 @@ it("TC-omikuji-draw-004 뽑기 화면의 남은 횟수가 3·2·1·0 으로 줄�
   expect(pathOf(staleLinks[0]?.getAttribute("href") ?? ""), "(3) 409 뒤 01.last_result_link 의 href 경로").toBe(resultPathOf(DAY0, 3));
   expect(textOf(allByKey(view.container, K.remaining)[0]), "(3) 409 뒤 01.remaining 글").toBe(remainingLine(0));
   expect(replaceSpy.mock.calls.length, "(3) 409 뒤 replace 호출 수").toBe(0);
-  expect((await store.listDrawRows()).length, "(3) 409 뒤 저장소 행 수").toBe(3);
+  expect(await store.countDraws(server.token() ?? "", DAY0), "(3) 409 뒤 저장소의 오늘 기록 수").toBe(3);
 });

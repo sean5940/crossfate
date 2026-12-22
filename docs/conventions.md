@@ -52,6 +52,7 @@ superseded-by: null
 
 - 도메인 계산은 `packages/` 에, 화면은 `apps/web` 에 둔다. 새 계산 로직을 `apps/web` 에 만들지 않는다.
 - 체계 계산은 `packages/engines/src/<체계>/`, 축 규칙은 `packages/axes/src/rules/<체계>.ts`, 축별 서술은 `packages/narrate/src/copy/<대축>.ts`, 유료 리포트는 `packages/narrate/src/premium/` 에 둔다.
+- 소축 판정을 고치면 궁합도 바뀔 수 있다. 궁합 축은 소축을 `sources` 로 받아 쓴다(예: M5 「돈 가치관」은 `B1`·`B2`·`B3`, `packages/match/src/index.ts`). 사주 규칙처럼 소축을 바꾸는 설계는 그 소축을 쓰는 궁합 축을 먼저 찾아 영향 범위에 적는다.
 - `apps/web` 안에서:
   - `app/` — 라우트와 서버 액션. 서버 액션은 `app/actions.ts` 한 파일에 모여 있다.
   - `components/` — 화면 조각. 계산하지 않고 받은 값을 그린다.

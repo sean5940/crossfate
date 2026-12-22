@@ -6,7 +6,8 @@
  * 움직임을 켠 문맥에서 「흔들어 뽑기」 로 확정하고 이동 대역이 받은 결과 경로 `R` 의 결과 화면을 같은 문서·같은 `sessionStorage` 에서 이어 그린다.
  * 렌더 직후·한 프레임 뒤·첫 겹 뒤·끝에서 판의 `data-paper`, 겹 Key 수, 등급·풀이·저장·공유의 보임을 읽는다.
  * 같은 `R` 을 다시 그리면(새로고침·저장한 주소) 처음부터 펼친 판이고 `animate` 가 늘지 않는지도 본다.
- * 가짜 서버는 대운이 나오게 단계 난수를 고정한다(`rollFor('daeun')`). 본편 길이 있는 결과로 보려는 것이다.
+ * 펼치는 판은 옛 원통 기록에만 남았다(ADR-0069 2.6). 그래서 같은 토큰·`R` 에 대운 옛 기록을 심은 세계로 판을 그린다.
+ * 방금 뽑은 새 쪽지는 마지막에 따로 그려 접힌 판 없이 처음부터 다 보이는지 본다.
  */
 
 import { cleanup } from "@testing-library/react";
@@ -24,17 +25,21 @@ import {
   FOLD2,
   FOLD3,
   FRAME,
+  FRESH_KEY,
   GRADE,
   READING,
   SAVE,
   SETTLE,
   SHARE,
+  SLIP_AT_ONCE,
   UNFOLD,
   animOn,
   confirmShake,
   countKey,
   firstKey,
+  legacyResultWorld,
   openDrawWorld,
+  readSlipResult,
   routeOnce,
   tick,
   unmountPanel,
@@ -52,9 +57,6 @@ vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
 }));
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
-
-/** 새 발급 표시 저장 키(테스트 안 독립 상수, ADR-0056 6절 `FRESH_UNFOLD_KEY`). */
-const FRESH_KEY = "omikuji:unfold";
 
 let anim: ReturnType<typeof stubAnimate> | null = null;
 
@@ -134,10 +136,12 @@ describe("TC-svg-css-8-280ms-003 화선지 판이 두 겹을 펼친다", () => {
     await confirmShake(panel.container, clock);
     await advanceMs(SETTLE);
     const route = routeOnce("(가)");
+    const fresh = window.sessionStorage.getItem(FRESH_KEY);
     unmountPanel();
 
-    // (나)
-    await renderResult(world, server.token(), route);
+    // (나) 같은 결과 경로의 옛 기록을 그린다.
+    const legacy = await legacyResultWorld(server.token(), route);
+    await renderResult(legacy, server.token(), route);
     await flushMount();
     const atMount = snap();
     // (다)
@@ -192,7 +196,7 @@ describe("TC-svg-css-8-280ms-003 화선지 판이 두 겹을 펼친다", () => {
     // (바)
     cleanup();
     const before = anim.calls.length;
-    await renderResult(world, server.token(), route);
+    await renderResult(legacy, server.token(), route);
     await flushMount();
     const reopened = snap();
     await tick(UNFOLD + 2 * FRAME);
@@ -200,6 +204,13 @@ describe("TC-svg-css-8-280ms-003 화선지 판이 두 겹을 펼친다", () => {
       expect(reopened.paper, "(6) 다시 연 렌더 직후 data-paper").toBe("open");
       expect([reopened.fold2, reopened.fold3], "(6) 다시 연 렌더 겹 Key 수").toEqual([0, 0]);
       expect(anim?.calls.length ?? 0, "(6) 다시 연 동안 animate 호출 수").toBe(before);
+    });
+
+    // (사) 방금 뽑은 새 쪽지는 펼치지 않는다.
+    const slip = await readSlipResult(world, server.token(), route, anim.calls, fresh);
+    soft.check("(7)", () => {
+      expect(fresh, "(7) 이동 직후 새 발급 표시").not.toBeNull();
+      expect(slip, "(7) 새 쪽지 결과").toEqual(SLIP_AT_ONCE);
     });
     soft.done();
   });

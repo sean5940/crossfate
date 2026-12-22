@@ -12,6 +12,11 @@
  * - `confirmShake(root)`·`confirmHold(root, clock)`: 「흔들어 뽑기」·「꾹 눌러 뽑기」 로 확정하고 확정 시각 `t0` 를 낸다.
  * - `routeOnce()`: 이동 대역이 정확히 한 번 불렸을 때 그 결과 경로를 낸다(「결과 화면 이어 그리기」 의 `R`).
  * - `translateYOf(keyframe)`: 키프레임 `transform` 의 `translateY(<n>px)` n 이다(없으면 0). `stickPullPhases` 를 import 하지 않고 따로 읽는다.
+ * - `legacyResultWorld(token, route)`: 같은 토큰·결과 경로에 옛 원통 기록(대운)만 있는 시험 세계다.
+ * - `readSlipResult(...)`: 방금 뽑은 쪽지의 결과 화면을 그려 판·겹·보임·`animate` 증가를 읽는다. 기대값은 `SLIP_AT_ONCE` 다.
+ *
+ * 새 뽑기의 결과는 펼침 없는 쪽지 화면이고 펼치는 화선지 판은 옛 기록에만 남았다(ADR-0069 2.6).
+ * 그래서 펼침 단언은 옛 기록으로 보고 새 쪽지는 처음부터 다 보이는지를 따로 본다.
  */
 
 import { act, cleanup } from "@testing-library/react";
@@ -34,8 +39,10 @@ import {
   makeWorld,
   one,
   press,
+  renderResult,
   replaceSpy,
   resultTargetOf,
+  seed,
   useFakeClock,
   type FakeServer,
   type OmikujiTestWorld,
@@ -177,6 +184,41 @@ export function routeOnce(label: string): Route {
   const target = resultTargetOf(String(replaceSpy.mock.calls[0]?.[0]));
   expect(target, `${label} 이동한 결과 경로 꼴`).not.toBeNull();
   return target as Route;
+}
+
+/** 새 쪽지 결과의 항목 목록 Key 다. */
+export const SLIP_ITEMS = "ux.epic_20261220.02.item_list";
+/** 새 발급 표시 저장 키(ADR-0056 6절 `FRESH_UNFOLD_KEY`). */
+export const FRESH_KEY = "omikuji:unfold";
+
+/** 같은 토큰·결과 경로에 옛 원통 기록(대운)만 있는 세계를 만든다. 펼치는 화선지 판은 이 기록에서만 나온다. */
+export async function legacyResultWorld(token: string | null, route: Route): Promise<OmikujiTestWorld> {
+  if (token === null) throw new Error("뽑기 토큰이 없어 옛 기록을 심을 수 없다");
+  const world = makeWorld("memory", T0);
+  await seed(world, { grade: "daeun", token, kstDay: route.day, drawIndex: route.n });
+  return world;
+}
+
+/** 새 쪽지 결과의 기대값이다. 판·겹·움직임이 없고 등급·항목·저장·공유가 렌더 직후부터 보인다. */
+export const SLIP_AT_ONCE = { paper: null, folds: [0, 0], shown: [true, true, true, true], animated: 0 };
+
+/**
+ * 방금 뽑은 쪽지의 결과 화면을 그려 렌더 직후를 읽고 펼침 시간이 지날 때까지 늘어난 `animate` 호출을 센다.
+ * 앞서 그린 옛 판이 새 발급 표시를 썼으므로 `fresh`(이동 직후 읽어 둔 값)를 되돌려 놓고 그린다.
+ */
+export async function readSlipResult(world: OmikujiTestWorld, token: string | null, route: Route, calls: readonly AnimateCall[], fresh: string | null): Promise<object> {
+  cleanup();
+  if (fresh !== null) window.sessionStorage.setItem(FRESH_KEY, fresh);
+  const before = calls.length;
+  await renderResult(world, token, route);
+  await flushMount();
+  const atMount = {
+    paper: firstKey(document, ART)?.getAttribute("data-paper") ?? null,
+    folds: [countKey(document, FOLD2), countKey(document, FOLD3)],
+    shown: [GRADE, SLIP_ITEMS, SAVE, SHARE].map((key) => visible(firstKey(document, key))),
+  };
+  await tick(UNFOLD + 2 * FRAME);
+  return { ...atMount, animated: calls.length - before };
 }
 
 /** 패널 렌더를 언마운트한다. 같은 문서·같은 `sessionStorage` 는 그대로 둔다. */
