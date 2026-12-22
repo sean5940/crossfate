@@ -14,7 +14,7 @@
 
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 
-import { OMIKUJI_BOX_GLB_URL } from "@/content/omikuji/box-asset";
+import { OMIKUJI_SANTONG_GLB_URL } from "@/content/omikuji/box-asset";
 import { trackEvent } from "@/lib/analytics/client";
 
 import { loadBoxScene } from "./box-3d/load";
@@ -157,7 +157,7 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
         if (host === null) throw new Error("장면 자리가 없다");
         return module
           .createBoxScene(host, {
-            glbUrl: OMIKUJI_BOX_GLB_URL,
+            glbUrl: OMIKUJI_SANTONG_GLB_URL,
             onFrame: () => apply({ type: "frame", at: performance.now() }),
             onContextLost: () => apply({ type: "fail", reason: "context_lost" }),
           })

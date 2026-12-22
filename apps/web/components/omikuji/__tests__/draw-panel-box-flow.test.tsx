@@ -299,7 +299,7 @@ describe("SVG 판의 뽑기 흐름", () => {
     stubFetch();
     const { q, container } = mountPanel();
     await settle();
-    expect(q("ux.three_js_bucket.01.bucket_slot")?.getAttribute("data-render")).toBe("svg_only");
+    expect(q("ux.three_js_bucket.01.bucket_slot")?.getAttribute("data-render")).toBe("fallback");
 
     await holdToDraw(q);
     // act 안에서는 단계마다 거는 타이머가 act 가 끝나야 걸리므로 잘게 나눠 옮긴다.

@@ -86,6 +86,7 @@ function webSources(dir: string = WEB_ROOT): string[] {
 }
 
 const SCENE = "components/omikuji/box-3d/scene.ts";
+const SIMULATION = "components/omikuji/santong-scene.ts";
 
 describe("ADR-0069 상자 장면 게이트", () => {
   it("omikuji render event params", () => {
@@ -117,15 +118,14 @@ describe("ADR-0069 상자 장면 게이트", () => {
     expect(routes.map((file) => path.relative(WEB_ROOT, file))).toEqual(expect.arrayContaining(["app/[locale]/page.tsx", "app/[locale]/omikuji/page.tsx", "app/[locale]/layout.tsx"]));
     expect(staticHeavyReach(routes)).toEqual([]);
 
-    // 무거운 패키지를 부르는 소스는 상자 장면 하나다. 동적 import 로 부르는 곳도 없다.
+    // 무거운 패키지를 정적으로 부르는 소스는 산통 장면 하나다.
+    // 동적으로 부르는 곳은 브라우저 없이 도는 뽑기 검사(`simulateDraw`) 하나고 Rapier 만 부른다(ADR-0078 2.8).
     const sources = webSources();
-    const importers = sources
-      .filter((file) => {
-        const refs = moduleRefs(file);
-        return [...refs.staticRefs, ...refs.dynamicRefs].some(isHeavy);
-      })
-      .map((file) => path.relative(WEB_ROOT, file));
-    expect(importers).toEqual([SCENE]);
+    const importers = (kind: "staticRefs" | "dynamicRefs"): string[] =>
+      sources.filter((file) => moduleRefs(file)[kind].some(isHeavy)).map((file) => path.relative(WEB_ROOT, file));
+    expect(importers("staticRefs")).toEqual([SCENE]);
+    expect(importers("dynamicRefs")).toEqual([SIMULATION]);
+    expect(moduleRefs(path.join(WEB_ROOT, SIMULATION)).dynamicRefs.filter(isHeavy)).toEqual(["@dimforge/rapier3d-compat"]);
 
     // 장면이 부르는 무거운 경로는 three·GLTFLoader·meshopt 해독기·Rapier 넷뿐이다(ADR-0069 2.1).
     const sceneRefs = moduleRefs(path.join(WEB_ROOT, SCENE)).staticRefs.filter(isHeavy).sort();

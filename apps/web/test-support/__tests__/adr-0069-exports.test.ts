@@ -22,7 +22,8 @@ import {
   type OmikujiRender,
 } from "../../components/omikuji/render-variant";
 import { SYNC_MARKS, effectiveOutputLatency, scheduleSyncedCues, type SyncedCues } from "../../components/omikuji/sound-sync";
-import { OMIKUJI_BOX_GLB_SHA256, OMIKUJI_BOX_GLB_URL } from "../../content/omikuji/box-asset";
+import { SANTONG_SCENE } from "../../components/omikuji/santong-scene";
+import { OMIKUJI_SANTONG_GLB_SHA256, OMIKUJI_SANTONG_GLB_URL } from "../../content/omikuji/box-asset";
 import {
   HEALTH_FORBIDDEN_TERMS,
   HYUNG_SLIP_FORBIDDEN_TERMS,
@@ -74,8 +75,8 @@ const EXPORT_TABLE: readonly (readonly [string, readonly (readonly [string, Stat
   [
     "apps/web/content/omikuji/box-asset.ts",
     [
-      ["OMIKUJI_BOX_GLB_URL", "실제"],
-      ["OMIKUJI_BOX_GLB_SHA256", "실제"],
+      ["OMIKUJI_SANTONG_GLB_URL", "실제"],
+      ["OMIKUJI_SANTONG_GLB_SHA256", "실제"],
     ],
   ],
   [
@@ -319,21 +320,19 @@ describe("ADR-0069 상수의 값", () => {
   });
 });
 
-describe("상자 GLB", () => {
-  it("주소가 6절과 같다", () => {
-    expect(OMIKUJI_BOX_GLB_URL).toBe("/omikuji/box/omikuji-box.glb");
+describe("산통 GLB", () => {
+  it("주소가 장면 상수의 모델과 같다(ADR-0078 2.8)", () => {
+    expect(OMIKUJI_SANTONG_GLB_URL).toBe("/omikuji/santong/santong.glb");
+    expect(OMIKUJI_SANTONG_GLB_URL).toBe(SANTONG_SCENE.model);
   });
 
-  // 사본을 아직 못 넣었으면 해시는 빈 문자열이고 빈 자리 파일도 두지 않는다(TASK-0a N절 기본 갈래).
-  // 사본을 넣는 커밋은 해시를 함께 채워야 이 시험이 통과한다.
-  it("해시가 비면 사본이 없고 해시가 있으면 사본의 sha256 과 같다", () => {
-    const path = join(REPO_ROOT, "apps/web/public", OMIKUJI_BOX_GLB_URL);
-    if (OMIKUJI_BOX_GLB_SHA256 === "") {
-      expect(existsSync(path)).toBe(false);
-      return;
-    }
-    expect(OMIKUJI_BOX_GLB_SHA256).toMatch(/^[0-9a-f]{64}$/);
-    expect(createHash("sha256").update(readFileSync(path)).digest("hex")).toBe(OMIKUJI_BOX_GLB_SHA256);
+  it("해시가 모델 바이트의 sha256 과 같다", () => {
+    const path = join(REPO_ROOT, "apps/web/public", OMIKUJI_SANTONG_GLB_URL);
+    expect(createHash("sha256").update(readFileSync(path)).digest("hex")).toBe(OMIKUJI_SANTONG_GLB_SHA256);
+  });
+
+  it("옛 육각 상자 모델은 남지 않는다", () => {
+    expect(existsSync(join(REPO_ROOT, "apps/web/public/omikuji/box/omikuji-box.glb"))).toBe(false);
   });
 });
 
@@ -365,7 +364,7 @@ describe("시험 지원", () => {
     const fake = fakeBoxSceneModule();
     const mod = await fake.load();
     const frames: number[] = [];
-    const scene = await mod.createBoxScene({} as HTMLElement, { glbUrl: OMIKUJI_BOX_GLB_URL, onFrame: (fps) => frames.push(fps), onContextLost: () => {} });
+    const scene = await mod.createBoxScene({} as HTMLElement, { glbUrl: OMIKUJI_SANTONG_GLB_URL, onFrame: (fps) => frames.push(fps), onContextLost: () => {} });
     expect(scene.playFlip(3, 1000)).toEqual({ exitAt: 1000 + EXIT_AT_MS, openAt: 1000 + OPEN_AT_MS });
     scene.dispose();
     expect(fake.scenes).toHaveLength(1);
@@ -377,7 +376,7 @@ describe("시험 지원", () => {
     const fake = fakeBoxSceneModule();
     const mod = await fake.load();
     let lost = 0;
-    await mod.createBoxScene({} as HTMLElement, { glbUrl: OMIKUJI_BOX_GLB_URL, onFrame: () => {}, onContextLost: () => (lost += 1) });
+    await mod.createBoxScene({} as HTMLElement, { glbUrl: OMIKUJI_SANTONG_GLB_URL, onFrame: () => {}, onContextLost: () => (lost += 1) });
     fake.scenes[0]?.loseContext();
     fake.scenes[0]?.dispose();
     expect(lost).toBe(1);
