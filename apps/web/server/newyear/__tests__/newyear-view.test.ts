@@ -128,6 +128,33 @@ describe("입력 검사", () => {
 });
 
 describe("신년 결과 값", () => {
+  it("설과 입춘 사이에 태어나면 두 기준의 띠를 함께 낸다", () => {
+    // 1990년 설은 1월 27일, 입춘은 2월 4일이다.
+    for (const locale of ["ko", "en"] as const) {
+      const view = viewOf(locale, dateInput("solar", "1990", "1", "30"));
+      expect(view.ddi.split).toBe(true);
+      expect(view.ddi.ipchun.slug).toBe("snake");
+      expect(view.ddi.seol?.slug).toBe("horse");
+      expect(view.splitText).not.toBeNull();
+      expect(view.shareToken).toMatch(/^\d{3}-snake$/);
+    }
+    const after = viewOf("ko", dateInput("solar", "1990", "2", "5"));
+    expect(after.ddi).toMatchObject({ split: false, seol: null, ipchun: { slug: "horse" } });
+    expect(after.splitText).toBeNull();
+  });
+
+  it("음력으로 넣어도 같은 날의 양력과 결과가 같다", () => {
+    expect(viewOf("ko", dateInput("lunar", "1990", "1", "4"))).toEqual(viewOf("ko", dateInput("solar", "1990", "1", "30")));
+    // 2020년 윤4월 1일은 양력 5월 23일이고 평달 4월 1일은 4월 23일이다.
+    expect(viewOf("ko", dateInput("lunar", "2020", "4", "1", true))).toEqual(viewOf("ko", dateInput("solar", "2020", "5", "23")));
+    expect(viewOf("ko", dateInput("lunar", "2020", "4", "1"))).toEqual(viewOf("ko", dateInput("solar", "2020", "4", "23")));
+  });
+
+  it("입춘 당일에 태어나면 시각을 확인하라고 알린다", () => {
+    expect(viewOf("ko", dateInput("solar", "1990", "2", "4")).ddi.timeCheckNeeded).toBe(true);
+    expect(viewOf("ko", dateInput("solar", "1990", "2", "6")).ddi.timeCheckNeeded).toBe(false);
+  });
+
   it("공유로 연 결과가 처음 본 결과와 같은 글을 보인다", () => {
     for (const locale of ["ko", "en"] as const) {
       const mine = viewOf(locale, dateInput("solar", "1990", "7", "15"));
