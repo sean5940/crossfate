@@ -1,0 +1,136 @@
+/** 시기 글자와 시기 문장의 방향(TC-001·002·003). */
+
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+import type { ReadingBaseDump, ReferenceSet } from "@/test-support/reading-accuracy";
+
+import {
+  loadAxes,
+  loadAxesTimingIndicators,
+  loadAxesTimingJudge,
+  loadAxesTimingSign,
+  loadReadingAccuracy,
+  loadTimingReconcile,
+} from "./support/reference";
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/node_modules/server-only/index.js", () => ({}));
+vi.setConfig({ testTimeout: 300_000, hookTimeout: 60_000 });
+
+/** ADR-0073 2.1 부호 표다. 곱한 값이 양수면 만기 쪽이다. */
+const SIGN = { E1: 1, E2: -1, E3: 1 } as const;
+
+type Meaning = "late" | "early" | "neutral";
+interface TimingSentenceClass {
+  code: string;
+  meaning: Meaning;
+  basis: string;
+}
+
+let restoreNetwork: () => void = () => undefined;
+let baseDump: ReadingBaseDump;
+let classes: ReferenceSet<TimingSentenceClass>;
+
+beforeAll(async () => {
+  const support = await loadReadingAccuracy();
+  restoreNetwork = support.blockNetwork();
+  baseDump = await support.loadBaseDump();
+  classes = await support.loadReferenceSet<TimingSentenceClass>("timing-sentence-classes");
+});
+
+afterAll(() => restoreNetwork());
+
+describe("시기 판정", () => {
+  it("TC-reading-accuracy-fix-001 시기 글자가 세 소축의 부호를 맞춘 평균 방향과 같다", async () => {
+    const { computeAxes } = await loadAxes();
+    const { TIMING_SIGN_TABLE, alignedTimingValue, timingDirectionOf } = await loadAxesTimingSign();
+    const { auditSample } = await loadReadingAccuracy();
+    const samples = auditSample();
+    expect(samples, "점검 표본 수").toHaveLength(1200);
+    expect(TIMING_SIGN_TABLE, "부호 표").toEqual(SIGN);
+
+    const wrongLetter: string[] = [];
+    const wrongValue: string[] = [];
+    const agreed = { late: 0, early: 0 };
+    const wrongAgreed: string[] = [];
+    for (const { id, input } of samples) {
+      const { subAxes, typeKey } = computeAxes(input);
+      const parts = [subAxes.E1 * SIGN.E1, subAxes.E2 * SIGN.E2, subAxes.E3 * SIGN.E3];
+      const mean = parts.reduce((sum, part) => sum + part, 0) / 3;
+      const letter = mean >= 0 ? "만기" : "조기";
+      if (!typeKey.endsWith(letter)) wrongLetter.push(`${id}: 평균 ${mean}, 유형 ${typeKey}`);
+
+      const aligned = alignedTimingValue(subAxes);
+      if (Math.abs(aligned - mean) > 1e-9 || timingDirectionOf(aligned) !== (mean >= 0 ? "late" : "early")) {
+        wrongValue.push(`${id}: 평균 ${mean}, 함수 ${aligned}`);
+      }
+
+      if (parts.every((part) => part >= 0)) {
+        agreed.late += 1;
+        if (!typeKey.endsWith("만기")) wrongAgreed.push(id);
+      } else if (parts.every((part) => part < 0)) {
+        agreed.early += 1;
+        if (!typeKey.endsWith("조기")) wrongAgreed.push(id);
+      }
+    }
+    expect(agreed.late, "세 소축이 모두 만기 쪽인 표본 수").toBeGreaterThan(0);
+    expect(agreed.early, "세 소축이 모두 조기 쪽인 표본 수").toBeGreaterThan(0);
+    expect.soft(wrongLetter, "평균 방향과 시기 글자가 다른 표본").toEqual([]);
+    expect.soft(wrongAgreed, "세 소축이 한쪽인데 글자가 반대인 표본").toEqual([]);
+    expect.soft(wrongValue, "부호를 맞춘 평균 함수가 다른 표본").toEqual([]);
+  });
+
+  it("TC-reading-accuracy-fix-002 E2 점수는 표본 1,200건 모두 바꾸기 전과 같다", async () => {
+    const { computeAxes } = await loadAxes();
+    const { judgeE2 } = await loadAxesTimingJudge();
+    const { computeTimingIndicators } = await loadAxesTimingIndicators();
+    const { auditSample } = await loadReadingAccuracy();
+    const before = new Map(baseDump.samples.map(({ id, e2 }) => [id, e2]));
+    const samples = auditSample();
+    expect(samples, "점검 표본 수").toHaveLength(1200);
+
+    const changed = samples.flatMap(({ id, input }) => {
+      const judged = judgeE2(computeTimingIndicators(input)).value;
+      const { E2 } = computeAxes(input).subAxes;
+      const base = before.get(id);
+      return Object.is(judged, base) && Object.is(E2, base) ? [] : [`${id}: 덤프 ${base}, 판정 ${judged}, 소축 ${E2}`];
+    });
+    expect(changed, "E2 가 바뀐 표본").toEqual([]);
+  });
+
+  it("TC-reading-accuracy-fix-003 어떤 결과에도 제목의 시기와 반대로 말하는 문장이 없다", async () => {
+    const { auditSample, isTimingCode, resultSentences, timingSentenceCatalog } = await loadReadingAccuracy();
+    const { TIMING_SENTENCE_DIRECTION } = await loadTimingReconcile();
+    const meaningOf = new Map(classes.values.map(({ code, meaning }) => [code, meaning]));
+    expect(meaningOf.size, "분류표에 겹친 코드가 없다").toBe(classes.values.length);
+    const opposite = { late: "early", early: "late" } as const;
+    const contradicts = (title: "late" | "early", codes: readonly string[]) =>
+      codes.filter((code) => meaningOf.get(code) === opposite[title]);
+
+    const before = baseDump.samples.filter(({ timingTitle, sentenceCodes }) => contradicts(timingTitle, sentenceCodes).length > 0);
+    expect(before.length, "바꾸기 전 덤프에서 분류표가 찾은 모순 수").toBeGreaterThan(0);
+
+    const unclassified = new Set<string>();
+    const contradictions: string[] = [];
+    let timingCodes = 0;
+    for (const locale of ["ko", "en"] as const) {
+      for (const { code } of timingSentenceCatalog(locale)) if (!meaningOf.has(code)) unclassified.add(code);
+      for (const { id, input } of auditSample()) {
+        const { timingTitle, codes } = await resultSentences(input, locale);
+        for (const code of codes.filter(isTimingCode)) {
+          timingCodes += 1;
+          if (!meaningOf.has(code)) unclassified.add(code);
+        }
+        const wrong = contradicts(timingTitle, codes);
+        if (wrong.length > 0) contradictions.push(`${locale} ${id}: 제목 ${timingTitle}, 문장 ${wrong.join(" ")}`);
+      }
+    }
+    expect(timingCodes, "결과에서 읽은 시기 문장 수").toBeGreaterThan(0);
+    expect([...unclassified], "분류표에 없는 시기 문장").toEqual([]);
+    expect.soft(contradictions.length, `제목과 반대로 말하는 결과 수. 예: ${contradictions.slice(0, 3).join(" / ")}`).toBe(0);
+
+    const direction = Object.entries(TIMING_SENTENCE_DIRECTION);
+    expect.soft(direction.length, "구현의 문장 방향 표 항목 수").toBeGreaterThan(0);
+    expect.soft(direction.filter(([code, value]) => meaningOf.get(code) !== value), "분류표와 다른 방향 항목").toEqual([]);
+  });
+});
