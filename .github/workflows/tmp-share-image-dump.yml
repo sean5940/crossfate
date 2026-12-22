@@ -1,0 +1,42 @@
+# 한 번만 쓰는 workflow 다. main·에픽 브랜치에 합치지 않는다.
+# 공유 그림 기준 파일은 고정 arm64 Docker 이미지 안에서만 뽑힌다(ADR-0053 2.4). 로컬에 docker 가 없어 GitHub 의 arm64 러너에서
+# 저장소 스크립트 dump-share-image-baseline.ts 를 그대로 돌리고 결과 파일을 받는다.
+# before 는 판정을 고치기 전 커밋이다. 지금 기준 파일이 바이트까지 같게 나오는지 보아 이 러너의 결과를 믿을 수 있는지 확인한다.
+name: tmp-share-image-dump
+on:
+  push:
+    branches: [chore/reading-accuracy-fix-share-image-dump]
+permissions:
+  contents: read
+jobs:
+  dump:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: before
+            ref: 1d9abb11a2b9764cd6fe118fd99a3dfcb7c96560
+          - name: after
+            ref: b91232124a60e706ee544a0078a480be26021713
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      # 스크립트의 호스트 길도 저장소 모듈을 import 하므로 설치가 필요하다
+      - run: corepack enable && corepack pnpm install --frozen-lockfile --prefer-offline
+        env:
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+      - run: node apps/web/scripts/dump-share-image-baseline.ts
+      - run: git diff --stat
+      - uses: actions/upload-artifact@v4
+        with:
+          name: share-image-baseline-${{ matrix.name }}
+          path: apps/web/test-support/__fixtures__/share-image-baseline.json
+          retention-days: 3
