@@ -18,6 +18,7 @@ import { resetAnalyticsForTest } from "@/lib/analytics/client";
 import { captureOutgoingShares } from "@/test-support/share-capture";
 
 import { assertGa4HeadAlive, customParams, eventCalls, found, installGa4, resetFixtureWorld, type Ga4Probe } from "../epic-20261104/support/shared";
+import { expectKakaoWithoutUtm, takeMarker } from "../global-reach-10k/support/share-url";
 import { expectTaggedPress } from "./support/expect-tag";
 import { expectGoldenHas, expectGoldenMatch } from "./support/golden";
 import { buttonsOf, createShareWorld, pressEachButton, renderSpot, resetShareWorld } from "./support/share-world";
@@ -81,18 +82,23 @@ describe("궁합 보내기 상자", () => {
         const box = found(container.querySelector<HTMLElement>(`[data-ux-key="${SHARE_BOX}"]`), `${what} 07.share_box`);
 
         const watching = observer.instances.filter((instance) => Array.from(instance.targets).some((target) => target === box || target.contains(box) || box.contains(target)));
-        const target = found(Array.from(watching[0]?.targets ?? [])[0], `${what} 관찰 대상`);
+        found(Array.from(watching[0]?.targets ?? [])[0], `${what} 관찰 대상`);
+        // share_view 관찰자(ADR-0076 2.6)가 함께 있을 수 있어 상자를 보는 관찰 대상 모두에 넣는다.
+        const targets = new Set(watching.flatMap((instance) => Array.from(instance.targets)));
         act(() => {
-          observer.fire(target, { isIntersecting: true, intersectionRatio: 0.6 });
+          for (const target of targets) observer.fire(target, { isIntersecting: true, intersectionRatio: 0.6 });
         });
 
         const keyed = SHARE_KEYS.map((key) => box.querySelector<HTMLElement>(`[data-ux-key="${key}"]`));
         expect.soft(keyed.map((element) => element !== null), `${what} 07.share_kakao·07.share_copy·07.share_native 가 상자 안에 있다`).toEqual([true, true, true]);
         expect.soft(buttonsOf(box), `${what} 버튼 문서 순서가 카카오톡·복사·기기 공유`).toEqual(keyed);
 
-        const pressed = await pressEachButton(box, cap);
+        // ADR-0076 2.4·2.7: 나간 링크에 match 표지가 하나 붙고 카카오 링크에는 utm 이 없다. 뒤의 단언은 표지를 뗀 주소로 본다.
+        const pressed = takeMarker(await pressEachButton(box, cap), "match", what);
         expectGoldenMatch(spot, true, pressed, what);
-        expectTaggedPress(pressed, ["kakao", "copy", "native"], "match", what);
+        expect.soft(pressed.map((button) => button.sent.map((share) => share.method)), `${what} 버튼마다 나간 수단`).toEqual([["kakao"], ["copy"], ["native"]]);
+        expectKakaoWithoutUtm(pressed, what);
+        expectTaggedPress(pressed.slice(1), ["copy", "native"], "match", what);
 
         const expectedBase = matchShareUrl(window.location.origin, "ko", world.matchId);
         for (const button of pressed) {

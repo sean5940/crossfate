@@ -17,6 +17,7 @@ import { isSlipRecord, OMIKUJI_SLIP_COLUMNS, type DrawStore, type IssueDrawInput
 import { createFileDrawStore } from "../file-draw-store";
 import { createMemoryDrawStore } from "../memory-draw-store";
 import { loadResultView, loadSlipResultView, loadSlipSharedView, loadSharedView } from "../result-view";
+import { SlipContentError } from "../slip-content";
 
 const TOKEN = "b".repeat(32);
 const DAY = "2026-12-21";
@@ -78,6 +79,44 @@ describe.each(stores)("%s 저장소의 쪽지 발급", (_name, make) => {
     expect(again).toEqual(first);
     expect(await store.countDraws(TOKEN, DAY)).toBe(1);
     expect(first).toMatchObject({ stickNo: 1, drawIndex: 1 });
+  });
+
+  it.each([
+    ["1판 값이면 문구 판 칸의 키가 아예 없다", outcome(1), {}],
+    [
+      "2판 값이면 문구 판과 더한 두 항목의 번호가 그대로다",
+      { ...outcome(1), copyEdition: 2 as const, extraItemLines: [1, 3] },
+      { copyEdition: 2, extraItemLines: [1, 3] },
+    ],
+  ])("발급하고 요청 키·날짜·공유 ID 로 다시 읽을 때 %s", async (_name, drawn, edition) => {
+    const store = await make();
+    const issued = await store.issueSlip(slipInput(1, { outcome: drawn }));
+    if (!("drawId" in issued)) throw new Error("발급되지 않았다");
+    const shareId = await store.ensureShareId(issued.drawId, () => "SlipShare004");
+
+    const byKey = await store.findSlipByRequestKey(TOKEN, slipInput(1).requestKey);
+    const byDay = await store.findSlipByDay(TOKEN, DAY, 1);
+    const byShare = await store.findByShareId(shareId);
+
+    for (const record of [issued, byKey, byDay, byShare]) {
+      expect(Object.keys(record ?? {}).sort()).toEqual(
+        [
+          "artNo",
+          "drawId",
+          "drawIndex",
+          "drawToken",
+          "grade",
+          "issuedAt",
+          "itemLines",
+          "kstDay",
+          "poemNo",
+          "requestKey",
+          "stickNo",
+          ...Object.keys(edition),
+        ].sort(),
+      );
+      expect(record).toMatchObject(edition);
+    }
   });
 
   it("옛 표에 두 장이 있으면 쪽지는 셋째 회차로 들어가고 넷째는 넣지 않는다", async () => {
@@ -145,6 +184,16 @@ describe("쪽지 화면 값", () => {
     ]);
     expect(slipView?.shareId).toMatch(/^[A-Za-z0-9]{12}$/);
     expect(legacyView).toBeNull();
+  });
+
+  it("글 번호가 풀에 없는 쪽지는 공유 ID 를 만들기 전에 SlipContentError 를 던진다", async () => {
+    const store = createMemoryDrawStore();
+    await store.issueSlip(slipInput(1, { outcome: { ...outcome(1), poemNo: 99 } }));
+
+    await expect(
+      loadSlipResultView(TOKEN, DAY, 1, { store, clock: { now: () => new Date(ISSUED) } }),
+    ).rejects.toBeInstanceOf(SlipContentError);
+    expect(await store.listShareRows()).toEqual([]);
   });
 
   it("쪽지 공유 화면 값은 쪽지 행만 받고 옛 공유 갈래는 쪽지 행이면 null 이다", async () => {

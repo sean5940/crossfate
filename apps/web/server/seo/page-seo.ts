@@ -70,7 +70,7 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
       return TYPE_PAGE_UI_COPY_KO.hubTitle;
     case "omikuji":
       if (locale !== "ko") throw missing(page, locale);
-      return OMIKUJI_DRAW_COPY_KO.title;
+      return OMIKUJI_DRAW_COPY_KO.documentTitle;
     case "newyear_ddi":
       if (locale !== "ko" && locale !== "en") throw missing(page, locale);
       return newyearDdiPageTitle(ddiSlugOfPage(page, locale), locale);

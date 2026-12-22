@@ -18,6 +18,7 @@ import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import aeAr from "@/i18n/legal/AE.ar.json";
 import egAr from "@/i18n/legal/EG.ar.json";
+import freeOpenRevision from "@/i18n/legal/free-open-revision.json";
 import globalEn from "@/i18n/legal/GLOBAL.en.json";
 import hkZhHant from "@/i18n/legal/HK.zh-hant.json";
 import idId from "@/i18n/legal/ID.id.json";
@@ -254,17 +255,36 @@ export function editionFor(locale: Locale, visitorCountry?: string | null): Lega
  */
 export const PAYMENT_PROVIDERS_EFFECTIVE_DATE: string | null = null;
 
-/** 개정 판 JSON 의 문서 하나. replace 의 from 문단을 to 문단들로 갈아 끼운다. */
+/**
+ * 무료 공개 개정(모든 리포트를 무료로 열고 새 결제를 받지 않음) 판의 적용일(한국 날짜 "YYYY-MM-DD").
+ * 적용일을 적는 자리는 여기 하나다. 약관·환불 정책 본문과 공지와 판 제목의 날짜가 모두 이 값에서 나온다.
+ *
+ * 문장은 `free-open-revision.json` 에 있고 한국어 판과 공통 영어 판의 이용약관·환불 정책에 얹는다. 2026-10-23 판은
+ * 고치지 않고 이전 판으로 내린다. 약관이 적용일 7일 전부터 알린다고 약속하므로 배포가 이 날짜의 7일 전보다 늦어지면
+ * 날짜를 그만큼 뒤로 미룬다. 결제대행사 개정과는 함께 켜지 못한다. 두 개정이 이용약관의 같은 적용일 문장을 바꾸어
+ * 뒤에 얹는 이 개정이 바탕 문장을 찾지 못하고 던진다. 다시 유료로 바꿀 때는 이 판 위에 얹을 문장을 새로 쓴다.
+ */
+export const FREE_OPEN_TERMS_EFFECTIVE_DATE = "2026-12-30";
+
+/** 개정 판 JSON 의 문서 하나. 적지 않은 절과 문단은 바탕 판 그대로다. */
 interface RevisionPatch {
   previousTitle: string;
   previousLabel?: string;
   upcomingLabel: string;
   upcomingTitle: string;
   notice: NoticeText;
-  replace: { from: string; to: string[] }[];
+  /** 소개 문단을 바꿀 때만 적는다. */
+  intro?: string;
+  /** from 문단을 to 문단들로 갈아 끼운다. */
+  replace?: { from: string; to: string[] }[];
+  /** 제목이 from 인 절을 to 절로 갈아 끼운다. */
+  replaceSections?: { from: string; to: LegalSection }[];
+  /** 본문 전체를 새로 쓸 때만 적는다. */
+  sections?: LegalSection[];
 }
 
 const PAYMENT_PROVIDERS_REVISION: Record<string, Record<string, RevisionPatch>> = paymentProvidersRevision;
+const FREE_OPEN_REVISION: Record<string, Record<string, RevisionPatch>> = freeOpenRevision;
 
 /** 판 이름. 영어는 공통 영어 판이고 나머지는 '나라.언어' 다(editions.ts 의 pickLegalEdition 과 같은 꼴). */
 function editionKey(locale: Locale, visitorCountry?: string | null): string | null {
@@ -280,7 +300,7 @@ export function legalDateText(locale: Locale, date: string): string {
 
 /**
  * 지금 맨 위 판에 개정 문장을 갈아 끼워 새 판을 만들고 지금 판을 이전 판 맨 앞으로 내린다.
- * from 문단을 찾지 못하면 던진다. 바탕 판 문장이 바뀌어 개정이 조용히 빠지는 일을 막는다.
+ * from 문단이나 절을 찾지 못하면 던진다. 바탕 판 문장이 바뀌어 개정이 조용히 빠지는 일을 막는다.
  */
 export function applyRevision(
   doc: LegalDocument,
@@ -289,20 +309,32 @@ export function applyRevision(
   locale: Locale,
 ): LegalDocument {
   const dateText = legalDateText(locale, effectiveDate);
+  const dated = (text: string) => text.replaceAll("{effectiveDate}", dateText);
+  const datedSection = (s: LegalSection): LegalSection => ({ heading: s.heading, paragraphs: s.paragraphs.map(dated) });
+  const replace = patch.replace ?? [];
+  const replaceSections = patch.replaceSections ?? [];
   const used = new Set<string>();
-  const sections = doc.sections.map((s) => ({
-    ...s,
-    paragraphs: s.paragraphs.flatMap((p) => {
-      const hit = patch.replace.find((r) => r.from === p);
-      if (!hit) return [p];
-      used.add(hit.from);
-      return hit.to.map((t) => t.replaceAll("{effectiveDate}", dateText));
-    }),
-  }));
-  const missing = patch.replace.filter((r) => !used.has(r.from));
+  const patched = doc.sections.map((s) => {
+    const whole = replaceSections.find((r) => r.from === s.heading);
+    if (whole) {
+      used.add(whole.from);
+      return datedSection(whole.to);
+    }
+    return {
+      ...s,
+      paragraphs: s.paragraphs.flatMap((p) => {
+        const hit = replace.find((r) => r.from === p);
+        if (!hit) return [p];
+        used.add(hit.from);
+        return hit.to.map(dated);
+      }),
+    };
+  });
+  const missing = [...replaceSections, ...replace].filter((r) => !used.has(r.from));
   if (missing.length > 0) {
     throw new Error(`${doc.slug} 개정 문장의 바탕 문단을 찾지 못했습니다: ${missing[0]!.from.slice(0, 40)}`);
   }
+  const sections = patch.sections?.map(datedSection) ?? patched;
   const before: LegalVersion = {
     title: fmt(patch.previousTitle, { date: legalDateText(locale, doc.updatedAt) }),
     updatedAt: doc.updatedAt,
@@ -312,6 +344,7 @@ export function applyRevision(
   return {
     ...doc,
     updatedAt: effectiveDate,
+    intro: patch.intro ?? doc.intro,
     sections,
     notice: patch.notice,
     upcomingLabel: patch.upcomingLabel,
@@ -321,31 +354,39 @@ export function applyRevision(
   };
 }
 
-/** 자리 표시를 채우기 전의 판 문서. 결제대행사 개정 적용일이 정해졌으면 그 판을 맨 위에 둔다. */
+/** 자리 표시를 채우기 전의 판 문서. 적용일이 정해진 개정을 바탕 판 위에 차례로 쌓는다. 무료 공개 개정이 맨 위다. */
 function rawLegalDocs(
   locale: Locale,
   visitorCountry: string | null | undefined,
   revisionDate: string | null,
+  freeOpenDate: string | null,
 ): LegalDocument[] {
   // 영어 화면은 접속 나라와 무관하게 공통 영어 판 하나를 쓴다(ADR-0014). editions.ts 가 이 파일을 가져오므로 여기서 직접 가른다
-  const docs: LegalDocument[] = locale === "en" ? globalEn : (editionFor(locale, visitorCountry)?.docs ?? []);
+  const base: LegalDocument[] = locale === "en" ? globalEn : (editionFor(locale, visitorCountry)?.docs ?? []);
   const key = editionKey(locale, visitorCountry);
-  const patches = revisionDate && key ? PAYMENT_PROVIDERS_REVISION[key] : undefined;
-  if (!revisionDate || !patches) return docs;
-  return docs.map((doc) => {
-    const patch = Object.hasOwn(patches, doc.slug) ? patches[doc.slug] : undefined;
-    return patch ? applyRevision(doc, patch, revisionDate, locale) : doc;
-  });
+  if (!key) return base;
+
+  const stack = (docs: LegalDocument[], revision: Record<string, Record<string, RevisionPatch>>, date: string | null) => {
+    const patches = date ? revision[key] : undefined;
+    if (!date || !patches) return docs;
+    return docs.map((doc) => {
+      const patch = Object.hasOwn(patches, doc.slug) ? patches[doc.slug] : undefined;
+      return patch ? applyRevision(doc, patch, date, locale) : doc;
+    });
+  };
+  return stack(stack(base, PAYMENT_PROVIDERS_REVISION, revisionDate), FREE_OPEN_REVISION, freeOpenDate);
 }
 
 /**
  * 화면에 보여 줄 약관 문서. 유료 상품 목록과 문의 메일을 본문의 {prices}, {email}
  * 자리에 넣는다. 한 언어를 여러 나라가 쓰면 접속한 나라의 판을 고른다.
+ * revisionDate·freeOpenDate 는 시험이 날짜를 넣는 용도라 화면은 기본값을 쓴다.
  */
 export function legalDocs(
   locale: Locale,
   visitorCountry?: string | null,
   revisionDate: string | null = PAYMENT_PROVIDERS_EFFECTIVE_DATE,
+  freeOpenDate: string | null = FREE_OPEN_TERMS_EFFECTIVE_DATE,
 ): LegalDocument[] {
   const prices = productList(locale).map((p) => `${p.name} ${p.priceLabel}`).join(", ");
   const fill = (sections: LegalSection[]) =>
@@ -353,7 +394,7 @@ export function legalDocs(
       ...s,
       paragraphs: s.paragraphs.map((p) => fmt(p, { prices, email: CONTACT_EMAIL })),
     }));
-  return rawLegalDocs(locale, visitorCountry, revisionDate).map((doc) => ({
+  return rawLegalDocs(locale, visitorCountry, revisionDate, freeOpenDate).map((doc) => ({
     ...doc,
     sections: fill(doc.sections),
     // 이전 판 본문에도 같은 자리 표시가 있다. 이전 판이 없는 문서에는 previous 를 만들지 않는다
@@ -374,7 +415,8 @@ export function findLegal(
 /**
  * 결제를 켜며 개정한 약관·처리방침·환불 정책을 적용한 날(한국 날짜). 이용약관 판 JSON 맨 위 판의 updatedAt 과 같다.
  * 처리방침은 2026-11-06 판(직장 그룹)이 따로 있다. 그 적용일은 판 JSON 의 updatedAt 이고 `legalDocAt` 이 읽는다.
- * 결제대행사 개정 판의 적용일은 PAYMENT_PROVIDERS_EFFECTIVE_DATE 다.
+ * 결제대행사 개정 판의 적용일은 PAYMENT_PROVIDERS_EFFECTIVE_DATE, 무료 공개 개정 판의 적용일은
+ * FREE_OPEN_TERMS_EFFECTIVE_DATE 다.
  */
 export const TERMS_EFFECTIVE_DATE = "2026-10-23";
 
@@ -384,16 +426,17 @@ export const TERMS_NOTICE_LEAD_DAYS = 7;
 /**
  * 첫 화면에 띄울 약관 개정 공지. 운영 판(영어는 공통 영어 판)의 이용약관에 notice 문구가 있고 지금이
  * 공지 기간 안일 때만 값을 낸다. 문구의 링크는 이 언어의 이용약관 화면을 가리킨다.
- * 적용일은 맨 위 판의 updatedAt 이다. 결제대행사 개정 적용일이 정해지면 그 판이 맨 위에 와서 그 날이 된다.
- * effectiveDate·revisionDate 는 테스트가 날짜를 넣는 용도라 화면은 기본값을 쓴다.
+ * 적용일은 맨 위 판의 updatedAt 이다. 지금은 무료 공개 개정 판이 맨 위라 FREE_OPEN_TERMS_EFFECTIVE_DATE 가 그 날이다.
+ * effectiveDate·revisionDate·freeOpenDate 는 테스트가 날짜를 넣는 용도라 화면은 기본값을 쓴다.
  */
 export function termsNotice(
   locale: Locale,
   now: Date,
   effectiveDate?: string,
   revisionDate: string | null = PAYMENT_PROVIDERS_EFFECTIVE_DATE,
+  freeOpenDate: string | null = FREE_OPEN_TERMS_EFFECTIVE_DATE,
 ): Notice | null {
-  const terms = rawLegalDocs(locale, undefined, revisionDate).find((d) => d.slug === "terms");
+  const terms = rawLegalDocs(locale, undefined, revisionDate, freeOpenDate).find((d) => d.slug === "terms");
   if (!terms?.notice) return null;
   return buildNotice(now, {
     text: terms.notice,

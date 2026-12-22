@@ -19,7 +19,7 @@ import { trackEvent } from "@/lib/analytics/client";
 
 import { loadBoxScene } from "./box-3d/load";
 import type { BoxFlipTimeline, BoxScene, BoxSceneModule } from "./box-3d/scene";
-import { OMIKUJI_DRAW_COPY_KO } from "./copy";
+import { OMIKUJI_DRAW_COPY_KO, type OmikujiBoxState } from "./copy";
 import type { DrawStage, StageMotion } from "./draw-stage";
 import { PullBucket } from "./PullBucket";
 import {
@@ -56,6 +56,8 @@ export interface OmikujiBucketSlotProps {
   stage: DrawStage;
   motion: StageMotion;
   shakeAngleDeg: number;
+  /** 대체 글을 고르는 화면 상태다. 주지 않으면 기본 상태다. */
+  boxState?: OmikujiBoxState;
   // 시험 주입(운영 페이지는 넘기지 않는다)
   detectWebGL2?: () => boolean;
   online?: () => boolean;
@@ -76,7 +78,7 @@ function debugFallback(reason: FallbackReason): void {
 }
 
 export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotProps>(function OmikujiBucketSlot(props, ref) {
-  const { stage, motion, shakeAngleDeg } = props;
+  const { stage, motion, shakeAngleDeg, boxState = "idle" } = props;
   const [render, setRender] = useState<SlotRender>("pending");
 
   const propsRef = useRef(props);
@@ -234,9 +236,9 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
   // 높이는 폭 390 에서 300px, 넓은 화면에서 420px 이다.
   return (
     <div data-ux-key={SLOT_KEY} data-render={render} className="relative mx-auto h-[300px] w-full overflow-hidden rounded-2xl bg-ink-soft lg:h-[420px]">
-      <div ref={hostRef} data-ux-key={BOX_SCENE_KEY} role="img" aria-label={OMIKUJI_DRAW_COPY_KO.boxAlt} hidden={!webgl} className="absolute inset-0" />
+      <div ref={hostRef} data-ux-key={BOX_SCENE_KEY} role="img" aria-label={OMIKUJI_DRAW_COPY_KO.boxAlt[boxState]} hidden={!webgl} className="absolute inset-0" />
       <div hidden={!svg} className="absolute inset-0 p-6">
-        <PullBucket ref={svgRef} stage={stage} motion={motion} shakeAngleDeg={shakeAngleDeg} />
+        <PullBucket ref={svgRef} stage={stage} motion={motion} shakeAngleDeg={shakeAngleDeg} boxState={boxState} />
       </div>
     </div>
   );

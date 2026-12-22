@@ -7,11 +7,16 @@
  * 복사에 성공하면 2초 동안 완료 글을 보이고 `omikuji_share`(link)를 보낸다.
  * 클립보드가 없거나 거절하면 이벤트 없이 읽기 전용 칸을 열어 주소 전체를 선택해 둔다.
  * 「공유」 는 시스템 공유가 있으면 한 번 부르고 없으면 「링크 복사」 와 같게 처리한다.
+ *
+ * `surface` 를 받으면 위의 모든 주소에 화면 표지를 붙이고 `share_view`·`share_click` 을 보낸다(ADR-0076 2.4·2.6).
+ * `share_click` 은 누름마다 1건이다. 시트를 부를 때 system 을 보내므로 닫거나 실패해도 system 이다. 시트가 없어 복사로 대신하면 link 다.
  */
 
 import { useEffect, useRef, useState } from "react";
 import type { JSX } from "react";
 
+import { markedShareUrl, trackShareClick } from "@/components/share/share-surface";
+import { ShareViewTracker } from "@/components/share/ShareViewTracker";
 import { trackEvent } from "@/lib/analytics/client";
 import type { OmikujiAnyGrade } from "@/server/omikuji/grades";
 import { displayShareUrl } from "@/server/omikuji/paths";
@@ -32,12 +37,15 @@ export interface OmikujiShareBoxProps {
   grade: OmikujiAnyGrade;
   copy: OmikujiResultCopy;
   nav?: Navigator;
+  /** 공유 링크에 붙일 화면 표지(ADR-0076 6절). */
+  surface?: "omikuji";
 }
 
 const buttonClass = `${CALM_OUTLINE} flex-1 bg-[var(--color-card)] ${CALM_WRAP}`;
 
 export function OmikujiShareBox(props: OmikujiShareBoxProps): JSX.Element {
-  const { url, grade, copy, nav } = props;
+  const { grade, copy, nav, surface } = props;
+  const url = markedShareUrl(props.url, surface);
   const image = useShareImage();
   const [copied, setCopied] = useState(false);
   const [manual, setManual] = useState(false);
@@ -59,7 +67,7 @@ export function OmikujiShareBox(props: OmikujiShareBoxProps): JSX.Element {
     field.current?.select();
   }, [manual]);
 
-  const copyLink = async () => {
+  const writeLink = async () => {
     const outcome = await copyShareUrl(url, nav);
     if (outcome === "copied") {
       setManual(false);
@@ -72,6 +80,11 @@ export function OmikujiShareBox(props: OmikujiShareBoxProps): JSX.Element {
     }
   };
 
+  const copyLink = async () => {
+    trackShareClick(surface, "copy");
+    await writeLink();
+  };
+
   const share = async () => {
     if (!canNativeShare(nav)) {
       await copyLink();
@@ -80,17 +93,22 @@ export function OmikujiShareBox(props: OmikujiShareBoxProps): JSX.Element {
     // 공유 시트가 열려 있는 동안 다시 누르면 InvalidStateError 가 나 허위 복사로 번지므로 막는다.
     if (sharing.current) return;
     sharing.current = true;
+    trackShareClick(surface, "native");
     try {
       const blob = image.ready();
       const outcome = await nativeShare({ url, file: blob === null ? null : shareImageFile(blob) }, nav);
+      if (outcome === "failed") {
+        // 이 누름은 시트를 부를 때 이미 셌다. 대신하는 복사는 다시 세지 않는다.
+        await writeLink();
+        return;
+      }
       if (outcome === "shared") trackEvent("omikuji_share", { grade, method: "native" });
-      else if (outcome === "failed") await copyLink();
     } finally {
       sharing.current = false;
     }
   };
 
-  return (
+  const box = (
     <div data-ux-key={key("share_box")} className="flex flex-col gap-3 rounded-xl border border-[var(--color-line)] p-4">
       <p className={`text-sm font-semibold ${CALM_WRAP}`}>{copy.shareBoxLabel}</p>
       <p data-ux-key={key("share_url")} className={`${CALM_URL_LINE} text-xs text-[var(--color-muted)]`}>
@@ -122,4 +140,5 @@ export function OmikujiShareBox(props: OmikujiShareBoxProps): JSX.Element {
       )}
     </div>
   );
+  return surface === undefined ? box : <ShareViewTracker surface={surface}>{box}</ShareViewTracker>;
 }

@@ -670,10 +670,11 @@ try {
     check("같을수록 좋은 것과 다를수록 좋은 것을 구분해 보여준다",
       matchBody.includes("같을수록 좋은 것") && matchBody.includes("다를수록 좋은 것"));
     check("관계 조언이 나온다", matchBody.includes("오래 가려면"));
-    // 생년월일을 다시 넣으면 새 궁합이라 다시 결제해야 한다. 산 궁합을 다시 여는
-    // 길은 이 주소뿐이므로 공유 칸이 있고, 그 이유를 밝혀야 한다.
-    check("연 궁합에 공유 칸과 링크 저장 안내가 있다",
-      matchBody.includes("궁합 결과 공유하기") && matchBody.includes("다시 결제해야 해요") &&
+    // 무료로 여는 동안에는 생년월일을 다시 넣어 만든 새 궁합도 무료다.
+    // 공유 칸에 옛 결제 안내가 아니라 무료 안내가 있어야 한다.
+    check("연 궁합에 공유 칸과 무료 안내가 있다",
+      matchBody.includes("궁합 결과 공유하기") && matchBody.includes("새 궁합도 무료로 볼 수 있어요") &&
+        !matchBody.includes("다시 결제해야 해요") &&
         (await page.getByRole("button", { name: "링크 복사" }).count()) === 1);
 
     // 궁합에서도 체계 이야기는 접힘 안에만 있어야 한다.

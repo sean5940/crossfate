@@ -13,7 +13,7 @@
 
 import { forwardRef, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { CALM_WRAP } from "./calm";
-import { OMIKUJI_DRAW_COPY_KO } from "./copy";
+import { OMIKUJI_DRAW_COPY_KO, type OmikujiBoxState } from "./copy";
 import { STAGE_MOTION, STICK_PULL_KEYFRAMES, STICK_PULL_TIMING, STICK_STAND_TRANSFORM, type DrawStage, type StageMotion } from "./draw-stage";
 import { TILT_MOTION } from "./shake-tilt";
 import { uxKeyE20261119I2 } from "./ux-key";
@@ -35,7 +35,15 @@ const BAND_BOTTOM = "24,132 40,140 72,140 88,132 88,140 72,148 40,148 24,140";
 const HOLE = { cx: 46, cy: 72, rx: 5, ry: 2.5 };
 const STICK = { x: 44, width: 4, top: 72, length: 60, tip: 16 };
 
-export const PullBucket = forwardRef<HTMLDivElement, { stage: DrawStage; motion: StageMotion; shakeAngleDeg: number }>(function PullBucket({ stage, motion, shakeAngleDeg }, ref) {
+export interface PullBucketProps {
+  stage: DrawStage;
+  motion: StageMotion;
+  shakeAngleDeg: number;
+  /** 대체 글을 고르는 화면 상태다. 주지 않으면 기본 상태다. */
+  boxState?: OmikujiBoxState;
+}
+
+export const PullBucket = forwardRef<HTMLDivElement, PullBucketProps>(function PullBucket({ stage, motion, shakeAngleDeg, boxState = "idle" }, ref) {
   const pulled = stage === "pull" || stage === "done";
   const pulling = stage === "pull";
   const stickRef = useRef<SVGGElement>(null);
@@ -57,7 +65,7 @@ export const PullBucket = forwardRef<HTMLDivElement, { stage: DrawStage; motion:
   } as CSSProperties;
 
   return (
-    <div data-ux-key={FALLBACK_BOX_KEY} role="img" aria-label={OMIKUJI_DRAW_COPY_KO.boxAlt} className="flex h-full w-full items-center justify-center">
+    <div data-ux-key={FALLBACK_BOX_KEY} role="img" aria-label={OMIKUJI_DRAW_COPY_KO.boxAlt[boxState]} className="flex h-full w-full items-center justify-center">
       <div ref={ref} data-ux-key={uxKeyE20261119I2("01", "bucket")} aria-hidden="true" data-stage={stage} data-motion={motion} style={style} className={`${CALM_WRAP} flex h-full justify-center`}>
         <svg viewBox="0 0 112 160" className="h-full max-h-60 w-auto max-w-full" fill="none" strokeLinecap="round" strokeLinejoin="round">
           <defs>

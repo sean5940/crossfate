@@ -9,6 +9,8 @@
 import { useState, type JSX } from "react";
 
 import { shareUxKey } from "@/components/share-ux-key";
+import { markedShareUrl, trackShareClick } from "@/components/share/share-surface";
+import type { ShareSurface } from "@/lib/share/share-marker";
 import { tagShareUrl } from "@/lib/traffic/share-tag";
 
 import { LINK_ACTION_MESSAGES_KO, type LinkActionMessages } from "./group-messages";
@@ -18,11 +20,13 @@ export interface LinkActionsProps {
   /** 공유 시트 제목·본문. 초대 링크와 그룹 주소가 서로 다른 글을 쓴다. */
   shareText: string;
   messages?: LinkActionMessages;
+  /** 공유 링크에 붙일 화면 표지(ADR-0076 2.4). 있으면 누를 때 `share_click` 도 보낸다. */
+  surface?: ShareSurface;
 }
 
 const BUTTON_BASE = "h-11 flex-1 touch-manipulation rounded-full text-[14px] font-semibold transition-transform active:scale-[0.98] motion-reduce:transition-none";
 
-export function LinkActions({ path, shareText, messages = LINK_ACTION_MESSAGES_KO }: LinkActionsProps): JSX.Element {
+export function LinkActions({ path, shareText, messages = LINK_ACTION_MESSAGES_KO, surface }: LinkActionsProps): JSX.Element {
   const [copied, setCopied] = useState(false);
 
   const fullUrl = () => new URL(path, window.location.origin).toString();
@@ -30,8 +34,9 @@ export function LinkActions({ path, shareText, messages = LINK_ACTION_MESSAGES_K
   // 나가는 링크에는 실제로 나간 수단의 표지를 붙인다(ADR-0034 2.1). 그룹 들어오기 경로만 group 표지가 붙고 다른 경로는 그대로다.
   // 공유 시트가 없어 복사로 대신해도 copy 다.
   async function copy() {
+    trackShareClick(surface, "copy");
     try {
-      await navigator.clipboard.writeText(tagShareUrl(fullUrl(), "copy"));
+      await navigator.clipboard.writeText(markedShareUrl(tagShareUrl(fullUrl(), "copy"), surface));
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -44,8 +49,13 @@ export function LinkActions({ path, shareText, messages = LINK_ACTION_MESSAGES_K
       await copy();
       return;
     }
+    trackShareClick(surface, "native");
     try {
-      await navigator.share({ title: messages.shareTitle, text: shareText, url: tagShareUrl(fullUrl(), "native") });
+      await navigator.share({
+        title: messages.shareTitle,
+        text: shareText,
+        url: markedShareUrl(tagShareUrl(fullUrl(), "native"), surface),
+      });
     } catch {
       // 공유를 취소한 경우다. 아무것도 하지 않는다.
     }

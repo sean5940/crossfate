@@ -44,12 +44,12 @@ describe("유형 허브 페이지 제목", () => {
   });
 });
 
-describe("오미쿠지 뽑기 페이지 제목", () => {
+describe("산통 뽑기 페이지 제목", () => {
   const OMIKUJI: PublicPage = { key: "omikuji", kind: "omikuji", slug: null, paths: new Map(), lastModified: null };
   const DRAW_TITLE = "흔들어 뽑는 오늘의 운세";
 
-  it("한국어 페이지 제목과 h1 은 꼬리 없이 뽑기 화면 제목 문구다", () => {
-    expect(publicPageTitle(OMIKUJI, "ko")).toBe(DRAW_TITLE);
+  it("한국어 페이지 제목에는 서비스 이름 꼬리가 붙고 h1 은 꼬리가 없다", () => {
+    expect(publicPageTitle(OMIKUJI, "ko")).toBe(`${DRAW_TITLE} | 교차운세`);
     expect(publicPageHeading(OMIKUJI, "ko")).toBe(DRAW_TITLE);
   });
 

@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 
 import { computeAxes, crossRead } from "@crossfate/axes";
 import type { E2Judgement, E3Judgement, SubAxisId, TypeKey } from "@crossfate/axes";
@@ -199,8 +200,10 @@ export function compatSnapshot(
   });
 }
 
+/** JSON 으로 옮긴 값이 같은지 본다. 기준 파일은 키를 정렬해 쓰므로 키 순서는 보지 않는다. */
 function sameJson(left: unknown, right: unknown): boolean {
-  return JSON.stringify(left) === JSON.stringify(right);
+  const plain = (value: unknown): unknown => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
+  return isDeepStrictEqual(plain(left), plain(right));
 }
 
 /**

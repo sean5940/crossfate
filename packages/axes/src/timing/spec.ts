@@ -1,7 +1,10 @@
 /**
  * 시기 축 스펙 상수. 밴드 경계와 척도는 2026-11-06 보정 CLI(apps/web/scripts/calibrate-timing.ts)가
  * 604명 합성 표본으로 고른 값이다. 설계 스펙 문서의 표지 블록과 같은 값을 유지한다.
+ * 두 값의 정의는 calibration.generated.ts 에 있고 여기서 다시 내보낸다.
  */
+
+import { E2_E3_SCALE, TIMING_BAND_CUTS } from "./calibration.generated";
 
 export interface TimingAxisSpec {
   inputs: {
@@ -15,11 +18,7 @@ export interface TimingAxisSpec {
   weights: { saju: 0.75; numerology: 0.25 };
 }
 
-export const TIMING_BAND_CUTS: Readonly<{ withGender: readonly [number, number] }> = {
-  withGender: [0.2, 0.356],
-};
-
-export const E2_E3_SCALE: number = 0.5;
+export { E2_E3_SCALE, TIMING_BAND_CUTS };
 
 export const TIMING_AXIS_SPEC: TimingAxisSpec = {
   inputs: {

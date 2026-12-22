@@ -44,6 +44,12 @@ vi.mock("@/test-support/subtype-regression", async () => ({ LEGACY_SUBTYPE_RESUL
 
 vi.setConfig({ testTimeout: 900_000, hookTimeout: 300_000 });
 
+/** 시기 항목은 다른 반응 항목과 Key 가 다르다. variant 없는 첫 항목이 시기 항목일 수 있어 두 벌을 모두 본다. */
+const ITEM_KEYS = [
+  { text: KEY.reactionText, yes: KEY.reactionYes, saved: KEY.reactionSaved },
+  { text: "ux.e2_e3_54_23.02.timing_item_text", yes: "ux.e2_e3_54_23.02.timing_yes", saved: "ux.e2_e3_54_23.02.timing_saved" },
+] as const;
+
 const bridges: { uninstall(): void }[] = [];
 
 afterEach(() => {
@@ -94,14 +100,18 @@ async function saveYes(result: FixtureResult, itemText: string): Promise<Saved> 
   render(await resultPageElement("ko", result.resultId));
   await settle();
 
-  const textElement = allByKey(document, KEY.reactionText).find((element) => (element.textContent ?? "").trim() === itemText);
-  expect(textElement, `${result.resultId} 의 반응 항목 글 ${JSON.stringify(itemText)}`).toBeDefined();
-  let host: Element | null = textElement ?? null;
-  while (host !== null && byKey(host, KEY.reactionYes) === null) host = host.parentElement;
-  const yes = host === null ? null : byKey(host, KEY.reactionYes);
+  const found = ITEM_KEYS.flatMap((keys) => allByKey(document, keys.text).map((element) => ({ element, keys }))).find(
+    ({ element }) => (element.textContent ?? "").trim() === itemText,
+  );
+  expect(found, `${result.resultId} 의 반응 항목 글 ${JSON.stringify(itemText)}`).toBeDefined();
+  if (found === undefined) return { feedback: [], all: [] };
+  const { keys } = found;
+  let host: Element | null = found.element;
+  while (host !== null && byKey(host, keys.yes) === null) host = host.parentElement;
+  const yes = host === null ? null : byKey(host, keys.yes);
   expect(yes, `${result.resultId} 항목의 맞다 버튼`).not.toBeNull();
   if (yes !== null) fireEvent.click(yes);
-  await waitFor(() => expect(host === null ? null : byKey(host, KEY.reactionSaved), `${result.resultId} 항목의 저장됨 표시`).not.toBeNull(), { timeout: 5000 });
+  await waitFor(() => expect(host === null ? null : byKey(host, keys.saved), `${result.resultId} 항목의 저장됨 표시`).not.toBeNull(), { timeout: 5000 });
   await settle();
 
   const all = eventCalls(probe);

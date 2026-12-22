@@ -97,8 +97,8 @@ describe("세부형 코드", () => {
     }
   });
 
-  it("코드는 나눌 수 있는 대유형마다 번호 1·2 를, 나눌 수 없는 대유형마다 1 만 붙인 61개이고 서로 겹치지 않는다", () => {
-    expect(SUBTYPE_CODES).toHaveLength(29 * 2 + 3);
+  it("코드는 나눌 수 있는 대유형마다 번호 1·2 를, 나눌 수 없는 대유형마다 1 만 붙인 62개이고 서로 겹치지 않는다", () => {
+    expect(SUBTYPE_CODES).toHaveLength(30 * 2 + 2);
     expect(new Set(SUBTYPE_CODES).size).toBe(SUBTYPE_CODES.length);
     expect(SUBTYPE_CODES.slice(0, 2)).toEqual(["t01-1", "t01-2"]);
     expect(SUBTYPE_CODES.slice(-2)).toEqual(["t32-1", "t32-2"]);
@@ -111,9 +111,9 @@ describe("세부형 코드", () => {
     }
   });
 
-  it("문장 묶음이 있는 코드는 나눌 수 있는 대유형의 코드 58개이고 유형 키 순서다", () => {
-    expect(SUBTYPE_SENTENCE_CODES).toHaveLength(58);
-    expect(new Set(SUBTYPE_SENTENCE_CODES).size).toBe(58);
+  it("문장 묶음이 있는 코드는 나눌 수 있는 대유형의 코드 60개이고 유형 키 순서다", () => {
+    expect(SUBTYPE_SENTENCE_CODES).toHaveLength(60);
+    expect(new Set(SUBTYPE_SENTENCE_CODES).size).toBe(60);
     expect(SUBTYPE_SENTENCE_CODES).toEqual(SUBTYPE_CODES.filter((code) => SUBTYPE_SENTENCE_CODES.includes(code)));
     expect(SUBTYPE_SENTENCE_CODES.slice(0, 2)).toEqual(["t01-1", "t01-2"]);
   });

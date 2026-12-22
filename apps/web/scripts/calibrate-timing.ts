@@ -2,7 +2,8 @@
  * 시기 축의 구간 컷과 척도를 합성 표본으로 정하는 CLI(ADR-0026 2.6 절차 2~4). CI 에서는 돌리지 않는다.
  *
  * 1. 성별을 넣은 604명의 시기 점수를 오름차순으로 놓고 `s[floor(n/3)]`·`s[floor(2n/3)]` 를 소수 셋째 자리로 반올림해 컷으로 삼는다.
- * 2. 후보 척도 `[1, 1.25, 1.5, 0.75, 0.5]` 를 차례로 넣어 성별을 넣은 집단과 두 집단을 합친 표본에서 유형 키가 각각 32개인 첫 값을 고른다
+ * 2. 지금 코드의 척도가 아래 조건을 채우면 그대로 둔다(E2 원값을 바꾸지 않으려는 것이다, ADR-0073 2.1).
+ *    못 채우면 후보 척도 `[1, 1.25, 1.5, 0.75, 0.5]` 를 차례로 넣어 성별을 넣은 집단과 두 집단을 합친 표본에서 유형 키가 각각 32개인 첫 값을 고른다
  *    (시험 도움 모듈의 `coverageFromKeys`·`typeCoveragePasses` 를 시험과 같이 쓴다). 성별을 지운 집단의 수는 고르는 조건에 넣지 않고 기록만 한다.
  *    다른 소축 값은 체계 읽기를 한 번만 계산해 모든 후보가 같이 쓴다.
  * 3. 한 후보도 서지 않으면 `--out` 의 `scale`·`coverage`·`typeCounts` 가 null 이고 종료 코드 1 로 끝난다. 코드와 설계 스펙 문서는 건드리지 않는다.
@@ -79,10 +80,14 @@ async function loadModules() {
   return { axes, engines, sample };
 }
 
-/** 성별을 넣은 집단과 합친 표본이 각각 32개인 첫 후보의 척도다. 없으면 null 이다. */
-export async function chooseScale(rows: readonly CandidateRow[]): Promise<number | null> {
+/**
+ * 성별을 넣은 집단과 합친 표본이 각각 32개인 첫 후보의 척도다. 없으면 null 이다.
+ * `current` 를 주면 그 척도가 조건을 채우는 동안 그대로 고른다. 척도를 바꾸면 E2 원값이 모두 바뀌기 때문이다(ADR-0073 2.1).
+ */
+export async function chooseScale(rows: readonly CandidateRow[], current?: number): Promise<number | null> {
   const { sample } = await loadModules();
-  return rows.find((row) => sample.typeCoveragePasses(row.coverage))?.scale ?? null;
+  const passing = rows.filter((row) => sample.typeCoveragePasses(row.coverage));
+  return (passing.find((row) => row.scale === current) ?? passing[0])?.scale ?? null;
 }
 
 const byKey = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
@@ -129,7 +134,7 @@ export async function runCalibration(sample?: readonly { id: string; input: Birt
     return { scale, coverage: sampleModule.coverageFromKeys(keys.withGender, keys.withoutGender, scale), keys };
   });
 
-  const chosenScale = await chooseScale(evaluated);
+  const chosenScale = await chooseScale(evaluated, axes.E2_E3_SCALE);
   const chosen = evaluated.find((row) => row.scale === chosenScale);
 
   return {

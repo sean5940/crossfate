@@ -64,7 +64,7 @@ export function buildShareImageSpec(
 }
 
 /**
- * 쪽지 판 이미지 명세다. 등급 이름에 한자 라벨을 붙이고 풀이 자리에는 첫 항목(소원) 줄을 쓴다.
+ * 쪽지 판 이미지 명세다. 등급 이름에 한자 라벨을 붙이고 풀이 자리에는 첫 항목 줄을 쓴다.
  * 할 일 줄이 없어 그 자리는 비워 둔다. 막대 번호·토큰·뽑기 ID 는 담지 않는다.
  */
 export function buildSlipShareImageSpec(

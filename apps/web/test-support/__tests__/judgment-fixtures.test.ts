@@ -33,7 +33,7 @@ import {
 } from "../judgment-golden";
 import type { JudgmentGoldenCase } from "../judgment-golden";
 import { findOppositeSentences } from "../opposite-sentence-scan";
-import { JUDGMENT_BASE_COMMIT } from "../judgment-base";
+import { READING_REGEN_GOLDEN_BASE } from "../../scripts/regenerate-reading-data";
 import {
   REGRESSION_BASE_PATH,
   REGRESSION_FIXTURE_INPUTS,
@@ -462,7 +462,7 @@ describe("회귀 기준 파일(바꾸기 전 판)", () => {
   const inputById = new Map(REGRESSION_FIXTURE_INPUTS.map(({ id, input }) => [id, input]));
 
   it("기준 파일에 뽑은 커밋과 기준 시각이 적혀 있다", () => {
-    expect(base.baseCommit).toBe(JUDGMENT_BASE_COMMIT);
+    expect(base.baseCommit).toBe(READING_REGEN_GOLDEN_BASE);
     expect(new Date(base.referenceTime).toISOString()).toBe(REGRESSION_REFERENCE_TIME.toISOString());
   });
 

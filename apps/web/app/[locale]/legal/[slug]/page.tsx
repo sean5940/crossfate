@@ -13,6 +13,7 @@ import {
   COMMON_ENGLISH_LEGAL_MESSAGES,
   getCommonEnglishTermsMessages,
 } from "@/components/global-launch/common-english-legal";
+import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { OpenStepClauseSentence } from "@/components/open-step/OpenStepClauseSentence";
 import { OpenStepTermsSection } from "@/components/open-step/OpenStepTermsSection";
 import {
@@ -23,6 +24,7 @@ import {
 import { getOpenStepTermsMessages } from "@/components/open-step/terms-messages";
 import { LegalChangeSummary } from "@/components/legal/LegalChangeSummary";
 import { PrivacyGa4Section } from "@/components/legal/PrivacyGa4Section";
+import { versionAsApplied } from "@/components/legal/version-as-applied";
 import { NoticeBanner } from "@/components/NoticeBanner";
 import { PreviousVersions } from "@/components/PreviousVersions";
 import { getReactionPrivacyMessages } from "@/components/reactions/privacy-messages";
@@ -42,6 +44,7 @@ import {
   BUSINESS,
   BUSINESS_EN,
   CONTACT_EMAIL,
+  FREE_OPEN_TERMS_EFFECTIVE_DATE,
   businessFooterFields,
   businessReady,
   editionFor,
@@ -126,6 +129,14 @@ export default async function LegalPage({ params }: Params) {
   const clauseNumber = (i: number) => i + 1 + (reactionAt >= 0 && i >= reactionAt ? 1 : 0);
   const Body = common ? LegalBody : PlainBody;
 
+  // 무료 공개 개정 판은 열어보기 절의 내용을 본문에 담았다. 그 판이 본문이면 따로 더하던 절을 그리지 않는다
+  const opensClauseSection = doc.updatedAt < FREE_OPEN_TERMS_EFFECTIVE_DATE;
+  const paragraphUxKey = (p: string) => {
+    if (!common) return undefined;
+    if (p === LEGAL_AGE_CLAUSE_EN) return AGE_LIMIT_OFF_UX_KEYS.ageClause;
+    return p === COMMON_ENGLISH_LEGAL_MESSAGES.refundSameCurrency ? uxKeyGL("05", "refund_same_currency") : undefined;
+  };
+
   // 영어 화면은 영문 표기를 쓴다. 한글 상호·주소가 남으면 영어 약관에 한글이 섞인다.
   const business = businessFooterFields(common ? BUSINESS_EN : BUSINESS).filter((field) => field.key !== "email");
 
@@ -167,7 +178,7 @@ export default async function LegalPage({ params }: Params) {
                   return (
                     <p
                       key={p}
-                      data-ux-key={common && p === LEGAL_AGE_CLAUSE_EN ? AGE_LIMIT_OFF_UX_KEYS.ageClause : undefined}
+                      data-ux-key={paragraphUxKey(p)}
                       className="text-[14px] leading-relaxed text-[var(--color-text)]/85"
                     >
                       {clauseMessages && split ? (
@@ -194,10 +205,10 @@ export default async function LegalPage({ params }: Params) {
             sectionNumber={String(doc.sections.length + 1 + (reactionAt >= 0 ? 1 : 0))}
           />
         )}
-        {openStep && doc.slug === REFUND_SLUG && (
+        {openStep && opensClauseSection && doc.slug === REFUND_SLUG && (
           <OpenStepTermsSection messages={getOpenStepTermsMessages(locale)} />
         )}
-        {common && doc.slug === REFUND_SLUG && (
+        {common && opensClauseSection && doc.slug === REFUND_SLUG && (
           <OpenStepTermsSection messages={getCommonEnglishTermsMessages()}>
             <RefundSameCurrencySentence text={COMMON_ENGLISH_LEGAL_MESSAGES.refundSameCurrency} />
           </OpenStepTermsSection>
@@ -219,7 +230,7 @@ export default async function LegalPage({ params }: Params) {
       {doc.previousLabel && doc.previous && doc.previous.length > 0 && (
         <PreviousVersions
           label={doc.previousLabel}
-          versions={doc.previous}
+          versions={doc.previous.map((version) => (editionKey ? versionAsApplied(editionKey, doc.slug, version) : version))}
           openStepKeys={openStep && (doc.slug === REFUND_SLUG || doc.slug === TERMS_SLUG)}
         />
       )}

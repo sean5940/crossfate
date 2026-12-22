@@ -87,9 +87,23 @@ describe("상자 슬롯 판과 보이는 것", () => {
     expect(slot.renderOf()).toBe("svg_only");
     expect(slot.shown(FALLBACK_BOX)).toBe(true);
     expect(slot.shown(BOX_SCENE)).toBe(false);
-    expect(slot.el(FALLBACK_BOX)?.getAttribute("aria-label")).toBe("황동 마개를 씌운 육각 나무 오미쿠지 상자");
+    expect(slot.el(FALLBACK_BOX)?.getAttribute("aria-label")).toBe("황동 마개를 씌운 육각 나무 산통");
     expect(events("omikuji_render")).toEqual([{ name: "omikuji_render", params: { render: "svg_only" } }]);
     expect(events("omikuji_fallback")).toEqual([]);
+  });
+
+  it.each([
+    ["idle", "황동 마개를 씌운 육각 나무 산통"],
+    ["waiting", "거꾸로 멈춘 육각 나무 산통"],
+    ["exhausted", "쉬고 있는 육각 나무 산통"],
+    ["failed", "다시 세워 둔 육각 나무 산통"],
+  ] as const)("화면 상태가 %s 이면 장면 자리와 SVG 상자의 대체 글이 모두 「%s」 이다", (boxState, alt) => {
+    const { container } = render(
+      <OmikujiBucketSlot stage="idle" motion="full" shakeAngleDeg={8} boxState={boxState} detectWebGL2={() => false} online={() => true} />,
+    );
+
+    const alts = [BOX_SCENE, FALLBACK_BOX].map((key) => container.querySelector(`[data-ux-key="${key}"]`)?.getAttribute("aria-label"));
+    expect(alts).toEqual([alt, alt]);
   });
 
   it("판을 정하기 전에는 장면 자리도 SVG 상자도 DOM 에 있지만 숨어 있다", async () => {

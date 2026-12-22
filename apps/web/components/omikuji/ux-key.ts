@@ -150,6 +150,16 @@ export function uxKeyE20261220Result(element: E20261220ResultElement): string {
   return `ux.epic_20261220.02.${element}`;
 }
 
+/** 증분 epic-20261220-i2 결과 화면이 새로 만드는 요소다 (UX-epic-20261220-i2-02). 더한 항목 둘과 오류 상태 셋이다. */
+export type E20261220I2ResultElement = "item_move" | "item_gossip" | "open_fail" | "open_retry" | "back_to_draw";
+
+export function uxKeyE20261220I2Result(element: E20261220I2ResultElement): string {
+  return `ux.epic_20261220_i2.02.${element}`;
+}
+
+/** 궁합 공유 상자의 무료 안내 줄 Key 다 (UX-epic-20261220-i2-03). */
+export const UX_KEY_MATCH_FREE_NOTICE = "ux.epic_20261220_i2.03.free_notice" as const;
+
 /** 결과 화면 본편 안내 문단의 Key 다 (ADR-0052 6절). `EPIC_20261119_I2_KEYS` 에는 넣지 않는다. */
 export const UX_KEY_MAIN_PATH_GUIDE = "ux.epic_20261119_i3.02.main_path_guide";
 

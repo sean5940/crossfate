@@ -1,7 +1,8 @@
 /**
  * 쪽지 판 뽑기 결과 본문이다 (ADR-0069 2.6, UX-epic-20261220-02). 서버 컴포넌트다.
  *
- * 쪽지 한 장(card 바탕) 안에 번호 줄 → 등급 이름과 한자 → 그림 → 시조 세 줄 → 여덟 항목을 차례로 그린다.
+ * 쪽지 한 장(card 바탕) 안에 번호 줄 → 등급 이름과 한자 → 그림 → 시조 세 줄 → 항목 줄을 차례로 그린다.
+ * 항목은 새 쪽지(문구 2판)가 열 개이고 앞서 뽑은 쪽지(1판)가 여덟 개다. 이름·차례·표지는 보기 값이 정한다.
  * 쪽지 아래는 오락 안내 → 본편 안내와 본편 길(주 버튼) → 저장·링크 상자 → 다시 뽑기 차례다.
  * 옛 판과 달리 흉 계열에도 본편 길을 둔다. 주 행동은 본편 길 하나라 저장·공유·다시 뽑기는 테두리 버튼이다.
  * 클라이언트 컴포넌트에는 문자열·숫자와 문자열만 든 객체만 넘긴다(옛 판 `OmikujiResult` 와 같은 이유).
@@ -16,9 +17,9 @@ import type { OmikujiSlipResultView } from "@/server/omikuji/result-view";
 import { brushFont } from "./brush-font";
 import { CALM_OUTLINE, CALM_PRIMARY, CALM_WRAP } from "./calm";
 import {
-  OMIKUJI_RESULT_COPY_KO,
+  OMIKUJI_SLIP_FRAME_COPY_KO,
   OMIKUJI_SLIP_RESULT_COPY_KO,
-  formatPastRoundLine,
+  formatPastSlipLine,
   type OmikujiResultCopy,
   type OmikujiSlipResultCopy,
 } from "./copy";
@@ -45,7 +46,7 @@ export function OmikujiSlipResult(props: {
   copy?: OmikujiResultCopy;
   slipCopy?: OmikujiSlipResultCopy;
 }): JSX.Element {
-  const { view, shareUrl, sajuHref, redrawHref, copy = OMIKUJI_RESULT_COPY_KO, slipCopy = OMIKUJI_SLIP_RESULT_COPY_KO } = props;
+  const { view, shareUrl, sajuHref, redrawHref, copy = OMIKUJI_SLIP_FRAME_COPY_KO, slipCopy = OMIKUJI_SLIP_RESULT_COPY_KO } = props;
   const [chojang, jungjang, jongjang] = view.poem;
   const redraw = redrawCount(view.remainingToday);
   return (
@@ -53,11 +54,11 @@ export function OmikujiSlipResult(props: {
       <OmikujiServiceNameLine />
       <OmikujiDrawTracker kstDay={view.kstDay} drawIndex={view.drawIndex} grade={view.grade} />
       <p className={`${CALM_WRAP} text-sm text-[var(--color-muted)]`}>
-        {view.isPast ? formatPastRoundLine(view.kstDay, view.drawIndex) : copy.ordinal(view.drawIndex)}
+        {view.isPast ? formatPastSlipLine(view.kstDay) : copy.ordinal(view.drawIndex)}
       </p>
       <article className={`${card} mt-3 overflow-hidden px-5 pb-6 pt-5`}>
         <p data-ux-key={uxKeyE20261220Result("stick_line")} className={`${CALM_WRAP} font-display text-base text-[var(--color-muted)]`}>
-          {slipCopy.stickLine(view.stickNo)}
+          {view.stickLine}
         </p>
         <div className="mt-1 flex items-baseline gap-3">
           <h1 data-ux-key={uxKeyE20261119I2("02", "grade_name")} className={`${CALM_WRAP} font-display text-4xl font-bold leading-tight`}>
@@ -81,8 +82,8 @@ export function OmikujiSlipResult(props: {
           aria-label={slipCopy.itemListLabel}
           className="mt-5 flex flex-col gap-3 border-t border-[var(--color-line)] pt-5"
         >
-          {view.items.map(({ item, label, line }) => (
-            <div key={item} data-ux-key={uxKeyE20261220Result(`item_${item}`)} className="flex gap-3">
+          {view.items.map(({ item, label, line, uxKey }) => (
+            <div key={item} data-ux-key={uxKey} className="flex gap-3">
               <dt className={`w-22 shrink-0 ${CALM_WRAP} text-sm font-semibold leading-[1.8] text-[var(--color-gold-soft)]`}>{label}</dt>
               <dd className={`${CALM_WRAP} text-base leading-[1.8]`}>{line}</dd>
             </div>
@@ -98,7 +99,7 @@ export function OmikujiSlipResult(props: {
           <OmikujiSajuCta grade={view.grade} href={sajuHref} label={slipCopy.sajuCta} className={sajuCtaClass} />
         </div>
       </div>
-      <OmikujiResultActions spec={buildSlipShareImageSpec(view, copy)} url={shareUrl} grade={view.grade} saveVariant="outline" />
+      <OmikujiResultActions spec={buildSlipShareImageSpec(view, copy)} url={shareUrl} grade={view.grade} saveVariant="outline" isSlip />
       {view.isPast ? (
         <Link data-ux-key={uxKeyI4("02", "redraw_past")} href={redrawHref} className={redrawLinkClass}>
           {copy.redrawPast}
