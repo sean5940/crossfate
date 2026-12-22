@@ -89,13 +89,17 @@ describe("시기 판정", () => {
     const samples = auditSample();
     expect(samples, "점검 표본 수").toHaveLength(1200);
 
+    // 덤프를 뽑은 기계와 부동소수 끝자리가 다를 수 있어 차이 1e-9 까지 같은 값으로 본다(ADR-0073 2.12). 부호는 그대로 같아야 한다.
+    const same = (base: number, now: number) => Math.abs(now - base) <= 1e-9 && Math.sign(now) === Math.sign(base);
     const changed = samples.flatMap(({ id, input }) => {
       const judged = judgeE2(computeTimingIndicators(input)).value;
       const { E2 } = computeAxes(input).subAxes;
       const base = before.get(id);
-      return Object.is(judged, base) && Object.is(E2, base) ? [] : [`${id}: 덤프 ${base}, 판정 ${judged}, 소축 ${E2}`];
+      if (base === undefined) return [`${id}: 덤프에 없다`];
+      if (same(base, judged) && same(base, E2)) return [];
+      return [`${id}: 덤프 ${base}, 판정 ${judged}(차이 ${Math.abs(judged - base)}), 소축 ${E2}(차이 ${Math.abs(E2 - base)})`];
     });
-    expect(changed, "E2 가 바뀐 표본").toEqual([]);
+    expect(changed, `E2 가 바뀐 표본 ${changed.length}건. 첫 표본: ${changed[0] ?? "없음"}`).toEqual([]);
   });
 
   it("TC-reading-accuracy-fix-003 어떤 결과에도 제목의 시기와 반대로 말하는 문장이 없다", async () => {
