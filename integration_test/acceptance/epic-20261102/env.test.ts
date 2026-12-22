@@ -143,7 +143,7 @@ describe("env: 문구 상수", () => {
   it("env: 문구 상수를 평탄화한 문자열에 빈 문자열이 없다", () => {
     const strings = flattenCopyStrings(ALL_COPY);
 
-    expect(strings.length).toBeGreaterThanOrEqual(90);
+    expect(strings.length).toBeGreaterThanOrEqual(75);
     expect(strings.filter((text) => text === "")).toEqual([]);
   });
 

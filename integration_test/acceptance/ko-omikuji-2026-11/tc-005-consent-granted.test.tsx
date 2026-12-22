@@ -90,7 +90,8 @@ describe("TC-ko-omikuji-2026-11-005 동의한 방문자의 입구 누름", () =>
 
     const views = eventsOf(probe).filter((call) => call.name === "home_view");
     expect(views, "home_view 정확히 1건").toHaveLength(1);
-    expect(sentValues(views[0]), "home_view 실은 값").toEqual({ layout: "dashboard" });
+    // layout 값은 crossfate-s3-design-md TC-004 가 본다.
+    expect(Object.keys(sentValues(views[0])), "home_view 가 실은 칸").toEqual(["layout"]);
 
     // (나) 보통 누름 두 번(이동 전) 뒤 300ms
     const entry = entryParts(container).entry;
