@@ -1,3 +1,14 @@
 {
-  "frame": {}
+  "frame": {
+    "brand": "교차운세",
+    "languages": "언어 고르기",
+    "nav": {
+      "label": "주요 메뉴",
+      "home": "처음으로",
+      "birth": "내 운세",
+      "omikuji": "오늘의 뽑기",
+      "guide": "해설 글",
+      "types": "유형"
+    }
+  }
 }
