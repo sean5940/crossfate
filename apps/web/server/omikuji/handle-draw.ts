@@ -2,7 +2,7 @@
  * 뽑기 요청 처리다 (ADR-0035 2.4·6절).
  *
  * 처리 순서는 형식이 값싼 것부터다. (1) content-type (2) 본문 꼴 (3) 토큰 (4) 쪽지 내용 (5) 발급 (6) 방문 구분.
- * 새 뽑기는 쪽지 표 `omikuji_slips` 에 쓴다(ADR-0069 2.3). 쪽지 내용은 `drawSlipOutcome(random)` 이 정하고 그 난수의 첫 소비자다.
+ * 새 뽑기는 쪽지 표 `omikuji_slips` 에 쓴다(ADR-0069 2.3). 쪽지 내용은 문구 2판의 `drawSlipOutcomeV2(random)` 이 정하고 그 난수의 첫 소비자다.
  * 토큰·뽑기 ID 는 `deps.random` 을 쓰지 않는다. 옛 표 `omikuji_draws` 에는 더 쓰지 않고 같은 요청 키 replay 와 회차 합에만 읽는다.
  * 응답은 등급·글을 싣지 않고 막대 번호 `stickNo` 만 더 싣는다. 쿠키는 200·409 응답에만 쓴다.
  */
@@ -12,7 +12,7 @@ import { systemClock, type Clock } from "@/server/time";
 
 import type { OmikujiSlipGrade } from "@/content/omikuji/slips.ko";
 
-import { drawSlipOutcome } from "./draw";
+import { drawSlipOutcomeV2 } from "./draw";
 import { OMIKUJI_RETENTION_DAYS, getDrawStore, type DrawStore } from "./draw-store";
 import { OMIKUJI_DAILY_LIMIT, type OmikujiDrawIndex, type OmikujiGrade, type OmikujiVisit } from "./grades";
 import { omikujiResultPath } from "./paths";
@@ -103,7 +103,7 @@ export async function handleDrawRequest(request: Request, deps: Partial<DrawDeps
   const now = clock.now();
   const kstDay = kstDateKey(now);
   // 난수의 첫 소비자는 쪽지 내용이다(ADR-0069 2.3). replay 여부와 상관없이 먼저 뽑아 소비 순서를 고정한다.
-  const outcome = drawSlipOutcome(random);
+  const outcome = drawSlipOutcomeV2(random);
 
   try {
     const store = deps.store ?? getDrawStore();

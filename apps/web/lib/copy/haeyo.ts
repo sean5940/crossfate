@@ -15,6 +15,8 @@ import {
   OMIKUJI_DRAW_COPY_KO,
   OMIKUJI_RESULT_COPY_KO,
   OMIKUJI_SHARED_COPY_KO,
+  OMIKUJI_SLIP_FRAME_COPY_KO,
+  OMIKUJI_SLIP_RESULT_COPY_KO,
 } from "../../components/omikuji/copy";
 import { START_INTENT_MESSAGES } from "../../components/start-intent/messages";
 import { OMIKUJI_VERSES_KO } from "../../content/omikuji/verses.ko";
@@ -203,13 +205,17 @@ const OMIKUJI_VERSES_SOURCE = "apps/web/content/omikuji/verses.ko.ts";
 /** 공유 페이지 제목·설명 함수에 줄 일곱 단계 이름이다. 이 스크립트가 평 node 로 읽으므로 grades.ts 를 값으로 가져오지 않고 글자로 든다. */
 const OMIKUJI_GRADE_NAME_SAMPLES: readonly string[] = ["대운", "중운", "소운", "보통", "소흉", "중흉", "대흉"];
 
-/** 오미쿠지 두 화면 고정 문구와 문구 풀의 풀이·오늘 해 볼 일이다. 시조 세 줄은 시조 말투라 담지 않는다(ADR-0035 2.5). */
+/** 산통 뽑기 화면들의 고정 문구와 문구 풀의 풀이·오늘 해 볼 일이다. 시조 세 줄은 시조 말투라 담지 않는다(ADR-0035 2.5). */
 function collectOmikuji(out: ScreenSentence[]): void {
   collect(out, OMIKUJI_COPY_SOURCE, "OMIKUJI_DRAW_COPY_KO", "", OMIKUJI_DRAW_COPY_KO, { remaining: [[0], [1], [2], [3]] });
   collect(out, OMIKUJI_COPY_SOURCE, "OMIKUJI_RESULT_COPY_KO", "", OMIKUJI_RESULT_COPY_KO, {
     ordinal: [[1], [2], [3]],
     redraw: [[1], [2]],
   });
+  // 쪽지 판 틀 글은 옛 결과 문구와 두 줄만 달라 그 두 줄만 더한다.
+  const { saveNote, shareBoxLabel } = OMIKUJI_SLIP_FRAME_COPY_KO;
+  collect(out, OMIKUJI_COPY_SOURCE, "OMIKUJI_SLIP_FRAME_COPY_KO", "", { saveNote, shareBoxLabel });
+  collect(out, OMIKUJI_COPY_SOURCE, "OMIKUJI_SLIP_RESULT_COPY_KO", "", OMIKUJI_SLIP_RESULT_COPY_KO);
   collect(out, OMIKUJI_COPY_SOURCE, "OMIKUJI_SHARED_COPY_KO", "", OMIKUJI_SHARED_COPY_KO, {
     pageTitle: OMIKUJI_GRADE_NAME_SAMPLES.map((name) => [name]),
     description: OMIKUJI_GRADE_NAME_SAMPLES.map((name) => [name]),

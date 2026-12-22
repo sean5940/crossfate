@@ -16,10 +16,15 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { MatchShareBox, matchShareUrl } from "@/components/ShareBar";
 import { I18nProvider } from "@/i18n/client";
+import { SUPPORTED_LOCALES, type SupportedLocale } from "@/i18n/config";
 import { getMessages, pickClientMessages } from "@/i18n/messages";
 import { tagShareUrl } from "@/lib/traffic/share-tag";
 
+const sale = vi.hoisted(() => ({ freeOpen: true }));
+vi.mock("@/server/paid-sale/free-open", () => ({ isFreeOpen: () => sale.freeOpen }));
+
 const MATCH_PATH = "/match/m-abc";
+const FREE_NOTICE_SELECTOR = '[data-ux-key="ux.epic_20261220_i2.03.free_notice"]';
 
 /** `target[name]` 을 시험 동안만 바꾼다. 원래 자기 속성이 없었으면 되돌릴 때 지운다. */
 const restores: (() => void)[] = [];
@@ -34,6 +39,7 @@ function override(target: object, name: string, value: unknown): void {
 
 afterEach(() => {
   cleanup();
+  sale.freeOpen = true;
   for (const restore of restores.splice(0).reverse()) restore();
 });
 
@@ -44,6 +50,45 @@ function renderBox(): void {
     </I18nProvider>,
   );
 }
+
+/** 연 궁합 화면처럼 안내 글을 넘겨 그린다. */
+function renderUnlocked(locale: SupportedLocale): HTMLElement {
+  const { ui } = getMessages(locale);
+  return render(
+    <I18nProvider locale={locale} messages={pickClientMessages(ui)}>
+      <MatchShareBox state="unlocked" url={MATCH_PATH} title={ui.share.match.title} note={ui.share.match.note} />
+    </I18nProvider>,
+  ).container;
+}
+
+it("무료 열기면 연 궁합의 결제 안내 자리에 무료 안내 한 줄만 그린다", () => {
+  const box = renderUnlocked("ko");
+  expect(box.querySelector(FREE_NOTICE_SELECTOR)?.outerHTML).toBe(
+    '<p data-ux-key="ux.epic_20261220_i2.03.free_notice" class="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">생년월일을 다시 넣으면 새 궁합도 무료로 볼 수 있어요.</p>',
+  );
+  expect(box.querySelectorAll("p")).toHaveLength(1);
+  expect(box.textContent).not.toContain("결제");
+});
+
+it("무료 열기가 꺼지면 옛 결제 안내를 그대로 그리고 무료 안내 Key 는 없다", () => {
+  sale.freeOpen = false;
+  const box = renderUnlocked("ko");
+  expect(box.querySelector("p")?.textContent).toBe(getMessages("ko").ui.share.match.note);
+  expect(box.querySelector(FREE_NOTICE_SELECTOR)).toBeNull();
+});
+
+it.each(SUPPORTED_LOCALES)("무료 열기면 %s 화면에도 옛 결제 안내가 남지 않는다", (locale) => {
+  const { match } = getMessages(locale).ui.share;
+  const box = renderUnlocked(locale);
+  expect(match.freeNote.trim()).not.toBe("");
+  expect(box.querySelector(FREE_NOTICE_SELECTOR)?.textContent).toBe(match.freeNote);
+  expect(box.textContent).not.toContain(match.note);
+});
+
+it("잠긴 궁합처럼 안내 글을 넘기지 않으면 무료 안내도 그리지 않는다", () => {
+  renderBox();
+  expect(document.querySelector(FREE_NOTICE_SELECTOR)).toBeNull();
+});
 
 it("한국어 궁합 주소는 origin 바로 뒤에 접두어 없는 궁합 경로를 붙이고 영어는 /en 을 붙인다", () => {
   expect(matchShareUrl("https://crossfate.app", "ko", "m-abc")).toBe("https://crossfate.app/match/m-abc");

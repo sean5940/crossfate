@@ -166,7 +166,7 @@ describe("상자 판의 뽑기 흐름", () => {
     await advance(40);
     const numbers = container.querySelectorAll(`[data-ux-key="${STICK_KEY}"]`);
     expect(numbers).toHaveLength(1);
-    expect(numbers[0]?.textContent).toBe("\u7b2c 17 \u756a");
+    expect(numbers[0]?.textContent).toBe("산가지 17번");
     expect(numberShownMarks()).toBe(1);
     expect(router.replace.mock.calls).toEqual([[RESULT_PATH]]);
     // 상자 판은 SVG 단계 기계를 돌리지 않는다.
@@ -307,9 +307,39 @@ describe("SVG 판의 뽑기 흐름", () => {
 
     const numbers = container.querySelectorAll(`[data-ux-key="${STICK_KEY}"]`);
     expect(numbers).toHaveLength(1);
-    expect(numbers[0]?.textContent).toBe("\u7b2c 17 \u756a");
+    expect(numbers[0]?.textContent).toBe("산가지 17번");
     expect(numberShownMarks()).toBe(1);
     expect(router.replace.mock.calls).toEqual([[RESULT_PATH]]);
+  });
+});
+
+describe("화면 상태별 산통 대체 글", () => {
+  const altOf = (q: (key: string) => Element | null) => q("ux.epic_20261220.01.fallback_box")?.getAttribute("aria-label");
+
+  it("기본에서 꾹 눌러 응답을 기다리면 멈춘 산통으로 바뀌고 뽑기가 실패하면 다시 세워 둔 산통이 된다", async () => {
+    box.webgl2 = false;
+    let fail: (reason: Error) => void = () => {};
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((_resolve, reject) => void (fail = reject))));
+    const { q } = mountPanel();
+    await settle();
+    expect(altOf(q)).toBe(OMIKUJI_DRAW_COPY_KO.boxAlt.idle);
+
+    await holdToDraw(q);
+    expect(altOf(q)).toBe(OMIKUJI_DRAW_COPY_KO.boxAlt.waiting);
+
+    fail(new TypeError("연결이 끊겼다"));
+    await settle();
+    for (let i = 0; i < 20; i += 1) await advance(250);
+    expect(altOf(q)).toBe(OMIKUJI_DRAW_COPY_KO.boxAlt.failed);
+  });
+
+  it("오늘 횟수를 다 썼으면 쉬고 있는 산통이다", async () => {
+    box.webgl2 = false;
+    const { container } = render(
+      <OmikujiDrawPanel remaining={0} lastResultPath={RESULT_PATH} copy={OMIKUJI_DRAW_COPY_KO} sound={{ prepare: vi.fn(), unlock: vi.fn(), play: vi.fn() }} storage={null} />,
+    );
+    await settle();
+    expect(altOf((key) => container.querySelector(`[data-ux-key="${key}"]`))).toBe(OMIKUJI_DRAW_COPY_KO.boxAlt.exhausted);
   });
 });
 

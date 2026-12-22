@@ -90,21 +90,28 @@ function expectHead001(): void {
   expect({ ...OMIKUJI_RESULT_ROBOTS }, "머리: OMIKUJI_RESULT_ROBOTS").toEqual({ index: false, follow: false });
 }
 
-/** 찾을 수 없음 화면이다: robots 지시 `meta` 가 두 값을 담고 제목 h1 과 뽑기 화면 링크가 있으며 옛 Key 가 없다. */
+// 결과 화면의 오류 상태다. 글과 Key 는 TC-epic-20261220-i2-017 과 UX-epic-20261220-i2-02 3절 값이다.
+const OPEN_FAIL = "ux.epic_20261220_i2.02.open_fail";
+const BACK_TO_DRAW = "ux.epic_20261220_i2.02.back_to_draw";
+const OPEN_FAIL_TEXT = "결과를 열지 못했어요. 잠시 뒤 다시 열어 주세요.";
+const BACK_TO_DRAW_TEXT = "뽑기 화면으로 가기";
+
+/** 찾을 수 없음 화면이다: robots 지시 `meta` 가 두 값을 담고 오류 글과 뽑기 화면 링크가 있으며 옛 Key 가 없다. */
 function expectNotFoundWithRobots(screen: RenderedHtml, label: string): void {
   const metas = [...screen.doc.querySelectorAll('meta[name="robots"]')];
   expect(metas.length, `${label} meta[name="robots"] 개수`).toBeGreaterThanOrEqual(1);
   const tokens = new Set(metas.flatMap((meta) => [...tokensOf(meta.getAttribute("content"))]));
   expect([tokens.has("noindex"), tokens.has("nofollow")], `${label} robots 지시가 noindex 와 nofollow 를 담는다`).toEqual([true, true]);
-  const titles = screen.all(k4("02.not_found_title"));
-  expect(titles, `${label} 02.not_found_title 개수`).toHaveLength(1);
-  expect(titles[0]?.tagName, `${label} 02.not_found_title 요소`).toBe("H1");
-  expect(screen.text(k4("02.not_found_title")), `${label} 02.not_found_title 글`).toBe(NOT_FOUND_TITLE);
-  const links = screen.all(k4("02.not_found_link"));
-  expect(links, `${label} 02.not_found_link 개수`).toHaveLength(1);
-  expect(links[0]?.tagName, `${label} 02.not_found_link 요소`).toBe("A");
-  expect(screen.text(k4("02.not_found_link")), `${label} 02.not_found_link 글`).toBe(DRAW_LINK_TEXT);
-  expect(pathOf(links[0]?.getAttribute("href") ?? ""), `${label} 02.not_found_link 의 경로`).toBe(DRAW_PATH);
+  expect(screen.all(OPEN_FAIL), `${label} open_fail 개수`).toHaveLength(1);
+  expect(screen.text(OPEN_FAIL), `${label} open_fail 글`).toBe(OPEN_FAIL_TEXT);
+  const links = screen.all(BACK_TO_DRAW);
+  expect(links, `${label} back_to_draw 개수`).toHaveLength(1);
+  expect(links[0]?.tagName, `${label} back_to_draw 요소`).toBe("A");
+  expect(screen.text(BACK_TO_DRAW), `${label} back_to_draw 글`).toBe(BACK_TO_DRAW_TEXT);
+  expect(pathOf(links[0]?.getAttribute("href") ?? ""), `${label} back_to_draw 의 경로`).toBe(DRAW_PATH);
+  for (const name of ["02.not_found_title", "02.not_found_link"]) {
+    expect(screen.all(k4(name)), `${label} 옛 Key ${k4(name)} 개수`).toHaveLength(0);
+  }
   expectNoOldKeys(screen, ["02.not_found_title", "02.not_found_link"], label);
 }
 
