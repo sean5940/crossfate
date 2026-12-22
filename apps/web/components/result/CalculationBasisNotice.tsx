@@ -1,21 +1,50 @@
-import { calculationBasisNotice } from "@crossfate/narrate";
+import { calculationBasisNotice, type CalculationBasisItem } from "@crossfate/narrate";
 import type { JSX } from "react";
-
 import type { AppLocale } from "@/i18n/config";
 
-/** 계산 기준 안내. 아직 어느 화면에도 넣지 않았다. */
+const TITLE_ID = "calculation-basis-title";
+
+/**
+ * 결과를 어떤 기준으로 계산했는지 밝히는 글. 개인 결과의 읽기 본문 아래, 공유 줄 위에 한 번 놓는다.
+ * 사람마다 달라지는 값은 싣지 않는다. 글은 모두 calculationBasisNotice 가 준다.
+ */
 export function CalculationBasisNotice({ locale }: { locale: AppLocale }): JSX.Element {
   const notice = calculationBasisNotice(locale);
   return (
-    <section data-calc-basis className="space-y-2 border-t border-[var(--color-line)] pt-3">
-      <h2 className="text-sm font-bold break-keep text-[var(--color-text)]">{notice.title}</h2>
-      <ul className="list-disc space-y-1 pl-5 text-sm text-[var(--color-muted)]">
-        {notice.items.map(({ id, text }) => (
-          <li key={id} data-basis-item={id}>
-            {text}
-          </li>
+    <section
+      data-calc-basis
+      aria-labelledby={TITLE_ID}
+      className="mt-8 rounded-2xl bg-[var(--color-card)] p-5 break-keep wrap-break-word"
+    >
+      <h2 id={TITLE_ID} className="font-display text-xl font-bold">
+        {notice.title}
+      </h2>
+      <p className="mt-1 text-[13px]/[20px] text-[var(--color-muted)]">{notice.intro}</p>
+      <dl className="mt-4 divide-y divide-[var(--color-line)] text-[var(--color-text)] tabular-nums">
+        {notice.items.map((item) => (
+          <div key={item.id} className="grid gap-1 py-3 lg:grid-cols-[200px_minmax(0,1fr)] lg:items-baseline lg:gap-6">
+            <dt className="min-w-0 text-[15px]/[22px] font-bold">{item.label}</dt>
+            <dd data-basis-item={item.id} className="min-w-0 text-base/[26px]">
+              <BasisText item={item} />
+            </dd>
+          </div>
         ))}
-      </ul>
+      </dl>
     </section>
+  );
+}
+
+/** 출처 이름이 글 안에 있으면 그 낱말만 새 탭 링크로 감싼다. 글자는 바꾸지 않는다. */
+function BasisText({ item: { text, link } }: { item: CalculationBasisItem }) {
+  const at = link ? text.indexOf(link.text) : -1;
+  if (!link || at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <a href={link.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+        {link.text}
+      </a>
+      {text.slice(at + link.text.length)}
+    </>
   );
 }

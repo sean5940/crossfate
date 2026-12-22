@@ -15,11 +15,10 @@ import path from "node:path";
 import tls from "node:tls";
 import { fileURLToPath } from "node:url";
 
-import { computeAxes, type SubAxisId, type TimingDirection, type TypeKey } from "@crossfate/axes";
+import { axesOfReadings, type SubAxisId, type TimingDirection, type TypeKey } from "@crossfate/axes";
 import {
   ascendant,
   computeAll,
-  computeBirthReadings,
   moonLongitude,
   sunLongitude,
   type BirthInput,
@@ -28,6 +27,12 @@ import {
   type TenGod,
   type ThaiDayKey,
 } from "@crossfate/engines";
+import {
+  ALL_CORRECTIONS,
+  computeAllWith,
+  computeBirthReadingsWith,
+  type CalcCorrection,
+} from "@crossfate/engines/internal/corrections";
 import { buildLuckReport, isChildChapter, pack, timingSentenceEntries } from "@crossfate/narrate";
 
 import type { AppLocale } from "../i18n/config";
@@ -35,7 +40,7 @@ import type { D1Database } from "../lib/db/d1";
 import { sortKeys } from "../scripts/sorted-json";
 import { kstYear } from "../server/fortune-calendar/kst-period";
 import { FIXED_READING_REFERENCE_TIME } from "../server/reading-reference-time";
-import { buildResultReading } from "../server/result-view/result-reading";
+import { buildResultReading, type ComputeReadings } from "../server/result-view/result-reading";
 import type { ResultReading, SentenceSource } from "../server/result-view/result-reading-source";
 import { tenGodName } from "../server/result-view/sentence-sources";
 import { TIMING_ITEM_SYSTEM } from "../server/result-view/timing-item";
@@ -152,8 +157,8 @@ export function timingSentenceCatalog(
 }
 
 /** 상세 리포트의 문장 코드. 구간 문장은 대운 십신으로, 전환점은 넘어가는 쪽으로 고른다. */
-function luckReportCodes(input: BirthInput, locale: AppLocale): string[] {
-  const readings = computeAll(input, FIXED_READING_REFERENCE_TIME);
+function luckReportCodes(input: BirthInput, locale: AppLocale, compute: ComputeReadings): string[] {
+  const readings = compute(input, FIXED_READING_REFERENCE_TIME);
   const report = buildLuckReport(readings, locale);
   if (report === null) return [];
   const luck = readings.saju.raw.luck ?? [];
@@ -167,7 +172,12 @@ function luckReportCodes(input: BirthInput, locale: AppLocale): string[] {
 }
 
 /** 무료 결과의 문장을 화면 순서로, 이어서 상세 리포트의 문장을 코드로 낸다. */
-function codesOf(reading: ResultReading, input: BirthInput, locale: AppLocale): string[] {
+function codesOf(
+  reading: ResultReading,
+  input: BirthInput,
+  locale: AppLocale,
+  compute: ComputeReadings = computeAll,
+): string[] {
   const sentences = [
     ...reading.yearFortune,
     ...reading.personality.features,
@@ -175,7 +185,7 @@ function codesOf(reading: ResultReading, input: BirthInput, locale: AppLocale): 
     ...reading.sections.flatMap((s) => (s.kind === "sentences" ? s.sentences : [])),
     reading.timing,
   ];
-  return [...sentences.map((s) => sentenceCodeOf(s.source)), ...luckReportCodes(input, locale)];
+  return [...sentences.map((s) => sentenceCodeOf(s.source)), ...luckReportCodes(input, locale, compute)];
 }
 
 export interface ResultSentences {
@@ -184,28 +194,51 @@ export interface ResultSentences {
 }
 
 /** 운영 결과 읽기(`buildResultReading`)를 그대로 돌아 시기 제목 방향과 문장 코드를 낸다. */
-export async function resultSentences(input: BirthInput, locale: AppLocale): Promise<ResultSentences> {
-  const reading = await buildResultReading(
-    input,
-    locale,
-    FIXED_READING_REFERENCE_TIME,
-    kstYear(FIXED_READING_REFERENCE_TIME),
-  );
+export async function resultSentences(
+  input: BirthInput,
+  locale: AppLocale,
+  compute: ComputeReadings = computeAll,
+): Promise<ResultSentences> {
+  const reading = await buildResultReading(input, locale, FIXED_READING_REFERENCE_TIME, {
+    summaryYear: kstYear(FIXED_READING_REFERENCE_TIME),
+    compute,
+  });
   return {
     timingTitle: reading.typeKey.endsWith("만기") ? "late" : "early",
-    codes: codesOf(reading, input, locale),
+    codes: codesOf(reading, input, locale, compute),
   };
 }
 
+/** 결과 전체의 지문. 계산을 고친 갈래를 모두 켠 `readingFingerprintWith` 와 같다. */
+export function readingFingerprint(input: BirthInput): Promise<string> {
+  return readingFingerprintWith(input, ALL_CORRECTIONS);
+}
+
+/** 지문에 담는 값이다. */
+export interface FingerprintValue {
+  typeKey: TypeKey;
+  subAxes: Readonly<Record<SubAxisId, number>>;
+  timingTitle: TimingDirection;
+  codes: readonly string[];
+  systems: Readonly<Record<string, unknown>>;
+}
+
 /**
- * 결과 전체의 지문. 유형 키·소축 값·시기 제목·문장 코드·체계 값을 키 순서로 세운 JSON 글이다.
+ * 고른 갈래만 켠 계산의 결과 지문. 유형 키·소축 값·시기 제목·문장 코드·체계 값을 키 순서로 세운 JSON 글이다.
  * 해시가 아니라 글이라서 두 지문이 다르면 어느 값이 갈렸는지 바로 보인다.
  */
-export async function readingFingerprint(input: BirthInput): Promise<string> {
-  const { typeKey, subAxes } = computeAxes(input);
-  const { timingTitle, codes } = await resultSentences(input, "ko");
-  const systems = Object.fromEntries(Object.entries(computeBirthReadings(input)).map(([id, reading]) => [id, reading.raw]));
-  return JSON.stringify(sortKeys({ typeKey, subAxes, timingTitle, codes, systems }));
+export async function readingFingerprintWith(
+  input: BirthInput,
+  corrections: ReadonlySet<CalcCorrection>,
+): Promise<string> {
+  const readings = computeBirthReadingsWith(input, corrections);
+  const { typeKey, subAxes } = axesOfReadings(readings);
+  const { timingTitle, codes } = await resultSentences(input, "ko", (birth, now) =>
+    computeAllWith(birth, now, corrections),
+  );
+  const systems = Object.fromEntries(Object.entries(readings).map(([id, reading]) => [id, reading.raw]));
+  const value: FingerprintValue = { typeKey, subAxes, timingTitle, codes, systems };
+  return JSON.stringify(sortKeys(value));
 }
 
 // ---------------------------------------------------------------- 하늘 위치
@@ -387,12 +420,7 @@ export async function regenerateTwice(
   outDirA: string,
   outDirB: string,
 ): Promise<{ identical: boolean; diff: readonly string[] }> {
-  const { regenerateReadingData } = await import("../scripts/regenerate-reading-data");
-  const baseDump = await loadBaseDump();
-  const { files } = await regenerateReadingData({ outDir: outDirA, baseDump });
-  await regenerateReadingData({ outDir: outDirB, baseDump });
-  const diff = files
-    .map((file) => file.path)
-    .filter((file) => !readFileSync(path.join(outDirA, file)).equals(readFileSync(path.join(outDirB, file))));
-  return { identical: diff.length === 0, diff };
+  const { regenerateTwiceWithReport } = await import("./reading-calendar");
+  const { identical, diff } = await regenerateTwiceWithReport(outDirA, outDirB);
+  return { identical, diff };
 }

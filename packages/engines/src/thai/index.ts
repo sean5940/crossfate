@@ -7,6 +7,7 @@
  * 들어오고 빠르게 나가는 재물로 읽는다.
  */
 
+import { ALL_CORRECTIONS, type Corrections } from "../corrections";
 import { julianDayNumber, parseBirth } from "../julian";
 import type { BirthInput, SystemReading } from "../types";
 import {
@@ -19,6 +20,7 @@ import {
   type ThaiDayKey,
   type TaksaHouseKey,
 } from "./data";
+import { THAI_DAY_SOURCE_TABLE, type ThaiSourcedDay } from "./source-table";
 
 /** 요일 계산용. 율리우스일을 7로 나눈 나머지가 일요일부터 시작하도록 맞춘다. */
 const WEEKDAY_ORDER: ThaiDayKey[] = [
@@ -57,8 +59,21 @@ export interface TaksaPlacement {
   day: ThaiDay;
 }
 
+const isSourcedDay = (key: ThaiDayKey): key is ThaiSourcedDay => key in THAI_DAY_SOURCE_TABLE;
+
+/** 요일 값. 화요일·수요일·수요일 밤의 방향과 피할 색은 출처 표에서 읽는다. */
+function thaiDayWith(key: ThaiDayKey, corrections: Corrections): ThaiDay {
+  const day = THAI_DAYS[key];
+  if (!corrections.has("thai_source") || !isSourcedDay(key)) return day;
+  const { direction, avoidColor } = THAI_DAY_SOURCE_TABLE[key];
+  return { ...day, direction: direction.value, avoidColor: avoidColor.value };
+}
+
 /** 태어난 요일을 보리완 자리에 두고 여덟 궁을 순서대로 채운다. */
-export function taksaChart(birthDay: ThaiDayKey): TaksaPlacement[] {
+export function taksaChart(
+  birthDay: ThaiDayKey,
+  corrections: Corrections = ALL_CORRECTIONS,
+): TaksaPlacement[] {
   const start = TAKSA_CYCLE.indexOf(birthDay);
   return TAKSA_HOUSES.map((house, i) => {
     const dayKey = TAKSA_CYCLE[(start + i) % TAKSA_CYCLE.length]!;
@@ -66,7 +81,7 @@ export function taksaChart(birthDay: ThaiDayKey): TaksaPlacement[] {
       house: house.key,
       houseKo: house.ko,
       meaning: house.meaning,
-      day: THAI_DAYS[dayKey],
+      day: thaiDayWith(dayKey, corrections),
     };
   });
 }
@@ -84,10 +99,14 @@ export interface ThaiRaw {
 }
 
 export function computeThai(input: BirthInput): SystemReading<ThaiRaw> {
+  return computeThaiWith(input, ALL_CORRECTIONS);
+}
+
+export function computeThaiWith(input: BirthInput, corrections: Corrections): SystemReading<ThaiRaw> {
   const civil = parseBirth(input);
   const dayKey = thaiBirthDay(input);
-  const day = THAI_DAYS[dayKey];
-  const chart = taksaChart(dayKey);
+  const day = thaiDayWith(dayKey, corrections);
+  const chart = taksaChart(dayKey, corrections);
 
   const byHouse = Object.fromEntries(
     chart.map((p) => [p.house, p]),

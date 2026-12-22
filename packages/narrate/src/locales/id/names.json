@@ -136,7 +136,7 @@
       "name": "Selasa",
       "planet": "Mars",
       "color": "Merah muda",
-      "avoidColor": "Kuning",
+      "avoidColor": "Putih, krem",
       "direction": "Barat laut",
       "keyword": "Daya dorong"
     },
@@ -144,7 +144,7 @@
       "name": "Rabu (siang)",
       "planet": "Merkurius",
       "color": "Hijau",
-      "avoidColor": "Merah muda",
+      "avoidColor": "Merah muda, oranye",
       "direction": "Barat daya",
       "keyword": "Pandai bicara"
     },
@@ -152,7 +152,7 @@
       "name": "Rabu (malam)",
       "planet": "Rahu",
       "color": "Hijau tua",
-      "avoidColor": "Hijau terang",
+      "avoidColor": "Emas, oranye",
       "direction": "Barat",
       "keyword": "Kejutan"
     },

@@ -267,20 +267,27 @@ function labelOf(control: HTMLInputElement | HTMLSelectElement | HTMLTextAreaEle
 
 // ---------------------------------------------------------------- 재생성과 경계
 
-/** 재생성을 두 번 돌려 파일과 갈래 줄을 견주는 자리. 아직 돌리지 않고 늘 `identical: false` 를 낸다. */
+/**
+ * 재생성을 두 번 돌려 디스크에 쓴 바이트와 영향 값이 같은지 본다. `diff` 는 다른 파일의 저장소 상대 경로다.
+ * 영향 값이 다르면 `diff` 에 `impact` 를 넣는다. `stdout` 은 첫 실행의 영향 줄과 갈래 줄이다.
+ */
 export async function regenerateTwiceWithReport(
-  _outDirA: string,
-  _outDirB: string,
+  outDirA: string,
+  outDirB: string,
 ): Promise<{ identical: boolean; diff: readonly string[]; stdout: string; report: ReadingRegenImpact }> {
-  const { SUB_AXIS_IDS } = await import("@crossfate/axes");
-  const axisFlippedRatio = Object.fromEntries(
-    [...SUB_AXIS_IDS, "E"].map((id) => [id, 0]),
-  ) as ReadingRegenImpact["axisFlippedRatio"];
+  const { formatBranchLine, formatImpactLine, regenerateReadingData } = await import("../scripts/regenerate-reading-data");
+  const baseDump = await loadCalendarBaseDump();
+  const first = await regenerateReadingData({ outDir: outDirA, baseDump });
+  const second = await regenerateReadingData({ outDir: outDirB, baseDump });
+  const diff = first.files
+    .map((file) => file.path)
+    .filter((file) => !readFileSync(path.join(outDirA, file)).equals(readFileSync(path.join(outDirB, file))));
+  if (JSON.stringify(first.impact) !== JSON.stringify(second.impact)) diff.push("impact");
   return {
-    identical: false,
-    diff: [],
-    stdout: "",
-    report: { sampleSize: 0, typeKeyChangedRatio: 0, axisFlippedRatio, typePagePathsUnchanged: false },
+    identical: diff.length === 0,
+    diff,
+    stdout: `${formatImpactLine(first.impact)}\n${formatBranchLine(first.impact)}\n`,
+    report: first.impact,
   };
 }
 

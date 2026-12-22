@@ -1,7 +1,7 @@
 /**
  * 출생 시계·음력·태국 출처(ADR-0080 6절)가 이름을 정한 export 가 그 자리에 있고
  * 이력 표와 점검 표본과 시험 도움이 약속한 값을 내는지 본다.
- * 아직 계산에 쓰이지 않는 자리라 지금 결과가 그대로인지도 함께 본다.
+ * 갈래를 모두 끄면 고치기 전 덤프와 같고 모두 켜면 공개 함수와 같은지도 함께 본다.
  */
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -135,7 +135,7 @@ describe("합삭의 세계시", () => {
   });
 });
 
-describe("아직 바꾸지 않은 계산", () => {
+describe("고치기 전후의 계산", () => {
   const sample = support.calendarAuditSample();
 
   it("점검 표본은 1,200건이고 시각과 출생지가 정한 비율이다", () => {
@@ -152,30 +152,38 @@ describe("아직 바꾸지 않은 계산", () => {
     expect(support.KOREAN_BIRTHPLACES[0]).toEqual({ id: "1835848", lat: 37.5665, lon: 126.978 });
   });
 
-  it("갈래를 끈 계산은 1,200건 모두 지금 계산과 같다", () => {
+  it("갈래를 모두 끈 계산은 1,200건 모두 고치기 전 덤프와 같다", async () => {
+    const dumped = new Map((await support.loadCalendarBaseDump()).samples.map((row) => [row.id, row]));
     for (const { id, input } of sample) {
-      expect(corrections.computePillarsWith(input, corrections.NO_CORRECTIONS), id).toEqual(engines.computePillars(input));
+      const before = dumped.get(id)!;
+      expect(corrections.computePillarsWith(input, corrections.NO_CORRECTIONS), id).toEqual(before.pillars);
+      expect(corrections.computeBirthReadingsWith(input, corrections.NO_CORRECTIONS).thai.raw.day.key, id).toBe(before.thaiDayKey);
     }
-    for (const { id, input } of sample.slice(0, 40)) {
-      expect(corrections.computeBirthReadingsWith(input, corrections.NO_CORRECTIONS), id).toEqual(
-        engines.computeBirthReadings(input),
-      );
-      expect(axesCorrections.computeAxesWith(input, corrections.NO_CORRECTIONS), id).toEqual(computeAxes(input));
-      const [year, month, day] = input.date.split("-").map(Number) as [number, number, number];
-      const lunar = solarToLunarByKey(input.date);
-      expect(corrections.solarToLunarWith(input.date, corrections.NO_CORRECTIONS), id).toEqual(lunar);
-      expect(corrections.solarToLunarWith({ year, month, day }, corrections.NO_CORRECTIONS), id).toEqual(lunar);
-    }
-    expect(corrections.solarToLunarWith("1994-02-30", corrections.NO_CORRECTIONS)).toBeNull();
   });
 
-  it("출생 순간과 기둥 시계는 입력 시차와 서머타임을 뺀 표준시다", () => {
+  it("갈래를 모두 켠 계산은 공개 함수와 같다", () => {
+    const now = new Date("2026-06-01T03:00:00Z");
+    const all = corrections.ALL_CORRECTIONS;
+    for (const { id, input } of sample.filter((_, i) => i % 30 === 0)) {
+      expect(corrections.computePillarsWith(input, all), id).toEqual(engines.computePillars(input));
+      expect(corrections.computeBirthReadingsWith(input, all), id).toEqual(engines.computeBirthReadings(input));
+      expect(corrections.computeAllWith(input, now, all), id).toEqual(engines.computeAll(input, now));
+      expect(axesCorrections.computeAxesWith(input, all), id).toEqual(computeAxes(input));
+      const [year, month, day] = input.date.split("-").map(Number) as [number, number, number];
+      const lunar = solarToLunarByKey(input.date);
+      expect(corrections.solarToLunarWith(input.date, all), id).toEqual(lunar);
+      expect(corrections.solarToLunarWith({ year, month, day }, all), id).toEqual(lunar);
+    }
+    expect(corrections.solarToLunarWith("1994-02-30", all)).toBeNull();
+  });
+
+  it("출생지를 비우면 출생 순간과 기둥 시계가 한국 시계 이력을 따르고 경도로 옮기지 않는다", () => {
     const input = { date: "1987-07-15", time: "00:30", tzOffsetMinutes: 600, dstMinutes: 60 };
     expect(engines.birthInstant(input)).toEqual({
       utcMs: Date.UTC(1987, 6, 14, 14, 30),
       utcOffsetMinutes: 600,
-      basis: "input_offset",
-      dst: false,
+      basis: "korea_history",
+      dst: true,
       gap: false,
       overlap: false,
     });
@@ -183,12 +191,12 @@ describe("아직 바꾸지 않은 계산", () => {
       date: "1987-07-14",
       time: "23:30",
       seconds: 0,
-      basis: "legacy",
+      basis: "standard",
       correctionMinutes: 0,
     });
     expect(engines.birthInstant({ date: "1987-07-15" })).toBeNull();
     expect(engines.pillarClock({ date: "1987-07-15" })).toBeNull();
-    expect(engines.LATE_ZI_HOUR_STEM).toBe("same_day");
+    expect(engines.LATE_ZI_HOUR_STEM).toBe("next_day");
     expect(engines.PILLAR_CLOCK_MINUTES_PER_DEGREE).toBe(4);
   });
 
@@ -206,14 +214,19 @@ describe("아직 바꾸지 않은 계산", () => {
     expect(engines.koreanBirthplaceOf(tokyo)).toBeNull();
   });
 
-  it("태국 세 요일 여섯 칸은 지금 값이고 출처가 아직 없다", () => {
-    expect(engines.thaiSourceGaps()).toHaveLength(6);
-    for (const day of ["tue", "wed", "wedNight"] as const) {
-      expect(engines.THAI_DAY_SOURCE_TABLE[day]).toEqual({
-        direction: { value: engines.THAI_DAYS[day].direction, source: "none" },
-        avoidColor: { value: engines.THAI_DAYS[day].avoidColor, source: "none" },
-      });
+  it("태국 세 요일의 피할 색에는 출처가 있고 행운 방향은 출처 없이 이전 값이다", () => {
+    const days = ["tue", "wed", "wedNight"] as const;
+    expect(engines.thaiSourceGaps()).toEqual(days.map((day) => ({ day, field: "direction" })));
+    for (const day of days) {
+      const { direction, avoidColor } = engines.THAI_DAY_SOURCE_TABLE[day];
+      expect(direction).toEqual({ value: engines.THAI_DAYS[day].direction, source: "none" });
+      expect(avoidColor.source).toMatchObject({ url: expect.stringMatching(/^https:/) });
     }
+    expect(days.map((day) => engines.THAI_DAY_SOURCE_TABLE[day].avoidColor.value)).toEqual([
+      "흰색·크림",
+      "분홍·주황",
+      "금색·주황",
+    ]);
   });
 });
 
@@ -265,7 +278,7 @@ describe("시험 도움", () => {
     const input = support.calendarAuditSample()[0]!.input;
     const html = await support.renderPersonalResultHtml(input, locale);
     expect(html).toContain("<main");
-    expect(html).not.toContain("data-calc-basis");
+    expect(html.match(/data-calc-basis/g)).toHaveLength(1);
     expect(await support.renderPersonalResultHtml(input, locale)).toBe(html);
   });
 });
@@ -280,7 +293,10 @@ describe("계산 기준 안내", () => {
     const { CalculationBasisNotice } = await import("../../components/result/CalculationBasisNotice");
     const html = renderToStaticMarkup(CalculationBasisNotice({ locale }));
     expect(html).toMatch(/^<section[^>]* data-calc-basis/);
-    expect([...html.matchAll(/<li[^>]* data-basis-item="([^"]+)"/g)].map((match) => match[1])).toEqual(ids);
+    expect([...html.matchAll(/<dd[^>]* data-basis-item="([^"]+)"/g)].map((match) => match[1])).toEqual(ids);
+    // 출처 이름은 새 탭으로 여는 링크다.
+    const { url } = engines.THAI_DAY_SOURCE_TABLE.tue.avoidColor.source as { url: string };
+    expect(html).toMatch(new RegExp(`<a[^>]* href="${url}"[^>]*>Wongnai</a>`));
   });
 });
 
