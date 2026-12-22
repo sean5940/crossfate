@@ -59,6 +59,8 @@ superseded-by: null
 - 약관 공지가 있는 동안 본문 맨 위에 한 줄 띠가 하나 더 있다.
 - 바닥글은 아직 옛 가운데 정렬이라 기준선 304 를 따르지 않는다.
 
+- 결정 기록 (2026-12-23, 하네스): `integration_test/acceptance/ko-omikuji-2026-11/tc-001-entry.test.tsx`, `integration_test/acceptance/seo-geo-aeo/guide-links.test.ts`, `integration_test/acceptance/type-intro-pages-32/task2-hub.test.ts` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-5(PR #1086)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-5 -->
+
 ## N. Notes
 
 - 어두운 판의 유형 그림 고리(`#26303d`)는 바탕과 가까워 거의 안 보인다. 뜻을 전하지 않는 장식이라 그대로 뒀다.
