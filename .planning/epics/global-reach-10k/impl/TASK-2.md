@@ -52,6 +52,16 @@ superseded-by: null
 - 남은 red 는 epic-20261119 계열 7건, omikuji-draw-i2·i4·i5 3건, omikuji-draw-i3 16건, omikuji-draw-i6 3건, `integration_test` 의 omikuji-draw·age-limit-off 5건이다.
 - omikuji-draw-i3 는 base 에서 19건이 실패했다. 공유 시험 3건이 이 변경으로 green 이 됐다.
 
+### epic root 병합 뒤 확인 (2026-12-22)
+
+- epic root f2a1ed02(TASK-1 포함)를 합쳤다. 충돌은 `adr-0076-exports.test.ts` 의 스텁 확인 묶음 하나였다.
+- TASK-1 과 이 task 가 각자 몸통을 채웠다. 빈 몸통이 남지 않아 그 묶음을 모두 지웠다.
+- 병합 커밋 1d01d878 에서 게이트가 green 이다. 배정 TC 아홉 개도 `aic-tc-preview` 에서 green 이다.
+- fortune-calendar·seo-geo-aeo·global-reach-10k·epic-20261104·epic-20261115-2·epic-20261220·local-expressions 는 모두 통과했다.
+- omikuji-draw 계열과 epic-20261119 계열은 f2a1ed02 와 병합 커밋을 JSON 리포트의 시험 이름으로 견줬다. base 36건, 병합 커밋 33건 실패다.
+- 33건은 모두 base 에서도 실패한다. base 에만 있는 3건은 TC-omikuji-draw-i3-007 (가)·(나)·(다)이고 이 변경으로 통과한다.
+- `release:build` 는 다시 불러도 `GA4_MEASUREMENT_ID` 가 비어 멈췄다.
+
 ### 운영 빌드
 
 - `release:build` 는 `GA4_MEASUREMENT_ID` 가 비어 멈췄다. 값을 넘길 길이 이 세션에 없다.
