@@ -86,7 +86,7 @@ describe("TC-ko-omikuji-2026-11-002 기준과 같은 첫 화면", () => {
     // (2) 결과 수 줄
     expect(now.readingCountPresent, "결과 수 줄 유무").toBe(base.readingCountPresent);
     // (3) 링크 목록
-    expect(multisetMinus(now.links, base.links), "늘어난 링크는 /newyear 와 /omikuji 하나씩").toEqual([NEWYEAR, OMIKUJI]);
+    expect(multisetMinus(now.links, base.links).sort(), "늘어난 링크는 /newyear 와 /omikuji 하나씩").toEqual([NEWYEAR, OMIKUJI]);
     expect(multisetMinus(base.links, now.links), "없어지거나 바뀐 링크 0").toEqual([]);
 
     // (4) 입구는 채운 버튼 꼴이 아니다

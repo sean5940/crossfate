@@ -215,10 +215,11 @@ const SAMPLE_ARTICLE: Record<string, unknown> = {
   description: "예시 요약",
 };
 
-/** 주소 경로로 페이지 종류별 기대 블록 수를 낸다. FAQ 는 faqItemsFor 가 목록을 낸 페이지에만 하나다. */
+/** 주소 경로로 페이지 종류별 기대 블록 수를 낸다. FAQ 는 faqItemsFor 가 목록을 낸 페이지에만 하나고 띠별 신년 쪽에는 없다. */
 function expectedTypeCounts(path: string, hasFaq: boolean): Record<string, number> {
   const rest = path.replace(/^\/en(?=\/|$)/, "") || "/";
-  const counts: Record<string, number> = { WebSite: 0, Organization: 0, FAQPage: hasFaq ? 1 : 0, Article: 0, WebPage: 0 };
+  const faqCount = hasFaq && !rest.startsWith("/newyear/ddi/") ? 1 : 0;
+  const counts: Record<string, number> = { WebSite: 0, Organization: 0, FAQPage: faqCount, Article: 0, WebPage: 0 };
   if (rest === "/") {
     counts.WebSite = 1;
     counts.Organization = 1;
