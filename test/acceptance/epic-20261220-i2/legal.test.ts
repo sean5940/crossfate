@@ -6,9 +6,10 @@
  * 그래서 초안의 절 제목(위쪽 제목을 합쳐)에는 「개정안」 과 「제4조」·「제8조」·「제9조」·「환불 정책」 이 있어야 하고 공지 절 제목에는 「공지 문안」 이 있어야 한다.
  * 조항 이름은 문서 제목이 아닌 절 제목에 적는다. 「개정안」 은 문서 제목에만 있어도 된다.
  * 비교 표의 「개정 전」 칸은 현행 조항이라 가격이 있어도 된다.
- * 021 의 지문은 이 증분 시작 커밋의 빌드에서 `main` 의 innerText 를 그대로 해시한 값이다.
+ * 021 은 2026-10-23 판의 조항이 약관 화면에 글자 그대로 남는지 본다. 처음에는 화면 전체를 해시로 견줬는데, 무료 전환 개정 판이
+ * 게시되면 공지와 새 판 때문에 화면이 날짜마다 달라진다. 그 판은 시행 중일 때도 지난 판이 된 뒤에도 같은 화면에 실린다.
+ * 조항 자료(`fixtures/legal-*-2026-10-23.txt`)는 개정 전 운영 화면에서 뽑았고 새 판에서 바뀌는 조항 번호는 뺐다.
  */
-import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -23,10 +24,9 @@ import { LEGAL_DRAFT_PATH, PRICE, repoRoot, termsIn } from "./support/expected";
 
 vi.setConfig({ testTimeout: 600_000, hookTimeout: 2_400_000 });
 
-const EFFECTIVE_DATE = "2026-10-23";
 const LEGAL_PAGES = [
-  { path: "/legal/terms", sha256: "df48eeb1643d8aa2cdc66cbf493e4f4e9650fe4f8f06885e3cf4160c86e36e10" },
-  { path: "/legal/refund", sha256: "5795051660115893e939c98af46f7f9522b372a0a9a9cd58b73961f7db0531eb" },
+  { path: "/legal/terms", clauses: "legal-terms-2026-10-23.txt" },
+  { path: "/legal/refund", clauses: "legal-refund-2026-10-23.txt" },
 ] as const;
 
 let web: MeasuredWeb;
@@ -170,17 +170,17 @@ it("TC-epic-20261220-i2-020 약관·환불 개정 초안이 세 조건과 게시
   expect(rows?.length ?? 0, "비교 표 행 수").toBeGreaterThan(0);
 });
 
-it("TC-epic-20261220-i2-021 운영 약관·환불 정책 화면 본문과 시행일이 이 증분 시작 전과 같다", async () => {
+it("TC-epic-20261220-i2-021 운영 약관·환불 정책 화면에 이 증분 시작 전 판의 조항이 그대로 남는다", async () => {
   const tab = await openTab(browser, web.baseUrl, { width: 1280 });
   try {
-    const seen: { path: string; sha256: string }[] = [];
-    for (const { path: route } of LEGAL_PAGES) {
+    for (const { path: route, clauses } of LEGAL_PAGES) {
       expect(await visit(tab.page, `${web.baseUrl}${route}`), route).toBe(200);
-      const body = await tab.page.locator("main").innerText();
-      expect(body, `${route} 시행일`).toContain(EFFECTIVE_DATE);
-      seen.push({ path: route, sha256: createHash("sha256").update(body, "utf8").digest("hex") });
+      // 지난 판은 접힌 자리에 있어 innerText 에 나오지 않는다.
+      const body = withoutSpace((await tab.page.locator("main").textContent()) ?? "");
+      const lines = readFileSync(path.join(import.meta.dirname, "fixtures", clauses), "utf8").trim().split("\n");
+      expect(lines.length, `${clauses} 줄 수`).toBeGreaterThan(20);
+      expect(lines.filter((line) => !body.includes(withoutSpace(line))), `${route} 에서 사라진 조항`).toEqual([]);
     }
-    expect(seen).toEqual(LEGAL_PAGES);
   } finally {
     await tab.close();
   }

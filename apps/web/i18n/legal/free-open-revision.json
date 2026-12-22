@@ -1,0 +1,259 @@
+{
+  "KR.ko": {
+    "terms": {
+      "previousTitle": "{date}부터 적용한 약관",
+      "upcomingLabel": "바뀌는 약관 미리 보기",
+      "upcomingTitle": "{date}부터 적용할 약관",
+      "notice": {
+        "message": "이용약관과 취소·환불 정책이 {date}부터 바뀝니다. 모든 리포트를 무료로 열기 때문입니다. 이미 결제한 리포트는 계속 볼 수 있고 환불 기준도 그대로입니다.",
+        "linkLabel": "바뀌는 약관 보기"
+      },
+      "replaceSections": [
+        {
+          "from": "유료 콘텐츠",
+          "to": {
+            "heading": "리포트의 제공",
+            "paragraphs": [
+              "결과와 궁합과 직장 그룹 화면에 나오는 자세한 풀이를 '리포트'라고 합니다. 지금은 모든 리포트를 무료로 엽니다. 결제하지 않아도 그 화면에서 리포트를 볼 수 있습니다.",
+              "무료로 여는 동안에는 새 결제를 받지 않습니다. 이 기간에 본 리포트에는 나중에도 요금을 청구하지 않습니다.",
+              "리포트를 다시 유료로 바꿀 때는 「약관의 변경」 절에 따라 먼저 알립니다. 알리기 전에 요금을 받지 않습니다.",
+              "{effectiveDate} 전에 결제한 리포트에는 「결과의 보관과 삭제」 절과 「서비스의 변경과 중단」 절과 취소·환불 정책을 적용합니다. 만 19세 미만 이용자가 법정대리인의 동의 없이 결제했다면 본인이나 법정대리인이 그 계약을 취소할 수 있습니다.",
+              "무료로 여는 동안에는 계약 내용 화면이 나오지 않습니다. 이미 결제한 이용자가 결제 금액이나 거래번호를 확인하려면 문의 메일({email})로 요청해 주세요."
+            ]
+          }
+        }
+      ],
+      "replace": [
+        {
+          "from": "결과를 지우면 그 결과로 만든 궁합도 함께 지워집니다. 상대방도 더는 그 궁합을 볼 수 없습니다. 지운 결과에서 산 리포트도 다시 볼 수 없습니다.",
+          "to": [
+            "결과를 지우면 그 결과로 만든 궁합도 함께 지워집니다. 상대방도 더는 그 궁합을 볼 수 없습니다. 지운 결과에서 산 리포트도 다시 볼 수 없습니다.",
+            "이미 결제한 리포트는 결과를 보관하는 동안 계속 열람할 수 있습니다. 리포트를 다시 유료로 바꾼 뒤에도 같습니다. 환불을 받았거나 결과를 지운 리포트는 여기에 들지 않습니다."
+          ]
+        },
+        {
+          "from": "중단 전에 산 리포트는 중단일까지 계속 볼 수 있습니다.",
+          "to": [
+            "이미 결제한 리포트는 중단일까지 계속 열람할 수 있습니다.",
+            "리포트를 무료로 열어도 이미 결제한 이용자가 환불을 요청할 권리는 그대로입니다. 기준은 취소·환불 정책에 있습니다."
+          ]
+        },
+        {
+          "from": "이 약관은 2026년 10월 23일부터 적용합니다.",
+          "to": ["이 약관은 {effectiveDate}부터 적용합니다."]
+        },
+        {
+          "from": "2026년 10월 23일에 바뀐 내용: 유료 리포트를 결제대행사 포트원과 KG이니시스를 거쳐 결제한다는 점과 결제창에 필요한 정보와 결제 뒤 계약 내용 화면을 「유료 콘텐츠」 절에 더했습니다. 결제를 시작하기 전에 연 리포트에 관한 문장은 지금 상태를 말하던 것에서 청구하지 않는다는 약속으로 고쳤습니다. 바꾸는 이유는 이 날부터 유료 리포트의 결제를 받기 때문입니다. 나머지 내용은 같습니다.",
+          "to": [
+            "{effectiveDate}에 바뀐 내용: 모든 리포트를 무료로 열면서 상품과 요금과 결제 방법을 적은 문장을 뺐습니다. 이미 결제한 리포트의 열람과 환불에 관한 문장은 남기고 무료로 여는 동안의 기준을 더했습니다. 나머지 내용은 같습니다."
+          ]
+        }
+      ]
+    },
+    "refund": {
+      "previousTitle": "{date}부터 적용한 정책",
+      "upcomingLabel": "바뀌는 정책 미리 보기",
+      "upcomingTitle": "{date}부터 적용할 정책",
+      "notice": {
+        "message": "이용약관과 취소·환불 정책이 {date}부터 바뀝니다. 모든 리포트를 무료로 열기 때문입니다. 이미 결제한 리포트는 계속 볼 수 있고 환불 기준도 그대로입니다.",
+        "linkLabel": "바뀌는 정책 보기"
+      },
+      "intro": "이미 결제한 리포트의 청약철회 기준과 환불 방법을 전자상거래법과 콘텐츠산업 진흥법에 따라 안내합니다.",
+      "sections": [
+        {
+          "heading": "적용 대상",
+          "paragraphs": [
+            "지금은 모든 리포트를 무료로 열고 새 결제를 받지 않습니다. 이 정책은 {effectiveDate} 전에 결제한 리포트에 적용합니다."
+          ]
+        },
+        {
+          "heading": "리포트가 열리는 때",
+          "paragraphs": [
+            "결제한 리포트는 열어보기를 누르는 때 디지털 콘텐츠 제공이 시작된 것으로 봅니다.",
+            "무료로 여는 동안에는 열어보기를 누르지 않아도 리포트가 보입니다. 이렇게 본 것은 열어보기를 누른 것으로 보지 않습니다."
+          ]
+        },
+        {
+          "heading": "청약철회가 제한되는 경우",
+          "paragraphs": [
+            "열어보기를 눌러 리포트를 연 뒤에는 단순 변심에 의한 청약철회가 제한됩니다(전자상거래법 제17조 제2항 제5호)."
+          ]
+        },
+        {
+          "heading": "열어보기를 누르지 않은 리포트의 환불",
+          "paragraphs": [
+            "열어보기를 누르지 않은 리포트는 결제가 확인된 날의 다음 날을 1일로 세어 7일째 되는 날이 끝날 때(한국 시각 23:59:59)까지 문의하시면 결제 금액 전액을 환불해 드립니다.",
+            "기간은 문의를 접수한 시각을 기준으로 판단합니다. 문의한 뒤 환불 처리 전에 열어보기를 누르면 환불되지 않습니다."
+          ]
+        },
+        {
+          "heading": "청약철회 제한과 관계없이 환불받는 경우",
+          "paragraphs": [
+            "결제는 되었으나 오류로 리포트가 열리지 않은 경우: 전액 환불합니다.",
+            "리포트 내용이 상품 설명과 다른 경우: 리포트를 받은 날부터 3개월 안에 요청할 수 있습니다. 그 사실을 안 날부터는 30일 안에 요청해 주세요.",
+            "중복 결제처럼 잘못 낸 돈: 전액 환불합니다.",
+            "만 19세 미만 이용자가 법정대리인 동의 없이 결제한 경우: 본인이나 법정대리인이 계약을 취소할 수 있습니다."
+          ]
+        },
+        {
+          "heading": "결과에 대한 불만",
+          "paragraphs": [
+            "리포트 내용이 기대와 달랐다는 이유로는 환불이 어렵습니다. 교차운세는 오락 목적 콘텐츠이고 적중을 보장하지 않는다고 미리 밝히고 있습니다.",
+            "상품 설명과 실제로 제공된 내용이 다르면 위 기간 안에 환불합니다."
+          ]
+        },
+        {
+          "heading": "환불 방법",
+          "paragraphs": [
+            "문의 메일({email})로 결과 주소와 거래번호를 적어 보내 주세요. 거래번호를 모르면 결제 시각을 적어 주세요. 보낸 날에 청약철회의 효력이 생깁니다.",
+            "요청을 받은 날부터 3영업일 안에 결제대행사 포트원을 거쳐 결제를 취소합니다. 늦어지면 늦어진 기간에 대해 연 15%의 지연배상금을 드립니다.",
+            "카드 결제 취소가 실제 청구서에 나타나기까지는 카드사 사정에 따라 며칠이 더 걸릴 수 있습니다.",
+            "환불받은 이용자도 무료로 여는 동안에는 다른 이용자와 같은 리포트를 볼 수 있습니다. 리포트를 다시 유료로 바꾸면 환불받은 리포트는 잠깁니다."
+          ]
+        },
+        {
+          "heading": "무료로 연 리포트",
+          "paragraphs": [
+            "무료로 열어 드린 리포트에는 요금을 청구하지 않습니다. 결제한 돈이 없으므로 환불할 금액도 없습니다."
+          ]
+        },
+        {
+          "heading": "정책의 변경",
+          "paragraphs": [
+            "이 정책은 {effectiveDate}부터 적용합니다. 바뀌기 전 정책도 이 페이지에서 볼 수 있게 둡니다.",
+            "{effectiveDate}에 바뀐 내용: 모든 리포트를 무료로 열면서 새로 결제하는 사람에게 하던 안내를 뺐습니다. 이미 결제한 사람의 환불 기준은 남겼습니다. 무료로 여는 동안의 열람을 어떻게 볼지와 환불받은 리포트를 볼 수 있는 기간을 더했습니다."
+          ]
+        }
+      ]
+    }
+  },
+  "GLOBAL.en": {
+    "terms": {
+      "previousTitle": "Version applied from {date}",
+      "previousLabel": "See earlier versions",
+      "upcomingLabel": "Preview the upcoming version",
+      "upcomingTitle": "Version that applies from {date}",
+      "notice": {
+        "message": "The Terms of Service and the Cancellation and Refund Policy change on {date}, because every report is now free. You can keep viewing reports you already paid for, and the refund rules for them stay the same.",
+        "linkLabel": "See the new Terms"
+      },
+      "replaceSections": [
+        {
+          "from": "Paid content",
+          "to": {
+            "heading": "Reports",
+            "paragraphs": [
+              "The detailed readings on result and compatibility pages are called \"reports\". Every report is free for now. You can read the reports on those pages without paying.",
+              "While reports are free, we do not take new payments. We will not charge you later for a report you viewed during this time.",
+              "If we start charging for reports again, we tell you first, as described in \"Changes to these Terms\". We do not charge before we tell you.",
+              "For reports paid for before {effectiveDate}, \"Keeping and deleting results\", \"Changing or ending the service\" and the Cancellation and Refund Policy apply. If someone who is a minor under the law that applies to them paid without the consent of a legal guardian, the minor or the guardian can cancel that contract.",
+              "While reports are free, the contract details screen does not appear. If you already paid and want to check the amount or the transaction ID, please ask us at our contact email ({email})."
+            ]
+          }
+        }
+      ],
+      "replace": [
+        {
+          "from": "When you delete a result, any compatibility result made from it is deleted too. The other person can no longer see that compatibility result. You also can no longer see a report bought from a deleted result.",
+          "to": [
+            "When you delete a result, any compatibility result made from it is deleted too. The other person can no longer see that compatibility result. You also can no longer see a report bought from a deleted result.",
+            "You can keep viewing a report you already paid for as long as we keep the result. This stays the same if we start charging for reports again. It does not cover a report that was refunded or whose result was deleted."
+          ]
+        },
+        {
+          "from": "You can keep viewing reports bought before the end until the end date.",
+          "to": [
+            "You can keep viewing reports you already paid for until the end date.",
+            "Making reports free does not change the right of people who already paid to ask for a refund. The conditions are in the Cancellation and Refund Policy."
+          ]
+        },
+        {
+          "from": "These Terms apply from October 23, 2026.",
+          "to": [
+            "Earlier versions of these Terms stay available on this page.",
+            "These Terms apply from {effectiveDate}.",
+            "Changes on {effectiveDate}: every report is now free, so we removed the sentences about products, prices and how to pay. We kept the sentences about viewing and refunding reports that were already paid for, and added the rules that apply while reports are free. Everything else is the same."
+          ]
+        }
+      ]
+    },
+    "refund": {
+      "previousTitle": "Version applied from {date}",
+      "previousLabel": "See earlier versions",
+      "upcomingLabel": "Preview the upcoming version",
+      "upcomingTitle": "Version that applies from {date}",
+      "notice": {
+        "message": "The Terms of Service and the Cancellation and Refund Policy change on {date}, because every report is now free. You can keep viewing reports you already paid for, and the refund rules for them stay the same.",
+        "linkLabel": "See the new policy"
+      },
+      "intro": "This page explains when you can withdraw from the purchase of a report you already paid for and how refunds work.",
+      "sections": [
+        {
+          "heading": "What this policy covers",
+          "paragraphs": [
+            "Every report is free for now, and we do not take new payments. This policy applies to reports paid for before {effectiveDate}."
+          ]
+        },
+        {
+          "heading": "When a report is opened",
+          "paragraphs": [
+            "Delivery of a report you paid for starts when you tap Open report.",
+            "While reports are free, you can see a report without tapping Open report. Viewing it this way does not count as tapping Open report."
+          ]
+        },
+        {
+          "heading": "Limits on withdrawing from a purchase",
+          "paragraphs": [
+            "Once you tap Open report and open a report, you cannot withdraw from the purchase for a change of mind."
+          ]
+        },
+        {
+          "heading": "Refunds for reports you have not opened",
+          "paragraphs": [
+            "If you have not tapped Open report, you can get a full refund by contacting us by the end of day 7, counting the day after the date your payment was confirmed (Korea Standard Time, KST) as day 1.",
+            "We go by the time we receive your message. If you tap Open report after contacting us but before the refund is processed, the payment is not refunded."
+          ]
+        },
+        {
+          "heading": "Refunds that apply regardless of that limit",
+          "paragraphs": [
+            "Payment went through but the report would not open because of an error: full refund.",
+            "The report differs from the product description: you can ask within 3 months of receiving the report. Please ask within 30 days of the day you found out.",
+            "Money paid by mistake, such as a duplicate payment: full refund.",
+            "A minor, under the law that applies to them, paid without the consent of a legal guardian: the minor or the guardian can cancel the contract."
+          ]
+        },
+        {
+          "heading": "Complaints about a result",
+          "paragraphs": [
+            "We cannot refund a report because its content was not what you expected. We state beforehand that Crossfate is entertainment content and does not guarantee that a reading will come true.",
+            "If what was actually provided differs from the product description, we refund within the period above."
+          ]
+        },
+        {
+          "heading": "How to get a refund",
+          "paragraphs": [
+            "Email us at {email} with your result address and transaction ID. If you do not know the transaction ID, write the time of payment. Your withdrawal takes effect on the day you send the email.",
+            "Within 3 business days of receiving your request, we cancel the payment through our payment provider. If we are late, we pay you late-payment damages at 15% per year for the delay.",
+            "Refunds are made in the currency and amount you paid. If you paid in US dollars, you get back the same US dollar amount you paid. If you paid in Korean won, you get back the same Korean won amount. If your card company converted the charge into another currency, the refund on your statement can differ slightly because of the exchange rate.",
+            "It can take a few more days, depending on your card company, before a card cancellation shows on your actual statement.",
+            "If you received a refund, you can still read the same reports as everyone else while they are free. If we start charging for reports again, the refunded report is locked."
+          ]
+        },
+        {
+          "heading": "Reports opened for free",
+          "paragraphs": [
+            "We do not charge for a report we opened for free. Because nothing was paid, there is nothing to refund."
+          ]
+        },
+        {
+          "heading": "Changes to this policy",
+          "paragraphs": [
+            "This policy applies from {effectiveDate}. Earlier versions stay available on this page.",
+            "Changes on {effectiveDate}: every report is now free, so we removed the guidance for people making a new payment. We kept the refund rules for people who already paid. We added how we treat viewing while reports are free and how long a refunded report can be viewed."
+          ]
+        }
+      ]
+    }
+  }
+}
