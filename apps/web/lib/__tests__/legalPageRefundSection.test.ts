@@ -1,11 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getOpenStepLegalClauseMessages } from "@/components/open-step/legal-clause-messages";
 import { getOpenStepTermsMessages } from "@/components/open-step/terms-messages";
 
 import LegalPage from "../../app/[locale]/legal/[slug]/page";
-import { legalDocs } from "../legal";
+import { legalDocAt, legalDocs } from "../legal";
 
 // 페이지는 요청 헤더에서 접속 나라를 읽는다. 빈 헤더를 돌려주면 한국어 화면은 한국 판을 보여 준다.
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
@@ -45,8 +45,19 @@ function expectInOrder(html: string, texts: readonly string[], from = 0) {
   }
 }
 
+// 열어보기 절은 2026-10-23 판이 본문일 때만 따로 붙는다. 무료 공개 개정 판(2026-12-30)의 화면은 freeOpenTerms.test.ts 가 본다.
+const IN_FORCE_AT = new Date("2026-12-01T12:00:00+09:00");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(IN_FORCE_AT);
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe("환불 정책 화면의 열어보기와 환불 절", () => {
-  const refund = legalDocs("ko").find((d) => d.slug === "refund")!;
+  const refund = legalDocAt(legalDocs("ko").find((d) => d.slug === "refund")!, IN_FORCE_AT, "ko").doc;
 
   it("환불 정책 화면은 기존 환불 조항을 원문 그대로 같은 순서로 그린다", async () => {
     const html = await render("refund");

@@ -14,7 +14,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { COMMON_ENGLISH_LEGAL_MESSAGES } from "@/components/global-launch/common-english-legal";
 import { hangulCount, localePageElement, visibleText } from "@/components/global-launch/__tests__/locale-screens";
@@ -178,6 +178,11 @@ describe("TC-global-launch-029 en 환불 정책 문장", () => {
       SPEC_EN.legal.refundSameCurrency,
     );
 
+    // 열어보기 절은 2026-10-23 판이 본문일 때만 따로 붙는다. 2026-12-30 부터는 무료 공개 개정 판이 본문이라 그 전 날짜로 고정한다.
+    // 새 판이 같은 기준을 담는지는 apps/web/lib/__tests__/freeOpenTerms.test.ts 가 본다.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    onTestFinished(() => void vi.useRealTimers());
+    vi.setSystemTime(new Date("2026-12-01T12:00:00+09:00"));
     const rendered = await renderHtml(() => localePageElement({ page: "refund", locale: "en", country: "US" }));
     expect(rendered.ok, `환불 정책 렌더 ${rendered.ok ? "" : describeError(rendered.error)}`).toBe(true);
     const html = rendered.ok ? rendered.value : "";

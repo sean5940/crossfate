@@ -4,6 +4,7 @@ import {
   BUSINESS,
   CONTACT_EMAIL,
   EDITIONS,
+  FREE_OPEN_TERMS_EFFECTIVE_DATE,
   LEGAL_SLUGS,
   TERMS_EFFECTIVE_DATE,
   TERMS_NOTICE_LEAD_DAYS,
@@ -128,10 +129,13 @@ describe("실결제 기준 개정", () => {
   });
 
   // 처리방침은 결제 개정 판 뒤에 2026-11-06 판(직장 그룹)과 2026-11-25 판(흔들어 뽑는 운세)이 있어
-  // 결제 개정 판은 11월 6일 판 바로 앞 판이다.
+  // 결제 개정 판은 11월 6일 판 바로 앞 판이다. 이용약관과 환불 정책은 무료 공개 개정 판 바로 앞 판이다.
   const paymentRevision = (slug: string) => {
     const doc = legalDocs("ko").find((d) => d.slug === slug)!;
-    if (slug !== "privacy") return doc;
+    if (slug !== "privacy") {
+      expect(doc.updatedAt).toBe(FREE_OPEN_TERMS_EFFECTIVE_DATE);
+      return doc.previous![0]!;
+    }
     const groupEdition = doc.previous!.findIndex((v) => v.updatedAt === "2026-11-06");
     expect(groupEdition).toBeGreaterThan(-1);
     return doc.previous![groupEdition + 1]!;
@@ -176,9 +180,12 @@ describe("실결제 기준 개정", () => {
   });
 
   it("환불 정책은 3영업일 안에 취소하고 환불 뒤 리포트가 다시 잠긴다고 밝힌다", () => {
-    const text = currentText("refund");
+    const text = paymentRevision("refund").sections.flatMap((s) => s.paragraphs).join(" ");
     expect(text).toContain("3영업일");
     expect(text).toMatch(/다시 잠깁니다/);
+    // 무료 공개 개정 판도 3영업일을 지킨다. 무료로 여는 동안에는 환불받은 사람에게도 열려 있어 잠기는 때를 유료로 바꾼 뒤로 적는다.
+    expect(currentText("refund")).toContain("3영업일");
+    expect(currentText("refund")).toContain("리포트를 다시 유료로 바꾸면 환불받은 리포트는 잠깁니다.");
   });
 });
 
@@ -194,16 +201,21 @@ describe("바뀌기 전 약관", () => {
     expect(text).not.toMatch(/[{}]/);
   });
 
-  it("이용약관의 이전 판은 결제 수단이 연결되기 전 2026년 9월 25일 본문이다", () => {
-    const previous = legalDocs("ko").find((d) => d.slug === "terms")!.previous![0]!;
+  it.each(["terms", "refund"])("%s 의 이전 판은 최신순으로 10월 23일 판과 9월 25일 판 둘이다", (slug) => {
+    const previous = legalDocs("ko").find((d) => d.slug === slug)!.previous!;
+    expect(previous.map((v) => v.updatedAt)).toEqual([TERMS_EFFECTIVE_DATE, "2026-09-25"]);
+  });
+
+  it("이용약관의 가장 오래된 이전 판은 결제 수단이 연결되기 전 2026년 9월 25일 본문이다", () => {
+    const previous = legalDocs("ko").find((d) => d.slug === "terms")!.previous!.at(-1)!;
     const text = previous.sections.flatMap((s) => s.paragraphs).join(" ");
     expect(previous.updatedAt).toBe("2026-09-25");
     expect(text).toContain("이 약관은 2026년 9월 25일부터 적용합니다.");
     expect(text).toContain("결제 수단이 연결되기 전까지는");
   });
 
-  it("환불 정책의 이전 판은 결제 수단이 연결되지 않아 요금을 받지 않던 2026년 9월 25일 본문이다", () => {
-    const previous = legalDocs("ko").find((d) => d.slug === "refund")!.previous![0]!;
+  it("환불 정책의 가장 오래된 이전 판은 결제 수단이 연결되지 않아 요금을 받지 않던 2026년 9월 25일 본문이다", () => {
+    const previous = legalDocs("ko").find((d) => d.slug === "refund")!.previous!.at(-1)!;
     const text = previous.sections.flatMap((s) => s.paragraphs).join(" ");
     expect(previous.updatedAt).toBe("2026-09-25");
     expect(text).toContain("지금은 결제 수단이 연결되지 않아");
@@ -245,6 +257,8 @@ describe("약관 개정 공지", () => {
     linkLabel: "바뀌는 약관 보기",
     href: "/legal/terms",
   };
+  // 결제 개정 판의 공지를 본다. 그 위에 쌓는 두 개정(결제대행사·무료 공개)은 날짜를 null 로 넣어 뺀다.
+  const noticeOf = (locale: "ko" | "ja", at: Date) => termsNotice(locale, at, EFFECTIVE_DATE, null, null);
 
   it.each([
     { when: "적용일 8일 전 23:59:59", at: "2026-10-15T23:59:59+09:00", result: "나오지 않는다", notice: null },
@@ -252,13 +266,13 @@ describe("약관 개정 공지", () => {
     { when: "적용일 23:59:59", at: "2026-10-23T23:59:59+09:00", result: "이용약관 화면으로 가는 문구가 나온다", notice: NOTICE },
     { when: "적용일 다음 날 00:00:00", at: "2026-10-24T00:00:00+09:00", result: "나오지 않는다", notice: null },
   ])("적용일이 2026-10-23 이면 한국 판 공지는 $when 에 $result", ({ at, notice }) => {
-    expect(termsNotice("ko", new Date(at), EFFECTIVE_DATE)).toEqual(notice);
+    expect(noticeOf("ko", new Date(at))).toEqual(notice);
   });
 
   it("같은 시각에 한국어에는 공지가 나오고 운영 판이 없는 일본어에는 나오지 않는다", () => {
     const during = new Date("2026-10-20T12:00:00+09:00");
-    expect(termsNotice("ko", during, EFFECTIVE_DATE)).toEqual(NOTICE);
-    expect(termsNotice("ja", during, EFFECTIVE_DATE)).toBeNull();
+    expect(noticeOf("ko", during)).toEqual(NOTICE);
+    expect(noticeOf("ja", during)).toBeNull();
   });
 
   it("일본 판을 운영으로 올려도 약관에 공지 문구가 없으면 공지가 나오지 않는다", () => {
@@ -267,7 +281,7 @@ describe("약관 개정 공지", () => {
     try {
       // 판이 켜졌는데도 null 이라는 것을 보이려고 먼저 editionFor 가 일본 판을 고르는지 확인한다
       expect(editionFor("ja")?.country).toBe("JP");
-      expect(termsNotice("ja", new Date("2026-10-20T12:00:00+09:00"), EFFECTIVE_DATE)).toBeNull();
+      expect(noticeOf("ja", new Date("2026-10-20T12:00:00+09:00"))).toBeNull();
     } finally {
       jp.status = "draft";
     }
@@ -329,7 +343,8 @@ describe("처리방침 직장 그룹 개정 (2026-11-06)", () => {
   });
 
   it("적용일이 지난 이용약관은 시각과 상관없이 그대로이고 문서 화면 공지를 내지 않는다", () => {
-    const terms = legalDocs("ko").find((d) => d.slug === "terms")!;
+    // 예약된 개정이 없는 상태를 보려고 두 개정 날짜를 null 로 넣는다.
+    const terms = legalDocs("ko", undefined, null, null).find((d) => d.slug === "terms")!;
     const view = legalDocAt(terms, new Date("2026-10-30T12:00:00+09:00"), "ko");
     expect(view).toEqual({ doc: terms, upcoming: null, notice: null });
   });

@@ -27,6 +27,9 @@ import { OVERSEAS_PRICE_USD_REFERENCE } from "@/server/global-launch/sale-offer"
  */
 const DATE = "2026-12-02";
 
+/** 이 파일은 결제대행사 개정만 본다. 그 위에 쌓는 무료 공개 개정(freeOpenTerms.test.ts)은 날짜를 null 로 넣어 뺀다. */
+const NO_FREE_OPEN = null;
+
 /** 해외 접속 판매가. 판매 제안 상수 `OVERSEAS_PRICE_KRW`(server/global-launch/sale-offer.ts)와 같아야 한다. */
 const OVERSEAS_PRICE_TEXT = { ko: "2,900원", en: "₩2,900" } as const;
 
@@ -37,7 +40,7 @@ const textOf = (doc: Pick<LegalDocument, "sections">, heading?: string) =>
     .join(" ");
 
 const doc = (locale: AppLocale, slug: string, date: string | null = DATE) =>
-  legalDocs(locale, undefined, date).find((d) => d.slug === slug)!;
+  legalDocs(locale, undefined, date, NO_FREE_OPEN).find((d) => d.slug === slug)!;
 
 /** 결제를 말하는 절. 한국어·영어 판의 이용약관 「유료 콘텐츠」 절과 처리방침 「처리 위탁」 절이다. */
 const PAYMENT_SECTIONS: Record<AppLocale, { terms: string; privacy: string }> = {
@@ -58,12 +61,13 @@ describe("결제대행사 개정 판의 켜고 끄기", () => {
         expect(textOf(doc(locale, slug, null))).not.toContain(OVERSEAS_PRICE_TEXT[locale]);
       }
       expect(textOf(doc("en", "terms", null), "Paid content")).not.toContain("KG Inicis");
-      expect(termsNotice(locale, new Date("2026-11-28T12:00:00+09:00"), undefined, null)).toBeNull();
+      expect(termsNotice(locale, new Date("2026-11-28T12:00:00+09:00"), undefined, null, NO_FREE_OPEN)).toBeNull();
     }
   });
 
   it("지금 화면이 쓰는 기본값은 상수를 따른다", () => {
-    const top = legalDocs("ko").find((d) => d.slug === "terms")!;
+    // 결제대행사 개정 날짜는 undefined 로 두어 기본값을 쓰게 한다.
+    const top = legalDocs("ko", undefined, undefined, NO_FREE_OPEN).find((d) => d.slug === "terms")!;
     if (PAYMENT_PROVIDERS_EFFECTIVE_DATE === null) {
       expect(top.updatedAt).toBe(krKo[0]!.updatedAt);
       expect(textOf(top)).not.toContain(OVERSEAS_PRICE_TEXT.ko);
@@ -179,6 +183,11 @@ describe("결제대행사 개정 판의 모양", () => {
     };
     expect(() => applyRevision(base, patch, DATE, "ko")).toThrow(/바탕 문단/);
   });
+
+  it("무료 공개 개정과 함께 켜면 두 개정이 같은 문장을 바꾸므로 던진다", () => {
+    expect(() => legalDocs("ko", undefined, DATE, "2026-12-30")).toThrow(/바탕 문단/);
+    expect(() => legalDocs("en", undefined, DATE, "2026-12-30")).toThrow(/바탕 문단/);
+  });
 });
 
 describe("결제대행사 개정 예고", () => {
@@ -209,11 +218,11 @@ describe("결제대행사 개정 예고", () => {
 
   it("첫 화면 띠는 예고 기간에만 그 언어 문구로 뜬다", () => {
     const during = at("2026-11-28T12:00:00+09:00");
-    expect(termsNotice("ko", during, undefined, DATE)?.message).toBe(
+    expect(termsNotice("ko", during, undefined, DATE, NO_FREE_OPEN)?.message).toBe(
       "이용약관이 2026년 12월 2일부터 바뀝니다. 한국 밖에서 접속해 결제하면 리포트 하나에 2,900원(부가세 포함)이고 이때도 포트원을 거쳐 KG이니시스가 원화로 결제를 처리한다는 점을 더합니다. 이 날부터 한국 밖에서 접속한 이용자의 가격을 따로 정하기 때문입니다.",
     );
-    expect(termsNotice("en", during, undefined, DATE)?.message).toContain("change on December 2, 2026");
-    expect(termsNotice("ko", at("2026-11-24T12:00:00+09:00"), undefined, DATE)).toBeNull();
-    expect(termsNotice("ko", at("2026-12-03T00:00:00+09:00"), undefined, DATE)).toBeNull();
+    expect(termsNotice("en", during, undefined, DATE, NO_FREE_OPEN)?.message).toContain("change on December 2, 2026");
+    expect(termsNotice("ko", at("2026-11-24T12:00:00+09:00"), undefined, DATE, NO_FREE_OPEN)).toBeNull();
+    expect(termsNotice("ko", at("2026-12-03T00:00:00+09:00"), undefined, DATE, NO_FREE_OPEN)).toBeNull();
   });
 });

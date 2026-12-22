@@ -8,7 +8,7 @@
  */
 
 import { cleanup, fireEvent, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { checkoutFlowScreenElement } from "@/components/global-launch/__tests__/sale-screens";
 import type { PaymentWindowOpener, PaymentWindowResult } from "@/components/global-launch/payment-window";
@@ -89,6 +89,17 @@ function textOfKey(root: ParentNode, key: string): Element {
   return found(root.querySelector(`[data-ux-key="${key}"]`), key);
 }
 
+/**
+ * 골든은 2026-10-23 판이 본문이고 예약된 개정이 없을 때 뽑았다. 그 뒤 무료 공개 개정 판이 예약돼 7일 전부터 공지가 뜨고
+ * 적용일부터 새 판이 본문이 된다. 공지 전 날짜로 고정하고 새 판 미리 보기 접힘을 걷어 2026-10-23 판 본문만 견준다.
+ * 새 판의 화면은 apps/web/lib/__tests__/freeOpenTerms.test.ts 가 본다.
+ */
+const PAID_EDITION_IN_FORCE_AT = "2026-12-01T12:00:00+09:00";
+
+function removeUpcomingPreview(root: ParentNode): void {
+  found(root.querySelector("#upcoming-version"), "새 판 미리 보기 접힘").remove();
+}
+
 function mainText(root: ParentNode): string {
   return foldSpaces(found(root.querySelector("main"), "main 요소").textContent ?? "");
 }
@@ -132,6 +143,9 @@ describe("TC-epic-20261102-018 동의 칸 문구와 약관·환불 정책 본문
   });
 
   it("TC-epic-20261102-018 로케일 ko·en 마다 이용약관과 환불 정책 본문이 골든과 글자 그대로 같다", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(PAID_EDITION_IN_FORCE_AT));
+    onTestFinished(() => void vi.useRealTimers());
     for (const locale of ["ko", "en"] as const) {
       const golden = { ...LEGAL_GOLDEN[locale], terms: withoutAgeSentences(LEGAL_GOLDEN[locale].terms, locale) };
       expect(golden.source_commit, `legal-pages.${locale} 의 source_commit`).toBe(GOLDEN_SOURCE_COMMIT);
@@ -139,11 +153,13 @@ describe("TC-epic-20261102-018 동의 칸 문구와 약관·환불 정책 본문
       expect(golden.refund.length, `legal-pages.${locale} 환불 정책 골든 길이`).toBeGreaterThan(0);
 
       const terms = await mountElement(() => termsPageElement(locale), `${locale} 이용약관`);
+      removeUpcomingPreview(terms);
       const termsMain = found(terms.querySelector("main"), "main 요소");
       termsMain.textContent = withoutAgeSentences(termsMain.textContent ?? "", locale);
       expect(mainText(terms), `${locale} 이용약관 본문`).toBe(golden.terms);
       cleanup();
       const refund = await mountElement(() => refundPolicyPageElement(locale), `${locale} 환불 정책`);
+      removeUpcomingPreview(refund);
       expect(mainText(refund), `${locale} 환불 정책 본문`).toBe(golden.refund);
       cleanup();
     }

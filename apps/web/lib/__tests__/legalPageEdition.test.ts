@@ -57,6 +57,24 @@ afterEach(() => {
 });
 
 describe("약관 화면의 KR.ko 판 렌더", () => {
+  // 열어보기 문장과 절은 2026-10-23 판이 본문일 때 그린다. 무료 공개 개정 판(2026-12-30)의 화면은 freeOpenTerms.test.ts 가 본다.
+  const IN_FORCE_AT = new Date("2026-12-01T12:00:00+09:00");
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(IN_FORCE_AT);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  // 개정은 KR.ko 판에만 얹혀 비교 기준(XX.ko)에는 새 판 미리 보기가 없다. 그 접힘 하나만 걷고 견준다.
+  const UPCOMING_BLOCK = /<div id="upcoming-version"><details.*?<\/details><\/div>/;
+  const renderWithoutUpcoming = async (slug: string) => {
+    const html = await render(slug);
+    expect(UPCOMING_BLOCK.test(html)).toBe(slug !== "privacy");
+    return html.replace(UPCOMING_BLOCK, "");
+  };
+
   const baselineHtml = async (slug: string) => {
     addFakeLiveEdition();
     visitor.country = "XX";
@@ -67,7 +85,7 @@ describe("약관 화면의 KR.ko 판 렌더", () => {
   };
 
   it.each(["refund", "terms"])("%s 화면은 조항 제목과 고친 문단 밖의 글을 원문 순서대로 그린다", async (slug) => {
-    const doc = legalDocs("ko").find((d) => d.slug === slug)!;
+    const doc = legalDocAt(legalDocs("ko").find((d) => d.slug === slug)!, IN_FORCE_AT, "ko").doc;
     const html = await render(slug);
     const tokens = doc.sections.flatMap((s, i) => [
       `${i + 1}. ${s.heading}`,
@@ -85,7 +103,7 @@ describe("약관 화면의 KR.ko 판 렌더", () => {
     ["terms", 2, 0],
     ["privacy", 0, 0],
   ])("%s 화면의 문단 수는 판 조건이 꺼진 렌더와 새 절 문단 수만 다르다", async (slug, keys, addedParagraphs) => {
-    const html = await render(slug);
+    const html = await renderWithoutUpcoming(slug);
     const baseline = await baselineHtml(slug);
 
     expect(countOf(html, "ux.open_to_unlock.03.refund_clause_") + countOf(html, "ux.open_to_unlock.03.terms_clause_")).toBe(keys);
@@ -93,7 +111,7 @@ describe("약관 화면의 KR.ko 판 렌더", () => {
   });
 
   it.each(["refund", "terms"])("%s 화면의 이전 판 접힘은 판 조건이 꺼진 렌더와 Key 속성 둘만 다르다", async (slug) => {
-    const html = await render(slug);
+    const html = await renderWithoutUpcoming(slug);
     const baseline = await baselineHtml(slug);
     const withoutKeys = detailsOf(html).replace(/ data-ux-key="ux\.open_to_unlock\.03\.previous_versions(_label)?"/g, "");
 
