@@ -8,6 +8,7 @@ import { LEGAL_SLUGS, legalDocs } from "@/lib/legal";
 import { findGuide, SYSTEM_SLUGS } from "@/lib/systemGuide";
 import { toSlug } from "@/lib/typeSlug";
 import { getGuideArticles } from "@/server/guides/guide-source";
+import { DDI_SLUGS } from "@/server/newyear/constants";
 import { omikujiPath } from "@/server/omikuji/paths";
 
 import { SITE_LOCALES, type SiteLocale } from "./locales";
@@ -22,7 +23,8 @@ export type PublicPageKind =
   | "guide_index"
   | "guide"
   | "type_index"
-  | "omikuji";
+  | "omikuji"
+  | "newyear_ddi";
 
 export interface PublicPage {
   key: string;
@@ -111,8 +113,9 @@ export function findPublicPage(key: string, env?: Env): PublicPage | null {
 }
 
 /** 등록표가 쓰는 slug 출처를 기존 순서 그대로 낸다. */
-export function publicPageSlugs(kind: "system" | "compare" | "type"): readonly string[] {
+export function publicPageSlugs(kind: "system" | "compare" | "type" | "newyear_ddi"): readonly string[] {
   if (kind === "system") return [...SYSTEM_SLUGS];
+  if (kind === "newyear_ddi") return [...DDI_SLUGS];
   if (kind === "compare") return getMessages("ko").compares.map((c) => c.slug);
   return Object.values(typeNames("ko")).map((t) => toSlug(t.name));
 }

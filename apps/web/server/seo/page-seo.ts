@@ -10,6 +10,8 @@ import { findGuide } from "@/lib/systemGuide";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { isGuideLang } from "@/server/guides/guide-types";
 import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
+import { DDI_SLUGS, type DdiSlug } from "@/server/newyear/constants";
+import type { NewyearLocale } from "@/server/newyear/texts";
 import { typePageTitle } from "@/server/type-pages/type-page-content";
 
 import type { SiteLocale } from "./locales";
@@ -69,9 +71,37 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
     case "omikuji":
       if (locale !== "ko") throw missing(page, locale);
       return OMIKUJI_DRAW_COPY_KO.title;
+    case "newyear_ddi":
+      if (locale !== "ko" && locale !== "en") throw missing(page, locale);
+      return newyearDdiPageTitle(ddiSlugOfPage(page, locale), locale);
     default:
       throw new Error(`${page.kind} 의 제목은 해설 글 문구 파일 몫입니다`);
   }
+}
+
+function ddiSlugOfPage(page: PublicPage, locale: SiteLocale): DdiSlug {
+  const slug = DDI_SLUGS.find((s) => s === page.slug);
+  if (slug === undefined) throw missing(page, locale);
+  return slug;
+}
+
+/** 띠 공개 쪽의 title 이다(ADR-0077 6절). 아직 빈 글이다. */
+export function newyearDdiPageTitle(slug: DdiSlug, locale: NewyearLocale): string {
+  void slug;
+  void locale;
+  return "";
+}
+
+export function newyearDdiPageDescription(slug: DdiSlug, locale: NewyearLocale): string {
+  void slug;
+  void locale;
+  return "";
+}
+
+export function newyearDdiPageHeading(slug: DdiSlug, locale: NewyearLocale): string {
+  void slug;
+  void locale;
+  return "";
 }
 
 /** 각 페이지 h1 의 글. */
@@ -106,6 +136,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale): string 
     case "omikuji":
       if (locale !== "ko") throw missing(page, locale);
       return OMIKUJI_DRAW_COPY_KO.title;
+    case "newyear_ddi":
+      if (locale !== "ko" && locale !== "en") throw missing(page, locale);
+      return newyearDdiPageHeading(ddiSlugOfPage(page, locale), locale);
     default:
       throw new Error(`${page.kind} 의 제목은 해설 글 문구 파일 몫입니다`);
   }
