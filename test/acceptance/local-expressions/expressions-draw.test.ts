@@ -34,7 +34,8 @@ describe("TC-local-expressions-006 언어와 뽑기 결과", () => {
       const picks = LOCALES.map((locale) => {
         const random = createSeededRandom(seedOfRequestKey(requestKey));
         const { outcome } = drawLocalizedSlip({ requestKey, locale, random });
-        counts.set(outcome.grade, (counts.get(outcome.grade) ?? 0) + 1);
+        // 같은 키의 세 결과는 같은 뽑기다. 모아 세면 카이제곱 통계량이 세 배가 되므로 한국어 결과만 센다.
+        if (locale === "ko") counts.set(outcome.grade, (counts.get(outcome.grade) ?? 0) + 1);
         return `${outcome.grade}:${outcome.stickNo}`;
       });
       if (new Set(picks).size !== 1) mismatched.push(`${requestKey} ${picks.join(" ")}`);
@@ -42,7 +43,8 @@ describe("TC-local-expressions-006 언어와 뽑기 결과", () => {
     expect(mismatched, "언어마다 결과가 다른 요청 키").toEqual([]);
     expect([...counts.values()].filter((count) => count > 0).length, "나온 등급 수").toBeGreaterThanOrEqual(2);
 
-    const drawn = REQUEST_KEYS.length * LOCALES.length;
+    const drawn = REQUEST_KEYS.length;
+    expect([...counts.values()].reduce((sum, count) => sum + count, 0), "빈도 합").toBe(1_000);
     const weightSum = OMIKUJI_SLIP_GRADES.reduce((sum, grade) => sum + OMIKUJI_SLIP_GRADE_WEIGHTS[grade], 0);
     const expected = OMIKUJI_SLIP_GRADES.map((grade) => (drawn * OMIKUJI_SLIP_GRADE_WEIGHTS[grade]) / weightSum);
     const sparse = expected.filter((value) => value < 5).length;
