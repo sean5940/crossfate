@@ -9,8 +9,8 @@ import { MANSE_DAILY_TAEKIL_NEW_PATHS } from "../../date-tools";
 const SRC = "packages/engines/src";
 const SRC_URL = new URL("../../", import.meta.url);
 
-/** `lunar/` 에 전부터 있던 파일. 이 파일들은 고치지 않는다. */
-const EXISTING_LUNAR = ["index.ts", "newMoon.ts", "__tests__/lunar.test.ts"].map((path) => `${SRC}/lunar/${path}`);
+/** `lunar/` 의 음력 계산 파일. 만세력·일진·택일과 함께 더한 파일이 아니다. */
+const EXISTING_LUNAR = ["index.ts", "months.ts", "newMoon.ts", "__tests__/lunar.test.ts"].map((path) => `${SRC}/lunar/${path}`);
 
 function filesUnder(dir: string): string[] {
   return readdirSync(fileURLToPath(new URL(`${dir}/`, SRC_URL)), { withFileTypes: true }).flatMap((entry) =>

@@ -53,16 +53,18 @@ describe("computePillars", () => {
   });
 
   it("다른 시간대 출생은 순간으로 견준다(뉴욕 2024-02-04 03:26 은 서울 17:26 과 같은 순간)", () => {
-    const ny = { date: "2024-02-04", time: "03:26", tzOffsetMinutes: -300 };
+    const place = { country: "US", city: 5128581, name: "New York", tz: "America/New_York" };
+    const ny = { date: "2024-02-04", time: "03:26", tzOffsetMinutes: -300, place };
     expect(computePillars(ny).year).toBe("계묘");
     expect(computePillars({ ...ny, time: "03:27" }).year).toBe("갑진");
   });
 
   it("서머타임 출생은 한 시간 걷은 표준시로 견준다(1987 망종 표 시각 06-06T14:19, 시계는 15:19)", () => {
-    const dst = { date: "1987-06-06", tzOffsetMinutes: 600, dstMinutes: 60 };
-    expect(computePillars({ ...dst, time: "15:18" }).month).toBe("을사");
-    expect(computePillars({ ...dst, time: "15:19" }).month).toBe("병오");
-    expect(computePillars({ date: "1987-06-06", time: "14:18" }).month).toBe("을사");
-    expect(computePillars({ date: "1987-06-06", time: "14:19" }).month).toBe("병오");
+    // 출생지가 비면 시차를 담지 않은 입력도 한국 서머타임 이력으로 읽는다.
+    for (const dst of [{ tzOffsetMinutes: 600, dstMinutes: 60 }, { tzOffsetMinutes: 540 }, {}]) {
+      const input = { date: "1987-06-06", ...dst };
+      expect(computePillars({ ...input, time: "15:18" }).month).toBe("을사");
+      expect(computePillars({ ...input, time: "15:19" }).month).toBe("병오");
+    }
   });
 });

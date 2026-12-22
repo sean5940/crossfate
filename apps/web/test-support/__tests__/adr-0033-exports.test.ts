@@ -148,9 +148,11 @@ const EXPORT_TABLE: readonly (readonly [string, readonly (readonly [string, Stat
   ],
 ];
 
+/** 그 파일에서 선언해 내보내거나 다른 파일의 이름을 `export { … } from` 으로 다시 내보내면 참이다. */
 function hasExportLine(source: string, name: string): boolean {
-  const pattern = new RegExp(`^export (?:type|interface|const|function|async function) ${name}\\b`, "m");
-  return pattern.test(source);
+  const declared = new RegExp(`^export (?:type|interface|const|function|async function) ${name}\\b`, "m");
+  const reexported = new RegExp(`^export (?:type )?\\{[^}]*\\b${name}\\b[^}]*\\} from `, "m");
+  return declared.test(source) || reexported.test(source);
 }
 
 describe("ADR-0033 6절 공개 이름", () => {

@@ -25,8 +25,10 @@ vi.setConfig({ testTimeout: 600_000 });
 /**
  * 골든 대체(ADR-0073 2.6): 시기 부호·지지 십신·태국 요일·달 황경을 고치며 회귀 기준을 `regenerate-reading-data.ts` 로 다시 뽑았다.
  * 그 스크립트가 머리 칸에 적는 커밋을 여기 글자로 둔다. 다음에 다시 뽑으면 이 값과 근거를 함께 고친다.
+ *
+ * 골든 대체(ADR-0080 2.8): 시계 이력·출생지 경도·23시 기둥·음력 삭·태국 피할 색을 고치며 같은 스크립트로 한 번 더 뽑았다.
  */
-const REGENERATED_BASE_COMMIT = "1d9abb11a2b9764cd6fe118fd99a3dfcb7c96560";
+const REGENERATED_BASE_COMMIT = "4adcec02053aab180cf09aca627b124fd3a21f17";
 
 /** 다시 뽑은 기준은 키를 이름순으로 적는다. 키 순서는 빼고 값과 배열 순서만 견준다. */
 function sameJson(before: unknown, after: unknown): boolean {

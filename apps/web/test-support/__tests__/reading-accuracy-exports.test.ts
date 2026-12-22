@@ -264,12 +264,15 @@ describe("표본과 시험 도움", () => {
   });
 
   it("영향 보고 줄은 비율을 소수 넷째 자리까지 적는다", () => {
+    const none = { resultChanged: 0, typeKeyChanged: 0 };
     expect(regenerate.formatImpactLine({
       sampleSize: 0,
       typeKeyChangedRatio: 0.12345,
       axisFlippedRatio: Object.fromEntries([...axes.SUB_AXIS_IDS, "E"].map((id) => [id, 0])) as
         regenerate.ReadingRegenImpact["axisFlippedRatio"],
       typePagePathsUnchanged: true,
+      total: none,
+      branches: { thai_source: none, lunar_ut: none, clock_history: none, longitude: none, late_zi_rule: none },
     })).toMatch(/^READING_REGEN_IMPACT sample=0 typeKeyChanged=0\.1235 axisFlipped=A1:0\.0000,/);
   });
 });

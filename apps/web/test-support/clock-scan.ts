@@ -3,7 +3,7 @@
 // packages/ 아래 시험 밖 코드에서 시각을 읽는 곳을 찾는다(ADR-0026 6절).
 // 대상은 .ts·.tsx 이고 *.test.* 파일과 __tests__·node_modules·dist·.next 디렉터리는 뺀다.
 // 판정은 주석을 지운 사본에서 한다. 문자열 안의 `//` 는 주석으로 보지 않는다.
-// 절입 시각 표(`DATA_TABLE_FILES`)의 일시 문자열 리터럴은 데이터라서 고정 기준 시각으로 세지 않는다.
+// 절입 시각 표와 한국 시계 이력 표(`DATA_TABLE_FILES`)의 일시 문자열 리터럴은 데이터라서 고정 기준 시각으로 세지 않는다.
 
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
@@ -24,9 +24,10 @@ const FIXED_REFERENCE_NAME = /new\s+Date\(\s*[\w$.]*REFERENCE_NOW[\w$]*/g;
 
 // 일시 글자가 기준 시각이 아니라 데이터인 파일이다. 경로는 훑는 뿌리(packages) 기준이고 `/` 로 적는다.
 // 절입 시각 표는 ADR-0033 2.1·6절이 KASI 시각을 `YYYY-MM-DDTHH:mm` 글자로 두라고 정했다.
-// 이 파일에서는 일시 문자열 리터럴만 넘긴다. `new Date(문자열)`·인자 없는 `new Date()`·`Date.now()` 는 그대로 찾는다.
+// 한국 시계 이력 표는 ADR-0080 이 표준시와 서머타임이 바뀐 시각을 같은 꼴의 글자로 두라고 정했다.
+// 이 파일들에서는 일시 문자열 리터럴만 넘긴다. `new Date(문자열)`·인자 없는 `new Date()`·`Date.now()` 는 그대로 찾는다.
 // 파일 이름 꼴(`*.generated.ts`)로 넘기지 않는다. 여기 적힌 경로만 넘긴다.
-const DATA_TABLE_FILES = new Set(["engines/src/solar-term-table.generated.ts"]);
+const DATA_TABLE_FILES = new Set(["engines/src/solar-term-table.generated.ts", "engines/src/time/korea-clock.ts"]);
 
 /** 주석 글자를 공백으로 바꾼다. 줄바꿈은 남겨 줄 번호가 그대로다. */
 function stripComments(source: string): string {

@@ -1,8 +1,7 @@
 import {
-  computeAxes,
+  axesOfReadings,
   crossRead,
   domainAverage,
-  splitCountOf,
   subtypeOf,
   timingDirectionOf,
   typeKeyOf,
@@ -24,7 +23,7 @@ import {
 import { getMessages } from "../../i18n/messages";
 import { typeArtSrcForArt } from "../../lib/design/type-art-path";
 import type { BirthFixtureInput } from "../results/selection-snapshot";
-import { narrateLocaleOf, timingReadingOf } from "../results/timing-reading";
+import { narrateLocaleOf } from "../results/timing-reading";
 import type {
   ReadingCustomSection,
   ReadingSection,
@@ -55,6 +54,9 @@ interface StageMeaningShape {
   childHeadline?: string;
   childCopy?: string;
 }
+
+/** 출생 입력과 기준 시각으로 네 체계 값을 내는 계산. `computeAll` 과 같은 꼴이다. */
+export type ComputeReadings = typeof computeAll;
 
 export interface ReadingBundle {
   reading: ResultReading;
@@ -95,19 +97,21 @@ export function yearSummaryInstant(year: number): Date {
  * 결과 읽기와 골든이 함께 쓰는 판정 값을 한 번에 만든다.
  * 유형·축 판정·성격과 영역 문장은 `referenceTime` 으로 계산한다. `summaryYear` 를 주면 올해 운세 요약 한 줄만 그해로 따로 계산한다.
  * 주지 않으면 요약도 `referenceTime` 의 해로 만든다(골든·문장 목록이 쓰는 고정 갈래).
+ * 네 체계 값은 모두 `compute` 한 곳에서 받는다. 고치기 전후를 견주는 도구만 기본값(`computeAll`)이 아닌 계산을 넘긴다.
  */
 export function buildReadingBundle(
   input: BirthFixtureInput,
   locale: AppLocale,
   referenceTime: Date,
   summaryYear?: number,
+  compute: ComputeReadings = computeAll,
 ): ReadingBundle {
-  const readings = computeAll(input, referenceTime);
-  const yearReadings = summaryYear === undefined ? readings : computeAll(input, yearSummaryInstant(summaryYear));
+  const readings = compute(input, referenceTime);
+  const yearReadings = summaryYear === undefined ? readings : compute(input, yearSummaryInstant(summaryYear));
+  // 판정은 출생 값만 읽는다(`crossRead` 는 `BirthReadings` 를 받는다). 그래서 갈림 수는 `splitCountOf(input)` 과,
+  // 시기 판정은 `timingReadingOf(input)` 과 같고 같은 출생 입력이면 어느 해에 열어도 화면 유형 이름이 같다(ADR-0026 2.11).
   const cross = crossRead(readings);
-  // 유형 이름 칸(앞말 포함)과 유형 줄은 기준 시각을 읽지 않는 갈림 수로 고른다(ADR-0026 2.11).
-  // 같은 출생 입력이면 어느 해에 열어도 화면 유형 이름이 같다. 다른 문장 고르기는 `cross` 그대로다.
-  const profile = buildProfile(cross, undefined, locale, splitCountOf(input));
+  const profile = buildProfile(cross, undefined, locale, cross.splits.length);
   const ui = getMessages(locale).ui;
   const fortunePack = pack(locale).fortune;
   const stages = fortunePack.stages as Record<string, StageMeaningShape>;
@@ -188,7 +192,7 @@ export function buildReadingBundle(
 
   // 구간(`band`)은 E2 판정 그대로 두고 문장만 시기 제목과 부딪히지 않게 고른다(ADR-0073 2.2).
   // 출처는 고른 문장을 가리킨다. 반응 항목 키는 판정 구간으로 만들어 저장된 반응이 그대로 이어진다.
-  const { band } = timingReadingOf(input, locale);
+  const { band } = cross.timing.e2;
   const shownBand = reconcileTimingBand(band, timingDirectionOf(averageOf("E")));
 
   const reading: ResultReading = {
@@ -225,7 +229,7 @@ export function buildReadingBundle(
     },
     typeKey: typeKeyOf(cross.verdicts),
     // 세부형 코드는 `buildResultReading` 이 채운다. 유형 키·번호·가르는 소축은 실제 값이라 갈래(`subtypeResultKindOf`)가 읽는다.
-    subtype: { code: "", ...subtypeOf(computeAxes(input)) },
+    subtype: { code: "", ...subtypeOf(axesOfReadings(readings)) },
   };
   assertSourcesValid(reading);
 
@@ -237,10 +241,14 @@ export function buildReadingBundle(
   };
 }
 
-/** `subtypeSentences` 가 false 면 세부형 문장으로 바꾸지 않는다(기본 true). `summaryYear` 는 숫자 넷째 인자와 같다. */
+/**
+ * `subtypeSentences` 가 false 면 세부형 문장으로 바꾸지 않는다(기본 true). `summaryYear` 는 숫자 넷째 인자와 같다.
+ * `compute` 는 고치기 전후를 견주는 도구가 다른 계산을 넘길 때만 쓴다(기본 `computeAll`).
+ */
 export interface ResultReadingOptions {
   subtypeSentences?: boolean;
   summaryYear?: number;
+  compute?: ComputeReadings;
 }
 
 /** 넷째 인자가 숫자면 지금처럼 올해 운세 요약의 해다. */
@@ -250,8 +258,9 @@ export function buildResultReading(
   referenceTime: Date,
   yearOrOptions?: number | ResultReadingOptions,
 ): Promise<ResultReading> {
-  const options = typeof yearOrOptions === "number" ? { summaryYear: yearOrOptions } : (yearOrOptions ?? {});
-  const bundle = buildReadingBundle(input, locale, referenceTime, options.summaryYear).reading;
+  const options: ResultReadingOptions =
+    typeof yearOrOptions === "number" ? { summaryYear: yearOrOptions } : (yearOrOptions ?? {});
+  const bundle = buildReadingBundle(input, locale, referenceTime, options.summaryYear, options.compute).reading;
   const reading: ResultReading = { ...bundle, subtype: { ...bundle.subtype, code: subtypeCodeOf(bundle.subtype) } };
   if (options.subtypeSentences === false) return Promise.resolve(reading);
   return Promise.resolve(applySubtypeSentences(reading, reading.subtype));
