@@ -138,7 +138,9 @@ function isDirectRun() {
 if (isDirectRun()) {
   const args = process.argv.slice(2);
   const sourceDir = args.find((arg) => !arg.startsWith("--"));
-  if (sourceDir === undefined) {
+  // `--check` 를 잘못 적었을 때 점검 대신 파일을 쓰지 않게 모르는 옵션은 거절한다.
+  const unknownOption = args.some((arg) => arg.startsWith("--") && arg !== "--check");
+  if (sourceDir === undefined || unknownOption) {
     console.error("사용법: node scripts/import-santong-kit.mjs <소재 디렉토리> [--check]");
     process.exitCode = 1;
   } else {

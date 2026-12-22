@@ -65,7 +65,7 @@ export default async function Home({ params }: Params) {
   const appLocale: AppLocale = locale === "en" ? "en" : "ko";
   const copy = homeJogakboCopy(appLocale);
   const notice = homeTermsNotice(locale, new Date(), copy.noticeMessage);
-  const t = screenMessages(ui.home);
+  const t = ui.home;
   // 열린 언어는 빌드 때 박히므로 환경변수 이름을 글자 그대로 적는다.
   const open = openLocales({ ENABLED_LOCALES: process.env.ENABLED_LOCALES });
 
