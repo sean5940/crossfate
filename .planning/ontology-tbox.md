@@ -193,4 +193,40 @@ name = "db"
 synonyms_ko = ["저장소 구현", "파일 저장소", "D1 저장소"]
 description = "결과·궁합·구매 기록을 메모리·파일·D1 구현으로 저장하는 저장소 계층(apps/web/lib/db/)"
 path_hints = ["apps/web/lib/db/"]
+
+[[domains]]
+name = "analytics"
+synonyms_ko = ["지표 수집", "분석 동의", "이벤트 추적"]
+description = "GA4 동의 배너와 화면 보기·결제 이벤트를 보내는 지표 수집 코드"
+path_hints = ["apps/web/components/analytics/", "apps/web/lib/analytics/"]
+
+[[domains]]
+name = "home"
+synonyms_ko = ["메인 화면", "홈 대시보드"]
+description = "첫 화면의 카드·결과 수·그룹 카드 같은 홈 대시보드 컴포넌트"
+path_hints = ["apps/web/components/home/"]
+
+[[domains]]
+name = "start-intent"
+synonyms_ko = ["시작 목적", "진입 선택"]
+description = "처음 들어온 사람이 개인 결과·궁합·그룹 가운데 어디로 갈지 고르는 화면"
+path_hints = ["apps/web/components/start-intent/"]
+
+[[domains]]
+name = "omikuji"
+synonyms_ko = ["오미쿠지", "운세 뽑기", "흉 불태우기", "뽑기 공유"]
+description = "하루 한 번 운세 쪽지를 뽑고 결과를 공유하거나 흉을 불태우는 기능"
+path_hints = ["apps/web/app/[locale]/omikuji/", "apps/web/app/api/omikuji/", "apps/web/components/omikuji/", "apps/web/server/omikuji/", "apps/web/content/omikuji/"]
+
+[[domains]]
+name = "ad-unlock"
+synonyms_ko = ["광고 열기", "보상형 광고", "광고 보고 열기"]
+description = "결제 대신 보상형 광고를 보고 결과를 여는 기능과 광고 서버 확인(SSV) 콜백"
+path_hints = ["apps/web/app/api/ad-unlock/", "apps/web/components/ad-unlock/", "apps/web/server/ad-unlock/"]
+
+[[domains]]
+name = "newyear"
+synonyms_ko = ["신년 운세", "토정비결", "띠별 운세", "삼재"]
+description = "새해 토정비결 괘와 띠별 신년 운세·삼재를 보여 주고 공유하는 기능"
+path_hints = ["apps/web/components/newyear/", "apps/web/server/newyear/"]
 ```
