@@ -496,10 +496,16 @@ interface LoadingInput {
 
 function applyLoading(input: LoadingInput, onPlayerImport: () => void): { restore: () => void; screen: ReactElement } {
   const player = input.player ?? "ok";
+  // 멈춘 재생기는 화면이 떨어질 때 푼다. 끝내 풀리지 않으면 vitest 가 그 뒤 화면의 대역까지 부르지 않는다.
+  let releaseHang: () => void = () => undefined;
   vi.doMock("lottie-web/build/player/lottie_light", () => {
     onPlayerImport();
     if (player === "fail") throw new Error("재생기를 받지 못했다(시험)");
-    if (player === "hang") return new Promise<never>(() => undefined);
+    if (player === "hang") {
+      return new Promise<ReturnType<typeof fakePlayer>>((resolve) => {
+        releaseHang = () => resolve(fakePlayer());
+      });
+    }
     return fakePlayer();
   });
 
@@ -537,6 +543,7 @@ function applyLoading(input: LoadingInput, onPlayerImport: () => void): { restor
     restoreMyResult();
     restoreMedia();
     restoreFetch();
+    releaseHang();
     vi.doUnmock("lottie-web/build/player/lottie_light");
   };
   return { restore, screen };

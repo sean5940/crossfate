@@ -383,8 +383,4 @@ describe("스텁은 결과를 내지 않는다", () => {
   it("공개 페이지 등록표에 띠 쪽이 없다", () => {
     expect(listPublicPages().filter((page) => page.key.startsWith("newyear_ddi:"))).toEqual([]);
   });
-
-  it("카카오 키를 읽지 않고 공유가 준비됐다고 하지 않는다", async () => {
-    expect(await withKakaoKeyForTest(() => kakaoJsKey())).toBeNull();
-  });
 });

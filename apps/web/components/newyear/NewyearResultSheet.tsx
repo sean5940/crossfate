@@ -1,7 +1,199 @@
-import type { NewyearView } from "@/server/newyear/view";
+import Link from "next/link";
 
-/** 신년 결과 본문 자리다(ADR-0077 6절). `shared` 는 공유로 연 결과다. */
-export function NewyearResultSheet(props: { view: NewyearView; kakaoKey: string | null; shared: boolean }) {
-  void props;
-  return <div />;
+import { KitFigure } from "@/components/newyear/KitFigure";
+import {
+  KR_BODY,
+  KR_BRAND,
+  KR_CAPTION,
+  KR_HEADLINE,
+  KR_LABEL,
+  KR_READING,
+  KrIcon,
+  KrPiece,
+  KrSeal,
+} from "@/components/newyear/kr-ui";
+import { fillCopy, kitAlt, newyearCopy, newyearExplain } from "@/components/newyear/newyear-copy";
+import { NewyearCrossLink } from "@/components/newyear/NewyearCrossLink";
+import { NewyearBar, NewyearHead } from "@/components/newyear/NewyearHead";
+import { NewyearMonths } from "@/components/newyear/NewyearMonths";
+import { NewyearShareActions } from "@/components/newyear/NewyearShareActions";
+import { KIT_BOOK_ASSET, kitAssetOfBranch } from "@/server/newyear/kit-names";
+import { newyearInputPath } from "@/server/newyear/paths";
+import { newyearOgImageUrl, newyearShareTitle, newyearShareUrl } from "@/server/newyear/share";
+import type { NewyearLocale } from "@/server/newyear/texts";
+import type { DdiCard, NewyearView } from "@/server/newyear/view";
+
+const uxKey = (name: string) => `ux.newyear_screens.02.${name}`;
+
+/** 좁은 폭은 한 단, 1100 부터 576·336 두 단이다. */
+export const RESULT_GRID =
+  "grid gap-0.5 min-[1100px]:max-w-[936px] min-[1100px]:grid-cols-[minmax(0,576fr)_minmax(0,336fr)] " +
+  "min-[1100px]:grid-rows-[auto_auto_1fr] min-[1100px]:gap-x-6";
+
+/** 옆 단이다. 좁은 폭에서는 묶음을 풀어 조각들이 본문 한 단에 끼어든다. 높은 화면에서만 위에 붙여 둔다. */
+export const RESULT_SIDE =
+  "contents min-[1100px]:col-start-2 min-[1100px]:row-span-3 min-[1100px]:row-start-1 min-[1100px]:grid " +
+  "min-[1100px]:gap-0.5 min-[1100px]:self-start [@media(min-width:1100px)_and_(min-height:900px)]:sticky " +
+  "[@media(min-width:1100px)_and_(min-height:900px)]:top-6";
+
+/**
+ * 신년 결과 한 장이다. 내 결과와 공유로 연 결과가 함께 쓴다.
+ * 설 기준 띠를 모르는 결과(태어난 해만 넣은 결과, 공유로 연 결과)에는 두 기준이 같다는 말을 하지 않는다.
+ */
+export function NewyearResultSheet({
+  view,
+  kakaoKey,
+  shared,
+}: {
+  view: NewyearView;
+  kakaoKey: string | null;
+  shared: boolean;
+}) {
+  const { locale, tojeong, ddi } = view;
+  const copy = newyearCopy(locale);
+  const { result } = copy;
+  const kind = tojeong === null ? "ddi" : "tojeong";
+  const explain = newyearExplain(locale);
+
+  return (
+    <div data-newyear-state="default">
+      <NewyearBar locale={locale} backHref={newyearInputPath(locale)} backUxKey={uxKey("back")} />
+      <div className={RESULT_GRID}>
+        <NewyearHead locale={locale} kind="result" />
+
+        <KrPiece className="pt-8">
+          <h2 className={KR_HEADLINE}>{result.summaryTitle}</h2>
+          <div
+            className={
+              tojeong === null
+                ? "mt-3"
+                : "mt-3 grid grid-cols-[minmax(0,1fr)_104px] items-start gap-4 min-[1100px]:grid-cols-[minmax(0,1fr)_176px]"
+            }
+          >
+            <p className={KR_READING} data-ux-key={uxKey("summary")}>
+              {tojeong === null ? view.ddiText : tojeong.overview}
+            </p>
+            {tojeong === null ? null : (
+              <KitFigure
+                asset={KIT_BOOK_ASSET}
+                size={384}
+                box={88}
+                alt={kitAlt(locale, "book", KIT_BOOK_ASSET)}
+                className="justify-self-end min-[1100px]:size-[152px]!"
+              />
+            )}
+          </div>
+          {tojeong === null ? null : <p className={`${KR_CAPTION} mt-4`}>{tojeong.basisText}</p>}
+        </KrPiece>
+
+        <div className={RESULT_SIDE}>
+          <DdiPiece view={view} shared={shared} />
+          <KrPiece>
+            <h2 className={`${KR_BRAND} mb-3`}>{copy.share.title}</h2>
+            <NewyearShareActions
+              locale={locale}
+              kind={kind}
+              shareUrl={newyearShareUrl(locale, view.shareToken)}
+              title={newyearShareTitle(locale, ddi.ipchun.name)}
+              imageUrl={newyearOgImageUrl(locale, view.shareToken)}
+              kakaoKey={kakaoKey}
+            />
+          </KrPiece>
+          <NewyearCrossLink locale={locale} kind={kind} className="order-2" />
+        </div>
+
+        <div className="order-1 min-w-0 min-[1100px]:col-start-1 min-[1100px]:row-start-3">
+          {tojeong === null ? (
+            <KrPiece as="div">
+              <p>{result.yearOnlyNote}</p>
+              <Link
+                href={newyearInputPath(locale)}
+                prefetch={false}
+                className={`${KR_LABEL} mt-2 inline-flex min-h-11 items-center gap-1 font-bold underline underline-offset-4`}
+              >
+                {result.yearOnlyButton}
+                <KrIcon name="next" size={20} />
+              </Link>
+            </KrPiece>
+          ) : (
+            <NewyearMonths locale={locale} months={tojeong.months} tracked={!shared} />
+          )}
+        </div>
+      </div>
+
+      <footer className="mt-0.5 min-[1100px]:max-w-[936px]">
+        {explain === null ? null : (
+          <KrPiece tone="ssuk" className="mb-0.5">
+            <h2 className={KR_BRAND}>{explain.title}</h2>
+            <ul className={`${KR_LABEL} mt-2 grid gap-2`}>
+              <li>{explain.tojeong}</li>
+              <li>{explain.samjae}</li>
+              <li>{explain.seol}</li>
+            </ul>
+          </KrPiece>
+        )}
+        <p className={`${KR_CAPTION} px-5 pt-5`}>{view.disclaimer}</p>
+      </footer>
+    </div>
+  );
+}
+
+function DdiPiece({ view, shared }: { view: NewyearView; shared: boolean }) {
+  const { locale, tojeong, ddi } = view;
+  const { result } = newyearCopy(locale);
+  const samjae = ddi.ipchun.stage === "none" ? result.samjaeNone : result.samjaeOut;
+  const sameBasis = !shared && tojeong !== null && !ddi.split;
+
+  return (
+    <KrPiece tone="jjok">
+      <h2 className={KR_HEADLINE}>{result.ddiTitle}</h2>
+      <div className="mt-3 grid gap-3">
+        <Seal
+          locale={locale}
+          card={ddi.ipchun}
+          basis={ddi.split ? result.basisIpchun : sameBasis ? result.basisBoth : null}
+        />
+        {ddi.split && ddi.seol !== null ? <Seal locale={locale} card={ddi.seol} basis={result.basisSeol} /> : null}
+      </div>
+      {sameBasis ? <p className={`${KR_LABEL} mt-3`}>{fillCopy(result.sameDdi, { name: ddi.ipchun.name })}</p> : null}
+      {view.splitText === null ? null : <p className={`${KR_LABEL} mt-3`}>{view.splitText}</p>}
+      {ddi.timeCheckNeeded ? <p className={`${KR_LABEL} mt-3`}>{result.timeCheck}</p> : null}
+      {tojeong === null && !shared ? <p className={`${KR_LABEL} mt-3`}>{result.yearOnlyDdi}</p> : null}
+      {tojeong === null ? null : <p className={`${KR_BODY} mt-3`}>{view.ddiText}</p>}
+      <p className="mt-4">
+        <span
+          data-ux-key={uxKey("samjae_chip")}
+          className={`${KR_LABEL} inline-block bg-(--kr-jjok) px-3 py-1 font-bold text-(--kr-mosi) dark:bg-(--kr-jagae) dark:text-(--kr-ottchil)`}
+        >
+          {samjae}
+        </span>
+      </p>
+      <p className={`${KR_BODY} mt-2`}>{view.samjaeText}</p>
+      <p className={`${KR_CAPTION} mt-3`}>{view.basisText}</p>
+    </KrPiece>
+  );
+}
+
+/** 띠 패 한 장이다. 그림·낙관·띠 이름을 한 묶음으로 둔다. */
+function Seal({ locale, card, basis }: { locale: NewyearLocale; card: DdiCard; basis: string | null }) {
+  const { result } = newyearCopy(locale);
+  const asset = kitAssetOfBranch(card.branch);
+  return (
+    <div className="flex items-center gap-4">
+      <div className="flex min-w-0 items-center gap-4" data-ux-key={uxKey("ddi_seal")}>
+        <KitFigure
+          asset={asset}
+          size={160}
+          box={72}
+          alt={kitAlt(locale, "ddi", asset)}
+          className="min-[1100px]:size-[88px]!"
+        />
+        <span className={`${KR_BRAND} flex flex-wrap items-center gap-2`}>
+          {fillCopy(result.ddiName, { name: card.name })}
+          <KrSeal hanja={card.hanja} stamp />
+        </span>
+      </div>
+      {basis === null ? null : <span className={`${KR_CAPTION} ml-auto text-right`}>{basis}</span>}
+    </div>
+  );
 }

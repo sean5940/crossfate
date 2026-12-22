@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 
 import { krSans, krSeal, krSerif } from "@/components/newyear/fonts";
+import { newyearCopy } from "@/components/newyear/newyear-copy";
 import { krCssVariables, krThemeCss } from "@/lib/newyear/kr-tokens";
+
+/** 입력과 내 결과의 제목이다. 공유로 연 결과처럼 제목이 따로 있는 쪽은 그 쪽의 값이 덮는다. */
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  return { title: newyearCopy((await params).locale === "en" ? "en" : "ko").title };
+}
 
 /**
  * 판에 맞지 않는 부품을 숨긴다. 부품이 인라인 `display` 를 달아도 숨도록 `!important` 를 쓴다.
