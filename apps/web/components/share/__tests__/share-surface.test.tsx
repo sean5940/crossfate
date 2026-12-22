@@ -237,13 +237,13 @@ it.each(["omikuji", "result", "group"] as const)("%s 상자에서 공유 시트�
   expect(paramsOf("share_click")).toEqual([{ surface, method: "link" }]);
 });
 
-it("뽑기 상자의 공유 시트가 실패해 복사로 대신하면 link 1건만 보낸다", async () => {
+it("뽑기 상자는 공유 시트를 부를 때 세고 실패해 복사로 대신해도 다시 세지 않는다", async () => {
   replace("share", () => Promise.reject(new Error("실패")));
   const { element, buttons } = boxOf("omikuji");
   const container = draw(element(true));
   await press(container, buttons.native!.key);
   expect(capture.sent()).toEqual([{ method: "copy", urls: [buttons.copy!.marked] }]);
-  expect(paramsOf("share_click")).toEqual([{ surface: "omikuji", method: "link" }]);
+  expect(paramsOf("share_click")).toEqual([{ surface: "omikuji", method: "system" }]);
 });
 
 it("뽑기 상자의 직접 복사 칸에도 표지 붙은 주소가 담긴다", async () => {

@@ -9,7 +9,7 @@
  * 「공유」 는 시스템 공유가 있으면 한 번 부르고 없으면 「링크 복사」 와 같게 처리한다.
  *
  * `surface` 를 받으면 위의 모든 주소에 화면 표지를 붙이고 `share_view`·`share_click` 을 보낸다(ADR-0076 2.4·2.6).
- * `share_click` 은 누름마다 1건이다. 시트를 닫아도 system 이고 시트가 없거나 실패해 복사로 대신하면 link 만 보낸다.
+ * `share_click` 은 누름마다 1건이다. 시트를 부를 때 system 을 보내므로 닫거나 실패해도 system 이다. 시트가 없어 복사로 대신하면 link 다.
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -67,8 +67,7 @@ export function OmikujiShareBox(props: OmikujiShareBoxProps): JSX.Element {
     field.current?.select();
   }, [manual]);
 
-  const copyLink = async () => {
-    trackShareClick(surface, "copy");
+  const writeLink = async () => {
     const outcome = await copyShareUrl(url, nav);
     if (outcome === "copied") {
       setManual(false);
@@ -81,6 +80,11 @@ export function OmikujiShareBox(props: OmikujiShareBoxProps): JSX.Element {
     }
   };
 
+  const copyLink = async () => {
+    trackShareClick(surface, "copy");
+    await writeLink();
+  };
+
   const share = async () => {
     if (!canNativeShare(nav)) {
       await copyLink();
@@ -89,15 +93,15 @@ export function OmikujiShareBox(props: OmikujiShareBoxProps): JSX.Element {
     // 공유 시트가 열려 있는 동안 다시 누르면 InvalidStateError 가 나 허위 복사로 번지므로 막는다.
     if (sharing.current) return;
     sharing.current = true;
+    trackShareClick(surface, "native");
     try {
       const blob = image.ready();
       const outcome = await nativeShare({ url, file: blob === null ? null : shareImageFile(blob) }, nav);
       if (outcome === "failed") {
-        await copyLink();
+        // 이 누름은 시트를 부를 때 이미 셌다. 대신하는 복사는 다시 세지 않는다.
+        await writeLink();
         return;
       }
-      // 시트가 실패하면 복사로 대신하므로 결과를 안 뒤에 센다. 그래야 누름 하나가 두 번 세어지지 않는다.
-      trackShareClick(surface, "native");
       if (outcome === "shared") trackEvent("omikuji_share", { grade, method: "native" });
     } finally {
       sharing.current = false;
