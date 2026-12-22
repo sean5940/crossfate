@@ -7,7 +7,7 @@
  *
  * - 빌드 자리는 임시 디렉터리의 git worktree 하나다(저장소 경로마다 하나). 지금 HEAD 로 맞추고
  *   `apps/web`·`packages` 의 커밋 안 한 변경과 새 파일을 옮긴 뒤 빌드한다. 내용이 같으면 다시 빌드하지 않는다(표지 파일).
- *   공유 빌드(`apps/web/.next`)를 덮지 않으려고 자리를 나눴다.
+ *   공유 빌드(`apps/web/.next`)를 덮지 않으려고 자리를 나눴다. 다른 저장소 경로가 만든 묵은 자리는 `build-copies.ts` 가 지운다.
  * - 서버는 시험 파일마다 하나다. `next start` 를 시험 파일 몫 작업 디렉터리(빌드 자리를 가리키는 링크 묶음)에서 띄운다.
  *   파일 저장소는 서버 작업 디렉터리의 `.data` 를 쓰므로(`DATA_DIR`) 시험 파일끼리 저장소가 섞이지 않는다.
  *   D1 바인딩이 없는 `next start` 는 파일 저장소를 쓴다. 테스트 계획의 「시험용 D1」 자리를 이 저장소가 맡는다.
@@ -21,6 +21,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { lockOwnerDead, markInUse, pruneCopies, touchCopy } from "./build-copies";
+
 /** 시험용 가짜 측정 ID 다. 운영 값이 아니다. */
 export const TEST_MEASUREMENT_ID = "G-TEST1234";
 /**
@@ -33,6 +35,8 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../../.."
 const SERVER_READY_MS = 180_000;
 const BUILD_LOCK_WAIT_MS = 1_800_000;
 const STAMP_FILE = ".epic-20261220-build-stamp";
+const COPY_PREFIX = "epic-20261220-web-";
+const lockName = (key: string) => `epic-20261220-build-${key}`;
 const STRIPPED_ENV = ["GA4_MEASUREMENT_ID", "NEXT_PUBLIC_GA4_MEASUREMENT_ID", "GLOBAL_LAUNCH", "ENABLED_LOCALES", "TZ", "OMIKUJI_NESTED_RUN"];
 const BUILD_PATHS = ["apps/web", "packages", "pnpm-lock.yaml", "package.json", "pnpm-workspace.yaml"];
 
@@ -59,18 +63,6 @@ function run(cmd: string, args: readonly string[], cwd: string, timeoutMs: numbe
 
 const sleep = (ms: number) => new Promise((resolvePromise) => setTimeout(resolvePromise, ms));
 
-function lockOwnerDead(owner: string): boolean {
-  if (!existsSync(owner)) return false;
-  const pid = Number(readFileSync(owner, "utf8").trim());
-  if (!Number.isInteger(pid) || pid <= 0) return false;
-  try {
-    process.kill(pid, 0);
-    return false;
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code === "ESRCH";
-  }
-}
-
 async function withLock<T>(name: string, work: () => Promise<T>): Promise<T> {
   const lock = join(tmpdir(), `${name}.lock`);
   const owner = join(lock, "pid");
@@ -81,7 +73,7 @@ async function withLock<T>(name: string, work: () => Promise<T>): Promise<T> {
       writeFileSync(owner, String(process.pid));
       break;
     } catch {
-      if (lockOwnerDead(owner)) {
+      if (lockOwnerDead(lock)) {
         rmSync(lock, { recursive: true, force: true });
         continue;
       }
@@ -115,11 +107,27 @@ async function treeState(): Promise<TreeState> {
   return { head, patch, untracked, stamp: hash.digest("hex") };
 }
 
-/** 빌드 자리를 지금 트리와 같게 맞추고 빌드한다. 빌드 자리 경로를 낸다. */
-async function buildMeasured(): Promise<string> {
+/**
+ * 빌드 자리를 지금 트리와 같게 맞추고 빌드한 뒤 오래 안 쓴 다른 자리를 지운다.
+ * 빌드 자리 경로와 다 쓴 뒤 부를 함수를 낸다.
+ */
+async function buildMeasured(): Promise<{ root: string; release(): void }> {
   const key = createHash("sha1").update(REPO_ROOT).digest("hex").slice(0, 12);
-  const dir = join(tmpdir(), `epic-20261220-web-${key}`);
-  await withLock(`epic-20261220-build-${key}`, async () => {
+  const dir = join(tmpdir(), `${COPY_PREFIX}${key}`);
+  const release = markInUse(dir);
+  try {
+    await buildInto(dir, key);
+    touchCopy(dir);
+    pruneCopies(dir, COPY_PREFIX, (other) => join(tmpdir(), `${lockName(other)}.lock`));
+  } catch (error) {
+    release();
+    throw error;
+  }
+  return { root: dir, release };
+}
+
+async function buildInto(dir: string, key: string): Promise<void> {
+  await withLock(lockName(key), async () => {
     const state = await treeState();
     const stampPath = join(dir, "apps", "web", ".next", STAMP_FILE);
     if (existsSync(stampPath) && readFileSync(stampPath, "utf8") === state.stamp) return;
@@ -144,7 +152,6 @@ async function buildMeasured(): Promise<string> {
     await run("corepack", ["pnpm", "--filter", "@crossfate/web", "build"], dir, 1_500_000);
     writeFileSync(stampPath, state.stamp);
   });
-  return dir;
 }
 
 function freePort(): Promise<number> {
@@ -189,7 +196,7 @@ export interface MeasuredWeb {
 
 /** 가짜 측정 ID 를 넣은 운영 빌드를 띄운다. 시험 파일마다 한 번 부른다. */
 export async function startMeasuredWeb(): Promise<MeasuredWeb> {
-  const root = await buildMeasured();
+  const { root, release } = await buildMeasured();
   const webRoot = join(root, "apps", "web");
   // 서버 작업 디렉터리는 빌드 자리 `apps/web` 의 항목을 하나씩 가리키는 링크 묶음이다. `.data` 만 빼서 시험 파일 몫으로 둔다.
   // `next start <dir>` 로 작업 디렉터리만 바꾸면 next.config.ts 의 상대 import 가 풀리지 않았다.
@@ -224,6 +231,7 @@ export async function startMeasuredWeb(): Promise<MeasuredWeb> {
     process.removeListener("exit", onExit);
     liveChildren.delete(child);
     rmSync(workDir, { recursive: true, force: true });
+    release();
   };
   const deadline = Date.now() + SERVER_READY_MS;
   while (Date.now() < deadline) {
