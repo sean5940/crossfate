@@ -6,6 +6,8 @@
  * 스텁에서도 assertion 실패로 끝나게, 던질 수 있는 호출은 settle 로 감싸고 어긋난 점은 목록에 모아 한 번에 견준다.
  */
 
+import { isDeepStrictEqual } from "node:util";
+
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { createMemoryReactionStore } from "@/server/reactions/memory-reaction-store";
@@ -108,8 +110,8 @@ it("TC-result-expectation-gap-013 항목 키 하나가 판정 하나에 대응�
       const slotSource =
         source.system === SUBTYPE_SYSTEM
           ? (personalitySources.find((candidate) => candidate.slot === source.slot && isTypeSentenceSource(candidate, "personality")) ??
-            readingSources.find((candidate) => JSON.stringify(candidate) === JSON.stringify(source)))
-          : personalitySources.find((candidate) => JSON.stringify(candidate) === JSON.stringify(source));
+            readingSources.find((candidate) => isDeepStrictEqual(candidate, source)))
+          : personalitySources.find((candidate) => isDeepStrictEqual(candidate, source)); // 선택 덤프는 키를 이름순으로 낸다. 키 순서는 보지 않는다.
       if (slotSource === undefined) {
         problems.push(`${entry.id} ${key}: source 가 성격 설명 구획 sources 에 없다`);
       }

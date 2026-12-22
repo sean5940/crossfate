@@ -7,10 +7,15 @@
  * 실패하고 TASK-4 가 견줌을 채우면 함께 통과한다. 두 골든의 머리 칸 `baseCommit` 은 견주지 않는다(다시 뽑을 때마다 HEAD 로 바뀐다).
  * 궁합 판정을 보는 기존 단위 시험은 CIC-0001 이 기대값을 바꾸지 않은 채 돌린다. 이 파일은 돌리지 않는다.
  * 골든은 git 을 부르지 않고 커밋된 파일만 읽는다.
+ *
+ * 골든 대체(ADR-0073 2.6): 시기 부호·지지 십신·태국 요일·달 황경을 고치며 `selection-base.json` 을 다시 뽑고 결과 13개를 더했다.
+ * 그래서 셋째 시험은 「차이 0건」 대신 고친 계산이 닿는 칸에서만 차이가 나는지 본다. 바뀌기 전 골든은 그대로 두고 견준다.
+ * 유형 키는 스냅숏의 소축 점수에서 시험이 따로 계산해 두 골든을 모두 검사한다.
  */
 
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 
 import { describe, expect, it, vi } from "vitest";
 
@@ -25,7 +30,48 @@ const AFTER_GOLDEN = fileURLToPath(new URL("../../../apps/web/server/results/__f
 type Snapshots = Record<string, Record<string, unknown>>;
 interface SnapshotShape {
   type32: string;
-  sections: { texts: string[] }[];
+  scores: Record<string, number>;
+  crossVerdicts: string[];
+  sections: { sectionId: string; sources: unknown[]; texts: string[] }[];
+}
+
+type TimingSigns = readonly [e1: number, e2: number, e3: number];
+/** 고치기 전에는 시기 영역도 세 소축의 단순 평균이었다. */
+const OLD_TIMING_SIGNS: TimingSigns = [1, 1, 1];
+/** ADR-0073 2.1: E2 는 양수가 조기라 부호를 뒤집어 평균한다. */
+const NEW_TIMING_SIGNS: TimingSigns = [1, -1, 1];
+
+/** 영역마다 [양수 쪽(0 포함), 음수 쪽] 이름이다. */
+const AREA_LETTERS = { A: ["out", "acc"], B: ["cir", "acc"], C: ["fast", "slow"], D: ["exp", "dep"] } as const;
+
+/** 소축 점수만 보고 유형 키를 계산한다. 구현의 유형 함수를 부르지 않는다. */
+function expectedType32(scores: Record<string, number>, signs: TimingSigns): string {
+  const letters = Object.entries(AREA_LETTERS).map(([area, [plus, minus]]) => {
+    const values = [1, 2, 3, 4].map((index) => scores[`${area}${index}`] ?? Number.NaN);
+    return values.reduce((sum, value) => sum + value, 0) / values.length >= 0 ? plus : minus;
+  });
+  const timing = signs.reduce((sum, sign, index) => sum + sign * (scores[`E${index + 1}`] ?? Number.NaN), 0) / signs.length;
+  return [...letters, timing >= 0 ? "late" : "early"].join("-");
+}
+
+function typeProblems(snapshots: Snapshots, signs: TimingSigns): string[] {
+  return Object.entries(snapshots).flatMap(([id, perLocale]) =>
+    Object.entries(perLocale).flatMap(([locale, value]) => {
+      const { type32, scores } = value as SnapshotShape;
+      const expected = expectedType32(scores, signs);
+      return type32 === expected ? [] : [`${id}.${locale}: ${type32} 기대 ${expected}`];
+    }),
+  );
+}
+
+/** ADR-0073 이 바꿀 수 있는 칸이다. E2·E3 점수와 구획 이름·차례는 들지 않는다. */
+const ALLOWED_DIFF = /^[^.]+\.(ko|en)\.(type32|scores\.([A-D][1-4]|E1)|crossVerdicts\[\d+\]|sections\[\d+\]\.(sources|texts)(\[\d+\](\.\w+)?)?)$/;
+
+/** 시기 영역(E) 평균으로 문장을 고르는 구획이다. */
+const TIMING_SECTION = "domain_e";
+
+function isUntouchedAxis(verdict: string): boolean {
+  return verdict.startsWith("E2:") || verdict.startsWith("E3:");
 }
 
 function diffOf(before: unknown, after: unknown) {
@@ -74,7 +120,7 @@ describe("결과 문장 골든", () => {
     expect(diffs.map((diff) => diff.field)).toEqual(["other"]);
   });
 
-  it("TC-epic-20261104-033 바뀌기 전 골든과 이 에픽 판 골든은 결과 수와 기준 시각이 같고 문장 밖 칸 차이가 0건이다", async () => {
+  it("TC-epic-20261104-033 바뀌기 전 골든과 지금 골든은 기준 시각이 같고 문장 밖 칸 차이가 ADR-0073 이 고친 계산에서만 난다", async () => {
     const before = readQGolden("selection-base.before");
     const after = JSON.parse(readFileSync(AFTER_GOLDEN, "utf8")) as { referenceTime: string; snapshots: Snapshots };
     expect(Object.keys(before.snapshots), "바뀌기 전 골든의 결과 아이디 수").toHaveLength(39);
@@ -87,10 +133,33 @@ describe("결과 문장 골든", () => {
     const probeDiffs = await diffOf(before.snapshots, probe);
     expect(probeDiffs.map((diff) => diff.field), "견본 쌍에서 잡은 차이").toEqual(["other"]);
 
-    const diffs = await diffOf(before.snapshots, after.snapshots);
-
-    expect(snapshotCount(after.snapshots), "결과 수").toBe(snapshotCount(before.snapshots));
     expect(after.referenceTime, "기준 시각").toBe(before.referenceTime);
-    expect(diffs.filter((diff) => diff.field === "other").map((diff) => diff.path), "문장 밖 칸 차이의 경로").toEqual([]);
+    expect(Object.keys(before.snapshots).filter((id) => after.snapshots[id] === undefined), "새 골든에서 빠진 결과 아이디").toEqual([]);
+    const kept: Snapshots = Object.fromEntries(Object.keys(before.snapshots).map((id) => [id, after.snapshots[id] ?? {}]));
+    expect(snapshotCount(kept), "앞 골든과 겹치는 결과 수").toBe(snapshotCount(before.snapshots));
+
+    // 유형 키는 골든을 믿지 않고 그 스냅숏의 소축 점수에서 시험이 따로 계산한다. 앞 골든은 옛 규칙, 새 골든은 ADR-0073 규칙이다.
+    expect(typeProblems(before.snapshots, OLD_TIMING_SIGNS), "앞 골든의 유형 키와 옛 규칙의 차이").toEqual([]);
+    expect(typeProblems(after.snapshots, NEW_TIMING_SIGNS), "새 골든의 유형 키와 ADR-0073 규칙의 차이").toEqual([]);
+
+    // 계산 수정이 닿지 않는 칸은 그대로다. E2·E3 점수와 교차 판정, 구획 차례가 여기 든다.
+    const diffs = (await diffOf(before.snapshots, kept)).filter((diff) => diff.field === "other");
+    expect(diffs.map((diff) => diff.path).filter((path) => !ALLOWED_DIFF.test(path)), "ADR-0073 이 허용하지 않은 칸 차이의 경로").toEqual([]);
+    let sameJudgmentCount = 0;
+    for (const [id, perLocale] of Object.entries(before.snapshots)) {
+      for (const [locale, value] of Object.entries(perLocale)) {
+        const old = value as SnapshotShape;
+        const now = kept[id]?.[locale] as SnapshotShape;
+        const label = `${id}.${locale}`;
+        expect(now.crossVerdicts.filter(isUntouchedAxis), `${label} E2·E3 교차 판정`).toEqual(old.crossVerdicts.filter(isUntouchedAxis));
+        // 점수·유형 키·교차 판정이 모두 그대로인 결과는 시기 구획만 바뀔 수 있다. 시기 영역 평균은 E2 부호 때문에 점수가 같아도 바뀐다.
+        const sameJudgment = !diffs.some((diff) => diff.path.startsWith(`${label}.`) && !diff.path.startsWith(`${label}.sections`));
+        if (!sameJudgment) continue;
+        sameJudgmentCount += 1;
+        const changed = old.sections.filter((section, index) => !isDeepStrictEqual(section.sources, now.sections[index]?.sources)).map((section) => section.sectionId);
+        expect(changed.filter((sectionId) => sectionId !== TIMING_SECTION), `${label} 시기 밖 구획의 문장 출처`).toEqual([]);
+      }
+    }
+    expect(sameJudgmentCount, "점수가 그대로라 출처까지 견준 결과 수").toBeGreaterThan(0);
   });
 });

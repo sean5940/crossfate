@@ -15,7 +15,7 @@ import type { BirthInput } from "@crossfate/engines";
 import { foldText } from "../epic-20261102/support/tc-helpers";
 import { findAllByKey, findByKey, isBefore } from "../result-expectation-gap/support/html-reading";
 import { bandFixturesB, loadAxes, loadNarrate } from "./support/axes-access";
-import { REACTION_COPY_EXPECTED, TIMING_SENTENCES_EXPECTED } from "./support/copy";
+import { REACTION_COPY_EXPECTED, TIMING_SENTENCES_EXPECTED, shownTimingBandExpected } from "./support/copy";
 import { P1, P2, P3, P4, R0, toFormBirth } from "./support/fixtures";
 import { assertSupportedLocales, assertTimingSentences, once } from "./support/headers";
 import { EPIC_KEY_PREFIX, REACTION_ITEM_KEY, REACTION_LIST_KEY, assertTimingUxKeysMatch, epicKey } from "./support/keys";
@@ -137,7 +137,7 @@ describe("TASK-5 시기 특징 문장", () => {
   });
 
   it("TC-e2-e3-54-23-016 반응 항목 가운데 시기 특징 항목이 정확히 하나이고 항목 키가 E2 판정을 가리킨다", async () => {
-    const { computeTimingIndicators, judgeE2 } = await loadAxes();
+    const { computeAxes, computeTimingIndicators, judgeE2 } = await loadAxes();
     const { buildResultReading } = await import("@/server/result-view/result-reading");
     const { getResultReadingSource, isTimingAxisSource } = await import("@/server/result-view/result-reading-source");
     const { reactionItemKeysOf, timingItemKey, traitAxisOfSource } = await import("@/server/result-view/timing-item");
@@ -218,7 +218,10 @@ describe("TASK-5 시기 특징 문장", () => {
       if (reading.timing === undefined) {
         problems.push(`${label}: 결과 읽기에 timing 칸이 없다`);
       } else {
-        if (JSON.stringify(reading.timing.source) !== JSON.stringify({ system: "axis_e2", verdict: band, slot: 0 })) {
+        // 출처는 화면에 보인 문장을 가리킨다. 제목과 반대인 문장은 가운데 문장으로 바뀐다(ADR-0073 2.2). 항목 키는 아래처럼 판정 구간 그대로다.
+        const shownBand = shownTimingBandExpected(band, computeAxes(input).typeKey);
+        if (reading.timing.band !== band) problems.push(`${label}: timing.band ${reading.timing.band} 기대 ${band}`);
+        if (JSON.stringify(reading.timing.source) !== JSON.stringify({ system: "axis_e2", verdict: shownBand, slot: 0 })) {
           problems.push(`${label}: timing.source ${JSON.stringify(reading.timing.source)}`);
         }
         if (traitAxisOfSource(reading.timing.source) !== "E2") problems.push(`${label}: traitAxisOfSource ${traitAxisOfSource(reading.timing.source)}`);
