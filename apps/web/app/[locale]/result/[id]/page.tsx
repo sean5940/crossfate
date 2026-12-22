@@ -38,6 +38,7 @@ import { YearArea } from "@/components/fortune-calendar/YearArea";
 import { KEPT_PANEL_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
 import { periodDeepMessagesKo, YEAR_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
 import { getReactionMessages } from "@/components/reactions/messages";
+import { CalculationBasisNotice } from "@/components/result/CalculationBasisNotice";
 import { LuckDeepEntry } from "@/components/result-layout/LuckDeepEntry";
 import { NextActions } from "@/components/result-layout/NextActions";
 import { ResultBody } from "@/components/result-layout/ResultBody";
@@ -512,6 +513,8 @@ export default async function ResultPage({ params, searchParams }: Params) {
         }
         pageEnd={
           <>
+            {/* 읽기 본문이 끝난 자리다. 글이 ko·en 에만 있어 그 밖 로캘에는 두지 않는다. */}
+            {isEpicDictionaryLocale(locale) && <CalculationBasisNotice locale={locale} />}
             {matchSlot ? (
               <StartSlot intent="match" heading={startMessages.slotHeading}>
                 {nextActions}
