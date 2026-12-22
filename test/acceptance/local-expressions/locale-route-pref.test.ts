@@ -9,6 +9,7 @@ import { entryResponseForTest, localeRouteResponseForTest } from "@/components/g
 import { parseLocaleSignal } from "@/i18n/locale-route";
 
 import { restoreEnv } from "../../../integration_test/acceptance/global-launch/support/switch";
+import { shareAppServer } from "./support/app-server";
 import { asResponse, firstSegment, locationOf, signalMetas } from "./support/route-response";
 import { PREF_ACCEPT_LANGUAGES } from "./support/rule-table";
 
@@ -32,7 +33,7 @@ vi.mock("@/node_modules/next/server.js", async (importOriginal) => ({
   ...(await import("../../../integration_test/acceptance/global-launch/support/render")).nextServerConnection,
 }));
 
-vi.setConfig({ testTimeout: 600_000 });
+shareAppServer();
 
 afterEach(restoreEnv);
 
@@ -76,6 +77,10 @@ describe("TC-local-expressions-002 고른 언어 쿠키", () => {
         expect(withCookie, what).toEqual(without);
         expect(withCookie.metas, `${what}: 신호 meta`).toEqual([]);
       }
+      // 헤더가 없으면 진입 판정이 통과라 위에서는 본문을 못 본다. 그려진 화면에서 신호를 따로 센다.
+      const screen = await localeRouteResponseForTest({ url: "/", cookie: `cf_locale=${value}` });
+      expect(screen.status, `쿠키 ${value}, 헤더 없음: 화면의 상태 코드`).toBe(200);
+      expect(signalMetas(await screen.text()), `쿠키 ${value}, 헤더 없음: 화면의 신호 meta`).toEqual([]);
     }
   });
 

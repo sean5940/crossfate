@@ -47,6 +47,20 @@ describe("TC-local-expressions-012 화면 안 이동", () => {
     await page.navigate("/ja/omikuji");
     expect(localeCookie(), "/ja/omikuji 로 간 뒤의 쿠키").toBe("ko");
     expect(localeEvents(page), "이벤트 전체").toEqual([SWITCH_EN_KO]);
+    expect(writes, "쿠키를 쓴 횟수").toHaveLength(1);
+  });
+
+  it("TC-local-expressions-012 언어가 바뀌며 비콘이 다시 마운트돼도 쿠키를 ko 로 한 번 쓰고 locale_switch 를 한 건 보낸다", async () => {
+    document.cookie = "cf_locale=en; Path=/";
+    const writes = recordLocaleCookieWrites();
+    const page = await openPage({ url: "/en", consent: "granted" });
+    await page.navigateWithRemount("/ko/omikuji");
+    expect(localeEvents(page), "다시 마운트된 뒤의 이벤트").toEqual([SWITCH_EN_KO]);
+    expect(writes, "쓴 쿠키 문자열").toEqual([localePrefCookieString("ko", true)]);
+
+    await page.navigateWithRemount("/ko/guides");
+    expect(localeEvents(page), "같은 언어로 다시 마운트된 뒤의 이벤트").toEqual([SWITCH_EN_KO]);
+    expect(writes, "쿠키를 쓴 횟수").toHaveLength(1);
   });
 
   it("TC-local-expressions-012 쿠키가 없으면 같은 언어 이동은 아무것도 쓰지 않고 다른 언어 이동은 쿠키만 쓴다", async () => {

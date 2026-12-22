@@ -9,6 +9,7 @@ import { entryResponseForTest, localeRouteResponseForTest } from "@/components/g
 import { openLocales, parseLocaleSignal, resolveLocaleRoute } from "@/i18n/locale-route";
 
 import { restoreEnv } from "../../../integration_test/acceptance/global-launch/support/switch";
+import { shareAppServer } from "./support/app-server";
 import { BASELINE, asResponse, firstSegment, locationOf, setCookiesOf, signalMetas, varyTokens } from "./support/route-response";
 import { KO_EN, RULE_ROWS, RULE_ROW_COUNT } from "./support/rule-table";
 
@@ -32,7 +33,7 @@ vi.mock("@/node_modules/next/server.js", async (importOriginal) => ({
   ...(await import("../../../integration_test/acceptance/global-launch/support/render")).nextServerConnection,
 }));
 
-vi.setConfig({ testTimeout: 600_000 });
+shareAppServer();
 
 afterEach(restoreEnv);
 

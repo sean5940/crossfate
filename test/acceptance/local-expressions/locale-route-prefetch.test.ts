@@ -14,6 +14,7 @@ import {
 } from "@/components/global-launch/__tests__/locale-screens";
 
 import { restoreEnv } from "../../../integration_test/acceptance/global-launch/support/switch";
+import { shareAppServer } from "./support/app-server";
 import { asResponse, locationOf, setCookiesOf, signalMetas } from "./support/route-response";
 
 vi.mock("server-only", () => ({}));
@@ -36,9 +37,22 @@ vi.mock("@/node_modules/next/server.js", async (importOriginal) => ({
   ...(await import("../../../integration_test/acceptance/global-launch/support/render")).nextServerConnection,
 }));
 
-vi.setConfig({ testTimeout: 600_000 });
+shareAppServer();
 
 afterEach(restoreEnv);
+
+/**
+ * Next 는 `_rsc` 값이 헤더와 맞지 않는 요청을 같은 경로의 맞는 주소로 한 번 돌려보낸다.
+ * 돌려보낸 응답만 보면 신호가 없는 것이 당연하므로 브라우저처럼 따라가 마지막 응답까지 모은다.
+ */
+async function openLikeRouter(url: string, cookie: string, headers: Readonly<Record<string, string>>): Promise<Response[]> {
+  const first = await localeRouteResponseForTest({ url, cookie, headers });
+  const location = first.headers.get("location");
+  if (location === null) return [first];
+  const target = new URL(location, `https://example.test${url}`);
+  if (target.pathname !== url || !target.searchParams.has("_rsc")) return [first];
+  return [first, await localeRouteResponseForTest({ url: target.pathname + target.search, cookie, headers })];
+}
 
 const KINDS = [
   ["미리 받기", NEXT_PREFETCH_HEADERS],
@@ -55,9 +69,15 @@ describe("TC-local-expressions-013 문서 요청이 아닌 요청", () => {
 
     for (const [kind, headers] of KINDS) {
       for (const url of ["/ko", "/ko/omikuji"]) {
-        const response = await localeRouteResponseForTest({ url, cookie, headers });
-        expect(setCookiesOf(response, "cf_locale"), `${kind} ${url}: 쿠키`).toEqual([]);
-        expect(signalMetas(await response.text()), `${kind} ${url}: 신호`).toEqual([]);
+        const responses = await openLikeRouter(url, cookie, headers);
+        expect(responses.at(-1)?.status, `${kind} ${url}: 마지막 상태 코드`).toBe(200);
+        for (const response of responses) {
+          expect(setCookiesOf(response, "cf_locale"), `${kind} ${url}: 쿠키`).toEqual([]);
+          const body = await response.text();
+          expect(signalMetas(body), `${kind} ${url}: 신호`).toEqual([]);
+          // 화면 조각 응답은 HTML 이 아니라 태그로는 못 찾는다. 신호 값의 글자로 한 번 더 본다.
+          expect(body, `${kind} ${url}: 본문의 신호 값`).not.toContain("switch.en.ko");
+        }
       }
     }
   });

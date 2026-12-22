@@ -66,6 +66,8 @@ export interface BeaconPage {
   redraw(): Promise<void>;
   /** 라우터가 화면 안에서 이동한 것처럼 주소를 바꾸고 다시 그린다. */
   navigate(path: string): Promise<void>;
+  /** 언어가 바뀌는 이동이다. 루트 레이아웃이 갈리므로 같은 모듈의 비콘을 떼고 새로 붙인다. */
+  navigateWithRemount(path: string): Promise<void>;
   acceptOnBanner(): Promise<void>;
   /** 분석 도구로 나간 이벤트 전부다. 동의 제공자가 gtag 를 새로 깔면 dataLayer 로 나가므로 둘을 합친다. */
   events(): SentEvent[];
@@ -112,7 +114,7 @@ export async function openPage(options: PageOptions, child?: () => ReactElement 
   };
 
   const flush = () => act(async () => undefined);
-  const view = render(tree());
+  let view = render(tree());
   await flush();
 
   return {
@@ -124,6 +126,12 @@ export async function openPage(options: PageOptions, child?: () => ReactElement 
     async navigate(path) {
       window.history.pushState(null, "", path);
       view.rerender(tree());
+      await flush();
+    },
+    async navigateWithRemount(path) {
+      window.history.pushState(null, "", path);
+      view.unmount();
+      view = render(tree());
       await flush();
     },
     async acceptOnBanner() {

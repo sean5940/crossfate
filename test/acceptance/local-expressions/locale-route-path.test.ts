@@ -2,16 +2,18 @@
 /**
  * 언어 경로가 있는 주소의 쿠키·신호·대체 언어 링크를 보는 인수 테스트다. TC-local-expressions-003·004 를 본다.
  *
- * 테스트 계획의 주소 가운데 기준 빌드에서 404 인 여섯은 impl/TASK-0a.md 의 「기준 주소」 표가 정한 화면으로 바꿨다.
+ * 테스트 계획의 주소 가운데 기준 빌드에서 404 인 것은 impl/TASK-0a.md 의 「기준 주소」 표가 정한 화면으로 바꿨다.
+ * `/ko/guides`·`/en/guides` 는 색인 표지를 켜면 200 이라 TC-004 에서 계획의 주소를 그대로 쓴다.
  */
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { localeRouteResponseForTest } from "@/components/global-launch/__tests__/locale-screens";
 import { parseLocaleSignal } from "@/i18n/locale-route";
 
 import { restoreEnv } from "../../../integration_test/acceptance/global-launch/support/switch";
-import { BASELINE, CookieJar, alternateLinks, firstSegment, locationOf, setCookiesOf, signalMetas } from "./support/route-response";
+import { shareAppServer } from "./support/app-server";
+import { BASELINE, CookieJar, alternateLinks, locationOf, setCookiesOf, signalMetas } from "./support/route-response";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
@@ -33,9 +35,13 @@ vi.mock("@/node_modules/next/server.js", async (importOriginal) => ({
   ...(await import("../../../integration_test/acceptance/global-launch/support/render")).nextServerConnection,
 }));
 
-// 화면 백여 개를 실제 경로로 그린다.
-vi.setConfig({ testTimeout: 600_000 });
+shareAppServer();
 
+// 대체 언어 링크는 색인 표지가 켜진 빌드에만 실린다. 파일이 서버 하나를 나눠 쓰므로 첫 요청 전에 켠다.
+beforeEach(() => {
+  vi.stubEnv("SEO_GEO_AEO_INDEXING", "on");
+  vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://crossfate.app");
+});
 afterEach(restoreEnv);
 
 describe("TC-local-expressions-003 언어 경로 문서 요청", () => {
@@ -73,6 +79,8 @@ describe("TC-local-expressions-003 언어 경로 문서 요청", () => {
     expect(jaOmikuji.cookies, "/ja/omikuji 가 쓴 쿠키").toEqual([]);
     expect(jaOmikuji.response.status, "/ja/omikuji 의 상태 코드").toBe(BASELINE["/ja/omikuji"].status);
     expect(jar.get("cf_locale"), "/ja/omikuji 뒤의 쿠키").toBe("ko");
+    // 오류 화면에는 신호가 없는 것이 당연하다. 아래의 「신호 없음」 은 열린 화면에서만 뜻이 있다.
+    expect([enHome, enBirth, koOmikuji, koBirth].map(({ response }) => response.status), "언어 경로의 상태 코드").toEqual([200, 200, 200, 200]);
     expect([root, enHome, enBirth, koBirth, jaOmikuji].flatMap(({ metas }) => metas), "나머지 요청의 신호").toEqual([]);
 
     jar.startNewSession();
@@ -86,34 +94,29 @@ describe("TC-local-expressions-003 언어 경로 문서 요청", () => {
 
 describe("TC-local-expressions-004 언어 경로의 고정과 대체 언어 링크", () => {
   const URLS = [
-    "/ko", "/en", "/ko/omikuji", "/ko/birth", "/en/birth", "/ko/type", "/en/legal/terms",
+    "/ko", "/en", "/ko/omikuji", "/ko/guides", "/en/guides", "/ko/type", "/en/legal/terms",
     "/ko/system/western", "/en/system/western", "/ko/system/saju", "/en/system/saju", "/ko/legal/terms",
   ];
+  /** 영어판이 없는 화면이다. 이 에픽 전에도 en 링크를 싣지 않으므로 en 링크는 보지 않는다. */
+  const KO_ONLY = ["/ko/omikuji", "/ko/type"];
   const COOKIES = ["cf_locale=ko", "cf_locale=en", null];
   const ACCEPT_LANGUAGES = ["ko", "en", "ja"];
   const CLOSED = ["ja", "zh-hant", "th", "vi"];
 
   it("TC-local-expressions-004 쿠키와 브라우저 언어가 달라도 다른 언어로 가지 않고 화면마다 ko·en·x-default 링크만 있으며 일본어 주소는 닫혀 있다", async () => {
     let responses = 0;
-    let screens = 0;
-    const moved: string[] = [];
     for (const url of URLS) {
+      const hreflangs = KO_ONLY.includes(url) ? ["ko", "x-default"] : ["ko", "en", "x-default"];
       for (const cookie of COOKIES) {
         for (const acceptLanguage of ACCEPT_LANGUAGES) {
           const what = `${url} (쿠키 ${cookie ?? "없음"}, 헤더 ${acceptLanguage})`;
           const response = await localeRouteResponseForTest({ url, cookie, acceptLanguage });
           responses += 1;
-          const location = response.headers.get("location");
-          if (response.status >= 300 && response.status < 400 && location !== null) {
-            if (firstSegment(new URL(location, "https://example.test").pathname) !== firstSegment(url)) moved.push(what);
-          }
-          if (response.status !== 200) continue;
-
-          screens += 1;
+          expect({ status: response.status, location: response.headers.get("location") }, `${what}: 이동 없이 열린다`).toEqual({ status: 200, location: null });
           const html = await response.text();
           if (url === "/ko") expect(html, `${what}: 본문`).toContain("교차운세");
           const links = alternateLinks(html);
-          for (const hreflang of ["ko", "en", "x-default"]) {
+          for (const hreflang of hreflangs) {
             expect(links.filter((link) => link.hreflang === hreflang), `${what}: hreflang ${hreflang}`).toHaveLength(1);
           }
           expect(links.filter((link) => CLOSED.includes(link.hreflang)), `${what}: 닫힌 언어 링크`).toEqual([]);
@@ -124,8 +127,6 @@ describe("TC-local-expressions-004 언어 경로의 고정과 대체 언어 링�
       }
     }
     expect(responses, "응답 수").toBe(108);
-    expect(screens, "200 으로 연 화면 수").toBeGreaterThan(0);
-    expect(moved, "다른 언어로 이동한 요청").toEqual([]);
 
     for (const url of ["/ja", "/ja/omikuji"] as const) {
       const response = await localeRouteResponseForTest({ url, acceptLanguage: "ja" });
