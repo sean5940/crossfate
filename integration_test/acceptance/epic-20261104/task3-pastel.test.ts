@@ -1,12 +1,10 @@
 // @vitest-environment node
 /**
- * TASK-3(파스텔 2단계) 몫 TC-036·037 이다. 공유 이미지를 그리는 코드의 색이 파스텔 토큰에서만 오는지 본다.
+ * TASK-3(파스텔 2단계) 몫 TC-037 이다. 공유 이미지를 그리는 코드의 색이 파스텔 토큰에서만 오는지 본다.
  *
- * - TC-036: 전역 CSS 테마 변수와 `PASTEL_TOKENS` 가 같은지 본다.
- *   유형 그림 파일의 색·해시·매니페스트 단언은 그림이 예전 일러스트로 돌아가며 걷었다(에픽 epic-20261122).
+ * - TC-036(전역 CSS 테마 변수와 `PASTEL_TOKENS` 대조)은 걷었다. 전역 CSS 가 새 토큰으로 바뀌고 TC-crossfate-s3-design-md-002 가 그 값을 본다.
  * - TC-037: 공유 이미지 응답 모양과, 그리는 두 파일의 색 리터럴·import 를 본다. 리터럴 검사는 견본 둘을 먼저 잡는지 본다.
  *   두 파일이 그림을 `typeArtDataUri` 로 받는지도 본다(에픽 epic-20261122, 앞서는 옛 그림 경로 함수를 import 하는지 봤다).
- * - CSS 변수 이름은 앞 `--`·`color-` 를 떼고 `-` 를 지운 소문자로 견준다. `--color-ink-soft` 와 열 이름 `inkSoft` 가 `inksoft` 로 만난다.
  * - 이 파일의 시험은 TASK-3 가 구현하기 전에는 모두 실패하는 것이 정상이다.
  */
 
@@ -15,8 +13,6 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { PASTEL_TOKENS, cssThemeTokens } from "@/lib/design/pastel-tokens";
 
 import { resetEpicContext } from "./support/context";
 import { createLockedMatch, resetFixtureWorld } from "./support/fixtures";
@@ -33,7 +29,7 @@ vi.mock("@/server/purchases/purchase-store", async (o) => ({ ...(await o<object>
 vi.mock("@/node_modules/next/headers.js", async () => (await import("@/test-support/epic-20261104/fixtures")).fixtureHeadersModule);
 vi.mock("@/node_modules/next/navigation.js", async (o) => ({ ...(await o<object>()), ...(await import("../open-to-unlock/support/page-env")).navigationHooks }));
 vi.mock("@/node_modules/next/cache.js", async () => (await import("../open-to-unlock/support/page-env")).nextCacheModule);
-// beforeEach 의 resetFixtureWorld 가 첫 시험에서 시험 진입점 전체를 import 한다. 병렬 부하에서 기본 hook 한도 10초를 넘기면 TC-036 이 단언과 무관하게 red 가 된다.
+// beforeEach 의 resetFixtureWorld 가 첫 시험에서 시험 진입점 전체를 import 한다. 병렬 부하에서 기본 hook 한도 10초를 넘기면 TC-037 이 단언과 무관하게 red 가 된다.
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 afterAll(() => {
@@ -48,7 +44,6 @@ beforeEach(async () => {
 afterEach(resetEpicContext);
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
-const GLOBALS_CSS = "apps/web/app/globals.css";
 const OG_FILES = {
   result: "apps/web/app/[locale]/result/[id]/opengraph-image.tsx",
   match: "apps/web/app/[locale]/match/[id]/opengraph-image.tsx",
@@ -59,25 +54,6 @@ function textOrEmpty(relative: string): string {
   const path = resolve(ROOT, relative);
   return existsSync(path) && statSync(path).isFile() ? readFileSync(path, "utf8") : "";
 }
-
-function normalizeTokenName(name: string): string {
-  return name.replace(/^--/, "").replace(/^color-/, "").replace(/-/g, "").toLowerCase();
-}
-
-describe("유형 그림과 파스텔 토큰", () => {
-  it("TC-epic-20261104-036 PASTEL_TOKENS 의 열마다 전역 CSS 테마 변수의 값이 같다", () => {
-    const css = textOrEmpty(GLOBALS_CSS);
-    expect(css, "전역 CSS 파일 글").not.toBe("");
-    const theme = new Map(Object.entries(cssThemeTokens(css)).map(([name, value]) => [normalizeTokenName(name), value.toLowerCase()]));
-
-    const mismatches = Object.entries(PASTEL_TOKENS).flatMap(([column, expected]) => {
-      const actual = theme.get(normalizeTokenName(column));
-      return actual === expected ? [] : [`${column}: 기대 ${expected} / 실제 ${actual ?? "변수 없음"}`];
-    });
-
-    expect(mismatches, "테마 변수와 다른 열").toEqual([]);
-  });
-});
 
 const CSS_NAMED_COLORS = [
   "white", "black", "navy", "red", "green", "blue", "gray", "grey", "silver", "gold", "yellow", "orange", "purple", "pink", "brown",

@@ -302,7 +302,8 @@ function customParams(item: unknown[]): Record<string, unknown> {
   return Object.fromEntries(Object.entries(params).filter(([key]) => !DEFAULT_PARAM_KEYS.includes(key)));
 }
 
-async function acceptAndExpectView(kind: PageKind, event: { name: string; params: Record<string, unknown> }): Promise<void> {
+/** `params` 가 문자열 목록이면 실은 칸 이름만 견준다. 첫 화면 `layout` 값은 crossfate-s3-design-md TC-004 가 본다. */
+async function acceptAndExpectView(kind: PageKind, event: { name: string; params: Record<string, unknown> | string[] }): Promise<void> {
   await assertHead();
   const recorder = installLocationRecorder();
   const view = await mount(kind, null);
@@ -325,7 +326,8 @@ async function acceptAndExpectView(kind: PageKind, event: { name: string; params
   expect(src, "gtag script src").toContain(`id=${MEASUREMENT_ID}`);
   expect(viewEventCount(event.name), `${event.name} 건수`).toBe(1);
   const item = found(layerItems().find((entry) => entry[0] === "event" && entry[1] === event.name), `${event.name} 항목`);
-  expect(customParams(item), `${event.name} 사용자 정의 매개변수`).toEqual(event.params);
+  const sent = customParams(item);
+  expect(Array.isArray(event.params) ? Object.keys(sent) : sent, `${event.name} 사용자 정의 매개변수`).toEqual(event.params);
   const config = found(layerItems().find((entry) => entry[0] === "config"), "config 항목");
   expect((config[2] as { send_page_view?: unknown } | undefined)?.send_page_view, "config 의 send_page_view").toBe(false);
   expect(readAnalyticsConsent(document.cookie), "저장된 선택").toBe("granted");
@@ -333,8 +335,8 @@ async function acceptAndExpectView(kind: PageKind, event: { name: string; params
 }
 
 describe("TC-epic-20261102-032 허용하면 지금 화면의 보기 이벤트가 한 번 나간다", () => {
-  it("TC-epic-20261102-032 메인에서 허용하면 문서를 다시 받지 않고 배너가 닫히며 home_view 가 layout dashboard 로 한 번 나간다", async () => {
-    await acceptAndExpectView("home-ko", { name: "home_view", params: { layout: "dashboard" } });
+  it("TC-epic-20261102-032 메인에서 허용하면 문서를 다시 받지 않고 배너가 닫히며 home_view 가 layout 하나를 싣고 한 번 나간다", async () => {
+    await acceptAndExpectView("home-ko", { name: "home_view", params: ["layout"] });
   });
 
   it("TC-epic-20261102-032 결제 화면에서 허용하면 문서를 다시 받지 않고 배너가 닫히며 checkout_view 가 luck-deep 으로 한 번 나간다", async () => {

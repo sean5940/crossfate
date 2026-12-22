@@ -113,7 +113,7 @@ export const FONTS = { display: "Hahmlet", body: "Gothic A1" } as const;
 
 export type LocaleName = "ko" | "en";
 
-export const EXPECTED_LAYOUT ="jogakbo";
+export const EXPECTED_LAYOUT = "jogakbo";
 export const RETIRED_LAYOUT_VALUE = "design_v3";
 
 export const HOME_KEYS = {

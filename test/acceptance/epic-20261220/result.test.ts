@@ -97,7 +97,7 @@ async function openResult(tab: Tab, kstDay: string): Promise<void> {
 
 describe("epic-20261220 결과 화면", () => {
   for (const [index, row] of GRADE_TABLE.entries()) {
-    it(`TC-epic-20261220-012 열 등급 각각의 결과 화면에 번호·등급 이름·그림·시조 세 줄·여덟 항목·본편 길이 정한 순서로 보인다 (${row.ko})`, async () => {
+    it(`TC-epic-20261220-012 열 등급 각각의 결과 화면에 번호·등급 이름·시조 세 줄·여덟 항목·본편 길이 정한 순서로 보이고 그림이 있다 (${row.ko})`, async () => {
       const token = newToken();
       const stickNo = 11 + index * 7;
       const seeded = await seedSlip(token, index + 1, row.grade, stickNo);
@@ -114,7 +114,6 @@ describe("epic-20261220 결과 화면", () => {
           KEYS.stickLine,
           KEYS.gradeName,
           KEYS.gradeHanja,
-          KEYS.resultArt,
           KEYS.sijoChojang,
           KEYS.sijoJungjang,
           KEYS.sijoJongjang,
@@ -123,6 +122,8 @@ describe("epic-20261220 결과 화면", () => {
         ].map((keys) => firstIndex(order, keys));
         expect(positions.every((position) => position >= 0)).toBe(true);
         expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+        // 그림의 자리와 파일은 TC-crossfate-s3-design-md-007·016 이 본다. 여기서는 그림이 있는지만 본다.
+        expect(firstIndex(order, KEYS.resultArt)).toBeGreaterThanOrEqual(0);
 
         expect(await textOf(page.locator(sel(KEYS.stickLine)))).toBe(stickLabel(stickNo));
         expect(await textOf(page.locator(sel(KEYS.gradeName)))).toContain(row.ko);
@@ -131,8 +132,6 @@ describe("epic-20261220 결과 화면", () => {
         // 별칭마다 「Key 요소 안의 img」 와 「Key 가 붙은 img」 를 따로 만든다. 묶은 선택자에 img 를 붙이면 마지막 별칭에만 붙는다.
         const artSelector = KEYS.resultArt.flatMap((key) => [`[data-ux-key="${key}"] img`, `img[data-ux-key="${key}"]`]).join(", ");
         const art = page.locator(artSelector).first();
-        const src = (await art.getAttribute("src", { timeout: 3000 }).catch(() => null)) ?? "";
-        expect(src).toMatch(new RegExp(`/omikuji/art/${row.grade}-\\d+\\.svg`));
         expect(((await art.getAttribute("alt", { timeout: 3000 }).catch(() => null)) ?? "").trim().length).toBeGreaterThan(0);
 
         for (const keys of [KEYS.sijoChojang, KEYS.sijoJungjang, KEYS.sijoJongjang]) {

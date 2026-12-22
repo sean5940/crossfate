@@ -32,7 +32,6 @@ import { launchChromium } from "../three-js-bucket/web-server";
 
 import {
   HIDDEN_TERMS,
-  HOME_ENTRY,
   ITEMS_V1,
   ITEMS_V2,
   JAPANESE_NUMBER_MARKS,
@@ -107,7 +106,8 @@ it("TC-epic-20261220-i2-002 첫 화면 뽑기 입구와 새 결과 화면의 보
     expect(await visit(page, `${web.baseUrl}/ko`)).toBe(200);
     const entry = page.locator('a[href$="/omikuji"]');
     expect(await entry.count(), "뽑기 입구 링크").toBeGreaterThan(0);
-    expect(await entry.allInnerTexts().then((texts) => texts.map((text) => text.trim()))).toContain(HOME_ENTRY);
+    // 입구 글 자체는 첫 화면 재배치를 보는 TC-crossfate-s3-design-md-004 가 본다.
+    expect((await entry.allInnerTexts()).some((text) => text.trim() !== ""), "글이 있는 뽑기 입구").toBe(true);
     expect(termsIn(await collectText(page), HIDDEN_TERMS)).toEqual([]);
 
     for (const row of rows) {

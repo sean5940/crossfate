@@ -162,8 +162,9 @@ describe("TC-epic-20261102-003 개인 운세 카드는 시작 표시 없이 같�
   });
 });
 
-describe("TC-epic-20261102-022 메인을 열면 home_view 가 layout dashboard 로 한 번 나간다", () => {
-  it("TC-epic-20261102-022 ko 와 en 에서 마운트하면 home_view 1건이 layout dashboard 이고 다른 이름의 이벤트는 0건이다", async () => {
+// layout 값은 crossfate-s3-design-md TC-004 가 본다. 여기서는 실은 칸이 layout 하나뿐인지 본다.
+describe("TC-epic-20261102-022 메인을 열면 home_view 가 layout 하나를 싣고 한 번 나간다", () => {
+  it("TC-epic-20261102-022 ko 와 en 에서 마운트하면 home_view 1건이 layout 하나만 싣고 다른 이름의 이벤트는 0건이다", async () => {
     await assertHead({ events: true });
 
     for (const locale of LOCALES) {
@@ -177,7 +178,7 @@ describe("TC-epic-20261102-022 메인을 열면 home_view 가 layout dashboard �
         events.map((call) => call.name),
         `${locale} 이벤트 이름`,
       ).toEqual(["home_view"]);
-      expect(userParams(events[0]?.params), `${locale} 사용자 정의 매개변수`).toEqual({ layout: "dashboard" });
+      expect(Object.keys(userParams(events[0]?.params)), `${locale} 사용자 정의 매개변수`).toEqual(["layout"]);
       unmount();
       probe.restore();
     }
@@ -193,7 +194,7 @@ describe("TC-epic-20261102-022 메인을 열면 home_view 가 layout dashboard �
 
     const events = probe.calls.filter((call) => call.command === "event");
     expect(events.map((call) => call.name)).toEqual(["home_view"]);
-    expect(userParams(events[0]?.params)).toEqual({ layout: "dashboard" });
+    expect(Object.keys(userParams(events[0]?.params))).toEqual(["layout"]);
     probe.restore();
   });
 

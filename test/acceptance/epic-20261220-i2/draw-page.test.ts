@@ -28,7 +28,7 @@ import {
 import { startMeasuredWeb, type MeasuredWeb } from "../epic-20261220/support/web";
 import { launchChromium } from "../three-js-bucket/web-server";
 
-import { BUCKET_ALT, DRAW_DOCUMENT_TITLE, GRADES, HIDDEN_TERMS, PAGE_TITLE, gradeOf, stickLabel, termsIn } from "./support/expected";
+import { DRAW_DOCUMENT_TITLE, GRADES, HIDDEN_TERMS, PAGE_TITLE, gradeOf, stickLabel, termsIn } from "./support/expected";
 import { I2_KEYS, MOTION_DENIED_INIT, collectText, itemRows, leaks, settledEvents } from "./support/page";
 import { insertSlips, linesV2, poemOf, readDrawFile, slipRows } from "./support/slip-file";
 
@@ -96,7 +96,7 @@ it("TC-epic-20261220-i2-001 뽑기 화면이 두 주소에서 200 으로 열리�
           .catch(() => null);
         expect(description ?? "", where).toContain("산통");
         expect(description ?? "", where).toContain("산가지");
-        expect(await collectText(page, sel(I2_KEYS.bucketSlot)), `${where} 상자 대체 글`).toContain(BUCKET_ALT);
+        expect(await collectText(page, sel(I2_KEYS.bucketSlot)), `${where} 상자 대체 글`).toContain("산통");
         expect(termsIn(await collectText(page), HIDDEN_TERMS), where).toEqual([]);
       } finally {
         await tab.close();
