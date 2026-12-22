@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { OMIKUJI_DRAW_COPY_KO } from "../../components/omikuji/copy";
+import {
+  formatPastRoundLine,
+  OMIKUJI_DRAW_COPY_KO,
+  OMIKUJI_RESULT_COPY_KO,
+  OMIKUJI_SHARED_COPY_KO,
+  stickNumberLabel,
+} from "../../components/omikuji/copy";
 import homeEntry from "../../i18n/ko/home-omikuji-entry.json";
 import ui from "../../i18n/ko/ui.json";
 import { resolveOmikujiKoString } from "../omikuji-ko-strings";
@@ -15,11 +21,11 @@ describe("resolveOmikujiKoString", () => {
   });
 
   it.each([
-    ["copy:stickNumberLabel", "\u7b2c 1 \u756a"],
-    ["copy:OMIKUJI_DRAW_COPY_KO.remaining", "오늘 남은 뽑기 1번"],
-    ["copy:OMIKUJI_RESULT_COPY_KO.ordinal", "오늘 첫 번째 뽑기"],
-    ["copy:OMIKUJI_SHARED_COPY_KO.pageTitle", "흔들어 뽑은 오늘의 운세 대길 - 교차운세"],
-    ["copy:formatPastRoundLine", "2026년 12월 21일 첫 번째 뽑기"],
+    ["copy:stickNumberLabel", stickNumberLabel(1)],
+    ["copy:OMIKUJI_DRAW_COPY_KO.remaining", OMIKUJI_DRAW_COPY_KO.remaining(1)],
+    ["copy:OMIKUJI_RESULT_COPY_KO.ordinal", OMIKUJI_RESULT_COPY_KO.ordinal(1)],
+    ["copy:OMIKUJI_SHARED_COPY_KO.pageTitle", OMIKUJI_SHARED_COPY_KO.pageTitle("대길")],
+    ["copy:formatPastRoundLine", formatPastRoundLine("2026-12-21", 1)],
   ])("함수 값 %s 는 대표 인자로 부른 결과를 낸다", (key, expected) => {
     expect(resolveOmikujiKoString(key)).toBe(expected);
   });

@@ -56,7 +56,9 @@ describe("쪽지 문구 판 이관(0014)", () => {
   it.each([
     ["없는 판 3", 3, null],
     ["1판에 더한 항목 둘", 1, "[1,3]"],
+    ["2판에 더한 항목 없음", 2, null],
     ["2판에 더한 항목 하나", 2, "[1]"],
+    ["2판에 더한 항목 셋", 2, "[1,2,3]"],
     ["2판에 JSON 이 아닌 글", 2, "x"],
   ])("%s 은 거절한다", async (_name, edition, extra) => {
     await expect(insertWithEdition(edition, extra)).rejects.toThrow();

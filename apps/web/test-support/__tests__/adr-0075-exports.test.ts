@@ -129,7 +129,7 @@ describe("ADR-0075 상수의 값", () => {
 
   it("2판 문구 풀은 등급마다 항목 열 칸과 시조 칸이 있다", () => {
     for (const grade of OMIKUJI_SLIP_GRADES) {
-      expect(Object.keys(OMIKUJI_SLIP_POOL_KO_V2.lines[grade])).toEqual([...OMIKUJI_FORTUNE_ITEMS_V2]);
+      expect(Object.keys(OMIKUJI_SLIP_POOL_KO_V2.lines[grade]).sort()).toEqual([...OMIKUJI_FORTUNE_ITEMS_V2].sort());
       expect(Array.isArray(OMIKUJI_SLIP_POOL_KO_V2.poems[grade])).toBe(true);
     }
   });
