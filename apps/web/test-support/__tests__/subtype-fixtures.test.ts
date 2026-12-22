@@ -21,10 +21,10 @@ import { syntheticSample604 } from "../timing-sample";
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const REPO_ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
-/** 기준 파일을 뽑은 커밋. 이 증분 TASK-0a 가 epic root 의 `337c2cf9` 에서 다시 뽑았다. */
-const BASE_COMMIT = "337c2cf950f42954e3fd8a2714425a2984e5fd05";
-/** 옛 결과 덤프는 다시 뽑지 않아 앞 증분의 커밋을 그대로 담는다. */
-const LEGACY_BASE_COMMIT = "e5642f19b8542d51782f4f6e2f53b55c8b6a25f1";
+/** 기준 파일을 뽑은 커밋. 판정 계산을 고친 뒤의 `08fcbe43` 에서 다시 뽑았다. */
+const BASE_COMMIT = "08fcbe43c4cf6a8c23a4e0dd8f202fdc444f51bd";
+/** 옛 결과 덤프를 뽑은 커밋. 기준 파일과 함께 다시 뽑아 같은 커밋을 담는다. */
+const LEGACY_BASE_COMMIT = BASE_COMMIT;
 const LOCALES = ["en", "ko"];
 
 interface LegacyDump {
