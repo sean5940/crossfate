@@ -25,9 +25,10 @@ superseded-by: null
 
 | 미결 사안 | 대기처 | 필요한 조치 |
 |---|---|---|
-| V4 `corepack pnpm --filter @crossfate/web build:stretch` 미실행 | 사람(권한 설정) | 명령을 허용하거나 직접 돌린 뒤 `.next` 와 `.next-stretch` 가 함께 남는지 본다 |
-| V6 게이트 래퍼·리뷰 미실행 | 이어받는 세션 | V4 를 푼 뒤 돌린다 |
-| 6번 표의 「확정 필요」 칸 | 이어받는 세션 | 실제 결과 화면을 렌더해 고른다 |
+| V4 `corepack pnpm --filter @crossfate/web build:stretch` 미실행 | 사람(권한 설정) | `ultra.config.json` 허용 목록에 `Bash(corepack pnpm --filter @crossfate/web build:stretch:*)` 를 더한다. 그 뒤 돌려 `.next` 와 `.next-stretch` 가 함께 남는지 본다 |
+| 리뷰·PR 미실행 | 이어받는 세션 | V4 를 푼 뒤 한다 |
+
+- 두 번째 세션도 같은 명령에서 권한 거부를 받았다. 장비 부하와는 무관하다.
 
 ## 확인표
 
@@ -102,10 +103,10 @@ superseded-by: null
 | 한국어 첫 화면 | `/ko` | `ux.epic_20261102.01.card_personal` | 같은 Key, 끝 버튼은 Key 없음 | `/en` |
 | 영어 첫 화면 | `/en` | 같다 | 같다 | `/ko` |
 | 생년월일 입력 | `/ko/birth` | `formUxKey("02","submit_button")`(`birth/page.tsx:69`) | 없음 | `/en/birth` |
-| 개인 결과 | `/ko/result/<id>` | `epicUxKey("03","guide_card")` 안 `guide_button`. 무료 열기 때는 확정 필요 | `guide_button` | `/en/result/<id>` |
-| 그룹 결과 | `/ko/group/<id>` | `shareUxKey("03","share_button")` 후보. 확정 필요 | 없음 | `/en/group/<id>` |
-| 궁합 결과 | `/ko/match/<id>` | `epicUxKey("07","guide_button")`. 무료 열기 때는 확정 필요 | `guide_button` | `/en/match/<id>` |
-| 상세 리포트 | 결과 화면의 `reportArea` | 확정 필요 | 확정 필요 | 결과 화면과 같다 |
+| 개인 결과 | `/ko/result/<id>` | `epicUxKey("03","match_button")`(`result-layout/NextActions.tsx:29`) | 같은 Key | `/en/result/<id>` |
+| 그룹 결과 | `/ko/group/<id>` | `shareUxKey("03","share_button")`(`fortune-calendar/LinkActions.tsx:68`) | 없음 | 없음. 한국어가 아니면 한국어 주소로 옮긴다(`group/[id]/page.tsx:51`) |
+| 궁합 결과 | `/ko/match/<id>` | `epicUxKey("07","share_copy")`(`ShareBar.tsx:248`). 카카오 버튼이 나오면 `share_kakao` 가 앞에 온다 | 두 사람 결과 링크. Key 없음(`match/[id]/page.tsx:221`·`:227`) | `/en/match/<id>` |
+| 상세 리포트 | 개인·궁합 결과 화면 안 `ux.open_to_unlock.01.report_area` | 없음. 본문을 모두 펼친다 | `ux.epic_20261220.03.omikuji_link`(한국어만), `reload_button`(본문이 없을 때만) | 결과 화면과 같다 |
 | 유형 하나 | `/ko/type/<slug>` | `ux.type_intro_pages_32.01.cta_top` | 같은 Key | `/en/type/<영어 slug>` |
 | 체계 허브 하나 | `/ko/system/saju` | 끝 버튼에 Key 없음(`system/[slug]/page.tsx:243`). 해설 글이 있는 언어는 `ux.seo_geo_aeo.01.start_link` | `start_link` | `/en/system/saju` |
 | 해설 글 하나 | `/ko/guides/<slug>` | `ux.seo_geo_aeo.01.start_link` | 같은 Key | 짝 글이 있으면 그 글 |
@@ -113,6 +114,9 @@ superseded-by: null
 | 뽑기 결과 | `/ko/omikuji/result/<day>/<n>` | `ux.epic_20261119_i2.02.main_path` | 같은 Key, `redraw` | `/en` |
 | 공유 페이지 | `/ko/omikuji/s/<shareId>` | `ux.epic_20261119_i2.03.join_draw` | 같은 Key | `/en` |
 
+- 결과·그룹·궁합·상세 리포트 네 줄은 코드를 읽어 골랐다. 브라우저로 렌더해 보지는 않았다.
+- 지금은 무료 열기가 켜져 있다(`server/paid-sale/free-open.ts` 의 `FREE_OPEN = true`). 구매 안내 카드와 고정 구매 막대는 그려지지 않는다. 그래서 `guide_button` 을 주 행동으로 쓰지 않는다.
+- 그룹 결과의 `share_button` 은 다른 멤버가 한 명 이상일 때 `GroupInviteLink` 로 나온다. 멤버가 아닌 브라우저에는 들어오기 폼이 나온다.
 - 입력칸 오류를 내는 방법: 생년월일을 비우거나 없는 날짜로 `submit_button` 을 누른다. 오류 문단은 `BirthForm.tsx:292` 다. `/birth` 는 `uxKeys.error` 를 넘기지 않아 오류 문단에 Key 와 `role="alert"` 가 없다.
 
 ### 7. calm 부품과 구매 부품
@@ -163,7 +167,7 @@ superseded-by: null
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | V1 통과(26건). V2 통과. V3 는 task 의 명령 대신 경로를 나눈 세 묶음으로 통과(654파일 7,370건). V4 는 `build:stretch` 가 권한에 막혀 미실행, `pnpm build` 만 통과. V5 는 6번 표에 「확정 필요」 가 남음. V6 미실행 | 갱신하지 않음 | 구현 전 V1 시험이 `Cannot find module '@/components/ui/Button'` 로 실패함을 봤다 | 테스트: `apps/web/test-support/__tests__/adr-0078-exports.test.ts`, `apps/web/lib/analytics/__tests__/events-epic-20261104.test.ts`<br>테스트 이름: 한국어 서술형<br>케이스 판단: 이름·타입·상수·이벤트 허용 값만 본다. 스텁 동작은 뒤 task 가 본다<br>주석 문체: 확인함 |
+| 1 | V1 통과(26건). V2 통과. V3 는 task 의 명령 대신 경로를 나눈 세 묶음으로 통과(654파일 7,370건). V4 는 `build:stretch` 가 권한에 막혀 미실행, `pnpm build` 만 통과. V5 는 6번 표의 빈칸을 코드 근거로 채움. V6 은 게이트 래퍼만 통과(커밋 `5b087db1`, 설치·관련 시험·타입 검사·린트)하고 리뷰는 미실행 | 갱신하지 않음 | 구현 전 V1 시험이 `Cannot find module '@/components/ui/Button'` 로 실패함을 봤다 | 테스트: `apps/web/test-support/__tests__/adr-0078-exports.test.ts`, `apps/web/lib/analytics/__tests__/events-epic-20261104.test.ts`<br>테스트 이름: 한국어 서술형<br>케이스 판단: 이름·타입·상수·이벤트 허용 값만 본다. 스텁 동작은 뒤 task 가 본다<br>주석 문체: 확인함 |
 
 - 린트: 오류 0, 경고 30. 경고 난 파일에 이 task 가 고친 파일은 없다.
 
