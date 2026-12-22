@@ -358,10 +358,18 @@ describe("ADR-0076 상수의 값", () => {
     expect(clusterRefKey({ kind: "compare", slug: "saju-vs-thai" })).toBe("compare:saju-vs-thai");
   });
 
-  it("언어 표가 공개 페이지 종류를 모두 담는다", () => {
-    expect(Object.keys(PAGE_KIND_LOCALES).sort()).toEqual(
-      ["compare", "guide", "guide_index", "home", "legal", "omikuji", "system", "type", "type_index"],
-    );
+  it("언어 표는 유형 목록과 뽑기 화면만 한국어로 묶는다", () => {
+    expect(PAGE_KIND_LOCALES).toEqual({
+      home: "enabled",
+      system: "enabled",
+      compare: "enabled",
+      type: "enabled",
+      legal: "enabled",
+      guide_index: "enabled",
+      guide: "enabled",
+      type_index: ["ko"],
+      omikuji: ["ko"],
+    });
   });
 
   it("새 이벤트 셋의 칸과 허용 값", () => {
@@ -390,29 +398,11 @@ describe("ADR-0076 상수의 값", () => {
 });
 
 describe("몸통이 빈 스텁이다", () => {
-  it("색인 판정은 문제 한 줄을 낸다", () => {
-    expect(checkSitemapUrl({ url: "https://crossfate.app/", status: 200, headers: {}, html: "" })).toHaveLength(1);
-  });
-
-  it("언어 표는 모든 종류가 enabled 다", () => {
-    expect(PAGE_KIND_LOCALES.omikuji).toBe("enabled");
-    expect(new Set(Object.values(PAGE_KIND_LOCALES))).toEqual(new Set(["enabled"]));
-  });
-
   it("공유 표지는 주소를 바꾸지 않는다", () => {
     expect(withShareMarker("/a", "result")).toBe("/a");
   });
 
   it("유입 판정은 null 이다", () => {
     expect(entryViewParams({ href: "https://crossfate.app/ko", referrer: "" })).toBeNull();
-  });
-
-  it("이어 읽기 목록과 표 검사는 비어 있다", () => {
-    expect(validateClusterRelated()).toEqual([]);
-    expect(listClusterPages("ko")).toEqual([]);
-  });
-
-  it("언어 고르기 링크는 비어 있다", () => {
-    expect(languageLinksFor("/ko/omikuji")).toEqual([]);
   });
 });
