@@ -6,9 +6,12 @@ import type { ReadingBaseDump, ReferenceSet } from "@/test-support/reading-accur
 
 import {
   loadAxes,
+  loadAxesCorrections,
   loadAxesTimingIndicators,
   loadAxesTimingJudge,
   loadAxesTimingSign,
+  loadEngines,
+  loadEnginesCorrections,
   loadReadingAccuracy,
   loadTimingReconcile,
 } from "./support/reference";
@@ -19,6 +22,9 @@ vi.setConfig({ testTimeout: 300_000, hookTimeout: 60_000 });
 
 /** ADR-0073 2.1 부호 표다. 곱한 값이 양수면 만기 쪽이다. */
 const SIGN = { E1: 1, E2: -1, E3: 1 } as const;
+
+/** 서머타임 기간 자정 직후에 태어나 한 시간을 빼면 일주가 전날로 가는 표본이다(ADR-0080 2.2·2.3). 이 밖의 표본은 E2 가 덤프와 같아야 한다. */
+const PILLAR_MOVED_E2 = ["audit-0312", "audit-0408", "audit-0432"];
 
 type Meaning = "late" | "early" | "neutral";
 interface TimingSentenceClass {
@@ -84,6 +90,9 @@ describe("시기 판정", () => {
     const { computeAxes } = await loadAxes();
     const { judgeE2 } = await loadAxesTimingJudge();
     const { computeTimingIndicators } = await loadAxesTimingIndicators();
+    const { computePillars } = await loadEngines();
+    const { NO_CORRECTIONS, computePillarsWith } = await loadEnginesCorrections();
+    const { computeAxesWith } = await loadAxesCorrections();
     const { auditSample } = await loadReadingAccuracy();
     const before = new Map(baseDump.samples.map(({ id, e2 }) => [id, e2]));
     const samples = auditSample();
@@ -91,15 +100,22 @@ describe("시기 판정", () => {
 
     // 덤프를 뽑은 기계와 부동소수 끝자리가 다를 수 있어 차이 1e-9 까지 같은 값으로 본다(ADR-0073 2.12). 부호는 그대로 같아야 한다.
     const same = (base: number, now: number) => Math.abs(now - base) <= 1e-9 && Math.sign(now) === Math.sign(base);
+    const exempt: string[] = [];
     const changed = samples.flatMap(({ id, input }) => {
       const judged = judgeE2(computeTimingIndicators(input)).value;
       const { E2 } = computeAxes(input).subAxes;
       const base = before.get(id);
       if (base === undefined) return [`${id}: 덤프에 없다`];
-      if (same(base, judged) && same(base, E2)) return [];
-      return [`${id}: 덤프 ${base}, 판정 ${judged}(차이 ${Math.abs(judged - base)}), 소축 ${E2}(차이 ${Math.abs(E2 - base)})`];
+      // reading-accuracy-calendar 가 연·월·일주를 바꾼 표본만 갈래를 끈 계산으로 덤프와 견준다(ADR-0080 2.7).
+      // 시주만 바뀐 표본을 포함한 나머지는 지금 값이 덤프와 같아야 한다.
+      const [now, old] = [computePillars(input), computePillarsWith(input, NO_CORRECTIONS)];
+      const pillarsKept = now.year === old.year && now.month === old.month && now.day === old.day;
+      const uncorrected = computeAxesWith(input, NO_CORRECTIONS).subAxes.E2;
+      if (!pillarsKept && !same(base, E2)) exempt.push(id);
+      if (same(base, uncorrected) && same(judged, E2) && (!pillarsKept || same(base, E2))) return [];
+      return [`${id}: 기둥 ${pillarsKept ? "그대로" : "바뀜"}, 갈래 끈 값 ${uncorrected}, 덤프 ${base}, 판정 ${judged}(차이 ${Math.abs(judged - base)}), 소축 ${E2}(차이 ${Math.abs(E2 - base)})`];
     });
-    expect(changed, `E2 가 바뀐 표본 ${changed.length}건. 첫 표본: ${changed[0] ?? "없음"}`).toEqual([]);
+    expect({ changed, exempt }, `E2 가 바뀐 표본 ${changed.length}건. 첫 표본: ${changed[0] ?? "없음"}`).toEqual({ changed: [], exempt: PILLAR_MOVED_E2 });
   });
 
   it("TC-reading-accuracy-fix-003 어떤 결과에도 제목의 시기와 반대로 말하는 문장이 없다", async () => {

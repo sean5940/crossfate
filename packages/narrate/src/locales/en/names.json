@@ -136,7 +136,7 @@
       "name": "Tuesday",
       "planet": "Mars",
       "color": "Pink",
-      "avoidColor": "Yellow",
+      "avoidColor": "White, cream",
       "direction": "Northwest",
       "keyword": "Drive"
     },
@@ -144,7 +144,7 @@
       "name": "Wednesday (day)",
       "planet": "Mercury",
       "color": "Green",
-      "avoidColor": "Pink",
+      "avoidColor": "Pink, orange",
       "direction": "Southwest",
       "keyword": "A way with words"
     },
@@ -152,7 +152,7 @@
       "name": "Wednesday (night)",
       "planet": "Rahu",
       "color": "Deep green",
-      "avoidColor": "Bright green",
+      "avoidColor": "Gold, orange",
       "direction": "West",
       "keyword": "Surprise twists"
     },

@@ -136,7 +136,7 @@
       "name": "화요일",
       "planet": "화성",
       "color": "분홍",
-      "avoidColor": "노랑",
+      "avoidColor": "흰색·크림",
       "direction": "북서",
       "keyword": "추진력"
     },
@@ -144,7 +144,7 @@
       "name": "수요일(낮)",
       "planet": "수성",
       "color": "초록",
-      "avoidColor": "분홍",
+      "avoidColor": "분홍·주황",
       "direction": "남서",
       "keyword": "말솜씨"
     },
@@ -152,7 +152,7 @@
       "name": "수요일(밤)",
       "planet": "라후",
       "color": "짙은 초록",
-      "avoidColor": "밝은 초록",
+      "avoidColor": "금색·주황",
       "direction": "서",
       "keyword": "의외성"
     },

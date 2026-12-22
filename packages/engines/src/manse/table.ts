@@ -3,12 +3,13 @@
  * 기둥·오행·대운은 기존 사주 엔진의 값을 그대로 쓴다. 지장간 표는 기존 엔진에 없어 여기에 새로 둔다.
  */
 
-import { standardCivil, standardOffset } from "../julian";
+import { ALL_CORRECTIONS } from "../corrections";
 import { DISCLAIMER_TEXT, MANSE_RULES_TEXT } from "../manse-texts";
 import { computeSajuBirth } from "../saju";
 import { stemElement, stemPolarity, type Branch, type Pillar, type Stem } from "../saju/ganzhi";
 import { luckPeriods } from "../saju/luck";
 import { tenGod, type TenGod } from "../saju/tenGods";
+import { termClockWith } from "../time/clock";
 import type { BirthInput } from "../types";
 import { readDate, type ManseColumn, type ManseResult, type ManseTable } from "./types";
 
@@ -49,7 +50,7 @@ function columnOf(dayMaster: Stem, pillar: Pillar): ManseColumn {
 
 function daewoonOf(input: BirthInput, year: Pillar, month: Pillar, direction: "forward" | "backward" | null): ManseTable["daewoon"] {
   if (!input.gender || !direction) return null;
-  const civil = standardCivil(input);
+  const { civil, offset } = termClockWith(input, ALL_CORRECTIONS);
   const periods = luckPeriods(
     civil.year,
     civil.month,
@@ -57,7 +58,7 @@ function daewoonOf(input: BirthInput, year: Pillar, month: Pillar, direction: "f
     input.gender,
     { year, month },
     DAEWOON_ROWS,
-    standardOffset(input),
+    offset,
   );
   return {
     direction,

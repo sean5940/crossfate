@@ -8,7 +8,7 @@ import "server-only";
  * 점수 척도로 옮기는 일은 `work-axes.ts` 의 `subAxisPercent` 가 한다.
  *
  * Source 배치 확인(impl 문서 N절 행 1·2):
- *   - 일간은 `SajuRaw.dayStem` (한글 한 글자 문자열) 이다 (`packages/engines/src/saju/index.ts:53,104,110`). 일주는 `standardCivil` 날짜로 세우고 자시 이월이 없다.
+ *   - 일간은 `SajuRaw.dayStem` (한글 한 글자 문자열) 이다 (`packages/engines/src/saju/index.ts`). 일주는 기둥 시계(`pillarClock`)의 날짜로 세우고 23시대에도 그날 일주다.
  *   - 개인 소축 id 는 `A1~A4 B1~B4 C1~C4 D1~D4 E1~E3` 열아홉이다 (`packages/axes/src/definitions.ts:28-57`).
  *   - 소축 한 칸의 값은 `AxisVerdict.average` (체계 점수 평균, -2~+2 실수) 이다.
  */

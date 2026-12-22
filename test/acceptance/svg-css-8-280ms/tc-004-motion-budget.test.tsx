@@ -8,6 +8,7 @@
  * 실제 화면 전환 몫(520ms)은 jsdom 이 재지 못해 「전환 몫을 뺀 연출 합 ≤ 1,860ms」 로 본다(ADR-0056 N절 판단 (3)).
  * TASK-0a 가 확인한 브라우저 실행기(Playwright Chromium, CI CIC-0002 가 받는다)로 같은 흐름을 실측하는 시험은 이 task 에서 더하지 않았다.
  * 개발 서버와 실제 결과 데이터가 드는 흐름이라 인수 시험 실행 환경(jsdom·가짜 서버)만으로는 서지 않는다. 구현 문서 「판정 요약」 에 적었다.
+ * 펼치는 판은 옛 원통 기록에만 남아(ADR-0069 2.6) `t2`·`t3` 은 같은 결과 경로의 옛 기록으로 잰다. 새 쪽지는 펼침이 0ms 인지 따로 본다.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,7 +18,27 @@ import { stubAnimate } from "@/test-support/omikuji";
 import { installResizeObserverStub, resetResizeObserverStub } from "../epic-20261102/support/consent-render";
 import { PROD_ORIGIN, flushMount, renderPanel, renderResult, replaceSpy, resetWidgetWorld, runSteps, softChecks } from "../epic-20261119/support/kit";
 
-import { ART, BUDGET, FRAME, MIN_SHAKE, PLANNED, PULL_FULL, SETTLE, UNFOLD, confirmHold, confirmShake, firstKey, frameUntil, openDrawWorld, routeOnce, unmountPanel } from "./support/kit";
+import {
+  ART,
+  BUDGET,
+  FRAME,
+  FRESH_KEY,
+  MIN_SHAKE,
+  PLANNED,
+  PULL_FULL,
+  SETTLE,
+  SLIP_AT_ONCE,
+  UNFOLD,
+  confirmHold,
+  confirmShake,
+  firstKey,
+  frameUntil,
+  legacyResultWorld,
+  openDrawWorld,
+  readSlipResult,
+  routeOnce,
+  unmountPanel,
+} from "./support/kit";
 
 vi.mock("server-only", async () => (await import("../epic-20261119/support/modules")).serverOnlyModule);
 vi.mock("@/node_modules/server-only/index.js", async () => (await import("../epic-20261119/support/modules")).serverOnlyModule);
@@ -58,10 +79,12 @@ async function measure(kind: "shake" | "hold", label: string): Promise<void> {
   const t0 = kind === "shake" ? await confirmShake(panel.container, clock) : await confirmHold(panel.container, clock);
   const t1 = await frameUntil(() => replaceSpy.mock.calls.length > 0, SETTLE);
   const route = routeOnce(`${label} (가)`);
+  const fresh = window.sessionStorage.getItem(FRESH_KEY);
   unmountPanel();
 
-  // (나)
-  await renderResult(world, server.token(), route);
+  // (나) 같은 결과 경로의 옛 기록을 그린다.
+  const legacy = await legacyResultWorld(server.token(), route);
+  await renderResult(legacy, server.token(), route);
   await flushMount();
   const t2 = Date.now();
   const paperAtMount = firstKey(document, ART)?.getAttribute("data-paper") ?? null;
@@ -81,6 +104,11 @@ async function measure(kind: "shake" | "hold", label: string): Promise<void> {
   soft.check(`${label} (3)`, () => {
     expect(toMove + toOpen, `${label} (3) 연출 합(${toMove} + ${toOpen}) ≤ PLANNED + 3 × FRAME`).toBeLessThanOrEqual(PLANNED + 3 * FRAME);
     expect(toMove + toOpen + (BUDGET - PLANNED), `${label} (3) 연출 합 + 전환 몫 ≤ BUDGET + 3 × FRAME`).toBeLessThanOrEqual(BUDGET + 3 * FRAME);
+  });
+
+  const slip = await readSlipResult(world, server.token(), route, anim.calls, fresh);
+  soft.check(`${label} (4)`, () => {
+    expect(slip, `${label} (4) 새 쪽지 결과는 펼침 없이 처음부터 보인다`).toEqual(SLIP_AT_ONCE);
   });
   soft.done();
 }

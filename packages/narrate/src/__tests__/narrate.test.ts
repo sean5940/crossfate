@@ -743,7 +743,7 @@ describe("유료 궁합 리포트", () => {
         const rx = computeAll(x, FIXED_NOW);
         const ry = computeAll(y, FIXED_NOW);
         const { report } = reportOf(x, y);
-        const avoid = [rx.thai.raw.day.avoidColor, ry.thai.raw.day.avoidColor];
+        const avoid = [rx, ry].flatMap((r) => r.thai.raw.day.avoidColor.split("·"));
         if (report.shared?.note !== pack(KO).matchReport.sharedOk) conflicts += 1;
         expect(avoid, `${x.date} ${x.time} x ${y.date} ${y.time}`).not.toContain(report.shared?.color);
       }

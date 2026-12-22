@@ -10,12 +10,25 @@ const NOW = new Date("2026-09-06T00:00:00+09:00");
 describe("서머타임", () => {
   // 1987년 7월 서울은 서머타임이라 시계가 UTC+10 이었다.
   const summer = { date: "1987-07-15", time: "00:30", tzOffsetMinutes: 600, dstMinutes: 60 };
-  const standard = { date: "1987-07-14", time: "23:30", tzOffsetMinutes: 540 };
+  // 그 순간 도쿄 시계는 전날 23시 30분이다. 도쿄는 서머타임이 없었다.
+  const standard = {
+    date: "1987-07-14",
+    time: "23:30",
+    tzOffsetMinutes: 540,
+    place: { country: "JP", city: 1850147, name: "Tokyo", tz: "Asia/Tokyo" },
+  };
 
-  it("사주는 서머타임을 걷어 낸 표준시로 기둥을 세운다", () => {
+  it("사주는 서머타임을 걷어 낸 표준시로 연·월·일주를 세운다", () => {
     const a = computeSaju(summer, NOW).raw;
     const b = computeSaju(standard, NOW).raw;
-    expect([a.year, a.month, a.day, a.hour]).toEqual([b.year, b.month, b.day, b.hour]);
+    expect([a.year, a.month, a.day]).toEqual([b.year, b.month, b.day]);
+    expect(a.hour?.branch).toBe("자");
+  });
+
+  it("출생지가 비면 입력이 담은 시차를 읽지 않는다", () => {
+    const { date, time } = summer;
+    expect(computeSaju({ date, time }, NOW).raw).toEqual(computeSaju(summer, NOW).raw);
+    expect(computeWestern({ date, time }).raw).toEqual(computeWestern(summer).raw);
   });
 
   it("서양 점성술은 같은 순간이면 같은 자리를 낸다", () => {
