@@ -102,6 +102,11 @@ describe("sanitizePageUrl", () => {
     expect(sanitizePageUrl(`${ORIGIN}/ko/group/abc123/join`, ORIGIN)).toBe(`${ORIGIN}/ko/group/_/join`);
   });
 
+  it("신년 공유 주소의 괘와 띠도 밑줄로 바꾼다", () => {
+    expect(sanitizePageUrl(`${ORIGIN}/newyear/r/811-goat`, ORIGIN)).toBe(`${ORIGIN}/newyear/r/_`);
+    expect(sanitizePageUrl(`${ORIGIN}/en/newyear/r/goat?x=1`, ORIGIN)).toBe(`${ORIGIN}/en/newyear/r/_`);
+  });
+
   it("다른 사이트 주소는 원점만 남긴다", () => {
     expect(sanitizePageUrl("https://example.com/result/abc?q=1", ORIGIN)).toBe("https://example.com/");
   });

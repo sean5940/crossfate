@@ -7,6 +7,7 @@ import { NoticeBanner } from "@/components/NoticeBanner";
 import { GuideIndexLink } from "@/components/guides/GuideIndexLink";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { HomeDashboard } from "@/components/home/HomeDashboard";
+import { NewyearEntryBand } from "@/components/newyear/NewyearEntryBand";
 import { TypeIndexLink } from "@/components/type-pages/TypeIndexLink";
 import { getHomeMessages } from "@/components/home/messages";
 import { localePath, type AppLocale } from "@/i18n/config";
@@ -91,6 +92,8 @@ export default async function Home({ params }: Params) {
       <p className="font-display text-xs tracking-[0.08em] text-[var(--color-gold)]/70">
         {ui.meta.brand}
       </p>
+
+      <NewyearEntryBand locale={appLocale} />
 
       <HomeDashboard
         locale={appLocale}

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // @vitest-environment-options {"url": "https://crossfate.app/"}
 /**
- * 영어 첫 화면에 입구가 없고 변경 전 기준과 같은지 보는 인수 시험이다. TC-ko-omikuji-2026-11-004 를 본다(oracle: widget; baseline: green).
+ * 영어 첫 화면에 뽑기 입구가 없고 신년 운세 입구를 뺀 나머지가 변경 전 기준과 같은지 보는 인수 시험이다. TC-ko-omikuji-2026-11-004 를 본다(oracle: widget; baseline: green).
  *
  * 영어는 `@/i18n/config` 대체와 `ENABLED_LOCALES`·`GLOBAL_LAUNCH` 를 `vi.stubEnv` 로 함께 켠다(global-launch `switch.ts`).
  * 머리 단언은 기준 파일 성질만 본다.
@@ -14,6 +14,9 @@ import { homePageElement } from "@/components/home/home-page-element";
 
 import { dumpHomeBaseline, readHomeBaseline } from "./home-baseline";
 import { BIRTH, CARD_PERSONAL, ENTRY, LEAD, LEAD_TEXT, LINK_TEXT, allByKey, fold } from "./support/constants";
+
+/** newyear-screens 에픽이 영어 첫 화면 서비스 이름 아래에 더한 신년 운세 입구의 주소다. */
+const NEWYEAR_EN = "/en/newyear";
 
 vi.setConfig({ testTimeout: 120_000 });
 vi.mock("server-only", () => ({}));
@@ -57,12 +60,14 @@ function assertBaselineHead(): void {
 }
 
 describe("TC-ko-omikuji-2026-11-004 영어 첫 화면", () => {
-  it("TC-ko-omikuji-2026-11-004 영어 첫 화면에는 입구와 뽑기로 가는 링크가 없고 기능 줄·링크 대상이 변경 전 기준과 같다", async () => {
+  it("TC-ko-omikuji-2026-11-004 영어 첫 화면에는 뽑기 입구와 뽑기로 가는 링크가 없고 기능 줄·링크 대상이 신년 운세 입구 하나를 빼면 변경 전 기준과 같다", async () => {
     assertBaselineHead();
     const now = await dumpHomeBaseline("en");
     const base = readHomeBaseline().locales.en;
     // (1)
-    expect(now, "영어 첫 화면 덤프는 기준과 깊게 같다").toEqual(base);
+    expect(now.links.filter((href) => href === NEWYEAR_EN), "신년 운세 입구 링크는 하나").toHaveLength(1);
+    const withoutNewyear = { ...now, links: now.links.filter((href) => href !== NEWYEAR_EN) };
+    expect(withoutNewyear, "신년 운세 입구를 뺀 영어 첫 화면 덤프는 기준과 깊게 같다").toEqual(base);
 
     const { container } = render(await homePageElement("en"));
     expect(container.querySelector("main"), "렌더한 문서에 main 이 있다(빈 문서 거짓 통과 막기)").not.toBeNull();

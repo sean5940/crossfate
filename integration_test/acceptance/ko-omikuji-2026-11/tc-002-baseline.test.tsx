@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // @vitest-environment-options {"url": "https://crossfate.app/"}
 /**
- * 입구를 단 한국어 첫 화면이 변경 전 기준과 같은지 보는 인수 시험이다. TC-ko-omikuji-2026-11-002 를 본다(oracle: widget).
+ * 뽑기 입구와 신년 운세 입구를 단 한국어 첫 화면이 그 두 링크 말고는 변경 전 기준과 같은지 보는 인수 시험이다. TC-ko-omikuji-2026-11-002 를 본다(oracle: widget).
  *
  * 머리 단언은 기준 파일 성질만 본다(sourceCommit 40자 hex, ko 카드 3·en 카드 2, ko 의 CARD_PERSONAL → /birth).
  * 입구 요소·이벤트처럼 다른 task 가 채울 값은 머리에서 견주지 않는다(plan-qa-07).
@@ -16,6 +16,9 @@ import { homePageElement } from "@/components/home/home-page-element";
 import { dumpHomeBaseline, readHomeBaseline } from "./home-baseline";
 import { BIRTH, CARD_PERSONAL, OMIKUJI, allByKey, classWords } from "./support/constants";
 import { ancestorChain, entryParts } from "./support/dom";
+
+/** newyear-screens 에픽이 첫 화면 서비스 이름 아래에 더한 신년 운세 입구의 주소다. */
+const NEWYEAR = "/newyear";
 
 vi.setConfig({ testTimeout: 120_000 });
 vi.mock("server-only", () => ({}));
@@ -72,7 +75,7 @@ function multisetMinus(a: readonly string[], b: readonly string[]): string[] {
 }
 
 describe("TC-ko-omikuji-2026-11-002 기준과 같은 첫 화면", () => {
-  it("TC-ko-omikuji-2026-11-002 입구를 단 한국어 첫 화면의 기능 줄 셋과 주 행동은 변경 전 기준과 글자·링크 대상이 같고 링크 목록에는 /omikuji 하나만 늘며 입구는 채운 버튼 꼴이 아니다", async () => {
+  it("TC-ko-omikuji-2026-11-002 입구를 단 한국어 첫 화면의 기능 줄 셋과 주 행동은 변경 전 기준과 글자·링크 대상이 같고 링크 목록에는 신년 운세 입구 /newyear 와 /omikuji 만 하나씩 늘며 입구는 채운 버튼 꼴이 아니다", async () => {
     assertBaselineHead();
     const now = await dumpHomeBaseline("ko");
     const base = readHomeBaseline().locales.ko;
@@ -83,7 +86,7 @@ describe("TC-ko-omikuji-2026-11-002 기준과 같은 첫 화면", () => {
     // (2) 결과 수 줄
     expect(now.readingCountPresent, "결과 수 줄 유무").toBe(base.readingCountPresent);
     // (3) 링크 목록
-    expect(multisetMinus(now.links, base.links), "늘어난 링크는 /omikuji 하나").toEqual([OMIKUJI]);
+    expect(multisetMinus(now.links, base.links).sort(), "늘어난 링크는 /newyear 와 /omikuji 하나씩").toEqual([NEWYEAR, OMIKUJI]);
     expect(multisetMinus(base.links, now.links), "없어지거나 바뀐 링크 0").toEqual([]);
 
     // (4) 입구는 채운 버튼 꼴이 아니다
