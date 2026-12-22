@@ -40,7 +40,7 @@ superseded-by: null
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 fixture 다섯과 시험 17개 | V1 충족 · red 7·green 10, skip·todo 0, 실패는 모두 assertion / V2 충족 · 공통 머리에 `expect` 없음 / V3 충족 · 음력 1,372달 자체 검사 통과 / V4 충족 · 덤프 두 벌의 바이트가 같고 표본 1,245건 / V5 충족 · 바뀐 경로는 시험 폴더와 이 문서뿐 / V6 는 PR 확인 기록에 적는다 | 커밋 뒤 `--if-stale` 로 다시 만든다 | 구현 전이라 TC-001·003·004·006·009·011·012 가 red 다. TC-017 은 이름 목록을 비우면 실패했다. 나머지 green 아홉은 일부러 깨 보지 않았다 | 테스트: `test/acceptance/reading-accuracy-calendar/` 17건<br>테스트 이름: 테스트 계획의 TC 제목 그대로다<br>케이스 판단: 경계 표의 간지와 시계는 시험 안에서 따로 셈해 표부터 검산한다<br>모킹: 화면 시험만 앞 에픽 분석 시험의 모듈 대체를 다시 쓴다. jsdom 에서 파일 주소를 풀려고 `node:url` 대역을 더했다<br>주석 문체: 이유만 남겼다 |
+| 1 fixture 다섯과 시험 17개 | V1 충족 · red 7·green 10, skip·todo 0, 실패는 모두 assertion / V2 충족 · 공통 머리에 `expect` 없음 / V3 충족 · 음력 1,372달 자체 검사 통과 / V4 충족 · 덤프 두 벌의 바이트가 같고 표본 1,245건 / V5 충족 · 바뀐 경로는 시험 폴더와 이 문서뿐 / V6 충족 · `aic-gate-verify run` green(checks=4) | 커밋 뒤 `--if-stale` 로 다시 만들었다 | 구현 전이라 TC-001·003·004·006·009·011·012 가 red 다. TC-017 은 이름 목록을 비우면 실패했다. 나머지 green 아홉은 일부러 깨 보지 않았다 | 테스트(`test/acceptance/reading-accuracy-calendar/` 17건):<br>`thai.test.ts` 요일 값이 출처 표와 다르거나 다른 요일까지 바뀐 결함<br>`lunar.test.ts` 음력 초하루가 천문연 값과 다른 결함<br>`clock-history.test.ts` 옛 표준시·서머타임을 빼먹거나 수비학 값까지 바뀐 결함<br>`longitude-zi.test.ts` 경도와 23시대 규칙이 틀리거나 시각 모름 일주가 바뀐 결함<br>`pages.test.tsx` 첫 화면·유형 페이지·주소 목록이 바뀐 결함<br>`regeneration.test.ts` 재생성이 매번 다르거나 갈래 비율이 빠진 결함<br>`basis-notice.test.tsx` 계산 기준 문구가 빠지거나 가려지고 입력 칸이 바뀐 결함<br>`events.test.tsx` 분석 이벤트가 동의 전에 나가거나 겹쳐 나가는 결함<br>테스트 이름: 테스트 계획의 TC 제목 그대로다<br>케이스 판단: 경계 표의 간지와 시계는 시험 안에서 따로 셈해 표부터 검산한다<br>모킹: 화면 시험만 앞 에픽 분석 시험의 모듈 대체를 다시 쓴다. jsdom 에서 파일 주소를 풀려고 `node:url` 대역을 더했다<br>주석 문체: 이유만 남겼다 |
 
 ## N. Notes
 
