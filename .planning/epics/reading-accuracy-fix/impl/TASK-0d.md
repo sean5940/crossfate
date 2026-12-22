@@ -41,7 +41,7 @@ superseded-by: null
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 fixture | V4 충족 · TC-015 가 출처·날짜·개수를 본다<br>V5 충족 · `saju.test.ts` 의 `편인` 과 `thai.test.ts` 의 `wedNight` | 새 파일이라 부르는 곳 없음 | 해당 없음 | 십신과 태국 묶음은 시험 파일의 표와도 견준다 |
-| 2 시험 스물 | V1 충족 · 스물 모두 실행, 건너뜀 0<br>V2 충족 · 002·005·007·009·010·016·017·018·019·020 통과, 나머지 열은 단언 실패<br>V3 충족 · 실패 열 건이 저마다 자기 단언에서 멈춘다 | 새 파일이라 부르는 곳 없음 | 구현 전 red 확인(열 건) | 테스트(모두 `test/acceptance/reading-accuracy-fix/`):<br>`timing.test.ts` 제목과 반대로 말하는 시기 문장<br>`saju.test.ts` 지지 음양과 십신 오류<br>`thai.test.ts` 태국 요일 경계 오류<br>`sky.test.ts` 달 위치 오차와 태양·상승궁 회귀<br>`shared-links.test.ts` 옛 공유 링크가 옛 결과를 보이는 것<br>`regeneration.test.ts` 프로세스마다 다른 결과와 낡은 생성 자료<br>`pages.test.tsx` 유형 페이지 주소 변경<br>`reference-sets.test.ts` 기준값의 출처·개수 누락과 비교기가 틀린 값을 놓치는 것<br>`analytics.test.tsx` 이벤트 중복과 동의 전 전송<br>모킹: 위젯 시험은 앞 에픽의 화면 시험과 같은 대체를 쓴다. 공유 링크 시험은 진짜 저장소를 쓴다<br>주석 문체: 점검함 |
+| 2 시험 스물 | V1 충족 · 스물 모두 실행, 건너뜀 0<br>V2 충족 · 002·005·007·009·010·016·017·018·019·020 통과, 나머지 열은 단언 실패<br>V3 충족 · 실패 열 건이 저마다 자기 단언에서 멈춘다 | 새 파일이라 부르는 곳 없음 | 구현 전 red 확인(열 건) | 테스트(모두 `test/acceptance/reading-accuracy-fix/`):<br>`timing.test.ts` 제목과 반대로 말하는 시기 문장<br>`saju.test.ts` 지지 음양과 십신 오류<br>`thai.test.ts` 태국 요일 경계 오류<br>`sky.test.ts` 달 위치 오차와 태양·상승궁 회귀<br>`shared-links.test.ts` 옛 공유 링크가 옛 결과를 보이는 것<br>`regeneration.test.ts` 프로세스마다 다른 결과와 낡은 생성 자료<br>`pages.test.tsx` 유형 페이지 주소 변경<br>`reference-sets.test.ts` 기준값의 출처·개수 누락과 시험 중 망 호출과 기준 도구 의존성<br>`analytics.test.tsx` 이벤트 중복과 동의 전 전송<br>모킹: 위젯 시험은 앞 에픽의 화면 시험과 같은 대체를 쓴다. 공유 링크 시험은 진짜 저장소를 쓴다<br>주석 문체: 점검함 |
 
 V6(전체 게이트)와 V7(제품 코드 diff 없음) 결과는 PR 확인 기록에 적는다.
 
