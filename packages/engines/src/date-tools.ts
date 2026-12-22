@@ -15,12 +15,18 @@ export { listAllTextTemplates } from "./manse-texts";
  */
 export const MANSE_DAILY_TAEKIL_NEW_PATHS: readonly string[] = [
   "packages/engines/src/date-tools.ts",
+  "packages/engines/src/iljin/__tests__/daily.test.ts",
   "packages/engines/src/iljin/daily.ts",
+  "packages/engines/src/lunar/__tests__/solar-to-lunar.test.ts",
   "packages/engines/src/lunar/solar-to-lunar.ts",
   "packages/engines/src/lunar/types.ts",
+  "packages/engines/src/manse-texts/__tests__/texts.test.ts",
   "packages/engines/src/manse-texts/index.ts",
   "packages/engines/src/manse/__tests__/date-tools-exports.test.ts",
+  "packages/engines/src/manse/__tests__/new-paths.test.ts",
+  "packages/engines/src/manse/__tests__/table.test.ts",
   "packages/engines/src/manse/table.ts",
   "packages/engines/src/manse/types.ts",
+  "packages/engines/src/taekil/__tests__/pick.test.ts",
   "packages/engines/src/taekil/pick.ts",
 ];
