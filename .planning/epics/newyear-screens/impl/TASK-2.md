@@ -41,7 +41,6 @@ ADR 과 다르거나 ADR 이 정하지 않아 고른 것:
 
 | 미결 사안 | 대기처 | 필요한 조치 |
 |---|---|---|
-| TC-newyear-screens-011 시험이 jsdom 에서 node 전용 진입점을 부른다 | QA | `result.test.tsx` 438~447줄의 깨진 토큰 쪽 확인을 node 환경 시험 파일로 옮긴다 |
 | 로띠 재생기 용량이 상한을 넘는다 | 엔지니어(ADR-0077 2.14) | 상한을 고치거나 재생기를 바꾼다. 정하지 않으면 TC-newyear-screens-026 도 red 다 |
 
 ## 6. 자가검증 기록
@@ -53,15 +52,16 @@ ADR 과 다르거나 ADR 이 정하지 않아 고른 것:
 | 입력·결과·공유 화면 | V1~V6 | 신년 라우트만 부른다 | 포커스·AbortError·띠 기준 조건 7건을 봤다. 움직임 시험은 보지 않았다 | `apps/web/components/newyear/__tests__/newyear-form.test.tsx`, `apps/web/components/newyear/__tests__/newyear-result.test.tsx`, `apps/web/components/newyear/__tests__/newyear-share.test.tsx`, `apps/web/test-support/__tests__/newyear-motion.test.tsx` |
 | 리뷰 수정 | V1·V2 | `sanitizePageUrl` 은 분석 모듈이 부른다 | 옛 코드에서 5건 실패를 봤다 | `apps/web/lib/analytics/__tests__/events.test.ts`, `apps/web/components/newyear/__tests__/newyear-form.test.tsx`, `apps/web/components/newyear/__tests__/newyear-share.test.tsx` |
 
-- V1 은 미충족이다. 인수 시험 15건 가운데 14건이 통과하고 TC-newyear-screens-011 이 실패한다.
-- V2 는 `GATE_VERIFY_RESULT=green checks=4` 다. 이 게이트는 빌드를 뺀다. 빌드는 V5 에서 따로 돌렸다.
+- V1 은 충족이다. 배정 TC 15건이 `255861ff` 에서 모두 통과한다(`TC_PREVIEW=green tcs=15`). 처음에는 TC-newyear-screens-011 이 실패했다. QA 가 TASK-4(PR #1065)에서 시험을 고쳤다.
+- V2 는 `255861ff` 에서 `GATE_VERIFY_RESULT=green checks=4` 다. 이 게이트는 빌드를 뺀다. 빌드는 V5 에서 따로 돌렸다.
 - V3 은 `LottieWait.tsx` 의 `import(` 한 줄, V4 는 0줄이다.
+- V3~V6 은 `9f84e0d8` 에서 확인했다. 그 뒤 커밋은 시험 파일과 문서만 바꿔 다시 돌리지 않았다.
 - V5 는 `cf:build` 가 성공했다. 재생기 문자열이 든 청크 셋은 `.next/server/app/[locale]` 에서 `newyear/me` 매니페스트에만 나온다.
 - V6 은 이 PR 이 더한 파일에서 위반 0건이다. 명령 자체는 기존 파일 7줄 때문에 종료 코드 1 이다.
 
 ## N. Notes
 
-- TC-newyear-screens-011 탐침 1: 지금 상태로 돌리면 440줄에서 `ERR_INVALID_URL_SCHEME` 이 난다. `fetchNewyearPageForTest` 는 파일을 읽어 node 환경에서만 돈다.
+- TC-newyear-screens-011 탐침 1: QA 가 시험을 고치기 전(`9f84e0d8`)에 돌리면 440줄에서 `ERR_INVALID_URL_SCHEME` 이 난다. `fetchNewyearPageForTest` 는 파일을 읽어 node 환경에서만 돈다.
 - 탐침 2: `apps/web/lib/__tests__/sqliteD1.ts` 를 임시로 고치면 011 은 통과한다. 이때 서버 렌더가 React 문맥 표식을 남겨 TC-newyear-screens-020 이 깨진다. 고친 것은 되돌렸다.
 - 같은 동작은 `newyear-result.test.tsx` 의 깨진 토큰 시험(node)이 본다. 개발 서버의 `/newyear/r/999-goat` 도 200 과 오류 화면을 냈다.
 - 화면 확인: `/newyear`, `/newyear/me`(저장된 입력 없음), `/newyear/r/811-goat`, `/newyear/r/goat`, `/newyear/r/999-goat` 를 375·1280·어두운 375 로 찍었다. 가로 넘침과 콘솔 오류가 없다. 영어 화면은 개발 서버가 404 라 시험으로만 봤다. 영어 미리보기 그림은 시험 환경에서 뽑아 눈으로 봤다.
