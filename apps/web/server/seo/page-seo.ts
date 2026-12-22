@@ -68,7 +68,7 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
       return TYPE_PAGE_UI_COPY_KO.hubTitle;
     case "omikuji":
       if (locale !== "ko") throw missing(page, locale);
-      return OMIKUJI_DRAW_COPY_KO.title;
+      return OMIKUJI_DRAW_COPY_KO.documentTitle;
     default:
       throw new Error(`${page.kind} 의 제목은 해설 글 문구 파일 몫입니다`);
   }

@@ -2,7 +2,8 @@
  * 뽑기 결과 화면 라우트다 (ADR-0042 2.3·2.4·6절). 한국어에만 있고 다른 언어는 404 다.
  *
  * 요청 쿠키의 뽑기 토큰으로 그 날짜·회차 기록을 읽어 결과 화면을 그린다. 날짜·회차 꼴이 틀리거나 토큰이 없거나
- * 이 토큰의 기록이 없으면 `notFound()` 로 이 구역의 찾을 수 없음 화면(`not-found.tsx`)을 보인다. 리디렉트하지 않는다.
+ * 이 토큰의 기록이 없으면 `notFound()` 로 이 구역의 404 화면(`not-found.tsx`)을 보인다. 리디렉트하지 않는다.
+ * 쪽지 문구를 찾지 못하거나 저장소가 오류를 내면 404 화면과 같은 오류 상태를 그린다.
  * `resolveOmikujiResultPage` 는 판정과 요소를 값으로 돌려주는 진입점이고 시험이 deps 를 넣어 부른다.
  * 메타데이터는 쿠키와 저장소를 읽지 않고 색인을 막는다.
  */
@@ -12,12 +13,14 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import type { JSX } from "react";
 
+import { OMIKUJI_SLIP_RESULT_COPY_KO } from "@/components/omikuji/copy";
 import { OmikujiResult } from "@/components/omikuji/OmikujiResult";
 import { OmikujiResultNotFound } from "@/components/omikuji/OmikujiResultNotFound";
 import { OmikujiSlipResult } from "@/components/omikuji/OmikujiSlipResult";
 import { birthInputPath } from "@/server/guides/guide-routing";
 import { OMIKUJI_RESULT_ROBOTS, omikujiPath, omikujiShareUrl, parseResultParams } from "@/server/omikuji/paths";
 import { loadResultView, loadSlipResultView, type OmikujiPageDeps } from "@/server/omikuji/result-view";
+import { SlipContentError } from "@/server/omikuji/slip-content";
 import { DRAW_TOKEN_COOKIE, readDrawToken } from "@/server/omikuji/token";
 import { getSiteOrigin } from "@/server/seo/site-origin";
 
@@ -25,7 +28,8 @@ export const dynamic = "force-dynamic";
 
 export type OmikujiResultPageOutcome =
   | { kind: "found"; element: JSX.Element }
-  | { kind: "not_found"; element: JSX.Element };
+  | { kind: "not_found"; element: JSX.Element }
+  | { kind: "error"; element: JSX.Element };
 
 /** `deps.cookieHeader` 가 없으면(undefined) 요청 쿠키에서 읽고 null 이면 쿠키 없음으로 본다. */
 async function cookieHeaderOf(deps?: Partial<OmikujiPageDeps>): Promise<string | null> {
@@ -38,10 +42,26 @@ export async function resolveOmikujiResultPage(
   params: { day: string; n: string },
   deps?: Partial<OmikujiPageDeps>,
 ): Promise<OmikujiResultPageOutcome> {
-  const notFoundOutcome: OmikujiResultPageOutcome = { kind: "not_found", element: <OmikujiResultNotFound /> };
   const parsed = parseResultParams(params.day, params.n);
-  if (parsed === null) return notFoundOutcome;
+  if (parsed === null) return { kind: "not_found", element: <OmikujiResultNotFound /> };
+  // `cookies()` 는 Next 가 던지는 신호를 쓸 수 있으므로 오류를 잡는 자리 밖에서 읽는다.
   const token = readDrawToken(await cookieHeaderOf(deps));
+  try {
+    return await readResult(token, parsed, deps);
+  } catch (error) {
+    // 오류 글에는 저장소가 받은 토큰이 섞일 수 있어 이름만 남긴다. 쪽지 문구 오류는 어느 번호인지 함께 적는다.
+    const detail = error instanceof SlipContentError ? error.message : "";
+    console.error("[omikuji] 결과를 열지 못했다", error instanceof Error ? error.name : typeof error, detail);
+    return { kind: "error", element: <OmikujiResultNotFound /> };
+  }
+}
+
+/** 저장소에서 기록을 찾아 결과 화면을 만든다. 저장소 오류와 `SlipContentError` 는 그대로 던진다. */
+async function readResult(
+  token: string | null,
+  parsed: NonNullable<ReturnType<typeof parseResultParams>>,
+  deps?: Partial<OmikujiPageDeps>,
+): Promise<OmikujiResultPageOutcome> {
   // 사이트 주소는 기록을 찾은 뒤에만 읽는다. 찾을 수 없음 길은 주소 설정 없이도 404 로 끝나야 한다.
   const originOf = (): string => deps?.siteOrigin ?? getSiteOrigin();
   // 쪽지 판(새 표) 기록을 먼저 본다. 없으면 옛 판 길을 그대로 탄다(ADR-0069 2.6).
@@ -60,7 +80,7 @@ export async function resolveOmikujiResultPage(
     };
   }
   const view = await loadResultView(token, parsed.kstDay, parsed.drawIndex, deps);
-  if (view === null) return notFoundOutcome;
+  if (view === null) return { kind: "not_found", element: <OmikujiResultNotFound /> };
   const shareUrl = omikujiShareUrl(originOf(), view.shareId);
   return {
     kind: "found",
@@ -69,7 +89,7 @@ export async function resolveOmikujiResultPage(
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { robots: { ...OMIKUJI_RESULT_ROBOTS } };
+  return { title: OMIKUJI_SLIP_RESULT_COPY_KO.documentTitle, robots: { ...OMIKUJI_RESULT_ROBOTS } };
 }
 
 export default async function OmikujiResultPage({

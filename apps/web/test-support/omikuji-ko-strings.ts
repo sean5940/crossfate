@@ -23,6 +23,7 @@ const SAMPLE_ARGS: ReadonlyMap<string, readonly unknown[]> = new Map<string, rea
   ["OMIKUJI_SHARED_COPY_KO.pageTitle", ["대길"]],
   ["OMIKUJI_SHARED_COPY_KO.description", ["대길"]],
   ["formatPastRoundLine", ["2026-12-21", 1]],
+  ["formatPastSlipLine", ["2026-12-19"]],
 ]);
 
 export function resolveOmikujiKoString(key: string): string | undefined {

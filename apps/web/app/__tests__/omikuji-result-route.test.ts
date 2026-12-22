@@ -7,11 +7,15 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { OMIKUJI_SLIP_RESULT_COPY_KO, formatPastSlipLine } from "@/components/omikuji/copy";
 import { OmikujiResult } from "@/components/omikuji/OmikujiResult";
 import { OmikujiResultNotFound } from "@/components/omikuji/OmikujiResultNotFound";
+import type { SlipOutcomeV2 } from "@/server/omikuji/draw";
 import { omikujiShareUrl } from "@/server/omikuji/paths";
+import type { OmikujiSlipResultView } from "@/server/omikuji/result-view";
 import { createOmikujiTestWorld, omikujiPageDeps, seedOmikujiDraw, type OmikujiTestWorld } from "@/test-support/omikuji";
 
 import OmikujiResultPage, { generateMetadata, resolveOmikujiResultPage } from "../[locale]/omikuji/result/[day]/[n]/page";
@@ -127,6 +131,79 @@ describe("결과 라우트 판정", () => {
   });
 });
 
+const SLIP_V2: SlipOutcomeV2 = {
+  grade: "hankichi",
+  stickNo: 17,
+  poemNo: 2,
+  artNo: 1,
+  itemLines: [1, 2, 3, 1, 2, 3, 1, 2],
+  copyEdition: 2,
+  extraItemLines: [3, 1],
+};
+
+/** 토큰 A 로 그 날짜 1회차 쪽지를 넣은 세계다. */
+async function slipWorld(outcome: SlipOutcomeV2 = SLIP_V2): Promise<OmikujiTestWorld> {
+  const world = createOmikujiTestWorld({ db: "memory" });
+  await world.store.issueSlip({ drawToken: TOKEN_A, requestKey: "slip-1", kstDay: DAY, issuedAt: `${DAY}T01:00:00.000Z`, outcome });
+  return world;
+}
+
+describe("쪽지 2판 결과", () => {
+  it("2판 쪽지를 열면 산가지 번호 줄과 열 항목을 표지·이름·풀이와 함께 차례로 그린다", async () => {
+    const out = await resolveOmikujiResultPage({ day: DAY, n: "1" }, deps(await slipWorld(), TOKEN_A));
+    expect(out.kind).toBe("found");
+    const { view } = out.element.props as { view: OmikujiSlipResultView };
+
+    const html = renderToStaticMarkup(out.element);
+
+    expect(html).toMatch(/data-ux-key="ux\.epic_20261220\.02\.stick_line"[^>]*>산가지 17번</);
+    const rows = [...html.matchAll(/data-ux-key="([^"]*\.item_[a-z]+)"[^>]*><dt class="([^"]*)">([^<]*)<\/dt><dd[^>]*>([^<]*)<\/dd>/g)];
+    expect(rows.map(([, key, , label, line]) => ({ key, label, line }))).toEqual(
+      view.items.map(({ uxKey, label, line }) => ({ key: uxKey, label, line })),
+    );
+    expect(rows.map((row) => row[3])).toEqual(["소망", "재물", "인연", "귀인", "학업", "출행", "이사", "실물", "구설", "건강"]);
+    for (const row of rows) expect(row[2]?.split(" ")).toContain("w-22");
+  });
+
+  it("지난 날 쪽지는 회차 대신 그 날짜로 적은 줄을 그린다", async () => {
+    const world = await slipWorld();
+    world.clock.set(new Date("2026-12-05T01:00:00.000Z"));
+
+    const out = await resolveOmikujiResultPage({ day: DAY, n: "1" }, deps(world, TOKEN_A));
+
+    expect(renderToStaticMarkup(out.element)).toContain(formatPastSlipLine(DAY));
+  });
+});
+
+describe("결과를 열지 못한 때", () => {
+  it("쪽지의 문구 번호가 풀 밖이면 404 없이 오류 상태를 그리고 로그에 토큰을 남기지 않는다", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    held.world = await slipWorld({ ...SLIP_V2, extraItemLines: [99, 1] });
+    held.token = TOKEN_A;
+
+    const element = await OmikujiResultPage({ params: Promise.resolve({ locale: "ko", day: DAY, n: "1" }) });
+
+    expect(element.props["data-calm"]).toBe("true");
+    expect(element.props.children.type).toBe(OmikujiResultNotFound);
+    expect(logged).toHaveBeenCalledTimes(1);
+    expect(logged.mock.calls[0]?.map(String).join(" ")).toContain("SlipContentError");
+    expect(logged.mock.calls[0]?.map(String).join(" ")).not.toContain(TOKEN_A);
+  });
+
+  it.each(["findSlipByDay", "findDraw"] as const)("저장소의 %s 가 던지면 오류 상태를 내고 오류 글에 든 토큰은 로그에 싣지 않는다", async (method) => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const world = await seededWorld();
+    vi.spyOn(world.store, method).mockRejectedValue(new Error(`D1 실패 ${TOKEN_A}`));
+
+    const out = await resolveOmikujiResultPage({ day: DAY, n: "1" }, deps(world, TOKEN_A));
+
+    expect(out.kind).toBe("error");
+    expect(out.element.type).toBe(OmikujiResultNotFound);
+    expect(logged).toHaveBeenCalledTimes(1);
+    expect(logged.mock.calls[0]?.map(String).join(" ")).not.toContain(TOKEN_A);
+  });
+});
+
 describe("결과 라우트 기본 export", () => {
   it("요청 쿠키에 남의 토큰이 있으면 리디렉트 없이 404 로 끝난다", async () => {
     held.world = await seededWorld();
@@ -161,7 +238,10 @@ describe("결과 라우트 기본 export", () => {
 
 describe("결과 라우트 메타데이터와 소스", () => {
   it("쿠키와 시험 세계 없이 메타데이터를 만들면 색인 금지 값이 나온다", async () => {
-    expect((await generateMetadata()).robots).toEqual({ index: false, follow: false });
+    const metadata = await generateMetadata();
+
+    expect(metadata.robots).toEqual({ index: false, follow: false });
+    expect(metadata.title).toBe(OMIKUJI_SLIP_RESULT_COPY_KO.documentTitle);
   });
 
   it("라우트 소스에 리디렉트 호출과 옛 진입점 이름이 없다", () => {
