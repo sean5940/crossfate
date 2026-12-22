@@ -303,6 +303,9 @@ describe("ADR-0069 상수의 값", () => {
       "art_no",
       "item_lines",
       "issued_at",
+      // 문구 판 칸 둘은 ADR-0075(이관 0014)가 더했다.
+      "copy_edition",
+      "extra_item_lines",
     ]);
     // 유료였던 자리를 모두 여는 스위치다(ADR-0069 2.8).
     expect(FREE_OPEN).toBe(true);
