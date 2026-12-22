@@ -371,6 +371,534 @@ const E20: Pair = [
   ),
 ];
 
+// ───── 21. 축적-순환-만전-확장-만기 (A3: 1 한곳에 오래 머묾 / 2 새 곳으로 옮겨 다님) ─────
+
+const K21: Pair = [
+  set(
+    [
+      "한번 자리 잡은 곳에서 조용히 오래 버티는 사람이에요.",
+      "책상 위 물건 놓는 자리까지 몇 년째 그대로예요. 말은 적어도 그곳 사정은 누구보다 잘 알아요.",
+      "신발이 닳으면 똑같은 신발을 또 사요.",
+      "멀리서 하는 모임은 가기 며칠 전부터 부담스러워요.",
+      "같은 산이나 같은 바닷가를 해마다 찾아가요.",
+      "낯선 침대에서 자고 온 다음 날은 하루가 멍해요.",
+      "떠난 사람들 소식을 묻는 전화가 나한테 와요.",
+    ],
+    [
+      "버는 돈은 오르내려도 일하는 곳은 잘 안 바꾸는 사람이에요.",
+      "벌이가 준 해에도 하던 일을 붙들고 다시 오르길 기다려요. 많이 번 해에는 쓰던 물건을 같은 상표의 새것으로 바꿔요.",
+      "이사 비용이 아까워서 불편한 집에서도 그냥 살아요.",
+      "오래 거래한 사람이 부르는 값은 따지지 않고 받아들여요.",
+      "해마다 돈이 마르는 달이 언제인지 이미 알고 있어요.",
+      "수리비가 새 물건값만큼 나와도 고쳐서 써요.",
+      "시장에 가면 몇십 년 된 가게부터 들러요.",
+    ],
+  ),
+  set(
+    [
+      "소리 없이 짐을 싸서 다음 곳으로 떠나는 사람이에요.",
+      "옮기겠다는 말을 꺼낼 때는 갈 곳까지 다 정해 놓은 뒤예요. 주변 사람들은 며칠 전에야 소식을 듣고 놀라요.",
+      "방 안 가구 자리를 철마다 바꿔요.",
+      "지도 앱에 가 보고 싶은 곳을 수백 군데 찍어 놨어요.",
+      "한 동네에 삼 년쯤 살면 다른 동네가 궁금해져요.",
+      "처음 타는 노선의 버스에서 창밖 보는 시간을 좋아해요.",
+      "상자에서 꺼내지 않은 이삿짐이 아직 남아 있어요.",
+    ],
+    [
+      "자리를 옮길 때마다 돈이 크게 들고 나는 사람이에요.",
+      "새로 시작하는 곳에서 한몫 벌고 떠날 때 한몫 써요. 이삿짐 차를 부른 달에는 통장이 거의 바닥나요.",
+      "버린 가구를 다시 사는 데 쓴 돈이 꽤 돼요.",
+      "다른 도시에 있는 일감도 조건이 맞으면 받아요.",
+      "계약 기간이 짧은 일을 이어서 할 때 벌이가 더 좋았어요.",
+      "물건은 언제든 되팔 수 있는 걸로 골라요.",
+      "여행지에서 산 물건값을 집에 와서야 계산해 봐요.",
+    ],
+  ),
+];
+
+const E21: Pair = [
+  set(
+    [
+      "Once you've settled somewhere, you quietly stay for the long haul.",
+      "Even the things on your desk have sat in the same spots for years. You say little, but you know how the place runs better than anyone.",
+      "When your shoes wear out, you buy the very same pair.",
+      "A gathering far away weighs on you days before it happens.",
+      "You go back to the same mountain or the same beach each year.",
+      "The day after sleeping in a strange bed, you're in a fog.",
+      "You're the one people call for news of everybody who has left.",
+    ],
+    [
+      "Your earnings go up and down, but you seldom change where you work.",
+      "Even in a lean year, you hold on to the work you have and wait for it to pick up. In a good year, you replace your things with new ones from the same brand.",
+      "You put up with an awkward home because moving costs too much.",
+      "If you've dealt with someone for years, you accept their price without a fuss.",
+      "You already know which month of the year your money dries up.",
+      "You'll repair something even when it costs as much as a new one.",
+      "At the market, you head first for the stall that's been there for decades.",
+    ],
+  ),
+  set(
+    [
+      "You pack without a sound and leave for the next place.",
+      "By the time you mention moving, you've already settled where to. People around you find out a few days before and are stunned.",
+      "You rearrange the furniture in your room every season.",
+      "You've pinned hundreds of places you want to see on your map app.",
+      "After about three years in one neighborhood, you get curious about another.",
+      "You love looking out the window on a bus line you've never taken.",
+      "You still have boxes from your last move that you haven't opened.",
+    ],
+    [
+      "Each time you move on, a lot of money comes in and goes out.",
+      "You earn a good sum where you start fresh and spend a good sum when you leave. In a month with a moving truck, your account nearly hits bottom.",
+      "You've spent quite a bit rebuying furniture you once threw out.",
+      "You'll take a job in another city if the terms are right.",
+      "You earned more when you went from one short contract to the next.",
+      "You choose belongings you could resell at any time.",
+      "You only add up what you bought on a trip once you're back home.",
+    ],
+  ),
+];
+
+// ───── 22. 축적-순환-만전-확장-조기 (A2: 1 지켜보다 들어감 / 2 먼저 움직임) ─────
+
+const K22: Pair = [
+  set(
+    [
+      "여럿이 움직일 때 맨 뒤에서 상황을 보는 사람이에요.",
+      "횡단보도 신호가 바뀌어도 양쪽을 다 본 다음에 발을 떼요. 일행이 먼저 간 길을 보고 어디로 갈지 정해요.",
+      "놀이공원에서 무서운 기구는 남들이 내려오는 얼굴을 보고 타요.",
+      "엘리베이터에서 내릴 때 앞사람을 먼저 보내요.",
+      "조별 과제에서 역할은 남는 걸 맡아요.",
+      "새로 온 동료한테 말을 걸기까지 일주일은 걸려요.",
+      "찬물에 들어갈 때 발끝부터 천천히 적셔요.",
+    ],
+    [
+      "돈이 들어와도 한동안 그대로 두고 쓸 곳을 살피는 사람이에요.",
+      "쓸 때가 되면 미뤄 둔 걸 몰아서 사요. 그래서 조용한 달과 요란한 달이 뚜렷하게 나뉘어요.",
+      "여행 표를 늦게 끊어서 비싸게 산 적이 있어요.",
+      "값을 먼저 부르지 않고 상대가 부르길 기다려요.",
+      "새 가게가 생기면 사람들 반응을 듣고 나서 가요.",
+      "보너스를 어디에 쓸지 정하는 데 한 계절이 걸려요.",
+      "경매나 추첨은 구경만 하고 끝날 때가 많아요.",
+    ],
+  ),
+  set(
+    [
+      "티 안 나게 앞장서서 길을 내는 사람이에요.",
+      "다 같이 망설일 때 말없이 첫 번째로 문을 열어요. 뒤에 사람들이 따라오는 걸 보면 슬쩍 옆으로 비켜서요.",
+      "놀이공원에 가면 제일 무서운 기구부터 타요.",
+      "엘리베이터 단추 앞에 서서 층을 대신 눌러 줘요.",
+      "조별 과제에서 자료 폴더를 먼저 만들어 놔요.",
+      "새로 온 동료 책상에 간식을 먼저 놓아 둬요.",
+      "찬물에 들어갈 때 한 번에 뛰어들어요.",
+    ],
+    [
+      "돈이 들어온 날에 벌써 쓸 데가 정해져 있는 사람이에요.",
+      "들어올 돈을 믿고 미리 사 둔 게 있어요. 예상이 맞으면 넉넉하고 빗나가면 다음 달까지 졸라매요.",
+      "여행 표는 반년 전에 끊어 놔서 싸게 가요.",
+      "값을 물어보면 내가 먼저 금액을 불러요.",
+      "새 가게가 문을 연 날에 가서 줄을 서요.",
+      "보너스 소식을 들은 날에 살 물건을 골라 놔요.",
+      "중고 거래 글이 올라오면 첫 번째로 연락해요.",
+    ],
+  ),
+];
+
+const E22: Pair = [
+  set(
+    [
+      "When a group sets off, you hang at the back and see how things look.",
+      "Even when the light turns green, you check both ways before stepping out. You see which way the others went and then decide where to go.",
+      "At a theme park, you study the faces of people getting off a scary ride before you get on.",
+      "Leaving an elevator, you let the others off first.",
+      "In a group project, you take whichever part is left.",
+      "It takes you a week to start talking to a new coworker.",
+      "You get into cold water slowly, toes first.",
+    ],
+    [
+      "When money comes in, you let it sit while you look around for a use.",
+      "When it's time to spend, you buy everything you'd put off in one go. So your quiet months and loud months are easy to tell apart.",
+      "You've booked travel so late that you paid more for it.",
+      "You don't name a price first; you wait for the other side to.",
+      "When a new shop opens, you hear what people say before you go.",
+      "It takes you a whole season to decide what to do with a bonus.",
+      "At auctions and raffles, you usually end up only watching.",
+    ],
+  ),
+  set(
+    [
+      "You break the trail for others without making a show of it.",
+      "While everyone hesitates, you silently open the door first. When you see people following, you quietly step aside.",
+      "At a theme park, you start with the scariest ride.",
+      "You stand by the elevator buttons and press floors for people.",
+      "In a group project, you've set up the shared folder before anyone asks.",
+      "You're the first to leave a snack on a new coworker's desk.",
+      "You get into cold water with a single jump.",
+    ],
+    [
+      "The day money arrives, you already know where it's going.",
+      "You've bought things early, counting on what was coming. If you guessed right you're comfortable, and if not you tighten your belt into the next month.",
+      "You book travel half a year ahead and go cheaply.",
+      "When someone asks about price, you say the number first.",
+      "You go stand in line the day a new shop opens.",
+      "You've picked what to buy the day you hear about a bonus.",
+      "When a second-hand listing goes up, you're the first to message.",
+    ],
+  ),
+];
+
+// ───── 23. 축적-순환-만전-심화-만기 (A2: 1 지켜보다 들어감 / 2 먼저 움직임) ─────
+
+const K23: Pair = [
+  set(
+    [
+      "확신이 설 때까지 첫 줄도 안 쓰는 사람이에요.",
+      "시험공부를 할 때 책을 펴기 전에 공부한 사람들 이야기부터 찾아 읽어요. 시작이 늦어도 한번 잡으면 끝까지 붙어 있어요.",
+      "요리할 때 조리법을 처음부터 끝까지 읽고 불을 켜요.",
+      "새 공책 첫 장을 비워 두고 둘째 장부터 써요.",
+      "사진을 찍을 때 빛이 좋아질 때까지 기다려요.",
+      "머리 모양을 바꾸려고 사진만 몇 달째 모으고 있어요.",
+      "사과할 일이 생기면 상대 기분이 가라앉길 기다려요.",
+    ],
+    [
+      "몇 해를 재 보다가 크게 벌거나 크게 쓰는 사람이에요.",
+      "결정하기 전까지는 통장에 아무 움직임이 없어요. 마음이 서면 한 해 치 돈이 며칠 사이에 나가요.",
+      "강의를 듣기 전에 무료로 볼 수 있는 부분을 다 봐요.",
+      "내 작업물에 값을 붙여 파는 일을 몇 년째 미루고 있어요.",
+      "비싼 가구는 매장에 네다섯 번 가서 앉아 보고 사요.",
+      "값을 올려 받겠다는 말은 주변이 다 올린 뒤에 해요.",
+      "가전을 바꾸려고 할인 행사를 두 번은 그냥 보내요.",
+    ],
+  ),
+  set(
+    [
+      "혼자 방에서 벌써 세 번째 시도를 하고 있는 사람이에요.",
+      "잘 안 된 결과물을 서랍에 쌓아 두고 다시 만들어요. 남한테 보여 줄 때는 이미 여러 번 고친 뒤예요.",
+      "요리할 때 조리법은 만들다가 막히면 봐요.",
+      "새 공책을 사면 그날 바로 몇 장을 채워요.",
+      "사진은 일단 수십 장 찍고 나중에 골라요.",
+      "머리 모양을 바꾸고 싶으면 그날 미용실에 가요.",
+      "사과할 일이 생기면 그날 찾아가요.",
+    ],
+    [
+      "값을 치르고 직접 겪어 봐야 배우는 사람이에요.",
+      "재료부터 사 놓고 만드는 법은 나중에 익혀요. 만든 게 팔린 달에는 주머니가 두둑하고 실패한 달에는 빈손이에요.",
+      "마음에 드는 강의가 있으면 첫 회를 듣자마자 결제해요.",
+      "내가 만든 물건에 처음부터 값을 붙여서 내놔요.",
+      "비싼 가구도 사진만 보고 주문한 적이 있어요.",
+      "일이 늘면 값을 올려 받겠다고 먼저 말해요.",
+      "안 쓰게 된 재료가 창고에 한가득 있어요.",
+    ],
+  ),
+];
+
+const E23: Pair = [
+  set(
+    [
+      "You don't write the first line until you're sure.",
+      "Before you open a book to study, you look up how other people studied for the exam. You start late, but once you begin you stay with it to the end.",
+      "When cooking, you read the whole recipe before turning on the stove.",
+      "You leave the first page of a new notebook blank and start on the second.",
+      "When taking a photo, you wait until the light gets better.",
+      "You've been collecting pictures for a new haircut for months.",
+      "When you owe an apology, you wait for the other person to calm down.",
+    ],
+    [
+      "You weigh things up for years, then earn big or spend big.",
+      "Until you decide, nothing moves in your account. Once you're set, a year's worth of money goes out in days.",
+      "Before paying for a course, you watch every part that's free.",
+      "You've put off selling your own work for years.",
+      "You go sit on an expensive piece of furniture four or five times before buying it.",
+      "You raise your rates only after everyone around you has.",
+      "You let two sales go by before you replace an appliance.",
+    ],
+  ),
+  set(
+    [
+      "Alone in your room, you're already on your third attempt.",
+      "You pile the ones that didn't work in a drawer and make it again. By the time you show anyone, you've fixed it many times.",
+      "When cooking, you only check the recipe once you get stuck.",
+      "You fill several pages of a new notebook the day you buy it.",
+      "You take dozens of photos first and choose later.",
+      "When you want a new haircut, you're at the salon that day.",
+      "When you owe an apology, you go and see the person that day.",
+    ],
+    [
+      "You learn by paying for it and going through it yourself.",
+      "You buy the materials first and learn how to use them later. In a month when what you made sells, your pockets are full, and when it flops, you're empty-handed.",
+      "If you like a course, you pay right after the first lesson.",
+      "You put a price on the things you make from the very first one.",
+      "You've ordered expensive furniture just from a photo.",
+      "When work picks up, you're the one to say your rate is going up.",
+      "Your storage is full of materials you no longer use.",
+    ],
+  ),
+];
+
+// ───── 24. 축적-순환-만전-심화-조기 (A1: 1 혼자 있어야 충전 / 2 사람을 만나야 충전) ─────
+
+const K24: Pair = [
+  set(
+    [
+      "불 꺼진 거실에 혼자 앉아 있는 시간이 필요한 사람이에요.",
+      "가족이 다 잠든 뒤에야 하고 싶은 일을 꺼내요. 그 한두 시간을 뺏기면 이튿날 내내 예민해요.",
+      "주말 아침 전화는 울려도 안 받고 넘겨요.",
+      "마트는 사람이 적은 늦은 시간에 가요.",
+      "말없이 같이 있을 수 있는 사람을 편하게 여겨요.",
+      "이어폰은 음악을 안 틀어도 꽂고 있어요.",
+      "친척이 묵고 가면 배웅하자마자 방으로 들어가 누워요.",
+    ],
+    [
+      "혼자 빠진 취미 하나에 버는 돈을 몰아 쓰는 사람이에요.",
+      "밥값이나 옷값은 거의 안 드는데 수집품에는 돈을 안 아껴요. 벌이가 끊긴 달에는 모은 것 가운데 몇 개를 팔아요.",
+      "밤에 혼자 하는 일감으로 버는 돈이 꽤 쏠쏠해요.",
+      "선반을 채우려고 한 달 치 용돈을 하루에 쓴 적이 있어요.",
+      "얼마를 썼는지 가족한테 절반만 말해요.",
+      "넓은 집보다 혼자 쓸 방 하나에 돈을 더 내고 싶어요.",
+      "돈이 떨어지면 약속을 안 잡고 가진 책을 다시 읽어요.",
+    ],
+  ),
+  set(
+    [
+      "조용한 얼굴로 사람들 틈에 오래 앉아 있는 사람이에요.",
+      "말은 거의 안 해도 옆에 누가 있어야 마음이 놓여요. 집에만 있던 날 저녁에는 괜히 편의점이라도 다녀와요.",
+      "주말 아침에 전화가 오면 반가워서 벌떡 일어나요.",
+      "마트에 같이 갈 사람을 찾느라 장보기를 미뤄요.",
+      "친구가 집에서 각자 할 일을 하자고 부르면 바로 가요.",
+      "혼자 보는 드라마보다 같이 보는 드라마가 더 재밌어요.",
+      "친척이 묵고 가면 빈 방을 한참 들여다봐요.",
+    ],
+    [
+      "혼자서는 안 쓰고 누가 옆에 있으면 지갑이 열리는 사람이에요.",
+      "친구가 어울린다고 하면 비싼 옷도 그 자리에서 사요. 아무도 안 만난 달에는 돈이 이상할 만큼 남아요.",
+      "아는 사람이 소개해 준 일감으로 버는 돈이 제일 커요.",
+      "친구가 시작한 취미를 따라 하느라 장비값이 들었어요.",
+      "사람을 만나러 가는 길에 빈손으로 간 적이 없어요.",
+      "넓은 식탁을 놓고 싶어서 집에 돈을 들였어요.",
+      "돈이 떨어져도 부르는 자리에는 차비만 들고 가요.",
+    ],
+  ),
+];
+
+const E24: Pair = [
+  set(
+    [
+      "You need time sitting by yourself in the living room with the lights off.",
+      "You take out what you really want to do once the whole family is asleep. Lose that hour or two and you're on edge all the next day.",
+      "You let the phone ring out on weekend mornings.",
+      "You go to the supermarket late, when hardly anyone is there.",
+      "You feel comfortable with people you can be silent around.",
+      "You keep your earphones in even with no music playing.",
+      "When relatives leave after staying over, you go straight to your room and lie down.",
+    ],
+    [
+      "You pour what you earn into one hobby you're lost in by yourself.",
+      "Food and clothes cost you next to nothing, but you don't hold back on your collection. In a month with no income, you sell a few pieces of it.",
+      "The work you do alone at night brings in a nice bit of money.",
+      "You've spent a month's allowance in a day to fill a shelf.",
+      "You tell your family about half of what you spent.",
+      "You'd pay more for one room of your own than for a big house.",
+      "When money runs out, you make no plans and reread the books you have.",
+    ],
+  ),
+  set(
+    [
+      "You sit among people for hours with a quiet look on your face.",
+      "You hardly speak, but you feel at ease only with someone nearby. After a day at home, you find an excuse to walk to the corner store in the evening.",
+      "When the phone rings on a weekend morning, you jump up, glad to hear it.",
+      "You put off grocery shopping until you find someone to go with.",
+      "If a friend invites you over to each do your own thing, you go right away.",
+      "A series is more fun for you with company than alone.",
+      "When relatives leave after staying over, you stand looking at the empty room.",
+    ],
+    [
+      "You don't spend alone, but your wallet opens when someone's beside you.",
+      "If a friend says it suits you, you'll buy even expensive clothes on the spot. In a month when you saw nobody, an odd amount of money is left.",
+      "Your best-paid jobs come through people you know.",
+      "You paid for a lot of gear trying a hobby a friend had started.",
+      "You've never gone to see someone empty-handed.",
+      "You put money into your home because you wanted a big dining table.",
+      "Even when you're broke, you show up where you're invited with just your bus fare.",
+    ],
+  ),
+];
+
+// ───── 25. 축적-축적-속전-확장-만기 (A1: 1 혼자 있어야 충전 / 2 사람을 만나야 충전) ─────
+
+const K25: Pair = [
+  set(
+    [
+      "카페 구석 자리에 앉아야 비로소 숨이 트이는 사람이에요.",
+      "창가보다 벽을 등진 자리를 먼저 찾아요. 아는 얼굴이 들어오면 반가우면서도 고개를 살짝 숙여요.",
+      "영화관은 평일 낮에 혼자 가는 게 제일 좋아요.",
+      "직원이 다가와 도와준다고 하면 괜찮다고 하고 자리를 옮겨요.",
+      "기차표를 살 때 옆자리가 빈 곳을 골라요.",
+      "헬스장에서 아는 사람을 만나면 시간을 바꿔요.",
+      "혼자 여행한 얘기를 할 때 말이 제일 길어져요.",
+    ],
+    [
+      "혼자 조용히 쓰고 혼자 조용히 모으는 사람이에요.",
+      "하루에 나를 위해 쓰는 돈은 커피 한 잔이면 충분해요. 나머지는 말없이 통장으로 옮겨 놓고 잊어버려요.",
+      "저금하는 통장 이름을 나만 아는 말로 지어 놨어요.",
+      "모임에서 빠지는 날에는 아낀 돈을 따로 옮겨 둬요.",
+      "도서관에서 빌릴 수 있는 책은 사지 않아요.",
+      "가격표를 천천히 볼 수 있는 온라인 가게가 편해요.",
+      "누가 얼마 모았냐고 물으면 조금이라고만 말해요.",
+    ],
+  ),
+  set(
+    [
+      "카페에 혼자 가도 주인과 몇 마디 나누고 오는 사람이에요.",
+      "사람 소리가 적당히 들려야 책장이 넘어가요. 집에서 하면 한 시간 걸릴 일을 밖에서는 삼십 분에 끝내요.",
+      "영화를 보고 나면 같이 얘기할 사람이 꼭 있어야 해요.",
+      "직원이 다가와 말을 걸면 이것저것 물어봐요.",
+      "기차 옆자리 어르신이 건네는 간식을 받고 얘기를 들어 드려요.",
+      "헬스장에서 얼굴이 익은 사람한테 먼저 고개를 끄덕여요.",
+      "여행지에서 만난 사람과 아직도 연락해요.",
+    ],
+    [
+      "혼자 정한 저금 목표를 친구에게 슬쩍 알리는 사람이에요.",
+      "보는 사람이 있어야 저금을 거르지 않아요. 친구와 얼마 모았는지 묻고 답하는 날이 한 달에 한 번 있어요.",
+      "저금하는 통장을 가족과 같이 쓰면 더 잘 모여요.",
+      "모임 장소를 정할 때 값이 싼 곳을 찾아서 올려요.",
+      "책은 친구와 돌려 읽어서 반값만 들어요.",
+      "시장에서 주인과 얘기하다가 덤을 받아 와요.",
+      "아껴 쓰는 법을 물어보는 사람한테는 말이 길어져요.",
+    ],
+  ),
+];
+
+const E25: Pair = [
+  set(
+    [
+      "You can finally breathe once you're in the corner seat of a café.",
+      "You look for a seat with your back to the wall before one by the window. If someone you know walks in, you're glad and yet you lower your head a little.",
+      "Your favorite way to see a film is alone on a weekday afternoon.",
+      "When a shop assistant offers help, you say you're fine and move along.",
+      "Booking a train, you choose a seat with nobody next to it.",
+      "If you run into someone you know at the gym, you change your hours.",
+      "You talk longest when you're telling people about a trip you took alone.",
+    ],
+    [
+      "You spend quietly by yourself and save quietly by yourself.",
+      "One cup of coffee is all you need to spend on yourself in a day. The rest you move into savings without a word and forget about.",
+      "You've given your savings account a name only you understand.",
+      "When you skip a gathering, you put away the money you saved.",
+      "You don't buy a book you can borrow from the library.",
+      "You like online shops, where you can take your time over the prices.",
+      "If someone asks how much you've saved, you just say a little.",
+    ],
+  ),
+  set(
+    [
+      "Even alone at a café, you come away having had a word with the owner.",
+      "You turn the pages better with some voices around. What takes an hour at home, you finish in thirty minutes out.",
+      "After a film, you need someone to talk it over with.",
+      "When a shop assistant comes over, you ask about this and that.",
+      "On the train, you accept a snack from the older person beside you and listen to their stories.",
+      "You're the first to nod at a familiar face in the gym.",
+      "You still keep in touch with someone you met on a trip.",
+    ],
+    [
+      "You set a savings goal alone and then let a friend in on it.",
+      "You don't skip a deposit when someone's watching. Once a month, you and a friend ask each other how much you've put away.",
+      "You save better when the account is shared with family.",
+      "When a group needs a place to meet, you find and post the cheap one.",
+      "You swap books with friends, so they cost you half.",
+      "You chat with stallholders at the market and come home with a little extra.",
+      "You talk at length when someone asks how you save.",
+    ],
+  ),
+];
+
+// ───── 26. 축적-축적-속전-확장-조기 (B1: 1 고르게 / 2 몰렸다 비었다) ─────
+
+const K26: Pair = [
+  set(
+    [
+      "어제와 비슷한 오늘이 지나가면 만족하는 사람이에요.",
+      "하루에 할 일을 조금씩 나눠서 같은 속도로 해요. 급하다고 재촉을 받아도 걸음이 빨라지지 않아요.",
+      "약을 먹거나 물을 마시는 시간이 정해져 있어요.",
+      "책은 매일 스무 쪽씩 읽어서 끝내요.",
+      "설거지는 그릇이 쌓이기 전에 해요.",
+      "자는 시간이 주말에도 거의 같아요.",
+      "마감이 있는 일은 며칠 전에 다 끝내 놔요.",
+    ],
+    [
+      "매달 같은 날에 같은 액수를 조용히 떼어 놓는 사람이에요.",
+      "통장 숫자가 조금씩 오르는 걸 보면 마음이 편해요. 한 번에 많이 넣으려고 무리하다가 깨는 일은 안 해요.",
+      "하루에 쓸 돈을 정해 놓고 남으면 다음 날로 넘겨요.",
+      "세금이나 보험료를 다달이 나눠서 미리 모아 둬요.",
+      "수입이 적어도 날짜가 정해진 일을 골라요.",
+      "쌀이나 휴지는 떨어지기 일주일 전에 하나씩 사요.",
+      "작년 이맘때 쓴 돈과 올해 쓴 돈이 거의 같아요.",
+    ],
+  ),
+  set(
+    [
+      "며칠을 조용히 쉬다가 하루에 다 해치우는 사람이에요.",
+      "손을 놓고 있는 것처럼 보여도 머릿속에서는 일이 굴러가요. 그러다 하루 날을 잡으면 밥도 거르고 끝을 봐요.",
+      "물을 안 마시다가 저녁에 한 통을 비워요.",
+      "책은 몇 달을 안 읽다가 하룻밤에 한 권을 끝내요.",
+      "설거지는 쓸 그릇이 없을 때 해요.",
+      "평일에 모자란 잠을 토요일에 몰아 자요.",
+      "마감 전날 밤에 집중이 제일 잘돼요.",
+    ],
+    [
+      "생길 때마다 뭉쳐서 넣어 두고 잊어버리는 사람이에요.",
+      "매달 넣는 저금은 몇 번 못 가서 그만뒀어요. 큰돈이 들어온 날에 쓸 것만 빼고 전부 묶어 둬요.",
+      "하루에 한 푼도 안 쓰는 날이 한 달에 열흘은 돼요.",
+      "세금 낼 때가 되면 모아 둔 데서 한꺼번에 꺼내요.",
+      "일이 몰리는 철에 한 해 저금을 거의 다 해요.",
+      "쌀이나 휴지는 한 번에 가득 사서 쌓아 놔요.",
+      "들어올 돈이 여러 군데로 나뉘어 있어서 날짜가 제각각이에요.",
+    ],
+  ),
+];
+
+const E26: Pair = [
+  set(
+    [
+      "You're content when today goes by much like yesterday.",
+      "You split the day's work into small parts and do them at one pace. Even when someone rushes you, your steps don't speed up.",
+      "You have set times for taking your vitamins or drinking water.",
+      "You finish books by reading twenty pages a day.",
+      "You wash the dishes before they pile up.",
+      "You go to bed at nearly the same time even on weekends.",
+      "You're done with anything that has a deadline days ahead.",
+    ],
+    [
+      "You quietly set aside the same amount on the same day each month.",
+      "Watching the number creep up puts you at ease. You don't strain to put in a lot at once and then have to break into it.",
+      "You set what you can spend in a day and carry over what's left.",
+      "You save up for taxes and insurance bit by bit each month.",
+      "You choose work with a fixed payday even if it pays less.",
+      "You buy rice or toilet paper one at a time, a week before it runs out.",
+      "What you spent this time last year and this year is almost the same.",
+    ],
+  ),
+  set(
+    [
+      "You rest quietly for days and then finish everything in one.",
+      "You may look idle, but the work is turning over in your head. Then you pick a day, skip your meals and see it through.",
+      "You forget to drink water, then empty a whole bottle in the evening.",
+      "You don't read for months and then finish a book in one night.",
+      "You wash the dishes when there are none left to use.",
+      "You make up on Saturday for the sleep you missed all week.",
+      "You focus best the night before a deadline.",
+    ],
+    [
+      "Whenever money turns up, you put it away in a lump and forget it.",
+      "Monthly deposits never lasted you more than a few rounds. On the day a large sum lands, you lock away all but what you need.",
+      "About ten days a month, you don't spend a single coin.",
+      "When taxes are due, you take it all out of savings at once.",
+      "You do nearly a whole year's saving in your busy season.",
+      "You buy rice or toilet paper in bulk and stack it up.",
+      "Your money comes from several places, each on a different date.",
+    ],
+  ),
+];
+
 export const SUBTYPE_SENTENCES_17_32: Readonly<
   Record<NarrateLocale, Readonly<Partial<Record<TypeKey, readonly [SubtypeSentenceSet, SubtypeSentenceSet]>>>>
 > = {
@@ -379,11 +907,23 @@ export const SUBTYPE_SENTENCES_17_32: Readonly<
     "축적-순환-속전-확장-조기": K18,
     "축적-순환-속전-심화-만기": K19,
     "축적-순환-속전-심화-조기": K20,
+    "축적-순환-만전-확장-만기": K21,
+    "축적-순환-만전-확장-조기": K22,
+    "축적-순환-만전-심화-만기": K23,
+    "축적-순환-만전-심화-조기": K24,
+    "축적-축적-속전-확장-만기": K25,
+    "축적-축적-속전-확장-조기": K26,
   },
   en: {
     "축적-순환-속전-확장-만기": E17,
     "축적-순환-속전-확장-조기": E18,
     "축적-순환-속전-심화-만기": E19,
     "축적-순환-속전-심화-조기": E20,
+    "축적-순환-만전-확장-만기": E21,
+    "축적-순환-만전-확장-조기": E22,
+    "축적-순환-만전-심화-만기": E23,
+    "축적-순환-만전-심화-조기": E24,
+    "축적-축적-속전-확장-만기": E25,
+    "축적-축적-속전-확장-조기": E26,
   },
 };
