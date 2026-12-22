@@ -123,6 +123,7 @@ export function sentenceCodeOf({ system, verdict, slot }: SentenceSource): strin
   const axis = system === "axis" ? /^(E[123])_(.+)$/.exec(verdict) : null;
   if (axis === null) return `${system}.${verdict}.${slot}`;
   const [, id, side] = axis as unknown as [string, string, string];
+  if (side === "neutral") return `neutral.${id}`;
   const sideName = id === "E2" ? ({ positive: "early", negative: "late" }[side] ?? side) : side;
   return `${id.toLowerCase()}.${sideName}.${slot}`;
 }

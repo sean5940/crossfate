@@ -57,7 +57,7 @@ function planShares(samples: ReadingBaseDump["samples"]) {
   // 앞 세 그룹·궁합의 첫 사람을 바꿔 넣으므로 남는 사람과 겹치지 않는 표본에서 고른다.
   const seated = new Set([...groups, ...compats].flatMap((ids) => ids.slice(1)));
   const conflicts = samples
-    .filter((s) => (s.subAxes.E1 + s.subAxes.E2 + s.subAxes.E3) / 3 >= 0 && s.subAxes.E2 > 0 && !seated.has(s.id))
+    .filter((s) => s.timingTitle === "late" && s.subAxes.E2 > 0 && !seated.has(s.id))
     .slice(0, CONFLICT_COUNT)
     .map((s) => s.id);
   if (conflicts.length < CONFLICT_COUNT) throw new Error("제목과 E2 가 어긋나는 표본이 모자란다.");

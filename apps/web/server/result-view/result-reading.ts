@@ -1,4 +1,13 @@
-import { computeAxes, crossRead, splitCountOf, subtypeOf, typeKeyOf, type DomainId } from "@crossfate/axes";
+import {
+  computeAxes,
+  crossRead,
+  domainAverage,
+  splitCountOf,
+  subtypeOf,
+  timingDirectionOf,
+  typeKeyOf,
+  type DomainId,
+} from "@crossfate/axes";
 import { computeAll } from "@crossfate/engines";
 import {
   buildProfile,
@@ -6,14 +15,16 @@ import {
   lifeChapters,
   luckChapters,
   pack,
+  reconcileTimingBand,
   thisYearLine,
+  timingSentence,
   type Locale as AppLocale,
 } from "@crossfate/narrate";
 
 import { getMessages } from "../../i18n/messages";
 import { typeArtSrcForArt } from "../../lib/design/type-art-path";
 import type { BirthFixtureInput } from "../results/selection-snapshot";
-import { timingReadingOf } from "../results/timing-reading";
+import { narrateLocaleOf, timingReadingOf } from "../results/timing-reading";
 import type {
   ReadingCustomSection,
   ReadingSection,
@@ -22,7 +33,6 @@ import type {
 } from "./result-reading-source";
 import {
   assertSourcesValid,
-  domainAverage,
   domainSentences,
   previousSame,
   repeatVerdict,
@@ -176,7 +186,10 @@ export function buildReadingBundle(
     kind: "custom",
   });
 
-  const timing = timingReadingOf(input, locale);
+  // 구간(`band`)은 E2 판정 그대로 두고 문장만 시기 제목과 부딪히지 않게 고른다(ADR-0073 2.2).
+  // 출처는 고른 문장을 가리킨다. 반응 항목 키는 판정 구간으로 만들어 저장된 반응이 그대로 이어진다.
+  const { band } = timingReadingOf(input, locale);
+  const shownBand = reconcileTimingBand(band, timingDirectionOf(averageOf("E")));
 
   const reading: ResultReading = {
     resultId: "",
@@ -206,9 +219,9 @@ export function buildReadingBundle(
       custom("cross_compare", ui.result.howSummary),
     ],
     timing: {
-      band: timing.band,
-      text: timing.text,
-      source: { system: TIMING_ITEM_SYSTEM, verdict: timing.band, slot: 0 },
+      band,
+      text: timingSentence(shownBand, narrateLocaleOf(locale)),
+      source: { system: TIMING_ITEM_SYSTEM, verdict: shownBand, slot: 0 },
     },
     typeKey: typeKeyOf(cross.verdicts),
     // 세부형 코드는 `buildResultReading` 이 채운다. 유형 키·번호·가르는 소축은 실제 값이라 갈래(`subtypeResultKindOf`)가 읽는다.

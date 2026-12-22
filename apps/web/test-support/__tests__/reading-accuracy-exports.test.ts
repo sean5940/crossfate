@@ -108,17 +108,48 @@ describe("시기 문장 맞춤", () => {
     }
   });
 
-  it("아직 결과를 바꾸지 않는다", () => {
-    for (const band of ["early", "mid", "late"] as const) {
-      expect(narrate.reconcileTimingBand(band, "early")).toBe(band);
-      expect(narrate.reconcileTimingBand(band, "late")).toBe(band);
-    }
-    expect(narrate.TIMING_SENTENCE_DIRECTION).toEqual({});
+  it("구간은 제목과 반대 끝일 때만 가운데로 옮긴다", () => {
+    const table = (["early", "mid", "late"] as const).map((band) => [
+      narrate.reconcileTimingBand(band, "early"),
+      narrate.reconcileTimingBand(band, "late"),
+    ]);
+    expect(table).toEqual([["early", "mid"], ["mid", "mid"], ["mid", "late"]]);
+  });
+
+  it("방향 표가 문장 목록을 빠짐없이 덮는다", () => {
     for (const locale of LOCALES) {
-      for (const { code, text } of support.timingSentenceCatalog(locale)) {
-        expect(narrate.reconcileTimingSentence(code, "E2", "late", locale)).toEqual({ code, text });
+      const codes = support.timingSentenceCatalog(locale).map((s) => s.code);
+      expect(Object.keys(narrate.TIMING_SENTENCE_DIRECTION).sort()).toEqual([...codes].sort());
+    }
+  });
+
+  it("제목과 반대인 문장만 같은 소축의 중립 문장으로 바꾼다", () => {
+    for (const locale of LOCALES) {
+      for (const title of ["late", "early"] as const) {
+        for (const { code, text } of support.timingSentenceCatalog(locale)) {
+          const direction = narrate.TIMING_SENTENCE_DIRECTION[code]!;
+          const keeps = direction === "neutral" || direction === title;
+          expect(narrate.reconcileTimingSentence(code, "E1", title, locale), `${code} ${title}`).toEqual(
+            keeps ? { code, text } : narrate.TIMING_NEUTRAL_SENTENCES[locale].E1,
+          );
+        }
       }
     }
+    expect(() => narrate.reconcileTimingSentence("e9.x.0", "E1", "late", "ko")).toThrow(/모르는/);
+  });
+
+  it("결과의 시기 문장이 제목과 반대를 말하지 않고 구간 판정은 그대로다", async () => {
+    const swapped = new Set<string>();
+    for (const { input } of support.auditSample().slice(0, 200)) {
+      const now = FIXED_READING_REFERENCE_TIME;
+      const reading = await buildResultReading(input, "ko", now, kstYear(now));
+      const { timingTitle, codes } = await support.resultSentences(input, "ko");
+      const opposite = timingTitle === "late" ? "early" : "late";
+      expect(codes.filter((code) => narrate.TIMING_SENTENCE_DIRECTION[code] === opposite)).toEqual([]);
+      expect(reading.timing.band).toBe(axes.computeAxes(input).e2.band);
+      for (const code of codes) if (code.startsWith("neutral.")) swapped.add(code);
+    }
+    expect([...swapped].sort()).toEqual(["neutral.E1", "neutral.E2", "neutral.E3"]);
   });
 
   it("시기 제목 방향은 유형 키의 시기 칸과 같다", () => {
