@@ -39,7 +39,6 @@ vi.mock("next/server", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/server")>()),
   connection: async () => {},
 }));
-vi.mock("@/server/home/reading-count", () => ({ getHomeReadingCount: async () => null }));
 vi.setConfig({ testTimeout: 60_000 });
 
 type Lang = "ko" | "en";
@@ -65,6 +64,11 @@ const UPCOMING_ID = 'id="upcoming-version"';
 const NOTICE_START: Record<Lang, string> = {
   ko: `이용약관과 취소·환불 정책이 ${legalDateText("ko", FREE_OPEN_TERMS_EFFECTIVE_DATE)}부터 바뀝니다.`,
   en: `change on ${legalDateText("en", FREE_OPEN_TERMS_EFFECTIVE_DATE)}, because every report is now free.`,
+};
+/** 첫 화면은 결제 이야기를 두지 않아 같은 날짜를 짧은 한 줄로 알린다. */
+const HOME_NOTICE: Record<Lang, string> = {
+  ko: `이용약관과 정책이 ${legalDateText("ko", FREE_OPEN_TERMS_EFFECTIVE_DATE)}부터 바뀌어요.`,
+  en: `Our terms and policies change on ${legalDateText("en", FREE_OPEN_TERMS_EFFECTIVE_DATE)}.`,
 };
 /** 2026-10-23 판에만 있던 절과 새 판에만 있는 절의 제목이다. */
 const HEADINGS: Record<Lang, Record<Slug, { old: string; next: string }>> = {
@@ -288,7 +292,8 @@ describe("첫 화면과 소개 문구", () => {
   )("%s 첫 화면은 %s에 옛 요금 안내가 없고 개정 공지는 예고 기간에만 보인다", async (locale, _, now, noticed) => {
     const text = plain(await home(locale, now));
     expect(text).not.toMatch(OLD_PRICE[locale]);
-    expect(text.includes(NOTICE_START[locale])).toBe(noticed);
+    expect(text.includes(HOME_NOTICE[locale])).toBe(noticed);
+    expect(text).not.toContain(NOTICE_START[locale]);
   });
 
   it("모두 무료라고 적은 문구는 무료 열기가 켜져 있을 때만 맞다", () => {

@@ -1,31 +1,33 @@
 @import "tailwindcss";
 
 /*
- * 밝은 잡지 톤. 따뜻한 아이보리 바탕에 장밋빛 강조, 라일락·살구는 면에만 쓴다.
- * 토큰 이름(ink·gold)은 옛 밤하늘 판에서 왔다. 화면 300여 곳이 이름으로 쓰므로
- * 이름은 두고 뜻만 옮겼다: ink = 바탕, gold = 주 강조색, gold-soft = 진한 강조 글자.
- * 대비 값은 DESIGN.md 「색」 표가 기준이다.
- * 갈림(split)은 붉은 계열, 합의(consensus)는 푸른 계열로 구분한다.
+ * 색의 정본은 lib/design/kr-tokens.ts 이고 루트 레이아웃이 `--kr-*` 를 :root 에 두 판으로 낸다(ADR-0078 2.2).
+ * 여기 `--color-*` 는 아직 옛 이름으로 색을 부르는 화면을 위한 다리다. 새 화면은 `--kr-*` 를 바로 쓴다.
+ * 이름의 뜻: ink = 바탕, gold = 주 강조색, gold-soft = 진한 강조 글자, line·border = 경계선.
+ * 경계선은 버튼 테두리로도 쓰여 3:1 이 필요하다. 이음선 색(seam-line)은 그보다 옅어 쓰지 않는다.
+ * 두 판의 대비는 lib/design/__tests__/legacy-color-map.test.ts 가 지킨다.
  */
 @theme {
-  --color-ink: #fbf7f2;
-  --color-ink-soft: #f5eee8;
-  --color-card: #ffffff;
-  --color-line: #ece2da;
-  --color-border: #958690;
-  --color-gold: #b4475f;
-  --color-gold-soft: #8f3550;
-  --color-text: #2e2530;
-  --color-muted: #6e6169;
-  --color-lilac: #ebe4f7;
-  --color-peach: #fce6dc;
+  --color-ink: var(--kr-bg);
+  --color-ink-soft: var(--kr-piece-1);
+  --color-card: var(--kr-piece-1);
+  --color-line: var(--kr-text-muted);
+  --color-border: var(--kr-text-muted);
+  --color-gold: var(--kr-text);
+  --color-gold-soft: var(--kr-text);
+  --color-text: var(--kr-text);
+  --color-muted: var(--kr-text-muted);
+  --color-lilac: var(--kr-piece-2);
+  --color-peach: var(--kr-piece-3);
 
-  --color-split: #c0453b;
-  --color-consensus: #366aa8;
-  --color-majority: #8a6208;
+  /* 갈림은 붉은 계열, 합의는 푸른 계열이다. 어두운 판 값은 아래 :root 가 덮는다. */
+  --color-split: var(--kr-somok);
+  --color-consensus: var(--kr-jjok);
+  --color-majority: var(--kr-ink-muted);
 
-  --font-display: "Gowun Dodum", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Noto Sans KR", ui-sans-serif, system-ui, sans-serif;
+  /* 두 변수는 루트 레이아웃이 html 에 단다(components/newyear/fonts.ts). 물러설 기기 글꼴도 그 값에 들어 있다. */
+  --font-display: var(--kr-font-serif), serif;
+  --font-body: var(--kr-font-sans), sans-serif;
   --radius-calm: 8px;
 
   /*
@@ -42,8 +44,17 @@
   --result-column-gap: 40px;
 }
 
+/* 밝은 판의 짙은 물감은 옻칠 바탕에서 읽히지 않아 자개·치자 색으로 바꾼다. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-split: var(--kr-jagae-pink);
+    --color-consensus: var(--kr-jagae);
+    --color-majority: var(--kr-chija);
+  }
+}
+
 html {
-  color-scheme: light;
+  color-scheme: light dark;
   scroll-padding-bottom: var(--consent-banner-h, 0px);
 }
 
@@ -70,18 +81,20 @@ html {
 }
 
 body {
-  background:
-    radial-gradient(ellipse 70% 40% at 15% -5%, var(--color-peach) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 40% at 95% 0%, var(--color-lilac) 0%, transparent 55%),
-    var(--color-ink);
-  color: var(--color-text);
+  background: var(--kr-bg);
+  color: var(--kr-text);
   font-family: var(--font-body);
   min-height: 100vh;
   padding-bottom: var(--consent-banner-h, 0px);
 }
 
-body:has([data-calm="true"]) {
-  background: var(--color-ink);
+/*
+ * 선 색을 진행 막대의 면으로 쓰는 곳이다. 선 색 그대로면 채움과 바탕이 붙어 보여 면에서만 옅게 섞는다.
+ * 자기 `--color-line` 만 바꾸므로 테두리로 쓰는 다른 요소는 그대로다.
+ */
+.axis-bar,
+.bg-\[var\(--color-line\)\] {
+  --color-line: color-mix(in srgb, var(--kr-text-muted) 25%, var(--kr-bg));
 }
 
 /* 체계 네 개를 나란히 보여주는 막대. */
@@ -294,6 +307,9 @@ body:has([data-calm="true"]) {
 /* 인쇄할 때는 계약 내용 구획만 나오게 한다. 구획과 그 조상·자손을 뺀 나머지는
    자리까지 없애 빈 쪽이 따라 나오지 않게 한다. 인쇄 버튼도 숨긴다. */
 @media print {
+  html {
+    color-scheme: light;
+  }
   html,
   body {
     background: #fff;
@@ -301,7 +317,17 @@ body:has([data-calm="true"]) {
   body :not([data-print-area], [data-print-area] *):not(:has([data-print-area])) {
     display: none !important;
   }
+  /* 어두운 판에서 뽑아도 구획 안 글자가 흰 종이에 읽히게 옛 이름의 색을 종이 색으로 되돌린다. */
   [data-print-area] {
+    --color-ink: #fff;
+    --color-ink-soft: #fff;
+    --color-card: #fff;
+    --color-text: #000;
+    --color-gold: #000;
+    --color-gold-soft: #000;
+    --color-muted: #444;
+    --color-line: #ccc;
+    --color-border: #888;
     margin: 0;
     border: 0;
     background: #fff;

@@ -21,7 +21,7 @@ export function SiteFooter({ locale }: { locale: Locale }): JSX.Element {
   const footerBusiness = locale === "ko" ? BUSINESS : BUSINESS_EN;
 
   return (
-    <footer className="mx-auto mt-16 max-w-2xl px-6 pb-12">
+    <footer data-frame-chrome="" className="mx-auto mt-16 max-w-2xl px-6 pb-12">
       <div className="thin-rule mb-6" />
       <nav className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-[var(--color-muted)]">
         <Link href={href("/")} className="hover:text-[var(--color-gold)]">

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ConsentProvider } from "@/components/analytics/ConsentProvider";
 import { EntryViewBeacon } from "@/components/analytics/EntryViewBeacon";
 import { LocaleSignalBeacon } from "@/components/analytics/LocaleSignalBeacon";
+import { krSans, krSerif } from "@/components/newyear/fonts";
 import { SiteFooter } from "@/components/SiteFooter";
 import { I18nProvider } from "@/i18n/client";
 import { LOCALE_SETTINGS, assertGlobalLaunchConfig, enabledLocales, type AppLocale } from "@/i18n/config";
@@ -11,6 +12,7 @@ import { pickClientMessages } from "@/i18n/messages";
 import { pageContext } from "@/i18n/server";
 import { readConsentFromRequest } from "@/lib/analytics/consent-server";
 import { measurementIdFromEnv } from "@/lib/analytics/measurement-id";
+import { ROOT_THEME_CSS } from "@/lib/design/theme-css";
 import { beaconLoaderScript } from "@/lib/webAnalytics";
 
 import "../globals.css";
@@ -65,18 +67,9 @@ export default async function RootLayout({
   const setting = LOCALE_SETTINGS[locale];
 
   return (
-    <html lang={setting.lang} dir={setting.dir}>
+    <html lang={setting.lang} dir={setting.dir} className={`${krSerif.variable} ${krSans.variable}`}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Gowun+Dodum&display=swap"
-          rel="stylesheet"
-        />
+        <style>{ROOT_THEME_CSS}</style>
       </head>
       <body className="antialiased">
         <ConsentProvider

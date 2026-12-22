@@ -1,22 +1,24 @@
 import { describe, expect, it } from "vitest";
 
 import { TYPE_ART_BAND_PX } from "@/lib/design/type-art";
+import { resolveColor } from "@/test-support/legacy-colors";
 
 import {
   bandStyleMismatches,
   boxesMatch,
   EXPECTED_BAND_PX,
   imageResponsePassed,
+  LILAC_RGB,
   overflowPassed,
   sizeMatchesAttributes,
 } from "../type-art-view-rules";
 
 const NAME_BOX = { x: 120, y: 300, width: 96, height: 24 };
 
-// 브라우저가 낸 계산 스타일 견본이다. 색은 lilac(#ebe4f7)을 브라우저가 풀어 쓴 글자 그대로 적었다.
+// 브라우저가 낸 계산 스타일 견본이다. 색은 밝은 판 `--color-lilac`(#c9d6e0)을 브라우저가 풀어 쓴 글자 그대로 적었다.
 const EMPTY_SHADOW = "rgba(0, 0, 0, 0) 0px 0px 0px 0px";
-const LILAC_BACKGROUND = "rgb(235, 228, 247)";
-const LILAC_RING = "rgb(235, 228, 247) 0px 0px 0px 4px";
+const LILAC_BACKGROUND = "rgb(201, 214, 224)";
+const LILAC_RING = "rgb(201, 214, 224) 0px 0px 0px 4px";
 const shadowWith = (ring: string) => [EMPTY_SHADOW, EMPTY_SHADOW, EMPTY_SHADOW, ring, EMPTY_SHADOW].join(", ");
 
 describe("그림 뜨기 전후 유형 이름 상자 견줌", () => {
@@ -89,7 +91,12 @@ describe("그림 바탕과 띠의 계산 스타일 판정", () => {
   });
 
   it("고리 폭이 4px 가 아니면 box-shadow 만 어긋난다", () => {
-    expect(bandStyleMismatches({ backgroundColor: LILAC_BACKGROUND, boxShadow: shadowWith("rgb(235, 228, 247) 0px 0px 0px 2px") })).toEqual(["box-shadow"]);
+    expect(bandStyleMismatches({ backgroundColor: LILAC_BACKGROUND, boxShadow: shadowWith("rgb(201, 214, 224) 0px 0px 0px 2px") })).toEqual(["box-shadow"]);
+  });
+
+  it("기대 색은 전역 CSS 의 밝은 판 --color-lilac 과 같다", () => {
+    const hex = `#${LILAC_RGB.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
+    expect(hex).toBe(resolveColor("--color-lilac", "light"));
   });
 
   it("기대 띠 폭은 화면 코드의 TYPE_ART_BAND_PX 와 같다", () => {

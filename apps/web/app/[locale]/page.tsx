@@ -1,34 +1,40 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { connection } from "next/server";
 
 import { FaqList } from "@/components/FaqList";
-import { NoticeBanner } from "@/components/NoticeBanner";
-import { GuideIndexLink } from "@/components/guides/GuideIndexLink";
-import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { HomeDashboard } from "@/components/home/HomeDashboard";
-import { NewyearEntryBand } from "@/components/newyear/NewyearEntryBand";
-import { TypeIndexLink } from "@/components/type-pages/TypeIndexLink";
+import { HomeFeatureList } from "@/components/home/HomeFeatureList";
+import { HomeNotice } from "@/components/home/HomeNotice";
+import { HomeOmikujiEntry } from "@/components/home/HomeOmikujiEntry";
+import { HomeSystems } from "@/components/home/HomeSystems";
+import { homeJogakboCopy } from "@/components/home/jogakbo-copy";
 import { getHomeMessages } from "@/components/home/messages";
+import { KR_BODY, KR_HEADLINE, KR_READING } from "@/components/newyear/kr-ui";
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { Button } from "@/components/ui/Button";
+import { ScreenFrame } from "@/components/ui/ScreenFrame";
+import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
 import { localePath, type AppLocale } from "@/i18n/config";
-import { buttonPrimary, card } from "@/components/ui";
-import { fmt } from "@/i18n/format";
+import { openLocales } from "@/i18n/locale-route";
 import { pageContext } from "@/i18n/server";
-import { termsNotice } from "@/lib/legal";
-import { systemGuides } from "@/lib/systemGuide";
-import { guideIndexLinkLang } from "@/server/guides/guide-routing";
+import { screenMessages } from "@/lib/i18n/stretch";
+import { homeTermsNotice } from "@/lib/legal";
 import { isPhaseReleased } from "@/server/fortune-calendar/release";
-import { getHomeReadingCount } from "@/server/home/reading-count";
+import { guideIndexLinkLang, guideIndexPath } from "@/server/guides/guide-routing";
 import { getGuideArticles } from "@/server/guides/guide-source";
+import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { faqItemsFor } from "@/server/seo/faq-items";
-import { isIndexingReleased } from "@/server/seo/release";
-import { homeDescription } from "@/server/seo/page-seo";
 import { homeJsonLdBlocks } from "@/server/seo/page-json-ld";
+import { homeDescription } from "@/server/seo/page-seo";
 import { findPublicPage } from "@/server/seo/public-pages";
+import { isIndexingReleased } from "@/server/seo/release";
 import { siteVerificationMetadata } from "@/server/seo/verification";
+import { typeIndexPath } from "@/server/type-pages/type-page-content";
 
 type Params = { params: Promise<{ locale: string }> };
+
+const KEY = "ux.crossfate_s3_design_md.01";
 
 export const dynamic = "force-dynamic";
 
@@ -56,11 +62,12 @@ export default async function Home({ params }: Params) {
    */
   await connection();
   const { locale, ui } = await pageContext(params);
-  const notice = termsNotice(locale, new Date());
-  const t = ui.home;
   const appLocale: AppLocale = locale === "en" ? "en" : "ko";
-  const readingCount = await getHomeReadingCount();
-  const href = (path: string) => localePath(locale, path);
+  const copy = homeJogakboCopy(appLocale);
+  const notice = homeTermsNotice(locale, new Date(), copy.noticeMessage);
+  const t = ui.home;
+  // 열린 언어는 빌드 때 박히므로 환경변수 이름을 글자 그대로 적는다.
+  const open = openLocales({ ENABLED_LOCALES: process.env.ENABLED_LOCALES });
 
   // 화면 FAQ 와 FAQPage 블록이 이 목록 하나를 함께 쓴다.
   const homePage = findPublicPage("home");
@@ -69,109 +76,76 @@ export default async function Home({ params }: Params) {
   // 해설 글 목록 링크는 표지가 켜지고 그 언어 글이 있을 때만 낸다.
   const guideLinkLang = isIndexingReleased() ? guideIndexLinkLang(locale, getGuideArticles()) : null;
 
-  /**
-   * 체계 소개는 해설 페이지와 같은 곳에서 가져온다. 두 벌로 두면 한쪽만
-   * 고치는 일이 생긴다. 랜딩에는 첫 문단만 싣는다.
-   */
-  const systems = systemGuides(locale).map((g) => ({
-    slug: g.slug,
-    name: g.name,
-    origin: g.origin,
-    detail: g.intro[0]!,
-  }));
-
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col px-6 pt-16 sm:px-8 sm:pt-24">
-      <NoticeBanner notice={notice} />
+    <ScreenFrame locale={appLocale} pathname="/" open={open} layout="two-column">
+      <HomeNotice notice={notice} />
 
       {/* 검색엔진이 사이트·조직·문답을 그대로 읽을 수 있게 구조화해 둔다. 표지가 꺼지면 내지 않는다. */}
       {homeJsonLdBlocks(locale, faqItems ?? []).map((json) => (
         <JsonLdScript key={json} json={json} />
       ))}
 
-      <p className="font-display text-xs tracking-[0.08em] text-[var(--color-gold)]/70">
-        {ui.meta.brand}
-      </p>
-
-      <NewyearEntryBand locale={appLocale} />
-
       <HomeDashboard
         locale={appLocale}
         messages={getHomeMessages(appLocale)}
-        readingCount={readingCount}
         groupOpen={isPhaseReleased("group")}
       />
 
-      {guideLinkLang && <GuideIndexLink lang={guideLinkLang} />}
-      {/* 유형 목록은 한국어에만 있다(TASK-2). 해설 글 링크와 같은 꼴로 그 바로 다음에 둔다. */}
-      {locale === "ko" && (
-        <TypeIndexLink
-          uxKey="ux.type_intro_pages_32.03.hub_link"
-          className="mt-3 flex min-h-[52px] items-center justify-between rounded-2xl border border-[var(--color-line)] px-4 text-[15px] font-semibold break-keep wrap-break-word"
-        />
-      )}
+      {/* 넓은 폭에서는 오른쪽 단이 된다. 긴 왼쪽 단 옆에 서도록 두 줄에 걸친다. */}
+      <div className="mt-4 flex min-w-0 flex-col gap-4 min-[1100px]:col-start-2 min-[1100px]:row-span-2 min-[1100px]:mt-0">
+        <HomeFeatureList locale={appLocale} open={open} />
+        <HomeOmikujiEntry locale={appLocale} />
+        {guideLinkLang && (
+          <Button variant="secondary" href={guideIndexPath(guideLinkLang)} uxKey={`${KEY}.guides_link`}>
+            {screenMessages(GUIDE_UI_COPY[guideLinkLang].homeLink)}
+          </Button>
+        )}
+        {/* 유형 목록은 한국어에만 있다. */}
+        {appLocale === "ko" && (
+          <Button variant="secondary" href={typeIndexPath()} uxKey={`${KEY}.types_link`}>
+            {screenMessages(TYPE_PAGE_UI_COPY_KO.hubLink)}
+          </Button>
+        )}
+      </div>
 
-      <section className="mt-16">
-        <h2 className="font-display text-2xl font-bold">{t.whyTitle}</h2>
-        {t.why.map((p) => (
-          <p key={p} className="mt-3 text-[15px] leading-relaxed text-[var(--color-muted)]">
-            {p}
-          </p>
-        ))}
-      </section>
-
-      <section className="mt-14">
-        <h2 className="font-display text-2xl font-bold">{t.systemsTitle}</h2>
-        <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">
-          {t.systemsIntro}
-        </p>
-        <ul className="mt-5 space-y-3">
-          {systems.map((s) => (
-            <li key={s.name}>
-              <Link
-                href={href(`/system/${s.slug}`)}
-                className={`block ${card} p-5`}
-              >
-                <div className="flex items-baseline gap-2">
-                  <p className="font-display text-[17px] font-bold text-[var(--color-gold-soft)]">
-                    {s.name}
-                  </p>
-                  <span className="text-[11px] text-[var(--color-muted)]">
-                    {s.origin}
-                  </span>
-                </div>
-                <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-text)]/85">
-                  {s.detail}
-                </p>
-                <p className="mt-2.5 text-[12px] font-semibold text-[var(--color-gold)]">
-                  {fmt(t.systemMore, { name: s.name })}
-                </p>
-              </Link>
-            </li>
+      <div className="mt-12 flex min-w-0 flex-col gap-12 min-[1100px]:col-start-1 min-[1100px]:mt-6">
+        <section>
+          <h2 className={KR_HEADLINE}>{t.whyTitle}</h2>
+          {t.why.map((p) => (
+            <p key={p} className={`${KR_READING} mt-3`}>
+              {p}
+            </p>
           ))}
-        </ul>
-      </section>
+        </section>
 
-      <section className="mt-14">
-        <h2 className="font-display text-2xl font-bold">{t.matchTitle}</h2>
-        {t.match.map((p) => (
-          <p key={p} className="mt-3 text-[15px] leading-relaxed text-[var(--color-muted)]">
-            {p}
+        <section>
+          <h2 className={KR_HEADLINE}>{t.systemsTitle}</h2>
+          <p className={`${KR_BODY} mt-2`}>{t.systemsIntro}</p>
+          <HomeSystems locale={appLocale} moreLabel={t.systemMore} />
+          <p data-ux-key="ux.home_first_screen_ac.01.agree_notice" className={`${KR_READING} mt-4`}>
+            {copy.agree}
           </p>
-        ))}
-      </section>
+        </section>
 
-      <section className="mt-14">
-        <h2 className="font-display text-2xl font-bold">{t.faqTitle}</h2>
-        {faqItems !== null && <FaqList items={faqItems} />}
-      </section>
+        <section>
+          <h2 className={KR_HEADLINE}>{t.matchTitle}</h2>
+          {t.match.map((p) => (
+            <p key={p} className={`${KR_READING} mt-3`}>
+              {p}
+            </p>
+          ))}
+        </section>
 
-      <Link
-        href={href("/birth")}
-        className={`mt-14 ${buttonPrimary}`}
-      >
-        {t.ctaBottom}
-      </Link>
-    </main>
+        <section>
+          <h2 className={KR_HEADLINE}>{t.faqTitle}</h2>
+          {faqItems !== null && <FaqList items={faqItems} />}
+        </section>
+
+        {/* 채운 주 행동은 위의 개인 조각 하나뿐이라 여기는 테두리 버튼을 쓴다. */}
+        <Button variant="secondary" href={localePath(locale, "/birth")}>
+          {t.ctaBottom}
+        </Button>
+      </div>
+    </ScreenFrame>
   );
 }

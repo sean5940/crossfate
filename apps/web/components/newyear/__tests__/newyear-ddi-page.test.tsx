@@ -1,10 +1,9 @@
 /**
- * 띠별 공개 쪽의 구조와 첫 화면 입구 줄을 서버 HTML 로 본다.
+ * 띠별 공개 쪽의 구조와 첫 화면 신년 입구를 서버 HTML 로 본다.
  * 이벤트와 그림 실패, 주소와 색인은 인수 시험이 본다.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { krCssVariables, krThemeCss } from "@/lib/newyear/kr-tokens";
 import { DDI_SLUGS } from "@/server/newyear/constants";
 import { newyearDdiPagePath } from "@/server/newyear/paths";
 import type { NewyearLocale } from "@/server/newyear/texts";
@@ -75,23 +74,29 @@ describe("띠별 공개 쪽", () => {
   });
 });
 
-describe("첫 화면 입구 줄", () => {
-  it("서비스 이름 뒤, 첫 화면 제목 앞에 한 줄로 놓인다", async () => {
-    for (const [path, brand] of [["/", "교차운세"], ["/en", "Crossfate"]] as const) {
+describe("첫 화면 신년 입구", () => {
+  const ENTRY_KEY = 'data-ux-key="ux.crossfate_s3_design_md.01.feature_newyear"';
+
+  it("진입 조각 목록 뒤에 하나만 있고 신년 첫 화면으로 간다", async () => {
+    for (const [path, target] of [["/", "/newyear"], ["/en", "/en/newyear"]] as const) {
       const html = await htmlOf(path);
       const main = html.slice(html.indexOf("<main"));
-      const entry = main.search(/<[a-z]+ [^>]*data-newyear-entry=/);
-      expect(entry, path).toBeGreaterThan(main.indexOf(brand));
-      expect(entry, path).toBeLessThan(main.indexOf("<h1"));
+      expect(count(html, ENTRY_KEY), path).toBe(1);
+      expect(main.indexOf("<h1"), path).toBeGreaterThan(-1);
+      expect(main.indexOf('data-ux-key="ux.epic_20261102.01.card_list"'), path).toBeGreaterThan(main.indexOf("<h1"));
+      expect(main.indexOf(ENTRY_KEY), path).toBeGreaterThan(main.indexOf('data-ux-key="ux.epic_20261102.01.card_list"'));
+      const links = anchors(html).filter((tag) => tag.includes('/newyear"'));
+      expect(links, path).toHaveLength(1);
+      expect(links[0], path).toContain(ENTRY_KEY);
+      expect(links[0], path).toContain(`href="${target}"`);
     }
   });
 
-  it("첫 화면은 늘 밝은 판이라 기기가 어두운 설정이어도 입구 줄 색을 바꾸지 않는다", async () => {
-    const html = await htmlOf("/");
-    const tag = /<[a-z]+ [^>]*data-newyear-entry=[^>]*>/.exec(html)?.[0] ?? "";
-    for (const [name, value] of Object.entries(krCssVariables())) expect(tag).toContain(`${name}:${value}`);
-    expect(tag).toContain("bg-(--kr-yeonjjok)");
-    expect(tag).toContain("text-(--kr-ottchil)");
-    expect(html).not.toContain(krThemeCss("[data-newyear-entry]"));
+  it("입구 색은 기기의 판을 따르고 색 값을 스스로 정하지 않는다", async () => {
+    const tag = anchors(await htmlOf("/")).find((anchor) => anchor.includes(ENTRY_KEY)) ?? "";
+    expect(tag).toContain("bg-(--kr-yeonssuk)");
+    expect(tag).toContain("dark:bg-(--kr-ssuk-night)");
+    expect(tag).toContain("text-(--kr-text)");
+    expect(tag).not.toMatch(/style=|#[0-9a-f]{3,8}\b/i);
   });
 });

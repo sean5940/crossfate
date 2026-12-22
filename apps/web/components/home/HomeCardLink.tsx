@@ -36,6 +36,7 @@ export function HomeCardLink(props: HomeCardLinkProps) {
     <a
       href={props.href}
       onClick={onClick}
+      data-ui="patch"
       data-ux-key={`ux.epic_20261102.01.card_${props.card}`}
       className={props.className}
     >

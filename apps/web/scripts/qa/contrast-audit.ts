@@ -106,10 +106,9 @@ export const WATCHED_AUDIT_SCREENS: readonly AuditScreen[] = AUDIT_SCREENS.map((
 });
 
 /**
- * 사이트 테마 목록이다. 지금 사이트는 밝은 파스텔 한 벌이다(`app/globals.css` 의 `color-scheme: light`, 다크 분기 없음).
- * 다크 테마를 더하는 task 가 이 값을 같이 고친다.
+ * 사이트 테마 목록이다. 모든 화면이 기기 설정에 따라 밝은 판과 어두운 판으로 갈린다(`app/globals.css`, ADR-0078 2.2).
  */
-export const SITE_THEMES: readonly string[] = ["light"];
+export const SITE_THEMES: readonly string[] = ["light", "dark"];
 
 const AXE_PACKAGE = "@axe-core/playwright";
 const INSTALL_HINT = "`corepack pnpm add -D -w @axe-core/playwright` 를 먼저 돌린다";

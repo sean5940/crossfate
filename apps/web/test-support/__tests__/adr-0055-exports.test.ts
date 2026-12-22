@@ -114,10 +114,10 @@ describe("ADR-0055 실제 심볼의 값", () => {
     expect(HOME_OMIKUJI_ENTRY_PLACEMENT).toBe("home");
   });
 
-  it("한국어 입구 링크는 UX-epic-20261220-i2-01 의 글이고 안내는 앞 에픽이 승인한 글 그대로다", () => {
+  it("한국어 입구 링크는 UX-crossfate-s3-design-md-01 의 글이고 안내는 앞 에픽이 승인한 글 그대로다", () => {
     expect(HOME_OMIKUJI_ENTRY_COPY_KO).toEqual({
       lead: "생년월일 없이, 폰을 흔들어 하루 세 번 뽑는 오늘의 운세도 있어요.",
-      link: "흔들어 뽑는 오늘의 운세도 하루 세 번 무료예요",
+      link: "흔들어 오늘의 운세 뽑기",
     });
   });
 

@@ -3,20 +3,13 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { krSans, krSeal, krSerif } from "@/components/newyear/fonts";
 import { newyearCopy } from "@/components/newyear/newyear-copy";
+import { THEME_ONLY_CSS } from "@/lib/design/theme-css";
 import { krCssVariables, krThemeCss } from "@/lib/newyear/kr-tokens";
 
 /** 입력과 내 결과의 제목이다. 공유로 연 결과처럼 제목이 따로 있는 쪽은 그 쪽의 값이 덮는다. */
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   return { title: newyearCopy((await params).locale === "en" ? "en" : "ko").title };
 }
-
-/**
- * 판에 맞지 않는 부품을 숨긴다. 부품이 인라인 `display` 를 달아도 숨도록 `!important` 를 쓴다.
- * 두 질의가 서로의 여집합이라 어느 기기에서나 한 쪽만 보인다.
- */
-const THEME_ONLY_CSS =
-  "@media not all and (prefers-color-scheme: dark){[data-kr-night-only]{display:none!important}}" +
-  "@media (prefers-color-scheme: dark){[data-kr-day-only]{display:none!important}}";
 
 /** 낙관이 한 번 찍히는 움직임이다. 동작 줄이기를 켠 기기에서는 처음부터 찍혀 있다. */
 const SEAL_STAMP_CSS =

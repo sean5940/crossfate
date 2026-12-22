@@ -49,7 +49,13 @@ export function HomeOmikujiEntryLink(props: HomeOmikujiEntryLinkProps): JSX.Elem
   };
 
   return (
-    <a href={props.href} onClick={onClick} data-ux-key={HOME_OMIKUJI_ENTRY_UX_KEYS.link} className={props.className}>
+    <a
+      href={props.href}
+      onClick={onClick}
+      data-ui="button-secondary"
+      data-ux-key={HOME_OMIKUJI_ENTRY_UX_KEYS.link}
+      className={props.className}
+    >
       {props.children}
     </a>
   );

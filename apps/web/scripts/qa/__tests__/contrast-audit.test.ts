@@ -167,17 +167,18 @@ describe("화면 주소 자리표시", () => {
 });
 
 describe("대비 점검 실행", () => {
-  it("자리표시를 채운 주소로 화면을 연다", async () => {
+  it("자리표시를 채운 주소로 화면을 밝은 판과 어두운 판에서 한 번씩 연다", async () => {
     const { loadModule, opened } = fakeModules({});
 
-    await auditContrast({
+    const rows = await auditContrast({
       baseUrl: "http://localhost:3000",
       screens: [{ id: "result", path: "/result/{p1ResultId}" }],
       ids: { p1ResultId: "abc" },
       loadModule,
     });
 
-    expect(opened).toEqual(["http://localhost:3000/result/abc"]);
+    expect(opened).toEqual(["http://localhost:3000/result/abc", "http://localhost:3000/result/abc"]);
+    expect(rows.map((row) => row.theme)).toEqual(["light", "dark"]);
   });
 
   it("값이 없는 자리표시가 있으면 어떤 화면도 열기 전에 던진다", async () => {
