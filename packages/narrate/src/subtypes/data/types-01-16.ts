@@ -821,7 +821,7 @@ const K10: Pair = [
       "배우던 걸 중간에 그만둔 적이 거의 없어요.",
       "선물을 고르기 쉬운 사람이라는 말을 들어요.",
       "여러 일을 한꺼번에 시키면 하나씩 달라고 말해요.",
-      "그 분야를 물어볼 사람이 필요하면 친구들이 나부터 찾아요.",
+      "좋아하는 분야에서 모르는 게 생기면 친구들이 나부터 찾아요.",
     ],
     [
       "한 가지 일로 벌고 한 통장에 모으는 사람이에요.",
@@ -986,6 +986,270 @@ const E11: Pair = [
   ),
 ];
 
+// ───── 12. 발산-축적-속전-심화-조기 (A1: 1 혼자 있어야 충전 / 2 사람을 만나야 충전) ─────
+
+const K12: Pair = [
+  set(
+    [
+      "밖에서는 시원시원한데 집 현관을 닫는 순간이 제일 좋은 사람이에요.",
+      "할 말이 있으면 바로 하고 용건이 끝나면 바로 돌아서요. 쉬는 날 계획을 물으면 집에서 할 일 목록이 나와요.",
+      "이동할 때는 옆 사람과 떠들기보다 창밖을 봐요.",
+      "미용실에서 말을 걸지 않는 자리를 고르고 싶어요.",
+      "방문 약속 없이 누가 찾아오면 없는 척한 적이 있어요.",
+      "취미 용품이 방 한쪽을 차지하고 있어요.",
+      "말싸움을 한 날에는 혼자 걸어야 화가 풀려요.",
+    ],
+    [
+      "집에서 잘 지내는 덕에 돈 나갈 일이 적은 사람이에요.",
+      "배달 음식도 잘 안 시키고 냉장고에 있는 걸로 해 먹어요. 혼자 쓰는 물건은 고장 날 때까지 써요.",
+      "택시보다 혼자 걷는 길이 좋아서 교통비가 덜 들어요.",
+      "큰 물건을 살 때도 매장에 혼자 가서 보고 와요.",
+      "돈 얘기가 길어지는 모임은 슬쩍 빠져나와요.",
+      "비상금이 어디에 있는지 나만 알아요.",
+      "집에 두고 오래 즐길 물건 하나를 사려고 반년을 모아요.",
+    ],
+  ),
+  set(
+    [
+      "집에 있다가도 누가 부르면 오 분 만에 나가는 사람이에요.",
+      "현관에 신발을 벗자마자 다시 나갈 일이 생겨요. 쉬는 날 계획을 물으면 만날 사람 이름이 줄줄이 나와요.",
+      "이동하는 동안 옆 사람과 얘기하다가 내릴 곳을 놓쳐요.",
+      "미용실 원장님과 가족 얘기까지 나누는 사이예요.",
+      "지나가다 들렀다는 친구를 제일 반겨요.",
+      "취미 용품을 사면 같이할 사람 몫까지 챙겨요.",
+      "말싸움을 한 날에는 다른 친구한테 털어놔야 화가 풀려요.",
+    ],
+    [
+      "자주 나가 놀면서도 쓸 돈의 끝을 정해 두는 사람이에요.",
+      "나갈 때는 쓸 만큼만 현금으로 챙겨서 나가요. 돈이 떨어지면 친구들을 집으로 불러 라면을 끓여요.",
+      "택시는 방향이 같은 사람을 모아서 나눠 타요.",
+      "큰 물건을 살 때는 잘 아는 친구를 데려가서 값을 깎아요.",
+      "모임 총무를 맡아서 남은 회비까지 알뜰하게 챙겨요.",
+      "비상금이 얼마인지 친한 친구 한 명은 알고 있어요.",
+      "친구와 같이 쓸 물건을 사려고 반씩 돈을 모아요.",
+    ],
+  ),
+];
+
+const E12: Pair = [
+  set(
+    [
+      "You're breezy out in the world, but your favorite moment is closing your own front door.",
+      "You say what you need to, and when the business is done you turn right around. Ask about your day off and you'll give a list of things to do at home.",
+      "On the way somewhere, you look out the window rather than chat with the person beside you.",
+      "You wish you could pick the salon chair where nobody makes small talk.",
+      "You've pretended not to be home when someone dropped by unannounced.",
+      "Your hobby gear has taken over one side of your room.",
+      "After an argument, you need to walk alone before you cool down.",
+    ],
+    [
+      "You're so content at home that there's little reason for money to leave.",
+      "You rarely order in and cook with whatever is in the fridge. Things only you use stay in service until they break.",
+      "You like walking alone better than taking a cab, so you spend less on getting around.",
+      "Even for a big purchase, you go to the store and look by yourself.",
+      "When talk of money drags on at a gathering, you slip away.",
+      "Nobody but you knows where your emergency cash is.",
+      "You'll save for half a year to buy one thing you can enjoy at home for ages.",
+    ],
+  ),
+  set(
+    [
+      "You can be settled in at home and still be out the door five minutes after someone calls.",
+      "Your shoes are barely off before there's a reason to go out again. Ask about your day off and you'll reel off the names of people you're seeing.",
+      "You get so caught up talking on the way that you miss your stop.",
+      "You and your hairdresser even talk about each other's families.",
+      "Nobody makes you happier than a friend who was just passing by.",
+      "When you buy hobby gear, you get some for whoever will join you.",
+      "After an argument, you need to tell another friend all about it before you cool down.",
+    ],
+    [
+      "You go out often, but you decide beforehand where the spending stops.",
+      "You leave home with just the cash you mean to spend. When it runs out, you invite friends over and cook instant noodles.",
+      "You round up people going the same way and share the cab.",
+      "For a big purchase, you bring a friend who knows the product and bargain the price down.",
+      "You take on being the group's treasurer and look after every bit of leftover dues.",
+      "One close friend knows how much you keep for emergencies.",
+      "You and a friend each save half to buy something you'll both use.",
+    ],
+  ),
+];
+
+// ───── 13. 발산-축적-만전-확장-만기 (A1: 1 혼자 있어야 충전 / 2 사람을 만나야 충전) ─────
+
+const K13: Pair = [
+  set(
+    [
+      "결혼식에서는 누구보다 크게 박수 치고 돌아오는 길은 혼자 가는 사람이에요.",
+      "동창회에 가면 테이블마다 돌면서 인사해요. 집에 가는 길에는 같은 방향인 사람이 있어도 따로 가고 싶어요.",
+      "사진은 여럿이 찍은 것보다 혼자 찍은 풍경이 많아요.",
+      "생일에 큰 파티를 열어 준다고 하면 조금 부담스러워요.",
+      "도서관이나 공원 벤치에 나만 아는 자리가 있어요.",
+      "이틀 연속 손님을 치르면 셋째 날은 늦잠을 자요.",
+      "같이 사는 사람이 외출하면 집이 갑자기 넓어진 것 같아요.",
+    ],
+    [
+      "축의금은 챙기면서 나한테 드는 돈은 조용히 줄이는 사람이에요.",
+      "사람 노릇에 드는 돈은 달마다 정해 두고 넘기지 않아요. 혼자 있을 때는 전깃불 하나까지 끄고 다녀요.",
+      "옷은 유행을 묻지 않고 오래 입을 걸 혼자 골라요.",
+      "누가 돈 버는 방법을 알려 준다고 해도 혼자 찾아보기 전엔 안 믿어요.",
+      "공짜 전시나 산책으로 주말을 보내면 뿌듯해요.",
+      "저금한 액수가 늘어도 자랑하지 않고 혼자 웃어요.",
+      "단체로 사는 선물값은 내고 고르는 일은 맡겨요.",
+    ],
+  ),
+  set(
+    [
+      "결혼식에 가면 끝까지 남아서 뒷정리까지 돕는 사람이에요.",
+      "동창회에 가면 다음 모임 날짜까지 받아 놔야 일어나요. 집에 가는 길에도 같은 방향인 사람과 붙어서 와요.",
+      "휴대전화 사진첩에 여럿이 찍은 사진이 가득해요.",
+      "생일에는 아는 사람을 다 불러 놓고 싶어요.",
+      "도서관보다 사람 소리가 들리는 카페에서 일이 잘돼요.",
+      "이틀 연속 손님을 치르고도 또 언제 오냐고 물어요.",
+      "같이 사는 사람이 늦게 들어오면 몇 번이나 문을 쳐다봐요.",
+    ],
+    [
+      "사람 만나는 돈을 쓰려고 다른 데서 단단히 아끼는 사람이에요.",
+      "내 옷은 몇 년째 그대로인데 친구 생일은 안 빠뜨려요. 모아 둔 돈을 헐 때도 사람들과 관련된 일일 때가 많아요.",
+      "옷은 친구와 바꿔 입거나 물려받아서 입어요.",
+      "아는 사람이 저금 비결을 말하면 바로 따라 해 봐요.",
+      "음식을 한 가지씩 싸 오는 모임을 자주 열어요.",
+      "저금한 액수가 목표에 닿으면 가족한테 먼저 말해요.",
+      "단체 선물을 살 때 돈을 걷고 고르는 일까지 다 맡아요.",
+    ],
+  ),
+];
+
+const E13: Pair = [
+  set(
+    [
+      "At a wedding you clap louder than anyone, and then you make the trip home alone.",
+      "At a school reunion, you go around greeting every table. On the way home, you'd rather go separately even if someone is headed your way.",
+      "Your photos are more often scenery you shot alone than group pictures.",
+      "The idea of someone throwing you a big birthday party feels a bit much.",
+      "You have a spot only you know about, in a library or on a park bench.",
+      "After hosting guests two days in a row, you sleep in on the third.",
+      "When the person you live with goes out, the house suddenly feels bigger.",
+    ],
+    [
+      "You never miss a wedding gift, while quietly cutting what you spend on yourself.",
+      "You set a monthly amount for social obligations and don't go over it. When you're alone, you turn off every last light.",
+      "You choose clothes by yourself, to last, without asking what's in style.",
+      "When someone offers a way to make money, you don't believe it until you've looked it up yourself.",
+      "You feel proud of a weekend spent on a free exhibition or a walk.",
+      "When your savings grow, you don't brag; you just smile to yourself.",
+      "You chip in for a group gift and leave the choosing to someone else.",
+    ],
+  ),
+  set(
+    [
+      "At a wedding you stay to the end and even help clean up.",
+      "At a school reunion, you won't get up until the next date is set. You stick with whoever is going your way all the way home.",
+      "Your phone is full of pictures with lots of people in them.",
+      "On your birthday, you want to invite everyone you know.",
+      "You work better in a café with voices around you than in a library.",
+      "After hosting guests two days in a row, you ask when they're coming back.",
+      "When the person you live with is late, you keep glancing at the door.",
+    ],
+    [
+      "You cut hard everywhere else so you can spend on seeing people.",
+      "Your clothes haven't changed in years, but you never skip a friend's birthday. When you do break into your savings, it's often for something to do with people.",
+      "You swap clothes with friends or wear hand-me-downs.",
+      "When someone you know shares a saving trick, you try it right away.",
+      "You often host potlucks where everyone brings a dish.",
+      "When your savings hit the target, you tell your family first.",
+      "For a group gift, you collect the money and do the choosing too.",
+    ],
+  ),
+];
+
+// ───── 14. 발산-축적-만전-확장-조기 (B1: 1 고르게 / 2 몰렸다 비었다) ─────
+
+const K14: Pair = [
+  set(
+    [
+      "약속 시간에 늘 십 분 먼저 와서 손을 흔드는 사람이에요.",
+      "밝은 얼굴로 매일 같은 시간에 나타나요. 갑자기 신나서 무리하거나 갑자기 사라지는 일이 거의 없어요.",
+      "아침마다 하는 일의 순서가 몇 년째 같아요.",
+      "친구들과 만나는 요일이 정해져 있어서 따로 묻지 않아요.",
+      "하루 걸음 수를 채우는 걸 빼먹지 않아요.",
+      "일기나 메모를 짧게라도 날마다 써요.",
+      "갑자기 일정이 두 개 겹치면 하나는 다음 주로 미뤄요.",
+    ],
+    [
+      "월급날과 저금하는 날이 해가 바뀌어도 그대로인 사람이에요.",
+      "매달 비슷한 돈이 들어오고 그 가운데 같은 몫을 떼어 놔요. 몇 년 뒤에 얼마가 모일지 지금 말할 수 있어요.",
+      "출근한 날만큼 받는 일이 성과로 받는 일보다 편해요.",
+      "공과금을 늦게 낸 적이 한 번도 없어요.",
+      "장보기 예산이 매주 거의 똑같이 나와요.",
+      "동전이 생기면 집에 있는 통에 넣어요.",
+      "월급이 오르면 저금하는 액수도 딱 그만큼 올려요.",
+    ],
+  ),
+  set(
+    [
+      "한가할 때는 한없이 느긋하다가 일이 터지면 날아다니는 사람이에요.",
+      "행사가 있는 주에는 전화를 하루에 수십 통씩 해요. 끝난 다음 주에는 뭘 할지 몰라서 심심해해요.",
+      "아침에 일어나는 시간이 날마다 달라요.",
+      "친구 만나는 일이 한 주에 몰려서 몸이 두 개면 좋겠어요.",
+      "평소에 안 걷다가 어느 날 몇 시간을 걸어요.",
+      "방학 숙제를 개학 전날에 다 했던 기억이 있어요.",
+      "일정 두 개가 겹치면 둘 다 가려고 뛰어다녀요.",
+    ],
+    [
+      "돈이 뭉텅이로 들어온 날에 뭉텅이로 저금하는 사람이에요.",
+      "버는 액수가 달마다 달라서 많이 번 달에 몇 달 치를 넣어 놔요. 벌이가 뜸한 달에는 저금을 쉬어도 헐지는 않아요.",
+      "수당이나 상금이 들어온 날에 통장 숫자가 확 뛰어요.",
+      "공과금을 한꺼번에 여러 달 치 낸 적이 있어요.",
+      "세일하는 날에 생필품을 반년 치 사다 놔요.",
+      "남는 시간에 하는 일로 번 돈은 손대지 않고 쌓아 둬요.",
+      "저금한 날짜를 보면 들쭉날쭉해도 액수는 커요.",
+    ],
+  ),
+];
+
+const E14: Pair = [
+  set(
+    [
+      "You're always ten minutes early, waving from the meeting spot.",
+      "You turn up at the same time each day with the same bright face. You almost never overdo it in a burst or vanish without warning.",
+      "Your morning routine has gone in the same order for years.",
+      "You and your friends have a fixed day to meet, so nobody has to ask.",
+      "You never miss your daily step count.",
+      "You write in a diary or jot a note every day, even a short one.",
+      "If two plans suddenly clash, you move one to next week.",
+    ],
+    [
+      "Your payday and your savings day stay the same year after year.",
+      "About the same money comes in each month, and you set aside the same share of it. You can say today how much you'll have in a few years.",
+      "You're more at ease being paid for days worked than paid by results.",
+      "You've never once paid a utility bill late.",
+      "Your grocery total comes out nearly the same every week.",
+      "When you get coins, they go into a jar at home.",
+      "When your salary goes up, you raise your savings by exactly that much.",
+    ],
+  ),
+  set(
+    [
+      "You're endlessly relaxed when it's quiet, and you fly when something breaks loose.",
+      "In the week of an event, you make dozens of calls a day. The week after, you're bored and don't know what to do with yourself.",
+      "The time you wake up is different every day.",
+      "All your friend dates land in the same week and you wish there were two of you.",
+      "You hardly walk at all, and then one day you walk for hours.",
+      "You remember doing all your vacation homework the day before school started.",
+      "When two plans clash, you run back and forth to make both.",
+    ],
+    [
+      "When a chunk of money comes in, a chunk goes into savings that day.",
+      "What you earn differs by the month, so in a big one you put away several months' worth. In a slow month you may skip saving, but you don't break into it.",
+      "Your balance leaps on days when an allowance or prize money arrives.",
+      "You've paid several months of utility bills in one go.",
+      "On a sale day, you stock up on half a year of household supplies.",
+      "What you earn in your spare time piles up untouched.",
+      "The dates of your deposits are all over the place, but the amounts are large.",
+    ],
+  ),
+];
+
 // ───── 15. 발산-축적-만전-심화-만기 (A1: 1 혼자 있어야 충전 / 2 사람을 만나야 충전) ─────
 
 const K15: Pair = [
@@ -1074,6 +1338,94 @@ const E15: Pair = [
   ),
 ];
 
+// ───── 16. 발산-축적-만전-심화-조기 (A4: 1 정리한 뒤 꺼냄 / 2 바로 말함) ─────
+
+const K16: Pair = [
+  set(
+    [
+      "웃고 떠들면서도 정작 속상한 얘기는 며칠 뒤에 꺼내는 사람이에요.",
+      "기분이 상하면 말수가 줄고 혼자 이유를 찾아봐요. 무슨 말을 할지 다 정해지면 차분하게 얘기를 시작해요.",
+      "괜찮냐고 물으면 일단 괜찮다고 답해요.",
+      "고백이나 사과를 하기 전에 할 말을 여러 번 연습해요.",
+      "영화를 보고 나서 감상을 물으면 내일 말해 준다고 해요.",
+      "문자를 썼다 지웠다 하다가 못 보낸 적이 많아요.",
+      "내가 화났다는 걸 상대가 한참 뒤에야 알아요.",
+    ],
+    [
+      "돈 때문에 서운한 게 있어도 셈부터 끝내고 말하는 사람이에요.",
+      "못 받은 돈이 있으면 날짜와 액수를 적어 놓고 말할 때를 골라요. 갖고 싶은 게 있어도 가족한테 바로 말하지 않고 돈부터 모아요.",
+      "월급을 올려 달라는 말을 하기까지 반년이 걸렸어요.",
+      "비싸다고 느끼면 말없이 가게를 나와요.",
+      "돈을 모으는 이유를 물으면 나중에 알려 준다고 해요.",
+      "선물 받은 물건이 마음에 안 들어도 내색하지 않아요.",
+      "가족과 돈 문제를 상의하기 전에 종이에 써서 가져가요.",
+    ],
+  ),
+  set(
+    [
+      "좋으면 좋다 싫으면 싫다가 얼굴보다 입에서 먼저 나오는 사람이에요.",
+      "서운한 일이 생기면 헤어지기 전에 말하고 풀어요. 담아 두면 잠이 안 와서 밤에라도 전화를 걸어요.",
+      "괜찮냐고 물으면 안 괜찮은 이유까지 바로 말해요.",
+      "고마운 마음이 들면 듣는 사람이 쑥스러울 만큼 표현해요.",
+      "영화를 보는 중에도 옆 사람한테 감상을 속삭여요.",
+      "문자를 보내고 나서야 오타를 발견해요.",
+      "친구들은 내 기분을 맞히려고 애쓸 필요가 없다고 해요.",
+    ],
+    [
+      "돈 얘기를 어려워하지 않고 그날 바로 꺼내는 사람이에요.",
+      "빌려준 돈은 약속한 날에 달라고 말해요. 갖고 싶은 게 생기면 가족한테 알리고 언제까지 모을지 같이 정해요.",
+      "월급이 적다고 느끼면 면담 자리에서 바로 말해요.",
+      "비싸다고 느끼면 깎아 줄 수 있는지 물어봐요.",
+      "얼마를 모았는지 물으면 숫자까지 말해 줘요.",
+      "계산서가 틀리면 그 자리에서 고쳐 달라고 해요.",
+      "돈을 아끼는 중이라고 말하고 비싼 약속은 거절해요.",
+    ],
+  ),
+];
+
+const E16: Pair = [
+  set(
+    [
+      "You laugh and chat along, yet bring up what actually hurt you days later.",
+      "When you're upset, you talk less and look for the reason on your own. Once you've settled what to say, you calmly begin.",
+      "Asked if you're okay, you say you are, at least at first.",
+      "Before you confess or apologize, you rehearse the words many times.",
+      "Asked what you thought of a movie, you promise to answer tomorrow.",
+      "You've often typed and deleted a message until you never sent it.",
+      "The other person finds out you were angry long after the fact.",
+    ],
+    [
+      "Even when money leaves you hurt, you finish the math before you speak.",
+      "If someone owes you, you note the date and amount and choose your moment. When you want something, you don't tell your family right away but start saving first.",
+      "It took you half a year to ask for a raise.",
+      "When something seems too expensive, you walk out of the shop without a word.",
+      "Asked why you're saving, you say you'll tell them later.",
+      "You don't let it show when you don't like a present.",
+      "Before talking money with your family, you write it on paper and bring it along.",
+    ],
+  ),
+  set(
+    [
+      "Whether you like it or hate it, it's out of your mouth before it reaches your face.",
+      "When something hurts you, you say so and clear it up before you part. If you hold it in you can't sleep, so you'll call even at night.",
+      "Asked if you're okay, you go straight to why you're not.",
+      "When you're grateful, you say it so warmly that the other person blushes.",
+      "You whisper what you think to the person beside you while the movie is still on.",
+      "You only find the typos after you've hit send.",
+      "Friends say they never have to guess what mood you're in.",
+    ],
+    [
+      "Talking about money isn't hard for you, and you bring it up the same day.",
+      "When you've lent money, you ask for it on the day you agreed. When you want something, you tell your family and settle together on when you'll have saved enough.",
+      "If you think your pay is low, you say so right there in the review.",
+      "When something seems too expensive, you ask if they can lower the price.",
+      "Asked how much you've saved, you give the actual number.",
+      "If the bill is wrong, you ask them to fix it on the spot.",
+      "You tell people you're saving up and turn down expensive plans.",
+    ],
+  ),
+];
+
 export const SUBTYPE_SENTENCES_01_16: Readonly<
   Record<NarrateLocale, Readonly<Partial<Record<TypeKey, Pair>>>>
 > = {
@@ -1089,7 +1441,11 @@ export const SUBTYPE_SENTENCES_01_16: Readonly<
     "발산-축적-속전-확장-만기": K09,
     "발산-축적-속전-확장-조기": K10,
     "발산-축적-속전-심화-만기": K11,
+    "발산-축적-속전-심화-조기": K12,
+    "발산-축적-만전-확장-만기": K13,
+    "발산-축적-만전-확장-조기": K14,
     "발산-축적-만전-심화-만기": K15,
+    "발산-축적-만전-심화-조기": K16,
   },
   en: {
     "발산-순환-속전-확장-만기": E01,
@@ -1103,6 +1459,10 @@ export const SUBTYPE_SENTENCES_01_16: Readonly<
     "발산-축적-속전-확장-만기": E09,
     "발산-축적-속전-확장-조기": E10,
     "발산-축적-속전-심화-만기": E11,
+    "발산-축적-속전-심화-조기": E12,
+    "발산-축적-만전-확장-만기": E13,
+    "발산-축적-만전-확장-조기": E14,
     "발산-축적-만전-심화-만기": E15,
+    "발산-축적-만전-심화-조기": E16,
   },
 };
