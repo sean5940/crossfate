@@ -219,7 +219,7 @@ describe("TASK-5 시기 특징 문장", () => {
         problems.push(`${label}: 결과 읽기에 timing 칸이 없다`);
       } else {
         // 출처는 화면에 보인 문장을 가리킨다. 제목과 반대인 문장은 가운데 문장으로 바뀐다(ADR-0073 2.2). 항목 키는 아래처럼 판정 구간 그대로다.
-        const shownBand = shownTimingBandExpected(band, computeAxes(input).typeKey);
+        const shownBand = shownTimingBandExpected(band, computeAxes(input).subAxes);
         if (reading.timing.band !== band) problems.push(`${label}: timing.band ${reading.timing.band} 기대 ${band}`);
         if (JSON.stringify(reading.timing.source) !== JSON.stringify({ system: "axis_e2", verdict: shownBand, slot: 0 })) {
           problems.push(`${label}: timing.source ${JSON.stringify(reading.timing.source)}`);

@@ -1,10 +1,9 @@
 // @vitest-environment node
 /**
  * TASK-4(결과 문장 고침) 몫 TC-033 이다. 결과 문장을 새 판으로 다시 뽑아도 문장 글 밖 칸(유형 키·축 점수·궁합 판정·출처)은 같아야 한다.
- * `baseline: green` 이다. 바뀌기 전 골든(`selection-base.before.json`)과 이 에픽 판 골든(`selection-base.json`)은 지금 같다.
- * 차이 견줌 `diffSelectionSnapshots` 는 TASK-0a 스텁이라 빈 배열을 낸다. 빈 배열이면 「문장 밖 칸 차이 0건」이 거저 통과하므로
- * 실제 골든을 견주는 시험도 견본 쌍을 먼저 넣어 보고 차이를 잡는지 확인한다. 그래서 지금은 세 시험 모두 스텁 때문에 견본 단언에서
- * 실패하고 TASK-4 가 견줌을 채우면 함께 통과한다. 두 골든의 머리 칸 `baseCommit` 은 견주지 않는다(다시 뽑을 때마다 HEAD 로 바뀐다).
+ * 바뀌기 전 골든(`selection-base.before.json`)과 다시 뽑은 골든(`selection-base.json`)을 견준다.
+ * 차이 견줌 `diffSelectionSnapshots` 가 빈 배열만 내면 차이를 보는 단언이 거저 통과한다. 그래서 실제 골든을 견주는 시험도
+ * 견본 쌍을 먼저 넣어 차이를 잡는지 확인한다. 두 골든의 머리 칸 `baseCommit` 은 견주지 않는다(다시 뽑을 때마다 HEAD 로 바뀐다).
  * 궁합 판정을 보는 기존 단위 시험은 CIC-0001 이 기대값을 바꾸지 않은 채 돌린다. 이 파일은 돌리지 않는다.
  * 골든은 git 을 부르지 않고 커밋된 파일만 읽는다.
  *
@@ -136,7 +135,9 @@ describe("결과 문장 골든", () => {
     expect(after.referenceTime, "기준 시각").toBe(before.referenceTime);
     expect(Object.keys(before.snapshots).filter((id) => after.snapshots[id] === undefined), "새 골든에서 빠진 결과 아이디").toEqual([]);
     const kept: Snapshots = Object.fromEntries(Object.keys(before.snapshots).map((id) => [id, after.snapshots[id] ?? {}]));
-    expect(snapshotCount(kept), "앞 골든과 겹치는 결과 수").toBe(snapshotCount(before.snapshots));
+    expect(snapshotCount(before.snapshots), "앞 골든의 결과·언어 쌍 수").toBe(78);
+    expect(snapshotCount(kept), "앞 골든과 겹치는 결과·언어 쌍 수").toBe(78);
+    expect(snapshotCount(after.snapshots), "새 골든의 결과·언어 쌍 수").toBe(104);
 
     // 유형 키는 골든을 믿지 않고 그 스냅숏의 소축 점수에서 시험이 따로 계산한다. 앞 골든은 옛 규칙, 새 골든은 ADR-0073 규칙이다.
     expect(typeProblems(before.snapshots, OLD_TIMING_SIGNS), "앞 골든의 유형 키와 옛 규칙의 차이").toEqual([]);
@@ -160,6 +161,6 @@ describe("결과 문장 골든", () => {
         expect(changed.filter((sectionId) => sectionId !== TIMING_SECTION), `${label} 시기 밖 구획의 문장 출처`).toEqual([]);
       }
     }
-    expect(sameJudgmentCount, "점수가 그대로라 출처까지 견준 결과 수").toBeGreaterThan(0);
+    expect(sameJudgmentCount, "점수가 그대로라 출처까지 견준 결과·언어 쌍 수").toBe(2);
   });
 });

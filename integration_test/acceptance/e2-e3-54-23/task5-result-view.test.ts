@@ -137,11 +137,11 @@ describe("TASK-5 결과 읽기의 유형", () => {
     for (const { resultId, input } of seeded) {
       const dumpRow = dump.rows.find((row) => inputKey(row.input) === inputKey(input));
       const where = `${dumpRow?.id ?? "?"} ${input.date}`;
-      const typeKey = computeAxes(input).typeKey;
+      const { typeKey, subAxes } = computeAxes(input);
       // 화면 유형 이름은 앞말까지 포함한 글이다(Q-e2-e3-54-23-03 답, ADR-0026 2.11).
       const expectedName = shownTypeName(typeKey, splitCountOf(input), "ko");
       // 제목과 반대인 시기 문장은 가운데 문장으로 바뀐다(ADR-0073 2.2).
-      const expectedTiming = TIMING_SENTENCES_EXPECTED.ko[shownTimingBandExpected(judgeE2(computeTimingIndicators(input)).band, typeKey)];
+      const expectedTiming = TIMING_SENTENCES_EXPECTED.ko[shownTimingBandExpected(judgeE2(computeTimingIndicators(input)).band, subAxes)];
       const shown = await readInContext("creator", "ko", resultId, readTypeAndTiming);
 
       if (shown.typeName !== expectedName) problems.push(`${where}: 유형 이름 ${JSON.stringify(shown.typeName)} 기대 ${JSON.stringify(expectedName)}`);

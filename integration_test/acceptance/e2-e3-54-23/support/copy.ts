@@ -32,12 +32,14 @@ export const TIMING_SENTENCES_EXPECTED = {
 
 /**
  * 화면에 보일 시기 문장의 구간이다. ADR-0073 2.2 를 시험이 따로 옮긴 것이고 구현의 맞춤 함수를 부르지 않는다.
- * 제목은 유형 키의 시기 글자가 정한다. 「만기」 제목에 early 이거나 「조기」 제목에 late 이면 가운데 문장을 보인다. E2 판정 구간 자체는 그대로다.
+ * 제목 방향도 유형 키에서 읽지 않고 소축 점수로 계산한다. E2 는 양수가 조기라 부호를 뒤집고 0 은 만기다(ADR-0073 2.1).
+ * 「만기」 제목에 early 이거나 「조기」 제목에 late 이면 가운데 문장을 보인다. E2 판정 구간 자체는 그대로다.
  */
-export function shownTimingBandExpected(band: "early" | "mid" | "late", typeKey: string): "early" | "mid" | "late" {
-  const letter = typeKey.split("-").at(-1);
-  if (letter !== "만기" && letter !== "조기") throw new Error(`유형 키의 시기 글자를 읽지 못했다: ${typeKey}`);
-  const opposite = letter === "만기" ? "early" : "late";
+export function shownTimingBandExpected(
+  band: "early" | "mid" | "late",
+  { E1, E2, E3 }: { readonly E1: number; readonly E2: number; readonly E3: number },
+): "early" | "mid" | "late" {
+  const opposite = (E1 - E2 + E3) / 3 >= 0 ? "early" : "late";
   return band === opposite ? "mid" : band;
 }
 
