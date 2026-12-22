@@ -438,10 +438,34 @@ export function termsNotice(
 ): Notice | null {
   const terms = rawLegalDocs(locale, undefined, revisionDate, freeOpenDate).find((d) => d.slug === "terms");
   if (!terms?.notice) return null;
+  return termsNoticeWith(locale, now, terms.notice, effectiveDate ?? terms.updatedAt);
+}
+
+/**
+ * 첫 화면에 띄울 약관 개정 공지다. 뜨는 기간·날짜·링크는 `termsNotice` 와 같고 글만 받은 한 줄로 바꾼다.
+ * 첫 화면에는 결제 이야기를 두지 않으므로 바뀌는 내용은 링크 끝의 전문이 알린다(ADR-0078 2.6).
+ */
+export function homeTermsNotice(locale: Locale, now: Date, message: string): Notice | null {
+  const terms = rawLegalDocs(
+    locale,
+    undefined,
+    PAYMENT_PROVIDERS_EFFECTIVE_DATE,
+    FREE_OPEN_TERMS_EFFECTIVE_DATE,
+  ).find((d) => d.slug === "terms");
+  if (!terms?.notice) return null;
+  return termsNoticeWith(locale, now, { ...terms.notice, message }, terms.updatedAt);
+}
+
+function termsNoticeWith(
+  locale: Locale,
+  now: Date,
+  text: NonNullable<LegalDocument["notice"]>,
+  effectiveDate: string,
+): Notice | null {
   return buildNotice(now, {
-    text: terms.notice,
+    text,
     href: localePath(locale, "/legal/terms"),
-    effectiveDate: effectiveDate ?? terms.updatedAt,
+    effectiveDate,
     leadDays: TERMS_NOTICE_LEAD_DAYS,
     formatDate: (date) => legalDateText(locale, date),
   });

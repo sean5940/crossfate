@@ -40,7 +40,7 @@ describe("openFeatureEntries", () => {
   it("라우트 표에 신년 화면이 없으면 입구도 없다", async () => {
     vi.resetModules();
     vi.doMock("@/lib/i18n/language-links", () => ({ hasLocaleRoute: () => false }));
-    const module = await import("../feature-entries");
-    expect(module.openFeatureEntries("ko", OPEN)).toEqual([]);
+    const fresh = await import("../feature-entries");
+    expect(fresh.openFeatureEntries("ko", OPEN)).toEqual([]);
   });
 });

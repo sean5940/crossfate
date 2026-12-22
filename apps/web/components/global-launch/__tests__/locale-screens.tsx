@@ -266,6 +266,8 @@ export function visibleText(root: ParentNode): string {
     const element = node as Element;
     const tag = element.tagName.toLowerCase();
     if (tag === "script" || tag === "style") return;
+    // 언어 고르기는 언어 이름을 그 언어 글자로 쓴다. 영어 화면의 「한국어」 는 번역이 빠진 글이 아니다.
+    if (element.hasAttribute("data-language-links")) return;
     for (const name of TEXT_ATTRIBUTES) {
       const value = element.getAttribute(name);
       if (value) pieces.push(value);

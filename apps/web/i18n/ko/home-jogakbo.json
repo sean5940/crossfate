@@ -1,3 +1,13 @@
 {
-  "homeJogakbo": {}
+  "homeJogakbo": {
+    "noticeMessage": "이용약관과 정책이 {date}부터 바뀌어요.",
+    "santongAlt": "윗구멍으로 산가지 하나가 나온 나무 산통",
+    "systems": {
+      "saju": "태어난 해·달·날·시 네 기둥으로 봐요",
+      "western": "태어난 날 해가 지나던 별자리로 봐요",
+      "numerology": "생년월일 숫자를 더해 나온 수로 봐요",
+      "thai": "태어난 요일과 그날의 색으로 봐요"
+    },
+    "agree": "넷이 같은 말을 하면 확실한 성향이에요"
+  }
 }
