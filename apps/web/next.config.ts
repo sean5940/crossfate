@@ -78,6 +78,13 @@ const nextConfig: NextConfig = {
   ],
 
   /**
+   * ttf 를 import 하면 바이트를 번들에 싣는다. 공유 이미지 글꼴이 쓴다(server/newyear/og-fonts.ts).
+   * Workers 에는 파일 읽기가 없고, 라우트 핸들러에서는 `asset` 도 `new URL` 도 밖에서 받을 수 없는
+   * `/server/assets/…` 주소로 풀린다.
+   */
+  turbopack: { rules: { "*.ttf": { type: "bytes" } } },
+
+  /**
    * 파일 저장소가 쓰는 .data 는 어느 경로의 결과물에도 넣지 않는다.
    *
    * 테스트하며 넣은 생년월일이 들어 있다. lib/db/file.ts 에서 추적을 막아

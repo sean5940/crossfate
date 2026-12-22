@@ -19,6 +19,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { trackEvent } from "@/lib/analytics/client";
 import { ANALYTICS_EVENT_PARAMS, ANALYTICS_EVENT_PARAM_VALUES } from "@/lib/analytics/events";
 import { verseFor } from "@/server/omikuji/verses";
+import { SLIP_GRADES } from "@/test-support/draw-slips";
 
 import { clearAllCookies, freshDocument, ga4Total, installRequestCounters, resetAnalyticsDoubles, viewEventCount } from "../../../integration_test/acceptance/epic-20261102/support/ga4-count";
 import { installResizeObserverStub, resetResizeObserverStub } from "../epic-20261102/support/consent-render";
@@ -85,7 +86,11 @@ function expectHead010(): void {
   expect(PARAMS.omikuji_shared_view, "머리: omikuji_shared_view").toEqual(["grade"]);
   expect([...(VALUES.omikuji_share?.method ?? [])].sort(), "머리: omikuji_share.method").toEqual(["image", "link", "native"]);
   expect([...(VALUES.omikuji_draw?.visit ?? [])].sort(), "머리: omikuji_draw.visit").toEqual(["first", "repeat", "return"]);
-  for (const name of SIX) expect([...(VALUES[name]?.grade ?? [])].sort(), `머리: ${name}.grade`).toEqual([...GRADES].sort());
+  // 뽑기는 새 쪽지만 내므로 열 등급이다(ADR-0069 2.7). 결과·공유 화면은 옛 기록도 보여 주므로 옛 일곱 단계까지 받는다.
+  for (const name of SIX) {
+    const want = name === "omikuji_draw" ? SLIP_GRADES : [...GRADES, ...SLIP_GRADES];
+    expect([...(VALUES[name]?.grade ?? [])].sort(), `머리: ${name}.grade`).toEqual([...want].sort());
+  }
 }
 
 /** 동의 거부 문맥으로 바꾼다. 동의한 대역을 걷고 새 문서처럼 비운 뒤 (ㄷ) 요청 세기 대역을 놓는다. 가짜 서버도 걷어 `fetch` 를 되돌린다. */
@@ -314,8 +319,10 @@ describe("TC-omikuji-draw-i3-010 결과 화면 이벤트", () => {
 
     trackEvent("omikuji_share", { ...base, method: "download" } as never);
     trackEvent("omikuji_share", { ...base, method: "link" });
-    trackEvent("omikuji_draw", { ...base, draw_index: "1", input: "shake", visit: TOKEN_A, render: "svg_only" } as never);
-    trackEvent("omikuji_draw", { ...base, draw_index: "1", input: "shake", visit: "first", render: "svg_only" });
+    // 뽑기 이벤트는 새 쪽지 등급만 받는다. 두 호출 모두 맞는 등급을 써서 앞 호출이 visit 때문에 걸러지게 한다.
+    const draw = { grade: "daikichi", draw_index: "1", input: "shake", render: "svg_only" } as const;
+    trackEvent("omikuji_draw", { ...draw, visit: TOKEN_A } as never);
+    trackEvent("omikuji_draw", { ...draw, visit: "first" });
     trackEvent("omikuji_shared_view", { grade: SID } as never);
     trackEvent("omikuji_shared_view", { grade: "soun" });
     trackEvent("omikuji_share_view", { ...base, shareId: SID } as never);
@@ -328,7 +335,7 @@ describe("TC-omikuji-draw-i3-010 결과 화면 이벤트", () => {
     const once = (name: string, valid: Record<string, unknown>): number => sent(name).filter((text) => text === canon(valid)).length;
     expect(ga4.eventsNamed("omikuji_shared_view").length, "대역이 받은 omikuji_shared_view 수").toBeGreaterThan(0);
     expect(once("omikuji_shared_view", { grade: "soun" }), "맞는 omikuji_shared_view").toBe(1);
-    expect(once("omikuji_draw", { ...base, draw_index: "1", input: "shake", visit: "first", render: "svg_only" }), "맞는 omikuji_draw").toBe(1);
+    expect(once("omikuji_draw", { ...draw, visit: "first" }), "맞는 omikuji_draw").toBe(1);
     expect(once("omikuji_share", { ...base, method: "link" }), "맞는 omikuji_share").toBe(1);
     // 키 밖 키를 단 호출은 그 키만 빠진 채 나가 맞는 호출과 같은 묶음이 된다. 그래서 1건 이상으로 견준다.
     expect(once("omikuji_share_view", base), "맞는 omikuji_share_view").toBeGreaterThanOrEqual(1);

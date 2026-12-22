@@ -10,6 +10,8 @@ import { findGuide } from "@/lib/systemGuide";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { isGuideLang } from "@/server/guides/guide-types";
 import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
+import { DDI_SLUGS, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
+import { newyearTexts, type NewyearLocale } from "@/server/newyear/texts";
 import { typePageTitle } from "@/server/type-pages/type-page-content";
 
 import type { SiteLocale } from "./locales";
@@ -69,9 +71,44 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
     case "omikuji":
       if (locale !== "ko") throw missing(page, locale);
       return OMIKUJI_DRAW_COPY_KO.documentTitle;
+    case "newyear_ddi":
+      if (locale !== "ko" && locale !== "en") throw missing(page, locale);
+      return newyearDdiPageTitle(ddiSlugOfPage(page, locale), locale);
     default:
       throw new Error(`${page.kind} 의 제목은 해설 글 문구 파일 몫입니다`);
   }
+}
+
+function ddiSlugOfPage(page: PublicPage, locale: SiteLocale): DdiSlug {
+  const slug = DDI_SLUGS.find((s) => s === page.slug);
+  if (slug === undefined) throw missing(page, locale);
+  return slug;
+}
+
+/** 한국어는 「쥐띠」, 영어는 「Rat (Jwi)」 꼴이다. */
+function ddiLabel(slug: DdiSlug, locale: NewyearLocale): string {
+  const name = newyearTexts(locale).ddiName(DDI_SLUGS.indexOf(slug));
+  return locale === "ko" ? `${name}띠` : name;
+}
+
+/** 띠 공개 쪽의 title 이다(ADR-0077 6절). */
+export function newyearDdiPageTitle(slug: DdiSlug, locale: NewyearLocale): string {
+  const label = ddiLabel(slug, locale);
+  return locale === "ko"
+    ? `${NEWYEAR_TARGET_YEAR} ${label} 운세와 삼재 · 교차운세`
+    : `${NEWYEAR_TARGET_YEAR} ${label} New Year Fortune and Samjae | Crossfate`;
+}
+
+export function newyearDdiPageDescription(slug: DdiSlug, locale: NewyearLocale): string {
+  const label = ddiLabel(slug, locale);
+  return locale === "ko"
+    ? `${NEWYEAR_TARGET_YEAR} 정미년 ${label}의 한 해 운세와 삼재 여부, ${label}에 드는 해를 무료로 확인하세요.`
+    : `Free ${NEWYEAR_TARGET_YEAR} Korean New Year fortune for the ${label}: the year ahead, whether it is a samjae year, and the birth years of this sign.`;
+}
+
+export function newyearDdiPageHeading(slug: DdiSlug, locale: NewyearLocale): string {
+  const label = ddiLabel(slug, locale);
+  return locale === "ko" ? `${NEWYEAR_TARGET_YEAR} ${label} 운세` : `${NEWYEAR_TARGET_YEAR} ${label} Fortune`;
 }
 
 /** 각 페이지 h1 의 글. */
@@ -106,6 +143,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale): string 
     case "omikuji":
       if (locale !== "ko") throw missing(page, locale);
       return OMIKUJI_DRAW_COPY_KO.title;
+    case "newyear_ddi":
+      if (locale !== "ko" && locale !== "en") throw missing(page, locale);
+      return newyearDdiPageHeading(ddiSlugOfPage(page, locale), locale);
     default:
       throw new Error(`${page.kind} 의 제목은 해설 글 문구 파일 몫입니다`);
   }

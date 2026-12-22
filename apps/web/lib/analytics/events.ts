@@ -91,6 +91,22 @@ export interface AnalyticsEventParamMap {
   locale_auto_route: { locale: OperatorLocale; browser_lang: string };
   locale_switch: { from: OperatorLocale; to: OperatorLocale };
   locale_pref_ignored: { pref: OperatorLocale; served: OperatorLocale };
+  // 신년 화면이 보내는 이벤트다(ADR-0077 6절). 생년월일과 괘 키는 담지 않는다.
+  newyear_content_view: { surface: "result" | "ddi_page"; lang: "ko" | "en" };
+  newyear_form_view: { lang: "ko" | "en" };
+  newyear_result_view: { lang: "ko" | "en"; input: "birth_date" | "birth_year" };
+  ddi_page_view: { lang: "ko" | "en" };
+  ddi_page_cta_click: { lang: "ko" | "en" };
+  newyear_share_view: { kind: "tojeong" | "ddi"; lang: "ko" | "en" };
+  newyear_share: { kind: "tojeong" | "ddi"; method: "kakao" | "web_share" | "copy"; lang: "ko" | "en" };
+  newyear_shared_open: { lang: "ko" | "en" };
+  newyear_cross_view: { kind: "tojeong" | "ddi"; lang: "ko" | "en" };
+  newyear_cross_click: { kind: "tojeong" | "ddi"; lang: "ko" | "en" };
+  tojeong_form_view: Record<string, never>;
+  // 거르기가 글자 값만 받아 해를 글자로 둔다.
+  tojeong_result_view: { year: "2027"; calendar_input: "solar" | "lunar" };
+  tojeong_month_view: Record<string, never>;
+  ddi_result_view: { samjae: "none" | "deul" | "nul" | "nal"; basis_split: "true" | "false" };
   // 세션 첫 화면의 유입 길과 공유 묶음의 노출·누름을 알린다(ADR-0076 6절). `EntryViewBeacon`·`ShareViewTracker`·공유 상자들이 보낸다.
   entry_view: EntryViewParams;
   share_view: { surface: ShareSurface };
@@ -133,6 +149,20 @@ export const ANALYTICS_EVENT_PARAMS = {
   locale_auto_route: ["locale", "browser_lang"],
   locale_switch: ["from", "to"],
   locale_pref_ignored: ["pref", "served"],
+  newyear_content_view: ["surface", "lang"],
+  newyear_form_view: ["lang"],
+  newyear_result_view: ["lang", "input"],
+  ddi_page_view: ["lang"],
+  ddi_page_cta_click: ["lang"],
+  newyear_share_view: ["kind", "lang"],
+  newyear_share: ["kind", "method", "lang"],
+  newyear_shared_open: ["lang"],
+  newyear_cross_view: ["kind", "lang"],
+  newyear_cross_click: ["kind", "lang"],
+  tojeong_form_view: [],
+  tojeong_result_view: ["year", "calendar_input"],
+  tojeong_month_view: [],
+  ddi_result_view: ["samjae", "basis_split"],
   entry_view: ["entry", "lang", "page_type"],
   share_view: ["surface"],
   share_click: ["surface", "method"],
@@ -175,6 +205,18 @@ export const ANALYTICS_EVENT_PARAM_VALUES: Readonly<
   locale_auto_route: { locale: OPERATOR_LOCALES },
   locale_switch: { from: OPERATOR_LOCALES, to: OPERATOR_LOCALES },
   locale_pref_ignored: { pref: OPERATOR_LOCALES, served: OPERATOR_LOCALES },
+  newyear_content_view: { surface: ["result", "ddi_page"], lang: ["ko", "en"] },
+  newyear_form_view: { lang: ["ko", "en"] },
+  newyear_result_view: { lang: ["ko", "en"], input: ["birth_date", "birth_year"] },
+  ddi_page_view: { lang: ["ko", "en"] },
+  ddi_page_cta_click: { lang: ["ko", "en"] },
+  newyear_share_view: { kind: ["tojeong", "ddi"], lang: ["ko", "en"] },
+  newyear_share: { kind: ["tojeong", "ddi"], method: ["kakao", "web_share", "copy"], lang: ["ko", "en"] },
+  newyear_shared_open: { lang: ["ko", "en"] },
+  newyear_cross_view: { kind: ["tojeong", "ddi"], lang: ["ko", "en"] },
+  newyear_cross_click: { kind: ["tojeong", "ddi"], lang: ["ko", "en"] },
+  tojeong_result_view: { year: ["2027"], calendar_input: ["solar", "lunar"] },
+  ddi_result_view: { samjae: ["none", "deul", "nul", "nal"], basis_split: ["true", "false"] },
   entry_view: { entry: ENTRY_SOURCES, lang: ENTRY_LANGS, page_type: ENTRY_PAGE_TYPES },
   share_view: { surface: SHARE_SURFACES },
   share_click: { surface: SHARE_SURFACES, method: SHARE_CLICK_METHODS },
@@ -239,7 +281,7 @@ export function sanitizeEventParams<E extends AnalyticsEventName>(
 }
 
 /** 아이디가 따라붙는 경로 키워드. 이 목록 밖 경로의 아이디는 지우지 못하므로 새 이벤트 자리가 생기면 함께 고친다. */
-const ID_FOLLOWS = new Set(["result", "match", "group", "report", "checkout", "payment", "invite"]);
+const ID_FOLLOWS = new Set(["result", "match", "group", "report", "checkout", "payment", "invite", "r"]);
 
 export function sanitizePageUrl(href: string, siteOrigin: string): string {
   if (href === "") return "";

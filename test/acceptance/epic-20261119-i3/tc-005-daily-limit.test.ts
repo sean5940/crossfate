@@ -12,6 +12,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { handleDrawRequest } from "@/server/omikuji/handle-draw";
+import { slipsOf } from "@/test-support/draw-slips";
 import { createSeededRandom } from "@/test-support/seeded-random";
 
 import { cookieOf, drawReq, expectOk } from "../omikuji-draw-i5/support/helpers";
@@ -63,10 +64,10 @@ async function send(
   return { status: handled.status, body: handled.body as unknown as Record<string, unknown> };
 }
 
-/** 그날 기록의 회차 목록이다. 같은 날 다른 토큰 행이 섞이지 않는 시점에만 부른다. */
-async function drawIdsOfDay(world: OmikujiTestWorld, day: string): Promise<Array<{ drawId: string; drawIndex: number }>> {
-  const rows = await world.store.listDrawRows();
-  return rows
+/** `token` 이 그날 받은 기록의 회차 목록이다. 새 뽑기는 쪽지로 쌓여(epic-20261220) 쪽지를 읽는다. */
+async function drawIdsOfDay(world: OmikujiTestWorld, token: string, day: string): Promise<Array<{ drawId: string; drawIndex: number }>> {
+  const slips = await slipsOf(world.store, token);
+  return slips
     .filter((row) => row.kstDay === day)
     .map((row) => ({ drawId: row.drawId, drawIndex: row.drawIndex }))
     .sort((a, b) => a.drawIndex - b.drawIndex);
@@ -94,12 +95,12 @@ describe.each(DB_KINDS)("TC-epic-20261119-i3-005 하루 세 번 한도 (%s)", (d
       expect(sent.body.drawIndex, `(가) ${n}번째 drawIndex`).toBe(index + 1);
     }
     expectExhausted(await send(world, random, TOKEN_A, rk(4), "(가) 4번째"), "(가) 4번째");
-    const afterA = await drawIdsOfDay(world, DAY0);
+    const afterA = await drawIdsOfDay(world, TOKEN_A, DAY0);
     expect(afterA.map((row) => row.drawIndex), "(가) 그날 기록의 회차").toEqual([1, 2, 3]);
 
     // (나) 같은 쿠키로 한 번 더 보내도 같은 3건이다.
     expectExhausted(await send(world, random, TOKEN_A, rk(5), "(나) 5번째"), "(나) 5번째");
-    expect(await drawIdsOfDay(world, DAY0), "(나) 그날 기록이 (가) 뒤와 같은 행이다").toEqual(afterA);
+    expect(await drawIdsOfDay(world, TOKEN_A, DAY0), "(나) 그날 기록이 (가) 뒤와 같은 행이다").toEqual(afterA);
 
     // (다) 다른 토큰은 새 한도를 받는다.
     const other = await send(world, random, TOKEN_B, rk(6), "(다) TOKEN_B");
@@ -107,7 +108,7 @@ describe.each(DB_KINDS)("TC-epic-20261119-i3-005 하루 세 번 한도 (%s)", (d
     expect(other.body.drawIndex, "(다) drawIndex").toBe(1);
     expect(await world.store.countDraws(TOKEN_A, DAY0), "(다) TOKEN_A 의 그날 기록 수").toBe(3);
     expect(await world.store.countDraws(TOKEN_B, DAY0), "(다) TOKEN_B 의 그날 기록 수").toBe(1);
-    const aRowsKept = (await drawIdsOfDay(world, DAY0)).filter((row) => afterA.some((old) => old.drawId === row.drawId));
+    const aRowsKept = (await drawIdsOfDay(world, TOKEN_A, DAY0)).filter((row) => afterA.some((old) => old.drawId === row.drawId));
     expect(aRowsKept, "(다) TOKEN_A 의 세 행이 그대로 있다").toEqual(afterA);
 
     // (라) KST 날짜가 바뀌면 새 한도를 받는다.
@@ -118,7 +119,7 @@ describe.each(DB_KINDS)("TC-epic-20261119-i3-005 하루 세 번 한도 (%s)", (d
     expect(next.body.drawIndex, "(라) drawIndex").toBe(1);
     expect(await world.store.countDraws(TOKEN_A, DAY0), "(라) TOKEN_A 의 DAY0 기록 수").toBe(3);
     expect(await world.store.countDraws(TOKEN_A, DAY1), "(라) TOKEN_A 의 DAY1 기록 수").toBe(1);
-    const aRowsAfterNext = (await drawIdsOfDay(world, DAY0)).filter((row) => afterA.some((old) => old.drawId === row.drawId));
+    const aRowsAfterNext = (await drawIdsOfDay(world, TOKEN_A, DAY0)).filter((row) => afterA.some((old) => old.drawId === row.drawId));
     expect(aRowsAfterNext, "(라) TOKEN_A 의 DAY0 세 행이 그대로 있다").toEqual(afterA);
   });
 });

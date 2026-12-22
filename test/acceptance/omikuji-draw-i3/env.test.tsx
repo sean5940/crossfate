@@ -505,8 +505,9 @@ describe("env: 가짜 서버와 가짜 타이머", () => {
 
     expect(failure).toBeInstanceOf(TypeError);
     expect((failure as Error).message).toBe("Failed to fetch");
-    expect(await world.store.listDrawRows()).toHaveLength(1);
     expect(server.token()).toBeNull();
+    // 응답을 못 받아 토큰을 모른다. 발급한 장수는 전부 지운 수로 센다(옛 행과 새 쪽지를 함께 센다).
+    expect(await world.store.purgeIssuedBefore(new Date("2100-01-01T00:00:00.000Z"))).toBe(1);
   });
 
   it("env: 누르고 있기 도우미는 pointerdown 과 pointerup 을 보내고 시간을 가짜 타이머로 옮긴다", async () => {

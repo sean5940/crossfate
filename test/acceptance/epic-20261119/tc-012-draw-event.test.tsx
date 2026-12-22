@@ -18,12 +18,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ANALYTICS_EVENT_PARAMS, ANALYTICS_EVENT_PARAM_VALUES } from "@/lib/analytics/events";
 import { SHAKE_TARGET_BASE } from "@/components/omikuji/gauge";
+import { SLIP_GRADES, slipIdentifiers, slipsOf } from "@/test-support/draw-slips";
 import { createSeededRandom } from "@/test-support/seeded-random";
-import { verseFor } from "@/server/omikuji/verses";
 
 import { installResizeObserverStub, resetResizeObserverStub } from "../epic-20261102/support/consent-render";
 
-import { DAY0, DAY1, GRADES, T0, T1 } from "./support/constants";
+import { DAY0, DAY1, T0, T1 } from "./support/constants";
 import {
   PROD_ORIGIN,
   TOKEN_A,
@@ -110,9 +110,9 @@ function openDrawContext(now: string): void {
   vi.setSystemTime(new Date(now));
 }
 
-/** 저장소에서 `kstDay`·`drawIndex` 행의 단계다. */
-async function gradeOf(world: OmikujiTestWorld, kstDay: string, drawIndex: number): Promise<string | undefined> {
-  return (await world.store.listDrawRows()).find((row) => row.kstDay === kstDay && row.drawIndex === drawIndex)?.grade;
+/** 저장소에서 그 토큰의 `kstDay`·`drawIndex` 쪽지의 단계다. */
+async function gradeOf(world: OmikujiTestWorld, token: string | null, kstDay: string, drawIndex: number): Promise<string | undefined> {
+  return (await world.store.findSlipByDay(String(token), kstDay, drawIndex))?.grade;
 }
 
 /**
@@ -140,18 +140,14 @@ async function drawWatched(ga4: Ga4Double, label: string, input: Parameters<type
   return target;
 }
 
-/** `omikuji_draw` 매개변수 값이 `TOKEN_A`·단지 토큰·행의 뽑기 ID·시조 세 줄·풀이 어느 것과도 같지 않고 담지도 않는다. */
+/** `omikuji_draw` 매개변수 값이 `TOKEN_A`·단지 토큰·쪽지의 뽑기 ID·시조 세 줄·항목 글 어느 것과도 같지 않고 담지도 않는다. */
 async function expectNoDrawIdentifiers(ga4: Ga4Double, world: OmikujiTestWorld, server: FakeServer): Promise<void> {
   const token = server.token();
   expect(token === null || token === "", "발급 응답으로 단지에 든 토큰이 비어 있다").toBe(false);
   const needles = [TOKEN_A, token as string];
-  const rows = await world.store.listDrawRows();
-  expect(rows.length, "견줄 뽑기 행 수").toBeGreaterThan(0);
-  for (const row of rows) {
-    needles.push(row.drawId);
-    const verse = verseFor(row.grade, row.verseNo);
-    if (verse !== null) needles.push(verse.chojang, verse.jungjang, verse.jongjang, verse.reading);
-  }
+  const slips = await slipsOf(world.store, token as string);
+  expect(slips.length, "견줄 쪽지 수").toBeGreaterThan(0);
+  needles.push(...slips.flatMap(slipIdentifiers));
   const values = ga4.eventsNamed("omikuji_draw").flatMap((call) => Object.values(userParams(call)).map(String));
   expect(values.length, "견줄 매개변수 값 수").toBeGreaterThan(0);
   for (const value of values) {
@@ -193,14 +189,14 @@ describe("TC-epic-20261119-012 뽑기 이벤트", () => {
           });
           await renderResult(world, server.token(), target);
           await flushMount();
-          const g1 = await gradeOf(world, DAY0, 1);
+          const g1 = await gradeOf(world, server.token(),DAY0, 1);
           expect(g1, "(가) 저장소 행의 단계").toBeDefined();
-          expect(GRADES as readonly string[], "(가) 단계 값").toContain(g1);
+          expect(SLIP_GRADES as readonly string[], "(가) 단계 값").toContain(g1);
           const first = ga4.eventsNamed("omikuji_draw");
           expect(first, "(가) 결과 첫 렌더 뒤 omikuji_draw 수").toHaveLength(1);
           const params = userParams(first[0]);
           expectDrawKeys(params, "(가)");
-          expect(GRADES as readonly string[], "(가) grade 값").toContain(params.grade);
+          expect(SLIP_GRADES as readonly string[], "(가) grade 값").toContain(params.grade);
           expect(params.grade, "(가) grade 가 저장소 행과 같다").toBe(g1);
           expect(params.draw_index, "(가) draw_index").toBe("1");
           expect(params.input, "(가) input").toBe("alt");
@@ -223,7 +219,7 @@ describe("TC-epic-20261119-012 뽑기 이벤트", () => {
           });
           await renderResult(world, server.token(), target);
           await flushMount();
-          const g2 = await gradeOf(world, DAY0, 2);
+          const g2 = await gradeOf(world, server.token(),DAY0, 2);
           const all = ga4.eventsNamed("omikuji_draw");
           expect(all, "(나) 둘째 결과 첫 렌더 뒤 누적 omikuji_draw 수").toHaveLength(2);
           expect(userParams(all[1]), "(나) 둘째 omikuji_draw 매개변수").toEqual({ grade: g2, draw_index: "2", input: "shake", visit: "repeat", render: expect.any(String) });
@@ -239,7 +235,7 @@ describe("TC-epic-20261119-012 뽑기 이벤트", () => {
           expect(target, "(다) 결과 주소").toEqual({ day: DAY1, n: 1 });
           await renderResult(world, server.token(), target);
           await flushMount();
-          const g3 = await gradeOf(world, DAY1, 1);
+          const g3 = await gradeOf(world, server.token(),DAY1, 1);
           const all = ga4.eventsNamed("omikuji_draw");
           expect(all, "(다) 다음 날 결과 첫 렌더 뒤 누적 omikuji_draw 수").toHaveLength(3);
           const params = userParams(all[2]);
@@ -249,7 +245,7 @@ describe("TC-epic-20261119-012 뽑기 이벤트", () => {
             visit: "return",
           });
           expect(INPUT_VALUES, "(다) input 값").toContain(params.input);
-          expect(GRADES as readonly string[], "(다) grade 값").toContain(params.grade);
+          expect(SLIP_GRADES as readonly string[], "(다) grade 값").toContain(params.grade);
           for (const [index, call] of all.entries()) expectDrawKeys(userParams(call), `(다) ${index + 1}번째`);
           await expectNoDrawIdentifiers(ga4, world, server);
         },
@@ -304,7 +300,7 @@ describe("TC-epic-20261119-012 뽑기 이벤트", () => {
           await flushMount();
           await pause(60);
 
-          expect(await deniedWorld.store.listDrawRows(), "(마) 거부 문맥에서 발급된 행").toHaveLength(1);
+          expect(await deniedWorld.store.listTokenDraws(String(deniedServer.token())), "(마) 거부 문맥에서 발급된 뽑기").toHaveLength(1);
           expect(ga4Total() + ga4Fetch.count(), "(마) GA4 요청 합").toBe(0);
           expect(viewEventCount("omikuji_draw"), "(마) dataLayer 의 omikuji_draw 항목 수").toBe(0);
         },

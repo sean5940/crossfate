@@ -113,11 +113,12 @@ export const HOME_TEST_FILES = [
 /**
  * 위 여섯 파일의 git blob 해시예요. epic root 가 갈라진 main 커밋 `521b13f5` 에서 `git rev-parse 521b13f5:<경로>` 로 구했어요.
  * `git diff --stat 521b13f5 -- <여섯 경로>` 가 빈 출력인 것도 확인했어요.
+ * `consent-banner`·`consent-withdraw` 두 값만 그 뒤에 바꿨어요. 무료 열기(ADR-0069 2.8)를 끈 갈래로 돌게 대역 두 줄을 더한 판이고 단언은 그대로예요.
  */
 export const HOME_TEST_BLOBS: Readonly<Record<(typeof HOME_TEST_FILES)[number], string>> = {
-  "test/acceptance/epic-20261102/consent-banner.test.tsx": "c441c4e87a42496a05db0063e528d8a2b0cbb013",
+  "test/acceptance/epic-20261102/consent-banner.test.tsx": "a38cb542515eb41194d77624867ab44a6c37edb9",
   "test/acceptance/epic-20261102/consent-persist.test.tsx": "576ddc12a8c4aedfd0a0bf470981839f2b7879ed",
-  "test/acceptance/epic-20261102/consent-withdraw.test.tsx": "6f610aeb110a59d86eeca0fe3ec9d75e04b428cd",
+  "test/acceptance/epic-20261102/consent-withdraw.test.tsx": "adff1e9cb5499298ba3c17f385c8b50bfbf99c14",
   "integration_test/acceptance/epic-20261102/home-cards.test.ts": "a78b4d37a74d9d9c43be75253d6be44da06be989",
   "integration_test/acceptance/epic-20261102/reading-count.test.ts": "969cedfc673a3e59bd8fc92df8bda1ad8d24bceb",
   "integration_test/acceptance/epic-20261102/reading-count-perf.test.ts": "4a33803b2a0d5af8f683e517da932eb7d3e54d1f",

@@ -1,0 +1,42 @@
+{
+  "newyear": {
+    "kit": {
+      "alt": {
+        "head": {
+          "zodiac-sheep": "받침 위에 선 점토 양, 2027 양의 해"
+        },
+        "book": {
+          "book-tojeong": "노란 표지를 붉은 실로 엮은 토정비결 옛 책"
+        },
+        "ddi": {
+          "zodiac-rat": "받침 위의 점토 쥐",
+          "zodiac-ox": "받침 위의 점토 소",
+          "zodiac-tiger": "받침 위의 점토 호랑이",
+          "zodiac-rabbit": "받침 위의 점토 토끼",
+          "zodiac-dragon": "받침 위의 점토 용",
+          "zodiac-snake": "받침 위의 점토 뱀",
+          "zodiac-horse": "받침 위의 점토 말",
+          "zodiac-sheep": "받침 위의 점토 양",
+          "zodiac-monkey": "받침 위의 점토 원숭이",
+          "zodiac-rooster": "받침 위의 점토 닭",
+          "zodiac-dog": "받침 위의 점토 개",
+          "zodiac-pig": "받침 위의 점토 돼지"
+        },
+        "grid": {
+          "zodiac-rat": "점토 쥐",
+          "zodiac-ox": "점토 소",
+          "zodiac-tiger": "점토 호랑이",
+          "zodiac-rabbit": "점토 토끼",
+          "zodiac-dragon": "점토 용",
+          "zodiac-snake": "점토 뱀",
+          "zodiac-horse": "점토 말",
+          "zodiac-sheep": "점토 양",
+          "zodiac-monkey": "점토 원숭이",
+          "zodiac-rooster": "점토 닭",
+          "zodiac-dog": "점토 개",
+          "zodiac-pig": "점토 돼지"
+        }
+      }
+    }
+  }
+}

@@ -8,6 +8,7 @@ import { LEGAL_SLUGS, legalDocs } from "@/lib/legal";
 import { findGuide, SYSTEM_SLUGS } from "@/lib/systemGuide";
 import { toSlug } from "@/lib/typeSlug";
 import { getGuideArticles } from "@/server/guides/guide-source";
+import { DDI_SLUGS } from "@/server/newyear/constants";
 import { omikujiPath } from "@/server/omikuji/paths";
 
 import { SITE_LOCALES, type SiteLocale } from "./locales";
@@ -22,7 +23,8 @@ export type PublicPageKind =
   | "guide_index"
   | "guide"
   | "type_index"
-  | "omikuji";
+  | "omikuji"
+  | "newyear_ddi";
 
 export interface PublicPage {
   key: string;
@@ -46,6 +48,7 @@ export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | read
   guide: "enabled",
   type_index: ["ko"],
   omikuji: ["ko"],
+  newyear_ddi: ["ko", "en"],
 };
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -62,7 +65,7 @@ function entry(
 /**
  * 공개 페이지 등록표. 켜진 언어 가운데 `PAGE_KIND_LOCALES` 가 그 종류에 허락한 언어마다 경로를 둔다.
  * 사이트맵·대체 언어·llms.txt 가 모두 이 경로를 읽는다.
- * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 약관, 해설 글 목록, 해설 글이다.
+ * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 띠별 신년 운세, 약관, 해설 글 목록, 해설 글이다.
  * 해설 글 갈래는 표지가 켜졌을 때만 만든다.
  */
 export function listPublicPages(env?: Env): readonly PublicPage[] {
@@ -103,6 +106,10 @@ export function listPublicPages(env?: Env): readonly PublicPage[] {
   const omikujiPaths = new Map(localesOf("omikuji").map((l) => [l, publicPath(l, omikujiPath())]));
   if (omikujiPaths.size > 0) pages.push(entry("omikuji", "omikuji", null, omikujiPaths));
 
+  for (const slug of DDI_SLUGS) {
+    pages.push(entry(`newyear_ddi:${slug}`, "newyear_ddi", slug, new Map(localesOf("newyear_ddi").map((l) => [l, publicPath(l, `/newyear/ddi/${slug}`)]))));
+  }
+
   for (const slug of LEGAL_SLUGS) {
     const paths = new Map<SiteLocale, string>();
     for (const l of localesOf("legal")) if (legalDocs(l).some((d) => d.slug === slug)) paths.set(l, publicPath(l, `/legal/${slug}`));
@@ -131,8 +138,9 @@ export function findPublicPage(key: string, env?: Env): PublicPage | null {
 }
 
 /** 등록표가 쓰는 slug 출처를 기존 순서 그대로 낸다. */
-export function publicPageSlugs(kind: "system" | "compare" | "type"): readonly string[] {
+export function publicPageSlugs(kind: "system" | "compare" | "type" | "newyear_ddi"): readonly string[] {
   if (kind === "system") return [...SYSTEM_SLUGS];
+  if (kind === "newyear_ddi") return [...DDI_SLUGS];
   if (kind === "compare") return getMessages("ko").compares.map((c) => c.slug);
   return Object.values(typeNames("ko")).map((t) => toSlug(t.name));
 }

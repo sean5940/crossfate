@@ -8,6 +8,7 @@
  * 움직임을 켠 문맥이라 꾹 눌러 뽑아도 막대 단계에 막대 하나와 `animate` 호출 하나가 있어야 한다.
  * 뽑기 요청은 가짜 서버의 발급 경로(`POST /api/omikuji/draws`)로 간 요청만 센다.
  * 누르기를 채운 뒤에는 손을 떼지 않은 채 시계를 `FRAME` 단위로 `SETTLE` 까지 앞당기며 막대 단계를 본다.
+ * 펼치는 판은 옛 원통 기록에만 남아(ADR-0069 2.6) 같은 결과 경로의 옛 기록으로 보고 방금 뽑은 새 쪽지도 이어서 본다.
  */
 
 import { fireEvent } from "@testing-library/react";
@@ -37,6 +38,7 @@ import {
   FOLD2,
   FOLD3,
   FRAME,
+  FRESH_KEY,
   GRADE,
   HOLD,
   HOLD_MS,
@@ -45,12 +47,15 @@ import {
   SETTLE,
   SHAKE_START,
   SHARE,
+  SLIP_AT_ONCE,
   STICK,
   UNFOLD,
   animOn,
   countKey,
   firstKey,
+  legacyResultWorld,
   openDrawWorld,
+  readSlipResult,
   routeOnce,
   tick,
   unmountPanel,
@@ -139,8 +144,10 @@ async function runContext(kind: Extract<SensorKind, "unavailable" | "denied-ios"
   // (다)
   if (replaceSpy.mock.calls.length === 1) {
     const route = routeOnce(`${label} (다)`);
+    const fresh = window.sessionStorage.getItem(FRESH_KEY);
     unmountPanel();
-    await renderResult(world, server.token(), route);
+    const legacy = await legacyResultWorld(server.token(), route);
+    await renderResult(legacy, server.token(), route);
     await flushMount();
     const paperAtMount = firstKey(document, ART)?.getAttribute("data-paper") ?? null;
     await tick(FRAME + UNFOLD + FRAME);
@@ -152,6 +159,10 @@ async function runContext(kind: Extract<SensorKind, "unavailable" | "denied-ios"
     soft.check(`${label} (4)`, () => {
       expect(paperAtMount, `${label} (4) 렌더 직후 data-paper`).toBe("folded");
       expect(end, `${label} (4) 끝 판`).toEqual({ paper: "open", folds: [0, 0], shown: [true, true, true, true] });
+    });
+    const slip = await readSlipResult(world, server.token(), route, anim.calls, fresh);
+    soft.check(`${label} (6)`, () => {
+      expect(slip, `${label} (6) 새 쪽지 결과`).toEqual(SLIP_AT_ONCE);
     });
   } else {
     soft.check(`${label} (4)`, () => {

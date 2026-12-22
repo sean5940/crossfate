@@ -1,0 +1,96 @@
+{
+  "newyear": {
+    "brand": "교차운세",
+    "back": "뒤로",
+    "title": "2027 신년 운세",
+    "subtitle": "정미년(\u4e01\u672a\u5e74) 양의 해",
+    "disclaimer": "오락·참고용이에요. 중요한 결정은 스스로 판단하세요.",
+    "nav": {
+      "label": "주요 메뉴",
+      "home": "처음으로",
+      "birth": "내 운세",
+      "omikuji": "오늘의 뽑기",
+      "guide": "해설 글",
+      "types": "유형"
+    },
+    "form": {
+      "lead": "생년월일이나 태어난 해만 넣으면 올해 운세를 바로 봐요.",
+      "modeLegend": "무엇으로 볼까요?",
+      "modeDate": "생년월일로 보기",
+      "modeYear": "태어난 해만 넣기",
+      "calendarLegend": "달력",
+      "solar": "양력",
+      "lunar": "음력",
+      "year": "년",
+      "month": "월",
+      "day": "일",
+      "birthYear": "태어난 해",
+      "leap": "윤달이에요",
+      "note": "토정비결은 생년월일로 셈해요. 태어난 해만 넣으면 띠와 삼재를 봐요.",
+      "submit": "결과 보기",
+      "privacy": "넣은 생년월일은 저장하지 않아요.",
+      "errorTitle": "고칠 곳이 있어요",
+      "errors": {
+        "emptyYear": "태어난 해를 넣어 주세요.",
+        "emptyMonth": "태어난 달을 넣어 주세요.",
+        "emptyDay": "태어난 날을 넣어 주세요.",
+        "invalid_date": "이 달에는 그런 날이 없어요. 날짜를 다시 확인해 주세요.",
+        "birth_after_target": "2027년까지 태어난 분만 볼 수 있어요.",
+        "year_out_of_range": "1940년부터 2027년 사이의 해만 볼 수 있어요.",
+        "failed": "잠시 문제가 생겼어요. 다시 눌러 주세요."
+      }
+    },
+    "sample": {
+      "title": "이렇게 보여요",
+      "summary": "서두르기보다 차근차근 쌓을수록 빛나는 해예요.",
+      "ddi": "쥐띠",
+      "samjae": "삼재 아님",
+      "note": "예시 결과예요. 넣은 날짜로 내 결과가 나와요."
+    },
+    "result": {
+      "summaryTitle": "한 해 총평",
+      "ddiTitle": "내 띠와 삼재",
+      "ddiName": "{name}띠",
+      "basisBoth": "입춘·설 기준",
+      "basisIpchun": "입춘 기준",
+      "basisSeol": "설 기준",
+      "sameDdi": "입춘 기준과 설 기준 모두 {name}띠예요.",
+      "samjaeNone": "삼재 아님",
+      "samjaeOut": "날삼재",
+      "timeCheck": "입춘 날에 태어났다면 태어난 시각에 따라 띠가 달라질 수 있어요.",
+      "monthsTitle": "열두 달",
+      "month": "{month}월",
+      "monthsMore": "열두 달 모두 보기",
+      "monthsLess": "열두 달 접기",
+      "yearOnlyNote": "생년월일을 넣으면 토정비결로 한 해 총평과 열두 달도 볼 수 있어요.",
+      "yearOnlyButton": "생년월일로 다시 보기",
+      "yearOnlyDdi": "1~2월 초에 태어났다면 앞 해 띠일 수 있어요.",
+      "crossTitle": "내 개인 운세도 볼까요?",
+      "crossButton": "개인 운세 보러 가기"
+    },
+    "share": {
+      "title": "결과 보내기",
+      "kakao": "카카오톡으로 결과 보내기",
+      "webShare": "결과 보내기",
+      "copyPrimary": "결과 주소 복사하기",
+      "copy": "주소 복사하기",
+      "note": "공유 주소에는 생년월일이 들어가지 않아요.",
+      "copied": "주소를 복사했어요",
+      "copyFailed": "주소를 복사하지 못했어요. 아래 주소를 길게 눌러 복사해 주세요.",
+      "ready": "공유 창을 준비했어요"
+    },
+    "state": {
+      "loading": "운세를 펼치고 있어요",
+      "errorTitle": "결과를 펼치지 못했어요",
+      "errorBody": "주소가 잘못되었거나 잠시 문제가 생겼어요. 생년월일을 다시 넣어 볼까요?",
+      "errorButton": "다시 입력하기",
+      "offlineTitle": "인터넷 연결이 끊겼어요",
+      "offlineBody": "연결되면 다시 시도해 주세요. 넣은 생년월일은 이 기기에만 남아 있어요.",
+      "offlineButton": "다시 시도하기"
+    },
+    "og": {
+      "title": "2027 신년 운세",
+      "brand": "교차운세"
+    }
+  }
+}
