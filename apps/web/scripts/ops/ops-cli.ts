@@ -31,7 +31,7 @@ export interface OpsArgs {
 export type ParseOutcome<Value> = { ok: true; value: Value } | { ok: false; message: string };
 
 export interface OpsResult {
-  exitCode: 0 | 1 | 2;
+  exitCode: 0 | 1 | 2 | 3;
   lines: string[];
 }
 
