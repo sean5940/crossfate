@@ -2,7 +2,7 @@
  * 천체 위치 계산.
  *
  * 천체력 파일 없이 근사식으로 구한다. 별자리 한 칸이 30도이므로 태양은
- * 0.01도, 달은 0.3도 오차면 판정에 지장이 없다. 정밀 점성술이 목적이
+ * 0.01도, 달은 0.5도 안쪽 오차면 판정에 지장이 없다. 정밀 점성술이 목적이
  * 아니라 별자리와 상승궁을 가르는 것이 목적이다.
  */
 
@@ -30,21 +30,22 @@ export function sunLongitude(jd: number): number {
 /**
  * 달의 황경.
  *
- * 주요 항 몇 개만 쓴 근사식이라 오차가 0.3도까지 벌어진다. 별자리
- * 경계에서 하루 이틀 차이가 날 수 있고, 그 한계는 화면에서 밝힌다.
+ * 주요 항 몇 개만 쓴 근사식이라 1920~2030년에서 오차를 0.5도 안으로 본다.
+ * 별자리 경계에서 한 시간쯤 차이가 날 수 있고 그 한계는 화면에서 밝힌다.
  */
 export function moonLongitude(jd: number): number {
   const n = daysSinceJ2000(jd);
   const meanLon = 218.316 + 13.176396 * n;
   const meanAnomaly = (134.963 + 13.064993 * n) * DEG;
-  const argLat = (93.272 + 13.22935 * n) * DEG;
+  /** 달이 태양에서 떨어진 평균 이각. */
+  const elongation = (297.8502 + 12.190749 * n) * DEG;
   const sunAnomaly = (357.528 + 0.9856003 * n) * DEG;
 
   return normalizeDegrees(
     meanLon +
       6.289 * Math.sin(meanAnomaly) -
-      1.274 * Math.sin(meanAnomaly - 2 * argLat) +
-      0.658 * Math.sin(2 * argLat) -
+      1.274 * Math.sin(meanAnomaly - 2 * elongation) +
+      0.658 * Math.sin(2 * elongation) -
       0.186 * Math.sin(sunAnomaly),
   );
 }

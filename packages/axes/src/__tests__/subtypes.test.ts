@@ -19,8 +19,8 @@ function people(rows: Partial<Record<SubAxisId, number>>[]): Record<SubAxisId, n
   );
 }
 
-/** 604명 표본에서 한 명뿐이라 표 칸이 null 인 대유형 셋. */
-const UNDIVIDED = ["발산-축적-속전-심화-만기", "축적-순환-만전-심화-조기", "축적-축적-속전-심화-조기"];
+/** 604명 표본에서 한 명뿐이라 표 칸이 null 인 대유형 둘. */
+const UNDIVIDED = ["축적-축적-속전-심화-만기", "축적-축적-속전-심화-조기"];
 
 /** 표 칸이 null 이 아닌 유형 키와 규칙의 쌍이다. */
 const DIVIDED_ENTRIES: [string, SubtypeRule][] = Object.entries(SUBTYPE_SPEC).flatMap(([typeKey, rule]) =>
@@ -149,7 +149,7 @@ describe("subtypeOf", () => {
 });
 
 describe("isDividedType 와 subtypeCountOf", () => {
-  it("표 칸이 null 인 대유형 셋은 나눌 수 없고 세부형이 하나다", () => {
+  it("표 칸이 null 인 대유형 둘은 나눌 수 없고 세부형이 하나다", () => {
     for (const typeKey of UNDIVIDED) {
       expect(SUBTYPE_SPEC[typeKey], typeKey).toBeNull();
       expect(isDividedType(typeKey), typeKey).toBe(false);
@@ -157,16 +157,16 @@ describe("isDividedType 와 subtypeCountOf", () => {
     }
   });
 
-  it("나머지 대유형 29개는 나눌 수 있고 세부형이 둘이다", () => {
-    expect(DIVIDED_ENTRIES).toHaveLength(29);
+  it("나머지 대유형 30개는 나눌 수 있고 세부형이 둘이다", () => {
+    expect(DIVIDED_ENTRIES).toHaveLength(30);
     for (const [typeKey] of DIVIDED_ENTRIES) {
       expect(isDividedType(typeKey), typeKey).toBe(true);
       expect(subtypeCountOf(typeKey), typeKey).toBe(SUBTYPES_PER_TYPE);
     }
   });
 
-  it("세부형 수를 유형 키 32개에 걸쳐 더하면 61이다", () => {
-    expect(TYPE_KEYS.reduce((sum, typeKey) => sum + subtypeCountOf(typeKey), 0)).toBe(61);
+  it("세부형 수를 유형 키 32개에 걸쳐 더하면 62다", () => {
+    expect(TYPE_KEYS.reduce((sum, typeKey) => sum + subtypeCountOf(typeKey), 0)).toBe(62);
   });
 });
 
@@ -175,7 +175,7 @@ describe("SUBTYPE_SPEC", () => {
     expect(Object.keys(SUBTYPE_SPEC).sort()).toEqual([...TYPE_KEYS].sort());
   });
 
-  it("표 칸이 null 인 유형 키는 604명 표본에서 한 명뿐인 대유형 셋이다", () => {
+  it("표 칸이 null 인 유형 키는 604명 표본에서 한 명뿐인 대유형 둘이다", () => {
     const nulls = Object.entries(SUBTYPE_SPEC)
       .filter(([, rule]) => rule === null)
       .map(([typeKey]) => typeKey);

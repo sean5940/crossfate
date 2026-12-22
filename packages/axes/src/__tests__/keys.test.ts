@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { AXES } from "../definitions";
-import { SUB_AXIS_IDS, TYPE_KEYS, typeKeyOf } from "../keys";
+import { SUB_AXIS_IDS, TYPE_KEYS, domainAverage, typeKeyOf } from "../keys";
 import type { AxisId, AxisVerdict } from "../types";
 
 /** 소축마다 평균을 정해 만든 verdict 목록. 정하지 않은 축의 평균은 0 이다. */
@@ -82,8 +82,19 @@ describe("typeKeyOf", () => {
     expect(typeKeyOf(verdictsWith({ E1: 1, E2: -1 }))).toBe("발산-순환-속전-확장-만기");
   });
 
-  it("시기 영역은 E2 와 E3 의 판정 값도 평균에 넣는다", () => {
-    expect(typeKeyOf(verdictsWith({ E2: -1.5, E3: -1.5 }))).toBe("발산-순환-속전-확장-조기");
+  it("시기 영역은 E2 의 부호를 뒤집어 늦은 쪽에 맞춘 뒤 평균을 낸다", () => {
+    expect(typeKeyOf(verdictsWith({ E2: 1.5 }))).toBe("발산-순환-속전-확장-조기");
+    expect(typeKeyOf(verdictsWith({ E2: -1.5 }))).toBe("발산-순환-속전-확장-만기");
+    expect(typeKeyOf(verdictsWith({ E1: 0.3, E2: 0.9, E3: 0.3 }))).toBe("발산-순환-속전-확장-조기");
+    expect(typeKeyOf(verdictsWith({ E2: -1.5, E3: -1.5 }))).toBe("발산-순환-속전-확장-만기");
+  });
+
+  it("시기 영역 평균은 맞춘 값이고 다른 영역은 원값의 평균이다", () => {
+    const verdicts = verdictsWith({ D1: 0.6, E1: 0.3, E2: 0.9, E3: 0.3 });
+    const d = AXES.filter((axis) => axis.domain === "D").length;
+    expect(domainAverage(verdicts, "E")).toBeCloseTo(-0.1, 12);
+    expect(domainAverage(verdicts, "D")).toBeCloseTo(0.6 / d, 12);
+    expect(domainAverage([], "E")).toBe(0);
   });
 
   it("어떤 영역 평균 조합도 유형 키 서른두 개 안에 든다", () => {

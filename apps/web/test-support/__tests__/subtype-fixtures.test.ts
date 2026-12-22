@@ -14,16 +14,17 @@ import {
   TYPE_PAGE_SECTIONS,
   type SubtypeRegressionBase,
 } from "../subtype-regression";
-import { SUBTYPE_REGRESSION_PAIRS, subtypeKindFixtures } from "../subtype-sample";
+import { SUBTYPE_REGRESSION_PAIRS } from "../subtype-sample";
+import { syntheticSample604 } from "../timing-sample";
 
-// 갈래를 붙이려고 픽스처 결과 읽기를 만든다. 병렬 부하에서 기본 한도를 넘길 수 있어 시험과 훅 한도를 함께 올린다.
+// 기준 파일과 판정 셈이 커서 병렬 부하에서 기본 한도를 넘길 수 있어 시험과 훅 한도를 함께 올린다.
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const REPO_ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
-/** 기준 파일을 뽑은 커밋. 이 증분 TASK-0a 가 epic root 의 `337c2cf9` 에서 다시 뽑았다. */
-const BASE_COMMIT = "337c2cf950f42954e3fd8a2714425a2984e5fd05";
-/** 옛 결과 덤프는 다시 뽑지 않아 앞 증분의 커밋을 그대로 담는다. */
-const LEGACY_BASE_COMMIT = "e5642f19b8542d51782f4f6e2f53b55c8b6a25f1";
+/** 기준 파일을 뽑은 커밋. 판정 계산을 고친 뒤의 `08fcbe43` 에서 다시 뽑았다. */
+const BASE_COMMIT = "08fcbe43c4cf6a8c23a4e0dd8f202fdc444f51bd";
+/** 옛 결과 덤프를 뽑은 커밋. 기준 파일과 함께 다시 뽑아 같은 커밋을 담는다. */
+const LEGACY_BASE_COMMIT = BASE_COMMIT;
 const LOCALES = ["en", "ko"];
 
 interface LegacyDump {
@@ -130,10 +131,12 @@ describe("바꾸기 전 기준 파일", () => {
     }
   });
 
-  it("개인 칸의 id 집합이 갈래 픽스처의 id 집합과 같고 칸마다 ko·en 이 있다", async () => {
-    const fixtureIds = (await subtypeKindFixtures()).map((fixture) => fixture.id).sort();
+  // 기준은 기준 커밋의 판정에서 고른 사람을 담는다. 그 뒤 판정이 바뀌면 사람이 달라지므로 표본에 있는 사람인지만 본다.
+  it("개인 칸의 id 가 모두 합성 표본의 사람이고 칸마다 ko·en 이 있다", () => {
+    const sampleIds = new Set(syntheticSample604().map((person) => person.id));
 
-    expect(Object.keys(base.personal).sort()).toEqual(fixtureIds);
+    expect(Object.keys(base.personal).length).toBeGreaterThanOrEqual(TYPE_KEYS.length);
+    expect(Object.keys(base.personal).filter((id) => !sampleIds.has(id))).toEqual([]);
     for (const [id, byLocale] of Object.entries(base.personal)) expect(Object.keys(byLocale).sort(), id).toEqual(LOCALES);
   });
 
@@ -170,9 +173,10 @@ describe("바꾸기 전 옛 결과 덤프", () => {
     expect(dump.referenceTime).toBe(REGRESSION_REFERENCE_TEXT);
   });
 
-  it("행은 유형 키 수만큼이고 행마다 픽스처 id 가 서로 다르며 대유형을 하나씩 덮는다", () => {
+  // 덤프의 사람은 기준 커밋의 판정에서 대유형마다 하나씩 골랐다. 그 뒤 유형은 달라질 수 있어 유형 키 안에 드는지만 본다.
+  it("행은 유형 키 수만큼이고 행마다 픽스처 id 가 서로 다르며 지금 판정도 유형 키를 낸다", () => {
     expect(dump.rows).toHaveLength(TYPE_KEYS.length);
     expect(new Set(dump.rows.map((row) => row.inputId)).size).toBe(dump.rows.length);
-    expect(new Set(dump.rows.map((row) => computeAxes(row.input).typeKey))).toEqual(new Set(TYPE_KEYS));
+    for (const row of dump.rows) expect(TYPE_KEYS, row.inputId).toContain(computeAxes(row.input).typeKey);
   });
 });

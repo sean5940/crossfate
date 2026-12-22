@@ -31,7 +31,14 @@ export {
   type StageReading,
   type LifeStage,
 } from "./saju/index";
-export { computeThai, type ThaiRaw, type TaksaPlacement } from "./thai/index";
+export {
+  computeThai,
+  thaiDayKeyOf,
+  THAI_DAY_START_HOUR,
+  type ThaiRaw,
+  type TaksaPlacement,
+} from "./thai/index";
+export { sunLongitude, moonLongitude, ascendant } from "./western/astro";
 export { computeWestern, SIGNS, type WesternRaw, type Sign } from "./western/index";
 export {
   computeNumerology,
@@ -43,6 +50,7 @@ export {
   type NumberTraits,
 } from "./numerology/index";
 
+export { STEMS, BRANCHES, BRANCH_MAIN_STEM, branchTenGod } from "./saju/ganzhi";
 export type {
   Element,
   Polarity,
