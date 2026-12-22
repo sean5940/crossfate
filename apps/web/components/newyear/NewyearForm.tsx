@@ -111,12 +111,12 @@ export function NewyearForm({
         >
           {label}
         </label>
+        {/* name 을 달지 않는다. 스크립트가 붙기 전에 누르면 브라우저가 폼을 GET 으로 보내 생년월일이 주소에 실린다. */}
         <input
           ref={(element) => {
             inputs.current[name] = element;
           }}
           id={`${id}-${name}`}
-          name={name}
           type="text"
           inputMode="numeric"
           autoComplete="off"

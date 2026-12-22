@@ -59,13 +59,13 @@ export function NewyearNav({ locale }: { locale: NewyearLocale }) {
       </div>
       <ul className="flex h-20 items-stretch min-[840px]:h-auto min-[840px]:flex-col min-[840px]:gap-1 min-[840px]:px-3">
         {navItems(locale).map(({ key, href }) => {
+          // 시안의 선택 모양이다. 신년 화면은 다섯 곳 어디도 아니라서 현재 쪽이라고 알리지는 않는다.
           const active = key === "home";
           return (
             <li key={key} className="min-w-0 flex-1 min-[840px]:flex-none">
               <Link
                 href={href}
                 prefetch={false}
-                aria-current={active ? "true" : undefined}
                 className={
                   `${KR_CAPTION} relative isolate flex h-full flex-col items-center justify-center gap-1 text-center ` +
                   "min-[840px]:h-12 min-[840px]:flex-row min-[840px]:justify-start min-[840px]:gap-3 min-[840px]:px-4 " +

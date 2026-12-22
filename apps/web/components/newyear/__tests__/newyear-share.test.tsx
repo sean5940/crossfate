@@ -85,6 +85,7 @@ describe("주 버튼의 길", () => {
     await screen.press("share_kakao");
     expect(send).toHaveBeenCalledTimes(1);
     expect(shared()).toEqual([{ kind: "tojeong", method: "kakao", lang: "ko" }]);
+    expect(screen.status()).toBe(share.ready);
   });
 
   it("카카오가 던지면 공유 창으로 가고 그것도 막히면 주소를 복사한다", async () => {
@@ -101,8 +102,11 @@ describe("주 버튼의 길", () => {
     expect(shared()).toEqual([{ kind: "tojeong", method: "copy", lang: "ko" }]);
   });
 
-  it("공유 창을 닫으면 아무 일도 하지 않는다", async () => {
-    device("share", vi.fn().mockRejectedValue(new DOMException("닫음", "AbortError")));
+  it.each([
+    ["공유 창을 닫으면", "AbortError"],
+    ["공유 창이 열린 동안 또 누르면", "InvalidStateError"],
+  ])("%s 아무 일도 하지 않는다", async (_name, errorName) => {
+    device("share", vi.fn().mockRejectedValue(new DOMException("닫음", errorName)));
     const writeText = clipboard();
     const screen = await open();
     expect(screen.main().dataset.shareMethod).toBe("web_share");

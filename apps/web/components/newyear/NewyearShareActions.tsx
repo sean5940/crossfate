@@ -22,7 +22,7 @@ const LABEL_KEYS = { kakao: "kakao", web_share: "webShare", copy: "copyPrimary" 
 const noSubscription = () => () => {};
 const hasWebShareNow = () => typeof navigator.share === "function";
 
-type Notice = "none" | "copied" | "copy_failed";
+type Notice = "none" | "ready" | "copied" | "copy_failed";
 
 /** 공유 버튼 두 개다(ADR-0077 6절). 첫 그리기는 서버와 같은 「주소 복사」 이고 그린 뒤에 기기 기능을 본다. */
 export function NewyearShareActions({
@@ -66,8 +66,9 @@ export function NewyearShareActions({
     try {
       await navigator.share({ title, url: shareUrl });
     } catch (error) {
-      // DOMException 이 Error 를 잇지 않는 환경도 있어 이름만 본다.
-      if ((error as { name?: unknown } | null)?.name === "AbortError") return;
+      // DOMException 이 Error 를 잇지 않는 환경도 있어 이름만 본다. InvalidStateError 는 이미 창이 열려 있다는 뜻이다.
+      const name = (error as { name?: unknown } | null)?.name;
+      if (name === "AbortError" || name === "InvalidStateError") return;
       return copyUrl();
     }
     track("web_share");
@@ -76,6 +77,7 @@ export function NewyearShareActions({
   const onPrimary = () => {
     setNotice("none");
     if (method === "kakao" && sendKakaoShare(kakaoShareArgs({ url: shareUrl, title, imageUrl }))) {
+      setNotice("ready");
       track("kakao");
       return;
     }
@@ -105,6 +107,7 @@ export function NewyearShareActions({
           {share.copy}
         </button>
         <div role="status" className={KR_LABEL}>
+          {notice === "ready" ? <p>{share.ready}</p> : null}
           {notice === "copied" ? (
             <p className="flex items-center gap-1.5">
               <KrIcon name="check" size={20} />

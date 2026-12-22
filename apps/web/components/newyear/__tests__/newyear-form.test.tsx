@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { submitNewyearInput } from "@/app/[locale]/newyear/actions";
 import { NewyearForm } from "@/components/newyear/NewyearForm";
 import { newyearCopy } from "@/components/newyear/newyear-copy";
+import { NewyearMyResult } from "@/components/newyear/NewyearMyResult";
 import { NEWYEAR_INPUT_STORAGE_KEY } from "@/server/newyear/constants";
 
 const push = vi.hoisted(() => vi.fn());
@@ -84,6 +85,29 @@ describe("입력 오류", () => {
     await screen.send();
     expect(screen.alert()).toBeNull();
     expect(push).toHaveBeenCalledExactlyOnceWith("/newyear/me");
+  });
+});
+
+describe("스크립트가 붙기 전의 제출", () => {
+  it("브라우저가 폼을 직접 보내도 주소에 실릴 생년월일 칸이 없다", () => {
+    const screen = open();
+    screen.fill({ year: "1984", month: "3", day: "15" });
+    const sent = [...new FormData(screen.container.querySelector("form")!).values()];
+    for (const value of ["1984", "3", "15"]) expect(sent).not.toContain(value);
+  });
+});
+
+describe("내 결과를 받지 못할 때", () => {
+  it.each([
+    ["연결이 끊기면", new TypeError("Failed to fetch"), "offline"],
+    ["서버가 실패하면", new Error("Internal Server Error"), "error"],
+  ])("%s 그 까닭에 맞는 화면을 보인다", async (_name, failure, state) => {
+    window.sessionStorage.setItem(NEWYEAR_INPUT_STORAGE_KEY, JSON.stringify({ mode: "year", year: "1984" }));
+    const { container } = render(
+      <NewyearMyResult locale="ko" kakaoKey={null} submit={() => Promise.reject(failure)} />,
+    );
+    await act(async () => undefined);
+    expect(container.querySelector("[data-newyear-state]")?.getAttribute("data-newyear-state")).toBe(state);
   });
 });
 

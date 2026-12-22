@@ -102,7 +102,7 @@ export function LottieWait({ startAfterMs = 1000 }: { startAfterMs?: number }) {
   );
 }
 
-/** 조각 열두 개의 색이다. 이웃끼리 겹치지 않게 놓는다. */
+/** 조각들의 자리와 색이다. 이웃끼리 겹치지 않게 놓는다. */
 const PIECES = [
   { x: 0, y: 0, w: 70, h: 52, fill: "var(--kr-yeonchija)" },
   { x: 72, y: 0, w: 96, h: 34, fill: "var(--kr-yeonjjok)" },

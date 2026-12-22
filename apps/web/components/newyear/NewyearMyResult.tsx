@@ -49,8 +49,9 @@ async function loadResult(locale: NewyearLocale, submit: Submit): Promise<Loaded
   try {
     const result = await submit(locale, input);
     return result.ok ? { state: "default", view: result.view, input } : { state: "error" };
-  } catch {
-    return { state: "offline" };
+  } catch (error) {
+    // 브라우저는 연결이 끊긴 fetch 를 TypeError 로 거절한다. 서버가 실패한 응답은 다른 오류로 온다.
+    return { state: !navigator.onLine || error instanceof TypeError ? "offline" : "error" };
   }
 }
 
