@@ -53,6 +53,8 @@ base 는 `32f21068d500a5777ba00512c0182f66805623e3` 다. 따로 적지 않은 �
 - 인수 시험 전체는 리뷰 고침 뒤 코드로 두 번 더 돌렸다. 두 번 모두 2115건 중 90건이 red 다. base 에도 있는 red 를 뺀 나머지는 N절에 적었다.
 - `cf:build` 와 V7 은 리뷰 고침 전 빌드로 봤다. 그 뒤 오류 로그 두 줄과 건강 문구 한 줄이 바뀌었다.
 
+- 결정 기록 (2026-12-22, 하네스): `integration_test/acceptance/ko-omikuji-2026-11/support/constants.ts`, `test/acceptance/omikuji-draw-i3/task2-result-server.test.ts`, `test/acceptance/omikuji-draw-i4/task1-result-server.test.ts`, `test/acceptance/omikuji-draw-i4/task3-events.test.tsx`, `test/acceptance/epic-20261119-i3/tc-008-calm-controls.test.tsx`, `test/acceptance/epic-20261220/support/kit.ts`, `test/acceptance/seo-geo-aeo`, `test/acceptance/fortune-calendar/__golden__/match-m-fc-x.closed.html` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-3(PR #1044)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-3 -->
+
 ## N. Notes
 
 ### 낡은 앞 에픽 인수 시험
