@@ -59,6 +59,8 @@ ADR 과 다르거나 ADR 이 정하지 않아 고른 것:
 - V5 는 `cf:build` 가 성공했다. 재생기 문자열이 든 청크 셋은 `.next/server/app/[locale]` 에서 `newyear/me` 매니페스트에만 나온다.
 - V6 은 이 PR 이 더한 파일에서 위반 0건이다. 명령 자체는 기존 파일 7줄 때문에 종료 코드 1 이다.
 
+- 결정 기록 (2026-12-22, 하네스): `test/acceptance/newyear-screens/result.test.tsx` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-4(PR #1065)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-4 -->
+
 ## N. Notes
 
 - TC-newyear-screens-011 탐침 1: QA 가 시험을 고치기 전(`9f84e0d8`)에 돌리면 440줄에서 `ERR_INVALID_URL_SCHEME` 이 난다. `fetchNewyearPageForTest` 는 파일을 읽어 node 환경에서만 돈다.
