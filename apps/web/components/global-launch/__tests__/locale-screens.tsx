@@ -4,8 +4,8 @@
  *
  * 열세 화면을 운영 route 가 지금 렌더하는 페이지 컴포넌트 그대로 그려서 돌려준다.
  * `SaleContext` 를 페이지에 넘기는 자리는 비워 두었다. 구현 task 가 채운다.
- * `entryResponseForTest` 는 지금 Worker 진입점(`worker.ts`)의 막는 나라 판정만 돌리고 나머지는 `'pass'` 다.
- * `worker.ts` 는 빌드 때 생기는 `.open-next/worker.js` 를 import 해서 시험에서 못 불러오므로 판정 함수(`lib/geo/blocked`)만 따로 쓴다.
+ * `entryResponseForTest` 는 Worker 진입점(`worker.ts`)이 쓰는 판정(`lib/geo/entry-gate`)을 돌리고 Next 로 넘기는 요청은 `'pass'` 다.
+ * `worker.ts` 는 빌드 때 생기는 `.open-next/worker.js` 를 import 해서 시험에서 못 불러오므로 판정 함수만 따로 쓴다.
  *
  * 시험 도움 모듈이라 운영 코드가 불러서는 안 된다.
  * 부르는 시험은 `next/headers`·`next/navigation`(페이지와 결제 폼이 쓴다)과
@@ -26,7 +26,7 @@ import { invitePageElement, matchPageElement, resultPageElement } from "@/compon
 import { checkoutScreenElement } from "@/components/open-step/__tests__/premium-screens";
 import { localePath, type AppLocale } from "@/i18n/config";
 import { submitMatch, submitReading } from "@/lib/birth-submit";
-import { decideEntry } from "@/lib/geo/entry-gate";
+import { decideEntry, withLocaleOutcome, type EntryDecision } from "@/lib/geo/entry-gate";
 
 export type GlobalLaunchPage =
   | "home"
@@ -174,36 +174,53 @@ export interface EntryRequestInput {
   acceptLanguage?: string | null;
   cfCountry?: string | null;
   globalLaunch?: boolean;
-  // 아래 네 칸은 ADR-0074 6절이 더한 자리다. 아직 받기만 하고 응답에 쓰지 않는다.
+  /** 요청의 `Cookie` 헤더 값이다. */
   cookie?: string | null;
+  /** `ENABLED_LOCALES` 값이다. 안 주면 `ko,en` 이다. */
   enabledLocales?: string;
+  /** 고른 언어 쿠키를 무시하게 한다. 무시 신호를 보는 시험만 켠다. */
   ignorePref?: boolean;
+  /** 요청 종류를 가르는 헤더다. 안 주면 브라우저가 주소를 새로 열 때의 헤더를 붙인다. */
   headers?: Record<string, string>;
+}
+
+/** 브라우저가 주소를 새로 열 때 붙이는 헤더다. */
+const DOCUMENT_HEADERS: Readonly<Record<string, string>> = {
+  "Sec-Fetch-Dest": "document",
+  "Sec-Fetch-Mode": "navigate",
+  Accept: "text/html",
+};
+
+/** 시험 입력을 요청으로 바꿔 운영 진입점과 같은 판정 함수를 부른다. */
+function decideForTest(input: EntryRequestInput): EntryDecision {
+  const headers = new Headers(input.headers ?? DOCUMENT_HEADERS);
+  if (typeof input.acceptLanguage === "string") headers.set("accept-language", input.acceptLanguage);
+  if (typeof input.cookie === "string") headers.set("cookie", input.cookie);
+  const env = {
+    ENABLED_LOCALES: input.enabledLocales ?? "ko,en",
+    ...((input.globalLaunch ?? true) && { GLOBAL_LAUNCH: "on" }),
+  };
+  const request = new Request(`https://example.test${input.url}`, { headers });
+  return decideEntry(request, input.cfCountry ?? undefined, env, { ignorePref: input.ignorePref });
 }
 
 export async function entryResponseForTest(input: EntryRequestInput): Promise<Response | "pass"> {
-  const headers = new Headers();
-  if (input.acceptLanguage !== undefined && input.acceptLanguage !== null) {
-    headers.set("accept-language", input.acceptLanguage);
-  }
-  const request = new Request(`https://example.test${input.url}`, { headers });
-  const env = (input.globalLaunch ?? true) ? { ENABLED_LOCALES: "ko,en", GLOBAL_LAUNCH: "on" } : { ENABLED_LOCALES: "ko,en" };
-  const decision = decideEntry(request, input.cfCountry ?? undefined, env);
+  const decision = decideForTest(input);
   return decision.kind === "respond" ? decision.response : "pass";
 }
 
-/** 진입점 전체를 지나 Next 페이지까지 그린 응답이다(ADR-0074 6절). 지금은 스텁이라 늘 빈 HTML 이다. */
-export async function localeRouteResponseForTest(input: {
-  url: string;
-  acceptLanguage?: string | null;
-  cookie?: string | null;
-  enabledLocales?: string;
-  globalLaunch?: boolean;
-  ignorePref?: boolean;
-  headers?: Record<string, string>;
-}): Promise<Response> {
-  void input;
-  return new Response("", { status: 200, headers: { "content-type": "text/html" } });
+/**
+ * 진입점 전체를 지나 Next 페이지까지 그린 응답이다(ADR-0074 6절).
+ * 판정은 이 프로세스에서 하고 넘긴 요청의 화면은 시험용 개발 서버에서 받는다.
+ */
+export async function localeRouteResponseForTest(input: Omit<EntryRequestInput, "cfCountry">): Promise<Response> {
+  const decision = decideForTest(input);
+  if (decision.kind === "respond") return decision.response;
+  // 서버를 띄우는 모듈이라 화면만 그리는 시험이 불러오지 않게 여기서 읽는다.
+  const { resultAppServer } = await import("@/test-support/result-app-server");
+  const { baseUrl } = await resultAppServer();
+  const page = await fetch(new URL(input.url, baseUrl), { headers: decision.request.headers, redirect: "manual" });
+  return withLocaleOutcome(page, decision);
 }
 
 /** Next 라우터가 링크를 미리 받을 때 붙이는 헤더다. */

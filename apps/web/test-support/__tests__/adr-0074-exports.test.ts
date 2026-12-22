@@ -1,6 +1,6 @@
 /**
  * ADR-0074 6절이 정한 새 공개 이름이 모두 있는지 확인한다(앞 증분의 `adr-0069-exports.test.ts` 를 본떴다).
- * ADR 이 값을 정한 상수는 그 값과 같은지 본다. 스텁이 시험을 거짓으로 통과시키지 않는지도 셋을 골라 본다.
+ * ADR 이 값을 정한 상수는 그 값과 같은지 본다. 아직 스텁인 표현 자료가 시험을 거짓으로 통과시키지 않는지도 본다.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -376,34 +376,7 @@ describe("ADR-0074 상수의 값", () => {
 
 /** 몸통을 채우는 뒤 작업이 이 묶음을 지운다. */
 describe("스텁은 인수 시험을 거짓으로 통과시키지 않는다", () => {
-  it("쿠키·켤 언어·헤더 칸을 줘도 응답이 지금과 같다", async () => {
-    const base = await entryResponseForTest({ url: "/", acceptLanguage: "en" });
-    const extended = await entryResponseForTest({
-      url: "/",
-      acceptLanguage: "en",
-      cookie: "cf_locale=ko",
-      enabledLocales: "ko,en,ja",
-      ignorePref: true,
-      headers: { ...NEXT_PREFETCH_HEADERS },
-    });
-    if (base === "pass" || extended === "pass") throw new Error("영어 브라우저의 첫 주소는 넘김 응답이어야 한다");
-    expect(extended.status).toBe(base.status);
-    expect([...extended.headers]).toEqual([...base.headers]);
-  });
-
-  it("언어 진입 응답 본문에 hreflang 이 없다", async () => {
-    const response = await localeRouteResponseForTest({ url: "/ko" });
-    expect((await response.text()).match(/hreflang/gi) ?? []).toHaveLength(0);
-  });
-
   it("출처 목록이 비어 있다", () => {
     expect(collectExpressionSources()).toEqual([]);
-  });
-
-  it("화면 안 언어 이동이 쿠키도 신호도 내지 않는다", () => {
-    expect(clientLocaleTransition({ prevPath: "/en", nextPath: "/ko", cookieValue: "en", open: ["ko", "en"] })).toEqual({
-      writeCookie: null,
-      signal: null,
-    });
   });
 });

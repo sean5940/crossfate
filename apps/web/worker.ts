@@ -16,7 +16,7 @@ import { default as handler } from "./.open-next/worker.js";
 
 import { d1Store, type D1Database } from "./lib/db/d1";
 import { purgeExpired } from "./lib/db/retention";
-import { decideEntryWithRelay, type EntryGateEnv } from "./lib/geo/entry-gate";
+import { decideEntryWithRelay, withLocaleOutcome, type EntryGateEnv } from "./lib/geo/entry-gate";
 import { noindexOffProduction } from "./lib/hostPolicy";
 import { type LandingSink, withLanding } from "./server/landing/landing-fetch";
 
@@ -29,11 +29,12 @@ const fetchWithLanding = withLanding<WorkerEnv>((request, env, ctx) => handler.f
 
 const worker = {
   async fetch(request: CfRequest, env: WorkerEnv, ctx: WorkerCtx) {
-    // 막는 나라 -> 나라 헤더 -> 첫 진입 이동 순서는 entry-gate 가 정한다. 서버 액션 redirect 뒤 Next 의 내부 요청은
+    // 막는 나라 -> 나라 헤더 -> 언어 판정 순서는 entry-gate 가 정한다. 서버 액션 redirect 뒤 Next 의 내부 요청은
     // 서명된 나라 머리로 처음 요청과 같은 나라를 쓴다(access-country-relay.ts).
     const decision = await decideEntryWithRelay(request, request.cf?.country, env);
-    const response =
+    const answered =
       decision.kind === "respond" ? decision.response : await fetchWithLanding(decision.request, env, ctx);
+    const response = withLocaleOutcome(answered, decision);
     // 개발 서버와 버전 미리보기 주소는 검색에 잡히지 않게 한다.
     return noindexOffProduction(request.url, response);
   },
