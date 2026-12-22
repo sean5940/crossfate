@@ -77,10 +77,17 @@ export const SELECTION_REFERENCE_TIME: Date = new Date("2026-09-06T12:00:00+09:0
 /** 골든은 `ENABLED_LOCALES` 가 아니라 이 두 로캘로 뽑는다. 이 main 에서 en 은 꺼져 있다. */
 export const SELECTION_LOCALES: readonly AppLocale[] = ["ko", "en"];
 
+/**
+ * 골든 파일은 키를 이름순으로 쓴다. 덤프도 같은 순서로 내야 `JSON.stringify` 로 견주는 시험이 값이 같을 때 통과한다.
+ */
+function sortedByKey<T extends object>(value: T): T {
+  return Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) as T;
+}
+
 function section(sectionId: string, sentences: readonly ReadingSentence[]) {
   return {
     sectionId,
-    sources: sentences.map((s) => s.source),
+    sources: sentences.map((s) => sortedByKey(s.source)),
     texts: sentences.map((s) => s.text),
   };
 }
@@ -93,7 +100,7 @@ export function dumpSelection(
   const { reading, type32, scores, crossVerdicts } = buildReadingBundle(input, locale, referenceTime);
   return Promise.resolve({
     type32,
-    scores,
+    scores: sortedByKey(scores),
     crossVerdicts,
     sections: [
       section("year_fortune", reading.yearFortune),
