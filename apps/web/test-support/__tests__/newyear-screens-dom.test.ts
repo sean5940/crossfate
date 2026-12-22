@@ -113,9 +113,9 @@ describe("jsdom 에서 도는 나머지", () => {
     expect(newyearKitSlotsForTest('<i data-kit-slot=""><img src="/b.webp" alt=""></i>')).toHaveLength(1);
   });
 
-  it("글꼴 불러오기는 vitest 에서 Next 변환 없이 던진다", async () => {
+  it("글꼴 불러오기는 vitest 에서 Next 변환 없이도 빈 글꼴 객체를 낸다", async () => {
     vi.resetModules();
     const { default: localFont } = await import("next/font/local");
-    expect(() => localFont({ src: "./none.woff2" })).toThrow();
+    expect(localFont({ src: "./none.woff2" })).toEqual({ className: "", variable: "", style: { fontFamily: "" } });
   });
 });
