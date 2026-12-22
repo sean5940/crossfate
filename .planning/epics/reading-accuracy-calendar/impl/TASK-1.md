@@ -30,6 +30,7 @@ superseded-by: null
 | 렌더 스냅숏 세 건이 어긋난다. 갱신 실행은 권한에 막혔다 | TASK-2 | 스냅숏을 다시 뽑고 바뀐 자리가 안내와 계산값뿐인지 본다 |
 | 바뀐 계산값에 묶인 앞 에픽 시험 세 건이 실패한다 | TASK-2 | 아래 V6 표의 기대값을 고친다 |
 | 23시대 시주 천간 규칙(`next_day`) | 상류 답 | `same_day` 로 오면 CR 로 상수와 문구를 바꾼다 |
+| 입력 화면의 출생지 기본값이 서울이다. 사용자가 고치지 않으면 서울 경도로 32분을 당긴다. 도시 목록이 뜨기 전에 내면 빈 출생지가 되어 당기지 않는다 | 리뷰어 | 입력 화면은 이 task 범위 밖이다. 기본값을 바꿀지 정한다 |
 | `aic-ui-lint` 가 5건을 낸다. 모두 이 변경이 건드리지 않은 파일이다 | 리뷰어 | 이 PR 밖의 일로 둘지 정한다 |
 
 고른 갈래:
@@ -40,7 +41,7 @@ superseded-by: null
 - 기둥 골든: 세 행의 시주를 병자에서 무자로 고쳤다. `new-year-1990-minus`·`zi-1990-0515-2300`·`zi-1990-0515-2359` 다. 뺀 행은 없고 45행 그대로다.
 - 만세력 `rules` 글: 안내 줄에서 만들지 않고 글을 직접 고쳤다.
 - 출생지 없는 단위 시험: 「빈 출생지」로 판정된다. 기대값이 바뀐 시험은 입력에 출생지를 넣거나 기대값을 고쳤다.
-- 대운과 나이: 날짜 기준은 `termClockWith` 의 시계를 쓴다.
+- 대운과 나이: 대운 날수는 `termClockWith` 의 시계로 센다. 나이는 태어난 곳의 달력 연도로 센다. 절기 시계로 세면 1954~1960년 12월 31일 밤 11시 30분 이후 출생이 한 살 적게 나온다.
 - 해외 출생지: 23시 규칙까지 바꾸기 전 계산 그대로다.
 - 시각을 모르는 결과의 글: brief 와 시험이 달라 시험이 요구하는 글에 규칙 문장을 합쳤다.
 - 안내 자리: `afterSections` 에 두면 반응 목록과 시기 블록이 사라져 `pageEnd` 에 두었다.
@@ -51,11 +52,11 @@ superseded-by: null
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 엔진 | V1 충족 · 이 에픽 인수 시험 17건 통과<br>V5 충족 · 입력 파일 diff 가 비었다 | 재빌드함 | 구현 전 인수 시험 001·003·004·006 이 실패했다 | 테스트: `packages/engines/src/time/__tests__/clock.test.ts`, `packages/engines/src/__tests__/pillars.test.ts`, `packages/engines/src/__tests__/birthplace.test.ts`, `packages/engines/src/__tests__/zi-hour-rule.test.ts`, `packages/engines/src/manse/__tests__/new-paths.test.ts` |
+| 1 엔진 | V1 충족 · 이 에픽 인수 시험 17건 통과<br>V5 충족 · 입력 파일 diff 가 비었다 | 재빌드함 | 구현 전 인수 시험 001·003·004·006 이 실패했다 | 테스트: `packages/engines/src/time/__tests__/clock.test.ts`, `packages/engines/src/__tests__/pillars.test.ts`, `packages/engines/src/__tests__/birthplace.test.ts`, `packages/engines/src/__tests__/timing-raw.test.ts`, `packages/engines/src/__tests__/zi-hour-rule.test.ts`, `packages/engines/src/manse/__tests__/new-paths.test.ts` |
 | 2 재생성·보고 | V3 충족 · `--check` 종료 0, 보고 두 벌이 같다<br>V4 충족 · 운영 경로에서 부르는 곳이 없다 | 재빌드함 | 구현 전 인수 시험 011·012 가 실패했다 | 테스트: `packages/axes/src/__tests__/subtypes.test.ts`, `apps/web/server/result-view/__tests__/subtypes.test.ts`, `apps/web/test-support/__tests__/subtype-fixtures.test.ts`, `apps/web/test-support/__tests__/reading-calendar-exports.test.ts`, `apps/web/test-support/__tests__/reading-accuracy-exports.test.ts`, `apps/web/test-support/__tests__/adr-0033-exports.test.ts` |
 | 3 안내 화면·문구 | V7 미충족 · 5건이 나온다. 모두 base 와 같은 파일이고 새 파일은 0건이다 | 재빌드함 | 구현 전 인수 시험 009 가 실패했다 | 테스트: `packages/narrate/src/__tests__/narrate.test.ts` |
 
-V2: 게이트 네 명령이 green 이다. 묶음 모드의 게이트는 관련 시험만 돌리고 빌드를 뺀다. 빌드와 `apps/web` 전체 단위 시험은 따로 돌려 통과했다. `packages` 전체 단위 시험은 실행이 권한에 막혔다. 패키지에서는 게이트가 고른 관련 시험만 돌았고 전체는 CI 가 확인한다.
+V2: 게이트 네 명령이 green 이다. 묶음 모드의 게이트는 관련 시험만 돌리고 빌드를 뺀다. 빌드와 `apps/web` 전체 단위 시험은 따로 돌려 통과했다. `packages` 전체를 한 번에 돌리는 명령은 권한에 막혔다. 리뷰에서 고친 `packages/engines` 와 `packages/narrate` 는 폴더를 지정해 돌렸고 437건이 통과했다. `packages/axes` 와 `packages/match` 는 게이트가 고른 관련 시험만 돌았고 전체는 CI 가 확인한다.
 
 ### V6 앞 에픽 인수 시험 비교
 
@@ -84,6 +85,9 @@ TC-epic-20261116-004·TC-epic-20261116-i2-006·TC-epic-20261116-i3-003 은 시�
   - `READING_REGEN_BRANCHES sample=1200 all=1.0000/0.0742 thai_source=1.0000/0.0000 lunar_ut=0.0000/0.0000 clock_history=0.0125/0.0033 longitude=0.1567/0.0675 late_zi_rule=0.0292/0.0100`
   - 갈래별 비율의 합은 전체와 다르다. 두 갈래가 같은 사람의 유형을 함께 바꿀 수 있다.
   - 전체 비율은 옛 결과 덤프와 같다고 확인한 보정 없는 계산으로 셌다. 덤프의 세부형 문장 코드는 대유형 자리로 되돌려 견줬다.
+  - `thai_source` 와 전체의 첫 비율이 1.0000 인 것은 지문 때문이다. 지문에는 태국 여덟 요일 모두의 피할 색이 들어간다. 모든 사람의 화면이 바뀐다는 뜻이 아니다.
+  - `lunar_ut` 가 0 인 것은 출생 계산이 음력 변환을 부르지 않기 때문이다.
+- 리뷰에서 고친 것: 대운 나이, 자정 안내를 사주로 한정한 글, 23시대 안내를 옮긴 시각 기준으로 바꾼 글, 음력 안내를 한국 음력으로 좁힌 글. 위 V6 전체 비교는 이 수정 앞의 `da2b2ab9` 에서 돌렸다.
 - 세부형 표: 나눌 수 있는 대유형이 30개에서 29개로 줄었다. 19번 유형은 이제 나누지 않는다. 문장이 달라진 유형 10개의 글은 앞 에픽 관례대로 다시 썼다.
 - 세부형 기준 두 파일은 `16ac2f7c` 에서 스크립트로 뽑았다. `subtype-fixtures.test.ts` 의 커밋 상수도 맞췄다. 유형 페이지 칸은 바뀌지 않았다.
 - `korea-clock.ts` 는 날짜가 든 데이터 표라 `clock-scan.ts` 의 데이터 목록에 더했다.
