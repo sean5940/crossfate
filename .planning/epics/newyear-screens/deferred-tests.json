@@ -1,0 +1,215 @@
+{
+  "schema": "deferred-tests/v1",
+  "epic": "newyear-screens",
+  "entries": [
+    {
+      "epic": "newyear-screens",
+      "ac": "AC-newyear-screens-001",
+      "tc": "TC-newyear-screens-001",
+      "file": "integration_test/acceptance/newyear-screens/public.test.ts",
+      "name": "TC-newyear-screens-001",
+      "reason": "timebox 2026-12-22: 증분 기한에 안 끝난 task TASK-3 가 검증하던 AC",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-22"
+    },
+    {
+      "epic": "newyear-screens",
+      "ac": "AC-newyear-screens-001",
+      "tc": "TC-newyear-screens-009",
+      "file": "test/acceptance/newyear-screens/result.test.tsx",
+      "name": "TC-newyear-screens-009",
+      "reason": "timebox 2026-12-22: 증분 기한에 안 끝난 task TASK-3 가 검증하던 AC",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-22"
+    },
+    {
+      "epic": "newyear-screens",
+      "ac": "AC-newyear-screens-001",
+      "tc": "TC-newyear-screens-020",
+      "file": "test/acceptance/newyear-screens/result.test.tsx",
+      "name": "TC-newyear-screens-020",
+      "reason": "timebox 2026-12-22: 증분 기한에 안 끝난 task TASK-3 가 검증하던 AC",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-22"
+    },
+    {
+      "epic": "newyear-screens",
+      "ac": "AC-newyear-screens-003",
+      "tc": "TC-newyear-screens-003",
+      "file": "test/acceptance/newyear-screens/core.test.ts",
+      "name": "TC-newyear-screens-003",
+      "reason": "timebox 2026-12-22: 증분 기한에 안 끝난 task TASK-3 가 검증하던 AC",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-22"
+    },
+    {
+      "epic": "newyear-screens",
+      "ac": "AC-newyear-screens-003",
+      "tc": "TC-newyear-screens-010",
+      "file": "test/acceptance/newyear-screens/result.test.tsx",
+      "name": "TC-newyear-screens-010",
+      "reason": "timebox 2026-12-22: 증분 기한에 안 끝난 task TASK-3 가 검증하던 AC",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-22"
+    },
+    {
+      "epic": "newyear-screens",
+      "ac": "AC-newyear-screens-003",
+      "tc": "TC-newyear-screens-022",
+      "file": "test/acceptance/newyear-screens/result.test.tsx",
+      "name": "TC-newyear-screens-022",
+      "reason": "timebox 2026-12-22: 증분 기한에 안 끝난 task TASK-3 가 검증하던 AC",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-22"
+    },
+    {
+      "epic": "newyear-screens",
+      "ac": "AC-newyear-screens-003",
+      "tc": "TC-newyear-screens-023",
+      "file": "integration_test/acceptance/newyear-screens/public.test.ts",
+      "name": "TC-newyear-screens-023",
+      "reason": "timebox 2026-12-22: 증분 기한에 안 끝난 task TASK-3 가 검증하던 AC",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-22"
+    },
+    {
+      "epic": "newyear-screens",
+      "ac": "AC-newyear-screens-004",
+      "tc": "TC-newyear-screens-004",
+      "file": "integration_test/acceptance/newyear-screens/share.test.ts",
+      "name": "TC-newyear-screens-004",
+      "reason": "timebox 2026-12-22: 증분 기한에 안 끝난 task TASK-3 가 검증하던 AC",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-22"
+    },
+    {
+      "epic": "newyear-screens",
+      "ac": "AC-newyear-screens-004",
+      "tc": "TC-newyear-screens-011",
+      "file": "test/acceptance/newyear-screens/result.test.tsx",
+      "name": "TC-newyear-screens-011",
+      "reason": "timebox 2026-12-22: 증분 기한에 안 끝난 task TASK-3 가 검증하던 AC",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-22"
+    },
+    {
+      "epic": "newyear-screens",
+      "ac": "AC-newyear-screens-004",
+      "tc": "TC-newyear-screens-012",
+      "file": "integration_test/acceptance/newyear-screens/share.test.ts",
+      "name": "TC-newyear-screens-012",
+      "reason": "timebox 2026-12-22: 증분 기한에 안 끝난 task TASK-3 가 검증하던 AC",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-22"
+    },
+    {
+      "epic": "newyear-screens",
+      "ac": "AC-newyear-screens-004",
+      "tc": "TC-newyear-screens-017",
+      "file": null,
+      "name": "TC-newyear-screens-017",
+      "reason": "timebox 2026-12-22: 증분 기한에 안 끝난 task TASK-3 가 검증하던 AC",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-22"
+    },
+    {
+      "epic": "newyear-screens",
+      "ac": "AC-newyear-screens-006",
+      "tc": "TC-newyear-screens-006",
+      "file": "integration_test/acceptance/newyear-screens/public.test.ts",
+      "name": "TC-newyear-screens-006",
+      "reason": "timebox 2026-12-22: 증분 기한에 안 끝난 task TASK-3 가 검증하던 AC",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-22"
+    },
+    {
+      "epic": "newyear-screens",
+      "ac": "AC-newyear-screens-006",
+      "tc": "TC-newyear-screens-018",
+      "file": "integration_test/acceptance/newyear-screens/public.test.ts",
+      "name": "TC-newyear-screens-018",
+      "reason": "timebox 2026-12-22: 증분 기한에 안 끝난 task TASK-3 가 검증하던 AC",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-22"
+    },
+    {
+      "epic": "newyear-screens",
+      "ac": "AC-newyear-screens-006",
+      "tc": "TC-newyear-screens-024",
+      "file": "test/acceptance/newyear-screens/ddi.test.tsx",
+      "name": "TC-newyear-screens-024",
+      "reason": "timebox 2026-12-22: 증분 기한에 안 끝난 task TASK-3 가 검증하던 AC",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-22"
+    },
+    {
+      "epic": "newyear-screens",
+      "ac": "AC-newyear-screens-006",
+      "tc": "TC-newyear-screens-025",
+      "file": "test/acceptance/newyear-screens/result.test.tsx",
+      "name": "TC-newyear-screens-025",
+      "reason": "timebox 2026-12-22: 증분 기한에 안 끝난 task TASK-3 가 검증하던 AC",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-22"
+    },
+    {
+      "epic": "newyear-screens",
+      "ac": "AC-newyear-screens-006",
+      "tc": "TC-newyear-screens-026",
+      "file": "integration_test/acceptance/newyear-screens/public.test.ts",
+      "name": "TC-newyear-screens-026",
+      "reason": "timebox 2026-12-22: 증분 기한에 안 끝난 task TASK-3 가 검증하던 AC",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-22"
+    },
+    {
+      "epic": "newyear-screens",
+      "ac": "AC-newyear-screens-007",
+      "tc": "TC-newyear-screens-007",
+      "file": "integration_test/acceptance/newyear-screens/public.test.ts",
+      "name": "TC-newyear-screens-007",
+      "reason": "timebox 2026-12-22: 증분 기한에 안 끝난 task TASK-3 가 검증하던 AC",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-22"
+    },
+    {
+      "epic": "newyear-screens",
+      "ac": "AC-newyear-screens-007",
+      "tc": "TC-newyear-screens-019",
+      "file": "test/acceptance/newyear-screens/result.test.tsx",
+      "name": "TC-newyear-screens-019",
+      "reason": "timebox 2026-12-22: 증분 기한에 안 끝난 task TASK-3 가 검증하던 AC",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-22"
+    },
+    {
+      "epic": "newyear-screens",
+      "ac": "AC-newyear-screens-007",
+      "tc": "TC-newyear-screens-021",
+      "file": "test/acceptance/newyear-screens/core.test.ts",
+      "name": "TC-newyear-screens-021",
+      "reason": "timebox 2026-12-22: 증분 기한에 안 끝난 task TASK-3 가 검증하던 AC",
+      "next_increment": null,
+      "cleanup": "s7",
+      "added": "2026-12-22"
+    }
+  ]
+}
