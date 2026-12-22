@@ -32,7 +32,7 @@ const FORBIDDEN_WORDS = [
   "반드시", "피할 수 없는",
 ];
 
-const CONNECTIVE_COMMA = /(다가|는데|지만|면서|어서|아서|니까|고), /;
+const CONNECTIVE_COMMA = /(다가|는데|지만|면서|어서|아서|니까|고|며|면), /;
 
 describe("신년 고정 글", () => {
   it("토정비결 기준 글이 세 괘와 태세를 밝힌다", () => {
@@ -117,6 +117,14 @@ describe("신년 글 전체의 문체", () => {
     ];
     expect([...texts].sort()).toEqual([...pieces, ...fixed].sort());
     expect(texts.filter((text) => text.trim() === "")).toEqual([]);
+  });
+
+  // 상괘 5~8 을 채우면 목록에 더한다.
+  it("상괘 1~4 의 괘가 빠짐없이 있다", () => {
+    const keys = [1, 2, 3, 4].flatMap((upper) =>
+      [1, 2, 3, 4, 5, 6].flatMap((middle) => [1, 2, 3].map((lower) => `${upper}${middle}${lower}`)),
+    );
+    expect(keys.filter((key) => TOJEONG_READINGS[key] === undefined)).toEqual([]);
   });
 
   it("괘 글이 분량과 달 이름 조건을 지킨다", () => {
