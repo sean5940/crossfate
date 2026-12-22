@@ -44,6 +44,9 @@ function urlKey(url: string): string {
   return URL.canParse(url) ? new URL(url).href : url;
 }
 
+/** `none` 은 `noindex, nofollow` 와 같은 뜻이다. `max-image-preview:none` 은 색인을 막지 않으므로 홀로 선 값만 본다. */
+const BLOCKS_INDEX = /\bnoindex\b|(?:^|,|\bgooglebot:)\s*none\s*(?:,|$)/i;
+
 /** 200 이 아니거나 noindex 이거나 canonical 이 자기 주소 하나가 아니면 그 이유를 낸다. */
 export function checkSitemapUrl(view: ResponseView): readonly UrlIndexProblem[] {
   const { url } = view;
@@ -52,12 +55,14 @@ export function checkSitemapUrl(view: ResponseView): readonly UrlIndexProblem[] 
 
   const problems: UrlIndexProblem[] = [];
   const robots = tagsOf(view.html, "meta")
-    .filter((m) => m.name?.toLowerCase() === "robots")
-    .map((m) => `robots 메타 ${m.content ?? ""}`);
+    .filter((m) => ["robots", "googlebot"].includes(m.name?.toLowerCase() ?? ""))
+    .map((m) => ({ from: `${m.name} 메타`, rule: m.content ?? "" }));
   const header = view.headers["x-robots-tag"];
-  if (header !== undefined) robots.push(`X-Robots-Tag ${header}`);
-  const blocked = robots.filter((line) => /\bnoindex\b/i.test(line));
-  if (blocked.length > 0) problems.push({ url, reason: "noindex", detail: blocked.join(", ") });
+  if (header !== undefined) robots.push({ from: "X-Robots-Tag", rule: header });
+  const blocked = robots.filter(({ rule }) => BLOCKS_INDEX.test(rule));
+  if (blocked.length > 0) {
+    problems.push({ url, reason: "noindex", detail: blocked.map(({ from, rule }) => `${from} ${rule}`).join(", ") });
+  }
 
   const canonicals = tagsOf(view.html, "link").filter((l) => hasRel(l, "canonical")).map((l) => l.href ?? "");
   const [only] = canonicals;

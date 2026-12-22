@@ -47,6 +47,14 @@ describe("checkSitemapUrl", () => {
     expect(checkSitemapUrl(view("/a", '<meta name="robots" content="index, follow">'))).toEqual([]);
   });
 
+  it("none 과 googlebot 메타도 색인 막힘으로 보고 미리보기 none 은 통과시킨다", () => {
+    expect(reasons(checkSitemapUrl(view("/a", '<meta name="googlebot" content="noindex">')))).toEqual(["noindex"]);
+    for (const rule of ["none", "googlebot: none", "noarchive, none"]) {
+      expect(reasons(checkSitemapUrl(view("/a", "", { headers: { "x-robots-tag": rule } }))), rule).toEqual(["noindex"]);
+    }
+    expect(checkSitemapUrl(view("/a", '<meta name="robots" content="index, max-image-preview:none">'))).toEqual([]);
+  });
+
   it("canonical 이 없거나 둘이거나 다른 주소면 잡는다", () => {
     const none = view("/a", "", { html: "<head></head>" });
     const two = view("/a", `<link rel="canonical" href="${ORIGIN}/a">`);

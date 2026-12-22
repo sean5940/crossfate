@@ -51,6 +51,10 @@ export async function main(argv: string[], fetcher: PageFetch = fetchPage): Prom
     );
     // 빈 사이트맵은 「문제 0건」 으로 읽히지 않게 실패로 낸다. 2026-11-27 배포가 빈 사이트맵으로 나간 적이 있다.
     if (sitemapUrls.length === 0) throw new Error(`${sitemapUrl} 에 주소가 없다`);
+    // 다른 사이트 주소가 섞이면 물어본 곳이 아닌 곳을 점검하고 통과할 수 있다.
+    const { origin } = new URL(sitemapUrl);
+    const foreign = sitemapUrls.find((url) => !URL.canParse(url) || new URL(url).origin !== origin);
+    if (foreign !== undefined) throw new Error(`${sitemapUrl} 에 ${origin} 밖의 주소가 있다: ${foreign}`);
 
     const problems = await runIndexCheck({
       sitemapUrls,

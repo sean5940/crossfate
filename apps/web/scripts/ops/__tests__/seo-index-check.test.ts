@@ -51,6 +51,13 @@ describe("seo-index-check", () => {
     }
   });
 
+  it("사이트맵에 다른 사이트 주소가 있으면 점검하지 않고 실패한다", async () => {
+    const elsewhere = "<urlset><url><loc>https://other.test/a</loc></url></urlset>";
+    const result = await main(["--origin", ORIGIN], fakeFetch({ "/sitemap.xml": elsewhere }));
+    expect(result.exitCode).toBe(1);
+    expect(result.lines).toEqual([`실패: ${ORIGIN}/sitemap.xml 에 ${ORIGIN} 밖의 주소가 있다: https://other.test/a`]);
+  });
+
   it("인자가 없거나 틀리면 사용법을 낸다", async () => {
     expect((await main([])).lines[0]).toBe("--origin 이 필요하다.");
     expect((await main(["--week", "x"])).lines[0]).toMatch(/^인자를 읽을 수 없다/);
