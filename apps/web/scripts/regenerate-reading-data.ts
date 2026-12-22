@@ -2,10 +2,11 @@
  * 결과 계산에서 나오는 생성 파일(시기 보정 상수·세부형 표·유형 페이지 자료·골든)을 한 번에 다시 만드는 CLI 다(ADR-0073 2.6).
  * 시계·난수·네트워크·git 을 읽지 않아 같은 코드로 두 번 돌리면 바이트까지 같은 파일이 나온다.
  *
- * 사용법: `node apps/web/scripts/regenerate-reading-data.ts [--check] [--report <json 경로>] [--out-dir <디렉터리>]`
+ * 사용법: `node apps/web/scripts/regenerate-reading-data.ts [--check] [--report <json 경로>] [--out-dir <디렉터리>] [--base <json 경로>]`
  * - 인자가 없으면 저장소 파일을 덮어쓴다. 시기 보정이나 세부형 표가 바뀌면 새 값으로 한 번 더 돈다.
  * - `--out-dir` 은 저장소 대신 그 디렉터리에 같은 상대 경로로 쓴다.
  * - `--check` 는 임시 디렉터리에 쓰고 저장소 파일과 바이트로 견준다.
+ * - `--base` 는 갈래별 영향을 견줄 덤프(`dump-calendar-base.ts`)다. 아직 받기만 하고 읽지 않는다.
  * 종료 코드: 0 성공, 1 `--check` 불일치나 실패, 2 시기 보정이 유형 32개를 모두 내는 값을 못 찾음
  */
 
@@ -18,6 +19,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 import type { SubAxisId, SubtypeRule } from "@crossfate/axes";
+import type { CalcCorrection } from "@crossfate/engines/internal/corrections";
 
 import { runCalibration as calibrateTiming } from "./calibrate-timing.ts";
 import { WEAK_LIFT_MAX } from "./content/build-type-profiles.ts";
@@ -30,7 +32,7 @@ import { sortedJson } from "./sorted-json.ts";
 import type { ReadingBaseDump } from "../test-support/reading-accuracy.ts";
 
 const USAGE =
-  "사용법: node apps/web/scripts/regenerate-reading-data.ts [--check] [--report <json 경로>] [--out-dir <디렉터리>]";
+  "사용법: node apps/web/scripts/regenerate-reading-data.ts [--check] [--report <json 경로>] [--out-dir <디렉터리>] [--base <json 경로>]";
 
 const REPO_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const DEFAULT_REPORT = join(REPO_ROOT, "apps/web/test-results/reading-regen-impact.json");
@@ -61,11 +63,20 @@ export const READING_REGEN_GOLDEN_BASE: string = "1d9abb11a2b9764cd6fe118fd99a3d
 /** 시기 보정이 유형 32개를 모두 내는 척도를 찾지 못했다. */
 class TimingCalibrationError extends Error {}
 
+/** 한 갈래를 켰을 때 달라진 건수의 비율(0 이상 1 이하). */
+export interface BranchImpact {
+  resultChanged: number;
+  typeKeyChanged: number;
+}
+
 export interface ReadingRegenImpact {
   sampleSize: number;
   typeKeyChangedRatio: number;
   axisFlippedRatio: Readonly<Record<SubAxisId | "E", number>>;
   typePagePathsUnchanged: boolean;
+  /** 갈래를 모두 켰을 때와 하나씩 켰을 때의 영향. 아직 셈하지 않아 비어 있다. */
+  total?: BranchImpact;
+  branches?: Readonly<Record<CalcCorrection, BranchImpact>>;
 }
 
 function timingCalibrationSource(cuts: readonly [number, number], scale: number): string {
@@ -214,6 +225,18 @@ export function formatImpactLine(impact: ReadingRegenImpact): string {
   return `READING_REGEN_IMPACT sample=${impact.sampleSize} typeKeyChanged=${impact.typeKeyChangedRatio.toFixed(4)} axisFlipped=${flipped.join(",")}`;
 }
 
+/** 갈래마다 `결과가 바뀐 비율/유형 키가 바뀐 비율` 을 적은 한 줄. 갈래를 셈하지 않은 영향이면 던진다. */
+export function formatBranchLine(impact: ReadingRegenImpact): string {
+  const { sampleSize, total, branches } = impact;
+  if (total === undefined || branches === undefined) throw new Error("갈래별 영향을 셈하지 않은 결과다");
+  const ratios = ({ resultChanged, typeKeyChanged }: BranchImpact) =>
+    `${resultChanged.toFixed(4)}/${typeKeyChanged.toFixed(4)}`;
+  const { thai_source, lunar_ut, clock_history, longitude, late_zi_rule } = branches;
+  const ordered = { all: total, thai_source, lunar_ut, clock_history, longitude, late_zi_rule };
+  const parts = Object.entries(ordered).map(([id, branch]) => `${id}=${ratios(branch)}`);
+  return `READING_REGEN_BRANCHES sample=${sampleSize} ${parts.join(" ")}`;
+}
+
 /** 저장소 파일의 바이트다. 없는 파일은 null 이다. */
 function committedBytes(path: string): Buffer | null {
   const file = join(REPO_ROOT, path);
@@ -231,11 +254,16 @@ function rerun(argv: readonly string[]): OpsResult {
 }
 
 export const main = async (argv: string[] = []): Promise<OpsResult> => {
-  let values: { check?: boolean; report?: string; "out-dir"?: string };
+  let values: { check?: boolean; report?: string; "out-dir"?: string; base?: string };
   try {
     values = parseArgs({
       args: argv,
-      options: { check: { type: "boolean" }, report: { type: "string" }, "out-dir": { type: "string" } },
+      options: {
+        check: { type: "boolean" },
+        report: { type: "string" },
+        "out-dir": { type: "string" },
+        base: { type: "string" },
+      },
       strict: true,
     }).values;
   } catch (error) {

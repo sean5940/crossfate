@@ -66,6 +66,63 @@ export function newMoonJde(k: number): number {
   return jde;
 }
 
+/**
+ * 지구시(TT)와 세계시(UT)의 차이 ΔT(초). `year` 는 소수 해다.
+ *
+ * Espenak·Meeus 의 구간 다항식(NASA 「Polynomial Expressions for Delta T」)에서
+ * 1920년부터의 구간만 쓴다. 그 앞은 1920년 값으로 두고 2050년 뒤는 마지막 식을 잇는다.
+ */
+export function deltaTSeconds(year: number): number {
+  if (year < 1941) {
+    const t = Math.max(year, 1920) - 1920;
+    return 21.2 + 0.84493 * t - 0.0761 * t ** 2 + 0.0020936 * t ** 3;
+  }
+  if (year < 1961) {
+    const t = year - 1950;
+    return 29.07 + 0.407 * t - t ** 2 / 233 + t ** 3 / 2547;
+  }
+  if (year < 1986) {
+    const t = year - 1975;
+    return 45.45 + 1.067 * t - t ** 2 / 260 - t ** 3 / 718;
+  }
+  const t = year - 2000;
+  if (year < 2005) {
+    return (
+      63.86 +
+      0.3345 * t -
+      0.060374 * t ** 2 +
+      0.0017275 * t ** 3 +
+      0.000651814 * t ** 4 +
+      0.00002373599 * t ** 5
+    );
+  }
+  return 62.92 + 0.32217 * t + 0.005589 * t ** 2;
+}
+
+/** 한 해에 드는 삭의 개수. `newMoonJde` 의 k 를 소수 해로 옮길 때 쓴다. */
+const NEW_MOONS_PER_YEAR = 12.3685;
+
+/** k 번째 삭의 세계시. 유닉스 밀리초(소수 포함)다. */
+export function newMoonUtMs(k: number): number {
+  const ttMs = (newMoonJde(k) - 2_440_587.5) * 86_400_000;
+  return ttMs - deltaTSeconds(2000 + k / NEW_MOONS_PER_YEAR) * 1000;
+}
+
+/** 한국 음력이 날짜를 가르는 오프셋의 이력. `from` 은 그 오프셋을 쓰기 시작한 양력 날짜다. */
+export const LUNAR_DAY_OFFSET_HISTORY: readonly { from: string; offsetMinutes: number }[] = [
+  { from: "1900-01-01", offsetMinutes: 540 },
+];
+
+/** 그 순간에 음력 날짜를 가르던 오프셋(분). 이력보다 앞선 순간은 첫 줄로 읽는다. */
+export function lunarDayOffsetMinutes(utcMs: number): number {
+  let offset = LUNAR_DAY_OFFSET_HISTORY[0]!.offsetMinutes;
+  for (const { from, offsetMinutes } of LUNAR_DAY_OFFSET_HISTORY) {
+    // 시작 날짜의 자정도 그 줄의 오프셋으로 센다.
+    if (utcMs >= Date.parse(`${from}T00:00:00Z`) - offsetMinutes * 60_000) offset = offsetMinutes;
+  }
+  return offset;
+}
+
 /** 주어진 율리우스일 언저리의 삭 순번을 어림한다. */
 export function approximateK(jd: number): number {
   return Math.floor((jd - 2451550.09766) / SYNODIC_MONTH);

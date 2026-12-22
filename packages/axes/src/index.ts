@@ -134,7 +134,12 @@ export interface AxesResult {
  * 시기 필드를 뺀 출생 읽기만 쓰므로 이 계산은 기준 시각을 읽지 않는다.
  */
 export function computeAxes(input: BirthInput): AxesResult {
-  const cross = crossRead(computeBirthReadings(input));
+  return axesOfReadings(computeBirthReadings(input));
+}
+
+/** 이미 셈한 출생 읽기로 `computeAxes` 와 같은 값을 낸다. */
+export function axesOfReadings(readings: BirthReadings): AxesResult {
+  const cross = crossRead(readings);
   const subAxes = Object.fromEntries(
     SUB_AXIS_IDS.map((id) => [id, cross.byAxis[id].average]),
   ) as Record<SubAxisId, number>;
