@@ -55,6 +55,8 @@ vi.mock("@/lib/db", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ...(await import("../../../integration_test/acceptance/open-to-unlock/support/page-env")).libDbModule,
 }));
+// 010 은 결제 화면을 본다. 무료 열기가 켜져 있으면 결제 화면이 열리지 않으므로 이 파일에서는 끈다.
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 vi.mock("@/app/actions", () => ({ confirmPayment: async () => ({}), unlockReport: async () => undefined }));
 vi.mock("@/node_modules/next/server.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),

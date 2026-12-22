@@ -18,6 +18,7 @@ import { OMIKUJI_RESULT_COPY_KO } from "@/components/omikuji/copy";
 import { REQUEST_KEY_PATTERN, handleDrawRequest } from "@/server/omikuji/handle-draw";
 import type { RandomSource } from "@/server/omikuji/random";
 import { createSeededRandom } from "@/test-support/seeded-random";
+import { slipContent } from "@/server/omikuji/slip-content";
 import { verseFor } from "@/server/omikuji/verses";
 
 import { React, ReactDOMServer } from "../../../integration_test/acceptance/open-to-unlock/support/web-modules";
@@ -85,6 +86,9 @@ async function renderNotFound(world: OmikujiTestWorld, token: string | null, par
 
 // ---- TC-omikuji-draw-i3-001 ----
 
+/** 쪽지 결과 화면의 항목별 풀이 목록 Key 다. */
+const ITEM_LIST_KEY = "ux.epic_20261220.02.item_list";
+
 interface Sent {
   status: number;
   body: Record<string, unknown>;
@@ -144,8 +148,10 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i3-001 같은 요청 키 재시도와 �
     expect(first.body.drawIndex, "(1) 회차").toBe(1);
     expect(first.body.replay, "(1) 다시 받기 여부").toBe(false);
     expect(pathText(first.body.resultPath), "(1) 결과 경로").toBe(resultPathOf(DAY0, 1));
-    const rowAfterFirst = (await world.store.listDrawRows())[0];
-    expect(rowAfterFirst, "(1) 저장된 첫 행").toBeDefined();
+    // 새 뽑기는 쪽지 표에 쌓인다. 그래서 저장된 기록을 쪽지 조회로 읽는다.
+    const slip = await world.store.findSlipByDay(TOKEN_A, DAY0, 1);
+    expect(slip, "(1) 저장된 첫 쪽지").not.toBeNull();
+    if (slip === null) return;
 
     // (2) 같은 쿠키·같은 요청 키를 같은 난수로 한 번 더 보낸다
     const again = await send(world, rk(1), TOKEN_A, random, "(2)");
@@ -158,39 +164,43 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i3-001 같은 요청 키 재시도와 �
     expect(again.body.replay, "(2) 다시 받기 여부").toBe(true);
     expect(Object.keys(first.body).filter((name) => name === "grade" || name === "verseNo"), "(1) 응답 본문의 단계·문구 번호 키").toEqual([]);
     expect(Object.keys(again.body).filter((name) => name === "grade" || name === "verseNo"), "(2) 응답 본문의 단계·문구 번호 키").toEqual([]);
-    const rows = await world.store.listDrawRows();
-    expect(rows, "(2) 저장된 행").toHaveLength(1);
-    expect([rows[0]?.grade, rows[0]?.verseNo], "(2) 행의 단계와 문구 번호가 (1) 직후와 같다").toEqual([rowAfterFirst?.grade, rowAfterFirst?.verseNo]);
+    expect(await world.store.listTokenDraws(TOKEN_A), "(2) 저장된 행").toHaveLength(1);
+    expect(await world.store.findSlipByDay(TOKEN_A, DAY0, 1), "(2) 쪽지의 뽑기 ID·단계·시조·줄 번호가 (1) 직후와 같다").toEqual(slip);
 
     // (4) 뽑기 화면 렌더(TOKEN_A) 를 결과 화면 새로고침 앞에서 한 번
     expect(await drawPageRemaining(world, TOKEN_A, "(4) 새로고침 앞 뽑기 화면"), "(4) 새로고침 앞 남은 횟수").toBe("오늘 남은 뽑기 2번");
 
     // (3) 결과 화면을 두 번 그린다(새로고침)
-    const row = rows[0];
-    const verse = row === undefined ? null : verseFor(row.grade, row.verseNo);
-    expect(verse, "(3) 행의 단계·문구 번호로 찾은 글").not.toBeNull();
+    const content = slipContent(slip);
     const one = await renderFound(world, TOKEN_A, DAY0, 1, "(3) 첫 렌더");
     const two = await renderFound(world, TOKEN_A, DAY0, 1, "(3) 새로고침 렌더");
-    const textKeys = ["02.grade_name", "02.sijo_chojang", "02.sijo_jungjang", "02.sijo_jongjang", "02.reading"] as const;
-    for (const name of textKeys) {
-      expect(one.all(key(name)), `(3) 첫 렌더 ${name} 개수`).toHaveLength(1);
-      expect(two.text(key(name)), `(3) 새로고침 ${name} 글이 첫 렌더와 같다`).toBe(one.text(key(name)));
+    // 쪽지 결과 화면은 풀이 한 덩어리 자리에 항목별 풀이 목록을 둔다.
+    const textKeys = [key("02.grade_name"), key("02.sijo_chojang"), key("02.sijo_jungjang"), key("02.sijo_jongjang"), ITEM_LIST_KEY];
+    for (const uxKey of textKeys) {
+      expect(one.all(uxKey), `(3) 첫 렌더 ${uxKey} 개수`).toHaveLength(1);
+      expect(two.text(uxKey), `(3) 새로고침 ${uxKey} 글이 첫 렌더와 같다`).toBe(one.text(uxKey));
     }
-    expect(one.all(key("02.ink_art")), "(3) 첫 렌더 수묵화 개수").toHaveLength(1);
-    expect([two.first(key("02.ink_art"))?.getAttribute("src"), two.first(key("02.ink_art"))?.getAttribute("alt")], "(3) 수묵화 src·alt 가 첫 렌더와 같다").toEqual([
-      one.first(key("02.ink_art"))?.getAttribute("src"),
-      one.first(key("02.ink_art"))?.getAttribute("alt"),
-    ]);
-    const v = verse as NonNullable<typeof verse>;
-    expect(one.text(key("02.grade_name")), "(3) 02.grade_name 글").toBe(row === undefined ? "" : GRADE_NAMES[row.grade]);
-    expect([one.text(key("02.sijo_chojang")), one.text(key("02.sijo_jungjang")), one.text(key("02.sijo_jongjang"))], "(3) 시조 세 줄").toEqual([norm(v.chojang), norm(v.jungjang), norm(v.jongjang)]);
-    expect(one.text(key("02.reading")), "(3) 02.reading 글").toBe(norm(v.reading));
+    expect(one.all(key("02.result_art")), "(3) 첫 렌더 결과 그림 개수").toHaveLength(1);
+    const artOf = (html: RenderedHtml) => {
+      const img = html.first(key("02.result_art"))?.querySelector("img");
+      return [img?.getAttribute("src"), img?.getAttribute("alt")];
+    };
+    expect(artOf(one), "(3) 결과 그림 src·alt 가 기록의 그림이다").toEqual([content.art.src, content.art.alt]);
+    expect(artOf(two), "(3) 결과 그림 src·alt 가 첫 렌더와 같다").toEqual(artOf(one));
+    expect(one.text(key("02.grade_name")), "(3) 02.grade_name 글").toBe(content.gradeName);
+    expect([one.text(key("02.sijo_chojang")), one.text(key("02.sijo_jungjang")), one.text(key("02.sijo_jongjang"))], "(3) 시조 세 줄").toEqual(content.poem.map(norm));
+    expect(content.items.length, "(3) 기록의 항목 풀이가 있다").toBeGreaterThan(0);
+    for (const item of content.items) {
+      expect(one.all(item.uxKey), `(3) 항목 ${item.label} 개수`).toHaveLength(1);
+      expect(one.text(item.uxKey), `(3) 항목 ${item.label} 풀이`).toContain(norm(item.line));
+    }
     expect([one.text(key("02.redraw")), two.text(key("02.redraw"))], "(3) 02.redraw 글").toEqual(["다시 뽑기(오늘 2번 남음)", "다시 뽑기(오늘 2번 남음)"]);
-    expect(await world.store.listDrawRows(), "(3) 렌더 뒤 행").toHaveLength(1);
+    expect(await world.store.listTokenDraws(TOKEN_A), "(3) 렌더 뒤 행").toHaveLength(1);
+    expect(await world.store.findSlipByDay(TOKEN_A, DAY0, 1), "(3) 렌더 뒤 쪽지가 (1) 직후와 같다").toEqual(slip);
 
     // (4) 뽑기 화면 렌더(TOKEN_A) 를 결과 화면 새로고침 뒤에 한 번
     expect(await drawPageRemaining(world, TOKEN_A, "(4) 새로고침 뒤 뽑기 화면"), "(4) 새로고침 뒤 남은 횟수").toBe("오늘 남은 뽑기 2번");
-    const needles = row === undefined ? [] : leaks(row);
+    const needles = leaks(slip);
     for (const [label, html] of [["첫 렌더", one.html], ["새로고침 렌더", two.html]] as const) {
       for (const needle of needles) expect(html.includes(needle), `(4) ${label} HTML 에 ${needle} 이 새지 않는다`).toBe(false);
     }

@@ -74,7 +74,7 @@ afterEach(() => {
 });
 
 describe("TC-ko-omikuji-2026-11-001 한국어 첫 화면 입구", () => {
-  it("TC-ko-omikuji-2026-11-001 한국어 첫 화면에 「뽑기」 글자가 보이는 입구 링크가 하나 있고 대상이 /omikuji 이며 누르면 그리로 이동하고 한국어 뽑기 화면이 남은 횟수와 뽑기 동작을 그린다", async () => {
+  it("TC-ko-omikuji-2026-11-001 한국어 첫 화면에 「뽑는」 글자가 보이는 입구 링크가 하나 있고 대상이 /omikuji 이며 누르면 그리로 이동하고 한국어 뽑기 화면이 남은 횟수와 뽑기 동작을 그린다", async () => {
     probe = installGtagProbe({ consent: "denied", measurementId: TEST_MEASUREMENT_ID });
     spy = installAssignSpy();
     const element = await homePageElement("ko");
@@ -90,7 +90,7 @@ describe("TC-ko-omikuji-2026-11-001 한국어 첫 화면 입구", () => {
     expect(entry.tagName, "입구 요소는 a").toBe("A");
     expect(entry.getAttribute("href"), "입구 href").toBe(OMIKUJI);
     expect(fold(entry.textContent), "입구 글자").toBe(LINK_TEXT);
-    expect(fold(entry.textContent), "입구 글자에 「뽑기」").toContain("뽑기");
+    expect(fold(entry.textContent), "입구 글자에 「뽑는」").toContain("뽑는");
     expect(container.querySelectorAll(`a[href="${OMIKUJI}"]`), "a[href=/omikuji] 는 문서 전체에 1개").toHaveLength(1);
 
     expect(parts.leads, "입구 안내(LEAD)는 정확히 1개").toHaveLength(1);
