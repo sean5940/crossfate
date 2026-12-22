@@ -25,6 +25,9 @@
  * 묶음 div(`ux.epic_20261115_i2.01.*`, class contents)와 묶음을 품은 구획 본문의 간격 클래스(space-y-2 → flex flex-col gap-2)이고
  * en 은 접힌 근거 보기 안 출처 줄(`source_note`)이 더 붙었다(UXDR-0026·UXDR-0032). 궁합 골든 여덟은 그대로다.
  * 이 골든은 integration_test/acceptance/fortune-calendar/non-korean-hidden.test.ts(TC-fortune-calendar-051)도 읽는다.
+ *
+ * 골든 대체(reading-accuracy-fix, ADR-0073 2.6): 시기 부호·지지 십신·태국 요일·달 황경을 고친 뒤 결과 골든 여덟을 다시 뽑았다.
+ * 바뀐 것은 고친 판정이 고른 문장과 그 순서뿐이고 태그·Key·class 는 그대로다. 궁합 골든 여덟은 그대로다.
  */
 
 import { existsSync } from "node:fs";
