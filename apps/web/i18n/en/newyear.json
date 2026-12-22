@@ -1,3 +1,102 @@
 {
-  "newyear": {}
+  "newyear": {
+    "brand": "Crossfate",
+    "back": "Back",
+    "title": "2027 New Year Fortune",
+    "subtitle": "Year of the Fire Goat (\u4e01\u672a\u5e74)",
+    "disclaimer": "For entertainment and reference only. Make important decisions on your own.",
+    "nav": {
+      "label": "Main menu",
+      "home": "Home",
+      "birth": "My reading",
+      "omikuji": "Today's draw",
+      "guide": "Guides",
+      "types": "Types"
+    },
+    "form": {
+      "lead": "Enter your birth date, or just your birth year, to see your fortune for the year.",
+      "modeLegend": "What would you like to use?",
+      "modeDate": "Use my birth date",
+      "modeYear": "Just my birth year",
+      "calendarLegend": "Calendar",
+      "solar": "Solar",
+      "lunar": "Lunar",
+      "year": "Year",
+      "month": "Month",
+      "day": "Day",
+      "birthYear": "Birth year",
+      "leap": "Leap month",
+      "note": "Tojeong Bigyeol is a Korean New Year fortune tradition that reads your year from your lunar birth date.",
+      "submit": "See my fortune",
+      "privacy": "We don't store the birth date you enter.",
+      "errorTitle": "Something needs fixing",
+      "errors": {
+        "emptyYear": "Please enter your birth year.",
+        "emptyMonth": "Please enter your birth month.",
+        "emptyDay": "Please enter your birth day.",
+        "invalid_date": "That date doesn't exist in this month. Please check the date.",
+        "birth_after_target": "Only birth years up to 2027 are supported.",
+        "year_out_of_range": "Only years from 1940 to 2027 are supported.",
+        "failed": "Something went briefly wrong. Please try again."
+      }
+    },
+    "sample": {
+      "title": "Here's what you'll see",
+      "summary": "A year that shines when you build it up step by step.",
+      "ddi": "Rat (Jwi)",
+      "samjae": "Not a samjae year",
+      "note": "Sample result. Your own date gives your own reading."
+    },
+    "result": {
+      "summaryTitle": "Your year at a glance",
+      "ddiTitle": "Your zodiac sign and samjae",
+      "ddiName": "{name}",
+      "basisBoth": "By Ipchun and Seollal",
+      "basisIpchun": "By Ipchun (start of spring)",
+      "basisSeol": "By Seollal",
+      "sameDdi": "You are a {name} by both Ipchun and Seollal.",
+      "samjaeNone": "Not a samjae year",
+      "samjaeOut": "Nal-samjae (outgoing samjae)",
+      "timeCheck": "If you were born on the day of Ipchun, your sign can depend on the time you were born.",
+      "monthsTitle": "Twelve months",
+      "month": "Month {month}",
+      "monthsMore": "Show all twelve months",
+      "monthsLess": "Show fewer months",
+      "yearOnlyNote": "Add your full birth date to see the Tojeong Bigyeol overview and all twelve months.",
+      "yearOnlyButton": "Use my birth date",
+      "yearOnlyDdi": "If you were born in January or early February, you may belong to the sign of the year before.",
+      "crossTitle": "Want your personal reading too?",
+      "crossButton": "See my personal reading"
+    },
+    "share": {
+      "title": "Share your result",
+      "kakao": "Send on KakaoTalk",
+      "webShare": "Share my result",
+      "copyPrimary": "Copy result link",
+      "copy": "Copy link",
+      "note": "Shared links never include your birth date.",
+      "copied": "Link copied",
+      "copyFailed": "We couldn't copy the link. Press and hold the link below to copy it.",
+      "ready": "The share window is ready"
+    },
+    "state": {
+      "loading": "Unfolding your fortune",
+      "errorTitle": "We couldn't open this result",
+      "errorBody": "The link may be wrong, or something went briefly wrong. Try entering your birth date again.",
+      "errorButton": "Enter again",
+      "offlineTitle": "You're offline",
+      "offlineBody": "Please try again once you're connected.",
+      "offlineButton": "Try again"
+    },
+    "explain": {
+      "title": "Good to know",
+      "tojeong": "Tojeong Bigyeol is a Korean New Year fortune tradition from the 16th century that reads your year from your lunar birth date.",
+      "samjae": "Samjae is a Korean folk belief about three unlucky years. In 2027 it applies to the Rabbit, Goat and Pig.",
+      "seol": "Korean Seollal falls on February 7, 2027. Chinese New Year falls on February 6, 2027."
+    },
+    "og": {
+      "title": "2027 New Year Fortune",
+      "brand": "Crossfate"
+    }
+  }
 }
