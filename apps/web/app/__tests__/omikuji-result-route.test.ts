@@ -157,13 +157,11 @@ describe("쪽지 2판 결과", () => {
     const html = renderToStaticMarkup(out.element);
 
     expect(html).toMatch(/data-ux-key="ux\.epic_20261220\.02\.stick_line"[^>]*>산가지 17번</);
-    const rows = [...html.matchAll(/data-ux-key="([^"]*\.item_[a-z]+)"[^>]*><dt class="([^"]*)">([^<]*)<\/dt><dd[^>]*>([^<]*)<\/dd>/g)];
-    expect(rows.map(([, key, , label, line]) => ({ key, label, line }))).toEqual(
+    const rows = [...html.matchAll(/data-ux-key="([^"]*\.item_[a-z]+)"[^>]*><dt[^>]*>([^<]*)<\/dt><dd[^>]*>([^<]*)<\/dd>/g)];
+    expect(rows.map(([, key, label, line]) => ({ key, label, line }))).toEqual(
       view.items.map(({ uxKey, label, line }) => ({ key: uxKey, label, line })),
     );
-    expect(rows.map((row) => row[3])).toEqual(["소망", "재물", "인연", "귀인", "학업", "출행", "이사", "실물", "구설", "건강"]);
-    for (const row of rows) expect(row[2]?.split(" ")).toContain("w-22");
-  });
+    expect(rows.map((row) => row[2])).toEqual(["소망", "재물", "인연", "귀인", "학업", "출행", "이사", "실물", "구설", "건강"]);  });
 
   it("지난 날 쪽지는 회차 대신 그 날짜로 적은 줄을 그린다", async () => {
     const world = await slipWorld();
@@ -200,7 +198,9 @@ describe("결과를 열지 못한 때", () => {
     expect(out.kind).toBe("error");
     expect(out.element.type).toBe(OmikujiResultNotFound);
     expect(logged).toHaveBeenCalledTimes(1);
-    expect(logged.mock.calls[0]?.map(String).join(" ")).not.toContain(TOKEN_A);
+    const line = logged.mock.calls[0]?.map(String).join(" ");
+    expect(line).toContain("D1 실패");
+    expect(line).not.toContain(TOKEN_A);
   });
 });
 

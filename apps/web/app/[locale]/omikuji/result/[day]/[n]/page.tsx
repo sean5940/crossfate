@@ -20,7 +20,6 @@ import { OmikujiSlipResult } from "@/components/omikuji/OmikujiSlipResult";
 import { birthInputPath } from "@/server/guides/guide-routing";
 import { OMIKUJI_RESULT_ROBOTS, omikujiPath, omikujiShareUrl, parseResultParams } from "@/server/omikuji/paths";
 import { loadResultView, loadSlipResultView, type OmikujiPageDeps } from "@/server/omikuji/result-view";
-import { SlipContentError } from "@/server/omikuji/slip-content";
 import { DRAW_TOKEN_COOKIE, readDrawToken } from "@/server/omikuji/token";
 import { getSiteOrigin } from "@/server/seo/site-origin";
 
@@ -49,9 +48,9 @@ export async function resolveOmikujiResultPage(
   try {
     return await readResult(token, parsed, deps);
   } catch (error) {
-    // 오류 글에는 저장소가 받은 토큰이 섞일 수 있어 이름만 남긴다. 쪽지 문구 오류는 어느 번호인지 함께 적는다.
-    const detail = error instanceof SlipContentError ? error.message : "";
-    console.error("[omikuji] 결과를 열지 못했다", error instanceof Error ? error.name : typeof error, detail);
+    // 오류 글에는 저장소가 받은 토큰이 섞일 수 있어 토큰만 가리고 원인은 남긴다.
+    const cause = error instanceof Error ? `${error.name}: ${error.message}` : typeof error;
+    console.error("[omikuji] 결과를 열지 못했다", token === null ? cause : cause.replaceAll(token, "<토큰>"));
     return { kind: "error", element: <OmikujiResultNotFound /> };
   }
 }

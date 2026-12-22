@@ -44,7 +44,7 @@ async function loadAnySharedView(
     if (slip !== null) return { kind: "slip", view: slip };
   } catch (error) {
     if (!(error instanceof SlipContentError)) throw error;
-    console.error("[omikuji] 공유 쪽지의 문구를 찾지 못했다", error.name);
+    console.error("[omikuji] 공유 쪽지의 문구를 찾지 못했다", error.name, error.message);
     return null;
   }
   const legacy = await loadSharedView(shareId, deps);
