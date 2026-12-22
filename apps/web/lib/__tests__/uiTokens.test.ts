@@ -32,7 +32,7 @@ const SHARED = {
   cardAccent: "rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8",
   buttonPrimary: "h-14 items-center justify-center rounded-full bg-[var(--color-gold)]",
   field: "h-12 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-card)]",
-  choice: "border-[var(--color-gold)] bg-[var(--color-gold)]/12 text-[var(--color-gold)]",
+  choice: "border-(--kr-text) bg-(--kr-piece-2) text-(--kr-text)",
 };
 
 describe("공용 클래스 조합", () => {
@@ -57,11 +57,13 @@ describe("공용 클래스 조합", () => {
 
   it("고른 칸과 안 고른 칸은 색이 다르다", () => {
     expect(choice(true)).not.toBe(choice(false));
-    expect(choice(false)).not.toContain("text-[var(--color-gold)]");
+    expect(choice(false)).not.toContain("bg-(--kr-piece-2)");
   });
 
   it("입력칸은 오류 표시와 초점 표시를 함께 갖는다", () => {
     expect(field).toContain("aria-[invalid=true]:");
-    expect(field).toContain("focus:border-");
+    expect(field).toContain("focus-visible:outline-2");
+    // outline-none 은 --tw-outline-style 을 none 으로 만들어 위 외곽선을 지운다.
+    expect(field.split(" ")).not.toContain("outline-none");
   });
 });

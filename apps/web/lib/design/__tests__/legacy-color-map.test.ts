@@ -43,10 +43,14 @@ describe.each(THEMES)("옛 색 이름의 %s 판 값", (theme) => {
     expect(contrastRatio(color("card", theme), color("gold-soft", theme))).toBeGreaterThanOrEqual(4.5);
   });
 
-  it.each(["line", "border", "lilac"])("%s 경계는 어느 바탕에서나 3:1 이상이다", (name) => {
+  it.each(["line", "border"])("%s 경계는 어느 바탕에서나 3:1 이상이다", (name) => {
     for (const surface of SURFACES) {
       expect(contrastRatio(color(name, theme), color(surface, theme)), surface).toBeGreaterThanOrEqual(3);
     }
+  });
+
+  it("lilac 은 유형 그림의 바탕과 고리에 까는 면 색이다", () => {
+    expect(color("lilac", theme)).toBe(resolveColor("--kr-piece-2", theme));
   });
 
   // 선 색을 그대로 면에 깔면 진행 막대의 채움과 바탕이 붙어 보인다. 면으로 쓸 때만 옅게 섞는다.

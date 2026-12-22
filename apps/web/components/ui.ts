@@ -29,15 +29,19 @@ export const buttonPrimary = `${buttonPrimaryBase} justify-center text-lg font-s
 /**
  * 입력칸. 오류는 `aria-invalid` 로 표시하면 테두리가 붉어진다.
  * 좌우 여백과 글자 크기는 쓰는 쪽이 정한다.
+ * `outline-none` 을 함께 쓰지 않는다. Tailwind 4 에서는 초점 외곽선까지 지운다.
  */
 export const field =
-  "h-12 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] outline-none focus:border-[var(--color-gold)] aria-[invalid=true]:border-[var(--color-split)] disabled:opacity-40";
+  "h-12 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] focus:border-[var(--color-gold)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--kr-ottchil) dark:focus-visible:outline-(--kr-jagae) aria-[invalid=true]:border-[var(--color-split)] disabled:opacity-40";
 
-/** 여럿 중 하나를 고르는 칸(성별, 양력·음력). 고른 칸만 금빛이다. */
+/**
+ * 여럿 중 하나를 고르는 칸(성별, 양력·음력). 고른 칸은 면 색과 2px 테두리로 구분한다.
+ * 테두리 한 겹은 안쪽 그림자다. `border-2` 로 바꾸면 고를 때마다 칸 폭이 달라진다.
+ */
 export function choice(selected: boolean): string {
   const base =
-    "flex h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border text-[14px] font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--color-gold-soft)]";
+    "flex h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border text-[14px] font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--kr-ottchil) dark:has-focus-visible:outline-(--kr-jagae)";
   return selected
-    ? `${base} border-[var(--color-gold)] bg-[var(--color-gold)]/12 text-[var(--color-gold)]`
+    ? `${base} border-(--kr-text) bg-(--kr-piece-2) text-(--kr-text) inset-ring-1 inset-ring-(--kr-text)`
     : `${base} border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-muted)]`;
 }

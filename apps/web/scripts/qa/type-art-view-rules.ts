@@ -2,10 +2,10 @@
  * 유형 그림 화면 실측의 판정 규칙이다(TASK-2 V5). 부수 효과가 없다.
  * 브라우저를 다루는 `type-art-view-check.ts` 가 잰 값을 이 함수들에 넣어 통과 여부를 정한다.
  *
- * 운영자가 Node 로 직접 읽는 파일이라 상대 경로 import 에 `.ts` 를 붙인다. 불러오는 `pastel-tokens.ts` 는 import 가 없다.
+ * 운영자가 Node 로 직접 읽는 파일이라 상대 경로 import 에 `.ts` 를 붙인다. 불러오는 `kr-tokens.ts` 는 import 가 없다.
  */
 
-import { PASTEL_TOKENS } from "../../lib/design/pastel-tokens.ts";
+import { KR_TOKENS } from "../../lib/design/kr-tokens.ts";
 import type { Box } from "./first-view-check.ts";
 
 /** 띠 폭(px)이다. `TYPE_ART_BAND_PX`(`lib/design/type-art.ts`)와 같아야 하고 시험이 둘을 견준다. 그 파일은 워크스페이스 패키지를 불러와 Node 가 직접 읽지 못한다. */
@@ -21,8 +21,8 @@ function hexToRgb(hex: string): Rgb {
   return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
 }
 
-/** 기대하는 띠·바탕 색이다. 색 글자를 다시 적지 않고 토큰에서 만든다. */
-export const LILAC_RGB: Rgb = hexToRgb(PASTEL_TOKENS.lilac);
+/** 기대하는 띠·바탕 색이다. 실측 브라우저는 밝은 판으로 열리므로 `--color-lilac` 의 밝은 판 물감을 쓴다. 시험이 전역 CSS 와 견준다. */
+export const LILAC_RGB: Rgb = hexToRgb(KR_TOKENS.light["kr-yeonjjok"]);
 
 /** 두 상자의 x·y·너비·높이가 모두 오차 안이면 같다. 한쪽이라도 상자가 없으면(그려지지 않음) 같지 않다. */
 export function boxesMatch(before: Box | null, after: Box | null): boolean {
