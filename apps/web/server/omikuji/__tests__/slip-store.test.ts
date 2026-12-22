@@ -80,6 +80,37 @@ describe.each(stores)("%s 저장소의 쪽지 발급", (_name, make) => {
     expect(first).toMatchObject({ stickNo: 1, drawIndex: 1 });
   });
 
+  // 저장소가 문구 판을 쓰기 전까지는 2판 값을 넘겨도 세 저장소 모두 1판 행을 남긴다.
+  it.each([
+    ["1판", outcome(1)],
+    ["2판", { ...outcome(1), copyEdition: 2 as const, extraItemLines: [1, 3] }],
+  ])("%s 뽑기 값을 발급하고 다시 읽으면 문구 판 칸의 키가 아예 없다", async (_edition, drawn) => {
+    const store = await make();
+    const issued = await store.issueSlip(slipInput(1, { outcome: drawn }));
+    if (!("drawId" in issued)) throw new Error("발급되지 않았다");
+    const shareId = await store.ensureShareId(issued.drawId, () => "SlipShare004");
+
+    const byKey = await store.findSlipByRequestKey(TOKEN, slipInput(1).requestKey);
+    const byDay = await store.findSlipByDay(TOKEN, DAY, 1);
+    const byShare = await store.findByShareId(shareId);
+
+    for (const record of [issued, byKey, byDay, byShare]) {
+      expect(Object.keys(record ?? {}).sort()).toEqual([
+        "artNo",
+        "drawId",
+        "drawIndex",
+        "drawToken",
+        "grade",
+        "issuedAt",
+        "itemLines",
+        "kstDay",
+        "poemNo",
+        "requestKey",
+        "stickNo",
+      ]);
+    }
+  });
+
   it("옛 표에 두 장이 있으면 쪽지는 셋째 회차로 들어가고 넷째는 넣지 않는다", async () => {
     const store = await make();
     await store.issueDraw(legacyInput(1));

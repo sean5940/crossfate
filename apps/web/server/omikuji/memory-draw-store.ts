@@ -44,9 +44,14 @@ export function createMemoryDrawStore(seed: readonly DrawRecord[] = []): MemoryD
       if (earlier !== undefined) return copySlip(earlier);
       const used = rowsOfDay(input.drawToken, input.kstDay).length + slipsOfDay(input.drawToken, input.kstDay).length;
       if (used >= OMIKUJI_DAILY_LIMIT) return { status: "exhausted" };
+      // D1·파일처럼 1판 칸만 담는다. 펼쳐 담으면 2판 값의 문구 판 키가 새어 들어간다.
+      const { grade, stickNo, poemNo, artNo, itemLines } = input.outcome;
       const record: SlipRecord = {
-        ...input.outcome,
-        itemLines: [...input.outcome.itemLines],
+        grade,
+        stickNo,
+        poemNo,
+        artNo,
+        itemLines: [...itemLines],
         drawId: crypto.randomUUID(),
         requestKey: input.requestKey,
         drawToken: input.drawToken,

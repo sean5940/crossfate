@@ -47,6 +47,15 @@ export function stickNumberLabel(stickNo: number): string {
   return `\u7b2c ${stickNo} \u756a`;
 }
 
+/** 상자에서 나온 막대에 적을 번호 글이다(ADR-0075 6절). 아직 부르는 화면이 없는 스텁이다. */
+export function stickFaceLabel(stickNo: number): string {
+  void stickNo;
+  return "";
+}
+
+/** 한국어 뽑기 화면에 보이는 문자열의 키 목록이다(ADR-0075 6절). 키 꼴은 `test-support/omikuji-ko-strings.ts` 가 정한다. */
+export const OMIKUJI_KO_VISIBLE_STRING_KEYS: readonly string[] = [];
+
 export const OMIKUJI_DRAW_COPY_KO: OmikujiDrawCopy = {
   title: "흔들어 뽑는 오늘의 운세",
   intro:
