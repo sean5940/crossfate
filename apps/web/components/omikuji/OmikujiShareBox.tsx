@@ -32,6 +32,8 @@ export interface OmikujiShareBoxProps {
   grade: OmikujiAnyGrade;
   copy: OmikujiResultCopy;
   nav?: Navigator;
+  /** 공유 링크에 붙일 화면 표지(ADR-0076 6절). 아직 읽지 않는다. */
+  surface?: "omikuji";
 }
 
 const buttonClass = `${CALM_OUTLINE} flex-1 bg-[var(--color-card)] ${CALM_WRAP}`;

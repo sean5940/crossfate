@@ -8,8 +8,19 @@ import { LINK_LINE_CLASS } from "@/components/fortune-calendar/link-box";
 import { formUxKey } from "@/components/forms/PrivacySummary";
 import { shareUxKey } from "@/components/share-ux-key";
 import { card } from "@/components/ui";
+import type { ShareSurface } from "@/lib/share/share-marker";
 
-export function SendLinkBox({ title, url, children }: { title: string; url: string; children: ReactNode }): JSX.Element {
+export function SendLinkBox({
+  title,
+  url,
+  children,
+}: {
+  title: string;
+  url: string;
+  children: ReactNode;
+  /** 공유 링크에 붙일 화면 표지(ADR-0076 6절). 아직 읽지 않는다. */
+  surface?: ShareSurface;
+}): JSX.Element {
   return (
     <div data-ux-key={formUxKey("06", "send_link_box")} className={`mt-6 ${card} p-4`}>
       <p className="text-[14px] font-semibold">{title}</p>

@@ -13,6 +13,7 @@ import resultDictionary from "@/i18n/epic-20261104-result.json";
 import { publicPath } from "@/i18n/public-path";
 import { getResultScreenMessages, isEpicDictionaryLocale } from "@/i18n/result-screen";
 import { trackEvent } from "@/lib/analytics/client";
+import type { ShareSurface } from "@/lib/share/share-marker";
 import { tagShareUrl } from "@/lib/traffic/share-tag";
 import { isFreeOpen } from "@/server/paid-sale/free-open";
 
@@ -25,7 +26,15 @@ import { card } from "./ui";
  * 궁합은 생년월일을 다시 넣으면 새 궁합이 되어 다시 결제해야 하므로, 산 궁합을
  * 다시 여는 길이 이 링크뿐이라는 것을 문구로 알린다.
  */
-export function ShareBar({ path, kind = "result" }: { path: string; kind?: "result" | "match" }) {
+export function ShareBar({
+  path,
+  kind = "result",
+}: {
+  path: string;
+  kind?: "result" | "match";
+  /** 공유 링크에 붙일 화면 표지(ADR-0076 6절). 아직 읽지 않는다. */
+  surface?: ShareSurface;
+}) {
   const { locale, t: messages } = useI18n();
   const buttons = messages.share;
   const t = kind === "match" ? buttons.match : buttons;
@@ -102,6 +111,8 @@ export interface MatchShareBoxProps {
   title: string;
   /** 제목 아래 안내 한 줄. 연 궁합만 「다시 결제해야 해요」 안내를 넘긴다. 무료 열기면 그 자리에 무료 안내를 그린다. */
   note?: string;
+  /** 공유 링크에 붙일 화면 표지(ADR-0076 6절). 아직 읽지 않는다. */
+  surface?: ShareSurface;
 }
 
 /** 카카오 SDK 가운데 이 상자가 부르는 것만 적는다. SDK 는 이 앱이 불러오지 않아 없을 수 있다. */

@@ -32,6 +32,22 @@ export interface PublicPage {
   lastModified: string | null;
 }
 
+/**
+ * 페이지 종류마다 내놓는 언어다 (ADR-0076 2.1·6절). `enabled` 는 켜진 언어 모두라는 뜻이다.
+ * `listPublicPages` 는 아직 이 표를 읽지 않는다.
+ */
+export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | readonly SiteLocale[]>> = {
+  home: "enabled",
+  system: "enabled",
+  compare: "enabled",
+  type: "enabled",
+  legal: "enabled",
+  guide_index: "enabled",
+  guide: "enabled",
+  type_index: "enabled",
+  omikuji: "enabled",
+};
+
 type Env = Readonly<Record<string, string | undefined>>;
 
 function entry(
