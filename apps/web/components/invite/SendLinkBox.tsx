@@ -8,23 +8,26 @@ import { LINK_LINE_CLASS } from "@/components/fortune-calendar/link-box";
 import { formUxKey } from "@/components/forms/PrivacySummary";
 import { shareUxKey } from "@/components/share-ux-key";
 import { card } from "@/components/ui";
-import type { ShareSurface } from "@/lib/share/share-marker";
+import { withShareMarker, type ShareSurface } from "@/lib/share/share-marker";
 
 export function SendLinkBox({
   title,
   url,
   children,
+  surface,
 }: {
   title: string;
   url: string;
   children: ReactNode;
-  /** 공유 링크에 붙일 화면 표지(ADR-0076 6절). 아직 읽지 않는다. */
+  /** 보이는 주소에 붙일 화면 표지(ADR-0076 6절). 초대 화면은 네 공유 화면이 아니라 넘기지 않는다. */
   surface?: ShareSurface;
 }): JSX.Element {
   return (
     <div data-ux-key={formUxKey("06", "send_link_box")} className={`mt-6 ${card} p-4`}>
       <p className="text-[14px] font-semibold">{title}</p>
-      <p data-ux-key={shareUxKey("02", "invite_url")} className={LINK_LINE_CLASS}>{url}</p>
+      <p data-ux-key={shareUxKey("02", "invite_url")} className={LINK_LINE_CLASS}>
+        {surface === undefined ? url : withShareMarker(url, surface)}
+      </p>
       <div className="mt-3 flex gap-2">{children}</div>
     </div>
   );

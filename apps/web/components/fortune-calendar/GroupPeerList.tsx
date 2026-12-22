@@ -6,6 +6,7 @@
  */
 
 import { card } from "../ui";
+import type { ShareSurface } from "@/lib/share/share-marker";
 import type { GroupPeerCard } from "@/server/groups/group-view";
 
 import type { GroupPageMessages } from "./group-messages";
@@ -16,9 +17,11 @@ export interface GroupPeerListProps {
   peers: readonly GroupPeerCard[];
   invitePath: string;
   messages: GroupPageMessages;
+  /** 동료가 없을 때 그리는 초대 링크에 그대로 넘긴다. */
+  surface?: ShareSurface;
 }
 
-export function GroupPeerList({ peers, invitePath, messages }: GroupPeerListProps) {
+export function GroupPeerList({ peers, invitePath, messages, surface }: GroupPeerListProps) {
   return (
     <section className="mt-8">
       <h2 className="font-display text-xl font-bold break-keep" {...fcKeyAttr("07", "member_list_heading")}>
@@ -29,7 +32,7 @@ export function GroupPeerList({ peers, invitePath, messages }: GroupPeerListProp
           <p className="mt-4 text-[15px] leading-relaxed break-keep" {...fcKeyAttr("07", "solo_notice")}>
             {messages.solo}
           </p>
-          <GroupInviteLink invitePath={invitePath} label={messages.inviteLinkLabel} />
+          <GroupInviteLink invitePath={invitePath} label={messages.inviteLinkLabel} surface={surface} />
         </>
       ) : (
         <ul className="mt-4 space-y-3" {...fcKeyAttr("07", "member_list")}>

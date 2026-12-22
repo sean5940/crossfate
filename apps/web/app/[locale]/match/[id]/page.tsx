@@ -317,7 +317,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
             lockedScore={<LockedScoreCard points={t.points} note={lockedScoreNote} />}
             yearLine={yearMatchBlock}
             paidSlot={paidSlot}
-            shareBox={<MatchShareBox state="locked" url={sharePath} title={matchMessages.shareTitle} />}
+            shareBox={<MatchShareBox state="locked" url={sharePath} title={matchMessages.shareTitle} surface="match" />}
             // 막대는 이 끝 요소가 보이면 숨는다. id 를 단 요소가 보내기 상자를 감싸지 않게 끝 요소에만 단다.
             tail={<div id={MATCH_TAIL_ID}>{resultLinks}</div>}
           />
@@ -363,7 +363,13 @@ export default async function MatchPage({ params, searchParams }: Params) {
       <MatchHero profile={profile} t={t} scoreVisible={legacy} />
       <PeopleStrip profile={profile} />
       {/* 산 궁합을 다시 여는 길은 이 주소뿐이다. 맨 아래에 두면 놓치므로 상단 소개 바로 밑에 둔다. */}
-      <MatchShareBox state="unlocked" url={sharePath} title={ui.share.match.title} note={ui.share.match.note} />
+      <MatchShareBox
+        state="unlocked"
+        url={sharePath}
+        title={ui.share.match.title}
+        note={ui.share.match.note}
+        surface="match"
+      />
 
       {sections.map(
         (s) =>

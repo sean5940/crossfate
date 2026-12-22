@@ -1,7 +1,6 @@
 /**
  * ADR-0076 6절이 정한 새 공개 이름이 모두 있는지 확인한다(앞 증분의 `adr-0074-exports.test.ts` 를 본떴다).
  * ADR 이 값을 정한 상수는 그 값과 같은지 본다.
- * 마지막 묶음은 몸통이 아직 비어 있는지 본다. 몸통을 채우는 변경이 그 단언을 지운다.
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -394,15 +393,5 @@ describe("ADR-0076 상수의 값", () => {
     // 공통 수단 표의 copy 가 아니라 이 이벤트의 수단 표를 본다.
     expect(sanitizeEventParams("share_click", { surface: "match", method: "copy" as ShareClickMethod })).toBeNull();
     expect(sanitizeEventParams("share_click", { surface: "match", method: "link" })).toEqual({ surface: "match", method: "link" });
-  });
-});
-
-describe("몸통이 빈 스텁이다", () => {
-  it("공유 표지는 주소를 바꾸지 않는다", () => {
-    expect(withShareMarker("/a", "result")).toBe("/a");
-  });
-
-  it("유입 판정은 null 이다", () => {
-    expect(entryViewParams({ href: "https://crossfate.app/ko", referrer: "" })).toBeNull();
   });
 });
