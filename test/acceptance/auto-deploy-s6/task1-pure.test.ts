@@ -79,7 +79,8 @@ describe("TC-auto-deploy-s6-009 스모크 판정", () => {
   });
 
   const failures: Array<{ name: string; observations: SmokeObservations; ok: boolean[] }> = [
-    { name: "구매 버튼이 안 보이면 넷째만 실패다", observations: observed({ purchaseButtonVisible: false }), ok: [true, true, true, false] },
+    // 무료 열기 기간에는 구매 버튼이 없는 것이 맞아 기록만 하고 막지 않는다(ADR-0069 2.8).
+    { name: "구매 버튼이 안 보여도 실패가 아니다", observations: observed({ purchaseButtonVisible: false }), ok: [true, true, true, true] },
     { name: "홈 500 은 첫째만 실패다", observations: observed({ home: 500 }), ok: [false, true, true, true] },
     { name: "홈 404 는 실패가 아니다", observations: observed({ home: 404 }), ok: [true, true, true, true] },
     { name: "홈 499 는 실패가 아니다", observations: observed({ home: 499 }), ok: [true, true, true, true] },
@@ -97,12 +98,12 @@ describe("TC-auto-deploy-s6-009 스모크 판정", () => {
     });
   }
 
-  it("TC-auto-deploy-s6-009 결제 화면 응답 없음과 구매 버튼 없음이 함께면 셋째와 넷째가 실패이고 처음 실패한 확인은 결제 화면이다", () => {
+  it("TC-auto-deploy-s6-009 결제 화면 응답 없음과 구매 버튼 없음이 함께면 셋째만 실패이고 처음 실패한 확인은 결제 화면이다", () => {
     expectSmokeLabels();
     const checks = evaluateSmoke(observed({ checkout: null, purchaseButtonVisible: false }));
 
     expect(checks.map((check) => check.id)).toEqual(SMOKE_IDS);
-    expect(checks.map((check) => check.ok)).toEqual([true, true, false, false]);
+    expect(checks.map((check) => check.ok)).toEqual([true, true, false, true]);
     expect(checks.find((check) => !check.ok)?.id).toBe("checkout");
   });
 });
