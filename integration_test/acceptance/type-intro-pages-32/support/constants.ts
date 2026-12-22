@@ -34,8 +34,10 @@ export const K = {
   hubList: "ux.type_intro_pages_32.02.type_list",
   hubTypeLink: "ux.type_intro_pages_32.02.type_link",
   hubTypeName: "ux.type_intro_pages_32.02.type_name",
-  homeHubLink: "ux.type_intro_pages_32.03.hub_link",
 } as const;
+
+/** 홈의 유형 버튼 Key 예요. 첫 화면 배치를 바꾼 crossfate-s3-design-md 레지스트리 값이라 `K` 와 따로 둬요. */
+export const HOME_TYPES_LINK_KEY = "ux.crossfate_s3_design_md.01.types_link";
 
 /** 체계 이름이에요. 화면에 나오는 차례 그대로예요(ADR-0032 2.1 표). */
 export const SYSTEM_NAMES = ["사주", "서양 점성술", "수비학", "태국 점성술"] as const;
@@ -111,14 +113,14 @@ export const HOME_TEST_FILES = [
 ] as const;
 
 /**
- * 위 여섯 파일의 git blob 해시예요. epic root 가 갈라진 main 커밋 `521b13f5` 에서 `git rev-parse 521b13f5:<경로>` 로 구했어요.
- * `git diff --stat 521b13f5 -- <여섯 경로>` 가 빈 출력인 것도 확인했어요.
+ * 위 여섯 파일의 git blob 해시예요. consent-persist·consent-withdraw 는 main 커밋 `521b13f5` 의 값 그대로예요.
+ * 나머지 넷은 crossfate-s3-design-md 테스트 계획 5절에 따라 커밋 `008629b0` 이 고친 판이에요. `git ls-tree 008629b0 <경로>` 로 구했어요.
  */
 export const HOME_TEST_BLOBS: Readonly<Record<(typeof HOME_TEST_FILES)[number], string>> = {
-  "test/acceptance/epic-20261102/consent-banner.test.tsx": "c441c4e87a42496a05db0063e528d8a2b0cbb013",
+  "test/acceptance/epic-20261102/consent-banner.test.tsx": "311ce32a4887e021804ecd89a407b275a4b743da",
   "test/acceptance/epic-20261102/consent-persist.test.tsx": "576ddc12a8c4aedfd0a0bf470981839f2b7879ed",
   "test/acceptance/epic-20261102/consent-withdraw.test.tsx": "6f610aeb110a59d86eeca0fe3ec9d75e04b428cd",
-  "integration_test/acceptance/epic-20261102/home-cards.test.ts": "a78b4d37a74d9d9c43be75253d6be44da06be989",
-  "integration_test/acceptance/epic-20261102/reading-count.test.ts": "969cedfc673a3e59bd8fc92df8bda1ad8d24bceb",
-  "integration_test/acceptance/epic-20261102/reading-count-perf.test.ts": "4a33803b2a0d5af8f683e517da932eb7d3e54d1f",
+  "integration_test/acceptance/epic-20261102/home-cards.test.ts": "daf1863831177a1434aa8e9624a000ddf3a1b109",
+  "integration_test/acceptance/epic-20261102/reading-count.test.ts": "2d5166b3355d498f01da618834f5d675b09d1a4a",
+  "integration_test/acceptance/epic-20261102/reading-count-perf.test.ts": "e29acc0b3426113f01094b2478057c319f8d030f",
 };

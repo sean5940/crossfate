@@ -90,7 +90,10 @@ describe("TC-ko-omikuji-2026-11-001 한국어 첫 화면 입구", () => {
     expect(entry.tagName, "입구 요소는 a").toBe("A");
     expect(entry.getAttribute("href"), "입구 href").toBe(OMIKUJI);
     expect(fold(entry.textContent), "입구 글자가 비지 않는다").not.toBe("");
-    expect(container.querySelectorAll(`a[href="${OMIKUJI}"]`), "a[href=/omikuji] 는 문서 전체에 1개").toHaveLength(1);
+    // 공통 틀(머리·서랍·바닥 내비)도 뽑기로 잇는다. 틀은 `data-frame-chrome` 으로 찾아 빼고 본문만 센다.
+    const bodyLinks = [...container.querySelectorAll(`a[href="${OMIKUJI}"]`)].filter((link) => link.closest("[data-frame-chrome]") === null);
+    expect(bodyLinks, "a[href=/omikuji] 는 본문에 1개").toHaveLength(1);
+    expect(bodyLinks[0] === entry, "본문의 /omikuji 링크는 입구 링크다").toBe(true);
 
     expect(parts.leads, "입구 안내(LEAD)는 정확히 1개").toHaveLength(1);
     const lead = parts.lead;
