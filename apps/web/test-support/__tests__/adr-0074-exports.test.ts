@@ -1,6 +1,6 @@
 /**
  * ADR-0074 6절이 정한 새 공개 이름이 모두 있는지 확인한다(앞 증분의 `adr-0069-exports.test.ts` 를 본떴다).
- * ADR 이 값을 정한 상수는 그 값과 같은지 본다. 아직 스텁인 표현 자료가 시험을 거짓으로 통과시키지 않는지도 본다.
+ * ADR 이 값을 정한 상수는 그 값과 같은지 본다.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -371,12 +371,5 @@ describe("ADR-0074 상수의 값", () => {
     expect(NEXT_RSC_NAV_HEADERS).toMatchObject({ RSC: "1", "Sec-Fetch-Dest": "empty" });
     expect(JSON.parse(decodeURIComponent(NEXT_RSC_NAV_HEADERS["Next-Router-State-Tree"] ?? ""))).toEqual(["", {}]);
     expect(BROWSER_PRERENDER_HEADERS).toEqual({ "Sec-Fetch-Dest": "document", "Sec-Purpose": "prefetch;prerender" });
-  });
-});
-
-/** 몸통을 채우는 뒤 작업이 이 묶음을 지운다. */
-describe("스텁은 인수 시험을 거짓으로 통과시키지 않는다", () => {
-  it("출처 목록이 비어 있다", () => {
-    expect(collectExpressionSources()).toEqual([]);
   });
 });
