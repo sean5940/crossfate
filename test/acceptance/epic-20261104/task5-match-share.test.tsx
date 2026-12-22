@@ -114,10 +114,11 @@ function statusDisplays(box: Element): { place: string; kind: string; text: stri
 /**
  * 보내는 주소가 지금 궁합 주소에 그 수단의 출처 표지를 단 주소와 글자까지 같은지 본다.
  * epic-20261115-2(ADR-0034 2.7)가 버튼이 내보내는 링크에 표지를 붙여 기대값을 `tagShareUrl(<지금 주소>, <수단>)` 으로 바꿨다.
+ * global-reach-10k(ADR-0076 2.4)는 그 끝에 `share=match` 를 하나 더하고 카카오 링크에서는 utm 을 뺐다.
  */
 function expectTaggedMatchUrl(actual: string | undefined, plain: string, tagged: string, matchId: string, what: string): void {
   expect(plain, `${what} matchShareUrl 가 궁합 주소`).toContain(`/match/${matchId}`);
-  expect(actual, `${what} 보낸 주소가 tagShareUrl 결과와 같음`).toBe(tagged);
+  expect(actual, `${what} 보낸 주소가 표지를 단 기대 주소와 같음`).toBe(tagged);
 }
 
 /** 카카오 대역이 받은 공유 호출(`sendDefault`·`sendScrap`)만 모은다. */
@@ -134,8 +135,10 @@ describe("잠긴 궁합 보내기 상자", () => {
     const { matchShareUrl } = await import("@/components/ShareBar");
     const url = matchShareUrl(window.location.origin, "ko", matchId);
     const { tagShareUrl } = await import("@/lib/traffic/share-tag");
-    const copyUrl = tagShareUrl(url, "copy");
-    const kakaoUrl = tagShareUrl(url, "kakao");
+    const { withShareMarker } = await import("@/lib/share/share-marker");
+    const copyUrl = withShareMarker(tagShareUrl(url, "copy"), "match");
+    const kakaoUrl = withShareMarker(url, "match");
+    for (const expected of [copyUrl, kakaoUrl]) expect.soft(new URL(expected).searchParams.getAll("share"), `기대 주소의 share 표지(${expected})`).toEqual(["match"]);
     const clipboard = installClipboardStub();
     const kakao = installKakaoStub();
     setNativeShare(true);
@@ -152,7 +155,7 @@ describe("잠긴 궁합 보내기 상자", () => {
     const shares = kakaoShareCalls(kakao);
     expect(shares, "카카오 공유 호출 수").toHaveLength(1);
     expect(JSON.stringify(shares[0]?.args), "카카오 대역이 받은 인자에 든 주소").toContain(url);
-    expect(JSON.stringify(shares[0]?.args), "카카오 대역이 받은 인자에 든 kakao 표지 주소").toContain(JSON.stringify(kakaoUrl));
+    expect(JSON.stringify(shares[0]?.args), "카카오 대역이 받은 인자에 든 match 표지 주소").toContain(JSON.stringify(kakaoUrl));
 
     clipboard.rejectAlways();
     press(found(byKey(locked, epicKey("07.share_copy")), "잠긴 궁합 07.share_copy(거부 뒤)"));
@@ -258,15 +261,17 @@ describe("궁합 보내기 상자 이벤트", () => {
       const box = found(byKey(screen, epicKey("07.share_box")), `${what} 07.share_box`);
       // 관찰자는 상자 자신이나 그것을 감싼 요소를 본다.
       const watching = observer.instances.filter((instance) => Array.from(instance.targets).some((target) => target === box || target.contains(box) || box.contains(target)));
+      found(watching[0], `${what} 상자를 보는 관찰자`);
+      // share_view 관찰자(ADR-0076 2.6)가 하나 더 붙을 수 있다. 둘 다 0.5 이고 match_share_box_view 의 횟수는 아래 단언이 센다.
       expect(
-        watching.map((instance) => instance.threshold),
+        [...new Set(watching.map((instance) => instance.threshold))],
         `${what} 상자를 보는 관찰자의 threshold`,
       ).toEqual([0.5]);
-      const target = found(Array.from(watching[0]?.targets ?? [])[0], `${what} 관찰 대상`);
+      const targets = new Set(watching.flatMap((instance) => Array.from(instance.targets)));
 
       const fire = (isIntersecting: boolean, intersectionRatio: number): void => {
         act(() => {
-          observer.fire(target, { isIntersecting, intersectionRatio });
+          for (const target of targets) observer.fire(target, { isIntersecting, intersectionRatio });
         });
       };
       const views = () => eventCalls(probe).filter((call) => call.name === "match_share_box_view");

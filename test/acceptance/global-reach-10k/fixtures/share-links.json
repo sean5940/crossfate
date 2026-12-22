@@ -1,0 +1,42 @@
+[
+  {
+    "surface": "omikuji",
+    "box": "components/omikuji/OmikujiShareBox.tsx",
+    "component": "OmikujiShareBox",
+    "props": ["url", "grade", "copy"],
+    "boxSelector": "div[data-ux-key=\"ux.omikuji_draw_i3.02.share_box\"]",
+    "methods": ["native", "copy"],
+    "receivePath": { "ko": "/omikuji/s/<shareId>", "en": null },
+    "fixedQuery": "utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i3"
+  },
+  {
+    "surface": "result",
+    "box": "components/ShareBar.tsx",
+    "component": "ShareBar",
+    "props": ["path"],
+    "boxSelector": "div[data-ux-key=\"ux.epic_20261115_2.01.share_box\"]",
+    "methods": ["native", "copy"],
+    "receivePath": { "ko": "/result/<id>", "en": "/en/result/<id>" },
+    "fixedQuery": null
+  },
+  {
+    "surface": "match",
+    "box": "components/ShareBar.tsx",
+    "component": "MatchShareBox",
+    "props": ["state", "url", "title", "note"],
+    "boxSelector": "section[data-ux-key=\"ux.epic_20261104.07.share_box\"]",
+    "methods": ["kakao", "copy", "native"],
+    "receivePath": { "ko": "/match/<id>", "en": "/en/match/<id>" },
+    "fixedQuery": null
+  },
+  {
+    "surface": "group",
+    "box": "components/fortune-calendar/GroupInviteLink.tsx",
+    "component": "GroupInviteLink",
+    "props": ["invitePath", "label"],
+    "boxSelector": "div[data-ux-key=\"ux.epic_20261115_2.03.invite_box\"]",
+    "methods": ["native", "copy"],
+    "receivePath": { "ko": "/ko/group/<id>/join", "en": null },
+    "fixedQuery": null
+  }
+]

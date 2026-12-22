@@ -1,0 +1,20 @@
+[
+  { "row": "E01", "href": "https://crossfate.app/ko/omikuji?share=omikuji", "referrer": "", "expected": { "entry": "share", "lang": "ko", "page_type": "omikuji" } },
+  { "row": "E02", "href": "https://crossfate.app/en/guides/x?share=result", "referrer": "https://www.google.com/", "expected": { "entry": "share", "lang": "en", "page_type": "guide" } },
+  { "row": "E03", "href": "https://crossfate.app/ko", "referrer": "https://www.google.com/", "expected": { "entry": "search", "lang": "ko", "page_type": "home" } },
+  { "row": "E04", "href": "https://crossfate.app/en/system/western", "referrer": "https://www.google.co.kr/", "expected": { "entry": "search", "lang": "en", "page_type": "system" } },
+  { "row": "E05", "href": "https://crossfate.app/ko/type", "referrer": "https://m.search.naver.com/search.naver?query=x", "expected": { "entry": "search", "lang": "ko", "page_type": "type" } },
+  { "row": "E06", "href": "https://crossfate.app/ko", "referrer": "android-app://com.google.android.googlequicksearchbox/", "expected": { "entry": "search", "lang": "ko", "page_type": "home" } },
+  { "row": "E07", "href": "https://crossfate.app/ko", "referrer": "", "expected": { "entry": "direct", "lang": "ko", "page_type": "home" } },
+  { "row": "E08", "href": "https://crossfate.app/", "referrer": "", "expected": { "entry": "direct", "lang": "ko", "page_type": "home" } },
+  { "row": "E09", "href": "https://crossfate.app/ko/match/abc", "referrer": "https://example.org/post", "expected": { "entry": "other", "lang": "ko", "page_type": "result" } },
+  { "row": "E10", "href": "https://crossfate.app/ko", "referrer": "https://gemini.google.com/app", "expected": { "entry": "other", "lang": "ko", "page_type": "home" } },
+  { "row": "E11", "href": "https://crossfate.app/ko", "referrer": "not a url", "expected": { "entry": "other", "lang": "ko", "page_type": "home" } },
+  { "row": "E12", "href": "https://crossfate.app/ko/guides", "referrer": "https://crossfate.app/ko", "expected": null },
+  { "row": "E13", "href": "https://crossfate.app/ko/birth", "referrer": "", "expected": { "entry": "direct", "lang": "ko" } },
+  { "row": "E14", "href": "https://crossfate.app/ko/invite/abc", "referrer": "", "expected": { "entry": "direct", "lang": "ko", "page_type": "result" } },
+  { "row": "E15", "href": "https://crossfate.app/ko?share=bogus", "referrer": "", "expected": { "entry": "direct", "lang": "ko", "page_type": "home" } },
+  { "row": "E16", "href": "https://crossfate.app/en/compare/saju-vs-western", "referrer": "https://duckduckgo.com/", "expected": { "entry": "search", "lang": "en", "page_type": "compare" } },
+  { "row": "E17", "href": "https://crossfate.app/ko/result/abc", "referrer": "https://www.bing.com/", "expected": { "entry": "search", "lang": "ko", "page_type": "result" } },
+  { "row": "E18", "href": "https://crossfate.app/compare/saju-vs-thai", "referrer": "https://www.google.com/", "expected": { "entry": "search", "lang": "ko", "page_type": "compare" } }
+]
