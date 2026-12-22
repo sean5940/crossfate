@@ -7,6 +7,7 @@
  */
 
 import { ALL_CORRECTIONS, type Corrections } from "../corrections";
+import { standardCivil } from "../julian";
 import { kstYear } from "../kst";
 import { termClockWith } from "../time/clock";
 import type { BirthInput, SystemReading } from "../types";
@@ -222,7 +223,6 @@ export function computeSajuWith(
 ): SystemReading<SajuRaw> {
   const birth = computeSajuBirthWith(input, corrections);
   const { hasHour, luck, luckDirection: direction, ...head } = birth.raw;
-  const { civil } = termClockWith(input, corrections);
   const dayEl = birth.raw.dayElement;
   const dayPol = stemPolarity(birth.raw.day.stem);
 
@@ -235,8 +235,9 @@ export function computeSajuWith(
 
   let nowLuck: SajuRaw["currentLuck"] = null;
   if (luck) {
-    // 한국 나이로 센다. 사주에서 대운을 셀 때 쓰는 방식이다.
-    const age = thisYear - civil.year + 1;
+    // 한국 나이로 센다. 사주에서 대운을 셀 때 쓰는 방식이다. 태어난 해는 절기와 견주는
+    // 시각이 아니라 태어난 곳의 달력에서 읽는다. 앞의 것은 연말 밤에 다음 해로 넘어간다.
+    const age = thisYear - standardCivil(input).year + 1;
     const found = currentLuck(luck, age);
     if (found) nowLuck = { ...found, age };
   }

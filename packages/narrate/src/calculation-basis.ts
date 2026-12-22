@@ -72,17 +72,17 @@ const COPY: Record<NoticeLocale, NoticeCopy> = {
       thai_source: "태국 값의 출처",
     },
     texts: {
-      day_boundary: "자정(0시)에 날이 바뀌어요. 출생 시각을 아래 기준으로 옮긴 뒤에 따져요.",
+      day_boundary: "사주의 날은 자정(0시)에 바뀌어요. 출생 시각을 아래 기준으로 옮긴 뒤에 따져요.",
       longitude:
         "한국에서 태어났으면 경도 1도에 4분씩 시각을 옮겨 계산해요. 태어난 곳을 비우거나 해외에서 태어났으면 옮기지 않아요. 출생 시각을 모를 때도 옮기지 않아요.",
       clock_history:
         "한국에서 서머타임을 쓴 1948~1951년과 1955~1960년과 1987~1988년은 당긴 시간을 빼고 계산해요. 표준시가 UTC+8:30이던 1954~1961년도 실제 시각으로 바꿔요. 출생 시각을 모르면 이 계산은 하지 않아요.",
-      lunar: "한국천문연구원 음양력과 같은 기준이에요. 한국 시각으로 달이 새로 차기 시작하는 날을 초하루로 봐요.",
+      lunar: "한국 음력은 한국천문연구원 음양력과 같은 기준이에요. 한국 시각으로 달이 새로 차기 시작하는 날을 초하루로 봐요.",
     },
     lateZiHour: {
       next_day:
-        "23시대에 태어나면 날은 그날로 보고 태어난 시는 다음 날의 첫 시로 봐요. 해외에서 태어났으면 시도 그날 것으로 봐요.",
-      same_day: "23시대에 태어나면 날도 태어난 시도 그날 것으로 봐요.",
+        "아래 기준으로 옮긴 시각이 23시대면 사주의 날은 그날로 보고 태어난 시는 다음 날의 첫 시로 봐요. 해외에서 태어났으면 시도 그날 것으로 봐요.",
+      same_day: "아래 기준으로 옮긴 시각이 23시대면 사주의 날도 태어난 시도 그날 것으로 봐요.",
     },
     thaiSource: `화요일과 수요일에 태어난 사람의 피할 색은 태국 매체 ${THAI_SOURCE_NAME} 기사를 따라요.`,
     thaiSourceGap: "행운 방향 일부는 출처를 찾지 못해 이전 값을 두었어요.",
@@ -99,18 +99,19 @@ const COPY: Record<NoticeLocale, NoticeCopy> = {
       thai_source: "Source for Thai values",
     },
     texts: {
-      day_boundary: "The day changes at midnight (00:00), after the birth time is adjusted by the rules below.",
+      day_boundary: "For Saju, the day changes at midnight (00:00), after the birth time is adjusted by the rules below.",
       longitude:
         "For a birthplace in Korea, we shift the time by 4 minutes per degree of longitude. We don't shift it if the birthplace is blank or outside Korea, or if the birth time is unknown.",
       clock_history:
         "We take out the extra hour for the years Korea used daylight saving time (1948–1951, 1955–1960 and 1987–1988). We also convert births from 1954–1961, when standard time was UTC+8:30. We skip this if the birth time is unknown.",
       lunar:
-        "Lunar dates follow the same rule as the Korea Astronomy and Space Science Institute. A lunar month starts on the day of the new moon in Korean time.",
+        "Korean lunar dates follow the same rule as the Korea Astronomy and Space Science Institute. A lunar month starts on the day of the new moon in Korean time.",
     },
     lateZiHour: {
       next_day:
-        "If you were born between 23:00 and midnight, your day stays the same and your birth hour counts as the first hour of the next day. For births outside Korea, the hour also stays with the same day.",
-      same_day: "If you were born between 23:00 and midnight, both your day and your birth hour stay with the same day.",
+        "If the adjusted birth time falls between 23:00 and midnight, your Saju day stays the same and your birth hour counts as the first hour of the next day. For births outside Korea, the hour also stays with the same day.",
+      same_day:
+        "If the adjusted birth time falls between 23:00 and midnight, both your Saju day and your birth hour stay with the same day.",
     },
     thaiSource: `Colors to avoid for people born on Tuesday or Wednesday follow an article from the Thai site ${THAI_SOURCE_NAME}.`,
     thaiSourceGap: "We found no source for some lucky directions, so those keep their earlier values.",
