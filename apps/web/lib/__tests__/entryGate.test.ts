@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ACCESS_COUNTRY_HEADER } from "../geo/access-country";
@@ -29,7 +32,9 @@ describe("첫 진입 이동은 문서 요청에만 난다", () => {
 
   it("RSC·프리패치 머리가 있는 뿌리 요청은 문서 요청과 같은 곳으로 조각 없이 이동한다", () => {
     for (const header of ["rsc", "next-router-prefetch", "next-router-state-tree"]) {
-      const decision = decideEntry(request("/", { headers: { ...EN_HEADERS, [header]: "1" } }), "US", ON);
+      // Accept 만 보면 문서 요청이다. 라우터 머리를 읽어야 조각이 빠진다.
+      const headers = { ...EN_HEADERS, accept: "text/html", [header]: "1" };
+      const decision = decideEntry(request("/", { headers }), "US", ON);
       expect(decision.kind, header).toBe("respond");
       if (decision.kind !== "respond") return;
       expect(decision.response.status, header).toBe(307);
@@ -133,6 +138,13 @@ describe("넘긴 요청의 응답에 쿠키와 언어 신호를 더한다", () =
     vi.stubGlobal("HTMLRewriter", FakeRewriter);
     withLocaleOutcome(page(), await switchDecision());
     expect(calls).toEqual([["head", meta, { html: true }]]);
+  });
+
+  it("worker.ts 가 Next 응답에 withLocaleOutcome 을 건다", () => {
+    // worker.ts 는 빌드 산출물을 import 해 부를 수 없어 소스 글자로 본다.
+    const source = readFileSync(fileURLToPath(new URL("../../worker.ts", import.meta.url)), "utf8");
+    expect(source).toContain("const response = withLocaleOutcome(answered, decision);");
+    expect(source).toContain("return noindexOffProduction(request.url, response);");
   });
 
   it("HTML 이 아니면 본문을 바꾸지 않고 더할 것이 없으면 받은 응답 그대로다", async () => {
