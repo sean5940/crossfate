@@ -359,27 +359,29 @@ describe("이벤트 표 열네 줄", () => {
   });
 });
 
+describe("구현된 자리는 값을 낸다", () => {
+  it.each([DATE_INPUT, YEAR_INPUT])("submitNewyearInput 이 두 언어 모두 성공한다: $mode", async (input) => {
+    for (const locale of ["ko", "en"] as const) expect((await submitNewyearInput(locale, input)).ok).toBe(true);
+  });
+
+  it("띠 열둘과 그림 열셋과 영어 글이 있다", () => {
+    expect(DDI_SLUGS).toHaveLength(12);
+    expect(publicPageSlugs("newyear_ddi")).toEqual(DDI_SLUGS);
+    expect(KIT_ASSETS).toHaveLength(13);
+    expect(listNewyearTextsEn().length).toBeGreaterThan(144 * 13);
+    expect(newyearTexts("en").tojeongReading("811").ok).toBe(true);
+    expect(krThemeCss("[data-kr-theme]")).toContain("prefers-color-scheme: dark");
+  });
+
+  it("반입 점검 둘이 통과한다", () => {
+    expect(checkKitOutputs(`${REPO_ROOT}apps/web/public/newyear/kit`)).toEqual({ ok: true, problems: [] });
+    expect(checkMotionOutputs(`${REPO_ROOT}apps/web/public/newyear/motion`)).toEqual({ ok: true, problems: [] });
+  });
+});
+
 describe("스텁은 결과를 내지 않는다", () => {
-  it.each([DATE_INPUT, YEAR_INPUT])("submitNewyearInput 이 성공 view 를 내지 않는다: $mode", async (input) => {
-    for (const locale of ["ko", "en"] as const) expect((await submitNewyearInput(locale, input)).ok).toBe(false);
-  });
-
-  it("띠·그림·영어 글 목록이 비어 있다", () => {
-    expect(DDI_SLUGS).toEqual([]);
-    expect(KIT_ASSETS).toEqual([]);
-    expect(listNewyearTextsEn()).toEqual([]);
-    expect(newyearTexts("en").tojeongReading("811").ok).toBe(false);
-    expect(krThemeCss("[data-kr-theme]")).toBe("");
-  });
-
-  it("반입 점검 둘이 통과하지 않는다", () => {
-    expect(checkKitOutputs("apps/web/public/newyear/kit")).toEqual({ ok: false, problems: ["not implemented"] });
-    expect(checkMotionOutputs("apps/web/public/newyear/motion")).toEqual({ ok: false, problems: ["not implemented"] });
-  });
-
   it("공개 페이지 등록표에 띠 쪽이 없다", () => {
     expect(listPublicPages().filter((page) => page.key.startsWith("newyear_ddi:"))).toEqual([]);
-    expect(publicPageSlugs("newyear_ddi")).toEqual([]);
   });
 
   it("카카오 키를 읽지 않고 공유가 준비됐다고 하지 않는다", async () => {
