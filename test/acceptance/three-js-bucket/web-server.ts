@@ -8,6 +8,7 @@
  *   `GA4_MEASUREMENT_ID`·`GLOBAL_LAUNCH`·`ENABLED_LOCALES`·`TZ` 는 자식 환경에서 뺀다(테스트 계획 4절).
  *   같은 트리를 여러 시험 파일이 함께 빌드하면 `.next` 가 서로 덮인다. 그래서 트리마다 잠금 디렉터리로 차례를 세우고
  *   커밋과 작업 트리 상태가 같으면 다시 빌드하지 않는다(빌드 표지 파일).
+ * - `startIsolatedWeb({ env, ref?, stretch? })`: 환경 변수를 더 넘긴 빌드와 글 늘림 빌드를 임시 자리에 지어 띄운다.
  * - `initialScriptUrls(html, baseUrl)`: HTML 의 `<script src>` 전부를 절대 주소로 낸다.
  * - `THREE_MARKERS`·`threeMarkersIn(jsText)`: three 축소본에 남는 문자열과 그 검색이다.
  * - `launchChromium(opts)`: Playwright Chromium 을 띄운다. WebGL 을 켜면 swiftshader 를 쓰고 끄면 WebGL·3D API 를 끈다.
@@ -17,7 +18,7 @@
 
 import { execFile, spawn, type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -50,15 +51,17 @@ export function initialScriptUrls(html: string, baseUrl: string): string[] {
   return urls;
 }
 
-function childEnv(): NodeJS.ProcessEnv {
+type ExtraEnv = Readonly<Record<string, string>>;
+
+function childEnv(extra: ExtraEnv = {}): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...process.env, NEXT_TELEMETRY_DISABLED: "1" };
   for (const name of STRIPPED_ENV) delete env[name];
-  return env;
+  return { ...env, ...extra };
 }
 
-function run(cmd: string, args: readonly string[], cwd: string, timeoutMs: number): Promise<string> {
+function run(cmd: string, args: readonly string[], cwd: string, timeoutMs: number, extra: ExtraEnv = {}): Promise<string> {
   return new Promise((resolvePromise, reject) => {
-    execFile(cmd, [...args], { cwd, env: childEnv(), maxBuffer: 64 * 1024 * 1024, timeout: timeoutMs }, (error, stdout, stderr) => {
+    execFile(cmd, [...args], { cwd, env: childEnv(extra), maxBuffer: 256 * 1024 * 1024, timeout: timeoutMs }, (error, stdout, stderr) => {
       if (error !== null) {
         const tail = `${stdout}\n${stderr}`.trim().split("\n").slice(-20).join("\n");
         reject(new Error(`${cmd} ${args.join(" ")} 실패(${cwd}): ${error.message}\n${tail}`));
@@ -171,16 +174,91 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
   });
 }
 
-async function startServer(root: string): Promise<{ baseUrl: string; stop(): Promise<void> }> {
+/** 환경이나 산출 디렉터리가 다른 빌드의 자리다. */
+interface IsolatedBuild {
+  root: string;
+  env: ExtraEnv;
+}
+
+const BUILD_PATHS = ["apps/web", "packages", "pnpm-lock.yaml", "package.json", "pnpm-workspace.yaml"];
+
+/**
+ * 환경이 다른 빌드를 공유 `.next` 와 겹치지 않는 임시 worktree 에 만든다.
+ * `ref` 가 없으면 지금 HEAD 에 커밋 안 한 변경과 새 파일을 옮겨 얹는다. 내용과 환경이 같으면 다시 빌드하지 않는다.
+ * 글 늘림 빌드는 같은 자리의 `.next-stretch` 에 쌓여 두 판이 서로 덮지 않는다.
+ */
+async function buildIsolated(opts: { ref?: string; env: ExtraEnv; stretch: boolean }): Promise<IsolatedBuild> {
+  const sha = (await run("git", ["rev-parse", "--verify", `${opts.ref ?? "HEAD"}^{commit}`], REPO_ROOT, 60_000)).trim();
+  const patch = opts.ref === undefined ? await run("git", ["diff", "HEAD", "--binary", "--", ...BUILD_PATHS], REPO_ROOT, 120_000) : "";
+  const untracked =
+    opts.ref === undefined
+      ? (await run("git", ["ls-files", "--others", "--exclude-standard", "--", ...BUILD_PATHS], REPO_ROOT, 60_000))
+          .split("\n")
+          .map((line) => line.trim())
+          .filter((line) => line.length > 0)
+      : [];
+  const envText = JSON.stringify(Object.entries(opts.env).sort(([a], [b]) => (a < b ? -1 : 1)));
+  const place = createHash("sha1").update(`${REPO_ROOT}\n${opts.ref === undefined ? "work" : sha}\n${envText}`).digest("hex").slice(0, 16);
+  const hash = createHash("sha1").update(`${sha}\n${envText}\n`).update(patch);
+  for (const file of untracked) hash.update(`\n${file}\n`).update(readFileSync(join(REPO_ROOT, file)));
+  const stamp = hash.digest("hex");
+  const root = join(tmpdir(), `three-js-bucket-env-${place}`);
+  const env: ExtraEnv = opts.stretch ? { ...opts.env, CF_TEXT_STRETCH: "1.5" } : opts.env;
+  await withTreeLock(root, async () => {
+    const treeStampPath = `${root}.tree-stamp`;
+    const stampPath = join(root, "apps", "web", opts.stretch ? ".next-stretch" : ".next", STAMP_FILE);
+    const sameTree = existsSync(treeStampPath) && readFileSync(treeStampPath, "utf8") === stamp && existsSync(join(root, "package.json"));
+    if (sameTree && existsSync(stampPath) && readFileSync(stampPath, "utf8") === stamp) return;
+    if (!sameTree) {
+      if (existsSync(join(root, "package.json"))) {
+        await run("git", ["checkout", "--detach", "--force", sha], root, 300_000);
+        await run("git", ["clean", "-fd", "--", "apps", "packages"], root, 120_000);
+      } else {
+        await run("git", ["worktree", "prune"], REPO_ROOT, 60_000).catch(() => "");
+        await run("git", ["worktree", "add", "--detach", "--force", root, sha], REPO_ROOT, 300_000);
+      }
+      if (patch.length > 0) {
+        const patchFile = `${root}.patch`;
+        writeFileSync(patchFile, patch);
+        await run("git", ["apply", "--binary", patchFile], root, 120_000);
+        rmSync(patchFile, { force: true });
+      }
+      for (const file of untracked) {
+        mkdirSync(dirname(join(root, file)), { recursive: true });
+        copyFileSync(join(REPO_ROOT, file), join(root, file));
+      }
+      await run("corepack", ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], root, 900_000);
+      writeFileSync(treeStampPath, stamp);
+    }
+    await run("corepack", ["pnpm", "--filter", "@crossfate/web", opts.stretch ? "build:stretch" : "build"], root, 1_200_000, opts.env);
+    writeFileSync(stampPath, stamp);
+  });
+  return { root, env };
+}
+
+/**
+ * 서버 몫 작업 디렉터리다. `apps/web` 항목을 하나씩 가리키는 링크 묶음이고 파일 저장소 `.data` 만 따로 둔다.
+ * 서버마다 저장소가 섞이지 않는다.
+ */
+function linkedWorkDir(webRoot: string): string {
+  const workDir = mkdtempSync(join(tmpdir(), "three-js-bucket-srv-"));
+  for (const entry of readdirSync(webRoot)) {
+    if (entry !== ".data") symlinkSync(join(webRoot, entry), join(workDir, entry));
+  }
+  mkdirSync(join(workDir, ".data"), { recursive: true });
+  return workDir;
+}
+
+async function startServer(root: string, isolated?: { cwd: string; env: ExtraEnv }): Promise<{ baseUrl: string; stop(): Promise<void> }> {
   const webRoot = join(root, "apps", "web");
   const nextBin = join(webRoot, "node_modules", "next", "dist", "bin", "next");
   const port = await freePort();
   const baseUrl = `http://127.0.0.1:${port}`;
   const child = spawn(process.execPath, [nextBin, "start", "--port", String(port), "--hostname", "127.0.0.1"], {
-    cwd: webRoot,
+    cwd: isolated?.cwd ?? webRoot,
     detached: true,
     stdio: ["ignore", "pipe", "pipe"],
-    env: childEnv(),
+    env: childEnv(isolated?.env),
   });
   liveChildren.add(child);
   const onExit = () => stopChild(child, "SIGKILL");
@@ -196,6 +274,7 @@ async function startServer(root: string): Promise<{ baseUrl: string; stop(): Pro
     for (let i = 0; i < 20 && child.exitCode === null && child.signalCode === null; i += 1) await sleep(100);
     process.removeListener("exit", onExit);
     liveChildren.delete(child);
+    if (isolated !== undefined) rmSync(isolated.cwd, { recursive: true, force: true });
   };
   const deadline = Date.now() + SERVER_READY_MS;
   while (Date.now() < deadline) {
@@ -223,6 +302,27 @@ export async function startProductionWeb(opts: { ref?: string } = {}): Promise<{
   const dir = await refWorktree(opts.ref);
   await buildOnce(dir, true);
   return startServer(dir);
+}
+
+export interface IsolatedWeb {
+  baseUrl: string;
+  /** 빌드 자리의 `apps/web` 이다. `public/` 자산을 읽을 때 쓴다. */
+  webRoot: string;
+  /** 이 서버만 쓰는 파일 저장소 디렉터리다. */
+  dataDir: string;
+  stop(): Promise<void>;
+}
+
+/**
+ * 환경 변수를 더 넘긴 빌드를 임시 자리에 지어 띄운다. `startProductionWeb` 이 쓰는 `.next` 는 건드리지 않는다.
+ * `env` 는 빌드와 기동에 함께 넘긴다. `stretch` 는 문구를 1.5배로 늘린 시험 판이다.
+ */
+export async function startIsolatedWeb(opts: { ref?: string; env: ExtraEnv; stretch?: boolean }): Promise<IsolatedWeb> {
+  const { root, env } = await buildIsolated({ ref: opts.ref, env: opts.env, stretch: opts.stretch === true });
+  const webRoot = join(root, "apps", "web");
+  const cwd = linkedWorkDir(webRoot);
+  const server = await startServer(root, { cwd, env });
+  return { baseUrl: server.baseUrl, webRoot, dataDir: join(cwd, ".data"), stop: server.stop };
 }
 
 /** Playwright Chromium 을 띄운다. `webgl` 기본은 참이다. */
