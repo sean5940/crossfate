@@ -26,7 +26,6 @@ superseded-by: null
 - **지금 판정할 것**
   - 영어 신년 입구 이름은 `Tojeong Bigyeol · Samjae` 다. ADR-0078 2.6 이 `featureExpressions('en')` 를 쓰라고 정했다. 연도와 신년이라는 말이 없어 뜻이 덜 드러난다.
   - 영어 첫 화면의 그룹 조각은 눌러도 개인 입력 화면으로만 간다. `lib/start-intent.ts` 와 결과 화면이 그룹을 한국어에서만 연다. ADR-0078 2.5 와 TC-003 이 두 언어에 조각 셋을 요구해 조각은 그렸다. 영어 조각을 둘로 줄일지 영어 그룹 기능을 만들지 정해야 한다. 그룹 단계가 닫혀 있으면 이 조각은 안 보인다.
-  - 앞 에픽 인수 시험 셋이 옛 배치를 기대해 실패한다. QA 소유라 고치지 않고 아래 표에 고칠 곳을 적었다.
 - **남은 위험**
   - 1280 어두운 판과 390x844 화면은 찍지 못했다. 쓰는 도구가 375 밝음·어두움과 1280 밝음만 찍는다.
   - 영어 첫 화면은 개발 서버에서 404 라 눈으로 못 봤다. 인수 시험이 켠 빌드로만 확인했다.
@@ -43,11 +42,11 @@ superseded-by: null
 | 5 부품과 틀 | V2 | 신년 내비와 공통 틀이 같은 항목 목록을 쓴다 | 따로 되돌려 본 기록 없음 | `apps/web/components/ui/__tests__/parts.test.tsx`, `apps/web/components/ui/__tests__/screen-frame.test.tsx`, `apps/web/components/newyear/__tests__/newyear-ddi-page.test.tsx`. 케이스는 부품 계약 항목이다 |
 | 6 첫 화면 | V8·V9·V10·V12 | 지운 부품을 부르는 곳이 남으면 타입 검사가 실패한다 | 따로 되돌려 본 기록 없음. TC-003·004·011 은 지금 통과 | `apps/web/components/home/__tests__/home-first-screen.test.tsx`, `apps/web/components/home/__tests__/home-dashboard.test.tsx`, `apps/web/components/home/__tests__/home-omikuji-entry.test.tsx`, `apps/web/app/__tests__/home-hub-link.test.tsx`, `apps/web/lib/__tests__/homeDynamic.test.ts`, `apps/web/lib/__tests__/freeOpenTerms.test.ts`. 바뀐 배치에 맞춰 이름을 고쳤다 |
 
-### 고쳐야 하는 앞 에픽 시험
+### QA 가 고친 앞 에픽 시험
 
-임시로 기대값을 바꿔 통과를 확인하고 되돌렸다.
+앞 에픽 인수 시험 셋은 옛 배치를 기대해 실패했다. QA 시험 수정 task 가 PR #1086 으로 고쳐 이 가지에 머지했다. 2026-12-23 커밋 `15202049` 에서 셋 다 통과했다(`GATE_PARTIAL_RESULT=green checks=1 files=3`). 같은 커밋에서 게이트와 배정 TC 4건도 통과했다.
 
-| 파일 | 지금 기대 | 바꿀 기대 |
+| 파일 | 옛 기대 | 새 기대 |
 |---|---|---|
 | `integration_test/acceptance/ko-omikuji-2026-11/tc-001-entry.test.tsx` | 문서 전체에 `/omikuji` 링크 1개 | 본문 뽑기 입구에 1개. 새 틀의 내비도 뽑기로 잇는다 |
 | `integration_test/acceptance/seo-geo-aeo/guide-links.test.ts` | Key `03.guide_index_link` | Key `ux.crossfate_s3_design_md.01.guides_link` |
