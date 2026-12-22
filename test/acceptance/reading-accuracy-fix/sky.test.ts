@@ -56,11 +56,15 @@ describe("하늘 위치", () => {
     expect(baseDump.moonTimes.map(({ utc }) => Date.parse(utc)).sort(), "덤프의 시각이 기준 시각과 같다").toEqual(
       reference.values.map(({ utc }) => Date.parse(utc)).sort(),
     );
+    // 덤프를 뽑은 기계와 부동소수 끝자리가 다를 수 있어 원 위 거리 1e-9 도까지 같은 값으로 본다(ADR-0073 2.12).
+    const distance = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
     const changed = baseDump.moonTimes.flatMap(({ utc, sun, asc }) => {
       const at = new Date(utc);
       const actual = { sun: sunLongitudeAt(at), asc: ascendantAt(at, SEOUL.lat, SEOUL.lon) };
-      return Object.is(actual.sun, sun) && Object.is(actual.asc, asc) ? [] : [{ utc, before: { sun, asc }, actual }];
+      const gap = { sun: distance(actual.sun, sun), asc: distance(actual.asc, asc) };
+      if (gap.sun <= 1e-9 && gap.asc <= 1e-9) return [];
+      return [`${utc}: 태양 덤프 ${sun}, 지금 ${actual.sun}(차이 ${gap.sun}) / 상승궁 덤프 ${asc}, 지금 ${actual.asc}(차이 ${gap.asc})`];
     });
-    expect(changed, "태양 황경이나 상승궁이 바뀐 시각").toEqual([]);
+    expect(changed, `태양 황경이나 상승궁이 바뀐 시각 ${changed.length}건. 첫 시각: ${changed[0] ?? "없음"}`).toEqual([]);
   });
 });
