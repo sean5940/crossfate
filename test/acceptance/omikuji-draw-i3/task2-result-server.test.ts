@@ -210,18 +210,30 @@ function expectHead005(): void {
   expect(OMIKUJI_RESULT_COPY_KO.notFoundLink, "머리: notFoundLink 문구").toBe(NOT_FOUND_LINK);
 }
 
-/** 찾을 수 없음 화면이다: 제목 h1·안내 문장·뽑기 화면 링크가 있고 단계 이름·결과 구성 요소가 하나도 없다. */
+// 결과 화면의 오류 상태다. 글과 Key 는 TC-epic-20261220-i2-017 과 UX-epic-20261220-i2-02 3절 값이다.
+const OPEN_FAIL = "ux.epic_20261220_i2.02.open_fail";
+const OPEN_RETRY = "ux.epic_20261220_i2.02.open_retry";
+const BACK_TO_DRAW = "ux.epic_20261220_i2.02.back_to_draw";
+const OPEN_FAIL_TEXT = "결과를 열지 못했어요. 잠시 뒤 다시 열어 주세요.";
+const OPEN_RETRY_TEXT = "다시 열기";
+const BACK_TO_DRAW_TEXT = "뽑기 화면으로 가기";
+
+/** 찾을 수 없음 화면이다: 오류 글·다시 열기·뽑기 화면 링크가 있고 옛 화면의 Key·단계 이름·결과 구성 요소가 하나도 없다. */
 function expectNotFoundScreen(screen: RenderedHtml, label: string): void {
-  const titles = screen.all(key("02.not_found_title"));
-  expect(titles, `${label} 02.not_found_title 개수`).toHaveLength(1);
-  expect(titles[0]?.tagName, `${label} 02.not_found_title 요소`).toBe("H1");
-  expect(screen.text(key("02.not_found_title")), `${label} 02.not_found_title 글`).toBe(NOT_FOUND_TITLE);
-  expect(screen.text(key("02.not_found_message")), `${label} 02.not_found_message 글`).toBe(NOT_FOUND_MESSAGE);
-  const links = screen.all(key("02.not_found_link"));
-  expect(links, `${label} 02.not_found_link 개수`).toHaveLength(1);
-  expect(links[0]?.tagName, `${label} 02.not_found_link 요소`).toBe("A");
-  expect(screen.text(key("02.not_found_link")), `${label} 02.not_found_link 글`).toBe(NOT_FOUND_LINK);
-  expect(pathOf(links[0]?.getAttribute("href") ?? ""), `${label} 02.not_found_link 의 경로`).toBe(DRAW_PATH);
+  for (const [uxKey, text] of [
+    [OPEN_FAIL, OPEN_FAIL_TEXT],
+    [OPEN_RETRY, OPEN_RETRY_TEXT],
+    [BACK_TO_DRAW, BACK_TO_DRAW_TEXT],
+  ] as const) {
+    expect(screen.all(uxKey), `${label} ${uxKey} 개수`).toHaveLength(1);
+    expect(screen.text(uxKey), `${label} ${uxKey} 글`).toBe(text);
+  }
+  const back = screen.first(BACK_TO_DRAW);
+  expect(back?.tagName, `${label} back_to_draw 요소`).toBe("A");
+  expect(pathOf(back?.getAttribute("href") ?? ""), `${label} back_to_draw 의 경로`).toBe(DRAW_PATH);
+  for (const name of ["02.not_found_title", "02.not_found_message", "02.not_found_link"]) {
+    expect(screen.all(key(name)), `${label} 옛 Key ${name} 개수`).toHaveLength(0);
+  }
   const body = screen.bodyText();
   for (const grade of GRADES) expect(body.split(GRADE_NAMES[grade]).length - 1, `${label} 화면 글에 나온 단계 이름 ${GRADE_NAMES[grade]} 횟수`).toBe(0);
   for (const name of ["02.grade_name", "02.result_art", "02.reading", "02.save_image", "02.share_box", "02.redraw", "02.main_path"]) {

@@ -18,7 +18,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { trackEvent } from "@/lib/analytics/client";
 import { ANALYTICS_EVENT_PARAMS, ANALYTICS_EVENT_PARAM_VALUES } from "@/lib/analytics/events";
 import { createSeededRandom } from "@/test-support/seeded-random";
-import { verseFor } from "@/server/omikuji/verses";
+import { slipContent } from "@/server/omikuji/slip-content";
 import { HOLD_ADVANCE_MS } from "@/test-support/omikuji";
 
 import { mountFlow, newStartCalls, newStore, PAID_RESULT, recordingOpener } from "../../../integration_test/acceptance/epic-20261102/support/checkout-flow";
@@ -131,15 +131,21 @@ async function drawViaHold(label: string): Promise<ResultTarget> {
   return target as ResultTarget;
 }
 
-/** `omikuji_draw` 매개변수 값이 단지 토큰·행의 뽑기 ID·시조 세 줄·풀이 가운데 어느 것과도 같지 않고 담지도 않는다. */
-async function expectNoDrawIdentifiers(ga4: Ga4Double, world: OmikujiTestWorld, server: FakeServer): Promise<void> {
+/** 그날 첫 뽑기의 쪽지 기록이다. 새 뽑기는 쪽지 표에 쌓인다. */
+async function firstSlipOf(world: OmikujiTestWorld, server: FakeServer, day: string, label: string) {
+  const slip = await world.store.findSlipByDay(String(server.token()), day, 1);
+  expect(slip, `${label} 저장소의 쪽지 기록`).not.toBeNull();
+  return slip as NonNullable<typeof slip>;
+}
+
+/** `omikuji_draw` 매개변수 값이 단지 토큰·기록의 뽑기 ID·시조 세 줄·풀이 가운데 어느 것과도 같지 않고 담지도 않는다. */
+function expectNoDrawIdentifiers(ga4: Ga4Double, slips: readonly Awaited<ReturnType<typeof firstSlipOf>>[], server: FakeServer): void {
   const token = server.token();
   expect(token === null || token === "", "발급 응답으로 단지에 든 토큰이 비어 있다").toBe(false);
   const needles = [token as string];
-  for (const row of await world.store.listDrawRows()) {
-    needles.push(row.drawId);
-    const verse = verseFor(row.grade, row.verseNo);
-    if (verse !== null) needles.push(verse.chojang, verse.jungjang, verse.jongjang, verse.reading);
+  for (const slip of slips) {
+    const content = slipContent(slip);
+    needles.push(slip.drawId, ...content.poem, ...content.items.map((item) => item.line));
   }
   const values = ga4.eventsNamed("omikuji_draw").flatMap((call) => Object.values(userParams(call)).map(String));
   for (const value of values) for (const needle of needles) expect(value === needle || value.includes(needle), `omikuji_draw 매개변수 값 ${value} 이 ${needle.slice(0, 8)} 와 같거나 담지 않는다`).toBe(false);
@@ -180,10 +186,9 @@ describe("TC-omikuji-draw-i4-008 결과 화면 이벤트", () => {
     expect(ga4.eventsNamed("omikuji_draw"), "(가) 패널 단계의 omikuji_draw 수").toHaveLength(0);
     await renderResult(world, server.token(), target1);
     await flushMount();
-    const g1 = (await world.store.listDrawRows()).find((row) => row.kstDay === DAY0 && row.drawIndex === 1)?.grade;
-    expect(g1, "(가) 저장소 행의 단계").toBeDefined();
+    const slip1 = await firstSlipOf(world, server, DAY0, "(가)");
     expect(ga4.eventsNamed("omikuji_draw"), "(가) 결과 첫 렌더 뒤 omikuji_draw 수").toHaveLength(1);
-    expect(userParams(ga4.eventsNamed("omikuji_draw")[0]), "(가) omikuji_draw 매개변수").toEqual({ grade: g1, draw_index: "1", input: "alt", visit: "first", render: expect.any(String) });
+    expect(userParams(ga4.eventsNamed("omikuji_draw")[0]), "(가) omikuji_draw 매개변수").toEqual({ grade: slip1.grade, draw_index: "1", input: "alt", visit: "first", render: expect.any(String) });
     cleanup();
     await renderResult(world, server.token(), target1);
     await flushMount();
@@ -197,11 +202,11 @@ describe("TC-omikuji-draw-i4-008 결과 화면 이벤트", () => {
     expect(target2, "(나) 결과 주소").toEqual({ day: DAY1, n: 1 });
     await renderResult(world, server.token(), target2);
     await flushMount();
-    const g2 = (await world.store.listDrawRows()).find((row) => row.kstDay === DAY1 && row.drawIndex === 1)?.grade;
+    const slip2 = await firstSlipOf(world, server, DAY1, "(나)");
     const events = ga4.eventsNamed("omikuji_draw");
     expect(events, "(나) 다음 날 결과 첫 렌더 뒤 누적 omikuji_draw 수").toHaveLength(2);
-    expect(userParams(events[1]), "(나) 둘째 omikuji_draw 매개변수").toEqual({ grade: g2, draw_index: "1", input: "alt", visit: "return", render: expect.any(String) });
-    await expectNoDrawIdentifiers(ga4, world, server);
+    expect(userParams(events[1]), "(나) 둘째 omikuji_draw 매개변수").toEqual({ grade: slip2.grade, draw_index: "1", input: "alt", visit: "return", render: expect.any(String) });
+    expectNoDrawIdentifiers(ga4, [slip1, slip2], server);
   });
 
   it(`${T008} — (다) 지난 날짜 결과는 omikuji_draw 없이 보기 이벤트를 처음 한 번씩 보내고 본편 길 누름은 이동보다 앞이다`, async () => {
@@ -301,8 +306,8 @@ describe("TC-omikuji-draw-i4-008 결과 화면 이벤트", () => {
     const notFound = render((resolved as NonNullable<typeof resolved>).element);
     await flush();
 
-    // 양성 대조: 화면이 이 에픽 Key 로 실제로 그려졌다(구현이 Key 를 옮기기 전에는 여기서 멈춘다).
-    one(notFound.container, k4("02.not_found_title"), "(마) 02.not_found_title");
+    // 양성 대조: 오류 상태가 TC-epic-20261220-i2-017 의 Key 로 실제로 그려졌다.
+    one(notFound.container, "ux.epic_20261220_i2.02.open_fail", "(마) 02.open_fail");
     expect(ga4.events().map((call) => call.name), "(마) 찾을 수 없음 화면의 이벤트").toEqual([]);
     expectNoLeaks(ga4, rec, ss, "(마)");
   });
