@@ -135,15 +135,16 @@ describe("robots.txt", () => {
   });
 });
 
-/** 링크 주소를 llms.txt 에서 나뉜 순서의 등급으로 바꾼다: 홈 0 → 체계 해설 1 → 비교 2 → 유형 3 → 목록 4 → 글 5. */
+/** 링크 주소를 llms.txt 에서 나뉜 순서의 등급으로 바꾼다: 홈 0 → 체계 해설 1 → 비교 2 → 유형 3 → 띠별 신년 쪽 4 → 목록 5 → 글 6. */
 function rankOf(url: string): number {
   const path = restOf(pathOf(url));
   if (path === "/") return 0;
   if (underPath(path, "/system") && path !== "/system") return 1;
   if (underPath(path, "/compare") && path !== "/compare") return 2;
   if (underPath(path, "/type") && path !== "/type") return 3;
-  if (path === "/guides") return 4;
-  if (underPath(path, "/guides")) return 5;
+  if (underPath(path, "/newyear/ddi") && path !== "/newyear/ddi") return 4;
+  if (path === "/guides") return 5;
+  if (underPath(path, "/guides")) return 6;
   return 9;
 }
 

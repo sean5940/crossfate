@@ -7,7 +7,8 @@ import { getMessages } from "@/i18n/messages";
 
 import { getGuideArticles } from "../../guides/guide-source";
 import { GUIDE_UI_COPY } from "../../guides/guide-ui-copy";
-import { publicPageHeading, publicPageTitle } from "../page-seo";
+import { DDI_SLUGS } from "../../newyear/constants";
+import { newyearDdiPageDescription, publicPageHeading, publicPageTitle } from "../page-seo";
 import type { PublicPage } from "../public-pages";
 
 const COMPARE: PublicPage = {
@@ -55,6 +56,34 @@ describe("산통 뽑기 페이지 제목", () => {
   it("영어 판은 없어서 제목과 h1 을 구하면 던진다", () => {
     expect(() => publicPageTitle(OMIKUJI, "en")).toThrow();
     expect(() => publicPageHeading(OMIKUJI, "en")).toThrow();
+  });
+});
+
+describe("띠별 신년 운세 페이지 제목", () => {
+  const ddi = (slug: string): PublicPage => ({ key: `newyear_ddi:${slug}`, kind: "newyear_ddi", slug, paths: new Map(), lastModified: null });
+
+  it("한국어 제목·h1·설명에 해와 띠 이름이 들어간다", () => {
+    expect(publicPageTitle(ddi("rat"), "ko")).toBe("2027 쥐띠 운세와 삼재 · 교차운세");
+    expect(publicPageHeading(ddi("rat"), "ko")).toBe("2027 쥐띠 운세");
+    expect(newyearDdiPageDescription("rat", "ko")).toBe(
+      "2027 정미년 쥐띠의 한 해 운세와 삼재 여부, 쥐띠에 드는 해를 무료로 확인하세요.",
+    );
+  });
+
+  it("영어 제목·h1·설명은 영어 띠 이름을 쓰고 한글이 없다", () => {
+    expect(publicPageTitle(ddi("goat"), "en")).toBe("2027 Goat (Yang) New Year Fortune and Samjae | Crossfate");
+    expect(publicPageHeading(ddi("goat"), "en")).toBe("2027 Goat (Yang) Fortune");
+    for (const slug of DDI_SLUGS) expect(newyearDdiPageDescription(slug, "en")).not.toMatch(/[가-힣]/);
+  });
+
+  it("두 언어 열두 띠의 제목 24개와 설명 24개가 저마다 다르다", () => {
+    const locales = ["ko", "en"] as const;
+    expect(new Set(locales.flatMap((l) => DDI_SLUGS.map((s) => publicPageTitle(ddi(s), l)))).size).toBe(24);
+    expect(new Set(locales.flatMap((l) => DDI_SLUGS.map((s) => newyearDdiPageDescription(s, l)))).size).toBe(24);
+  });
+
+  it("모르는 띠 이름이면 던진다", () => {
+    expect(() => publicPageTitle(ddi("cat"), "ko")).toThrow();
   });
 });
 

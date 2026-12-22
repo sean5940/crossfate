@@ -1,0 +1,141 @@
+// @vitest-environment jsdom
+/** 신년 입력 화면이 틀린 값을 어떻게 알리고 맞는 값을 어디에 두는지 본다. 판정은 실제 서버 액션이 한다. */
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { submitNewyearInput } from "@/app/[locale]/newyear/actions";
+import { NewyearForm } from "@/components/newyear/NewyearForm";
+import { newyearCopy } from "@/components/newyear/newyear-copy";
+import { NewyearMyResult } from "@/components/newyear/NewyearMyResult";
+import { NEWYEAR_INPUT_STORAGE_KEY } from "@/server/newyear/constants";
+
+const push = vi.hoisted(() => vi.fn());
+vi.mock("server-only", () => ({}));
+vi.mock("next/font/local", () => ({ default: () => ({ className: "", variable: "", style: {} }) }));
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  useRouter: () => ({ push }),
+}));
+
+const { form } = newyearCopy("ko");
+
+beforeEach(() => {
+  push.mockClear();
+  window.sessionStorage.clear();
+});
+afterEach(cleanup);
+
+function open(submit = submitNewyearInput) {
+  const { container } = render(<NewyearForm locale="ko" submit={submit} />);
+  const ux = (name: string) => container.querySelector<HTMLElement>(`[data-ux-key="ux.newyear_screens.01.${name}"]`);
+  const input = (name: string) => ux(`${name}_field`) as HTMLInputElement;
+  const fill = (values: Record<string, string>) => {
+    for (const [name, value] of Object.entries(values)) fireEvent.change(input(name), { target: { value } });
+  };
+  const send = async () => {
+    await act(async () => {
+      fireEvent.click(ux("submit")!);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+  };
+  const alert = () => container.querySelector('[role="alert"]')?.textContent ?? null;
+  return { container, ux, input, fill, send, alert };
+}
+
+const stored = () => JSON.parse(window.sessionStorage.getItem(NEWYEAR_INPUT_STORAGE_KEY) ?? "null") as unknown;
+
+describe("입력 오류", () => {
+  it.each([
+    ["빈칸", { year: "1990", month: "", day: "" }, "month", form.errors.emptyMonth],
+    ["없는 날짜", { year: "1990", month: "2", day: "30" }, null, form.errors.invalid_date],
+    ["2027년 뒤", { year: "2028", month: "1", day: "1" }, null, form.errors.birth_after_target],
+    ["볼 수 없는 해", { year: "1899", month: "5", day: "17" }, "year", form.errors.year_out_of_range],
+  ] as const)("%s 은 첫 칸 하나만 알리고 넣은 값을 둔다", async (_name, values, field, message) => {
+    const screen = open();
+    screen.fill(values);
+    await screen.send();
+
+    const errors = screen.container.querySelectorAll('[data-ux-key="ux.newyear_screens.01.field_error"]');
+    expect(errors).toHaveLength(1);
+    expect(errors[0]?.textContent).toBe(message);
+    const name = errors[0]?.getAttribute("data-field") ?? "";
+    if (field !== null) expect(name).toBe(field);
+
+    const wrong = screen.input(name);
+    expect(document.activeElement).toBe(wrong);
+    expect(wrong.getAttribute("aria-invalid")).toBe("true");
+    expect(wrong.getAttribute("aria-describedby")).toBe(errors[0]?.id);
+    expect(screen.container.querySelectorAll('[aria-invalid="true"]')).toHaveLength(1);
+    expect(screen.alert()).toBe(form.errorTitle);
+    for (const [key, value] of Object.entries(values)) expect(screen.input(key).value).toBe(value);
+    expect(stored()).toBeNull();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("보내지 못하면 화면을 그대로 두고 다시 누를 수 있다", async () => {
+    const submit = vi.fn<typeof submitNewyearInput>().mockRejectedValueOnce(new Error("끊김"));
+    submit.mockImplementation(submitNewyearInput);
+    const screen = open(submit);
+    screen.fill({ year: "1990", month: "5", day: "17" });
+    await screen.send();
+    expect(screen.alert()).toBe(form.errors.failed);
+    expect(screen.input("day").value).toBe("17");
+    expect(push).not.toHaveBeenCalled();
+
+    await screen.send();
+    expect(screen.alert()).toBeNull();
+    expect(push).toHaveBeenCalledExactlyOnceWith("/newyear/me");
+  });
+});
+
+describe("스크립트가 붙기 전의 제출", () => {
+  it("브라우저가 폼을 직접 보내도 주소에 실릴 생년월일 칸이 없다", () => {
+    const screen = open();
+    screen.fill({ year: "1984", month: "3", day: "15" });
+    const sent = [...new FormData(screen.container.querySelector("form")!).values()];
+    for (const value of ["1984", "3", "15"]) expect(sent).not.toContain(value);
+  });
+});
+
+describe("내 결과를 받지 못할 때", () => {
+  it.each([
+    ["연결이 끊기면", new TypeError("Failed to fetch"), "offline"],
+    ["서버가 실패하면", new Error("Internal Server Error"), "error"],
+  ])("%s 그 까닭에 맞는 화면을 보인다", async (_name, failure, state) => {
+    window.sessionStorage.setItem(NEWYEAR_INPUT_STORAGE_KEY, JSON.stringify({ mode: "year", year: "1984" }));
+    const { container } = render(
+      <NewyearMyResult locale="ko" kakaoKey={null} submit={() => Promise.reject(failure)} />,
+    );
+    await act(async () => undefined);
+    expect(container.querySelector("[data-newyear-state]")?.getAttribute("data-newyear-state")).toBe(state);
+  });
+});
+
+describe("맞는 입력", () => {
+  it("태어난 해 모드는 해만 저장한다", async () => {
+    const screen = open();
+    screen.fill({ month: "5", day: "17" });
+    fireEvent.click(screen.ux("mode_year")!.querySelector("input")!);
+    expect(screen.ux("month_field")).toBeNull();
+    expect(screen.ux("leap_month")).toBeNull();
+    screen.fill({ year: "1984" });
+    await screen.send();
+    expect(stored()).toEqual({ mode: "year", year: "1984" });
+    expect(push).toHaveBeenCalledExactlyOnceWith("/newyear/me");
+  });
+
+  it("음력에서 고른 윤달은 양력으로 돌아오면 보내지 않는다", async () => {
+    const screen = open();
+    const leap = () => screen.ux("leap_month") as HTMLInputElement;
+    expect(leap().disabled).toBe(true);
+    fireEvent.click(screen.ux("calendar_lunar")!.querySelector("input")!);
+    expect(leap().disabled).toBe(false);
+    fireEvent.click(leap());
+    expect(leap().checked).toBe(true);
+    fireEvent.click(screen.ux("calendar_solar")!.querySelector("input")!);
+    expect([leap().disabled, leap().checked]).toEqual([true, false]);
+    screen.fill({ year: "1990", month: "5", day: "17" });
+    await screen.send();
+    expect(stored()).toEqual({ mode: "date", calendar: "solar", year: "1990", month: "5", day: "17", leap: false });
+  });
+});

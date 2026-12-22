@@ -22,8 +22,8 @@ import { OMIKUJI_DRAW_COPY_KO } from "@/components/omikuji/copy";
 import { SHAKE_NOISE_FLOOR, SHAKE_TARGET } from "@/components/omikuji/gauge";
 import { ANALYTICS_EVENT_PARAMS } from "@/lib/analytics/events";
 import type { MemoryDrawStore } from "@/server/omikuji/memory-draw-store";
+import { slipIdentifiers, slipsOf } from "@/test-support/draw-slips";
 import { createSeededRandom } from "@/test-support/seeded-random";
-import { verseFor } from "@/server/omikuji/verses";
 import { HOLD_ADVANCE_MS } from "@/test-support/omikuji";
 
 import { clearAllCookies, freshDocument, ga4Total, installRequestCounters, resetAnalyticsDoubles, viewEventCount } from "../../../integration_test/acceptance/epic-20261102/support/ga4-count";
@@ -126,6 +126,14 @@ async function startPanel(seedValue: number): Promise<{ world: OmikujiTestWorld;
   return { world, server, container: view.container };
 }
 
+/** 새 쪽지(문구 2판) 등급의 한국어 이름이다(테스트 안 독립 상수). 한 글자인 「길」·「평」·「흉」 은 다른 낱말에 우연히 들어갈 수 있어 뺐다. */
+const SLIP_GRADE_NAMES = ["대길", "중길", "소길", "길흉상반", "선흉후길", "소흉", "대흉"] as const;
+
+/** 저장소에 남은 기록 수다(옛 행과 새 쪽지의 합). 전부 지운 수로 세므로 아직 발급 전이라 0 이어야 할 때만 부른다. */
+function issuedCount(world: OmikujiTestWorld): Promise<number> {
+  return world.store.purgeIssuedBefore(new Date("2100-01-01T00:00:00.000Z"));
+}
+
 /** 요청 본문의 `requestKey` 다. 요청이 없으면 undefined 다. */
 function requestKeyOf(server: FakeServer, index: number): unknown {
   const text = server.requests[index]?.bodyText;
@@ -153,7 +161,7 @@ async function retryOnce(container: HTMLElement, server: FakeServer, world: Omik
   await pause(30);
   expect(server.requests, `${label} 다시 시도 뒤 나간 요청 수`).toHaveLength(2);
   expect(requestKeyOf(server, 1), `${label} 다시 보낸 요청의 requestKey 가 실패한 요청과 같다`).toBe(failedKey);
-  expect(await world.store.listDrawRows(), `${label} 다시 시도 뒤 행`).toHaveLength(1);
+  expect(await world.store.listTokenDraws(String(server.token())), `${label} 다시 시도 뒤 기록`).toHaveLength(1);
   expect(replaceSpy.mock.calls, `${label} 다시 시도 뒤 replace 호출 수`).toHaveLength(1);
 }
 
@@ -173,6 +181,7 @@ describe("TC-omikuji-draw-i3-002 기다림과 실패와 다시 시도", () => {
     expect(waiting[0]?.getAttribute("role"), "(가) 01.waiting_message 의 role").toBe("status");
     const screen = norm(container.textContent ?? "");
     for (const grade of GRADES) expect(screen.includes(GRADE_NAMES[grade]), `(가) 기다리는 동안 화면 글에 단계 이름 ${GRADE_NAMES[grade]} 이 없다`).toBe(false);
+    for (const name of SLIP_GRADE_NAMES) expect(screen.includes(name), `(가) 기다리는 동안 화면 글에 쪽지 등급 이름 ${name} 이 없다`).toBe(false);
     expect(allByKey(container, key("02.grade_name")), "(가) 02.grade_name 개수").toHaveLength(0);
     expect(server.requests, "(가) 나간 요청 수").toHaveLength(1);
     expectNoOldFailKeys(container, "(가)");
@@ -196,7 +205,7 @@ describe("TC-omikuji-draw-i3-002 기다림과 실패와 다시 시도", () => {
     expect(failures[0]?.getAttribute("role"), "(나) 01.fail_message 의 role").toBe("alert");
     expect(allByKey(container, key("01.retry_button")), "(나) 01.retry_button 개수").toHaveLength(1);
     expect(textOf(allByKey(container, oldKey("01.remaining"))[0]), "(나) 끊긴 뒤 old01.remaining 글").toBe("오늘 남은 뽑기 3번");
-    expect(await world.store.listDrawRows(), "(나) 끊긴 뒤 행").toHaveLength(0);
+    expect(await issuedCount(world), "(나) 끊긴 뒤 기록 수").toBe(0);
     expectNoOldFailKeys(container, "(나)");
 
     server.net = "normal";
@@ -207,7 +216,7 @@ describe("TC-omikuji-draw-i3-002 기다림과 실패와 다시 시도", () => {
     expectHead002();
     openContext();
     const { world, server, container } = await startPanel(2);
-    (world.store as MemoryDrawStore).failNext("issueDraw");
+    (world.store as MemoryDrawStore).failNext("issueSlip");
 
     pressHold(holdButtonOf(container, "(다)"), HOLD_ADVANCE_MS);
     await until(() => allByKey(container, key("01.fail_message")).length > 0);
@@ -216,7 +225,7 @@ describe("TC-omikuji-draw-i3-002 기다림과 실패와 다시 시도", () => {
     expect(failures, "(다) 서버가 실패한 뒤 01.fail_message 개수").toHaveLength(1);
     expect(textOf(failures[0]), "(다) 01.fail_message 글").toBe(FAIL_SERVER);
     expect(textOf(allByKey(container, oldKey("01.remaining"))[0]), "(다) 서버가 실패한 뒤 old01.remaining 글").toBe("오늘 남은 뽑기 3번");
-    expect(await world.store.listDrawRows(), "(다) 서버가 실패한 뒤 행").toHaveLength(0);
+    expect(await issuedCount(world), "(다) 서버가 실패한 뒤 기록 수").toBe(0);
     expectNoOldFailKeys(container, "(다)");
 
     await retryOnce(container, server, world, "(다)");
@@ -288,16 +297,13 @@ async function drawViaPanel(input: { via: "shake" | "hold"; remaining: number; l
  */
 async function expectNoIdentifiers(ga4: Ga4Double, world: OmikujiTestWorld, token: string | null): Promise<void> {
   expect(token === null || token === "", "발급 응답으로 단지에 든 토큰이 비어 있다").toBe(false);
-  const rows = await world.store.listDrawRows();
+  const slips = await slipsOf(world.store, token as string);
+  expect(slips.length, "견줄 쪽지가 있다").toBeGreaterThanOrEqual(1);
   const shareIds = (await world.store.listShareRows()).map((row) => row.shareId);
   expect(shareIds.length, "공유 ID 가 붙어 있다").toBeGreaterThanOrEqual(1);
   for (const id of shareIds) expect(id, "공유 ID 꼴").toMatch(SHARE_ID_RE);
   const needles = [token as string, String(AMP), BIRTH_TEXT, WISH_TEXT, ...shareIds];
-  for (const row of rows) {
-    needles.push(row.drawId);
-    const verse = verseFor(row.grade, row.verseNo);
-    if (verse !== null) needles.push(verse.chojang, verse.jungjang, verse.jongjang, verse.reading);
-  }
+  for (const slip of slips) needles.push(...slipIdentifiers(slip));
   const values = ga4.eventsNamed("omikuji_draw").flatMap((call) => Object.values(userParams(call)).map(String));
   for (const value of values) {
     for (const needle of needles) {
@@ -319,8 +325,8 @@ describe("TC-omikuji-draw-i3-009 omikuji_draw", () => {
 
     await renderResult(world, server.token(), target);
     await flushMount();
-    const row = (await world.store.listDrawRows())[0];
-    expect(row, "(가) 저장소 행").toBeDefined();
+    const row = await world.store.findSlipByDay(String(server.token()), DAY0, 1);
+    expect(row, "(가) 저장소 쪽지").not.toBeNull();
     const first = ga4.eventsNamed("omikuji_draw");
     expect(first, "(가) 결과 첫 렌더 뒤 omikuji_draw 수").toHaveLength(1);
     expect(userParams(first[0]), "(가) omikuji_draw 매개변수").toEqual({ grade: row?.grade, draw_index: "1", input: "shake", visit: "first", render: expect.any(String) });
@@ -350,9 +356,8 @@ describe("TC-omikuji-draw-i3-009 omikuji_draw", () => {
     await renderResult(world, server.token(), target);
     await flushMount();
 
-    const rows = await world.store.listDrawRows();
-    const second = rows.find((row) => row.drawIndex === 2);
-    expect(second, "(나) 둘째 뽑기 행").toBeDefined();
+    const second = await world.store.findSlipByDay(String(server.token()), DAY0, 2);
+    expect(second, "(나) 둘째 뽑기 쪽지").not.toBeNull();
     const events = ga4.eventsNamed("omikuji_draw");
     expect(events, "(나) 둘째 결과 첫 렌더 뒤 누적 omikuji_draw 수").toHaveLength(2);
     expect(userParams(events[1]), "(나) 둘째 omikuji_draw 매개변수").toEqual({ grade: second?.grade, draw_index: "2", input: "alt", visit: "repeat", render: expect.any(String) });
@@ -393,14 +398,15 @@ describe("TC-omikuji-draw-i3-009 omikuji_draw", () => {
     await until(() => replaceSpy.mock.calls.length > replaced);
     expect(server.requests.length - sent, "(다) 셋째 뽑기에서 나간 발급 요청 수").toBe(2);
     expect(requestKeyOf(server, sent + 1), "(다) 다시 보낸 요청의 requestKey 가 끊긴 요청과 같다").toBe(requestKeyOf(server, sent));
-    expect((await world.store.listDrawRows()).filter((row) => row.drawIndex === 3), "(다) 셋째 회차 행").toHaveLength(1);
+    expect((await world.store.listTokenDraws(String(server.token()))).map((row) => row.drawIndex).sort(), "(다) 회차마다 기록이 하나씩이다").toEqual([1, 2, 3]);
     const target = resultTargetOf(String(replaceSpy.mock.calls.at(-1)?.[0]));
     expect(target, "(다) router.replace 로 간 결과 주소 꼴").not.toBeNull();
     cleanup();
 
     await renderResult(world, server.token(), target as ResultTarget);
     await flushMount();
-    const third = (await world.store.listDrawRows()).find((row) => row.drawIndex === 3);
+    const third = await world.store.findSlipByDay(String(server.token()), DAY0, 3);
+    expect(third, "(다) 셋째 뽑기 쪽지").not.toBeNull();
     const events = ga4.eventsNamed("omikuji_draw");
     expect(events, "(다) 셋째 결과 첫 렌더 뒤 누적 omikuji_draw 수").toHaveLength(3);
     expect(userParams(events[2]), "(다) 셋째 omikuji_draw 매개변수").toEqual({ grade: third?.grade, draw_index: "3", input: "alt", visit: "repeat", render: expect.any(String) });
@@ -430,7 +436,7 @@ describe("TC-omikuji-draw-i3-009 omikuji_draw", () => {
     await flushMount();
     await pause(60);
 
-    expect(await world.store.listDrawRows(), "(라) 거부 문맥에서 발급된 행").toHaveLength(1);
+    expect(await world.store.listTokenDraws(String(server.token())), "(라) 거부 문맥에서 발급된 기록").toHaveLength(1);
     expect(ga4Total() + ga4Fetch.count(), "(라) GA4 요청 합").toBe(0);
     expect(viewEventCount("omikuji_draw"), "(라) dataLayer 의 omikuji_draw 항목 수").toBe(0);
   });

@@ -233,9 +233,24 @@ describe("TC-auto-deploy-s6-004 둘째 이관이 실패하면 운영 코드가 �
   });
 });
 
-describe("TC-auto-deploy-s6-005 구매 버튼이 없는 판은 미리보기 스모크에서 멈춘다", () => {
+describe("TC-auto-deploy-s6-005 화면이 5xx 인 판은 미리보기 스모크에서 멈추고 구매 버튼이 없는 것만으로는 멈추지 않는다", () => {
+  // 무료 열기 기간에는 결제 화면에 구매 버튼이 없는 것이 맞아 스모크가 기록만 하고 막지 않는다(ADR-0069 2.8).
+  it("TC-auto-deploy-s6-005 구매 버튼이 없다: 미리보기 스모크를 지나 운영까지 반영한다", async () => {
+    expect(SMOKE_CHECK_LABELS_KO.checkout_purchase_button, "머리: 넷째 확인 표지").toBe("결제 화면 구매 버튼");
+    const ran = await runWorld({ pending: [M_ADD], smoke: { purchaseButtonVisible: false } }, { declaredMigrations: [M_ADD] });
+    const { res, world } = ran;
+
+    expect(res.exitCode).toBe(0);
+    expect(res.deployed.outcome).toBe("live");
+    expect(res.deployed.failedStep).toBeNull();
+    expect(res.deployed.failedCheck).toBeNull();
+    expect(res.deployed.previewSmokePassedAt).not.toBeNull();
+    expect(callCount(ran, "promote")).toBe(1);
+    expect(await world.target.listPendingMigrations("production")).toEqual([]);
+    expect((await world.target.activeDeployment()).commit).toBe("merge");
+  });
+
   const cases = [
-    { name: "구매 버튼이 없다", smoke: { purchaseButtonVisible: false }, failedCheck: "결제 화면 구매 버튼" },
     { name: "홈이 500 이다", smoke: { home: 500 }, failedCheck: "홈" },
     { name: "결과 화면이 503 이다", smoke: { result: 503 }, failedCheck: "결과 화면" },
     { name: "결제 화면이 500 이다", smoke: { checkout: 500 }, failedCheck: "결제 화면" },

@@ -65,6 +65,12 @@ export function pageCall(url: string): PageTarget {
   if (head === "guides" && tail === undefined) return { module: `${APP}/guides/page.tsx`, params: { locale } };
   if (head === "type" && tail === undefined) return { module: TYPE_HUB_MODULE, params: { locale } };
 
+  // 띠별 신년 공개 쪽만 이름 조각이 셋째 자리에 온다.
+  const [ddiSlug, ...afterDdi] = more;
+  if (head === "newyear" && tail === "ddi" && ddiSlug !== undefined && afterDdi.length === 0) {
+    return { module: `${APP}/newyear/ddi/[slug]/page.tsx`, params: { locale, slug: ddiSlug } };
+  }
+
   const entry = SEGMENT_PAGES[head];
   if (entry !== undefined && more.length === 0) {
     if (entry.param === undefined && tail === undefined) return { module: `${APP}/${entry.dir}/page.tsx`, params: { locale } };

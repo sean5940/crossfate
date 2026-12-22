@@ -17,6 +17,7 @@
 ## 로캘
 
 - **`locale === "en" ? "en" : "ko"` 꼴의 사전 폴백은 일곱 로캘(ja·zh-hant·zh-hans·th·vi·id·ar)에 한국어를 띄운다.** 결과·궁합 화면 문구는 `apps/web/i18n/result-screen.ts` 에 모으고 일곱 로캘 표를 `Record<Exclude<Locale, "ko" | "en">, …>` 타입으로 둔다. 로캘이나 키가 빠지면 타입 검사가 막는다.
+- **문구 파일을 ko·en 에만 두면 `scripts/i18n/check-locale.mjs` 의 `skip` 집합에 그 이름을 넣는다.** 안 넣으면 나머지 로캘에 파일이 없다고 red 가 된다. 넣으면 영어 글에 한글이 남았는지 보는 점검에서도 빠진다. 그 점검은 해당 문구의 시험에서 따로 한다.
 
 ## 색·이미지
 
@@ -27,6 +28,7 @@
 
 - **개발용 결제는 `settled=0` 이고 `payment_id` 가 있는 행을 남긴다.** 결과·궁합 화면은 이 행으로 본문을 연다. 결제 화면이 다른 판정을 쓰면 산 것을 다시 팔려 든다. 두 쪽 모두 `legacyBodyOpen` 하나를 쓴다. 같은 판정을 두 곳에서 따로 구현하지 않는다.
 - **`purchases` 는 시도 기록이 아니다.** 결제 확인(confirm) 뒤에만 행을 쓴다. 결제 시작(`apps/web/lib/purchase.ts` 의 `prepare`)은 `paymentId` UUID 만 만들고 D1 에 쓰지 않는다. 그래서 결제 시작·시도 수는 D1 으로 잴 수 없다. 포트원 콘솔과 GA4 `purchase_button_click` 으로 본다. age-limit-off 가 MET-02(결제 시작 수)를 잴 수 없다고 정한 근거다.
+- **옛 결제 흐름을 보는 시험은 무료 열기를 대역으로 끈다.** 지금은 무료 열기가 켜져 있어 결제 화면이 나오지 않는다. 시험에서 `@/server/paid-sale/free-open` 모듈을 대역으로 바꾼다.
 
 ## 배치를 바꾸는 변경
 
@@ -43,6 +45,17 @@
 - **같은 `apps/web` 에 `next dev` 를 둘 띄우면 둘째가 종료 1 로 죽는다.** 같은 TASK-0d 는 브라우저 시험 파일 셋에 프로세스 간 잠금을 둬 차례로 돌게 했다.
 - **jsdom 환경에서는 시험 도움 모듈의 file URL 이 풀리지 않는다.** 그 시험만 node 환경으로 바꾸고 HTML 은 JSDOM 으로 직접 읽는다(2026-11-27 epic-20261116-i4 TASK-2). 경로 계산은 jsdom 의 `URL` 대신 문자열로 한다.
 - **스크립트를 node 로 바로 돌리면 확장자 없는 import 가 풀리지 않는다.** `.ts` 를 붙인다(result-expectation-gap-2 TASK-0a).
+- **jsdom 의 `Uint8Array` 는 Node 것과 다른 클래스다.** 공유 이미지처럼 바이트를 넘기는 코드는 jsdom 시험에서 형 검사에 걸려 깨진다. 그림을 만드는 시험은 node 환경 파일로 나눈다(2026-12 newyear-screens).
+
+## 오미쿠지·신년 운세 자료
+
+- **새 오미쿠지 뽑기는 `omikuji_slips` 표에 쌓인다.** `apps/web/server/omikuji/d1-draw-store.ts` 의 `findDraw`·`listDrawRows` 는 옛 표 `omikuji_draws` 만 읽는다. 오늘 뽑은 쪽지를 찾는 시험·스크립트는 `findSlipByDay` 를 쓴다.
+- **음력 변환은 없는 날짜를 넣어도 오류를 던지지 않는다.** `packages/engines/src/lunar` 는 29일까지인 달의 30일을 다음 날로 넘긴다. 입력을 받는 쪽에서 그 달의 날 수를 직접 검사한다.
+- **세 언어 결과가 같으면 분포 검정에 합친 표본을 쓰지 않는다.** 같은 1,000건을 언어마다 세면 카이제곱 값이 세 배가 된다. 3,000건으로 합친 값 34.32 가 기준 33.72 를 넘어 거짓 red 가 났다. 한 언어의 1,000건으로 본다.
+
+## 공개 주소를 늘리는 변경
+
+- **새 공개 주소나 첫 화면 링크를 더하면 앞 에픽의 주소표 시험이 red 가 된다.** seo-geo-aeo 의 기대 주소표, `env.test.ts`, ko-omikuji 의 링크 단언이 함께 걸린다. 신년 쪽을 더할 때 10건이 red 였다(PR #1068). 계획 단계에서 이 시험을 고치는 QA task 를 함께 잡는다.
 
 ## 화면 확인
 

@@ -52,6 +52,7 @@ superseded-by: null
 
 - 도메인 계산은 `packages/` 에, 화면은 `apps/web` 에 둔다. 새 계산 로직을 `apps/web` 에 만들지 않는다.
 - 체계 계산은 `packages/engines/src/<체계>/`, 축 규칙은 `packages/axes/src/rules/<체계>.ts`, 축별 서술은 `packages/narrate/src/copy/<대축>.ts`, 유료 리포트는 `packages/narrate/src/premium/` 에 둔다.
+- 소축 판정을 고치면 궁합도 바뀔 수 있다. 궁합 축은 소축을 `sources` 로 받아 쓴다(예: M5 「돈 가치관」은 `B1`·`B2`·`B3`, `packages/match/src/index.ts`). 사주 규칙처럼 소축을 바꾸는 설계는 그 소축을 쓰는 궁합 축을 먼저 찾아 영향 범위에 적는다.
 - `apps/web` 안에서:
   - `app/` — 라우트와 서버 액션. 서버 액션은 `app/actions.ts` 한 파일에 모여 있다.
   - `components/` — 화면 조각. 계산하지 않고 받은 값을 그린다.
@@ -76,7 +77,7 @@ superseded-by: null
 - import 묶음 순서(관찰): 프레임워크(`next`, `react`) → `@crossfate/*` → `@/app` → `@/components` → `@/lib`. 묶음 사이에 빈 줄을 둔다.
 - 타입만 가져올 때는 `import type` 을 쓴다.
 - `packages/engines` 에 외부 의존성을 더하지 않는다(의존성 0 이 설계 전제).
-- 운영 서버 코드에서 `node:fs` 를 쓰지 않는다(Workers 에 없다). `node:crypto` 대신 Web Crypto 를 쓴다. 로컬 전용 `lib/db/file.ts` 만 예외다.
+- 운영 서버 코드에서 `node:fs` 를 쓰지 않는다(Workers 에 없다). `node:crypto` 대신 Web Crypto 를 쓴다. 예외는 로컬 전용 `lib/db/file.ts` 와, 공유 이미지 그림을 자기 주소에서 못 받을 때만 파일을 읽는 `lib/design/type-art-server.ts`·`server/newyear/kit.ts` 다.
 - TypeScript: `tsconfig.base.json` 이 `strict`, `noUncheckedIndexedAccess`, `moduleResolution: Bundler` 를 켠다. 배열 접근 뒤 `!` 를 쓰는 곳이 있다(`parts[0]!`).
 - 스타일: Tailwind 4. 색과 글꼴은 `apps/web/app/globals.css` 의 `@theme` 토큰을 `var(--color-*)` 로 부른다(`text-[var(--color-muted)]`). 갈림은 붉은 계열(`--color-split`), 합의는 푸른 계열(`--color-consensus`), 다수는 `--color-majority`. 글꼴은 Noto Sans KR(본문), Gowun Batang(제목).
 - 여러 화면이 함께 쓰는 클래스 조합(기본 카드 `card`, 강조 카드 `cardAccent`, 주 버튼 `buttonPrimary`·`buttonPrimaryBase`, 입력칸 `field`, 선택지 `choice()`)은 `apps/web/components/ui.ts` 에서 가져다 쓴다. 바깥 여백·안쪽 여백·글자 크기만 쓰는 쪽에서 덧붙인다. 같은 문자열을 화면에 다시 적으면 `lib/__tests__/uiTokens.test.ts` 가 잡는다.

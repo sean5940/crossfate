@@ -222,8 +222,8 @@ describe("TC-epic-20261119-i3-007 효과 순서", () => {
             // (나) 이동한 주소의 결과 화면을 같은 sessionStorage 와 쿠키 단지의 토큰으로 그린다.
             const target = resultTargetOf(String(replaceSpy.mock.calls[0]?.[0]));
             expect(target, "(나) 이동한 결과 주소 꼴").toEqual({ day: DAY0, n: 1 });
-            const row = (await run.world.store.listDrawRows()).find((r) => r.kstDay === DAY0 && r.drawIndex === 1);
-            expect(row, "(나) 저장소의 첫 뽑기 행").toBeDefined();
+            const row = await run.world.store.findSlipByDay(String(run.server.token()), DAY0, 1);
+            expect(row, "(나) 저장소의 첫 뽑기 쪽지").not.toBeNull();
             cleanup();
             installIntersectionObserver();
             soft.check("(나) 결과 화면을 그리기 전", () => {

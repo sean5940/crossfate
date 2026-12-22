@@ -16,7 +16,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ReactElement } from "react";
 
-import { OMIKUJI_DRAW_COLUMNS, type DrawStore } from "@/server/omikuji/draw-store";
+import { drawSlipOutcomeV2 } from "@/server/omikuji/draw";
+import { OMIKUJI_DRAW_COLUMNS, type DrawStore, type SlipRecord } from "@/server/omikuji/draw-store";
 import { OMIKUJI_GRADES, OMIKUJI_GRADE_WEIGHTS } from "@/server/omikuji/grades";
 import { REQUEST_KEY_PATTERN, handleDrawRequest } from "@/server/omikuji/handle-draw";
 import { drawOutcome, type RandomSource } from "@/server/omikuji/random";
@@ -138,8 +139,21 @@ function pathText(value: unknown): string {
   return typeof value === "string" ? pathOf(value) : "";
 }
 
+/** 토큰의 기록이다. 새 뽑기는 쪽지 표에 쌓이므로 옛 표와 쪽지 표를 함께 읽는다(ADR-0069 2.3). */
 async function rowsOf(store: DrawStore, token: string, kstDay?: string) {
-  return (await store.listDrawRows()).filter((row) => row.token === token && (kstDay === undefined || row.kstDay === kstDay));
+  return (await store.listTokenDraws(token)).filter((row) => kstDay === undefined || row.kstDay === kstDay);
+}
+
+/** 새 토큰으로 처음 뽑은 쪽지다. 토큰은 응답 쿠키에서 읽는다. */
+async function firstSlipOf(store: DrawStore, sent: Sent, label: string): Promise<SlipRecord> {
+  const slip = await store.findSlipByDay(cookieValueOf(sent.setCookie), DAY0, 1);
+  expect(slip, `${label} 저장된 쪽지`).not.toBeNull();
+  return slip as SlipRecord;
+}
+
+/** 쪽지에서 난수로 정하는 칸만 고른다. */
+function outcomeOf({ grade, stickNo, poemNo, artNo, itemLines, copyEdition, extraItemLines }: SlipRecord) {
+  return { grade, stickNo, poemNo, artNo, itemLines, copyEdition, extraItemLines };
 }
 
 /** 요소를 `data-ux-key` 로 찾는다. 없으면 빈 배열이다. */
@@ -255,10 +269,15 @@ describe("TC-omikuji-draw-003 하루 3번 한도", () => {
       expect(racing.map((sent) => sent.body.status).sort(), "(5) 두 응답의 종류").toEqual(["exhausted", "issued"]);
       expect(await rowsOf(second.store, TOKEN_B, DAY0), "(5) TOKEN_B 의 DAY0 행").toHaveLength(3);
       const perTokenDay = new Map<string, number>();
-      for (const row of [...(await made.store.listDrawRows()), ...(await second.store.listDrawRows())]) {
-        const key = `${row.token}|${row.kstDay}`;
-        perTokenDay.set(key, (perTokenDay.get(key) ?? 0) + 1);
+      for (const [store, tokens] of [[made.store, [TOKEN_A, ...newTokens]], [second.store, [TOKEN_B]]] as const) {
+        for (const token of tokens) {
+          for (const row of await rowsOf(store, token)) {
+            const key = `${token}|${row.kstDay}`;
+            perTokenDay.set(key, (perTokenDay.get(key) ?? 0) + 1);
+          }
+        }
       }
+      expect(perTokenDay.size, "(5) 견줄 토큰·날짜 짝 수(TOKEN_A 이틀·새 토큰 둘·TOKEN_B)").toBe(5);
       expect([...perTokenDay.entries()].filter(([, count]) => count >= 4), "(5) 행이 4개 이상인 토큰·날짜 짝").toEqual([]);
 
       // (6) 뽑기 화면 기본 export 를 시스템 시각 T0 에서 렌더한다.
@@ -324,11 +343,9 @@ describe("TC-omikuji-draw-007 단계 비율과 기록 칸", () => {
       const sentLoaded = await send(loaded.store, T0, { requestKey: rk(1), extra }, createSeededRandom(99), "(2) 본문에 칸 더함");
       expect(sentPlain.status, "(2) 본문 requestKey 만 상태").toBe(200);
       expect(sentLoaded.status, "(2) 본문에 칸 더한 상태").toBe(200);
-      const plainRow = (await plain.store.listDrawRows())[0];
-      const loadedRow = (await loaded.store.listDrawRows())[0];
-      const expected = drawOutcome(createSeededRandom(99));
-      expect([plainRow?.grade, plainRow?.verseNo], "(2) 본문 requestKey 만 보낸 행").toEqual([expected.grade, expected.verseNo]);
-      expect([loadedRow?.grade, loadedRow?.verseNo], "(2) 본문에 칸을 더한 행").toEqual([expected.grade, expected.verseNo]);
+      const expected = drawSlipOutcomeV2(createSeededRandom(99));
+      expect(outcomeOf(await firstSlipOf(plain.store, sentPlain, "(2) 본문 requestKey 만")), "(2) 본문 requestKey 만 보낸 쪽지").toEqual(expected);
+      expect(outcomeOf(await firstSlipOf(loaded.store, sentLoaded, "(2) 본문에 칸 더함")), "(2) 본문에 칸을 더한 쪽지").toEqual(expected);
 
       // (3) IP 머리를 단 요청의 행과 파일 어디에도 IP 가 남지 않는다.
       const withIp = await makeTracked(kind);
@@ -340,17 +357,21 @@ describe("TC-omikuji-draw-007 단계 비율과 기록 칸", () => {
         "(3) IP 머리",
       );
       expect(sentIp.status, "(3) IP 머리 요청 상태").toBe(200);
-      const ipRows = await withIp.store.listDrawRows();
-      expect(ipRows, "(3) 저장된 행").toHaveLength(1);
-      expect(ipRows.flatMap((row) => Object.values(row).map(String)).filter((value) => value.includes(CLIENT_IP)), "(3) IP 가 든 칸 값").toEqual([]);
+      const ipSlip = await firstSlipOf(withIp.store, sentIp, "(3) IP 머리");
+      expect(Object.values(ipSlip).map(String).filter((value) => value.includes(CLIENT_IP)), "(3) IP 가 든 칸 값").toEqual([]);
       if (kind === "file") {
         const texts = await allFileTexts(withIp.dir ?? "");
         expect(texts.length, "(3) 파일 저장소가 쓴 파일 수").toBeGreaterThan(0);
         expect(texts.filter((text) => text.includes(CLIENT_IP)), "(3) IP 가 든 파일").toEqual([]);
       }
 
-      // (4) 기록 칸은 여덟뿐이다.
-      const rowKeys = Object.keys(ipRows[0] ?? {}).map((key) => KEY_TO_COLUMN[key] ?? key);
+      // (4) 새 쪽지에 쓰지 않을 칸이 없고 옛 기록의 칸은 여덟뿐이다.
+      expect(Object.keys(ipSlip).filter((key) => FORBIDDEN_COLUMN.test(key)), "(4) 쪽지의 쓰지 않을 칸 이름").toEqual([]);
+      const old = await makeTracked(kind);
+      await seedStore(old.store, [seedRecord({ token: TOKEN_A, kstDay: DAY0, drawIndex: 1, grade: "daeun" })]);
+      const oldRows = await old.store.listDrawRows();
+      expect(oldRows, "(4) 옛 기록 행").toHaveLength(1);
+      const rowKeys = Object.keys(oldRows[0] ?? {}).map((key) => KEY_TO_COLUMN[key] ?? key);
       expect([...rowKeys].sort(), "(4) 행 객체 키를 칸 이름으로 바꾼 집합").toEqual([...COLUMNS].sort());
       if (kind === "d1") {
         const { tableColumns } = await import("@/lib/__tests__/sqliteD1");

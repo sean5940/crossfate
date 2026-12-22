@@ -1,0 +1,42 @@
+{
+  "newyear": {
+    "kit": {
+      "alt": {
+        "head": {
+          "zodiac-sheep": "A clay goat standing on a round base, for the 2027 Year of the Goat"
+        },
+        "book": {
+          "book-tojeong": "An old Tojeong Bigyeol book with a yellow cover bound in red thread"
+        },
+        "ddi": {
+          "zodiac-rat": "A clay rat on a round base",
+          "zodiac-ox": "A clay ox on a round base",
+          "zodiac-tiger": "A clay tiger on a round base",
+          "zodiac-rabbit": "A clay rabbit on a round base",
+          "zodiac-dragon": "A clay dragon on a round base",
+          "zodiac-snake": "A clay snake on a round base",
+          "zodiac-horse": "A clay horse on a round base",
+          "zodiac-sheep": "A clay goat on a round base",
+          "zodiac-monkey": "A clay monkey on a round base",
+          "zodiac-rooster": "A clay rooster on a round base",
+          "zodiac-dog": "A clay dog on a round base",
+          "zodiac-pig": "A clay pig on a round base"
+        },
+        "grid": {
+          "zodiac-rat": "Clay rat",
+          "zodiac-ox": "Clay ox",
+          "zodiac-tiger": "Clay tiger",
+          "zodiac-rabbit": "Clay rabbit",
+          "zodiac-dragon": "Clay dragon",
+          "zodiac-snake": "Clay snake",
+          "zodiac-horse": "Clay horse",
+          "zodiac-sheep": "Clay goat",
+          "zodiac-monkey": "Clay monkey",
+          "zodiac-rooster": "Clay rooster",
+          "zodiac-dog": "Clay dog",
+          "zodiac-pig": "Clay pig"
+        }
+      }
+    }
+  }
+}
