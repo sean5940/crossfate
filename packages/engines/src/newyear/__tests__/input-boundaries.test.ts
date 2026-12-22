@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { KST_OFFSET_MS } from "../../kst";
+import { jieEntry } from "../../solarTerms";
 import { computeDdi, type DdiInput } from "../ddi";
 import { computeTojeongGua, type TojeongInput } from "../tojeong";
 
@@ -62,12 +64,20 @@ describe("띠 입력의 경계", () => {
     expect(ddi({ year: 2028, month: 3, day: 1 })).toEqual({ ok: false, error: "birth_after_target" });
   });
 
-  it("절입 시각 표에 없는 2028~2030 도 입춘 앞뒤로 띠가 갈린다", () => {
-    // 셋 다 입춘이 2월 4일 앞뒤 하루 안에 든다.
+  it("절입 시각 표에 없는 2028~2030 도 입춘 시각 1분 사이로 띠가 갈린다", () => {
+    const MINUTE = 60_000;
     for (const year of [2028, 2029, 2030]) {
       const branch = (year - 4) % 12;
-      expect(ddi({ year, month: 2, day: 2 }, 2030), `${year} 입춘 전`).toMatchObject({ ok: true, ipchun: { ddi: { branch: branch - 1 } } });
-      expect(ddi({ year, month: 2, day: 6 }, 2030), `${year} 입춘 뒤`).toMatchObject({ ok: true, ipchun: { ddi: { branch } } });
+      const firstMinute = Math.ceil((jieEntry(year, "ipchun").at.getTime() + KST_OFFSET_MS) / MINUTE) * MINUTE;
+      const bornAt = (at: number) => {
+        const kst = new Date(at);
+        return ddi({ year, month: kst.getUTCMonth() + 1, day: kst.getUTCDate() }, 2030, {
+          hour: kst.getUTCHours(),
+          minute: kst.getUTCMinutes(),
+        });
+      };
+      expect(bornAt(firstMinute - MINUTE), `${year} 입춘 전`).toMatchObject({ ok: true, ipchun: { ddi: { branch: branch - 1 } } });
+      expect(bornAt(firstMinute), `${year} 입춘 뒤`).toMatchObject({ ok: true, ipchun: { ddi: { branch } } });
     }
   });
 });
