@@ -16,6 +16,7 @@ test-results/
 
 # next.js
 /.next/
+/.next-stretch/
 /out/
 
 # cloudflare (opennext)

@@ -23,7 +23,7 @@ export default defineConfig({
   },
   test: {
     // OpenNext 빌드가 시험 파일까지 .open-next 로 복사한다. 그 사본은 모듈 대체가 풀려 거짓 실패한다.
-    exclude: [...configDefaults.exclude, "**/.open-next/**", "**/.next/**", ...deferredExcludes(deferred)],
+    exclude: [...configDefaults.exclude, "**/.open-next/**", "**/.next/**", "**/.next-stretch/**", ...deferredExcludes(deferred)],
     ...(testNamePattern === undefined ? {} : { testNamePattern }),
   },
 });

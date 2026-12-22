@@ -1,7 +1,8 @@
 /**
  * 언어 고르기 줄이 쓰는 링크 목록이다 (ADR-0076 2.10·6절). 등록표만 읽는 순수 모듈이다.
  */
-import { DEFAULT_LOCALE, enabledLocales, isSupportedLocale, type SupportedLocale } from "@/i18n/config";
+import { DEFAULT_LOCALE, enabledLocales, isSupportedLocale, type AppLocale, type SupportedLocale } from "@/i18n/config";
+import type { OperatorLocale } from "@/i18n/locale-route";
 import { publicPath } from "@/i18n/public-path";
 import { SITE_LOCALES, type SiteLocale } from "@/server/seo/locales";
 import { listPublicPages } from "@/server/seo/public-pages";
@@ -56,4 +57,26 @@ export function languageLinksFor(
     if (pair !== undefined) return { locale, href: pair, hreflang: locale };
     return { locale, href: guideIndex?.paths.get(locale) ?? publicPath(locale, ""), hreflang: null };
   });
+}
+
+/** 언어마다 화면이 있는 라우트 머리다(ADR-0078 6절). 아직 비어 있다. */
+export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string[]>> = {
+  ko: [],
+  en: [],
+  ja: [],
+  "zh-hant": [],
+  th: [],
+  vi: [],
+};
+
+/** `pathname` 은 언어 접두가 없는 경로다. 아직 늘 false 다. */
+export function hasLocaleRoute(locale: OperatorLocale, pathname: string): boolean {
+  void [locale, pathname];
+  return false;
+}
+
+/** 지금 화면의 다른 언어 주소다. 없으면 그 언어 홈으로 보낸다. 아직 빈 문자열이다. */
+export function languageAlternateHref(pathname: string, from: AppLocale, to: OperatorLocale): string {
+  void [pathname, from, to];
+  return "";
 }

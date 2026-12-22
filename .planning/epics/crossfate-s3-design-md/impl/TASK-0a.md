@@ -1,0 +1,175 @@
+<!-- template: impl-plan/v1.3 -->
+---
+doc-type: impl-plan
+template-version: impl-plan/v1.3
+created: 2026-12-22
+last-reviewed: 2026-12-22
+status: draft
+epic-key: crossfate-s3-design-md
+task-id: TASK-0a
+input-docs:
+  - .planning/epics/crossfate-s3-design-md/brief.md
+  - .planning/epics/crossfate-s3-design-md/tasks/TASK-0a.md
+related: []
+supersedes: null
+superseded-by: null
+---
+
+# Impl: TASK-0a ADR-0078 진입점 스텁과 확인표
+
+## 판정 요약
+
+- 만드는 것: ADR-0078 6절 이름의 스텁, 빈 문구 파일 여섯, `home_view` 의 `jogakbo` 허용 값, 시험 빌드 `build:stretch`, 아래 확인표.
+- 지금 판정할 것: `build:stretch` 실행 권한. 무인 세션에서 이 명령이 권한 설정에 막혔다.
+- 남은 위험: `build:stretch` 를 한 번도 돌리지 못했다. `.next-stretch` 분리와 `tsconfig.stretch.json` 은 코드로만 맞춘 상태다.
+
+| 미결 사안 | 대기처 | 필요한 조치 |
+|---|---|---|
+| V4 `corepack pnpm --filter @crossfate/web build:stretch` 미실행 | 사람(권한 설정) | 명령을 허용하거나 직접 돌린 뒤 `.next` 와 `.next-stretch` 가 함께 남는지 본다 |
+| V6 게이트 래퍼·리뷰 미실행 | 이어받는 세션 | V4 를 푼 뒤 돌린다 |
+| 6번 표의 「확정 필요」 칸 | 이어받는 세션 | 실제 결과 화면을 렌더해 고른다 |
+
+## 확인표
+
+### 1. 배포 전 커밋
+
+- epic root: `ded7a42a`. 이 가지를 자른 base 는 그 위의 `c0358743` 이다.
+
+### 2. 6절 경로와 실제 경로
+
+| 6절 | 실제 |
+|---|---|
+| `messages/` | `apps/web/i18n/<언어>/*.json` |
+| `src/lib/**` | `apps/web/lib/**` |
+| `apps/web/scripts/import-korean-kit.ts` | 루트 `scripts/import-newyear-kit.mjs`·`scripts/import-newyear-motion.mjs`. 새 반입은 TASK-1 의 `scripts/import-santong-kit.mjs` |
+| `SceneFrame.tsx`·`lib/home/layout.ts` 는 기존 | 없던 파일이라 새로 만들었다 |
+| `GradeFigure` 는 `OmikujiSlipResult.tsx` 안 | task 2절대로 `components/omikuji/GradeFigure.tsx` 로 나눴다 |
+| 토큰 | 신년 `lib/newyear/kr-tokens.ts`(`day`·`night`)는 그대로 두고 `lib/design/kr-tokens.ts`(`light`·`dark`)를 더했다 |
+| `languageLinksFor` | `lib/i18n/language-links.ts` 에 그대로 두고 세 이름을 더했다 |
+| `publicPath(locale, '/')` | 실제 함수는 첫 화면을 빈 문자열로 받는다(`i18n/public-path.ts`) |
+
+- 타입 자리: `AppLocale` 은 `@/i18n/config`, `OperatorLocale` 은 `@/i18n/locale-route`, `FeatureExpressionKey` 는 `@/content/expressions/types`, `OmikujiSlipGrade` 는 `@/content/omikuji/slips.ko`.
+
+### 3. 배포 전 `home_view`
+
+- 보내는 값은 `dashboard` 하나다(`components/home/HomeDashboard.tsx:84`).
+- `git grep design_v3` 는 코드에서 0건이다. `.planning` 문서에만 있다.
+
+### 4. 배포 전 첫 화면 링크
+
+`homePageElement` 와 `SiteFooter` 를 렌더해 `<a href>` 를 뽑았다. 스위치는 `GLOBAL_LAUNCH=on`·`ENABLED_LOCALES=ko,en`·`SEO_GEO_AEO_INDEXING=on` 이다.
+
+| 자리 | 한국어 | 영어 |
+|---|---|---|
+| 신년 띠 | `/newyear` | `/en/newyear` |
+| 개인 카드 | `/birth` | `/en/birth` |
+| 궁합 카드 | `/birth?start=match` | `/en/birth?start=match` |
+| 뽑기 | `/omikuji` | 없음 |
+| 해설 글 | `/guides` | `/en/guides` |
+| 유형 목록 | `/type` | 없음 |
+| 체계 | `/system/{saju,thai,western,numerology}` | `/en/system/{saju,thai,western,numerology}` |
+| 끝 버튼 | `/birth` | `/en/birth` |
+| 바닥 | `/`·`/birth`·`/legal/{terms,privacy,refund}` | `/en`·`/en/birth`·`/en/legal/{terms,privacy,refund}` |
+| 바닥(밖으로) | `mailto:` 하나, 공정위 사업자 조회 하나 | 같다 |
+
+- 가격 절 안 링크: 없다. 결제 경로(`/checkout`) 링크: 없다. FAQ 안 링크도 없다.
+- 조건부: 그룹 카드 `/birth?start=group` 은 `isPhaseReleased("group")` 가 참일 때만 나온다. 위 렌더에서는 꺼져 있었다. 약관 개정 공지 링크는 공지 기간에만 나온다(`components/NoticeBanner.tsx:15`).
+
+### 5. `LOCALE_ROUTE_TABLE` 값
+
+| 라우트 | ko | en | 근거 |
+|---|---|---|---|
+| `/`, `/birth`, `/compare/[slug]`, `/deleted`, `/system/[slug]` | 있음 | 있음 | 언어 404 조건 없음 |
+| `/result/[id]`, `/match/[id]`, 두 `/checkout`, `/invite/[id]` | 있음 | 있음 | 같다 |
+| `/group/[id]`, `/checkout`, `/join` | 있음 | 있음 | `isPhaseReleased("group")` 가 켜져야 한다 |
+| `/guides`, `/guides/[slug]` | 있음 | 있음 | 색인 표지와 `isGuideLang`(`guides/page.tsx:30`) |
+| `/legal/[slug]`, `/editions/[date]` | 있음 | 있음 | 옛 판은 ko·en 만 |
+| `/newyear`, `/me`, `/ddi/[slug]`, `/r/[token]` | 있음 | 있음 | `newyear/layout.tsx` 에도 언어 404 없음 |
+| `/omikuji` | 있음 | 없음 | `omikuji/page.tsx:39` |
+| `/omikuji/result/[day]/[n]` | 있음 | 없음 | `page.tsx:100` |
+| `/omikuji/s/[shareId]` | 있음 | 없음 | `page.tsx:80` |
+| `/type` | 있음 | 없음 | `type/page.tsx:20` |
+| `/type/[slug]` | 있음 | 있음 | slug 가 언어마다 다르다 |
+
+- `ja`·`zh-hant`·`th`·`vi` 는 문구 폴더만 있고 배포 스위치가 `ko,en` 이라 열리지 않는다.
+- `/ko/…` 요청은 접두어 없는 주소로 옮겨 가지 않고 200 으로 그려진다. `resolveLocaleRoute` 가 첫 마디가 지원 언어면 `pass` 를 낸다(`i18n/locale-route.ts`). `next.config.ts` 의 `redirects()` 에도 `/ko` 규칙이 없다.
+- 거꾸로 접두어 없는 주소는 쿠키와 `Accept-Language` 에 따라 `/<언어>` 로 307 이동할 수 있다. 시험은 `/ko/…` 를 쓰는 편이 안정적이다.
+
+### 6. `PUBLIC_SCREENS`
+
+| 화면 | 주소 | 주 행동 Key | 링크로 그린 버튼 | 언어 고르기 대상 |
+|---|---|---|---|---|
+| 한국어 첫 화면 | `/ko` | `ux.epic_20261102.01.card_personal` | 같은 Key, 끝 버튼은 Key 없음 | `/en` |
+| 영어 첫 화면 | `/en` | 같다 | 같다 | `/ko` |
+| 생년월일 입력 | `/ko/birth` | `formUxKey("02","submit_button")`(`birth/page.tsx:69`) | 없음 | `/en/birth` |
+| 개인 결과 | `/ko/result/<id>` | `epicUxKey("03","guide_card")` 안 `guide_button`. 무료 열기 때는 확정 필요 | `guide_button` | `/en/result/<id>` |
+| 그룹 결과 | `/ko/group/<id>` | `shareUxKey("03","share_button")` 후보. 확정 필요 | 없음 | `/en/group/<id>` |
+| 궁합 결과 | `/ko/match/<id>` | `epicUxKey("07","guide_button")`. 무료 열기 때는 확정 필요 | `guide_button` | `/en/match/<id>` |
+| 상세 리포트 | 결과 화면의 `reportArea` | 확정 필요 | 확정 필요 | 결과 화면과 같다 |
+| 유형 하나 | `/ko/type/<slug>` | `ux.type_intro_pages_32.01.cta_top` | 같은 Key | `/en/type/<영어 slug>` |
+| 체계 허브 하나 | `/ko/system/saju` | 끝 버튼에 Key 없음(`system/[slug]/page.tsx:243`). 해설 글이 있는 언어는 `ux.seo_geo_aeo.01.start_link` | `start_link` | `/en/system/saju` |
+| 해설 글 하나 | `/ko/guides/<slug>` | `ux.seo_geo_aeo.01.start_link` | 같은 Key | 짝 글이 있으면 그 글 |
+| 뽑기 | `/ko/omikuji` | `ux.epic_20261119_i2.01.shake_start`, 대체 조작 `hold_draw` | `last_result_link`(소진 때) | `/en` |
+| 뽑기 결과 | `/ko/omikuji/result/<day>/<n>` | `ux.epic_20261119_i2.02.main_path` | 같은 Key, `redraw` | `/en` |
+| 공유 페이지 | `/ko/omikuji/s/<shareId>` | `ux.epic_20261119_i2.03.join_draw` | 같은 Key | `/en` |
+
+- 입력칸 오류를 내는 방법: 생년월일을 비우거나 없는 날짜로 `submit_button` 을 누른다. 오류 문단은 `BirthForm.tsx:292` 다. `/birth` 는 `uxKeys.error` 를 넘기지 않아 오류 문단에 Key 와 `role="alert"` 가 없다.
+
+### 7. calm 부품과 구매 부품
+
+- 모듈: `apps/web/components/omikuji/calm.ts`.
+- 이름: `CALM_PRIMARY`·`CALM_OUTLINE`·`CALM_TOGGLE`·`CALM_WRAP`·`CALM_URL_LINE`·`CALM_CAPTURE_HOLDER`·`CALM_CONTROL_PX`·`CalmControlKind`·`calmControlKind`·`CALM_REMAINING_ROW`·`CALM_SERVICE_NAME_LINE`.
+- DOM 표지: `data-calm="true"`. `omikuji/page.tsx:63`, `result/[day]/[n]/page.tsx:103`·`not-found.tsx:11`, `s/[shareId]/page.tsx:84`·`not-found.tsx:13` 에 있고 CSS 는 `app/globals.css:83` 이다.
+- paywall 상자 `components/Paywall.tsx:48`: 운영 코드에서 부르는 화면이 없고 시험만 부른다.
+- 고정 구매 줄 옛 부품 `components/StickyBuyBar.tsx:22`: `GenderPick.tsx:115`·`Paywall.tsx:174` 가 쓴다.
+- 고정 구매 줄 새 부품 `components/premium/StickyBuyBar.tsx:27`: `match/[id]/page.tsx:327`·`result/[id]/page.tsx:557` 이 쓴다.
+
+### 8. Rapier 와 Node
+
+- 돈다. 임시 Vitest(node) 시험에서 `RAPIER.init()` 뒤 60걸음을 돌리니 강체가 1 에서 -3.92 로 떨어졌다. 임시 시험은 지웠다.
+- 이탈 검사는 단위 시험에서 `simulateDraw` 를 직접 부르는 길로 간다. `CF_SCENE_PROBE` 빌드와 `window.__omikujiSceneProbe` 는 만들지 않는다.
+- 지금 `box-3d/scene.ts` 는 three·WebGL·DOM 과 묶여 있다. 물리 부분을 `santong-scene.ts` 로 떼어야 Node 에서 돈다.
+- 처음 놓임이 `Math.random` 이다(`scene.ts:233`). 시드 시험은 난수를 인자로 받아야 한다.
+
+### 9. 머리와 바닥 (AC-008 비교에서 뺄 선택자)
+
+- 바닥: `SiteFooter` 의 `<footer>`. `<main>` 밖이다. 선택자는 `footer` 다.
+- 머리: `<header>` 요소가 없다. 브랜드 글은 `<main>` 안 첫머리에 `ui.meta.brand` 로 있다.
+  - 첫 화면 `page.tsx:93`, `system/[slug]:72`, `compare/[slug]:73`, `type/[slug]:156`, `type:41`, `legal/[slug]:149`, `legal/[slug]/editions/[date]:57`.
+  - 표지가 없어 선택자만으로는 못 뺀다. `<main>` 안에서 글이 브랜드 이름과 같은 `.font-display.text-xs` 요소를 뺀다.
+- 해설 목록·글에는 브랜드 줄이 없다. 신년은 `NewyearHead.tsx:88` 의 `<header>` 다.
+- `data-frame-chrome`·`data-language-links` 는 배포 전 코드에 0건이다.
+
+### 10. 장면 상수 자리
+
+| 값 | 지금 자리 |
+|---|---|
+| 노드 이름 | `scene.ts:149` `OmikujiBox`, `:150` `Stick`, `:153` `Glyphs`, `:155` `Box_Label` |
+| 통 안쪽 치수 | `scene.ts:72` `INNER`(apothem 0.044, floorY -0.104, ceilY 0.098) |
+| 입구 | `scene.ts:74` `HOLE`(z 0.024, radius 0.012) |
+| 물리 배율 | `scene.ts:76` `PHYS` 10 |
+| 벽 수 6 | `scene.ts:206` 반복문, `:204` `sideHalf`, `hex-walls.ts:17` |
+| 벽 두께 | `scene.ts:203` 0.01 |
+| 뚜껑·바닥 | `scene.ts:216~222` 고정체, 입구 마개 `:342~344` |
+| 처음 놓는 반지름 | `scene.ts:230` `INNER.apothem * 0.62` |
+| 막대 길이 | 상수 없음. `scene.ts:194~198` 이 GLB 범위에서 잰다 |
+| 번호 글자 | `scene.ts:102~122` `stickNumberTexture`. 글자 시작·간격 상수 없음 |
+| 막대 수·시각 | `proto-constants.ts` `STICK_COUNT` 24, `EXIT_AT_MS` 900, `OPEN_AT_MS` 1500, `GRIP_PITCH_DEG` |
+| 침투·이탈 검사 | 코드 없음 |
+
+- README 값과 단위 배율이 달라 숫자만 바꿔 끼울 수 없다.
+
+## 6. 자가검증 기록
+
+| batch | V 대조 | graphify | revert-to-red | 테스트 |
+|---|---|---|---|---|
+| 1 | V1 통과(26건). V2 통과. V3 는 task 의 명령 대신 경로를 나눈 세 묶음으로 통과(654파일 7,370건). V4 는 `build:stretch` 가 권한에 막혀 미실행, `pnpm build` 만 통과. V5 는 6번 표에 「확정 필요」 가 남음. V6 미실행 | 갱신하지 않음 | 구현 전 V1 시험이 `Cannot find module '@/components/ui/Button'` 로 실패함을 봤다 | 테스트: `apps/web/test-support/__tests__/adr-0078-exports.test.ts`, `apps/web/lib/analytics/__tests__/events-epic-20261104.test.ts`<br>테스트 이름: 한국어 서술형<br>케이스 판단: 이름·타입·상수·이벤트 허용 값만 본다. 스텁 동작은 뒤 task 가 본다<br>주석 문체: 확인함 |
+
+- 린트: 오류 0, 경고 30. 경고 난 파일에 이 task 가 고친 파일은 없다.
+
+## N. Notes
+
+- `next start` 로 시험 판을 띄울 때도 `CF_TEXT_STRETCH=1.5` 를 넘겨야 `.next-stretch` 를 읽는다.
+- `build:stretch` 는 언어·색인 스위치를 채우지 않는다. 영어 화면을 볼 시험은 `GLOBAL_LAUNCH`·`ENABLED_LOCALES`·`SEO_GEO_AEO_INDEXING` 을 함께 넘긴다.
+- 소스를 훑는 시험 여럿이 `.next` 이름만 건너뛴다(`test-support/clock-scan.ts:17` 등). `.next-stretch` 가 남은 상태로 V3 를 한 번 더 돌려야 한다.
+- 인수 시험 도우미 `launchChromium`(`test/acceptance/three-js-bucket/web-server.ts:231`)은 `{webgl}` 만 받아 다른 실행 인자를 넘기지 못한다. QA 경로라 고치지 않았다.

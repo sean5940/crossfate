@@ -1,12 +1,22 @@
 import type { NextConfig } from "next";
 
 import { defaultLocaleRewrites, enabledLocalesBuildEnv } from "./i18n/config";
+import { TEXT_STRETCH_ENV } from "./lib/i18n/stretch";
 import { guideRedirectsForConfig } from "./server/guides/guide-redirects";
 import { checkoutRedirectRewrites } from "./server/paid-sale/checkout-redirect";
 import { isFreeOpen } from "./server/paid-sale/free-open";
 import { isIndexingReleased } from "./server/seo/release";
 
+/**
+ * 문구를 늘린 시험 판(`build:stretch`)의 배수다. 이 값이 있을 때만 산출 디렉토리를 `.next-stretch` 로 나눠
+ * 운영 빌드의 `.next` 를 덮지 않는다. `next start` 로 시험 판을 띄울 때도 같은 값을 넘겨야 그 디렉토리를 읽는다.
+ * Next 는 산출 디렉토리의 타입 경로를 tsconfig 에 써 넣으므로 tsconfig 도 따로 둔다.
+ */
+const textStretch = process.env[TEXT_STRETCH_ENV];
+
 const nextConfig: NextConfig = {
+  ...(textStretch ? { distDir: ".next-stretch", typescript: { tsconfigPath: "tsconfig.stretch.json" } } : {}),
+
   /**
    * 켜진 언어 환경값을 빌드 때 번들에 박는다. 운영은 Workers 라 빌드 셸의 환경
    * 변수가 런타임 process.env 에 없다. 값이 잘못되면 여기서 던져 빌드가 멈춘다.
@@ -15,6 +25,7 @@ const nextConfig: NextConfig = {
     ...enabledLocalesBuildEnv(),
     SEO_GEO_AEO_INDEXING: isIndexingReleased() ? "on" : "off",
     GA4_MEASUREMENT_ID: process.env.GA4_MEASUREMENT_ID ?? "",
+    ...(textStretch ? { [TEXT_STRETCH_ENV]: textStretch } : {}),
   },
 
   /**
