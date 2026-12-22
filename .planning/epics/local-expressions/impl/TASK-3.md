@@ -35,4 +35,5 @@ superseded-by: null
 ## N. Notes
 
 - 기대값이 5 미만인 등급 출력은 그대로 뒀다. 기대값을 `drawn` 에서 구하므로 1,000건 기준으로 다시 센다.
+- V2 는 고친 `it` 몸체 전문을 PR 본문에 실으라고 한다. 전문을 실은 `gh pr create` 를 권한 설정이 거부했다. PR 본문에는 고친 줄만 싣는다. 전문은 `test/acceptance/local-expressions/expressions-draw.test.ts` 30~68행이다.
 - 1,000건 통계량 11.44 는 `context/TASK-3.md` 1절에 적힌 값이다. 이 task 에서 다시 재지 않았다.
