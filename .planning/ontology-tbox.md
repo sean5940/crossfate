@@ -266,4 +266,10 @@ name = "ad-unlock"
 synonyms_ko = ["광고 열기", "보상형 광고", "광고 보고 열기"]
 description = "결제 대신 보상형 광고를 보고 결과를 여는 기능과 광고 서버 확인(SSV) 콜백"
 path_hints = ["apps/web/app/api/ad-unlock/", "apps/web/components/ad-unlock/", "apps/web/server/ad-unlock/"]
+
+[[domains]]
+name = "newyear"
+synonyms_ko = ["신년 운세", "토정비결", "띠별 운세", "삼재"]
+description = "새해 토정비결 괘와 띠별 신년 운세·삼재를 보여 주고 공유하는 기능"
+path_hints = ["apps/web/components/newyear/", "apps/web/server/newyear/"]
 ```

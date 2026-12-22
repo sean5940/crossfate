@@ -2,6 +2,7 @@
 // 시험(vitest)은 이 일을 `vi.mock` 으로 하지만 평 node 에는 그런 길이 없어서 같은 대역을 모듈 해석 단계에서 끼운다.
 //   - `.tsx` 는 node 가 JSX 를 못 읽어 typescript 로 풀어서 넘긴다.
 //   - `server-only`·`next/*`·`@opennextjs/cloudflare` 와 저장소·구매·열기 상태·서버 액션 모듈은 대역 모듈로 바꾼다.
+//   - 무료 열기 판정(`server/paid-sale/free-open.ts`)은 끈 값으로 바꾼다. 회귀 시험이 끈 갈래를 보므로(`vi.mock`) 기준도 같은 갈래에서 뽑는다.
 // 저장소 대역이 돌려줄 값은 부르는 스크립트가 `globalThis.__subtypeRenderStubs` 에 넣는다. 대역 모듈의 글은 메인 스레드에서 돈다.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -12,6 +13,9 @@ const require = createRequire(import.meta.url);
 const WEB = fileURLToPath(new URL("../../", import.meta.url));
 
 const STUB_PREFIX = "subtype-stub:";
+
+/** 무료 열기 판정 파일(`apps/web` 기준 경로). 상수도 내보내므로 함수만 넘기는 `FILE_STUBS` 에 넣지 않는다. */
+const FREE_OPEN_FILE = "server/paid-sale/free-open.ts";
 
 /** 그 파일 대신 대역 모듈을 끼우는 앱 파일(`apps/web` 기준 경로) → 대역 이름. 부르는 쪽이 같은 이름으로 값을 넣는다. */
 const FILE_STUBS = {
@@ -24,6 +28,7 @@ const FILE_STUBS = {
 
 /** 글 그대로 내는 대역 모듈. */
 const LITERAL_STUBS = {
+  "free-open": "export const FREE_OPEN = false;\nexport function isFreeOpen() { return false; }",
   "server-only": "export {};",
   "@opennextjs/cloudflare": `
 export function getCloudflareContext() {
@@ -145,6 +150,7 @@ export async function resolve(specifier, context, next) {
   const resolved = await next(specifier, parent);
   if (resolved.url.startsWith("file:")) {
     const relative = path.relative(WEB, fileURLToPath(resolved.url)).split(path.sep).join("/");
+    if (relative === FREE_OPEN_FILE) return { url: `${STUB_PREFIX}free-open`, shortCircuit: true };
     const stubName = FILE_STUBS[relative];
     if (stubName !== undefined) {
       appFileOfStub.set(stubName, fileURLToPath(resolved.url));
