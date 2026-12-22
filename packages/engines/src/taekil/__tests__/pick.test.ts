@@ -1,0 +1,75 @@
+// @vitest-environment node
+import { describe, expect, it, vi } from "vitest";
+
+import { TAEKIL_REASON_TEMPLATES } from "../../manse-texts";
+import { pickTaekil, type TaekilPurpose } from "../pick";
+
+// 한 해 음력을 처음 계산할 때 시간이 걸린다.
+vi.setConfig({ testTimeout: 60_000 });
+
+/** 갑술일에 태어난 입력. */
+const GAP_DAY = { date: "1900-01-01" };
+const PURPOSES: TaekilPurpose[] = ["move", "marriage", "opening", "contract"];
+const MONTHS = Array.from({ length: 12 }, (_, i) => `2027-${String(i + 1).padStart(2, "0")}`);
+/** 이어진 열흘이라 태어난 날 천간 열 가지가 하나씩 나온다. */
+const TEN_DAY_MASTERS = Array.from({ length: 10 }, (_, i) => ({ date: `1990-05-${10 + i}` }));
+
+function monthOf(input: { date: string }, purpose: TaekilPurpose, month: string) {
+  const result = pickTaekil(input, purpose, month);
+  if (!result.ok) throw new Error(`택일 결과가 나오지 않았다: ${result.error}`);
+  return result;
+}
+
+describe("택일", () => {
+  // 2027년 2월의 손 없는 날은 5·6·15·16·25·26일이다. 갑에게 을의 날(5·15·25일)은 겁재, 병의 날(6·16·26일)은 식신이다.
+  it.each([
+    ["move", ["2027-02-06", "2027-02-16", "2027-02-26"]],
+    ["marriage", ["2027-02-01", "2027-02-03", "2027-02-09", "2027-02-11", "2027-02-13"]],
+    ["opening", ["2027-02-06", "2027-02-16", "2027-02-26", "2027-02-08", "2027-02-09"]],
+  ] as const)("%s 는 손 없는 날을 먼저, 그다음 이른 날을 다섯까지 고른다", (purpose, dates) => {
+    expect(monthOf(GAP_DAY, purpose, "2027-02").picks.map((pick) => pick.date)).toEqual(dates);
+  });
+
+  it("손 없는 날과 아닌 날에 다른 까닭을 단다", () => {
+    const { picks } = monthOf(GAP_DAY, "opening", "2027-02");
+    expect(picks[0]?.reason).toBe(TAEKIL_REASON_TEMPLATES.opening.식신?.sonFree);
+    expect(picks[3]?.reason).toBe(TAEKIL_REASON_TEMPLATES.opening.편재?.plain);
+  });
+
+  it("이사는 손 없는 날만 고르고 겁재·상관·편관의 날은 어느 목적에서도 고르지 않는다", () => {
+    const all = TEN_DAY_MASTERS.flatMap((input) =>
+      PURPOSES.flatMap((purpose) =>
+        MONTHS.flatMap((month) => monthOf(input, purpose, month).picks.map((pick) => ({ purpose, ...pick }))),
+      ),
+    );
+    expect(new Set(all.map((pick) => pick.purpose))).toEqual(new Set(PURPOSES));
+    expect(all.filter((pick) => pick.purpose === "move" && !pick.sonFree)).toEqual([]);
+    expect(all.filter((pick) => ["겁재", "상관", "편관"].includes(pick.relation))).toEqual([]);
+    expect(all.filter((pick) => pick.reason === "")).toEqual([]);
+  });
+
+  it("그 달의 모든 날을 담는다", () => {
+    const { days } = monthOf(GAP_DAY, "move", "2028-02");
+    expect(days).toHaveLength(29);
+    expect(days[28]?.date).toBe("2028-02-29");
+  });
+
+  it.each([
+    ["1900-01-01", "2027-13", "invalid_month"],
+    ["1900-01-01", "2027-00", "invalid_month"],
+    ["1900-01-01", "2027-2", "invalid_month"],
+    ["1900-01-01", "2027-02-01", "invalid_month"],
+    ["1900-01-01", "1899-12", "out_of_range"],
+    // 음력 변환이 1900-01-31 부터라 이 달은 날마다 음력을 채울 수 없다.
+    ["1900-01-01", "1900-01", "out_of_range"],
+    ["1900-01-01", "2101-01", "out_of_range"],
+    ["1990-02-30", "2027-02", "invalid_date"],
+    ["2101-01-01", "2027-02", "out_of_range"],
+  ])("출생일 %s 과 달 %s 이면 %s 를 낸다", (date, month, error) => {
+    expect(pickTaekil({ date }, "move", month)).toEqual({ ok: false, error });
+  });
+
+  it.each(["1900-02", "2100-12"])("약속한 범위의 끝 달 %s 도 고른다", (month) => {
+    expect(pickTaekil(GAP_DAY, "contract", month).ok).toBe(true);
+  });
+});
