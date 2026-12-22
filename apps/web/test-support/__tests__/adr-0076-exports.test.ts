@@ -1,7 +1,6 @@
 /**
  * ADR-0076 6절이 정한 새 공개 이름이 모두 있는지 확인한다(앞 증분의 `adr-0074-exports.test.ts` 를 본떴다).
  * ADR 이 값을 정한 상수는 그 값과 같은지 본다.
- * 마지막 묶음은 몸통이 아직 비어 있는지 본다. 몸통을 채우는 변경이 그 단언을 지운다.
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -358,10 +357,18 @@ describe("ADR-0076 상수의 값", () => {
     expect(clusterRefKey({ kind: "compare", slug: "saju-vs-thai" })).toBe("compare:saju-vs-thai");
   });
 
-  it("언어 표가 공개 페이지 종류를 모두 담는다", () => {
-    expect(Object.keys(PAGE_KIND_LOCALES).sort()).toEqual(
-      ["compare", "guide", "guide_index", "home", "legal", "omikuji", "system", "type", "type_index"],
-    );
+  it("언어 표는 유형 목록과 뽑기 화면만 한국어로 묶는다", () => {
+    expect(PAGE_KIND_LOCALES).toEqual({
+      home: "enabled",
+      system: "enabled",
+      compare: "enabled",
+      type: "enabled",
+      legal: "enabled",
+      guide_index: "enabled",
+      guide: "enabled",
+      type_index: ["ko"],
+      omikuji: ["ko"],
+    });
   });
 
   it("새 이벤트 셋의 칸과 허용 값", () => {
@@ -386,25 +393,5 @@ describe("ADR-0076 상수의 값", () => {
     // 공통 수단 표의 copy 가 아니라 이 이벤트의 수단 표를 본다.
     expect(sanitizeEventParams("share_click", { surface: "match", method: "copy" as ShareClickMethod })).toBeNull();
     expect(sanitizeEventParams("share_click", { surface: "match", method: "link" })).toEqual({ surface: "match", method: "link" });
-  });
-});
-
-describe("몸통이 빈 스텁이다", () => {
-  it("색인 판정은 문제 한 줄을 낸다", () => {
-    expect(checkSitemapUrl({ url: "https://crossfate.app/", status: 200, headers: {}, html: "" })).toHaveLength(1);
-  });
-
-  it("언어 표는 모든 종류가 enabled 다", () => {
-    expect(PAGE_KIND_LOCALES.omikuji).toBe("enabled");
-    expect(new Set(Object.values(PAGE_KIND_LOCALES))).toEqual(new Set(["enabled"]));
-  });
-
-  it("이어 읽기 목록과 표 검사는 비어 있다", () => {
-    expect(validateClusterRelated()).toEqual([]);
-    expect(listClusterPages("ko")).toEqual([]);
-  });
-
-  it("언어 고르기 링크는 비어 있다", () => {
-    expect(languageLinksFor("/ko/omikuji")).toEqual([]);
   });
 });
