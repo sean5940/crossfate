@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * TASK-2 몫 TC-epic-20261115-i2-006(baseline: green): 고친 판정과 그 값을 입력으로 쓰는 판정 밖 결과가 바꾸기 전 커밋과 같다.
+ * TASK-2 몫 TC-epic-20261115-i2-006(baseline: green): 고친 판정과 그 값을 입력으로 쓰는 판정 밖 결과가 회귀 기준과 같다.
  *
  * 파일 머리 단언: 대조표 상수 일치(`IN_SCOPE_SYSTEMS`·`FIXED_SYSTEMS`·`DEPENDENT_SYSTEMS`)와 TC 머리 (가)~(바).
  * 회귀 기준 `REGRESSION_BASE_PATH` 는 ADR-0073 이 계산을 고친 뒤 다시 뽑은 판이다. 그 뒤의 변경이 이 판과 어긋나면 잡는다.

@@ -57,7 +57,10 @@ describe("하늘 위치", () => {
       reference.values.map(({ utc }) => Date.parse(utc)).sort(),
     );
     // 덤프를 뽑은 기계와 부동소수 끝자리가 다를 수 있어 원 위 거리 1e-9 도까지 같은 값으로 본다(ADR-0073 2.12).
-    const distance = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
+    // 0~360 도 밖의 값은 거리가 음수로 나와 거저 통과할 수 있으므로 무한히 멀다고 본다.
+    const onCircle = (angle: number) => angle >= 0 && angle <= 360;
+    const distance = (a: number, b: number) =>
+      onCircle(a) && onCircle(b) ? Math.min(Math.abs(a - b), 360 - Math.abs(a - b)) : Number.POSITIVE_INFINITY;
     const changed = baseDump.moonTimes.flatMap(({ utc, sun, asc }) => {
       const at = new Date(utc);
       const actual = { sun: sunLongitudeAt(at), asc: ascendantAt(at, SEOUL.lat, SEOUL.lon) };
