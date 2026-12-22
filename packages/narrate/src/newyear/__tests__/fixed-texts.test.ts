@@ -119,9 +119,8 @@ describe("신년 글 전체의 문체", () => {
     expect(texts.filter((text) => text.trim() === "")).toEqual([]);
   });
 
-  // 상괘 5~8 을 채우면 목록에 더한다.
-  it("상괘 1~4 의 괘가 빠짐없이 있다", () => {
-    const keys = [1, 2, 3, 4].flatMap((upper) =>
+  it("144괘가 빠짐없이 있다", () => {
+    const keys = [1, 2, 3, 4, 5, 6, 7, 8].flatMap((upper) =>
       [1, 2, 3, 4, 5, 6].flatMap((middle) => [1, 2, 3].map((lower) => `${upper}${middle}${lower}`)),
     );
     expect(keys.filter((key) => TOJEONG_READINGS[key] === undefined)).toEqual([]);
