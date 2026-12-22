@@ -234,9 +234,36 @@ describe("표본과 시험 도움", () => {
     expect(support.ascendantAt(at, 37.5665, 126.978)).toBeLessThan(360);
   });
 
-  it("아직 비어 있는 자리는 빈 값을 낸다", async () => {
-    expect(await support.readingFingerprint(support.auditSample()[0]!.input)).toBe("");
-    expect(await support.regenerateTwice("a", "b")).toEqual({ identical: false, diff: [] });
+  it("지문은 같은 입력이면 같고 다른 입력이면 다르다", async () => {
+    const [first, second] = support.auditSample();
+    const fingerprint = await support.readingFingerprint(first!.input);
+    expect(await support.readingFingerprint({ ...first!.input })).toBe(fingerprint);
+    expect(await support.readingFingerprint(second!.input)).not.toBe(fingerprint);
+    expect(fingerprint).toContain(axes.computeAxes(first!.input).typeKey);
+  });
+
+  it("재생성은 설계 스펙 문서의 표지 블록에서 컷과 척도만 바꾼다", () => {
+    const block = (cuts: string, scale: string) =>
+      `"scale": 9\n<!-- timing-axis-spec:begin -->\n  "bandCutsWithGender": [${cuts}],\n  "scale": ${scale},\n<!-- timing-axis-spec:end -->\n"scale": 9\n`;
+    expect(regenerate.rewriteTimingSpecDoc(block("0.2, 0.356", "0.5"), [0.1, 0.3], 1.25)).toBe(block("0.1, 0.3", "1.25"));
+    expect(() => regenerate.rewriteTimingSpecDoc("표지 없음", [0.1, 0.3], 1)).toThrow(/표지/);
+  });
+
+  it("커밋한 생성 파일이 다시 만든 것과 바이트까지 같다", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "regen-check-"));
+    try {
+      const result = await regenerate.main(["--check", "--report", join(dir, "impact.json")]);
+      expect(result.exitCode, result.lines.join("\n")).toBe(0);
+      expect(JSON.parse(readFileSync(join(dir, "impact.json"), "utf8"))).toMatchObject({
+        sampleSize: 1200,
+        typePagePathsUnchanged: true,
+      });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("영향 보고 줄은 비율을 소수 넷째 자리까지 적는다", () => {
     expect(regenerate.formatImpactLine({
       sampleSize: 0,
       typeKeyChangedRatio: 0.12345,
@@ -347,11 +374,13 @@ describe("결과 문장과 공유 결과", () => {
     }
   });
 
-  it("인자가 모자라거나 아직 비어 있는 명령은 종료 코드 1 이다", async () => {
+  it("인자가 모자라거나 서로 맞지 않는 명령은 종료 코드 1 이다", async () => {
     expect((await dumpBase.main([])).exitCode).toBe(1);
     expect((await dumpBase.main(["--모름"])).exitCode).toBe(1);
-    expect((await dumpReadings.main(["--sample", "audit", "--out", "x.json"])).exitCode).toBe(1);
-    expect((await regenerate.main(["--check"])).exitCode).toBe(1);
+    expect((await dumpReadings.main(["--sample", "audit"])).exitCode).toBe(1);
+    expect((await dumpReadings.main(["--sample", "모름", "--out", "x.json"])).exitCode).toBe(1);
+    expect((await regenerate.main(["--모름"])).exitCode).toBe(1);
+    expect((await regenerate.main(["--check", "--out-dir", "x"])).exitCode).toBe(1);
   });
 
   it("결과가 내는 시기 코드가 모두 카탈로그에 있고 시기 문장이 한 건 이상이다", async () => {

@@ -73,6 +73,18 @@ describe("chooseScale", () => {
     expect(await chooseScale(rows)).toBe(1.25);
   });
 
+  it("지금 척도가 조건을 채우면 앞선 후보가 서도 지금 척도를 고른다", async () => {
+    const rows = [rowOf(1, 0, 0), rowOf(0.75, 0, 0), rowOf(0.5, 0, 1)];
+
+    expect(await chooseScale(rows, 0.5)).toBe(0.5);
+  });
+
+  it("지금 척도가 조건을 못 채우면 후보 순서에서 처음 서는 척도를 고른다", async () => {
+    const rows = [rowOf(1, 1, 0), rowOf(0.75, 0, 0), rowOf(0.5, 1, 0)];
+
+    expect(await chooseScale(rows, 0.5)).toBe(0.75);
+  });
+
   it("다섯 후보 모두 성별을 넣은 집단이 31개이면 null 이다", async () => {
     expect(await chooseScale(SCALE_CANDIDATES.map((scale) => rowOf(scale, 1, 0)))).toBeNull();
   });

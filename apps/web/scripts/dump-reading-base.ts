@@ -13,6 +13,7 @@ import { parseArgs } from "node:util";
 
 import { runAsEntry } from "./ops/ops-cli.ts";
 import type { OpsResult } from "./ops/ops-cli.ts";
+import { sortedJson } from "./sorted-json.ts";
 import type { ReadingBaseDump } from "../test-support/reading-accuracy.ts";
 
 const USAGE =
@@ -162,17 +163,6 @@ export async function buildReadingBaseDump(options: {
   };
 }
 
-/** 객체 키를 이름순으로 세운다. 배열 순서는 그대로 둔다. */
-function sortKeys(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(sortKeys);
-  if (value === null || typeof value !== "object") return value;
-  return Object.fromEntries(
-    Object.entries(value)
-      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-      .map(([key, item]) => [key, sortKeys(item)]),
-  );
-}
-
 function readMoonTimes(file: string): MoonTimeInput[] {
   const values = JSON.parse(readFileSync(file, "utf8")) as unknown;
   if (!Array.isArray(values)) throw new Error("--moon-times 파일은 배열이어야 한다.");
@@ -207,7 +197,7 @@ export const main = async (argv: string[] = []): Promise<OpsResult> => {
       ...(moonTimesFile === undefined ? {} : { moonTimes: readMoonTimes(moonTimesFile) }),
     });
     mkdirSync(dirname(out), { recursive: true });
-    writeFileSync(out, `${JSON.stringify(sortKeys(dump), null, 2)}\n`);
+    writeFileSync(out, sortedJson(dump));
     const shares = (kind: LegacyShare["kind"]) => dump.legacyShares.filter((s) => s.kind === kind).length;
     return {
       exitCode: 0,

@@ -9,7 +9,7 @@
 
 import type { AxesResult } from "./index";
 import { SUB_AXIS_IDS, type SubAxisId, type TypeKey } from "./keys";
-import { SUBTYPE_SPEC } from "./subtypes.generated";
+import { SUBTYPE_SPEC as GENERATED_SUBTYPE_SPEC } from "./subtypes.generated";
 
 export const SUBTYPES_PER_TYPE = 2;
 
@@ -28,7 +28,7 @@ export interface SubtypeRule {
  * 대유형마다 가르는 소축과 자르는 값. 합성 604명 표본을 `apps/web/scripts/calibrate-subtypes.ts` 로 센 값이다.
  * 표는 생성 파일에 있다. 손으로 고치지 않고 `apps/web/scripts/regenerate-reading-data.ts` 로만 바꾼다.
  */
-export { SUBTYPE_SPEC };
+export const SUBTYPE_SPEC: Readonly<Record<TypeKey, SubtypeRule | null>> = GENERATED_SUBTYPE_SPEC;
 
 /** 표 칸이 `null` 이 아니면 나눌 수 있는 대유형이다. */
 export function isDividedType(typeKey: TypeKey): boolean {

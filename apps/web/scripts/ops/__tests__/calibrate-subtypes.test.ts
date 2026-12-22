@@ -17,7 +17,6 @@ import { SUB_AXIS_IDS, TYPE_KEYS, type SubAxisId } from "@crossfate/axes";
 import { SUBTYPE_SPEC, type SubtypeRule } from "../../../../../packages/axes/src/subtypes";
 import type { ResultReading, SentenceSource } from "../../../server/result-view/result-reading-source";
 import { syntheticSample604 } from "../../../test-support/timing-sample";
-import { diffSpec } from "../subtype-table";
 import {
   calibrateFromAxes,
   countReach,
