@@ -5,6 +5,7 @@ import { TEN_GOD_LABEL_KO, dailyIljin, todayKst } from "../../../packages/engine
 
 import {
   D10,
+  DISCLAIMER_MARKS,
   DM10,
   KASI_2027,
   S01_INPUT,
@@ -16,7 +17,9 @@ import {
   dayMasterOf,
   engineTenGod,
   expectedTenGod,
+  forbiddenHits,
   ganji,
+  missingMarks,
 } from "./helpers";
 
 beforeAll(() => {
@@ -54,13 +57,15 @@ describe("오늘의 일진", () => {
         if (!result.ok) return;
         expect(dailyIljin(input, date), label).toStrictEqual(result);
 
-        const { dayMaster, iljin, relation, relationLabel, text } = result;
+        const { dayMaster, iljin, relation, relationLabel, text, disclaimer } = result;
         combos.add(dayMaster + iljin.stem);
         expect(dayMaster, label).toBe(dayMasterOf(input));
         expect(relation, label).toBe(engineTenGod(dayMaster, iljin.stem));
         expect(relationLabel, label).toBe(expectedTenGod(dayMaster, iljin.stem));
         expect(text.trim(), label).not.toBe("");
         expect(text, label).toContain(relationLabel);
+        expect(missingMarks(disclaimer, DISCLAIMER_MARKS), `${label} 참고용 문장`).toEqual([]);
+        expect(forbiddenHits([text, disclaimer]), label).toEqual([]);
       }
     }
     expect(combos.size).toBe(100);

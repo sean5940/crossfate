@@ -21,6 +21,7 @@ import {
   engineTenGod,
   expectedTenGod,
   forbiddenHits,
+  ganji,
   missingMarks,
   sampleInput,
 } from "./helpers";
@@ -64,6 +65,10 @@ describe("택일", () => {
           kasiDays.map(({ date, lunar }) => ({ date, lunar })),
         );
         expect(days.filter((d) => d.sonFree).map((d) => d.date), label).toEqual(expectedSonFree);
+        expect(days.map((d) => ganji(d.iljin)), `${label} 일진`).toEqual(kasiDays.map((d) => d.iljin));
+        expect(days.map((d) => d.relation), `${label} 관계`).toEqual(
+          days.map((d) => engineTenGod(dayMasterOf(S01_INPUT), d.iljin.stem)),
+        );
         expect(days, label).toStrictEqual(byPurpose[0]);
       }
       sonFreeTotal += expectedSonFree.length;
@@ -86,7 +91,11 @@ describe("택일", () => {
           expect(pickTaekil(input, purpose, month), label).toStrictEqual(result);
 
           const { days, picks, emptyReason } = result;
-          expect(picks.length, label).toBeLessThanOrEqual(TAEKIL_MAX_PICKS);
+          // 후보가 있는데 덜 고르거나 비워 두면 실패한다.
+          const candidates = days.filter(
+            (d) => rule.favored.includes(d.relation) && (rule.sonFree !== "required" || d.sonFree),
+          );
+          expect(picks.length, label).toBe(Math.min(TAEKIL_MAX_PICKS, candidates.length));
           expect(new Set(picks.map((p) => p.date)).size, label).toBe(picks.length);
           expect(emptyReason, label).toBe(picks.length === 0 ? "no_pick" : null);
           if (picks.length === 0) empty[purpose] += 1;
