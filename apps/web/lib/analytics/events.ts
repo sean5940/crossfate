@@ -8,6 +8,7 @@ import type { TypeKey } from "@crossfate/axes";
 import type { HomeCardId } from "@/components/home/messages";
 import { SUPPORTED_LOCALES } from "@/i18n/config";
 import { OPERATOR_LOCALES, type OperatorLocale } from "@/i18n/locale-route";
+import type { HomeLayout } from "@/lib/home/layout";
 import { TRAIT_AXES } from "@/server/result-view/timing-item";
 import type { TraitAxis } from "@/server/result-view/timing-item";
 import { RESULT_SECTION_KEYS } from "@/server/result-view/section-groups";
@@ -49,7 +50,7 @@ type RewardLocale = "ko" | "en";
 type RewardUnavailableReason = "no_fill" | "unsupported" | "no_consent";
 
 export interface AnalyticsEventParamMap {
-  home_view: { layout: "dashboard" };
+  home_view: { layout: HomeLayout };
   home_card_click: { card: HomeCardId };
   checkout_view: { product: CheckoutProduct };
   purchase_button_click: { product: CheckoutProduct };
@@ -169,7 +170,7 @@ export const ANALYTICS_EVENT_PARAMS = {
 } as const satisfies Readonly<Record<AnalyticsEventName, readonly string[]>>;
 
 export const ANALYTICS_PARAM_VALUES = {
-  layout: ["dashboard"],
+  layout: ["dashboard", "jogakbo"],
   card: ["personal", "group", "match"],
   product: ["luck-deep", "match-deep"],
   type_key: TYPE_KEYS,
@@ -187,6 +188,8 @@ export const ANALYTICS_PARAM_VALUES = {
 export const ANALYTICS_EVENT_PARAM_VALUES: Readonly<
   Partial<Record<AnalyticsEventName, Readonly<Record<string, readonly string[]>>>>
 > = {
+  home_view: { layout: ["dashboard", "jogakbo"] },
+  home_card_click: { card: ["personal", "group", "match"] },
   result_section_open: { section: RESULT_SECTION_KEYS },
   result_section_view: { section: ["timing"] },
   type_cta_click: { cta_position: ["top", "systems", "bottom"] },

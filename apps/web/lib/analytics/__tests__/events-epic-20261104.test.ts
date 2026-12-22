@@ -126,6 +126,8 @@ describe("ADR-0029 가 정한 분석·구획 상수", () => {
 
   it("이벤트별 허용 값 표가 구획 펼침은 구획 키 전체이고 시기 문단 노출은 timing 하나다", () => {
     expect(ANALYTICS_EVENT_PARAM_VALUES).toEqual({
+      home_view: { layout: ["dashboard", "jogakbo"] },
+      home_card_click: { card: ["personal", "group", "match"] },
       result_section_open: { section: RESULT_SECTION_KEYS },
       result_section_view: { section: ["timing"] },
       type_cta_click: { cta_position: ["top", "systems", "bottom"] },
