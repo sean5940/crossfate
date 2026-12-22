@@ -722,6 +722,270 @@ const E08: Pair = [
   ),
 ];
 
+// ───── 9. 발산-축적-속전-확장-만기 (A1: 1 혼자 있어야 충전 / 2 사람을 만나야 충전) ─────
+
+const K09: Pair = [
+  set(
+    [
+      "먼저 말을 거는 쪽이면서 먼저 자리를 뜨는 쪽이기도 한 사람이에요.",
+      "처음 만난 사람들 사이에서 어색함을 깨는 역할을 도맡아요. 한두 시간이 지나면 시계를 보면서 집에 갈 핑계를 찾아요.",
+      "버스에서는 아는 사람을 봐도 못 본 척할 때가 있어요.",
+      "점심시간 가운데 며칠은 혼자 먹어요.",
+      "전화가 오면 받지 않고 문자로 무슨 일인지 물어요.",
+      "약속이 취소됐다는 연락을 받으면 속으로 반가워요.",
+      "여럿이 간 여행에서도 아침 산책은 혼자 나가요.",
+    ],
+    [
+      "사람들과 어울리면서도 지갑은 조용히 닫아 두는 사람이에요.",
+      "모임에는 가도 1차까지만 있다가 나와서 돈이 덜 들어요. 집에서 보내는 저녁이 많아 통장이 저절로 불어나요.",
+      "약속 없는 주말에는 한 푼도 안 쓰고 지나가요.",
+      "혼자 밥을 먹을 때는 싼 걸로 간단히 때워요.",
+      "통장 잔액은 가까운 사람한테도 말하지 않아요.",
+      "쇼핑은 점원이 말을 걸지 않는 온라인이 편해요.",
+      "돈 모으는 모임에 들기보다 혼자 자동이체를 걸어 둬요.",
+    ],
+  ),
+  set(
+    [
+      "모르는 사람이 많은 곳일수록 눈이 반짝이는 사람이에요.",
+      "한 사람만 알고 간 모임에서 나올 때는 열 명과 아는 사이예요. 집에 바로 가기 아쉬워서 꼭 한 군데 더 들르자고 해요.",
+      "버스에서 아는 사람을 보면 옆자리까지 옮겨 가요.",
+      "점심을 혼자 먹게 되면 다른 부서에라도 전화해요.",
+      "문자로 해도 될 얘기를 전화로 해요.",
+      "약속이 취소되면 바로 다른 사람한테 연락을 돌려요.",
+      "여럿이 간 여행에서 방을 같이 쓰자고 먼저 말해요.",
+    ],
+    [
+      "사람들 속에 섞여 놀면서도 모을 돈은 챙겨 두는 사람이에요.",
+      "월급이 들어오면 저금부터 하고 남은 돈으로 사람들을 만나요. 친구들과 같이 모으면 혼자일 때보다 오래가요.",
+      "약속이 많은 주에는 돈 안 드는 만남으로 바꿔 봐요.",
+      "여럿이 사면 싸지는 물건은 사람을 모아서 사요.",
+      "저금 목표를 친구한테 말해 두고 서로 확인해요.",
+      "동네 사람들이 알려 준 할인 정보로 장을 봐요.",
+      "친구들과 여행 갈 돈을 매달 같이 모아요.",
+    ],
+  ),
+];
+
+const E09: Pair = [
+  set(
+    [
+      "You're the first to say hello and also the first to leave.",
+      "Among people who've just met, breaking the ice always falls to you. After an hour or two, you're checking the time and looking for an excuse to go home.",
+      "On the bus, you sometimes pretend not to see someone you know.",
+      "You eat lunch alone a few days a week.",
+      "When a call comes in, you let it ring and text to ask what it's about.",
+      "When someone cancels on you, you're secretly glad.",
+      "Even on a group trip, you take the morning walk by yourself.",
+    ],
+    [
+      "You mix with everyone while quietly keeping your wallet shut.",
+      "You go to the gathering but leave after the first stop, so it costs less. With so many evenings at home, your savings grow by themselves.",
+      "A weekend with no plans goes by without you spending a cent.",
+      "When you eat alone, you settle for something cheap and simple.",
+      "You don't tell even close people how much you have in the bank.",
+      "You like shopping online, where no clerk comes up to talk.",
+      "You'd rather set up your own automatic transfer than join a savings group.",
+    ],
+  ),
+  set(
+    [
+      "The more strangers in the room, the brighter your eyes get.",
+      "You arrive at a party knowing one person and leave knowing ten. Going straight home feels like a waste, so you always suggest one more stop.",
+      "If you spot someone you know on the bus, you move over to sit beside them.",
+      "If you're about to eat lunch alone, you call someone, even from another department.",
+      "You phone people about things a text would cover.",
+      "When a plan falls through, you message other people right away.",
+      "On a group trip, you're the one who suggests sharing a room.",
+    ],
+    [
+      "You play in the thick of the crowd and still put your savings away.",
+      "When your pay arrives, you save first and see people with what's left. Saving together with friends lasts longer for you than saving alone.",
+      "In a week full of plans, you switch some of them to ones that cost nothing.",
+      "If something is cheaper in bulk, you round up people and buy it together.",
+      "You tell a friend your savings goal, and the two of you check on each other.",
+      "You do your grocery shopping on discounts the neighbors told you about.",
+      "You and your friends put money aside every month for a trip together.",
+    ],
+  ),
+];
+
+// ───── 10. 발산-축적-속전-확장-조기 (D2: 1 한 우물 / 2 여러 갈래) ─────
+
+const K10: Pair = [
+  set(
+    [
+      "누구를 만나든 결국 좋아하는 한 가지 얘기로 돌아오는 사람이에요.",
+      "처음 보는 사람한테도 요즘 빠져 있는 걸 신나게 설명해요. 관심사가 몇 년째 그대로라 친구들이 외울 정도예요.",
+      "자기소개를 하면 한 줄로 끝나요.",
+      "배우던 걸 중간에 그만둔 적이 거의 없어요.",
+      "선물을 고르기 쉬운 사람이라는 말을 들어요.",
+      "여러 일을 한꺼번에 시키면 하나씩 달라고 말해요.",
+      "그 분야를 물어볼 사람이 필요하면 친구들이 나부터 찾아요.",
+    ],
+    [
+      "한 가지 일로 벌고 한 통장에 모으는 사람이에요.",
+      "부업을 권유받아도 지금 하는 일에서 더 받는 쪽을 골라요. 저금도 여러 개로 쪼개지 않고 하나를 끝까지 채워요.",
+      "가계부 항목이 다섯 줄을 넘지 않아요.",
+      "만기까지 채운 적금이 해약한 적금보다 많아요.",
+      "취미에 쓰는 돈도 한 가지에만 들어가요.",
+      "사고 싶은 게 생기면 그거 하나만 보고 몇 달을 아껴요.",
+      "자격증도 지금 하는 일에 쓸 것만 돈 내고 따요.",
+    ],
+  ),
+  set(
+    [
+      "만나는 사람마다 다른 모습으로 기억하는 사람이에요.",
+      "운동 모임 친구와 독서 모임 친구가 서로를 몰라요. 새로운 게 눈에 들어오면 하던 것 옆에 하나를 더 얹어요.",
+      "자기소개를 하면 직업 말고도 할 말이 여러 개예요.",
+      "배우다 만 악기나 언어가 두어 개 있어요.",
+      "무슨 선물을 좋아할지 모르겠다는 말을 들어요.",
+      "한 가지 일만 며칠 하면 딴 일이 하고 싶어져요.",
+      "친구 문제를 들으면 엉뚱한 분야 얘기로 답을 찾아 줘요.",
+    ],
+    [
+      "버는 데도 여러 곳이고 모으는 통장도 여러 개인 사람이에요.",
+      "본업 옆에 작은 일거리를 두고 거기서 번 돈은 따로 모아요. 통장마다 이름을 붙여 두고 채워지는 걸 봐요.",
+      "가계부 항목이 스무 줄 가까이 돼요.",
+      "작은 적금 여러 개를 서로 다른 달에 타게 해 놨어요.",
+      "취미마다 한 달에 쓸 돈을 조금씩 정해 놨어요.",
+      "안 쓰는 물건을 팔아서 생긴 돈도 저금해요.",
+      "이것저것 배워 둔 덕에 돈 주고 맡길 일이 적어요.",
+    ],
+  ),
+];
+
+const E10: Pair = [
+  set(
+    [
+      "Whoever you're talking to, you always come back to the one thing you love.",
+      "You happily explain what you're into to someone you've just met. Your interest hasn't changed in years, so your friends could recite it.",
+      "Your self-introduction is over in one line.",
+      "You've almost never quit something you were learning halfway.",
+      "People say you're easy to buy presents for.",
+      "Handed several jobs at once, you ask for them one at a time.",
+      "When friends need someone to ask about your subject, they come to you first.",
+    ],
+    [
+      "You earn from one job and save in one account.",
+      "When someone suggests a side job, you'd rather get paid more at the one you have. You don't split your savings either but fill one pot to the end.",
+      "Your budget never runs past five lines.",
+      "You've seen more savings plans through to the end than you've broken early.",
+      "Even your hobby money goes to a single hobby.",
+      "When you want something, you cut back for months with only that one thing in mind.",
+      "You only pay for certificates you'll use in the work you already do.",
+    ],
+  ),
+  set(
+    [
+      "Everyone who meets you remembers a different version of you.",
+      "Your workout friends and your book club friends have never heard of each other. When something new catches your eye, you add it next to what you're already doing.",
+      "When you introduce yourself, you have several things to say besides your job.",
+      "There are a couple of instruments or languages you left half learned.",
+      "People tell you they have no idea what present you'd like.",
+      "After a few days on just one task, you're itching to do another.",
+      "When a friend has a problem, you find the answer in some unrelated field.",
+    ],
+    [
+      "You earn from several places and save in several accounts.",
+      "You keep a small job beside your main one and save what it brings in separately. You give each account a name and watch them fill.",
+      "Your budget has close to twenty lines.",
+      "You've arranged several small savings plans to pay out in different months.",
+      "You've set a small monthly allowance for each of your hobbies.",
+      "Even the money from selling things you don't use goes into savings.",
+      "You've picked up so many skills that there's little you have to pay others to do.",
+    ],
+  ),
+];
+
+// ───── 11. 발산-축적-속전-심화-만기 (A1: 1 혼자 있어야 충전 / 2 사람을 만나야 충전) ─────
+
+const K11: Pair = [
+  set(
+    [
+      "할 말은 다 하고 나서 혼자 연습하러 가는 사람이에요.",
+      "회의에서 의견을 분명하게 말하고 일은 혼자 방에서 끝내요. 옆에 누가 있으면 집중이 안 돼서 이른 아침에 나와요.",
+      "운동은 여럿이 하는 종목보다 혼자 뛰는 게 맞아요.",
+      "공부 모임에 들어도 진짜 공부는 집에 와서 해요.",
+      "칭찬을 들은 날에도 축하 자리는 짧게 끝내요.",
+      "말하는 중간에 끊기면 나중에 글로 다시 보내요.",
+      "쉬는 날 하루는 휴대전화를 무음으로 돌려놔요.",
+    ],
+    [
+      "돈 관리를 아무한테도 안 맡기고 직접 하는 사람이에요.",
+      "월급이 들어오면 조용한 시간에 앉아서 어디에 얼마를 둘지 나눠요. 남이 얼마를 모았는지 들어도 내 계획은 안 바꿔요.",
+      "월말마다 혼자 앉아서 쓴 돈을 다 적어 봐요.",
+      "구독 하나를 끊을 때도 몇 달 쓴 기록을 살펴봐요.",
+      "커피는 사 마시지 않고 집에서 내려 와요.",
+      "혼자 사는 데 필요한 것만 사서 집이 단출해요.",
+      "목표 액수를 채운 날에는 혼자 맛있는 걸 먹어요.",
+    ],
+  ),
+  set(
+    [
+      "옆에서 봐 주는 사람이 있을 때 실력이 가장 잘 나오는 사람이에요.",
+      "연습한 걸 바로 누군가한테 보여 주고 반응을 들어요. 혼자 붙잡고 있으면 늘어지던 일이 같이 하면 하루 만에 끝나요.",
+      "운동은 같이 뛰는 사람이 있어야 빠지지 않아요.",
+      "공부 모임을 직접 만들어서 사람을 모은 적이 있어요.",
+      "칭찬을 들은 날에는 축하 자리를 직접 만들어요.",
+      "막히는 문제가 있으면 옆 사람 의자부터 끌어당겨요.",
+      "쉬는 날에도 같이 일하는 사람들과 만나서 놀아요.",
+    ],
+    [
+      "같이 아끼는 사람이 있을 때 돈이 제일 잘 모이는 사람이에요.",
+      "동료와 도시락을 싸 와서 나눠 먹으며 점심값을 아껴요. 누가 얼마를 모았다는 얘기를 들으면 나도 더 넣고 싶어져요.",
+      "저금 내기를 하면 꼭 이기고 싶어요.",
+      "구독은 가족이나 친구와 묶어서 나눠 내요.",
+      "커피값을 아끼려고 동료들과 커피 기계를 같이 샀어요.",
+      "돈 관리 요령은 책보다 아는 사람한테 듣고 배웠어요.",
+      "목표 액수를 채운 날에는 가까운 사람한테 밥을 사요.",
+    ],
+  ),
+];
+
+const E11: Pair = [
+  set(
+    [
+      "You say everything you have to say, then go off to practice alone.",
+      "You speak plainly in the meeting and finish the work by yourself in a room. You can't focus with someone beside you, so you come in early in the morning.",
+      "Running alone suits you better than team sports.",
+      "Even when you join a study group, the real studying happens at home.",
+      "On a day you've been praised, you still keep the celebration short.",
+      "If you get cut off while talking, you send the rest in writing later.",
+      "One day off a week, your phone stays on silent.",
+    ],
+    [
+      "You handle your own money and don't hand it over to anyone.",
+      "When your pay arrives, you sit down at a quiet hour and decide how much goes where. Hearing how much others have saved doesn't change your plan.",
+      "At the end of each month, you sit alone and write down everything you spent.",
+      "Before canceling even one subscription, you go over months of use.",
+      "You brew your coffee at home rather than buy it.",
+      "You only buy what one person needs, so your home is spare.",
+      "On the day you reach a savings goal, you eat something good by yourself.",
+    ],
+  ),
+  set(
+    [
+      "Your skills come out best when someone is there watching.",
+      "You show what you've practiced to someone right away and listen to what they say. Work that drags when you're alone gets done in a day with company.",
+      "You need a running partner or you start skipping.",
+      "You've started a study group yourself and recruited the members.",
+      "On a day you've been praised, you organize the celebration yourself.",
+      "When you're stuck on a problem, you pull your chair over to the next desk.",
+      "Even on days off, you hang out with the people you work with.",
+    ],
+    [
+      "Your savings grow fastest when someone is cutting back with you.",
+      "You and a coworker bring packed lunches and share them to save on eating out. When you hear how much someone has saved, you want to put in more too.",
+      "When you make a savings bet, you really want to win it.",
+      "You split subscriptions with family or friends on a shared plan.",
+      "You and your coworkers went in on a coffee machine to save on coffee.",
+      "You learned how to manage money from people you know rather than from books.",
+      "On the day you reach a savings goal, you buy dinner for someone close.",
+    ],
+  ),
+];
+
 // ───── 15. 발산-축적-만전-심화-만기 (A1: 1 혼자 있어야 충전 / 2 사람을 만나야 충전) ─────
 
 const K15: Pair = [
@@ -822,6 +1086,9 @@ export const SUBTYPE_SENTENCES_01_16: Readonly<
     "발산-순환-만전-확장-조기": K06,
     "발산-순환-만전-심화-만기": K07,
     "발산-순환-만전-심화-조기": K08,
+    "발산-축적-속전-확장-만기": K09,
+    "발산-축적-속전-확장-조기": K10,
+    "발산-축적-속전-심화-만기": K11,
     "발산-축적-만전-심화-만기": K15,
   },
   en: {
@@ -833,6 +1100,9 @@ export const SUBTYPE_SENTENCES_01_16: Readonly<
     "발산-순환-만전-확장-조기": E06,
     "발산-순환-만전-심화-만기": E07,
     "발산-순환-만전-심화-조기": E08,
+    "발산-축적-속전-확장-만기": E09,
+    "발산-축적-속전-확장-조기": E10,
+    "발산-축적-속전-심화-만기": E11,
     "발산-축적-만전-심화-만기": E15,
   },
 };
