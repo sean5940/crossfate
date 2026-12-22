@@ -23,8 +23,7 @@ import {
   answerConsent,
   drawToken,
   eventsNamed,
-  firstInt,
-  gradeRow,
+  gradeRowV2,
   holdDraw,
   kstToday,
   newToken,
@@ -34,6 +33,7 @@ import {
   sel,
   sleep,
   startShake,
+  stickLabel,
   stickRecord,
   textOf,
   visible,
@@ -108,10 +108,10 @@ async function runFirstDraw(input: "shake" | "alt"): Promise<void> {
 
     const stick = await stickRecord(tab.page);
     expect(stick.max).toBe(1);
-    expect(firstInt(stick.texts[0] ?? "")).toBe(stickNo);
+    expect(stick.texts[0] ?? "").toBe(stickLabel(Number(stickNo)));
 
-    expect(firstInt(await textOf(tab.page.locator(sel(KEYS.stickLine))))).toBe(stickNo);
-    const expected = gradeRow(row?.grade ?? "");
+    expect(await textOf(tab.page.locator(sel(KEYS.stickLine)))).toBe(stickLabel(Number(stickNo)));
+    const expected = gradeRowV2(row?.grade ?? "");
     expect(await textOf(tab.page.locator(sel(KEYS.gradeName)))).toContain(expected?.ko ?? "?");
     expect(await textOf(tab.page.locator(sel(KEYS.gradeHanja)))).toContain(expected?.hanja ?? "?");
 
