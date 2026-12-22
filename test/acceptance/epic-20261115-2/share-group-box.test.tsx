@@ -18,6 +18,7 @@ import { captureOutgoingShares } from "@/test-support/share-capture";
 
 import { GROUP_IDS } from "../../../integration_test/acceptance/fortune-calendar/support/groups";
 import { found, resetFixtureWorld } from "../epic-20261104/support/shared";
+import { takeMarker } from "../global-reach-10k/support/share-url";
 import { expectTaggedPress, shareButtonMethod, type ShareMethodName } from "./support/expect-tag";
 import { expectGoldenHas, expectGoldenMatch } from "./support/golden";
 import { buttonsOf, createShareWorld, pressEachButton, removeNavigatorShare, renderSpot, resetShareWorld, type ShareSpot } from "./support/share-world";
@@ -97,7 +98,9 @@ describe("그룹 초대 링크 상자", () => {
           expect.soft(copyButton, `${what} 상자 안 03.copy_button`).not.toBeNull();
           expect.soft(inviteLink, `${what} 상자 안 ${INVITE_LINK_KEY[spot]}`).not.toBeNull();
 
-          const pressed = await pressEachButton(box, cap);
+          // ADR-0076 2.7: 공유 화면 넷에 드는 그룹 화면(07)만 group 표지가 붙는다. 결과 화면 그룹 자리(05)는 그대로다.
+          const sent = await pressEachButton(box, cap);
+          const pressed = spot === "group_page" ? takeMarker(sent, "group", what) : sent;
           expectGoldenMatch(spot, navigatorShare, pressed, what);
 
           const buttons = buttonsOf(box);

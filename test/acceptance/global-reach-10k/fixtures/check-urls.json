@@ -1,0 +1,22 @@
+[
+  { "row": "C01", "url": "https://crossfate.app/", "state": "Submitted and indexed", "kind": "home" },
+  { "row": "C02", "url": "https://crossfate.app/en", "state": "Submitted and indexed", "kind": "home" },
+  { "row": "C03", "url": "https://crossfate.app/system/saju", "state": "Submitted and indexed", "kind": "system" },
+  { "row": "C04", "url": "https://crossfate.app/en/system/saju", "state": "URL is unknown to Google", "kind": "system" },
+  { "row": "C05", "url": "https://crossfate.app/system/thai", "state": "Submitted and indexed", "kind": "system" },
+  { "row": "C06", "url": "https://crossfate.app/en/system/thai", "state": "Submitted and indexed", "kind": "system" },
+  { "row": "C07", "url": "https://crossfate.app/system/western", "state": "Submitted and indexed", "kind": "system" },
+  { "row": "C08", "url": "https://crossfate.app/en/system/western", "state": "Submitted and indexed", "kind": "system" },
+  { "row": "C09", "url": "https://crossfate.app/system/numerology", "state": "Submitted and indexed", "kind": "system" },
+  { "row": "C10", "url": "https://crossfate.app/en/system/numerology", "state": "URL is unknown to Google", "kind": "system" },
+  { "row": "C11", "url": "https://crossfate.app/compare/saju-vs-thai", "state": "URL is unknown to Google", "kind": "compare" },
+  { "row": "C12", "url": "https://crossfate.app/en/compare/saju-vs-thai", "state": "Submitted and indexed", "kind": "compare" },
+  { "row": "C13", "url": "https://crossfate.app/compare/saju-vs-western", "state": "Discovered - currently not indexed", "kind": "compare" },
+  { "row": "C14", "url": "https://crossfate.app/en/compare/saju-vs-western", "state": "Discovered - currently not indexed", "kind": "compare" },
+  { "row": "C15", "url": "https://crossfate.app/compare/thai-vs-western", "state": "URL is unknown to Google", "kind": "compare" },
+  { "row": "C16", "url": "https://crossfate.app/en/compare/thai-vs-western", "state": "URL is unknown to Google", "kind": "compare" },
+  { "row": "C17", "url": "https://crossfate.app/compare/saju-vs-numerology", "state": "Discovered - currently not indexed", "kind": "compare" },
+  { "row": "C18", "url": "https://crossfate.app/en/compare/saju-vs-numerology", "state": "URL is unknown to Google", "kind": "compare" },
+  { "row": "C19", "url": "https://crossfate.app/compare/thai-vs-numerology", "state": "Submitted and indexed", "kind": "compare" },
+  { "row": "C20", "url": "https://crossfate.app/en/compare/thai-vs-numerology", "state": "Submitted and indexed", "kind": "compare" }
+]
