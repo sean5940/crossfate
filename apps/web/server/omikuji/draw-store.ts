@@ -99,7 +99,7 @@ export interface IssueSlipInput {
   requestKey: string;
   kstDay: DateKey;
   issuedAt: string;
-  /** 2판 값도 받지만 세 저장소 모두 아직 1판 행으로만 남긴다. */
+  /** 2판 값이면 문구 판 칸 둘을 함께 남기고 1판 값이면 그 두 키 없이 남긴다. */
   outcome: SlipOutcome | SlipOutcomeV2;
 }
 

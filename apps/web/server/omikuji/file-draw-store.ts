@@ -81,6 +81,7 @@ export function createFileDrawStore(dir: string): DrawStore {
         kstDay: input.kstDay,
         drawIndex: (used + 1) as OmikujiDrawIndex,
         issuedAt: input.issuedAt,
+        ...("copyEdition" in input.outcome && { copyEdition: 2, extraItemLines: [...input.outcome.extraItemLines] }),
       };
       save(draws, shares, [...slips, record]);
       return record;

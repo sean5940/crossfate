@@ -5,6 +5,7 @@ import type { JSX } from "react";
 
 import { TrackOnFirstView } from "@/components/analytics/TrackOnFirstView";
 import { epicUxKey } from "@/components/checkout/ux-key";
+import { UX_KEY_MATCH_FREE_NOTICE } from "@/components/omikuji/ux-key";
 import { shareUxKey } from "@/components/share-ux-key";
 import { useI18n } from "@/i18n/client";
 import type { AppLocale } from "@/i18n/config";
@@ -13,6 +14,7 @@ import { publicPath } from "@/i18n/public-path";
 import { getResultScreenMessages, isEpicDictionaryLocale } from "@/i18n/result-screen";
 import { trackEvent } from "@/lib/analytics/client";
 import { tagShareUrl } from "@/lib/traffic/share-tag";
+import { isFreeOpen } from "@/server/paid-sale/free-open";
 
 import { card } from "./ui";
 
@@ -98,7 +100,7 @@ export interface MatchShareBoxProps {
   /** origin 없는 궁합 공개 경로(`publicPath(locale, '/match/' + id)`). 마운트 뒤 지금 주소의 origin 을 붙여 보낸다. */
   url: string;
   title: string;
-  /** 제목 아래 안내 한 줄. 연 궁합만 「다시 결제해야 해요」 안내를 넘긴다. */
+  /** 제목 아래 안내 한 줄. 연 궁합만 「다시 결제해야 해요」 안내를 넘긴다. 무료 열기면 그 자리에 무료 안내를 그린다. */
   note?: string;
 }
 
@@ -183,7 +185,14 @@ export function MatchShareBox({ state, url, title, note }: MatchShareBoxProps): 
         <h2 data-ux-key={epicUxKey("07", "share_title")} className="text-[14px] font-semibold break-keep text-[var(--color-text)]">
           {title}
         </h2>
-        {note && <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">{note}</p>}
+        {note &&
+          (isFreeOpen() ? (
+            <p data-ux-key={UX_KEY_MATCH_FREE_NOTICE} className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">
+              {messages.share.match.freeNote}
+            </p>
+          ) : (
+            <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">{note}</p>
+          ))}
         <a
           href={url}
           data-ux-key={shareUxKey("02", "share_url")}

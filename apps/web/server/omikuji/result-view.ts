@@ -10,15 +10,7 @@
 import "server-only";
 
 import { OMIKUJI_RESULT_COPY_KO } from "@/components/omikuji/copy";
-import {
-  OMIKUJI_FORTUNE_ITEMS,
-  OMIKUJI_FORTUNE_ITEM_LABELS,
-  OMIKUJI_SLIP_GRADE_LABELS,
-  OMIKUJI_SLIP_POOL_KO,
-  type OmikujiFortuneItem,
-  type OmikujiSlipGrade,
-  type OmikujiSlipPool,
-} from "@/content/omikuji/slips.ko";
+import type { OmikujiSlipGrade } from "@/content/omikuji/slips.ko";
 import type { OmikujiVerse } from "@/content/omikuji/verses.ko";
 import { kstDateKey, type DateKey } from "@/server/fortune-calendar/kst-period";
 import { systemClock, type Clock } from "@/server/time";
@@ -34,6 +26,7 @@ import {
 } from "./draw-store";
 import { OMIKUJI_GRADE_NAMES_KO, type OmikujiDrawIndex, type OmikujiGrade } from "./grades";
 import { omikujiPreviewPath } from "./paths";
+import { slipContent, type SlipItemView } from "./slip-content";
 import { readingSummary, verseFor } from "./verses";
 
 /** 결과 화면이 그릴 한 장이다(ADR-0069 6절). 새 쪽지 행이면 slip, 옛 원통 행이면 legacy 다. */
@@ -53,22 +46,16 @@ export interface OmikujiResultView {
   isPast: boolean;
 }
 
-/** 쪽지 한 장의 여덟 항목 가운데 하나다. */
-export interface OmikujiSlipItemView {
-  item: OmikujiFortuneItem;
-  label: string;
-  line: string;
-}
-
-/** 쪽지 판 화면 값이다(UX-epic-20261220-02). 화면 순서대로 칸을 둔다. */
+/** 쪽지 판 화면 값이다(UX-epic-20261220-i2-02). 화면 순서대로 칸을 둔다. 항목 수는 1판이 여덟, 2판이 열이다. */
 export interface OmikujiSlipContent {
   grade: OmikujiSlipGrade;
   stickNo: number;
+  stickLine: string;
   gradeName: string;
   gradeHanja: string;
   art: { src: string; alt: string };
   poem: readonly [string, string, string];
-  items: readonly OmikujiSlipItemView[];
+  items: readonly SlipItemView[];
 }
 
 export interface OmikujiSlipResultView extends OmikujiSlipContent {
@@ -141,39 +128,25 @@ async function loadLegacyResultView(
   };
 }
 
-/**
- * 쪽지 행의 번호들을 문구 풀에서 찾아 화면 값으로 바꾼다.
- * 풀에 없는 번호가 하나라도 있으면 null 이다(옛 판의 글 번호 없음과 같은 404 갈래).
- */
-export function slipContent(
-  record: Pick<SlipRecord, "grade" | "stickNo" | "poemNo" | "artNo" | "itemLines">,
-  pool: OmikujiSlipPool = OMIKUJI_SLIP_POOL_KO,
-): OmikujiSlipContent | null {
-  const grade = record.grade;
-  const labels = OMIKUJI_SLIP_GRADE_LABELS[grade];
-  const poem = pool.poems[grade]?.find((candidate) => candidate.no === record.poemNo);
-  const art = pool.art[grade]?.find((candidate) => candidate.no === record.artNo);
-  if (labels === undefined || poem === undefined || art === undefined) return null;
-  if (record.itemLines.length !== OMIKUJI_FORTUNE_ITEMS.length) return null;
-  const items: OmikujiSlipItemView[] = [];
-  for (const [index, item] of OMIKUJI_FORTUNE_ITEMS.entries()) {
-    const lineNo = record.itemLines[index];
-    const line = lineNo === undefined ? undefined : pool.lines[grade][item][lineNo - 1];
-    if (line === undefined) return null;
-    items.push({ item, label: OMIKUJI_FORTUNE_ITEM_LABELS[item], line });
-  }
+/** 행의 문구 판으로 읽은 글에 화면이 더 쓰는 칸을 붙인다. 번호가 풀에 없으면 `SlipContentError` 가 그대로 나간다. */
+function slipScreenContent(record: SlipRecord): OmikujiSlipContent {
+  const { gradeName, gradeHanja, stickLine, art, poem, items } = slipContent(record);
   return {
-    grade,
+    grade: record.grade,
     stickNo: record.stickNo,
-    gradeName: labels.ko,
-    gradeHanja: labels.hanja,
+    stickLine,
+    gradeName,
+    gradeHanja,
     art: { src: art.src, alt: art.alt },
-    poem: [poem.chojang, poem.jungjang, poem.jongjang],
+    poem,
     items,
   };
 }
 
-/** 쪽지 판 결과 화면 값이다. 쪽지 행이 없으면 null 이고 페이지는 옛 판으로 넘어간다. */
+/**
+ * 쪽지 판 결과 화면 값이다. 쪽지 행이 없으면 null 이고 페이지는 옛 판으로 넘어간다.
+ * 행은 있는데 글을 찾지 못하면 공유 ID 를 만들기 전에 `SlipContentError` 를 던진다.
+ */
 export async function loadSlipResultView(
   token: string | null,
   kstDay: DateKey,
@@ -184,8 +157,7 @@ export async function loadSlipResultView(
   const store = deps?.store ?? getDrawStore();
   const record = await store.findSlipByDay(token, kstDay, drawIndex);
   if (record === null) return null;
-  const content = slipContent(record);
-  if (content === null) return null;
+  const content = slipScreenContent(record);
   return {
     ...content,
     kstDay: record.kstDay,
@@ -250,14 +222,12 @@ export async function loadSharedView(
   };
 }
 
-/** 쪽지 판 공유 보기다. 옛 행이거나 없으면 null 이다. */
+/** 쪽지 판 공유 보기다. 옛 행이거나 없으면 null 이고 글 번호가 풀에 없으면 `SlipContentError` 를 던진다. */
 export async function loadSlipSharedView(
   shareId: string,
   deps: Partial<OmikujiPageDeps> = {},
 ): Promise<OmikujiSlipSharedView | null> {
   const record = await readShared(shareId, deps);
   if (record === null || !isSlipRecord(record)) return null;
-  const content = slipContent(record);
-  if (content === null) return null;
-  return { ...content, kstDay: record.kstDay, previewPath: OMIKUJI_SLIP_PREVIEW_PATH };
+  return { ...slipScreenContent(record), kstDay: record.kstDay, previewPath: OMIKUJI_SLIP_PREVIEW_PATH };
 }

@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   await resolveKo(params);
   const page = findPublicPage("omikuji");
   return {
-    title: COPY.title,
+    title: COPY.documentTitle,
     description: COPY.intro,
     alternates: page ? alternatesMetadata(page, "ko") : undefined,
   };

@@ -85,7 +85,8 @@ const E_SHARE = "ux.epic_20261119_i2.02.share_button";
 const E_COPY = "ux.epic_20261119_i2.02.copy_link";
 const E_REDRAW = "ux.epic_20261119_i2.02.redraw";
 const E_MAIN = "ux.epic_20261119_i2.02.main_path";
-const E_RESULT_NOT_FOUND = "ux.epic_20261119_i2.02.not_found_link";
+const E_OPEN_RETRY = "ux.epic_20261220_i2.02.open_retry";
+const E_BACK_TO_DRAW = "ux.epic_20261220_i2.02.back_to_draw";
 const E_JOIN = "ux.epic_20261119_i2.03.join_draw";
 const E_SHARED_NOT_FOUND = "ux.epic_20261119_i2.03.not_found_link";
 
@@ -458,7 +459,11 @@ describe("TC-epic-20261119-i3-008 세 화면 컨트롤의 calm 상수 꼴", () =
             const scope = scopeOf(view.container);
             const soft = softChecks();
             expectCalmShape(scope, soft, "(9)");
-            expectControls(scope, soft, "(9)", [{ key: E_RESULT_NOT_FOUND, kind: "primary", text: GO_TEXT, tag: "a" }]);
+            // 주 행동과 보조 행동은 UX-epic-20261220-i2-02 의 error 상태가 정한다.
+            expectControls(scope, soft, "(9)", [
+              { key: E_OPEN_RETRY, kind: "primary", text: "다시 열기" },
+              { key: E_BACK_TO_DRAW, kind: "outline", text: "뽑기 화면으로 가기", tag: "a" },
+            ]);
             soft.done();
           },
         ],
