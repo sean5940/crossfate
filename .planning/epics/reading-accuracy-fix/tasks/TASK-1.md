@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-22
 last-reviewed: 2026-12-22
-status: todo
+status: done
 epic-key: reading-accuracy-fix
 task-id: TASK-1
 deps: [TASK-0m]
@@ -23,6 +23,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-reading-accuracy-fix-TASK-1-954dd6631db6
 ---
 
 # TASK-1: 시기 부호 맞춤·문장 맞춤·세 계산 고치기와 재생성 스크립트
@@ -74,3 +75,9 @@ stack_references: ~/.ai-config/stacks/nextjs/conventions.md
 - 기본 갈래: ADR-0071(manse-daily-taekil) 시험의 지지 십신 기대값이 바뀌면, 자·사·오·해가 든 칸만 다시 뽑는다. 다른 칸이 바뀌면 회귀로 보고 고친다(ADR-0073 3절 Risks, 테스트 계획 5절).
 - 남은 위험: 이 task 하나가 계산 셋·축·문장·재생성을 모두 맡아 크다. 나눌 수 없는 까닭은 INDEX N절이다. 구현 문서에서 batch 를 엔진 → 축·문장 → 재생성 순으로 나누고 batch 마다 커밋한다.
 - 남은 위험: 달 식은 0.214 sin 2M′, 0.114 sin 2F 같은 항이 빠져 있다. D 를 바로잡아도 최대 오차가 0.5도 근처일 수 있다.
+
+### blocked 사유 (2026-12-22)
+
+멈춘 이유: 워커가 task 명세의 빈 곳 때문에 멈췄다 (`spec_gap`)
+재개 조건: task 명세를 보강한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=spec_gap · 워커가 적은 이유: 멈춘 이유: 세부형 표를 다시 만들 때 그 표에 매인 문장을 어떻게 할지 ADR-0073과 task에 정해져 있지 않습니다. · 세션 a79c4450-3427-4cc3-a446-69b85debbe47 · 기록: ultra_run_one (2026-12-22)

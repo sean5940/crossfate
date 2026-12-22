@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-22
 last-reviewed: 2026-12-22
-status: todo
+status: done
 epic-key: reading-accuracy-fix
 task-id: TASK-0a
 deps: []
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-reading-accuracy-fix-TASK-0a-32c01b085200
 ---
 
 # TASK-0a: 새 심볼 스텁·시험 도움·바꾸기 전 덤프 스크립트와 Source 확인 기록
@@ -76,3 +77,9 @@ stack_references: ~/.ai-config/stacks/nextjs/conventions.md
 - 기본 갈래: 공유 표본의 결과 저장소 행을 운영 만들기 경로로 만들 수 없으면(D1 바인딩이 시험 밖에서 없다), 기존 `apps/web/test-support/legacy-results.ts` 의 행 꼴로 만들고 그 함수 이름을 확인 항목 5 에 적는다(ADR-0073 2.7).
 - 기본 갈래: 확인 결과가 ADR 과 다르면 ADR 이 「TASK-0a 가 실제 이름으로 바꾸고 꼴은 유지한다」 고 정한 대로 실제 이름을 쓰고 확인 기록에 대응을 적는다(ADR-0073 6절 머리말).
 - 이 task 는 결과 값을 바꾸지 않는다. 그래서 TASK-0d 가 이 task 가 머지된 트리에서 뽑는 덤프가 ADR 2.7 의 「epic root 커밋 값」 과 같다. V2 가 그 증거다.
+
+### blocked 사유 (2026-12-22)
+
+멈춘 이유: PR 의 CI 필수 체크가 green 이 아니거나 필수 체크가 하나도 없다 (`ci_red`)
+재개 조건: CI 를 green 으로 돌리거나 필수 체크를 마련한 뒤(브랜치 보호 적용은 aic-ci-required 출력. 보호를 걸 수 없으면 PR head 의 workflow 에 acceptance 밖 job 이 있어야 한다) todo 로 되돌린다
+근거: PR #1023 · head a054e70 · ci: {"actions": {"jobs": {"CIC-0001 local gates": {"conclusion": "failure", "failed_step": "test", "kind": "test", "run": 50943494850, "started_at": "2026-12-22T01:19:36Z", "steps": 12}}, "runs": [50943494850]}, "buckets": {"CIC-0001 local gates": "fail"}, "excluded": ["${{ matrix.shard.name }}", "CIC-0002 acceptance"], "failed": ["CIC-0001 local gates"], "failure_kind": {"CIC-0001 local gates": "test… · 검증: sdlc_task_verify (2026-12-22)

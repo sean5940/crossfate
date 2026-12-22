@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-22
 last-reviewed: 2026-12-22
-status: todo
+status: dropped
 epic-key: reading-accuracy-fix
 task-id: TASK-2
 deps: [TASK-1]
@@ -63,3 +63,23 @@ stack_references: ~/.ai-config/stacks/nextjs/conventions.md
 - 기본 갈래: 렌더 스냅숏(`__golden__`)을 TASK-1 이 `owns.qa.snapshots` 규칙으로 이미 다시 뽑았으면 다시 뽑지 않는다.
 - 기본 갈래: `aic-seo-static`·`aic-ui-lint` 가 이 에픽이 건드리지 않은 파일에서 위반을 내면 그 줄을 PR 본문에 적고 고치지 않는다(이 에픽은 화면·검색 파일을 바꾸지 않는다, PRD 3·5절).
 - 나눈 까닭: 앞 에픽 인수 시험은 QA 소유(`owns.qa.source`)라 엔지니어 TASK-1 PR 이 고치면 `scope_violation` 이다. 이 에픽 TC 는 그 시험에 기대지 않아 TASK-1 이 이 task 없이 green 이 된다.
+
+### blocked 사유 (2026-12-22)
+
+멈춘 이유: PR 이 이 task 역할의 소유 범위 밖이나 다른 역할 소유 경로를 바꿨다(또는 세션이 메인 체크아웃·상태를 바꿨다) (`scope_violation`)
+재개 조건: 범위 밖 변경을 PR 에서 빼거나 소유 역할의 task 로 옮긴 뒤 todo 로 되돌린다
+근거: PR #1042 · head 859fbe2 · scope: {"foreign": [{"evidence": "harness_write:hw-20261222125647-68382-928cb72c", "kind": "cross_epic", "path": "epics/crossfate-s3-design-md/questions.md", "repo": "product"}, {"evidence": "harness_write:hw-20261222131629-4755-641f4bea", "kind": "cross_epic", "path": "epics/epic-20261220-i2/discoveries.md", "repo": "product"}, {"evidence": "harness_write:hw-20261222124821-34215-24f8c65a", "kind": "cros… · 검증: sdlc_task_verify (2026-12-22)
+
+### 검토 지적 재작업 (2026-12-22)
+
+무슨 일: 독립 검토의 차단 finding 이 반증에서 살아남았다. 막지 않고 task 를 todo 로 되돌렸다(재작업 1/2회째)
+다음: 이 task 를 집은 워커가 열린 PR #1042 가지를 이어 받아 아래 지적을 고친 커밋을 push 한다. 지적이 구현 문서·PR 본문의 기록과 실제가 어긋난다는 것이면 기록을 사실대로 고친다. 지적이 틀렸다고 판단하면 코드를 바꾸지 말고 구현 문서 6절에 반박 근거(파일·줄·명령 출력)를 적은 커밋을 push 한다
+근거: PR #1042 · head 859fbe2 · 검증: sdlc_task_verify (2026-12-22)
+- F1 · build-engineer-01 · 차단 · 문서결함
+  task TASK-2.md:50 V1 requires the CIC-0002 full acceptance command to finish with 0 failures. The producer's own impl/TASK-2.md:31-32 (pr.diff:31-32) says "V1 은 충족하지 못했다. 인수 시험 전체에서 75건이 실패한다" and "7건은 고친 계산 때문에 새로 실패한다". The self-verification table (pr.diff:43) also says "V1 미충족 · 실패 85건에서 75건으로". Task N section line 61 says that when a prior-epic test fails because of TASK-1, the producer should report it as BLOCK_REASON=spec_gap and stop. This PR presents the task as done anyway, so V1, which the task states explicitly, is not met. Neither the verify result nor unblock.md has a decision that waives V1.
+
+### blocked 사유 (2026-12-22)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 멈춘 이유: F1(build-engineer-01) — V1은 인수 시험 실패 0을 요구하지만 75건이 실패하고, 그중 새 실패 7건은 V3과 QA 소유 범위 밖인 `apps/web/test-support/__fixtures__` 기준 파일 세 개를 다시 뽑아야 풀린다. 기준 파일을 다시 뽑는 엔지니어 task와, 전부터 실패하던 68건의 처리 또는 V1  · 세션 16ff06da-8c36-4f0a-8c75-6bd8196a4f08 · 기록: ultra_run_one (2026-12-22)

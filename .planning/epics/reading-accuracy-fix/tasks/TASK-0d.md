@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-22
 last-reviewed: 2026-12-22
-status: todo
+status: done
 epic-key: reading-accuracy-fix
 task-id: TASK-0d
 deps: [TASK-0a]
@@ -22,6 +22,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-reading-accuracy-fix-TASK-0d-950e52854975
 ---
 
 # TASK-0d: 인수 시험 TC-001~020 과 fixture 다섯(바꾸기 전 덤프·기준값 셋·시기 문장 분류표)
@@ -72,3 +73,15 @@ stack_references: ~/.ai-config/stacks/nextjs/conventions.md
 - 기본 갈래: 시기 문장 분류표를 옮기다 문장 글이 줄의 뜻과 반대로 읽히면 테스트 계획 1.2 대로 멈춘다(부호 뜻이 틀린 상류 결함). 그 밖의 문장 코드 이름 차이는 `impl/TASK-0a.md` 확인 항목 2 를 따른다.
 - CLI 는 `node apps/web/scripts/<이름>.ts` 로 부른다. 테스트 계획의 `tsx` 는 저장소에 없다. TC-012 의 `TZ` 는 자식 프로세스 `env` 옵션으로 준다.
 - 남은 위험: TC-003·011·012 는 점검 표본 1,200건 × 두 로캘을 운영 경로로 돈다. 인수 job 시간이 늘어난다.
+
+### blocked 사유 (2026-12-22)
+
+멈춘 이유: 워커가 런타임 도구(SDK·네트워크·권한)를 쓰지 못했거나 risk:high 검토에 필요한 교차 런타임을 쓸 수 없다 (`runtime_unavailable`)
+재개 조건: 런타임 환경을 고친 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=runtime_unavailable · 워커가 적은 이유: 덤프 스크립트의 `node` 실행 권한이 없어 fixture를 만들 수 없습니다. · 세션 2142c134-b62b-4c69-a213-2f33420cd807 · 기록: ultra_run_one (2026-12-22)
+
+### blocked 사유 (2026-12-22)
+
+멈춘 이유: 워커가 런타임 도구(SDK·네트워크·권한)를 쓰지 못했거나 risk:high 검토에 필요한 교차 런타임을 쓸 수 없다 (`runtime_unavailable`)
+재개 조건: 런타임 환경을 고친 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=runtime_unavailable · 워커가 적은 이유: - `fixtures/thai-day-boundaries.json`: 경계 표 20행입니다. 태국 출처는 확인하지 않았고 `source` 에 그렇게 적었습니다. · 세션 c0c9dfc6-4031-495f-a7c4-9e56e7691f91 · 기록: ultra_run_one (2026-12-22)

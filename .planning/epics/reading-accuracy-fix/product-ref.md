@@ -1,9 +1,9 @@
 ---
 doc-type: product-ref
 product-project: crossfate
-product-commit: b6742312ad496017e490edbace0c0116dc065305
-approval: INDEX-reading-accuracy-fix@7ba2de8431046f1664667534612a68002edeedb0
-approved-at: 2026-12-22T09:57:15+09:00
+product-commit: 3e57549b440ef54f9113cf85160b070ed63053b4
+approval: INDEX-reading-accuracy-fix@516a8cf16257502c2e9179b1ed4f784137a7d7ba
+approved-at: 2026-12-22T14:04:26+09:00
 ---
 
 # reading-accuracy-fix Product 참조
