@@ -20,20 +20,21 @@ superseded-by: null
 ## 판정 요약
 
 - 만드는 것: 바뀐 계산값 때문에 깨진 앞 에픽 인수 시험의 새 기대값. 다시 뽑은 결과 화면 골든 10개.
-- 지금 판정할 것: 공유 그림 기준을 누가 언제 다시 뽑을지.
-- 남은 위험: 공유 그림 시험 2건이 새로 실패한 채 남는다. 배포용 빌드와 그 결과물 검사는 돌리지 못했다.
+- 지금 판정할 것: 없음.
+- 남은 위험: `aic-seo-static` 10건과 `aic-ui-lint` 5건이 남는다. 둘 다 시작 커밋부터 있던 지적이다.
 
-| 미결 사안 | 대기처 | 필요한 조치 |
-|---|---|---|
-| 공유 그림 기준 `apps/web/test-support/__fixtures__/share-image-baseline.json` 이 옛 판정에 묶여 TC-epic-20261116-i2-007·TC-epic-20261116-i3-005 가 실패한다 | 사람 | 고정 이미지에서 `node apps/web/scripts/dump-share-image-baseline.ts` 를 돌려 커밋한다. 파일은 엔지니어 소유라 이 task 가 고치지 않는다 |
-| `release:build` 가 `GA4_MEASUREMENT_ID 가 비었다` 로 멈췄다. `.open-next` 가 없어 `aic-seo-static` 도 못 돌렸다 | 값이 있는 환경 | 값을 둔 셸에서 두 명령을 다시 돌린다 |
-| `aic-ui-lint` 가 5건을 낸다. 파일은 `app/globals.css` 와 `lib/design/pastel-tokens.ts` 다 | 리뷰어 | 이 PR 이 건드리지 않은 파일이다. 따로 고칠지 정한다 |
+| 앞서 미결이던 사안 | 결과 |
+|---|---|
+| 공유 그림 기준 `apps/web/test-support/__fixtures__/share-image-baseline.json` 이 옛 판정에 묶였다 | PR #1081 이 고정 이미지에서 다시 뽑아 에픽 브랜치에 합쳤다. 이 가지에 그 머리를 합치니 TC-epic-20261116-i2-007·TC-epic-20261116-i3-005 가 통과한다 |
+| `release:build` 가 `GA4_MEASUREMENT_ID` 빈 값으로 멈췄다 | 값을 넘겨 다시 돌리니 종료 코드 0 이다 |
+| `aic-seo-static` 을 돌리지 못했다 | 10건이 나온다. 시작 커밋 `b1dddedb` 의 빌드에서도 같은 10건이 글자까지 같게 나온다. 새 지적은 0건이다 |
+| `aic-ui-lint` 가 5건을 낸다 | 시작 커밋에서도 같은 5건이 글자까지 같게 나온다. 파일은 `app/globals.css` 와 `lib/design/pastel-tokens.ts` 이고 이 에픽이 고치지 않았다. 새 지적은 0건이다 |
 
 ## 6. 자가검증 기록
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | V1 미충족 · 이 에픽 탓 새 실패 2건(공유 그림 기준)<br>V2 충족 · `expect(` 줄은 지운 것 1, 더한 것 1<br>V3 충족 · 이 에픽 TC 17건 통과<br>V4 미충족 · 빌드 미확인, `aic-ui-lint` 5건<br>V5 충족 · `test/acceptance/` 와 이 문서만 바뀐다 | 해당 없음 · 제품 코드를 고치지 않았다 | 고치기 전 머리에서 아래 표의 시험이 모두 실패했다 | 테스트: `test/acceptance/epic-20261115-i2/regression.test.ts`, `test/acceptance/manse-daily-taekil/manse.test.ts`, `test/acceptance/reading-accuracy-fix/timing.test.ts`, `test/acceptance/fortune-calendar/golden-closed-phase.test.tsx`, `test/acceptance/fortune-calendar/golden-non-korean.test.tsx`, `test/acceptance/seo-geo-aeo/golden-private.test.ts`<br>테스트 이름: 바꾸지 않았다<br>케이스 판단: 새 케이스를 더하지 않았다 |
+| 1 | V1 충족 · 이 에픽 탓 새 실패 0건(공유 그림 2건은 PR #1081 을 합친 뒤 통과)<br>V2 충족 · `expect(` 줄은 지운 것 1, 더한 것 1<br>V3 충족 · 이 에픽 TC 17건 통과<br>V4 · 빌드 종료 코드 0. `aic-seo-static` 10건과 `aic-ui-lint` 5건은 시작 커밋과 같아 새 지적 0건(막힘 해제 결정에 따라 「새 지적 0」 으로 견준다)<br>V5 충족 · `test/acceptance/` 와 이 문서만 바뀐다 | 해당 없음 · 제품 코드를 고치지 않았다 | 고치기 전 머리에서 아래 표의 시험이 모두 실패했다 | 테스트: `test/acceptance/epic-20261115-i2/regression.test.ts`, `test/acceptance/manse-daily-taekil/manse.test.ts`, `test/acceptance/reading-accuracy-fix/timing.test.ts`, `test/acceptance/fortune-calendar/golden-closed-phase.test.tsx`, `test/acceptance/fortune-calendar/golden-non-korean.test.tsx`, `test/acceptance/seo-geo-aeo/golden-private.test.ts`<br>테스트 이름: 바꾸지 않았다<br>케이스 판단: 새 케이스를 더하지 않았다 |
 
 V5 예외: 이 구현 문서는 `test/acceptance/` 밖에 있다. 자기 구현 문서라 함께 둔다.
 
@@ -66,12 +67,12 @@ V5 예외: 이 구현 문서는 `test/acceptance/` 밖에 있다. 자기 구현 
 | 시작 커밋 `b1dddedb` (2026-12-22 실행) | 2251 | 2159 | 64 | 28 |
 | 머리 (2026-12-23 00시 무렵 실행) | 2268 | 2172 | 68 | 28 |
 
-시작 커밋에서 통과했는데 머리에서 실패한 시험은 4건이다.
+위 실행은 PR #1081 을 합치기 전 것이다. 시작 커밋에서 통과했는데 그 머리에서 실패한 시험은 4건이다. 합친 뒤에는 공유 그림 기준을 읽는 시험 묶음과 이 에픽 시험만 다시 돌렸고 실패는 0건이다.
 
 | 시험 | 원인 | 이 에픽 탓인가 |
 |---|---|---|
-| TC-epic-20261116-i2-007 | 공유 그림 기준이 옛 판정이다 | 예. 위 미결 사안 |
-| TC-epic-20261116-i3-005 | 위와 같은 기준 파일이다 | 예. 위 미결 사안 |
+| TC-epic-20261116-i2-007 | 공유 그림 기준이 옛 판정이었다 | 예. PR #1081 을 합친 뒤 통과한다 |
+| TC-epic-20261116-i3-005 | 위와 같은 기준 파일이다 | 예. PR #1081 을 합친 뒤 통과한다 |
 | TC-ko-omikuji-2026-11-002 | 첫 화면에 `/legal/terms` 링크가 생겼다 | 아니다. 12-23 에 시작 커밋에서 돌려도 같은 단언에서 실패한다 |
 | TC-ko-omikuji-2026-11-004 | 영어 첫 화면에 `/en/legal/terms` 링크가 생겼다 | 아니다. 위와 같다 |
 
