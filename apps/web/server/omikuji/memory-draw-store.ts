@@ -16,7 +16,11 @@ export interface MemoryDrawStore extends DrawStore {
 }
 
 const copyRecord = (record: DrawRecord): DrawRecord => ({ ...record, issuedAt: new Date(record.issuedAt.getTime()) });
-const copySlip = (slip: SlipRecord): SlipRecord => ({ ...slip, itemLines: [...slip.itemLines] });
+const copySlip = (slip: SlipRecord): SlipRecord => ({
+  ...slip,
+  itemLines: [...slip.itemLines],
+  ...(slip.extraItemLines !== undefined && { extraItemLines: [...slip.extraItemLines] }),
+});
 
 export function createMemoryDrawStore(seed: readonly DrawRecord[] = []): MemoryDrawStore {
   let rows: DrawRecord[] = seed.map(copyRecord);
@@ -44,15 +48,21 @@ export function createMemoryDrawStore(seed: readonly DrawRecord[] = []): MemoryD
       if (earlier !== undefined) return copySlip(earlier);
       const used = rowsOfDay(input.drawToken, input.kstDay).length + slipsOfDay(input.drawToken, input.kstDay).length;
       if (used >= OMIKUJI_DAILY_LIMIT) return { status: "exhausted" };
+      // D1·파일처럼 아는 칸만 담고 문구 판 칸 둘은 2판일 때만 단다.
+      const { grade, stickNo, poemNo, artNo, itemLines } = input.outcome;
       const record: SlipRecord = {
-        ...input.outcome,
-        itemLines: [...input.outcome.itemLines],
+        grade,
+        stickNo,
+        poemNo,
+        artNo,
+        itemLines: [...itemLines],
         drawId: crypto.randomUUID(),
         requestKey: input.requestKey,
         drawToken: input.drawToken,
         kstDay: input.kstDay,
         drawIndex: (used + 1) as OmikujiDrawIndex,
         issuedAt: input.issuedAt,
+        ...("copyEdition" in input.outcome && { copyEdition: 2, extraItemLines: [...input.outcome.extraItemLines] }),
       };
       slips.push(record);
       return copySlip(record);

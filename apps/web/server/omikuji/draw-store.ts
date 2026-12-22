@@ -10,7 +10,7 @@ import { DATA_DIR } from "@/lib/db/file";
 import type { DateKey } from "@/server/fortune-calendar/kst-period";
 
 import { createD1DrawStore } from "./d1-draw-store";
-import type { SlipOutcome } from "./draw";
+import type { SlipOutcome, SlipOutcomeV2 } from "./draw";
 import { createFileDrawStore } from "./file-draw-store";
 import { OMIKUJI_DAILY_LIMIT, type OmikujiDrawIndex, type OmikujiGrade } from "./grades";
 import type { DrawKey } from "./visit";
@@ -62,7 +62,10 @@ export interface IssueDrawInput {
 
 export type IssueDrawResult = { kind: "issued"; record: DrawRecord; fresh: boolean } | { kind: "exhausted" };
 
-/** 쪽지 발급 표 `omikuji_slips` 의 칸이다(ADR-0069 6절, 이관 0013). 생년월일·IP·센서 값 칸은 없다. */
+/**
+ * 쪽지 발급 표 `omikuji_slips` 의 칸이다(ADR-0069 6절, 이관 0013). 생년월일·IP·센서 값 칸은 없다.
+ * 끝의 문구 판 칸 둘은 이관 0014 가 더했다(ADR-0075 6절).
+ */
 export const OMIKUJI_SLIP_COLUMNS = [
   "draw_id",
   "request_key",
@@ -75,9 +78,11 @@ export const OMIKUJI_SLIP_COLUMNS = [
   "art_no",
   "item_lines",
   "issued_at",
+  "copy_edition",
+  "extra_item_lines",
 ] as const;
 
-/** 쪽지 발급 한 행이다. `issuedAt` 은 ISO 문자열이다. */
+/** 쪽지 발급 한 행이다. `issuedAt` 은 ISO 문자열이다. 문구 1판 행에는 `copyEdition`·`extraItemLines` 키가 아예 없다. */
 export interface SlipRecord extends SlipOutcome {
   drawId: string;
   requestKey: string;
@@ -85,6 +90,8 @@ export interface SlipRecord extends SlipOutcome {
   kstDay: DateKey;
   drawIndex: OmikujiDrawIndex;
   issuedAt: string;
+  copyEdition?: 2;
+  extraItemLines?: readonly number[];
 }
 
 export interface IssueSlipInput {
@@ -92,7 +99,8 @@ export interface IssueSlipInput {
   requestKey: string;
   kstDay: DateKey;
   issuedAt: string;
-  outcome: SlipOutcome;
+  /** 2판 값이면 문구 판 칸 둘을 함께 남기고 1판 값이면 그 두 키 없이 남긴다. */
+  outcome: SlipOutcome | SlipOutcomeV2;
 }
 
 /** 공유 ID 로 읽은 한 장이다. 쪽지 행이면 `stickNo` 가 있다(`isSlipRecord`). */

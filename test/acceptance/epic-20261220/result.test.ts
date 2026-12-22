@@ -22,7 +22,6 @@ import {
   countKey,
   eventsNamed,
   firstIndex,
-  firstInt,
   itemKey,
   keysInOrder,
   kstDaysAgo,
@@ -32,6 +31,7 @@ import {
   pageGtagCalls,
   sel,
   sleep,
+  stickLabel,
   tap,
   textOf,
   visible,
@@ -124,7 +124,7 @@ describe("epic-20261220 결과 화면", () => {
         expect(positions.every((position) => position >= 0)).toBe(true);
         expect([...positions].sort((a, b) => a - b)).toEqual(positions);
 
-        expect(firstInt(await textOf(page.locator(sel(KEYS.stickLine))))).toBe(stickNo);
+        expect(await textOf(page.locator(sel(KEYS.stickLine)))).toBe(stickLabel(stickNo));
         expect(await textOf(page.locator(sel(KEYS.gradeName)))).toContain(row.ko);
         expect(await textOf(page.locator(sel(KEYS.gradeHanja)))).toContain(row.hanja);
 

@@ -19,7 +19,7 @@ export const SHAKE_START = "ux.epic_20261119_i2.01.shake_start";
 
 /** 입구 문구다. 글자는 공백을 하나로 접고 앞뒤를 자른 값으로 견준다. */
 export const LEAD_TEXT = "생년월일 없이, 폰을 흔들어 하루 세 번 뽑는 오늘의 운세도 있어요.";
-export const LINK_TEXT = "흔들어 오늘의 운세 뽑기";
+export const LINK_TEXT = "흔들어 뽑는 오늘의 운세도 하루 세 번 무료예요";
 
 /** 경로다. */
 export const OMIKUJI = "/omikuji";

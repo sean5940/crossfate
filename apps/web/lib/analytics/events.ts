@@ -7,6 +7,7 @@ import type { TypeKey } from "@crossfate/axes";
 
 import type { HomeCardId } from "@/components/home/messages";
 import { SUPPORTED_LOCALES } from "@/i18n/config";
+import { OPERATOR_LOCALES, type OperatorLocale } from "@/i18n/locale-route";
 import { TRAIT_AXES } from "@/server/result-view/timing-item";
 import type { TraitAxis } from "@/server/result-view/timing-item";
 import { RESULT_SECTION_KEYS } from "@/server/result-view/section-groups";
@@ -75,6 +76,10 @@ export interface AnalyticsEventParamMap {
   omikuji_render: { render: OmikujiRender };
   // 상자 장면이 SVG 로 물러섰다(ADR-0069 6절). 매개변수는 없다. 보내는 코드는 뒤 task 가 둔다.
   omikuji_fallback: Record<string, never>;
+  // 언어 자동 넘김·언어 바꿈·고른 언어와 다른 화면을 알린다(ADR-0074 6절). `LocaleSignalBeacon` 이 보낸다.
+  locale_auto_route: { locale: OperatorLocale; browser_lang: string };
+  locale_switch: { from: OperatorLocale; to: OperatorLocale };
+  locale_pref_ignored: { pref: OperatorLocale; served: OperatorLocale };
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventParamMap;
@@ -110,6 +115,9 @@ export const ANALYTICS_EVENT_PARAMS = {
   page_view: ["page_location"],
   omikuji_render: ["render"],
   omikuji_fallback: [],
+  locale_auto_route: ["locale", "browser_lang"],
+  locale_switch: ["from", "to"],
+  locale_pref_ignored: ["pref", "served"],
 } as const satisfies Readonly<Record<AnalyticsEventName, readonly string[]>>;
 
 export const ANALYTICS_PARAM_VALUES = {
@@ -146,6 +154,9 @@ export const ANALYTICS_EVENT_PARAM_VALUES: Readonly<
   omikuji_shared_view: { grade: OMIKUJI_RESULT_GRADES },
   omikuji_entry_click: { placement: ["home"] },
   omikuji_render: { render: OMIKUJI_RENDERS },
+  locale_auto_route: { locale: OPERATOR_LOCALES },
+  locale_switch: { from: OPERATOR_LOCALES, to: OPERATOR_LOCALES },
+  locale_pref_ignored: { pref: OPERATOR_LOCALES, served: OPERATOR_LOCALES },
 };
 
 /** 값이 없어도 되는 허용 키. 값이 없으면 그 키만 빼고 보내며 값이 있으면 허용 값 안이어야 한다. */
@@ -155,6 +166,9 @@ export const ANALYTICS_OPTIONAL_PARAMS: Readonly<Partial<Record<AnalyticsEventNa
 
 /** 허용 값 목록 대신 주소 정리 규칙으로 거르는 키다. 값은 `origin + pathname` 이고 경로의 아이디는 `sanitizePageUrl` 처럼 가린다. */
 const PAGE_URL_PARAMS: ReadonlySet<string> = new Set(["page_location"]);
+
+/** 허용 값 목록 대신 정규식으로 거르는 키다. `browser_lang` 은 주 언어 태그 2~3자나 `und` 만 보낸다(ADR-0074 2.5). */
+const PATTERN_PARAMS: ReadonlyMap<string, RegExp> = new Map([["browser_lang", /^([a-z]{2,3}|und)$/]]);
 
 /** 주소로 읽히면 쿼리·조각을 떼고 아이디를 가린 값을, 읽히지 않으면 null 을 낸다. */
 function sanitizePageUrlParam(value: unknown): string | null {
@@ -184,6 +198,10 @@ export function sanitizeEventParams<E extends AnalyticsEventName>(
       const url = sanitizePageUrlParam(value);
       if (url === null) return null;
       sanitized[key] = url;
+      continue;
+    }
+    if (typeof value === "string" && PATTERN_PARAMS.get(key)?.test(value)) {
+      sanitized[key] = value;
       continue;
     }
     const allowed = eventValues?.[key] ?? allowedValues[key];
