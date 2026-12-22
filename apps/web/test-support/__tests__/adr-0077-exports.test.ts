@@ -379,8 +379,10 @@ describe("구현된 자리는 값을 낸다", () => {
   });
 });
 
-describe("스텁은 결과를 내지 않는다", () => {
-  it("공개 페이지 등록표에 띠 쪽이 없다", () => {
-    expect(listPublicPages().filter((page) => page.key.startsWith("newyear_ddi:"))).toEqual([]);
+describe("공개 페이지 등록표", () => {
+  it("띠 쪽 열둘이 띠 차례대로 있다", () => {
+    expect(listPublicPages().filter((page) => page.kind === "newyear_ddi").map((page) => page.key)).toEqual(
+      DDI_SLUGS.map((slug) => `newyear_ddi:${slug}`),
+    );
   });
 });

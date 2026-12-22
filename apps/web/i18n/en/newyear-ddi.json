@@ -1,3 +1,15 @@
 {
-  "newyear": { "ddi": {} }
+  "newyear": {
+    "ddi": {
+      "crumbLabel": "Breadcrumb",
+      "crumbList": "2027 zodiac fortunes",
+      "readingTitle": "The {name} in 2027",
+      "samjaeTitle": "Samjae",
+      "samjaeNote": "Samjae is a Korean folk belief about three unlucky years. In 2027 it applies to the Rabbit, Goat and Pig.",
+      "birthTitle": "{name} years",
+      "birthNote": "If you were born in January or early February, your sign may be the previous year's, depending on Ipchun or Seollal.",
+      "myReading": "See my New Year fortune",
+      "gridTitle": "Other signs"
+    }
+  }
 }
