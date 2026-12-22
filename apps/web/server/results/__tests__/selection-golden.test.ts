@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import { sortedJson } from "../../../scripts/sorted-json";
 import { ITEM_KEY_PATTERN, itemKeyOf } from "../../result-view/reaction-items";
 import {
   SELECTION_FIXTURE_INPUTS,
@@ -41,8 +42,9 @@ beforeAll(async () => {
   dumped = result;
 });
 
+/** 골든은 키를 정렬해 쓰므로 양쪽을 키 순서와 무관하게 견준다. */
 function sourcesOf(snapshot: SelectionSnapshot): string {
-  return JSON.stringify(snapshot.sections.map((section) => [section.sectionId, section.sources]));
+  return sortedJson(snapshot.sections.map((section) => [section.sectionId, section.sources]));
 }
 
 /** 입력 id와 로캘마다 지금 판과 골든 쌍을 돌며 어긋난 곳을 모은다. */
@@ -62,7 +64,7 @@ describe("바꾸기 전 선택 골든", () => {
   it("골든의 입력 id와 입력마다 한국어·영어 두 로캘이 픽스처와 같고 기준 시각이 일치한다", () => {
     expect(Object.keys(golden.snapshots).sort()).toEqual(SELECTION_FIXTURE_INPUTS.map((entry) => entry.id).sort());
     for (const byLocale of Object.values(golden.snapshots)) {
-      expect(Object.keys(byLocale)).toEqual([...SELECTION_LOCALES]);
+      expect(Object.keys(byLocale).sort()).toEqual([...SELECTION_LOCALES].sort());
     }
     expect(new Date(golden.referenceTime).getTime()).toBe(SELECTION_REFERENCE_TIME.getTime());
   });
@@ -78,7 +80,7 @@ describe("바꾸기 전 선택 골든", () => {
     const found = mismatches(
       (now, base) =>
         now.type32 !== base.type32 ||
-        JSON.stringify(now.scores) !== JSON.stringify(base.scores) ||
+        sortedJson(now.scores) !== sortedJson(base.scores) ||
         JSON.stringify(now.crossVerdicts) !== JSON.stringify(base.crossVerdicts),
     );
     expect(found).toEqual([]);
