@@ -21,6 +21,7 @@ superseded-by: null
 
 - 만드는 것: ADR-0078 6절 이름의 스텁, 빈 문구 파일 여섯, `home_view` 의 `jogakbo` 허용 값, 시험 빌드 `build:stretch`, 아래 확인표.
 - 지금 판정할 것: 없음.
+- 테스트 계획의 예와 다른 값: 영어 첫 화면의 언어 고르기 대상을 `/ko` 가 아니라 `/` 로 적었다. ADR-0078 이 쓰라고 한 `publicPath` 의 값이다.
 - 남은 위험: 확인표 6번의 결과·그룹·궁합·상세 리포트 줄은 코드로만 골랐다. 브라우저 확인은 그 표를 쓰는 task 가 한다.
 - 미결 사안: 없음.
 
@@ -100,19 +101,21 @@ superseded-by: null
 | 화면 | 주소 | 주 행동 Key | 링크로 그린 버튼 | 언어 고르기 대상 |
 |---|---|---|---|---|
 | 한국어 첫 화면 | `/ko` | `ux.epic_20261102.01.card_personal` | 같은 Key, 끝 버튼은 Key 없음 | `/en` |
-| 영어 첫 화면 | `/en` | 같다 | 같다 | `/ko` |
+| 영어 첫 화면 | `/en` | 같다 | 같다 | `/`(아래 설명) |
 | 생년월일 입력 | `/ko/birth` | `formUxKey("02","submit_button")`(`birth/page.tsx:69`) | 없음 | `/en/birth` |
 | 개인 결과 | `/ko/result/<id>` | `epicUxKey("03","match_button")`(`result-layout/NextActions.tsx:29`) | 같은 Key | `/en/result/<id>` |
-| 그룹 결과 | `/ko/group/<id>` | `shareUxKey("03","share_button")`(`fortune-calendar/LinkActions.tsx:68`) | 없음 | 없음. 한국어가 아니면 한국어 주소로 옮긴다(`group/[id]/page.tsx:51`) |
+| 그룹 결과 | `/ko/group/<id>` | `shareUxKey("03","share_button")`(`fortune-calendar/LinkActions.tsx:68`) | 없음 | `/en`. 영어 그룹 화면이 없어 영어 첫 화면으로 보낸다 |
 | 궁합 결과 | `/ko/match/<id>` | `epicUxKey("07","share_copy")`(`ShareBar.tsx:248`). 카카오 버튼이 나오면 `share_kakao` 가 앞에 온다 | 두 사람 결과 링크. Key 없음(`match/[id]/page.tsx:221`·`:227`) | `/en/match/<id>` |
 | 상세 리포트 | 개인·궁합 결과 화면 안 `ux.open_to_unlock.01.report_area` | 없음. 본문을 모두 펼친다 | `ux.epic_20261220.03.omikuji_link`(한국어만), `reload_button`(본문이 없을 때만) | 결과 화면과 같다 |
 | 유형 하나 | `/ko/type/<slug>` | `ux.type_intro_pages_32.01.cta_top` | 같은 Key | `/en/type/<영어 slug>` |
 | 체계 허브 하나 | `/ko/system/saju` | 끝 버튼에 Key 없음(`system/[slug]/page.tsx:243`). 해설 글이 있는 언어는 `ux.seo_geo_aeo.01.start_link` | `start_link` | `/en/system/saju` |
-| 해설 글 하나 | `/ko/guides/<slug>` | `ux.seo_geo_aeo.01.start_link` | 같은 Key | 짝 글이 있으면 그 글 |
+| 해설 글 하나 | `/ko/guides/<slug>` | `ux.seo_geo_aeo.01.start_link` | 같은 Key | `/en/guides/<slug>`. 글 10개 모두 같은 slug 의 영어 글이 있다(`content/guides/articles.{ko,en}.ts`) |
 | 뽑기 | `/ko/omikuji` | `ux.epic_20261119_i2.01.shake_start`, 대체 조작 `hold_draw` | `last_result_link`(소진 때) | `/en` |
 | 뽑기 결과 | `/ko/omikuji/result/<day>/<n>` | `ux.epic_20261119_i2.02.main_path` | 같은 Key, `redraw` | `/en` |
 | 공유 페이지 | `/ko/omikuji/s/<shareId>` | `ux.epic_20261119_i2.03.join_draw` | 같은 Key | `/en` |
 
+- 언어 고르기 대상은 ADR-0078 2.3 의 규칙으로 정했다. 등록표에 짝이 있으면 그 주소, 라우트만 있으면 같은 경로, 둘 다 없으면 그 언어 첫 화면이다. 그룹과 뽑기 세 화면이 마지막 갈래다.
+- 영어 첫 화면의 대상은 `/` 다. ADR 이 쓰라고 한 `publicPath` 가 한국어 주소에 접두어를 붙이지 않는다(`i18n/public-path.ts:5`). 테스트 계획 TC-014 의 예 `/en` → `/ko` 와 다르니 시험의 기대값은 `/` 로 둔다.
 - 결과·그룹·궁합·상세 리포트 네 줄은 코드를 읽어 골랐다. 브라우저로 렌더해 보지는 않았다.
 - 지금은 무료 열기가 켜져 있다(`server/paid-sale/free-open.ts` 의 `FREE_OPEN = true`). 구매 안내 카드와 고정 구매 막대는 그려지지 않는다. 그래서 `guide_button` 을 주 행동으로 쓰지 않는다.
 - 그룹 결과의 `share_button` 은 다른 멤버가 한 명 이상일 때 `GroupInviteLink` 로 나온다. 멤버가 아닌 브라우저에는 들어오기 폼이 나온다.
@@ -168,6 +171,7 @@ superseded-by: null
 |---|---|---|---|---|
 | 1 | V1 통과(26건). V2 통과. V3 는 `.next-stretch` 가 남은 상태에서 task 의 명령 그대로 통과(`cf59dc4c`). V4 는 `build:stretch` 뒤 `pnpm build` 를 돌려 두 폴더가 각자 `BUILD_ID` 를 갖고 함께 남음을 봄. V5 는 리뷰 지적으로 5번 그룹 라우트 칸을 고치고 줄 근거를 채움. V6 은 전체 게이트 다섯 개와 사전 리뷰를 마침(코드 지적 0건, 문서 지적은 고침). V7 은 인수 시험·`.github` 변경 0개 | 갱신하지 않음 | 구현 전 V1 시험이 `Cannot find module '@/components/ui/Button'` 로 실패함을 봤다 | 테스트: `apps/web/test-support/__tests__/adr-0078-exports.test.ts`, `apps/web/lib/analytics/__tests__/events-epic-20261104.test.ts`<br>테스트 이름: 한국어 서술형<br>케이스 판단: 이름·타입·상수·이벤트 허용 값만 본다. 스텁 동작은 뒤 task 가 본다<br>주석 문체: 확인함 |
 
+- 검토 지적 재작업(build-engineer-01): 지적이 맞다. 확인표 6번 그룹 결과의 언어 고르기 대상을 `/en` 으로 고쳤다. 같은 열을 다시 대조해 영어 첫 화면(`/ko` → `/`)과 해설 글(조건문 → 실제 주소)도 고쳤다. 코드는 바꾸지 않았다.
 - 린트: 오류 0, 경고 30. 경고 난 파일에 이 task 가 고친 파일은 없다.
 
 ## N. Notes
