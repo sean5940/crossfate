@@ -22,7 +22,7 @@ superseded-by: null
 - 만드는 것: 네 공유 화면의 링크에 `share=<surface>` 를 붙인다. 탭 세션 첫 화면에서 `entry_view` 를 한 번 보낸다. 공유 묶음이 처음 보일 때 `share_view`, 누를 때 `share_click` 을 보낸다.
 - 지금 판정할 것: 카카오 공유 주소에서 utm 이 빠진다. ADR-0076 2.4 를 따랐다. 카카오 utm 으로 보던 유입 집계는 끊긴다.
 - 함께 판정할 것: 초대 화면(`invite/[id]`)에는 표지를 붙이지 않았다. task 2절은 붙이라고 적었다. 붙이면 TC-epic-20261115-2-004 가 깨지고 계획의 공유 화면은 넷이다.
-- 함께 판정할 것: 앞 에픽 골든 10개를 갱신 명령으로 다시 뽑았다. V8 은 `test/acceptance/` 0줄을 요구한다. 바뀐 글자는 보이는 주소의 `?share=match` 뿐이다. 근거는 6절 「독립 검토 지적 F1 에 대한 답」 에 있다.
+- 함께 판정할 것: 앞 에픽 골든 10개를 갱신 명령으로 다시 뽑았다. V8 은 `test/acceptance/` 0줄을 요구한다. 바뀐 글자는 보이는 주소의 `?share=match` 뿐이다. 하네스 ADR-0054 와 같은 에픽 TASK-1 선례를 근거로 이 PR 에 둔다. 스냅숏 경로 등록은 직접 확인하지 못했다. 근거와 한계는 6절 「독립 검토 지적 F1(인수 골든 변경)에 대한 답」 에 있다.
 - 남은 위험: 같은 GA4 세션에서 새 탭을 직접 열면 `entry_view` 가 두 번 나갈 수 있다.
 - 남은 위험: 운영 빌드(`release:build`)와 그 뒤 검색 정적 검사를 이 환경에서 못 돌렸다.
 
@@ -31,6 +31,7 @@ superseded-by: null
 | 카카오 주소에서 utm 을 뺀 것 | PR 리뷰 | ADR 대로 둘지 정한다. utm 을 남기면 TC-global-reach-10k-012 와 앞 에픽 카카오 TC 도 고친다 |
 | 초대 화면에 표지를 붙이지 않은 것 | PR 리뷰 | 네 화면이 맞는지 확인한다. 붙이기로 하면 `SendLinkBox` 의 `surface` 는 보이는 글만 바꾸므로 안의 `InviteLink` 도 함께 고친다 |
 | 결과 화면에서 만든 그룹 초대 링크(`GroupArea.tsx`)에 표지가 없는 것 | PR 리뷰 | 앞 에픽 인수 시험이 표지 없는 주소를 고정한다. 그 링크로 온 사람은 share 로 세지 않는다 |
+| 앞 에픽 골든 10개를 이 PR 에서 다시 뽑은 것 | 검증 행 `scope.snapshots` | `owns.qa.snapshots` 에 두 골든 경로가 있는지 본다. 없으면 골든을 되돌리고 QA 시험 수정 task 로 넘긴다 |
 | V7 운영 빌드와 `aic-seo-static` | S6 사전 검사 | `GA4_MEASUREMENT_ID` 가 있는 환경에서 돌린다 |
 | V7 `aic-ui-lint` 5건 | PR 리뷰 | 이 변경이 건드리지 않은 색 선언이다. 따로 고칠지 정한다 |
 | TC-global-reach-10k-020 | 배포 뒤 사람 | 운영 GA4 디버그 보기에서 `entry_view` 를 확인한다 |
@@ -51,10 +52,30 @@ superseded-by: null
 - 골든 10개의 diff 를 f2a1ed02 와 글자 단위로 견줬다. 바뀐 곳은 파일마다 한 곳이고 보이는 궁합 주소 뒤의 `?share=match` 다. ADR-0076 2.6 넷째 불릿이 정한 보이는 주소 글이다.
 - 받아들인 것: `__golden__/README.md` 에 더한 줄은 지웠다. 렌더 결과물이 아니고 「손으로 고쳤다」 는 말도 더는 맞지 않는다.
 - 받아들이지 않은 것: 골든을 QA 만 갱신할 수 있다는 부분이다. 그래서 골든 10개는 되돌리지 않았다.
-- 근거: 하네스 `references/sdlc/pipeline-loop.md` 166행(하네스 ADR-0054)이 앞 에픽 렌더 스냅숏을 엔지니어 task 의 PR 에서 다시 뽑게 한다. 이 골든은 앞 에픽 `fortune-calendar`·`seo-geo-aeo` 의 렌더 결과다.
 - 시험 코드와 이 에픽의 스냅숏은 고치지 않았다.
 - 남는 차이: task V8 의 글자 그대로는 `test/acceptance/` 변경 0줄이다. V8 은 부분 충족으로 둔다.
-- 미확정: 이 규칙은 Product `pipeline.yaml` 의 `owns.qa.snapshots` 에 경로가 등록돼 있어야 선다. 이 세션은 그 파일을 읽지 않아 등록 여부를 확인하지 못했다.
+
+두 번째 지적(head 78f3d88)에 대한 답:
+
+- 지적이 적은 사실은 맞다. 이 PR 은 앞 에픽 골든 10개를 바꾸고 V8 의 0줄을 어긴다.
+- 받아들이지 않은 것은 처리 방법이다. 골든을 QA task 로 떼지 않고 이 PR 에 둔다.
+- 규칙 원문: 검토 입력에 없던 하네스 `references/sdlc/pipeline-loop.md` 166행(하네스 ADR-0054, 2026-11-14)을 옮긴다.
+
+  > 엔지니어 task 는 그 glob 에 맞고 경로 구간에 지금 에픽 key 가 없는 파일을 자기 PR 에서 다시 뽑을 수 있다(`locks.snapshot_paths`, `task_verify.scope_own`). 검증은 그 경로를 `foreign_owned` 로 세지 않고 검증 행 detail `scope.snapshots` 에 남긴다. 스냅숏 비교 시험은 래칫으로 그대로 돌아서 스냅숏이 지금 렌더와 다르면 막힌다.
+
+- 원문의 「그 glob」 은 Product `pipeline.yaml` 의 `owns.qa.snapshots` 다. 원문이 든 예는 `test/acceptance/*/__golden__/**` 다.
+- 골든 10개의 경로에는 이 에픽 key `global-reach-10k` 가 없다.
+- 같은 에픽 선례: TASK-1(PR #1060)도 엔지니어 task 로 앞 에픽 골든을 다시 뽑았다. 그 변경은 epic root f2a1ed02 에 병합됐다.
+- 선례 확인: `git diff --stat 532da5e2 f2a1ed02 -- test integration_test` 는 `test/acceptance/seo-geo-aeo/__golden__/body-text/` 20개만 낸다.
+- 되돌리면 생기는 일: ADR-0076 2.6 이 정한 `?share=match` 가 골든에 없어 앞 에픽 골든 시험이 red 가 된다.
+- 이번에 갱신 명령을 다시 돌렸다. 3 passed 이고 `git diff --stat` 는 0줄이다.
+
+이 답의 한계:
+
+- 미확정: `owns.qa.snapshots` 에 등록됐는지는 직접 보지 못했다. 이 세션은 `pipeline.yaml` 을 읽을 수 없다. TASK-1 이 병합된 사실로 `seo-geo-aeo` 골든이 등록됐다고 추론했다.
+- `fortune-calendar` 골든 9개는 엔지니어 task 가 다시 뽑아 병합된 선례를 찾지 못했다.
+- 반대 선례: 2026-11-14 커밋 3fa59260 은 엔지니어가 뽑은 `fortune-calendar`·`seo-geo-aeo` 골든 10개를 같은 지적으로 되돌렸다. 골든은 d4f72575(TASK-epic-20261104-25)가 따로 다시 뽑았다. 그 커밋이 ADR-0054 를 적용하기 전인지는 확인하지 못했다.
+- 등록이 없다면 이 지적이 맞다. 그때는 골든 10개를 되돌리고 QA 시험 수정 task 로 넘겨야 한다.
 
 ## N. Notes
 
