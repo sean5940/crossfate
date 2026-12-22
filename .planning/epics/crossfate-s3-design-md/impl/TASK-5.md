@@ -25,7 +25,7 @@ superseded-by: null
   - 이 실패는 TASK-1 구현 전부터 있었다. main 은 PR #1057 에서 두 파일에 무료 열기를 끄는 대역을 넣어 고쳤다. 에픽 가지에는 그 수정이 없다.
   - 에픽 가지가 main 을 받을지 두 파일을 이 가지에서 따로 고칠지 정해야 한다. 두 파일은 이 task 의 2절 목록 밖이라 고치지 않았다.
 - **남은 위험**
-  - 에픽 가지가 main 을 받으면 `constants.ts` 의 해시 표가 충돌한다. `consent-banner` 와 `consent-withdraw` 의 해시를 합친 판으로 다시 적어야 한다.
+  - 에픽 가지가 main 을 받으면 `constants.ts` 의 해시 표가 충돌한다. `consent-banner` 해시는 합친 판으로 새로 구한다. `consent-withdraw` 는 main 의 값(`adff1e9c…`)을 받는다.
   - `constants.ts` 는 2절의 경로 칸에 없고 셋째 항목의 설명에만 있다. 설명이 파일 이름을 적었으므로 범위로 봤다.
 - **미결 사안**: 에픽 가지의 동의 시험 두 파일을 어떻게 고칠지(위 「지금 판정할 것」)
 
@@ -44,7 +44,7 @@ superseded-by: null
 | `tc-001-entry.test.tsx` 의 `/omikuji` 링크 수. 공통 틀 밖에서 1개이고 그것이 입구다 | `brief.md:678` 「내비게이션 다섯 곳: 처음으로(/), 내 운세(/birth), 오늘의 뽑기(/omikuji), 해설 글(/guides), 유형(/type).」 공통 틀 표지는 `context/TASK-0d.md:122` 의 `data-frame-chrome` |
 | `guide-links.test.ts` 의 첫 화면 해설 링크 Key 두 곳 | `brief.md:220` 과 `context/TASK-1.md:63` 의 해설 버튼 Key |
 | `task2-hub.test.ts` 의 첫 화면 유형 링크 Key | `brief.md:221` 과 `context/TASK-1.md:63` 의 유형 버튼 Key |
-| `support/constants.ts` 의 해시 넷 | `context/TASK-0d.md:98` 「첫 화면의 주 CTA·까치·누적 수·가격 절 Key 단언(home-first-screen-ac·epic-20261102 계열): 걷힌 요소이므로 그 단언을 지운다」. 네 파일은 커밋 `008629b0` 이 고쳤고 해시는 그 판이다 |
+| `support/constants.ts` 의 해시 넷 | `context/TASK-0d.md:98` 「첫 화면의 주 CTA·까치·누적 수·가격 절 Key 단언(home-first-screen-ac·epic-20261102 계열): 걷힌 요소이므로 그 단언을 지운다」. `consent-banner` 는 `layout` 값이 바뀐 것이라 `context/TASK-0d.md:99` 「첫 화면 `layout` 단언(`dashboard`·`design_v3`): TC-004 가 `jogakbo` 와 허용 값을 본다.」 를 따른다. 네 파일은 커밋 `008629b0` 이 고쳤고 해시는 그 판이다 |
 
 - `expectKeys` 에서 `homeHubLink` 를 뺐다. 구현 상수 `TYPE_INTRO_UX_KEYS.homeHubLink` 는 옛 값으로 남아 있고 화면은 쓰지 않는다. 첫 화면 요소는 새 Key 로 직접 찾는다.
 
@@ -72,3 +72,4 @@ superseded-by: null
 ## N. Notes
 
 - `integration_test/acceptance/seo-geo-aeo/private-release.test.ts:155` 는 첫 화면에 옛 Key `03.guide_index_link` 가 없는지 본다. 화면이 그 Key 를 더는 쓰지 않아 늘 통과한다. 새 Key 로 바꿔야 뜻이 산다. 2절 목록 밖이라 고치지 않았다.
+- `test/acceptance/seo-geo-aeo/guide-components.test.tsx:274` 는 화면이 쓰지 않는 `GuideIndexLink` 를 직접 그려 옛 Key 를 본다. 통과해도 첫 화면 링크를 보장하지 않는다. 이것도 목록 밖이다.
