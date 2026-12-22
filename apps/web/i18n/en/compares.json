@@ -63,7 +63,7 @@
       },
       {
         "aspect": "Place of birth",
-        "left": "Not used",
+        "left": "Works without it",
         "right": "Needed for the rising sign"
       },
       {
@@ -72,7 +72,7 @@
         "right": "Splits temperament and attitude into layers"
       },
       {
-        "aspect": "Timing",
+        "aspect": "Saying when",
         "left": "Ten-year cycles",
         "right": "Hard to do with this calculation alone"
       },
@@ -109,13 +109,13 @@
       },
       {
         "aspect": "Range of results",
-        "left": "Eight broad patterns",
+        "left": "Eight, one for each birth day",
         "right": "Combinations of three factors"
       },
       {
-        "aspect": "Practical advice",
-        "left": "Colors, directions, numbers",
-        "right": "Not much"
+        "aspect": "Tips you can use right away",
+        "left": "Lucky colors, directions and numbers",
+        "right": "Very few"
       }
     ],
     "whenLeft": "When you want something simple you can use right away.",
@@ -140,16 +140,16 @@
       },
       {
         "aspect": "Number of outcomes",
-        "left": "A great many",
+        "left": "Differs finely from person to person",
         "right": "Nine or so"
       },
       {
         "aspect": "Separating areas of life",
-        "left": "Splits money, career and relationships",
+        "left": "Reads money, work and love one by one",
         "right": "Hard to split"
       },
       {
-        "aspect": "What it needs",
+        "aspect": "What you need to know",
         "left": "Date and time",
         "right": "Date only"
       }
@@ -170,19 +170,19 @@
     ],
     "table": [
       {
-        "aspect": "Starting point",
-        "left": "Day of the week you were born",
-        "right": "Sum of digits"
+        "aspect": "What it looks at first",
+        "left": "Which weekday you were born on",
+        "right": "Your birth date digits added up"
       },
       {
-        "aspect": "Separating areas of life",
+        "aspect": "Looking at money and love separately",
         "left": "Splits into eight houses",
-        "right": "Hard to split"
+        "right": "One number covers them all"
       },
       {
-        "aspect": "Practical advice",
-        "left": "Colors, directions, numbers",
-        "right": "Not much"
+        "aspect": "Tips for daily life",
+        "left": "A lucky color and direction for your weekday",
+        "right": "Only a few"
       },
       {
         "aspect": "Without a time of birth",
@@ -205,7 +205,7 @@
     ],
     "table": [
       {
-        "aspect": "What it calculates from",
+        "aspect": "Raw material",
         "left": "Positions of the planets",
         "right": "Numbers"
       },
@@ -215,9 +215,9 @@
         "right": "Stays the same"
       },
       {
-        "aspect": "Number of outcomes",
-        "left": "Combinations of three factors",
-        "right": "Nine or so"
+        "aspect": "Results you can get",
+        "left": "Every mix of Sun, Moon and rising sign",
+        "right": "About ten"
       }
     ],
     "whenLeft": "When you know your time of birth and want to look at yourself in layers.",
