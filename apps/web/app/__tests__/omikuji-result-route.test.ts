@@ -219,7 +219,7 @@ describe("결과 라우트 기본 export", () => {
 
     const element = await OmikujiResultPage({ params: Promise.resolve({ locale: "ko", day: DAY, n: "1" }) });
 
-    // 바탕 빛을 끄는 data-calm 틀이 결과 화면을 감싼다(ADR-0047 2.4, ADR-0052 재계획).
+    // data-calm 틀이 결과 화면을 감싼다(ADR-0047 2.4, ADR-0052 재계획). 바탕 빛은 모든 화면에서 없어져 이 표시에 걸린 CSS 는 없다.
     expect(element.type).toBe("div");
     expect(element.props["data-calm"]).toBe("true");
     expect(element.props.children.type).toBe(OmikujiResult);

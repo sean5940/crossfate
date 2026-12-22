@@ -280,8 +280,8 @@ describe("ADR-0029 이 값을 정한 상수", () => {
     ]);
   });
 
-  it("사이트 테마 목록은 라이트 한 벌이다", () => {
-    expect(SITE_THEMES).toEqual(["light"]);
+  it("사이트 테마 목록은 밝은 판과 어두운 판 둘이다(ADR-0078 2.2)", () => {
+    expect(SITE_THEMES).toEqual(["light", "dark"]);
   });
 
   it("새 판이 서는 시각이 원문과 같다", () => {

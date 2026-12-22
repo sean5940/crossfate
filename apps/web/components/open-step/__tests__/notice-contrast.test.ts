@@ -1,6 +1,3 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -8,26 +5,21 @@ import { describe, expect, it, vi } from "vitest";
 // 무료 열기 전의 유료 흐름을 본다(ADR-0069 2.8).
 vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 
+import type { KrTheme } from "@/lib/design/kr-tokens";
+import { resolveColor } from "@/test-support/legacy-colors";
+
 import { CheckoutOpenStepBlock } from "../CheckoutOpenStepBlock";
 import { getOpenStepCheckoutMessages } from "../checkout-messages";
 
 type Rgb = readonly [number, number, number];
 
-const GLOBALS_CSS = readFileSync(
-  fileURLToPath(new URL("../../../app/globals.css", import.meta.url)),
-  "utf8",
-);
-
-function tokenColor(name: string): Rgb {
-  const found = new RegExp(`--color-${name}:\\s*#([0-9a-fA-F]{6})\\b`).exec(GLOBALS_CSS);
-  if (!found || found[1] === undefined) {
-    throw new Error(`globals.css 에서 --color-${name} 색을 찾지 못했다`);
-  }
-  const hex = found[1];
+/** 옛 색 이름이 그 판에서 실제로 되는 색이다. */
+function tokenColor(name: string, theme: KrTheme): Rgb {
+  const hex = resolveColor(`--color-${name}`, theme);
   return [
-    parseInt(hex.slice(0, 2), 16),
-    parseInt(hex.slice(2, 4), 16),
-    parseInt(hex.slice(4, 6), 16),
+    parseInt(hex.slice(1, 3), 16),
+    parseInt(hex.slice(3, 5), 16),
+    parseInt(hex.slice(5, 7), 16),
   ];
 }
 
@@ -67,7 +59,7 @@ function renderedClass(key: string): string {
   return found[1];
 }
 
-function noticeColors(className: string): { text: Rgb; background: Rgb } {
+function noticeColors(className: string, theme: KrTheme): { text: Rgb; background: Rgb } {
   const background = /bg-\[color-mix\(in_srgb,var\(--color-([a-z-]+)\)_(\d+)%,var\(--color-([a-z-]+)\)\)\]/.exec(
     className,
   );
@@ -80,8 +72,8 @@ function noticeColors(className: string): { text: Rgb; background: Rgb } {
     throw new Error("제한 사실 문장 class 의 색 토큰 이름을 읽지 못했다");
   }
   return {
-    text: tokenColor(text[1]),
-    background: mixSrgb(tokenColor(first), Number(percent), tokenColor(second)),
+    text: tokenColor(text[1], theme),
+    background: mixSrgb(tokenColor(first, theme), Number(percent), tokenColor(second, theme)),
   };
 }
 
@@ -92,8 +84,8 @@ describe("결제 화면 제한 사실 띠의 색 대비", () => {
   });
 
   // 팔레트 토큰이나 띠 클래스가 바뀌어도 글자가 읽히지 않게 되는 일을 조용히 두지 않으려는 검사다.
-  it("화면에 그린 제한 사실 문장의 글자와 배경 대비는 4.5:1 이상이다", () => {
-    const { text, background } = noticeColors(renderedClass("restriction_sentence"));
+  it.each(["light", "dark"] as const)("화면에 그린 제한 사실 문장의 글자와 배경 대비는 %s 판에서 4.5:1 이상이다", (theme) => {
+    const { text, background } = noticeColors(renderedClass("restriction_sentence"), theme);
 
     expect(contrastRatio(text, background)).toBeGreaterThanOrEqual(4.5);
   });
