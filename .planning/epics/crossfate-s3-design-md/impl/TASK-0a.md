@@ -20,15 +20,9 @@ superseded-by: null
 ## 판정 요약
 
 - 만드는 것: ADR-0078 6절 이름의 스텁, 빈 문구 파일 여섯, `home_view` 의 `jogakbo` 허용 값, 시험 빌드 `build:stretch`, 아래 확인표.
-- 지금 판정할 것: `build:stretch` 실행 권한. 무인 세션에서 이 명령이 권한 설정에 막혔다.
-- 남은 위험: `build:stretch` 를 한 번도 돌리지 못했다. `.next-stretch` 분리와 `tsconfig.stretch.json` 은 코드로만 맞춘 상태다.
-
-| 미결 사안 | 대기처 | 필요한 조치 |
-|---|---|---|
-| V4 `corepack pnpm --filter @crossfate/web build:stretch` 미실행 | 사람(권한 설정) | `ultra.config.json` 허용 목록에 `Bash(corepack pnpm --filter @crossfate/web build:stretch:*)` 를 더한다. 그 뒤 돌려 `.next` 와 `.next-stretch` 가 함께 남는지 본다 |
-| 리뷰·PR 미실행 | 이어받는 세션 | V4 를 푼 뒤 한다 |
-
-- 두 번째 세션도 같은 명령에서 권한 거부를 받았다. 장비 부하와는 무관하다.
+- 지금 판정할 것: 없음.
+- 남은 위험: 확인표 6번의 결과·그룹·궁합·상세 리포트 줄은 코드로만 골랐다. 브라우저 확인은 그 표를 쓰는 task 가 한다.
+- 미결 사안: 없음.
 
 ## 확인표
 
@@ -54,7 +48,7 @@ superseded-by: null
 ### 3. 배포 전 `home_view`
 
 - 보내는 값은 `dashboard` 하나다(`components/home/HomeDashboard.tsx:84`).
-- `git grep design_v3` 는 코드에서 0건이다. `.planning` 문서에만 있다.
+- `design_v3` 는 운영에 나간 적이 없다. `git log --all -S design_v3 -- apps packages scripts` 가 0건이라 어느 가지의 코드에도 들어간 적이 없다. `.planning` 문서에만 있다.
 
 ### 4. 배포 전 첫 화면 링크
 
@@ -73,6 +67,7 @@ superseded-by: null
 | 바닥 | `/`·`/birth`·`/legal/{terms,privacy,refund}` | `/en`·`/en/birth`·`/en/legal/{terms,privacy,refund}` |
 | 바닥(밖으로) | `mailto:` 하나, 공정위 사업자 조회 하나 | 같다 |
 
+- 링크를 그리는 자리: 신년 띠 `components/newyear/NewyearEntryBand.tsx:22`, 카드 `components/home/HomeDashboard.tsx:66`, 뽑기 `components/home/HomeOmikujiEntryLink.tsx:52`, 체계 `app/[locale]/page.tsx:132`, 끝 버튼 `page.tsx:170`, 바닥 `components/SiteFooter.tsx:27~64`.
 - 가격 절 안 링크: 없다. 결제 경로(`/checkout`) 링크: 없다. FAQ 안 링크도 없다.
 - 조건부: 그룹 카드 `/birth?start=group` 은 `isPhaseReleased("group")` 가 참일 때만 나온다. 위 렌더에서는 꺼져 있었다. 약관 개정 공지 링크는 공지 기간에만 나온다(`components/NoticeBanner.tsx:15`).
 
@@ -80,18 +75,22 @@ superseded-by: null
 
 | 라우트 | ko | en | 근거 |
 |---|---|---|---|
-| `/`, `/birth`, `/compare/[slug]`, `/deleted`, `/system/[slug]` | 있음 | 있음 | 언어 404 조건 없음 |
-| `/result/[id]`, `/match/[id]`, 두 `/checkout`, `/invite/[id]` | 있음 | 있음 | 같다 |
-| `/group/[id]`, `/checkout`, `/join` | 있음 | 있음 | `isPhaseReleased("group")` 가 켜져야 한다 |
-| `/guides`, `/guides/[slug]` | 있음 | 있음 | 색인 표지와 `isGuideLang`(`guides/page.tsx:30`) |
-| `/legal/[slug]`, `/editions/[date]` | 있음 | 있음 | 옛 판은 ko·en 만 |
-| `/newyear`, `/me`, `/ddi/[slug]`, `/r/[token]` | 있음 | 있음 | `newyear/layout.tsx` 에도 언어 404 없음 |
+| `/`, `/birth`, `/compare/[slug]`, `/deleted`, `/system/[slug]` | 있음 | 있음 | 언어로 막는 줄이 없다. `compare/[slug]/page.tsx:48`·`system/[slug]/page.tsx:48` 은 없는 slug 만 404 |
+| `/result/[id]`, `/match/[id]`, `/invite/[id]` | 있음 | 있음 | 없는 아이디만 404(`result/[id]/page.tsx:109`, `match/[id]/page.tsx:90`, `invite/[id]/page.tsx:47`) |
+| `/result/[id]/checkout`, `/match/[id]/checkout` | 이동 | 이동 | 무료 열기 동안 같은 언어의 결과 주소로 옮긴다(`server/paid-sale/checkout-redirect.ts:65~66`) |
+| `/group/[id]`, `/group/[id]/join` | 있음 | 없음 | 한국어가 아니면 한국어 주소로 옮긴다(`group/[id]/page.tsx:51`, `join/page.tsx:32`). `isPhaseReleased("group")` 가 꺼지면 한국어도 404(`:48`, `:30`) |
+| `/group/[id]/checkout` | 이동 | 이동 | 무료 열기 동안 `/<언어>` 첫 화면으로 옮긴다(`checkout-redirect.ts:67`) |
+| `/guides`, `/guides/[slug]` | 있음 | 있음 | 색인 표지와 `isGuideLang`(`guides/page.tsx:30~32`, `guides/[slug]/page.tsx:33~35`) |
+| `/legal/[slug]`, `/legal/[slug]/editions/[date]` | 있음 | 있음 | 옛 판은 ko·en 만(`editions/[date]/page.tsx:29`) |
+| `/newyear`, `/newyear/me`, `/newyear/ddi/[slug]`, `/newyear/r/[token]` | 있음 | 있음 | 언어로 막는 줄이 없다. `newyear/ddi/[slug]/page.tsx:27` 은 없는 slug 만 404 |
 | `/omikuji` | 있음 | 없음 | `omikuji/page.tsx:39` |
 | `/omikuji/result/[day]/[n]` | 있음 | 없음 | `page.tsx:100` |
 | `/omikuji/s/[shareId]` | 있음 | 없음 | `page.tsx:80` |
 | `/type` | 있음 | 없음 | `type/page.tsx:20` |
 | `/type/[slug]` | 있음 | 있음 | slug 가 언어마다 다르다 |
 
+- 영어 목록에는 `/omikuji`·`/type`(목록)·`/group` 을 넣지 않는다. `/group` 을 넣으면 한국어 그룹 화면의 English 링크가 한국어로 되돌아온다.
+- `/type` 목록은 영어에 없고 `/type/[slug]` 는 영어에 있다. 라우트 머리만 비교하면 둘을 가르지 못한다.
 - `ja`·`zh-hant`·`th`·`vi` 는 문구 폴더만 있고 배포 스위치가 `ko,en` 이라 열리지 않는다.
 - `/ko/…` 요청은 접두어 없는 주소로 옮겨 가지 않고 200 으로 그려진다. `resolveLocaleRoute` 가 첫 마디가 지원 언어면 `pass` 를 낸다(`i18n/locale-route.ts`). `next.config.ts` 의 `redirects()` 에도 `/ko` 규칙이 없다.
 - 거꾸로 접두어 없는 주소는 쿠키와 `Accept-Language` 에 따라 `/<언어>` 로 307 이동할 수 있다. 시험은 `/ko/…` 를 쓰는 편이 안정적이다.
@@ -138,7 +137,7 @@ superseded-by: null
 ### 9. 머리와 바닥 (AC-008 비교에서 뺄 선택자)
 
 - 바닥: `SiteFooter` 의 `<footer>`. `<main>` 밖이다. 선택자는 `footer` 다.
-- 머리: `<header>` 요소가 없다. 브랜드 글은 `<main>` 안 첫머리에 `ui.meta.brand` 로 있다.
+- 머리: 사이트 공통 머리가 없다. 결과 본문은 `<header>` 를 쓴다(`components/result-layout/ResultHeader.tsx:11`, `components/MatchCard.tsx:29`, `components/NarrativeCard.tsx:38`). `header` 선택자로 빼면 본문이 함께 빠진다. 브랜드 글은 `<main>` 안 첫머리에 `ui.meta.brand` 로 있다.
   - 첫 화면 `page.tsx:93`, `system/[slug]:72`, `compare/[slug]:73`, `type/[slug]:156`, `type:41`, `legal/[slug]:149`, `legal/[slug]/editions/[date]:57`.
   - 표지가 없어 선택자만으로는 못 뺀다. `<main>` 안에서 글이 브랜드 이름과 같은 `.font-display.text-xs` 요소를 뺀다.
 - 해설 목록·글에는 브랜드 줄이 없다. 신년은 `NewyearHead.tsx:88` 의 `<header>` 다.
@@ -150,7 +149,7 @@ superseded-by: null
 |---|---|
 | 노드 이름 | `scene.ts:149` `OmikujiBox`, `:150` `Stick`, `:153` `Glyphs`, `:155` `Box_Label` |
 | 통 안쪽 치수 | `scene.ts:72` `INNER`(apothem 0.044, floorY -0.104, ceilY 0.098) |
-| 입구 | `scene.ts:74` `HOLE`(z 0.024, radius 0.012) |
+| 입구 | `scene.ts:74` `HOLE`(x 0, z 0.024, innerY 0.092, outerY 0.13, radius 0.012) |
 | 물리 배율 | `scene.ts:76` `PHYS` 10 |
 | 벽 수 6 | `scene.ts:206` 반복문, `:204` `sideHalf`, `hex-walls.ts:17` |
 | 벽 두께 | `scene.ts:203` 0.01 |
@@ -167,7 +166,7 @@ superseded-by: null
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | V1 통과(26건). V2 통과. V3 는 task 의 명령 대신 경로를 나눈 세 묶음으로 통과(654파일 7,370건). V4 는 `build:stretch` 가 권한에 막혀 미실행, `pnpm build` 만 통과. V5 는 6번 표의 빈칸을 코드 근거로 채움. V6 은 게이트 래퍼만 통과(커밋 `5b087db1`, 설치·관련 시험·타입 검사·린트)하고 리뷰는 미실행 | 갱신하지 않음 | 구현 전 V1 시험이 `Cannot find module '@/components/ui/Button'` 로 실패함을 봤다 | 테스트: `apps/web/test-support/__tests__/adr-0078-exports.test.ts`, `apps/web/lib/analytics/__tests__/events-epic-20261104.test.ts`<br>테스트 이름: 한국어 서술형<br>케이스 판단: 이름·타입·상수·이벤트 허용 값만 본다. 스텁 동작은 뒤 task 가 본다<br>주석 문체: 확인함 |
+| 1 | V1 통과(26건). V2 통과. V3 는 `.next-stretch` 가 남은 상태에서 task 의 명령 그대로 통과(`cf59dc4c`). V4 는 `build:stretch` 뒤 `pnpm build` 를 돌려 두 폴더가 각자 `BUILD_ID` 를 갖고 함께 남음을 봄. V5 는 리뷰 지적으로 5번 그룹 라우트 칸을 고치고 줄 근거를 채움. V6 은 전체 게이트 다섯 개와 사전 리뷰를 마침(코드 지적 0건, 문서 지적은 고침). V7 은 인수 시험·`.github` 변경 0개 | 갱신하지 않음 | 구현 전 V1 시험이 `Cannot find module '@/components/ui/Button'` 로 실패함을 봤다 | 테스트: `apps/web/test-support/__tests__/adr-0078-exports.test.ts`, `apps/web/lib/analytics/__tests__/events-epic-20261104.test.ts`<br>테스트 이름: 한국어 서술형<br>케이스 판단: 이름·타입·상수·이벤트 허용 값만 본다. 스텁 동작은 뒤 task 가 본다<br>주석 문체: 확인함 |
 
 - 린트: 오류 0, 경고 30. 경고 난 파일에 이 task 가 고친 파일은 없다.
 
@@ -175,5 +174,5 @@ superseded-by: null
 
 - `next start` 로 시험 판을 띄울 때도 `CF_TEXT_STRETCH=1.5` 를 넘겨야 `.next-stretch` 를 읽는다.
 - `build:stretch` 는 언어·색인 스위치를 채우지 않는다. 영어 화면을 볼 시험은 `GLOBAL_LAUNCH`·`ENABLED_LOCALES`·`SEO_GEO_AEO_INDEXING` 을 함께 넘긴다.
-- 소스를 훑는 시험 여럿이 `.next` 이름만 건너뛴다(`test-support/clock-scan.ts:17` 등). `.next-stretch` 가 남은 상태로 V3 를 한 번 더 돌려야 한다.
+- 소스를 훑는 시험 여럿이 `.next` 이름만 건너뛴다(`test-support/clock-scan.ts:17` 등). `.next-stretch` 가 남은 상태로 전체 단위 시험을 돌려도 통과한다.
 - 인수 시험 도우미 `launchChromium`(`test/acceptance/three-js-bucket/web-server.ts:231`)은 `{webgl}` 만 받아 다른 실행 인자를 넘기지 못한다. QA 경로라 고치지 않았다.
