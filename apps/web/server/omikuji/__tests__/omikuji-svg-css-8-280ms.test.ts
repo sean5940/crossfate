@@ -219,7 +219,7 @@ describe("ADR-0056 게이트", () => {
     // lottie-web 은 신년 화면의 기다림 그림 한 자리에만 쓴다(ADR-0077 2.14). 뽑기 소스는 가져오지 않는다.
     expect(names.filter((name) => animation.test(name))).toEqual(["lottie-web"]);
     const root = fileURLToPath(new URL("../../../", import.meta.url));
-    const sources = ["components/omikuji", "server/omikuji", "app/[locale]/omikuji"].flatMap((dir) =>
+    const sources = ["components/omikuji", "components/home", "content/omikuji", "server/omikuji", "app/[locale]/omikuji"].flatMap((dir) =>
       readdirSync(join(root, dir), { recursive: true, encoding: "utf8" })
         .filter((file) => /\.tsx?$/.test(file) && !file.includes("__tests__"))
         .map((file) => join(root, dir, file)),

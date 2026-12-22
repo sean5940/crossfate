@@ -1,6 +1,9 @@
-/** 신년 시험 진입점이 지어낸 입력에서 실제로 관찰하는지 본다. 화면은 아직 스텁이라 화면 내용은 보지 않는다. */
+/**
+ * 신년 시험 진입점이 지어낸 입력에서 실제로 관찰하는지 본다.
+ * 쪽·공유 그림·움직임 파일 이름은 대역으로 바꿔 화면이 채워져도 이 시험이 흔들리지 않는다. 화면 내용은 여기서 보지 않는다.
+ */
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { writeFileSync } from "node:fs";
+import { writeFile as writeFileCallback, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -37,6 +40,36 @@ vi.mock("@/server/newyear/view", async (original) => ({
   buildSharedNewyearView: () => shared.view,
 }));
 
+vi.mock("next/font/local", () => ({ default: () => ({ className: "", variable: "", style: {} }) }));
+vi.mock("@/components/newyear/newyear-og", () => ({ newyearOgElement: async () => createElement("div") }));
+vi.mock("@/server/newyear/motion", async (original) => ({
+  ...(await original<typeof import("@/server/newyear/motion")>()),
+  NEWYEAR_MOTION_FILE: "none-for-test.json",
+}));
+
+/** 받은 경로 값을 본문에 적는 쪽이다. 언어 판정은 실제 `pageContext` 가 한다. */
+const fakePage = vi.hoisted(() => async (name: string) => {
+  const { createElement: h } = await import("react");
+  const { pageContext } = await import("@/i18n/server");
+  type Props = { params: Promise<{ locale: string; token?: string; slug?: string }> };
+  return {
+    generateMetadata: () => ({
+      title: name,
+      robots: { index: false, follow: true },
+      openGraph: { images: ["/from-page.png"] },
+    }),
+    default: async ({ params }: Props) => {
+      await pageContext(params);
+      const { token, slug } = await params;
+      return h("main", null, [name, token ?? slug].filter(Boolean).join(":"));
+    },
+  };
+});
+vi.mock("@/app/[locale]/newyear/page", () => fakePage("input"));
+vi.mock("@/app/[locale]/newyear/me/page", () => fakePage("me"));
+vi.mock("@/app/[locale]/newyear/r/[token]/page", () => fakePage("shared"));
+vi.mock("@/app/[locale]/newyear/ddi/[slug]/page", () => fakePage("ddi"));
+
 vi.setConfig({ testTimeout: 60_000 });
 
 afterEach(() => {
@@ -46,18 +79,26 @@ afterEach(() => {
 
 describe("fetchNewyearPageForTest", () => {
   it("신년 쪽 넷을 신년 틀 안에 그리고 robots 를 싣는다", async () => {
-    for (const path of ["/newyear", "/newyear/me", "/newyear/r/811-goat", "/newyear/ddi/rabbit"]) {
+    const pages = [
+      ["/newyear", "input"],
+      ["/newyear/me", "me"],
+      ["/newyear/r/811-goat", "shared:811-goat"],
+      ["/newyear/ddi/rabbit", "ddi:rabbit"],
+    ] as const;
+    for (const [path, body] of pages) {
       const { status, html, headers } = await fetchNewyearPageForTest(path);
       expect(status, path).toBe(200);
       expect(headers.get("content-type")).toContain("text/html");
-      expect(html).toContain('data-kr-theme=""');
-      expect(html).toMatch(/<meta name="robots" content="noindex, (no)?follow"/);
+      expect(html).toContain("data-kr-theme");
+      expect(html).toContain(`<main>${body}</main>`);
+      expect(html).toContain('<meta name="robots" content="noindex, follow"');
     }
   });
 
-  it("공유 쪽의 og:image 는 이미지 라우트 주소다", async () => {
-    const { html } = await fetchNewyearPageForTest("/newyear/r/811-goat");
-    expect(html).toMatch(/<meta property="og:image" content="[^"]+\/newyear\/r\/811-goat\/opengraph-image"/);
+  it("og:image 는 이미지 라우트가 옆에 있으면 그 주소가 쪽이 정한 주소를 이긴다", async () => {
+    const images = (html: string) => [...html.matchAll(/<meta property="og:image" content="([^"]+)"/g)].map((m) => new URL(m[1] ?? "").pathname);
+    expect(images((await fetchNewyearPageForTest("/newyear/r/811-goat")).html)).toEqual(["/newyear/r/811-goat/opengraph-image"]);
+    expect(images((await fetchNewyearPageForTest("/newyear/ddi/rabbit")).html)).toEqual(["/from-page.png"]);
   });
 
   it("모르는 경로와 꺼진 언어는 404 이고 켜면 영어 쪽이 나온다", async () => {
@@ -100,6 +141,20 @@ describe("newyearServerWritesForTest", () => {
     }
   });
 
+  it("콜백 쓰기도 세고 깊은 객체의 값도 로그에 남긴다", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "newyear-writes-"));
+    try {
+      const seen = await newyearServerWritesForTest(async () => {
+        await new Promise((resolve) => writeFileCallback(join(dir, "c"), "c", resolve));
+        console.error({ a: { b: { c: { d: { year: 1990 } } } } });
+      });
+      expect(seen.storeWrites).toBe(1);
+      expect(seen.logLines.join()).toContain("1990");
+    } finally {
+      await rm(dir, { recursive: true });
+    }
+  });
+
   it("run 이 던져도 바꾼 함수를 되돌린다", async () => {
     const warn = console.warn;
     await expect(newyearServerWritesForTest(() => Promise.reject(new Error("끊김")))).rejects.toThrow("끊김");
@@ -127,8 +182,8 @@ describe("공유 이미지", () => {
 
 describe("쪽 요소", () => {
   it("비동기 쪽 둘을 풀어서 준다", async () => {
-    expect((await renderNewyearDdiPageForTest("ko", "rabbit")).element).toEqual(createElement("main"));
-    expect((await renderNewyearSharedPageForTest("ko", "811-goat")).element).toEqual(createElement("main"));
+    expect((await renderNewyearDdiPageForTest("ko", "rabbit")).element).toEqual(createElement("main", null, "ddi:rabbit"));
+    expect((await renderNewyearSharedPageForTest("ko", "811-goat")).element).toEqual(createElement("main", null, "shared:811-goat"));
   });
 });
 

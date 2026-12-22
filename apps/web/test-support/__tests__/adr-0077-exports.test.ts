@@ -12,7 +12,12 @@ import type { ReactElement } from "react";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 import { submitNewyearInput } from "@/app/[locale]/newyear/actions";
-import { pickShareMethod, type NewyearShareMethod } from "@/components/newyear/NewyearShareActions";
+import { LottieWait } from "@/components/newyear/LottieWait";
+import { NewyearForm } from "@/components/newyear/NewyearForm";
+import { NewyearMyResult } from "@/components/newyear/NewyearMyResult";
+import { NewyearResultSheet } from "@/components/newyear/NewyearResultSheet";
+import { NewyearShareActions, pickShareMethod, type NewyearShareMethod } from "@/components/newyear/NewyearShareActions";
+import { newyearOgElement } from "@/components/newyear/newyear-og";
 import { listNewyearTextsEn } from "@/content/newyear/readings.en";
 import { ANALYTICS_EVENT_PARAMS, ANALYTICS_EVENT_PARAM_VALUES, sanitizeEventParams } from "@/lib/analytics/events";
 import { KR_COLORS, KR_THEMES, krThemeCss } from "@/lib/newyear/kr-tokens";
@@ -30,10 +35,30 @@ import {
   targetYearStage,
   type DdiSlug,
 } from "@/server/newyear/constants";
-import { yearOnlyBirth, type NewyearFormInput } from "@/server/newyear/input";
-import { KIT_ASSETS, kitAssetOfBranch, type KitAsset } from "@/server/newyear/kit";
+import { validateNewyearInput, yearOnlyBirth, type NewyearFieldErrors, type NewyearFormInput } from "@/server/newyear/input";
+import {
+  KIT_ASSETS,
+  kitAltKey,
+  kitAssetOfBranch,
+  kitFileName,
+  kitImageSrc,
+  kitOgDataUri,
+  type KitAsset,
+  type KitSize,
+  type KitSlotRole,
+} from "@/server/newyear/kit";
 import { NEWYEAR_MOTION_BUDGET, SEAL_STAMP_ATTR } from "@/server/newyear/motion";
-import { newyearTexts, type NewyearLocale } from "@/server/newyear/texts";
+import { birthPagePath, newyearDdiPagePath, newyearInputPath, newyearMyResultPath } from "@/server/newyear/paths";
+import {
+  newyearOgImageUrl,
+  newyearSharePath,
+  newyearShareTitle,
+  newyearShareUrl,
+  parseShareToken,
+  shareTokenOf,
+  type ShareToken,
+} from "@/server/newyear/share";
+import { newyearTexts, oneLineSummary, type NewyearLocale, type NewyearTexts } from "@/server/newyear/texts";
 import {
   buildNewyearView,
   buildSharedNewyearView,
@@ -223,6 +248,42 @@ describe("시그니처", () => {
     >();
     expectTypeOf(kitAssetOfBranch).toEqualTypeOf<(branch: number) => KitAsset>();
     expectTypeOf(pickShareMethod).toEqualTypeOf<(kakaoStatus: KakaoShareStatus, hasWebShare: boolean) => NewyearShareMethod>();
+  });
+
+  it("입력·글·그림·주소·공유 함수가 6절의 타입을 갖는다", () => {
+    expectTypeOf(validateNewyearInput).toEqualTypeOf<(input: NewyearFormInput) => NewyearFieldErrors>();
+    expectTypeOf(newyearTexts).toEqualTypeOf<(locale: NewyearLocale) => NewyearTexts>();
+    expectTypeOf(oneLineSummary).toEqualTypeOf<(text: string, max: number) => string>();
+    expectTypeOf(kitFileName).toEqualTypeOf<(asset: KitAsset, size: KitSize | "og") => string>();
+    expectTypeOf(kitImageSrc).toEqualTypeOf<(asset: KitAsset, size: KitSize) => string>();
+    expectTypeOf(kitOgDataUri).toEqualTypeOf<(asset: Exclude<KitAsset, "book-tojeong">) => Promise<string>>();
+    expectTypeOf(kitAltKey).toEqualTypeOf<(role: KitSlotRole, asset: KitAsset) => string>();
+    for (const path of [newyearInputPath, newyearMyResultPath, birthPagePath]) {
+      expectTypeOf(path).toEqualTypeOf<(locale: NewyearLocale) => string>();
+    }
+    expectTypeOf(newyearDdiPagePath).toEqualTypeOf<(locale: NewyearLocale, slug: DdiSlug) => string>();
+    expectTypeOf(shareTokenOf).toEqualTypeOf<(guaKey: string | null, branch: number) => string>();
+    expectTypeOf(parseShareToken).toEqualTypeOf<(token: string) => ShareToken | null>();
+    for (const url of [newyearSharePath, newyearShareUrl, newyearOgImageUrl, newyearShareTitle]) {
+      expectTypeOf(url).toEqualTypeOf<(locale: NewyearLocale, value: string) => string>();
+    }
+  });
+
+  it("부품이 6절의 props 를 받는다", () => {
+    type Submit = typeof submitNewyearInput;
+    expectTypeOf(NewyearForm).parameter(0).toEqualTypeOf<{ locale: NewyearLocale; submit: Submit }>();
+    expectTypeOf(NewyearMyResult).parameter(0).toEqualTypeOf<{ locale: NewyearLocale; kakaoKey: string | null; submit: Submit }>();
+    expectTypeOf(NewyearResultSheet).parameter(0).toEqualTypeOf<{ view: NewyearView; kakaoKey: string | null; shared: boolean }>();
+    expectTypeOf(NewyearShareActions).parameter(0).toEqualTypeOf<{
+      locale: NewyearLocale;
+      kind: "tojeong" | "ddi";
+      shareUrl: string;
+      title: string;
+      imageUrl: string;
+      kakaoKey: string | null;
+    }>();
+    expectTypeOf(LottieWait).parameter(0).toEqualTypeOf<{ startAfterMs?: number }>();
+    expectTypeOf(newyearOgElement).returns.toEqualTypeOf<Promise<ReactElement>>();
   });
 
   it("카카오 도우미와 시험 진입점이 약속한 타입을 갖는다", () => {

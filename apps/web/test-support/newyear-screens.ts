@@ -15,13 +15,13 @@ import fs from "node:fs";
 import fsPromises from "node:fs/promises";
 import { createRequire, syncBuiltinESMExports } from "node:module";
 import { join } from "node:path";
-import { format } from "node:util";
+import { formatWithOptions } from "node:util";
 import { gzipSync } from "node:zlib";
 
 import type { Metadata } from "next";
 import { createElement, Fragment, useEffect, type ReactElement, type ReactNode } from "react";
 import { renderToReadableStream, renderToStaticMarkup } from "react-dom/server";
-import { vi } from "vitest";
+import { onTestFinished, vi } from "vitest";
 
 import { submitNewyearInput } from "@/app/[locale]/newyear/actions";
 import type { LottieWaitState } from "@/components/newyear/LottieWait";
@@ -110,7 +110,7 @@ function urlsOf(value: unknown): string[] {
 
 /**
  * 쪽이 정한 메타데이터 가운데 시험이 보는 것만 `<head>` 로 그린다. Next 가 만드는 head 전체가 아니다.
- * 이미지 라우트가 옆에 있는 쪽은 Next 처럼 `og:image` 를 그 라우트 주소로 채운다.
+ * 이미지 라우트가 옆에 있는 쪽은 Next 처럼 `og:image` 가 늘 그 라우트 주소다. 쪽이 `openGraph.images` 를 정해도 밀린다.
  */
 function headMarkup(metadata: Metadata, ogImagePath: string | null): string {
   const base = metadata.metadataBase ?? new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000");
@@ -118,8 +118,7 @@ function headMarkup(metadata: Metadata, ogImagePath: string | null): string {
   const meta = (key: "name" | "property", name: string, content: string | null | undefined) =>
     content ? [createElement("meta", { key: `${name}:${content}`, [key]: name, content })] : [];
   const title = titleText(metadata.title);
-  const images = urlsOf(metadata.openGraph?.images);
-  if (images.length === 0 && ogImagePath !== null) images.push(ogImagePath);
+  const images = ogImagePath === null ? urlsOf(metadata.openGraph?.images) : [ogImagePath];
   const languages = Object.entries(metadata.alternates?.languages ?? {});
   const nodes: ReactNode[] = [
     ...(title === null ? [] : [createElement("title", { key: "title" }, title)]),
@@ -151,7 +150,8 @@ function controlResponse(error: unknown): { status: number; html: string; header
 /**
  * 공개 경로의 첫 응답이다. 스크립트를 돌리지 않은 서버 HTML 이라 `javascript` 를 주지 않아도 결과가 같다.
  * 쪽 본문과 그 쪽의 메타데이터, 신년 틀(`newyear/layout.tsx`)까지만 그린다. 뿌리 틀(`app/[locale]/layout.tsx`)의
- * 머리·바닥·글꼴 link 와 `public/_headers` 의 응답 헤더는 들어 있지 않다.
+ * 머리·바닥·글꼴 link 와 `public/_headers` 의 응답 헤더, 번들러가 넣는 청크 script 는 들어 있지 않다.
+ * 그래서 부품이 재생기를 정적으로 import 했는지는 이 HTML 로 알 수 없다. 빌드 산출물이나 소스로 본다.
  * 모르는 경로와 꺼진 언어는 404 다. 쪽이 던진 다른 오류는 그대로 던진다.
  */
 export async function fetchNewyearPageForTest(
@@ -203,10 +203,13 @@ const WRITE_SQL = /\b(insert|update|delete|replace|create|alter|drop)\b/i;
 const SYNC_WRITES = ["writeFileSync", "appendFileSync"] as const;
 const ASYNC_WRITES = ["writeFile", "appendFile"] as const;
 const CONSOLE_METHODS = ["log", "info", "warn", "error", "debug"] as const;
+/** 깊은 객체·긴 배열·긴 글도 줄이지 않는다. 줄이면 로그에 남은 생년월일을 놓친다. */
+const FULL_LOG = { depth: null, maxArrayLength: null, maxStringLength: null } as const;
 
 /**
  * `run` 이 도는 동안의 저장소 쓰기 수와 console 출력이다.
- * D1 은 쓰기 SQL 을 `prepare` 한 횟수를 센다. 파일은 `node:fs`·`node:fs/promises` 의 쓰기 함수 호출을 센다.
+ * D1 은 쓰기 SQL 을 `prepare` 하거나 `exec` 한 횟수를 센다. 파일은 `node:fs`(동기·콜백·스트림)와
+ * `node:fs/promises` 의 쓰기 함수 호출을 센다. `open()` 으로 얻은 파일 핸들의 쓰기는 세지 않는다.
  * 0 인지 가리는 값이라 다른 파일 쓰기가 섞이면 더 크게 나온다. `run` 이 던지면 되돌린 뒤 그대로 던진다.
  */
 export async function newyearServerWritesForTest(
@@ -241,15 +244,18 @@ export async function newyearServerWritesForTest(
   const db = d1Binding();
   try {
     if (db !== null) {
-      wrap(db, "prepare", ([sql]) => {
-        if (WRITE_SQL.test(String(sql))) count();
-      });
+      for (const name of ["prepare", "exec"]) {
+        if (typeof Reflect.get(db, name) !== "function") continue;
+        wrap(db, name, ([sql]) => {
+          if (WRITE_SQL.test(String(sql))) count();
+        });
+      }
     }
-    for (const name of SYNC_WRITES) wrap(fs, name, count);
+    for (const name of [...SYNC_WRITES, ...ASYNC_WRITES, "createWriteStream"]) wrap(fs, name, count);
     for (const name of ASYNC_WRITES) wrap(fsPromises, name, count);
     // `import { writeFile } from "node:fs/promises"` 로 받은 이름도 바뀐 함수를 보게 한다.
     syncBuiltinESMExports();
-    for (const name of CONSOLE_METHODS) wrap(console, name, (args) => logLines.push(format(...args)), false);
+    for (const name of CONSOLE_METHODS) wrap(console, name, (args) => logLines.push(formatWithOptions(FULL_LOG, ...args)), false);
     await run();
   } finally {
     for (const restore of restores.reverse()) restore();
@@ -373,17 +379,48 @@ function override(target: object, name: string, descriptor: PropertyDescriptor):
   };
 }
 
+/** 지금 바꿔 둔 전역을 되돌리는 함수다. 한 번에 한 화면의 전역만 바꾼다. */
+let restoreScreen: () => void = () => undefined;
+
 /**
- * 내 결과 화면이다. 부르는 때에 세션 저장소와 `navigator.onLine` 을 바꾸고 화면이 떨어질 때 되돌린다.
- * 그래서 받은 요소를 바로 그리고 끝나면 떼어 낸다. `submit` 을 주지 않으면 실제 액션을 부른다.
+ * 앞 화면이 바꾼 전역을 먼저 되돌리고 `apply` 로 새로 바꾼다. 화면이 떨어지거나 시험이 끝나면 되돌린다.
+ * 그래서 요소를 그리지 않았거나 떼기 전에 다시 불러도 원래 값이 남는다. 되돌리기는 한 번만 한다.
  */
-export function renderNewyearMyResultForTest(input: {
+function screenWithGlobals(apply: () => { restore: () => void; screen: ReactElement }): ReactElement {
+  restoreScreen();
+  const { restore, screen } = apply();
+  let restored = false;
+  const once = () => {
+    if (restored) return;
+    restored = true;
+    restore();
+  };
+  restoreScreen = once;
+  try {
+    onTestFinished(once);
+  } catch {
+    // 시험 밖(`beforeAll` 등)에서 부르면 등록할 시험이 없다. 화면이 떨어질 때 되돌린다.
+  }
+  return createElement(RestoreOnUnmount, { restore: once }, screen);
+}
+
+interface MyResultInput {
   locale: NewyearLocale;
   stored: NewyearFormInput | null;
   submit?: SubmitNewyear;
   online?: boolean;
-}): { element: ReactElement } {
-  const before = window.sessionStorage.getItem(NEWYEAR_INPUT_STORAGE_KEY);
+}
+
+/**
+ * 내 결과 화면이다. 부르는 때에 세션 저장소와 `navigator.onLine` 을 바꾸고 화면이 떨어지거나 시험이 끝나면 되돌린다.
+ * 다음 화면을 만들면 앞 화면의 전역은 그때 돌아가므로 한 번에 하나만 그린다. `submit` 을 주지 않으면 실제 액션을 부른다.
+ */
+export function renderNewyearMyResultForTest(input: MyResultInput): { element: ReactElement } {
+  return { element: screenWithGlobals(() => applyMyResult(input)) };
+}
+
+function applyMyResult(input: MyResultInput): { restore: () => void; screen: ReactElement } {
+  const before =window.sessionStorage.getItem(NEWYEAR_INPUT_STORAGE_KEY);
   if (input.stored === null) window.sessionStorage.removeItem(NEWYEAR_INPUT_STORAGE_KEY);
   else window.sessionStorage.setItem(NEWYEAR_INPUT_STORAGE_KEY, JSON.stringify(input.stored));
   const { online } = input;
@@ -398,7 +435,7 @@ export function renderNewyearMyResultForTest(input: {
     kakaoKey: null,
     submit: input.submit ?? submitNewyearInput,
   });
-  return { element: createElement(RestoreOnUnmount, { restore }, screen) };
+  return { restore, screen };
 }
 
 /** 띠 공개 쪽을 jsdom 에 그릴 요소다. 비동기 서버 부품이라 먼저 풀어서 준다. 모르는 slug 면 쪽이 던진 404 를 그대로 던진다. */
@@ -429,6 +466,10 @@ function fakePlayer() {
     play: () => undefined,
     pause: () => undefined,
     stop: () => undefined,
+    goToAndStop: () => undefined,
+    goToAndPlay: () => undefined,
+    setSpeed: () => undefined,
+    resize: () => undefined,
     destroy: () => undefined,
   });
   return { default: { loadAnimation }, loadAnimation };
@@ -437,18 +478,26 @@ function fakePlayer() {
 /**
  * 결과를 기다리는 상태의 내 결과 화면이다. `resolveAfterMs` 를 주지 않으면 결과가 오지 않아 기다리는 상태가 이어진다.
  * `playerImports` 는 재생기 모듈을 받은 횟수다. 한 번 받은 모듈은 브라우저처럼 다시 받지 않는다.
- * 움직임 JSON 요청은 빈 애니메이션으로 답한다. 바꾼 전역은 화면이 떨어질 때 되돌린다.
+ * 부르는 때부터 `import()` 로 받은 것만 센다. 부품이 재생기를 정적으로 import 하면 이미 받은 뒤라 0 으로 남는다.
+ * 움직임 JSON 요청은 빈 애니메이션으로 답한다. 바꾼 전역은 화면이 떨어지거나 시험이 끝나면 되돌린다.
  */
-export function renderNewyearLoadingForTest(input: {
+export function renderNewyearLoadingForTest(input: LoadingInput): { element: ReactElement; playerImports: () => number } {
+  let imports = 0;
+  const element = screenWithGlobals(() => applyLoading(input, () => (imports += 1)));
+  return { element, playerImports: () => imports };
+}
+
+interface LoadingInput {
   locale: NewyearLocale;
   reducedMotion?: boolean;
   player?: "ok" | "fail" | "hang";
   resolveAfterMs?: number;
-}): { element: ReactElement; playerImports: () => number } {
-  let imports = 0;
+}
+
+function applyLoading(input: LoadingInput, onPlayerImport: () => void): { restore: () => void; screen: ReactElement } {
   const player = input.player ?? "ok";
   vi.doMock("lottie-web/build/player/lottie_light", () => {
-    imports += 1;
+    onPlayerImport();
     if (player === "fail") throw new Error("재생기를 받지 못했다(시험)");
     if (player === "hang") return new Promise<never>(() => undefined);
     return fakePlayer();
@@ -483,13 +532,14 @@ export function renderNewyearLoadingForTest(input: {
       if (resolveAfterMs === undefined) return;
       setTimeout(() => submitNewyearInput(locale, value).then(resolve, reject), resolveAfterMs);
     });
-  const { element: screen } = renderNewyearMyResultForTest({ locale: input.locale, stored: LOADING_INPUT, submit, online: true });
+  const { restore: restoreMyResult, screen } = applyMyResult({ locale: input.locale, stored: LOADING_INPUT, submit, online: true });
   const restore = () => {
+    restoreMyResult();
     restoreMedia();
     restoreFetch();
     vi.doUnmock("lottie-web/build/player/lottie_light");
   };
-  return { element: createElement(RestoreOnUnmount, { restore }, screen), playerImports: () => imports };
+  return { restore, screen };
 }
 
 // ---------------------------------------------------------------- HTML 읽기

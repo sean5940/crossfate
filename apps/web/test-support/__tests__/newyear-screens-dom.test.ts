@@ -12,6 +12,9 @@ import {
 } from "@/test-support/newyear-screens";
 import type { NewyearView } from "@/server/newyear/view";
 
+// 진입점만 본다. 화면이 채워져도 이 시험이 흔들리지 않게 빈 부품으로 바꾼다.
+vi.mock("@/components/newyear/NewyearMyResult", () => ({ NewyearMyResult: () => null }));
+
 afterEach(cleanup);
 
 /** 기다리는 그림 부품이 쓸 지정자와 같다. */
@@ -33,6 +36,31 @@ describe("renderNewyearMyResultForTest", () => {
   it("저장된 입력이 없는 상태를 만든다", () => {
     render(renderNewyearMyResultForTest({ locale: "ko", stored: null }).element);
     expect(window.sessionStorage.getItem(NEWYEAR_INPUT_STORAGE_KEY)).toBeNull();
+  });
+
+  it("떼기 전에 다시 그려도 맨 처음 값으로 돌아간다", () => {
+    const media = window.matchMedia;
+    const first = render(renderNewyearLoadingForTest({ locale: "ko", reducedMotion: true }).element);
+    const second = render(renderNewyearMyResultForTest({ locale: "ko", stored: null, online: false }).element);
+    expect(window.matchMedia).toBe(media);
+    first.unmount();
+    expect(navigator.onLine).toBe(false);
+    second.unmount();
+    expect(navigator.onLine).toBe(true);
+  });
+
+  describe("요소를 그리지 않은 시험이 끝나면", () => {
+    const originalFetch = globalThis.fetch;
+
+    it("전역을 바꾼 채로 끝낸다", () => {
+      renderNewyearLoadingForTest({ locale: "ko" });
+      expect(globalThis.fetch).not.toBe(originalFetch);
+    });
+
+    it("다음 시험은 원래 전역을 본다", () => {
+      expect(globalThis.fetch).toBe(originalFetch);
+      expect(window.sessionStorage.getItem(NEWYEAR_INPUT_STORAGE_KEY)).toBeNull();
+    });
   });
 });
 

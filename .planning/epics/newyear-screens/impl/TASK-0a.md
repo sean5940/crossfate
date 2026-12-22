@@ -54,6 +54,8 @@ ADR 과 다르게 간 결정:
 
 - `fetchNewyearPageForTest` 는 쪽과 신년 틀과 쪽 메타데이터만 그린다. 뿌리 틀과 `_headers` 는 담지 않는다.
 - `fetchNewyear…`·OG·용량 진입점은 node 환경에서만 돈다.
+- 재생기를 정적으로 import 했는지는 첫 응답 HTML 과 `playerImports` 로 알 수 없다. 소스나 빌드 산출물로 본다.
+- 전역을 바꾸는 화면 진입점은 한 번에 한 화면만 그린다. 다음 화면을 만들면 앞 화면의 전역이 돌아간다.
 
 ## 6. 자가검증 기록
 
