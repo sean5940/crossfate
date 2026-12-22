@@ -1,0 +1,199 @@
+<!-- template: design-doc/v1.0 -->
+---
+doc-type: design-doc
+template-version: design-doc/v1.0
+created: 2026-12-22
+last-reviewed: 2026-12-22
+status: active
+project: crossfate
+stack: null
+epic-key: manse-daily-taekil
+input-docs:
+  - epics/manse-daily-taekil/approvals/DESIGN-manse-daily-taekil@15501b21ed5205aa697eb80b06cb9ecab395df7d.md
+  - epics/manse-daily-taekil/approvals/PRD-manse-daily-taekil@6dcef134bc19d44aa40a0769c10dab457e892981.md
+related: []
+supersedes: null
+superseded-by: null
+---
+
+# manse-daily-taekil 승인된 상류 입력
+
+S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일에서 만든 스냅샷이다. 사람과 모델 세션은 이 파일을 고치지 않고 S4a 승인이 커밋한다. 정본은 Product 의 승인 기록이고 이 파일은 그 목록을 Source 에 옮긴 것이다.
+
+## 1. 승인
+
+| 단계 | 승인 ID | 승인 blob | 승인 기록 |
+|---|---|---|---|
+| S2 | PRD-manse-daily-taekil | 6dcef134bc19d44aa40a0769c10dab457e892981 | epics/manse-daily-taekil/approvals/PRD-manse-daily-taekil@6dcef134bc19d44aa40a0769c10dab457e892981.md |
+| S3 | DESIGN-manse-daily-taekil | 15501b21ed5205aa697eb80b06cb9ecab395df7d | epics/manse-daily-taekil/approvals/DESIGN-manse-daily-taekil@15501b21ed5205aa697eb80b06cb9ecab395df7d.md |
+
+## 2. S2 대상 파일
+
+| Product 경로 | blob |
+|---|---|
+| epics/manse-daily-taekil/prd.md | 6dcef134bc19d44aa40a0769c10dab457e892981 |
+
+## 3. S3 대상 파일
+
+| Product 경로 | blob |
+|---|---|
+| DESIGN.md | f7cd583b0df4054909706bbf8a14daa872ccbafd |
+| decisions/adr/0071-manse-iljin-taekil-engines.md | 51eb644eafb8c2e68920755a51eaba8784716db1 |
+| epics/manse-daily-taekil/analytics-spec.md | d5047b4a2e11e4718654234ffe9b688e5877e97a |
+| epics/manse-daily-taekil/criteria.json | f46682022b64abbfff3a5980895d106403ecd0fd |
+| epics/manse-daily-taekil/release.json | dcf6d7ce22a79b428a495f9fb789bfd228ab9a2d |
+| epics/manse-daily-taekil/test-plan.md | dc701e176a83341942bcd2b0d59fea6f4d3ffe7c |
+
+## 4. UX 요지
+
+승인된 S3 묶음의 화면 명세·UX Key 레지스트리·UXDR·프로젝트 DESIGN.md 에서 원문을 옮긴 사본이다. S4b 워커는 Product 를 읽지 못하므로 UI 배치와 요소를 이 절과 대조하고 화면 batch 는 DESIGN.md 사본을 프로젝트 DESIGN.md 로 쓴다. 정본은 출처 파일이고 인용 줄(`> `)은 원문 그대로다. 발췌 하나는 30줄에서 자른다.
+
+S3 승인 묶음에 이 에픽의 화면 명세가 없다.
+
+### 4.1 프로젝트 DESIGN.md
+
+- 출처: `DESIGN.md` (승인 blob `f7cd583b0df4054909706bbf8a14daa872ccbafd`)
+
+원문:
+
+> # crossfate DESIGN.md v4
+>
+> ## Overview
+>
+> Material Design 3 의 틀(역할 색·톤 면·높이 0~5·폭 세 단계 내비게이션)을 쓰되 씨앗 색을 교차운세의 연지 장미색(#b4475f)으로 두어 「신사 앞 나무 판에 붙은 연지색 부적」 같은 인상을 낸다. 기본 Google 앱처럼 보이지 않게 하는 장치는 셋이다. 제목은 고운바탕 세리프, 나무 색 판(plaque)과 밤 띠(night band)가 화면마다 한 번 나오고, 오미쿠지 장면은 시제품 색 그대로 둔다.
+>
+> - 대상은 휴대폰 웹(폭 390)과 데스크톱 웹(폭 1280)이다. 네이티브 앱이 아니다.
+> - 오미쿠지 상자·흔들기·뽑기 장면(references/omikuji3d-proto-v2)은 고정 입력이다. 장면 안 색(scene-*)은 이 체계가 바꾸지 않는다.
+>
+> ## 색 역할
+>
+> 씨앗 #b4475f 에서 M3 톤 팔레트를 만들고 톤 40 근처를 주 색으로 잡았다. 대비는 WCAG 2 상대 휘도로 손으로 계산한 값이다(본문 4.5:1, 큰 글자·경계·포커스 3:1 이상).
+>
+> | 이름 | hex | 역할 | 짝 | 대비 |
+> |---|---|---|---|---|
+> | background | #fff8f8 | 바탕 | on-surface #22191b | 16.4:1 |
+> | surface-container-lowest | #ffffff | 올린 면(카드 안, 입력칸) | on-surface #22191b | 17.2:1 |
+> | surface-container-highest | #e9dfe0 | 채운 카드·게이지 트랙 | on-surface-variant #524346 | 7.2:1 |
+> | on-surface-variant | #524346 | 보조 전경 | background #fff8f8 | 8.9:1 |
+> | primary | #9a3a52 | 주 행동(채운 버튼, 게이지 채움, 선택 표시) | on-primary #ffffff / background | 6.8:1 / 6.5:1 |
+> | outline | #857377 | 경계(입력칸·외곽 버튼·칩) | background / surface-container-highest | 4.3:1 / 3.4:1 |
+> | outline-variant | #d7c1c5 | 장식 구분선(정보 경계 아님) | — | 대비 요구 없음 |
+> | primary-container | #ffd9de | 강조 면(뽑기 입구 카드) | on-primary-container #3f0016 | 13.3:1 |
+> | secondary | #7a4b32 | 나무 판, 보조 강조 | on-secondary #ffffff / background | 7.3:1 / 7.0:1 |
+> | secondary-container | #f6dccd | 내비 선택 표시, 톤 버튼 | on-secondary-container #2e150a | 13 이상 |
+> | tertiary | #366aa8 | 체계 대조 「같음」 표시 | background | 5.3:1 |
+> | error | #ba1a1a | 오류 글자·테두리 | background | 6.2:1 |
+> | inverse-surface | #33202b | 밤 띠 바탕 | inverse-on-surface #fbf7f2 / inverse-muted #d9c6cf | 14 이상 / 9 이상 |
+> | shadow | #33202b | 그림자 색(rgba 로 옅게) | — | — |
+>
+> 나무 판의 모서리 선은 secondary-edge #5b3522, 밝은 결은 secondary-light #a06a48 이다. 오류 면은 error-container #ffdad6 위 on-error-container #410002(12 이상)다. 모달 뒤 가림막은 scrim #000000 을 32% 로 쓴다.
+>
+> ### 다크 쌍
+>
+> 다크는 라이트를 뒤집지 않고 따로 잡았다. 시스템 설정을 따른다.
+>
+> | 이름 | hex | 짝 | 대비 |
+> |---|---|---|---|
+> | dark-background | #1a1113 | dark-on-surface #f0dee0 | 14.3:1 |
+> | dark-surface-container | #271d1f | dark-on-surface #f0dee0 | 12 이상 |
+> | dark-surface-container-high | #322729 | dark-on-surface-variant #d7c1c5 | 8.5:1 |
+> | dark-outline | #9f8c90 | dark-background | 5.8:1 |
+> | dark-outline-variant | #524346 | 장식 구분선 | — |
+> | dark-primary | #ffb1c0 | dark-on-primary #5e1128 / dark-background | 8.0:1 / 10.9:1 |
+> | dark-primary-container | #7c2a3f | dark-on-surface #f0dee0 | 7 이상 |
+> | dark-error | #ffb4ab | dark-background | 10 이상 |
+>
+> ### 고정 장면 색
+>
+> scene-ink #2e2530, scene-paper #fbf7f2, scene-soft #f5eee8, scene-line #ece2da, scene-border #958690, scene-muted #6e6169, scene-lilac #ebe4f7, scene-peach #fce6dc. 오미쿠지 장면과 종이 결과지(slip) 안에서만 쓴다. 장면 코드를 고치지 않으므로 값도 바꾸지 않는다.
+>
+> ## 서체
+>
+> | 역할 | 가족 | M3 단계 | 라이선스 |
+> |---|---|---|---|
+> | 제목(display·headline) | Gowun Batang 700 | display-medium 40/50, headline-medium 28/36 | OFL, Google Fonts |
+> | 본문·라벨(title·body·label) | Noto Sans KR 400·500·700 | title-large 22/30 ~ label-medium 13/18 | OFL, Google Fonts |
+> | 시조 한 곳 | Nanum Brush Script 400 | sijo 24/34 | OFL, Google Fonts |
+>
+> - M3 의 Roboto 를 쓰지 않는다. 한글 본문은 Noto Sans KR, 제목은 세리프로 크기 대비를 둔다(제목 28 대 본문 16).
+> - 숫자 열은 `tabular-nums`. 자간은 0. 아이콘은 Material Symbols Rounded(Apache 2.0) 한 세트, 굵기 400, 크기 24.
+>
+> ## 말투
+>
+> - 주 사용자: 20~30대 휴대폰 방문자. 가볍게 재미로 본다.
+> - 말투: 해요체, 문장은 짧게. 버튼은 「동사 + 명사」 로 무엇이 일어나는지 말한다.
+> - 예시: 주 버튼 「흔들기 시작」, 빈 화면 「오늘 남은 뽑기 0번」, 오류 「뽑기를 받지 못했어요. 남은 횟수는 그대로예요.」
+> - 쓰지 않을 말: 「확인」 단독 버튼, 「Submit」, 겁주는 운명 단정(「반드시」·「피할 수 없는」), 결제·가격 문구(첫 화면).
+> - 근거: 교차운세가 지금까지 쓴 해요체와 R-01 의 짧은 행동 문구 결(문구는 옮기지 않았다).
+>
+> ## 단계 토큰
+>
+> - 글자: 위 서체 표 9단계만 쓴다.
+> - 여백: 4·8·12·16·24·32·40·56. 화면 가장자리 여백 compact 16, medium 24, expanded 24.
+> - 모양(M3 shape): extra-small 4(입력칸·종이), small 8(칩·나무 판), medium 12, large 16(카드), extra-large 28(장면 틀·밤 띠·시트), full(버튼·내비 표시).
+> - 높이(elevation): level0~5. 그림자는 shadow #33202b 를 rgba 로 옅게 두 겹(직사광 + 주변광), 빛은 위 왼쪽에서 온다. 톤 면(surface-container-*)이 높이를 먼저 말하고 그림자는 level1 이상에서만 보탠다.
+> - 아이콘 24, 내비 아이콘 24, 컨트롤 높이 버튼 48·주 버튼 56·입력칸 56, 터치 대상 48 이상.
+>
+> ## 높이와 겹침
+>
+> 운영자가 「입체적으로」 를 요청했다(2026-12-21). M3 높이로 옮긴다.
+>
+> - 바탕 background(level0) → 카드 surface-container-low + level1 → 주 행동 카드·장면 틀 level2 → 떠 있는 버튼·시트 level3.
+> - 한 화면에 겹침 하나: 첫 화면은 밤 띠 아래쪽 32px 에 진입 카드 묶음이 겹쳐 올라온다. 뽑기 화면은 장면 틀이 나무 판에 겹친다. 결과 화면은 종이 결과지가 나무 판 위에 놓인다.
+> - 질감은 나무 판 하나(secondary·secondary-light 결 두 줄)만 둔다.
+>
+> ## Layout
+>
+> M3 창 크기 단계로 나눈다.
+>
+> | 단계 | 폭 | 내비게이션 | 본문 |
+> |---|---|---|---|
+> | compact | 600 미만 | 아래 내비게이션 막대(80, 다섯 곳) | 한 단, 여백 16 |
+> | medium | 600~839 | 왼쪽 내비게이션 레일(80) | 한 단, 최대 폭 640 |
+> | expanded | 840 이상 | 왼쪽 내비게이션 서랍(280, 펼침) | 1099 까지 한 단, 1100 이상 두 단. 본문 최대 폭 960, 서랍 오른쪽 24 에서 시작 |
+>
+> - 내비게이션 다섯 곳: 처음으로(/), 내 운세(/birth), 오늘의 뽑기(/omikuji), 해설 글(/guides), 유형(/type). 모두 이미 있는 링크다.
+> - 폭 1280: 서랍 280 + 본문 960(가운데가 아니라 서랍 오른쪽 기준선에 왼쪽 맞춤), 남는 오른쪽 면은 바탕.
+> - 위 앱 막대(64)의 왼쪽 기준선과 본문 왼쪽 기준선을 맞춘다.
+> - 첫 화면 진입 카드 셋은 compact 390x844 에서 아래 내비 막대 위(844-80) 안에 들어온다.
+>
+> ## Components
+>
+> - 채운 버튼(button-filled): 한 화면에 하나. 주 행동만.
+> - 톤 버튼·외곽 버튼: 보조 행동.
+> - 카드: elevated(진입 카드), filled(정보 묶음), outlined(목록). 카드 안에 카드를 넣지 않는다.
+> - 나무 판(plaque): 화면 머리 제목을 받치는 판. 화면마다 하나.
+> - 밤 띠(night band): 첫 화면 머리와 뽑기 안내에만.
+> - 장면 틀(scene-frame): 오미쿠지 캔버스를 둘러싼 틀. compact 342×300(캔버스 260×270), expanded 520×420(캔버스 360×374).
+> - 게이지: 트랙 surface-container-highest, 채움 primary, 높이 12. 글자 진행률을 함께 보인다.
+> - 종이 결과지(slip): scene-paper 위 scene-ink 글자, 모서리 16, level3 으로 나무 판 위에 떠 놓인다. 등급 이름·그림·시조·여덟 항목.
+> - 내비게이션 막대·레일·서랍: 선택 표시는 secondary-container 알약, 아이콘 + 라벨을 늘 함께.
+>
+> ## 기본값 반증
+>
+> | 항목 | 기본값인가 | 바꾼 것 |
+> |---|---|---|
+> | M3 씨앗 색 | 기본 보라 #6750a4 면 기본 Google 앱이다 | 교차운세의 연지 장미 #b4475f 를 씨앗으로 두었다 |
+> | 주 색 | 형제 프로젝트(#6a2a8a·#0a6b57·#0b6e4f·#f0be00·#2347a8)와 견줬다 | 장미 #9a3a52 는 보라·청록·노랑·파랑과 색상이 달라 OKLab 0.06 이상 떨어진다 |
+> | 바탕 | 흰색·회녹·크림은 형제와 기본값에 겹친다 | 장미 톤이 아주 옅게 든 #fff8f8 |
+> | 서체 | M3 기본 Roboto 하나면 기본값이다 | 고운바탕 제목 + Noto Sans KR 본문 + 나눔붓글씨 시조 |
+> | 카드 키트 | 같은 둥근 카드 반복은 AI 티다 | 카드 종류를 셋으로 나누고 화면마다 나무 판·밤 띠·종이 중 하나를 둔다 |
+> | 그림자 | rgba(0,0,0,.1) 한 겹은 기본값이다 | shadow #33202b 두 겹, 빛은 위 왼쪽 |
+> | 내비게이션 | 데스크톱에서 모바일 한 단을 가운데 두는 것이 기본값이었다 | 폭 단계마다 막대·레일·서랍을 바꾸고 1280 은 두 단 |
+> | 오류 색 | M3 기본 #ba1a1a 그대로다 | 오류는 관례가 기능이라 그대로 둔다(작업 화면의 익숙함) |
+>
+> ## Do's and Don'ts
+>
+> - Do: 주 행동은 채운 버튼 하나. 나머지는 톤·외곽.
+> - Do: 높이는 톤 면 먼저, 그림자는 보탬.
+> - Do: 내비게이션 라벨을 늘 보인다.
+> - Don't: 첫 화면에 가격·결제·환불 문구를 두지 않는다.
+> - Don't: 오미쿠지 장면 안 색과 크기 비율을 고치지 않는다.
+> - Don't: 제목 한 단어만 색으로 강조하지 않는다. 버튼 끝에 화살표를 달지 않는다.
+> - Don't: 레퍼런스의 로고·캐릭터·문구를 옮기지 않는다.
+>
+> ## N. Notes
+>
+> - v4(2026-12-22): 운영자 방향 「웹이랑 앱화면에 최적화된 UI」, 「머터리얼 디자인 시스템」 을 받아 M3 로 바꿨다. v3 의 깊이 규칙(밤 띠·나무 판·32px 겹침)은 M3 높이 단계로 옮겼다.
+> - v3 → v4 옮김: canvas→background, surface→surface-container-lowest, sunk→surface-container-highest, text→on-surface, muted→on-surface-variant, border→outline, primary #b4475f→씨앗, wood→secondary, night→inverse-surface, consensus→tertiary.
+> - v3 의 대비 미달(button-secondary 4.0~4.2, field 테두리 2.5:1, U-15)은 outline #857377(3.4 이상)과 on-secondary-container 로 풀었다.

@@ -29,6 +29,14 @@ const nextConfig: NextConfig = {
     return { beforeFiles, afterFiles: defaultLocaleRewrites(), fallback: [] };
   },
 
+  experimental: {
+    /**
+     * 라우터가 본 주소의 꼴로 다른 화면의 구조를 짐작하는 기능을 끈다. /ko 를 본 뒤 /type·/guides 도 [locale]
+     * 화면으로 짐작하는데 위 rewrites 때문에 실제 화면은 /ko/type 이라, 미리 받기를 끝없이 되풀이한다(Next 16.3.4).
+     */
+    optimisticRouting: false,
+  },
+
   /**
    * www 나 예전 workers.dev 주소로 들어오면 본 주소로 넘긴다. 이미 퍼진 링크는
    * 살리면서 같은 화면이 두 주소로 검색되지 않게 한다.

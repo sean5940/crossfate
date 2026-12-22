@@ -12,6 +12,16 @@ export * from "./solar-term-table.generated";
 export * from "./pillars";
 export * from "./lunar";
 export * from "./kst";
+// calendar/lunar 의 두 변환은 위 "./lunar" 의 변환과 이름이 같아 여기서 내보내지 않는다.
+export {
+  SUPPORTED_YEAR_RANGE,
+  LUNAR_YEAR_TABLE,
+  lunarMonthDays,
+  type LunarMonthInfo,
+} from "./calendar/lunar";
+export * from "./calendar/ganji";
+export * from "./newyear/tojeong";
+export * from "./newyear/ddi";
 
 export {
   computeSaju,

@@ -1,0 +1,217 @@
+/**
+ * 표현 자료를 검사하는 규칙이다(ADR-0074 6절). 시험과 서버만 쓴다. 순수 모듈이다.
+ */
+import {
+  OMIKUJI_FORTUNE_ITEMS,
+  OMIKUJI_HYUNG_SLIP_GRADES,
+  OMIKUJI_SLIP_GRADES,
+  OMIKUJI_SLIP_MIN_LINES,
+  OMIKUJI_SLIP_MIN_POEMS,
+  OMIKUJI_SLIP_POOL_KO,
+  type OmikujiSlipPool,
+} from "../omikuji/slips.ko";
+import { featureExpressions, omikujiExpressions } from "./index";
+import {
+  EXPRESSION_LOCALES,
+  FEATURE_EXPRESSION_KEYS,
+  type ExpressionLocale,
+  type FeatureExpressionPack,
+  type OmikujiExpressionPack,
+  type Sourced,
+} from "./types";
+
+/** 한글 자모와 음절이다. 영어·일본어 자료에 한국어가 남았는지 본다. */
+export const HANGUL_PATTERN = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7A3]/;
+
+/** 흉 등급 문구에 쓰지 않는 영어 낱말이다. */
+const MISFORTUNE_TERMS_EN = [
+  "curse", "disaster", "catastrophe", "doom", "death", "die", "dies", "accident", "danger", "dangerous", "ruin",
+  "evil spirit", "ward off", "right now", "buy", "purchase", "pay", "payment",
+] as const;
+/** 건강 문구에 쓰지 않는 영어 낱말이다. `diagnos` 는 낱말의 앞부분으로 본다. */
+const HEALTH_TERMS_EN = [
+  "diagnos", "disease", "illness", "medicine", "medication", "pill", "drug", "treatment", "therapy", "doctor",
+  "hospital", "cure", "symptom",
+] as const;
+/** 흉 등급 문구에 쓰지 않는 일본어 낱말이다. */
+const MISFORTUNE_TERMS_JA = [
+  "\u4e0d\u5409", // 불길
+  "\u707d\u3044", // 재앙
+  "\u707d\u96e3", // 재난
+  "\u546a\u3044", // 저주
+  "\u6b7b", // 죽음
+  "\u4e8b\u6545", // 사고
+  "\u5371\u967a", // 위험
+  "\u7834\u6ec5", // 파멸
+  "\u5384\u6255\u3044", // 액막이
+  "\u4eca\u3059\u3050", // 지금 당장
+  "\u8cfc\u5165", // 구입
+  "\u6c7a\u6e08", // 결제
+] as const;
+/** 건강 문구에 쓰지 않는 일본어 낱말이다. */
+const HEALTH_TERMS_JA = [
+  "\u85ac", // 약
+  "\u6cbb\u7642", // 치료
+  "\u8a3a\u5bdf", // 진찰
+  "\u53d7\u8a3a", // 수진
+  "\u75c5\u9662", // 병원
+  "\u75c7\u72b6", // 증상
+  "\u8a3a\u65ad", // 진단
+  "\u75c5", // 병
+] as const;
+
+/** 흉한 말·건강 문구 기준표의 영어 판이다. */
+export const EXPRESSION_FORBIDDEN_TERMS_EN: readonly string[] = [...MISFORTUNE_TERMS_EN, ...HEALTH_TERMS_EN];
+/** 같은 표의 일본어 판이다. */
+export const EXPRESSION_FORBIDDEN_TERMS_JA: readonly string[] = [...MISFORTUNE_TERMS_JA, ...HEALTH_TERMS_JA];
+
+/** 한국 기능 이름에 쓰면 안 되는 일본 풍습 이름이다. 차례로 액년, 육요, 대안과 앞 둘의 로마자다. */
+export const FOREIGN_CUSTOM_FEATURE_NAME_TERMS = [
+  "\u5384\u5e74",
+  "\u516d\u66dc",
+  "\u5927\u5b89",
+  "yakudoshi",
+  "rokuyo",
+] as const;
+
+/** 영어는 낱말 경계로 봐서 `diet` 가 `die` 에 걸리지 않는다. */
+const enPattern = (term: string) => new RegExp(term === "diagnos" ? `\\b${term}` : `\\b${term}\\b`, "i");
+const jaPattern = (term: string) => new RegExp(term, "u");
+
+/** 값을 뜻하는 `$` 와 엔은 숫자에 붙을 때만 본다. */
+const FORBIDDEN_PATTERNS: Readonly<Record<ExpressionLocale, { misfortune: readonly RegExp[]; health: readonly RegExp[] }>> = {
+  en: { misfortune: [...MISFORTUNE_TERMS_EN.map(enPattern), /\$\s*\d|\d\s*\$/], health: HEALTH_TERMS_EN.map(enPattern) },
+  ja: {
+    misfortune: [...MISFORTUNE_TERMS_JA.map(jaPattern), /[0-9\uff10-\uff19]\s*\u5186/],
+    health: HEALTH_TERMS_JA.map(jaPattern),
+  },
+};
+
+/** 기능 소개의 글자 수와 본문에 들 나라 이름이다. 일본어 쪽 나라 이름은 한국이다. */
+const INTRO_RULES: Readonly<Record<ExpressionLocale, { min: number; max: number; country: string }>> = {
+  en: { min: 40, max: 300, country: "Korea" },
+  ja: { min: 20, max: 150, country: "\u97d3\u56fd" },
+};
+
+export interface ExpressionViolation {
+  locale: ExpressionLocale;
+  /** 예: `omikuji.lines.daikichi.wish` */
+  path: string;
+  rule: string;
+  detail: string;
+}
+
+/** 빠진 키, 모자란 줄과 시, 남은 한글, 금지 표현, 기능 소개 규칙을 어긴 자리를 낸다. */
+export function expressionPackViolations(locale: ExpressionLocale, ko?: OmikujiSlipPool): readonly ExpressionViolation[] {
+  return packViolations(locale, omikujiExpressions(locale), featureExpressions(locale), ko);
+}
+
+/** `expressionPackViolations` 의 몸통이다. 시험이 망가뜨린 자료를 넣어 볼 수 있게 자료를 인자로 받는다. */
+export function packViolations(
+  locale: ExpressionLocale,
+  omikuji: OmikujiExpressionPack,
+  features: FeatureExpressionPack,
+  ko: OmikujiSlipPool = OMIKUJI_SLIP_POOL_KO,
+): readonly ExpressionViolation[] {
+  const found: ExpressionViolation[] = [];
+  const add = (rule: string, path: string, detail: string) => found.push({ locale, path, rule, detail });
+  const forbidden = FORBIDDEN_PATTERNS[locale];
+
+  const checkText = (path: string, text: string | undefined, tables: { misfortune?: boolean; health?: boolean } = {}) => {
+    if (text === undefined || text.trim() === "") return add("missing", path, "글이 비어 있다");
+    if (HANGUL_PATTERN.test(text)) add("hangul", path, text);
+    if (tables.misfortune && forbidden.misfortune.some((pattern) => pattern.test(text))) add("forbidden-misfortune", path, text);
+    if (tables.health && forbidden.health.some((pattern) => pattern.test(text))) add("forbidden-health", path, text);
+  };
+  const checkName = (path: string, name: Sourced<string> | undefined) => {
+    checkText(path, name?.value);
+    const sources = name?.sources ?? [];
+    if (name && (sources.length === 0 || !sources.every((url) => url.startsWith("https://")))) {
+      add("source", path, "https:// 로 시작하는 출처가 하나 이상 있어야 한다");
+    }
+  };
+
+  checkName("omikuji.name", omikuji.name);
+  checkText("omikuji.poemForm", omikuji.poemForm);
+  // 타입은 키가 모두 있다고 보지만 망가진 자료도 받으므로 빠진 키를 따로 살핀다.
+  const grades: Partial<OmikujiExpressionPack["grades"]> = omikuji.grades;
+  for (const grade of OMIKUJI_SLIP_GRADES) {
+    const entry = grades[grade];
+    if (entry === undefined) {
+      add("missing", `omikuji.grades.${grade}`, "등급이 없다");
+      continue;
+    }
+    checkName(`omikuji.grades.${grade}.name`, entry.name);
+    checkText(`omikuji.grades.${grade}.description`, entry.description, { misfortune: OMIKUJI_HYUNG_SLIP_GRADES.includes(grade) });
+  }
+  const items: Partial<OmikujiExpressionPack["items"]> = omikuji.items;
+  for (const item of OMIKUJI_FORTUNE_ITEMS) checkName(`omikuji.items.${item}.name`, items[item]?.name);
+
+  const allLines: Partial<Record<string, Partial<Record<string, readonly string[]>>>> = omikuji.lines;
+  for (const grade of OMIKUJI_SLIP_GRADES) {
+    const misfortune = OMIKUJI_HYUNG_SLIP_GRADES.includes(grade);
+    for (const item of OMIKUJI_FORTUNE_ITEMS) {
+      const path = `omikuji.lines.${grade}.${item}`;
+      const lines = allLines[grade]?.[item] ?? [];
+      const need = Math.max(OMIKUJI_SLIP_MIN_LINES, ko.lines[grade][item].length);
+      if (lines.length < need) add("line-count", path, `${need}줄이 있어야 하는데 ${lines.length}줄이다`);
+      lines.forEach((line, at) => checkText(`${path}.${at}`, line, { misfortune, health: item === "health" }));
+    }
+  }
+
+  const allPoems: Partial<OmikujiExpressionPack["poems"]> = omikuji.poems;
+  for (const grade of OMIKUJI_SLIP_GRADES) {
+    const misfortune = OMIKUJI_HYUNG_SLIP_GRADES.includes(grade);
+    const path = `omikuji.poems.${grade}`;
+    const poems = allPoems[grade] ?? [];
+    const numbers = new Set(poems.map(({ no }) => no));
+    const unpaired = ko.poems[grade].filter(({ no }) => !numbers.has(no)).map(({ no }) => no);
+    if (numbers.size < OMIKUJI_SLIP_MIN_POEMS || unpaired.length > 0) {
+      add("poem-count", path, `서로 다른 번호가 ${numbers.size}편이고 짝이 없는 한국어 번호는 [${unpaired.join(", ")}] 이다`);
+    }
+    poems.forEach(({ lines }, at) => {
+      for (const row of [0, 1, 2] as const) checkText(`${path}.${at}.lines.${row}`, lines[row], { misfortune });
+    });
+  }
+
+  const intro = INTRO_RULES[locale];
+  const allFeatures: Partial<FeatureExpressionPack> = features;
+  for (const key of FEATURE_EXPRESSION_KEYS) {
+    const feature = allFeatures[key];
+    checkName(`features.${key}.name`, feature?.name);
+    checkText(`features.${key}.intro`, feature?.intro);
+    if (feature === undefined) continue;
+    const name = feature.name.value.toLowerCase();
+    if (FOREIGN_CUSTOM_FEATURE_NAME_TERMS.some((term) => name.includes(term))) {
+      add("foreign-custom", `features.${key}.name`, feature.name.value);
+    }
+    const length = [...feature.intro.trim()].length;
+    if (length < intro.min || length > intro.max) {
+      add("intro-length", `features.${key}.intro`, `${intro.min}~${intro.max}자여야 하는데 ${length}자다`);
+    }
+    if (!feature.intro.includes(intro.country)) add("country", `features.${key}.intro`, `${intro.country} 가 없다`);
+  }
+  return found;
+}
+
+export interface ExpressionSourceEntry {
+  locale: ExpressionLocale;
+  /** 예: `omikuji.grades.daikichi.name` */
+  path: string;
+  url: string;
+}
+
+/** 뽑기 이름·등급 이름·항목 이름·기능 이름 칸의 출처를 모두 모은다. */
+export function collectExpressionSources(): readonly ExpressionSourceEntry[] {
+  return EXPRESSION_LOCALES.flatMap((locale) => {
+    const omikuji = omikujiExpressions(locale);
+    const features = featureExpressions(locale);
+    const names: readonly (readonly [string, Sourced<string>])[] = [
+      ["omikuji.name", omikuji.name],
+      ...OMIKUJI_SLIP_GRADES.map((grade) => [`omikuji.grades.${grade}.name`, omikuji.grades[grade].name] as const),
+      ...OMIKUJI_FORTUNE_ITEMS.map((item) => [`omikuji.items.${item}.name`, omikuji.items[item].name] as const),
+      ...FEATURE_EXPRESSION_KEYS.map((key) => [`features.${key}.name`, features[key].name] as const),
+    ];
+    return names.flatMap(([path, { sources }]) => sources.map((url) => ({ locale, path, url })));
+  });
+}
