@@ -3,11 +3,12 @@
 
 /**
  * 세 화면 컨트롤의 존재와 글 인수 시험이다. TC-epic-20261119-i3-008 을 다룬다(oracle: widget).
- * 뽑기·결과·공유 세 화면의 상태 열한 개를 새로 그려 상태마다 있어야 하는 컨트롤과 그 글을 본다.
+ * 뽑기·결과·공유 세 화면의 상태 열한 개를 새로 그려 상태마다 있어야 하는 컨트롤과 그 글, 알약 낱말 0개를 본다.
  *
  * 반경·높이·종류(calm 상수 꼴)는 에픽 crossfate-s3-design-md 가 공통 부품으로 바꿔 더 보지 않는다.
  * calm 부품 0개는 TC-crossfate-s3-design-md-010 이 본다.
  * 반경과 실제로 그려진 높이, 소리 토글을 켜도 모양이 같은지는 TC-crossfate-s3-design-md-009 가 브라우저에서 잰다.
+ * 응답 대기·실패·소진·지난 날짜·없는 주소 상태도 009 가 연다(`crossfate-s3-design-md/support/draw-states.ts`).
  *
  * Key 는 레지스트리 값(ux/keys.md 2절)을 글자째 둔다. 지난 날짜의 「오늘의 운세 뽑으러 가기」 는 Key 가 아니라 글로 찾는다.
  * 상태 열한 개는 `runSteps` 로 차례로 돌아 한 상태가 틀려도 나머지를 본다. 한 상태 안의 단언 묶음도 `softChecks` 로 이어서 본다.
@@ -126,6 +127,16 @@ function expectControls(scope: ParentNode, soft: SoftChecks, label: string, want
   }
 }
 
+/** 알약 낱말(`rounded-full`)을 가진 요소가 없는가. 변형 접두(`md:` 등)는 떼고 본다. */
+function expectNoPill(scope: ParentNode, soft: SoftChecks, label: string): void {
+  soft.check(`${label} 알약`, () => {
+    const pills = [...scope.querySelectorAll("*")]
+      .map((element) => element.getAttribute("class") ?? "")
+      .filter((words) => words.split(/\s+/).some((word) => word.slice(word.lastIndexOf(":") + 1) === "rounded-full"));
+    expect(pills, `${label} rounded-full 낱말을 가진 요소의 class`).toEqual([]);
+  });
+}
+
 /** 상태 하나를 새 문서에서 시작한다. */
 function fresh(): void {
   resetWidgetWorld();
@@ -145,7 +156,7 @@ async function confirmDraw(root: HTMLElement, clock: ReturnType<typeof captureT0
 }
 
 describe("TC-epic-20261119-i3-008 세 화면의 상태별 컨트롤", () => {
-  it("TC-epic-20261119-i3-008 뽑기·결과·공유 세 화면의 상태마다 있어야 하는 컨트롤이 하나씩 있고 글이 명세와 같다", async () => {
+  it("TC-epic-20261119-i3-008 뽑기·결과·공유 세 화면의 상태마다 있어야 하는 컨트롤이 하나씩 있고 글이 명세와 같으며 알약 낱말이 없다", async () => {
     await runSteps(
       [
         [
@@ -165,6 +176,7 @@ describe("TC-epic-20261119-i3-008 세 화면의 상태별 컨트롤", () => {
               { key: E_SHAKE, text: SHAKE_TEXT },
               { key: E_HOLD, text: HOLD_TEXT },
             ]);
+            expectNoPill(scope, soft, "(1)");
             soft.done();
           },
         ],
@@ -177,7 +189,12 @@ describe("TC-epic-20261119-i3-008 세 화면의 상태별 컨트롤", () => {
             await flushMount();
             const scope = scopeOf(panel.container);
             await press(one(scope, E_SOUND, "(2) 소리 토글"));
-            expect(one(scope, E_SOUND, "(2) 소리 토글").getAttribute("aria-pressed"), "(2) 소리 토글 aria-pressed").toBe("true");
+            const soft = softChecks();
+            soft.check("(2) 소리 토글 aria-pressed", () => {
+              expect(one(scope, E_SOUND, "(2) 소리 토글").getAttribute("aria-pressed"), "(2) 소리 토글 aria-pressed").toBe("true");
+            });
+            expectNoPill(scope, soft, "(2)");
+            soft.done();
           },
         ],
         [
@@ -208,6 +225,7 @@ describe("TC-epic-20261119-i3-008 세 화면의 상태별 컨트롤", () => {
                 expect((element as HTMLButtonElement).disabled, `(3) ${key} disabled`).toBe(true);
               });
             }
+            expectNoPill(scope, soft, "(3)");
             soft.done();
           },
         ],
@@ -226,6 +244,7 @@ describe("TC-epic-20261119-i3-008 세 화면의 상태별 컨트롤", () => {
             await confirmDraw(panel.container, clock);
             const soft = softChecks();
             expectControls(scopeOf(panel.container), soft, "(4)", [{ key: E_RETRY, text: RETRY_TEXT }, { key: E_SOUND }]);
+            expectNoPill(scopeOf(panel.container), soft, "(4)");
             soft.done();
           },
         ],
@@ -238,6 +257,7 @@ describe("TC-epic-20261119-i3-008 세 화면의 상태별 컨트롤", () => {
             await flushMount();
             const soft = softChecks();
             expectControls(scopeOf(panel.container), soft, "(5)", [{ key: E_LAST, text: LAST_TEXT, tag: "a" }]);
+            expectNoPill(scopeOf(panel.container), soft, "(5)");
             soft.done();
           },
         ],
@@ -256,6 +276,7 @@ describe("TC-epic-20261119-i3-008 세 화면의 상태별 컨트롤", () => {
               { key: E_COPY, text: COPY_TEXT },
               { key: E_REDRAW, pattern: REDRAW_RE, tag: "a" },
             ]);
+            expectNoPill(scopeOf(view.container), soft, `(${6 + index})`);
             soft.done();
           },
         ]),
@@ -276,6 +297,7 @@ describe("TC-epic-20261119-i3-008 세 화면의 상태별 컨트롤", () => {
               const links = [...scope.querySelectorAll("a")].filter((link) => norm(link.textContent ?? "") === GO_TEXT);
               expect(links.length, `(8) 글이 「${GO_TEXT}」 인 a 개수`).toBe(1);
             });
+            expectNoPill(scope, soft, "(8)");
             soft.done();
           },
         ],
@@ -291,6 +313,7 @@ describe("TC-epic-20261119-i3-008 세 화면의 상태별 컨트롤", () => {
               { key: E_OPEN_RETRY, text: "다시 열기" },
               { key: E_BACK_TO_DRAW, text: "뽑기 화면으로 가기", tag: "a" },
             ]);
+            expectNoPill(scopeOf(view.container), soft, "(9)");
             soft.done();
           },
         ],
@@ -306,6 +329,7 @@ describe("TC-epic-20261119-i3-008 세 화면의 상태별 컨트롤", () => {
             await flush();
             const soft = softChecks();
             expectControls(scopeOf(view.container), soft, "(10)", [{ key: E_JOIN, text: JOIN_TEXT, tag: "a" }]);
+            expectNoPill(scopeOf(view.container), soft, "(10)");
             soft.done();
           },
         ],
@@ -317,6 +341,7 @@ describe("TC-epic-20261119-i3-008 세 화면의 상태별 컨트롤", () => {
             await flush();
             const soft = softChecks();
             expectControls(scopeOf(view.container), soft, "(11)", [{ key: E_SHARED_NOT_FOUND, text: GO_TEXT, tag: "a" }]);
+            expectNoPill(scopeOf(view.container), soft, "(11)");
             soft.done();
           },
         ],

@@ -110,7 +110,11 @@ export async function showScreen(page: Page, baseUrl: string, screen: PublicScre
   expect(await visit(page, `${baseUrl}${screen.path}`), `${where} 응답`).toBe(200);
   const ready = screen.ready ?? sel(screen.primary);
   expect.soft(await visible(page.locator(ready), 20_000), `${where} 다 그려짐 (${ready})`).toBe(true);
-  // 브라우저에서 늦게 붙는 부품이 있어 요소 수가 0.6초 동안 그대로일 때까지 기다린다.
+  await settle(page);
+}
+
+/** 브라우저에서 늦게 붙는 부품이 있어 요소 수가 0.6초 동안 그대로일 때까지 기다린다. */
+export async function settle(page: Page): Promise<void> {
   let [count, still] = [-1, 0];
   for (let i = 0; i < 50 && still < 3; i += 1) {
     const now = await page.locator("body *").count();

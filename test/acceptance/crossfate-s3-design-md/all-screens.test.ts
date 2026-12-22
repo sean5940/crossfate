@@ -8,17 +8,18 @@ import { join, relative } from "node:path";
 
 import { AxeBuilder } from "@axe-core/playwright";
 import { JSDOM } from "jsdom";
-import type { Browser } from "playwright";
+import type { Browser, Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { languageAlternateHref } from "@/lib/i18n/language-links";
 import { TEXT_STRETCH_ENV, stretchMessages } from "@/lib/i18n/stretch";
 
-import { DRAW_TOKEN_COOKIE, answerConsent, tap, textOf, visit } from "../epic-20261220/support/kit";
+import { DRAW_TOKEN_COOKIE, answerConsent, tap, textOf, visible, visit } from "../epic-20261220/support/kit";
 import { launchChromium } from "../three-js-bucket/web-server";
 import { normalizeTarget } from "./helpers";
 import { DESKTOP, PHONE, SMALL_PHONE, open, overflowWhileScrolling, type OpenOptions, type Opened } from "./support/browser";
 import { hexToRgb } from "./support/color";
+import { drawStates } from "./support/draw-states";
 import {
   CALM_MARKERS,
   DRAW_CONTROL_KEYS,
@@ -31,7 +32,7 @@ import {
   THEMES,
 } from "./support/expected";
 import { edgeMisses, focusMisses, looksOf, textMisses, textOverflows, type Look } from "./support/measure";
-import { publicScreens, showScreen, type PublicScreen } from "./support/screens";
+import { publicScreens, settle, showScreen, type PublicScreen } from "./support/screens";
 import { seedRecords, type Seed } from "./support/seed";
 import { fetchHtml, startStretchedWeb, startWeb, type Web } from "./support/web";
 
@@ -68,6 +69,18 @@ async function openTab(target: Web, records: Seed, opts: OpenOptions): Promise<O
   expect(await answerConsent(tab.page, "accept"), "동의 띠에 답하기").toBe(true);
   await tab.page.locator("[data-sdlc-consent=accept]").waitFor({ state: "hidden", timeout: 10_000 }).catch(() => undefined);
   return tab;
+}
+
+/** 지금 화면에 보이는 버튼과 뽑기 컨트롤이 모두 높이 하한을 넘고 모서리가 한 값인지 본다. `extra` 는 더 볼 선택자다. */
+async function expectControlShapes(page: Page, where: string, extra: readonly string[] = []): Promise<void> {
+  const controls = await looksOf(page, ['[data-ui^="button-"]', ...DRAW_CONTROL_KEYS.map(css), ...extra].join(", "));
+  const short = controls.filter(({ ui, height }) => height < (ui === "button-primary" ? MIN_HEIGHT.primary : MIN_HEIGHT.other));
+  expectNone(short.map(({ name, ui, height }) => `${name} ${ui}: ${height}px`), `${where} 낮은 컨트롤`);
+  // 버튼 부품은 모서리가 한 값이다. 부품 표지가 없는 컨트롤도 알약처럼 더 둥글면 안 된다.
+  const rounded = controls.filter(({ ui, radius }) =>
+    radius.some((corner) => (ui.startsWith("button-") ? corner !== `${RADIUS.button}px` : parseFloat(corner) > RADIUS.button)),
+  );
+  expectNone(rounded.map(({ name, ui, radius }) => `${name} ${ui}: ${radius.join(" ")}`), `${where} 모서리가 다른 컨트롤`);
 }
 
 /** 시험 밖 앱 원본이다. 시험 파일은 걷어 낸 이름을 글로 적을 수 있어 뺀다. */
@@ -162,14 +175,7 @@ describe("공개 화면 전체", () => {
       for (const screen of screens) {
         const where = `${screen.name} ${theme}`;
         await showScreen(page, web.baseUrl, screen, where);
-        const controls = await looksOf(page, ['[data-ui^="button-"]', ...DRAW_CONTROL_KEYS.map(css)].join(", "));
-        const short = controls.filter(({ ui, height }) => height < (ui === "button-primary" ? MIN_HEIGHT.primary : MIN_HEIGHT.other));
-        expectNone(short.map(({ name, ui, height }) => `${name} ${ui}: ${height}px`), `${where} 낮은 컨트롤`);
-        // 버튼 부품은 모서리가 한 값이다. 부품 표지가 없는 컨트롤도 알약처럼 더 둥글면 안 된다.
-        const rounded = controls.filter(({ ui, radius }) =>
-          radius.some((corner) => (ui.startsWith("button-") ? corner !== `${RADIUS.button}px` : parseFloat(corner) > RADIUS.button)),
-        );
-        expectNone(rounded.map(({ name, ui, radius }) => `${name} ${ui}: ${radius.join(" ")}`), `${where} 모서리가 다른 컨트롤`);
+        await expectControlShapes(page, where);
 
         const filled = await looksOf(page, '[data-ui="button-primary"]');
         expect.soft(filled.length, `${where} 채운 버튼 수`).toBeLessThanOrEqual(1);
@@ -195,6 +201,30 @@ describe("공개 화면 전체", () => {
         }
       }
       await tab.close();
+
+      // 실패·소진·지난 날짜·없는 주소처럼 주소 목록에 없는 상태의 버튼도 같은 모양이다.
+      for (const state of drawStates(web.baseUrl, web.dataDir, seed)) {
+        const where = `${state.name} ${theme}`;
+        const stateTab = await openTab(web, { ...seed, token: state.token }, { viewport: PHONE, theme });
+        expect.soft(await state.enter(stateTab.page), `${where} 상태 열기`).toBe(true);
+        for (const { name, selector } of state.controls) {
+          expect.soft(await visible(stateTab.page.locator(selector), 20_000), `${where} 「${name}」 보임`).toBe(true);
+        }
+        await settle(stateTab.page);
+        // 부품 표지나 Key 가 없는 버튼도 본문 안에 있으면 함께 잰다.
+        await expectControlShapes(stateTab.page, where, ["main button", 'main [role="button"]']);
+        const filled = await looksOf(stateTab.page, '[data-ui="button-primary"]');
+        expect.soft(filled.length, `${where} 채운 버튼 수`).toBeLessThanOrEqual(1);
+        for (const { name, selector, filled: isFilled } of state.controls) {
+          const [look] = await looksOf(stateTab.page, selector);
+          const min = isFilled === true ? MIN_HEIGHT.primary : MIN_HEIGHT.other;
+          expect.soft(look?.height ?? 0, `${where} 「${name}」 높이`).toBeGreaterThanOrEqual(min);
+          expect.soft(look?.radius, `${where} 「${name}」 모서리`).toEqual(corners(RADIUS.button));
+          if (isFilled === true) expect.soft(paint(look), `${where} 「${name}」 배경·글자·글꼴`).toEqual(paint(personal));
+          if (isFilled === false) expect.soft(look?.background, `${where} 「${name}」 바탕`).not.toBe(personal?.background);
+        }
+        await stateTab.close();
+      }
     }
   });
 

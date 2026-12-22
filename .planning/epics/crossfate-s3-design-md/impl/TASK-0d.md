@@ -36,6 +36,7 @@ superseded-by: null
 |---|---|---|---|---|
 | 1 새 인수 시험 | V1~V5 | 시험 파일만 더해 해당 없음 | 구현 전이라 14건이 단언 실패, 2건(008·011) 통과 | `test/acceptance/crossfate-s3-design-md/tokens.test.ts`, `test/acceptance/crossfate-s3-design-md/home.test.ts`, `test/acceptance/crossfate-s3-design-md/indexed-pages.test.ts`, `test/acceptance/crossfate-s3-design-md/omikuji-scene.test.ts`, `test/acceptance/crossfate-s3-design-md/omikuji-result.test.ts`, `test/acceptance/crossfate-s3-design-md/all-screens.test.ts`. 이름은 TC-ID 로 시작한다. 케이스는 test-plan 의 관측 항목을 그대로 따른다. 주석은 관찰 이유만 적었다 |
 | 2 앞 에픽 시험 고치기 | V6·V8 | 시험 파일만 고쳐 해당 없음 | 새 배치가 없어 지금 코드에서 통과하는지만 봤다 | 아래 표의 파일 전부. 바뀐 뜻에 맞춰 이름을 고쳤다. 케이스는 대신 보는 TC 가 있는 단언만 뺐다. 주석에 옮긴 자리를 적었다 |
+| 3 검토 지적 F1 재작업 | V6 | 시험 파일만 고쳐 해당 없음 | 상태 일곱 개가 두 판에서 모두 열리고 옛 값(반경 8, 높이 52·44)이 단언 실패로 잡혔다. 응답 대기에는 명세가 남기라는 「흔들기 시작」 이 아직 없어 그것도 단언 실패다 | `test/acceptance/crossfate-s3-design-md/all-screens.test.ts` 의 009, `support/draw-states.ts`, `support/screens.ts`. `test/acceptance/epic-20261119-i3/tc-008-calm-controls.test.tsx` 에는 알약 0개 단언을 되살렸다. 채운 버튼인지는 화면 명세의 상태별 원문을 따랐다. 케이스 이름과 개수는 그대로다 |
 
 ### 앞 에픽 단언과 대신 보는 TC
 
@@ -58,7 +59,7 @@ superseded-by: null
 | `test/acceptance/epic-20261119/tc-001-calm-source.test.ts` | calm 부품과 상수, 8px 모서리 토큰 | 009·010 |
 | `test/acceptance/epic-20261119-i2/tc-001-calm-source.test.ts` | calm 부품과 상수, 한 줄 고정 자리 | 010·015 |
 | `test/acceptance/epic-20261119-i2/tc-002-keys-render.test.tsx` | calm 상수, 저장 틀, 말줄임, 넘침 방지 클래스 | 005·010·015 |
-| `test/acceptance/epic-20261119-i3/tc-008-calm-controls.test.tsx` | 컨트롤의 calm 종류, 높이 낱말, 반경 8, 알약 0개 | 009·010. 다시 열기·뽑기로 돌아가기 같은 실패 화면은 009 가 열지 않는다. 그 화면의 컨트롤 유무와 글은 이 파일이 계속 본다 |
+| `test/acceptance/epic-20261119-i3/tc-008-calm-controls.test.tsx` | 컨트롤의 calm 종류, 높이 낱말, 반경 8 | 009·010. 009 는 응답 대기, 실패, 소진, 오늘 결과, 지난 날짜, 결과 열기 실패, 없는 공유 상태도 열어 높이와 모서리를 잰다. 컨트롤 유무와 글, 알약 0개는 이 파일이 계속 본다 |
 | `test/acceptance/epic-20261122/slot-and-tokens.test.ts` | 전역 CSS 색 변수 | 002 |
 | `integration_test/acceptance/epic-20261104/task3-pastel.test.ts` | 전역 CSS 색 변수 | 002 |
 | `test/acceptance/epic-20261220/render.test.ts` | 상자 모형 파일 이름, `svg_only` 값 | 012 |
