@@ -17,6 +17,7 @@ type LunarMonthRow = Omit<LunarMonthStart, "via">;
 const FROM_YEAR = 1920;
 const TO_YEAR = 2030;
 const DAY_MS = 86_400_000;
+const DIRECTIONS = ["solarToLunar", "lunarToSolar"] as const;
 
 let restoreNetwork: () => void = () => undefined;
 let reference: ReferenceSet<LunarMonthRow>;
@@ -70,13 +71,15 @@ describe("음력 달 시작", () => {
     expect(() => dns.lookup("example.com", () => undefined), "dns.lookup").toThrow();
 
     const rows = reference.values;
-    expect(reference.source, "기준값 출처").not.toBe("");
+    expect(reference.source, "기준값 출처").toMatch(/\S/);
     expect(reference.extractedAt, "기준값을 받은 날").toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(selfCheck(rows), "기준값 묶음의 자체 검사").toEqual([]);
     expect(rows.find((row) => nameOf(row) === "2017년 평2월")?.solarStart, "기준값의 2017년 2월").toBe("2017-02-26");
 
-    const oldDiffs = monthDiffs(dump.lunarMonths, rows);
-    expect(oldDiffs.filter((diff) => diff.startsWith("2017년 평2월:")), "바꾸기 전 덤프가 기준값과 다른 2017년 2월").toHaveLength(1);
+    for (const via of DIRECTIONS) {
+      const oldDiffs = monthDiffs(dump.lunarMonths.filter((row) => row.via === via), rows);
+      expect(oldDiffs.filter((diff) => diff.startsWith("2017년 평2월:")), `바꾸기 전 ${via} 가 기준값과 다른 2017년 2월`).toHaveLength(1);
+    }
 
     const { solarToLunar } = await loadDateTools();
     const { lunarToSolar } = await loadEngines();
@@ -107,7 +110,7 @@ describe("음력 달 시작", () => {
 
     const { lunarMonthStarts } = await loadReadingCalendar();
     const listed = lunarMonthStarts(FROM_YEAR, TO_YEAR);
-    for (const via of ["solarToLunar", "lunarToSolar"] as const) {
+    for (const via of DIRECTIONS) {
       const direction = listed.filter((row) => row.via === via);
       expect(monthDiffs(direction, rows), `${via} 목록에서 기준값과 다른 달`).toEqual([]);
       expect(direction, `${via} 목록의 줄 수`).toHaveLength(rows.length);

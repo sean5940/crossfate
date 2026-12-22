@@ -49,7 +49,17 @@ function regenerate(...args: string[]) {
   return { status: child.status, stdout: child.stdout, output: `${child.stdout} ${child.stderr}`.slice(0, 4000) };
 }
 
-const readIfAny = (file: string): string => (existsSync(file) ? readFileSync(file, "utf8") : "(파일 없음)");
+/**
+ * 저장소 파일과 견주는 것이 커밋된 자료와 견주는 것이 되려면 두 폴더가 깨끗해야 한다.
+ * 재생성의 입력과 결과가 모두 여기 있다. 루트에 남는 시험 리포트는 보지 않는다.
+ */
+function uncommittedSources(): string[] {
+  const child = spawnSync("git", ["status", "--porcelain", "--", "apps/web", "packages"], { cwd: REPO_ROOT, encoding: "utf8" });
+  if (child.status !== 0) throw new Error(`git status 를 읽지 못했다: ${child.stderr}`);
+  return child.stdout.split("\n").filter((line) => line !== "");
+}
+
+const readIfAny =(file: string): string => (existsSync(file) ? readFileSync(file, "utf8") : "(파일 없음)");
 
 function filesUnder(dir: string): string[] {
   if (!existsSync(dir)) return [];
@@ -60,6 +70,8 @@ function filesUnder(dir: string): string[] {
 
 describe("자료 재생성", () => {
   it("TC-reading-accuracy-calendar-011 재생성을 두 번 돌리면 바이트가 같고 커밋된 유형 자료·골든과 같다", async () => {
+    expect(uncommittedSources(), "커밋하지 않은 파일").toEqual([]);
+
     const { regenerateTwiceWithReport } = await loadReadingCalendar();
     const [first, second] = [path.join(workDir, "twice-a"), path.join(workDir, "twice-b")];
     const { identical, diff } = await regenerateTwiceWithReport(first, second);

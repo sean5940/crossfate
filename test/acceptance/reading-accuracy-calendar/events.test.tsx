@@ -12,6 +12,7 @@ import {
   allByKey,
   byKey,
   customParams,
+  eventCalls,
   freshDb,
   installProbe,
   probeCountOfOneEvent,
@@ -116,7 +117,7 @@ describe("결과 화면 분석 이벤트", () => {
     press(timingButton(container, "timing_yes"));
     await waitFor(() => expect(byKey(container, epicKey("02.timing_saved")), "저장됨 표시").not.toBeNull());
     await settle();
-    expect(feedbackOf(probe), "동의 전 이벤트").toEqual([]);
+    expect(eventCalls(probe), "동의 전 이벤트").toEqual([]);
 
     probe.grantConsent();
     await settle();
