@@ -83,24 +83,28 @@ describe("TC-global-launch-035 로케일 없는 첫 화면 경로", () => {
     { acceptLanguage: "en-US;q=0.5,ko;q=0.9", locale: "ko" },
   ] as const;
 
-  // 2026-11-01 바뀜: 한국어로 고른 접속은 이동하지 않고 접두어 없는 한국어 주소에서 그대로 그린다.
-  // 사이트맵·대표 주소(seo-geo-aeo)가 접두어 없는 주소라 /ko 로 보내면 대표 주소가 307 을 낸다.
-  it("TC-global-launch-035 Accept-Language 네 값 가운데 en 둘은 /en 으로 이동하고 응답 머리에 Vary 와 캐시 금지가 있으며 ko 둘은 그대로 통과해 lang ko 로 열리고 영어판 스위치를 끄면 이동하지 않는다", async () => {
+  // 2026-12-22 바뀜(AC-local-expressions-001): 한국어 브라우저도 /ko 로 이동한다.
+  // 검색 로봇은 Accept-Language 없이 와서 접두어 없는 대표 주소를 그대로 받는다(TC-global-launch-041).
+  // 옛 판정 함수 entryRedirectLocation 은 ko 에서 여전히 null 이다. 이동은 새 판정이 맡는다.
+  it("TC-global-launch-035 Accept-Language 네 값 가운데 en 둘은 /en 으로, ko 둘은 /ko 로 이동하고 응답 머리에 Vary 와 캐시 금지가 있으며 ko 첫 화면은 lang ko 로 열리고 영어판 스위치를 끄면 이동하지 않는다", async () => {
     for (const { acceptLanguage, locale } of CASES) {
       const response = await entryResponseForTest({ url: "/", acceptLanguage });
       expect(pickEntryLocale(acceptLanguage), `${acceptLanguage} 고른 언어`).toBe(locale);
       const location = entryRedirectLocation(new URL("https://x/"), acceptLanguage, true);
       if (locale === "ko") {
-        expect(response, `${acceptLanguage} 통과`).toBe("pass");
         expect(location, `${acceptLanguage} 이동 위치`).toBeNull();
-        continue;
+      } else {
+        expect(location, `${acceptLanguage} 이동 위치`).not.toBeNull();
+        expect(new URL(location ?? "", "https://x/").pathname, `${acceptLanguage} 이동 위치 경로`).toBe("/en");
       }
-      expect(location, `${acceptLanguage} 이동 위치`).not.toBeNull();
-      expect(new URL(location ?? "", "https://x/").pathname, `${acceptLanguage} 이동 위치 경로`).toBe("/en");
+      // AC-local-expressions-001: ko 도 이동 응답이다. 자동 판정 신호가 주소 조각에 붙어 경로만 본다.
       const target = redirectTarget(response, acceptLanguage);
+      expect((response as Response).status, `${acceptLanguage} 상태 코드`).toBe(307);
 
       expect(target.pathname, `${acceptLanguage} 이동 경로`).toBe(`/${locale}`);
-      expect((response as Response).headers.get("vary"), `${acceptLanguage} Vary`).toBe("Accept-Language");
+      // ADR-0074 2.2: 고른 언어 쿠키도 판정에 들어가 Vary 에 Cookie 가 함께 있다.
+      const vary = ((response as Response).headers.get("vary") ?? "").split(",").map((token) => token.trim());
+      expect(vary, `${acceptLanguage} Vary`).toEqual(expect.arrayContaining(["Accept-Language", "Cookie"]));
       expect((response as Response).headers.get("cache-control"), `${acceptLanguage} Cache-Control`).toBe("private, no-store");
     }
     expect(ENTRY_REDIRECT_HEADERS, "이동 응답 머리 상수").toEqual({ Vary: "Accept-Language", "Cache-Control": "private, no-store" });
