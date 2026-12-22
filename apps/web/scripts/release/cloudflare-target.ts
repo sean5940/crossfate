@@ -29,6 +29,8 @@ const UPLOADED_VERSION_ID = /Worker Version ID:\s*([0-9a-f]{8}-[0-9a-f]{4}-[0-9a
 /** 운영 Worker 의 버전 미리보기가 켜져 있을 때만 wrangler 가 찍는 줄이다. */
 const VERSION_PREVIEW_URL = /Version Preview URL:/i;
 const CLOUDFLARE_API = "https://api.cloudflare.com/client/v4";
+/** 권한 확인 API 요청 하나의 시간 제한이다. */
+const API_TIMEOUT_MS = 10_000;
 
 /**
  * `wrangler d1 migrations list` 출력에서 아직 적용하지 않은 이관 파일 이름을 번호 순으로 뽑는다.
@@ -69,13 +71,16 @@ export function parseBookmark(stdout: string): string {
 interface ActiveVersion {
   versionId: string;
   percentage: number;
+  /** 배포의 `created_on` 이다. 칸이 없으면 빈 글이다. */
+  createdAt: string;
 }
 
-/** `wrangler deployments status --json` 에서 트래픽을 가장 많이 받는 버전 id 를 읽는다. */
+/** `wrangler deployments status --json` 에서 트래픽을 가장 많이 받는 버전 id 와 배포 시각을 읽는다. */
 function parseActiveVersion(stdout: string): ActiveVersion {
   const parsed = extractJson(stdout);
   if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
-    const versions = (parsed as { versions?: unknown }).versions;
+    const { versions, created_on: createdOn } = parsed as { versions?: unknown; created_on?: unknown };
+    const createdAt = typeof createdOn === "string" ? createdOn : "";
     if (Array.isArray(versions)) {
       let best: ActiveVersion | null = null;
       for (const item of versions) {
@@ -83,13 +88,101 @@ function parseActiveVersion(stdout: string): ActiveVersion {
         const record = item as { version_id?: unknown; percentage?: unknown };
         if (typeof record.version_id !== "string") continue;
         const percentage = typeof record.percentage === "number" ? record.percentage : 0;
-        if (best === null || percentage > best.percentage) best = { versionId: record.version_id, percentage };
+        if (best === null || percentage > best.percentage) best = { versionId: record.version_id, percentage, createdAt };
       }
       if (best !== null) return best;
     }
   }
   throw new Error("운영 활성 배포를 읽지 못했다");
 }
+
+/**
+ * 권한 그룹 이름이다(ADR-0058 2.6 가정 이름). Cloudflare 문서로 확인하지 못했다(TASK-0a 확인 (나)).
+ * 이름이 다르면 정책 판정이 거짓으로 떨어져 사전 점검이 멈춘다(모자라면 시작하지 않는 쪽).
+ */
+export const PERMISSION_GROUP_NAMES = { workersWrite: "Workers Scripts Write", d1Write: "D1 Write" } as const;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+/** 정책의 자원 표가 이 계정 전체(또는 모든 계정)를 가리키는가. 계정 아래 zone 같은 좁은 자원은 세지 않는다. */
+function coversAccount(resources: unknown, accountId: string): boolean {
+  if (!isRecord(resources)) return false;
+  for (const [key, value] of Object.entries(resources)) {
+    if (key !== `com.cloudflare.api.account.${accountId}` && key !== "com.cloudflare.api.account.*") continue;
+    if (value === "*") return true;
+  }
+  return false;
+}
+
+/**
+ * 권한 정책에서 계정의 Workers 쓰기·D1 쓰기 권한을 읽는다(ADR-0058 2.6).
+ * 허용 정책이 이 계정 자원에 그 권한 그룹을 붙였으면 참이고 거부 정책이 같은 것을 막으면 거짓이다.
+ * 배열이 아니거나 항목 꼴이 틀리면 그 항목을 세지 않는다.
+ */
+export function permissionsFromPolicies(policies: unknown, accountId: string): { workersWrite: boolean; d1Write: boolean } {
+  const result = { workersWrite: false, d1Write: false };
+  if (!Array.isArray(policies) || accountId === "") return result;
+  const allowed = new Set<string>();
+  const denied = new Set<string>();
+  for (const policy of policies) {
+    if (!isRecord(policy) || !Array.isArray(policy.permission_groups)) continue;
+    if (!coversAccount(policy.resources, accountId)) continue;
+    const bucket = policy.effect === "allow" ? allowed : policy.effect === "deny" ? denied : null;
+    if (bucket === null) continue;
+    for (const group of policy.permission_groups) {
+      if (isRecord(group) && typeof group.name === "string") bucket.add(group.name);
+    }
+  }
+  const has = (name: string) => allowed.has(name) && !denied.has(name);
+  return { workersWrite: has(PERMISSION_GROUP_NAMES.workersWrite), d1Write: has(PERMISSION_GROUP_NAMES.d1Write) };
+}
+
+/** `wrangler deployments list --json` 의 한 줄이다. */
+interface ListedDeployment {
+  versionId: string;
+  createdAt: string;
+}
+
+/**
+ * `wrangler deployments list --json` 출력에서 배포마다 트래픽을 가장 많이 받는 버전과 만든 시각을 읽어
+ * 최근 것부터 담는다. 출력은 배열이거나 `{ deployments: [...] }` 다(TASK-0a 확인 (다)). 읽지 못하면 빈 목록이다.
+ */
+function parseDeploymentList(stdout: string): ListedDeployment[] {
+  const parsed = extractJson(stdout);
+  const items = Array.isArray(parsed) ? parsed : isRecord(parsed) && Array.isArray(parsed.deployments) ? parsed.deployments : null;
+  if (items === null) return [];
+  const listed: Array<ListedDeployment & { at: number }> = [];
+  for (const item of items) {
+    if (!isRecord(item) || !Array.isArray(item.versions)) continue;
+    let best: { versionId: string; percentage: number } | null = null;
+    for (const version of item.versions) {
+      if (!isRecord(version) || typeof version.version_id !== "string") continue;
+      const percentage = typeof version.percentage === "number" ? version.percentage : 0;
+      if (best === null || percentage > best.percentage) best = { versionId: version.version_id, percentage };
+    }
+    if (best === null) continue;
+    const createdAt = typeof item.created_on === "string" ? item.created_on : "";
+    const at = Date.parse(createdAt);
+    listed.push({ versionId: best.versionId, createdAt: Number.isNaN(at) ? "" : createdAt, at: Number.isNaN(at) ? 0 : at });
+  }
+  // wrangler 는 오래된 것부터 낸다. 같은 시각이면 뒤에 온 것을 더 최근으로 본다.
+  return listed
+    .map((entry, index) => ({ entry, index }))
+    .sort((a, b) => b.entry.at - a.entry.at || b.index - a.index)
+    .map(({ entry }) => ({ versionId: entry.versionId, createdAt: entry.createdAt }));
+}
+
+/** 행동 확인 한 갈래의 결과다. `unknown` 은 판정이 서지 않았다는 뜻이다. */
+type ProbeOutcome = "yes" | "no" | "unknown";
+
+/** wrangler 가 권한·인증 거부로 실패했다고 읽히는 출력이다. */
+const DENIED_OUTPUT = /\b(?:code:\s*10000|10000|403|unauthori[sz]ed|not authorized|authentication error|forbidden)\b/i;
+
+/** 미리보기 D1 에 표 한 줄을 쓰고 지운다. 운영 D1 에 닿지 않는다(ADR-0058 2.6). */
+const D1_PROBE_SQL =
+  "create table if not exists _release_doctor (at text); insert into _release_doctor (at) values ('probe'); delete from _release_doctor;";
 
 /**
  * `wrangler versions view <id> --json` 에서 그 버전의 꼬리표를 읽는다. 다른 버전이 오거나 없으면 null 이다.
@@ -135,9 +228,80 @@ export function createCloudflareReleaseTarget(options: {
   env: Readonly<Record<string, string | undefined>>;
   cwd: string;
   http?: HttpGet;
+  /** 권한 정책 조회와 행동 확인 API 를 부를 fetch 다(ADR-0058 6절). 기본은 전역 `fetch` 다. */
+  fetch?: typeof fetch;
 }): ReleaseTarget {
   const { runner, config, env, cwd } = options;
   const http: HttpGet = options.http ?? ((url, init) => fetch(url, init));
+  const fetchApi: typeof fetch = options.fetch ?? ((input, init) => fetch(input, init));
+
+  /**
+   * Cloudflare API 를 토큰으로 부른다. 토큰은 `Authorization` 헤더에만 싣는다. throw 하지 않는다.
+   * 네트워크가 실패하면 `status` 0 이다. 본문이 JSON 이 아니면 null 이다.
+   */
+  async function callApi(token: string, path: string, method = "GET", body?: unknown): Promise<{ status: number; body: Record<string, unknown> | null }> {
+    try {
+      const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
+      if (body !== undefined) headers["Content-Type"] = "application/json";
+      const response = await fetchApi(`${CLOUDFLARE_API}${path}`, {
+        method,
+        headers,
+        // 응답이 걸려도 사전 점검이 멈춰 있지 않게 한다. 만료는 아래 catch 가 판정 없음으로 받는다.
+        signal: AbortSignal.timeout(API_TIMEOUT_MS),
+        ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+      });
+      const parsed: unknown = await response.json().catch(() => null);
+      return { status: response.status, body: isRecord(parsed) ? parsed : null };
+    } catch {
+      return { status: 0, body: null };
+    }
+  }
+
+  const succeeded = (reply: { status: number; body: Record<string, unknown> | null }) =>
+    reply.status >= 200 && reply.status < 300 && reply.body?.success === true;
+
+  /**
+   * 토큰 정책을 읽는다. 사용자 토큰 경로를 먼저 보고 안 되면 계정 소유 토큰 경로를 본다(ADR-0058 2.6).
+   * 정책을 읽었으면 그 배열을, 못 읽었으면 null 을 준다.
+   */
+  async function readTokenPolicies(token: string, account: string): Promise<unknown[] | null> {
+    for (const base of ["/user/tokens", `/accounts/${account}/tokens`]) {
+      const verify = await callApi(token, `${base}/verify`);
+      const id = succeeded(verify) && isRecord(verify.body?.result) ? verify.body.result.id : undefined;
+      if (typeof id !== "string" || id === "") continue;
+      const detail = await callApi(token, `${base}/${encodeURIComponent(id)}`);
+      const policies = succeeded(detail) && isRecord(detail.body?.result) ? detail.body.result.policies : undefined;
+      // 403 등으로 정책을 못 읽으면 행동 확인으로 내려간다. 다른 경로의 같은 토큰을 다시 찾지 않는다.
+      return Array.isArray(policies) ? policies : null;
+    }
+    return null;
+  }
+
+  /** 미리보기 Worker 의 설정을 읽은 값 그대로 다시 쓴다. 배포를 만들지 않는다(ADR-0058 2.6). */
+  async function probeWorkersWrite(token: string, account: string): Promise<ProbeOutcome> {
+    const path = `/accounts/${account}/workers/scripts/${encodeURIComponent(`${config.productionWorker}-${config.previewEnv}`)}/script-settings`;
+    const read = await callApi(token, path);
+    if (read.status === 401 || read.status === 403) return "no";
+    if (!succeeded(read) || !isRecord(read.body?.result)) return "unknown";
+    const write = await callApi(token, path, "PATCH", read.body.result);
+    if (write.status === 401 || write.status === 403) return "no";
+    return succeeded(write) ? "yes" : "unknown";
+  }
+
+  /** 미리보기 D1 에 `_release_doctor` 표 한 줄을 쓰고 지운다. 운영 D1 이름과 같으면 부르지 않는다. */
+  async function probeD1Write(): Promise<ProbeOutcome> {
+    if (config.d1.preview === "" || config.d1.preview === config.d1.production) return "unknown";
+    try {
+      const result = await wrangler(
+        ["d1", "execute", config.d1.preview, "--env", config.previewEnv, "--remote", "--command", D1_PROBE_SQL],
+        { CI: "true" },
+      );
+      if (result.code === 0) return "yes";
+      return DENIED_OUTPUT.test(`${result.stderr}\n${result.stdout}`) ? "no" : "unknown";
+    } catch {
+      return "unknown";
+    }
+  }
 
   const wrangler = (args: readonly string[], extraEnv: Record<string, string> = {}) =>
     runner.run("corepack", ["pnpm", "exec", "wrangler", ...args], { cwd, env: { ...env, ...extraEnv } });
@@ -158,10 +322,43 @@ export function createCloudflareReleaseTarget(options: {
     const status = await wrangler(["deployments", "status", "--json"]);
     if (status.code !== 0) throw new Error(`운영 활성 배포를 읽지 못했다: ${lastMessage(status)}`);
     const active = parseActiveVersion(status.stdout);
-    return { versionId: active.versionId, commit: await readVersionTag(active.versionId) };
+    return { versionId: active.versionId, commit: await readVersionTag(active.versionId), createdAt: active.createdAt };
   }
 
   return {
+    async checkPermissions() {
+      // 판정이 서지 않으면 둘 다 거짓이다(모자라면 시작하지 않는 쪽). throw 하지 않는다.
+      const unknown = { workersWrite: false, d1Write: false, method: "unknown" as const };
+      try {
+        const token = env.CLOUDFLARE_API_TOKEN;
+        const account = env.CLOUDFLARE_ACCOUNT_ID;
+        if (token === undefined || token === "" || account === undefined || account === "") return unknown;
+        const policies = await readTokenPolicies(token, account);
+        if (policies !== null) return { ...permissionsFromPolicies(policies, account), method: "token_policy" as const };
+        const workers = await probeWorkersWrite(token, account);
+        const d1 = await probeD1Write();
+        if (workers === "unknown" && d1 === "unknown") return unknown;
+        return { workersWrite: workers === "yes", d1Write: d1 === "yes", method: "probe" as const };
+      } catch {
+        return unknown;
+      }
+    },
+
+    async deploymentHistory() {
+      // 읽지 못하면 빈 목록이다. 되돌릴 판이 없으면 차례가 `rollback_failed` 로 끝낸다(ADR-0058 2.7).
+      try {
+        const list = await wrangler(["deployments", "list", "--json"]);
+        if (list.code !== 0) return [];
+        const history: DeploymentInfo[] = [];
+        for (const item of parseDeploymentList(list.stdout)) {
+          history.push({ versionId: item.versionId, commit: await readVersionTag(item.versionId), createdAt: item.createdAt });
+        }
+        return history;
+      } catch {
+        return [];
+      }
+    },
+
     async whoami() {
       try {
         const result = await wrangler(["whoami"]);

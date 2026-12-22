@@ -54,14 +54,32 @@ export interface ReleaseConfig {
   d1: { production: string; preview: string };
 }
 
-/** `commit` 은 버전 꼬리표의 병합 커밋 sha 다. 꼬리표가 없으면 null 이다. */
+/**
+ * `commit` 은 버전 꼬리표의 병합 커밋 sha 다. 꼬리표가 없으면 null 이다.
+ * `createdAt` 은 그 배포가 만들어진 시각이다(UTC `Z` 꼴 ISO). 읽지 못했으면 빈 글이다(ADR-0058 6절).
+ */
 export interface DeploymentInfo {
   versionId: string;
   commit: string | null;
+  createdAt: string;
 }
+
+/** 배포 자격의 쓰기 권한이다(ADR-0058 2.6). 판정이 서지 않으면 false 다. */
+export interface PermissionCheck {
+  workersWrite: boolean;
+  d1Write: boolean;
+  method: "token_policy" | "probe" | "unknown";
+}
+
+/** 측정 이벤트가 어느 판의 기록인가. `test` 는 GA4 로 보내지 않는다(ADR-0058 2.1). */
+export type MeasurementEnv = "production" | "test";
 
 /** 바깥 세계(wrangler)로 가는 포트다. 되감기 메서드가 없다(ADR-0043 2.5). */
 export interface ReleaseTarget {
+  /** 배포 자격의 Workers 쓰기·D1 쓰기 권한. throw 하지 않는다. 판정이 서지 않으면 false 다. */
+  checkPermissions(): Promise<PermissionCheck>;
+  /** 운영 Worker 의 배포 목록이다. 최근 것부터 담는다. */
+  deploymentHistory(): Promise<DeploymentInfo[]>;
   /** wrangler 로그인 상태. throw 하지 않는다. */
   whoami(): Promise<boolean>;
   /** 미리보기 Worker 에 올린다. 운영에 닿지 않는다. */

@@ -12,7 +12,7 @@
 import { checkDeployCredentials, formatDoctor } from "./doctor.ts";
 import { onTime, renderReleaseReport, type ReleaseMigrationRecord } from "./records.ts";
 import { redactSecrets } from "./redact.ts";
-import { emptyDeployed, migrateCore } from "./run.ts";
+import { doctorDeps, emptyDeployed, migrateCore } from "./run.ts";
 import {
   errorText,
   judgeExpectations,
@@ -56,7 +56,7 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
 
   try {
     // 1 사전 점검
-    const doctor = await checkDeployCredentials(deps.env, { whoami: () => target.whoami(), configAccountId: deps.configAccountId });
+    const doctor = await checkDeployCredentials(deps.env, doctorDeps(deps));
     if (!doctor.ok) {
       for (const line of formatDoctor(doctor)) deps.log(secure(line));
       halt("doctor", `빠진 항목: ${doctor.missing.join(", ")}`, 2);

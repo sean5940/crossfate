@@ -11,6 +11,7 @@
 
 import type { ReleaseDeployedRecord, ReleaseMigrationRecord } from "./records.ts";
 import type { ReleaseDeps } from "./run.ts";
+import type { MeasurementEnv } from "./types.ts";
 
 export const STAGES_CONTRACT = "release-stages/v1";
 
@@ -31,6 +32,10 @@ export interface DevStageRecord {
 
 export interface DevStageInput {
   commit: string;
+  /** 이 실행을 부른 에픽이다. 없으면 git 에서 찾은 것만 쓴다(ADR-0058 2.1). */
+  epic?: string;
+  /** 측정 판이다. 기본 `production` 이다. */
+  env?: MeasurementEnv;
 }
 
 export interface DevStageResult {
@@ -71,6 +76,10 @@ export interface PromoteStageInput {
   approvals: number;
   /** 올릴 커밋의 커미터 시각이다. */
   mergeCommitAt: Date;
+  /** 이 실행을 부른 에픽이다. 없으면 git 에서 찾은 것만 쓴다(ADR-0058 2.1). */
+  epic?: string;
+  /** 측정 판이다. 기본 `production` 이다. */
+  env?: MeasurementEnv;
 }
 
 export interface PromoteStageResult {
