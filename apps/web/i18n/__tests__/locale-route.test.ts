@@ -1,0 +1,140 @@
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  BROWSER_PRERENDER_HEADERS,
+  NEXT_PREFETCH_HEADERS,
+  NEXT_RSC_NAV_HEADERS,
+} from "../../components/global-launch/__tests__/locale-screens";
+import {
+  classifyRequest,
+  parseLocalePref,
+  rankedLanguages,
+  resolveLocaleRoute,
+  type LocaleRouteInput,
+  type OperatorLocale,
+} from "../locale-route";
+
+// `locale-screens.tsx` 가 페이지와 결제 폼을 함께 불러오므로 요청 문맥이 필요한 모듈을 대체한다.
+vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers(), cookies: async () => ({ get: () => undefined }) }));
+vi.mock("next/navigation", () => ({
+  notFound: vi.fn(),
+  redirect: vi.fn(),
+  usePathname: () => "/",
+  useRouter: () => ({}),
+  useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock("@/app/actions", () => ({}));
+
+const KO_EN: readonly OperatorLocale[] = ["ko", "en"];
+const DOCUMENT_HEADERS = { "Sec-Fetch-Dest": "document", "Sec-Fetch-Mode": "navigate", Accept: "text/html" };
+
+function decide(path: string, over: Partial<LocaleRouteInput> = {}) {
+  return resolveLocaleRoute({
+    url: new URL(path, "https://example.test"),
+    acceptLanguage: null,
+    cookieHeader: null,
+    requestKind: "document",
+    globalLaunch: true,
+    open: KO_EN,
+    secure: true,
+    ...over,
+  });
+}
+
+describe("rankedLanguages", () => {
+  it("rankedLanguages orders by q then header order", () => {
+    expect(rankedLanguages("fr;q=0.5, ko, en;q=0.9, ja;q=0.9")).toEqual(["ko", "en", "ja", "fr"]);
+    // q=0, 별표, 범위를 벗어나거나 꼴이 틀린 q, 빈 조각은 뺀다.
+    expect(rankedLanguages("ko;q=0, *, en;q=1.5, ja;q=abc, , vi;q=0.1")).toEqual(["vi"]);
+    expect(rankedLanguages(null)).toEqual([]);
+  });
+});
+
+describe("parseLocalePref", () => {
+  it("parseLocalePref ignores closed and unknown values", () => {
+    expect(parseLocalePref("a=1; cf_locale=en; b=2", KO_EN)).toBe("en");
+    for (const value of ["ja", "zh-hans", "xx%20q", "EN", ""]) {
+      expect(parseLocalePref(`cf_locale=${value}`, KO_EN), value).toBeNull();
+    }
+    expect(parseLocalePref("x_cf_locale=en", KO_EN)).toBeNull();
+    expect(parseLocalePref(null, KO_EN)).toBeNull();
+  });
+});
+
+describe("classifyRequest", () => {
+  it("classifyRequest treats router prefetch, rsc and browser prerender as non-document", () => {
+    const url = new URL("https://example.test/ko");
+    expect(classifyRequest(new Headers(NEXT_PREFETCH_HEADERS), url)).toBe("prefetch");
+    expect(classifyRequest(new Headers(NEXT_RSC_NAV_HEADERS), url)).toBe("rsc");
+    expect(classifyRequest(new Headers(BROWSER_PRERENDER_HEADERS), url)).toBe("prefetch");
+    expect(classifyRequest(new Headers(DOCUMENT_HEADERS), url)).toBe("document");
+  });
+
+  it("쿼리의 _rsc, 문서가 아닌 Sec-Fetch-Dest, 옛 브라우저의 Accept 를 가른다", () => {
+    const url = new URL("https://example.test/ko");
+    expect(classifyRequest(new Headers(DOCUMENT_HEADERS), new URL("https://example.test/ko?_rsc=1"))).toBe("rsc");
+    expect(classifyRequest(new Headers({ "Sec-Fetch-Dest": "iframe", Accept: "text/html" }), url)).toBe("rsc");
+    expect(classifyRequest(new Headers({ Accept: "text/html,*/*" }), url)).toBe("document");
+    expect(classifyRequest(new Headers({ Accept: "*/*" }), url)).toBe("rsc");
+  });
+});
+
+describe("resolveLocaleRoute", () => {
+  it("resolveLocaleRoute writes no cookie and no signal for rsc and prefetch requests", () => {
+    const cookieHeader = "cf_locale=en";
+    expect(decide("/ko/omikuji", { cookieHeader })).toEqual({
+      kind: "pass",
+      setCookie: "cf_locale=ko; Path=/; Max-Age=31536000; SameSite=Lax; Secure",
+      signal: { kind: "switch", from: "en", to: "ko" },
+    });
+    for (const requestKind of ["rsc", "prefetch"] as const) {
+      expect(decide("/ko/omikuji", { cookieHeader, requestKind }), requestKind).toEqual({
+        kind: "pass",
+        setCookie: null,
+        signal: null,
+      });
+      expect(decide("/", { acceptLanguage: "ja-JP", requestKind }), requestKind).toMatchObject({
+        kind: "redirect",
+        location: "/en",
+        signal: null,
+      });
+    }
+  });
+
+  it("뿌리 이동은 쿼리를 지키고 조각을 끝에 붙인다", () => {
+    expect(decide("/?ref=x", { acceptLanguage: "ja-JP" })).toMatchObject({
+      kind: "redirect",
+      location: "/en?ref=x#cf-lr=en.ja",
+      headers: { Vary: "Accept-Language, Cookie", "Cache-Control": "private, no-store" },
+    });
+  });
+
+  it("뿌리 밖 주소는 고른 언어를 따르고 정적 주소와 api 는 쿠키가 있어도 이동하지 않는다", () => {
+    const cookieHeader = "cf_locale=en";
+    expect(decide("/birth?a=1", { cookieHeader, acceptLanguage: "ko" })).toMatchObject({ location: "/en/birth?a=1", signal: null });
+    expect(decide("/birth", { cookieHeader: "cf_locale=ko", acceptLanguage: "en" })).toEqual({ kind: "pass", setCookie: null, signal: null });
+    for (const path of ["/types/a.webp", "/api/open-step/open", "/_next/static/x.js", "/robots.txt"]) {
+      expect(decide(path, { cookieHeader }), path).toEqual({ kind: "pass", setCookie: null, signal: null });
+    }
+  });
+
+  it("닫힌 언어 주소는 이동하지 않고 쿠키를 건드리지 않는다", () => {
+    for (const path of ["/ja", "/ja/omikuji", "/zh-hans/birth"]) {
+      expect(decide(path, { cookieHeader: "cf_locale=en", acceptLanguage: "en" }), path).toEqual({
+        kind: "pass",
+        setCookie: null,
+        signal: null,
+      });
+    }
+  });
+
+  it("영어판 스위치가 꺼졌으면 이동하지 않고 고른 언어와 다른 화면임을 신호로만 싣는다", () => {
+    expect(decide("/", { globalLaunch: false, cookieHeader: "cf_locale=en", acceptLanguage: "en" })).toEqual({
+      kind: "pass",
+      setCookie: null,
+      signal: { kind: "pref_ignored", pref: "en", served: "ko" },
+    });
+    expect(decide("/", { globalLaunch: false, acceptLanguage: "en" })).toEqual({ kind: "pass", setCookie: null, signal: null });
+  });
+});

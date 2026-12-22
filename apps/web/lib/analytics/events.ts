@@ -76,7 +76,7 @@ export interface AnalyticsEventParamMap {
   omikuji_render: { render: OmikujiRender };
   // 상자 장면이 SVG 로 물러섰다(ADR-0069 6절). 매개변수는 없다. 보내는 코드는 뒤 task 가 둔다.
   omikuji_fallback: Record<string, never>;
-  // 언어 자동 넘김·언어 바꿈·고른 언어와 다른 화면을 알린다(ADR-0074 6절). 보내는 코드는 뒤 task 가 둔다.
+  // 언어 자동 넘김·언어 바꿈·고른 언어와 다른 화면을 알린다(ADR-0074 6절). `LocaleSignalBeacon` 이 보낸다.
   locale_auto_route: { locale: OperatorLocale; browser_lang: string };
   locale_switch: { from: OperatorLocale; to: OperatorLocale };
   locale_pref_ignored: { pref: OperatorLocale; served: OperatorLocale };
@@ -167,8 +167,8 @@ export const ANALYTICS_OPTIONAL_PARAMS: Readonly<Partial<Record<AnalyticsEventNa
 /** 허용 값 목록 대신 주소 정리 규칙으로 거르는 키다. 값은 `origin + pathname` 이고 경로의 아이디는 `sanitizePageUrl` 처럼 가린다. */
 const PAGE_URL_PARAMS: ReadonlySet<string> = new Set(["page_location"]);
 
-/** 허용 값 목록 대신 정규식으로 거르는 키다. 지금은 자리만 있어 모든 문자열이 통과한다. 이벤트를 보내기 전에 규칙을 좁힌다. */
-const PATTERN_PARAMS: ReadonlyMap<string, RegExp> = new Map([["browser_lang", /^/]]);
+/** 허용 값 목록 대신 정규식으로 거르는 키다. `browser_lang` 은 주 언어 태그 2~3자나 `und` 만 보낸다(ADR-0074 2.5). */
+const PATTERN_PARAMS: ReadonlyMap<string, RegExp> = new Map([["browser_lang", /^([a-z]{2,3}|und)$/]]);
 
 /** 주소로 읽히면 쿼리·조각을 떼고 아이디를 가린 값을, 읽히지 않으면 null 을 낸다. */
 function sanitizePageUrlParam(value: unknown): string | null {
