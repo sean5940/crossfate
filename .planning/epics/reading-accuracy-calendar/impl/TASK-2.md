@@ -33,7 +33,7 @@ superseded-by: null
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | V1 미충족 · 이 에픽 탓 새 실패 2건(공유 그림 기준)<br>V2 충족 · `expect(` 줄은 지운 것 0, 더한 것 0<br>V3 충족 · 이 에픽 TC 17건 통과<br>V4 미충족 · 빌드 미확인, `aic-ui-lint` 5건<br>V5 충족 · `test/acceptance/` 와 이 문서만 바뀐다 | 해당 없음 · 제품 코드를 고치지 않았다 | 고치기 전 머리에서 아래 표의 시험이 모두 실패했다 | 테스트: `test/acceptance/epic-20261115-i2/regression.test.ts`, `test/acceptance/manse-daily-taekil/manse.test.ts`, `test/acceptance/reading-accuracy-fix/timing.test.ts`, `test/acceptance/fortune-calendar/golden-closed-phase.test.tsx`, `test/acceptance/fortune-calendar/golden-non-korean.test.tsx`, `test/acceptance/seo-geo-aeo/golden-private.test.ts`<br>테스트 이름: 바꾸지 않았다<br>케이스 판단: 새 케이스를 더하지 않았다 |
+| 1 | V1 미충족 · 이 에픽 탓 새 실패 2건(공유 그림 기준)<br>V2 충족 · `expect(` 줄은 지운 것 1, 더한 것 1<br>V3 충족 · 이 에픽 TC 17건 통과<br>V4 미충족 · 빌드 미확인, `aic-ui-lint` 5건<br>V5 충족 · `test/acceptance/` 와 이 문서만 바뀐다 | 해당 없음 · 제품 코드를 고치지 않았다 | 고치기 전 머리에서 아래 표의 시험이 모두 실패했다 | 테스트: `test/acceptance/epic-20261115-i2/regression.test.ts`, `test/acceptance/manse-daily-taekil/manse.test.ts`, `test/acceptance/reading-accuracy-fix/timing.test.ts`, `test/acceptance/fortune-calendar/golden-closed-phase.test.tsx`, `test/acceptance/fortune-calendar/golden-non-korean.test.tsx`, `test/acceptance/seo-geo-aeo/golden-private.test.ts`<br>테스트 이름: 바꾸지 않았다<br>케이스 판단: 새 케이스를 더하지 않았다 |
 
 V5 예외: 이 구현 문서는 `test/acceptance/` 밖에 있다. 자기 구현 문서라 함께 둔다.
 
@@ -48,7 +48,7 @@ V5 예외: 이 구현 문서는 `test/acceptance/` 밖에 있다. 자기 구현 
 | TC-manse-daily-taekil-001 S25 | 시주 신축 → 경자. 보정 시각 01:30 → 00:30 | ADR-0080 2.2·2.3. 1988년 서머타임 |
 | TC-manse-daily-taekil-001 S01·S05·S24·S26 | 보정 시각만 한 시간 앞으로. 네 기둥은 그대로. S01 에는 빠져 있던 `dst` 표지를 붙였다 | ADR-0080 2.2·2.3. 서머타임 |
 | 만세력 표본 머리 단언(`helpers.ts`) | 서머타임 표본의 보정 시각은 입력보다 한 시간 앞이다 | ADR-0080 2.2·2.3 |
-| TC-reading-accuracy-fix-002 | 연·월·일주가 바뀐 표본은 갈래를 끈 계산을 덤프와 견준다. 시주만 바뀐 표본과 나머지는 지금 값을 덤프와 견준다 | ADR-0080 2.7 |
+| TC-reading-accuracy-fix-002 | 1,200건 모두 갈래를 끈 계산이 덤프와 같다. 지금 값이 덤프와 달라도 되는 표본은 `audit-0312`·`audit-0408`·`audit-0432` 셋으로 고정했다. 나머지 1,197건은 지금 값도 덤프와 같다 | ADR-0080 2.2·2.3·2.7. 셋은 서머타임 기간 00시대 출생이라 일주가 전날로 간다 |
 | TC-fortune-calendar-025 | 결과 골든 1개를 다시 뽑았다 | ADR-0080 2.5·2.8 |
 | TC-fortune-calendar-050 | 결과 골든 8개를 다시 뽑았다. 051 도 이 골든을 읽어 함께 통과한다 | ADR-0080 2.5·2.8 |
 | TC-seo-geo-aeo-010 | 결과 골든 1개를 다시 뽑았다 | ADR-0080 2.5·2.8 |
