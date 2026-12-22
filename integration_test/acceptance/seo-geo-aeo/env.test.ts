@@ -78,10 +78,10 @@ describe("env: 공개 경로 도우미", () => {
     expect(new Set(urls).size).toBe(urls.length);
   });
 
-  it("env: 해설 글을 뺀 기대 주소는 한국어가 허브와 뽑기 화면을 더해 48개이고 영어는 46개다", () => {
+  it("env: 해설 글을 뺀 기대 주소는 띠별 신년 쪽 12개를 담아 한국어가 허브와 뽑기 화면을 더해 60개이고 영어는 58개다", () => {
     const withoutGuides = (urls: string[]) => urls.filter((u) => !u.includes("/guides"));
-    expect(withoutGuides(expectedPublicUrls(["ko"], []))).toHaveLength(48);
-    expect(withoutGuides(expectedPublicUrls(["en"], []))).toHaveLength(46);
+    expect(withoutGuides(expectedPublicUrls(["ko"], []))).toHaveLength(60);
+    expect(withoutGuides(expectedPublicUrls(["en"], []))).toHaveLength(58);
   });
 
   it("env: 유형 허브 주소는 한국어 기대 주소에 한 건이고 영어 기대 주소에는 없다", () => {
@@ -102,8 +102,8 @@ describe("env: 공개 경로 도우미", () => {
     for (const l of ["ko", "en"]) {
       expect(expectedPublicUrls([l]), l).toHaveLength(expectedCount(l));
     }
-    expect(expectedCount("ko")).toBe(1 + N_SYS + N_CMP + 32 + LEGAL_PATHS.ko!.length + 1 + 2 + hubCount("ko") + omikujiCount("ko"));
-    expect(expectedCount("en")).toBe(1 + N_SYS + N_CMP + 32 + 3 + 1 + 2);
+    expect(expectedCount("ko")).toBe(1 + N_SYS + N_CMP + 32 + 12 + LEGAL_PATHS.ko!.length + 1 + 2 + hubCount("ko") + omikujiCount("ko"));
+    expect(expectedCount("en")).toBe(1 + N_SYS + N_CMP + 32 + 12 + 3 + 1 + 2);
     expect(expectedCount("ja")).toBe(1 + N_SYS + N_CMP + 32);
   });
 
