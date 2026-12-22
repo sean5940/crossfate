@@ -138,9 +138,9 @@ describe("엔진 새 심볼", () => {
     });
   });
 
-  it("지지 십신은 사주 엔진이 지금 내는 값과 같다", () => {
-    // 갑목 일간에게 자수는 지금 셈으로 양수라 편인이다. 음양 고침은 이 변경에 없다.
-    expect(engines.branchTenGod("갑", "자")).toBe("편인");
+  it("지지 십신은 정기 천간의 음양으로 고른다", () => {
+    // 자수의 정기는 음수인 계수라 갑목 일간에게 정인이다.
+    expect(engines.branchTenGod("갑", "자")).toBe("정인");
     expect(engines.branchTenGod("갑", "인")).toBe("비견");
   });
 
