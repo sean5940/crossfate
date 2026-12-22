@@ -1,5 +1,5 @@
 import { TYPE_KEYS, kstYear } from "@crossfate/axes";
-import { SUBTYPE_SENTENCES, TIMING_NEUTRAL_SENTENCES, TYPE_PAGE_FIXES,fmt, pack, type Locale } from "@crossfate/narrate";
+import { SUBTYPE_SENTENCES, TIMING_NEUTRAL_SENTENCES, TYPE_PAGE_FIXES, fmt, pack, type Locale } from "@crossfate/narrate";
 
 import { buildReadingBundle } from "../result-view/result-reading";
 import { SELECTION_FIXTURE_INPUTS, SELECTION_REFERENCE_TIME } from "./selection-snapshot";
