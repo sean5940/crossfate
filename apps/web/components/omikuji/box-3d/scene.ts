@@ -151,6 +151,8 @@ export async function createBoxScene(host: HTMLElement, opts: BoxSceneOptions): 
   if (box === undefined || stickTemplate === undefined) throw new Error("omikuji box glb: missing nodes");
   // 글리프 묶음은 시제품이 번호를 메시로 그리던 자리다. 번호는 캔버스 텍스처로 쓰므로 떼어 낸다.
   gltf.scene.getObjectByName("Glyphs")?.removeFromParent();
+  // 시제품 상자 앞면에는 일본 제비뽑기 이름이 새겨져 있다. 한국 산통으로 보이게 글씨 메시를 떼어 낸다.
+  gltf.scene.getObjectByName("Box_Label")?.removeFromParent();
 
   const canvas = document.createElement("canvas");
   canvas.style.display = "block";

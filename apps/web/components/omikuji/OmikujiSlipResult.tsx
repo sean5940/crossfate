@@ -99,7 +99,7 @@ export function OmikujiSlipResult(props: {
           <OmikujiSajuCta grade={view.grade} href={sajuHref} label={slipCopy.sajuCta} className={sajuCtaClass} />
         </div>
       </div>
-      <OmikujiResultActions spec={buildSlipShareImageSpec(view, copy)} url={shareUrl} grade={view.grade} saveVariant="outline" />
+      <OmikujiResultActions spec={buildSlipShareImageSpec(view, copy)} url={shareUrl} grade={view.grade} saveVariant="outline" isSlip />
       {view.isPast ? (
         <Link data-ux-key={uxKeyI4("02", "redraw_past")} href={redrawHref} className={redrawLinkClass}>
           {copy.redrawPast}
