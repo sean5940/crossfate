@@ -5,8 +5,8 @@
 도메인은 이 판에서 끝나지 않는다. 재빌드 원장이 어느 도메인에도 안 걸린 기능 디렉토리를 새 도메인 후보로 올리면
 세션에서 수락(`axiom_ledger.py accept`)하거나 도메인이 아니라고 기록(`ack`)해 키운다.
 
-의존 방향(engines ← axes ← match ← narrate, architecture §4.1)은 공리로 두지 않았다. 지금 그래프는 TypeScript import 엣지가
-없어(contains·doc_contains·links_to 뿐) forbidden_edge 가 늘 위반 0 으로 보이기만 한다. 추출기가 import 를 내면 그때 넣는다.
+의존 방향(engines ← axes ← match ← narrate, architecture §4.1)은 아래 [[axioms]] 의 forbidden_edge 여섯이 지킨다. 2026-12-22 부터 그래프가
+TypeScript import 를 실제 파일로 이어 검사할 수 있다. 처음 넣은 날 위반은 0건이다. 시험 파일은 Test class 라 걸리지 않는다.
 
 ```toml
 version = 1
@@ -59,6 +59,49 @@ path_patterns = ["packages/match/src/"]
 name = "Narrative"
 synonyms_ko = ["서술 문장"]
 path_patterns = ["packages/narrate/src/"]
+
+# 계산(engines)부터 문장(narrate)까지 한 방향으로만 기댄다. 거꾸로 가는 import 를 막는다.
+[[axioms]]
+id = "no-engine-to-axis"
+type = "forbidden_edge"
+from_class = "Engine"
+to_class = "Axis"
+relation = "imports_from"
+
+[[axioms]]
+id = "no-engine-to-match"
+type = "forbidden_edge"
+from_class = "Engine"
+to_class = "MatchRule"
+relation = "imports_from"
+
+[[axioms]]
+id = "no-engine-to-narrate"
+type = "forbidden_edge"
+from_class = "Engine"
+to_class = "Narrative"
+relation = "imports_from"
+
+[[axioms]]
+id = "no-axis-to-match"
+type = "forbidden_edge"
+from_class = "Axis"
+to_class = "MatchRule"
+relation = "imports_from"
+
+[[axioms]]
+id = "no-axis-to-narrate"
+type = "forbidden_edge"
+from_class = "Axis"
+to_class = "Narrative"
+relation = "imports_from"
+
+[[axioms]]
+id = "no-match-to-narrate"
+type = "forbidden_edge"
+from_class = "MatchRule"
+to_class = "Narrative"
+relation = "imports_from"
 
 # 도메인도 첫 매칭에서 멈춘다. 체계별 판정 규칙 파일(axes/src/rules/<체계>.ts)이 교차 판정(crossread)보다
 # 먼저 체계 도메인에 잡히도록 체계 넷을 앞에 둔다. 디렉토리 꼴은 끝 슬래시로 닫는다.
