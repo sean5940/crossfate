@@ -3,7 +3,8 @@
  * 뽑기 연출 키우기 증분의 필수 게이트 시험 아홉이다 (ADR-0056 6절, CIC-0001 둘째 명령 안에서 돈다).
  * 기대값은 DESIGN.md motion 과 ADR-0056 6절 숫자를 시험 안에 따로 적은 것이다. 구현 상수를 읽어 기대값을 만들지 않는다.
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -215,6 +216,15 @@ describe("ADR-0056 게이트", () => {
     const names = [...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.devDependencies ?? {})];
     expect(names.length).toBeGreaterThan(0);
     const animation = /lottie|rive|gsap|framer-motion|^motion$|^anime|animejs|react-spring|popmotion|velocity-animate|mo-js/i;
-    expect(names.filter((name) => animation.test(name))).toEqual([]);
+    // lottie-web 은 신년 화면의 기다림 그림 한 자리에만 쓴다(ADR-0077 2.14). 뽑기 소스는 가져오지 않는다.
+    expect(names.filter((name) => animation.test(name))).toEqual(["lottie-web"]);
+    const root = fileURLToPath(new URL("../../../", import.meta.url));
+    const sources = ["components/omikuji", "server/omikuji", "app/[locale]/omikuji"].flatMap((dir) =>
+      readdirSync(join(root, dir), { recursive: true, encoding: "utf8" })
+        .filter((file) => /\.tsx?$/.test(file) && !file.includes("__tests__"))
+        .map((file) => join(root, dir, file)),
+    );
+    expect(sources.length).toBeGreaterThan(0);
+    expect(sources.filter((file) => /lottie/i.test(readFileSync(file, "utf8")))).toEqual([]);
   });
 });

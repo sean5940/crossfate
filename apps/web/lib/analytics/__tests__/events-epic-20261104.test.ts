@@ -156,6 +156,18 @@ describe("ADR-0029 가 정한 분석·구획 상수", () => {
         pref: ["ko", "en", "ja", "zh-hant", "th", "vi"],
         served: ["ko", "en", "ja", "zh-hant", "th", "vi"],
       },
+      newyear_content_view: { surface: ["result", "ddi_page"], lang: ["ko", "en"] },
+      newyear_form_view: { lang: ["ko", "en"] },
+      newyear_result_view: { lang: ["ko", "en"], input: ["birth_date", "birth_year"] },
+      ddi_page_view: { lang: ["ko", "en"] },
+      ddi_page_cta_click: { lang: ["ko", "en"] },
+      newyear_share_view: { kind: ["tojeong", "ddi"], lang: ["ko", "en"] },
+      newyear_share: { kind: ["tojeong", "ddi"], method: ["kakao", "web_share", "copy"], lang: ["ko", "en"] },
+      newyear_shared_open: { lang: ["ko", "en"] },
+      newyear_cross_view: { kind: ["tojeong", "ddi"], lang: ["ko", "en"] },
+      newyear_cross_click: { kind: ["tojeong", "ddi"], lang: ["ko", "en"] },
+      tojeong_result_view: { year: ["2027"], calendar_input: ["solar", "lunar"] },
+      ddi_result_view: { samjae: ["none", "deul", "nul", "nal"], basis_split: ["true", "false"] },
     });
   });
 
