@@ -14,7 +14,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { expectFixtureHead, seedFixtureResults, type FixtureKind } from "./support/fixture-results";
-import { LOCALES, R0, loadAxes, sampleTypeCounts } from "./support/heads";
+import { LOCALES, R0, loadAxes, loadNarrate, sampleTypeCounts } from "./support/heads";
 import { afterRegression, enableBaseRenderEnv } from "./support/regression-after";
 
 vi.mock("server-only", () => ({}));
@@ -74,6 +74,7 @@ describe("반응 항목 고르기", () => {
     const { reactionItemKeysOf } = await import("@/server/result-view/timing-item");
     const { readSubtypeRegressionBase, diffUnchangedReactions } = await import("@/test-support/subtype-regression");
     const { computeAxes } = await loadAxes();
+    const { sharedTypeSentences, typePageSentences } = await loadNarrate();
 
     // 머리: F 머리 단언
     const { resetFixtureDb } = await import("@/test-support/epic-20261104/fixtures");
@@ -147,7 +148,14 @@ describe("반응 항목 고르기", () => {
         // 나눌 수 있는 대유형(axis-only)은 마지막 특징 자리(끝에서 둘째)만 새 규칙이 바꾸므로 그 자리를 뺀 키 목록으로 견준다.
         const withoutNewSlot = (keys: readonly string[]) => (divided ? keys.filter((_, index) => index !== keys.length - 2) : keys);
         const sameKeys = sameList(withoutNewSlot(reactionItemKeysOf(reading)), withoutNewSlot(reactionItemKeysOf(plain)));
-        if (!sameItems(sel, plainBase) || subItems.length > 0 || !sameKeys) problems.unchanged.push(`${id}: sel 이 바꾸기 전 항목과 다르거나 세부형 항목 ${subItems.length}개 키 목록 같음 ${sameKeys}`);
+        // 나눌 수 없는 대유형은 유형 문장이 유형 페이지 문장을 따른다(epic-20261116-i2 TC-005). 그 항목은 같은 순번의 유형 페이지 문장을 기대한다.
+        // 순번은 바꾸기 전 글이 공용 유형 문장의 몇 번째인지로 정한다. 나머지 항목과 axis-only 는 바꾸기 전 글 그대로다.
+        const expectedItems = plainBase.map(({ itemKey, text }) => {
+          if (divided || !isTypeSentenceItemKey(itemKey, "personality")) return { itemKey, text };
+          const at = sharedTypeSentences(typeKey, "personality", "ko").indexOf(text);
+          return { itemKey, text: typePageSentences(typeKey, "personality", "ko")[at] ?? `공용 유형 문장에 없는 글: ${text}` };
+        });
+        if (!sameItems(sel, expectedItems) || subItems.length > 0 || !sameKeys) problems.unchanged.push(`${id}: sel 이 바꾸기 전 항목과 다르거나 세부형 항목 ${subItems.length}개 키 목록 같음 ${sameKeys}`);
       }
     }
 

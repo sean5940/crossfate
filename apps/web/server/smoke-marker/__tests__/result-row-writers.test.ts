@@ -37,6 +37,8 @@ const NOT_REQUEST_PATH_FILES: readonly string[] = [
   "apps/web/lib/db/file.ts",
   "apps/web/lib/db/types.ts",
   "apps/web/scripts/qa/seed-fixtures.ts",
+  // 공유 표본의 행 꼴을 얻으려고 메모리 DB 에만 쓴다.
+  "apps/web/scripts/dump-reading-base.ts",
 ];
 
 async function listSourceFiles(dir: string): Promise<string[]> {

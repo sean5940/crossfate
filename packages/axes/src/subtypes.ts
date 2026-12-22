@@ -9,6 +9,7 @@
 
 import type { AxesResult } from "./index";
 import { SUB_AXIS_IDS, type SubAxisId, type TypeKey } from "./keys";
+import { SUBTYPE_SPEC as GENERATED_SUBTYPE_SPEC } from "./subtypes.generated";
 
 export const SUBTYPES_PER_TYPE = 2;
 
@@ -25,43 +26,9 @@ export interface SubtypeRule {
 
 /**
  * 대유형마다 가르는 소축과 자르는 값. 합성 604명 표본을 `apps/web/scripts/calibrate-subtypes.ts` 로 센 값이다.
- * `null` 은 표본에서 한 명만 받아 나눌 수 없는 대유형이다. 손으로 고치지 않고 스크립트 출력으로만 바꾼다
- * (`--check` 가 다시 센 값과 견준다).
+ * 표는 생성 파일에 있다. 손으로 고치지 않고 `apps/web/scripts/regenerate-reading-data.ts` 로만 바꾼다.
  */
-export const SUBTYPE_SPEC: Readonly<Record<TypeKey, SubtypeRule | null>> = {
-  "발산-순환-속전-확장-만기": { axis: "A2", cut: 0.75 },
-  "발산-순환-속전-확장-조기": { axis: "A4", cut: 0.75 },
-  "발산-순환-속전-심화-만기": { axis: "A4", cut: 0.25 },
-  "발산-순환-속전-심화-조기": { axis: "A1", cut: 1.25 },
-  "발산-순환-만전-확장-만기": { axis: "B3", cut: 0.5 },
-  "발산-순환-만전-확장-조기": { axis: "A1", cut: 0.5 },
-  "발산-순환-만전-심화-만기": { axis: "A3", cut: 0 },
-  "발산-순환-만전-심화-조기": { axis: "A1", cut: 0.5 },
-  "발산-축적-속전-확장-만기": { axis: "B2", cut: 0 },
-  "발산-축적-속전-확장-조기": { axis: "B1", cut: -0.25 },
-  "발산-축적-속전-심화-만기": null,
-  "발산-축적-속전-심화-조기": { axis: "A2", cut: 0.5 },
-  "발산-축적-만전-확장-만기": { axis: "C4", cut: 0 },
-  "발산-축적-만전-확장-조기": { axis: "A1", cut: 0.5 },
-  "발산-축적-만전-심화-만기": { axis: "A1", cut: 0.25 },
-  "발산-축적-만전-심화-조기": { axis: "A1", cut: 0.5 },
-  "축적-순환-속전-확장-만기": { axis: "A1", cut: -0.25 },
-  "축적-순환-속전-확장-조기": { axis: "A1", cut: -0.5 },
-  "축적-순환-속전-심화-만기": { axis: "A1", cut: -0.5 },
-  "축적-순환-속전-심화-조기": { axis: "A1", cut: -0.25 },
-  "축적-순환-만전-확장-만기": { axis: "E1", cut: 1 },
-  "축적-순환-만전-확장-조기": { axis: "A1", cut: 0 },
-  "축적-순환-만전-심화-만기": { axis: "A1", cut: -0.75 },
-  "축적-순환-만전-심화-조기": null,
-  "축적-축적-속전-확장-만기": { axis: "A2", cut: 0 },
-  "축적-축적-속전-확장-조기": { axis: "A1", cut: -0.75 },
-  "축적-축적-속전-심화-만기": { axis: "A2", cut: 0 },
-  "축적-축적-속전-심화-조기": null,
-  "축적-축적-만전-확장-만기": { axis: "A1", cut: -0.25 },
-  "축적-축적-만전-확장-조기": { axis: "A1", cut: -0.5 },
-  "축적-축적-만전-심화-만기": { axis: "A3", cut: -0.5 },
-  "축적-축적-만전-심화-조기": { axis: "A3", cut: -0.5 },
-};
+export const SUBTYPE_SPEC: Readonly<Record<TypeKey, SubtypeRule | null>> = GENERATED_SUBTYPE_SPEC;
 
 /** 표 칸이 `null` 이 아니면 나눌 수 있는 대유형이다. */
 export function isDividedType(typeKey: TypeKey): boolean {

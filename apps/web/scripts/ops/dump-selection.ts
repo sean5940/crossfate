@@ -17,6 +17,26 @@ import type { SelectionSnapshot } from "../../server/results/selection-snapshot.
 
 const USAGE = "사용법: node apps/web/scripts/ops/dump-selection.ts --out <골든 파일 경로>";
 
+/** 골든에서 `baseCommit` 을 뺀 나머지를 셈한다. 재생성 스크립트도 이 함수를 부른다. */
+export async function buildSelectionGolden(): Promise<{
+  referenceTime: string;
+  snapshots: Record<string, Record<string, SelectionSnapshot>>;
+}> {
+  // 결과 문장 모듈은 확장자 없는 상대 import 를 써서 평 node 로는 정적으로 못 푼다. hook 을 건 뒤에 가져온다.
+  const { SELECTION_FIXTURE_INPUTS, SELECTION_LOCALES, SELECTION_REFERENCE_TIME, dumpSelection } = await import(
+    "../../server/results/selection-snapshot.ts"
+  );
+  const snapshots: Record<string, Record<string, SelectionSnapshot>> = {};
+  for (const { id, input } of SELECTION_FIXTURE_INPUTS) {
+    const byLocale: Record<string, SelectionSnapshot> = {};
+    for (const locale of SELECTION_LOCALES) {
+      byLocale[locale] = await dumpSelection(input, locale, SELECTION_REFERENCE_TIME);
+    }
+    snapshots[id] = byLocale;
+  }
+  return { referenceTime: SELECTION_REFERENCE_TIME.toISOString(), snapshots };
+}
+
 export const main = async (argv: string[] = []): Promise<OpsResult> => {
   let out: string | undefined;
   try {
@@ -27,23 +47,11 @@ export const main = async (argv: string[] = []): Promise<OpsResult> => {
   if (out === undefined) return { exitCode: 1, lines: ["--out 이 필요하다.", USAGE] };
 
   try {
-    // 결과 문장 모듈은 확장자 없는 상대 import 를 써서 평 node 로는 정적으로 못 푼다. hook 을 건 뒤에 가져온다.
-    const { SELECTION_FIXTURE_INPUTS, SELECTION_LOCALES, SELECTION_REFERENCE_TIME, dumpSelection } = await import(
-      "../../server/results/selection-snapshot.ts"
-    );
-    const snapshots: Record<string, Record<string, SelectionSnapshot>> = {};
-    for (const { id, input } of SELECTION_FIXTURE_INPUTS) {
-      const byLocale: Record<string, SelectionSnapshot> = {};
-      for (const locale of SELECTION_LOCALES) {
-        byLocale[locale] = await dumpSelection(input, locale, SELECTION_REFERENCE_TIME);
-      }
-      snapshots[id] = byLocale;
-    }
+    const golden = await buildSelectionGolden();
     const baseCommit = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-    const golden = { baseCommit, referenceTime: SELECTION_REFERENCE_TIME.toISOString(), snapshots };
     mkdirSync(dirname(out), { recursive: true });
-    writeFileSync(out, `${JSON.stringify(golden, null, 2)}\n`);
-    return { exitCode: 0, lines: [`골든을 썼다: ${out} (입력 ${SELECTION_FIXTURE_INPUTS.length}개)`] };
+    writeFileSync(out, `${JSON.stringify({ baseCommit, ...golden }, null, 2)}\n`);
+    return { exitCode: 0, lines: [`골든을 썼다: ${out} (입력 ${Object.keys(golden.snapshots).length}개)`] };
   } catch (error) {
     return { exitCode: 1, lines: [`실패: ${error instanceof Error ? error.message : String(error)}`] };
   }

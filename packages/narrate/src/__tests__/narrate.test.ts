@@ -410,7 +410,9 @@ describe("프로필 조립", () => {
       for (const section of profileOf({ date }).sections) {
         const positive = section.headline === domainCopy(section.domain, 1).headline;
         for (const axis of AXES.filter((a) => a.domain === section.domain)) {
-          const opposite = positive ? COPY_BOOK[axis.id].negative : COPY_BOOK[axis.id].positive;
+          // E2 는 양수가 이른 쪽이라 시기 영역의 양수(늦은 쪽)와 부호가 반대다.
+          const oppositeIsNegative = axis.id === "E2" ? !positive : positive;
+          const opposite = oppositeIsNegative ? COPY_BOOK[axis.id].negative : COPY_BOOK[axis.id].positive;
           for (const p of opposite.points) {
             expect(section.points, `${date} ${section.domain}`).not.toContain(p);
             checked += 1;

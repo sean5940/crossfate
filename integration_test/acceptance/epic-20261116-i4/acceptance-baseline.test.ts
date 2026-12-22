@@ -28,7 +28,6 @@ import {
   type VitestJsonReport,
 } from "@/test-support/acceptance-baseline";
 import { readShareImageBaseline } from "@/test-support/share-image-baseline";
-import { readSubtypeRegressionBase } from "@/test-support/subtype-regression";
 
 import { REPO_ROOT, makeTempAcceptanceRepo } from "./support/acceptance-run";
 
@@ -37,6 +36,11 @@ vi.mock("@/node_modules/server-only/index.js", () => ({}));
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
+/**
+ * 이 에픽이 갈라져 나온 커밋 B 다. 목록 파일이 원장으로 다루는 창의 시작이라 바뀌지 않는다.
+ * 전에는 세부형 회귀 기준의 `sourceCommit` 과 견주었다. ADR-0073 2.6 이 그 기준을 새 계산으로 다시 뽑아 커밋이 달라졌으므로 글자로 적는다.
+ */
+const EPIC_BASE = "337c2cf950f42954e3fd8a2714425a2984e5fd05";
 /** 이 에픽(epic-20261116-i4)이 main 에 병합된 커밋이다(PR #895). 목록 파일이 원장으로 다루는 창의 끝이다. */
 const EPIC_END = "904d30c64b2f179be1d94c77d0150bf62fd3c037";
 const OWN_EPIC_DIR = "/epic-20261116-i4/";
@@ -73,12 +77,11 @@ function changedSet(base: string): string[] {
 
 describe("기존 인수 시험의 B 실패 이름과 기대값 변경 목록", () => {
   // 머리 단언: 기준 파일·목록 파일의 모양과 판정 도움이 거짓 통과하지 않는 것.
-  beforeAll(async () => {
+  beforeAll(() => {
     const baselineRed = readBaselineRed();
-    const regression = await readSubtypeRegressionBase();
     const shareImage = readShareImageBaseline();
 
-    expect(baselineRed.sourceCommit, "머리: baselineRed.sourceCommit 이 B 와 같다").toBe(regression.sourceCommit);
+    expect(baselineRed.sourceCommit, "머리: baselineRed.sourceCommit 이 B 와 같다").toBe(EPIC_BASE);
     expect(baselineRed.sourceCommit, "머리: sourceCommit 이 40자 16진수다").toMatch(/^[0-9a-f]{40}$/);
     expect(() => execFileSync("git", ["cat-file", "-e", `${baselineRed.sourceCommit}^{commit}`], { cwd: REPO_ROOT, stdio: "ignore" }), "머리: B 커밋이 저장소에 있다").not.toThrow();
     expect(baselineRed.image, "머리: baselineRed.image 가 TC-003 의 <name>@<digest> 와 같다").toBe(`${shareImage.image.name}@${shareImage.image.digest}`);
