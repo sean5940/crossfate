@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 
 import { ConsentProvider } from "@/components/analytics/ConsentProvider";
+import { LocaleSignalBeacon } from "@/components/analytics/LocaleSignalBeacon";
 import { SiteFooter } from "@/components/SiteFooter";
 import { I18nProvider } from "@/i18n/client";
 import { LOCALE_SETTINGS, assertGlobalLaunchConfig, enabledLocales, type AppLocale } from "@/i18n/config";
+import { openLocales } from "@/i18n/locale-route";
 import { pickClientMessages } from "@/i18n/messages";
 import { pageContext } from "@/i18n/server";
 import { readConsentFromRequest } from "@/lib/analytics/consent-server";
@@ -86,6 +88,8 @@ export default async function RootLayout({
           {children}
         </I18nProvider>
         <SiteFooter locale={locale} />
+        {/* 환경 값은 이름을 글자 그대로 적어야 빌드 때 박힌다. */}
+        <LocaleSignalBeacon open={openLocales({ ENABLED_LOCALES: process.env.ENABLED_LOCALES })} />
         </ConsentProvider>
         {beaconScript && <script dangerouslySetInnerHTML={{ __html: beaconScript }} />}
       </body>

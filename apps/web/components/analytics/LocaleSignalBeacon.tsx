@@ -2,13 +2,67 @@
 
 /**
  * 언어 신호를 분석 이벤트로 보내고 화면 안 언어 이동을 쿠키에 적는 비콘이다(ADR-0074 6절). 보이는 요소가 없다.
- * 지금은 이름과 타입만 있는 스텁이고 루트 레이아웃도 아직 그리지 않는다.
+ * 루트 레이아웃이 `ConsentProvider` 안에 한 번 그린다.
  */
-import type { LocaleSignal, OperatorLocale } from "@/i18n/locale-route";
+import { usePathname } from "next/navigation";
+import { useEffect } from "react";
+
+import {
+  LOCALE_SIGNAL_HASH_KEY,
+  LOCALE_SIGNAL_META_NAME,
+  localeOfPath,
+  localePrefCookieString,
+  parseLocalePref,
+  parseLocaleSignal,
+  type LocaleSignal,
+  type OperatorLocale,
+} from "@/i18n/locale-route";
+import { trackEvent } from "@/lib/analytics/client";
+
+/**
+ * 마지막으로 본 경로다. 언어가 바뀌면 루트 레이아웃이 다시 마운트되므로 컴포넌트 밖에 둔다.
+ * 문서로 새로 연 페이지에서는 비어 있어 첫 마운트를 알아본다.
+ */
+let lastPath: string | null = null;
 
 export function LocaleSignalBeacon(props: { open: readonly OperatorLocale[] }): null {
-  void props;
+  const { open } = props;
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const prevPath = lastPath;
+    lastPath = pathname;
+    if (prevPath === null) {
+      // 문서 이동의 쿠키는 Worker 가 이미 썼다. 응답에 실린 신호만 보낸다.
+      for (const signal of takePageSignals()) sendSignal(signal);
+      return;
+    }
+    const { writeCookie, signal } = clientLocaleTransition({
+      prevPath,
+      nextPath: pathname,
+      cookieValue: parseLocalePref(document.cookie, open),
+      open,
+    });
+    if (writeCookie !== null) document.cookie = localePrefCookieString(writeCookie, location.protocol === "https:");
+    if (signal !== null) sendSignal(signal);
+  }, [pathname, open]);
+
   return null;
+}
+
+/** 주소 조각과 meta 에 실린 신호를 읽고 지운다. 값이 틀렸어도 지운다. */
+function takePageSignals(): LocaleSignal[] {
+  const signals: (LocaleSignal | null)[] = [];
+  const { hash } = location;
+  if (hash.slice(1).split("=")[0] === LOCALE_SIGNAL_HASH_KEY) {
+    signals.push(parseLocaleSignal({ hash }));
+    history.replaceState(history.state, "", `${location.pathname}${location.search}`);
+  }
+  for (const meta of document.querySelectorAll<HTMLMetaElement>(`meta[name="${LOCALE_SIGNAL_META_NAME}"]`)) {
+    signals.push(parseLocaleSignal({ meta: meta.content }));
+    meta.remove();
+  }
+  return signals.filter((signal) => signal !== null);
 }
 
 export interface ClientLocaleTransition {
@@ -23,8 +77,12 @@ export function clientLocaleTransition(input: {
   cookieValue: string | null;
   open: readonly OperatorLocale[];
 }): ClientLocaleTransition {
-  void input;
-  return { writeCookie: null, signal: null };
+  const to = localeOfPath(input.nextPath);
+  if (to === null || !input.open.includes(to) || to === localeOfPath(input.prevPath)) {
+    return { writeCookie: null, signal: null };
+  }
+  const from = input.open.find((locale) => locale === input.cookieValue);
+  return { writeCookie: to, signal: from !== undefined && from !== to ? { kind: "switch", from, to } : null };
 }
 
 type LocaleSignalEvent =
@@ -32,17 +90,19 @@ type LocaleSignalEvent =
   | { name: "locale_switch"; params: { from: OperatorLocale; to: OperatorLocale } }
   | { name: "locale_pref_ignored"; params: { pref: OperatorLocale; served: OperatorLocale } };
 
-/** 스텁이 매개변수 자리에 넣는 빈 값이다. 허용 값 밖이라 실수로 불려도 이벤트가 나가지 않는다. */
-const EMPTY_LOCALE = "" as OperatorLocale;
-
-/** 신호를 이벤트 이름과 매개변수로 옮긴다. 스텁은 이름만 맞고 매개변수는 비어 있다. */
+/** 신호를 이벤트 이름과 매개변수로 옮긴다. */
 export function signalToEvent(signal: LocaleSignal): LocaleSignalEvent {
   switch (signal.kind) {
     case "auto_route":
-      return { name: "locale_auto_route", params: { locale: EMPTY_LOCALE, browser_lang: "" } };
+      return { name: "locale_auto_route", params: { locale: signal.locale, browser_lang: signal.browserLang } };
     case "switch":
-      return { name: "locale_switch", params: { from: EMPTY_LOCALE, to: EMPTY_LOCALE } };
+      return { name: "locale_switch", params: { from: signal.from, to: signal.to } };
     case "pref_ignored":
-      return { name: "locale_pref_ignored", params: { pref: EMPTY_LOCALE, served: EMPTY_LOCALE } };
+      return { name: "locale_pref_ignored", params: { pref: signal.pref, served: signal.served } };
   }
+}
+
+function sendSignal(signal: LocaleSignal): void {
+  const event = signalToEvent(signal);
+  trackEvent(event.name, event.params);
 }
