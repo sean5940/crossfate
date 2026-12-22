@@ -18,6 +18,7 @@ import type { BirthInput } from "@crossfate/engines";
 
 import { textOfKey } from "../epic-20261102/support/tc-helpers";
 import { loadAxes, loadNarrate } from "./support/axes-access";
+import { TIMING_SENTENCES_EXPECTED, shownTimingBandExpected } from "./support/copy";
 import { P1, P4, R0, toFormBirth } from "./support/fixtures";
 import { GOLDEN_SOURCE_COMMIT, assertShownTypeNameHead, assertSupportedLocales, assertTimingSentences, once } from "./support/headers";
 import { TYPE_NAME_KEY, epicKey } from "./support/keys";
@@ -120,9 +121,8 @@ describe("TASK-5 결과 읽기의 유형", () => {
     expect(dump.rows.some((row) => row.input.gender !== undefined), "성별 있는 행").toBe(true);
     expect(dump.rows.some((row) => row.input.gender === undefined), "성별 없는 행").toBe(true);
 
-    const { computeAxes, splitCountOf } = await loadAxes();
+    const { computeAxes, computeTimingIndicators, judgeE2, splitCountOf } = await loadAxes();
     const { shownTypeName } = await loadNarrate();
-    const { timingReadingOf } = await import("@/server/results/timing-reading");
 
     const { db } = await openResultWorld();
     useReferenceNow();
@@ -137,10 +137,11 @@ describe("TASK-5 결과 읽기의 유형", () => {
     for (const { resultId, input } of seeded) {
       const dumpRow = dump.rows.find((row) => inputKey(row.input) === inputKey(input));
       const where = `${dumpRow?.id ?? "?"} ${input.date}`;
-      const typeKey = computeAxes(input).typeKey;
+      const { typeKey, subAxes } = computeAxes(input);
       // 화면 유형 이름은 앞말까지 포함한 글이다(Q-e2-e3-54-23-03 답, ADR-0026 2.11).
       const expectedName = shownTypeName(typeKey, splitCountOf(input), "ko");
-      const expectedTiming = timingReadingOf(input, "ko").text;
+      // 제목과 반대인 시기 문장은 가운데 문장으로 바뀐다(ADR-0073 2.2).
+      const expectedTiming = TIMING_SENTENCES_EXPECTED.ko[shownTimingBandExpected(judgeE2(computeTimingIndicators(input)).band, subAxes)];
       const shown = await readInContext("creator", "ko", resultId, readTypeAndTiming);
 
       if (shown.typeName !== expectedName) problems.push(`${where}: 유형 이름 ${JSON.stringify(shown.typeName)} 기대 ${JSON.stringify(expectedName)}`);

@@ -3,12 +3,13 @@
  * TASK-2 몫 TC-epic-20261115-i2-006(baseline: green): 고친 판정과 그 값을 입력으로 쓰는 판정 밖 결과가 바꾸기 전 커밋과 같다.
  *
  * 파일 머리 단언: 대조표 상수 일치(`IN_SCOPE_SYSTEMS`·`FIXED_SYSTEMS`·`DEPENDENT_SYSTEMS`)와 TC 머리 (가)~(바).
- * 회귀 기준 `REGRESSION_BASE_PATH` 는 TASK-0a 가 `JUDGMENT_BASE_COMMIT` 판정 코드에서 `dump-judgment-base` 로 뽑았다.
+ * 회귀 기준 `REGRESSION_BASE_PATH` 는 ADR-0073 이 계산을 고친 뒤 다시 뽑은 판이다. 그 뒤의 변경이 이 판과 어긋나면 잡는다.
  * 이 증분은 바꾸기 전 커밋에 기둥 수정이 이미 들어 있어 모든 픽스처를 견준다(ADR-0040 2.6). 출처 줄은 스냅숏에 들지 않는다.
  */
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 
 import { describe, expect, it, vi } from "vitest";
 
@@ -21,6 +22,18 @@ vi.mock("@/node_modules/server-only/index.js", () => ({}));
 
 vi.setConfig({ testTimeout: 600_000 });
 
+/**
+ * 골든 대체(ADR-0073 2.6): 시기 부호·지지 십신·태국 요일·달 황경을 고치며 회귀 기준을 `regenerate-reading-data.ts` 로 다시 뽑았다.
+ * 그 스크립트가 머리 칸에 적는 커밋을 여기 글자로 둔다. 다음에 다시 뽑으면 이 값과 근거를 함께 고친다.
+ */
+const REGENERATED_BASE_COMMIT = "1d9abb11a2b9764cd6fe118fd99a3dfcb7c96560";
+
+/** 다시 뽑은 기준은 키를 이름순으로 적는다. 키 순서는 빼고 값과 배열 순서만 견준다. */
+function sameJson(before: unknown, after: unknown): boolean {
+  const plain = (value: unknown): unknown => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
+  return isDeepStrictEqual(plain(before), plain(after));
+}
+
 interface RegressionBase {
   baseCommit: string;
   referenceTime: string;
@@ -32,7 +45,6 @@ describe("고치지 않은 판정의 회귀", () => {
   it("TC-epic-20261115-i2-006 고친 판정과 그 값을 입력으로 쓰는 판정 밖 결과가 바꾸기 전 커밋과 같다", async () => {
     const { JUDGMENT_AUDIT, inScopeSystems, fixedSystems, dependentSystems, oppositeSentences } = await loadNarrate();
     const { IN_SCOPE_SYSTEMS, FIXED_SYSTEMS, DEPENDENT_SYSTEMS } = await import("@/server/result-view/fixed-judgments");
-    const { JUDGMENT_BASE_COMMIT } = await import("@/test-support/judgment-base");
     const { REGRESSION_BASE_PATH, REGRESSION_FIXTURE_INPUTS, REGRESSION_PAIRS, regressionSnapshot, compatSnapshot, diffOutsideFixed } = await import(
       "@/test-support/judgment-regression"
     );
@@ -43,9 +55,9 @@ describe("고치지 않은 판정의 회귀", () => {
     expect([...FIXED_SYSTEMS], "머리: FIXED_SYSTEMS 가 fixedSystems(JUDGMENT_AUDIT) 와 같다").toEqual([...fixedSystems(JUDGMENT_AUDIT)]);
     expect([...DEPENDENT_SYSTEMS], "머리: DEPENDENT_SYSTEMS 가 dependentSystems(JUDGMENT_AUDIT) 와 같다").toEqual([...dependentSystems(JUDGMENT_AUDIT)]);
 
-    // 머리 (가): 회귀 기준은 바꾸기 전 커밋에서 R0 로 뽑은 것이다.
+    // 머리 (가): 회귀 기준은 다시 뽑은 판이고 기준 시각은 R0 다.
     const base = JSON.parse(readFileSync(resolve(REPO_ROOT, REGRESSION_BASE_PATH), "utf8")) as RegressionBase;
-    expect(base.baseCommit, "머리 (가): 회귀 기준 baseCommit 이 JUDGMENT_BASE_COMMIT").toBe(JUDGMENT_BASE_COMMIT);
+    expect(base.baseCommit, "머리 (가): 회귀 기준 baseCommit 이 다시 뽑은 기준 커밋").toBe(REGENERATED_BASE_COMMIT);
     expect(new Date(base.referenceTime).getTime(), "머리 (가): 회귀 기준 referenceTime 이 R0").toBe(R0().getTime());
 
     // 머리 (나): 픽스처가 성별·출생 시각 있음·없음 네 조합과 판정 골든 입력을 담고 궁합 짝이 셋 이상이다.
@@ -99,9 +111,9 @@ describe("고치지 않은 판정의 회귀", () => {
         for (const key of judgmentKeys) {
           if (before.judgments[key] !== after.judgments[key]) problems.push(`${id}.${locale}: judgments.${key} ${String(after.judgments[key])} 기준 ${String(before.judgments[key])}`);
         }
-        if (JSON.stringify(before.timing) !== JSON.stringify(after.timing)) problems.push(`${id}.${locale}: timing`);
+        if (!sameJson(before.timing, after.timing)) problems.push(`${id}.${locale}: timing`);
         if (before.yearFortune !== after.yearFortune) problems.push(`${id}.${locale}: yearFortune`);
-        if (JSON.stringify(before.weekly) !== JSON.stringify(after.weekly)) problems.push(`${id}.${locale}: weekly`);
+        if (!sameJson(before.weekly, after.weekly)) problems.push(`${id}.${locale}: weekly`);
       }
     }
 
@@ -117,7 +129,7 @@ describe("고치지 않은 판정의 회귀", () => {
       for (const locale of LOCALES) {
         const before = base.compat[pair.id]?.[locale];
         const after = await compatSnapshot(a, b, locale, R0());
-        if (JSON.stringify(before) !== JSON.stringify(after)) problems.push(`${pair.id}.${locale}: 궁합 6축이 기준과 다르다`);
+        if (before === undefined || !sameJson(before, after)) problems.push(`${pair.id}.${locale}: 궁합 6축이 기준과 다르다`);
       }
     }
 
