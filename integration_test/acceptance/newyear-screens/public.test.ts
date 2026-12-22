@@ -141,7 +141,8 @@ describe("신년 운세 입구와 공개 쪽", () => {
       expectShows(page.body, locale === "ko" ? `${ko}띠` : name, `${path}: 띠 이름`);
       expectShows(page.body, "2027", `${path}: 신년 해`);
       expect(textOf(page.document, "03.samjae_chip", path), `${path}: 삼재 칩`).toBe(chipText(locale, branch));
-      const years = textOf(page.document, "03.birth_years", path).match(/\d+/g) ?? [];
+      // 해마다 요소를 나누면 글이 사이 없이 붙으므로 네 자리씩 읽는다.
+      const years = textOf(page.document, "03.birth_years", path).match(/\d{4}/g) ?? [];
       expect(years.map(Number), `${path}: 출생 해`).toEqual(publicBirthYears(branch));
 
       expect(page.html, `${path}: HTML 의 noindex`).not.toMatch(/noindex/i);

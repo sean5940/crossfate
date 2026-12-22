@@ -326,10 +326,13 @@ describe("신년 결과 화면", () => {
         expect(entry.getAttribute("href"), `${where}: 주소`).toBe(paths[locale]);
         expect(birthPagePath(locale)).toBe(paths[locale]);
 
+        push.mockClear();
         const { prevented } = await click(entry);
         await settle();
-        // 기본 이동을 막았다면 화면 코드가 스스로 옮겨야 한다.
-        expect(!prevented || errors.navigations() > 0, `${where}: 이동`).toBe(true);
+        // 기본 이동을 막았다면 화면 코드가 스스로 옮겨야 한다. 라우터로 옮기면 주소까지 본다.
+        const pushed = push.mock.calls.map(([href]) => href);
+        expect(pushed.filter((href) => href !== paths[locale]), `${where}: 라우터가 옮긴 다른 주소`).toEqual([]);
+        expect(!prevented || errors.navigations() > 0 || pushed.length > 0, `${where}: 이동`).toBe(true);
         errors.expectNone(where);
       }
     }

@@ -70,6 +70,7 @@ describe("신년 화면 값과 글", () => {
         expect(view.locale, where).toBe(locale);
         expectCard(view.ddi.ipchun, sample.ipchun, locale, `${where} 입춘 띠`);
         expect(view.ddi.split, `${where}: 갈림`).toBe(sample.ipchun !== sample.seol);
+        expect(view.ddi.timeCheckNeeded, `${where}: 시각 확인`).toBe(ddi.timeCheckNeeded);
         if (sample.ipchun === sample.seol) expect(view.ddi.seol, `${where}: 설 띠`).toBeNull();
         else expectCard(view.ddi.seol, sample.seol, locale, `${where} 설 띠`);
 
@@ -89,7 +90,6 @@ describe("신년 화면 값과 글", () => {
           continue;
         }
         expect(view.input, where).toBe("birth_date");
-        expect(view.ddi.timeCheckNeeded, `${where}: 시각 확인`).toBe(ddi.timeCheckNeeded);
         const gua = computeTojeongGua({ ...born, targetYear: 2027 } as Parameters<typeof computeTojeongGua>[0]);
         expect(gua.ok, `${where}: 괘 계산`).toBe(true);
         if (!gua.ok) continue;
