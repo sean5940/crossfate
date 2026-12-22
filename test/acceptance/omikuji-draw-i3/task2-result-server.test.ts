@@ -189,7 +189,7 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i3-001 같은 요청 키 재시도와 �
     expect(artOf(two), "(3) 결과 그림 src·alt 가 첫 렌더와 같다").toEqual(artOf(one));
     expect(one.text(key("02.grade_name")), "(3) 02.grade_name 글").toBe(content.gradeName);
     expect([one.text(key("02.sijo_chojang")), one.text(key("02.sijo_jungjang")), one.text(key("02.sijo_jongjang"))], "(3) 시조 세 줄").toEqual(content.poem.map(norm));
-    expect(content.items.length, "(3) 기록의 항목 풀이가 있다").toBeGreaterThan(0);
+    expect(content.items, "(3) 기록의 항목 풀이 개수").toHaveLength(10);
     for (const item of content.items) {
       expect(one.all(item.uxKey), `(3) 항목 ${item.label} 개수`).toHaveLength(1);
       expect(one.text(item.uxKey), `(3) 항목 ${item.label} 풀이`).toContain(norm(item.line));
@@ -249,6 +249,7 @@ function expectNotFoundScreen(screen: RenderedHtml, label: string): void {
   for (const name of ["02.grade_name", "02.result_art", "02.reading", "02.save_image", "02.share_box", "02.redraw", "02.main_path"]) {
     expect(screen.all(key(name)), `${label} ${name} 개수`).toHaveLength(0);
   }
+  expect(screen.all(ITEM_LIST_KEY), `${label} 항목 풀이 목록 개수`).toHaveLength(0);
 }
 
 /** `rp`(보관 기간이 지난 `jungun`)와 `ra`(남길 `daeun`)를 시드한다. 시드 시각은 세계 시계라서 시계를 옮겼다가 `T0` 로 되돌린다. */

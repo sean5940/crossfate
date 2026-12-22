@@ -23,20 +23,12 @@ superseded-by: null
 
 - 만드는 것: 앞 에픽 인수 시험의 옛 입구 글과 옛 「찾을 수 없음」 화면 기대값을 새 테스트 계획에 맞춘다.
 - 끝난 것: 목록의 시험 일곱 갈래가 모두 통과한다. 앞서 남았던 red 4건도 고쳤다.
-- 멈춘 이유: 전체 게이트에서 단위 시험 1건이 red 다. 그 시험은 이 task 가 고칠 수 있는 목록 밖에 있다.
-- PR 은 열지 않았다. 고친 시험은 이 가지에 커밋해 두었다.
-
-| 미결 사안 | 대기처 | 필요한 조치 |
-|---|---|---|
-| `apps/web/test-support/__tests__/adr-0055-exports.test.ts` 119행이 되돌리기 전 안내 글을 기대한다 | TASK-1 가지 | 기대값을 「생년월일 없이, 폰을 흔들어 하루 세 번 뽑는 오늘의 운세도 있어요.」 로 바꾼다. <!-- style-exempt: 원문 인용 --> |
-
-- TASK-1 가지의 `7a06cc66` 이 안내 글을 되돌렸다. 그 커밋은 이 단위 시험을 함께 고치지 않았다.
-- 이 task 는 두 파일을 모두 바꾸지 않았다. 그래서 기준 가지에서도 같은 단언이 어긋난다.
-- 다른 길: 이 시험을 고칠 목록에 더하면 이 task 가 한 줄을 고친다.
+- 미결 사안: 없다.
+- 풀린 막힘: 전체 게이트에서 `apps/web/test-support/__tests__/adr-0055-exports.test.ts` 119행이 red 였다. TASK-1 가지의 `ab57150f` 가 그 기대값을 고쳤고 이 가지에 합쳤다. 이 task 는 그 파일을 바꾸지 않았다.
 
 ## 6. 자가검증 기록
 
-worktree 는 TASK-1 가지의 `9359b171` 에서 잘랐고 `7a06cc66` 까지 합쳤다.
+worktree 는 TASK-1 가지의 `9359b171` 에서 잘랐고 `ab57150f` 까지 합쳤다.
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
@@ -50,14 +42,14 @@ worktree 는 TASK-1 가지의 `9359b171` 에서 잘랐고 `7a06cc66` 까지 합�
 |---|---|---|
 | `integration_test/acceptance/ko-omikuji-2026-11/support/constants.ts` | `LINK_TEXT` | `context/TASK-0d.md` 71행, `context/TASK-1.md` 175행 |
 | `integration_test/acceptance/ko-omikuji-2026-11/tc-001-entry.test.tsx` | 「뽑기」 포함 단언과 시험 이름을 「뽑는」 으로 바꿨다 | `context/TASK-0d.md` 71행, 하네스 결정 (가) |
-| `test/acceptance/omikuji-draw-i3/task2-result-server.test.ts` (001) | 옛 뽑기 표 대신 쪽지 기록을 읽는다. 풀이는 항목 목록으로, 그림은 결과 그림으로 견준다 | `.planning/epics/omikuji-draw-i3/context/TASK-2.md` 56~61행, `context/TASK-0d.md` 115~118행·150~152행 |
+| `test/acceptance/omikuji-draw-i3/task2-result-server.test.ts` (001) | 옛 뽑기 표 대신 쪽지 기록을 읽는다. 풀이는 항목 목록으로, 그림은 결과 그림으로 견준다 | `.planning/epics/omikuji-draw-i3/context/TASK-2.md` 56~61행, `context/TASK-0d.md` 115~118행·141행·150~152행, 결과 그림은 `.planning/epics/epic-20261220/context/TASK-0d.md` 117행 |
 | `test/acceptance/omikuji-draw-i4/task3-events.test.tsx` (010) | 이 파일에서 무료 열기를 끈다 | `.planning/epics/omikuji-draw-i4/context/TASK-3.md` 58~60행, 하네스 결정 |
-| `test/acceptance/omikuji-draw-i3/task2-result-server.test.ts` (005) | 오류 화면의 Key 셋·글·링크 | `context/TASK-0d.md` 254~258행 |
-| `test/acceptance/omikuji-draw-i4/task1-result-server.test.ts` | 오류 화면의 Key | `context/TASK-0d.md` 254~256행 |
+| `test/acceptance/omikuji-draw-i3/task2-result-server.test.ts` (005) | 오류 화면의 Key 셋·글·링크와 항목 목록 0개 | `context/TASK-0d.md` 254~258행, `context/TASK-1.md` 228~229행 |
+| `test/acceptance/omikuji-draw-i4/task1-result-server.test.ts` | 오류 화면의 Key | `context/TASK-0d.md` 254~258행, `context/TASK-1.md` 229행 |
 | `test/acceptance/omikuji-draw-i4/task3-events.test.tsx` (마) | 오류 화면의 Key | `context/TASK-0d.md` 256행 |
 | 같은 파일 (가)(나) | 옛 뽑기 표 대신 쪽지 기록의 `grade` 와 견준다 | `context/TASK-0d.md` 118행 |
 | `test/acceptance/epic-20261119-i3/tc-008-calm-controls.test.tsx` | 상태 (9)의 두 컨트롤 | `context/TASK-1.md` 282행 |
-| `test/acceptance/fortune-calendar/__golden__/match-m-fc-x.closed.html` | 무료 안내 줄을 옛 결제 안내로 되돌렸다 | `tasks/TASK-3.md` 45행, ADR-0075 2.5 |
+| `test/acceptance/fortune-calendar/__golden__/match-m-fc-x.closed.html` | 무료 안내 줄을 옛 결제 안내로 되돌렸다 | `tasks/TASK-3.md` 45행, `context/TASK-1.md` 97행 |
 
 - 옛 오류 화면의 Key 가 0개인지도 함께 본다.
 - (가)(나)의 식별자 검사는 쪽지 기록의 뽑기 ID·시조·풀이로 채웠다. 옛 표는 비어 있어 토큰만 견주고 있었다.
@@ -70,13 +62,14 @@ worktree 는 TASK-1 가지의 `9359b171` 에서 잘랐고 `7a06cc66` 까지 합�
 
 | 범위 | 결과 줄 |
 |---|---|
-| 목록의 시험 일곱 갈래 | `GATE_PARTIAL_RESULT=green checks=1 sha=9f4cd55d files=7`. 커밋 `7b93c22f` 와 같은 시험 내용으로 커밋 직전에 돌렸다 |
-| `--only` 없이 전체 | `GATE_VERIFY_RESULT=red checks=5 sha=7b93c22f`. 단위 시험 `1 failed / 6617 passed`. 타입 검사·린트·빌드는 통과했다 |
+| 목록의 시험 일곱 갈래 | `GATE_PARTIAL_RESULT=green checks=1 sha=0cf8c219 files=7`. 리뷰 제안을 고친 뒤 커밋 직전에 돌렸다 |
+| `--only` 없이 전체 | `GATE_VERIFY_RESULT=green checks=5 sha=0cf8c219`. 리뷰 제안을 고치기 전 커밋이다. 고친 커밋의 결과는 PR 확인 기록에 적는다 |
 
 - 일곱 갈래: `ko-omikuji-2026-11`, i3 `task2-result-server`, `omikuji-draw-i4`, `tc-008-calm-controls`, `draw-flow`, `seo-geo-aeo`, `golden-closed-phase`.
 - 전체 게이트는 인수 시험을 돌리지 않는다. 일곱 갈래는 따로 돌렸다.
 - `aic-tc-preview` 는 이 worktree 에 task 파일이 없어 종료 코드 2 로 끝났다. 판정을 받지 못했다.
-- `aic-verify-reported-tests` 와 `/review` 는 돌리지 않았다. PR 전에 멈췄기 때문이다.
+- `aic-verify-reported-tests` 는 green 이다(`missing=0`).
+- 독립 리뷰는 차단 0건, 제안 5건이다. 다섯 건을 모두 고쳤다. 시험은 오류 화면의 항목 목록 0개 단언을 더하고 항목 풀이 개수를 10개로 좁혔다.
 
 ## N. Notes
 
