@@ -226,7 +226,7 @@ export function assertSamplesFixture(): void {
     // 시각·성별이 빠진 표본에만 그 표지가 붙는다.
     expect(s.tags.includes("no_time"), label).toBe(s.input.time === undefined);
     expect(s.tags.includes("no_gender"), label).toBe(s.input.gender === undefined);
-    // 출생지가 비어 경도 보정이 없다. 서머타임 표본만 한 시간 앞이고 나머지는 입력 그대로다(ADR-0080 2.3).
+    // 출생지가 비어 경도 보정이 없다. 서머타임 표본만 한 시간 앞이고 나머지는 입력 그대로다(ADR-0080 2.2·2.3).
     expect(s.corrected, label).toEqual(
       s.input.time === undefined
         ? null

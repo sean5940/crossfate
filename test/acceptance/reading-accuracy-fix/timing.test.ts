@@ -102,8 +102,10 @@ describe("시기 판정", () => {
       const { E2 } = computeAxes(input).subAxes;
       const base = before.get(id);
       if (base === undefined) return [`${id}: 덤프에 없다`];
-      // reading-accuracy-calendar 가 기둥을 바꾼 표본만 갈래를 끈 계산으로 덤프와 견준다(ADR-0080 2.7). 나머지는 지금 값이 덤프와 같아야 한다.
-      const pillarsKept = JSON.stringify(computePillars(input)) === JSON.stringify(computePillarsWith(input, NO_CORRECTIONS));
+      // reading-accuracy-calendar 가 연·월·일주를 바꾼 표본만 갈래를 끈 계산으로 덤프와 견준다(ADR-0080 2.7).
+      // 시주만 바뀐 표본을 포함한 나머지는 지금 값이 덤프와 같아야 한다.
+      const [now, old] = [computePillars(input), computePillarsWith(input, NO_CORRECTIONS)];
+      const pillarsKept = now.year === old.year && now.month === old.month && now.day === old.day;
       const uncorrected = computeAxesWith(input, NO_CORRECTIONS).subAxes.E2;
       if (same(base, uncorrected) && same(judged, E2) && (!pillarsKept || same(base, E2))) return [];
       return [`${id}: 기둥 ${pillarsKept ? "그대로" : "바뀜"}, 갈래 끈 값 ${uncorrected}, 덤프 ${base}, 판정 ${judged}(차이 ${Math.abs(judged - base)}), 소축 ${E2}(차이 ${Math.abs(E2 - base)})`];
