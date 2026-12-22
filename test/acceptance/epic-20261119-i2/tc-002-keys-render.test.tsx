@@ -4,7 +4,8 @@
 /**
  * 세 화면의 레지스트리 Key 인수 시험이다. TC-epic-20261119-i2-002 를 다룬다(oracle: widget).
  * 뽑기 패널·결과 화면·결과별 공유 페이지를 그려 레지스트리 Key 요소가 정해진 개수로 있는지 본다.
- * 넘침 방지 클래스와 저장 틀의 calm 상수는 에픽 crossfate-s3-design-md 가 공통 부품으로 바꿔 더 보지 않는다.
+ * 넘침 방지 클래스와 calm 상수는 에픽 crossfate-s3-design-md 가 공통 부품으로 바꿔 더 보지 않는다.
+ * 저장 이미지 틀은 상수 대신 「안이 빈 0×0 상자 하나이고 보조 기술에서 숨는다」 로 본다(ADR-0050 6절).
  * calm 부품 0개는 TC-crossfate-s3-design-md-010, 실제 가로 넘침은 TC-crossfate-s3-design-md-015 가 본다.
  * 앞 증분 Key 는 글자째 적지 않고 `OLD_PREFIX` 조각을 이어 붙여 만든다.
  *
@@ -197,6 +198,13 @@ describe("TC-epic-20261119-i2-002 세 화면의 레지스트리 Key", () => {
             const body = document.body;
             const soft = softChecks();
             soft.check("(2) Key", () => expectKeys(body, { prefix: PREFIX_RESULT, once: RESULT_ONCE, label: "(2) 결과 화면" }));
+            soft.check("(2) 저장 틀", () => {
+              const holders = [...body.querySelectorAll("div:empty")].filter((element) => {
+                const words = [...element.classList];
+                return words.includes("size-0") || (words.includes("h-0") && words.includes("w-0"));
+              });
+              expect(holders.map((element) => element.getAttribute("aria-hidden")), "(2) 안이 빈 0×0 저장 틀의 aria-hidden").toEqual(["true"]);
+            });
             soft.check("(2) 공통", () => expectPlain(body, "(2) 결과 화면"));
             soft.done();
           },

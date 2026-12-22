@@ -68,9 +68,7 @@ describe("조각보 토큰", () => {
     }
 
     expect(KR_RADIUS).toEqual(RADIUS);
-    const fonts = JSON.stringify(KR_FONT);
-    expect(fonts).toContain(FONTS.display);
-    expect(fonts).toContain(FONTS.body);
+    expect(KR_FONT).toEqual(FONTS);
     expect(lower(KR_COLORS), "신년 화면이 쓰는 색 표").toEqual(lower(KR_TOKENS.light));
   });
 });

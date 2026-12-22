@@ -19,7 +19,17 @@ import { launchChromium } from "../three-js-bucket/web-server";
 import { normalizeTarget } from "./helpers";
 import { DESKTOP, PHONE, SMALL_PHONE, open, overflowWhileScrolling, type OpenOptions, type Opened } from "./support/browser";
 import { hexToRgb } from "./support/color";
-import { CALM_MARKERS, HOME_KEYS, PAGE_BACKGROUND, RADIUS, THEMES } from "./support/expected";
+import {
+  CALM_MARKERS,
+  DRAW_CONTROL_KEYS,
+  EXPECTED_COLORS,
+  HOME_KEYS,
+  MIN_HEIGHT,
+  PAGE_BACKGROUND,
+  RADIUS,
+  SOUND_TOGGLE_KEY,
+  THEMES,
+} from "./support/expected";
 import { edgeMisses, focusMisses, looksOf, textMisses, textOverflows, type Look } from "./support/measure";
 import { publicScreens, showScreen, type PublicScreen } from "./support/screens";
 import { seedRecords, type Seed } from "./support/seed";
@@ -85,6 +95,14 @@ describe("공개 화면 전체", () => {
           const expected = hexToRgb(PAGE_BACKGROUND[theme]) ?? [];
           expect.soft(body?.background, `${where} 바탕색`).toBe(`rgba(${[...expected, 1].join(",")})`);
 
+          // 실제 화면에 걸린 CSS 변수가 그 판의 토큰 값인지 본다.
+          const variables = await page.evaluate((names) => {
+            const style = getComputedStyle(document.documentElement);
+            return names.map((name) => [name, style.getPropertyValue(`--${name}`).trim().toLowerCase()] as const);
+          }, Object.keys(EXPECTED_COLORS[theme]));
+          const wrong = variables.filter(([name, value]) => value !== EXPECTED_COLORS[theme][name]);
+          expectNone(wrong.map(([name, value]) => `--${name}: 「${value}」`), `${where} 색 변수`);
+
           const axe = await new AxeBuilder({ page }).options({ runOnly: ["color-contrast"] }).analyze();
           const violations = axe.violations.flatMap((rule) =>
             rule.nodes.map((node) => {
@@ -132,6 +150,11 @@ describe("공개 화면 전체", () => {
       for (const button of homeButtons) {
         expect.soft(button.radius, `${theme} 기준 버튼 ${button.name}`).toEqual(corners(RADIUS.button));
       }
+      // 첫 화면의 주 행동은 개인 조각 하나다. 뽑기 입구가 채운 버튼으로 서면 주 행동이 둘이 된다.
+      const [entry] = await looksOf(page, css(HOME_KEYS.omikuji));
+      expect.soft(entry, `${theme} 뽑기 입구`).toBeDefined();
+      expect.soft(entry?.ui, `${theme} 뽑기 입구 부품`).not.toBe("button-primary");
+      expect.soft(entry?.background, `${theme} 뽑기 입구 바탕`).not.toBe(personal?.background);
       const patchBorder = homePatches[0]?.border;
       const patchFills = [...homePatches.map(({ background }) => background), personal?.background];
       const paint = (look: Look | undefined) => [look?.background, look?.color, look?.font];
@@ -139,6 +162,10 @@ describe("공개 화면 전체", () => {
       for (const screen of screens) {
         const where = `${screen.name} ${theme}`;
         await showScreen(page, web.baseUrl, screen, where);
+        const controls = await looksOf(page, ['[data-ui^="button-"]', ...DRAW_CONTROL_KEYS.map(css)].join(", "));
+        const short = controls.filter(({ ui, height }) => height < (ui === "button-primary" ? MIN_HEIGHT.primary : MIN_HEIGHT.other));
+        expectNone(short.map(({ name, ui, height }) => `${name} ${ui}: ${height}px`), `${where} 낮은 컨트롤`);
+
         const filled = await looksOf(page, '[data-ui="button-primary"]');
         expect.soft(filled.length, `${where} 채운 버튼 수`).toBeLessThanOrEqual(1);
         let primary: Look | undefined;
@@ -154,6 +181,12 @@ describe("공개 화면 전체", () => {
           expect.soft(patch.border, `${where} 조각 ${patch.name} 테두리`).toEqual(patchBorder);
           expect.soft(patchFills, `${where} 조각 ${patch.name} 바탕`).toContain(patch.background);
           expect.soft(patch.shadow, `${where} 조각 ${patch.name} 그림자`).toBe("none");
+        }
+        const [off] = await looksOf(page, css(SOUND_TOGGLE_KEY));
+        if (off !== undefined) {
+          expect.soft(await tap(page.locator(css(SOUND_TOGGLE_KEY))), `${where} 소리 켜기 누르기`).toBe(true);
+          const [on] = await looksOf(page, css(SOUND_TOGGLE_KEY));
+          expect.soft([on?.height, on?.radius], `${where} 켠 소리 토글의 높이와 모서리`).toEqual([off.height, off.radius]);
         }
       }
       await tab.close();
@@ -262,7 +295,9 @@ describe("공개 화면 전체", () => {
       for (const screen of list) {
         await showScreen(tab.page, stretched.baseUrl, screen, screen.name);
         expectNone(await overflowWhileScrolling(tab.page), `${screen.name} 가로 넘침`);
-        expectNone((await textOverflows(tab.page)).found, `${screen.name} 버튼·조각 글 넘침`);
+        const texts = await textOverflows(tab.page);
+        if (/^\/(ko|en)$/.test(screen.path)) expect.soft(texts.count, `${screen.name} 버튼·조각 수`).toBeGreaterThan(0);
+        expectNone(texts.found, `${screen.name} 버튼·조각 글 넘침`);
       }
       await tab.close();
     } finally {

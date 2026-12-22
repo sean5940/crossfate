@@ -107,7 +107,10 @@ export const PAIRS_B: Readonly<Record<ThemeName, readonly ExpectedPair[]>> = {
 };
 
 export const RADIUS = { button: 4, patch: 0 } as const;
-export const FONTS = { display: "Hahmlet", body: "Gothic A1" } as const;
+export const FONTS = { heading: "Hahmlet", body: "Gothic A1" } as const;
+
+/** 컨트롤 높이의 하한(px)이다. 디자인 문서의 「주 버튼 56, 보조 48, 터치 대상 48 이상」 이다. */
+export const MIN_HEIGHT = { primary: 56, other: 48 } as const;
 
 // ───────────────────────── 첫 화면 ─────────────────────────
 
@@ -145,6 +148,15 @@ export const FEATURE_EXPECTED: Readonly<Record<LocaleName, readonly { key: strin
 /** release 스모크가 보는 첫 화면 제목이다. */
 export const HOME_TITLE_KO = "생년월일로 보는 내 성격, 연애, 돈 이야기";
 
+/** 한국어 첫 화면의 뽑기 입구 글이다(화면 명세의 문구 표). */
+export const OMIKUJI_ENTRY_TEXT = "흔들어 오늘의 운세 뽑기";
+
+/** 바닥 환불 정책 링크의 이름이다. 승인 조건이 지금 운영 이름을 그대로 두라고 정했다. */
+export const REFUND_LINK_NAME: Readonly<Record<LocaleName, string>> = {
+  ko: "취소·환불 정책",
+  en: "Cancellation & Refund Policy",
+};
+
 /** 첫 화면에 나오면 안 되는 결제 낱말이다. */
 export const PAYMENT_WORDS: Readonly<Record<LocaleName, readonly string[]>> = {
   ko: ["결제", "환불"],
@@ -161,6 +173,22 @@ export const DRAW_KEYS = {
   wishHint: "ux.omikuji_draw.01.wish_hint",
   gauge: "ux.omikuji_draw.01.gauge",
 } as const;
+
+export const SOUND_TOGGLE_KEY = "ux.epic_20261119_i2.01.sound_toggle";
+
+/** 뽑기·결과·공유 화면의 컨트롤이다. 부품 표지가 없어도 높이를 잰다. */
+export const DRAW_CONTROL_KEYS = [
+  SOUND_TOGGLE_KEY,
+  "ux.epic_20261119_i2.01.shake_start",
+  "ux.epic_20261119_i2.01.hold_draw",
+  "ux.epic_20261119_i2.01.retry_button",
+  "ux.epic_20261119_i2.01.last_result_link",
+  "ux.epic_20261119_i2.02.save_image",
+  "ux.epic_20261119_i2.02.share_button",
+  "ux.epic_20261119_i2.02.copy_link",
+  "ux.epic_20261119_i2.02.redraw",
+  "ux.epic_20261119_i2.03.join_draw",
+] as const;
 
 /** 장면 캔버스의 CSS 크기다(폭 390 / 폭 1280). */
 export const SCENE_SIZE = { narrow: [294, 330], wide: [464, 476] } as const;

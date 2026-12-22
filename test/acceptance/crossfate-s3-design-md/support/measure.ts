@@ -77,9 +77,10 @@ function misses(samples: readonly Sample[]): string[] {
   });
 }
 
-/** axe 가 배경을 정하지 못한 글자를 직접 잰다. 선택자마다 요소 하나다. */
+/** axe 가 배경을 정하지 못한 글자를 직접 잰다. 선택자마다 요소 하나다. 못 찾은 선택자는 재지 못한 것이라 실패로 낸다. */
 export async function textMisses(page: Page, selectors: readonly string[]): Promise<string[]> {
   await install(page);
+  const lost = await page.evaluate((list) => list.filter((selector) => document.querySelector(selector) === null), selectors);
   const samples = await page.evaluate((list) => {
     const kit = (window as unknown as KitWindow).__measure;
     return list.flatMap((selector) => {
@@ -95,7 +96,7 @@ export async function textMisses(page: Page, selectors: readonly string[]): Prom
       return [{ name: kit.name(node), fg, bg, min: large ? 3 : 4.5 }];
     });
   }, selectors);
-  return misses(samples);
+  return [...lost.map((selector) => `${selector}: 요소를 찾지 못해 재지 못했다`), ...misses(samples)];
 }
 
 /**
@@ -145,7 +146,10 @@ export async function edgeMisses(page: Page, bordersOf?: string): Promise<{ coun
   return { count: parts.length, found };
 }
 
-/** Tab 으로 부품을 돌며 포커스 표시를 잰다. 묶음 안의 라디오처럼 Tab 이 건너뛰는 것은 바로 포커스를 준다. */
+/**
+ * Tab 으로 부품을 돌며 포커스 표시를 잰다. 묶음 안의 라디오처럼 Tab 이 건너뛰는 것은 바로 포커스를 준다.
+ * 끝내 포커스를 받지 못한 부품은 재지 못한 것이라 실패로 낸다.
+ */
 export async function focusMisses(page: Page): Promise<{ count: number; found: string[] }> {
   await install(page);
   const total = await page.evaluate((selector) => {
@@ -199,17 +203,33 @@ export async function focusMisses(page: Page): Promise<{ count: number; found: s
     if (state?.probe === String(i)) seen.set(state.probe, state);
   }
 
+  const unreached = await page.evaluate(
+    ({ count, reached }) => {
+      const kit = (window as unknown as KitWindow).__measure;
+      return Array.from({ length: count }, (_, i) => String(i))
+        .filter((probe) => !reached.includes(probe))
+        .map((probe) => {
+          const node = document.querySelector(`[data-focus-probe="${probe}"]`);
+          return `${node === null ? `${probe}번째 부품` : kit.name(node)}: 포커스를 받지 못했다`;
+        });
+    },
+    { count: total, reached: [...seen.keys()] },
+  );
   const found = [...seen.values()].flatMap(({ name, ring, bg }) => {
     if (ring === null) return [`${name}: 포커스 표시가 없다`];
     if (bg === null) return [`${name}: 단색 배경을 찾지 못했다`];
     const [r, g, b, a] = ring;
     return misses([{ name, fg: [r * a + bg[0] * (1 - a), g * a + bg[1] * (1 - a), b * a + bg[2] * (1 - a)], bg, min: 3 }]);
   });
-  return { count: seen.size, found };
+  return { count: seen.size, found: [...unreached, ...found] };
 }
 
 export interface Look {
   name: string;
+  /** 부품 표지(`data-ui`)다. 없으면 빈 글이다. */
+  ui: string;
+  /** 화면에 그려진 높이(px)다. 소수 첫째 자리까지 본다. */
+  height: number;
   background: string;
   color: string;
   font: string;
@@ -230,6 +250,8 @@ export async function looksOf(page: Page, selector: string): Promise<Look[]> {
       const sides = ["Top", "Right", "Bottom", "Left"] as const;
       return {
         name: kit.name(node),
+        ui: node.getAttribute("data-ui") ?? "",
+        height: Math.round(node.getBoundingClientRect().height * 10) / 10,
         background: flat(style.backgroundColor),
         color: flat(style.color),
         font: style.fontFamily,
@@ -248,7 +270,10 @@ export async function looksOf(page: Page, selector: string): Promise<Look[]> {
   }, selector);
 }
 
-/** 버튼과 조각, 그 안에서 글자를 바로 가진 요소 가운데 글이 옆으로 넘친 것이다. */
+/**
+ * 버튼과 조각, 그 안에서 글자를 바로 가진 요소 가운데 글이 옆으로 넘친 것이다.
+ * 인라인 요소는 자기 안쪽 폭이 없어(`clientWidth` 0) 가장 가까운 바깥 상자의 좌우 끝과 견준다.
+ */
 export async function textOverflows(page: Page): Promise<{ count: number; found: string[] }> {
   await install(page);
   return page.evaluate(() => {
@@ -257,9 +282,17 @@ export async function textOverflows(page: Page): Promise<{ count: number; found:
     const holdsText = (node: Element) =>
       [...node.childNodes].some((child) => child.nodeType === Node.TEXT_NODE && (child.textContent ?? "").trim() !== "");
     const nodes = new Set(roots.flatMap((root) => [root, ...[...root.querySelectorAll("*")].filter(holdsText)]));
-    const found = [...nodes]
-      .filter((node) => kit.shown(node) && node.scrollWidth > node.clientWidth)
-      .map((node) => `${kit.name(node)}: ${node.scrollWidth} > ${node.clientWidth}`);
+    const found = [...nodes].filter(kit.shown).flatMap((node) => {
+      if (node.clientWidth > 0) {
+        return node.scrollWidth > node.clientWidth ? [`${kit.name(node)}: ${node.scrollWidth} > ${node.clientWidth}`] : [];
+      }
+      let box = node.parentElement;
+      while (box !== null && box.clientWidth === 0) box = box.parentElement;
+      if (box === null) return [];
+      const [inner, outer] = [node.getBoundingClientRect(), box.getBoundingClientRect()];
+      const over = Math.max(inner.right - outer.right, outer.left - inner.left);
+      return over > 1 ? [`${kit.name(node)}: 바깥 상자를 ${over.toFixed(1)}px 넘었다`] : [];
+    });
     return { count: roots.length, found };
   });
 }

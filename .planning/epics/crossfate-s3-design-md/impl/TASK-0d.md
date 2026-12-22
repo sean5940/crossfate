@@ -33,7 +33,7 @@ superseded-by: null
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 새 인수 시험 | V1~V5 | 시험 파일만 더해 해당 없음 | 구현 전이라 14건이 단언 실패, 2건(008·011) 통과 | `test/acceptance/crossfate-s3-design-md/` 의 `tokens`·`home`·`indexed-pages`·`omikuji-scene`·`omikuji-result`·`all-screens` `.test.ts`. 이름은 TC-ID 로 시작한다. 케이스는 test-plan 의 관측 항목을 그대로 따른다. 주석은 관찰 이유만 적었다 |
+| 1 새 인수 시험 | V1~V5 | 시험 파일만 더해 해당 없음 | 구현 전이라 14건이 단언 실패, 2건(008·011) 통과 | `test/acceptance/crossfate-s3-design-md/tokens.test.ts`, `test/acceptance/crossfate-s3-design-md/home.test.ts`, `test/acceptance/crossfate-s3-design-md/indexed-pages.test.ts`, `test/acceptance/crossfate-s3-design-md/omikuji-scene.test.ts`, `test/acceptance/crossfate-s3-design-md/omikuji-result.test.ts`, `test/acceptance/crossfate-s3-design-md/all-screens.test.ts`. 이름은 TC-ID 로 시작한다. 케이스는 test-plan 의 관측 항목을 그대로 따른다. 주석은 관찰 이유만 적었다 |
 | 2 앞 에픽 시험 고치기 | V6·V8 | 시험 파일만 고쳐 해당 없음 | 새 배치가 없어 지금 코드에서 통과하는지만 봤다 | 아래 표의 파일 전부. 바뀐 뜻에 맞춰 이름을 고쳤다. 케이스는 대신 보는 TC 가 있는 단언만 뺐다. 주석에 옮긴 자리를 적었다 |
 
 ### 앞 에픽 단언과 대신 보는 TC

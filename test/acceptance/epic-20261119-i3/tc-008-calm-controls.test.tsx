@@ -6,7 +6,8 @@
  * 뽑기·결과·공유 세 화면의 상태 열한 개를 새로 그려 상태마다 있어야 하는 컨트롤과 그 글을 본다.
  *
  * 반경·높이·종류(calm 상수 꼴)는 에픽 crossfate-s3-design-md 가 공통 부품으로 바꿔 더 보지 않는다.
- * calm 부품 0개는 TC-crossfate-s3-design-md-010, 부품 모양은 TC-crossfate-s3-design-md-009 가 본다.
+ * calm 부품 0개는 TC-crossfate-s3-design-md-010 이 본다.
+ * 반경과 실제로 그려진 높이, 소리 토글을 켜도 모양이 같은지는 TC-crossfate-s3-design-md-009 가 브라우저에서 잰다.
  *
  * Key 는 레지스트리 값(ux/keys.md 2절)을 글자째 둔다. 지난 날짜의 「오늘의 운세 뽑으러 가기」 는 Key 가 아니라 글로 찾는다.
  * 상태 열한 개는 `runSteps` 로 차례로 돌아 한 상태가 틀려도 나머지를 본다. 한 상태 안의 단언 묶음도 `softChecks` 로 이어서 본다.

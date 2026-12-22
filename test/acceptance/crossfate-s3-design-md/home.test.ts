@@ -2,8 +2,9 @@
 /**
  * 조각보 첫 화면 시험이다. 운영 빌드를 브라우저로 열어 배치·글·링크·이벤트를 본다.
  *
- * 승인 조건(2026-12-22 S3 디자인 승인): 바닥의 환불 정책 링크는 지금 이름 그대로 둔다.
- * 그래서 결제 낱말 검사에서 그 링크 하나의 글만 뺀다.
+ * 승인 조건(2026-12-22 S3 디자인 승인): 바닥의 환불 정책 링크는 지금 운영 이름 그대로 둔다.
+ * 한국어는 「취소·환불 정책」, 영어는 「Cancellation & Refund Policy」 이고 대상은 `/legal/refund` 로 끝난다.
+ * 그래서 결제 낱말 검사에서 그 링크 하나의 글만 뺀다. 그 링크의 속성과 다른 곳은 그대로 센다.
  *
  * 유형 목록(`/type`)과 뽑기(`/omikuji`)는 영어 화면이 없어 영어 첫 화면에서는 보지 않는다.
  */
@@ -25,8 +26,10 @@ import {
   HOME_CARDS,
   HOME_KEYS,
   HOME_TITLE_KO,
+  OMIKUJI_ENTRY_TEXT,
   PAYMENT_WORDS,
   PRICE_PATTERNS,
+  REFUND_LINK_NAME,
   RETIRED_LAYOUT_VALUE,
   SYSTEM_PATHS,
   type LocaleName,
@@ -36,6 +39,7 @@ import { fetchHtml, startBeforeWeb, startWeb, type Web } from "./support/web";
 vi.setConfig({ testTimeout: 600_000, hookTimeout: 2_400_000 });
 
 const LOCALES: readonly LocaleName[] = ["ko", "en"];
+const REFUND_LINK = 'footer a[href$="/legal/refund"]';
 const keySelector = (key: string) => `[data-ux-key="${key}"]`;
 const localTarget = (locale: LocaleName, path: string) => (locale === "ko" ? path : `/en${path}`);
 
@@ -68,7 +72,7 @@ async function openHome(locale: LocaleName, choice: "accept" | "reject" = "accep
 function readableTexts(html: string): string[] {
   const { document } = new JSDOM(html).window;
   for (const node of document.querySelectorAll("body script, body style, body noscript")) node.remove();
-  document.querySelector('footer a[href$="/legal/refund"]')?.remove();
+  document.querySelector(REFUND_LINK)?.replaceChildren();
   const labels = [...document.querySelectorAll("[alt], [aria-label], [title], [content]")].flatMap((node) =>
     ["alt", "aria-label", "title", "content"].map((name) => node.getAttribute(name) ?? ""),
   );
@@ -111,8 +115,8 @@ describe("조각보 첫 화면", () => {
         expect.soft(["absolute", "fixed"], `${where} 배치`).not.toContain(found?.position ?? "absolute");
       });
       expect.soft(paymentTraces(await phone.page.content(), locale), `/${locale} 화면의 결제 흔적`).toEqual([]);
-      const refund = await phone.page.locator('footer a[href$="/legal/refund"]').count();
-      expect.soft(refund, `/${locale} 바닥 환불 정책 링크`).toBe(1);
+      const refund = (await phone.page.locator(REFUND_LINK).allTextContents()).map((text) => text.trim());
+      expect.soft(refund, `/${locale} 바닥 환불 정책 링크의 이름`).toEqual([REFUND_LINK_NAME[locale]]);
       if (locale === "ko") {
         const text = await phone.page.evaluate(() => document.body.textContent ?? "");
         expect.soft(text.includes(HOME_TITLE_KO), "배포 뒤 연기 시험이 찾는 첫 화면 제목").toBe(true);
@@ -184,6 +188,10 @@ describe("조각보 첫 화면", () => {
       for (const [key, path] of linked) {
         const hrefs = (await linkOf(key)).map(normalizeTarget);
         expect.soft(hrefs, `/${locale} ${key} 링크`).toEqual([localTarget(locale, path)]);
+      }
+      if (locale === "ko") {
+        const entry = (await home.page.locator(keySelector(HOME_KEYS.omikuji)).allTextContents()).join(" ").replace(/\s+/g, " ");
+        expect.soft(entry, "뽑기 입구 글").toContain(OMIKUJI_ENTRY_TEXT);
       }
       const listed = await home.page.$$eval(`${keySelector(HOME_KEYS.featureList)} a[href]`, (nodes) =>
         nodes.map((node) => ({ uxKey: node.getAttribute("data-ux-key") ?? "", href: node.getAttribute("href") ?? "" })),

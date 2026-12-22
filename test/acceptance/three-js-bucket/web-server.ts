@@ -28,7 +28,8 @@ import type { Browser, BrowserContextOptions } from "playwright";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const SERVER_READY_MS = 180_000;
-const BUILD_LOCK_WAIT_MS = 1_500_000;
+/** 먼저 잠근 쪽의 설치(900초)와 빌드(1,200초) 한도를 더한 것보다 길게 기다린다. 시험의 준비 한도가 더 짧으면 그쪽이 먼저 끝난다. */
+const BUILD_LOCK_WAIT_MS = 2_700_000;
 const STAMP_FILE = ".three-js-bucket-build-stamp";
 /** 자식 환경에서 빼는 이름이다(테스트 계획 4절). */
 const STRIPPED_ENV = ["GA4_MEASUREMENT_ID", "NEXT_PUBLIC_GA4_MEASUREMENT_ID", "GLOBAL_LAUNCH", "ENABLED_LOCALES", "TZ", "OMIKUJI_NESTED_RUN"];
@@ -186,6 +187,7 @@ const BUILD_PATHS = ["apps/web", "packages", "pnpm-lock.yaml", "package.json", "
  * 환경이 다른 빌드를 공유 `.next` 와 겹치지 않는 임시 worktree 에 만든다.
  * `ref` 가 없으면 지금 HEAD 에 커밋 안 한 변경과 새 파일을 옮겨 얹는다. 내용과 환경이 같으면 다시 빌드하지 않는다.
  * 글 늘림 빌드는 같은 자리의 `.next-stretch` 에 쌓여 두 판이 서로 덮지 않는다.
+ * 임시 worktree(`three-js-bucket-env-…`)는 일부러 남긴다. 다음 실행이 설치와 빌드를 건너뛰고 다시 쓴다.
  */
 async function buildIsolated(opts: { ref?: string; env: ExtraEnv; stretch: boolean }): Promise<IsolatedBuild> {
   const sha = (await run("git", ["rev-parse", "--verify", `${opts.ref ?? "HEAD"}^{commit}`], REPO_ROOT, 60_000)).trim();
@@ -279,6 +281,7 @@ async function startServer(root: string, isolated?: { cwd: string; env: ExtraEnv
   const deadline = Date.now() + SERVER_READY_MS;
   while (Date.now() < deadline) {
     if (child.exitCode !== null || child.signalCode !== null) {
+      await stop();
       throw new Error(`next start 가 끝났다(종료 ${child.exitCode ?? child.signalCode}): ${output.join("").slice(-2000)}`);
     }
     try {
