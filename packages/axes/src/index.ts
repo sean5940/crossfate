@@ -35,6 +35,7 @@ export * from "./time/kst";
 export * from "./timing/indicators";
 export * from "./timing/judge";
 export * from "./timing/spec";
+export * from "./timing/sign";
 
 /**
  * 한 축에 대해 참여 체계의 점수를 모은다.
