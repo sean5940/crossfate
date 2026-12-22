@@ -43,6 +43,7 @@ superseded-by: null
 | 1 패키지 심볼 | V3 충족 · unit `reading-accuracy-exports.test.ts`<br>V2 충족 · 골든 두 파일 diff 없음. `calibrate-subtypes --check` 직접 실행은 권한이 거절했다. 같은 표 대조를 Node 로 띄우는 기존 시험 `calibrate-subtypes.test.ts` 가 green 이다 | grep 으로 확인: `thaiBirthDay` 를 부르는 곳은 태국 엔진과 그 시험뿐이라 `thaiDayKeyOf` 로 옮겨도 부르는 쪽은 그대로다 | 구현 전 red 확인(모듈 없음) | 테스트: `apps/web/test-support/__tests__/reading-accuracy-exports.test.ts`<br>케이스 판단: 태국 요일은 표본 1,200건 전부, 제목 방향은 200건, 시기 문장은 ko·en 카탈로그 전부를 본다<br>주석 문체: 점검함 |
 | 2 시험 도움·스크립트 | V4 부분 충족 · unit 이 `main` 을 두 번 불러 종료 코드 0, 개수, 두 파일의 바이트가 같음을 본다. 평 `node` 실행은 미실행(위 미결 사안)<br>V6 충족 · 인수 시험과 `.github` 를 건드리지 않았다 | 새 파일이라 부르는 곳 없음 | 구현 전 red 확인(모듈 없음) | 테스트: 위와 같은 파일<br>케이스 판단: 공유 결과는 개인·그룹·궁합 한 건씩 심고 열어 덤프 값과 견준다<br>모킹: `server-only` 만 빈 모듈로 대체<br>주석 문체: 점검함 |
 | 3 확인 기록 | V5 충족 · 아래 N절 | 해당 없음 | 해당 없음 | 해당 없음 |
+| 4 CI 실패 고침 | V1 · `saveReading` 호출 파일 목록 시험이 새 덤프 스크립트를 목록 밖 호출로 잡아 CIC-0001 이 실패했다. 덤프 스크립트는 메모리 DB 에만 쓰므로 요청 경로가 아닌 파일 목록에 더했다 | 소스 글을 읽는 시험이라 import 관계로 고르는 관련 시험 실행에는 걸리지 않는다 | 고치기 전 전체 실행에서 red 1건 확인 | 테스트: `apps/web/server/smoke-marker/__tests__/result-row-writers.test.ts` |
 
 V1(전체 게이트) 결과는 PR 확인 기록에 적는다.
 
