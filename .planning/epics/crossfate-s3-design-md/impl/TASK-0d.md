@@ -24,6 +24,7 @@ superseded-by: null
   - 새 배치로 기대값이 바뀌는 앞 에픽 시험의 단언 고치기
 - **지금 판정할 것**
   - TC-001 의 경계 대비 검사에서 테두리와 채움이 없는 글자 버튼, 브라우저가 그리는 체크박스·라디오를 뺐다. 근거는 WCAG 1.4.11 이다.
+  - 명세대로 영어 첫 화면에도 그룹 조각을 요구했다. 지금 제품의 `start=group` 은 한국어에서만 동작한다. 영어 조각을 둘로 둘지 영어 그룹 동작을 만들지 정해야 한다.
 - **남은 위험**
   - 앞 에픽 시험 14건이 결제 화면과 뽑기 저장 행 자리에서 실패한다. 이 task 가 바꾼 단언의 자리가 아니다.
   - 그 14건을 base 체크아웃에서 직접 돌려 보지는 못했다(설치 명령이 권한에서 막힘). 제품 코드와 해당 단언이 base 와 같다는 diff 로 판단했다.
@@ -42,7 +43,7 @@ superseded-by: null
 
 | 파일 | 옛 단언 | 대신 보는 TC |
 |---|---|---|
-| `integration_test/acceptance/epic-20261102/home-cards.test.ts` | 카드 문구·class·영어 그룹 0개·영어 주소 정확값 | 003·004 |
+| `integration_test/acceptance/epic-20261102/home-cards.test.ts` | 카드 문구·class·영어 그룹 0개·영어 주소 정확값 | 003·004. 영어 그룹은 기대가 뒤집혔다. 새 명세는 영어에도 그룹 조각이 있어야 한다고 정했다 |
 | `integration_test/acceptance/epic-20261102/reading-count.test.ts` | 첫 화면 결과 수 줄의 유무와 글 | 없음. 테스트 계획 5절이 누적 수 단언을 지우라고 정했다. 수 계산은 이 파일이 계속 본다. 그 자리의 조각과 링크는 003·004 |
 | `integration_test/acceptance/epic-20261102/reading-count-perf.test.ts` | 첫 화면 결과 수 줄의 유무 | 위와 같다. 렌더 시간은 이 파일이 계속 본다 |
 | `integration_test/acceptance/epic-20261102/env.test.ts`, `support/copy.ts`, `support/tc-helpers.ts` | 위 단언이 쓰던 문구 표와 도우미, 문구 개수 | 카드 문구는 003 |

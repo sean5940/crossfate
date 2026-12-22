@@ -107,8 +107,8 @@ async function readText(page: Page): Promise<ResultText> {
   };
 }
 
-/** 그림 자리 안의 그림과 대체 텍스트다. 이름은 `<img alt>` 나 `role="img"` 의 이름표에서 읽는다. */
-async function readArt(page: Page): Promise<{ images: number; shown: number; name: string }> {
+/** 그림 자리 안의 그림과 주소, 대체 텍스트다. 이름은 `<img alt>` 나 `role="img"` 의 이름표에서 읽는다. */
+async function readArt(page: Page): Promise<{ images: number; shown: number; src: string; name: string }> {
   return page.evaluate((selector) => {
     const slot = document.querySelector(selector);
     const images = [...(slot?.querySelectorAll("img") ?? [])];
@@ -118,7 +118,7 @@ async function readArt(page: Page): Promise<{ images: number; shown: number; nam
       return img.complete && img.naturalWidth > 0 && rect.width > 0 && rect.height > 0 && img.checkVisibility();
     });
     const alt = images.map((img) => img.alt.trim()).find((value) => value !== "");
-    return { images: images.length, shown: shown.length, name: alt ?? labelled?.getAttribute("aria-label")?.trim() ?? "" };
+    return { images: images.length, shown: shown.length, src: images[0]?.src ?? "", name: alt ?? labelled?.getAttribute("aria-label")?.trim() ?? "" };
   }, sel(KEYS.resultArt));
 }
 
@@ -141,6 +141,7 @@ describe("뽑기 결과", () => {
 
     for (const { name, viewport } of SIZES) {
       const artNames: string[] = [];
+      const artSources: string[] = [];
       for (const row of rows) {
         const where = `${name} ${labelOf(row)}`;
         const tab = await openAs(row, viewport);
@@ -157,11 +158,15 @@ describe("뽑기 결과", () => {
         const art = await readArt(tab.page);
         expect.soft(art.images, `${where} 등급 그림 수`).toBe(1);
         expect.soft(art.name, `${where} 등급 그림 대체 텍스트`).not.toBe("");
-        if (row.copyEdition === 2) artNames.push(art.name);
+        if (row.copyEdition === 2) {
+          artNames.push(art.name);
+          artSources.push(art.src);
+        }
         expect.soft(await countKey(tab.page, I2_KEYS.openFail), `${where} 열기 실패 안내`).toBe(0);
         await tab.close();
       }
       expect.soft(new Set(artNames).size, `${name} 서로 다른 대체 텍스트 수: ${artNames.join(" / ")}`).toBe(10);
+      expect.soft(new Set(artSources).size, `${name} 서로 다른 그림 주소 수: ${artSources.join(" / ")}`).toBe(10);
     }
 
     for (const row of rows) {
