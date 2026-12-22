@@ -4,11 +4,13 @@
 
 | 사본 | 원본 | git_blob |
 |---|---|---|
-| 1절 | Product `decisions/adr/0074-locale-route-and-expression-packs.md` 2.7, 6절 표현 자료 부분 | 5aaf633ec9a67fe9d309262ec1512f9598d9435e |
-| 2절 | Product `epics/local-expressions/test-plan.md` TC-005~008 | a158371f7468fdcb6fb6d5d3e219c1e8218570e9 |
-| 3절 | 같은 테스트 계획 2절 끝 「출처 확인 기록」 | a158371f7468fdcb6fb6d5d3e219c1e8218570e9 |
-| 4절 | 같은 테스트 계획 3절 「흉·건강 문구 기준표」 | a158371f7468fdcb6fb6d5d3e219c1e8218570e9 |
-| 5절 | Product `epics/local-expressions/prd.md` REQ-004·005, AC-005~008, N절 등급 표·항목 이름·시가 칸·문구·새 기능 이름 | 942da44da830403d59e2e14888b74fb925b5d8c0 |
+| 1절 | Product `decisions/adr/0074-locale-route-and-expression-packs.md` 2.7, 6절 표현 자료 부분 | 5072db8feda894c53b190eec6f231c24c0468592 |
+| 2절 | Product `epics/local-expressions/test-plan.md` TC-005~008 | 9c366f5812573b04a782e4e654b34912f0ee7aaa |
+| 3절 | 같은 테스트 계획 2절 끝 「출처 확인 기록」 | 9c366f5812573b04a782e4e654b34912f0ee7aaa |
+| 4절 | 같은 테스트 계획 3절 「흉·건강 문구 기준표」 | 9c366f5812573b04a782e4e654b34912f0ee7aaa |
+| 5절 | Product `epics/local-expressions/prd.md` REQ-004·005, AC-005~008, N절 등급 표·항목 이름·시가 칸·문구·새 기능 이름 | c1b729eb3c25155e4b4d00a29644c0ecbabab58b |
+
+2026-12-22 S4a 재계획에서 PRD 재승인(c1b729e) 판으로 다시 옮겼다. 바뀐 것은 AC-006·TC-006·ADR 2.7 의 카이제곱 세는 법뿐이다(한국어 결과 1,000건). 3·4절과 5절의 나머지 원문은 앞 판과 글자가 같다. 시험 고침은 TASK-3 몫이다(`context/TASK-3.md`).
 
 경로 주의: 원문의 `apps/web/src/omikuji/localized-draw.ts` 는 이 저장소에서 `apps/web/server/omikuji/localized-draw.ts` 다. 원문의 `apps/web/test/support/request-key-seed.ts` 는 `apps/web/test-support/request-key-seed.ts` 다(TASK-0a 가 만든다).
 
@@ -18,7 +20,7 @@
 - 뽑기 자료 칸: 뽑기 이름(`name`), 등급 열 개의 이름·한 문장 설명(`grades[g].name`·`.description`), 항목 이름(`items[i].name`), 등급×항목 문구(`lines[g][i]`, 3줄 이상), 등급마다 시(`poems[g]`, 3편 이상, 편마다 세 줄)와 시 형식 말(`poemForm`, 예: 「sijo, a Korean three-line verse」·「時調(韓国の三行詩)」). 이름 칸(뽑기 이름·등급 이름·항목 이름)마다 `sources: readonly string[]`(`https://` 로 시작) 이 하나 이상 있다.
 - 일본어 등급 이름은 PRD N절 등급 표의 일본어 칸과 같다. 영어 등급 이름은 표의 후보로 두고 출처로 확인해 바꿀 수 있다.
 - 자료 파일에 확률·가중치·등급 순서·막대 번호 칸을 두지 않는다. 타입에 그런 칸이 없고, 등급 키 차례는 `OMIKUJI_SLIP_GRADES` 를 쓴다(AC-006 「표현 자료 파일에 확률이나 등급 순서를 담은 칸이 0개」). 시험은 파일 원문에서 `weight`·`prob`·`order`·`stickNo` 같은 칸 이름을 찾는다.
-- 등급과 막대 번호는 `drawSlipOutcome(random, pool?)` 가 난수만으로 정하고 언어를 입력으로 받지 않는다(ADR-0069). 언어별 결과는 `localizeSlip(outcome, locale)` 이 바뀐 결과에서 글만 골라 만든다. AC-006 시험은 `drawLocalizedSlip({ requestKey, locale, random })` 을 같은 요청 키·같은 시드로 세 언어 불러 `outcome` 이 같은지 보고, 1,000개 키의 등급 빈도를 `OMIKUJI_SLIP_GRADE_WEIGHTS` 기대값에 카이제곱 검정한다. 시드는 시험 도우미 `seedOfRequestKey(requestKey)` 가 키에서 만든다.
+- 등급과 막대 번호는 `drawSlipOutcome(random, pool?)` 가 난수만으로 정하고 언어를 입력으로 받지 않는다(ADR-0069). 언어별 결과는 `localizeSlip(outcome, locale)` 이 바뀐 결과에서 글만 골라 만든다. AC-006 시험은 `drawLocalizedSlip({ requestKey, locale, random })` 을 같은 요청 키·같은 시드로 세 언어 불러 `outcome` 이 같은지 보고, 서로 다른 요청 키 1,000개의 한국어 결과로 센 등급 빈도를 `OMIKUJI_SLIP_GRADE_WEIGHTS` 기대값에 카이제곱 검정한다. 세 언어 결과를 모아 세지 않는다. 같은 키의 세 결과는 같은 뽑기라 모으면 같은 1,000건을 세 번 세어 통계량이 세 배가 된다(questions.md 「AC-local-expressions-006 의 세는 법을 고친다」). 시드는 시험 도우미 `seedOfRequestKey(requestKey)` 가 키에서 만든다.
 - 영어·일본어 결과는 이번 배포에서 운영 화면에 나가지 않는다(`/en/omikuji` 는 404 그대로, ja 는 닫힘, A-local-expressions-12). 이 에픽은 화면을 바꾸지 않으므로 뽑기 화면이 `localizeSlip` 을 쓰도록 배선하는 일은 화면 에픽(재디자인 계열)의 몫이다.
 - 새 기능 자료: 기능 키 다섯 `FEATURE_EXPRESSION_KEYS = tojeong·ddi_samjae·manseryeok·iljin·taekil` 마다 `name`·`intro`·`sources` 다. 영어 소개 40~300자에 `Korea`, 일본어 소개 20~150자에 `韓国` 이 들어 있다. 토정비결 이름은 `Tojeong Bigyeol`·`土亭秘訣`, 만세력은 `Manseryeok`·`万年暦`, 삼재는 `Samjae`·`三災` 를 쓴다. 厄年·六曜 는 소개 글에서 「비슷한 풍습」 으로만 견주고 이름에 넣지 않는다(A-local-expressions-06·07). 기능 키는 형제 에픽(newyear-tojeong-ddi 의 ADR 초안, manse-daily-taekil 의 ADR-0071)의 기능 이름을 따르며, 그 에픽이 코드에 다른 키를 두면 TASK-0a 가 그 키로 맞춘다. 이 에픽은 그 기능의 화면에 배선하지 않는다. 영어 기능 화면이 이미 이름을 따로 두고 있으면 그 자리를 바꾸는 일도 화면 에픽 몫이다.
 - 검사 도우미: `expressionPackViolations(locale)` 가 키 덮음·줄 수·시 편 수·한글 글자(`/[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7A3]/`)·금지 표현을 한꺼번에 보고, `collectExpressionSources()` 가 출처 주소 목록을 모은다. 금지 표현 목록(`EXPRESSION_FORBIDDEN_TERMS_EN`·`_JA`)은 QA 가 시험 계획에 적는 흉·건강 문구 기준표의 영어·일본어 판을 그대로 옮긴 상수다. AC-008 의 「시험 계획의 확인 기록」 대조는 인수 시험이 시험 계획 사본(고정값 파일)과 `collectExpressionSources()` 를 견준다.
@@ -64,7 +66,8 @@ verifies: AC-local-expressions-006; oracle: integration
 - 동작: 요청 키마다 ko·en·ja 세 언어로 `drawLocalizedSlip({ requestKey, locale, random: createSeededRandom(seedOfRequestKey(requestKey)) })` 를 한 번씩 부른다. 부를 때마다 난수기를 새로 만든다.
 - 관측 결과:
   - 요청 키마다 세 결과의 `outcome` 등급 키와 막대 번호가 모두 같다(불일치 0건).
-  - 세 언어 결과 3,000개를 모은 등급 빈도로 확률표 기대값에 대한 카이제곱 적합도 통계를 구하면 자유도 9, 유의수준 0.0001 의 기각값 33.72 이하다. 기대값이 5 미만인 등급이 있으면 그 수를 시험 출력에 남긴다.
+  - 서로 다른 요청 키 1,000개의 한국어(ko) 결과 1,000개로 센 등급 빈도로 확률표 기대값에 대한 카이제곱 적합도 통계를 구하면 자유도 9, 유의수준 0.0001 의 기각값 33.72 이하다. en·ja 결과는 빈도에 더하지 않는다(같은 키의 세 결과는 같은 뽑기라 모으면 같은 1,000건을 세 번 센다, questions.md 「AC-local-expressions-006 의 세는 법을 고친다」). 기대값이 5 미만인 등급이 있으면 그 수를 시험 출력에 남긴다.
+  - 양성 대조: 빈도 합이 정확히 1,000 이다(3,000 이 아니다).
   - 표현 자료 파일(`content/expressions/omikuji.en.ts`·`omikuji.ja.ts`·`features.en.ts`·`features.ja.ts`)의 객체 키와 원문에 `weight`·`prob`·`probability`·`odds`·`order`·`rank`·`stick` 이름의 칸이 0개다. 양성 대조로 같은 검사기가 `{ grades: { daikichi: { weight: 1 } } }` 에서 1건을 찾는다.
   - 양성 대조: 1,000 키에서 나온 서로 다른 등급 수가 2 이상이다(난수기가 실제로 돈다).
 
@@ -135,7 +138,7 @@ TC-008 이 견주는 주소 목록이다. 자료의 이름 항목에 남는 출�
 ### AC 원문
 
 - AC-local-expressions-005: 시험 문맥에서 영어·일본어 뽑기 자료를 한국어 자료와 견줘 검사하면 두 언어 모두 한국어의 등급 키 열 개·항목 키 전부·등급×항목 칸 전부에 값이 있고 칸마다 문구가 3줄 이상이며 등급마다 시가 3편 이상이고, 일본어 등급 이름이 N절 등급 표의 일본어 칸과 열 개 모두 같으며 영어 등급마다 이름과 한 문장 설명이 있고, 두 언어 값에 한글 글자가 0개이고, S3 흉·건강 문구 기준표의 영어·일본어 금지 표현이 0개다.
-- AC-local-expressions-006: 시험 문맥에서 서로 다른 요청 키 1,000개마다 서버 뽑기 발급을 ko·en·ja 세 언어로 한 번씩 불러 실행하면 같은 요청 키의 세 결과가 등급 키와 막대 번호에서 모두 같고, 세 언어 결과를 모은 등급 빈도가 한국어 확률표 기대값에 대한 카이제곱 적합도 검정에서 유의수준 0.0001 로 기각되지 않으며, 표현 자료 파일에 확률이나 등급 순서를 담은 칸이 0개다.
+- AC-local-expressions-006: 시험 문맥에서 서로 다른 요청 키 1,000개마다 서버 뽑기 발급을 ko·en·ja 세 언어로 한 번씩 불러 실행하면 같은 요청 키의 세 결과가 등급 키와 막대 번호에서 모두 같고, 서로 다른 요청 키 1,000개의 한국어 결과로 센 등급 빈도가 한국어 확률표 기대값에 대한 카이제곱 적합도 검정에서 유의수준 0.0001 로 기각되지 않으며, 표현 자료 파일에 확률이나 등급 순서를 담은 칸이 0개다.
 - AC-local-expressions-007: 시험 문맥에서 새 기능 다섯의 영어·일본어 자료를 검사하면 기능마다 두 언어의 이름과 정한 길이(영어 40~300자, 일본어 20~150자)의 소개가 있고, 영어 소개마다 `Korea` 가, 일본어 소개마다 `韓国` 이 들어 있으며, 토정비결 이름에 영어 `Tojeong`·일본어 `土亭秘訣` 이 들어 있고, 다섯 이름에 `厄年`·`六曜`·`大安`·`yakudoshi`·`rokuyo` 가 0개이며, 두 언어 값에 한글 글자가 0개다.
 - AC-local-expressions-008: 시험 문맥에서 영어·일본어 표현 자료의 뽑기 이름·등급 이름·항목 이름·새 기능 이름 항목을 모두 모아 검사하면 항목마다 `https://` 로 시작하는 출처 주소가 하나 이상 있고, 모은 주소 목록이 S3 QA 가 시험 계획에 적은 확인 기록(주소마다 열어 본 날짜와 뒷받침하는 말)과 빠짐도 남음도 없이 같으며, 자료에 zh-hant·th·vi 표현 파일이 새로 생긴 것이 0개다.
 

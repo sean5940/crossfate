@@ -1,9 +1,9 @@
 ---
 doc-type: product-ref
 product-project: crossfate
-product-commit: 16d7f7a1bf439f8281a4f6f8d21c1727bbfbfe11
-approval: INDEX-local-expressions@6214b4281473bfb1b5a3bbb627595a5ad74daa33
-approved-at: 2026-12-22T11:49:17+09:00
+product-commit: 689ca7665e4dc43b39ee6e0f3f4a29f76083239f
+approval: INDEX-local-expressions@0fdd9e06a3fc812b330426bbc65bc323e6e383f5
+approved-at: 2026-12-22T13:55:06+09:00
 ---
 
 # local-expressions Product 참조

@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-22
 last-reviewed: 2026-12-22
-status: todo
+status: done
 epic-key: local-expressions
 task-id: TASK-0a
 deps: []
@@ -18,6 +18,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-local-expressions-TASK-0a-7e971a708d4a
 ---
 
 # TASK-0a: 언어 고르기 규칙·비콘·표현 자료 인터페이스 스텁과 확인 기록

@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-22
 last-reviewed: 2026-12-22
-status: todo
+status: done
 epic-key: local-expressions
 task-id: TASK-1
 deps: [TASK-0m]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-local-expressions-TASK-1-77f33166aa7b
 ---
 
 # TASK-1: 뿌리 요청 언어 판정, 고른 언어 쿠키, 측정 신호와 비콘

@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-22
 last-reviewed: 2026-12-22
-status: todo
+status: done
 epic-key: local-expressions
 task-id: TASK-0m
 deps: [TASK-0a, TASK-0d]
@@ -16,6 +16,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: gate-local-expressions-TASK-0m
 ---
 
 # TASK-0m: 진입 웨이브 머지 게이트

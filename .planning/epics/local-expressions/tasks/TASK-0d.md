@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-22
 last-reviewed: 2026-12-22
-status: todo
+status: done
 epic-key: local-expressions
 task-id: TASK-0d
 deps: [TASK-0a]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-local-expressions-TASK-0d-7fe5c4b955e9
 ---
 
 # TASK-0d: 인수 시험 TC-001~014 작성, 기준 값 고정 파일, 앞 에픽 진입 이동 시험 고침
