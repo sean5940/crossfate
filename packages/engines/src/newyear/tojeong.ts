@@ -18,12 +18,11 @@
  *
  * 세계일보 공개 예시(https://www.segye.com/newsView/20060927000592)는 병술년 태세수 20 만
  * 확인해 준다. 월건수·일진수가 어느 간지의 값인지 적지 않아 위 여섯을 가르지 못한다.
- *
- * 지금은 표만 실제값이고 괘 셈은 늘 오류 결과를 돌려준다.
  */
 
-import type { Ganji } from "../calendar/ganji";
-import type { LunarDate, SolarDate } from "../calendar/lunar";
+import { dayGanji, monthGanji, yearGanji, type Ganji } from "../calendar/ganji";
+import { lunarMonthDays, lunarToSolar, type LunarDate, type SolarDate } from "../calendar/lunar";
+import { resolveBirth } from "./birth";
 
 export type CalendarInput = "lunar" | "solar";
 
@@ -39,7 +38,12 @@ export type GuaNumber = {
   key: string;
 };
 
-/** 괘를 낸 근거. 양력으로 넣었으면 `lunarBirth` 는 바꾼 음력 날짜다. */
+/**
+ * 괘를 낸 근거. 양력으로 넣었으면 `lunarBirth` 는 바꾼 음력 날짜다.
+ *
+ * `birthDay` 는 하괘를 셈한 날이다. 보려는 해에 30일이 없어 29일로 셈했으면 29 이고
+ * `lunarBirth.day` 에는 30 이 그대로 남는다.
+ */
 export type GuaBasis = {
   koreanAge: number;
   lunarBirth: LunarDate;
@@ -97,7 +101,59 @@ export const ALL_GUA_KEYS: readonly string[] = [1, 2, 3, 4, 5, 6, 7, 8].flatMap(
   [1, 2, 3, 4, 5, 6].flatMap((middle) => [1, 2, 3].map((lower) => `${upper}${middle}${lower}`)),
 );
 
-/** 출생일과 보려는 해로 괘를 낸다. 던지지 않는다. */
-export function computeTojeongGua(_input: TojeongInput): TojeongResult {
-  return { ok: false, error: "invalid_date" };
+/** 나머지가 0 이면 나누는 수를 쓴다. */
+const remainder = (sum: number, divisor: number) => sum % divisor || divisor;
+
+/**
+ * 출생일과 보려는 해로 괘를 낸다. 던지지 않는다.
+ *
+ * 생월 날수·월건·일진은 모두 보려는 해의 달력에서 읽는다. 윤달 출생은 같은 번호의
+ * 평달로 셈하고, 그 달에 30일이 없으면 29일로 셈한다. 둘 다 `substitutions` 에 남긴다.
+ */
+export function computeTojeongGua(input: TojeongInput): TojeongResult {
+  const { targetYear } = input;
+  const resolved = resolveBirth(input, targetYear);
+  if (!resolved.ok) return resolved;
+
+  const { lunar } = resolved;
+  const { month } = lunar;
+  const substitutions: TojeongSubstitution[] = [];
+  if (lunar.leap) substitutions.push({ kind: "leap_month_as_regular", month });
+
+  // 지원하는 해에는 평달 열둘이 모두 있어 두 값이 null 이 되지 않는다.
+  const birthMonthDays = lunarMonthDays(targetYear, month, false)!;
+  let birthDay = lunar.day;
+  if (birthDay > birthMonthDays) {
+    substitutions.push({ kind: "missing_day_as_last_day", month, from: 30, to: 29 });
+    birthDay = birthMonthDays;
+  }
+  const solarDate = lunarToSolar({ year: targetYear, month, day: birthDay, leap: false })!;
+
+  const koreanAge = targetYear - lunar.year + 1;
+  const taeseGanji = yearGanji(targetYear);
+  const wolgeonGanji = monthGanji(targetYear, month);
+  const iljinGanji = dayGanji(solarDate);
+  const taese = { ganji: taeseGanji, number: TAESE_NUMBER[taeseGanji.label]! };
+  const wolgeon = { ganji: wolgeonGanji, number: WOLGEON_NUMBER[wolgeonGanji.label]! };
+  const iljin = { ganji: iljinGanji, number: ILJIN_NUMBER[iljinGanji.label]!, solarDate };
+
+  const upper = remainder(koreanAge + taese.number, 8) as GuaNumber["upper"];
+  const middle = remainder(birthMonthDays + wolgeon.number, 6) as GuaNumber["middle"];
+  const lower = remainder(birthDay + iljin.number, 3) as GuaNumber["lower"];
+
+  return {
+    ok: true,
+    gua: { upper, middle, lower, key: `${upper}${middle}${lower}` },
+    basis: {
+      koreanAge,
+      lunarBirth: lunar,
+      convertedFromSolar: input.calendar === "solar",
+      taese,
+      wolgeon,
+      iljin,
+      birthMonthDays,
+      birthDay,
+    },
+    substitutions,
+  };
 }
