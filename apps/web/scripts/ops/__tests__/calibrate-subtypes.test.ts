@@ -17,6 +17,7 @@ import { SUB_AXIS_IDS, TYPE_KEYS, type SubAxisId } from "@crossfate/axes";
 import { SUBTYPE_SPEC, type SubtypeRule } from "../../../../../packages/axes/src/subtypes";
 import type { ResultReading, SentenceSource } from "../../../server/result-view/result-reading-source";
 import { syntheticSample604 } from "../../../test-support/timing-sample";
+import { diffSpec } from "../subtype-table";
 import {
   calibrateFromAxes,
   countReach,
@@ -535,10 +536,14 @@ describe("Node 로 직접 실행", () => {
 
     expect(result.stdout, `Node 표준 오류: ${result.stderr}`).toContain("| 유형 키 | 유형 코드 | 가르는 소축 |");
     expect(result.stdout).toMatch(/reach kinds subtype-trait=\d+ axis-only=\d+ undivided=\d+/);
-    const written: { spec: unknown; undivided: unknown; reach: { kinds: Record<string, number> } } = JSON.parse(
-      readFileSync(out, "utf8"),
-    );
+    const written: {
+      spec: Record<string, SubtypeRule | null>;
+      undivided: unknown;
+      reach: { kinds: Record<string, number> };
+    } = JSON.parse(readFileSync(out, "utf8"));
     expect(Object.keys(written).sort()).toEqual(["coverage", "reach", "scores", "spec", "undivided"]);
+    // 다른 칸만 한 줄씩 보여 준다. 표 전체를 견주면 실패 출력이 길어 어느 칸이 다른지 찾기 어렵다.
+    expect(diffSpec(written.spec, SUBTYPE_SPEC)).toEqual([]);
     expect(written.spec).toEqual(SUBTYPE_SPEC);
     expect(written.undivided).toEqual(TYPE_KEYS.filter((typeKey) => SUBTYPE_SPEC[typeKey] === null));
     expect(Object.values(written.reach.kinds).reduce((sum, n) => sum + n, 0)).toBe(syntheticSample604().length);
