@@ -372,7 +372,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
       matchLabel={isEpicDictionaryLocale(locale) ? resultDictionary[locale].resultNext.matchButton : t.matchCta}
       // 무료 열기와 광고 갈래에서는 궁합 안내 줄의 가격 조각을 뺀다. 가격을 보이면 사야 한다고 읽힌다.
       matchNote={freeOpen || adSlot !== null ? withoutPriceSegments(matchCtaNote) : matchCtaNote}
-      share={<ShareBar path={`/result/${id}`} />}
+      share={<ShareBar path={`/result/${id}`} surface="result" />}
       group={groupBlock}
     />
   );

@@ -7,7 +7,7 @@
  */
 
 import { cleanup } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { checkoutScreenElement } from "@/components/open-step/__tests__/premium-screens";
 import { privacyPageElement } from "@/components/legal/privacy-page-element";
@@ -138,7 +138,13 @@ describe("TC-epic-20261102-014 안내 설명 문장의 자리", () => {
       expect(isHidden(refundLink), "04.refund_link 가 숨어 있다").toBe(false);
       expect(refundLink.getAttribute("href"), "04.refund_link 의 href").toBe(publicPath("ko", "/legal/refund"));
       expect(refundLink.hasAttribute("target"), "04.refund_link 의 target").toBe(false);
+      // 골든은 2026-10-23 판이 본문이고 예약된 개정이 없을 때 뽑았다. 무료 공개 개정 공지(2026-12-23) 전 날짜로 고정하고
+      // 새 판 미리 보기 접힘을 걷어 그 판 본문만 견준다. 새 판의 화면은 apps/web/lib/__tests__/freeOpenTerms.test.ts 가 본다.
+      vi.useFakeTimers({ toFake: ["Date"] });
+      onTestFinished(() => void vi.useRealTimers());
+      vi.setSystemTime(new Date("2026-12-01T12:00:00+09:00"));
       const refundPage = await mountElement(() => refundPolicyPageElement("ko"), "환불 정책 페이지");
+      found(refundPage.querySelector("#upcoming-version"), "새 판 미리 보기 접힘").remove();
       const refundText = foldSpaces(found(refundPage.querySelector("main"), "환불 정책 main").textContent ?? "");
       expect(refundText, "환불 정책 페이지 본문").toBe(legalPagesKo.refund);
       for (const sentence of guidance) {

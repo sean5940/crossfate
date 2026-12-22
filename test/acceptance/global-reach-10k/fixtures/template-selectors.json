@@ -1,0 +1,9 @@
+[
+  { "row": "T01", "name": "머리 메뉴·서랍·아래 탐색 막대", "place": "outside_body", "selectors": { "guide": "header, nav", "system": "header, nav", "compare": "header, nav" } },
+  { "row": "T02", "name": "바닥글", "place": "outside_body", "selectors": { "guide": "footer", "system": "footer", "compare": "footer" } },
+  { "row": "T03", "name": "참고용·오락용 안내", "place": "template", "selectors": { "guide": null, "system": null, "compare": null } },
+  { "row": "T04", "name": "결과 안내와 결과 링크", "place": "template", "selectors": { "guide": "[data-ux-key=\"ux.seo_geo_aeo.01.start_lead\"], [data-ux-key=\"ux.seo_geo_aeo.01.start_link\"]", "system": "[data-ux-key=\"ux.seo_geo_aeo.01.start_lead\"], [data-ux-key=\"ux.seo_geo_aeo.01.start_link\"]", "compare": "[data-ux-key=\"ux.seo_geo_aeo.01.start_lead\"], [data-ux-key=\"ux.seo_geo_aeo.01.start_link\"]" } },
+  { "row": "T05", "name": "이어 읽기 목록", "place": "template", "selectors": { "guide": "[data-ux-key=\"ux.global_reach_10k.02.related_list\"]", "system": "[data-ux-key=\"ux.global_reach_10k.02.related_list\"]", "compare": "[data-ux-key=\"ux.global_reach_10k.02.related_list\"]" } },
+  { "row": "T06", "name": "유형 링크 묶음", "place": "template", "selectors": { "guide": null, "system": null, "compare": null } },
+  { "row": "T07", "name": "다른 체계 해설·비교로 가는 기존 링크 목록", "place": "template", "selectors": { "guide": null, "system": "main > section:last-of-type", "compare": "main > section:last-of-type" } }
+]

@@ -77,10 +77,17 @@ export const SELECTION_REFERENCE_TIME: Date = new Date("2026-09-06T12:00:00+09:0
 /** 골든은 `ENABLED_LOCALES` 가 아니라 이 두 로캘로 뽑는다. 이 main 에서 en 은 꺼져 있다. */
 export const SELECTION_LOCALES: readonly AppLocale[] = ["ko", "en"];
 
+/**
+ * 골든 파일은 키를 이름순으로 쓴다. 덤프도 같은 순서로 내야 `JSON.stringify` 로 견주는 시험이 값이 같을 때 통과한다.
+ */
+function sortedByKey<T extends object>(value: T): T {
+  return Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) as T;
+}
+
 function section(sectionId: string, sentences: readonly ReadingSentence[]) {
   return {
     sectionId,
-    sources: sentences.map((s) => s.source),
+    sources: sentences.map((s) => sortedByKey(s.source)),
     texts: sentences.map((s) => s.text),
   };
 }
@@ -93,7 +100,7 @@ export function dumpSelection(
   const { reading, type32, scores, crossVerdicts } = buildReadingBundle(input, locale, referenceTime);
   return Promise.resolve({
     type32,
-    scores,
+    scores: sortedByKey(scores),
     crossVerdicts,
     sections: [
       section("year_fortune", reading.yearFortune),
@@ -105,9 +112,13 @@ export function dumpSelection(
   });
 }
 
+/** t33~t45 는 합성 표본(`auditSample`)에서 골라 출생지 칸까지 그대로 옮긴다. */
+const SEOUL = { lat: 37.5665, lon: 126.978, tzOffsetMinutes: 540 } as const;
+
 /**
- * 골든의 키라서 id 를 한 번 정하면 바꾸지 않는다. t01~t32 는 유형 32개를 하나씩 맞춘 입력이고
- * (1960~1989년 날짜를 훑어 유형 열쇠별 첫 후보를 모았다), edge-* 는 경계 입력이다.
+ * 골든의 키라서 id 를 한 번 정하면 바꾸지 않는다. t01~t45 를 합치면 유형 32개를 모두 덮고 edge-* 는 경계 입력이다.
+ * t01~t32 는 판정 규칙을 고치기 전에 유형마다 하나씩 고른 입력이다. 지금 규칙에서는 19개 유형만 덮어
+ * 나머지 13개 유형의 입력을 t33~t45 로 더했다. 규칙이 또 바뀌어 빠진 유형이 생기면 같은 방법으로 뒤에 더한다.
  */
 export const SELECTION_FIXTURE_INPUTS: readonly { id: string; input: BirthFixtureInput }[] = [
   { id: "t01", input: { date: "1960-01-01", time: "03:20" } },
@@ -142,6 +153,19 @@ export const SELECTION_FIXTURE_INPUTS: readonly { id: string; input: BirthFixtur
   { id: "t30", input: { date: "1971-06-12", time: "12:00", gender: "female" } },
   { id: "t31", input: { date: "1977-03-13", time: "08:45", gender: "male" } },
   { id: "t32", input: { date: "1960-10-05", time: "03:20" } },
+  { id: "t33", input: { date: "1923-11-07", time: "06:06", gender: "male", ...SEOUL } },
+  { id: "t34", input: { date: "1933-08-28", time: "11:17", gender: "female", ...SEOUL } },
+  { id: "t35", input: { date: "1923-09-01", time: "16:40", gender: "male", ...SEOUL } },
+  { id: "t36", input: { date: "1973-03-01", time: "04:40", gender: "male", ...SEOUL } },
+  { id: "t37", input: { date: "1920-03-07", time: "14:26", gender: "male", ...SEOUL } },
+  { id: "t38", input: { date: "1925-09-06", time: "02:26", gender: "male", ...SEOUL } },
+  { id: "t39", input: { date: "1931-03-08", time: "14:26", gender: "male", ...SEOUL } },
+  { id: "t40", input: { date: "1921-02-05", time: "12:36", gender: "male", ...SEOUL } },
+  { id: "t41", input: { date: "1920-05-13", time: "04:52", gender: "male", ...SEOUL } },
+  { id: "t42", input: { date: "1921-04-13", time: "02:02", gender: "male", ...SEOUL } },
+  { id: "t43", input: { date: "1925-08-04", time: "19:13", gender: "female", ...SEOUL } },
+  { id: "t44", input: { date: "1927-07-08", time: "22:46", gender: "male", ...SEOUL } },
+  { id: "t45", input: { date: "1922-03-14", time: "00:12", gender: "male", ...SEOUL } },
   { id: "edge-2300", input: { date: "1990-05-15", time: "23:00", gender: "male" } },
   { id: "edge-2359", input: { date: "1990-05-15", time: "23:59", gender: "female" } },
   { id: "edge-0000", input: { date: "1990-05-16", time: "00:00" } },

@@ -1,5 +1,5 @@
 /**
- * 육각 오미쿠지 상자 3D 장면이다 (ADR-0069 2.1·2.2·6절).
+ * 육각 산통 3D 장면이다 (ADR-0069 2.1·2.2·6절).
  *
  * three·GLTFLoader·meshopt 해독기·Rapier 를 정적으로 부르는 유일한 파일이다.
  * 이 모듈은 `load.ts` 의 `import("./scene")` 한 곳에서만 불러 별도 청크로 떨어진다.
@@ -33,6 +33,7 @@ import {
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
+import { stickFaceLabel } from "../copy";
 import { hexWallPose, yawQuaternion } from "./hex-walls";
 import { EXIT_AT_MS, GRIP_PITCH_DEG, OPEN_AT_MS, STICK_COUNT } from "./proto-constants";
 
@@ -97,7 +98,7 @@ const STICK_INK = 0x2b1d12;
 /** 캔버스 fillStyle 이 받는 `#rrggbb` 꼴로 바꾼다. */
 const cssHex = (color: number): string => `#${color.toString(16).padStart(6, "0")}`;
 
-/** 「第 NN 番」을 세로로 쓴 캔버스 텍스처다. 페이지 글꼴 파일을 새로 받지 않고 시스템 명조(`serif`)를 쓴다. */
+/** 산가지 번호 숫자만 세로로 쓴 캔버스 텍스처다. 페이지 글꼴 파일을 새로 받지 않고 시스템 명조(`serif`)를 쓴다. */
 function stickNumberTexture(stickNo: number): CanvasTexture {
   const canvas = document.createElement("canvas");
   canvas.width = 64;
@@ -109,10 +110,10 @@ function stickNumberTexture(stickNo: number): CanvasTexture {
     ctx.fillStyle = cssHex(STICK_INK);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    // 화면 번호(`stickNumberLabel`)와 같은 꼴로 0 을 채우지 않는다.
-    const glyphs = ["第", ...String(stickNo).split(""), "番"];
+    const glyphs = stickFaceLabel(stickNo).split("");
     const step = canvas.height / (glyphs.length + 0.5);
-    ctx.font = `600 ${Math.floor(step * 0.82)}px serif`;
+    // 한 자리 번호는 세로 칸이 남아 글자가 면 폭을 넘는다. 숫자 폭이 글자 크기의 절반쯤이라 폭의 1.4배에서 묶는다.
+    ctx.font = `600 ${Math.floor(Math.min(step * 0.82, canvas.width * 1.4))}px serif`;
     glyphs.forEach((glyph, index) => ctx.fillText(glyph, canvas.width / 2, step * (index + 0.75)));
   }
   const texture = new CanvasTexture(canvas);
@@ -150,6 +151,8 @@ export async function createBoxScene(host: HTMLElement, opts: BoxSceneOptions): 
   if (box === undefined || stickTemplate === undefined) throw new Error("omikuji box glb: missing nodes");
   // 글리프 묶음은 시제품이 번호를 메시로 그리던 자리다. 번호는 캔버스 텍스처로 쓰므로 떼어 낸다.
   gltf.scene.getObjectByName("Glyphs")?.removeFromParent();
+  // 시제품 상자 앞면에는 일본 제비뽑기 이름이 새겨져 있다. 한국 산통으로 보이게 글씨 메시를 떼어 낸다.
+  gltf.scene.getObjectByName("Box_Label")?.removeFromParent();
 
   const canvas = document.createElement("canvas");
   canvas.style.display = "block";

@@ -31,6 +31,19 @@ export const TIMING_SENTENCES_EXPECTED = {
 } as const;
 
 /**
+ * 화면에 보일 시기 문장의 구간이다. ADR-0073 2.2 를 시험이 따로 옮긴 것이고 구현의 맞춤 함수를 부르지 않는다.
+ * 제목 방향도 유형 키에서 읽지 않고 소축 점수로 계산한다. E2 는 양수가 조기라 부호를 뒤집고 0 은 만기다(ADR-0073 2.1).
+ * 「만기」 제목에 early 이거나 「조기」 제목에 late 이면 가운데 문장을 보인다. E2 판정 구간 자체는 그대로다.
+ */
+export function shownTimingBandExpected(
+  band: "early" | "mid" | "late",
+  { E1, E2, E3 }: { readonly E1: number; readonly E2: number; readonly E3: number },
+): "early" | "mid" | "late" {
+  const opposite = (E1 - E2 + E3) / 3 >= 0 ? "early" : "late";
+  return band === opposite ? "mid" : band;
+}
+
+/**
  * luck-deep 진입 문구다. ko 는 화면 명세 3절의 ko 판 가격 예시 줄이고 en 은 가격 없는 글이다.
  * ko 줄의 금액은 예시라 화면 기대값으로 쓰지 않는다. 화면의 금액은 그 접속의 `salePriceLabel` 과 견준다(테스트 계획 1절 「진입 글의 금액」).
  */

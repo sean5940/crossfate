@@ -11,6 +11,7 @@
 
 import type { Locale } from "@crossfate/narrate";
 
+import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
 
 import { findGuide } from "./systemGuide";
@@ -50,4 +51,10 @@ export function compareNames(
     left: findGuide(locale, guide.left)?.name ?? guide.left,
     right: findGuide(locale, guide.right)?.name ?? guide.right,
   };
+}
+
+/** 메타 설명. 다른 페이지가 이 페이지를 소개하는 한 줄로도 쓴다. */
+export function compareDescription(locale: Locale, guide: CompareGuide): string {
+  const { metaDescription } = getMessages(locale).ui.comparePage;
+  return fmt(metaDescription, { ...compareNames(locale, guide), tagline: guide.tagline });
 }

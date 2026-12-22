@@ -5,7 +5,7 @@ import type { DrawStore } from "../draw-store";
 import { OMIKUJI_DAILY_LIMIT } from "../grades";
 import { drawResponse, handleDrawRequest, parseDrawRequest } from "../handle-draw";
 import { createMemoryDrawStore } from "../memory-draw-store";
-import { drawSlipOutcome } from "../draw";
+import { drawSlipOutcomeV2 } from "../draw";
 import type { RandomSource } from "../random";
 import { DRAW_TOKEN_COOKIE } from "../token";
 
@@ -185,9 +185,10 @@ describe("handleDrawRequest 발급 결과", () => {
       random: cyclingRandom(...values),
     });
 
-    const expected = drawSlipOutcome(cyclingRandom(...values));
+    const expected = drawSlipOutcomeV2(cyclingRandom(...values));
     const slip = await store.findSlipByDay(TOKEN_A, DAY, 1);
-    expect([slip?.grade, slip?.stickNo, slip?.poemNo]).toEqual([expected.grade, expected.stickNo, expected.poemNo]);
+    expect(slip).toMatchObject(expected);
+    expect(slip?.copyEdition).toBe(2);
     expect(await store.listDrawRows()).toEqual([]);
     expect(Object.keys(result.body).sort()).toEqual([
       "drawIndex",

@@ -6,6 +6,8 @@
  * 스텁에서도 assertion 실패로 끝나게, 던질 수 있는 호출은 settle 로 감싸고 어긋난 점은 목록에 모아 한 번에 견준다.
  */
 
+import { isDeepStrictEqual } from "node:util";
+
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { createMemoryReactionStore } from "@/server/reactions/memory-reaction-store";
@@ -105,11 +107,12 @@ it("TC-result-expectation-gap-013 항목 키 하나가 판정 하나에 대응�
       // 새 규칙(epic-20261116-i2)에서는 마지막 자리가 성격 설명(others)의 세부형 문장일 수 있어 그 문장은 옛 선택 덤프의 구획 출처에 같은 자리 판정 출처가 없다.
       // 그때는 selectReactionItemsFor 에 넣은 읽기의 성격 문장(features·others) 출처에서 같은 출처를 찾는다.
       const readingSources = [...reading.personality.features, ...reading.personality.others].map((sentence) => sentence.source);
+      // 선택 덤프는 키를 이름순으로 낸다. 그래서 키 순서는 보지 않고 값만 견준다.
       const slotSource =
         source.system === SUBTYPE_SYSTEM
           ? (personalitySources.find((candidate) => candidate.slot === source.slot && isTypeSentenceSource(candidate, "personality")) ??
-            readingSources.find((candidate) => JSON.stringify(candidate) === JSON.stringify(source)))
-          : personalitySources.find((candidate) => JSON.stringify(candidate) === JSON.stringify(source));
+            readingSources.find((candidate) => isDeepStrictEqual(candidate, source)))
+          : personalitySources.find((candidate) => isDeepStrictEqual(candidate, source));
       if (slotSource === undefined) {
         problems.push(`${entry.id} ${key}: source 가 성격 설명 구획 sources 에 없다`);
       }

@@ -7,13 +7,14 @@
  * 그래서 서버는 이미지 명세·공유 주소·단계만 넘기고 문구는 여기서 한국어판을 붙인다.
  * 두 자식이 아무것도 그리지 않으면 묶음이 비어 `empty:hidden` 으로 여백도 남지 않는다.
  * 쪽지 판은 저장 버튼을 테두리 꼴로 받는다(`saveVariant`). 주 행동이 본편 길 하나이기 때문이다.
+ * 쪽지 판(`isSlip`)은 저장·공유 안내 문구도 쪽지 판 것을 쓴다(UX-epic-20261220-i2-02).
  */
 
 import type { JSX } from "react";
 
 import type { OmikujiAnyGrade } from "@/server/omikuji/grades";
 
-import { OMIKUJI_RESULT_COPY_KO } from "./copy";
+import { OMIKUJI_RESULT_COPY_KO, OMIKUJI_SLIP_FRAME_COPY_KO } from "./copy";
 import { OmikujiSaveButton, type OmikujiSaveVariant } from "./OmikujiSaveButton";
 import { OmikujiShareBox } from "./OmikujiShareBox";
 import type { ShareImageSpec } from "./share-image";
@@ -24,13 +25,15 @@ export function OmikujiResultActions(props: {
   url: string;
   grade: OmikujiAnyGrade;
   saveVariant?: OmikujiSaveVariant;
+  isSlip?: boolean;
 }): JSX.Element {
-  const { spec, url, grade, saveVariant } = props;
+  const { spec, url, grade, saveVariant, isSlip = false } = props;
+  const copy = isSlip ? OMIKUJI_SLIP_FRAME_COPY_KO : OMIKUJI_RESULT_COPY_KO;
   return (
     <OmikujiShareImageProvider spec={spec}>
       <div className="mt-8 flex flex-col gap-6 empty:hidden">
-        <OmikujiSaveButton grade={grade} copy={OMIKUJI_RESULT_COPY_KO} variant={saveVariant} />
-        <OmikujiShareBox url={url} grade={grade} copy={OMIKUJI_RESULT_COPY_KO} />
+        <OmikujiSaveButton grade={grade} copy={copy} variant={saveVariant} />
+        <OmikujiShareBox url={url} grade={grade} copy={copy} surface="omikuji" />
       </div>
     </OmikujiShareImageProvider>
   );

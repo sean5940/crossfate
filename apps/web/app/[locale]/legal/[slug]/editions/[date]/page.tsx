@@ -10,9 +10,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { JSX } from "react";
 
+import { versionAsApplied } from "@/components/legal/version-as-applied";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
-import { findPastEdition } from "@/i18n/legal/editions";
+import { findPastEdition, pickLegalEdition } from "@/i18n/legal/editions";
 import { pageContext } from "@/i18n/server";
 import { findLegal } from "@/lib/legal";
 
@@ -29,7 +30,8 @@ async function lookup(locale: string, slug: string, date: string) {
   const country = await visitor();
   const doc = findLegal(locale, slug, country);
   const past = doc ? findPastEdition({ locale, country, slug, effectiveDate: date }) : null;
-  return doc && past ? { doc, past } : null;
+  if (!doc || !past) return null;
+  return { doc, past: { ...past, body: versionAsApplied(pickLegalEdition({ locale, country }), slug, past.body) } };
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {

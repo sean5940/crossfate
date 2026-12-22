@@ -26,7 +26,7 @@ import { flushSync } from "react-dom";
 
 import { card } from "../ui";
 import { CALM_OUTLINE, CALM_PRIMARY, CALM_REMAINING_ROW, CALM_WRAP } from "./calm";
-import { OMIKUJI_DRAW_COPY_KO, stickNumberLabel, type OmikujiDrawCopy } from "./copy";
+import { OMIKUJI_DRAW_COPY_KO, stickNumberLabel, type OmikujiBoxState, type OmikujiDrawCopy } from "./copy";
 import { postDraw, rememberFreshDraw } from "./draw-client";
 import { STAGE_MOTION, drawStageReducer, initialDrawStage, pullDurationMs, resultEffectsDue, shakeEndDelayMs, type DrawStageState } from "./draw-stage";
 import {
@@ -129,6 +129,16 @@ function createAudioContext(): AudioContext | null {
 }
 
 type IssueEntry = Omit<Parameters<typeof rememberFreshDraw>[0], "render">;
+
+/** 산통 대체 글을 고르는 화면 상태다. 흔드는 중은 산통이 아직 그대로라 기본과 같다. */
+const BOX_STATE: Readonly<Record<DrawPhase, OmikujiBoxState>> = {
+  idle: "idle",
+  shaking: "idle",
+  loading: "waiting",
+  error: "failed",
+  offline: "failed",
+  exhausted: "exhausted",
+};
 
 function NoticeIcon({ kind }: { kind: keyof typeof ICON_PATHS }): JSX.Element {
   return (
@@ -464,7 +474,13 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
 
       {/* 통의 기울임이 좁은 폭에서 가로 스크롤을 만들지 않게 묶음 바깥에서 자른다(ADR-0050 2.4). */}
       <div className="overflow-x-clip">
-        <OmikujiBucketSlot ref={slotRef} stage={drawStage.stage} motion={reducedMotion ? "reduced" : "full"} shakeAngleDeg={shakeAngleDeg} />
+        <OmikujiBucketSlot
+          ref={slotRef}
+          stage={drawStage.stage}
+          motion={reducedMotion ? "reduced" : "full"}
+          shakeAngleDeg={shakeAngleDeg}
+          boxState={BOX_STATE[phase]}
+        />
       </div>
 
       {stickNo !== null && (

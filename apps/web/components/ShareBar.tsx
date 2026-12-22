@@ -5,14 +5,19 @@ import type { JSX } from "react";
 
 import { TrackOnFirstView } from "@/components/analytics/TrackOnFirstView";
 import { epicUxKey } from "@/components/checkout/ux-key";
+import { UX_KEY_MATCH_FREE_NOTICE } from "@/components/omikuji/ux-key";
 import { shareUxKey } from "@/components/share-ux-key";
+import { markedShareUrl, trackShareClick } from "@/components/share/share-surface";
+import { ShareViewTracker, useInsideShareView } from "@/components/share/ShareViewTracker";
 import { useI18n } from "@/i18n/client";
 import type { AppLocale } from "@/i18n/config";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
 import { publicPath } from "@/i18n/public-path";
 import { getResultScreenMessages, isEpicDictionaryLocale } from "@/i18n/result-screen";
 import { trackEvent } from "@/lib/analytics/client";
+import type { ShareSurface } from "@/lib/share/share-marker";
 import { tagShareUrl } from "@/lib/traffic/share-tag";
+import { isFreeOpen } from "@/server/paid-sale/free-open";
 
 import { card } from "./ui";
 
@@ -23,7 +28,16 @@ import { card } from "./ui";
  * 궁합은 생년월일을 다시 넣으면 새 궁합이 되어 다시 결제해야 하므로, 산 궁합을
  * 다시 여는 길이 이 링크뿐이라는 것을 문구로 알린다.
  */
-export function ShareBar({ path, kind = "result" }: { path: string; kind?: "result" | "match" }) {
+export function ShareBar({
+  path,
+  kind = "result",
+  surface,
+}: {
+  path: string;
+  kind?: "result" | "match";
+  /** 공유 링크에 붙일 화면 표지(ADR-0076 6절). 있으면 `share_view`·`share_click` 도 보낸다. */
+  surface?: ShareSurface;
+}) {
   const { locale, t: messages } = useI18n();
   const buttons = messages.share;
   const t = kind === "match" ? buttons.match : buttons;
@@ -35,8 +49,9 @@ export function ShareBar({ path, kind = "result" }: { path: string; kind?: "resu
 
   // 나가는 링크에는 실제로 나간 수단의 표지를 붙인다(ADR-0034 2.1). 공유 시트가 없어 복사로 대신해도 copy 다.
   async function copy() {
+    trackShareClick(surface, "copy");
     try {
-      await navigator.clipboard.writeText(tagShareUrl(url, "copy"));
+      await navigator.clipboard.writeText(markedShareUrl(tagShareUrl(url, "copy"), surface));
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -49,18 +64,19 @@ export function ShareBar({ path, kind = "result" }: { path: string; kind?: "resu
       await copy();
       return;
     }
+    trackShareClick(surface, "native");
     try {
       await navigator.share({
         title: t.shareTitle,
         text: t.shareText,
-        url: tagShareUrl(url, "native"),
+        url: markedShareUrl(tagShareUrl(url, "native"), surface),
       });
     } catch {
       // 사용자가 공유를 취소한 경우다. 아무것도 하지 않는다.
     }
   }
 
-  return (
+  const box = (
     <div data-ux-key={shareUxKey("01", "share_box")} className={`mt-14 ${card} p-5`}>
       <div className="text-[15px] font-semibold">{t.title}</div>
       <div className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">
@@ -87,6 +103,7 @@ export function ShareBar({ path, kind = "result" }: { path: string; kind?: "resu
       </div>
     </div>
   );
+  return surface === undefined ? box : <ShareViewTracker surface={surface}>{box}</ShareViewTracker>;
 }
 
 export type MatchShareState = "locked" | "unlocked";
@@ -98,8 +115,10 @@ export interface MatchShareBoxProps {
   /** origin 없는 궁합 공개 경로(`publicPath(locale, '/match/' + id)`). 마운트 뒤 지금 주소의 origin 을 붙여 보낸다. */
   url: string;
   title: string;
-  /** 제목 아래 안내 한 줄. 연 궁합만 「다시 결제해야 해요」 안내를 넘긴다. */
+  /** 제목 아래 안내 한 줄. 연 궁합만 「다시 결제해야 해요」 안내를 넘긴다. 무료 열기면 그 자리에 무료 안내를 그린다. */
   note?: string;
+  /** 공유 링크에 붙일 화면 표지(ADR-0076 6절). 있으면 `share_view`·`share_click` 도 보낸다. */
+  surface?: ShareSurface;
 }
 
 /** 카카오 SDK 가운데 이 상자가 부르는 것만 적는다. SDK 는 이 앱이 불러오지 않아 없을 수 있다. */
@@ -124,9 +143,11 @@ const SHARE_BUTTON = "h-11 flex-1 touch-manipulation rounded-full text-[14px] fo
  * 카카오톡 버튼은 카카오 SDK(`window.Kakao`)가 있을 때만, 다른 앱 버튼은 `navigator.share` 가 있을 때만 그린다.
  * 둘 다 마운트 뒤에 정해 서버와 브라우저의 첫 화면이 같다. 버튼을 누르면 공유보다 `match_share_click` 을 먼저 보낸다.
  * 클립보드가 막히면 결과 공유 상자처럼 아무것도 띄우지 않는다.
+ * `section` 의 ref 는 `match_share_box_view` 관찰이 이미 쓴다. `share_view` 도 같은 요소를 같은 기준으로 보므로 그 관찰에 이어서 보낸다.
  */
-export function MatchShareBox({ state, url, title, note }: MatchShareBoxProps): JSX.Element {
+export function MatchShareBox({ state, url, title, note, surface }: MatchShareBoxProps): JSX.Element {
   const { locale, t: messages } = useI18n();
+  const insideShareView = useInsideShareView();
   const labels = matchShareLabels(locale, messages.share.copy);
   const [browser, setBrowser] = useState<{ origin: string; kakao: KakaoShareSdk | null; nativeShare: boolean }>({
     origin: "",
@@ -147,12 +168,15 @@ export function MatchShareBox({ state, url, title, note }: MatchShareBoxProps): 
 
   const { kakao, nativeShare } = browser;
   const fullUrl = `${browser.origin}${url}`;
-  const click = (method: MatchShareMethod) => trackEvent("match_share_click", { state, method });
+  const click = (method: MatchShareMethod) => {
+    trackEvent("match_share_click", { state, method });
+    trackShareClick(surface, method);
+  };
 
   async function copy() {
     click("copy");
     try {
-      await navigator.clipboard.writeText(tagShareUrl(fullUrl, "copy"));
+      await navigator.clipboard.writeText(markedShareUrl(tagShareUrl(fullUrl, "copy"), surface));
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -162,20 +186,30 @@ export function MatchShareBox({ state, url, title, note }: MatchShareBoxProps): 
 
   function sendKakao() {
     click("kakao");
-    kakao?.Share.sendScrap({ requestUrl: tagShareUrl(fullUrl, "kakao") });
+    // 화면 표지를 붙이는 카카오 주소에는 utm 을 붙이지 않는다(ADR-0076 2.4).
+    const requestUrl = surface === undefined ? tagShareUrl(fullUrl, "kakao") : markedShareUrl(fullUrl, surface);
+    kakao?.Share.sendScrap({ requestUrl });
   }
 
   async function share() {
     click("native");
     try {
-      await navigator.share({ title: messages.share.match.shareTitle, text: messages.share.match.shareText, url: tagShareUrl(fullUrl, "native") });
+      await navigator.share({
+        title: messages.share.match.shareTitle,
+        text: messages.share.match.shareText,
+        url: markedShareUrl(tagShareUrl(fullUrl, "native"), surface),
+      });
     } catch {
       // 사용자가 공유를 취소한 경우다. 아무것도 하지 않는다.
     }
   }
 
+  const trackShareView = () => {
+    if (surface !== undefined && !insideShareView) trackEvent("share_view", { surface });
+  };
+
   return (
-    <TrackOnFirstView event="match_share_box_view" params={{ state }} threshold={0.5}>
+    <TrackOnFirstView event="match_share_box_view" params={{ state }} threshold={0.5} onTracked={trackShareView}>
       <section
         data-ux-key={epicUxKey("07", "share_box")}
         className={`mt-14 ${card} p-4`}
@@ -183,13 +217,20 @@ export function MatchShareBox({ state, url, title, note }: MatchShareBoxProps): 
         <h2 data-ux-key={epicUxKey("07", "share_title")} className="text-[14px] font-semibold break-keep text-[var(--color-text)]">
           {title}
         </h2>
-        {note && <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">{note}</p>}
+        {note &&
+          (isFreeOpen() ? (
+            <p data-ux-key={UX_KEY_MATCH_FREE_NOTICE} className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">
+              {messages.share.match.freeNote}
+            </p>
+          ) : (
+            <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">{note}</p>
+          ))}
         <a
           href={url}
           data-ux-key={shareUxKey("02", "share_url")}
           className="mt-1 block truncate text-[14px] font-semibold text-[var(--color-gold)] underline underline-offset-2"
         >
-          {fullUrl}
+          {markedShareUrl(fullUrl, surface)}
         </a>
         <div className="mt-3 flex gap-2">
           {kakao && (

@@ -656,7 +656,10 @@ export async function fetchNewyearAssetForTest(url: string): Promise<{ status: n
 }
 
 /**
- * 설치된 재생기의 gzip 크기와 움직임 파일의 크기를 상한과 함께 낸다.
+ * 재생기의 gzip 크기와 움직임 파일의 크기를 상한과 함께 낸다.
+ * 상한은 방문자가 받는 빌드 청크의 크기다(ADR-0077 2.14). 단위 시험은 빌드를 돌리지 않으므로 같은 코드를 압축해 둔
+ * `lottie_light.min.js` 를 잰다. 2026-12-22 빌드의 재생기 청크는 46,498바이트, 이 파일은 46,741바이트였다.
+ * 압축하지 않은 `lottie_light.js`(73,442바이트)는 방문자에게 가지 않는다.
  * 움직임 파일이 없으면 `NaN` 이라 상한과 견주는 시험이 통과하지 않는다.
  */
 export async function newyearMotionBudgetForTest(): Promise<{
@@ -664,7 +667,7 @@ export async function newyearMotionBudgetForTest(): Promise<{
   animationBytes: number;
   budget: typeof NEWYEAR_MOTION_BUDGET;
 }> {
-  const player = await fsPromises.readFile(join(process.cwd(), "apps/web/node_modules/lottie-web/build/player/lottie_light.js"));
+  const player = await fsPromises.readFile(join(process.cwd(), "apps/web/node_modules/lottie-web/build/player/lottie_light.min.js"));
   const animation = await fetchNewyearAssetForTest(`/newyear/motion/${NEWYEAR_MOTION_FILE}`);
   return {
     playerGzipBytes: gzipSync(player).byteLength,

@@ -32,7 +32,7 @@ describe("첫 화면 뽑기 입구", () => {
     const lead = leads[0];
     expect(link?.tagName).toBe("A");
     expect(link?.getAttribute("href")).toBe("/omikuji");
-    expect(link?.textContent).toBe(HOME_OMIKUJI_ENTRY_COPY_KO.link);
+    expect(link?.textContent).toBe("흔들어 뽑는 오늘의 운세도 하루 세 번 무료예요");
     expect(lead?.tagName).toBe("P");
     expect(lead?.textContent).toBe(HOME_OMIKUJI_ENTRY_COPY_KO.lead);
     const list = ko.querySelector('[data-ux-key="ux.epic_20261102.01.card_list"]');

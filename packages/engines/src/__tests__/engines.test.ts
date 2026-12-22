@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 import { julianDayNumber } from "../julian";
 import { computeSaju, dayPillar, sajuYear, hourPillar, luckDirection } from "../saju/index";
 import { computeThai, taksaChart, thaiBirthDay } from "../thai/index";
+import { BRANCHES, BRANCH_MAIN_STEM, STEMS, branchTenGod, stemElement, stemPolarity } from "../saju/ganzhi";
+import { tenGod } from "../saju/tenGods";
+import { moonLongitude } from "../western/astro";
 import { computeWestern, signFromLongitude, sunLongitude } from "../western/index";
 import { computeNumerology, reduceNumber } from "../numerology/index";
 import { julianDayUtc } from "../julian";
@@ -40,6 +43,21 @@ describe("사주 간지", () => {
     expect(hourPillar("갑", 23)).toEqual({ stem: "갑", branch: "자" });
     expect(hourPillar("갑", 0)).toEqual({ stem: "갑", branch: "자" });
     expect(hourPillar("갑", 1)).toEqual({ stem: "을", branch: "축" });
+  });
+
+  it("지지의 음양은 정기 천간을 따른다", () => {
+    // 자·사·오·해는 순번의 음양과 정기의 음양이 다르다.
+    expect(branchTenGod("갑", "자")).toBe("정인");
+    expect(branchTenGod("갑", "사")).toBe("식신");
+    expect(branchTenGod("갑", "오")).toBe("상관");
+    expect(branchTenGod("갑", "해")).toBe("편인");
+    for (const stem of STEMS) {
+      for (const branch of BRANCHES) {
+        const main = BRANCH_MAIN_STEM[branch];
+        const expected = tenGod(stemElement(stem), stemPolarity(stem), stemElement(main), stemPolarity(main));
+        expect(branchTenGod(stem, branch), `${stem}${branch}`).toBe(expected);
+      }
+    }
   });
 
   it("일간 자신은 십신 집계에 들어가지 않는다", () => {
@@ -132,7 +150,17 @@ describe("태국 점성술", () => {
     // 2000-01-05는 수요일이다.
     expect(thaiBirthDay({ date: "2000-01-05", time: "10:00" })).toBe("wed");
     expect(thaiBirthDay({ date: "2000-01-05", time: "20:00" })).toBe("wedNight");
-    expect(thaiBirthDay({ date: "2000-01-05", time: "03:00" })).toBe("wedNight");
+    // 태국식 하루는 06:00 에 시작한다. 수요일 새벽은 아직 화요일이고 목요일 새벽은 아직 수요일 밤이다.
+    expect(thaiBirthDay({ date: "2000-01-05", time: "03:00" })).toBe("tue");
+    expect(thaiBirthDay({ date: "2000-01-06", time: "05:59" })).toBe("wedNight");
+    expect(thaiBirthDay({ date: "2000-01-06", time: "06:00" })).toBe("thu");
+  });
+
+  it("새벽에 태어나면 전날 요일로 센다", () => {
+    // 2000-01-02는 일요일이고 전날은 해를 넘긴 달의 토요일이다.
+    expect(thaiBirthDay({ date: "2000-01-02", time: "05:59" })).toBe("sat");
+    expect(thaiBirthDay({ date: "2000-01-02", time: "06:00" })).toBe("sun");
+    expect(thaiBirthDay({ date: "2000-01-01", time: "00:00" })).toBe("fri");
   });
 
   it("시각을 모르는 수요일생은 낮으로 둔다", () => {
@@ -171,6 +199,12 @@ describe("서양 점성술", () => {
   it("하지 무렵 태양은 게자리 첫머리에 있다", () => {
     const jd = julianDayUtc({ date: "2000-06-21", time: "12:00", tzOffsetMinutes: 0 });
     expect(signFromLongitude(sunLongitude(jd)).ko).toBe("게자리");
+  });
+
+  it("달 황경은 Meeus 47.a 예제와 0.5도 안에서 같다", () => {
+    // 1992-04-12 0h TD 의 겉보기 황경 133.167265도(Meeus, Astronomical Algorithms 2판 47장 예제 47.a).
+    const jd = julianDayUtc({ date: "1992-04-12", time: "00:00", tzOffsetMinutes: 0 });
+    expect(Math.abs(moonLongitude(jd) - 133.167265)).toBeLessThan(0.5);
   });
 
   it("별자리 경계는 30도마다 갈린다", () => {

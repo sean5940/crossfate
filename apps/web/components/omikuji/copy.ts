@@ -10,6 +10,8 @@ import type { OmikujiDrawIndex, OmikujiGrade } from "../../server/omikuji/grades
 
 export interface OmikujiDrawCopy {
   title: string;
+  /** 브라우저 탭과 검색 결과에 보이는 문서 제목이다. 화면 머리글은 `title` 이다. */
+  documentTitle: string;
   intro: string;
   remaining(n: 0 | 1 | 2 | 3): string;
   soundToggle: "소리·진동 켜기";
@@ -33,27 +35,104 @@ export interface OmikujiDrawCopy {
   soundNote: string;
   /** 오락 목적 안내다. */
   entertainmentNote: string;
-  /** SVG 상자의 대체 텍스트다. */
-  boxAlt: string;
+  /** 상태마다 다른 상자의 대체 텍스트다. SVG 상자와 3D 장면이 함께 쓴다. */
+  boxAlt: Readonly<Record<OmikujiBoxState, string>>;
   /** SVG 상자 가운데 면에 세로로 쓰는 글씨다. 두 글자다. */
   boxLabel: string;
 }
 
+/** 상자 대체 텍스트를 가르는 상태다. 기본·응답 기다림·오늘 횟수 소진·뽑기 실패다. */
+export type OmikujiBoxState = "idle" | "waiting" | "exhausted" | "failed";
+
 /**
- * 막대 번호 표시 「第 NN 番」 이다(UX-epic-20261220-01). 한자(제·번)는 코드 점 이스케이프로 적는다.
+ * 막대 번호 줄이다(UX-epic-20261220-i2-01). 뽑기 화면과 결과 화면이 함께 쓴다.
  * 문장이 아니라 번호 꼴이라 해요체 문구 목록에 들지 않게 문구 객체 밖에 둔다.
  */
 export function stickNumberLabel(stickNo: number): string {
-  return `\u7b2c ${stickNo} \u756a`;
+  return `산가지 ${stickNo}번`;
 }
+
+/** 상자에서 나온 막대의 끝면에 그리는 글이다(ADR-0075 6절). 좁은 면이라 숫자만 적는다. */
+export function stickFaceLabel(stickNo: number): string {
+  return String(stickNo);
+}
+
+/**
+ * 첫 화면 입구·뽑기 화면·결과 화면에 보이는 한국어 문자열의 키 목록이다(ADR-0075 6절).
+ * 키 꼴은 `test-support/omikuji-ko-strings.ts` 가 정한다. 시험이 이 목록에서 숨길 낱말을 찾는다.
+ */
+export const OMIKUJI_KO_VISIBLE_STRING_KEYS: readonly string[] = [
+  "home-omikuji-entry:homeOmikujiEntry.lead",
+  "home-omikuji-entry:homeOmikujiEntry.link",
+  "copy:stickNumberLabel",
+  "copy:stickFaceLabel",
+  "copy:formatPastRoundLine",
+  "copy:formatPastSlipLine",
+  ...[
+    "title",
+    "documentTitle",
+    "intro",
+    "remaining",
+    "soundToggle",
+    "wishHint",
+    "gaugeLabel",
+    "shakeStart",
+    "shakePrompt",
+    "permissionNote",
+    "altHint",
+    "holdButton",
+    "deniedNotice",
+    "waiting",
+    "failServer",
+    "failOffline",
+    "retry",
+    "exhausted",
+    "lastResultLink",
+    "lead",
+    "soundNote",
+    "entertainmentNote",
+    "boxAlt.idle",
+    "boxAlt.waiting",
+    "boxAlt.exhausted",
+    "boxAlt.failed",
+    "boxLabel",
+  ].map((field) => `copy:OMIKUJI_DRAW_COPY_KO.${field}`),
+  ...[
+    "ordinal",
+    "saveButton",
+    "saveBusy",
+    "saveNote",
+    "saveDone",
+    "saveFailed",
+    "shareBoxLabel",
+    "shareButton",
+    "copyButton",
+    "copyDone",
+    "redraw",
+    "redrawPast",
+    "imageFooter",
+    "copyManualNote",
+    "copyManualFieldLabel",
+    "todoPrefix",
+    "sajuLead",
+    "sajuCta",
+    "notFoundTitle",
+    "notFoundMessage",
+    "notFoundLink",
+  ].map((field) => `copy:OMIKUJI_SLIP_FRAME_COPY_KO.${field}`),
+  ...["documentTitle", "itemListLabel", "entertainmentNote", "sajuLead", "sajuCta", "openFail", "openRetry", "backToDraw"].map(
+    (field) => `copy:OMIKUJI_SLIP_RESULT_COPY_KO.${field}`,
+  ),
+];
 
 export const OMIKUJI_DRAW_COPY_KO: OmikujiDrawCopy = {
   title: "흔들어 뽑는 오늘의 운세",
+  documentTitle: "흔들어 뽑는 오늘의 운세 | 교차운세",
   intro:
-    "하루 세 번, 폰을 흔들어 일곱 단계 운세 가운데 하나를 뽑아요. 결과는 수묵화 위 시조 한 수와 풀이로 보여 드려요.",
+    "산통에 산가지를 넣고 흔들어 하나를 뽑는 한국 전통 산통점처럼, 하루 세 번 대길부터 대흉까지 열 등급과 시조 한 수, 소망·재물·이사·구설까지 열 항목 풀이를 무료로 봐요.",
   remaining: (n) => `오늘 남은 뽑기 ${n}번`,
   soundToggle: "소리·진동 켜기",
-  wishHint: "소원을 마음속으로 빌며 흔들어 주세요",
+  wishHint: "바라는 일을 마음속으로 빌며 흔들어 주세요",
   gaugeLabel: "흔들기 게이지",
   shakeStart: "흔들기 시작",
   shakePrompt: "폰을 흔들어 게이지를 채워 주세요",
@@ -67,10 +146,15 @@ export const OMIKUJI_DRAW_COPY_KO: OmikujiDrawCopy = {
   retry: "다시 시도",
   exhausted: "오늘 뽑기 세 번을 모두 썼어요. 다음 뽑기는 한국 시간 내일 0시부터 할 수 있어요.",
   lastResultLink: "오늘 마지막 결과 다시 보기",
-  lead: "하루 세 번, 오미쿠지 상자를 흔들어 대길부터 대흉까지 열 등급 가운데 하나를 뽑아요. 결과는 등급 그림과 시조 한 수, 소원부터 건강까지 여덟 항목 풀이로 보여 드려요.",
-  soundNote: "막대가 나올 때 딸깍, 번호가 보일 때 열리는 소리가 나요.",
+  lead: "하루 세 번, 산가지를 넣은 육각 산통을 흔들어 대길부터 대흉까지 열 등급 가운데 하나를 뽑아요. 결과는 등급 그림과 시조 한 수, 소망부터 건강까지 열 항목 풀이로 보여 드려요.",
+  soundNote: "산가지가 나올 때 딸깍, 번호가 보일 때 열리는 소리가 나요.",
   entertainmentNote: "재미로 보는 운세예요. 중요한 결정은 스스로 판단해 주세요.",
-  boxAlt: "황동 마개를 씌운 육각 나무 오미쿠지 상자",
+  boxAlt: {
+    idle: "황동 마개를 씌운 육각 나무 산통",
+    waiting: "거꾸로 멈춘 육각 나무 산통",
+    exhausted: "쉬고 있는 육각 나무 산통",
+    failed: "다시 세워 둔 육각 나무 산통",
+  },
   boxLabel: "운세",
 };
 
@@ -136,25 +220,45 @@ export const OMIKUJI_RESULT_COPY_KO: OmikujiResultCopy = {
 };
 
 /**
- * 쪽지 판 결과 화면의 고정 문구다 (UX-epic-20261220-02). 저장·공유·다시 뽑기 문구는 `OMIKUJI_RESULT_COPY_KO` 를 함께 쓴다.
- * 번호 줄의 한자(제·번)는 UI 문구라 코드 점 이스케이프로 적는다.
+ * 쪽지 판 결과 화면의 고정 문구다 (UX-epic-20261220-i2-02). 쪽지의 문구 판이 달라도 이 틀 글은 같다.
+ * 저장·공유·다시 뽑기 문구는 `OMIKUJI_SLIP_FRAME_COPY_KO` 에 있다.
  */
 export interface OmikujiSlipResultCopy {
-  stickLine(stickNo: number): string;
+  documentTitle: string;
   itemListLabel: string;
   entertainmentNote: string;
   sajuLead: string;
   sajuCta: string;
+  /** 결과를 열지 못한 오류 상태의 안내와 두 버튼이다. */
+  openFail: string;
+  openRetry: string;
+  backToDraw: string;
 }
 
 export const OMIKUJI_SLIP_RESULT_COPY_KO: OmikujiSlipResultCopy = {
-  stickLine: (stickNo) => `\u7b2c ${stickNo} \u756a`,
+  documentTitle: "오늘의 운세 결과 | 교차운세",
   itemListLabel: "항목별 운세",
-  entertainmentNote: "재미로 뽑는 쪽지예요. 건강이나 돈이 걸린 일은 그 분야 전문가와 상의해 주세요.",
+  entertainmentNote: "재미로 보는 운세예요. 중요한 결정은 스스로 판단해 주세요.",
   sajuLead:
-    "생년월일을 넣으면 사주, 서양 점성술, 수비학, 태국 점성술 네 가지 풀이를 겹친 내 운세를 볼 수 있어요. 모든 풀이를 결제 없이 볼 수 있어요.",
+    "생년월일을 넣으면 사주, 서양 점성술, 수비학, 태국 점성술 네 가지 풀이를 겹친 내 운세를 볼 수 있어요. 모든 풀이를 무료로 볼 수 있어요.",
   sajuCta: "생년월일로 교차운세 보기",
+  openFail: "결과를 열지 못했어요. 잠시 뒤 다시 열어 주세요.",
+  openRetry: "다시 열기",
+  backToDraw: "뽑기 화면으로 가기",
 };
+
+/** 쪽지 판의 저장·공유·다시 뽑기 문구다. 옛 일곱 단계 결과와 다른 두 줄만 바꾼다. */
+export const OMIKUJI_SLIP_FRAME_COPY_KO: OmikujiResultCopy = {
+  ...OMIKUJI_RESULT_COPY_KO,
+  saveNote: "이미지에는 등급, 그림, 시조, 항목 풀이 요약만 담겨요. 생년월일이나 소원은 담기지 않아요.",
+  shareBoxLabel: "친구에게 뽑기 링크 보내기",
+};
+
+/** 지난 날짜 쪽지의 날짜 줄이다. 예: '12월 19일에 뽑은 결과'. */
+export function formatPastSlipLine(kstDay: DateKey): string {
+  const [, month, day] = kstDay.split("-");
+  return `${Number(month)}월 ${Number(day)}일에 뽑은 결과`;
+}
 
 /**
  * 지난 날짜 결과의 회차 줄이다 (ADR-0044 6절). 예: '2026년 11월 26일 첫 번째 뽑기'.
