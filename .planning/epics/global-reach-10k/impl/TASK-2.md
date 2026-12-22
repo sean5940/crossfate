@@ -68,6 +68,16 @@ superseded-by: null
 - 33건은 모두 base 에서도 실패한다. base 에만 있는 3건은 TC-omikuji-draw-i3-007 (가)·(나)·(다)이고 이 변경으로 통과한다.
 - `release:build` 는 다시 불러도 `GA4_MEASUREMENT_ID` 가 비어 멈췄다.
 
+### 갈라진 브랜치를 합친 뒤 확인 (2026-12-22)
+
+- 병합 커밋 f0a9d017 에서 다시 확인했다. epic root 는 c027a03b 다. 코드는 바꾸지 않았다.
+- 게이트는 task 모드로 green 이다. 관련 단위 시험·타입 검사·린트가 돌았고 전체 시험과 프로덕션 빌드는 빠졌다.
+- 배정 TC 아홉 개는 `aic-tc-preview` 에서 green 이다.
+- 골든을 쓰는 fortune-calendar·seo-geo-aeo 와 global-reach-10k 인수 시험은 130파일 383건이 모두 통과했다.
+- V5 의 나머지 디렉토리는 이번에 다시 돌리지 않았다. 위 「epic root 병합 뒤 확인」 이 마지막 결과다.
+- `release:build` 는 이번에도 `GA4_MEASUREMENT_ID` 가 비어 멈췄다.
+- PR 본문의 골든 열 개·README 언급은 옛 diff 를 적은 것이다. 게시 뒤에는 본문을 고치지 않아 여기에 바로잡는다.
+
 ### 운영 빌드
 
 - `release:build` 는 `GA4_MEASUREMENT_ID` 가 비어 멈췄다. 값을 넘길 길이 이 세션에 없다.
@@ -91,5 +101,5 @@ superseded-by: null
 - 그룹·궁합의 `<a href>` 는 표지 없는 주소로 둔다. TC-fortune-calendar-037 이 그 주소를 지킨다. 보이는 글과 나가는 주소에만 표지가 붙는다.
 - 뽑기 상자는 공유 시트를 부를 때 system 1건을 보낸다. 시트가 실패해 복사로 대신해도 다시 세지 않는다.
 - 뽑기 공유 시트가 열린 동안 다시 누르면 `share_click` 도 보내지 않는다.
-- 첫 작업 때는 골든 갱신 명령이 권한에 막혀 바뀐 글자만 손으로 고쳤다. 재작업에서 갱신 명령으로 다시 뽑아 같은 결과를 얻었다(6절).
+- 이 브랜치의 옛 커밋에는 골든 변경이 있었다. 지금 PR diff 에는 없고 PR #1063 에 있다.
 - 첫 작업 때는 V2~V5 의 `corepack pnpm test` 도 권한에 막혀 `aic-gate-verify run --only` 로 같은 파일을 돌렸다.
