@@ -49,7 +49,11 @@ export interface TimingSentenceEntry {
 const numbered = (prefix: string, texts: readonly string[]): TimingSentenceEntry[] =>
   texts.map((text, i) => ({ code: `${prefix}.${i}`, text }));
 
-/** 결과에 실릴 수 있는 시기 문장 전부를 코드와 함께 낸다. */
+/**
+ * 시기 문장 자료 전부를 코드와 함께 낸다.
+ * 나눌 수 없는 대유형의 결과는 `domain.E_positive`·`domain.E_negative` 자리에 유형 페이지 흐름 절의 글을 싣는다
+ * (`apps/web/server/result-view/follow-type-page.ts`). 그 글은 여기에 없고 코드만 같다.
+ */
 export function timingSentenceEntries(locale: NarrateLocale): readonly TimingSentenceEntry[] {
   const book = copyBook(locale);
   const sideNames = {

@@ -2,7 +2,7 @@
  * 결과 정확도 수정(ADR 6절)이 이름을 정한 export 가 그 자리에 있고
  * 상수와 표본과 시험용 공유 결과가 약속한 값을 내는지 본다.
  */
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { connect } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -13,6 +13,10 @@ import * as engines from "@crossfate/engines";
 import * as narrate from "@crossfate/narrate";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import { isDividedType } from "../../../../packages/axes/src/subtypes";
+import { kstYear } from "../../server/fortune-calendar/kst-period";
+import { FIXED_READING_REFERENCE_TIME } from "../../server/reading-reference-time";
+import { buildResultReading } from "../../server/result-view/result-reading";
 import * as dumpBase from "../../scripts/dump-reading-base";
 import * as dumpReadings from "../../scripts/dump-readings";
 import * as regenerate from "../../scripts/regenerate-reading-data";
@@ -76,6 +80,12 @@ describe("시기 부호 표", () => {
     expect(axes.alignedTimingValue({ ...zero, E1: 0.3, E2: 0.9, E3: 0.3 })).toBeCloseTo(-0.1, 12);
     expect(axes.timingDirectionOf(0)).toBe("late");
     expect(axes.timingDirectionOf(-0.01)).toBe("early");
+  });
+
+  it("판정 목록에서 옮긴 소축 값이 축 계산 결과와 같다", () => {
+    const { input } = support.auditSample()[0]!;
+    const { verdicts } = axes.crossRead(engines.computeAll(input, FIXED_READING_REFERENCE_TIME));
+    expect(axes.subAxisValuesOf(verdicts)).toEqual(axes.computeAxes(input).subAxes);
   });
 
   it("보정 상수는 지금 값 그대로이고 축 스펙이 그 값을 쓴다", () => {
@@ -172,6 +182,19 @@ describe("표본과 시험 도움", () => {
     expect(await support.findEphemerisArtifacts(REPO_ROOT)).toEqual([]);
   });
 
+  it("천문력 의존성과 자료 파일이 있으면 찾는다", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "ephemeris-"));
+    try {
+      writeFileSync(join(dir, "package.json"), JSON.stringify({ devDependencies: { swisseph: "1.0.0", vitest: "3.0.0" } }));
+      writeFileSync(join(dir, "pnpm-lock.yaml"), "  sweph@2.0.0:\n    resolution: {integrity: sha512-swe_}\n");
+      writeFileSync(join(dir, "libswe.a"), "");
+      const found = await support.findEphemerisArtifacts(dir);
+      expect(found.map((f) => f.file).sort()).toEqual(["libswe.a", "package.json", "pnpm-lock.yaml"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("황경을 별자리 번호로 옮긴다", () => {
     expect([0, 29.99, 30, 359.9].map(support.zodiacIndexOf)).toEqual([0, 0, 1, 11]);
     const at = new Date("2000-01-01T12:00:00Z");
@@ -208,14 +231,72 @@ describe("결과 문장과 공유 결과", () => {
     expect([count("personal"), count("group"), count("compat")]).toEqual([12, 10, 10]);
   });
 
-  it("제목은 늦은 쪽인데 E2 는 이른 쪽인 결과가 개인·그룹·궁합에 셋씩 있다", () => {
-    const conflicts = new Set(
-      dump.samples.filter((s) => s.timingTitle === "late" && s.subAxes.E2 > 0).map((s) => s.id),
-    );
-    for (const kind of ["personal", "group", "compat"]) {
-      const shares = dump.legacyShares.filter((s) => s.kind === kind);
-      const hit = shares.filter((s) => s.rows.some((row) => row.table === "readings" && conflicts.has(String(row.id))));
-      expect(hit.length, kind).toBeGreaterThanOrEqual(3);
+  it("제목은 늦은 쪽인데 E2 는 이른 쪽인 셋이 개인과 앞 세 그룹·궁합의 첫 사람이다", () => {
+    const members = (kind: string) =>
+      dump.legacyShares
+        .filter((s) => s.kind === kind)
+        .map((s) => s.rows.filter((row) => row.table === "readings").map((row) => String(row.id)));
+    const personal = members("personal").flat();
+    const conflicts = personal.slice(0, 3);
+    for (const id of conflicts) {
+      const sample = dump.samples.find((s) => s.id === id)!;
+      expect(sample.timingTitle, id).toBe("late");
+      expect(sample.subAxes.E2, id).toBeGreaterThan(0);
+    }
+    expect(new Set(personal).size).toBe(12);
+
+    const groups = members("group");
+    expect(groups.slice(0, 3)).toEqual([
+      [conflicts[0], "audit-0001", "audit-0002", "audit-0003"],
+      [conflicts[1], "audit-0041", "audit-0042", "audit-0043"],
+      [conflicts[2], "audit-0081", "audit-0082", "audit-0083"],
+    ]);
+    expect(groups[9]).toEqual(["audit-0360", "audit-0361", "audit-0362", "audit-0363"]);
+
+    const compats = members("compat");
+    expect(compats.slice(0, 3)).toEqual([
+      [conflicts[0], "audit-0002"],
+      [conflicts[1], "audit-0102"],
+      [conflicts[2], "audit-0202"],
+    ]);
+    expect(compats[9]).toEqual(["audit-0901", "audit-0902"]);
+  });
+
+  it("시간대가 없는 --moon-times 시각은 받지 않는다", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "moon-times-"));
+    try {
+      const file = join(dir, "times.json");
+      writeFileSync(file, JSON.stringify([{ utc: "2000-01-01T12:00:00" }]));
+      const result = await dumpBase.main(["--out", join(dir, "o.json"), "--base-commit", "x", "--moon-times", file]);
+      expect(result.exitCode).toBe(1);
+      expect(result.lines.join()).toContain("시간대");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("나눌 수 있는 유형의 결과에서 시기 문장의 글이 카탈로그의 글과 같다", async () => {
+    for (const locale of LOCALES) {
+      const texts = new Map(support.timingSentenceCatalog(locale).map((s) => [s.code, s.text]));
+      const seen = new Set<string>();
+      for (const { input } of support.auditSample().slice(0, 200)) {
+        const now = FIXED_READING_REFERENCE_TIME;
+        const reading = await buildResultReading(input, locale, now, kstYear(now));
+        if (!isDividedType(reading.typeKey)) continue;
+        const sentences = [
+          ...reading.personality.features,
+          ...reading.personality.others,
+          ...reading.sections.flatMap((s) => (s.kind === "sentences" ? s.sentences : [])),
+          reading.timing,
+        ];
+        for (const { source, text } of sentences) {
+          const code = support.sentenceCodeOf(source);
+          if (!support.isTimingCode(code)) continue;
+          seen.add(code);
+          expect(text, code).toBe(texts.get(code));
+        }
+      }
+      expect([...seen]).toEqual(expect.arrayContaining(["timing.early", "timing.late"]));
     }
   });
 

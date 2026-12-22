@@ -177,8 +177,9 @@ function readMoonTimes(file: string): MoonTimeInput[] {
   const values = JSON.parse(readFileSync(file, "utf8")) as unknown;
   if (!Array.isArray(values)) throw new Error("--moon-times 파일은 배열이어야 한다.");
   for (const value of values as Partial<MoonTimeInput>[]) {
-    if (typeof value?.utc !== "string" || Number.isNaN(Date.parse(value.utc))) {
-      throw new Error(`--moon-times 의 utc 를 읽을 수 없다: ${JSON.stringify(value)}`);
+    // 시간대가 없으면 돌리는 기계의 시간대로 읽혀 덤프가 달라진다.
+    if (typeof value?.utc !== "string" || !/T.*(Z|[+-]\d{2}:\d{2})$/.test(value.utc) || Number.isNaN(Date.parse(value.utc))) {
+      throw new Error(`--moon-times 의 utc 는 시간대가 붙은 ISO 시각이어야 한다: ${JSON.stringify(value)}`);
     }
   }
   return values as MoonTimeInput[];

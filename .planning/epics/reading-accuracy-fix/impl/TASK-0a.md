@@ -32,6 +32,7 @@ superseded-by: null
 
 - 문장 코드는 출력 타입에 칸을 더하지 않고 이미 있는 문장 출처(`SentenceSource`)에서 만든다. 글에서 거꾸로 찾을 일이 없어 `code?` 칸이 필요 없었다.
 - 공유 표본의 행은 운영 만들기 경로(`d1Store`·`createD1GroupStore`)로 만든다. 시험용 `sqliteD1()` 이 D1 바인딩을 대신한다. 무작위 아이디와 만든 시각만 고정 값으로 바꾼다.
+- 모순 후보에서 모든 그룹과 궁합의 둘째 사람부터를 뺀다. 빼지 않으면 한 사람이 같은 그룹에 두 번 들어가 덤프가 멈출 수 있다. 테스트 계획의 공유 표본 규칙에는 이 조건이 없다.
 - `timing-reconcile.ts` 의 코드 목록은 `timingSentenceEntries(locale)` 로 narrate 에 둔다. `timingSentenceCatalog` 는 거기에 글이 적힌 자리를 붙인다.
 - `READING_REGEN_OUTPUTS` 는 빈 목록이고 `READING_REGEN_GOLDEN_BASE` 는 빈 문자열이다. 재생성을 구현하는 task 가 채운다.
 
@@ -67,7 +68,9 @@ V1(전체 게이트) 결과는 PR 확인 기록에 적는다.
 | 그 밖 | `<system>:<verdict>:<slot>` | `<system>.<verdict>.<slot>` |
 | 상세 리포트 | 대운 십신·전환점 | `report.luck.<십신>[.child].<칸>`, `report.turn.<out_in\|in_out>`, `report.now` |
 
-글을 유형 페이지 문장으로 바꾸는 유형(`followTypePageSentences`)도 출처는 그대로다. 그래서 코드는 같고 글의 방향은 유형 키의 시기 칸을 따른다.
+글을 유형 페이지 문장으로 바꾸는 유형(`followTypePageSentences`)도 출처는 그대로다. 그래서 코드는 같고 글의 방향은 유형 키의 시기 칸을 따른다. 이 글은 `timingSentenceCatalog` 에 없다. `reconcileTimingSentence` 를 결과에 꽂는 작업은 바꿀 필요가 없는 문장의 원래 글을 그대로 둬야 한다. 카탈로그 글로 덮으면 유형 페이지 글이 사라진다.
+
+`TIMING_NEUTRAL_SENTENCES` 는 아직 결과에 실리지 않아 문체 검사가 모으는 문장(`apps/web/server/results/korean-sentences.ts`)에 없다. 결과에 싣는 작업이 함께 넣는다.
 
 ### 확인 항목 3. 시기 제목 방향을 정하는 곳
 
