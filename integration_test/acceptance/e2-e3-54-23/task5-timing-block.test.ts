@@ -243,7 +243,7 @@ describe("TASK-5 시기 특징 문장", () => {
 
     for (const kind of CONTEXTS) {
       const where = CONTEXT_LABEL[kind];
-      const probes = await readInContext(kind, "ko", resultId, (document) =>
+      const allProbes = await readInContext(kind, "ko", resultId, (document) =>
         Array.from(document.querySelectorAll('[data-probe="first-view"]')).map((probe) => ({
           event: probe.getAttribute("data-event"),
           params: probe.getAttribute("data-params"),
@@ -251,6 +251,8 @@ describe("TASK-5 시기 특징 문장", () => {
         })),
       );
 
+      // global-reach-10k 가 공유 묶음에도 같은 추적을 달았다. 그 이벤트만 빼고 센다.
+      const probes = allProbes.filter((probe) => probe.event !== "share_view");
       expect(probes, `${where} 의 first-view 프로브 수`).toHaveLength(1);
       expect(probes.map((probe) => probe.event), `${where} 의 data-event`).toEqual(["result_section_view"]);
       expect(probes.map((probe) => probe.params), `${where} 의 data-params`).toEqual(['{"section":"timing"}']);

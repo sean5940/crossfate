@@ -17,6 +17,7 @@ import { captureOutgoingShares } from "@/test-support/share-capture";
 import { resetAnalyticsForTest } from "@/lib/analytics/client";
 
 import { found, resetFixtureWorld } from "../epic-20261104/support/shared";
+import { takeMarker } from "../global-reach-10k/support/share-url";
 import { expectTaggedPress, shareButtonMethod, type ShareMethodName } from "./support/expect-tag";
 import { expectGoldenHas, expectGoldenMatch } from "./support/golden";
 import { buttonsOf, createShareWorld, pressEachButton, removeNavigatorShare, renderSpot, resetShareWorld } from "./support/share-world";
@@ -70,7 +71,8 @@ describe("결과 공유 상자", () => {
         if (!navigatorShare) removeNavigatorShare();
         const { container } = await renderSpot("result", world);
         const box = found(container.querySelector<HTMLElement>(`[data-ux-key="${SHARE_BOX}"]`), `${what} 01.share_box`);
-        const pressed = await pressEachButton(box, cap);
+        // ADR-0076 2.7: 나간 링크에 result 표지가 하나 붙는다. 뒤의 단언은 표지를 뗀 주소로 본다.
+        const pressed = takeMarker(await pressEachButton(box, cap), "result", what);
         expectGoldenMatch("result", navigatorShare, pressed, what);
 
         const shareButtons = box.querySelectorAll<HTMLElement>(`[data-ux-key="${SHARE_BUTTON}"]`);

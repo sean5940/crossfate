@@ -33,7 +33,7 @@ export function OmikujiResultActions(props: {
     <OmikujiShareImageProvider spec={spec}>
       <div className="mt-8 flex flex-col gap-6 empty:hidden">
         <OmikujiSaveButton grade={grade} copy={copy} variant={saveVariant} />
-        <OmikujiShareBox url={url} grade={grade} copy={copy} />
+        <OmikujiShareBox url={url} grade={grade} copy={copy} surface="omikuji" />
       </div>
     </OmikujiShareImageProvider>
   );

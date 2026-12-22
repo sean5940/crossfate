@@ -100,7 +100,7 @@ export default async function Page({
       <p className="mt-2 text-[15px] text-[var(--color-muted)]" {...fcKeyAttr("07", "self_label")}>
         {messages.selfLabel(view.selfMemberNo)}
       </p>
-      <GroupPeerList peers={view.peers} invitePath={view.invitePath} messages={messages} />
+      <GroupPeerList peers={view.peers} invitePath={view.invitePath} messages={messages} surface="group" />
       {view.deep !== null && (
         <GroupDeepArea
           key={currentYear}
@@ -130,7 +130,9 @@ export default async function Page({
           showPaidNotice={paidYear === view.selected.year}
         />
       )}
-      {view.peers.length > 0 && <GroupInviteLink invitePath={view.invitePath} label={messages.inviteLinkLabel} />}
+      {view.peers.length > 0 && (
+        <GroupInviteLink invitePath={view.invitePath} label={messages.inviteLinkLabel} surface="group" />
+      )}
       <div className="mt-10 space-y-3">
         <GroupActions
           groupId={view.groupId}

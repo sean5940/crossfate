@@ -10,17 +10,20 @@
  * 루트 vitest 설정에 globals 가 없어서 afterEach(cleanup) 을 직접 둔다.
  */
 
-import { cleanup } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { GroupInviteLink } from "@/components/fortune-calendar/GroupInviteLink";
+import { GROUP_AREA_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
 import { resetAnalyticsForTest } from "@/lib/analytics/client";
 import { captureOutgoingShares } from "@/test-support/share-capture";
 
 import { GROUP_IDS } from "../../../integration_test/acceptance/fortune-calendar/support/groups";
-import { found, resetFixtureWorld } from "../epic-20261104/support/shared";
+import { React, found, installIntersectionObserverStub, resetFixtureWorld } from "../epic-20261104/support/shared";
+import { takeMarker } from "../global-reach-10k/support/share-url";
 import { expectTaggedPress, shareButtonMethod, type ShareMethodName } from "./support/expect-tag";
 import { expectGoldenHas, expectGoldenMatch } from "./support/golden";
-import { buttonsOf, createShareWorld, pressEachButton, removeNavigatorShare, renderSpot, resetShareWorld, type ShareSpot } from "./support/share-world";
+import { buttonsOf, createShareWorld, pressEachButton, removeNavigatorShare, renderSpot, resetShareWorld, settleEffects, type ShareSpot } from "./support/share-world";
 import { splitTag } from "./support/split-tag";
 
 // 무료 열기(ADR-0069 2.8)를 끈 갈래로 범위를 줄인다. 켠 갈래는 epic-20261220 TC-019·020 이 본다.
@@ -53,7 +56,19 @@ const SPOT_LABEL: Record<"group_page" | "group_result_area", string> = {
   group_result_area: "결과 화면 그룹 자리(05 created)",
 };
 
+/**
+ * 그룹 화면(07)의 상자를 그 화면처럼 `surface` 를 넘겨 그린다(ADR-0076 2.6).
+ * `renderSpot("group_page")` 는 `surface` 없이 그려 표지가 붙지 않는 갈래다. 상자의 props 타입에는 아직 이 칸이 없어 타입을 넓힌다.
+ */
+async function renderMarkedGroupBox(): Promise<{ container: HTMLElement }> {
+  const props = { invitePath: `/ko/group/${GROUP_IDS.G}/join`, label: GROUP_AREA_MESSAGES_KO.inviteLinkLabel, surface: "group" };
+  const { container } = render(React.createElement(GroupInviteLink as Parameters<typeof React.createElement>[0], props as never));
+  await settleEffects();
+  return { container };
+}
+
 beforeEach(async () => {
+  installIntersectionObserverStub();
   await resetFixtureWorld();
 });
 
@@ -86,7 +101,7 @@ describe("그룹 초대 링크 상자", () => {
         const cap = captureOutgoingShares(window);
         try {
           if (!navigatorShare) removeNavigatorShare();
-          const { container } = await renderSpot(spot, world);
+          const { container } = spot === "group_page" ? await renderMarkedGroupBox() : await renderSpot(spot, world);
           const boxes = container.querySelectorAll<HTMLElement>(`[data-ux-key="${INVITE_BOX}"]`);
           expect.soft(boxes.length, `${what} 03.invite_box 수`).toBe(1);
           const box = found(boxes[0], `${what} 03.invite_box`);
@@ -97,7 +112,9 @@ describe("그룹 초대 링크 상자", () => {
           expect.soft(copyButton, `${what} 상자 안 03.copy_button`).not.toBeNull();
           expect.soft(inviteLink, `${what} 상자 안 ${INVITE_LINK_KEY[spot]}`).not.toBeNull();
 
-          const pressed = await pressEachButton(box, cap);
+          // ADR-0076 2.7: 공유 화면 넷에 드는 그룹 화면(07)만 group 표지가 붙는다. 결과 화면 그룹 자리(05)는 그대로다.
+          const sent = await pressEachButton(box, cap);
+          const pressed = spot === "group_page" ? takeMarker(sent, "group", what) : sent;
           expectGoldenMatch(spot, navigatorShare, pressed, what);
 
           const buttons = buttonsOf(box);

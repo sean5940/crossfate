@@ -23,11 +23,22 @@ import type { OmikujiAnyGrade, OmikujiInput, OmikujiSlipGradeValue, OmikujiVisit
 import type { TypeCtaPosition } from "@/server/type-pages/ux-key";
 // 판 이름 셋(webgl·fallback·svg_only)이다(ADR-0069 2.7). render-variant 는 다른 모듈을 끌어오지 않는 순수 파일이다.
 import { OMIKUJI_RENDERS, type OmikujiRender } from "@/components/omikuji/render-variant";
+// share-marker 는 타입만 import 하는 순수 파일이라 번들에 끌려오는 것이 없다.
+import { SHARE_SURFACES } from "@/lib/share/share-marker";
+import type { ShareClickMethod, ShareSurface } from "@/lib/share/share-marker";
+
+import type { EntryLang, EntryPageType, EntrySource, EntryViewParams } from "./entry-source";
 
 export type CheckoutProduct = "luck-deep" | "match-deep";
 
 /** 결과·공유 화면 이벤트(저장·공유·본편 길·공유 페이지)가 받는 등급이다. 옛 일곱 단계 기록과 쪽지 열 등급을 함께 받는다. */
 const OMIKUJI_RESULT_GRADES: readonly string[] = [...OMIKUJI_GRADES, ...OMIKUJI_SLIP_GRADE_VALUES];
+
+/** 유입·공유 이벤트의 허용 값이다(ADR-0076 6절). */
+const ENTRY_SOURCES: readonly EntrySource[] = ["share", "search", "direct", "other"];
+const ENTRY_LANGS: readonly EntryLang[] = ["ko", "en"];
+const ENTRY_PAGE_TYPES: readonly EntryPageType[] = ["home", "guide", "system", "compare", "type", "omikuji", "result"];
+const SHARE_CLICK_METHODS: readonly ShareClickMethod[] = ["kakao", "link", "system"];
 
 type InviteRoleValue = InviteRole;
 type MatchShareStateValue = MatchShareState;
@@ -80,6 +91,10 @@ export interface AnalyticsEventParamMap {
   locale_auto_route: { locale: OperatorLocale; browser_lang: string };
   locale_switch: { from: OperatorLocale; to: OperatorLocale };
   locale_pref_ignored: { pref: OperatorLocale; served: OperatorLocale };
+  // 세션 첫 화면의 유입 길과 공유 묶음의 노출·누름을 알린다(ADR-0076 6절). `EntryViewBeacon`·`ShareViewTracker`·공유 상자들이 보낸다.
+  entry_view: EntryViewParams;
+  share_view: { surface: ShareSurface };
+  share_click: { surface: ShareSurface; method: ShareClickMethod };
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventParamMap;
@@ -118,6 +133,9 @@ export const ANALYTICS_EVENT_PARAMS = {
   locale_auto_route: ["locale", "browser_lang"],
   locale_switch: ["from", "to"],
   locale_pref_ignored: ["pref", "served"],
+  entry_view: ["entry", "lang", "page_type"],
+  share_view: ["surface"],
+  share_click: ["surface", "method"],
 } as const satisfies Readonly<Record<AnalyticsEventName, readonly string[]>>;
 
 export const ANALYTICS_PARAM_VALUES = {
@@ -157,11 +175,15 @@ export const ANALYTICS_EVENT_PARAM_VALUES: Readonly<
   locale_auto_route: { locale: OPERATOR_LOCALES },
   locale_switch: { from: OPERATOR_LOCALES, to: OPERATOR_LOCALES },
   locale_pref_ignored: { pref: OPERATOR_LOCALES, served: OPERATOR_LOCALES },
+  entry_view: { entry: ENTRY_SOURCES, lang: ENTRY_LANGS, page_type: ENTRY_PAGE_TYPES },
+  share_view: { surface: SHARE_SURFACES },
+  share_click: { surface: SHARE_SURFACES, method: SHARE_CLICK_METHODS },
 };
 
 /** 값이 없어도 되는 허용 키. 값이 없으면 그 키만 빼고 보내며 값이 있으면 허용 값 안이어야 한다. */
 export const ANALYTICS_OPTIONAL_PARAMS: Readonly<Partial<Record<AnalyticsEventName, readonly string[]>>> = {
   trait_feedback: ["variant"],
+  entry_view: ["lang", "page_type"],
 };
 
 /** 허용 값 목록 대신 주소 정리 규칙으로 거르는 키다. 값은 `origin + pathname` 이고 경로의 아이디는 `sanitizePageUrl` 처럼 가린다. */

@@ -19,6 +19,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OMIKUJI_RESULT_COPY_KO } from "@/components/omikuji/copy";
 import { SHARE_IMAGE_SIZE, buildShareImageSpec, renderShareImage } from "@/components/omikuji/share-image";
 import type { OmikujiVerse } from "@/content/omikuji/verses.ko";
+import { withShareMarker } from "@/lib/share/share-marker";
 import { omikujiShareUrl } from "@/server/omikuji/paths";
 import { loadResultView } from "@/server/omikuji/result-view";
 import { verseFor } from "@/server/omikuji/verses";
@@ -269,7 +270,10 @@ describe("TC-omikuji-draw-i3-007 직접 복사 칸", () => {
   async function daehyungWorld() {
     const world = makeWorld("memory");
     const rec = await seed(world, { grade: "daehyung", token: TOKEN_A, kstDay: DAY0, drawIndex: 1 });
-    return { world, rec, url: omikujiShareUrl(PROD_ORIGIN, await sid(world, rec)) };
+    // ADR-0076 2.7: 화면이 보이고 복사하는 주소에 omikuji 표지가 하나 붙는다.
+    const url = withShareMarker(omikujiShareUrl(PROD_ORIGIN, await sid(world, rec)), "omikuji");
+    expect(new URL(url).searchParams.getAll("share"), "기대 주소의 share 표지").toEqual(["omikuji"]);
+    return { world, rec, url };
   }
 
   const renderDaehyung = (world: OmikujiTestWorld) => renderResult(world, TOKEN_A, { day: DAY0, n: 1 });

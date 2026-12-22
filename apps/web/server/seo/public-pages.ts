@@ -32,6 +32,22 @@ export interface PublicPage {
   lastModified: string | null;
 }
 
+/**
+ * 페이지 종류마다 내놓는 언어다 (ADR-0076 2.1·6절). `enabled` 는 켜진 언어 모두라는 뜻이다.
+ * 유형 목록과 뽑기 화면은 한국어에만 있다(ADR-0035 2.1). 다른 언어로 열면 이 표를 고친다.
+ */
+export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | readonly SiteLocale[]>> = {
+  home: "enabled",
+  system: "enabled",
+  compare: "enabled",
+  type: "enabled",
+  legal: "enabled",
+  guide_index: "enabled",
+  guide: "enabled",
+  type_index: ["ko"],
+  omikuji: ["ko"],
+};
+
 type Env = Readonly<Record<string, string | undefined>>;
 
 function entry(
@@ -44,61 +60,65 @@ function entry(
 }
 
 /**
- * 공개 페이지 등록표. 켜진 언어와 한국어·영어의 교집합 언어마다 경로를 둔다.
+ * 공개 페이지 등록표. 켜진 언어 가운데 `PAGE_KIND_LOCALES` 가 그 종류에 허락한 언어마다 경로를 둔다.
+ * 사이트맵·대체 언어·llms.txt 가 모두 이 경로를 읽는다.
  * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 약관, 해설 글 목록, 해설 글이다.
  * 해설 글 갈래는 표지가 켜졌을 때만 만든다.
  */
 export function listPublicPages(env?: Env): readonly PublicPage[] {
   const enabled = enabledLocales(env);
-  const locales = SITE_LOCALES.filter((l) => enabled.includes(l));
+  const localesOf = (kind: PublicPageKind): readonly SiteLocale[] => {
+    const allowed = PAGE_KIND_LOCALES[kind];
+    return SITE_LOCALES.filter((l) => enabled.includes(l) && (allowed === "enabled" || allowed.includes(l)));
+  };
   const pages: PublicPage[] = [];
 
-  pages.push(entry("home", "home", null, new Map(locales.map((l) => [l, publicPath(l, "")]))));
+  pages.push(entry("home", "home", null, new Map(localesOf("home").map((l) => [l, publicPath(l, "")]))));
 
   for (const slug of SYSTEM_SLUGS) {
     const paths = new Map<SiteLocale, string>();
-    for (const l of locales) if (findGuide(l, slug)) paths.set(l, publicPath(l, `/system/${slug}`));
+    for (const l of localesOf("system")) if (findGuide(l, slug)) paths.set(l, publicPath(l, `/system/${slug}`));
     pages.push(entry(`system:${slug}`, "system", slug, paths));
   }
 
   for (const compare of getMessages("ko").compares) {
     const paths = new Map<SiteLocale, string>();
-    for (const l of locales) if (findCompare(l, compare.slug)) paths.set(l, publicPath(l, `/compare/${compare.slug}`));
+    for (const l of localesOf("compare")) if (findCompare(l, compare.slug)) paths.set(l, publicPath(l, `/compare/${compare.slug}`));
     pages.push(entry(`compare:${compare.slug}`, "compare", compare.slug, paths));
   }
 
-  // 유형 목록은 한국어에만 있다(TASK-2). 켜진 언어에는 한국어가 늘 들어 있다(parseEnabledLocales).
-  pages.push(entry("type_index", "type_index", null, new Map<SiteLocale, string>([["ko", publicPath("ko", "/type")]])));
+  // 한국어에만 있지만 켜진 언어에는 한국어가 늘 들어 있어(parseEnabledLocales) 경로가 비지 않는다.
+  pages.push(entry("type_index", "type_index", null, new Map(localesOf("type_index").map((l) => [l, publicPath(l, "/type")]))));
 
   for (const [typeKey, koType] of Object.entries(typeNames("ko"))) {
     const paths = new Map<SiteLocale, string>();
-    for (const l of locales) {
+    for (const l of localesOf("type")) {
       const name = typeNames(l)[typeKey]?.name;
       if (name !== undefined) paths.set(l, publicPath(l, `/type/${toSlug(name)}`));
     }
     pages.push(entry(`type:${typeKey}`, "type", toSlug(koType.name), paths));
   }
 
-  // 뽑기 화면은 한국어에만 있다(ADR-0035 2.1). 한국어가 꺼진 빌드에서는 담지 않는다.
-  if (locales.includes("ko")) {
-    pages.push(entry("omikuji", "omikuji", null, new Map<SiteLocale, string>([["ko", omikujiPath()]])));
-  }
+  // 한국어가 꺼진 빌드에서는 담지 않는다.
+  const omikujiPaths = new Map(localesOf("omikuji").map((l) => [l, publicPath(l, omikujiPath())]));
+  if (omikujiPaths.size > 0) pages.push(entry("omikuji", "omikuji", null, omikujiPaths));
 
   for (const slug of LEGAL_SLUGS) {
     const paths = new Map<SiteLocale, string>();
-    for (const l of locales) if (legalDocs(l).some((d) => d.slug === slug)) paths.set(l, publicPath(l, `/legal/${slug}`));
+    for (const l of localesOf("legal")) if (legalDocs(l).some((d) => d.slug === slug)) paths.set(l, publicPath(l, `/legal/${slug}`));
     if (paths.size > 0) pages.push(entry(`legal:${slug}`, "legal", slug, paths));
   }
 
   if (isIndexingReleased()) {
-    const articles = getGuideArticles().filter((a) => locales.includes(a.lang));
+    const guideLocales = localesOf("guide");
+    const articles = getGuideArticles().filter((a) => guideLocales.includes(a.lang));
     const indexPaths = new Map<SiteLocale, string>();
-    for (const l of locales) if (articles.some((a) => a.lang === l)) indexPaths.set(l, publicPath(l, "/guides"));
+    for (const l of localesOf("guide_index")) if (articles.some((a) => a.lang === l)) indexPaths.set(l, publicPath(l, "/guides"));
     if (indexPaths.size > 0) pages.push(entry("guide_index", "guide_index", null, indexPaths));
 
     for (const slug of new Set(articles.map((a) => a.slug))) {
       const paths = new Map<SiteLocale, string>();
-      for (const l of locales) if (articles.some((a) => a.slug === slug && a.lang === l)) paths.set(l, publicPath(l, `/guides/${slug}`));
+      for (const l of guideLocales) if (articles.some((a) => a.slug === slug && a.lang === l)) paths.set(l, publicPath(l, `/guides/${slug}`));
       pages.push(entry(`guide:${slug}`, "guide", slug, paths));
     }
   }
