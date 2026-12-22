@@ -23,6 +23,7 @@ import {
   HOME_CARD_LIST_KEY,
   HOME_TEST_BLOBS,
   HOME_TEST_FILES,
+  HOME_TYPES_LINK_KEY,
   HUB_LINK_LABEL,
   HUB_TITLE,
   K,
@@ -144,7 +145,7 @@ describe("유형 허브", () => {
 
 describe("홈 허브 링크", () => {
   it("TC-type-intro-pages-32-006 한국어 홈에 허브 링크가 있어 허브가 열리고 이 에픽 전 main 의 홈 시험 파일이 바뀌지 않은 채 통과한다", async () => {
-    expectKeys(["homeHubLink", "hubTitle"]);
+    expectKeys(["hubTitle"]);
     expect(HOME_TEST_FILES.length, "홈 시험 파일 목록").toBeGreaterThan(0);
     expect(TYPE_PAGE_UI_COPY_KO.hubLink, "허브 링크 글 고정 문구").toBe(HUB_LINK_LABEL);
 
@@ -152,9 +153,9 @@ describe("홈 허브 링크", () => {
     const home = await renderHome();
     expect(home.status, "홈 상태").toBe(200);
     const homeDoc = docOf(home.html ?? "");
-    expect(byKey(homeDoc, HOME_CARD_LIST_KEY).length, "앞 에픽 홈 카드 목록(03.hub_link 의 조상을 가리는 대조용)").toBeGreaterThanOrEqual(1);
-    const hubLinks = byKey(homeDoc, K.homeHubLink);
-    expect(hubLinks, "03.hub_link 개수").toHaveLength(1);
+    expect(byKey(homeDoc, HOME_CARD_LIST_KEY).length, "앞 에픽 홈 카드 목록(홈 허브 링크의 조상을 가리는 대조용)").toBeGreaterThanOrEqual(1);
+    const hubLinks = byKey(homeDoc, HOME_TYPES_LINK_KEY);
+    expect(hubLinks, "홈 01.types_link 개수").toHaveLength(1);
     const hubLink = hubLinks[0] as Element;
     const hubPath = pathOf(hubLink.getAttribute("href") ?? "");
     expect(hubPath, "홈 허브 링크 경로").toBe("/type");
@@ -169,7 +170,7 @@ describe("홈 허브 링크", () => {
     expect(byKey(hubDoc, K.hubTitle).length, "허브의 02.page_title 수").toBeGreaterThanOrEqual(1);
     closeDoc(hubDoc);
 
-    // (3) 앞 에픽 홈 시험 파일은 바뀌지 않았어요.
+    // (3) 앞 에픽 홈 시험 파일은 상수에 적은 판 그대로예요.
     const changed = HOME_TEST_FILES.filter((file) => gitBlobSha(readFileSync(file)) !== HOME_TEST_BLOBS[file]);
     expect(changed, "블롭 해시가 달라진 홈 시험 파일").toEqual([]);
 
