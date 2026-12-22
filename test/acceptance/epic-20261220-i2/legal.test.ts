@@ -106,7 +106,7 @@ async function indexedBodies(): Promise<{ sitemap: string; llms: string }> {
   }
 }
 
-it("TC-epic-20261220-i2-020약관·환불 개정 초안이 세 조건과 게시 전 머리말을 담는다", async () => {
+it("TC-epic-20261220-i2-020 약관·환불 개정 초안이 세 조건과 게시 전 머리말을 담는다", async () => {
   expect(LEGAL_DRAFT_PATH).toBe("docs/legal-drafts/terms-refund-free-open-draft.md");
   expect(LEGAL_DRAFT_PATH.startsWith("apps/web/")).toBe(false);
   const file = path.join(repoRoot(), LEGAL_DRAFT_PATH);
