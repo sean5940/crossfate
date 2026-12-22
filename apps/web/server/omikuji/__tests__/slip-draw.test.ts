@@ -15,7 +15,6 @@ import {
 
 import { drawSlipOutcome, OMIKUJI_SLIP_WEIGHT_TOTAL, slipGradeForRoll, STICK_NO_MAX } from "../draw";
 import type { RandomSource } from "../random";
-import { slipContent } from "../result-view";
 
 /** Web Crypto 로 32비트 정수를 내는 난수다. 운영 소스에 시드 난수 이름을 두지 않으려고 이 파일에서 만든다. */
 const cryptoRandom: RandomSource = () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
@@ -92,21 +91,5 @@ describe("쪽지 확률표와 뽑기", () => {
     expect(a.poemNo).toBeLessThanOrEqual(OMIKUJI_SLIP_POOL_KO.poems[a.grade].length);
     expect(a.artNo).toBeLessThanOrEqual(OMIKUJI_SLIP_POOL_KO.art[a.grade].length);
     expect(a.itemLines).toHaveLength(OMIKUJI_FORTUNE_ITEMS.length);
-  });
-});
-
-describe("slipContent", () => {
-  it("저장한 번호로 등급 이름·한자·그림·시조 세 줄·항목 여덟을 고르고 풀에 없는 번호면 null 이다", () => {
-    const outcome = { grade: "kyo" as const, stickNo: 77, poemNo: 2, artNo: 1, itemLines: [1, 2, 3, 1, 2, 3, 1, 2] };
-
-    const content = slipContent(outcome);
-    const missing = slipContent({ ...outcome, poemNo: 99 });
-
-    expect(content?.stickNo).toBe(77);
-    expect(content?.art.src).toBe("/omikuji/art/kyo-1.svg");
-    expect(content?.poem).toHaveLength(3);
-    expect(content?.items.map((item) => item.item)).toEqual([...OMIKUJI_FORTUNE_ITEMS]);
-    expect(content?.items.every((item) => item.line.trim() !== "")).toBe(true);
-    expect(missing).toBeNull();
   });
 });

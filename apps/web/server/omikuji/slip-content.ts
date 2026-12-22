@@ -1,12 +1,30 @@
 /**
- * 쪽지 한 행을 그 행의 문구 판으로 읽어 화면에 보일 글로 바꾼다 (ADR-0075 6절).
+ * 쪽지 한 행을 그 행의 문구 판으로 읽어 화면에 보일 글로 바꾼다 (ADR-0075 2.3·6절).
  *
- * 저장소·요청 문맥을 쓰지 않는 순수 함수만 둔다. 지금은 꼴만 있는 스텁이고 부르는 화면이 없다.
- * `result-view.ts` 안의 같은 이름 함수는 1판 화면 값을 만드는 다른 함수다.
+ * 저장소·요청 문맥을 쓰지 않는 순수 함수만 둔다. 결과 화면·공유 페이지·저장 이미지가 모두 이 값을 쓴다.
+ * 행에 `copyEdition` 이 없으면 1판 이름·시조·여덟 항목을 처음 글 그대로 내고 2면 2판 열 항목을 낸다.
+ * 번호가 풀에 없으면 칸을 건너뛰지 않고 `SlipContentError` 를 던진다.
  */
 
-import type { OmikujiCopyEdition, OmikujiFortuneItemV2 } from "@/content/omikuji/slips-v2.ko";
-import type { OmikujiArt } from "@/content/omikuji/slips.ko";
+import { stickNumberLabel } from "@/components/omikuji/copy";
+import { uxKeyE20261220I2Result, uxKeyE20261220Result } from "@/components/omikuji/ux-key";
+import {
+  OMIKUJI_EXTRA_ITEMS_V2,
+  OMIKUJI_FORTUNE_ITEMS_V2,
+  OMIKUJI_FORTUNE_ITEM_LABELS_V2,
+  OMIKUJI_SLIP_GRADE_LABELS_V2,
+  OMIKUJI_SLIP_POOL_KO_V2,
+  type OmikujiCopyEdition,
+  type OmikujiFortuneItemV2,
+} from "@/content/omikuji/slips-v2.ko";
+import {
+  OMIKUJI_FORTUNE_ITEMS,
+  OMIKUJI_FORTUNE_ITEM_LABELS,
+  OMIKUJI_SLIP_GRADE_LABELS,
+  OMIKUJI_SLIP_POOL_KO,
+  type OmikujiArt,
+  type OmikujiPoem,
+} from "@/content/omikuji/slips.ko";
 
 import type { SlipRecord } from "./draw-store";
 
@@ -36,19 +54,72 @@ export class SlipContentError extends Error {
   }
 }
 
+/** 풀에서 찾은 값이 없으면 던진다. 로그에 남아도 되게 뽑기 토큰·뽑기 ID 는 글에 넣지 않는다. */
+function found<T>(value: T | undefined, what: string, record: SlipRecord): T {
+  if (value === undefined) throw new SlipContentError(`${record.copyEdition ?? 1}판 ${record.grade} 에 ${what} 이 없습니다`);
+  return value;
+}
+
+function numbered<T extends { no: number }>(list: readonly T[] | undefined, no: number, what: string, record: SlipRecord): T {
+  return found(list?.find((candidate) => candidate.no === no), `${what} ${no}번`, record);
+}
+
+function requireLength(numbers: readonly number[] | undefined, length: number, what: string, record: SlipRecord): readonly number[] {
+  if (numbers?.length !== length) throw new SlipContentError(`${record.copyEdition ?? 1}판 ${record.grade} 행의 ${what} 이 ${length}개가 아닙니다`);
+  return numbers;
+}
+
+const poemLines = (poem: OmikujiPoem): [string, string, string] => [poem.chojang, poem.jungjang, poem.jongjang];
+
 export function slipContent(record: SlipRecord): SlipContentView {
+  const { grade } = record;
+  const itemLines = requireLength(record.itemLines, OMIKUJI_FORTUNE_ITEMS.length, "항목 줄 번호", record);
+  // 그림은 두 판이 함께 쓴다.
+  const art = numbered(OMIKUJI_SLIP_POOL_KO.art[grade], record.artNo, "그림", record);
+  const stickLine = stickNumberLabel(record.stickNo);
+
+  if (record.copyEdition === undefined) {
+    const labels = found(OMIKUJI_SLIP_GRADE_LABELS[grade], "등급 이름", record);
+    return {
+      edition: 1,
+      gradeName: labels.ko,
+      gradeHanja: labels.hanja,
+      stickLine,
+      poem: poemLines(numbered(OMIKUJI_SLIP_POOL_KO.poems[grade], record.poemNo, "시조", record)),
+      art,
+      items: OMIKUJI_FORTUNE_ITEMS.map((item, index) => ({
+        item,
+        label: OMIKUJI_FORTUNE_ITEM_LABELS[item],
+        line: found(OMIKUJI_SLIP_POOL_KO.lines[grade][item][(itemLines[index] ?? 0) - 1], `${item} 줄`, record),
+        uxKey: slipItemUxKey(item),
+      })),
+    };
+  }
+
+  const extraItemLines = requireLength(record.extraItemLines, OMIKUJI_EXTRA_ITEMS_V2.length, "더한 항목 줄 번호", record);
+  // 저장 차례(1판 키 차례와 더한 항목)는 보이는 차례와 다르다. 항목 이름으로 번호를 찾는다.
+  const lineNos = new Map<OmikujiFortuneItemV2, number | undefined>([
+    ...OMIKUJI_FORTUNE_ITEMS.map((item, index) => [item, itemLines[index]] as const),
+    ...OMIKUJI_EXTRA_ITEMS_V2.map((item, index) => [item, extraItemLines[index]] as const),
+  ]);
+  const labels = found(OMIKUJI_SLIP_GRADE_LABELS_V2[grade], "등급 이름", record);
   return {
-    edition: 1,
-    gradeName: "",
-    gradeHanja: "",
-    stickLine: "",
-    poem: ["", "", ""],
-    art: { no: record.artNo, src: "", alt: "" },
-    items: [],
+    edition: 2,
+    gradeName: labels.ko,
+    gradeHanja: labels.hanja,
+    stickLine,
+    poem: poemLines(numbered(OMIKUJI_SLIP_POOL_KO_V2.poems[grade], record.poemNo, "시조", record)),
+    art,
+    items: OMIKUJI_FORTUNE_ITEMS_V2.map((item) => ({
+      item,
+      label: OMIKUJI_FORTUNE_ITEM_LABELS_V2[item],
+      line: found(OMIKUJI_SLIP_POOL_KO_V2.lines[grade][item][(lineNos.get(item) ?? 0) - 1], `${item} 줄`, record),
+      uxKey: slipItemUxKey(item),
+    })),
   };
 }
 
+/** 이사·구설 줄만 이번 증분 Key 를 쓰고 나머지는 앞 증분 Key 를 잇는다. */
 export function slipItemUxKey(item: OmikujiFortuneItemV2): string {
-  void item;
-  return "";
+  return item === "move" || item === "gossip" ? uxKeyE20261220I2Result(`item_${item}`) : uxKeyE20261220Result(`item_${item}`);
 }

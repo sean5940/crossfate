@@ -15,7 +15,12 @@ import {
   type OmikujiSlipGrade,
   type OmikujiSlipPool,
 } from "@/content/omikuji/slips.ko";
-import type { OmikujiSlipPoolV2 } from "@/content/omikuji/slips-v2.ko";
+import {
+  OMIKUJI_EXTRA_ITEMS_V2,
+  OMIKUJI_SLIP_POOL_KO_V2,
+  type OmikujiFortuneItemV2,
+  type OmikujiSlipPoolV2,
+} from "@/content/omikuji/slips-v2.ko";
 
 import { uniformInt, type RandomSource } from "./random";
 
@@ -66,8 +71,17 @@ export interface SlipOutcomeV2 extends SlipOutcome {
   extraItemLines: readonly number[];
 }
 
-/** 스텁이다. 1판 풀로 뽑은 값에 2판 표지만 붙이고 `pool` 은 아직 읽지 않는다. 발급 길은 부르지 않는다. */
-export function drawSlipOutcomeV2(random: RandomSource, pool?: OmikujiSlipPoolV2): SlipOutcomeV2 {
-  void pool;
-  return { ...drawSlipOutcome(random), copyEdition: 2, extraItemLines: [] };
+/**
+ * 새 뽑기가 쓰는 2판 발급이다(ADR-0075 2.2). 난수 차례는 등급 → 막대 → 시조 → 그림 → 1판 키 차례 여덟 항목 → 더한 항목 둘이다.
+ * 시조와 줄 번호는 2판 칸 길이로 고르고 그림은 두 판이 함께 쓰는 1판 목록에서 고른다.
+ */
+export function drawSlipOutcomeV2(random: RandomSource, pool: OmikujiSlipPoolV2 = OMIKUJI_SLIP_POOL_KO_V2): SlipOutcomeV2 {
+  const grade = slipGradeForRoll(uniformInt(random, OMIKUJI_SLIP_WEIGHT_TOTAL));
+  const stickNo = uniformInt(random, STICK_NO_MAX) + 1;
+  const poemNo = uniformInt(random, pool.poems[grade].length) + 1;
+  const artNo = uniformInt(random, OMIKUJI_SLIP_POOL_KO.art[grade].length) + 1;
+  const lineNo = (item: OmikujiFortuneItemV2): number => uniformInt(random, pool.lines[grade][item].length) + 1;
+  const itemLines = OMIKUJI_FORTUNE_ITEMS.map(lineNo);
+  const extraItemLines = OMIKUJI_EXTRA_ITEMS_V2.map(lineNo);
+  return { grade, stickNo, poemNo, artNo, itemLines, copyEdition: 2, extraItemLines };
 }
