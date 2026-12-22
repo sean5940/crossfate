@@ -110,8 +110,28 @@ export const SLIP_GRADES: readonly SlipGrade[] = GRADE_TABLE.map((row) => row.gr
 
 export const HYUNG_GRADES: readonly SlipGrade[] = ["shokyo", "kyo", "daikyo"];
 
-export function gradeRow(grade: string): (typeof GRADE_TABLE)[number] | undefined {
-  return GRADE_TABLE.find((row) => row.grade === grade);
+/**
+ * 2판에서 이름이 바뀐 등급 셋이다. 나머지 일곱은 1판과 같다. 이벤트 값과 확률은 두 판이 같다.
+ * 한자는 편집 훅에 걸리지 않게 코드 점으로 적는다.
+ */
+const RENAMED_IN_V2: Partial<Record<SlipGrade, { ko: string; hanja: string }>> = {
+  hankichi: { ko: "길흉상반", hanja: "\u5409\u51f6\u76f8\u534a" },
+  suekichi: { ko: "선흉후길", hanja: "\u5148\u51f6\u5f8c\u5409" },
+  sueshokichi: { ko: "평", hanja: "\u5e73" },
+};
+
+/** 새로 뽑은 쪽지(2판)의 등급 표다. `GRADE_TABLE` 은 1판 기록을 여는 시험이 쓴다. */
+export const GRADE_TABLE_V2: readonly { grade: SlipGrade; weight: number; ko: string; hanja: string }[] = GRADE_TABLE.map(
+  (row) => ({ ...row, ...RENAMED_IN_V2[row.grade] }),
+);
+
+export function gradeRowV2(grade: string): (typeof GRADE_TABLE_V2)[number] | undefined {
+  return GRADE_TABLE_V2.find((row) => row.grade === grade);
+}
+
+/** 번호 줄과 막대 번호의 글이다. 1판 기록을 열어도 같은 꼴로 보인다. */
+export function stickLabel(stickNo: number): string {
+  return `산가지 ${stickNo}번`;
 }
 
 /** 항목 순서와 이름이다. */
@@ -508,12 +528,6 @@ export async function drawToken(context: BrowserContext): Promise<string | null>
 /** 요소의 글자다. 없으면 빈 문자열이다. */
 export async function textOf(locator: Locator): Promise<string> {
   return ((await locator.first().textContent({ timeout: 3000 }).catch(() => "")) ?? "").trim();
-}
-
-/** 글자 안의 첫 정수다. 없으면 null 이다. */
-export function firstInt(text: string): number | null {
-  const match = /\d+/.exec(text);
-  return match === null ? null : Number(match[0]);
 }
 
 /** 문서 순서대로 모은 Key 값이다. */
