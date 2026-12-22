@@ -74,6 +74,12 @@ describe("음양력 응답 파서", () => {
     expect(() => parseLunarDay("2027-01-01", responseText(PLAIN_ITEM, "22"))).toThrow("22");
     expect(() => parseLunarDay("2027-01-01", "<OpenAPI_ServiceResponse/>")).toThrow("JSON");
   });
+
+  it("응답의 양력 날짜가 요청과 다르면 던지고 같으면 받는다", () => {
+    const solar = { solYear: 2027, solMonth: "01", solDay: "01" };
+    expect(parseLunarDay("2027-01-01", responseText({ ...PLAIN_ITEM, ...solar })).date).toBe("2027-01-01");
+    expect(() => parseLunarDay("2027-01-02", responseText({ ...PLAIN_ITEM, ...solar }))).toThrow("solDay");
+  });
 });
 
 describe("--months 해석", () => {
@@ -111,14 +117,14 @@ describe("수집 스크립트 실행", () => {
     expect(fetchStub).not.toHaveBeenCalled();
   });
 
-  it("달의 모든 날을 날짜 차례로 쓰고 출처 파일을 함께 남긴다", async () => {
+  it("없는 폴더를 만들어 달의 모든 날을 날짜 차례로 쓰고 출처 파일을 함께 남긴다", async () => {
     vi.stubEnv("KASI_SERVICE_KEY", KEY);
     const urls: URL[] = [];
     vi.stubGlobal("fetch", async (url: string) => {
       urls.push(new URL(url));
       return new Response(responseText(PLAIN_ITEM));
     });
-    const out = join(dir, "days.json");
+    const out = join(dir, "fixtures", "days.json");
 
     const result = await main(["--months", "2027-02", "--out", out]);
 
@@ -151,7 +157,7 @@ describe("수집 스크립트 실행", () => {
 
     expect(result.exitCode).toBe(1);
     const output = result.lines.join("\n");
-    expect(output).toContain("연결 실패");
+    expect(output).toContain("2027-02-01: 연결 실패");
     expect(output).not.toContain(KEY);
     expect(output).not.toContain(encodeURIComponent(KEY));
     expect(existsSync(out)).toBe(false);

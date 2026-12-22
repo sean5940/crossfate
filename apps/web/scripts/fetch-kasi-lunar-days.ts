@@ -8,7 +8,8 @@
  * 응답 칸 이름은 문서로 알려진 값이고 실제 응답으로 확인하지 않았다. 첫 실행에서 어긋나면 `FIELD` 만 고친다.
  */
 
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { parseArgs } from "node:util";
 
 import { runAsEntry } from "./ops/ops-cli.ts";
@@ -75,7 +76,7 @@ export function parseLunarDay(date: string, bodyText: string): LunarDayRow {
     body = JSON.parse(bodyText);
   } catch {
     // 인증키가 틀리면 `_type=json` 을 줘도 XML 오류 본문이 올 수 있다.
-    throw new Error(`응답이 JSON 이 아니다: ${bodyText.slice(0, 200)}`);
+    throw new Error(`응답이 JSON 이 아니다: ${bodyText}`);
   }
   const header = body.response?.header;
   if (String(header?.resultCode ?? "") !== "00") {
@@ -83,8 +84,17 @@ export function parseLunarDay(date: string, bodyText: string): LunarDayRow {
   }
   const items = body.response?.body?.items;
   const found = items === "" || items === undefined ? undefined : items.item;
-  const item = Array.isArray(found) ? found[0] : found;
-  if (item === undefined) throw new Error("응답에 항목이 없다");
+  const all = Array.isArray(found) ? found : found === undefined ? [] : [found];
+  const item = all[0];
+  if (item === undefined || all.length > 1) throw new Error(`응답 항목이 하나가 아니다: ${all.length}개`);
+
+  // 다른 날의 값이 기준값에 섞이지 않게 한다. 양력 칸이 응답에 없으면 견주지 않는다.
+  const [year, month, day] = date.split("-");
+  for (const [name, want] of [["solYear", year], ["solMonth", month], ["solDay", day]] as const) {
+    if (item[name] !== undefined && Number(item[name]) !== Number(want)) {
+      throw new Error(`응답의 ${name} 칸이 요청한 날짜와 다르다: "${String(item[name])}"`);
+    }
+  }
 
   const leap = readField(item, FIELD.leap, /^([윤평])$/) === "윤";
   return {
@@ -120,10 +130,10 @@ export function parseMonths(raw: string): string[] | null {
 async function fetchDay(key: string, year: string, month: string, day: string): Promise<LunarDayRow> {
   const date = `${year}-${month}-${day}`;
   const url = `${ENDPOINT}?serviceKey=${encodeURIComponent(key)}&solYear=${year}&solMonth=${month}&solDay=${day}&_type=json`;
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${date}: HTTP ${response.status}`);
-  const text = await response.text();
   try {
+    const response = await fetch(url);
+    const text = await response.text();
+    if (!response.ok) throw new Error(`HTTP ${response.status}: ${text}`);
     return parseLunarDay(date, text);
   } catch (error) {
     throw new Error(`${date}: ${error instanceof Error ? error.message : String(error)}`);
@@ -150,6 +160,8 @@ export const main = async (argv: string[] = []): Promise<OpsResult> => {
   }
 
   try {
+    // 수백 번 부른 뒤 저장에서 실패하지 않게 폴더를 먼저 만든다.
+    mkdirSync(dirname(values.out), { recursive: true });
     const rows: LunarDayRow[] = [];
     for (const yearMonth of months) {
       const [year = "", month = ""] = yearMonth.split("-");
@@ -163,7 +175,9 @@ export const main = async (argv: string[] = []): Promise<OpsResult> => {
     writeFileSync(`${values.out}.source.json`, `${JSON.stringify(source, null, 2)}\n`);
     return { exitCode: 0, lines: [`기준값을 썼다: ${values.out} (${months.length}달, ${rows.length}일)`] };
   } catch (error) {
-    return { exitCode: 1, lines: [`실패: ${scrub(error instanceof Error ? error.message : String(error), key)}`] };
+    // 먼저 자르면 잘린 인증키 조각이 남으므로 가린 뒤에 자른다.
+    const message = scrub(error instanceof Error ? error.message : String(error), key).slice(0, 300);
+    return { exitCode: 1, lines: [`실패: ${message}`] };
   }
 };
 
