@@ -54,6 +54,8 @@ interface DrawState {
   /** 그 상태에서만 보이는 요소다. */
   key: KeyAlias;
   options: TabOptions;
+  /** 기록을 넣고 그 토큰을 낸다. 오늘 기록이라 화면을 열기 직전에 부른다. */
+  seed?: () => string;
   /** 화면을 열기 전에 하는 일이다. */
   before?: (page: Page) => Promise<void>;
   /** 화면을 연 뒤 그 상태로 만드는 일이다. 못 하면 거짓이다. */
@@ -130,10 +132,11 @@ it("TC-epic-20261220-i2-001 뽑기 화면이 두 주소에서 200 으로 열리�
       before: (page) => page.route(DRAWS_API, (route) => route.fulfill({ status: 500, contentType: "application/json", body: "{}" })),
       act: (page) => holdDraw(page),
     },
-    { name: "empty", key: KEYS.exhaustedMessage, options: { width: 1280, token: seedExhausted() } },
+    { name: "empty", key: KEYS.exhaustedMessage, options: { width: 1280 }, seed: seedExhausted },
   ];
   for (const state of states) {
-    const tab = await openTab(browser, web.baseUrl, state.options);
+    const options = state.seed === undefined ? state.options : { ...state.options, token: state.seed() };
+    const tab = await openTab(browser, web.baseUrl, options);
     try {
       const page = tab.page;
       await state.before?.(page);

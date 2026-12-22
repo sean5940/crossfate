@@ -4,6 +4,7 @@
  *
  * 초안은 마크다운이라 제목(`#`)으로 절을 나눠 읽는다. 제목에 「개정안」 이 든 절과 그 아래 절이 개정안 쪽이고 표는 개정안 문장에서 뺀다.
  * 그래서 초안의 절 제목(위쪽 제목을 합쳐)에는 「개정안」 과 「제4조」·「제8조」·「제9조」·「환불 정책」 이 있어야 하고 공지 절 제목에는 「공지 문안」 이 있어야 한다.
+ * 조항 이름은 문서 제목이 아닌 절 제목에 적는다. 「개정안」 은 문서 제목에만 있어도 된다.
  * 비교 표의 「개정 전」 칸은 현행 조항이라 가격이 있어도 된다.
  * 021 의 지문은 이 증분 시작 커밋의 빌드에서 `main` 의 innerText 를 그대로 해시한 값이다.
  */
@@ -68,12 +69,32 @@ function sectionsOf(markdown: string): Section[] {
 const isTableLine = (line: string) => line.trim().startsWith("|");
 const cellsOf = (line: string) => line.trim().replace(/^\||\|$/g, "").split("|").map((cell) => cell.trim());
 
-/** 제목 가운데 `term` 이 든 절들의 표 밖 글이다. */
-function proseUnder(sections: Section[], ...terms: string[]): string {
-  return sections
-    .filter((section) => terms.every((term) => section.titles.some((title) => title.includes(term))))
-    .flatMap((section) => section.lines.filter((line) => !isTableLine(line)))
-    .join("\n");
+const NOTICE = "공지 문안";
+const withoutSpace = (text: string) => text.replace(/\s/g, "");
+
+/** 절 제목에 `term` 이 있는지 본다. 띄어쓰기는 가리지 않는다. */
+function titled(titles: string[], term: string): boolean {
+  return titles.some((title) => withoutSpace(title).includes(withoutSpace(term)));
+}
+
+function proseOf(sections: Section[]): string {
+  return sections.flatMap((section) => section.lines.filter((line) => !isTableLine(line))).join("\n");
+}
+
+/**
+ * 개정안 쪽 절들의 표 밖 글이다. `clause` 를 주면 그 조항의 절만 본다.
+ * 문서 제목(첫 제목)은 모든 절의 위쪽 제목이라 조항을 찾을 때는 뺀다. 공지 문안은 개정안 문장이 아니라서 뺀다.
+ */
+function revisedProse(sections: Section[], clause?: string): string {
+  const documentTitle = sections.find((section) => section.titles.length > 0)?.titles[0];
+  return proseOf(
+    sections.filter(
+      ({ titles }) =>
+        titled(titles, "개정안") &&
+        !titled(titles, NOTICE) &&
+        (clause === undefined || titled(titles.filter((title) => title !== documentTitle), clause)),
+    ),
+  );
 }
 
 /** 머리 행에 「개정 전」·「개정 후」 가 있는 첫 표의 본문 행이다. 표가 없으면 null 이다. */
@@ -133,17 +154,17 @@ it("TC-epic-20261220-i2-020 약관·환불 개정 초안이 세 조건과 게시
   }
 
   const sections = sectionsOf(draft);
-  const revised = proseUnder(sections, "개정안");
-  const paidProducts = proseUnder(sections, "개정안", "제4조");
+  const revised = revisedProse(sections);
+  const paidProducts = revisedProse(sections, "제4조");
   expect(termsIn(paidProducts, ["무료", "모든 리포트"]), "제4조 개정안").toEqual(["무료", "모든 리포트"]);
   expect(PRICE.exec(revised)?.[0], "개정안 문장의 가격 꼴").toBeUndefined();
 
-  const kept = ["제8조", "제9조", "환불 정책"].map((title) => ({ title, text: proseUnder(sections, "개정안", title) }));
+  const kept = ["제8조", "제9조", "환불 정책"].map((title) => ({ title, text: revisedProse(sections, title) }));
   for (const { title, text } of kept) expect(text.trim().length, `${title} 개정안`).toBeGreaterThan(0);
   const keptText = kept.map((entry) => entry.text).join("\n");
   expect(termsIn(keptText, ["환불", "열람"]), "이미 결제한 사람의 조항").toEqual(["환불", "열람"]);
 
-  expect(proseUnder(sections, "공지 문안"), "공지 문안 절").toContain("7일");
+  expect(proseOf(sections.filter(({ titles }) => titled(titles, NOTICE))), "공지 문안 절").toContain("7일");
   const rows = comparisonRows(draft);
   expect(rows, "개정 전후 비교 표").not.toBeNull();
   expect(rows?.length ?? 0, "비교 표 행 수").toBeGreaterThan(0);

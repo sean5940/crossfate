@@ -337,8 +337,9 @@ const LEGACY: readonly { grade: IssueDrawInput["grade"]; ko: string; sijo: reado
 it("TC-epic-20261220-i2-015 옛 일곱 단계 기록의 결과 주소가 처음 결과 그대로 열리고 기록 값이 바뀌지 않는다", async () => {
   const token = newToken();
   const store = createFileDrawStore(web.dataDir);
-  for (const [at, { grade }] of LEGACY.entries()) {
-    const kstDay = kstDaysAgo(at + 1);
+  // 넣은 날짜를 그대로 연다. 도중에 자정을 넘겨도 주소가 밀리지 않는다.
+  const seeded = LEGACY.map((legacy, at) => ({ ...legacy, kstDay: kstDaysAgo(at + 1) }));
+  for (const { grade, kstDay } of seeded) {
     const issued = await store.issueDraw({
       drawId: crypto.randomUUID(),
       requestKey: crypto.randomUUID(),
@@ -357,8 +358,8 @@ it("TC-epic-20261220-i2-015 옛 일곱 단계 기록의 결과 주소가 처음 
   const tab = await openTab(browser, web.baseUrl, { width: 375, token });
   try {
     const page = tab.page;
-    for (const [at, legacy] of LEGACY.entries()) {
-      expect(await visit(page, resultUrl(kstDaysAgo(at + 1))), legacy.grade).toBe(200);
+    for (const legacy of seeded) {
+      expect(await visit(page, resultUrl(legacy.kstDay)), legacy.grade).toBe(200);
       expect(await visible(page.locator(sel(KEYS.gradeName))), `${legacy.grade} 단계 이름`).toBe(true);
       expect(await textOf(page.locator(sel(KEYS.gradeName))), legacy.grade).toBe(legacy.ko);
       expect(await sijoOf(page), legacy.grade).toEqual(legacy.sijo);
