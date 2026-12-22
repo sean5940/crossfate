@@ -50,6 +50,7 @@ describe("검색에 잡히는 화면", () => {
     const { default: Home } = await import("@/app/[locale]/page");
     const { default: TypePage } = await import("@/app/[locale]/type/[slug]/page");
     const { typePagePath } = await import("@/server/type-pages/type-page-content");
+    const { listPublicPages } = await import("@/server/seo/public-pages");
     const { TYPE_KEYS } = await loadAxes();
 
     const home = await htmlOf(await Home({ params: Promise.resolve({ locale: "ko" }) }));
@@ -61,5 +62,7 @@ describe("검색에 잡히는 화면", () => {
     const paths = new Set(TYPE_KEYS.map((key) => typePagePath(key)));
     expect([...paths].sort(), "유형 페이지 주소").toEqual([...baseDump.typePagePaths].sort());
     expect(paths.size, "유형 페이지 주소 수").toBe(32);
+    const registered = listPublicPages().filter((page) => page.kind === "type");
+    expect(registered.map((page) => page.paths.get("ko")).sort(), "공개 페이지 등록의 유형 주소").toEqual([...baseDump.typePagePaths].sort());
   });
 });

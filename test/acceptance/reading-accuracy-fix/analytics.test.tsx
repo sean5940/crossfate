@@ -233,6 +233,7 @@ describe("결과 화면 분석 이벤트", () => {
 
     const sections = callsOf(probe, "result_section_open").map((call) => customParams(call).section);
     expect(sections, "펼침 이벤트 수").toHaveLength(2);
+    expect(sections.filter((section) => typeof section !== "string" || section === ""), "이름이 빈 section").toEqual([]);
     expect(new Set(sections).size, "서로 다른 section 값 수").toBe(2);
   });
 });
