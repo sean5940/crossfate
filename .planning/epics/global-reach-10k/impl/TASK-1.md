@@ -37,7 +37,7 @@ superseded-by: null
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 색인·언어(커밋 7e23a5eb) | V2 충족 · integration 사이트맵·hreflang·언어 링크 인수 시험<br>V5 충족 · unit 가짜 fetcher 로 종료 코드 0 과 1 을 본다. 운영 주소에는 돌리지 않았다 | 묻지 않았다. 등록표를 읽는 곳은 앞 기록의 확인 1 을 따랐다 | 인수 시험은 구현 전 스텁에서 red 로 쓰였다. 단위 시험의 red 는 따로 보지 않았다 | 테스트: `apps/web/server/seo/__tests__/indexability.test.ts`, `apps/web/server/seo/__tests__/page-kind-locales.test.ts`, `apps/web/lib/i18n/__tests__/language-links.test.ts`, `apps/web/scripts/ops/__tests__/seo-index-check.test.ts`, `apps/web/test-support/__tests__/adr-0076-exports.test.ts`<br>테스트 이름: 점검함<br>케이스 판단: 문제 종류별 한 줄과 문제 없음을 함께 본다<br>주석 문체: 점검함 |
-| 이어 읽기·겹침·화면(커밋 5323c551) | V3 충족 · integration 본문 겹침·이어 읽기 인수 시험<br>V4 부분 충족 · integration `integration_test/acceptance/type-intro-pages-32/task2-hub.test.ts` 의 TC-006 만 red. base red 기록(`impl/TASK-0d.md` 51행)에 있는 묶음이고 이 task 에서 base 를 다시 돌려 보지는 않았다<br>V6 부분 충족 · static 위 미결 사안 | 묻지 않았다 | 표 칸을 고치기 전 겹침 단위 시험이 두 언어에서 red 였다. 화면 표지를 달기 전에도 red 였다 | 테스트: `apps/web/server/guides/__tests__/cluster-related.test.ts`, `apps/web/server/seo/__tests__/body-overlap.test.tsx`<br>테스트 이름: 점검함<br>케이스 판단: 표의 잘못 다섯 가지와 두 언어 20쪽 전부를 돈다<br>주석 문체: 점검함 |
+| 이어 읽기·겹침·화면(커밋 5323c551) | V3 충족 · integration 본문 겹침·이어 읽기 인수 시험<br>V4 부분 충족 · integration `integration_test/acceptance/type-intro-pages-32/task2-hub.test.ts` 의 TC-006 이 red. 원인은 아래 「V4 재실행」에 있다<br>V6 부분 충족 · static 위 미결 사안 | 묻지 않았다 | 표 칸을 고치기 전 겹침 단위 시험이 두 언어에서 red 였다. 화면 표지를 달기 전에도 red 였다 | 테스트: `apps/web/server/guides/__tests__/cluster-related.test.ts`, `apps/web/server/seo/__tests__/body-overlap.test.tsx`<br>테스트 이름: 점검함<br>케이스 판단: 표의 잘못 다섯 가지와 두 언어 20쪽 전부를 돈다<br>주석 문체: 점검함 |
 | 앞 에픽 골든 20개(커밋 5323c551) | V4 충족 · integration `test/acceptance/seo-geo-aeo/golden-body-text.test.ts` green<br>V7 부분 충족 · static 골든 20개만 `test/acceptance/` 아래에 있다. 시험 코드는 0줄 | 해당 없음 | 골든을 고치기 전 시험이 이어 읽기 삽입 자리에서 red 였다 | 테스트: 없음(골든 자료) |
 
 골든은 `test/acceptance/seo-geo-aeo/__golden__/body-text/{ko,en}/` 의 `system-*` 네 개와 `compare-*` 여섯 개다. 달라진 까닭은 둘이다.
@@ -45,7 +45,28 @@ superseded-by: null
 - 끝 버튼 앞에 이어 읽기와 결과 안내가 들어갔다.
 - 비교표 칸 글이 바뀌었다.
 
-골든은 스냅숏 명령으로 뽑지 않았다. `vitest -u` 가 권한에서 막혀 기대 글을 손으로 옮겨 적었다. 비교 시험이 렌더 결과와 글자까지 같은지 확인했다.
+커밋 5323c551 때는 `vitest -u` 가 권한에서 막혀 기대 글을 손으로 옮겨 적었다. 재작업에서 갱신 명령으로 다시 뽑아 이 흠을 없앴다.
+
+- 명령: `corepack pnpm test test/acceptance/seo-geo-aeo/golden-body-text.test.ts -u`. 1 passed 다.
+- 다시 뽑은 뒤 골든의 `git diff` 가 0줄이다. 커밋된 골든 20개는 갱신 명령의 산출물과 같다.
+- `-u` 없이 한 번 더 돌려도 1 passed 다.
+- 골든 20개의 diff 를 모두 읽었다. 바뀐 곳은 위 두 가지뿐이다.
+
+#### 독립 검토 지적 F1(인수 골든 변경)에 대한 답
+
+- 받아들인 것: 손으로 옮겨 적은 골든은 독립 확인이 아니었다. 위처럼 다시 뽑아 확인했다.
+- 받아들이지 않은 것: 골든을 QA 만 갱신할 수 있다는 부분이다. 그래서 골든을 되돌리지 않았다.
+- 근거: 하네스 `references/sdlc/pipeline-loop.md` 166행(하네스 ADR-0054)이 앞 에픽 렌더 스냅숏을 엔지니어 task 의 PR 에서 다시 뽑게 한다. 이 골든은 앞 에픽 `seo-geo-aeo` 의 렌더 결과다.
+- 시험 코드와 이 에픽의 스냅숏은 고치지 않았다.
+- 남는 차이: task V7 의 글자 그대로는 `test/acceptance` 변경 0줄이다. V7 은 부분 충족으로 둔다.
+- 미확정: 이 규칙은 Product `pipeline.yaml` 의 `owns.qa.snapshots` 에 경로가 등록돼 있어야 선다. 이 세션은 그 파일을 읽지 못해 등록 여부를 확인하지 못했다.
+
+#### V4 재실행
+
+V4 묶음 네 경로를 다시 돌려 190건 가운데 188건이 통과했다. red 두 건은 다음과 같다.
+
+- TC-type-intro-pages-32-006: 단독으로 돌려도 red 다. 자식으로 도는 `epic-20261102` 의 동의 배너 시험 4건(TC 032·035·036·038)이 결제 화면 요소를 찾지 못한다. 이 PR 은 결제 화면과 그 시험을 고치지 않았다. `impl/TASK-0d.md` 51행의 base red 목록에 두 묶음이 모두 있다. base 재실행은 의존성 설치가 권한에서 막혀 하지 못했다.
+- TC-local-expressions-013: 묶음 실행에서 시험용 앱 서버가 시작하다 종료 코드 1 로 끝났다. 단독으로 돌리면 통과한다. 서버가 끝난 까닭은 확인하지 못했다.
 
 화면은 `/system/saju` 와 `/compare/saju-vs-western` 을 375·1280·375 다크로 찍어 봤다. 넘침과 콘솔 오류가 없다. 색인 스위치가 꺼진 화면이라 이어 읽기 항목은 셋이 아니라 하나로 보였다.
 
