@@ -399,14 +399,6 @@ describe("몸통이 빈 스텁이다", () => {
     expect(new Set(Object.values(PAGE_KIND_LOCALES))).toEqual(new Set(["enabled"]));
   });
 
-  it("공유 표지는 주소를 바꾸지 않는다", () => {
-    expect(withShareMarker("/a", "result")).toBe("/a");
-  });
-
-  it("유입 판정은 null 이다", () => {
-    expect(entryViewParams({ href: "https://crossfate.app/ko", referrer: "" })).toBeNull();
-  });
-
   it("이어 읽기 목록과 표 검사는 비어 있다", () => {
     expect(validateClusterRelated()).toEqual([]);
     expect(listClusterPages("ko")).toEqual([]);

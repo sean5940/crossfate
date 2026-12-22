@@ -91,7 +91,7 @@ export interface AnalyticsEventParamMap {
   locale_auto_route: { locale: OperatorLocale; browser_lang: string };
   locale_switch: { from: OperatorLocale; to: OperatorLocale };
   locale_pref_ignored: { pref: OperatorLocale; served: OperatorLocale };
-  // 세션 첫 화면의 유입 길과 공유 묶음의 노출·누름을 알린다(ADR-0076 6절). 보내는 코드는 뒤 task 가 둔다.
+  // 세션 첫 화면의 유입 길과 공유 묶음의 노출·누름을 알린다(ADR-0076 6절). `EntryViewBeacon`·`ShareViewTracker`·공유 상자들이 보낸다.
   entry_view: EntryViewParams;
   share_view: { surface: ShareSurface };
   share_click: { surface: ShareSurface; method: ShareClickMethod };
