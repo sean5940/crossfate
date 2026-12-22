@@ -6,10 +6,12 @@
  * 대응시키는 전통 해석과, 성별과 무관한 세운이다.
  */
 
-import { standardCivil, standardOffset } from "../julian";
+import { ALL_CORRECTIONS, type Corrections } from "../corrections";
+import { standardCivil } from "../julian";
 import { kstYear } from "../kst";
-import { sajuBirthPillars } from "../pillars";
+import { termClockWith } from "../time/clock";
 import type { BirthInput, SystemReading } from "../types";
+import { sajuBirthPillarsWith } from "./birth-pillars";
 import {
   BRANCHES,
   STEMS,
@@ -104,13 +106,19 @@ function tally(
 
 /** 기준 시각을 읽지 않는 사주 값. 세운과 지금 지나는 대운은 `computeSaju` 가 더한다. */
 export function computeSajuBirth(input: BirthInput): SystemReading<SajuBirthRaw> {
-  // 기둥은 `computePillars` 와 같은 한 곳(`sajuBirthPillars`)에서 받는다.
-  // 대운 날수는 서머타임을 걷어 낸 표준시 날짜로 센다.
-  const civil = standardCivil(input);
-  const offset = standardOffset(input);
+  return computeSajuBirthWith(input, ALL_CORRECTIONS);
+}
+
+export function computeSajuBirthWith(
+  input: BirthInput,
+  corrections: Corrections,
+): SystemReading<SajuBirthRaw> {
+  // 기둥은 `computePillars` 와 같은 한 곳(`sajuBirthPillarsWith`)에서 받는다.
+  // 대운 날수는 월주가 절기와 견주는 날짜로 센다.
+  const { civil, offset } = termClockWith(input, corrections);
   const hasHour = Boolean(input.time);
 
-  const { year, month, day, hour } = sajuBirthPillars(input);
+  const { year, month, day, hour } = sajuBirthPillarsWith(input, corrections);
 
   const dayEl = stemElement(day.stem);
   const dayPol = stemPolarity(day.stem);
@@ -205,9 +213,16 @@ export function computeSaju(
   input: BirthInput,
   now: Date,
 ): SystemReading<SajuRaw> {
-  const birth = computeSajuBirth(input);
+  return computeSajuWith(input, now, ALL_CORRECTIONS);
+}
+
+export function computeSajuWith(
+  input: BirthInput,
+  now: Date,
+  corrections: Corrections,
+): SystemReading<SajuRaw> {
+  const birth = computeSajuBirthWith(input, corrections);
   const { hasHour, luck, luckDirection: direction, ...head } = birth.raw;
-  const civil = standardCivil(input);
   const dayEl = birth.raw.dayElement;
   const dayPol = stemPolarity(birth.raw.day.stem);
 
@@ -220,8 +235,9 @@ export function computeSaju(
 
   let nowLuck: SajuRaw["currentLuck"] = null;
   if (luck) {
-    // 한국 나이로 센다. 사주에서 대운을 셀 때 쓰는 방식이다.
-    const age = thisYear - civil.year + 1;
+    // 한국 나이로 센다. 사주에서 대운을 셀 때 쓰는 방식이다. 태어난 해는 절기와 견주는
+    // 시각이 아니라 태어난 곳의 달력에서 읽는다. 앞의 것은 연말 밤에 다음 해로 넘어간다.
+    const age = thisYear - standardCivil(input).year + 1;
     const found = currentLuck(luck, age);
     if (found) nowLuck = { ...found, age };
   }

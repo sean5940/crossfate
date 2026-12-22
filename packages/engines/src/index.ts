@@ -22,6 +22,11 @@ export {
 export * from "./calendar/ganji";
 export * from "./newyear/tojeong";
 export * from "./newyear/ddi";
+export * from "./time/korea-clock";
+export * from "./time/birthplace";
+export * from "./time/birth-instant";
+export * from "./time/pillar-clock";
+export * from "./thai/source-table";
 
 export {
   computeSaju,

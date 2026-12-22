@@ -16,7 +16,7 @@ import type { CompatRegression, RegressionRenderer } from "../../test-support/su
 const WEB_ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
 /** 렌더 HTML 을 끝까지 모아 문자열로 낸다. */
-async function renderToHtml(element: unknown): Promise<string> {
+export async function renderToHtml(element: unknown): Promise<string> {
   const { renderToPipeableStream } = await import("react-dom/server");
   return new Promise<string>((done, fail) => {
     const chunks: Buffer[] = [];

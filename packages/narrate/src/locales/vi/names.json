@@ -136,7 +136,7 @@
       "name": "Thứ Ba",
       "planet": "Sao Hỏa",
       "color": "hồng",
-      "avoidColor": "vàng",
+      "avoidColor": "trắng, kem",
       "direction": "Tây Bắc",
       "keyword": "sức bứt phá"
     },
@@ -144,7 +144,7 @@
       "name": "Thứ Tư (ban ngày)",
       "planet": "Sao Thủy",
       "color": "xanh lá",
-      "avoidColor": "hồng",
+      "avoidColor": "hồng, cam",
       "direction": "Tây Nam",
       "keyword": "tài ăn nói"
     },
@@ -152,7 +152,7 @@
       "name": "Thứ Tư (ban đêm)",
       "planet": "La Hầu",
       "color": "xanh lá sẫm",
-      "avoidColor": "xanh lá nhạt",
+      "avoidColor": "vàng kim, cam",
       "direction": "Chính Tây",
       "keyword": "sự bất ngờ"
     },

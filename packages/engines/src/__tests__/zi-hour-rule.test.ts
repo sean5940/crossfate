@@ -19,12 +19,27 @@ describe("zi hour rule matches engine behavior", () => {
     expect(raw.day).toEqual(dayPillar(1990, 5, 16));
   });
 
-  it("23시 30분 출생의 시주는 일주 일간의 자시다", () => {
-    const raw = computeSajuBirth({ date: "1990-05-15", time: "23:30" }).raw;
+  // 갑기일은 갑자시에서 시작하고 일간이 하나 넘어갈 때마다 시간이 둘씩 간다.
+  const stems = ["갑", "을", "병", "정", "무", "기", "경", "신", "임", "계"];
+  const ziHour = (dayStem: string) => ({ stem: stems[(stems.indexOf(dayStem) % 5) * 2], branch: "자" });
 
-    // 갑기일은 갑자시에서 시작하고 일간이 하나 넘어갈 때마다 시간이 둘씩 간다.
-    const stems = ["갑", "을", "병", "정", "무", "기", "경", "신", "임", "계"];
-    const dayStemIndex = stems.indexOf(raw.day.stem);
-    expect(raw.hour).toEqual({ stem: stems[(dayStemIndex % 5) * 2], branch: "자" });
+  it("23시 30분 출생의 시주는 다음 날 일간의 자시라 0시 30분 출생과 같다", () => {
+    const late = computeSajuBirth({ date: "1990-05-15", time: "23:30" }).raw;
+    const early = computeSajuBirth({ date: "1990-05-16", time: "00:30" }).raw;
+
+    expect(late.hour).toEqual(ziHour(dayPillar(1990, 5, 16).stem));
+    expect(late.hour).toEqual(early.hour);
+  });
+
+  it("해외 출생지는 23시 30분에도 그날 일간의 자시다", () => {
+    const raw = computeSajuBirth({
+      date: "1990-05-15",
+      time: "23:30",
+      tzOffsetMinutes: 540,
+      place: { country: "JP", city: 1850147, name: "Tokyo", tz: "Asia/Tokyo" },
+    }).raw;
+
+    expect(raw.day).toEqual(dayPillar(1990, 5, 15));
+    expect(raw.hour).toEqual(ziHour(raw.day.stem));
   });
 });

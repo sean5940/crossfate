@@ -21,8 +21,8 @@ import { syntheticSample604 } from "../timing-sample";
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const REPO_ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
-/** 기준 파일을 뽑은 커밋. 판정 계산을 고친 뒤의 `08fcbe43` 에서 다시 뽑았다. */
-const BASE_COMMIT = "08fcbe43c4cf6a8c23a4e0dd8f202fdc444f51bd";
+/** 기준 파일을 뽑은 커밋. 시계 이력·경도·음력 계산을 고친 뒤의 `16ac2f7c` 에서 다시 뽑았다. */
+const BASE_COMMIT = "6807c6710d7b6f7505460657bbfc40674f32ac42";
 /** 옛 결과 덤프를 뽑은 커밋. 기준 파일과 함께 다시 뽑아 같은 커밋을 담는다. */
 const LEGACY_BASE_COMMIT = BASE_COMMIT;
 const LOCALES = ["en", "ko"];

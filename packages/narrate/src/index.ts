@@ -1,6 +1,7 @@
 /** 서술 레이어의 공개 진입점. */
 
 export * from "./types";
+export * from "./calculation-basis";
 export * from "./profile";
 export * from "./typeNames";
 export * from "./emblem";

@@ -1,0 +1,37 @@
+{
+  "source": "23시대 규칙은 DateDB 상담용 만세력 워크시트 https://datedb.net/tool/saju-worksheet/14230126/ 를 따르고 기둥 시계는 출생 순간(UT) + 경도 × 4분으로 셈한 값",
+  "extractedAt": "2026-12-22",
+  "ziRule": {
+    "name": "DateDB 상담용 만세력 워크시트",
+    "url": "https://datedb.net/tool/saju-worksheet/14230126/",
+    "checkedAt": "2026-12-22",
+    "rule": "일주는 00:00 에 바뀌고 23:00~23:59 의 시주는 다음 날 일간의 자시 간지다"
+  },
+  "birthplaces": [
+    { "name": "서울", "id": "1835848", "lat": 37.5665, "lon": 126.978 },
+    { "name": "부산", "id": "1838524", "lat": 35.102, "lon": 129.03 },
+    { "name": "제주시", "id": "1846261", "lat": 33.456, "lon": 126.539 }
+  ],
+  "values": [
+    { "input": { "id": "lzb-01", "date": "2000-03-15", "time": "00:32", "gender": "male", "birthplace": { "country": "KR", "city": "1835848" } }, "expected": { "pillarClock": { "date": "2000-03-14", "time": "23:59:54.720" }, "dayPillar": "신미", "hourPillar": "경자" } },
+    { "input": { "id": "lzb-02", "date": "2000-03-15", "time": "00:33", "gender": "male", "birthplace": { "country": "KR", "city": "1835848" } }, "expected": { "pillarClock": { "date": "2000-03-15", "time": "00:00:54.720" }, "dayPillar": "임신", "hourPillar": "경자" } },
+    { "input": { "id": "lzb-03", "date": "2000-03-15", "time": "23:32", "gender": "male", "birthplace": { "country": "KR", "city": "1835848" } }, "expected": { "pillarClock": { "date": "2000-03-15", "time": "22:59:54.720" }, "dayPillar": "임신", "hourPillar": "신해" } },
+    { "input": { "id": "lzb-04", "date": "2000-03-15", "time": "23:33", "gender": "male", "birthplace": { "country": "KR", "city": "1835848" } }, "expected": { "pillarClock": { "date": "2000-03-15", "time": "23:00:54.720" }, "dayPillar": "임신", "hourPillar": "임자" } },
+    { "input": { "id": "lzb-05", "date": "2000-03-15", "time": "00:23", "gender": "male", "birthplace": { "country": "KR", "city": "1838524" } }, "expected": { "pillarClock": { "date": "2000-03-14", "time": "23:59:07.200" }, "dayPillar": "신미", "hourPillar": "경자" } },
+    { "input": { "id": "lzb-06", "date": "2000-03-15", "time": "00:24", "gender": "male", "birthplace": { "country": "KR", "city": "1838524" } }, "expected": { "pillarClock": { "date": "2000-03-15", "time": "00:00:07.200" }, "dayPillar": "임신", "hourPillar": "경자" } },
+    { "input": { "id": "lzb-07", "date": "2000-03-15", "time": "23:23", "gender": "male", "birthplace": { "country": "KR", "city": "1838524" } }, "expected": { "pillarClock": { "date": "2000-03-15", "time": "22:59:07.200" }, "dayPillar": "임신", "hourPillar": "신해" } },
+    { "input": { "id": "lzb-08", "date": "2000-03-15", "time": "23:24", "gender": "male", "birthplace": { "country": "KR", "city": "1838524" } }, "expected": { "pillarClock": { "date": "2000-03-15", "time": "23:00:07.200" }, "dayPillar": "임신", "hourPillar": "임자" } },
+    { "input": { "id": "lzb-09", "date": "2000-03-15", "time": "00:33", "gender": "male", "birthplace": { "country": "KR", "city": "1846261" } }, "expected": { "pillarClock": { "date": "2000-03-14", "time": "23:59:09.360" }, "dayPillar": "신미", "hourPillar": "경자" } },
+    { "input": { "id": "lzb-10", "date": "2000-03-15", "time": "00:34", "gender": "male", "birthplace": { "country": "KR", "city": "1846261" } }, "expected": { "pillarClock": { "date": "2000-03-15", "time": "00:00:09.360" }, "dayPillar": "임신", "hourPillar": "경자" } },
+    { "input": { "id": "lzb-11", "date": "2000-03-15", "time": "23:33", "gender": "male", "birthplace": { "country": "KR", "city": "1846261" } }, "expected": { "pillarClock": { "date": "2000-03-15", "time": "22:59:09.360" }, "dayPillar": "임신", "hourPillar": "신해" } },
+    { "input": { "id": "lzb-12", "date": "2000-03-15", "time": "23:34", "gender": "male", "birthplace": { "country": "KR", "city": "1846261" } }, "expected": { "pillarClock": { "date": "2000-03-15", "time": "23:00:09.360" }, "dayPillar": "임신", "hourPillar": "임자" } },
+    { "input": { "id": "lzb-13", "date": "2000-03-15", "time": "23:59", "gender": "male", "birthplace": { "country": "KR", "city": "1835848" } }, "expected": { "pillarClock": { "date": "2000-03-15", "time": "23:26:54.720" }, "dayPillar": "임신", "hourPillar": "임자" } },
+    { "input": { "id": "lzb-14", "date": "2000-03-15", "time": "00:10", "gender": "male", "birthplace": { "country": "KR", "city": "1835848" } }, "expected": { "pillarClock": { "date": "2000-03-14", "time": "23:37:54.720" }, "dayPillar": "신미", "hourPillar": "경자" } },
+    { "input": { "id": "lzb-15", "date": "1958-03-15", "time": "00:02", "gender": "male", "birthplace": { "country": "KR", "city": "1835848" } }, "expected": { "pillarClock": { "date": "1958-03-14", "time": "23:59:54.720" }, "dayPillar": "경인", "hourPillar": "무자" } },
+    { "input": { "id": "lzb-16", "date": "1958-03-15", "time": "00:03", "gender": "male", "birthplace": { "country": "KR", "city": "1835848" } }, "expected": { "pillarClock": { "date": "1958-03-15", "time": "00:00:54.720" }, "dayPillar": "신묘", "hourPillar": "무자" } },
+    { "input": { "id": "lzb-17", "date": "1988-07-15", "time": "00:30", "gender": "male", "birthplace": { "country": "KR", "city": "1835848" } }, "expected": { "pillarClock": { "date": "1988-07-14", "time": "22:57:54.720" }, "dayPillar": "경오", "hourPillar": "정해" } },
+    { "input": { "id": "lzb-18", "date": "2000-03-15", "time": "00:00", "gender": "male", "birthplace": null }, "expected": { "pillarClock": { "date": "2000-03-15", "time": "00:00:00.000" }, "dayPillar": "임신", "hourPillar": "경자" } },
+    { "input": { "id": "lzb-19", "date": "2000-03-15", "time": "22:59", "gender": "male", "birthplace": null }, "expected": { "pillarClock": { "date": "2000-03-15", "time": "22:59:00.000" }, "dayPillar": "임신", "hourPillar": "신해" } },
+    { "input": { "id": "lzb-20", "date": "2000-03-15", "time": "23:30", "gender": "male", "birthplace": null }, "expected": { "pillarClock": { "date": "2000-03-15", "time": "23:30:00.000" }, "dayPillar": "임신", "hourPillar": "임자" } }
+  ]
+}
