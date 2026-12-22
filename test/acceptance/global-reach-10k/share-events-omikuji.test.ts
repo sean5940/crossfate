@@ -58,8 +58,13 @@ describe("뽑기 결과 화면의 공유 이벤트", () => {
 
     for (const ratio of [0.6, 0, 0.6]) await moveTo(observer, box, ratio);
     expect.soft(paramsOf("share_view"), "share_view").toEqual([{ surface: "omikuji" }]);
+    // 기존 omikuji_share_view 는 상자 밖의 저장 버튼이 보일 때 나간다. 화면 전체를 보이게 한다.
+    await moveTo(observer, container, 0.6);
+    expect.soft(paramsOf("omikuji_share_view"), "기존 omikuji_share_view 수").toHaveLength(1);
+    expect.soft(paramsOf("share_view"), "화면 전체가 보인 뒤 share_view").toEqual([{ surface: "omikuji" }]);
 
     await press(button("02.copy_link"));
+    expect.soft(paramsOf("omikuji_share"), "기존 omikuji_share 수").toHaveLength(1);
     const copied = [{ surface: "omikuji", method: "link" }];
     expect.soft(paramsOf("share_click"), "링크 복사 뒤").toEqual(copied);
 

@@ -30,6 +30,18 @@ beforeAll(() => {
 });
 
 const KEY = (name: string): string => `[data-ux-key="ux.seo_geo_aeo.01.${name}"]`;
+/** 틀 표지 안에 들면 안 되는 본문 요소다. 체계·비교 쪽은 본문 Key 가 없어 요소 이름으로도 본다. */
+const BODY_PARTS = [...["page_title", "short_answer", "body", "compare_block"].map(KEY), "[data-cf-body]", "h1", "table", "td"].join(", ");
+/** 결과 안내(T04)와 이어 읽기(T05)의 Key 다. */
+const LISTED_KEYS = [KEY("start_lead"), KEY("start_link"), '[data-ux-key="ux.global_reach_10k.02.related_list"]'].join(", ");
+const CLUSTER_PATH = /^(\/(ko|en))?\/(system|compare|guides)\//;
+
+/** T04·T05 이거나 다른 체계·비교로 가는 링크 목록(T07)인지 본다. T07 은 Key 가 없어 링크로 알아본다. */
+function isListedTemplate(marked: Element): boolean {
+  if (marked.closest(LISTED_KEYS) !== null || marked.querySelector(LISTED_KEYS) !== null) return true;
+  const links = [...marked.querySelectorAll("a[href]")].map((link) => new URL(link.getAttribute("href") ?? "/", ORIGIN).pathname);
+  return links.filter((path) => CLUSTER_PATH.test(path)).length >= 2;
+}
 
 describe("체계 해설·체계 비교 페이지의 본문", () => {
   it("TC-global-reach-10k-005 같은 언어의 두 쪽마다 틀 문구를 뺀 같은 본문 문단이 없다", async () => {
@@ -97,19 +109,21 @@ describe("체계 해설·체계 비교 페이지의 본문", () => {
           const selector = row.selectors[page.kind];
           if (selector === null) continue;
           const nodes = [...doc.querySelectorAll(selector)];
-          if ((row.row === "T04" || row.row === "T05") && nodes.length === 0) missing.push(`${row.row} ${page.path}`);
+          if (row.place === "template" && nodes.length === 0) missing.push(`${row.row} ${page.path}`);
           for (const node of nodes) {
             if (row.place === "outside_body" && node.closest("[data-cf-body]") !== null) wrong.push(`${row.row} ${page.path}: 본문 영역 안`);
             if (row.place === "template" && node.closest("[data-cf-template]") === null) wrong.push(`${row.row} ${page.path}: 틀 표지 없음`);
             if (row.row === "T05" && !node.hasAttribute("data-cf-template")) wrong.push(`${row.row} ${page.path}: 목록 자신에 표지 없음`);
           }
         }
-        for (const name of ["page_title", "short_answer", "body", "compare_block"]) {
-          for (const node of doc.querySelectorAll(KEY(name))) if (node.closest("[data-cf-template]") !== null) wrong.push(`${name} ${page.path}: 본문을 틀로 숨김`);
+        // 표지가 달린 요소는 목록에 있는 것뿐이다. 목록 밖 요소에 달면 겹친 본문이 판정에서 빠진다.
+        for (const marked of doc.querySelectorAll("[data-cf-template]")) {
+          const hidesBody = marked.matches(BODY_PARTS) || marked.querySelector(BODY_PARTS) !== null;
+          if (hidesBody || !isListedTemplate(marked)) wrong.push(`${page.path}: 목록 밖 요소에 틀 표지 ${marked.outerHTML.slice(0, 120)}`);
         }
       });
     }
-    expect.soft(missing, "결과 안내·이어 읽기 목록이 없는 페이지").toEqual([]);
+    expect.soft(missing, "틀 문구 요소가 없는 페이지").toEqual([]);
     expect.soft(wrong, "표지 자리가 어긋난 요소").toEqual([]);
   });
 });

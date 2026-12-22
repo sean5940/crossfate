@@ -75,10 +75,12 @@ export interface DrawnScene {
   unmount(): void;
 }
 
-/** 묶음 하나를 그린다. `tracked` 이면 화면이 하듯 `ShareViewTracker` 로 바깥을 감싼다. */
+/**
+ * 묶음 하나를 그린다. `tracked` 이면 화면이 하듯 `ShareViewTracker` 로 바깥을 감싼다.
+ * 관찰은 DOM 요소에만 걸리므로 상자를 `div` 하나에 넣어 넘긴다. */
 export async function drawScene(surface: Surface, lang: SceneLang, options: { marked: boolean; tracked?: boolean }): Promise<DrawnScene> {
   const box = boxElement(surface, lang, options.marked);
-  const wrapped = options.tracked === true ? React.createElement(ShareViewTracker, { surface, children: box }) : box;
+  const wrapped = options.tracked === true ? React.createElement(ShareViewTracker, { surface, children: React.createElement("div", null, box) }) : box;
   const view = render(React.createElement(I18nProvider, { locale: lang, messages: pickClientMessages(getMessages(lang).ui), children: wrapped }));
   await settle();
   const found = view.container.querySelector<HTMLElement>(linkRow(surface).boxSelector);
@@ -99,7 +101,8 @@ function kindOfButton(button: Element): ButtonKind {
   const name = (button.getAttribute("aria-label") ?? button.textContent ?? "").replace(/\s+/g, " ").trim();
   if (/카카오|kakao/i.test(name)) return "kakao";
   if (/저장|save/i.test(name)) return "save";
-  if (/복사|copy/i.test(name)) return "copy";
+  // 영어 복사 버튼은 누른 뒤 글이 Copied 로 바뀐다.
+  if (/복사|cop(y|ied)/i.test(name)) return "copy";
   return "native";
 }
 

@@ -29,12 +29,18 @@ describe("언어 고르기 줄의 링크", () => {
     const koreanGuidesWithoutEnglish = pages.filter((page) => page.kind === "guide" && page.paths.has("ko") && !page.paths.has("en"));
     expect(koreanGuidesWithoutEnglish.map((page) => page.key), "영어 판 없는 한국어 해설 글").toEqual([]);
 
-    const typeSlug = pages.find((page) => page.kind === "type")?.slug;
-    expect(typeSlug, "유형 slug").toBeTruthy();
     const englishHome: LanguageLink[] = [{ locale: "en", href: "/en", hreflang: null }];
-    for (const path of ["/ko/omikuji", "/omikuji", "/ko/type", `/ko/type/${typeSlug}`, "/ko/birth", "/ko/result/abc"]) {
+    for (const path of ["/ko/omikuji", "/omikuji", "/ko/type", "/ko/birth", "/ko/result/abc"]) {
       expect.soft(languageLinksFor(path, OPS_ENV), path).toEqual(englishHome);
     }
+
+    // 유형 쪽은 등록표에 영어 짝이 있으면 그 짝으로, 없으면 영어 첫 화면으로 간다.
+    const typePage = pages.find((page) => page.kind === "type" && page.paths.has("ko"));
+    expect(typePage?.slug, "유형 slug").toBeTruthy();
+    const typePair = typePage?.paths.get("en");
+    expect
+      .soft(languageLinksFor(`/ko/type/${typePage?.slug}`, OPS_ENV), "유형 쪽")
+      .toEqual(typePair === undefined ? englishHome : [{ locale: "en", href: typePair, hreflang: "en" }]);
 
     const saju = pages.find((page) => page.kind === "system" && page.slug === "saju");
     expect(saju?.paths.get("en")).toBe("/en/system/saju");

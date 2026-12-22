@@ -19,25 +19,27 @@ superseded-by: null
 
 ## 판정 요약
 
-- 만드는 것: `test/acceptance/global-reach-10k/` 에 시험 12파일 39건과 고정 파일 넷을 둔다. 스텁 위에서 38건이 단언 실패로 red 이고 TC-global-reach-10k-013 만 통과한다.
+- 만드는 것: `test/acceptance/global-reach-10k/` 에 시험 13파일 40건과 고정 파일 넷을 둔다. 스텁 위에서 39건이 단언 실패로 red 이고 TC-global-reach-10k-013 만 통과한다.
 - 고친 앞 에픽 TC: TC-epic-20261104-029·042, TC-epic-20261115-2-002·003·005, TC-omikuji-draw-i3-007. 042 는 지금도 green 이고 나머지는 구현 전이라 red 다.
 - 지금 판정할 것: 카카오 주소의 기대값이 task 문구와 다르다. task 2절은 `withShareMarker(<지금 기대값>, <surface>)` 로 적었다. ADR-0076 2.4 는 카카오 주소에 utm 을 붙이지 않는다. ADR 을 따라 표지만 붙은 주소를 기대한다. 이대로 구현하면 카카오 공유의 utm 유입 집계가 끊긴다.
-- 남은 위험: 그룹 화면이 상자를 `ShareViewTracker` 로 실제로 감쌌는지는 보지 못한다. 시험이 상자를 직접 감싸 그린다. 결과·궁합·뽑기는 화면을 통째로 그려 본다.
+- 함께 판정할 것: 유형 쪽의 언어 기대가 승인된 계획 문구보다 느슨하다. 계획의 TC-global-reach-10k-003·021 은 유형 쪽 전체에 영어 hreflang 0개와 `/en` 링크를 요구한다. 시험은 등록표에 영어 짝이 있으면 그 짝을 기대한다.
+- 남은 위험: 그룹 화면이 상자를 `ShareViewTracker` 로 실제로 감쌌는지는 보지 못한다. 이벤트 시험이 상자를 직접 감싸 그린다. 그룹 화면이 `surface` 를 넘기는지는 `share-group-page.test.ts` 가 보이는 주소로 본다. 결과·궁합·뽑기는 화면을 통째로 그려 본다.
 
 | 미결 사안 | 대기처 | 필요한 조치 |
 |---|---|---|
 | 카카오 주소에서 utm 을 빼는 기대값 | PR 리뷰 | ADR-0076 2.4 대로 둘지 utm 을 남길지 정한다. 남기면 TC-global-reach-10k-012, TC-epic-20261104-029, TC-epic-20261115-2-003 을 고친다 |
 | TASK-2 2절은 초대 화면도 `surface` 를 넘긴다고 적었다. 계획의 공유 화면은 넷이고 초대 화면이 없다 | TASK-2 | 초대 화면에 표지를 붙이면 TC-epic-20261115-2-004 가 깨진다. 붙이지 않거나 이 시험의 기대값을 QA 가 고친다 |
-| 유형 쪽(`type`)의 언어 | TASK-1 | `context/TASK-1.md` 는 유형 쪽을 영어 짝 없는 쪽으로 적었고 지금 등록표는 영어 유형 32쪽을 낸다. 한국어 전용으로 바꾸면 `integration_test/acceptance/seo-geo-aeo/support/public-urls.ts` 의 영어 유형 주소 기대도 고친다 |
-| `share-events-omikuji.test.ts` 가 TASK-2 V4 명령에 없다 | TASK-2 | 뽑기 화면의 TC-global-reach-10k-017 이라 V4 를 볼 때 함께 돌린다 |
+| 유형 쪽(`type`)의 언어 | PR 리뷰 | 등록표를 따를지 한국어 전용으로 할지 정한다. 근거는 아래 「유형 쪽 언어」. 한국어 전용이면 TC-global-reach-10k-002·003·021 과 TC-seo-geo-aeo-006 을 함께 고친다. 배포 뒤 수동 TC 의 「영어 유형 쪽 주소가 없다」도 이 판정을 따른다 |
+| 틀 표지를 달 수 있는 요소가 계획의 목록(T04·T05·T07)뿐이다 | TASK-1 | `impl/TASK-0a.md` 가 후보로 든 라벨·출처 줄·체계 이름 `p` 에는 표지를 달 수 없다. 같은 문단으로 잡히면 `p` 가 아닌 요소로 바꾸거나 계획 목록을 고친다 |
+| `share-events-omikuji.test.ts`·`share-group-page.test.ts` 가 TASK-2 V4 명령에 없다 | TASK-2 | TC-global-reach-10k-017 과 012 라 V4 를 볼 때 함께 돌린다 |
 | V7 의 「그 밖의 앞 에픽 TC 는 green」 이 base 부터 거짓이다 | PR 리뷰 | base red 를 이 task 의 회귀로 세지 않는지 확인한다. 아래 「base 부터 red」 |
 
 ## 6. 자가검증 기록
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 새 인수 시험과 고정 파일 | V2 충족 · integration·widget 38건 실패, 모두 단언 실패. import 오류·TypeError 0건, skip 0건<br>V3 충족 · TC-global-reach-10k-013 통과<br>V4 충족 · static 서로 다른 TC 19종, 007·020 없음<br>V5 충족 · static 두 확인 모두 0건<br>V6 충족 · static 고정 파일을 계획 표와 `impl/TASK-0a.md` 값에 눈으로 대조했다 | 제품 코드를 바꾸지 않아 묻지 않았다 | 스텁 위의 red 가 그 확인이다. 구현 뒤 green 은 아직 볼 수 없다 | 테스트: `test/acceptance/global-reach-10k/*.test.ts`·`*.test.tsx`<br>테스트 이름: TC-ID 를 앞머리에 두고 보는 동작을 한국어 문장으로 적었다<br>케이스 판단: 테스트 계획의 표 행을 모두 돈다. 스텁에서 이미 맞는 단언만으로 된 시험은 013 말고는 두지 않았다<br>주석 문체: 점검함 |
-| 앞 에픽 기대값 고침 | V7 부분 충족 · 전체 인수 실행에서 110 실패, 2092 통과, 28 skip. 110 은 새 시험 38, 고친 앞 에픽 시험 7, 그 밖 65 다. 단언 아닌 실패는 0건<br>V8 충족 · static 확인 8 표의 다섯 파일만 바꿨다 | 해당 없음 | 고친 TC 는 스텁 위에서 red 가 됐다. TC-epic-20261104-042 는 green 을 지켰다 | 테스트: `test/acceptance/epic-20261104/task5-match-share.test.tsx`, `test/acceptance/epic-20261115-2/share-result-box.test.tsx`·`share-match-box.test.tsx`·`share-group-box.test.tsx`, `test/acceptance/omikuji-draw-i3/task3-share.test.tsx`<br>테스트 이름: 바꾸지 않음<br>케이스 판단: 표지를 하나 떼어 확인한 뒤 기존 골든과 견준다. 골든 파일은 고치지 않았다<br>주석 문체: 점검함 |
+| 새 인수 시험과 고정 파일 | V2 충족 · integration·widget 39건 실패, 모두 단언 실패. import 오류·TypeError 0건, skip 0건<br>V3 충족 · TC-global-reach-10k-013 통과<br>V4 충족 · static 서로 다른 TC 19종, 007·020 없음<br>V5 충족 · static 두 확인 모두 0건<br>V6 충족 · static 고정 파일을 계획 표와 `impl/TASK-0a.md` 값에 눈으로 대조했다 | 제품 코드를 바꾸지 않아 묻지 않았다 | 스텁 위의 red 가 그 확인이다. 구현 뒤 green 은 아직 볼 수 없다 | 테스트: `test/acceptance/global-reach-10k/*.test.ts`·`*.test.tsx`<br>테스트 이름: TC-ID 를 앞머리에 두고 보는 동작을 한국어 문장으로 적었다<br>케이스 판단: 테스트 계획의 표 행을 모두 돈다. 스텁에서 이미 맞는 단언만으로 된 시험은 013 말고는 두지 않았다<br>주석 문체: 점검함 |
+| 앞 에픽 기대값 고침 | V7 부분 충족 · 전체 인수 실행에서 110 실패, 2092 통과, 28 skip. 110 은 새 시험 38, 고친 앞 에픽 시험 7, 그 밖 65 다. 단언 아닌 실패는 0건. 이 수치는 72a310ba 에서 쟀다. 그 뒤 새 시험이 하나 늘었고 바꾼 파일만 다시 돌렸다<br>V8 충족 · static 확인 8 표의 다섯 파일만 바꿨다 | 해당 없음 | 고친 TC 는 스텁 위에서 red 가 됐다. TC-epic-20261104-042 는 green 을 지켰다 | 테스트: `test/acceptance/epic-20261104/task5-match-share.test.tsx`, `test/acceptance/epic-20261115-2/share-result-box.test.tsx`·`share-match-box.test.tsx`·`share-group-box.test.tsx`, `test/acceptance/omikuji-draw-i3/task3-share.test.tsx`<br>테스트 이름: 바꾸지 않음<br>케이스 판단: 표지를 하나 떼어 확인한 뒤 기존 골든과 견준다. 골든 파일은 고치지 않았다<br>주석 문체: 점검함 |
 
 ## N. Notes
 
@@ -53,7 +55,20 @@ superseded-by: null
 - 사이트맵과 공개 주소 목록 시험은 유형 허브와 뽑기를 이미 한국어 전용으로 기대한다. 지울 영어 주소가 없다.
 - `share-invite-box.test.tsx` 는 초대 화면이라 그대로 뒀다. 결과 화면의 그룹 자리도 네 화면 밖이라 표지 없는 주소를 기대한다.
 
+### 유형 쪽 언어
+
+- 계획의 TC-global-reach-10k-003·021 원문은 유형 쪽을 모두 영어 짝 없는 쪽으로 다룬다.
+- ADR-0076 2.1·2.10 은 「영어 짝 없는」 쪽에만 그 규칙을 건다.
+- `impl/TASK-0a.md` 의 감사는 영어 유형 32쪽에서 문제를 찾지 못했다. 한국어 전용 후보는 뽑기와 유형 허브 둘이다.
+- TASK-1 V4 는 TC-seo-geo-aeo-006 이 green 이기를 요구한다. 그 시험은 유형 쪽에 영어 hreflang 이 있기를 기대한다.
+- 두 요구가 함께 설 수 없어 시험이 등록표를 읽고 판정하게 했다.
+
 ### 가정
+
+- 그룹 화면의 초대 링크 `href` 는 표지 없는 주소로 둔다. TC-fortune-calendar-037 이 그 주소를 지킨다.
+- `ShareViewTracker` 의 자식은 DOM 요소 하나로 본다. 상자와 화면이 둘 다 감싸면 `share_view` 가 두 건이 되어 시험이 red 가 된다.
+- T07 선택자는 `main > section:last-of-type` 이다. 구현이 섹션 순서를 바꾸면 다른 요소를 가리킨다.
+- 이어 읽기의 `korean-only-guide` 행은 실제 한국어 전용 글이 없어 어느 언어에도 없는 slug 로 대신했다.
 
 - 표지 이름은 `share` 다. 상류 확인 1 은 `page_type` 없이 보내는 갈래를, 상류 확인 2 는 대상 페이지를 좁히지 않는 갈래를 따랐다.
 - 영어 판이 없는 한국어 해설 글이 없어 TC-global-reach-10k-021 의 그 행은 건너뛰었다. 시험 이름 뒤에 적었다.

@@ -76,12 +76,13 @@ describe("대체 언어 링크", () => {
     expect.soft(differs.length, "hreflangLinksOf 가 직접 센 목록과 다른 응답 수").toBe(0);
 
     // 한국어 전용 종류는 모든 요소에서 영어 hreflang 이 없다.
+    // 유형 쪽은 표가 한국어 전용으로 정할 때만 든다. 지금은 영어 판 32쪽이 있어 TC-seo-geo-aeo-006 이 영어 짝을 요구한다.
     const pages = await publicPages();
     const koreanOnly = pages.filter((page) => {
       const rule = PAGE_KIND_LOCALES[page.kind];
-      return ["omikuji", "type_index", "type"].includes(page.kind) || (rule !== "enabled" && rule.join() === "ko");
+      return ["omikuji", "type_index"].includes(page.kind) || (rule !== "enabled" && rule.join() === "ko");
     });
-    expect(koreanOnly.map((page) => page.kind), "한국어 전용 종류").toEqual(expect.arrayContaining(["omikuji", "type_index", "type"]));
+    expect(koreanOnly.map((page) => page.kind), "한국어 전용 종류").toEqual(expect.arrayContaining(["omikuji", "type_index"]));
     const marked: string[] = [];
     const badChooser: string[] = [];
     for (const page of koreanOnly) {
