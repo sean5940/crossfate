@@ -172,8 +172,13 @@ function birthForm(input: { birthDate: string; birthTime?: string; birthPlace?: 
 export interface EntryRequestInput {
   url: string;
   acceptLanguage?: string | null;
-  cfCountry?: string;
+  cfCountry?: string | null;
   globalLaunch?: boolean;
+  // 아래 네 칸은 ADR-0074 6절이 더한 자리다. 아직 받기만 하고 응답에 쓰지 않는다.
+  cookie?: string | null;
+  enabledLocales?: string;
+  ignorePref?: boolean;
+  headers?: Record<string, string>;
 }
 
 export async function entryResponseForTest(input: EntryRequestInput): Promise<Response | "pass"> {
@@ -183,9 +188,43 @@ export async function entryResponseForTest(input: EntryRequestInput): Promise<Re
   }
   const request = new Request(`https://example.test${input.url}`, { headers });
   const env = (input.globalLaunch ?? true) ? { ENABLED_LOCALES: "ko,en", GLOBAL_LAUNCH: "on" } : { ENABLED_LOCALES: "ko,en" };
-  const decision = decideEntry(request, input.cfCountry, env);
+  const decision = decideEntry(request, input.cfCountry ?? undefined, env);
   return decision.kind === "respond" ? decision.response : "pass";
 }
+
+/** 진입점 전체를 지나 Next 페이지까지 그린 응답이다(ADR-0074 6절). 지금은 스텁이라 늘 빈 HTML 이다. */
+export async function localeRouteResponseForTest(input: {
+  url: string;
+  acceptLanguage?: string | null;
+  cookie?: string | null;
+  enabledLocales?: string;
+  globalLaunch?: boolean;
+  ignorePref?: boolean;
+  headers?: Record<string, string>;
+}): Promise<Response> {
+  void input;
+  return new Response("", { status: 200, headers: { "content-type": "text/html" } });
+}
+
+/** Next 라우터가 링크를 미리 받을 때 붙이는 헤더다. */
+export const NEXT_PREFETCH_HEADERS: Readonly<Record<string, string>> = {
+  RSC: "1",
+  "Next-Router-Prefetch": "1",
+  "Sec-Fetch-Dest": "empty",
+};
+
+/** Next 라우터가 화면 안에서 이동할 때 붙이는 헤더다. 상태 트리는 Next 가 받아들이는 가장 작은 꼴(`["",{}]`)을 인코딩한 값이다. */
+export const NEXT_RSC_NAV_HEADERS: Readonly<Record<string, string>> = {
+  RSC: "1",
+  "Next-Router-State-Tree": "%5B%22%22%2C%7B%7D%5D",
+  "Sec-Fetch-Dest": "empty",
+};
+
+/** 브라우저가 화면을 미리 그릴 때 붙이는 헤더다. */
+export const BROWSER_PRERENDER_HEADERS: Readonly<Record<string, string>> = {
+  "Sec-Fetch-Dest": "document",
+  "Sec-Purpose": "prefetch;prerender",
+};
 
 const HANGUL = /[ᄀ-ᇿ㄰-㆏가-힣]/g;
 

@@ -147,6 +147,15 @@ describe("ADR-0029 가 정한 분석·구획 상수", () => {
       omikuji_shared_view: { grade: OMIKUJI_RESULT_GRADES },
       omikuji_entry_click: { placement: ["home"] },
       omikuji_render: { render: ["webgl", "fallback", "svg_only"] },
+      locale_auto_route: { locale: ["ko", "en", "ja", "zh-hant", "th", "vi"] },
+      locale_switch: {
+        from: ["ko", "en", "ja", "zh-hant", "th", "vi"],
+        to: ["ko", "en", "ja", "zh-hant", "th", "vi"],
+      },
+      locale_pref_ignored: {
+        pref: ["ko", "en", "ja", "zh-hant", "th", "vi"],
+        served: ["ko", "en", "ja", "zh-hant", "th", "vi"],
+      },
     });
   });
 
