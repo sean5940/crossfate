@@ -83,6 +83,7 @@ stack_references: ~/.ai-config/stacks/nextjs/conventions.md
 
 - TC 원문은 green 으로 만드는 구현 task 의 context 에 한 번씩만 실었다. 이 task 는 `context/TASK-1.md`·`TASK-3.md`·`TASK-4.md` 의 TC 원문과 `context/TASK-0d.md` 의 공통 규칙을 함께 읽는다.
 - 기본 갈래: 배포 전 빌드의 머리·바닥에는 `data-frame-chrome` 표지가 없다. 그대로 견주면 TC-008 이 첫날부터 red 다. `extractIndexedText` 가 두 빌드 모두에서 확인표 9번의 머리·바닥 요소도 빼게 한다(ADR-0078 2.7 마지막 문장, test-plan 판단 3).
+- 승인 조건(2026-12-22 S3 디자인 승인): 바닥 링크 이름은 지금 운영 이름을 그대로 둔다. 한국어는 「취소·환불 정책」 이고 영어는 「Cancellation & Refund Policy」 다. 승인 질문이 구현할 때 지금 이름으로 되돌리겠다고 밝혔고 사용자가 승인했다. 그래서 TC-crossfate-s3-design-md-003 은 바닥 링크가 이 이름이고 대상이 `/legal/refund` 로 끝나는지 본다. 「결제」·「환불」(영어 `payment`·`refund`·`checkout`) 0개 검사에서는 그 링크 요소 하나의 글만 뺀다. 다른 곳은 그대로 센다. 시험 머리 주석에 이 조건을 적는다.
 - 기본 갈래: `/ko` 와 `/ko/omikuji` 가 접두어 없는 주소로 옮겨 가면 옮겨 간 뒤의 화면을 잰다. 링크 대상은 `publicPath` 규칙으로 맞춘 경로끼리 견준다(test-plan TC-004 「언어 접두」).
 - 기본 갈래: 큰 글자 3:1 예외는 brief 4.5 가 허용하므로 TC-001 에서 쓴다.
 - 기본 갈래: Rapier 가 Node 에서 돌면 TC-013 은 Node 갈래로만 돌고 탐침 빌드를 만들지 않는다. 동작 칸은 `action: 'shake' | 'hold'` 다(TASK-0a).
