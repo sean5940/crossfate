@@ -157,6 +157,13 @@ export function addDays(date: string, days: number): string {
   return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 }
 
+/** 같은 날 안에서 한 시간 앞 시각이다. 01:00 앞 시각은 날짜가 바뀌므로 받지 않는다. */
+function oneHourEarlier(time: string): string {
+  const hour = Number(time.slice(0, 2));
+  if (hour < 1) throw new Error(`한 시간을 빼면 날짜가 바뀐다: ${time}`);
+  return `${String(hour - 1).padStart(2, "0")}${time.slice(2)}`;
+}
+
 export const DM10: readonly BirthInput[] = Array.from({ length: 10 }, (_, i) =>
   birth(addDays("1990-06-01", i), "12:00", "male"),
 );
@@ -219,9 +226,11 @@ export function assertSamplesFixture(): void {
     // 시각·성별이 빠진 표본에만 그 표지가 붙는다.
     expect(s.tags.includes("no_time"), label).toBe(s.input.time === undefined);
     expect(s.tags.includes("no_gender"), label).toBe(s.input.gender === undefined);
-    // 서머타임 칸을 넣지 않고 경도 보정이 없어 보정 시각이 입력 그대로다.
+    // 출생지가 비어 경도 보정이 없다. 서머타임 표본만 한 시간 앞이고 나머지는 입력 그대로다(ADR-0080 2.3).
     expect(s.corrected, label).toEqual(
-      s.input.time === undefined ? null : { date: s.input.date, time: s.input.time },
+      s.input.time === undefined
+        ? null
+        : { date: s.input.date, time: s.tags.includes("dst") ? oneHourEarlier(s.input.time) : s.input.time },
     );
     expect(s.expected.hour === null, label).toBe(s.input.time === undefined);
     // 자정에 날이 바뀌므로 일주는 언제나 그 양력 날의 천문연 일진이다.
