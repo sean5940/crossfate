@@ -43,21 +43,21 @@ superseded-by: null
 | 파일 | 옛 단언 | 대신 보는 TC |
 |---|---|---|
 | `integration_test/acceptance/epic-20261102/home-cards.test.ts` | 카드 문구·class·영어 그룹 0개·영어 주소 정확값 | 003·004 |
-| `integration_test/acceptance/epic-20261102/reading-count.test.ts` | 첫 화면 결과 수 줄의 글 | 003·004 |
-| `integration_test/acceptance/epic-20261102/reading-count-perf.test.ts` | 첫 화면 결과 수 줄의 글 | 003·004 |
-| `integration_test/acceptance/epic-20261102/env.test.ts`, `support/copy.ts`, `support/tc-helpers.ts` | 위 단언이 쓰던 문구 표와 도우미, 문구 개수 | 003·004 |
+| `integration_test/acceptance/epic-20261102/reading-count.test.ts` | 첫 화면 결과 수 줄의 유무와 글 | 없음. 테스트 계획 5절이 누적 수 단언을 지우라고 정했다. 수 계산은 이 파일이 계속 본다. 그 자리의 조각과 링크는 003·004 |
+| `integration_test/acceptance/epic-20261102/reading-count-perf.test.ts` | 첫 화면 결과 수 줄의 유무 | 위와 같다. 렌더 시간은 이 파일이 계속 본다 |
+| `integration_test/acceptance/epic-20261102/env.test.ts`, `support/copy.ts`, `support/tc-helpers.ts` | 위 단언이 쓰던 문구 표와 도우미, 문구 개수 | 카드 문구는 003 |
 | `test/acceptance/epic-20261102/home-dashboard.test.tsx` | `home_view` 의 `layout` 값 `dashboard` | 004 |
 | `test/acceptance/epic-20261102/consent-banner.test.tsx` | 같음 | 004 |
 | `integration_test/acceptance/ko-omikuji-2026-11/tc-005-consent-granted.test.tsx` | 같음 | 004 |
 | `integration_test/acceptance/ko-omikuji-2026-11/tc-001-entry.test.tsx` | 뽑기 입구 글 정확값 | 004 |
-| `integration_test/acceptance/ko-omikuji-2026-11/tc-002-baseline.test.tsx` | 카드 글, 결과 수 줄, 링크 수, 입구 모양 | 003·004·009 |
-| `integration_test/acceptance/ko-omikuji-2026-11/tc-003-overflow.test.tsx` | 넘침 방지 클래스 낱말 | 003·015 |
+| `integration_test/acceptance/ko-omikuji-2026-11/tc-002-baseline.test.tsx` | 카드 글, 결과 수 줄 유무, 링크 수, 입구 모양 | 003·004·009. 결과 수 줄은 테스트 계획 5절이 지우라고 정했다 |
+| `integration_test/acceptance/ko-omikuji-2026-11/tc-003-overflow.test.tsx` | 넘침 방지 클래스 낱말, 누르는 자리 높이 낱말, 뽑기 입구 글 | 003·004·009·015 |
 | `integration_test/acceptance/ko-omikuji-2026-11/tc-004-english.test.tsx` | 영어 첫 화면 구조 전체 비교 | 003·004 |
 | `integration_test/acceptance/newyear-screens/public.test.ts` | 새해 입구 표지와 글 | 004 |
 | `test/acceptance/epic-20261119/tc-001-calm-source.test.ts` | calm 부품과 상수, 8px 모서리 토큰 | 009·010 |
 | `test/acceptance/epic-20261119-i2/tc-001-calm-source.test.ts` | calm 부품과 상수, 한 줄 고정 자리 | 010·015 |
 | `test/acceptance/epic-20261119-i2/tc-002-keys-render.test.tsx` | calm 상수, 저장 틀, 말줄임, 넘침 방지 클래스 | 005·010·015 |
-| `test/acceptance/epic-20261119-i3/tc-008-calm-controls.test.tsx` | 컨트롤의 종류·높이·모서리 | 009·010 |
+| `test/acceptance/epic-20261119-i3/tc-008-calm-controls.test.tsx` | 컨트롤의 calm 종류, 높이 낱말, 반경 8, 알약 0개 | 009·010. 다시 열기·뽑기로 돌아가기 같은 실패 화면은 009 가 열지 않는다. 그 화면의 컨트롤 유무와 글은 이 파일이 계속 본다 |
 | `test/acceptance/epic-20261122/slot-and-tokens.test.ts` | 전역 CSS 색 변수 | 002 |
 | `integration_test/acceptance/epic-20261104/task3-pastel.test.ts` | 전역 CSS 색 변수 | 002 |
 | `test/acceptance/epic-20261220/render.test.ts` | 상자 모형 파일 이름, `svg_only` 값 | 012 |

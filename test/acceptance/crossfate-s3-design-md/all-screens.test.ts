@@ -65,8 +65,8 @@ afterAll(async () => {
 async function openTab(target: Web, records: Seed, opts: OpenOptions): Promise<Opened> {
   const tab = await open(browser, target.baseUrl, { ...opts, token: records.token, cookies: records.ownerCookies });
   expect(await visit(tab.page, `${target.baseUrl}/ko`), "첫 화면 응답").toBe(200);
-  expect(await answerConsent(tab.page, "reject"), "동의 띠에 답하기").toBe(true);
-  await tab.page.locator("[data-sdlc-consent=reject]").waitFor({ state: "hidden", timeout: 10_000 }).catch(() => undefined);
+  expect(await answerConsent(tab.page, "accept"), "동의 띠에 답하기").toBe(true);
+  await tab.page.locator("[data-sdlc-consent=accept]").waitFor({ state: "hidden", timeout: 10_000 }).catch(() => undefined);
   return tab;
 }
 
@@ -165,6 +165,11 @@ describe("공개 화면 전체", () => {
         const controls = await looksOf(page, ['[data-ui^="button-"]', ...DRAW_CONTROL_KEYS.map(css)].join(", "));
         const short = controls.filter(({ ui, height }) => height < (ui === "button-primary" ? MIN_HEIGHT.primary : MIN_HEIGHT.other));
         expectNone(short.map(({ name, ui, height }) => `${name} ${ui}: ${height}px`), `${where} 낮은 컨트롤`);
+        // 버튼 부품은 모서리가 한 값이다. 부품 표지가 없는 컨트롤도 알약처럼 더 둥글면 안 된다.
+        const rounded = controls.filter(({ ui, radius }) =>
+          radius.some((corner) => (ui.startsWith("button-") ? corner !== `${RADIUS.button}px` : parseFloat(corner) > RADIUS.button)),
+        );
+        expectNone(rounded.map(({ name, ui, radius }) => `${name} ${ui}: ${radius.join(" ")}`), `${where} 모서리가 다른 컨트롤`);
 
         const filled = await looksOf(page, '[data-ui="button-primary"]');
         expect.soft(filled.length, `${where} 채운 버튼 수`).toBeLessThanOrEqual(1);

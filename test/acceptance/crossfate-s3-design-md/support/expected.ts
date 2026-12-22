@@ -137,6 +137,22 @@ export const HOME_CARDS = [
   { card: "match", key: HOME_KEYS.match, path: "/birth?start=match" },
 ] as const;
 
+/**
+ * 조각의 이름과 설명이다. 한국어는 화면 명세의 문구 표, 영어는 배포 전 화면의 글이다.
+ * 영어 그룹 조각은 배포 전에 없었고 명세도 글을 정하지 않아 비지 않았는지만 본다.
+ */
+export const CARD_COPY: Readonly<Record<LocaleName, Readonly<Record<string, readonly [name: string, desc: string]>>>> = {
+  ko: {
+    personal: ["개인 운세", "성격부터 연애·일·돈까지 무료로 봐요"],
+    group: ["그룹 운세", "동료와 초대 링크 하나로 함께 봐요"],
+    match: ["궁합", "둘이서 봐요. 상대는 링크로 생년월일만 넣어요"],
+  },
+  en: {
+    personal: ["Personal fortune", "Your fortune from four readings, side by side"],
+    match: ["Compatibility", "For two. Your partner only adds a birth date from your link"],
+  },
+};
+
 export const SYSTEM_PATHS = ["/system/saju", "/system/western", "/system/numerology", "/system/thai"] as const;
 
 /** 기능 입구 기대표다. 신년은 두 언어 모두 화면이 있다. */
@@ -144,6 +160,9 @@ export const FEATURE_EXPECTED: Readonly<Record<LocaleName, readonly { key: strin
   ko: [{ key: "newyear", path: "/newyear", uxKey: "ux.crossfate_s3_design_md.01.feature_newyear" }],
   en: [{ key: "newyear", path: "/newyear", uxKey: "ux.crossfate_s3_design_md.01.feature_newyear" }],
 };
+
+/** 기능 입구 Key 의 앞머리다. 목록 자체와 이름·설명 Key 는 입구로 세지 않는다. */
+export const FEATURE_ENTRY_KEY = /^ux\.crossfate_s3_design_md\.01\.feature_(?!list$)(?!.*_(?:name|desc)$)/;
 
 /** release 스모크가 보는 첫 화면 제목이다. */
 export const HOME_TITLE_KO = "생년월일로 보는 내 성격, 연애, 돈 이야기";

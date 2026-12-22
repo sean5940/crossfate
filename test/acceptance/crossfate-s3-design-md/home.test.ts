@@ -21,7 +21,9 @@ import { launchChromium } from "../three-js-bucket/web-server";
 import { linkTargets, normalizeTarget } from "./helpers";
 import { PHONE, SMALL_PHONE, open, overflowWhileScrolling, settledEvents, type Opened } from "./support/browser";
 import {
+  CARD_COPY,
   EXPECTED_LAYOUT,
+  FEATURE_ENTRY_KEY,
   FEATURE_EXPECTED,
   HOME_CARDS,
   HOME_KEYS,
@@ -114,6 +116,15 @@ describe("조각보 첫 화면", () => {
         expect.soft(found?.bottom ?? Infinity, `${where} 아래 끝`).toBeLessThanOrEqual(PHONE[1]);
         expect.soft(["absolute", "fixed"], `${where} 배치`).not.toContain(found?.position ?? "absolute");
       });
+      for (const { card, key } of HOME_CARDS) {
+        const texts = await phone.page.evaluate(
+          (selectors) => selectors.map((css) => (document.querySelector(css)?.textContent ?? "").replace(/\s+/g, " ").trim()),
+          [keySelector(`${key}_name`), keySelector(`${key}_desc`)],
+        );
+        const copy = CARD_COPY[locale][card];
+        if (copy !== undefined) expect.soft(texts, `/${locale} ${card} 조각의 이름과 설명`).toEqual(copy);
+        else expect.soft(texts.filter((text) => text !== ""), `/${locale} ${card} 조각의 이름과 설명`).toHaveLength(2);
+      }
       expect.soft(paymentTraces(await phone.page.content(), locale), `/${locale} 화면의 결제 흔적`).toEqual([]);
       const refund = (await phone.page.locator(REFUND_LINK).allTextContents()).map((text) => text.trim());
       expect.soft(refund, `/${locale} 바닥 환불 정책 링크의 이름`).toEqual([REFUND_LINK_NAME[locale]]);
@@ -167,7 +178,15 @@ describe("조각보 첫 화면", () => {
         uxKey,
       }));
       expect.soft(entries, `${locale} 기능 입구 목록`).toEqual(expectedEntries);
+      // 입구 목록 밖까지 문서 전체를 본다. 열리지 않은 기능의 Key 가 있거나 같은 링크가 둘이면 걸린다.
+      const { document } = new JSDOM(current.html).window;
+      const entryKeys = [...document.querySelectorAll("[data-ux-key]")]
+        .map((node) => node.getAttribute("data-ux-key") ?? "")
+        .filter((key) => FEATURE_ENTRY_KEY.test(key));
+      expect.soft(entryKeys, `/${locale} 문서 전체의 기능 입구 Key`).toEqual(expectedEntries.map(({ uxKey }) => uxKey));
+      const hrefs = [...document.querySelectorAll("a[href]")].map((node) => normalizeTarget(node.getAttribute("href") ?? ""));
       for (const { href } of expectedEntries) {
+        expect.soft(hrefs.filter((target) => target === href), `/${locale} 문서 전체의 ${href} 링크`).toHaveLength(1);
         const path = locale === "ko" ? `/ko${href}` : href;
         expect.soft((await fetchHtml(now.baseUrl, path)).status, `기능 화면 ${path}`).toBe(200);
       }
@@ -240,8 +259,7 @@ describe("조각보 첫 화면", () => {
       await tab.page.waitForURL(/\/birth/, { timeout: 15_000 }).catch(() => undefined);
       expect(new URL(tab.page.url()).pathname, `/${locale} 에서 옮겨 간 주소`).toMatch(/\/birth$/);
       await sleep(1500);
-      const events = (await allGtagCalls(tab.page)).filter((call) => call[0] === "event");
-      expect(events, `/${locale} gtag 이벤트`).toEqual([]);
+      expect(await allGtagCalls(tab.page), `/${locale} gtag 호출`).toEqual([]);
       const collected = tab.requests.filter(({ url }) => GA_HOSTS.test(url)).map(({ url }) => url);
       expect(collected, `/${locale} 수집 요청`).toEqual([]);
       await tab.close();

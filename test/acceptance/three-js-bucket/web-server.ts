@@ -111,7 +111,9 @@ async function withTreeLock<T>(root: string, work: () => Promise<T>): Promise<T>
       mkdirSync(lock);
       writeFileSync(owner, String(process.pid));
       break;
-    } catch {
+    } catch (error) {
+      // 이미 있는 잠금만 기다린다. 권한이나 디스크 문제는 기다려도 풀리지 않는다.
+      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
       // 잠금을 쥔 프로세스가 죽었으면(시험 시간 초과·강제 종료) 잠금을 걷는다.
       if (lockOwnerDead(owner)) {
         rmSync(lock, { recursive: true, force: true });
@@ -212,6 +214,8 @@ async function buildIsolated(opts: { ref?: string; env: ExtraEnv; stretch: boole
     const sameTree = existsSync(treeStampPath) && readFileSync(treeStampPath, "utf8") === stamp && existsSync(join(root, "package.json"));
     if (sameTree && existsSync(stampPath) && readFileSync(stampPath, "utf8") === stamp) return;
     if (!sameTree) {
+      // 옮기다 끊기면 반쯤 바뀐 트리가 남는다. 다음 실행이 그것을 다 된 트리로 읽지 않게 표지를 먼저 지운다.
+      rmSync(treeStampPath, { force: true });
       if (existsSync(join(root, "package.json"))) {
         await run("git", ["checkout", "--detach", "--force", sha], root, 300_000);
         await run("git", ["clean", "-fd", "--", "apps", "packages"], root, 120_000);

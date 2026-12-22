@@ -151,14 +151,17 @@ export function viewportRect([width, height]: Viewport): Rect {
   return { left: 0, top: 0, right: width, bottom: height, width, height };
 }
 
-/** 끝까지 한 화면씩 내리며 가로로 넘친 자리를 모은다. 넘침이 없으면 빈 목록이다. */
+/**
+ * 끝까지 한 화면씩 내리며 가로로 넘친 자리를 모은다. 넘침이 없으면 빈 목록이다.
+ * 휴대폰 문맥의 `innerWidth` 는 넘친 내용만큼 함께 늘 수 있어 늘지 않는 `clientWidth` 와도 견준다.
+ */
 export async function overflowWhileScrolling(page: Page): Promise<string[]> {
   const found: string[] = [];
   for (let step = 0; step < 60; step += 1) {
     const state = await page.evaluate(() => ({
       scroll: Math.round(window.scrollY),
       content: document.documentElement.scrollWidth,
-      view: window.innerWidth,
+      view: Math.min(window.innerWidth, document.documentElement.clientWidth),
       end: window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1,
     }));
     if (state.content > state.view) found.push(`scrollY ${state.scroll}: ${state.content} > ${state.view}`);
