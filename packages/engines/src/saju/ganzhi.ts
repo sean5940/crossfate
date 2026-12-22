@@ -9,6 +9,7 @@
 
 import { julianDayNumber } from "../julian";
 import { sajuYearAt, solarTermIndexAt } from "../solarTerms";
+import { tenGod, type TenGod } from "./tenGods";
 
 /** 천간 열 글자. */
 export const STEMS = [
@@ -51,6 +52,27 @@ export function stemPolarity(stem: Stem): Polarity {
 /** 지지도 짝수 인덱스가 양이다. */
 export function branchPolarity(branch: Branch): Polarity {
   return BRANCHES.indexOf(branch) % 2 === 0 ? "양" : "음";
+}
+
+/** 지지마다 가장 센 지장간(정기)의 천간. */
+export const BRANCH_MAIN_STEM: Readonly<Record<Branch, Stem>> = {
+  자: "계",
+  축: "기",
+  인: "갑",
+  묘: "을",
+  진: "무",
+  사: "병",
+  오: "정",
+  미: "기",
+  신: "경",
+  유: "신",
+  술: "무",
+  해: "임",
+};
+
+/** 일간에서 본 지지의 십신. 지지의 음양은 `branchPolarity` 를 따른다. */
+export function branchTenGod(dayMaster: Stem, branch: Branch): TenGod {
+  return tenGod(stemElement(dayMaster), stemPolarity(dayMaster), branchElement(branch), branchPolarity(branch));
 }
 
 export interface Pillar {

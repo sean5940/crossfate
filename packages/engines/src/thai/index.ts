@@ -25,22 +25,28 @@ const WEEKDAY_ORDER: ThaiDayKey[] = [
   "sun", "mon", "tue", "wed", "thu", "fri", "sat",
 ];
 
+/** 태국식 하루가 시작하는 시각(시). 밤 수요일이 끝나는 시각이기도 하다. */
+export const THAI_DAY_START_HOUR = 6;
+
 /**
- * 태어난 요일.
+ * 날짜(`YYYY-MM-DD`)와 시각(`HH:MM`)으로 태국식 요일을 정한다.
  *
  * 수요일에 태어났고 시각이 18시 이후이거나 6시 이전이면 밤 수요일로 본다.
  * 시각을 모르면 낮 수요일로 둔다.
  */
-export function thaiBirthDay(input: BirthInput): ThaiDayKey {
-  const civil = parseBirth(input);
+export function thaiDayKeyOf(date: string, time?: string): ThaiDayKey {
+  const civil = parseBirth({ date, time });
   const jdn = julianDayNumber(civil.year, civil.month, civil.day);
   // JDN 0은 월요일이다. 일요일이 0이 되도록 1을 더한다.
-  let key = WEEKDAY_ORDER[(jdn + 1) % 7]!;
+  const key = WEEKDAY_ORDER[(jdn + 1) % 7]!;
 
-  if (key === "wed" && input.time) {
-    if (civil.hour >= 18 || civil.hour < 6) key = "wedNight";
-  }
+  if (key === "wed" && time && (civil.hour >= 18 || civil.hour < THAI_DAY_START_HOUR)) return "wedNight";
   return key;
+}
+
+/** 출생 입력의 태국식 요일. */
+export function thaiBirthDay(input: BirthInput): ThaiDayKey {
+  return thaiDayKeyOf(input.date, input.time);
 }
 
 export interface TaksaPlacement {
