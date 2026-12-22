@@ -112,6 +112,9 @@ vi.mock("@/node_modules/next/server.js", async (importOriginal) => ({
   ...(await import("./support/modules")).serverModule,
 }));
 vi.mock("@/lib/db", async () => (await import("./support/modules")).dbModule);
+// 공유 쪽을 받는 진입점은 이 모듈에서 쿠키를 놓는 함수만 쓴다. 원래 모듈은 이관 파일을 `file:` 주소로 읽어 jsdom 에서 던진다.
+// 이 파일의 `next/headers` 대역은 늘 빈 쿠키를 주므로 놓을 값이 없다.
+vi.mock("@/test-support/epic-20261104/fixtures", () => ({ setFixtureCookieHeader: () => undefined }));
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -407,56 +410,6 @@ describe("신년 결과 화면", () => {
         expectShows(root, view.disclaimer, `${where}: 참고용 글`);
       }
     }
-  });
-
-  it("TC-newyear-screens-011 미리보기 그림이 1200×630 PNG 로 나오고 깨진 토큰은 페이지가 오류 상태, 그림이 404 다", async () => {
-    for (const locale of LOCALES) {
-      for (const shared of SHARED_TOKENS) {
-        const where = `${locale} ${shared.token}`;
-        const image = await outcomeOf(() => withNodeBytes(() => fetchNewyearOgImageForTest(locale, shared.token)));
-        expect(image, `${where}: 그림`).toEqual({
-          status: 200,
-          contentType: expect.stringMatching(/^image\/png\b/),
-          width: 1200,
-          height: 630,
-        });
-        const text = await outcomeOf(() => ogText(locale, shared.token));
-        expect(text, `${where}: 그림 글의 한자`).toContain(ddiRow(shared.branch).hanja);
-        expect(newyearTexts(locale).ddiName(shared.branch).length, `${where}: 띠 이름`).toBeGreaterThan(0);
-        expect(text, `${where}: 그림 글의 띠 이름`).toContain(newyearTexts(locale).ddiName(shared.branch));
-        const line = oneLineSummary(headlineOf(locale, shared), ONE_LINE_SUMMARY_MAX[locale]);
-        const allowed = new Set(["2027", ...(line.match(/\d+/g) ?? [])]);
-        expect((text?.match(/\d+/g) ?? []).filter((digits) => !allowed.has(digits)), `${where}: 다른 숫자`).toEqual([]);
-      }
-
-      for (const token of ["999-goat", "811-cat", "811", ""]) {
-        const where = `${locale} 깨진 토큰 「${token}」`;
-        const image = await outcomeOf(() => withNodeBytes(() => fetchNewyearOgImageForTest(locale, token)));
-        expect(image, `${where}: 그림`).toMatchObject({ status: 404 });
-        expect(await outcomeOf(() => newyearOgElementForTest(locale, token)), `${where}: 그림 요소`).toBeNull();
-        // 빈 토큰은 공유 쪽 주소와 맞지 않아 받을 쪽이 없다.
-        if (token === "") continue;
-        const page = await outcomeOf(() => fetchNewyearPageForTest(newyearSharePath(locale, token)));
-        expect(page, `${where}: 쪽`).toMatchObject({ status: 200 });
-        if (typeof page === "string") continue;
-        const { body } = parseDocument(page.html);
-        expect(stateOf(body, where), where).toBe("error");
-        expectShows(body, COPY[locale].errorTitle, where);
-        expect(newyearInputPath(locale)).toBe(locale === "ko" ? "/newyear" : "/en/newyear");
-        expect(onlyUx(body, "02.retry_input", where).getAttribute("href"), `${where}: 다시 입력`).toBe(newyearInputPath(locale));
-        expect(isNoindex(page), `${where}: noindex`).toBe(true);
-      }
-    }
-
-    expect(ONE_LINE_SUMMARY_MAX).toEqual({ ko: 34, en: 60 });
-    const noStop = "가".repeat(70);
-    const forty = `${"나".repeat(39)}.`;
-    for (const max of [34, 60]) {
-      expect(oneLineSummary("가. 나.", max)).toBe("가.");
-      expect(oneLineSummary(noStop, max)).toBe(`${noStop.slice(0, max)}…`);
-    }
-    expect(oneLineSummary(`${forty} 다.`, 34)).toBe(`${forty.slice(0, 34)}…`);
-    expect(oneLineSummary(`${forty} 다.`, 60)).toBe(forty);
   });
 
   it("TC-newyear-screens-019 영어 내 결과(생년월일·태어난 해)에 세 설명이 있고 한글 문장이 없다", async () => {
@@ -870,5 +823,61 @@ describe("신년 내 결과 화면", () => {
         expectNoGlbInDocument(requested, where);
       }
     }
+  });
+});
+
+// ---------------------------------------------------------------- 서버가 그린 공유 쪽
+
+// 이 묶음은 파일 끝에 둔다. 서버 렌더가 React 문맥에 남긴 표식은 지울 수 없다. 뒤에 브라우저 렌더 시험이 오면
+// 그 화면이 「multiple renderers」 를 console.error 로 남겨 오류 로그를 보는 시험이 깨진다.
+describe("신년 결과 화면", () => {
+  it("TC-newyear-screens-011 미리보기 그림이 1200×630 PNG 로 나오고 깨진 토큰은 페이지가 오류 상태, 그림이 404 다", async () => {
+    for (const locale of LOCALES) {
+      for (const shared of SHARED_TOKENS) {
+        const where = `${locale} ${shared.token}`;
+        const image = await outcomeOf(() => withNodeBytes(() => fetchNewyearOgImageForTest(locale, shared.token)));
+        expect(image, `${where}: 그림`).toEqual({
+          status: 200,
+          contentType: expect.stringMatching(/^image\/png\b/),
+          width: 1200,
+          height: 630,
+        });
+        const text = await outcomeOf(() => ogText(locale, shared.token));
+        expect(text, `${where}: 그림 글의 한자`).toContain(ddiRow(shared.branch).hanja);
+        expect(newyearTexts(locale).ddiName(shared.branch).length, `${where}: 띠 이름`).toBeGreaterThan(0);
+        expect(text, `${where}: 그림 글의 띠 이름`).toContain(newyearTexts(locale).ddiName(shared.branch));
+        const line = oneLineSummary(headlineOf(locale, shared), ONE_LINE_SUMMARY_MAX[locale]);
+        const allowed = new Set(["2027", ...(line.match(/\d+/g) ?? [])]);
+        expect((text?.match(/\d+/g) ?? []).filter((digits) => !allowed.has(digits)), `${where}: 다른 숫자`).toEqual([]);
+      }
+
+      for (const token of ["999-goat", "811-cat", "811", ""]) {
+        const where = `${locale} 깨진 토큰 「${token}」`;
+        const image = await outcomeOf(() => withNodeBytes(() => fetchNewyearOgImageForTest(locale, token)));
+        expect(image, `${where}: 그림`).toMatchObject({ status: 404 });
+        expect(await outcomeOf(() => newyearOgElementForTest(locale, token)), `${where}: 그림 요소`).toBeNull();
+        // 빈 토큰은 공유 쪽 주소와 맞지 않아 받을 쪽이 없다.
+        if (token === "") continue;
+        const page = await outcomeOf(() => fetchNewyearPageForTest(newyearSharePath(locale, token)));
+        expect(page, `${where}: 쪽`).toMatchObject({ status: 200 });
+        if (typeof page === "string") continue;
+        const { body } = parseDocument(page.html);
+        expect(stateOf(body, where), where).toBe("error");
+        expectShows(body, COPY[locale].errorTitle, where);
+        expect(newyearInputPath(locale)).toBe(locale === "ko" ? "/newyear" : "/en/newyear");
+        expect(onlyUx(body, "02.retry_input", where).getAttribute("href"), `${where}: 다시 입력`).toBe(newyearInputPath(locale));
+        expect(isNoindex(page), `${where}: noindex`).toBe(true);
+      }
+    }
+
+    expect(ONE_LINE_SUMMARY_MAX).toEqual({ ko: 34, en: 60 });
+    const noStop = "가".repeat(70);
+    const forty = `${"나".repeat(39)}.`;
+    for (const max of [34, 60]) {
+      expect(oneLineSummary("가. 나.", max)).toBe("가.");
+      expect(oneLineSummary(noStop, max)).toBe(`${noStop.slice(0, max)}…`);
+    }
+    expect(oneLineSummary(`${forty} 다.`, 34)).toBe(`${forty.slice(0, 34)}…`);
+    expect(oneLineSummary(`${forty} 다.`, 60)).toBe(forty);
   });
 });

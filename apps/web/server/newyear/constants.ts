@@ -96,5 +96,5 @@ export function targetYearStage(branch: number): SamjaeStage {
   return samjaeStage(branch, yearGanji(NEWYEAR_TARGET_YEAR).branch);
 }
 
-/** 입력을 탭 안에만 두는 sessionStorage 키다. */
+/** 브라우저가 입력을 탭 안에만 둘 때 쓰는 저장 이름이다. 서버는 쓰지 않는다. */
 export const NEWYEAR_INPUT_STORAGE_KEY = "crossfate.newyear.input";
