@@ -48,7 +48,7 @@ ADR 과 다르게 간 결정:
 | 8. 두 쪽의 jsdom 렌더 | 기본 내보내기를 그려 봤다 | 비동기 서버 컴포넌트라 바로 못 그린다 | `renderNewyearDdiPageForTest(locale, slug)`·`renderNewyearSharedPageForTest(locale, token)` 가 `Promise<{ element }>` 를 낸다 |
 | 9. 서버 액션과 쓰기 지점 | 진입점 시험에서 실제로 불렀다 | 액션은 일반 비동기 함수로 부른다. D1 은 쓰기 SQL `prepare` 수를, 파일은 `node:fs`·`node:fs/promises` 의 쓰기 호출 수를 센다 | 시험 머리의 대역은 `newyear-screens.test.ts` 를 본보기로 삼는다. 글꼴 파일을 넣은 뒤에는 `next/font/local` 대역도 둔다 |
 | 10. 카카오 | 코드와 설정을 찾았다 | 키도 SDK script 도 없다. CSP 는 `next.config.ts`·`_headers`·`wrangler.jsonc` 에 없다 | `readBoundEnv()` 다음 `process.env` 순으로 `KAKAO_JS_KEY` 를 읽고 없으면 `null` 이다. SDK 2.7.9 는 script 태그로 부른다. 키 등록은 배포 단계와 운영자 몫이고 앱 키는 무료다 |
-| 11. 문구 파일 | `messageKeys.test.ts` 를 읽고 돌렸다 | ko 를 기준으로 en 만 견준다. 빈 객체는 키로 세지 않는다 | `newyear.json`(TASK-2), `newyear-ddi.json`·`home-newyear-entry.json`(TASK-3), `newyear-kit.json`(TASK-1, 키 `newyear.kit.alt.{head,book,ddi,grid}.<KitAsset>`). 다른 언어 판은 만들지 않는다 |
+| 11. 문구 파일 | `messageKeys.test.ts` 를 읽고 돌렸다 | ko 를 기준으로 en 만 견준다. 빈 객체는 키로 세지 않는다 | `newyear.json`(TASK-2), `newyear-ddi.json`·`home-newyear-entry.json`(TASK-3), `newyear-kit.json`(TASK-1, 키 `newyear.kit.alt.{head,book,ddi,grid}.<KitAsset>`). 다른 언어 판은 만들지 않는다. 그래서 `scripts/i18n/check-locale.mjs` 의 건너뛸 목록에 네 파일을 넣었다. 파일을 더 만들면 그 목록에도 더한다 |
 
 시험 진입점의 한계:
 
@@ -62,8 +62,11 @@ ADR 과 다르게 간 결정:
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 뼈대·진입점·공용 표 | V1~V6 | 새 모듈이라 기존 호출자가 없다 | 스텁이라 구현 없는 상태가 기준이다. 성공을 내지 않는 단언으로 갈음한다 | `apps/web/test-support/__tests__/adr-0077-exports.test.ts`, `apps/web/test-support/__tests__/newyear-screens.test.ts`, `apps/web/test-support/__tests__/newyear-screens-dom.test.ts`, `apps/web/lib/analytics/__tests__/events-epic-20261104.test.ts`, `apps/web/server/omikuji/__tests__/omikuji-svg-css-8-280ms.test.ts` |
+| CI 시험 단계 수정 | V1 | 번역 점검 함수를 부르는 곳은 `check-locale.test.mjs` 하나다 | 고치기 전 7건 실패(파일 없음), 고친 뒤 통과 | `scripts/i18n/check-locale.test.mjs`, `apps/web/lib/__tests__/messageKeys.test.ts` |
 
 ## N. Notes
 
 - 고친 옛 시험은 둘이다. 이벤트 값 표를 통째로 견주는 시험에 신년 이벤트를 더했다. 「뽑기 연출은 애니메이션 의존을 더하지 않는다」 시험은 `lottie-web` 만 허용하고 뽑기 소스가 로띠를 쓰지 않는지 함께 본다.
+- CI 시험 단계는 `check-locale.test.mjs` 7건이 실패하는 상태였다. 새 문구 파일 넷이 ko·en 에만 있어서다. 이 시험은 import 로 이어지지 않아 로컬 task 게이트가 고르지 않았다. CI 로그는 열람 권한이 없어 보지 못했고 로컬에서 같은 시험을 돌려 찾았다. 고친 뒤 `apps/web`·`packages`·`scripts` 의 단위 시험을 모두 돌려 통과를 확인했다.
+- 번역 점검에서 네 파일을 빼면 en 판에 한글이 남았는지도 보지 않는다. 영어 글을 채우는 task(TASK-1·2·3)가 자기 시험에서 확인한다.
 - `lottie-web` 판은 ADR 에 없어 5.13.0 으로 고정했다. 레지스트리의 최신 판인지는 조회하지 않았다.
