@@ -22,6 +22,7 @@ import {
   type OmikujiSharedView,
   type OmikujiSlipSharedView,
 } from "@/server/omikuji/result-view";
+import { SlipContentError } from "@/server/omikuji/slip-content";
 import { absoluteUrl } from "@/server/seo/site-origin";
 
 export const dynamic = "force-dynamic";
@@ -30,13 +31,22 @@ type Params = { params: Promise<{ locale: string; shareId: string }> };
 
 const COPY = OMIKUJI_SHARED_COPY_KO;
 
-/** 쪽지 판(새 표) 공유 기록을 먼저 보고 없으면 옛 판 기록을 본다(ADR-0069 2.6). */
+/**
+ * 쪽지 판(새 표) 공유 기록을 먼저 보고 없으면 옛 판 기록을 본다(ADR-0069 2.6).
+ * 쪽지의 문구를 찾지 못하면(`SlipContentError`) 기록이 없는 것과 같이 null 이다. 저장소 오류는 그대로 던진다.
+ */
 async function loadAnySharedView(
   shareId: string,
   deps?: Partial<OmikujiPageDeps>,
 ): Promise<{ kind: "slip"; view: OmikujiSlipSharedView } | { kind: "legacy"; view: OmikujiSharedView } | null> {
-  const slip = await loadSlipSharedView(shareId, deps);
-  if (slip !== null) return { kind: "slip", view: slip };
+  try {
+    const slip = await loadSlipSharedView(shareId, deps);
+    if (slip !== null) return { kind: "slip", view: slip };
+  } catch (error) {
+    if (!(error instanceof SlipContentError)) throw error;
+    console.error("[omikuji] 공유 쪽지의 문구를 찾지 못했다", error.name, error.message);
+    return null;
+  }
   const legacy = await loadSharedView(shareId, deps);
   return legacy === null ? null : { kind: "legacy", view: legacy };
 }

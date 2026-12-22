@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { COMMON_ENGLISH_LEGAL_MESSAGES } from "@/components/global-launch/common-english-legal";
 
 import LegalPage from "../../app/[locale]/legal/[slug]/page";
-import { CONTACT_EMAIL, legalDocs } from "../legal";
+import { CONTACT_EMAIL, legalDocAt, legalDocs } from "../legal";
 
 const visitor = vi.hoisted(() => ({ country: null as string | null }));
 
@@ -17,11 +17,17 @@ const LEGAL_BODY_KEY = 'data-ux-key="ux.global_launch.05.legal_body"';
 const BUSINESS_CARD_START = '<section class="mt-12';
 const HANGUL = /[ㄱ-ㅎㅏ-ㅣ가-힣]/;
 
+// 이 파일은 2026-10-23 판이 본문일 때의 화면을 본다. 무료 공개 개정 판(2026-12-30)의 화면은 freeOpenTerms.test.ts 가 본다.
+const IN_FORCE_AT = new Date("2026-12-01T12:00:00+09:00");
+
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(IN_FORCE_AT);
   vi.stubEnv("ENABLED_LOCALES", "ko,en");
   vi.stubEnv("GLOBAL_LAUNCH", "on");
 });
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllEnvs();
   visitor.country = null;
 });
@@ -71,8 +77,13 @@ describe("영어 약관 페이지의 공통 영어 판", () => {
     const body = legalBody(await render("en", "terms", "KR"));
     const lawKey = "ux.global_launch.05.governing_law";
     const lastSection = body.lastIndexOf("<section", keyAt(body, lawKey) - 1);
-    const lastClauseHeading = body.lastIndexOf(">" + legalDocs("en").find((d) => d.slug === "terms")!.sections.at(-1)!.heading);
+    // 미리 보기 접힘에도 같은 조항 제목이 있어 접힘 앞 본문에서만 찾는다.
+    const current = body.slice(0, body.indexOf("<details"));
+    const terms = legalDocAt(legalDocs("en").find((d) => d.slug === "terms")!, IN_FORCE_AT, "en").doc;
+    const lastClauseHeading = current.lastIndexOf(terms.sections.at(-1)!.heading);
 
+    expect(lastClauseHeading).toBeGreaterThan(-1);
+    expect(keyAt(current, lawKey)).toBeGreaterThan(-1);
     expect(body.split(lawKey)).toHaveLength(2);
     expect(body).toContain(COMMON_ENGLISH_LEGAL_MESSAGES.governingLaw);
     expect(lastSection).toBeGreaterThan(lastClauseHeading);

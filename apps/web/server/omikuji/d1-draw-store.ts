@@ -64,18 +64,21 @@ interface SlipRow {
   art_no: number;
   item_lines: string;
   issued_at: string;
+  copy_edition: 1 | 2;
+  extra_item_lines: string | null;
 }
 
 // draw-store.ts 와 이 파일은 서로 import 한다. 모듈을 읽는 순간 OMIKUJI_SLIP_COLUMNS 를 쓰면 순서에 따라 TDZ 로 던지므로 글로 적어 둔다.
 // 시험(d1-draw-store.test.ts)이 OMIKUJI_SLIP_COLUMNS 와 같은지 본다.
 export const SLIP_COLUMNS =
-  "draw_id, request_key, draw_token, kst_day, draw_index, grade, stick_no, poem_no, art_no, item_lines, issued_at";
+  "draw_id, request_key, draw_token, kst_day, draw_index, grade, stick_no, poem_no, art_no, item_lines, issued_at, copy_edition, extra_item_lines";
 
 // 회차는 그날 옛 표 행 수 + 쪽지 표 행 수 + 1 이다(ADR-0069 2.3). 합이 한도 이상이면 having 이 한 줄도 내지 않아 넣지 않는다.
 // 같은 요청 키나 같은 회차와 겹치면 대상 없는 on conflict do nothing 으로 넘어가고 요청 키로 다시 읽어 가린다.
 const LEGACY_COUNT = "(select count(*) from omikuji_draws where draw_token = ? and kst_day = ?)";
+// 끝의 두 칸은 문구 판과 더한 항목 줄이다. 1판이면 1 과 null, 2판이면 2 와 JSON 배열을 묶는다(이관 0014 의 check).
 const INSERT_SLIP = `insert into omikuji_slips (${SLIP_COLUMNS})
-  select ?, ?, ?, ?, ${LEGACY_COUNT} + count(*) + 1, ?, ?, ?, ?, ?, ?
+  select ?, ?, ?, ?, ${LEGACY_COUNT} + count(*) + 1, ?, ?, ?, ?, ?, ?, ?, ?
   from omikuji_slips where draw_token = ? and kst_day = ?
   having ${LEGACY_COUNT} + count(*) < ${OMIKUJI_DAILY_LIMIT}
   on conflict do nothing`;
@@ -96,6 +99,7 @@ function toSlip(row: SlipRow): SlipRecord {
     artNo: row.art_no,
     itemLines: JSON.parse(row.item_lines) as number[],
     issuedAt: row.issued_at,
+    ...(row.copy_edition === 2 && { copyEdition: 2, extraItemLines: JSON.parse(row.extra_item_lines ?? "[]") as number[] }),
   };
 }
 
@@ -149,6 +153,8 @@ export function createD1DrawStore(db: D1Database): DrawStore {
             outcome.artNo,
             JSON.stringify(outcome.itemLines),
             input.issuedAt,
+            "copyEdition" in outcome ? 2 : 1,
+            "copyEdition" in outcome ? JSON.stringify(outcome.extraItemLines) : null,
             input.drawToken,
             input.kstDay,
             input.drawToken,
