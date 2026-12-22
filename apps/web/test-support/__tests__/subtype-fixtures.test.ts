@@ -131,7 +131,7 @@ describe("바꾸기 전 기준 파일", () => {
     }
   });
 
-  // 기준은 옛 판정에서 고른 사람을 담는다. 지금 판정으로 다시 고르면 사람이 달라지므로 표본에 있는 사람인지만 본다.
+  // 기준은 기준 커밋의 판정에서 고른 사람을 담는다. 그 뒤 판정이 바뀌면 사람이 달라지므로 표본에 있는 사람인지만 본다.
   it("개인 칸의 id 가 모두 합성 표본의 사람이고 칸마다 ko·en 이 있다", () => {
     const sampleIds = new Set(syntheticSample604().map((person) => person.id));
 
@@ -173,7 +173,7 @@ describe("바꾸기 전 옛 결과 덤프", () => {
     expect(dump.referenceTime).toBe(REGRESSION_REFERENCE_TEXT);
   });
 
-  // 덤프의 사람은 옛 판정에서 대유형마다 하나씩 골랐다. 지금 판정의 유형은 달라질 수 있어 유형 키 안에 드는지만 본다.
+  // 덤프의 사람은 기준 커밋의 판정에서 대유형마다 하나씩 골랐다. 그 뒤 유형은 달라질 수 있어 유형 키 안에 드는지만 본다.
   it("행은 유형 키 수만큼이고 행마다 픽스처 id 가 서로 다르며 지금 판정도 유형 키를 낸다", () => {
     expect(dump.rows).toHaveLength(TYPE_KEYS.length);
     expect(new Set(dump.rows.map((row) => row.inputId)).size).toBe(dump.rows.length);
