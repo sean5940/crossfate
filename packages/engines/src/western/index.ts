@@ -7,7 +7,9 @@
  * 체계가 빠진다.
  */
 
+import { ALL_CORRECTIONS, type Corrections } from "../corrections";
 import { julianDayUtc } from "../julian";
+import { birthInstantWith } from "../time/clock";
 import {
   DEFAULT_LAT,
   DEFAULT_LON,
@@ -72,7 +74,15 @@ function tally(signs: Sign[]): {
 }
 
 export function computeWestern(input: BirthInput): SystemReading<WesternRaw> {
-  const jd = julianDayUtc(input);
+  return computeWesternWith(input, ALL_CORRECTIONS);
+}
+
+export function computeWesternWith(input: BirthInput, corrections: Corrections): SystemReading<WesternRaw> {
+  // 출생 순간의 시차로 세계시를 낸다. 시각을 모르면 입력이 담은 시차를 쓴다.
+  const instant = birthInstantWith(input, corrections);
+  const jd = julianDayUtc(
+    instant === null ? input : { ...input, tzOffsetMinutes: instant.utcOffsetMinutes },
+  );
 
   const sunLon = sunLongitude(jd);
   const moonLon = moonLongitude(jd);
