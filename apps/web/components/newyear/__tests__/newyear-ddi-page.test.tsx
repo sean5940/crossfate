@@ -86,10 +86,12 @@ describe("첫 화면 입구 줄", () => {
     }
   });
 
-  it("신년 색 변수를 입구 줄 안에만 밝은 판·어두운 판 모두 단다", async () => {
+  it("첫 화면은 늘 밝은 판이라 기기가 어두운 설정이어도 입구 줄 색을 바꾸지 않는다", async () => {
     const html = await htmlOf("/");
     const tag = /<[a-z]+ [^>]*data-newyear-entry=[^>]*>/.exec(html)?.[0] ?? "";
     for (const [name, value] of Object.entries(krCssVariables())) expect(tag).toContain(`${name}:${value}`);
-    expect(html).toContain(krThemeCss("[data-newyear-entry]"));
+    expect(tag).toContain("bg-(--kr-yeonjjok)");
+    expect(tag).toContain("text-(--kr-ottchil)");
+    expect(html).not.toContain(krThemeCss("[data-newyear-entry]"));
   });
 });

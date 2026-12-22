@@ -7,7 +7,7 @@ import { trackEvent, trackEventThen } from "@/lib/analytics/client";
 import { newyearInputPath } from "@/server/newyear/paths";
 import type { NewyearLocale } from "@/server/newyear/texts";
 
-/** 띠 쪽에서 입력 화면으로 가는 주 버튼이다. 어느 띠 쪽에서 눌렀는지는 보내지 않는다. */
+/** 띠 쪽에서 입력 화면으로 가는 주 버튼이다. 이벤트 매개변수에 띠를 넣지 않는다. */
 export function NewyearDdiCta({ locale, label }: { locale: NewyearLocale; label: string }) {
   const href = newyearInputPath(locale);
   const params = { lang: locale };

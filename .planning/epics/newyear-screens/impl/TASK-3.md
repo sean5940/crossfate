@@ -31,6 +31,8 @@ ADR·명세와 다르거나 정해져 있지 않아 고른 것:
 - 넓은 폭의 그림 칸은 공개 쪽에서만 272 대신 220 이다. 첫 화면 안에 열두 띠가 모두 든다.
 - 영어 삼재 카드 제목은 「Samjae」 다. 영어 삼재 설명은 카드와 설명 절에 두 번 나온다.
 - 메타에 openGraph 제목과 설명도 넣었다.
+- 첫 화면 입구 줄은 기기가 어두운 설정이어도 밝은 판 색을 쓴다. 첫 화면은 늘 밝은 판이다. brief 는 바탕을 두고 조각 하나만 바꾸는 것을 금한다.
+- 이벤트 매개변수에는 띠를 넣지 않는다. 다만 GA4 가 함께 받는 쪽 주소에는 `/newyear/ddi/rabbit` 이 그대로 남는다. 누구나 보는 공개 주소라 가리지 않았다.
 
 앞 task 파일을 고친 곳:
 
@@ -50,6 +52,7 @@ ADR·명세와 다르거나 정해져 있지 않아 고른 것:
 |---|---|---|---|---|
 | 등록표와 제목 | V1·V2 | 등록표는 사이트맵·llms.txt·hreflang 이 읽는다 | 구현 전 9건 실패를 봤다 | `apps/web/server/seo/__tests__/public-pages.test.ts`, `apps/web/server/seo/__tests__/page-seo.test.ts` |
 | 공개 쪽과 입구 줄 | V1·V2·V4·V5 | 신년 라우트와 첫 화면만 부른다 | 구현 전 실패는 subagent 보고로만 확인했다 | `apps/web/components/newyear/__tests__/newyear-ddi-page.test.tsx`, `apps/web/test-support/__tests__/adr-0077-exports.test.ts` |
+| 리뷰 수정 | V1·V2 | 입구 줄은 첫 화면만 부른다 | 옛 코드에서 1건 실패를 봤다 | `apps/web/components/newyear/__tests__/newyear-ddi-page.test.tsx` |
 
 - V1 은 미충족이다. 이 task 의 자동 TC 8건 가운데 7건이 통과하고 TC-newyear-screens-026 만 red 다. 기준 커밋 `dafea2fd` 에서도 red 였다.
 - V2 는 `GATE_VERIFY_RESULT=green checks=4` 다. 이 게이트는 빌드를 뺀다. 빌드는 V3 에서 따로 돌렸다.
@@ -72,6 +75,6 @@ ADR·명세와 다르거나 정해져 있지 않아 고른 것:
 ## N. Notes
 
 - 인수 시험 전체: 기준 커밋 76건 실패, 이 구현 79건 실패다. 7건이 새로 통과하고 위 10건이 새로 red 다. 나머지 실패는 양쪽이 같다.
-- 화면 확인: `/` 와 `/newyear/ddi/rabbit` 을 375·1280·어두운 375 로 찍었다. 가로 넘침과 콘솔 오류가 없다. 첫 화면의 어두운 판은 그림을 눈으로 보지 않았다. 영어 화면은 개발 서버가 404 라 시험으로만 봤다.
+- 화면 확인: `/` 와 `/newyear/ddi/rabbit` 을 375·1280·어두운 375 로 찍었다. 가로 넘침과 콘솔 오류가 없다. 영어 화면은 개발 서버가 404 라 시험으로만 봤다.
 - `ddiYearReading` 의 `samjaeText`·`basisText` 는 화면에 쓰지 않는다.
 - Next 도구가 `apps/web/tsconfig.json` 을 다시 쓴다. 이 PR 에 넣지 않았다.
