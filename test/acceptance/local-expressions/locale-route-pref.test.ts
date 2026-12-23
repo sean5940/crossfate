@@ -85,7 +85,7 @@ describe("TC-local-expressions-002 고른 언어 쿠키", () => {
   });
 
   it("TC-local-expressions-002 고른 언어를 무시하게 한 요청만 이동 없이 열리고 무시 신호 meta 를 한 번 싣는다", async () => {
-    const input = { url: "/santong", cookie: "cf_locale=en", acceptLanguage: "ko-KR" };
+    const input = { url: "/birth", cookie: "cf_locale=en", acceptLanguage: "ko-KR" };
     expect(await entryResponseForTest({ ...input, ignorePref: true }), "무시한 요청의 진입 판정").toBe("pass");
 
     const ignored = await localeRouteResponseForTest({ ...input, ignorePref: true });
@@ -97,7 +97,7 @@ describe("TC-local-expressions-002 고른 언어 쿠키", () => {
 
     const followed = await localeRouteResponseForTest(input);
     expect(followed.status, "쿠키를 따른 요청의 상태 코드").toBe(307);
-    expect(locationOf(followed, "쿠키를 따른 요청").pathname, "쿠키를 따른 요청의 이동 경로").toBe("/en/santong");
+    expect(locationOf(followed, "쿠키를 따른 요청").pathname, "쿠키를 따른 요청의 이동 경로").toBe("/en/birth");
     expect(signalMetas(await followed.text()), "쿠키를 따른 요청의 신호 meta").toEqual([]);
   });
 });

@@ -2,7 +2,7 @@
  * 요청 하나를 어느 언어로 보낼지 정하는 규칙과 고른 언어 쿠키·측정 신호다(ADR-0074 6절).
  * 순수 모듈이다. Worker 진입점과 브라우저 비콘과 시험이 함께 쓰므로 `@/` 별칭과 런타임 API 를 쓰지 않는다.
  */
-import { koreanOnlyPath } from "../lib/date-tools/entries";
+import { koreanOnlyPage } from "./korean-only";
 import { NON_LOCALE_FIRST_SEGMENTS, enabledLocales, isSupportedLocale } from "./config";
 import { ENTRY_REDIRECT_HEADERS, entryRedirectLocation } from "./entry-locale";
 
@@ -174,7 +174,7 @@ export function resolveLocaleRoute(input: LocaleRouteInput): LocaleRouteDecision
   if (NON_LOCALE_FIRST_SEGMENTS.includes(first) || (segments.at(-1) ?? "").includes(".")) return PASS;
 
   // 한국어에만 있는 화면은 쿠키와 브라우저 언어가 무엇이든 옮기지 않는다. 옮기면 404 다.
-  if (input.globalLaunch && !koreanOnlyPath(url.pathname)) {
+  if (input.globalLaunch && !koreanOnlyPage(url.pathname)) {
     const pref = input.ignorePref ? null : cookiePref;
     if (url.pathname === "/") {
       if (pref !== null) return redirectTo(`/${pref}${url.search}`);
