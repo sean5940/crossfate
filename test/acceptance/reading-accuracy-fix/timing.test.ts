@@ -48,7 +48,7 @@ afterAll(() => restoreNetwork());
 
 describe("시기 판정", () => {
   it("TC-reading-accuracy-fix-001 시기 글자가 세 소축의 부호를 맞춘 평균 방향과 같다", async () => {
-    const { computeAxes } = await loadAxes();
+    const { TYPE_DOMAIN_CUTS, computeAxes, timingLetterDirection } = await loadAxes();
     const { TIMING_SIGN_TABLE, alignedTimingValue, timingDirectionOf } = await loadAxesTimingSign();
     const { auditSample } = await loadReadingAccuracy();
     const samples = auditSample();
@@ -63,7 +63,8 @@ describe("시기 판정", () => {
       const { subAxes, typeKey } = computeAxes(input);
       const parts = [subAxes.E1 * SIGN.E1, subAxes.E2 * SIGN.E2, subAxes.E3 * SIGN.E3];
       const mean = parts.reduce((sum, part) => sum + part, 0) / 3;
-      const letter = mean >= 0 ? "만기" : "조기";
+      // 시기 글자는 0 이 아니라 시기 영역의 가르는 값에서 갈린다(ADR-0079 2.2).
+      const letter = timingLetterDirection(subAxes, TYPE_DOMAIN_CUTS.E) === "late" ? "만기" : "조기";
       if (!typeKey.endsWith(letter)) wrongLetter.push(`${id}: 평균 ${mean}, 유형 ${typeKey}`);
 
       const aligned = alignedTimingValue(subAxes);
@@ -81,7 +82,7 @@ describe("시기 판정", () => {
     }
     expect(agreed.late, "세 소축이 모두 만기 쪽인 표본 수").toBeGreaterThan(0);
     expect(agreed.early, "세 소축이 모두 조기 쪽인 표본 수").toBeGreaterThan(0);
-    expect.soft(wrongLetter, "평균 방향과 시기 글자가 다른 표본").toEqual([]);
+    expect.soft(wrongLetter, "가르는 값이 정한 방향과 시기 글자가 다른 표본").toEqual([]);
     expect.soft(wrongAgreed, "세 소축이 한쪽인데 글자가 반대인 표본").toEqual([]);
     expect.soft(wrongValue, "부호를 맞춘 평균 함수가 다른 표본").toEqual([]);
   });
