@@ -10,7 +10,7 @@ import { openLocales } from "@/i18n/locale-route";
 import { omikujiPath } from "@/server/omikuji/paths";
 
 /** 404 화면은 요청 주소를 받지 못한다. 틀이 결과 화면으로 알아보게 자리만 채운 주소다. */
-const RESULT_PLACEHOLDER = "/omikuji/result/0/0";
+const RESULT_PLACEHOLDER = "/santong/result/0/0";
 
 export default function NotFound(): JSX.Element {
   return (

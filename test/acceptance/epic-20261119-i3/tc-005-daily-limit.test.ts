@@ -79,7 +79,7 @@ function expectExhausted(sent: Sent, label: string): void {
   expect(sent.body.status, `${label} 본문 status`).toBe("exhausted");
   expect(sent.body.kstDay, `${label} 본문 kstDay`).toBe(DAY0);
   expect(sent.body.remaining, `${label} 본문 remaining`).toBe(0);
-  expect(String(sent.body.lastResultPath ?? "").endsWith("/omikuji/result/2026-12-01/3"), `${label} lastResultPath 끝 (${String(sent.body.lastResultPath)})`).toBe(true);
+  expect(String(sent.body.lastResultPath ?? "").endsWith("/santong/result/2026-12-01/3"), `${label} lastResultPath 끝 (${String(sent.body.lastResultPath)})`).toBe(true);
 }
 
 describe.each(DB_KINDS)("TC-epic-20261119-i3-005 하루 세 번 한도 (%s)", (db: DbKind) => {

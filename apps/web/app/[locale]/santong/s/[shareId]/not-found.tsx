@@ -12,7 +12,7 @@ import { omikujiPath } from "@/server/omikuji/paths";
 
 export default function NotFound(): JSX.Element {
   return (
-    <ScreenFrame locale="ko" pathname="/omikuji/s" open={openLocales({ ENABLED_LOCALES: process.env.ENABLED_LOCALES })}>
+    <ScreenFrame locale="ko" pathname="/santong/s" open={openLocales({ ENABLED_LOCALES: process.env.ENABLED_LOCALES })}>
       <OmikujiShareNotFound copy={OMIKUJI_SHARED_COPY_KO} drawHref={omikujiPath()} />
     </ScreenFrame>
   );

@@ -14,7 +14,7 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { renderOmikujiSharedPage } from "@/app/[locale]/omikuji/s/[shareId]/page";
+import { renderOmikujiSharedPage } from "@/app/[locale]/santong/s/[shareId]/page";
 
 import { REGISTRY, REGISTRY_DRAW, REGISTRY_RESULT, REGISTRY_SHARE, T0, DAY0 } from "./support/constants";
 import {

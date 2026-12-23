@@ -1,5 +1,5 @@
 {
   "/": { "status": 200, "location": null },
   "/ja": { "status": 404, "location": null },
-  "/ja/omikuji": { "status": 404, "location": null }
+  "/ja/santong": { "status": 404, "location": null }
 }

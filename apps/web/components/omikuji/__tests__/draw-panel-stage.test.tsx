@@ -18,7 +18,7 @@ import { HOLD_DURATION_MS } from "../gauge";
 import { OmikujiDrawPanel } from "../OmikujiDrawPanel";
 import { uxKeyE20261119I2 } from "../ux-key";
 
-const RESULT_PATH = "/omikuji/result/2026-12-01/1";
+const RESULT_PATH = "/santong/result/2026-12-01/1";
 
 const issuedResponse = (): Response =>
   ({

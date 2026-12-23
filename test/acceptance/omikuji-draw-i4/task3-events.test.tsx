@@ -300,7 +300,7 @@ describe("TC-omikuji-draw-i4-008 결과 화면 이벤트", () => {
     const rec = await seed(world, { grade: "junghyung", token: TOKEN_A, kstDay: DAY0, drawIndex: 1 });
     const ss = await sid(world, rec);
 
-    const page = await import("@/app/[locale]/omikuji/result/[day]/[n]/page");
+    const page = await import("@/app/[locale]/santong/result/[day]/[n]/page");
     const out = await outcomeOf(() => page.resolveOmikujiResultPage({ day: "2000-01-01", n: "1" }, pd(world, TOKEN_A)));
     expect(out.kind, "(마) 결과 화면 진입점 호출 결과").toBe("value");
     const resolved = out.kind === "value" ? out.value : null;

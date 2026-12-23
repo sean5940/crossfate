@@ -62,7 +62,7 @@ describe("사이트맵 주소의 색인 조건", () => {
       )
       .toEqual([]);
 
-    expect.soft(urls.filter((url) => url === `${ORIGIN}/en/omikuji` || url.startsWith(`${ORIGIN}/en/omikuji/`)), "영어 뽑기 주소").toEqual([]);
+    expect.soft(urls.filter((url) => url === `${ORIGIN}/en/santong` || url.startsWith(`${ORIGIN}/en/omikuji/`)), "영어 뽑기 주소").toEqual([]);
 
     expect.soft(views.flatMap((view) => checkSitemapUrl(view)), "checkSitemapUrl 문제 줄").toEqual([]);
     expect.soft(await runIndexCheck({ sitemapUrls: urls, fetcher: responseOf }), "runIndexCheck 문제 줄").toEqual([]);

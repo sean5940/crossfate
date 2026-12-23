@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { canNativeShare, copyShareUrl, nativeShare } from "../share-actions";
 
-const URL_TEXT = "https://crossfate.app/omikuji/s/k7Qm2xPa9cZZ?utm_source=omikuji_share";
+const URL_TEXT = "https://crossfate.app/santong/s/k7Qm2xPa9cZZ?utm_source=omikuji_share";
 
 function nav(parts: Partial<Navigator>): Navigator {
   return parts as Navigator;

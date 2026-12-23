@@ -14,9 +14,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import LegalPage from "@/app/[locale]/legal/[slug]/page";
 import LegalEditionPage, { generateMetadata as legalEditionMetadata } from "@/app/[locale]/legal/[slug]/editions/[date]/page";
-import OmikujiDrawPage from "@/app/[locale]/omikuji/page";
-import NotFound from "@/app/[locale]/omikuji/s/[shareId]/not-found";
-import { generateMetadata, renderOmikujiSharedPage } from "@/app/[locale]/omikuji/s/[shareId]/page";
+import OmikujiDrawPage from "@/app/[locale]/santong/page";
+import NotFound from "@/app/[locale]/santong/s/[shareId]/not-found";
+import { generateMetadata, renderOmikujiSharedPage } from "@/app/[locale]/santong/s/[shareId]/page";
 import { OMIKUJI_SHARED_COPY_KO } from "@/components/omikuji/copy";
 import { OMIKUJI_VERSES_KO } from "@/content/omikuji/verses.ko";
 import { PRIVACY_SLUG, findPastEdition, legalEditionHref, legalHref } from "@/i18n/legal/editions";
@@ -60,7 +60,7 @@ vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useRouter: () => ({ push: () => undefined, replace: () => undefined, refresh: () => undefined, prefetch: () => undefined }),
   useSearchParams: () => new URLSearchParams(),
-  usePathname: () => "/omikuji",
+  usePathname: () => "/santong",
 }));
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
@@ -234,7 +234,7 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i2-007 결과별 공유 페이지 (%s)"
     expect(urlOf(metaA), "같은 조합(sa·sb)의 미리보기").toBe(urlOf(metaB));
     expect(urlOf(metaA), "같은 단계 다른 글(sa·sc)의 미리보기").not.toBe(urlOf(metaC));
     expect(urlOf(metaA), "다른 단계(sa·sd)의 미리보기").not.toBe(urlOf(metaD));
-    const canonical = `${PROD_ORIGIN}/omikuji/s/${sa}`;
+    const canonical = `${PROD_ORIGIN}/santong/s/${sa}`;
     expect(String(metaA?.alternates?.canonical ?? ""), "대표 주소").toBe(canonical);
     expect(String(metaA?.openGraph?.url ?? ""), "og:url").toBe(canonical);
     expect(canonical.includes("?") || canonical.includes("utm_"), "대표 주소에 쿼리가 없다").toBe(false);

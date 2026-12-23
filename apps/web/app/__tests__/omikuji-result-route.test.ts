@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * 뽑기 결과 라우트(`/omikuji/result/<날짜>/<회차>`)가 쿠키 토큰과 저장소 기록으로 결과 화면과 찾을 수 없음 화면 중 무엇을 내는지 본다.
+ * 뽑기 결과 라우트(`/santong/result/<날짜>/<회차>`)가 쿠키 토큰과 저장소 기록으로 결과 화면과 찾을 수 없음 화면 중 무엇을 내는지 본다.
  * 기본 export 는 deps 를 받지 않으므로 요청 쿠키(`next/headers`)와 `getDrawStore` 를 이 파일의 시험 세계를 읽는 대역으로 바꾼다.
  * 붓글씨 글꼴은 Next 빌드 때만 풀리므로 이름만 돌려주는 대역으로 바꾼다.
  */
@@ -20,7 +20,7 @@ import { omikujiShareUrl } from "@/server/omikuji/paths";
 import type { OmikujiSlipResultView } from "@/server/omikuji/result-view";
 import { createOmikujiTestWorld, omikujiPageDeps, seedOmikujiDraw, type OmikujiTestWorld } from "@/test-support/omikuji";
 
-import OmikujiResultPage, { generateMetadata, resolveOmikujiResultPage } from "../[locale]/omikuji/result/[day]/[n]/page";
+import OmikujiResultPage, { generateMetadata, resolveOmikujiResultPage } from "../[locale]/santong/result/[day]/[n]/page";
 
 const held = vi.hoisted(() => ({ world: null as OmikujiTestWorld | null, token: null as string | null }));
 
@@ -92,7 +92,7 @@ describe("결과 라우트 판정", () => {
     const props = screen.props as { shareUrl: string; sajuHref: string; redrawHref: string };
     expect(props.shareUrl).toBe(omikujiShareUrl(ORIGIN, shares[0]!.shareId));
     expect(props.sajuHref).toBe("/birth");
-    expect(props.redrawHref).toBe("/omikuji");
+    expect(props.redrawHref).toBe("/santong");
   });
 
   it.each([
@@ -251,7 +251,7 @@ describe("결과 라우트 메타데이터와 소스", () => {
   });
 
   it("라우트 소스에 리디렉트 호출과 옛 진입점 이름이 없다", () => {
-    const source = readFileSync(fileURLToPath(new URL("../[locale]/omikuji/result/[day]/[n]/page.tsx", import.meta.url)), "utf8");
+    const source = readFileSync(fileURLToPath(new URL("../[locale]/santong/result/[day]/[n]/page.tsx", import.meta.url)), "utf8");
 
     expect(source).not.toMatch(/redirect\(|renderOmikujiResultPage/);
   });

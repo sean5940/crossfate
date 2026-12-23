@@ -151,7 +151,7 @@ describe("공유 ID 충돌 재시도 (ADR-0042 2.1 다)", () => {
 describe("공유 주소와 소리 상수 (ADR-0042 6절)", () => {
   it("공유 주소의 유입 표시 캠페인은 omikuji-draw-i3 이다", () => {
     expect(omikujiShareUrl("https://x.example", "k7Qm2xPa9cZZ")).toBe(
-      "https://x.example/omikuji/s/k7Qm2xPa9cZZ?utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i3",
+      "https://x.example/santong/s/k7Qm2xPa9cZZ?utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i3",
     );
   });
 
@@ -234,7 +234,7 @@ describe("효과음 합성 (ADR-0042 2.7)", () => {
 });
 
 const AD_MODULE_PATTERN = /ad-unlock|rewarded-ad/;
-const DRAW_MODULE_DIRS = ["components/omikuji", "server/omikuji", "app/[locale]/omikuji"];
+const DRAW_MODULE_DIRS = ["components/omikuji", "server/omikuji", "app/[locale]/santong"];
 
 /** 세 디렉터리에서 시험 폴더 밖의 소스 파일을 모은다. */
 function drawModuleSources(): string[] {
@@ -447,7 +447,7 @@ const EXPORT_TABLE: readonly (readonly [string, readonly string[]])[] = [
   ["components/omikuji/OmikujiShareBox.tsx", ["OmikujiShareBoxProps", "OmikujiShareBox"]],
   ["components/omikuji/OmikujiResultNotFound.tsx", ["OmikujiResultNotFound"]],
   [
-    "app/[locale]/omikuji/result/[day]/[n]/page.tsx",
+    "app/[locale]/santong/result/[day]/[n]/page.tsx",
     ["dynamic", "OmikujiResultPageOutcome", "resolveOmikujiResultPage", "generateMetadata"],
   ],
 ];
@@ -464,7 +464,7 @@ describe("ADR-0042 6절 새 이름", () => {
   });
 
   it("결과 라우트의 not-found.tsx 는 NotFound 함수를 기본 export 로 낸다", () => {
-    const source = readFileSync(`${WEB_ROOT}app/[locale]/omikuji/result/[day]/[n]/not-found.tsx`, "utf8");
+    const source = readFileSync(`${WEB_ROOT}app/[locale]/santong/result/[day]/[n]/not-found.tsx`, "utf8");
     expect(source).toMatch(/^export default function NotFound\b/m);
   });
 });

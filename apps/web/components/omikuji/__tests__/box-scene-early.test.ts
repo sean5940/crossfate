@@ -13,7 +13,7 @@ import type { BoxSceneModule } from "../box-3d/scene";
 const load = vi.fn(() => Promise.resolve({} as BoxSceneModule));
 
 function stand(opts: { path?: string; reduced?: boolean; online?: boolean; webgl2?: boolean }): void {
-  window.history.replaceState(null, "", opts.path ?? "/omikuji");
+  window.history.replaceState(null, "", opts.path ?? "/santong");
   vi.stubGlobal("matchMedia", () => ({ matches: opts.reduced ?? false }));
   vi.spyOn(navigator, "onLine", "get").mockReturnValue(opts.online ?? true);
   env.webgl2 = opts.webgl2 ?? true;
@@ -28,7 +28,7 @@ afterEach(() => {
 });
 
 describe("장면 먼저 받기", () => {
-  it.each(["/omikuji", "/ko/omikuji", "/omikuji/"])("3D 를 쓸 수 있으면 %s 에서 장면 코드와 모델을 함께 받는다", (path) => {
+  it.each(["/santong", "/ko/santong", "/santong/"])("3D 를 쓸 수 있으면 %s 에서 장면 코드와 모델을 함께 받는다", (path) => {
     stand({ path });
     expect(startSceneEarly(load)).toBe(true);
     expect(load).toHaveBeenCalledTimes(1);
@@ -40,7 +40,7 @@ describe("장면 먼저 받기", () => {
     ["오프라인", { online: false }],
     ["WebGL2 없음", { webgl2: false }],
     ["첫 화면", { path: "/" }],
-    ["결과 화면", { path: "/omikuji/result/2026-12-24/1" }],
+    ["결과 화면", { path: "/santong/result/2026-12-24/1" }],
   ])("%s 이면 아무것도 받지 않는다", (_label, opts) => {
     stand(opts);
     expect(startSceneEarly(load)).toBe(false);

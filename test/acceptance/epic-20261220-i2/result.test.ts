@@ -63,7 +63,7 @@ afterAll(async () => {
 });
 
 function resultUrl(kstDay: string): string {
-  return `${web.baseUrl}/omikuji/result/${kstDay}/1`;
+  return `${web.baseUrl}/santong/result/${kstDay}/1`;
 }
 
 /** 열 등급 기록을 한 토큰으로 넣는다. */
@@ -104,7 +104,7 @@ it("TC-epic-20261220-i2-002 첫 화면 뽑기 입구와 새 결과 화면의 보
   try {
     const page = tab.page;
     expect(await visit(page, `${web.baseUrl}/ko`)).toBe(200);
-    const entry = page.locator('a[href$="/omikuji"]');
+    const entry = page.locator('a[href$="/santong"]');
     expect(await entry.count(), "뽑기 입구 링크").toBeGreaterThan(0);
     // 입구 글 자체는 첫 화면 재배치를 보는 TC-crossfate-s3-design-md-004 가 본다.
     expect((await entry.allInnerTexts()).some((text) => text.trim() !== ""), "글이 있는 뽑기 입구").toBe(true);
@@ -380,7 +380,7 @@ it("TC-epic-20261220-i2-017 없는 결과 주소를 열면 오류 상태가 그�
   const tab = await openTab(browser, web.baseUrl, { width: 375, token: newToken() });
   try {
     const page = tab.page;
-    await visit(page, `${web.baseUrl}/ko/omikuji`);
+    await visit(page, `${web.baseUrl}/ko/santong`);
     expect(await visible(page.locator(sel(I2_KEYS.remaining))), "오늘 남은 횟수").toBe(true);
     const remaining = await textOf(page.locator(sel(I2_KEYS.remaining)));
     expect(remaining).not.toBe("");
@@ -405,7 +405,7 @@ it("TC-epic-20261220-i2-017 없는 결과 주소를 열면 오류 상태가 그�
 
     expect(await tap(page.locator(sel(I2_KEYS.backToDraw))), "뽑기 화면으로 가기").toBe(true);
     const moved = await page
-      .waitForURL((url) => /^(\/ko)?\/omikuji\/?$/.test(url.pathname), { timeout: 15_000 })
+      .waitForURL((url) => /^(\/ko)?\/santong\/?$/.test(url.pathname), { timeout: 15_000 })
       .then(
         () => true,
         () => false,

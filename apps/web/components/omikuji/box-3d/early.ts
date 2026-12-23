@@ -21,7 +21,7 @@ export function preloadSantongModel(): void {
 export function startSceneEarly(load: () => Promise<BoxSceneModule> = loadBoxScene): boolean {
   if (typeof window === "undefined") return false;
   try {
-    if (!/(^|\/)omikuji\/?$/.test(window.location.pathname)) return false;
+    if (!/(^|\/)santong\/?$/.test(window.location.pathname)) return false;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.onLine === false || !canUseWebGL2()) return false;
     preloadSantongModel();
     // 실패는 슬롯이 같은 모듈을 다시 부를 때 처리한다.

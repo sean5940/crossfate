@@ -84,7 +84,7 @@ export async function dumpOmikujiDisclaimerBaseline(): Promise<Omit<OmikujiDiscl
   const route = routeOnce("기준 덤프 뽑기");
   cleanup();
 
-  const page = await import("@/app/[locale]/omikuji/result/[day]/[n]/page");
+  const page = await import("@/app/[locale]/santong/result/[day]/[n]/page");
   const resolved = await outcomeOfPage(() => page.resolveOmikujiResultPage({ day: route.day, n: String(route.n) }, pd(world, server.token())));
   expect(resolved.kind, "기준 덤프 결과 화면 진입점 호출").toBe("value");
   const value = resolved.kind === "value" ? resolved.value : null;

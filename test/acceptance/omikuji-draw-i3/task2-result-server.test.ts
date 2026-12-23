@@ -40,7 +40,7 @@ vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useRouter: () => ({ push: () => undefined, replace: () => undefined, refresh: () => undefined, prefetch: () => undefined }),
   useSearchParams: () => new URLSearchParams(),
-  usePathname: () => "/omikuji",
+  usePathname: () => "/santong",
 }));
 vi.mock("@/node_modules/next/server.js", async (importOriginal) => ({ ...(await importOriginal<object>()), connection: async () => undefined }));
 
@@ -62,7 +62,7 @@ afterEach(() => {
  * 던지면 단언 실패로 멈춘다. `kind` 를 단언하는 일은 부른 쪽이 한다.
  */
 async function resolveResult(world: OmikujiTestWorld, token: string | null, params: { day: string; n: string }, label: string) {
-  const page = await import("@/app/[locale]/omikuji/result/[day]/[n]/page");
+  const page = await import("@/app/[locale]/santong/result/[day]/[n]/page");
   const out = await outcomeOf(() => page.resolveOmikujiResultPage(params, pd(world, token)));
   expect(out.kind, `${label} 결과 화면 진입점 호출 결과`).toBe("value");
   return out.kind === "value" ? out.value : null;
@@ -105,14 +105,14 @@ function pathText(value: unknown): string {
   return typeof value === "string" ? pathOf(value) : "";
 }
 
-/** 뽑기 화면 기본 export(`/omikuji`)를 그려 「오늘 남은 뽑기」 줄의 글을 낸다. 시각은 `T0` 에 맞춘다. */
+/** 뽑기 화면 기본 export(`/santong`)를 그려 「오늘 남은 뽑기」 줄의 글을 낸다. 시각은 `T0` 에 맞춘다. */
 async function drawPageRemaining(world: OmikujiTestWorld, token: string, label: string): Promise<string> {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(T0));
   holder.world = world;
   holder.token = token;
   const html = await expectOk(async () => {
-    const page = (await import("@/app/[locale]/omikuji/page")) as { default: (props: { params: Promise<unknown> }) => Promise<ReactElement> };
+    const page = (await import("@/app/[locale]/santong/page")) as { default: (props: { params: Promise<unknown> }) => Promise<ReactElement> };
     const element = await page.default({ params: Promise.resolve({ locale: "ko" }) });
     const { I18nProvider } = await import("@/i18n/client");
     const { getMessages, pickClientMessages } = await import("@/i18n/messages");
@@ -271,7 +271,7 @@ async function callDefaultExport(world: OmikujiTestWorld, token: string, params:
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(T0));
   try {
-    const page = await import("@/app/[locale]/omikuji/result/[day]/[n]/page");
+    const page = await import("@/app/[locale]/santong/result/[day]/[n]/page");
     return await outcomeOf(() => page.default({ params: Promise.resolve(params) }));
   } finally {
     vi.useRealTimers();
@@ -352,7 +352,7 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i3-005 기록에 없는 뽑기의 결�
     const otherBrowser = await callDefaultExport(world, TOKEN_B, { locale: "ko", day: DAY0, n: "1" });
     const otherLocale = await callDefaultExport(world, TOKEN_A, { locale: "en", day: DAY0, n: "1" });
     expect([otherBrowser.kind, otherLocale.kind], "(바) 두 호출의 결과 종류").toEqual(["not_found", "not_found"]);
-    const notFound = await import("@/app/[locale]/omikuji/result/[day]/[n]/not-found");
+    const notFound = await import("@/app/[locale]/santong/result/[day]/[n]/not-found");
     const element = await expectOk(() => React.createElement(notFound.default), "(바) not-found 요소");
     const screen = renderHtml(element);
 

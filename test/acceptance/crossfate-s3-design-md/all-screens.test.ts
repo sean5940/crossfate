@@ -233,7 +233,7 @@ describe("공개 화면 전체", () => {
     for (const list of [selectors, modules, names]) expect(list.length).toBeGreaterThan(0);
 
     const tab = await openTab(web, seed, { viewport: PHONE });
-    for (const screen of screens.filter(({ path }) => path.startsWith("/ko/omikuji"))) {
+    for (const screen of screens.filter(({ path }) => path.startsWith("/ko/santong"))) {
       await showScreen(tab.page, web.baseUrl, screen, screen.name);
       const marked = await tab.page.evaluate(
         (list) => [...new Set(list.flatMap((selector) => [...document.querySelectorAll(selector)]))].length,

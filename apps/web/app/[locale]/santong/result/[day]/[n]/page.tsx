@@ -51,7 +51,7 @@ export async function resolveOmikujiResultPage(
     element: (
       <ScreenFrame
         locale="ko"
-        pathname={`/omikuji/result/${params.day}/${params.n}`}
+        pathname={`/santong/result/${params.day}/${params.n}`}
         open={openLocales({ ENABLED_LOCALES: process.env.ENABLED_LOCALES })}
         title={
           <OmikujiFrameTitle

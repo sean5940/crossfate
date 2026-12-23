@@ -100,16 +100,16 @@ describe("등록표 구성", () => {
     expect([...(findPublicPage("newyear_ddi:goat", { ENABLED_LOCALES: "ko" })?.paths ?? [])]).toEqual([["ko", "/newyear/ddi/goat"]]);
   });
 
-  it("뽑기 화면은 마지막 유형 바로 뒤 첫 띠 쪽 바로 앞에 한 건 있고 한국어 경로 /omikuji 하나만 둔다", () => {
+  it("뽑기 화면은 마지막 유형 바로 뒤 첫 띠 쪽 바로 앞에 한 건 있고 한국어 경로 /santong 하나만 둔다", () => {
     const pages = listPublicPages(KO_EN);
     const at = pages.findIndex((p) => p.kind === "omikuji");
     expect(pages[at - 1]?.kind).toBe("type");
     expect(pages[at + 1]?.kind).toBe("newyear_ddi");
-    expect(pages[at]).toEqual({ key: "omikuji", kind: "omikuji", slug: null, paths: new Map([["ko", "/omikuji"]]), lastModified: null });
+    expect(pages[at]).toEqual({ key: "omikuji", kind: "omikuji", slug: null, paths: new Map([["ko", "/santong"]]), lastModified: null });
   });
 
-  it("한국어만 켜도 뽑기 화면 경로는 /omikuji 로 남는다", () => {
-    expect([...(findPublicPage("omikuji", { ENABLED_LOCALES: "ko" })?.paths ?? [])]).toEqual([["ko", "/omikuji"]]);
+  it("한국어만 켜도 뽑기 화면 경로는 /santong 로 남는다", () => {
+    expect([...(findPublicPage("omikuji", { ENABLED_LOCALES: "ko" })?.paths ?? [])]).toEqual([["ko", "/santong"]]);
   });
 
   it("영어가 켜져 있어도 유형 목록은 한국어 경로 /type 하나만 둔다", () => {

@@ -18,8 +18,8 @@ export function hubCount(l: string): number {
   return l === "ko" ? 1 : 0;
 }
 
-/** 한국어 뽑기 화면(`/omikuji`)의 공개 주소다. 뽑기는 한국어에만 있다. */
-export const OMIKUJI_URL_KO = PROD_ORIGIN + pp("ko", "/omikuji");
+/** 한국어 뽑기 화면(`/santong`)의 공개 주소다. 뽑기는 한국어에만 있다. */
+export const OMIKUJI_URL_KO = PROD_ORIGIN + pp("ko", "/santong");
 
 /** 언어 l 의 뽑기 화면 수다. 한국어만 1이다. */
 export function omikujiCount(l: string): number {
@@ -64,7 +64,7 @@ export function expectedPublicUrls(
     if (hubCount(l) === 1) paths.push(pp(l, "/type"));
     const slugs = l === "ko" || l === "en" ? TYPE_SLUGS[l] : [];
     for (const slug of slugs) paths.push(pp(l, `/type/${slug}`));
-    if (omikujiCount(l) === 1) paths.push(pp(l, "/omikuji"));
+    if (omikujiCount(l) === 1) paths.push(pp(l, "/santong"));
     if (dateToolCount(l) > 0) for (const path of DATE_TOOL_PATHS) paths.push(pp(l, path));
     if (newyearDdiCount(l) > 0) for (const slug of NEWYEAR_DDI_SLUGS) paths.push(pp(l, `/newyear/ddi/${slug}`));
     for (const p of LEGAL_PATHS[l] ?? []) paths.push(pp(l, p));

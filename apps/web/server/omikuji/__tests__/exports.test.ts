@@ -156,8 +156,8 @@ const EXPORT_TABLE: readonly (readonly [string, readonly string[]])[] = [
 
 /** 기본 export 로 페이지를 내보내야 하는 라우트 파일 */
 const ROUTE_PAGES: readonly string[] = [
-  "app/[locale]/omikuji/page.tsx",
-  "app/[locale]/omikuji/result/[day]/[n]/page.tsx",
+  "app/[locale]/santong/page.tsx",
+  "app/[locale]/santong/result/[day]/[n]/page.tsx",
 ];
 
 function hasExportLine(source: string, name: string): boolean {

@@ -34,7 +34,7 @@ describe("LOCALE_ROUTE_TABLE", () => {
   });
 
   it("영어에 없는 화면은 뽑기·유형 목록·그룹이다", () => {
-    for (const path of ["/omikuji", "/omikuji/result/2026-12-23/1", "/omikuji/s/abc", "/type", "/group/abc", "/group/abc/join"]) {
+    for (const path of ["/santong", "/santong/result/2026-12-23/1", "/santong/s/abc", "/type", "/group/abc", "/group/abc/join"]) {
       expect(hasLocaleRoute("ko", path), path).toBe(true);
       expect(hasLocaleRoute("en", path), path).toBe(false);
     }
@@ -65,7 +65,7 @@ describe("languageAlternateHref", () => {
   });
 
   it("그 언어에 없는 화면은 첫 화면으로 보낸다", () => {
-    expect(languageAlternateHref("/omikuji", "ko", "en")).toBe("/en");
+    expect(languageAlternateHref("/santong", "ko", "en")).toBe("/en");
     expect(languageAlternateHref("/group/abc", "ko", "en")).toBe("/en");
     expect(languageAlternateHref("/birth", "ko", "ja")).toBe("/ja");
     // 유형 이름은 언어마다 달라 같은 경로를 짐작하면 404 로 간다.

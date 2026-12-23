@@ -268,16 +268,16 @@ describe("env: 순수 도우미", () => {
   });
 
   it("env: pathOf 는 퍼센트 인코딩을 풀고 끝 슬래시 하나만 떼며 뿌리는 그대로 둔다", () => {
-    expect(pathOf(`${PROD_ORIGIN}/omikuji/result/${DAY0}/3/?utm_source=x`)).toBe(resultPathOf(DAY0, 3));
+    expect(pathOf(`${PROD_ORIGIN}/santong/result/${DAY0}/3/?utm_source=x`)).toBe(resultPathOf(DAY0, 3));
     expect(pathOf(`${PROD_ORIGIN}/${encodeURIComponent("가")}/`)).toBe("/가");
     expect(pathOf(`${PROD_ORIGIN}/`)).toBe("/");
   });
 
   it("env: shareIdOf 는 공유 주소에서 12자 ID 를 내고 그 밖의 주소는 null 이다", () => {
-    expect(shareIdOf(`${PROD_ORIGIN}/omikuji/s/AbCdEf012345?${SHARE_QUERY}`)).toBe("AbCdEf012345");
-    expect(shareIdOf("/omikuji/s/AbCdEf012345")).toBe("AbCdEf012345");
-    expect(shareIdOf(`${PROD_ORIGIN}/omikuji/s/short`)).toBeNull();
-    expect(shareIdOf(`${PROD_ORIGIN}/omikuji/result/${DAY0}/1`)).toBeNull();
+    expect(shareIdOf(`${PROD_ORIGIN}/santong/s/AbCdEf012345?${SHARE_QUERY}`)).toBe("AbCdEf012345");
+    expect(shareIdOf("/santong/s/AbCdEf012345")).toBe("AbCdEf012345");
+    expect(shareIdOf(`${PROD_ORIGIN}/santong/s/short`)).toBeNull();
+    expect(shareIdOf(`${PROD_ORIGIN}/santong/result/${DAY0}/1`)).toBeNull();
   });
 
   it("env: norm 은 공백 연속을 하나로 접고 squash 는 공백을 모두 지우며 firstSentence 는 첫 마침표 물음표 느낌표까지를 포함해 자른다", () => {
@@ -362,14 +362,14 @@ describe("env: 던지는 호출 감싸기", () => {
     const { notFound, redirect } = await import("@/node_modules/next/navigation.js");
 
     const missing = await outcomeOf(() => notFound());
-    const moved = await outcomeOf(() => redirect("/omikuji"));
+    const moved = await outcomeOf(() => redirect("/santong"));
     const value = await outcomeOf(async () => 3);
     const other = await outcomeOf(() => {
       throw new Error("다른 오류");
     });
 
     expect(missing.kind).toBe("not_found");
-    expect(moved).toMatchObject({ kind: "redirect", to: "/omikuji" });
+    expect(moved).toMatchObject({ kind: "redirect", to: "/santong" });
     expect(value).toEqual({ kind: "value", value: 3 });
     expect(other.kind).toBe("error");
   });

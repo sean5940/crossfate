@@ -170,7 +170,7 @@ function expectBefore(run: Run, soft: SoftChecks, label: string, want: Want): vo
 function expectAtReplace(run: Run, soft: SoftChecks, label: string): void {
   soft.check(`${label} 이동 횟수와 주소`, () => {
     expect(replaceSpy.mock.calls.length, `${label} replaceSpy 호출 수`).toBe(1);
-    expect(String(replaceSpy.mock.calls[0]?.[0] ?? ""), `${label} 이동 주소`).toMatch(new RegExp(`/omikuji/result/${DAY0}/1$`));
+    expect(String(replaceSpy.mock.calls[0]?.[0] ?? ""), `${label} 이동 주소`).toMatch(new RegExp(`/santong/result/${DAY0}/1$`));
   });
   soft.check(`${label} 이동이 불린 순간의 값`, () => {
     expect(run.atReplace(), `${label} atReplace(이동이 불린 그 순간 남은 횟수 줄·들리는 재생·진동·발급 표시)`).toEqual({

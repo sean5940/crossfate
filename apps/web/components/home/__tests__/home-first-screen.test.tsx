@@ -132,7 +132,7 @@ describe("첫 화면", () => {
       "/system/numerology",
       "/system/thai",
       "/legal/terms",
-      ...(locale === "ko" ? ["/omikuji", "/type"] : []),
+      ...(locale === "ko" ? ["/santong", "/type"] : []),
     ];
     for (const target of targets) expect(hrefs, target).toContain(`${prefix}${target}`);
     expect(hrefs.filter((href) => href?.includes("/newyear"))).toHaveLength(1);

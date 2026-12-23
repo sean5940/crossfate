@@ -26,7 +26,7 @@ describe("languageLinksFor", () => {
         expect(languageLinksFor(ko)).toEqual([{ locale: "en", href: "/en", hreflang: null }]);
       }
     }
-    for (const path of ["/omikuji", "/ko/omikuji", "/ko/type", "/birth", "/ko/result/abc"]) {
+    for (const path of ["/santong", "/ko/santong", "/ko/type", "/birth", "/ko/result/abc"]) {
       expect(languageLinksFor(path), path).toEqual([{ locale: "en", href: "/en", hreflang: null }]);
     }
   });

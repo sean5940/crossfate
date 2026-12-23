@@ -57,7 +57,7 @@ vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useRouter: () => ({ push: () => undefined, replace: () => undefined, refresh: () => undefined, prefetch: () => undefined }),
   useSearchParams: () => new URLSearchParams(),
-  usePathname: () => "/omikuji",
+  usePathname: () => "/santong",
 }));
 vi.mock("@/node_modules/next/server.js", async (importOriginal) => ({ ...(await importOriginal<object>()), connection: async () => undefined }));
 
@@ -129,7 +129,7 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i4-001 결과 주소의 색인 지시 (
     const rowsBefore = (await world.store.listDrawRows()).length;
 
     // (1) 결과 라우트의 generateMetadata
-    const page = await import("@/app/[locale]/omikuji/result/[day]/[n]/page");
+    const page = await import("@/app/[locale]/santong/result/[day]/[n]/page");
     const meta = await expectOk(() => page.generateMetadata(), "(1) 결과 라우트 generateMetadata");
     const robots = (meta as { robots?: unknown } | undefined)?.robots;
     expect(typeof robots === "object" && robots !== null, "(1) robots 가 객체다").toBe(true);
@@ -142,7 +142,7 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i4-001 결과 주소의 색인 지시 (
     expectNotFoundWithRobots(await renderNotFound(world, TOKEN_A, missing, "(2) 진입점"), "(2) 진입점 not_found 요소");
     const outcome = await callResultDefault(world, TOKEN_A, { locale: "ko", ...missing }, T0);
     expect(outcome.kind, "(2) 기본 export 는 찾을 수 없음 오류를 던지고 리디렉트하지 않는다").toBe("not_found");
-    const notFound = await import("@/app/[locale]/omikuji/result/[day]/[n]/not-found");
+    const notFound = await import("@/app/[locale]/santong/result/[day]/[n]/not-found");
     const nfElement = await expectOk(() => React.createElement(notFound.default), "(2) not-found 요소");
     expectNotFoundWithRobots(renderHtml(nfElement), "(2) not-found.tsx");
 
@@ -150,14 +150,14 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i4-001 결과 주소의 색인 지시 (
     const sitemap = await import("@/app/sitemap");
     const entries = await expectOk(() => sitemap.default(), "(3) 사이트맵");
     const sitemapText = JSON.stringify((entries as Array<{ url?: unknown }>).map((entry) => entry.url));
-    expect(countOf(sitemapText, "/omikuji/result"), "(3) 사이트맵 주소에 나온 /omikuji/result 횟수").toBe(0);
+    expect(countOf(sitemapText, "/santong/result"), "(3) 사이트맵 주소에 나온 /santong/result 횟수").toBe(0);
     const llms = await import("@/app/llms.txt/route");
     const llmsText = await expectOk(async () => (await llms.GET()).text(), "(3) llms.txt");
-    expect(countOf(llmsText, "/omikuji/result"), "(3) llms.txt 본문에 나온 /omikuji/result 횟수").toBe(0);
+    expect(countOf(llmsText, "/santong/result"), "(3) llms.txt 본문에 나온 /santong/result 횟수").toBe(0);
 
     // (4) 기록이 있는 공유 ID 의 공유 페이지 generateMetadata
     holder.world = world;
-    const shared = await import("@/app/[locale]/omikuji/s/[shareId]/page");
+    const shared = await import("@/app/[locale]/santong/s/[shareId]/page");
     const sharedMeta = await expectOk(() => shared.generateMetadata({ params: Promise.resolve({ locale: "ko", shareId: ss }) }), "(4) 공유 페이지 generateMetadata");
     const sharedRobots = JSON.stringify((sharedMeta as { robots?: unknown } | undefined)?.robots ?? null);
     expect(countOf(sharedRobots, "noindex"), "(4) 공유 페이지 robots 의 noindex 횟수").toBe(0);

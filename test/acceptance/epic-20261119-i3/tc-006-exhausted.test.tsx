@@ -89,8 +89,8 @@ const LAST_COPY = "오늘 마지막 결과 다시 보기";
 /** 응답이 온 뒤 시계를 넉넉히 앞당기는 안전 여유다(독립 값). */
 const SETTLE = 5000;
 
-/** 소진 응답 본문의 `lastResultPath` 다(구현 문서 N절 확인 값: 접두 없는 `/omikuji/result/<날짜>/3`). */
-const LAST_PATH = "/omikuji/result/2026-12-01/3";
+/** 소진 응답 본문의 `lastResultPath` 다(구현 문서 N절 확인 값: 접두 없는 `/santong/result/<날짜>/3`). */
+const LAST_PATH = "/santong/result/2026-12-01/3";
 
 /** 소진 화면에서 사라져야 하는 컨트롤 넷이다. */
 const GONE_CONTROLS: ReadonlyArray<readonly [string, string]> = [
@@ -170,7 +170,7 @@ describe("TC-epic-20261119-i3-006 소진 응답", () => {
     expect(SETTLE, "머리: SETTLE").toBe(5000);
     expect(Number.isInteger(HOLD_ADVANCE_MS) && HOLD_ADVANCE_MS > 0, "머리: HOLD_ADVANCE_MS 는 양의 정수").toBe(true);
     expect(SOLD_COPY.length > 0 && LAST_COPY.length > 0, "머리: 문구 상수가 비어 있지 않다").toBe(true);
-    expect(LAST_PATH, "머리: 마지막 결과 주소 꼴").toMatch(/^\/omikuji\/result\/\d{4}-\d{2}-\d{2}\/3$/);
+    expect(LAST_PATH, "머리: 마지막 결과 주소 꼴").toMatch(/^\/santong\/result\/\d{4}-\d{2}-\d{2}\/3$/);
     await checkEffectDoubles();
 
     await runSteps(

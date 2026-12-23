@@ -36,7 +36,7 @@ function newStorage() {
   };
 }
 
-const read = () => ({ href: "https://crossfate.app/en/omikuji?share=omikuji", referrer: "" });
+const read = () => ({ href: "https://crossfate.app/en/santong?share=omikuji", referrer: "" });
 const SHARED = { entry: "share", lang: "en", page_type: "omikuji" };
 
 /** 문서를 새로 연 것처럼 모듈 변수까지 비운 비콘을 가져온다. */

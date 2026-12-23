@@ -1,5 +1,5 @@
 [
-  { "row": "E01", "href": "https://crossfate.app/ko/omikuji?share=omikuji", "referrer": "", "expected": { "entry": "share", "lang": "ko", "page_type": "omikuji" } },
+  { "row": "E01", "href": "https://crossfate.app/ko/santong?share=omikuji", "referrer": "", "expected": { "entry": "share", "lang": "ko", "page_type": "omikuji" } },
   { "row": "E02", "href": "https://crossfate.app/en/guides/x?share=result", "referrer": "https://www.google.com/", "expected": { "entry": "share", "lang": "en", "page_type": "guide" } },
   { "row": "E03", "href": "https://crossfate.app/ko", "referrer": "https://www.google.com/", "expected": { "entry": "search", "lang": "ko", "page_type": "home" } },
   { "row": "E04", "href": "https://crossfate.app/en/system/western", "referrer": "https://www.google.co.kr/", "expected": { "entry": "search", "lang": "en", "page_type": "system" } },

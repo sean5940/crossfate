@@ -24,7 +24,7 @@ afterEach(cleanup);
 
 const SPEC = {} as ShareImageSpec;
 const textsOf = (isSlip?: boolean) => {
-  const { container } = render(<OmikujiResultActions spec={SPEC} url="https://crossfate.example/omikuji/s/a" grade="kyo" isSlip={isSlip} />);
+  const { container } = render(<OmikujiResultActions spec={SPEC} url="https://crossfate.example/santong/s/a" grade="kyo" isSlip={isSlip} />);
   return [...container.querySelectorAll("p")].map((node) => node.textContent);
 };
 

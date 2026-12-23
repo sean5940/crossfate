@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * 공유 페이지 라우트(`/omikuji/s/<공유 ID>`)가 2판 쪽지를 그리고 문구를 찾지 못한 쪽지는 기록 없음과 같은 404 로 끝내는지 본다.
+ * 공유 페이지 라우트(`/santong/s/<공유 ID>`)가 2판 쪽지를 그리고 문구를 찾지 못한 쪽지는 기록 없음과 같은 404 로 끝내는지 본다.
  * 붓글씨 글꼴은 Next 빌드 때만 풀리므로 이름만 돌려주는 대역으로 바꾼다.
  */
 import { renderToStaticMarkup } from "react-dom/server";
@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SlipOutcomeV2 } from "@/server/omikuji/draw";
 import { createOmikujiTestWorld, omikujiPageDeps } from "@/test-support/omikuji";
 
-import { renderOmikujiSharedPage } from "../[locale]/omikuji/s/[shareId]/page";
+import { renderOmikujiSharedPage } from "../[locale]/santong/s/[shareId]/page";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/font/local", () => ({ default: () => ({ className: "brush" }) }));

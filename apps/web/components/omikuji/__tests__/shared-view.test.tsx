@@ -42,7 +42,7 @@ function keyed(container: HTMLElement, element: string): Element[] {
 
 describe("공유 페이지 본문", () => {
   it("공유 보기를 그리면 날짜 줄·단계 이름·시조 세 줄·풀이 첫 문장·뽑으러 가기 링크가 나온다", () => {
-    const { container } = render(<OmikujiShared view={VIEW} copy={OMIKUJI_SHARED_COPY_KO} drawHref="/omikuji" />);
+    const { container } = render(<OmikujiShared view={VIEW} copy={OMIKUJI_SHARED_COPY_KO} drawHref="/santong" />);
 
     const sharedDate = keyed(container, "shared_date");
     expect(sharedDate).toHaveLength(1);
@@ -55,7 +55,7 @@ describe("공유 페이지 본문", () => {
     expect(container.textContent).toContain(OMIKUJI_SHARED_COPY_KO.tryHint);
     const joinDraw = keyed(container, "join_draw");
     expect(joinDraw).toHaveLength(1);
-    expect(joinDraw[0]?.getAttribute("href")).toBe("/omikuji");
+    expect(joinDraw[0]?.getAttribute("href")).toBe("/santong");
     expect(joinDraw[0]?.textContent).toBe(OMIKUJI_SHARED_COPY_KO.tryButton);
   });
 });

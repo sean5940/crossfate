@@ -192,15 +192,15 @@ describe("뽑기 화면 상태", () => {
   });
 
   it("오늘 세 번을 다 썼으면 게이지와 두 버튼 없이 안내와 마지막 결과 링크만 둔다", async () => {
-    const { q } = await mount(0, "/omikuji/result/2026-12-21/3");
+    const { q } = await mount(0, "/santong/result/2026-12-21/3");
     expect(q(E("sold_out_message"))?.textContent).toBe(COPY.exhausted);
-    expect(q(E("last_result_link"))?.getAttribute("href")).toBe("/omikuji/result/2026-12-21/3");
+    expect(q(E("last_result_link"))?.getAttribute("href")).toBe("/santong/result/2026-12-21/3");
     for (const key of [E("gauge"), "ux.omikuji_draw.01.gauge", E("shake_start"), E("hold_draw"), "ux.omikuji_draw.01.alt_hint"]) expect(q(key), key).toBeNull();
   });
 
   it("상태마다 옛 판의 색 변수와 둥근 카드 클래스를 쓰지 않는다", async () => {
     for (const remaining of [3, 0]) {
-      const { container, unmount } = await mount(remaining, "/omikuji/result/2026-12-21/3");
+      const { container, unmount } = await mount(remaining, "/santong/result/2026-12-21/3");
       expect(container.innerHTML).not.toMatch(/--color-|rounded-(?:xl|2xl)|calm/);
       unmount();
     }

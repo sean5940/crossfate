@@ -51,7 +51,7 @@ describe("유입 판정", () => {
       "/ko/system/saju": "system",
       "/compare/a": "compare",
       "/en/type/x": "type",
-      "/ko/omikuji": "omikuji",
+      "/ko/santong": "omikuji",
       "/ko/result/a": "result",
       "/match/a": "result",
       "/ko/group/a": "result",
@@ -64,7 +64,7 @@ describe("유입 판정", () => {
 
   it("정하지 못한 칸은 키를 두지 않는다", () => {
     expect(entryViewParams({ href: `https://${HOST}/ja/privacy`, referrer: "" })).toStrictEqual({ entry: "direct" });
-    expect(entryViewParams({ href: `https://${HOST}/en/omikuji?share=omikuji`, referrer: "" })).toStrictEqual({
+    expect(entryViewParams({ href: `https://${HOST}/en/santong?share=omikuji`, referrer: "" })).toStrictEqual({
       entry: "share",
       lang: "en",
       page_type: "omikuji",

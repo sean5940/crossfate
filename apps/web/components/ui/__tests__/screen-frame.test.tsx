@@ -75,7 +75,7 @@ describe("ScreenFrame", () => {
     expect(open("ko", "/deleted").querySelector('[aria-current="page"]')).toBeNull();
     cleanup();
     // 같은 갈래의 아래 쪽은 고른 모양만 하고 「지금 쪽」이라고 읽지 않는다.
-    expect(open("ko", "/omikuji/result/2026-12-01/1").querySelector('[aria-current="page"]')).toBeNull();
+    expect(open("ko", "/santong/result/2026-12-01/1").querySelector('[aria-current="page"]')).toBeNull();
   });
 
   // 글자 뒤 바탕을 조상에서 찾는 대비 검사가 고른 항목의 바탕을 볼 수 있어야 한다.
@@ -98,7 +98,7 @@ describe("ScreenFrame", () => {
   it("영어 내비에는 한국어에만 있는 화면이 없다", () => {
     const hrefs = [...open("en", "/en").querySelectorAll("nav[data-frame-chrome] a")].map((a) => a.getAttribute("href"));
     expect(hrefs).toContain("/en/birth");
-    expect(hrefs.filter((href) => /omikuji|type/.test(href ?? ""))).toEqual([]);
+    expect(hrefs.filter((href) => /santong|type/.test(href ?? ""))).toEqual([]);
   });
 
   it("두 언어의 문구 키가 같다", () => {

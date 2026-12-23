@@ -59,7 +59,7 @@ describe("env: 이벤트가 나가는 길", () => {
 describe("TC-local-expressions-014 동의 상태와 언어 이벤트", () => {
   for (const [label, url, meta] of [
     ["자동 판정 조각", "/en#cf-lr=en.ja", undefined],
-    ["바꿈 meta", "/ko/omikuji", "switch.en.ko"],
+    ["바꿈 meta", "/ko/santong", "switch.en.ko"],
   ] as const) {
     it(`TC-local-expressions-014 거절한 화면의 ${label} 신호는 지워지고 나중에 동의해도 보내지 않는다`, async () => {
       const page = await openPage({ url, consent: "denied", meta });
@@ -73,7 +73,7 @@ describe("TC-local-expressions-014 동의 상태와 언어 이벤트", () => {
   }
 
   for (const [label, url, meta, event] of [
-    ["무시 meta", "/omikuji", "ignored.en.ko", { name: "locale_pref_ignored", params: { pref: "en", served: "ko" } }],
+    ["무시 meta", "/santong", "ignored.en.ko", { name: "locale_pref_ignored", params: { pref: "en", served: "ko" } }],
     ["자동 판정 조각", "/en#cf-lr=en.ja", undefined, { name: "locale_auto_route", params: { locale: "en", browser_lang: "ja" } }],
   ] as const) {
     it(`TC-local-expressions-014 고르기 전 화면의 ${label} 신호는 배너에서 허용을 누를 때 한 건만 나간다`, async () => {

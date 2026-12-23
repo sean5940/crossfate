@@ -63,12 +63,12 @@ const KINDS = [
 describe("TC-local-expressions-013 문서 요청이 아닌 요청", () => {
   it("TC-local-expressions-013 언어 경로의 미리 받기·화면 안 이동·사전 렌더 요청은 쿠키와 신호가 없고 문서 요청만 둘을 싣는다", async () => {
     const cookie = "cf_locale=en";
-    const visited = await localeRouteResponseForTest({ url: "/ko/omikuji", cookie });
+    const visited = await localeRouteResponseForTest({ url: "/ko/santong", cookie });
     expect(setCookiesOf(visited, "cf_locale").map(({ value }) => value), "문서 요청이 쓴 쿠키").toEqual(["ko"]);
     expect(signalMetas(await visited.text()), "문서 요청의 신호").toEqual(["switch.en.ko"]);
 
     for (const [kind, headers] of KINDS) {
-      for (const url of ["/ko", "/ko/omikuji"]) {
+      for (const url of ["/ko", "/ko/santong"]) {
         const responses = await openLikeRouter(url, cookie, headers);
         expect(responses.at(-1)?.status, `${kind} ${url}: 마지막 상태 코드`).toBe(200);
         for (const response of responses) {

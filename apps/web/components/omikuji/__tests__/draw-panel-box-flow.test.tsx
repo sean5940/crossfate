@@ -32,7 +32,7 @@ import { uxKeyE20261119I2 } from "../ux-key";
 
 vi.setConfig({ testTimeout: 60_000 });
 
-const RESULT_PATH = "/omikuji/result/2026-12-21/1";
+const RESULT_PATH = "/santong/result/2026-12-21/1";
 const STICK_KEY = "ux.epic_20261220.01.stick_number";
 
 function stubFetch() {

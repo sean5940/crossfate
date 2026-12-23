@@ -80,7 +80,7 @@ export function drawStates(baseUrl: string, dataDir: string, seed: Seed): DrawSt
       token: newToken(),
       enter: async (page) => {
         const held = await holdDraws(page);
-        if (!(await open(page, "/ko/omikuji")) || !(await holdDraw(page))) return false;
+        if (!(await open(page, "/ko/santong")) || !(await holdDraw(page))) return false;
         for (let i = 0; i < 50 && held() === 0; i += 1) await page.waitForTimeout(200);
         return held() === 1 && (await visible(page.locator(sel(I2_KEYS.waitingMessage)), 20_000));
       },
@@ -92,7 +92,7 @@ export function drawStates(baseUrl: string, dataDir: string, seed: Seed): DrawSt
       token: newToken(),
       enter: async (page) => {
         await failDraws(page);
-        return (await open(page, "/ko/omikuji")) && (await holdDraw(page));
+        return (await open(page, "/ko/santong")) && (await holdDraw(page));
       },
       controls: [{ name: "다시 시도", selector: sel(RETRY), filled: true }],
     },
@@ -101,7 +101,7 @@ export function drawStates(baseUrl: string, dataDir: string, seed: Seed): DrawSt
       token: soldOut,
       enter: (page) => {
         drawnToday(soldOut, 3);
-        return open(page, "/ko/omikuji");
+        return open(page, "/ko/santong");
       },
       controls: [{ name: "오늘 마지막 결과 다시 보기", selector: sel(KEYS.lastResultLink), filled: true }],
     },
@@ -133,7 +133,7 @@ export function drawStates(baseUrl: string, dataDir: string, seed: Seed): DrawSt
     {
       name: "결과 열기 실패",
       token: newToken(),
-      enter: (page) => open(page, `/ko/omikuji/result/${kstDaysAgo(20)}/1`),
+      enter: (page) => open(page, `/ko/santong/result/${kstDaysAgo(20)}/1`),
       controls: [
         { name: "다시 열기", selector: sel(I2_KEYS.openRetry), filled: true },
         { name: "뽑기 화면으로 가기", selector: sel(I2_KEYS.backToDraw), filled: false },
@@ -142,7 +142,7 @@ export function drawStates(baseUrl: string, dataDir: string, seed: Seed): DrawSt
     {
       name: "없는 공유",
       token: newToken(),
-      enter: (page) => open(page, "/ko/omikuji/s/S3NoSuchShr1"),
+      enter: (page) => open(page, "/ko/santong/s/S3NoSuchShr1"),
       controls: [{ name: GO_TEXT, selector: sel(SHARED_NOT_FOUND) }],
     },
   ];

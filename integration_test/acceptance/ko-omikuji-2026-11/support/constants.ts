@@ -22,7 +22,7 @@ export const LEAD_TEXT = "생년월일 없이, 폰을 흔들어 하루 세 번 �
 export const LINK_TEXT = "흔들어 뽑는 오늘의 운세도 하루 세 번 무료예요";
 
 /** 경로다. */
-export const OMIKUJI = "/omikuji";
+export const OMIKUJI = "/santong";
 export const BIRTH = "/birth";
 
 /** GA4 대역 측정 ID 다. 환경 변수에 넣지 않고 대역 인자로만 쓴다. */

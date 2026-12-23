@@ -202,7 +202,7 @@ describe("TC-epic-20261119-i2-003 뽑기 이벤트", () => {
           const target = await drawWatched(ga4, "(나)", {
             via: "shake",
             remaining: 2,
-            lastResultPath: `/omikuji/result/${DAY0}/1`,
+            lastResultPath: `/santong/result/${DAY0}/1`,
             shakeTotal: 2 * SHAKE_TARGET_BASE,
           });
           await renderResult(world, server.token(), target);

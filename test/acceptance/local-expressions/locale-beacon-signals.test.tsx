@@ -52,7 +52,7 @@ describe("TC-local-expressions-009 자동 판정 신호", () => {
 
 describe("TC-local-expressions-010 바꿈 신호", () => {
   it("TC-local-expressions-010 meta switch.en.ko 가 locale_switch 한 건이 되고 meta 가 지워지며 다른 언어 이벤트는 없다", async () => {
-    const page = await openPage({ url: "/ko/omikuji", consent: "granted", meta: "switch.en.ko" });
+    const page = await openPage({ url: "/ko/santong", consent: "granted", meta: "switch.en.ko" });
     await page.redraw();
     expect(localeEvents(page), "나간 언어 이벤트").toEqual([{ name: "locale_switch", params: { from: "en", to: "ko" } }]);
     expect(signalMetaCount(), "그린 뒤 신호 meta 수").toBe(0);
@@ -61,7 +61,7 @@ describe("TC-local-expressions-010 바꿈 신호", () => {
 
 describe("TC-local-expressions-011 무시 신호", () => {
   it("TC-local-expressions-011 meta ignored.en.ko 가 locale_pref_ignored 한 건이 되고 meta 가 지워지며 다른 언어 이벤트는 없다", async () => {
-    const page = await openPage({ url: "/omikuji", consent: "granted", meta: "ignored.en.ko" });
+    const page = await openPage({ url: "/santong", consent: "granted", meta: "ignored.en.ko" });
     await page.redraw();
     expect(localeEvents(page), "나간 언어 이벤트").toEqual([{ name: "locale_pref_ignored", params: { pref: "en", served: "ko" } }]);
     expect(signalMetaCount(), "그린 뒤 신호 meta 수").toBe(0);

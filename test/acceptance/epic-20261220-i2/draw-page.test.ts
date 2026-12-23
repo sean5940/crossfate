@@ -77,13 +77,13 @@ function seedExhausted(): string {
 
 it("TC-epic-20261220-i2-001 뽑기 화면이 두 주소에서 200 으로 열리고 모든 상태의 보이는 글·제목·설명에 숨길 낱말이 0개다", async () => {
   for (const width of [1280, 375] as const) {
-    for (const path of ["/omikuji", "/ko/omikuji"]) {
+    for (const path of ["/santong", "/ko/santong"]) {
       const where = `${path} 폭 ${width}`;
       const tab = await openTab(browser, web.baseUrl, { width });
       try {
         const page = tab.page;
         expect(await visit(page, `${web.baseUrl}${path}`), where).toBe(200);
-        expect(["/omikuji", "/ko/omikuji"], where).toContain(new URL(page.url()).pathname);
+        expect(["/santong", "/ko/santong"], where).toContain(new URL(page.url()).pathname);
         expect(await visible(page.locator(sel(I2_KEYS.pageTitle))), `${where} 제목`).toBe(true);
         expect(await textOf(page.locator(sel(I2_KEYS.pageTitle))), where).toBe(PAGE_TITLE);
         const title = await page.title();
@@ -140,7 +140,7 @@ it("TC-epic-20261220-i2-001 뽑기 화면이 두 주소에서 200 으로 열리�
     try {
       const page = tab.page;
       await state.before?.(page);
-      expect(await visit(page, `${web.baseUrl}/ko/omikuji`), state.name).toBe(200);
+      expect(await visit(page, `${web.baseUrl}/ko/santong`), state.name).toBe(200);
       if (state.act !== undefined) expect(await state.act(page), `${state.name} 동작`).toBe(true);
       expect(await visible(page.locator(sel(state.key)), 20_000), `${state.name} 상태 요소`).toBe(true);
       expect(termsIn(await collectText(page), HIDDEN_TERMS), state.name).toEqual([]);
@@ -155,7 +155,7 @@ it("TC-epic-20261220-i2-006 실제 뽑기의 결과 화면이 2판으로 그려�
   const tab = await openTab(browser, web.baseUrl, { width: 1280 });
   try {
     const page = tab.page;
-    await visit(page, `${web.baseUrl}/ko/omikuji`);
+    await visit(page, `${web.baseUrl}/ko/santong`);
     expect(await answerConsent(page, "accept"), "동의 띠").toBe(true);
 
     const answered = page

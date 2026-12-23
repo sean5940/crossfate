@@ -31,7 +31,7 @@ function writeJson(dataDir: string, name: string, value: unknown): void {
 }
 
 export function resultPathOf(row: SlipRow): string {
-  return `/ko/omikuji/result/${row.kstDay}/${row.drawIndex}`;
+  return `/ko/santong/result/${row.kstDay}/${row.drawIndex}`;
 }
 
 export function seedRecords(dataDir: string): Seed {

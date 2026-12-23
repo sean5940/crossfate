@@ -8,7 +8,7 @@
  * 사용법: `node apps/web/scripts/qa/save-gap-check.ts [--base http://localhost:3000] [--seed <JSON 경로>]`
  * 폭마다 `width=<n> gap=<px> overflow=<true|false>` 한 줄을 낸다. 위반이 있으면 종료 코드 1, 측정을 시작하지 못하면 2 다.
  *
- * 결과 화면에 닿는 길: 시드 JSON 에 `omikujiResultPath`(예: `/ko/omikuji/result/2026-11-21/1`)가 있으면 그 주소를 연다.
+ * 결과 화면에 닿는 길: 시드 JSON 에 `omikujiResultPath`(예: `/ko/santong/result/2026-11-21/1`)가 있으면 그 주소를 연다.
  * 그 화면이 뽑기 쿠키를 요구하면 같은 JSON 의 `drawCookie`(`Cookie` 헤더 값)를 함께 넘긴다.
  * 시드가 없으면 개발 서버의 뽑기 주소(`POST /api/omikuji/draws`)로 새 브라우저가 직접 한 번 뽑아 그 결과 주소를 연다.
  * 하루 세 번을 다 썼다면 마지막 결과 주소(`lastResultPath`)를 연다.
@@ -196,7 +196,7 @@ export async function main(
       let resultPath = seed.omikujiResultPath;
       if (resultPath === undefined) {
         // 결과 화면을 열려면 뽑기 쿠키가 필요하다. 같은 출처에서 한 번 뽑아 받는다.
-        await page.goto(new URL("/ko/omikuji", baseUrl).href, { waitUntil: "load", timeout: SAVE_GAP_GOTO_MS });
+        await page.goto(new URL("/ko/santong", baseUrl).href, { waitUntil: "load", timeout: SAVE_GAP_GOTO_MS });
         const requestKey = (deps.newRequestKey ?? (() => `save-gap-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`))();
         const drawn = await page.evaluate(drawInBrowser, requestKey);
         if (drawn === null) throw new AuditSetupError("뽑기 주소가 결과 주소를 돌려주지 않았다");

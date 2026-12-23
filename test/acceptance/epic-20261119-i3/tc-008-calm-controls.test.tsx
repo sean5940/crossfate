@@ -18,7 +18,7 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { renderOmikujiSharedPage } from "@/app/[locale]/omikuji/s/[shareId]/page";
+import { renderOmikujiSharedPage } from "@/app/[locale]/santong/s/[shareId]/page";
 import { HOLD_ADVANCE_MS, omikujiNotFoundElement } from "@/test-support/omikuji";
 
 import { DAY0, T0, T1 } from "../epic-20261119/support/constants";
@@ -101,7 +101,7 @@ const COPY_TEXT = "링크 복사";
 const REDRAW_RE = /^다시 뽑기\(오늘 [0-9]번 남음\)$/;
 const GO_TEXT = "오늘의 운세 뽑으러 가기";
 const JOIN_TEXT = "나도 뽑아 보기";
-const LAST_PATH = "/omikuji/result/2026-12-01/3";
+const LAST_PATH = "/santong/result/2026-12-01/3";
 
 /** 범위는 렌더한 것 안의 `main` 이고 없으면 렌더 컨테이너다. */
 function scopeOf(container: HTMLElement): ParentNode {

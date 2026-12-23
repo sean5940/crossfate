@@ -43,8 +43,8 @@ describe("llms.txt 본문", () => {
 
   it("뽑기 화면 링크는 어느 절에도 싣지 않는다", () => {
     const text = buildLlmsTxt();
-    expect(text).not.toContain(`](${ORIGIN}/omikuji`);
-    expect(text).not.toContain("/omikuji");
+    expect(text).not.toContain(`](${ORIGIN}/santong`);
+    expect(text).not.toContain("/santong");
   });
 
   it("한국어 절에는 유형 목록 링크가 없고 유형 32개 링크는 남는다", () => {

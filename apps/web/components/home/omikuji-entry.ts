@@ -33,7 +33,7 @@ export const HOME_OMIKUJI_ENTRY_COPY_KO: HomeOmikujiEntryCopy = screenMessages({
   link: koEntry.homeOmikujiEntry.link,
 });
 
-/** 입구가 가리킬 주소. 한국어면 `omikujiPath()`(`/omikuji`), 그 밖의 언어면 null 이다. */
+/** 입구가 가리킬 주소. 한국어면 `omikujiPath()`(`/santong`), 그 밖의 언어면 null 이다. */
 export function homeOmikujiEntryHref(locale: AppLocale): string | null {
   return (HOME_OMIKUJI_ENTRY_LOCALES as readonly string[]).includes(locale) ? omikujiPath() : null;
 }

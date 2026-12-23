@@ -16,7 +16,7 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { renderOmikujiSharedPage } from "@/app/[locale]/omikuji/s/[shareId]/page";
+import { renderOmikujiSharedPage } from "@/app/[locale]/santong/s/[shareId]/page";
 
 import { DAY0, T0 } from "../epic-20261119/support/constants";
 import {

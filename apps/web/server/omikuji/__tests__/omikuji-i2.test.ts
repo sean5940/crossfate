@@ -60,10 +60,10 @@ describe("공유 ID", () => {
 
 describe("공유 주소와 날짜 줄", () => {
   it("공유 주소는 공유 페이지 경로에 유입 표시를 붙이고 뽑기 토큰·ID 를 싣지 않는다", () => {
-    expect(omikujiSharePath("k7Qm2xPa9cZZ")).toBe("/omikuji/s/k7Qm2xPa9cZZ");
+    expect(omikujiSharePath("k7Qm2xPa9cZZ")).toBe("/santong/s/k7Qm2xPa9cZZ");
     expect(OMIKUJI_SHARE_QUERY).toBe("utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i3");
     expect(omikujiShareUrl("https://x.example", "k7Qm2xPa9cZZ")).toBe(
-      "https://x.example/omikuji/s/k7Qm2xPa9cZZ?utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i3",
+      "https://x.example/santong/s/k7Qm2xPa9cZZ?utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i3",
     );
   });
 

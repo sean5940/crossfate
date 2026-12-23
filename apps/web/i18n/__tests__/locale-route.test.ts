@@ -83,13 +83,13 @@ describe("classifyRequest", () => {
 describe("resolveLocaleRoute", () => {
   it("resolveLocaleRoute writes no cookie and no signal for rsc and prefetch requests", () => {
     const cookieHeader = "cf_locale=en";
-    expect(decide("/ko/omikuji", { cookieHeader })).toEqual({
+    expect(decide("/ko/santong", { cookieHeader })).toEqual({
       kind: "pass",
       setCookie: "cf_locale=ko; Path=/; Max-Age=31536000; SameSite=Lax; Secure",
       signal: { kind: "switch", from: "en", to: "ko" },
     });
     for (const requestKind of ["rsc", "prefetch"] as const) {
-      expect(decide("/ko/omikuji", { cookieHeader, requestKind }), requestKind).toEqual({
+      expect(decide("/ko/santong", { cookieHeader, requestKind }), requestKind).toEqual({
         kind: "pass",
         setCookie: null,
         signal: null,
@@ -122,7 +122,7 @@ describe("resolveLocaleRoute", () => {
       expect(decide(path, { cookieHeader: "cf_locale=en", requestKind: "rsc" }).kind, path).toBe("pass");
     }
     expect(decide("/manses", { cookieHeader: "cf_locale=en" })).toMatchObject({ location: "/en/manses" });
-    expect(decide("/omikuji", { acceptLanguage: "en-US" })).toMatchObject({ location: "/en/omikuji" });
+    expect(decide("/santong", { acceptLanguage: "en-US" })).toMatchObject({ location: "/en/santong" });
   });
 
   it("뿌리 밖 주소는 고른 언어를 따르고 정적 주소와 api 는 쿠키가 있어도 이동하지 않는다", () => {
@@ -135,7 +135,7 @@ describe("resolveLocaleRoute", () => {
   });
 
   it("닫힌 언어 주소는 이동하지 않고 쿠키를 건드리지 않는다", () => {
-    for (const path of ["/ja", "/ja/omikuji", "/zh-hans/birth"]) {
+    for (const path of ["/ja", "/ja/santong", "/zh-hans/birth"]) {
       expect(decide(path, { cookieHeader: "cf_locale=en", acceptLanguage: "en" }), path).toEqual({
         kind: "pass",
         setCookie: null,

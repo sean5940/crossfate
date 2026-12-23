@@ -60,7 +60,7 @@ function assertBaselineHead(): void {
 }
 
 describe("TC-ko-omikuji-2026-11-002 기준과 같은 첫 화면", () => {
-  it("TC-ko-omikuji-2026-11-002 입구를 단 한국어 첫 화면의 기능 줄 셋은 변경 전 기준과 순서·링크 대상이 같고 기준에 있던 링크 대상이 하나도 없어지지 않으며 신년 운세 입구 /newyear 와 뽑기 입구 /omikuji 가 있다", async () => {
+  it("TC-ko-omikuji-2026-11-002 입구를 단 한국어 첫 화면의 기능 줄 셋은 변경 전 기준과 순서·링크 대상이 같고 기준에 있던 링크 대상이 하나도 없어지지 않으며 신년 운세 입구 /newyear 와 뽑기 입구 /santong 가 있다", async () => {
     assertBaselineHead();
     const now = await dumpHomeBaseline("ko");
     const base = readHomeBaseline().locales.ko;

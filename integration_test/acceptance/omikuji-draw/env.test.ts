@@ -252,7 +252,7 @@ describe("env: 요청·쿠키·시각 도우미", () => {
   });
 
   it("env: pathOf 는 퍼센트 인코딩을 풀고 끝 슬래시 하나만 떼며 뿌리는 그대로 둔다", () => {
-    expect(pathOf(`${PROD_ORIGIN}/omikuji/result/${DAY0}/3/?utm_source=x`)).toBe(resultPathOf(DAY0, 3));
+    expect(pathOf(`${PROD_ORIGIN}/santong/result/${DAY0}/3/?utm_source=x`)).toBe(resultPathOf(DAY0, 3));
     expect(pathOf(`${PROD_ORIGIN}/${encodeURIComponent("가")}/`)).toBe("/가");
     expect(pathOf(`${PROD_ORIGIN}/`)).toBe("/");
   });

@@ -19,7 +19,7 @@ const loadingByHold = () => run(fresh(), [{ type: "hold_progress", gauge: 100 }]
 
 describe("initialDrawPageState", () => {
   it("남은 횟수 0 으로 열면 exhausted 이고 1 이면 idle 이다", () => {
-    expect([initialDrawPageState(0, "/omikuji/result/2026-12-01/3").phase, initialDrawPageState(1, null).phase]).toEqual(["exhausted", "idle"]);
+    expect([initialDrawPageState(0, "/santong/result/2026-12-01/3").phase, initialDrawPageState(1, null).phase]).toEqual(["exhausted", "idle"]);
   });
 });
 
@@ -87,8 +87,8 @@ describe("drawPageReducer", () => {
   });
 
   it("소진 응답은 남은 0 과 마지막 결과 경로로 exhausted 가 된다", () => {
-    const state = run(loadingByHold(), [{ type: "exhausted", lastResultPath: "/omikuji/result/2026-12-01/3" }]);
+    const state = run(loadingByHold(), [{ type: "exhausted", lastResultPath: "/santong/result/2026-12-01/3" }]);
 
-    expect([state.phase, state.remaining, state.lastResultPath]).toEqual(["exhausted", 0, "/omikuji/result/2026-12-01/3"]);
+    expect([state.phase, state.remaining, state.lastResultPath]).toEqual(["exhausted", 0, "/santong/result/2026-12-01/3"]);
   });
 });

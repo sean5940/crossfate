@@ -24,9 +24,9 @@ vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const COMPONENT_DIR = join(REPO_ROOT, "apps/web/components/omikuji");
-const ROUTE_DRAW = join(REPO_ROOT, "apps/web/app/[locale]/omikuji/page.tsx");
-const ROUTE_RESULT = join(REPO_ROOT, "apps/web/app/[locale]/omikuji/result/[day]/[n]/page.tsx");
-const ROUTE_SHARE = join(REPO_ROOT, "apps/web/app/[locale]/omikuji/s/[shareId]/page.tsx");
+const ROUTE_DRAW = join(REPO_ROOT, "apps/web/app/[locale]/santong/page.tsx");
+const ROUTE_RESULT = join(REPO_ROOT, "apps/web/app/[locale]/santong/result/[day]/[n]/page.tsx");
+const ROUTE_SHARE = join(REPO_ROOT, "apps/web/app/[locale]/santong/s/[shareId]/page.tsx");
 const ROUTES = [ROUTE_DRAW, ROUTE_RESULT, ROUTE_SHARE];
 
 const FIXED_WIDTH = /\bw-\[[0-9.]+px\]|\bmin-w-\[[0-9.]+px\]|\bmax-w-\[[0-9.]+px\]/;

@@ -155,7 +155,7 @@ describe("TC-omikuji-draw-i5-006 omikuji_draw", () => {
     cleanup();
 
     // (나) 같은 날 꾹 눌러서 둘째 뽑기
-    const target2 = await drawViaPanel({ via: "hold", remaining: 2, lastResultPath: `/omikuji/result/${DAY0}/1` });
+    const target2 = await drawViaPanel({ via: "hold", remaining: 2, lastResultPath: `/santong/result/${DAY0}/1` });
     await renderResult(world, server.token(), target2);
     await flushMount();
     const g2 = await gradeOf(world, server.token(),DAY0, 2);

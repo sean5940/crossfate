@@ -64,21 +64,21 @@ describe("TC-local-expressions-003 언어 경로 문서 요청", () => {
     // 만료를 미루려고 같은 값을 다시 쓰는 것은 된다.
     expect(enBirth.cookies.filter(({ value }) => value !== "en"), "/en/birth 가 쓴 다른 언어").toEqual([]);
 
-    const koOmikuji = await open("/ko/omikuji");
-    expect(koOmikuji.cookies, "/ko/omikuji 가 쓴 쿠키 수").toHaveLength(1);
-    expect(koOmikuji.cookies[0], "/ko/omikuji 가 쓴 쿠키").toMatchObject({
+    const koOmikuji = await open("/ko/santong");
+    expect(koOmikuji.cookies, "/ko/santong 가 쓴 쿠키 수").toHaveLength(1);
+    expect(koOmikuji.cookies[0], "/ko/santong 가 쓴 쿠키").toMatchObject({
       value: "ko",
       attributes: { "max-age": "31536000", path: "/" },
     });
-    expect(jar.header(), "/ko/omikuji 뒤의 쿠키 통").toBe("cf_locale=ko");
-    expect(koOmikuji.metas, "/ko/omikuji 의 신호").toEqual(["switch.en.ko"]);
+    expect(jar.header(), "/ko/santong 뒤의 쿠키 통").toBe("cf_locale=ko");
+    expect(koOmikuji.metas, "/ko/santong 의 신호").toEqual(["switch.en.ko"]);
     expect(parseLocaleSignal({ meta: koOmikuji.metas[0] }), "meta 에서 읽은 신호").toEqual({ kind: "switch", from: "en", to: "ko" });
 
     const koBirth = await open("/ko/birth");
-    const jaOmikuji = await open("/ja/omikuji");
-    expect(jaOmikuji.cookies, "/ja/omikuji 가 쓴 쿠키").toEqual([]);
-    expect(jaOmikuji.response.status, "/ja/omikuji 의 상태 코드").toBe(BASELINE["/ja/omikuji"].status);
-    expect(jar.get("cf_locale"), "/ja/omikuji 뒤의 쿠키").toBe("ko");
+    const jaOmikuji = await open("/ja/santong");
+    expect(jaOmikuji.cookies, "/ja/santong 가 쓴 쿠키").toEqual([]);
+    expect(jaOmikuji.response.status, "/ja/santong 의 상태 코드").toBe(BASELINE["/ja/santong"].status);
+    expect(jar.get("cf_locale"), "/ja/santong 뒤의 쿠키").toBe("ko");
     // 오류 화면에는 신호가 없는 것이 당연하다. 아래의 「신호 없음」 은 열린 화면에서만 뜻이 있다.
     expect([enHome, enBirth, koOmikuji, koBirth].map(({ response }) => response.status), "언어 경로의 상태 코드").toEqual([200, 200, 200, 200]);
     expect([root, enHome, enBirth, koBirth, jaOmikuji].flatMap(({ metas }) => metas), "나머지 요청의 신호").toEqual([]);
@@ -94,11 +94,11 @@ describe("TC-local-expressions-003 언어 경로 문서 요청", () => {
 
 describe("TC-local-expressions-004 언어 경로의 고정과 대체 언어 링크", () => {
   const URLS = [
-    "/ko", "/en", "/ko/omikuji", "/ko/guides", "/en/guides", "/ko/type", "/en/legal/terms",
+    "/ko", "/en", "/ko/santong", "/ko/guides", "/en/guides", "/ko/type", "/en/legal/terms",
     "/ko/system/western", "/en/system/western", "/ko/system/saju", "/en/system/saju", "/ko/legal/terms",
   ];
   /** 영어판이 없는 화면이다. 이 에픽 전에도 en 링크를 싣지 않으므로 en 링크는 보지 않는다. */
-  const KO_ONLY = ["/ko/omikuji", "/ko/type"];
+  const KO_ONLY = ["/ko/santong", "/ko/type"];
   const COOKIES = ["cf_locale=ko", "cf_locale=en", null];
   const ACCEPT_LANGUAGES = ["ko", "en", "ja"];
   const CLOSED = ["ja", "zh-hant", "th", "vi"];
@@ -128,7 +128,7 @@ describe("TC-local-expressions-004 언어 경로의 고정과 대체 언어 링�
     }
     expect(responses, "응답 수").toBe(108);
 
-    for (const url of ["/ja", "/ja/omikuji"] as const) {
+    for (const url of ["/ja", "/ja/santong"] as const) {
       const response = await localeRouteResponseForTest({ url, acceptLanguage: "ja" });
       expect(response.status, `${url} 상태 코드`).toBe(BASELINE[url].status);
     }

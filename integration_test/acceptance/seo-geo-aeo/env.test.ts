@@ -92,8 +92,8 @@ describe("env: 공개 경로 도우미", () => {
 
   it("env: 뽑기 화면 주소는 한국어 기대 주소에 한 건이고 영어 기대 주소에는 없다", () => {
     expect(expectedPublicUrls(["ko"], []).filter((u) => u === OMIKUJI_URL_KO)).toHaveLength(1);
-    expect(expectedPublicUrls(["en"], []).filter((u) => u.endsWith("/omikuji"))).toEqual([]);
-    expect(OMIKUJI_URL_KO).toBe(`${PROD_ORIGIN}/omikuji`);
+    expect(expectedPublicUrls(["en"], []).filter((u) => u.endsWith("/santong"))).toEqual([]);
+    expect(OMIKUJI_URL_KO).toBe(`${PROD_ORIGIN}/santong`);
     expect(omikujiCount("ko")).toBe(1);
     expect(omikujiCount("en")).toBe(0);
   });
@@ -265,8 +265,8 @@ describe("env: 페이지 호출 표", () => {
   });
 
   it("env: 뽑기 주소는 뽑기 모듈과 ko 매개변수로 풀린다", () => {
-    const { module, params } = pageCall(`${PROD_ORIGIN}/omikuji`);
-    expect(module.endsWith("/omikuji/page.tsx")).toBe(true);
+    const { module, params } = pageCall(`${PROD_ORIGIN}/santong`);
+    expect(module.endsWith("/santong/page.tsx")).toBe(true);
     expect(params).toEqual({ locale: "ko" });
   });
 

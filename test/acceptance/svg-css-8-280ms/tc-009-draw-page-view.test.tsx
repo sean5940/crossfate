@@ -3,7 +3,7 @@
 
 /**
  * 뽑기 화면 page_view 인수 시험이다. TC-svg-css-8-280ms-009 를 다룬다(oracle: widget, observes: EVT-svg-css-8-280ms-02).
- * 뽑기 라우트 기본 export(`app/[locale]/omikuji/page.tsx`)를 시험 세계 홀더(앞 증분 「페이지 deps」 의 기본 export 갈래)로 부르고
+ * 뽑기 라우트 기본 export(`app/[locale]/santong/page.tsx`)를 시험 세계 홀더(앞 증분 「페이지 deps」 의 기본 export 갈래)로 부르고
  * 그 요소를 동의 문맥으로 감싸 jsdom 에 그린다. 이벤트 이름이 `page_view` 인 gtag 호출만 센다.
  *
  * 「실은 값」 해석: 공통 전송(`apps/web/lib/analytics/client.ts:46-60`)은 모든 이벤트에 `page_location`·`page_referrer`·`page_title` 을 덧붙인다.
@@ -71,8 +71,8 @@ const FORBID = ["7.123456", "3.654321", "1.111337", "acceleration", "acceleratio
 const CONTROL_KEYS = ["transport_type", "event_callback", "event_timeout"];
 const DROPPED_CONTEXT = ["page_referrer", "page_title"];
 
-const SHARED_URL = "/omikuji?utm_source=omikuji_share&utm_medium=share#top";
-const KO_URL = "/ko/omikuji?x=1";
+const SHARED_URL = "/santong?utm_source=omikuji_share&utm_medium=share#top";
+const KO_URL = "/ko/santong?x=1";
 
 type Probe = ReturnType<typeof installGtagProbe>;
 const probes: Probe[] = [];
@@ -128,7 +128,7 @@ function consentTree(element: ReactElement, consent: AnalyticsConsent): ReactEle
 /** 뽑기 라우트 기본 export 요소를 클라이언트 문구 제공자로 감싸 낸다. 던지면 단언 실패로 멈춘다. */
 async function drawRouteElement(locale: "ko"): Promise<ReactElement> {
   return expectOk(async () => {
-    const page = (await import("@/app/[locale]/omikuji/page")) as { default: (props: { params: Promise<unknown> }) => Promise<ReactElement> };
+    const page = (await import("@/app/[locale]/santong/page")) as { default: (props: { params: Promise<unknown> }) => Promise<ReactElement> };
     const element = await page.default({ params: Promise.resolve({ locale }) });
     const { I18nProvider } = await import("@/i18n/client");
     const { getMessages, pickClientMessages } = await import("@/i18n/messages");
@@ -184,7 +184,7 @@ describe("TC-svg-css-8-280ms-009 뽑기 화면 page_view", () => {
           const rendered = await openRoute(SHARED_URL, "granted");
           rendered.rerender(consentTree(await drawRouteElement("ko"), "granted"));
           await flush();
-          expectOnePageView(ga4Calls(probe), "/omikuji", "(가)");
+          expectOnePageView(ga4Calls(probe), "/santong", "(가)");
           cleanup();
           // (나)
           const before = pageViews(ga4Calls(probe)).length;
@@ -225,7 +225,7 @@ describe("TC-svg-css-8-280ms-009 뽑기 화면 page_view", () => {
           newDocument();
           const probe = placeProbe("granted");
           await openRoute(KO_URL, "granted");
-          expectOnePageView(ga4Calls(probe), "/ko/omikuji", "(마)");
+          expectOnePageView(ga4Calls(probe), "/ko/santong", "(마)");
         },
       ],
     ]);

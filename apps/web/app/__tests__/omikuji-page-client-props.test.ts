@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * 뽑기 페이지가 클라이언트 컴포넌트에 넘기는 props 에 함수가 없는지 본다.
- * 서버 컴포넌트가 함수를 넘기면 Next 가 직렬화하지 못해 `/omikuji` 가 500 이 된다.
+ * 서버 컴포넌트가 함수를 넘기면 Next 가 직렬화하지 못해 `/santong` 가 500 이 된다.
  * 인수 시험은 페이지가 돌려준 요소를 jsdom 에 바로 그려서 이 실패를 못 본다.
  */
 import { isValidElement, type ReactElement, type ReactNode } from "react";
@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { OmikujiDrawPanel, OmikujiDrawPanelKo } from "@/components/omikuji/OmikujiDrawPanel";
 
-import OmikujiPage from "../[locale]/omikuji/page";
+import OmikujiPage from "../[locale]/santong/page";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({

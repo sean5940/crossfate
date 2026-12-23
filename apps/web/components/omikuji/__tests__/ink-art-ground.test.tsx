@@ -44,12 +44,12 @@ const OLD_VIEW = {
 
 describe("먹선 그림의 바탕", () => {
   it("열 등급 공유 화면의 그림은 어두운 판에서 밝은 바탕을 깐다", () => {
-    const { container } = render(<OmikujiSlipShared view={SLIP_VIEW} copy={OMIKUJI_SHARED_COPY_KO} drawHref="/omikuji" />);
+    const { container } = render(<OmikujiSlipShared view={SLIP_VIEW} copy={OMIKUJI_SHARED_COPY_KO} drawHref="/santong" />);
     expect(container.querySelector("img")?.classList.contains(LIGHT_GROUND)).toBe(true);
   });
 
   it("옛 일곱 단계 공유 화면도 밝은 바탕을 깔고 그 위의 낙관은 홍화 색을 지킨다", () => {
-    const { container } = render(<OmikujiShared view={OLD_VIEW} copy={OMIKUJI_SHARED_COPY_KO} drawHref="/omikuji" />);
+    const { container } = render(<OmikujiShared view={OLD_VIEW} copy={OMIKUJI_SHARED_COPY_KO} drawHref="/santong" />);
     expect(container.querySelector("img")?.classList.contains(LIGHT_GROUND)).toBe(true);
     const seal = container.querySelector("figure [aria-hidden='true']");
     expect(seal?.className).toContain("text-(--kr-hongwha)");

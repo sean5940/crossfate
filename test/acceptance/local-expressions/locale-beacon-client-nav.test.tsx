@@ -37,15 +37,15 @@ describe("TC-local-expressions-012 화면 안 이동", () => {
     await page.navigate("/en/guides");
     expect({ writes: [...writes], events: localeEvents(page) }, "/en/guides 로 간 뒤").toEqual({ writes: [], events: [] });
 
-    await page.navigate("/ko/omikuji");
-    expect(localeEvents(page), "/ko/omikuji 로 간 뒤의 이벤트").toEqual([SWITCH_EN_KO]);
-    expect(localeCookie(), "/ko/omikuji 로 간 뒤의 쿠키").toBe("ko");
+    await page.navigate("/ko/santong");
+    expect(localeEvents(page), "/ko/santong 로 간 뒤의 이벤트").toEqual([SWITCH_EN_KO]);
+    expect(localeCookie(), "/ko/santong 로 간 뒤의 쿠키").toBe("ko");
     expect(writes, "쓴 쿠키 문자열").toEqual([localePrefCookieString("ko", true)]);
     expect(writes[0], "쿠키 수명").toContain("Max-Age=31536000");
 
     await page.navigate("/ko/guides");
-    await page.navigate("/ja/omikuji");
-    expect(localeCookie(), "/ja/omikuji 로 간 뒤의 쿠키").toBe("ko");
+    await page.navigate("/ja/santong");
+    expect(localeCookie(), "/ja/santong 로 간 뒤의 쿠키").toBe("ko");
     expect(localeEvents(page), "이벤트 전체").toEqual([SWITCH_EN_KO]);
     expect(writes, "쿠키를 쓴 횟수").toHaveLength(1);
   });
@@ -54,7 +54,7 @@ describe("TC-local-expressions-012 화면 안 이동", () => {
     document.cookie = "cf_locale=en; Path=/";
     const writes = recordLocaleCookieWrites();
     const page = await openPage({ url: "/en", consent: "granted" });
-    await page.navigateWithRemount("/ko/omikuji");
+    await page.navigateWithRemount("/ko/santong");
     expect(localeEvents(page), "다시 마운트된 뒤의 이벤트").toEqual([SWITCH_EN_KO]);
     expect(writes, "쓴 쿠키 문자열").toEqual([localePrefCookieString("ko", true)]);
 
@@ -71,17 +71,17 @@ describe("TC-local-expressions-012 화면 안 이동", () => {
     closePages();
 
     const other = await openPage({ url: "/en", consent: "granted" });
-    await other.navigate("/ko/omikuji");
+    await other.navigate("/ko/santong");
     expect(localeCookie(), "다른 언어로 간 뒤의 쿠키").toBe("ko");
     expect(localeEvents(other), "다른 언어로 간 뒤의 이벤트").toEqual([]);
   });
 
-  it("TC-local-expressions-012 이동 판정 함수가 같은 차례에서 /ko/omikuji 한 번만 쿠키와 신호를 낸다", () => {
+  it("TC-local-expressions-012 이동 판정 함수가 같은 차례에서 /ko/santong 한 번만 쿠키와 신호를 낸다", () => {
     const steps = [
       { prevPath: "/en", nextPath: "/en/guides", cookieValue: "en" },
-      { prevPath: "/en/guides", nextPath: "/ko/omikuji", cookieValue: "en" },
-      { prevPath: "/ko/omikuji", nextPath: "/ko/guides", cookieValue: "ko" },
-      { prevPath: "/ko/guides", nextPath: "/ja/omikuji", cookieValue: "ko" },
+      { prevPath: "/en/guides", nextPath: "/ko/santong", cookieValue: "en" },
+      { prevPath: "/ko/santong", nextPath: "/ko/guides", cookieValue: "ko" },
+      { prevPath: "/ko/guides", nextPath: "/ja/santong", cookieValue: "ko" },
     ];
     expect(steps.map((step) => clientLocaleTransition({ ...step, open: OPEN })), "쿠키가 있는 차례").toEqual([
       NOTHING,
@@ -90,7 +90,7 @@ describe("TC-local-expressions-012 화면 안 이동", () => {
       NOTHING,
     ]);
     expect(
-      ["/en/guides", "/ko/omikuji"].map((nextPath) =>
+      ["/en/guides", "/ko/santong"].map((nextPath) =>
         clientLocaleTransition({ prevPath: "/en", nextPath, cookieValue: null, open: OPEN }),
       ),
       "쿠키가 없는 두 갈래",

@@ -43,7 +43,7 @@ import { startMeasuredWeb, type MeasuredWeb } from "./support/web";
 vi.setConfig({ testTimeout: 600_000, hookTimeout: 2_400_000 });
 
 /** 장면이 받는 모형 파일이다. 상자와 산통을 모두 잡으려고 파일 이름을 고정하지 않는다. */
-const GLB_URL = /\/omikuji\/[^?#]*\.glb(?:[?#]|$)/;
+const GLB_URL = /\/santong\/[^?#]*\.glb(?:[?#]|$)/;
 const MARKERS = { three: THREE_MARKERS, rapier: RAPIER_MARKERS };
 
 let web: MeasuredWeb;
@@ -81,7 +81,7 @@ describe("epic-20261220 상자 장면 렌더", () => {
     const tab = await openTab(browser, web.baseUrl, { width: 1280 });
     try {
       const routed = await routeSceneChunks(tab.context, "abort", MARKERS);
-      await visit(tab.page, `${web.baseUrl}/ko/omikuji`);
+      await visit(tab.page, `${web.baseUrl}/ko/santong`);
       await answerConsent(tab.page, "accept");
       expect(await visible(tab.page.locator(sel(KEYS.fallbackBox)), LOAD_TIMEOUT_MS + 5000)).toBe(true);
       expect(routed.hits()).toBeGreaterThanOrEqual(1);
@@ -101,7 +101,7 @@ describe("epic-20261220 상자 장면 렌더", () => {
         glbHits += 1;
         return route.abort();
       });
-      await visit(tab.page, `${web.baseUrl}/ko/omikuji`);
+      await visit(tab.page, `${web.baseUrl}/ko/santong`);
       await answerConsent(tab.page, "accept");
       expect(await visible(tab.page.locator(sel(KEYS.fallbackBox)), LOAD_TIMEOUT_MS + 5000)).toBe(true);
       expect(glbHits).toBeGreaterThanOrEqual(1);
@@ -118,7 +118,7 @@ describe("epic-20261220 상자 장면 렌더", () => {
     try {
       // 한도 6000ms 보다 1초 늦게 돌려준다. 실제 시간으로 기다린다(TASK-0d 기본 갈래).
       const routed = await routeSceneChunks(tab.context, "delay", MARKERS, LOAD_TIMEOUT_MS + 1000);
-      await visit(tab.page, `${web.baseUrl}/ko/omikuji`);
+      await visit(tab.page, `${web.baseUrl}/ko/santong`);
       await answerConsent(tab.page, "accept");
       expect(await visible(tab.page.locator(sel(KEYS.fallbackBox)), LOAD_TIMEOUT_MS + 5000)).toBe(true);
       expect(routed.hits()).toBeGreaterThanOrEqual(1);
@@ -134,7 +134,7 @@ describe("epic-20261220 상자 장면 렌더", () => {
   it("TC-epic-20261220-004 모듈 불러오기 실패·시간 초과·문맥 잃음 세 경우 모두 SVG 판으로 물러서 결과에 닿는다 (③ 그린 뒤 문맥 잃음)", async () => {
     const tab = await openTab(browser, web.baseUrl, { width: 1280 });
     try {
-      await visit(tab.page, `${web.baseUrl}/ko/omikuji`);
+      await visit(tab.page, `${web.baseUrl}/ko/santong`);
       await answerConsent(tab.page, "accept");
       const scene = tab.page.locator(sel(KEYS.boxScene));
       const lost = (await visible(scene, 15_000))
@@ -163,7 +163,7 @@ describe("epic-20261220 상자 장면 렌더", () => {
     // 운영 코드에 장면 모듈을 바꿔 끼울 길이 없어 `fakeBoxSceneModule` 대신 rAF 를 약 9fps 로 늦춘다(impl 문서 판정 요약).
     const tab = await openTab(browser, web.baseUrl, { width: 1280, slowFrames: true });
     try {
-      await visit(tab.page, `${web.baseUrl}/ko/omikuji`);
+      await visit(tab.page, `${web.baseUrl}/ko/santong`);
       await answerConsent(tab.page, "accept");
       const drawn = await visible(tab.page.locator(sel(KEYS.boxScene)), 15_000);
       await tab.page.evaluate(() => ((window as unknown as { __slowFrames: boolean }).__slowFrames = true)).catch(() => undefined);
@@ -189,7 +189,7 @@ describe("epic-20261220 상자 장면 렌더", () => {
       const tab = await openTab(browser, web.baseUrl, { width: 1280, reducedMotion: arm.reducedMotion, noWebgl: arm.noWebgl });
       try {
         const scripts = collectScripts(tab.page);
-        await visit(tab.page, `${web.baseUrl}/ko/omikuji`);
+        await visit(tab.page, `${web.baseUrl}/ko/santong`);
         await answerConsent(tab.page, "accept");
         expect(await visible(tab.page.locator(sel(KEYS.fallbackBox)), 15_000)).toBe(true);
         const result = await drawToResult(tab);
@@ -211,9 +211,9 @@ describe("epic-20261220 상자 장면 렌더", () => {
     const reduced = await openTab(browser, web.baseUrl, { width: 1280, reducedMotion: true });
     try {
       const scripts = collectScripts(reduced.page);
-      await visit(reduced.page, `${web.baseUrl}/ko/omikuji`);
+      await visit(reduced.page, `${web.baseUrl}/ko/santong`);
       expect(await visible(reduced.page.locator(sel(KEYS.fallbackBox)), 15_000)).toBe(true);
-      for (const path of ["/omikuji", "/ko", "/"]) await visit(reduced.page, `${web.baseUrl}${path}`);
+      for (const path of ["/santong", "/ko", "/"]) await visit(reduced.page, `${web.baseUrl}${path}`);
       await sleep(1000);
       expect(scripts.bodies.filter((body) => isSceneScript(body.text, THREE_MARKERS, RAPIER_MARKERS)).map((b) => b.url)).toEqual([]);
     } finally {
@@ -227,7 +227,7 @@ describe("epic-20261220 상자 장면 렌더", () => {
     // WebGL 문맥에서 장면 청크는 나중에 받아도 되므로 HTML 이 처음부터 싣는 스크립트(<script src>·modulepreload)만 본다.
     // 장면 청크를 끊고 받은 본문을 보면 끊긴 청크가 목록에 없어 단언이 늘 참이 된다.
     const initial: string[] = [];
-    for (const path of ["/ko/omikuji", "/omikuji", "/ko", "/"]) {
+    for (const path of ["/ko/santong", "/santong", "/ko", "/"]) {
       const html = await (await fetch(`${web.baseUrl}${path}`)).text();
       const srcs = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g), ...html.matchAll(/<link[^>]*rel="modulepreload"[^>]*href="([^"]+)"/g)]
         .map((match) => match[1] ?? "")
@@ -249,7 +249,7 @@ describe("epic-20261220 상자 장면 렌더", () => {
     it(`TC-epic-20261220-008 출력 지연 0초와 0.25초 모두 딸깍·열림 소리가 막대 나옴·번호 표시와 45ms 안에 귀에 닿는다 (지연 ${latency}초)`, async () => {
       const tab = await openTab(browser, web.baseUrl, { width: 1280, extraInit: [audioCover(latency)] });
       try {
-        await visit(tab.page, `${web.baseUrl}/ko/omikuji`);
+        await visit(tab.page, `${web.baseUrl}/ko/santong`);
         await answerConsent(tab.page, "accept");
         expect(await visible(tab.page.locator(sel(KEYS.boxScene)), 15_000)).toBe(true);
 

@@ -32,7 +32,7 @@ const KEY = (element: string) =>
     : `ux.omikuji_draw_i${element === "redraw_past" ? 4 : 3}.02.${element}`;
 /** 본편 안내 문단의 Key 다. 앞 레지스트리 목록에 들지 않는 이번 증분(i3) Key 다. */
 const GUIDE_KEY = "ux.epic_20261119_i3.02.main_path_guide";
-const DRAW_PATH = "/omikuji";
+const DRAW_PATH = "/santong";
 const BIRTH_PATH = "/birth";
 
 const GRADE_NAMES: Readonly<Record<OmikujiGrade, string>> = {
@@ -80,7 +80,7 @@ function viewOf(grade: OmikujiGrade, overrides: Partial<Omit<OmikujiResultView, 
 
 function renderResult(view: OmikujiResultView) {
   return render(
-    <OmikujiResult view={view} shareUrl="https://crossfate.example/omikuji/s/k7Qm2xPa9c" sajuHref={BIRTH_PATH} redrawHref={DRAW_PATH} />,
+    <OmikujiResult view={view} shareUrl="https://crossfate.example/santong/s/k7Qm2xPa9c" sajuHref={BIRTH_PATH} redrawHref={DRAW_PATH} />,
   );
 }
 
@@ -277,7 +277,7 @@ describe("클라이언트 경계", () => {
 
     const tree = OmikujiResult({
       view: viewOf("daeun"),
-      shareUrl: "https://crossfate.example/omikuji/s/k7Qm2xPa9c",
+      shareUrl: "https://crossfate.example/santong/s/k7Qm2xPa9c",
       sajuHref: BIRTH_PATH,
       redrawHref: DRAW_PATH,
     });
@@ -290,7 +290,7 @@ describe("클라이언트 경계", () => {
   it("흉 결과 본문은 본편 길 없이 클라이언트 컴포넌트 둘만 두고 그 props 에 함수가 없다", () => {
     const tree = OmikujiResult({
       view: viewOf("junghyung"),
-      shareUrl: "https://crossfate.example/omikuji/s/k7Qm2xPa9c",
+      shareUrl: "https://crossfate.example/santong/s/k7Qm2xPa9c",
       sajuHref: BIRTH_PATH,
       redrawHref: DRAW_PATH,
     });

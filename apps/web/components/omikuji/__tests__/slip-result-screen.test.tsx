@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import Loading from "@/app/[locale]/omikuji/result/[day]/[n]/loading";
+import Loading from "@/app/[locale]/santong/result/[day]/[n]/loading";
 import type { OmikujiSlipResultView } from "@/server/omikuji/result-view";
 
 import { OMIKUJI_HEAD_COPY_KO } from "../copy";
@@ -41,7 +41,7 @@ function viewOf(over: Partial<OmikujiSlipResultView> = {}): OmikujiSlipResultVie
 }
 
 const show = (view: OmikujiSlipResultView) =>
-  render(<OmikujiSlipResult view={view} shareUrl="https://crossfate.app/ko/omikuji" sajuHref="/ko#birth" redrawHref="/ko/omikuji" />).container;
+  render(<OmikujiSlipResult view={view} shareUrl="https://crossfate.app/ko/santong" sajuHref="/ko#birth" redrawHref="/ko/santong" />).container;
 
 const at = (root: Element, key: string) => {
   const found = root.querySelector(`[data-ux-key="${key}"]`);
@@ -109,7 +109,7 @@ describe("뽑기 결과 화면", () => {
 
   it("지난 날짜 결과에는 오늘 뽑으러 가는 링크만 둔다", () => {
     const root = show(viewOf({ isPast: true, remainingToday: 0 }));
-    expect(at(root, "ux.omikuji_draw_i4.02.redraw_past").getAttribute("href")).toBe("/ko/omikuji");
+    expect(at(root, "ux.omikuji_draw_i4.02.redraw_past").getAttribute("href")).toBe("/ko/santong");
     expect(screen.queryByText("다음 뽑기는 한국 시간 내일 0시부터 할 수 있어요.")).toBeNull();
   });
 });
@@ -133,12 +133,12 @@ describe("결과를 기다리는 화면", () => {
 
 describe("결과를 열지 못한 화면", () => {
   it("실패 안내와 남은 횟수, 채운 다시 열기와 테두리 돌아가기를 둔다", () => {
-    const { container } = render(<OmikujiResultNotFound drawHref="/ko/omikuji" />);
+    const { container } = render(<OmikujiResultNotFound drawHref="/ko/santong" />);
     expect(screen.getByRole("alert").textContent).toContain("결과를 열지 못했어요. 잠시 뒤 다시 열어 주세요.");
     expect(screen.getByText("오늘 남은 뽑기 횟수는 그대로예요.")).toBeTruthy();
     expect(at(container, "ux.epic_20261220_i2.02.open_retry").className).toContain("bg-(--kr-hongwha)");
     const back = at(container, "ux.epic_20261220_i2.02.back_to_draw");
     expect(back.className).not.toContain("bg-(--kr-hongwha)");
-    expect(back.getAttribute("href")).toBe("/ko/omikuji");
+    expect(back.getAttribute("href")).toBe("/ko/santong");
   });
 });

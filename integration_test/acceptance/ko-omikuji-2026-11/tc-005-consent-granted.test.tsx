@@ -76,7 +76,7 @@ function install(callbackDelayMs?: number | null) {
 }
 
 describe("TC-ko-omikuji-2026-11-005 동의한 방문자의 입구 누름", () => {
-  it("TC-ko-omikuji-2026-11-005 분석 쿠키에 동의한 방문자가 입구를 한 번 누르면 omikuji_entry_click 이 placement=home 하나만 싣고 정확히 한 번 나간 뒤 /omikuji 로 이동하며 첫 화면 보기 이벤트는 그대로 한 번 나간다", async () => {
+  it("TC-ko-omikuji-2026-11-005 분석 쿠키에 동의한 방문자가 입구를 한 번 누르면 omikuji_entry_click 이 placement=home 하나만 싣고 정확히 한 번 나간 뒤 /santong 로 이동하며 첫 화면 보기 이벤트는 그대로 한 번 나간다", async () => {
     // (가) 동의 뒤 첫 화면 렌더
     const probe = install();
     document.cookie = `${BAIT_COOKIE}; Path=/`;
@@ -105,7 +105,7 @@ describe("TC-ko-omikuji-2026-11-005 동의한 방문자의 입구 누름", () =>
     expect(clicks, "omikuji_entry_click 정확히 1건(두 번째 누름은 무시)").toHaveLength(1);
     expect(sentValues(clicks[0]), "omikuji_entry_click 실은 값").toEqual({ placement: "home" });
     expect(eventsOf(probe).filter((call) => call.name === "home_card_click"), "home_card_click 0건").toHaveLength(0);
-    expect(spy.assign.mock.calls, "location.assign 은 /omikuji 로 정확히 한 번").toEqual([[OMIKUJI]]);
+    expect(spy.assign.mock.calls, "location.assign 은 /santong 로 정확히 한 번").toEqual([[OMIKUJI]]);
     const sent = JSON.stringify(probe.calls);
     expect(FORBID.filter((pattern) => pattern.test(sent)).map(String), "GA4 호출에 개인 값 없음").toEqual([]);
 
@@ -128,6 +128,6 @@ describe("TC-ko-omikuji-2026-11-005 동의한 방문자의 입구 누름", () =>
     vi.advanceTimersByTime(300);
 
     expect(eventsOf(silent).filter((call) => call.name === "omikuji_entry_click"), "응답 없음에도 omikuji_entry_click 1건").toHaveLength(1);
-    expect(spy.assign.mock.calls, "300ms 안에 location.assign 이 /omikuji 로 정확히 한 번").toEqual([[OMIKUJI]]);
+    expect(spy.assign.mock.calls, "300ms 안에 location.assign 이 /santong 로 정확히 한 번").toEqual([[OMIKUJI]]);
   });
 });

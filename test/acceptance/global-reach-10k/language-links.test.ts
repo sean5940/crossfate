@@ -30,7 +30,7 @@ describe("언어 고르기 줄의 링크", () => {
     expect(koreanGuidesWithoutEnglish.map((page) => page.key), "영어 판 없는 한국어 해설 글").toEqual([]);
 
     const englishHome: LanguageLink[] = [{ locale: "en", href: "/en", hreflang: null }];
-    for (const path of ["/ko/omikuji", "/omikuji", "/ko/type", "/ko/birth", "/ko/result/abc"]) {
+    for (const path of ["/ko/santong", "/santong", "/ko/type", "/ko/birth", "/ko/result/abc"]) {
       expect.soft(languageLinksFor(path, OPS_ENV), path).toEqual(englishHome);
     }
 
