@@ -22,7 +22,7 @@ vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const REPO_ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
 /** 기준 파일을 뽑은 커밋. 영역 글자를 새 가르는 값으로 가르고 세부형 문장을 다시 쓴 뒤에 다시 뽑았다. */
-const BASE_COMMIT = "e69d2972cf46e69b5d26bdaec0cfca888f1fda01";
+const BASE_COMMIT = "c2b12dd2157c40090f152478d69326b6d922ab0b";
 /** 옛 결과 덤프를 뽑은 커밋. 기준 파일과 함께 다시 뽑아 같은 커밋을 담는다. */
 const LEGACY_BASE_COMMIT = BASE_COMMIT;
 const LOCALES = ["en", "ko"];
