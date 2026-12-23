@@ -15,7 +15,7 @@ import { useEffect, useRef, useState, type JSX, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
 
 import { TrackOnFirstView } from "@/components/analytics/TrackOnFirstView";
-import { buttonPrimary } from "@/components/ui";
+import { KR_BODY, KR_LABEL, KR_PRIMARY_BUTTON, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
 import type { AppLocale } from "@/i18n/config";
 import type { AdConsent } from "@/lib/analytics/ad-consent";
 import { getAdConsent, subscribeAdConsent } from "@/lib/analytics/ad-consent-client";
@@ -43,9 +43,6 @@ export interface RewardUnlockPanelProps {
   /** 광고 동의를 읽는다. 빼면 브라우저 쿠키를 읽는 `getAdConsent` 다. */
   adConsent?: () => AdConsent;
 }
-
-const OUTLINE_BUTTON_CLASS =
-  "flex min-h-11 w-full items-center justify-center rounded-full border border-[var(--color-line)] px-5 text-sm font-semibold text-[var(--color-text)] break-keep disabled:opacity-60";
 
 const BUSY_PHASES: readonly RewardUnlockState["phase"][] = ["preparing", "watching", "checking", "granted"];
 
@@ -198,9 +195,13 @@ export function RewardUnlockPanel(props: RewardUnlockPanelProps): JSX.Element {
   }
 
   const { phase } = state;
-  const buttonClass = screen === "01" ? OUTLINE_BUTTON_CLASS : `${buttonPrimary} w-full`;
+  // 결과 화면에는 채운 버튼이 따로 있어 카드 안에서는 보조 버튼으로 그린다.
+  const buttonLook =
+    screen === "01"
+      ? { "data-ui": "button-secondary", className: `${KR_SECONDARY_BUTTON} disabled:opacity-60` }
+      : { "data-ui": "button-primary", className: `${KR_PRIMARY_BUTTON} disabled:opacity-60` };
   const retryButton = (
-    <button type="button" data-ux-key={uxKeyAd(screen, "retry_button")} className={buttonClass} onClick={() => void onRetry()}>
+    <button type="button" data-ux-key={uxKeyAd(screen, "retry_button")} {...buttonLook} onClick={() => void onRetry()}>
       {messages.retry}
     </button>
   );
@@ -217,13 +218,13 @@ export function RewardUnlockPanel(props: RewardUnlockPanelProps): JSX.Element {
         onTracked={() => dispatch({ type: "offer_viewed" })}
       >
         <div className="flex flex-col gap-3">
-          <p data-ux-key={uxKeyRedo(screen, "end_notice")} className="text-sm font-bold leading-relaxed text-[var(--color-text)] break-keep">
+          <p data-ux-key={uxKeyRedo(screen, "end_notice")} className={`${KR_LABEL} font-bold! break-keep`}>
             {messages.endNotice}
           </p>
           <button
             type="button"
             data-ux-key={uxKeyAd(screen, "watch_button")}
-            className={buttonClass}
+            {...buttonLook}
             disabled={phase !== "ready"}
             onClick={onWatch}
           >
@@ -246,7 +247,7 @@ export function RewardUnlockPanel(props: RewardUnlockPanelProps): JSX.Element {
           text={unavailableText(messages, reason)}
         />
         {reason === "no_consent" ? (
-          <button type="button" data-ux-key={uxKeyRedo(screen, "consent_change")} className={buttonClass} onClick={onConsentChange}>
+          <button type="button" data-ux-key={uxKeyRedo(screen, "consent_change")} {...buttonLook} onClick={onConsentChange}>
             {messages.changeConsent}
           </button>
         ) : (
@@ -258,7 +259,7 @@ export function RewardUnlockPanel(props: RewardUnlockPanelProps): JSX.Element {
     body = (
       <>
         <NoticeBand uxKey={uxKeyRedo(screen, "early_close_message")} role="alert" icon="alert" text={messages.earlyClose} />
-        <button type="button" data-ux-key={uxKeyRedo(screen, "rewatch_button")} className={buttonClass} onClick={onRewatch}>
+        <button type="button" data-ux-key={uxKeyRedo(screen, "rewatch_button")} {...buttonLook} onClick={onRewatch}>
           {messages.rewatch}
         </button>
       </>
@@ -280,12 +281,12 @@ export function RewardUnlockPanel(props: RewardUnlockPanelProps): JSX.Element {
 
   return (
     <div aria-busy={BUSY_PHASES.includes(phase)} className="flex flex-col gap-4">
-      <p data-ux-key={uxKeyAd(screen, "reward_notice")} className="text-base font-bold leading-relaxed text-[var(--color-text)] break-keep">
+      <p data-ux-key={uxKeyAd(screen, "reward_notice")} className={`${KR_BODY} font-bold break-keep`}>
         {messages.rewardNotice}
       </p>
       {body}
       {screen === "02" ? (
-        <p data-ux-key={uxKeyAd(screen, "browser_note")} className="text-sm leading-relaxed text-[var(--color-muted)] break-keep">
+        <p data-ux-key={uxKeyAd(screen, "browser_note")} className={`${KR_LABEL} text-(--kr-text-muted) break-keep`}>
           {messages.browserNote}
         </p>
       ) : null}

@@ -9,6 +9,8 @@
 import { useId, useState } from "react";
 import type { JSX, ReactNode } from "react";
 
+import { KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
+
 import type { CheckoutFoldMessages } from "./checkout-messages";
 import { UX_KEY_ATTR, uxKeyCheckoutFold } from "./ux-key";
 
@@ -29,7 +31,8 @@ export function CheckoutNoticeFold({ messages, children }: CheckoutNoticeFoldPro
         aria-controls={bodyId}
         onClick={() => setOpen((prev) => !prev)}
         {...{ [UX_KEY_ATTR]: uxKeyCheckoutFold("notice_toggle") }}
-        className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 py-2 text-left text-sm text-[var(--color-text)]"
+        data-ui="button-secondary"
+        className={`${KR_SECONDARY_BUTTON} justify-between! text-left!`}
       >
         <span>{open ? messages.foldClose : messages.foldOpen}</span>
         <svg

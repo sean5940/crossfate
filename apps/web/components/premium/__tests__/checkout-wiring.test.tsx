@@ -4,10 +4,10 @@
  * 결제 화면 전체를 jsdom 에서 그려서 체크 칸과 결제 버튼이 예전처럼 이어져 있는지 확인한다.
  * 체크해야 결제 버튼이 켜지는 규칙, 처리 중 화면의 진행 표시 자리, 구매자 정보 칸과 결제 실패 안내의 위치, 접힘 안 안내와 제한 사실 문장의 글자 모양을 본다.
  *
- * 결제 화면은 라우터 훅과 서버 액션 모듈을 불러서 jsdom 에 그대로 올릴 수 없고 jsdom 에 없는 브라우저 API 도 둘 부른다.
+ * 결제 화면은 라우터 훅과 서버 액션 모듈을 불러서 jsdom 에 그대로 올릴 수 없고 jsdom 에 없는 브라우저 API 도 하나 부른다.
  * 쿼리는 비워 ?pay=failed 가 없는 주소로 두고 서버 액션은 부르지 않는 빈 함수로 바꾼다.
- * IntersectionObserver 와 scrollIntoView 는 아무것도 하지 않는 대역을 시험마다 끼웠다 뺀다.
- * 네 대체 모두 결제 화면을 그리기 위한 환경 대역이고 시험이 판정하는 협력자가 아니다.
+ * scrollIntoView 는 아무것도 하지 않는 대역을 시험마다 끼웠다 뺀다.
+ * 세 대체 모두 결제 화면을 그리기 위한 환경 대역이고 시험이 판정하는 협력자가 아니다.
  * 루트 vitest 설정에 globals 가 없어서 afterEach 로 cleanup 과 전역 되돌리기를 직접 부른다.
  */
 
@@ -31,24 +31,11 @@ vi.mock("next/navigation", async (importOriginal) => ({
 vi.mock("@/app/actions", () => ({ confirmPayment: async () => ({}) }));
 
 beforeEach(() => {
-  // jsdom 에는 IntersectionObserver 가 없다. 결제 화면의 하단 고정 구매 막대가 effect 에서 만든다.
-  vi.stubGlobal(
-    "IntersectionObserver",
-    class {
-      observe(): void {}
-      unobserve(): void {}
-      disconnect(): void {}
-      takeRecords(): [] {
-        return [];
-      }
-    },
-  );
-  // scrollIntoView 도 jsdom 에 없다. 결제 실패 안내를 화면 안으로 옮기는 effect 가 부른다.
+  // scrollIntoView 는 jsdom 에 없다. 결제 실패 안내를 화면 안으로 옮기는 effect 가 부른다.
   Element.prototype.scrollIntoView = () => undefined;
 });
 afterEach(cleanup);
 afterEach(() => {
-  vi.unstubAllGlobals();
   Reflect.deleteProperty(Element.prototype, "scrollIntoView");
 });
 

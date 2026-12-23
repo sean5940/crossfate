@@ -10,9 +10,9 @@ import type { UnavailableReason } from "./unlock-state";
 import { AD_UNAVAILABLE_REASON_ATTR } from "./ux-key";
 
 const BAND_CLASS =
-  "flex min-h-14 items-center gap-3 rounded-xl bg-[var(--color-gold)]/10 px-4 text-base font-bold text-[var(--color-text)] break-keep";
-const DOT_CLASS = "h-2 w-2 rounded-full bg-[var(--color-gold)] animate-pulse motion-reduce:animate-none";
-const ICON_CLASS = "h-4 w-4 shrink-0 text-[var(--color-gold-soft)]";
+  "flex min-h-14 items-center gap-3 border-y border-(--kr-seam-line) py-3 text-[16px] leading-[26px] font-bold text-(--kr-text) break-keep";
+const DOT_CLASS = "h-2 w-2 rounded-full bg-(--kr-text) animate-pulse motion-reduce:animate-none";
+const ICON_CLASS = "h-4 w-4 shrink-0 text-(--kr-text)";
 
 export type BandIcon = "info" | "alert" | "offline";
 

@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 // 무료 열기 전의 유료 흐름을 본다(ADR-0069 2.8).
 vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 
+import { patchClass } from "@/components/ui/Patch";
 import type { KrTheme } from "@/lib/design/kr-tokens";
 import { resolveColor } from "@/test-support/legacy-colors";
 
@@ -13,23 +14,13 @@ import { getOpenStepCheckoutMessages } from "../checkout-messages";
 
 type Rgb = readonly [number, number, number];
 
-/** 옛 색 이름이 그 판에서 실제로 되는 색이다. */
+/** 색 변수가 그 판에서 실제로 되는 색이다. */
 function tokenColor(name: string, theme: KrTheme): Rgb {
-  const hex = resolveColor(`--color-${name}`, theme);
+  const hex = resolveColor(name, theme);
   return [
     parseInt(hex.slice(1, 3), 16),
     parseInt(hex.slice(3, 5), 16),
     parseInt(hex.slice(5, 7), 16),
-  ];
-}
-
-// CSS color-mix(in srgb) 는 두 색의 채널값을 비율대로 선형 보간한다.
-function mixSrgb(first: Rgb, firstPercent: number, second: Rgb): Rgb {
-  const ratio = firstPercent / 100;
-  return [
-    first[0] * ratio + second[0] * (1 - ratio),
-    first[1] * ratio + second[1] * (1 - ratio),
-    first[2] * ratio + second[2] * (1 - ratio),
   ];
 }
 
@@ -59,40 +50,33 @@ function renderedClass(key: string): string {
   return found[1];
 }
 
+/** 제한 사실 문장은 자기 바탕 없이 읽는 글 조각(`kr-saemosi`) 위에 놓인다. 바탕은 그 조각의 클래스에서 읽는다. */
 function noticeColors(className: string, theme: KrTheme): { text: Rgb; background: Rgb } {
-  const background = /bg-\[color-mix\(in_srgb,var\(--color-([a-z-]+)\)_(\d+)%,var\(--color-([a-z-]+)\)\)\]/.exec(
-    className,
-  );
-  const text = /text-\[var\(--color-([a-z-]+)\)\]/.exec(className);
-  if (!background || !text) {
-    throw new Error("제한 사실 문장 class 에서 배경 혼합색이나 글자색 토큰을 찾지 못했다");
+  const text = /(?:^|\s)text-\((--kr-[a-z-]+)\)/.exec(className)?.[1];
+  const patch = patchClass("kr-saemosi");
+  const background = (theme === "dark" ? /(?:^|\s)dark:bg-\((--kr-[a-z-]+)\)/ : /(?:^|\s)bg-\((--kr-[a-z-]+)\)/).exec(patch)?.[1];
+  if (text === undefined || background === undefined) {
+    throw new Error("제한 사실 문장의 글자색이나 조각의 바탕색 토큰을 찾지 못했다");
   }
-  const [, first, percent, second] = background;
-  if (first === undefined || percent === undefined || second === undefined || text[1] === undefined) {
-    throw new Error("제한 사실 문장 class 의 색 토큰 이름을 읽지 못했다");
-  }
-  return {
-    text: tokenColor(text[1], theme),
-    background: mixSrgb(tokenColor(first, theme), Number(percent), tokenColor(second, theme)),
-  };
+  return { text: tokenColor(text, theme), background: tokenColor(background, theme) };
 }
 
-describe("결제 화면 제한 사실 띠의 색 대비", () => {
+describe("결제 화면 제한 사실 줄의 색 대비", () => {
   // 계산식이 틀리면 아래 대비 검사가 거짓으로 통과하므로 값이 정해진 쌍으로 먼저 확인한다.
   it("검정 글자와 흰 배경의 대비를 21로 계산한다", () => {
     expect(contrastRatio([0, 0, 0], [255, 255, 255])).toBeCloseTo(21, 5);
   });
 
-  // 팔레트 토큰이나 띠 클래스가 바뀌어도 글자가 읽히지 않게 되는 일을 조용히 두지 않으려는 검사다.
+  // 팔레트 토큰이나 안내 줄 클래스가 바뀌어도 글자가 읽히지 않게 되는 일을 조용히 두지 않으려는 검사다.
   it.each(["light", "dark"] as const)("화면에 그린 제한 사실 문장의 글자와 배경 대비는 %s 판에서 4.5:1 이상이다", (theme) => {
     const { text, background } = noticeColors(renderedClass("restriction_sentence"), theme);
 
     expect(contrastRatio(text, background)).toBeGreaterThanOrEqual(4.5);
   });
 
-  // 결제 화면은 상자 안에 상자를 두지 않는다. 띠 면은 제한 사실 문장 하나에만 둔다.
-  it("결제 전 안내 접힘 안 세 문단은 배경색 클래스 없이 그려진다", () => {
-    for (const key of ["delivery_method", "withdrawal_notice", "anyone_opens_notice"]) {
+  // 결제 화면은 조각 안에 상자를 두지 않는다. 위 대비 검사도 문장이 조각 바탕 위에 바로 놓인다고 보고 잰다.
+  it("제한 사실 문장과 결제 전 안내 접힘 안 세 문단은 배경색 클래스 없이 그려진다", () => {
+    for (const key of ["restriction_sentence", "delivery_method", "withdrawal_notice", "anyone_opens_notice"]) {
       const classes = renderedClass(key).split(/\s+/);
       expect(classes.filter((token) => token.startsWith("bg-")), `${key} 의 배경색 클래스`).toEqual([]);
     }

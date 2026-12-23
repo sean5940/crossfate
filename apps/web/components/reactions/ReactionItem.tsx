@@ -8,8 +8,8 @@
  * 처리가 끝나면 누른 버튼으로 초점을 되돌린다. 처리 중 두 버튼이 `disabled` 가 되면서 초점을 잃을 수 있어서다.
  * 클라이언트 번들에 실리는 모듈이라 서버 전용 모듈은 `import type` 으로만 가져오고 엔드포인트 값은 지역 상수로 둔다.
  *
- * 시기 항목(`variant="timing"`)도 같은 마크업과 동작을 쓰고 Key 와 클래스만 다르다(ADR-0027 2.3).
- * 시기 항목은 문장을 처음 보임 추적으로 감싸고 선택지는 화면 명세 UX-e2-e3-54-23-02 모양이다.
+ * 시기 항목(`variant="timing"`)도 같은 마크업과 동작을 쓰고 Key 만 다르다(ADR-0027 2.3).
+ * 시기 항목은 문장을 처음 보임 추적으로 감싼다.
  *
  * 저장 응답을 받으면 눌린 모양을 화면에 먼저 그린 뒤 `trait_feedback` 을 한 번 보낸다(ADR-0027 2.5).
  * 지우기·서버 오류·오프라인에는 보내지 않고 `axis` 를 받지 않은 항목도 보내지 않는다.
@@ -18,14 +18,14 @@
 import { useEffect, useId, useReducer, useRef, type JSX } from "react";
 
 import { TrackOnFirstView } from "@/components/analytics/TrackOnFirstView";
+import { KR_BODY, KR_CAPTION } from "@/components/newyear/kr-ui";
 import { resultUxKey, timingUxKey } from "@/components/result-layout/ux-key";
+import { choiceClass, FIELD_ERROR_CLASS } from "@/components/ui/Field";
 import { trackEvent } from "@/lib/analytics/client";
 import type { ReactionRequest } from "@/server/reactions/handle-reaction";
 import type { ReactionValue } from "@/server/reactions/reaction-store";
 import type { SubtypeCode } from "@/server/result-view/subtypes";
 import type { TraitAxis } from "@/server/result-view/timing-item";
-
-import { card } from "../ui";
 
 import type { ReactionMessages } from "./messages";
 import { reactionItemReducer, requestFor } from "./reaction-state";
@@ -74,43 +74,8 @@ const ITEM_KEYS: Readonly<Record<ReactionItemVariant, Readonly<Record<ItemPart, 
   },
 };
 
-const BUTTON_BASE =
-  "inline-flex min-h-11 min-w-[88px] touch-manipulation items-center justify-center gap-1.5 rounded-full border px-5 text-[15px] font-bold transition-transform active:scale-[0.98] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-gold)]";
-const BUTTON_IDLE = "border-[var(--color-line)] bg-[var(--color-card)] text-[var(--color-text)]";
-const BUTTON_SAVED = "border-[var(--color-gold)] bg-[var(--color-gold)] text-[var(--color-ink)]";
-
-interface VariantStyle {
-  text: string;
-  row: string;
-  button: string;
-  idle: string;
-  saved: string;
-  error: string;
-}
-
-const STYLES: Readonly<Record<ReactionItemVariant, VariantStyle>> = {
-  reaction: {
-    text: "text-[15px] leading-relaxed break-keep",
-    row: "mt-3 flex flex-wrap items-center gap-3",
-    button: BUTTON_BASE,
-    idle: BUTTON_IDLE,
-    saved: BUTTON_SAVED,
-    error: "mt-3 text-[14px] leading-relaxed font-semibold break-keep text-[var(--color-split)]",
-  },
-  // 저장된 선택지의 2px 테두리는 1px 테두리와 안쪽 1px 그림자로 만들어 크기가 흔들리지 않게 한다.
-  // 글자는 옅은 gold 면 위에서 대비가 모자란 gold 대신 gold-soft 다(DESIGN.md U-15).
-  timing: {
-    text: "text-base leading-relaxed break-keep text-[var(--color-text)]",
-    row: "mt-3 flex flex-wrap items-center gap-2",
-    button:
-      "inline-flex min-h-11 min-w-[88px] touch-manipulation items-center justify-center gap-1.5 rounded-xl border px-4 text-[14px] font-semibold transition-colors disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-gold-soft)]",
-    // 이 트리의 globals.css 에는 DESIGN.md 의 border 토큰이 없다. 비글자 UI 대비 3:1 을 넘기는 muted 로 테두리를 그린다.
-    idle: "border-[var(--color-muted)] bg-[var(--color-card)] text-[var(--color-muted)]",
-    saved:
-      "border-[var(--color-gold)] bg-[var(--color-gold)]/12 text-[var(--color-gold-soft)] shadow-[inset_0_0_0_1px_var(--color-gold)]",
-    error: "mt-3 flex items-start gap-1.5 text-[14px] leading-relaxed font-semibold break-keep text-[var(--color-split)]",
-  },
-};
+/** 고른 답은 채운 버튼이 아니라 두꺼운 테두리와 체크로 보인다. 채운 버튼은 화면에 주 버튼 하나뿐이다. */
+const BUTTON_CLASS = "touch-manipulation gap-1.5 flex-none! min-w-[88px]! px-4! disabled:opacity-60";
 
 /** 응답 본문이 저장 성공이면 저장된 값을, 지우기 성공이면 null 을, 그 밖이면 undefined 를 돌려준다. */
 async function readResult(response: Response): Promise<ReactionValue | null | undefined> {
@@ -155,7 +120,6 @@ export function ReactionItem(props: ReactionItemProps): JSX.Element {
   const loading = state.phase === "loading";
   const variant = props.variant ?? "reaction";
   const keys = ITEM_KEYS[variant];
-  const style = STYLES[variant];
   const axis = props.axis;
   const subtypeCode = props.subtypeCode;
 
@@ -214,7 +178,7 @@ export function ReactionItem(props: ReactionItemProps): JSX.Element {
   ];
 
   const text = (
-    <p id={textId} className={style.text} data-ux-key={keys.text}>
+    <p id={textId} className={`${KR_BODY} break-keep`} data-ux-key={keys.text}>
       {props.text}
     </p>
   );
@@ -224,7 +188,7 @@ export function ReactionItem(props: ReactionItemProps): JSX.Element {
       role="group"
       aria-labelledby={textId}
       aria-busy={loading ? true : undefined}
-      className={`${card} p-4`}
+      className="border-t border-(--kr-seam-line) py-4 last:pb-0"
       data-ux-key={keys.item}
     >
       {variant === "timing" ? (
@@ -234,7 +198,7 @@ export function ReactionItem(props: ReactionItemProps): JSX.Element {
       ) : (
         text
       )}
-      <div className={style.row}>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
         {choices.map(({ value, label, part }) => {
           const isSaved = state.saved === value;
           return (
@@ -245,7 +209,7 @@ export function ReactionItem(props: ReactionItemProps): JSX.Element {
               aria-describedby={isSaved ? hintId : undefined}
               disabled={loading}
               onClick={(event) => void onPress(value, event.currentTarget)}
-              className={`${style.button} ${isSaved ? style.saved : style.idle}`}
+              className={`${choiceClass(isSaved)} ${BUTTON_CLASS}`}
               data-ux-key={keys[part]}
             >
               {isSaved ? <CheckIcon /> : null}
@@ -254,7 +218,7 @@ export function ReactionItem(props: ReactionItemProps): JSX.Element {
           );
         })}
         {loading ? (
-          <span role="status" className="inline-flex items-center gap-2 text-[14px] text-[var(--color-muted)]" data-ux-key={keys.progress}>
+          <span role="status" className={`${KR_CAPTION} inline-flex items-center gap-2 text-(--kr-text-muted)`} data-ux-key={keys.progress}>
             <span
               aria-hidden="true"
               className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
@@ -262,7 +226,7 @@ export function ReactionItem(props: ReactionItemProps): JSX.Element {
             {props.messages.processing}
           </span>
         ) : state.saved !== null ? (
-          <span className="text-[14px] font-semibold text-[var(--color-muted)]" data-ux-key={keys.saved}>
+          <span className={`${KR_CAPTION} font-bold text-(--kr-text-muted)`} data-ux-key={keys.saved}>
             {props.messages.saved}
           </span>
         ) : null}
@@ -273,7 +237,7 @@ export function ReactionItem(props: ReactionItemProps): JSX.Element {
         </span>
       ) : null}
       {state.phase === "error" || state.phase === "offline" ? (
-        <p role="alert" className={style.error} data-ux-key={keys.error}>
+        <p role="alert" className={`${FIELD_ERROR_CLASS} mt-3 flex items-start gap-1.5 break-keep`} data-ux-key={keys.error}>
           {variant === "timing" ? <WarningIcon /> : null}
           {state.phase === "error" ? props.messages.errorServer : props.messages.errorOffline}
         </p>

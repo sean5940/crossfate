@@ -6,9 +6,10 @@
 import type { JSX } from "react";
 
 import { epicUxKey } from "@/components/checkout/ux-key";
+import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE } from "@/components/newyear/kr-ui";
 import { TYPE_ART_FRAME_CLASS } from "@/components/type-art-frame";
 import { TYPE_ART_UX_KEYS } from "@/components/type-art-ux-key";
-import { card } from "@/components/ui";
+import { patchClass, PatchGrid } from "@/components/ui/Patch";
 
 export interface LockedMatchBodyProps {
   typeCards: JSX.Element;
@@ -22,11 +23,13 @@ export interface LockedMatchBodyProps {
 export function LockedMatchBody({ typeCards, lockedScore, yearLine, paidSlot, shareBox, tail }: LockedMatchBodyProps): JSX.Element {
   return (
     <>
-      {typeCards}
-      {lockedScore}
-      {yearLine}
-      {paidSlot}
-      {shareBox}
+      <PatchGrid columns={1}>
+        {typeCards}
+        {lockedScore}
+        {yearLine}
+        {paidSlot}
+        {shareBox}
+      </PatchGrid>
       {tail}
     </>
   );
@@ -42,17 +45,14 @@ export interface LockedMatchPerson {
 /** 두 사람 유형 카드 묶음. 375px 에서도 두 열이고 유형 이름이 길면 줄을 바꾼다. */
 export function LockedMatchTypeCards({ heading, people }: { heading: string; people: readonly LockedMatchPerson[] }): JSX.Element {
   return (
-    <section data-ux-key={epicUxKey("07", "type_cards")}>
-      <h2 data-ux-key={epicUxKey("07", "type_cards_heading")} className="font-display text-lg font-bold break-keep text-[var(--color-text)]">
+    <section data-ui="patch" data-ux-key={epicUxKey("07", "type_cards")} className={patchClass("kr-saemosi")}>
+      <h2 data-ux-key={epicUxKey("07", "type_cards_heading")} className={`${KR_BRAND} break-keep`}>
         {heading}
       </h2>
-      <ul className="mt-3 grid grid-cols-2 gap-3">
+      <ul className="mt-4 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-4">
         {/* 두 사람 이름이 같을 수 있어 자리 순서를 key 로 쓴다. 목록은 늘 두 칸이고 순서가 바뀌지 않는다. */}
         {people.map((person, index) => (
-          <li
-            key={index}
-            className={`flex flex-col items-center ${card} p-4 text-center`}
-          >
+          <li key={index} className="flex min-w-0 flex-col items-center text-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={person.imageSrc}
@@ -62,8 +62,8 @@ export function LockedMatchTypeCards({ heading, people }: { heading: string; peo
               data-ux-key={TYPE_ART_UX_KEYS.matchArt}
               className={`h-14 w-14 ${TYPE_ART_FRAME_CLASS}`}
             />
-            <p className="mt-2 text-[13px] break-keep text-[var(--color-muted)]">{person.name}</p>
-            <p data-ux-key={TYPE_ART_UX_KEYS.matchName} className="mt-1 text-[14px] font-semibold break-keep text-[var(--color-text)]">
+            <p className={`${KR_CAPTION} mt-2 max-w-full break-keep [overflow-wrap:anywhere] text-(--kr-text-muted)`}>{person.name}</p>
+            <p data-ux-key={TYPE_ART_UX_KEYS.matchName} className={`${KR_BODY} mt-1 max-w-full font-bold break-keep [overflow-wrap:anywhere]`}>
               {person.typeName}
             </p>
           </li>
@@ -80,13 +80,14 @@ export function LockedMatchTypeCards({ heading, people }: { heading: string; peo
 export function LockedScoreCard({ points, note }: { points: string; note: string }): JSX.Element {
   return (
     <section
+      data-ui="patch"
       data-ux-key={epicUxKey("07", "locked_score")}
-      className="mt-6 flex items-center gap-4 rounded-2xl bg-[var(--color-ink-soft)] px-5 py-4"
+      className={`${patchClass("kr-yeonchija")} flex! items-center gap-4`}
     >
-      <p className="shrink-0 font-display text-2xl font-bold text-[var(--color-muted)]">
+      <p className={`${KR_HEADLINE} shrink-0`}>
         ??<span className="ml-0.5 text-[15px]">{points}</span>
       </p>
-      <p data-ux-key={epicUxKey("07", "locked_score_note")} className="text-[14px] leading-relaxed break-keep text-[var(--color-text)]">
+      <p data-ux-key={epicUxKey("07", "locked_score_note")} className={`${KR_BODY} min-w-0 break-keep`}>
         {note}
       </p>
     </section>

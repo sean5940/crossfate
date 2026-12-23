@@ -3,6 +3,10 @@
 import { useActionState } from "react";
 
 import { deleteMyReading, type FormState } from "@/app/actions";
+import { KR_BODY, KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
+import { Button } from "@/components/ui/Button";
+import { FIELD_ERROR_CLASS } from "@/components/ui/Field";
+import { patchClass } from "@/components/ui/Patch";
 import type { UiMessages } from "@/i18n/messages";
 
 interface Props {
@@ -28,31 +32,22 @@ export function DeleteReading({ readingId, locale, t, summaryUxKey }: Props) {
     <details className="mt-10">
       <summary
         data-ux-key={summaryUxKey}
-        className="cursor-pointer list-none text-center text-[12px] text-[var(--color-muted)] underline underline-offset-4"
+        className={`${KR_CAPTION} flex min-h-12 cursor-pointer list-none items-center justify-center text-(--kr-text-muted) underline underline-offset-4`}
       >
         {t.summary}
       </summary>
-      <form
-        action={action}
-        className="mt-4 space-y-3 rounded-2xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] p-5"
-      >
+      <form action={action} data-ui="patch" className={`${patchClass("kr-saemosi")} mt-2 space-y-3`}>
         <input type="hidden" name="readingId" value={readingId} />
         <input type="hidden" name="locale" value={locale} />
-        <div className="text-[13px] leading-relaxed text-[var(--color-text)]/85">{t.body}</div>
-        <label className="flex cursor-pointer items-start gap-2 text-[13px]">
-          <input type="checkbox" name="confirm" required className="mt-1 accent-[var(--color-gold)]" />
+        <div className={KR_BODY}>{t.body}</div>
+        <label className={`${KR_LABEL} flex min-h-12 cursor-pointer items-center gap-3`}>
+          <input type="checkbox" name="confirm" required className="size-5 shrink-0 accent-(--kr-hongwha)" />
           <span>{t.confirm}</span>
         </label>
-        {state.error && (
-          <div className="text-[13px] text-[var(--color-split)]">{state.error}</div>
-        )}
-        <button
-          type="submit"
-          disabled={pending}
-          className="h-11 w-full rounded-full border border-[var(--color-split)]/60 text-[14px] font-semibold text-[var(--color-split)] disabled:opacity-60"
-        >
+        {state.error && <div className={FIELD_ERROR_CLASS}>{state.error}</div>}
+        <Button variant="secondary" type="submit" disabled={pending} className="disabled:opacity-60">
           {pending ? t.pending : t.submit}
-        </button>
+        </Button>
       </form>
     </details>
   );

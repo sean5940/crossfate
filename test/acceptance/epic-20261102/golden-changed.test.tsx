@@ -79,6 +79,21 @@ function isHidden(node: Element): boolean {
   return node.closest('[hidden], [aria-hidden="true"], details:not([open])') !== null;
 }
 
+const SERVICE_NAME = { ko: "교차운세", en: "Crossfate" } as const;
+
+/**
+ * 공통 틀(`data-frame-chrome`)을 뺀 `main` 사본이다. 골든을 뽑을 때 `main` 맨 앞에 있던 서비스 이름은 이제 틀의 머리에 있다(ADR-0078 2.7).
+ * 틀의 머리에 그 이름이 실제로 있을 때만 옛 자리에 붙인다. 이름이 사라지면 골든과 어긋나 드러난다.
+ */
+function mainWithoutFrame(root: ParentNode, locale: "ko" | "en", what: string): HTMLElement {
+  const name = SERVICE_NAME[locale];
+  const inHeader = Array.from(root.querySelectorAll("header[data-frame-chrome] *")).some((node) => node.textContent?.trim() === name);
+  const main = found(root.querySelector("main"), what).cloneNode(true) as HTMLElement;
+  main.querySelectorAll("[data-frame-chrome]").forEach((node) => node.remove());
+  if (inHeader) main.prepend(name);
+  return main;
+}
+
 /** 나이 문장만 담은 소제목 줄이다(age-limit-off 테스트 계획 N절 상류 확인 3 의 (ㄷ)). */
 const AGE_HEADING_LINES: readonly string[] = ["만 14세 미만 아동", "Children under 14"];
 
@@ -145,7 +160,7 @@ describe("TC-epic-20261102-014 안내 설명 문장의 자리", () => {
       vi.setSystemTime(new Date("2026-12-01T12:00:00+09:00"));
       const refundPage = await mountElement(() => refundPolicyPageElement("ko"), "환불 정책 페이지");
       found(refundPage.querySelector("#upcoming-version"), "새 판 미리 보기 접힘").remove();
-      const refundText = foldSpaces(found(refundPage.querySelector("main"), "환불 정책 main").textContent ?? "");
+      const refundText = foldSpaces(mainWithoutFrame(refundPage, "ko", "환불 정책 main").textContent ?? "");
       expect(refundText, "환불 정책 페이지 본문").toBe(legalPagesKo.refund);
       for (const sentence of guidance) {
         expect(foldBody.includes(sentence) || refundText.includes(sentence), `접힘 본문이나 환불 정책에 있어야 하는 문장: ${sentence}`).toBe(true);
@@ -186,7 +201,7 @@ describe("TC-epic-20261102-040 처리방침의 GA4 항목 밖 본문", () => {
       } finally {
         vi.useRealTimers();
       }
-      const main = found(page.querySelector("main"), "main 요소").cloneNode(true) as HTMLElement;
+      const main = mainWithoutFrame(page, locale, "main 요소");
       main.querySelectorAll(`[data-ux-key="${EPIC_KEYS["06.ga4_section"]}"]`).forEach((node) => node.remove());
       main.textContent = withoutAgeSentences(main.textContent ?? "", locale);
       expect(foldSpaces(main.textContent ?? ""), `${locale} GA4 절을 뺀 본문`).toBe(golden.main_text);

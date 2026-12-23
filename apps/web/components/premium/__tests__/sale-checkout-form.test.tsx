@@ -2,7 +2,7 @@
 /**
  * 판매 제안 결제 구획(SaleCheckoutForm)이 서버 액션 응답을 읽는 갈래를 본다.
  * 결제창 없이 구매를 기록하는 개발용 어댑터의 빈 응답과 거절 응답에서 화면이 어떻게 되는지 확인한다.
- * 라우터 훅·서버 액션 모듈·IntersectionObserver 는 화면을 그리기 위한 환경 대역이고 판정하는 협력자가 아니다.
+ * 라우터 훅·서버 액션 모듈·scrollIntoView 는 화면을 그리기 위한 환경 대역이고 판정하는 협력자가 아니다.
  * 서버 액션은 시험마다 다른 응답을 돌려주는 대역을 `action` 으로 직접 넘긴다.
  */
 
@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // 무료 열기 전의 유료 흐름을 본다(ADR-0069 2.8).
 vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 
-import { Paywall } from "@/components/Paywall";
+import { CheckoutForm } from "@/components/premium/CheckoutForm";
 import { withI18nProvider } from "@/components/open-step/refund-policy-page";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { resolveSaleOffer, saleContextFor } from "@/server/global-launch/sale-offer";
@@ -33,23 +33,11 @@ const PAY_ERROR = uxKeyGL("04", "pay_error");
 const scrollIntoView = vi.fn();
 
 beforeEach(() => {
-  vi.stubGlobal(
-    "IntersectionObserver",
-    class {
-      observe(): void {}
-      unobserve(): void {}
-      disconnect(): void {}
-      takeRecords(): [] {
-        return [];
-      }
-    },
-  );
   scrollIntoView.mockClear();
   Element.prototype.scrollIntoView = scrollIntoView;
 });
 afterEach(cleanup);
 afterEach(() => {
-  vi.unstubAllGlobals();
   Reflect.deleteProperty(Element.prototype, "scrollIntoView");
 });
 
@@ -58,11 +46,10 @@ function mountWith(action: () => Promise<FormState>) {
   const view = render(
     withI18nProvider(
       "ko",
-      <Paywall
+      <CheckoutForm
         product={products("ko")["luck-deep"]}
         targetId="subject-sale-form"
         action={action}
-        notice=""
         live={false}
         payerName=""
         sale={sale}

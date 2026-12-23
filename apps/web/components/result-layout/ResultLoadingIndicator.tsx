@@ -31,12 +31,12 @@ export function ResultLoadingIndicator({ messages }: ResultLoadingIndicatorProps
     <div data-ux-key={uxKeyGL("02", "page_loading")} className="flex flex-col gap-6 px-5 py-8">
       <div role="status" data-ux-key={resultUxKey("01", "loading_indicator")} className="flex flex-col items-center gap-3">
         <LoadingOrbit size={32} />
-        <p className="text-center text-[var(--color-muted)]">{text.loading}</p>
+        <p className="text-center text-(--kr-text-muted)">{text.loading}</p>
       </div>
       <div aria-hidden="true" className="flex flex-col gap-4">
-        <div className={`h-28 rounded-2xl bg-[var(--color-card)] ${PULSE}`} />
-        <div className={`h-24 rounded-2xl border border-[var(--color-line)] ${PULSE}`} />
-        <div className="divide-y divide-[var(--color-line)]">
+        <div className={`h-28 bg-(--kr-piece-2) ${PULSE}`} />
+        <div className={`h-24 bg-(--kr-piece-1) ${PULSE}`} />
+        <div className="divide-y divide-(--kr-seam-line)">
           {[0, 1, 2].map((index) => (
             <div key={index} className={`h-12 ${PULSE}`} />
           ))}

@@ -141,8 +141,6 @@ export interface ResultBodyModel {
   typeBlock: ResultReading["typeBlock"] & { href: string };
   /** 유료 안내 자리에 그릴 것. 산 결과는 report_area, 판매가 열렸으면 guide_card, 닫혔으면 salesOffSlot 이 정한다. */
   paidSlotContent: PaidSlotContent;
-  /** paidSlotContent 가 'guide_card' 일 때 참이다. */
-  stickyBuyBarShown: boolean;
   /** `sections` 를 세 묶음으로 나눈 것이다. 구획이 없는 묶음은 없다. */
   sectionGroups: readonly SectionGroupModel[];
   reactions: { items: readonly ReactionItem[]; saved: Readonly<Record<string, ReactionValue>> } | null;
@@ -279,7 +277,6 @@ export function assembleResultBody(input: {
     title: resultTitle(input.nickname, reading.locale, input.titleFallback),
     typeBlock: { ...reading.typeBlock, href: typePagePath(reading.locale, input.typeSlug) },
     paidSlotContent,
-    stickyBuyBarShown: paidSlotContent === "guide_card",
     sectionGroups: buildSectionGroups(sections, input.groupMessages),
     reactions,
     reactionViewVariant: reactions !== null && items.length > 0 ? reading.subtype.code : null,

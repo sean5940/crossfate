@@ -8,14 +8,15 @@
  * 클라이언트 번들에 실리는 모듈이라 서버 전용 모듈의 타입은 `import type` 으로만 가져온다.
  */
 
-import { card } from "../ui";
 import { useRouter } from "next/navigation";
 import { useState, type JSX } from "react";
 
+import { KR_BODY, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
 import type { GroupDeepBody, GroupTipMember } from "@/server/groups/group-deep-content";
 import type { GroupTipsView } from "@/server/groups/group-deep-view";
 import { isFreeOpen } from "@/server/paid-sale/free-open";
 
+import { AREA_SPLIT_CLASS, AREA_TITLE_CLASS, ROW_CLASS, ROW_TITLE_CLASS } from "./area-style";
 import { GROUP_PAGE_MESSAGES_KO } from "./group-messages";
 import type { GroupPageMessages } from "./group-messages";
 import type { PeriodDeepMessages } from "./messages";
@@ -54,7 +55,7 @@ export function GroupTipsArea(props: GroupTipsAreaProps): JSX.Element {
 
   if (view.kind === "all_left") {
     return (
-      <p className="mt-6 text-[15px] leading-relaxed break-keep" {...fcKeyAttr("07", "all_left_notice")}>
+      <p className={`${KR_BODY} mt-6 break-keep`} {...fcKeyAttr("07", "all_left_notice")}>
         {messages.allLeft}
       </p>
     );
@@ -63,21 +64,22 @@ export function GroupTipsArea(props: GroupTipsAreaProps): JSX.Element {
   const tips = view.kind === "opened" ? view.tips : openedTips;
 
   return (
-    <section className="mt-8" {...fcKeyAttr("07", "tips_area")}>
-      <h3 className="font-display text-xl font-bold break-keep" {...fcKeyAttr("07", "tips_title")}>
+    <section className={AREA_SPLIT_CLASS} {...fcKeyAttr("07", "tips_area")}>
+      <h3 className={AREA_TITLE_CLASS}{...fcKeyAttr("07", "tips_title")}>
         {messages.tipsTitle(view.year)}
       </h3>
       {props.showPaidNotice && view.kind !== "not_bought" ? <PaidNotice screen="07" text={deepMessages.paidNotice} /> : null}
       {view.kind === "not_bought" ? (
         <>
-          <p className="mt-3 text-[15px] leading-relaxed break-keep" {...fcKeyAttr("07", "tips_intro")}>
+          <p className={`${KR_BODY} mt-3 break-keep`} {...fcKeyAttr("07", "tips_intro")}>
             {messages.tipsIntro(view.year)}
           </p>
           {/* 무료 열기 동안은 구매 링크를 그리지 않는다(ADR-0069 2.8). */}
           {props.buyHref !== undefined && !isFreeOpen() ? (
             <a
               href={props.buyHref}
-              className="mt-6 flex h-14 w-full items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-bold text-[var(--color-ink)]"
+              data-ui="button-secondary"
+              className={`mt-6 ${KR_SECONDARY_BUTTON}`}
               {...fcKeyAttr("07", "buy_button")}
             >
               {deepMessages.notBought.buyButton}
@@ -85,13 +87,13 @@ export function GroupTipsArea(props: GroupTipsAreaProps): JSX.Element {
           ) : null}
         </>
       ) : tips !== null ? (
-        <ul className="mt-4 space-y-3">
+        <ul>
           {tips.map((tip) => (
-            <li key={tip.memberNo} className={`${card} p-5`} {...fcKeyAttr("07", "tip_member")}>
-              <p className="font-display text-lg font-bold" {...fcKeyAttr("07", "tip_member_label")}>
+            <li key={tip.memberNo} className={ROW_CLASS} {...fcKeyAttr("07", "tip_member")}>
+              <p className={ROW_TITLE_CLASS} {...fcKeyAttr("07", "tip_member_label")}>
                 {messages.memberLabel(tip.memberNo)}
               </p>
-              <p className="mt-2 text-[15px] leading-relaxed whitespace-pre-line break-keep" {...fcKeyAttr("07", "work_tips")}>
+              <p className={`${KR_BODY} mt-2 whitespace-pre-line break-keep`}{...fcKeyAttr("07", "work_tips")}>
                 {tip.workTip}
               </p>
             </li>

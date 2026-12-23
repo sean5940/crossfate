@@ -18,8 +18,17 @@ const NAV_SECTIONS: Readonly<Record<string, NavKey>> = {
   type: "types",
 };
 
-/** 공통 틀의 내비게이션이다. 좁은 폭은 바닥에 붙는 막대, 폭 840 부터 왼쪽 서랍이다. `path` 에는 언어 접두가 없다. */
-export function ScreenNav({ locale, path }: { locale: AppLocale; path: string }): JSX.Element {
+/** 공통 틀의 내비게이션이다. 좁은 폭은 바닥에 붙는 막대, 폭 840 부터 왼쪽 서랍이다. `path` 에는 언어 접두가 없다.
+ * `showBrand` 가 거짓이면 서랍에 서비스 이름을 두지 않는다. 머리줄이 이름을 보이는 화면이 쓴다. */
+export function ScreenNav({
+  locale,
+  path,
+  showBrand = true,
+}: {
+  locale: AppLocale;
+  path: string;
+  showBrand?: boolean;
+}): JSX.Element {
   const { nav, brand } = frameCopy(locale);
   const segments = path.split("/").filter(Boolean);
   const section = NAV_SECTIONS[segments[0] ?? ""];
@@ -35,7 +44,7 @@ export function ScreenNav({ locale, path }: { locale: AppLocale; path: string })
     >
       <div className="hidden min-[840px]:block">
         <JagaeBand />
-        <p className={`${KR_BRAND} px-7 pt-6 pb-4`}>{brand}</p>
+        {showBrand ? <p className={`${KR_BRAND} px-7 pt-6 pb-4`}>{brand}</p> : <div className="h-6" />}
       </div>
       <ul className="flex h-20 items-stretch min-[840px]:h-auto min-[840px]:flex-col min-[840px]:gap-1 min-[840px]:px-3">
         {navItems(locale).map(({ key, href }) => {

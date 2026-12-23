@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { thaiDayTable } from "@crossfate/narrate";
 
-import { GuideEndBlocks } from "@/components/guides/GuideArticleView";
+import { GUIDE_COLUMNS, GuideEndBlocks } from "@/components/guides/GuideArticleView";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
-import { buttonPrimary, card, cardAccent } from "@/components/ui";
+import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { Button } from "@/components/ui/Button";
+import { PageFrame } from "@/components/ui/PageFrame";
+import { Patch, PatchGrid, patchClass } from "@/components/ui/Patch";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
@@ -56,201 +58,147 @@ export default async function SystemPage({ params }: Params) {
   const guideLang = isGuideLang(locale) ? locale : null;
 
   return (
-    <main
-      data-ux-key={uxKeyGL("06", "content")}
-      data-cf-body=""
-      className={`mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20 ${
-        guideLang ? "min-[1100px]:grid min-[1100px]:max-w-[1000px] min-[1100px]:grid-cols-[576px_336px] min-[1100px]:gap-x-6" : ""
-      }`}
-    >
-      {ld && <JsonLdScript json={ld} />}
-      <div className="min-w-0">
-        <Link
-          href={localePath(locale, "/")}
-          className="font-display text-xs text-[var(--color-gold-soft)]"
-        >
-          {ui.meta.brand}
-        </Link>
+    <PageFrame locale={locale} pathname={`/system/${guide.slug}`}>
+      <div
+        data-ux-key={uxKeyGL("06", "content")}
+        data-cf-body=""
+        className={`pt-4 ${guideLang ? GUIDE_COLUMNS : "max-w-2xl"}`}
+      >
+        {ld && <JsonLdScript json={ld} />}
+        <PatchGrid columns={1} className="min-w-0 self-start">
+          <Patch tone="kr-saemosi" weave>
+            <h1 className={KR_HEADLINE}>{fmt(t.title, { name: guide.name })}</h1>
+            {/* 유래가 같은 체계끼리 글자가 같은 이름표라 본문 문단(p)으로 두지 않는다. */}
+            <div className={`mt-2 ${KR_CAPTION} text-(--kr-text-muted)`}>{fmt(t.origin, { origin: guide.origin })}</div>
 
-        <h1 className="mt-4 font-display text-3xl font-bold sm:text-4xl">
-          {fmt(t.title, { name: guide.name })}
-        </h1>
-        {/* 유래가 같은 체계끼리 글자가 같은 이름표라 본문 문단(p)으로 두지 않는다. */}
-        <div className="mt-2 text-[13px] text-[var(--color-muted)]">
-          {fmt(t.origin, { origin: guide.origin })}
-        </div>
+            <div className={`mt-4 space-y-3 ${KR_BODY}`}>
+              {guide.intro.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+          </Patch>
 
-        <div className="mt-6 space-y-3">
-          {guide.intro.map((p) => (
-            <p key={p} className="text-[15px] leading-relaxed">
-              {p}
-            </p>
-          ))}
-        </div>
+          <section data-ui="patch" className={patchClass("kr-saemosi")}>
+            <h2 className={KR_BRAND}>{t.howTitle}</h2>
+            <ol className="mt-3">
+              {guide.how.map((h, i) => (
+                <li key={h.step} className="border-t border-(--kr-seam-line) py-4 last:pb-0">
+                  <div className="flex items-baseline gap-3 text-[16px] leading-[26px] font-bold">
+                    <span>{i + 1}</span>
+                    <p>{h.step}</p>
+                  </div>
+                  <p className={`mt-1 ${KR_BODY}`}>{h.detail}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
 
-        <section className="mt-12">
-          <h2 className="font-display text-2xl font-bold">{t.howTitle}</h2>
-          <ol className="mt-5 space-y-3">
-            {guide.how.map((h, i) => (
-              <li
-                key={h.step}
-                className={`${card} p-5`}
-              >
-                <div className="flex items-baseline gap-2.5">
-                  <span className="font-display text-[15px] font-bold text-[var(--color-gold)]">
-                    {i + 1}
-                  </span>
-                  <p className="font-display text-[16px] font-bold text-[var(--color-gold-soft)]">
-                    {h.step}
-                  </p>
-                </div>
-                <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-text)]/85">
-                  {h.detail}
-                </p>
-              </li>
-            ))}
-          </ol>
+          {/* 태국 점성술은 요일 자료 자체가 읽을거리다. */}
+          {slug === "thai" && (
+            <section data-ui="patch" className={patchClass("kr-saemosi")}>
+              <h2 className={KR_BRAND}>{t.thaiDaysTitle}</h2>
+              <p className={`mt-2 ${KR_CAPTION} text-(--kr-text-muted)`}>{t.thaiDaysIntro}</p>
+              <div className="mt-3 overflow-x-auto">
+                <table className={`w-full border-collapse text-left ${KR_CAPTION}`}>
+                  <thead>
+                    <tr>
+                      {t.thaiDaysHead.map((h) => (
+                        <th key={h} className="px-3 py-3 font-bold first:pl-0">
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {/* 태국 점성술 해설에는 요일 자료를 함께 싣는다. */}
+                    {thaiDayTable(locale).map((d) => {
+                      return (
+                        <tr key={d.key} className="border-t border-(--kr-seam-line)">
+                          <td className="py-3 pr-3 font-medium">{d.name}</td>
+                          <td className="px-3 py-3 text-(--kr-text-muted)">{d.planet}</td>
+                          <td className="px-3 py-3">
+                            <span className="flex items-center gap-2">
+                              <span
+                                className="h-3 w-3 shrink-0 rounded-full border border-(--kr-text-muted)"
+                                style={{ background: d.colorHex }}
+                              />
+                              <span className="text-(--kr-text-muted)">{d.color}</span>
+                            </span>
+                          </td>
+                          <td className="px-3 py-3 text-(--kr-text-muted)">{d.direction}</td>
+                          <td className="px-3 py-3 text-(--kr-text-muted)">{d.keyword}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <p className={`mt-3 ${KR_CAPTION} text-(--kr-text-muted)`}>{t.thaiDaysNote}</p>
+            </section>
+          )}
+
+          <section data-ui="patch" className={patchClass("kr-saemosi")}>
+            <h2 className={KR_BRAND}>{t.strengthsTitle}</h2>
+            <ul className={`mt-3 ${KR_BODY}`}>
+              {guide.strengths.map((s) => (
+                <li key={s} className="border-t border-(--kr-seam-line) py-3 last:pb-0">
+                  {s}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* 못 보는 것을 밝히지 않으면 과장이 된다. */}
+          <section data-ui="patch" className={patchClass("kr-saemosi")}>
+            <h2 className={KR_BRAND}>{t.limitsTitle}</h2>
+            <ul className={`mt-3 ${KR_BODY}`}>
+              {guide.limits.map((s) => (
+                <li key={s} className="border-t border-(--kr-seam-line) py-3 last:pb-0">
+                  {s}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section data-ui="patch" className={patchClass("kr-yeonchija")}>
+            <h2 className={KR_LABEL}>{t.usageTitle}</h2>
+            <p className={`mt-2 ${KR_BODY}`}>{guide.usage}</p>
+          </section>
+        </PatchGrid>
+
+        <section data-cf-template="" className="mt-10 min-w-0">
+          <h2 className={KR_BRAND}>{t.othersTitle}</h2>
+          <ul className="mt-4 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[2px] bg-(--kr-seam-line) p-[2px]">
+            {systemGuides(locale)
+              .filter((g) => g.slug !== slug)
+              .map((g) => (
+                <li key={g.slug} className="last:odd:col-span-2">
+                  <Patch tone="kr-yeonjjok" href={localePath(locale, `/system/${g.slug}`)} className="h-full">
+                    <p className={`${KR_LABEL} font-bold!`}>{g.name}</p>
+                    <p className={`mt-1 ${KR_CAPTION}`}>{g.tagline}</p>
+                  </Patch>
+                </li>
+              ))}
+          </ul>
         </section>
 
-        {/* 태국 점성술은 요일 자료 자체가 읽을거리다. */}
-        {slug === "thai" && (
-          <section className="mt-12">
-            <h2 className="font-display text-2xl font-bold">{t.thaiDaysTitle}</h2>
-            <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">
-              {t.thaiDaysIntro}
-            </p>
-            <div className="mt-5 overflow-x-auto rounded-2xl border border-[var(--color-line)]">
-              <table className="w-full border-collapse text-left text-[13px]">
-                <thead className="bg-[var(--color-ink-soft)]">
-                  <tr>
-                    {t.thaiDaysHead.map((h) => (
-                      <th key={h} className="px-3 py-2.5 font-semibold">
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {/* 태국 점성술 해설에는 요일 자료를 함께 싣는다. */}
-                  {thaiDayTable(locale).map((d) => {
-                    return (
-                      <tr key={d.key} className="border-t border-[var(--color-line)]">
-                        <td className="px-3 py-2.5 font-medium">{d.name}</td>
-                        <td className="px-3 py-2.5 text-[var(--color-muted)]">
-                          {d.planet}
-                        </td>
-                        <td className="px-3 py-2.5">
-                          <span className="flex items-center gap-2">
-                            <span
-                              className="h-3 w-3 shrink-0 rounded-full border border-[var(--color-line)]"
-                              style={{ background: d.colorHex }}
-                            />
-                            <span className="text-[var(--color-muted)]">
-                              {d.color}
-                            </span>
-                          </span>
-                        </td>
-                        <td className="px-3 py-2.5 text-[var(--color-muted)]">
-                          {d.direction}
-                        </td>
-                        <td className="px-3 py-2.5 text-[var(--color-muted)]">
-                          {d.keyword}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-            <p className="mt-3 text-[12px] leading-relaxed text-[var(--color-muted)]">
-              {t.thaiDaysNote}
-            </p>
-          </section>
+        {guideLang && (
+          <GuideEndBlocks
+            lang={guideLang}
+            copy={GUIDE_UI_COPY[guideLang]}
+            related={relatedReadingFor({ kind: "system", slug: guide.slug }, guideLang)}
+          />
         )}
 
-        <section className="mt-12">
-          <h2 className="font-display text-2xl font-bold">{t.strengthsTitle}</h2>
-          <ul className="mt-4 space-y-2.5">
-            {guide.strengths.map((s) => (
-              <li
-                key={s}
-                className={`flex gap-3 ${card} px-4 py-3.5`}
-              >
-                <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-[var(--color-gold)]" />
-                <span className="text-[14px] leading-relaxed">{s}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* 못 보는 것을 밝히지 않으면 과장이 된다. */}
-        <section className="mt-12">
-          <h2 className="font-display text-2xl font-bold">{t.limitsTitle}</h2>
-          <ul className="mt-4 space-y-2.5">
-            {guide.limits.map((s) => (
-              <li
-                key={s}
-                className="flex gap-3 rounded-2xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 py-3.5"
-              >
-                <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-[var(--color-muted)]" />
-                <span className="text-[14px] leading-relaxed text-[var(--color-text)]/80">
-                  {s}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className={`mt-12 ${cardAccent} p-5`}>
-          <h2 className="text-[11px] font-semibold tracking-wider text-[var(--color-gold)]">
-            {t.usageTitle}
-          </h2>
-          <p className="mt-2 text-[15px] leading-relaxed">{guide.usage}</p>
-        </section>
+        {/* 결과 안내의 버튼과 같은 곳으로 간다. 채운 버튼은 화면에 하나만 두므로 여기는 테두리만 둔다. */}
+        <Button
+          variant={guideLang ? "secondary" : "primary"}
+          href={localePath(locale, "/birth")}
+          className={guideLang ? "mt-6" : "mt-10"}
+        >
+          {t.cta}
+        </Button>
       </div>
-
-      <section data-cf-template="" className="mt-12 min-w-0">
-        <h2 className="font-display text-2xl font-bold">{t.othersTitle}</h2>
-        <ul className="mt-4 grid grid-cols-2 gap-2.5">
-          {systemGuides(locale)
-            .filter((g) => g.slug !== slug)
-            .map((g) => (
-              <li key={g.slug}>
-                <Link
-                  href={localePath(locale, `/system/${g.slug}`)}
-                  className={`block h-full ${card} px-4 py-3.5`}
-                >
-                  <p className="font-display text-[15px] font-bold text-[var(--color-gold-soft)]">
-                    {g.name}
-                  </p>
-                  <p className="mt-1 text-[12px] leading-relaxed text-[var(--color-muted)]">
-                    {g.tagline}
-                  </p>
-                </Link>
-              </li>
-            ))}
-        </ul>
-      </section>
-
-      {guideLang && (
-        <GuideEndBlocks
-          lang={guideLang}
-          copy={GUIDE_UI_COPY[guideLang]}
-          related={relatedReadingFor({ kind: "system", slug: guide.slug }, guideLang)}
-        />
-      )}
-
-      {/* 결과 안내의 버튼과 같은 곳으로 간다. 채운 버튼은 화면에 하나만 두므로 여기는 테두리만 둔다. */}
-      <Link
-        href={localePath(locale, "/birth")}
-        className={
-          guideLang
-            ? "mt-8 flex h-12 items-center justify-center rounded-full border border-[var(--color-line)] text-[14px] font-semibold min-[1100px]:mt-12"
-            : `mt-12 ${buttonPrimary}`
-        }
-      >
-        {t.cta}
-      </Link>
-    </main>
+    </PageFrame>
   );
 }

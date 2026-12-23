@@ -2,6 +2,8 @@
 // 판매 제안이면 제목, 가격 줄, 구매 링크 순서로 그리고 판매 불가면 제목과 안내 글만 그린다.
 import type { JSX, ReactNode } from "react";
 
+import { KR_BODY, KR_BRAND, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
+import { patchClass } from "@/components/ui/Patch";
 import type { AppLocale } from "@/i18n/config";
 import { formatPriceLine, isLocaleClosedOffer, type SaleOffer } from "@/server/global-launch/sale-offer";
 
@@ -22,14 +24,14 @@ export function OfferArea({ offer, locale, messages, checkoutHref, legacyKoPrice
   if (isLocaleClosedOffer(offer)) return null;
   const screen = offerScreenOf(offer.product);
   const title = (
-    <h2 className="text-lg font-bold break-keep" data-ux-key={uxKeyGL(screen, "offer_title")}>
+    <h2 className={`${KR_BRAND} break-keep`}data-ux-key={uxKeyGL(screen, "offer_title")}>
       {messages.productName[offer.product]}
     </h2>
   );
 
   if (offer.kind === "unavailable") {
     return (
-      <section className="mt-8" data-ux-key={uxKeyGL(screen, "offer_area")}>
+      <section data-ui="patch" className={patchClass("kr-saemosi")} data-ux-key={uxKeyGL(screen, "offer_area")}>
         {title}
         <SaleUnavailableNotice screen={screen} message={messages.unavailableNotice} />
       </section>
@@ -39,16 +41,17 @@ export function OfferArea({ offer, locale, messages, checkoutHref, legacyKoPrice
   const price = formatPriceLine(offer, locale) ?? legacyKoPrice;
   const buyText = offer.product === "match-deep" ? messages.matchBuyButton : messages.buyButton;
   return (
-    <section className="mt-8" data-ux-key={uxKeyGL(screen, "offer_area")}>
+    <section data-ui="patch" className={patchClass("kr-saemosi")} data-ux-key={uxKeyGL(screen, "offer_area")}>
       {title}
       {price ? (
-        <p className="mt-2 text-[15px] break-keep" data-ux-key={uxKeyGL(screen, "offer_price")}>
+        <p className={`${KR_BODY} mt-2 break-keep`}data-ux-key={uxKeyGL(screen, "offer_price")}>
           {price}
         </p>
       ) : null}
       <a
         href={checkoutHref}
-        className="mt-4 flex h-14 w-full items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-bold text-[var(--color-ink)]"
+        data-ui="button-secondary"
+        className={`${KR_SECONDARY_BUTTON} mt-4`}
         data-ux-key={uxKeyGL(screen, "buy_button")}
       >
         {buyText}

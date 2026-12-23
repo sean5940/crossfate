@@ -7,6 +7,7 @@ import { publicPath } from "@/i18n/public-path";
 import { tagShareUrl } from "@/lib/traffic/share-tag";
 
 import { formUxKey } from "./forms/PrivacySummary";
+import { Button } from "./ui/Button";
 
 /** 초대 링크를 복사해 상대에게 보낸다. */
 export function InviteLink({ readingId }: { readingId: string }) {
@@ -47,22 +48,12 @@ export function InviteLink({ readingId }: { readingId: string }) {
   // 상자·이름·주소 줄은 감싼 `SendLinkBox` 가 그린다. 여기서는 버튼 한 쌍만 낸다.
   return (
     <>
-      <button
-        type="button"
-        onClick={share}
-        data-ux-key={formUxKey("06", "send_link_share")}
-        className="h-11 flex-1 rounded-full bg-[var(--color-gold)]/15 text-[14px] font-semibold text-[var(--color-gold-soft)]"
-      >
+      <Button variant="secondary" onClick={share} uxKey={formUxKey("06", "send_link_share")}>
         {messages.share.share}
-      </button>
-      <button
-        type="button"
-        onClick={copy}
-        data-ux-key={formUxKey("06", "send_link_copy")}
-        className="h-11 flex-1 rounded-full border border-[var(--color-line)] text-[14px] font-semibold text-[var(--color-text)]"
-      >
+      </Button>
+      <Button variant="secondary" onClick={copy} uxKey={formUxKey("06", "send_link_copy")}>
         <span aria-live="polite">{copied ? t.copied : t.copy}</span>
-      </button>
+      </Button>
     </>
   );
 }

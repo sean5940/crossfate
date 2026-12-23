@@ -22,7 +22,6 @@ export const TYPE_INTRO_UX_KEYS = {
   hubList: "ux.type_intro_pages_32.02.type_list",
   hubTypeLink: "ux.type_intro_pages_32.02.type_link",
   hubTypeName: "ux.type_intro_pages_32.02.type_name",
-  homeHubLink: "ux.type_intro_pages_32.03.hub_link",
 } as const;
 
 /**

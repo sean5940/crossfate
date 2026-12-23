@@ -3,7 +3,7 @@
  * 해외 원화 판매(2,900원)의 달러 참고 표시를 결과·궁합 페이지 전체에서 본다(2026-11-01 사용자 결정).
  *
  * - 영어 화면의 해외 판매: 화면에 나온 ₩2,900 은 모두 달러 참고("About US$2, charged as ₩2,900")와 붙어 있거나
- *   결제 직전 환산 고지("Your card is charged ₩2,900 (Korean won)") 안에 있다. 가격 줄·고정 바·안내 자리·궁합 안내 줄 어느 곳에서도
+ *   결제 직전 환산 고지("Your card is charged ₩2,900 (Korean won)") 안에 있다. 가격 줄·안내 자리·궁합 안내 줄 어느 곳에서도
  *   원화만 홀로 보이거나 달러만 홀로 보이지 않는다. 가격 줄은 안내 카드와 결제 화면에, 환산 고지는 결제 화면에 있다(ADR-0029).
  * - 한국어 화면의 해외 판매: 원화 표시 그대로이고 달러가 없으며 한국어 환산 고지가 하나 있다.
  * - 국내 판매(KR 접속·영어판 스위치 끔)와 판매 불가(해외 결제 꺼짐·EU·영국): 달러도 환산 고지도 없다. 이 PR 전 화면 그대로다.
@@ -11,14 +11,12 @@
  * 대체 머리는 en-paywall-pages.test.tsx 와 같다.
  */
 
-import { isValidElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 // 무료 열기 전의 유료 흐름을 본다(ADR-0069 2.8).
 vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 
 import { matchPageElement, resultPageElement } from "@/components/global-launch/__tests__/sale-screens";
-import { StickyBuyBar } from "@/components/premium/StickyBuyBar";
 import { checkoutPageElement } from "@/test-support/epic-20261104/checkout";
 
 const { ACCEPTANCE } = vi.hoisted(() => ({
@@ -97,25 +95,6 @@ async function renderCheckout(page: (typeof PAGES)[number], input: Input): Promi
   ) as Promise<string>;
 }
 
-/** 렌더 트리에서 고정 구매 막대의 상품·가격 줄을 읽는다. 막대는 IntersectionObserver 가 없으면 HTML 에 안 나온다. */
-function findStickyLine(node: unknown): string | null {
-  if (Array.isArray(node)) {
-    for (const child of node) {
-      const line = findStickyLine(child);
-      if (line !== null) return line;
-    }
-    return null;
-  }
-  if (!isValidElement(node)) return null;
-  const props = node.props as Record<string, unknown>;
-  if (node.type === StickyBuyBar && typeof props.productLine === "string") return props.productLine;
-  for (const value of Object.values(props)) {
-    const line = findStickyLine(value);
-    if (line !== null) return line;
-  }
-  return null;
-}
-
 const count = (html: string, needle: string): number => html.split(needle).length - 1;
 
 describe("영어 화면 해외 판매는 모든 가격 노출 지점에 달러 참고와 원화 청구가 함께 있다", () => {
@@ -134,14 +113,6 @@ describe("영어 화면 해외 판매는 모든 가격 노출 지점에 달러 �
       expect(count(html, "US$"), "달러 표시 수").toBe(withReference);
       expect(html, "옛 달러 청구 가격").not.toContain("US$1.99");
       expect(html, "국내 가격").not.toContain("₩1,000");
-    });
-
-    it(`US 접속 영어 ${page.label} 페이지의 고정 구매 막대 가격 줄은 달러 참고와 청구 원화가 붙어 있다`, async () => {
-      vi.stubEnv("ENABLED_LOCALES", "ko,en");
-      vi.stubEnv("GLOBAL_LAUNCH", "on");
-      const element = await page.render({ locale: "en", country: "US", id: page.id, salesOpen: true, overseasSales: true });
-
-      expect(findStickyLine(element), "고정 구매 막대 가격 줄").toContain(EN_WITH_REFERENCE);
     });
 
     it(`US 접속 영어 ${page.label} 결제 화면은 가격 줄에 달러 참고를 붙이고 결제 직전 환산 고지가 하나 있다`, async () => {

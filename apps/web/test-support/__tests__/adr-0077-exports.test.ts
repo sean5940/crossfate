@@ -147,7 +147,6 @@ const EXPORT_TABLE: readonly (readonly [string, readonly string[]])[] = [
   ["apps/web/components/newyear/NewyearResultError.tsx", ["NewyearResultError"]],
   ["apps/web/components/newyear/NewyearResultSheet.tsx", ["NewyearResultSheet"]],
   ["apps/web/components/newyear/NewyearShareActions.tsx", ["NewyearShareMethod", "pickShareMethod", "NewyearShareActions"]],
-  ["apps/web/components/newyear/NewyearEntryBand.tsx", ["NEWYEAR_ENTRY_ATTR", "NewyearEntryBand"]],
   ["apps/web/components/newyear/newyear-og.tsx", ["newyearOgElement"]],
   [
     "apps/web/server/newyear/kit.ts",

@@ -9,8 +9,10 @@ import { createContext, useContext, useEffect, useMemo, useRef } from "react";
 import type { JSX, ReactNode } from "react";
 
 import { brushFont } from "./brush-font";
-import { CALM_CAPTURE_HOLDER } from "./calm";
 import { renderShareImage, type ShareImageSpec } from "./share-image";
+
+/** 화면 밖 저장 틀이다. 레이아웃 폭을 차지하지 않는다 (ADR-0050 6절). */
+const CAPTURE_HOLDER = "pointer-events-none absolute left-0 top-0 h-0 w-0 overflow-hidden";
 
 interface ShareImageHandle {
   ensure(): Promise<Blob>;
@@ -65,7 +67,7 @@ export function OmikujiShareImageProvider(props: {
   return (
     <ShareImageContext.Provider value={handle}>
       {props.children}
-      <div aria-hidden="true" data-share-brush="" className={`${CALM_CAPTURE_HOLDER} ${brushFont.className}`} />
+      <div aria-hidden="true" data-share-brush="" className={`${CAPTURE_HOLDER} ${brushFont.className}`} />
     </ShareImageContext.Provider>
   );
 }

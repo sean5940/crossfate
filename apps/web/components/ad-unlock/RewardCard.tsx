@@ -7,7 +7,8 @@
 
 import type { JSX } from "react";
 
-import { card } from "@/components/ui";
+import { KR_BODY, KR_BRAND, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
+import { patchClass } from "@/components/ui/Patch";
 import type { AppLocale } from "@/i18n/config";
 import type { MonetizationSlot } from "@/server/ad-unlock/slot";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
@@ -28,15 +29,12 @@ export interface RewardCardProps {
   detailHref: string;
 }
 
-const VIEW_DETAIL_CLASS =
-  "flex min-h-11 w-full items-center justify-center rounded-full border border-[var(--color-line)] px-5 text-sm font-semibold text-[var(--color-text)] break-keep";
-
 export function RewardCard({ slot, product, subjectId, locale, productName, intro, includes, messages, detailHref }: RewardCardProps): JSX.Element | null {
   return (
-    <section data-ux-key={uxKeyAd("01", "reward_card")} className={`${card} p-5`}>
-      <h2 className="font-display text-xl break-keep text-[var(--color-gold-soft)]">{productName}</h2>
-      <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted)]">{intro}</p>
-      <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-relaxed text-[var(--color-text)]">
+    <section data-ux-key={uxKeyAd("01", "reward_card")} data-ui="patch" className={patchClass("kr-saemosi")}>
+      <h2 className={`${KR_BRAND} break-keep`}>{productName}</h2>
+      <p className={`${KR_BODY} mt-2`}>{intro}</p>
+      <ul className={`${KR_BODY} mt-3 list-disc space-y-1 pl-5`}>
         {includes.map((item) => (
           <li key={item}>{item}</li>
         ))}
@@ -54,10 +52,10 @@ export function RewardCard({ slot, product, subjectId, locale, productName, intr
           />
         ) : (
           <div className="flex flex-col gap-4">
-            <p data-ux-key={uxKeyAd("01", "unlocked_note")} className="text-sm leading-relaxed text-[var(--color-muted)] break-keep">
+            <p data-ux-key={uxKeyAd("01", "unlocked_note")} className={`${KR_BODY} break-keep`}>
               {unlockedNoteText(messages, slot.expiresAt, locale)}
             </p>
-            <a data-ux-key={uxKeyAd("01", "view_detail")} href={detailHref} className={VIEW_DETAIL_CLASS}>
+            <a data-ux-key={uxKeyAd("01", "view_detail")} href={detailHref} data-ui="button-secondary" className={`${KR_SECONDARY_BUTTON} break-keep`}>
               {messages.viewDetail}
             </a>
           </div>

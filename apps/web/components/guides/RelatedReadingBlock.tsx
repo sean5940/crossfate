@@ -5,6 +5,8 @@
  */
 import type { JSX } from "react";
 
+import { KR_BRAND, KR_CAPTION } from "@/components/newyear/kr-ui";
+import { patchClass } from "@/components/ui/Patch";
 import type { RelatedReadingItem } from "@/server/guides/cluster-related";
 
 export const RELATED_READING_UX_KEYS: {
@@ -33,23 +35,24 @@ export function RelatedReadingBlock(props: {
       data-ux-key={RELATED_READING_UX_KEYS.list}
       data-cf-template=""
       aria-labelledby={TITLE_ID}
-      className="bg-[var(--color-peach)] px-5 pt-5 pb-1"
+      data-ui="patch"
+      className={patchClass("kr-yeonssuk")}
     >
-      <h2 id={TITLE_ID} className="font-display text-xl font-bold break-keep wrap-break-word">
+      <h2 id={TITLE_ID} className={`${KR_BRAND} break-keep wrap-break-word`}>
         {RELATED_READING_TITLE[locale]}
       </h2>
-      <ul className="mt-2 divide-y divide-[var(--color-border)]">
+      <ul className="mt-2 divide-y divide-(--kr-seam-line)">
         {items.map((item) => (
-          <li key={item.href} className="pb-4">
+          <li key={item.href} className="pb-4 last:pb-0">
             {/* 위 16, 글 24, 아래 8 로 누르는 높이 48 을 채운다. */}
             <a
               href={item.href}
               data-ux-key={RELATED_READING_UX_KEYS.link}
-              className="block pt-4 pb-2 text-base font-semibold break-keep wrap-break-word text-[var(--color-gold-soft)] underline underline-offset-4"
+              className="block pt-4 pb-2 text-base font-bold break-keep wrap-break-word underline underline-offset-4"
             >
               {item.title}
             </a>
-            <p className="text-[13px] leading-5 text-[var(--color-muted)]">{item.summary}</p>
+            <p className={KR_CAPTION}>{item.summary}</p>
           </li>
         ))}
       </ul>

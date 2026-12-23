@@ -5,7 +5,6 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { CALM_CAPTURE_HOLDER, CALM_URL_LINE, CALM_WRAP } from "@/components/omikuji/calm";
 import { resultEffectsDue, type DrawStage, type DrawStageState } from "@/components/omikuji/draw-stage";
 import { EPIC_20261119_I2_KEYS, MOVED_SCREEN_01, MOVED_SCREEN_02_03, MOVED_UX_KEYS, uxKeyE20261119I2 } from "@/components/omikuji/ux-key";
 import { OMIKUJI_VERSES_KO } from "@/content/omikuji/verses.ko";
@@ -217,12 +216,6 @@ function stripComments(text: string): string {
     .join("\n");
 }
 
-/** 낱말 `parts` 가운데 클래스 문자열 `value` 에 없는 것이다. `[overflow-wrap:anywhere]` 같은 임의 값 꼴도 받는다. */
-function missingClassWords(value: string, parts: readonly string[]): string[] {
-  const words = value.split(/\s+/).filter((word) => word !== "");
-  return parts.filter((part) => !words.includes(part) && !words.includes(`[${part}]`));
-}
-
 describe("epic-20261119-i2 넘침 방지 (ADR-0050 2.4)", () => {
   it("omikuji screens have no overflow-prone classes", () => {
     // 훑는 정규식이 실제로 맞는지 양성과 음성 견본으로 먼저 본다. 안 그러면 0건이 아무것도 증명하지 않는다.
@@ -254,14 +247,15 @@ describe("epic-20261119-i2 넘침 방지 (ADR-0050 2.4)", () => {
       expect(hits, `${label}이 든 파일`).toEqual([]);
     }
 
-    // `whitespace-nowrap` 은 calm.ts 의 `CALM_URL_LINE` 정의 한 곳뿐이다.
-    const nowrap = sources.map(([file, text]) => `${file}=${(text.match(/whitespace-nowrap/g) ?? []).length}`).filter((entry) => !entry.endsWith("=0"));
-    expect(nowrap).toEqual(["apps/web/components/omikuji/calm.ts=1"]);
+    // 줄을 바꾸지 않는 글은 없다. 긴 주소도 링크 상자 안에서 접힌다.
+    expect(sources.filter(([, text]) => text.includes("whitespace-nowrap")).map(([file]) => file)).toEqual([]);
 
-    for (const [name, value] of [["CALM_WRAP", CALM_WRAP], ["CALM_URL_LINE", CALM_URL_LINE], ["CALM_CAPTURE_HOLDER", CALM_CAPTURE_HOLDER]] as const) {
-      expect(value.trim().length, `${name} 길이`).toBeGreaterThan(0);
+    // 결과와 공유 본문은 긴 영문·주소를 어디서든 끊고 공통 틀은 한글을 낱말 단위로 끊는다.
+    const bodies = ["OmikujiResult.tsx", "OmikujiSlipResult.tsx", "OmikujiShared.tsx", "OmikujiSlipShared.tsx"];
+    for (const name of bodies) {
+      expect(readFileSync(join(componentDir, name), "utf8"), name).toContain("[overflow-wrap:anywhere]");
     }
-    expect(missingClassWords(CALM_WRAP, ["break-keep", "overflow-wrap:anywhere"])).toEqual([]);
+    expect(readFileSync(join(REPO_ROOT, "apps/web/components/ui/ScreenFrame.tsx"), "utf8")).toContain("break-keep");
   }, 60_000);
 });
 

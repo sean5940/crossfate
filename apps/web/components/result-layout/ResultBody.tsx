@@ -7,13 +7,16 @@ import { epicUxKey } from "@/components/checkout/ux-key";
 import { ReactionList } from "@/components/reactions/ReactionList";
 import { ReactionViewTracker } from "@/components/reactions/ReactionViewTracker";
 import type { ReactionMessages } from "@/components/reactions/messages";
+import { KR_BRAND, KR_CAPTION } from "@/components/newyear/kr-ui";
 import { TYPE_ART_FRAME_CLASS } from "@/components/type-art-frame";
+import { patchClass } from "@/components/ui/Patch";
 import { getResultScreenMessages } from "@/i18n/result-screen";
 import { RESULT_BODY_CHILD_ORDER, type ResultBodyModel } from "@/server/result-view/assemble";
 import { variantOfSource } from "@/server/result-view/subtypes";
 import { traitAxisOfSource } from "@/server/result-view/timing-item";
 
 import { RESULT_SPLIT_BODY_CLASS, RESULT_SPLIT_SLOT_CLASS, resultBodyGridRows, type ResultBodyLayout } from "./layout";
+import { SEAM_EDGE_CLASS } from "./seam-edge";
 import { FoldedSectionList } from "./FoldedSectionList";
 import type { FoldedSectionGroupProps, FoldedSectionProps } from "./FoldedSectionList";
 import { SectionSentences } from "./SectionSentences";
@@ -137,7 +140,11 @@ export function ResultBody({
   // 마지막 자리는 상수 값대로 반응 목록 Key 칸에 두고 그 안에 반응 묶음·시기 덩어리·넘겨 받은 덩어리 가운데 하나를 담는다.
   const children: Partial<Record<ResultBodyChildKey, ReactNode>> = {
     "ux.result_expectation_gap.01.type_block": (
-      <div data-ux-key={resultUxKey("01", "type_block")} className="flex items-center gap-4">
+      <div
+        data-ui="patch"
+        data-ux-key={resultUxKey("01", "type_block")}
+        className={`${patchClass("kr-yeonchija")} ${SEAM_EDGE_CLASS} flex! items-center gap-4`}
+      >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           data-ux-key={resultUxKey("01", "type_image")}
@@ -148,13 +155,13 @@ export function ResultBody({
           className={`h-22 w-22 shrink-0 ${TYPE_ART_FRAME_CLASS}`}
         />
         <div className="min-w-0">
-          <p data-ux-key={resultUxKey("01", "type_name")} className="font-display text-[22px] font-bold break-keep text-[var(--color-text)]">
+          <p data-ux-key={resultUxKey("01", "type_name")} className={`${KR_BRAND} break-keep`}>
             {model.typeBlock.name}
           </p>
           <Link
             href={model.typeBlock.href}
             data-ux-key={epicUxKey("03", "type_link")}
-            className="inline-flex min-h-11 items-center text-sm font-bold text-[var(--color-gold)] underline underline-offset-4 break-keep"
+            className="inline-flex min-h-12 items-center text-[15px] leading-[22px] font-bold underline underline-offset-4 break-keep"
           >
             {typeLinkLabel(locale)}
           </Link>
@@ -163,14 +170,15 @@ export function ResultBody({
     ),
     "ux.result_expectation_gap.01.fortune_summary": (
       <section
+        data-ui="patch"
         data-ux-key={resultUxKey("01", "fortune_summary")}
-        className="space-y-2 rounded-2xl bg-[var(--color-ink-soft)] p-5"
+        className={`${patchClass("kr-saemosi")} ${SEAM_EDGE_CLASS} space-y-3`}
       >
-        <h2 data-ux-key={resultUxKey("01", "fortune_summary_title")} className="font-display text-xl font-bold break-keep">
+        <h2 data-ux-key={resultUxKey("01", "fortune_summary_title")} className={`${KR_BRAND} break-keep`}>
           {model.fortuneSummary.title}
         </h2>
         {model.fortuneSummary.lines.length > 0 && (
-          <ul className="list-disc space-y-2 pl-5 text-[length:var(--fs-lead)]">
+          <ul className="list-disc space-y-2 pl-5">
             {model.fortuneSummary.lines.map((line, index) => (
               <li key={index} data-ux-key={resultUxKey("01", "fortune_summary_line")}>
                 {line}
@@ -179,7 +187,7 @@ export function ResultBody({
           </ul>
         )}
         {model.fortuneSummary.birthTimeNotice && (
-          <p data-ux-key={resultUxKey("01", "birth_time_notice")} className="text-sm text-[var(--color-muted)]">
+          <p data-ux-key={resultUxKey("01", "birth_time_notice")} className={`${KR_CAPTION} text-(--kr-text-muted)`}>
             {model.fortuneSummary.birthTimeNotice}
           </p>
         )}

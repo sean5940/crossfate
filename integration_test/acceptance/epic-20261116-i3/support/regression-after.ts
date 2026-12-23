@@ -40,12 +40,30 @@ async function renderToHtml(element: unknown): Promise<string> {
   return new Response(stream).text();
 }
 
-/** 렌더 HTML 의 `main` 본문 글. 접힌 본문(`hidden`)도 글로 읽고 공백은 하나로 줄인다. */
+/** 렌더 HTML 의 `main` 본문 글. 공통 틀(`data-frame-chrome`)은 빼고 접힌 본문(`hidden`)도 글로 읽고 공백은 하나로 줄인다. */
 function mainTextOf(html: string): string {
   const { window } = new JSDOM(html);
   try {
+    window.document.querySelectorAll("[data-frame-chrome]").forEach((node) => node.remove());
     const root = window.document.querySelector("main") ?? window.document.body;
     return (root.textContent ?? "").replace(/\s+/g, " ").trim();
+  } finally {
+    window.close();
+  }
+}
+
+const SERVICE_NAME: Readonly<Record<string, string>> = { ko: "교차운세", en: "Crossfate" };
+
+/**
+ * 유형 페이지 글이다. 기준을 뽑을 때 `main` 맨 앞에 있던 서비스 이름은 이제 공통 틀의 머리에 있다(ADR-0078 2.7).
+ * 틀의 머리에 그 이름이 실제로 있을 때만 옛 자리에 붙인다. 이름이 사라지면 기준과 어긋나 드러난다.
+ */
+function typePageTextOf(html: string, locale: string): string {
+  const { window } = new JSDOM(html);
+  try {
+    const name = SERVICE_NAME[locale] ?? "";
+    const inHeader = Array.from(window.document.querySelectorAll("header[data-frame-chrome] *")).some((node) => node.textContent?.trim() === name);
+    return (inHeader ? name : "") + mainTextOf(html);
   } finally {
     window.close();
   }
@@ -126,7 +144,7 @@ export async function regressionRenderer(): Promise<RegressionRenderer> {
       const name = typeNames(locale)[typeKey]?.name;
       if (name === undefined) return null;
       const page = await TypePage({ params: Promise.resolve({ locale, slug: toSlug(name) }) });
-      return mainTextOf(await renderToHtml(withI18nProvider(locale, page)));
+      return typePageTextOf(await renderToHtml(withI18nProvider(locale, page)), locale);
     },
     typePageMeta: async (typeKey, locale) => {
       const name = typeNames(locale)[typeKey]?.name;

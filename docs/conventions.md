@@ -72,7 +72,7 @@ superseded-by: null
 - 의존 방향: `engines` → `axes` → `match` → `narrate` → `apps/web`. 역방향 import 금지.
 - 워크스페이스 의존은 `"workspace:*"` 로 적는다.
 - 패키지 사이는 패키지 이름(`@crossfate/axes`)으로, 패키지 안은 상대 경로로 부른다. 확장자(`.js`)를 붙이지 않는다.
-- `apps/web` 안은 `@/` 별칭을 쓴다(`@/lib/store`, `@/components/Paywall`).
+- `apps/web` 안은 `@/` 별칭을 쓴다(`@/lib/store`, `@/components/ShareBar`).
 - 예외: 운영자가 `node apps/web/scripts/ops/<이름>.ts` 로 직접 읽는 ops 스크립트 그래프(진입 스크립트와 `ops-cli.ts`·`ops-store.ts`, 그 안에서 값으로 가져오는 `server/time.ts`·`server/purchases/purchase-rules.ts`·`server/metrics/unopened-rate.ts`)만 상대 import 에 `.ts` 확장자를 붙이고 `@/` 를 쓰지 않는다. Node 가 확장자 없는 상대 경로와 `@/` 별칭을 못 읽기 때문이다. 타입만 가져오는 import 는 Node 가 지우므로 `purchase-rules.ts` 는 기존 모양 그대로 둔다. 위 `.js` 금지 규칙은 그대로다. `.ts` 확장자 import 를 쓰는 파일은 모두 Next 의 import 그래프 밖이라 번들러에 걸리지 않는다.
 - import 묶음 순서(관찰): 프레임워크(`next`, `react`) → `@crossfate/*` → `@/app` → `@/components` → `@/lib`. 묶음 사이에 빈 줄을 둔다.
 - 타입만 가져올 때는 `import type` 을 쓴다.
@@ -80,8 +80,8 @@ superseded-by: null
 - 운영 서버 코드에서 `node:fs` 를 쓰지 않는다(Workers 에 없다). `node:crypto` 대신 Web Crypto 를 쓴다. 예외는 로컬 전용 `lib/db/file.ts` 와, 공유 이미지 그림을 자기 주소에서 못 받을 때만 파일을 읽는 `lib/design/type-art-server.ts`·`server/newyear/kit.ts` 다.
 - TypeScript: `tsconfig.base.json` 이 `strict`, `noUncheckedIndexedAccess`, `moduleResolution: Bundler` 를 켠다. 배열 접근 뒤 `!` 를 쓰는 곳이 있다(`parts[0]!`).
 - 스타일: Tailwind 4. 색과 글꼴은 `apps/web/app/globals.css` 의 `@theme` 토큰을 `var(--color-*)` 로 부른다(`text-[var(--color-muted)]`). 갈림은 붉은 계열(`--color-split`), 합의는 푸른 계열(`--color-consensus`), 다수는 `--color-majority`. 글꼴은 Noto Sans KR(본문), Gowun Batang(제목).
-- 여러 화면이 함께 쓰는 클래스 조합(기본 카드 `card`, 강조 카드 `cardAccent`, 주 버튼 `buttonPrimary`·`buttonPrimaryBase`, 입력칸 `field`, 선택지 `choice()`)은 `apps/web/components/ui.ts` 에서 가져다 쓴다. 바깥 여백·안쪽 여백·글자 크기만 쓰는 쪽에서 덧붙인다. 같은 문자열을 화면에 다시 적으면 `lib/__tests__/uiTokens.test.ts` 가 잡는다.
-- 키보드 초점 표시는 `globals.css` 의 기본 층이 링크·버튼·접힘에 한 번에 준다. 컴포넌트마다 `focus-visible:outline-*` 를 다시 적지 않는다. 입력 오류는 `aria-invalid` 로 표시하면 `field` 테두리가 붉어진다.
+- 여러 화면이 함께 쓰는 부품은 `apps/web/components/ui/` 에서 가져다 쓴다. 조각은 `Patch`·`PatchGrid`(링크가 누름을 스스로 다루면 `patchClass`), 버튼은 `Button`, 입력칸은 `Field`(직접 그리는 칸은 `FIELD_CLASS`·`FIELD_ERROR_CLASS`), 선택지는 `choiceClass()`, 화면 틀은 `PageFrame` 이다. 버튼 조합을 화면에 다시 적거나 지운 옛 부품을 부르면 `lib/__tests__/uiTokens.test.ts` 가 잡는다.
+- 키보드 초점 표시는 `globals.css` 의 기본 층이 링크·버튼·접힘에 한 번에 준다. 컴포넌트마다 `focus-visible:outline-*` 를 다시 적지 않는다. 입력 오류는 `aria-invalid` 로 표시하면 `FIELD_CLASS` 테두리가 붉어진다.
 
 ## 5. 테스트 규약
 

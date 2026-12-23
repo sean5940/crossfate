@@ -1,22 +1,26 @@
 /**
  * 결제 화면과 계약 내용 화면의 시험 진입점이다 (ADR 6절 `checkoutScreenElement`·`contractScreenElement`).
  *
- * 운영 결과·궁합 페이지가 그리는 기존 컴포넌트(`Paywall`·`PurchaseReceipt`)를 운영과 같은 props 로 그려서 돌려준다.
- * 새 화면을 만들지 않고 지금 화면을 그대로 그린다. 시험은 이 요소를 렌더해 화면 어디에도 낡은 문구가 없는지 본다.
+ * 운영 결제 화면이 쓰는 `CheckoutForm`·`CheckoutUnavailable` 과 계약 내용 카드 `PurchaseReceipt` 를 운영과 같은 props 로 그린다.
+ * 결제 폼 위에는 상품 글을 붙인다. 시험은 이 요소를 렌더해 화면 어디에도 낡은 문구가 없는지 본다.
+ * route 전체를 그려야 하면 `test-support/epic-20261104/checkout.ts` 의 `checkoutPageElement` 를 쓴다.
  *
  * 시험 도움 모듈이라 운영 코드가 불러서는 안 된다.
  * 부르는 시험은 `next/navigation`(결제 폼의 `useSearchParams`)과 `@/app/actions`(결제 폼이 값으로 불러오는 서버 액션 모듈)를 대체해야 한다.
  */
 
-import type { JSX } from "react";
+import type { ComponentProps, JSX } from "react";
 
-import { products, type Locale } from "@crossfate/narrate";
+import { products, type Locale, type Product } from "@crossfate/narrate";
 
+import { CheckoutUnavailable } from "@/components/global-launch/CheckoutUnavailable";
+import { getSaleMessages } from "@/components/global-launch/sale-messages";
+import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { withI18nProvider } from "@/components/open-step/refund-policy-page";
-import { Paywall } from "@/components/Paywall";
-import { toAppLocale, type PayFlowDeps } from "@/components/premium/sale-checkout";
+import { CheckoutForm } from "@/components/premium/CheckoutForm";
+import { saleLegalHref, toAppLocale, type PayFlowDeps } from "@/components/premium/sale-checkout";
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
-import { resolveSaleOffer, saleContextFor } from "@/server/global-launch/sale-offer";
+import { isLocaleClosedOffer, resolveSaleOffer, saleContextFor } from "@/server/global-launch/sale-offer";
 import { isEnabledLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import type { Purchase } from "@/lib/db";
@@ -62,9 +66,55 @@ function enabledLocale(locale: string): Locale {
 const unusedAction = async () => ({});
 
 /**
- * 결제 화면이다. 운영 페이지가 그리는 `Paywall` 을 포트원 결제(`live`)와 같은 props 로 그린다.
- * 안내 문구(`notice`)와 결제자 이름은 비우고 미리보기(`preview`)는 넘기지 않는다.
+ * 상품 글과 결제 폼을 한 구획에 그리는 시험용 틀이다. 판매 제안 판정은 운영 결제 화면(`checkoutRoute`)과 같다.
+ * 판매가 닫힌 언어면 아무것도 그리지 않고 판매 불가 접속이면 결제 불가 안내만 그린다.
  */
+function CheckoutSection({
+  locale,
+  ...form
+}: Omit<ComponentProps<typeof CheckoutForm>, "product"> & { locale: Locale; product: Product }) {
+  const { product, sale } = form;
+  const t = getMessages(locale).ui.paywall;
+  if (sale !== undefined && isLocaleClosedOffer(sale)) return null;
+  if (sale?.kind === "unavailable") {
+    const appLocale = toAppLocale(locale);
+    return (
+      <section>
+        <CheckoutUnavailable
+          product={sale.product}
+          messages={getSaleMessages(appLocale)}
+          termsHref={saleLegalHref(appLocale, "terms")}
+          refundHref={saleLegalHref(appLocale, "refund")}
+          termsLabel={t.termsLink}
+          refundLabel={t.refundLink}
+        />
+      </section>
+    );
+  }
+  return (
+    <section>
+      <p>{product.eyebrow}</p>
+      <h2 {...(sale ? { "data-ux-key": uxKeyGL("04", "product_name") } : {})}>{product.name}</h2>
+      <p>{product.tagline}</p>
+      <ul>
+        {product.includes.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+      <details>
+        <summary>{t.freeAlready}</summary>
+        <ul>
+          {product.freeAlready.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </details>
+      <CheckoutForm {...form} />
+    </section>
+  );
+}
+
+/** 결제 화면이다. 결제 폼을 포트원 결제(`live`)와 같은 props 로 그리고 결제자 이름은 비운다. */
 export async function checkoutScreenElement(input: CheckoutScreenInput): Promise<JSX.Element> {
   const locale = enabledLocale(input.locale);
   // 상태를 고른 시험(`phase`)은 이 에픽 전 마크업을 본다. 판매 제안은 상태를 고르지 않은 화면에만 단다.
@@ -82,11 +132,11 @@ export async function checkoutScreenElement(input: CheckoutScreenInput): Promise
       : undefined;
   return withI18nProvider(
     locale,
-    <Paywall
+    <CheckoutSection
+      locale={locale}
       product={products(locale)[input.product]}
       targetId={input.subjectId}
       action={unusedAction}
-      notice=""
       live={input.live ?? true}
       payerName=""
       initialPhase={input.phase}

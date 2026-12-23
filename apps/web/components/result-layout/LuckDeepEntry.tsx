@@ -17,7 +17,7 @@ export function LuckDeepEntry({ href, label }: LuckDeepEntryProps): JSX.Element 
     <a
       href={href}
       data-ux-key={timingUxKey("01", "luck_deep_entry")}
-      className="inline-flex min-h-11 items-center self-start text-sm font-bold break-keep text-[var(--color-gold)] underline underline-offset-4"
+      className="inline-flex min-h-12 items-center self-start text-[15px] leading-[22px] font-bold break-keep underline underline-offset-4"
     >
       {label}
     </a>

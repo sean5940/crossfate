@@ -72,6 +72,27 @@ describe("languageAlternateHref", () => {
     expect(languageAlternateHref("/type/nope", "ko", "en")).toBe("/en");
   });
 
+  it("한국어에서만 파는 기간 상품 결제는 다른 상품 결제가 아니라 첫 화면으로 보낸다", () => {
+    expect(languageAlternateHref("/result/abc/checkout?product=year-deep", "ko", "en")).toBe("/en");
+    expect(languageAlternateHref("/match/abc/checkout?product=week-deep", "ko", "en")).toBe("/en");
+    expect(languageAlternateHref("/result/abc/checkout", "ko", "en")).toBe("/en/result/abc/checkout");
+  });
+
+  it("언어·색인 스위치가 꺼진 프로세스에서도 같은 짝을 낸다", () => {
+    const pairs = listPublicPages().filter((page) => page.paths.has("ko") && page.paths.has("en"));
+    for (const kind of ["system", "compare", "type", "guide_index", "guide"]) {
+      expect(pairs.some((page) => page.kind === kind), kind).toBe(true);
+    }
+    for (const name of ["ENABLED_LOCALES", "GLOBAL_LAUNCH", "SEO_GEO_AEO_INDEXING"]) vi.stubEnv(name, "");
+    for (const { paths } of pairs) {
+      const ko = paths.get("ko") ?? "";
+      const en = paths.get("en") ?? "";
+      expect(languageAlternateHref(ko, "ko", "en"), ko).toBe(en);
+      expect(languageAlternateHref(en, "en", "ko"), en).toBe(ko);
+    }
+    expect(languageAlternateHref("/guides/nope", "ko", "en")).toBe("/en");
+  });
+
   it("영어 첫 화면에서 한국어로 돌아온다", () => {
     for (const path of ["/", "", "/en"]) expect(languageAlternateHref(path, "en", "ko"), path).toBe("/");
     expect(languageAlternateHref("/ko", "ko", "en")).toBe("/en");

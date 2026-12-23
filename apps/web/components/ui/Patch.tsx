@@ -31,8 +31,12 @@ const TONE_CLASS: Readonly<Record<PatchTone, string>> = {
 /** 읽는 글이 얹히는 조각은 결을 더 옅게 깐다. */
 const READING_TONES: ReadonlySet<PatchTone> = new Set(["kr-saemosi", "kr-ottchil-raised"]);
 
-/** 테두리 굵기는 0 이다. 색을 적어 두지 않으면 계산값이 글자 색을 따라가 조각마다 달라진다. */
-const PATCH_SHAPE = "relative isolate block min-w-0 rounded-none border-(--kr-seam-line) p-5";
+/**
+ * 테두리 굵기는 0 이다. 색을 적어 두지 않으면 계산값이 글자 색을 따라가 조각마다 달라진다.
+ * 화면 전체를 덮는 로딩 덮개를 품은 조각은 이웃 조각과 내비 위로 올린다. `isolate` 때문에 덮개의 z 값이 조각 밖에서 통하지 않는다.
+ */
+const PATCH_SHAPE =
+  "relative isolate block min-w-0 rounded-none border-(--kr-seam-line) p-5 has-[[data-loading-cover]]:z-50";
 
 /** 누름을 스스로 다루는 링크가 조각과 같은 모양을 내려고 쓴다. */
 export function patchClass(tone: PatchTone): string {

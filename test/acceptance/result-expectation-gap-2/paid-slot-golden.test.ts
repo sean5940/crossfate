@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * TC-result-expectation-gap-2-003: 사지 않음·산 뒤 열기 전·연 뒤 결과의 유료 안내 자리 안쪽 마크업이 B 에서 뽑은 골든과 같고
+ * TC-result-expectation-gap-2-003: 사지 않음·산 뒤 열기 전·연 뒤 결과의 유료 안내 자리 안쪽 글·문구 키 차례·링크 주소·누르는 요소가 B 에서 뽑은 골든과 같고
  * 열기 전 결과는 목차·안내 문구·열어보기 버튼을 보이며 리포트 본문 문장이 없다.
  * 골든은 TASK-0a 가 B 의 worktree 에서 같은 렌더 길(대표 결과, 결과를 만든 브라우저 문맥)로 뽑았다. 지금 동작을 지키는 TC 라 green 이다.
  */
@@ -20,6 +20,7 @@ import {
 } from "@/test-support/paid-slot-golden";
 import type { PaidSlotGoldenState } from "@/test-support/paid-slot-golden";
 
+import { parseHtml } from "../../../integration_test/acceptance/result-expectation-gap/support/html-reading";
 import {
   expectEpicKeysMatch,
   PAID_SLOT,
@@ -77,6 +78,24 @@ const STATES: readonly { state: PaidSlotGoldenState; purchase: PurchaseState }[]
 ];
 const LOCALES: readonly AppLocale[] = ["ko", "en"];
 
+/**
+ * 조각의 글·문구 키 차례·링크 주소·누르는 요소다. 공통 부품으로 바꾸면 class 와 감싸는 요소만 달라지고 글과 순서는 그대로다(ADR-0078 2.2).
+ * 그래서 마크업 전체 대신 이 넷을 골든과 견준다.
+ */
+function slotContent(markup: string): { text: string; keys: string; links: string; controls: string } {
+  const { document, close } = parseHtml(markup);
+  const content = {
+    text: (document.body.textContent ?? "").replace(/\s+/g, " ").trim(),
+    keys: Array.from(document.querySelectorAll("[data-ux-key]"), (node) => node.getAttribute("data-ux-key")).join("\n"),
+    links: Array.from(document.querySelectorAll("a[href]"), (node) => node.getAttribute("href")).join("\n"),
+    controls: Array.from(document.querySelectorAll("a, button, input, form, summary"), (node) =>
+      [node.localName, node.getAttribute("type"), node.hasAttribute("disabled") ? "disabled" : "", node.getAttribute("data-ux-key")].join(" "),
+    ).join("\n"),
+  };
+  close();
+  return content;
+}
+
 /** 두 문자열의 첫 차이 위치와 앞뒤 80자다. */
 function firstDifference(actual: string, expected: string): string {
   let at = 0;
@@ -133,9 +152,13 @@ describe("유료 안내 자리 골든", () => {
           close();
           continue;
         }
-        const actual = normalizePaidSlotMarkup(paidSlotInnerMarkup(document));
-        const expected = normalizePaidSlotMarkup(golden.markup);
-        expect(actual === expected, `${where} 안쪽 마크업이 골든과 같음. ${actual === expected ? "" : firstDifference(actual, expected)}`).toBe(true);
+        const actual = slotContent(normalizePaidSlotMarkup(paidSlotInnerMarkup(document)));
+        const expected = slotContent(normalizePaidSlotMarkup(golden.markup));
+        expect(expected.text.length, `${where} 골든 글 길이`).toBeGreaterThan(0);
+        for (const part of ["text", "keys", "links", "controls"] as const) {
+          const same = actual[part] === expected[part];
+          expect(same, `${where} 안쪽 ${part} 가 골든과 같음. ${same ? "" : firstDifference(actual[part], expected[part])}`).toBe(true);
+        }
 
         const area = byKey(document, REPORT_AREA)[0];
         if (purchase === "before-open") {

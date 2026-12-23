@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { unlockReport } from "@/app/actions";
 import { checkoutPageContent } from "@/components/checkout/checkout-page";
 import { PeriodCheckoutSection } from "@/components/fortune-calendar/PeriodCheckoutSection";
+import { PageFrame } from "@/components/ui/PageFrame";
 import { pageContext } from "@/i18n/server";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
 import { isOwner } from "@/lib/ownership";
@@ -39,9 +40,11 @@ export default async function MatchCheckoutPage({ params, searchParams }: Params
   if (product !== "year-deep" && product !== "week-deep") {
     if (locale !== "ko" && locale !== "en") notFound();
     return (
-      <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
-        {await checkoutPageContent({ product: "match-deep", id, locale, now: getNow() })}
-      </main>
+      <PageFrame locale={locale} pathname={`/match/${id}/checkout`}>
+        <div className="max-w-2xl pt-4">
+          {await checkoutPageContent({ product: "match-deep", id, locale, now: getNow() })}
+        </div>
+      </PageFrame>
     );
   }
 
@@ -55,16 +58,19 @@ export default async function MatchCheckoutPage({ params, searchParams }: Params
   const nickname = ownId === match.a ? a?.nickname : b?.nickname;
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
-      <PeriodCheckoutSection
-        product="week-deep"
-        subjectId={id}
-        locale={locale}
-        now={now}
-        live={paymentAdapter().live}
-        payerName={defaultPayerName(nickname, ownId !== null)}
-        action={unlockReport}
-      />
-    </main>
+    // 상품까지 적어야 언어 링크가 다른 상품(match-deep) 결제로 가지 않고 첫 화면으로 간다.
+    <PageFrame locale={locale} pathname={`/match/${id}/checkout?product=week-deep`}>
+      <div className="max-w-2xl pt-4">
+        <PeriodCheckoutSection
+          product="week-deep"
+          subjectId={id}
+          locale={locale}
+          now={now}
+          live={paymentAdapter().live}
+          payerName={defaultPayerName(nickname, ownId !== null)}
+          action={unlockReport}
+        />
+      </div>
+    </PageFrame>
   );
 }
