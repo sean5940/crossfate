@@ -6,6 +6,9 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
+import type { BirthInput } from "@crossfate/engines";
+import { CELL_BASIS_TEXT, CELL_IPCHUN_TEXT, birthCellView, type BirthCellView } from "@crossfate/narrate";
+
 import { REACTION_MESSAGES_KO } from "@/components/reactions/messages";
 import type { ResultBodyLayout } from "@/components/result-layout/layout";
 import { ResultBody } from "@/components/result-layout/ResultBody";
@@ -70,6 +73,7 @@ function render(
   slots: Partial<Slots> = {},
   luckDeepEntry: React.JSX.Element | null = null,
   layout?: ResultBodyLayout,
+  birthCell?: BirthCellView | null,
 ): Document {
   const html = renderToStaticMarkup(
     <ResultBody
@@ -82,6 +86,7 @@ function render(
       {...SLOTS}
       {...slots}
       layout={layout}
+      birthCell={birthCell}
     />,
   );
   return new DOMParser().parseFromString(html, "text/html");
@@ -188,6 +193,61 @@ describe("유형 덩어리", () => {
     expect(img?.getAttribute("class")?.split(/\s+/)).toEqual(
       expect.arrayContaining(["h-22", "w-22", "shrink-0", ...TYPE_ART_FRAME_CLASS.split(/\s+/)]),
     );
+  });
+});
+
+describe("유형 덩어리의 자기 칸", () => {
+  function renderCell(input: BirthInput | null): Document {
+    const birthCell = input === null ? null : birthCellView(input, "ko");
+    return render(modelWith(true), undefined, undefined, null, undefined, birthCell);
+  }
+
+  /** 유형 이름이 든 글 묶음의 자식을 문서 순서대로 [표지, 글] 로 옮긴다. */
+  function typeTexts(doc: Document): [string | null, string | null][] {
+    const texts = doc.querySelector('[data-ux-key="ux.result_expectation_gap.01.type_name"]')?.parentElement;
+    return Array.from(texts?.children ?? []).map((child) => [
+      child.getAttribute("data-birth-cell") ?? child.getAttribute("data-ux-key"),
+      child.textContent,
+    ]);
+  }
+
+  const TYPE_NAME = ["ux.result_expectation_gap.01.type_name", "유형 이름"];
+  const TYPE_LINK = ["ux.epic_20261104.03.type_link", "유형 풀이 보기"];
+
+  it("3월생이면 유형 이름과 풀이 링크 사이에 칸 이름·글·근거 문장이 하나씩 나온다", () => {
+    const input: BirthInput = { date: "2024-03-01" };
+    const cell = birthCellView(input, "ko");
+    const doc = renderCell(input);
+    expect(typeTexts(doc)).toEqual([
+      TYPE_NAME,
+      ["name", cell?.name],
+      ["text", cell?.text],
+      ["basis", CELL_BASIS_TEXT],
+      TYPE_LINK,
+    ]);
+    expect(doc.querySelectorAll("[data-birth-cell]")).toHaveLength(3);
+  });
+
+  it("2월생이면 근거 문장 다음에 입춘 문장까지 네 개가 나온다", () => {
+    const input: BirthInput = { date: "2024-02-29" };
+    const cell = birthCellView(input, "ko");
+    const doc = renderCell(input);
+    expect(typeTexts(doc)).toEqual([
+      TYPE_NAME,
+      ["name", cell?.name],
+      ["text", cell?.text],
+      ["basis", CELL_BASIS_TEXT],
+      ["ipchun", CELL_IPCHUN_TEXT],
+      TYPE_LINK,
+    ]);
+    expect(doc.querySelectorAll("[data-birth-cell]")).toHaveLength(4);
+  });
+
+  it("칸이 null 이면 칸 요소가 하나도 없고 넘기지 않은 화면과 마크업이 같다", () => {
+    const doc = renderCell(null);
+    expect(doc.querySelectorAll("[data-birth-cell]")).toHaveLength(0);
+    expect(typeTexts(doc)).toEqual([TYPE_NAME, TYPE_LINK]);
+    expect(doc.body.innerHTML).toBe(render(modelWith(true)).body.innerHTML);
   });
 });
 
