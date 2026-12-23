@@ -25,8 +25,7 @@ export function dateToolHref(tool: DateTool): string {
   return publicPath("ko", `/${tool}`);
 }
 
-/** 어느 언어 신호에서도 옮기지 않을 한국어 전용 주소인지 본다. 아직 자리만 있어 늘 거짓이다. */
+/** 어느 언어 신호에서도 옮기지 않을 한국어 전용 주소인지 본다. 끝에 `/` 가 붙은 주소도 같은 화면이다. */
 export function koreanOnlyPath(pathname: string): boolean {
-  void pathname;
-  return false;
+  return DATE_TOOL_ENTRIES.some(({ path }) => pathname === path || pathname === `${path}/`);
 }

@@ -197,39 +197,50 @@ export const TAEKIL_REASON_TEMPLATES: Readonly<
   },
 };
 
-export const MANSE_RULES_TEXT: string = [
-  "해는 입춘에 바뀌고 달은 절기에 바뀌는 것으로 봐요.",
-  "한국에서 태어났거나 태어난 곳을 비워 두면 그때 한국에서 쓰던 서머타임과 표준시를 실제 시각으로 바꿔 계산해요.",
-  "한국에서 태어난 곳을 알려 주면 경도 1도에 4분씩 시각을 옮겨요. 태어난 곳을 비워 두면 옮기지 않아요.",
-  "이렇게 옮긴 시각이 밤 11시부터 자정까지인 야자시면 날의 기둥은 그날 것을 쓰고 시의 기둥은 다음 날 천간으로 세워요. 시의 기둥을 그날 천간으로 세우는 만세력과는 시의 기둥이 다를 수 있어요.",
-  "해외에서 태어났으면 그곳의 서머타임만 빼고 경도는 보정하지 않아요. 야자시의 시의 기둥도 그날 천간으로 세워요.",
-].join(" ");
-
-/** 목적마다 적은 십신과 차례는 `TAEKIL_RULES` 와 같아야 한다(시험이 지킨다). */
-export const TAEKIL_RULES_TEXT: string = [
-  "날을 고르는 법은 유파마다 달라요. 여기서는 아래 규칙 하나로 골라요.",
-  "손 없는 날은 음력 날짜의 끝자리가 9나 0인 날이에요.",
-  "태어난 날의 천간인 일간과 그날의 천간을 견주어 십신을 찾아요.",
-  "이사는 정인·편인·정재·식신의 날 가운데 손 없는 날만 골라요.",
-  "혼인은 정재·정관·정인, 개업은 식신·정재·편재, 계약은 정관·정인·정재의 날을 골라요.",
-  "이 셋은 손 없는 날을 앞에 두고 그다음은 날짜가 이른 차례로 놓아요.",
-  "한 달에 다섯 날까지만 보여 줘요.",
-].join(" ");
-
 /** 화면이 한 줄씩 그리는 규칙 글. */
 export interface RuleLine<K extends string> {
   key: K;
   text: string;
 }
 
-/** 만세력 화면의 규칙 줄. 아직 자리만 있어 비어 있다(ADR-0081 6절). */
-export const MANSE_RULE_LINES: readonly RuleLine<"dst" | "longitude" | "midnight">[] = [];
+export const MANSE_RULE_LINES: readonly RuleLine<"dst" | "longitude" | "midnight">[] = [
+  {
+    key: "dst",
+    text: "해는 입춘에 바뀌고 달은 절기에 바뀌는 것으로 봐요. 한국에서 태어났거나 태어난 곳을 비워 두면 그때 한국에서 쓰던 서머타임과 표준시를 실제 시각으로 바꿔 계산해요.",
+  },
+  {
+    key: "longitude",
+    text: "한국에서 태어난 곳을 알려 주면 경도 1도에 4분씩 시각을 옮겨요. 태어난 곳을 비워 두면 옮기지 않아요. 해외에서 태어났으면 그곳의 서머타임만 빼고 경도는 보정하지 않아요.",
+  },
+  {
+    key: "midnight",
+    text: "이렇게 옮긴 시각이 밤 11시부터 자정까지인 야자시면 날의 기둥은 그날 것을 쓰고 시의 기둥은 다음 날 천간으로 세워요. 시의 기둥을 그날 천간으로 세우는 만세력과는 시의 기둥이 다를 수 있어요. 해외에서 태어났으면 야자시의 시의 기둥도 그날 천간으로 세워요.",
+  },
+];
 
-/** 택일 화면이 목적마다 보여 줄 규칙 줄. 아직 자리만 있어 빈 배열이다(ADR-0081 6절). */
+export const MANSE_RULES_TEXT: string = MANSE_RULE_LINES.map(({ text }) => text).join(" ");
+
+const SON_LINE: RuleLine<"son"> = { key: "son", text: "손 없는 날은 음력 날짜의 끝자리가 9나 0인 날이에요." };
+
+/** 목적마다 적은 십신과 차례는 `TAEKIL_RULES` 와 같아야 한다(시험이 지킨다). */
+const PURPOSE_LINES: Readonly<Record<TaekilPurpose, string>> = {
+  move: "이사는 정인·편인·정재·식신의 날 가운데 손 없는 날만 골라요.",
+  marriage: "혼인은 정재·정관·정인의 날을 골라요. 손 없는 날을 앞에 두고 그다음은 날짜가 이른 차례로 놓아요.",
+  opening: "개업은 식신·정재·편재의 날을 골라요. 손 없는 날을 앞에 두고 그다음은 날짜가 이른 차례로 놓아요.",
+  contract: "계약은 정관·정인·정재의 날을 골라요. 손 없는 날을 앞에 두고 그다음은 날짜가 이른 차례로 놓아요.",
+};
+
+const SCOPE_LINE: RuleLine<"scope"> = {
+  key: "scope",
+  text: "날을 고르는 법은 유파마다 달라요. 여기서는 태어난 날의 천간인 일간과 그날의 천간을 견주어 십신을 찾고 한 달에 다섯 날까지만 보여 줘요.",
+};
+
+/** 택일 화면이 목적마다 보여 줄 규칙 줄. */
 export function taekilRuleLines(purpose: TaekilPurpose): readonly RuleLine<"son" | "purpose" | "scope">[] {
-  void purpose;
-  return [];
+  return [SON_LINE, { key: "purpose", text: PURPOSE_LINES[purpose] }, SCOPE_LINE];
 }
+
+export const TAEKIL_RULES_TEXT: string = [SON_LINE.text, ...Object.values(PURPOSE_LINES), SCOPE_LINE.text].join(" ");
 
 export const DISCLAIMER_TEXT: string = "오락으로 즐기는 참고용 풀이예요. 중요한 결정은 실제 사정을 보고 직접 내려 주세요.";
 

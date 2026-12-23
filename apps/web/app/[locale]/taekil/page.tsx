@@ -3,8 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { JSX } from "react";
 
-import { DateToolScreen } from "@/components/date-tools/DateToolScreen";
-import { PageFrame } from "@/components/ui/PageFrame";
+import { DateToolPage } from "@/components/date-tools/DateToolPage";
 import { pageContext } from "@/i18n/server";
 import { DATE_TOOL_ENTRIES, dateToolHref } from "@/lib/date-tools/entries";
 import { isIndexingReleased } from "@/server/seo/release";
@@ -34,8 +33,15 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function TaekilPage({ params }: Params): Promise<JSX.Element> {
   await requireKo(params);
   return (
-    <PageFrame locale="ko" pathname="/taekil">
-      <DateToolScreen tool="taekil" />
-    </PageFrame>
+    <DateToolPage
+      tool="taekil"
+      title={TITLE ?? ""}
+      lead={DESCRIPTION}
+      guides={{
+        guide_pick: "고른 달에서 맞는 날을 다섯 날까지 보여요.",
+        guide_reason: "날마다 음력 날짜, 손 없는 날인지, 왜 골랐는지를 함께 적어요.",
+        guide_rule: "어떤 규칙으로 골랐는지도 숨기지 않고 보여요.",
+      }}
+    />
   );
 }

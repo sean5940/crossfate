@@ -211,44 +211,45 @@ describe("이벤트 여섯", () => {
   });
 });
 
-describe("스텁은 결과를 내지 않는다", () => {
-  it("엔진 스텁은 빈 배열을 낸다", () => {
-    expect(taekilMonthOptions("2026-12-23")).toEqual([]);
-    expect(MANSE_RULE_LINES).toEqual([]);
-    for (const purpose of PURPOSES) expect(taekilRuleLines(purpose)).toEqual([]);
+describe("구현이 들어온 자리", () => {
+  it("엔진이 달 목록과 규칙 세 줄을 낸다", () => {
+    expect(taekilMonthOptions("2026-12-23")).toHaveLength(13);
+    expect(MANSE_RULE_LINES).toHaveLength(3);
+    for (const purpose of PURPOSES) expect(taekilRuleLines(purpose)).toHaveLength(3);
   });
 
-  it("넷째 인자는 아직 결과를 바꾸지 않는다", () => {
-    expect(pickTaekil(BIRTH, "marriage", "2027-01", { from: "2027-01-20" })).toEqual(
-      pickTaekil(BIRTH, "marriage", "2027-01"),
-    );
+  it("넷째 인자의 날보다 앞선 날은 고르지 않는다", () => {
+    const result = pickTaekil(BIRTH, "marriage", "2027-01", { from: "2027-01-20" });
+    if (!result.ok) throw new Error(result.error);
+    expect(result.picks.length).toBeGreaterThan(0);
+    expect(result.picks.filter(({ date }) => date < "2027-01-20")).toEqual([]);
   });
 
-  it("한국어 전용 주소 판정과 입력 검사는 아직 통과시키지 않는다", () => {
-    expect(koreanOnlyPath("/manse")).toBe(false);
-    expect(checkBirthDraft(SAMPLE_BIRTH_DRAFT, "2026-12-23").ok).toBe(false);
-    expect(() => toBirthInput(SAMPLE_BIRTH_DRAFT)).toThrow();
+  it("시안의 출생 입력을 계산 입력으로 바꾼다", () => {
+    expect(koreanOnlyPath("/manse")).toBe(true);
+    expect(checkBirthDraft(SAMPLE_BIRTH_DRAFT, "2026-12-23").ok).toBe(true);
+    expect(toBirthInput(SAMPLE_BIRTH_DRAFT)).toMatchObject({ date: "1965-03-21", time: "14:00", gender: "female" });
   });
 
-  it("저장소를 읽거나 쓰지 않는다", () => {
-    const stored = new Map<string, string>([[DATE_TOOL_BIRTH_STORAGE_KEY, JSON.stringify(SAMPLE_BIRTH_DRAFT)]]);
-    expect(readStoredBirth({ getItem: (key) => stored.get(key) ?? null })).toBeNull();
-    stored.clear();
+  it("저장한 출생 입력을 다시 읽는다", () => {
+    const stored = new Map<string, string>();
     storeBirth({ setItem: (key, value) => void stored.set(key, value) }, SAMPLE_BIRTH_DRAFT);
-    expect(stored.size).toBe(0);
+    expect(readStoredBirth({ getItem: (key) => stored.get(key) ?? null })).toEqual(SAMPLE_BIRTH_DRAFT);
   });
 
+  it.each(TOOLS)("화면 %s 는 서버에서 입력 상태로 그린다", (tool) => {
+    const html = renderToStaticMarkup(createElement(DateToolScreen, { tool }));
+    expect(html).toContain(`data-date-tool="${tool}"`);
+    expect(html).toContain('data-status="input"');
+  });
+});
+
+describe("스텁은 결과를 내지 않는다", () => {
   it("입구 조각은 한국어에서도 그리지 않는다", () => {
     for (const locale of ["ko", "en"] as const) {
       expect(DateToolEntryList({ locale, place: "home" })).toBeNull();
     }
     expect(renderToStaticMarkup(createElement(DateToolEntryTracker, { place: "home" }))).toBe("");
-  });
-
-  it.each(TOOLS)("화면 %s 는 입력 상태의 빈 틀만 낸다", (tool) => {
-    expect(renderToStaticMarkup(createElement(DateToolScreen, { tool }))).toBe(
-      `<form data-date-tool="${tool}" data-status="input"></form>`,
-    );
   });
 });
 

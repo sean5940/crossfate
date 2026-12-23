@@ -110,6 +110,21 @@ describe("resolveLocaleRoute", () => {
     });
   });
 
+  // 영어판이 없는 화면이라 옮기면 404 다(ADR-0081).
+  it("한국어에만 있는 화면은 영어 쿠키와 영어 브라우저에서도 이동하지 않는다", () => {
+    for (const path of ["/manse", "/iljin", "/taekil?a=1"]) {
+      expect(decide(path, { acceptLanguage: "en-US" }), path).toEqual({ kind: "pass", setCookie: null, signal: null });
+      expect(decide(path, { cookieHeader: "cf_locale=en" }), path).toEqual({
+        kind: "pass",
+        setCookie: null,
+        signal: { kind: "pref_ignored", pref: "en", served: "ko" },
+      });
+      expect(decide(path, { cookieHeader: "cf_locale=en", requestKind: "rsc" }).kind, path).toBe("pass");
+    }
+    expect(decide("/manses", { cookieHeader: "cf_locale=en" })).toMatchObject({ location: "/en/manses" });
+    expect(decide("/omikuji", { acceptLanguage: "en-US" })).toMatchObject({ location: "/en/omikuji" });
+  });
+
   it("뿌리 밖 주소는 고른 언어를 따르고 정적 주소와 api 는 쿠키가 있어도 이동하지 않는다", () => {
     const cookieHeader = "cf_locale=en";
     expect(decide("/birth?a=1", { cookieHeader, acceptLanguage: "ko" })).toMatchObject({ location: "/en/birth?a=1", signal: null });
