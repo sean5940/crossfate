@@ -1,5 +1,6 @@
 // 시그니처는 ADR-0014 6절 그대로.
 // Worker 진입점(worker.ts)이 쓰므로 `@/` 별칭 없이 상대 경로로만 가져온다.
+import { koreanOnlyPath } from "../lib/date-tools/entries";
 import { NON_LOCALE_FIRST_SEGMENTS, enabledLocales, type AppLocale, type SwitchEnv } from "./config";
 
 /** q 값은 0 이상 1 이하, 소수점 아래 셋째 자리까지만 인정한다(RFC 9110). */
@@ -54,6 +55,8 @@ export function entryRedirectLocation(
   const last = segments[segments.length - 1] ?? "";
   if ((enabledLocales(env) as readonly string[]).includes(first)) return null;
   if (NON_LOCALE_FIRST_SEGMENTS.includes(first)) return null;
+  // 다른 언어판이 없는 화면이라 옮기면 404 다.
+  if (koreanOnlyPath(url.pathname)) return null;
   if (last.includes(".")) return null;
   // 한국어로 고른 접속은 이동하지 않고 접두어 없는 주소에서 그대로 그린다(next.config 의 기본 언어 rewrite).
   // 사이트맵·대표 주소가 접두어 없는 한국어 주소라서 /ko 로 보내면 검색 로봇이 대표 주소에서 307 을 받는다(2026-11-01 운영).
