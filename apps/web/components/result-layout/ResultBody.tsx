@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Fragment } from "react";
 import type { CSSProperties, JSX, ReactNode } from "react";
-import type { Locale as AppLocale } from "@crossfate/narrate";
+import type { BirthCellView, Locale as AppLocale } from "@crossfate/narrate";
 
 import { epicUxKey } from "@/components/checkout/ux-key";
 import { ReactionList } from "@/components/reactions/ReactionList";
@@ -44,6 +44,8 @@ export interface ResultBodyProps {
   afterSections: JSX.Element | null;
   /** 폭 1024 이상 배치(UXDR-0043). 없으면 한 단이다. */
   layout?: ResultBodyLayout;
+  /** 태어난 날과 띠로 정한 자기 칸. 아직 그리지 않는다. */
+  birthCell?: BirthCellView | null;
 }
 
 type ResultBodyChildKey = (typeof RESULT_BODY_CHILD_ORDER)[number];
