@@ -96,7 +96,7 @@ export function OmikujiSaveButton(props: {
       <p
         data-ux-key={uxKeyE20261119I2("02", "save_status")}
         aria-live="polite"
-        className={statusText === null ? saveStatusMarginClass(false) : `${saveStatusMarginClass(true)} ${KR_LABEL}`}
+        className={`${saveStatusMarginClass(statusText !== null)} ${statusText === null ? "" : KR_LABEL}`.trim()}
       >
         {statusText}
       </p>
