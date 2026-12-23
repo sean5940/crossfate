@@ -77,6 +77,8 @@ base 부터 실패하던 것은 `all-screens.test.ts` 4건(TASK-4 몫)과 `seo-g
 - 산통 대체 텍스트는 산가지가 나와 있다고 말하지만 3D 기본 장면에는 나와 있지 않다.
 - 바닥글은 옛 가운데 정렬이다.
 
+- 결정 기록 (2026-12-23, 하네스): `test/acceptance/epic-20261119/tc-009-stage-timeline.test.tsx`, `test/acceptance/omikuji-draw-i3/task2-draw-panel.test.tsx`, `test/acceptance/omikuji-draw-i3/task2-result-server.test.ts`, `test/acceptance/omikuji-draw-i3/task2-result.test.tsx`, `test/acceptance/global-reach-10k/hreflang.test.ts` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-6(PR #1092)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-6 -->
+
 ## N. Notes
 
 - 옛 판 화면을 밝은 판과 1280 에서 보지 않았다. 공유 화면은 어두운 판과 1280 을 보지 않았다.
