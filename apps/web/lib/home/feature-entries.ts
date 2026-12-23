@@ -23,9 +23,15 @@ export const FEATURE_ENTRIES: readonly FeatureEntry[] = [
     path: "/newyear",
     uxKey: "ux.crossfate_s3_design_md.01.feature_newyear",
   },
-  { key: "manseryeok", covers: ["manseryeok"], path: null, uxKey: null },
-  { key: "iljin", covers: ["iljin"], path: null, uxKey: null },
-  { key: "taekil", covers: ["taekil"], path: null, uxKey: null },
+  // 아래 셋은 한국어에만 화면이 있어 영어에서는 라우트 표가 거른다.
+  {
+    key: "manseryeok",
+    covers: ["manseryeok"],
+    path: "/manse",
+    uxKey: "ux.crossfate_s3_design_md.01.feature_manseryeok",
+  },
+  { key: "iljin", covers: ["iljin"], path: "/iljin", uxKey: "ux.crossfate_s3_design_md.01.feature_iljin" },
+  { key: "taekil", covers: ["taekil"], path: "/taekil", uxKey: "ux.crossfate_s3_design_md.01.feature_taekil" },
 ];
 
 /** 화면이 있고 그 언어가 열린 입구만 주소를 붙여 낸다. */

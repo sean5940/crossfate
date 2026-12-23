@@ -45,7 +45,16 @@ const COMMON_KEYS = [
   ...SYSTEM_KEYS,
   `${FIRST}.agree_notice`,
 ];
-const KO_KEYS = [`${S3}.lang_en`, `${S3}.types_link`, `${DRAW}.omikuji_entry_lead`, `${DRAW}.omikuji_entry`];
+const DATE_TOOL_KEYS = ["manseryeok", "iljin", "taekil"].flatMap((feature) =>
+  ["", "_name", "_desc"].map((part) => `${S3}.feature_${feature}${part}`),
+);
+const KO_KEYS = [
+  `${S3}.lang_en`,
+  `${S3}.types_link`,
+  `${DRAW}.omikuji_entry_lead`,
+  `${DRAW}.omikuji_entry`,
+  ...DATE_TOOL_KEYS,
+];
 
 const PAYMENT_WORDS = /결제|환불|payment|refund|checkout|[0-9][0-9,]*\s*원|[₩$€£¥]\s*[0-9]/i;
 
@@ -127,6 +136,32 @@ describe("첫 화면", () => {
     ];
     for (const target of targets) expect(hrefs, target).toContain(`${prefix}${target}`);
     expect(hrefs.filter((href) => href?.includes("/newyear"))).toHaveLength(1);
+  });
+
+  it("한국어 기능 입구는 신년·만세력·오늘의 일진·택일 순서이고 날짜 도구 셋에만 표시가 붙는다", async () => {
+    const links = [...(byKey(await firstScreen("ko"), `${S3}.feature_list`)[0]?.querySelectorAll("a") ?? [])];
+    expect(
+      links.map((a) => [
+        a.getAttribute("href"),
+        a.getAttribute("data-date-tool-entry"),
+        ...[...a.querySelectorAll("[data-ux-key]")].map((node) => node.textContent),
+      ]),
+    ).toEqual([
+      ["/newyear", null, "2027 신년 운세", "토정비결과 띠·삼재로 올해를 봐요"],
+      ["/manse", "manse", "만세력", "내 사주 네 기둥과 대운을 표로 봐요"],
+      ["/iljin", "iljin", "오늘의 일진", "오늘이 내 일간과 어떤 날인지 봐요"],
+      ["/taekil", "taekil", "택일", "이사·혼인·개업·계약 날을 골라요"],
+    ]);
+    expect(links.filter((a) => a.hasAttribute("target"))).toEqual([]);
+    // 넷이 한 묶음으로 보이려면 조각 모양이 같아야 한다.
+    expect(new Set(links.map((a) => [...a.classList].sort().join(" "))).size).toBe(1);
+  });
+
+  it("영어 화면에는 날짜 도구 입구도 그 주소로 가는 링크도 없다", async () => {
+    const page = await firstScreen("en");
+    expect(page.querySelectorAll("[data-date-tool-entry]")).toHaveLength(0);
+    const hrefs = [...page.querySelectorAll("a[href]")].map((a) => a.getAttribute("href") ?? "");
+    expect(hrefs.filter((href) => /\/(manse|iljin|taekil)(?=$|[?#/])/.test(href))).toEqual([]);
   });
 
   it("뽑기 입구는 산통 정지 그림과 대체 글을 함께 둔다", async () => {
