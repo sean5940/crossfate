@@ -58,11 +58,10 @@ export interface OpenOptions {
   viewport?: Viewport;
   now?: string;
   timezoneId?: string;
-  cookies?: readonly { name: string; value: string }[];
 }
 
 /** 새 문맥과 탭 하나를 연다. `Date` 만 고정하고 타이머는 흐른다. 바깥 주소는 모두 끊는다. */
-export async function openContext(browser: Browser, baseUrl: string, opts: OpenOptions = {}): Promise<Opened> {
+export async function openContext(browser: Browser, opts: OpenOptions = {}): Promise<Opened> {
   const [width, height] = opts.viewport ?? PHONE;
   const mobile = width < 768;
   const context = await browser.newContext({
@@ -93,16 +92,13 @@ export async function openContext(browser: Browser, baseUrl: string, opts: OpenO
     gtag.push(call);
   });
   await context.addInitScript(GTAG_PROBE);
-  if (opts.cookies !== undefined && opts.cookies.length > 0) {
-    await context.addCookies(opts.cookies.map((cookie) => ({ ...cookie, url: baseUrl, httpOnly: true })));
-  }
   const page = await context.newPage();
   return { context, page, requests, gtag, errors, visited, close: () => context.close().catch(() => undefined) };
 }
 
 /** 문맥을 열고 화면 하나를 연다. */
 export async function openTool(browser: Browser, baseUrl: string, tool: Tool, opts: OpenOptions = {}): Promise<Opened> {
-  const opened = await openContext(browser, baseUrl, opts);
+  const opened = await openContext(browser, opts);
   await visit(opened.page, `${baseUrl}/${tool}`);
   return opened;
 }

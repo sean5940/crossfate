@@ -25,7 +25,7 @@ const BLANK_FORM = { year: "", month: "", day: "", time: "", place: "", gender: 
 it("TC-manse-daily-taekil-i2-001 한국어 첫 화면의 입구 셋이 각각 맞는 화면을 열고 영어 첫 화면에는 입구가 없다", async () => {
   const { baseUrl } = server.web;
   for (const viewport of [PHONE, DESKTOP]) {
-    const { context, page, close } = await openContext(chrome.browser, baseUrl, { viewport });
+    const { context, page, close } = await openContext(chrome.browser, { viewport });
     const label = `폭 ${viewport[0]}`;
     try {
       expect(await visit(page, `${baseUrl}/`), `${label}: 첫 화면`).toBe(200);
@@ -47,7 +47,7 @@ it("TC-manse-daily-taekil-i2-001 한국어 첫 화면의 입구 셋이 각각 �
 it("TC-manse-daily-taekil-i2-009 한국어 개인 결과 화면의 입구 셋이 각각 맞는 화면을 열고 영어 개인 결과에는 입구가 없다", async () => {
   const { baseUrl } = server.web;
   for (const viewport of [PHONE, DESKTOP]) {
-    const { context, page, close } = await openContext(chrome.browser, baseUrl, { viewport, cookies: seed.ownerCookies });
+    const { context, page, close } = await openContext(chrome.browser, { viewport });
     const label = `폭 ${viewport[0]}`;
     try {
       expect(await visit(page, `${baseUrl}/result/${seed.resultId}`), `${label}: 개인 결과`).toBe(200);
@@ -81,7 +81,7 @@ it("TC-manse-daily-taekil-i2-014 첫 화면과 개인 결과의 입구가 보일
     for (const tool of TOOLS) {
       for (const choice of ["accept", "reject"] as const) {
         const label = `${place} ${tool} ${choice}`;
-        const opened = await openWithConsent(chrome.browser, baseUrl, choice, { cookies: seed.ownerCookies });
+        const opened = await openWithConsent(chrome.browser, baseUrl, choice);
         try {
           const { page } = opened;
           await visit(page, `${baseUrl}${path}`);

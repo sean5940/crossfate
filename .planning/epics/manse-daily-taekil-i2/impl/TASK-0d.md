@@ -37,8 +37,8 @@ superseded-by: null
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | V1 충족 · integration 15건이 모두 `AssertionError` 로 실패. 수집 오류·건너뜀·todo 0건<br>V2 충족 · static 정한 `git grep` 0줄<br>V3 충족 · static `it(` 이름이 001~015 마다 하나<br>V4 충족 · integration TC-007·013·014 가 이벤트 목록을 매개변수까지 `toEqual` 로 본다<br>V5 충족 · static 정한 `git grep` 0줄 | 해당 없음(시험만 더했다) | 구현 전이라 스텁 위 red 가 이를 대신한다 | 테스트: `test/acceptance/manse-daily-taekil-i2/*.test.ts` ← TC-001~015<br>케이스 판단: 표본의 전제는 `env.test.ts` 2건이 엔진만 불러 확인하고 통과한다 |
-| 2 | V6 충족 · integration 고친 시험과 이웃 시험 125건 가운데 5건 실패. 까닭은 입구나 주소 셋의 부재뿐이다. 지운 단언 0건<br>V7 부분 충족 · 타입 확인은 못 했다<br>V8 충족 · static 바뀐 경로는 두 인수 시험 폴더와 이 문서뿐이다 | 해당 없음(시험만 고쳤다) | 해당 없음 | 테스트: `seo-geo-aeo` 의 001·005·018·049, `crossfate-s3-design-md` 의 004 ← 새 주소와 입구 |
+| 1 | V1 충족 · integration 15건이 모두 `AssertionError` 로 실패. 수집 오류·건너뜀·todo 0건<br>V2 충족 · static 정한 `git grep` 0줄<br>V3 충족 · static `it(` 이름이 001~015 마다 하나<br>V4 충족 · integration TC-007·013·014 가 이벤트 목록을 매개변수까지 `toEqual` 로 본다<br>V5 충족 · static 정한 `git grep` 0줄 | 해당 없음(시험만 더했다) | 구현 전이라 스텁 위 red 가 이를 대신한다 | 테스트(`test/acceptance/manse-daily-taekil-i2/` 아래): `entries.test.ts` ← TC-001·009·014, `manse.test.ts` ← 002·003, `iljin.test.ts` ← 004·010, `taekil.test.ts` ← 005·011·012·013, `flow.test.ts` ← 006·007, `search.test.ts` ← 008·015<br>케이스 판단: 표본의 전제는 `test/acceptance/manse-daily-taekil-i2/env.test.ts` 2건이 엔진만 불러 확인하고 통과한다 |
+| 2 | V6 충족 · integration 고친 시험과 이웃 시험 125건 가운데 5건 실패. 까닭은 입구나 주소 셋의 부재뿐이다. 지운 단언 0건<br>V7 부분 충족 · 타입 확인은 못 했다<br>V8 충족 · static 바뀐 경로는 두 인수 시험 폴더와 이 문서뿐이다 | 해당 없음(시험만 고쳤다) | 해당 없음 | 테스트: `integration_test/acceptance/seo-geo-aeo/env.test.ts` ← 한국어 공개 주소 63개와 날짜 화면 셋, `robots-llms.test.ts` ← 링크 수·경로 집합·차례, `json-ld-quality.test.ts` ← 세 화면의 WebPage 1건. 도우미만 바뀐 `seo-geo-aeo` 001·005·049 와 `crossfate-s3-design-md` 004 도 새 기대를 본다 |
 
 ## N. Notes
 

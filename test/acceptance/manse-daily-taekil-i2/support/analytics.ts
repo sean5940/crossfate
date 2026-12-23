@@ -27,7 +27,7 @@ export async function openWithConsent(
   choice: Choice,
   opts: OpenOptions = {},
 ): Promise<Opened> {
-  const opened = await openContext(browser, baseUrl, opts);
+  const opened = await openContext(browser, opts);
   await visit(opened.page, `${baseUrl}/guides`);
   expect(await answerConsent(opened.page, choice), `동의 배너에서 ${choice} 를 고른다`).toBe(true);
   await sleep(1000);
