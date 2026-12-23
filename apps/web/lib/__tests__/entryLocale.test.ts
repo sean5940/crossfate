@@ -70,6 +70,12 @@ describe("로케일 없는 주소의 첫 진입 이동 위치", () => {
     }
   });
 
+  it("한국어에만 있는 세 화면은 영어로 고른 접속도 이동하지 않는다", () => {
+    for (const path of ["/manse", "/iljin", "/taekil"]) {
+      expect(entryRedirectLocation(new URL(`https://x${path}?a=1`), EN, true), path).toBeNull();
+    }
+  });
+
   it("Next 내부 경로와 api 와 점이 든 정적 파일 주소는 이동하지 않는다", () => {
     for (const path of ["/_next/static/x.js", "/api/open-step/open", "/robots.txt", "/types/a.webp"]) {
       expect(entryRedirectLocation(new URL(`https://x${path}`), EN, true), path).toBeNull();

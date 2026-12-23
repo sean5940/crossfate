@@ -59,6 +59,12 @@ describe("사이트맵 항목", () => {
     expect(entries.some((e) => e.url === `${ORIGIN}/en/omikuji`)).toBe(false);
   });
 
+  it.each(["manse", "iljin", "taekil"])("%s 화면은 한국어 주소 하나로 들어가고 대체 주소가 없다", (tool) => {
+    const entries = buildSitemap();
+    expect(entries.filter((e) => e.url === `${ORIGIN}/${tool}`)).toEqual([{ url: `${ORIGIN}/${tool}` }]);
+    expect(entries.some((e) => e.url === `${ORIGIN}/en/${tool}`)).toBe(false);
+  });
+
   it("일본어가 켜지면 일본어 홈 주소만 더해지고 그 아래 페이지는 없다", () => {
     vi.stubEnv("ENABLED_LOCALES", "ko,en,ja");
     expect(buildSitemap().filter((e) => e.url.startsWith(`${ORIGIN}/ja`))).toEqual([{ url: `${ORIGIN}/ja` }]);

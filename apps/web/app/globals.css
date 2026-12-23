@@ -295,6 +295,46 @@ body {
   }
 }
 
+/* 3D 산통을 받는 동안의 표시다. 금방 뜨는 기기에서 번쩍이지 않게 0.4초 뒤에 나타난다. */
+.santong-loading {
+  animation: santong-loading-in 0.2s 0.4s both;
+}
+
+.santong-loading-bar {
+  position: relative;
+  width: 96px;
+  height: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--kr-ink-muted) 25%, transparent);
+}
+
+.santong-loading-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 60% 0 0;
+  background: var(--kr-ink-muted);
+  animation: santong-loading-slide 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes santong-loading-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes santong-loading-slide {
+  to {
+    transform: translateX(150%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .santong-loading,
+  .santong-loading-bar::after {
+    animation: none;
+  }
+}
+
 /* 인쇄할 때는 계약 내용 구획만 나오게 한다. 구획과 그 조상·자손을 뺀 나머지는
    자리까지 없애 빈 쪽이 따라 나오지 않게 한다. 인쇄 버튼도 숨긴다. */
 @media print {

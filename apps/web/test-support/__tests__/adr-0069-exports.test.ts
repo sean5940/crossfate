@@ -385,10 +385,11 @@ describe("시험 지원", () => {
 
 describe("장면 불러오기 경계", () => {
   // 전체 import 그래프(첫 화면 닫힘·다른 소스 0곳)는 `server/omikuji/__tests__/omikuji-three-js-bucket.test.ts` 가 본다.
-  it("scene.ts 가 three·Rapier 를 부르고 load.ts 가 import('./scene') 하나만 둔다", () => {
+  it("scene.ts 가 three 를 정적으로, Rapier 를 동적으로 부르고 load.ts 가 import('./scene') 하나만 둔다", () => {
     const scene = readRepo("apps/web/components/omikuji/box-3d/scene.ts");
     expect(scene).toMatch(/from "three";$/m);
-    expect(scene).toMatch(/from "@dimforge\/rapier3d-compat";$/m);
+    expect(scene).toMatch(/await import\("@dimforge\/rapier3d-compat"\)/);
+    expect(scene).not.toMatch(/from "@dimforge\/rapier3d-compat"/);
     const load = readRepo("apps/web/components/omikuji/box-3d/load.ts");
     expect(load.match(/(?<!typeof )import\("\.\/scene"\)/g)).toHaveLength(1);
     expect(load).not.toMatch(/^import [^t].*["']\.\/scene["']/m);

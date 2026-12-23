@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { TAEKIL_REASON_TEMPLATES } from "../../manse-texts";
-import { pickTaekil, type TaekilPurpose } from "../pick";
+import { pickTaekil, taekilMonthOptions, type TaekilPurpose } from "../pick";
 
 // 한 해 음력을 처음 계산할 때 시간이 걸린다.
 vi.setConfig({ testTimeout: 60_000 });
@@ -73,6 +73,42 @@ describe("택일", () => {
     ["2101-01-01", "2027-02", "out_of_range"],
   ])("출생일 %s 과 달 %s 이면 %s 를 낸다", (date, month, error) => {
     expect(pickTaekil({ date }, "move", month)).toEqual({ ok: false, error });
+  });
+
+  // 이 달의 개업 후보는 손 없는 날 6·16·26일과 그 밖의 8·9일 뒤로도 더 있다.
+  it("from 을 주면 앞선 날을 뺀 뒤 다섯을 채우고 그 달의 날은 그대로 둔다", () => {
+    const all = monthOf(GAP_DAY, "opening", "2027-02");
+    const later = pickTaekil(GAP_DAY, "opening", "2027-02", { from: "2027-02-09" });
+    if (!later.ok) throw new Error(later.error);
+    expect(later.picks.map((pick) => pick.date)).toEqual([
+      "2027-02-16", "2027-02-26", "2027-02-09", "2027-02-18", "2027-02-19",
+    ]);
+    expect(later.days).toEqual(all.days);
+  });
+
+  it("from 이 없거나 그 달보다 앞서면 결과가 같다", () => {
+    const all = pickTaekil(GAP_DAY, "marriage", "2027-02");
+    expect(pickTaekil(GAP_DAY, "marriage", "2027-02", {})).toEqual(all);
+    expect(pickTaekil(GAP_DAY, "marriage", "2027-02", { from: "2027-02-01" })).toEqual(all);
+    expect(pickTaekil(GAP_DAY, "marriage", "2027-02", { from: "2026-12-31" })).toEqual(all);
+  });
+
+  it("from 이 그 달보다 뒤면 고른 날이 없다", () => {
+    expect(pickTaekil(GAP_DAY, "marriage", "2027-02", { from: "2027-03-01" })).toMatchObject({
+      ok: true,
+      picks: [],
+      emptyReason: "no_pick",
+    });
+  });
+
+  it.each(["2027-02-30", "2027-2-1", ""])("from 이 없는 날짜 %j 면 invalid_month 를 낸다", (from) => {
+    expect(pickTaekil(GAP_DAY, "move", "2027-02", { from })).toEqual({ ok: false, error: "invalid_month" });
+  });
+
+  it("고를 수 있는 달은 오늘이 든 달부터 열세 개다", () => {
+    expect(taekilMonthOptions("2027-01-15")).toEqual([...MONTHS, "2028-01"]);
+    expect(taekilMonthOptions("2027-12-31").slice(0, 2)).toEqual(["2027-12", "2028-01"]);
+    expect(taekilMonthOptions("2027-12-31")).toHaveLength(13);
   });
 
   it.each(["1900-02", "2100-12"])("약속한 범위의 끝 달 %s 도 고른다", (month) => {

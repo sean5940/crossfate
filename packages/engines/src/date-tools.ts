@@ -3,11 +3,12 @@
  * 루트 진입점 `index.ts` 는 고치지 않는다. 같은 이름의 `solarToLunar` 가 거기에 이미 있고 받는 인자가 다르다.
  */
 
+export type { DateKey } from "./lunar/types";
 export * from "./lunar/solar-to-lunar";
 export * from "./manse/table";
 export * from "./iljin/daily";
 export * from "./taekil/pick";
-export { listAllTextTemplates } from "./manse-texts";
+export { listAllTextTemplates, MANSE_RULE_LINES, taekilRuleLines, type RuleLine } from "./manse-texts";
 
 /**
  * 만세력·일진·택일이 `packages/engines` 아래에 새로 더한 파일. 저장소 루트 기준 경로다.

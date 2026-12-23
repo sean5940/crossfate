@@ -27,6 +27,9 @@ function languageKeyPrefix(path: string): string {
   if (path === "/") return "ux.crossfate_s3_design_md.01";
   if (path === "/omikuji") return "ux.crossfate_s3_design_md.02";
   if (path.startsWith("/omikuji/result/")) return "ux.crossfate_s3_design_md.03";
+  if (path === "/manse") return "ux.manse_daily_taekil_i2.01";
+  if (path === "/iljin") return "ux.manse_daily_taekil_i2.02";
+  if (path === "/taekil") return "ux.manse_daily_taekil_i2.03";
   return "ux.crossfate_s3_design_md.frame";
 }
 

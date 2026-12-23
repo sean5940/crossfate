@@ -76,13 +76,33 @@ function daysOfMonth(dayMaster: Stem, month: YearMonth): TaekilDay[] | null {
   return days;
 }
 
-export function pickTaekil(input: BirthInput, purpose: TaekilPurpose, month: YearMonth): TaekilResult {
+export interface TaekilOptions {
+  /** 이 날부터의 날만 고른다. */
+  from?: DateKey;
+}
+
+/** 오늘이 든 달부터 고를 수 있는 달을 차례로 낸다. 한 해 뒤 같은 달까지 열세 개다. */
+export function taekilMonthOptions(today: DateKey): readonly YearMonth[] {
+  const year = Number(today.slice(0, 4));
+  const monthIndex = Number(today.slice(5, 7)) - 1;
+  return Array.from({ length: 13 }, (_, step) => new Date(Date.UTC(year, monthIndex + step, 1)).toISOString().slice(0, 7));
+}
+
+/** `days` 는 `from` 과 상관없이 그 달 전체다. */
+export function pickTaekil(
+  input: BirthInput,
+  purpose: TaekilPurpose,
+  month: YearMonth,
+  options?: TaekilOptions,
+): TaekilResult {
+  const from = options?.from;
   const birth = readDate(input.date);
   if (!birth.ok) return birth;
   const firstDay = readDate(`${month}-01`);
   if (!firstDay.ok) {
     return { ok: false, error: firstDay.error === "invalid_date" ? "invalid_month" : firstDay.error };
   }
+  if (from !== undefined && !readDate(from).ok) return { ok: false, error: "invalid_month" };
 
   const days = daysOfMonth(sajuBirthPillars(input).day.stem, month);
   // 1900년 1월은 음력 변환이 31일부터라 한 달을 채울 수 없다.
@@ -90,6 +110,8 @@ export function pickTaekil(input: BirthInput, purpose: TaekilPurpose, month: Yea
 
   const { favored, sonFree } = TAEKIL_RULES[purpose];
   const picks = days
+    // 다섯으로 자르기 전에 지난 날을 뺀다. 뒤에 빼면 남은 날이 있어도 다섯을 못 채운다. 날짜 글은 글자 차례가 날짜 차례다.
+    .filter((day) => from === undefined || day.date >= from)
     .filter((day) => favored.includes(day.relation) && (sonFree !== "required" || day.sonFree))
     // `days` 가 날짜 순이고 정렬이 안정적이라 같은 무리 안에서는 이른 날이 앞에 남는다.
     .sort((a, b) => Number(b.sonFree) - Number(a.sonFree))

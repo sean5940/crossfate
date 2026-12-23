@@ -54,6 +54,16 @@ describe("llms.txt 본문", () => {
     expect(koSection.split("\n").filter((l) => l.includes(`](${ORIGIN}/type/`))).toHaveLength(32);
   });
 
+  it("만세력·오늘의 일진·택일 링크는 한국어 절에만 한 번씩 싣는다", () => {
+    const text = buildLlmsTxt();
+    const en = text.indexOf("## English");
+    for (const [tool, name] of [["manse", "만세력"], ["iljin", "오늘의 일진"], ["taekil", "택일"]]) {
+      const line = `- [${name} · 교차운세](${ORIGIN}/${tool})`;
+      expect(text.slice(0, en).split("\n").filter((l) => l === line), tool).toHaveLength(1);
+      expect(text.slice(en), tool).not.toContain(`/${tool}`);
+    }
+  });
+
   it("영어가 꺼진 설정이면 영어 절이 없다", () => {
     vi.stubEnv("ENABLED_LOCALES", "ko");
     const text = buildLlmsTxt();

@@ -103,9 +103,16 @@ describe("대체 언어 링크", () => {
     expect.soft(marked, "영어 hreflang 이 있는 한국어 전용 쪽").toEqual([]);
     expect.soft(badChooser, "영어 첫 화면으로 가지 않는 언어 고르기 링크").toEqual([]);
 
-    // x-default 는 접두어 없는 한국어 주소다.
+    // 만세력·일진·택일 쪽은 대체 언어 링크를 하나도 달지 않는다(ADR-0081 2.8, TC-manse-daily-taekil-i2-008).
+    const dateTools = pages.filter((page) => page.kind === "date_tool");
+    expect.soft(dateTools.flatMap((page) => [...page.paths.values()]).sort(), "대체 언어 링크를 달지 않는 쪽").toEqual(["/iljin", "/manse", "/taekil"]);
+    for (const path of dateTools.flatMap((page) => [...page.paths.values()])) {
+      expect.soft(altLinksIn((await responseOf(absolute(path))).html), `${path} 의 대체 언어 링크`).toEqual([]);
+    }
+
+    // 그 밖의 쪽에서 x-default 는 접두어 없는 한국어 주소다.
     const badDefault: string[] = [];
-    for (const page of pages) {
+    for (const page of pages.filter((item) => item.kind !== "date_tool")) {
       const korean = page.paths.get("ko");
       if (korean === undefined) continue;
       const expected = absolute(korean.replace(/^\/ko(?=\/|$)/, "") || "/");
