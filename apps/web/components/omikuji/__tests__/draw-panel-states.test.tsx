@@ -9,7 +9,7 @@ import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn() }));
-const permission = vi.hoisted(() => ({ ask: vi.fn(async () => "granted" as const) }));
+const permission = vi.hoisted(() => ({ ask: vi.fn(async (): Promise<"granted" | "denied"> => "granted") }));
 const motion = vi.hoisted(() => ({ support: "available" as "available" | "unavailable" }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("../webgl-support", () => ({ canUseWebGL2: () => false, releaseWebGL2Canvas: () => {} }));
@@ -124,6 +124,51 @@ describe("뽑기 화면 상태", () => {
     expect(q("ux.omikuji_draw.01.denied_notice")?.textContent).toBe(COPY.deniedNotice);
     expect(q(E("shake_start"))).toBeNull();
     expect(q(E("hold_draw"))).not.toBeNull();
+  });
+
+  it("초점을 둔 「흔들기 시작」 이 사라지면 「꾹 눌러서 뽑기」 로 초점을 옮기고 이어지는 Enter 반복으로는 뽑지 않는다", async () => {
+    motion.support = "unavailable";
+    vi.stubGlobal("DeviceMotionEvent", class {});
+    const send = vi.fn(() => new Promise<Response>(() => {}));
+    vi.stubGlobal("fetch", send);
+    const { q } = await mount();
+    const start = q(E("shake_start"));
+    if (start === null) throw new Error("시작 버튼이 없다");
+    start.focus();
+    fireEvent.click(start);
+    await advance(0);
+    const hold = q(E("hold_draw"));
+    if (hold === null) throw new Error("꾹 눌러서 뽑기 버튼이 없다");
+    expect(document.activeElement).toBe(hold);
+
+    fireEvent.keyDown(hold, { key: "Enter", repeat: true });
+    await advance(HOLD_DURATION_MS);
+    expect(q(E("gauge"))?.getAttribute("aria-valuenow")).toBe("0");
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("권한을 거절해 「흔들기 시작」 이 사라질 때도 초점을 옮긴다", async () => {
+    permission.ask.mockResolvedValueOnce("denied");
+    const { q } = await mount();
+    const start = q(E("shake_start"));
+    if (start === null) throw new Error("시작 버튼이 없다");
+    start.focus();
+    fireEvent.click(start);
+    await advance(0);
+    expect(q(E("shake_start"))).toBeNull();
+    expect(document.activeElement).toBe(q(E("hold_draw")));
+  });
+
+  it("「흔들기 시작」 에 초점이 없었으면 초점을 옮기지 않는다", async () => {
+    motion.support = "unavailable";
+    vi.stubGlobal("DeviceMotionEvent", class {});
+    const { q } = await mount();
+    const start = q(E("shake_start"));
+    if (start === null) throw new Error("시작 버튼이 없다");
+    fireEvent.click(start);
+    await advance(0);
+    expect(q(E("shake_start"))).toBeNull();
+    expect(document.activeElement).toBe(document.body);
   });
 
   it("움직임 센서 기능이 아예 없는 브라우저에는 「흔들기 시작」 을 두지 않는다", async () => {

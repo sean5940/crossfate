@@ -129,6 +129,9 @@ export async function createBoxScene(host: HTMLElement, opts: BoxSceneOptions): 
   // GLB 의 글자 메시는 쓰지 않는다. 번호는 캔버스 텍스처로 쓴다.
   gltf.scene.getObjectByName(SANTONG_SCENE.glyphNode)?.removeFromParent();
 
+  // 물리는 캔버스를 이어받기 전에 시작한다. 여기서 실패하면 슬롯의 `releaseWebGL2Canvas()` 가 WebGL 문맥을 놓는다.
+  const sim = createSantongSim({ rapier, random: Math.random });
+
   const canvas = takeWebGL2Canvas() ?? document.createElement("canvas");
   canvas.style.display = "block";
   canvas.style.width = "100%";
@@ -172,7 +175,6 @@ export async function createBoxScene(host: HTMLElement, opts: BoxSceneOptions): 
     return holder;
   });
 
-  const sim = createSantongSim({ rapier, random: Math.random });
   let flipStickNo: number | null = null;
   let plate: { mesh: Mesh<PlaneGeometry, MeshStandardMaterial>; texture: CanvasTexture } | null = null;
   let exitMarked = false;

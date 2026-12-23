@@ -12,17 +12,18 @@ import { OMIKUJI_RESULT_COPY_KO, type OmikujiResultCopy } from "./copy";
 export const SHARE_IMAGE_SIZE = { width: 1080, height: 1350 } as const;
 
 /**
- * 붓글씨 꼴을 못 찾았을 때 쓰는 family 다. 실제 family 는 화면의 시조 줄이 쓰는 `brushFont`(`brush-font.ts`)의 것을
- * 그 줄의 계산된 글꼴에서 읽는다. next/font 가 family 이름을 빌드마다 만들어 상수로 적을 수 없고
+ * 붓글씨 꼴을 못 찾았을 때 쓰는 family 다. 실제 family 는 `brushFont`(`brush-font.ts`)를 입힌 화면 밖 저장 틀
+ * (`share-image-context.tsx`)의 계산된 글꼴에서 읽는다. 화면의 시조 줄은 명조라 거기서 읽지 않는다.
+ * next/font 가 family 이름을 빌드마다 만들어 상수로 적을 수 없고
  * 이 모듈이 `brush-font.ts` 를 불러오면 서버 시험이 next/font 없이 이 모듈을 못 읽는다.
  */
 export const OMIKUJI_BRUSH_FONT_FAMILY: string = "serif";
 
-const SIJO_SELECTOR = '[data-ux-key="ux.omikuji_draw_i3.02.sijo_chojang"]';
+const BRUSH_SELECTOR = "[data-share-brush]";
 
 function brushFamily(doc: Document): string {
-  const line = doc.querySelector(SIJO_SELECTOR);
-  const family = line === null ? "" : (doc.defaultView?.getComputedStyle(line).fontFamily ?? "");
+  const holder = doc.querySelector(BRUSH_SELECTOR);
+  const family = holder === null ? "" : (doc.defaultView?.getComputedStyle(holder).fontFamily ?? "");
   return family === "" ? OMIKUJI_BRUSH_FONT_FAMILY : family;
 }
 
@@ -133,6 +134,7 @@ export async function renderShareImage(spec: ShareImageSpec, doc: Document = doc
   const { width, height } = SHARE_IMAGE_SIZE;
   const family = brushFamily(doc);
   const brush = `${family}, ${SANS}`;
+  // 화면에는 붓글씨로 쓴 글이 없어 브라우저가 글꼴 파일을 스스로 받지 않는다. 그리기 전에 여기서 받는다.
   try {
     await doc.fonts.load(`64px ${family}`, spec.sijo.join(""));
   } catch {

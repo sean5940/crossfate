@@ -21,7 +21,7 @@
  */
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useReducer, useRef, useState, type CSSProperties, type JSX, type ReactNode } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState, type CSSProperties, type JSX, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_LABEL, KR_PRIMARY_BUTTON, KrIcon } from "@/components/newyear/kr-ui";
@@ -173,6 +173,9 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
   // 처음부터 소진으로 연 화면은 앞 상태도 소진이라 포커스를 옮기지 않는다.
   const prevPhase = useRef<DrawPhase>(state.phase);
   const lastLinkRef = useRef<HTMLAnchorElement>(null);
+  // 「흔들기 시작」 이 초점을 쥔 채 사라지는지 적어 둔다. 공통 Button 은 ref 를 받지 않아 감싼 칸에서 버튼을 찾는다.
+  const startHadFocus = useRef(false);
+  const holdBoxRef = useRef<HTMLDivElement>(null);
   // 흔드는 동안의 기울기(ADR-0056 2.1·2.2). 표본마다 바뀌는 각도는 산통 Key 요소의 인라인 transform 과 이 ref 들에만 두고 상태로 올리지 않는다.
   // 상태로 두는 것은 확정 때 정한 흔들림 각도 하나다. 정수 도로 접어 --shake-angle 로만 넘긴다.
   // SVG 산통 Key 요소는 슬롯이 그린다(`slotRef.current.svgBucket()`). 3D 판이면 같은 각도를 장면에도 넘긴다(ADR-0057 2.5).
@@ -406,6 +409,13 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
     if (shouldFocusLastResult(prev, state.phase)) lastLinkRef.current?.focus();
   }, [state.phase]);
 
+  // 흔들 수 없다고 정해지면 「흔들기 시작」 이 사라진다. 그 버튼에 초점이 있었으면 「꾹 눌러서 뽑기」 로 옮긴다.
+  useEffect(() => {
+    if (state.sensor !== "denied" || !startHadFocus.current) return;
+    startHadFocus.current = false;
+    holdBoxRef.current?.querySelector("button")?.focus();
+  }, [state.sensor]);
+
   // 브라우저는 사용자가 누른 처리기 안에서 연 소리만 재생하게 해 준다. 그래서 켜짐이면 누를 때 소리를 연다.
   // 상자 판 소리를 낼 AudioContext 다. 누름 처리기 안에서 만들고 깨운다. 이미 있으면 깨우기만 한다.
   const wakeAudio = () => {
@@ -433,14 +443,20 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
   };
 
   // iOS 는 누름 처리 안에서 부른 권한 요청만 받으므로 처리기 첫 문장에서 부른다.
-  const startShaking = () => {
+  const startShaking = (event: MouseEvent<HTMLButtonElement>) => {
     unlockIfOn();
+    const start = event.currentTarget;
+    // 초점은 답이 온 때 본다. 권한 창이 떠 있는 동안 다른 곳으로 옮겼을 수 있다.
+    const settle = (result: "granted" | "denied") => {
+      startHadFocus.current = result === "denied" && document.activeElement === start;
+      dispatch({ event: { type: "permission", result } });
+    };
     // 마우스로 보는 화면은 흔들 수 없다. 권한을 묻지 않고 바로 「꾹 눌러서 뽑기」 로 안내한다.
     if (state.sensor === "unavailable") {
-      dispatch({ event: { type: "permission", result: "denied" } });
+      settle("denied");
       return;
     }
-    void requestMotionPermission(window).then((result) => dispatch({ event: { type: "permission", result } }));
+    void requestMotionPermission(window).then(settle);
   };
 
   const holdWithSound: HoldPressHandlers = {
@@ -592,7 +608,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
 
           {phase !== "exhausted" && !failed && (
             <Patch tone="kr-yeonjjok">
-              <div className="grid gap-3">
+              <div ref={holdBoxRef} className="grid gap-3">
                 <p data-ux-key={`${UX}alt_hint`} className={KR_LABEL}>
                   {copy.altHint}
                 </p>

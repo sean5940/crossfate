@@ -8,6 +8,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef } from "react";
 import type { JSX, ReactNode } from "react";
 
+import { brushFont } from "./brush-font";
 import { CALM_CAPTURE_HOLDER } from "./calm";
 import { renderShareImage, type ShareImageSpec } from "./share-image";
 
@@ -60,10 +61,11 @@ export function OmikujiShareImageProvider(props: {
   );
 
   // 이미지는 canvas 로 그려 DOM 틀이 없다. 화면 밖 저장 틀은 안이 빈 0×0 상자 하나로 자식 뒤에 둔다(ADR-0050 6절).
+  // `renderShareImage` 가 이 틀의 계산된 글꼴에서 붓글씨 family 를 읽으므로 글꼴 클래스와 표지를 함께 둔다.
   return (
     <ShareImageContext.Provider value={handle}>
       {props.children}
-      <div aria-hidden="true" className={CALM_CAPTURE_HOLDER} />
+      <div aria-hidden="true" data-share-brush="" className={`${CALM_CAPTURE_HOLDER} ${brushFont.className}`} />
     </ShareImageContext.Provider>
   );
 }
