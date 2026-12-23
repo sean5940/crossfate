@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { KR_PRIMARY_BUTTON, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
+import { FIELD_CLASS } from "@/components/ui/Field";
 
 const WEB_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -75,5 +76,9 @@ describe("공통 부품 하나로 그리는 화면", () => {
     // 감시 문자열과 실제 정의가 따로 놀면 위 검사가 아무것도 잡지 못한다.
     expect(KR_PRIMARY_BUTTON).toContain(SHARED_BUTTONS.primary);
     expect(KR_SECONDARY_BUTTON).toContain(SHARED_BUTTONS.secondary);
+  });
+
+  it("입력칸은 aria-invalid 로 표시하면 테두리 색이 바뀐다", () => {
+    expect(FIELD_CLASS).toContain("aria-invalid:border-");
   });
 });

@@ -101,8 +101,6 @@ export function BirthForm({
         const data = new FormData(e.currentTarget);
         startTransition(() => formAction(data));
       }}
-      // 빈 칸도 서버가 우리 문구로 알리게 브라우저 기본 말풍선을 끈다.
-      noValidate
       className="space-y-6"
       data-ux-key={uxKeys?.form}
     >

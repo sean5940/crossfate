@@ -116,7 +116,7 @@ crossfate/
 
 궁합:
 
-![궁합 흐름: 결과 화면의 초대 버튼이 /invite/{inviterId} 로 가고 보낸 사람이 그 주소를 건네면 받은 사람이 같은 주소에서 생일을 내 createMatch 가 받은 사람 결과와 궁합을 저장한다. /match/{id} 는 두 결과를 계산해 matchRead·buildMatchProfile 로 점수를 만든다. findUnlockedPurchase 가 match-deep 의 열린 구매를 못 찾으면(환불한 기록 포함) 점수를 가린 Paywall 을 보이고 찾으면 점수·여섯 축·조언을 보인다](diagrams/match-flow.svg)
+![궁합 흐름: 결과 화면의 초대 버튼이 /invite/{inviterId} 로 가고 보낸 사람이 그 주소를 건네면 받은 사람이 같은 주소에서 생일을 내 createMatch 가 받은 사람 결과와 궁합을 저장한다. /match/{id} 는 두 결과를 계산해 matchRead·buildMatchProfile 로 점수를 만든다. findUnlockedPurchase 가 match-deep 의 열린 구매를 못 찾으면(환불한 기록 포함) 점수를 가린 잠긴 궁합 화면(LockedMatchBody)과 결제 화면으로 가는 링크를 보이고 찾으면 점수·여섯 축·조언을 보인다](diagrams/match-flow.svg)
 
 유료 열기:
 

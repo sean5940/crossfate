@@ -56,7 +56,8 @@ export default async function ResultCheckoutPage({ params, searchParams }: Param
   const owner = await isOwner(id);
 
   return (
-    <PageFrame locale={locale} pathname={`/result/${id}/checkout`}>
+    // 상품까지 적어야 언어 링크가 다른 상품(luck-deep) 결제로 가지 않고 첫 화면으로 간다.
+    <PageFrame locale={locale} pathname={`/result/${id}/checkout?product=year-deep`}>
       <div className="max-w-2xl pt-4">
         <PeriodCheckoutSection
           product="year-deep"

@@ -58,7 +58,8 @@ export default async function MatchCheckoutPage({ params, searchParams }: Params
   const nickname = ownId === match.a ? a?.nickname : b?.nickname;
 
   return (
-    <PageFrame locale={locale} pathname={`/match/${id}/checkout`}>
+    // 상품까지 적어야 언어 링크가 다른 상품(match-deep) 결제로 가지 않고 첫 화면으로 간다.
+    <PageFrame locale={locale} pathname={`/match/${id}/checkout?product=week-deep`}>
       <div className="max-w-2xl pt-4">
         <PeriodCheckoutSection
           product="week-deep"
