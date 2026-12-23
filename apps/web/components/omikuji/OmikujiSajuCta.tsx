@@ -11,14 +11,14 @@
 import type { JSX, MouseEvent } from "react";
 
 import { TrackOnFirstView } from "@/components/analytics/TrackOnFirstView";
+import { KR_LABEL } from "@/components/newyear/kr-ui";
 import { trackEvent, trackEventThen } from "@/lib/analytics/client";
 import type { OmikujiAnyGrade } from "@/server/omikuji/grades";
 
-import { CALM_WRAP } from "./calm";
 import { uxKeyE20261119I2 } from "./ux-key";
 
-/** 옛 판의 글자 링크 꼴이다. 쪽지 판은 주 버튼 꼴(`CALM_PRIMARY`)을 `className` 으로 넘긴다. */
-const LINK_CLASS = `inline-flex min-h-11 items-center ${CALM_WRAP} text-sm font-bold text-[var(--color-gold)] underline underline-offset-4`;
+/** 옛 판의 글자 링크 꼴이다. 열 등급 판은 주 버튼 꼴(`KR_PRIMARY_BUTTON`)을 `className` 으로 넘긴다. */
+const LINK_CLASS = `${KR_LABEL} inline-flex min-h-12 items-center underline underline-offset-4`;
 
 export function OmikujiSajuCta(props: { grade: OmikujiAnyGrade; href: string; label: string; className?: string }): JSX.Element {
   const { grade, href, label, className = LINK_CLASS } = props;

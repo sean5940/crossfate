@@ -129,6 +129,10 @@ async function startPanel(seedValue: number): Promise<{ world: OmikujiTestWorld;
 /** 새 쪽지(문구 2판) 등급의 한국어 이름이다(테스트 안 독립 상수). 한 글자인 「길」·「평」·「흉」 은 다른 낱말에 우연히 들어갈 수 있어 뺐다. */
 const SLIP_GRADE_NAMES = ["대길", "중길", "소길", "길흉상반", "선흉후길", "소흉", "대흉"] as const;
 
+/** 뽑기 화면에 늘 있는 소개 문구다(테스트 안 독립 상수). 등급 범위를 말하느라 등급 이름이 들어 있어 단계 이름을 찾기 전에 뺀다. */
+const DRAW_INTRO =
+  "하루 세 번, 산통을 흔들어 대길부터 대흉까지 열 등급 가운데 하나를 뽑아요. 결과는 등급 그림과 시조 한 수, 소망부터 건강까지 열 항목 풀이로 보여 드려요.";
+
 /** 저장소에 남은 기록 수다(옛 행과 새 쪽지의 합). 전부 지운 수로 세므로 아직 발급 전이라 0 이어야 할 때만 부른다. */
 function issuedCount(world: OmikujiTestWorld): Promise<number> {
   return world.store.purgeIssuedBefore(new Date("2100-01-01T00:00:00.000Z"));
@@ -179,7 +183,9 @@ describe("TC-omikuji-draw-i3-002 기다림과 실패와 다시 시도", () => {
     expect(waiting, "(가) 응답 전 01.waiting_message 개수").toHaveLength(1);
     expect(textOf(waiting[0]), "(가) 01.waiting_message 글").toBe(WAITING);
     expect(waiting[0]?.getAttribute("role"), "(가) 01.waiting_message 의 role").toBe("status");
-    const screen = norm(container.textContent ?? "");
+    const pieces = norm(container.textContent ?? "").split(DRAW_INTRO);
+    expect(pieces, "(가) 뽑기 소개는 한 번만 나온다").toHaveLength(2);
+    const screen = pieces.join(" ");
     for (const grade of GRADES) expect(screen.includes(GRADE_NAMES[grade]), `(가) 기다리는 동안 화면 글에 단계 이름 ${GRADE_NAMES[grade]} 이 없다`).toBe(false);
     for (const name of SLIP_GRADE_NAMES) expect(screen.includes(name), `(가) 기다리는 동안 화면 글에 쪽지 등급 이름 ${name} 이 없다`).toBe(false);
     expect(allByKey(container, key("02.grade_name")), "(가) 02.grade_name 개수").toHaveLength(0);

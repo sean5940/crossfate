@@ -35,13 +35,11 @@ export interface OmikujiDrawCopy {
   soundNote: string;
   /** 오락 목적 안내다. */
   entertainmentNote: string;
-  /** 상태마다 다른 상자의 대체 텍스트다. SVG 상자와 3D 장면이 함께 쓴다. */
+  /** 상태마다 다른 산통의 대체 텍스트다. 정지 그림과 3D 장면이 함께 쓴다. */
   boxAlt: Readonly<Record<OmikujiBoxState, string>>;
-  /** SVG 상자 가운데 면에 세로로 쓰는 글씨다. 두 글자다. */
-  boxLabel: string;
 }
 
-/** 상자 대체 텍스트를 가르는 상태다. 기본·응답 기다림·오늘 횟수 소진·뽑기 실패다. */
+/** 산통 대체 텍스트를 가르는 상태다. 기본·응답 기다림·오늘 횟수 소진·뽑기 실패다. */
 export type OmikujiBoxState = "idle" | "waiting" | "exhausted" | "failed";
 
 /**
@@ -95,7 +93,6 @@ export const OMIKUJI_KO_VISIBLE_STRING_KEYS: readonly string[] = [
     "boxAlt.waiting",
     "boxAlt.exhausted",
     "boxAlt.failed",
-    "boxLabel",
   ].map((field) => `copy:OMIKUJI_DRAW_COPY_KO.${field}`),
   ...[
     "ordinal",
@@ -120,9 +117,22 @@ export const OMIKUJI_KO_VISIBLE_STRING_KEYS: readonly string[] = [
     "notFoundMessage",
     "notFoundLink",
   ].map((field) => `copy:OMIKUJI_SLIP_FRAME_COPY_KO.${field}`),
-  ...["documentTitle", "itemListLabel", "entertainmentNote", "sajuLead", "sajuCta", "openFail", "openRetry", "backToDraw"].map(
-    (field) => `copy:OMIKUJI_SLIP_RESULT_COPY_KO.${field}`,
-  ),
+  ...[
+    "documentTitle",
+    "itemListLabel",
+    "itemListLabelLegacy",
+    "poemHeading",
+    "entertainmentNote",
+    "sajuLead",
+    "sajuCta",
+    "nextDrawNote",
+    "opening",
+    "openFail",
+    "openFailKept",
+    "openRetry",
+    "backToDraw",
+  ].map((field) => `copy:OMIKUJI_SLIP_RESULT_COPY_KO.${field}`),
+  ...["drawTitle", "drawBack", "resultTitle", "resultBack"].map((field) => `copy:OMIKUJI_HEAD_COPY_KO.${field}`),
 ];
 
 export const OMIKUJI_DRAW_COPY_KO: OmikujiDrawCopy = {
@@ -132,7 +142,7 @@ export const OMIKUJI_DRAW_COPY_KO: OmikujiDrawCopy = {
     "산통에 산가지를 넣고 흔들어 하나를 뽑는 한국 전통 산통점처럼, 하루 세 번 대길부터 대흉까지 열 등급과 시조 한 수, 소망·재물·이사·구설까지 열 항목 풀이를 무료로 봐요.",
   remaining: (n) => `오늘 남은 뽑기 ${n}번`,
   soundToggle: "소리·진동 켜기",
-  wishHint: "바라는 일을 마음속으로 빌며 흔들어 주세요",
+  wishHint: "소원을 마음속으로 빌며 흔들어 주세요",
   gaugeLabel: "흔들기 게이지",
   shakeStart: "흔들기 시작",
   shakePrompt: "폰을 흔들어 게이지를 채워 주세요",
@@ -146,17 +156,24 @@ export const OMIKUJI_DRAW_COPY_KO: OmikujiDrawCopy = {
   retry: "다시 시도",
   exhausted: "오늘 뽑기 세 번을 모두 썼어요. 다음 뽑기는 한국 시간 내일 0시부터 할 수 있어요.",
   lastResultLink: "오늘 마지막 결과 다시 보기",
-  lead: "하루 세 번, 산가지를 넣은 육각 산통을 흔들어 대길부터 대흉까지 열 등급 가운데 하나를 뽑아요. 결과는 등급 그림과 시조 한 수, 소망부터 건강까지 열 항목 풀이로 보여 드려요.",
-  soundNote: "산가지가 나올 때 딸깍, 번호가 보일 때 열리는 소리가 나요.",
+  lead: "하루 세 번, 산통을 흔들어 대길부터 대흉까지 열 등급 가운데 하나를 뽑아요. 결과는 등급 그림과 시조 한 수, 소망부터 건강까지 열 항목 풀이로 보여 드려요.",
+  soundNote: "막대가 나올 때 딸깍, 번호가 보일 때 열리는 소리가 나요.",
   entertainmentNote: "재미로 보는 운세예요. 중요한 결정은 스스로 판단해 주세요.",
   boxAlt: {
-    idle: "황동 마개를 씌운 육각 나무 산통",
-    waiting: "거꾸로 멈춘 육각 나무 산통",
-    exhausted: "쉬고 있는 육각 나무 산통",
-    failed: "다시 세워 둔 육각 나무 산통",
+    idle: "윗구멍으로 산가지 하나가 나온 나무 산통",
+    waiting: "잠시 멈춘 나무 산통",
+    exhausted: "쉬고 있는 나무 산통",
+    failed: "다시 세워 둔 나무 산통",
   },
-  boxLabel: "운세",
 };
+
+/** 두 화면의 머리줄에 쓰는 화면 이름과 뒤로 가기 이름이다(UX-crossfate-s3-design-md-02·03). */
+export const OMIKUJI_HEAD_COPY_KO = {
+  drawTitle: "오늘의 뽑기",
+  drawBack: "처음으로",
+  resultTitle: "뽑기 결과",
+  resultBack: "뽑기 화면으로",
+} as const;
 
 export interface OmikujiResultCopy {
   ordinal(n: OmikujiDrawIndex): string;
@@ -225,24 +242,37 @@ export const OMIKUJI_RESULT_COPY_KO: OmikujiResultCopy = {
  */
 export interface OmikujiSlipResultCopy {
   documentTitle: string;
+  /** 항목 목록의 머리다. 첫 문구 판 기록은 여덟 항목이라 다른 줄을 쓴다. */
   itemListLabel: string;
+  itemListLabelLegacy: string;
+  poemHeading: string;
   entertainmentNote: string;
   sajuLead: string;
   sajuCta: string;
-  /** 결과를 열지 못한 오류 상태의 안내와 두 버튼이다. */
+  /** 오늘 남은 뽑기가 없을 때 「다시 뽑기」 자리에 두는 안내다. */
+  nextDrawNote: string;
+  /** 결과를 받는 동안의 안내다. */
+  opening: string;
+  /** 결과를 열지 못한 오류 상태의 안내 두 줄과 두 버튼이다. */
   openFail: string;
+  openFailKept: string;
   openRetry: string;
   backToDraw: string;
 }
 
 export const OMIKUJI_SLIP_RESULT_COPY_KO: OmikujiSlipResultCopy = {
   documentTitle: "오늘의 운세 결과 | 교차운세",
-  itemListLabel: "항목별 운세",
+  itemListLabel: "열 항목 풀이",
+  itemListLabelLegacy: "여덟 항목 풀이",
+  poemHeading: "시조 한 수",
   entertainmentNote: "재미로 보는 운세예요. 중요한 결정은 스스로 판단해 주세요.",
   sajuLead:
     "생년월일을 넣으면 사주, 서양 점성술, 수비학, 태국 점성술 네 가지 풀이를 겹친 내 운세를 볼 수 있어요. 모든 풀이를 무료로 볼 수 있어요.",
   sajuCta: "생년월일로 교차운세 보기",
+  nextDrawNote: "다음 뽑기는 한국 시간 내일 0시부터 할 수 있어요.",
+  opening: "결과를 여는 중이에요",
   openFail: "결과를 열지 못했어요. 잠시 뒤 다시 열어 주세요.",
+  openFailKept: "오늘 남은 뽑기 횟수는 그대로예요.",
   openRetry: "다시 열기",
   backToDraw: "뽑기 화면으로 가기",
 };

@@ -91,9 +91,12 @@ describe("대체 언어 링크", () => {
       const view = await responseOf(absolute(path ?? "/"));
       expect.soft(view.status, `${page.key} 상태`).toBe(200);
       withDocument(view.html, (doc) => {
-        if ([...doc.querySelectorAll("[hreflang]")].some((node) => node.getAttribute("hreflang")?.toLowerCase() === "en")) marked.push(page.key);
-        for (const link of doc.querySelectorAll('a[lang="en"]')) {
-          if (link.getAttribute("href") !== "/en" || link.hasAttribute("hreflang")) badChooser.push(`${page.key} ${link.outerHTML.slice(0, 120)}`);
+        // 언어 고르기 링크는 `<a href hreflang>` 이고 영어 첫 화면으로만 간다. 그 밖의 요소에는 영어 hreflang 이 없다.
+        const english = [...doc.querySelectorAll("[hreflang]")].filter((node) => node.getAttribute("hreflang")?.toLowerCase() === "en");
+        const inChooser = (node: Element) => node.matches("a") && node.closest("[data-language-links]") !== null;
+        if (english.some((node) => !inChooser(node))) marked.push(page.key);
+        for (const link of new Set([...english.filter(inChooser), ...doc.querySelectorAll('a[lang="en"]')])) {
+          if (link.getAttribute("href") !== "/en") badChooser.push(`${page.key} ${link.outerHTML.slice(0, 120)}`);
         }
       });
     }

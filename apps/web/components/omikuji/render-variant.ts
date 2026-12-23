@@ -100,7 +100,8 @@ function stay(state: RenderState): RenderStepResult {
 
 function pendingStep(state: RenderState, input: RenderInput): RenderStepResult {
   if (input.type === "ineligible") {
-    return state.startedAt === null ? { state: { ...state, render: "svg_only" }, emit: "svg_only", fallback: null } : stay(state);
+    // 정지 그림 판은 받을 수 없는 기기에서도 `fallback` 으로 잰다. 물러선 것이 아니라 `omikuji_fallback` 은 내지 않는다.
+    return state.startedAt === null ? { state: { ...state, render: "fallback" }, emit: "fallback", fallback: null } : stay(state);
   }
   if (input.type === "start") return state.startedAt === null ? stay({ ...state, startedAt: input.at }) : stay(state);
   if (state.startedAt === null) return stay(state);

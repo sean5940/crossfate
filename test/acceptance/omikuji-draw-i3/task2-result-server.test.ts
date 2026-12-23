@@ -182,10 +182,13 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i3-001 같은 요청 키 재시도와 �
     }
     expect(one.all(key("02.result_art")), "(3) 첫 렌더 결과 그림 개수").toHaveLength(1);
     const artOf = (html: RenderedHtml) => {
-      const img = html.first(key("02.result_art"))?.querySelector("img");
-      return [img?.getAttribute("src"), img?.getAttribute("alt")];
+      const images = [...(html.first(key("02.result_art"))?.querySelectorAll("img") ?? [])];
+      expect(images, "(3) 결과 그림 안의 img 개수").toHaveLength(1);
+      return { src: images[0]?.getAttribute("src") ?? "", alt: images[0]?.getAttribute("alt") ?? "" };
     };
-    expect(artOf(one), "(3) 결과 그림 src·alt 가 기록의 그림이다").toEqual([content.art.src, content.art.alt]);
+    // 쪽지에 적힌 그림 번호와 상관없이 그 등급의 그림 한 장을 쓴다.
+    expect(artOf(one).src, "(3) 결과 그림 src 가 기록의 등급 그림이다").toBe(`/omikuji/grade/${slip.grade}.svg`);
+    expect(artOf(one).alt.startsWith(`${content.gradeName} 그림: `), `(3) 결과 그림 alt 가 기록의 등급 이름으로 시작한다 (지금 ${artOf(one).alt})`).toBe(true);
     expect(artOf(two), "(3) 결과 그림 src·alt 가 첫 렌더와 같다").toEqual(artOf(one));
     expect(one.text(key("02.grade_name")), "(3) 02.grade_name 글").toBe(content.gradeName);
     expect([one.text(key("02.sijo_chojang")), one.text(key("02.sijo_jungjang")), one.text(key("02.sijo_jongjang"))], "(3) 시조 세 줄").toEqual(content.poem.map(norm));

@@ -58,6 +58,11 @@ export function motionSupport(win: Window): MotionSupport {
   return win.matchMedia("(pointer: coarse)").matches ? "available" : "unavailable";
 }
 
+/** 브라우저에 움직임 센서 기능이 있는지다. 마우스로 보는 컴퓨터도 기능은 있어 참이다. */
+export function hasMotionEvent(win: Window): boolean {
+  return (win as unknown as MotionHost).DeviceMotionEvent !== undefined;
+}
+
 /**
  * click 처리기 첫 문장에서 부른다. requestPermission 이 없으면 'granted' 다.
  * iOS 는 누름 처리 안에서 부른 권한 요청만 받으므로 권한 함수를 첫 await 앞에서 부른다.
