@@ -168,24 +168,28 @@ describe("epic-20261119-i3 차분한 화면 (ADR-0052 6절)", () => {
     ).toEqual([]);
   });
 
-  it("omikuji screens render the service name line once", () => {
+  it("뽑기 화면마다 공통 틀을 한 번만 두른다", () => {
     const counts = [
       "app/[locale]/omikuji/page.tsx",
+      "app/[locale]/omikuji/result/[day]/[n]/page.tsx",
+      "app/[locale]/omikuji/result/[day]/[n]/not-found.tsx",
+      "app/[locale]/omikuji/s/[shareId]/page.tsx",
       "components/omikuji/OmikujiResult.tsx",
       "components/omikuji/OmikujiResultNotFound.tsx",
-      "app/[locale]/omikuji/s/[shareId]/page.tsx",
       "components/omikuji/OmikujiShareNotFound.tsx",
       "components/omikuji/OmikujiDrawPanel.tsx",
       "components/omikuji/OmikujiShared.tsx",
-    ].map((file) => [file, (sourceOf(file).match(/<OmikujiServiceNameLine\b/g) ?? []).length]);
+    ].map((file) => [file, (sourceOf(file).match(/<ScreenFrame\b/g) ?? []).length]);
 
-    // 페이지가 그리는 화면은 그 페이지 파일에서 한 번 그리고 페이지 안에 놓이는 패널·공유 본문은 그리지 않는다.
+    // 서비스 이름은 공통 틀이 보인다(ADR-0078 6절). 틀은 라우트 파일에서 한 번 두르고 그 안에 놓이는 본문은 두르지 않는다.
     expect(counts).toEqual([
       ["app/[locale]/omikuji/page.tsx", 1],
-      ["components/omikuji/OmikujiResult.tsx", 1],
-      ["components/omikuji/OmikujiResultNotFound.tsx", 1],
+      ["app/[locale]/omikuji/result/[day]/[n]/page.tsx", 1],
+      ["app/[locale]/omikuji/result/[day]/[n]/not-found.tsx", 1],
       ["app/[locale]/omikuji/s/[shareId]/page.tsx", 1],
-      ["components/omikuji/OmikujiShareNotFound.tsx", 1],
+      ["components/omikuji/OmikujiResult.tsx", 0],
+      ["components/omikuji/OmikujiResultNotFound.tsx", 0],
+      ["components/omikuji/OmikujiShareNotFound.tsx", 0],
       ["components/omikuji/OmikujiDrawPanel.tsx", 0],
       ["components/omikuji/OmikujiShared.tsx", 0],
     ]);

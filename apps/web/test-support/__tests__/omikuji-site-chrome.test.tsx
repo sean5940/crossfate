@@ -44,7 +44,8 @@ function readChrome(container: HTMLElement) {
   };
 }
 
-const EXPECTED = { mains: 1, footers: 1, headers: 0, footerAfterMain: true, footerButtons: 1 };
+/** 머리줄은 공통 틀(`ScreenFrame`)이 그리는 하나뿐이다. */
+const EXPECTED = { mains: 1, footers: 1, headers: 1, footerAfterMain: true, footerButtons: 1 };
 
 describe("사이트 틀 시험 진입점", () => {
   it.each(["result", "shared"] as const)("찾을 수 없음 화면(%s)에 사이트 틀을 두르면 main 하나 뒤에 바닥 하나가 온다", async (screen) => {

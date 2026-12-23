@@ -11,9 +11,10 @@ import { notFound } from "next/navigation";
 import type { JSX } from "react";
 
 import { OMIKUJI_SHARED_COPY_KO } from "@/components/omikuji/copy";
-import { OmikujiServiceNameLine } from "@/components/omikuji/OmikujiServiceNameLine";
 import { OmikujiShared } from "@/components/omikuji/OmikujiShared";
 import { OmikujiSlipShared } from "@/components/omikuji/OmikujiSlipShared";
+import { ScreenFrame } from "@/components/ui/ScreenFrame";
+import { openLocales } from "@/i18n/locale-route";
 import { omikujiPath, omikujiSharePath } from "@/server/omikuji/paths";
 import {
   loadSharedView,
@@ -81,14 +82,17 @@ export async function renderOmikujiSharedPage(
   const found = await loadAnySharedView(params.shareId, deps);
   if (found === null) notFound();
   return (
-    <main data-calm="true" className="mx-auto w-full max-w-md px-6 pt-8 sm:px-8 sm:pt-20">
-      <OmikujiServiceNameLine />
+    <ScreenFrame
+      locale="ko"
+      pathname={omikujiSharePath(params.shareId)}
+      open={openLocales({ ENABLED_LOCALES: process.env.ENABLED_LOCALES })}
+    >
       {found.kind === "slip" ? (
         <OmikujiSlipShared view={found.view} copy={COPY} drawHref={omikujiPath()} />
       ) : (
         <OmikujiShared view={found.view} copy={COPY} drawHref={omikujiPath()} />
       )}
-    </main>
+    </ScreenFrame>
   );
 }
 
