@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { SUB_AXIS_IDS, TYPE_KEYS, type SubAxisId } from "../keys";
 import {
@@ -19,8 +19,22 @@ function people(rows: Partial<Record<SubAxisId, number>>[]): Record<SubAxisId, n
   );
 }
 
-/** 604명 표본에서 한 명뿐이라 표 칸이 null 인 대유형 셋. */
-const UNDIVIDED = ["축적-순환-속전-심화-만기", "축적-축적-속전-심화-만기", "축적-축적-속전-심화-조기"];
+/** 지금 표에는 null 칸이 없다. null 갈래를 보려고 표에서 이 세 칸만 null 로 바꿔 끼운다. */
+const NULLED = ["축적-순환-속전-심화-만기", "축적-축적-속전-심화-만기", "축적-축적-속전-심화-조기"];
+
+/** `NULLED` 칸을 null 로 바꾼 표를 읽은 `subtypes` 모듈이다. */
+async function subtypesWithNulls() {
+  vi.resetModules();
+  vi.doMock("../subtypes.generated", () => ({
+    SUBTYPE_SPEC: { ...SUBTYPE_SPEC, ...Object.fromEntries(NULLED.map((typeKey) => [typeKey, null])) },
+  }));
+  return import("../subtypes");
+}
+
+afterEach(() => {
+  vi.doUnmock("../subtypes.generated");
+  vi.resetModules();
+});
 
 /** 표 칸이 null 이 아닌 유형 키와 규칙의 쌍이다. */
 const DIVIDED_ENTRIES: [string, SubtypeRule][] = Object.entries(SUBTYPE_SPEC).flatMap(([typeKey, rule]) =>
@@ -137,8 +151,9 @@ describe("subtypeOf", () => {
     }
   });
 
-  it("표 칸이 null 인 대유형은 소축 값이 무엇이든 세부형 1 이고 가르는 소축이 null 이다", () => {
-    for (const typeKey of UNDIVIDED) {
+  it("표 칸이 null 인 대유형은 소축 값이 무엇이든 세부형 1 이고 가르는 소축이 null 이다", async () => {
+    const { subtypeOf } = await subtypesWithNulls();
+    for (const typeKey of NULLED) {
       for (const value of [-2, 0, 0.5, 3]) {
         const subAxes = Object.fromEntries(SUB_AXIS_IDS.map((axis) => [axis, value])) as Record<SubAxisId, number>;
 
@@ -149,24 +164,26 @@ describe("subtypeOf", () => {
 });
 
 describe("isDividedType 와 subtypeCountOf", () => {
-  it("표 칸이 null 인 대유형 셋은 나눌 수 없고 세부형이 하나다", () => {
-    for (const typeKey of UNDIVIDED) {
+  it("표 칸이 null 인 대유형은 나눌 수 없고 세부형이 하나다", async () => {
+    const { SUBTYPE_SPEC, isDividedType, subtypeCountOf } = await subtypesWithNulls();
+    for (const typeKey of NULLED) {
       expect(SUBTYPE_SPEC[typeKey], typeKey).toBeNull();
       expect(isDividedType(typeKey), typeKey).toBe(false);
       expect(subtypeCountOf(typeKey), typeKey).toBe(1);
     }
+    expect(TYPE_KEYS.filter((typeKey) => isDividedType(typeKey))).toHaveLength(29);
   });
 
-  it("나머지 대유형 29개는 나눌 수 있고 세부형이 둘이다", () => {
-    expect(DIVIDED_ENTRIES).toHaveLength(29);
+  it("대유형 32개는 모두 나눌 수 있고 세부형이 둘이다", () => {
+    expect(DIVIDED_ENTRIES).toHaveLength(32);
     for (const [typeKey] of DIVIDED_ENTRIES) {
       expect(isDividedType(typeKey), typeKey).toBe(true);
       expect(subtypeCountOf(typeKey), typeKey).toBe(SUBTYPES_PER_TYPE);
     }
   });
 
-  it("세부형 수를 유형 키 32개에 걸쳐 더하면 61이다", () => {
-    expect(TYPE_KEYS.reduce((sum, typeKey) => sum + subtypeCountOf(typeKey), 0)).toBe(61);
+  it("세부형 수를 유형 키 32개에 걸쳐 더하면 64다", () => {
+    expect(TYPE_KEYS.reduce((sum, typeKey) => sum + subtypeCountOf(typeKey), 0)).toBe(64);
   });
 });
 
@@ -175,12 +192,12 @@ describe("SUBTYPE_SPEC", () => {
     expect(Object.keys(SUBTYPE_SPEC).sort()).toEqual([...TYPE_KEYS].sort());
   });
 
-  it("표 칸이 null 인 유형 키는 604명 표본에서 한 명뿐인 대유형 셋이다", () => {
+  it("표 칸이 null 인 유형 키가 없다", () => {
     const nulls = Object.entries(SUBTYPE_SPEC)
       .filter(([, rule]) => rule === null)
       .map(([typeKey]) => typeKey);
 
-    expect(nulls.sort()).toEqual([...UNDIVIDED].sort());
+    expect(nulls).toEqual([]);
   });
 
   it("가르는 소축에 시기 소축 E2 와 E3 가 없다", () => {

@@ -10,12 +10,15 @@ import {
   DOMAINS,
   type AxisVerdict,
   type CrossReading,
+  type DomainCuts,
   type DomainId,
   TIMING_DOMAIN_SUB_AXES,
+  TYPE_DOMAIN_CUTS,
   type TimingSubAxisId,
   alignedSubAxis,
   domainAverage,
-  timingDirectionOf,
+  subAxisValuesOf,
+  timingLetterDirection,
   typeKeyOf,
 } from "@crossfate/axes";
 import type { SystemId } from "@crossfate/engines";
@@ -193,12 +196,14 @@ function narrate(v: AxisVerdict, book: AxisCopyBook, locale: Locale): AxisNarrat
  * `typeNameSplitCount` 는 유형 이름 앞말과 유형 줄(`typeLine`·`typeLineMixed`)을 고를 갈림 수다.
  * 결과 화면은 기준 시각을 읽지 않는 `splitCountOf(input)` 값을 넘긴다(ADR-0026 2.11).
  * 주지 않으면 `cross.splits.length` 를 쓴다. 궁합·공유 이미지는 이 인자를 넘기지 않는다.
+ * `cuts` 는 유형 글자를 가르는 값이다. 바꾸기 전 규칙과 견주는 도구만 넘긴다.
  */
 export function buildProfile(
   cross: CrossReading,
   nickname: string | undefined,
   locale: Locale,
   typeNameSplitCount: number = cross.splits.length,
+  cuts: DomainCuts = TYPE_DOMAIN_CUTS,
 ): Profile {
   const t = pack(locale).profile;
   const book = copyBook(locale);
@@ -207,7 +212,8 @@ export function buildProfile(
   const agreementScore = agreementOf(verdicts);
 
   // 다섯 영역이 각각 어느 쪽으로 기울었는지로 서른두 가지 이름 가운데 하나를 찾는다.
-  const key = typeKeyOf(verdicts);
+  const key = typeKeyOf(verdicts, cuts);
+  const timingDirection = timingLetterDirection(subAxisValuesOf(verdicts), cuts.E);
   const manySplits = typeNameSplitCount >= TYPE_NAME_PREFIX_MIN_SPLITS;
   const type = typeNameFor(key, typeNameSplitCount, locale);
   const typeName = type.name;
@@ -263,8 +269,9 @@ export function buildProfile(
   // 영역에만 그 사람이 자리마다 어떻게 달라지는지 한 줄을 덧붙인다.
   const sections: DomainSection[] = DOMAINS.map((d) => {
     const items = verdicts.filter((v) => v.axis.domain === d.id);
-    const avg = domainAverage(verdicts, d.id);
-    const copy = domainCopy(d.id, avg, locale);
+    // 시기 영역의 글은 유형 키의 시기 글자와 같은 방향이다(ADR-0079 2.2). 다른 영역은 평균이 0 이상인지로 고른다.
+    const positive = d.id === "E" ? timingDirection === "late" : domainAverage(verdicts, d.id) >= 0;
+    const copy = domainCopy(d.id, positive ? 1 : -1, locale);
     const hasSplit = items.some((v) => v.kind === "split");
 
     // 짚어줄 점은 대축이 아니라 소축 판정에서 뽑는다. 대축 방향만 보면
@@ -272,7 +279,6 @@ export function buildProfile(
     // 갈리므로 여기서 사람마다 다른 조합이 나온다.
     // 결론과 반대쪽으로 기운 소축은 뺀다. 예전에는 "늦게 풀리는 운" 바로
     // 아래에 "스물다섯이면 벌써…"가 붙어 한 문단이 제 말을 뒤집었다.
-    const positive = avg >= 0;
     const judged = items
       .filter((v) => v.kind !== "none" && v.direction !== 0)
       .sort((a, b) => Math.abs(b.average) - Math.abs(a.average));
@@ -295,7 +301,7 @@ export function buildProfile(
             const id = v.axis.id;
             if (!isTimingSubAxis(id) || leanOf(v) > 0 === positive) return [];
             const code = timingTraitCode(id, v.direction > 0 ? "positive" : "negative", 0);
-            const { text } = reconcileTimingSentence(code, id, timingDirectionOf(avg), locale);
+            const { text } = reconcileTimingSentence(code, id, timingDirection, locale);
             return [{ text, source: { system: "axis", verdict: `${id}_neutral`, slot: 0 } }];
           })
         : [];
