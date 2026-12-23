@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * 검색에 올라간 화면의 주소와 글이 디자인을 바꾼 뒤에도 그대로인지 배포 전 빌드와 견준다.
- * 한국어 유형 페이지 32장은 title 과 본문을 견주지 않는다. 주소·응답·h1 은 견주고 title 과 본문이 비지 않았는지 본다.
+ * 한국어 유형 페이지 32장은 title 과 본문을 견주지 않는다. 주소·응답·h1 은 견주고 title 이 비지 않았는지와 본문이 100자 이상인지 본다.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 

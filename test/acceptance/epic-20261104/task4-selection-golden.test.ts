@@ -12,7 +12,7 @@
  * 유형 키는 스냅숏의 소축 점수에서 시험이 따로 계산해 두 골든을 모두 검사한다.
  *
  * 가르는 값 교체(ADR-0079 2.1·2.2): 영역 글자를 0 대신 표본에서 정한 값으로 가른다. 유형 32개를 모두 담으려고 결과 13개(t46~t58)를 더했다.
- * 앞 골든과 겹치는 결과에서는 유형 키와 그 키를 따르는 문장만 더 바뀐다.
+ * 셋째 시험은 앞 골든과 겹치는 결과의 차이가 두 ADR 이 바꾸는 칸 안에 있는지 본다. 어느 ADR 이 낸 차이인지는 가르지 않는다.
  */
 
 import { readFileSync } from "node:fs";
@@ -48,34 +48,35 @@ const NEW_TIMING_SIGNS: TimingSigns = [1, -1, 1];
 const AREA_LETTERS = { A: ["out", "acc"], B: ["cir", "acc"], C: ["fast", "slow"], D: ["exp", "dep"] } as const;
 
 type Cuts = Readonly<Record<"A" | "B" | "C" | "D" | "E", { cut: number; tieTo: "positive" | "negative" }>>;
-const ZERO_CUT = { cut: 0, tieTo: "positive" } as const;
-/** 가르는 값을 바꾸기 전에는 모든 영역을 0 에서 갈랐고 0 은 큰 쪽이었다. */
-const OLD_CUTS: Cuts = { A: ZERO_CUT, B: ZERO_CUT, C: ZERO_CUT, D: ZERO_CUT, E: ZERO_CUT };
+/** 가르는 값을 바꾸기 전에는 모든 영역을 0 에서 갈랐고 0 은 큰 쪽이었다. 동률 허용 폭이 없다. */
+const OLD_CUTS = null;
 /** ADR-0079 2.1: 이만큼 안의 차이는 가르는 값과 같은 것으로 보고 `tieTo` 쪽을 고른다. */
 const TIE_EPSILON = 1e-9;
 
 const meanOf = (values: readonly number[]): number => values.reduce((sum, value) => sum + value, 0) / values.length;
 
-function isPlusSide(value: number, { cut, tieTo }: Cuts["A"]): boolean {
+function isPlusSide(value: number, area: keyof Cuts, cuts: Cuts | null): boolean {
+  if (cuts === null) return value >= 0;
+  const { cut, tieTo } = cuts[area];
   return Math.abs(value - cut) <= TIE_EPSILON ? tieTo === "positive" : value > cut;
 }
 
 /**
  * 소축 점수만 보고 유형 키를 계산한다. 구현의 유형 함수를 부르지 않는다.
  * 시기 영역은 부호를 맞춘 세 소축이 모두 0 이상이면 만기, 모두 0 미만이면 일찍이고 섞이면 평균을 가르는 값으로 가른다(ADR-0079 2.2).
- * 0 에서 가를 때는 이 순서가 「평균이 0 이상이면 만기」와 같은 답을 낸다.
+ * 옛 규칙(0 에서 가름)에서는 이 순서가 「평균이 0 이상이면 만기」와 같은 답을 낸다.
  */
-function expectedType32(scores: Record<string, number>, signs: TimingSigns, cuts: Cuts): string {
+function expectedType32(scores: Record<string, number>, signs: TimingSigns, cuts: Cuts | null): string {
   const letters = (["A", "B", "C", "D"] as const).map((area) => {
     const [plus, minus] = AREA_LETTERS[area];
-    return isPlusSide(meanOf([1, 2, 3, 4].map((index) => scores[`${area}${index}`] ?? Number.NaN)), cuts[area]) ? plus : minus;
+    return isPlusSide(meanOf([1, 2, 3, 4].map((index) => scores[`${area}${index}`] ?? Number.NaN)), area, cuts) ? plus : minus;
   });
   const timing = signs.map((sign, index) => sign * (scores[`E${index + 1}`] ?? Number.NaN));
-  const late = timing.every((value) => value >= 0) || (!timing.every((value) => value < 0) && isPlusSide(meanOf(timing), cuts.E));
+  const late = timing.every((value) => value >= 0) || (!timing.every((value) => value < 0) && isPlusSide(meanOf(timing), "E", cuts));
   return [...letters, late ? "late" : "early"].join("-");
 }
 
-function typeProblems(snapshots: Snapshots, signs: TimingSigns, cuts: Cuts): string[] {
+function typeProblems(snapshots: Snapshots, signs: TimingSigns, cuts: Cuts | null): string[] {
   return Object.entries(snapshots).flatMap(([id, perLocale]) =>
     Object.entries(perLocale).flatMap(([locale, value]) => {
       const { type32, scores } = value as SnapshotShape;
@@ -168,7 +169,7 @@ describe("결과 문장 골든", () => {
 
     // 계산 수정이 닿지 않는 칸은 그대로다. E2·E3 점수와 교차 판정, 구획 차례가 여기 든다.
     const diffs = (await diffOf(before.snapshots, kept)).filter((diff) => diff.field === "other");
-    expect(diffs.map((diff) => diff.path).filter((path) => !ALLOWED_DIFF.test(path)), "ADR-0073 이 허용하지 않은 칸 차이의 경로").toEqual([]);
+    expect(diffs.map((diff) => diff.path).filter((path) => !ALLOWED_DIFF.test(path)), "ADR-0073·ADR-0079 가 허용하지 않은 칸 차이의 경로").toEqual([]);
     let sameJudgmentCount = 0;
     for (const [id, perLocale] of Object.entries(before.snapshots)) {
       for (const [locale, value] of Object.entries(perLocale)) {
