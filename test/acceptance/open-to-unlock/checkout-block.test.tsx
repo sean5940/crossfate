@@ -94,10 +94,13 @@ function keyedCheckout(root: ParentNode, element: CheckoutElement): HTMLElement 
   return root.querySelector<HTMLElement>(`[data-ux-key="${registryKey("04", element)}"]`);
 }
 
-/** 루트와 자손의 속성 이름 가운데 data-ux-key 밖의 data-* 를 모은다. 문구 키 말고 화면에 새는 값이 없는지 보는 데 쓴다. */
+/** 문구 키와 공통 부품 표지(`data-ui`, ADR-0078 2.2)다. 둘 다 화면에 새는 값이 아니다. */
+const ALLOWED_DATA_ATTRIBUTES: readonly string[] = ["data-ux-key", "data-ui"];
+
+/** 루트와 자손의 속성 이름 가운데 허용한 둘 밖의 data-* 를 모은다. 화면에 새는 값이 없는지 보는 데 쓴다. */
 function strayDataAttributes(root: Element): string[] {
   return [root, ...Array.from(root.querySelectorAll("*"))].flatMap((target) =>
-    target.getAttributeNames().filter((name) => name.startsWith("data-") && name !== "data-ux-key"),
+    target.getAttributeNames().filter((name) => name.startsWith("data-") && !ALLOWED_DATA_ATTRIBUTES.includes(name)),
   );
 }
 
@@ -162,7 +165,7 @@ describe("결제 화면 블록", () => {
     // 대조군: 체크 칸이 그려져야 아래 「없다」 단언이 빈 조각 위에서 저절로 통과하지 않는다
     const checkbox = found(keyedCheckout(container, "consent_checkbox"), "블록 consent_checkbox");
     expect(container.querySelectorAll('input[type="hidden"]'), "블록 안 숨은 input").toHaveLength(0);
-    expect(strayDataAttributes(container), "블록 안 data-ux-key 밖의 data-* 속성").toEqual([]);
+    expect(strayDataAttributes(container), "블록 안 data-ux-key·data-ui 밖의 data-* 속성").toEqual([]);
     expect(checkbox.getAttributeNames().sort(), "체크 칸 속성 이름 집합").toEqual(["type", "data-ux-key", ...Object.keys(consentInputProps)].sort());
     expect(checkbox.getAttribute("name"), "체크 칸 name").toBe(consentInputProps.name);
     expect(checkbox.getAttribute("value"), "체크 칸 value").toBe(consentInputProps.value);
@@ -176,7 +179,7 @@ describe("결제 화면 블록", () => {
       for (const element of keyed) {
         expect(element.matches('input[type="hidden"]'), `${product} ${element.getAttribute("data-ux-key")} 가 숨은 input 이다`).toBe(false);
         expect(element.querySelectorAll('input[type="hidden"]'), `${product} ${element.getAttribute("data-ux-key")} 안 숨은 input`).toHaveLength(0);
-        expect(strayDataAttributes(element), `${product} ${element.getAttribute("data-ux-key")} 안 data-ux-key 밖의 data-* 속성`).toEqual([]);
+        expect(strayDataAttributes(element), `${product} ${element.getAttribute("data-ux-key")} 안 data-ux-key·data-ui 밖의 data-* 속성`).toEqual([]);
       }
       cleanup();
     }

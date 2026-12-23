@@ -100,8 +100,18 @@ function removeUpcomingPreview(root: ParentNode): void {
   found(root.querySelector("#upcoming-version"), "새 판 미리 보기 접힘").remove();
 }
 
-function mainText(root: ParentNode): string {
-  return foldSpaces(found(root.querySelector("main"), "main 요소").textContent ?? "");
+const SERVICE_NAME = { ko: "교차운세", en: "Crossfate" } as const;
+
+/**
+ * 공통 틀(`data-frame-chrome`)을 뺀 `main` 글이다. 골든을 뽑을 때 `main` 맨 앞에 있던 서비스 이름은 이제 틀의 머리에 있다(ADR-0078 2.7).
+ * 틀의 머리에 그 이름이 실제로 있을 때만 옛 자리에 붙인다. 이름이 사라지면 골든과 어긋나 드러난다.
+ */
+function mainText(root: ParentNode, locale: "ko" | "en"): string {
+  const name = SERVICE_NAME[locale];
+  const inHeader = Array.from(root.querySelectorAll("header[data-frame-chrome] *")).some((node) => node.textContent?.trim() === name);
+  const main = found(root.querySelector("main"), "main 요소").cloneNode(true) as HTMLElement;
+  main.querySelectorAll("[data-frame-chrome]").forEach((node) => node.remove());
+  return foldSpaces((inHeader ? name : "") + (main.textContent ?? ""));
 }
 
 /** 나이 문장만 담은 소제목 줄이다(age-limit-off 테스트 계획 N절 상류 확인 3 의 (ㄷ)). */
@@ -154,13 +164,11 @@ describe("TC-epic-20261102-018 동의 칸 문구와 약관·환불 정책 본문
 
       const terms = await mountElement(() => termsPageElement(locale), `${locale} 이용약관`);
       removeUpcomingPreview(terms);
-      const termsMain = found(terms.querySelector("main"), "main 요소");
-      termsMain.textContent = withoutAgeSentences(termsMain.textContent ?? "", locale);
-      expect(mainText(terms), `${locale} 이용약관 본문`).toBe(golden.terms);
+      expect(withoutAgeSentences(mainText(terms, locale), locale),`${locale} 이용약관 본문`).toBe(golden.terms);
       cleanup();
       const refund = await mountElement(() => refundPolicyPageElement(locale), `${locale} 환불 정책`);
       removeUpcomingPreview(refund);
-      expect(mainText(refund), `${locale} 환불 정책 본문`).toBe(golden.refund);
+      expect(mainText(refund, locale),`${locale} 환불 정책 본문`).toBe(golden.refund);
       cleanup();
     }
   });

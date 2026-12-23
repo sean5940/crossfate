@@ -89,7 +89,7 @@ function childIndexIn(form: Element, element: Element): number {
   return current === null ? -1 : Array.from(form.children).indexOf(current);
 }
 
-/** `target` 보다 문서 순서로 앞에 있는 상자 요소의 수다. 조상이 이미 센 상자 안의 상자는 세지 않는다. */
+/** `target` 보다 문서 순서로 앞에 있는 상자 요소의 수다. 조상이 이미 센 상자 안의 상자와 공통 틀(`data-frame-chrome`) 안은 세지 않는다. */
 async function countBoxesBefore(target: Element): Promise<number> {
   const { isBoxedElement } = await import("@/components/checkout/boxed");
   const counted: Element[] = [];
@@ -97,6 +97,7 @@ async function countBoxesBefore(target: Element): Promise<number> {
     const position = target.compareDocumentPosition(element);
     const isBefore = (position & POSITION_PRECEDING) !== 0 && (position & POSITION_CONTAINS) === 0;
     if (!isBefore || !isBoxedElement(element)) continue;
+    if (element.closest("[data-frame-chrome]") !== null) continue;
     if (counted.some((box) => box.contains(element))) continue;
     counted.push(element);
   }
