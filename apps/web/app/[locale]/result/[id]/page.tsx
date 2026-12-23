@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import type { JSX, ReactNode } from "react";
 
 import { computeAll } from "@crossfate/engines";
-import { buildLuckReport, luckyItems, products, systemSummaries, typeNames } from "@crossfate/narrate";
+import { birthCellView, buildLuckReport, luckyItems, products, systemSummaries, typeNames } from "@crossfate/narrate";
 
 import { getAdUnlockMessages } from "@/components/ad-unlock/messages";
 import { RewardCard } from "@/components/ad-unlock/RewardCard";
@@ -542,6 +542,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
             rewardCard={rewardCard}
             afterSections={null}
             layout={layout}
+            birthCell={appLocale === null ? null : birthCellView(stored.input, appLocale)}
           />
         </div>
       </ResultPageFrame>
