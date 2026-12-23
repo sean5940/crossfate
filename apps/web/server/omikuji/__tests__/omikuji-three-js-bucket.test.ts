@@ -119,18 +119,19 @@ describe("ADR-0069 상자 장면 게이트", () => {
     expect(staticHeavyReach(routes)).toEqual([]);
 
     // 무거운 패키지를 정적으로 부르는 소스는 산통 장면 하나다.
-    // 동적으로 부르는 곳은 브라우저 없이 도는 뽑기 검사(`simulateDraw`) 하나고 Rapier 만 부른다(ADR-0078 2.8).
+    // Rapier 는 1.5MB 라 정적으로 부르지 않는다. 장면(통을 그린 뒤)과 뽑기 검사(`simulateDraw`) 두 곳이 동적으로 부른다.
     const sources = webSources();
     const importers = (kind: "staticRefs" | "dynamicRefs"): string[] =>
       sources.filter((file) => moduleRefs(file)[kind].some(isHeavy)).map((file) => path.relative(WEB_ROOT, file));
     expect(importers("staticRefs")).toEqual([SCENE]);
-    expect(importers("dynamicRefs")).toEqual([SIMULATION]);
-    expect(moduleRefs(path.join(WEB_ROOT, SIMULATION)).dynamicRefs.filter(isHeavy)).toEqual(["@dimforge/rapier3d-compat"]);
+    expect(importers("dynamicRefs")).toEqual([SCENE, SIMULATION]);
+    for (const source of [SCENE, SIMULATION]) {
+      expect(moduleRefs(path.join(WEB_ROOT, source)).dynamicRefs.filter(isHeavy)).toEqual(["@dimforge/rapier3d-compat"]);
+    }
 
-    // 장면이 부르는 무거운 경로는 three·GLTFLoader·meshopt 해독기·Rapier 넷뿐이다(ADR-0069 2.1).
+    // 장면이 정적으로 부르는 무거운 경로는 three·GLTFLoader·meshopt 해독기 셋뿐이다(ADR-0069 2.1).
     const sceneRefs = moduleRefs(path.join(WEB_ROOT, SCENE)).staticRefs.filter(isHeavy).sort();
     expect(sceneRefs).toEqual([
-      "@dimforge/rapier3d-compat",
       "three",
       "three/examples/jsm/libs/meshopt_decoder.module.js",
       "three/examples/jsm/loaders/GLTFLoader.js",

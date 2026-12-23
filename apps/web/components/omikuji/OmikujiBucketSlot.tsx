@@ -13,13 +13,14 @@
  */
 
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
 
 import { OMIKUJI_SANTONG_GLB_URL } from "@/content/omikuji/box-asset";
 import { trackEvent } from "@/lib/analytics/client";
 
 import { loadBoxScene } from "./box-3d/load";
 import type { BoxFlipTimeline, BoxScene, BoxSceneModule } from "./box-3d/scene";
-import { OMIKUJI_DRAW_COPY_KO, type OmikujiBoxState } from "./copy";
+import { OMIKUJI_BOX_LOADING_KO, OMIKUJI_DRAW_COPY_KO, type OmikujiBoxState } from "./copy";
 import type { DrawStage, StageMotion } from "./draw-stage";
 import { PullBucket } from "./PullBucket";
 import {
@@ -35,6 +36,8 @@ import {
 import { canUseWebGL2, releaseWebGL2Canvas } from "./webgl-support";
 
 const SLOT_KEY = "ux.three_js_bucket.01.bucket_slot";
+/** 3D 장면의 첫 자세를 같은 각도로 찍은 그림이다. 칸 높이에 맞춰 놓으면 장면의 산통과 겹친다. */
+const POSTER_IMAGE = "/omikuji/santong/santong-poster.webp";
 const BOX_SCENE_KEY = "ux.epic_20261220.01.box_scene";
 /** 프레임이 오지 않아도 시간 한도를 보려고 tick 을 넣는 간격이다. */
 const TICK_MS = 250;
@@ -144,6 +147,8 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
     tickTimer.current = setInterval(() => apply({ type: "tick", at: performance.now() }), TICK_MS);
 
     const ended = (): boolean => stopped.current || stateRef.current.render === "fallback" || stateRef.current.render === "svg_only";
+    // 모델은 장면 모듈을 기다리지 않고 함께 받는다. 받을 수 있는 기기에서만 부른다.
+    preload(OMIKUJI_SANTONG_GLB_URL, { as: "fetch", crossOrigin: "anonymous" });
     let loading: Promise<BoxSceneModule>;
     try {
       loading = (p.loadScene ?? loadBoxScene)();
@@ -233,10 +238,20 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
   const webgl = render === "webgl" && !svgStages;
   const svg = render === "fallback" || render === "svg_only" || svgStages;
   // 장면 자리와 정지 그림은 판을 정하기 전부터 숨긴 채 둔다. 모듈이 먼저 와도 붙일 자리가 있게 한다.
-  // 정지 그림은 판이 fallback·svg_only 로 정해졌거나 위처럼 SVG 단계로 이어 갈 때만 보인다. 기다리는 동안에는 빈 칸이다.
+  // 정지 그림은 판이 fallback·svg_only 로 정해졌거나 위처럼 SVG 단계로 이어 갈 때만 보인다.
+  // 기다리는 동안에는 장면의 첫 자세를 찍은 그림과 불러오는 중 표시를 보인다. 서버가 그린 HTML 에 들어 있어 화면과 함께 뜬다.
   // 폭은 감싼 칸(SceneFrame)이 정하고 높이는 좁은 화면 330px, 넓은 화면 476px 이다. 바탕도 칸이 칠한다.
   return (
     <div data-ux-key={SLOT_KEY} data-render={render} className="relative mx-auto h-[330px] w-full max-w-73.5 overflow-hidden min-[1100px]:h-[476px] min-[1100px]:max-w-116">
+      {render === "pending" && (
+        <div data-santong-loading="" className="absolute inset-0">
+          <img src={POSTER_IMAGE} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-contain" />
+          <p role="status" className="santong-loading absolute inset-x-0 bottom-0 flex h-16 flex-col items-center justify-center gap-2 text-[13px] text-(--kr-ink-muted)">
+            {OMIKUJI_BOX_LOADING_KO}
+            <span aria-hidden="true" className="santong-loading-bar" />
+          </p>
+        </div>
+      )}
       <div ref={hostRef} data-ux-key={BOX_SCENE_KEY} role="img" aria-label={OMIKUJI_DRAW_COPY_KO.boxAlt[boxState]} hidden={!webgl} className="absolute inset-0" />
       <div hidden={!svg} className="absolute inset-0 px-2 py-4">
         <PullBucket ref={svgRef} stage={stage} motion={motion} shakeAngleDeg={shakeAngleDeg} boxState={boxState} />
