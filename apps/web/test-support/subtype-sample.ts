@@ -149,11 +149,11 @@ const UNDIVIDED_TYPE_KEYS = TYPE_KEYS.filter((typeKey) => !isDividedType(typeKey
 
 /**
  * 궁합 기준 짝이다. `a`·`b` 는 `subtypeFixtureInputs()` 의 id 다. 서로 다른 대유형 짝 둘, 같은 대유형 두 세부형 짝,
- * 나눌 수 없는 대유형이 든 짝을 섞는다.
+ * 나눌 수 없는 대유형이 든 짝을 섞는다. 나눌 수 없는 대유형이 없으면 그 자리에 다른 나눌 수 있는 대유형을 쓴다.
  */
 export const SUBTYPE_REGRESSION_PAIRS: readonly { id: string; a: string; b: string }[] = [
   { id: "p01", a: fixtureIdOf(DIVIDED_TYPE_KEYS[0]!, 1), b: fixtureIdOf(DIVIDED_TYPE_KEYS[1]!, 1) },
   { id: "p02", a: fixtureIdOf(DIVIDED_TYPE_KEYS[0]!, 1), b: fixtureIdOf(DIVIDED_TYPE_KEYS[0]!, 2) },
-  { id: "p03", a: fixtureIdOf(UNDIVIDED_TYPE_KEYS[0]!, 1), b: fixtureIdOf(DIVIDED_TYPE_KEYS[2]!, 2) },
+  { id: "p03", a: fixtureIdOf(UNDIVIDED_TYPE_KEYS[0] ?? DIVIDED_TYPE_KEYS[5]!, 1), b: fixtureIdOf(DIVIDED_TYPE_KEYS[2]!, 2) },
   { id: "p04", a: fixtureIdOf(DIVIDED_TYPE_KEYS[3]!, 2), b: fixtureIdOf(DIVIDED_TYPE_KEYS[4]!, 1) },
 ];

@@ -26,6 +26,12 @@ vi.mock("@crossfate/narrate", async (importOriginal) => {
   };
 });
 
+// 지금 표에는 나눌 수 없는 대유형이 없어 세 유형을 그렇게 바꿔 끼운다.
+vi.mock("../../../../../packages/axes/src/subtypes.generated", async (importOriginal) => {
+  const { withNulledTypes } = await import("../../../test-support/undivided-types");
+  return withNulledTypes(await importOriginal<typeof import("../../../../../packages/axes/src/subtypes.generated")>());
+});
+
 vi.setConfig({ testTimeout: 60_000 });
 
 const LOCALES = ["ko", "en"] as const;

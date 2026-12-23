@@ -25,6 +25,11 @@ import { subtypeFixtureInputs } from "@/test-support/subtype-sample";
 import { isDividedType } from "../../../../../packages/axes/src/subtypes";
 
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
+// 지금 표에는 나눌 수 없는 대유형이 없어 세 유형을 그렇게 바꿔 끼운다.
+vi.mock("../../../../../packages/axes/src/subtypes.generated", async (importOriginal) => {
+  const { withNulledTypes } = await import("../../../test-support/undivided-types");
+  return withNulledTypes(await importOriginal<typeof import("../../../../../packages/axes/src/subtypes.generated")>());
+});
 vi.setConfig({ testTimeout: 60_000 });
 
 const SENTENCE_KEY = "ux.result_expectation_gap.02.section_sentence";

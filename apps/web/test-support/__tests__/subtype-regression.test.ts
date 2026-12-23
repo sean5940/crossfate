@@ -35,6 +35,12 @@ import { subtypeKindFixtures, type SubtypeKindFixture } from "../subtype-sample"
 // 기준 값을 만들려고 픽스처 결과 읽기를 만든다. 병렬 부하에서 기본 한도를 넘길 수 있어 시험과 훅 한도를 함께 올린다.
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
+// 지금 표에는 나눌 수 없는 대유형이 없어 세 유형을 그렇게 바꿔 끼운다. 기준 값도 이 표로 새로 만든다.
+vi.mock("../../../../packages/axes/src/subtypes.generated", async (importOriginal) => {
+  const { withNulledTypes } = await import("../undivided-types");
+  return withNulledTypes(await importOriginal<typeof import("../../../../packages/axes/src/subtypes.generated")>());
+});
+
 type Mutable<T> = { -readonly [K in keyof T]: Mutable<T[K]> };
 
 const REPO_ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
