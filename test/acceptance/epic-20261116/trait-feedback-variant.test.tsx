@@ -82,13 +82,18 @@ interface Saved {
   all: GtagCall[];
 }
 
-/** 결과를 만든 브라우저 문맥에서 result 의 ko 결과 화면을 그리고 글이 itemText 인 항목의 맞다를 눌러 저장됨이 보일 때까지 기다린다. */
-async function saveYes(result: FixtureResult, itemText: string): Promise<Saved> {
+/**
+ * 결과를 만든 브라우저 문맥에서 result 의 ko 결과 화면을 그리고 item 의 맞다를 눌러 저장됨이 보일 때까지 기다린다.
+ * 앞 경우가 같은 항목을 이미 저장했으면 다시 누를 때 취소가 된다. 그래서 그 항목의 저장된 반응을 먼저 지운다.
+ */
+async function saveYes(result: FixtureResult, item: ReactionItem): Promise<Saved> {
+  const itemText = item.text;
   useSalesOpenKo();
   useCreatorBrowser(result.resultId);
   const { readRequestCookieHeader } = await import("@/server/result-view/request-cookie");
   const cookie = await readRequestCookieHeader();
   const { getReactionStore } = await import("@/server/reactions/reaction-store");
+  await getReactionStore().clearReaction(result.resultId, item.itemKey);
   const bridge = createReactionBridge({ store: getReactionStore(), cookie: () => cookie });
   bridge.install();
   bridges.push(bridge);
@@ -172,9 +177,9 @@ describe("반응 저장 이벤트의 variant", () => {
       return null;
     };
 
-    // r·i: variant 가 null 이 아닌 반응 항목이 있는 첫 결과와 그 첫 항목이다.
+    // r·i: variant 가 null 이 아닌 반응 항목이 있는 첫 subtype-trait 결과와 그 첫 항목이다. axis-only 결과도 마지막 자리에 세부형 항목이 올 수 있어 갈래를 먼저 좁힌다.
     const variantItems = [...observations.values()].flatMap((observation) => observation.reactionItems).filter((item) => item.variant !== null).length;
-    const r = firstPick((item) => item.variant !== null);
+    const r = firstPick((item) => item.variant !== null, set.results.filter((result) => result.kind === "subtype-trait"));
     expect(
       r,
       `r: variant 가 있는 반응 항목이 든 결과가 F ${set.results.length}개 가운데 있다(관측 ${observations.size}개, variant 있는 항목 ${variantItems}개). 없으면 ADR-0039 N절 상류 확인 요청의 신호다`,
@@ -200,7 +205,7 @@ describe("반응 저장 이벤트의 variant", () => {
 
     // 동작과 관측 (가)
     if (r === null || q === null || aResult === undefined || aObservation === undefined || k === undefined) return;
-    const saveR = await saveYes(r.result, r.item.text);
+    const saveR = await saveYes(r.result, r.item);
     expect(saveR.feedback, "(가) trait_feedback 수").toHaveLength(1);
     const paramsR = customParams(saveR.feedback[0] as GtagCall);
     expect(Object.keys(paramsR).sort(), "(가) trait_feedback 사용자 정의 매개변수 키").toEqual(["axis", "value", "variant"]);
@@ -212,7 +217,7 @@ describe("반응 저장 이벤트의 variant", () => {
     expect(leakedValues(r.result, saveR.all), "(가) 이벤트 매개변수 값에 든 출생 입력·결과 아이디").toEqual([]);
 
     // (나)
-    const saveQ = await saveYes(q.result, q.item.text);
+    const saveQ = await saveYes(q.result, q.item);
     expect(saveQ.feedback, "(나) trait_feedback 수").toHaveLength(1);
     const paramsQ = customParams(saveQ.feedback[0] as GtagCall);
     expect(Object.keys(paramsQ).sort(), "(나) trait_feedback 사용자 정의 매개변수 키").toEqual(["axis", "value"]);
@@ -222,7 +227,7 @@ describe("반응 저장 이벤트의 variant", () => {
 
     // (다)
     // epic-20261116-i2: axis-only 결과의 마지막 자리는 세부형 문장 항목일 수 있다. variant 는 그 항목 출처에 variantOfSource 가 값을 내면 그 결과의 세부형 코드이고 아니면 없다.
-    const saveA = await saveYes(aResult, k.text);
+    const saveA = await saveYes(aResult, k);
     expect(saveA.feedback, "(다) trait_feedback 수").toHaveLength(1);
     const paramsA = customParams(saveA.feedback[0] as GtagCall);
     if (k.variant === null) expect(Object.keys(paramsA), "(다) variant 키").not.toContain("variant");
@@ -233,7 +238,7 @@ describe("반응 저장 이벤트의 variant", () => {
     // (라) 나눌 수 없는 대유형 픽스처가 있을 때만 돈다. 표본에 없으면 견줄 것이 없다.
     if (uResult === undefined || uObservation === undefined || m === undefined) return;
     expect(uObservation.reactionItems.filter((item) => item.variant !== null).map((item) => item.itemKey), "(라) u 의 variant 있는 반응 항목").toEqual([]);
-    const saveU = await saveYes(uResult, m.text);
+    const saveU = await saveYes(uResult, m);
     expect(saveU.feedback, "(라) trait_feedback 수").toHaveLength(1);
     const paramsU = customParams(saveU.feedback[0] as GtagCall);
     expect(Object.keys(paramsU), "(라) variant 키").not.toContain("variant");

@@ -15,40 +15,73 @@ supersedes: null
 superseded-by: null
 ---
 
-# Impl: TASK-3 낡은 시험 수정(계획과 어긋나 멈춤)
+# Impl: TASK-3 낡은 시험 수정
 
 ## 판정 요약
 
-- 만드는 것: 없다. 시험 파일을 하나도 고치지 않았다.
-- 지금 판정할 것: 아래 표의 두 사안이다. 둘 다 테스트 계획을 바꿔야 시험이 통과한다.
-- 남은 위험: 결정이 나기 전에는 TASK-1 PR 이 이 시험들에서 계속 red 다.
+- 만드는 것: 새 유형 자료에 맞춘 시험 파일 8개. 구현 코드와 테스트 계획은 바꾸지 않았다.
+- 지금 판정할 것: 테스트 계획 원문과 다르게 간 두 곳이다. 아래 「하네스 결정」 1·2번이 근거다.
+- 남은 위험: 미룸 목록에 있는 시험 둘은 게이트가 건너뛴다. 이름 필터로 돌리면 아직 red 다(「미룬 시험의 남은 실패」).
 
-| 미결 사안 | 대기처 | 필요한 조치 |
-|---|---|---|
-| 나눌 수 없는 유형 결과가 0개여도 되는가 | 테스트 계획 소유자(사람) | epic-20261116-i4 계획의 머리 단언을 「표에 그 유형이 있을 때만 1개 이상」 으로 바꿀지 정한다 |
-| 유형 페이지 제목·본문이 옛 판과 달라도 되는가 | 테스트 계획 소유자(사람) | TC-crossfate-s3-design-md-008 의 「같다」 에서 한국어 유형 페이지를 뺄지, 견줄 기준을 새 판으로 옮길지 정한다 |
+### 하네스 결정
+
+테스트 계획 원문은 고치지 않고 이 결정을 근거로 시험을 고쳤다.
+
+1. 나눌 수 없는 유형 결과는 0개여도 된다.
+   - `SUBTYPE_SPEC` 이 null 인 유형이 하나라도 있으면 지금처럼 1개 이상을 요구한다.
+   - 하나도 없으면 결과도 0개임을 단언한다.
+   - 픽스처 갈래와 `SUBTYPE_SPEC` 대조, 나눌 수 있는 결과 1개 이상 단언은 그대로 둔다.
+   - `type-page-overlap.test.ts`, i4 `regression.test.ts`, i4 `env.test.ts` 도 고칠 대상에 넣는다.
+2. TC-crossfate-s3-design-md-008 은 한국어 유형 페이지 32장의 title 과 본문만 옛 판과의 비교에서 뺀다.
+   - 글과 title 은 자주 나오는 일간·별자리를 자료에서 뽑아 만든다. 가르는 값이 바뀌면 옛 글이 틀린 말이 된다.
+   - 주소 32개, 응답 200, h1 한 개와 h1 글 동일, 본문 100자 이상, title 비지 않음은 계속 본다.
+   - 영어 유형·체계·해설 글은 지금처럼 모두 같아야 한다.
+3. 목록 3·4·5번은 새 유형 자료 때문에 바뀐 값이면 새 자료로 다시 뽑는다. 단언의 뜻은 줄이지 않는다.
 
 ## 6. 자가검증 기록
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 없음(시험 미수정) | V1: 계획을 바꿔야 맞출 수 있어 멈춤<br>V2: 하지 않음<br>V3: 바꾼 파일은 이 문서뿐 | 해당 없음 | 해당 없음 | 테스트: 돌리지 않음<br>테스트 이름: 해당 없음<br>케이스 판단: 해당 없음<br>주석 문체: 해당 없음 |
+| 1 | V1: 아래 「줄별 근거」<br>V2: 아래 「돌린 명령과 결과」<br>V3: 바꾼 파일은 시험 8개와 이 문서뿐 | 해당 없음(시험만 바꿈) | 해당 없음(시험 수정 task) | 테스트: 부분 게이트 green<br>테스트 이름: TC-epic-20261116-i4-006, TC-epic-20261116-006, TC-epic-20261116-007, TC-epic-20261104-033, TC-crossfate-s3-design-md-008<br>케이스 판단: 새 케이스 없이 기존 단언을 새 자료에 맞춤<br>주석 문체: 확인함 |
 
-### 계획 원문과 어긋난 곳
+### 줄별 근거
 
-- 목록 1·2번(`fixture-results.ts` 66행, `events.test.tsx` 69행)
-  - 계획: `.planning/epics/epic-20261116-i4/context/TASK-0d.md` 164행
-  - 원문: 「F 에 나눌 수 있는 대유형 결과와 나눌 수 없는 대유형 결과가 각각 하나 이상이다. 없으면 건너뛰지 않고 실패한다.」 <!-- style-exempt: 원문 인용 -->
-  - 새 세부형 표에는 나눌 수 없는 유형이 0개다(`impl/TASK-1.md` 49행). 시험은 계획대로 실패하고 있다.
-- 목록 6번(`indexed-pages.test.ts` 70행)
-  - 계획: `.planning/epics/crossfate-s3-design-md/context/TASK-4.md` 43~55행. 두 빌드의 제목과 본문이 같아야 한다.
-  - TASK-1 은 명세대로 유형 페이지 글을 다시 썼다. 두 문서가 서로 다른 말을 한다.
-- type-variety `context/TASK-0d.md` 5절(회귀 보존)은 위 두 사안을 다루지 않는다.
+줄 번호는 고친 뒤의 것이다.
+
+| 파일 | 줄 | 바꾼 것 | 근거 |
+|---|---|---|---|
+| `integration_test/acceptance/epic-20261116-i4/support/fixture-results.ts` | 58, 67~69 | 나눌 수 없는 결과 수를 표에 따라 1개 이상 또는 0개로 본다 | 결정 1. 계획은 `epic-20261116-i4/context/TASK-0d.md` 164행 |
+| `test/acceptance/epic-20261116-i4/events.test.tsx` | 20, 70~73 | 같음 | 결정 1. 계획 줄도 같음 |
+| `integration_test/acceptance/epic-20261116-i4/type-page-overlap.test.ts` | 359~367 | (라) 갈래를 같은 꼴로 본다 | 결정 1 |
+| `test/acceptance/epic-20261116-i4/regression.test.ts` | 67~78, 139, 148, 214, 241~243 | 머리와 견준 수를 같은 꼴로 본다 | 결정 1 |
+| `integration_test/acceptance/epic-20261116/reaction-items.test.ts` | 89~101 | 나눌 수 없는 픽스처가 없으면 `axis-only` 픽스처의 글을 바꿔 본다. 안 바꾼 사본은 차이가 없다는 단언을 더했다 | 결정 3. 계획은 `epic-20261116/context/TASK-3.md` 128행 |
+| `test/acceptance/epic-20261116/trait-feedback-variant.test.tsx` | 85~96, 180~182, 208, 220, 230, 241 | 첫 결과를 `subtype-trait` 안에서 고른다. 누르기 전에 그 항목의 저장된 반응을 지운다 | 결정 3. 계획은 같은 문서 149~159행 |
+| `test/acceptance/epic-20261104/task4-selection-golden.test.ts` | 13~15, 24, 47~75, 78~82, 144, 162~167 | 새 골든의 유형 키를 새 가르는 값으로 계산한다. 쌍 수는 130 이다. 유형 32개를 모두 담는지도 본다 | 결정 3. ADR-0079 2.1·2.2(`type-variety/context/TASK-0a.md` 51~64행) |
+| `test/acceptance/crossfate-s3-design-md/indexed-pages.test.ts` | 2~5, 36, 64~70 | 한국어 유형 페이지는 h1 만 옛 판과 견준다. 모든 주소의 지금 본문 길이와 title 도 본다 | 결정 2. 계획은 `crossfate-s3-design-md/context/TASK-4.md` 43~55행 |
+
+- i4 `env.test.ts` 는 바꿀 줄이 없었다. 단언이 `fixture-results.ts` 안에 있다.
+- `reaction-items.test.ts` 는 바꿔 볼 픽스처의 갈래 이름을 목록 사본에서만 `undivided` 로 적는다. `diffUnchangedReactions` 가 그 갈래만 보기 때문이다(ADR-0045 2.6 의 1).
+- 쌍 수 130 은 결과 65개에 언어 둘을 곱한 값이다. TASK-1 이 결과 13개(t46~t58)를 더했다(커밋 fc2d4091).
+- 골든 파일은 TASK-1 이 다시 뽑아 커밋한 것을 읽는다. 이 task 에서는 다시 뽑지 않았다.
+
+### 돌린 명령과 결과
+
+- `aic-gate-verify run --base 8170258e --only <파일>` 에 시험 파일 7개를 넘겼다.
+  - 결과 줄: `GATE_PARTIAL_RESULT=green checks=1 sha=2f7a7cf6 files=7`
+  - 이 가운데 i4 `regression.test.ts` 와 `type-page-overlap.test.ts` 는 미룸 목록 때문에 건너뛰었다.
+- 같은 명령에 `indexed-pages.test.ts` 하나를 넘겼다. 결과는 `GATE_PARTIAL_RESULT=green` 이고 `files=1` 이다.
+
+### 미룬 시험의 남은 실패
+
+- 미룸 목록은 `.planning/epics/epic-20261116-i4/deferred-tests.json` 이다. TC-epic-20261116-i4-001·002·003 을 건너뛴다.
+- `corepack pnpm test <두 파일> -t TC-` 로 미룸을 덮어 돌렸다. 7건 가운데 5건 통과, 2건 실패다.
+- 이번에 고친 단언은 모두 통과했다. 남은 실패는 다른 단언이다.
+  - `type-page-overlap.test.ts` (나)(바): 영어 유형 글의 겹친 문장 70묶음
+  - `regression.test.ts` 216행: 궁합 p01~p04 와 한국어 유형 페이지 32장이 기준 파일과 다르다.
+- `regression.test.ts` 는 216행에서 멈춘다. 같은 시험의 217~223행 단언은 돌지 않아 결과를 모른다.
+- 고치기 전 base 에서도 실패하는지는 확인하지 않았다.
+- 이 두 묶음은 task 목록과 하네스 결정 밖이라 고치지 않았다.
 
 ## N. Notes
 
-- 목록 3·4·5번은 고칠 수 있는지 판정을 끝내지 않았다.
-  - 3번: `epic-20261116/context/TASK-3.md` 128행은 `axis-only` 픽스처의 글을 바꿔 보라고 적었다. 지금 시험은 나눌 수 없는 유형을 쓴다.
-  - 4번: 같은 문서 149행이 첫 결과의 종류를 `subtype-trait` 로 정해 두었다. 결과를 고르는 차례를 바꾸면 이 줄과 어긋날 수 있다.
-  - 5번: 새 가르는 값은 ADR-0079 2.1·2.2 에 있다. 쌍 수 130 의 계획 근거는 아직 찾지 못했다.
-- 이 task 목록 밖의 `test/acceptance/epic-20261116-i4/type-page-overlap.test.ts` 359행과 `regression.test.ts` 130·137·203행도 나눌 수 없는 유형이 있다고 본다. 첫 사안을 정할 때 함께 본다.
+- TASK-1 이 남긴 다른 인수 실패는 `impl/TASK-1.md` 에 있다. 이 task 의 대상이 아니다.
