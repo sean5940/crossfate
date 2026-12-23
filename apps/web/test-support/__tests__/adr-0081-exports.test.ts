@@ -1,7 +1,5 @@
 /**
- * ADR-0081 6절이 정한 공개 이름이 모두 있는지, 시그니처가 맞는지, 스텁이 거짓 통과를 내지 않는지 확인한다.
- *
- * 「스텁은 결과를 내지 않는다」 묶음은 구현이 들어오면 깨진다. 그 자리를 구현한 PR 이 해당 줄을 실제 값으로 바꾼다.
+ * ADR-0081 6절이 정한 공개 이름이 모두 있는지, 시그니처가 맞는지, 구현한 자리가 약속한 값을 내는지 확인한다.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -244,11 +242,14 @@ describe("구현이 들어온 자리", () => {
   });
 });
 
-describe("스텁은 결과를 내지 않는다", () => {
-  it("입구 조각은 한국어에서도 그리지 않는다", () => {
-    for (const locale of ["ko", "en"] as const) {
-      expect(DateToolEntryList({ locale, place: "home" })).toBeNull();
-    }
+describe("입구 조각", () => {
+  it.each(["home", "result"] as const)("%s 자리의 입구는 한국어에서만 셋을 그린다", (place) => {
+    const html = renderToStaticMarkup(createElement(DateToolEntryList, { locale: "ko", place }));
+    expect([...html.matchAll(/data-date-tool-entry="(\w+)"/g)].map((match) => match[1])).toEqual([...TOOLS]);
+    expect(DateToolEntryList({ locale: "en", place })).toBeNull();
+  });
+
+  it("노출을 세는 조각은 화면에 아무것도 그리지 않는다", () => {
     expect(renderToStaticMarkup(createElement(DateToolEntryTracker, { place: "home" }))).toBe("");
   });
 });

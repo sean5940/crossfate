@@ -9,6 +9,8 @@ import { buildLuckReport, luckyItems, products, systemSummaries, typeNames } fro
 import { getAdUnlockMessages } from "@/components/ad-unlock/messages";
 import { RewardCard } from "@/components/ad-unlock/RewardCard";
 import { LuckyPanel } from "@/components/FortunePanels";
+import { DateToolEntryList } from "@/components/date-tools/DateToolEntryList";
+import { DateToolEntryTracker } from "@/components/date-tools/DateToolEntryTracker";
 import { DeleteReading } from "@/components/DeleteReading";
 import { ResultViewTracker } from "@/components/analytics/ResultViewTracker";
 import { GenderPick } from "@/components/GenderPick";
@@ -50,7 +52,7 @@ import { luckDeepCheckoutTarget } from "@/components/result-layout/luck-deep-che
 import { getResultLayoutMessages, getResultServiceName } from "@/components/result-layout/messages";
 import { RESULT_LAYOUT_UX_KEY, RESULT_SERVICE_NAME_LINE_UX_KEY } from "@/components/result-layout/ux-key-2";
 import { luckDeepEntryLabel, luckDeepEntryPriceLabel } from "@/components/result-layout/timing-messages";
-import { KR_BODY, KR_CAPTION } from "@/components/newyear/kr-ui";
+import { KR_BODY, KR_BRAND, KR_CAPTION } from "@/components/newyear/kr-ui";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { localePath, type AppLocale } from "@/i18n/config";
@@ -512,6 +514,17 @@ export default async function ResultPage({ params, searchParams }: Params) {
               </StartSlot>
             ) : (
               nextActions
+            )}
+
+            {/* 세 화면이 한국어에만 있어 다른 언어에는 제목까지 두지 않는다. */}
+            {appLocale === "ko" && (
+              <section aria-labelledby="date-tool-entries-title" className="mt-10">
+                <h2 id="date-tool-entries-title" className={`${KR_BRAND} mb-4 break-keep`}>
+                  이어서 보기
+                </h2>
+                <DateToolEntryList locale={appLocale} place="result" />
+                <DateToolEntryTracker place="result" />
+              </section>
             )}
 
             {/* 결과를 만든 브라우저에만 보인다. 링크를 공유받은 사람은 지울 수 없다. */}

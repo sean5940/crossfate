@@ -8,7 +8,7 @@ import { getMessages } from "@/i18n/messages";
 import { getGuideArticles } from "../../guides/guide-source";
 import { GUIDE_UI_COPY } from "../../guides/guide-ui-copy";
 import { DDI_SLUGS } from "../../newyear/constants";
-import { newyearDdiPageDescription, publicPageHeading, publicPageTitle } from "../page-seo";
+import { dateToolPageDescription, newyearDdiPageDescription, publicPageHeading, publicPageTitle } from "../page-seo";
 import type { PublicPage } from "../public-pages";
 
 const COMPARE: PublicPage = {
@@ -56,6 +56,30 @@ describe("산통 뽑기 페이지 제목", () => {
   it("영어 판은 없어서 제목과 h1 을 구하면 던진다", () => {
     expect(() => publicPageTitle(OMIKUJI, "en")).toThrow();
     expect(() => publicPageHeading(OMIKUJI, "en")).toThrow();
+  });
+});
+
+describe("만세력·오늘의 일진·택일 페이지 제목", () => {
+  const dateTool = (tool: string): PublicPage => ({ key: `date_tool:${tool}`, kind: "date_tool", slug: tool, paths: new Map(), lastModified: null });
+
+  it.each([
+    ["manse", "만세력"],
+    ["iljin", "오늘의 일진"],
+    ["taekil", "택일"],
+  ])("%s 의 제목에는 서비스 이름 꼬리가 붙고 h1 은 이름만 낸다", (tool, name) => {
+    expect(publicPageTitle(dateTool(tool), "ko")).toBe(`${name} · 교차운세`);
+    expect(publicPageHeading(dateTool(tool), "ko")).toBe(name);
+  });
+
+  it("영어 판은 없어서 제목과 h1 을 구하면 던진다", () => {
+    expect(() => publicPageTitle(dateTool("manse"), "en")).toThrow();
+    expect(() => publicPageHeading(dateTool("manse"), "en")).toThrow();
+  });
+
+  it("검색 설명은 셋이 서로 다르고 저마다 무료임을 밝힌다", () => {
+    const descriptions = (["manse", "iljin", "taekil"] as const).map(dateToolPageDescription);
+    expect(new Set(descriptions).size).toBe(3);
+    for (const text of descriptions) expect(text).toContain("무료");
   });
 });
 

@@ -3,6 +3,7 @@ import { featureExpressions } from "@/content/expressions";
 import type { AppLocale } from "@/i18n/config";
 import en from "@/i18n/en/home-jogakbo.json";
 import ko from "@/i18n/ko/home-jogakbo.json";
+import { DATE_TOOL_ENTRIES, type DateTool } from "@/lib/date-tools/entries";
 import type { FeatureEntry, FeatureEntryKey } from "@/lib/home/feature-entries";
 import { screenMessages } from "@/lib/i18n/stretch";
 
@@ -19,9 +20,18 @@ interface FeatureCopy {
   desc: string;
 }
 
+/** 결과 화면 입구와 글이 갈리지 않게 입구 표의 글을 쓴다. */
+function dateToolCopy(tool: DateTool): FeatureCopy | undefined {
+  const entry = DATE_TOOL_ENTRIES.find((candidate) => candidate.tool === tool);
+  return entry && { name: entry.name, desc: entry.description };
+}
+
 /** 한국어 기능 입구 글이다. 새 기능 화면을 내는 에픽이 자기 줄을 더한다. */
 export const HOME_FEATURE_COPY_KO: Readonly<Partial<Record<FeatureEntryKey, FeatureCopy>>> = {
   newyear: { name: "2027 신년 운세", desc: "토정비결과 띠·삼재로 올해를 봐요" },
+  manseryeok: dateToolCopy("manse"),
+  iljin: dateToolCopy("iljin"),
+  taekil: dateToolCopy("taekil"),
 };
 
 /** 입구 하나의 이름과 설명이다. 영어는 표현 자료의 이름을 잇고 첫 기능의 소개를 쓴다. 글이 없으면 null 이다. */
