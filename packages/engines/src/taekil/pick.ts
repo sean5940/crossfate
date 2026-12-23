@@ -76,7 +76,25 @@ function daysOfMonth(dayMaster: Stem, month: YearMonth): TaekilDay[] | null {
   return days;
 }
 
-export function pickTaekil(input: BirthInput, purpose: TaekilPurpose, month: YearMonth): TaekilResult {
+export interface TaekilOptions {
+  /** 이 날부터의 날만 고른다. */
+  from?: DateKey;
+}
+
+/** 오늘이 든 달부터 고를 수 있는 달을 차례로 낸다. 아직 자리만 있어 빈 배열이다(ADR-0081 6절). */
+export function taekilMonthOptions(today: DateKey): readonly YearMonth[] {
+  void today;
+  return [];
+}
+
+/** `options` 는 받기만 하고 아직 쓰지 않는다(ADR-0081 6절). */
+export function pickTaekil(
+  input: BirthInput,
+  purpose: TaekilPurpose,
+  month: YearMonth,
+  options?: TaekilOptions,
+): TaekilResult {
+  void options;
   const birth = readDate(input.date);
   if (!birth.ok) return birth;
   const firstDay = readDate(`${month}-01`);

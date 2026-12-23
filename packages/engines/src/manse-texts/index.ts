@@ -216,6 +216,21 @@ export const TAEKIL_RULES_TEXT: string = [
   "한 달에 다섯 날까지만 보여 줘요.",
 ].join(" ");
 
+/** 화면이 한 줄씩 그리는 규칙 글. */
+export interface RuleLine<K extends string> {
+  key: K;
+  text: string;
+}
+
+/** 만세력 화면의 규칙 줄. 아직 자리만 있어 비어 있다(ADR-0081 6절). */
+export const MANSE_RULE_LINES: readonly RuleLine<"dst" | "longitude" | "midnight">[] = [];
+
+/** 택일 화면이 목적마다 보여 줄 규칙 줄. 아직 자리만 있어 빈 배열이다(ADR-0081 6절). */
+export function taekilRuleLines(purpose: TaekilPurpose): readonly RuleLine<"son" | "purpose" | "scope">[] {
+  void purpose;
+  return [];
+}
+
 export const DISCLAIMER_TEXT: string = "오락으로 즐기는 참고용 풀이예요. 중요한 결정은 실제 사정을 보고 직접 내려 주세요.";
 
 /** 이 파일이 가진 모든 글. 금지 표현을 훑는 시험이 쓴다. */

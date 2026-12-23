@@ -17,6 +17,8 @@ import { SUBTYPE_CODES } from "@/server/result-view/subtypes";
 import type { SubtypeCode } from "@/server/result-view/subtypes";
 // 타입만 가져온다. 컴파일 때 지워지므로 서버 전용 모듈과 클라이언트 컴포넌트가 번들에 끌려오지 않는다.
 import type { MatchShareMethod, MatchShareState } from "@/components/ShareBar";
+import type { TaekilPurpose } from "@crossfate/engines/date-tools";
+import type { DateTool, DateToolPlace } from "@/lib/date-tools/entries";
 import type { InviteRole } from "@/server/invite/invite-role";
 // 이 줄만 값 import 다. grades.ts 는 다른 모듈을 import 하지 않는 상수 파일이라 번들에 끌려오는 것이 없다.
 import { OMIKUJI_GRADES, OMIKUJI_SLIP_GRADE_VALUES, OMIKUJI_VISITS } from "@/server/omikuji/grades";
@@ -112,6 +114,13 @@ export interface AnalyticsEventParamMap {
   entry_view: EntryViewParams;
   share_view: { surface: ShareSurface };
   share_click: { surface: ShareSurface; method: ShareClickMethod };
+  // 만세력·오늘의 일진·택일 화면과 그 입구(ADR-0081 6절). 출생 입력과 고른 달·날짜는 싣지 않는다.
+  date_tool_open: { tool: DateTool };
+  date_tool_result: { tool: DateTool };
+  taekil_reason_view: Record<string, never>;
+  taekil_reason_open: { purpose: TaekilPurpose };
+  date_tool_entry_view: { place: DateToolPlace };
+  date_tool_entry_click: { place: DateToolPlace; tool: DateTool };
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventParamMap;
@@ -167,6 +176,12 @@ export const ANALYTICS_EVENT_PARAMS = {
   entry_view: ["entry", "lang", "page_type"],
   share_view: ["surface"],
   share_click: ["surface", "method"],
+  date_tool_open: ["tool"],
+  date_tool_result: ["tool"],
+  taekil_reason_view: [],
+  taekil_reason_open: ["purpose"],
+  date_tool_entry_view: ["place"],
+  date_tool_entry_click: ["place", "tool"],
 } as const satisfies Readonly<Record<AnalyticsEventName, readonly string[]>>;
 
 export const ANALYTICS_PARAM_VALUES = {
@@ -223,6 +238,11 @@ export const ANALYTICS_EVENT_PARAM_VALUES: Readonly<
   entry_view: { entry: ENTRY_SOURCES, lang: ENTRY_LANGS, page_type: ENTRY_PAGE_TYPES },
   share_view: { surface: SHARE_SURFACES },
   share_click: { surface: SHARE_SURFACES, method: SHARE_CLICK_METHODS },
+  date_tool_open: { tool: ["manse", "iljin", "taekil"] },
+  date_tool_result: { tool: ["manse", "iljin", "taekil"] },
+  taekil_reason_open: { purpose: ["move", "marriage", "opening", "contract"] },
+  date_tool_entry_view: { place: ["home", "result"] },
+  date_tool_entry_click: { place: ["home", "result"], tool: ["manse", "iljin", "taekil"] },
 };
 
 /** 값이 없어도 되는 허용 키. 값이 없으면 그 키만 빼고 보내며 값이 있으면 허용 값 안이어야 한다. */
