@@ -173,7 +173,7 @@ export const OMIKUJI_DRAW_COPY_KO: OmikujiDrawCopy = {
 
 /** 두 화면의 머리줄에 쓰는 화면 이름과 뒤로 가기 이름이다(UX-crossfate-s3-design-md-02·03). */
 export const OMIKUJI_HEAD_COPY_KO = {
-  drawTitle: "오늘의 뽑기",
+  drawTitle: "산통 뽑기",
   drawBack: "처음으로",
   resultTitle: "뽑기 결과",
   resultBack: "뽑기 화면으로",
