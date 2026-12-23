@@ -41,6 +41,8 @@ superseded-by: null
 - 가르는 값: A 0.34375, B 0.1666666667, C 0.1770833333, D 0.28125, E -0.1232638889.
 - 영향 보고 줄: `TYPE_VARIETY_IMPACT sample=1200 typeKeyChanged=0.6825 letterChanged=A:0.2767,B:0.1842,C:0.1683,D:0.2558,E:0.1508 effectiveBefore=15.4610 effectiveAfter=23.1048 unreachableCells=9`
 
+- 결정 기록 (2026-12-23, 하네스): `integration_test/acceptance/epic-20261116-i4/support/fixture-results.ts`, `test/acceptance/epic-20261116-i4/events.test.tsx`, `integration_test/acceptance/epic-20261116/reaction-items.test.ts`, `test/acceptance/epic-20261116/trait-feedback-variant.test.tsx`, `test/acceptance/epic-20261104/task4-selection-golden.test.ts`, `test/acceptance/crossfate-s3-design-md/indexed-pages.test.ts` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-3(PR #1107)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-3 -->
+
 ## N. Notes
 
 ### 세부형 표가 바뀐 유형
