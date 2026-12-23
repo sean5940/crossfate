@@ -24,7 +24,6 @@ superseded-by: null
   - 조각보 배치의 뽑기 화면, 결과 화면, 공유 화면
   - 등급 그림 열 장 `apps/web/public/omikuji/grade/`
 - **지금 판정할 것**
-  - 앞 에픽 인수 시험 5파일이 옛 배치를 기대해 실패한다(아래 「낡은 앞 에픽 시험」). QA 가 고쳐야 한다.
   - 결과 라우트에 `loading.tsx` 를 두어 없는 결과 기록의 응답 코드가 404 대신 200 이다. 본문이 먼저 흘러 나가기 때문이다. 색인은 404 화면의 robots 메타가 막는다.
 - **기본 갈래로 진행한 것**
   - 산통의 전체 높이를 옛 상자와 같게 두고 배율 하나로 맞췄다.
@@ -37,7 +36,7 @@ superseded-by: null
 - **남은 위험**
   - 휴대폰 실기에서 장면 속도와 흔들기 손맛을 보지 못했다.
   - 저장 이미지의 붓글씨와 초점 이동은 단위 시험으로만 봤다.
-- **미결 사안**: 낡은 앞 에픽 시험 5파일
+- **미결 사안**: 없음. 낡은 앞 에픽 시험 5파일은 QA 가 TASK-6(PR #1092)에서 고쳤다.
 
 ## 6. 자가검증 기록
 
@@ -59,6 +58,8 @@ superseded-by: null
 | `test/acceptance/omikuji-draw-i3/task2-result-server.test.ts` 188행 | TC-omikuji-draw-i3-001 2건 | 결과 그림이 `/omikuji/art/daikichi-2.svg` 다 | brief 4.3 의 등급 그림 `/omikuji/grade/<등급>.svg` 와 「<등급 이름> 그림: …」 |
 | `test/acceptance/omikuji-draw-i3/task2-result.test.tsx` 155~157행 | TC-omikuji-draw-i3-003 3건 | 화면의 링크가 뽑기·생년월일·결과뿐이다 | 공통 틀의 내비 링크가 들어왔다. `data-frame-chrome` 안을 뺀다 |
 | `test/acceptance/global-reach-10k/hreflang.test.ts` 94·96행 | TC-global-reach-10k-003 | 한국어 전용 쪽에 `hreflang=en` 이 없다 | ADR-0078 2.3 이 언어 고르기 링크에 hreflang 을 둔다. `data-language-links` 안을 뺀다 |
+
+QA 가 TASK-6(PR #1092)에서 다섯 파일을 고쳐 이 가지에 머지했다. 머지된 끝 `13ffb4c8` 에서 다섯 파일 35건이 모두 통과했다. 같은 끝에서 게이트 래퍼와 배정 TC 6건도 green 이다.
 
 base 부터 실패하던 것은 `all-screens.test.ts` 4건(TASK-4 몫)과 `seo-geo-aeo/golden-private.test.ts` 1건이다.
 
