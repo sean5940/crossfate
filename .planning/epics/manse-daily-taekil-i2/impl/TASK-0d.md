@@ -1,0 +1,46 @@
+<!-- template: impl-plan/v1.3 -->
+---
+doc-type: impl-plan
+template-version: impl-plan/v1.3
+created: 2026-12-23
+last-reviewed: 2026-12-23
+status: draft
+epic-key: manse-daily-taekil-i2
+task-id: TASK-0d
+input-docs:
+  - .planning/epics/manse-daily-taekil-i2/brief.md
+  - .planning/epics/manse-daily-taekil-i2/tasks/TASK-0d.md
+  - .planning/epics/manse-daily-taekil-i2/context/TASK-0d.md
+related: []
+supersedes: null
+superseded-by: null
+---
+
+# Impl: TASK-0d TC-001~015 인수 시험과 앞 에픽 시험의 새 기대값
+
+## 판정 요약
+
+- 만드는 것: 인수 시험 열다섯, 표본 전제를 보는 `env:` 시험 둘, 시험 도우미. 앞 에픽 시험 파일 여섯의 기대값도 고친다.
+- 지금 판정할 것:
+  1. TC-006 은 로컬 D1 사본의 행 수를 보라고 한다. 시험은 `next start` 서버가 쓰는 파일 저장소의 기록 수를 센다. 인수 시험 서버에 D1 을 붙인 전례가 없다. D1 에만 쓰는 길이 생기면 이 시험은 잡지 못한다.
+  2. 시험 파일의 타입 오류 0건은 확인하지 못했다. 저장소 밖 설정으로 `tsc` 를 부르는 명령이 권한에서 거부됐다.
+- 남은 위험:
+  - 시간 칸은 `1400` 네 자리(`type=time` 이면 `14:00`)로 넣는다. 출생지는 이름을 넣고 `role=option` 첫 항목을 고른다. 화면이 없을 때 정한 조작이라 구현이 다르면 도우미를 고쳐야 한다.
+  - 끊김 뒤에 부산을 넣는 단계는 도시 목록이 이미 메모리에 있어야 통과한다.
+
+| 미결 사안 | 대기처 | 필요한 조치 |
+|---|---|---|
+| TC-006 의 저장소 기준 | 테스트 계획 | 파일 저장소로 봐도 되는지 정한다 |
+| 시험 파일 타입 확인 | 사람 | `tsc` 를 시험 경로에 한 번 돌린다 |
+
+## 6. 자가검증 기록
+
+| batch | V 대조 | graphify | revert-to-red | 테스트 |
+|---|---|---|---|---|
+| 1 | V1 충족 · integration 15건이 모두 `AssertionError` 로 실패. 수집 오류·건너뜀·todo 0건<br>V2 충족 · static 정한 `git grep` 0줄<br>V3 충족 · static `it(` 이름이 001~015 마다 하나<br>V4 충족 · integration TC-007·013·014 가 이벤트 목록을 매개변수까지 `toEqual` 로 본다<br>V5 충족 · static 정한 `git grep` 0줄 | 해당 없음(시험만 더했다) | 구현 전이라 스텁 위 red 가 이를 대신한다 | 테스트: `test/acceptance/manse-daily-taekil-i2/*.test.ts` ← TC-001~015<br>케이스 판단: 표본의 전제는 `env.test.ts` 2건이 엔진만 불러 확인하고 통과한다 |
+| 2 | V6 충족 · integration 고친 시험과 이웃 시험 125건 가운데 5건 실패. 까닭은 입구나 주소 셋의 부재뿐이다. 지운 단언 0건<br>V7 부분 충족 · 타입 확인은 못 했다<br>V8 충족 · static 바뀐 경로는 두 인수 시험 폴더와 이 문서뿐이다 | 해당 없음(시험만 고쳤다) | 해당 없음 | 테스트: `seo-geo-aeo` 의 001·005·018·049, `crossfate-s3-design-md` 의 004 ← 새 주소와 입구 |
+
+## N. Notes
+
+- 앞 에픽 시험 5건은 입구와 공개 주소를 더하는 TASK-2 까지 red 다. 고치기 전 base 에서 이 5건이 green 이었는지는 돌려 보지 않았다.
+- llms.txt 안에서 세 주소의 자리는 묶지 않았다. 명세가 정하지 않았다. 링크 수와 경로 집합은 본다.

@@ -26,6 +26,14 @@ export function omikujiCount(l: string): number {
   return l === "ko" ? 1 : 0;
 }
 
+/** 만세력·오늘의 일진·택일 화면의 경로다. 세 화면은 한국어에만 있다. */
+export const DATE_TOOL_PATHS: readonly string[] = ["/manse", "/iljin", "/taekil"];
+
+/** 언어 l 의 날짜 화면 수다. 한국어만 3이다. */
+export function dateToolCount(l: string): number {
+  return l === "ko" ? 3 : 0;
+}
+
 /** 띠별 신년 공개 쪽(`/newyear/ddi/<slug>`)의 주소 조각이다. 지지 번호 0(자)~11(해) 순서로 손으로 적은 값이다. */
 export const NEWYEAR_DDI_SLUGS: readonly string[] = [
   "rat", "ox", "tiger", "rabbit", "dragon", "snake", "horse", "goat", "monkey", "rooster", "dog", "pig",
@@ -38,7 +46,7 @@ export function newyearDdiCount(l: string): number {
 
 /** 언어 l 의 공개 페이지 수다. 글 출처의 그 언어 글 수만 구현에서 읽는다. */
 export function expectedCount(l: string, articles: readonly GuideArticle[] = getGuideArticles()): number {
-  const base = 1 + N_SYS + N_CMP + hubCount(l) + 32 + omikujiCount(l) + newyearDdiCount(l) + (LEGAL_PATHS[l] ?? []).length;
+  const base = 1 + N_SYS + N_CMP + hubCount(l) + 32 + omikujiCount(l) + dateToolCount(l) + newyearDdiCount(l) + (LEGAL_PATHS[l] ?? []).length;
   if (l !== "ko" && l !== "en") return base;
   return base + 1 + articles.filter((a) => a.lang === l).length;
 }
@@ -57,6 +65,7 @@ export function expectedPublicUrls(
     const slugs = l === "ko" || l === "en" ? TYPE_SLUGS[l] : [];
     for (const slug of slugs) paths.push(pp(l, `/type/${slug}`));
     if (omikujiCount(l) === 1) paths.push(pp(l, "/omikuji"));
+    if (dateToolCount(l) > 0) for (const path of DATE_TOOL_PATHS) paths.push(pp(l, path));
     if (newyearDdiCount(l) > 0) for (const slug of NEWYEAR_DDI_SLUGS) paths.push(pp(l, `/newyear/ddi/${slug}`));
     for (const p of LEGAL_PATHS[l] ?? []) paths.push(pp(l, p));
     if (l === "ko" || l === "en") {

@@ -155,9 +155,14 @@ export const CARD_COPY: Readonly<Record<LocaleName, Readonly<Record<string, read
 
 export const SYSTEM_PATHS = ["/system/saju", "/system/western", "/system/numerology", "/system/thai"] as const;
 
-/** 기능 입구 기대표다. 신년은 두 언어 모두 화면이 있다. */
+/** 기능 입구 기대표다. 신년은 두 언어 모두 화면이 있고 만세력·오늘의 일진·택일은 한국어에만 있다. */
 export const FEATURE_EXPECTED: Readonly<Record<LocaleName, readonly { key: string; path: string; uxKey: string }[]>> = {
-  ko: [{ key: "newyear", path: "/newyear", uxKey: "ux.crossfate_s3_design_md.01.feature_newyear" }],
+  ko: [
+    { key: "newyear", path: "/newyear", uxKey: "ux.crossfate_s3_design_md.01.feature_newyear" },
+    { key: "manseryeok", path: "/manse", uxKey: "ux.crossfate_s3_design_md.01.feature_manseryeok" },
+    { key: "iljin", path: "/iljin", uxKey: "ux.crossfate_s3_design_md.01.feature_iljin" },
+    { key: "taekil", path: "/taekil", uxKey: "ux.crossfate_s3_design_md.01.feature_taekil" },
+  ],
   en: [{ key: "newyear", path: "/newyear", uxKey: "ux.crossfate_s3_design_md.01.feature_newyear" }],
 };
 
