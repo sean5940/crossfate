@@ -2,15 +2,15 @@
 ---
 doc-type: design-doc
 template-version: design-doc/v1.0
-created: 2026-12-22
-last-reviewed: 2026-12-22
+created: 2026-12-23
+last-reviewed: 2026-12-23
 status: active
 project: crossfate
 stack: null
 epic-key: type-variety
 input-docs:
-  - epics/type-variety/approvals/DESIGN-type-variety@d7d12110fb056f541faef0843afc2cd6483fd46e.md
-  - epics/type-variety/approvals/PRD-type-variety@37b5a78da89f2d311dabae7f7a8d61b2db1990a7.md
+  - epics/type-variety/approvals/DESIGN-type-variety@b27c0249bd1dcadb040fdda2e81de45a98f8b0bc.md
+  - epics/type-variety/approvals/PRD-type-variety@35d52227d2f8ac14718393f619b21458a3f25166.md
 related: []
 supersedes: null
 superseded-by: null
@@ -24,25 +24,25 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
-| S2 | PRD-type-variety | 37b5a78da89f2d311dabae7f7a8d61b2db1990a7 | epics/type-variety/approvals/PRD-type-variety@37b5a78da89f2d311dabae7f7a8d61b2db1990a7.md |
-| S3 | DESIGN-type-variety | d7d12110fb056f541faef0843afc2cd6483fd46e | epics/type-variety/approvals/DESIGN-type-variety@d7d12110fb056f541faef0843afc2cd6483fd46e.md |
+| S2 | PRD-type-variety | 35d52227d2f8ac14718393f619b21458a3f25166 | epics/type-variety/approvals/PRD-type-variety@35d52227d2f8ac14718393f619b21458a3f25166.md |
+| S3 | DESIGN-type-variety | b27c0249bd1dcadb040fdda2e81de45a98f8b0bc | epics/type-variety/approvals/DESIGN-type-variety@b27c0249bd1dcadb040fdda2e81de45a98f8b0bc.md |
 
 ## 2. S2 대상 파일
 
 | Product 경로 | blob |
 |---|---|
-| epics/type-variety/prd.md | 37b5a78da89f2d311dabae7f7a8d61b2db1990a7 |
+| epics/type-variety/prd.md | 35d52227d2f8ac14718393f619b21458a3f25166 |
 
 ## 3. S3 대상 파일
 
 | Product 경로 | blob |
 |---|---|
-| DESIGN.md | 2a63466830fa4b7c2f553bb38a95f76f262f275b |
-| decisions/adr/0079-median-cuts-birth-cell.md | c51ac582989aa6d29839e591ae602f4f06989067 |
+| DESIGN.md | 4187a1c8a24cd3570e16045f1caa9d970caa3de9 |
+| decisions/adr/0079-median-cuts-birth-cell.md | cb769b0b3b306751aeb715005553821f0004339f |
 | epics/type-variety/analytics-spec.md | b92c67a799fcd2526b1c4593fd7139a4a3c45a48 |
 | epics/type-variety/criteria.json | de2eb43c656f2c6c5c58e853eddd50796c5f60c1 |
-| epics/type-variety/release.json | 68fd40b967687a95e2e94e6adbf727e9dea4e278 |
-| epics/type-variety/test-plan.md | b4ded16c696f33f00adb4b42b89a7e77559c25f4 |
+| epics/type-variety/release.json | 01863987eb5f34bf6fbe71cfde9b3560224409c2 |
+| epics/type-variety/test-plan.md | 8c0e7541f67edbc4f0f45d83df98a48730d3f64b |
 
 ## 4. UX 요지
 
@@ -52,7 +52,7 @@ S3 승인 묶음에 이 에픽의 화면 명세가 없다.
 
 ### 4.1 프로젝트 DESIGN.md
 
-- 출처: `DESIGN.md` (승인 blob `2a63466830fa4b7c2f553bb38a95f76f262f275b`)
+- 출처: `DESIGN.md` (승인 blob `4187a1c8a24cd3570e16045f1caa9d970caa3de9`)
 
 원문:
 
@@ -406,6 +406,11 @@ S3 승인 묶음에 이 에픽의 화면 명세가 없다.
 >   - 태국 줄은 출처 이름을 글로 쓴다. 출처 표가 「출처 없음」 으로 적은 칸이 있으면 그 사실을 같은 줄에 같은 본문 색으로 쓴다(「행운 방향 일부는 출처를 찾지 못해 이전 값을 두었어요」 꼴). 흐린 글자·괄호 각주로 낮추지 않는다. 출처에 주소가 있으면 출처 이름을 밑줄 링크(`<a href>`, 밝은 판 kr-jjok 8.0:1, 어두운 판 kr-jagae 11.4:1)로 둔다. 링크는 새 탭으로 열린다.
 >   - 늘 펼쳐 둔다. `<details>` 접힘·ⓘ 풍선·「자세히」 버튼으로 숨기지 않는다. 접힌 구획이 아니므로 `result_section_open` 을 내지 않는다(MET-reading-accuracy-calendar-02 의 분자를 흔들지 않는다). 마크업은 `<section aria-labelledby>` + 제목 `<h2>` + `<dl>` 이다.
 >   - 아이콘·배지·체크 표시·경고색·새 색을 쓰지 않는다. 어두운 판은 kr-ottchil-raised 위 kr-mosi 글자(12.6:1)·kr-mosi-muted 머리 한 줄(8.4:1)이다. 기다림·오류 상태는 결과 화면 전체 상태를 따르고 이 조각만의 뼈대 줄이나 오류 문구를 두지 않는다(결과가 그려질 때 같이 그려지는 고정 글이다).
+> - (manse-daily-taekil-i2) 일력(kr-ilryeok): 오늘의 일진 결과의 주인공이다. 위 묶음 띠, 달·요일 칸, 큰 날짜 숫자, 음력·일진 칸, 겹친 낱장 한 줄을 솔기로 잇는다. 날짜 숫자가 화면에서 가장 큰 글자다. 음력 글이 한 줄에 넘치면 음력·일진 칸을 두 줄로 쌓고 글자를 줄이지 않는다. 결과가 있을 때 제목 조각은 물리고 일력 하나만 주인공으로 둔다.
+> - (manse-daily-taekil-i2) 네 기둥 표(kr-pillars): 이름 칸과 시·일·월·연 네 칸이다. 나를 뜻하는 일주 칸만 치자 머리와 연치자 바탕으로 가른다. 간지는 오행 색으로 칠하지 않고 오행 이름을 글로 곁에 붙인다(색만으로 뜻을 전하지 않는다). 표를 가로로 밀지 않는다. 태어난 시각이 없으면 시 칸을 하나로 이어 비운 까닭을 쓴다. 마크업은 행·열 머리가 있는 `<table>` 이나 같은 뜻의 역할을 단다.
+> - (manse-daily-taekil-i2) 고른 날 줄(kr-pick-row): 왼쪽 날짜 칸에 숫자가 세로로 서서 달력처럼 훑어진다. 날마다 크기와 색이 같다. 첫 날을 키우거나 순위 숫자를 붙이지 않는다. 손 없는 날 표는 그런 날에만 붙고 아닌 날에는 흐린 표를 두지 않는다. 까닭 버튼은 `aria-expanded` 를 단 테두리 버튼이고 여러 날을 함께 펼칠 수 있다.
+> - (manse-daily-taekil-i2) 덮은 책력(kr-chaekryeok-figure): 키트의 덮은 책력 그림을 택일 주인공 조각에 한 번 쓴다. 표지만 보이고 본문 글자가 없으므로 위 「책력 본문은 읽히는 크기로 쓰지 않고」 와 부딪치지 않는다. 양·띠 동물·옛 책 셋만 쓰던 줄에 이 그림을 더한 것이다. 대체 글은 「붉은 표지를 실로 엮은 책력」 이다.
+> - (manse-daily-taekil-i2) 이 세 화면의 쓴 규칙(만세력의 계산에 쓴 기준, 택일의 고른 규칙)은 kr-basis-notice 의 원칙(늘 펼친 모시 조각, 접힘·풍선·배지 없음)을 따른다. 여섯 항목 조각을 그대로 옮기지 않고 그 화면이 쓰는 규칙만 적는다.
 >
 > ### 한국 판 움직임
 >
@@ -429,6 +434,7 @@ S3 승인 묶음에 이 에픽의 화면 명세가 없다.
 > - 한 화면에 동시에 도는 움직임은 하나다. 기다림 로띠가 도는 동안 다른 움직임이 없고 낙관 CSS 는 결과가 그려진 뒤에만 돈다.
 > - 동작 줄이기(`prefers-reduced-motion: reduce`)이거나 로띠 재생기를 읽지 못하면 정지 그림을 보인다. 글·버튼·결과는 로띠를 기다리지 않는다.
 > - 자개 빛은 움직이지 않는다(CSS 로 될 움직임도 이번에는 넣지 않는다).
+> - (manse-daily-taekil-i2) 만세력·오늘의 일진·택일 화면에는 움직임과 로띠를 두지 않는다. 표와 날짜를 읽는 화면이고 계산이 곧 끝난다. 일력 낱장을 뜯는 움직임은 날마다 오는 사람을 기다리게 한다. 까닭은 바로 펼쳐지고 접힌다.
 >
 > ### 한국 판 기본값 반증
 >
@@ -450,10 +456,4 @@ S3 승인 묶음에 이 에픽의 화면 명세가 없다.
 > | 자개(4차) | 무지개 그라데이션을 화면 곳곳에 바르면 홀로그램 스티커가 된다 | 큰 자개는 어두운 판 주인공 조각 한 곳뿐, 세 빛은 자개 바탕 위에서만 흐르고 귀갑 끊음질 선으로 조각낸다. 나머지는 띠 하나와 내비 조각 하나다 |
 > | 내비 선택 표시(4차) | M3 알약 인디케이터는 Material 기본 겉모습이다 | 모서리 0 「조각 한 장」(밝은 판은 두 조각을 이은 조각, 어두운 판은 자개 조각). 아이콘 한 벌·라벨 항상 보임·48 터치 대상은 지킨다 |
 > | 주 색·면(4차) | 형제 표(#6a2a8a·#0a6b57·#0b6e4f·#f0be00·#2347a8, 바탕 #eae4f2·#ffffff·#f3f6f4·#e3e6e8·#f4f6fa)와 다시 견줬다 | 주 색은 그대로 위 절 #9a3a52, 한국 판 주 행동은 그대로 홍화 #b8546a 다. 새 색 열둘은 조각·솔기·자개 빛이라 주 행동이 아니다. 새 쪽빛 kr-yeonjjok·kr-jjok-night 은 형제 파랑 #2347a8 보다 채도가 낮고 버튼에 쓰지 않는다 |
-> | 어두운 판 주인공(5차) | 파스텔 그라데이션 판 위 육각 그물은 홀로그램 스티커로 읽힌다(4차 시안, 운영자 지적) | 옻칠 바탕은 그대로 검게 두고 자개를 조각으로 박았다. 조각마다 빛이 조금씩 다르고 조각 사이로 옻칠이 보인다. 국립민속박물관 나전 칠 함의 귀갑 자개와 고려 나전 경전함의 0.3~0.8mm 조각에서 왔다(RO-08) |
-> | 밝은 판 주인공(5차) | 큰 단색 네모 하나는 「색 카드」 다(4차 시안, 운영자 지적) | 크기 다른 치자 조각을 잇고 대비 조각 둘, 비치는 시접 띠를 더했다. 제목 뒤는 한 장으로 고르게 둔다(RO-07·RO-10) |
-> | 천 결(5차) | 고른 3px 격자는 모눈종이로 읽힌다(운영자 지적) | 올 굵기·간격을 고르지 않게, 마디를 드문드문 두고 읽기 조각에서는 거의 안 보이게 낮췄다(RO-09) |
-> | 움직임(5차) | 화면마다 로띠를 뿌리고 등장 효과를 거는 것이 요즘 앱 기본값이다 | 세 자리를 견줘 기다림 한 곳만 로띠, 낙관은 CSS 한 번, 보자기는 넣지 않았다. 동시에 도는 움직임은 하나다 |
-> | 주 색·면(5차) | 형제 표(#6a2a8a·#0a6b57·#0b6e4f·#f0be00·#2347a8, 바탕 #eae4f2·#ffffff·#f3f6f4·#e3e6e8·#f4f6fa)와 다시 견줬다 | 주 행동 색을 바꾸지 않았다. 새 색은 kr-chija-mid #e5c77e 하나(조각 색)이고 형제 노랑 #f0be00 보다 채도가 낮은 황토빛이라 주 행동·버튼에 쓰지 않는다 |
-> | 이름·그림 가림 시험(4차) | 서비스 이름과 양·띠 그림을 가리면 어느 나라 것인지 모르는 화면은 장식만 한국이다 | 가려도 남는 것: 크기가 다른 네모 조각과 겹쳐 짙은 솔기(조각보), 쪽·치자·쑥 물색, 옻칠 위 귀갑 자개, 함렛 한글 제목. 일본·중국 새해 화면에는 이 넷이 없다 |
-> (원문 456줄 가운데 앞 400줄만 옮겼다. 나머지는 출처 파일에 있다)
+> (원문 471줄 가운데 앞 400줄만 옮겼다. 나머지는 출처 파일에 있다)

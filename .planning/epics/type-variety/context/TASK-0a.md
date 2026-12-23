@@ -2,8 +2,8 @@
 
 원본에서 옮긴 사본이다. 원본이 바뀌면 아래 해시와 견주어 낡았는지 본다.
 
-- ADR-0079: `product/decisions/adr/0079-median-cuts-birth-cell.md`, git_blob `c51ac582989aa6d29839e591ae602f4f06989067`(2.1·2.2·2.7·2.8·6절)
-- 테스트 계획: `product/epics/type-variety/test-plan.md`, git_blob `b4ded16c696f33f00adb4b42b89a7e77559c25f4`. 덤프가 읽는 표본 규칙(1.1, TC-011·012 전제)은 `context/TASK-0d.md` 에 있다.
+- ADR-0079: `product/decisions/adr/0079-median-cuts-birth-cell.md`, git_blob `cb769b0b3b306751aeb715005553821f0004339f`(2.1·2.2·2.7·2.8·6절)
+- 테스트 계획: `product/epics/type-variety/test-plan.md`, git_blob `8c0e7541f67edbc4f0f45d83df98a48730d3f64b`. 가르는 값 규칙의 셈(1.4)과 덤프가 읽는 표본 규칙(1.1, TC-011·012 전제)은 `context/TASK-0d.md` 에 있다.
 
 ## 1. 실제 이름 대응표
 
@@ -34,8 +34,20 @@
 
 - 영역 값은 지금 유형 키 규칙 그대로다. A·B·C·D 는 그 영역 소축 넷의 산술 평균이고 E 는 ADR-0073 2.1 의 `alignedTimingValue` 다(dist.py 의 `dom` 묶음). 영역을 이루는 소축과 글자 문자열은 바꾸지 않는다. 함수 `domainValuesOf(subAxes)` 하나가 다섯 값을 낸다. 유형 키를 정하는 곳과 재생성 스크립트가 이 함수를 함께 쓴다.
 - 가르는 값은 영역마다 두 칸이다.
-  - `cut`: 점검 표본 A(2.8) 1,200건의 그 영역 값의 중앙값. 정렬한 값의 가운데 둘(짝수 개)의 산술 평균이다. 소수 열째 자리에서 반올림해 쓴다(ADR-0073 3절 Risks 의 기계 간 부동소수 끝자리 문제를 피한다).
-  - `tieTo`: 영역 값이 `cut` 과 같을 때(차이 절댓값 1e-9 이하) 받는 쪽 `'positive' | 'negative'`. 영역 값이 소축 점수의 계단 값이라 중앙값에 표본이 몰릴 수 있다(dist.py 의 「영역 평균이 정확히 0」 줄). 그래서 점검 표본 A 를 2.2 의 글자 규칙으로 두 쪽 모두 셈해 작은 글자 비율이 0.5 에 더 가까운 쪽을 고른다. 같으면 `'positive'` 다(지금 규칙 「0 이상이 양 글자」 와 같은 쪽).
+  - `cut`: 글자를 가르는 문턱. 아래 「가르는 값 규칙의 셈」 이 끝났을 때의 값이다. 소수 열째 자리에서 반올림한 수다(ADR-0073 3절 Risks 의 기계 간 부동소수 끝자리 문제를 피한다).
+  - `tieTo`: 영역 값이 `cut` 과 같을 때(차이 절댓값 1e-9 이하) 받는 쪽 `'positive' | 'negative'`. 어떤 `cut` 이든 점검 표본 A 의 그 영역 글자를 두 쪽 모두로 셈해(A~D 는 아래 글자 규칙, E 는 2.2 전체) 작은 글자 비율이 0.5 에 더 가까운 쪽을 고른다. 같으면 `'positive'` 다(지금 규칙 「0 이상이 양 글자」 와 같은 쪽). 출발 중앙값은 표본 값과 겹칠 수 있어 이 칸이 뜻을 가진다(영역 값이 소축 점수의 계단 값이다). 옮긴 값은 이웃한 두 값의 가운데라 점검 표본 A 에 같은 값이 없고, 두 쪽 비율이 같아 늘 `'positive'` 가 된다.
+- 가르는 값 규칙의 셈(`deriveDomainCuts`, PRD 2절 「가르는 값 규칙」 과 같다). 점검 표본 A(2.8) 1,200건만 읽는다.
+  1. 출발: 영역마다 `cut = roundCut(medianOf(값))` 이다. 중앙값은 정렬한 값의 가운데 둘(짝수 개)의 산술 평균이다. `tieTo` 는 위 규칙으로 정한다. 다섯 영역의 출발값을 모두 정한 뒤 2 로 간다.
+  2. 차례: A→B→C→D→E 로 한 영역씩 본다. 다른 네 영역은 그 시점의 `cut`·`tieTo` 로 둔다. 앞 영역이 이 바퀴에서 옮겼으면 옮긴 값이다.
+  3. 후보: 그 영역 값을 정렬해 이웃한 두 값의 차이가 1e-9 보다 클 때마다 `roundCut((작은 값 + 큰 값) / 2)` 를 후보로 둔다. 1e-9 이하 차이는 부동소수 끝자리로 보고 같은 값으로 친다. 후보마다 `tieTo` 를 위 규칙으로 정한다.
+  4. 거르기: 그 후보를 넣은 상태에서 다섯 영역 모두 작은 쪽 글자의 비율이 0.45 이상(1,200건이면 540건 이상)인 후보만 남긴다. 건수로 견준다.
+  5. 고르기: 지금 상태의 실효 유형 수를 `best` 로 두고 후보를 작은 값부터 본다. 후보의 실효 유형 수가 `best + 1e-9` 보다 크면 그 후보를 고르고 `best` 를 바꾼다. 끝까지 보고 고른 후보가 있으면 그 값으로 옮기고 없으면 그대로 둔다. 그래서 1e-9 넘게 늘리는 후보 가운데 가장 크게 하는 값이 뽑히고, 차이가 1e-9 이하면 같은 것으로 쳐 작은 값이 남는다.
+  6. 끝: 한 바퀴 동안 옮긴 영역이 없으면 끝낸다. 옮길 때마다 실효 유형 수가 1e-9 넘게 늘고 후보가 유한해 반드시 끝난다.
+- 실효 유형 수는 다섯 글자의 짝으로 센 2^H 다. 합하는 차례가 끝자리를 바꾸지 않게 유형 키를 정렬한 차례로 더한다. E 글자는 2.2 의 순서 전체로 정한다.
+- 미리 잰 값(Q-type-variety-01 에 적힌 값이고 이 세션이 다시 재지 않았다): A 0.34375, B 0.1666666667, C 0.1770833333, D 0.28125, E -0.1232638889. 점검 표본 B 에서 가장 큰 유형 11.75%, 실효 유형 수 23.10, 작은 글자 비율 최저 42.7%, 32유형 모두 나옴. 구현은 이 숫자를 옮겨 적지 않고 규칙을 돌려 얻는다. 나온 값이 이와 다르면 셈이 이 절과 다른지부터 본다.
+- 이 규칙의 한계는 둘이다. 3절 Risks 와 N절 「배포 뒤 사람이 확인할 것」 에도 둔다.
+  - 여유가 거의 없다. 1920~2029년을 고르게 뽑은 12,000건에서는 가장 큰 유형이 12.01% 로 12% 를 조금 넘는다(중앙값이면 12.2%). AC-type-variety-001 은 점검 표본 B 1,200건으로만 판정한다.
+  - 규칙과 0.45 하한을 고를 때 점검 표본 B 결과도 보았다. 하한이 0.46 이면 점검 표본 B 에서 12.17% 로 못 넘는다. 값은 A 로만 셈하지만 B 통과를 새 표본에서도 지켜진다는 증거로 읽지 않는다.
 - 글자 규칙(A·B·C·D): 영역 값 `v` 가 `cut` 보다 크면 양 글자, 작으면 음 글자, 같으면 `tieTo` 쪽이다. 양 글자는 지금 「0 이상」 이 받는 글자다.
 - 가르는 값은 생성 파일 `packages/axes/src/type-cuts.generated.ts` 의 상수 `TYPE_DOMAIN_CUTS` 에만 있다. 이 파일은 재생성 스크립트만 쓴다. 실행 코드는 표본을 읽지 않는다. 그래서 「실행 때 다시 재지 않는다」 가 코드 꼴로 선다.
 - `typeKeyOf(subAxes, cuts = TYPE_DOMAIN_CUTS)` 는 둘째 인자를 받는다. 재생성 스크립트는 갓 잰 값을 이 인자로 넘기고 생성 파일을 읽지 않는다. 그래서 스크립트 출력이 커밋된 생성 파일에 기대지 않고 두 번 돌려도 같다(AC-type-variety-002).
@@ -43,13 +55,13 @@
 
 ### 2.2 시기 영역 글자(앞 에픽과의 맞춤)
 
-- E 글자를 중앙값으로만 가르면 앞 에픽의 두 약속과 부딪힌다. 중앙값이 0 보다 크면 맞춘 소축이 모두 만기형 쪽(0 이상)인데 평균이 중앙값 밑이라 일찍 핌 글자를 받는 사람이 생긴다(AC-reading-accuracy-fix-001 위반). 시기 제목이 0 을 기준으로 하고 유형 키가 중앙값을 기준으로 하면 유형 이름의 시기 조각과 시기 영역 머리말이 갈린다(ADR-0073 2.2 위반).
+- E 글자를 문턱으로만 가르면 앞 에픽의 두 약속과 부딪힌다. 문턱이 0 이 아니면 맞춘 소축이 모두 한쪽인데 평균이 문턱 반대편이라 반대 글자를 받는 사람이 생긴다. 문턱이 0 보다 작으면 모두 일찍 핌 쪽(0 미만)인데 만기형 글자를 받고, 0 보다 크면 그 거꾸로다(AC-reading-accuracy-fix-001 위반). 시기 제목이 0 을 기준으로 하고 유형 키가 다른 문턱을 기준으로 하면 유형 이름의 시기 조각과 시기 영역 머리말이 갈린다(ADR-0073 2.2 위반).
 - 그래서 E 글자는 다음 순서로 정한다. 함수 `timingLetterDirection(subAxes, cut)` 하나다.
   1. `TIMING_DOMAIN_SUB_AXES` 의 맞춘 소축(`alignedSubAxis`)이 모두 0 이상이면 `'late'`.
   2. 모두 0 미만이면 `'early'`.
   3. 그 밖(부호가 섞임)은 `alignedTimingValue` 를 E 의 `cut`·`tieTo` 로 2.1 글자 규칙대로 가른다.
 - 시기 제목 방향(ADR-0073 6절 `timingTitleDirection`)도 이 함수를 `TYPE_DOMAIN_CUTS.E` 로 부른다. 그래서 유형 키의 E 글자와 시기 제목과 시기 문장 맞추기(`reconcileTimingSentence`)가 늘 같은 값을 읽는다. 기존 `timingDirectionOf(aligned)` 는 지우지 않지만 제목·글자는 더 부르지 않는다.
-- 부호가 섞인 사람만 중앙값으로 갈리므로 E 의 실제 나뉨은 중앙값만 쓸 때보다 0.5 에서 멀 수 있다. `tieTo` 는 이 규칙 전체로 센 비율로 고른다(2.1). 이것은 REQ-type-variety-001 의 「가르는 값을 중앙값으로 옮긴다」 를 앞 에픽의 승인된 AC 와 함께 지키려고 S3 가 정한 읽기다. PRD 문장과 시험 기준은 바꾸지 않는다. E 의 작은 글자 비율이 40% 를 못 넘으면 AC-type-variety-001 이 서지 못하고 2.9 의 CR 길로 간다.
+- 부호가 섞인 사람만 문턱으로 갈리므로 E 의 실제 나뉨은 문턱만 쓸 때와 다르다. 그래서 2.1 의 셈도 E 의 비율·`tieTo`·실효 유형 수를 이 규칙 전체로 센다. PRD 2절 「가르는 값 규칙」 이 이 절을 그대로 가리킨다. E 의 작은 글자 비율이 40% 를 못 넘으면 AC-type-variety-001 이 서지 못하고 2.9 의 CR 길로 간다.
 
 ### 2.7 바꾸기 전 덤프
 
@@ -82,15 +94,17 @@ packages/axes/src/type-cuts.ts   // 새 파일. 순수 함수
   export type DomainCuts = Readonly<Record<DomainId, DomainCut>>
   export const DOMAIN_SUB_AXES: Readonly<Record<DomainId, readonly SubAxisId[]>>   // A1~A4, B1~B4, C1~C4, D1~D4, E 는 TIMING_DOMAIN_SUB_AXES
   export const ZERO_DOMAIN_CUTS: DomainCuts   // 모든 영역 { cut: 0, tieTo: 'positive' }. 옛 규칙
-  export const CUT_TIE_EPSILON = 1e-9
+  export const CUT_TIE_EPSILON = 1e-9    // 같은 영역 값으로 치는 차이
+  export const CUT_GAIN_EPSILON = 1e-9   // 실효 유형 수가 이보다 크게 늘어야 옮긴다
+  export const CUT_MIN_MINOR_SHARE = 0.45   // 점검 표본 A 에서 다섯 영역 모두 지킬 작은 글자 비율
   export function domainValuesOf(subAxes: Readonly<Record<SubAxisId, number>>): Readonly<Record<DomainId, number>>   // A~D 평균, E 는 alignedTimingValue
   export function domainSideOf(value: number, cut: DomainCut): 'positive' | 'negative'   // 2.1 글자 규칙
   export function timingLetterDirection(subAxes: Readonly<Record<SubAxisId, number>>, cut: DomainCut): TimingDirection   // 2.2 순서
   export function medianOf(values: readonly number[]): number   // 짝수 개는 가운데 둘의 평균
   export function roundCut(value: number): number   // 소수 열째 자리 반올림
-  export function deriveDomainCuts(sampleSubAxes: readonly Readonly<Record<SubAxisId, number>>[]): DomainCuts   // 2.1·2.2. 재생성 스크립트만 부른다
+  export function deriveDomainCuts(sampleSubAxes: readonly Readonly<Record<SubAxisId, number>>[]): DomainCuts   // 2.1 가르는 값 규칙의 셈(중앙값에서 출발해 A→E 로 옮긴다). 인자·반환 꼴은 그대로다. 재생성 스크립트와 시험만 부른다
   export function domainLetterShares(keys: readonly TypeKey[]): Readonly<Record<DomainId, Readonly<Record<string, number>>>>   // 영역마다 글자별 비율
-  export function effectiveTypeCount(keys: readonly TypeKey[]): number   // 2^H
+  export function effectiveTypeCount(keys: readonly TypeKey[]): number   // 2^H. 키를 정렬한 차례로 더한다
 
 packages/axes/src/type-cuts.generated.ts   // 새 생성 파일. 재생성 스크립트만 쓴다
   export const TYPE_DOMAIN_CUTS: DomainCuts
@@ -205,7 +219,7 @@ test/acceptance/type-variety/fixtures/
 
 ## 4. ADR-0079 N절에서 TASK-0a 로 넘어온 확인(원문)
 
-- `keys.ts` 의 유형 키 함수 이름과 영역 묶음(A~D 소축 넷의 평균, E 는 `alignedTimingValue`)이 2.1 과 같은지. 다르면 `DOMAIN_SUB_AXES` 와 `domainValuesOf` 를 지금 셈에 맞춘다. 결정의 꼴(영역 값을 중앙값으로 가른다)은 그대로다.
+- `keys.ts` 의 유형 키 함수 이름과 영역 묶음(A~D 소축 넷의 평균, E 는 `alignedTimingValue`)이 2.1 과 같은지. 다르면 `DOMAIN_SUB_AXES` 와 `domainValuesOf` 를 지금 셈에 맞춘다. 결정의 꼴(영역 값을 2.1 규칙의 문턱으로 가른다)은 그대로다.
 - 시기 보정 단계(ADR-0026 2.6)의 32 유형 조건이 유형 키 함수를 부르는 곳. 2.6 대로 `ZERO_DOMAIN_CUTS` 를 넘기게 한다.
 - `ddi.ts` 의 입춘 셈 자리와 `SOLAR_TERM_TABLE` 의 연도 범위(2.3).
 - `type_block` 을 그리는 컴포넌트와 개인 결과 서버 페이지의 경로(ADR-0070·0078 뒤의 꼴). 결과 페이지 렌더 시험 도움의 이름.

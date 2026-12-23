@@ -1,6 +1,6 @@
 # TASK-0c 문맥 사본
 
-- ADR-0079: `product/decisions/adr/0079-median-cuts-birth-cell.md`, git_blob `c51ac582989aa6d29839e591ae602f4f06989067`(7절, N절 두 줄)
+- ADR-0079: `product/decisions/adr/0079-median-cuts-birth-cell.md`, git_blob `cb769b0b3b306751aeb715005553821f0004339f`(7절, N절 두 줄)
 
 ## 1. ADR-0079 7절 CI 체크 원문
 
@@ -27,7 +27,7 @@
 ## 2. ADR-0079 N절에서 이 task 가 따르는 줄(원문)
 
 - 로컬 게이트 맞춤: 필요 없다. 로컬 게이트 테스트 명령이 이미 `--exclude '**/acceptance/**'` 로 인수 시험을 뺀다. 저장소 루트에서 그대로 돌 게이트 명령은 7절 CIC-0001 의 다섯 줄이다.
-- CI 체크 목록 출처: Source `ultra.config.json`(`/Users/green5940/Source/.sdlc/crossfate/ultra.config.json`)의 `gates` 다. 템플릿 값이 아니다.
+- CI 체크 목록 출처: Source `ultra.config.json`(`/Users/green5940/Source/.sdlc/crossfate/.worktrees/epic-type-variety/ultra.config.json`)의 `gates` 다. 템플릿 값이 아니다.
 
 ## 3. 지금 workflow 의 모습
 

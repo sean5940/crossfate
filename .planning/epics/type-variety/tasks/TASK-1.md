@@ -25,11 +25,11 @@ supersedes: null
 superseded-by: null
 ---
 
-# TASK-1: 영역 글자를 중앙값으로 가르고 유형 자료를 다시 뽑아 영향 보고를 낸다
+# TASK-1: 영역 글자를 새 가르는 값으로 가르고 유형 자료를 다시 뽑아 영향 보고를 낸다
 
 ## 1. 목적
 
-한쪽에 몰린 32유형을 고르게 나눈다. 재생성 스크립트가 점검 표본 A 의 중앙값을 재어 상수로 쓰고, 유형 키·시기 제목·시기 문장이 그 상수를 함께 읽는다. 바뀐 자료는 스크립트로만 다시 뽑는다.
+한쪽에 몰린 32유형을 고르게 나눈다. 재생성 스크립트가 점검 표본 A 에 가르는 값 규칙(ADR-0079 2.1)을 돌려 나온 값을 상수로 쓴다. 유형 키·시기 제목·시기 문장이 그 상수를 함께 읽는다. 바뀐 자료는 스크립트로만 다시 뽑는다.
 
 - 연결되는 brief 능력: REQ-type-variety-001·002(ADR-0079 2.1·2.2·2.6).
 - 끝나면: 모든 결과의 유형이 새 가르는 값으로 나온다. 운영자가 볼 영향 보고가 숫자로 나온다.
@@ -69,6 +69,8 @@ superseded-by: null
 stack_references: ~/.ai-config/stacks/nextjs/conventions.md
 
 - 순서: 재생성 스크립트에 가르는 값 단계를 더하고 V1 의 수부터 본다. 그다음 세부형 글을 쓴다. 기준 파일(V7)은 맨 마지막에 뽑는다.
+- 가르는 값은 TASK-0a 의 `deriveDomainCuts` 를 부르기만 한다. 규칙을 다시 짜거나 미리 잰 값을 옮겨 적지 않는다. `impl/TASK-0d.md` 가 그 함수의 셈이 2.1 과 다르다고 적었으면 이 task 가 `packages/axes/src/type-cuts.ts` 를 2.1 에 맞게 고친다. 나온 값이 `impl/TASK-0a.md` 의 V5 와 다르면 표본 A 를 계산한 시기 보정 값이 다른지부터 본다.
+- 합격선 여유가 0.25%p 뿐이다(미리 잰 가장 큰 유형 11.75%). PR 본문의 영향 보고 옆에 ADR-0079 2.1 의 두 한계를 함께 적는다. S6 가 운영자에게 그대로 보인다.
 - 재생성 단계 기본 갈래: ADR-0079 2.6 은 잰 값을 뒤 단계에 인자로 넘기라고 한다. 지금 스크립트는 앞 단계 상수가 바뀌면 새 프로세스에서 다시 돈다(`UPSTREAM_OUTPUTS`·`rerun`). `type-cuts.generated.ts` 를 `READING_REGEN_OUTPUTS` 와 `UPSTREAM_OUTPUTS` 에 함께 넣어 그 길을 쓴다. 커밋된 값이 옛 것이어도 끝 결과가 같다는 요구(AC-type-variety-002)를 지킨다. 가르는 값은 시기 보정과 표본 A 에서만 나오고 자기 자신을 읽지 않는다.
 - 종료 코드 3 문제: `measureImpact` 는 보정을 모두 끈 지문을 앞 에픽 덤프와 견준다. 지문에 유형 키와 시기 제목이 들어 있어 가르는 값을 바꾸면 늘 3 으로 멈춘다. 기본 갈래: 이 견줌 전체(앞·뒤·갈래별)를 `ZERO_DOMAIN_CUTS` 로 돌린다. `ResultReadingOptions`·`buildProfile`·`axesOfReadings`·`readingFingerprintWith` 에 선택 인자 `cuts` 를 더해 넘긴다. 운영 경로는 이 인자를 주지 않는다. 그래서 `READING_REGEN_IMPACT` 는 앞 에픽 계산 보정의 영향이라는 뜻을 그대로 지킨다(ADR-0079 2.6 「기존 줄을 그대로 두고」, 2.1 「`ZERO_DOMAIN_CUTS` 는 옛 규칙을 부를 때만」). 덤프를 다시 뽑거나 지문 칸을 빼지 않는다.
 - E 영역 구획 기본 갈래: `profile.ts` 는 영역 평균의 부호로 머리말·문장·출처를 고른다. E 만 `timingLetterDirection(…, TYPE_DOMAIN_CUTS.E)` 로 바꾼다(ADR-0079 2.2). `domainCopy` 처럼 부호로 고르는 함수에는 그 방향의 부호를 넘긴다. 세기(`stats`) 계산은 지금 값 그대로다.

@@ -1,11 +1,11 @@
 # TASK-2 문맥 사본
 
-- ADR-0079: `product/decisions/adr/0079-median-cuts-birth-cell.md`, git_blob `c51ac582989aa6d29839e591ae602f4f06989067`(2.3·2.4·2.5·2.10 원문)
-- PRD: `product/epics/type-variety/prd.md`, git_blob `37b5a78da89f2d311dabae7f7a8d61b2db1990a7`(N절 세 줄)
-- release.json: `product/epics/type-variety/release.json`, git_blob `68fd40b967687a95e2e94e6adbf727e9dea4e278`(빌드 명령과 출력 경로)
+- ADR-0079: `product/decisions/adr/0079-median-cuts-birth-cell.md`, git_blob `cb769b0b3b306751aeb715005553821f0004339f`(2.3·2.4·2.5·2.10 원문)
+- PRD: `product/epics/type-variety/prd.md`, git_blob `35d52227d2f8ac14718393f619b21458a3f25166`(N절 세 줄)
+- release.json: `product/epics/type-variety/release.json`, git_blob `01863987eb5f34bf6fbe71cfde9b3560224409c2`(빌드 명령과 출력 경로)
 - 함께 읽는 사본
   - `context/TASK-0a.md`: 실제 이름 대응표, ADR-0079 6절 시그니처
-  - `context/TASK-0d.md`: TC-type-variety-005~007·009~017 원문과 1.2 기준 문장·1.3 띠 번호(테스트 계획 git_blob `b4ded16c696f33f00adb4b42b89a7e77559c25f4`)
+  - `context/TASK-0d.md`: TC-type-variety-005~007·009~017 원문과 1.2 기준 문장·1.3 띠 번호(테스트 계획 git_blob `8c0e7541f67edbc4f0f45d83df98a48730d3f64b`)
   - `context/TASK-1.md` 2절: ADR-0079 2.9 공유 결과와 결정성
 
 ## 1. ADR-0079 2.3 자기 칸 원문

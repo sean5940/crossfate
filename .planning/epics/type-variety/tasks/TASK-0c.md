@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-23
 last-reviewed: 2026-12-23
-status: todo
+status: done
 epic-key: type-variety
 task-id: TASK-0c
 deps: []
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-type-variety-TASK-0c-230e6bfb5afc
 ---
 
 # TASK-0c: 인수 테스트 job 에 영향 보고 artifact 올리기 한 단계 더하기
