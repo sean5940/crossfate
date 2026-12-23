@@ -7,12 +7,14 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import type { JSX } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { OMIKUJI_SLIP_RESULT_COPY_KO, formatPastSlipLine } from "@/components/omikuji/copy";
 import { OmikujiResult } from "@/components/omikuji/OmikujiResult";
 import { OmikujiResultNotFound } from "@/components/omikuji/OmikujiResultNotFound";
+import { ScreenFrame } from "@/components/ui/ScreenFrame";
 import type { SlipOutcomeV2 } from "@/server/omikuji/draw";
 import { omikujiShareUrl } from "@/server/omikuji/paths";
 import type { OmikujiSlipResultView } from "@/server/omikuji/result-view";
@@ -60,6 +62,12 @@ function deps(world: OmikujiTestWorld, token: string | null) {
   return omikujiPageDeps(world, { token, siteOrigin: ORIGIN });
 }
 
+/** 결과 라우트가 두른 공통 틀이 하나인지 보고 그 안의 화면 요소를 꺼낸다. */
+function screenOf(element: JSX.Element): JSX.Element {
+  expect(element.type).toBe(ScreenFrame);
+  return (element.props as { children: JSX.Element }).children;
+}
+
 /** 기본 export 를 불러 던진 오류의 digest 를 낸다. 던지지 않으면 null 이다. */
 async function digestOfDefault(params: { locale: string; day: string; n: string }): Promise<string | null> {
   try {
@@ -77,10 +85,11 @@ describe("결과 라우트 판정", () => {
     const out = await resolveOmikujiResultPage({ day: DAY, n: "1" }, deps(world, TOKEN_A));
 
     expect(out.kind).toBe("found");
-    expect(out.element.type).toBe(OmikujiResult);
+    const screen = screenOf(out.element);
+    expect(screen.type).toBe(OmikujiResult);
     const shares = await world.store.listShareRows();
     expect(shares).toHaveLength(1);
-    const props = out.element.props as { shareUrl: string; sajuHref: string; redrawHref: string };
+    const props = screen.props as { shareUrl: string; sajuHref: string; redrawHref: string };
     expect(props.shareUrl).toBe(omikujiShareUrl(ORIGIN, shares[0]!.shareId));
     expect(props.sajuHref).toBe("/birth");
     expect(props.redrawHref).toBe("/omikuji");
@@ -97,7 +106,7 @@ describe("결과 라우트 판정", () => {
     const out = await resolveOmikujiResultPage(params, deps(world, token));
 
     expect(out.kind).toBe("not_found");
-    expect(out.element.type).toBe(OmikujiResultNotFound);
+    expect(screenOf(out.element).type).toBe(OmikujiResultNotFound);
   });
 
   it("회차나 날짜 꼴이 틀리면 저장소를 열지 않고 찾을 수 없음 화면을 낸다", async () => {
@@ -152,7 +161,7 @@ describe("쪽지 2판 결과", () => {
   it("2판 쪽지를 열면 산가지 번호 줄과 열 항목을 표지·이름·풀이와 함께 차례로 그린다", async () => {
     const out = await resolveOmikujiResultPage({ day: DAY, n: "1" }, deps(await slipWorld(), TOKEN_A));
     expect(out.kind).toBe("found");
-    const { view } = out.element.props as { view: OmikujiSlipResultView };
+    const { view } = screenOf(out.element).props as { view: OmikujiSlipResultView };
 
     const html = renderToStaticMarkup(out.element);
 
@@ -181,8 +190,7 @@ describe("결과를 열지 못한 때", () => {
 
     const element = await OmikujiResultPage({ params: Promise.resolve({ locale: "ko", day: DAY, n: "1" }) });
 
-    expect(element.props["data-calm"]).toBe("true");
-    expect(element.props.children.type).toBe(OmikujiResultNotFound);
+    expect(screenOf(element).type).toBe(OmikujiResultNotFound);
     expect(logged).toHaveBeenCalledTimes(1);
     expect(logged.mock.calls[0]?.map(String).join(" ")).toContain("SlipContentError");
     expect(logged.mock.calls[0]?.map(String).join(" ")).not.toContain(TOKEN_A);
@@ -196,7 +204,7 @@ describe("결과를 열지 못한 때", () => {
     const out = await resolveOmikujiResultPage({ day: DAY, n: "1" }, deps(world, TOKEN_A));
 
     expect(out.kind).toBe("error");
-    expect(out.element.type).toBe(OmikujiResultNotFound);
+    expect(screenOf(out.element).type).toBe(OmikujiResultNotFound);
     expect(logged).toHaveBeenCalledTimes(1);
     const line = logged.mock.calls[0]?.map(String).join(" ");
     expect(line).toContain("D1 실패");
@@ -219,10 +227,8 @@ describe("결과 라우트 기본 export", () => {
 
     const element = await OmikujiResultPage({ params: Promise.resolve({ locale: "ko", day: DAY, n: "1" }) });
 
-    // data-calm 틀이 결과 화면을 감싼다(ADR-0047 2.4, ADR-0052 재계획). 바탕 빛은 모든 화면에서 없어져 이 표시에 걸린 CSS 는 없다.
-    expect(element.type).toBe("div");
-    expect(element.props["data-calm"]).toBe("true");
-    expect(element.props.children.type).toBe(OmikujiResult);
+    // 공통 틀(ScreenFrame)이 결과 화면을 감싼다(ADR-0078 6절).
+    expect(screenOf(element).type).toBe(OmikujiResult);
   });
 
   it("한국어가 아닌 언어로 열면 저장소를 열지 않고 404 로 끝난다", async () => {

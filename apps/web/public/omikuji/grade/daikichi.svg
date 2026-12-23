@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" preserveAspectRatio="xMidYMid meet" width="240" height="240">
+  <rect width="240" height="240" fill="#fcfbf6"/>
+  <polygon points="0,0 132,0 104,86 0,104" fill="#c9d6e0"/>
+  <polygon points="132,0 240,0 240,92 104,86" fill="#f0dfae"/>
+  <polygon points="0,104 104,86 240,92 240,170 0,178" fill="#fcfbf6"/>
+  <circle cx="124" cy="150" r="50" fill="#d8b25a"/>
+  <circle cx="124" cy="150" r="32" fill="#e5c77e"/>
+  <polygon points="0,178 58,128 104,166 156,116 240,170 240,240 0,240" fill="#d3dbbf"/>
+  <polygon points="0,240 0,208 62,186 132,214 196,190 240,204 240,240" fill="#55633a"/>
+  <g fill="none" stroke="#9c8f78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 3">
+    <path d="M132 0L104 86L0 104"/>
+    <path d="M104 86L240 92"/>
+    <path d="M0 178L58 128L104 166L156 116L240 170"/>
+    <path d="M0 208L62 186L132 214L196 190L240 204"/>
+  </g>
+  <rect x="2" y="2" width="236" height="236" fill="none" stroke="#9c8f78" stroke-width="4"/>
+</svg>

@@ -13,10 +13,13 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import type { JSX } from "react";
 
-import { OMIKUJI_SLIP_RESULT_COPY_KO } from "@/components/omikuji/copy";
+import { OMIKUJI_HEAD_COPY_KO, OMIKUJI_SLIP_RESULT_COPY_KO } from "@/components/omikuji/copy";
+import { OmikujiFrameTitle } from "@/components/omikuji/OmikujiFrameTitle";
 import { OmikujiResult } from "@/components/omikuji/OmikujiResult";
 import { OmikujiResultNotFound } from "@/components/omikuji/OmikujiResultNotFound";
 import { OmikujiSlipResult } from "@/components/omikuji/OmikujiSlipResult";
+import { ScreenFrame } from "@/components/ui/ScreenFrame";
+import { openLocales } from "@/i18n/locale-route";
 import { birthInputPath } from "@/server/guides/guide-routing";
 import { OMIKUJI_RESULT_ROBOTS, omikujiPath, omikujiShareUrl, parseResultParams } from "@/server/omikuji/paths";
 import { loadResultView, loadSlipResultView, type OmikujiPageDeps } from "@/server/omikuji/result-view";
@@ -37,10 +40,34 @@ async function cookieHeaderOf(deps?: Partial<OmikujiPageDeps>): Promise<string |
   return value === undefined ? null : `${DRAW_TOKEN_COOKIE}=${value}`;
 }
 
+/** 판정과 함께 공통 틀을 두른 요소를 준다. 어느 판정이든 `main` 은 틀이 하나만 그린다. */
 export async function resolveOmikujiResultPage(
   params: { day: string; n: string },
   deps?: Partial<OmikujiPageDeps>,
 ): Promise<OmikujiResultPageOutcome> {
+  const out = await resolveBody(params, deps);
+  return {
+    kind: out.kind,
+    element: (
+      <ScreenFrame
+        locale="ko"
+        pathname={`/omikuji/result/${params.day}/${params.n}`}
+        open={openLocales({ ENABLED_LOCALES: process.env.ENABLED_LOCALES })}
+        title={
+          <OmikujiFrameTitle
+            title={OMIKUJI_HEAD_COPY_KO.resultTitle}
+            backHref={omikujiPath()}
+            backLabel={OMIKUJI_HEAD_COPY_KO.resultBack}
+          />
+        }
+      >
+        {out.element}
+      </ScreenFrame>
+    ),
+  };
+}
+
+async function resolveBody(params: { day: string; n: string }, deps?: Partial<OmikujiPageDeps>): Promise<OmikujiResultPageOutcome> {
   const parsed = parseResultParams(params.day, params.n);
   if (parsed === null) return { kind: "not_found", element: <OmikujiResultNotFound /> };
   // `cookies()` 는 Next 가 던지는 신호를 쓸 수 있으므로 오류를 잡는 자리 밖에서 읽는다.
@@ -100,5 +127,5 @@ export default async function OmikujiResultPage({
   if (locale !== "ko") notFound();
   const out = await resolveOmikujiResultPage({ day, n });
   if (out.kind === "not_found") notFound();
-  return <div data-calm="true">{out.element}</div>;
+  return out.element;
 }

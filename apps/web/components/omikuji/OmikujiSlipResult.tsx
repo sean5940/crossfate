@@ -1,21 +1,28 @@
 /**
- * 쪽지 판 뽑기 결과 본문이다 (ADR-0069 2.6, UX-epic-20261220-02). 서버 컴포넌트다.
+ * 열 등급 판 뽑기 결과 본문이다 (ADR-0069 2.6, UX-crossfate-s3-design-md-03). 서버 컴포넌트다.
  *
- * 쪽지 한 장(card 바탕) 안에 번호 줄 → 등급 이름과 한자 → 그림 → 시조 세 줄 → 항목 줄을 차례로 그린다.
- * 항목은 새 쪽지(문구 2판)가 열 개이고 앞서 뽑은 쪽지(1판)가 여덟 개다. 이름·차례·표지는 보기 값이 정한다.
- * 쪽지 아래는 오락 안내 → 본편 안내와 본편 길(주 버튼) → 저장·링크 상자 → 다시 뽑기 차례다.
- * 옛 판과 달리 흉 계열에도 본편 길을 둔다. 주 행동은 본편 길 하나라 저장·공유·다시 뽑기는 테두리 버튼이다.
+ * 번호 줄 → 등급 그림 → 등급 이름과 한자 낙관 → 시조 → 항목 → 본편 버튼 → 저장·공유 → 다시 뽑기 차례다.
+ * 폭 1100 부터 읽는 조각은 왼쪽, 누르는 것은 오른쪽 단에 둔다. 공통 틀은 라우트가 두른다.
+ * 항목 이름·줄 수·글은 보기 값을 그대로 그린다. 첫 문구 판 기록에는 이사·구설이 없어 여덟 줄이다.
+ * 채운 버튼은 본편 길 하나라 저장·공유·다시 뽑기는 테두리 버튼이다.
  * 클라이언트 컴포넌트에는 문자열·숫자와 문자열만 든 객체만 넘긴다(옛 판 `OmikujiResult` 와 같은 이유).
  */
 
-import Link from "next/link";
 import type { JSX } from "react";
 
-import { card } from "@/components/ui";
+import {
+  KR_BODY,
+  KR_BRAND,
+  KR_CAPTION,
+  KR_DISPLAY,
+  KR_LABEL,
+  KR_PRIMARY_BUTTON,
+  KR_READING,
+} from "@/components/newyear/kr-ui";
+import { Button } from "@/components/ui/Button";
+import { Patch, PatchGrid } from "@/components/ui/Patch";
 import type { OmikujiSlipResultView } from "@/server/omikuji/result-view";
 
-import { brushFont } from "./brush-font";
-import { CALM_OUTLINE, CALM_PRIMARY, CALM_WRAP } from "./calm";
 import {
   OMIKUJI_SLIP_FRAME_COPY_KO,
   OMIKUJI_SLIP_RESULT_COPY_KO,
@@ -23,15 +30,19 @@ import {
   type OmikujiResultCopy,
   type OmikujiSlipResultCopy,
 } from "./copy";
+import { gradeFigureAlt } from "./grade-figure";
+import { GradeFigure } from "./GradeFigure";
 import { OmikujiDrawTracker } from "./OmikujiDrawTracker";
 import { OmikujiResultActions } from "./OmikujiResultActions";
 import { OmikujiSajuCta } from "./OmikujiSajuCta";
-import { OmikujiServiceNameLine } from "./OmikujiServiceNameLine";
 import { buildSlipShareImageSpec } from "./share-image";
 import { UX_KEY_MAIN_PATH_GUIDE, uxKeyE20261119I2, uxKeyE20261220Result, uxKeyI3, uxKeyI4 } from "./ux-key";
 
-const redrawLinkClass = `${CALM_OUTLINE} mt-6 w-full bg-[var(--color-card)] ${CALM_WRAP}`;
-const sajuCtaClass = [CALM_PRIMARY, CALM_WRAP].join(" ");
+/** 세로쓰기 낙관이다. 세 글자부터는 다음 줄로 꺾여 같은 네모 안에 든다. */
+const GRADE_SEAL_CLASS =
+  "mt-3 flex size-18 items-center justify-center rounded-[2px] border-2 border-(--kr-hongwha) text-(--kr-hongwha) " +
+  "break-all [writing-mode:vertical-rl] font-[family-name:var(--kr-font-seal)] text-[28px] leading-none font-bold " +
+  "min-[1100px]:size-24 min-[1100px]:text-[38px] dark:border-(--kr-jagae-pink) dark:text-(--kr-jagae-pink)";
 
 /** 다시 뽑기에 보일 남은 횟수다. 1·2 밖의 값(다 쓴 0 포함)이면 null 이라 버튼을 그리지 않는다. */
 function redrawCount(remainingToday: number): 1 | 2 | null {
@@ -48,69 +59,92 @@ export function OmikujiSlipResult(props: {
 }): JSX.Element {
   const { view, shareUrl, sajuHref, redrawHref, copy = OMIKUJI_SLIP_FRAME_COPY_KO, slipCopy = OMIKUJI_SLIP_RESULT_COPY_KO } = props;
   const [chojang, jungjang, jongjang] = view.poem;
-  const redraw = redrawCount(view.remainingToday);
+  const isFirstEdition = !view.items.some(({ item }) => item === "move");
+  const itemHeading = isFirstEdition ? slipCopy.itemListLabelLegacy : slipCopy.itemListLabel;
   return (
-    <main className="mx-auto w-full max-w-md px-6 pb-16 pt-8 sm:px-8 sm:pt-20">
-      <OmikujiServiceNameLine />
+    <div className="grid gap-6 [overflow-wrap:anywhere] min-[1100px]:grid-cols-[minmax(0,560fr)_minmax(0,336fr)] min-[1100px]:items-start">
       <OmikujiDrawTracker kstDay={view.kstDay} drawIndex={view.drawIndex} grade={view.grade} />
-      <p className={`${CALM_WRAP} text-sm text-[var(--color-muted)]`}>
-        {view.isPast ? formatPastSlipLine(view.kstDay) : copy.ordinal(view.drawIndex)}
-      </p>
-      <article className={`${card} mt-3 overflow-hidden px-5 pb-6 pt-5`}>
-        <p data-ux-key={uxKeyE20261220Result("stick_line")} className={`${CALM_WRAP} font-display text-base text-[var(--color-muted)]`}>
-          {view.stickLine}
-        </p>
-        <div className="mt-1 flex items-baseline gap-3">
-          <h1 data-ux-key={uxKeyE20261119I2("02", "grade_name")} className={`${CALM_WRAP} font-display text-4xl font-bold leading-tight`}>
-            {view.gradeName}
-          </h1>
-          <p data-ux-key={uxKeyE20261220Result("grade_hanja")} className="font-display text-2xl text-[var(--color-gold-soft)]">
-            {view.gradeHanja}
+      <PatchGrid columns={1}>
+        <Patch tone="kr-yeonchija" weave>
+          <p
+            data-ux-key={uxKeyE20261220Result("stick_line")}
+            className={`${KR_BRAND} border-[1.5px] border-(--kr-jjok) px-3 py-1.5 text-center dark:border-(--kr-jagae)`}
+          >
+            {view.stickLine}
           </p>
-        </div>
-        <figure data-ux-key={uxKeyE20261119I2("02", "result_art")} className="mt-4 aspect-[5/4] w-full">
-          {/* eslint-disable-next-line @next/next/no-img-element -- 정적 자산 그림이라 이미지 최적화를 쓰지 않는다 */}
-          <img src={view.art.src} alt={view.art.alt} className="block h-full w-full object-contain" />
-        </figure>
-        <div className={`${brushFont.className} mt-4 text-[22px] leading-snug`}>
-          <p data-ux-key={uxKeyI3("02", "sijo_chojang")} className={CALM_WRAP}>{chojang}</p>
-          <p data-ux-key={uxKeyI3("02", "sijo_jungjang")} className={CALM_WRAP}>{jungjang}</p>
-          <p data-ux-key={uxKeyI3("02", "sijo_jongjang")} className={CALM_WRAP}>{jongjang}</p>
-        </div>
-        <dl
-          data-ux-key={uxKeyE20261220Result("item_list")}
-          aria-label={slipCopy.itemListLabel}
-          className="mt-5 flex flex-col gap-3 border-t border-[var(--color-line)] pt-5"
-        >
-          {view.items.map(({ item, label, line, uxKey }) => (
-            <div key={item} data-ux-key={uxKey} className="flex gap-3">
-              <dt className={`w-22 shrink-0 ${CALM_WRAP} text-sm font-semibold leading-[1.8] text-[var(--color-gold-soft)]`}>{label}</dt>
-              <dd className={`${CALM_WRAP} text-base leading-[1.8]`}>{line}</dd>
+          <p className={`mt-2 ${KR_CAPTION} text-(--kr-text-muted)`}>
+            {view.isPast || isFirstEdition ? formatPastSlipLine(view.kstDay) : copy.ordinal(view.drawIndex)}
+          </p>
+          <div className="mt-4 flex gap-4 min-[1100px]:gap-6">
+            <GradeFigure grade={view.grade} alt={gradeFigureAlt(view.grade, view.gradeName)} size="wide" />
+            <div className="min-w-0">
+              <h1 data-ux-key={uxKeyE20261119I2("02", "grade_name")} className={KR_DISPLAY}>
+                {view.gradeName}
+              </h1>
+              <p data-ux-key={uxKeyE20261220Result("grade_hanja")} lang="zh-Hant" className={GRADE_SEAL_CLASS}>
+                {view.gradeHanja}
+              </p>
             </div>
-          ))}
-        </dl>
-      </article>
-      <p className={`mt-4 ${CALM_WRAP} text-xs leading-relaxed text-[var(--color-muted)]`}>{slipCopy.entertainmentNote}</p>
-      <div className="mt-8 border-t border-[var(--color-line)] pt-5">
-        <p data-ux-key={UX_KEY_MAIN_PATH_GUIDE} className={`${CALM_WRAP} text-sm leading-relaxed text-[var(--color-muted)]`}>
-          {slipCopy.sajuLead}
-        </p>
-        <div className="mt-3">
-          <OmikujiSajuCta grade={view.grade} href={sajuHref} label={slipCopy.sajuCta} className={sajuCtaClass} />
-        </div>
+          </div>
+        </Patch>
+        <Patch tone="kr-saemosi" weave>
+          <h2 className={`${KR_LABEL} text-(--kr-text-muted)`}>{slipCopy.poemHeading}</h2>
+          <div className={`mt-2 ${KR_READING}`}>
+            <p data-ux-key={uxKeyI3("02", "sijo_chojang")}>{chojang}</p>
+            <p data-ux-key={uxKeyI3("02", "sijo_jungjang")}>{jungjang}</p>
+            <p data-ux-key={uxKeyI3("02", "sijo_jongjang")}>{jongjang}</p>
+          </div>
+        </Patch>
+        <Patch tone="kr-saemosi" weave>
+          <h2 className={KR_BRAND}>{itemHeading}</h2>
+          <dl data-ux-key={uxKeyE20261220Result("item_list")} aria-label={itemHeading} className="mt-2">
+            {view.items.map(({ item, label, line, uxKey }) => (
+              <div key={item} data-ux-key={uxKey} className="flex gap-3 border-b border-(--kr-seam-line) py-3 last:border-b-0 last:pb-0">
+                <dt className={`w-22 shrink-0 ${KR_LABEL} pt-0.5`}>{label}</dt>
+                <dd className={`min-w-0 ${KR_BODY}`}>{line}</dd>
+              </div>
+            ))}
+          </dl>
+        </Patch>
+      </PatchGrid>
+      <div className="min-w-0">
+        <PatchGrid columns={1}>
+          <Patch tone="kr-yeonjjok" weave>
+            <p data-ux-key={UX_KEY_MAIN_PATH_GUIDE} className={KR_BODY}>
+              {slipCopy.sajuLead}
+            </p>
+            <div className="mt-4">
+              <OmikujiSajuCta grade={view.grade} href={sajuHref} label={slipCopy.sajuCta} className={KR_PRIMARY_BUTTON} />
+            </div>
+          </Patch>
+        </PatchGrid>
+        <OmikujiResultActions spec={buildSlipShareImageSpec(view, copy)} url={shareUrl} grade={view.grade} saveVariant="outline" isSlip />
+        <NextDraw view={view} redrawHref={redrawHref} copy={copy} nextDrawNote={slipCopy.nextDrawNote} />
+        <p className={`mt-6 ${KR_CAPTION} text-(--kr-text-muted)`}>{slipCopy.entertainmentNote}</p>
       </div>
-      <OmikujiResultActions spec={buildSlipShareImageSpec(view, copy)} url={shareUrl} grade={view.grade} saveVariant="outline" isSlip />
-      {view.isPast ? (
-        <Link data-ux-key={uxKeyI4("02", "redraw_past")} href={redrawHref} className={redrawLinkClass}>
-          {copy.redrawPast}
-        </Link>
-      ) : (
-        redraw !== null && (
-          <Link data-ux-key={uxKeyE20261119I2("02", "redraw")} href={redrawHref} className={redrawLinkClass}>
-            {copy.redraw(redraw)}
-          </Link>
-        )
-      )}
-    </main>
+    </div>
+  );
+}
+
+/** 다시 뽑기 자리다. 지난 날짜면 오늘 뽑으러 가는 링크, 오늘 세 번을 다 썼으면 안내 글이다. */
+function NextDraw({ view, redrawHref, copy, nextDrawNote }: {
+  view: OmikujiSlipResultView;
+  redrawHref: string;
+  copy: OmikujiResultCopy;
+  nextDrawNote: string;
+}): JSX.Element {
+  if (view.isPast) {
+    return (
+      <Button variant="secondary" href={redrawHref} uxKey={uxKeyI4("02", "redraw_past")} className="mt-6">
+        {copy.redrawPast}
+      </Button>
+    );
+  }
+  const left = redrawCount(view.remainingToday);
+  if (left === null) return <p className={`mt-6 ${KR_LABEL}`}>{nextDrawNote}</p>;
+  return (
+    <Button variant="secondary" href={redrawHref} uxKey={uxKeyE20261119I2("02", "redraw")} className="mt-6">
+      {copy.redraw(left)}
+    </Button>
   );
 }

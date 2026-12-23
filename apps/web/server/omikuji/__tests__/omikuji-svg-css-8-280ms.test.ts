@@ -216,7 +216,7 @@ describe("ADR-0056 게이트", () => {
     const names = [...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.devDependencies ?? {})];
     expect(names.length).toBeGreaterThan(0);
     const animation = /lottie|rive|gsap|framer-motion|^motion$|^anime|animejs|react-spring|popmotion|velocity-animate|mo-js/i;
-    // lottie-web 은 신년 화면의 기다림 그림 한 자리에만 쓴다(ADR-0077 2.14). 뽑기 소스는 가져오지 않는다.
+    // 새 패키지는 없다. 이미 있는 lottie-web 을 신년 화면의 기다림 그림(ADR-0077 2.14)과 대길 그림 위 한 번 도는 층에만 쓴다.
     expect(names.filter((name) => animation.test(name))).toEqual(["lottie-web"]);
     const root = fileURLToPath(new URL("../../../", import.meta.url));
     const sources = ["components/omikuji", "components/home", "content/omikuji", "server/omikuji", "app/[locale]/omikuji"].flatMap((dir) =>
@@ -225,6 +225,9 @@ describe("ADR-0056 게이트", () => {
         .map((file) => join(root, dir, file)),
     );
     expect(sources.length).toBeGreaterThan(0);
-    expect(sources.filter((file) => /lottie/i.test(readFileSync(file, "utf8")))).toEqual([]);
+    // 뽑기 소스에서 로띠를 아는 파일은 대길 움직임 하나뿐이고 정적 import 로 묶음에 넣지 않는다.
+    const motion = join(root, "components/omikuji/GradeMotion.tsx");
+    expect(sources.filter((file) => /lottie/i.test(readFileSync(file, "utf8")))).toEqual([motion]);
+    expect(readFileSync(motion, "utf8")).not.toMatch(/^import (?!type).*lottie/m);
   });
 });
