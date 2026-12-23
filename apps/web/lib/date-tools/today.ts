@@ -16,3 +16,8 @@ export function monthOptions(today: DateKey): readonly YearMonth[] {
   const monthIndex = Number(today.slice(5, 7)) - 1;
   return Array.from({ length: 13 }, (_, step) => new Date(Date.UTC(year, monthIndex + step, 1)).toISOString().slice(0, 7));
 }
+
+/** 고른 달이 목록에 없으면 오늘이 든 달이다. 열어 둔 사이 달이 바뀌면 고른 달이 목록에서 빠질 수 있다. */
+export function pickableMonth(chosen: YearMonth | null, today: DateKey): YearMonth {
+  return chosen !== null && monthOptions(today).includes(chosen) ? chosen : today.slice(0, 7);
+}

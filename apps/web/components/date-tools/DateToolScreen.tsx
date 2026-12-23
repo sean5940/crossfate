@@ -20,7 +20,7 @@ import {
 } from "@/lib/date-tools/birth";
 import type { DateTool } from "@/lib/date-tools/entries";
 import { loadDateTools } from "@/lib/date-tools/load";
-import { monthOptions, todayInKorea } from "@/lib/date-tools/today";
+import { monthOptions, pickableMonth, todayInKorea } from "@/lib/date-tools/today";
 
 import { BirthFields, birthProblem, datePartId, type BirthProblem } from "./BirthFields";
 import { computeDateTool, type DateToolResult } from "./compute";
@@ -92,7 +92,7 @@ export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
   // 서버는 보는 사람의 오늘을 모른다. 첫 그림을 서버와 맞추고 붙은 뒤에 채운다.
   const today = useSyncExternalStore(onReturn, () => todayInKorea(Date.now()), () => null);
   const months = today === null ? [] : monthOptions(today);
-  const month = chosenMonth !== null && months.includes(chosenMonth) ? chosenMonth : months[0];
+  const month = today === null ? undefined : pickableMonth(chosenMonth, today);
 
   const runId = useRef(0);
   const waitingTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -137,8 +137,15 @@ export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
     let computed: ReturnType<typeof computeDateTool> | null;
     try {
       const engine = await loadDateTools();
-      const query = { tool, input: checked.input, today: now, purpose, month: month ?? now.slice(0, 7) };
-      computed = computeDateTool(engine, query);
+      // 묶음을 받는 사이나 화면을 열어 둔 사이 자정을 넘겼을 수 있어 오늘과 달을 다시 정한다.
+      const day = todayInKorea(Date.now());
+      computed = computeDateTool(engine, {
+        tool,
+        input: checked.input,
+        today: day,
+        purpose,
+        month: pickableMonth(chosenMonth, day),
+      });
     } catch {
       // 오류에 넣은 값이 섞일 수 있어 어디에도 남기지 않는다.
       computed = null;

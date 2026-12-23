@@ -38,7 +38,8 @@ export function BirthPlaceInput({
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (!open) return;
+    // 한글을 조합하는 중의 키는 글자를 맺는 것이라 도시 고르기로 세지 않는다.
+    if (!open || event.nativeEvent.isComposing) return;
     if (event.key === "ArrowDown") {
       event.preventDefault();
       setActive((index) => Math.min(index + 1, matches.length - 1));

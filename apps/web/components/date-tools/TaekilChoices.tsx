@@ -9,7 +9,7 @@ import { dateToolKey, dateWords, PURPOSES } from "./messages";
 
 const key = (name: string) => dateToolKey("taekil", name);
 
-export const MONTH_SELECT_ID = "date-tool-month";
+export const MONTH_SELECT_ID = "date-tool-taekil-month";
 
 /** 택일의 목적과 달이다. 달 목록은 브라우저의 오늘을 안 뒤에 채워지므로 처음에는 비어 있다. */
 export function TaekilChoices({
