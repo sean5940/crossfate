@@ -32,7 +32,7 @@ superseded-by: null
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | V1 충족 · 17건 실행, 건너뜀 0. 001~007·009~013 은 모두 AssertionError 로 실패<br>V2 충족 · 008·014·015·016·017 만 통과<br>V3 충족 · 덤프를 다시 뽑아 바이트가 같음. `baseCommit` 은 `5479d1ade06be785b93a19a3987dfb0dbd92e507`<br>V4 충족 · 001·011·012 가 한 칸 바꾼 사본에서 검사 함수가 문제를 돌려주는지 늘 단언한다<br>V5 충족 · `timing.test.ts` 3건 통과<br>V6 충족 · 아래 표. 고친 파일의 `expect(` 줄은 지운 것 1, 더한 것 1<br>V7 · 게이트 결과는 PR 확인 기록에 적는다 | 미사용(제품 심볼을 바꾸지 않음) | 새 시험 12건이 스텁에서 red 다. 가르는 값만 새 값으로 바꾼 실행에서 001·002 는 실패 목록에서 빠졌다 | 테스트: `test/acceptance/type-variety/` 의 시험 파일 여덟과 `test/acceptance/reading-accuracy-fix/timing.test.ts`<br>테스트 이름: TC 번호와 한국어 서술형<br>케이스 판단: 테스트 계획의 TC 17개 그대로<br>주석 문체: 한국어 평서문 |
+| 1 | V1 충족 · 17건 실행, 건너뜀 0. 001~007·009~013 은 모두 AssertionError 로 실패<br>V2 충족 · 008·014·015·016·017 만 통과<br>V3 충족 · 덤프를 다시 뽑아 바이트가 같음. `baseCommit` 은 `5479d1ade06be785b93a19a3987dfb0dbd92e507`<br>V4 충족 · 001·011·012 가 한 칸 바꾼 사본에서 검사 함수가 문제를 돌려주는지 늘 단언한다<br>V5 충족 · `timing.test.ts` 3건 통과<br>V6 충족 · 아래 표. 고친 파일의 `expect(` 줄은 지운 것 1, 더한 것 1<br>V7 · 게이트 결과는 PR 확인 기록에 적는다 | 미사용(제품 심볼을 바꾸지 않음) | 새 시험 12건이 스텁에서 red 다. 가르는 값만 새 값으로 바꾼 실행에서 001·002 는 실패 목록에서 빠졌다 | 테스트: `test/acceptance/type-variety/distribution.test.ts`(유형 쏠림·가르는 값), `test/acceptance/type-variety/regeneration.test.ts`(재생성 결과·영향 보고), `test/acceptance/type-variety/birth-cell.test.ts`(칸 번호·입춘 경계), `test/acceptance/type-variety/cell-text.test.ts`(칸 글 겹침·금지 낱말), `test/acceptance/type-variety/pages.test.tsx`(공개 주소·유형 이름), `test/acceptance/type-variety/result-page.test.tsx`(결과 화면의 칸 글·구획), `test/acceptance/type-variety/shares.test.ts`(옛 공유 링크·프로세스 사이 결정론), `test/acceptance/type-variety/analytics.test.tsx`(분석 이벤트 횟수·값), `test/acceptance/reading-accuracy-fix/timing.test.ts`(시기 글자의 기준)<br>테스트 이름: TC 번호와 한국어 서술형<br>케이스 판단: 테스트 계획의 TC 17개 그대로<br>주석 문체: 한국어 평서문 |
 
 - 덤프 견줌은 `cmp` 대신 `git diff --exit-code` 로 했다. `cmp` 가 권한에 막혀 첫 덤프를 스테이징하고 같은 경로에 다시 뽑아 견줬다.
 
@@ -49,6 +49,12 @@ superseded-by: null
 ### 시험 파일 나누기
 
 - TC-type-variety-011 은 `pages.test.tsx` 에서 떼어 `result-page.test.tsx` 에 뒀다. 008 과 모듈 대체가 다르다.
+
+### 테스트 계획보다 더 보는 것
+
+- 005·006 은 `birthCellView` 의 번호·이름·글이 자기 칸과 같은지도 본다. 이 단언이 없으면 화면이 늘 같은 칸을 내도 17개가 모두 통과한다.
+- 007 은 이름과 글이 자료를 엮은 꼴과 같은지도 본다(ADR-0079 2.4).
+- 012 의 칸은 도움 함수 `openSharedResult` 가 계산한 값이다. 화면에 칸이 보이는지는 011 이 본다.
 
 ### 가르는 값의 셈
 

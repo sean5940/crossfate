@@ -111,6 +111,13 @@ describe("자기 칸 글", () => {
       bridgesByDate.set(cell.dateIndex, (bridgesByDate.get(cell.dateIndex) ?? new Set()).add(bridge));
     }
     expect.soft(noBridge, "잇는 문장이 글에 없는 칸").toEqual([]);
+    // 이름은 「앞말 뒷말」, 글은 「날짜 문장 띠 문장 잇는 문장」 이다(ADR-0079 2.4).
+    const misassembled = indexesOf(({ cell, name, text }) => {
+      const [date, ddi] = [DATE_PROFILES[cell.dateIndex], DDI_PROFILES[cell.ddiBranch]];
+      const bridge = CELL_BRIDGES[cell.month - 1]?.[cell.ddiBranch];
+      return name !== `${date?.prefix} ${ddi?.suffix}` || text !== `${date?.sentence} ${ddi?.sentence} ${bridge}`;
+    });
+    expect.soft(misassembled.length, `자료를 엮은 꼴과 다른 칸 수. 예: ${misassembled[0] ?? "없음"}`).toBe(0);
     expect.soft([...bridgesByDate.values()].filter(({ size }) => size === 12).length, "잇는 문장 열둘이 모두 다른 날짜 수").toBe(366);
   });
 

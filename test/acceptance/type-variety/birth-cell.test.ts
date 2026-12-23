@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { CELL_COUNT, birthArgs, loadEngines, loadReadingAccuracy, loadTypeVariety } from "./support/variety";
+import { CELL_COUNT, SEOUL, birthArgs, loadEngines, loadNarrate, loadReadingAccuracy, loadTypeVariety } from "./support/variety";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
@@ -128,12 +128,28 @@ describe("자기 칸", () => {
         cell: { month: args.birth.month, day: args.birth.day, dateIndex, ddiBranch: ddi, index },
       })),
     );
+
+    const { birthCellText, birthCellView } = await loadNarrate();
+    expect.soft(
+      BOUNDARY_ROWS.map(([date, clock]) => {
+        const view = birthCellView({ date, ...(clock === "-" ? {} : { time: clock }), gender: "female", ...SEOUL }, "ko");
+        return { at: `${date} ${clock}`, index: view?.index, name: view?.name, text: view?.text };
+      }),
+      "화면에 낼 칸",
+    ).toEqual(
+      rows.map(({ at, args, ddi, dateIndex, index }) => ({
+        at,
+        index,
+        ...birthCellText({ month: args.birth.month, dateIndex, ddiBranch: ddi }),
+      })),
+    );
   });
 
   it("TC-type-variety-006 같은 입력을 두 번 부르면 같은 칸이고 유형 키가 자기 칸 계산과 따로 정해진다", async () => {
     const { birthCellOf, ipchunDdiOf } = await loadEngines();
     const ddiBranchOf = await ddiBranchReader();
     const ownDdiBranchOf = await ownDdiBranchReader();
+    const { birthCellText, birthCellView } = await loadNarrate();
     const { findAxesImportsOfBirthCell, typeKeyFromResult, typeKeyWithoutBirthCell } = await loadTypeVariety();
     const samples = (await loadReadingAccuracy()).auditSample();
     expect(samples, "점검 표본 수").toHaveLength(1200);
@@ -143,6 +159,7 @@ describe("자기 칸", () => {
     const wrongIndex: string[] = [];
     const wrongDdi: string[] = [];
     const wrongReference: string[] = [];
+    const wrongView: string[] = [];
     const wrongType: string[] = [];
     for (const { id, input } of samples) {
       const args = birthArgs(input);
@@ -150,6 +167,10 @@ describe("자기 칸", () => {
       if (JSON.stringify(first) !== JSON.stringify(second)) unstable.push(id);
       if (first === null) noCell.push(id);
       else if (first.index !== first.dateIndex * 12 + first.ddiBranch || !(first.index >= 0 && first.index < CELL_COUNT)) wrongIndex.push(id);
+
+      const view = birthCellView(input, "ko");
+      const text = first === null ? null : birthCellText(first);
+      if (view === null || text === null || view.index !== first?.index || view.name !== text.name || view.text !== text.text) wrongView.push(id);
 
       const [actual, own] = [ipchunDdiOf(args.birth, args.time)?.branch ?? null, ownDdiBranchOf(args)];
       if (actual !== own) wrongDdi.push(`${id}: ${actual}, 시험 셈 ${own}`);
@@ -165,7 +186,8 @@ describe("자기 칸", () => {
     expect.soft(noCell.length, "칸이 없는 표본 수").toBe(0);
     expect.soft(unstable, "두 번 불러 다른 표본").toEqual([]);
     expect.soft(wrongIndex, "칸 번호가 날짜와 띠에 안 맞는 표본").toEqual([]);
-    expect.soft(wrongDdi.length, `띠가 다른 표본 수. 예: ${wrongDdi[0] ?? "없음"}`).toBe(0);
+    expect.soft(wrongView.length, `화면에 낼 칸이 자기 칸과 다른 표본 수. 예: ${wrongView[0] ?? "없음"}`).toBe(0);
+    expect.soft(wrongDdi.length,`띠가 다른 표본 수. 예: ${wrongDdi[0] ?? "없음"}`).toBe(0);
     expect.soft(wrongType, "결과와 판정의 유형 키가 다른 표본").toEqual([]);
 
     expect(await findAxesImportsOfBirthCell(REPO_ROOT), "도움 함수가 찾은 import").toEqual([]);
