@@ -1,6 +1,6 @@
 {
-  "baseCommit": "09cb05828a2dad0d5b73e1d1fe9a07983954eef2",
-  "sourceCommit": "09cb05828a2dad0d5b73e1d1fe9a07983954eef2",
+  "baseCommit": "e86ad415a007f352530a64fccbd60f1d872b4ce1",
+  "sourceCommit": "e86ad415a007f352530a64fccbd60f1d872b4ce1",
   "referenceTime": "2026-11-17T00:00:00+09:00",
   "nodeVersion": "22.23.4",
   "platform": "darwin",
@@ -87980,8 +87980,6 @@
   "typePageUxKeys": {
     "ko": {
       "발산-순환-속전-확장-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -88026,8 +88024,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "발산-순환-속전-확장-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -88072,8 +88068,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "발산-순환-속전-심화-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -88118,8 +88112,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "발산-순환-속전-심화-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -88164,8 +88156,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "발산-순환-만전-확장-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -88210,8 +88200,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "발산-순환-만전-확장-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -88256,8 +88244,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "발산-순환-만전-심화-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -88302,8 +88288,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "발산-순환-만전-심화-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -88348,8 +88332,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "발산-축적-속전-확장-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -88394,8 +88376,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "발산-축적-속전-확장-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -88440,8 +88420,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "발산-축적-속전-심화-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -88486,8 +88464,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "발산-축적-속전-심화-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -88532,8 +88508,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "발산-축적-만전-확장-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -88578,8 +88552,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "발산-축적-만전-확장-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -88624,8 +88596,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "발산-축적-만전-심화-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -88670,8 +88640,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "발산-축적-만전-심화-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -88716,8 +88684,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "축적-순환-속전-확장-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -88762,8 +88728,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "축적-순환-속전-확장-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -88808,8 +88772,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "축적-순환-속전-심화-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -88854,8 +88816,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "축적-순환-속전-심화-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -88900,8 +88860,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "축적-순환-만전-확장-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -88946,8 +88904,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "축적-순환-만전-확장-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -88992,8 +88948,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "축적-순환-만전-심화-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -89038,8 +88992,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "축적-순환-만전-심화-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -89084,8 +89036,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "축적-축적-속전-확장-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -89130,8 +89080,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "축적-축적-속전-확장-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -89176,8 +89124,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "축적-축적-속전-심화-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -89222,8 +89168,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "축적-축적-속전-심화-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -89268,8 +89212,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "축적-축적-만전-확장-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -89314,8 +89256,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "축적-축적-만전-확장-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -89360,8 +89300,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "축적-축적-만전-심화-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -89406,8 +89344,6 @@
         "ux.type_intro_pages_32.01.hub_link"
       ],
       "축적-축적-만전-심화-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261122.02.type_art",
         "ux.type_intro_pages_32.01.page_title",
@@ -89454,225 +89390,161 @@
     },
     "en": {
       "발산-순환-속전-확장-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "발산-순환-속전-확장-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "발산-순환-속전-심화-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "발산-순환-속전-심화-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "발산-순환-만전-확장-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "발산-순환-만전-확장-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "발산-순환-만전-심화-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "발산-순환-만전-심화-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "발산-축적-속전-확장-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "발산-축적-속전-확장-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "발산-축적-속전-심화-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "발산-축적-속전-심화-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "발산-축적-만전-확장-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "발산-축적-만전-확장-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "발산-축적-만전-심화-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "발산-축적-만전-심화-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "축적-순환-속전-확장-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "축적-순환-속전-확장-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "축적-순환-속전-심화-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "축적-순환-속전-심화-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "축적-순환-만전-확장-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "축적-순환-만전-확장-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "축적-순환-만전-심화-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "축적-순환-만전-심화-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "축적-축적-속전-확장-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "축적-축적-속전-확장-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "축적-축적-속전-심화-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "축적-축적-속전-심화-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "축적-축적-만전-확장-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "축적-축적-만전-확장-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "축적-축적-만전-심화-만기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
       ],
       "축적-축적-만전-심화-조기": [
-        "ux.crossfate_s3_design_md.frame.lang_current",
-        "ux.crossfate_s3_design_md.frame.lang_en",
         "ux.global_launch.06.content",
         "ux.epic_20261116_i2.02.personality_section",
         "ux.epic_20261116_i2.02.wealth_section"
