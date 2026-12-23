@@ -152,7 +152,9 @@ function expectCalmScreen(container: HTMLElement, watch: AdWatch, label: string)
   expect(PRICE_RE.test(text), `${label} 가격 꼴 일치`).toBe(false);
   expect([...ANXIETY_TERMS, ...PUSH_TERMS].filter((term) => text.includes(term)), `${label} 화면 글의 불안·결제 유도 낱말`).toEqual([]);
   const allowed = [DRAW_PATH, BIRTH_KO, resultPathOf(DAY0, 1)];
-  for (const anchor of container.querySelectorAll("a[href]")) {
+  // 머리글·바닥글 같은 공통 틀의 내비게이션은 모든 화면에 같으므로 결과 본문의 링크만 본다.
+  const bodyLinks = [...container.querySelectorAll("a[href]")].filter((link) => link.closest("[data-frame-chrome]") === null);
+  for (const anchor of bodyLinks) {
     expect(allowed, `${label} 링크 ${anchor.getAttribute("href")}`).toContain(pathOf(anchor.getAttribute("href") ?? ""));
   }
   expect(allByKey(container, "ux.open_to_unlock.04.pay_button"), `${label} 결제 화면 Key 개수`).toHaveLength(0);
