@@ -55,6 +55,7 @@ export function seededFixtures(): ReturnType<typeof seedFixtureResults> {
 /**
  * F 머리 단언이다. 하나라도 어긋나면 이 TC 를 세울 수 없다.
  * 나눌 수 있는·없는 대유형은 `SUBTYPE_SPEC[typeKey] === null` 로 가르고 픽스처의 `kind` 와 같은지 본다.
+ * 나눌 수 없는 유형이 표에 하나라도 있으면 그 결과가 1개 이상이어야 하고 표에 없으면 0개여야 한다.
  */
 export async function expectFixtureHead(fixtures: readonly FixtureEntry[]): Promise<void> {
   const { computeAxes, SUBTYPE_SPEC } = await loadAxes();
@@ -63,6 +64,8 @@ export async function expectFixtureHead(fixtures: readonly FixtureEntry[]): Prom
     .filter((fixture) => (SUBTYPE_SPEC[computeAxes(fixture.input).typeKey] === null) !== (fixture.kind === "undivided"))
     .map((fixture) => `${fixture.id}(kind ${fixture.kind})`);
   expect(wrongKinds, "F 머리: SUBTYPE_SPEC 로 가른 갈래와 픽스처 kind 가 다른 입력").toEqual([]);
-  expect(fixtures.filter((fixture) => fixture.kind === "undivided").length, "F 머리: 나눌 수 없는 대유형 결과 수").toBeGreaterThanOrEqual(1);
+  const undividedCount = fixtures.filter((fixture) => fixture.kind === "undivided").length;
+  if (Object.values(SUBTYPE_SPEC).some((spec) => spec === null)) expect(undividedCount, "F 머리: 나눌 수 없는 대유형 결과 수").toBeGreaterThanOrEqual(1);
+  else expect(undividedCount, "F 머리: 표에 나눌 수 없는 유형이 없을 때 나눌 수 없는 대유형 결과 수").toBe(0);
   expect(fixtures.filter((fixture) => fixture.kind !== "undivided").length, "F 머리: 나눌 수 있는 대유형 결과 수").toBeGreaterThanOrEqual(1);
 }
