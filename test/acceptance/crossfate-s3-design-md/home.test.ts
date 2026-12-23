@@ -156,7 +156,10 @@ describe("조각보 첫 화면", () => {
         fetchHtml(now.baseUrl, `/${locale}`),
       ]);
       const targets = linkTargets(current.html);
-      const oldTargets = linkTargets(old.html).filter((target) => !target.includes("/checkout"));
+      // 뽑기 화면 주소는 `/santong` 으로 바꿨다. 옛 링크는 새 주소로 이어져야 한다.
+      const oldTargets = linkTargets(old.html)
+        .filter((target) => !target.includes("/checkout"))
+        .map((target) => (target === "/omikuji" ? "/santong" : target));
       expect(oldTargets.length, `/${locale} 배포 전 링크 수`).toBeGreaterThan(0);
       expect.soft(oldTargets.filter((target) => !targets.includes(target)), `/${locale} 에서 사라진 링크`).toEqual([]);
       const required = [
