@@ -24,4 +24,5 @@ export * from "./audit/judgment-audit";
 export * from "./subtypes/subtype-sentences";
 export * from "./subtypes/type-page-fixes";
 export * from "./newyear/readings";
+export * from "./birth-cell";
 export { copyBook } from "./copy";

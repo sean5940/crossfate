@@ -89,6 +89,11 @@ function ipchunYear(
   return { year: birth >= ipchun ? year : year - 1, timeCheckNeeded: false };
 }
 
+/** 입춘 기준 띠. 셀 수 없으면 null 이다. 지금은 이름과 타입만 있어 늘 null 이다. */
+export function ipchunDdiOf(_birth: SolarDate, _birthTime?: { hour: number; minute: number }): Ddi | null {
+  return null;
+}
+
 /** 출생일로 두 기준의 띠와 보려는 해의 삼재 단계를 낸다. 던지지 않는다. */
 export function computeDdi({ birth, birthTime, targetYear }: DdiInput): DdiResult {
   if (birthTime !== undefined && !isClockTime(birthTime)) return { ok: false, error: "invalid_date" };

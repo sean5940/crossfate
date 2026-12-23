@@ -7,7 +7,9 @@
  */
 
 import { AXES } from "./definitions";
-import { alignedTimingValue, subAxisValuesOf, timingDirectionOf } from "./timing/sign";
+import { alignedTimingValue, subAxisValuesOf } from "./timing/sign";
+import { typeKeyFromSubAxes, type DomainCuts } from "./type-cuts";
+import { TYPE_DOMAIN_CUTS } from "./type-cuts.generated";
 import type { AxisId, AxisVerdict, DomainId } from "./types";
 
 export type SubAxisId = AxisId;
@@ -66,18 +68,9 @@ export function domainAverage(verdicts: readonly AxisVerdict[], domain: DomainId
 }
 
 /**
- * 다섯 영역 평균의 부호로 유형 키를 만든다. 칸 순서는 A-B-C-D-E 이고
- * 평균이 정확히 0 이면 양수 쪽(발산·순환·속전·확장·만기)이다.
+ * 다섯 영역 값을 가르는 값으로 갈라 유형 키를 만든다. 칸 순서는 A-B-C-D-E 다.
+ * 가르는 값을 주지 않으면 생성 파일의 값을 쓴다.
  */
-export function typeKeyOf(verdicts: readonly AxisVerdict[]): TypeKey {
-  const side = (domain: DomainId, positive: string, negative: string) =>
-    domainAverage(verdicts, domain) >= 0 ? positive : negative;
-
-  return [
-    side("A", "발산", "축적"),
-    side("B", "순환", "축적"),
-    side("C", "속전", "만전"),
-    side("D", "확장", "심화"),
-    timingDirectionOf(domainAverage(verdicts, "E")) === "late" ? "만기" : "조기",
-  ].join("-");
+export function typeKeyOf(verdicts: readonly AxisVerdict[], cuts: DomainCuts = TYPE_DOMAIN_CUTS): TypeKey {
+  return typeKeyFromSubAxes(subAxisValuesOf(verdicts), cuts);
 }
