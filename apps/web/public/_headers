@@ -18,3 +18,7 @@
 # 배포하면 하루 안에 새 목록으로 바뀐다.
 /geo/*
   Cache-Control: public,max-age=86400
+
+# 뽑기 화면 산통 모델과 그림. 주소에 해시가 없어서 하루만 둔다.
+/omikuji/santong/*
+  Cache-Control: public,max-age=86400

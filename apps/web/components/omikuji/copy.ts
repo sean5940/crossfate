@@ -39,6 +39,9 @@ export interface OmikujiDrawCopy {
   boxAlt: Readonly<Record<OmikujiBoxState, string>>;
 }
 
+/** 3D 산통을 받는 동안 장면 칸에 보이는 글이다. */
+export const OMIKUJI_BOX_LOADING_KO = "산통을 가져오고 있어요";
+
 /** 산통 대체 텍스트를 가르는 상태다. 기본·응답 기다림·오늘 횟수 소진·뽑기 실패다. */
 export type OmikujiBoxState = "idle" | "waiting" | "exhausted" | "failed";
 
@@ -62,6 +65,7 @@ export function stickFaceLabel(stickNo: number): string {
 export const OMIKUJI_KO_VISIBLE_STRING_KEYS: readonly string[] = [
   "home-omikuji-entry:homeOmikujiEntry.lead",
   "home-omikuji-entry:homeOmikujiEntry.link",
+  "copy:OMIKUJI_BOX_LOADING_KO",
   "copy:stickNumberLabel",
   "copy:stickFaceLabel",
   "copy:formatPastRoundLine",

@@ -121,6 +121,31 @@ describe("상자 슬롯 판과 보이는 것", () => {
     expect(slot.shown(FALLBACK_BOX)).toBe(false);
   });
 
+  it("기다리는 동안에는 산통 그림과 불러오는 중 글을 보이고 장면이 오면 거둔다", async () => {
+    const fake = fakeBoxSceneModule({ fps: 60 });
+    const slot = await mountSlot({ loadScene: fake.load });
+    const loading = () => slot.el(SLOT)?.querySelector("[data-santong-loading]") ?? null;
+
+    expect(slot.renderOf()).toBe("pending");
+    expect(loading()?.querySelector("img")?.getAttribute("src")).toBe("/omikuji/santong/santong-poster.webp");
+    expect(loading()?.querySelector('[role="status"]')?.textContent).toBe("산통을 가져오고 있어요");
+    // 모델은 장면 모듈을 기다리지 않고 함께 받는다.
+    expect(document.head.querySelector('link[rel="preload"][href="/omikuji/santong/santong.glb"]')).not.toBeNull();
+
+    await slot.advance(1000);
+    expect(slot.renderOf()).toBe("webgl");
+    expect(loading()).toBeNull();
+  });
+
+  it("장면을 받지 못하면 불러오는 중 글을 거두고 정지 그림만 남긴다", async () => {
+    const fake = fakeBoxSceneModule({ failLoad: true });
+    const slot = await mountSlot({ loadScene: fake.load });
+    await slot.advance(100);
+
+    expect(slot.shown(FALLBACK_BOX)).toBe(true);
+    expect(slot.el(SLOT)?.querySelector("[data-santong-loading]")).toBeNull();
+  });
+
   it("60fps 장면이면 장면 자리를 보이고 webgl 을 한 번 낸다", async () => {
     const fake = fakeBoxSceneModule({ fps: 60 });
     const slot = await mountSlot({ loadScene: fake.load, strict: true });
