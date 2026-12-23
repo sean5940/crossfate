@@ -15,7 +15,7 @@ import { fakeBoxSceneModule } from "@/test-support/omikuji-box";
 const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn() }));
 const box = vi.hoisted(() => ({ webgl2: true, module: null as ReturnType<typeof import("@/test-support/omikuji-box").fakeBoxSceneModule> | null }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
-vi.mock("../webgl-support", () => ({ canUseWebGL2: () => box.webgl2 }));
+vi.mock("../webgl-support", () => ({ canUseWebGL2: () => box.webgl2, releaseWebGL2Canvas: () => {} }));
 vi.mock("../box-3d/load", () => ({
   loadBoxScene: () => {
     if (box.module === null) throw new Error("장면 대역이 없다");
@@ -364,6 +364,6 @@ describe("뽑기 화면 차례", () => {
     expect(container.querySelector('[data-ux-key="ux.epic_20261220.01.notice"]')?.textContent).toBe(OMIKUJI_DRAW_COPY_KO.entertainmentNote);
     const gauge = container.querySelector(`[data-ux-key="${uxKeyE20261119I2("01", "gauge")}"]`);
     expect(gauge?.getAttribute("role")).toBe("progressbar");
-    expect(gauge?.className).toContain("h-2");
+    expect(gauge?.className).toContain("h-3");
   });
 });

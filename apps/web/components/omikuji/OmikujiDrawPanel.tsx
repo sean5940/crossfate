@@ -21,11 +21,13 @@
  */
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useReducer, useRef, useState, type CSSProperties, type JSX } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState, type CSSProperties, type JSX, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 
-import { card } from "../ui";
-import { CALM_OUTLINE, CALM_PRIMARY, CALM_REMAINING_ROW, CALM_WRAP } from "./calm";
+import { KR_BODY, KR_BRAND, KR_CAPTION, KR_LABEL, KR_PRIMARY_BUTTON, KrIcon } from "@/components/newyear/kr-ui";
+import { Button } from "@/components/ui/Button";
+import { Patch, PatchGrid } from "@/components/ui/Patch";
+
 import { OMIKUJI_DRAW_COPY_KO, stickNumberLabel, type OmikujiBoxState, type OmikujiDrawCopy } from "./copy";
 import { postDraw, rememberFreshDraw } from "./draw-client";
 import { STAGE_MOTION, drawStageReducer, initialDrawStage, pullDurationMs, resultEffectsDue, shakeEndDelayMs, type DrawStageState } from "./draw-stage";
@@ -38,7 +40,7 @@ import {
   type DrawPageState,
   type DrawPhase,
 } from "./draw-state";
-import { motionSupport, requestMotionPermission, type MotionSample } from "./gauge";
+import { hasMotionEvent, motionSupport, requestMotionPermission, type MotionSample } from "./gauge";
 import { rememberFreshUnfold } from "./paper-unfold";
 import { OmikujiBucketSlot, type BucketSlotHandle } from "./OmikujiBucketSlot";
 import { TILT_MOTION, confirmShakeAngleDeg, createTiltHistory, liveTiltDeg, restDue, shakeMagnitude, shakeStrength } from "./shake-tilt";
@@ -53,6 +55,7 @@ import {
   type SoundPlayer,
 } from "./sound";
 import { SYNC_MARKS, scheduleSyncedCues } from "./sound-sync";
+import { SceneFrame } from "./SceneFrame";
 import { SoundToggle } from "./SoundToggle";
 import { useHoldPress, type HoldPressHandlers } from "./use-hold-press";
 import { usePrefersReducedMotion } from "./use-reduced-motion";
@@ -70,6 +73,8 @@ export interface OmikujiDrawPanelProps {
   storage?: Storage | null;
   /** 주지 않으면 `window.navigator` 다. */
   nav?: Navigator;
+  /** 장면 위에 놓을 화면 제목이다. 서버 페이지가 `h1` 을 넘긴다. */
+  children?: ReactNode;
 }
 
 const UX = "ux.omikuji_draw.01.";
@@ -91,8 +96,11 @@ const HOLD_SWING_PERIOD_MS = STAGE_MOTION.SHAKE_PERIOD_MS;
 /** 판이 사라진 뒤 AudioContext 를 닫기까지 기다리는 ms 다. 결과로 옮길 때 울리던 열림 소리(0.5초)가 끝나게 둔다. */
 export const AUDIO_CLOSE_DELAY_MS = 1000;
 
-/** 주 버튼 셋(흔들기 시작·다시 시도·오늘 마지막 결과 다시 보기)이 함께 쓰는 꼴이다. */
-const primaryControl = [CALM_PRIMARY, CALM_WRAP].join(" ");
+/** 장면 아래와 조절 조각에 놓는 보조 글이다. */
+const mutedNote = `${KR_LABEL} text-(--kr-text-muted)`;
+
+/** 경고 한 줄이다. 어두운 판에서는 글을 밝게 두고 테두리로 가른다. */
+const alertNote = `${KR_LABEL} flex gap-2 border-[1.5px] border-(--kr-somok) p-3 text-(--kr-somok) dark:border-(--kr-hongwha) dark:text-(--kr-mosi)`;
 
 /** 주입한 저장소가 없으면 브라우저 저장소를 쓴다. 사생활 모드처럼 접근이 막힌 브라우저면 null 이다. */
 function soundStorage(storage: Storage | null | undefined): Storage | null {
@@ -103,12 +111,6 @@ function soundStorage(storage: Storage | null | undefined): Storage | null {
     return null;
   }
 }
-
-/** 느낌표 원과 끊긴 연결 꼴이다. 장식이라 읽지 않는다. */
-const ICON_PATHS = {
-  alert: "M8 1.5a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13M8 4.75v3.5M8 11.25h.01",
-  offline: "M2 2l12 12M8 13h.01M5.5 10.5a3.5 3.5 0 0 1 4-.7M2.5 7.5a8 8 0 0 1 3-1.8M13.5 7.5a8 8 0 0 0-3.7-2",
-};
 
 /** 번호를 보인 순간 표지를 남긴다. 표지는 관측용이라 실패해도 흐름은 그대로 간다. */
 function markNumberShown(): void {
@@ -140,16 +142,8 @@ const BOX_STATE: Readonly<Record<DrawPhase, OmikujiBoxState>> = {
   exhausted: "exhausted",
 };
 
-function NoticeIcon({ kind }: { kind: keyof typeof ICON_PATHS }): JSX.Element {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className="mt-1 h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d={ICON_PATHS[kind]} strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
-  const { copy, endpoint, sound, storage, nav } = props;
+  const { copy, endpoint, sound, storage, nav, children } = props;
   const router = useRouter();
   const [state, dispatch] = useReducer(panelReducer, undefined, () => initialDrawPageState(props.remaining, props.lastResultPath));
   // 응답을 기다리는 요청이 있으면 다시 그려져도 두 번 보내지 않는다(개발 모드의 효과 두 번 실행 포함).
@@ -441,6 +435,11 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
   // iOS 는 누름 처리 안에서 부른 권한 요청만 받으므로 처리기 첫 문장에서 부른다.
   const startShaking = () => {
     unlockIfOn();
+    // 마우스로 보는 화면은 흔들 수 없다. 권한을 묻지 않고 바로 「꾹 눌러서 뽑기」 로 안내한다.
+    if (state.sensor === "unavailable") {
+      dispatch({ event: { type: "permission", result: "denied" } });
+      return;
+    }
     void requestMotionPermission(window).then((result) => dispatch({ event: { type: "permission", result } }));
   };
 
@@ -459,139 +458,168 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
   const { phase, sensor } = state;
   const gauge = gaugeValue(state);
   const failed = phase === "error" || phase === "offline";
-  const canShake = sensor === "available" && phase === "idle";
+  // 답을 받는 동안에도 「흔들기 시작」 자리를 지킨다. 버튼이 사라지면 아래 조각이 밀려 올라온다.
+  // 마우스로 보는 화면에도 버튼을 둔다(화면 명세 4.2). 판정 전(unknown)에는 window 를 읽지 않아 서버와 같은 글을 낸다.
+  const offersShake = sensor === "available" || (sensor === "unavailable" && hasMotionEvent(window));
+  const canShake = offersShake && (phase === "idle" || phase === "loading");
   // 움직임 줄이기에서는 채움을 25 단위로 끊어 보인다. 서버와 브라우저가 같은 글을 내도록 자릿수를 고정한다.
   const gaugeStyle = { "--gauge": (gauge / 100).toFixed(2), "--gauge-step": (Math.floor(gauge / 25) / 4).toFixed(2) } as CSSProperties;
 
   return (
-    <section aria-busy={phase === "loading"} className={`${card} flex flex-col gap-4 p-5`}>
-      <div className={CALM_REMAINING_ROW}>
-        <p data-ux-key={uxKeyE20261119I2("01", "remaining")} className={`${CALM_WRAP} text-base font-bold`}>
-          {copy.remaining(state.remaining as 0 | 1 | 2 | 3)}
-        </p>
-        {phase !== "exhausted" && <SoundToggle label={copy.soundToggle} on={soundOn} onChange={onSoundChange} />}
-      </div>
-
-      {/* 통의 기울임이 좁은 폭에서 가로 스크롤을 만들지 않게 묶음 바깥에서 자른다(ADR-0050 2.4). */}
-      <div className="overflow-x-clip">
-        <OmikujiBucketSlot
-          ref={slotRef}
-          stage={drawStage.stage}
-          motion={reducedMotion ? "reduced" : "full"}
-          shakeAngleDeg={shakeAngleDeg}
-          boxState={BOX_STATE[phase]}
-        />
-      </div>
-
-      {stickNo !== null && (
-        <p data-ux-key="ux.epic_20261220.01.stick_number" role="status" className="text-center text-2xl font-bold tabular-nums">
-          {stickNumberLabel(stickNo)}
-        </p>
-      )}
-
-      {phase === "exhausted" ? (
-        <>
-          <p data-ux-key={uxKeyE20261119I2("01", "sold_out_message")} role="status" className={`${CALM_WRAP} text-base leading-relaxed`}>
-            {copy.exhausted}
+    <section
+      aria-busy={phase === "loading"}
+      className="grid grid-cols-[minmax(0,1fr)] gap-4 min-[1100px]:grid-cols-[minmax(0,560fr)_minmax(0,336fr)] min-[1100px]:items-start min-[1100px]:gap-6"
+    >
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
+        {children}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p data-ux-key={uxKeyE20261119I2("01", "remaining")} className={`${KR_LABEL} bg-(--kr-piece-2) px-3 py-2`}>
+            {copy.remaining(state.remaining as 0 | 1 | 2 | 3)}
           </p>
-          {state.lastResultPath !== null && (
-            <a data-ux-key={uxKeyE20261119I2("01", "last_result_link")} ref={lastLinkRef} href={state.lastResultPath} className={primaryControl}>
-              {copy.lastResultLink}
-            </a>
+          {phase !== "exhausted" && <SoundToggle label={copy.soundToggle} on={soundOn} onChange={onSoundChange} />}
+        </div>
+
+        <SceneFrame>
+          {() => (
+            <OmikujiBucketSlot
+              ref={slotRef}
+              stage={drawStage.stage}
+              motion={reducedMotion ? "reduced" : "full"}
+              shakeAngleDeg={shakeAngleDeg}
+              boxState={BOX_STATE[phase]}
+            />
           )}
-        </>
-      ) : (
-        <>
-          <p data-ux-key={`${UX}wish_hint`} className={`${CALM_WRAP} text-sm leading-relaxed text-[var(--color-muted)]`}>
-            {copy.wishHint}
-          </p>
+        </SceneFrame>
 
-          <div
-            data-ux-key={uxKeyE20261119I2("01", "gauge")}
-            role="progressbar"
-            aria-label={copy.gaugeLabel}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={gauge}
-            style={gaugeStyle}
-            className="h-2 w-full overflow-hidden rounded-sm bg-[var(--color-line)]"
+        {stickNo !== null && (
+          <p
+            data-ux-key="ux.epic_20261220.01.stick_number"
+            role="status"
+            className={`${KR_BRAND} justify-self-center border-[1.5px] border-(--kr-jjok) px-4 py-1 tabular-nums dark:border-(--kr-jagae)`}
           >
-            <div className="h-full w-full origin-left scale-x-[var(--gauge)] bg-[var(--color-text)] transition-transform duration-100 motion-reduce:scale-x-[var(--gauge-step)] motion-reduce:transition-none" />
-          </div>
+            {stickNumberLabel(stickNo)}
+          </p>
+        )}
+      </div>
 
-          {phase === "shaking" && (
-            <p data-ux-key={`${UX}shake_prompt`} aria-live="polite" className={`${CALM_WRAP} text-base font-semibold`}>
-              {copy.shakePrompt}
-            </p>
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
+        <PatchGrid columns={1}>
+          <Patch tone="kr-saemosi">
+            <div className="grid gap-4">
+              {phase === "exhausted" ? (
+                <>
+                  <p data-ux-key={uxKeyE20261119I2("01", "sold_out_message")} role="status" className={KR_BODY}>
+                    {copy.exhausted}
+                  </p>
+                  {state.lastResultPath !== null && (
+                    <a data-ux-key={uxKeyE20261119I2("01", "last_result_link")} ref={lastLinkRef} href={state.lastResultPath} className={KR_PRIMARY_BUTTON}>
+                      {copy.lastResultLink}
+                    </a>
+                  )}
+                </>
+              ) : (
+                <>
+                  <p data-ux-key={`${UX}wish_hint`} className={KR_BODY}>
+                    {copy.wishHint}
+                  </p>
+
+                  <div className="grid gap-2">
+                    <p aria-hidden="true" className={`${KR_CAPTION} font-bold text-(--kr-text-muted)`}>
+                      {copy.gaugeLabel}
+                    </p>
+                    <div
+                      data-ux-key={uxKeyE20261119I2("01", "gauge")}
+                      role="progressbar"
+                      aria-label={copy.gaugeLabel}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={gauge}
+                      style={gaugeStyle}
+                      className="h-3 w-full overflow-hidden border border-(--kr-seam-line) bg-(--kr-skeleton) dark:bg-(--kr-ink-muted)"
+                    >
+                      {/* 화면 명세의 게이지 Key 자리다. 값은 바깥 요소가 이미 읽어 주므로 도움 기술에는 숨긴다. */}
+                      <div data-ux-key={`${UX}gauge`} aria-hidden="true" role="progressbar" aria-valuenow={gauge} className="h-full w-full">
+                        <div className="h-full w-full origin-left scale-x-[var(--gauge)] bg-(--kr-hongwha) transition-transform duration-100 motion-reduce:scale-x-[var(--gauge-step)] motion-reduce:transition-none" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {phase === "shaking" && (
+                    <p data-ux-key={`${UX}shake_prompt`} aria-live="polite" className={`${KR_BODY} font-bold`}>
+                      {copy.shakePrompt}
+                    </p>
+                  )}
+
+                  {phase === "loading" && (
+                    <p data-ux-key={uxKeyE20261119I2("01", "waiting_message")} role="status" className={KR_BODY}>
+                      {copy.waiting}
+                    </p>
+                  )}
+
+                  {canShake && (
+                    <div className="grid gap-2">
+                      <Button uxKey={uxKeyE20261119I2("01", "shake_start")} disabled={phase === "loading"} onClick={startShaking}>
+                        {copy.shakeStart}
+                      </Button>
+                      <p data-ux-key={`${UX}permission_note`} className={mutedNote}>
+                        {copy.permissionNote}
+                      </p>
+                    </div>
+                  )}
+
+                  {sensor === "denied" && (
+                    <p data-ux-key={`${UX}denied_notice`} role="status" className={alertNote}>
+                      <KrIcon name="warning" size={20} className="shrink-0" />
+                      <span className="min-w-0">{copy.deniedNotice}</span>
+                    </p>
+                  )}
+
+                  {failed && (
+                    <>
+                      <p data-ux-key={uxKeyE20261119I2("01", "fail_message")} role="alert" className={alertNote}>
+                        <KrIcon name={phase === "offline" ? "offline" : "warning"} size={20} className="shrink-0" />
+                        <span className="min-w-0">{phase === "offline" ? copy.failOffline : copy.failServer}</span>
+                      </p>
+                      <Button uxKey={uxKeyE20261119I2("01", "retry_button")} onClick={() => dispatch({ event: { type: "retry" } })}>
+                        {copy.retry}
+                      </Button>
+                    </>
+                  )}
+                </>
+              )}
+            </div>
+          </Patch>
+
+          {phase !== "exhausted" && !failed && (
+            <Patch tone="kr-yeonjjok">
+              <div className="grid gap-3">
+                <p data-ux-key={`${UX}alt_hint`} className={KR_LABEL}>
+                  {copy.altHint}
+                </p>
+                <Button
+                  variant="secondary"
+                  uxKey={uxKeyE20261119I2("01", "hold_draw")}
+                  disabled={phase === "loading"}
+                  {...holdWithSound}
+                  className={holdGuard}
+                >
+                  {copy.holdButton}
+                </Button>
+              </div>
+            </Patch>
           )}
+        </PatchGrid>
 
-          {canShake && (
-            <>
-              <button data-ux-key={uxKeyE20261119I2("01", "shake_start")} type="button" onClick={startShaking} className={primaryControl}>
-                {copy.shakeStart}
-              </button>
-              <p data-ux-key={`${UX}permission_note`} className={`${CALM_WRAP} text-sm leading-relaxed text-[var(--color-muted)]`}>
-                {copy.permissionNote}
-              </p>
-            </>
-          )}
-
-          {sensor === "denied" && (
-            <p data-ux-key={`${UX}denied_notice`} role="status" className={`${CALM_WRAP} flex gap-2 rounded-xl bg-[var(--color-ink-soft)] p-3 text-sm font-bold leading-relaxed`}>
-              <NoticeIcon kind="alert" />
-              {copy.deniedNotice}
-            </p>
-          )}
-
-          {phase === "loading" && (
-            <p data-ux-key={uxKeyE20261119I2("01", "waiting_message")} role="status" className={`${CALM_WRAP} flex items-center gap-3 text-base`}>
-              <span aria-hidden="true" className="flex gap-1">
-                {[0, 200, 400].map((delay) => (
-                  <span key={delay} style={{ animationDelay: `${delay}ms` }} className="h-2 w-2 rounded-sm bg-[var(--color-text)] motion-safe:animate-pulse" />
-                ))}
-              </span>
-              {copy.waiting}
-            </p>
-          )}
-
-          {failed ? (
-            <>
-              <p data-ux-key={uxKeyE20261119I2("01", "fail_message")} role="alert" className={`${CALM_WRAP} flex gap-2 rounded-xl bg-[var(--color-ink-soft)] p-3 text-sm font-bold leading-relaxed`}>
-                <span className="text-[var(--color-split)]">
-                  <NoticeIcon kind={phase === "offline" ? "offline" : "alert"} />
-                </span>
-                {phase === "offline" ? copy.failOffline : copy.failServer}
-              </p>
-              <button data-ux-key={uxKeyE20261119I2("01", "retry_button")} type="button" onClick={() => dispatch({ event: { type: "retry" } })} className={primaryControl}>
-                {copy.retry}
-              </button>
-            </>
-          ) : (
-            <>
-              <p data-ux-key={`${UX}alt_hint`} className={`${CALM_WRAP} text-sm leading-relaxed text-[var(--color-muted)]`}>
-                {copy.altHint}
-              </p>
-              <button
-                data-ux-key={uxKeyE20261119I2("01", "hold_draw")}
-                type="button"
-                disabled={phase === "loading"}
-                {...holdWithSound}
-                className={`${CALM_OUTLINE} w-full ${CALM_WRAP} ${holdGuard}`}
-              >
-                {copy.holdButton}
-              </button>
-            </>
-          )}
-
-          <p data-ux-key="ux.omikuji_shake_sound_haptics.01.feedback_note" className={`${CALM_WRAP} text-sm leading-relaxed text-[var(--color-muted)]`}>
+        {phase !== "exhausted" && (
+          <p data-ux-key="ux.omikuji_shake_sound_haptics.01.feedback_note" className={mutedNote}>
             {copy.soundNote}
           </p>
-        </>
-      )}
-
-      <p data-ux-key="ux.epic_20261220.01.notice" className={`${CALM_WRAP} text-xs leading-relaxed text-[var(--color-muted)]`}>
-        {copy.entertainmentNote}
-      </p>
+        )}
+        <p className={KR_BODY}>{copy.lead}</p>
+        <p data-ux-key="ux.epic_20261220.01.notice" className={`${KR_CAPTION} text-(--kr-text-muted)`}>
+          {copy.entertainmentNote}
+        </p>
+      </div>
     </section>
   );
 }
