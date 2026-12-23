@@ -29,6 +29,7 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 import { SANTONG_SCENE, stickGlyphText } from "../santong-scene";
+import { SCENE_CONTEXT_ATTRIBUTES, takeWebGL2Canvas } from "../webgl-support";
 import { STICK_COUNT } from "./proto-constants";
 import {
   STICK_HALF,
@@ -128,11 +129,11 @@ export async function createBoxScene(host: HTMLElement, opts: BoxSceneOptions): 
   // GLB 의 글자 메시는 쓰지 않는다. 번호는 캔버스 텍스처로 쓴다.
   gltf.scene.getObjectByName(SANTONG_SCENE.glyphNode)?.removeFromParent();
 
-  const canvas = document.createElement("canvas");
+  const canvas = takeWebGL2Canvas() ?? document.createElement("canvas");
   canvas.style.display = "block";
   canvas.style.width = "100%";
   canvas.style.height = "100%";
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: "low-power" });
+  const renderer = new WebGLRenderer({ canvas, ...SCENE_CONTEXT_ATTRIBUTES });
   renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio || 1, 1), MAX_PIXEL_RATIO));
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = SRGBColorSpace;

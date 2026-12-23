@@ -86,7 +86,7 @@ export function escapedSticks(state: OmikujiSimState): number {
   return state.sticks.filter((stick) => stickPlace(stick, state.box) === "escaped").length;
 }
 
-/** seed 하나로 0 이상 1 미만 난수를 잇는 mulberry32 다. */
+/** seed 하나로 0 이상 1 미만 난수를 잇는다. 브라우저 없이 도는 뽑기 검사만 쓴다. */
 function seededRandom(seed: number): () => number {
   let state = seed >>> 0;
   return () => {

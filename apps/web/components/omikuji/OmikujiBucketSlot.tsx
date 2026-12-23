@@ -1,11 +1,11 @@
 "use client";
 
 /**
- * 상자 칸 슬롯이다 (ADR-0069 2.1·6절). 판이 webgl 이면 육각 상자 3D 장면을, 아니면 SVG 상자(`PullBucket`)를 보인다.
+ * 산통 칸 슬롯이다 (ADR-0069 2.1·6절, ADR-0078). 판이 webgl 이면 산통 3D 장면을, 아니면 정지 그림(`PullBucket`)을 보인다.
  *
  * 흐름: 마운트 뒤 받을 수 있는지(움직임 줄이기 → 온라인 → WebGL2 차례)를 본다. 못 받으면 장면을 부르지 않고 svg_only 로 정한다.
  * 받을 수 있으면 장면 모듈을 늦게 받아 장면 자리(숨긴 채 DOM 에 둔다)에 붙인다. 프레임 시각과 주기 tick 을 `renderStep` 에 넣고
- * 시간 한도·프레임 하한·실패를 모두 그 함수가 정한다. 물러서면 장면을 버리고 SVG 상자로 바꾼다.
+ * 시간 한도·프레임 하한·실패를 모두 그 함수가 정한다. 물러서면 장면을 버리고 정지 그림으로 바꾼다.
  * 판이 정해질 때 `omikuji_render` 를 한 번 내고 물러설 때는 `omikuji_fallback` 도 함께 낸다.
  *
  * 물러선 까닭은 화면·저장소·지표 어디에도 내보내지 않는다(개발 모드 콘솔에만 남긴다).
@@ -32,7 +32,7 @@ import {
   type RenderState,
   type SlotRender,
 } from "./render-variant";
-import { canUseWebGL2 } from "./webgl-support";
+import { canUseWebGL2, releaseWebGL2Canvas } from "./webgl-support";
 
 const SLOT_KEY = "ux.three_js_bucket.01.bucket_slot";
 const BOX_SCENE_KEY = "ux.epic_20261220.01.box_scene";
@@ -108,6 +108,7 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
     const scene = sceneRef.current;
     sceneRef.current = null;
     scene?.dispose();
+    releaseWebGL2Canvas();
   }, [stopTicking]);
 
   /** 판 한 걸음을 밟고 판이 정해지면 이벤트를 낸다. */
@@ -227,17 +228,17 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
   );
 
   // 상자 판은 SVG 단계 기계를 돌리지 않아 단계가 idle 에 머문다. webgl 인데 단계가 움직였다면
-  // 뒤집기를 못 하고(번호 없는 응답 등) SVG 단계로 이어 간 것이라 화면만 SVG 상자로 바꾼다. 판과 지표는 그대로다.
+  // 뒤집기를 못 하고(번호 없는 응답 등) SVG 단계로 이어 간 것이라 화면만 정지 그림으로 바꾼다. 판과 지표는 그대로다.
   const svgStages = render === "webgl" && stage !== "idle";
   const webgl = render === "webgl" && !svgStages;
   const svg = render === "fallback" || render === "svg_only" || svgStages;
-  // 장면 자리와 SVG 상자는 판을 정하기 전부터 숨긴 채 둔다. 모듈이 먼저 와도 붙일 자리가 있게 한다.
-  // SVG 상자는 판이 fallback·svg_only 로 정해졌거나 위처럼 SVG 단계로 이어 갈 때만 보인다. 기다리는 동안에는 빈 칸이다.
-  // 높이는 폭 390 에서 300px, 넓은 화면에서 420px 이다.
+  // 장면 자리와 정지 그림은 판을 정하기 전부터 숨긴 채 둔다. 모듈이 먼저 와도 붙일 자리가 있게 한다.
+  // 정지 그림은 판이 fallback·svg_only 로 정해졌거나 위처럼 SVG 단계로 이어 갈 때만 보인다. 기다리는 동안에는 빈 칸이다.
+  // 폭은 감싼 칸(SceneFrame)이 정하고 높이는 좁은 화면 330px, 넓은 화면 476px 이다. 바탕도 칸이 칠한다.
   return (
-    <div data-ux-key={SLOT_KEY} data-render={render} className="relative mx-auto h-[300px] w-full overflow-hidden rounded-2xl bg-ink-soft lg:h-[420px]">
+    <div data-ux-key={SLOT_KEY} data-render={render} className="relative mx-auto h-[330px] w-full max-w-73.5 overflow-hidden min-[1100px]:h-[476px] min-[1100px]:max-w-116">
       <div ref={hostRef} data-ux-key={BOX_SCENE_KEY} role="img" aria-label={OMIKUJI_DRAW_COPY_KO.boxAlt[boxState]} hidden={!webgl} className="absolute inset-0" />
-      <div hidden={!svg} className="absolute inset-0 p-6">
+      <div hidden={!svg} className="absolute inset-0 px-2 py-4">
         <PullBucket ref={svgRef} stage={stage} motion={motion} shakeAngleDeg={shakeAngleDeg} boxState={boxState} />
       </div>
     </div>
