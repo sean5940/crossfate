@@ -54,7 +54,7 @@ const oldView = {
   isPast: false,
 } as unknown as OmikujiResultView;
 
-const links = { shareUrl: "https://crossfate.example/omikuji/s/abc", sajuHref: "/birth", redrawHref: "/omikuji" };
+const links = { shareUrl: "https://crossfate.example/santong/s/abc", sajuHref: "/birth", redrawHref: "/santong" };
 
 /** 캔버스와 글꼴 대역이다. 글꼴 받기가 끝난 때와 시조 줄을 찍은 글꼴을 차례로 적는다. */
 function stubCanvas(): string[] {

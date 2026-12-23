@@ -87,7 +87,7 @@ async function seedSlip(token: string, daysAgo: number, grade: SlipGrade, stickN
 }
 
 function resultUrl(kstDay: string, drawIndex = 1): string {
-  return `${web.baseUrl}/omikuji/result/${kstDay}/${drawIndex}`;
+  return `${web.baseUrl}/santong/result/${kstDay}/${drawIndex}`;
 }
 
 async function openResult(tab: Tab, kstDay: string): Promise<void> {

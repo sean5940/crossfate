@@ -4,7 +4,8 @@
  * 산통 칸 슬롯이다 (ADR-0069 2.1·6절, ADR-0078). 판이 webgl 이면 산통 3D 장면을, 아니면 정지 그림(`PullBucket`)을 보인다.
  *
  * 흐름: 마운트 뒤 받을 수 있는지(움직임 줄이기 → 온라인 → WebGL2 차례)를 본다. 못 받으면 장면을 부르지 않고 fallback 으로 정한다.
- * 받을 수 있으면 장면 모듈을 늦게 받아 장면 자리(숨긴 채 DOM 에 둔다)에 붙인다. 프레임 시각과 주기 tick 을 `renderStep` 에 넣고
+ * 받을 수 있으면 장면 모듈을 늦게 받아 장면 자리(숨긴 채 DOM 에 둔다)에 붙인다. 받기는 `startSceneEarly` 가 먼저 시작해 둔다.
+ * 프레임 시각과 주기 tick 을 `renderStep` 에 넣고
  * 시간 한도·프레임 하한·실패를 모두 그 함수가 정한다. 물러서면 장면을 버리고 정지 그림으로 바꾼다.
  * 판이 정해질 때 `omikuji_render` 를 한 번 내고 물러설 때는 `omikuji_fallback` 도 함께 낸다.
  *
@@ -13,11 +14,11 @@
  */
 
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
-import { preload } from "react-dom";
 
 import { OMIKUJI_SANTONG_GLB_URL } from "@/content/omikuji/box-asset";
 import { trackEvent } from "@/lib/analytics/client";
 
+import { preloadSantongModel, startSceneEarly } from "./box-3d/early";
 import { loadBoxScene } from "./box-3d/load";
 import type { BoxFlipTimeline, BoxScene, BoxSceneModule } from "./box-3d/scene";
 import { OMIKUJI_BOX_LOADING_KO, OMIKUJI_DRAW_COPY_KO, type OmikujiBoxState } from "./copy";
@@ -41,6 +42,8 @@ const POSTER_IMAGE = "/omikuji/santong/santong-poster.webp";
 const BOX_SCENE_KEY = "ux.epic_20261220.01.box_scene";
 /** 프레임이 오지 않아도 시간 한도를 보려고 tick 을 넣는 간격이다. */
 const TICK_MS = 250;
+
+startSceneEarly();
 
 export interface BucketSlotHandle {
   /** SVG 상자 안 Key 요소(ADR-0056 의 인라인 transform 대상)다. */
@@ -148,7 +151,7 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
 
     const ended = (): boolean => stopped.current || stateRef.current.render === "fallback" || stateRef.current.render === "svg_only";
     // 모델은 장면 모듈을 기다리지 않고 함께 받는다. 받을 수 있는 기기에서만 부른다.
-    preload(OMIKUJI_SANTONG_GLB_URL, { as: "fetch", crossOrigin: "anonymous" });
+    preloadSantongModel();
     let loading: Promise<BoxSceneModule>;
     try {
       loading = (p.loadScene ?? loadBoxScene)();

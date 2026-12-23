@@ -39,12 +39,12 @@ afterEach(() => {
 });
 
 function renderLink() {
-  const view = render(<HomeOmikujiEntryLink href="/omikuji">흔들어 오늘의 운세 뽑기</HomeOmikujiEntryLink>);
+  const view = render(<HomeOmikujiEntryLink href="/santong">흔들어 오늘의 운세 뽑기</HomeOmikujiEntryLink>);
   return view.getByRole("link");
 }
 
 describe("HomeOmikujiEntryLink", () => {
-  it("보통 누름은 omikuji_entry_click 을 placement=home 으로 한 번 보내고 /omikuji 로 이동한다", async () => {
+  it("보통 누름은 omikuji_entry_click 을 placement=home 으로 한 번 보내고 /santong 로 이동한다", async () => {
     const link = renderLink();
     expect(fireEvent.click(link), "보통 누름은 기본 동작을 막는다").toBe(false);
     expect(fireEvent.click(link), "두 번째 누름도 기본 동작을 막는다").toBe(false);
@@ -53,7 +53,7 @@ describe("HomeOmikujiEntryLink", () => {
     expect(clicks).toHaveLength(1);
     expect(clicks[0]?.params?.placement).toBe("home");
     expect(probe.calls.filter((call) => call.name === "home_card_click")).toHaveLength(0);
-    expect(assigned).toEqual(["/omikuji"]);
+    expect(assigned).toEqual(["/santong"]);
   });
 
   it("뒤로 가기로 페이지가 되살아나면(pageshow) 다시 누를 수 있다", async () => {
@@ -64,7 +64,7 @@ describe("HomeOmikujiEntryLink", () => {
     fireEvent.click(link);
     await new Promise((resolve) => setTimeout(resolve, 5));
     expect(probe.calls.filter((call) => call.name === "omikuji_entry_click")).toHaveLength(2);
-    expect(assigned).toEqual(["/omikuji", "/omikuji"]);
+    expect(assigned).toEqual(["/santong", "/santong"]);
   });
 
   it.each([

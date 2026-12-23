@@ -167,7 +167,7 @@ export interface ResultTarget {
  */
 export async function renderResult(world: OmikujiTestWorld, token: string | null, target: ResultTarget, consent?: "denied"): Promise<RenderResult> {
   const { render } = await import("@testing-library/react");
-  const page = await import("@/app/[locale]/omikuji/result/[day]/[n]/page");
+  const page = await import("@/app/[locale]/santong/result/[day]/[n]/page");
   const outcome = await outcomeOf(() => page.resolveOmikujiResultPage({ day: target.day, n: String(target.n) }, pd(world, token)));
   expect(outcome.kind, `결과 화면 진입점(${target.day} ${target.n}) 호출 결과`).toBe("value");
   const resolved = outcome.kind === "value" ? outcome.value : null;
@@ -178,8 +178,8 @@ export async function renderResult(world: OmikujiTestWorld, token: string | null
   return renderWithConsent(element, { locale: "ko", initialConsent: consent });
 }
 
-/** `router.replace` 로 받은 결과 주소(`/omikuji/result/<날짜>/<회차>`)를 날짜와 회차로 나눈다. 꼴이 다르면 null 이다. */
+/** `router.replace` 로 받은 결과 주소(`/santong/result/<날짜>/<회차>`)를 날짜와 회차로 나눈다. 꼴이 다르면 null 이다. */
 export function resultTargetOf(href: string | undefined): ResultTarget | null {
-  const match = /^\/omikuji\/result\/(\d{4}-\d{2}-\d{2})\/([1-3])$/.exec(pathOf(href ?? ""));
+  const match = /^\/santong\/result\/(\d{4}-\d{2}-\d{2})\/([1-3])$/.exec(pathOf(href ?? ""));
   return match === null ? null : { day: match[1] as string, n: Number(match[2]) };
 }

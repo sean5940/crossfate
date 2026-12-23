@@ -14,7 +14,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { renderOmikujiSharedPage } from "@/app/[locale]/omikuji/s/[shareId]/page";
+import { renderOmikujiSharedPage } from "@/app/[locale]/santong/s/[shareId]/page";
 import { OMIKUJI_VERSES_KO } from "@/content/omikuji/verses.ko";
 import { SHARE_ID_MAX_ATTEMPTS, ShareIdConflictError } from "@/server/omikuji/draw-store";
 import { OMIKUJI_VISITS } from "@/server/omikuji/grades";
@@ -43,7 +43,7 @@ vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useRouter: () => ({ push: () => undefined, replace: () => undefined, refresh: () => undefined, prefetch: () => undefined }),
   useSearchParams: () => new URLSearchParams(),
-  usePathname: () => "/omikuji",
+  usePathname: () => "/santong",
 }));
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
@@ -183,10 +183,10 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i3-008 공유 ID (%s)", (db: DbKind) =>
 
     const url = new URL(u);
     expect(url.origin, "(5) 공유 주소 origin").toBe(PROD_ORIGIN);
-    expect(url.pathname, "(5) 공유 주소 경로").toBe(`/omikuji/s/${id1}`);
+    expect(url.pathname, "(5) 공유 주소 경로").toBe(`/santong/s/${id1}`);
     expect(url.search, "(5) 공유 주소 검색어").toBe(`?${SHARE_QUERY}`);
     for (const needle of leaks(r1)) expect(u.includes(needle), `(5) 공유 주소에 ${needle} 이 새지 않는다`).toBe(false);
-    expect(omikujiSharePath(id1), "(5) omikujiSharePath").toBe(`/omikuji/s/${id1}`);
+    expect(omikujiSharePath(id1), "(5) omikujiSharePath").toBe(`/santong/s/${id1}`);
     expect(displayShareUrl(u), "(5) displayShareUrl").toBe(u.replace("https://", ""));
 
     // (6) 공유 주소가 가리키는 공유 페이지는 오류 없이 그 뽑기의 단계 이름과 초장을 그린다

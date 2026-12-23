@@ -12,11 +12,11 @@ const ISSUED = {
   kstDay: "2026-12-01",
   drawIndex: 1,
   remaining: 2,
-  resultPath: "/omikuji/result/2026-12-01/1",
+  resultPath: "/santong/result/2026-12-01/1",
   replay: false,
   visit: "first",
 };
-const EXHAUSTED = { status: "exhausted", kstDay: "2026-12-01", remaining: 0, lastResultPath: "/omikuji/result/2026-12-01/3" };
+const EXHAUSTED = { status: "exhausted", kstDay: "2026-12-01", remaining: 0, lastResultPath: "/santong/result/2026-12-01/3" };
 
 /** 정해진 상태 코드와 본문으로 답하는 fetch 다. */
 const answering = (status: number, body: unknown) => vi.fn(async () => Response.json(body, { status })) as unknown as typeof fetch;

@@ -21,7 +21,7 @@ export interface ResultTarget {
 /** 결과 화면 진입점을 부르고 `found` 요소에 사이트 바닥을 붙여 그린다. */
 export async function renderResultWithChrome(world: OmikujiTestWorld, token: string | null, target: ResultTarget): Promise<RenderResult> {
   const { render } = await import("@testing-library/react");
-  const page = await import("@/app/[locale]/omikuji/result/[day]/[n]/page");
+  const page = await import("@/app/[locale]/santong/result/[day]/[n]/page");
   const outcome = await outcomeOf(() => page.resolveOmikujiResultPage({ day: target.day, n: String(target.n) }, pd(world, token)));
   expect(outcome.kind, `결과 화면 진입점(${target.day} ${target.n}) 호출 결과`).toBe("value");
   const resolved = outcome.kind === "value" ? outcome.value : null;

@@ -3,13 +3,13 @@
 
 /**
  * 페이지 보기 인수 시험이다. TC-epic-20261119-013 을 다룬다(oracle: widget, observes: EVT-epic-20261119-02).
- * 동의한 세션에서 뽑기 화면 경로를 열면 page_view 가 경로 /omikuji 로 한 번 나가고 쿼리는 빠지는지,
+ * 동의한 세션에서 뽑기 화면 경로를 열면 page_view 가 경로 /santong 로 한 번 나가고 쿼리는 빠지는지,
  * 동의 전에는 나가지 않는지 본다.
  *
  * 앱이 페이지 보기를 `gtag('event', 'page_view', ...)` 로 내는지 `gtag('config', id, { page_path | page_location })` 로 내는지는
  * 이 시험이 정하지 않는다. 두 꼴을 모두 읽어 「경로 값」 목록으로 바꾼다(`viewPaths`).
  * `page_path`·`page_location` 이 없는 `page_view` 이벤트는 GA4 가 주소창 값을 쓰므로 `window.location` 의 경로·쿼리·해시로 읽는다.
- * 값이 주소(`https://…`)면 경로·쿼리·해시만 남긴다. 쿼리가 새면 `/omikuji` 와 달라져 단언이 실패한다.
+ * 값이 주소(`https://…`)면 경로·쿼리·해시만 남긴다. 쿼리가 새면 `/santong` 와 달라져 단언이 실패한다.
  * (나)(다) 는 경로마다 새 문서에서 같은 동의로 연다. 경로를 바꿔도 분석 스크립트는 한 번만 불러와 새 호출이 없을 수 있어서다.
  * 경우 다섯은 `runSteps` 로 차례로 돌아 앞 경우가 실패해도 뒤 경우가 돈다.
  */
@@ -74,10 +74,10 @@ afterEach(() => {
   window.history.replaceState({}, "", "/");
 });
 
-const DRAW_PATH = "/omikuji";
-const DRAW_URL_WITH_QUERY = "/omikuji?utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i3";
-const RESULT_PATH = "/omikuji/result/2026-12-01/1";
-const SHARE_PATH = "/omikuji/s/abc";
+const DRAW_PATH = "/santong";
+const DRAW_URL_WITH_QUERY = "/santong?utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i3";
+const RESULT_PATH = "/santong/result/2026-12-01/1";
+const SHARE_PATH = "/santong/s/abc";
 
 /** 주소(`https://…`)면 경로·쿼리·해시만 남기고 경로로 시작하는 글이면 그대로 둔다. */
 function localPart(raw: string): string {
@@ -140,7 +140,7 @@ async function grantedViewsAt(path: string, element: ReactElement): Promise<stri
 }
 
 describe("TC-epic-20261119-013 페이지 보기", () => {
-  it("TC-epic-20261119-013 동의한 세션에서 뽑기 화면 경로를 열면 page_view 가 경로 /omikuji 로 한 번 나가고 쿼리는 빠지며 동의 전에는 나가지 않는다", async () => {
+  it("TC-epic-20261119-013 동의한 세션에서 뽑기 화면 경로를 열면 page_view 가 경로 /santong 로 한 번 나가고 쿼리는 빠지며 동의 전에는 나가지 않는다", async () => {
     // 머리: 경로 값을 읽는 함수가 두 호출 꼴을 모두 읽고 쿼리를 그대로 낸다
     const head = placeProbe("granted");
     const host = window as unknown as { gtag: (...args: unknown[]) => void };
@@ -167,7 +167,7 @@ describe("TC-epic-20261119-013 페이지 보기", () => {
             const paths = await grantedViewsAt(RESULT_PATH, React.createElement("p", null, "결과 화면 대신 놓은 문단"));
             expect(paths.length, "(나) 결과 화면 경로의 페이지 보기 호출 수").toBeGreaterThan(0);
             for (const path of paths) {
-              expect(path.startsWith("/omikuji/result/"), `(나) 경로 값 ${path} 이 결과 화면 경로로 시작한다`).toBe(true);
+              expect(path.startsWith("/santong/result/"), `(나) 경로 값 ${path} 이 결과 화면 경로로 시작한다`).toBe(true);
               expect(path, "(나) 경로 값이 뽑기 화면 경로와 같지 않다").not.toBe(DRAW_PATH);
             }
           },
@@ -178,7 +178,7 @@ describe("TC-epic-20261119-013 페이지 보기", () => {
             const paths = await grantedViewsAt(SHARE_PATH, React.createElement("p", null, "공유 페이지 대신 놓은 문단"));
             expect(paths.length, "(다) 공유 페이지 경로의 페이지 보기 호출 수").toBeGreaterThan(0);
             for (const path of paths) {
-              expect(path.startsWith("/omikuji/s/"), `(다) 경로 값 ${path} 이 공유 페이지 경로로 시작한다`).toBe(true);
+              expect(path.startsWith("/santong/s/"), `(다) 경로 값 ${path} 이 공유 페이지 경로로 시작한다`).toBe(true);
               expect(path, "(다) 경로 값이 뽑기 화면 경로와 같지 않다").not.toBe(DRAW_PATH);
             }
           },

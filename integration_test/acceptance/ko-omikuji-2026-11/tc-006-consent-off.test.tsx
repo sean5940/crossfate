@@ -67,7 +67,7 @@ function busyMarks(root: ParentNode): number {
 }
 
 describe("TC-ko-omikuji-2026-11-006 동의하지 않은 방문자의 입구 누름", () => {
-  it("TC-ko-omikuji-2026-11-006 분석 쿠키를 거부했거나 아직 고르지 않은 방문자가 입구를 누르면 이벤트가 하나도 나가지 않고 기다림 없이 /omikuji 로 이동한다", async () => {
+  it("TC-ko-omikuji-2026-11-006 분석 쿠키를 거부했거나 아직 고르지 않은 방문자가 입구를 누르면 이벤트가 하나도 나가지 않고 기다림 없이 /santong 로 이동한다", async () => {
     for (const consent of C) {
       const label = consent ?? "고르지 않음";
       cleanup();
@@ -91,7 +91,7 @@ describe("TC-ko-omikuji-2026-11-006 동의하지 않은 방문자의 입구 누�
       fireEvent.click(entry, { button: 0 });
 
       // (1) 타이머 0ms
-      expect(spy.assign.mock.calls, `${label} location.assign 은 /omikuji 로 정확히 한 번`).toEqual([[OMIKUJI]]);
+      expect(spy.assign.mock.calls, `${label} location.assign 은 /santong 로 정확히 한 번`).toEqual([[OMIKUJI]]);
       // (2)
       expect(eventsOf(probe).length, `${label} 이벤트 수가 그대로`).toBe(before);
       expect(eventsOf(probe).filter((call) => call.name === "omikuji_entry_click"), `${label} omikuji_entry_click 0건`).toHaveLength(0);

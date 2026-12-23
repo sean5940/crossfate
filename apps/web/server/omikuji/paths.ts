@@ -10,11 +10,11 @@ import { publicPath } from "@/i18n/public-path";
 import type { OmikujiDrawIndex, OmikujiGrade } from "./grades";
 
 export function omikujiPath(): string {
-  return publicPath("ko", "/omikuji");
+  return publicPath("ko", "/santong");
 }
 
 export function omikujiResultPath(kstDay: DateKey, drawIndex: OmikujiDrawIndex): string {
-  return publicPath("ko", `/omikuji/result/${kstDay}/${drawIndex}`);
+  return publicPath("ko", `/santong/result/${kstDay}/${drawIndex}`);
 }
 
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -27,7 +27,7 @@ export function parseResultParams(day: string, n: string): { kstDay: DateKey; dr
 }
 
 export function omikujiSharePath(shareId: string): string {
-  return publicPath("ko", `/omikuji/s/${shareId}`);
+  return publicPath("ko", `/santong/s/${shareId}`);
 }
 
 export const OMIKUJI_SHARE_QUERY = "utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i3";

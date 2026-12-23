@@ -117,11 +117,11 @@ describe("env: 모듈 대체", () => {
     const log = createEventLog();
     const nav = installNavigation(log);
 
-    useRouter().replace("/omikuji/result/2026-12-01/1");
+    useRouter().replace("/santong/result/2026-12-01/1");
     globalThis.location.assign("/birth");
 
     expect(replaceSpy).toHaveBeenCalledTimes(1);
-    expect(nav.replaced()).toEqual(["/omikuji/result/2026-12-01/1"]);
+    expect(nav.replaced()).toEqual(["/santong/result/2026-12-01/1"]);
     expect(nav.assigned()).toEqual(["/birth"]);
     expect(log.entries.map((entry) => entry.kind)).toEqual(["router.replace", "location.assign"]);
     expect(useRouter()).toBe(useRouter());
@@ -418,7 +418,7 @@ describe("env: 내려받기·클립보드·공유 대역", () => {
   it("env: abort 공유 대역은 AbortError DOMException 으로 reject 한다", async () => {
     installShareDouble({ outcome: "abort" });
 
-    const failure = await navigator.share({ url: "https://crossfate.example/omikuji" }).catch((error: unknown) => error);
+    const failure = await navigator.share({ url: "https://crossfate.example/santong" }).catch((error: unknown) => error);
 
     expect(failure).toBeInstanceOf(DOMException);
     expect((failure as DOMException).name).toBe("AbortError");

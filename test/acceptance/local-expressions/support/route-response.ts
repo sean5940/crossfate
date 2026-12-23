@@ -12,7 +12,7 @@ export interface BaselineResponse {
 }
 
 /** 이 에픽 전 main 에서 잰 응답이다. 잰 방법은 impl/TASK-0a.md 의 확인 표에 있다. */
-export const BASELINE: Readonly<Record<"/" | "/ja" | "/ja/omikuji", BaselineResponse>> = baseline;
+export const BASELINE: Readonly<Record<"/" | "/ja" | "/ja/santong", BaselineResponse>> = baseline;
 
 const BASE = "https://example.test";
 

@@ -16,7 +16,7 @@ export function navItems(locale: AppLocale): NavItem[] {
   const items: (NavItem | false)[] = [
     { key: "home", href: publicPath(locale, "") },
     { key: "birth", href: birthPagePath(locale) },
-    locale === "ko" && { key: "omikuji", href: publicPath(locale, "/omikuji") },
+    locale === "ko" && { key: "omikuji", href: publicPath(locale, "/santong") },
     guideOpen && { key: "guide", href: publicPath(locale, "/guides") },
     locale === "ko" && { key: "types", href: publicPath(locale, "/type") },
   ];

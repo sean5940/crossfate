@@ -36,7 +36,7 @@ vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useRouter: () => ({ push: () => undefined, replace: () => undefined, refresh: () => undefined, prefetch: () => undefined }),
   useSearchParams: () => new URLSearchParams(),
-  usePathname: () => "/omikuji",
+  usePathname: () => "/santong",
 }));
 
 vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
@@ -183,7 +183,7 @@ describe("TC-omikuji-draw-i4-006 흉 공유 미리보기 그림", () => {
       expect(pathOf(view?.previewPath ?? ""), `${label} (3) view.previewPath`).toBe(publicPath);
       expect(view?.readingSummary, `${label} (3) view.readingSummary`).toBe(firstSentence(v.reading));
 
-      const page = await import("@/app/[locale]/omikuji/s/[shareId]/page");
+      const page = await import("@/app/[locale]/santong/s/[shareId]/page");
       const rendered = await outcomeOf(() => page.renderOmikujiSharedPage({ locale: "ko", shareId: ss }, pd(world, null)));
       expect(rendered.kind, `${label} (3) 공유 페이지 렌더 결과`).toBe("value");
       const screen = renderHtml(rendered.kind === "value" ? rendered.value : (null as never));

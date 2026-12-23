@@ -486,7 +486,7 @@ export async function startShake(page: Page): Promise<boolean> {
 
 /** 결과 주소로 바뀌면 참이다. */
 export async function reachedResult(page: Page, timeout = 30_000): Promise<boolean> {
-  return page.waitForURL(/\/omikuji\/result\/\d{4}-\d{2}-\d{2}\/\d+/, { timeout }).then(
+  return page.waitForURL(/\/santong\/result\/\d{4}-\d{2}-\d{2}\/\d+/, { timeout }).then(
     () => true,
     () => false,
   );

@@ -63,7 +63,7 @@ interface BoxCase {
   buttons: Partial<Record<Via, { key: string; plain: string; marked: string }>>;
 }
 
-const OMIKUJI_URL = "https://crossfate.app/omikuji/s/s-abc?utm_source=omikuji_share";
+const OMIKUJI_URL = "https://crossfate.app/santong/s/s-abc?utm_source=omikuji_share";
 const RESULT_URL = "https://crossfate.app/result/r-abc";
 const MATCH_URL = "https://crossfate.app/match/m-abc";
 const INVITE_PATH = "/ko/group/g-abc/join";

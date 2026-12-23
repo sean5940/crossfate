@@ -67,7 +67,7 @@ const EXPORT_TABLE: readonly (readonly [string, readonly string[]])[] = [
   ["components/omikuji/OmikujiShared.tsx", ["OmikujiShared"]],
   ["components/omikuji/OmikujiShareNotFound.tsx", ["OmikujiShareNotFound"]],
   [
-    "app/[locale]/omikuji/s/[shareId]/page.tsx",
+    "app/[locale]/santong/s/[shareId]/page.tsx",
     ["dynamic", "generateMetadata", "renderOmikujiSharedPage"],
   ],
   ["app/[locale]/legal/[slug]/editions/[date]/page.tsx", ["generateMetadata"]],
@@ -81,8 +81,8 @@ const EXPORT_TABLE: readonly (readonly [string, readonly string[]])[] = [
 
 /** 기본 export 로 페이지·not-found 를 내보내야 하는 새 라우트 파일 */
 const DEFAULT_EXPORT_FILES: readonly string[] = [
-  "app/[locale]/omikuji/s/[shareId]/page.tsx",
-  "app/[locale]/omikuji/s/[shareId]/not-found.tsx",
+  "app/[locale]/santong/s/[shareId]/page.tsx",
+  "app/[locale]/santong/s/[shareId]/not-found.tsx",
   "app/[locale]/legal/[slug]/editions/[date]/page.tsx",
 ];
 

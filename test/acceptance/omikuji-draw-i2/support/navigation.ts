@@ -45,7 +45,7 @@ const router = {
 export const navigationModule = {
   useRouter: () => router,
   useSearchParams: () => new URLSearchParams(),
-  usePathname: () => "/omikuji",
+  usePathname: () => "/santong",
 };
 
 export interface NavigationHandle {

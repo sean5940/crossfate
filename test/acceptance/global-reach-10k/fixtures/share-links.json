@@ -6,7 +6,7 @@
     "props": ["url", "grade", "copy"],
     "boxSelector": "div[data-ux-key=\"ux.omikuji_draw_i3.02.share_box\"]",
     "methods": ["native", "copy"],
-    "receivePath": { "ko": "/omikuji/s/<shareId>", "en": null },
+    "receivePath": { "ko": "/santong/s/<shareId>", "en": null },
     "fixedQuery": "utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i3"
   },
   {

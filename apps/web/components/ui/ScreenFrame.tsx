@@ -25,8 +25,8 @@ function isResultPath(path: string): boolean {
 /** 언어 줄의 Key 앞부분이다. 화면 명세가 번호를 준 화면만 그 번호를 쓴다. */
 function languageKeyPrefix(path: string): string {
   if (path === "/") return "ux.crossfate_s3_design_md.01";
-  if (path === "/omikuji") return "ux.crossfate_s3_design_md.02";
-  if (path.startsWith("/omikuji/result/")) return "ux.crossfate_s3_design_md.03";
+  if (path === "/santong") return "ux.crossfate_s3_design_md.02";
+  if (path.startsWith("/santong/result/")) return "ux.crossfate_s3_design_md.03";
   if (path === "/manse") return "ux.manse_daily_taekil_i2.01";
   if (path === "/iljin") return "ux.manse_daily_taekil_i2.02";
   if (path === "/taekil") return "ux.manse_daily_taekil_i2.03";

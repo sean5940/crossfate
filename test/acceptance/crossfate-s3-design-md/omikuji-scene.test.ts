@@ -63,7 +63,7 @@ afterAll(async () => {
 /** 새 토큰으로 뽑기 화면을 열고 동의한 뒤 맨 위에 둔다. */
 async function openDraw(opts: OpenOptions): Promise<Opened> {
   const tab = await open(browser, web.baseUrl, { ...opts, token: newToken() });
-  expect(await visit(tab.page, `${web.baseUrl}/ko/omikuji`), "뽑기 화면 응답").toBe(200);
+  expect(await visit(tab.page, `${web.baseUrl}/ko/santong`), "뽑기 화면 응답").toBe(200);
   expect(await answerConsent(tab.page, "accept"), "동의 띠에 답하기").toBe(true);
   return tab;
 }

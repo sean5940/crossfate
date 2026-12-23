@@ -6,7 +6,7 @@
  * 한국어는 「취소·환불 정책」, 영어는 「Cancellation & Refund Policy」 이고 대상은 `/legal/refund` 로 끝난다.
  * 그래서 결제 낱말 검사에서 그 링크 하나의 글만 뺀다. 그 링크의 속성과 다른 곳은 그대로 센다.
  *
- * 유형 목록(`/type`)과 뽑기(`/omikuji`)는 영어 화면이 없어 영어 첫 화면에서는 보지 않는다.
+ * 유형 목록(`/type`)과 뽑기(`/santong`)는 영어 화면이 없어 영어 첫 화면에서는 보지 않는다.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { JSDOM } from "jsdom";
@@ -156,14 +156,17 @@ describe("조각보 첫 화면", () => {
         fetchHtml(now.baseUrl, `/${locale}`),
       ]);
       const targets = linkTargets(current.html);
-      const oldTargets = linkTargets(old.html).filter((target) => !target.includes("/checkout"));
+      // 뽑기 화면 주소는 `/santong` 으로 바꿨다. 옛 링크는 새 주소로 이어져야 한다.
+      const oldTargets = linkTargets(old.html)
+        .filter((target) => !target.includes("/checkout"))
+        .map((target) => (target === "/omikuji" ? "/santong" : target));
       expect(oldTargets.length, `/${locale} 배포 전 링크 수`).toBeGreaterThan(0);
       expect.soft(oldTargets.filter((target) => !targets.includes(target)), `/${locale} 에서 사라진 링크`).toEqual([]);
       const required = [
         ...HOME_CARDS.map(({ path }) => path),
         ...SYSTEM_PATHS,
         "/guides",
-        ...(locale === "ko" ? ["/type", "/omikuji"] : []),
+        ...(locale === "ko" ? ["/type", "/santong"] : []),
       ].map((path) => localTarget(locale, path));
       expect.soft(required.filter((target) => !targets.includes(target)), `/${locale} 에 없는 필수 링크`).toEqual([]);
 
@@ -200,7 +203,7 @@ describe("조각보 첫 화면", () => {
         ...(locale === "ko"
           ? ([
               [HOME_KEYS.types, "/type"],
-              [HOME_KEYS.omikuji, "/omikuji"],
+              [HOME_KEYS.omikuji, "/santong"],
             ] as [string, string][])
           : []),
       ];

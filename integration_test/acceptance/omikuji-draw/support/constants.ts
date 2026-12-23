@@ -29,9 +29,9 @@ export const DRAWS_ENDPOINT = "/api/omikuji/draws";
 export const TOKEN_COOKIE = "omikuji_token";
 
 /** 경로다. 결과 경로는 날짜와 회차로 만든다. */
-export const DRAW_PATH = "/omikuji";
+export const DRAW_PATH = "/santong";
 export function resultPathOf(day: string, n: number): string {
-  return `/omikuji/result/${day}/${n}`;
+  return `/santong/result/${day}/${n}`;
 }
 
 /** 단계다. 구현의 목록을 쓰지 않는다. */

@@ -12,8 +12,8 @@
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import NotFound from "@/app/[locale]/omikuji/s/[shareId]/not-found";
-import { renderOmikujiSharedPage } from "@/app/[locale]/omikuji/s/[shareId]/page";
+import NotFound from "@/app/[locale]/santong/s/[shareId]/not-found";
+import { renderOmikujiSharedPage } from "@/app/[locale]/santong/s/[shareId]/page";
 import { ANALYTICS_EVENT_PARAMS } from "@/lib/analytics/events";
 
 import { React } from "../../../integration_test/acceptance/open-to-unlock/support/web-modules";

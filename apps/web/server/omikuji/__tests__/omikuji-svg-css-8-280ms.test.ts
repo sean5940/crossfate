@@ -163,15 +163,15 @@ describe("ADR-0056 게이트", () => {
     expect(initialPaperState({ fresh: false, reducedMotion: true })).toBe("open");
 
     const storage = memoryStorage();
-    rememberFreshUnfold("/omikuji/result/2026-11-29/1", storage);
-    expect(storage.getItem(FRESH_UNFOLD_KEY)).toBe("/omikuji/result/2026-11-29/1");
+    rememberFreshUnfold("/santong/result/2026-11-29/1", storage);
+    expect(storage.getItem(FRESH_UNFOLD_KEY)).toBe("/santong/result/2026-11-29/1");
     // 다른 경로면 거짓이고 남은 값은 지운다.
-    expect(takeFreshUnfold("/omikuji/result/2026-11-29/2", storage)).toBe(false);
+    expect(takeFreshUnfold("/santong/result/2026-11-29/2", storage)).toBe(false);
     expect(storage.getItem(FRESH_UNFOLD_KEY)).toBeNull();
     // 같은 경로면 한 번만 참이다.
-    rememberFreshUnfold("/omikuji/result/2026-11-29/1", storage);
-    expect(takeFreshUnfold("/omikuji/result/2026-11-29/1", storage)).toBe(true);
-    expect(takeFreshUnfold("/omikuji/result/2026-11-29/1", storage)).toBe(false);
+    rememberFreshUnfold("/santong/result/2026-11-29/1", storage);
+    expect(takeFreshUnfold("/santong/result/2026-11-29/1", storage)).toBe(true);
+    expect(takeFreshUnfold("/santong/result/2026-11-29/1", storage)).toBe(false);
     // 저장소가 없거나 던지면 조용히 거짓이다.
     expect(() => rememberFreshUnfold("/x", null)).not.toThrow();
     expect(takeFreshUnfold("/x", null)).toBe(false);
@@ -192,17 +192,17 @@ describe("ADR-0056 게이트", () => {
   });
 
   it("omikuji page view params sanitized", () => {
-    expect(sanitizeEventParams("page_view", { page_location: "https://x/omikuji?utm_source=a#b" })).toEqual({ page_location: "https://x/omikuji" });
-    expect(sanitizeEventParams("page_view", { page_location: "https://crossfate.app/ko/omikuji?x=1" })).toEqual({
-      page_location: "https://crossfate.app/ko/omikuji",
+    expect(sanitizeEventParams("page_view", { page_location: "https://x/santong?utm_source=a#b" })).toEqual({ page_location: "https://x/santong" });
+    expect(sanitizeEventParams("page_view", { page_location: "https://crossfate.app/ko/santong?x=1" })).toEqual({
+      page_location: "https://crossfate.app/ko/santong",
     });
     // 아이디가 따라붙는 경로는 sanitizePageUrl 과 같은 규칙으로 가린다.
     expect(sanitizeEventParams("page_view", { page_location: "https://crossfate.app/result/abc123" })).toEqual({
       page_location: "https://crossfate.app/result/_",
     });
     // 다른 키는 버린다.
-    const extra = { page_location: "https://x/omikuji", strength: "0.5", tilt: "7" } as unknown as { page_location: string };
-    expect(sanitizeEventParams("page_view", extra)).toEqual({ page_location: "https://x/omikuji" });
+    const extra = { page_location: "https://x/santong", strength: "0.5", tilt: "7" } as unknown as { page_location: string };
+    expect(sanitizeEventParams("page_view", extra)).toEqual({ page_location: "https://x/santong" });
     // 주소로 읽히지 않으면 보내지 않는다.
     expect(sanitizeEventParams("page_view", { page_location: "omikuji" })).toBeNull();
     expect(sanitizeEventParams("page_view", { page_location: "" })).toBeNull();
@@ -219,7 +219,7 @@ describe("ADR-0056 게이트", () => {
     // 새 패키지는 없다. 이미 있는 lottie-web 을 신년 화면의 기다림 그림(ADR-0077 2.14)과 대길 그림 위 한 번 도는 층에만 쓴다.
     expect(names.filter((name) => animation.test(name))).toEqual(["lottie-web"]);
     const root = fileURLToPath(new URL("../../../", import.meta.url));
-    const sources = ["components/omikuji", "components/home", "content/omikuji", "server/omikuji", "app/[locale]/omikuji"].flatMap((dir) =>
+    const sources = ["components/omikuji", "components/home", "content/omikuji", "server/omikuji", "app/[locale]/santong"].flatMap((dir) =>
       readdirSync(join(root, dir), { recursive: true, encoding: "utf8" })
         .filter((file) => /\.tsx?$/.test(file) && !file.includes("__tests__"))
         .map((file) => join(root, dir, file)),

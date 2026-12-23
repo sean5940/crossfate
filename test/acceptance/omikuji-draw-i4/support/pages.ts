@@ -25,7 +25,7 @@ export interface ResultParams {
 
 /** 결과 화면 진입점(`resolveOmikujiResultPage`)을 불러 판정 결과를 낸다. 던지면 단언 실패로 멈춘다. */
 export async function resolveResult(world: OmikujiTestWorld, token: string | null, params: ResultParams, label: string) {
-  const page = await import("@/app/[locale]/omikuji/result/[day]/[n]/page");
+  const page = await import("@/app/[locale]/santong/result/[day]/[n]/page");
   const out = await outcomeOf(() => page.resolveOmikujiResultPage(params, pd(world, token)));
   expect(out.kind, `${label} 결과 화면 진입점 호출 결과`).toBe("value");
   return out.kind === "value" ? out.value : null;
@@ -54,7 +54,7 @@ export async function callResultDefault(world: OmikujiTestWorld, token: string |
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(now));
   try {
-    const page = await import("@/app/[locale]/omikuji/result/[day]/[n]/page");
+    const page = await import("@/app/[locale]/santong/result/[day]/[n]/page");
     return await outcomeOf(() => page.default({ params: Promise.resolve(params) }));
   } finally {
     vi.useRealTimers();
@@ -66,7 +66,7 @@ export function renderHtmlFromText(html: string): RenderedHtml {
   return renderHtml(React.createElement("div", { dangerouslySetInnerHTML: { __html: html } }));
 }
 
-/** 뽑기 화면 기본 export(`/omikuji`)를 그 토큰으로 그려 HTML 로 읽는다. 시각은 `now` 에 맞춘다. 던지면 단언 실패로 멈춘다. */
+/** 뽑기 화면 기본 export(`/santong`)를 그 토큰으로 그려 HTML 로 읽는다. 시각은 `now` 에 맞춘다. 던지면 단언 실패로 멈춘다. */
 export async function renderDrawPage(world: OmikujiTestWorld, token: string, now: string, label: string): Promise<RenderedHtml> {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(now));
@@ -74,7 +74,7 @@ export async function renderDrawPage(world: OmikujiTestWorld, token: string, now
   holder.token = token;
   try {
     const html = await expectOk(async () => {
-      const page = (await import("@/app/[locale]/omikuji/page")) as { default: (props: { params: Promise<unknown> }) => Promise<ReactElement> };
+      const page = (await import("@/app/[locale]/santong/page")) as { default: (props: { params: Promise<unknown> }) => Promise<ReactElement> };
       const element = await page.default({ params: Promise.resolve({ locale: "ko" }) });
       const { I18nProvider } = await import("@/i18n/client");
       const { getMessages, pickClientMessages } = await import("@/i18n/messages");

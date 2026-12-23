@@ -19,7 +19,7 @@ export default function Loading(): JSX.Element {
   return (
     <ScreenFrame
       locale="ko"
-      pathname="/omikuji/result/0/0"
+      pathname="/santong/result/0/0"
       open={[]}
       title={
         <OmikujiFrameTitle

@@ -146,7 +146,7 @@ async function expectFastTimeline(run: Run, soft: SoftChecks, label: string): Pr
   soft.check(`${label} t0+${at}`, () => {
     expect(replaceSpy.mock.calls.length, `${label} t0+${at} 이동 횟수`).toBe(1);
     const target = resultTargetOf(String(replaceSpy.mock.calls[0]?.[0]));
-    expect(target, `${label} t0+${at} 이동한 결과 주소 꼴(/omikuji/result/<날짜>/<회차>)`).not.toBeNull();
+    expect(target, `${label} t0+${at} 이동한 결과 주소 꼴(/santong/result/<날짜>/<회차>)`).not.toBeNull();
     expect(target?.day, `${label} t0+${at} 결과 주소의 KST 날짜`).toBe(DAY0);
     expect(target?.n, `${label} t0+${at} 결과 주소의 회차`).toBe(1);
   });

@@ -45,7 +45,7 @@ describe("결과 오류 상태", () => {
     const links = container.querySelectorAll("a");
     expect(links).toHaveLength(1);
     expect(links[0]?.textContent).toBe("뽑기 화면으로 가기");
-    expect(links[0]?.getAttribute("href")).toBe("/omikuji");
+    expect(links[0]?.getAttribute("href")).toBe("/santong");
     expect(links[0]?.className).toContain(KR_SECONDARY_BUTTON);
   });
 
@@ -59,8 +59,8 @@ describe("결과 오류 상태", () => {
   });
 
   it("뽑기 화면 주소를 따로 주면 링크가 그 주소로 간다", () => {
-    const { container } = render(<OmikujiResultNotFound drawHref="/omikuji?from=result" />);
+    const { container } = render(<OmikujiResultNotFound drawHref="/santong?from=result" />);
 
-    expect(container.querySelector(`[data-ux-key="${KEY("back_to_draw")}"]`)?.getAttribute("href")).toBe("/omikuji?from=result");
+    expect(container.querySelector(`[data-ux-key="${KEY("back_to_draw")}"]`)?.getAttribute("href")).toBe("/santong?from=result");
   });
 });

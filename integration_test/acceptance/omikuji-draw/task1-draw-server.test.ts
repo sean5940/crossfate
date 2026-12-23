@@ -85,7 +85,7 @@ vi.mock("@/server/omikuji/draw-store", async (importOriginal) => (await import("
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
-const DRAW_PAGE = "apps/web/app/[locale]/omikuji/page.tsx";
+const DRAW_PAGE = "apps/web/app/[locale]/santong/page.tsx";
 
 /** 기록 칸이다(테스트 안 독립 상수). */
 const COLUMNS = ["draw_id", "request_key", "draw_token", "kst_day", "draw_index", "grade", "verse_no", "issued_at"] as const;

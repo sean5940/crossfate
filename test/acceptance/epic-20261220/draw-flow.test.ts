@@ -80,7 +80,7 @@ async function drawFromPage(tab: Tab, input: "shake" | "alt"): Promise<boolean> 
 async function runFirstDraw(input: "shake" | "alt"): Promise<void> {
   const tab = await openTab(browser, web.baseUrl, { width: input === "shake" ? 375 : 1280, shake: input === "shake" });
   try {
-    await visit(tab.page, `${web.baseUrl}/ko/omikuji`);
+    await visit(tab.page, `${web.baseUrl}/ko/santong`);
     await answerConsent(tab.page, "accept");
 
     // 머리 단언: 상자 장면 Key 가 보인다.
@@ -153,7 +153,7 @@ describe("epic-20261220 뽑기 흐름", () => {
   it("TC-epic-20261220-002 분석 쿠키에 동의하지 않으면 뽑기를 해도 gtag 호출이 0건이다", async () => {
     const tab = await openTab(browser, web.baseUrl, { width: 1280 });
     try {
-      await visit(tab.page, `${web.baseUrl}/ko/omikuji`);
+      await visit(tab.page, `${web.baseUrl}/ko/santong`);
       expect(await answerConsent(tab.page, "reject")).toBe(true);
       expect(await visible(tab.page.locator(sel(KEYS.holdButton)))).toBe(true);
 
@@ -172,7 +172,7 @@ describe("epic-20261220 뽑기 흐름", () => {
   it("TC-epic-20261220-003 뽑기 요청에 센서 값이 실리지 않고 오락 목적 안내가 그대로 보인다", async () => {
     const tab = await openTab(browser, web.baseUrl, { width: 375, reducedMotion: true, shake: true });
     try {
-      await visit(tab.page, `${web.baseUrl}/ko/omikuji`);
+      await visit(tab.page, `${web.baseUrl}/ko/santong`);
       await answerConsent(tab.page, "reject");
       expect(await visible(tab.page.locator(sel(KEYS.shakeStart)))).toBe(true);
       expect(await visible(tab.page.getByText(DISCLAIMER_TEXT))).toBe(true);
@@ -219,7 +219,7 @@ describe("epic-20261220 뽑기 흐름", () => {
 
     const tab = await openTab(browser, web.baseUrl, { width: 1280, token });
     try {
-      await visit(tab.page, `${web.baseUrl}/ko/omikuji`);
+      await visit(tab.page, `${web.baseUrl}/ko/santong`);
       expect(await visible(tab.page.locator(sel(KEYS.exhaustedMessage)), 15_000)).toBe(true);
       expect(await visible(tab.page.locator(sel(KEYS.lastResultLink)))).toBe(true);
 

@@ -76,10 +76,10 @@ describe("env: 모듈 대체와 시험 세계", () => {
     const { useRouter } = await import("@/node_modules/next/navigation.js");
     const nav = installNavigation();
 
-    useRouter().replace(`/omikuji/result/${DAY0}/1`);
+    useRouter().replace(`/santong/result/${DAY0}/1`);
 
     expect(replaceSpy).toHaveBeenCalledTimes(1);
-    expect(nav.replaced()).toEqual([`/omikuji/result/${DAY0}/1`]);
+    expect(nav.replaced()).toEqual([`/santong/result/${DAY0}/1`]);
   });
 
   it("env: memory 시험 세계는 jsdom 에서 서서 시드 한 건을 넣는다", async () => {

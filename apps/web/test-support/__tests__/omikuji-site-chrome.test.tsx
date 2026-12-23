@@ -6,7 +6,7 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { resolveOmikujiResultPage } from "@/app/[locale]/omikuji/result/[day]/[n]/page";
+import { resolveOmikujiResultPage } from "@/app/[locale]/santong/result/[day]/[n]/page";
 import {
   createOmikujiTestWorld,
   omikujiNotFoundElement,

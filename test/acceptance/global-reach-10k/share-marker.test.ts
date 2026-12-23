@@ -9,7 +9,7 @@
 import { JSDOM } from "jsdom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { renderOmikujiSharedPage } from "@/app/[locale]/omikuji/s/[shareId]/page";
+import { renderOmikujiSharedPage } from "@/app/[locale]/santong/s/[shareId]/page";
 import { SHARE_SURFACES, shareMarkerOf, stripShareMarker, withShareMarker, type ShareSurface } from "@/lib/share/share-marker";
 import { createMemoryGroupStore } from "@/server/groups/memory-group-store";
 
@@ -52,7 +52,7 @@ vi.mock("@/server/groups/group-store", async (importOriginal) => ({ ...(await im
 const ORIGIN = "https://crossfate.app";
 const GROUP_ID = "g-seo";
 const GROUP_JOIN_MODULE = "apps/web/app/[locale]/group/[id]/join/page.tsx";
-const SHARED_DRAW_MODULE = "apps/web/app/[locale]/omikuji/s/[shareId]/page.tsx";
+const SHARED_DRAW_MODULE = "apps/web/app/[locale]/santong/s/[shareId]/page.tsx";
 const SAVED_AT = new Date("2026-11-02T01:00:00.000Z");
 
 beforeEach(() => {
@@ -82,7 +82,7 @@ const MARKED: readonly { url: string; surface: ShareSurface; marked: string; str
     marked: `${ORIGIN}/ko/match/x?utm_source=share&utm_medium=copy&share=match`,
     stripped: `${ORIGIN}/ko/match/x?utm_source=share&utm_medium=copy`,
   },
-  { url: "/ko/omikuji/s/abc?share=group&share=bogus#top", surface: "omikuji", marked: "/ko/omikuji/s/abc?share=omikuji#top", stripped: "/ko/omikuji/s/abc#top" },
+  { url: "/ko/santong/s/abc?share=group&share=bogus#top", surface: "omikuji", marked: "/ko/santong/s/abc?share=omikuji#top", stripped: "/ko/santong/s/abc#top" },
   { url: `${ORIGIN}/en/group/g?b=%2F1&a=1`, surface: "group", marked: `${ORIGIN}/en/group/g?b=%2F1&a=1&share=group`, stripped: `${ORIGIN}/en/group/g?b=%2F1&a=1` },
 ];
 

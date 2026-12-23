@@ -5,8 +5,8 @@ import { SHARE_SURFACES, shareClickMethodOf, shareMarkerOf, stripShareMarker, wi
 describe("공유 표지", () => {
   it("share marker appends one surface and keeps other query bytes", () => {
     expect(withShareMarker("/ko/result/a1", "result")).toBe("/ko/result/a1?share=result");
-    expect(withShareMarker("https://crossfate.app/en/omikuji?n=%20a+b&x#top", "omikuji")).toBe(
-      "https://crossfate.app/en/omikuji?n=%20a+b&x&share=omikuji#top",
+    expect(withShareMarker("https://crossfate.app/en/santong?n=%20a+b&x#top", "omikuji")).toBe(
+      "https://crossfate.app/en/santong?n=%20a+b&x&share=omikuji#top",
     );
     // 이미 붙은 표지는 값이 무엇이든 모두 지우고 하나만 남긴다
     expect(withShareMarker("/a?share=match&k=1&share=zzz&share", "group")).toBe("/a?k=1&share=group");

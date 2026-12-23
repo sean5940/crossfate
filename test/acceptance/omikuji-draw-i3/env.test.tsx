@@ -342,8 +342,8 @@ describe("env: 클립보드와 시스템 공유와 내려받기 대역", () => {
 
   it("env: 시스템 공유 대역은 인자를 쌓고 canShare 가 참이며 abort 는 AbortError 로 reject 한다", async () => {
     const shared = installShareDouble();
-    await navigator.share({ url: "https://crossfate.example/omikuji/s/AbCdEf012345" });
-    expect(shared.calls).toEqual([{ url: "https://crossfate.example/omikuji/s/AbCdEf012345" }]);
+    await navigator.share({ url: "https://crossfate.example/santong/s/AbCdEf012345" });
+    expect(shared.calls).toEqual([{ url: "https://crossfate.example/santong/s/AbCdEf012345" }]);
     expect(navigator.canShare()).toBe(true);
     resetBrowserDoubles();
 

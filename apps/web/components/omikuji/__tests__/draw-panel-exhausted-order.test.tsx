@@ -18,8 +18,8 @@ import { HOLD_DURATION_MS } from "../gauge";
 import { OmikujiDrawPanel } from "../OmikujiDrawPanel";
 import { uxKeyE20261119I2, type EpicKeyElement } from "../ux-key";
 
-const LAST_PATH = "/omikuji/result/2026-12-01/3";
-const RESULT_PATH = "/omikuji/result/2026-12-01/1";
+const LAST_PATH = "/santong/result/2026-12-01/3";
+const RESULT_PATH = "/santong/result/2026-12-01/1";
 
 const exhaustedResponse = (): Response =>
   ({

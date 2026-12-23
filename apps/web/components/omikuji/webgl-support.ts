@@ -14,6 +14,8 @@ export function canUseWebGL2(doc?: Document, win?: Window): boolean {
   const d = doc ?? (typeof document === "undefined" ? undefined : document);
   const w = win ?? (typeof window === "undefined" ? undefined : window);
   if (d === undefined || w === undefined) return false;
+  // 먼저 받기(`startSceneEarly`)가 이미 판별했으면 문맥을 새로 만들지 않는다.
+  if (doc === undefined && win === undefined && spare !== null) return true;
   try {
     if (!("WebGL2RenderingContext" in w) || (w as unknown as { WebGL2RenderingContext?: unknown }).WebGL2RenderingContext === undefined) return false;
     const canvas = d.createElement("canvas");

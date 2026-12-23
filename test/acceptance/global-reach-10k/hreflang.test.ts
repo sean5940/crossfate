@@ -34,7 +34,7 @@ vi.mock("@/lib/db", async (importOriginal) => ({
   ...(await import("../../../integration_test/acceptance/seo-geo-aeo/fixtures/private-pages")).seoStoreModule,
 }));
 
-const SHARED_DRAW_MODULE = "apps/web/app/[locale]/omikuji/s/[shareId]/page.tsx";
+const SHARED_DRAW_MODULE = "apps/web/app/[locale]/santong/s/[shareId]/page.tsx";
 
 beforeAll(() => {
   stubEnvs(OPS_ENV);
@@ -167,7 +167,7 @@ describe("메타데이터의 출처", () => {
     const receive = (surface: string): string => shareLinks.find((row) => row.surface === surface)?.receivePath.ko ?? "";
     const resultPath = receive("result").replace("<id>", SEED_RESULT_ID);
     expect(resultPath).toBe(`/result/${SEED_RESULT_ID}`);
-    expect(receive("omikuji")).toBe("/omikuji/s/<shareId>");
+    expect(receive("omikuji")).toBe("/santong/s/<shareId>");
     const outside: [string, Metadata][] = [];
     for (const path of ["/ko/birth", "/en/birth", resultPath]) outside.push([path, (await metadataAt(absolute(path))) as Metadata]);
     const shared = (await import(/* @vite-ignore */ absoluteModulePath(SHARED_DRAW_MODULE))) as { generateMetadata: (props: unknown) => Promise<Metadata> };

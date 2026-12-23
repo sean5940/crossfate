@@ -19,7 +19,7 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { renderOmikujiSharedPage } from "@/app/[locale]/omikuji/s/[shareId]/page";
+import { renderOmikujiSharedPage } from "@/app/[locale]/santong/s/[shareId]/page";
 import { SHAKE_TARGET_BASE } from "@/components/omikuji/gauge";
 import { createSeededRandom } from "@/test-support/seeded-random";
 import { verseFor } from "@/server/omikuji/verses";
@@ -156,7 +156,7 @@ function plantPrivateValues(): void {
   }
   document.cookie = `epic_birth=${BIRTH}; path=/`;
   document.cookie = `epic_wish=${encodeURIComponent(WISH)}; path=/`;
-  window.history.replaceState({}, "", `/omikuji?birth=${BIRTH}&b=${BIRTH_COMPACT}&wish=${encodeURIComponent(WISH)}`);
+  window.history.replaceState({}, "", `/santong?birth=${BIRTH}&b=${BIRTH_COMPACT}&wish=${encodeURIComponent(WISH)}`);
 }
 
 /**
@@ -224,7 +224,7 @@ describe("TC-epic-20261119-i2-006 이벤트 개인정보", () => {
           fakeServer({ world, random: createSeededRandom(5), token: TOKEN_A });
 
           // (1) 뽑기 화면: 센서 값을 실은 흔들기로 한 번 뽑고 연출을 끝까지 지나 결과를 그린다.
-          const target = await drawVia({ via: "shake", remaining: 2, lastResultPath: `/omikuji/result/${DAY0}/1`, shakeTotal: 2 * SHAKE_TARGET_BASE });
+          const target = await drawVia({ via: "shake", remaining: 2, lastResultPath: `/santong/result/${DAY0}/1`, shakeTotal: 2 * SHAKE_TARGET_BASE });
           await advanceMs(SETTLE);
           await renderResult(world, TOKEN_A, target);
           await flush();
@@ -323,7 +323,7 @@ describe("TC-epic-20261119-i2-006 이벤트 개인정보", () => {
           const ga4Fetch = watchGa4Fetch();
 
           // (1) 뽑기 화면
-          const target = await drawVia({ via: "shake", remaining: 2, lastResultPath: `/omikuji/result/${DAY0}/1`, shakeTotal: 2 * SHAKE_TARGET_BASE, consent: "denied" });
+          const target = await drawVia({ via: "shake", remaining: 2, lastResultPath: `/santong/result/${DAY0}/1`, shakeTotal: 2 * SHAKE_TARGET_BASE, consent: "denied" });
           await advanceMs(SETTLE);
           await renderResult(deniedWorld, TOKEN_A, target, "denied");
           await flush();

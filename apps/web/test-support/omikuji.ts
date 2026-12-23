@@ -11,8 +11,8 @@ import path from "node:path";
 
 import { Fragment, createElement, type ReactElement } from "react";
 
-import ResultNotFound from "@/app/[locale]/omikuji/result/[day]/[n]/not-found";
-import SharedNotFound from "@/app/[locale]/omikuji/s/[shareId]/not-found";
+import ResultNotFound from "@/app/[locale]/santong/result/[day]/[n]/not-found";
+import SharedNotFound from "@/app/[locale]/santong/s/[shareId]/not-found";
 import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
 import { HOLD_DURATION_MS } from "@/components/omikuji/gauge";
 import { adModeEnv } from "@/test-support/ad-unlock";

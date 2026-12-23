@@ -69,7 +69,7 @@ function words(className: string): string[] {
 
 const WEB_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 /** 세 화면 소스를 훑는 디렉터리다. 라우트 디렉터리 하나 아래에 뽑기·결과·공유 세 라우트가 있다. */
-const SCREEN_DIRS = ["components/omikuji", "app/[locale]/omikuji"];
+const SCREEN_DIRS = ["components/omikuji", "app/[locale]/santong"];
 
 /** 주석을 지운 소스다. 주석에 적은 낱말은 화면에 나가지 않아 세지 않는다. */
 function sourceOf(relativePath: string): string {
@@ -136,9 +136,9 @@ describe("epic-20261119-i3 뽑기 화면 (ADR-0052 6절, 모양은 ADR-0078)", (
       expect.arrayContaining([
         "components/omikuji/OmikujiDrawPanel.tsx",
         "components/omikuji/OmikujiResult.tsx",
-        "app/[locale]/omikuji/page.tsx",
-        "app/[locale]/omikuji/result/[day]/[n]/page.tsx",
-        "app/[locale]/omikuji/s/[shareId]/page.tsx",
+        "app/[locale]/santong/page.tsx",
+        "app/[locale]/santong/result/[day]/[n]/page.tsx",
+        "app/[locale]/santong/s/[shareId]/page.tsx",
       ]),
     );
 
@@ -151,10 +151,10 @@ describe("epic-20261119-i3 뽑기 화면 (ADR-0052 6절, 모양은 ADR-0078)", (
 
   it("뽑기 화면마다 공통 틀을 한 번만 두른다", () => {
     const counts = [
-      "app/[locale]/omikuji/page.tsx",
-      "app/[locale]/omikuji/result/[day]/[n]/page.tsx",
-      "app/[locale]/omikuji/result/[day]/[n]/not-found.tsx",
-      "app/[locale]/omikuji/s/[shareId]/page.tsx",
+      "app/[locale]/santong/page.tsx",
+      "app/[locale]/santong/result/[day]/[n]/page.tsx",
+      "app/[locale]/santong/result/[day]/[n]/not-found.tsx",
+      "app/[locale]/santong/s/[shareId]/page.tsx",
       "components/omikuji/OmikujiResult.tsx",
       "components/omikuji/OmikujiResultNotFound.tsx",
       "components/omikuji/OmikujiShareNotFound.tsx",
@@ -164,17 +164,17 @@ describe("epic-20261119-i3 뽑기 화면 (ADR-0052 6절, 모양은 ADR-0078)", (
 
     // 서비스 이름은 공통 틀이 보인다(ADR-0078 6절). 틀은 라우트 파일에서 한 번 두르고 그 안에 놓이는 본문은 두르지 않는다.
     expect(counts).toEqual([
-      ["app/[locale]/omikuji/page.tsx", 1],
-      ["app/[locale]/omikuji/result/[day]/[n]/page.tsx", 1],
-      ["app/[locale]/omikuji/result/[day]/[n]/not-found.tsx", 1],
-      ["app/[locale]/omikuji/s/[shareId]/page.tsx", 1],
+      ["app/[locale]/santong/page.tsx", 1],
+      ["app/[locale]/santong/result/[day]/[n]/page.tsx", 1],
+      ["app/[locale]/santong/result/[day]/[n]/not-found.tsx", 1],
+      ["app/[locale]/santong/s/[shareId]/page.tsx", 1],
       ["components/omikuji/OmikujiResult.tsx", 0],
       ["components/omikuji/OmikujiResultNotFound.tsx", 0],
       ["components/omikuji/OmikujiShareNotFound.tsx", 0],
       ["components/omikuji/OmikujiDrawPanel.tsx", 0],
       ["components/omikuji/OmikujiShared.tsx", 0],
     ]);
-    for (const page of ["app/[locale]/omikuji/page.tsx", "app/[locale]/omikuji/s/[shareId]/page.tsx"]) {
+    for (const page of ["app/[locale]/santong/page.tsx", "app/[locale]/santong/s/[shareId]/page.tsx"]) {
       expect(sourceOf(page)).not.toContain("meta.brand");
     }
   });

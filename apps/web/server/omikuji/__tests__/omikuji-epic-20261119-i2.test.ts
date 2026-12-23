@@ -232,7 +232,7 @@ describe("epic-20261119-i2 넘침 방지 (ADR-0050 2.4)", () => {
     expect(["w-full max-w-md", 'className="mt-2 gap-2"', "style={{ maxWidth: '100%' }}", "{ width: 1080, height: 1350 }"].map(hitsOf)).toEqual([[], [], [], []]);
 
     const componentDir = join(REPO_ROOT, "apps/web/components/omikuji");
-    const routes = ["app/[locale]/omikuji/page.tsx", "app/[locale]/omikuji/result/[day]/[n]/page.tsx", "app/[locale]/omikuji/s/[shareId]/page.tsx"].map((route) =>
+    const routes = ["app/[locale]/santong/page.tsx", "app/[locale]/santong/result/[day]/[n]/page.tsx", "app/[locale]/santong/s/[shareId]/page.tsx"].map((route) =>
       join(REPO_ROOT, "apps/web", route),
     );
     const files = [

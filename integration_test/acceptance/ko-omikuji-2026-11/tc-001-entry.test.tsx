@@ -12,7 +12,7 @@
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import OmikujiPage from "@/app/[locale]/omikuji/page";
+import OmikujiPage from "@/app/[locale]/santong/page";
 import { homePageElement } from "@/components/home/home-page-element";
 import { installGtagProbe } from "@/lib/analytics/__tests__/gtag-probe";
 import { resetAnalyticsForTest } from "@/lib/analytics/client";
@@ -74,7 +74,7 @@ afterEach(() => {
 });
 
 describe("TC-ko-omikuji-2026-11-001 한국어 첫 화면 입구", () => {
-  it("TC-ko-omikuji-2026-11-001 한국어 첫 화면에 글자가 보이는 입구 링크가 하나 있고 대상이 /omikuji 이며 누르면 그리로 이동하고 한국어 뽑기 화면이 남은 횟수와 뽑기 동작을 그린다", async () => {
+  it("TC-ko-omikuji-2026-11-001 한국어 첫 화면에 글자가 보이는 입구 링크가 하나 있고 대상이 /santong 이며 누르면 그리로 이동하고 한국어 뽑기 화면이 남은 횟수와 뽑기 동작을 그린다", async () => {
     probe = installGtagProbe({ consent: "denied", measurementId: TEST_MEASUREMENT_ID });
     spy = installAssignSpy();
     const element = await homePageElement("ko");
@@ -93,7 +93,7 @@ describe("TC-ko-omikuji-2026-11-001 한국어 첫 화면 입구", () => {
     // 공통 틀(머리·서랍·바닥 내비)도 뽑기로 잇는다. 틀은 `data-frame-chrome` 으로 찾아 빼고 본문만 센다.
     const bodyLinks = [...container.querySelectorAll(`a[href="${OMIKUJI}"]`)].filter((link) => link.closest("[data-frame-chrome]") === null);
     expect(bodyLinks, "a[href=/omikuji] 는 본문에 1개").toHaveLength(1);
-    expect(bodyLinks[0] === entry, "본문의 /omikuji 링크는 입구 링크다").toBe(true);
+    expect(bodyLinks[0] === entry, "본문의 /santong 링크는 입구 링크다").toBe(true);
 
     expect(parts.leads, "입구 안내(LEAD)는 정확히 1개").toHaveLength(1);
     const lead = parts.lead;
@@ -113,7 +113,7 @@ describe("TC-ko-omikuji-2026-11-001 한국어 첫 화면 입구", () => {
     // (나) 보통 누름 한 번
     fireEvent.click(entry, { button: 0 });
     vi.runOnlyPendingTimers();
-    expect(spy.assign.mock.calls, "location.assign 은 /omikuji 로 정확히 한 번").toEqual([[OMIKUJI]]);
+    expect(spy.assign.mock.calls, "location.assign 은 /santong 로 정확히 한 번").toEqual([[OMIKUJI]]);
 
     // (다) 화면을 비우고 한국어 뽑기 화면 라우트를 그린다
     cleanup();

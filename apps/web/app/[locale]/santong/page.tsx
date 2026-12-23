@@ -67,7 +67,7 @@ export default async function OmikujiPage({ params }: Params): Promise<JSX.Eleme
       {ld && <JsonLdScript json={ld} />}
       <ScreenFrame
         locale="ko"
-        pathname="/omikuji"
+        pathname="/santong"
         open={openLocales({ ENABLED_LOCALES: process.env.ENABLED_LOCALES })}
         title={<OmikujiFrameTitle title={OMIKUJI_HEAD_COPY_KO.drawTitle} backHref="/" backLabel={OMIKUJI_HEAD_COPY_KO.drawBack} />}
       >

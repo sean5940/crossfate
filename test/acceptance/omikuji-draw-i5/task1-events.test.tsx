@@ -17,7 +17,7 @@
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { renderOmikujiSharedPage } from "@/app/[locale]/omikuji/s/[shareId]/page";
+import { renderOmikujiSharedPage } from "@/app/[locale]/santong/s/[shareId]/page";
 import { trackEvent } from "@/lib/analytics/client";
 import { ANALYTICS_EVENT_PARAMS, ANALYTICS_EVENT_PARAM_VALUES } from "@/lib/analytics/events";
 import { createSeededRandom } from "@/test-support/seeded-random";
@@ -383,7 +383,7 @@ function plantPrivateValues(): void {
   }
   document.cookie = `i5_birth=${BIRTH}; path=/`;
   document.cookie = `i5_wish=${encodeURIComponent(WISH)}; path=/`;
-  window.history.replaceState({}, "", `/omikuji?birth=${BIRTH}&b=${BIRTH_COMPACT}&wish=${encodeURIComponent(WISH)}`);
+  window.history.replaceState({}, "", `/santong?birth=${BIRTH}&b=${BIRTH_COMPACT}&wish=${encodeURIComponent(WISH)}`);
 }
 
 /** 금지 값 목록이다. 시드 기록과 시험 세계의 모든 뽑기 행(뽑기 ID·시조 세 줄·풀이·오늘 해 볼 일)을 담는다. */
@@ -425,7 +425,7 @@ describe("TC-omikuji-draw-i5-008 이벤트 개인정보", () => {
     fakeServer({ world, random: createSeededRandom(5), token: TOKEN_A });
 
     // (1) 뽑기 화면: 센서 값을 실은 흔들기로 한 번 뽑아 결과를 그린다
-    const target = await drawViaPanel({ via: "shake", remaining: 2, lastResultPath: `/omikuji/result/${DAY0}/1`, leadSamples: sensorLead() });
+    const target = await drawViaPanel({ via: "shake", remaining: 2, lastResultPath: `/santong/result/${DAY0}/1`, leadSamples: sensorLead() });
     await renderResult(world, TOKEN_A, target);
     await flush();
     cleanup();
@@ -495,7 +495,7 @@ describe("TC-omikuji-draw-i5-008 이벤트 개인정보", () => {
     const ga4Fetch = watchGa4Fetch();
 
     // (1) 뽑기 화면
-    const target = await drawViaPanel({ via: "shake", remaining: 2, lastResultPath: `/omikuji/result/${DAY0}/1`, consent: "denied", leadSamples: sensorLead() });
+    const target = await drawViaPanel({ via: "shake", remaining: 2, lastResultPath: `/santong/result/${DAY0}/1`, consent: "denied", leadSamples: sensorLead() });
     await renderResult(world, TOKEN_A, target, "denied");
     await flush();
     cleanup();

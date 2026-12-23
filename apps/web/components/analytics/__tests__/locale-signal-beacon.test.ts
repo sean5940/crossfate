@@ -14,13 +14,13 @@ describe("clientLocaleTransition", () => {
     const move = (prevPath: string, nextPath: string, cookieValue: string | null) =>
       clientLocaleTransition({ prevPath, nextPath, cookieValue, open });
 
-    expect(move("/en", "/ko/omikuji", "en")).toEqual({
+    expect(move("/en", "/ko/santong", "en")).toEqual({
       writeCookie: "ko",
       signal: { kind: "switch", from: "en", to: "ko" },
     });
     expect(move("/en", "/en/guides", "ko")).toEqual(NOTHING);
-    expect(move("/ko", "/ja/omikuji", "ko")).toEqual(NOTHING);
-    expect(move("/ko", "/omikuji", "ko")).toEqual(NOTHING);
+    expect(move("/ko", "/ja/santong", "ko")).toEqual(NOTHING);
+    expect(move("/ko", "/santong", "ko")).toEqual(NOTHING);
     // 이전 값이 없거나 닫힌 언어거나 이미 새 언어면 쓰기만 하고 바꿈으로 세지 않는다.
     for (const cookieValue of [null, "ja", "ko"]) {
       expect(move("/en", "/ko", cookieValue), String(cookieValue)).toEqual({ writeCookie: "ko", signal: null });

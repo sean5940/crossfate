@@ -53,10 +53,10 @@ describe("사이트맵 항목", () => {
 
   it("뽑기 화면은 한국어 주소 하나로 들어가고 대체 주소는 한국어와 x-default 둘이다", () => {
     const entries = buildSitemap();
-    const draw = entries.filter((e) => e.url === `${ORIGIN}/omikuji`);
+    const draw = entries.filter((e) => e.url === `${ORIGIN}/santong`);
     expect(draw).toHaveLength(1);
-    expect(draw[0]?.alternates?.languages).toEqual({ ko: `${ORIGIN}/omikuji`, "x-default": `${ORIGIN}/omikuji` });
-    expect(entries.some((e) => e.url === `${ORIGIN}/en/omikuji`)).toBe(false);
+    expect(draw[0]?.alternates?.languages).toEqual({ ko: `${ORIGIN}/santong`, "x-default": `${ORIGIN}/santong` });
+    expect(entries.some((e) => e.url === `${ORIGIN}/en/santong`)).toBe(false);
   });
 
   it.each(["manse", "iljin", "taekil"])("%s 화면은 한국어 주소 하나로 들어가고 대체 주소가 없다", (tool) => {

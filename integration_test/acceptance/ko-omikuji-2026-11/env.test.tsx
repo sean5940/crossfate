@@ -11,7 +11,7 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import OmikujiPage from "@/app/[locale]/omikuji/page";
+import OmikujiPage from "@/app/[locale]/santong/page";
 import { HomeOmikujiEntry } from "@/components/home/HomeOmikujiEntry";
 import { HomeOmikujiEntryLink } from "@/components/home/HomeOmikujiEntryLink";
 import { homeOmikujiEntryHref } from "@/components/home/omikuji-entry";
@@ -81,8 +81,8 @@ describe("env: ko-omikuji-2026-11 jsdom 실행 환경", () => {
   it("env: location.assign 대역이 부른 인자를 잡고 되돌리면 실제 location 으로 돌아간다", () => {
     const real = window.location;
     const spy = installAssignSpy();
-    window.location.assign("/omikuji");
-    expect(spy.assign.mock.calls).toEqual([["/omikuji"]]);
+    window.location.assign("/santong");
+    expect(spy.assign.mock.calls).toEqual([["/santong"]]);
     expect(window.location.href).toBe(real.href);
     spy.restore();
     expect(window.location).toBe(real);

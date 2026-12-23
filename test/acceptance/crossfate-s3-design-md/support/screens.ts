@@ -82,7 +82,7 @@ export async function publicScreens(baseUrl: string, seed: Seed): Promise<Public
     },
     {
       name: "뽑기",
-      path: "/ko/omikuji",
+      path: "/ko/santong",
       primary: KEYS.shakeStart,
       alternate: HOME.en,
       ready: `${sel(KEYS.boxScene)}, ${sel(KEYS.fallbackBox)}`,
@@ -98,7 +98,7 @@ export async function publicScreens(baseUrl: string, seed: Seed): Promise<Public
     },
     {
       name: "뽑기 공유",
-      path: `/ko/omikuji/s/${seed.shareId}`,
+      path: `/ko/santong/s/${seed.shareId}`,
       primary: ["ux.epic_20261119_i2.03.join_draw"],
       alternate: HOME.en,
     },

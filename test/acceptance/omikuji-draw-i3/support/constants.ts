@@ -37,15 +37,15 @@ export const WISH_TEXT = "합격하게 해 주세요";
 
 /** 공유 주소 꼴이다. 값이 아니라 꼴만 견준다. */
 export const SHARE_ID_RE = /^[0-9A-Za-z]{12}$/;
-export const SHARE_PATH_RE = /^\/omikuji\/s\/([0-9A-Za-z]{12})$/;
+export const SHARE_PATH_RE = /^\/santong\/s\/([0-9A-Za-z]{12})$/;
 /** 공유 주소에 붙는 추적 검색어다. */
 export const SHARE_QUERY = "utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i3";
 
 /** 기대 경로다. */
-export const DRAW_PATH = "/omikuji";
+export const DRAW_PATH = "/santong";
 export const BIRTH_KO = "/birth";
 export function resultPathOf(day: string, n: number): string {
-  return `/omikuji/result/${day}/${n}`;
+  return `/santong/result/${day}/${n}`;
 }
 
 /** 단계다. 구현의 목록을 쓰지 않는다. */

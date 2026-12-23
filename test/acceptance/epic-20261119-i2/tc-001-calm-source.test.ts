@@ -26,9 +26,9 @@ vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const COMPONENT_DIR = join(REPO_ROOT, "apps/web/components/omikuji");
 const ROUTES = [
-  join(REPO_ROOT, "apps/web/app/[locale]/omikuji/page.tsx"),
-  join(REPO_ROOT, "apps/web/app/[locale]/omikuji/result/[day]/[n]/page.tsx"),
-  join(REPO_ROOT, "apps/web/app/[locale]/omikuji/s/[shareId]/page.tsx"),
+  join(REPO_ROOT, "apps/web/app/[locale]/santong/page.tsx"),
+  join(REPO_ROOT, "apps/web/app/[locale]/santong/result/[day]/[n]/page.tsx"),
+  join(REPO_ROOT, "apps/web/app/[locale]/santong/s/[shareId]/page.tsx"),
 ];
 
 /** 관측 항목 (1)~(4) 의 정규식이다. (2) 는 여러 줄 텍스트라 줄 머리도 `^` 로 잡도록 `m` 을 붙였다. */

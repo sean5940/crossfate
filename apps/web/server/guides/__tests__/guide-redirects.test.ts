@@ -8,6 +8,7 @@ vi.mock("../../seo/release", () => ({ isIndexingReleased: () => mode.released })
 vi.mock("../guide-source", () => ({ getGuideArticles: () => mode.articles }));
 
 import nextConfig from "../../../next.config";
+import { santongRedirects } from "@/server/omikuji/santong-redirects";
 import { buildGuideRedirects, guideRedirectFor, guideRedirectsForConfig } from "../guide-redirects";
 
 function article(slug: string, lang: GuideLang): GuideArticle {
@@ -76,13 +77,14 @@ describe("해설 글 언어판 영구 이동 규칙", () => {
 });
 
 describe("next.config 의 redirects()", () => {
-  it("호스트 이동 규칙 넷을 앞에 그대로 두고 해설 글 규칙을 뒤에 붙인다", async () => {
+  it("호스트 이동 규칙 넷 뒤에 옛 뽑기 주소 규칙과 해설 글 규칙을 차례로 붙인다", async () => {
     vi.stubEnv("ENABLED_LOCALES", "ko,en,ja");
     const all = await nextConfig.redirects?.();
     const guide = guideRedirectsForConfig(ENV_KO_EN_JA);
     expect(guide.length).toBe(6);
-    expect(all?.length).toBe(4 + 6);
+    expect(all?.length).toBe(4 + 6 + 6);
     expect(all?.slice(0, 4).every((r) => "has" in r && r.destination.startsWith("https://crossfate.app/"))).toBe(true);
-    expect(all?.slice(4)).toEqual(guide);
+    expect(all?.slice(4, 10)).toEqual(santongRedirects());
+    expect(all?.slice(10)).toEqual(guide);
   });
 });

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * 첫 화면 뽑기 입구가 한국어 첫 화면에만 있는지 보는 시험이다 (ADR-0055 2.1, 6절 필수 게이트 시험).
- * 입구 묶음은 진입 조각 목록보다 뒤에 있고 영어 첫 화면에는 입구 요소와 /omikuji 링크가 없다.
+ * 입구 묶음은 진입 조각 목록보다 뒤에 있고 영어 첫 화면에는 입구 요소와 /santong 링크가 없다.
  */
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -34,7 +34,7 @@ async function renderHomeMain(locale: "ko" | "en"): Promise<Element> {
 describe("첫 화면 뽑기 입구", () => {
   it("omikuji entry only on korean home", async () => {
     vi.stubEnv("ENABLED_LOCALES", "ko,en");
-    expect(homeOmikujiEntryHref("ko")).toBe("/omikuji");
+    expect(homeOmikujiEntryHref("ko")).toBe("/santong");
     expect(homeOmikujiEntryHref("en")).toBeNull();
 
     // 한국어: 안내 하나와 링크 하나가 진입 조각 목록 뒤 묶음에 있다.
@@ -46,16 +46,16 @@ describe("첫 화면 뽑기 입구", () => {
     const link = links[0]!;
     const lead = leads[0]!;
     expect(link.tagName).toBe("A");
-    expect(link.getAttribute("href")).toBe("/omikuji");
+    expect(link.getAttribute("href")).toBe("/santong");
     expect(link.textContent).toBe("흔들어 오늘의 운세 뽑기");
     expect(lead.tagName).toBe("P");
     expect(lead.textContent).toBe(HOME_OMIKUJI_ENTRY_COPY_KO.lead);
     const list = ko.querySelector('[data-ux-key="ux.epic_20261102.01.card_list"]')!;
     expect(list.compareDocumentPosition(link)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(ko.querySelectorAll('a[href="/omikuji"]')).toHaveLength(1);
+    expect(ko.querySelectorAll('a[href="/santong"]')).toHaveLength(1);
     cleanup();
 
-    // 영어: 입구 요소도 /omikuji 링크도 없다.
+    // 영어: 입구 요소도 /santong 링크도 없다.
     const en = await renderHomeMain("en");
     expect(en.querySelector("h1")).not.toBeNull();
     expect(en.querySelectorAll(`[data-ux-key^="ux.ko_omikuji_2026_11.01."]`)).toHaveLength(0);

@@ -95,6 +95,7 @@ const PAGE_TYPE_BY_HEAD: ReadonlyMap<string, EntryPageType> = new Map([
   ["system", "system"],
   ["compare", "compare"],
   ["type", "type"],
+  ["santong", "omikuji"],
   ["omikuji", "omikuji"],
   ["result", "result"],
   ["match", "result"],

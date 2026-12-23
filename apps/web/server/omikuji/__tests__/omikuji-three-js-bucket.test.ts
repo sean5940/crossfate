@@ -106,7 +106,7 @@ describe("ADR-0069 상자 장면 게이트", () => {
 
   it("three and rapier only behind box-3d dynamic import", () => {
     // 첫 화면·뽑기 화면 라우트(페이지·레이아웃)의 정적 import 닫힘에 three·addons·Rapier 가 없다.
-    const routes = ["app/layout.tsx", "app/[locale]/layout.tsx", "app/[locale]/page.tsx", "app/[locale]/omikuji/page.tsx", "app/[locale]/omikuji/layout.tsx"]
+    const routes = ["app/layout.tsx", "app/[locale]/layout.tsx", "app/[locale]/page.tsx", "app/[locale]/santong/page.tsx", "app/[locale]/santong/layout.tsx"]
       .map((relative) => path.join(WEB_ROOT, relative))
       .filter((file) => {
         try {
@@ -115,7 +115,7 @@ describe("ADR-0069 상자 장면 게이트", () => {
           return false;
         }
       });
-    expect(routes.map((file) => path.relative(WEB_ROOT, file))).toEqual(expect.arrayContaining(["app/[locale]/page.tsx", "app/[locale]/omikuji/page.tsx", "app/[locale]/layout.tsx"]));
+    expect(routes.map((file) => path.relative(WEB_ROOT, file))).toEqual(expect.arrayContaining(["app/[locale]/page.tsx", "app/[locale]/santong/page.tsx", "app/[locale]/layout.tsx"]));
     expect(staticHeavyReach(routes)).toEqual([]);
 
     // 무거운 패키지를 정적으로 부르는 소스는 산통 장면 하나다.

@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 import { defaultLocaleRewrites, enabledLocalesBuildEnv } from "./i18n/config";
 import { TEXT_STRETCH_ENV } from "./lib/i18n/stretch";
 import { guideRedirectsForConfig } from "./server/guides/guide-redirects";
+import { santongRedirects } from "./server/omikuji/santong-redirects";
 import { checkoutRedirectRewrites } from "./server/paid-sale/checkout-redirect";
 import { isFreeOpen } from "./server/paid-sale/free-open";
 import { isIndexingReleased } from "./server/seo/release";
@@ -74,7 +75,7 @@ const nextConfig: NextConfig = {
         },
       ];
     });
-    return [...hostRules, ...guideRedirectsForConfig()];
+    return [...hostRules, ...santongRedirects(), ...guideRedirectsForConfig()];
   },
 
   /**

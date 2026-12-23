@@ -159,7 +159,7 @@ describe("handleDrawRequest 발급 결과", () => {
 
     expect([result.status, result.body]).toEqual([
       409,
-      { status: "exhausted", kstDay: DAY, remaining: 0, lastResultPath: `/omikuji/result/${DAY}/${OMIKUJI_DAILY_LIMIT}` },
+      { status: "exhausted", kstDay: DAY, remaining: 0, lastResultPath: `/santong/result/${DAY}/${OMIKUJI_DAILY_LIMIT}` },
     ]);
   });
 
