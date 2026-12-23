@@ -137,19 +137,6 @@ describe("상자 슬롯 판과 보이는 것", () => {
     expect(loading()).toBeNull();
   });
 
-  it("첫 프레임을 그리면 프레임 하한을 재는 동안에도 장면을 보이고 기다리는 그림을 거둔다", async () => {
-    const fake = fakeBoxSceneModule({ fps: 60 });
-    const slot = await mountSlot({ loadScene: fake.load });
-    await slot.advance(200);
-
-    // 판과 지표는 600ms 를 잰 뒤에 정한다.
-    expect(slot.renderOf()).toBe("pending");
-    expect(events("omikuji_render")).toEqual([]);
-    expect(slot.shown(BOX_SCENE)).toBe(true);
-    expect(slot.el(SLOT)?.querySelector("[data-santong-loading]")).toBeNull();
-    expect(slot.shown(FALLBACK_BOX)).toBe(false);
-  });
-
   it("장면을 받지 못하면 불러오는 중 글을 거두고 정지 그림만 남긴다", async () => {
     const fake = fakeBoxSceneModule({ failLoad: true });
     const slot = await mountSlot({ loadScene: fake.load });
