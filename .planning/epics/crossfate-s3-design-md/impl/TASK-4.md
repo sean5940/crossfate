@@ -90,6 +90,8 @@ superseded-by: null
 
 공개 화면과 결과·궁합 화면을 폭 375·1280 과 375 어두운 판에서 찍었다. 모두 200 이고 가로 넘침과 콘솔 오류가 없었다. 사진은 리뷰 수정 전 커밋에서 찍었다. 그 뒤 화면 모양은 바뀌지 않았다.
 
+- 결정 기록 (2026-12-23, 하네스): `integration_test/acceptance/epic-20261104/task1-checkout.test.ts`, `integration_test/acceptance/epic-20261104/task2-forms.test.ts`, `integration_test/acceptance/epic-20261104/task5-entry.test.ts`, `integration_test/acceptance/epic-20261116-i4/type-page-ux-key.test.ts`, `test/acceptance/epic-20261102/golden-changed.test.tsx`, `test/acceptance/epic-20261102/golden-unchanged.test.tsx`, `test/acceptance/epic-20261116/regression.test.ts`, `test/acceptance/epic-20261116-i2/regression.test.ts`, `test/acceptance/epic-20261116-i3/regression.test.ts`, `test/acceptance/global-reach-10k/body-overlap.test.ts`, `test/acceptance/omikuji-draw-i2/task1-shared-page.test.ts`, `test/acceptance/open-to-unlock/checkout-block.test.tsx`, `test/acceptance/seo-geo-aeo/guide-components.test.tsx`, `test/acceptance/result-expectation-gap/paid-slot-golden.test.ts`, `test/acceptance/result-expectation-gap-2/paid-slot-golden.test.ts`, `test/acceptance/epic-20261104/task1-sticky-buy-bar.test.tsx` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-7(PR #1094)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-7 -->
+
 ## N. Notes
 
 - 리뷰에서 나온 둘을 고쳤다. 생년월일 폼의 `noValidate` 를 뺐고 기간 상품 결제의 언어 링크를 영어 첫 화면으로 보냈다.
