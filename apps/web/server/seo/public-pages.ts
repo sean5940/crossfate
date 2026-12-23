@@ -24,7 +24,8 @@ export type PublicPageKind =
   | "guide"
   | "type_index"
   | "omikuji"
-  | "newyear_ddi";
+  | "newyear_ddi"
+  | "date_tool";
 
 export interface PublicPage {
   key: string;
@@ -36,7 +37,7 @@ export interface PublicPage {
 
 /**
  * 페이지 종류마다 내놓는 언어다 (ADR-0076 2.1·6절). `enabled` 는 켜진 언어 모두라는 뜻이다.
- * 유형 목록과 뽑기 화면은 한국어에만 있다(ADR-0035 2.1). 다른 언어로 열면 이 표를 고친다.
+ * 유형 목록과 뽑기 화면(ADR-0035 2.1), 만세력·오늘의 일진·택일 화면(ADR-0081 2.1)은 한국어에만 있다. 다른 언어로 열면 이 표를 고친다.
  */
 export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | readonly SiteLocale[]>> = {
   home: "enabled",
@@ -49,6 +50,7 @@ export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | read
   type_index: ["ko"],
   omikuji: ["ko"],
   newyear_ddi: ["ko", "en"],
+  date_tool: ["ko"],
 };
 
 type Env = Readonly<Record<string, string | undefined>>;

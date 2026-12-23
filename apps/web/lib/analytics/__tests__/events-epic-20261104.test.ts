@@ -177,6 +177,11 @@ describe("ADR-0029 가 정한 분석·구획 상수", () => {
       },
       share_view: { surface: ["omikuji", "result", "match", "group"] },
       share_click: { surface: ["omikuji", "result", "match", "group"], method: ["kakao", "link", "system"] },
+      date_tool_open: { tool: ["manse", "iljin", "taekil"] },
+      date_tool_result: { tool: ["manse", "iljin", "taekil"] },
+      taekil_reason_open: { purpose: ["move", "marriage", "opening", "contract"] },
+      date_tool_entry_view: { place: ["home", "result"] },
+      date_tool_entry_click: { place: ["home", "result"], tool: ["manse", "iljin", "taekil"] },
     });
   });
 

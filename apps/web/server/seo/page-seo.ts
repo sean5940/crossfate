@@ -5,6 +5,7 @@ import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
 import { getMessages } from "@/i18n/messages";
 import { fmt } from "@/i18n/format";
 import { findCompare, compareNames } from "@/lib/compareGuide";
+import { DATE_TOOL_ENTRIES } from "@/lib/date-tools/entries";
 import { findLegal } from "@/lib/legal";
 import { findGuide } from "@/lib/systemGuide";
 import { getGuideArticles } from "@/server/guides/guide-source";
@@ -27,6 +28,13 @@ function typeKeyOf(page: PublicPage): string {
 
 function missing(page: PublicPage, locale: SiteLocale): Error {
   return new Error(`${page.key} 의 ${locale} 판을 찾지 못했습니다`);
+}
+
+/** 만세력·오늘의 일진·택일은 탭 제목과 h1 이 같은 이름이다. */
+function dateToolName(page: PublicPage, locale: SiteLocale): string {
+  const found = DATE_TOOL_ENTRIES.find(({ tool }) => page.key === `date_tool:${tool}`);
+  if (locale !== "ko" || !found) throw missing(page, locale);
+  return found.name;
 }
 
 /** 각 페이지의 generateMetadata 가 내는 title 과 같은 값. */
@@ -71,6 +79,8 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
     case "omikuji":
       if (locale !== "ko") throw missing(page, locale);
       return OMIKUJI_DRAW_COPY_KO.documentTitle;
+    case "date_tool":
+      return dateToolName(page, locale);
     case "newyear_ddi":
       if (locale !== "ko" && locale !== "en") throw missing(page, locale);
       return newyearDdiPageTitle(ddiSlugOfPage(page, locale), locale);
@@ -143,6 +153,8 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale): string 
     case "omikuji":
       if (locale !== "ko") throw missing(page, locale);
       return OMIKUJI_DRAW_COPY_KO.title;
+    case "date_tool":
+      return dateToolName(page, locale);
     case "newyear_ddi":
       if (locale !== "ko" && locale !== "en") throw missing(page, locale);
       return newyearDdiPageHeading(ddiSlugOfPage(page, locale), locale);
