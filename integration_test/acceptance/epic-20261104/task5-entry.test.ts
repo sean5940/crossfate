@@ -219,7 +219,8 @@ describe("결제 안내 카드", () => {
     }
   });
 
-  it("TC-epic-20261104-011 안내 카드와 고정 구매 막대를 따라가도 결제 대행 요청이 없다", async () => {
+  // 고정 구매 막대는 ADR-0078 2.2 가 지웠다. 결제로 가는 진입은 안내 카드 하나다.
+  it("TC-epic-20261104-011 안내 카드를 따라가도 결제 대행 요청이 없다", async () => {
     await assertResultCopy();
     await assertGuideCardCopy();
     useSalesOpenKo();
@@ -234,14 +235,12 @@ describe("결제 안내 카드", () => {
 
     const subjectOf: Readonly<Record<Screen, string>> = { result: resultId, match: matchId };
     for (const screen of SCREENS) {
-      for (const entry of ["guide", "sticky"] as const) {
-        const what = `${screen} ${entry}`;
-        const observed = await settle(() => observeGuideEntryForTest({ screen, entry, locale: "ko", subjectId: subjectOf[screen] }));
-        expect(observed.ok, `${what} 진입 관찰이 던지지 않아야 한다`).toBe(true);
-        if (!observed.ok) throw observed.error;
-        expect(observed.value.gatewayRequests, `${what} 결제 대행 요청 수`).toBe(0);
-        expect(observed.value.opensScreen, `${what} 이 여는 화면`).toEqual({ product: PRODUCT_OF[screen], subjectId: subjectOf[screen] });
-      }
+      const what = `${screen} guide`;
+      const observed = await settle(() => observeGuideEntryForTest({ screen, entry: "guide", locale: "ko", subjectId: subjectOf[screen] }));
+      expect(observed.ok, `${what} 진입 관찰이 던지지 않아야 한다`).toBe(true);
+      if (!observed.ok) throw observed.error;
+      expect(observed.value.gatewayRequests, `${what} 결제 대행 요청 수`).toBe(0);
+      expect(observed.value.opensScreen, `${what} 이 여는 화면`).toEqual({ product: PRODUCT_OF[screen], subjectId: subjectOf[screen] });
     }
   });
 });

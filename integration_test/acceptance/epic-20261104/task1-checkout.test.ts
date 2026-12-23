@@ -12,7 +12,7 @@
 import { JSDOM } from "jsdom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { boxedNesting, isBoxedElement } from "@/components/checkout/boxed";
+import { isBoxedElement } from "@/components/checkout/boxed";
 import { CHECKOUT_BLOCK_ORDER } from "@/components/checkout/CheckoutScreen";
 import { OPEN_STEP_RETIRED_PHRASES_KO } from "@/components/open-step/checkout-messages";
 import {
@@ -242,6 +242,13 @@ describe("결제 화면 환불 링크와 상자", () => {
       .filter((style) => /border|background/i.test(style));
   }
 
+  const PATCH = "[data-ui=patch]";
+
+  /** 다른 조각 안에 든 조각의 `data-ux-key`(없으면 태그 이름) 목록이다. 조각 바탕의 솔기와 구분선은 상자로 세지 않는다(ADR-0078 2.2). */
+  function nestedPatches(root: Element): string[] {
+    return Array.from(root.querySelectorAll(`${PATCH} ${PATCH}`)).map((element) => element.getAttribute("data-ux-key") ?? element.tagName.toLowerCase());
+  }
+
   const pathOf = (href: string | null): string => (href ?? "").split(/[?#]/)[0]!;
 
   for (const product of PRODUCTS) {
@@ -265,13 +272,16 @@ describe("결제 화면 환불 링크와 상자", () => {
         expect(mentionsRefund, "글에 환불이 든 a").toHaveLength(1);
         expect(mentionsRefund[0], "그 a 가 refund_link").toBe(refund);
         expect(anchors.filter((anchor) => (anchor.textContent ?? "").includes("취소·환불 정책")), "취소·환불 정책 글의 a").toHaveLength(0);
-        expect(boxedNesting(document.body), "접기 전 상자 안 상자").toEqual([]);
+        const nestedSample = new JSDOM('<body><div data-ui="patch"><p><a data-ui="patch"></a></p></div></body>').window.document.body;
+        expect(nestedPatches(nestedSample), "겹친 조각 견본은 잡힌다").toEqual(["a"]);
+        expect(document.querySelectorAll(PATCH).length, "결제 화면의 조각 수").toBeGreaterThan(0);
+        expect(nestedPatches(document.body), "접기 전 조각 안 조각").toEqual([]);
         expect(inlineBoxStyles(document), "접기 전 인라인 style 의 테두리·바탕").toEqual([]);
 
         expandFold(document);
         const foldBodies = [DELIVERY_METHOD_KEY, WITHDRAWAL_NOTICE_KEY, ANYONE_OPENS_CHECKOUT_KEY].map((key) => found(byKey(document, key), key));
         expect(foldBodies.map(isBoxedElement), "접힘 안 세 문단은 상자가 아니다").toEqual([false, false, false]);
-        expect(boxedNesting(document.body), "펼친 뒤 상자 안 상자").toEqual([]);
+        expect(nestedPatches(document.body), "펼친 뒤 조각 안 조각").toEqual([]);
         expect(inlineBoxStyles(document), "펼친 뒤 인라인 style 의 테두리·바탕").toEqual([]);
       });
     }

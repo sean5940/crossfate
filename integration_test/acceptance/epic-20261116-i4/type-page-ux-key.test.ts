@@ -36,6 +36,9 @@ const ID = "TC-epic-20261116-i4-007";
  */
 const NON_ELEMENT_KEYS: ReadonlySet<string> = new Set(["ux.global_launch.06.content", "ux.epic_20261122.02.type_art"]);
 
+/** 모든 화면이 함께 쓰는 공통 틀(머리·바닥·서랍)의 Key 접두다. 유형 페이지 본문이 아니라 (나)의 두 대조에서 뺀다(ADR-0078 2.10). */
+const FRAME_KEY_PREFIX = "ux.crossfate_s3_design_md.frame.";
+
 /** `typePageUxKey` 를 부른다. 함수가 없거나 던지면 기대값과 다른 문자열을 돌려 단언에서 실패하게 한다. */
 async function uxKeyOf(element: string): Promise<string> {
   try {
@@ -149,7 +152,7 @@ describe("유형 페이지 화면 Key", () => {
             continue;
           }
           pageCount += 1;
-          const keys = uxKeyElements(page.html).map((element) => element.key);
+          const keys = uxKeyElements(page.html).map((element) => element.key).filter((key) => !key.startsWith(FRAME_KEY_PREFIX));
           rendered[locale][typeKey] = keys;
           const outside = notAllowed(keys.filter((key) => !NON_ELEMENT_KEYS.has(key)), outputSet);
           if (outside.length > 0) problems.push(`${locale}/${typeKey}: 출력 집합 밖 Key ${JSON.stringify([...new Set(outside)])}`);
