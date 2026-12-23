@@ -2,7 +2,7 @@
  * 유형 가르기와 자기 칸(ADR-0079 6절)이 이름을 정한 export 가 그 자리에 있고
  * 표본과 지문 덤프 명령이 약속한 값을 내는지 본다.
  */
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -68,6 +68,9 @@ describe("표본 A", () => {
 
   it("표본 B 와 겹치는 입력이 없다", () => {
     expect(support.auditSamplesDisjoint()).toBe(0);
+    // 세는 함수가 늘 0 을 내도 잡히게 날짜로 따로 센다.
+    const dates = [...support.auditSampleA(), ...auditSample()].map(({ input }) => input.date);
+    expect(new Set(dates).size).toBe(2400);
   });
 });
 
@@ -88,6 +91,23 @@ describe("주소 목록", () => {
 describe("패키지 경계", () => {
   it("축 판정이 자기 칸을 가져오지 않는다", async () => {
     expect(await support.findAxesImportsOfBirthCell(REPO_ROOT)).toEqual([]);
+  });
+
+  it("축 판정이 자기 칸을 경로나 이름으로 가져오면 찾아낸다", async () => {
+    const root = mkdtempSync(join(tmpdir(), "type-variety-axes-"));
+    try {
+      const src = join(root, "packages/axes/src");
+      mkdirSync(src, { recursive: true });
+      writeFileSync(join(src, "a.ts"), 'import { x } from "../../engines/src/birth-cell";\n');
+      writeFileSync(join(src, "b.ts"), 'import { cellIndexOf } from "@crossfate/engines";\n');
+      writeFileSync(join(src, "c.ts"), 'import { computeAll } from "@crossfate/engines";\n');
+      expect(await support.findAxesImportsOfBirthCell(root)).toEqual([
+        { file: "packages/axes/src/a.ts", specifier: "../../engines/src/birth-cell" },
+        { file: "packages/axes/src/b.ts", specifier: "@crossfate/engines" },
+      ]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
 

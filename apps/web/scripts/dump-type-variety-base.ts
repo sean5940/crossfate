@@ -43,7 +43,8 @@ export const main = async (argv: string[] = []): Promise<OpsResult> => {
   const captured = join(workDir, "base-dump.json");
   try {
     const vitest = join(dirname(createRequire(join(repoRoot, "package.json")).resolve("vitest/package.json")), "vitest.mjs");
-    const child = spawnSync(process.execPath, [vitest, "run", CAPTURE_TEST], {
+    // 메인 체크아웃에서 돌릴 때 다른 worktree 의 같은 시험이 같은 파일에 쓰지 않게 뺀다.
+    const child = spawnSync(process.execPath, [vitest, "run", CAPTURE_TEST, "--exclude", ".worktrees/**"], {
       cwd: repoRoot,
       encoding: "utf8",
       maxBuffer: 64 * 1024 * 1024,

@@ -143,7 +143,7 @@ const SOURCE_FILE = /\.(?:[cm]?[jt]s|[jt]sx)$/;
 const MODULE_SPECIFIER = /(?:\bfrom|\bimport|\brequire)\s*\(?\s*(["'`])([^"'`]+)\1/g;
 /** `import … from`·`export … from` 이 진입점에서 꺼내는 이름 묶음. */
 const NAMED_FROM = /\{([^{}]*)\}\s*from\s*(["'])([^"']+)\2/g;
-const BIRTH_CELL_NAME = /birth_?cell/i;
+const BIRTH_CELL_NAME = /birth_?cell|\b(?:dateIndexOf|cellIndexOf|ipchunDdiOf)\b/i;
 
 /**
  * 축 판정(`packages/axes/src`)이 자기 칸을 가져온 자리. 칸이 유형 판정에 끼어들지 않는지 본다.

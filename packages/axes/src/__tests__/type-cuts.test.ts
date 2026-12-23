@@ -196,6 +196,40 @@ describe("deriveDomainCuts 의 옮기기", () => {
   it("표본의 차례를 바꿔도 같은 값을 낸다", () => {
     expect(deriveDomainCuts([...sample].reverse())).toEqual(deriveDomainCuts(sample));
   });
+
+  // 네 크기 모두 한 바퀴만 돌고 끝내면 더 늘릴 자리가 남는다.
+  it.each([179, 263, 347, 359])("%i명 표본에서 끝난 뒤에는 어느 한 영역을 더 옮겨도 실효 유형 수가 늘지 않는다", (size) => {
+    const powerOf = (n: number, times: number) =>
+      Array.from({ length: times }).reduce<number>((value) => (value * n) % size, 1);
+    /** A~D 는 저마다 0 부터 size - 1 까지를 다른 차례로 한 번씩 받는다. E 는 절반씩 갈려 움직이지 않는다. */
+    const people = Array.from({ length: size }, (_, n) => {
+      const valueOf: Record<string, number> = {
+        A: n,
+        B: powerOf(n + 1, 3),
+        C: powerOf(n + 2, 5),
+        D: powerOf(n + 3, 7),
+        E: n % 2 === 0 ? 1 : -1,
+      };
+      return subAxesWith(
+        Object.fromEntries(SUB_AXIS_IDS.map((id) => [id, valueOf[id.charAt(0)]! * (id === "E2" ? -1 : 1)])),
+      );
+    });
+    const effectiveOf = (cuts: DomainCuts) =>
+      effectiveTypeCount(people.map((subAxes) => typeKeyFromSubAxes(subAxes, cuts)));
+
+    const cuts = deriveDomainCuts(people);
+    const movable = ["A", "B", "C", "D"] as const;
+    const median = (size - 1) / 2;
+    expect(movable.filter((domain) => cuts[domain].cut !== median).length).toBeGreaterThanOrEqual(2);
+    // 가르는 값이 k - 0.5 면 음 글자가 k 명이다. 두 글자 모두 45% 이상인 자리만 갈 수 있다.
+    const fewest = Math.ceil(size * CUT_MIN_MINOR_SHARE);
+    for (const domain of movable) {
+      for (let cut = fewest - 0.5; cut <= size - fewest - 0.5; cut += 1) {
+        const moved = effectiveOf({ ...cuts, [domain]: { cut, tieTo: "positive" } });
+        expect(moved, `${domain} ${cut}`).toBeLessThanOrEqual(effectiveOf(cuts) + CUT_GAIN_EPSILON);
+      }
+    }
+  });
 });
 
 describe("유형 키 분포", () => {
