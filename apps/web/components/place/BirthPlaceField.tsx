@@ -10,9 +10,8 @@ import { searchCities, type City } from "@/lib/geo/search";
 
 import { CityOptions } from "./CityOptions";
 import { useCities } from "./useCities";
-import { field } from "../ui";
-
-const FIELD = `${field} px-3 text-[15px]`;
+import { KR_CAPTION, KR_LABEL } from "../newyear/kr-ui";
+import { FIELD_CLASS } from "../ui/Field";
 
 /**
  * 나라 이름 목록.
@@ -89,13 +88,13 @@ export function BirthPlaceField({ defaultCountry, uxKey }: { defaultCountry: str
 
   return (
     <div data-ux-key={uxKey}>
-      <span className="block text-[13px] font-semibold text-[var(--color-text)]">{t.place}</span>
-      <div className="mt-2 grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2">
+      <span className={`block ${KR_LABEL}`}>{t.place}</span>
+      <div className="mt-1.5 grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2">
         <select
           aria-label={t.country}
           value={country}
           onChange={(e) => setCountry(e.target.value)}
-          className={FIELD}
+          className={FIELD_CLASS}
         >
           {countries.map((c) => (
             <option key={c.code} value={c.code} suppressHydrationWarning>
@@ -128,7 +127,7 @@ export function BirthPlaceField({ defaultCountry, uxKey }: { defaultCountry: str
               setOpen(true);
             }}
             onKeyDown={onKeyDown}
-            className={FIELD}
+            className={FIELD_CLASS}
           />
           {open && list.status === "ready" && (
             <CityOptions
@@ -154,11 +153,11 @@ export function BirthPlaceField({ defaultCountry, uxKey }: { defaultCountry: str
         </>
       )}
 
-      <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--color-muted)]">
+      <p className={`mt-1.5 ${KR_CAPTION} text-(--kr-text-muted)`}>
         {city?.admin && city.admin !== city.name ? `${city.admin} · ` : ""}
         {t.placeNote}
       </p>
-      <p className="mt-1 text-[11px] text-[var(--color-muted)]/70">{t.placeSource}</p>
+      <p className={`mt-1 ${KR_CAPTION} text-(--kr-text-muted)`}>{t.placeSource}</p>
     </div>
   );
 }

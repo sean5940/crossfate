@@ -9,6 +9,7 @@ import { pack } from "@crossfate/narrate";
 import { AD_UNLOCK_MESSAGES_KO } from "../../components/ad-unlock/messages";
 import { CHECKOUT_LEGAL_MESSAGES_HAEYO_KO } from "../../components/open-step/legal-editions";
 import { OPEN_STEP_CHECKOUT_MESSAGES_KO } from "../../components/open-step/checkout-messages";
+import { HOME_FEATURE_COPY_KO } from "../../components/home/jogakbo-copy";
 import { HOME_MESSAGES_KO } from "../../components/home/messages";
 import { HOME_OMIKUJI_ENTRY_COPY_KO } from "../../components/home/omikuji-entry";
 import {
@@ -44,6 +45,8 @@ import epicForms from "../../i18n/epic-20261104-forms.json";
 import epicResult from "../../i18n/epic-20261104-result.json";
 import koCompares from "../../i18n/ko/compares.json";
 import koFaq from "../../i18n/ko/faq.json";
+import koFrame from "../../i18n/ko/frame.json";
+import koHomeJogakbo from "../../i18n/ko/home-jogakbo.json";
 import koSystems from "../../i18n/ko/systems.json";
 import koUi from "../../i18n/ko/ui.json";
 import openStepCheckout from "../../i18n/open-step-checkout.json";
@@ -116,6 +119,8 @@ const KO_DIRECTORY_FILES: readonly (readonly [string, unknown])[] = [
   ["apps/web/i18n/ko/faq.json", koFaq],
   ["apps/web/i18n/ko/systems.json", koSystems],
   ["apps/web/i18n/ko/compares.json", koCompares],
+  ["apps/web/i18n/ko/frame.json", koFrame],
+  ["apps/web/i18n/ko/home-jogakbo.json", koHomeJogakbo],
 ];
 
 const SAMPLE_DATE = new Date("2026-11-13T12:00:00+09:00");
@@ -252,6 +257,7 @@ export async function listKoreanScreenSentences(): Promise<readonly ScreenSenten
     if (line.lang === "ko") collect(out, "apps/web/i18n/blocked.json", `lines[${index}].text`, "", line.text);
   });
   collect(out, "apps/web/components/home/messages.ts", "HOME_MESSAGES_KO", "", HOME_MESSAGES_KO);
+  collect(out, "apps/web/components/home/jogakbo-copy.ts", "HOME_FEATURE_COPY_KO", "", HOME_FEATURE_COPY_KO);
   collect(out, "apps/web/components/home/omikuji-entry.ts", "HOME_OMIKUJI_ENTRY_COPY_KO", "", HOME_OMIKUJI_ENTRY_COPY_KO);
   collect(out, "apps/web/components/start-intent/messages.ts", "START_INTENT_MESSAGES.ko", "", START_INTENT_MESSAGES.ko);
   collect(out, TYPE_PAGE_SOURCE, "TYPE_PAGE_COPY_KO", "", TYPE_PAGE_COPY_KO);

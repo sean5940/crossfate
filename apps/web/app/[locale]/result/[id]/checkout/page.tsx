@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { unlockReport } from "@/app/actions";
 import { checkoutPageContent } from "@/components/checkout/checkout-page";
 import { PeriodCheckoutSection } from "@/components/fortune-calendar/PeriodCheckoutSection";
+import { PageFrame } from "@/components/ui/PageFrame";
 import { pageContext } from "@/i18n/server";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
 import { isOwner } from "@/lib/ownership";
@@ -39,9 +40,11 @@ export default async function ResultCheckoutPage({ params, searchParams }: Param
   if (product !== "year-deep" && product !== "week-deep") {
     if (locale !== "ko" && locale !== "en") notFound();
     return (
-      <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
-        {await checkoutPageContent({ product: "luck-deep", id, locale, now: getNow() })}
-      </main>
+      <PageFrame locale={locale} pathname={`/result/${id}/checkout`}>
+        <div className="max-w-2xl pt-4">
+          {await checkoutPageContent({ product: "luck-deep", id, locale, now: getNow() })}
+        </div>
+      </PageFrame>
     );
   }
 
@@ -53,16 +56,19 @@ export default async function ResultCheckoutPage({ params, searchParams }: Param
   const owner = await isOwner(id);
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
-      <PeriodCheckoutSection
-        product="year-deep"
-        subjectId={id}
-        locale={locale}
-        now={now}
-        live={paymentAdapter().live}
-        payerName={defaultPayerName(stored.nickname, owner)}
-        action={unlockReport}
-      />
-    </main>
+    // 상품까지 적어야 언어 링크가 다른 상품(luck-deep) 결제로 가지 않고 첫 화면으로 간다.
+    <PageFrame locale={locale} pathname={`/result/${id}/checkout?product=year-deep`}>
+      <div className="max-w-2xl pt-4">
+        <PeriodCheckoutSection
+          product="year-deep"
+          subjectId={id}
+          locale={locale}
+          now={now}
+          live={paymentAdapter().live}
+          payerName={defaultPayerName(stored.nickname, owner)}
+          action={unlockReport}
+        />
+      </div>
+    </PageFrame>
   );
 }

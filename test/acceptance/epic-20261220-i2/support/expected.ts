@@ -192,8 +192,6 @@ export function termsIn(text: string, terms: readonly string[]): string[] {
 export const PAGE_TITLE = "흔들어 뽑는 오늘의 운세";
 export const DRAW_DOCUMENT_TITLE = "흔들어 뽑는 오늘의 운세 | 교차운세";
 export const RESULT_DOCUMENT_TITLE = "오늘의 운세 결과 | 교차운세";
-export const HOME_ENTRY = "흔들어 뽑는 오늘의 운세도 하루 세 번 무료예요";
-export const BUCKET_ALT = "육각 나무 산통";
 export const OPEN_FAIL = "결과를 열지 못했어요. 잠시 뒤 다시 열어 주세요.";
 export const FREE_NOTICE = "생년월일을 다시 넣으면 새 궁합도 무료로 볼 수 있어요.";
 

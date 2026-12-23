@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 
+import { KR_CAPTION } from "@/components/newyear/kr-ui";
 import { useI18n } from "@/i18n/client";
 import {
   formatCheckoutPhone,
@@ -138,7 +139,7 @@ export function useSaleBuyerFields(mode: BuyerFieldsMode, payerName: string) {
           }}
           onBlur={() => setEmailInvalid(email !== "" && !isCheckoutEmail(email))}
         />
-        <p className="text-[12px] leading-relaxed text-[var(--color-muted)]">
+        <p className={`${KR_CAPTION} text-(--kr-text-muted)`}>
           {withPhone ? t.customerHelp : getOverseasCustomerHelp(locale)}
         </p>
       </div>

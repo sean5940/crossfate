@@ -1,42 +1,10 @@
 import Link from "next/link";
 
 import { JagaeBand } from "@/components/newyear/JagaeBand";
-import { KR_BRAND, KR_CAPTION, KrIcon, type KrIconName } from "@/components/newyear/kr-ui";
+import { KR_BRAND, KR_CAPTION, KrIcon } from "@/components/newyear/kr-ui";
 import { newyearCopy } from "@/components/newyear/newyear-copy";
-import { publicPath } from "@/i18n/public-path";
-import { guideIndexLinkLang } from "@/server/guides/guide-routing";
-import { getGuideArticles } from "@/server/guides/guide-source";
-import { birthPagePath } from "@/server/newyear/paths";
+import { ACTIVE_PATCH, ACTIVE_PATCH_WIDE, navItems } from "@/components/ui/nav-items";
 import type { NewyearLocale } from "@/server/newyear/texts";
-import { isIndexingReleased } from "@/server/seo/release";
-
-type NavItem = { key: "home" | "birth" | "omikuji" | "guide" | "types"; href: string };
-
-/** 열린 쪽으로 가는 항목만 남긴다. 뽑기와 유형은 한국어만 열려 있고 해설 글은 공개된 언어에만 있다. */
-function navItems(locale: NewyearLocale): NavItem[] {
-  const guideOpen = isIndexingReleased() && guideIndexLinkLang(locale, getGuideArticles()) !== null;
-  const items: (NavItem | false)[] = [
-    { key: "home", href: publicPath(locale, "") },
-    { key: "birth", href: birthPagePath(locale) },
-    locale === "ko" && { key: "omikuji", href: publicPath(locale, "/omikuji") },
-    guideOpen && { key: "guide", href: publicPath(locale, "/guides") },
-    locale === "ko" && { key: "types", href: publicPath(locale, "/type") },
-  ];
-  return items.filter((item) => item !== false);
-}
-
-const ICONS: Record<NavItem["key"], KrIconName> = {
-  home: "home",
-  birth: "birth",
-  omikuji: "omikuji",
-  guide: "guide",
-  types: "types",
-};
-
-/** 고른 항목의 조각이다. 밝은 판은 두 천을 이은 조각보, 어두운 판은 자개 한 조각이다. */
-const ACTIVE_PATCH =
-  "bg-[linear-gradient(90deg,var(--kr-yeonjjok)_0_66%,var(--kr-seam-day)_66%_68%,var(--kr-yeonchija)_68%)] " +
-  "dark:bg-none dark:bg-(--kr-jagae) dark:text-(--kr-ottchil) dark:border-b dark:border-(--kr-jagae-deep)";
 
 /**
  * 신년 화면의 내비게이션이다. 좁은 폭은 틀 바닥에 붙는 막대, 넓은 폭은 왼쪽 서랍이다.
@@ -67,9 +35,9 @@ export function NewyearNav({ locale }: { locale: NewyearLocale }) {
                 href={href}
                 prefetch={false}
                 className={
-                  `${KR_CAPTION} relative isolate flex h-full flex-col items-center justify-center gap-1 text-center ` +
+                  `${KR_CAPTION} flex h-full flex-col items-center justify-center gap-1 text-center ` +
                   "min-[840px]:h-12 min-[840px]:flex-row min-[840px]:justify-start min-[840px]:gap-3 min-[840px]:px-4 " +
-                  `min-[840px]:text-[15px] min-[840px]:leading-[22px] ${active ? "font-bold min-[840px]:dark:text-(--kr-ottchil)" : ""}`
+                  `min-[840px]:text-[15px] min-[840px]:leading-[22px] ${active ? `font-bold ${ACTIVE_PATCH_WIDE}` : ""}`
                 }
               >
                 <span
@@ -77,13 +45,7 @@ export function NewyearNav({ locale }: { locale: NewyearLocale }) {
                     active ? `${ACTIVE_PATCH} min-[840px]:contents` : ""
                   }`}
                 >
-                  {active ? (
-                    <span
-                      aria-hidden="true"
-                      className={`absolute inset-0 -z-10 hidden min-[840px]:block ${ACTIVE_PATCH}`}
-                    />
-                  ) : null}
-                  <KrIcon name={ICONS[key]} filled={active} />
+                  <KrIcon name={key} filled={active} />
                 </span>
                 <span className="max-w-full">{nav[key]}</span>
               </Link>

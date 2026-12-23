@@ -3,7 +3,7 @@ import type { AxisNarrative } from "@crossfate/narrate";
 import { fmt } from "@/i18n/format";
 import type { UiMessages } from "@/i18n/messages";
 
-import { card } from "./ui";
+import { patchClass } from "./ui/Patch";
 
 /** 판정 종류마다 배지 색. 이름은 문구 사전 verdict 아래에 있다. */
 const KIND = {
@@ -34,7 +34,7 @@ export function NarrativeCard({
   const style = KIND[verdict.kind];
 
   return (
-    <article className={`${card} p-5`}>
+    <article data-ui="patch" className={patchClass("kr-saemosi")}>
       <header className="flex items-start justify-between gap-3">
         <div>
           <h3 className="font-display text-lg font-bold">{names.label}</h3>

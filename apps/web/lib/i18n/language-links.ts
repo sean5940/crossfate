@@ -1,8 +1,10 @@
 /**
  * 언어 고르기 줄이 쓰는 링크 목록이다 (ADR-0076 2.10·6절). 등록표만 읽는 순수 모듈이다.
  */
-import { DEFAULT_LOCALE, enabledLocales, isSupportedLocale, type SupportedLocale } from "@/i18n/config";
+import { DEFAULT_LOCALE, enabledLocales, isSupportedLocale, type AppLocale, type SupportedLocale } from "@/i18n/config";
+import type { OperatorLocale } from "@/i18n/locale-route";
 import { publicPath } from "@/i18n/public-path";
+import { getGuideArticles } from "@/server/guides/guide-source";
 import { SITE_LOCALES, type SiteLocale } from "@/server/seo/locales";
 import { listPublicPages } from "@/server/seo/public-pages";
 
@@ -56,4 +58,91 @@ export function languageLinksFor(
     if (pair !== undefined) return { locale, href: pair, hreflang: locale };
     return { locale, href: guideIndex?.paths.get(locale) ?? publicPath(locale, ""), hreflang: null };
   });
+}
+
+/** 한국어와 영어에 다 있는 화면이다. */
+const SHARED_ROUTES = [
+  "/",
+  "/birth",
+  "/compare/[slug]",
+  "/deleted",
+  "/guides",
+  "/guides/[slug]",
+  "/invite/[id]",
+  "/legal/[slug]",
+  "/legal/[slug]/editions/[date]",
+  "/match/[id]",
+  "/match/[id]/checkout",
+  "/newyear",
+  "/newyear/ddi/[slug]",
+  "/newyear/me",
+  "/newyear/r/[token]",
+  "/result/[id]",
+  "/result/[id]/checkout",
+  "/system/[slug]",
+  "/type/[slug]",
+] as const;
+
+/**
+ * 언어마다 화면이 있는 라우트다(ADR-0078 6절). `[이름]` 은 아무 글자나 받는 한 마디다.
+ * 영어에는 유형 목록(`/type`)이 없고 유형 소개(`/type/<이름>`)만 있어 첫 마디만으로는 가르지 못한다.
+ * 새 화면을 내거나 언어를 여는 에픽이 이 표를 함께 고친다.
+ */
+export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string[]>> = {
+  ko: [
+    ...SHARED_ROUTES,
+    "/group/[id]",
+    "/group/[id]/checkout",
+    "/group/[id]/join",
+    "/omikuji",
+    "/omikuji/result/[day]/[n]",
+    "/omikuji/s/[shareId]",
+    "/type",
+  ],
+  en: SHARED_ROUTES,
+  ja: [],
+  "zh-hant": [],
+  th: [],
+  vi: [],
+};
+
+/** `pathname` 은 언어 접두가 없는 경로다. */
+export function hasLocaleRoute(locale: OperatorLocale, pathname: string): boolean {
+  const segments = pathname.split("/").filter(Boolean);
+  return LOCALE_ROUTE_TABLE[locale].some((route) => {
+    const parts = route.split("/").filter(Boolean);
+    return parts.length === segments.length && parts.every((part, i) => part.startsWith("[") || part === segments[i]);
+  });
+}
+
+/** 이름이 언어마다 다르거나 글이 한 언어에만 있을 수 있어 등록표의 짝만 믿는 첫 마디다. */
+const REGISTRY_ONLY_SECTIONS: ReadonlySet<string> = new Set([...GUIDE_SECTIONS, "type"]);
+
+/** 등록표를 모든 언어가 켜진 것으로 읽는다. 어느 언어를 보일지는 부르는 쪽의 `open` 이 정한다. */
+const EVERY_LOCALE: Readonly<Record<string, string>> = { ENABLED_LOCALES: SITE_LOCALES.join(",") };
+
+/** 그 언어에 있는 해설 목록이나 해설 글이다. 등록표는 색인 공개 전에 해설을 빼므로 글 목록을 바로 본다. */
+function hasGuidePage(locale: OperatorLocale, segments: readonly string[]): boolean {
+  const [section, slug, ...rest] = segments;
+  if (section !== "guides" || rest.length > 0) return false;
+  return getGuideArticles().some((a) => a.lang === locale && (slug === undefined || a.slug === slug));
+}
+
+/**
+ * 지금 화면의 다른 언어 주소다. 등록표의 짝, 그 언어에도 있는 같은 화면, 그 언어 첫 화면 차례로 고른다.
+ * 언어·색인 스위치를 보지 않아 어느 프로세스에서 불러도 답이 같다. `pathname` 에 언어 접두가 붙어 있어도 된다.
+ */
+export function languageAlternateHref(pathname: string, from: AppLocale, to: OperatorLocale): string {
+  const { segments } = splitLocale(pathname);
+  const path = segments.length === 0 ? "" : `/${segments.join("/")}`;
+  if (hasGuidePage(to, segments)) return publicPath(to, path);
+  const here = decoded(publicPath(from, path));
+  const page = listPublicPages(EVERY_LOCALE).find(({ paths }) => {
+    const own = paths.get(from as SiteLocale);
+    return own !== undefined && decoded(own) === here;
+  });
+  const pair = page?.paths.get(to as SiteLocale);
+  if (pair !== undefined) return pair;
+  if (!REGISTRY_ONLY_SECTIONS.has(segments[0] ?? "") && hasLocaleRoute(to, path)) return publicPath(to, path);
+  return publicPath(to, "");
 }

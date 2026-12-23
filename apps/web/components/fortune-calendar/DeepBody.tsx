@@ -8,10 +8,11 @@
  * 초점 함수를 모듈 수준에 하나만 두는 것은 매 렌더 새 함수를 ref 로 주면 재렌더마다 초점이 다시 당겨지기 때문이다.
  */
 
-import { card } from "../ui";
+import { KR_BODY, KR_CAPTION } from "@/components/newyear/kr-ui";
 import type { PeriodDeepBody } from "@/server/fortune-calendar/deep-content";
 import { formatLottoLine } from "@/server/fortune-calendar/lotto";
 
+import { ROW_CLASS, ROW_TITLE_CLASS } from "./area-style";
 import { LOTTO_NOTE_KO, WEEK_DEEP_TITLES_KO } from "./messages";
 import { fcKeyAttr } from "./ux-key";
 
@@ -20,9 +21,7 @@ export interface DeepBodyProps {
   focusFirst?: boolean;
 }
 
-const CARD_CLASS = `mt-4 ${card} p-5`;
-const TITLE_CLASS = "font-display text-xl font-bold break-keep";
-const TEXT_CLASS = "mt-3 text-[15px] leading-relaxed whitespace-pre-line break-keep";
+const TEXT_CLASS = `${KR_BODY} mt-2 whitespace-pre-line break-keep`;
 
 function focusElement(element: HTMLHeadingElement | null) {
   element?.focus();
@@ -35,34 +34,34 @@ export function DeepBody({ body, focusFirst }: DeepBodyProps) {
     const { reading, dateCourse, lotto } = body.sections;
     return (
       <>
-        <article className={CARD_CLASS}>
-          <h3 ref={firstRef(0)} tabIndex={-1} className={TITLE_CLASS} {...fcKeyAttr("01", "section_title")}>
+        <article className={ROW_CLASS}>
+          <h3 ref={firstRef(0)} tabIndex={-1} className={ROW_TITLE_CLASS} {...fcKeyAttr("01", "section_title")}>
             {WEEK_DEEP_TITLES_KO[0]}
           </h3>
           <p className={TEXT_CLASS} {...fcKeyAttr("01", "deep_reading")}>
             {reading}
           </p>
         </article>
-        <article className={CARD_CLASS}>
-          <h3 tabIndex={-1} className={TITLE_CLASS} {...fcKeyAttr("01", "section_title")}>
+        <article className={ROW_CLASS}>
+          <h3 tabIndex={-1} className={ROW_TITLE_CLASS} {...fcKeyAttr("01", "section_title")}>
             {WEEK_DEEP_TITLES_KO[1]}
           </h3>
           <p className={TEXT_CLASS} {...fcKeyAttr("01", "date_course")}>
             {dateCourse.text}
           </p>
         </article>
-        <article className={CARD_CLASS}>
-          <h3 tabIndex={-1} className={TITLE_CLASS} {...fcKeyAttr("01", "section_title")}>
+        <article className={ROW_CLASS}>
+          <h3 tabIndex={-1} className={ROW_TITLE_CLASS} {...fcKeyAttr("01", "section_title")}>
             {WEEK_DEEP_TITLES_KO[2]}
           </h3>
-          <ol className="mt-3 space-y-1 text-[15px] leading-relaxed" {...fcKeyAttr("01", "lotto_lines")}>
+          <ol className={`${KR_BODY} mt-2 space-y-1 tabular-nums`}{...fcKeyAttr("01", "lotto_lines")}>
             {lotto.map((line, index) => (
               <li key={index} {...fcKeyAttr("01", "lotto_line")}>
                 {formatLottoLine(line)}
               </li>
             ))}
           </ol>
-          <p className="mt-3 text-[14px] text-[var(--color-muted)]" {...fcKeyAttr("01", "lotto_note")}>
+          <p className={`${KR_CAPTION} mt-3 text-(--kr-text-muted)`}{...fcKeyAttr("01", "lotto_note")}>
             {LOTTO_NOTE_KO}
           </p>
         </article>
@@ -73,8 +72,8 @@ export function DeepBody({ body, focusFirst }: DeepBodyProps) {
   return (
     <>
       {body.sections.map((section, index) => (
-        <article key={index} className={CARD_CLASS}>
-          <h3 ref={firstRef(index)} tabIndex={-1} className={TITLE_CLASS} {...fcKeyAttr("03", "section_title")}>
+        <article key={index} className={ROW_CLASS}>
+          <h3 ref={firstRef(index)} tabIndex={-1} className={ROW_TITLE_CLASS} {...fcKeyAttr("03", "section_title")}>
             {section.title}
           </h3>
           <p className={TEXT_CLASS} {...fcKeyAttr("03", "section_body")}>

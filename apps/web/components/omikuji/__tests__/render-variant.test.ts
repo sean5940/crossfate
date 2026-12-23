@@ -58,10 +58,13 @@ describe("판 이름", () => {
 });
 
 describe("renderStep", () => {
-  it("받을 수 없는 기기는 처음부터 svg_only 를 한 번 낸다", () => {
+  it("받을 수 없는 기기는 처음부터 정지 그림 판이고 fallback 을 한 번 낸다", () => {
+    const first = renderStep(initialRenderState(), { type: "ineligible" });
+    // 물러선 것이 아니라 `omikuji_fallback` 을 부르는 원인이 없다.
+    expect(first.fallback).toBeNull();
     const result = run([{ type: "ineligible" }, { type: "fail", reason: "load_error" }, { type: "tick", at: 99_999 }]);
-    expect(result.emits).toEqual(["svg_only"]);
-    expect(result.state.render).toBe("svg_only");
+    expect(result.emits).toEqual(["fallback"]);
+    expect(result.state.render).toBe("fallback");
   });
 
   it("첫 프레임 뒤 준비 구간을 24fps 이상으로 넘기면 webgl 을 한 번 낸다", () => {

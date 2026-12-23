@@ -6,7 +6,6 @@ import { vi } from "vitest";
 import { checkoutPageContent } from "@/components/checkout/checkout-page";
 import { withI18nProvider } from "@/components/open-step/refund-policy-page";
 import { PurchaseGuideCard } from "@/components/premium/PurchaseGuideCard";
-import { StickyBuyBar } from "@/components/premium/StickyBuyBar";
 import { resultPageElement } from "@/components/result-layout/result-page-element";
 import type { AppLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
@@ -55,7 +54,7 @@ export interface GuideEntryObservation {
 
 /**
  * 렌더 트리에서 type 이 `component` 인 첫 요소의 `href` prop 을 찾는다. 함수 컴포넌트를 부르지 않고
- * 자식과 element 값 prop 을 모두 따라간다. 고정 구매 막대는 IntersectionObserver 가 없으면 HTML 에 안 나와 트리에서 읽는다.
+ * 자식과 element 값 prop 을 모두 따라간다.
  */
 function findHrefProp(node: unknown, component: unknown): string | null {
   if (Array.isArray(node)) {
@@ -83,7 +82,8 @@ function parseCheckoutHref(href: string): { product: PremiumProduct; subjectId: 
 }
 
 /**
- * 결과·잠긴 궁합 화면을 그려 안내 카드(guide)나 고정 구매 막대(sticky)의 주소를 읽고 그 주소의 결제 화면을 실제로 렌더한다.
+ * 결과·잠긴 궁합 화면을 그려 안내 카드(guide)의 주소를 읽고 그 주소의 결제 화면을 실제로 렌더한다.
+ * 고정 구매 막대(sticky)는 crossfate-s3-design-md 에픽이 없앴다. 그래서 sticky 는 늘 빈 주소다.
  * opensScreen 은 결제 화면 렌더가 던지지 않았을 때만 상품과 대상을 낸다. gatewayRequests 는 그동안 결제 대행 prepare 를 부른 수다.
  * 시험 환경은 영어 판매 스위치가 꺼져 `en` 이 판매 안 하는 판이라 `en` 은 호출 동안만 미국 접속 판매 문맥으로 바꾼다(impl 판정 9).
  */
@@ -117,7 +117,7 @@ export async function observeGuideEntryForTest(input: {
       input.screen === "result"
         ? await resultPageElement(input.locale, input.subjectId)
         : await lockedMatchPageElement(input.locale, input.subjectId);
-    const href = findHrefProp(page, input.entry === "guide" ? PurchaseGuideCard : StickyBuyBar) ?? "";
+    const href = (input.entry === "guide" ? findHrefProp(page, PurchaseGuideCard) : null) ?? "";
     const target = parseCheckoutHref(href);
     let opensScreen: GuideEntryObservation["opensScreen"] = null;
     if (target !== null) {

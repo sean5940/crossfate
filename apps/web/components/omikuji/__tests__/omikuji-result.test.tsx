@@ -126,7 +126,7 @@ describe("결과 본문 구성", () => {
   ] as const)("%i회차 결과를 그리면 회차 줄이 「%s」 다", (drawIndex, line) => {
     const { container } = renderResult(viewOf("daeun", { drawIndex }));
 
-    expect([...container.querySelectorAll("main > p")][1]?.textContent).toBe(line);
+    expect(container.querySelector("p")?.textContent).toBe(line);
   });
 
   it("그림은 2:1 틀 안의 img 하나이고 틀 안에 글이 없다", () => {
@@ -141,6 +141,14 @@ describe("결과 본문 구성", () => {
   });
 });
 
+describe("먹선 그림의 바탕", () => {
+  it("수묵화 칸은 어두운 판에서 밝은 바탕을 깐다", () => {
+    const { container } = renderResult(viewOf("daehyung"));
+    const art = container.querySelector(`[data-ux-key="${KEY("ink_art")}"]`);
+    expect(art?.classList.contains("dark:bg-(--kr-mosi)")).toBe(true);
+  });
+});
+
 describe("지난 날짜 결과", () => {
   it.each([
     [1, "2026년 12월 1일 첫 번째 뽑기"],
@@ -149,7 +157,7 @@ describe("지난 날짜 결과", () => {
   ] as const)("%i회차면 회차 줄이 뽑은 날짜를 달고 「%s」 다", (drawIndex, line) => {
     const { container } = renderResult(viewOf("daeun", { drawIndex, isPast: true }));
 
-    expect([...container.querySelectorAll("main > p")][1]?.textContent).toBe(line);
+    expect(container.querySelector("p")?.textContent).toBe(line);
   });
 
   it.each([0, 1, 2])("남은 횟수가 %i 여도 다시 뽑기 대신 숫자 없는 뽑기 링크 하나가 뽑기 화면으로 간다", (remainingToday) => {

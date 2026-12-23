@@ -31,7 +31,6 @@ function modelWith(
     paidSlotShown: paidSlotContent !== null,
     title: "",
     paidSlotContent,
-    stickyBuyBarShown: false,
     // 구획 목록은 이 묶음에서 그린다. 성격 설명은 첫 묶음, 행운은 끝 묶음에 둔다.
     sectionGroups: [
       { id: "self", heading: "나는 어떤 사람", sections: [{ ...SENTENCE_SECTION, sectionKey: "personality", initiallyOpen: false }] },

@@ -12,16 +12,19 @@
  * 클라이언트 번들에 실리는 모듈이라 서버 전용 모듈의 타입은 `import type` 으로만 가져온다.
  */
 
-import { card } from "../ui";
 import { useReducer, useRef, type JSX } from "react";
 
+import { KR_BODY } from "@/components/newyear/kr-ui";
 import { NOTICE_BOX_CLASS } from "@/components/open-step/notice-style";
+import { Button } from "@/components/ui/Button";
+import { FIELD_ERROR_CLASS } from "@/components/ui/Field";
 import { isFreeOpen } from "@/server/paid-sale/free-open";
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
 
+import { ROW_TITLE_CLASS } from "./area-style";
 import type { PreOpenMessages } from "./messages";
 import { periodOpenReducer } from "./period-open-state";
-import { fcKeyAttr, openNoticeElement } from "./ux-key";
+import { fcKey, fcKeyAttr, openNoticeElement } from "./ux-key";
 
 const DEFAULT_ENDPOINT = "/api/fortune-calendar/open";
 
@@ -91,15 +94,15 @@ export function PreOpenBlock<B>(props: PreOpenBlockProps<B>): JSX.Element | null
 
   return (
     <>
-      <h3 className="mt-8 font-display text-xl font-bold break-keep" {...fcKeyAttr(screen, "toc_heading")}>
+      <h3 className={`mt-6 ${ROW_TITLE_CLASS}`} {...fcKeyAttr(screen, "toc_heading")}>
         {props.messages.tocHeading}
       </h3>
       <ol
-        className={`mt-4 list-decimal space-y-2.5 ${card} py-4 pr-5 pl-9 marker:text-[var(--color-muted)]`}
+        className={`${KR_BODY} mt-2 list-decimal space-y-1 pl-6 marker:text-(--kr-text-muted)`}
         {...fcKeyAttr(screen, "toc")}
       >
         {props.toc.map((sectionTitle, index) => (
-          <li key={index} className="text-[15px] leading-relaxed break-keep" {...fcKeyAttr(screen, "toc_item")}>
+          <li key={index} className="break-keep"{...fcKeyAttr(screen, "toc_item")}>
             {sectionTitle}
           </li>
         ))}
@@ -110,13 +113,13 @@ export function PreOpenBlock<B>(props: PreOpenBlockProps<B>): JSX.Element | null
       <p className={`mt-3 ${NOTICE_BOX_CLASS}`} {...fcKeyAttr(screen, openNoticeElement(props.product))}>
         {props.messages.openNotice}
       </p>
-      <button
-        type="button"
+      <Button
+        variant="secondary"
         disabled={loading}
         aria-busy={loading ? true : undefined}
         onClick={open}
-        className="mt-4 flex h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-full bg-[var(--color-gold)] text-lg font-bold text-[var(--color-ink)] transition-transform active:scale-[0.98] disabled:opacity-50"
-        {...fcKeyAttr(screen, "open_button")}
+        className="mt-4 disabled:opacity-60"
+        uxKey={fcKey(screen, "open_button")}
       >
         {loading ? (
           <span role="status" className="inline-flex items-center gap-2" {...fcKeyAttr(screen, "open_progress")}>
@@ -129,9 +132,9 @@ export function PreOpenBlock<B>(props: PreOpenBlockProps<B>): JSX.Element | null
         ) : (
           props.messages.openButton
         )}
-      </button>
+      </Button>
       {state.phase === "error" || state.phase === "offline" ? (
-        <p role="alert" className="mt-3 text-[14px] leading-relaxed font-semibold break-keep text-[var(--color-split)]" {...fcKeyAttr(screen, "open_error")}>
+        <p role="alert" className={`mt-3 break-keep ${FIELD_ERROR_CLASS}`}{...fcKeyAttr(screen, "open_error")}>
           {state.phase === "error" ? props.messages.errorServer : props.messages.errorOffline}
         </p>
       ) : null}

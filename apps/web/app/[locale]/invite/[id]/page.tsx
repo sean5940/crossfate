@@ -9,7 +9,9 @@ import { InviteFormClient } from "@/components/invite/InviteFormClient";
 import { InvitePageBody, getInviteFormMessages } from "@/components/invite/InvitePageBody";
 import { SendLinkBox } from "@/components/invite/SendLinkBox";
 import { InviteLink } from "@/components/InviteLink";
-import { card } from "@/components/ui";
+import { KR_BODY, KR_BRAND, KR_CAPTION } from "@/components/newyear/kr-ui";
+import { PageFrame } from "@/components/ui/PageFrame";
+import { Patch } from "@/components/ui/Patch";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { publicPath } from "@/i18n/public-path";
@@ -61,28 +63,24 @@ export default async function InvitePage({ params }: Params) {
 
   // 궁합 판단의 기준을 미리 밝혀둔다. 이걸 모르면 결과가 자의적으로 보인다.
   const howTo = (
-    <div className={`mt-8 ${card} p-5`}>
-      <p className="text-[14px] font-semibold">{t.howTitle}</p>
-      <ul className="mt-3 space-y-2 text-[13px] leading-relaxed text-[var(--color-text)]/85">
+    <Patch tone="kr-yeonssuk">
+      <p className="text-[16px] leading-[26px] font-bold">{t.howTitle}</p>
+      <ul className={`mt-3 space-y-2 ${KR_BODY}`}>
         {t.howItems.map((item) => (
           <li key={item}>
             {rich(item, {
-              b: (c) => (
-                <span className="font-semibold text-[var(--color-gold-soft)]">{c}</span>
-              ),
+              b: (c) => <span className="font-bold">{c}</span>,
             })}
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-[12px] leading-relaxed text-[var(--color-muted)]">
-        {t.howNote}
-      </p>
-    </div>
+      <p className={`mt-3 ${KR_CAPTION}`}>{t.howNote}</p>
+    </Patch>
   );
 
   // 옛 Key 는 한 요소에 둘을 달 수 없어 폼을 감싼 div 에 둔다. 새 Key 는 form 자체에 단다.
   const form = (
-    <div data-ux-key={uxKeyGL("03", "partner_form")}>
+    <Patch tone="kr-saemosi" uxKey={uxKeyGL("03", "partner_form")}>
       <InviteFormClient role={role} submit={createMatch}>
         <BirthForm
           submitLabel={formMessages.submit}
@@ -100,7 +98,7 @@ export default async function InvitePage({ params }: Params) {
             error: uxKeyGL("03", "partner_error"),
           }}
           heading={
-            <h2 data-ux-key={formUxKey("06", "form_title")} className="font-display text-xl font-bold">
+            <h2 data-ux-key={formUxKey("06", "form_title")} className={KR_BRAND}>
               {role === "owner" ? formMessages.titleOwner : formMessages.titleGuest}
             </h2>
           }
@@ -116,7 +114,7 @@ export default async function InvitePage({ params }: Params) {
           notice={<PrivacyNotice screen="06" text={ui.birth.privacyNote} />}
         />
       </InviteFormClient>
-    </div>
+    </Patch>
   );
 
   // 보낼 링크 상자는 초대를 만든 브라우저에만 그린다. 주소 표시는 서버가 만들고 복사·공유는 `InviteLink` 가 브라우저 주소로 한다.
@@ -128,7 +126,7 @@ export default async function InvitePage({ params }: Params) {
     ) : null;
 
   return (
-    <main className="mx-auto w-full max-w-md px-6 pt-14 sm:max-w-xl sm:px-8 sm:pt-20">
+    <PageFrame locale={locale} pathname={`/invite/${id}`}>
       <InvitePageBody
         role={role}
         // 닉네임이 없으면 "상대"라 "상대과의"가 되지 않게 틀이 받침을 본다.
@@ -138,6 +136,6 @@ export default async function InvitePage({ params }: Params) {
         howTo={howTo}
         sendLinkBox={sendLinkBox}
       />
-    </main>
+    </PageFrame>
   );
 }

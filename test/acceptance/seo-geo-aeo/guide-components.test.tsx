@@ -230,8 +230,9 @@ describe("해설 글 화면 컴포넌트", () => {
       const lastParagraph = paragraphs[paragraphs.length - 1] as Element;
       expect(lastParagraph.compareDocumentPosition(link as Element) & Node.DOCUMENT_POSITION_FOLLOWING, `${label} start_link 가 본문 끝 문단 뒤`).toBeTruthy();
 
-      const strayData = [...container.querySelectorAll("*")].flatMap((node) => node.getAttributeNames().filter((name) => name.startsWith("data-") && name !== "data-ux-key"));
-      expect(strayData, `${label} data-ux-key 밖의 data-* 속성`).toEqual([]);
+      // `data-ui` 는 공통 부품 표지다(ADR-0078 2.2). 문구 키와 이 표지만 허용한다.
+      const strayData = [...container.querySelectorAll("*")].flatMap((node) => node.getAttributeNames().filter((name) => name.startsWith("data-") && !["data-ux-key", "data-ui"].includes(name)));
+      expect(strayData, `${label} data-ux-key·data-ui 밖의 data-* 속성`).toEqual([]);
       expect(paidMod.ok && paidMod.value.countPaidEntryPoints(container), `${label} 결제 진입점 수`).toBe(0);
     }
   });

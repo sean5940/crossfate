@@ -4,8 +4,10 @@
  * 상세 자리와 지난 주 목록은 페이지가 이 영역 뒤에 둔다.
  */
 
+import { KR_BODY, KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
 import type { MatchWeekView } from "@/server/fortune-calendar/match-week-view";
 
+import { AREA_CLASS, AREA_TITLE_CLASS } from "./area-style";
 import type { WeekAreaMessages } from "./messages";
 import { fcKeyAttr } from "./ux-key";
 
@@ -16,20 +18,20 @@ export interface WeekAreaProps {
 
 export function WeekArea({ view, messages }: WeekAreaProps) {
   return (
-    <section className="mt-8" {...fcKeyAttr("01", "week_area")}>
-      <h2 className="font-display text-2xl font-bold break-keep" {...fcKeyAttr("01", "week_title")}>
+    <section className={AREA_CLASS} {...fcKeyAttr("01", "week_area")}>
+      <h2 className={AREA_TITLE_CLASS} {...fcKeyAttr("01", "week_title")}>
         {messages.title}
       </h2>
-      <p className="mt-3 text-[15px] leading-relaxed break-keep" {...fcKeyAttr("01", "week_range")}>
+      <p className={`${KR_LABEL} mt-2 break-keep`} {...fcKeyAttr("01", "week_range")}>
         {view.weekRange}
       </p>
-      <p className="mt-2 text-base leading-relaxed break-keep" {...fcKeyAttr("01", "weekly_line")}>
+      <p className={`${KR_BODY} mt-2 break-keep`} {...fcKeyAttr("01", "weekly_line")}>
         {view.line}
       </p>
-      <p className="mt-4 text-[14px] leading-relaxed break-keep text-[var(--color-muted)]" {...fcKeyAttr("01", "next_change_notice")}>
+      <p className={`${KR_CAPTION} mt-4 break-keep text-(--kr-text-muted)`} {...fcKeyAttr("01", "next_change_notice")}>
         {messages.nextChange(view.nextChange)}
       </p>
-      <p className="mt-1 text-[14px] leading-relaxed break-keep text-[var(--color-muted)]" {...fcKeyAttr("01", "home_screen_notice")}>
+      <p className={`${KR_CAPTION} mt-1 break-keep text-(--kr-text-muted)`}{...fcKeyAttr("01", "home_screen_notice")}>
         {messages.homeScreen}
       </p>
     </section>

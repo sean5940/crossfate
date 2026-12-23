@@ -10,7 +10,7 @@ import path from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
-import { canUseWebGL2 } from "@/components/omikuji/webgl-support";
+import { canUseWebGL2, releaseWebGL2Canvas, takeWebGL2Canvas } from "@/components/omikuji/webgl-support";
 import { ANALYTICS_EVENT_PARAMS, sanitizeEventParams } from "@/lib/analytics/events";
 
 import { WEB_ROOT } from "./import-graph";
@@ -86,6 +86,7 @@ function webSources(dir: string = WEB_ROOT): string[] {
 }
 
 const SCENE = "components/omikuji/box-3d/scene.ts";
+const SIMULATION = "components/omikuji/santong-scene.ts";
 
 describe("ADR-0069 상자 장면 게이트", () => {
   it("omikuji render event params", () => {
@@ -117,15 +118,14 @@ describe("ADR-0069 상자 장면 게이트", () => {
     expect(routes.map((file) => path.relative(WEB_ROOT, file))).toEqual(expect.arrayContaining(["app/[locale]/page.tsx", "app/[locale]/omikuji/page.tsx", "app/[locale]/layout.tsx"]));
     expect(staticHeavyReach(routes)).toEqual([]);
 
-    // 무거운 패키지를 부르는 소스는 상자 장면 하나다. 동적 import 로 부르는 곳도 없다.
+    // 무거운 패키지를 정적으로 부르는 소스는 산통 장면 하나다.
+    // 동적으로 부르는 곳은 브라우저 없이 도는 뽑기 검사(`simulateDraw`) 하나고 Rapier 만 부른다(ADR-0078 2.8).
     const sources = webSources();
-    const importers = sources
-      .filter((file) => {
-        const refs = moduleRefs(file);
-        return [...refs.staticRefs, ...refs.dynamicRefs].some(isHeavy);
-      })
-      .map((file) => path.relative(WEB_ROOT, file));
-    expect(importers).toEqual([SCENE]);
+    const importers = (kind: "staticRefs" | "dynamicRefs"): string[] =>
+      sources.filter((file) => moduleRefs(file)[kind].some(isHeavy)).map((file) => path.relative(WEB_ROOT, file));
+    expect(importers("staticRefs")).toEqual([SCENE]);
+    expect(importers("dynamicRefs")).toEqual([SIMULATION]);
+    expect(moduleRefs(path.join(WEB_ROOT, SIMULATION)).dynamicRefs.filter(isHeavy)).toEqual(["@dimforge/rapier3d-compat"]);
 
     // 장면이 부르는 무거운 경로는 three·GLTFLoader·meshopt 해독기·Rapier 넷뿐이다(ADR-0069 2.1).
     const sceneRefs = moduleRefs(path.join(WEB_ROOT, SCENE)).staticRefs.filter(isHeavy).sort();
@@ -171,5 +171,43 @@ describe("ADR-0069 상자 장면 게이트", () => {
     expect([...refs.staticRefs, ...refs.dynamicRefs].filter(isHeavy)).toEqual([]);
     // 문서가 없는 곳(서버 렌더)에서는 false 다.
     expect(canUseWebGL2(undefined, undefined)).toBe(false);
+  });
+
+  describe("판별에 쓴 캔버스", () => {
+    const withGl2 = { WebGL2RenderingContext: function WebGL2RenderingContext() {} } as unknown as Window;
+    const probe = (gl: unknown) => {
+      const canvas = { getContext: () => gl };
+      return { canvas, doc: { createElement: () => canvas } as unknown as Document };
+    };
+
+    it("장면이 한 번만 이어받는다", () => {
+      const { canvas, doc } = probe({});
+      canUseWebGL2(doc, withGl2);
+      expect(takeWebGL2Canvas()).toBe(canvas);
+      expect(takeWebGL2Canvas()).toBeNull();
+    });
+
+    it("WebGL2 를 못 쓰면 남기지 않는다", () => {
+      canUseWebGL2(probe(null).doc, withGl2);
+      expect(takeWebGL2Canvas()).toBeNull();
+    });
+
+    it("장면이 이어받지 않았으면 문맥을 돌려주고 이어받은 뒤에는 건드리지 않는다", () => {
+      let lost = 0;
+      const gl = { getExtension: (name: string) => (name === "WEBGL_lose_context" ? { loseContext: () => (lost += 1) } : null) };
+      canUseWebGL2(probe(gl).doc, withGl2);
+      releaseWebGL2Canvas();
+      expect(lost).toBe(1);
+      expect(takeWebGL2Canvas()).toBeNull();
+
+      canUseWebGL2(probe(gl).doc, withGl2);
+      takeWebGL2Canvas();
+      releaseWebGL2Canvas();
+      expect(lost).toBe(1);
+    });
+
+    it("장면이 새 캔버스보다 남은 캔버스를 먼저 쓴다", () => {
+      expect(readFileSync(path.join(WEB_ROOT, SCENE), "utf8")).toMatch(/takeWebGL2Canvas\(\) \?\? document\.createElement\("canvas"\)/);
+    });
   });
 });

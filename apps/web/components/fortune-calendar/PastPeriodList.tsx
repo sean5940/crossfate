@@ -4,6 +4,7 @@
  * 컨테이너·머리말·항목 Key 는 화면마다 다르다. 01 은 `past_weeks`·`past_week_item`, 03·07 은 `past_years`·`past_year_item` 이다.
  */
 
+import { AREA_CLASS, AREA_TITLE_CLASS } from "./area-style";
 import { fcKeyAttr } from "./ux-key";
 
 export interface PastPeriodListProps {
@@ -17,8 +18,8 @@ export function PastPeriodList({ screen, heading, items, selected }: PastPeriodL
   if (items.length === 0) return null;
   const unit = screen === "01" ? "week" : "year";
   return (
-    <section className="mt-6" {...fcKeyAttr(screen, `past_${unit}s`)}>
-      <h3 className="font-display text-xl font-bold break-keep" {...fcKeyAttr(screen, `past_${unit}s_heading`)}>
+    <section className={AREA_CLASS} {...fcKeyAttr(screen, `past_${unit}s`)}>
+      <h3 className={AREA_TITLE_CLASS}{...fcKeyAttr(screen, `past_${unit}s_heading`)}>
         {heading}
       </h3>
       <ul className="mt-3 flex flex-wrap gap-2">
@@ -27,7 +28,7 @@ export function PastPeriodList({ screen, heading, items, selected }: PastPeriodL
             <a
               href={item.href}
               aria-current={item.periodKey === selected ? "true" : undefined}
-              className="flex min-h-11 items-center rounded-full border border-[var(--color-line)] px-4 text-[15px] break-keep aria-[current=true]:border-[var(--color-gold)] aria-[current=true]:font-bold"
+              className="flex min-h-12 items-center rounded-[4px] border border-(--kr-text-muted) px-4 text-[15px] leading-[22px] break-keep aria-[current=true]:border-(--kr-text) aria-[current=true]:bg-(--kr-piece-2) aria-[current=true]:font-bold"
               {...fcKeyAttr(screen, `past_${unit}_item`)}
             >
               {item.label}

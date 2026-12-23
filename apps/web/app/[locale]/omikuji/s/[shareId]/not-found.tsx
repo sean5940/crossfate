@@ -6,12 +6,14 @@ import type { JSX } from "react";
 
 import { OMIKUJI_SHARED_COPY_KO } from "@/components/omikuji/copy";
 import { OmikujiShareNotFound } from "@/components/omikuji/OmikujiShareNotFound";
+import { ScreenFrame } from "@/components/ui/ScreenFrame";
+import { openLocales } from "@/i18n/locale-route";
 import { omikujiPath } from "@/server/omikuji/paths";
 
 export default function NotFound(): JSX.Element {
   return (
-    <div data-calm="true">
+    <ScreenFrame locale="ko" pathname="/omikuji/s" open={openLocales({ ENABLED_LOCALES: process.env.ENABLED_LOCALES })}>
       <OmikujiShareNotFound copy={OMIKUJI_SHARED_COPY_KO} drawHref={omikujiPath()} />
-    </div>
+    </ScreenFrame>
   );
 }

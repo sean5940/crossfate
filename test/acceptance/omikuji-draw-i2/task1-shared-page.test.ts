@@ -422,7 +422,12 @@ describe("TC-omikuji-draw-i2-013 처리방침 새 판", () => {
     const rendered = renderHtml(await LegalEditionPage({ params }));
 
     expect(["2026년 11월 6일", PREV].some((text) => rendered.bodyText().includes(text)), "화면에 이전 판 시행일").toBe(true);
-    for (const mark of DRAW_MARKS) expect(countOf(rendered.bodyText(), mark), `이전 판 화면의 「${mark}」`).toBe(0);
+    // 공통 틀의 메뉴에는 「오늘의 뽑기」가 있다(ADR-0078 2.7). 약관 글이 아니므로 틀을 빼고 센다.
+    const withoutFrame = rendered.doc.body.cloneNode(true) as HTMLElement;
+    withoutFrame.querySelectorAll("[data-frame-chrome]").forEach((node) => node.remove());
+    const legalText = withoutFrame.textContent ?? "";
+    expect(["2026년 11월 6일", PREV].some((text) => legalText.includes(text)), "틀을 뺀 글에도 이전 판 시행일이 남는다").toBe(true);
+    for (const mark of DRAW_MARKS) expect(countOf(legalText, mark), `이전 판 화면의 「${mark}」`).toBe(0);
   });
 
   it("TC-omikuji-draw-i2-013 이전 판 화면 메타는 색인을 막는다", async () => {

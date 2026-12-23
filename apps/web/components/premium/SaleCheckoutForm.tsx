@@ -12,11 +12,13 @@ import { formatPriceLine, isOffListPrice, overseasChargeNotice, type SaleOffer }
 
 import { TrackOnMount } from "../analytics/TrackOnMount";
 import { LoadingScreen } from "../LoadingScreen";
+import { KR_CAPTION, KR_HEADLINE } from "../newyear/kr-ui";
 import {
   getCheckoutFoldMessages,
   getCheckoutSectionHeadings,
   getOpenStepCheckoutMessages,
 } from "../open-step/checkout-messages";
+import { CHECKOUT_ERROR_CLASS, CHECKOUT_LINK_CLASS } from "../open-step/notice-style";
 import { CheckoutPayFlow } from "../global-launch/CheckoutPayFlow";
 import { getCheckoutPaymentMessages } from "../global-launch/checkout-payment-messages";
 import { checkoutStartOutcomeOf, type CheckoutStartOutcome } from "../global-launch/checkout-start-outcome";
@@ -172,17 +174,14 @@ export function SaleCheckoutForm({
       {/* 자식 수를 그대로 두려고 두 줄을 따로 감싼다. 하나로 묶으면 뒤 요소의 useId 값이 바뀐다. */}
       {!screen && (
         <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-          <span className="text-[13px] whitespace-nowrap text-[var(--color-muted)]">{t.amount}</span>
-          <span
-            data-ux-key={uxKeyGL("04", "price")}
-            className="font-display text-2xl font-bold break-keep text-[var(--color-gold)] sm:text-right"
-          >
+          <span className={`${KR_CAPTION} whitespace-nowrap text-(--kr-text-muted)`}>{t.amount}</span>
+          <span data-ux-key={uxKeyGL("04", "price")} className={`${KR_HEADLINE} break-keep sm:text-right`}>
             {priceText}
           </span>
         </div>
       )}
 
-      {!screen && <p className="mt-4 text-[12px] leading-relaxed text-[var(--color-muted)]">{t.minorsNote}</p>}
+      {!screen && <p className={`${KR_CAPTION} mt-4 text-(--kr-text-muted)`}>{t.minorsNote}</p>}
 
       <CheckoutPayFlow
         checkoutMessages={screen?.messages ?? getOpenStepCheckoutMessages(locale)}
@@ -205,7 +204,7 @@ export function SaleCheckoutForm({
             {chargeNotice && (
               <p
                 data-ux-key={uxKeyGL("04", "charge_notice")}
-                className="mt-4 text-[12px] leading-relaxed text-[var(--color-muted)]"
+                className={`${KR_CAPTION} mt-4 text-(--kr-text-muted)`}
               >
                 {chargeNotice}
               </p>
@@ -221,17 +220,17 @@ export function SaleCheckoutForm({
         <p
           ref={confirmErrorRef}
           role="alert"
-          className="mt-4 rounded-xl border-2 border-[var(--color-split)]/70 bg-[var(--color-split)]/15 px-4 py-3.5 text-[14px] leading-relaxed font-semibold text-[var(--color-split)]"
+          className={CHECKOUT_ERROR_CLASS}
         >
           {confirmError}
         </p>
       )}
 
-      <p className="mt-3 flex justify-center gap-4 text-[11px]">
+      <p className="mt-3 flex flex-wrap justify-center gap-x-4">
         <Link
           href={saleLegalHref(appLocale, "terms")}
           data-ux-key={uxKeyGL("04", "terms_link")}
-          className="text-[var(--color-muted)] underline underline-offset-4"
+          className={CHECKOUT_LINK_CLASS}
         >
           {t.termsLink}
         </Link>
@@ -239,7 +238,7 @@ export function SaleCheckoutForm({
           <Link
             href={saleLegalHref(appLocale, "refund")}
             data-ux-key={uxKeyGL("04", "refund_link")}
-            className="text-[var(--color-muted)] underline underline-offset-4"
+            className={CHECKOUT_LINK_CLASS}
           >
             {t.refundLink}
           </Link>

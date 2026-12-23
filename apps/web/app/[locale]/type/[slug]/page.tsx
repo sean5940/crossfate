@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
 import type { TypeKey } from "@crossfate/axes";
@@ -8,6 +7,7 @@ import { domainCopy, emblemFor, typeNames, type Locale } from "@crossfate/narrat
 import { TypeArt } from "@/components/TypeArt";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
+import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_LABEL } from "@/components/newyear/kr-ui";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { TYPE_ART_UX_KEYS } from "@/components/type-art-ux-key";
 import { TypeCtaLink } from "@/components/type-pages/TypeCtaLink";
@@ -16,7 +16,9 @@ import { TypeExamplesSection } from "@/components/type-pages/TypeExamplesSection
 import { TypeFaqSection } from "@/components/type-pages/TypeFaqSection";
 import { TypeSystemsCta } from "@/components/type-pages/TypeSystemsCta";
 import { TypeSystemsSection } from "@/components/type-pages/TypeSystemsSection";
-import { card, cardAccent } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { PageFrame } from "@/components/ui/PageFrame";
+import { Patch, PatchGrid, patchClass } from "@/components/ui/Patch";
 import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
@@ -146,155 +148,129 @@ export default async function TypePage({ params }: Params) {
   const faqLd = faqItems ? faqJsonLdBlock(publicPage, "ko", faqItems) : null;
 
   return (
-    <main data-ux-key={uxKeyGL("06", "content")} className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
-      {ld && <JsonLdScript json={ld} />}
-      {faqLd && <JsonLdScript json={faqLd} />}
-      <Link
-        href={localePath(locale, "/")}
-        className="font-display text-xs text-[var(--color-gold-soft)]"
-      >
-        {ui.meta.brand}
-      </Link>
+    <PageFrame locale={locale} pathname={`/type/${toSlug(found.type.name)}`}>
+      <div data-ux-key={uxKeyGL("06", "content")} className="max-w-2xl pt-4">
+        {ld && <JsonLdScript json={ld} />}
+        {faqLd && <JsonLdScript json={faqLd} />}
 
-      <p className="mt-4 text-[13px] text-[var(--color-muted)]">{t.eyebrow}</p>
+        <Patch tone="kr-saemosi" weave className="text-center">
+          <p className={`${KR_CAPTION} text-left text-(--kr-text-muted)`}>{t.eyebrow}</p>
 
-      <div className="mt-5 flex justify-center">
-        {/* 다른 유형 페이지로 옮겨 가면 앞 유형의 그림 실패 상태가 남지 않게 새로 그린다. */}
-        <TypeArt
-          key={found.key}
-          art={found.type.art}
-          spec={emblemFor(found.key)}
-          name={found.type.name}
-          size={180}
-          available={hasTypeArt(found.type.art)}
-          uxKey={isKo ? TYPE_ART_UX_KEYS.typePageArt : undefined}
-        />
-      </div>
-
-      <h1
-        data-ux-key={isKo ? typePageUxKey("page_title") : undefined}
-        className="mt-4 text-center font-display text-4xl font-bold text-[var(--color-gold-soft)]"
-      >
-        {found.type.name}
-      </h1>
-      <p className="mt-3 text-center text-[16px] leading-relaxed">{found.type.blurb}</p>
-      {/* 한 줄 설명만으로는 어떤 사람인지 잘 안 떠오른다. 장면을 붙인다. */}
-      <p className="mt-2 text-center text-[14px] leading-relaxed text-[var(--color-muted)]">
-        {found.type.scene}
-      </p>
-      {/* 결과 화면은 갈림이 많은 사람에게 앞말 붙은 이름을 보여 준다. 그 이름으로 찾아온 사람도 같은 유형인 줄 알게 한다. */}
-      {shownAs && (
-        <p className="mt-2 text-center text-[13px] leading-relaxed text-[var(--color-muted)]">
-          {shownAs}
-        </p>
-      )}
-
-      {isKo && (
-        <>
-          {/* 다른 유형 페이지로 옮겨 가도 새로 보낸다(key 가 바뀌면 다시 마운트된다). */}
-          <TrackOnMount key={typeKey} event="type_page_view" params={{ type_key: typeKey }} />
-          <div className="mt-8">
-            <TypeCtaLink typeKey={typeKey} position="top" href={birthHref} variant="primary">
-              {TYPE_PAGE_UI_COPY_KO.ctaLabel}
-            </TypeCtaLink>
+          <div className="mt-4 flex justify-center">
+            {/* 다른 유형 페이지로 옮겨 가면 앞 유형의 그림 실패 상태가 남지 않게 새로 그린다. */}
+            <TypeArt
+              key={found.key}
+              art={found.type.art}
+              spec={emblemFor(found.key)}
+              name={found.type.name}
+              size={180}
+              available={hasTypeArt(found.type.art)}
+              uxKey={isKo ? TYPE_ART_UX_KEYS.typePageArt : undefined}
+            />
           </div>
-          <TypeSystemsSection rows={typeSystemRows(typeKey)} />
-          <TypeSystemsCta typeKey={typeKey} href={birthHref} />
-          <TypeExamplesSection examples={typeProfile(typeKey).examples} />
-        </>
-      )}
 
-      {sections.map((s) => {
-        const body = (
+          <h1 data-ux-key={isKo ? typePageUxKey("page_title") : undefined} className={`mt-4 ${KR_DISPLAY}`}>
+            {found.type.name}
+          </h1>
+          <p className={`mt-3 ${KR_BODY}`}>{found.type.blurb}</p>
+          {/* 한 줄 설명만으로는 어떤 사람인지 잘 안 떠오른다. 장면을 붙인다. */}
+          <p className={`mt-2 ${KR_LABEL} text-(--kr-text-muted)`}>{found.type.scene}</p>
+          {/* 결과 화면은 갈림이 많은 사람에게 앞말 붙은 이름을 보여 준다. 그 이름으로 찾아온 사람도 같은 유형인 줄 알게 한다. */}
+          {shownAs && <p className={`mt-2 ${KR_CAPTION} text-(--kr-text-muted)`}>{shownAs}</p>}
+        </Patch>
+
+        {isKo && (
           <>
-            <p className="mt-4 text-[17px] font-semibold leading-relaxed">
-              {s.copy.headline}
-            </p>
-            <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-text)]/90">
-              {s.copy.copy}
-            </p>
-            <ul className="mt-5 space-y-2.5">
-              {s.copy.points.map((p) => (
-                <li
-                  key={p}
-                  className="flex gap-3 rounded-xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3"
-                >
-                  <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-[var(--color-gold)]" />
-                  <span className="text-[14px] leading-relaxed">{p}</span>
-                </li>
-              ))}
-            </ul>
+            {/* 다른 유형 페이지로 옮겨 가도 새로 보낸다(key 가 바뀌면 다시 마운트된다). */}
+            <TrackOnMount key={typeKey} event="type_page_view" params={{ type_key: typeKey }} />
+            <div className="mt-6">
+              <TypeCtaLink typeKey={typeKey} position="top" href={birthHref} variant="primary">
+                {TYPE_PAGE_UI_COPY_KO.ctaLabel}
+              </TypeCtaLink>
+            </div>
           </>
-        );
-        const uxElement = SECTION_UX_ELEMENT[s.id];
-        return (
-          <section key={s.id} className="mt-12">
-            <h2 className="font-display text-2xl font-bold text-[var(--color-gold-soft)]">
-              {s.copy.title}
-            </h2>
-            {/* 묶음은 상자를 만들지 않아(contents) 모양이 그대로다. 절 제목은 묶음 밖에 둔다. */}
-            {uxElement ? (
-              <div data-ux-key={typePageUxKey(uxElement)} className="contents">
-                {body}
-              </div>
-            ) : (
-              body
+        )}
+
+        <PatchGrid columns={1} className="mt-6">
+          {isKo && (
+            <>
+              <TypeSystemsSection rows={typeSystemRows(typeKey)} />
+              <TypeSystemsCta typeKey={typeKey} href={birthHref} />
+              <TypeExamplesSection examples={typeProfile(typeKey).examples} />
+            </>
+          )}
+
+          {sections.map((s) => {
+            const body = (
+              <>
+                <p className="mt-3 text-[16px] leading-[26px] font-bold">{s.copy.headline}</p>
+                <p className={`mt-3 ${KR_BODY}`}>{s.copy.copy}</p>
+                <ul className="mt-4 border-t border-(--kr-seam-line)">
+                  {s.copy.points.map((p) => (
+                    <li key={p} className={`border-b border-(--kr-seam-line) py-3 ${KR_LABEL}`}>
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            );
+            const uxElement = SECTION_UX_ELEMENT[s.id];
+            return (
+              <section key={s.id} data-ui="patch" className={patchClass("kr-saemosi")}>
+                <h2 className={KR_BRAND}>{s.copy.title}</h2>
+                {/* 묶음은 상자를 만들지 않아(contents) 모양이 그대로다. 절 제목은 묶음 밖에 둔다. */}
+                {uxElement ? (
+                  <div data-ux-key={typePageUxKey(uxElement)} className="contents">
+                    {body}
+                  </div>
+                ) : (
+                  body
+                )}
+              </section>
+            );
+          })}
+
+          {/* 이 페이지는 유형의 큰 틀만 보여준다. 개인 결과는 훨씬 잘게 갈린다. */}
+          <section data-ui="patch" className={patchClass("kr-yeonchija")}>
+            <p className={KR_BODY}>{fmt(t.note, { name: found.type.name })}</p>
+            {/* 한국어판은 이 버튼 대신 FAQ 뒤 맨 아래 버튼을 둔다. 한 자리에 같은 버튼 둘을 두지 않는다. */}
+            {!isKo && (
+              <Button href={localePath(locale, "/birth")} className="mt-4">
+                {t.cta}
+              </Button>
             )}
           </section>
-        );
-      })}
 
-      {/* 이 페이지는 유형의 큰 틀만 보여준다. 개인 결과는 훨씬 잘게 갈린다. */}
-      <section className={`mt-12 ${cardAccent} p-5`}>
-        <p className="text-[15px] leading-relaxed">
-          {fmt(t.note, { name: found.type.name })}
-        </p>
-        {/* 한국어판은 이 버튼 대신 FAQ 뒤 맨 아래 버튼을 둔다. 한 자리에 같은 버튼 둘을 두지 않는다. */}
-        {!isKo && (
-          <Link
-            href={localePath(locale, "/birth")}
-            className="mt-4 flex h-12 items-center justify-center rounded-full bg-[var(--color-gold)] text-[15px] font-semibold text-[var(--color-ink)]"
-          >
-            {t.cta}
-          </Link>
-        )}
-      </section>
+          {isKo && faqItems && <TypeFaqSection items={faqItems} />}
+        </PatchGrid>
 
-      {isKo && (
-        <>
-          {faqItems && <TypeFaqSection items={faqItems} />}
-          <div className="mt-8">
-            <TypeCtaLink typeKey={typeKey} position="bottom" href={birthHref} variant="primary">
+        {isKo && (
+          <div className="mt-6">
+            {/* 채운 버튼은 화면에 하나만 둔다. 맨 위 버튼과 같은 행동이라 여기서는 채우지 않는다. */}
+            <TypeCtaLink typeKey={typeKey} position="bottom" href={birthHref} variant="outline">
               {TYPE_PAGE_UI_COPY_KO.ctaLabel}
             </TypeCtaLink>
           </div>
-        </>
-      )}
+        )}
 
-      <section className="mt-12">
-        <h2 className="font-display text-2xl font-bold">{t.othersTitle}</h2>
-        <ul className="mt-4 grid grid-cols-2 gap-2.5">
-          {Object.values(typeNames(locale))
-            .filter((t) => t.name !== found.type.name)
-            .slice(0, 8)
-            .map((t) => (
-              <li key={t.name}>
-                <Link
-                  href={localePath(locale, `/type/${toSlug(t.name)}`)}
-                  className={`block h-full ${card} px-4 py-3.5`}
-                >
-                  <p className="font-display text-[14px] font-bold text-[var(--color-gold-soft)]">
-                    {t.name}
-                  </p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-[var(--color-muted)]">
-                    {t.blurb}
-                  </p>
-                </Link>
-              </li>
-            ))}
-        </ul>
-      </section>
-      {locale === "ko" && <TypeIndexLink uxKey={typePageUxKey("hub_link")} />}
-    </main>
+        <section className="mt-10">
+          <h2 className={KR_BRAND}>{t.othersTitle}</h2>
+          <ul className="mt-4 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[2px] bg-(--kr-seam-line) p-[2px]">
+            {Object.values(typeNames(locale))
+              .filter((t) => t.name !== found.type.name)
+              .slice(0, 8)
+              .map((t) => (
+                <li key={t.name}>
+                  <Patch tone="kr-yeonjjok" href={localePath(locale, `/type/${toSlug(t.name)}`)} className="h-full">
+                    <p className={`${KR_LABEL} font-bold!`}>{t.name}</p>
+                    <p className={`mt-1 ${KR_CAPTION}`}>{t.blurb}</p>
+                  </Patch>
+                </li>
+              ))}
+          </ul>
+        </section>
+        {locale === "ko" && <TypeIndexLink uxKey={typePageUxKey("hub_link")} />}
+      </div>
+    </PageFrame>
   );
 }

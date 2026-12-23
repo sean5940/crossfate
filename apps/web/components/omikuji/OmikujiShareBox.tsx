@@ -15,13 +15,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { JSX } from "react";
 
+import { KR_CAPTION, KR_LABEL, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
 import { markedShareUrl, trackShareClick } from "@/components/share/share-surface";
 import { ShareViewTracker } from "@/components/share/ShareViewTracker";
 import { trackEvent } from "@/lib/analytics/client";
 import type { OmikujiAnyGrade } from "@/server/omikuji/grades";
 import { displayShareUrl } from "@/server/omikuji/paths";
 
-import { CALM_OUTLINE, CALM_URL_LINE, CALM_WRAP } from "./calm";
 import type { OmikujiResultCopy } from "./copy";
 import { canNativeShare, copyShareUrl, nativeShare, shareImageFile } from "./share-actions";
 import { useShareImage } from "./share-image-context";
@@ -41,7 +41,7 @@ export interface OmikujiShareBoxProps {
   surface?: "omikuji";
 }
 
-const buttonClass = `${CALM_OUTLINE} flex-1 bg-[var(--color-card)] ${CALM_WRAP}`;
+const buttonClass = `${KR_SECONDARY_BUTTON} min-w-0 flex-1`;
 
 export function OmikujiShareBox(props: OmikujiShareBoxProps): JSX.Element {
   const { grade, copy, nav, surface } = props;
@@ -109,9 +109,9 @@ export function OmikujiShareBox(props: OmikujiShareBoxProps): JSX.Element {
   };
 
   const box = (
-    <div data-ux-key={key("share_box")} className="flex flex-col gap-3 rounded-xl border border-[var(--color-line)] p-4">
-      <p className={`text-sm font-semibold ${CALM_WRAP}`}>{copy.shareBoxLabel}</p>
-      <p data-ux-key={key("share_url")} className={`${CALM_URL_LINE} text-xs text-[var(--color-muted)]`}>
+    <div data-ux-key={key("share_box")} className="flex flex-col gap-3 border-2 border-(--kr-seam-line) p-5">
+      <p className={KR_LABEL}>{copy.shareBoxLabel}</p>
+      <p data-ux-key={key("share_url")} className={`truncate ${KR_CAPTION} text-(--kr-text-muted)`}>
         {displayShareUrl(url)}
       </p>
       <div className="flex gap-2">
@@ -124,7 +124,7 @@ export function OmikujiShareBox(props: OmikujiShareBoxProps): JSX.Element {
       </div>
       {manual && (
         <>
-          <p data-ux-key={key("copy_manual_note")} role="status" className={`${CALM_WRAP} text-xs leading-relaxed text-[var(--color-muted)]`}>
+          <p data-ux-key={key("copy_manual_note")} role="status" className={KR_CAPTION}>
             {copy.copyManualNote}
           </p>
           <textarea
@@ -134,7 +134,7 @@ export function OmikujiShareBox(props: OmikujiShareBoxProps): JSX.Element {
             rows={3}
             aria-label={copy.copyManualFieldLabel}
             value={url}
-            className="w-full resize-none rounded-md border border-[var(--color-line)] bg-transparent p-2 text-xs"
+            className="w-full resize-none rounded-[4px] border-[1.5px] border-(--kr-text) bg-transparent p-3 text-[16px] leading-[26px]"
           />
         </>
       )}

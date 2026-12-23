@@ -80,7 +80,7 @@ export function checkMotionOutputs(publicMotionDir, lottiePath) {
 }
 
 /** zip 의 중앙 목록을 읽어 파일마다 이름과 푼 바이트를 낸다. 저장(0)과 deflate(8)만 다룬다. */
-function readZip(zip) {
+export function readZip(zip) {
   const end = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
   if (end === -1) throw new Error("zip 이 아니다");
   const entries = [];

@@ -79,25 +79,28 @@ async function mountSlot(opts: MountOptions) {
 const events = (name: string) => tracked.filter((e) => e.name === name);
 
 describe("상자 슬롯 판과 보이는 것", () => {
-  it("WebGL2 가 없으면 장면을 부르지 않고 SVG 상자를 보이며 svg_only 를 한 번 낸다", async () => {
+  it("WebGL2 가 없으면 장면을 부르지 않고 정지 그림을 보이며 fallback 을 한 번 낸다", async () => {
     const fake = fakeBoxSceneModule();
     const slot = await mountSlot({ webgl2: false, loadScene: fake.load });
 
     expect(slot.loadCalls.count).toBe(0);
-    expect(slot.renderOf()).toBe("svg_only");
+    expect(slot.renderOf()).toBe("fallback");
     expect(slot.shown(FALLBACK_BOX)).toBe(true);
     expect(slot.shown(BOX_SCENE)).toBe(false);
-    expect(slot.el(FALLBACK_BOX)?.getAttribute("aria-label")).toBe("황동 마개를 씌운 육각 나무 산통");
-    expect(events("omikuji_render")).toEqual([{ name: "omikuji_render", params: { render: "svg_only" } }]);
+    expect(slot.el(FALLBACK_BOX)?.getAttribute("aria-label")).toBe("윗구멍으로 산가지 하나가 나온 나무 산통");
+    const image = slot.el(FALLBACK_BOX)?.querySelector("img");
+    expect(image?.getAttribute("src")).toBe("/omikuji/santong/santong.webp");
+    expect(image?.getAttribute("alt")).toBe("윗구멍으로 산가지 하나가 나온 나무 산통");
+    expect(events("omikuji_render")).toEqual([{ name: "omikuji_render", params: { render: "fallback" } }]);
     expect(events("omikuji_fallback")).toEqual([]);
   });
 
   it.each([
-    ["idle", "황동 마개를 씌운 육각 나무 산통"],
-    ["waiting", "거꾸로 멈춘 육각 나무 산통"],
-    ["exhausted", "쉬고 있는 육각 나무 산통"],
-    ["failed", "다시 세워 둔 육각 나무 산통"],
-  ] as const)("화면 상태가 %s 이면 장면 자리와 SVG 상자의 대체 글이 모두 「%s」 이다", (boxState, alt) => {
+    ["idle", "윗구멍으로 산가지 하나가 나온 나무 산통"],
+    ["waiting", "잠시 멈춘 나무 산통"],
+    ["exhausted", "쉬고 있는 나무 산통"],
+    ["failed", "다시 세워 둔 나무 산통"],
+  ] as const)("화면 상태가 %s 이면 장면 자리와 정지 그림의 대체 글이 모두 「%s」 이다", (boxState, alt) => {
     const { container } = render(
       <OmikujiBucketSlot stage="idle" motion="full" shakeAngleDeg={8} boxState={boxState} detectWebGL2={() => false} online={() => true} />,
     );
@@ -131,7 +134,7 @@ describe("상자 슬롯 판과 보이는 것", () => {
     expect(fake.scenes).toHaveLength(1);
     const created = fake.scenes[0]?.calls[0];
     expect(created?.args[0]).toBe(slot.el(BOX_SCENE));
-    expect((created?.args[1] as { glbUrl: string }).glbUrl).toBe("/omikuji/box/omikuji-box.glb");
+    expect((created?.args[1] as { glbUrl: string }).glbUrl).toBe("/omikuji/santong/santong.glb");
     expect(events("omikuji_render")).toEqual([{ name: "omikuji_render", params: { render: "webgl" } }]);
     expect(events("omikuji_fallback")).toEqual([]);
   });

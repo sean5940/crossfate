@@ -84,6 +84,9 @@ const E_GAUGE = "ux.epic_20261119_i2.01.gauge";
 const MIN_SHAKE_CYCLES = 2;
 const MIN_SHAKE = MIN_SHAKE_CYCLES * 280;
 const PULL_TOTAL = 660 + 160;
+/** 뽑기 화면에 늘 있는 소개 문구다(테스트 안 독립 상수). 등급 범위를 말하느라 등급 이름이 들어 있어 단계 이름을 찾기 전에 뺀다. */
+const DRAW_INTRO =
+  "하루 세 번, 산통을 흔들어 대길부터 대흉까지 열 등급 가운데 하나를 뽑아요. 결과는 등급 그림과 시조 한 수, 소망부터 건강까지 열 항목 풀이로 보여 드려요.";
 
 interface Run {
   root: HTMLElement;
@@ -251,7 +254,9 @@ describe("TC-epic-20261119-009 연출 시각표", () => {
                 const sticks = allByKey(run.root, E_STICK).length;
                 sticksMax = Math.max(sticksMax, sticks);
                 expect(sticks <= 1, `(라) t0+${dt} 막대 수 (지금 ${sticks})`).toBe(true);
-                const text = run.root.textContent ?? "";
+                const pieces = (run.root.textContent ?? "").replace(/\s+/g, " ").split(DRAW_INTRO);
+                expect(pieces, `(라) t0+${dt} 뽑기 소개는 한 번만 나온다`).toHaveLength(2);
+                const text = pieces.join(" ");
                 for (const name of names) expect(text.includes(name), `(라) t0+${dt} 화면 글에 단계 이름 ${name} 이 있는가`).toBe(false);
               });
             }

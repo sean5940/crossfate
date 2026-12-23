@@ -117,7 +117,8 @@ describe("짚은 자리 측정", () => {
     expect(result.stdout).toContain(
       "  측정 자리 result-share-button: 재지 못함 (요소 1개, 통과 노드 0개, 미달 노드 0개, 판정 보류 노드 2개)",
     );
-    expect(result.stderr.join("\n")).toContain("짚은 자리 3개 가운데 재지 못한 자리 3개");
+    // 짚은 자리 3개를 밝은 판과 어두운 판에서 한 번씩 잰다.
+    expect(result.stderr.join("\n")).toContain("짚은 자리 6개 가운데 재지 못한 자리 6개");
   });
 
   it("결과 화면은 공유 버튼을, 결제 두 화면은 미리보기 카드를 짚는다", () => {

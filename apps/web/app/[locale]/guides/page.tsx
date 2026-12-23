@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { GuideIndexList } from "@/components/guides/GuideIndexList";
+import { PageFrame } from "@/components/ui/PageFrame";
 import { enabledLocales, isEnabledLocale } from "@/i18n/config";
 import { guidesOf } from "@/server/guides/guide-routing";
 import { getGuideArticles } from "@/server/guides/guide-source";
@@ -46,8 +47,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function GuideIndexPage({ params }: Params) {
   const lang = await resolveLang(params);
   return (
-    <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
-      <GuideIndexList lang={lang} articles={guidesOf(getGuideArticles(), lang)} copy={GUIDE_UI_COPY[lang]} />
-    </main>
+    <PageFrame locale={lang} pathname="/guides">
+      <div className="max-w-2xl pt-4">
+        <GuideIndexList lang={lang} articles={guidesOf(getGuideArticles(), lang)} copy={GUIDE_UI_COPY[lang]} />
+      </div>
+    </PageFrame>
   );
 }

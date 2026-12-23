@@ -11,7 +11,10 @@ import type { Locale as AppLocale } from "@crossfate/narrate";
 
 import enUi from "@/i18n/en/ui.json";
 import koUi from "@/i18n/ko/ui.json";
-import resultLayoutDictionary from "@/i18n/result-layout.json";
+import resultLayoutSource from "@/i18n/result-layout.json";
+import { screenMessages } from "@/lib/i18n/stretch";
+
+const resultLayoutDictionary = screenMessages(resultLayoutSource);
 
 export interface ResultLayoutMessages {
   fortuneSummaryTitle: string;

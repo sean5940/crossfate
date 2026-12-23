@@ -10,12 +10,14 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import type { JSX } from "react";
 
-import { CALM_WRAP } from "@/components/omikuji/calm";
-import { OMIKUJI_DRAW_COPY_KO } from "@/components/omikuji/copy";
+import { KR_DISPLAY } from "@/components/newyear/kr-ui";
+import { OMIKUJI_DRAW_COPY_KO, OMIKUJI_HEAD_COPY_KO } from "@/components/omikuji/copy";
 import { OmikujiDrawPanelKo } from "@/components/omikuji/OmikujiDrawPanel";
+import { OmikujiFrameTitle } from "@/components/omikuji/OmikujiFrameTitle";
 import { OmikujiPageViewTracker } from "@/components/omikuji/OmikujiPageViewTracker";
-import { OmikujiServiceNameLine } from "@/components/omikuji/OmikujiServiceNameLine";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { ScreenFrame } from "@/components/ui/ScreenFrame";
+import { openLocales } from "@/i18n/locale-route";
 import { pageContext } from "@/i18n/server";
 import { kstDateKey } from "@/server/fortune-calendar/kst-period";
 import { getDrawStore, remainingFor } from "@/server/omikuji/draw-store";
@@ -60,17 +62,21 @@ export default async function OmikujiPage({ params }: Params): Promise<JSX.Eleme
   const ld = webPageJsonLdBlock(findPublicPage("omikuji"), "ko", COPY.intro);
 
   return (
-    <main data-calm="true" className="mx-auto w-full max-w-[40rem] px-6 pt-14 sm:px-8 sm:pt-20">
-      <OmikujiServiceNameLine />
+    <>
       <OmikujiPageViewTracker />
       {ld && <JsonLdScript json={ld} />}
-      <h1 data-ux-key={`${UX}page_title`} className={`${CALM_WRAP} font-display text-3xl font-bold`}>
-        {COPY.title}
-      </h1>
-      <p className={`mt-3 ${CALM_WRAP} text-base leading-relaxed text-[var(--color-muted)]`}>{COPY.lead}</p>
-      <div className="mt-6">
-        <OmikujiDrawPanelKo remaining={remaining} lastResultPath={remaining === 0 ? omikujiResultPath(today, 3) : null} />
-      </div>
-    </main>
+      <ScreenFrame
+        locale="ko"
+        pathname="/omikuji"
+        open={openLocales({ ENABLED_LOCALES: process.env.ENABLED_LOCALES })}
+        title={<OmikujiFrameTitle title={OMIKUJI_HEAD_COPY_KO.drawTitle} backHref="/" backLabel={OMIKUJI_HEAD_COPY_KO.drawBack} />}
+      >
+        <OmikujiDrawPanelKo remaining={remaining} lastResultPath={remaining === 0 ? omikujiResultPath(today, 3) : null}>
+          <h1 data-ux-key={`${UX}page_title`} className={KR_DISPLAY}>
+            {COPY.title}
+          </h1>
+        </OmikujiDrawPanelKo>
+      </ScreenFrame>
+    </>
   );
 }

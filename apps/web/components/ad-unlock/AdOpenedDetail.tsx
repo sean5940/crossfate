@@ -7,6 +7,7 @@
 
 import type { JSX } from "react";
 
+import { KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import type { MatchPaidItemsLabels } from "@/components/open-step/messages";
 import { MatchPaidItemsView } from "@/components/open-step/MatchPaidItemsView";
 import { OpenedReport } from "@/components/open-step/OpenedReport";
@@ -29,11 +30,11 @@ export function AdOpenedDetail({ view, subjectId, locale, messages, paidItemsLab
   return (
     <section>
       <AdGrantTracker product={view.product} subjectId={subjectId} locale={locale} />
-      <h1 className="font-display text-3xl break-keep text-[var(--color-gold-soft)]">{view.title}</h1>
-      <p data-ux-key={uxKeyAd("02", "unlocked_note")} className="mt-3 text-sm leading-relaxed text-[var(--color-muted)] break-keep">
+      <h1 className={`${KR_HEADLINE} break-keep`}>{view.title}</h1>
+      <p data-ux-key={uxKeyAd("02", "unlocked_note")} className={`${KR_LABEL} mt-2 mb-4 text-(--kr-text-muted) break-keep`}>
         {unlockedNoteText(messages, view.expiresAt, locale)}
       </p>
-      <div data-ux-key={uxKeyAd("02", "detail_body")}>
+      <div data-ux-key={uxKeyAd("02", "detail_body")} className="grid gap-[2px] bg-(--kr-seam-line) p-[2px]">
         {view.paidItems !== null && paidItemsLabels !== undefined && <MatchPaidItemsView items={view.paidItems} labels={paidItemsLabels} />}
         <OpenedReport product={view.product} title={view.title} sections={view.sections} />
       </div>

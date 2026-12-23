@@ -1,0 +1,100 @@
+import { readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { listPublicPages } from "@/server/seo/public-pages";
+
+import { LOCALE_ROUTE_TABLE, hasLocaleRoute, languageAlternateHref } from "../language-links";
+
+beforeEach(() => {
+  vi.stubEnv("ENABLED_LOCALES", "ko,en");
+  vi.stubEnv("GLOBAL_LAUNCH", "on");
+  vi.stubEnv("SEO_GEO_AEO_INDEXING", "on");
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+const LOCALE_DIR = fileURLToPath(new URL("../../../app/[locale]", import.meta.url));
+
+/** `app/[locale]` 아래 `page.tsx` 를 라우트 꼴로 낸다. 없는 주소를 받는 `[...rest]` 는 뺀다. */
+function pageRoutes(): string[] {
+  return readdirSync(LOCALE_DIR, { recursive: true, encoding: "utf8" })
+    .filter((file) => /(?:^|\/)page\.tsx$/.test(file) && !file.startsWith("[...rest]"))
+    .map((file) => `/${file.replace(/\/?page\.tsx$/, "")}`)
+    .sort();
+}
+
+describe("LOCALE_ROUTE_TABLE", () => {
+  it("한국어 표는 실제 화면 파일과 같고 영어 표는 그 부분집합이다", () => {
+    expect([...LOCALE_ROUTE_TABLE.ko].sort()).toEqual(pageRoutes());
+    expect(LOCALE_ROUTE_TABLE.en.filter((route) => !LOCALE_ROUTE_TABLE.ko.includes(route))).toEqual([]);
+  });
+
+  it("영어에 없는 화면은 뽑기·유형 목록·그룹이다", () => {
+    for (const path of ["/omikuji", "/omikuji/result/2026-12-23/1", "/omikuji/s/abc", "/type", "/group/abc", "/group/abc/join"]) {
+      expect(hasLocaleRoute("ko", path), path).toBe(true);
+      expect(hasLocaleRoute("en", path), path).toBe(false);
+    }
+    for (const path of ["/", "/birth", "/newyear", "/type/abc", "/result/abc", "/match/abc", "/legal/refund"]) {
+      expect(hasLocaleRoute("en", path), path).toBe(true);
+    }
+    expect(hasLocaleRoute("ja", "/birth")).toBe(false);
+    expect(hasLocaleRoute("ko", "/birthday")).toBe(false);
+  });
+});
+
+describe("languageAlternateHref", () => {
+  it("등록표에 짝이 있으면 그 언어 주소다", () => {
+    const pairs = listPublicPages().filter((page) => page.paths.has("ko") && page.paths.has("en"));
+    expect(pairs.some((page) => page.kind === "type")).toBe(true);
+    for (const { paths } of pairs) {
+      const ko = paths.get("ko") ?? "";
+      const en = paths.get("en") ?? "";
+      expect(languageAlternateHref(ko, "ko", "en")).toBe(en);
+      expect(languageAlternateHref(en.replace(/^\/en/, "") || "/", "en", "ko")).toBe(ko);
+    }
+  });
+
+  it("등록표 밖 화면은 그 언어에 화면이 있을 때만 같은 경로다", () => {
+    expect(languageAlternateHref("/birth", "ko", "en")).toBe("/en/birth");
+    expect(languageAlternateHref("/birth", "en", "ko")).toBe("/birth");
+    expect(languageAlternateHref("/result/abc", "ko", "en")).toBe("/en/result/abc");
+  });
+
+  it("그 언어에 없는 화면은 첫 화면으로 보낸다", () => {
+    expect(languageAlternateHref("/omikuji", "ko", "en")).toBe("/en");
+    expect(languageAlternateHref("/group/abc", "ko", "en")).toBe("/en");
+    expect(languageAlternateHref("/birth", "ko", "ja")).toBe("/ja");
+    // 유형 이름은 언어마다 달라 같은 경로를 짐작하면 404 로 간다.
+    expect(languageAlternateHref("/type/nope", "ko", "en")).toBe("/en");
+  });
+
+  it("한국어에서만 파는 기간 상품 결제는 다른 상품 결제가 아니라 첫 화면으로 보낸다", () => {
+    expect(languageAlternateHref("/result/abc/checkout?product=year-deep", "ko", "en")).toBe("/en");
+    expect(languageAlternateHref("/match/abc/checkout?product=week-deep", "ko", "en")).toBe("/en");
+    expect(languageAlternateHref("/result/abc/checkout", "ko", "en")).toBe("/en/result/abc/checkout");
+  });
+
+  it("언어·색인 스위치가 꺼진 프로세스에서도 같은 짝을 낸다", () => {
+    const pairs = listPublicPages().filter((page) => page.paths.has("ko") && page.paths.has("en"));
+    for (const kind of ["system", "compare", "type", "guide_index", "guide"]) {
+      expect(pairs.some((page) => page.kind === kind), kind).toBe(true);
+    }
+    for (const name of ["ENABLED_LOCALES", "GLOBAL_LAUNCH", "SEO_GEO_AEO_INDEXING"]) vi.stubEnv(name, "");
+    for (const { paths } of pairs) {
+      const ko = paths.get("ko") ?? "";
+      const en = paths.get("en") ?? "";
+      expect(languageAlternateHref(ko, "ko", "en"), ko).toBe(en);
+      expect(languageAlternateHref(en, "en", "ko"), en).toBe(ko);
+    }
+    expect(languageAlternateHref("/guides/nope", "ko", "en")).toBe("/en");
+  });
+
+  it("영어 첫 화면에서 한국어로 돌아온다", () => {
+    for (const path of ["/", "", "/en"]) expect(languageAlternateHref(path, "en", "ko"), path).toBe("/");
+    expect(languageAlternateHref("/ko", "ko", "en")).toBe("/en");
+  });
+});

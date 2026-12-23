@@ -1,19 +1,19 @@
 /**
  * epic-20261102 인수 테스트가 기대값으로 쓰는 문구 상수다.
  * 값은 화면 명세 3절(`context/TASK-1.md` 2~7절 표)에서 글자 그대로 옮겼다. 다만 epic-20261104 가 바꾸는 칸은 ADR-0029 2.9 에 따라
- * 운영 상수에서 읽는다: 홈 소개 제목과 카드 셋의 이름·설명은 `HOME_MESSAGES_KO`, 결제 안내 접힘 문구는 `CHECKOUT_FOLD_MESSAGES_KO` 와
+ * 운영 상수에서 읽는다: 결제 안내 접힘 문구는 `CHECKOUT_FOLD_MESSAGES_KO` 와
  * `getCheckoutLegalMessages`(`KO_LEGAL_COPY`), 궁합 시작 표시의 입력 화면 제목과 결과 자리 제목은 `START_INTENT_MESSAGES`. 나머지 칸은 글자 그대로 두고 구현 상수를 읽지 않는다.
  *
  * `assertCopyEqualsAdrConstants` 는 이 상수와 ADR 상수를 글자 비교한다. TC 의 각 `it` 첫 줄에서 그 시험이 쓰는 묶음만 골라 부른다
  * (구현 task 가 자기 묶음만으로 red→green 하도록 나눴다).
  * TASK-0a 스텁에서는 ADR 상수가 비어 있어 실패하는 것이 정상이다. 그래서 `env:` 테스트는 이 함수를 부르지 않는다.
- * ADR 쪽 필드 이름이 이 상수와 한 칸씩 짝이 아닌 곳(결과 수 줄·시행일·보유 기간)은 포맷 함수 결과로 견준다.
+ * 첫 화면 문구는 여기 없다. 새 첫 화면의 문구는 TC-crossfate-s3-design-md-003·004 가 본다.
+ * ADR 쪽 필드 이름이 이 상수와 한 칸씩 짝이 아닌 곳(시행일·보유 기간)은 포맷 함수 결과로 견준다.
  * 짝이 안 맞는 칸이 나오면 이 함수를 고치지 않고 TASK-0b 에 알린다.
  */
 
 import { expect } from "vitest";
 
-import { HOME_MESSAGES_KO } from "@/components/home/messages";
 import { CHECKOUT_FOLD_MESSAGES_KO } from "@/components/open-step/checkout-messages";
 import { getCheckoutLegalMessages } from "@/components/open-step/legal-editions";
 import { START_INTENT_MESSAGES } from "@/components/start-intent/messages";
@@ -23,31 +23,6 @@ const KO_LEGAL_COPY = getCheckoutLegalMessages("ko", "luck-deep", new Date());
 
 /** 제한 사실 문장이다. 접힘 밖에 있어야 하는 한 문장이다. */
 export const RESTRICTION_SENTENCE = "열어보기를 누른 뒤에는 단순 변심으로는 환불할 수 없습니다.";
-
-export const HOME_COPY = {
-  ko: {
-    introTitle: HOME_MESSAGES_KO.introTitle,
-    introLead: "어느 운세든 생년월일 입력으로 시작해요. 설치나 가입은 없어요.",
-    readingCountTemplate: "지금까지 <N>번 운세를 봤어요",
-    readingCountExample: "지금까지 1,235번 운세를 봤어요",
-    cards: {
-      personal: { name: HOME_MESSAGES_KO.cards.personal.name, desc: HOME_MESSAGES_KO.cards.personal.desc },
-      group: { name: HOME_MESSAGES_KO.cards.group!.name, desc: HOME_MESSAGES_KO.cards.group!.desc },
-      match: { name: HOME_MESSAGES_KO.cards.match.name, desc: HOME_MESSAGES_KO.cards.match.desc },
-    },
-  },
-  en: {
-    introTitle: "Four readings from one birth date",
-    introLead: "Every reading starts with your birth date. No app, no sign-up.",
-    readingCountTemplate: "Fortunes read so far: <N>",
-    readingCountExample: "Fortunes read so far: 1,235",
-    // 그룹 카드는 영어에 없다.
-    cards: {
-      personal: { name: "Personal fortune", desc: "Your fortune from four readings, side by side" },
-      match: { name: "Compatibility", desc: "For two. Your partner only adds a birth date from your link" },
-    },
-  },
-} as const;
 
 export const START_COPY = {
   ko: {
@@ -172,7 +147,6 @@ export function flattenCopyStrings(value: unknown): string[] {
 
 /** 문구 상수 전부다. 개수와 빈 문자열을 세는 `env:` 테스트가 쓴다. */
 export const ALL_COPY = {
-  HOME_COPY,
   START_COPY,
   FOLD_COPY,
   CHECKOUT_CONSENT_LABEL,
@@ -183,9 +157,9 @@ export const ALL_COPY = {
 } as const;
 
 /** 문구 상수 묶음 이름이다. 구현 task 하나가 맡는 묶음이 하나씩 대응한다. */
-export type CopyGroup = "home" | "start" | "fold" | "consent" | "privacy";
+export type CopyGroup = "start" | "fold" | "consent" | "privacy";
 
-const ALL_COPY_GROUPS: readonly CopyGroup[] = ["home", "start", "fold", "consent", "privacy"];
+const ALL_COPY_GROUPS: readonly CopyGroup[] = ["start", "fold", "consent", "privacy"];
 
 /**
  * 이 파일의 상수와 ADR 상수가 글자 그대로 같은지 단언한다.
@@ -198,23 +172,6 @@ export async function assertCopyEqualsAdrConstants(groups: readonly CopyGroup[] 
   const same = (label: string, expected: string, actual: string | undefined): void => {
     if (expected !== actual) mismatches.push(`${label}: 기대 ${JSON.stringify(expected)} / 실제 ${JSON.stringify(actual)}`);
   };
-
-  if (has("home")) {
-    const home = await import("@/components/home/messages");
-    for (const locale of ["ko", "en"] as const) {
-      const messages = locale === "ko" ? home.HOME_MESSAGES_KO : home.HOME_MESSAGES_EN;
-      const copy = HOME_COPY[locale];
-      same(`HOME_MESSAGES_${locale}.introTitle`, copy.introTitle, messages.introTitle);
-      same(`HOME_MESSAGES_${locale}.introLead`, copy.introLead, messages.introLead);
-      same(`formatReadingCountLine(1235, ${locale})`, copy.readingCountExample, home.formatReadingCountLine(1235, locale, messages));
-      for (const [id, card] of Object.entries(copy.cards)) {
-        const actual = messages.cards[id as keyof typeof messages.cards];
-        same(`HOME_MESSAGES_${locale}.cards.${id}.name`, card.name, actual?.name);
-        same(`HOME_MESSAGES_${locale}.cards.${id}.desc`, card.desc, actual?.desc);
-      }
-      if (locale === "en") same("HOME_MESSAGES_en.cards.group (없어야 한다)", "undefined", String(messages.cards.group?.name));
-    }
-  }
 
   if (has("start")) {
     const start = await import("@/components/start-intent/messages");

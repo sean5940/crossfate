@@ -20,6 +20,7 @@ import { buildLuckReport, buildMatchProfile, buildMatchReport, buildProfile, fal
 import { unlockReport } from "@/app/actions";
 import { CheckoutUnavailable } from "@/components/global-launch/CheckoutUnavailable";
 import { getSaleMessages } from "@/components/global-launch/sale-messages";
+import { KR_LABEL } from "@/components/newyear/kr-ui";
 import { CHECKOUT_FOLD_MESSAGES_KO, getCheckoutFoldMessages } from "@/components/open-step/checkout-messages";
 import { getCheckoutLegalMessages } from "@/components/open-step/legal-editions";
 import { CheckoutForm, saleLegalHref } from "@/components/premium/CheckoutForm";
@@ -205,9 +206,7 @@ export async function checkoutPageContent({ product, id, locale, now, phase }: C
     >
       {/* 개발용 결제는 결제한 척하지 않는다. 결과 화면 결제 구획과 같은 문장·같은 조건으로 폼 위에 밝힌다. */}
       {!adapter.live && devNotice && (
-        <p className="mb-4 rounded-xl border border-[var(--color-majority)]/30 bg-[var(--color-majority)]/10 px-4 py-3 text-[12px] leading-relaxed text-[var(--color-majority)]">
-          {devNotice}
-        </p>
+        <p className={`${KR_LABEL} mb-4 border-b border-(--kr-seam-line) pb-3 text-(--kr-text-muted)`}>{devNotice}</p>
       )}
       <CheckoutForm
         product={productInfo}

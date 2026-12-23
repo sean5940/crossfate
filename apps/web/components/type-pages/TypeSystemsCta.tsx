@@ -2,14 +2,15 @@
 import type { TypeKey } from "@crossfate/axes";
 import type { JSX } from "react";
 
+import { patchClass } from "@/components/ui/Patch";
 import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
 
 import { TypeCtaLink } from "./TypeCtaLink";
 
 export function TypeSystemsCta(props: { typeKey: TypeKey; href: string }): JSX.Element {
   return (
-    <div className="mt-6">
-      <p className="text-[15px] leading-relaxed text-[var(--color-muted)] break-keep">
+    <div data-ui="patch" className={patchClass("kr-yeonchija")}>
+      <p className="text-[15px] leading-[22px] break-keep">
         {TYPE_PAGE_UI_COPY_KO.systemsCtaLead}
       </p>
       <div className="mt-3">

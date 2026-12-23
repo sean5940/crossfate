@@ -1,0 +1,13 @@
+{
+  "homeJogakbo": {
+    "noticeMessage": "Our terms and policies change on {date}.",
+    "santongAlt": "A wooden fortune-stick box with one stick showing at the top",
+    "systems": {
+      "saju": "Read from the year, month, day and hour you were born",
+      "western": "Read from the sign the Sun was in on your birthday",
+      "numerology": "Read from the number your birth date adds up to",
+      "thai": "Read from the weekday you were born and its color"
+    },
+    "agree": "When all four say the same thing, that's a strong trait."
+  }
+}

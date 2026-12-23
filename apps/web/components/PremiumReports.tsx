@@ -1,5 +1,8 @@
 import type { LuckReport, MatchReport } from "@crossfate/narrate";
 
+import { AREA_SPLIT_CLASS, AREA_TITLE_CLASS, ROW_CLASS, ROW_TITLE_CLASS } from "@/components/fortune-calendar/area-style";
+import { KR_BODY, KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
+import { patchClass } from "@/components/ui/Patch";
 import { fmt } from "@/i18n/format";
 import type { UiMessages } from "@/i18n/messages";
 import type { ReceiptField } from "@/lib/receipt";
@@ -7,19 +10,16 @@ import type { ReceiptField } from "@/lib/receipt";
 import { LuckChapterCard } from "./premium/LuckChapterCard";
 import { MatchAxisCard } from "./premium/MatchAxisCard";
 import { PurchaseReceipt } from "./premium/PurchaseReceipt";
-import { card, cardAccent } from "./ui";
 
 type T = UiMessages;
 
 /** 결제하지 않은 사람에게도 보이는 표시. 무엇을 산 것인지 알려준다. */
 function PaidBadge({ settled, t }: { settled: boolean; t: T["premium"] }) {
   return (
-    <div className="flex items-center gap-2">
-      <span className="rounded-full bg-[var(--color-gold)]/15 px-2.5 py-1 text-[11px] font-semibold text-[var(--color-gold)]">
-        {t.badge}
-      </span>
+    <div className="flex flex-wrap items-center gap-2">
+      <span className={`${KR_CAPTION} font-bold`}>{t.badge}</span>
       {!settled && (
-        <span className="text-[11px] text-[var(--color-muted)]">{t.unsettled}</span>
+        <span className={`${KR_CAPTION} text-(--kr-text-muted)`}>{t.unsettled}</span>
       )}
     </div>
   );
@@ -40,42 +40,37 @@ export function LuckReportView({
   const p = t.premium;
 
   return (
-    <section className="mt-12">
+    <section data-ui="patch" className={patchClass("kr-saemosi")}>
       <PaidBadge settled={settled} t={p} />
-      <h2 className="mt-3 font-display text-2xl font-bold">{p.luckTitle}</h2>
+      <h2 className={`${AREA_TITLE_CLASS} mt-2`}>{p.luckTitle}</h2>
 
-      {report.now && (
-        <p className={`mt-4 ${cardAccent} px-5 py-4 text-[15px] leading-relaxed`}>
-          {report.now}
-        </p>
-      )}
+      {report.now && <p className={`${KR_BODY} mt-4 font-bold`}>{report.now}</p>}
 
-      <div className="mt-6 space-y-4">
+      <div className="mt-6">
         {report.chapters.map((c) => (
           <LuckChapterCard key={c.fromAge} chapter={c} t={t} />
         ))}
       </div>
 
       {report.turningPoints.length > 0 && (
-        <div className="mt-8">
-          <h3 className="font-display text-xl font-bold">{p.turningTitle}</h3>
-          <ul className="mt-4 space-y-2.5">
+        <div className={AREA_SPLIT_CLASS}>
+          <h3 className={AREA_TITLE_CLASS}>{p.turningTitle}</h3>
+          <ul>
             {report.turningPoints.map((tp) => (
-              <li
-                key={tp.age}
-                className={`${card} px-4 py-3.5`}
-              >
-                <p className="font-display text-[15px] font-bold text-[var(--color-gold-soft)]">
-                  {fmt(p.turningAge, { age: tp.age })}
-                </p>
-                <p className="mt-1.5 text-[14px] leading-relaxed">{tp.note}</p>
+              <li key={tp.age} className={ROW_CLASS}>
+                <p className={ROW_TITLE_CLASS}>{fmt(p.turningAge, { age: tp.age })}</p>
+                <p className={`${KR_BODY} mt-1`}>{tp.note}</p>
               </li>
             ))}
           </ul>
         </div>
       )}
 
-      {receipt && <PurchaseReceipt fields={receipt} t={t.receipt} />}
+      {receipt && (
+        <div className={AREA_SPLIT_CLASS}>
+          <PurchaseReceipt fields={receipt} t={t.receipt} />
+        </div>
+      )}
     </section>
   );
 }
@@ -95,45 +90,45 @@ export function MatchReportView({
   const p = t.premium;
 
   return (
-    <section className="mt-12">
+    <section data-ui="patch" className={patchClass("kr-saemosi")}>
       <PaidBadge settled={settled} t={p} />
-      <h2 className="mt-3 font-display text-2xl font-bold">{p.matchTitle}</h2>
+      <h2 className={`${AREA_TITLE_CLASS} mt-2`}>{p.matchTitle}</h2>
 
       {report.timing && (
-        <div className={`mt-5 ${cardAccent} p-5`}>
-          <p className="text-[11px] font-semibold tracking-wider text-[var(--color-gold)]">
-            {p.timing}
-          </p>
-          <p className="mt-2 text-[15px] leading-relaxed">{report.timing}</p>
+        <div className="mt-4">
+          <p className={`${KR_CAPTION} font-bold text-(--kr-text-muted)`}>{p.timing}</p>
+          <p className={`${KR_BODY} mt-1`}>{report.timing}</p>
         </div>
       )}
 
-      <div className="mt-6 space-y-4">
+      <div className="mt-6">
         {report.axes.map((a) => (
           <MatchAxisCard key={a.label} axis={a} t={t} />
         ))}
       </div>
 
       {report.shared && (
-        <div className={`mt-8 ${card} p-5`}>
-          <h3 className="font-display text-lg font-bold">{p.sharedTitle}</h3>
+        <div className={AREA_SPLIT_CLASS}>
+          <h3 className={AREA_TITLE_CLASS}>{p.sharedTitle}</h3>
           <dl className="mt-3 space-y-2">
             <div className="flex gap-3">
-              <dt className="w-12 shrink-0 text-[12px] text-[var(--color-muted)]">{p.color}</dt>
-              <dd className="text-[14px]">{report.shared.color}</dd>
+              <dt className={`${KR_CAPTION} min-w-12 shrink-0 text-(--kr-text-muted)`}>{p.color}</dt>
+              <dd className={`${KR_LABEL} min-w-0`}>{report.shared.color}</dd>
             </div>
             <div className="flex gap-3">
-              <dt className="w-12 shrink-0 text-[12px] text-[var(--color-muted)]">{p.direction}</dt>
-              <dd className="text-[14px]">{report.shared.direction}</dd>
+              <dt className={`${KR_CAPTION} min-w-12 shrink-0 text-(--kr-text-muted)`}>{p.direction}</dt>
+              <dd className={`${KR_LABEL} min-w-0`}>{report.shared.direction}</dd>
             </div>
           </dl>
-          <p className="mt-3 text-[13px] leading-relaxed text-[var(--color-muted)]">
-            {report.shared.note}
-          </p>
+          <p className={`${KR_CAPTION} mt-3 text-(--kr-text-muted)`}>{report.shared.note}</p>
         </div>
       )}
 
-      {receipt && <PurchaseReceipt fields={receipt} t={t.receipt} />}
+      {receipt && (
+        <div className={AREA_SPLIT_CLASS}>
+          <PurchaseReceipt fields={receipt} t={t.receipt} />
+        </div>
+      )}
     </section>
   );
 }

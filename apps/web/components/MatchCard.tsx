@@ -2,7 +2,8 @@ import type { MatchNarrative } from "@crossfate/narrate";
 
 import type { UiMessages } from "@/i18n/messages";
 
-import { card } from "./ui";
+import { ROW_CLASS, ROW_TITLE_CLASS } from "./fortune-calendar/area-style";
+import { KR_BODY, KR_CAPTION, KR_LABEL } from "./newyear/kr-ui";
 
 /*
  * 근거 막대의 점 색. 판정 종류(네 체계가 서로 동의하는지)를 색으로만 보여
@@ -25,57 +26,54 @@ export function MatchCard({ item, t }: { item: MatchNarrative; t: UiMessages }) 
   const kind = t.match.kind[def.kind as keyof typeof t.match.kind];
 
   return (
-    <article className={`${card} p-5`}>
+    <article className={ROW_CLASS}>
       <header className="flex items-start justify-between gap-3">
         <div>
           {/* 축 이름("기질 결합") 대신 생활어 제목을 쓴다. */}
-          <h3 className="font-display text-lg font-bold">{item.title}</h3>
-          <p className="mt-1 text-[11px] text-[var(--color-gold)]/70">
+          <h3 className={ROW_TITLE_CLASS}>{item.title}</h3>
+          <p className={`${KR_CAPTION} text-(--kr-text-muted)`}>
             {kind}
           </p>
         </div>
       </header>
 
       {/* 결론, 이유, 할 일 순서로 읽히게 둔다. */}
-      <p className="mt-4 text-[16px] font-semibold leading-relaxed text-[var(--color-gold-soft)]">
+      <p className={`${KR_BODY} mt-3 font-bold`}>
         {item.headline}
       </p>
-      <p className="mt-2 text-[14px] leading-relaxed">{item.body}</p>
+      <p className={`${KR_BODY} mt-2`}>{item.body}</p>
 
-      <div className="mt-3 rounded-xl bg-[var(--color-ink-soft)] px-4 py-3">
-        <p className="text-[11px] font-semibold tracking-wider text-[var(--color-muted)]">
+      <div className="mt-3">
+        <p className={`${KR_CAPTION} text-(--kr-text-muted)`}>
           {t.match.tryThis}
         </p>
-        <p className="mt-1 text-[14px] leading-relaxed">{item.advice}</p>
+        <p className={`${KR_BODY} mt-1`}>{item.advice}</p>
       </div>
 
       {/* 어느 체계가 뭐라고 했는지는 근거라서 접힘 안에 둔다. */}
       {scored && (
-        <details className="mt-4">
-          <summary className="cursor-pointer list-none text-[11px] text-[var(--color-muted)] underline underline-offset-4">
+        <details className="mt-2">
+          <summary className={`${KR_LABEL} flex min-h-12 cursor-pointer list-none items-center text-(--kr-text-muted) underline underline-offset-4`}>
             {t.verdict.howSummary}
           </summary>
-          <div className="mt-3 space-y-2">
+          <div className="mt-1 space-y-2">
             {item.systemLines.length > 0 && (
               <ul className="space-y-1 pb-2">
                 {item.systemLines.map((line) => (
-                  <li
-                    key={line}
-                    className="text-[12px] leading-relaxed text-[var(--color-muted)]"
-                  >
+                  <li key={line} className={`${KR_CAPTION} text-(--kr-text-muted)`}>
                     {line}
                   </li>
                 ))}
               </ul>
             )}
-            <div className="flex justify-between text-[10px] text-[var(--color-muted)]">
+            <div className={`${KR_CAPTION} flex justify-between text-(--kr-text-muted)`}>
               <span>{item.poles.negative}</span>
               <span>{item.poles.positive}</span>
             </div>
             {item.evidence.map((s) => (
               <div key={s.system}>
                 <div className="flex items-center gap-2">
-                  <span className="w-[70px] shrink-0 text-[11px] text-[var(--color-muted)]">
+                  <span className={`${KR_CAPTION} w-[70px] shrink-0 text-(--kr-text-muted)`}>
                     {s.name}
                   </span>
                   <div className="axis-bar relative h-1 flex-1 rounded-full">
@@ -84,11 +82,11 @@ export function MatchCard({ item, t }: { item: MatchNarrative; t: UiMessages }) 
                       style={{ left: `${toPercent(s.score)}%`, background: style.dot }}
                     />
                   </div>
-                  <span className="w-6 shrink-0 text-right text-[11px] tabular-nums text-[var(--color-muted)]">
+                  <span className={`${KR_CAPTION} w-6 shrink-0 text-right tabular-nums text-(--kr-text-muted)`}>
                     {s.score > 0 ? `+${s.score}` : s.score}
                   </span>
                 </div>
-                <p className="mt-0.5 pl-[78px] text-[10px] break-keep text-[var(--color-muted)]/60">
+                <p className={`${KR_CAPTION} mt-0.5 pl-[78px] break-keep text-(--kr-text-muted)`}>
                   {s.basis}
                 </p>
               </div>

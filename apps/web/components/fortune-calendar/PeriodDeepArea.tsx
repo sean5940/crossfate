@@ -14,6 +14,7 @@ import type { PeriodDeepBody } from "@/server/fortune-calendar/deep-content";
 import { isFreeOpen } from "@/server/paid-sale/free-open";
 import type { PeriodDeepView } from "@/server/fortune-calendar/period-deep-view";
 
+import { AREA_CLASS, AREA_TITLE_CLASS } from "./area-style";
 import { DeepBody } from "./DeepBody";
 import type { PeriodDeepMessages } from "./messages";
 import { NotBoughtBlock } from "./NotBoughtBlock";
@@ -43,8 +44,8 @@ export function PeriodDeepArea({ view, messages, buyHref, showPaidNotice, endpoi
   if (freeOpen && view.kind !== "opened") return null;
 
   return (
-    <section className="mt-12" {...fcKeyAttr(screen, "deep_area")}>
-      <h2 className="font-display text-2xl font-bold break-keep" {...fcKeyAttr(screen, "deep_title")}>
+    <section className={AREA_CLASS} {...fcKeyAttr(screen, "deep_area")}>
+      <h2 className={AREA_TITLE_CLASS}{...fcKeyAttr(screen, "deep_title")}>
         {messages.title}
       </h2>
       {!freeOpen && showPaidNotice && view.kind !== "not_bought" ? <PaidNotice screen={screen} text={messages.paidNotice} /> : null}

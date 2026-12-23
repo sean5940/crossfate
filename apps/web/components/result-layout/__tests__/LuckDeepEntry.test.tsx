@@ -31,10 +31,10 @@ describe("luck-deep 진입", () => {
     expect(doc.querySelectorAll("form, input, button")).toHaveLength(0);
   });
 
-  it("진입 글자는 본문보다 한 단계 작은 14px 단계이고 누르는 자리 높이는 44px 이다", () => {
+  it("진입 글자는 본문보다 한 단계 작은 15px 단계이고 누르는 자리 높이는 48px 이다", () => {
     const classes = render().querySelector("a")?.classList;
-    expect(classes?.contains("text-sm")).toBe(true);
+    expect(classes?.contains("text-[15px]")).toBe(true);
     expect(classes?.contains("text-base")).toBe(false);
-    expect(classes?.contains("min-h-11")).toBe(true);
+    expect(classes?.contains("min-h-12")).toBe(true);
   });
 });

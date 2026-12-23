@@ -5,7 +5,7 @@
 import type { TypeKey } from "@crossfate/axes";
 import type { JSX, MouseEvent, ReactNode } from "react";
 
-import { buttonPrimary } from "@/components/ui";
+import { KR_PRIMARY_BUTTON, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
 import { trackEvent, trackEventThen } from "@/lib/analytics/client";
 import { typePageUxKey, type TypeCtaPosition, type TypePageUxElement } from "@/server/type-pages/ux-key";
 
@@ -14,9 +14,6 @@ const CTA_ELEMENT: Readonly<Record<TypeCtaPosition, TypePageUxElement>> = {
   systems: "cta_systems",
   bottom: "cta_bottom",
 };
-
-const OUTLINE =
-  "flex min-h-11 items-center justify-center rounded-full border border-[var(--color-muted)] px-5 text-[14px] font-semibold break-keep";
 
 export function TypeCtaLink(props: {
   typeKey: TypeKey;
@@ -49,7 +46,8 @@ export function TypeCtaLink(props: {
       onClick={onClick}
       onAuxClick={onAuxClick}
       data-ux-key={typePageUxKey(CTA_ELEMENT[position])}
-      className={variant === "primary" ? `${buttonPrimary} w-full px-6 break-keep` : OUTLINE}
+      data-ui={variant === "primary" ? "button-primary" : "button-secondary"}
+      className={variant === "primary" ? KR_PRIMARY_BUTTON : KR_SECONDARY_BUTTON}
     >
       {children}
     </a>

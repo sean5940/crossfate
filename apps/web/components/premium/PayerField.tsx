@@ -1,6 +1,7 @@
 import type { RefObject } from "react";
 
-import { field } from "../ui";
+import { KR_LABEL } from "../newyear/kr-ui";
+import { FIELD_CLASS, FIELD_ERROR_CLASS } from "../ui/Field";
 
 interface PayerFieldProps {
   id: string;
@@ -32,7 +33,7 @@ export function PayerField({
 }: PayerFieldProps) {
   return (
     <div>
-      <label htmlFor={id} className="block text-[13px] font-semibold">
+      <label htmlFor={id} className={`block ${KR_LABEL}`}>
         {label}
       </label>
       <input
@@ -48,10 +49,10 @@ export function PayerField({
         onBlur={onBlur}
         aria-invalid={invalid}
         aria-describedby={invalid ? `${id}-error` : undefined}
-        className={`mt-2 ${field} px-4 text-base`}
+        className={`mt-1.5 ${FIELD_CLASS}`}
       />
       {invalid && (
-        <p id={`${id}-error`} role="alert" className="mt-2 text-[12px] text-[var(--color-split)]">
+        <p id={`${id}-error`} role="alert" className={`mt-1.5 ${FIELD_ERROR_CLASS}`}>
           {error}
         </p>
       )}

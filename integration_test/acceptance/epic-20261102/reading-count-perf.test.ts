@@ -3,8 +3,8 @@
  * 결과 수 조회가 더하는 메인 렌더 시간을 재는 인수 테스트다. TC-epic-20261102-029 를 본다.
  *
  * 앞 시험의 캐시와 시계가 섞이지 않게 `reading-count.test.ts` 와 파일을 나눴다.
- * 머리 단언: 영어가 켜졌는지, 문구 상수가 ADR 상수와 같은지, 판 A 렌더에 `01.reading_count` 와 `1,000` 이 있고
- * 판 B 렌더에는 `01.reading_count` 가 없으며 원천 호출 수가 0 인지 먼저 본다(두 판이 실제로 다른지 확인).
+ * 머리 단언: 영어가 켜졌는지, 원천이 1,000건을 내는지, 판 B 의 원천 호출 수가 0 인지 먼저 본다.
+ * 새 첫 화면은 결과 수 줄을 그리지 않는다. 그래서 줄이 있는지는 보지 않고 렌더 시간만 견준다.
  * 재기 전에 두 판을 한 번씩 버리는 렌더로 데운다. 판 B 에서만 `HOME_READING_COUNT=off` 를 걸고 바로 되돌린다.
  */
 
@@ -15,12 +15,10 @@ import { isLocaleEnabled } from "@/i18n/config";
 import { HOME_READING_COUNT_ENV, resetReadingCountCache } from "@/server/home/reading-count";
 import type { ReadingCountSource } from "@/server/home/reading-count-source";
 
-import { found, settle } from "../open-to-unlock/support/assert-helpers";
+import { settle } from "../open-to-unlock/support/assert-helpers";
 import { restoreEnv, stubEnglishEnv } from "./support/context-parts";
-import { assertCopyEqualsAdrConstants } from "./support/copy";
-import { byKey, epicKey } from "./support/keys";
 import { d1ReadingWorld, resetReadingCountDoubles, seedD1, useReadingCountSource } from "./support/reading-count";
-import { renderStreamDocument, textOfKey } from "./support/tc-helpers";
+import { renderStreamDocument } from "./support/tc-helpers";
 
 process.env.TZ = "UTC";
 
@@ -57,24 +55,20 @@ function median(values: readonly number[]): number {
   return sorted.length % 2 === 1 ? (sorted[middle] ?? 0) : ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2;
 }
 
-/** 캐시가 맞지 않는 가장 나쁜 경우를 재려고 매번 캐시를 비우고 메인을 만들어 HTML 로 렌더하는 시간(ms)과 문서 텍스트를 낸다. */
-async function renderOnce(): Promise<{ ms: number; line: string | null; hasCount: boolean }> {
+/** 캐시가 맞지 않는 가장 나쁜 경우를 재려고 매번 캐시를 비우고 메인을 만들어 HTML 로 렌더하는 시간(ms)을 낸다. */
+async function renderOnce(): Promise<number> {
   resetReadingCountCache();
   const startedAt = performance.now();
   const rendered = await settle(() => renderStreamDocument(homePageElement("ko")));
   const ms = performance.now() - startedAt;
   expect(rendered.ok, "메인 렌더가 던지지 않아야 한다").toBe(true);
   if (!rendered.ok) throw rendered.error;
-  try {
-    const line = textOfKey(rendered.value.document, epicKey("01.reading_count"));
-    return { ms, line, hasCount: byKey(rendered.value.document, epicKey("01.reading_count")) !== null };
-  } finally {
-    rendered.value.close();
-  }
+  rendered.value.close();
+  return ms;
 }
 
 /** 판 B(결과 수 끄기)로 한 번 렌더하고 환경 값을 바로 되돌린다. */
-async function renderOff(): Promise<{ ms: number; line: string | null; hasCount: boolean }> {
+async function renderOff(): Promise<number> {
   vi.stubEnv(HOME_READING_COUNT_ENV, "off");
   try {
     return await renderOnce();
@@ -87,7 +81,6 @@ async function renderOff(): Promise<{ ms: number; line: string | null; hasCount:
 describe("결과 수 조회 비용", () => {
   it("TC-epic-20261102-029 결과 수 조회가 더하는 메인 렌더 시간 중앙값이 100ms 이하다", async () => {
     expect(isLocaleEnabled("en"), "영어가 켜져 있어야 한다").toBe(true);
-    await assertCopyEqualsAdrConstants(["home"]);
 
     const { db, source } = await d1ReadingWorld();
     await seedD1(db, { personal: 1000, match: 0 });
@@ -100,19 +93,18 @@ describe("결과 수 조회 비용", () => {
     };
     useReadingCountSource(counting);
 
-    // 데우기와 머리 대조: 판 A 에는 수 줄이 있고 판 B 에는 없으며 판 B 는 원천을 부르지 않는다.
-    const warmA = await renderOnce();
-    expect(found(warmA.line, "판 A 01.reading_count")).toContain("1,000");
+    // 데우기와 머리 대조: 원천은 1,000건을 내고 판 B 는 원천을 부르지 않는다.
+    expect(await source.countReadings(), "컨트롤: 원천의 결과 수").toEqual({ personal: 1000, match: 0 });
+    await renderOnce();
     sourceCalls = 0;
-    const warmB = await renderOff();
-    expect(warmB.hasCount, "판 B 에는 01.reading_count 가 없다").toBe(false);
+    await renderOff();
     expect(sourceCalls, "판 B 의 원천 호출 수").toBe(0);
 
     const timesA: number[] = [];
     const timesB: number[] = [];
     for (let i = 0; i < ROUNDS; i += 1) {
-      timesA.push((await renderOnce()).ms);
-      timesB.push((await renderOff()).ms);
+      timesA.push(await renderOnce());
+      timesB.push(await renderOff());
     }
     const a = median(timesA);
     const b = median(timesB);

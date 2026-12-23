@@ -1,0 +1,32 @@
+{
+  "santong/santong.glb": {
+    "sourceSha256": "3866f11b5bcfc11a6f0593f6b5c1004b90c588559ad2ddb59a7f508ac661cf8c",
+    "sha256": "3866f11b5bcfc11a6f0593f6b5c1004b90c588559ad2ddb59a7f508ac661cf8c",
+    "bytes": 255728
+  },
+  "santong/santong.webp": {
+    "sourceSha256": "d619060b3b2d760eef6a29e96f19d22d78fd430b87aca027488fda4ba0a78447",
+    "sha256": "d619060b3b2d760eef6a29e96f19d22d78fd430b87aca027488fda4ba0a78447",
+    "bytes": 43626
+  },
+  "santong/santong-top.webp": {
+    "sourceSha256": "2f17d4416b5d12e95ec0b86681acfcf450f018748ff432e9dcfd9f76910677e0",
+    "sha256": "2f17d4416b5d12e95ec0b86681acfcf450f018748ff432e9dcfd9f76910677e0",
+    "bytes": 44004
+  },
+  "santong/sangaji.webp": {
+    "sourceSha256": "61ad0ca941f5ef08f67357337928f93211ca8682f7628f399886cbc8edb572e9",
+    "sha256": "61ad0ca941f5ef08f67357337928f93211ca8682f7628f399886cbc8edb572e9",
+    "bytes": 7860
+  },
+  "grade/gfx-01.svg": {
+    "sourceSha256": "e7142b30b93cbeb5ca1ceb26d5478919fbc00be28116c2d0063f59361e8e0302",
+    "sha256": "e7142b30b93cbeb5ca1ceb26d5478919fbc00be28116c2d0063f59361e8e0302",
+    "bytes": 1052
+  },
+  "grade/gfx-02.json": {
+    "sourceSha256": "a4bea99cca8c72d3f4e8c6388f969bb0ac2757e2b485ca7b19088c46cca1a509",
+    "sha256": "a59631275416c77aeb053eea5fd4185a05c09f90372c5890aa60a7891c08d602",
+    "bytes": 5922
+  }
+}

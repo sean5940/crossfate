@@ -485,32 +485,32 @@ describe("유료 안내 자리를 둘지", () => {
     expect(assemble(readingWith(3), { paidSlotShown: true }).paidSlotShown).toBe(true);
   });
 
-  it("산 결과는 판매가 열려 있어도 리포트 자리를 그리고 고정 구매 막대를 두지 않는다", () => {
+  it("산 결과는 판매가 열려 있어도 리포트 자리를 그린다", () => {
     const model = assemble(readingWith(3), { epic: { purchased: true, saleOpen: true } });
-    expect([model.paidSlotContent, model.stickyBuyBarShown]).toEqual(["report_area", false]);
+    expect(model.paidSlotContent).toBe("report_area");
   });
 
-  it("사지 않은 결과를 판매가 열린 채로 그리면 안내 카드 자리이고 고정 구매 막대를 둔다", () => {
+  it("사지 않은 결과를 판매가 열린 채로 그리면 안내 카드 자리다", () => {
     const model = assemble(readingWith(3), { epic: { purchased: false, saleOpen: true, salesOffSlot: "omit" } });
-    expect([model.paidSlotContent, model.stickyBuyBarShown]).toEqual(["guide_card", true]);
+    expect(model.paidSlotContent).toBe("guide_card");
   });
 
-  it("판매가 닫힌 사지 않은 결과에 판매 안내를 두라고 하면 판매 안내 자리이고 고정 구매 막대는 없다", () => {
+  it("판매가 닫힌 사지 않은 결과에 판매 안내를 두라고 하면 판매 안내 자리다", () => {
     const model = assemble(readingWith(3), { epic: { saleOpen: false, salesOffSlot: "notice" } });
-    expect([model.paidSlotContent, model.stickyBuyBarShown]).toEqual(["sales_off", false]);
+    expect(model.paidSlotContent).toBe("sales_off");
   });
 
   it("판매가 닫힌 사지 않은 결과에 자리를 빼라고 하면 유료 안내 자리가 없다", () => {
     const model = assemble(readingWith(3), { epic: { saleOpen: false, salesOffSlot: "omit" } });
-    expect([model.paidSlotContent, model.stickyBuyBarShown]).toEqual([null, false]);
+    expect(model.paidSlotContent).toBeNull();
   });
 
   it.each([
     ["광고 열기 제안", { kind: "ad_offer", unitPath: "/1234567/test_rewarded" }],
     ["광고로 연 기록", { kind: "ad_unlocked", expiresAt: new Date("2026-12-31T03:00:00.000Z") }],
-  ] as const)("%s이 있으면 산 결과로 넘겨도 광고 카드 자리이고 고정 구매 막대는 없다", (_label, monetization) => {
+  ] as const)("%s이 있으면 산 결과로 넘겨도 광고 카드 자리다", (_label, monetization) => {
     const model = assemble(readingWith(3), { epic: { purchased: true, saleOpen: true, monetization } });
-    expect([model.paidSlotContent, model.stickyBuyBarShown]).toEqual(["reward_card", false]);
+    expect(model.paidSlotContent).toBe("reward_card");
   });
 
   it("광고 카드 자리면 페이지가 자리를 빼고 시기 뒤 진입을 두라고 넘겨도 자리를 두고 진입은 뺀다", () => {
@@ -644,7 +644,6 @@ describe("구획 끼우기", () => {
     title: "",
     typeBlock: { name: "", imageSrc: "", imageAlt: "", href: "" },
     paidSlotContent: null,
-    stickyBuyBarShown: false,
     sectionGroups: [],
     reactions: null,
     reactionViewVariant: null,

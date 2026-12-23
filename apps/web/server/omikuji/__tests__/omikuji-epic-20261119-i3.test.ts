@@ -6,17 +6,10 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import {
-  CALM_CONTROL_PX,
-  CALM_OUTLINE,
-  CALM_PRIMARY,
-  CALM_REMAINING_ROW,
-  CALM_SERVICE_NAME_LINE,
-  CALM_TOGGLE,
-  calmControlKind,
-} from "@/components/omikuji/calm";
+import { KR_BRAND, KR_PRIMARY_BUTTON, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
 import { shouldFocusLastResult } from "@/components/omikuji/draw-state";
 import { OmikujiServiceNameLine } from "@/components/omikuji/OmikujiServiceNameLine";
+import { SoundToggle } from "@/components/omikuji/SoundToggle";
 import { EPIC_20261119_I2_KEYS, UX_KEY_MAIN_PATH_GUIDE } from "@/components/omikuji/ux-key";
 import {
   ACCEPTANCE_SELF_EXCLUDE,
@@ -94,30 +87,20 @@ function screenFiles(dir: string): string[] {
     .map((path) => `${dir}/${path}`);
 }
 
-describe("epic-20261119-i3 차분한 화면 (ADR-0052 6절)", () => {
-  it("omikuji calm controls spell radius and height", () => {
-    for (const constant of [CALM_PRIMARY, CALM_OUTLINE, CALM_TOGGLE]) {
-      expect(words(constant).filter((word) => word.startsWith("rounded-"))).toEqual(["rounded-[8px]"]);
-    }
-    expect(words(CALM_PRIMARY)).toContain("min-h-[52px]");
-    for (const constant of [CALM_OUTLINE, CALM_TOGGLE, CALM_REMAINING_ROW]) {
-      expect(words(constant)).toContain("min-h-[44px]");
-    }
-    expect(CALM_CONTROL_PX).toEqual({ radius: 8, primaryMinHeight: 52, outlineMinHeight: 44, toggleMinHeight: 44 });
+describe("epic-20261119-i3 뽑기 화면 (ADR-0052 6절, 모양은 ADR-0078)", () => {
+  it("주 버튼은 56, 보조 버튼과 토글은 48 이고 모서리는 모두 4 다", () => {
+    const toggles = [true, false].map((on) => {
+      const html = renderToStaticMarkup(createElement(SoundToggle, { label: "소리·진동 켜기", on, onChange: () => {} }));
+      return /<button[^>]*class="([^"]*)"/.exec(html)?.[1] ?? "";
+    });
+    // 켜고 꺼도 클래스 문자열이 같다. 켜짐 꼴은 aria-pressed 변형이 맡는다.
+    expect(toggles[0]).toBe(toggles[1]);
 
-    expect(calmControlKind(CALM_PRIMARY)).toBe("primary");
-    expect(calmControlKind(CALM_OUTLINE)).toBe("outline");
-    expect(calmControlKind(CALM_TOGGLE)).toBe("toggle");
-    expect(calmControlKind(`${CALM_OUTLINE} mt-8 w-full`)).toBe("outline");
-    expect(calmControlKind("")).toBeNull();
-    expect(calmControlKind("rounded-full")).toBeNull();
-    // 낱말 하나가 빠지면 어느 종류에도 맞지 않는다.
-    for (const constant of [CALM_PRIMARY, CALM_OUTLINE, CALM_TOGGLE]) {
-      expect(calmControlKind(words(constant).filter((word) => word !== "rounded-[8px]").join(" "))).toBeNull();
+    for (const constant of [KR_PRIMARY_BUTTON, KR_SECONDARY_BUTTON, ...toggles]) {
+      expect(words(constant).filter((word) => word.startsWith("rounded-"))).toEqual(["rounded-[4px]"]);
     }
-    // 둘 이상에 맞으면 주 버튼, 토글, 테두리 버튼 순서로 고른다.
-    expect(calmControlKind(`${CALM_OUTLINE} ${CALM_TOGGLE} ${CALM_PRIMARY}`)).toBe("primary");
-    expect(calmControlKind(`${CALM_OUTLINE} ${CALM_TOGGLE}`)).toBe("toggle");
+    expect(words(KR_PRIMARY_BUTTON)).toContain("min-h-14");
+    for (const constant of [KR_SECONDARY_BUTTON, ...toggles]) expect(words(constant)).toContain("min-h-12");
   });
 
   it("omikuji i3 guide key stays outside the i2 list", () => {
@@ -135,14 +118,12 @@ describe("epic-20261119-i3 차분한 화면 (ADR-0052 6절)", () => {
   });
 
   it("omikuji service name line is plain text", () => {
-    const lineWords = words(CALM_SERVICE_NAME_LINE);
-    for (const word of ["font-display", "text-[17px]", "font-normal", "leading-[1.5]", "py-[10px]", "border-b", "mb-4"]) {
-      expect(lineWords).toContain(word);
-    }
-    expect(lineWords.filter((word) => word.startsWith("rounded-") || word.startsWith("min-h-"))).toEqual([]);
-    expect(calmControlKind(CALM_SERVICE_NAME_LINE)).toBeNull();
-
     const html = renderToStaticMarkup(createElement(OmikujiServiceNameLine));
+    // 버튼으로 보일 모서리나 높이를 갖지 않는다.
+    const lineWords = words(/class="([^"]*)"/.exec(html)?.[1] ?? "");
+    expect(lineWords).toEqual(words(KR_BRAND));
+    expect(lineWords.filter((word) => word.startsWith("rounded-") || word.startsWith("min-h-"))).toEqual([]);
+
     expect(html.match(/<p[\s>]/g)).toHaveLength(1);
     expect(html).toMatch(/^<p[^>]*>교차운세<\/p>$/);
     expect(html).not.toMatch(/<a[\s>]|<button[\s>]|<h[1-6][\s>]|data-ux-key|tabindex/i);
@@ -168,24 +149,28 @@ describe("epic-20261119-i3 차분한 화면 (ADR-0052 6절)", () => {
     ).toEqual([]);
   });
 
-  it("omikuji screens render the service name line once", () => {
+  it("뽑기 화면마다 공통 틀을 한 번만 두른다", () => {
     const counts = [
       "app/[locale]/omikuji/page.tsx",
+      "app/[locale]/omikuji/result/[day]/[n]/page.tsx",
+      "app/[locale]/omikuji/result/[day]/[n]/not-found.tsx",
+      "app/[locale]/omikuji/s/[shareId]/page.tsx",
       "components/omikuji/OmikujiResult.tsx",
       "components/omikuji/OmikujiResultNotFound.tsx",
-      "app/[locale]/omikuji/s/[shareId]/page.tsx",
       "components/omikuji/OmikujiShareNotFound.tsx",
       "components/omikuji/OmikujiDrawPanel.tsx",
       "components/omikuji/OmikujiShared.tsx",
-    ].map((file) => [file, (sourceOf(file).match(/<OmikujiServiceNameLine\b/g) ?? []).length]);
+    ].map((file) => [file, (sourceOf(file).match(/<ScreenFrame\b/g) ?? []).length]);
 
-    // 페이지가 그리는 화면은 그 페이지 파일에서 한 번 그리고 페이지 안에 놓이는 패널·공유 본문은 그리지 않는다.
+    // 서비스 이름은 공통 틀이 보인다(ADR-0078 6절). 틀은 라우트 파일에서 한 번 두르고 그 안에 놓이는 본문은 두르지 않는다.
     expect(counts).toEqual([
       ["app/[locale]/omikuji/page.tsx", 1],
-      ["components/omikuji/OmikujiResult.tsx", 1],
-      ["components/omikuji/OmikujiResultNotFound.tsx", 1],
+      ["app/[locale]/omikuji/result/[day]/[n]/page.tsx", 1],
+      ["app/[locale]/omikuji/result/[day]/[n]/not-found.tsx", 1],
       ["app/[locale]/omikuji/s/[shareId]/page.tsx", 1],
-      ["components/omikuji/OmikujiShareNotFound.tsx", 1],
+      ["components/omikuji/OmikujiResult.tsx", 0],
+      ["components/omikuji/OmikujiResultNotFound.tsx", 0],
+      ["components/omikuji/OmikujiShareNotFound.tsx", 0],
       ["components/omikuji/OmikujiDrawPanel.tsx", 0],
       ["components/omikuji/OmikujiShared.tsx", 0],
     ]);

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
+import { KR_BODY, KR_HEADLINE } from "@/components/newyear/kr-ui";
+import { Button } from "@/components/ui/Button";
+import { PageFrame } from "@/components/ui/PageFrame";
+import { Patch } from "@/components/ui/Patch";
 import { localePath } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
 
@@ -17,21 +20,20 @@ export default async function DeletedPage({ params }: Params) {
   const t = ui.deleted;
 
   return (
-    <main className="mx-auto w-full max-w-md px-6 pt-20 sm:pt-28">
-      <h1 className="font-display text-3xl font-bold">{t.title}</h1>
-      <div className="mt-5 space-y-3">
-        {t.body.map((p) => (
-          <p key={p} className="text-[14px] leading-relaxed text-[var(--color-text)]/85">
-            {p}
-          </p>
-        ))}
+    <PageFrame locale={locale} pathname="/deleted">
+      <div className="max-w-2xl pt-4">
+        <Patch tone="kr-saemosi" weave>
+          <h1 className={KR_HEADLINE}>{t.title}</h1>
+          <div className={`mt-4 space-y-3 ${KR_BODY}`}>
+            {t.body.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </div>
+        </Patch>
+        <Button variant="secondary" href={localePath(locale, "/")} className="mt-6">
+          {t.home}
+        </Button>
       </div>
-      <Link
-        href={localePath(locale, "/")}
-        className="mt-10 flex h-12 items-center justify-center rounded-full border border-[var(--color-line)] text-[14px] font-semibold"
-      >
-        {t.home}
-      </Link>
-    </main>
+    </PageFrame>
   );
 }

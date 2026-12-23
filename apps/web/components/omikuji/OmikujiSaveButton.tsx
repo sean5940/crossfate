@@ -11,17 +11,16 @@
  * 부모는 자식 사이 간격을 두지 않고 문단과 안내가 각자 위 여백만 가진다. 문단이 비면 자식도 여백도 0 이라
  * 버튼과 안내 사이가 8px 한 칸이고 문구가 차면 문단 앞뒤가 8px 씩 두 칸이다.
  * 저장 상태 문단은 평소에도 DOM 에 있다(`aria-live` 영역이라 문구가 들어오기 전에 읽는 프로그램이 안다).
- * 글이 있는 요소에는 `CALM_WRAP` 을 붙여 좁은 화면에서 넘치지 않게 한다.
  */
 
 import { useEffect, useState } from "react";
 import type { JSX } from "react";
 
 import { TrackOnFirstView } from "@/components/analytics/TrackOnFirstView";
+import { KR_CAPTION, KR_LABEL, KR_PRIMARY_BUTTON, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
 import { trackEvent } from "@/lib/analytics/client";
 import type { OmikujiAnyGrade } from "@/server/omikuji/grades";
 
-import { CALM_OUTLINE, CALM_PRIMARY, CALM_WRAP } from "./calm";
 import type { OmikujiResultCopy } from "./copy";
 import { SAVE_NOTE_MARGIN_CLASS, saveStatusMarginClass } from "./save-gap";
 import { saveShareImage } from "./share-image";
@@ -30,12 +29,12 @@ import { uxKeyE20261119I2, uxKeyI6 } from "./ux-key";
 
 type SaveState = "idle" | "busy" | "done" | "failed";
 
-/** 저장 버튼 꼴이다. 옛 판은 주 버튼, 쪽지 판은 본편 길이 주 행동이라 테두리 버튼이다(UX-epic-20261220-02). */
+/** 저장 버튼 꼴이다. 옛 판은 주 버튼, 열 등급 판은 본편 길이 주 행동이라 테두리 버튼이다(UX-epic-20261220-02). */
 export type OmikujiSaveVariant = "primary" | "outline";
 
 const SAVE_BUTTON_CLASS: Readonly<Record<OmikujiSaveVariant, string>> = {
-  primary: CALM_PRIMARY,
-  outline: `${CALM_OUTLINE} w-full bg-[var(--color-card)]`,
+  primary: KR_PRIMARY_BUTTON,
+  outline: KR_SECONDARY_BUTTON,
 };
 
 export function OmikujiSaveButton(props: {
@@ -89,7 +88,7 @@ export function OmikujiSaveButton(props: {
           data-ux-key={uxKeyE20261119I2("02", "save_image")}
           aria-disabled={busy}
           onClick={onClick}
-          className={`${SAVE_BUTTON_CLASS[variant]} ${CALM_WRAP} aria-disabled:bg-[var(--color-ink-soft)] aria-disabled:text-[var(--color-muted)]`}
+          className={`${SAVE_BUTTON_CLASS[variant]} aria-disabled:opacity-60`}
         >
           {busy ? copy.saveBusy : copy.saveButton}
         </button>
@@ -97,13 +96,13 @@ export function OmikujiSaveButton(props: {
       <p
         data-ux-key={uxKeyE20261119I2("02", "save_status")}
         aria-live="polite"
-        className={`${saveStatusMarginClass(statusText !== null)} ${CALM_WRAP} text-sm font-semibold`.trim()}
+        className={`${saveStatusMarginClass(statusText !== null)} ${statusText === null ? "" : KR_LABEL}`.trim()}
       >
         {statusText}
       </p>
       <p
         data-ux-key={uxKeyI6("02", "save_note")}
-        className={`${SAVE_NOTE_MARGIN_CLASS} ${CALM_WRAP} text-xs leading-relaxed text-[var(--color-muted)]`}
+        className={`${SAVE_NOTE_MARGIN_CLASS} ${KR_CAPTION} text-(--kr-text-muted)`}
       >
         {copy.saveNote}
       </p>

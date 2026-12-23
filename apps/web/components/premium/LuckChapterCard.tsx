@@ -1,7 +1,11 @@
 import type { LuckReport } from "@crossfate/narrate";
 
+import { ROW_CLASS, ROW_TITLE_CLASS } from "@/components/fortune-calendar/area-style";
+import { KR_BODY, KR_CAPTION } from "@/components/newyear/kr-ui";
 import { fmt } from "@/i18n/format";
 import type { UiMessages } from "@/i18n/messages";
+
+const ROW_LABEL = `${KR_CAPTION} font-bold text-(--kr-text-muted)`;
 
 /**
  * 인생 흐름 상세의 열 해 구간 하나.
@@ -9,8 +13,8 @@ import type { UiMessages } from "@/i18n/messages";
  * 리포트 본문과 결제 화면의 미리보기가 같은 카드를 쓴다. 미리보기가 실제
  * 리포트의 일부여야 청약철회 제한의 요건(시험 사용 제공)을 채운다.
  *
- * `plain` 이면 결제 화면 미리보기 카드 안에 넣는 모양이다. 바깥 테두리·바탕과 안쪽 칸의 바탕, 현재 칩 바탕을 모두 빼고
- * 글자 굵기·색·간격만 남긴다. 미리보기 카드가 이미 상자라서 그 안에 상자를 다시 두지 않는다(UXDR-0023).
+ * 부르는 쪽이 이미 조각이라 상자를 그리지 않는다. `plain` 이면 결제 화면 미리보기에 하나만 놓는 모양이라
+ * 앞 구간과 나누는 솔기 선도 뺀다(UXDR-0023).
  */
 export function LuckChapterCard({
   chapter: c,
@@ -22,65 +26,39 @@ export function LuckChapterCard({
   plain?: boolean;
 }) {
   const p = t.premium;
-  const cellClass = plain ? undefined : "rounded-xl bg-[var(--color-ink-soft)] px-4 py-3";
 
   return (
-    <article
-      className={
-        plain
-          ? undefined
-          : `rounded-2xl border p-5 ${
-              c.current
-                ? "border-[var(--color-gold)]/40 bg-[var(--color-gold)]/8"
-                : "border-[var(--color-line)] bg-[var(--color-card)]"
-            }`
-      }
-    >
+    <article className={plain ? undefined : ROW_CLASS}>
       <div className="flex items-baseline gap-2">
-        <span className="font-display text-[16px] font-bold tabular-nums text-[var(--color-gold-soft)]">
+        <span className={`${ROW_TITLE_CLASS} tabular-nums`}>
           {fmt(t.fortune.ageRange, { from: c.fromAge, to: c.toAge })}
         </span>
-        {c.current && (
-          <span
-            className={
-              plain
-                ? "text-[11px] font-semibold text-[var(--color-gold)]"
-                : "rounded-full bg-[var(--color-gold)]/20 px-2 py-0.5 text-[11px] font-semibold text-[var(--color-gold)]"
-            }
-          >
-            {t.fortune.now}
-          </span>
-        )}
+        {c.current && <span className={`${KR_CAPTION} font-bold`}>{t.fortune.now}</span>}
       </div>
 
-      <p className="mt-3 text-[15px] leading-relaxed">{c.overview}</p>
+      <p className={`${KR_BODY} mt-2`}>{c.overview}</p>
 
-      <dl className="mt-4 space-y-2.5">
+      <dl className="mt-4 space-y-2">
         {[
           { label: p.relation, value: c.relation },
           { label: p.work, value: c.work },
           { label: p.wealth, value: c.wealth },
         ].map((row) => (
           <div key={row.label} className="flex gap-3">
-            {/* 글자에 색 투명도를 걸지 않는다. gold 80%·text 85% 는 card 와 강조 카드 면 위에서 대비가 떨어진다(ADR-0029 2.4). */}
-            <dt className="w-8 shrink-0 text-[12px] font-semibold text-[var(--color-gold-soft)]">
-              {row.label}
-            </dt>
-            <dd className="text-[14px] leading-relaxed text-[var(--color-text)]">
-              {row.value}
-            </dd>
+            <dt className={`${ROW_LABEL} min-w-8 shrink-0 pt-[3px]`}>{row.label}</dt>
+            <dd className={`${KR_BODY} min-w-0`}>{row.value}</dd>
           </div>
         ))}
       </dl>
 
-      <div className="mt-4 grid gap-2 sm:grid-cols-2">
-        <div className={cellClass}>
-          <p className="text-[11px] font-semibold text-[var(--color-consensus)]">{p.todo}</p>
-          <p className="mt-1 text-[13px] leading-relaxed">{c.todo}</p>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="min-w-0">
+          <p className={ROW_LABEL}>{p.todo}</p>
+          <p className={`${KR_BODY} mt-1`}>{c.todo}</p>
         </div>
-        <div className={cellClass}>
-          <p className="text-[11px] font-semibold text-[var(--color-split)]">{p.avoid}</p>
-          <p className="mt-1 text-[13px] leading-relaxed">{c.avoid}</p>
+        <div className="min-w-0">
+          <p className={ROW_LABEL}>{p.avoid}</p>
+          <p className={`${KR_BODY} mt-1`}>{c.avoid}</p>
         </div>
       </div>
     </article>

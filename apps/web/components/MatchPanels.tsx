@@ -2,7 +2,9 @@ import type { MatchProfile } from "@crossfate/narrate";
 
 import type { UiMessages } from "@/i18n/messages";
 
-import { card, cardAccent } from "./ui";
+import { ROW_CLASS } from "./fortune-calendar/area-style";
+import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL } from "./newyear/kr-ui";
+import { patchClass } from "./ui/Patch";
 
 type T = UiMessages["match"];
 
@@ -22,64 +24,34 @@ export function MatchHero({
   scoreVisible?: boolean;
 }) {
   return (
-    <section className="overflow-hidden rounded-3xl border border-[var(--color-line)] bg-gradient-to-b from-[var(--color-card)] to-[var(--color-ink-soft)]">
-      <div className="p-7 text-center">
-        <p className="font-display text-[11px] tracking-[0.08em] text-[var(--color-gold)]/70">
+    <section data-ui="patch" className={patchClass("kr-yeonchija")}>
+      <div>
+        <p className={KR_CAPTION}>
           {t.heroEyebrow}
         </p>
-        <h2 className="mt-3 font-display text-3xl font-bold text-[var(--color-gold-soft)]">
+        <h2 className={`${KR_HEADLINE} mt-1 break-keep`}>
           {profile.title}
         </h2>
 
         {scoreVisible && (
-          <div className="mt-6 flex items-baseline justify-center gap-1">
-            <span className="font-display text-6xl font-bold tabular-nums text-[var(--color-gold)]">
+          <div className="mt-4 flex items-baseline gap-1">
+            <span className={`${KR_DISPLAY} tabular-nums`}>
               {profile.score}
             </span>
-            <span className="text-[15px] text-[var(--color-muted)]">{t.points}</span>
+            <span className={KR_LABEL}>{t.points}</span>
           </div>
         )}
-        <p className="mt-2 font-display text-[17px] font-bold">{profile.grade}</p>
+        <p className={`${KR_BODY} mt-1 font-bold`}>{profile.grade}</p>
 
         {scoreVisible && (
-          <div className="mt-5 h-2 overflow-hidden rounded-full bg-[var(--color-line)]">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-[var(--color-split)] via-[var(--color-majority)] to-[var(--color-consensus)]"
-              style={{ width: `${profile.score}%` }}
-            />
+          <div className="mt-3 h-2 overflow-hidden bg-(--kr-seam-line)">
+            <div className="h-full bg-(--kr-text)" style={{ width: `${profile.score}%` }} />
           </div>
         )}
       </div>
 
-      <div className="border-t border-[var(--color-line)] px-6 py-5">
-        <p className="text-[15px] leading-relaxed">{profile.summary}</p>
-      </div>
-    </section>
-  );
-}
-
-/**
- * 결제 전의 궁합 상단.
- *
- * 궁합은 점수부터 유료라 숫자를 비워 둔다. 자리를 그대로 남겨 두어야 여기에
- * 무엇이 올지 짐작이 된다. 계산은 이미 끝났으므로 값을 흐리게 그려 두는
- * 식으로 새지 않게, 아무 값도 넘기지 않는다.
- */
-export function LockedMatchHero({ t }: { t: T }) {
-  return (
-    <section className="overflow-hidden rounded-3xl border border-[var(--color-line)] bg-gradient-to-b from-[var(--color-card)] to-[var(--color-ink-soft)]">
-      <div className="p-7 text-center">
-        <p className="font-display text-[11px] tracking-[0.08em] text-[var(--color-gold)]/70">
-          {t.lockedEyebrow}
-        </p>
-        <div className="mt-6 flex items-baseline justify-center gap-1">
-          <span className="font-display text-6xl font-bold text-[var(--color-gold)]/40">
-            ??
-          </span>
-          <span className="text-[15px] text-[var(--color-muted)]">{t.points}</span>
-        </div>
-        <p className="mt-2 text-[14px] text-[var(--color-muted)]">{t.lockedNote}</p>
-        <div className="mt-5 h-2 rounded-full bg-[var(--color-line)]" />
+      <div className={ROW_CLASS}>
+        <p className={KR_BODY}>{profile.summary}</p>
       </div>
     </section>
   );
@@ -88,17 +60,14 @@ export function LockedMatchHero({ t }: { t: T }) {
 /** 두 사람이 각각 어떤 사람인지 나란히 보여준다. */
 export function PeopleStrip({ profile }: { profile: MatchProfile }) {
   return (
-    <section className="mt-6 grid grid-cols-2 gap-3">
+    <section className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[2px]">
       {profile.people.map((p) => (
-        <div
-          key={p.name}
-          className={`${card} p-5`}
-        >
-          <p className="text-[12px] text-[var(--color-muted)]">{p.name}</p>
-          <p className="mt-1 font-display text-[17px] font-bold text-[var(--color-gold-soft)]">
+        <div key={p.name} data-ui="patch" className={patchClass("kr-saemosi")}>
+          <p className={`${KR_CAPTION} [overflow-wrap:anywhere] text-(--kr-text-muted)`}>{p.name}</p>
+          <p className={`${KR_BODY} mt-1 font-bold break-keep [overflow-wrap:anywhere]`}>
             {p.typeName}
           </p>
-          <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-text)]/85">
+          <p className={`${KR_LABEL} mt-2 font-normal!`}>
             {p.line}
           </p>
         </div>
@@ -112,21 +81,18 @@ export function AdvicePanel({ items, t }: { items: string[]; t: T }) {
   if (items.length === 0) return null;
 
   return (
-    <section className="mt-12">
-      <h2 className="font-display text-2xl font-bold">{t.adviceTitle}</h2>
-      <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">
+    <section data-ui="patch" className={patchClass("kr-yeonchija")}>
+      <h2 className={`${KR_BRAND} break-keep`}>{t.adviceTitle}</h2>
+      <p className={`${KR_LABEL} mt-1`}>
         {t.adviceIntro}
       </p>
-      <ol className="mt-4 space-y-2.5">
+      <ol className="mt-2">
         {items.map((a, i) => (
-          <li
-            key={a}
-            className={`flex gap-3 ${cardAccent} px-4 py-3.5`}
-          >
-            <span className="font-display text-[15px] font-bold text-[var(--color-gold)]">
+          <li key={a} className="flex gap-3 border-t border-(--kr-seam-line) py-3 first:border-t-0 last:pb-0">
+            <span className={`${KR_BODY} font-bold`}>
               {i + 1}
             </span>
-            <span className="text-[14px] leading-relaxed">{a}</span>
+            <span className={`${KR_BODY} min-w-0`}>{a}</span>
           </li>
         ))}
       </ol>

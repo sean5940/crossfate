@@ -1,5 +1,7 @@
 import type { Locale } from "@crossfate/narrate";
 
+import { screenMessages } from "@/lib/i18n/stretch";
+
 import arCompares from "./ar/compares.json";
 import arFaq from "./ar/faq.json";
 import arSystems from "./ar/systems.json";
@@ -85,7 +87,12 @@ const MESSAGES: Partial<Record<Locale, Messages>> = {
   ar: { ui: arUi, faq: arFaq, systems: arSystems, compares: arCompares },
 };
 
-/** 번역이 아직 없는 언어는 한국어로 물러선다. 켜지 않은 언어는 여기까지 오지 않는다. */
+/**
+ * 번역이 아직 없는 언어는 한국어로 물러선다. 켜지 않은 언어는 여기까지 오지 않는다.
+ * 말 길이 시험 판에서는 화면 문구(`ui`)만 길어진다. 해설·문답·체계 글은 색인 본문이라 그대로 둔다.
+ */
 export function getMessages(locale: Locale): Messages {
-  return MESSAGES[locale] ?? KO;
+  const messages = MESSAGES[locale] ?? KO;
+  const ui = screenMessages(messages.ui);
+  return ui === messages.ui ? messages : { ...messages, ui };
 }

@@ -4,10 +4,10 @@
  */
 import type { JSX, ReactNode } from "react";
 
-import { LINK_LINE_CLASS } from "@/components/fortune-calendar/link-box";
+import { LINK_LINE_CLASS } from "@/components/fortune-calendar/area-style";
 import { formUxKey } from "@/components/forms/PrivacySummary";
 import { shareUxKey } from "@/components/share-ux-key";
-import { card } from "@/components/ui";
+import { Patch } from "@/components/ui/Patch";
 import { withShareMarker, type ShareSurface } from "@/lib/share/share-marker";
 
 export function SendLinkBox({
@@ -23,12 +23,12 @@ export function SendLinkBox({
   surface?: ShareSurface;
 }): JSX.Element {
   return (
-    <div data-ux-key={formUxKey("06", "send_link_box")} className={`mt-6 ${card} p-4`}>
-      <p className="text-[14px] font-semibold">{title}</p>
+    <Patch tone="kr-yeonjjok" uxKey={formUxKey("06", "send_link_box")}>
+      <p className="text-[16px] leading-[26px] font-bold">{title}</p>
       <p data-ux-key={shareUxKey("02", "invite_url")} className={LINK_LINE_CLASS}>
         {surface === undefined ? url : withShareMarker(url, surface)}
       </p>
       <div className="mt-3 flex gap-2">{children}</div>
-    </div>
+    </Patch>
   );
 }

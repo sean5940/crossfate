@@ -58,8 +58,3 @@ export function follows(first: Element, second: Element): boolean {
   // Node.DOCUMENT_POSITION_FOLLOWING = 4. node 환경에는 전역 Node 가 없어 숫자로 쓴다.
   return (first.compareDocumentPosition(second) & 4) !== 0;
 }
-
-/** `class` 속성 값이다. 속성이 없으면 빈 문자열이다. */
-export function classOf(element: Element): string {
-  return element.getAttribute("class") ?? "";
-}

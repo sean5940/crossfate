@@ -4,7 +4,7 @@
  * 열기 전 리포트 영역 컴포넌트다 (ADR-0001 6절 `OpenStepReport`).
  *
  * 리포트 제목과 목차와 단순 변심 환불 불가 안내 문구와 누구나 열기 고지와 열어보기 버튼을 위에서 아래로 그린다. 본문 문장은 그리지 않는다.
- * 안내 문구와 고지는 서로 다른 요소다. 고지가 버튼 바로 앞 형제다. 둘 다 `NOTICE_BOX_CLASS` 로 본문 크기 이상의 굵은 글씨와 왼쪽 색 띠와 옅은 배경을 쓴다. 확인 창과 동의 칸은 두지 않는다.
+ * 안내 문구와 고지는 서로 다른 요소다. 고지가 버튼 바로 앞 형제다. 둘 다 `NOTICE_BOX_CLASS` 로 본문 크기 이상의 굵은 글씨와 위아래 솔기 선을 쓴다. 확인 창과 동의 칸은 두지 않는다.
  * 버튼을 누르면 `endpoint`(기본값 `/api/open-step/open`)로 `{ product, subjectId }`(`locale` prop 이 있으면 `locale` 도) 를 POST 로 한 번 보낸다.
  * 요청이 나가 있는 동안은 같은 버튼을 막고 안에 `여는 중…` 을 보인다. 화면이 다시 그려지기 전에 연달아 눌러도 요청이 하나만 나가도록 `useRef` 잠금을 함께 둔다.
  * `fetch` 가 거부되면 오프라인 문구를, 응답이 실패이거나 본문이 `{ status: "opened", sections }` 꼴이 아니면 서버 오류 문구를 버튼 바로 아래에 보인다. 어느 쪽이든 버튼은 다시 눌린다.
@@ -13,9 +13,12 @@
  * 클라이언트 번들에 실리는 모듈이라 서버 전용 모듈의 타입은 `import type` 으로만 가져온다.
  */
 
-import { card } from "../ui";
 import { useReducer, useRef, type JSX } from "react";
 
+import { ROW_TITLE_CLASS } from "@/components/fortune-calendar/area-style";
+import { KR_BODY, KR_BRAND, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
+import { FIELD_ERROR_CLASS } from "@/components/ui/Field";
+import { patchClass } from "@/components/ui/Patch";
 import type { AppLocale } from "@/i18n/config";
 import type { MatchPaidItems, ReportSection } from "@/server/open-step/report-content";
 import { isFreeOpen } from "@/server/paid-sale/free-open";
@@ -133,19 +136,19 @@ export function OpenStepReport(props: OpenStepReportProps): JSX.Element | null {
   const loading = state.phase === "loading";
 
   return (
-    <section className="mt-12" {...keyAttr("report_area")}>
-      <h2 className="font-display text-2xl font-bold break-keep" {...keyAttr("report_title")}>
+    <section data-ui="patch" className={patchClass("kr-saemosi")} {...keyAttr("report_area")}>
+      <h2 className={`${KR_BRAND} break-keep`} {...keyAttr("report_title")}>
         {props.title}
       </h2>
-      <h3 className="mt-8 font-display text-xl font-bold break-keep" {...keyAttr("toc_heading")}>
+      <h3 className={`${ROW_TITLE_CLASS} mt-6`} {...keyAttr("toc_heading")}>
         {props.messages.tocHeading}
       </h3>
       <ol
-        className={`mt-4 list-decimal space-y-2.5 ${card} py-4 pr-5 pl-9 marker:text-[var(--color-muted)]`}
+        className="mt-3 list-decimal space-y-2 pl-6 marker:text-(--kr-text-muted)"
         {...keyAttr("toc")}
       >
         {props.toc.map((sectionTitle, index) => (
-          <li key={index} className="text-[15px] leading-relaxed break-keep" {...keyAttr("toc_item")}>
+          <li key={index} className={`${KR_BODY} break-keep`} {...keyAttr("toc_item")}>
             {sectionTitle}
           </li>
         ))}
@@ -161,7 +164,8 @@ export function OpenStepReport(props: OpenStepReportProps): JSX.Element | null {
         disabled={loading}
         aria-busy={loading ? true : undefined}
         onClick={open}
-        className="mt-4 flex h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-full bg-[var(--color-gold)] text-lg font-bold text-[var(--color-ink)] transition-transform active:scale-[0.98] disabled:opacity-50"
+        data-ui="button-secondary"
+        className={`${KR_SECONDARY_BUTTON} mt-4 touch-manipulation disabled:opacity-60`}
         {...keyAttr("open_button")}
       >
         {loading ? (
@@ -177,7 +181,7 @@ export function OpenStepReport(props: OpenStepReportProps): JSX.Element | null {
         )}
       </button>
       {state.phase === "error" || state.phase === "offline" ? (
-        <p role="alert" className="mt-3 text-[14px] leading-relaxed font-semibold break-keep text-[var(--color-split)]" {...keyAttr("open_error")}>
+        <p role="alert" className={`${FIELD_ERROR_CLASS} mt-3 break-keep`} {...keyAttr("open_error")}>
           {state.phase === "error" ? props.messages.errorServer : props.messages.errorOffline}
         </p>
       ) : null}

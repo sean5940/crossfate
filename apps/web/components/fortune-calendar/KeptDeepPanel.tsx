@@ -8,12 +8,13 @@
  * 클라이언트 번들에 실리는 모듈이라 서버 전용 모듈의 타입은 `import type` 으로만 가져온다.
  */
 
-import { card } from "../ui";
 import { useState, type JSX } from "react";
 
+import { KR_BODY, KR_LABEL } from "@/components/newyear/kr-ui";
 import type { GroupDeepBody, GroupDeepMemberContent } from "@/server/groups/group-deep-content";
 import type { KeptDeepPanelView } from "@/server/groups/kept-view";
 
+import { AREA_CLASS, AREA_TITLE_CLASS, ROW_CLASS, ROW_TITLE_CLASS } from "./area-style";
 import { KEPT_PANEL_MESSAGES_KO } from "./group-messages";
 import type { KeptPanelMessages } from "./group-messages";
 import type { PeriodDeepMessages } from "./messages";
@@ -41,32 +42,28 @@ function focusElement(element: HTMLElement | null) {
 
 function MemberCards(props: { members: readonly GroupDeepMemberContent[]; messages: KeptPanelMessages; focusFirst?: boolean }) {
   return (
-    <ul className="mt-4 space-y-3">
+    <ul>
       {props.members.map((member, index) => (
-        <li
-          key={member.memberNo}
-          className={`${card} p-5`}
-          {...fcKeyAttr("09", "deep_member")}
-        >
+        <li key={member.memberNo} className={ROW_CLASS} {...fcKeyAttr("09", "deep_member")}>
           <p
             ref={props.focusFirst && index === 0 ? focusElement : undefined}
             tabIndex={-1}
-            className="font-display text-lg font-bold"
+            className={ROW_TITLE_CLASS}
             {...fcKeyAttr("09", "deep_member_label")}
           >
             {props.messages.memberLabel(member.memberNo)}
           </p>
           {member.axes.map((axis) => (
             <div key={axis.id} className="mt-3">
-              <p className="text-[15px] font-semibold" {...fcKeyAttr("09", "axis_score")}>
+              <p className={KR_LABEL} {...fcKeyAttr("09", "axis_score")}>
                 {props.messages.axisLine(axis.label, axis.score)}
               </p>
-              <p className="mt-1 text-[15px] leading-relaxed break-keep" {...fcKeyAttr("09", "axis_reading")}>
+              <p className={`${KR_BODY} mt-1 break-keep`} {...fcKeyAttr("09", "axis_reading")}>
                 {axis.reading}
               </p>
             </div>
           ))}
-          <p className="mt-3 text-[15px] leading-relaxed whitespace-pre-line break-keep" {...fcKeyAttr("09", "work_tips")}>
+          <p className={`${KR_BODY} mt-3 whitespace-pre-line break-keep`}{...fcKeyAttr("09", "work_tips")}>
             {member.workTip}
           </p>
         </li>
@@ -86,19 +83,19 @@ export function KeptDeepPanel(props: KeptDeepPanelProps): JSX.Element {
   }
 
   return (
-    <section className="mt-12" {...fcKeyAttr("09", "kept_area")}>
-      <h2 className="font-display text-2xl font-bold break-keep" {...fcKeyAttr("09", "kept_title")}>
+    <section className={AREA_CLASS} {...fcKeyAttr("09", "kept_area")}>
+      <h2 className={AREA_TITLE_CLASS} {...fcKeyAttr("09", "kept_title")}>
         {messages.title(panel.year)}
       </h2>
-      <p className="mt-2 text-[14px] font-semibold text-[var(--color-muted)]" {...fcKeyAttr("09", "kept_group")}>
+      <p className={`${KR_LABEL} mt-2 text-(--kr-text-muted)`} {...fcKeyAttr("09", "kept_group")}>
         {messages.groupLine(panel.groupCreatedAt, panel.reason)}
       </p>
-      <p className="mt-2 text-[15px] leading-relaxed break-keep" {...fcKeyAttr("09", "kept_notice")}>
+      <p className={`${KR_BODY} mt-2 break-keep`}{...fcKeyAttr("09", "kept_notice")}>
         {messages.reasonNotice(panel.reason)}
       </p>
       {props.showPaidNotice ? <PaidNotice screen="09" text={deepMessages.paidNotice} /> : null}
       {state.kind === "all_left" ? (
-        <p className="mt-4 text-[15px] leading-relaxed break-keep" {...fcKeyAttr("09", "all_left_notice")}>
+        <p className={`${KR_BODY} mt-4 break-keep`} {...fcKeyAttr("09", "all_left_notice")}>
           {messages.allLeft}
         </p>
       ) : state.kind === "opened" ? (

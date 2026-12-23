@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatPastRoundLine,
   OMIKUJI_DRAW_COPY_KO,
+  OMIKUJI_HEAD_COPY_KO,
   OMIKUJI_KO_VISIBLE_STRING_KEYS,
   OMIKUJI_RESULT_COPY_KO,
   OMIKUJI_SHARED_COPY_KO,
@@ -67,6 +68,7 @@ describe("한국어 뽑기 화면에 보이는 문자열", () => {
       ...leaves(OMIKUJI_DRAW_COPY_KO, "copy:OMIKUJI_DRAW_COPY_KO"),
       ...leaves(OMIKUJI_SLIP_FRAME_COPY_KO, "copy:OMIKUJI_SLIP_FRAME_COPY_KO"),
       ...leaves(OMIKUJI_SLIP_RESULT_COPY_KO, "copy:OMIKUJI_SLIP_RESULT_COPY_KO"),
+      ...leaves(OMIKUJI_HEAD_COPY_KO, "copy:OMIKUJI_HEAD_COPY_KO"),
     ].filter((key) => !listed.has(key) && !key.includes(".inkAlt."));
 
     // 수묵화 대체 텍스트(inkAlt)는 옛 일곱 단계 화면만 그린다.

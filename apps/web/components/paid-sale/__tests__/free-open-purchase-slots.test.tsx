@@ -10,7 +10,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { NotBoughtBlock } from "@/components/fortune-calendar/NotBoughtBlock";
 import { PurchaseGuideCard } from "@/components/premium/PurchaseGuideCard";
-import { StickyBuyBar } from "@/components/StickyBuyBar";
 import { isFreeOpen } from "@/server/paid-sale/free-open";
 
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
@@ -47,12 +46,6 @@ describe("무료 열기 동안 구매 자리", () => {
         buttonLabel="결제하기"
       />,
     );
-
-    expect(container.innerHTML).toBe("");
-  });
-
-  it("결과 아래 떠 있는 결제 바를 그리지 않는다", () => {
-    const { container } = render(<StickyBuyBar targetRef={{ current: null }} name="인생 흐름 상세" price="3,900원" />);
 
     expect(container.innerHTML).toBe("");
   });

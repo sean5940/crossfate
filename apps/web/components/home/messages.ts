@@ -1,21 +1,20 @@
 /**
- * 메인 대시보드 문구. 영어에는 그룹 카드가 없다.
+ * 첫 화면 주인공 조각과 진입 조각 셋의 문구다.
  */
 import type { AppLocale } from "@/i18n/config";
+import { screenMessages } from "@/lib/i18n/stretch";
 
 export type HomeCardId = "personal" | "group" | "match";
 
 export interface HomeMessages {
   introTitle: string;
   introLead: string;
-  readingCountTemplate: string;
-  cards: Readonly<Partial<Record<HomeCardId, { name: string; desc: string }>>>;
+  cards: Readonly<Record<HomeCardId, { name: string; desc: string }>>;
 }
 
 export const HOME_MESSAGES_KO: HomeMessages = {
   introTitle: "생년월일로 보는 내 성격, 연애, 돈 이야기",
-  introLead: "어느 운세든 생년월일 입력으로 시작해요. 설치나 가입은 없어요.",
-  readingCountTemplate: "지금까지 {count}번 운세를 봤어요",
+  introLead: "사주, 서양 점성술, 수비학, 태국 점성술을 한 번에 겹쳐 봐요",
   cards: {
     personal: { name: "개인 운세", desc: "성격부터 연애·일·돈까지 무료로 봐요" },
     group: { name: "그룹 운세", desc: "동료와 초대 링크 하나로 함께 봐요" },
@@ -25,27 +24,19 @@ export const HOME_MESSAGES_KO: HomeMessages = {
 
 export const HOME_MESSAGES_EN: HomeMessages = {
   introTitle: "Four readings from one birth date",
-  introLead: "Every reading starts with your birth date. No app, no sign-up.",
-  readingCountTemplate: "Fortunes read so far: {count}",
+  introLead: "Saju, Western astrology, Numerology and Thai astrology in one look",
   cards: {
     personal: { name: "Personal fortune", desc: "Your fortune from four readings, side by side" },
+    group: { name: "Group fortune", desc: "Look together with coworkers from one invite link" },
     match: { name: "Compatibility", desc: "For two. Your partner only adds a birth date from your link" },
   },
 };
 
+const MESSAGES: Readonly<Record<AppLocale, HomeMessages>> = screenMessages({
+  ko: HOME_MESSAGES_KO,
+  en: HOME_MESSAGES_EN,
+});
+
 export function getHomeMessages(locale: AppLocale): HomeMessages {
-  return locale === "en" ? HOME_MESSAGES_EN : HOME_MESSAGES_KO;
-}
-
-/** 숫자만 천 단위 쉼표로 적는다. 화면에서 숫자만 강조할 때 쓴다. */
-export function formatReadingCountNumber(count: number, locale: AppLocale): string {
-  return new Intl.NumberFormat(locale === "en" ? "en-US" : "ko-KR").format(count);
-}
-
-export function formatReadingCountLine(
-  count: number,
-  locale: AppLocale,
-  messages: HomeMessages = getHomeMessages(locale),
-): string {
-  return messages.readingCountTemplate.replace("{count}", formatReadingCountNumber(count, locale));
+  return MESSAGES[locale];
 }

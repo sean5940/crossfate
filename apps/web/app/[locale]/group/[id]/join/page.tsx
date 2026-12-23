@@ -13,6 +13,7 @@ import { JOIN_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
 import { JoinForm } from "@/components/fortune-calendar/JoinForm";
 import { NoGroupNotice } from "@/components/fortune-calendar/NoGroupNotice";
 import { fcKeyAttr } from "@/components/fortune-calendar/ux-key";
+import { PageFrame } from "@/components/ui/PageFrame";
 import { pageContext } from "@/i18n/server";
 import { getNow } from "@/server/fortune-calendar/now-source";
 import { isKoreanLocale } from "@/server/fortune-calendar/products";
@@ -36,10 +37,16 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
 
   if (view.kind === "no_group") {
     return (
-      <main className="mx-auto w-full max-w-xl px-5 py-10" {...fcKeyAttr("06", "join_area")}>
-        <NoGroupNotice screen="06" text={JOIN_MESSAGES_KO.noGroup} />
-      </main>
+      <PageFrame locale={locale} pathname={`/group/${id}/join`}>
+        <div className="max-w-2xl pt-4" {...fcKeyAttr("06", "join_area")}>
+          <NoGroupNotice screen="06" text={JOIN_MESSAGES_KO.noGroup} />
+        </div>
+      </PageFrame>
     );
   }
-  return <JoinForm groupId={id} locale={locale} messages={JOIN_MESSAGES_KO} />;
+  return (
+    <PageFrame locale={locale} pathname={`/group/${id}/join`}>
+      <JoinForm groupId={id} locale={locale} messages={JOIN_MESSAGES_KO} />
+    </PageFrame>
+  );
 }

@@ -34,9 +34,9 @@ describe("결제 진입점 세기", () => {
     expect(countPaidEntryPoints(doc(""))).toBe(0);
   });
 
-  it("결제 구획 안의 결제 링크는 겹쳐 세지 않고 밖의 결제 링크는 따로 센다", () => {
+  it("구매 안내 카드 안의 결제 링크는 겹쳐 세지 않고 밖의 결제 링크는 따로 센다", () => {
     const root = doc(
-      '<section id="paywall"><a href="/ko/result/x#paywall">열기</a></section>' +
+      '<section data-ux-key="ux.epic_20261104.03.guide_card"><a href="/ko/result/x#paywall">열기</a></section>' +
         '<a href="/api/payment/return/ko/luck-deep/x">복귀</a>',
     );
     expect(countPaidEntryPoints(root)).toBe(2);

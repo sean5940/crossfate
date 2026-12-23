@@ -11,7 +11,7 @@ import { describe, expect, it, vi } from "vitest";
 // 무료 열기 전의 유료 흐름을 본다(ADR-0069 2.8).
 vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 
-import { PRODUCT_IDS, type ProductId } from "@crossfate/narrate";
+import { PRODUCT_IDS, products, type ProductId } from "@crossfate/narrate";
 
 import LegalPage from "@/app/[locale]/legal/[slug]/page";
 import { refundPolicyPageElement, termsPageElement } from "@/components/open-step/refund-policy-page";
@@ -48,10 +48,12 @@ async function legalPageHtml(slug: "refund" | "terms") {
 }
 
 describe.each(PRODUCT_IDS)("%s 결제 화면 진입점", (product) => {
-  it("결제 구획과 동의 체크 칸을 그린다", async () => {
+  it("상품 이름과 결제 폼과 동의 체크 칸을 그린다", async () => {
     const html = await checkoutHtml(product);
 
-    expect(html).toContain('id="paywall"');
+    expect(html).toContain(escapeHtml(products("ko")[product].name));
+    expect(html).toContain("<form");
+    expect(html).toContain('data-ux-key="ux.open_to_unlock.04.pay_button"');
     expect(html).toContain('name="consent"');
   });
 

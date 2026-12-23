@@ -17,7 +17,6 @@ import {
 
 import {
   BOOK_KIT,
-  COPY,
   DDI,
   type DdiRow,
   EN_SAMJAE_INTRO,
@@ -121,13 +120,13 @@ describe("신년 운세 입구와 공개 쪽", () => {
   it("TC-newyear-screens-001 두 언어 첫 화면의 신년 운세 입구가 로그인 없이 같은 언어의 입력 화면으로 간다", async () => {
     for (const { locale, path } of HOME_PAGES) {
       const home = await open(path);
-      const entry = only(home.document, "[data-newyear-entry]", path);
-      expectShows(entry, COPY[locale].entry, `${path}: 입구 글`);
-      const href = (entry.matches("a") ? entry : entry.querySelector("a"))?.getAttribute("href");
-      expect(href, `${path}: 입구 주소`).toBe(inputPath(locale));
-      const input = await open(href!);
-      for (const key of ["01.mode_year", "01.year_field", "01.submit"]) onlyUx(input.document, key, href!);
-      const robots = only(input.document, 'meta[name="robots"]', href!).getAttribute("content");
+      // 입구 문구는 crossfate-s3-design-md TC-004 가 본다. 여기서는 읽을 글이 있는 링크인지만 본다.
+      const href = inputPath(locale);
+      const entry = only(home.document, `main a[href="${href}"]`, path);
+      expectReadable(entry, `${path}: 입구`);
+      const input = await open(href);
+      for (const key of ["01.mode_year", "01.year_field", "01.submit"]) onlyUx(input.document, key, href);
+      const robots = only(input.document, 'meta[name="robots"]', href).getAttribute("content");
       expect(robots, `${href}: robots`).toMatch(/^noindex/);
     }
   });

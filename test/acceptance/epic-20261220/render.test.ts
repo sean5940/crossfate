@@ -42,7 +42,8 @@ import { startMeasuredWeb, type MeasuredWeb } from "./support/web";
 
 vi.setConfig({ testTimeout: 600_000, hookTimeout: 2_400_000 });
 
-const GLB_PATH = "/omikuji/box/omikuji-box.glb";
+/** 장면이 받는 모형 파일이다. 상자와 산통을 모두 잡으려고 파일 이름을 고정하지 않는다. */
+const GLB_URL = /\/omikuji\/[^?#]*\.glb(?:[?#]|$)/;
 const MARKERS = { three: THREE_MARKERS, rapier: RAPIER_MARKERS };
 
 let web: MeasuredWeb;
@@ -96,7 +97,7 @@ describe("epic-20261220 상자 장면 렌더", () => {
     const tab = await openTab(browser, web.baseUrl, { width: 1280 });
     try {
       let glbHits = 0;
-      await tab.context.route(`**${GLB_PATH}*`, (route) => {
+      await tab.context.route(GLB_URL, (route) => {
         glbHits += 1;
         return route.abort();
       });
@@ -194,10 +195,12 @@ describe("epic-20261220 상자 장면 렌더", () => {
         const result = await drawToResult(tab);
         expect(result).toEqual({ reached: true, drawPosts: 1 });
 
-        expect(tab.requests.filter((request) => request.url.includes(GLB_PATH) || /meshopt/i.test(request.url)).map((r) => r.url)).toEqual([]);
+        expect(tab.requests.filter((request) => GLB_URL.test(request.url) || /meshopt/i.test(request.url)).map((r) => r.url)).toEqual([]);
         expect(scripts.bodies.filter((body) => isSceneScript(body.text, THREE_MARKERS, RAPIER_MARKERS)).map((b) => b.url)).toEqual([]);
         const renders = eventsNamed(await allGtagCalls(tab.page), "omikuji_render").map((params) => params.render);
-        expect(renders).toEqual(["svg_only"]);
+        // 물러선 판의 값 이름은 정지 그림을 보는 TC-crossfate-s3-design-md-012 가 본다.
+        expect(renders).toHaveLength(1);
+        expect(renders).not.toContain("webgl");
       } finally {
         await tab.close();
       }

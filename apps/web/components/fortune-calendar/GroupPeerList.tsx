@@ -5,10 +5,11 @@
  * 동료가 있을 때의 아래쪽 초대 링크는 부르는 페이지가 `GroupInviteLink` 로 따로 둔다.
  */
 
-import { card } from "../ui";
+import { KR_BRAND, KR_LABEL } from "@/components/newyear/kr-ui";
 import type { ShareSurface } from "@/lib/share/share-marker";
 import type { GroupPeerCard } from "@/server/groups/group-view";
 
+import { ROW_CLASS } from "./area-style";
 import type { GroupPageMessages } from "./group-messages";
 import { GroupInviteLink } from "./GroupInviteLink";
 import { fcKeyAttr } from "./ux-key";
@@ -23,32 +24,28 @@ export interface GroupPeerListProps {
 
 export function GroupPeerList({ peers, invitePath, messages, surface }: GroupPeerListProps) {
   return (
-    <section className="mt-8">
-      <h2 className="font-display text-xl font-bold break-keep" {...fcKeyAttr("07", "member_list_heading")}>
+    <section>
+      <h2 className={KR_BRAND} {...fcKeyAttr("07", "member_list_heading")}>
         {messages.peersHeading}
       </h2>
       {peers.length === 0 ? (
         <>
-          <p className="mt-4 text-[15px] leading-relaxed break-keep" {...fcKeyAttr("07", "solo_notice")}>
+          <p className="mt-3 mb-6" {...fcKeyAttr("07", "solo_notice")}>
             {messages.solo}
           </p>
           <GroupInviteLink invitePath={invitePath} label={messages.inviteLinkLabel} surface={surface} />
         </>
       ) : (
-        <ul className="mt-4 space-y-3" {...fcKeyAttr("07", "member_list")}>
+        <ul {...fcKeyAttr("07", "member_list")}>
           {peers.map((peer) => (
-            <li
-              key={peer.memberNo}
-              className={`${card} p-5`}
-              {...fcKeyAttr("07", "member_card")}
-            >
-              <p className="font-display text-lg font-bold" {...fcKeyAttr("07", "member_label")}>
+            <li key={peer.memberNo} className={ROW_CLASS} {...fcKeyAttr("07", "member_card")}>
+              <p className="font-bold" {...fcKeyAttr("07", "member_label")}>
                 {messages.memberLabel(peer.memberNo)}
               </p>
-              <p className="mt-1 text-[15px] font-semibold" {...fcKeyAttr("07", "overall_score")}>
+              <p className={`${KR_LABEL} mt-1`} {...fcKeyAttr("07", "overall_score")}>
                 {messages.overallScore(peer.overallScore)}
               </p>
-              <p className="mt-2 text-[15px] leading-relaxed break-keep" {...fcKeyAttr("07", "year_line")}>
+              <p className="mt-2" {...fcKeyAttr("07", "year_line")}>
                 {messages.yearLine(peer.year, peer.yearLine)}
               </p>
             </li>

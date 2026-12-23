@@ -12,6 +12,8 @@ import type { JSX, ReactNode } from "react";
 import { flushSync } from "react-dom";
 
 import { epicUxKey } from "@/components/checkout/ux-key";
+import { KR_BRAND } from "@/components/newyear/kr-ui";
+import { patchClass } from "@/components/ui/Patch";
 import { trackEvent } from "@/lib/analytics/client";
 import type { ResultSectionGroupId, ResultSectionKey } from "@/server/result-view/section-groups";
 
@@ -72,7 +74,7 @@ export function FoldedSectionList(props: FoldedSectionListProps): JSX.Element {
           aria-expanded={open}
           aria-controls={bodyId}
           onClick={() => toggle(section)}
-          className="flex min-h-12 w-full items-center justify-between gap-3 text-left font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-gold)]"
+          className="flex min-h-12 w-full items-center justify-between gap-3 py-3 text-left font-bold"
         >
           <span className="min-w-0 break-words">{section.title}</span>
           <svg
@@ -99,16 +101,21 @@ export function FoldedSectionList(props: FoldedSectionListProps): JSX.Element {
   };
 
   return (
-    <div data-ux-key={resultUxKey("02", "section_list")} className="space-y-8">
+    <div
+      data-ux-key={resultUxKey("02", "section_list")}
+      className="grid grid-cols-1 gap-[2px] bg-(--kr-seam-line) p-[2px]"
+    >
       {props.groups.map((group) => (
-        <section key={group.id} data-ux-key={epicUxKey("03", "section_group")}>
-          <h2
-            data-ux-key={epicUxKey("03", "section_group_heading")}
-            className="font-display text-lg font-bold break-keep text-[var(--color-text)]"
-          >
+        <section
+          key={group.id}
+          data-ui="patch"
+          data-ux-key={epicUxKey("03", "section_group")}
+          className={patchClass("kr-saemosi")}
+        >
+          <h2 data-ux-key={epicUxKey("03", "section_group_heading")} className={`${KR_BRAND} break-keep`}>
             {group.heading}
           </h2>
-          <div className="mt-2 divide-y divide-[var(--color-line)]">{group.sections.map(renderSection)}</div>
+          <div className="mt-2 divide-y divide-(--kr-seam-line)">{group.sections.map(renderSection)}</div>
         </section>
       ))}
     </div>

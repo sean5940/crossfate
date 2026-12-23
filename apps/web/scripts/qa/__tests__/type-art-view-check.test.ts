@@ -4,7 +4,7 @@ import type { ModuleLoader } from "../contrast-audit";
 import { main } from "../type-art-view-check";
 import type { FetchImpl } from "../type-art-view-check";
 
-const LILAC_STYLE = { backgroundColor: "rgb(235, 228, 247)", boxShadow: "rgb(235, 228, 247) 0px 0px 0px 4px" };
+const LILAC_STYLE = { backgroundColor: "rgb(201, 214, 224)", boxShadow: "rgb(201, 214, 224) 0px 0px 0px 4px" };
 const ATTRIBUTE_SIZE = 88;
 
 interface World {
@@ -160,7 +160,7 @@ describe("유형 그림 화면 실측 실행", () => {
   });
 
   it("그림 둘레 고리가 글자색으로 그려지면 띠가 어긋났다고 알리고 종료 코드 1이다", async () => {
-    const result = await run({ style: { backgroundColor: "rgb(235, 228, 247)", boxShadow: "rgb(46, 37, 48) 0px 0px 0px 4px" } });
+    const result = await run({ style: { backgroundColor: "rgb(201, 214, 224)", boxShadow: "rgb(46, 37, 48) 0px 0px 0px 4px" } });
 
     expect(result.exitCode).toBe(1);
     expect(result.stdout.some((line) => line.includes("띠·바탕 어긋남(box-shadow)"))).toBe(true);

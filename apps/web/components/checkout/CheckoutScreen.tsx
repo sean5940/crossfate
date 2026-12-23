@@ -1,7 +1,7 @@
 /**
  * 결제 화면 본문 (ADR-0029 6절). 서버 컴포넌트이고 결제 화면 route 두 곳이 그린다.
  * 상품 정보 → 미리보기 카드 → `children`(결제 폼: 접힘부터 결제 버튼까지) 순서로 한 덩어리를 그린다.
- * 덩어리 바깥 틀에는 테두리·바탕을 두지 않는다. 상자는 미리보기 카드와 제한 사실 띠 둘뿐이다.
+ * 셋은 솔기로 이은 조각이고 조각 안에는 상자를 더 그리지 않는다.
  *
  * ADR 6절의 `buyerFields`·`statusSlot`·`consentInputProps`·`payButtonProps` 는 폼의 클라이언트 상태에서 나와
  * 서버 컴포넌트가 미리 만들 수 없다. 그래서 이 컴포넌트는 폼을 `children` 으로 받는다(impl 판정 2).
@@ -10,7 +10,8 @@
 import type { JSX, ReactNode } from "react";
 
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
-import { card } from "@/components/ui";
+import { KR_BODY, KR_BRAND, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { Patch, patchClass } from "@/components/ui/Patch";
 import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
@@ -37,34 +38,34 @@ export function CheckoutScreen({
   children,
 }: CheckoutScreenProps): JSX.Element {
   return (
-    <section data-ux-key={epicUxKey("04", "checkout_block")}>
+    <section
+      data-ux-key={epicUxKey("04", "checkout_block")}
+      className="grid grid-cols-1 gap-[2px] bg-(--kr-seam-line) p-[2px]"
+    >
       <TrackOnMount event="checkout_view" params={{ product }} />
 
-      <div data-ux-key={epicUxKey("04", "product_info")}>
-        <h1
-          data-ux-key={epicUxKey("04", "product_name")}
-          className="font-display text-3xl break-keep text-[var(--color-gold-soft)]"
-        >
+      <div data-ui="patch" data-ux-key={epicUxKey("04", "product_info")} className={patchClass("kr-yeonchija")}>
+        <h1 data-ux-key={epicUxKey("04", "product_name")} className={`${KR_HEADLINE} break-keep`}>
           {productName}
         </h1>
-        {intro !== null && <p className="mt-3 text-base leading-relaxed text-[var(--color-text)]">{intro}</p>}
-        <p data-ux-key={epicUxKey("04", "price")} className="mt-4 text-2xl font-bold break-keep text-[var(--color-gold-soft)]">
+        {intro !== null && <p className={`${KR_BODY} mt-3`}>{intro}</p>}
+        <p data-ux-key={epicUxKey("04", "price")} className={`${KR_HEADLINE} mt-4 break-keep`}>
           {priceLabel}
         </p>
-        <p data-ux-key={AGE_LIMIT_OFF_UX_KEYS.minorCancelNotice} className="mt-2 text-base leading-relaxed text-[var(--color-muted)]">
+        <p data-ux-key={AGE_LIMIT_OFF_UX_KEYS.minorCancelNotice} className={`${KR_BODY} mt-2 text-(--kr-text-muted)`}>
           {minorNotice}
         </p>
       </div>
 
-      <div data-ux-key={epicUxKey("04", "preview_card")} className={`${card} mt-6 p-5`}>
-        <h2 className="font-display text-xl break-keep text-[var(--color-text)]">{preview.title}</h2>
-        <p data-ux-key={epicUxKey("04", "preview_desc")} className="mt-1 text-sm leading-relaxed text-[var(--color-muted)]">
+      <div data-ui="patch" data-ux-key={epicUxKey("04", "preview_card")} className={patchClass("kr-saemosi")}>
+        <h2 className={`${KR_BRAND} break-keep`}>{preview.title}</h2>
+        <p data-ux-key={epicUxKey("04", "preview_desc")} className={`${KR_LABEL} mt-1 text-(--kr-text-muted)`}>
           {preview.desc}
         </p>
         <div className="mt-4">{preview.excerpt}</div>
       </div>
 
-      <div className="mt-6">{children}</div>
+      <Patch tone="kr-saemosi">{children}</Patch>
     </section>
   );
 }

@@ -40,6 +40,8 @@ afterEach(() => {
 });
 
 const KEY = (name: string) => `ux.seo_geo_aeo.${name}`;
+/** 첫 화면의 해설 버튼 Key 다. 첫 화면 배치를 바꾼 crossfate-s3-design-md 레지스트리 값이다. */
+const HOME_GUIDES_LINK = "ux.crossfate_s3_design_md.01.guides_link";
 
 function parse(html: string): Document {
   return new JSDOM(html).window.document;
@@ -69,7 +71,7 @@ describe("해설 글 목록과 홈 링크", () => {
 
       const home = await renderOutcome(PROD_ORIGIN + pp(lang, ""));
       expect(home.state, `${lang} 홈 렌더 ${home.error}`).toBe("ok");
-      const homeLinks = [...parse(home.html).querySelectorAll(`[data-ux-key="${KEY("03.guide_index_link")}"]`)];
+      const homeLinks = [...parse(home.html).querySelectorAll(`[data-ux-key="${HOME_GUIDES_LINK}"]`)];
       expect(homeLinks.length, `${lang} 홈 목록 링크 수`).toBe(1);
       expect(homeLinks[0]?.getAttribute("href"), `${lang} 홈 링크 href`).toBe(lang === "ko" ? "/guides" : "/en/guides");
       expect(homeLinks[0]?.textContent?.trim(), `${lang} 홈 링크 글`).toBe(uiCopy?.homeLink);
@@ -78,7 +80,7 @@ describe("해설 글 목록과 홈 링크", () => {
     stubEnvs({ ...ENV_JA });
     const jaHome = await renderOutcome(`${PROD_ORIGIN}/ja`);
     expect(jaHome.state, `ja 홈 렌더 ${jaHome.error}`).toBe("ok");
-    expect(parse(jaHome.html).querySelectorAll(`[data-ux-key="${KEY("03.guide_index_link")}"]`).length, "ja 홈 목록 링크 수").toBe(0);
+    expect(parse(jaHome.html).querySelectorAll(`[data-ux-key="${HOME_GUIDES_LINK}"]`).length, "ja 홈 목록 링크 수").toBe(0);
   }, 300_000);
 });
 

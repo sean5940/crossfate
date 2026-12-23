@@ -6,11 +6,14 @@
 
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { JSX } from "react";
 
 import { versionAsApplied } from "@/components/legal/version-as-applied";
+import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE } from "@/components/newyear/kr-ui";
+import { Button } from "@/components/ui/Button";
+import { PageFrame } from "@/components/ui/PageFrame";
+import { Patch } from "@/components/ui/Patch";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { findPastEdition, pickLegalEdition } from "@/i18n/legal/editions";
@@ -52,42 +55,39 @@ export default async function LegalEditionPage({ params }: Params): Promise<JSX.
   const version = past.body;
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
-      <Link href={localePath(locale, "/")} className="font-display text-xs text-[var(--color-gold-soft)]">
-        {ui.meta.brand}
-      </Link>
+    <PageFrame locale={locale} pathname={`/legal/${doc.slug}/editions/${date}`}>
+      <div className="max-w-2xl pt-4">
+        <Patch tone="kr-saemosi">
+          <h1 className={KR_HEADLINE}>{version.title}</h1>
+          <p className={`mt-2 ${KR_CAPTION} text-(--kr-text-muted)`}>
+            {fmt(ui.legalPage.updatedAt, { date: version.updatedAt })}
+          </p>
+          <p className={`mt-4 ${KR_BODY}`}>{version.intro}</p>
 
-      <h1 className="mt-4 font-display text-3xl font-bold">{version.title}</h1>
-      <p className="mt-2 text-[12px] text-[var(--color-muted)]">
-        {fmt(ui.legalPage.updatedAt, { date: version.updatedAt })}
-      </p>
-      <p className="mt-5 text-[15px] leading-relaxed">{version.intro}</p>
+          <div className="mt-10 space-y-8">
+            {version.sections.map((s, i) => (
+              <section key={s.heading}>
+                <h2 className={KR_BRAND}>
+                  {i + 1}. {s.heading}
+                </h2>
+                <div className="mt-3 space-y-2.5">
+                  {s.paragraphs.map((p) => (
+                    <p key={p} className={KR_BODY}>
+                      {p}
+                    </p>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        </Patch>
 
-      <div className="mt-10 space-y-8">
-        {version.sections.map((s, i) => (
-          <section key={s.heading}>
-            <h2 className="font-display text-xl font-bold text-[var(--color-gold-soft)]">
-              {i + 1}. {s.heading}
-            </h2>
-            <div className="mt-3 space-y-2.5">
-              {s.paragraphs.map((p) => (
-                <p key={p} className="text-[14px] leading-relaxed text-[var(--color-text)]/85">
-                  {p}
-                </p>
-              ))}
-            </div>
-          </section>
-        ))}
+        <nav className="mt-6">
+          <Button variant="link" href={localePath(locale, `/legal/${doc.slug}`)}>
+            {doc.title}
+          </Button>
+        </nav>
       </div>
-
-      <nav className="mt-10 text-[14px]">
-        <Link
-          href={localePath(locale, `/legal/${doc.slug}`)}
-          className="inline-flex min-h-11 items-center font-semibold text-[var(--color-gold)] underline underline-offset-4"
-        >
-          {doc.title}
-        </Link>
-      </nav>
-    </main>
+    </PageFrame>
   );
 }

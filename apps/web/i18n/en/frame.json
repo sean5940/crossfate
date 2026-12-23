@@ -1,0 +1,14 @@
+{
+  "frame": {
+    "brand": "Crossfate",
+    "languages": "Choose a language",
+    "nav": {
+      "label": "Main menu",
+      "home": "Home",
+      "birth": "My reading",
+      "omikuji": "Today's draw",
+      "guide": "Guides",
+      "types": "Types"
+    }
+  }
+}

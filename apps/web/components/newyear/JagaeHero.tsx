@@ -13,7 +13,7 @@ const CELL_W = 24;
 const CELL_H = 20;
 const GAP = 1.2;
 /** 칸에서 사방으로 0.6 씩 들인 육각이다. 이웃 조각과 1.2 벌어진다. */
-const PIECE = "M.7 10L6.34 .6H17.66L23.3 10L17.66 19.4H6.34Z";
+export const JAGAE_PIECE = "M.7 10L6.34 .6H17.66L23.3 10L17.66 19.4H6.34Z";
 /** 둘째 줄은 옆으로 이만큼, 아래로 반 칸 밀려 첫 줄 사이에 맞물린다. */
 const COLUMN_STEP = 18;
 /** 이보다 좁으면 가장자리마다 한 줄만 박아 가운데 메달 자리를 남긴다. */
@@ -31,7 +31,7 @@ const MEDAL_TONES = [0, 1, 2, 3, 4, 2, 3, 4, 0, 1, 2, 0] as const;
 /** 서버와 브라우저가 같은 글자를 내도록 자릿수를 고정한다. */
 const fixed = (value: number) => value.toFixed(2);
 
-const tone = (index: number) => ({
+export const jagaeTone = (index: number) => ({
   fill: COLORS[index % COLORS.length],
   fillOpacity: OPACITIES[index % OPACITIES.length],
 });
@@ -93,14 +93,14 @@ export function JagaeHero({ width, height, className }: { width: number; height:
       data-kr-night-only=""
     >
       {pieces.map(({ x, y, index }) => (
-        <path key={`l${x}-${y}`} d={PIECE} transform={`translate(${fixed(x)} ${fixed(y)})`} {...tone(index)} />
+        <path key={`l${x}-${y}`} d={JAGAE_PIECE} transform={`translate(${fixed(x)} ${fixed(y)})`} {...jagaeTone(index)} />
       ))}
       {pieces.map(({ x, y, index }) => (
         <path
           key={`r${x}-${y}`}
-          d={PIECE}
+          d={JAGAE_PIECE}
           transform={`translate(${fixed(width - x - CELL_W)} ${fixed(y)})`}
-          {...tone(index + 2)}
+          {...jagaeTone(index + 2)}
         />
       ))}
       {[lineX, width - lineX].map((x) => (

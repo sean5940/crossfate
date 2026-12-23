@@ -3,6 +3,10 @@
  * 단일 루트 `section` 안에 제목과 문장을 두어 6축 점수 바로 앞 형제로 놓인다.
  */
 
+import { KR_BODY } from "@/components/newyear/kr-ui";
+import { patchClass } from "@/components/ui/Patch";
+
+import { AREA_TITLE_CLASS } from "./area-style";
 import { YEAR_MATCH_TITLE_KO } from "./messages";
 import { fcKeyAttr } from "./ux-key";
 
@@ -13,11 +17,11 @@ export interface YearMatchLineProps {
 
 export function YearMatchLine({ year, line }: YearMatchLineProps) {
   return (
-    <section className="mt-8">
-      <h3 className="font-display text-xl font-bold break-keep" {...fcKeyAttr("01", "year_match_title")}>
+    <section data-ui="patch" className={patchClass("kr-yeonjjok")}>
+      <h3 className={AREA_TITLE_CLASS} {...fcKeyAttr("01", "year_match_title")}>
         {YEAR_MATCH_TITLE_KO(year)}
       </h3>
-      <p className="mt-2 text-[15px] leading-relaxed break-keep" {...fcKeyAttr("01", "year_match_line")}>
+      <p className={`${KR_BODY} mt-2 break-keep`} {...fcKeyAttr("01", "year_match_line")}>
         {line}
       </p>
     </section>

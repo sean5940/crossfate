@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { GuideArticleView } from "@/components/guides/GuideArticleView";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { PageFrame } from "@/components/ui/PageFrame";
 import { enabledLocales, isEnabledLocale } from "@/i18n/config";
 import { relatedReadingFor } from "@/server/guides/cluster-related";
 import { findGuide } from "@/server/guides/guide-routing";
@@ -55,16 +56,15 @@ export default async function GuideArticlePage({ params }: Params) {
   const { canonical } = pageAlternates(page, article.lang);
 
   return (
-    <main
-      data-cf-body=""
-      className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20 min-[1100px]:max-w-[1000px]"
-    >
-      <JsonLdScript json={articleJsonLd({ article, canonical })} />
-      <GuideArticleView
-        article={article}
-        copy={GUIDE_UI_COPY[article.lang]}
-        related={relatedReadingFor({ kind: "guide", slug: article.slug }, article.lang)}
-      />
-    </main>
+    <PageFrame locale={article.lang} pathname={`/guides/${article.slug}`}>
+      <div data-cf-body="" className="pt-4">
+        <JsonLdScript json={articleJsonLd({ article, canonical })} />
+        <GuideArticleView
+          article={article}
+          copy={GUIDE_UI_COPY[article.lang]}
+          related={relatedReadingFor({ kind: "guide", slug: article.slug }, article.lang)}
+        />
+      </div>
+    </PageFrame>
   );
 }
