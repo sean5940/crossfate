@@ -22,6 +22,7 @@ export {
 export * from "./calendar/ganji";
 export * from "./newyear/tojeong";
 export * from "./newyear/ddi";
+export * from "./birth-cell";
 export * from "./time/korea-clock";
 export * from "./time/birthplace";
 export * from "./time/birth-instant";

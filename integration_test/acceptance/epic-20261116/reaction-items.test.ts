@@ -86,16 +86,19 @@ describe("반응 항목 고르기", () => {
     const sampleKey = itemKeyOf({ system: SUBTYPE_SYSTEM, verdict: SUBTYPE_SENTENCE_CODES[0]!, slot: 0 });
     expect(ITEM_KEY_PATTERN.test(sampleKey), `머리: 세부형 항목 키 ${sampleKey} 가 ITEM_KEY_PATTERN 에 맞는다`).toBe(true);
 
-    // 머리: diffUnchangedReactions 가 거짓 통과하지 않는다. 나눌 수 없는 대유형 픽스처 한 칸의 반응 항목 글 하나만 바꾼 사본은 차이로 잡힌다.
-    // (epic-20261116-i2 가 diffUnchangedReactions 를 나눌 수 없는 대유형 픽스처만 보게 바꿔 axis-only 픽스처 대신 이 갈래로 견준다. ADR-0045 2.6 의 1)
+    // 머리: diffUnchangedReactions 가 거짓 통과하지 않는다. 픽스처 한 칸의 반응 항목 글 하나만 바꾼 사본은 차이로 잡힌다.
+    // 이 함수는 나눌 수 없는 대유형 픽스처만 본다(ADR-0045 2.6 의 1). 표에 그런 유형이 없으면 axis-only 픽스처의 갈래 이름만 바꾼 목록을 넘겨 견줌이 살아 있는지 본다.
     const before = await readSubtypeRegressionBase();
-    const axisOnlyFixture = set.fixtures.find((fixture) => fixture.kind === "undivided");
-    expect(axisOnlyFixture, "머리: 나눌 수 없는 대유형 갈래 픽스처").toBeDefined();
+    const undividedFixture = set.fixtures.find((fixture) => fixture.kind === "undivided");
+    const probeFixture = undividedFixture ?? set.fixtures.find((fixture) => fixture.kind === "axis-only");
+    expect(probeFixture, "머리: 글을 바꿔 볼 픽스처").toBeDefined();
+    const probeFixtures = set.fixtures.map((fixture) => (fixture.id === probeFixture!.id ? { ...fixture, kind: "undivided" as const } : fixture));
     const tampered = structuredClone(before);
-    const firstItem = tampered.personal[axisOnlyFixture!.id]?.ko?.reactionItems[0] as { text: string } | undefined;
-    expect(firstItem, `머리: ${axisOnlyFixture!.id} 기준의 ko 반응 항목`).toBeDefined();
+    const firstItem = tampered.personal[probeFixture!.id]?.ko?.reactionItems[0] as { text: string } | undefined;
+    expect(firstItem, `머리: ${probeFixture!.id} 기준의 ko 반응 항목`).toBeDefined();
     firstItem!.text += "(변조)";
-    expect(diffUnchangedReactions(before, tampered, set.fixtures), "머리: 반응 항목 글 하나를 바꾼 사본과 기준의 diffUnchangedReactions").not.toEqual([]);
+    expect(diffUnchangedReactions(before, structuredClone(before), probeFixtures), "머리: 바꾸지 않은 사본과 기준의 diffUnchangedReactions").toEqual([]);
+    expect(diffUnchangedReactions(before, tampered, probeFixtures), "머리: 반응 항목 글 하나를 바꾼 사본과 기준의 diffUnchangedReactions").not.toEqual([]);
 
     const problems = Object.fromEntries(GROUP_ORDER.map((group) => [group, [] as string[]])) as Record<Group, string[]>;
 

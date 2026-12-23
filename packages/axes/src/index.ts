@@ -21,6 +21,7 @@ import { THAI_RULES } from "./rules/thai";
 import { WESTERN_RULES } from "./rules/western";
 import { timingIndicatorsFromReadings } from "./timing/indicators";
 import { judgeE2, judgeE3, type E2Judgement, type E3Judgement } from "./timing/judge";
+import type { DomainCuts } from "./type-cuts";
 import type { AxisDef, AxisId, AxisScore, AxisVerdict } from "./types";
 import { judge, sortByInterest } from "./verdict";
 
@@ -36,6 +37,8 @@ export * from "./timing/indicators";
 export * from "./timing/judge";
 export * from "./timing/spec";
 export * from "./timing/sign";
+export * from "./type-cuts";
+export * from "./type-cuts.generated";
 
 /**
  * 한 축에 대해 참여 체계의 점수를 모은다.
@@ -137,14 +140,17 @@ export function computeAxes(input: BirthInput): AxesResult {
   return axesOfReadings(computeBirthReadings(input));
 }
 
-/** 이미 셈한 출생 읽기로 `computeAxes` 와 같은 값을 낸다. */
-export function axesOfReadings(readings: BirthReadings): AxesResult {
+/**
+ * 이미 셈한 출생 읽기로 `computeAxes` 와 같은 값을 낸다.
+ * `cuts` 는 바꾸기 전 규칙과 견주는 도구만 넘긴다. 운영 코드는 생성 파일의 가르는 값을 쓴다.
+ */
+export function axesOfReadings(readings: BirthReadings, cuts?: DomainCuts): AxesResult {
   const cross = crossRead(readings);
   const subAxes = Object.fromEntries(
     SUB_AXIS_IDS.map((id) => [id, cross.byAxis[id].average]),
   ) as Record<SubAxisId, number>;
 
-  return { subAxes, e2: cross.timing.e2, e3: cross.timing.e3, typeKey: typeKeyOf(cross.verdicts) };
+  return { subAxes, e2: cross.timing.e2, e3: cross.timing.e3, typeKey: typeKeyOf(cross.verdicts, cuts) };
 }
 
 export { AXES, AXIS_BY_ID, DOMAINS, EXPECTED_RULE_COUNT, axesOfDomain, judge, sortByInterest };

@@ -104,3 +104,13 @@ jobs:
           path: acceptance-report.json
           if-no-files-found: ignore
           retention-days: 14
+      # 유형 판정이 바뀐 영향 보고다. 운영자가 운영 배포 전에 본다(ADR-0079 7절).
+      # 인수 시험이 유형 재생성 스크립트를 부를 때 이 파일을 쓴다. 파일이 없으면 아무것도 올리지 않는다.
+      - name: upload type variety impact report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: type-variety-impact
+          path: apps/web/test-results/type-variety-impact.json
+          if-no-files-found: ignore
+          retention-days: 14

@@ -22,6 +22,19 @@ import {
 // 표본 결과 읽기를 여러 번 만든다. 병렬 부하에서 기본 한도를 넘길 수 있어 시험과 훅 한도를 함께 올린다.
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
+// 지금 표에는 나눌 수 없는 대유형이 없어 세 유형을 그렇게 바꿔 끼운다.
+vi.mock("../../../../../packages/axes/src/subtypes.generated", async (importOriginal) => {
+  const { withNulledTypes } = await import("../../../test-support/undivided-types");
+  return withNulledTypes(await importOriginal<typeof import("../../../../../packages/axes/src/subtypes.generated")>());
+});
+
+/** 그 쪽 공용 문장 목록이다. 문장 쪽은 영역 평균 부호가 정해 유형 글자와 다를 수 있어 출처의 쪽으로 목록을 고른다. */
+function sharedOfSource(verdict: string, section: SubtypeSection, locale: "ko" | "en"): readonly string[] {
+  const side = verdict.endsWith("_positive");
+  const [a, b] = section === "personality" ? [side ? "발산" : "축적", "축적"] : ["축적", side ? "순환" : "축적"];
+  return sharedTypeSentences(`${a}-${b}-만전-심화-조기`, section, locale);
+}
+
 const SAMPLE_HEAD = syntheticSample604().slice(0, 30);
 
 function wealthOf(reading: ResultReading): readonly ReadingSentence[] {
@@ -40,12 +53,11 @@ describe("공용 목록 순번", () => {
           ["wealth", wealthOf(reading)],
         ];
         for (const [section, list] of bySection) {
-          const shared = sharedTypeSentences(reading.typeKey, section, locale);
           const indexes: number[] = [];
           for (const { text, source } of list) {
             const index = typeSentenceIndexOf(source, section);
             if (index === null) continue;
-            expect(text, `${locale} ${id} ${section} ${index}`).toBe(shared[index]);
+            expect(text, `${locale} ${id} ${section} ${index}`).toBe(sharedOfSource(source.verdict, section, locale)[index]);
             indexes.push(index);
             checked += 1;
           }
@@ -55,6 +67,17 @@ describe("공용 목록 순번", () => {
     }
     // 유형 단위 문장이 하나도 없으면 순번 대조가 한 번도 돌지 않는다.
     expect(checked).toBeGreaterThan(0);
+  });
+
+  it("공용 목록 길이는 두 쪽이 같아 문장 쪽이 유형 글자와 달라도 같은 순번의 세부형 문장이 있다", () => {
+    for (const locale of ["ko", "en"] as const) {
+      for (const section of ["personality", "wealth"] as const) {
+        const area = section === "personality" ? "A" : "B";
+        expect(sharedOfSource(`${area}_positive`, section, locale)).toHaveLength(
+          sharedOfSource(`${area}_negative`, section, locale).length,
+        );
+      }
+    }
   });
 });
 

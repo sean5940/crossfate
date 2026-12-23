@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { TYPE_KEYS } from "@crossfate/axes";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { isDividedType } from "../../../../packages/axes/src/subtypes";
 import { typePageSentences } from "../../../../packages/narrate/src/subtypes/type-page-fixes";
@@ -16,6 +16,12 @@ import { PERSONALITY_SECTION_ID } from "../../server/result-view/assemble";
 import { RESULT_SECTION_TYPE_PAGE_SECTION, followTypePageSentences } from "../../server/result-view/follow-type-page";
 import type { ResultReading } from "../../server/result-view/result-reading-source";
 import { WEALTH_SECTION_ID } from "../../server/result-view/subtypes";
+
+// 지금 표에는 나눌 수 없는 대유형이 없어 세 유형을 그렇게 바꿔 끼운다.
+vi.mock("../../../../packages/axes/src/subtypes.generated", async (importOriginal) => {
+  const { withNulledTypes } = await import("../undivided-types");
+  return withNulledTypes(await importOriginal<typeof import("../../../../packages/axes/src/subtypes.generated")>());
+});
 
 const REPO_ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
 

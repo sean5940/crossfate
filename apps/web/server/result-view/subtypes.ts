@@ -59,8 +59,9 @@ export function sentenceJudgmentKeyOf(source: SentenceSource): string {
 }
 
 /**
- * 절마다 유형 단위 판정의 열쇠다. 영역 문장 `domain:<영역>_<positive|negative>` 의 쪽은 그 영역 평균의
- * 부호와 같은 값이라 유형 키의 그 영역 칸(`typeKeyOf`)이 문장을 정한다.
+ * 절마다 유형 단위 판정의 열쇠다. 영역 문장 `domain:<영역>_<positive|negative>` 의 쪽은 A~D 에서 영역 평균의
+ * 부호를 따르고 E 에서 유형 키의 시기 글자를 따른다. A~D 의 유형 키는 0 이 아닌 가르는 값으로 갈리므로
+ * 평균이 0 과 가르는 값 사이면 문장의 쪽과 유형 키의 칸이 다르다.
  * 성격은 영역 A 이고 재물은 영역 B 다. 두 열쇠 모두 대조표(`JUDGMENT_AUDIT`)에서 `subAxis` 가 null 인 영역 행이다.
  * 애정(C)·직업(D)·흐름(E)은 유형 페이지 다섯 절을 결과가 따르게 하면서 더했다(ADR-0053 2.2). 세부형 문장은 성격·재물에만 있다.
  */

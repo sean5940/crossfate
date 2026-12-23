@@ -17,6 +17,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 import { resetAnalyticsForTest } from "@/lib/analytics/client";
 
+import { loadAxes } from "../../../integration_test/acceptance/epic-20261116-i4/support/heads";
 import { customParamsOf, eventsOf, expectProbeCatchesEvent } from "./support/ga4-head";
 import { SIX_EVENTS, describeEvents, leakedValues, pickDividedResult, readBaseAnalyticsParams, runFlow, sixEventsOf, closeFlow, type PickedResult } from "./support/events-flow";
 
@@ -66,7 +67,10 @@ async function head(): Promise<PickedResult> {
   const found = picked as PickedResult;
   expect(found.i.variant, "머리: 세부형 문장 항목 i 의 variant").not.toBeNull();
   expect(found.dividedCount, "머리: F 의 나눌 수 있는 대유형 결과 수").toBeGreaterThanOrEqual(1);
-  expect(found.undividedCount, "머리: F 의 나눌 수 없는 대유형 결과 수").toBeGreaterThanOrEqual(1);
+  // 나눌 수 없는 유형이 표에 있을 때만 그 결과를 1개 이상 요구한다. 표에 없으면 결과도 0개여야 한다.
+  const { SUBTYPE_SPEC } = await loadAxes();
+  if (Object.values(SUBTYPE_SPEC).some((spec) => spec === null)) expect(found.undividedCount, "머리: F 의 나눌 수 없는 대유형 결과 수").toBeGreaterThanOrEqual(1);
+  else expect(found.undividedCount, "머리: 표에 나눌 수 없는 유형이 없을 때 F 의 나눌 수 없는 대유형 결과 수").toBe(0);
   console.info(
     `[TC-epic-20261116-i4-006 진단] 쓴 결과 수: 흐름에 쓴 나눌 수 있는 대유형 결과 1건(${found.r.resultId}, 유형 ${found.typeKey}, 항목 variant ${String(found.i.variant)}). ` +
       `F ${found.fixtureCount}건 중 나눌 수 있는 대유형 ${found.dividedCount}건·나눌 수 없는 대유형 ${found.undividedCount}건, 항목을 찾느라 읽은 나눌 수 있는 대유형 결과 ${found.triedCount}건`,

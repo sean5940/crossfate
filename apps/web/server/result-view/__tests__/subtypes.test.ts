@@ -1,5 +1,6 @@
 // @vitest-environment node
-import { TYPE_KEYS } from "@crossfate/axes";
+import { TYPE_KEYS, crossRead, domainAverage, type AxisVerdict } from "@crossfate/axes";
+import { computeBirthReadings } from "@crossfate/engines";
 import { JUDGMENT_AUDIT } from "@crossfate/narrate";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -34,6 +35,7 @@ const source = (system: string, verdict: string, slot: number): SentenceSource =
 interface SampleReading {
   id: string;
   reading: ResultReading;
+  verdicts: readonly AxisVerdict[];
 }
 
 let sampleReadings: SampleReading[] = [];
@@ -41,9 +43,17 @@ let sampleReadings: SampleReading[] = [];
 beforeAll(() => {
   sampleReadings = syntheticSample604().map(({ id, input }) => {
     const { reading } = buildReadingBundle(input, "ko", REFERENCE_TIME_2026_09_06);
-    return { id, reading };
+    return { id, reading, verdicts: crossRead(computeBirthReadings(input)).verdicts };
   });
 });
+
+/** 문장 출처의 판정마다 그 쪽 공용 문장 목록이다. 문장 쪽은 유형 글자와 다를 수 있어 유형 키로 찾지 않는다. */
+const SHARED_OF_VERDICT: Readonly<Record<string, readonly string[]>> = {
+  A_positive: sharedTypeSentences("발산-축적-만전-심화-조기", "personality", "ko"),
+  A_negative: sharedTypeSentences("축적-축적-만전-심화-조기", "personality", "ko"),
+  B_positive: sharedTypeSentences("축적-순환-만전-심화-조기", "wealth", "ko"),
+  B_negative: sharedTypeSentences("축적-축적-만전-심화-조기", "wealth", "ko"),
+};
 
 function personalitySentences(reading: ResultReading): readonly ReadingSentence[] {
   return [...reading.personality.features, ...reading.personality.others];
@@ -97,8 +107,8 @@ describe("세부형 코드", () => {
     }
   });
 
-  it("코드는 나눌 수 있는 대유형마다 번호 1·2 를, 나눌 수 없는 대유형마다 1 만 붙인 61개이고 서로 겹치지 않는다", () => {
-    expect(SUBTYPE_CODES).toHaveLength(29 * 2 + 3);
+  it("대유형 32개가 모두 나뉘어 코드는 유형마다 번호 1·2 를 붙인 64개이고 서로 겹치지 않는다", () => {
+    expect(SUBTYPE_CODES).toHaveLength(32 * 2);
     expect(new Set(SUBTYPE_CODES).size).toBe(SUBTYPE_CODES.length);
     expect(SUBTYPE_CODES.slice(0, 2)).toEqual(["t01-1", "t01-2"]);
     expect(SUBTYPE_CODES.slice(-2)).toEqual(["t32-1", "t32-2"]);
@@ -111,9 +121,9 @@ describe("세부형 코드", () => {
     }
   });
 
-  it("문장 묶음이 있는 코드는 나눌 수 있는 대유형의 코드 58개이고 유형 키 순서다", () => {
-    expect(SUBTYPE_SENTENCE_CODES).toHaveLength(58);
-    expect(new Set(SUBTYPE_SENTENCE_CODES).size).toBe(58);
+  it("문장 묶음이 있는 코드는 나눌 수 있는 대유형의 코드 64개이고 유형 키 순서다", () => {
+    expect(SUBTYPE_SENTENCE_CODES).toHaveLength(64);
+    expect(new Set(SUBTYPE_SENTENCE_CODES).size).toBe(64);
     expect(SUBTYPE_SENTENCE_CODES).toEqual(SUBTYPE_CODES.filter((code) => SUBTYPE_SENTENCE_CODES.includes(code)));
     expect(SUBTYPE_SENTENCE_CODES.slice(0, 2)).toEqual(["t01-1", "t01-2"]);
   });
@@ -207,11 +217,11 @@ describe("공용 목록 순번", () => {
   it("604명 읽기에서 성격 절의 유형 단위 문장은 순번이 공용 목록의 글을 가리키고 한 결과 안에서 순번이 겹치지 않는다", () => {
     let matched = 0;
     for (const { id, reading } of sampleReadings) {
-      const shared = sharedTypeSentences(reading.typeKey, "personality", "ko");
       const indexes: number[] = [];
       for (const sentence of personalitySentences(reading)) {
         const index = typeSentenceIndexOf(sentence.source, "personality");
         if (index === null) continue;
+        const shared = SHARED_OF_VERDICT[sentence.source.verdict]!;
         expect(sentence.text, `${id} ${index}`).toBe(shared[index]);
         indexes.push(index);
         matched += 1;
@@ -224,11 +234,11 @@ describe("공용 목록 순번", () => {
   it("604명 읽기에서 재물 구획의 유형 단위 문장은 순번이 공용 목록의 글을 가리키고 한 결과 안에서 순번이 겹치지 않는다", () => {
     let matched = 0;
     for (const { id, reading } of sampleReadings) {
-      const shared = sharedTypeSentences(reading.typeKey, "wealth", "ko");
       const indexes: number[] = [];
       for (const sentence of wealthSentences(reading)) {
         const index = typeSentenceIndexOf(sentence.source, "wealth");
         if (index === null) continue;
+        const shared = SHARED_OF_VERDICT[sentence.source.verdict]!;
         expect(sentence.text, `${id} ${index}`).toBe(shared[index]);
         indexes.push(index);
         matched += 1;
@@ -254,11 +264,11 @@ describe("판정 열쇠와 604명 표본의 읽기", () => {
     }
   });
 
-  it("참인 영역 문장의 쪽은 유형 키의 그 영역 칸이 정한 쪽과 같다", () => {
-    for (const { id, reading } of sampleReadings) {
-      const [areaA, areaB] = reading.typeKey.split("-") as [string, string];
-      const wantA = areaA === "발산" ? "A_positive" : "A_negative";
-      const wantB = areaB === "순환" ? "B_positive" : "B_negative";
+  it("참인 영역 문장의 쪽은 그 영역 평균의 부호가 정한 쪽과 같다", () => {
+    // 유형 글자는 가르는 값(`TYPE_DOMAIN_CUTS`)이 정하고 문장 쪽은 0 이 정해 둘이 다를 수 있다.
+    for (const { id, reading, verdicts } of sampleReadings) {
+      const wantA = domainAverage(verdicts, "A") >= 0 ? "A_positive" : "A_negative";
+      const wantB = domainAverage(verdicts, "B") >= 0 ? "B_positive" : "B_negative";
       for (const s of personalitySentences(reading).filter((x) => isTypeSentenceSource(x.source, "personality"))) {
         expect(s.source.verdict, id).toBe(wantA);
       }

@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { Fragment } from "react";
 import type { CSSProperties, JSX, ReactNode } from "react";
-import type { Locale as AppLocale } from "@crossfate/narrate";
+import type { BirthCellView, Locale as AppLocale } from "@crossfate/narrate";
 
 import { epicUxKey } from "@/components/checkout/ux-key";
 import { ReactionList } from "@/components/reactions/ReactionList";
 import { ReactionViewTracker } from "@/components/reactions/ReactionViewTracker";
 import type { ReactionMessages } from "@/components/reactions/messages";
-import { KR_BRAND, KR_CAPTION } from "@/components/newyear/kr-ui";
+import { KR_BODY, KR_BRAND, KR_CAPTION } from "@/components/newyear/kr-ui";
 import { TYPE_ART_FRAME_CLASS } from "@/components/type-art-frame";
 import { patchClass } from "@/components/ui/Patch";
 import { getResultScreenMessages } from "@/i18n/result-screen";
@@ -44,6 +44,8 @@ export interface ResultBodyProps {
   afterSections: JSX.Element | null;
   /** 폭 1024 이상 배치(UXDR-0043). 없으면 한 단이다. */
   layout?: ResultBodyLayout;
+  /** 태어난 날과 띠로 정한 자기 칸. 유형 이름 다음에 글로 그린다. 없으면 아무것도 더하지 않는다. */
+  birthCell?: BirthCellView | null;
 }
 
 type ResultBodyChildKey = (typeof RESULT_BODY_CHILD_ORDER)[number];
@@ -66,6 +68,7 @@ export function ResultBody({
   rewardCard = null,
   afterSections,
   layout = "single",
+  birthCell = null,
 }: ResultBodyProps): JSX.Element {
   const split = layout === "split";
   const entry = model.luckDeepEntryShown ? luckDeepEntry : null;
@@ -158,6 +161,27 @@ export function ResultBody({
           <p data-ux-key={resultUxKey("01", "type_name")} className={`${KR_BRAND} break-keep`}>
             {model.typeBlock.name}
           </p>
+          {birthCell && (
+            <>
+              <p data-birth-cell="name" className={`mt-2 ${KR_BODY} font-bold break-keep wrap-break-word`}>
+                {birthCell.name}
+              </p>
+              <p data-birth-cell="text" className={`mt-1 ${KR_BODY} break-keep wrap-break-word`}>
+                {birthCell.text}
+              </p>
+              <p
+                data-birth-cell="basis"
+                className={`mt-2 ${KR_CAPTION} break-keep wrap-break-word text-(--kr-text-muted)`}
+              >
+                {birthCell.basis[0]}
+              </p>
+              {birthCell.basis[1] && (
+                <p data-birth-cell="ipchun" className={`${KR_CAPTION} break-keep wrap-break-word text-(--kr-text-muted)`}>
+                  {birthCell.basis[1]}
+                </p>
+              )}
+            </>
+          )}
           <Link
             href={model.typeBlock.href}
             data-ux-key={epicUxKey("03", "type_link")}

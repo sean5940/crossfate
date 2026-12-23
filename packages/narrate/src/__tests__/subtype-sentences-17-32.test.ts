@@ -20,29 +20,16 @@ const DIVIDED = SECOND_HALF.filter((typeKey) => isDividedType(typeKey));
 const UNDIVIDED = SECOND_HALF.filter((typeKey) => !isDividedType(typeKey));
 
 describe("뒤 반쪽 유형의 세부형 문장 자료", () => {
-  it("뒤 열여섯 개 가운데 나눌 수 있는 유형과 나눌 수 없는 유형이 모두 있다", () => {
+  it("뒤 열여섯 개가 모두 세부형 둘로 나뉜다", () => {
     expect(SECOND_HALF).toHaveLength(16);
-    expect(DIVIDED.length).toBeGreaterThan(0);
-    expect(UNDIVIDED.length).toBeGreaterThan(0);
+    expect(DIVIDED).toEqual(SECOND_HALF);
+    expect(UNDIVIDED).toEqual([]);
   });
 
   it("자료가 있는 유형 집합이 나눌 수 있는 유형 집합과 같다", () => {
     for (const locale of LOCALES) {
       const withData = SECOND_HALF.filter((typeKey) => SUBTYPE_SENTENCES[locale][typeKey] !== null);
       expect(withData.sort(), locale).toEqual([...DIVIDED].sort());
-    }
-  });
-
-  it("나눌 수 없는 유형은 모든 세부형·절·로캘에서 빈 목록이다", () => {
-    for (const typeKey of UNDIVIDED) {
-      for (const locale of LOCALES) {
-        expect(SUBTYPE_SENTENCES[locale][typeKey], `${locale} ${typeKey}`).toBeNull();
-        for (const n of NUMBERS) {
-          for (const section of SECTIONS) {
-            expect(subtypeSentences(typeKey, n, section, locale)).toEqual([]);
-          }
-        }
-      }
     }
   });
 

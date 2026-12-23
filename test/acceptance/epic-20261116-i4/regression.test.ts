@@ -64,6 +64,18 @@ function expectDiffCaught(diff: (before: Base, after: Base) => readonly string[]
   caught.push(label);
 }
 
+/** 나눌 수 없는 유형이 표에 있으면 견준 수가 1 이상이어야 하고 표에 하나도 없으면 0 이어야 한다. */
+function expectUndividedCount(count: number, specHasNull: boolean, label: string): void {
+  if (specHasNull) expect(count, `${label}: 표에 나눌 수 없는 유형이 있으면 0 이 아니다`).toBeGreaterThan(0);
+  else expect(count, `${label}: 표에 나눌 수 없는 유형이 없으면 0 이다`).toBe(0);
+}
+
+/** `SUBTYPE_SPEC` 이 null 인 유형이 하나라도 있는지 본다. */
+async function specHasUndivided(): Promise<boolean> {
+  const { SUBTYPE_SPEC } = await loadAxesSubtypes();
+  return Object.values(SUBTYPE_SPEC).some((spec) => spec === null);
+}
+
 describe("기준 파일과의 같음", () => {
   it("TC-epic-20261116-i4-002 머리: 기준 파일 칸이 갖춰져 있고 한 칸씩 바꾼 사본 아홉 가지가 모두 차이로 잡힌다", async () => {
     const { SUBTYPE_REGRESSION_PAIRS } = await import("@/test-support/subtype-sample");
@@ -124,7 +136,7 @@ describe("기준 파일과의 같음", () => {
     // 머리 (라): 기준 시각 셋이 서로 다르다.
     expect(new Set(BOUNDARY_REFERENCE_TIMES.map((time) => time.getTime())).size, "머리 (라): BOUNDARY_REFERENCE_TIMES 서로 다른 시각 수").toBe(3);
 
-    // 나눌 수 있는·없는 대유형 가르기: 표본 유형별 인원이 SUBTYPE_SPEC 과 같다. F 에 두 갈래가 모두 있다.
+    // 나눌 수 있는·없는 대유형 가르기: 표본 유형별 인원이 SUBTYPE_SPEC 과 같다. 표에 나눌 수 없는 유형이 있으면 F 에 두 갈래가 모두 있다.
     const counts = await sampleTypeCounts(sample);
     const specNull = TYPE_KEYS.filter((typeKey) => SUBTYPE_SPEC[typeKey] === null);
     expect([...counts.undivided], "머리: 표본에서 1명인 유형 키가 SUBTYPE_SPEC 이 null 인 유형 키와 같다").toEqual([...specNull]);
@@ -132,9 +144,8 @@ describe("기준 파일과의 같음", () => {
     const kindMismatch = fixtures.filter((fixture) => (SUBTYPE_SPEC[computeAxes(fixture.input).typeKey] === null) !== (fixture.kind === "undivided")).map((fixture) => fixture.id);
     expect(kindMismatch, "머리: 갈래가 undivided 인 픽스처와 SUBTYPE_SPEC 이 null 인 유형이 어긋난 픽스처 id").toEqual([]);
     const dividedFixture = fixtures.find((fixture) => fixture.kind !== "undivided");
-    const undividedFixture = fixtures.find((fixture) => fixture.kind === "undivided");
     expect(dividedFixture, "머리: F 의 나눌 수 있는 대유형 결과").toBeDefined();
-    expect(undividedFixture, "머리: F 의 나눌 수 없는 대유형 결과").toBeDefined();
+    expectUndividedCount(fixtures.filter((fixture) => fixture.kind === "undivided").length, specNull.length > 0, "머리: F 의 나눌 수 없는 대유형 결과 수");
     if (dividedFixture === undefined) return;
 
     // 머리 (마): 기준 사본에서 한 칸씩만 바꾼 사본 아홉 가지가 각각 빈 목록이 아닌 diff 를 낸다.
@@ -200,7 +211,7 @@ describe("기준 파일과의 같음", () => {
       `TC-002 견준 수: 나눌 수 있는 대유형 개인 결과 ${divided.results}건(픽스처 ${divided.fixtures}개×로캘 ${LOCALES.length}, 문장 ${divided.sentences}개, 반응 항목 ${divided.reactions}개), 나눌 수 없는 대유형 개인 결과 ${undivided.results}건(픽스처 ${undivided.fixtures}개×로캘 ${LOCALES.length}, 문장 ${undivided.sentences}개, 반응 항목 ${undivided.reactions}개), 궁합 ${SUBTYPE_REGRESSION_PAIRS.length}짝×로캘 ${LOCALES.length}, 유형 페이지 메타 ${TYPE_KEYS.length * LOCALES.length}칸, Key 목록 ${TYPE_KEYS.length * LOCALES.length}장`,
     );
     expect(divided.results, "견준 나눌 수 있는 대유형 개인 결과 수가 0 이 아니다").toBeGreaterThan(0);
-    expect(undivided.results, "견준 나눌 수 없는 대유형 개인 결과 수가 0 이 아니다").toBeGreaterThan(0);
+    expectUndividedCount(undivided.results, await specHasUndivided(), "견준 나눌 수 없는 대유형 개인 결과 수");
 
     expect(diffOutsideSubtype(before, after), "기준과 달라진 경로(유형 이름·두 절 밖 문장·궁합 본문·유형 페이지 본문·소축 ID·유형 키)").toEqual([]);
     expect(diffDividedSections(before, after, fixtures), "나눌 수 있는 대유형 결과의 성격·재물 절 문장(글·출처)이 달라진 경로").toEqual([]);
@@ -227,8 +238,9 @@ describe("기준 파일과의 같음", () => {
     console.info(
       `TC-002 나눌 수 없는 대유형 견준 수: 개인 결과 ${sentences.cells}건, 문장 ${sentences.compared}개(글이 달라진 ${sentences.changed.length}개), 반응 항목 ${reactions.compared}개(글이 달라진 ${reactions.changed.length}개)`,
     );
-    expect(sentences.compared, "견준 나눌 수 없는 대유형 결과 문장 수가 0 이 아니다").toBeGreaterThan(0);
-    expect(reactions.compared, "견준 나눌 수 없는 대유형 결과 반응 항목 수가 0 이 아니다").toBeGreaterThan(0);
+    const specHasNull = await specHasUndivided();
+    expectUndividedCount(sentences.compared, specHasNull, "견준 나눌 수 없는 대유형 결과 문장 수");
+    expectUndividedCount(reactions.compared, specHasNull, "견준 나눌 수 없는 대유형 결과 반응 항목 수");
     expect([...sentences.lengthMismatch, ...reactions.lengthMismatch], "문장·반응 항목 개수가 기준과 다르거나 칸이 없는 곳").toEqual([]);
 
     const badSentences = sentences.changed.filter(

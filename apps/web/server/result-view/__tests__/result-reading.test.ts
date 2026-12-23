@@ -10,6 +10,12 @@ import { REGRESSION_REFERENCE_TIME } from "@/test-support/judgment-regression";
 import { subtypeFixtureInputs } from "@/test-support/subtype-sample";
 import { REFERENCE_TIME_2026_09_06, syntheticSample604 } from "@/test-support/timing-sample";
 
+// 지금 표에는 나눌 수 없는 대유형이 없어 세 유형을 그렇게 바꿔 끼운다. 바꾸지 않은 표는 `subtypes.test.ts` 가 읽는다.
+vi.mock("../../../../../packages/axes/src/subtypes.generated", async (importOriginal) => {
+  const { withNulledTypes } = await import("../../../test-support/undivided-types");
+  return withNulledTypes(await importOriginal<typeof import("../../../../../packages/axes/src/subtypes.generated")>());
+});
+
 // 합성 표본 604명을 한 번씩 읽는 시험이 병렬 부하에서 기본 5초를 넘길 수 있다.
 vi.setConfig({ testTimeout: 60_000 });
 

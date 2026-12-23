@@ -6,7 +6,7 @@
  */
 
 import { yearGanji } from "../calendar/ganji";
-import type { LunarDate, SolarDate } from "../calendar/lunar";
+import { isSolarDate, type LunarDate, type SolarDate } from "../calendar/lunar";
 import { KST_OFFSET_MS } from "../kst";
 import { jieEntry } from "../solarTerms";
 import { resolveBirth } from "./birth";
@@ -89,6 +89,20 @@ function ipchunYear(
   return { year: birth >= ipchun ? year : year - 1, timeCheckNeeded: false };
 }
 
+function ddiOfYear(year: number): Ddi {
+  const { branch } = yearGanji(year);
+  return { branch, name: DDI_NAMES[branch]! };
+}
+
+/**
+ * 입춘 기준 띠. 달력에 없는 날이거나 없는 시각이면 null 이다. 시각을 모르는 입춘 당일은 새 해 띠다.
+ * 음력으로 바꾸지 않아 1940년 설 앞에 태어난 사람도 띠를 받는다.
+ */
+export function ipchunDdiOf(birth: SolarDate, birthTime?: { hour: number; minute: number }): Ddi | null {
+  if (!isSolarDate(birth) || (birthTime !== undefined && !isClockTime(birthTime))) return null;
+  return ddiOfYear(ipchunYear(birth, birthTime).year);
+}
+
 /** 출생일로 두 기준의 띠와 보려는 해의 삼재 단계를 낸다. 던지지 않는다. */
 export function computeDdi({ birth, birthTime, targetYear }: DdiInput): DdiResult {
   if (birthTime !== undefined && !isClockTime(birthTime)) return { ok: false, error: "invalid_date" };
@@ -100,8 +114,8 @@ export function computeDdi({ birth, birthTime, targetYear }: DdiInput): DdiResul
 
   const targetBranch = yearGanji(targetYear).branch;
   const describeYear = (year: number) => {
-    const { branch } = yearGanji(year);
-    return { ddi: { branch, name: DDI_NAMES[branch]! }, samjae: samjaeStage(branch, targetBranch) };
+    const ddi = ddiOfYear(year);
+    return { ddi, samjae: samjaeStage(ddi.branch, targetBranch) };
   };
 
   const byIpchun = ipchunYear(resolved.solar, birthTime);

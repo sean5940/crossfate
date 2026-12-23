@@ -119,8 +119,10 @@ describe("subtypeKindFixtures", () => {
 
     expect(counts).toEqual(byReading);
     expect(counts).toEqual(byPlainReading);
-    // 세 갈래가 모두 나와야 갈래 하나로 몰리는 잘못을 잡는다.
-    expect(Object.values(counts).every((count) => count > 0)).toBe(true);
+    // 갈래 하나로 몰리는 잘못을 잡는다. 지금 표에는 나눌 수 없는 대유형이 없다(그 갈래는 `subtype-sample-undivided.test.ts`).
+    expect(counts["subtype-trait"]).toBeGreaterThan(0);
+    expect(counts["axis-only"]).toBeGreaterThan(0);
+    expect(counts.undivided).toBe(0);
   });
 });
 
@@ -153,14 +155,6 @@ describe("SUBTYPE_REGRESSION_PAIRS", () => {
         typeKeyOf(pair.a!.input) === typeKeyOf(pair.b!.input) &&
         isDividedType(typeKeyOf(pair.a!.input)) &&
         pair.a!.subtypeCode !== pair.b!.subtypeCode,
-    );
-
-    expect(found.length).toBeGreaterThanOrEqual(1);
-  });
-
-  it("나눌 수 없는 대유형이 든 짝이 하나 이상이다", () => {
-    const found = pairs.filter(
-      (pair) => !isDividedType(typeKeyOf(pair.a!.input)) || !isDividedType(typeKeyOf(pair.b!.input)),
     );
 
     expect(found.length).toBeGreaterThanOrEqual(1);

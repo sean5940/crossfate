@@ -37,18 +37,39 @@ export async function renderToHtml(element: unknown): Promise<string> {
   });
 }
 
-/** 렌더 HTML 의 `main` 본문 글. 접힌 본문(`hidden`)도 글로 읽고 공백은 하나로 줄인다. */
-function mainTextOf(html: string): string {
+function withDocument<T>(html: string, read: (document: Document) => T): T {
   const { JSDOM } = createRequire(import.meta.url)("jsdom") as {
     JSDOM: new (html: string) => { window: { document: Document; close(): void } };
   };
   const { window } = new JSDOM(html);
   try {
-    const root = window.document.querySelector("main") ?? window.document.body;
-    return (root.textContent ?? "").replace(/\s+/g, " ").trim();
+    return read(window.document);
   } finally {
     window.close();
   }
+}
+
+/** 렌더 HTML 의 `main` 본문 글. 공통 틀(`data-frame-chrome`)은 빼고 접힌 본문(`hidden`)도 글로 읽고 공백은 하나로 줄인다. */
+export function mainTextOf(html: string): string {
+  return withDocument(html, (document) => {
+    document.querySelectorAll("[data-frame-chrome]").forEach((node) => node.remove());
+    const root = document.querySelector("main") ?? document.body;
+    return (root.textContent ?? "").replace(/\s+/g, " ").trim();
+  });
+}
+
+const SERVICE_NAME: Readonly<Record<string, string>> = { ko: "교차운세", en: "Crossfate" };
+
+/**
+ * 유형 페이지 글이다. 본문 맨 앞에 있던 서비스 이름은 공통 틀의 머리로 옮겨졌다.
+ * 회귀 시험(`integration_test/acceptance/epic-20261116/support/regression-after.ts`)과 같게 틀의 머리에 이름이 있을 때만 옛 자리에 붙인다.
+ */
+export function typePageTextOf(html: string, locale: string): string {
+  const name = SERVICE_NAME[locale] ?? "";
+  const inHeader = withDocument(html, (document) =>
+    Array.from(document.querySelectorAll("header[data-frame-chrome] *")).some((node) => node.textContent?.trim() === name),
+  );
+  return (inHeader ? name : "") + mainTextOf(html);
 }
 
 async function sha256OfResponse(response: Response): Promise<string> {
@@ -127,7 +148,7 @@ export async function plainNodeRenderer(
       const name = typeNames(locale)[typeKey]?.name;
       if (name === undefined) return null;
       const page = await TypePage({ params: Promise.resolve({ locale, slug: toSlug(name) }) });
-      return mainTextOf(await renderToHtml(withI18nProvider(locale, page)));
+      return typePageTextOf(await renderToHtml(withI18nProvider(locale, page)), locale);
     },
   };
 }
