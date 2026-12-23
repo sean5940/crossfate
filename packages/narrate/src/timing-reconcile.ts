@@ -9,8 +9,8 @@
 
 import {
   TIMING_DOMAIN_SUB_AXES,
-  alignedTimingValue,
-  timingDirectionOf,
+  TYPE_DOMAIN_CUTS,
+  timingLetterDirection,
   type AxesResult,
   type TimingBand,
   type TimingDirection,
@@ -161,7 +161,7 @@ export function reconcileTimingSentence(
   return { code: picked, text };
 }
 
-/** 결과가 보여 주는 시기 제목의 방향. 유형 키의 시기 칸과 같은 맞춘 값으로 정한다. */
+/** 결과가 보여 주는 시기 제목의 방향. 유형 키의 시기 글자와 같은 규칙으로 정한다(ADR-0079 2.2). */
 export function timingTitleDirection(axes: AxesResult): TimingDirection {
-  return timingDirectionOf(alignedTimingValue(axes.subAxes));
+  return timingLetterDirection(axes.subAxes, TYPE_DOMAIN_CUTS.E);
 }

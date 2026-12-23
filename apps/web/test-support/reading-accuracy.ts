@@ -15,7 +15,13 @@ import path from "node:path";
 import tls from "node:tls";
 import { fileURLToPath } from "node:url";
 
-import { axesOfReadings, type SubAxisId, type TimingDirection, type TypeKey } from "@crossfate/axes";
+import {
+  axesOfReadings,
+  type DomainCuts,
+  type SubAxisId,
+  type TimingDirection,
+  type TypeKey,
+} from "@crossfate/axes";
 import {
   ascendant,
   computeAll,
@@ -193,15 +199,17 @@ export interface ResultSentences {
   codes: readonly string[];
 }
 
-/** 운영 결과 읽기(`buildResultReading`)를 그대로 돌아 시기 제목 방향과 문장 코드를 낸다. */
+/** 운영 결과 읽기(`buildResultReading`)를 그대로 돌아 시기 제목 방향과 문장 코드를 낸다. `cuts` 를 빼면 운영 값으로 가른다. */
 export async function resultSentences(
   input: BirthInput,
   locale: AppLocale,
   compute: ComputeReadings = computeAll,
+  cuts?: DomainCuts,
 ): Promise<ResultSentences> {
   const reading = await buildResultReading(input, locale, FIXED_READING_REFERENCE_TIME, {
     summaryYear: kstYear(FIXED_READING_REFERENCE_TIME),
     compute,
+    ...(cuts === undefined ? {} : { cuts }),
   });
   return {
     timingTitle: reading.typeKey.endsWith("만기") ? "late" : "early",
@@ -226,16 +234,17 @@ export interface FingerprintValue {
 /**
  * 고른 갈래만 켠 계산의 결과 지문. 유형 키·소축 값·시기 제목·문장 코드·체계 값을 키 순서로 세운 JSON 글이다.
  * 해시가 아니라 글이라서 두 지문이 다르면 어느 값이 갈렸는지 바로 보인다.
+ * `cuts` 는 유형 글자를 가르는 값이다. 가르는 값을 바꾸기 전 덤프와 견줄 때만 넘긴다.
  */
 export async function readingFingerprintWith(
   input: BirthInput,
   corrections: ReadonlySet<CalcCorrection>,
+  cuts?: DomainCuts,
 ): Promise<string> {
   const readings = computeBirthReadingsWith(input, corrections);
-  const { typeKey, subAxes } = axesOfReadings(readings);
-  const { timingTitle, codes } = await resultSentences(input, "ko", (birth, now) =>
-    computeAllWith(birth, now, corrections),
-  );
+  const { typeKey, subAxes } = axesOfReadings(readings, cuts);
+  const compute: ComputeReadings = (birth, now) => computeAllWith(birth, now, corrections);
+  const { timingTitle, codes } = await resultSentences(input, "ko", compute, cuts);
   const systems = Object.fromEntries(Object.entries(readings).map(([id, reading]) => [id, reading.raw]));
   const value: FingerprintValue = { typeKey, subAxes, timingTitle, codes, systems };
   return JSON.stringify(sortKeys(value));

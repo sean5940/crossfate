@@ -356,10 +356,15 @@ describe("유형 페이지 다섯 절 문장 겹침", () => {
         }
       }
       console.log(`${ID} (라) 나눌 수 없는 대유형 결과 ${undivided.length}건 × 로캘 둘 / 공용 문장 ${expectedCount}개 / 묶음 ${blockCount}개`);
-      expect.soft(undivided.length, "(라) 나눌 수 없는 대유형 결과 수").toBeGreaterThan(0);
-      // 공용 문장과 묶음이 하나도 없으면 아래 견줌이 모두 빈 목록끼리 같아 거짓 통과한다.
-      expect.soft(expectedCount, "(라) 대응표에 든 구획의 공용 문장 수").toBeGreaterThan(0);
-      expect.soft(blockCount, "(라) shared_sentences 묶음 수").toBeGreaterThan(0);
+      if (TYPE_KEYS.some((typeKey) => SUBTYPE_SPEC[typeKey] === null)) {
+        expect.soft(undivided.length, "(라) 나눌 수 없는 대유형 결과 수").toBeGreaterThan(0);
+        // 공용 문장과 묶음이 하나도 없으면 아래 견줌이 모두 빈 목록끼리 같아 거짓 통과한다.
+        expect.soft(expectedCount, "(라) 대응표에 든 구획의 공용 문장 수").toBeGreaterThan(0);
+        expect.soft(blockCount, "(라) shared_sentences 묶음 수").toBeGreaterThan(0);
+      } else {
+        // 표에 나눌 수 없는 유형이 없으면 견줄 결과도 없어야 한다.
+        expect.soft(undivided.length, "(라) 표에 나눌 수 없는 유형이 없을 때 나눌 수 없는 대유형 결과 수").toBe(0);
+      }
       expect.soft(total.judge.slice(0, 4), `(라) 대응 절 판정 ${total.judge.length}건(앞 넷)`).toEqual([]);
       expect.soft(total.list.slice(0, 4), `(라) 묶음 안 글과 공용 문장 목록 어긋남 ${total.list.length}건(앞 넷)`).toEqual([]);
       expect.soft(total.page.slice(0, 4), `(라) 유형 페이지 같은 절 문장과 다른 곳 ${total.page.length}건(앞 넷)`).toEqual([]);

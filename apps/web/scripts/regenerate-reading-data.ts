@@ -1,12 +1,15 @@
 /**
- * 결과 계산에서 나오는 생성 파일(시기 보정 상수·세부형 표·유형 페이지 자료·골든)을 한 번에 다시 만드는 CLI 다(ADR-0073 2.6).
+ * 결과 계산에서 나오는 생성 파일(시기 보정 상수·유형 글자를 가르는 값·세부형 표·유형 페이지 자료·골든)을
+ * 한 번에 다시 만드는 CLI 다(ADR-0073 2.6, ADR-0079 2.6).
  * 시계·난수·네트워크·git 을 읽지 않아 같은 코드로 두 번 돌리면 바이트까지 같은 파일이 나온다.
  *
- * 사용법: `node apps/web/scripts/regenerate-reading-data.ts [--check] [--report <json 경로>] [--out-dir <디렉터리>] [--base <json 경로>]`
- * - 인자가 없으면 저장소 파일을 덮어쓴다. 시기 보정이나 세부형 표가 바뀌면 새 값으로 한 번 더 돈다.
+ * 사용법: `node apps/web/scripts/regenerate-reading-data.ts [--check] [--report <json 경로>] [--out-dir <디렉터리>] [--base <json 경로>]
+ * [--type-variety-report <json 경로>] [--type-variety-base <json 경로>]`
+ * - 인자가 없으면 저장소 파일을 덮어쓴다. 시기 보정·가르는 값·세부형 표가 바뀌면 새 값으로 한 번 더 돈다.
  * - `--out-dir` 은 저장소 대신 그 디렉터리에 같은 상대 경로로 쓴다.
  * - `--check` 는 임시 디렉터리에 쓰고 저장소 파일과 바이트로 견준다.
  * - `--base` 는 갈래별 영향을 견줄 덤프(`dump-calendar-base.ts`)다. 빼면 인수 시험 자료의 `base-dump.json` 을 읽는다.
+ * - `--type-variety-base` 는 가르는 값을 바꾸기 전 유형 키 덤프다. 파일이 없으면 유형 영향 보고만 건너뛴다.
  * 종료 코드: 0 성공, 1 `--check` 불일치나 실패, 2 시기 보정이 유형 32개를 모두 내는 값을 못 찾음,
  * 3 갈래를 모두 끈 계산이 덤프와 다름
  */
@@ -19,7 +22,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-import type { SubAxisId, SubtypeRule } from "@crossfate/axes";
+import type { DomainCuts, DomainId, SubAxisId, SubtypeRule } from "@crossfate/axes";
 import type { CalcCorrection } from "@crossfate/engines/internal/corrections";
 
 import { runCalibration as calibrateTiming } from "./calibrate-timing.ts";
@@ -32,15 +35,19 @@ import { calibrateFromAxes } from "./ops/subtype-table.ts";
 import { sortedJson } from "./sorted-json.ts";
 import type { FingerprintValue } from "../test-support/reading-accuracy.ts";
 import type { CalendarBaseDump } from "../test-support/reading-calendar.ts";
+import type { TypeVarietyBaseDump } from "../test-support/type-variety-base.ts";
 
 const USAGE =
-  "사용법: node apps/web/scripts/regenerate-reading-data.ts [--check] [--report <json 경로>] [--out-dir <디렉터리>] [--base <json 경로>]";
+  "사용법: node apps/web/scripts/regenerate-reading-data.ts [--check] [--report <json 경로>] [--out-dir <디렉터리>] [--base <json 경로>] [--type-variety-report <json 경로>] [--type-variety-base <json 경로>]";
 
 const REPO_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const DEFAULT_REPORT = join(REPO_ROOT, "apps/web/test-results/reading-regen-impact.json");
+const DEFAULT_VARIETY_REPORT = join(REPO_ROOT, "apps/web/test-results/type-variety-impact.json");
+const DEFAULT_VARIETY_BASE = join(REPO_ROOT, "test/acceptance/type-variety/fixtures/base-dump.json");
 
 const TIMING_CALIBRATION = "packages/axes/src/timing/calibration.generated.ts";
 const TIMING_SPEC_DOC = "docs/superpowers/specs/2026-09-06-crossfate-design.md";
+const TYPE_CUTS = "packages/axes/src/type-cuts.generated.ts";
 const SUBTYPE_TABLE = "packages/axes/src/subtypes.generated.ts";
 const TYPE_PROFILES = "apps/web/content/type-pages/type-system-profiles.generated.json";
 const SELECTION_GOLDEN = "apps/web/server/results/__fixtures__/selection-base.json";
@@ -50,14 +57,15 @@ const JUDGMENT_GOLDEN = "apps/web/test-support/__fixtures__/judgment-regression-
 export const READING_REGEN_OUTPUTS: readonly string[] = [
   TIMING_CALIBRATION,
   TIMING_SPEC_DOC,
+  TYPE_CUTS,
   SUBTYPE_TABLE,
   TYPE_PROFILES,
   SELECTION_GOLDEN,
   JUDGMENT_GOLDEN,
 ];
 
-/** 뒤 단계의 셈이 상수로 읽는 파일이다. 이 둘이 바뀌면 뒤 산출물은 옛 상수로 셈한 값이다. */
-const UPSTREAM_OUTPUTS: readonly string[] = [TIMING_CALIBRATION, SUBTYPE_TABLE];
+/** 뒤 단계의 셈이 상수로 읽는 파일이다. 이 가운데 하나라도 바뀌면 뒤 산출물은 옛 상수로 셈한 값이다. */
+const UPSTREAM_OUTPUTS: readonly string[] = [TIMING_CALIBRATION, TYPE_CUTS, SUBTYPE_TABLE];
 
 /** 골든의 `baseCommit` 칸에 적는 커밋. git 에서 읽지 않으려고 상수로 둔다. 골든을 다시 뽑기 직전의 에픽 커밋이다. */
 export const READING_REGEN_GOLDEN_BASE: string = "4adcec02053aab180cf09aca627b124fd3a21f17";
@@ -82,6 +90,26 @@ export interface ReadingRegenImpact {
   /** 갈래를 모두 켰을 때와 하나씩만 켰을 때 바뀐 비율. 갈래 비율을 더해도 전체와 같지 않다. */
   total: BranchImpact;
   branches: Readonly<Record<CalcCorrection, BranchImpact>>;
+}
+
+/** 자기 칸 4,392개 가운데 아무도 받지 못하는 칸 수. 2월 29일은 윤년에만 있어 쥐·용·원숭이가 아닌 띠 아홉이 빈다. */
+const UNREACHABLE_BIRTH_CELLS = 9;
+
+/** 유형 키의 칸 순서. 화면에 영역을 세우는 `DOMAINS` 의 순서와 다르다. */
+const TYPE_KEY_DOMAINS: readonly DomainId[] = ["A", "B", "C", "D", "E"];
+
+/** 유형 글자를 가르는 값을 옮긴 영향. 바꾸기 전 유형 키 덤프와 지금 계산을 견준다. */
+export interface TypeVarietyImpact {
+  sampleSize: number;
+  typeKeyChangedRatio: number;
+  letterChangedRatio: Readonly<Record<DomainId, number>>;
+  /** 실효 유형 수. 유형 분포 엔트로피 H(비트)의 2^H 다. */
+  effectiveBefore: number;
+  effectiveAfter: number;
+  unreachableCells: number;
+  cuts: DomainCuts;
+  sitemapPathsUnchanged: boolean;
+  typePagePathsUnchanged: boolean;
 }
 
 function timingCalibrationSource(cuts: readonly [number, number], scale: number): string {
@@ -116,13 +144,27 @@ export function rewriteTimingSpecDoc(markdown: string, cuts: readonly [number, n
   return markdown.slice(0, begin) + replaceOnce(withCuts, /"scale": [\d.]+/, `"scale": ${scale}`) + markdown.slice(end);
 }
 
+function typeCutsSource(cuts: DomainCuts): string {
+  const lines = Object.entries(cuts).map(([domain, { cut, tieTo }]) => `  ${domain}: { cut: ${cut}, tieTo: "${tieTo}" },`);
+  return `/**
+ * 유형 글자를 가르는 값. \`node apps/web/scripts/regenerate-reading-data.ts\` 가 만든다. 손으로 고치지 않는다.
+ * 합성 1,200명 표본으로 정한 값이다(\`deriveDomainCuts\`, ADR-0079 2.1).
+ */
+import type { DomainCuts } from "./type-cuts";
+
+export const TYPE_DOMAIN_CUTS: DomainCuts = {
+${lines.join("\n")}
+};
+`;
+}
+
 function subtypeTableSource(rows: readonly (readonly [string, SubtypeRule | null])[]): string {
   const lines = rows.map(
     ([typeKey, rule]) => `  "${typeKey}": ${rule === null ? "null" : `{ axis: "${rule.axis}", cut: ${rule.cut} }`},`,
   );
   return `/**
  * 세부형 표. \`node apps/web/scripts/regenerate-reading-data.ts\` 가 만든다. 손으로 고치지 않는다.
- * 합성 604명 표본을 센 값이고 \`null\` 은 표본에서 한 명만 받아 나눌 수 없는 대유형이다.
+ * 합성 604명 표본을 센 값이고 \`null\` 은 표본에 없거나 한 명뿐이거나 값이 모두 같아 나눌 수 없는 대유형이다.
  */
 import type { TypeKey } from "./keys";
 import type { SubtypeRule } from "./subtypes";
@@ -136,17 +178,9 @@ ${lines.join("\n")}
 async function buildSubtypeTable(): Promise<string> {
   const { TYPE_KEYS, computeAxes } = await import("@crossfate/axes");
   const { syntheticSample604 } = await import("../test-support/timing-sample.ts");
-  const { spec, failed } = await calibrateFromAxes(syntheticSample604().map(({ input }) => computeAxes(input)));
-  if (failed !== undefined && failed.length > 0) {
-    throw new Error(`세부형을 정하지 못한 대유형: ${failed.map(({ typeKey, n }) => `${typeKey}(표본 ${n}명)`).join(", ")}`);
-  }
-  return subtypeTableSource(
-    TYPE_KEYS.map((typeKey) => {
-      const rule = spec[typeKey];
-      if (rule === undefined) throw new Error(`세부형 표에 대유형이 없다: ${typeKey}`);
-      return [typeKey, rule] as const;
-    }),
-  );
+  const { spec } = await calibrateFromAxes(syntheticSample604().map(({ input }) => computeAxes(input)));
+  // 규칙을 정하지 못한 대유형은 나누지 않는다. 표본에 없는 유형도 실제 결과에는 나오므로 빈칸으로 두지 않는다.
+  return subtypeTableSource(TYPE_KEYS.map((typeKey) => [typeKey, spec[typeKey] ?? null] as const));
 }
 
 async function buildTypeProfilesText(): Promise<string> {
@@ -192,11 +226,12 @@ function sameFingerprint(before: string, dumped: string): boolean {
 /**
  * 점검 표본마다 바꾸기 전 덤프와 지금 계산을 견주고, 갈래를 하나씩만 켠 계산을 모두 끈 계산과 견준다.
  * 한 결과를 여러 갈래가 함께 바꿀 수 있어 갈래 비율의 합은 전체 비율과 같지 않다.
+ * 덤프는 영역 글자를 0 에서 가르던 때 떴다. 계산 보정의 영향만 재려고 앞뒤를 모두 0 에서 가른다.
  */
 async function measureImpact(baseDump: CalendarBaseDump): Promise<ReadingRegenImpact> {
-  const { SUB_AXIS_IDS, TYPE_KEYS } = await import("@crossfate/axes");
-  const { CALC_CORRECTIONS, NO_CORRECTIONS } = await import("@crossfate/engines/internal/corrections");
-  const { readingFingerprint, readingFingerprintWith } = await import("../test-support/reading-accuracy.ts");
+  const { SUB_AXIS_IDS, TYPE_KEYS, ZERO_DOMAIN_CUTS } = await import("@crossfate/axes");
+  const { ALL_CORRECTIONS, CALC_CORRECTIONS, NO_CORRECTIONS } = await import("@crossfate/engines/internal/corrections");
+  const { readingFingerprintWith } = await import("../test-support/reading-accuracy.ts");
   const { calendarAuditSample } = await import("../test-support/reading-calendar.ts");
   const { typePagePath } = await import("../server/type-pages/type-page-content.ts");
 
@@ -217,15 +252,15 @@ async function measureImpact(baseDump: CalendarBaseDump): Promise<ReadingRegenIm
   for (const { id, input } of sample) {
     const old = dumped.get(id);
     if (old === undefined) throw new Error(`바꾸기 전 덤프에 표본이 없다: ${id}`);
-    const before = await readingFingerprintWith(input, NO_CORRECTIONS);
+    const before = await readingFingerprintWith(input, NO_CORRECTIONS, ZERO_DOMAIN_CUTS);
     if (!sameFingerprint(before, old.fingerprint)) {
       throw new BaseDumpMismatchError(`갈래를 모두 끈 계산이 바꾸기 전 덤프와 다르다: ${id}`);
     }
-    const after = await readingFingerprint(input);
+    const after = await readingFingerprintWith(input, ALL_CORRECTIONS, ZERO_DOMAIN_CUTS);
     // 부동소수 오차가 바뀐 결과로 세이지 않게 덤프와 같다고 확인한 `before` 로 견준다.
     count(total, before, after);
     for (const [branch, tally] of branches) {
-      count(tally, before, await readingFingerprintWith(input, new Set([branch])));
+      count(tally, before, await readingFingerprintWith(input, new Set([branch]), ZERO_DOMAIN_CUTS));
     }
 
     const [then, now] = [parse(before), parse(after)];
@@ -256,17 +291,61 @@ async function measureImpact(baseDump: CalendarBaseDump): Promise<ReadingRegenIm
   };
 }
 
-/** 생성 파일을 `outDir`(기본값은 저장소) 아래에 쓴다. 모두 만든 뒤에 쓰므로 도중에 실패하면 한 파일도 바뀌지 않는다. */
+/** 점검 표본 B 의 유형 키를 `cuts` 로 다시 세어 바꾸기 전 덤프와 견준다. 사이트맵과 유형 페이지 주소도 함께 본다. */
+async function measureTypeVariety(base: TypeVarietyBaseDump, cuts: DomainCuts): Promise<TypeVarietyImpact> {
+  const { effectiveTypeCount } = await import("@crossfate/axes");
+  const { auditTypeKeys } = await import("../test-support/type-variety.ts");
+  const { sitemapPaths, typePagePaths } = await import("../test-support/type-variety-base.ts");
+
+  const dumped = new Map(base.sampleB.map(({ id, typeKey }) => [id, typeKey]));
+  const pairs = auditTypeKeys(cuts).map(({ id, after }) => {
+    const before = dumped.get(id);
+    if (before === undefined) throw new Error(`바꾸기 전 유형 키 덤프에 표본이 없다: ${id}`);
+    return { before, after };
+  });
+  const ratioOf = (changed: (pair: (typeof pairs)[number]) => boolean) => pairs.filter(changed).length / pairs.length;
+  const letterAt = (typeKey: string, index: number) => typeKey.split("-")[index];
+  const same = (now: readonly string[], then: readonly string[]) => JSON.stringify(now) === JSON.stringify(then);
+  return {
+    sampleSize: pairs.length,
+    typeKeyChangedRatio: ratioOf(({ before, after }) => before !== after),
+    letterChangedRatio: Object.fromEntries(
+      TYPE_KEY_DOMAINS.map((domain, index) => [
+        domain,
+        ratioOf(({ before, after }) => letterAt(before, index) !== letterAt(after, index)),
+      ]),
+    ) as Record<DomainId, number>,
+    effectiveBefore: effectiveTypeCount(pairs.map(({ before }) => before)),
+    effectiveAfter: effectiveTypeCount(pairs.map(({ after }) => after)),
+    unreachableCells: UNREACHABLE_BIRTH_CELLS,
+    cuts,
+    sitemapPathsUnchanged: same(await sitemapPaths(), base.sitemapPaths),
+    typePagePathsUnchanged: same(await typePagePaths(), base.typePagePaths),
+  };
+}
+
+/**
+ * 생성 파일을 `outDir`(기본값은 저장소) 아래에 쓴다. 모두 만든 뒤에 쓰므로 도중에 실패하면 한 파일도 바뀌지 않는다.
+ * `typeVarietyBase` 를 주면 가르는 값을 옮긴 영향도 함께 잰다.
+ */
 export async function regenerateReadingData(options: {
   outDir?: string;
   baseDump: CalendarBaseDump;
-}): Promise<{ files: readonly { path: string; bytes: Uint8Array }[]; impact: ReadingRegenImpact }> {
+  typeVarietyBase?: TypeVarietyBaseDump;
+}): Promise<{
+  files: readonly { path: string; bytes: Uint8Array }[];
+  impact: ReadingRegenImpact;
+  typeVariety?: TypeVarietyImpact;
+}> {
   const { bandCutsWithGender: cuts, scale } = await calibrateTiming();
   if (scale === null) throw new TimingCalibrationError("시기 보정이 유형 32개를 모두 내는 척도를 찾지 못했다.");
+  const { domainCutsFromSampleA } = await import("../test-support/type-variety.ts");
+  const domainCuts = domainCutsFromSampleA();
 
   const texts: Record<string, string> = {
     [TIMING_CALIBRATION]: timingCalibrationSource(cuts, scale),
     [TIMING_SPEC_DOC]: rewriteTimingSpecDoc(readFileSync(join(REPO_ROOT, TIMING_SPEC_DOC), "utf8"), cuts, scale),
+    [TYPE_CUTS]: typeCutsSource(domainCuts),
     [SUBTYPE_TABLE]: await buildSubtypeTable(),
     [TYPE_PROFILES]: await buildTypeProfilesText(),
     [SELECTION_GOLDEN]: sortedJson({ baseCommit: READING_REGEN_GOLDEN_BASE, ...(await buildSelectionGolden()) }),
@@ -278,13 +357,15 @@ export async function regenerateReadingData(options: {
     return { path, bytes: Buffer.from(text, "utf8") };
   });
   const impact = await measureImpact(options.baseDump);
+  const { typeVarietyBase } = options;
+  const typeVariety = typeVarietyBase === undefined ? undefined : await measureTypeVariety(typeVarietyBase, domainCuts);
 
   for (const { path, bytes } of files) {
     const target = join(options.outDir ?? REPO_ROOT, path);
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, bytes);
   }
-  return { files, impact };
+  return { files, impact, ...(typeVariety === undefined ? {} : { typeVariety }) };
 }
 
 /** 표준 출력 한 줄. 비율은 소수 넷째 자리까지 적는다. */
@@ -302,6 +383,19 @@ export function formatBranchLine(impact: ReadingRegenImpact): string {
   const ordered = { all: total, thai_source, lunar_ut, clock_history, longitude, late_zi_rule };
   const parts = Object.entries(ordered).map(([id, branch]) => `${id}=${ratios(branch)}`);
   return `READING_REGEN_BRANCHES sample=${sampleSize} ${parts.join(" ")}`;
+}
+
+/** 가르는 값을 옮긴 영향 한 줄. 수는 소수 넷째 자리까지 적는다. */
+export function formatTypeVarietyImpactLine(impact: TypeVarietyImpact): string {
+  const letters = Object.entries(impact.letterChangedRatio).map(([domain, ratio]) => `${domain}:${ratio.toFixed(4)}`);
+  return [
+    `TYPE_VARIETY_IMPACT sample=${impact.sampleSize}`,
+    `typeKeyChanged=${impact.typeKeyChangedRatio.toFixed(4)}`,
+    `letterChanged=${letters.join(",")}`,
+    `effectiveBefore=${impact.effectiveBefore.toFixed(4)}`,
+    `effectiveAfter=${impact.effectiveAfter.toFixed(4)}`,
+    `unreachableCells=${impact.unreachableCells}`,
+  ].join(" ");
 }
 
 /** 저장소 파일의 바이트다. 없는 파일은 null 이다. */
@@ -322,7 +416,14 @@ function rerun(argv: readonly string[]): OpsResult {
 }
 
 export const main = async (argv: string[] = []): Promise<OpsResult> => {
-  let values: { check?: boolean; report?: string; "out-dir"?: string; base?: string };
+  let values: {
+    check?: boolean;
+    report?: string;
+    "out-dir"?: string;
+    base?: string;
+    "type-variety-report"?: string;
+    "type-variety-base"?: string;
+  };
   try {
     values = parseArgs({
       args: argv,
@@ -331,6 +432,8 @@ export const main = async (argv: string[] = []): Promise<OpsResult> => {
         report: { type: "string" },
         "out-dir": { type: "string" },
         base: { type: "string" },
+        "type-variety-report": { type: "string" },
+        "type-variety-base": { type: "string" },
       },
       strict: true,
     }).values;
@@ -338,6 +441,8 @@ export const main = async (argv: string[] = []): Promise<OpsResult> => {
     return { exitCode: 1, lines: [`인자를 읽을 수 없다: ${error instanceof Error ? error.message : String(error)}`, USAGE] };
   }
   const { check = false, report = DEFAULT_REPORT, "out-dir": outDirArg, base } = values;
+  const { "type-variety-report": varietyReport = DEFAULT_VARIETY_REPORT, "type-variety-base": varietyBase = DEFAULT_VARIETY_BASE } =
+    values;
   if (check && outDirArg !== undefined) return { exitCode: 1, lines: ["--check 와 --out-dir 은 함께 쓸 수 없다.", USAGE] };
 
   const checkDir = check ? mkdtempSync(join(tmpdir(), "reading-regen-")) : undefined;
@@ -347,7 +452,14 @@ export const main = async (argv: string[] = []): Promise<OpsResult> => {
       base === undefined ? await loadCalendarBaseDump() : (JSON.parse(readFileSync(base, "utf8")) as CalendarBaseDump);
     const outDir = checkDir ?? outDirArg;
     const committed = new Map(READING_REGEN_OUTPUTS.map((path) => [path, committedBytes(path)]));
-    const { files, impact } = await regenerateReadingData({ baseDump, ...(outDir === undefined ? {} : { outDir }) });
+    const typeVarietyBase = existsSync(varietyBase)
+      ? (JSON.parse(readFileSync(varietyBase, "utf8")) as TypeVarietyBaseDump)
+      : undefined;
+    const { files, impact, typeVariety } = await regenerateReadingData({
+      baseDump,
+      ...(outDir === undefined ? {} : { outDir }),
+      ...(typeVarietyBase === undefined ? {} : { typeVarietyBase }),
+    });
     const changed = files.filter(({ path, bytes }) => !committed.get(path)?.equals(bytes)).map(({ path }) => path);
     const upstreamChanged = changed.some((path) => UPSTREAM_OUTPUTS.includes(path));
     if (outDir === undefined && upstreamChanged) return rerun(argv);
@@ -355,8 +467,15 @@ export const main = async (argv: string[] = []): Promise<OpsResult> => {
     mkdirSync(dirname(report), { recursive: true });
     writeFileSync(report, sortedJson(impact));
     const lines = [formatImpactLine(impact), formatBranchLine(impact)];
+    if (typeVariety === undefined) {
+      lines.push(`경고: 바꾸기 전 유형 키 덤프가 없어 유형 영향 보고를 건너뛴다: ${varietyBase}`);
+    } else {
+      mkdirSync(dirname(varietyReport), { recursive: true });
+      writeFileSync(varietyReport, sortedJson(typeVariety));
+      lines.push(formatTypeVarietyImpactLine(typeVariety));
+    }
     if (upstreamChanged) {
-      lines.push("시기 보정이나 세부형 표가 저장소와 다르다. 나머지 파일은 저장소의 옛 상수로 셈했으니 인자 없이 다시 돌린다.");
+      lines.push("시기 보정이나 가르는 값이나 세부형 표가 저장소와 다르다. 나머지 파일은 저장소의 옛 상수로 셈했으니 인자 없이 다시 돌린다.");
     }
     if (check && changed.length > 0) {
       return { exitCode: 1, lines: [...lines, "저장소 파일과 다른 생성 파일", ...changed] };

@@ -116,6 +116,7 @@ export async function runCalibration(sample?: readonly { id: string; input: Birt
 
   const cuts = quantileCuts(withGender.map((person) => axes.timingScore(person.indicators)));
 
+  // 시기 보정은 영역 글자를 0 에서 가르던 규칙으로 고른다. 가르는 값은 이 보정 다음에 정하므로 여기서 쓰면 서로 물린다.
   const keysAt = (group: readonly PersonModel[], scale: number): TypeKey[] => {
     const params = { scale, cuts };
     return group.map((person) =>
@@ -125,6 +126,7 @@ export async function runCalibration(sample?: readonly { id: string; input: Birt
           if (verdict.axis.id === "E3") return axes.timingVerdict(verdict.axis, axes.judgeE3With(person.indicators, params).value);
           return verdict;
         }),
+        axes.ZERO_DOMAIN_CUTS,
       ),
     );
   };

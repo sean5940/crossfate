@@ -112,13 +112,14 @@ export function dumpSelection(
   });
 }
 
-/** t33~t45 는 합성 표본(`auditSample`)에서 골라 출생지 칸까지 그대로 옮긴다. */
+/** t33~t58 은 합성 표본(`auditSample`)에서 골라 출생지 칸까지 그대로 옮긴다. */
 const SEOUL = { lat: 37.5665, lon: 126.978, tzOffsetMinutes: 540 } as const;
 
 /**
- * 골든의 키라서 id 를 한 번 정하면 바꾸지 않는다. t01~t45 를 합치면 유형 32개를 모두 덮고 edge-* 는 경계 입력이다.
- * t01~t32 는 판정 규칙을 고치기 전에 유형마다 하나씩 고른 입력이다. 지금 규칙에서는 19개 유형만 덮어
- * 나머지 13개 유형의 입력을 t33~t45 로 더했다. 규칙이 또 바뀌어 빠진 유형이 생기면 같은 방법으로 뒤에 더한다.
+ * 골든의 키라서 id 를 한 번 정하면 바꾸지 않는다. t01~t58 을 합치면 유형 32개를 모두 덮고 edge-* 는 경계 입력이다.
+ * t01~t32 는 판정 규칙을 고치기 전에 유형마다 하나씩 고른 입력이다. 규칙이 바뀌어 빠진 유형이 생길 때마다
+ * 그 유형의 입력을 뒤에 더했다(출생 값 바로잡기 뒤 t33~t45, 유형을 가르는 값을 바꾼 뒤 t46~t58).
+ * 규칙이 또 바뀌어 빠진 유형이 생기면 같은 방법으로 뒤에 더한다.
  */
 export const SELECTION_FIXTURE_INPUTS: readonly { id: string; input: BirthFixtureInput }[] = [
   { id: "t01", input: { date: "1960-01-01", time: "03:20" } },
@@ -166,6 +167,19 @@ export const SELECTION_FIXTURE_INPUTS: readonly { id: string; input: BirthFixtur
   { id: "t43", input: { date: "1925-08-04", time: "19:13", gender: "female", ...SEOUL } },
   { id: "t44", input: { date: "1927-07-08", time: "22:46", gender: "male", ...SEOUL } },
   { id: "t45", input: { date: "1922-03-14", time: "00:12", gender: "male", ...SEOUL } },
+  { id: "t46", input: { date: "1921-09-28", gender: "female", ...SEOUL } },
+  { id: "t47", input: { date: "1920-08-22", gender: "female", ...SEOUL } },
+  { id: "t48", input: { date: "1934-10-04", time: "23:53", gender: "female", ...SEOUL } },
+  { id: "t49", input: { date: "1920-04-10", gender: "female", ...SEOUL } },
+  { id: "t50", input: { date: "1931-12-01", time: "22:10", gender: "male", ...SEOUL } },
+  { id: "t51", input: { date: "1943-04-14", time: "02:02", gender: "male", ...SEOUL } },
+  { id: "t52", input: { date: "1920-10-28", time: "15:57", gender: "female", ...SEOUL } },
+  { id: "t53", input: { date: "1920-11-30", time: "22:10", gender: "male", ...SEOUL } },
+  { id: "t54", input: { date: "1926-09-10", time: "07:49", gender: "female", ...SEOUL } },
+  { id: "t55", input: { date: "1925-04-25", time: "22:34", gender: "male", ...SEOUL } },
+  { id: "t56", input: { date: "1922-02-09", gender: "female", ...SEOUL } },
+  { id: "t57", input: { date: "1921-07-23", time: "23:41", gender: "female", ...SEOUL } },
+  { id: "t58", input: { date: "1928-09-15", gender: "female", ...SEOUL } },
   { id: "edge-2300", input: { date: "1990-05-15", time: "23:00", gender: "male" } },
   { id: "edge-2359", input: { date: "1990-05-15", time: "23:59", gender: "female" } },
   { id: "edge-0000", input: { date: "1990-05-16", time: "00:00" } },

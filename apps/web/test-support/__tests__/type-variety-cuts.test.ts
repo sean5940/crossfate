@@ -16,6 +16,7 @@ import {
   timingLetterDirection,
   typeKeyFromSubAxes,
   typeKeyOf,
+  ZERO_DOMAIN_CUTS,
   type AxisVerdict,
   type DomainCut,
   type DomainCuts,
@@ -43,11 +44,11 @@ function typeKeyBefore(verdicts: readonly AxisVerdict[]): string {
   ].join("-");
 }
 
-describe("유형 키가 그대로다", () => {
+describe("0 에서 가른 유형 키", () => {
   it("점검 표본 B 1,200건에서 바꾸기 전 규칙과 같은 키를 낸다", () => {
     const different = auditSample().flatMap(({ id, input }) => {
       const { verdicts } = crossRead(computeBirthReadings(input));
-      const [before, after] = [typeKeyBefore(verdicts), typeKeyOf(verdicts)];
+      const [before, after] = [typeKeyBefore(verdicts), typeKeyOf(verdicts, ZERO_DOMAIN_CUTS)];
       return before === after ? [] : [{ id, before, after }];
     });
     expect(auditSample()).toHaveLength(1200);

@@ -3515,44 +3515,44 @@
             {
               "slot": 0,
               "system": "domain",
-              "text": "Yours is the kind of luck that brings chances early.",
-              "verdict": "E_negative"
+              "text": "Yours is the kind of luck that blooms late and lasts.",
+              "verdict": "E_positive"
             },
             {
               "slot": 1,
               "system": "domain",
-              "text": "Your direction tends to be set in your twenties. You find your place sooner than your peers, then go through one big pause somewhere in the middle.",
-              "verdict": "E_negative"
+              "text": "Around thirty, you may feel behind your friends and get anxious. But get together after forty and you'll find you're on firmer ground than the friends who used to be ahead.",
+              "verdict": "E_positive"
             },
             {
               "slot": 0,
               "system": "axis",
-              "text": "Something you started young tends to stay with you for good.",
-              "verdict": "E2_positive"
-            },
-            {
-              "slot": 1,
-              "system": "axis",
-              "text": "You make a name for yourself in a role you took on early.",
-              "verdict": "E2_positive"
+              "text": "You tend to meet your moment neither too early nor too late.",
+              "verdict": "E2_neutral"
             },
             {
               "slot": 0,
               "system": "axis",
-              "text": "Once a job or a person settles in, you keep them close and deepen the bond.",
-              "verdict": "E3_negative"
-            },
-            {
-              "slot": 1,
-              "system": "axis",
-              "text": "Strengthening what you already have works out better than starting many things.",
-              "verdict": "E3_negative"
+              "text": "You keep your work at about the same size from year to year.",
+              "verdict": "E3_neutral"
             },
             {
               "slot": 2,
               "system": "domain",
-              "text": "While others are still job hunting, you're often already working.",
-              "verdict": "E_negative"
+              "text": "You find your footing a few years later than your peers.",
+              "verdict": "E_positive"
+            },
+            {
+              "slot": 3,
+              "system": "domain",
+              "text": "Veering off in a new direction out of early impatience is the costliest mistake you can make.",
+              "verdict": "E_positive"
+            },
+            {
+              "slot": 4,
+              "system": "domain",
+              "text": "A time comes when everything you've built up pays off all at once.",
+              "verdict": "E_positive"
             },
             {
               "slot": 0,
@@ -3807,8 +3807,8 @@
             "value": -0.21875
           }
         },
-        "typeKey": "발산-순환-속전-확장-조기",
-        "typeName": "Layered Dawn Swallow",
+        "typeKey": "축적-축적-만전-확장-만기",
+        "typeName": "Layered Mountain Shade Bear",
         "weekly": {
           "line": "연락이 뜸했다면 이번 주에 먼저 말을 걸어 보세요.",
           "week": "2026-11-16"
@@ -4003,44 +4003,44 @@
             {
               "slot": 0,
               "system": "domain",
-              "text": "스물다섯 즈음엔 이미 명함이 있는 편이에요.",
-              "verdict": "E_negative"
+              "text": "동창회에 가면 나만 늦은 것 같은 서른을 보내요.",
+              "verdict": "E_positive"
             },
             {
               "slot": 1,
               "system": "domain",
-              "text": "이십 대에 이미 방향이 잡혀요. 또래보다 빨리 자리를 잡고 중간에 한 번 크게 멈춰요.",
-              "verdict": "E_negative"
+              "text": "친구들 승진 소식을 들을 때마다 조급해져요. 그런데 마흔 넘어 모여 보면 그때 앞서가던 친구들보다 자리가 단단해져 있어요.",
+              "verdict": "E_positive"
             },
             {
               "slot": 0,
               "system": "axis",
-              "text": "어릴 때 시작한 일이 어른이 돼서도 이어져요.",
-              "verdict": "E2_positive"
-            },
-            {
-              "slot": 1,
-              "system": "axis",
-              "text": "일찍 맡은 역할에서 이름이 먼저 알려져요.",
-              "verdict": "E2_positive"
+              "text": "너무 이르지도 늦지도 않게 제때를 만나는 편이에요.",
+              "verdict": "E2_neutral"
             },
             {
               "slot": 0,
               "system": "axis",
-              "text": "한번 자리 잡은 일과 사람을 오래 곁에 두고 깊이 가꿔요.",
-              "verdict": "E3_negative"
-            },
-            {
-              "slot": 1,
-              "system": "axis",
-              "text": "이것저것 벌이기보다 가진 것을 단단히 하는 쪽이 결과가 좋아요.",
-              "verdict": "E3_negative"
+              "text": "맡은 일의 크기를 해마다 비슷하게 이어 가요.",
+              "verdict": "E3_neutral"
             },
             {
               "slot": 2,
               "system": "domain",
-              "text": "남들 취업 준비할 때 이미 일을 하고 있는 경우가 많아요.",
-              "verdict": "E_negative"
+              "text": "또래보다 자리 잡는 게 몇 년 늦어요.",
+              "verdict": "E_positive"
+            },
+            {
+              "slot": 3,
+              "system": "domain",
+              "text": "초반에 조급해서 방향을 확 틀면 그게 제일 큰 손해예요.",
+              "verdict": "E_positive"
+            },
+            {
+              "slot": 4,
+              "system": "domain",
+              "text": "몇 년 해 온 일이 한 해에 몰아서 인정받는 일이 생겨요.",
+              "verdict": "E_positive"
             },
             {
               "slot": 0,
@@ -4295,8 +4295,8 @@
             "value": -0.21875
           }
         },
-        "typeKey": "발산-순환-속전-확장-조기",
-        "typeName": "그때그때 다른 새벽의 제비",
+        "typeKey": "축적-축적-만전-확장-만기",
+        "typeName": "그때그때 다른 산그늘 곰",
         "weekly": {
           "line": "연락이 뜸했다면 이번 주에 먼저 말을 걸어 보세요.",
           "week": "2026-11-16"
@@ -5520,8 +5520,8 @@
             "value": 0.5
           }
         },
-        "typeKey": "축적-순환-만전-확장-만기",
-        "typeName": "Blended Cloudshadow Marten",
+        "typeKey": "축적-축적-만전-확장-만기",
+        "typeName": "Blended Mountain Shade Bear",
         "weekly": {
           "line": "기대하지 않았던 곳에서 좋은 소식을 같이 들어요.",
           "week": "2026-11-16"
@@ -5927,8 +5927,8 @@
             "value": 0.5
           }
         },
-        "typeKey": "축적-순환-만전-확장-만기",
-        "typeName": "종잡을 수 없는 구름 아래 담비",
+        "typeKey": "축적-축적-만전-확장-만기",
+        "typeName": "종잡을 수 없는 산그늘 곰",
         "weekly": {
           "line": "기대하지 않았던 곳에서 좋은 소식을 같이 들어요.",
           "week": "2026-11-16"
@@ -6935,44 +6935,44 @@
             {
               "slot": 0,
               "system": "domain",
-              "text": "Yours is the kind of luck that brings chances early.",
-              "verdict": "E_negative"
+              "text": "Yours is the kind of luck that blooms late and lasts.",
+              "verdict": "E_positive"
             },
             {
               "slot": 1,
               "system": "domain",
-              "text": "Your direction tends to be set in your twenties. You find your place sooner than your peers, then go through one big pause somewhere in the middle.",
-              "verdict": "E_negative"
+              "text": "Around thirty, you may feel behind your friends and get anxious. But get together after forty and you'll find you're on firmer ground than the friends who used to be ahead.",
+              "verdict": "E_positive"
             },
             {
               "slot": 0,
               "system": "axis",
-              "text": "Once a job or a person settles in, you keep them close and deepen the bond.",
-              "verdict": "E3_negative"
-            },
-            {
-              "slot": 1,
-              "system": "axis",
-              "text": "Strengthening what you already have works out better than starting many things.",
-              "verdict": "E3_negative"
+              "text": "You keep your work at about the same size from year to year.",
+              "verdict": "E3_neutral"
             },
             {
               "slot": 2,
               "system": "domain",
-              "text": "While others are still job hunting, you're often already working.",
-              "verdict": "E_negative"
+              "text": "You find your footing a few years later than your peers.",
+              "verdict": "E_positive"
             },
             {
               "slot": 3,
               "system": "domain",
-              "text": "What matters is how long you can carry the momentum you caught early.",
-              "verdict": "E_negative"
+              "text": "Veering off in a new direction out of early impatience is the costliest mistake you can make.",
+              "verdict": "E_positive"
             },
             {
               "slot": 4,
               "system": "domain",
-              "text": "If you treat that midway pause as failure, it costs you more.",
-              "verdict": "E_negative"
+              "text": "A time comes when everything you've built up pays off all at once.",
+              "verdict": "E_positive"
+            },
+            {
+              "slot": 5,
+              "system": "domain",
+              "text": "What you choose in your forties makes a big difference to the years after.",
+              "verdict": "E_positive"
             },
             {
               "slot": 0,
@@ -7122,8 +7122,8 @@
             "value": -0.125
           }
         },
-        "typeKey": "발산-순환-속전-확장-조기",
-        "typeName": "Dawn Swallow",
+        "typeKey": "발산-순환-속전-확장-만기",
+        "typeName": "Cloudstride Hawk",
         "weekly": {
           "line": "서로 아끼는 물건을 빌려주며 가까워져요.",
           "week": "2026-11-16"
@@ -7324,44 +7324,44 @@
             {
               "slot": 0,
               "system": "domain",
-              "text": "스물다섯 즈음엔 이미 명함이 있는 편이에요.",
-              "verdict": "E_negative"
+              "text": "동창회에 가면 나만 늦은 것 같은 서른을 보내요.",
+              "verdict": "E_positive"
             },
             {
               "slot": 1,
               "system": "domain",
-              "text": "이십 대에 이미 방향이 잡혀요. 또래보다 빨리 자리를 잡고 중간에 한 번 크게 멈춰요.",
-              "verdict": "E_negative"
+              "text": "친구들 승진 소식을 들을 때마다 조급해져요. 그런데 마흔 넘어 모여 보면 그때 앞서가던 친구들보다 자리가 단단해져 있어요.",
+              "verdict": "E_positive"
             },
             {
               "slot": 0,
               "system": "axis",
-              "text": "한번 자리 잡은 일과 사람을 오래 곁에 두고 깊이 가꿔요.",
-              "verdict": "E3_negative"
-            },
-            {
-              "slot": 1,
-              "system": "axis",
-              "text": "이것저것 벌이기보다 가진 것을 단단히 하는 쪽이 결과가 좋아요.",
-              "verdict": "E3_negative"
+              "text": "맡은 일의 크기를 해마다 비슷하게 이어 가요.",
+              "verdict": "E3_neutral"
             },
             {
               "slot": 2,
               "system": "domain",
-              "text": "남들 취업 준비할 때 이미 일을 하고 있는 경우가 많아요.",
-              "verdict": "E_negative"
+              "text": "또래보다 자리 잡는 게 몇 년 늦어요.",
+              "verdict": "E_positive"
             },
             {
               "slot": 3,
               "system": "domain",
-              "text": "일찍 시작한 일을 얼마나 오래 끌고 가느냐가 중요해요.",
-              "verdict": "E_negative"
+              "text": "초반에 조급해서 방향을 확 틀면 그게 제일 큰 손해예요.",
+              "verdict": "E_positive"
             },
             {
               "slot": 4,
               "system": "domain",
-              "text": "중간에 멈추는 시기를 실패로 여기면 손해가 커져요.",
-              "verdict": "E_negative"
+              "text": "몇 년 해 온 일이 한 해에 몰아서 인정받는 일이 생겨요.",
+              "verdict": "E_positive"
+            },
+            {
+              "slot": 5,
+              "system": "domain",
+              "text": "사십 대에 뭘 고르느냐에 따라 그 뒤가 크게 달라져요.",
+              "verdict": "E_positive"
             },
             {
               "slot": 0,
@@ -7511,8 +7511,8 @@
             "value": -0.125
           }
         },
-        "typeKey": "발산-순환-속전-확장-조기",
-        "typeName": "새벽의 제비",
+        "typeKey": "발산-순환-속전-확장-만기",
+        "typeName": "구름을 딛는 매",
         "weekly": {
           "line": "서로 아끼는 물건을 빌려주며 가까워져요.",
           "week": "2026-11-16"
@@ -8025,8 +8025,8 @@
             "value": -0.3125
           }
         },
-        "typeKey": "발산-축적-속전-심화-조기",
-        "typeName": "Double First Spring Tiger",
+        "typeKey": "발산-축적-만전-심화-조기",
+        "typeName": "Double Golden Stone Bee",
         "weekly": {
           "line": "서로 아끼는 물건을 빌려주며 가까워져요.",
           "week": "2026-11-16"
@@ -8537,8 +8537,8 @@
             "value": -0.3125
           }
         },
-        "typeKey": "발산-축적-속전-심화-조기",
-        "typeName": "알쏭달쏭한 첫 봄의 범",
+        "typeKey": "발산-축적-만전-심화-조기",
+        "typeName": "알쏭달쏭한 돌 위의 황금 벌",
         "weekly": {
           "line": "서로 아끼는 물건을 빌려주며 가까워져요.",
           "week": "2026-11-16"

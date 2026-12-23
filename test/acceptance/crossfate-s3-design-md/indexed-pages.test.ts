@@ -1,5 +1,8 @@
 // @vitest-environment node
-/** 검색에 올라간 화면의 주소와 글이 디자인을 바꾼 뒤에도 그대로인지 배포 전 빌드와 견준다. */
+/**
+ * 검색에 올라간 화면의 주소와 글이 디자인을 바꾼 뒤에도 그대로인지 배포 전 빌드와 견준다.
+ * 한국어 유형 페이지 32장은 title 과 본문을 견주지 않는다. 주소·응답·h1 은 견주고 title 이 비지 않았는지와 본문이 100자 이상인지 본다.
+ */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { extractIndexedText } from "./helpers";
@@ -30,7 +33,7 @@ function firstDifference(a: string, b: string): string {
 }
 
 describe("검색에 올라간 화면", () => {
-  it("TC-crossfate-s3-design-md-008 유형·체계·해설 글의 주소와 글이 배포 전과 같다", async () => {
+  it("TC-crossfate-s3-design-md-008 유형·체계·해설 글의 주소와 글이 배포 전과 같고 한국어 유형 페이지는 주소와 h1 이 같다", async () => {
     const sample = extractIndexedText(
       `<title>제목</title><body><nav data-language-links>English</nav><div data-frame-chrome>틀 이름</div>` +
         `<main><p class="font-display text-xs">교차운세</p><h1>머리</h1><p>본문</p></main><footer>바닥</footer></body>`,
@@ -58,11 +61,13 @@ describe("검색에 올라간 화면", () => {
       const [was, is] = [extractIndexedText(old.html), extractIndexedText(current.html)];
       if (was.body.length < 100) problems.push(`${path}: 배포 전 본문이 너무 짧다(${was.body.length}자)`);
       if (is.h1.length !== 1) problems.push(`${path}: h1 이 ${is.h1.length}개다`);
-      for (const [name, a, b] of [
-        ["title", was.title, is.title],
-        ["h1", was.h1.join("|"), is.h1.join("|")],
-        ["body", was.body, is.body],
-      ] as const) {
+      if (is.body.length < 100) problems.push(`${path}: 지금 본문이 너무 짧다(${is.body.length}자)`);
+      if (is.title.trim() === "") problems.push(`${path}: 지금 title 이 비었다`);
+      // 한국어 유형 페이지의 title 과 본문은 유형마다 자주 나오는 일간·별자리를 자료에서 뽑아 만든다. 유형을 가르는 값이 바뀌면 글도 바뀌어야 맞다.
+      const fromTypeData = typesKo.includes(path);
+      const same: (readonly [string, string, string])[] = [["h1", was.h1.join("|"), is.h1.join("|")]];
+      if (!fromTypeData) same.push(["title", was.title, is.title], ["body", was.body, is.body]);
+      for (const [name, a, b] of same) {
         const difference = firstDifference(a, b);
         if (difference !== "") problems.push(`${path} ${name}: ${difference}`);
       }
