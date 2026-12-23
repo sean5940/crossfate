@@ -1,0 +1,71 @@
+/** 홈·유형 페이지와 검색에 잡히는 주소(TC-008). */
+
+import type { ReactElement } from "react";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+import { CELL_COUNT, loadEngines, loadNarrate, loadReadingAccuracy, loadTypeVariety, loadTypeVarietyBase } from "./support/variety";
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/node_modules/server-only/index.js", () => ({}));
+vi.mock("@/lib/db", async () => (await import("@/test-support/epic-20261104/fixtures")).fixtureDbModule);
+vi.mock("@/node_modules/next/headers.js", async () => (await import("@/test-support/epic-20261104/fixtures")).fixtureHeadersModule);
+vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...(await import("../../../integration_test/acceptance/open-to-unlock/support/page-env")).navigationHooks,
+}));
+vi.mock(
+  "@/node_modules/next/cache.js",
+  async () => (await import("../../../integration_test/acceptance/open-to-unlock/support/page-env")).nextCacheModule,
+);
+// 홈은 요청을 기다리는 `connection()` 을 부른다. 시험에는 요청이 없어 바로 끝나게 한다.
+vi.mock("@/node_modules/next/server.js", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  connection: async () => undefined,
+}));
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 60_000 });
+
+let restoreNetwork: () => void = () => undefined;
+
+beforeAll(async () => {
+  restoreNetwork = (await loadReadingAccuracy()).blockNetwork();
+});
+
+afterAll(() => restoreNetwork());
+
+async function htmlOf(page: ReactElement): Promise<string> {
+  const { withI18nProvider } = await import("@/components/open-step/refund-policy-page");
+  const { ReactDOMServer } = await import("../../../integration_test/acceptance/open-to-unlock/support/web-modules");
+  const stream = await ReactDOMServer.renderToReadableStream(await withI18nProvider("ko", page));
+  await stream.allReady;
+  return new Response(stream).text();
+}
+
+describe("검색에 잡히는 화면", () => {
+  it("TC-type-variety-008 배포 첫 화면에 서비스 이름이, 유형 페이지에 유형 이름이 보이고 사이트맵·유형 페이지 주소 목록이 바꾸기 전과 같다", async () => {
+    const { default: Home } = await import("@/app/[locale]/page");
+    const { default: TypePage } = await import("@/app/[locale]/type/[slug]/page");
+    const home = await htmlOf(await Home({ params: Promise.resolve({ locale: "ko" }) }));
+    expect(home, "홈 HTML").toContain("교차운세");
+    const typePage = await htmlOf(await TypePage({ params: Promise.resolve({ locale: "ko", slug: "구름을-딛는-매" }) }));
+    expect(typePage, "유형 페이지 HTML").toContain("구름을 딛는 매");
+
+    const dump = await (await loadTypeVariety()).loadTypeVarietyBaseDump();
+    const base = await loadTypeVarietyBase();
+    const [sitemap, typePages] = [await base.sitemapPaths(), await base.typePagePaths()];
+    expect([...sitemap].sort(), "사이트맵 주소").toEqual([...dump.sitemapPaths].sort());
+    expect([...typePages].sort(), "유형 페이지 주소").toEqual([...dump.typePagePaths].sort());
+    expect(new Set(typePages).size, "유형 페이지 주소 수").toBe(32);
+
+    const { allBirthCells } = await loadEngines();
+    const { birthCellText } = await loadNarrate();
+    const names = allBirthCells()
+      .map((cell) => birthCellText(cell).name.replaceAll(" ", "-"))
+      .filter((name) => name !== "");
+    const exposed = [...sitemap, ...typePages].filter((address) => {
+      const readable = decodeURIComponent(address);
+      const hasCellNumber = readable.split(/[/\-_=?]/).some((part) => /^\d+$/.test(part) && Number(part) < CELL_COUNT);
+      return hasCellNumber || names.some((name) => readable.includes(name));
+    });
+    expect(exposed, "칸 이름이나 번호를 담은 주소").toEqual([]);
+  });
+});
