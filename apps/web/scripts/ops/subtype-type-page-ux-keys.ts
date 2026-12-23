@@ -8,9 +8,14 @@ import { Writable } from "node:stream";
 
 import type { RegressionRenderer } from "../../test-support/subtype-regression.ts";
 
-/** HTML 에서 `data-ux-key` 속성 값을 나온 순서대로 낸다. 같은 값이 여러 번 나오면 그대로 여러 번 낸다. */
+/** 모든 화면이 함께 쓰는 공통 틀(`ScreenFrame`)의 Key 접두다. 유형 페이지 본문이 아니라 기준에 담지 않는다. */
+const FRAME_KEY_PREFIX = "ux.crossfate_s3_design_md.frame.";
+
+/** 유형 페이지 본문의 `data-ux-key` 값을 나온 순서대로 낸다. 공통 틀의 Key 는 빼고 같은 값은 나온 만큼 낸다. */
 export function uxKeysOfHtml(html: string): string[] {
-  return [...html.matchAll(/\sdata-ux-key="([^"]*)"/g)].map((match) => match[1]!);
+  return [...html.matchAll(/\sdata-ux-key="([^"]*)"/g)]
+    .map((match) => match[1]!)
+    .filter((key) => !key.startsWith(FRAME_KEY_PREFIX));
 }
 
 /** 렌더 HTML 을 끝까지 모아 문자열로 낸다. `subtype-plain-renderer.ts` 의 같은 이름 함수와 같은 경로다. */

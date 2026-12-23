@@ -12,7 +12,15 @@ describe("uxKeysOfHtml", () => {
     expect(uxKeysOfHtml(html)).toEqual(["ux.page.content", "ux.page.a", "ux.page.a", "ux.page.cta"]);
   });
 
-  it("Key 가 없는 HTML 은 빈 목록이다", () => {
+  it("모든 화면이 함께 쓰는 공통 틀의 Key 는 빼고 유형 페이지 본문 Key 만 낸다", () => {
+    const html =
+      '<nav><span data-ux-key="ux.crossfate_s3_design_md.frame.lang_current">한국어</span></nav>' +
+      '<main data-ux-key="ux.page.content"><p data-ux-key="ux.crossfate_s3_design_md.framed">본문</p></main>';
+
+    expect(uxKeysOfHtml(html)).toEqual(["ux.page.content", "ux.crossfate_s3_design_md.framed"]);
+  });
+
+  it("Key 가 없는 HTML 은빈 목록이다", () => {
     expect(uxKeysOfHtml('<main class="x"><p>본문 data-ux-key 라는 글자</p></main>')).toEqual([]);
   });
 
