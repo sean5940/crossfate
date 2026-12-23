@@ -36,7 +36,9 @@ import {
   withReactionPrivacyRevision,
 } from "@/components/reactions/privacy-placement";
 import { ReactionPrivacyItem } from "@/components/reactions/ReactionPrivacyItem";
-import { card } from "@/components/ui";
+import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { PageFrame } from "@/components/ui/PageFrame";
+import { Patch, PatchGrid, patchClass } from "@/components/ui/Patch";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
@@ -141,25 +143,17 @@ export default async function LegalPage({ params }: Params) {
   const business = businessFooterFields(common ? BUSINESS_EN : BUSINESS).filter((field) => field.key !== "email");
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
-      <Link
-        href={localePath(locale, "/")}
-        className="font-display text-xs text-[var(--color-gold-soft)]"
-      >
-        {ui.meta.brand}
-      </Link>
+    <PageFrame locale={locale} pathname={`/legal/${doc.slug}`}>
+      <div className="max-w-2xl pt-4">
+      {notice && <NoticeBanner notice={notice} />}
 
-      {notice && (
-        <div className="mt-6">
-          <NoticeBanner notice={notice} />
-        </div>
-      )}
-
-      <h1 className="mt-4 font-display text-3xl font-bold">{doc.title}</h1>
-      <p className="mt-2 text-[12px] text-[var(--color-muted)]">
+      <PatchGrid columns={1}>
+      <Patch tone="kr-saemosi">
+      <h1 className={KR_HEADLINE}>{doc.title}</h1>
+      <p className={`mt-2 ${KR_CAPTION} text-(--kr-text-muted)`}>
         {fmt(t.updatedAt, { date: doc.updatedAt })}
       </p>
-      <p className="mt-5 text-[15px] leading-relaxed">{doc.intro}</p>
+      <p className={`mt-4 ${KR_BODY}`}>{doc.intro}</p>
       {doc.changeSummary && (locale === "ko" || locale === "en") && (
         <LegalChangeSummary locale={locale} slug={doc.slug} summary={doc.changeSummary} />
       )}
@@ -169,7 +163,7 @@ export default async function LegalPage({ params }: Params) {
           <Fragment key={s.heading}>
             {i === reactionAt && reactionItem}
             <section>
-              <h2 className="font-display text-xl font-bold text-[var(--color-gold-soft)]">
+              <h2 className={KR_BRAND}>
                 {clauseNumber(i)}. {s.heading}
               </h2>
               <div className="mt-3 space-y-2.5">
@@ -179,7 +173,7 @@ export default async function LegalPage({ params }: Params) {
                     <p
                       key={p}
                       data-ux-key={paragraphUxKey(p)}
-                      className="text-[14px] leading-relaxed text-[var(--color-text)]/85"
+                      className={KR_BODY}
                     >
                       {clauseMessages && split ? (
                         <>
@@ -220,6 +214,7 @@ export default async function LegalPage({ params }: Params) {
           />
         )}
       </Body>
+      </Patch>
 
       {upcoming && doc.upcomingLabel && (
         <div id={UPCOMING_VERSION_ANCHOR}>
@@ -236,17 +231,17 @@ export default async function LegalPage({ params }: Params) {
       )}
 
       {/* 사업자 정보가 아직 없다는 것을 숨기지 않는다. */}
-      <section className={`mt-12 ${card} p-5`}>
-        <h2 className="font-display text-[15px] font-bold">{t.businessTitle}</h2>
+      <section data-ui="patch" className={patchClass("kr-yeonchija")}>
+        <h2 className={KR_LABEL}>{t.businessTitle}</h2>
         {businessReady() ? (
           <>
             <dl className="mt-3 space-y-1.5 text-[13px]">
               {business.map((field) => (
                 <div key={field.key} className="flex gap-3">
-                  <dt className="w-20 shrink-0 text-[var(--color-muted)]">
+                  <dt className="w-20 shrink-0 text-(--kr-text-muted)">
                     {t[field.key as keyof typeof t]}
                   </dt>
-                  <dd>{field.value}</dd>
+                  <dd className="min-w-0 wrap-break-word">{field.value}</dd>
                 </div>
               ))}
             </dl>
@@ -256,7 +251,7 @@ export default async function LegalPage({ params }: Params) {
                   href={ftcBusinessLookupUrl(BUSINESS.registrationNumber)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[var(--color-gold)] underline underline-offset-4"
+                  className="underline underline-offset-4"
                 >
                   {t.ftcLookup}
                 </a>
@@ -264,32 +259,32 @@ export default async function LegalPage({ params }: Params) {
             )}
           </>
         ) : (
-          <p className="mt-3 text-[13px] leading-relaxed text-[var(--color-muted)]">
-            {t.businessPending}
-          </p>
+          <p className={`mt-3 ${KR_CAPTION} text-(--kr-text-muted)`}>{t.businessPending}</p>
         )}
         {/* 사업자 등록 전에도 문의 창구는 늘 보인다. 처리방침 필수 항목이다. */}
         <p className="mt-3 text-[13px]">
-          <span className="text-[var(--color-muted)]">{t.email}</span>{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="text-[var(--color-gold)] underline underline-offset-4">
+          <span className="text-(--kr-text-muted)">{t.email}</span>{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="wrap-break-word underline underline-offset-4">
             {CONTACT_EMAIL}
           </a>
         </p>
       </section>
+      </PatchGrid>
 
-      <nav className="mt-10 flex flex-wrap gap-x-4 gap-y-2 text-[13px]">
+      <nav className="mt-6 flex flex-wrap gap-x-4 text-[15px]">
         {legalDocs(locale, country)
           .filter((d) => d.slug !== slug)
           .map((d) => (
             <Link
               key={d.slug}
               href={localePath(locale, `/legal/${d.slug}`)}
-              className="text-[var(--color-gold)] underline underline-offset-4"
+              className="inline-flex min-h-12 items-center underline underline-offset-4"
             >
               {d.title}
             </Link>
           ))}
       </nav>
-    </main>
+      </div>
+    </PageFrame>
   );
 }

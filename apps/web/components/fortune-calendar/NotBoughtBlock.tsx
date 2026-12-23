@@ -4,9 +4,9 @@
  * 제목(`deep_title`)은 부모 `PeriodDeepArea` 가 그린다. 담긴 것 목록은 누를 수 없고 구매 링크만 누를 수 있다.
  */
 
+import { KR_BODY, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
 import { isFreeOpen } from "@/server/paid-sale/free-open";
 
-import { card } from "../ui";
 import type { NotBoughtMessages } from "./messages";
 import { fcKeyAttr } from "./ux-key";
 
@@ -21,23 +21,21 @@ export function NotBoughtBlock({ screen, messages, buyHref }: NotBoughtBlockProp
   if (isFreeOpen()) return null;
   return (
     <>
-      <p className="mt-3 text-[15px] leading-relaxed break-keep" {...fcKeyAttr(screen, "deep_intro")}>
+      <p className={`${KR_BODY} mt-3 break-keep`} {...fcKeyAttr(screen, "deep_intro")}>
         {messages.intro}
       </p>
-      <ul className="mt-4 list-disc space-y-2" {...fcKeyAttr(screen, "contents")}>
+      <ul className={`${KR_BODY} mt-4 list-disc space-y-1 pl-5`} {...fcKeyAttr(screen, "contents")}>
         {messages.contents.map((item) => (
-          <li
-            key={item}
-            className={`ml-5 ${card} px-4 py-3 text-[15px] break-keep`}
-            {...fcKeyAttr(screen, "contents_item")}
-          >
+          <li key={item} className="break-keep" {...fcKeyAttr(screen, "contents_item")}>
             {item}
           </li>
         ))}
       </ul>
+      {/* 화면의 주 행동은 따로 있어 구매 링크는 테두리 버튼으로 둔다. */}
       <a
         href={buyHref}
-        className="mt-6 flex h-14 w-full items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-bold text-[var(--color-ink)]"
+        data-ui="button-secondary"
+        className={`mt-6 ${KR_SECONDARY_BUTTON}`}
         {...fcKeyAttr(screen, "buy_button")}
       >
         {messages.buyButton}

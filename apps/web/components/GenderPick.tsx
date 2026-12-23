@@ -1,25 +1,25 @@
 "use client";
 
-import { useActionState, useRef } from "react";
+import { useActionState } from "react";
 
 import type { Product } from "@crossfate/narrate";
 
 import { pickGender, type FormState } from "@/app/actions";
 import { useI18n } from "@/i18n/client";
-import { fmt } from "@/i18n/format";
 import type { UiMessages } from "@/i18n/messages";
 
+import { AREA_SPLIT_CLASS } from "./fortune-calendar/area-style";
 import { GENDER_PICK_ANCHOR } from "./gender-pick-anchor";
 import { LoadingScreen } from "./LoadingScreen";
-import { PRODUCT_SECTION_CLASS } from "./premium/productSection";
-import { StickyBuyBar } from "./StickyBuyBar";
-import { buttonPrimary } from "./ui";
+import { KR_BODY, KR_BRAND, KR_CAPTION, KR_SECONDARY_BUTTON } from "./newyear/kr-ui";
+import { CHECKOUT_ERROR_CLASS } from "./open-step/notice-style";
+import { patchClass } from "./ui/Patch";
 
 interface Props {
   readingId: string;
   product: Product;
   t: UiMessages["genderPick"];
-  /** 무료 열기(ADR-0069 2.8)면 금액 줄과 붙박이 구매 막대를 그리지 않는다. */
+  /** 무료 열기(ADR-0069 2.8)면 상품 소개와 금액 줄을 그리지 않는다. */
   free?: boolean;
 }
 
@@ -32,92 +32,70 @@ interface Props {
 export function GenderPick({ readingId, product, t, free = false }: Props) {
   const { locale, t: messages } = useI18n();
   const [state, formAction, pending] = useActionState<FormState, FormData>(pickGender, {});
-  const sectionRef = useRef<HTMLElement>(null);
-  // Paywall 과 같은 가격 표기다. 서버와 브라우저가 같은 모양을 내도록 로캘을 고정한다.
-  const thousands = locale === "id" || locale === "vi" ? "de-DE" : "en-US";
 
   return (
-    <>
-      <section ref={sectionRef} id={GENDER_PICK_ANCHOR} tabIndex={-1} data-gender-pick className={PRODUCT_SECTION_CLASS}>
-        {/* 무료 열기에서는 상품 소개(무엇을 받는지)를 빼고 성별 고르기만 둔다. 위 리포트가 이미 그 내용을 펼친다. */}
-        {!free && <div className="p-6">
-          <p className="font-display text-xs font-bold tracking-[0.08em] text-[var(--color-gold)]">
-            {product.eyebrow}
-          </p>
-          <h2 className="mt-2 font-display text-3xl font-bold leading-snug break-keep text-[var(--color-gold-soft)]">
-            {product.name}
-          </h2>
-          <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-muted)]">
-            {product.tagline}
-          </p>
-
-          <ul className="mt-5 space-y-2">
+    <section
+      id={GENDER_PICK_ANCHOR}
+      tabIndex={-1}
+      data-gender-pick
+      data-ui="patch"
+      className={`${patchClass("kr-saemosi")} scroll-mt-4`}
+    >
+      {/* 무료 열기에서는 상품 소개(무엇을 받는지)를 빼고 성별 고르기만 둔다. 위 리포트가 이미 그 내용을 펼친다. */}
+      {!free && (
+        <>
+          <p className={`${KR_CAPTION} text-(--kr-text-muted)`}>{product.eyebrow}</p>
+          <h2 className={`${KR_BRAND} mt-1 break-keep`}>{product.name}</h2>
+          <p className={`${KR_BODY} mt-2`}>{product.tagline}</p>
+          <ul className={`${KR_BODY} mt-4 list-disc space-y-1 pl-5`}>
             {product.includes.map((item) => (
-              <li key={item} className="flex gap-2.5 text-[14px] leading-relaxed">
-                <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-[var(--color-gold)]" />
-                <span>{item}</span>
-              </li>
+              <li key={item}>{item}</li>
             ))}
           </ul>
-        </div>}
-
-        <form action={formAction} className={`${free ? "" : "border-t border-[var(--color-line)] "}px-6 py-5`}>
-          {/* 새 결과를 만드는 동안 눌렸는지 알 수 있게 계산 중 화면으로 가린다. */}
-          {pending && <LoadingScreen variant="reading" />}
-
-          <input type="hidden" name="readingId" value={readingId} />
-          <input type="hidden" name="locale" value={locale} />
-
-          {!free && (
-            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-              <span className="text-[13px] whitespace-nowrap text-[var(--color-muted)]">
-                {messages.paywall.amount}
-              </span>
-              <span className="font-display text-2xl font-bold break-keep text-[var(--color-gold)] sm:text-right">
-                {product.priceLabel}
-              </span>
-            </div>
-          )}
-
-          <h3 className={`${free ? "" : "mt-5 "}font-display text-xl font-bold break-keep text-[var(--color-gold-soft)]`}>
-            {t.title}
-          </h3>
-          <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">{t.lead}</p>
-
-          {state.error && (
-            <p
-              role="alert"
-              className="mt-4 rounded-xl border-2 border-[var(--color-split)]/70 bg-[var(--color-split)]/15 px-4 py-3.5 text-[14px] leading-relaxed font-semibold text-[var(--color-split)]"
-            >
-              {state.error}
-            </p>
-          )}
-
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            {(["male", "female"] as const).map((gender) => (
-              <button
-                key={gender}
-                type="submit"
-                name="gender"
-                value={gender}
-                disabled={pending}
-                className={buttonPrimary}
-              >
-                {messages.birthForm[gender]}
-              </button>
-            ))}
-          </div>
-
-          <p className="mt-3 text-[12px] leading-relaxed text-[var(--color-muted)]">{t.note}</p>
-        </form>
-      </section>
-      {!free && (
-        <StickyBuyBar
-          targetRef={sectionRef}
-          name={product.name}
-          price={fmt(messages.paywall.stickyPrice, { price: product.price.toLocaleString(thousands) })}
-        />
+        </>
       )}
-    </>
+
+      <form action={formAction} className={free ? undefined : AREA_SPLIT_CLASS}>
+        {/* 새 결과를 만드는 동안 눌렸는지 알 수 있게 계산 중 화면으로 가린다. */}
+        {pending && <LoadingScreen variant="reading" />}
+
+        <input type="hidden" name="readingId" value={readingId} />
+        <input type="hidden" name="locale" value={locale} />
+
+        {!free && (
+          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <span className={`${KR_CAPTION} text-(--kr-text-muted)`}>{messages.paywall.amount}</span>
+            <span className={`${KR_BRAND} break-keep`}>{product.priceLabel}</span>
+          </div>
+        )}
+
+        <h3 className={`${KR_BRAND} break-keep`}>{t.title}</h3>
+        <p className={`${KR_BODY} mt-2`}>{t.lead}</p>
+
+        {state.error && (
+          <p role="alert" className={CHECKOUT_ERROR_CLASS}>
+            {state.error}
+          </p>
+        )}
+
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          {(["male", "female"] as const).map((gender) => (
+            <button
+              key={gender}
+              type="submit"
+              name="gender"
+              value={gender}
+              disabled={pending}
+              data-ui="button-secondary"
+              className={`${KR_SECONDARY_BUTTON} disabled:opacity-60`}
+            >
+              {messages.birthForm[gender]}
+            </button>
+          ))}
+        </div>
+
+        <p className={`${KR_CAPTION} mt-3 text-(--kr-text-muted)`}>{t.note}</p>
+      </form>
+    </section>
   );
 }

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 
 import { useI18n } from "@/i18n/client";
 
+import { KR_BRAND, KR_CAPTION } from "./newyear/kr-ui";
+
 /**
  * 계산하거나 불러오는 동안 보여주는 화면.
  *
@@ -14,7 +16,7 @@ import { useI18n } from "@/i18n/client";
  * 쓰는 곳
  * - 생년월일·궁합 폼을 보낸 순간(BirthForm)
  * - 결과·궁합·초대 페이지를 곧바로 열 때(loading.tsx)
- * - 유료 궁합·리포트를 여는 순간(Paywall)
+ * - 유료 궁합·리포트를 여는 순간(CheckoutForm)
  *
  * 단계는 정해진 간격으로 넘어가고 마지막 단계에서 멈춘다. 되돌아가 다시
  * 돌면 실제 진행과 어긋나 보이기 때문이다. 불러오기만 하는 곳은 한 줄만
@@ -120,17 +122,16 @@ export function LoadingScreen({
       aria-live="polite"
       aria-busy="true"
       data-ux-key={uxKey}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[var(--color-ink)]/95 px-6 backdrop-blur-sm"
+      // 조각 안에서 그려도 이웃 조각과 내비를 덮게 `Patch` 가 이 표지를 보고 조각을 올린다.
+      data-loading-cover=""
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-(--kr-bg) px-6 text-(--kr-text)"
     >
       <LoadingOrbit />
 
-      <p
-        key={step}
-        className="loading-fade mt-8 text-center font-display text-lg text-[var(--color-gold-soft)]"
-      >
+      <p key={step} className={`loading-fade mt-8 text-center ${KR_BRAND}`}>
         {steps[step]}
       </p>
-      <p className="mt-2 text-[13px] text-[var(--color-muted)]">
+      <p className={`mt-2 text-center ${KR_CAPTION} text-(--kr-text-muted)`}>
         {t.loading.hint[variant]}
       </p>
 
@@ -141,10 +142,10 @@ export function LoadingScreen({
               key={i}
               className={`h-1.5 rounded-full transition-all duration-300 ${
                 i === step
-                  ? "w-5 bg-[var(--color-gold)]"
+                  ? "w-5 bg-(--kr-text)"
                   : i < step
-                    ? "w-1.5 bg-[var(--color-gold)]/50"
-                    : "w-1.5 bg-[var(--color-line)]"
+                    ? "w-1.5 bg-(--kr-text-muted)"
+                    : "w-1.5 bg-(--kr-seam-line)"
               }`}
             />
           ))}

@@ -8,7 +8,6 @@ import { ScreenNav } from "@/components/ui/ScreenNav";
 import type { AppLocale } from "@/i18n/config";
 import type { OperatorLocale } from "@/i18n/locale-route";
 
-const SCREEN_KEYS = "ux.crossfate_s3_design_md";
 const SERVICE_NAME_UX_KEY = "ux.home_first_screen_ac.01.service_name";
 
 /** 라우터는 `/ko/...` 를, 공개 주소는 접두 없는 경로를 준다. 둘 다 접두를 떼어 같은 경로로 본다. */
@@ -18,12 +17,17 @@ function screenPath(pathname: string): string {
   return `/${segments.join("/")}`;
 }
 
+/** 결과 화면은 머리줄의 `title` 이 서비스 이름 줄이라 서랍에 이름을 또 두지 않는다(ADR-0054 2.3). 결제 화면은 아니다. */
+function isResultPath(path: string): boolean {
+  return /^\/result\/[^/]+$/.test(path);
+}
+
 /** 언어 줄의 Key 앞부분이다. 화면 명세가 번호를 준 화면만 그 번호를 쓴다. */
 function languageKeyPrefix(path: string): string {
-  if (path === "/") return `${SCREEN_KEYS}.01`;
-  if (path === "/omikuji") return `${SCREEN_KEYS}.02`;
-  if (path.startsWith("/omikuji/result/")) return `${SCREEN_KEYS}.03`;
-  return `${SCREEN_KEYS}.frame`;
+  if (path === "/") return "ux.crossfate_s3_design_md.01";
+  if (path === "/omikuji") return "ux.crossfate_s3_design_md.02";
+  if (path.startsWith("/omikuji/result/")) return "ux.crossfate_s3_design_md.03";
+  return "ux.crossfate_s3_design_md.frame";
 }
 
 /**
@@ -93,7 +97,7 @@ export function ScreenFrame({
           {children}
         </main>
       </div>
-      <ScreenNav locale={locale} path={path} />
+      <ScreenNav locale={locale} path={path} showBrand={!isResultPath(path)} />
     </div>
   );
 }

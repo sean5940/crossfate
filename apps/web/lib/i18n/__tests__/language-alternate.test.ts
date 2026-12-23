@@ -72,6 +72,21 @@ describe("languageAlternateHref", () => {
     expect(languageAlternateHref("/type/nope", "ko", "en")).toBe("/en");
   });
 
+  it("언어·색인 스위치가 꺼진 프로세스에서도 같은 짝을 낸다", () => {
+    const pairs = listPublicPages().filter((page) => page.paths.has("ko") && page.paths.has("en"));
+    for (const kind of ["system", "compare", "type", "guide_index", "guide"]) {
+      expect(pairs.some((page) => page.kind === kind), kind).toBe(true);
+    }
+    for (const name of ["ENABLED_LOCALES", "GLOBAL_LAUNCH", "SEO_GEO_AEO_INDEXING"]) vi.stubEnv(name, "");
+    for (const { paths } of pairs) {
+      const ko = paths.get("ko") ?? "";
+      const en = paths.get("en") ?? "";
+      expect(languageAlternateHref(ko, "ko", "en"), ko).toBe(en);
+      expect(languageAlternateHref(en, "en", "ko"), en).toBe(ko);
+    }
+    expect(languageAlternateHref("/guides/nope", "ko", "en")).toBe("/en");
+  });
+
   it("영어 첫 화면에서 한국어로 돌아온다", () => {
     for (const path of ["/", "", "/en"]) expect(languageAlternateHref(path, "en", "ko"), path).toBe("/");
     expect(languageAlternateHref("/ko", "ko", "en")).toBe("/en");

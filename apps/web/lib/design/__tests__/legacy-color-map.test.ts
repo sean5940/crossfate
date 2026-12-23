@@ -5,7 +5,7 @@ import { contrastRatio, KR_TOKENS, type KrTheme } from "@/lib/design/kr-tokens";
 import { GLOBALS_CSS, mixHex, resolveColor } from "@/test-support/legacy-colors";
 
 const THEMES: readonly KrTheme[] = ["light", "dark"];
-const NAMES = ["ink", "ink-soft", "card", "line", "border", "gold", "gold-soft", "text", "muted", "lilac", "peach", "split", "consensus", "majority"];
+const NAMES = ["ink", "ink-soft", "card", "line", "gold", "gold-soft", "text", "muted", "lilac", "split", "consensus", "majority"];
 /** 옛 화면의 글이 놓이는 바탕이다: 쪽 바탕, 옅은 면, 카드. */
 const SURFACES = ["ink", "ink-soft", "card"];
 
@@ -23,8 +23,8 @@ describe.each(THEMES)("옛 색 이름의 %s 판 값", (theme) => {
   });
 
   it.each(["text", "muted", "gold", "gold-soft", "split", "consensus", "majority"])("%s 글자는 어느 바탕에서나 4.5:1 이상이다", (name) => {
-    for (const surface of [...SURFACES, "peach"]) {
-      expect(contrastRatio(color(name, theme), color(surface, theme)), surface).toBeGreaterThanOrEqual(4.5);
+    for (const surface of [...SURFACES.map((each) => `--color-${each}`), "--kr-piece-3"]) {
+      expect(contrastRatio(color(name, theme), resolveColor(surface, theme)), surface).toBeGreaterThanOrEqual(4.5);
     }
   });
 
@@ -43,7 +43,7 @@ describe.each(THEMES)("옛 색 이름의 %s 판 값", (theme) => {
     expect(contrastRatio(color("card", theme), color("gold-soft", theme))).toBeGreaterThanOrEqual(4.5);
   });
 
-  it.each(["line", "border"])("%s 경계는 어느 바탕에서나 3:1 이상이다", (name) => {
+  it.each(["line"])("%s 경계는 어느 바탕에서나 3:1 이상이다", (name) => {
     for (const surface of SURFACES) {
       expect(contrastRatio(color(name, theme), color(surface, theme)), surface).toBeGreaterThanOrEqual(3);
     }
@@ -55,7 +55,7 @@ describe.each(THEMES)("옛 색 이름의 %s 판 값", (theme) => {
 
   // 선 색을 그대로 면에 깔면 진행 막대의 채움과 바탕이 붙어 보인다. 면으로 쓸 때만 옅게 섞는다.
   it("진행 막대의 채움은 막대 바탕과 3:1 이상 벌어진다", () => {
-    const rule = /\.bg-\\\[var\\\(--color-line\\\)\\\]\s*\{\s*--color-line:\s*color-mix\(in srgb, var\((--kr-[a-z0-9-]+)\) (\d+)%, var\((--kr-[a-z0-9-]+)\)\);/.exec(RULES);
+    const rule = /\.axis-bar\s*\{\s*--color-line:\s*color-mix\(in srgb, var\((--kr-[a-z0-9-]+)\) (\d+)%, var\((--kr-[a-z0-9-]+)\)\);/.exec(RULES);
     expect(rule).not.toBeNull();
     const track = mixHex(resolveColor(rule![1]!, theme), Number(rule![2]), resolveColor(rule![3]!, theme));
     for (const fill of ["gold", "text", "split", "consensus", "majority"]) {
@@ -80,7 +80,14 @@ describe("전역 CSS 의 바탕 규칙", () => {
     const area = /\[data-print-area\] \{([^}]*)\}/.exec(print)?.[1] ?? "";
     for (const name of ["text", "gold", "gold-soft"]) expect(area).toContain(`--color-${name}: #000;`);
     for (const name of ["ink", "ink-soft", "card"]) expect(area).toContain(`--color-${name}: #fff;`);
-    expect(area).toContain("--color-muted: #444;");
+    expect(area).toContain("--color-muted: var(--kr-text-muted);");
     expect(area).toMatch(/background: #fff;\s*color: #000;/);
+    // 구획을 감싼 조각도 종이 색이어야 흰 종이에 어두운 상자가 찍히지 않는다.
+    const paper = /\n {2}body \{([^}]*--kr-[^}]*)\}/.exec(print)?.[1] ?? "";
+    for (const name of ["bg", "piece-1", "piece-2", "piece-3", "piece-hero"]) expect(paper).toContain(`--kr-${name}: #fff;`);
+    expect(paper).toContain("--kr-text: #000;");
+    // 판이 바뀌어도 값이 같은 물감 이름이라 어두운 판에서 뽑아도 흐린 글자가 짙게 남는다.
+    expect(paper).toContain("--kr-text-muted: var(--kr-ink-muted);");
+    for (const theme of THEMES) expect(contrastRatio(KR_TOKENS[theme]["kr-ink-muted"], "#ffffff")).toBeGreaterThanOrEqual(4.5);
   });
 });

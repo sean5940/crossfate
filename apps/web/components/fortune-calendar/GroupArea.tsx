@@ -8,15 +8,18 @@
 
 import { useState, type JSX } from "react";
 
+import { KR_BODY, KR_CAPTION, KR_LABEL, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
 import { shareUxKey } from "@/components/share-ux-key";
+import { Button } from "@/components/ui/Button";
+import { FIELD_ERROR_CLASS } from "@/components/ui/Field";
 import type { ResultGroupLink } from "@/server/groups/result-group-area";
 
+import { AREA_CLASS, AREA_TITLE_CLASS, LINK_LINE_CLASS, ROW_CLASS, ROW_TITLE_CLASS } from "./area-style";
 import { useGroupAction } from "./group-action-state";
 import { GROUP_AREA_MESSAGES_KO, LINK_ACTION_MESSAGES_KO } from "./group-messages";
-import { LINK_BOX_CLASS, LINK_LINE_CLASS } from "./link-box";
 import { LinkActions } from "./LinkActions";
 import type { GroupAreaMessages } from "./group-messages";
-import { fcKeyAttr } from "./ux-key";
+import { fcKey, fcKeyAttr } from "./ux-key";
 
 export interface GroupAreaProps {
   resultId: string;
@@ -28,7 +31,7 @@ export interface GroupAreaProps {
   endpoint?: string;
 }
 
-const LINK_CLASS = "break-all font-semibold text-[var(--color-gold)] underline underline-offset-2";
+const LINK_CLASS = `${KR_LABEL} inline-flex min-h-12 items-center break-all underline underline-offset-4`;
 
 export function GroupArea(props: GroupAreaProps): JSX.Element {
   const messages = props.messages ?? GROUP_AREA_MESSAGES_KO;
@@ -51,22 +54,22 @@ export function GroupArea(props: GroupAreaProps): JSX.Element {
   }
 
   return (
-    <section className="mt-10" {...fcKeyAttr("05", "group_area")}>
-      <h2 className="font-display text-xl font-bold break-keep" {...fcKeyAttr("05", "group_title")}>
+    <section className={AREA_CLASS} {...fcKeyAttr("05", "group_area")}>
+      <h2 className={AREA_TITLE_CLASS} {...fcKeyAttr("05", "group_title")}>
         {messages.title}
       </h2>
       {props.links.length > 0 ? (
         <div className="mt-4" {...fcKeyAttr("05", "group_links")}>
-          <h3 className="text-[15px] font-semibold" {...fcKeyAttr("05", "group_links_heading")}>
+          <h3 className={ROW_TITLE_CLASS} {...fcKeyAttr("05", "group_links_heading")}>
             {messages.linksHeading}
           </h3>
-          <ul className="mt-2 space-y-2">
+          <ul className="mt-1">
             {props.links.map((link) => (
               <li key={link.groupId} className="flex flex-wrap items-center gap-x-2">
                 <a href={link.groupPath} className={LINK_CLASS} {...fcKeyAttr("05", "group_link_item")}>
                   {messages.linkLabel(link.createdAt)}
                 </a>
-                <span className="text-[13px] text-[var(--color-muted)]" {...fcKeyAttr("05", "group_link_role")}>
+                <span className={`${KR_CAPTION} text-(--kr-text-muted)`} {...fcKeyAttr("05", "group_link_role")}>
                   {link.role === "creator" ? messages.roleCreator : messages.roleInvited}
                 </span>
               </li>
@@ -76,16 +79,16 @@ export function GroupArea(props: GroupAreaProps): JSX.Element {
       ) : null}
       {created === null ? (
         <>
-          <p className="mt-4 text-[15px] leading-relaxed break-keep" {...fcKeyAttr("05", "group_intro")}>
+          <p className={`${KR_BODY} mt-3 break-keep`} {...fcKeyAttr("05", "group_intro")}>
             {messages.intro}
           </p>
-          <button
-            type="button"
+          <Button
+            variant="secondary"
             disabled={loading}
             aria-busy={loading ? true : undefined}
             onClick={create}
-            className="mt-4 flex min-h-11 w-full touch-manipulation items-center justify-center gap-2 rounded-full border border-[var(--color-line)] text-sm font-semibold text-[var(--color-text)] transition-transform active:scale-[0.98] motion-reduce:transition-none disabled:opacity-50"
-            {...fcKeyAttr("05", "create_button")}
+            className="mt-4 disabled:opacity-60"
+            uxKey={fcKey("05", "create_button")}
           >
             {loading ? (
               <span role="status" className="inline-flex items-center gap-2" {...fcKeyAttr("05", "create_progress")}>
@@ -98,21 +101,21 @@ export function GroupArea(props: GroupAreaProps): JSX.Element {
             ) : (
               messages.createButton
             )}
-          </button>
+          </Button>
           {state.phase === "error" || state.phase === "offline" ? (
-            <p role="alert" className="mt-3 text-[14px] leading-relaxed font-semibold break-keep text-[var(--color-split)]" {...fcKeyAttr("05", "create_error")}>
+            <p role="alert" className={`mt-3 break-keep ${FIELD_ERROR_CLASS}`}{...fcKeyAttr("05", "create_error")}>
               {state.phase === "error" ? messages.errorServer : messages.errorOffline}
             </p>
           ) : null}
         </>
       ) : (
         <>
-          <p role="status" className="mt-4 text-[15px] leading-relaxed font-semibold break-keep" {...fcKeyAttr("05", "created_notice")}>
+          <p role="status" className={`${KR_BODY} mt-3 font-bold break-keep`} {...fcKeyAttr("05", "created_notice")}>
             {messages.created}
           </p>
           {/* 동료에게 보낼 초대 링크가 이 자리의 주인공이라 먼저 둔다. 그룹 주소는 내가 열어 볼 곳이라 이동 버튼으로 둔다. */}
-          <div data-ux-key={shareUxKey("03", "invite_box")} className={LINK_BOX_CLASS}>
-            <p className="text-[13px] text-[var(--color-muted)]" {...fcKeyAttr("05", "invite_link_label")}>
+          <div data-ux-key={shareUxKey("03", "invite_box")} className={ROW_CLASS}>
+            <p className={KR_LABEL}{...fcKeyAttr("05", "invite_link_label")}>
               {messages.inviteLinkLabel}
             </p>
             <a href={created.invitePath} className={LINK_LINE_CLASS} {...fcKeyAttr("05", "invite_link")}>
@@ -120,12 +123,13 @@ export function GroupArea(props: GroupAreaProps): JSX.Element {
             </a>
             <LinkActions path={created.invitePath} shareText={LINK_ACTION_MESSAGES_KO.inviteShareText} />
           </div>
-          <p className="mt-5 text-[13px] text-[var(--color-muted)]" {...fcKeyAttr("05", "group_link_label")}>
+          <p className={`${KR_LABEL} mt-6`} {...fcKeyAttr("05", "group_link_label")}>
             {messages.groupLinkLabel}
           </p>
           <a
             href={created.groupPath}
-            className="mt-2 flex h-12 w-full touch-manipulation items-center justify-center rounded-full border border-[var(--color-line)] text-[15px] font-semibold text-[var(--color-text)]"
+            data-ui="button-secondary"
+            className={`mt-2 ${KR_SECONDARY_BUTTON}`}
             {...fcKeyAttr("05", "group_link")}
           >
             {LINK_ACTION_MESSAGES_KO.groupOpen}

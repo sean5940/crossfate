@@ -16,10 +16,10 @@ export function CityOptions({ id, matches, active, emptyLabel, onChoose }: Props
     <ul
       id={id}
       role="listbox"
-      className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-auto rounded-xl border border-[var(--color-line)] bg-[var(--color-card)] py-1 shadow-xl"
+      className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-auto rounded-[4px] border border-(--kr-text-muted) bg-(--kr-piece-1) py-1"
     >
       {matches.length === 0 && (
-        <li className="px-4 py-3 text-[13px] text-[var(--color-muted)]">{emptyLabel}</li>
+        <li className="px-4 py-3 text-[15px] leading-[22px] text-(--kr-text-muted)">{emptyLabel}</li>
       )}
       {matches.map((c, i) => (
         <li
@@ -30,13 +30,13 @@ export function CityOptions({ id, matches, active, emptyLabel, onChoose }: Props
           // 누르는 순간 칸이 포커스를 잃어 목록이 닫히지 않게 막는다.
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => onChoose(c)}
-          className={`cursor-pointer px-4 py-2.5 text-[14px] ${
-            i === active ? "bg-[var(--color-gold)]/12 text-[var(--color-gold)]" : ""
+          className={`min-h-12 cursor-pointer px-4 py-3 text-[15px] leading-[22px] ${
+            i === active ? "bg-(--kr-piece-2) font-bold" : ""
           }`}
         >
           {c.name}
           {c.admin && c.admin !== c.name && (
-            <span className="ml-2 text-[12px] text-[var(--color-muted)]">{c.admin}</span>
+            <span className="ml-2 text-[13px] font-normal text-(--kr-text-muted)">{c.admin}</span>
           )}
         </li>
       ))}

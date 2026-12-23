@@ -176,7 +176,9 @@ describe("적용일 앞뒤의 약관 화면", () => {
   it("영어 화면에는 적용일 뒤에도 한글이 없다", async () => {
     for (const slug of ["terms", "refund"]) {
       const html = await legal("en", slug, EFFECTIVE);
-      expect(plain(html.slice(0, html.lastIndexOf("</details>")))).not.toMatch(/[가-힣]/);
+      // 언어 고르기는 「한국어」를 제 말로 적으니 그 줄만 걷는다.
+      const screen = html.replace(/<nav data-language-links[^>]*>[\s\S]*?<\/nav>/, "");
+      expect(plain(screen.slice(0, screen.lastIndexOf("</details>")))).not.toMatch(/[가-힣]/);
     }
   });
 });

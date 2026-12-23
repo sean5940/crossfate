@@ -120,9 +120,9 @@ describe("한국어 유형 페이지", () => {
     expect(questions[2]).toBe("내 유형은 어떻게 확인하나요?");
   });
 
-  it("안내 카드의 옛 버튼 없이 생년월일 입력으로 가는 링크는 버튼 셋뿐이다", async () => {
+  it("안내 카드의 옛 버튼 없이 본문에서 생년월일 입력으로 가는 링크는 버튼 셋뿐이다", async () => {
     const root = await typePageRoot("ko");
-    const birthLinks = [...root.querySelectorAll('a[href="/birth"]')].map((link) => link.getAttribute("data-ux-key"));
+    const birthLinks = [...root.querySelectorAll('main a[href="/birth"]')].map((link) => link.getAttribute("data-ux-key"));
     expect(birthLinks).toEqual([KEY.ctaTop, KEY.ctaSystems, KEY.ctaBottom]);
   });
 

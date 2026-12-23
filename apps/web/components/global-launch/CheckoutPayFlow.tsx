@@ -9,6 +9,7 @@ import {
   type OpenStepCheckoutMessages,
 } from "@/components/open-step/checkout-messages";
 import { CheckoutOpenStepBlock } from "@/components/open-step/CheckoutOpenStepBlock";
+import { CHECKOUT_ERROR_CLASS } from "@/components/open-step/notice-style";
 import { openCheckoutWithTracking } from "@/lib/analytics/client";
 import type { CheckoutProduct } from "@/lib/analytics/events";
 
@@ -168,7 +169,7 @@ export function CheckoutPayFlow({
             ref={errorRef}
             role="alert"
             data-ux-key={uxKeyGL("04", "pay_error")}
-            className="mt-3 rounded-xl border-2 border-[var(--color-split)]/70 bg-[var(--color-split)]/15 px-4 py-3.5 text-[14px] leading-relaxed font-semibold text-[var(--color-split)]"
+            className={CHECKOUT_ERROR_CLASS}
           >
             {messages.error}
           </p>

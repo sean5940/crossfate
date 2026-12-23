@@ -97,7 +97,7 @@ crossfate/
 | `@crossfate/narrate` | 판정을 사람이 읽는 문장으로. 유형 이름 32개, 문양, 영역 문단, 궁합 점수·총평, 유료 리포트, 상품 정의, 조사 | `buildProfile`, `buildMatchProfile`, `buildLuckReport`, `buildMatchReport`, `luckyItems`, `lifeChapters`, `luckChapters`, `thisYearLine`, `withJosa`, `honor`, `FALLBACK_NAMES`, `PRODUCTS`, `findProduct`, `COPY_BOOK` | `copy/`(대축별 서술문), `premium/`, `typeNames.ts`, `emblem.ts`, `profile.ts`, `matchCopy.ts`, `matchProfile.ts` |
 | `apps/web` app | 라우트, 서버 액션, 공유 이미지 | `createReading`, `createMatch`, `unlockReport`(app/actions.ts) | 페이지마다 저장소에서 입력을 읽어 패키지 함수로 계산 |
 | `apps/web` lib | 입력 파싱, 저장소, 구매, 해설 자료, 유형 그림 | `parseBirthFields`, `saveReading`·`getReading`·`saveMatch`·`getMatch`·`deleteReading`(store.ts), `isUnlocked`·`recordPurchase`·`paymentAdapter`(purchase.ts), `hasTypeArt`·`requestOrigin`(typeArt.ts), `typeArtSrc`(design/type-art.ts), `typeArtDataUri`(design/type-art-server.ts) | `db/index.ts` 가 D1 바인딩 유무로 `d1Store`·`fileStore` 를 고름 |
-| `apps/web` components | 화면 조각 | `BirthForm`, `FortunePanels`, `DomainSection`, `MatchPanels`, `MatchCard`, `Paywall`, `PremiumReports`, `ShareBar`, `LoadingScreen`, `TypeArt` 등 | 계산하지 않고 받은 값을 그린다 |
+| `apps/web` components | 화면 조각 | `BirthForm`, `FortunePanels`, `DomainSection`, `MatchPanels`, `MatchCard`, `CheckoutScreen`, `PurchaseGuideCard`, `PremiumReports`, `ShareBar`, `LoadingScreen`, `TypeArt` 등 | 계산하지 않고 받은 값을 그린다 |
 | `scripts` | 연기 테스트, 그림 넣기 | `node scripts/smoke.mjs [URL]`, `node scripts/import-type-art.mjs <원본 폴더>` | Playwright(시스템 Chrome 우선), sharp |
 
 ### 4.1 의존 방향
@@ -124,15 +124,15 @@ crossfate/
 
 - 결제는 두 단계다. 결제 어댑터(`apps/web/lib/purchase.ts` 의 `PaymentAdapter`)의 `prepare` 는 결제창을 열지 바로 열지 알려 준다. `confirm` 은 결제가 이뤄졌는지 서버가 확인해 `recordPurchase` 로 구매를 남긴다.
 - 어댑터는 포트원·개발용·막힘 셋이고 `paymentAdapter()` 가 `apps/web/lib/payment/env.ts` 의 `readPaymentConfig` 로 설정을 읽어 고른다. 막힘 어댑터는 `live` 가 참이라 화면이 결제창 방식으로 그려지고 `prepare` 가 모든 요청을 거절한다. 어떤 설정이 막힘이 되는지는 4.6 에 있다.
-- 개발용 어댑터는 돈을 받지 않는다. `prepare` 가 `{ mode: "instant" }` 를 돌려주면 `unlockCore` 가 바로 `confirm` 을 불러 `settled` 를 거짓으로 남긴다. `live` 가 거짓이면 결제 화면(`apps/web/components/Paywall.tsx`)이 `devNotice` 문구로 결제가 아님을 밝히고 구매자 정보 칸은 그리지 않는다.
+- 개발용 어댑터는 돈을 받지 않는다. `prepare` 가 `{ mode: "instant" }` 를 돌려주면 `unlockCore` 가 바로 `confirm` 을 불러 `settled` 를 거짓으로 남긴다. `live` 가 거짓이면 결제 화면(`apps/web/components/checkout/checkout-page.tsx`)이 `devNotice` 문구로 결제가 아님을 밝히고 구매자 정보 칸은 그리지 않는다.
 - 서버 액션 `unlockReport` 는 `apps/web/app/actions.ts` 에 있고 폼에서 `locale`·`productId`·`targetId`·`consent` 만 읽는다. 판정은 `apps/web/lib/unlock.ts` 의 `unlockCore` 가 한다. 확인 칸이 없으면 거절하고 서버 시각 `consentedAt` 을 그 직후 한 번 읽는다. 폼이 보낸 시각은 쓰지 않는다. 대상이 없으면 거절하고 이미 열린 대상이면 어댑터를 부르지 않고 끝낸다.
 - 결제 진입 폼과 `unlockReport` 사이의 사실 다섯. 유료 열기 흐름을 시험하거나 바꿀 때 걸린다.
-  - 사지 않은 결과의 결제 진입 `<form>`(`apps/web/components/premium/SaleCheckoutForm.tsx`)에는 결과 아이디를 실은 칸이 없다. 아이디는 `Paywall` 의 `targetId` prop 으로 받아 제출할 때 FormData 에 `set` 한다. 결과 아이디가 폼 칸으로 있는 곳은 궁합 링크와 결과 지우기 폼뿐이다.
+  - 사지 않은 결과의 결제 진입 `<form>`(`apps/web/components/premium/SaleCheckoutForm.tsx`)에는 결과 아이디를 실은 칸이 없다. 아이디는 `CheckoutForm` 의 `targetId` prop 으로 받아 제출할 때 FormData 에 `set` 한다. 결과 아이디가 폼 칸으로 있는 곳은 궁합 링크와 결과 지우기 폼뿐이다.
   - 개인 결과·궁합의 상세 리포트(`luck-deep`·`match-deep`)에서 결제창을 여는 길의 `unlockReport` 는 `{ checkout }` 만 돌려준다. 이 단계에서 구매 기록은 생기지 않고 결제를 확인한 뒤(`confirm`·모바일 복귀·웹훅)에 `recordPurchase` 로 남는다. 개발용 어댑터만 이 자리에서 바로 기록한다. 기간 상품(`startPeriodCheckout`)은 결제 전에 확인 대기 행을 만드는 다른 길이다.
   - 결과 아이디는 결제창 값의 `customData` 와 모바일 복귀 주소 `redirectUrl` 에 실린다. `redirectUrl` 은 절대 주소일 수 있어 상품·대상은 `customData` 를 먼저 읽고 비면 경로에서 읽는다(`apps/web/test-support/checkout-target.ts` 의 `readCheckoutTarget`).
-  - 성별이 없는 결과에는 상세 리포트가 없어 `Paywall` 이 그려지지 않는다. 결과를 만든 브라우저에는 성별 고르기 구획이 대신 보이고 다른 브라우저에는 아무것도 그려지지 않는다(`apps/web/lib/genderPick.ts` 의 `genderPickView`).
-  - 판매 제안이 `unavailable` 인 접속에서도 `Paywall` 은 결제 불가 안내만 그리고 결제 폼은 그리지 않는다.
-  - 시험은 진입 FormData 를 손으로 만들지 않고 도우미 `submitPaidCheckoutEntryForTest`(`apps/web/test-support/paid-entry-flow.ts`)를 쓴다. 이 도우미가 렌더 트리에서 `Paywall` 의 prop 으로 운영 폼과 같은 칸을 모은다.
+  - 성별이 없는 결과에는 상세 리포트가 없어 구매 안내 카드가 그려지지 않고 결제 화면은 결과 화면으로 되돌려 보낸다. 결과를 만든 브라우저에는 성별 고르기 구획이 대신 보이고 다른 브라우저에는 아무것도 그려지지 않는다(`apps/web/lib/genderPick.ts` 의 `genderPickView`).
+  - 판매 제안이 `unavailable` 인 접속에서 결제 화면은 결제 불가 안내(`CheckoutUnavailable`)만 그리고 결제 폼은 그리지 않는다.
+  - 시험은 진입 FormData 를 손으로 만들지 않고 도우미 `submitPaidCheckoutEntryForTest`(`apps/web/test-support/paid-entry-flow.ts`)를 쓴다. 이 도우미가 결제 화면의 렌더 트리에서 `CheckoutForm` 의 prop 으로 운영 폼과 같은 칸을 모은다.
 - 개발용은 `consentedAt` 을 `confirm` 에 직접 넘기고 포트원은 서명해 결제창 값에 싣는다. 포트원 `prepare` 는 `crypto.randomUUID()` 로 만든 결제 아이디와 `checkout` 값(상점 id·채널 키·주문명·금액·`customData`)을 돌려준다. `customData` 에는 상품과 대상이 실리고 동의 시각이 있으면 시각과 서명도 실린다. 서명은 `apps/web/lib/payment/consent.ts` 가 만들며 설명은 4.6 에 있다.
 - 환불한 행은 결제 아이디를 그대로 갖고 있어 새 결제가 기록되지 않는다. 그래서 `prepare` 는 환불한 대상이면 개발용·포트원 모두 결제창을 열지 않고 거절한다.
 - 브라우저는 `apps/web/components/premium/CheckoutForm.tsx` 에서 `@portone/browser-sdk/v2` 의 `requestPayment` 로 결제창을 연다. 통화는 `KRW` 이고 모바일 결제창은 `redirectUrl` 로 모바일 복귀 주소를 받는다.

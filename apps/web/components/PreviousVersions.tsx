@@ -1,6 +1,6 @@
+import { KR_BODY, KR_BRAND } from "@/components/newyear/kr-ui";
+import { patchClass } from "@/components/ui/Patch";
 import type { LegalVersion } from "@/lib/legal";
-
-import { card } from "./ui";
 
 /**
  * 약관의 바뀌기 전 본문을 한 접힘 안에 판별로 보인다. 이전 판이 없으면 아무것도 그리지 않는다.
@@ -22,22 +22,22 @@ export function PreviousVersions({
   const detailsKey = openStepKeys ? { "data-ux-key": "ux.open_to_unlock.03.previous_versions" } : {};
   const summaryKey = openStepKeys ? { "data-ux-key": "ux.open_to_unlock.03.previous_versions_label" } : {};
   return (
-    <details className={`mt-10 ${card} p-5`} {...detailsKey}>
-      <summary className="cursor-pointer font-display text-[15px] font-bold" {...summaryKey}>
+    <details data-ui="patch" className={patchClass("kr-saemosi")} {...detailsKey}>
+      <summary className="flex min-h-12 cursor-pointer items-center text-[16px] leading-[26px] font-bold" {...summaryKey}>
         {label}
       </summary>
-      <div className="mt-5 space-y-10">
+      <div className="mt-4 space-y-10">
         {versions.map((v) => (
           <section key={v.updatedAt}>
-            <h3 className="font-display text-lg font-bold text-[var(--color-gold-soft)]">{v.title}</h3>
-            <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-text)]/85">{v.intro}</p>
+            <h3 className={KR_BRAND}>{v.title}</h3>
+            <p className={`mt-2 ${KR_BODY}`}>{v.intro}</p>
             <div className="mt-5 space-y-6">
               {v.sections.map((s) => (
                 <section key={s.heading}>
-                  <h4 className="font-display text-base font-bold">{s.heading}</h4>
+                  <h4 className="text-[16px] leading-[26px] font-bold">{s.heading}</h4>
                   <div className="mt-2 space-y-2.5">
                     {s.paragraphs.map((p) => (
-                      <p key={p} className="text-[14px] leading-relaxed text-[var(--color-text)]/85">
+                      <p key={p} className={KR_BODY}>
                         {p}
                       </p>
                     ))}

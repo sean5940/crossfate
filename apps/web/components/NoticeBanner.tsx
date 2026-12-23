@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { patchClass } from "@/components/ui/Patch";
 import type { Notice } from "@/lib/notice";
 
 /**
@@ -9,11 +10,11 @@ import type { Notice } from "@/lib/notice";
 export function NoticeBanner({ notice }: { notice: Notice | null }) {
   if (!notice) return null;
   return (
-    <aside className="mb-8 rounded-2xl border border-[var(--color-gold)]/40 bg-[var(--color-card)] px-4 py-3 text-[14px] leading-relaxed">
+    <aside data-ui="patch" className={`mb-6 ${patchClass("kr-yeonchija")}`}>
       <p className="break-keep">{notice.message}</p>
       <Link
         href={notice.href}
-        className="mt-1 inline-flex min-h-11 items-center font-semibold text-[var(--color-gold)] underline underline-offset-4"
+        className="mt-1 inline-flex min-h-12 items-center font-bold underline underline-offset-4"
       >
         {notice.linkLabel}
       </Link>

@@ -9,12 +9,13 @@
  * 클라이언트 번들에 실리는 모듈이라 서버 전용 모듈의 타입은 `import type` 으로만 가져온다.
  */
 
-import { card } from "../ui";
 import { useState, type JSX } from "react";
 
+import { KR_BODY, KR_LABEL } from "@/components/newyear/kr-ui";
 import type { GroupAxisMember, GroupDeepBody } from "@/server/groups/group-deep-content";
 import type { GroupDeepView } from "@/server/groups/group-deep-view";
 
+import { AREA_CLASS, AREA_TITLE_CLASS, ROW_CLASS, ROW_TITLE_CLASS } from "./area-style";
 import { GROUP_PAGE_MESSAGES_KO } from "./group-messages";
 import type { GroupPageMessages } from "./group-messages";
 import { GroupTipsArea } from "./GroupTipsArea";
@@ -46,27 +47,23 @@ function focusElement(element: HTMLElement | null) {
 
 function AxisCards(props: { members: readonly GroupAxisMember[]; messages: GroupPageMessages; focusFirst?: boolean }) {
   return (
-    <ul className="mt-4 space-y-3">
+    <ul>
       {props.members.map((member, index) => (
-        <li
-          key={member.memberNo}
-          className={`${card} p-5`}
-          {...fcKeyAttr("07", "deep_member")}
-        >
+        <li key={member.memberNo} className={ROW_CLASS} {...fcKeyAttr("07", "deep_member")}>
           <p
             ref={props.focusFirst && index === 0 ? focusElement : undefined}
             tabIndex={-1}
-            className="font-display text-lg font-bold"
+            className={ROW_TITLE_CLASS}
             {...fcKeyAttr("07", "deep_member_label")}
           >
             {props.messages.memberLabel(member.memberNo)}
           </p>
           {member.axes.map((axis) => (
             <div key={axis.id} className="mt-3">
-              <p className="text-[15px] font-semibold" {...fcKeyAttr("07", "axis_score")}>
+              <p className={KR_LABEL} {...fcKeyAttr("07", "axis_score")}>
                 {props.messages.axisLine(axis.label, axis.score)}
               </p>
-              <p className="mt-1 text-[15px] leading-relaxed break-keep" {...fcKeyAttr("07", "axis_reading")}>
+              <p className={`${KR_BODY} mt-1 break-keep`} {...fcKeyAttr("07", "axis_reading")}>
                 {axis.reading}
               </p>
             </div>
@@ -87,15 +84,15 @@ export function GroupDeepArea(props: GroupDeepAreaProps): JSX.Element {
   }
 
   return (
-    <section className="mt-12" {...fcKeyAttr("07", "deep_area")}>
-      <h2 className="font-display text-2xl font-bold break-keep" {...fcKeyAttr("07", "deep_title")}>
+    <section className={AREA_CLASS} {...fcKeyAttr("07", "deep_area")}>
+      <h2 className={AREA_TITLE_CLASS}{...fcKeyAttr("07", "deep_title")}>
         {messages.deepTitle}
       </h2>
       {props.showPaidNotice && view.kind !== "not_bought" ? <PaidNotice screen="07" text={deepMessages.paidNotice} /> : null}
       {view.kind === "not_bought" ? (
         <NotBoughtBlock screen="07" messages={{ ...deepMessages.notBought, contents: view.contents }} buyHref={props.buyHref} />
       ) : view.kind === "all_left" ? (
-        <p className="mt-4 text-[15px] leading-relaxed break-keep" {...fcKeyAttr("07", "all_left_notice")}>
+        <p className={`${KR_BODY} mt-4 break-keep`} {...fcKeyAttr("07", "all_left_notice")}>
           {messages.allLeft}
         </p>
       ) : view.kind === "axes_open" ? (

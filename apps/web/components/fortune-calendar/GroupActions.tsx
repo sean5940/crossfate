@@ -10,6 +10,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, type JSX } from "react";
 
+import { KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
+import { FIELD_ERROR_CLASS } from "@/components/ui/Field";
+
 import { useGroupAction, type GroupActionKind } from "./group-action-state";
 import { GroupConfirmDialog } from "./GroupConfirmDialog";
 import { GROUP_PAGE_MESSAGES_KO } from "./group-messages";
@@ -24,9 +27,6 @@ export interface GroupActionsProps {
   /** 생략하면 한국어 상수를 쓴다. 서버 컴포넌트는 함수 칸이 있는 이 객체를 넘길 수 없어 생략한다. */
   messages?: GroupPageMessages;
 }
-
-const BUTTON_CLASS =
-  "flex h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-full border border-[var(--color-line)] text-lg font-bold transition-transform active:scale-[0.98] disabled:opacity-50";
 
 export function GroupActions(props: GroupActionsProps): JSX.Element {
   const messages = props.messages ?? GROUP_PAGE_MESSAGES_KO;
@@ -64,7 +64,8 @@ export function GroupActions(props: GroupActionsProps): JSX.Element {
           disabled={locked}
           aria-busy={pending ? true : undefined}
           onClick={() => dispatch({ type: "press", action })}
-          className={BUTTON_CLASS}
+          data-ui="button-secondary"
+          className={`${KR_SECONDARY_BUTTON} disabled:opacity-60`}
           {...fcKeyAttr("07", action === "leave" ? "leave_button" : "delete_button")}
         >
           {pending ? (
@@ -80,7 +81,7 @@ export function GroupActions(props: GroupActionsProps): JSX.Element {
           )}
         </button>
         {failed ? (
-          <p role="alert" className="text-[14px] leading-relaxed font-semibold break-keep text-[var(--color-split)]" {...fcKeyAttr("07", "action_error")}>
+          <p role="alert" className={FIELD_ERROR_CLASS} {...fcKeyAttr("07", "action_error")}>
             {state.phase === "error" ? serverError : offlineError}
           </p>
         ) : null}
@@ -91,7 +92,7 @@ export function GroupActions(props: GroupActionsProps): JSX.Element {
   const confirming: GroupActionKind | null = state.phase === "confirm" ? state.action : null;
 
   return (
-    <div className="mt-8 space-y-3">
+    <div className="space-y-3">
       {renderButton("leave")}
       {props.isCreatorMember ? renderButton("delete") : null}
       {confirming === "leave" || confirming === "delete" ? (

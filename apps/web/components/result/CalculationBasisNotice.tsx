@@ -1,5 +1,9 @@
 import { calculationBasisNotice, type CalculationBasisItem } from "@crossfate/narrate";
 import type { JSX } from "react";
+
+import { KR_BRAND, KR_CAPTION } from "@/components/newyear/kr-ui";
+import { SEAM_EDGE_CLASS } from "@/components/result-layout/seam-edge";
+import { patchClass } from "@/components/ui/Patch";
 import type { AppLocale } from "@/i18n/config";
 
 const TITLE_ID = "calculation-basis-title";
@@ -14,13 +18,14 @@ export function CalculationBasisNotice({ locale }: { locale: AppLocale }): JSX.E
     <section
       data-calc-basis
       aria-labelledby={TITLE_ID}
-      className="mt-8 rounded-2xl bg-[var(--color-card)] p-5 break-keep wrap-break-word"
+      data-ui="patch"
+      className={`${patchClass("kr-saemosi")} ${SEAM_EDGE_CLASS} mt-8 break-keep wrap-break-word`}
     >
-      <h2 id={TITLE_ID} className="font-display text-xl font-bold">
+      <h2 id={TITLE_ID} className={KR_BRAND}>
         {notice.title}
       </h2>
-      <p className="mt-1 text-[13px]/[20px] text-[var(--color-muted)]">{notice.intro}</p>
-      <dl className="mt-4 divide-y divide-[var(--color-line)] text-[var(--color-text)] tabular-nums">
+      <p className={`${KR_CAPTION} mt-1 text-(--kr-text-muted)`}>{notice.intro}</p>
+      <dl className="mt-4 divide-y divide-(--kr-seam-line) tabular-nums">
         {notice.items.map((item) => (
           <div key={item.id} className="grid gap-1 py-3 lg:grid-cols-[200px_minmax(0,1fr)] lg:items-baseline lg:gap-6">
             <dt className="min-w-0 text-[15px]/[22px] font-bold">{item.label}</dt>

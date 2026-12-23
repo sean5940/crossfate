@@ -6,6 +6,7 @@
 import type { FormState } from "@/app/actions";
 import { periodCheckoutMinorNotice } from "@/components/checkout/minor-notice";
 import { CheckoutForm } from "@/components/premium/CheckoutForm";
+import { PatchGrid, patchClass } from "@/components/ui/Patch";
 import { PERIOD_PRODUCT_PRICE, periodKeyOf } from "@/server/fortune-calendar/products";
 import { isFreeOpen } from "@/server/paid-sale/free-open";
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
@@ -27,13 +28,18 @@ export function PeriodCheckoutSection({ product, subjectId, now, live, payerName
   if (isFreeOpen()) return null;
   const messages = periodCheckoutMessagesKo(product, periodKeyOf(product, now));
   return (
-    <CheckoutForm
-      product={{ id: product, priceLabel: `${PERIOD_PRODUCT_PRICE.toLocaleString("en-US")}원` }}
-      targetId={subjectId}
-      action={action}
-      live={live}
-      payerName={payerName}
-      period={{ product, messages, minorNotice: periodCheckoutMinorNotice(product) }}
-    />
+    <PatchGrid columns={1}>
+      {/* 결제 구획에는 `data-ux-key` 밖의 `data-*` 를 두지 않아 `Patch` 대신 모양만 빌린다. */}
+      <div className={patchClass("kr-saemosi")}>
+        <CheckoutForm
+          product={{ id: product, priceLabel: `${PERIOD_PRODUCT_PRICE.toLocaleString("en-US")}원` }}
+          targetId={subjectId}
+          action={action}
+          live={live}
+          payerName={payerName}
+          period={{ product, messages, minorNotice: periodCheckoutMinorNotice(product) }}
+        />
+      </div>
+    </PatchGrid>
   );
 }

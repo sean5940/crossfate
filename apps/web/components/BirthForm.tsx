@@ -11,8 +11,12 @@ import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
 
 import { useInjectedFormAction } from "./invite/InviteFormClient";
 import { LoadingScreen } from "./LoadingScreen";
+import { KR_CAPTION, KR_LABEL } from "./newyear/kr-ui";
 import { BirthPlaceField } from "./place/BirthPlaceField";
-import { buttonPrimary, choice, field } from "./ui";
+import { Button } from "./ui/Button";
+import { FIELD_CLASS, FIELD_ERROR_CLASS, choiceClass } from "./ui/Field";
+
+const HINT = `mt-1.5 ${KR_CAPTION} text-(--kr-text-muted)`;
 
 interface Props {
   /** 넘기지 않으면 감싼 `InviteFormClient` 가 건넨 제출 동작을 쓴다. */
@@ -97,7 +101,9 @@ export function BirthForm({
         const data = new FormData(e.currentTarget);
         startTransition(() => formAction(data));
       }}
-      className="mt-8 space-y-6"
+      // 빈 칸도 서버가 우리 문구로 알리게 브라우저 기본 말풍선을 끈다.
+      noValidate
+      className="space-y-6"
       data-ux-key={uxKeys?.form}
     >
       {heading}
@@ -106,10 +112,7 @@ export function BirthForm({
       {/* 생년월일이 첫 입력 칸이다. 바깥 div 에 새 Key, 안쪽 div 에 옛 Key 를 둔다. */}
       <div data-ux-key={uxKeys?.field}>
         <div data-ux-key={uxKeys?.date}>
-          <label
-            htmlFor="date"
-            className="block text-[13px] font-semibold text-[var(--color-text)]"
-          >
+          <label htmlFor="date" className={`block ${KR_LABEL}`}>
             {t.date}
           </label>
           <input
@@ -127,10 +130,10 @@ export function BirthForm({
             }}
             aria-invalid={state.errorField === "date"}
             aria-describedby={state.errorField === "date" ? "birth-error" : undefined}
-            className={`mt-2 ${field} px-4 text-[15px] tracking-wider`}
+            className={`mt-1.5 ${FIELD_CLASS}`}
             placeholder="19940315"
           />
-          <p className="mt-1.5 text-[12px] text-[var(--color-muted)]">
+          <p className={HINT}>
             {fmt(t.dateHint, { calendar: calendar === "lunar" ? t.lunar : t.solar })}
           </p>
         </div>
@@ -141,10 +144,10 @@ export function BirthForm({
         있으니 고르지 않아도 넘어가게 두고, 대신 무엇이 얕아지는지 적는다.
       */}
       <div>
-        <span className="block text-[13px] font-semibold text-[var(--color-text)]">
-          {t.gender} <span className="text-[var(--color-muted)]">{t.optional}</span>
+        <span className={`block ${KR_LABEL}`}>
+          {t.gender} <span className="text-(--kr-text-muted)">{t.optional}</span>
         </span>
-        <div className="mt-2 flex gap-2">
+        <div className="mt-1.5 flex gap-2">
           {[
             { value: "male", label: t.male },
             { value: "female", label: t.female },
@@ -152,7 +155,7 @@ export function BirthForm({
           ].map((opt) => (
             <label
               key={opt.value || "none"}
-              className={choice(gender === opt.value)}
+              className={choiceClass(gender === opt.value)}
             >
               <input
                 type="radio"
@@ -166,11 +169,9 @@ export function BirthForm({
             </label>
           ))}
         </div>
-        <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--color-muted)]">
-          {t.genderNote}
-        </p>
+        <p className={HINT}>{t.genderNote}</p>
         {!inviterId && (
-          <p className="mt-1 text-[12px] leading-relaxed text-[var(--color-muted)]">
+          <p className={HINT}>
             {t.genderReportNote}
           </p>
         )}
@@ -179,17 +180,15 @@ export function BirthForm({
       {/* 음력으로 알고 있는 사람이 적지 않다. 받아서 양력으로 바꾼다.
           음력 생일을 흔히 쓰지 않는 언어에서는 선택지를 감춘다. */}
       <div hidden={!offersLunar(locale)}>
-        <span className="block text-[13px] font-semibold text-[var(--color-text)]">
-          {t.calendar}
-        </span>
-        <div className="mt-2 flex gap-2">
+        <span className={`block ${KR_LABEL}`}>{t.calendar}</span>
+        <div className="mt-1.5 flex gap-2">
           {[
             { value: "solar", label: t.solar },
             { value: "lunar", label: t.lunar },
           ].map((opt) => (
             <label
               key={opt.value}
-              className={choice(calendar === opt.value)}
+              className={choiceClass(calendar === opt.value)}
             >
               <input
                 type="radio"
@@ -205,15 +204,15 @@ export function BirthForm({
         </div>
 
         {calendar === "lunar" && (
-          <label className="mt-2 flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 py-3">
+          <label className={`mt-1 flex min-h-12 cursor-pointer items-center gap-2 ${KR_LABEL}`}>
             <input
               type="checkbox"
               name="leapMonth"
-              className="accent-[var(--color-gold)]"
+              className="size-5 shrink-0 accent-(--kr-text)"
             />
-            <span className="text-[13px]">
+            <span>
               {t.leapMonth}
-              <span className="ml-1 text-[var(--color-muted)]">
+              <span className="ml-1 text-(--kr-text-muted)">
                 {t.leapMonthNote}
               </span>
             </span>
@@ -222,20 +221,17 @@ export function BirthForm({
       </div>
 
       <div>
-        <div className="flex items-center justify-between">
-          <label
-            htmlFor="time"
-            className="text-[13px] font-semibold text-[var(--color-text)]"
-          >
+        <div className="flex flex-wrap items-center justify-between gap-x-3">
+          <label htmlFor="time" className={KR_LABEL}>
             {t.time}
           </label>
-          <label className="flex cursor-pointer items-center gap-1.5 text-[12px] text-[var(--color-muted)]">
+          <label className={`flex min-h-12 cursor-pointer items-center gap-2 ${KR_LABEL}`}>
             <input
               type="checkbox"
               name="unknownTime"
               checked={unknownTime}
               onChange={(e) => setUnknownTime(e.target.checked)}
-              className="accent-[var(--color-gold)]"
+              className="size-5 shrink-0 accent-(--kr-text)"
             />
             {t.unknownTime}
           </label>
@@ -254,10 +250,10 @@ export function BirthForm({
           disabled={unknownTime}
           aria-invalid={state.errorField === "time"}
           aria-describedby={state.errorField === "time" ? "birth-error" : undefined}
-          className={`mt-2 ${field} px-4 text-[15px] tracking-wider`}
+          className={FIELD_CLASS}
           placeholder="0930"
         />
-        <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--color-muted)]">
+        <p className={HINT}>
           {t.timeHint}
           <br />
           {t.timeNote}
@@ -268,12 +264,9 @@ export function BirthForm({
 
       {/* 닉네임은 맨 뒤 칸이다. Key 를 달지 않아 오류 문구 바로 앞 Key 는 출생지 칸으로 남는다. */}
       <div>
-        <label
-          htmlFor="nickname"
-          className="block text-[13px] font-semibold text-[var(--color-text)]"
-        >
+        <label htmlFor="nickname" className={`block ${KR_LABEL}`}>
           {nicknameLabel ?? t.nickname}{" "}
-          <span className="text-[var(--color-muted)]">{t.optional}</span>
+          <span className="text-(--kr-text-muted)">{t.optional}</span>
         </label>
         <input
           id="nickname"
@@ -281,7 +274,7 @@ export function BirthForm({
           type="text"
           maxLength={12}
           autoComplete="off"
-          className={`mt-2 ${field} px-4 text-[15px]`}
+          className={`mt-1.5 ${FIELD_CLASS}`}
           placeholder={t.nicknamePlaceholder}
         />
       </div>
@@ -291,7 +284,7 @@ export function BirthForm({
           id="birth-error"
           data-ux-key={isUnderAge ? AGE_LIMIT_OFF_UX_KEYS.underAgeNotice : uxKeys?.error}
           role={isUnderAge || uxKeys?.error ? "alert" : undefined}
-          className="rounded-xl border border-[var(--color-split)]/40 bg-[var(--color-split)]/10 px-4 py-3 text-[13px] text-[var(--color-split)]"
+          className={FIELD_ERROR_CLASS}
         >
           {state.error}
         </p>
@@ -300,14 +293,9 @@ export function BirthForm({
       {notice}
 
       {/* 안내 전문 바로 다음 형제가 제출 버튼이어야 해서 숨은 칸과 대기 표시는 버튼 뒤에 둔다. */}
-      <button
-        type="submit"
-        disabled={pending}
-        data-ux-key={uxKeys?.submit}
-        className={`${buttonPrimary} w-full`}
-      >
+      <Button type="submit" disabled={pending} uxKey={uxKeys?.submit}>
         <span data-ux-key={uxKeys?.submitText}>{pending ? t.pending : submitLabel}</span>
-      </button>
+      </Button>
 
       {/* 서버가 오류 문구와 넘어갈 주소를 이 언어로 만든다. */}
       <input type="hidden" name="locale" value={locale} />

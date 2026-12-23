@@ -5,13 +5,14 @@
 import type { JSX } from "react";
 
 import { epicUxKey } from "@/components/checkout/ux-key";
+import { KR_HEADLINE } from "@/components/newyear/kr-ui";
 
 export function ResultHeader(props: { title: string }): JSX.Element {
   return (
-    <header className="mb-7">
+    <header className="mb-6 pt-4">
       <h1
         data-ux-key={epicUxKey("03", "result_title")}
-        className="font-display text-3xl font-bold break-keep text-[var(--color-text)]"
+        className={`${KR_HEADLINE} break-keep`}
       >
         {props.title}
       </h1>

@@ -5,10 +5,14 @@ import type { JSX } from "react";
 
 import { TrackOnFirstView } from "@/components/analytics/TrackOnFirstView";
 import { epicUxKey } from "@/components/checkout/ux-key";
+import { LINK_LINE_CLASS } from "@/components/fortune-calendar/area-style";
+import { KR_BODY, KR_LABEL } from "@/components/newyear/kr-ui";
 import { UX_KEY_MATCH_FREE_NOTICE } from "@/components/omikuji/ux-key";
 import { shareUxKey } from "@/components/share-ux-key";
 import { markedShareUrl, trackShareClick } from "@/components/share/share-surface";
 import { ShareViewTracker, useInsideShareView } from "@/components/share/ShareViewTracker";
+import { Button } from "@/components/ui/Button";
+import { patchClass } from "@/components/ui/Patch";
 import { useI18n } from "@/i18n/client";
 import type { AppLocale } from "@/i18n/config";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
@@ -18,8 +22,6 @@ import { trackEvent } from "@/lib/analytics/client";
 import type { ShareSurface } from "@/lib/share/share-marker";
 import { tagShareUrl } from "@/lib/traffic/share-tag";
 import { isFreeOpen } from "@/server/paid-sale/free-open";
-
-import { card } from "./ui";
 
 /**
  * 결과와 궁합 공유.
@@ -77,29 +79,16 @@ export function ShareBar({
   }
 
   const box = (
-    <div data-ux-key={shareUxKey("01", "share_box")} className={`mt-14 ${card} p-5`}>
-      <div className="text-[15px] font-semibold">{t.title}</div>
-      <div className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">
-        {t.note}
-      </div>
+    <div data-ui="patch" data-ux-key={shareUxKey("01", "share_box")} className={patchClass("kr-yeonssuk")}>
+      <div className={`${KR_BODY} font-bold`}>{t.title}</div>
+      <div className={`${KR_LABEL} mt-1`}>{t.note}</div>
       <div className="mt-4 flex gap-2">
-        <button
-          type="button"
-          data-ux-key={shareUxKey("01", "share_button")}
-          onClick={share}
-          // 연한 금색 바탕 위 금색 글자는 4.23:1 이라 기준 4.5:1 에 모자랐다(S5 대비 점검). 궁합 공유 상자의 카카오톡 버튼과 같은 진한 글자색을 쓴다.
-          className="h-11 flex-1 rounded-full bg-[var(--color-gold)]/15 text-[14px] font-semibold text-[var(--color-gold-soft)]"
-        >
+        <Button variant="secondary" uxKey={shareUxKey("01", "share_button")} onClick={share} className="min-w-0 flex-1">
           {buttons.share}
-        </button>
-        <button
-          type="button"
-          data-ux-key={shareUxKey("01", "copy_button")}
-          onClick={copy}
-          className="h-11 flex-1 rounded-full border border-[var(--color-line)] text-[14px] font-semibold text-[var(--color-text)]"
-        >
+        </Button>
+        <Button variant="secondary" uxKey={shareUxKey("01", "copy_button")} onClick={copy} className="min-w-0 flex-1">
           {copied ? buttons.copied : buttons.copy}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -135,8 +124,6 @@ function matchShareLabels(locale: string, existingCopy: string): { shareKakao: s
   const shareCopy = isEpicDictionaryLocale(locale) ? resultDictionary[locale].match.shareCopy : existingCopy;
   return { shareKakao, shareCopy, shareNative };
 }
-
-const SHARE_BUTTON = "h-11 flex-1 touch-manipulation rounded-full text-[14px] font-semibold break-keep";
 
 /**
  * 궁합 화면 공유 상자 (ADR-0029 6절). 잠긴 궁합과 연 궁합이 같은 부품·같은 Key 를 쓴다.
@@ -212,55 +199,44 @@ export function MatchShareBox({ state, url, title, note, surface }: MatchShareBo
     <TrackOnFirstView event="match_share_box_view" params={{ state }} threshold={0.5} onTracked={trackShareView}>
       <section
         data-ux-key={epicUxKey("07", "share_box")}
-        className={`mt-14 ${card} p-4`}
+        data-ui="patch"
+        // 채운 버튼의 경계 대비가 어두운 쑥색 위에서 3:1 에 못 미쳐 어두운 판에서 옻칠 면이 되는 톤을 쓴다.
+        className={patchClass("kr-yeonchija")}
       >
-        <h2 data-ux-key={epicUxKey("07", "share_title")} className="text-[14px] font-semibold break-keep text-[var(--color-text)]">
+        <h2 data-ux-key={epicUxKey("07", "share_title")} className={`${KR_BODY} font-bold break-keep`}>
           {title}
         </h2>
         {note &&
           (isFreeOpen() ? (
-            <p data-ux-key={UX_KEY_MATCH_FREE_NOTICE} className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">
+            <p data-ux-key={UX_KEY_MATCH_FREE_NOTICE} className={`${KR_LABEL} mt-1`}>
               {messages.share.match.freeNote}
             </p>
           ) : (
-            <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">{note}</p>
+            <p className={`${KR_LABEL} mt-1`}>{note}</p>
           ))}
-        <a
-          href={url}
-          data-ux-key={shareUxKey("02", "share_url")}
-          className="mt-1 block truncate text-[14px] font-semibold text-[var(--color-gold)] underline underline-offset-2"
-        >
+        <a href={url} data-ux-key={shareUxKey("02", "share_url")} className={LINK_LINE_CLASS}>
           {markedShareUrl(fullUrl, surface)}
         </a>
-        <div className="mt-3 flex gap-2">
+        {/* 채운 버튼은 하나다. 카카오톡 버튼이 있으면 그 버튼이고 없으면 링크 복사다. */}
+        <div className="mt-4 flex gap-2">
           {kakao && (
-            <button
-              type="button"
-              data-ux-key={epicUxKey("07", "share_kakao")}
-              onClick={sendKakao}
-              className={`${SHARE_BUTTON} bg-[var(--color-gold)]/15 text-[var(--color-gold-soft)]`}
-            >
+            <Button variant="primary" uxKey={epicUxKey("07", "share_kakao")} onClick={sendKakao} className="min-w-0 flex-1">
               {labels.shareKakao}
-            </button>
+            </Button>
           )}
-          <button
-            type="button"
-            data-ux-key={epicUxKey("07", "share_copy")}
+          <Button
+            variant={kakao ? "secondary" : "primary"}
+            uxKey={epicUxKey("07", "share_copy")}
             onClick={copy}
-            className={`${SHARE_BUTTON} border border-[var(--color-line)] text-[var(--color-text)]`}
+            className="min-w-0 flex-1"
           >
             {copied ? messages.share.copied : labels.shareCopy}
-          </button>
+          </Button>
         </div>
         {nativeShare && (
-          <button
-            type="button"
-            data-ux-key={epicUxKey("07", "share_native")}
-            onClick={share}
-            className={`${SHARE_BUTTON} mt-2 w-full border border-[var(--color-line)] text-[var(--color-text)]`}
-          >
+          <Button variant="secondary" uxKey={epicUxKey("07", "share_native")} onClick={share} className="mt-2">
             {labels.shareNative}
-          </button>
+          </Button>
         )}
       </section>
     </TrackOnFirstView>

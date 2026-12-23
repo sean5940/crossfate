@@ -17,12 +17,13 @@
 
 import type { ButtonHTMLAttributes, InputHTMLAttributes, JSX, ReactNode } from "react";
 
+import { KR_PRIMARY_BUTTON } from "@/components/newyear/kr-ui";
 import { isFreeOpen } from "@/server/paid-sale/free-open";
 
 import { CheckoutNoticeFold } from "./CheckoutNoticeFold";
 import { CHECKOUT_FOLD_MESSAGES_KO, splitWithdrawalNotice } from "./checkout-messages";
 import type { CheckoutFoldMessages, CheckoutSectionHeadings, OpenStepCheckoutMessages } from "./checkout-messages";
-import { NOTICE_BOX_CLASS } from "./notice-style";
+import { CHECKOUT_LINK_CLASS, NOTICE_BOX_CLASS } from "./notice-style";
 import { UX_KEY_ATTR, uxKeyCheckoutFold } from "./ux-key";
 
 export interface CheckoutOpenStepBlockProps {
@@ -51,7 +52,8 @@ export interface CheckoutOpenStepBlockProps {
 const UX_KEY_PREFIX = "ux.open_to_unlock.04";
 
 /** 접힘 안 세 문단의 글자 모양이다. 면·테두리를 두지 않는다. */
-const FOLD_BODY_CLASS = "mt-2 text-base font-normal leading-relaxed text-[var(--color-text)]";
+const FOLD_BODY_CLASS = "mt-2 text-base font-normal leading-relaxed text-(--kr-text)";
+const FOLD_TITLE_CLASS = "text-[15px] leading-[22px] font-bold";
 
 /** 한국어 환불 정책 공개 주소다. 한국어는 언어 접두어가 없다(`publicPath("ko", "/legal/refund")`). */
 const DEFAULT_REFUND_POLICY_HREF = "/legal/refund";
@@ -78,7 +80,7 @@ export function CheckoutOpenStepBlock({
   return (
     <>
       <CheckoutNoticeFold messages={foldMessages}>
-        <h3 className="mt-4 text-sm font-semibold">{headings?.deliveryHeading || foldMessages.deliveryMethodHeading}</h3>
+        <h3 className={`${FOLD_TITLE_CLASS} mt-4`}>{headings?.deliveryHeading || foldMessages.deliveryMethodHeading}</h3>
         <p
           {...{ [UX_KEY_ATTR]: `${UX_KEY_PREFIX}.delivery_method` }}
           className={FOLD_BODY_CLASS}
@@ -86,12 +88,12 @@ export function CheckoutOpenStepBlock({
           {messages.deliveryMethod}
         </p>
 
-        <h3 className="mt-3 text-sm font-semibold">{headings?.withdrawalHeading || foldMessages.withdrawalHeading}</h3>
+        <h3 className={`${FOLD_TITLE_CLASS} mt-3`}>{headings?.withdrawalHeading || foldMessages.withdrawalHeading}</h3>
         <div {...{ [UX_KEY_ATTR]: `${UX_KEY_PREFIX}.withdrawal_notice` }} className={FOLD_BODY_CLASS}>
           {foldedWithdrawalNotice}
         </div>
 
-        <h3 className="mt-3 text-sm font-semibold">{foldMessages.anyoneOpensHeading}</h3>
+        <h3 className={`${FOLD_TITLE_CLASS} mt-3`}>{foldMessages.anyoneOpensHeading}</h3>
         <div {...{ [UX_KEY_ATTR]: `${UX_KEY_PREFIX}.anyone_opens_notice` }} className={FOLD_BODY_CLASS}>
           {messages.anyoneOpensNotice}
         </div>
@@ -100,7 +102,7 @@ export function CheckoutOpenStepBlock({
       <a
         {...{ [UX_KEY_ATTR]: uxKeyCheckoutFold("refund_link") }}
         href={refundPolicyHref}
-        className="mt-3 inline-block text-sm text-[var(--color-muted)] underline underline-offset-2"
+        className={`${CHECKOUT_LINK_CLASS} mt-1`}
       >
         {foldMessages.refundLink}
       </a>
@@ -120,7 +122,7 @@ export function CheckoutOpenStepBlock({
         <>
           <label
             {...{ [UX_KEY_ATTR]: `${UX_KEY_PREFIX}.consent_label` }}
-            className="mt-3 flex min-h-11 cursor-pointer items-start gap-2 py-2 text-base leading-relaxed [&>input]:mt-1 [&>input]:accent-[var(--color-gold)]"
+            className="mt-3 flex min-h-12 cursor-pointer items-start gap-3 py-3 text-base leading-relaxed [&>input]:mt-1 [&>input]:size-5 [&>input]:shrink-0 [&>input]:accent-(--kr-hongwha)"
           >
             <input type="checkbox" {...consentInputProps} {...{ [UX_KEY_ATTR]: `${UX_KEY_PREFIX}.consent_checkbox` }} />
             <span>{messages.consentLabel}</span>
@@ -130,7 +132,8 @@ export function CheckoutOpenStepBlock({
             type="submit"
             {...payButtonProps}
             {...{ [UX_KEY_ATTR]: `${UX_KEY_PREFIX}.pay_button` }}
-            className="mt-4 flex h-16 w-full items-center justify-center rounded-full bg-[var(--color-gold)] text-xl font-bold text-[var(--color-ink)] transition-transform active:scale-[0.98] disabled:opacity-50"
+            data-ui="button-primary"
+            className={`${KR_PRIMARY_BUTTON} mt-4`}
           >
             {messages.payButton}
             {payButtonAddon}

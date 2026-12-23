@@ -3,6 +3,9 @@
 import Link from "next/link";
 import type { JSX } from "react";
 
+import { KR_BRAND } from "@/components/newyear/kr-ui";
+import { CHECKOUT_LINK_CLASS } from "@/components/open-step/notice-style";
+import { Patch, PatchGrid } from "@/components/ui/Patch";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
 import type { SaleMessages } from "./sale-messages";
@@ -18,8 +21,6 @@ export interface CheckoutUnavailableProps {
   refundLabel: string;
 }
 
-const LINK_CLASS = "text-[var(--color-muted)] underline underline-offset-4";
-
 export function CheckoutUnavailable({
   product,
   messages,
@@ -29,19 +30,21 @@ export function CheckoutUnavailable({
   refundLabel,
 }: CheckoutUnavailableProps): JSX.Element {
   return (
-    <div>
-      <h2 data-ux-key={uxKeyGL("04", "product_name")} className="font-display text-xl font-bold">
-        {messages.productName[product]}
-      </h2>
-      <SaleUnavailableNotice screen="04" message={messages.unavailableNotice} />
-      <p className="mt-3 flex justify-center gap-4 text-[11px]">
-        <Link href={termsHref} data-ux-key={uxKeyGL("04", "terms_link")} className={LINK_CLASS}>
-          {termsLabel}
-        </Link>
-        <Link href={refundHref} data-ux-key={uxKeyGL("04", "refund_link")} className={LINK_CLASS}>
-          {refundLabel}
-        </Link>
-      </p>
-    </div>
+    <PatchGrid columns={1}>
+      <Patch tone="kr-saemosi">
+        <h2 data-ux-key={uxKeyGL("04", "product_name")} className={`${KR_BRAND} break-keep`}>
+          {messages.productName[product]}
+        </h2>
+        <SaleUnavailableNotice screen="04" message={messages.unavailableNotice} />
+        <p className="mt-3 flex flex-wrap justify-center gap-x-4">
+          <Link href={termsHref} data-ux-key={uxKeyGL("04", "terms_link")} className={CHECKOUT_LINK_CLASS}>
+            {termsLabel}
+          </Link>
+          <Link href={refundHref} data-ux-key={uxKeyGL("04", "refund_link")} className={CHECKOUT_LINK_CLASS}>
+            {refundLabel}
+          </Link>
+        </p>
+      </Patch>
+    </PatchGrid>
   );
 }

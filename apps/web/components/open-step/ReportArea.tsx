@@ -12,6 +12,8 @@ import type { JSX } from "react";
 import { UnconfirmedPaymentNotice } from "@/components/global-launch/UnconfirmedPaymentNotice";
 import { UNCONFIRMED_MESSAGES_KO, type UnconfirmedMessages } from "@/components/global-launch/unconfirmed-messages";
 import { offerScreenOf } from "@/components/global-launch/ux-key";
+import { KR_BRAND } from "@/components/newyear/kr-ui";
+import { patchClass } from "@/components/ui/Patch";
 import type { AppLocale } from "@/i18n/config";
 import { getRefundContact } from "@/i18n/legal/refund-contact";
 import type { ReportView } from "@/server/open-step/report-view";
@@ -55,8 +57,8 @@ export function ReportArea(props: ReportAreaProps): JSX.Element {
   if (view.kind === "unconfirmed") {
     const keyAttr = (element: "report_area" | "report_title") => ({ [UX_KEY_ATTR]: uxKey(screenOf(view.product), element) });
     return (
-      <section className="mt-12" {...keyAttr("report_area")}>
-        <h2 className="font-display text-2xl font-bold break-keep" {...keyAttr("report_title")}>
+      <section data-ui="patch" className={patchClass("kr-saemosi")} {...keyAttr("report_area")}>
+        <h2 className={`${KR_BRAND} break-keep`} {...keyAttr("report_title")}>
           {view.title}
         </h2>
         <UnconfirmedPaymentNotice

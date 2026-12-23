@@ -1,12 +1,11 @@
 // 32가지 유형 목록 페이지(/type). 한국어에만 있고 다른 언어는 404 다(TASK-2).
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { TypeIndexList } from "@/components/type-pages/TypeIndexList";
+import { PageFrame } from "@/components/ui/PageFrame";
 import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
-import { localePath } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { webPageJsonLdBlock } from "@/server/seo/page-json-ld";
@@ -32,17 +31,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 export default async function TypeIndexPage({ params }: Params) {
-  const { ui } = await resolveKo(params);
+  await resolveKo(params);
   const ld = webPageJsonLdBlock(findPublicPage("type_index"), "ko", TYPE_PAGE_UI_COPY_KO.hubLead);
   return (
-    <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
+    <PageFrame locale="ko" pathname="/type">
       {ld && <JsonLdScript json={ld} />}
-      <Link href={localePath("ko", "/")} className="font-display text-xs text-[var(--color-gold-soft)]">
-        {ui.meta.brand}
-      </Link>
-      <div className="mt-4">
+      <div className="max-w-2xl pt-4">
         <TypeIndexList />
       </div>
-    </main>
+    </PageFrame>
   );
 }

@@ -7,7 +7,8 @@
 import type { JSX } from "react";
 
 import { epicUxKey } from "@/components/checkout/ux-key";
-import { card } from "@/components/ui";
+import { KR_BODY, KR_BRAND, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
+import { patchClass } from "@/components/ui/Patch";
 import type { AppLocale } from "@/i18n/config";
 import checkoutDictionary from "@/i18n/epic-20261104-checkout.json";
 import { isFreeOpen } from "@/server/paid-sale/free-open";
@@ -31,23 +32,25 @@ export function PurchaseGuideCard({ screen, href, name, intro, includes, priceLa
   if (isFreeOpen()) return null;
   return (
     <section
+      data-ui="patch"
       data-ux-key={epicUxKey(screen, "guide_card")}
-      className={`${card} p-5`}
+      className={patchClass("kr-saemosi")}
     >
-      <h2 className="break-keep font-display text-xl text-[var(--color-gold-soft)]">{name}</h2>
-      <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted)]">{intro}</p>
-      <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-relaxed text-[var(--color-text)]">
+      <h2 className={`${KR_BRAND} break-keep`}>{name}</h2>
+      <p className={`${KR_BODY} mt-2`}>{intro}</p>
+      <ul className={`${KR_BODY} mt-3 list-disc space-y-1 pl-5`}>
         {includes.map((item) => (
           <li key={item}>{item}</li>
         ))}
       </ul>
-      <p data-ux-key={epicUxKey(screen, "guide_price")} className="mt-4 text-base font-bold text-[var(--color-text)]">
+      <p data-ux-key={epicUxKey(screen, "guide_price")} className={`${KR_BODY} mt-4 font-bold`}>
         {priceLabel}
       </p>
       <a
         href={href}
+        data-ui="button-secondary"
         data-ux-key={epicUxKey(screen, "guide_button")}
-        className="mt-4 flex min-h-11 w-full items-center justify-center rounded-full border border-[var(--color-gold)] px-5 text-sm font-semibold text-[var(--color-gold-soft)] break-keep"
+        className={`${KR_SECONDARY_BUTTON} mt-4 break-keep`}
       >
         {buttonLabel}
       </a>

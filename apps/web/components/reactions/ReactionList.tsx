@@ -6,7 +6,10 @@
  */
 import type { JSX, ReactNode } from "react";
 
+import { KR_BRAND } from "@/components/newyear/kr-ui";
+import { SEAM_EDGE_CLASS } from "@/components/result-layout/seam-edge";
 import { resultUxKey } from "@/components/result-layout/ux-key";
+import { patchClass } from "@/components/ui/Patch";
 import type { ReactionValue } from "@/server/reactions/reaction-store";
 import type { SubtypeCode } from "@/server/result-view/subtypes";
 import type { TraitAxis } from "@/server/result-view/timing-item";
@@ -37,10 +40,14 @@ export interface ReactionListProps {
 
 export function ReactionList(props: ReactionListProps): JSX.Element {
   // 항목을 따로 감싸지 않고 섹션 직계 자식으로 둬야 `afterTiming` 이 섹션의 마지막 자식이 된다.
-  // 제목 아래 16px(gap 12px + mb 4px)·항목 사이 12px 는 감싸던 때와 같다.
+  // 섹션이 조각 한 장이고 항목은 그 안에서 솔기 선으로만 나눈다.
   return (
-    <section className="mt-10 flex flex-col gap-3" data-ux-key={resultUxKey("03", "reaction_list")}>
-      <h2 className="mb-1 font-display text-xl font-bold break-keep" data-ux-key={resultUxKey("03", "reaction_heading")}>
+    <section
+      data-ui="patch"
+      className={`${patchClass("kr-saemosi")} ${SEAM_EDGE_CLASS} flex! flex-col`}
+      data-ux-key={resultUxKey("03", "reaction_list")}
+    >
+      <h2 className={`${KR_BRAND} mb-4 break-keep`} data-ux-key={resultUxKey("03", "reaction_heading")}>
         {props.messages.heading}
       </h2>
       {props.items.map((item) => (

@@ -7,6 +7,8 @@
 import type { JSX } from "react";
 
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
+import { KR_BODY, KR_HEADLINE } from "@/components/newyear/kr-ui";
+import { Patch, PatchGrid } from "@/components/ui/Patch";
 import type { AppLocale } from "@/i18n/config";
 import formsDictionary from "@/i18n/epic-20261104-forms.json";
 import { getMessages } from "@/i18n/messages";
@@ -23,23 +25,27 @@ export interface InvitePageBodyProps {
 
 export function InvitePageBody({ role, title, lead, form, howTo, sendLinkBox }: InvitePageBodyProps): JSX.Element {
   return (
-    <>
+    <div className="max-w-2xl pt-4">
       <TrackOnMount event="invite_view" params={{ role }} />
-      <h1 className="font-display text-3xl font-bold break-keep">{title}</h1>
-      <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-muted)]">{lead}</p>
-      {role === "owner" ? (
-        <>
-          {sendLinkBox}
-          {howTo}
-          {form}
-        </>
-      ) : (
-        <>
-          {form}
-          {howTo}
-        </>
-      )}
-    </>
+      <PatchGrid columns={1}>
+        <Patch tone="kr-saemosi" weave>
+          <h1 className={KR_HEADLINE}>{title}</h1>
+          <p className={`mt-2 ${KR_BODY} text-(--kr-text-muted)`}>{lead}</p>
+        </Patch>
+        {role === "owner" ? (
+          <>
+            {sendLinkBox}
+            {howTo}
+            {form}
+          </>
+        ) : (
+          <>
+            {form}
+            {howTo}
+          </>
+        )}
+      </PatchGrid>
+    </div>
   );
 }
 

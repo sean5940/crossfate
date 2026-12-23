@@ -9,11 +9,13 @@
 
 import type React from "react";
 
+import { KR_BODY, KR_BRAND, KR_HEADLINE, KR_LABEL, KR_PRIMARY_BUTTON } from "@/components/newyear/kr-ui";
 import { NOTICE_BOX_CLASS } from "@/components/open-step/notice-style";
 import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
 import { isFreeOpen } from "@/server/paid-sale/free-open";
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
 
+import { ROW_TITLE_CLASS } from "./area-style";
 import type { PeriodCheckoutMessages } from "./messages";
 import { checkoutScreenOf, fcKeyAttr, openNoticeElement } from "./ux-key";
 
@@ -42,40 +44,31 @@ export function PeriodCheckoutBlock({
     <>
       <h2
         {...fcKeyAttr(screen, "product_name")}
-        className="mt-4 font-display text-2xl font-bold leading-snug break-keep text-[var(--color-gold-soft)]"
+        className={`${KR_BRAND} break-keep`}
       >
         {messages.productName}
       </h2>
-      <p {...fcKeyAttr(screen, "target")} className="mt-2 text-[14px] leading-relaxed text-[var(--color-muted)]">
+      <p {...fcKeyAttr(screen, "target")} className={`${KR_LABEL} mt-1 text-(--kr-text-muted)`}>
         {messages.target}
       </p>
-      <p
-        {...fcKeyAttr(screen, "price")}
-        className="mt-2 font-display text-2xl font-bold break-keep text-[var(--color-gold)]"
-      >
+      <p {...fcKeyAttr(screen, "price")} className={`${KR_HEADLINE} mt-3 break-keep`}>
         {messages.price}
       </p>
-      <p {...fcKeyAttr(screen, "product_description")} className="mt-3 text-[14px] leading-relaxed">
+      <p {...fcKeyAttr(screen, "product_description")} className={`${KR_BODY} mt-3`}>
         {messages.description}
       </p>
       {minorNotice && (
-        <p
-          data-ux-key={AGE_LIMIT_OFF_UX_KEYS.minorCancelNotice}
-          className="mt-2 text-[14px] leading-relaxed text-[var(--color-muted)]"
-        >
+        <p data-ux-key={AGE_LIMIT_OFF_UX_KEYS.minorCancelNotice} className={`${KR_LABEL} mt-2 text-(--kr-text-muted)`}>
           {minorNotice}
         </p>
       )}
 
-      <h3 className="mt-5 text-[13px] font-semibold">{messages.deliveryMethodHeading}</h3>
-      <p
-        {...fcKeyAttr(screen, "delivery_method")}
-        className="mt-1 text-[12px] leading-relaxed text-[var(--color-muted)]"
-      >
+      <h3 className={`${ROW_TITLE_CLASS} mt-6`}>{messages.deliveryMethodHeading}</h3>
+      <p {...fcKeyAttr(screen, "delivery_method")} className={`${KR_LABEL} mt-1 text-(--kr-text-muted)`}>
         {messages.deliveryMethod}
       </p>
 
-      <h3 className="mt-4 text-[13px] font-semibold">{messages.withdrawalHeading}</h3>
+      <h3 className={`${ROW_TITLE_CLASS} mt-6`}>{messages.withdrawalHeading}</h3>
       <div {...fcKeyAttr(screen, "withdrawal_notice")} className={`mt-2 ${NOTICE_BOX_CLASS}`}>
         {messages.withdrawalNotice}
       </div>
@@ -86,7 +79,7 @@ export function PeriodCheckoutBlock({
 
       <label
         {...fcKeyAttr(screen, "consent_label")}
-        className="mt-3 flex cursor-pointer items-start gap-2 rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 py-3 text-base leading-relaxed [&>input]:mt-1 [&>input]:accent-[var(--color-gold)]"
+        className="mt-3 flex min-h-12 cursor-pointer items-start gap-3 py-3 text-base leading-relaxed [&>input]:mt-1 [&>input]:size-5 [&>input]:shrink-0 [&>input]:accent-(--kr-hongwha)"
       >
         <input type="checkbox" {...consentInputProps} {...fcKeyAttr(screen, "consent_checkbox")} />
         <span>{messages.consentLabel}</span>
@@ -98,7 +91,7 @@ export function PeriodCheckoutBlock({
         type="submit"
         {...payButtonProps}
         {...fcKeyAttr(screen, "pay_button")}
-        className="mt-4 flex h-16 w-full items-center justify-center rounded-full bg-[var(--color-gold)] text-xl font-bold text-[var(--color-ink)] transition-transform active:scale-[0.98] disabled:opacity-50"
+        className={`${KR_PRIMARY_BUTTON} mt-4`}
       >
         {messages.payButton}
       </button>

@@ -14,6 +14,7 @@ import * as React from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
+import { KR_LABEL } from "@/components/newyear/kr-ui";
 import { MatchShareBox, matchShareUrl } from "@/components/ShareBar";
 import { I18nProvider } from "@/i18n/client";
 import { SUPPORTED_LOCALES, type SupportedLocale } from "@/i18n/config";
@@ -64,7 +65,7 @@ function renderUnlocked(locale: SupportedLocale): HTMLElement {
 it("무료 열기면 연 궁합의 결제 안내 자리에 무료 안내 한 줄만 그린다", () => {
   const box = renderUnlocked("ko");
   expect(box.querySelector(FREE_NOTICE_SELECTOR)?.outerHTML).toBe(
-    '<p data-ux-key="ux.epic_20261220_i2.03.free_notice" class="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">생년월일을 다시 넣으면 새 궁합도 무료로 볼 수 있어요.</p>',
+    `<p data-ux-key="ux.epic_20261220_i2.03.free_notice" class="${KR_LABEL} mt-1">생년월일을 다시 넣으면 새 궁합도 무료로 볼 수 있어요.</p>`,
   );
   expect(box.querySelectorAll("p")).toHaveLength(1);
   expect(box.textContent).not.toContain("결제");

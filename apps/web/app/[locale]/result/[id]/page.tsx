@@ -25,7 +25,6 @@ import { ReportArea } from "@/components/open-step/ReportArea";
 import { BirthPlaceRow } from "@/components/place/BirthPlaceRow";
 import { getGuideCardMessages, PurchaseGuideCard } from "@/components/premium/PurchaseGuideCard";
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
-import { StickyBuyBar } from "@/components/premium/StickyBuyBar";
 import { LuckReportView } from "@/components/PremiumReports";
 import { ShareBar } from "@/components/ShareBar";
 import { GroupArea } from "@/components/fortune-calendar/GroupArea";
@@ -51,10 +50,12 @@ import { luckDeepCheckoutTarget } from "@/components/result-layout/luck-deep-che
 import { getResultLayoutMessages, getResultServiceName } from "@/components/result-layout/messages";
 import { RESULT_LAYOUT_UX_KEY, RESULT_SERVICE_NAME_LINE_UX_KEY } from "@/components/result-layout/ux-key-2";
 import { luckDeepEntryLabel, luckDeepEntryPriceLabel } from "@/components/result-layout/timing-messages";
+import { KR_BODY, KR_CAPTION } from "@/components/newyear/kr-ui";
+import { PageFrame } from "@/components/ui/PageFrame";
+import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { localePath, type AppLocale } from "@/i18n/config";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
 import { isEpicDictionaryLocale } from "@/i18n/result-screen";
-import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
 import { genderPickView } from "@/lib/genderPick";
 import { findUnlockedPurchase } from "@/lib/purchase";
@@ -87,9 +88,6 @@ import { readRequestCookieHeader } from "@/server/result-view/request-cookie";
 import { getResultReadingSource } from "@/server/result-view/result-reading-source";
 import { getResultSectionGroupMessages } from "@/server/result-view/section-groups";
 
-/** 고정 구매 막대가 나타나고 숨는 기준 요소 id 다. 안내 카드를 지나면 나타나고 다음 행동이 보이면 숨는다. */
-const GUIDE_CARD_ID = "result-guide-card";
-const NEXT_ACTIONS_ID = "result-next-actions";
 
 type Params = {
   params: Promise<{ locale: string; id: string }>;
@@ -258,7 +256,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
         offer,
       });
   // 결제 화면은 열 해 흐름의 첫 장이 없는 결과(성별 없이 만든 결과)를 결과 화면으로 되돌려 보낸다(`checkout-page.tsx`).
-  // 그런 결과에 카드·고정 구매 막대·진입을 그리면 눌러도 제자리로 돌아오는 막힌 길이라 구매 진입을 두지 않는다.
+  // 그런 결과에 카드·진입을 그리면 눌러도 제자리로 돌아오는 막힌 길이라 구매 진입을 두지 않는다.
   const sellable = luckReport?.chapters[0] !== undefined;
   // 광고 열기 갈래는 구매 흔적이 없고 ko·en 화면이며 팔 수 있는 결과에서만 읽는다(ADR-0037). 그 밖에는 이 칸이 비어 결제 모드와 같다.
   const monetization =
@@ -266,7 +264,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
       ? await loadMonetizationSlot("luck-deep", id)
       : undefined;
   const adSlot = monetization !== undefined && monetization.kind !== "unchanged" ? monetization : null;
-  // 안내 카드를 그리는 결과에는 luck-deep 진입을 둔다. 카드 버튼·고정 구매 막대·진입은 모두 같은 결제 화면을 연다.
+  // 안내 카드를 그리는 결과에는 luck-deep 진입을 둔다. 카드 버튼과 진입은 같은 결제 화면을 연다.
   const guideCardShown = !slotInput.purchased && slotInput.saleOpen && sellable;
   // 팔 수 없는(성별 없이 만든) 결과에 카드 대신 성별 고르기를 그리는 갈래다. 아래 `guideCard` 의 GenderPick 갈래와 같은 조건이다.
   // 이 렌더도 판매 자리를 그렸으므로 진입을 두고 성별 고르기 구획으로 보낸다(ADR-0027 2.3 「판매 자리가 있으면 진입이 있다」).
@@ -348,8 +346,6 @@ export default async function ResultPage({ params, searchParams }: Params) {
     monetization,
     canonicalReading: canonicalReading ?? undefined,
   });
-  // 팔 수 없는 결과는 안내 카드 자리에 카드 대신 이 에픽 전 그 자리의 안내(결과를 만든 브라우저의 성별 고르기)만 두고 막대를 숨긴다.
-  if (model.paidSlotContent === "guide_card" && !sellable) model = { ...model, stickyBuyBarShown: false };
   if (yearBlock !== null) {
     model = insertSectionAfter(model, "luck_flow", { id: "year_fortune", title: t.thisYear, kind: "custom" }, groupMessages);
   }
@@ -367,7 +363,6 @@ export default async function ResultPage({ params, searchParams }: Params) {
   // 다음 행동: 궁합 주 버튼 → 결과 공유 → 그룹 자리. 궁합 카드로 들어왔으면 덩어리째 시작 자리로 감싼다.
   const nextActions = (
     <NextActions
-      id={NEXT_ACTIONS_ID}
       matchHref={localePath(locale, `/invite/${id}`)}
       // ko·en 은 이 에픽 새 문구, 그 밖 로캘은 그 로캘 ui.json 의 궁합 주 버튼 글이다.
       matchLabel={isEpicDictionaryLocale(locale) ? resultDictionary[locale].resultNext.matchButton : t.matchCta}
@@ -386,16 +381,13 @@ export default async function ResultPage({ params, searchParams }: Params) {
   const customSectionBodies: Record<string, JSX.Element> = {
     lucky_items: <LuckyPanel lucky={lucky} t={ui.fortune} />,
     cross_compare: (
-      <div className="space-y-2 pb-4">
-        <p className="text-[13px] leading-relaxed text-[var(--color-muted)]">{t.howBody}</p>
+      <div className="space-y-3 pb-4">
+        <p className={`${KR_CAPTION} text-(--kr-text-muted)`}>{t.howBody}</p>
         <BirthPlaceRow input={stored.input} locale={locale} t={t} />
         {systemSummaries(readings, locale).map((s) => (
-          <div
-            key={s.system}
-            className="flex items-baseline gap-3 rounded-xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-2.5"
-          >
-            <span className="w-20 shrink-0 text-[12px] text-[var(--color-muted)]">{s.name}</span>
-            <span className="text-[13px]">{s.summary}</span>
+          <div key={s.system} className="flex items-baseline gap-3 border-t border-(--kr-seam-line) pt-3">
+            <span className={`${KR_CAPTION} w-20 shrink-0 text-(--kr-text-muted)`}>{s.name}</span>
+            <span className={`${KR_BODY} min-w-0`}>{s.summary}</span>
           </div>
         ))}
         {isEpicDictionaryLocale(locale) &&
@@ -413,19 +405,16 @@ export default async function ResultPage({ params, searchParams }: Params) {
   // 성별 없이 만든 결과(팔 수 없는 결과)는 카드를 그리지 않고 결과를 만든 브라우저에만 성별 고르기를 둔다. 남의 브라우저에는 아무것도 없다.
   const guideCard =
     model.paidSlotContent !== "guide_card" ? null : sellable ? (
-      // 고정 구매 막대는 이 카드가 화면 위로 다 지나간 뒤 나타난다. 막대가 카드를 찾는 id 다.
-      <div id={GUIDE_CARD_ID}>
-        <PurchaseGuideCard
-          screen="03"
-          product="luck-deep"
-          href={checkoutHref}
-          name={luckDeepProduct.name}
-          intro={luckDeepProduct.tagline}
-          includes={luckDeepProduct.includes}
-          priceLabel={(offer.kind === "sell" ? formatPriceLine(offer, reportLocale) : null) ?? luckDeepProduct.priceLabel}
-          buttonLabel={guideButtonLabel}
-        />
-      </div>
+      <PurchaseGuideCard
+        screen="03"
+        product="luck-deep"
+        href={checkoutHref}
+        name={luckDeepProduct.name}
+        intro={luckDeepProduct.tagline}
+        includes={luckDeepProduct.includes}
+        priceLabel={(offer.kind === "sell" ? formatPriceLine(offer, reportLocale) : null) ?? luckDeepProduct.priceLabel}
+        buttonLabel={guideButtonLabel}
+      />
     ) : view === "pick" ? (
       <GenderPick
         readingId={id}
@@ -436,10 +425,10 @@ export default async function ResultPage({ params, searchParams }: Params) {
     ) : null;
   // 산 결과는 리포트 자리다. 결제 확인 뒤 구매는 getReportView 가 그리고 이 에픽 전에 연 본문은 열 해 흐름을 그대로 보인다.
   // 무료 열기는 구매 여부와 상관없이 같은 리포트를 모두 펼친다. 계약 내용 줄도 두지 않는다(구매 여부 표시 없음).
-  // 성별 없이 만든 결과를 만든 브라우저에는 가격·구매 막대 없는 성별 고르기를 그 아래 둔다. 고르면 열 해 흐름 리포트가 된다.
+  // 성별 없이 만든 결과를 만든 브라우저에는 가격 없는 성별 고르기를 그 아래 둔다. 고르면 열 해 흐름 리포트가 된다.
   const reportArea =
     model.paidSlotContent !== "report_area" ? null : freeReport !== null ? (
-      <>
+      <PatchGrid columns={1}>
         {/* 성별 없이 만든 결과에 펼칠 풀이가 없으면 불러오기 오류 대신 성별 고르기만 둔다. 고장이 아니라 아직 없는 풀이다. */}
         {(freeReport.sections.length > 0 || view !== "pick") && (
           <FreeOpenReport
@@ -450,17 +439,21 @@ export default async function ResultPage({ params, searchParams }: Params) {
           />
         )}
         {view === "pick" && <GenderPick readingId={id} product={luckDeepProduct} t={ui.genderPick} free />}
-      </>
+      </PatchGrid>
     ) : reportView.kind !== "unchanged" ? (
-      <>
+      <PatchGrid columns={1}>
         <ReportArea
           view={reportView}
           messages={getOpenStepMessages(locale)}
           unconfirmedMessages={getUnconfirmedMessages(reportLocale)}
           locale={reportLocale}
         />
-        {receipt && <PurchaseReceipt fields={receipt} t={ui.receipt} />}
-      </>
+        {receipt && (
+          <Patch tone="kr-saemosi">
+            <PurchaseReceipt fields={receipt} t={ui.receipt} />
+          </Patch>
+        )}
+      </PatchGrid>
     ) : view === "paywall" && luckReport ? (
       <LuckReportView report={luckReport} settled={purchase?.settled ?? false} receipt={receipt} t={ui} />
     ) : null;
@@ -498,19 +491,17 @@ export default async function ResultPage({ params, searchParams }: Params) {
   );
 
   return (
-    // 고정 구매 막대가 있는 결과는 막대가 마지막 내용을 가리지 않게 본문 끝을 막대 높이만큼 띄운다.
-    // 폭 규칙은 틀(ResultPageFrame)의 클래스에 두고 main 에는 좌우 여백과 위아래 띄움만 둔다.
-    <main className={`mx-auto w-full px-6 pt-14 sm:px-8 sm:pt-20 ${model.stickyBuyBarShown ? "pb-24" : ""}`}>
+    // 머리줄이 서비스 이름 줄이다. 이 페이지에서 서비스 이름을 보이는 요소는 이 줄 하나라 틀이 서랍에서 이름을 뺀다(ADR-0054 2.3).
+    // 두 단 폭 규칙은 틀(ResultPageFrame)의 클래스에 있다.
+    <PageFrame
+      locale={locale}
+      pathname={`/result/${id}`}
+      title={<ResultServiceNameLine name={getResultServiceName(locale)} uxKey={RESULT_SERVICE_NAME_LINE_UX_KEY} />}
+    >
       <ResultPageFrame
         layout={layout}
         uxKey={RESULT_LAYOUT_UX_KEY}
-        // 머리 칸 맨 앞이 서비스 이름 줄이고 그다음이 주인공 제목이다. 이 페이지에서 서비스 이름을 보이는 요소는 이 줄 하나다(ADR-0054 2.3).
-        header={
-          <>
-            <ResultServiceNameLine name={getResultServiceName(locale)} uxKey={RESULT_SERVICE_NAME_LINE_UX_KEY} />
-            <ResultHeader title={model.title} />
-          </>
-        }
+        header={<ResultHeader title={model.title} />}
         pageEnd={
           <>
             {/* 읽기 본문이 끝난 자리다. 글이 ko·en 에만 있어 그 밖 로캘에는 두지 않는다. */}
@@ -554,24 +545,6 @@ export default async function ResultPage({ params, searchParams }: Params) {
           />
         </div>
       </ResultPageFrame>
-
-      {/* 안내 카드가 화면 위로 지나간 뒤 아래에 붙고 다음 행동 덩어리가 보이면 숨는다. 카드와 같은 결제 화면을 연다. */}
-      {model.stickyBuyBarShown && (
-        <StickyBuyBar
-          screen="03"
-          href={checkoutHref}
-          // 해외 판매는 안내 카드와 같은 가격 줄(달러 참고 + 청구 원화)을 쓴다. 원화만 홀로 보이지 않게 한다.
-          productLine={`${luckDeepProduct.name} ${
-            (offer.kind === "sell" ? formatPriceLine(offer, reportLocale) : null) ??
-            fmt(ui.paywall.stickyPrice, {
-              price: withOfferProduct(luckDeepProduct, offer, reportLocale).price.toLocaleString("en-US"),
-            })
-          }`}
-          buttonLabel={guideButtonLabel}
-          showAfterId={GUIDE_CARD_ID}
-          hideWhenId={NEXT_ACTIONS_ID}
-        />
-      )}
-    </main>
+    </PageFrame>
   );
 }

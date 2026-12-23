@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { unlockReport } from "@/app/actions";
 import { PeriodCheckoutSection } from "@/components/fortune-calendar/PeriodCheckoutSection";
+import { PageFrame } from "@/components/ui/PageFrame";
 import { pageContext } from "@/i18n/server";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
 import { paymentAdapter } from "@/lib/purchase";
@@ -33,16 +34,18 @@ export default async function GroupCheckoutPage({ params }: Params) {
   if (!(await getGroupStore().findGroup(id))) notFound();
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
-      <PeriodCheckoutSection
-        product="group-deep"
-        subjectId={id}
-        locale={locale}
-        now={getNow()}
-        live={paymentAdapter().live}
-        payerName={defaultPayerName(undefined, false)}
-        action={unlockReport}
-      />
-    </main>
+    <PageFrame locale={locale} pathname={`/group/${id}/checkout`}>
+      <div className="max-w-2xl pt-4">
+        <PeriodCheckoutSection
+          product="group-deep"
+          subjectId={id}
+          locale={locale}
+          now={getNow()}
+          live={paymentAdapter().live}
+          payerName={defaultPayerName(undefined, false)}
+          action={unlockReport}
+        />
+      </div>
+    </PageFrame>
   );
 }

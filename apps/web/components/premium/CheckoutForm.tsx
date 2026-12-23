@@ -29,7 +29,9 @@ import { loadPortOne } from "@/components/payment/portone-loader";
 import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
 
+import { KR_CAPTION, KR_HEADLINE, KR_LABEL } from "../newyear/kr-ui";
 import { CheckoutOpenStepBlock } from "../open-step/CheckoutOpenStepBlock";
+import { CHECKOUT_ERROR_CLASS, CHECKOUT_LINK_CLASS } from "../open-step/notice-style";
 import {
   getCheckoutFoldMessages,
   getOpenStepCheckoutMessages,
@@ -45,7 +47,7 @@ import { SaleCheckoutForm } from "./SaleCheckoutForm";
 import { saleLegalHref, toAppLocale, type PayFlowDeps } from "./sale-checkout";
 import { uxKeyGL } from "../global-launch/ux-key";
 
-// 기존 import 경로(Paywall·시험 진입점)가 그대로 닿도록 다시 내보낸다.
+// 기존 import 경로(결제 route·시험 진입점)가 그대로 닿도록 다시 내보낸다.
 export { saleLegalHref, toAppLocale, type PayFlowDeps } from "./sale-checkout";
 
 interface Props {
@@ -310,7 +312,7 @@ function LegacyCheckoutForm({
               }}
               onBlur={() => setEmailInvalid(email !== "" && !isCheckoutEmail(email))}
             />
-            <p className="text-[12px] leading-relaxed text-[var(--color-muted)]">{t.customerHelp}</p>
+            <p className={`${KR_CAPTION} text-(--kr-text-muted)`}>{t.customerHelp}</p>
           </div>
         )}
     </>
@@ -322,7 +324,7 @@ function LegacyCheckoutForm({
       ref={alertRef}
       role="alert"
       {...(period ? {} : { "data-ux-key": uxKeyGL("04", "pay_error") })}
-      className="mt-4 rounded-xl border-2 border-[var(--color-split)]/70 bg-[var(--color-split)]/15 px-4 py-3.5 text-[14px] leading-relaxed font-semibold text-[var(--color-split)]"
+      className={CHECKOUT_ERROR_CLASS}
     >
       {alertMessage}
     </p>
@@ -352,8 +354,8 @@ function LegacyCheckoutForm({
 
           {!screen && (
             <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-              <span className="text-[13px] whitespace-nowrap text-[var(--color-muted)]">{t.amount}</span>
-              <span className="font-display text-2xl font-bold break-keep text-[var(--color-gold)] sm:text-right">
+              <span className={`${KR_CAPTION} whitespace-nowrap text-(--kr-text-muted)`}>{t.amount}</span>
+              <span className={`${KR_HEADLINE} break-keep sm:text-right`}>
                 {product.priceLabel}
               </span>
             </div>
@@ -364,7 +366,7 @@ function LegacyCheckoutForm({
       {!screen && !period?.minorNotice && (
         <p
           data-ux-key={period ? undefined : AGE_LIMIT_OFF_UX_KEYS.minorCancelNotice}
-          className="mt-4 text-[12px] leading-relaxed text-[var(--color-muted)]"
+          className={`${KR_CAPTION} mt-4 text-(--kr-text-muted)`}
         >
           {t.minorsNote}
         </p>
@@ -402,17 +404,17 @@ function LegacyCheckoutForm({
 
       {/* 기간 상품 화면은 결제 버튼 글이 고정이라 진행 표시를 버튼 아래에 따로 보인다. 열어보기 블록은 버튼 안에 보인다. */}
       {period && busyMessage && (
-        <p role="status" className="mt-3 text-center text-[14px] text-[var(--color-muted)]">
+        <p role="status" className={`${KR_LABEL} mt-3 text-center text-(--kr-text-muted)`}>
           {busyMessage}
         </p>
       )}
 
-      <p className="mt-3 flex justify-center gap-4 text-[11px]">
-        <Link href={localePath(locale, "/legal/terms")} className="text-[var(--color-muted)] underline underline-offset-4">
+      <p className="mt-3 flex flex-wrap justify-center gap-x-4">
+        <Link href={localePath(locale, "/legal/terms")} className={CHECKOUT_LINK_CLASS}>
           {t.termsLink}
         </Link>
         {!screen && (
-          <Link href={localePath(locale, "/legal/refund")} className="text-[var(--color-muted)] underline underline-offset-4">
+          <Link href={localePath(locale, "/legal/refund")} className={CHECKOUT_LINK_CLASS}>
             {t.refundLink}
           </Link>
         )}

@@ -6,13 +6,14 @@
  * `aria-modal` 에 맞춰 Tab 은 창 안의 제목과 두 버튼 사이만 돈다.
  */
 
-import { card } from "../ui";
 import { useEffect, useId, useRef, type JSX, type KeyboardEvent, type RefObject } from "react";
 
+import { KR_BODY, KR_BRAND } from "@/components/newyear/kr-ui";
 import { NOTICE_BOX_CLASS } from "@/components/open-step/notice-style";
+import { Button } from "@/components/ui/Button";
 
 import type { GroupPageMessages } from "./group-messages";
-import { fcKeyAttr } from "./ux-key";
+import { fcKey, fcKeyAttr } from "./ux-key";
 
 export interface GroupConfirmDialogProps {
   action: "leave" | "delete";
@@ -25,8 +26,6 @@ export interface GroupConfirmDialogProps {
   /** 창이 닫힐 때 초점을 돌려줄 버튼이다. */
   returnFocusRef: RefObject<HTMLButtonElement | null>;
 }
-
-const BUTTON_CLASS = "flex h-12 flex-1 touch-manipulation items-center justify-center rounded-full text-base font-bold transition-transform active:scale-[0.98]";
 
 export function GroupConfirmDialog(props: GroupConfirmDialogProps): JSX.Element {
   const { action, messages, returnFocusRef } = props;
@@ -74,10 +73,10 @@ export function GroupConfirmDialog(props: GroupConfirmDialogProps): JSX.Element 
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={onKeyDown}
-        className={`w-full max-w-md ${card} p-6`}
+        className={`${KR_BODY} w-full max-w-md bg-(--kr-piece-1) p-5 text-(--kr-text)`}
         {...fcKeyAttr("07", "confirm_dialog")}
       >
-        <h2 id={titleId} ref={titleRef} tabIndex={-1} className="font-display text-xl font-bold break-keep outline-none" {...fcKeyAttr("07", "confirm_title")}>
+        <h2 id={titleId} ref={titleRef} tabIndex={-1} className={`${KR_BRAND} break-keep outline-none`} {...fcKeyAttr("07", "confirm_title")}>
           {leaving ? messages.confirmLeaveTitle : messages.confirmDeleteTitle}
         </h2>
         {lastLeave ? (
@@ -86,7 +85,7 @@ export function GroupConfirmDialog(props: GroupConfirmDialogProps): JSX.Element 
           </p>
         ) : (
           <>
-            <p className="mt-4 text-[15px] leading-relaxed break-keep" {...fcKeyAttr("07", "confirm_message")}>
+            <p className="mt-4 break-keep" {...fcKeyAttr("07", "confirm_message")}>
               {leaving ? messages.confirmLeaveMessage : messages.confirmDeleteMessage}
             </p>
             {leaving && props.isCreatorMember ? (
@@ -101,23 +100,24 @@ export function GroupConfirmDialog(props: GroupConfirmDialogProps): JSX.Element 
             {leaving ? messages.confirmKeptLeave : messages.confirmKeptDelete}
           </p>
         ) : null}
-        <div className="mt-6 flex gap-3">
-          <button
-            type="button"
+        {/* 채운 버튼은 그룹 화면의 초대 링크 보내기 하나뿐이라 여기서는 둘 다 테두리 버튼이다. */}
+        <div className="mt-6 flex gap-2">
+          <Button
+            variant="secondary"
             onClick={props.onCancel}
-            className={`${BUTTON_CLASS} border border-[var(--color-line)]`}
-            {...fcKeyAttr("07", "confirm_cancel")}
+            className="min-w-0 flex-1"
+            uxKey={fcKey("07", "confirm_cancel")}
           >
             {messages.confirmCancel}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="secondary"
             onClick={props.onConfirm}
-            className={`${BUTTON_CLASS} bg-[var(--color-gold)] text-[var(--color-ink)]`}
-            {...fcKeyAttr("07", "confirm_ok")}
+            className="min-w-0 flex-1 font-bold!"
+            uxKey={fcKey("07", "confirm_ok")}
           >
             {leaving ? messages.confirmLeaveOk : messages.confirmDeleteOk}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -10,6 +10,7 @@ import { useState, type JSX } from "react";
 
 import { shareUxKey } from "@/components/share-ux-key";
 import { markedShareUrl, trackShareClick } from "@/components/share/share-surface";
+import { Button } from "@/components/ui/Button";
 import type { ShareSurface } from "@/lib/share/share-marker";
 import { tagShareUrl } from "@/lib/traffic/share-tag";
 
@@ -22,11 +23,17 @@ export interface LinkActionsProps {
   messages?: LinkActionMessages;
   /** 공유 링크에 붙일 화면 표지(ADR-0076 2.4). 있으면 누를 때 `share_click` 도 보낸다. */
   surface?: ShareSurface;
+  /** 공유가 그 화면의 주 행동이면 채운 버튼으로 그린다. 결과 화면은 궁합 버튼이 주 행동이라 켜지 않는다. */
+  primary?: boolean;
 }
 
-const BUTTON_BASE = "h-11 flex-1 touch-manipulation rounded-full text-[14px] font-semibold transition-transform active:scale-[0.98] motion-reduce:transition-none";
-
-export function LinkActions({ path, shareText, messages = LINK_ACTION_MESSAGES_KO, surface }: LinkActionsProps): JSX.Element {
+export function LinkActions({
+  path,
+  shareText,
+  messages = LINK_ACTION_MESSAGES_KO,
+  surface,
+  primary = false,
+}: LinkActionsProps): JSX.Element {
   const [copied, setCopied] = useState(false);
 
   const fullUrl = () => new URL(path, window.location.origin).toString();
@@ -63,22 +70,17 @@ export function LinkActions({ path, shareText, messages = LINK_ACTION_MESSAGES_K
 
   return (
     <div className="mt-3 flex gap-2">
-      <button
-        type="button"
-        data-ux-key={shareUxKey("03", "share_button")}
+      <Button
+        variant={primary ? "primary" : "secondary"}
+        uxKey={shareUxKey("03", "share_button")}
         onClick={share}
-        className={`${BUTTON_BASE} bg-[var(--color-gold)]/15 text-[var(--color-gold)]`}
+        className="min-w-0 flex-1"
       >
         {messages.share}
-      </button>
-      <button
-        type="button"
-        data-ux-key={shareUxKey("03", "copy_button")}
-        onClick={copy}
-        className={`${BUTTON_BASE} border border-[var(--color-line)] text-[var(--color-text)]`}
-      >
+      </Button>
+      <Button variant="secondary" uxKey={shareUxKey("03", "copy_button")} onClick={copy} className="min-w-0 flex-1">
         <span aria-live="polite">{copied ? messages.copied : messages.copy}</span>
-      </button>
+      </Button>
     </div>
   );
 }

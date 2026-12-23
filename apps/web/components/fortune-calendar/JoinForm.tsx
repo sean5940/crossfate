@@ -7,16 +7,19 @@
  * 성공하면 응답의 `groupPath` 로 이동한다. 가득 참과 그룹 없음은 입력 폼 대신 해당 문구만 보인다.
  */
 
-import { field } from "../ui";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type JSX } from "react";
 
+import { KR_BODY, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { NOTICE_BOX_CLASS } from "@/components/open-step/notice-style";
+import { Button } from "@/components/ui/Button";
+import { FIELD_CLASS, FIELD_ERROR_CLASS } from "@/components/ui/Field";
+import { Patch, PatchGrid } from "@/components/ui/Patch";
 
 import { useGroupAction } from "./group-action-state";
 import { JOIN_VISIBILITY_NOTICE_KO, type JoinMessages } from "./group-messages";
 import { NoGroupNotice } from "./NoGroupNotice";
-import { fcKeyAttr } from "./ux-key";
+import { fcKey, fcKeyAttr } from "./ux-key";
 
 export interface JoinFormProps {
   groupId: string;
@@ -50,78 +53,85 @@ export function JoinForm(props: JoinFormProps): JSX.Element {
 
   if (state.phase === "no_group") {
     return (
-      <main className="mx-auto w-full max-w-xl px-5 py-10" {...fcKeyAttr("06", "join_area")}>
+      <div className="max-w-2xl pt-4" {...fcKeyAttr("06", "join_area")}>
         <NoGroupNotice screen="06" text={messages.noGroup} />
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="mx-auto w-full max-w-xl px-5 py-10" {...fcKeyAttr("06", "join_area")}>
-      <h1 className="font-display text-2xl font-bold break-keep" {...fcKeyAttr("06", "join_title")}>
-        {messages.title}
-      </h1>
-      <p className="mt-4 text-[15px] leading-relaxed break-keep" {...fcKeyAttr("06", "group_exists_notice")}>
-        {messages.groupExists}
-      </p>
-      <p className="mt-2 text-[14px] leading-relaxed break-keep text-[var(--color-muted)]" {...fcKeyAttr("06", "visibility_notice")}>
-        {props.visibilityNotice ?? JOIN_VISIBILITY_NOTICE_KO}
-      </p>
-      {state.phase === "full" ? (
-        <p className={`mt-6 ${NOTICE_BOX_CLASS}`} {...fcKeyAttr("06", "full_notice")}>
-          {messages.full}
-        </p>
-      ) : (
-        <>
-          <p className={`mt-6 ${NOTICE_BOX_CLASS}`} {...fcKeyAttr("06", "device_notice")}>
-            {messages.deviceNotice}
+    <div className="max-w-2xl pt-4" {...fcKeyAttr("06", "join_area")}>
+      <PatchGrid columns={1}>
+        <Patch tone="kr-saemosi" weave>
+          <h1 className={`${KR_HEADLINE} break-keep`} {...fcKeyAttr("06", "join_title")}>
+            {messages.title}
+          </h1>
+          <p className={`${KR_BODY} mt-4 break-keep`} {...fcKeyAttr("06", "group_exists_notice")}>
+            {messages.groupExists}
           </p>
-          <form onSubmit={join} className="mt-6" {...fcKeyAttr("06", "join_form")}>
-            <input type="hidden" name="locale" value={props.locale} />
-            <input type="hidden" name="unknownTime" value="on" />
-            <label htmlFor="join-date" className="block text-[13px] font-semibold">
-              {messages.birthLabel}
-            </label>
-            <input
-              id="join-date"
-              name="date"
-              type="text"
-              inputMode="numeric"
-              required
-              maxLength={14}
-              autoComplete="off"
-              placeholder="19940315"
-              readOnly={busy}
-              className={`mt-2 ${field} px-4 text-[15px] tracking-wider`}
-              {...fcKeyAttr("06", "birth_input")}
-            />
-            <button
-              type="submit"
-              disabled={busy}
-              aria-busy={busy ? true : undefined}
-              className="mt-4 flex h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-full bg-[var(--color-gold)] text-lg font-bold text-[var(--color-ink)] transition-transform active:scale-[0.98] disabled:opacity-50"
-              {...fcKeyAttr("06", "join_button")}
-            >
-              {busy ? (
-                <span role="status" className="inline-flex items-center gap-2" {...fcKeyAttr("06", "join_progress")}>
-                  <span
-                    aria-hidden="true"
-                    className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
-                  />
-                  {messages.joining}
-                </span>
-              ) : (
-                messages.joinButton
-              )}
-            </button>
-            {state.phase === "error" || state.phase === "offline" ? (
-              <p role="alert" className="mt-3 text-[14px] leading-relaxed font-semibold break-keep text-[var(--color-split)]" {...fcKeyAttr("06", "join_error")}>
-                {state.phase === "error" ? messages.errorServer : messages.errorOffline}
+          <p
+            className={`${KR_LABEL} mt-2 break-keep text-(--kr-text-muted)`}
+            {...fcKeyAttr("06", "visibility_notice")}
+          >
+            {props.visibilityNotice ?? JOIN_VISIBILITY_NOTICE_KO}
+          </p>
+          {state.phase === "full" ? (
+            <p className={`mt-6 ${NOTICE_BOX_CLASS}`} {...fcKeyAttr("06", "full_notice")}>
+              {messages.full}
+            </p>
+          ) : (
+            <>
+              <p className={`mt-6 ${NOTICE_BOX_CLASS}`} {...fcKeyAttr("06", "device_notice")}>
+                {messages.deviceNotice}
               </p>
-            ) : null}
-          </form>
-        </>
-      )}
-    </main>
+              <form onSubmit={join} className="mt-6" {...fcKeyAttr("06", "join_form")}>
+                <input type="hidden" name="locale" value={props.locale} />
+                <input type="hidden" name="unknownTime" value="on" />
+                <label htmlFor="join-date" className={`${KR_LABEL} block`}>
+                  {messages.birthLabel}
+                </label>
+                <input
+                  id="join-date"
+                  name="date"
+                  type="text"
+                  inputMode="numeric"
+                  required
+                  maxLength={14}
+                  autoComplete="off"
+                  placeholder="19940315"
+                  readOnly={busy}
+                  className={`mt-1.5 ${FIELD_CLASS}`}
+                  {...fcKeyAttr("06", "birth_input")}
+                />
+                <Button
+                  type="submit"
+                  disabled={busy}
+                  aria-busy={busy ? true : undefined}
+                  className="mt-4"
+                  uxKey={fcKey("06", "join_button")}
+                >
+                  {busy ? (
+                    <span role="status" className="inline-flex items-center gap-2" {...fcKeyAttr("06", "join_progress")}>
+                      <span
+                        aria-hidden="true"
+                        className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
+                      />
+                      {messages.joining}
+                    </span>
+                  ) : (
+                    messages.joinButton
+                  )}
+                </Button>
+                {state.phase === "error" || state.phase === "offline" ? (
+                  <p role="alert" className={`mt-3 break-keep ${FIELD_ERROR_CLASS}`} {...fcKeyAttr("06", "join_error")}>
+                    {state.phase === "error" ? messages.errorServer : messages.errorOffline}
+                  </p>
+                ) : null}
+              </form>
+            </>
+          )}
+        </Patch>
+      </PatchGrid>
+    </div>
   );
 }

@@ -23,6 +23,9 @@ import { periodDeepMessagesKo } from "@/components/fortune-calendar/messages";
 import type { PeriodDeepMessages } from "@/components/fortune-calendar/messages";
 import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { fcKeyAttr } from "@/components/fortune-calendar/ux-key";
+import { KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { PageFrame } from "@/components/ui/PageFrame";
+import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { localePath } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
 import { kstYear } from "@/server/fortune-calendar/kst-period";
@@ -60,9 +63,9 @@ export default async function Page({
 
   if (view.kind === "no_group") {
     return (
-      <main className="mx-auto w-full max-w-xl px-5 py-10">
+      <PageFrame locale={locale} pathname={`/group/${id}`}>
         <NoGroupNotice screen="07" text={messages.noGroup} />
-      </main>
+      </PageFrame>
     );
   }
 
@@ -73,7 +76,13 @@ export default async function Page({
     console.error(`[weekly-view] 저장소를 얻지 못함: ${error instanceof Error ? error.message : String(error)}`);
   }
 
-  if (view.kind === "join") return <JoinForm groupId={id} locale={locale} messages={JOIN_MESSAGES_KO} />;
+  if (view.kind === "join") {
+    return (
+      <PageFrame locale={locale} pathname={`/group/${id}`}>
+        <JoinForm groupId={id} locale={locale} messages={JOIN_MESSAGES_KO} />
+      </PageFrame>
+    );
+  }
 
   // 함수는 클라이언트 컴포넌트로 넘기지 못한다(RSC 직렬화가 던진다). pastItem 은 서버에서 떼고 나머지만 넘긴다.
   // 함수 칸이 있는 그룹 화면 문구(GROUP_PAGE_MESSAGES_KO)는 클라이언트 컴포넌트가 직접 불러 쓰므로 넘기지 않는다.
@@ -93,54 +102,70 @@ export default async function Page({
   }));
 
   return (
-    <main className="mx-auto w-full max-w-xl px-5 py-10" {...fcKeyAttr("07", "group_page")}>
-      <h1 className="font-display text-2xl font-bold break-keep" {...fcKeyAttr("07", "group_title")}>
-        {messages.title}
-      </h1>
-      <p className="mt-2 text-[15px] text-[var(--color-muted)]" {...fcKeyAttr("07", "self_label")}>
-        {messages.selfLabel(view.selfMemberNo)}
-      </p>
-      <GroupPeerList peers={view.peers} invitePath={view.invitePath} messages={messages} surface="group" />
-      {view.deep !== null && (
-        <GroupDeepArea
-          key={currentYear}
-          groupId={view.groupId}
-          viewerResultId={view.selfResultId}
-          view={view.deep}
-          deepMessages={stripDeepMessages(String(currentYear), true)}
-          buyHref={buyHref}
-          showPaidNotice={paidYear === currentYear}
-        />
-      )}
-      <PastPeriodList
-        screen="07"
-        heading={messages.pastHeading}
-        items={pastItems}
-        selected={view.selected === null ? undefined : String(view.selected.year)}
-      />
-      {view.selected !== null && (
-        <GroupTipsArea
-          key={view.selected.year}
-          groupId={view.groupId}
-          viewerResultId={view.selfResultId}
-          year={view.selected.year}
-          view={view.selected.view}
-          axesOpen={view.deep?.kind === "axes_open"}
-          deepMessages={stripDeepMessages(String(view.selected.year), false)}
-          showPaidNotice={paidYear === view.selected.year}
-        />
-      )}
-      {view.peers.length > 0 && (
-        <GroupInviteLink invitePath={view.invitePath} label={messages.inviteLinkLabel} surface="group" />
-      )}
-      <div className="mt-10 space-y-3">
-        <GroupActions
-          groupId={view.groupId}
-          isCreatorMember={view.isCreatorMember}
-          isLastMember={view.isLastMember}
-          viewerHasKeepablePurchase={view.viewerHasKeepablePurchase}
-        />
+    <PageFrame locale={locale} pathname={`/group/${id}`}>
+      <div className="max-w-2xl pt-4" {...fcKeyAttr("07", "group_page")}>
+        <PatchGrid columns={1}>
+          <Patch tone="kr-saemosi" weave>
+            <h1 className={`${KR_HEADLINE} break-keep`} {...fcKeyAttr("07", "group_title")}>
+              {messages.title}
+            </h1>
+            <p className={`${KR_LABEL} mt-1 mb-8 text-(--kr-text-muted)`} {...fcKeyAttr("07", "self_label")}>
+              {messages.selfLabel(view.selfMemberNo)}
+            </p>
+            <GroupPeerList peers={view.peers} invitePath={view.invitePath} messages={messages} surface="group" />
+          </Patch>
+          {view.deep !== null && (
+            <Patch tone="kr-saemosi" weave>
+              <GroupDeepArea
+                key={currentYear}
+                groupId={view.groupId}
+                viewerResultId={view.selfResultId}
+                view={view.deep}
+                deepMessages={stripDeepMessages(String(currentYear), true)}
+                buyHref={buyHref}
+                showPaidNotice={paidYear === currentYear}
+              />
+            </Patch>
+          )}
+          {(pastItems.length > 0 || view.selected !== null) && (
+            <Patch tone="kr-saemosi" weave>
+              <PastPeriodList
+                screen="07"
+                heading={messages.pastHeading}
+                items={pastItems}
+                selected={view.selected === null ? undefined : String(view.selected.year)}
+              />
+              {view.selected !== null && (
+                <GroupTipsArea
+                  key={view.selected.year}
+                  groupId={view.groupId}
+                  viewerResultId={view.selfResultId}
+                  year={view.selected.year}
+                  view={view.selected.view}
+                  axesOpen={view.deep?.kind === "axes_open"}
+                  deepMessages={stripDeepMessages(String(view.selected.year), false)}
+                  showPaidNotice={paidYear === view.selected.year}
+                />
+              )}
+            </Patch>
+          )}
+          {view.peers.length > 0 && (
+            // 채운 버튼의 경계 대비가 어두운 쑥색 위에서 3:1 에 못 미쳐 어두운 판에서 옻칠 면이 되는 톤을 쓴다.
+            <Patch tone="kr-yeonchija" weave>
+              <GroupInviteLink invitePath={view.invitePath} label={messages.inviteLinkLabel} surface="group" />
+            </Patch>
+          )}
+        </PatchGrid>
+        {/* 확인 창이 화면 전체를 덮어야 해서 조각 밖에 둔다. 조각은 쌓임 맥락을 새로 만든다. */}
+        <div className="mt-8">
+          <GroupActions
+            groupId={view.groupId}
+            isCreatorMember={view.isCreatorMember}
+            isLastMember={view.isLastMember}
+            viewerHasKeepablePurchase={view.viewerHasKeepablePurchase}
+          />
+        </div>
       </div>
-    </main>
+    </PageFrame>
   );
 }

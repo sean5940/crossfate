@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { crossRead } from "@crossfate/axes";
 import { computeAll } from "@crossfate/engines";
@@ -33,15 +32,18 @@ import { getSaleMessages } from "@/components/global-launch/sale-messages";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { LockedMatchBody, LockedMatchTypeCards, LockedScoreCard } from "@/components/match/LockedMatchBody";
 import { getSaleContext } from "@/server/global-launch/access-country-source";
-import { formatPriceLine, isLocaleClosedOffer, resolveSaleOffer, withOfferProduct } from "@/server/global-launch/sale-offer";
+import { formatPriceLine, isLocaleClosedOffer, resolveSaleOffer } from "@/server/global-launch/sale-offer";
 import type { AppLocale } from "@/i18n/config";
 import { ReportArea } from "@/components/open-step/ReportArea";
 import { MatchShareBox } from "@/components/ShareBar";
 import { premiumCheckoutPath } from "@/components/premium/checkout-path";
 import { getGuideCardMessages, PurchaseGuideCard } from "@/components/premium/PurchaseGuideCard";
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
-import { StickyBuyBar } from "@/components/premium/StickyBuyBar";
 import { MatchReportView } from "@/components/PremiumReports";
+import { KR_BRAND, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { Button } from "@/components/ui/Button";
+import { PageFrame } from "@/components/ui/PageFrame";
+import { Patch, patchClass, PatchGrid } from "@/components/ui/Patch";
 import { localePath } from "@/i18n/config";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
 import { publicPath } from "@/i18n/public-path";
@@ -68,9 +70,8 @@ import { isFreeOpen } from "@/server/paid-sale/free-open";
 import { loadFreeOpenReport } from "@/server/paid-sale/free-open-report";
 import { FreeOpenReport } from "@/components/paid-sale/FreeOpenReport";
 
-/** 고정 구매 막대가 나타나고 숨는 기준 요소 id 다. 안내 카드를 지나면 나타나고 끝 요소가 보이면 숨는다. */
-const GUIDE_CARD_ID = "match-guide-card";
-const MATCH_TAIL_ID = "match-tail";
+/** 이름이 길면 두 버튼이 같은 폭 안에서 줄을 바꾼다. */
+const RESULT_LINK_CLASS = "min-w-0 flex-1 [overflow-wrap:anywhere]";
 
 type Params = {
   params: Promise<{ locale: string; id: string }>;
@@ -162,31 +163,33 @@ export default async function MatchPage({ params, searchParams }: Params) {
       false,
     );
     weekBlock = (
-      <>
-        <WeekArea view={weekView} messages={WEEK_AREA_MESSAGES_KO} />
-        <PeriodDeepArea
-          key={weekView.current.periodKey}
-          view={weekView.current}
-          messages={currentMessages}
-          buyHref={buyHref}
-          showPaidNotice={paidWeek === weekView.current.periodKey}
-        />
-        <PastPeriodList
-          screen="01"
-          heading={currentMessages.pastHeading}
-          items={items}
-          selected={selected?.periodKey}
-        />
-        {selected !== null && (
+      <PatchGrid columns={1} className="mb-8">
+        <Patch tone="kr-saemosi" weave>
+          <WeekArea view={weekView} messages={WEEK_AREA_MESSAGES_KO} />
           <PeriodDeepArea
-            key={selected.periodKey}
-            view={selected}
-            messages={selectedMessages}
+            key={weekView.current.periodKey}
+            view={weekView.current}
+            messages={currentMessages}
             buyHref={buyHref}
-            showPaidNotice={paidWeek === selected.periodKey}
+            showPaidNotice={paidWeek === weekView.current.periodKey}
           />
-        )}
-      </>
+          <PastPeriodList
+            screen="01"
+            heading={currentMessages.pastHeading}
+            items={items}
+            selected={selected?.periodKey}
+          />
+          {selected !== null && (
+            <PeriodDeepArea
+              key={selected.periodKey}
+              view={selected}
+              messages={selectedMessages}
+              buyHref={buyHref}
+              showPaidNotice={paidWeek === selected.periodKey}
+            />
+          )}
+        </Patch>
+      </PatchGrid>
     );
   }
 
@@ -195,8 +198,8 @@ export default async function MatchPage({ params, searchParams }: Params) {
     weekView !== null ? <YearMatchLine year={weekView.yearMatch.year} line={weekView.yearMatch.line} /> : null;
 
   const header = (
-    <h1 className="mb-7 font-display text-2xl font-bold">
-      {nameA} <span className="text-[var(--color-muted)]">x</span> {nameB}
+    <h1 className={`${KR_HEADLINE} mb-4 break-keep [overflow-wrap:anywhere]`}>
+      {nameA} <span className="text-(--kr-text-muted)">x</span> {nameB}
     </h1>
   );
 
@@ -217,19 +220,13 @@ export default async function MatchPage({ params, searchParams }: Params) {
 
   const resultLinks = (
     <>
-      <div className="mt-14 flex gap-2">
-        <Link
-          href={localePath(locale, `/result/${match.a}`)}
-          className="flex h-12 flex-1 items-center justify-center rounded-full border border-[var(--color-line)] text-[14px] font-semibold"
-        >
+      <div className="mt-8 flex gap-2">
+        <Button variant="secondary" href={localePath(locale, `/result/${match.a}`)} className={RESULT_LINK_CLASS}>
           {fmt(t.resultLink, { name: honor(nameA, locale) })}
-        </Link>
-        <Link
-          href={localePath(locale, `/result/${match.b}`)}
-          className="flex h-12 flex-1 items-center justify-center rounded-full border border-[var(--color-line)] text-[14px] font-semibold"
-        >
+        </Button>
+        <Button variant="secondary" href={localePath(locale, `/result/${match.b}`)} className={RESULT_LINK_CLASS}>
           {fmt(t.resultLink, { name: honor(nameB, locale) })}
-        </Link>
+        </Button>
       </div>
       {ownId && <DeleteReading readingId={ownId} locale={locale} t={ui.deleteReading} />}
     </>
@@ -263,35 +260,30 @@ export default async function MatchPage({ params, searchParams }: Params) {
     const matchMessages = getResultScreenMessages(locale).match;
     const lockedScoreNote = isEpicDictionaryLocale(locale) ? resultDictionary[locale].match.lockedScoreNote : t.lockedNote;
     // 판매가 꺼진 판(골든 sales-off)은 판매 안내 문장이고 닫힌 언어 판은 자리째 없다.
-    // 광고 모드는 안내 카드와 같은 간격에 광고 열기 카드를 둔다. 「상세 풀이 보기」 는 결제 화면 주소로 간다.
+    // 광고 모드는 안내 카드 자리에 광고 열기 카드를 둔다. 「상세 풀이 보기」 는 결제 화면 주소로 간다.
     const paidSlot = adSlot !== null ? (
-      <div className="mt-8">
-        <RewardCard
-          slot={adSlot}
-          product="match-deep"
-          subjectId={id}
-          locale={reportLocale}
-          productName={matchProduct.name}
-          intro={matchProduct.tagline}
-          includes={adOfferIncludes("match-deep", matchProduct.includes)}
-          messages={getAdUnlockMessages(reportLocale)}
-          detailHref={checkoutHref}
-        />
-      </div>
+      <RewardCard
+        slot={adSlot}
+        product="match-deep"
+        subjectId={id}
+        locale={reportLocale}
+        productName={matchProduct.name}
+        intro={matchProduct.tagline}
+        includes={adOfferIncludes("match-deep", matchProduct.includes)}
+        messages={getAdUnlockMessages(reportLocale)}
+        detailHref={checkoutHref}
+      />
     ) : guideCardShown ? (
-      // 고정 구매 막대는 이 카드가 화면 위로 다 지나간 뒤 나타난다. 막대가 카드를 찾는 id 다.
-      <div id={GUIDE_CARD_ID} className="mt-8">
-        <PurchaseGuideCard
-          screen="07"
-          product="match-deep"
-          href={checkoutHref}
-          name={matchProduct.name}
-          intro={matchProduct.tagline}
-          includes={matchProduct.includes}
-          priceLabel={(offer.kind === "sell" ? formatPriceLine(offer, reportLocale) : null) ?? matchProduct.priceLabel}
-          buttonLabel={guideButtonLabel}
-        />
-      </div>
+      <PurchaseGuideCard
+        screen="07"
+        product="match-deep"
+        href={checkoutHref}
+        name={matchProduct.name}
+        intro={matchProduct.tagline}
+        includes={matchProduct.includes}
+        priceLabel={(offer.kind === "sell" ? formatPriceLine(offer, reportLocale) : null) ?? matchProduct.priceLabel}
+        buttonLabel={guideButtonLabel}
+      />
     ) : salesOffShown ? (
       <OfferArea offer={offer} locale={reportLocale} messages={getSaleMessages(reportLocale)} checkoutHref={checkoutHref} />
     ) : (
@@ -299,47 +291,30 @@ export default async function MatchPage({ params, searchParams }: Params) {
     );
 
     return (
-      // 고정 구매 막대가 있으면 막대가 마지막 내용을 가리지 않게 본문 끝을 막대 높이만큼 띄운다.
-      <main className={`mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20 ${guideCardShown ? "pb-24" : ""}`}>
-        {weekBlock}
-        <div data-ux-key={uxKeyGL("03", "free_match")}>
-          {header}
-          <LockedMatchBody
-            typeCards={
-              <LockedMatchTypeCards
-                heading={matchMessages.typeCardsHeading}
-                people={[
-                  { name: nameA, typeName: profileA.typeName, imageSrc: typeArtSrcForArt(profileA.typeArt) },
-                  { name: nameB, typeName: profileB.typeName, imageSrc: typeArtSrcForArt(profileB.typeArt) },
-                ]}
-              />
-            }
-            lockedScore={<LockedScoreCard points={t.points} note={lockedScoreNote} />}
-            yearLine={yearMatchBlock}
-            paidSlot={paidSlot}
-            shareBox={<MatchShareBox state="locked" url={sharePath} title={matchMessages.shareTitle} surface="match" />}
-            // 막대는 이 끝 요소가 보이면 숨는다. id 를 단 요소가 보내기 상자를 감싸지 않게 끝 요소에만 단다.
-            tail={<div id={MATCH_TAIL_ID}>{resultLinks}</div>}
-          />
+      <PageFrame locale={locale} pathname={`/match/${id}`}>
+        <div className="max-w-2xl pt-4">
+          {weekBlock}
+          <div data-ux-key={uxKeyGL("03", "free_match")}>
+            {header}
+            <LockedMatchBody
+              typeCards={
+                <LockedMatchTypeCards
+                  heading={matchMessages.typeCardsHeading}
+                  people={[
+                    { name: nameA, typeName: profileA.typeName, imageSrc: typeArtSrcForArt(profileA.typeArt) },
+                    { name: nameB, typeName: profileB.typeName, imageSrc: typeArtSrcForArt(profileB.typeArt) },
+                  ]}
+                />
+              }
+              lockedScore={<LockedScoreCard points={t.points} note={lockedScoreNote} />}
+              yearLine={yearMatchBlock}
+              paidSlot={paidSlot}
+              shareBox={<MatchShareBox state="locked" url={sharePath} title={matchMessages.shareTitle} surface="match" />}
+              tail={resultLinks}
+            />
+          </div>
         </div>
-        {/* 안내 카드가 화면 위로 지나간 뒤 아래에 붙고 끝 요소가 보이면 숨는다. 카드와 같은 결제 화면을 연다. */}
-        {guideCardShown && (
-          <StickyBuyBar
-            screen="07"
-            href={checkoutHref}
-            // 해외 판매는 안내 카드와 같은 가격 줄(달러 참고 + 청구 원화)을 쓴다. 원화만 홀로 보이지 않게 한다.
-            productLine={`${matchProduct.name} ${
-              (offer.kind === "sell" ? formatPriceLine(offer, reportLocale) : null) ??
-              fmt(ui.paywall.stickyPrice, {
-                price: withOfferProduct(matchProduct, offer, reportLocale).price.toLocaleString("en-US"),
-              })
-            }`}
-            buttonLabel={guideButtonLabel}
-            showAfterId={GUIDE_CARD_ID}
-            hideWhenId={MATCH_TAIL_ID}
-          />
-        )}
-      </main>
+      </PageFrame>
     );
   }
 
@@ -354,94 +329,104 @@ export default async function MatchPage({ params, searchParams }: Params) {
   ];
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
-      {weekBlock}
-      <div data-ux-key={uxKeyGL("03", "free_match")}>
-      {header}
+    <PageFrame locale={locale} pathname={`/match/${id}`}>
+      <div className="max-w-2xl pt-4">
+        {weekBlock}
+        <div data-ux-key={uxKeyGL("03", "free_match")}>
+          {header}
+          <PatchGrid columns={1}>
+            {/* 점수 숫자와 게이지는 궁합 유료 항목이라 무료 기간 기록만 그린다. 제목·등급·총평은 늘 보인다. */}
+            <MatchHero profile={profile} t={t} scoreVisible={legacy} />
+            <PeopleStrip profile={profile} />
+            {/* 산 궁합을 다시 여는 길은 이 주소뿐이다. 맨 아래에 두면 놓치므로 상단 소개 바로 밑에 둔다. */}
+            <MatchShareBox
+              state="unlocked"
+              url={sharePath}
+              title={ui.share.match.title}
+              note={ui.share.match.note}
+              surface="match"
+            />
 
-      {/* 점수 숫자와 게이지는 궁합 유료 항목이라 무료 기간 기록만 그린다. 제목·등급·총평은 늘 보인다. */}
-      <MatchHero profile={profile} t={t} scoreVisible={legacy} />
-      <PeopleStrip profile={profile} />
-      {/* 산 궁합을 다시 여는 길은 이 주소뿐이다. 맨 아래에 두면 놓치므로 상단 소개 바로 밑에 둔다. */}
-      <MatchShareBox
-        state="unlocked"
-        url={sharePath}
-        title={ui.share.match.title}
-        note={ui.share.match.note}
-        surface="match"
-      />
+            {sections.map(
+              (s) =>
+                (legacy || !s.paid) &&
+                s.items.length > 0 && <MatchSection key={s.title} title={s.title} intro={s.intro} items={s.items} t={ui} />,
+            )}
 
-      {sections.map(
-        (s) =>
-          (legacy || !s.paid) &&
-          s.items.length > 0 && (
-            <section key={s.title} className="mt-12">
-              <h2 className="font-display text-2xl font-bold">{s.title}</h2>
-              <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">
-                {s.intro}
-              </p>
-              <div className="mt-5 space-y-3">
-                {s.items.map((n) => (
-                  <MatchCard key={n.item.def.id} item={n} t={ui} />
-                ))}
-              </div>
-            </section>
-          ),
-      )}
+            {legacy && <AdvicePanel items={profile.advice} t={t} />}
 
-      {legacy && <AdvicePanel items={profile.advice} t={t} />}
+            {profile.neutral.length > 0 && (
+              <MatchSection title={t.neutralTitle} intro={t.neutralIntro} items={profile.neutral} t={ui} />
+            )}
+          </PatchGrid>
+        </div>
 
-      {profile.neutral.length > 0 && (
-        <section className="mt-12">
-          <h2 className="font-display text-2xl font-bold">{t.neutralTitle}</h2>
-          <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">
-            {t.neutralIntro}
-          </p>
-          <div className="mt-5 space-y-3">
-            {profile.neutral.map((n) => (
-              <MatchCard key={n.item.def.id} item={n} t={ui} />
-            ))}
-          </div>
-        </section>
-      )}
+        <PatchGrid columns={1} className="mt-8">
+          {/* 그해 궁합 문장 바로 다음 형제는 6축 점수가 그려지는 리포트 구획이어야 해서 무료 궁합 컨테이너 밖에 둔다. */}
+          {yearMatchBlock}
+
+          {/* 열기 전·연 뒤 구매는 리포트를 ReportArea 로 그린다. 기존 MatchReportView 는 무료 기간 기록만 남는다. */}
+          {/* 이름표는 열기 전에도 넘긴다. 방금 연 구매가 같은 화면에서 궁합 유료 항목을 그리려면 미리 받아야 한다. */}
+          {/* 무료 열기는 계약 내용 줄 없이 같은 리포트를 모두 펼친다(구매 여부 표시 없음). */}
+          {freeReport !== null ? (
+            <FreeOpenReport
+              locale={reportLocale}
+              title={freeReport.title}
+              sections={freeReport.sections}
+              reloadHref={localePath(locale, `/match/${id}`)}
+            />
+          ) : reportView.kind !== "unchanged" ? (
+            <>
+              <ReportArea
+                view={reportView}
+                messages={getOpenStepMessages(locale)}
+                paidItemsLabels={getMatchPaidItemsLabels(locale)}
+                unconfirmedMessages={getUnconfirmedMessages(reportLocale)}
+                locale={reportLocale}
+              />
+              {receipt && (
+                <Patch tone="kr-saemosi">
+                  <PurchaseReceipt fields={receipt} t={ui.receipt} />
+                </Patch>
+              )}
+            </>
+          ) : (
+            detail && (
+              <MatchReportView
+                report={detail}
+                settled={purchase?.settled ?? false}
+                receipt={receipt}
+                t={ui}
+              />
+            )
+          )}
+        </PatchGrid>
+
+        {resultLinks}
       </div>
+    </PageFrame>
+  );
+}
 
-      {/* 그해 궁합 문장 바로 다음 형제는 6축 점수가 그려지는 리포트 구획이어야 해서 무료 궁합 컨테이너 밖에 둔다. */}
-      {yearMatchBlock}
-
-      {/* 열기 전·연 뒤 구매는 리포트를 ReportArea 로 그린다. 기존 MatchReportView 는 무료 기간 기록만 남는다. */}
-      {/* 이름표는 열기 전에도 넘긴다. 방금 연 구매가 같은 화면에서 궁합 유료 항목을 그리려면 미리 받아야 한다. */}
-      {/* 무료 열기는 계약 내용 줄 없이 같은 리포트를 모두 펼친다(구매 여부 표시 없음). */}
-      {freeReport !== null ? (
-        <FreeOpenReport
-          locale={reportLocale}
-          title={freeReport.title}
-          sections={freeReport.sections}
-          reloadHref={localePath(locale, `/match/${id}`)}
-        />
-      ) : reportView.kind !== "unchanged" ? (
-        <>
-          <ReportArea
-            view={reportView}
-            messages={getOpenStepMessages(locale)}
-            paidItemsLabels={getMatchPaidItemsLabels(locale)}
-            unconfirmedMessages={getUnconfirmedMessages(reportLocale)}
-            locale={reportLocale}
-          />
-          {receipt && <PurchaseReceipt fields={receipt} t={ui.receipt} />}
-        </>
-      ) : (
-        detail && (
-          <MatchReportView
-            report={detail}
-            settled={purchase?.settled ?? false}
-            receipt={receipt}
-            t={ui}
-          />
-        )
-      )}
-
-      {resultLinks}
-    </main>
+/** 두 사람 사이의 축을 한 갈래씩 묶은 조각이다. */
+function MatchSection({
+  title,
+  intro,
+  items,
+  t,
+}: {
+  title: string;
+  intro: string;
+  items: readonly ComponentProps<typeof MatchCard>["item"][];
+  t: ComponentProps<typeof MatchCard>["t"];
+}) {
+  return (
+    <section data-ui="patch" className={patchClass("kr-saemosi")}>
+      <h2 className={`${KR_BRAND} break-keep`}>{title}</h2>
+      <p className={`${KR_LABEL} mt-1 text-(--kr-text-muted)`}>{intro}</p>
+      {items.map((n) => (
+        <MatchCard key={n.item.def.id} item={n} t={t} />
+      ))}
+    </section>
   );
 }

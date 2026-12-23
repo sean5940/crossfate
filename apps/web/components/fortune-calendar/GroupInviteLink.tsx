@@ -9,13 +9,14 @@
  * 서버 컴포넌트가 만든 요소는 `ShareViewTracker` 가 관찰하지 못해 클라이언트 컴포넌트로 둔다.
  */
 
+import { KR_LABEL } from "@/components/newyear/kr-ui";
 import { shareUxKey } from "@/components/share-ux-key";
 import { markedShareUrl } from "@/components/share/share-surface";
 import { ShareViewTracker } from "@/components/share/ShareViewTracker";
 import type { ShareSurface } from "@/lib/share/share-marker";
 
 import { LINK_ACTION_MESSAGES_KO } from "./group-messages";
-import { LINK_BOX_CLASS, LINK_LINE_CLASS } from "./link-box";
+import { LINK_LINE_CLASS } from "./area-style";
 import { LinkActions } from "./LinkActions";
 import { fcKeyAttr } from "./ux-key";
 
@@ -28,14 +29,14 @@ export interface GroupInviteLinkProps {
 
 export function GroupInviteLink({ invitePath, label, surface }: GroupInviteLinkProps) {
   const box = (
-    <div data-ux-key={shareUxKey("03", "invite_box")} className={`${LINK_BOX_CLASS} mt-6`}>
-      <p className="text-[13px] text-[var(--color-muted)]" {...fcKeyAttr("07", "invite_link_label")}>
+    <div data-ux-key={shareUxKey("03", "invite_box")}>
+      <p className={KR_LABEL} {...fcKeyAttr("07", "invite_link_label")}>
         {label}
       </p>
       <a href={invitePath} className={LINK_LINE_CLASS} {...fcKeyAttr("07", "invite_link")}>
         {markedShareUrl(invitePath, surface)}
       </a>
-      <LinkActions path={invitePath} shareText={LINK_ACTION_MESSAGES_KO.inviteShareText} surface={surface} />
+      <LinkActions path={invitePath} shareText={LINK_ACTION_MESSAGES_KO.inviteShareText} surface={surface} primary />
     </div>
   );
   return surface === undefined ? box : <ShareViewTracker surface={surface}>{box}</ShareViewTracker>;

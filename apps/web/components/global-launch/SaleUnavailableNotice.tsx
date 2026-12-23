@@ -13,7 +13,7 @@ export function SaleUnavailableNotice({ screen, message }: SaleUnavailableNotice
   return (
     <p
       role={screen === "04" ? "status" : undefined}
-      className="mt-3 text-[15px] leading-relaxed break-keep"
+      className="mt-3 text-[16px] leading-[26px] break-keep"
       data-ux-key={uxKeyGL(screen, "eu_unavailable_notice")}
     >
       {message}
