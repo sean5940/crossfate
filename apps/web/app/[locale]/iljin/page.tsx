@@ -3,8 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { JSX } from "react";
 
-import { DateToolScreen } from "@/components/date-tools/DateToolScreen";
-import { PageFrame } from "@/components/ui/PageFrame";
+import { DateToolPage } from "@/components/date-tools/DateToolPage";
 import { pageContext } from "@/i18n/server";
 import { DATE_TOOL_ENTRIES, dateToolHref } from "@/lib/date-tools/entries";
 import { isIndexingReleased } from "@/server/seo/release";
@@ -34,8 +33,15 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function IljinPage({ params }: Params): Promise<JSX.Element> {
   await requireKo(params);
   return (
-    <PageFrame locale="ko" pathname="/iljin">
-      <DateToolScreen tool="iljin" />
-    </PageFrame>
+    <DateToolPage
+      tool="iljin"
+      title={TITLE ?? ""}
+      lead={DESCRIPTION}
+      guides={{
+        guide_day: "오늘의 일진과 음력 날짜를 일력 한 장으로 봐요.",
+        guide_relation: "태어난 날의 천간과 오늘이 어떤 관계인지 이름으로 알려 줘요.",
+        guide_text: "그 관계에 맞춘 짧은 하루 글을 읽어요. 글은 날마다 바뀌어요.",
+      }}
+    />
   );
 }

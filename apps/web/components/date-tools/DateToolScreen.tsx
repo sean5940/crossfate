@@ -1,24 +1,314 @@
 "use client";
 
-// 만세력·오늘의 일진·택일이 함께 쓰는 화면 틀(ADR-0081 6절). 아직 자리만 있어 빈 폼만 그린다.
-import type { JSX } from "react";
+// 만세력·오늘의 일진·택일이 함께 쓰는 화면이다(ADR-0081 6절). 계산은 브라우저 안에서만 한다.
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type JSX } from "react";
 
+import type { TaekilPurpose, YearMonth } from "@crossfate/engines/date-tools";
+
+import { TrackOnMount } from "@/components/analytics/TrackOnMount";
+import { KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
+import { useCities } from "@/components/place/useCities";
+import { Button } from "@/components/ui/Button";
+import { Patch, PatchGrid } from "@/components/ui/Patch";
+import { trackEvent } from "@/lib/analytics/client";
+import {
+  checkBirthDraft,
+  readStoredBirth,
+  storeBirth,
+  type BirthDraftError,
+  type DateToolBirthDraft,
+} from "@/lib/date-tools/birth";
 import type { DateTool } from "@/lib/date-tools/entries";
 import { loadDateTools } from "@/lib/date-tools/load";
+import { monthOptions, todayInKorea } from "@/lib/date-tools/today";
+
+import { BirthFields, birthProblem, datePartId, type BirthProblem } from "./BirthFields";
+import { computeDateTool, type DateToolResult } from "./compute";
+import { FailPanel } from "./FailPanel";
+import { DayLeaf, IljinResult } from "./IljinResult";
+import { ManseResult } from "./ManseResult";
+import { birthSummary, dateToolKey, WAITING_TEXT } from "./messages";
+import { RESULT_TITLE_ID } from "./result-parts";
+import { MONTH_SELECT_ID, TaekilChoices } from "./TaekilChoices";
+import { TaekilResult } from "./TaekilResult";
 
 export type DateToolStatus = "input" | "loading" | "input_error" | "failed" | "offline" | "result";
 
+const EMPTY_DRAFT: DateToolBirthDraft = { year: "", month: "", day: "", time: "", place: "", gender: "" };
+
+/** 이보다 빨리 끝난 계산에는 기다림을 그리지 않는다. 화면이 깜박이지 않게 한다. */
+const WAITING_DELAY_MS = 300;
+
+const TWO_COLUMNS = "min-[1100px]:col-span-2 min-[1100px]:grid-cols-[minmax(0,560fr)_minmax(0,336fr)]";
+
+/** 폭 1100 부터의 자리다. 격자의 바깥 틀은 `DateToolPage` 가 짠다. */
+function screenPlace(tool: DateTool, status: DateToolStatus): string {
+  if (tool === "iljin" && (status === "result" || status === "loading")) {
+    return (
+      "min-[1100px]:col-span-2 min-[1100px]:col-start-1 min-[1100px]:row-span-3 min-[1100px]:row-start-1 " +
+      "min-[1100px]:grid-cols-subgrid min-[1100px]:grid-rows-subgrid"
+    );
+  }
+  if (status !== "result") return tool === "taekil" ? "min-[1100px]:col-start-2 min-[1100px]:row-start-2" : "";
+  return tool === "manse"
+    ? `${TWO_COLUMNS} min-[1100px]:grid-rows-[auto_auto_1fr_auto]`
+    : `${TWO_COLUMNS} min-[1100px]:grid-rows-[auto_1fr_auto_auto]`;
+}
+
+function formPlace(tool: DateTool, status: DateToolStatus): string {
+  if (tool === "iljin") {
+    return status === "result" || status === "loading" ? "min-[1100px]:col-start-2 min-[1100px]:row-start-2" : "";
+  }
+  return status === "result" ? "min-[1100px]:col-start-2 min-[1100px]:row-start-1" : "";
+}
+
+/** 저장소가 막힌 브라우저에서는 이름을 읽는 것만으로 예외가 난다. */
+function tabStorage(): Storage | null {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
+function onReturn(callback: () => void): () => void {
+  document.addEventListener("visibilitychange", callback);
+  return () => document.removeEventListener("visibilitychange", callback);
+}
+
 export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
-  const status: DateToolStatus = "input";
+  const [draft, setDraft] = useState(EMPTY_DRAFT);
+  const [status, setStatus] = useState<DateToolStatus>("input");
+  const [problem, setProblem] = useState<BirthProblem | null>(null);
+  const [shown, setShown] = useState<{ id: number; result: DateToolResult } | null>(null);
+  const [busy, setBusy] = useState(false);
+  /** 택일이 앞 화면의 입력을 이어받아 요약만 보이는 동안이다. */
+  const [carried, setCarried] = useState(false);
+  const [purpose, setPurpose] = useState<TaekilPurpose>("move");
+  const [chosenMonth, setChosenMonth] = useState<YearMonth | null>(null);
+  const [reasonSeen, setReasonSeen] = useState(false);
+  // 폼이 접혀도 받은 목록을 들고 있어야 인터넷이 끊긴 뒤에도 다른 도시를 고른다.
+  const cities = useCities("ko", "KR");
+  // 서버는 보는 사람의 오늘을 모른다. 첫 그림을 서버와 맞추고 붙은 뒤에 채운다.
+  const today = useSyncExternalStore(onReturn, () => todayInKorea(Date.now()), () => null);
+  const months = today === null ? [] : monthOptions(today);
+  const month = chosenMonth !== null && months.includes(chosenMonth) ? chosenMonth : months[0];
+
+  const runId = useRef(0);
+  const waitingTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const resultTracked = useRef(false);
+  const pendingFocus = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (pendingFocus.current === null) return;
+    document.getElementById(pendingFocus.current)?.focus();
+    pendingFocus.current = null;
+  });
+
+  function cancelRun() {
+    runId.current += 1;
+    clearTimeout(waitingTimer.current);
+  }
+
+  function reject(error: BirthDraftError, input: DateToolBirthDraft, moveFocus: boolean) {
+    const next = birthProblem(error, input);
+    const [first] = next.parts;
+    if (moveFocus && first) pendingFocus.current = datePartId(first);
+    setProblem(next);
+    setCarried(false);
+    setStatus("input_error");
+    setBusy(false);
+  }
+
+  async function run(input: DateToolBirthDraft, moveFocus: boolean) {
+    cancelRun();
+    const id = runId.current;
+    const now = todayInKorea(Date.now());
+    const checked = checkBirthDraft(input, now);
+    if (!checked.ok) {
+      reject(checked.error, input, moveFocus);
+      return;
+    }
+    setProblem(null);
+    setStatus((current) => (current === "input_error" ? "input" : current));
+    setBusy(true);
+    waitingTimer.current = setTimeout(() => setStatus("loading"), WAITING_DELAY_MS);
+
+    let computed: ReturnType<typeof computeDateTool> | null;
+    try {
+      const engine = await loadDateTools();
+      const query = { tool, input: checked.input, today: now, purpose, month: month ?? now.slice(0, 7) };
+      computed = computeDateTool(engine, query);
+    } catch {
+      // 오류에 넣은 값이 섞일 수 있어 어디에도 남기지 않는다.
+      computed = null;
+    }
+    // 기다리는 사이 새로 시작했거나 화면을 떠났으면 옛 결과를 버린다.
+    if (id !== runId.current) return;
+    clearTimeout(waitingTimer.current);
+
+    if (computed === null) {
+      setStatus(navigator.onLine === false ? "offline" : "failed");
+      setBusy(false);
+      return;
+    }
+    if (!computed.ok) {
+      reject(computed.error, input, moveFocus);
+      return;
+    }
+    storeBirth(tabStorage(), input);
+    if (moveFocus) pendingFocus.current = RESULT_TITLE_ID;
+    // 계산하는 동안 칸을 고쳤어도 요약은 결과를 낸 값을 보인다.
+    setDraft(input);
+    setShown({ id, result: computed.result });
+    setStatus("result");
+    setBusy(false);
+    if (!resultTracked.current) {
+      resultTracked.current = true;
+      trackEvent("date_tool_result", { tool });
+    }
+  }
+
+  const startFromStored = useEffectEvent(() => {
+    const stored = readStoredBirth(tabStorage());
+    if (stored === null) return;
+    setDraft(stored);
+    if (tool === "taekil") setCarried(true);
+    else void run(stored, false);
+  });
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 탭 저장소는 서버에 없어 첫 그림을 맞춘 뒤에야 읽는다
+    startFromStored();
+    return () => {
+      runId.current += 1;
+      clearTimeout(waitingTimer.current);
+    };
+  }, []);
+
+  const refreshDay = useEffectEvent(() => {
+    if (status !== "result" || shown?.result.tool !== "iljin") return;
+    if (document.visibilityState === "visible" && shown.result.daily.date !== todayInKorea(Date.now())) {
+      void run(draft, false);
+    }
+  });
+  useEffect(() => onReturn(() => refreshDay()), []);
+
+  function edit() {
+    cancelRun();
+    pendingFocus.current = datePartId("year");
+    setBusy(false);
+    setCarried(false);
+    setStatus("input");
+  }
+
+  const failed = status === "failed" || status === "offline";
+  const folded = status === "result" || (status === "input" && carried);
+  const result = status === "result" ? shown : null;
+  const key = (name: string) => dateToolKey(tool, name);
+
   return (
-    <form
+    <div
       data-date-tool={tool}
       data-status={status}
-      onSubmit={(event) => {
-        event.preventDefault();
-        // 계산 묶음은 제출할 때 처음 받는다. 실패 화면이 아직 없어 오류는 삼킨다.
-        loadDateTools().catch(() => undefined);
-      }}
-    />
+      className={`relative grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6 ${screenPlace(tool, status)}`}
+    >
+      <TrackOnMount event="date_tool_open" params={{ tool }} />
+      <form
+        // 스크립트가 붙기 전에 나가도 넣은 값이 주소에 실리지 않게 한다.
+        method="post"
+        noValidate
+        className={`min-w-0 ${formPlace(tool, status)}`}
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!busy) void run(draft, true);
+        }}
+      >
+        <PatchGrid columns={1}>
+          <Patch tone="kr-saemosi" weave className="space-y-5">
+            {folded ? (
+              <div className="flex items-center justify-between gap-4">
+                <p data-ux-key={key("input_summary")} className={`${KR_LABEL} min-w-0`}>
+                  {birthSummary(draft)}
+                </p>
+                <Button variant="link" uxKey={key("edit_input")} className="shrink-0 px-2" onClick={edit}>
+                  고치기
+                </Button>
+              </div>
+            ) : null}
+            {tool === "taekil" ? (
+              <TaekilChoices
+                purpose={purpose}
+                month={month}
+                months={months}
+                onPurpose={setPurpose}
+                onMonth={setChosenMonth}
+              />
+            ) : null}
+            {folded ? null : (
+              <BirthFields
+                tool={tool}
+                draft={draft}
+                problem={problem}
+                cities={cities}
+                onChange={(change) => setDraft((current) => ({ ...current, ...change }))}
+              />
+            )}
+            {folded && tool !== "taekil" ? null : (
+              <div className="space-y-2">
+                <Button
+                  type="submit"
+                  variant={failed ? "secondary" : "primary"}
+                  uxKey={key("submit")}
+                  aria-busy={busy || undefined}
+                  disabled={busy}
+                >
+                  결과 보기
+                </Button>
+                <p data-ux-key={key("privacy_note")} className={`${KR_CAPTION} text-(--kr-text-muted)`}>
+                  넣은 생년월일은 저장하지 않아요.
+                </p>
+              </div>
+            )}
+          </Patch>
+        </PatchGrid>
+      </form>
+
+      {failed ? (
+        <FailPanel tool={tool} offline={status === "offline"} busy={busy} onRetry={() => void run(draft, true)} />
+      ) : null}
+
+      {status === "loading" ? (
+        <>
+          <p
+            role="status"
+            data-ux-key={key("waiting")}
+            className={`${KR_LABEL} ${tool === "iljin" ? "min-[1100px]:col-start-2 min-[1100px]:row-start-3" : ""}`}
+          >
+            {WAITING_TEXT[tool]}
+          </p>
+          {tool === "iljin" ? (
+            <DayLeaf value={null} />
+          ) : (
+            <div aria-hidden="true" className="space-y-3">
+              {["w-1/2", "w-full", "w-full", "w-3/4"].map((width, index) => (
+                <span key={index} className={`block h-5 bg-(--kr-skeleton) dark:bg-(--kr-ink-muted) ${width}`} />
+              ))}
+            </div>
+          )}
+        </>
+      ) : null}
+
+      {result?.result.tool === "manse" ? <ManseResult result={result.result} /> : null}
+      {result?.result.tool === "iljin" ? <IljinResult result={result.result} /> : null}
+      {result?.result.tool === "taekil" ? (
+        <TaekilResult
+          key={result.id}
+          result={result.result}
+          reasonSeen={reasonSeen}
+          onReasonSeen={() => setReasonSeen(true)}
+          onOtherMonth={() => document.getElementById(MONTH_SELECT_ID)?.focus()}
+        />
+      ) : null}
+    </div>
   );
 }

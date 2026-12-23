@@ -3,8 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { JSX } from "react";
 
-import { DateToolScreen } from "@/components/date-tools/DateToolScreen";
-import { PageFrame } from "@/components/ui/PageFrame";
+import { DateToolPage } from "@/components/date-tools/DateToolPage";
 import { pageContext } from "@/i18n/server";
 import { DATE_TOOL_ENTRIES, dateToolHref } from "@/lib/date-tools/entries";
 import { isIndexingReleased } from "@/server/seo/release";
@@ -34,8 +33,15 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function MansePage({ params }: Params): Promise<JSX.Element> {
   await requireKo(params);
   return (
-    <PageFrame locale="ko" pathname="/manse">
-      <DateToolScreen tool="manse" />
-    </PageFrame>
+    <DateToolPage
+      tool="manse"
+      title={TITLE ?? ""}
+      lead={DESCRIPTION}
+      guides={{
+        guide_pillars: "태어난 연·월·일·시의 네 기둥과 기둥마다의 십신, 지장간을 봐요.",
+        guide_luck: "오행 분포와 열 해마다 바뀌는 대운표를 봐요.",
+        guide_words: "처음 보는 말은 한 줄로 풀고, 계산에 쓴 기준도 함께 적어요.",
+      }}
+    />
   );
 }
