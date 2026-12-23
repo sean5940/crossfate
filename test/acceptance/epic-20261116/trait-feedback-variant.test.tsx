@@ -184,7 +184,7 @@ describe("반응 저장 이벤트의 variant", () => {
       r,
       `r: variant 가 있는 반응 항목이 든 결과가 F ${set.results.length}개 가운데 있다(관측 ${observations.size}개, variant 있는 항목 ${variantItems}개). 없으면 ADR-0039 N절 상류 확인 요청의 신호다`,
     ).not.toBeNull();
-    // 갈래마다 variant 가 있는 항목 수가 규칙과 맞는다. subtype-trait 는 1개 이상, axis-only 는 마지막 특징 자리 하나, undivided 는 0개다(epic-20261116-i2 TC-001).
+    // 갈래마다 variant 가 있는 항목 수가 규칙과 맞는다. subtype-trait 는 1개 이상, axis-only 는 정확히 1개, undivided 는 0개다(epic-20261116-i2 TC-001).
     const variantRange = { "subtype-trait": [1, Number.POSITIVE_INFINITY], "axis-only": [1, 1], undivided: [0, 0] } as const;
     const outOfRange = set.results.flatMap((result) => {
       const count = observations.get(result.resultId)?.reactionItems.filter((item) => item.variant !== null).length ?? 0;

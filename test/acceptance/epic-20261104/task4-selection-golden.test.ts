@@ -86,7 +86,7 @@ function typeProblems(snapshots: Snapshots, signs: TimingSigns, cuts: Cuts | nul
   );
 }
 
-/** ADR-0073 이 바꿀 수 있는 칸이다. E2·E3 점수와 구획 이름·차례는 들지 않는다. */
+/** ADR-0073·ADR-0079 가 바꿀 수 있는 칸이다. E2·E3 점수와 구획 이름·차례는 들지 않는다. */
 const ALLOWED_DIFF = /^[^.]+\.(ko|en)\.(type32|scores\.([A-D][1-4]|E1)|crossVerdicts\[\d+\]|sections\[\d+\]\.(sources|texts)(\[\d+\](\.\w+)?)?)$/;
 
 /** 시기 영역(E) 평균으로 문장을 고르는 구획이다. */

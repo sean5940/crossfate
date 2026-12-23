@@ -56,11 +56,14 @@ superseded-by: null
 | `test/acceptance/epic-20261116-i4/regression.test.ts` | 67~78, 139, 148, 214, 241~243 | 머리와 견준 수를 같은 꼴로 본다 | 결정 1. 계획은 같은 문서 54·160행 |
 | `integration_test/acceptance/epic-20261116/reaction-items.test.ts` | 89~101 | 나눌 수 없는 픽스처가 없으면 `axis-only` 픽스처의 글을 바꿔 본다. 안 바꾼 사본은 차이가 없다는 단언을 더했다 | 결정 3. 계획은 `epic-20261116/context/TASK-3.md` 128행 |
 | `test/acceptance/epic-20261116/trait-feedback-variant.test.tsx` | 85~96, 180~194, 215, 227, 237, 248 | 첫 결과를 `subtype-trait` 안에서 고른다. 갈래마다 세부형 항목 수를 본다. 누르기 전에 그 항목의 저장된 반응을 지운다 | 결정 3. 계획은 `epic-20261116/context/TASK-3.md` 149~159행. `axis-only` 에 세부형 항목 1개가 오는 규칙은 `epic-20261116-i2/context/TASK-0d.md` 26·61행 |
-| `test/acceptance/epic-20261104/task4-selection-golden.test.ts` | 13~15, 24, 47~76, 79~83, 145, 163~168, 172 | 새 골든의 유형 키를 새 가르는 값으로 계산한다. 쌍 수는 130 이다. 유형 32개를 모두 담는지도 본다 | 결정 3. ADR-0079 2.1·2.2(`type-variety/context/TASK-0a.md` 33~64행) |
+| `test/acceptance/epic-20261104/task4-selection-golden.test.ts` | 13~15, 24, 47~76, 79~83, 89, 145, 163~168, 172 | 새 골든의 유형 키를 새 가르는 값으로 계산한다. 쌍 수는 130 이다. 유형 32개를 모두 담는지도 본다 | 결정 3. 계획은 `epic-20261104/context/TASK-4.md` 214~219행. ADR-0079 2.1·2.2(`type-variety/context/TASK-0a.md` 33~64행) |
 | `test/acceptance/crossfate-s3-design-md/indexed-pages.test.ts` | 2~5, 36, 64~70 | 한국어 유형 페이지는 h1 만 옛 판과 견준다. 모든 주소의 지금 본문 길이와 title 도 본다 | 결정 2. 계획은 `crossfate-s3-design-md/context/TASK-4.md` 43~55행 |
 
 - i4 `env.test.ts` 는 바꿀 줄이 없었다. 단언이 `fixture-results.ts` 안에 있다.
 - `reaction-items.test.ts` 는 바꿔 볼 픽스처의 갈래 이름을 목록 사본에서만 `undivided` 로 적는다. `diffUnchangedReactions` 가 그 갈래만 보기 때문이다(ADR-0045 2.6 의 1).
+- `task4-selection-golden.test.ts` 의 계획 원문은 문장 밖 차이 0건과 같은 결과 수를 요구한다.
+  - 이 시험은 ADR-0073 2.6 때부터 고친 계산이 닿는 칸의 차이를 허용했다. 이번에는 허용하는 칸을 넓히지 않았다.
+  - 결과 수는 앞 골든과 겹치는 78쌍이 모두 남았는지로 본다.
 - 쌍 수 130 은 결과 65개에 언어 둘을 곱한 값이다. TASK-1 이 결과 13개(t46~t58)를 더했다(커밋 fc2d4091).
 - 지금 표에는 나눌 수 없는 유형이 없다. 그래서 그 유형의 견줌은 0건이다. 이 시험들이 green 이어도 나눌 수 없는 유형의 동작을 확인했다는 뜻이 아니다.
 - 골든 파일은 TASK-1 이 다시 뽑아 커밋한 것을 읽는다. 이 task 에서는 고치지 않고 아래처럼 다시 계산해 견줬다.
