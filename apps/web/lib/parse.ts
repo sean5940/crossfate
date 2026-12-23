@@ -6,16 +6,16 @@
  */
 
 import { lunarCalendarOffset, lunarToSolar } from "@crossfate/engines";
-import type { BirthInput, Gender, LunarCalendar } from "@crossfate/engines";
+import type { BirthInput, LunarCalendar } from "@crossfate/engines";
 import { DEFAULT_LOCALE, type Locale } from "@crossfate/narrate";
 
 import { LEGACY_MIN_AGE } from "../server/age-gate/age-gate-config";
 import { isUnderMinAge } from "../server/age-gate/age";
+import { SEOUL, parseGender, parseTime } from "./birth-value";
 import { lunarCalendarFor, parsePlace, type PlaceFields } from "./geo/place";
 import { zoneOffsets } from "./geo/zone";
 
-/** 출생지 값이 오지 않았을 때 쓰는 서울 기준값. 출생지 입력이 생기기 전에는 늘 이 값이었다. */
-export const SEOUL = { lat: 37.5665, lon: 126.978, tzOffsetMinutes: 540 };
+export { SEOUL, parseGender, parseTime };
 
 /**
  * 연월일 세 조각을 꺼낸다.
@@ -60,18 +60,6 @@ export function parseDate(raw: string): string | null {
   return `${y}-${pad(m)}-${pad(d)}`;
 }
 
-/** `0930` 같은 네 자리를 `09:30`으로 바꾼다. */
-export function parseTime(raw: string): string | null {
-  const digits = raw.replace(/\D/g, "");
-  if (digits.length !== 4) return null;
-
-  const h = Number(digits.slice(0, 2));
-  const min = Number(digits.slice(2, 4));
-  if (h > 23 || min > 59) return null;
-
-  return `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
-}
-
 /** 잘못된 입력의 종류. 화면이 언어에 맞는 문장으로 바꿔 보여 준다. */
 export type ParseError =
   | "badDate"
@@ -108,11 +96,6 @@ export function checkAge(date: string, today: Date = new Date()): ParseError | n
 export type ParseResult =
   | { ok: true; input: BirthInput }
   | { ok: false; error: ParseError };
-
-/** 폼에서 온 성별 값을 가려 받는다. 밝히지 않으면 그대로 둔다. */
-export function parseGender(raw: string): Gender | undefined {
-  return raw === "male" || raw === "female" ? raw : undefined;
-}
 
 /**
  * 음력으로 들어온 날짜를 양력으로 바꾼다.

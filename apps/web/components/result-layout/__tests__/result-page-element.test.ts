@@ -2,11 +2,11 @@
  * 결과 화면 시험 진입점이 지금의 결과 페이지를 그대로 그리는지 확인한다.
  *
  * 페이지 전체를 감싸는 진입점이라 서버 쪽 의존(요청 헤더·저장소·소유 쿠키·구매·열기 상태·서버 액션)을
- * 모두 고정값으로 바꾼다. 대체가 많은 것은 이 때문이다. 판정은 두 HTML 이 같은지 하나뿐이다.
+ * 모두 고정값으로 바꾼다. 대체가 많은 것은 이 때문이다. 같은 대체를 쓰는 「이어서 보기」 자리도 여기서 본다.
  */
 
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import ResultPage from "@/app/[locale]/result/[id]/page";
 import { resultPageElement } from "@/components/result-layout/result-page-element";
@@ -35,8 +35,9 @@ vi.mock("@/lib/store", () => ({
       ? { id, nickname: "시험", input: { date: "1990-05-17", time: "09:30" }, createdAt: "2026-09-06T00:00:00.000Z" }
       : null,
 }));
+const viewer = vi.hoisted(() => ({ owner: false }));
 vi.mock("@/lib/ownership", () => ({
-  isOwner: async () => false,
+  isOwner: async () => viewer.owner,
   isOwnerInCookieHeader: async () => false,
   ownerCookieHeader: async () => "",
 }));
@@ -70,5 +71,39 @@ describe("결과 화면 진입점", () => {
 
     expect(html).toContain('data-ux-key="ux.epic_20261104.03.result_title"');
     expect(html).toContain("ux.result_expectation_gap.01.result_body");
+  });
+});
+
+describe("결과 끝의 「이어서 보기」", () => {
+  afterEach(() => {
+    viewer.owner = false;
+    vi.unstubAllEnvs();
+  });
+
+  it("한국어 결과에서는 다음 행동 줄과 결과 지우기 사이에 입구 셋이 순서대로 있다", async () => {
+    viewer.owner = true;
+    const html = renderToStaticMarkup(await resultPageElement("ko", "result-fixture-1"));
+    const marks = [
+      'data-ux-key="ux.epic_20261104.03.next_actions"',
+      ">이어서 보기</h2>",
+      'data-ux-key="ux.result_expectation_gap_2.01.next_manseryeok"',
+      'data-ux-key="ux.result_expectation_gap_2.01.next_iljin"',
+      'data-ux-key="ux.result_expectation_gap_2.01.next_taekil"',
+      'data-ux-key="ux.epic_20261104.03.delete_result"',
+    ];
+    expect(marks.filter((mark) => html.split(mark).length !== 2)).toEqual([]);
+    const positions = marks.map((mark) => html.indexOf(mark));
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+    const hrefs = [...html.matchAll(/<a [^>]*data-date-tool-entry[^>]*>/g)].map(([tag]) => /href="([^"]*)"/.exec(tag)?.[1]);
+    expect(hrefs).toEqual(["/manse", "/iljin", "/taekil"]);
+  });
+
+  it("영어 결과에는 제목도 입구도 없다", async () => {
+    vi.stubEnv("ENABLED_LOCALES", "ko,en");
+    vi.stubEnv("GLOBAL_LAUNCH", "on");
+    const html = renderToStaticMarkup(await resultPageElement("en", "result-fixture-1"));
+    expect(html).toContain('data-ux-key="ux.epic_20261104.03.next_actions"');
+    expect(html).not.toContain("이어서 보기");
+    expect(html).not.toContain("data-date-tool-entry");
   });
 });

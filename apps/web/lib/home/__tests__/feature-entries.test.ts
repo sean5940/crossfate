@@ -17,19 +17,25 @@ describe("FEATURE_ENTRIES", () => {
     expect(FEATURE_ENTRIES.flatMap(({ covers }) => covers).sort()).toEqual([...FEATURE_EXPRESSION_KEYS].sort());
   });
 
-  it("화면이 없는 입구에는 Key 도 없다", () => {
-    expect(FEATURE_ENTRIES.filter(({ path }) => path === null).map(({ key, uxKey }) => [key, uxKey])).toEqual([
-      ["manseryeok", null],
-      ["iljin", null],
-      ["taekil", null],
+  it("입구 넷이 정한 순서로 주소와 Key 를 갖는다", () => {
+    expect(FEATURE_ENTRIES.map(({ key, path, uxKey }) => [key, path, uxKey])).toEqual([
+      ["newyear", "/newyear", "ux.crossfate_s3_design_md.01.feature_newyear"],
+      ["manseryeok", "/manse", "ux.crossfate_s3_design_md.01.feature_manseryeok"],
+      ["iljin", "/iljin", "ux.crossfate_s3_design_md.01.feature_iljin"],
+      ["taekil", "/taekil", "ux.crossfate_s3_design_md.01.feature_taekil"],
     ]);
   });
 });
 
 describe("openFeatureEntries", () => {
-  it("한국어와 영어에 신년 입구가 하나씩 열린다", () => {
+  it("한국어에는 입구 넷이 열리고 영어에는 신년만 열린다", () => {
     const summary = (locale: "ko" | "en") => openFeatureEntries(locale, OPEN).map(({ key, href }) => [key, href]);
-    expect(summary("ko")).toEqual([["newyear", "/newyear"]]);
+    expect(summary("ko")).toEqual([
+      ["newyear", "/newyear"],
+      ["manseryeok", "/manse"],
+      ["iljin", "/iljin"],
+      ["taekil", "/taekil"],
+    ]);
     expect(summary("en")).toEqual([["newyear", "/en/newyear"]]);
   });
 

@@ -1,0 +1,18 @@
+{
+  "extends": "../../../apps/web/tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "typeRoots": ["../../../apps/web/node_modules/@types"]
+  },
+  "include": [
+    "../../../apps/web/next-env.d.ts",
+    "./**/*.ts",
+    "../crossfate-s3-design-md/support/expected.ts",
+    "../../../integration_test/acceptance/seo-geo-aeo/env.test.ts",
+    "../../../integration_test/acceptance/seo-geo-aeo/json-ld-quality.test.ts",
+    "../../../integration_test/acceptance/seo-geo-aeo/robots-llms.test.ts",
+    "../../../integration_test/acceptance/seo-geo-aeo/support/page-call.ts",
+    "../../../integration_test/acceptance/seo-geo-aeo/support/public-urls.ts"
+  ],
+  "exclude": []
+}

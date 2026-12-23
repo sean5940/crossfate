@@ -16,6 +16,9 @@ const NAV_SECTIONS: Readonly<Record<string, NavKey>> = {
   system: "guide",
   compare: "guide",
   type: "types",
+  manse: "birth",
+  iljin: "birth",
+  taekil: "birth",
 };
 
 /** 공통 틀의 내비게이션이다. 좁은 폭은 바닥에 붙는 막대, 폭 840 부터 왼쪽 서랍이다. `path` 에는 언어 접두가 없다.
@@ -50,7 +53,11 @@ export function ScreenNav({
         {navItems(locale).map(({ key, href }) => {
           const active = key === section;
           // 같은 갈래의 아래 쪽은 고른 모양만 하고 「지금 쪽」이라고 읽지 않는다.
-          const here = active && segments.length <= 1 && (key !== "guide" || segments[0] === "guides");
+          const here =
+            active &&
+            segments.length <= 1 &&
+            (key !== "guide" || segments[0] === "guides") &&
+            (key !== "birth" || segments[0] === "birth");
           return (
             <li key={key} className="min-w-0 flex-1 min-[840px]:flex-none">
               <Link

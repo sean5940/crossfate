@@ -45,6 +45,9 @@ const SEGMENT_PAGES: Record<string, { dir: string; param?: string }> = {
   invite: { dir: "invite/[id]", param: "id" },
   deleted: { dir: "deleted" },
   omikuji: { dir: "omikuji" },
+  manse: { dir: "manse" },
+  iljin: { dir: "iljin" },
+  taekil: { dir: "taekil" },
 };
 
 export interface PageTarget {
@@ -87,7 +90,7 @@ async function withI18n(locale: string, element: ReactElement): Promise<ReactEle
   const { I18nProvider } = await import("@/i18n/client");
   const { getMessages, pickClientMessages } = await import("@/i18n/messages");
   const ui = getMessages(locale as never).ui;
-  return React.createElement(I18nProvider, { locale: locale as never, messages: pickClientMessages(ui) }, element);
+  return React.createElement(I18nProvider, { locale: locale as never, messages: pickClientMessages(ui), children: element });
 }
 
 const { isHTTPAccessFallbackError } = requireFromWeb("next/dist/client/components/http-access-fallback/http-access-fallback") as {

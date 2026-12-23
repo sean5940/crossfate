@@ -5,6 +5,7 @@ import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
 import { getMessages } from "@/i18n/messages";
 import { fmt } from "@/i18n/format";
 import { findCompare, compareNames } from "@/lib/compareGuide";
+import { DATE_TOOL_ENTRIES, type DateTool } from "@/lib/date-tools/entries";
 import { findLegal } from "@/lib/legal";
 import { findGuide } from "@/lib/systemGuide";
 import { getGuideArticles } from "@/server/guides/guide-source";
@@ -27,6 +28,24 @@ function typeKeyOf(page: PublicPage): string {
 
 function missing(page: PublicPage, locale: SiteLocale): Error {
   return new Error(`${page.key} 의 ${locale} 판을 찾지 못했습니다`);
+}
+
+/** 만세력·오늘의 일진·택일의 h1 글이다. 탭 제목은 여기에 서비스 이름을 붙인다. */
+function dateToolName(page: PublicPage, locale: SiteLocale): string {
+  const found = DATE_TOOL_ENTRIES.find(({ tool }) => page.key === `date_tool:${tool}`);
+  if (locale !== "ko" || !found) throw missing(page, locale);
+  return found.name;
+}
+
+const DATE_TOOL_DESCRIPTIONS: Readonly<Record<DateTool, string>> = {
+  manse: "생년월일로 사주 네 기둥과 십신, 지장간, 오행 분포, 대운표를 쉬운 풀이와 함께 무료로 봐요.",
+  iljin: "오늘의 일진과 음력 날짜를 보고, 내 일간과 어떤 관계인지 짧은 하루 글로 읽어요. 무료예요.",
+  taekil: "이사·혼인·개업·계약에 맞는 날을 내 생년월일로 고르고, 날마다 고른 까닭을 읽어요. 무료예요.",
+};
+
+/** 검색 결과에 나가는 설명이다. 화면 h1 아래 부제와는 다른 글이다. */
+export function dateToolPageDescription(tool: DateTool): string {
+  return DATE_TOOL_DESCRIPTIONS[tool];
 }
 
 /** 각 페이지의 generateMetadata 가 내는 title 과 같은 값. */
@@ -71,6 +90,8 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
     case "omikuji":
       if (locale !== "ko") throw missing(page, locale);
       return OMIKUJI_DRAW_COPY_KO.documentTitle;
+    case "date_tool":
+      return `${dateToolName(page, locale)} · 교차운세`;
     case "newyear_ddi":
       if (locale !== "ko" && locale !== "en") throw missing(page, locale);
       return newyearDdiPageTitle(ddiSlugOfPage(page, locale), locale);
@@ -143,6 +164,8 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale): string 
     case "omikuji":
       if (locale !== "ko") throw missing(page, locale);
       return OMIKUJI_DRAW_COPY_KO.title;
+    case "date_tool":
+      return dateToolName(page, locale);
     case "newyear_ddi":
       if (locale !== "ko" && locale !== "en") throw missing(page, locale);
       return newyearDdiPageHeading(ddiSlugOfPage(page, locale), locale);
