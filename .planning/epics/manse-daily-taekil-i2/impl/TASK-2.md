@@ -42,6 +42,8 @@ superseded-by: null
 - V8: `cf:build` 가 성공했다. `aic-seo-static` 은 시작 커밋과 같은 오류 10건이고 새 위반은 0건이다. 세 쪽은 요청 때 그려져 이 검사에 잡히지 않는다. 실제 HTML 은 TC-008 이 본다.
 - V9: `aic-ui-lint` 는 시작 커밋과 같은 3건이고 새 위반은 0건이다.
 
+- 결정 기록 (2026-12-23, 하네스): `test/acceptance/global-reach-10k/hreflang.test.ts` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-3(PR #1106)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-3 -->
+
 ## N. Notes
 
 ### 명세와 다른 점
