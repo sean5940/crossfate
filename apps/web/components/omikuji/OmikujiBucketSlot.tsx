@@ -4,7 +4,8 @@
  * 산통 칸 슬롯이다 (ADR-0069 2.1·6절, ADR-0078). 판이 webgl 이면 산통 3D 장면을, 아니면 정지 그림(`PullBucket`)을 보인다.
  *
  * 흐름: 마운트 뒤 받을 수 있는지(움직임 줄이기 → 온라인 → WebGL2 차례)를 본다. 못 받으면 장면을 부르지 않고 fallback 으로 정한다.
- * 받을 수 있으면 장면 모듈을 늦게 받아 장면 자리(숨긴 채 DOM 에 둔다)에 붙인다. 프레임 시각과 주기 tick 을 `renderStep` 에 넣고
+ * 받을 수 있으면 장면 모듈을 늦게 받아 장면 자리(숨긴 채 DOM 에 둔다)에 붙인다. 받기는 `startSceneEarly` 가 먼저 시작해 둔다.
+ * 장면이 첫 프레임을 그리면 판을 정하기 전이라도 바로 보인다. 프레임 시각과 주기 tick 을 `renderStep` 에 넣고
  * 시간 한도·프레임 하한·실패를 모두 그 함수가 정한다. 물러서면 장면을 버리고 정지 그림으로 바꾼다.
  * 판이 정해질 때 `omikuji_render` 를 한 번 내고 물러설 때는 `omikuji_fallback` 도 함께 낸다.
  *
@@ -13,11 +14,11 @@
  */
 
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
-import { preload } from "react-dom";
 
 import { OMIKUJI_SANTONG_GLB_URL } from "@/content/omikuji/box-asset";
 import { trackEvent } from "@/lib/analytics/client";
 
+import { preloadSantongModel, startSceneEarly } from "./box-3d/early";
 import { loadBoxScene } from "./box-3d/load";
 import type { BoxFlipTimeline, BoxScene, BoxSceneModule } from "./box-3d/scene";
 import { OMIKUJI_BOX_LOADING_KO, OMIKUJI_DRAW_COPY_KO, type OmikujiBoxState } from "./copy";
@@ -41,6 +42,8 @@ const POSTER_IMAGE = "/omikuji/santong/santong-poster.webp";
 const BOX_SCENE_KEY = "ux.epic_20261220.01.box_scene";
 /** 프레임이 오지 않아도 시간 한도를 보려고 tick 을 넣는 간격이다. */
 const TICK_MS = 250;
+
+startSceneEarly();
 
 export interface BucketSlotHandle {
   /** SVG 상자 안 Key 요소(ADR-0056 의 인라인 transform 대상)다. */
@@ -83,6 +86,7 @@ function debugFallback(reason: FallbackReason): void {
 export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotProps>(function OmikujiBucketSlot(props, ref) {
   const { stage, motion, shakeAngleDeg, boxState = "idle" } = props;
   const [render, setRender] = useState<SlotRender>("pending");
+  const [drawn, setDrawn] = useState(false);
 
   const propsRef = useRef(props);
   const stateRef = useRef<RenderState>(initialRenderState());
@@ -148,7 +152,7 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
 
     const ended = (): boolean => stopped.current || stateRef.current.render === "fallback" || stateRef.current.render === "svg_only";
     // 모델은 장면 모듈을 기다리지 않고 함께 받는다. 받을 수 있는 기기에서만 부른다.
-    preload(OMIKUJI_SANTONG_GLB_URL, { as: "fetch", crossOrigin: "anonymous" });
+    preloadSantongModel();
     let loading: Promise<BoxSceneModule>;
     try {
       loading = (p.loadScene ?? loadBoxScene)();
@@ -164,7 +168,10 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
         return module
           .createBoxScene(host, {
             glbUrl: OMIKUJI_SANTONG_GLB_URL,
-            onFrame: () => apply({ type: "frame", at: performance.now() }),
+            onFrame: () => {
+              apply({ type: "frame", at: performance.now() });
+              if (mounted.current) setDrawn(true);
+            },
             onContextLost: () => apply({ type: "fail", reason: "context_lost" }),
           })
           .then((scene) => {
@@ -236,6 +243,8 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
   // 뒤집기를 못 하고(번호 없는 응답 등) SVG 단계로 이어 간 것이라 화면만 정지 그림으로 바꾼다. 판과 지표는 그대로다.
   const svgStages = render === "webgl" && stage !== "idle";
   const webgl = render === "webgl" && !svgStages;
+  // 첫 프레임을 그렸으면 프레임 하한을 재는 동안에도 장면을 보인다. 기다리는 그림은 그때 거둔다.
+  const sceneShown = webgl || (render === "pending" && drawn);
   const svg = render === "fallback" || render === "svg_only" || svgStages;
   // 장면 자리와 정지 그림은 판을 정하기 전부터 숨긴 채 둔다. 모듈이 먼저 와도 붙일 자리가 있게 한다.
   // 정지 그림은 판이 fallback·svg_only 로 정해졌거나 위처럼 SVG 단계로 이어 갈 때만 보인다.
@@ -243,7 +252,7 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
   // 폭은 감싼 칸(SceneFrame)이 정하고 높이는 좁은 화면 330px, 넓은 화면 476px 이다. 바탕도 칸이 칠한다.
   return (
     <div data-ux-key={SLOT_KEY} data-render={render} className="relative mx-auto h-[330px] w-full max-w-73.5 overflow-hidden min-[1100px]:h-[476px] min-[1100px]:max-w-116">
-      {render === "pending" && (
+      {render === "pending" && !drawn && (
         <div data-santong-loading="" className="absolute inset-0">
           <img src={POSTER_IMAGE} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-contain" />
           <p role="status" className="santong-loading absolute inset-x-0 bottom-0 flex h-16 flex-col items-center justify-center gap-2 text-[13px] text-(--kr-ink-muted)">
@@ -252,7 +261,7 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
           </p>
         </div>
       )}
-      <div ref={hostRef} data-ux-key={BOX_SCENE_KEY} role="img" aria-label={OMIKUJI_DRAW_COPY_KO.boxAlt[boxState]} hidden={!webgl} className="absolute inset-0" />
+      <div ref={hostRef} data-ux-key={BOX_SCENE_KEY} role="img" aria-label={OMIKUJI_DRAW_COPY_KO.boxAlt[boxState]} hidden={!sceneShown} className="absolute inset-0" />
       <div hidden={!svg} className="absolute inset-0 px-2 py-4">
         <PullBucket ref={svgRef} stage={stage} motion={motion} shakeAngleDeg={shakeAngleDeg} boxState={boxState} />
       </div>
