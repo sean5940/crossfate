@@ -32,7 +32,7 @@ export const SAMPLE_BIRTH_DRAFT: DateToolBirthDraft = {
   gender: "female",
 };
 
-/** 화면과 같은 변환이다. 화면이 받지 않는 입력이면 던진다. 미래인지는 보지 않는다. */
+/** 화면과 같은 변환이다. 화면이 받지 않는 입력이면 던진다. 미래인지는 보지 않는다. 화면을 구현하기 전에는 늘 던지므로 시험은 화면 단언을 먼저 하고 그 뒤에 부른다. */
 export function toBirthInput(draft: DateToolBirthDraft): BirthInput {
   const checked = checkBirthDraft(draft, "9999-12-31");
   if (!checked.ok) throw new Error(`출생 입력을 읽지 못했습니다: ${checked.field} ${checked.error}`);
