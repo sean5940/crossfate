@@ -92,7 +92,7 @@ export interface ReadingRegenImpact {
   branches: Readonly<Record<CalcCorrection, BranchImpact>>;
 }
 
-/** 자기 칸 이름 120칸 가운데 어느 생년월일도 닿지 않는 칸 수(ADR-0079). 표본으로 세지 않는다. */
+/** 자기 칸 4,392개 가운데 아무도 받지 못하는 칸 수. 2월 29일은 윤년에만 있어 쥐·용·원숭이가 아닌 띠 아홉이 빈다. */
 const UNREACHABLE_BIRTH_CELLS = 9;
 
 /** 유형 키의 칸 순서. 화면에 영역을 세우는 `DOMAINS` 의 순서와 다르다. */

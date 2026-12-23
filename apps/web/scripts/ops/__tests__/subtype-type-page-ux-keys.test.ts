@@ -20,7 +20,7 @@ describe("uxKeysOfHtml", () => {
     expect(uxKeysOfHtml(html)).toEqual(["ux.page.content", "ux.crossfate_s3_design_md.framed"]);
   });
 
-  it("Key 가 없는 HTML 은빈 목록이다", () => {
+  it("Key 가 없는 HTML 은 빈 목록이다", () => {
     expect(uxKeysOfHtml('<main class="x"><p>본문 data-ux-key 라는 글자</p></main>')).toEqual([]);
   });
 

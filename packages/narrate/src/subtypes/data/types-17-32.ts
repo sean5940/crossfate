@@ -287,7 +287,7 @@ const E20: Pair = [
 const K21: Pair = [
   set(
     [
-      "어제와 비슷한 오늘을 조용히 좋아하는 사람이에요.",
+      "아침마다 같은 순서로 하루를 여는 사람이에요.",
       "일어나는 시간도 산책하는 길도 거의 정해져 있어요. 갑자기 일정이 바뀌면 겉으로는 괜찮다고 하고 속으로 하루를 다시 짜요.",
       "하루에 할 일을 세 개만 적고 세 개를 다 해요.",
       "새 일은 하던 일 옆에 조금씩 붙여서 늘려 가요.",
@@ -307,12 +307,12 @@ const K21: Pair = [
   ),
   set(
     [
-      "며칠을 몰아서 하고 며칠을 푹 쉬는 사람이에요.",
+      "불붙은 주와 늘어진 주가 번갈아 오는 사람이에요.",
       "마음이 붙은 주에는 밥때도 잊고 매달려요. 그 주가 지나면 전화도 안 받고 이불 속에서 지내요.",
       "하루에 할 일을 열 개 적고 어떤 날은 다 하고 어떤 날은 하나도 안 해요.",
       "여러 일을 한꺼번에 벌였다가 한꺼번에 끝내요.",
       "주말에는 해가 중천에 떠야 일어나요.",
-      "책은 하룻밤에 한 권을 다 읽고 한 달을 쉬어요.",
+      "책은 세 권을 한꺼번에 펼쳐 읽다가 몇 주씩 덮어 둬요.",
       "조용히 지내다가 어느 날 갑자기 바다를 보러 가요.",
     ],
     [
@@ -330,7 +330,7 @@ const K21: Pair = [
 const E21: Pair = [
   set(
     [
-      "You quietly like a today that looks a lot like yesterday.",
+      "You start every morning in the same order.",
       "Your wake-up time and your walking route hardly change. If plans shift suddenly, you say it's fine and rebuild the whole day in your head.",
       "You write down only three things to do in a day and do all three.",
       "You take on new things a little at a time, right next to what you already do.",
@@ -350,12 +350,12 @@ const E21: Pair = [
   ),
   set(
     [
-      "You go hard for a few days and then rest completely for a few.",
+      "Your weeks take turns, one on fire and the next at a crawl.",
       "In a week when something grabs you, you even forget to eat. When that week ends, you ignore the phone and stay under the covers.",
       "You list ten things for the day, and some days you do them all and some days none.",
       "You start several things at once and finish them all at once.",
       "On weekends, you get up when the sun is high.",
-      "You read a whole book in one night and then don't read for a month.",
+      "You read three books at once and then leave them shut for weeks.",
       "You live quietly until one day you're suddenly off to see the ocean.",
     ],
     [
@@ -464,7 +464,7 @@ const K24: Pair = [
   set(
     [
       "확신이 설 때까지 첫 줄도 안 쓰는 사람이에요.",
-      "시험공부를 할 때 책을 펴기 전에 공부한 사람들 이야기부터 찾아 읽어요. 시작이 늦어도 한번 잡으면 끝까지 붙어 있어요.",
+      "시험공부를 할 때 책을 펴기 전에 공부한 사람들 이야기부터 찾아 읽어요. 어떻게 할지 정하고 나면 끝까지 붙어 있어요.",
       "요리할 때 조리법을 처음부터 끝까지 읽고 불을 켜요.",
       "새 공책 첫 장을 비워 두고 둘째 장부터 써요.",
       "사진을 찍을 때 빛이 좋아질 때까지 기다려요.",
@@ -507,7 +507,7 @@ const E24: Pair = [
   set(
     [
       "You don't write the first line until you're sure.",
-      "Before you open a book to study, you look up how other people studied for the exam. You start late, but once you begin you stay with it to the end.",
+      "Before you open a book to study, you look up how other people studied for the exam. Once you've settled on a way, you stay with it to the end.",
       "When cooking, you read the whole recipe before turning on the stove.",
       "You leave the first page of a new notebook blank and start on the second.",
       "When taking a photo, you wait until the light gets better.",
@@ -527,7 +527,7 @@ const E24: Pair = [
   set(
     [
       "Alone in your room, you're already on your third attempt.",
-      "You pile the ones that didn't work in a drawer and make it again. By the time you show anyone, you've fixed it many times.",
+      "You pile the ones that didn't work in a drawer and make them again. By the time you show anyone, you've fixed them many times.",
       "When cooking, you only check the recipe once you get stuck.",
       "You fill several pages of a new notebook the day you buy it.",
       "You take dozens of photos first and choose later.",
@@ -991,7 +991,7 @@ const E30: Pair = [
 const K29: Pair = [
   set(
     [
-      "혼자 오래 파고든 일을 아무한테도 말 안 하는 사람이에요.",
+      "혼자 벌여 놓은 일을 아무한테도 말 안 하는 사람이에요.",
       "책상 앞에 앉으면 해가 지는 것도 몰라요. 누가 문을 두드리면 하던 생각이 끊겨서 한참 다시 앉아 있어요.",
       "식물이나 어항을 들여다보며 보내는 시간이 길어요.",
       "명함을 주고받는 자리에서는 음료부터 들고 서 있어요.",
@@ -1034,7 +1034,7 @@ const K29: Pair = [
 const E29: Pair = [
   set(
     [
-      "You tell nobody about the thing you've been digging into alone for years.",
+      "You tell nobody about the things you've started on your own.",
       "Once you're at your desk, you don't notice the sun going down. A knock at the door breaks your train of thought, and it takes a long while to get back.",
       "You spend a lot of time gazing at your plants or a fish tank.",
       "Where people trade business cards, you pick up a drink first and stand there.",
@@ -1109,8 +1109,8 @@ const K25: Pair = [
     ],
     [
       "모으겠다고 마음먹은 날 바로 첫 돈을 넣는 사람이에요.",
-      "적은 돈이라도 먼저 넣어 놓고 더 좋은 곳은 나중에 찾아요. 일찍 시작한 덕에 또래보다 모은 기간이 길어요.",
-      "아르바이트를 친구들보다 먼저 시작했어요.",
+      "적은 돈이라도 먼저 넣어 놓고 더 좋은 곳은 나중에 찾아요. 옮길 곳을 찾으면 그날 은행에 다녀와요.",
+      "일거리가 있다는 말을 들으면 먼저 하겠다고 손을 들어요.",
       "수리할 사람을 부르기 전에 직접 뜯어서 돈을 아껴요.",
       "새로 생긴 할인 제도는 첫날에 신청해요.",
       "물건값이 오른다는 소식을 들으면 그날 필요한 만큼 사 둬요.",
@@ -1152,8 +1152,8 @@ const E25: Pair = [
     ],
     [
       "The day you decide to save, you put in the first bit of money.",
-      "You put in even a small sum first and look for a better place later. Because you started early, you've been saving longer than people your age.",
-      "You had a part-time job before any of your friends.",
+      "You put in even a small sum first and look for a better place later. When you find one, you go to the bank that same day.",
+      "When you hear there's paid work, you're the first to raise your hand.",
       "Before calling a repair person, you open it up yourself and save the money.",
       "You sign up for a new discount scheme on day one.",
       "When you hear prices are going up, you buy what you need that day.",

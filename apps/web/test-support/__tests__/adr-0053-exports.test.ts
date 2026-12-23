@@ -23,7 +23,7 @@ vi.mock("../../../../packages/axes/src/subtypes.generated", async (importOrigina
   return withNulledTypes(await importOriginal<typeof import("../../../../packages/axes/src/subtypes.generated")>());
 });
 
-const REPO_ROOT =fileURLToPath(new URL("../../../..", import.meta.url));
+const REPO_ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
 
 type Status = "실제" | "스텁" | "타입" | "기존" | "넓힘";
 

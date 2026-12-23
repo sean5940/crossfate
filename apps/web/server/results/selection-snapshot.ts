@@ -180,7 +180,7 @@ export const SELECTION_FIXTURE_INPUTS: readonly { id: string; input: BirthFixtur
   { id: "t56", input: { date: "1922-02-09", gender: "female", ...SEOUL } },
   { id: "t57", input: { date: "1921-07-23", time: "23:41", gender: "female", ...SEOUL } },
   { id: "t58", input: { date: "1928-09-15", gender: "female", ...SEOUL } },
-  { id: "edge-2300",input: { date: "1990-05-15", time: "23:00", gender: "male" } },
+  { id: "edge-2300", input: { date: "1990-05-15", time: "23:00", gender: "male" } },
   { id: "edge-2359", input: { date: "1990-05-15", time: "23:59", gender: "female" } },
   { id: "edge-0000", input: { date: "1990-05-16", time: "00:00" } },
   { id: "edge-leap-2000", input: { date: "2000-02-29", time: "12:00", gender: "male" } },

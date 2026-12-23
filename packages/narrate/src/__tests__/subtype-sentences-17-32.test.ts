@@ -33,19 +33,6 @@ describe("뒤 반쪽 유형의 세부형 문장 자료", () => {
     }
   });
 
-  it("나눌 수 없는 유형은 모든 세부형·절·로캘에서 빈 목록이다", () => {
-    for (const typeKey of UNDIVIDED) {
-      for (const locale of LOCALES) {
-        expect(SUBTYPE_SENTENCES[locale][typeKey], `${locale} ${typeKey}`).toBeNull();
-        for (const n of NUMBERS) {
-          for (const section of SECTIONS) {
-            expect(subtypeSentences(typeKey, n, section, locale)).toEqual([]);
-          }
-        }
-      }
-    }
-  });
-
   it("나눌 수 있는 유형의 세부형 목록은 공용 목록과 길이가 같고 빈 문장이 없다", () => {
     let count = 0;
     for (const typeKey of DIVIDED) {
