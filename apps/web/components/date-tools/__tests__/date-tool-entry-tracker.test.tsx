@@ -9,14 +9,19 @@ import { resetConsentForTest } from "@/lib/analytics/consent-client";
 import { DateToolEntryList } from "../DateToolEntryList";
 import { DateToolEntryTracker } from "../DateToolEntryTracker";
 
-type Observed = { callback: IntersectionObserverCallback; targets: Element[]; disconnected: boolean };
+type Observed = {
+  callback: IntersectionObserverCallback;
+  threshold: IntersectionObserverInit["threshold"];
+  targets: Element[];
+  disconnected: boolean;
+};
 
 /** 관찰을 시작한 요소와 콜백을 모아 두고 시험이 얼마나 보였는지 직접 알린다. */
 const observers: Observed[] = [];
 class FakeIntersectionObserver {
   private readonly entry: Observed;
-  constructor(callback: IntersectionObserverCallback) {
-    this.entry = { callback, targets: [], disconnected: false };
+  constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+    this.entry = { callback, threshold: options?.threshold, targets: [], disconnected: false };
     observers.push(this.entry);
   }
   observe(target: Element) {
@@ -83,6 +88,7 @@ describe("DateToolEntryTracker", () => {
 
   it("반이 안 되게 보이면 보내지 않고 반이 보이면 보낸다", () => {
     renderEntries("home");
+    expect(observers.map(({ threshold }) => threshold), "브라우저가 반이 보이는 순간에 알려야 한다").toEqual([0.5]);
     show(0.49);
     expect(views()).toHaveLength(0);
     show(0.5);
