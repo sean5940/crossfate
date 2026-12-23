@@ -28,6 +28,7 @@ function languageKeyPrefix(path: string): string {
 
 /**
  * 머리줄·본문·내비게이션을 두르는 공통 틀이다(ADR-0078 6절). `title` 이 없으면 머리줄에 서비스 이름을 둔다.
+ * `open` 이 빈 목록이면 언어 고르기를 두지 않는다.
  * 폭 840 부터 내비가 왼쪽 280 서랍이 되고 본문은 24 떨어져 304 에서 시작한다.
  * 내비는 본문을 읽은 뒤에 오도록 DOM 에서 뒤에 둔다.
  */
@@ -76,9 +77,11 @@ export function ScreenFrame({
           ) : (
             <div className={`${KR_BRAND} min-w-0`}>{title}</div>
           )}
-          <div className="ml-auto min-w-0">
-            <LanguageLinks locale={locale} pathname={pathname} open={open} uxKeyPrefix={languageKeyPrefix(path)} />
-          </div>
+          {open.length === 0 ? null : (
+            <div className="ml-auto min-w-0">
+              <LanguageLinks locale={locale} pathname={pathname} open={open} uxKeyPrefix={languageKeyPrefix(path)} />
+            </div>
+          )}
         </header>
         <main
           className={`w-full max-w-[920px] min-w-0 ${

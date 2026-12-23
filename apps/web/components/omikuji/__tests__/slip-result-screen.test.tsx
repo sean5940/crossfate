@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import Loading from "@/app/[locale]/omikuji/result/[day]/[n]/loading";
 import type { OmikujiSlipResultView } from "@/server/omikuji/result-view";
 
+import { OMIKUJI_HEAD_COPY_KO } from "../copy";
 import { OmikujiResultNotFound } from "../OmikujiResultNotFound";
 import { OmikujiSlipResult } from "../OmikujiSlipResult";
 
@@ -119,6 +120,14 @@ describe("결과를 기다리는 화면", () => {
     expect(screen.getByRole("status").textContent).toBe("결과를 여는 중이에요");
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelectorAll('[class*="--kr-skeleton"]').length).toBeGreaterThan(3);
+  });
+
+  it("머리줄에 돌아가기와 제목은 두고 언어 고르기는 두지 않는다", () => {
+    const { container } = render(<Loading />);
+    const chrome = container.querySelector("[data-frame-chrome]")!;
+    expect(chrome.querySelector("a")?.getAttribute("aria-label")).toBe(OMIKUJI_HEAD_COPY_KO.resultBack);
+    expect(chrome.textContent).toContain(OMIKUJI_HEAD_COPY_KO.resultTitle);
+    expect(container.querySelector("[data-language-links]")).toBeNull();
   });
 });
 
