@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 
+import { DateToolEntryTracker } from "@/components/date-tools/DateToolEntryTracker";
 import { FaqList } from "@/components/FaqList";
 import { HomeDashboard } from "@/components/home/HomeDashboard";
 import { HomeFeatureList } from "@/components/home/HomeFeatureList";
@@ -17,6 +18,8 @@ import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
 import { localePath, type AppLocale } from "@/i18n/config";
 import { openLocales } from "@/i18n/locale-route";
 import { pageContext } from "@/i18n/server";
+import { koreanOnlyPath } from "@/lib/date-tools/entries";
+import { openFeatureEntries } from "@/lib/home/feature-entries";
 import { screenMessages } from "@/lib/i18n/stretch";
 import { homeTermsNotice } from "@/lib/legal";
 import { isPhaseReleased } from "@/server/fortune-calendar/release";
@@ -68,6 +71,7 @@ export default async function Home({ params }: Params) {
   const t = ui.home;
   // 열린 언어는 빌드 때 박히므로 환경변수 이름을 글자 그대로 적는다.
   const open = openLocales({ ENABLED_LOCALES: process.env.ENABLED_LOCALES });
+  const dateToolsOpen = openFeatureEntries(appLocale, open).some(({ href }) => koreanOnlyPath(href));
 
   // 화면 FAQ 와 FAQPage 블록이 이 목록 하나를 함께 쓴다.
   const homePage = findPublicPage("home");
@@ -94,6 +98,7 @@ export default async function Home({ params }: Params) {
       {/* 넓은 폭에서는 오른쪽 단이 된다. 긴 왼쪽 단 옆에 서도록 두 줄에 걸친다. */}
       <div className="mt-4 flex min-w-0 flex-col gap-4 min-[1100px]:col-start-2 min-[1100px]:row-span-2 min-[1100px]:mt-0">
         <HomeFeatureList locale={appLocale} open={open} />
+        {dateToolsOpen && <DateToolEntryTracker place="home" />}
         <HomeOmikujiEntry locale={appLocale} />
         {guideLinkLang && (
           <Button variant="secondary" href={guideIndexPath(guideLinkLang)} uxKey={`${KEY}.guides_link`}>

@@ -5,7 +5,15 @@ import { TEN_GOD_LABEL_KO } from "../../iljin/daily";
 import { STEMS, stemElement, stemPolarity } from "../../saju/ganzhi";
 import { tenGod } from "../../saju/tenGods";
 import { TAEKIL_RULES, type TaekilPurpose } from "../../taekil/pick";
-import { DAILY_TEXTS, TAEKIL_REASON_TEMPLATES, TAEKIL_RULES_TEXT, listAllTextTemplates } from "../index";
+import {
+  DAILY_TEXTS,
+  MANSE_RULES_TEXT,
+  MANSE_RULE_LINES,
+  TAEKIL_REASON_TEMPLATES,
+  TAEKIL_RULES_TEXT,
+  listAllTextTemplates,
+  taekilRuleLines,
+} from "../index";
 
 const CELLS = STEMS.flatMap((dayMaster) =>
   STEMS.map((stem) => ({
@@ -57,6 +65,24 @@ describe("택일 글", () => {
     );
     const names = { move: "이사", marriage: "혼인", opening: "개업", contract: "계약" };
     expect(written).toEqual(PURPOSES.map((purpose) => [names[purpose], TAEKIL_RULES[purpose].favored.join("·")]));
+  });
+});
+
+describe("화면이 한 줄씩 그리는 규칙", () => {
+  it("만세력은 서머타임·경도·야자시 세 줄이고 이으면 규칙 글이 된다", () => {
+    expect(MANSE_RULE_LINES.map(({ key }) => key)).toEqual(["dst", "longitude", "midnight"]);
+    expect(MANSE_RULE_LINES.map(({ text }) => text).join(" ")).toBe(MANSE_RULES_TEXT);
+    const [dst, longitude, midnight] = MANSE_RULE_LINES.map(({ text }) => text);
+    expect(dst).toContain("서머타임");
+    expect(longitude).toContain("경도");
+    expect(midnight).toContain("야자시");
+  });
+
+  it.each(PURPOSES)("택일 %s 의 세 줄이 모두 규칙 글에 있고 제 목적의 십신을 적는다", (purpose) => {
+    const lines = taekilRuleLines(purpose);
+    expect(lines.map(({ key }) => key)).toEqual(["son", "purpose", "scope"]);
+    for (const { text } of lines) expect(TAEKIL_RULES_TEXT).toContain(text);
+    expect(lines[1]?.text).toContain(TAEKIL_RULES[purpose].favored.join("·"));
   });
 });
 

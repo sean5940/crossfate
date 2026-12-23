@@ -1,7 +1,7 @@
 /**
  * 산통 3D 장면이다 (ADR-0069 2.1·2.2·6절, ADR-0078 2.8).
  *
- * three·GLTFLoader·meshopt 해독기·Rapier 를 정적으로 부르는 유일한 파일이다.
+ * three·GLTFLoader·meshopt 해독기를 정적으로 부르는 유일한 파일이다. 1.5MB 인 Rapier 는 통을 먼저 그린 뒤 `startRapier` 가 따로 받는다.
  * 이 모듈은 `load.ts` 의 `import("./scene")` 한 곳에서만 불러 별도 청크로 떨어진다.
  *
  * 구성: 투명 배경 렌더러(그림자 없음, 해상도 비율 1~1.5), 반구광 하나와 방향광 둘, GLB 산통과 산가지 24개.
@@ -9,7 +9,6 @@
  * 장면과 난수는 번호·등급을 정하지 않는다. 번호는 `playFlip` 이 받은 서버 응답 값만 쓴다.
  */
 
-import RAPIER from "@dimforge/rapier3d-compat";
 import {
   CanvasTexture,
   DirectionalLight,
@@ -31,6 +30,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { SANTONG_SCENE, stickGlyphText } from "../santong-scene";
 import { SCENE_CONTEXT_ATTRIBUTES, takeWebGL2Canvas } from "../webgl-support";
 import { STICK_COUNT } from "./proto-constants";
+import { RENDER_LIMITS } from "../render-variant";
 import {
   STICK_HALF,
   advanceSantongSim,
@@ -38,6 +38,7 @@ import {
   santongStickPoses,
   setSantongShake,
   startSantongFlip,
+  type RapierModule,
   type StickPose,
 } from "./santong-physics";
 
@@ -106,19 +107,21 @@ function stickNumberTexture(stickNo: number): CanvasTexture {
   return texture;
 }
 
-/** Rapier wasm 을 시작하지 못하는 기기에서는 null 을 내 용수철 판으로 돌린다. */
-async function startRapier(): Promise<typeof RAPIER | null> {
+/** 첫 프레임 뒤 이만큼 지나 Rapier 를 받는다. wasm 준비가 슬롯의 프레임 준비 구간을 흔들지 않게 한다. */
+const RAPIER_DELAY_MS = RENDER_LIMITS.warmupMs + 100;
+
+/** Rapier 를 따로 받는다. 받지 못하거나 wasm 을 시작하지 못하는 기기에서는 null 을 내 용수철 판으로 둔다. */
+async function startRapier(): Promise<RapierModule | null> {
   try {
-    await RAPIER.init();
-    return RAPIER;
+    const { default: rapier } = await import("@dimforge/rapier3d-compat");
+    await rapier.init();
+    return rapier;
   } catch {
     return null;
   }
 }
 
 export async function createBoxScene(host: HTMLElement, opts: BoxSceneOptions): Promise<BoxScene> {
-  const rapier = await startRapier();
-
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
   const gltf = await loader.loadAsync(opts.glbUrl);
@@ -130,7 +133,8 @@ export async function createBoxScene(host: HTMLElement, opts: BoxSceneOptions): 
   gltf.scene.getObjectByName(SANTONG_SCENE.glyphNode)?.removeFromParent();
 
   // 물리는 캔버스를 이어받기 전에 시작한다. 여기서 실패하면 슬롯의 `releaseWebGL2Canvas()` 가 WebGL 문맥을 놓는다.
-  const sim = createSantongSim({ rapier, random: Math.random });
+  // 막대는 닫힌 통 안이라 처음에는 가벼운 용수철 판으로 돌리고 Rapier 가 오면 바꾼다.
+  let sim = createSantongSim({ rapier: null, random: Math.random });
 
   const canvas = takeWebGL2Canvas() ?? document.createElement("canvas");
   canvas.style.display = "block";
@@ -210,7 +214,14 @@ export async function createBoxScene(host: HTMLElement, opts: BoxSceneOptions): 
     camera.updateProjectionMatrix();
   };
   resize();
-  const observer = typeof ResizeObserver === "function" ? new ResizeObserver(resize) : null;
+  // 크기를 바꾸면 캔버스가 비므로 다음 프레임을 기다리지 않고 바로 다시 그린다. 숨겼던 자리를 보일 때 깜박이지 않는다.
+  const observer =
+    typeof ResizeObserver === "function"
+      ? new ResizeObserver(() => {
+          resize();
+          renderer.render(scene, camera);
+        })
+      : null;
   observer?.observe(host);
 
   let disposed = false;
@@ -223,9 +234,26 @@ export async function createBoxScene(host: HTMLElement, opts: BoxSceneOptions): 
 
   let lastAt: number | null = null;
   let rafId = 0;
+  let rapierTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** 용수철 판을 Rapier 판으로 바꾼다. 이미 뒤집기 시작했으면 그대로 끝까지 간다. */
+  const upgradePhysics = async (): Promise<void> => {
+    const rapier = await startRapier();
+    if (rapier === null || disposed || sim.flip !== null) return;
+    try {
+      const next = createSantongSim({ rapier, random: Math.random });
+      next.shake = sim.shake;
+      next.hand = sim.hand;
+      sim.engine.dispose();
+      sim = next;
+    } catch {
+      // Rapier 세계를 만들지 못하면 용수철 판으로 계속 돈다.
+    }
+  };
 
   const frame = (now: number): void => {
     if (disposed) return;
+    rapierTimer ??= setTimeout(() => void upgradePhysics(), RAPIER_DELAY_MS);
     const dt = lastAt === null ? 16 : Math.min(Math.max(now - lastAt, 0), 250);
     lastAt = now;
 
@@ -261,6 +289,7 @@ export async function createBoxScene(host: HTMLElement, opts: BoxSceneOptions): 
       if (disposed) return;
       disposed = true;
       cancelAnimationFrame(rafId);
+      if (rapierTimer !== null) clearTimeout(rapierTimer);
       observer?.disconnect();
       canvas.removeEventListener("webglcontextlost", onLost);
       sim.engine.dispose();

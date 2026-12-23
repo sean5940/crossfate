@@ -2,9 +2,9 @@
 import { describe, expect, it } from "vitest";
 
 import { computeSajuBirth } from "../../saju";
-import { BRANCHES, STEMS } from "../../saju/ganzhi";
+import { BRANCHES, STEMS, type Branch, type Stem } from "../../saju/ganzhi";
 import type { BirthInput } from "../../types";
-import { computeManseTable } from "../table";
+import { computeManseTable, stemTenGod } from "../table";
 
 function tableOf(input: BirthInput) {
   const table = computeManseTable(input);
@@ -27,6 +27,30 @@ describe("만세력 표", () => {
         { stem: "무", tenGod: "편재" },
       ],
     });
+  });
+
+  // 이어진 열흘과 열두 시진이면 일간 열과 시지 열둘이 모두 짝지어진다.
+  it("일간 열과 지지 열둘의 120칸에서 지지 십신이 개인 결과와 같고 정기 천간의 십신이다", () => {
+    const mainStems: Record<Branch, Stem> = {
+      자: "계", 축: "기", 인: "갑", 묘: "을", 진: "무", 사: "병",
+      오: "정", 미: "기", 신: "경", 유: "신", 술: "무", 해: "임",
+    };
+    const seen = new Set<string>();
+    for (let day = 10; day < 20; day += 1) {
+      for (let hour = 0; hour < 24; hour += 2) {
+        const input = { date: `1990-05-${day}`, time: `${String(hour).padStart(2, "0")}:30`, tzOffsetMinutes: 540 };
+        const table = tableOf(input);
+        const columns = [table.year, table.month, table.day, table.hour!];
+        const { stages } = computeSajuBirth(input).raw;
+        expect(columns.map((column) => column.branchTenGod)).toEqual(stages.map((stage) => stage.tenGod));
+        for (const { pillar, branchTenGod } of columns) {
+          const cell = `${table.dayMaster}${pillar.branch}`;
+          expect(branchTenGod, cell).toBe(stemTenGod(table.dayMaster, mainStems[pillar.branch]));
+          seen.add(cell);
+        }
+      }
+    }
+    expect(seen.size).toBe(120);
   });
 
   // 결과 화면의 대운은 여덟 줄이다. 만세력이 다른 대운을 보여 주면 같은 사람에게 두 답이 나간다.

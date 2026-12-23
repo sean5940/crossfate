@@ -6,7 +6,7 @@
 import { ALL_CORRECTIONS } from "../corrections";
 import { DISCLAIMER_TEXT, MANSE_RULES_TEXT } from "../manse-texts";
 import { computeSajuBirth } from "../saju";
-import { stemElement, stemPolarity, type Branch, type Pillar, type Stem } from "../saju/ganzhi";
+import { branchTenGod, stemElement, stemPolarity, type Branch, type Pillar, type Stem } from "../saju/ganzhi";
 import { luckPeriods } from "../saju/luck";
 import { tenGod, type TenGod } from "../saju/tenGods";
 import { termClockWith } from "../time/clock";
@@ -38,13 +38,12 @@ export function stemTenGod(dayMaster: Stem, stem: Stem): TenGod {
 }
 
 function columnOf(dayMaster: Stem, pillar: Pillar): ManseColumn {
-  const hiddenStems = HIDDEN_STEMS[pillar.branch].map((stem) => ({ stem, tenGod: stemTenGod(dayMaster, stem) }));
   return {
     pillar,
     stemTenGod: stemTenGod(dayMaster, pillar.stem),
-    // 지지의 십신은 본기(정기) 천간으로 본다. 지지 음양으로 보는 `computeSajuBirth` 의 `stages` 와는 자·사·오·해에서 갈린다.
-    branchTenGod: hiddenStems[hiddenStems.length - 1]!.tenGod,
-    hiddenStems,
+    // 개인 결과의 `stages` 와 같은 규칙(정기 천간의 음양)이라 두 화면의 지지 십신이 같다.
+    branchTenGod: branchTenGod(dayMaster, pillar.branch),
+    hiddenStems: HIDDEN_STEMS[pillar.branch].map((stem) => ({ stem, tenGod: stemTenGod(dayMaster, stem) })),
   };
 }
 

@@ -10,7 +10,7 @@ import { getGuideArticles } from "@/server/guides/guide-source";
 import { ENV_OPS, OTHER_ORIGIN, PROD_ORIGIN, TYPE_SLUGS } from "./support/constants";
 import { renderUrl } from "./support/page-call";
 import { pathOf } from "./support/paths";
-import { pp } from "./support/public-urls";
+import { DATE_TOOL_PATHS, pp } from "./support/public-urls";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
 import { attempt, blockType, errorText, firstH1Text, jsonLdRaws, jsonLdValues, metadataOf, stubEnvs } from "./support/tc-helpers";
 
@@ -223,7 +223,7 @@ function expectedTypeCounts(path: string, hasFaq: boolean): Record<string, numbe
   if (rest === "/") {
     counts.WebSite = 1;
     counts.Organization = 1;
-  } else if (/^\/(type|system|compare|newyear\/ddi)\//.test(rest) || rest === "/type" || rest === "/omikuji") counts.WebPage = 1;
+  } else if (/^\/(type|system|compare|newyear\/ddi)\//.test(rest) || ["/type", "/omikuji", ...DATE_TOOL_PATHS].includes(rest)) counts.WebPage = 1;
   else if (/^\/guides\/[^/]+$/.test(rest)) counts.Article = 1;
   return counts;
 }
