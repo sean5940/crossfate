@@ -85,7 +85,7 @@ function clientFunctionProps(node: unknown, clients: Map<unknown, string>, out: 
   return { bad: out, seen };
 }
 
-const PEERS = [{ memberNo: 2, overallScore: 72, year: 2027, yearLine: "같이 일하기 좋은 해" }];
+const PEERS = [{ memberNo: 2, seasonName: null, overallScore: 72, year: 2027, yearLine: "같이 일하기 좋은 해" }];
 const AXES = [{ memberNo: 2, axes: [{ id: "pace", label: "일 속도", score: 70, reading: "풀이" }] }];
 
 function memberView(overrides: Partial<Extract<GroupView, { kind: "member" }>> = {}): GroupView {
@@ -94,6 +94,7 @@ function memberView(overrides: Partial<Extract<GroupView, { kind: "member" }>> =
     groupId: GROUP_ID,
     selfResultId: "r-self",
     selfMemberNo: 1,
+    selfSeasonCell: null,
     isCreatorMember: true,
     isLastMember: false,
     viewerHasKeepablePurchase: true,

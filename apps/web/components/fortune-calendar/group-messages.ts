@@ -4,6 +4,7 @@
  * 클라이언트 번들에 실리는 모듈이라 서버 전용 모듈의 타입은 `import type` 으로만 가져온다.
  */
 
+import { GROUP_PEER_SEASON_NAMES_OPEN } from "@/lib/group-season-name-switch";
 import { formatYearMonthDayKo } from "@/server/fortune-calendar/kst-period";
 import type { KeptReason } from "@/server/groups/group-store";
 
@@ -92,8 +93,15 @@ export const JOIN_MESSAGES_KO: JoinMessages = {
  * 들어오는 사람이 자기 궁합을 누가 어디까지 보는지 알고 들어오게 한다(처리방침 「결과 주소와 공개 범위」와 같은 내용).
  * `JoinMessages` 밖에 따로 두는 까닭은 인수 시험이 `JoinMessages` 의 글자 칸을 화면 명세 06 정본과 통째로 견주기 때문이다.
  */
-export const JOIN_VISIBILITY_NOTICE_KO =
-  "들어오면 동료들도 나와의 종합 점수와 올해 궁합 한 줄을 봐요. 자세한 풀이를 산 동료는 나와의 일하는 방식 점수와 풀이, 같이 일하는 요령까지 봐요.";
+const JOIN_VISIBILITY_REST =
+  "나와의 종합 점수와 올해 궁합 한 줄을 봐요. 자세한 풀이를 산 동료는 나와의 일하는 방식 점수와 풀이, 같이 일하는 요령까지 봐요.";
+
+/** 동료 별명을 보일 때는 그 별명도 알린다. */
+export function joinVisibilityNoticeKo(seasonNamesOpen: boolean): string {
+  return `들어오면 동료들도 ${seasonNamesOpen ? "태어난 계절과 띠로 지은 내 별명과 " : ""}${JOIN_VISIBILITY_REST}`;
+}
+
+export const JOIN_VISIBILITY_NOTICE_KO = joinVisibilityNoticeKo(GROUP_PEER_SEASON_NAMES_OPEN);
 
 export interface GroupPageMessages {
   title: string;

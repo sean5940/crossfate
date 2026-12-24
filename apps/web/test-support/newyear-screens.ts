@@ -46,7 +46,7 @@ interface PageModule {
   generateMetadata?: (props: { params: Promise<RouteParams>; searchParams: Promise<RouteParams> }) => Promise<Metadata> | Metadata;
 }
 
-/** 언어 접두어를 뗀 경로를 라우트 파일에 잇는다. 신년 화면 넷과 첫 화면만 안다. */
+/** 언어 접두어를 뗀 경로를 라우트 파일에 잇는다. 신년 화면 다섯과 첫 화면만 안다. */
 async function matchRoute(rest: string): Promise<{ page: PageModule; params: RouteParams; newyear: boolean; ogImage: boolean } | null> {
   if (rest === "") {
     return { page: (await import("@/app/[locale]/page")) as unknown as PageModule, params: {}, newyear: false, ogImage: false };
@@ -56,6 +56,9 @@ async function matchRoute(rest: string): Promise<{ page: PageModule; params: Rou
   const [first, second] = segments;
   if (first === undefined) {
     return { page: (await import("@/app/[locale]/newyear/page")) as unknown as PageModule, params: {}, newyear: true, ogImage: false };
+  }
+  if (first === "family" && segments.length === 1) {
+    return { page: (await import("@/app/[locale]/newyear/family/page")) as unknown as PageModule, params: {}, newyear: true, ogImage: false };
   }
   if (first === "me" && segments.length === 1) {
     return { page: (await import("@/app/[locale]/newyear/me/page")) as unknown as PageModule, params: {}, newyear: true, ogImage: false };

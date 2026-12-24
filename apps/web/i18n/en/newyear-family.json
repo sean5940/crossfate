@@ -1,0 +1,38 @@
+{
+  "newyear": {
+    "family": {
+      "title": "Family signs and samjae",
+      "subtitle": "2027, Year of the Fire Goat",
+      "lead": "Enter birth years to see everyone's Korean zodiac sign and 2027 samjae in one table. You can add two to eight people.",
+      "person": "Person {n}",
+      "nameField": "Name (optional)",
+      "yearField": "Birth year",
+      "add": "Add another person",
+      "full": "You can see up to eight people at once.",
+      "remove": "Remove person {n}",
+      "submit": "See our signs",
+      "privacy": "The names and birth years you enter stay on this page. We don't store or send them.",
+      "errors": {
+        "empty": "Please enter a birth year.",
+        "not_a_year": "Please enter the birth year in numbers.",
+        "birth_after_target": "Only birth years up to 2027 are supported.",
+        "year_out_of_range": "Only years from 1900 to 2027 are supported."
+      },
+      "resultTitle": "Your family in 2027",
+      "columnPerson": "Person",
+      "columnSign": "Sign",
+      "columnSamjae": "2027 samjae",
+      "born": "Born {year}",
+      "stages": {
+        "none": "Not a samjae year",
+        "deul": "Deul-samjae (incoming)",
+        "nul": "Nul-samjae (staying)",
+        "nal": "Nal-samjae (outgoing)"
+      },
+      "noteTitle": "Good to know",
+      "eachTitle": "Want to look at one person closely?",
+      "linkTitle": "Checking for your family too?",
+      "linkButton": "See family signs and samjae"
+    }
+  }
+}

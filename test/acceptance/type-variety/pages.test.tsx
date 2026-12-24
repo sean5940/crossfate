@@ -52,8 +52,9 @@ describe("검색에 잡히는 화면", () => {
     const dump = await (await loadTypeVariety()).loadTypeVarietyBaseDump();
     const base = await loadTypeVarietyBase();
     const [sitemap, typePages] = [await base.sitemapPaths(), await base.typePagePaths()];
-    // 이 에픽 뒤에 다른 결정으로 더한 주소다(ADR-0085).
-    const addedLater = ["/newyear", "/en/newyear"];
+    // 이 에픽 뒤에 다른 결정으로 더한 주소다(신년 입구는 ADR-0085, 가족 띠 화면은 그 뒤).
+    const sonnal = Array.from({ length: 13 }, (_, i) => `/taekil/sonnal/${i === 0 ? "2026-12" : `2027-${String(i).padStart(2, "0")}`}`);
+    const addedLater = ["/newyear", "/en/newyear", "/newyear/family", "/en/newyear/family", "/taekil/sonnal", ...sonnal];
     expect([...sitemap].sort(), "사이트맵 주소").toEqual([...dump.sitemapPaths, ...addedLater].sort());
     expect([...typePages].sort(), "유형 페이지 주소").toEqual([...dump.typePagePaths].sort());
     expect(new Set(typePages).size, "유형 페이지 주소 수").toBe(32);
@@ -63,7 +64,7 @@ describe("검색에 잡히는 화면", () => {
     const names = allBirthCells()
       .map((cell) => birthCellText(cell).name.replaceAll(" ", "-"))
       .filter((name) => name !== "");
-    const exposed = [...sitemap, ...typePages].filter((address) => {
+    const exposed = [...sitemap, ...typePages].filter((address) => !sonnal.includes(address)).filter((address) => {
       const readable = decodeURIComponent(address);
       const hasCellNumber = readable.split(/[/\-_=?]/).some((part) => /^\d+$/.test(part) && Number(part) < CELL_COUNT);
       return hasCellNumber || names.some((name) => readable.includes(name));

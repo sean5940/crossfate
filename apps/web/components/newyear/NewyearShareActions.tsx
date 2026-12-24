@@ -32,6 +32,7 @@ export function NewyearShareActions({
   title,
   imageUrl,
   kakaoKey,
+  quiet = false,
 }: {
   locale: NewyearLocale;
   kind: "tojeong" | "ddi";
@@ -39,6 +40,8 @@ export function NewyearShareActions({
   title: string;
   imageUrl: string;
   kakaoKey: string | null;
+  /** 주 버튼이 따로 있는 화면에서 채움 없이 그린다. 한 화면의 채운 버튼은 하나다. */
+  quiet?: boolean;
 }) {
   const { share } = newyearCopy(locale);
   const kakaoStatus = useKakaoShare(kakaoKey);
@@ -92,7 +95,7 @@ export function NewyearShareActions({
           onClick={onPrimary}
           data-ux-key="ux.newyear_screens.02.share_kakao"
           data-share-method={method}
-          className={KR_PRIMARY_BUTTON}
+          className={quiet ? KR_SECONDARY_BUTTON : KR_PRIMARY_BUTTON}
         >
           <KrIcon name={method === "copy" ? "link" : "send"} size={20} />
           {share[LABEL_KEYS[method]]}

@@ -22,8 +22,8 @@ afterEach(cleanup);
 const INVITE_PATH = "/ko/group/k3v9q2x7/join";
 
 const PEERS: readonly GroupPeerCard[] = [
-  { memberNo: 1, overallScore: 78, year: 2026, yearLine: "서로 일정을 먼저 알려 주면 일이 부드럽게 굴러가요." },
-  { memberNo: 3, overallScore: 64, year: 2026, yearLine: "결정은 빠르게, 마무리는 함께 확인하면 좋아요." },
+  { memberNo: 1, seasonName: null, overallScore: 78, year: 2026, yearLine: "서로 일정을 먼저 알려 주면 일이 부드럽게 굴러가요." },
+  { memberNo: 3, seasonName: null, overallScore: 64, year: 2026, yearLine: "결정은 빠르게, 마무리는 함께 확인하면 좋아요." },
 ];
 
 function keyNames(container: HTMLElement, screen: string): string[] {
@@ -50,6 +50,13 @@ describe("동료 목록", () => {
     expect(byKey(container, "07", "member_label").map((el) => el.textContent)).toEqual(["동료 1", "동료 3"]);
     expect(byKey(container, "07", "overall_score").map((el) => el.textContent)).toEqual(["종합 78점", "종합 64점"]);
     expect(byKey(container, "07", "year_line")[0]?.textContent).toBe("2026년: 서로 일정을 먼저 알려 주면 일이 부드럽게 굴러가요.");
+  });
+
+  it("별명을 받은 동료만 동료 표시 바로 아래에 별명이 나온다", () => {
+    const peers = PEERS.map((peer, index) => (index === 0 ? { ...peer, seasonName: "봄에 온 잔치꾼" } : peer));
+    const { container } = render(createElement(GroupPeerList, { peers, invitePath: INVITE_PATH, messages: GROUP_PAGE_MESSAGES_KO }));
+    const names = Array.from(container.querySelectorAll("[data-birth-cell=season]"));
+    expect(names.map((el) => [el.previousElementSibling?.textContent, el.textContent])).toEqual([["동료 1", "봄에 온 잔치꾼"]]);
   });
 
   it("동료가 없으면 목록 없이 혼자인 그룹 안내와 그 바로 아래 초대 링크 하나만 나온다", () => {

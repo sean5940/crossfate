@@ -28,7 +28,7 @@ function axesOf(raw: number): SubAxisValues {
 }
 
 function personOf(day: number): FortunePerson {
-  return { birth: { year: 1990, month: 5, day }, dayMaster: 0 };
+  return { birth: { year: 1990, month: 5, day }, dayMaster: 0, seasonCell: { name: `별명 ${day}`, basis: "별명 근거" } };
 }
 
 /** 결과 id 마다 소축 원값 하나로 사람을 만든다. 표에 없는 결과는 지워진 것이다. */
@@ -91,9 +91,17 @@ async function view(options: {
   locale?: string;
   selectedYear?: string;
   paid?: string;
+  peerSeasonNames?: boolean;
 }) {
   return getGroupView(
-    { groupId: "g1", locale: options.locale ?? "ko", now: options.now ?? NOW, selectedYear: options.selectedYear, paid: options.paid },
+    {
+      groupId: "g1",
+      locale: options.locale ?? "ko",
+      now: options.now ?? NOW,
+      selectedYear: options.selectedYear,
+      paid: options.paid,
+      peerSeasonNames: options.peerSeasonNames,
+    },
     options.owned === null ? null : "cookie",
     {
       groups: options.groups ?? (await groupOfThree()),
@@ -206,6 +214,29 @@ describe("getGroupView 멤버 화면", () => {
 
     expect(second).toMatchObject({ kind: "member", isCreatorMember: false });
     expect(third).toMatchObject({ kind: "member", isCreatorMember: false });
+  });
+});
+
+describe("getGroupView 별명", () => {
+  it("내 별명은 늘 담고 동료 별명은 처리방침을 고치기 전이라 싣지 않는다", async () => {
+    const result = await view({ owned: ["r2"] });
+
+    if (result.kind !== "member") throw new Error("멤버 화면이 아니다");
+    expect(result.selfSeasonCell).toEqual({ name: "별명 12", basis: "별명 근거" });
+    expect(result.peers.map((peer) => peer.seasonName)).toEqual([null, null]);
+    expect(JSON.stringify(result)).not.toMatch(/별명 1[13]/);
+  });
+
+  it("동료 별명을 켜면 동료마다 제 별명이 실린다", async () => {
+    const result = await view({ owned: ["r2"], peerSeasonNames: true });
+
+    expect(result.kind === "member" && result.peers.map((peer) => peer.seasonName)).toEqual(["별명 11", "별명 13"]);
+  });
+
+  it("내 결과 값을 못 읽으면 내 별명이 없다", async () => {
+    const result = await view({ owned: ["r2"], alive: { r1: 0, r3: -1 } });
+
+    expect(result).toMatchObject({ kind: "member", selfSeasonCell: null });
   });
 });
 

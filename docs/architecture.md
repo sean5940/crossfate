@@ -76,6 +76,7 @@ crossfate/
     axes/src/             19소축 정의(definitions.ts), 체계별 규칙(rules/), 교차 판정(verdict.ts)
     match/src/            궁합 6축 결합 규칙(index.ts 한 파일)
     narrate/src/          축별 서술(copy/), 유형 이름·문양, 프로필, 궁합 서술, 조사, 상품, 유료 리포트(premium/)
+                          birth-cell/ 는 자기 칸(태어난 날 × 띠 4,392개)의 이름과 글. 다른 언어 자료는 birth-cell/locales/<언어>.json
   scripts/
     smoke.mjs             브라우저 연기 테스트(Playwright)
     import-type-art.mjs   유형 그림을 줄여 넣고 그림 해시를 새로 씀
@@ -198,6 +199,12 @@ crossfate/
 | `/compare/{a}-vs-{b}` | 체계 비교 여섯 쌍 | 색인 |
 | `/type/{유형}` | 유형 서른두 개 | 색인 |
 | `/legal/{문서}` | 이용약관, 개인정보처리방침, 취소·환불 정책 | 색인 |
+
+자기 칸 이름은 화면마다 다르게 보인다. 앞말이 날짜마다 하나라 이름만으로 태어난 달과 날이 풀리기 때문이다.
+
+- 개인 결과: 이름과 글 전부(`birthCellView`). 한국어·영어·일본어·중국어 번체·태국어·베트남어에 나오고 나머지 세 언어에는 나오지 않는다.
+- 궁합: 두 사람의 태어난 계절과 띠로 지은 이름만(`birthCellSeasonView`). 이 화면은 남에게 보내는 화면이라 달과 날을 드러내지 않는다.
+- 그룹(한국어만): 내 계절 이름만 보인다. 동료의 계절 이름은 `apps/web/lib/group-season-name-switch.ts` 로 꺼 두었다. 개인정보처리방침이 멤버에게 보이는 것을 동료 번호·점수·그해 한 줄로 적고 있어 방침을 고치고 알린 뒤에 켠다.
 
 ### 4.5 배포
 

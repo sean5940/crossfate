@@ -1,4 +1,4 @@
-import type { MatchProfile } from "@crossfate/narrate";
+import type { BirthCellSeasonView, MatchProfile } from "@crossfate/narrate";
 
 import type { UiMessages } from "@/i18n/messages";
 
@@ -57,21 +57,40 @@ export function MatchHero({
   );
 }
 
-/** 두 사람이 각각 어떤 사람인지 나란히 보여준다. */
-export function PeopleStrip({ profile }: { profile: MatchProfile }) {
+/** 두 사람이 각각 어떤 사람인지 나란히 보여준다. `cells` 는 `profile.people` 과 같은 차례의 별명이다. */
+export function PeopleStrip({
+  profile,
+  cells = [],
+}: {
+  profile: MatchProfile;
+  cells?: readonly (BirthCellSeasonView | null)[];
+}) {
+  const note = cells.find((cell) => cell !== null)?.basis;
   return (
     <section className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[2px]">
-      {profile.people.map((p) => (
+      {profile.people.map((p, index) => (
         <div key={p.name} data-ui="patch" className={patchClass("kr-saemosi")}>
           <p className={`${KR_CAPTION} [overflow-wrap:anywhere] text-(--kr-text-muted)`}>{p.name}</p>
           <p className={`${KR_BODY} mt-1 font-bold break-keep [overflow-wrap:anywhere]`}>
             {p.typeName}
           </p>
+          {cells[index] && (
+            <p data-birth-cell="season" className={`${KR_LABEL} mt-1 break-keep [overflow-wrap:anywhere]`}>
+              {cells[index].name}
+            </p>
+          )}
           <p className={`${KR_LABEL} mt-2 font-normal!`}>
             {p.line}
           </p>
         </div>
       ))}
+      {note && (
+        <div data-ui="patch" className={`${patchClass("kr-saemosi")} col-span-2`}>
+          <p data-birth-cell="season-basis" className={`${KR_CAPTION} break-keep text-(--kr-text-muted)`}>
+            {note}
+          </p>
+        </div>
+      )}
     </section>
   );
 }

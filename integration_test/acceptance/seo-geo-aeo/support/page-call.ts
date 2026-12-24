@@ -75,6 +75,9 @@ export function pageCall(url: string): PageTarget {
     return { module: `${APP}/newyear/ddi/[slug]/page.tsx`, params: { locale, slug: ddiSlug } };
   }
 
+  if (head === "newyear" && tail === "family" && more.length === 0) {
+    return { module: `${APP}/newyear/family/page.tsx`, params: { locale } };
+  }
   // 손 없는 날은 달 목록과 한 달 쪽이 택일 아래에 있다.
   if (head === "taekil" && tail === "sonnal") {
     if (more.length === 0) return { module: `${APP}/taekil/sonnal/page.tsx`, params: { locale } };
