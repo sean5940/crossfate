@@ -10,8 +10,7 @@ import { isEnabledLocale, isLocaleEnabled, localePath, type AppLocale } from "@/
 import { getMessages } from "@/i18n/messages";
 import { addGenderReading, readPickRequest } from "@/lib/genderPick";
 import { grantOwnership, isOwner, revokeOwnership } from "@/lib/ownership";
-import { readLocale, submitMatch, submitReading } from "@/lib/birth-submit";
-import type { ErrorField } from "@/lib/parse";
+import { readLocale, submitMatch, submitReading, type SubmitErrorField } from "@/lib/birth-submit";
 import { targetExists } from "@/lib/payment/confirm";
 import { isUnlocked, paymentAdapter, type PaymentCheckout } from "@/lib/purchase";
 import { deleteReading, getMatch, getReading, saveReading } from "@/lib/store";
@@ -29,7 +28,7 @@ import { systemClock } from "@/server/time";
 export interface FormState {
   error?: string;
   /** 입력 오류일 때 틀린 칸. 화면이 이 칸만 비운다. 입력값은 서버가 돌려주지 않는다. */
-  errorField?: ErrorField;
+  errorField?: SubmitErrorField;
   /** 있으면 브라우저가 이 값으로 결제창을 연다. */
   checkout?: PaymentCheckout | PortOneCheckoutParams;
   /** 결제 시작이 거절된 이유 코드. 없으면 기존 { error } 그대로다. */
