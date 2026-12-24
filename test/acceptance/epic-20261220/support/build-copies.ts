@@ -1,5 +1,5 @@
 /**
- * 시험용 빌드 사본(임시 디렉터리의 git worktree)의 수를 묶는다. `web.ts` 의 `buildMeasured()` 가 쓴다.
+ * 시험용 빌드 사본(임시 디렉터리의 git worktree)의 수를 묶는다. `web.ts` 의 `buildMeasured()` 와 three-js-bucket `web-server.ts` 의 `startIsolatedWeb()` 이 쓴다.
  *
  * 사본은 저장소 경로마다 하나다. task 마다 worktree 경로가 달라 사본이 task 수만큼 생기고 지우는 곳이 없었다.
  * 2026-12-23 에 76개가 쌓여 장비 디스크가 가득 찼다. 그래서 새로 쓸 때마다 오래 안 쓴 사본을 지운다.
