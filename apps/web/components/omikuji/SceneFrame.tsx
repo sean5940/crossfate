@@ -9,7 +9,7 @@ export const SCENE_CANVAS_SIZE = { narrow: [294, 330], wide: [464, 476] } as con
 
 /**
  * 산통 장면을 감싸는 조각보 묶음이다(ADR-0078 6절, brief 「산통 장면 조각」).
- * 가운데 칸이 장면이고 양옆에 크기가 다른 조각을 둘씩 둔다. 칸 아래 64px 은 산통이 서는 바닥 조각이다.
+ * 가운데 칸이 장면이고 양옆에 크기가 다른 조각을 둘씩 둔다. 칸 아래 32% 는 산통이 서는 바닥 조각이다. 산통 그림의 밑이 칸 높이의 73% 에 있어 바닥이 그보다 위에서 시작해야 떠 보이지 않는다.
  * 가운데 칸 요소를 `children` 에 넘긴다. 첫 렌더에서는 아직 붙기 전이라 null 이다.
  */
 export function SceneFrame({
@@ -30,7 +30,7 @@ export function SceneFrame({
         <span data-scene-side="" className="bg-(--kr-yeonchija) dark:bg-(--kr-ssuk-night)" />
       </div>
       <div ref={setHost} className="relative h-[330px] min-w-0 bg-(--kr-saemosi) min-[1100px]:h-[476px] dark:bg-(--kr-mosi-muted)">
-        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-16 border-t-2 border-(--kr-seam-line) bg-(--kr-changho)" />
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[32%] border-t-2 border-(--kr-seam-line) bg-(--kr-changho)" />
         {children(host)}
       </div>
       <div aria-hidden="true" className="grid grid-rows-[1fr_2fr] gap-[2px]">

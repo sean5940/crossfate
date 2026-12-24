@@ -31,9 +31,9 @@ const CARD_CLASS: Readonly<Record<HomeCardId, string>> = {
   match: patchClass("kr-yeonjjok"),
 };
 
-/** 영어 이름은 낱말이 길어 반 줄 조각에서 한 단계 작게 쓴다. */
+/** 영어 이름은 낱말이 길어 반 줄 조각에서 한 단계 작게 쓴다. 좁은 휴대폰에서는 `Compatibility` 가 한 줄에 들도록 화면 폭을 따라 더 줄인다. */
 function nameClass(card: HomeCardId, locale: AppLocale, isWide: boolean): string {
-  return card === "personal" || isWide || locale === "ko" ? KR_HEADLINE : KR_BRAND;
+  return card === "personal" || isWide || locale === "ko" ? KR_HEADLINE : `${KR_BRAND} max-[430px]:text-[clamp(15px,4.5vw,20px)]`;
 }
 
 export function HomeDashboard({ locale, messages, groupOpen = true }: HomeDashboardProps) {
