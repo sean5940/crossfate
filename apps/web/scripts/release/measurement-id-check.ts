@@ -83,3 +83,16 @@ export async function runReleaseMeasurementIdCheck(argv: readonly string[]): Pro
     return 1;
   }
 }
+
+/**
+ * 빌드 값이 `release.config.json` 의 운영 측정 ID 와 다르면 멈출 까닭을, 같거나 견줄 값이 없으면 null 을 준다.
+ * 2026-12-13 에 같은 이름의 GA4 속성이 하나 더 생겨 배포 환경의 값이 바뀌었고, 2026-12-21 부터 방문 기록이
+ * 판정이 읽지 않는 속성에 쌓였다. 속성을 옮길 때는 설정 파일의 값을 함께 고친다. 측정 ID 는 페이지에 실려 나가는 공개 값이다.
+ */
+export function measurementIdMismatch(
+  env: Readonly<Record<string, string | undefined>>,
+  expected: string | undefined,
+): string | null {
+  if (expected === undefined || env[GA4_MEASUREMENT_ENV] === expected) return null;
+  return `${GA4_MEASUREMENT_ENV} 가 운영 측정 ID 와 다르다. 다른 GA4 속성으로 방문 기록이 샌다`;
+}

@@ -130,7 +130,7 @@ const EXPORT_TABLE: readonly (readonly [string, readonly string[]])[] = [
   ["apps/web/server/newyear/paths.ts", ["newyearInputPath", "newyearMyResultPath", "newyearDdiPagePath", "birthPagePath"]],
   ["apps/web/app/[locale]/newyear/actions.ts", ["submitNewyearInput"]],
   ["apps/web/app/[locale]/newyear/layout.tsx", ["default"]],
-  ["apps/web/app/[locale]/newyear/page.tsx", ["metadata", "default"]],
+  ["apps/web/app/[locale]/newyear/page.tsx", ["generateMetadata", "default"]],
   ["apps/web/app/[locale]/newyear/me/page.tsx", ["metadata", "default"]],
   ["apps/web/app/[locale]/newyear/r/[token]/page.tsx", ["generateMetadata", "default"]],
   ["apps/web/app/[locale]/newyear/r/[token]/opengraph-image.tsx", ["size", "contentType", "default"]],

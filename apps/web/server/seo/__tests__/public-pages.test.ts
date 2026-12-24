@@ -49,15 +49,15 @@ describe("등록표 구성", () => {
     console.info(
       `listPublicPages ko,en: ${Object.entries(counts).map(([k, n]) => `${k} ${n}`).join(", ")}, guide_index 0, guide 0, 합 ${pages.length}, paths 합 ${pathTotal}`,
     );
-    expect(counts).toEqual({ home: 1, system: 4, compare: 6, type_index: 1, type: 32, omikuji: 1, newyear_ddi: 12, legal: 3, date_tool: 3 });
-    expect(pages).toHaveLength(63);
-    expect(pathTotal).toBe(121);
+    expect(counts).toEqual({ home: 1, system: 4, compare: 6, type_index: 1, type: 32, omikuji: 1, newyear_ddi: 12, legal: 3, newyear: 1, date_tool: 3 });
+    expect(pages).toHaveLength(64);
+    expect(pathTotal).toBe(123);
   });
 
-  it("만세력, 오늘의 일진, 택일은 마지막 약관 바로 뒤에 한국어 주소 하나씩만 둔다", () => {
+  it("만세력, 오늘의 일진, 택일은 신년 운세 입구 바로 뒤에 한국어 주소 하나씩만 둔다", () => {
     const pages = listPublicPages(KO_EN);
     const at = pages.findIndex((p) => p.kind === "date_tool");
-    expect(pages[at - 1]?.kind).toBe("legal");
+    expect(pages[at - 1]?.kind).toBe("newyear");
     expect(pages.slice(at)).toEqual(
       ["manse", "iljin", "taekil"].map((tool) => ({
         key: `date_tool:${tool}`,
@@ -159,9 +159,9 @@ describe("등록표 구성", () => {
 
 describe("공개 페이지 수", () => {
   it("그 언어 경로가 있는 항목만 세고 영어를 끄면 영어는 0이다", () => {
-    // 위 등록표 구성 시험의 경로 합 121 = 한국어 63 + 영어 58 (약관 3개도 공통 영어 판이 있고 유형 목록, 뽑기 화면, 만세력·오늘의 일진·택일은 한국어만 있다)
-    expect(countPublicPages("ko", KO_EN)).toBe(63);
-    expect(countPublicPages("en", KO_EN)).toBe(58);
+    // 위 등록표 구성 시험의 경로 합 123 = 한국어 64 + 영어 59 (약관 3개도 공통 영어 판이 있고 유형 목록, 뽑기 화면, 만세력·오늘의 일진·택일은 한국어만 있다)
+    expect(countPublicPages("ko", KO_EN)).toBe(64);
+    expect(countPublicPages("en", KO_EN)).toBe(59);
     expect(countPublicPages("en", { ENABLED_LOCALES: "ko" })).toBe(0);
   });
 });

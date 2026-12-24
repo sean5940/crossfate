@@ -141,12 +141,12 @@ export function NewyearDdiSheet({ locale, slug }: { locale: NewyearLocale; slug:
   );
 }
 
-/** 열두 띠 쪽으로 가는 목록이다. 지금 띠는 테두리와 굵은 이름으로 알린다. */
-function DdiGrid({ locale, current }: { locale: NewyearLocale; current: number }) {
+/** 열두 띠 쪽으로 가는 목록이다. 지금 띠는 테두리와 굵은 이름으로 알린다. 입력 화면처럼 지금 띠가 없으면 null 을 준다. */
+export function DdiGrid({ locale, current }: { locale: NewyearLocale; current: number | null }) {
   const texts = newyearTexts(locale);
   const { result } = newyearCopy(locale);
   return (
-    <ul data-ux-key={uxKey("ddi_grid")} className="mt-3 grid grid-cols-4 min-[1100px]:grid-cols-3">
+    <ul data-ux-key={uxKey("ddi_grid")} className={`mt-3 grid grid-cols-4 ${current === null ? "min-[1100px]:grid-cols-6" : "min-[1100px]:grid-cols-3"}`}>
       {DDI_SLUGS.map((slug, branch) => {
         const asset = kitAssetOfBranch(branch);
         const here = branch === current;

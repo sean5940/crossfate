@@ -2,18 +2,46 @@ import type { Metadata } from "next";
 
 import { submitNewyearInput } from "@/app/[locale]/newyear/actions";
 import { newyearPageLocale } from "@/components/newyear/newyear-page";
+import { KR_BRAND, KrPiece } from "@/components/newyear/kr-ui";
+import { DdiGrid } from "@/components/newyear/NewyearDdiSheet";
 import { NewyearForm } from "@/components/newyear/NewyearForm";
 import { NewyearFrame } from "@/components/newyear/NewyearFrame";
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import en from "@/i18n/en/newyear-ddi.json";
+import ko from "@/i18n/ko/newyear-ddi.json";
+import { alternatesMetadata } from "@/server/seo/alternates";
+import { webPageJsonLdBlock } from "@/server/seo/page-json-ld";
+import { newyearEntryPageDescription, newyearEntryPageTitle } from "@/server/seo/page-seo";
+import { findPublicPage } from "@/server/seo/public-pages";
 
-/** 제목은 언어마다 달라 신년 레이아웃이 붙인다. */
-export const metadata: Metadata = { robots: { index: false, follow: true } };
+type Params = Promise<{ locale: string }>;
+
+/** 입구는 검색에 연다(ADR-0085). 결과는 `/newyear/me` 와 `/newyear/r/*` 로 주소가 갈려 있고 거기서 색인을 막는다. */
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const locale = await newyearPageLocale(params);
+  const page = findPublicPage("newyear");
+  const title = newyearEntryPageTitle(locale);
+  const description = newyearEntryPageDescription(locale);
+  return {
+    title,
+    description,
+    alternates: page ? alternatesMetadata(page, locale) : undefined,
+    openGraph: { title, description, type: "website" },
+  };
+}
 
 /** 신년 입력 화면이다(ADR-0077 6절). 켜지 않은 언어면 404 다. */
-export default async function NewyearInputPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function NewyearInputPage({ params }: { params: Params }) {
   const locale = await newyearPageLocale(params);
+  const jsonLd = webPageJsonLdBlock(findPublicPage("newyear"), locale, newyearEntryPageDescription(locale));
   return (
     <NewyearFrame locale={locale}>
+      {jsonLd === null ? null : <JsonLdScript json={jsonLd} />}
       <NewyearForm locale={locale} submit={submitNewyearInput} />
+      <KrPiece className="mt-0.5 min-[1100px]:max-w-[936px]">
+        <h2 className={KR_BRAND}>{(locale === "en" ? en : ko).newyear.ddi.crumbList}</h2>
+        <DdiGrid locale={locale} current={null} />
+      </KrPiece>
     </NewyearFrame>
   );
 }

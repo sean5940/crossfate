@@ -223,7 +223,7 @@ function expectedTypeCounts(path: string, hasFaq: boolean): Record<string, numbe
   if (rest === "/") {
     counts.WebSite = 1;
     counts.Organization = 1;
-  } else if (/^\/(type|system|compare|newyear\/ddi)\//.test(rest) || ["/type", "/santong", ...DATE_TOOL_PATHS].includes(rest)) counts.WebPage = 1;
+  } else if (/^\/(type|system|compare|newyear\/ddi)\//.test(rest) || ["/type", "/santong", "/newyear", ...DATE_TOOL_PATHS].includes(rest)) counts.WebPage = 1;
   else if (/^\/guides\/[^/]+$/.test(rest)) counts.Article = 1;
   return counts;
 }
