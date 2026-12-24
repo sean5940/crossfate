@@ -42,7 +42,7 @@ describe("한국 시계 이력의 경계", () => {
     const korean = table.values.flatMap(({ input, expected }) => (expected === null ? [] : [{ spec: input, expected }]));
     const legacy = table.values.filter(({ expected }) => expected === null).map(({ input }) => input);
     expect(korean, "한국 이력을 쓰는 행 수").toHaveLength(24);
-    expect(legacy.map(({ id }) => id), "한국 이력을 쓰지 않는 행").toEqual(["kcb-25"]);
+    expect(legacy.map(({ id }) => id), "한국 이력을 쓰지 않는 행(해외 도시는 경도만 더한다)").toEqual(["kcb-25"]);
     // 표가 틀리면 새 빌드와 견주는 뜻이 없어 따로 셈한 값과 먼저 맞춘다.
     const tableErrors = korean.filter(({ expected: { pillarClock: clock, dayPillar, hourPillar } }) =>
       dayPillar !== dayPillarByHand(clock.date) || hourPillar !== hourPillarByHand(clock.date, clock.time));
@@ -81,7 +81,7 @@ describe("한국 시계 이력의 경계", () => {
     for (const spec of legacy) {
       const input = calendarInput(spec);
       const before = sampleFinder(dump)(spec.id);
-      expect(pillarClock(input)?.basis, `${spec.id} 시계 기준`).toBe("legacy");
+      expect(pillarClock(input)?.basis, `${spec.id} 시계 기준`).toBe("mean_solar");
       expect(birthInstant(input)?.utcMs, `${spec.id} 출생 순간`).toBe(before.instantUtcMs);
       expect(asJson(computePillars(input)), `${spec.id} 네 기둥`).toEqual(before.pillars);
     }

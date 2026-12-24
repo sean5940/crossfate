@@ -31,7 +31,7 @@ describe("zi hour rule matches engine behavior", () => {
     expect(late.hour).toEqual(early.hour);
   });
 
-  it("해외 출생지는 23시 30분에도 그날 일간의 자시다", () => {
+  it("해외 출생지의 23시 30분도 한국과 같이 다음 날 일간의 자시다", () => {
     const raw = computeSajuBirth({
       date: "1990-05-15",
       time: "23:30",
@@ -40,6 +40,6 @@ describe("zi hour rule matches engine behavior", () => {
     }).raw;
 
     expect(raw.day).toEqual(dayPillar(1990, 5, 15));
-    expect(raw.hour).toEqual(ziHour(raw.day.stem));
+    expect(raw.hour).toEqual(ziHour(dayPillar(1990, 5, 16).stem));
   });
 });

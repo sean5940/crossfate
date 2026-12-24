@@ -26,3 +26,10 @@ export function koreanBirthplaceOf(input: BirthInput): KoreanBirthplace | null {
     lon: input.lon ?? DEFAULT_LON,
   };
 }
+
+/** 고른 도시의 경도. 도시를 비웠거나 해외 도시인데 좌표가 없으면 null 이다. */
+export function birthplaceLongitudeOf(input: BirthInput): number | null {
+  const korean = koreanBirthplaceOf(input);
+  if (korean !== null) return korean.lon;
+  return input.place === undefined ? null : (input.lon ?? null);
+}
