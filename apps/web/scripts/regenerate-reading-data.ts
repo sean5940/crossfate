@@ -319,7 +319,8 @@ async function measureTypeVariety(base: TypeVarietyBaseDump, cuts: DomainCuts): 
     effectiveAfter: effectiveTypeCount(pairs.map(({ after }) => after)),
     unreachableCells: UNREACHABLE_BIRTH_CELLS,
     cuts,
-    sitemapPathsUnchanged: same(await sitemapPaths(), base.sitemapPaths),
+    // 뒤에 새 화면이 늘어도 된다. 그때 있던 주소가 하나도 빠지지 않았는지만 본다.
+    sitemapPathsUnchanged: await sitemapPaths().then((now) => base.sitemapPaths.every((path) => now.includes(path))),
     typePagePathsUnchanged: same(await typePagePaths(), base.typePagePaths),
   };
 }

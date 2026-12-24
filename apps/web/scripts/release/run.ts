@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 
 import type { Clock } from "../../server/time.ts";
 import { checkDeployCredentials, formatDoctor } from "./doctor.ts";
+import { measurementIdMismatch } from "./measurement-id-check.ts";
 import { evaluateSmoke, SMOKE_CHECK_LABELS_KO, type SmokeDriver } from "./preview-smoke.ts";
 import {
   formatRecordLine,
@@ -287,8 +288,12 @@ export async function runRelease(input: ReleaseInput, deps: ReleaseDeps): Promis
         const set = Object.fromEntries(Object.entries(deps.env).filter(([, value]) => value !== undefined && value !== ""));
         const buildEnv: Env = { ...readEnvProduction(), ...set };
         const missing = REQUIRED_BUILD_ENV.filter((name) => (buildEnv[name] ?? "") === "");
+        const mismatch = measurementIdMismatch(buildEnv, deps.config.measurementId);
         if (missing.length > 0) {
           halt("build", `빌드 값이 비었다: ${missing.join(", ")}`);
+          proceed = false;
+        } else if (mismatch !== null) {
+          halt("build", mismatch);
           proceed = false;
         } else {
           await deps.build();

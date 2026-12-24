@@ -52,6 +52,8 @@ export interface ReleaseConfig {
   /** 운영 Worker 이름(`wrangler.jsonc` 의 `name`). 버전 미리보기 설정을 읽을 때 쓴다. */
   productionWorker: string;
   d1: { production: string; preview: string };
+  /** 운영이 써야 하는 GA4 측정 ID. 빌드 값과 다르면 배포를 멈춘다. */
+  measurementId?: string;
 }
 
 /** `commit` 은 버전 꼬리표의 병합 커밋 sha 다. 꼬리표가 없으면 null 이다. */

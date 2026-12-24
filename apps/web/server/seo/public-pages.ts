@@ -25,6 +25,7 @@ export type PublicPageKind =
   | "guide"
   | "type_index"
   | "omikuji"
+  | "newyear"
   | "newyear_ddi"
   | "date_tool";
 
@@ -50,6 +51,7 @@ export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | read
   guide: "enabled",
   type_index: ["ko"],
   omikuji: ["ko"],
+  newyear: ["ko", "en"],
   newyear_ddi: ["ko", "en"],
   date_tool: ["ko"],
 };
@@ -68,7 +70,7 @@ function entry(
 /**
  * 공개 페이지 등록표. 켜진 언어 가운데 `PAGE_KIND_LOCALES` 가 그 종류에 허락한 언어마다 경로를 둔다.
  * 사이트맵·대체 언어·llms.txt 가 모두 이 경로를 읽는다.
- * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 띠별 신년 운세, 약관, 만세력·오늘의 일진·택일, 해설 글 목록, 해설 글이다.
+ * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 띠별 신년 운세, 약관, 신년 운세 입구, 만세력·오늘의 일진·택일, 해설 글 목록, 해설 글이다.
  * 해설 글 갈래는 표지가 켜졌을 때만 만든다.
  */
 export function listPublicPages(env?: Env): readonly PublicPage[] {
@@ -118,6 +120,9 @@ export function listPublicPages(env?: Env): readonly PublicPage[] {
     for (const l of localesOf("legal")) if (legalDocs(l).some((d) => d.slug === slug)) paths.set(l, publicPath(l, `/legal/${slug}`));
     if (paths.size > 0) pages.push(entry(`legal:${slug}`, "legal", slug, paths));
   }
+
+  const newyearPaths = new Map(localesOf("newyear").map((l) => [l, publicPath(l, "/newyear")]));
+  if (newyearPaths.size > 0) pages.push(entry("newyear", "newyear", null, newyearPaths));
 
   const dateToolLocales = localesOf("date_tool");
   for (const { tool } of DATE_TOOL_ENTRIES) {

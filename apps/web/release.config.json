@@ -3,6 +3,7 @@
   "previewOrigin": "https://crossfate-preview.green5940.workers.dev",
   "previewEnv": "preview",
   "productionWorker": "crossfate",
+  "measurementId": "G-XYDNRMFX40",
   "d1": {
     "production": "crossfate-db",
     "preview": "crossfate-preview-db"

@@ -45,6 +45,7 @@ const SEGMENT_PAGES: Record<string, { dir: string; param?: string }> = {
   invite: { dir: "invite/[id]", param: "id" },
   deleted: { dir: "deleted" },
   santong: { dir: "santong" },
+  newyear: { dir: "newyear" },
   manse: { dir: "manse" },
   iljin: { dir: "iljin" },
   taekil: { dir: "taekil" },

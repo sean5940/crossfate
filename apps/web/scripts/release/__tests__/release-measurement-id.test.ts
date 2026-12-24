@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { ReleaseBuildEnvError, assertReleaseMeasurementId, bundleHasMeasurementId } from "../measurement-id-check";
+import { ReleaseBuildEnvError, assertReleaseMeasurementId, bundleHasMeasurementId, measurementIdMismatch } from "../measurement-id-check";
 import { REQUIRED_BUILD_ENV } from "../run";
 
 const GOOD = "G-TEST0000";
@@ -108,5 +108,18 @@ describe("운영 빌드의 측정 ID 검사", () => {
     ]);
     expect(good.status).toBe(1);
     expect(good.stderr).toContain("빌드 산출물에 들지 않았다");
+  });
+});
+
+describe("운영 측정 ID 대조", () => {
+  const config = JSON.parse(readFileSync(new URL("../../../release.config.json", import.meta.url), "utf8")) as { measurementId?: string };
+
+  it("설정 파일에 운영 측정 ID 가 있고 다른 속성의 ID 로는 멈춘다", () => {
+    expect(config.measurementId).toMatch(/^G-[A-Z0-9]{4,}$/);
+    expect(measurementIdMismatch({ GA4_MEASUREMENT_ID: config.measurementId }, config.measurementId)).toBeNull();
+    const reason = measurementIdMismatch({ GA4_MEASUREMENT_ID: "G-OTHER0000" }, config.measurementId);
+    expect(reason).toContain("GA4_MEASUREMENT_ID");
+    expect(reason).not.toContain("G-OTHER0000");
+    expect(measurementIdMismatch({ GA4_MEASUREMENT_ID: "G-OTHER0000" }, undefined)).toBeNull();
   });
 });

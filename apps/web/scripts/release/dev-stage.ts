@@ -13,6 +13,7 @@
 import { checkDeployCredentials, formatDoctor } from "./doctor.ts";
 import { evaluateSmoke, SMOKE_CHECK_LABELS_KO } from "./preview-smoke.ts";
 import { redactSecrets } from "./redact.ts";
+import { measurementIdMismatch } from "./measurement-id-check.ts";
 import { readEnvProduction, REQUIRED_BUILD_ENV, type ReleaseDeps } from "./run.ts";
 import {
   errorText,
@@ -88,6 +89,8 @@ export async function runDevStage(input: DevStageInput, deps: ReleaseDeps): Prom
     const buildEnv: Readonly<Record<string, string | undefined>> = { ...readEnvProduction(), ...set };
     const missing = REQUIRED_BUILD_ENV.filter((name) => (buildEnv[name] ?? "") === "");
     if (missing.length > 0) throw halt("build", `빌드 값이 비었다: ${missing.join(", ")}`);
+    const mismatch = measurementIdMismatch(buildEnv, deps.config.measurementId);
+    if (mismatch !== null) throw halt("build", mismatch);
     await deps.build();
 
     // 3 미리보기 D1 이관과 미리보기 배포

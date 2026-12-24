@@ -126,8 +126,8 @@ describe("신년 운세 입구와 공개 쪽", () => {
       expectReadable(entry, `${path}: 입구`);
       const input = await open(href);
       for (const key of ["01.mode_year", "01.year_field", "01.submit"]) onlyUx(input.document, key, href);
-      const robots = only(input.document, 'meta[name="robots"]', href).getAttribute("content");
-      expect(robots, `${href}: robots`).toMatch(/^noindex/);
+      // 입구는 ADR-0085 부터 검색에 연다.
+      expect(isNoindex(input), `${href}: noindex`).toBe(false);
     }
   });
 
@@ -173,7 +173,7 @@ describe("신년 운세 입구와 공개 쪽", () => {
     }
   });
 
-  it("TC-newyear-screens-018 공개 쪽 24개가 사이트맵에 모두 있고 입력·내 결과·공유 쪽은 사이트맵에 없이 noindex 다", async () => {
+  it("TC-newyear-screens-018 공개 쪽 24개가 사이트맵에 모두 있고 내 결과·공유 쪽은 사이트맵에 없이 noindex 다", async () => {
     const keys = listPublicPages().map((page) => page.key).filter((key) => key.startsWith("newyear_ddi:"));
     expect(keys).toEqual(DDI.map((row) => `newyear_ddi:${row.slug}`));
 
@@ -181,9 +181,9 @@ describe("신년 운세 입구와 공개 쪽", () => {
     const missing = DDI_PAGES.map((page) => `${SITE_ORIGIN}${page.path}`).filter((url) => !urls.includes(url));
     expect(missing, "사이트맵에 없는 공개 쪽").toEqual([]);
     const paths = urls.map((url) => new URL(url).pathname);
-    expect(paths.filter((path) => /\/newyear(\/me|\/r(\/.*)?)?\/?$/.test(path)), "사이트맵에 든 개인 쪽").toEqual([]);
+    expect(paths.filter((path) => /\/newyear\/(me|r(\/.*)?)\/?$/.test(path)), "사이트맵에 든 개인 쪽").toEqual([]);
 
-    for (const path of ["/newyear", "/en/newyear", "/newyear/me", "/en/newyear/me", "/newyear/r/811-goat", "/en/newyear/r/goat"]) {
+    for (const path of ["/newyear/me", "/en/newyear/me", "/newyear/r/811-goat", "/en/newyear/r/goat"]) {
       const { document } = await open(path);
       expect(only(document, 'meta[name="robots"]', path).getAttribute("content"), `${path}: robots`).toContain("noindex");
     }
