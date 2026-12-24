@@ -34,14 +34,48 @@ describe("기둥 시계", () => {
     });
   });
 
-  it("해외 출생지는 갈래를 켜도 꺼도 입력 시각 그대로다", () => {
+  it("해외 도시도 그 경도의 평균태양시로 가르고 출생 순간은 그대로다", () => {
     const input = { date: "1987-07-15", time: "23:30", ...TOKYO };
-    const legacy = { date: "1987-07-15", time: "23:30", seconds: 0, basis: "legacy", correctionMinutes: 0 };
-    for (const corrections of [ALL_CORRECTIONS, NO_CORRECTIONS]) {
-      expect(pillarClockWith(input, corrections)).toEqual(legacy);
-      expect(birthInstantWith(input, corrections)?.basis).toBe("input_offset");
-    }
-    expect(sajuBirthPillarsWith(input, ALL_CORRECTIONS)).toEqual(sajuBirthPillarsWith(input, NO_CORRECTIONS));
+    const clock = pillarClockWith(input, ALL_CORRECTIONS)!;
+    expect(clock).toMatchObject({ date: "1987-07-15", time: "23:48", basis: "mean_solar" });
+    expect(clock.correctionMinutes).toBeCloseTo(18.7668, 4);
+    expect(pillarClockWith(input, NO_CORRECTIONS)).toEqual({
+      date: "1987-07-15", time: "23:30", seconds: 0, basis: "legacy", correctionMinutes: 0,
+    });
+    expect(birthInstantWith(input, ALL_CORRECTIONS)).toEqual(birthInstantWith(input, NO_CORRECTIONS));
+  });
+
+  it("해외 서머타임은 걷어 내고 경도를 더한다", () => {
+    const newYork = {
+      place: { country: "US", city: 5128581, name: "New York", tz: "America/New_York" },
+      lat: 40.7143, lon: -74.006, tzOffsetMinutes: -240, dstMinutes: 60,
+    };
+    const clock = pillarClockWith({ date: "1990-07-15", time: "00:30", ...newYork }, ALL_CORRECTIONS)!;
+    expect(clock).toMatchObject({ date: "1990-07-14", time: "23:33", basis: "mean_solar" });
+  });
+
+  it("날짜 변경선을 넘겨 표준시를 정한 곳도 날짜가 하루 밀리지 않는다", () => {
+    const apia = {
+      place: { country: "WS", city: 4035413, name: "Apia", tz: "Pacific/Apia" },
+      lat: -13.8333, lon: -171.7667, tzOffsetMinutes: 780,
+    };
+    const clock = pillarClockWith({ date: "2015-06-10", time: "12:00", ...apia }, ALL_CORRECTIONS)!;
+    expect(clock).toMatchObject({ date: "2015-06-10", time: "11:32" });
+  });
+
+  it("해외 도시인데 좌표가 없으면 옮기지 않는다", () => {
+    const { lon: _lon, ...noLongitude } = TOKYO;
+    expect(pillarClockWith({ date: "1987-07-15", time: "23:30", ...noLongitude }, ALL_CORRECTIONS)).toMatchObject({
+      time: "23:30", basis: "legacy",
+    });
+  });
+
+  it("해외에서 23시대에 태어나도 시주는 다음 날 첫 시다", () => {
+    const input = { date: "1987-07-15", time: "23:30", ...TOKYO };
+    const { day, hour } = sajuBirthPillarsWith(input, ALL_CORRECTIONS);
+    const next = sajuBirthPillarsWith({ ...input, date: "1987-07-16", time: "00:30" }, ALL_CORRECTIONS);
+    expect(hour).toEqual(next.hour);
+    expect(day).not.toEqual(next.day);
   });
 
   it("출생 시각을 모르면 순간도 기둥 시계도 없다", () => {

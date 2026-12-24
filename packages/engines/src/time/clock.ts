@@ -2,14 +2,15 @@
  * 출생 시계를 읽는 한 곳. 출생 순간, 네 기둥을 가르는 시계, 절기와 견줄 날짜를 낸다.
  *
  * 한국에서 고른 도시와 빈 출생지는 입력의 시차를 읽지 않고 한국 시계 이력을 쓴다.
- * 해외 출생지는 입력이 담은 시차 그대로다. 갈래를 받는 함수는 이 파일에만 두고
+ * 해외 출생지는 입력이 담은 시차로 순간을 정한다. 도시를 고르면 어느 나라든 그 경도의
+ * 평균태양시로 기둥을 가른다. 갈래를 받는 함수는 이 파일에만 두고
  * `index.ts` 에서 내보내지 않는다.
  */
 
 import type { Corrections } from "../corrections";
 import { standardCivil, standardOffset, type CivilDateTime } from "../julian";
 import { DEFAULT_TZ_OFFSET, type BirthInput } from "../types";
-import { birthplaceClassOf, koreanBirthplaceOf } from "./birthplace";
+import { birthplaceClassOf, birthplaceLongitudeOf } from "./birthplace";
 import { koreaClockAt } from "./korea-clock";
 
 /** 경도 1도에 해가 움직이는 시간(분). */
@@ -41,6 +42,7 @@ export interface PillarClock {
 }
 
 const MINUTE_MS = 60_000;
+const DAY_MINUTES = 1440;
 /** 절기 표의 시각이 쓰는 한국 표준시. */
 const TERM_OFFSET_MINUTES = 540;
 
@@ -48,6 +50,12 @@ const pad = (value: number) => String(value).padStart(2, "0");
 
 function usesKoreaHistory(input: BirthInput, corrections: Corrections): boolean {
   return corrections.has("clock_history") && birthplaceClassOf(input) !== "foreign";
+}
+
+/** 경도의 평균태양시가 UTC 와 다른 분. 날짜 변경선을 넘겨 표준시를 정한 곳(사모아)도 하루가 밀리지 않게 표준시에 가까운 쪽을 고른다. */
+function solarOffset(longitude: number, standard: number): number {
+  const offset = longitude * PILLAR_CLOCK_MINUTES_PER_DEGREE;
+  return offset - Math.round((offset - standard) / DAY_MINUTES) * DAY_MINUTES;
 }
 
 function civilAt(localMs: number): CivilDateTime {
@@ -88,8 +96,8 @@ export function pillarClockWith(input: BirthInput, corrections: Corrections): Pi
   const standard = history
     ? koreaClockAt(input.date, input.time).standardOffsetMinutes
     : standardOffset(input);
-  const birthplace = corrections.has("longitude") ? koreanBirthplaceOf(input) : null;
-  const offset = birthplace === null ? standard : birthplace.lon * PILLAR_CLOCK_MINUTES_PER_DEGREE;
+  const longitude = corrections.has("longitude") ? birthplaceLongitudeOf(input) : null;
+  const offset = longitude === null ? standard : solarOffset(longitude, standard);
 
   const localMs = instant.utcMs + offset * MINUTE_MS;
   const minuteMs = Math.floor(localMs / MINUTE_MS) * MINUTE_MS;
@@ -98,7 +106,7 @@ export function pillarClockWith(input: BirthInput, corrections: Corrections): Pi
     date: `${String(year).padStart(4, "0")}-${pad(month)}-${pad(day)}`,
     time: `${pad(hour)}:${pad(minute)}`,
     seconds: (localMs - minuteMs) / 1000,
-    basis: birthplace !== null ? "mean_solar" : history ? "standard" : "legacy",
+    basis: longitude !== null ? "mean_solar" : history ? "standard" : "legacy",
     correctionMinutes: offset - standard,
   };
 }

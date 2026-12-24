@@ -9,7 +9,6 @@
 import type { Corrections } from "../corrections";
 import { parseBirth } from "../julian";
 import { JIE_TERM_ORDER, hasTableYear, jieEntry, type SolarTermBasis } from "../solarTerms";
-import { birthplaceClassOf } from "../time/birthplace";
 import { LATE_ZI_HOUR_STEM, pillarClockWith, termClockWith } from "../time/clock";
 import type { BirthInput } from "../types";
 import {
@@ -67,13 +66,11 @@ function dayAndHour(input: BirthInput, corrections: Corrections): { day: Pillar;
   const clockHour = Number(clock.time.slice(0, 2));
   const late = clockHour === 23;
   const day = dayPillarAt(clock.date, late && ZI_HOUR_RULE === "day_changes_at_23" ? 1 : 0);
-  // 해외 출생지는 23시대에도 그날 일간으로 자시를 세운다.
   const nextDayStem =
     late &&
     ZI_HOUR_RULE === "day_changes_at_00" &&
     LATE_ZI_HOUR_STEM === "next_day" &&
-    corrections.has("late_zi_rule") &&
-    birthplaceClassOf(input) !== "foreign";
+    corrections.has("late_zi_rule");
   const stem = nextDayStem ? dayPillarAt(clock.date, 1).stem : day.stem;
   return { day, hour: hourPillar(stem, clockHour) };
 }
