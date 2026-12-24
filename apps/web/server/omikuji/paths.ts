@@ -7,6 +7,8 @@
 import type { DateKey } from "@/server/fortune-calendar/kst-period";
 import { publicPath } from "@/i18n/public-path";
 
+import type { OmikujiSlipGrade } from "@/content/omikuji/slips.ko";
+
 import type { OmikujiDrawIndex, OmikujiGrade } from "./grades";
 
 export function omikujiPath(): string {
@@ -56,4 +58,14 @@ export function formatDrawDateKo(kstDay: DateKey): string {
 /** 링크 상자에 보이는 주소. 앞의 'https://' 를 뗀다. */
 export function displayShareUrl(url: string): string {
   return url.startsWith("https://") ? url.slice("https://".length) : url;
+}
+
+/** 열 등급 판 미리보기의 판이다. 그림을 고치면 올린다. 메신저가 그림 주소를 오래 기억한다. */
+export const OMIKUJI_GRADE_PREVIEW_VERSION = "v2";
+
+export const OMIKUJI_GRADE_PREVIEW_SIZE = { width: 1200, height: 630 } as const;
+
+/** 등급마다 한 장이다. `scripts/omikuji-grade-preview/render.mts` 가 미리 그린다. */
+export function omikujiGradePreviewPath(grade: OmikujiSlipGrade): string {
+  return `/omikuji/og/${OMIKUJI_GRADE_PREVIEW_VERSION}/${grade}.png`;
 }

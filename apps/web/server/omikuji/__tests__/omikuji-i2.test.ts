@@ -197,9 +197,10 @@ describe("공유 페이지·소리 문구 값", () => {
   });
 
   it("공유 페이지 문구 칸이 공유 페이지 명세 표와 글자까지 같다", () => {
-    const { pageTitle, description, ...fixed } = OMIKUJI_SHARED_COPY_KO;
+    const { pageTitle, description, slipDescription, ...fixed } = OMIKUJI_SHARED_COPY_KO;
     void pageTitle;
     void description;
+    void slipDescription;
     expect(fixed).toEqual({
       tryHint: "폰을 흔들어 하루 세 번, 내 오늘의 운세도 뽑을 수 있어요.",
       tryButton: "나도 뽑아 보기",

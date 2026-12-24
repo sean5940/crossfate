@@ -29,8 +29,8 @@ export const TYPE_ART_BAND_PX = 4;
 
 /** 공유 이미지 그림 지름은 지금 코드 값(결과 380, 궁합 220)을 두고 띠만 16 으로 둔다. ADR 6절의 360·300 과 다르다. */
 export const OG_TYPE_ART = {
-  result: { diameter: 380, band: 16 },
-  match: { diameter: 220, band: 16 },
+  result: { diameter: 370, band: 14 },
+  match: { diameter: 250, band: 12 },
 } as const;
 
 /** 그 유형 그림의 파일 이름이다(`stone-bee.webp` 꼴). */

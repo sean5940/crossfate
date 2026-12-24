@@ -15,7 +15,7 @@ import { OmikujiShared } from "@/components/omikuji/OmikujiShared";
 import { OmikujiSlipShared } from "@/components/omikuji/OmikujiSlipShared";
 import { ScreenFrame } from "@/components/ui/ScreenFrame";
 import { openLocales } from "@/i18n/locale-route";
-import { omikujiPath, omikujiSharePath } from "@/server/omikuji/paths";
+import { OMIKUJI_GRADE_PREVIEW_SIZE, OMIKUJI_PREVIEW_SIZE, omikujiPath, omikujiSharePath } from "@/server/omikuji/paths";
 import {
   loadSharedView,
   loadSlipSharedView,
@@ -55,10 +55,12 @@ async function loadAnySharedView(
 /** 없는 공유 ID 와 한국어가 아닌 요청은 던지지 않고 색인만 막는다. 화면 쪽이 404 로 응답한다. */
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale, shareId } = await params;
-  const view = locale === "ko" ? (await loadAnySharedView(shareId))?.view ?? null : null;
-  if (view === null) return { title: COPY.notFoundTitle, robots: { index: false } };
-  const title = COPY.pageTitle(view.gradeName);
-  const description = COPY.description(view.gradeName);
+  const found = locale === "ko" ? await loadAnySharedView(shareId) : null;
+  if (found === null) return { title: COPY.notFoundTitle, robots: { index: false } };
+  const { gradeName, previewPath } = found.view;
+  const isSlip = found.kind === "slip";
+  const title = COPY.pageTitle(gradeName);
+  const description = isSlip ? COPY.slipDescription(gradeName) : COPY.description(gradeName);
   const url = absoluteUrl(omikujiSharePath(shareId));
   return {
     title,
@@ -68,7 +70,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       url,
       title,
       description,
-      images: [{ url: absoluteUrl(view.previewPath), width: 800, height: 400 }],
+      images: [{ url: absoluteUrl(previewPath), ...(isSlip ? OMIKUJI_GRADE_PREVIEW_SIZE : OMIKUJI_PREVIEW_SIZE) }],
     },
     twitter: { card: "summary_large_image" },
   };

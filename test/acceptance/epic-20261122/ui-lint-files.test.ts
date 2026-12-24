@@ -157,7 +157,7 @@ function touchedScreenFiles(): string[] {
 }
 
 describe("공유 이미지·화면 코드의 색 리터럴", () => {
-  it("TC-epic-20261122-008 공유 이미지 코드와 이 에픽이 고친 화면 코드 파일에 색 리터럴이 없고 공유 이미지의 띠·바탕은 OgTypeArt 와 PASTEL_TOKENS 에서만 온다", () => {
+  it("TC-epic-20261122-008 공유 이미지 코드와 이 에픽이 고친 화면 코드 파일에 색 리터럴이 없고 공유 이미지의 띠·바탕은 OgTypeArt 와 한국 판 토큰(KR_COLORS)에서만 온다", () => {
     // (1) 판정 견본이 서야 아래 0건이 의미를 갖는다.
     expect(sampleMismatches(), "판정 견본").toEqual([]);
 
@@ -187,14 +187,14 @@ describe("공유 이미지·화면 코드의 색 리터럴", () => {
       for (const violation of uiLintColorViolations(file, text)) problems.push(`(3) ${file}:${violation.line} ${violation.rule} ${violation.text}`);
     }
 
-    // (4) 공유 이미지 코드 셋은 색 리터럴이 없고 띠·바탕은 OgTypeArt 와 PASTEL_TOKENS 에서만 온다.
+    // (4) 공유 이미지 코드 셋은 색 리터럴이 없고 띠·바탕은 OgTypeArt 와 한국 판 토큰(KR_COLORS)에서만 온다.
     const shareFiles = files.filter((file) => file.endsWith(OG_IMAGE_SUFFIX) || nameOf(file) === OG_TYPE_ART_FILE);
     for (const file of shareFiles) {
       const text = textOrNull(file);
       if (text === null) continue;
       for (const literal of colorLiterals(text)) problems.push(`(4) ${file} 에 색 리터럴 ${literal}`);
       const code = stripComments(text);
-      if (nameOf(file) === OG_TYPE_ART_FILE && !/\bPASTEL_TOKENS\b/.test(code)) problems.push(`(4) ${file} 가 PASTEL_TOKENS 를 쓰지 않는다`);
+      if (nameOf(file) === OG_TYPE_ART_FILE && !/\bKR_COLORS\b/.test(code)) problems.push(`(4) ${file} 가 KR_COLORS 를 쓰지 않는다`);
       if (file.endsWith(OG_IMAGE_SUFFIX) && !/\bOgTypeArt\b/.test(code)) problems.push(`(4) ${file} 가 OgTypeArt 를 쓰지 않는다`);
     }
 

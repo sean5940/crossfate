@@ -25,7 +25,7 @@ import {
   type SlipRecord,
 } from "./draw-store";
 import { OMIKUJI_GRADE_NAMES_KO, type OmikujiDrawIndex, type OmikujiGrade } from "./grades";
-import { omikujiPreviewPath } from "./paths";
+import { omikujiGradePreviewPath, omikujiPreviewPath } from "./paths";
 import { slipContent, type SlipItemView } from "./slip-content";
 import { readingSummary, verseFor } from "./verses";
 
@@ -172,12 +172,6 @@ export function inkArtSrc(grade: OmikujiGrade): string {
   return `/omikuji/ink/${grade}.webp`;
 }
 
-/**
- * 새 등급 공유 미리보기는 공통 그림 한 장이다(ADR-0069 2.3 기본 갈래).
- * 열 등급마다 미리보기를 새로 그리지 않고 옛 「보통」 첫 장을 쓴다.
- */
-export const OMIKUJI_SLIP_PREVIEW_PATH = omikujiPreviewPath("botong", 1);
-
 /** 뽑기 ID·토큰·소원·남은 횟수 칸이 없다. 공유 페이지 HTML 에 그 값이 들어갈 길이 없다. */
 export interface OmikujiSharedView {
   kstDay: DateKey;
@@ -229,5 +223,5 @@ export async function loadSlipSharedView(
 ): Promise<OmikujiSlipSharedView | null> {
   const record = await readShared(shareId, deps);
   if (record === null || !isSlipRecord(record)) return null;
-  return { ...slipScreenContent(record), kstDay: record.kstDay, previewPath: OMIKUJI_SLIP_PREVIEW_PATH };
+  return { ...slipScreenContent(record), kstDay: record.kstDay, previewPath: omikujiGradePreviewPath(record.grade) };
 }

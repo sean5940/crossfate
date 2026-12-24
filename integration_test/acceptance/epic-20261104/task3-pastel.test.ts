@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * TASK-3(파스텔 2단계) 몫 TC-037 이다. 공유 이미지를 그리는 코드의 색이 파스텔 토큰에서만 오는지 본다.
+ * TASK-3(파스텔 2단계) 몫 TC-037 이다. 공유 이미지를 그리는 코드의 색이 토큰에서만 오는지 본다. 토큰은 ADR-0082 로 한국 판(`KR_COLORS`)이 됐다.
  *
  * - TC-036(전역 CSS 테마 변수와 `PASTEL_TOKENS` 대조)은 걷었다. 전역 CSS 가 새 토큰으로 바뀌고 TC-crossfate-s3-design-md-002 가 그 값을 본다.
  * - TC-037: 공유 이미지 응답 모양과, 그리는 두 파일의 색 리터럴·import 를 본다. 리터럴 검사는 견본 둘을 먼저 잡는지 본다.
@@ -123,7 +123,7 @@ describe("결과·궁합 공유 이미지", () => {
     expect({ result: shape(result), match: shape(match) }).toEqual({ result: expected, match: expected });
   });
 
-  it("TC-epic-20261104-037 공유 이미지를 그리는 두 파일은 색 리터럴이 0개이고 PASTEL_TOKENS 를 import 하고 typeArtDataUri 를 쓴다", () => {
+  it("TC-epic-20261104-037 공유 이미지를 그리는 두 파일은 색 리터럴이 0개이고 KR_COLORS 를 import 하고 typeArtDataUri 를 쓴다", () => {
     expect(finderMismatches(), "색 리터럴 검사 견본").toEqual([]);
 
     const problems = Object.entries(OG_FILES).flatMap(([kind, file]) => {
@@ -131,7 +131,7 @@ describe("결과·궁합 공유 이미지", () => {
       if (source === "") return [`${kind}: ${file} 를 읽지 못했다`];
       return [
         ...findColorLiterals(source).map((literal) => `${kind}: 색 리터럴 ${literal}`),
-        ...(importsFrom(source, "PASTEL_TOKENS", "pastel-tokens") ? [] : [`${kind}: PASTEL_TOKENS 를 import 하지 않는다`]),
+        ...(importsFrom(source, "KR_COLORS", "kr-tokens") ? [] : [`${kind}: KR_COLORS 를 import 하지 않는다`]),
         ...(importsFrom(source, "typeArtDataUri", "type-art-server") ? [] : [`${kind}: typeArtDataUri 를 import 하지 않는다`]),
       ];
     });

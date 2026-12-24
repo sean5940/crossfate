@@ -312,6 +312,8 @@ export interface OmikujiSharedCopy {
   notFoundLink: string;
   pageTitle(gradeName: string): string;
   description(gradeName: string): string;
+  /** 열 등급 판의 설명이다. 옛 판과 달리 수묵화가 없다. */
+  slipDescription(gradeName: string): string;
   previewFooter: "교차운세 crossfate.app";
 }
 
@@ -324,5 +326,6 @@ export const OMIKUJI_SHARED_COPY_KO: OmikujiSharedCopy = {
   pageTitle: (gradeName) => `흔들어 뽑은 오늘의 운세 ${gradeName} - 교차운세`,
   description: (gradeName) =>
     `수묵화 위 시조 한 수로 받은 ${gradeName} 풀이예요. 폰을 흔들어 나도 오늘의 운세를 뽑아 보세요.`,
+  slipDescription: (gradeName) => `산통을 흔들어 뽑은 오늘의 운세는 ${gradeName}이에요. 나도 하나 뽑아 보세요.`,
   previewFooter: "교차운세 crossfate.app",
 };

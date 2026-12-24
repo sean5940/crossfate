@@ -205,7 +205,7 @@ describe("쪽지 화면 값", () => {
     const shared = await loadSlipSharedView(shareId, { store });
     const legacy = await loadSharedView(shareId, { store });
 
-    expect([shared?.stickNo, shared?.previewPath, legacy]).toEqual([1, "/omikuji/og/v1/botong-1.png", null]);
+    expect([shared?.stickNo, shared?.previewPath, legacy]).toEqual([1, `/omikuji/og/v2/${slip.grade}.png`, null]);
   });
 });
 

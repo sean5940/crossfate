@@ -8,6 +8,8 @@
 import type { OmikujiResultView, OmikujiSlipContent } from "../../server/omikuji/result-view";
 
 import { OMIKUJI_RESULT_COPY_KO, type OmikujiResultCopy } from "./copy";
+import { gradeFigureSrc } from "./grade-figure";
+import { drawSlipShareImage, loadSlipFonts, type SlipShareImage } from "./slip-share-image";
 
 export const SHARE_IMAGE_SIZE = { width: 1080, height: 1350 } as const;
 
@@ -36,12 +38,10 @@ export interface ShareImageSpec {
   todoLine: string;
   artSrc: string;
   footer: string;
-  /** 그림의 가로 나누기 세로다. 없으면 옛 수묵화 비율 2 다. 쪽지 그림(200x160)은 1.25 다. */
-  artRatio?: number;
+  /** 열 등급 판이면 조각보 짜임으로 그린다. 없으면 옛 화선지 짜임이다. */
+  slip?: SlipShareImage;
 }
 
-/** 쪽지 그림 SVG 의 가로 나누기 세로다(`public/omikuji/art/*.svg` 의 viewBox 200x160). */
-export const SLIP_ART_RATIO = 200 / 160;
 
 /** 풀이의 첫 문장이다. 마침표·물음표·느낌표가 없으면 전체다. */
 function firstSentence(reading: string): string {
@@ -69,7 +69,7 @@ export function buildShareImageSpec(
  * 할 일 줄이 없어 그 자리는 비워 둔다. 막대 번호·토큰·뽑기 ID 는 담지 않는다.
  */
 export function buildSlipShareImageSpec(
-  view: Pick<OmikujiSlipContent, "gradeName" | "gradeHanja" | "poem" | "items" | "art">,
+  view: Pick<OmikujiSlipContent, "grade" | "gradeName" | "gradeHanja" | "poem" | "items">,
   copy: OmikujiResultCopy = OMIKUJI_RESULT_COPY_KO,
 ): ShareImageSpec {
   const first = view.items[0];
@@ -78,9 +78,18 @@ export function buildSlipShareImageSpec(
     sijo: [view.poem[0], view.poem[1], view.poem[2]],
     readingSummary: first === undefined ? "" : `${first.label}: ${first.line}`,
     todoLine: "",
-    artSrc: view.art.src,
+    artSrc: gradeFigureSrc(view.grade),
     footer: copy.imageFooter,
-    artRatio: SLIP_ART_RATIO,
+    slip: {
+      gradeName: view.gradeName,
+      gradeHanja: view.gradeHanja,
+      heading: "산통을 흔들어 뽑은 운세",
+      poem: view.poem,
+      itemLabel: first?.label ?? "",
+      itemLine: first?.line ?? "",
+      address: "crossfate.app/santong",
+      brand: "교차운세",
+    },
   };
 }
 
@@ -129,9 +138,27 @@ async function loadArt(src: string, doc: Document): Promise<HTMLImageElement | n
   }
 }
 
+async function renderSlipImage(spec: ShareImageSpec, slip: SlipShareImage, doc: Document): Promise<Blob> {
+  const [fonts, figure] = await Promise.all([loadSlipFonts(slip, doc), loadArt(spec.artSrc, doc)]);
+  const canvas = doc.createElement("canvas");
+  canvas.width = SHARE_IMAGE_SIZE.width;
+  canvas.height = SHARE_IMAGE_SIZE.height;
+  const ctx = canvas.getContext("2d");
+  if (ctx === null) throw new Error("canvas 2d context unavailable");
+  drawSlipShareImage(ctx, slip, figure, fonts, SHARE_IMAGE_SIZE);
+  return toPng(canvas);
+}
+
+function toPng(canvas: HTMLCanvasElement): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => (blob === null ? reject(new Error("toBlob returned null")) : resolve(blob)), "image/png");
+  });
+}
+
 /** PNG. 글꼴·그림을 기다린 뒤 그린다. 실패하면 던진다. */
 export async function renderShareImage(spec: ShareImageSpec, doc: Document = document): Promise<Blob> {
   const { width, height } = SHARE_IMAGE_SIZE;
+  if (spec.slip !== undefined) return renderSlipImage(spec, spec.slip, doc);
   const family = brushFamily(doc);
   const brush = `${family}, ${SANS}`;
   // 화면에는 붓글씨로 쓴 글이 없어 브라우저가 글꼴 파일을 스스로 받지 않는다. 그리기 전에 여기서 받는다.
@@ -166,11 +193,10 @@ export async function renderShareImage(spec: ShareImageSpec, doc: Document = doc
   });
 
   if (art !== null) {
-    // 옛 수묵화는 가로세로 2:1 이다. 칸 높이 360 안에 들도록 너비 기준으로 높이를 잡는다(dw / dh = 비율).
+    // 수묵화는 가로세로 2:1 이다. 칸 높이 360 안에 들도록 너비 기준으로 높이를 잡는다.
     const boxH = 360;
-    const ratio = spec.artRatio ?? 2;
-    const w = Math.min(width - 240, boxH * ratio);
-    const h = w / ratio;
+    const w = Math.min(width - 240, boxH * 2);
+    const h = w / 2;
     ctx.drawImage(art, (width - w) / 2, 580 + (boxH - h) / 2, w, h);
   }
 
@@ -194,9 +220,7 @@ export async function renderShareImage(spec: ShareImageSpec, doc: Document = doc
   ctx.font = `30px ${SANS}`;
   ctx.fillText(spec.footer, centerX, height - 40);
 
-  return await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob((blob) => (blob === null ? reject(new Error("toBlob returned null")) : resolve(blob)), "image/png");
-  });
+  return toPng(canvas);
 }
 
 export type SaveOutcome = "saved" | "cancelled";
