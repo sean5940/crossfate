@@ -26,11 +26,16 @@ import { fileURLToPath } from "node:url";
 
 import type { Browser, BrowserContextOptions } from "playwright";
 
+import { markInUse, pruneCopies, touchCopy } from "../epic-20261220/support/build-copies";
+
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const SERVER_READY_MS = 180_000;
 /** 먼저 잠근 쪽의 설치(900초)와 빌드(1,200초) 한도를 더한 것보다 길게 기다린다. 시험의 준비 한도가 더 짧으면 그쪽이 먼저 끝난다. */
 const BUILD_LOCK_WAIT_MS = 2_700_000;
 const STAMP_FILE = ".three-js-bucket-build-stamp";
+const ISOLATED_PREFIX = "three-js-bucket-env-";
+/** 한 트리가 환경마다 자리를 따로 써서 `epic-20261220` 보다 많이 남긴다. 자리 하나가 1.3GB 를 넘는다. */
+const SPARE_ISOLATED = 3;
 /** 자식 환경에서 빼는 이름이다(테스트 계획 4절). */
 const STRIPPED_ENV = ["GA4_MEASUREMENT_ID", "NEXT_PUBLIC_GA4_MEASUREMENT_ID", "GLOBAL_LAUNCH", "ENABLED_LOCALES", "TZ", "OMIKUJI_NESTED_RUN"];
 
@@ -100,10 +105,13 @@ function lockOwnerDead(owner: string): boolean {
   }
 }
 
+function treeLockPath(root: string): string {
+  return join(tmpdir(), `three-js-bucket-build-${createHash("sha1").update(root).digest("hex").slice(0, 16)}.lock`);
+}
+
 /** 트리 하나에 한 빌드만 돌게 잠근다. 다른 vitest 작업자 프로세스도 같은 디렉터리를 본다. */
 async function withTreeLock<T>(root: string, work: () => Promise<T>): Promise<T> {
-  const key = createHash("sha1").update(root).digest("hex").slice(0, 16);
-  const lock = join(tmpdir(), `three-js-bucket-build-${key}.lock`);
+  const lock = treeLockPath(root);
   const deadline = Date.now() + BUILD_LOCK_WAIT_MS;
   const owner = join(lock, "pid");
   for (;;) {
@@ -181,6 +189,8 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
 interface IsolatedBuild {
   root: string;
   env: ExtraEnv;
+  /** 다 쓴 뒤 부른다. 부르기 전에는 다른 실행이 이 자리를 지우지 않는다. */
+  release(): void;
 }
 
 const BUILD_PATHS = ["apps/web", "packages", "pnpm-lock.yaml", "package.json", "pnpm-workspace.yaml"];
@@ -189,7 +199,7 @@ const BUILD_PATHS = ["apps/web", "packages", "pnpm-lock.yaml", "package.json", "
  * 환경이 다른 빌드를 공유 `.next` 와 겹치지 않는 임시 worktree 에 만든다.
  * `ref` 가 없으면 지금 HEAD 에 커밋 안 한 변경과 새 파일을 옮겨 얹는다. 내용과 환경이 같으면 다시 빌드하지 않는다.
  * 글 늘림 빌드는 같은 자리의 `.next-stretch` 에 쌓여 두 판이 서로 덮지 않는다.
- * 임시 worktree(`three-js-bucket-env-…`)는 일부러 남긴다. 다음 실행이 설치와 빌드를 건너뛰고 다시 쓴다.
+ * 임시 worktree(`three-js-bucket-env-…`)는 다음 실행이 설치와 빌드를 건너뛰도록 남긴다. 오래 안 쓴 것은 `startIsolatedWeb` 이 지운다.
  */
 async function buildIsolated(opts: { ref?: string; env: ExtraEnv; stretch: boolean }): Promise<IsolatedBuild> {
   const sha = (await run("git", ["rev-parse", "--verify", `${opts.ref ?? "HEAD"}^{commit}`], REPO_ROOT, 60_000)).trim();
@@ -206,40 +216,48 @@ async function buildIsolated(opts: { ref?: string; env: ExtraEnv; stretch: boole
   const hash = createHash("sha1").update(`${sha}\n${envText}\n`).update(patch);
   for (const file of untracked) hash.update(`\n${file}\n`).update(readFileSync(join(REPO_ROOT, file)));
   const stamp = hash.digest("hex");
-  const root = join(tmpdir(), `three-js-bucket-env-${place}`);
+  const root = join(tmpdir(), `${ISOLATED_PREFIX}${place}`);
+  const release = markInUse(root);
   const env: ExtraEnv = opts.stretch ? { ...opts.env, CF_TEXT_STRETCH: "1.5" } : opts.env;
-  await withTreeLock(root, async () => {
-    const treeStampPath = `${root}.tree-stamp`;
-    const stampPath = join(root, "apps", "web", opts.stretch ? ".next-stretch" : ".next", STAMP_FILE);
-    const sameTree = existsSync(treeStampPath) && readFileSync(treeStampPath, "utf8") === stamp && existsSync(join(root, "package.json"));
-    if (sameTree && existsSync(stampPath) && readFileSync(stampPath, "utf8") === stamp) return;
-    if (!sameTree) {
-      // 옮기다 끊기면 반쯤 바뀐 트리가 남는다. 다음 실행이 그것을 다 된 트리로 읽지 않게 표지를 먼저 지운다.
-      rmSync(treeStampPath, { force: true });
-      if (existsSync(join(root, "package.json"))) {
-        await run("git", ["checkout", "--detach", "--force", sha], root, 300_000);
-        await run("git", ["clean", "-fd", "--", "apps", "packages"], root, 120_000);
-      } else {
-        await run("git", ["worktree", "prune"], REPO_ROOT, 60_000).catch(() => "");
-        await run("git", ["worktree", "add", "--detach", "--force", root, sha], REPO_ROOT, 300_000);
+  try {
+    await withTreeLock(root, async () => {
+      const treeStampPath = `${root}.tree-stamp`;
+      const stampPath = join(root, "apps", "web", opts.stretch ? ".next-stretch" : ".next", STAMP_FILE);
+      const sameTree = existsSync(treeStampPath) && readFileSync(treeStampPath, "utf8") === stamp && existsSync(join(root, "package.json"));
+      if (sameTree && existsSync(stampPath) && readFileSync(stampPath, "utf8") === stamp) return;
+      if (!sameTree) {
+        // 옮기다 끊기면 반쯤 바뀐 트리가 남는다. 다음 실행이 그것을 다 된 트리로 읽지 않게 표지를 먼저 지운다.
+        rmSync(treeStampPath, { force: true });
+        if (existsSync(join(root, "package.json"))) {
+          await run("git", ["checkout", "--detach", "--force", sha], root, 300_000);
+          await run("git", ["clean", "-fd", "--", "apps", "packages"], root, 120_000);
+        } else {
+          await run("git", ["worktree", "prune"], REPO_ROOT, 60_000).catch(() => "");
+          await run("git", ["worktree", "add", "--detach", "--force", root, sha], REPO_ROOT, 300_000);
+        }
+        if (patch.length > 0) {
+          const patchFile = `${root}.patch`;
+          writeFileSync(patchFile, patch);
+          await run("git", ["apply", "--binary", patchFile], root, 120_000);
+          rmSync(patchFile, { force: true });
+        }
+        for (const file of untracked) {
+          mkdirSync(dirname(join(root, file)), { recursive: true });
+          copyFileSync(join(REPO_ROOT, file), join(root, file));
+        }
+        await run("corepack", ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], root, 900_000);
+        writeFileSync(treeStampPath, stamp);
       }
-      if (patch.length > 0) {
-        const patchFile = `${root}.patch`;
-        writeFileSync(patchFile, patch);
-        await run("git", ["apply", "--binary", patchFile], root, 120_000);
-        rmSync(patchFile, { force: true });
-      }
-      for (const file of untracked) {
-        mkdirSync(dirname(join(root, file)), { recursive: true });
-        copyFileSync(join(REPO_ROOT, file), join(root, file));
-      }
-      await run("corepack", ["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], root, 900_000);
-      writeFileSync(treeStampPath, stamp);
-    }
-    await run("corepack", ["pnpm", "--filter", "@crossfate/web", opts.stretch ? "build:stretch" : "build"], root, 1_200_000, opts.env);
-    writeFileSync(stampPath, stamp);
-  });
-  return { root, env };
+      await run("corepack", ["pnpm", "--filter", "@crossfate/web", opts.stretch ? "build:stretch" : "build"], root, 1_200_000, opts.env);
+      writeFileSync(stampPath, stamp);
+    });
+    touchCopy(root);
+    pruneCopies(root, ISOLATED_PREFIX, (other) => treeLockPath(join(tmpdir(), `${ISOLATED_PREFIX}${other}`)), SPARE_ISOLATED);
+  } catch (error) {
+    release();
+    throw error;
+  }
+  return { root, env, release };
 }
 
 /**
@@ -325,11 +343,17 @@ export interface IsolatedWeb {
  * `env` 는 빌드와 기동에 함께 넘긴다. `stretch` 는 문구를 1.5배로 늘린 시험 판이다.
  */
 export async function startIsolatedWeb(opts: { ref?: string; env: ExtraEnv; stretch?: boolean }): Promise<IsolatedWeb> {
-  const { root, env } = await buildIsolated({ ref: opts.ref, env: opts.env, stretch: opts.stretch === true });
-  const webRoot = join(root, "apps", "web");
-  const cwd = linkedWorkDir(webRoot);
-  const server = await startServer(root, { cwd, env });
-  return { baseUrl: server.baseUrl, webRoot, dataDir: join(cwd, ".data"), stop: server.stop };
+  const { root, env, release } = await buildIsolated({ ref: opts.ref, env: opts.env, stretch: opts.stretch === true });
+  try {
+    const webRoot = join(root, "apps", "web");
+    const cwd = linkedWorkDir(webRoot);
+    const server = await startServer(root, { cwd, env });
+    const stop = () => server.stop().finally(release);
+    return { baseUrl: server.baseUrl, webRoot, dataDir: join(cwd, ".data"), stop };
+  } catch (error) {
+    release();
+    throw error;
+  }
 }
 
 /** Playwright Chromium 을 띄운다. `webgl` 기본은 참이다. */
