@@ -560,8 +560,8 @@ describe("실제 문구 풀", () => {
       (s) => s.source === "apps/web/components/omikuji/copy.ts",
     );
     const keys = sentences.map((s) => s.key);
-    // 글 6칸과 제목·설명 함수에 일곱 단계 이름을 준 14줄이다.
-    expect(keys.filter((key) => key.startsWith("OMIKUJI_SHARED_COPY_KO."))).toHaveLength(20);
+    // 글 6칸과 제목·설명 함수에 일곱 단계 이름을 준 14줄, 열 등급 설명 10줄이다.
+    expect(keys.filter((key) => key.startsWith("OMIKUJI_SHARED_COPY_KO."))).toHaveLength(30);
     expect(keys).toContain("OMIKUJI_DRAW_COPY_KO.soundToggle");
     expect(sentences.filter((s) => findFormalEndings(s.text).length > 0)).toEqual([]);
   });

@@ -2,16 +2,18 @@ import { ImageResponse } from "next/og";
 
 import { crossRead, typeKeyOf } from "@crossfate/axes";
 import { computeAll } from "@crossfate/engines";
-import { buildProfile, luckyItems } from "@crossfate/narrate";
+import { birthCellView, buildProfile, luckyItems } from "@crossfate/narrate";
 
 import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
 import { pageLocale } from "@/i18n/server";
+import { OG_SEAM, OgBrandCard, OgFooter, OgPatch, OgSheet } from "@/components/og/kr-og";
 import { OgTypeArt } from "@/components/og/og-type-art";
-import { PASTEL_TOKENS, pastelFade } from "@/lib/design/pastel-tokens";
 import { OG_TYPE_ART } from "@/lib/design/type-art";
 import { typeArtDataUri } from "@/lib/design/type-art-server";
+import { KR_COLORS } from "@/lib/newyear/kr-tokens";
 import { getReading } from "@/lib/store";
+import { newyearOgFonts } from "@/server/newyear/og-fonts";
 import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 
 export const size = { width: 1200, height: 630 };
@@ -25,10 +27,8 @@ export const alt = getMessages("ko").ui.og.resultAlt;
  * 카카오톡이나 메시지에 링크를 붙였을 때 썸네일이 없으면 클릭률이 무너진다.
  * 링크가 아니라 결과가 보여야 한다.
  *
- * 색은 파스텔 토큰(`PASTEL_TOKENS`)에서만 가져온다(ADR-0029 2.10). 오른쪽에는 그 유형의
- * 예전 일러스트 jpg 를 라일락 띠를 두른 원에 둔다(ADR-0051 2.3). 그림을 못 가져오면 문양으로 물러서는데, Satori 는 SVG 요소를
- * 제한적으로만 다뤄서 화면의 문양 컴포넌트를 그대로 쓰지 않고 막대와 원을 배치해
- * 비슷한 인상을 만든다.
+ * 왼쪽 치자 조각에 유형 그림, 오른쪽에 유형 이름과 자기 칸 이름을 잇는다. 자기 칸은 한국어에만 있고 유형 이름보다 작게 쓴다.
+ * 색은 한국 판 토큰(`KR_COLORS`)에서만 가져온다. 그림을 못 가져오면 문양으로 물러선다.
  */
 export default async function OgImage({
   params,
@@ -39,142 +39,54 @@ export default async function OgImage({
   const locale = pageLocale(raw);
   const { ui } = getMessages(locale);
   const t = ui.og;
-  const stored = await getReading(id);
+  const [stored, fonts] = await Promise.all([getReading(id), newyearOgFonts()]);
 
-  if (!stored) {
-    return new ImageResponse(
-      (
-        <div
-          style={{
-            width: "100%",
-            height: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            background: PASTEL_TOKENS.ink,
-            color: PASTEL_TOKENS.gold,
-            fontSize: 48,
-          }}
-        >
-          {ui.meta.brand}
-        </div>
-      ),
-      size,
-    );
-  }
+  if (!stored) return new ImageResponse(<OgBrandCard locale={locale} brand={ui.meta.brand} />, { ...size, fonts });
 
   const readings = computeAll(stored.input, FIXED_READING_REFERENCE_TIME);
   const cross = crossRead(readings);
   const profile = buildProfile(cross, stored.nickname, locale);
   const lucky = luckyItems(readings, locale);
+  const cell = locale === "ko" ? birthCellView(stored.input, locale) : null;
   const { rays, outward } = profile.emblem;
   // 그림을 못 얻어도 응답이 500 이 되지 않게 문양으로 물러선다.
   const artSrc = await typeArtDataUri(typeKeyOf(cross.verdicts)).catch(() => null);
 
-  // 앞말이 붙은 긴 이름("두 얼굴의 겨울 소나무 까치")이 세 줄로 넘어가지 않게 줄인다.
-  const nameSize = profile.typeName.length > 10 ? 60 : 72;
-
   return new ImageResponse(
     (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          padding: "0 80px",
-          background: PASTEL_TOKENS.ink,
-          // 빛은 같은 색의 알파 0 으로 끝낸다. `transparent` 로 끝내면 ink 면이 회색으로 탁해진다.
-          backgroundImage: `radial-gradient(circle at 8% 0%, ${PASTEL_TOKENS.peach} 0%, ${pastelFade(PASTEL_TOKENS.peach)} 55%), radial-gradient(circle at 82% 50%, ${PASTEL_TOKENS.lilac} 0%, ${pastelFade(PASTEL_TOKENS.lilac)} 55%)`,
-          color: PASTEL_TOKENS.text,
-          fontFamily: "sans-serif",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 56 }}>
-          <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-            <div
-              style={{
-                fontSize: 22,
-                letterSpacing: 4,
-                color: PASTEL_TOKENS.gold,
-              }}
-            >
-              {ui.meta.brand}
-            </div>
-
-            <div
-              style={{
-                marginTop: 22,
-                fontSize: nameSize,
-                fontWeight: 700,
-                color: PASTEL_TOKENS.text,
-                lineHeight: 1.1,
-                // 한글은 글자마다 줄을 바꿀 수 있어서 "조 / 개"처럼 낱말이 끊긴다.
-                wordBreak: "keep-all",
-              }}
-            >
-              {profile.typeName}
-            </div>
-
-            <div
-              style={{
-                marginTop: 20,
-                fontSize: 30,
-                color: PASTEL_TOKENS.muted,
-                lineHeight: 1.4,
-              }}
-            >
-              {/* Satori 는 자식이 여럿인 상자에 display 를 요구한다.
-                  글과 값을 섞지 말고 한 문자열로 만들어 넘긴다. */}
-              {fmt(t.dayLine, { day: lucky.dayLabel, keyword: lucky.keyword })}
-            </div>
-
-            <div style={{ display: "flex", gap: 14, marginTop: 34 }}>
-              {[lucky.dayLabel, lucky.planet, fmt(t.luckyColor, { color: lucky.color })].map(
-                (chip) => (
-                  <div
-                    key={chip}
-                    style={{
-                      display: "flex",
-                      padding: "10px 20px",
-                      borderRadius: 999,
-                      border: `1px solid ${PASTEL_TOKENS.line}`,
-                      background: PASTEL_TOKENS.card,
-                      fontSize: 24,
-                      color: PASTEL_TOKENS.muted,
-                    }}
-                  >
-                    {chip}
-                  </div>
-                ),
+      <OgSheet locale={locale}>
+        <div style={{ display: "flex", flex: 1, gap: OG_SEAM }}>
+          <OgPatch tone="kr-chija" style={{ width: 460, alignItems: "center", justifyContent: "center" }}>
+            {artSrc ? <OgTypeArt src={artSrc} {...OG_TYPE_ART.result} /> : <EmblemBars rays={rays} outward={outward} />}
+          </OgPatch>
+          <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: OG_SEAM }}>
+            <OgPatch tone="kr-saemosi" style={{ flex: 1, flexDirection: "column", justifyContent: "center", padding: "0 52px" }}>
+              <div style={{ display: "flex", fontSize: profile.typeName.length > 16 ? 60 : 82, lineHeight: 1.2 }}>
+                {profile.typeName}
+              </div>
+              {cell === null ? null : (
+                <div style={{ display: "flex", marginTop: 22, fontSize: 42, lineHeight: 1.35, color: KR_COLORS["kr-jjok"] }}>
+                  {cell.name}
+                </div>
               )}
+            </OgPatch>
+            <div style={{ display: "flex", height: 150, gap: OG_SEAM }}>
+              <OgPatch tone="kr-yeonjjok" style={{ flex: 1, alignItems: "center", padding: "0 44px", fontSize: 30, lineHeight: 1.35 }}>
+                {/* Satori 는 자식이 여럿인 상자에 display 를 요구한다. 글과 값을 섞지 말고 한 문자열로 만들어 넘긴다. */}
+                {fmt(t.dayLine, { day: lucky.dayLabel, keyword: lucky.keyword })}
+              </OgPatch>
+              <OgPatch tone="kr-yeonssuk" style={{ width: 48 }} />
             </div>
           </div>
-
-          {artSrc ? (
-            <OgTypeArt src={artSrc} {...OG_TYPE_ART.result} />
-          ) : (
-            <EmblemBars rays={rays} outward={outward} />
-          )}
         </div>
-
-        <div
-          style={{
-            marginTop: 52,
-            fontSize: 24,
-            color: PASTEL_TOKENS.muted,
-          }}
-        >
-          {t.resultFooter}
-        </div>
-      </div>
+        <OgFooter line={t.resultFooter} brand={ui.meta.brand} />
+      </OgSheet>
     ),
-    size,
+    { ...size, fonts },
   );
 }
 
-/** 그림이 없을 때 쓰는 문양. 갈래를 회전한 막대로 흉내 낸다. 막대는 gold 와 goldSoft 를 번갈아 쓴다. */
+/** 그림이 없을 때 쓰는 문양. 갈래를 회전한 막대로 흉내 낸다. */
 function EmblemBars({ rays, outward }: { rays: number; outward: boolean }) {
   return (
     <div
@@ -197,8 +109,7 @@ function EmblemBars({ rays, outward }: { rays: number; outward: boolean }) {
               position: "absolute",
               width: 4,
               height: outward ? 56 : 44,
-              borderRadius: 4,
-              background: i % 2 === 0 ? PASTEL_TOKENS.gold : PASTEL_TOKENS.goldSoft,
+              background: i % 2 === 0 ? KR_COLORS["kr-ottchil"] : KR_COLORS["kr-hongwha"],
               transform: `rotate(${angle}deg) translateY(-${offset}px)`,
             }}
           />
@@ -210,7 +121,7 @@ function EmblemBars({ rays, outward }: { rays: number; outward: boolean }) {
           width: 128,
           height: 128,
           borderRadius: 999,
-          border: `4px solid ${PASTEL_TOKENS.gold}`,
+          border: `4px solid ${KR_COLORS["kr-ottchil"]}`,
         }}
       />
       <div
@@ -219,7 +130,7 @@ function EmblemBars({ rays, outward }: { rays: number; outward: boolean }) {
           width: 66,
           height: 66,
           borderRadius: 999,
-          background: PASTEL_TOKENS.lilac,
+          background: KR_COLORS["kr-hongwha"],
         }}
       />
     </div>

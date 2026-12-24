@@ -22,6 +22,7 @@ const SOURCES: ReadonlyMap<string, unknown> = new Map<string, unknown>([
 const SAMPLE_ARGS: ReadonlyMap<string, readonly unknown[]> = new Map<string, readonly unknown[]>([
   ["OMIKUJI_SHARED_COPY_KO.pageTitle", ["대길"]],
   ["OMIKUJI_SHARED_COPY_KO.description", ["대길"]],
+  ["OMIKUJI_SHARED_COPY_KO.slipDescription", ["대길"]],
   ["formatPastRoundLine", ["2026-12-21", 1]],
   ["formatPastSlipLine", ["2026-12-19"]],
 ]);

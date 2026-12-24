@@ -32,17 +32,12 @@ import {
 } from "./copy";
 import { gradeFigureAlt } from "./grade-figure";
 import { GradeFigure } from "./GradeFigure";
+import { GRADE_SEAL_CLASS } from "./grade-seal";
 import { OmikujiDrawTracker } from "./OmikujiDrawTracker";
 import { OmikujiResultActions } from "./OmikujiResultActions";
 import { OmikujiSajuCta } from "./OmikujiSajuCta";
 import { buildSlipShareImageSpec } from "./share-image";
 import { UX_KEY_MAIN_PATH_GUIDE, uxKeyE20261119I2, uxKeyE20261220Result, uxKeyI3, uxKeyI4 } from "./ux-key";
-
-/** 세로쓰기 낙관이다. 세 글자부터는 다음 줄로 꺾여 같은 네모 안에 든다. */
-const GRADE_SEAL_CLASS =
-  "mt-3 flex size-18 items-center justify-center rounded-[2px] border-2 border-(--kr-hongwha) text-(--kr-hongwha) " +
-  "break-all [writing-mode:vertical-rl] font-[family-name:var(--kr-font-seal)] text-[28px] leading-none font-bold " +
-  "min-[1100px]:size-24 min-[1100px]:text-[38px] dark:border-(--kr-jagae-pink) dark:text-(--kr-jagae-pink)";
 
 /** 다시 뽑기에 보일 남은 횟수다. 1·2 밖의 값(다 쓴 0 포함)이면 null 이라 버튼을 그리지 않는다. */
 function redrawCount(remainingToday: number): 1 | 2 | null {

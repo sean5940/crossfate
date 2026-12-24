@@ -57,6 +57,7 @@ import resultTiming from "../../i18n/result-timing.json";
 import sale from "../../i18n/sale.json";
 import { splitFortuneSentences } from "../../server/result-view/fortune-summary";
 import { listKoreanResultSentences } from "../../server/results/korean-sentences";
+import { OMIKUJI_SLIP_GRADE_LABELS } from "@/content/omikuji/slips.ko";
 import { RECEIPT_DELIVERY_METHOD_KO, RECEIPT_WITHDRAWAL_KO } from "../receipt";
 
 export interface ScreenSentence {
@@ -223,6 +224,7 @@ function collectOmikuji(out: ScreenSentence[]): void {
   collect(out, OMIKUJI_COPY_SOURCE, "OMIKUJI_SLIP_RESULT_COPY_KO", "", OMIKUJI_SLIP_RESULT_COPY_KO);
   collect(out, OMIKUJI_COPY_SOURCE, "OMIKUJI_SHARED_COPY_KO", "", OMIKUJI_SHARED_COPY_KO, {
     pageTitle: OMIKUJI_GRADE_NAME_SAMPLES.map((name) => [name]),
+    slipDescription: Object.values(OMIKUJI_SLIP_GRADE_LABELS).map((label) => [label.ko]),
     description: OMIKUJI_GRADE_NAME_SAMPLES.map((name) => [name]),
   });
   for (const [grade, verses] of Object.entries(OMIKUJI_VERSES_KO)) {

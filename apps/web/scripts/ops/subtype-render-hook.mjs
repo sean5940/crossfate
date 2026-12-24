@@ -2,6 +2,7 @@
 // 시험(vitest)은 이 일을 `vi.mock` 으로 하지만 평 node 에는 그런 길이 없어서 같은 대역을 모듈 해석 단계에서 끼운다.
 //   - `.tsx` 는 node 가 JSX 를 못 읽어 typescript 로 풀어서 넘긴다.
 //   - `server-only`·`next/*`·`@opennextjs/cloudflare` 와 저장소·구매·열기 상태·서버 액션 모듈은 대역 모듈로 바꾼다.
+//   - `.ttf` 는 빈 글을 내는 모듈로 바꾼다.
 //   - 무료 열기 판정(`server/paid-sale/free-open.ts`)은 끈 값으로 바꾼다. 회귀 시험이 끈 갈래를 보므로(`vi.mock`) 기준도 같은 갈래에서 뽑는다.
 // 저장소 대역이 돌려줄 값은 부르는 스크립트가 `globalThis.__subtypeRenderStubs` 에 넣는다. 대역 모듈의 글은 메인 스레드에서 돈다.
 import { readFileSync } from "node:fs";
@@ -168,6 +169,10 @@ export async function load(url, context, next) {
     const file = appFileOfStub.get(name);
     if (file === undefined) throw new Error(`알 수 없는 대역 모듈: ${name}`);
     return { format: "module", source: appFileStubSource(name, file), shortCircuit: true };
+  }
+  // 글꼴은 번들러만 바이트로 바꾼다. 빈 글을 주면 `og-fonts` 가 저장소 파일을 읽는다.
+  if (url.startsWith("file:") && url.endsWith(".ttf")) {
+    return { format: "module", source: `export default "";`, shortCircuit: true };
   }
   if (url.startsWith("file:") && url.endsWith(".css")) {
     return { format: "module", source: "export default {};", shortCircuit: true };

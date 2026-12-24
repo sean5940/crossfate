@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 /**
- * 먹선 그림이 어두운 판에서도 보이는지, 저장 상태 문단이 비었을 때 자리를 차지하지 않는지 본다.
+ * 먹선 그림이 어두운 판에서도 보이는지, 열 등급 공유 화면이 등급 그림을 쓰는지, 저장 상태 문단이 비었을 때 자리를 차지하지 않는지 본다.
  * 서버가 준 그림은 짙은 먹색으로 고정돼 있어 어두운 조각 위에 그대로 놓으면 선이 묻힌다.
  */
 
@@ -43,9 +43,10 @@ const OLD_VIEW = {
 } as unknown as OmikujiSharedView;
 
 describe("먹선 그림의 바탕", () => {
-  it("열 등급 공유 화면의 그림은 어두운 판에서 밝은 바탕을 깐다", () => {
+  it("열 등급 공유 화면은 먹선 그림 대신 등급 그림을 쓴다", () => {
     const { container } = render(<OmikujiSlipShared view={SLIP_VIEW} copy={OMIKUJI_SHARED_COPY_KO} drawHref="/santong" />);
-    expect(container.querySelector("img")?.classList.contains(LIGHT_GROUND)).toBe(true);
+    const sources = [...container.querySelectorAll("img")].map((img) => img.getAttribute("src"));
+    expect(sources).toEqual(["/omikuji/grade/daikichi.svg"]);
   });
 
   it("옛 일곱 단계 공유 화면도 밝은 바탕을 깔고 그 위의 낙관은 홍화 색을 지킨다", () => {
