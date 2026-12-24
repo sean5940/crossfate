@@ -4,6 +4,7 @@ import type { BirthInput } from "@crossfate/engines";
 import { LOCALES, TIMING_SENTENCES } from "@crossfate/narrate";
 import { describe, expect, it } from "vitest";
 
+import { isAppLocale } from "@/i18n/config";
 import { timingReadingOf } from "../timing-reading";
 
 const WITH_GENDER: BirthInput = { date: "1990-05-15", time: "14:30", gender: "male" };
@@ -29,11 +30,13 @@ describe("시기 문장 읽기", () => {
     expect(timingReadingOf(WITH_GENDER, "en").text).toBe(TIMING_SENTENCES.en[band]);
   });
 
-  it("한국어도 영어도 아닌 로캘로 읽으면 한국어 문장을 낸다", () => {
-    const korean = timingReadingOf(WITH_GENDER, "ko").text;
+  it("한국어도 영어도 아닌 로캘은 번역 문장을 내고 번역이 없으면 영어 문장을 낸다", () => {
+    const [korean, english] = (["ko", "en"] as const).map((l) => timingReadingOf(WITH_GENDER, l).text);
 
     for (const locale of LOCALES.filter((l) => l !== "ko" && l !== "en")) {
-      expect(timingReadingOf(WITH_GENDER, locale).text, locale).toBe(korean);
+      const { text } = timingReadingOf(WITH_GENDER, locale);
+      expect(text, locale).not.toBe(korean);
+      expect(text === english, locale).toBe(!isAppLocale(locale));
     }
   });
 });

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import type { AppLocale } from "@/i18n/config";
+import type { CopyLocale } from "@/i18n/config";
 import { legalEditionHref } from "@/i18n/legal/editions";
 import type { LegalChangeSummary as ChangeSummary } from "@/lib/legal";
 
@@ -13,7 +13,7 @@ export function LegalChangeSummary({
   slug,
   summary,
 }: {
-  locale: AppLocale;
+  locale: CopyLocale;
   slug: string;
   summary: ChangeSummary;
 }) {

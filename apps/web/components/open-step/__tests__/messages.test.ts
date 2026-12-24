@@ -17,10 +17,10 @@ describe("열어보기 영어 문구", () => {
     }
   });
 
-  // 위 시험의 짝이다. 로캘 코드로 고르는 쪽이 en 은 영어 사전, 사전에 없는 코드는 한국어로 가야 한다.
-  it("로캘 en 은 영어 문구를 돌려주고 사전에 없는 xx 는 한국어 문구를 돌려준다", () => {
+  // 위 시험의 짝이다. 로캘 코드로 고르는 쪽이 en 은 영어 사전, 사전에 없는 코드도 영어로 가야 한다.
+  it("로캘 en 은 영어 문구를 돌려주고 사전에 없는 xx 도 영어 문구를 돌려준다", () => {
     expect(getOpenStepMessages("en")).toBe(OPEN_STEP_MESSAGES_EN);
-    expect(getOpenStepMessages("xx")).toBe(OPEN_STEP_MESSAGES_KO);
+    expect(getOpenStepMessages("xx")).toBe(OPEN_STEP_MESSAGES_EN);
   });
 
   // en 이 꺼진 빌드에서도 단위 시험이 환경 값에 기대지 않도록 en 은 스위치를 보지 않는다.
@@ -34,9 +34,9 @@ describe("열어보기 영어 문구", () => {
 });
 
 describe("궁합 유료 항목 이름표", () => {
-  // 켜지 않은 로캘 코드가 와도 빈 이름표를 내면 안 된다. 한국어 이름표로 돌아서는지 본다.
-  it("켜지 않은 로캘 코드에는 한국어 이름표를 돌려준다", () => {
-    expect(getMatchPaidItemsLabels("xx")).toEqual(getMatchPaidItemsLabels("ko"));
+  // 켜지 않은 로캘 코드가 와도 빈 이름표를 내면 안 된다. 영어 이름표로 돌아서는지 본다.
+  it("켜지 않은 로캘 코드에는 영어 이름표를 돌려준다", () => {
+    expect(getMatchPaidItemsLabels("xx")).toEqual(getMatchPaidItemsLabels("en"));
   });
 
   // 열기 전 응답에 나오면 안 되는 문장 목록을 이 이름표로 만든다. 빈 칸이 하나라도 있으면 새는 문장을 못 잡고도 검사가 통과한다.

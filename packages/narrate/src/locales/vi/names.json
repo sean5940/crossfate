@@ -14,14 +14,14 @@
   },
   "axes": {
     "A1": {
-      "label": "Hướng năng lượng",
-      "negative": "Tích bên trong",
-      "positive": "Tỏa ra ngoài"
+      "label": "Cách nạp lại sức",
+      "negative": "Nạp sức khi ở một mình",
+      "positive": "Nạp sức khi gặp mọi người"
     },
     "A2": {
       "label": "Thời điểm hành động",
       "negative": "Quan sát rồi làm",
-      "positive": "Ra tay trước"
+      "positive": "Hành động trước"
     },
     "A3": {
       "label": "Thái độ với thay đổi",
@@ -34,14 +34,14 @@
       "positive": "Nói thẳng"
     },
     "B1": {
-      "label": "Nguồn thu",
+      "label": "Cách kiếm tiền",
       "negative": "Thu nhập cố định",
       "positive": "Thu nhập biến động"
     },
     "B2": {
-      "label": "Cách giữ tiền",
-      "negative": "Sức gom giữ",
-      "positive": "Sức xoay vòng"
+      "label": "Cách làm tiền tăng lên",
+      "negative": "Gom giữ",
+      "positive": "Xoay vòng"
     },
     "B3": {
       "label": "Chấp nhận rủi ro",
@@ -49,9 +49,9 @@
       "positive": "Mạo hiểm"
     },
     "B4": {
-      "label": "Thời điểm tài lộc",
-      "negative": "Đến sớm",
-      "positive": "Đến muộn"
+      "label": "Thời điểm tiền về",
+      "negative": "Nửa đầu cuộc đời",
+      "positive": "Nửa sau cuộc đời"
     },
     "C1": {
       "label": "Tốc độ rung động",
@@ -64,14 +64,14 @@
       "positive": "Đối mặt"
     },
     "C3": {
-      "label": "Kiểu gắn bó",
+      "label": "Chuyện yêu dài hay ngắn",
       "negative": "Lâu dài, ổn định",
       "positive": "Mãnh liệt, ngắn ngủi"
     },
     "C4": {
       "label": "Khoảng cách cần có",
       "negative": "Gần gũi",
-      "positive": "Độc lập"
+      "positive": "Thời gian riêng"
     },
     "D1": {
       "label": "Kiểu làm việc",
@@ -89,7 +89,7 @@
       "positive": "Danh tiếng"
     },
     "D4": {
-      "label": "Sức chịu áp lực",
+      "label": "Môi trường làm tốt nhất",
       "negative": "Mạnh khi thong thả",
       "positive": "Mạnh khi bị dồn ép"
     },
@@ -99,14 +99,14 @@
       "positive": "Thành muộn"
     },
     "E2": {
-      "label": "Giai đoạn hiện tại",
-      "negative": "Chững lại",
-      "positive": "Đi lên"
+      "label": "Thời điểm nở",
+      "negative": "Nở muộn",
+      "positive": "Nở sớm"
     },
     "E3": {
-      "label": "Nhịp mở rộng",
-      "negative": "Lúc vun vén bên trong",
-      "positive": "Lúc vươn ra bên ngoài"
+      "label": "Kiểu nở",
+      "negative": "Giữ những gì gây dựng từ sớm",
+      "positive": "Rộng dần theo năm tháng"
     }
   },
   "matchPoles": {
@@ -122,7 +122,7 @@
       "color": "đỏ",
       "avoidColor": "xanh dương",
       "direction": "Đông Bắc",
-      "keyword": "khí chất"
+      "keyword": "sự hiện diện"
     },
     "mon": {
       "name": "Thứ Hai",
@@ -218,51 +218,51 @@
   "thaiZodiac": [
     {
       "name": "Năm Chuột",
-      "copy": "năm giỏi gom góp"
+      "copy": "Bạn giỏi gom góp, từ cái nhỏ nhất cũng không bỏ qua."
     },
     {
       "name": "Năm Trâu",
-      "copy": "năm làm nên chuyện nhờ bền bỉ"
+      "copy": "Đã bắt tay vào việc gì là bạn không buông cho đến khi xong."
     },
     {
       "name": "Năm Hổ",
-      "copy": "năm cứ thế lấy khí thế mà tiến"
+      "copy": "Đã quyết là bạn cứ thế xông tới."
     },
     {
       "name": "Năm Thỏ",
-      "copy": "năm khéo kết nối mọi người với nhau"
+      "copy": "Giữa những người còn ngại nhau, bạn là người khéo nối họ lại."
     },
     {
       "name": "Năm Rồng",
-      "copy": "năm làm mọi việc lớn thêm"
+      "copy": "Đã bắt đầu việc gì là bạn làm cho nó lớn lên."
     },
     {
       "name": "Năm Rắn",
-      "copy": "năm tinh ý và nhạy bén"
+      "copy": "Không ai nói ra bạn vẫn nhận ra không khí trước tiên."
     },
     {
       "name": "Năm Ngựa",
-      "copy": "năm không chịu ngồi yên"
+      "copy": "Ngồi yên một chỗ là bạn thấy bứt rứt."
     },
     {
       "name": "Năm Dê",
-      "copy": "năm giàu tình cảm và bao dung lâu dài"
+      "copy": "Bạn giàu tình cảm, đã quen ai là giữ trong lòng rất lâu."
     },
     {
       "name": "Năm Khỉ",
-      "copy": "năm khéo xoay xở"
+      "copy": "Việc có tắc bạn cũng khéo tìm ra đường vòng."
     },
     {
       "name": "Năm Gà",
-      "copy": "năm lấy siêng năng làm vũ khí"
+      "copy": "Bạn chăm chỉ, lúc nào cũng bắt đầu sớm hơn người khác một tiếng."
     },
     {
       "name": "Năm Chó",
-      "copy": "năm được nhớ đến nhờ nghĩa khí"
+      "copy": "Bạn sống nghĩa tình, đã hứa là giữ đến cùng."
     },
     {
       "name": "Năm Lợn",
-      "copy": "năm phúc đến muộn mà đến nhiều"
+      "copy": "Bạn xuất phát muộn nhưng về sau lại là người cười tươi nhất."
     }
   ],
   "stages": {
@@ -394,7 +394,7 @@
     },
     "22": {
       "name": "Người kiến tạo",
-      "keyword": "người dựng nên điều lớn lao thật sự"
+      "keyword": "người biến điều lớn lao thành hiện thực"
     },
     "33": {
       "name": "Người cho đi",

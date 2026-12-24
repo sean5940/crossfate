@@ -4,7 +4,7 @@
  * 요청 발급·상태 조회·확인 대기와 열림 표시(`rememberFreshGrant`·`takeFreshGrant`)를 둔다.
  */
 
-import type { AppLocale } from "@/i18n/config";
+import type { CopyLocale } from "@/i18n/config";
 import type { AdRequestStatus } from "@/server/ad-unlock/store";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
@@ -39,7 +39,7 @@ async function readJsonObject(response: Response): Promise<Record<string, unknow
 }
 
 export async function postAdRequest(
-  input: { product: PremiumProduct; subjectId: string; locale: AppLocale },
+  input: { product: PremiumProduct; subjectId: string; locale: CopyLocale },
   fetchImpl?: typeof fetch,
 ): Promise<PostAdRequestResult> {
   let response: Response;

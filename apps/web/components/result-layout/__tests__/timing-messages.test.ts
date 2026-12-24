@@ -10,6 +10,7 @@ import {
   getTimingMessages,
   luckDeepEntryLabel,
   luckDeepEntryPriceLabel,
+  TIMING_MESSAGES_EN,
   TIMING_MESSAGES_KO,
 } from "@/components/result-layout/timing-messages";
 import {
@@ -44,12 +45,12 @@ describe("진입 문구 틀 채우기", () => {
     expect(luckDeepEntryLabel("en", "2,900원")).toBe("See your life flow in 10-year steps");
   });
 
-  it("사전에 없는 로캘 ja 이면 한국어 틀이 나온다", () => {
-    expect(getTimingMessages("ja")).toBe(TIMING_MESSAGES_KO);
+  it("번역이 없는 로캘 id 이면 영어 틀이 나온다", () => {
+    expect(getTimingMessages("ja")).toBe(TIMING_MESSAGES_EN);
   });
 
-  it("로캘 자리에 Object.prototype 키 toString 이 오면 사전이 새지 않고 한국어 틀이 나온다", () => {
-    expect(getTimingMessages("toString" as never)).toBe(TIMING_MESSAGES_KO);
+  it("로캘 자리에 Object.prototype 키 toString 이 오면 사전이 새지 않고 영어 틀이 나온다", () => {
+    expect(getTimingMessages("toString" as never)).toBe(TIMING_MESSAGES_EN);
   });
 });
 

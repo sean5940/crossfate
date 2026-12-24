@@ -1,9 +1,10 @@
 /**
- * 동의 배너와 쿠키 설정 단추 문구. 영어 판만 `locale === "en"` 이고 나머지 언어는 한국어 문구를 쓴다.
+ * 동의 배너와 쿠키 설정 단추 문구. 번역이 없는 언어는 영어 문구를 쓴다.
  */
 import type { AppLocale } from "@/i18n/config";
 import { PRIVACY_SLUG } from "@/i18n/legal/editions";
-import { publicPath } from "@/i18n/public-path";
+import { localeClientCopy } from "@/i18n/locale-client";
+import { legalPath } from "@/i18n/public-path";
 
 export interface ConsentMessages {
   regionLabel: string;
@@ -33,9 +34,10 @@ export const CONSENT_MESSAGES_EN: ConsentMessages = {
 };
 
 export function getConsentMessages(locale: AppLocale): ConsentMessages {
-  return locale === "en" ? CONSENT_MESSAGES_EN : CONSENT_MESSAGES_KO;
+  if (locale === "ko") return CONSENT_MESSAGES_KO;
+  return localeClientCopy(locale)?.consent ?? CONSENT_MESSAGES_EN;
 }
 
 export function privacyGa4Href(locale: AppLocale): string {
-  return `${publicPath(locale, `/legal/${PRIVACY_SLUG}`)}#google-analytics`;
+  return `${legalPath(locale, PRIVACY_SLUG)}#google-analytics`;
 }

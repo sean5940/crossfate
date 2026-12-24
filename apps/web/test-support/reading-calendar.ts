@@ -22,7 +22,7 @@ import {
 } from "@crossfate/engines";
 import { solarToLunar } from "@crossfate/engines/date-tools";
 
-import type { AppLocale } from "../i18n/config";
+import type { AppLocale, CopyLocale } from "../i18n/config";
 import { parseBirthFields } from "../lib/parse";
 import type { ReadingRegenImpact } from "../scripts/regenerate-reading-data";
 import type { ReferenceSet } from "./reading-accuracy";
@@ -144,7 +144,7 @@ export interface CalendarBaseDump {
   }[];
   thaiDays: Readonly<Record<ThaiDayKey, { direction: string; avoidColor: string }>>;
   lunarMonths: readonly LunarMonthStart[];
-  inputFields: Readonly<Record<AppLocale, readonly { name: string; label: string }[]>>;
+  inputFields: Readonly<Record<CopyLocale, readonly { name: string; label: string }[]>>;
   typePagePaths: readonly string[];
 }
 

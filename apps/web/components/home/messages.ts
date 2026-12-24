@@ -2,6 +2,7 @@
  * 첫 화면 주인공 조각과 진입 조각 셋의 문구다.
  */
 import type { AppLocale } from "@/i18n/config";
+import { LOCALE_SCREENS } from "@/i18n/locale-screens";
 import { screenMessages } from "@/lib/i18n/stretch";
 
 export type HomeCardId = "personal" | "group" | "match";
@@ -35,6 +36,10 @@ export const HOME_MESSAGES_EN: HomeMessages = {
 const MESSAGES: Readonly<Record<AppLocale, HomeMessages>> = screenMessages({
   ko: HOME_MESSAGES_KO,
   en: HOME_MESSAGES_EN,
+  ja: LOCALE_SCREENS.ja.home,
+  "zh-hant": LOCALE_SCREENS["zh-hant"].home,
+  th: LOCALE_SCREENS.th.home,
+  vi: LOCALE_SCREENS.vi.home,
 });
 
 export function getHomeMessages(locale: AppLocale): HomeMessages {

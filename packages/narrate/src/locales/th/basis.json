@@ -15,7 +15,7 @@
   "thaiTwoHouses": "{p1}เป็น{h1}, {p2}เป็น{h2}",
   "westernPart": "{body} {sign} ({attr})",
   "westernAsc": "ลัคนา {sign}",
-  "westernNoAsc": "ไม่มีลัคนา · ดวงอาทิตย์ {sign}",
+  "westernNoAsc": "ไม่รู้เวลาเกิดจึงไม่มีลัคนา · ใช้ดวงอาทิตย์ {sign} แทน",
   "numBlend": "เลขชีวิต {life} {name}, เลขพรสวรรค์ {gift}",
   "numLife": "เลขชีวิต {life}",
   "numLifeMaster": "เลขชีวิต {life} (เลขมาสเตอร์)",

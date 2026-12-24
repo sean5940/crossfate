@@ -37,8 +37,28 @@ export function isEnabledLocale(value: string, env?: Readonly<Record<string, str
   return (enabledLocales(env) as readonly string[]).includes(value);
 }
 
-// 시그니처는 ADR-0014 6절 그대로다.
-export type AppLocale = "ko" | "en";
+/** 화면이 있는 언어다. `OPERATOR_LOCALES`(i18n/locale-route.ts)와 같은 여섯이다. */
+export type AppLocale = "ko" | "en" | "ja" | "zh-hant" | "th" | "vi";
+
+export function isAppLocale(locale: string): locale is AppLocale {
+  return copyLocaleOf(locale) === locale || ["ja", "zh-hant", "th", "vi"].includes(locale);
+}
+
+/** 화면이 없는 언어는 영어로 접는다. 그런 언어는 열지 않아 실제로는 닿지 않는다. */
+export function appLocaleOf(locale: string): AppLocale {
+  return isAppLocale(locale) ? locale : "en";
+}
+
+/** 결제·약관·검색 해설처럼 글이 한국어와 영어로만 있는 자리의 언어다. */
+export type CopyLocale = "ko" | "en";
+
+/** 한국어·영어 사전과 따로 둔 번역 파일을 쓰는 언어다(i18n/locale-screens.ts). */
+export type TranslatedLocale = Exclude<AppLocale, CopyLocale>;
+
+/** 번역이 없는 글을 어느 언어로 보일지 정한다. 한국어 화면이 아니면 영어다. 외국인에게 한국어를 보이지 않는다. */
+export function copyLocaleOf(locale: string): CopyLocale {
+  return locale === DEFAULT_LOCALE ? "ko" : "en";
+}
 
 /** 스위치 환경값. 넘기지 않으면 process.env 를 본다. */
 export type SwitchEnv = Readonly<Record<string, string | undefined>>;
@@ -84,10 +104,10 @@ export function assertGlobalLaunchConfig(env?: SwitchEnv): void {
 }
 
 /**
- * 이 에픽이 다루는 두 언어가 켜졌는지 본다. ko 는 늘 켜져 있다.
+ * 결제·광고·열어보기처럼 한국어와 영어로만 여는 자리에서 그 언어가 켜졌는지 본다. ko 는 늘 켜져 있다.
  * en 은 ENABLED_LOCALES 에 들어 있을 때만 켜진 것으로 본다(ADR-0014 2절).
  */
-export function isLocaleEnabled(locale: string, env?: SwitchEnv): locale is AppLocale {
+export function isLocaleEnabled(locale: string, env?: SwitchEnv): locale is CopyLocale {
   if (locale !== DEFAULT_LOCALE && locale !== "en") return false;
   return isEnabledLocale(locale, env);
 }

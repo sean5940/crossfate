@@ -11,6 +11,7 @@ import type { Locale, Product } from "@crossfate/narrate";
 import { getOpenStepContractMessages } from "../components/open-step/checkout-messages";
 import { CHECKOUT_LEGAL_MESSAGES_HAEYO_KO } from "../components/open-step/legal-editions";
 import type { Purchase } from "./db";
+import { copyLocaleOf } from "../i18n/config";
 import { getMessages } from "../i18n/messages";
 import { formatPrice } from "../server/global-launch/sale-offer";
 import { BUSINESS, BUSINESS_EN, CONTACT_EMAIL } from "./legal";
@@ -33,19 +34,18 @@ export const RECEIPT_DELIVERY_METHOD_KO =
   "결제가 확인되면 리포트 화면에 목차와 열어보기 버튼이 보이고, 열어보기를 눌러야 리포트 본문이 열려요. 열어보기를 누르는 때 리포트 제공이 시작돼요.";
 
 /**
- * 계약 내용 줄에 적을 사업자. 영어 화면은 영어 약관과 같은 영문 표기(`BUSINESS_EN`)를 쓰고
- * 그 밖의 언어는 한국어 표기를 쓴다.
+ * 계약 내용 줄에 적을 사업자. 한국어 밖 화면은 영어 약관과 같은 영문 표기(`BUSINESS_EN`)를 쓴다.
  */
 export function receiptBusiness(locale: Locale): { company: string } {
-  return locale === "en" ? BUSINESS_EN : BUSINESS;
+  return locale === "ko" ? BUSINESS : BUSINESS_EN;
 }
 
 /**
  * 구매 기록의 통화로 금액을 찍는다. 판매 제안 가격 줄(`formatPriceLine`)과 같은 표기다.
- * USD 는 "US$1.99" 다. KRW 는 영어 화면이면 "₩1,000" 이고 그 밖의 언어는 지금까지처럼 "1,000원" 이다.
+ * USD 는 "US$1.99" 다. KRW 는 한국어 화면이면 "1,000원" 이고 그 밖의 언어는 "₩1,000" 이다.
  */
 function formatPaidAmount(purchase: Purchase, amount: number, locale: Locale): string {
-  return formatPrice(purchase.currency ?? "KRW", amount, locale === "en" ? "en" : "ko");
+  return formatPrice(purchase.currency ?? "KRW", amount, copyLocaleOf(locale));
 }
 
 /** UTC 기준 ISO 시각을 한국 시각 "YYYY-MM-DD HH:mm" 으로 바꾼다. 읽을 수 없으면 null. */

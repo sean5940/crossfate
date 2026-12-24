@@ -295,7 +295,7 @@ function editionKey(locale: Locale, visitorCountry?: string | null): string | nu
 
 /** 판의 날짜를 그 판 언어의 표기로 찍는다. 영어 판만 영어 꼴이다. */
 export function legalDateText(locale: Locale, date: string): string {
-  return locale === "en" ? englishDate(date) : koreanDate(date);
+  return locale === "ko" ? koreanDate(date) : englishDate(date);
 }
 
 /**

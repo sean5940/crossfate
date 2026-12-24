@@ -41,7 +41,7 @@ import {
 } from "@crossfate/engines/internal/corrections";
 import { buildLuckReport, isChildChapter, pack, timingSentenceEntries } from "@crossfate/narrate";
 
-import type { AppLocale } from "../i18n/config";
+import type { CopyLocale } from "../i18n/config";
 import type { D1Database } from "../lib/db/d1";
 import { sortKeys } from "../scripts/sorted-json";
 import { kstYear } from "../server/fortune-calendar/kst-period";
@@ -146,7 +146,7 @@ export function isTimingCode(code: string): boolean {
   return /^(timing|neutral|e[123]|domain\.E_)/.test(code);
 }
 
-function sourceLabel(code: string, locale: AppLocale): string {
+function sourceLabel(code: string, locale: CopyLocale): string {
   const [head, side, slot] = code.split(".") as [string, string, string | undefined];
   if (head === "timing") return `TIMING_SENTENCES[${locale}].${side}`;
   if (head === "neutral") return `TIMING_NEUTRAL_SENTENCES[${locale}].${side}`;
@@ -157,13 +157,13 @@ function sourceLabel(code: string, locale: AppLocale): string {
 
 /** 시기 영역 문장 목록. 방향을 분류할 때 코드·글·글이 적힌 자리를 함께 본다. */
 export function timingSentenceCatalog(
-  locale: AppLocale,
+  locale: CopyLocale,
 ): readonly { code: string; text: string; source: string }[] {
   return timingSentenceEntries(locale).map(({ code, text }) => ({ code, text, source: sourceLabel(code, locale) }));
 }
 
 /** 상세 리포트의 문장 코드. 구간 문장은 대운 십신으로, 전환점은 넘어가는 쪽으로 고른다. */
-function luckReportCodes(input: BirthInput, locale: AppLocale, compute: ComputeReadings): string[] {
+function luckReportCodes(input: BirthInput, locale: CopyLocale, compute: ComputeReadings): string[] {
   const readings = compute(input, FIXED_READING_REFERENCE_TIME);
   const report = buildLuckReport(readings, locale);
   if (report === null) return [];
@@ -181,7 +181,7 @@ function luckReportCodes(input: BirthInput, locale: AppLocale, compute: ComputeR
 function codesOf(
   reading: ResultReading,
   input: BirthInput,
-  locale: AppLocale,
+  locale: CopyLocale,
   compute: ComputeReadings = computeAll,
 ): string[] {
   const sentences = [
@@ -202,7 +202,7 @@ export interface ResultSentences {
 /** 운영 결과 읽기(`buildResultReading`)를 그대로 돌아 시기 제목 방향과 문장 코드를 낸다. `cuts` 를 빼면 운영 값으로 가른다. */
 export async function resultSentences(
   input: BirthInput,
-  locale: AppLocale,
+  locale: CopyLocale,
   compute: ComputeReadings = computeAll,
   cuts?: DomainCuts,
 ): Promise<ResultSentences> {
@@ -406,7 +406,7 @@ async function resultIdsOf(kind: "personal" | "group" | "compat", id: string): P
 export async function openSharedResult(
   kind: "personal" | "group" | "compat",
   id: string,
-  locale: AppLocale,
+  locale: CopyLocale,
 ): Promise<{ typeKeys: readonly TypeKey[]; sentenceCodes: readonly string[] }> {
   const { getResultReadingSource } = await import("../server/result-view/result-reading-source");
   const { store } = await import("../lib/db");

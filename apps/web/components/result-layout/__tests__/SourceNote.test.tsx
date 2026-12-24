@@ -7,12 +7,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { SourceNote } from "@/components/result-layout/SourceNote";
-import type { AppLocale } from "@/i18n/config";
+import type { CopyLocale } from "@/i18n/config";
 import type { SourceNoteModel } from "@/server/result-view/source-notes";
 
 const KEY = "ux.epic_20261115_i2.01";
 
-function render(note: SourceNoteModel, locale: AppLocale = "ko"): Element | null {
+function render(note: SourceNoteModel, locale: CopyLocale = "ko"): Element | null {
   const html = renderToStaticMarkup(<SourceNote note={note} locale={locale} />);
   return new DOMParser().parseFromString(html, "text/html").querySelector(`[data-ux-key="${KEY}.source_note"]`);
 }

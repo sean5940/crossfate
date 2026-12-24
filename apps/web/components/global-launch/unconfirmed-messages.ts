@@ -18,7 +18,7 @@ export const UNCONFIRMED_MESSAGES_KO: UnconfirmedMessages = {
   contactLabel: "문의:",
 };
 
-/** en 이면 영어 문구를 내고 그 밖의 언어는 한국어로 물러선다(`getMessages` 와 같은 규칙). */
+/** ko 면 한국어 문구를 내고 그 밖의 언어는 영어로 물러선다. */
 export function getUnconfirmedMessages(locale: AppLocale): UnconfirmedMessages {
-  return locale === "en" ? UNCONFIRMED_MESSAGES_EN : UNCONFIRMED_MESSAGES_KO;
+  return locale === "ko" ? UNCONFIRMED_MESSAGES_KO : UNCONFIRMED_MESSAGES_EN;
 }

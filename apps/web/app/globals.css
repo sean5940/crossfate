@@ -381,3 +381,35 @@ body {
     display: none !important;
   }
 }
+
+/*
+ * 자체 호스팅 글꼴에는 한국어와 라틴 글자만 있다. 네 언어는 글자마다 글꼴이 섞이지 않게 기기 글꼴로 그린다.
+ * 제목은 한국 판의 명조 인상을 잇는 세리프를 앞에 둔다.
+ */
+html:lang(ja) {
+  --kr-font-serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  --kr-font-sans: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+}
+html:lang(zh-Hant) {
+  --kr-font-serif: "Songti TC", "Noto Serif TC", "PMingLiU", serif;
+  --kr-font-sans: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+}
+html:lang(th) {
+  --kr-font-serif: "Noto Serif Thai", "Thonburi", "Leelawadee UI", serif;
+  --kr-font-sans: "Thonburi", "Leelawadee UI", "Noto Sans Thai", sans-serif;
+}
+html:lang(vi) {
+  --kr-font-serif: "Noto Serif", Georgia, "Times New Roman", serif;
+  --kr-font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+/* 낱말 사이를 띄지 않는 언어에서 keep-all 은 줄을 아예 못 끊는다. 일본어 제목은 문절에서 끊는다(모르는 브라우저는 글자 단위). */
+:lang(ja) .break-keep,
+:lang(zh-Hant) .break-keep,
+:lang(th) .break-keep {
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+:lang(ja) :is(h1, h2, h3, button, a, summary) {
+  word-break: auto-phrase;
+}

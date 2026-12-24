@@ -1,11 +1,11 @@
 /**
  * 결과 화면 새 문구가 ko·en 에서 정해진 값인지 본다.
- * 사전에 없는 입력은 한국어로 돌아간다.
+ * 번역이 없는 로캘은 영어로 돌아가고 로캘을 모르면 한국어다.
  */
 
 import { describe, expect, it } from "vitest";
 
-import { getResultLayoutMessages, getResultLayoutMessagesForParam, RESULT_LAYOUT_MESSAGES_KO } from "@/components/result-layout/messages";
+import { getResultLayoutMessages, getResultLayoutMessagesForParam, RESULT_LAYOUT_MESSAGES_EN, RESULT_LAYOUT_MESSAGES_KO } from "@/components/result-layout/messages";
 import resultLayoutDictionary from "@/i18n/result-layout.json";
 
 describe("결과 화면 문구", () => {
@@ -28,12 +28,12 @@ describe("결과 화면 문구", () => {
     });
   });
 
-  it("사전에 없는 로캘 ja 이면 한국어 문구가 나온다", () => {
-    expect(getResultLayoutMessages("ja")).toBe(RESULT_LAYOUT_MESSAGES_KO);
+  it("번역이 없는 로캘 id 이면 영어 문구가 나온다", () => {
+    expect(getResultLayoutMessages("id" as never)).toBe(RESULT_LAYOUT_MESSAGES_EN);
   });
 
-  it("로캘 자리에 Object.prototype 키 toString 이 오면 사전이 새지 않고 한국어 문구가 나온다", () => {
-    expect(getResultLayoutMessagesForParam("toString")).toBe(RESULT_LAYOUT_MESSAGES_KO);
+  it("로캘 자리에 Object.prototype 키 toString 이 오면 사전이 새지 않고 영어 문구가 나온다", () => {
+    expect(getResultLayoutMessagesForParam("toString")).toBe(RESULT_LAYOUT_MESSAGES_EN);
   });
 
   it("useParams 값이 undefined 이거나 배열이면 던지지 않고 한국어 문구가 나온다", () => {

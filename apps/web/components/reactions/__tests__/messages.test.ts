@@ -38,7 +38,7 @@ describe("반응 문구", () => {
     expect(getReactionMessages("en")).toBe(REACTION_MESSAGES_EN);
   });
 
-  it("한국어와 영어 밖의 로캘은 한국어 문구를 돌려준다", () => {
-    expect(getReactionMessages("ja")).toBe(REACTION_MESSAGES_KO);
+  it("번역이 없는 로캘은 영어 문구를 돌려준다", () => {
+    expect(getReactionMessages("id" as never)).toBe(REACTION_MESSAGES_EN);
   });
 });

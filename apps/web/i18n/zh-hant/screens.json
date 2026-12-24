@@ -1,0 +1,49 @@
+{
+  "frame": {
+    "brand": "交叉運勢",
+    "languages": "選擇語言",
+    "nav": { "label": "主選單", "home": "首頁", "birth": "我的運勢", "omikuji": "今日抽籤", "guide": "解說文章", "types": "類型" }
+  },
+  "homeJogakbo": {
+    "noticeMessage": "使用條款和相關政策將從 {date} 起變更。",
+    "santongAlt": "上方小孔露出一支籤的木製籤筒",
+    "systems": {
+      "saju": "看出生的年、月、日、時四柱",
+      "western": "看生日那天太陽落在哪個星座",
+      "numerology": "看出生日期加總後的數字",
+      "thai": "看出生的星期幾和那天的顏色"
+    },
+    "agree": "四種說法一致，就是很明確的傾向。"
+  },
+  "home": {
+    "introTitle": "用出生日期看我的個性、感情和財運",
+    "introLead": "韓式八字、西洋占星術、數字命理、泰國占星術，一次疊在一起看",
+    "cards": {
+      "personal": { "name": "個人運勢", "desc": "從個性到感情、工作、財運，全部免費看" },
+      "group": { "name": "團體運勢", "desc": "用一個邀請連結，和同事一起看" },
+      "match": { "name": "合盤", "desc": "兩個人一起看。對方打開連結，輸入出生日期就好" }
+    }
+  },
+  "startMatch": {
+    "birthTitle": "開始看合盤",
+    "birthLead": "先輸入你的出生日期。結果打開後，會直接帶你到邀請對方的步驟。",
+    "slotHeading": "從這裡開始看合盤"
+  },
+  "resultHeader": { "titleWithName": "{nickname}的運勢" },
+  "formPrivacy": {
+    "summary": "你輸入的資料會用來顯示結果，並在韓國境外的伺服器保存 3 年。",
+    "policyLink": "隱私權政策"
+  },
+  "invite": { "formTitleGuest": "你的出生日期", "formTitleOwner": "對方的出生日期" },
+  "timing": {
+    "early": "你是早早開花的類型。很早開始的事，會陪你走很久。",
+    "mid": "你是在全盛期開花的類型。經驗累積夠了，路就會打開。",
+    "late": "你是晚一點才開花的類型。慢慢累積的東西，時間越久越亮眼。"
+  },
+  "freeOpen": {
+    "defaultTitle": "詳細解讀",
+    "freeNote": "所有解讀都可以免費看。",
+    "loadError": "無法載入詳細解讀。",
+    "reloadButton": "再試一次"
+  }
+}

@@ -8,6 +8,9 @@ import type { BirthInput } from "@crossfate/engines";
 import { timingSentence } from "@crossfate/narrate";
 import type { Locale as AppLocale, NarrateLocale } from "@crossfate/narrate";
 
+import { copyLocaleOf } from "@/i18n/config";
+import { localeScreens } from "@/i18n/locale-screens";
+
 export interface TimingReading {
   band: TimingBand;
   text: string;
@@ -15,16 +18,21 @@ export interface TimingReading {
   judgement: E2Judgement;
 }
 
-/** 시기 문장 사전은 한국어와 영어뿐이라 영어가 아닌 로캘은 한국어로 읽는다(결과 페이지의 `reportLocale` 과 같은 접기). */
+/** 시기 문장 사전은 한국어와 영어뿐이라 그 밖의 로캘은 영어로 읽는다. 화면 글은 `timingTextOf` 가 번역을 먼저 찾는다. */
 export function narrateLocaleOf(locale: AppLocale): NarrateLocale {
-  return locale === "en" ? "en" : "ko";
+  return copyLocaleOf(locale);
+}
+
+/** 결과 화면에 보이는 시기 문장이다. 번역이 있으면 그 언어로 낸다. */
+export function timingTextOf(band: TimingBand, locale: AppLocale): string {
+  return localeScreens(locale)?.timing[band] ?? timingSentence(band, narrateLocaleOf(locale));
 }
 
 export function timingReadingOf(input: BirthInput, locale: AppLocale): TimingReading {
   const judgement = judgeE2(computeTimingIndicators(input));
   return {
     band: judgement.band,
-    text: timingSentence(judgement.band, narrateLocaleOf(locale)),
+    text: timingTextOf(judgement.band, locale),
     axis: "E2",
     judgement,
   };

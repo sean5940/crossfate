@@ -10,16 +10,16 @@
     },
     "겁재": {
       "headline": "Bên cạnh luôn có người cạnh tranh.",
-      "life": "Lớn lên giữa những người na ná mình và luôn bị đem ra so sánh. Không muốn thua nên càng cố gắng hơn.",
+      "life": "Cứ bị đem ra so sánh với những người na ná mình. Không muốn thua nên bạn càng cố gắng hơn.",
       "decade": "Hay va chạm với người nhắm cùng một vị trí. Tiền vào bao nhiêu ra bấy nhiêu, giữ lại trong tay chẳng được mấy.",
       "year": "Năm nay giữ được phần của mình quan trọng hơn là thắng. Có ai hỏi vay tiền thì nghĩ thêm một lần nữa.",
       "childHeadline": "Hay tranh nhau với anh chị em hoặc bạn cùng bàn.",
-      "childCopy": "Chuyện giành bánh kẹo và đồ chơi xảy ra khá thường. Vì không muốn thua nên càng cố, rồi lúc nào cũng có cảm giác bị đem ra so sánh."
+      "childCopy": "Hay giành nhau bánh kẹo và đồ chơi. Không muốn thua nên lần nào cũng thử thêm một lần nữa."
     },
     "식신": {
       "headline": "Làm ra bao nhiêu, được ghi nhận bấy nhiêu.",
-      "life": "Làm điều mình thích mà tự nhiên được công nhận. Một giai đoạn thảnh thơi, đến chuyện ăn chơi cũng thấy vui.",
-      "decade": "Thành quả tự tay làm ra được đánh giá đúng như vậy. Lòng thư thái thì người ta cũng tự tìm đến.",
+      "life": "Cứ làm điều mình thích là người xung quanh tự nhận ra. Ăn cũng vui mà chơi cũng vui.",
+      "decade": "Việc tự tay làm ra được đánh giá tốt đúng như vậy. Lòng thư thái nên người ta cũng tự tìm đến.",
       "year": "Điều muốn thử thì năm nay hãy đưa ra. Cho người khác xem trước còn hơn cứ mài giũa cho hoàn hảo.",
       "childHeadline": "Khoe món mình làm ra thì được vỗ tay.",
       "childCopy": "Mang tranh vẽ hay đồ thủ công đến, cô giáo lẫn bố mẹ đều rất vui. Bạn bè rủ chơi cùng tự nhiên nhiều lên."
@@ -27,15 +27,15 @@
     "상관": {
       "headline": "Cách làm cũ bắt đầu thấy ngột ngạt.",
       "life": "Khuôn khổ có sẵn khiến bạn bức bối nên cứ tìm lối khác. Trong mắt người ngoài, đôi khi trông khá bướng.",
-      "decade": "Tài năng lộ rõ, nhưng với người trên thì hay bất đồng. Nhịn được một câu là điều khó nhất trong giai đoạn này.",
-      "year": "Có điều muốn bắt đầu thì năm nay là lúc tốt. Lời nói với người trên hãy lọc qua một lần.",
+      "decade": "Tài năng lộ rõ, nhưng hay to tiếng với người trên. Nhịn được một câu là điều khó nhất.",
+      "year": "Có điều muốn bắt đầu thì năm nay là lúc tốt. Lời nói với người trên thì nghĩ lại một lần rồi hẵng nói.",
       "childHeadline": "Cứ hỏi vì sao phải làm như vậy.",
       "childCopy": "Nghiêng đầu thắc mắc với quy tắc có sẵn rồi tự tìm ra cách của riêng mình. Đôi khi cãi lại lời cô giáo hay bố mẹ nên bị mắng."
     },
     "정재": {
-      "headline": "Chăm chỉ bao nhiêu, tích được bấy nhiêu.",
-      "life": "Chăm chỉ là vũ khí lớn nhất trong giai đoạn này. Những gì bền bỉ làm cứ lặng lẽ tích lại.",
-      "decade": "Ngày nào cũng na ná nhau, không có biến cố lớn. Không rực rỡ, nhưng nền móng cuộc sống được xây vào lúc này.",
+      "headline": "Bỏ công bao nhiêu, nhận lại bấy nhiêu.",
+      "life": "Những ngày sáng đi, tối về đúng giờ cứ nối tiếp nhau.",
+      "decade": "Những ngày na ná nhau nối tiếp, không có chuyện gì lớn. Tiền để dành lúc này về sau thành một khoản đáng kể.",
       "year": "Đừng bày ra việc lớn, cứ tiếp tục việc đang làm. Dù chỉ là khoản nhỏ, bắt đầu để dành thì cuối năm sẽ thấy khác.",
       "childHeadline": "Mỗi ngày một chút, làm bao nhiêu tích bấy nhiêu.",
       "childCopy": "Không có chuyện gì lớn, ngày ngày chỉ đi về giữa trường và nhà. Chính tả hay nhảy dây mà tập mỗi ngày một chút thì sẽ thành năng lực bền lâu."
@@ -49,33 +49,33 @@
       "childCopy": "Trò muốn chơi đổi từng ngày, bạn gặp cũng nhiều. Tiền lì xì nhận được bao nhiêu tiêu hết bấy nhiêu nên heo đất mãi chẳng đầy."
     },
     "정관": {
-      "headline": "Có thêm chức danh hoặc tư cách.",
-      "life": "Giai đoạn tìm đúng chỗ và đứng vững ngay ngắn. Giữ đúng quy tắc chính là cách được công nhận.",
-      "decade": "Những việc để lại tên tuổi như đỗ đạt hay thăng chức dồn vào lúc này. Người làm đúng quy tắc sẽ được ghi nhận.",
+      "headline": "Có thêm chức danh hoặc bằng cấp.",
+      "life": "Giai đoạn đứng vững một cách ngay ngắn. Càng giữ đúng quy tắc càng có nhiều người tin tưởng giao việc.",
+      "decade": "Những việc được ghi vào hồ sơ như thi đỗ hay thăng chức dồn vào lúc này. Người làm đúng quy tắc sẽ được công nhận.",
       "year": "Nếu có thi cử hay phỏng vấn thì năm nay là lúc nên thử. Đi đường tắt dù nhỏ cũng dễ vướng chuyện lớn, nên tránh.",
       "childHeadline": "Giữ quy tắc tốt nên được khen.",
       "childCopy": "Không quên đồ cần mang và giữ lời hứa nên cô giáo yên tâm giao việc vặt. Sự công nhận nhìn thấy được như giấy khen hay hình dán khen thưởng dồn vào lúc này."
     },
     "편관": {
       "headline": "Trách nhiệm trên vai nặng dần.",
-      "life": "Sớm phải gánh vác. Đây là giai đoạn cứng cáp lên nhờ chịu đựng, nên cần giữ sức để cơ thể không kiệt trước.",
-      "decade": "Việc thì nhiều thêm, người để dựa thì ít đi. Vượt qua giai đoạn này rồi, chuyện thường khó làm bạn nao núng.",
-      "year": "Thay vì bày việc mới, hãy lo giấc ngủ và bữa ăn trước. Trụ vững qua năm nay sẽ thành sự tự tin về sau.",
+      "life": "Việc được giao thường nhiều hơn người khác. Cuối tuần vẫn còn nghĩ về công việc.",
+      "decade": "Việc thì nhiều thêm, người để dựa thì ít đi. Ghi lại những việc tự mình làm được, sau này giới thiệu bản thân sẽ dùng đến.",
+      "year": "Làm xong việc đang nhận rồi hẵng bày việc mới. Hãy viết ra những việc còn tồn, mỗi tháng gạch đi một việc.",
       "childHeadline": "Ở nhà lẫn ở trường đều có nhiều việc phải làm.",
       "childCopy": "Phụ việc nhà hay nhận phần trực nhật nhiều hơn các bạn. Dù mệt vẫn làm đến cùng nên hay được khen chững chạc hơn bạn cùng tuổi."
     },
     "정인": {
       "headline": "Dành thời gian để học và chuẩn bị.",
-      "life": "Giai đoạn thấy vui khi học, bên cạnh có người lớn sẵn lòng giúp. Những gì học được lúc này thành vốn dùng cả đời.",
-      "decade": "Lòng hướng về những việc học chưa ra tiền ngay. Bề ngoài lặng lẽ, nhưng thứ chuẩn bị lúc này sẽ nuôi giai đoạn tiếp theo.",
+      "life": "Biết thêm điều mới là thấy vui, bên cạnh có người lớn sẵn lòng giúp. Những gì học được lúc này dùng được lâu.",
+      "decade": "Lòng hướng về những việc học chưa ra tiền ngay. Những gì học lúc này sẽ nuôi bạn ở giai đoạn tiếp theo.",
       "year": "Khóa học hay chứng chỉ, hãy bắt đầu một thứ. Kết quả sẽ thấy sau khi sang năm mới.",
       "childHeadline": "Học thấy vui, lại có người lớn quan tâm.",
-      "childCopy": "Chuyện đọc trong sách hay nghe trên lớp vào đầu rất nhanh. Có cô giáo chủ nhiệm hay người lớn hàng xóm ở bên quan tâm nên lòng thấy vững dạ."
+      "childCopy": "Chuyện nghe trên lớp vào đầu rất nhanh. Có người lớn như cô giáo chủ nhiệm ở bên quan tâm nên thấy vững dạ."
     },
     "편인": {
       "headline": "Một mình đào sâu vào điều gì đó.",
       "life": "Thời gian ngồi một mình suy nghĩ dài hơn. Sở thích hay mối quan tâm khác người thường hình thành lúc này.",
-      "decade": "Bạn thấy được những điều người khác không để ý. Thời gian một mình dễ chịu hơn các cuộc hẹn, nên liên lạc dễ thưa dần.",
+      "decade": "Mắt hay dừng lại ở những điều người khác bỏ qua. Ở một mình dễ chịu hơn đi gặp gỡ, nên liên lạc dễ thưa dần.",
       "year": "Hợp để miệt mài lâu với một việc. Ai lâu rồi chưa liên lạc thì hãy chủ động hỏi thăm trước.",
       "childHeadline": "Mê một việc rồi chơi một mình.",
       "childCopy": "Xem đi xem lại sách khủng long hay côn trùng đến quên cả giờ. Chơi một mình dễ chịu hơn chơi với bạn nên ít khi chủ động đến làm quen."
@@ -83,8 +83,8 @@
   },
   "plain": {
     "headline": "Không có thay đổi gì lớn.",
-    "life": "Trôi qua như thường lệ, không có gì nổi bật.",
-    "decade": "Trôi qua như thường lệ, không có gì nổi bật.",
+    "life": "Cuộc sống hiện tại cứ thế tiếp diễn, không có chuyện gì nổi bật.",
+    "decade": "Mười năm trôi qua, không có thay đổi lớn như chuyển nhà.",
     "year": "Cứ bình tĩnh tiếp tục việc đang làm."
   },
   "stageYears": {
@@ -93,8 +93,8 @@
     "중년": "Từ cuối tuổi ba mươi đến tuổi năm mươi",
     "말년": "Sau tuổi năm mươi"
   },
-  "repeatAdjacent": "Nhịp vận của giai đoạn {previous} vẫn tiếp diễn. Cách từng hiệu quả trong {span} ấy, lần này vẫn hiệu quả.",
-  "repeatLater": "Nhịp vận giống giai đoạn {previous} quay lại thêm một lần. Cách từng hiệu quả trong {span} ấy, lần này vẫn hiệu quả.",
+  "repeatAdjacent": "Những chuyện giống giai đoạn {previous} vẫn tiếp diễn. Cách từng hiệu quả trong {span} ấy, lần này vẫn hiệu quả.",
+  "repeatLater": "Những chuyện giống giai đoạn {previous} quay lại thêm một lần. Cách từng hiệu quả trong {span} ấy, lần này vẫn hiệu quả.",
   "spanLife": "giai đoạn",
   "spanDecade": "mười năm",
   "ageRange": "{from}–{to} tuổi",

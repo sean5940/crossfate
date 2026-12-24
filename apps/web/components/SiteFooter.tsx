@@ -5,8 +5,9 @@ import type { Locale } from "@crossfate/narrate";
 
 import { CookieSettingsButton } from "@/components/analytics/CookieSettingsButton";
 import { getConsentMessages } from "@/components/analytics/messages";
-import { localePath, type AppLocale } from "@/i18n/config";
+import { appLocaleOf, localePath } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
+import { legalPath } from "@/i18n/public-path";
 import { BUSINESS, BUSINESS_EN, CONTACT_EMAIL, businessFooterFields, businessReady, ftcBusinessLookupUrl, ftcLookupReady } from "@/lib/legal";
 
 /**
@@ -14,8 +15,6 @@ import { BUSINESS, BUSINESS_EN, CONTACT_EMAIL, businessFooterFields, businessRea
  */
 export function SiteFooter({ locale }: { locale: Locale }): JSX.Element {
   const { ui } = getMessages(locale);
-  // 동의 문구는 영어 판만 영어이고 나머지 언어는 한국어 문구를 쓴다
-  const consentLocale: AppLocale = locale === "en" ? "en" : "ko";
   const href = (path: string) => localePath(locale, path);
   // 전자상거래법 사업자 표시. 영어 화면에서도 한국 접속자에게 판매가 일어나므로 영문 값으로 같은 자리에 보인다.
   const footerBusiness = locale === "ko" ? BUSINESS : BUSINESS_EN;
@@ -30,13 +29,13 @@ export function SiteFooter({ locale }: { locale: Locale }): JSX.Element {
         <Link href={href("/birth")} className="hover:text-[var(--color-gold)]">
           {ui.footer.birth}
         </Link>
-        <Link href={href("/legal/terms")} className="hover:text-[var(--color-gold)]">
+        <Link href={legalPath(locale, "terms")} className="hover:text-[var(--color-gold)]">
           {ui.footer.terms}
         </Link>
-        <Link href={href("/legal/privacy")} className="hover:text-[var(--color-gold)]">
+        <Link href={legalPath(locale, "privacy")} className="hover:text-[var(--color-gold)]">
           {ui.footer.privacy}
         </Link>
-        <Link href={href("/legal/refund")} className="hover:text-[var(--color-gold)]">
+        <Link href={legalPath(locale, "refund")} className="hover:text-[var(--color-gold)]">
           {ui.footer.refund}
         </Link>
       </nav>
@@ -73,7 +72,7 @@ export function SiteFooter({ locale }: { locale: Locale }): JSX.Element {
         </p>
       )}
       <p className="mt-2 text-center text-[11px] text-[var(--color-muted)]">
-        <CookieSettingsButton label={getConsentMessages(consentLocale).cookieSettings} />
+        <CookieSettingsButton label={getConsentMessages(appLocaleOf(locale)).cookieSettings} />
       </p>
     </footer>
   );

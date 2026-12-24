@@ -12,7 +12,7 @@ import { AdOpenedDetail } from "@/components/ad-unlock/AdOpenedDetail";
 import { getAdUnlockMessages } from "@/components/ad-unlock/messages";
 import { RewardUnlockScreen } from "@/components/ad-unlock/RewardUnlockScreen";
 import { getMatchPaidItemsLabels } from "@/components/open-step/messages";
-import type { AppLocale } from "@/i18n/config";
+import type { CopyLocale } from "@/i18n/config";
 import { loadAdOpenedDetail } from "@/server/ad-unlock/page-state";
 import type { MonetizationSlot } from "@/server/ad-unlock/slot";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
@@ -23,7 +23,7 @@ export interface AdCheckoutInput {
   slot: Exclude<MonetizationSlot, { kind: "unchanged" }>;
   product: PremiumProduct;
   id: string;
-  locale: AppLocale;
+  locale: CopyLocale;
   /** 미리보기에 넣을 리포트 한 부분을 만든다. 광고 열기 제안일 때만 부른다. */
   loadSubject: () => Promise<{ excerpt: JSX.Element }>;
 }

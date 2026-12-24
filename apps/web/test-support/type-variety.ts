@@ -21,7 +21,7 @@ import {
 import { computeBirthReadings, type BirthInput } from "@crossfate/engines";
 import { birthCellView, type BirthCellView } from "@crossfate/narrate";
 
-import type { AppLocale } from "../i18n/config";
+import type { CopyLocale } from "../i18n/config";
 import { sortKeys } from "../scripts/sorted-json";
 import { kstYear } from "../server/fortune-calendar/kst-period";
 import { FIXED_READING_REFERENCE_TIME } from "../server/reading-reference-time";
@@ -127,7 +127,7 @@ export async function typeVarietyFingerprint(input: BirthInput): Promise<string>
 export async function openSharedResult(
   kind: "personal" | "group" | "compat",
   id: string,
-  locale: AppLocale,
+  locale: CopyLocale,
 ): Promise<{ typeKeys: readonly TypeKey[]; sentenceCodes: readonly string[]; birthCell: BirthCellView | null }> {
   const opened = await openShared(kind, id, locale);
   if (kind !== "personal") return { ...opened, birthCell: null };

@@ -15,7 +15,7 @@ export const SALE_MESSAGES_EN: SaleMessages = saleDictionary.en;
 
 export const SALE_MESSAGES_KO: SaleMessages = saleDictionary.ko;
 
-/** en 이면 영어 문구를 내고 그 밖의 언어는 한국어로 물러선다(`getMessages` 와 같은 규칙). */
+/** ko 면 한국어 문구를 내고 그 밖의 언어는 영어로 물러선다. */
 export function getSaleMessages(locale: AppLocale): SaleMessages {
-  return locale === "en" ? SALE_MESSAGES_EN : SALE_MESSAGES_KO;
+  return locale === "ko" ? SALE_MESSAGES_KO : SALE_MESSAGES_EN;
 }

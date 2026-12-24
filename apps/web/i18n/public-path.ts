@@ -1,9 +1,14 @@
-import { DEFAULT_LOCALE, enabledLocales, isSupportedLocale, type SupportedLocale } from "./config";
+import { DEFAULT_LOCALE, copyLocaleOf, enabledLocales, isSupportedLocale, type SupportedLocale } from "./config";
 
 /** 언어에 맞는 공개 주소. 한국어는 접두어가 없다. 홈(rest 가 빈 문자열)의 한국어 주소는 '/' 다. */
 export function publicPath(locale: SupportedLocale, rest: string): string {
   if (locale === DEFAULT_LOCALE) return rest === "" ? "/" : rest;
   return `/${locale}${rest}`;
+}
+
+/** 약관·정책 문서의 공개 주소다. 한국어 밖에서는 공통 영어 판 하나를 쓰므로 영어 주소로 보낸다(ADR-0014). */
+export function legalPath(locale: SupportedLocale, slug: string): string {
+  return publicPath(copyLocaleOf(locale), `/legal/${slug}`);
 }
 
 /**

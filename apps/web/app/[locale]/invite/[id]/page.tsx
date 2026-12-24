@@ -54,10 +54,9 @@ export default async function InvitePage({ params }: Params) {
     ? fmt(t.whoNamed, { name: inviter.nickname })
     : t.whoDefault;
 
-  // 문구 사전에 없는 로캘은 한국어 문구를 쓴다.
   const app = asAppLocale(locale);
-  const privacy = getFormPrivacyMessages(app ?? "ko");
-  const formMessages = getInviteFormMessages(app ?? "ko");
+  const privacy = getFormPrivacyMessages(app ?? "en");
+  const formMessages = getInviteFormMessages(app ?? "en");
   // 기준 나이는 요청마다 읽는다. 위 `visitorCountry` 가 요청 헤더를 읽어 이 페이지는 요청 때 그린다.
   const minAge = minAgeFor(locale, getAgeGateConfig());
 
@@ -108,7 +107,7 @@ export default async function InvitePage({ params }: Params) {
               screen="06"
               text={privacy.summary}
               linkLabel={privacy.policyLink}
-              href={app === null ? localePath(locale, "/legal/privacy") : privacyPolicyHref(app)}
+              href={privacyPolicyHref(app ?? "en")}
             />
           }
           notice={<PrivacyNotice screen="06" text={ui.birth.privacyNote} />}

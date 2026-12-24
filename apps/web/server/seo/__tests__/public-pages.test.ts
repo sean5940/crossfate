@@ -147,9 +147,9 @@ describe("등록표 구성", () => {
     ]);
   });
 
-  it("한국어만 켜면 영어 경로가 없고 한국어·영어 밖 언어가 켜져도 경로를 만들지 않는다", () => {
+  it("한국어만 켜면 영어 경로가 없고 한국어·영어 밖 언어를 켜면 그 언어 경로가 더해진다", () => {
     expect([...(findPublicPage("home", { ENABLED_LOCALES: "ko" })?.paths ?? [])]).toEqual([["ko", "/"]]);
-    expect([...(findPublicPage("home", { ENABLED_LOCALES: "ko,en,ja" })?.paths.keys() ?? [])]).toEqual(["ko", "en"]);
+    expect([...(findPublicPage("home", { ENABLED_LOCALES: "ko,en,ja" })?.paths.keys() ?? [])]).toEqual(["ko", "en", "ja"]);
   });
 
   it("없는 키를 찾으면 null 이다", () => {

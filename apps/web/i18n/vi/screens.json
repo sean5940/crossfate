@@ -1,0 +1,49 @@
+{
+  "frame": {
+    "brand": "CROSSFATE",
+    "languages": "Chọn ngôn ngữ",
+    "nav": { "label": "Menu chính", "home": "Trang chủ", "birth": "Vận của tôi", "omikuji": "Rút quẻ hôm nay", "guide": "Bài viết", "types": "Kiểu người" }
+  },
+  "homeJogakbo": {
+    "noticeMessage": "Điều khoản và chính sách thay đổi từ {date}.",
+    "santongAlt": "Ống gỗ rút quẻ của Hàn Quốc, một que thẻ nhô ra ở miệng ống",
+    "systems": {
+      "saju": "Tứ Trụ Hàn Quốc, xem theo năm, tháng, ngày, giờ sinh",
+      "western": "Xem theo cung Mặt Trời đi qua vào ngày bạn sinh",
+      "numerology": "Xem theo con số cộng từ ngày sinh",
+      "thai": "Xem theo thứ trong tuần lúc sinh và màu của ngày đó"
+    },
+    "agree": "Cả bốn cùng nói một điều thì đó là nét tính cách rõ ràng."
+  },
+  "home": {
+    "introTitle": "Tính cách, chuyện yêu, chuyện tiền của bạn qua ngày sinh",
+    "introLead": "Xem một lần cả Tứ Trụ, chiêm tinh phương Tây, Thần số học và chiêm tinh Thái",
+    "cards": {
+      "personal": { "name": "Vận cá nhân", "desc": "Xem miễn phí từ tính cách đến tình duyên, công việc, tiền bạc" },
+      "group": { "name": "Vận cả nhóm", "desc": "Cùng xem với đồng nghiệp chỉ bằng một link mời" },
+      "match": { "name": "Hợp đôi", "desc": "Dành cho hai người. Người kia mở link và chỉ cần nhập ngày sinh" }
+    }
+  },
+  "startMatch": {
+    "birthTitle": "Bắt đầu xem hợp đôi",
+    "birthLead": "Trước tiên, hãy nhập ngày sinh của bạn. Kết quả sẽ mở ngay ở bước mời người kia.",
+    "slotHeading": "Bắt đầu xem hợp đôi tại đây"
+  },
+  "resultHeader": { "titleWithName": "Vận của {nickname}" },
+  "formPrivacy": {
+    "summary": "Thông tin bạn nhập dùng để hiện kết quả và được lưu 3 năm trên máy chủ ngoài Hàn Quốc.",
+    "policyLink": "Chính sách quyền riêng tư"
+  },
+  "invite": { "formTitleGuest": "Ngày sinh của bạn", "formTitleOwner": "Ngày sinh của người kia" },
+  "timing": {
+    "early": "Bạn thuộc kiểu nở sớm. Việc bắt đầu từ sớm sẽ còn nâng đỡ bạn rất lâu.",
+    "mid": "Bạn thuộc kiểu nở vào lúc sung sức nhất. Kinh nghiệm tích đủ rồi thì đường mới mở ra.",
+    "late": "Bạn thuộc kiểu nở muộn. Những gì gây dựng chậm rãi, càng về sau càng tỏa sáng."
+  },
+  "freeOpen": {
+    "defaultTitle": "Luận giải chi tiết",
+    "freeNote": "Bạn xem được toàn bộ luận giải miễn phí.",
+    "loadError": "Chưa tải được phần luận giải chi tiết.",
+    "reloadButton": "Tải lại"
+  }
+}

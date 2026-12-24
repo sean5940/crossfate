@@ -2,7 +2,7 @@
  * 요청 하나를 어느 언어로 보낼지 정하는 규칙과 고른 언어 쿠키·측정 신호다(ADR-0074 6절).
  * 순수 모듈이다. Worker 진입점과 브라우저 비콘과 시험이 함께 쓰므로 `@/` 별칭과 런타임 API 를 쓰지 않는다.
  */
-import { koreanOnlyPage } from "./korean-only";
+import { koreanEnglishPage, koreanOnlyPage } from "./korean-only";
 import { NON_LOCALE_FIRST_SEGMENTS, enabledLocales, isSupportedLocale } from "./config";
 import { ENTRY_REDIRECT_HEADERS, entryRedirectLocation } from "./entry-locale";
 
@@ -165,6 +165,9 @@ export function resolveLocaleRoute(input: LocaleRouteInput): LocaleRouteDecision
   if (isSupportedLocale(first)) {
     const locale = localeOfPath(url.pathname);
     if (!isDocument || locale === null || !open.includes(locale)) return PASS;
+    // 자기 언어에 없는 화면을 영어로 대신 보는 방문자다. 영어를 고른 것이 아니라서 고른 언어를 바꾸지 않는다.
+    const standIn = locale === "en" && cookiePref !== null && cookiePref !== "ko" && cookiePref !== "en";
+    if (standIn && koreanEnglishPage(`/${segments.slice(2).join("/")}`)) return PASS;
     return {
       kind: "pass",
       setCookie: localePrefCookieString(locale, input.secure),
@@ -185,7 +188,10 @@ export function resolveLocaleRoute(input: LocaleRouteInput): LocaleRouteDecision
       }
     } else if (pref !== null) {
       // 한국어 화면의 대표 주소는 접두어가 없어 이동하지 않는다(ADR-0022).
-      if (pref !== "ko") return redirectTo(`/${pref}${url.pathname}${url.search}`);
+      if (pref !== "ko") {
+        const target = koreanEnglishPage(url.pathname) && open.includes("en") ? "en" : pref;
+        return redirectTo(`/${target}${url.pathname}${url.search}`);
+      }
     } else {
       const location = entryRedirectLocation(url, acceptLanguage, true, { ENABLED_LOCALES: open.join(",") });
       if (location !== null) return redirectTo(location);

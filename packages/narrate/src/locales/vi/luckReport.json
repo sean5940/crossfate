@@ -15,12 +15,12 @@
       "childAvoid": "Làm hộ hết bài tập của bạn bè hoặc sẵn lòng cho mượn món đồ mình quý. Thấy bạn nào cũng tốt nên khó mà nói được tiếng không."
     },
     "겁재": {
-      "overview": "Hay va chạm với người nhắm cùng một thứ. Được hay mất đều đến qua người khác, nên việc chạy nhanh mà trong tay giữ được ít.",
+      "overview": "Hay có chuyện nhiều người cùng giành một thứ. Được hay mất đều có người khác xen vào, nên việc chạy nhanh mà phần giữ được trong tay thì ít.",
       "wealth": "Kiếm nhiều, tiêu cũng nhiều. Tiền dành dụm lúc này mà không khóa riêng một chỗ thì khó còn đến mười năm sau.",
-      "relation": "Có thể mất lòng với người thân vì chuyện tiền bạc hay vị trí.",
-      "work": "Có đối thủ thì thực lực mới lên. Nhưng cũng vì thế mà dễ kiệt sức, nên hãy xếp ngày nghỉ vào lịch trước.",
+      "relation": "Có thể to tiếng với người thân thiết vì chuyện tiền bạc hay vị trí.",
+      "work": "Có đối thủ thì mới giỏi lên. Đua tranh dễ mệt, nên hãy xếp ngày nghỉ vào lịch trước.",
       "todo": "Trích ngay một phần tiền vào chỗ không động tới được.",
-      "avoid": "Dính dáng tiền bạc với người thân. Góp tiền mua chung hay cho vay khoản lớn cũng tính vào đây.",
+      "avoid": "Dính dáng tiền bạc với người thân thiết. Góp tiền mua chung hay cho vay khoản lớn cũng tính vào đây.",
       "childOverview": "Hay xảy ra chuyện nhiều bạn cùng giành một món đồ chơi. Cuộc chơi nóng lên rất nhanh, nhưng chơi xong nhìn lại thì chỉ phần của mình là nhỏ.",
       "childWealth": "Tiền tiêu vặt nhận được tiêu hết nhanh vào đồ ăn vặt và đồ ở tiệm văn phòng phẩm. Muốn để dành thì phải bỏ ngay vào heo đất khi vừa nhận.",
       "childRelation": "Có thể mất lòng với bạn thân hoặc anh chị em vì đồ chơi hay lời khen.",
@@ -45,13 +45,13 @@
     "상관": {
       "overview": "Muốn lật lại cách làm cũ. Là lúc tài năng lộ rõ nhất, cũng là lúc va chạm với người trên nhiều nhất.",
       "wealth": "Tiền đến từ việc mới bày ra. Tháng có tháng không chênh nhau nhiều, nên nhớ giữ các khoản chi bắt buộc ở mức thấp.",
-      "relation": "Lời nói hay quá tay nên dễ sứt mẻ quan hệ. Dù nói đúng mà mất người thì cũng chẳng để làm gì.",
-      "work": "Thực lực chắc chắn được biết đến. Còn với người trên thì hay bất đồng ý kiến.",
+      "relation": "Hay lỡ lời nặng nên dễ sứt mẻ quan hệ. Dù nói đúng mà mất người thì cũng chẳng để làm gì.",
+      "work": "Chắc chắn sẽ được biết đến là người giỏi việc. Ở nơi chỉ cho làm đúng theo lệnh thì khó trụ lâu.",
       "todo": "Hãy bắt đầu việc đã muốn làm. Đây là lúc việc mới bày ra thuận lợi nhất.",
       "avoid": "Tin nhắn gửi đi lúc đang giận. Quan hệ đứt lúc này rất khó nối lại.",
       "childOverview": "Cứ muốn hỏi vì sao lại phải làm như thế. Là lúc tài năng lộ rõ nhất, cũng là lúc hay cãi nhau với người lớn nhất.",
       "childWealth": "Muốn đem đồ tự làm bán cho bạn bè, hoặc thử nhận tiền công chạy việc vặt. Ngày có tiền vào và ngày không chênh nhau nhiều, nên đừng tiêu hết một lần.",
-      "childRelation": "Lời nói hay quá tay nên dễ bất hòa với bạn bè. Dù nói đúng mà mất bạn thì cũng chẳng để làm gì.",
+      "childRelation": "Hay lỡ lời nặng nên dễ bất hòa với bạn bè. Dù nói đúng mà mất bạn thì cũng chẳng để làm gì.",
       "childWork": "Tài năng chắc chắn được thầy cô và các bạn trong lớp biết đến. Ở những giờ học chỉ cho làm theo thứ tự định sẵn thì khó tập trung lâu.",
       "childTodo": "Hãy tự bắt đầu trò chơi hay món đồ thủ công đã muốn làm. Làm theo cách của mình là lúc thuận lợi nhất.",
       "childAvoid": "Lời nói với bạn bè khi đang giận. Tình bạn đã sứt mẻ thì khó nối lại."
@@ -71,12 +71,12 @@
       "childAvoid": "Vội mua theo chỉ vì thấy bạn bè có. Chẳng bao lâu sẽ chán và dễ thấy tiếc."
     },
     "편재": {
-      "overview": "Cơ hội đến nhiều lần, tiền chi cũng lớn theo. Không để ý thì qua rồi chẳng biết còn lại gì.",
-      "wealth": "Tiền đến từ những chỗ ngoài công việc chính nhiều hơn. Quay vòng nhanh bao nhiêu thì rò rỉ cũng nhanh bấy nhiêu.",
-      "relation": "Người quen tăng lên hẳn. Là lúc quan hệ rộng nhiều hơn quan hệ sâu.",
-      "work": "Phải xoay nhiều việc cùng lúc. Mở rộng hợp hơn đào sâu một việc.",
+      "overview": "Việc kiếm tiền và việc tiêu tiền cùng lúc nhiều lên. Không ghi lại tiền vào tiền ra thì qua rồi chẳng biết đã tiêu vào đâu.",
+      "wealth": "Tiền đến từ những chỗ ngoài việc đang làm nhiều hơn. Tiền vào ra nhanh nên khoản rò rỉ cũng nhiều.",
+      "relation": "Người quen tăng lên hẳn. Là lúc người chào hỏi qua lại nhiều hơn bạn tâm giao.",
+      "work": "Bạn sẽ xoay nhiều việc cùng lúc. Nhận thêm nhiều loại việc hợp hơn là đào sâu một việc.",
       "todo": "Từ tiền đã về, hãy trích trước một tỉ lệ đã định sẵn.",
-      "avoid": "Vay nợ để mở rộng quy mô. Dòng tiền mà dừng thì khoản nợ ấy thành gánh nặng.",
+      "avoid": "Vay nợ để mở rộng quy mô. Khoản tiền đang vào mà đứt thì nợ ấy thành gánh nặng.",
       "childOverview": "Việc muốn làm và nơi muốn đi cùng lúc nhiều lên cả loạt. Cứ nhảy vào các trò mới liên tục nên đôi khi chẳng nhớ mình đã làm gì.",
       "childWealth": "Tiền lì xì hay tiền tiêu vặt vừa có là vài ngày đã hết sạch. Ghi chỗ đã tiêu vào sổ tiền tiêu vặt thì sẽ thấy tiền đi đâu.",
       "childRelation": "Số bạn quen tăng lên hẳn. Là lúc bạn chào hỏi xã giao nhiều hơn bạn thân để chia sẻ tâm sự.",
@@ -85,11 +85,11 @@
       "childAvoid": "Mở cùng lúc nhiều hoạt động mới chỉ vì muốn làm. Không làm xuể hết thì chỉ còn lại nặng lòng."
     },
     "정관": {
-      "overview": "Có được cái tên người khác biết đến. Là lúc người làm đúng quy tắc, chăm chỉ được công nhận xứng đáng.",
+      "overview": "Bạn trở thành người được người khác công nhận. Những gì chăm chỉ gây dựng bấy lâu sẽ lộ ra lúc này.",
       "wealth": "Vị trí lên thì thu nhập cũng lên theo. Không tăng vọt nhưng không đứt đoạn.",
-      "relation": "Hợp với nhân duyên qua giới thiệu hoặc có phần trang trọng. Mối quan hệ còn lấp lửng cũng sẽ ngã ngũ lúc này.",
-      "work": "Được đánh giá cao hơn trong nơi mình thuộc về. Tỏa sáng ở những nơi có hệ thống như trường học hay công ty.",
-      "todo": "Hãy lấy những thứ bền lâu như chứng chỉ hay chức danh vào lúc này.",
+      "relation": "Hợp với nhân duyên qua giới thiệu hoặc có phần trang trọng. Mối quan hệ còn lấp lửng cũng sẽ rõ là quen nhau hay không vào lúc này.",
+      "work": "Được đánh giá cao hơn ở nơi đang làm. Bạn tỏa sáng ở những nơi quy tắc và thứ tự rõ ràng như trường học hay công ty.",
+      "todo": "Hãy lấy những thứ dùng được lâu như chứng chỉ vào lúc này.",
       "avoid": "Lách luật. Lúc này mánh nhỏ cũng dễ vướng chuyện lớn.",
       "childOverview": "Trở thành người mà các bạn trong lớp tin cậy và muốn đi theo. Việc giữ quy tắc và sống chăm chỉ sẽ được để ý vào lúc này.",
       "childWealth": "Tiêu tiền tiêu vặt đúng như đã hứa thì sự tin tưởng của gia đình tăng lên, tiền tiêu vặt cũng tăng dần. Không tăng nhiều nhưng không đứt đoạn.",
@@ -116,22 +116,22 @@
       "overview": "Bề ngoài lặng lẽ, nhưng bên trong đang tích dần những thứ sẽ dùng cho mười năm tới. Kết quả đến sau khi giai đoạn này kết thúc.",
       "wealth": "Tiền không tăng nhiều. Khoản rò rỉ cũng ít nên chẳng có gì đáng lo.",
       "relation": "Xuất hiện người trên quan tâm lo cho bạn. Người thật sự giúp khi bạn nhờ thường có mặt vào lúc này.",
-      "work": "Thời gian dành cho việc học và trang bị năng lực. Thành quả thấy ngay thì ít.",
+      "work": "Thời gian dành cho việc học và lấy bằng cấp. Thành quả thấy ngay thì ít.",
       "todo": "Dành thời gian cho việc học hay chứng chỉ. Những gì học lúc này dùng được lâu nhất.",
-      "avoid": "Nóng vội đo đếm thành quả. Vốn dĩ đây là lúc kết quả đến muộn.",
+      "avoid": "Vội vàng muốn chứng tỏ điều gì đó ngay. Công sức bỏ ra trong giai đoạn này vốn phải muộn mới thấy kết quả.",
       "childOverview": "Bên ngoài trông lặng lẽ nhưng trong đầu những điều đã học đang tích dần từng chút. Thành quả dễ thấy chỉ đến sau khi lên lớp.",
       "childWealth": "Tiền tiêu vặt không tăng nhiều. Chỗ tiêu cũng ít nên chẳng có gì đáng lo.",
       "childRelation": "Xuất hiện người lớn quan tâm lo cho bạn. Cô giáo chủ nhiệm hay người lớn hàng xóm thật sự giúp khi bạn nhờ sẽ có mặt vào lúc này.",
       "childWork": "Thời gian dành cho việc học và luyện cho thạo. Điểm số chưa tăng ngay nhưng nền tảng vững lên.",
       "childTodo": "Hãy dành thời gian cho việc đọc sách và thói quen học tập. Những gì học lúc này dùng được lâu nhất.",
-      "childAvoid": "Vội vàng chứng tỏ mình giỏi ngay lập tức. Công sức bỏ ra trong giai đoạn này vốn đến muộn."
+      "childAvoid": "Vội vàng chứng tỏ mình giỏi ngay lập tức. Công sức bỏ ra trong giai đoạn này vốn phải muộn mới thấy kết quả."
     },
     "편인": {
       "overview": "Đã nắm lấy một việc thì có thể đào sâu hàng tháng trời. Cũng vì thế mà nhiều ngày thấy cô đơn hơn.",
-      "wealth": "Tiền xoay chậm lại. Cắt bớt các khoản chi đang có còn hơn bày thêm việc mới.",
+      "wealth": "Khoảng cách giữa các lần tiền về dài ra. Giảm bớt khoản chi đang có tốt hơn là bày thêm việc mới.",
       "relation": "Người gặp gỡ ít đi. Là lúc nhìn rõ ai sẽ ở bên bạn đến cùng.",
       "work": "Đi vào một lĩnh vực hẹp mà sâu. Chỗ đứng đến từ việc người khác không làm.",
-      "todo": "Hãy chọn một chủ đề để tự mình đào sâu. Độ sâu tích được lúc này sẽ bền lâu.",
+      "todo": "Hãy chọn một chủ đề để tự mình tìm hiểu thật lâu. Điều hiểu sâu lúc này sẽ dùng được mãi.",
       "avoid": "Nhân lúc cô đơn mà cắt đứt với người khác. Giai đoạn này suy nghĩ dễ nghiêng về một phía.",
       "childOverview": "Đã say mê một việc thì mấy tháng cũng không buông. Thời gian ở một mình dài nên có ngày thấy buồn.",
       "childWealth": "Ngoài thứ mình thích ra thì ít chỗ phải tiêu, nên tiền tiêu vặt còn lại lâu. Lúc mua món ưng ý thì cân nhắc rất lâu.",
@@ -141,7 +141,7 @@
       "childAvoid": "Cứ từ chối lời hẹn của bạn vì thấy buồn. Giai đoạn này suy nghĩ dễ nghiêng về một phía."
     }
   },
-  "turnOutIn": "Đây là lúc bắt đầu thu lại những việc đã bày ra bên ngoài. Trước tuổi này mà không thu gọn bớt thì mười năm tiếp theo sẽ nặng nề.",
+  "turnOutIn": "Đây là lúc bắt đầu thu lại những việc đã bày ra bên ngoài. Trước tuổi này mà không bớt số việc lại thì suốt mười năm tiếp theo sẽ đuối sức.",
   "turnInOut": "Đây là lúc mang những gì đã chuẩn bị ra ngoài. Không mang ra lúc này thì những thứ đã chuẩn bị cứ nằm yên trong ngăn kéo.",
   "now": "Bây giờ bạn đang ở giai đoạn {from}–{to} tuổi. Hãy đọc từ giai đoạn có đánh dấu “Hiện tại” bên dưới."
 }

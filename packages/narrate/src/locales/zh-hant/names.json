@@ -14,14 +14,14 @@
   },
   "axes": {
     "A1": {
-      "label": "能量方向",
-      "negative": "內斂",
-      "positive": "外放"
+      "label": "充電方式",
+      "negative": "獨處時充電",
+      "positive": "見人時充電"
     },
     "A2": {
       "label": "行動時機",
-      "negative": "見機應變",
-      "positive": "先發制人"
+      "negative": "先觀察",
+      "positive": "先行動"
     },
     "A3": {
       "label": "面對變化",
@@ -34,24 +34,24 @@
       "positive": "直來直往"
     },
     "B1": {
-      "label": "收入來源",
+      "label": "賺錢方式",
       "negative": "固定收入",
       "positive": "變動收入"
     },
     "B2": {
-      "label": "理財傾向",
-      "negative": "聚財力",
-      "positive": "流通力"
+      "label": "理財方式",
+      "negative": "存起來",
+      "positive": "拿去運用"
     },
     "B3": {
-      "label": "風險承擔",
+      "label": "面對風險",
       "negative": "保守",
       "positive": "積極"
     },
     "B4": {
-      "label": "財運時機",
-      "negative": "早發型",
-      "positive": "晚成型"
+      "label": "存到錢的時期",
+      "negative": "人生前半",
+      "positive": "人生後半"
     },
     "C1": {
       "label": "投入速度",
@@ -64,14 +64,14 @@
       "positive": "正面處理"
     },
     "C3": {
-      "label": "感情模式",
+      "label": "感情長短",
       "negative": "長久穩定",
       "positive": "熱烈短暫"
     },
     "C4": {
       "label": "需要的距離",
-      "negative": "緊密",
-      "positive": "獨立"
+      "negative": "黏在一起",
+      "positive": "獨處時間"
     },
     "D1": {
       "label": "工作型態",
@@ -81,7 +81,7 @@
     "D2": {
       "label": "成長方式",
       "negative": "深耕",
-      "positive": "擴展"
+      "positive": "多方拓展"
     },
     "D3": {
       "label": "被肯定的途徑",
@@ -89,24 +89,24 @@
       "positive": "口碑"
     },
     "D4": {
-      "label": "抗壓方式",
-      "negative": "低壓時發揮好",
-      "positive": "高壓時發揮好"
+      "label": "最能發揮的環境",
+      "negative": "寬鬆的環境",
+      "positive": "壓力大的環境"
     },
     "E1": {
       "label": "人生曲線",
-      "negative": "早發型",
-      "positive": "晚成型"
+      "negative": "巔峰來得早",
+      "positive": "巔峰來得晚"
     },
     "E2": {
-      "label": "目前階段",
-      "negative": "停滯",
-      "positive": "上升"
+      "label": "開花的時間",
+      "negative": "晚開花",
+      "positive": "早開花"
     },
     "E3": {
-      "label": "擴張階段",
-      "negative": "向內扎根的時候",
-      "positive": "向外拓展的時候"
+      "label": "開花的方式",
+      "negative": "守住早年的基礎",
+      "positive": "一年比一年廣"
     }
   },
   "matchPoles": {
@@ -130,7 +130,7 @@
       "color": "黃色",
       "avoidColor": "紅色",
       "direction": "東",
-      "keyword": "敏銳直覺"
+      "keyword": "直覺"
     },
     "tue": {
       "name": "星期二",
@@ -153,15 +153,15 @@
       "planet": "羅睺",
       "color": "墨綠色",
       "avoidColor": "金色、橘色",
-      "direction": "正西",
+      "direction": "西",
       "keyword": "反差感"
     },
     "thu": {
       "name": "星期四",
       "planet": "木星",
       "color": "橘色",
-      "avoidColor": "墨黑色",
-      "direction": "正西",
+      "avoidColor": "黑色",
+      "direction": "西",
       "keyword": "信賴感"
     },
     "fri": {
@@ -218,51 +218,51 @@
   "thaiZodiac": [
     {
       "name": "鼠年",
-      "copy": "擅長累積的一年"
+      "copy": "連小東西也會一點一滴存起來的人。"
     },
     {
       "name": "牛年",
-      "copy": "靠毅力做出成果的一年"
+      "copy": "一旦接手的事，沒看到結果就不會放手的人。"
     },
     {
       "name": "虎年",
-      "copy": "憑氣勢往前衝的一年"
+      "copy": "一旦下定決心，就會一鼓作氣往前衝。"
     },
     {
       "name": "兔年",
-      "copy": "讓人與人之間柔和相連的一年"
+      "copy": "會在彼此尷尬的人之間，溫和地牽起線。"
     },
     {
       "name": "龍年",
-      "copy": "把格局做大的一年"
+      "copy": "一旦開始做的事，就會把它做大。"
     },
     {
       "name": "蛇年",
-      "copy": "眼色和直覺特別好的一年"
+      "copy": "不用人說，就能先察覺氣氛的人。"
     },
     {
       "name": "馬年",
-      "copy": "閒不下來的一年"
+      "copy": "閒著不動就渾身不對勁的個性。"
     },
     {
       "name": "羊年",
-      "copy": "重感情、念舊的一年"
+      "copy": "重感情，結下的緣分會珍惜很久的人。"
     },
     {
       "name": "猴年",
-      "copy": "很懂得找訣竅的一年"
+      "copy": "事情卡住了，也能巧妙繞出一條路的人。"
     },
     {
       "name": "雞年",
-      "copy": "以勤快為武器的一年"
+      "copy": "總比別人早一小時行動的勤快人。"
     },
     {
       "name": "狗年",
-      "copy": "靠義氣留下來的一年"
+      "copy": "約好的事一定守到底，很講義氣。"
     },
     {
       "name": "豬年",
-      "copy": "福氣來得晚、來得大的一年"
+      "copy": "起步雖晚，最後笑得很開心的人。"
     }
   ],
   "stages": {

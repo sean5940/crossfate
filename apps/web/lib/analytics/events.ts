@@ -39,7 +39,7 @@ const OMIKUJI_RESULT_GRADES: readonly string[] = [...OMIKUJI_GRADES, ...OMIKUJI_
 
 /** 유입·공유 이벤트의 허용 값이다(ADR-0076 6절). */
 const ENTRY_SOURCES: readonly EntrySource[] = ["share", "search", "direct", "other"];
-const ENTRY_LANGS: readonly EntryLang[] = ["ko", "en"];
+const ENTRY_LANGS: readonly EntryLang[] = ["ko", "en", "ja", "zh-hant", "th", "vi"];
 const ENTRY_PAGE_TYPES: readonly EntryPageType[] = ["home", "guide", "system", "compare", "type", "omikuji", "result"];
 const SHARE_CLICK_METHODS: readonly ShareClickMethod[] = ["kakao", "link", "system"];
 

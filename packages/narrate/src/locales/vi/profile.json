@@ -1,9 +1,9 @@
 {
   "whoNamed": "{name} — ",
   "typeLine": "{who}{blurb}. {scene}",
-  "typeLineMixed": "{who}{blurb}. {scene} Có điều, khó mà gói gọn trong một dáng vẻ duy nhất.",
-  "seenFallback": "Chỉ qua ấn tượng đầu thì khó đọc ra người này.",
-  "realFallback": "Bên ngoài và bên trong không khác nhau mấy. Thấy sao thì người này đúng là vậy.",
+  "typeLineMixed": "{who}{blurb}. {scene} Khó mà gói gọn trong một dáng vẻ duy nhất.",
+  "seenFallback": "Chỉ qua ấn tượng đầu thì khó mà hiểu được người này.",
+  "realFallback": "Bên ngoài và bên trong gần như nhau. Thấy sao thì đúng là vậy.",
   "systemLine": "{system} nghiêng {strength} về “{side}”.",
   "strong": "hẳn",
   "weak": "nhẹ"

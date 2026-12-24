@@ -12,11 +12,12 @@ import type { JSX } from "react";
 import checkoutDictionary from "@/i18n/epic-20261104-checkout.json";
 import formsDictionary from "@/i18n/epic-20261104-forms.json";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
+import { LOCALE_CLIENT_COPY } from "@/i18n/locale-client";
 import { LOCALE_RESULT_SCREEN } from "@/i18n/result-screen";
 
 import { PageLoadingIndicator } from "./PageLoadingIndicator";
 
-type Labels = { readonly ko: string; readonly [locale: string]: string };
+type Labels = { readonly ko: string; readonly en: string; readonly [locale: string]: string };
 
 const SCREENS = {
   checkout: {
@@ -25,7 +26,11 @@ const SCREENS = {
   },
   invite: {
     uxKey: "ux.epic_20261104.06.loading_indicator",
-    labels: { ko: formsDictionary.ko.invite.loading, en: formsDictionary.en.invite.loading },
+    labels: {
+      ko: formsDictionary.ko.invite.loading,
+      en: formsDictionary.en.invite.loading,
+      ...Object.fromEntries(Object.entries(LOCALE_CLIENT_COPY).map(([locale, copy]) => [locale, copy.inviteLoading])),
+    },
   },
   match: {
     uxKey: "ux.epic_20261104.07.loading_indicator",
@@ -45,5 +50,5 @@ export function ScreenLoadingIndicator({ screen }: { screen: LoadingScreenName }
   const { uxKey, labels }: { uxKey: string; labels: Labels } = SCREENS[screen];
   const locale = params?.locale;
   const label = typeof locale === "string" && Object.hasOwn(labels, locale) ? labels[locale] : undefined;
-  return <PageLoadingIndicator uxKey={uxKey} label={label ?? labels.ko} />;
+  return <PageLoadingIndicator uxKey={uxKey} label={label ?? (locale === undefined ? labels.ko : labels.en)} />;
 }

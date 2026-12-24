@@ -16,7 +16,7 @@ import { useRouter } from "next/navigation";
 
 import { TrackOnFirstView } from "@/components/analytics/TrackOnFirstView";
 import { KR_BODY, KR_LABEL, KR_PRIMARY_BUTTON, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
-import type { AppLocale } from "@/i18n/config";
+import type { CopyLocale } from "@/i18n/config";
 import type { AdConsent } from "@/lib/analytics/ad-consent";
 import { getAdConsent, subscribeAdConsent } from "@/lib/analytics/ad-consent-client";
 import { trackEvent } from "@/lib/analytics/client";
@@ -34,7 +34,7 @@ export interface RewardUnlockPanelProps {
   screen: AdUnlockScreen;
   product: PremiumProduct;
   subjectId: string;
-  locale: AppLocale;
+  locale: CopyLocale;
   unitPath: string;
   messages: AdUnlockMessages;
   detailHref: string;

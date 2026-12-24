@@ -42,11 +42,11 @@ it("주소의 로캘이 en 이면 영어 문구가 나온다", () => {
   expect(screen.getByRole("status").textContent).toBe("Loading the invitation");
 });
 
-it("주소의 로캘이 사전에 없는 값이면 한국어 문구가 나온다", () => {
+it("주소의 로캘이 사전에 없는 값이면 영어 문구가 나온다", () => {
   nav.params = { locale: "constructor" };
   render(<ScreenLoadingIndicator screen="match" />);
 
-  expect(screen.getByRole("status").textContent).toBe("궁합을 불러오고 있어요");
+  expect(screen.getByRole("status").textContent).toBe("Loading your match");
 });
 
 it("useParams 가 null 이면 던지지 않고 한국어 문구가 나온다", () => {

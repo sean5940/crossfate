@@ -17,12 +17,9 @@ export interface TimingMessages {
 export const TIMING_MESSAGES_KO: TimingMessages = resultTimingDictionary.ko;
 export const TIMING_MESSAGES_EN: TimingMessages = resultTimingDictionary.en;
 
-const DICTIONARY: Readonly<Record<string, TimingMessages>> = resultTimingDictionary;
-
-/** 사전에 없는 로캘은 한국어 문구를 돌려준다. */
+/** 번역이 없는 언어는 영어 문구를 돌려준다. */
 export function getTimingMessages(locale: AppLocale): TimingMessages {
-  const messages = Object.hasOwn(DICTIONARY, locale) ? DICTIONARY[locale] : undefined;
-  return messages ?? TIMING_MESSAGES_KO;
+  return locale === "ko" ? TIMING_MESSAGES_KO : TIMING_MESSAGES_EN;
 }
 
 /**

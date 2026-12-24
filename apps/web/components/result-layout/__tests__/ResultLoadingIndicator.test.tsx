@@ -42,11 +42,11 @@ it("useParams 가 null 이면 던지지 않고 한국어 문구가 나온다", (
   expect(statusText()).toBe("결과를 불러오고 있어요");
 });
 
-it("주소의 로캘이 사전에 없는 값이면 한국어 문구가 나온다", () => {
+it("주소의 로캘이 사전에 없는 값이면 영어 문구가 나온다", () => {
   nav.params = { locale: "constructor" };
   render(<ResultLoadingIndicator />);
 
-  expect(statusText()).toBe("결과를 불러오고 있어요");
+  expect(statusText()).toBe("Loading your result");
 });
 
 it("자리표시 첫 칸은 줄을 그리지 않은 빈 칸 하나이고 구획 줄은 셋이다", () => {

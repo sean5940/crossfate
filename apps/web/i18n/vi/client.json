@@ -1,0 +1,27 @@
+{
+  "consent": {
+    "regionLabel": "Đồng ý cookie phân tích",
+    "text": "Chúng tôi dùng cookie Google Analytics để đếm xem tính năng nào được dùng nhiều. Cookie chỉ bật khi bạn cho phép.",
+    "privacyLink": "Xem chi tiết trong Chính sách quyền riêng tư",
+    "accept": "Cho phép cookie phân tích",
+    "reject": "Không cho phép",
+    "cookieSettings": "Cài đặt cookie"
+  },
+  "inviteLoading": "Đang tải lời mời",
+  "resultLayout": {
+    "fortuneSummaryTitle": "Vận năm nay của bạn",
+    "personalityTitle": "Tính cách",
+    "loading": "Đang tải kết quả",
+    "birthTimeNotice": "Bạn chưa nhập giờ sinh nên những phần cần giờ sinh không có trong kết quả."
+  },
+  "reaction": {
+    "heading": "Có giống bạn không?",
+    "yes": "Giống tôi",
+    "no": "Không giống",
+    "saved": "Đã lưu",
+    "clearHint": "Bấm lại câu trả lời đó để bỏ chọn",
+    "processing": "Đang xử lý…",
+    "errorServer": "Chưa xử lý được. Hãy bấm lại.",
+    "errorOffline": "Bạn đang mất mạng nên chưa xử lý được. Hãy kiểm tra kết nối rồi bấm lại."
+  }
+}

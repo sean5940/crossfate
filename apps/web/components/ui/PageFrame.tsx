@@ -2,6 +2,7 @@ import type { ComponentProps, JSX } from "react";
 
 import type { Locale } from "@crossfate/narrate";
 
+import { appLocaleOf } from "@/i18n/config";
 import { openLocales } from "@/i18n/locale-route";
 
 import { ScreenFrame } from "./ScreenFrame";
@@ -13,5 +14,5 @@ export function PageFrame({
 }: Omit<ComponentProps<typeof ScreenFrame>, "locale" | "open"> & { locale: Locale }): JSX.Element {
   // 열린 언어는 빌드 때 박히므로 환경변수 이름을 글자 그대로 적는다.
   const open = openLocales({ ENABLED_LOCALES: process.env.ENABLED_LOCALES });
-  return <ScreenFrame locale={locale === "en" ? "en" : "ko"} open={open} {...rest} />;
+  return <ScreenFrame locale={appLocaleOf(locale)} open={open} {...rest} />;
 }

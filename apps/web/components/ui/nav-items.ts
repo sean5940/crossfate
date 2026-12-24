@@ -3,7 +3,6 @@ import type { AppLocale } from "@/i18n/config";
 import { publicPath } from "@/i18n/public-path";
 import { guideIndexLinkLang } from "@/server/guides/guide-routing";
 import { getGuideArticles } from "@/server/guides/guide-source";
-import { birthPagePath } from "@/server/newyear/paths";
 import { isIndexingReleased } from "@/server/seo/release";
 
 export type NavKey = "home" | "birth" | "omikuji" | "guide" | "types";
@@ -15,7 +14,7 @@ export function navItems(locale: AppLocale): NavItem[] {
   const guideOpen = isIndexingReleased() && guideIndexLinkLang(locale, getGuideArticles()) !== null;
   const items: (NavItem | false)[] = [
     { key: "home", href: publicPath(locale, "") },
-    { key: "birth", href: birthPagePath(locale) },
+    { key: "birth", href: publicPath(locale, "/birth") },
     locale === "ko" && { key: "omikuji", href: publicPath(locale, "/santong") },
     guideOpen && { key: "guide", href: publicPath(locale, "/guides") },
     locale === "ko" && { key: "types", href: publicPath(locale, "/type") },

@@ -1,6 +1,6 @@
 {
-  "resultSectionGroups": { "self": "ฉันเป็นคนแบบไหน", "timing": "ช่วงเวลา", "more": "ดูเพิ่มเติม" },
-  "resultType": { "link": "ดูคำอธิบายประเภท" },
+  "resultSectionGroups": { "self": "ฉันเป็นคนแบบไหน", "timing": "ช่วงชีวิต", "more": "ดูเพิ่มเติม" },
+  "resultType": { "link": "อ่านเรื่องประเภทนี้" },
   "match": {
     "typeCardsHeading": "ประเภทของทั้งสองคน",
     "shareTitle": "ส่งดวงสมพงษ์นี้ให้อีกฝ่าย",
