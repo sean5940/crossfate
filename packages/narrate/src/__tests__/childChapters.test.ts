@@ -6,6 +6,7 @@ import * as F from "../fortune";
 import type { Locale } from "../locale";
 import { pack } from "../packs";
 import { buildLuckReport, type LuckChapterDetail } from "../premium/luckReport";
+import decadesKo from "../variety/decades-ko.json";
 
 /*
  * 대운 첫 구간이 3~12세에 걸리는 사람의 결과 화면에 어른 장면이 나오지 않는지 본다.
@@ -93,14 +94,21 @@ const ADULT_ROWS = ROWS.filter(({ period }) => !isChild(period.toAge));
 const describeRow = ({ chapter, period }: Row) =>
   `${period.fromAge}~${period.toAge}세 ${period.tenGod}: ${chapter.headline} / ${chapter.copy}`;
 
-// 앞 구간에 같은 십신이 없으면 decade 이고 있으면 가장 가까운 앞 구간을 가리키는 반복 문장이다.
+// 나이대 경계도 구현을 부르지 않고 한 번 더 적는다. 구간 한가운데 나이가 25·40·55·70 에서 갈린다.
+function expectedLead({ tenGod, fromAge, toAge }: Period): { headline: string; copy: string } {
+  const mid = (fromAge + toAge) / 2;
+  const band = mid < 25 ? "youth" : mid < 40 ? "settle" : mid < 55 ? "middle" : mid < 70 ? "later" : "elder";
+  return (decadesKo as Record<string, Record<string, { headline: string; copy: string }>>)[tenGod]![band]!;
+}
+
+// 앞 구간에 같은 십신이 없으면 나이대 글이고 있으면 가장 가까운 앞 구간을 가리키는 반복 문장이다.
 function expectedAdultCopy({ period, periods, index }: Row): string {
   const t = pack(KO).fortune;
   const previous = periods
     .slice(0, index)
     .map((p) => p.tenGod)
     .lastIndexOf(period.tenGod);
-  if (previous < 0) return STAGES[period.tenGod]?.decade ?? "";
+  if (previous < 0) return expectedLead(period).copy;
   const earlier = periods[previous]!;
   return fmt(previous === index - 1 ? t.repeatAdjacent : t.repeatLater, {
     previous: fmt(t.ageRange, { from: earlier.fromAge, to: earlier.toAge }),
@@ -183,10 +191,10 @@ describe("어린 구간 문장", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("끝 나이가 13 이상인 구간의 제목과 본문은 사전의 기존 문장 그대로다", () => {
+  it("끝 나이가 13 이상인 구간의 제목과 본문은 나이대에 맞춘 글이다", () => {
     const wrong = ADULT_ROWS.filter(
       (row) =>
-        row.chapter.headline !== STAGES[row.period.tenGod]?.headline ||
+        row.chapter.headline !== expectedLead(row.period).headline ||
         row.chapter.copy !== expectedAdultCopy(row),
     ).map(describeRow);
     expect(wrong).toEqual([]);
