@@ -192,6 +192,7 @@ superseded-by: null
 ### 문구 파일 위치
 
 - 화면 문구 틀은 `apps/web/i18n/<언어>/` 의 `ui.json`·`faq.json`·`systems.json`·`compares.json` 에 둔다. 한국어 기준본이 곧 타입이라(`apps/web/i18n/messages.ts`) 다른 언어 파일에 빠진 키가 있으면 타입 검사가 걸린다. `ui.json` 에 키를 더하면 언어 아홉 개의 파일을 함께 고쳐야 한다.
+- 자기 칸 글은 한국어를 `packages/narrate/src/birth-cell/` 의 코드에, 다른 다섯 언어를 `birth-cell/locales/<언어>.json` 에 둔다. 아홉 언어 공통 키를 견주는 `packages/narrate/src/locales/` 와 따로 둔 자료다. 고치면 `birth-cell-locales.test.ts` 가 언어마다 4,392개를 모두 엮어 빈 글·한글 섞임·겹치는 이름·길이를 본다. 여섯 언어가 함께 실리므로 `"use client"` 컴포넌트에서 가져오지 않고 엮은 글만 넘긴다.
 - 한두 언어(한국어·영어)에만 필요한 새 문구는 `i18n/<언어>/` 폴더나 `ui.json` 에 넣지 않는다. 언어를 키로 삼은 단일 JSON(`apps/web/i18n/privacy-ga4.json`·`apps/web/i18n/result-layout.json`)이나 컴포넌트 옆 `messages.ts` 상수(예: `apps/web/components/reactions/messages.ts`)에 둔다.
 
 ### UX Key

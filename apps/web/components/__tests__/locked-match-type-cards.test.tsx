@@ -44,4 +44,20 @@ describe("궁합 화면 유형 카드", () => {
       expect(img.getAttribute("class")?.split(/\s+/)).toEqual(expect.arrayContaining(["h-14", "w-14", ...TYPE_ART_FRAME_CLASS.split(/\s+/)]));
     }
   });
+
+  it("별명을 넘기면 유형 이름 바로 아래에 사람마다 나오고 근거 문장이 카드 아래에 한 번 나온다", () => {
+    const people = PEOPLE.map((person, index) => ({ ...person, seasonName: ["봄에 온 잔치꾼", "겨울에 온 살림꾼"][index] }));
+    const html = renderToStaticMarkup(<LockedMatchTypeCards heading="두 사람의 유형" people={people} note="별명 근거" />);
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const names = Array.from(doc.querySelectorAll("[data-birth-cell=season]"));
+    expect(names.map((el) => [el.previousElementSibling?.textContent, el.textContent])).toEqual([
+      ["돌벌 유형", "봄에 온 잔치꾼"],
+      ["물새 유형", "겨울에 온 살림꾼"],
+    ]);
+    expect(Array.from(doc.querySelectorAll("[data-birth-cell=season-basis]")).map((el) => el.textContent)).toEqual(["별명 근거"]);
+  });
+
+  it("별명이 없으면 별명 줄도 근거 문장도 없다", () => {
+    expect(render().querySelectorAll("[data-birth-cell]")).toHaveLength(0);
+  });
 });

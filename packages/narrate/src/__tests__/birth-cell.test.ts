@@ -147,7 +147,7 @@ describe("칸 글 자료", () => {
 
 describe("칸 글 엮기", () => {
   it("4,392칸의 이름과 글이 모두 다르고 길이 범위 안이다", () => {
-    const texts = allBirthCells().map(birthCellText);
+    const texts = allBirthCells().map((cell) => birthCellText(cell));
     expect(new Set(texts.map(({ name }) => name)).size).toBe(4392);
     expect(new Set(texts.map(({ text }) => text)).size).toBe(4392);
     expect(texts.filter(({ name, text }) => charCount(name) > 20 || charCount(text) < 120)).toEqual([]);
@@ -177,8 +177,8 @@ describe("화면에 그릴 칸", () => {
     expect(birthCellView({ date: "2024-02-04" }, "ko")?.index).toBe(412);
   });
 
-  it("영어이거나 날짜를 읽을 수 없으면 null 이다", () => {
-    expect(birthCellView({ date: "2024-02-29" }, "en")).toBeNull();
+  it("글이 없는 언어이거나 날짜를 읽을 수 없으면 null 이다", () => {
+    expect(birthCellView({ date: "2024-02-29" }, "ar")).toBeNull();
     expect(birthCellView({ date: "2023-02-29" }, "ko")).toBeNull();
     expect(birthCellView({ date: "" }, "ko")).toBeNull();
     expect(birthCellView({ date: "2024-03-01", time: "25:00" }, "ko")).toBeNull();

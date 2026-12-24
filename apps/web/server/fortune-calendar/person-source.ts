@@ -14,6 +14,8 @@ import "server-only";
  */
 
 import { computeSajuBirth } from "@crossfate/engines";
+import { birthCellSeasonView, type BirthCellSeasonView } from "@crossfate/narrate";
+
 import { getMatch, getReading } from "@/lib/store";
 import type { StoredReading } from "@/lib/db/types";
 import type { BirthDate, Stem } from "./calendar-math";
@@ -22,6 +24,8 @@ import { subAxesOfReading } from "./person-sub-axes";
 export interface FortunePerson {
   birth: BirthDate;
   dayMaster: Stem;
+  /** 태어난 계절과 띠로 지은 별명. 달과 날이 드러나지 않는다. */
+  seasonCell?: BirthCellSeasonView | null;
 }
 
 /** `a`·`b` 는 기존 궁합의 두 사람 순서다. */
@@ -49,7 +53,7 @@ function toPerson(reading: StoredReading): FortunePerson {
   const dayMaster = STEM_NAMES.indexOf(dayStem);
   // 엔진 반환형이 string 이라 타입으로는 못 막는다. 모르는 글자를 갑으로 읽어 엉뚱한 운세를 내지 않게 여기서 멈춘다
   if (dayMaster < 0) throw new Error(`알 수 없는 일간: ${dayStem}`);
-  return { birth: { year, month, day }, dayMaster: dayMaster as Stem };
+  return { birth: { year, month, day }, dayMaster: dayMaster as Stem, seasonCell: birthCellSeasonView(reading.input, "ko") };
 }
 
 async function readPerson(resultId: string): Promise<FortunePerson | null> {

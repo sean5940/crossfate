@@ -13,6 +13,8 @@ import type { RenderResult } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { GROUP_PEER_SEASON_NAMES_OPEN } from "@/lib/group-season-name-switch";
+
 import { GroupActions } from "../GroupActions";
 import { GroupArea } from "../GroupArea";
 import { GroupDeepArea } from "../GroupDeepArea";
@@ -27,6 +29,7 @@ import {
   GROUP_PAGE_MESSAGES_KO,
   JOIN_MESSAGES_KO,
   JOIN_VISIBILITY_NOTICE_KO,
+  joinVisibilityNoticeKo,
   KEPT_PANEL_MESSAGES_KO,
 } from "../group-messages";
 import { periodDeepMessagesKo } from "../messages";
@@ -146,6 +149,14 @@ describe("06 들어오기", () => {
     expect(at("group_exists_notice") + 1).toBe(at("visibility_notice"));
   });
 
+  it("동료 별명을 켰을 때만 안내가 별명도 알린다", () => {
+    expect(joinVisibilityNoticeKo(false)).toBe(
+      "들어오면 동료들도 나와의 종합 점수와 올해 궁합 한 줄을 봐요. 자세한 풀이를 산 동료는 나와의 일하는 방식 점수와 풀이, 같이 일하는 요령까지 봐요.",
+    );
+    expect(joinVisibilityNoticeKo(true)).toContain("들어오면 동료들도 태어난 계절과 띠로 지은 내 별명과 나와의 종합 점수와");
+    expect(JOIN_VISIBILITY_NOTICE_KO).toBe(joinVisibilityNoticeKo(GROUP_PEER_SEASON_NAMES_OPEN));
+  });
+
   it("처음 화면과 처리 중 화면의 Key 가 모두 표 안에 있다", () => {
     vi.stubGlobal("fetch", vi.fn(never));
     const view = renderForm();
@@ -188,7 +199,7 @@ describe("07 그룹 페이지의 조각", () => {
   });
 
   it("동료 목록은 동료가 있을 때와 혼자일 때 모두 표 안 Key 만 낸다", () => {
-    const peers = [{ memberNo: 1, overallScore: 78, year: 2026, yearLine: "한 줄" }];
+    const peers = [{ memberNo: 1, seasonName: null, overallScore: 78, year: 2026, yearLine: "한 줄" }];
     expectKeysInTables(render(createElement(GroupPeerList, { peers, invitePath: "/ko/group/g-1/join", messages: GROUP_PAGE_MESSAGES_KO })));
     cleanup();
     expectKeysInTables(render(createElement(GroupPeerList, { peers: [], invitePath: "/ko/group/g-1/join", messages: GROUP_PAGE_MESSAGES_KO })));

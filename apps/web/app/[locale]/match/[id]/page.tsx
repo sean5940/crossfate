@@ -7,6 +7,7 @@ import { crossRead } from "@crossfate/axes";
 import { computeAll } from "@crossfate/engines";
 import { matchRead } from "@crossfate/match";
 import {
+  birthCellSeasonView,
   buildMatchProfile,
   buildMatchReport,
   buildProfile,
@@ -115,6 +116,9 @@ export default async function MatchPage({ params, searchParams }: Params) {
   const profileA = buildProfile(crossA, a.nickname, locale);
   const profileB = buildProfile(crossB, b.nickname, locale);
   const profile = buildMatchProfile(reading, { name: nameA, profile: profileA }, { name: nameB, profile: profileB }, locale);
+
+  // 개인 결과의 자기 칸 이름은 태어난 달과 날이 풀린다. 이 화면은 그대로 남에게 보내는 화면이라 계절과 띠로 지은 이름만 보인다.
+  const seasonCells = [birthCellSeasonView(a.input, locale), birthCellSeasonView(b.input, locale)] as const;
 
   // 궁합은 점수부터 유료다(products.ts). 한 사람이 열면 같은 링크로 둘 다 본다.
   const purchase = await findUnlockedPurchase("match-deep", id);
@@ -299,9 +303,10 @@ export default async function MatchPage({ params, searchParams }: Params) {
               typeCards={
                 <LockedMatchTypeCards
                   heading={matchMessages.typeCardsHeading}
+                  note={(seasonCells[0] ?? seasonCells[1])?.basis}
                   people={[
-                    { name: nameA, typeName: profileA.typeName, imageSrc: typeArtSrcForArt(profileA.typeArt) },
-                    { name: nameB, typeName: profileB.typeName, imageSrc: typeArtSrcForArt(profileB.typeArt) },
+                    { name: nameA, typeName: profileA.typeName, seasonName: seasonCells[0]?.name, imageSrc: typeArtSrcForArt(profileA.typeArt) },
+                    { name: nameB, typeName: profileB.typeName, seasonName: seasonCells[1]?.name, imageSrc: typeArtSrcForArt(profileB.typeArt) },
                   ]}
                 />
               }
@@ -336,7 +341,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
           <PatchGrid columns={1}>
             {/* 점수 숫자와 게이지는 궁합 유료 항목이라 무료 기간 기록만 그린다. 제목·등급·총평은 늘 보인다. */}
             <MatchHero profile={profile} t={t} scoreVisible={legacy} />
-            <PeopleStrip profile={profile} />
+            <PeopleStrip profile={profile} cells={seasonCells} />
             {/* 산 궁합을 다시 여는 길은 이 주소뿐이다. 맨 아래에 두면 놓치므로 상단 소개 바로 밑에 둔다. */}
             <MatchShareBox
               state="unlocked"
