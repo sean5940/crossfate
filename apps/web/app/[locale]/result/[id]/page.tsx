@@ -556,7 +556,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
             rewardCard={rewardCard}
             afterSections={null}
             layout={layout}
-            birthCell={isEpicDictionaryLocale(locale) ? birthCellView(stored.input, locale) : null}
+            birthCell={birthCellView(stored.input, locale)}
           />
         </div>
       </ResultPageFrame>

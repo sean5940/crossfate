@@ -6,7 +6,7 @@
 import type { JSX } from "react";
 
 import { epicUxKey } from "@/components/checkout/ux-key";
-import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE } from "@/components/newyear/kr-ui";
+import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { TYPE_ART_FRAME_CLASS } from "@/components/type-art-frame";
 import { TYPE_ART_UX_KEYS } from "@/components/type-art-ux-key";
 import { patchClass, PatchGrid } from "@/components/ui/Patch";
@@ -38,12 +38,14 @@ export function LockedMatchBody({ typeCards, lockedScore, yearLine, paidSlot, sh
 export interface LockedMatchPerson {
   name: string;
   typeName: string;
+  /** 태어난 계절과 띠로 지은 별명. 글이 없는 언어면 없다. */
+  seasonName?: string;
   /** 판 값이 붙은 유형 그림 주소(`typeArtSrcForArt`). 그대로 `src` 로 쓴다. */
   imageSrc: string;
 }
 
-/** 두 사람 유형 카드 묶음. 375px 에서도 두 열이고 유형 이름이 길면 줄을 바꾼다. */
-export function LockedMatchTypeCards({ heading, people }: { heading: string; people: readonly LockedMatchPerson[] }): JSX.Element {
+/** 두 사람 유형 카드 묶음. `note` 는 별명을 무엇으로 지었는지 밝히는 문장이다. 375px 에서도 두 열이고 유형 이름이 길면 줄을 바꾼다. */
+export function LockedMatchTypeCards({ heading, people, note }: { heading: string; people: readonly LockedMatchPerson[]; note?: string }): JSX.Element {
   return (
     <section data-ui="patch" data-ux-key={epicUxKey("07", "type_cards")} className={patchClass("kr-saemosi")}>
       <h2 data-ux-key={epicUxKey("07", "type_cards_heading")} className={`${KR_BRAND} break-keep`}>
@@ -66,9 +68,19 @@ export function LockedMatchTypeCards({ heading, people }: { heading: string; peo
             <p data-ux-key={TYPE_ART_UX_KEYS.matchName} className={`${KR_BODY} mt-1 max-w-full font-bold break-keep [overflow-wrap:anywhere]`}>
               {person.typeName}
             </p>
+            {person.seasonName && (
+              <p data-birth-cell="season" className={`${KR_LABEL} mt-1 max-w-full break-keep [overflow-wrap:anywhere]`}>
+                {person.seasonName}
+              </p>
+            )}
           </li>
         ))}
       </ul>
+      {note && (
+        <p data-birth-cell="season-basis" className={`${KR_CAPTION} mt-4 break-keep text-(--kr-text-muted)`}>
+          {note}
+        </p>
+      )}
     </section>
   );
 }

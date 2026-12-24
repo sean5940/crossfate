@@ -1,11 +1,11 @@
 /**
  * 그룹 동료 간단판 목록(07)이다 (ADR-0007 6절 `GroupPeerList`).
- * 머리말(`member_list_heading`) 아래에 동료마다 카드(`member_card`)를 하나씩 그리고, 카드에는 동료 표시·종합 점수·그해 한 줄이 든다.
+ * 머리말(`member_list_heading`) 아래에 동료마다 카드(`member_card`)를 하나씩 그리고, 카드에는 동료 표시·종합 점수·그해 한 줄이 든다. 별명을 받으면 동료 표시 아래에 그린다.
  * 동료가 없으면 목록(`member_list`) 대신 혼자인 그룹 안내(`solo_notice`)와 바로 아래 초대 링크를 그린다.
  * 동료가 있을 때의 아래쪽 초대 링크는 부르는 페이지가 `GroupInviteLink` 로 따로 둔다.
  */
 
-import { KR_BRAND, KR_LABEL } from "@/components/newyear/kr-ui";
+import { KR_BODY, KR_BRAND, KR_LABEL } from "@/components/newyear/kr-ui";
 import type { ShareSurface } from "@/lib/share/share-marker";
 import type { GroupPeerCard } from "@/server/groups/group-view";
 
@@ -42,6 +42,11 @@ export function GroupPeerList({ peers, invitePath, messages, surface }: GroupPee
               <p className="font-bold" {...fcKeyAttr("07", "member_label")}>
                 {messages.memberLabel(peer.memberNo)}
               </p>
+              {peer.seasonName !== null && (
+                <p data-birth-cell="season" className={`${KR_BODY} break-keep`}>
+                  {peer.seasonName}
+                </p>
+              )}
               <p className={`${KR_LABEL} mt-1`} {...fcKeyAttr("07", "overall_score")}>
                 {messages.overallScore(peer.overallScore)}
               </p>

@@ -5,6 +5,9 @@
  * 소유 쿠키는 결과마다 `own_<결과 id>` 하나다 (`apps/web/lib/ownership.ts:18-66`).
  */
 
+import type { BirthCellSeasonView } from "@crossfate/narrate";
+
+import { GROUP_PEER_SEASON_NAMES_OPEN } from "@/lib/group-season-name-switch";
 import { isYearKey, kstYear } from "@/server/fortune-calendar/kst-period";
 import { getOwnershipReader } from "@/server/fortune-calendar/ownership";
 import type { OwnershipReader } from "@/server/fortune-calendar/ownership";
@@ -26,6 +29,8 @@ import { overallWorkScore, workAxisScores } from "./work-axes";
 
 export interface GroupPeerCard {
   memberNo: number;
+  /** 태어난 계절과 띠로 지은 별명. 동료 별명 스위치가 꺼졌거나 지을 수 없으면 null 이다. */
+  seasonName: string | null;
   overallScore: number;
   year: number;
   yearLine: string;
@@ -40,6 +45,8 @@ export type GroupView =
       groupId: string;
       selfResultId: string;
       selfMemberNo: number;
+      /** 내 별명과 무엇으로 지었는지 밝히는 문장. 값을 못 읽으면 null 이다. */
+      selfSeasonCell: BirthCellSeasonView | null;
       isCreatorMember: boolean;
       isLastMember: boolean;
       viewerHasKeepablePurchase: boolean;
@@ -62,10 +69,11 @@ export interface GroupViewDeps {
  * 그룹 행이 없거나 결과 있는 멤버가 0명이면 `no_group` 이다. `isLastMember` 는 peers 가 빈 member 다.
  * 결과가 지워졌는데 정리가 빠진 멤버(사람이나 소축 값을 못 읽는 멤버)는 없는 사람으로 센다. 저장소에는 쓰지 않는다.
  * 쿠키의 결과가 멤버가 아니면 `join` 이다. 쿠키의 결과가 멤버이나 값만 못 읽으면 동료 카드 없는 `member` 다. 멤버 화면의 그룹 상세 칸은 보는 멤버 기준이다. deep 은 지금 해 자리이고 pastYears 는 이 멤버가 산 지난해(최근부터)다.
+ * 동료 별명은 `peerSeasonNames`(없으면 스위치 값)가 참일 때만 담는다. 꺼진 동안에는 응답에도 싣지 않는다.
  * selected 는 `?year=` 가 pastYears 에 있을 때만 받고 paid 는 `?paid=group:YYYY` 의 그 해 자리가 산 상태일 때만 살린다.
  */
 export async function getGroupView(
-  input: { groupId: string; locale: string; now: Date; selectedYear?: string; paid?: string },
+  input: { groupId: string; locale: string; now: Date; selectedYear?: string; paid?: string; peerSeasonNames?: boolean },
   cookieHeader: string | null,
   deps?: GroupViewDeps,
 ): Promise<GroupView> {
@@ -75,7 +83,7 @@ export async function getGroupView(
     owners: getOwnershipReader(),
     persons: getPersonSource(),
   };
-  const { groupId } = input;
+  const { groupId, peerSeasonNames = GROUP_PEER_SEASON_NAMES_OPEN } = input;
 
   const group = await groups.findGroup(groupId);
   if (group === null) return { kind: "no_group" };
@@ -101,6 +109,7 @@ export async function getGroupView(
       groupId,
       selfResultId: unreadableSelf.resultId,
       selfMemberNo: unreadableSelf.memberNo,
+      selfSeasonCell: null,
       isCreatorMember: false,
       isLastMember: false,
       viewerHasKeepablePurchase: false,
@@ -119,6 +128,7 @@ export async function getGroupView(
     .filter((entry) => entry !== self)
     .map((peer) => ({
       memberNo: peer.member.memberNo,
+      seasonName: peerSeasonNames ? (peer.person.seasonCell?.name ?? null) : null,
       overallScore: overallWorkScore(workAxisScores(self.subAxes, peer.subAxes)),
       year,
       yearLine: workYearLine(self.person, peer.person, year),
@@ -159,6 +169,7 @@ export async function getGroupView(
     groupId,
     selfResultId: viewerResultId,
     selfMemberNo: self.member.memberNo,
+    selfSeasonCell: self.person.seasonCell ?? null,
     isCreatorMember: group.creatorResultId === viewerResultId,
     isLastMember: peerCount === 0,
     viewerHasKeepablePurchase: keepable,

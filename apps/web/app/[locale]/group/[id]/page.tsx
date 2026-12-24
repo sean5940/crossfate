@@ -23,7 +23,7 @@ import { periodDeepMessagesKo } from "@/components/fortune-calendar/messages";
 import type { PeriodDeepMessages } from "@/components/fortune-calendar/messages";
 import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { fcKeyAttr } from "@/components/fortune-calendar/ux-key";
-import { KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { KR_BODY, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { localePath } from "@/i18n/config";
@@ -109,10 +109,22 @@ export default async function Page({
             <h1 className={`${KR_HEADLINE} break-keep`} {...fcKeyAttr("07", "group_title")}>
               {messages.title}
             </h1>
-            <p className={`${KR_LABEL} mt-1 mb-8 text-(--kr-text-muted)`} {...fcKeyAttr("07", "self_label")}>
+            <p className={`${KR_LABEL} mt-1 text-(--kr-text-muted)`} {...fcKeyAttr("07", "self_label")}>
               {messages.selfLabel(view.selfMemberNo)}
             </p>
-            <GroupPeerList peers={view.peers} invitePath={view.invitePath} messages={messages} surface="group" />
+            {view.selfSeasonCell !== null && (
+              <>
+                <p data-birth-cell="season" className={`${KR_BODY} mt-1 font-bold break-keep`}>
+                  {view.selfSeasonCell.name}
+                </p>
+                <p data-birth-cell="season-basis" className={`${KR_CAPTION} break-keep text-(--kr-text-muted)`}>
+                  {view.selfSeasonCell.basis}
+                </p>
+              </>
+            )}
+            <div className="mt-8">
+              <GroupPeerList peers={view.peers} invitePath={view.invitePath} messages={messages} surface="group" />
+            </div>
           </Patch>
           {view.deep !== null && (
             <Patch tone="kr-saemosi" weave>
