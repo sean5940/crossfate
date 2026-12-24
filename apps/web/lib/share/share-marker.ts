@@ -4,9 +4,15 @@
  */
 import type { ShareMethod } from "@/lib/traffic/share-tag";
 
-export type ShareSurface = "omikuji" | "result" | "match" | "group";
+export type ShareSurface = "omikuji" | "result" | "match" | "group" | "taekil";
 
-export const SHARE_SURFACES: readonly ["omikuji", "result", "match", "group"] = ["omikuji", "result", "match", "group"];
+export const SHARE_SURFACES: readonly ["omikuji", "result", "match", "group", "taekil"] = [
+  "omikuji",
+  "result",
+  "match",
+  "group",
+  "taekil",
+];
 
 export const SHARE_MARKER_PARAM = "share";
 
@@ -42,7 +48,7 @@ export function stripShareMarker(url: string): string {
   return found ? stripped : url;
 }
 
-/** `location.search` 꼴에서 값이 네 화면 안인 첫 표지를 낸다. 없으면 null 이다. */
+/** `location.search` 꼴에서 값이 위 화면 목록에 든 첫 표지를 낸다. 없으면 null 이다. */
 export function shareMarkerOf(search: string): ShareSurface | null {
   const values = new URLSearchParams(search).getAll(SHARE_MARKER_PARAM);
   for (const value of values) {

@@ -3,6 +3,7 @@
  * Worker 진입점이 이 파일을 부르므로 `@/` 별칭 없이 상대 경로만 쓴다.
  */
 import { publicPath } from "../../i18n/public-path";
+import { isSonnalPath } from "./sonnal";
 
 export type DateTool = "manse" | "iljin" | "taekil";
 
@@ -25,7 +26,7 @@ export function dateToolHref(tool: DateTool): string {
   return publicPath("ko", `/${tool}`);
 }
 
-/** 어느 언어 신호에서도 옮기지 않을 한국어 전용 주소인지 본다. 끝에 `/` 가 붙은 주소도 같은 화면이다. */
+/** 어느 언어 신호에서도 옮기지 않을 한국어 전용 주소인지 본다. 손 없는 날 쪽도 한국어에만 있다. 끝에 `/` 가 붙은 주소도 같은 화면이다. */
 export function koreanOnlyPath(pathname: string): boolean {
-  return DATE_TOOL_ENTRIES.some(({ path }) => pathname === path || pathname === `${path}/`);
+  return isSonnalPath(pathname) || DATE_TOOL_ENTRIES.some(({ path }) => pathname === path || pathname === `${path}/`);
 }

@@ -26,13 +26,15 @@ export interface DateToolQuery {
   tool: DateTool;
   input: BirthInput;
   today: DateKey;
+  /** 일진을 읽을 날이다. 없으면 오늘이다. */
+  day?: DateKey;
   purpose: TaekilPurpose;
   month: YearMonth;
 }
 
 export function computeDateTool(
   engine: Engine,
-  { tool, input, today, purpose, month }: DateToolQuery,
+  { tool, input, today, day = today, purpose, month }: DateToolQuery,
 ): { ok: true; result: DateToolResult } | { ok: false; error: BirthDraftError } {
   if (tool === "manse") {
     const table = engine.computeManseTable(input);
@@ -40,10 +42,10 @@ export function computeDateTool(
     return { ok: true, result: { tool, table, rules: engine.MANSE_RULE_LINES } };
   }
   if (tool === "iljin") {
-    const daily = engine.dailyIljin(input, today);
+    const daily = engine.dailyIljin(input, day);
     if (!daily.ok) return daily;
-    const lunar = engine.solarToLunar(today);
-    if (lunar === null) throw new Error("오늘의 음력 날짜를 얻지 못했다");
+    const lunar = engine.solarToLunar(day);
+    if (lunar === null) throw new Error("고른 날의 음력 날짜를 얻지 못했다");
     return { ok: true, result: { tool, daily, lunar } };
   }
   const picked = engine.pickTaekil(input, purpose, month, { from: today.startsWith(month) ? today : `${month}-01` });

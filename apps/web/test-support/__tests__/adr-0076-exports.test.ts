@@ -227,8 +227,8 @@ describe("ADR-0076 6절 공개 이름", () => {
     type Env = Readonly<Record<string, string | undefined>>;
     type PageLocale = "ko" | "en";
 
-    expectTypeOf<ShareSurface>().toEqualTypeOf<"omikuji" | "result" | "match" | "group">();
-    expectTypeOf(SHARE_SURFACES).toEqualTypeOf<readonly ["omikuji", "result", "match", "group"]>();
+    expectTypeOf<ShareSurface>().toEqualTypeOf<"omikuji" | "result" | "match" | "group" | "taekil">();
+    expectTypeOf(SHARE_SURFACES).toEqualTypeOf<readonly ["omikuji", "result", "match", "group", "taekil"]>();
     expectTypeOf(withShareMarker).toEqualTypeOf<(url: string, surface: ShareSurface) => string>();
     expectTypeOf(stripShareMarker).toEqualTypeOf<(url: string) => string>();
     expectTypeOf(shareMarkerOf).toEqualTypeOf<(search: string) => ShareSurface | null>();
@@ -336,7 +336,7 @@ describe("ADR-0076 6절 공개 이름", () => {
 
 describe("ADR-0076 상수의 값", () => {
   it("공유 표지와 유입 비콘", () => {
-    expect(SHARE_SURFACES).toEqual(["omikuji", "result", "match", "group"]);
+    expect(SHARE_SURFACES).toEqual(["omikuji", "result", "match", "group", "taekil"]);
     expect(SHARE_MARKER_PARAM).toBe("share");
     expect(ENTRY_VIEW_SESSION_KEY).toBe("cf_entry_view");
   });
@@ -357,7 +357,7 @@ describe("ADR-0076 상수의 값", () => {
     expect(clusterRefKey({ kind: "compare", slug: "saju-vs-thai" })).toBe("compare:saju-vs-thai");
   });
 
-  it("언어 표는 유형 목록·뽑기 화면·날짜 도구 화면만 한국어로 묶는다", () => {
+  it("언어 표는 유형 목록·뽑기 화면·날짜 도구·손 없는 날 화면만 한국어로 묶는다", () => {
     expect(PAGE_KIND_LOCALES).toEqual({
       home: "enabled",
       system: "enabled",
@@ -371,6 +371,7 @@ describe("ADR-0076 상수의 값", () => {
       newyear: ["ko", "en"],
       newyear_ddi: ["ko", "en"],
       date_tool: ["ko"],
+      sonnal: ["ko"],
     });
   });
 

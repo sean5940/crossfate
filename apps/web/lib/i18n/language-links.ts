@@ -105,6 +105,8 @@ export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string
     "/santong/result/[day]/[n]",
     "/santong/s/[shareId]",
     "/taekil",
+    "/taekil/sonnal",
+    "/taekil/sonnal/[month]",
     "/type",
   ],
   en: SHARED_ROUTES,

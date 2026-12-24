@@ -13,6 +13,7 @@ import type { DateToolResult } from "./compute";
 import { EmptyCalendarFigure } from "./figures";
 import { dateToolKey, dateWords, emptyReason, lunarText } from "./messages";
 import { Disclaimer, RESULT_TITLE_ID, RuleList } from "./result-parts";
+import { TaekilShare } from "./TaekilShare";
 
 const key = (name: string) => dateToolKey("taekil", name);
 
@@ -128,16 +129,19 @@ export function TaekilResult({
             </Patch>
           </PatchGrid>
         ) : (
-          <ul className="grid gap-[2px] bg-(--kr-seam-line) p-[2px]">
-            {picked.picks.map((pick, index) => (
-              <PickRow
-                key={pick.date}
-                pick={pick}
-                purpose={picked.purpose}
-                onReasonSeen={index === 0 && !reasonSeen ? onReasonSeen : null}
-              />
-            ))}
-          </ul>
+          <>
+            <ul className="grid gap-[2px] bg-(--kr-seam-line) p-[2px]">
+              {picked.picks.map((pick, index) => (
+                <PickRow
+                  key={pick.date}
+                  pick={pick}
+                  purpose={picked.purpose}
+                  onReasonSeen={index === 0 && !reasonSeen ? onReasonSeen : null}
+                />
+              ))}
+            </ul>
+            <TaekilShare purpose={picked.purpose} picks={picked.picks} />
+          </>
         )}
       </section>
       <PatchGrid
