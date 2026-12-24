@@ -14,7 +14,7 @@ import { COMPARE_PATHS, COMPARE_SLUGS, LEGAL_PATHS, N_CMP, N_SYS, OFF_LOCALES, O
 import { collectJsonLd } from "./support/json-ld";
 import { HOME_MODULE, REST_MODULE, TYPE_HUB_MODULE, TYPE_MODULE, htmlLangOf, pageCall, renderLocaleLayout, renderUrl } from "./support/page-call";
 import { pathOf, privateLike, restOf, underPath } from "./support/paths";
-import { OMIKUJI_URL_KO, TYPE_HUB_URL_KO, dateToolCount, expectedCount, expectedPublicUrls, hubCount, newyearEntryCount, omikujiCount, pp } from "./support/public-urls";
+import { OMIKUJI_URL_KO, TYPE_HUB_URL_KO, dateToolCount, sonnalCount, expectedCount, expectedPublicUrls, hubCount, newyearEntryCount, omikujiCount, pp } from "./support/public-urls";
 import { attempt } from "./support/tc-helpers";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
 import { robotsAllows, robotsSitemaps } from "./support/robots";
@@ -78,9 +78,9 @@ describe("env: 공개 경로 도우미", () => {
     expect(new Set(urls).size).toBe(urls.length);
   });
 
-  it("env: 해설 글을 뺀 기대 주소는 띠별 신년 쪽 12개를 담아 한국어가 허브와 뽑기 화면과 날짜 화면 셋, 신년 입구를 더해 64개이고 영어는 59개다", () => {
+  it("env: 해설 글을 뺀 기대 주소는 띠별 신년 쪽 12개를 담아 한국어가 허브와 뽑기 화면과 날짜 화면 셋, 손 없는 날 쪽 열넷, 신년 입구를 더해 78개이고 영어는 59개다", () => {
     const withoutGuides = (urls: string[]) => urls.filter((u) => !u.includes("/guides"));
-    expect(withoutGuides(expectedPublicUrls(["ko"], []))).toHaveLength(64);
+    expect(withoutGuides(expectedPublicUrls(["ko"], []))).toHaveLength(78);
     expect(withoutGuides(expectedPublicUrls(["en"], []))).toHaveLength(59);
   });
 
@@ -110,11 +110,19 @@ describe("env: 공개 경로 도우미", () => {
     expect(dateToolCount("en")).toBe(0);
   });
 
+  it("env: 손 없는 날 주소는 한국어 기대 주소에 열넷이고 영어 기대 주소에는 없다", () => {
+    const isSonnal = (u: string) => u.includes("/taekil/sonnal");
+    expect(expectedPublicUrls(["ko"], []).filter(isSonnal)).toHaveLength(14);
+    expect(expectedPublicUrls(["en"], []).filter(isSonnal)).toEqual([]);
+    expect(sonnalCount("ko")).toBe(14);
+    expect(sonnalCount("en")).toBe(0);
+  });
+
   it("env: 언어별 기대 주소 수는 expectedCount 와 같고 글 출처 대역의 글 수만큼 늘어난다", () => {
     for (const l of ["ko", "en"]) {
       expect(expectedPublicUrls([l]), l).toHaveLength(expectedCount(l));
     }
-    expect(expectedCount("ko")).toBe(1 + N_SYS + N_CMP + 32 + 12 + LEGAL_PATHS.ko!.length + 1 + 2 + hubCount("ko") + omikujiCount("ko") + dateToolCount("ko") + newyearEntryCount("ko"));
+    expect(expectedCount("ko")).toBe(1 + N_SYS + N_CMP + 32 + 12 + LEGAL_PATHS.ko!.length + 1 + 2 + hubCount("ko") + omikujiCount("ko") + dateToolCount("ko") + sonnalCount("ko") + newyearEntryCount("ko"));
     expect(expectedCount("en")).toBe(1 + N_SYS + N_CMP + 32 + 12 + 3 + 1 + 2 + newyearEntryCount("en"));
     expect(expectedCount("ja")).toBe(1 + N_SYS + N_CMP + 32);
   });

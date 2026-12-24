@@ -85,6 +85,15 @@ function isDraft(value: unknown): value is DateToolBirthDraft {
   );
 }
 
+/** 저장소가 막힌 브라우저에서는 이름을 읽는 것만으로 예외가 난다. */
+export function tabStorage(): Storage | null {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
 /** 꼴이 틀리거나 읽다 예외가 나면 null 이다. */
 export function readStoredBirth(storage: Pick<Storage, "getItem"> | null): DateToolBirthDraft | null {
   try {

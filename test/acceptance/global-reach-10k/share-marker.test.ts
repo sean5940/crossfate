@@ -98,11 +98,11 @@ describe("공유 표지 함수", () => {
     expect.soft(new Set(MARKED.map(({ url, surface }) => withShareMarker(url, surface))).size, "서로 다른 결과 수").toBe(4);
   });
 
-  it("TC-global-reach-10k-011 네 화면 안의 값만 표지로 읽는다", () => {
+  it("TC-global-reach-10k-011 아는 화면 안의 값만 표지로 읽는다", () => {
     expect.soft(shareMarkerOf("?a=1&share=match"), "아는 값").toBe("match");
     expect.soft(shareMarkerOf("?share=bogus"), "모르는 값").toBeNull();
     expect.soft(shareMarkerOf(""), "빈 쿼리").toBeNull();
-    expect.soft([...SHARE_SURFACES], "화면 넷").toEqual(["omikuji", "result", "match", "group"]);
+    expect.soft([...SHARE_SURFACES], "아는 화면").toEqual(["omikuji", "result", "match", "group", "taekil"]);
   });
 });
 

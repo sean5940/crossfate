@@ -5,6 +5,7 @@ import { getMessages } from "@/i18n/messages";
 import { publicPath } from "@/i18n/public-path";
 import { findCompare } from "@/lib/compareGuide";
 import { DATE_TOOL_ENTRIES, dateToolHref } from "@/lib/date-tools/entries";
+import { SONNAL_MONTHS, SONNAL_PATH, sonnalHref } from "@/lib/date-tools/sonnal";
 import { LEGAL_SLUGS, legalDocs } from "@/lib/legal";
 import { findGuide, SYSTEM_SLUGS } from "@/lib/systemGuide";
 import { toSlug } from "@/lib/typeSlug";
@@ -27,7 +28,8 @@ export type PublicPageKind =
   | "omikuji"
   | "newyear"
   | "newyear_ddi"
-  | "date_tool";
+  | "date_tool"
+  | "sonnal";
 
 export interface PublicPage {
   key: string;
@@ -39,7 +41,7 @@ export interface PublicPage {
 
 /**
  * 페이지 종류마다 내놓는 언어다 (ADR-0076 2.1·6절). `enabled` 는 켜진 언어 모두라는 뜻이다.
- * 유형 목록과 뽑기 화면(ADR-0035 2.1), 만세력·오늘의 일진·택일 화면(ADR-0081 2.1)은 한국어에만 있다. 다른 언어로 열면 이 표를 고친다.
+ * 유형 목록과 뽑기 화면(ADR-0035 2.1), 만세력·오늘의 일진·택일 화면(ADR-0081 2.1)과 손 없는 날 쪽은 한국어에만 있다. 다른 언어로 열면 이 표를 고친다.
  */
 export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | readonly SiteLocale[]>> = {
   home: "enabled",
@@ -54,6 +56,7 @@ export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | read
   newyear: ["ko", "en"],
   newyear_ddi: ["ko", "en"],
   date_tool: ["ko"],
+  sonnal: ["ko"],
 };
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -70,7 +73,7 @@ function entry(
 /**
  * 공개 페이지 등록표. 켜진 언어 가운데 `PAGE_KIND_LOCALES` 가 그 종류에 허락한 언어마다 경로를 둔다.
  * 사이트맵·대체 언어·llms.txt 가 모두 이 경로를 읽는다.
- * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 띠별 신년 운세, 약관, 신년 운세 입구, 만세력·오늘의 일진·택일, 해설 글 목록, 해설 글이다.
+ * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 띠별 신년 운세, 약관, 신년 운세 입구, 만세력·오늘의 일진·택일, 손 없는 날, 해설 글 목록, 해설 글이다.
  * 해설 글 갈래는 표지가 켜졌을 때만 만든다.
  */
 export function listPublicPages(env?: Env): readonly PublicPage[] {
@@ -128,6 +131,13 @@ export function listPublicPages(env?: Env): readonly PublicPage[] {
   for (const { tool } of DATE_TOOL_ENTRIES) {
     const paths = new Map(dateToolLocales.map((l) => [l, publicPath(l, dateToolHref(tool))]));
     if (paths.size > 0) pages.push(entry(`date_tool:${tool}`, "date_tool", tool, paths));
+  }
+
+  const sonnalLocales = localesOf("sonnal");
+  if (sonnalLocales.length > 0) {
+    const pathsOf = (href: string) => new Map(sonnalLocales.map((l) => [l, publicPath(l, href)]));
+    pages.push(entry("sonnal:index", "sonnal", null, pathsOf(SONNAL_PATH)));
+    for (const month of SONNAL_MONTHS) pages.push(entry(`sonnal:${month}`, "sonnal", month, pathsOf(sonnalHref(month))));
   }
 
   if (isIndexingReleased()) {

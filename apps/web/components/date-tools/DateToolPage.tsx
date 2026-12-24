@@ -2,10 +2,11 @@
 import Link from "next/link";
 import type { JSX } from "react";
 
-import { KR_BODY, KR_BRAND, KR_DISPLAY } from "@/components/newyear/kr-ui";
+import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY } from "@/components/newyear/kr-ui";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { dateToolHref, type DateTool } from "@/lib/date-tools/entries";
+import { SONNAL_PATH } from "@/lib/date-tools/sonnal";
 
 import { DateToolScreen } from "./DateToolScreen";
 import { AlmanacFigure } from "./figures";
@@ -76,6 +77,43 @@ function Hero({ tool, title, lead }: { tool: DateTool; title: string; lead: stri
   );
 }
 
+function Guide({ tool, guides }: { tool: DateTool; guides: Readonly<Record<string, string>> }) {
+  return (
+    <PatchGrid
+      columns={1}
+      className={
+        "self-start group-has-[[data-status=result]]/tool:hidden " +
+        (tool === "iljin" ? "group-has-[[data-status=loading]]/tool:hidden" : "")
+      }
+    >
+      <Patch tone="kr-yeonjjok" weave>
+        <h2 data-ux-key={dateToolKey(tool, "guide_title")} className={KR_BRAND}>
+          이런 것을 볼 수 있어요
+        </h2>
+        <ul className="mt-3 space-y-3">
+          {Object.entries(guides).map(([name, text]) => (
+            <li key={name} data-ux-key={dateToolKey(tool, name)} className={KR_BODY}>
+              {text}
+            </li>
+          ))}
+        </ul>
+      </Patch>
+    </PatchGrid>
+  );
+}
+
+/** 생년월일을 넣지 않아도 볼 수 있는 손 없는 날 달력의 입구다. 결과가 나온 뒤에도 남는다. */
+function SonnalEntry() {
+  return (
+    <PatchGrid columns={1}>
+      <Patch tone="kr-yeonssuk" weave href={SONNAL_PATH} uxKey={dateToolKey("taekil", "link_sonnal")}>
+        <span className={`${KR_BRAND} block`}>2027년 손 없는 날 달력</span>
+        <span className={`${KR_CAPTION} mt-1 block`}>생년월일을 넣지 않고 달마다 볼 수 있어요</span>
+      </Patch>
+    </PatchGrid>
+  );
+}
+
 export function DateToolPage({
   tool,
   title,
@@ -107,27 +145,20 @@ export function DateToolPage({
       <div className={`group/tool grid grid-cols-[minmax(0,1fr)] gap-6 ${LAYOUT[tool]}`}>
         <Hero tool={tool} title={title} lead={lead} />
         <DateToolScreen tool={tool} />
-        <PatchGrid
-          columns={1}
-          className={
-            "self-start group-has-[[data-status=result]]/tool:hidden " +
-            (tool === "iljin" ? "group-has-[[data-status=loading]]/tool:hidden " : "") +
-            (tool === "taekil" ? "min-[1100px]:col-start-1 min-[1100px]:row-start-2" : "")
-          }
-        >
-          <Patch tone="kr-yeonjjok" weave>
-            <h2 data-ux-key={dateToolKey(tool, "guide_title")} className={KR_BRAND}>
-              이런 것을 볼 수 있어요
-            </h2>
-            <ul className="mt-3 space-y-3">
-              {Object.entries(guides).map(([name, text]) => (
-                <li key={name} data-ux-key={dateToolKey(tool, name)} className={KR_BODY}>
-                  {text}
-                </li>
-              ))}
-            </ul>
-          </Patch>
-        </PatchGrid>
+        {tool === "taekil" ? (
+          // 결과는 두 단을 다 쓰므로 그때는 결과 아래 줄로 내린다.
+          <div
+            className={
+              "grid content-start gap-6 min-[1100px]:col-start-1 min-[1100px]:row-start-2 " +
+              "min-[1100px]:group-has-[[data-status=result]]/tool:row-start-3"
+            }
+          >
+            <Guide tool={tool} guides={guides} />
+            <SonnalEntry />
+          </div>
+        ) : (
+          <Guide tool={tool} guides={guides} />
+        )}
       </div>
     </PageFrame>
   );

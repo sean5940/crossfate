@@ -110,9 +110,10 @@ const JOSA: Readonly<Record<Element, { and: string; topic: string }>> = {
   수: { and: "와", topic: "는" },
 };
 
-export function relationLead(dayMaster: string, todayStem: string): string {
+/** `when` 은 읽는 날을 부르는 말이다. */
+export function relationLead(dayMaster: string, dayStem: string, when: "오늘" | "이날"): string {
   const mine = stemElement(dayMaster);
-  const today = stemElement(todayStem);
-  if (mine === "" || today === "") return "";
-  return `내 일간 ${dayMaster}${mine}${JOSA[mine].and} 오늘 ${todayStem}${today}${JOSA[today].topic}`;
+  const theirs = stemElement(dayStem);
+  if (mine === "" || theirs === "") return "";
+  return `내 일간 ${dayMaster}${mine}${JOSA[mine].and} ${when} ${dayStem}${theirs}${JOSA[theirs].topic}`;
 }

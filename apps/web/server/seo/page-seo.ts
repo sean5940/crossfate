@@ -6,8 +6,10 @@ import { getMessages } from "@/i18n/messages";
 import { fmt } from "@/i18n/format";
 import { findCompare, compareNames } from "@/lib/compareGuide";
 import { DATE_TOOL_ENTRIES, type DateTool } from "@/lib/date-tools/entries";
+import { sonnalMonthOf } from "@/lib/date-tools/sonnal";
 import { findLegal } from "@/lib/legal";
 import { findGuide } from "@/lib/systemGuide";
+import { sonnalCalendar, sonnalDates, sonnalMonthName } from "@/server/date-tools/sonnal";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { isGuideLang } from "@/server/guides/guide-types";
 import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
@@ -47,6 +49,22 @@ const DATE_TOOL_DESCRIPTIONS: Readonly<Record<DateTool, string>> = {
 /** 검색 결과에 나가는 설명이다. 화면 h1 아래 부제와는 다른 글이다. */
 export function dateToolPageDescription(tool: DateTool): string {
   return DATE_TOOL_DESCRIPTIONS[tool];
+}
+
+/** 손 없는 날 쪽의 h1 글이다. 달 목록은 등록표 slug 가 비어 있다. */
+function sonnalHeading(page: PublicPage, locale: SiteLocale): string {
+  if (locale !== "ko") throw missing(page, locale);
+  if (page.slug === null) return "2027년 손 없는 날 달력";
+  const month = sonnalMonthOf(page.slug);
+  if (month === null) throw missing(page, locale);
+  return `${sonnalMonthName(month)} 손 없는 날`;
+}
+
+/** 달 쪽의 설명에는 그달의 날짜를 넣어 검색 결과에서 바로 보이게 한다. */
+export function sonnalPageDescription(slug: string | null): string {
+  const month = slug === null ? null : sonnalMonthOf(slug);
+  if (month === null) return "2027년 1월부터 12월까지, 그리고 2026년 12월의 손 없는 날을 달마다 음력 날짜와 함께 봐요. 무료예요.";
+  return `${sonnalMonthName(month)} 손 없는 날은 ${sonnalDates(sonnalCalendar(month))}이에요. 달력에서 음력 날짜와 요일을 함께 봐요. 무료예요.`;
 }
 
 /** 각 페이지의 generateMetadata 가 내는 title 과 같은 값. */
@@ -96,6 +114,8 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
     case "newyear":
       if (locale !== "ko" && locale !== "en") throw missing(page, locale);
       return newyearEntryPageTitle(locale);
+    case "sonnal":
+      return `${sonnalHeading(page, locale)} · 교차운세`;
     case "newyear_ddi":
       if (locale !== "ko" && locale !== "en") throw missing(page, locale);
       return newyearDdiPageTitle(ddiSlugOfPage(page, locale), locale);
@@ -186,6 +206,8 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale): string 
     case "newyear":
       if (locale !== "ko" && locale !== "en") throw missing(page, locale);
       return newyearCopy(locale).title;
+    case "sonnal":
+      return sonnalHeading(page, locale);
     case "newyear_ddi":
       if (locale !== "ko" && locale !== "en") throw missing(page, locale);
       return newyearDdiPageHeading(ddiSlugOfPage(page, locale), locale);
