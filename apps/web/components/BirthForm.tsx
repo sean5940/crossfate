@@ -5,10 +5,12 @@ import { startTransition, useActionState, useRef, useState, type ReactNode } fro
 import type { FormState } from "@/app/actions";
 import { useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
+import { missingBirthConsents, type BirthConsentField } from "@/lib/birth-consent";
 import { offersLunar } from "@/lib/geo/place";
 import { formatBirthDate, formatBirthTime } from "@/lib/inputFormat";
 import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
 
+import { BirthConsent, type BirthConsentProps } from "./forms/BirthConsent";
 import { useInjectedFormAction } from "./invite/InviteFormClient";
 import { LoadingScreen } from "./LoadingScreen";
 import { KR_CAPTION, KR_LABEL } from "./newyear/kr-ui";
@@ -40,6 +42,8 @@ interface Props {
   summary?: ReactNode;
   /** 제출 버튼 바로 앞에 둘 개인정보 안내 전문. */
   notice?: ReactNode;
+  /** 보내기 전에 받을 동의다. 받지 않는 언어면 넘기지 않는다. 넘기면 안내 전문과 제출 버튼 사이에 그린다. */
+  consent?: Omit<BirthConsentProps, "missing" | "onCheck">;
   /** 이 언어판의 기준 나이다. null 이면 나이로 거절하지 않는다. 페이지가 서버에서 읽어 넘긴다. */
   minAge?: number | null;
   /**
@@ -60,6 +64,7 @@ export function BirthForm({
   heading,
   summary,
   notice,
+  consent,
   minAge,
   underAgeNotice,
 }: Props) {
@@ -89,6 +94,7 @@ export function BirthForm({
   const [unknownTime, setUnknownTime] = useState(false);
   const [gender, setGender] = useState("");
   const [calendar, setCalendar] = useState("solar");
+  const [missingConsents, setMissingConsents] = useState<readonly BirthConsentField[]>([]);
   // 한 요소에 Key 를 하나만 달 수 있어 나이 거절일 때는 나이 안내 Key 가 오류 Key 를 대신한다.
   const isUnderAge = minAge != null && underAgeNotice !== undefined && state.error === underAgeNotice;
 
@@ -99,6 +105,13 @@ export function BirthForm({
         // 액션으로 보낸 폼은 끝나면 React 가 비운다. 직접 보내면 성별·달력 같은 선택까지 지워지지 않는다.
         e.preventDefault();
         const data = new FormData(e.currentTarget);
+        // 동의 없이는 생년월일을 보내지 않는다. 서버도 같은 규칙으로 다시 거절한다.
+        const missing = consent ? missingBirthConsents(locale, data) : [];
+        setMissingConsents(missing);
+        if (missing[0]) {
+          e.currentTarget.querySelector<HTMLInputElement>(`[name="${missing[0]}"]`)?.focus();
+          return;
+        }
         startTransition(() => formAction(data));
       }}
       className="space-y-6"
@@ -281,7 +294,7 @@ export function BirthForm({
         <p
           id="birth-error"
           data-ux-key={isUnderAge ? AGE_LIMIT_OFF_UX_KEYS.underAgeNotice : uxKeys?.error}
-          role={isUnderAge || uxKeys?.error ? "alert" : undefined}
+          role={isUnderAge || uxKeys?.error || state.errorField === "consent" ? "alert" : undefined}
           className={FIELD_ERROR_CLASS}
         >
           {state.error}
@@ -290,7 +303,15 @@ export function BirthForm({
 
       {notice}
 
-      {/* 안내 전문 바로 다음 형제가 제출 버튼이어야 해서 숨은 칸과 대기 표시는 버튼 뒤에 둔다. */}
+      {consent && (
+        <BirthConsent
+          {...consent}
+          missing={missingConsents}
+          onCheck={(field) => setMissingConsents((current) => current.filter((name) => name !== field))}
+        />
+      )}
+
+      {/* 안내 전문(동의를 받는 언어는 동의 칸) 바로 다음 형제가 제출 버튼이어야 해서 숨은 칸과 대기 표시는 버튼 뒤에 둔다. */}
       <Button type="submit" disabled={pending} uxKey={uxKeys?.submit}>
         <span data-ux-key={uxKeys?.submitText}>{pending ? t.pending : submitLabel}</span>
       </Button>

@@ -12,6 +12,7 @@ import { InviteLink } from "@/components/InviteLink";
 import { KR_BODY, KR_BRAND, KR_CAPTION } from "@/components/newyear/kr-ui";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch } from "@/components/ui/Patch";
+import { birthConsentCopy } from "@/i18n/birth-consent";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { publicPath } from "@/i18n/public-path";
@@ -56,6 +57,7 @@ export default async function InvitePage({ params }: Params) {
 
   const app = asAppLocale(locale);
   const privacy = getFormPrivacyMessages(app ?? "en");
+  const consentCopy = birthConsentCopy(locale);
   const formMessages = getInviteFormMessages(app ?? "en");
   // 기준 나이는 요청마다 읽는다. 위 `visitorCountry` 가 요청 헤더를 읽어 이 페이지는 요청 때 그린다.
   const minAge = minAgeFor(locale, getAgeGateConfig());
@@ -111,6 +113,7 @@ export default async function InvitePage({ params }: Params) {
             />
           }
           notice={<PrivacyNotice screen="06" text={ui.birth.privacyNote} />}
+          consent={consentCopy && { copy: consentCopy, policyHref: privacyPolicyHref(app ?? "en") }}
         />
       </InviteFormClient>
     </Patch>
