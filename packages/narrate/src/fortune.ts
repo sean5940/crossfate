@@ -12,6 +12,7 @@ import { fmt } from "./format";
 import type { Locale } from "./locale";
 import { stageName, thaiDayNames, thaiZodiac } from "./names";
 import { pack } from "./packs";
+import { decadeLead } from "./variety";
 
 export interface LuckyItems {
   color: string;
@@ -159,7 +160,8 @@ export function isChildChapter(toAge: number): boolean {
  * 성립하지 않는다.
  *
  * 어린 구간은 제목과 설명을 어린 구간용 문장으로 고른다. 같은 십신이 앞
- * 구간에 있으면 어린 구간 문장보다 반복 문장이 먼저다.
+ * 구간에 있으면 어린 구간 문장보다 반복 문장이 먼저다. 어른 구간은 나이대에
+ * 맞춘 글이 있으면 그 글을 쓴다.
  */
 export function luckChapters(readings: AllReadings, locale: Locale): LuckChapter[] {
   const t = pack(locale).fortune;
@@ -173,11 +175,12 @@ export function luckChapters(readings: AllReadings, locale: Locale): LuckChapter
     const child = isChildChapter(p.toAge);
     const prev = lastBefore(luck, i);
     const earlier = luck[prev];
+    const lead = child ? null : decadeLead(p.tenGod, p.fromAge, p.toAge, locale);
     return {
       fromAge: p.fromAge,
       toAge: p.toAge,
       current: p.fromAge === nowFrom,
-      headline: child ? (meaning.childHeadline ?? meaning.headline) : meaning.headline,
+      headline: child ? (meaning.childHeadline ?? meaning.headline) : (lead?.headline ?? meaning.headline),
       copy: earlier
         ? repeatCopy(
             fmt(t.ageRange, { from: earlier.fromAge, to: earlier.toAge }),
@@ -187,7 +190,7 @@ export function luckChapters(readings: AllReadings, locale: Locale): LuckChapter
           )
         : child
           ? (meaning.childCopy ?? meaning.decade)
-          : meaning.decade,
+          : (lead?.copy ?? meaning.decade),
     };
   });
 }

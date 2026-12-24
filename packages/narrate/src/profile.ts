@@ -34,6 +34,7 @@ import { pack } from "./packs";
 import { reconcileTimingSentence, timingTraitCode } from "./timing-reconcile";
 import { TYPE_NAME_PREFIX_MIN_SPLITS, typeNameFor } from "./typeNames";
 import type { AxisCopyBook, DirectionCopy } from "./types";
+import { axisLead, axisNuance } from "./variety";
 
 /** 대축을 능력치 한 줄로 요약한 것. */
 export interface Stat {
@@ -139,6 +140,12 @@ const isTimingSubAxis = (id: string): id is TimingSubAxisId =>
 /** 소축이 영역의 양수 쪽을 가리키면 양수다. 시기 소축은 부호를 늦은 쪽에 맞춘다. */
 const leanOf = ({ axis, direction }: AxisVerdict): number =>
   isTimingSubAxis(axis.id) ? alignedSubAxis(axis.id, direction) : direction;
+
+/** 체계 점수가 가장 높은 것과 낮은 것의 차이. */
+const spreadOf = ({ scores }: AxisVerdict): number => {
+  const values = scores.map((s) => s.score);
+  return Math.max(...values) - Math.min(...values);
+};
 
 /** 체계들이 얼마나 한목소리인지 0에서 100으로 잰다. */
 function agreementOf(verdicts: AxisVerdict[]): number {
@@ -272,7 +279,10 @@ export function buildProfile(
     // 시기 영역의 글은 유형 키의 시기 글자와 같은 방향이다(ADR-0079 2.2). 다른 영역은 평균이 0 이상인지로 고른다.
     const positive = d.id === "E" ? timingDirection === "late" : domainAverage(verdicts, d.id) >= 0;
     const copy = domainCopy(d.id, positive ? 1 : -1, locale);
-    const hasSplit = items.some((v) => v.kind === "split");
+    // 갈린 소축이 여럿이면 점수가 가장 크게 벌어진 것을 쓴다. 같으면 평균이 0 에 가까운 쪽이다.
+    const split = items
+      .filter((v) => v.kind === "split")
+      .sort((a, b) => spreadOf(b) - spreadOf(a) || Math.abs(a.average) - Math.abs(b.average))[0];
 
     // 짚어줄 점은 대축이 아니라 소축 판정에서 뽑는다. 대축 방향만 보면
     // 같은 쪽으로 기운 사람이 전부 같은 문장을 받는다. 소축마다 방향이
@@ -282,17 +292,20 @@ export function buildProfile(
     const judged = items
       .filter((v) => v.kind !== "none" && v.direction !== 0)
       .sort((a, b) => Math.abs(b.average) - Math.abs(a.average));
-    const fromAxes = judged
-      .filter((v) => leanOf(v) > 0 === positive)
-      .flatMap((v) => {
-        const c = book[v.axis.id];
-        const side = v.direction > 0 ? c.positive : c.negative;
-        const sideName = v.direction > 0 ? "positive" : "negative";
-        return side.points.slice(0, 2).map((text, slot) => ({
-          text,
-          source: { system: "axis", verdict: `${v.axis.id}_${sideName}`, slot },
-        }));
-      });
+    const agreeing = judged.filter((v) => leanOf(v) > 0 === positive);
+    // 첫 두 문장은 영역에서 가장 뚜렷한 소축을 따른다. 그 소축에 맞춘 글이 없으면 영역 글을 쓴다.
+    // 갈린 소축은 덧붙임 한 줄이 양쪽 모습을 말하므로 첫 문장으로 쓰지 않는다. 쓰면 두 문장이 어긋난다.
+    const clearest = agreeing.find((v) => v.kind !== "split");
+    const lead = clearest ? axisLead(d.id, positive, clearest.axis.id, locale) : null;
+    const fromAxes = agreeing.flatMap((v) => {
+      const c = book[v.axis.id];
+      const side = v.direction > 0 ? c.positive : c.negative;
+      const sideName = v.direction > 0 ? "positive" : "negative";
+      return side.points.slice(0, 2).map((text, slot) => ({
+        text,
+        source: { system: "axis", verdict: `${v.axis.id}_${sideName}`, slot },
+      }));
+    });
     // 시기 영역은 제목과 반대로 기운 소축을 빼지 않고 그 소축의 중립 문장으로 바꾼다(ADR-0073 2.2).
     // 중립 문장은 한국어와 영어만 있어 다른 언어는 다른 영역처럼 뺀다.
     const neutralized =
@@ -323,11 +336,11 @@ export function buildProfile(
     return {
       domain: d.id,
       title: copy.title,
-      headline: copy.headline,
-      copy: copy.copy,
+      headline: lead?.headline ?? copy.headline,
+      copy: lead?.copy ?? copy.copy,
       points,
       pointSources,
-      nuance: hasSplit ? domainNuance(d.id, locale) : null,
+      nuance: split ? (axisNuance(split.axis.id, locale) ?? domainNuance(d.id, locale)) : null,
       details: items.map(narrateOne),
     };
   }).filter((s) => s.details.length > 0);

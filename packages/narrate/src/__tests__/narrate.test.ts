@@ -17,6 +17,8 @@ import * as LR from "../premium/luckReport";
 import * as MR from "../premium/matchReport";
 import * as P from "../profile";
 import { TYPE_KEYS, typeNames } from "../typeNames";
+import { axisLead, axisNuance } from "../variety";
+import decadesKo from "../variety/decades-ko.json";
 
 /*
  * 이 파일은 한국어 문장을 검사한다. 풀이 함수는 언어를 받으므로 여기서
@@ -408,7 +410,9 @@ describe("프로필 조립", () => {
     let checked = 0;
     for (const date of dates) {
       for (const section of profileOf({ date }).sections) {
-        const positive = section.headline === domainCopy(section.domain, 1).headline;
+        // 첫 문장은 영역 글이거나 가장 뚜렷한 소축에 맞춘 글이다.
+        const positiveLeads = AXES.map((a) => axisLead(section.domain, true, a.id, KO)?.headline);
+        const positive = [domainCopy(section.domain, 1).headline, ...positiveLeads].includes(section.headline);
         for (const axis of AXES.filter((a) => a.domain === section.domain)) {
           // E2 는 양수가 이른 쪽이라 시기 영역의 양수(늦은 쪽)와 부호가 반대다.
           const oppositeIsNegative = axis.id === "E2" ? !positive : positive;
@@ -587,6 +591,18 @@ describe("AI 투 문구", () => {
         c.points.forEach((p, i) => out.push([`${d}${avg} ${i}`, p]));
       }
       out.push([`${d} nuance`, domainNuance(d)]);
+      for (const axis of AXES) {
+        for (const positive of [true, false]) {
+          const lead = axisLead(d, positive, axis.id, KO);
+          if (lead) out.push([`${d} ${axis.id} headline`, lead.headline], [`${d} ${axis.id} copy`, lead.copy]);
+        }
+      }
+    }
+    for (const axis of AXES) out.push([`${axis.id} nuance`, axisNuance(axis.id, KO)!]);
+    for (const [god, bands] of Object.entries(decadesKo)) {
+      for (const [band, lead] of Object.entries(bands)) {
+        out.push([`${god} ${band} headline`, lead.headline], [`${god} ${band} copy`, lead.copy]);
+      }
     }
     for (const [id, set] of Object.entries(MATCH_COPY)) {
       out.push([`${id} title`, MATCH_TITLE[id]!]);

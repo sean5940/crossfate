@@ -19,6 +19,7 @@ export * from "./products";
 export * from "./premium";
 export * from "./timing";
 export * from "./timing-reconcile";
+export * from "./variety";
 export * from "./year";
 export * from "./audit/judgment-audit";
 export * from "./subtypes/subtype-sentences";
