@@ -1,0 +1,9 @@
+{
+  "notice": "Mục đích: tính và hiển thị kết quả, và để bạn mở lại sau. Thông tin dùng: ngày sinh, cùng giờ sinh, nơi sinh, giới tính và biệt danh nếu bạn nhập. Kết quả được lưu 3 năm kể từ ngày tạo rồi bị xóa.",
+  "policyLink": "Chính sách quyền riêng tư",
+  "labels": {
+    "consentProcessing": "Tôi đồng ý cho CROSSFATE xử lý thông tin tôi nhập để tạo và lưu kết quả.",
+    "consentTransfer": "Tôi đồng ý cho chuyển thông tin này ra ngoài Việt Nam, tới đơn vị vận hành tại Hàn Quốc và Cloudflare, Inc. (Hoa Kỳ), lưu trên máy chủ ở khu vực châu Á - Thái Bình Dương."
+  },
+  "error": "Hãy đánh dấu cả hai ô đồng ý thì mới tạo được kết quả."
+}

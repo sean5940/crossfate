@@ -11,6 +11,7 @@ import { getReactionMessages } from "@/components/reactions/messages";
 import { getResultLayoutMessages, getResultServiceName } from "@/components/result-layout/messages";
 import { getStartIntentMessages } from "@/components/start-intent/messages";
 import { frameCopy } from "@/components/ui/frame-copy";
+import { birthConsentCopy } from "@/i18n/birth-consent";
 import { copyLocaleOf, type TranslatedLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { timingTextOf } from "@/server/results/timing-reading";
@@ -22,6 +23,7 @@ const HANGUL = /[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]/;
 function screenCopy(locale: TranslatedLocale) {
   return {
     basis: calculationBasisNotice(locale),
+    birthConsent: birthConsentCopy(locale),
     consent: getConsentMessages(locale),
     formPrivacy: getFormPrivacyMessages(locale),
     frame: frameCopy(locale),
@@ -48,8 +50,8 @@ describe.each(LOCALES)("%s 화면 글", (locale) => {
   });
 
   it("영어 글을 그대로 두지 않는다", () => {
-    const { basis, consent, formPrivacy, home, invite, reaction, resultLayout, startMatch, timing } = screenCopy(locale);
-    const latinOnly = strings({ basis, consent, formPrivacy, home, invite, reaction, resultLayout, startMatch, timing }).filter(
+    const { basis, birthConsent, consent, formPrivacy, home, invite, reaction, resultLayout, startMatch, timing } = screenCopy(locale);
+    const latinOnly = strings({ basis, birthConsent, consent, formPrivacy, home, invite, reaction, resultLayout, startMatch, timing }).filter(
       ([, text]) => /^[\x20-\x7e\u2019\u2013\u2026]+$/.test(text) && text.includes(" ") && !text.startsWith("http"),
     );
     // 베트남어에는 성조가 없는 낱말만으로 된 짧은 글이 있을 수 있어 세 낱말까지는 넘긴다.

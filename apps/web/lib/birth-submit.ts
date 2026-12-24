@@ -1,7 +1,9 @@
 import { DEFAULT_LOCALE, type Locale } from "@crossfate/narrate";
 
+import { birthConsentCopy } from "@/i18n/birth-consent";
 import { isEnabledLocale, localePath } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
+import { missingBirthConsents } from "@/lib/birth-consent";
 import { grantOwnership } from "@/lib/ownership";
 import { errorFieldOf, parseBirthFields, type ErrorField, type ParseResult } from "@/lib/parse";
 import { asAppLocale, parseStartIntent, resultPathAfterBirth, START_INTENT_PARAM } from "@/lib/start-intent";
@@ -10,10 +12,13 @@ import { checkBirthAge } from "@/server/age-gate/check";
 import { underAgeNoticeText } from "@/server/age-gate/notice";
 import { getRequestSmokeMarker } from "@/server/smoke-marker/smoke-marker-source";
 
+/** 틀린 칸이다. 동의 칸은 입력값이 아니라서 `parse.ts` 의 칸 이름에 넣지 않고 여기서 더한다. */
+export type SubmitErrorField = ErrorField | "consent";
+
 /** 제출이 끝난 결과다. 성공이면 이동할 경로를, 실패면 화면에 띄울 오류 문구를 담는다. */
 export type SubmitResult =
   | { ok: true; id: string; path: string }
-  | { ok: false; error: string; errorField?: ErrorField };
+  | { ok: false; error: string; errorField?: SubmitErrorField };
 
 /** 폼이 보낸 언어. 없거나 켜지 않은 언어면 기본 언어로 본다. */
 export function readLocale(formData: FormData): Locale {
@@ -38,6 +43,12 @@ export function readForm(formData: FormData, locale: Locale): ReadFormResult {
 function rejectionText(locale: Locale, rejected: Extract<ReadFormResult, { ok: false }>): string {
   const errors = getMessages(locale).ui.errors;
   return "minAge" in rejected ? underAgeNoticeText(rejected.minAge, errors) : errors[rejected.error];
+}
+
+/** 동의를 받는 언어에서 칸이 하나라도 비었으면 거절한다. 생년월일을 해석하기 전에 부른다. */
+function rejectWithoutConsent(formData: FormData, locale: Locale): Extract<SubmitResult, { ok: false }> | null {
+  if (missingBirthConsents(locale, formData).length === 0) return null;
+  return { ok: false, error: birthConsentCopy(locale)?.error ?? "", errorField: "consent" };
 }
 
 function parseForm(formData: FormData, locale: Locale): ParseResult {
@@ -69,6 +80,8 @@ export function readNickname(formData: FormData): string | undefined {
 /** 생년월일 폼으로 결과를 만든다. 이동은 하지 않고 경로만 돌려준다. */
 export async function submitReading(formData: FormData): Promise<SubmitResult> {
   const locale = readLocale(formData);
+  const refused = rejectWithoutConsent(formData, locale);
+  if (refused) return refused;
   const parsed = readForm(formData, locale);
   if (!parsed.ok) {
     return { ok: false, error: rejectionText(locale, parsed), errorField: errorFieldOf(parsed.error) };
@@ -94,6 +107,8 @@ export async function submitMatch(formData: FormData): Promise<SubmitResult> {
   const errors = getMessages(locale).ui.errors;
   const inviterId = String(formData.get("inviterId") ?? "").trim();
   if (!inviterId) return { ok: false, error: errors.badInvite };
+  const refused = rejectWithoutConsent(formData, locale);
+  if (refused) return refused;
 
   const parsed = readForm(formData, locale);
   if (!parsed.ok) return { ok: false, error: rejectionText(locale, parsed), errorField: errorFieldOf(parsed.error) };

@@ -12,6 +12,7 @@ import { KR_BODY, KR_HEADLINE } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch } from "@/components/ui/Patch";
+import { birthConsentCopy } from "@/i18n/birth-consent";
 import { isGlobalLaunchEnabled, localePath } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
 import { visitorCountry } from "@/lib/geo/visitor";
@@ -41,6 +42,7 @@ export default async function BirthPage({ params, searchParams }: PageProps) {
   const intent = app === null ? null : parseStartIntent(query?.[START_INTENT_PARAM], app);
   const matchLink = birthMatchLinkHref(localePath(locale, "/birth"), app, intent);
   const privacy = getFormPrivacyMessages(app ?? "en");
+  const consentCopy = birthConsentCopy(locale);
   // 기준 나이는 요청마다 읽는다. 위 `visitorCountry` 가 요청 헤더를 읽어 이 페이지는 요청 때 그린다.
   const minAge = minAgeFor(locale, getAgeGateConfig());
 
@@ -84,6 +86,7 @@ export default async function BirthPage({ params, searchParams }: PageProps) {
                   />
                 }
                 notice={<PrivacyNotice screen="02" text={t.privacyNote} />}
+                consent={consentCopy && { copy: consentCopy, policyHref: privacyPolicyHref(app ?? "en") }}
               />
             </div>
           </div>
