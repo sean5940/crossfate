@@ -294,7 +294,9 @@ export function buildProfile(
       .sort((a, b) => Math.abs(b.average) - Math.abs(a.average));
     const agreeing = judged.filter((v) => leanOf(v) > 0 === positive);
     // 첫 두 문장은 영역에서 가장 뚜렷한 소축을 따른다. 그 소축에 맞춘 글이 없으면 영역 글을 쓴다.
-    const lead = agreeing[0] ? axisLead(d.id, positive, agreeing[0].axis.id, locale) : null;
+    // 갈린 소축은 덧붙임 한 줄이 양쪽 모습을 말하므로 첫 문장으로 쓰지 않는다. 쓰면 두 문장이 어긋난다.
+    const clearest = agreeing.find((v) => v.kind !== "split");
+    const lead = clearest ? axisLead(d.id, positive, clearest.axis.id, locale) : null;
     const fromAxes = agreeing.flatMap((v) => {
       const c = book[v.axis.id];
       const side = v.direction > 0 ? c.positive : c.negative;
