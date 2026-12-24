@@ -2,20 +2,22 @@
  * 자기 칸(태어난 날 × 띠)의 이름과 글(ADR-0079 2.4·2.5).
  *
  * 날짜 글 366개, 띠 글 12개, 잇는 글 144개를 엮어 칸 4,392개의 이름과 글을 만든다.
+ * 앞말이 날짜마다 하나라 칸 이름을 보면 태어난 달과 날이 풀린다. 개인 결과 밖에서는 계절 이름(`birthCellSeasonView`)을 쓴다.
  */
 
 import { birthCellOf, type BirthCell, type BirthInput } from "@crossfate/engines";
 
-import type { NarrateLocale } from "../timing";
+import type { Locale } from "../locale";
 import { CELL_BRIDGES } from "./bridges";
 import { DATE_PROFILES } from "./date-profiles";
 import { DDI_PROFILES } from "./ddi-profiles";
+import { BIRTH_CELL_PACKS, birthCellPackOf, type BirthCellLocale } from "./packs";
+import type { BirthCellPack } from "./types";
 
-export { CELL_BRIDGES, DATE_PROFILES, DDI_PROFILES };
-export type { DateProfile, DdiProfile } from "./types";
-
-export const CELL_BASIS_TEXT = "이 유형은 태어난 날과 띠만으로 정한 것입니다.";
-export const CELL_IPCHUN_TEXT = "1월·2월에 태어난 분의 띠는 입춘을 기준으로 셈했습니다.";
+export { BIRTH_CELL_PACKS, CELL_BRIDGES, DATE_PROFILES, DDI_PROFILES };
+export { CELL_BASIS_TEXT, CELL_IPCHUN_TEXT } from "./packs";
+export type { BirthCellLocale } from "./packs";
+export type { BirthCellPack, DateProfile, DdiProfile } from "./types";
 
 /** 칸 이름과 글에 쓰지 않는 말. */
 export const BIRTH_CELL_FORBIDDEN_WORDS: readonly string[] = [
@@ -30,36 +32,57 @@ export const BIRTH_CELL_FORBIDDEN_WORDS: readonly string[] = [
 
 export type BirthCellText = { name: string; text: string };
 
-/** 칸 하나의 이름과 글을 엮는다. `allBirthCells` 가 내는 칸을 받는다. */
-export function birthCellText({
-  month,
-  dateIndex,
-  ddiBranch,
-}: Pick<BirthCell, "month" | "dateIndex" | "ddiBranch">): BirthCellText {
-  const date = DATE_PROFILES[dateIndex]!;
-  const ddi = DDI_PROFILES[ddiBranch]!;
-  const bridge = CELL_BRIDGES[month - 1]![ddiBranch]!;
-  return { name: `${date.prefix} ${ddi.suffix}`, text: `${date.sentence} ${ddi.sentence} ${bridge}` };
+function nameOf(pack: BirthCellPack, front: string, ddiBranch: number): string {
+  return pack.name.replace("{date}", front).replace("{ddi}", pack.ddis[ddiBranch]!.suffix);
 }
 
-/** `basis` 는 근거 문장이다. 1월·2월생에게는 입춘 문장이 하나 더 붙는다. */
-export type BirthCellView = { index: number; name: string; text: string; basis: readonly string[] };
+/** 칸 하나의 이름과 글을 엮는다. `allBirthCells` 가 내는 칸을 받는다. */
+export function birthCellText(
+  { month, dateIndex, ddiBranch }: Pick<BirthCell, "month" | "dateIndex" | "ddiBranch">,
+  locale: BirthCellLocale = "ko",
+): BirthCellText {
+  const pack = BIRTH_CELL_PACKS[locale];
+  const date = pack.dates[dateIndex]!;
+  const sentences = [date.sentence, pack.ddis[ddiBranch]!.sentence, pack.bridges[month - 1]![ddiBranch]!];
+  return { name: nameOf(pack, date.prefix, ddiBranch), text: sentences.join(pack.join) };
+}
 
-/**
- * 화면에 그릴 자기 칸. 한국어가 아니거나 칸을 셀 수 없으면 null 이다.
- * 적은 날짜와 시각을 그대로 쓴다. 출생지 경도나 표준시로 고치지 않는다.
- */
-export function birthCellView({ date, time }: BirthInput, locale: NarrateLocale): BirthCellView | null {
-  if (locale !== "ko") return null;
+/** 적은 날짜와 시각을 그대로 쓴다. 출생지 경도나 표준시로 고치지 않는다. */
+function cellOfInput({ date, time }: Pick<BirthInput, "date" | "time">): BirthCell | null {
   const [year = NaN, month = NaN, day = NaN] = date.split("-").map(Number);
   const [hour = NaN, minute = NaN] = time ? time.split(":").map(Number) : [];
-  const cell = birthCellOf({ year, month, day }, time ? { hour, minute } : undefined);
-  if (cell === null) return null;
+  return birthCellOf({ year, month, day }, time ? { hour, minute } : undefined);
+}
+
+/** `basis` 는 근거 문장이다. 1월·2월생에게는 띠를 가르는 날 문장이 하나 더 붙는다. */
+export type BirthCellView = { index: number; name: string; text: string; basis: readonly string[] };
+
+/** 개인 결과에 그릴 자기 칸. 글이 없는 언어이거나 칸을 셀 수 없으면 null 이다. */
+export function birthCellView(input: BirthInput, locale: Locale): BirthCellView | null {
+  const pack = birthCellPackOf(locale);
+  const cell = pack && cellOfInput(input);
+  if (!pack || !cell) return null;
   return {
     index: cell.index,
-    ...birthCellText(cell),
-    basis: cell.month <= 2 ? [CELL_BASIS_TEXT, CELL_IPCHUN_TEXT] : [CELL_BASIS_TEXT],
+    ...birthCellText(cell, locale as BirthCellLocale),
+    basis: cell.month <= 2 ? [pack.basis, pack.yearTurn] : [pack.basis],
   };
+}
+
+/** 궁합과 그룹에 그릴 이름. `basis` 는 무엇으로 지었는지 밝히는 문장이다. */
+export type BirthCellSeasonView = { name: string; basis: string };
+
+/**
+ * 다른 사람에게 보이는 자기 칸 이름. 날짜 앞말 자리에 태어난 계절을 넣어 달과 날이 드러나지 않는다.
+ * 남반구에서 태어났으면 여섯 달을 옮겨 그곳의 계절로 본다.
+ */
+export function birthCellSeasonView(input: Pick<BirthInput, "date" | "time" | "lat">, locale: Locale): BirthCellSeasonView | null {
+  const pack = birthCellPackOf(locale);
+  const cell = pack && cellOfInput(input);
+  if (!pack || !cell) return null;
+  const shift = (input.lat ?? 0) < 0 ? 6 : 0;
+  const season = pack.seasons[(cell.month - 1 + shift) % 12]!;
+  return { name: nameOf(pack, season, cell.ddiBranch), basis: pack.shortBasis };
 }
 
 /** 두 글에 함께 나오는 가장 긴 연속 구간의 글자 수. */

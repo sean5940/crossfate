@@ -139,7 +139,7 @@ describe("자기 칸 글", () => {
 
     const missing: string[] = [];
     const wrongIpchun: string[] = [];
-    const english: string[] = [];
+    const noEnglish: string[] = [];
     for (const input of inputs) {
       const view = birthCellOutput(input);
       if (view === null || !view.basis.includes(BASIS_SENTENCE)) missing.push(input.date);
@@ -147,11 +147,13 @@ describe("자기 칸 글", () => {
         ? view?.basis.includes(IPCHUN_SENTENCE) === true
         : ![...(view?.basis ?? []), view?.name, view?.text].some((text) => text?.includes("입춘"));
       if (!right) wrongIpchun.push(input.date);
-      if (birthCellView(input, "en") !== null) english.push(input.date);
+      // 영어 글은 feat/type-cell-names 부터 있다. 한국어 근거 문장이 영어 화면에 섞이지 않는지도 본다.
+      const english = birthCellView(input, "en");
+      if (english === null || english.basis.length !== view?.basis.length || english.basis.some((text) => HANGUL.test(text))) noEnglish.push(input.date);
     }
     expect.soft(missing.length, `기준 문장이 없는 출력 수. 예: ${missing[0] ?? "없음"}`).toBe(0);
     expect.soft(wrongIpchun.length, `입춘 문장이 어긋난 출력 수. 예: ${wrongIpchun[0] ?? "없음"}`).toBe(0);
-    expect.soft(english, "영어 화면에 나온 칸").toEqual([]);
+    expect.soft(noEnglish, "영어 칸이 없거나 근거 문장이 어긋난 날짜").toEqual([]);
   });
 
   it("TC-type-variety-010 4,392칸의 이름과 핵심 글에 체계 이름과 교차 판정 낱말이 0건이다", async () => {
