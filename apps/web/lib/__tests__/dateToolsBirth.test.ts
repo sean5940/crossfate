@@ -108,9 +108,9 @@ describe("이어 쓰는 출생 입력", () => {
 });
 
 describe("한국어 전용 주소", () => {
-  it("접두어 없는 세 주소만 참이다", () => {
-    for (const path of ["/manse", "/iljin", "/taekil", "/manse/"]) expect(koreanOnlyPath(path), path).toBe(true);
-    for (const path of ["/", "/birth", "/ko/manse", "/en/manse", "/manse/x", "/manses", ""]) {
+  it("접두어 없는 세 주소와 손 없는 날 쪽만 참이다", () => {
+    for (const path of ["/manse", "/iljin", "/taekil", "/manse/", "/taekil/sonnal", "/taekil/sonnal/", "/taekil/sonnal/2027-01", "/taekil/sonnal/2031-01"]) expect(koreanOnlyPath(path), path).toBe(true);
+    for (const path of ["/", "/birth", "/ko/manse", "/en/manse", "/manse/x", "/manses", "/taekil/sonnals", "/en/taekil/sonnal", ""]) {
       expect(koreanOnlyPath(path), path).toBe(false);
     }
   });

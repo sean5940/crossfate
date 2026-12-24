@@ -75,9 +75,19 @@ export function BirthForm({
   if (!run) throw new Error("BirthForm 은 action 을 받거나 InviteFormClient 안에서 그려야 합니다");
   const dateRef = useRef<HTMLInputElement>(null);
   const timeRef = useRef<HTMLInputElement>(null);
+  // 만세력·오늘의 일진·택일은 한국어에만 있다. 초대받은 사람의 폼은 개인 결과 폼이 아니라 옮기지 않는다.
+  const carriesBirth = locale === "ko" && !inviterId;
   const [state, formAction, pending] = useActionState<FormState, FormData>(
     async (prev, formData) => {
-      const next = await run(prev, formData);
+      const carrying = carriesBirth ? import("@/lib/date-tools/carry-birth").catch(() => null) : null;
+      let next: FormState;
+      try {
+        next = await run(prev, formData);
+      } catch (error) {
+        // 결과로 넘어갈 때 서버 액션은 이동 신호를 던진다. 되돌아온 폼(오류 문구)은 여기 오지 않아 옮기지 않는다.
+        void carrying?.then((carry) => carry?.carryBirth(formData));
+        throw error;
+      }
       // 틀린 칸만 비우고 그 칸으로 돌아간다. 나머지 입력은 그대로 둔다.
       const wrong =
         next.errorField === "date" ? dateRef.current

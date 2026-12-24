@@ -3,7 +3,7 @@
 // 만세력·오늘의 일진·택일이 함께 쓰는 화면이다(ADR-0081 6절). 계산은 브라우저 안에서만 한다.
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type JSX } from "react";
 
-import type { TaekilPurpose, YearMonth } from "@crossfate/engines/date-tools";
+import type { DateKey, TaekilPurpose, YearMonth } from "@crossfate/engines/date-tools";
 
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 import { KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
@@ -15,6 +15,7 @@ import {
   checkBirthDraft,
   readStoredBirth,
   storeBirth,
+  tabStorage,
   type BirthDraftError,
   type DateToolBirthDraft,
 } from "@/lib/date-tools/birth";
@@ -62,15 +63,6 @@ function formPlace(tool: DateTool, status: DateToolStatus): string {
   return status === "result" ? "min-[1100px]:col-start-2 min-[1100px]:row-start-1" : "";
 }
 
-/** 저장소가 막힌 브라우저에서는 이름을 읽는 것만으로 예외가 난다. */
-function tabStorage(): Storage | null {
-  try {
-    return window.sessionStorage;
-  } catch {
-    return null;
-  }
-}
-
 function onReturn(callback: () => void): () => void {
   document.addEventListener("visibilitychange", callback);
   return () => document.removeEventListener("visibilitychange", callback);
@@ -86,6 +78,8 @@ export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
   const [carried, setCarried] = useState(false);
   const [purpose, setPurpose] = useState<TaekilPurpose>("move");
   const [chosenMonth, setChosenMonth] = useState<YearMonth | null>(null);
+  /** 일진에서 고른 다른 날이다. null 이면 오늘이고, 오늘을 고르면 다시 null 이 되어 자정을 따라간다. */
+  const [chosenDay, setChosenDay] = useState<DateKey | null>(null);
   const [reasonSeen, setReasonSeen] = useState(false);
   // 폼이 접혀도 받은 목록을 들고 있어야 인터넷이 끊긴 뒤에도 다른 도시를 고른다.
   const cities = useCities("ko", "KR");
@@ -120,7 +114,7 @@ export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
     setBusy(false);
   }
 
-  async function run(input: DateToolBirthDraft, moveFocus: boolean) {
+  async function run(input: DateToolBirthDraft, moveFocus: boolean, otherDay = chosenDay) {
     cancelRun();
     const id = runId.current;
     const now = todayInKorea(Date.now());
@@ -143,6 +137,7 @@ export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
         tool,
         input: checked.input,
         today: day,
+        day: otherDay ?? day,
         purpose,
         month: pickableMonth(chosenMonth, day),
       });
@@ -194,11 +189,18 @@ export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
 
   const refreshDay = useEffectEvent(() => {
     if (status !== "result" || shown?.result.tool !== "iljin") return;
-    if (document.visibilityState === "visible" && shown.result.daily.date !== todayInKorea(Date.now())) {
+    if (document.visibilityState === "visible" && shown.result.daily.date !== (chosenDay ?? todayInKorea(Date.now()))) {
       void run(draft, false);
     }
   });
   useEffect(() => onReturn(() => refreshDay()), []);
+
+  function readDay(day: DateKey) {
+    const next = day === todayInKorea(Date.now()) ? null : day;
+    setChosenDay(next);
+    // 누른 버튼을 잇달아 누를 수 있게 초점을 옮기지 않는다.
+    void run(draft, false, next);
+  }
 
   function edit() {
     cancelRun();
@@ -260,8 +262,8 @@ export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
                 onChange={(change) => setDraft((current) => ({ ...current, ...change }))}
               />
             )}
-            {folded && tool !== "taekil" ? null : (
-              <div className="space-y-2">
+            <div className="space-y-2">
+              {folded && tool !== "taekil" ? null : (
                 <Button
                   type="submit"
                   variant={failed ? "secondary" : "primary"}
@@ -271,11 +273,11 @@ export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
                 >
                   결과 보기
                 </Button>
-                <p data-ux-key={key("privacy_note")} className={`${KR_CAPTION} text-(--kr-text-muted)`}>
-                  넣은 생년월일은 저장하지 않아요.
-                </p>
-              </div>
-            )}
+              )}
+              <p data-ux-key={key("privacy_note")} className={`${KR_CAPTION} text-(--kr-text-muted)`}>
+                여기 넣은 생년월일은 서버에 저장하지 않아요. 이 탭을 닫으면 지워져요.
+              </p>
+            </div>
           </Patch>
         </PatchGrid>
       </form>
@@ -306,7 +308,9 @@ export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
       ) : null}
 
       {result?.result.tool === "manse" ? <ManseResult result={result.result} /> : null}
-      {result?.result.tool === "iljin" ? <IljinResult result={result.result} /> : null}
+      {result?.result.tool === "iljin" && today !== null ? (
+        <IljinResult result={result.result} today={today} onDay={readDay} />
+      ) : null}
       {result?.result.tool === "taekil" ? (
         <TaekilResult
           key={result.id}
