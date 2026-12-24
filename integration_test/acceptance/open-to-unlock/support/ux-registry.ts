@@ -171,17 +171,17 @@ export function expectMessagesMatchUxdr(): void {
   });
 }
 
-/** 열기 전 안내 문구(UXDR-0002)와 누구나 열기 고지(UXDR-0003) 두 칸을 상수와 견준다. 지원하지 않는 로캘은 한국어로 돌아오는지도 본다. */
+/** 열기 전 안내 문구(UXDR-0002)와 누구나 열기 고지(UXDR-0003) 두 칸을 상수와 견준다. 지원하지 않는 로캘은 영어로 나오는지도 본다. */
 export function expectNoticeMessagesMatchUxdr(): void {
   const expected = { notice: UXDR_0002.notice, anyoneOpensNotice: UXDR_0003.anyoneOpensNotice };
   const sources = [
     ["OPEN_STEP_MESSAGES_KO", OPEN_STEP_MESSAGES_KO],
     ["getOpenStepMessages('ko')", getOpenStepMessages("ko")],
-    ["getOpenStepMessages('xx')", getOpenStepMessages("xx")],
   ] as const;
   for (const [label, messages] of sources) {
     expect({ notice: messages.notice, anyoneOpensNotice: messages.anyoneOpensNotice }, label).toEqual(expected);
   }
+  expect(getOpenStepMessages("xx"), "getOpenStepMessages('xx')").toEqual(getOpenStepMessages("en"));
 }
 
 /** `OPEN_STEP_TERMS_MESSAGES_KO` 네 칸을 UXDR-0002 약관 문구와 견준다. 지원하지 않는 로캘은 한국어로 돌아오는지도 본다. */

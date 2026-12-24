@@ -426,7 +426,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
       />
     ) : null;
   // 산 결과는 리포트 자리다. 결제 확인 뒤 구매는 getReportView 가 그리고 이 에픽 전에 연 본문은 열 해 흐름을 그대로 보인다.
-  // 무료 열기는 구매 여부와 상관없이 같은 리포트를 모두 펼친다. 계약 내용 줄도 두지 않는다(구매 여부 표시 없음).
+  // 무료 열기는 구매 여부와 상관없이 같은 리포트를 모두 보인다. 계약 내용 줄도 두지 않는다(구매 여부 표시 없음).
   // 성별 없이 만든 결과를 만든 브라우저에는 가격 없는 성별 고르기를 그 아래 둔다. 고르면 열 해 흐름 리포트가 된다.
   const reportArea =
     model.paidSlotContent !== "report_area" ? null : freeReport !== null ? (
@@ -437,6 +437,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
             locale={appLocaleOf(locale)}
             title={freeReport.title}
             sections={freeReport.sections}
+            currentLabel={ui.fortune.now}
             reloadHref={localePath(locale, `/result/${id}`)}
           />
         )}

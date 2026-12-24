@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * 결제 없이 여는 상세 리포트 자리의 화면 요소를 본다(UX-epic-20261220-03, UXDR-0064).
- * 섹션이 있으면 모두 펼치고 결제 흔적이 없다. 섹션이 없으면 불러오기 오류와 다시 불러오기를 둔다.
+ * 섹션이 있으면 지금 구간이나 첫 섹션만 펼치고 결제 흔적이 없다. 섹션이 없으면 불러오기 오류와 다시 불러오기를 둔다.
  */
 
 import { cleanup, render } from "@testing-library/react";
@@ -21,7 +21,7 @@ function keysOf(container: HTMLElement): string[] {
 }
 
 describe("무료 열기 리포트 자리", () => {
-  it("섹션이 있으면 무료 안내와 모든 섹션 제목·본문을 펼치고 뽑기 링크를 둔다", () => {
+  it("섹션이 있으면 무료 안내와 모든 섹션 제목·본문을 담고 뽑기 링크를 둔다", () => {
     const { container } = render(
       <FreeOpenReport locale="ko" title="인생 흐름 상세" sections={SECTIONS} reloadHref="/ko/result/r-1" />,
     );
@@ -37,6 +37,30 @@ describe("무료 열기 리포트 자리", () => {
       "ux.epic_20261220.03.omikuji_link",
     ]);
     expect(container.textContent).toContain("오래 연락 없던 친구에게 문자를 보낸다.");
+  });
+
+  it("지금 구간이 있으면 그 섹션만 펼치고 표시를 제목 옆으로 옮긴다", () => {
+    const sections = [
+      { title: "7~16세", body: "혼자 선다.\n관계: 친구가 는다." },
+      { title: "17~26세", body: "지금\n일이 많다.\n피할 것: 큰돈 빌려주기." },
+    ];
+    const { container } = render(
+      <FreeOpenReport locale="ko" title={null} sections={sections} currentLabel="지금" reloadHref="/ko/result/r-1" />,
+    );
+
+    const folds = [...container.querySelectorAll("details")];
+    expect(folds.map((fold) => fold.open)).toEqual([false, true]);
+    expect(folds[1]?.querySelector("summary")?.textContent).toBe("17~26세지금");
+    expect(folds[1]?.querySelector("p")?.textContent).toBe("일이 많다.피할 것: 큰돈 빌려주기.");
+    expect([...container.querySelectorAll("b")].map((label) => label.textContent)).toEqual(["관계:", "피할 것:"]);
+  });
+
+  it("지금 구간이 없으면 첫 섹션만 펼친다", () => {
+    const { container } = render(
+      <FreeOpenReport locale="ko" title={null} sections={SECTIONS} reloadHref="/ko/match/m-1" />,
+    );
+
+    expect([...container.querySelectorAll("details")].map((fold) => fold.open)).toEqual([true, false]);
   });
 
   it("결제 링크·가격·흐림·자물쇠를 그리지 않는다", () => {

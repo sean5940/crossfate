@@ -1,7 +1,7 @@
 /**
  * 결제 없이 여는 상세 리포트 자리다 (UX-epic-20261220-03, UXDR-0064).
  *
- * 리포트 머리·무료 안내·절을 모두 펼친다. 접힘·흐림·자물쇠·가격·구매 버튼·결제 링크가 없다.
+ * 절마다 제목을 두고 지금 구간(없으면 첫 절)만 펼쳐 둔다. 나머지는 누르면 열린다. 흐림·자물쇠·가격·구매 버튼·결제 링크가 없다.
  * 산 사람과 사지 않은 사람이 같은 내용을 본다(구매 여부 표시 없음).
  * 절이 없으면 머리 아래에 불러오기 오류와 외곽선 「다시 불러오기」 를 둔다. 결제 안내로 바꾸지 않는다.
  * 한국어 화면은 맨 아래에 뽑기 화면으로 가는 글자 링크를 둔다. 이 자리에는 주 버튼이 없다.
@@ -12,7 +12,7 @@
 import Link from "next/link";
 import type { JSX } from "react";
 
-import { ROW_CLASS, ROW_TITLE_CLASS } from "@/components/fortune-calendar/area-style";
+import { ROW_TITLE_CLASS } from "@/components/fortune-calendar/area-style";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_LABEL, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
 import { patchClass } from "@/components/ui/Patch";
 import type { AppLocale } from "@/i18n/config";
@@ -59,6 +59,8 @@ export interface FreeOpenReportProps {
   /** 리포트가 없으면 null 이고 기본 제목을 쓴다. */
   title: string | null;
   sections: readonly FreeOpenSection[];
+  /** 지금 구간 본문의 첫 줄에 오는 표시(`ui.fortune.now`)다. 그 절을 펼치고 이 줄을 제목 옆 배지로 옮긴다. */
+  currentLabel?: string;
   /** 「다시 불러오기」 가 다시 여는 주소다. 지금 화면 주소를 넘긴다. */
   reloadHref: string;
   className?: string;
@@ -67,9 +69,25 @@ export interface FreeOpenReportProps {
 const OPEN_KEY = (el: string) => ({ "data-ux-key": `ux.open_to_unlock.01.${el}` });
 const FREE_KEY = (el: string) => ({ "data-ux-key": `ux.epic_20261220.03.${el}` });
 
+/** 「관계: …」 처럼 이름표로 시작하는 줄이다. 문장 속 쌍점은 이름표로 보지 않는다. */
+const LABELED_LINE = /^([^:.!?"\u201c\u3002]{1,30}): (.+)$/;
+
+function BodyLine({ line }: { line: string }): JSX.Element {
+  const [, label, text] = LABELED_LINE.exec(line) ?? [];
+  if (label === undefined) return <span className="block">{line}</span>;
+  return (
+    <span className="mt-2 block">
+      <b>{label}:</b> {text}
+    </span>
+  );
+}
+
 export function FreeOpenReport(props: FreeOpenReportProps): JSX.Element {
   const copy = freeOpenReportCopy(props.locale);
   const sections = props.sections.filter((section) => section.body.trim() !== "");
+  const isCurrent = (section: FreeOpenSection) =>
+    props.currentLabel !== undefined && section.body.startsWith(`${props.currentLabel}\n`);
+  const openIndex = Math.max(0, sections.findIndex(isCurrent));
 
   return (
     <section data-ui="patch" className={`${patchClass("kr-saemosi")} ${props.className ?? ""}`} {...OPEN_KEY("report_area")}>
@@ -80,16 +98,36 @@ export function FreeOpenReport(props: FreeOpenReportProps): JSX.Element {
         {copy.freeNote}
       </p>
       {sections.length > 0 ? (
-        sections.map((section, index) => (
-          <article key={`${index}-${section.title}`} className={ROW_CLASS}>
-            <h3 className={ROW_TITLE_CLASS} {...OPEN_KEY("section_title")}>
-              {section.title}
-            </h3>
-            <p className={`${KR_BODY} mt-2 whitespace-pre-line break-keep`} {...OPEN_KEY("section_body")}>
-              {section.body}
-            </p>
-          </article>
-        ))
+        sections.map((section, index) => {
+          const current = isCurrent(section);
+          const lines = section.body.split("\n").slice(current ? 1 : 0);
+          return (
+            <details key={`${index}-${section.title}`} open={index === openIndex} className="group mt-4 border-t border-(--kr-seam-line)">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 pt-3 pb-2 [&::-webkit-details-marker]:hidden">
+                <h3 className={ROW_TITLE_CLASS} {...OPEN_KEY("section_title")}>
+                  {section.title}
+                </h3>
+                {current ? <span className={`${KR_CAPTION} bg-(--kr-yeonchija) px-2 text-(--kr-text) dark:bg-(--kr-ottchil-raised) font-bold`}>{props.currentLabel}</span> : null}
+                <svg
+                  role="presentation"
+                  focusable="false"
+                  viewBox="0 0 24 24"
+                  className="ml-auto h-5 w-5 shrink-0 group-open:rotate-180"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </summary>
+              <p className={`${KR_BODY} pb-2 break-keep`} {...OPEN_KEY("section_body")}>
+                {lines.map((line, at) => (
+                  <BodyLine key={at} line={line} />
+                ))}
+              </p>
+            </details>
+          );
+        })
       ) : (
         <div className="mt-4" role="alert">
           <p className={`${KR_BODY} break-keep`} {...FREE_KEY("load_error")}>
