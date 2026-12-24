@@ -83,6 +83,7 @@ const SHARED_ROUTES = [
   "/match/[id]/checkout",
   "/newyear",
   "/newyear/ddi/[slug]",
+  "/newyear/family",
   "/newyear/me",
   "/newyear/r/[token]",
   "/result/[id]/checkout",

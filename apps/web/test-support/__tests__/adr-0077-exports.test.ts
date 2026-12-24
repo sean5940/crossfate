@@ -127,7 +127,7 @@ const EXPORT_TABLE: readonly (readonly [string, readonly string[]])[] = [
       "newyearShareTitle",
     ],
   ],
-  ["apps/web/server/newyear/paths.ts", ["newyearInputPath", "newyearMyResultPath", "newyearDdiPagePath", "birthPagePath"]],
+  ["apps/web/server/newyear/paths.ts", ["newyearInputPath", "newyearMyResultPath", "newyearFamilyPath", "newyearDdiPagePath", "birthPagePath"]],
   ["apps/web/app/[locale]/newyear/actions.ts", ["submitNewyearInput"]],
   ["apps/web/app/[locale]/newyear/layout.tsx", ["default"]],
   ["apps/web/app/[locale]/newyear/page.tsx", ["generateMetadata", "default"]],
@@ -224,7 +224,7 @@ describe("ADR-0077 6절 공개 이름", () => {
     expect(names.filter((name) => !hasExport(source, name))).toEqual([]);
   });
 
-  it.each(["newyear", "newyear-ddi", "newyear-kit", "home-newyear-entry"])("문구 파일 %s 는 두 언어가 같은 최상위 키를 갖는다", (name) => {
+  it.each(["newyear", "newyear-ddi", "newyear-family", "newyear-kit", "home-newyear-entry"])("문구 파일 %s 는 두 언어가 같은 최상위 키를 갖는다", (name) => {
     const [ko, en] = ["ko", "en"].map((locale) =>
       Object.keys(JSON.parse(readFileSync(`${REPO_ROOT}apps/web/i18n/${locale}/${name}.json`, "utf8")) as object),
     );
@@ -280,6 +280,7 @@ describe("시그니처", () => {
       title: string;
       imageUrl: string;
       kakaoKey: string | null;
+      quiet?: boolean;
     }>();
     expectTypeOf(LottieWait).parameter(0).toEqualTypeOf<{ startAfterMs?: number }>();
     expectTypeOf(newyearOgElement).returns.toEqualTypeOf<Promise<ReactElement>>();

@@ -75,6 +75,10 @@ export function pageCall(url: string): PageTarget {
     return { module: `${APP}/newyear/ddi/[slug]/page.tsx`, params: { locale, slug: ddiSlug } };
   }
 
+  if (head === "newyear" && tail === "family" && more.length === 0) {
+    return { module: `${APP}/newyear/family/page.tsx`, params: { locale } };
+  }
+
   const entry = SEGMENT_PAGES[head];
   if (entry !== undefined && more.length === 0) {
     if (entry.param === undefined && tail === undefined) return { module: `${APP}/${entry.dir}/page.tsx`, params: { locale } };

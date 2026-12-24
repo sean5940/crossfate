@@ -11,7 +11,7 @@ import { findGuide } from "@/lib/systemGuide";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { isGuideLang } from "@/server/guides/guide-types";
 import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
-import { newyearCopy } from "@/components/newyear/newyear-copy";
+import { newyearCopy, newyearFamilyCopy } from "@/components/newyear/newyear-copy";
 import { DDI_SLUGS, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
 import { newyearTexts, type NewyearLocale } from "@/server/newyear/texts";
 import { typePageTitle } from "@/server/type-pages/type-page-content";
@@ -96,6 +96,9 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
     case "newyear":
       if (locale !== "ko" && locale !== "en") throw missing(page, locale);
       return newyearEntryPageTitle(locale);
+    case "newyear_family":
+      if (locale !== "ko" && locale !== "en") throw missing(page, locale);
+      return newyearFamilyPageTitle(locale);
     case "newyear_ddi":
       if (locale !== "ko" && locale !== "en") throw missing(page, locale);
       return newyearDdiPageTitle(ddiSlugOfPage(page, locale), locale);
@@ -127,6 +130,19 @@ export function newyearEntryPageDescription(locale: NewyearLocale): string {
   return locale === "ko"
     ? `생년월일이나 태어난 해만 넣으면 ${NEWYEAR_TARGET_YEAR} 정미년 토정비결 총평과 열두 달 운세, 내 띠와 삼재를 무료로 봐요.`
     : `Enter a birth date or just a birth year for a free ${NEWYEAR_TARGET_YEAR} Korean New Year fortune: the year ahead, all twelve months, your zodiac sign and samjae.`;
+}
+
+/** 가족 띠·삼재 화면의 title 이다. */
+export function newyearFamilyPageTitle(locale: NewyearLocale): string {
+  return locale === "ko"
+    ? `${NEWYEAR_TARGET_YEAR} 가족 띠와 삼재 한눈에 보기 · 교차운세`
+    : `Family Zodiac Signs and Samjae in ${NEWYEAR_TARGET_YEAR} | Crossfate`;
+}
+
+export function newyearFamilyPageDescription(locale: NewyearLocale): string {
+  return locale === "ko"
+    ? `가족이 태어난 해만 넣으면 사람마다 띠와 ${NEWYEAR_TARGET_YEAR} 삼재 여부, 한 줄 띠 운세를 표 하나로 봐요. 여덟 명까지 무료예요.`
+    : `Enter the birth years of two to eight people to see each Korean zodiac sign, whether ${NEWYEAR_TARGET_YEAR} is a samjae year for it, and one line about the year. Free.`;
 }
 
 /** 띠 공개 쪽의 title 이다(ADR-0077 6절). */
@@ -186,6 +202,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale): string 
     case "newyear":
       if (locale !== "ko" && locale !== "en") throw missing(page, locale);
       return newyearCopy(locale).title;
+    case "newyear_family":
+      if (locale !== "ko" && locale !== "en") throw missing(page, locale);
+      return newyearFamilyCopy(locale).title;
     case "newyear_ddi":
       if (locale !== "ko" && locale !== "en") throw missing(page, locale);
       return newyearDdiPageHeading(ddiSlugOfPage(page, locale), locale);

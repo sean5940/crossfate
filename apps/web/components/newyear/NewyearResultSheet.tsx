@@ -7,6 +7,7 @@ import {
   KR_CAPTION,
   KR_HEADLINE,
   KR_LABEL,
+  KR_PRIMARY_BUTTON,
   KR_READING,
   KrIcon,
   KrPiece,
@@ -14,9 +15,13 @@ import {
 } from "@/components/newyear/kr-ui";
 import { fillCopy, kitAlt, newyearCopy, newyearExplain } from "@/components/newyear/newyear-copy";
 import { NewyearCrossLink } from "@/components/newyear/NewyearCrossLink";
+import { NewyearEntryLink } from "@/components/newyear/NewyearEntryLink";
+import { NewyearFamilyLink } from "@/components/newyear/NewyearFamilyLink";
 import { NewyearBar, NewyearHead } from "@/components/newyear/NewyearHead";
 import { NewyearMonths } from "@/components/newyear/NewyearMonths";
 import { NewyearShareActions } from "@/components/newyear/NewyearShareActions";
+import enDdi from "@/i18n/en/newyear-ddi.json";
+import koDdi from "@/i18n/ko/newyear-ddi.json";
 import { KIT_BOOK_ASSET, kitAssetOfBranch } from "@/server/newyear/kit-names";
 import { newyearInputPath } from "@/server/newyear/paths";
 import { newyearOgImageUrl, newyearShareTitle, newyearShareUrl } from "@/server/newyear/share";
@@ -61,30 +66,33 @@ export function NewyearResultSheet({
       <div className={RESULT_GRID}>
         <NewyearHead locale={locale} kind="result" />
 
-        <KrPiece className="pt-8">
-          <h2 className={KR_HEADLINE}>{result.summaryTitle}</h2>
-          <div
-            className={
-              tojeong === null
-                ? "mt-3"
-                : "mt-3 grid grid-cols-[minmax(0,1fr)_104px] items-start gap-4 min-[1100px]:grid-cols-[minmax(0,1fr)_176px]"
-            }
-          >
-            <p className={KR_READING} data-ux-key={uxKey("summary")}>
-              {tojeong === null ? view.ddiText : tojeong.overview}
-            </p>
-            {tojeong === null ? null : (
-              <KitFigure
-                asset={KIT_BOOK_ASSET}
-                size={384}
-                box={88}
-                alt={kitAlt(locale, "book", KIT_BOOK_ASSET)}
-                className="justify-self-end min-[1100px]:size-[152px]!"
-              />
-            )}
-          </div>
-          {tojeong === null ? null : <p className={`${KR_CAPTION} mt-4`}>{tojeong.basisText}</p>}
-        </KrPiece>
+        <div className="grid min-w-0 gap-0.5">
+          {shared ? <SharedEntry locale={locale} /> : null}
+          <KrPiece className={shared ? undefined : "pt-8"}>
+            <h2 className={KR_HEADLINE}>{result.summaryTitle}</h2>
+            <div
+              className={
+                tojeong === null
+                  ? "mt-3"
+                  : "mt-3 grid grid-cols-[minmax(0,1fr)_104px] items-start gap-4 min-[1100px]:grid-cols-[minmax(0,1fr)_176px]"
+              }
+            >
+              <p className={KR_READING} data-ux-key={uxKey("summary")}>
+                {tojeong === null ? view.ddiText : tojeong.overview}
+              </p>
+              {tojeong === null ? null : (
+                <KitFigure
+                  asset={KIT_BOOK_ASSET}
+                  size={384}
+                  box={88}
+                  alt={kitAlt(locale, "book", KIT_BOOK_ASSET)}
+                  className="justify-self-end min-[1100px]:size-[152px]!"
+                />
+              )}
+            </div>
+            {tojeong === null ? null : <p className={`${KR_CAPTION} mt-4`}>{tojeong.basisText}</p>}
+          </KrPiece>
+        </div>
 
         <div className={RESULT_SIDE}>
           <DdiPiece view={view} shared={shared} />
@@ -97,6 +105,7 @@ export function NewyearResultSheet({
               title={newyearShareTitle(locale, ddi.ipchun.name)}
               imageUrl={newyearOgImageUrl(locale, view.shareToken)}
               kakaoKey={kakaoKey}
+              quiet={shared}
             />
           </KrPiece>
           <NewyearCrossLink locale={locale} kind={kind} className="order-2" />
@@ -118,6 +127,7 @@ export function NewyearResultSheet({
           ) : (
             <NewyearMonths locale={locale} months={tojeong.months} tracked={!shared} />
           )}
+          <NewyearFamilyLink locale={locale} uxKey={uxKey("family")} className="mt-0.5" />
         </div>
       </div>
 
@@ -135,6 +145,22 @@ export function NewyearResultSheet({
         <p className={`${KR_CAPTION} px-5 pt-5`}>{view.disclaimer}</p>
       </footer>
     </div>
+  );
+}
+
+/**
+ * 공유로 연 사람이 자기 운세로 넘어가는 조각이다. 받은 사람이 다음에 할 일이라 결과 글보다 먼저 두고 이 화면의 주 버튼으로 쓴다.
+ */
+function SharedEntry({ locale }: { locale: NewyearLocale }) {
+  const label = (locale === "en" ? enDdi : koDdi).newyear.ddi.myReading;
+  return (
+    <KrPiece as="div" tone="ssuk" className="pt-7">
+      <p className={KR_LABEL}>{newyearCopy(locale).entry.sharedNote}</p>
+      <NewyearEntryLink locale={locale} place="shared" uxKey={uxKey("my_reading")} className={`${KR_PRIMARY_BUTTON} mt-3`}>
+        {label}
+        <KrIcon name="next" size={20} />
+      </NewyearEntryLink>
+    </KrPiece>
   );
 }
 

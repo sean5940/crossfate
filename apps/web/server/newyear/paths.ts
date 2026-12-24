@@ -14,6 +14,11 @@ export function newyearMyResultPath(locale: NewyearLocale): string {
   return publicPath(locale, "/newyear/me");
 }
 
+/** `/newyear/family` */
+export function newyearFamilyPath(locale: NewyearLocale): string {
+  return publicPath(locale, "/newyear/family");
+}
+
 /** `/newyear/ddi/<slug>` */
 export function newyearDdiPagePath(locale: NewyearLocale, slug: DdiSlug): string {
   return publicPath(locale, `/newyear/ddi/${slug}`);

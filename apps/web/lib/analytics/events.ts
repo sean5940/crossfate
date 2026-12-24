@@ -34,6 +34,10 @@ import type { EntryLang, EntryPageType, EntrySource, EntryViewParams } from "./e
 
 export type CheckoutProduct = "luck-deep" | "match-deep";
 
+/** 신년 입력 화면으로 가는 입구가 놓인 화면이다. 개인 결과, 공유로 연 신년 결과, 가족 띠 화면이다. */
+export const NEWYEAR_ENTRY_PLACES = ["result", "shared", "family"] as const;
+export type NewyearEntryPlace = (typeof NEWYEAR_ENTRY_PLACES)[number];
+
 /** 결과·공유 화면 이벤트(저장·공유·본편 길·공유 페이지)가 받는 등급이다. 옛 일곱 단계 기록과 쪽지 열 등급을 함께 받는다. */
 const OMIKUJI_RESULT_GRADES: readonly string[] = [...OMIKUJI_GRADES, ...OMIKUJI_SLIP_GRADE_VALUES];
 
@@ -110,6 +114,10 @@ export interface AnalyticsEventParamMap {
   tojeong_result_view: { year: "2027"; calendar_input: "solar" | "lunar" };
   tojeong_month_view: Record<string, never>;
   ddi_result_view: { samjae: "none" | "deul" | "nul" | "nal"; basis_split: "true" | "false" };
+  // 가족 띠·삼재 화면과 신년 입력 화면으로 가는 입구다. 이름표·태어난 해·띠·사람 수는 담지 않는다.
+  newyear_family_view: { lang: "ko" | "en" };
+  newyear_family_result: { lang: "ko" | "en" };
+  newyear_entry_click: { place: NewyearEntryPlace; lang: "ko" | "en" };
   // 세션 첫 화면의 유입 길과 공유 묶음의 노출·누름을 알린다(ADR-0076 6절). `EntryViewBeacon`·`ShareViewTracker`·공유 상자들이 보낸다.
   entry_view: EntryViewParams;
   share_view: { surface: ShareSurface };
@@ -173,6 +181,9 @@ export const ANALYTICS_EVENT_PARAMS = {
   tojeong_result_view: ["year", "calendar_input"],
   tojeong_month_view: [],
   ddi_result_view: ["samjae", "basis_split"],
+  newyear_family_view: ["lang"],
+  newyear_family_result: ["lang"],
+  newyear_entry_click: ["place", "lang"],
   entry_view: ["entry", "lang", "page_type"],
   share_view: ["surface"],
   share_click: ["surface", "method"],
@@ -235,6 +246,9 @@ export const ANALYTICS_EVENT_PARAM_VALUES: Readonly<
   newyear_cross_click: { kind: ["tojeong", "ddi"], lang: ["ko", "en"] },
   tojeong_result_view: { year: ["2027"], calendar_input: ["solar", "lunar"] },
   ddi_result_view: { samjae: ["none", "deul", "nul", "nal"], basis_split: ["true", "false"] },
+  newyear_family_view: { lang: ["ko", "en"] },
+  newyear_family_result: { lang: ["ko", "en"] },
+  newyear_entry_click: { place: NEWYEAR_ENTRY_PLACES, lang: ["ko", "en"] },
   entry_view: { entry: ENTRY_SOURCES, lang: ENTRY_LANGS, page_type: ENTRY_PAGE_TYPES },
   share_view: { surface: SHARE_SURFACES },
   share_click: { surface: SHARE_SURFACES, method: SHARE_CLICK_METHODS },

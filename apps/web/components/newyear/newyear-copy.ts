@@ -1,7 +1,9 @@
 /** 신년 화면의 문구를 언어로 고른다. 브라우저 부품도 쓰므로 순수 모듈로 둔다. */
 import en from "@/i18n/en/newyear.json";
+import enFamily from "@/i18n/en/newyear-family.json";
 import enKit from "@/i18n/en/newyear-kit.json";
 import ko from "@/i18n/ko/newyear.json";
+import koFamily from "@/i18n/ko/newyear-family.json";
 import koKit from "@/i18n/ko/newyear-kit.json";
 import { kitAltKey, type KitAsset, type KitSlotRole } from "@/server/newyear/kit-names";
 import type { NewyearLocale } from "@/server/newyear/texts";
@@ -10,6 +12,13 @@ export type NewyearCopy = (typeof ko)["newyear"];
 
 export function newyearCopy(locale: NewyearLocale): NewyearCopy {
   return locale === "en" ? en.newyear : ko.newyear;
+}
+
+export type NewyearFamilyCopy = (typeof koFamily)["newyear"]["family"];
+
+/** 가족 띠·삼재 화면의 문구다. */
+export function newyearFamilyCopy(locale: NewyearLocale): NewyearFamilyCopy {
+  return (locale === "en" ? enFamily : koFamily).newyear.family;
 }
 
 /** 영어 결과에만 싣는 설명이다. */
