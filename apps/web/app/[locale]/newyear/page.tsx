@@ -4,6 +4,7 @@ import { submitNewyearInput } from "@/app/[locale]/newyear/actions";
 import { newyearPageLocale } from "@/components/newyear/newyear-page";
 import { KR_BRAND, KrPiece } from "@/components/newyear/kr-ui";
 import { DdiGrid } from "@/components/newyear/NewyearDdiSheet";
+import { NewyearFamilyLink } from "@/components/newyear/NewyearFamilyLink";
 import { NewyearForm } from "@/components/newyear/NewyearForm";
 import { NewyearFrame } from "@/components/newyear/NewyearFrame";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
@@ -38,6 +39,11 @@ export default async function NewyearInputPage({ params }: { params: Params }) {
     <NewyearFrame locale={locale}>
       {jsonLd === null ? null : <JsonLdScript json={jsonLd} />}
       <NewyearForm locale={locale} submit={submitNewyearInput} />
+      <NewyearFamilyLink
+        locale={locale}
+        uxKey="ux.newyear_screens.01.family"
+        className="mt-0.5 min-[1100px]:max-w-[936px]"
+      />
       <KrPiece className="mt-0.5 min-[1100px]:max-w-[936px]">
         <h2 className={KR_BRAND}>{(locale === "en" ? en : ko).newyear.ddi.crumbList}</h2>
         <DdiGrid locale={locale} current={null} />

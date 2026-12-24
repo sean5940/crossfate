@@ -1,0 +1,38 @@
+{
+  "newyear": {
+    "family": {
+      "title": "가족 띠와 삼재 한눈에 보기",
+      "subtitle": "2027 정미년",
+      "lead": "태어난 해만 넣으면 가족의 띠와 2027년 삼재를 한 표로 봐요. 두 명부터 여덟 명까지 넣을 수 있어요.",
+      "person": "{n}번째 사람",
+      "nameField": "이름표(선택)",
+      "yearField": "태어난 해",
+      "add": "한 명 더 넣기",
+      "full": "한 번에 여덟 명까지 볼 수 있어요.",
+      "remove": "{n}번째 사람 지우기",
+      "submit": "가족 띠 보기",
+      "privacy": "넣은 이름표와 태어난 해는 이 화면에서만 써요. 저장하지도 보내지도 않아요.",
+      "errors": {
+        "empty": "태어난 해를 넣어 주세요.",
+        "not_a_year": "태어난 해를 숫자로 넣어 주세요.",
+        "birth_after_target": "2027년까지 태어난 분만 볼 수 있어요.",
+        "year_out_of_range": "1900년부터 2027년 사이의 해만 볼 수 있어요."
+      },
+      "resultTitle": "우리 가족의 2027년",
+      "columnPerson": "사람",
+      "columnSign": "띠",
+      "columnSamjae": "2027 삼재",
+      "born": "{year}년생",
+      "stages": {
+        "none": "삼재 아님",
+        "deul": "들삼재",
+        "nul": "눌삼재",
+        "nal": "날삼재"
+      },
+      "noteTitle": "알아 두세요",
+      "eachTitle": "한 사람씩 더 볼까요?",
+      "linkTitle": "가족 띠도 함께 볼까요?",
+      "linkButton": "가족 띠와 삼재 보기"
+    }
+  }
+}

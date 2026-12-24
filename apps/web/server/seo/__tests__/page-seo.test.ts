@@ -8,7 +8,7 @@ import { getMessages } from "@/i18n/messages";
 import { getGuideArticles } from "../../guides/guide-source";
 import { GUIDE_UI_COPY } from "../../guides/guide-ui-copy";
 import { DDI_SLUGS } from "../../newyear/constants";
-import { dateToolPageDescription, newyearDdiPageDescription, publicPageHeading, publicPageTitle } from "../page-seo";
+import { dateToolPageDescription, newyearDdiPageDescription, newyearFamilyPageDescription, publicPageHeading, publicPageTitle } from "../page-seo";
 import type { PublicPage } from "../public-pages";
 
 const COMPARE: PublicPage = {
@@ -108,6 +108,23 @@ describe("띠별 신년 운세 페이지 제목", () => {
 
   it("모르는 띠 이름이면 던진다", () => {
     expect(() => publicPageTitle(ddi("cat"), "ko")).toThrow();
+  });
+});
+
+describe("가족 띠·삼재 화면 제목", () => {
+  const page: PublicPage = { key: "newyear_family", kind: "newyear_family", slug: null, paths: new Map(), lastModified: null };
+
+  it("두 언어의 제목과 h1 이 정해져 있고 영어에는 한글이 없다", () => {
+    expect(publicPageTitle(page, "ko")).toBe("2027 가족 띠와 삼재 한눈에 보기 · 교차운세");
+    expect(publicPageHeading(page, "ko")).toBe("가족 띠와 삼재 한눈에 보기");
+    expect(publicPageTitle(page, "en")).toBe("Family Zodiac Signs and Samjae in 2027 | Crossfate");
+    expect(publicPageHeading(page, "en")).toBe("Family signs and samjae");
+    expect(newyearFamilyPageDescription("en")).not.toMatch(/[가-힣]/);
+  });
+
+  it("화면이 없는 언어면 던진다", () => {
+    expect(() => publicPageTitle(page, "ja")).toThrow();
+    expect(() => publicPageHeading(page, "ja")).toThrow();
   });
 });
 

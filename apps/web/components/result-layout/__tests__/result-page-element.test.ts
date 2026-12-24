@@ -80,12 +80,13 @@ describe("결과 끝의 「이어서 보기」", () => {
     vi.unstubAllEnvs();
   });
 
-  it("한국어 결과에서는 다음 행동 줄과 결과 지우기 사이에 입구 셋이 순서대로 있다", async () => {
+  it("한국어 결과에서는 다음 행동 줄과 결과 지우기 사이에 신년 운세와 날짜 화면 셋이 순서대로 있다", async () => {
     viewer.owner = true;
     const html = renderToStaticMarkup(await resultPageElement("ko", "result-fixture-1"));
     const marks = [
       'data-ux-key="ux.epic_20261104.03.next_actions"',
       ">이어서 보기</h2>",
+      'data-ux-key="ux.result_expectation_gap_2.01.next_newyear"',
       'data-ux-key="ux.result_expectation_gap_2.01.next_manseryeok"',
       'data-ux-key="ux.result_expectation_gap_2.01.next_iljin"',
       'data-ux-key="ux.result_expectation_gap_2.01.next_taekil"',
@@ -98,12 +99,24 @@ describe("결과 끝의 「이어서 보기」", () => {
     expect(hrefs).toEqual(["/manse", "/iljin", "/taekil"]);
   });
 
-  it("영어 결과에는 제목도 입구도 없다", async () => {
+  it("영어 결과에는 신년 운세 입구만 있고 날짜 화면 입구는 없다", async () => {
     vi.stubEnv("ENABLED_LOCALES", "ko,en");
     vi.stubEnv("GLOBAL_LAUNCH", "on");
     const html = renderToStaticMarkup(await resultPageElement("en", "result-fixture-1"));
     expect(html).toContain('data-ux-key="ux.epic_20261104.03.next_actions"');
     expect(html).not.toContain("이어서 보기");
     expect(html).not.toContain("data-date-tool-entry");
+    expect(html.split(">See next</h2>")).toHaveLength(2);
+  });
+
+  it.each([
+    ["ko", "/newyear"],
+    ["en", "/en/newyear"],
+  ] as const)("%s 결과의 신년 운세 입구는 결과의 생년월일 없이 입력 화면으로 간다", async (locale, href) => {
+    vi.stubEnv("ENABLED_LOCALES", "ko,en");
+    vi.stubEnv("GLOBAL_LAUNCH", "on");
+    const html = renderToStaticMarkup(await resultPageElement(locale, "result-fixture-1"));
+    const tags = (html.match(/<a [^>]*>/g) ?? []).filter((tag) => tag.includes("next_newyear"));
+    expect(tags.map((tag) => /href="([^"]*)"/.exec(tag)?.[1])).toEqual([href]);
   });
 });

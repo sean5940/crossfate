@@ -107,7 +107,9 @@ export type KrIconName =
   | "link"
   | "check"
   | "next"
-  | "down";
+  | "down"
+  | "add"
+  | "close";
 
 /** 24 칸 선 아이콘이다. `filled` 는 고른 내비 항목에만 쓴다. */
 const ICON_PATHS: Record<KrIconName, string> = {
@@ -125,6 +127,8 @@ const ICON_PATHS: Record<KrIconName, string> = {
   check: "M5 12.5l4.5 4.5L19 7.5",
   next: "M9 5l7 7-7 7",
   down: "M5 9l7 7 7-7",
+  add: "M12 5v14M5 12h14",
+  close: "M6 6l12 12M18 6L6 18",
 };
 
 export function KrIcon({
