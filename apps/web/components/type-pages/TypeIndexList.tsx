@@ -1,12 +1,14 @@
-// 32가지 유형 목록 페이지의 제목·안내·유형 줄(TASK-2). 줄은 홈 기능 줄과 같은 꼴이고 유형 키 순서대로 그린다.
+// 32가지 유형 목록 페이지의 제목·안내·유형 줄(TASK-2). 줄마다 유형 그림을 앞에 두고 유형 키 순서대로 그린다.
 import Link from "next/link";
 import type { JSX } from "react";
 
 import { TYPE_KEYS } from "@crossfate/axes";
 
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE } from "@/components/newyear/kr-ui";
+import { TYPE_ART_FRAME_CLASS } from "@/components/type-art-frame";
 import { Patch } from "@/components/ui/Patch";
 import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
+import { typeArtSrc } from "@/lib/design/type-art";
 import { typePageHeading, typePagePath, typeTagline } from "@/server/type-pages/type-page-content";
 import { TYPE_INTRO_UX_KEYS } from "@/server/type-pages/ux-key";
 
@@ -20,10 +22,20 @@ export function TypeIndexList(): JSX.Element {
       </h1>
       <p className={`mt-3 ${KR_BODY}`}>{TYPE_PAGE_UI_COPY_KO.hubLead}</p>
       <ul data-ux-key={TYPE_INTRO_UX_KEYS.hubList} className="mt-6 border-t border-(--kr-seam-line)">
-        {TYPE_KEYS.map((typeKey) => (
+        {TYPE_KEYS.map((typeKey, index) => (
           <li key={typeKey} className="border-b border-(--kr-seam-line)">
             <Link href={typePagePath(typeKey)} data-ux-key={TYPE_INTRO_UX_KEYS.hubTypeLink} className={ROW_LINK_CLASS}>
-              <span className="min-w-0">
+              {/* 이름이 바로 옆에 있어 그림은 읽어 주지 않는다. 아래쪽 그림은 보일 때 받는다. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={typeArtSrc(typeKey)}
+                alt=""
+                width={64}
+                height={64}
+                loading={index < 6 ? "eager" : "lazy"}
+                className={`h-16 w-16 shrink-0 ${TYPE_ART_FRAME_CLASS}`}
+              />
+              <span className="min-w-0 flex-1">
                 <span data-ux-key={TYPE_INTRO_UX_KEYS.hubTypeName} className={`block ${KR_BRAND} break-keep`}>
                   {typePageHeading(typeKey)}
                 </span>

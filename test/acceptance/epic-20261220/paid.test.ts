@@ -163,6 +163,8 @@ async function readPaidView(page: Page, url: string, openPosts: () => number): P
     .locator(sel(KEYS.sectionTitle))
     .allInnerTexts()
     .catch(() => [] as string[]);
+  // 섹션은 하나만 펼쳐져 있다. 사람이 누르는 것처럼 접힌 섹션을 모두 연 뒤 본문을 읽는다.
+  for (const fold of await page.locator(`${sel(KEYS.reportArea)} details:not([open]) > summary`).all().then((all) => all.reverse())) await fold.click();
   const bodies = await page
     .locator(sel(KEYS.sectionBody))
     .allInnerTexts()

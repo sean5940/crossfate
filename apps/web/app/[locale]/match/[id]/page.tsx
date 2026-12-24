@@ -366,7 +366,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
 
           {/* 열기 전·연 뒤 구매는 리포트를 ReportArea 로 그린다. 기존 MatchReportView 는 무료 기간 기록만 남는다. */}
           {/* 이름표는 열기 전에도 넘긴다. 방금 연 구매가 같은 화면에서 궁합 유료 항목을 그리려면 미리 받아야 한다. */}
-          {/* 무료 열기는 계약 내용 줄 없이 같은 리포트를 모두 펼친다(구매 여부 표시 없음). */}
+          {/* 무료 열기는 계약 내용 줄 없이 같은 리포트를 모두 보인다(구매 여부 표시 없음). */}
           {freeReport !== null ? (
             <FreeOpenReport
               locale={appLocaleOf(locale)}

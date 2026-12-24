@@ -54,13 +54,19 @@ describe("유형 목록 허브", () => {
     });
   });
 
-  it("줄 끝 꺾쇠는 화면 읽기에서 빠지고 목록 안에 그림과 버튼이 없다", () => {
+  it("줄 끝 꺾쇠는 화면 읽기에서 빠지고 목록 안에 버튼이 없다", () => {
     const root = renderList();
     for (const link of typeLinks(root)) {
       expect(link.querySelectorAll("svg")).toHaveLength(1);
       expect(link.querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(1);
     }
     const list = root.querySelector(`[data-ux-key="${LIST_KEY}"]`)!;
-    expect(list.querySelectorAll("img, button")).toHaveLength(0);
+    expect(list.querySelectorAll("button")).toHaveLength(0);
+  });
+
+  it("줄마다 서로 다른 유형 그림이 있고 이름과 겹쳐 읽히지 않는다", () => {
+    const images = typeLinks(renderList()).map((link) => link.querySelector("img"));
+    expect(new Set(images.map((image) => image?.getAttribute("src"))).size).toBe(images.length);
+    expect(images.every((image) => image?.getAttribute("alt") === "")).toBe(true);
   });
 });
