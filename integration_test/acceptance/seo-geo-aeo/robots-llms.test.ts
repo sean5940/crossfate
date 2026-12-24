@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { requireFromWeb } from "../open-to-unlock/support/web-modules";
 import { ENV_JA, ENV_KO, ENV_OPS, PROD_ORIGIN, ROBOTS_UAS, LEGAL_PATHS } from "./support/constants";
 import { pathOf, privateLike, restOf, underPath } from "./support/paths";
-import { DATE_TOOL_PATHS, OMIKUJI_URL_KO, SONNAL_PATHS, TYPE_HUB_URL_KO, expectedCount, expectedPublicUrls, hubCount, omikujiCount } from "./support/public-urls";
+import { DATE_TOOL_PATHS, OMIKUJI_URL_EN, OMIKUJI_URL_KO, SONNAL_PATHS, TYPE_HUB_URL_KO, expectedCount, expectedPublicUrls, hubCount, omikujiCount } from "./support/public-urls";
 import { robotsAllows, robotsSitemaps } from "./support/robots";
 import { robotsText } from "./support/serialize";
 import { attempt, errorText, mdLinks, setDiff, stubEnvs } from "./support/tc-helpers";
@@ -196,8 +196,8 @@ describe("llms.txt", () => {
 
     for (const [lang, heading] of [["ko", "## 한국어"], ["en", "## English"]] as const) {
       const links = mdLinks(sections.get(heading) ?? "");
-      // 유형 허브는 llms.txt 에 싣지 않으므로 기대 주소와 개수에서 뺀다.
-      const expected = expectedPublicUrls([lang]).filter((u) => !legal.has(u) && u !== TYPE_HUB_URL_KO && u !== OMIKUJI_URL_KO);
+      // 유형 허브와 뽑기 화면은 llms.txt 에 싣지 않으므로 기대 주소와 개수에서 뺀다.
+      const expected = expectedPublicUrls([lang]).filter((u) => !legal.has(u) && u !== TYPE_HUB_URL_KO && u !== OMIKUJI_URL_KO && u !== OMIKUJI_URL_EN);
       expect(links.length, `${heading} 절 링크 수(기대 개수에서 약관·허브·뽑기 화면 몫을 뺀 값)`).toBe(
         expectedCount(lang) - LEGAL_PATHS[lang]!.length - hubCount(lang) - omikujiCount(lang),
       );

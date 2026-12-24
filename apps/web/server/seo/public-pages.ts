@@ -11,7 +11,6 @@ import { findGuide, SYSTEM_SLUGS } from "@/lib/systemGuide";
 import { toSlug } from "@/lib/typeSlug";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { DDI_SLUGS } from "@/server/newyear/constants";
-import { omikujiPath } from "@/server/omikuji/paths";
 
 import { SITE_LOCALES, type SiteLocale } from "./locales";
 import { isIndexingReleased } from "./release";
@@ -42,7 +41,7 @@ export interface PublicPage {
 
 /**
  * 페이지 종류마다 내놓는 언어다 (ADR-0076 2.1·6절). `enabled` 는 켜진 언어 모두라는 뜻이다.
- * 유형 목록과 뽑기 화면(ADR-0035 2.1), 만세력·오늘의 일진·택일 화면(ADR-0081 2.1)과 손 없는 날 쪽은 한국어에만 있다. 다른 언어로 열면 이 표를 고친다.
+ * 산통 뽑기는 한국어와 영어에 있다. 유형 목록, 만세력·오늘의 일진·택일 화면(ADR-0081 2.1)과 손 없는 날 쪽은 한국어에만 있다. 다른 언어로 열면 이 표를 고친다.
  */
 export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | readonly SiteLocale[]>> = {
   home: "enabled",
@@ -53,7 +52,7 @@ export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | read
   guide_index: "enabled",
   guide: "enabled",
   type_index: ["ko"],
-  omikuji: ["ko"],
+  omikuji: ["ko", "en"],
   newyear: ["ko", "en"],
   newyear_family: ["ko", "en"],
   newyear_ddi: ["ko", "en"],
@@ -112,8 +111,8 @@ export function listPublicPages(env?: Env): readonly PublicPage[] {
     pages.push(entry(`type:${typeKey}`, "type", toSlug(koType.name), paths));
   }
 
-  // 한국어가 꺼진 빌드에서는 담지 않는다.
-  const omikujiPaths = new Map(localesOf("omikuji").map((l) => [l, publicPath(l, omikujiPath())]));
+  // 두 언어가 모두 꺼진 빌드에서는 담지 않는다.
+  const omikujiPaths = new Map(localesOf("omikuji").map((l) => [l, publicPath(l, "/santong")]));
   if (omikujiPaths.size > 0) pages.push(entry("omikuji", "omikuji", null, omikujiPaths));
 
   for (const slug of DDI_SLUGS) {

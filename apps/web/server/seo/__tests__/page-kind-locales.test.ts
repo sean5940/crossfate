@@ -26,11 +26,11 @@ describe("페이지 종류별 언어", () => {
       if (allowed === "enabled") continue;
       expect([...page.paths.keys()], page.key).toEqual([...allowed]);
     }
-    expect(PAGE_KIND_LOCALES.omikuji).toEqual(["ko"]);
+    expect(PAGE_KIND_LOCALES.omikuji).toEqual(["ko", "en"]);
     expect(PAGE_KIND_LOCALES.type_index).toEqual(["ko"]);
 
     const sitemapUrls = buildSitemap().map((e) => e.url);
-    expect(sitemapUrls.filter((u) => /\/en\/(omikuji|type)$/.test(u))).toEqual([]);
+    expect(sitemapUrls.filter((u) => /\/en\/type$/.test(u))).toEqual([]);
   });
 
   it("public page metadata alternates come from the registry", () => {
@@ -47,8 +47,8 @@ describe("페이지 종류별 언어", () => {
 
   it("등록표와 다른 메타데이터는 이유를 낸다", () => {
     const page = listPublicPages().find((p) => p.key === "system:saju");
-    const omikuji = listPublicPages().find((p) => p.key === "omikuji");
-    if (!page || !omikuji) throw new Error("등록표에 시험 대상이 없다");
+    const typeIndex = listPublicPages().find((p) => p.key === "type_index");
+    if (!page || !typeIndex) throw new Error("등록표에 시험 대상이 없다");
     const { canonical, languages } = pageAlternates(page, "ko");
     const lines = (alternates: Metadata["alternates"]) => metadataAlternatesFromRegistry(page, "ko", { alternates });
 
@@ -56,6 +56,6 @@ describe("페이지 종류별 언어", () => {
     expect(lines({ canonical: "https://crossfate.app/other", languages })).toHaveLength(1);
     expect(lines({ canonical, languages: { ko: canonical } }).length).toBeGreaterThan(0);
     expect(lines({ canonical, languages: { ...languages, ja: "https://crossfate.app/ja" } })).toHaveLength(1);
-    expect(metadataAlternatesFromRegistry(omikuji, "en", {})).toHaveLength(1);
+    expect(metadataAlternatesFromRegistry(typeIndex, "en", {})).toHaveLength(1);
   });
 });

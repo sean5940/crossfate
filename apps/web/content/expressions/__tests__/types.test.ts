@@ -20,7 +20,7 @@ import type { SlipOutcome } from "../../../server/omikuji/draw";
 import { drawLocalizedSlip, localizeSlip } from "../../../server/omikuji/localized-draw";
 import { seedOfRequestKey } from "../../../test-support/request-key-seed";
 import { createSeededRandom } from "../../../test-support/seeded-random";
-import { collectExpressionSources, expressionPackViolations, packViolations } from "../check";
+import { EXPRESSION_OMIKUJI_ITEMS, collectExpressionSources, expressionPackViolations, packViolations } from "../check";
 import { featureExpressions, omikujiExpressions } from "../index";
 import {
   EXPRESSION_LOCALES,
@@ -135,6 +135,26 @@ describe("표현 자료 검사 함수", () => {
     ]);
   });
 
+  it("영어 자료에서 다른 나라 뽑기로 읽힐 말과 출처, 이사·구설에 쓰지 않는 말을 알린다", () => {
+    expect(
+      broken("en", (omikuji) => {
+        omikuji.name.sources = ["https://en.wikipedia.org/wiki/O-mikuji"];
+        omikuji.grades.kichi.description = "Draw it at a shrine.";
+        const lines = omikuji.lines.kichi as Record<string, string[]>;
+        lines.move![0] = "Sign the contract on Friday.";
+        lines.gossip![1] = "See them in court.";
+        delete lines.travel;
+      }),
+    ).toEqual([
+      "foreign-draw omikuji.name",
+      "foreign-draw omikuji.grades.kichi.description",
+      "line-count omikuji.lines.kichi.travel",
+      "forbidden-item omikuji.lines.kichi.move.0",
+      "forbidden-item omikuji.lines.kichi.gossip.1",
+    ]);
+    expect(broken("en", (omikuji) => void delete (omikuji.items as Record<string, unknown>).move)).toEqual(["missing omikuji.items.move.name"]);
+  });
+
   it("기능 소개의 길이와 나라 이름, 남의 풍습 이름을 알린다", () => {
     expect(
       broken("en", (_, features) => {
@@ -148,7 +168,9 @@ describe("표현 자료 검사 함수", () => {
   it("출처를 언어와 자리마다 모은다", () => {
     const entries = collectExpressionSources();
     const paths = new Set(entries.map(({ locale, path }) => `${locale} ${path}`));
-    expect(paths.size).toBe((1 + OMIKUJI_SLIP_GRADES.length + OMIKUJI_FORTUNE_ITEMS.length + 5) * EXPRESSION_LOCALES.length);
+    expect(paths.size).toBe(
+      EXPRESSION_LOCALES.reduce((sum, locale) => sum + 1 + OMIKUJI_SLIP_GRADES.length + EXPRESSION_OMIKUJI_ITEMS[locale].length + 5, 0),
+    );
     for (const path of ["en omikuji.name", "ja omikuji.grades.daikichi.name", "ja omikuji.items.wish.name", "en features.iljin.name"]) {
       expect(paths).toContain(path);
     }

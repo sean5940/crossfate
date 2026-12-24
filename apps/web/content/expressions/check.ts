@@ -1,6 +1,7 @@
 /**
  * 표현 자료를 검사하는 규칙이다(ADR-0074 6절). 시험과 서버만 쓴다. 순수 모듈이다.
  */
+import { OMIKUJI_EXTRA_ITEMS_V2, OMIKUJI_SLIP_POOL_KO_V2, type OmikujiFortuneItemV2 } from "../omikuji/slips-v2.ko";
 import {
   OMIKUJI_FORTUNE_ITEMS,
   OMIKUJI_HYUNG_SLIP_GRADES,
@@ -8,6 +9,7 @@ import {
   OMIKUJI_SLIP_MIN_LINES,
   OMIKUJI_SLIP_MIN_POEMS,
   OMIKUJI_SLIP_POOL_KO,
+  type OmikujiSlipGrade,
   type OmikujiSlipPool,
 } from "../omikuji/slips.ko";
 import { featureExpressions, omikujiExpressions } from "./index";
@@ -19,6 +21,26 @@ import {
   type OmikujiExpressionPack,
   type Sourced,
 } from "./types";
+
+/** 언어마다 자료가 덮는 항목이다. 영어는 화면을 열어 문구 2판의 열 항목을, 화면이 없는 일본어는 1판 여덟 항목을 둔다. */
+export const EXPRESSION_OMIKUJI_ITEMS: Readonly<Record<ExpressionLocale, readonly OmikujiFortuneItemV2[]>> = {
+  en: [...OMIKUJI_FORTUNE_ITEMS, ...OMIKUJI_EXTRA_ITEMS_V2],
+  ja: OMIKUJI_FORTUNE_ITEMS,
+};
+
+/** 한국 산통을 다른 나라의 뽑기로 읽히게 하는 말이다. 영어 자료의 글과 출처 주소에 쓰지 않는다. */
+export const EXPRESSION_FOREIGN_DRAW_TERMS_EN = [
+  "omikuji", "o-mikuji", "kuji", "shrine", "shinto", "japan", "japanese", "kyoto", "blessing", "temple",
+] as const;
+
+/** 구설 문구는 말다툼과 오해만 다룬다. 이사 문구는 날과 방위를 정하지 않고 계약과 돈을 말하지 않는다. */
+export const EXPRESSION_ITEM_TERMS_EN: Partial<Readonly<Record<OmikujiFortuneItemV2, readonly string[]>>> = {
+  gossip: ["lawsuit", "sue", "court", "lawyer", "police", "judge", "verdict", "slander"],
+  move: [
+    "north", "south", "east", "west", "lunar", "lucky day", "deposit", "loan", "mortgage", "contract",
+    "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+  ],
+};
 
 /** 한글 자모와 음절이다. 영어·일본어 자료에 한국어가 남았는지 본다. */
 export const HANGUL_PATTERN = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7A3]/;
@@ -101,7 +123,18 @@ export interface ExpressionViolation {
   detail: string;
 }
 
-/** 빠진 키, 모자란 줄과 시, 남은 한글, 금지 표현, 기능 소개 규칙을 어긴 자리를 낸다. */
+const FOREIGN_DRAW_PATTERNS_EN = EXPRESSION_FOREIGN_DRAW_TERMS_EN.map(enPattern);
+const ITEM_PATTERNS_EN: Partial<Record<OmikujiFortuneItemV2, readonly RegExp[]>> = Object.fromEntries(
+  Object.entries(EXPRESSION_ITEM_TERMS_EN).map(([item, terms]) => [item, terms.map(enPattern)]),
+);
+
+/** 한국어 두 판에서 그 칸이 가진 줄 수다. 1판에는 이사·구설이 없다. */
+function koLineCounts(ko: OmikujiSlipPool, grade: OmikujiSlipGrade, item: OmikujiFortuneItemV2): number[] {
+  const first: Partial<Record<OmikujiFortuneItemV2, readonly string[]>> = ko.lines[grade];
+  return [first[item]?.length ?? 0, OMIKUJI_SLIP_POOL_KO_V2.lines[grade][item].length];
+}
+
+/** 빠진 키, 모자란 줄과 시, 남은 한글, 금지 표현, 다른 나라의 뽑기로 읽힐 말, 기능 소개 규칙을 어긴 자리를 낸다. */
 export function expressionPackViolations(locale: ExpressionLocale, ko?: OmikujiSlipPool): readonly ExpressionViolation[] {
   return packViolations(locale, omikujiExpressions(locale), featureExpressions(locale), ko);
 }
@@ -114,20 +147,27 @@ export function packViolations(
   ko: OmikujiSlipPool = OMIKUJI_SLIP_POOL_KO,
 ): readonly ExpressionViolation[] {
   const found: ExpressionViolation[] = [];
+  const itemKeys = EXPRESSION_OMIKUJI_ITEMS[locale];
   const add = (rule: string, path: string, detail: string) => found.push({ locale, path, rule, detail });
   const forbidden = FORBIDDEN_PATTERNS[locale];
 
-  const checkText = (path: string, text: string | undefined, tables: { misfortune?: boolean; health?: boolean } = {}) => {
+  const checkText = (path: string, text: string | undefined, tables: { misfortune?: boolean; item?: OmikujiFortuneItemV2 } = {}) => {
     if (text === undefined || text.trim() === "") return add("missing", path, "글이 비어 있다");
     if (HANGUL_PATTERN.test(text)) add("hangul", path, text);
     if (tables.misfortune && forbidden.misfortune.some((pattern) => pattern.test(text))) add("forbidden-misfortune", path, text);
-    if (tables.health && forbidden.health.some((pattern) => pattern.test(text))) add("forbidden-health", path, text);
+    if (tables.item === "health" && forbidden.health.some((pattern) => pattern.test(text))) add("forbidden-health", path, text);
+    if (locale !== "en") return;
+    if (path.startsWith("omikuji.") && FOREIGN_DRAW_PATTERNS_EN.some((pattern) => pattern.test(text))) add("foreign-draw", path, text);
+    if (tables.item && ITEM_PATTERNS_EN[tables.item]?.some((pattern) => pattern.test(text))) add("forbidden-item", path, text);
   };
   const checkName = (path: string, name: Sourced<string> | undefined) => {
     checkText(path, name?.value);
     const sources = name?.sources ?? [];
     if (name && (sources.length === 0 || !sources.every((url) => url.startsWith("https://")))) {
       add("source", path, "https:// 로 시작하는 출처가 하나 이상 있어야 한다");
+    }
+    if (locale === "en" && path.startsWith("omikuji.") && sources.some((url) => FOREIGN_DRAW_PATTERNS_EN.some((pattern) => pattern.test(url)))) {
+      add("foreign-draw", path, sources.join(" "));
     }
   };
 
@@ -144,18 +184,18 @@ export function packViolations(
     checkName(`omikuji.grades.${grade}.name`, entry.name);
     checkText(`omikuji.grades.${grade}.description`, entry.description, { misfortune: OMIKUJI_HYUNG_SLIP_GRADES.includes(grade) });
   }
-  const items: Partial<OmikujiExpressionPack["items"]> = omikuji.items;
-  for (const item of OMIKUJI_FORTUNE_ITEMS) checkName(`omikuji.items.${item}.name`, items[item]?.name);
+  const items: Partial<Record<OmikujiFortuneItemV2, { name: Sourced<string> }>> = omikuji.items;
+  for (const item of itemKeys) checkName(`omikuji.items.${item}.name`, items[item]?.name);
 
   const allLines: Partial<Record<string, Partial<Record<string, readonly string[]>>>> = omikuji.lines;
   for (const grade of OMIKUJI_SLIP_GRADES) {
     const misfortune = OMIKUJI_HYUNG_SLIP_GRADES.includes(grade);
-    for (const item of OMIKUJI_FORTUNE_ITEMS) {
+    for (const item of itemKeys) {
       const path = `omikuji.lines.${grade}.${item}`;
       const lines = allLines[grade]?.[item] ?? [];
-      const need = Math.max(OMIKUJI_SLIP_MIN_LINES, ko.lines[grade][item].length);
+      const need = Math.max(OMIKUJI_SLIP_MIN_LINES, ...koLineCounts(ko, grade, item));
       if (lines.length < need) add("line-count", path, `${need}줄이 있어야 하는데 ${lines.length}줄이다`);
-      lines.forEach((line, at) => checkText(`${path}.${at}`, line, { misfortune, health: item === "health" }));
+      lines.forEach((line, at) => checkText(`${path}.${at}`, line, { misfortune, item }));
     }
   }
 
@@ -165,7 +205,7 @@ export function packViolations(
     const path = `omikuji.poems.${grade}`;
     const poems = allPoems[grade] ?? [];
     const numbers = new Set(poems.map(({ no }) => no));
-    const unpaired = ko.poems[grade].filter(({ no }) => !numbers.has(no)).map(({ no }) => no);
+    const unpaired = [...ko.poems[grade], ...OMIKUJI_SLIP_POOL_KO_V2.poems[grade]].filter(({ no }) => !numbers.has(no)).map(({ no }) => no);
     if (numbers.size < OMIKUJI_SLIP_MIN_POEMS || unpaired.length > 0) {
       add("poem-count", path, `서로 다른 번호가 ${numbers.size}편이고 짝이 없는 한국어 번호는 [${unpaired.join(", ")}] 이다`);
     }
@@ -209,7 +249,7 @@ export function collectExpressionSources(): readonly ExpressionSourceEntry[] {
     const names: readonly (readonly [string, Sourced<string>])[] = [
       ["omikuji.name", omikuji.name],
       ...OMIKUJI_SLIP_GRADES.map((grade) => [`omikuji.grades.${grade}.name`, omikuji.grades[grade].name] as const),
-      ...OMIKUJI_FORTUNE_ITEMS.map((item) => [`omikuji.items.${item}.name`, omikuji.items[item].name] as const),
+      ...Object.entries(omikuji.items).map(([item, { name }]) => [`omikuji.items.${item}.name`, name] as const),
       ...FEATURE_EXPRESSION_KEYS.map((key) => [`features.${key}.name`, features[key].name] as const),
     ];
     return names.flatMap(([path, { sources }]) => sources.map((url) => ({ locale, path, url })));

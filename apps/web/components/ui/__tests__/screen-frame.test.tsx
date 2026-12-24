@@ -98,7 +98,14 @@ describe("ScreenFrame", () => {
   it("영어 내비에는 한국어에만 있는 화면이 없다", () => {
     const hrefs = [...open("en", "/en").querySelectorAll("nav[data-frame-chrome] a")].map((a) => a.getAttribute("href"));
     expect(hrefs).toContain("/en/birth");
-    expect(hrefs.filter((href) => /santong|type/.test(href ?? ""))).toEqual([]);
+    expect(hrefs).toContain("/en/santong");
+    expect(hrefs.filter((href) => /type|manse|group/.test(href ?? ""))).toEqual([]);
+  });
+
+  it.each(["ko", "en"] as const)("%s 산통 화면에서는 산통 항목이 고른 모양이다", (locale) => {
+    const path = locale === "ko" ? "/santong" : "/en/santong";
+    const here = open(locale, path).querySelectorAll('nav[data-frame-chrome] a[aria-current="page"]');
+    expect([...here].map((a) => a.getAttribute("href"))).toEqual([path]);
   });
 
   it("두 언어의 문구 키가 같다", () => {

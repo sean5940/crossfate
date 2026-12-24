@@ -30,14 +30,15 @@ export function canNativeShare(nav?: Navigator): boolean {
 
 export type NativeShareOutcome = "shared" | "cancelled" | "failed";
 
-/** 파일을 함께 보낼 수 있으면 파일과 주소를, 아니면 주소만 한 번 보낸다. 사용자가 닫으면 'cancelled' 다. */
-export async function nativeShare(input: { url: string; file: File | null }, nav?: Navigator): Promise<NativeShareOutcome> {
+/** 파일을 함께 보낼 수 있으면 파일과 주소를, 아니면 주소만 한 번 보낸다. `text` 를 주면 주소 앞에 함께 보낸다. 사용자가 닫으면 'cancelled' 다. */
+export async function nativeShare(input: { url: string; file: File | null; text?: string }, nav?: Navigator): Promise<NativeShareOutcome> {
   const target = currentNavigator(nav);
   if (target === undefined || typeof target.share !== "function") return "failed";
   const file = input.file;
   const withFile = file !== null && typeof target.canShare === "function" && target.canShare({ files: [file] });
+  const link = input.text === undefined ? { url: input.url } : { text: input.text, url: input.url };
   try {
-    await target.share(withFile && file !== null ? { files: [file], url: input.url } : { url: input.url });
+    await target.share(withFile && file !== null ? { files: [file], ...link } : link);
     return "shared";
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") return "cancelled";

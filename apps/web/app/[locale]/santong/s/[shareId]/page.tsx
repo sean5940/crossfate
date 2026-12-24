@@ -1,5 +1,6 @@
 /**
- * 결과별 공유 페이지 라우트다 (ADR-0041 2.3·6절). 한국어에만 있고 다른 언어는 404 다.
+ * 결과별 공유 페이지 라우트다 (ADR-0041 2.3·6절). 한국어와 영어에 있고 다른 언어는 404 다.
+ * 기록에는 언어가 없어 한국어로 뽑은 결과를 영어 주소로 열면 같은 등급의 영어 글이 나온다. 그 반대도 같다.
  *
  * 쿠키를 읽지도 쓰지도 않고 공유 ID 의 기록만 읽어 그린다. 그래서 연 사람과 상관없이 같은 화면이고
  * 열어도 뽑기 기록과 남은 횟수가 바뀌지 않는다. `renderOmikujiSharedPage` 는 시험이 deps 를 넘겨 부르는 진입점이다.
@@ -10,12 +11,18 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { JSX } from "react";
 
-import { OMIKUJI_SHARED_COPY_KO } from "@/components/omikuji/copy";
+import { omikujiCopy } from "@/components/omikuji/copy-by-locale";
 import { OmikujiShared } from "@/components/omikuji/OmikujiShared";
 import { OmikujiSlipShared } from "@/components/omikuji/OmikujiSlipShared";
 import { ScreenFrame } from "@/components/ui/ScreenFrame";
 import { openLocales } from "@/i18n/locale-route";
-import { OMIKUJI_GRADE_PREVIEW_SIZE, OMIKUJI_PREVIEW_SIZE, omikujiPath, omikujiSharePath } from "@/server/omikuji/paths";
+import {
+  OMIKUJI_GRADE_PREVIEW_SIZE,
+  OMIKUJI_PREVIEW_SIZE,
+  isOmikujiLocale,
+  omikujiPath,
+  omikujiSharePath,
+} from "@/server/omikuji/paths";
 import {
   loadSharedView,
   loadSlipSharedView,
@@ -29,8 +36,6 @@ import { absoluteUrl } from "@/server/seo/site-origin";
 export const dynamic = "force-dynamic";
 
 type Params = { params: Promise<{ locale: string; shareId: string }> };
-
-const COPY = OMIKUJI_SHARED_COPY_KO;
 
 /**
  * 쪽지 판(새 표) 공유 기록을 먼저 보고 없으면 옛 판 기록을 본다(ADR-0069 2.6).
@@ -52,16 +57,18 @@ async function loadAnySharedView(
   return legacy === null ? null : { kind: "legacy", view: legacy };
 }
 
-/** 없는 공유 ID 와 한국어가 아닌 요청은 던지지 않고 색인만 막는다. 화면 쪽이 404 로 응답한다. */
+/** 없는 공유 ID 와 산통 화면이 없는 언어의 요청은 던지지 않고 색인만 막는다. 화면 쪽이 404 로 응답한다. */
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale, shareId } = await params;
-  const found = locale === "ko" ? await loadAnySharedView(shareId) : null;
-  if (found === null) return { title: COPY.notFoundTitle, robots: { index: false } };
+  if (!isOmikujiLocale(locale)) return { title: omikujiCopy("ko").shared.notFoundTitle, robots: { index: false } };
+  const copy = omikujiCopy(locale).shared;
+  const found = await loadAnySharedView(shareId, { locale });
+  if (found === null) return { title: copy.notFoundTitle, robots: { index: false } };
   const { gradeName, previewPath } = found.view;
   const isSlip = found.kind === "slip";
-  const title = COPY.pageTitle(gradeName);
-  const description = isSlip ? COPY.slipDescription(gradeName) : COPY.description(gradeName);
-  const url = absoluteUrl(omikujiSharePath(shareId));
+  const title = copy.pageTitle(gradeName);
+  const description = isSlip ? copy.slipDescription(gradeName) : copy.description(gradeName);
+  const url = absoluteUrl(omikujiSharePath(shareId, locale));
   return {
     title,
     description,
@@ -70,7 +77,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       url,
       title,
       description,
-      images: [{ url: absoluteUrl(previewPath), ...(isSlip ? OMIKUJI_GRADE_PREVIEW_SIZE : OMIKUJI_PREVIEW_SIZE) }],
+      images: [{ url: absoluteUrl(previewPath), ...(isSlip || locale === "en" ? OMIKUJI_GRADE_PREVIEW_SIZE : OMIKUJI_PREVIEW_SIZE) }],
     },
     twitter: { card: "summary_large_image" },
   };
@@ -80,20 +87,18 @@ export async function renderOmikujiSharedPage(
   params: { locale: string; shareId: string },
   deps?: Partial<OmikujiPageDeps>,
 ): Promise<JSX.Element> {
-  if (params.locale !== "ko") notFound();
-  const found = await loadAnySharedView(params.shareId, deps);
+  const { locale, shareId } = params;
+  if (!isOmikujiLocale(locale)) notFound();
+  const found = await loadAnySharedView(shareId, { ...deps, locale });
   if (found === null) notFound();
+  const links = { copy: omikujiCopy(locale).shared, drawHref: omikujiPath(locale), locale };
   return (
     <ScreenFrame
-      locale="ko"
-      pathname={omikujiSharePath(params.shareId)}
+      locale={locale}
+      pathname={omikujiSharePath(shareId, locale)}
       open={openLocales({ ENABLED_LOCALES: process.env.ENABLED_LOCALES })}
     >
-      {found.kind === "slip" ? (
-        <OmikujiSlipShared view={found.view} copy={COPY} drawHref={omikujiPath()} />
-      ) : (
-        <OmikujiShared view={found.view} copy={COPY} drawHref={omikujiPath()} />
-      )}
+      {found.kind === "slip" ? <OmikujiSlipShared view={found.view} {...links} /> : <OmikujiShared view={found.view} {...links} />}
     </ScreenFrame>
   );
 }

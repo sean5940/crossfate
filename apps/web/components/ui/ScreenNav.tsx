@@ -11,7 +11,7 @@ import type { AppLocale } from "@/i18n/config";
 const NAV_SECTIONS: Readonly<Record<string, NavKey>> = {
   "": "home",
   birth: "birth",
-  omikuji: "omikuji",
+  santong: "omikuji",
   guides: "guide",
   system: "guide",
   compare: "guide",

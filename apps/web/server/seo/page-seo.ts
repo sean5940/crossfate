@@ -1,6 +1,6 @@
 import { typeNames } from "@crossfate/narrate";
 
-import { OMIKUJI_DRAW_COPY_KO } from "@/components/omikuji/copy";
+import { omikujiCopy } from "@/components/omikuji/copy-by-locale";
 import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
 import { getMessages } from "@/i18n/messages";
 import { fmt } from "@/i18n/format";
@@ -107,8 +107,8 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
       if (locale !== "ko") throw missing(page, locale);
       return TYPE_PAGE_UI_COPY_KO.hubTitle;
     case "omikuji":
-      if (locale !== "ko") throw missing(page, locale);
-      return OMIKUJI_DRAW_COPY_KO.documentTitle;
+      if (locale !== "ko" && locale !== "en") throw missing(page, locale);
+      return omikujiCopy(locale).draw.documentTitle;
     case "date_tool":
       return `${dateToolName(page, locale)} · 교차운세`;
     case "newyear":
@@ -215,8 +215,8 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale): string 
       if (locale !== "ko") throw missing(page, locale);
       return TYPE_PAGE_UI_COPY_KO.hubTitle;
     case "omikuji":
-      if (locale !== "ko") throw missing(page, locale);
-      return OMIKUJI_DRAW_COPY_KO.title;
+      if (locale !== "ko" && locale !== "en") throw missing(page, locale);
+      return omikujiCopy(locale).draw.title;
     case "date_tool":
       return dateToolName(page, locale);
     case "newyear":

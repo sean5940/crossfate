@@ -53,9 +53,14 @@ describe("산통 뽑기 페이지 제목", () => {
     expect(publicPageHeading(OMIKUJI, "ko")).toBe(DRAW_TITLE);
   });
 
-  it("영어 판은 없어서 제목과 h1 을 구하면 던진다", () => {
-    expect(() => publicPageTitle(OMIKUJI, "en")).toThrow();
-    expect(() => publicPageHeading(OMIKUJI, "en")).toThrow();
+  it("영어 페이지 제목에는 Santong 과 서비스 이름이 있고 h1 은 화면 제목이다", () => {
+    expect(publicPageTitle(OMIKUJI, "en")).toBe("Santong: Shake a Korean Fortune Stick, Free | Crossfate");
+    expect(publicPageHeading(OMIKUJI, "en")).toBe("Shake a Korean fortune stick");
+  });
+
+  it("산통 화면이 없는 언어는 제목과 h1 을 구하면 던진다", () => {
+    expect(() => publicPageTitle(OMIKUJI, "ja")).toThrow();
+    expect(() => publicPageHeading(OMIKUJI, "ja")).toThrow();
   });
 });
 

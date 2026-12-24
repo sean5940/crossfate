@@ -231,20 +231,20 @@ describe("결과 라우트 기본 export", () => {
     expect(screenOf(element).type).toBe(OmikujiResult);
   });
 
-  it("한국어가 아닌 언어로 열면 저장소를 열지 않고 404 로 끝난다", async () => {
+  it("산통 화면이 없는 언어로 열면 저장소를 열지 않고 404 로 끝난다", async () => {
     const world = await seededWorld();
     held.world = world;
     held.token = TOKEN_A;
     const findDraw = vi.spyOn(world.store, "findDraw");
 
-    expect(await digestOfDefault({ locale: "en", day: DAY, n: "1" })).toBe("NEXT_HTTP_ERROR_FALLBACK;404");
+    expect(await digestOfDefault({ locale: "ja", day: DAY, n: "1" })).toBe("NEXT_HTTP_ERROR_FALLBACK;404");
     expect(findDraw).toHaveBeenCalledTimes(0);
   });
 });
 
 describe("결과 라우트 메타데이터와 소스", () => {
   it("쿠키와 시험 세계 없이 메타데이터를 만들면 색인 금지 값이 나온다", async () => {
-    const metadata = await generateMetadata();
+    const metadata = await generateMetadata({ params: Promise.resolve({ locale: "ko", day: DAY, n: "1" }) });
 
     expect(metadata.robots).toEqual({ index: false, follow: false });
     expect(metadata.title).toBe(OMIKUJI_SLIP_RESULT_COPY_KO.documentTitle);

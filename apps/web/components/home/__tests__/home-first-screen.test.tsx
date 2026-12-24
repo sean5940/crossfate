@@ -44,6 +44,8 @@ const COMMON_KEYS = [
   `${FIRST}.systems`,
   ...SYSTEM_KEYS,
   `${FIRST}.agree_notice`,
+  `${DRAW}.omikuji_entry_lead`,
+  `${DRAW}.omikuji_entry`,
 ];
 const DATE_TOOL_KEYS = ["manseryeok", "iljin", "taekil"].flatMap((feature) =>
   ["", "_name", "_desc"].map((part) => `${S3}.feature_${feature}${part}`),
@@ -51,8 +53,6 @@ const DATE_TOOL_KEYS = ["manseryeok", "iljin", "taekil"].flatMap((feature) =>
 const KO_KEYS = [
   `${S3}.lang_en`,
   `${S3}.types_link`,
-  `${DRAW}.omikuji_entry_lead`,
-  `${DRAW}.omikuji_entry`,
   ...DATE_TOOL_KEYS,
 ];
 
@@ -86,9 +86,7 @@ describe("첫 화면", () => {
     const page = await firstScreen(locale);
     const expected = locale === "ko" ? [...COMMON_KEYS, ...KO_KEYS] : COMMON_KEYS;
     expect(expected.filter((key) => byKey(page, key).length !== 1)).toEqual([]);
-    if (locale === "en") {
-      for (const key of [`${S3}.types_link`, `${DRAW}.omikuji_entry`]) expect(byKey(page, key), key).toEqual([]);
-    }
+    if (locale === "en") expect(byKey(page, `${S3}.types_link`)).toEqual([]);
   });
 
   it("한국어 문구가 화면 명세와 같다", async () => {
@@ -169,7 +167,9 @@ describe("첫 화면", () => {
     const image = page.querySelector('img[src="/omikuji/santong/santong.webp"]');
     expect(image?.getAttribute("alt")).toBe("윗구멍으로 산가지 하나가 나온 나무 산통");
     expect(byKey(page, `${DRAW}.omikuji_entry`)[0]?.textContent).toBe("흔들어 오늘의 운세 뽑기");
-    expect((await firstScreen("en")).querySelector("img")).toBeNull();
+    const en = await firstScreen("en");
+    expect([...en.querySelectorAll("img")].map((img) => img.getAttribute("alt"))).toEqual(["A wooden fortune-stick box with one stick showing at the top"]);
+    expect(byKey(en, `${DRAW}.omikuji_entry`)[0]?.getAttribute("href")).toBe("/en/santong");
   });
 
   it.each(["ko", "en"] as const)("%s 화면은 접힌 답·공지·메타까지 결제 낱말이 없다", async (locale) => {

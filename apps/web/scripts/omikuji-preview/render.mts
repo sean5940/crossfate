@@ -34,7 +34,7 @@ export interface PreviewSpec {
   gradeName: string;
   sijo: readonly [string, string, string];
   inkFile: string;
-  footer: "교차운세 crossfate.app";
+  footer: string;
   version: string;
 }
 

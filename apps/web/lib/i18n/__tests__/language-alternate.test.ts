@@ -33,16 +33,17 @@ describe("LOCALE_ROUTE_TABLE", () => {
     expect(LOCALE_ROUTE_TABLE.en.filter((route) => !LOCALE_ROUTE_TABLE.ko.includes(route))).toEqual([]);
   });
 
-  it("영어에 없는 화면은 뽑기·유형 목록·그룹이다", () => {
-    for (const path of ["/santong", "/santong/result/2026-12-23/1", "/santong/s/abc", "/type", "/group/abc", "/group/abc/join"]) {
+  it("영어에 없는 화면은 유형 목록·그룹이다", () => {
+    for (const path of ["/type", "/group/abc", "/group/abc/join"]) {
       expect(hasLocaleRoute("ko", path), path).toBe(true);
       expect(hasLocaleRoute("en", path), path).toBe(false);
     }
-    for (const path of ["/", "/birth", "/newyear", "/type/abc", "/result/abc", "/match/abc", "/legal/refund"]) {
+    for (const path of ["/", "/birth", "/newyear", "/santong", "/santong/result/2026-12-23/1", "/santong/s/abc", "/type/abc", "/result/abc", "/match/abc", "/legal/refund"]) {
       expect(hasLocaleRoute("en", path), path).toBe(true);
     }
     expect(hasLocaleRoute("ja", "/birth")).toBe(true);
     expect(hasLocaleRoute("ja", "/newyear")).toBe(false);
+    expect(hasLocaleRoute("ja", "/santong")).toBe(false);
     expect(hasLocaleRoute("ko", "/birthday")).toBe(false);
   });
 });
@@ -63,10 +64,13 @@ describe("languageAlternateHref", () => {
     expect(languageAlternateHref("/birth", "ko", "en")).toBe("/en/birth");
     expect(languageAlternateHref("/birth", "en", "ko")).toBe("/birth");
     expect(languageAlternateHref("/result/abc", "ko", "en")).toBe("/en/result/abc");
+    // 뽑기 기록에는 언어가 없어 같은 결과와 공유를 다른 언어로 이어 본다.
+    expect(languageAlternateHref("/santong/s/abc", "ko", "en")).toBe("/en/santong/s/abc");
+    expect(languageAlternateHref("/santong/result/2026-12-23/1", "en", "ko")).toBe("/santong/result/2026-12-23/1");
   });
 
   it("그 언어에 없는 화면은 첫 화면으로 보낸다", () => {
-    expect(languageAlternateHref("/santong", "ko", "en")).toBe("/en");
+    expect(languageAlternateHref("/santong", "ko", "ja")).toBe("/ja");
     expect(languageAlternateHref("/group/abc", "ko", "en")).toBe("/en");
     expect(languageAlternateHref("/newyear", "ko", "ja")).toBe("/ja");
     // 유형 이름은 언어마다 달라 같은 경로를 짐작하면 404 로 간다.

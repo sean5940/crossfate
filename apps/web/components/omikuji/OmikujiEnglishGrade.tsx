@@ -1,0 +1,48 @@
+/**
+ * 영어 화면의 등급 자리다. 결과와 공유 화면이 함께 쓴다. 서버 컴포넌트다.
+ *
+ * 영어 등급 이름은 길어 그림 옆 칸에 넣으면 낱말이 쪼개진다. 그래서 이름을 한 줄로 먼저 두고 그림과 낙관을 아래에 둔다.
+ * 한국어 화면의 한자 낙관 자리에는 한글 이름을 찍고 읽는 법을 로마자로 적는다.
+ */
+import type { JSX } from "react";
+
+import { KR_BODY, KR_CAPTION, KR_DISPLAY } from "@/components/newyear/kr-ui";
+import type { OmikujiSlipContent } from "@/server/omikuji/result-view";
+
+import { GradeFigure } from "./GradeFigure";
+import { gradeFigureAlt } from "./grade-figure";
+import { uxKeyE20261220Result } from "./ux-key";
+
+/** 한글 낙관이다. 네 글자 이름은 다음 줄로 꺾여 같은 네모 안에 든다. */
+const HANGUL_SEAL_CLASS =
+  "flex size-18 items-center justify-center rounded-[2px] border-2 border-(--kr-hongwha) text-(--kr-hongwha) " +
+  "break-all [writing-mode:vertical-rl] font-[family-name:var(--kr-font-serif)] text-[26px] leading-none font-bold " +
+  "min-[1100px]:size-24 min-[1100px]:text-[36px] dark:border-(--kr-jagae-pink) dark:text-(--kr-jagae-pink)";
+
+export function OmikujiEnglishGrade(props: {
+  view: Pick<OmikujiSlipContent, "grade" | "gradeName">;
+  english: NonNullable<OmikujiSlipContent["english"]>;
+  size: "narrow" | "wide";
+  gradeKey: string;
+}): JSX.Element {
+  const { view, english, size, gradeKey } = props;
+  return (
+    <div className="mt-4 [overflow-wrap:normal]">
+      <h1 data-ux-key={gradeKey} className={KR_DISPLAY}>
+        {view.gradeName}
+      </h1>
+      <div className="mt-4 flex gap-4 min-[1100px]:gap-6">
+        <GradeFigure grade={view.grade} alt={gradeFigureAlt(view.grade, view.gradeName, "en")} size={size} />
+        <div className="min-w-0">
+          <p data-ux-key={uxKeyE20261220Result("grade_hanja")} lang="ko" className={HANGUL_SEAL_CLASS}>
+            {english.gradeKo}
+          </p>
+          <p className={`mt-2 ${KR_CAPTION} text-(--kr-text-muted)`}>
+            In Korean: <span lang="ko-Latn">{english.gradeRoman}</span>
+          </p>
+        </div>
+      </div>
+      <p className={`mt-4 ${KR_BODY}`}>{english.description}</p>
+    </div>
+  );
+}
