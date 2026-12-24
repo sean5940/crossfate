@@ -120,3 +120,26 @@ describe("결과 끝의 「이어서 보기」", () => {
     expect(tags.map((tag) => /href="([^"]*)"/.exec(tag)?.[1])).toEqual([href]);
   });
 });
+
+describe("성별 없이 만든 결과의 상세 자리", () => {
+  const LOAD_ERROR = 'data-ux-key="ux.epic_20261220.03.load_error"';
+
+  afterEach(() => {
+    viewer.owner = false;
+    vi.unstubAllEnvs();
+  });
+
+  it("영어 결과를 남이 열면 아직 없는 풀이를 고장으로 알리지 않고, 만든 사람에게는 성별 고르기만 보인다", async () => {
+    vi.stubEnv("ENABLED_LOCALES", "ko,en");
+    vi.stubEnv("GLOBAL_LAUNCH", "on");
+    const shared = renderToStaticMarkup(await resultPageElement("en", "result-fixture-1"));
+    expect(shared).toContain('data-ux-key="ux.epic_20261104.03.next_actions"');
+    expect(shared).not.toContain(LOAD_ERROR);
+    expect(shared).not.toContain("data-gender-pick");
+
+    viewer.owner = true;
+    const mine = renderToStaticMarkup(await resultPageElement("en", "result-fixture-1"));
+    expect(mine).not.toContain(LOAD_ERROR);
+    expect(mine).toContain("data-gender-pick");
+  });
+});
