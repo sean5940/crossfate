@@ -12,6 +12,7 @@ import {
   type LocaleSignal,
   type OperatorLocale,
 } from "../../i18n/locale-route";
+import { isContentCrawler } from "../../server/landing/decide";
 import { ACCESS_COUNTRY_HEADER, withAccessCountryHeader, type AccessCountryEnv } from "./access-country";
 import {
   ACCESS_COUNTRY_RELAY_HEADER,
@@ -45,6 +46,16 @@ const ROUTER_HEADERS = ["rsc", "next-router-prefetch", "next-router-state-tree"]
 /** 화면을 읽는 요청만 언어를 판정한다. 서버 액션과 GET·HEAD 밖 요청은 그대로 넘긴다. */
 function readsPage(request: Request): boolean {
   return (request.method === "GET" || request.method === "HEAD") && !request.headers.has("next-action");
+}
+
+/**
+ * 이동을 정할 브라우저 언어다. 로봇은 언어를 밝혀도 적힌 주소를 그대로 읽어야 색인과 미리보기가 맞는다(ADR-0086).
+ * `*` 하나는 아무 언어나 좋다는 뜻이라 밝히지 않은 것으로 본다.
+ */
+function languageHintOf(request: Request): string | null {
+  if (isContentCrawler(request)) return null;
+  const value = request.headers.get("accept-language");
+  return value?.trim() === "*" ? null : value;
 }
 
 /**
@@ -83,7 +94,7 @@ export function decideEntry(
   const route = resolveLocaleRoute({
     ...readSwitches(switchEnv),
     url,
-    acceptLanguage: request.headers.get("accept-language"),
+    acceptLanguage: languageHintOf(request),
     cookieHeader: request.headers.get("cookie"),
     requestKind: classifyRequest(request.headers, url),
     secure: url.protocol === "https:",
