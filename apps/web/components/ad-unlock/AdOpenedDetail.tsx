@@ -11,7 +11,7 @@ import { KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import type { MatchPaidItemsLabels } from "@/components/open-step/messages";
 import { MatchPaidItemsView } from "@/components/open-step/MatchPaidItemsView";
 import { OpenedReport } from "@/components/open-step/OpenedReport";
-import type { AppLocale } from "@/i18n/config";
+import type { CopyLocale } from "@/i18n/config";
 import type { AdOpenedDetailView } from "@/server/ad-unlock/page-state";
 
 import { AdGrantTracker } from "./AdGrantTracker";
@@ -21,7 +21,7 @@ import { uxKeyAd } from "./ux-key";
 export interface AdOpenedDetailProps {
   view: AdOpenedDetailView;
   subjectId: string;
-  locale: AppLocale;
+  locale: CopyLocale;
   messages: AdUnlockMessages;
   paidItemsLabels?: MatchPaidItemsLabels;
 }

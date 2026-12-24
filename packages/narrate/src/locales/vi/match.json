@@ -13,7 +13,7 @@
     "M3": "cách mở lời sau khi cãi nhau",
     "M4": "chuyện liên lạc thường xuyên đến đâu",
     "M5": "tiêu chuẩn chi tiêu",
-    "M6": "thời kỳ bận rộn"
+    "M6": "chuyện khớp những lúc bận rộn"
   },
   "copy": {
     "M1": {
@@ -29,7 +29,7 @@
       },
       "low": {
         "headline": "Hai bạn giống nhau quá.",
-        "body": "Hoặc cả hai cùng xông lên, hoặc cả hai cùng lùi lại. Thoải mái thì có, nhưng chọn mỗi điểm du lịch cũng mất cả tiếng.",
+        "body": "Hoặc cả hai cùng xông lên, hoặc cả hai cùng lùi lại. Nên chỉ chọn một điểm du lịch thôi cũng mất cả tiếng.",
         "advice": "Những việc cần quyết, hãy chốt hẳn là giao cho một người."
       }
     },
@@ -47,7 +47,7 @@
       "low": {
         "headline": "Nhịp sống lệch nhau nhiều.",
         "body": "Một người muốn ra ngoài, một người muốn ở nhà. Là chuyện va chạm cuối tuần nào cũng gặp.",
-        "advice": "Coi đó là chuyện khác sở thích thì sẽ cãi mãi. Hãy ghi lên lịch những ngày hai người dành cho nhau trước."
+        "advice": "Cứ tranh xem sở thích của ai đúng thì sẽ cãi mãi. Hãy ghi lên lịch những ngày hai người ở bên nhau trước."
       }
     },
     "M3": {
@@ -59,10 +59,10 @@
       "mid": {
         "headline": "Tốc độ mở lời hơi khác nhau.",
         "body": "Khi một người đã sẵn sàng nói thì người kia vẫn đang sắp xếp trong lòng.",
-        "advice": "Đừng đòi câu trả lời ngay, đợi chừng một ngày thì phần lớn sẽ ổn."
+        "advice": "Đừng đòi câu trả lời ngay, đợi chừng một ngày thì nói chuyện dễ hơn hẳn."
       },
       "low": {
-        "headline": "Sau khi cãi nhau là lúc căng thẳng kéo dài nhất.",
+        "headline": "Hai bạn mà cãi nhau là kéo dài.",
         "body": "Một người muốn giải quyết ngay tại chỗ, một người muốn tránh đi trước đã. Dễ thành cảnh một người đuổi, một người chạy.",
         "advice": "Đừng cố đưa ra kết luận ngay lúc đang cãi. Hãy hẹn giờ kiểu “tối mai mình nói lại nhé”."
       }
@@ -86,7 +86,7 @@
     },
     "M5": {
       "high": {
-        "headline": "Hai bạn nhìn tiền bằng cùng một con mắt.",
+        "headline": "Hai bạn nhìn chuyện tiền giống nhau.",
         "body": "Tiêu chuẩn chi và tiêu chuẩn để dành giống nhau nên ít khi cãi nhau lúc tiêu khoản lớn.",
         "advice": "Hai bạn có thể cùng lập kế hoạch dài như mua nhà hay mua xe."
       },
@@ -96,49 +96,49 @@
         "advice": "Hãy đặt một mức: từ bao nhiêu tiền trở lên thì hai người cùng quyết."
       },
       "low": {
-        "headline": "Chuyện tiền là chỗ hai bạn khác nhau nhất.",
+        "headline": "Cứ nhắc đến tiền là hai bạn bất đồng.",
         "body": "Một người rủ gửi tiết kiệm, người kia lại nhắc chuyện cổ phiếu. Chuyện này dễ thành trận cãi lớn.",
-        "advice": "Đừng gộp hết tiền. Chỉ cần tách tài khoản chung và tài khoản riêng là chặn được phần lớn."
+        "advice": "Đừng gộp hết tiền. Chỉ cần tách tài khoản chung và tài khoản riêng là bớt hẳn chuyện cãi nhau."
       }
     },
     "M6": {
       "high": {
         "headline": "Mùa bận của hai bạn trùng nhau.",
-        "body": "Cùng lúc, cùng hướng mà đi. Là lúc tốt để cùng nhau chuẩn bị điều gì đó.",
+        "body": "Lúc bày việc mới và lúc nghỉ ngơi của hai bạn giống nhau. Rất hợp để cùng chuẩn bị điều gì đó.",
         "advice": "Hãy thử đặt chung một mục tiêu."
       },
       "mid": {
         "headline": "Mỗi người bận vào một lúc khác nhau.",
         "body": "Kiểu một người đang chuẩn bị đổi việc thì người kia lại muốn nghỉ ngơi, thời điểm cứ lệch nhau.",
-        "advice": "Biết người kia đang ở giai đoạn nào thì bớt sốt ruột."
+        "advice": "Biết người kia đang vào mùa bận hay đang nghỉ ngơi thì bớt sốt ruột."
       },
       "low": {
-        "headline": "Thời điểm chuyển động lệch nhau nhiều.",
-        "body": "Một người đang mở rộng thì người kia đang vun nền, nên có những lúc không hiểu được nhau.",
-        "advice": "Chỉ cần hỏi nhau dạo này đang đi theo hướng nào là bớt hiểu lầm."
+        "headline": "Thời điểm bày việc mới lệch nhau nhiều.",
+        "body": "Một người đang mở rộng công việc thì người kia đang củng cố việc cũ, nên có lúc không hiểu được nhau.",
+        "advice": "Chỉ cần hỏi nhau dạo này đang nhận thêm việc hay đang củng cố việc cũ là bớt hiểu lầm."
       }
     }
   },
   "topicDefault": "cách sống",
   "fallbackNames": {
-    "first": "Người xem trước",
-    "second": "Người xem sau"
+    "first": "Người mời",
+    "second": "Người được mời"
   },
   "honor": "{name}",
   "grades": {
     "best": "Hợp nhau hết mức",
     "good": "Rất hợp nhau",
-    "fair": "Khá êm",
+    "fair": "Khá ổn",
     "work": "Cần chăm chút",
     "careful": "Cần thận trọng"
   },
   "combineSame": "Đôi {a}",
   "combinePair": "{a} và {b}",
   "summaryNoFriction": "{title}: hầu như chẳng có gì để cãi nhau. Chỉ cần coi chừng vì quá thoải mái mà đến tối hôm trước mới đi chọn quà kỷ niệm.",
-  "summaryNoStrength": "{title}: lúc đầu có nhiều thứ phải điều chỉnh cho khớp. Thống nhất từng thứ một, bắt đầu từ {topic}, thì về sau khó bị lung lay.",
-  "summaryHigh": "{title}: nhìn chung rất hợp nhau. Vướng nhất là {topic}, chỉ cần nói trước với nhau chuyện đó là đi được lâu.",
+  "summaryNoStrength": "{title}: lúc đầu có nhiều thứ phải điều chỉnh cho khớp. Thống nhất từng thứ một, bắt đầu từ {topic}, thì sẽ không cãi nhau hai lần vì cùng một chuyện.",
+  "summaryHigh": "{title}: nhìn chung rất hợp nhau. Vướng nhất là {topic}, chỉ cần nói trước với nhau chuyện đó là được.",
   "summaryMid": "{title}: chỗ hợp và chỗ va chạm mỗi bên một nửa. Nhất là {topic} sẽ hay vấp, nên hai bạn hãy thống nhất chuyện đó trước.",
-  "summaryLow": "{title}: có khá nhiều điều cần điều chỉnh cho hợp nhau. Mấy tháng đầu chắc sẽ cãi nhau thường xuyên. Khác nhau nhiều nhất là {topic}, hãy đặt quy tắc từ đó trước.",
+  "summaryLow": "{title}: có khá nhiều điều cần điều chỉnh cho hợp nhau. Mấy tháng đầu chắc sẽ cãi nhau thường xuyên. Vướng nhất là {topic}, hãy đặt quy tắc từ đó trước.",
   "systemLine": "{system} nghiêng {strength} về hướng hai bạn {verdict}.",
   "verdictGood": "hợp nhau",
   "verdictBad": "dễ va chạm"

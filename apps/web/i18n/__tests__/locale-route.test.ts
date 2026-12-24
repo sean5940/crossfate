@@ -153,3 +153,24 @@ describe("resolveLocaleRoute", () => {
     expect(decide("/", { globalLaunch: false, acceptLanguage: "en" })).toEqual({ kind: "pass", setCookie: null, signal: null });
   });
 });
+
+describe("한국어와 영어에만 있는 화면", () => {
+  const SIX: readonly OperatorLocale[] = ["ko", "en", "ja", "zh-hant", "th", "vi"];
+  const JA = { open: SIX, cookieHeader: "cf_locale=ja" };
+
+  it("일본어를 고른 방문자를 영어 화면으로 보낸다", () => {
+    for (const path of ["/legal/privacy", "/newyear", "/guides", "/result/a/checkout"]) {
+      expect(decide(path, JA), path).toMatchObject({ kind: "redirect", location: `/en${path}` });
+    }
+    expect(decide("/birth", JA)).toMatchObject({ kind: "redirect", location: "/ja/birth" });
+  });
+
+  it("영어로 대신 보는 동안 고른 언어를 바꾸지 않는다", () => {
+    expect(decide("/en/legal/privacy", JA)).toEqual({ kind: "pass", setCookie: null, signal: null });
+    // 일본어에도 있는 화면을 영어로 열면 언어를 바꾼 것이다.
+    expect(decide("/en/birth", JA)).toMatchObject({ setCookie: expect.stringContaining("cf_locale=en") });
+    expect(decide("/en/legal/privacy", { open: SIX, cookieHeader: "cf_locale=ko" })).toMatchObject({
+      setCookie: expect.stringContaining("cf_locale=en"),
+    });
+  });
+});

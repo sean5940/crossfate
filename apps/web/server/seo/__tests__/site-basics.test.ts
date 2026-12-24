@@ -44,9 +44,10 @@ describe("언어 상수", () => {
     expect(tags).toEqual(["ko", "en", "ja", "zh-Hant", "zh-Hans", "th", "vi", "id", "ar"]);
   });
 
-  it("한국어·영어만 검색에 내놓는 언어로 본다", () => {
+  it("화면이 있는 여섯 언어만 검색에 내놓는 언어로 본다", () => {
     expect(isSiteLocale("en")).toBe(true);
-    expect(isSiteLocale("ja")).toBe(false);
+    expect(isSiteLocale("ja")).toBe(true);
+    expect(isSiteLocale("id")).toBe(false);
   });
 });
 

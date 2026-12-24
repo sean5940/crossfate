@@ -6,7 +6,7 @@
  * 그래서 React·Next·`server-only` 를 import 하지 않고 JSON 은 상대 경로로, 타입은 `import type` 으로만 가져온다.
  */
 
-import type { AppLocale } from "@/i18n/config";
+import type { CopyLocale } from "@/i18n/config";
 
 import type { UnavailableReason } from "./unlock-state";
 import enDictionary from "../../i18n/en/adUnlock.json";
@@ -38,14 +38,14 @@ export const AD_UNLOCK_MESSAGES_KO: AdUnlockMessages = koDictionary;
 
 export const AD_UNLOCK_MESSAGES_EN: AdUnlockMessages = enDictionary;
 
-/** en 이면 영어 문구를 내고 그 밖은 한국어다. */
-export function getAdUnlockMessages(locale: AppLocale): AdUnlockMessages {
-  return locale === "en" ? AD_UNLOCK_MESSAGES_EN : AD_UNLOCK_MESSAGES_KO;
+/** ko 면 한국어 문구를 내고 그 밖은 영어다. */
+export function getAdUnlockMessages(locale: CopyLocale): AdUnlockMessages {
+  return locale === "ko" ? AD_UNLOCK_MESSAGES_KO : AD_UNLOCK_MESSAGES_EN;
 }
 
 /** 만료 시각을 한국 날짜로 적는다. ko 「2026년 12월 15일」, en 「December 15, 2026」. */
-export function formatUnlockUntil(expiresAt: Date, locale: AppLocale): string {
-  return new Intl.DateTimeFormat(locale === "en" ? "en-US" : "ko-KR", {
+export function formatUnlockUntil(expiresAt: Date, locale: CopyLocale): string {
+  return new Intl.DateTimeFormat(locale === "ko" ? "ko-KR" : "en-US", {
     timeZone: "Asia/Seoul",
     year: "numeric",
     month: "long",
@@ -60,6 +60,6 @@ export function unavailableText(messages: AdUnlockMessages, reason: UnavailableR
   return messages.unavailable;
 }
 
-export function unlockedNoteText(messages: AdUnlockMessages, expiresAt: Date, locale: AppLocale): string {
+export function unlockedNoteText(messages: AdUnlockMessages, expiresAt: Date, locale: CopyLocale): string {
   return messages.unlockedNote.replace("{date}", formatUnlockUntil(expiresAt, locale));
 }

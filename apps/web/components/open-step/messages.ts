@@ -5,7 +5,7 @@
  * 환불할 수 없다는 안내가 든 문구라 다른 로캘을 켤 때는 그 나라 말로 옮긴 항목을 사전에 더한다. 사전에 없는 로캘은 한국어 문구로 돌린다.
  */
 
-import { DEFAULT_LOCALE, isEnabledLocale } from "@/i18n/config";
+import { copyLocaleOf, isEnabledLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import openStepDictionary from "@/i18n/open-step.json";
 
@@ -24,12 +24,9 @@ export const OPEN_STEP_MESSAGES_KO: OpenStepMessages = openStepDictionary.ko;
 // 값의 정본은 UX-global-launch-02 3절 표다. ADR-0014 6절.
 export const OPEN_STEP_MESSAGES_EN: OpenStepMessages = openStepDictionary.en;
 
-const DICTIONARY: Readonly<Record<string, OpenStepMessages>> = openStepDictionary;
-
-/** 사전에 없는 로캘은 한국어 문구를 돌려준다. */
+/** 번역이 없는 언어는 영어 문구를 돌려준다. */
 export function getOpenStepMessages(locale: string): OpenStepMessages {
-  const messages = Object.hasOwn(DICTIONARY, locale) ? DICTIONARY[locale] : undefined;
-  return messages ?? OPEN_STEP_MESSAGES_KO;
+  return locale === "ko" ? OPEN_STEP_MESSAGES_KO : OPEN_STEP_MESSAGES_EN;
 }
 
 /** 궁합 유료 항목 표시에 쓰는 이름표 넷이다 (ADR-0001 6절 `MatchPaidItemsLabels`). */
@@ -46,7 +43,7 @@ export interface MatchPaidItemsLabels {
  * 점수 틀은 「궁합 점수 {score}점」 꼴이고 점수를 끼울 자리는 `{score}` 하나다.
  */
 export function getMatchPaidItemsLabels(locale: string): MatchPaidItemsLabels {
-  const ui = getMessages(locale === "en" ? "en" : isEnabledLocale(locale) ? locale : DEFAULT_LOCALE).ui.match;
+  const ui = getMessages(isEnabledLocale(locale) ? locale : copyLocaleOf(locale)).ui.match;
   return {
     score: `${ui.lockedEyebrow} {score}${ui.points}`,
     strength: ui.strengthsTitle,

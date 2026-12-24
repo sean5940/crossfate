@@ -26,7 +26,7 @@ import { getCheckoutLegalMessages } from "@/components/open-step/legal-editions"
 import { CheckoutForm, saleLegalHref } from "@/components/premium/CheckoutForm";
 import { LuckChapterCard } from "@/components/premium/LuckChapterCard";
 import { MatchAxisCard } from "@/components/premium/MatchAxisCard";
-import type { AppLocale } from "@/i18n/config";
+import type { CopyLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { publicPath } from "@/i18n/public-path";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
@@ -49,7 +49,7 @@ import { getCheckoutScreenMessages } from "./screen-messages";
 export interface CheckoutPageInput {
   product: PremiumProduct;
   id: string;
-  locale: AppLocale;
+  locale: CopyLocale;
   now: Date;
   /** 시험용이다. 넘기면 판매 제안 없이 대기·실패 표시를 처음부터 띄우는 폼을 그린다. 운영 route 는 넘기지 않는다. */
   phase?: "idle" | "pending" | "failed";
@@ -93,7 +93,7 @@ export function checkoutRoute(
  * 성별이 없는지는 열 해 흐름 리포트가 나오는지로 알 수 있어 이 단계에서 리포트까지 계산한다.
  * 미리보기는 돌려준 함수를 부를 때 만든다.
  */
-async function readLuckSubject(id: string, locale: AppLocale): Promise<() => Promise<CheckoutSubject>> {
+async function readLuckSubject(id: string, locale: CopyLocale): Promise<() => Promise<CheckoutSubject>> {
   const stored = await getReading(id);
   if (!stored) notFound();
   const chapter = buildLuckReport(computeAll(stored.input, FIXED_READING_REFERENCE_TIME), locale)?.chapters[0];
@@ -109,7 +109,7 @@ async function readLuckSubject(id: string, locale: AppLocale): Promise<() => Pro
  * 궁합과 두 결과를 읽는다. 하나라도 없으면 404 다. 미리보기 축 계산은 돌려준 함수를 부를 때 한다.
  * 그 계산은 궁합 화면(`match/[id]/page.tsx`)이 미리보기 축을 고르는 계산과 같다.
  */
-async function readMatchSubject(id: string, locale: AppLocale): Promise<() => Promise<CheckoutSubject>> {
+async function readMatchSubject(id: string, locale: CopyLocale): Promise<() => Promise<CheckoutSubject>> {
   const match = await getMatch(id);
   if (!match) notFound();
   const [a, b] = await Promise.all([getReading(match.a), getReading(match.b)]);
@@ -117,7 +117,7 @@ async function readMatchSubject(id: string, locale: AppLocale): Promise<() => Pr
   return () => matchSubject(match, a, b, locale);
 }
 
-async function matchSubject(match: StoredMatch, a: StoredReading, b: StoredReading, locale: AppLocale): Promise<CheckoutSubject> {
+async function matchSubject(match: StoredMatch, a: StoredReading, b: StoredReading, locale: CopyLocale): Promise<CheckoutSubject> {
   const fallback = fallbackNames(locale);
   const nameA = a.nickname ?? fallback.first;
   const nameB = b.nickname ?? fallback.second;

@@ -7,7 +7,7 @@ import { checkoutPageContent } from "@/components/checkout/checkout-page";
 import { withI18nProvider } from "@/components/open-step/refund-policy-page";
 import { PurchaseGuideCard } from "@/components/premium/PurchaseGuideCard";
 import { resultPageElement } from "@/components/result-layout/result-page-element";
-import type { AppLocale } from "@/i18n/config";
+import type { CopyLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { encodeCustomData } from "@/lib/payment/verify";
 import * as purchase from "@/lib/purchase";
@@ -29,7 +29,7 @@ export const CHECKOUT_REQUEST_BASELINE_PATH = "test/acceptance/epic-20261104/__g
 export async function checkoutPageElement(input: {
   product: PremiumProduct;
   subjectId: string;
-  locale: AppLocale;
+  locale: CopyLocale;
   now?: Date;
   phase?: "idle" | "pending" | "failed";
 }): Promise<JSX.Element> {
@@ -90,7 +90,7 @@ function parseCheckoutHref(href: string): { product: PremiumProduct; subjectId: 
 export async function observeGuideEntryForTest(input: {
   screen: "result" | "match";
   entry: "guide" | "sticky";
-  locale: AppLocale;
+  locale: CopyLocale;
   subjectId: string;
 }): Promise<GuideEntryObservation> {
   let prepareCalls = 0;
@@ -148,7 +148,7 @@ export interface CheckoutSubmitObservation {
 export async function submitCheckoutForTest(input: {
   product: PremiumProduct;
   subjectId: string;
-  locale: AppLocale;
+  locale: CopyLocale;
   consentChecked: boolean;
   gateway: "ok" | "fail";
 }): Promise<CheckoutSubmitObservation> {

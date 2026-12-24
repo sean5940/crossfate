@@ -5,7 +5,7 @@ import { KR_BODY, KR_BRAND } from "@/components/newyear/kr-ui";
 import { frameCopy } from "@/components/ui/frame-copy";
 import { LanguageLinks } from "@/components/ui/LanguageLinks";
 import { ScreenNav } from "@/components/ui/ScreenNav";
-import type { AppLocale } from "@/i18n/config";
+import { isAppLocale, type AppLocale } from "@/i18n/config";
 import type { OperatorLocale } from "@/i18n/locale-route";
 
 const SERVICE_NAME_UX_KEY = "ux.home_first_screen_ac.01.service_name";
@@ -13,7 +13,7 @@ const SERVICE_NAME_UX_KEY = "ux.home_first_screen_ac.01.service_name";
 /** 라우터는 `/ko/...` 를, 공개 주소는 접두 없는 경로를 준다. 둘 다 접두를 떼어 같은 경로로 본다. */
 function screenPath(pathname: string): string {
   const segments = pathname.split("/").filter(Boolean);
-  if (segments[0] === "ko" || segments[0] === "en") segments.shift();
+  if (isAppLocale(segments[0] ?? "")) segments.shift();
   return `/${segments.join("/")}`;
 }
 

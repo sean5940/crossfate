@@ -65,9 +65,15 @@ describe("사이트맵 항목", () => {
     expect(entries.some((e) => e.url === `${ORIGIN}/en/${tool}`)).toBe(false);
   });
 
-  it("일본어가 켜지면 일본어 홈 주소만 더해지고 그 아래 페이지는 없다", () => {
+  it("일본어가 켜지면 번역이 있는 화면만 일본어 주소가 더해진다", () => {
     vi.stubEnv("ENABLED_LOCALES", "ko,en,ja");
-    expect(buildSitemap().filter((e) => e.url.startsWith(`${ORIGIN}/ja`))).toEqual([{ url: `${ORIGIN}/ja` }]);
+    const heads = new Set(
+      buildSitemap()
+        .filter((e) => e.url.startsWith(`${ORIGIN}/ja`))
+        .map((e) => new URL(e.url).pathname.split("/")[2] ?? ""),
+    );
+    // 약관·해설 글·신년 운세는 한국어와 영어에만 있다.
+    expect([...heads].sort()).toEqual(["", "compare", "system", "type"]);
   });
 
   it("일본어가 꺼져 있으면 일본어 홈 주소가 없다", () => {

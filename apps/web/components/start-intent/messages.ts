@@ -3,6 +3,7 @@
  * en 에는 group 항목이 없다(그룹 기능은 한국어만).
  */
 import type { AppLocale } from "@/i18n/config";
+import { LOCALE_SCREENS } from "@/i18n/locale-screens";
 import type { StartIntent } from "@/lib/start-intent";
 
 export interface StartIntentMessages {
@@ -33,6 +34,10 @@ export const START_INTENT_MESSAGES: Readonly<
       slotHeading: "Start your compatibility reading here",
     },
   },
+  ja: { match: LOCALE_SCREENS.ja.startMatch },
+  "zh-hant": { match: LOCALE_SCREENS["zh-hant"].startMatch },
+  th: { match: LOCALE_SCREENS.th.startMatch },
+  vi: { match: LOCALE_SCREENS.vi.startMatch },
 };
 
 export function getStartIntentMessages(

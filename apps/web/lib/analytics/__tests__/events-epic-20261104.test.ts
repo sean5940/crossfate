@@ -172,7 +172,7 @@ describe("ADR-0029 가 정한 분석·구획 상수", () => {
       ddi_result_view: { samjae: ["none", "deul", "nul", "nal"], basis_split: ["true", "false"] },
       entry_view: {
         entry: ["share", "search", "direct", "other"],
-        lang: ["ko", "en"],
+        lang: ["ko", "en", "ja", "zh-hant", "th", "vi"],
         page_type: ["home", "guide", "system", "compare", "type", "omikuji", "result"],
       },
       share_view: { surface: ["omikuji", "result", "match", "group"] },

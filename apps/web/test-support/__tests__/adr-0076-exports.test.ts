@@ -236,7 +236,7 @@ describe("ADR-0076 6절 공개 이름", () => {
     expectTypeOf(shareClickMethodOf).toEqualTypeOf<(method: ShareMethod) => ShareClickMethod>();
 
     expectTypeOf<EntrySource>().toEqualTypeOf<"share" | "search" | "direct" | "other">();
-    expectTypeOf<EntryLang>().toEqualTypeOf<"ko" | "en">();
+    expectTypeOf<EntryLang>().toEqualTypeOf<"ko" | "en" | "ja" | "zh-hant" | "th" | "vi">();
     expectTypeOf<EntryPageType>().toEqualTypeOf<
       "home" | "guide" | "system" | "compare" | "type" | "omikuji" | "result"
     >();
@@ -379,7 +379,7 @@ describe("ADR-0076 상수의 값", () => {
     expect(ANALYTICS_EVENT_PARAMS.share_click).toEqual(["surface", "method"]);
     expect(ANALYTICS_EVENT_PARAM_VALUES.entry_view).toEqual({
       entry: ["share", "search", "direct", "other"],
-      lang: ["ko", "en"],
+      lang: ["ko", "en", "ja", "zh-hant", "th", "vi"],
       page_type: ["home", "guide", "system", "compare", "type", "omikuji", "result"],
     });
     expect(ANALYTICS_EVENT_PARAM_VALUES.share_view).toEqual({ surface: SHARE_SURFACES });

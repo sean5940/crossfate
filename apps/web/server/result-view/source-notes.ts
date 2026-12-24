@@ -1,7 +1,7 @@
 import { JUDGMENT_AUDIT, auditRowOf, auditSystemOf } from "@crossfate/narrate";
 import type { JudgmentAuditRow } from "@crossfate/narrate";
 
-import type { AppLocale } from "@/i18n/config";
+import type { CopyLocale } from "@/i18n/config";
 
 import type { ReadingSentence } from "./result-reading-source";
 
@@ -20,7 +20,7 @@ export type SourceNoteModel =
  */
 export function sourceNotesFor(
   sentences: readonly ReadingSentence[],
-  locale: AppLocale,
+  locale: CopyLocale,
   options: { showJudgmentName: boolean; sectionOrder?: readonly string[] },
   audit: readonly JudgmentAuditRow[] = JUDGMENT_AUDIT,
 ): readonly SourceNoteModel[] {

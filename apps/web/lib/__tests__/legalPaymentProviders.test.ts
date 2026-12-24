@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import globalEn from "@/i18n/legal/GLOBAL.en.json";
 import krKo from "@/i18n/legal/KR.ko.json";
-import type { AppLocale } from "@/i18n/config";
+import type { CopyLocale } from "@/i18n/config";
 
 import {
   PAYMENT_PROVIDERS_EFFECTIVE_DATE,
@@ -39,17 +39,17 @@ const textOf = (doc: Pick<LegalDocument, "sections">, heading?: string) =>
     .flatMap((s) => [s.heading, ...s.paragraphs])
     .join(" ");
 
-const doc = (locale: AppLocale, slug: string, date: string | null = DATE) =>
+const doc = (locale: CopyLocale, slug: string, date: string | null = DATE) =>
   legalDocs(locale, undefined, date, NO_FREE_OPEN).find((d) => d.slug === slug)!;
 
 /** 결제를 말하는 절. 한국어·영어 판의 이용약관 「유료 콘텐츠」 절과 처리방침 「처리 위탁」 절이다. */
-const PAYMENT_SECTIONS: Record<AppLocale, { terms: string; privacy: string }> = {
+const PAYMENT_SECTIONS: Record<CopyLocale, { terms: string; privacy: string }> = {
   ko: { terms: "유료 콘텐츠", privacy: "처리 위탁" },
   en: { terms: "Paid content", privacy: "Processors" },
 };
 
 /** 결제 절에 나와야 할 결제사 이름. 한국·해외 접속 모두 포트원을 거쳐 KG이니시스가 처리한다. */
-const PROVIDER_NAMES: Record<AppLocale, string[]> = {
+const PROVIDER_NAMES: Record<CopyLocale, string[]> = {
   ko: ["포트원(PortOne)", "KG이니시스"],
   en: ["PortOne", "KG Inicis"],
 };

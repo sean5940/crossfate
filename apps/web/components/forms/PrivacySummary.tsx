@@ -6,10 +6,11 @@
 import type { JSX } from "react";
 import Link from "next/link";
 
-import type { AppLocale } from "@/i18n/config";
+import { copyLocaleOf, type AppLocale } from "@/i18n/config";
 import formsDictionary from "@/i18n/epic-20261104-forms.json";
 import { PRIVACY_SLUG } from "@/i18n/legal/editions";
-import { publicPath } from "@/i18n/public-path";
+import { localeScreens } from "@/i18n/locale-screens";
+import { legalPath } from "@/i18n/public-path";
 
 /** 02 는 생년월일 화면, 06 은 초대 화면이다. */
 export type FormScreen = "02" | "06";
@@ -41,10 +42,10 @@ export function PrivacySummary({ screen, text, linkLabel, href }: PrivacySummary
   );
 }
 
-/** 안내 전문을 문장 끝 부호(`.`·`!`·`?`) 뒤 공백에서 나눈다. 빈 조각은 버린다. */
+/** 안내 전문을 문장 끝 부호(`.`·`!`·`?`) 뒤 공백에서 나눈다. 일본어·중국어 문장 끝 부호는 뒤에 공백이 없어 바로 나눈다. 빈 조각은 버린다. */
 export function splitNoticeSentences(text: string): string[] {
   return text
-    .split(/(?<=[.!?])\s+/)
+    .split(/(?<=[.!?])\s+|(?<=[\u3002\uff01\uff1f])/)
     .map((sentence) => sentence.trim())
     .filter((sentence) => sentence !== "");
 }
@@ -70,17 +71,11 @@ export interface FormPrivacyMessages {
   policyLink: string;
 }
 
-type FormsDictionaryLocale = (typeof formsDictionary)["ko"];
-
-const FORMS_DICTIONARY: Readonly<Record<string, FormsDictionaryLocale>> = formsDictionary;
-
-/** 사전에 없는 로캘은 한국어 문구를 돌려준다. */
 export function getFormPrivacyMessages(locale: AppLocale): FormPrivacyMessages {
-  const messages = Object.hasOwn(FORMS_DICTIONARY, locale) ? FORMS_DICTIONARY[locale] : undefined;
-  return (messages ?? formsDictionary.ko).formPrivacy;
+  return localeScreens(locale)?.formPrivacy ?? formsDictionary[copyLocaleOf(locale)].formPrivacy;
 }
 
 /** 로캘에 맞는 개인정보처리방침 주소다. */
 export function privacyPolicyHref(locale: AppLocale): string {
-  return publicPath(locale, `/legal/${PRIVACY_SLUG}`);
+  return legalPath(locale, PRIVACY_SLUG);
 }

@@ -11,7 +11,7 @@ import { epicUxKey } from "@/components/checkout/ux-key";
 import { KR_BODY, KR_BRAND, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { premiumCheckoutPath } from "@/components/premium/checkout-path";
 import { Patch, patchClass, PatchGrid } from "@/components/ui/Patch";
-import type { AppLocale } from "@/i18n/config";
+import type { CopyLocale } from "@/i18n/config";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
 import type { AdUnlockMessages } from "./messages";
@@ -21,7 +21,7 @@ import { uxKeyAd } from "./ux-key";
 export interface RewardUnlockScreenProps {
   product: PremiumProduct;
   subjectId: string;
-  locale: AppLocale;
+  locale: CopyLocale;
   unitPath: string;
   productName: string;
   intro: string | null;

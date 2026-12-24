@@ -3,6 +3,10 @@
 import { LATE_ZI_HOUR_STEM, THAI_DAY_SOURCE_TABLE, thaiSourceGaps } from "@crossfate/engines";
 
 import type { Locale } from "./locale";
+import jaCopy from "./locales/ja/calculationBasis.json";
+import thCopy from "./locales/th/calculationBasis.json";
+import viCopy from "./locales/vi/calculationBasis.json";
+import zhHantCopy from "./locales/zh-hant/calculationBasis.json";
 
 export type CalculationBasisItemId =
   | "day_boundary"
@@ -41,8 +45,8 @@ export interface CalculationBasisNoticeData {
   items: readonly CalculationBasisItem[];
 }
 
-/** 안내는 한국어판과 영어판에만 있다. */
-type NoticeLocale = Extract<Locale, "ko" | "en">;
+/** 화면이 있는 여섯 언어에 안내가 있다. */
+type NoticeLocale = Extract<Locale, "ko" | "en" | "ja" | "zh-hant" | "th" | "vi">;
 
 interface NoticeCopy {
   title: string;
@@ -116,6 +120,10 @@ const COPY: Record<NoticeLocale, NoticeCopy> = {
     thaiSource: `Colors to avoid for people born on Tuesday or Wednesday follow an article from the Thai site ${THAI_SOURCE_NAME}.`,
     thaiSourceGap: "We found no source for some lucky directions, so those keep their earlier values.",
   },
+  ja: jaCopy,
+  "zh-hant": zhHantCopy,
+  th: thCopy,
+  vi: viCopy,
 };
 
 function thaiSourceLink(): CalculationBasisLink | undefined {
@@ -125,10 +133,12 @@ function thaiSourceLink(): CalculationBasisLink | undefined {
 
 export function calculationBasisNotice(locale: NoticeLocale): CalculationBasisNoticeData {
   const { title, intro, labels, texts, lateZiHour, thaiSource, thaiSourceGap } = COPY[locale];
+  // 일본어·중국어 문장 끝 부호 뒤에는 띄지 않는다.
+  const gapBefore = thaiSource.endsWith("\u3002") ? "" : " ";
   const allTexts: Record<CalculationBasisItemId, string> = {
     ...texts,
     late_zi_hour: lateZiHour[LATE_ZI_HOUR_STEM],
-    thai_source: thaiSourceGaps().length > 0 ? `${thaiSource} ${thaiSourceGap}` : thaiSource,
+    thai_source: thaiSourceGaps().length > 0 ? `${thaiSource}${gapBefore}${thaiSourceGap}` : thaiSource,
   };
   const link = thaiSourceLink();
   return {

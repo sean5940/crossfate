@@ -59,8 +59,9 @@ describe("생년월일 입력 화면의 궁합 보러 가기 링크", () => {
 });
 
 describe("시작 표시의 로캘과 문구", () => {
-  it("한국어와 영어가 아닌 로캘은 null 이다", () => {
-    expect(asAppLocale("ja")).toBeNull();
+  it("화면이 없는 로캘은 null 이다", () => {
+    expect(asAppLocale("id")).toBeNull();
+    expect(asAppLocale("ja")).toBe("ja");
     expect(asAppLocale("en")).toBe("en");
   });
 

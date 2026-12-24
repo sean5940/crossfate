@@ -60,27 +60,32 @@ export function languageLinksFor(
   });
 }
 
-/** 한국어와 영어에 다 있는 화면이다. */
-const SHARED_ROUTES = [
+/** 여섯 언어에 다 있는 화면이다. */
+const COMMON_ROUTES = [
   "/",
   "/birth",
   "/compare/[slug]",
   "/deleted",
+  "/invite/[id]",
+  "/match/[id]",
+  "/result/[id]",
+  "/system/[slug]",
+  "/type/[slug]",
+] as const;
+
+/** 한국어와 영어에 다 있는 화면이다. 결제·약관·신년 운세·해설 글은 두 언어에만 있다. */
+const SHARED_ROUTES = [
+  ...COMMON_ROUTES,
   "/guides",
   "/guides/[slug]",
-  "/invite/[id]",
   "/legal/[slug]",
   "/legal/[slug]/editions/[date]",
-  "/match/[id]",
   "/match/[id]/checkout",
   "/newyear",
   "/newyear/ddi/[slug]",
   "/newyear/me",
   "/newyear/r/[token]",
-  "/result/[id]",
   "/result/[id]/checkout",
-  "/system/[slug]",
-  "/type/[slug]",
 ] as const;
 
 /**
@@ -103,10 +108,10 @@ export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string
     "/type",
   ],
   en: SHARED_ROUTES,
-  ja: [],
-  "zh-hant": [],
-  th: [],
-  vi: [],
+  ja: COMMON_ROUTES,
+  "zh-hant": COMMON_ROUTES,
+  th: COMMON_ROUTES,
+  vi: COMMON_ROUTES,
 };
 
 /** `pathname` 은 언어 접두가 없는 경로다. */

@@ -33,7 +33,6 @@ import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { LockedMatchBody, LockedMatchTypeCards, LockedScoreCard } from "@/components/match/LockedMatchBody";
 import { getSaleContext } from "@/server/global-launch/access-country-source";
 import { formatPriceLine, isLocaleClosedOffer, resolveSaleOffer } from "@/server/global-launch/sale-offer";
-import type { AppLocale } from "@/i18n/config";
 import { ReportArea } from "@/components/open-step/ReportArea";
 import { MatchShareBox } from "@/components/ShareBar";
 import { premiumCheckoutPath } from "@/components/premium/checkout-path";
@@ -44,7 +43,7 @@ import { KR_BRAND, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, patchClass, PatchGrid } from "@/components/ui/Patch";
-import { localePath } from "@/i18n/config";
+import { appLocaleOf, copyLocaleOf, localePath } from "@/i18n/config";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
 import { publicPath } from "@/i18n/public-path";
 import { getResultScreenMessages, isEpicDictionaryLocale } from "@/i18n/result-screen";
@@ -120,8 +119,8 @@ export default async function MatchPage({ params, searchParams }: Params) {
   // 궁합은 점수부터 유료다(products.ts). 한 사람이 열면 같은 링크로 둘 다 본다.
   const purchase = await findUnlockedPurchase("match-deep", id);
   // 열기 전인지 연 뒤인지는 이 한 곳에서 정한다.
-  // 결제 미확인 갈래의 제목과 안내는 영어와 한국어만 있어 그 밖의 언어는 한국어로 읽는다.
-  const reportLocale: AppLocale = locale === "en" ? "en" : "ko";
+  // 결제 미확인 갈래의 제목과 안내는 영어와 한국어만 있어 그 밖의 언어는 영어로 읽는다.
+  const reportLocale = copyLocaleOf(locale);
   const reportView = await getReportView("match-deep", id, undefined, reportLocale);
   // 판정 순서는 무료 열기 → 확정 구매 → 광고 열기 → 광고 모드 제안 → 지금 그대로다(ADR-0069 2.8).
   // 무료 열기면 잠금 갈래를 건너뛰고 점수·유료 항목·리포트를 모두 펼친다. 구매 여부와 상관없이 같은 화면이다.
@@ -321,7 +320,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
   // paid 가 참인 구획(강점 카드·부딪힘 카드)과 아래 조언은 궁합 유료 항목이다.
   // 열어보기 단계를 지나는 구매는 이 항목을 ReportArea 가 연 뒤에만 그린다.
   const legacy = mode === "legacy" || mode === "free_open";
-  const freeReport = freeOpen ? await loadFreeOpenReport("match-deep", id, now ?? getNow(), reportLocale) : null;
+  const freeReport = freeOpen ? await loadFreeOpenReport("match-deep", id, now ?? getNow(), appLocaleOf(locale)) : null;
   const sections = [
     { items: profile.strengths, title: t.strengthsTitle, intro: t.strengthsIntro, paid: true },
     { items: profile.frictions, title: t.frictionsTitle, intro: t.frictionsIntro, paid: true },
@@ -370,7 +369,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
           {/* 무료 열기는 계약 내용 줄 없이 같은 리포트를 모두 펼친다(구매 여부 표시 없음). */}
           {freeReport !== null ? (
             <FreeOpenReport
-              locale={reportLocale}
+              locale={appLocaleOf(locale)}
               title={freeReport.title}
               sections={freeReport.sections}
               reloadHref={localePath(locale, `/match/${id}`)}

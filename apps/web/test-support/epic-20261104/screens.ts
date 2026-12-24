@@ -11,7 +11,7 @@ import { HAEYO_EDITION_LIVE_AT } from "@/components/open-step/legal-editions";
 import { withI18nProvider } from "@/components/open-step/refund-policy-page";
 import { resultPageElement } from "@/components/result-layout/result-page-element";
 import { receiptElement } from "@/components/receipt/receipt-element";
-import type { AppLocale } from "@/i18n/config";
+import type { CopyLocale } from "@/i18n/config";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
 import { checkoutPageElement } from "./checkout";
@@ -31,7 +31,7 @@ function requireSubject(screen: ScreenId, subjectId: string | undefined): string
  * route 에서 로캘 접두어(`/en`)와 쿼리를 떼고 첫 칸으로 페이지를 고른다.
  * 쓰는 칸은 빈 칸·`birth`·`legal`·`system`·`compare`·`type`·`group`·`__404__` 이고 그 밖이면 던진다.
  */
-async function routeElement(locale: AppLocale, route: string): Promise<JSX.Element> {
+async function routeElement(locale: CopyLocale, route: string): Promise<JSX.Element> {
   const [rawPath = "", rawQuery = ""] = route.split("?");
   const path = rawPath.replace(/^\/(?:ko|en)(?=\/|$)/, "");
   const [first = "", second] = path.split("/").filter((part) => part !== "");
@@ -128,7 +128,7 @@ async function withGroupPhaseOpen<T>(run: () => Promise<T>): Promise<T> {
 
 async function screenElement(
   screen: ScreenId,
-  fixture: { locale: AppLocale; subjectId?: string; route?: string },
+  fixture: { locale: CopyLocale; subjectId?: string; route?: string },
 ): Promise<JSX.Element> {
   const { locale, subjectId, route } = fixture;
   switch (screen) {
@@ -171,7 +171,7 @@ interface TextDom {
  */
 export async function screenTextForTest(
   screen: ScreenId,
-  fixture: { locale: AppLocale; subjectId?: string; route?: string },
+  fixture: { locale: CopyLocale; subjectId?: string; route?: string },
 ): Promise<string> {
   stubConnection();
   const renderHtml = async (): Promise<string> => {
@@ -229,7 +229,7 @@ async function loadingElement(route: StreamRoute, product: PremiumProduct): Prom
  */
 export async function streamRouteForTest(input: {
   route: StreamRoute;
-  locale: AppLocale;
+  locale: CopyLocale;
   subjectId: string;
   storeDelayMs: number;
 }): Promise<{ firstChunkHtml: string; firstChunkAtMs: number; fullHtml: string }> {

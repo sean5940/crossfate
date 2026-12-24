@@ -2,7 +2,7 @@
   "scenes": {
     "M1": {
       "positive": "Bên hành động trước",
-      "negative": "Bên xem rồi mới làm",
+      "negative": "Bên quan sát rồi mới làm",
       "daily": {
         "same": "Tốc độ giống nhau nên chẳng ai phải giục ai. Lúc vội thì cùng vội, lúc trì hoãn thì cùng trì hoãn, nên không có ai kéo phanh.",
         "lean": "Một người lúc thì xông lên trước, lúc thì chờ, tùy tình hình. Thường người này sẽ theo tốc độ của người kia.",
@@ -92,9 +92,9 @@
     "contextual": "Không có đáp án đúng"
   },
   "timingBothOut": "Cả hai đang ở giai đoạn bày việc ra bên ngoài. Hợp để cùng bắt đầu điều gì đó, nhưng vì cả hai đều bận nên ngày gặp nhau sẽ ít đi. Hãy định trước ngày gặp trong tuần.",
-  "timingBothIn": "Cả hai đang ở giai đoạn lặng lẽ vun nền. Không bày ra việc gì lớn, thời gian ở bên nhau nhiều hơn nên là lúc tốt để tình cảm sâu thêm.",
-  "timingMixed": "{moving} đang ở giai đoạn bày việc ra bên ngoài, còn {settling} đang ở giai đoạn vun vén bên trong. Một người hẹn hò nhiều lên, một người lại muốn về nhà sớm. Biết rằng {settling} không phải nguội lạnh mà chỉ đang ở giai đoạn như vậy thì sẽ bớt buồn lòng.",
+  "timingBothIn": "Cả hai đang ở giai đoạn lặng lẽ củng cố việc đang làm. Không bày ra việc gì lớn, thời gian ở bên nhau nhiều hơn nên tình cảm dễ sâu thêm.",
+  "timingMixed": "{moving} đang ở giai đoạn bày việc ra bên ngoài, còn {settling} đang ở giai đoạn củng cố việc đang làm. Một người bận gặp gỡ nhiều hơn, một người lại muốn về nhà sớm. Biết rằng {settling} không phải nguội lòng mà chỉ đang ở giai đoạn như vậy thì sẽ bớt buồn.",
   "pair": "{a} và {b}",
   "sharedConflict": "Màu may mắn của người này lại là màu cần tránh của người kia. Hôm hai bạn cùng ra ngoài, hãy chọn theo màu {color}.",
-  "sharedOk": "Dùng màu của cả hai cùng lúc cũng không sao. Vào ngày quan trọng, mỗi người khoác một món màu của mình là được."
+  "sharedOk": "Dùng màu của cả hai cùng lúc cũng không sao. Vào ngày quan trọng, mỗi người mặc hoặc mang theo một món đúng màu của mình là được."
 }

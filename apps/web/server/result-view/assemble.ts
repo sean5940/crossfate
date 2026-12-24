@@ -5,6 +5,7 @@ import type { ResultLayoutMessages } from "@/components/result-layout/messages";
 import { sharedSentenceRuns, type SentenceRun } from "@/components/result-layout/shared-sentences";
 import type { AppLocale, SupportedLocale } from "@/i18n/config";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
+import { localeScreens } from "@/i18n/locale-screens";
 import { publicPath } from "@/i18n/public-path";
 import { isEpicDictionaryLocale } from "@/i18n/result-screen";
 import type { MonetizationSlot } from "../ad-unlock/slot";
@@ -347,10 +348,10 @@ const RESULT_HEADER: Readonly<Record<string, (typeof resultDictionary)["ko"]["re
 
 /**
  * 닉네임이 있으면 로캘 문구의 `{nickname}` 자리에 넣고 없으면(null·빈 문자열) `fallback` 을 그대로 쓴다.
- * 제목 문구는 한국어·영어만 있어 그 밖의 언어는 닉네임이 있어도 `fallback`(그 언어의 결과 제목)을 쓴다.
+ * 제목 문구가 없는 언어는 닉네임이 있어도 `fallback`(그 언어의 결과 제목)을 쓴다.
  */
 export function resultTitle(nickname: string | null, locale: SupportedLocale, fallback: string): string {
-  const header = Object.hasOwn(RESULT_HEADER, locale) ? RESULT_HEADER[locale] : undefined;
+  const header = localeScreens(locale)?.resultHeader ?? (Object.hasOwn(RESULT_HEADER, locale) ? RESULT_HEADER[locale] : undefined);
   if (nickname === null || nickname === "" || header === undefined) return fallback;
   return header.titleWithName.replace("{nickname}", () => nickname);
 }

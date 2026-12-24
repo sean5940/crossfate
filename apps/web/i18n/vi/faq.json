@@ -1,19 +1,19 @@
 [
   {
     "q": "Khác gì so với xem vận bằng một cách?",
-    "a": "Trang Tứ Trụ thì chỉ xem bằng Tứ Trụ, trang cung hoàng đạo thì chỉ xem bằng cung hoàng đạo. Mỗi cách giỏi một thứ riêng, nên chỉ xem một cách thì sẽ bỏ sót. CROSSFATE tính cùng lúc bốn cách Tứ Trụ, chiêm tinh Thái, chiêm tinh phương Tây và Thần số học rồi đặt chồng lên nhau. Cả bốn cùng nói một điều thì đó là khuynh hướng rõ ràng, còn nói khác nhau thì đó là mặt thay đổi tùy hoàn cảnh."
+    "a": "Trang Tứ Trụ thì chỉ xem bằng Tứ Trụ, trang cung hoàng đạo thì chỉ xem bằng cung hoàng đạo. Mỗi cách giỏi một thứ riêng, nên chỉ xem một cách thì sẽ bỏ sót. CROSSFATE tính cùng lúc bốn cách Tứ Trụ, chiêm tinh Thái, chiêm tinh phương Tây và Thần số học rồi đối chiếu với nhau. Cả bốn cùng nói một điều thì đó là khuynh hướng rõ ràng, còn nói khác nhau thì đó là mặt thay đổi tùy hoàn cảnh."
   },
   {
     "q": "Có thật là miễn phí không?",
-    "a": "Phần vận của bạn là miễn phí. Không cần đăng ký, chỉ cần nhập ngày sinh là xem được ngay. Chỉ có hai thứ thu phí: luận giải hợp đôi của hai người và báo cáo chi tiết dòng vận cuộc đời, mỗi thứ ₩1.000."
+    "a": "Có, hiện giờ tất cả đều miễn phí. Không cần đăng ký, chỉ cần nhập ngày sinh là xem được ngay."
   },
   {
     "q": "Không biết giờ sinh thì có xem được không?",
-    "a": "Vẫn xem được. Chỉ có hai thứ phải biết giờ mới ra: trụ giờ trong Tứ Trụ và Cung Mọc trong chiêm tinh phương Tây. Nếu bạn không nhập giờ, chúng tôi bỏ hai phần đó và ghi rõ trên màn hình những gì còn thiếu."
+    "a": "Vẫn xem được. Chỉ có hai thứ phải biết giờ mới ra: trụ giờ trong Tứ Trụ và Cung Mọc trong chiêm tinh phương Tây. Nếu bạn không nhập giờ, chúng tôi bỏ hai phần đó và ghi rõ trên màn hình những gì còn thiếu. Với người sinh vào thứ Tư, chiêm tinh Thái xem riêng ban ngày và ban đêm, nên không biết giờ thì chúng tôi tính là ban ngày."
   },
   {
     "q": "Vì sao lại hỏi giới tính?",
-    "a": "Trong Tứ Trụ, dòng vận đổi theo từng chặng mười năm gọi là Đại Vận. Đại Vận đi theo chiều ngược nhau ở nam và nữ. Nam sinh năm dương và nữ sinh năm âm thì đi thuận, ngược lại thì đi nghịch. Vì vậy không biết giới tính thì không tính được Đại Vận. Nếu không muốn nêu, bạn có thể không chọn. Khi đó chúng tôi xem phần còn lại, bỏ qua Đại Vận."
+    "a": "Vận đổi theo từng chặng mười năm (Đại Vận) đi theo chiều ngược nhau ở nam và nữ. Vì vậy phải biết giới tính mới tính được. Nếu bạn không chọn, chúng tôi chỉ bỏ qua phần đó."
   },
   {
     "q": "Có nhập được ngày sinh âm lịch không?",
@@ -25,6 +25,6 @@
   },
   {
     "q": "Độ chính xác đến đâu?",
-    "a": "Đây là nội dung mang tính giải trí. Chính chúng tôi cũng không thể chứng minh bói toán đúng hay sai. Thay vào đó, trên màn hình chúng tôi ghi rõ mỗi phần luận giải xuất phát từ cách giải truyền thống nào. Ở mỗi kết quả, mở mục “Vì sao ra kết luận này?” là thấy căn cứ."
+    "a": "Đây là nội dung để giải trí. Chính chúng tôi cũng không chứng minh được bói toán đúng hay sai. Trên màn hình có ghi mỗi phần luận giải xuất phát từ cách giải truyền thống nào. Ở mỗi kết quả, mở mục “Vì sao ra kết luận này?” là thấy căn cứ."
   }
 ]

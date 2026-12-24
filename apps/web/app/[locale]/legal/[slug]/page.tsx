@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Fragment, type ReactNode } from "react";
 
 import {
@@ -39,8 +39,9 @@ import { ReactionPrivacyItem } from "@/components/reactions/ReactionPrivacyItem"
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid, patchClass } from "@/components/ui/Patch";
-import { localePath } from "@/i18n/config";
+import { copyLocaleOf, localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
+import { legalPath } from "@/i18n/public-path";
 import { pageContext } from "@/i18n/server";
 import {
   BUSINESS,
@@ -101,7 +102,11 @@ export default async function LegalPage({ params }: Params) {
   const { slug } = await params;
   const country = await visitor();
   const listed = findLegal(locale, slug, country);
-  if (!listed) notFound();
+  // 한국어 밖 언어는 공통 영어 판을 본다. 그 언어의 운영 판이 생기면 `listed` 가 채워져 이 줄을 지나간다.
+  if (!listed) {
+    if (copyLocaleOf(locale) !== locale) redirect(legalPath(locale, slug));
+    notFound();
+  }
   // 처리방침은 반응 기록 개정일이 정해졌으면 바꾸기 전 맨 위 판 글을 이전 판에 더한다(null 이면 그대로)
   const isPrivacy = listed.slug === PRIVACY_SLUG;
   const found = isPrivacy ? withReactionPrivacyRevision(listed, PRIVACY_REACTION_REVISED_AT, koPreviousTitle) : listed;

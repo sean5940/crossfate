@@ -15,7 +15,7 @@ import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { Button } from "@/components/ui/Button";
 import { ScreenFrame } from "@/components/ui/ScreenFrame";
 import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
-import { localePath, type AppLocale } from "@/i18n/config";
+import { appLocaleOf, localePath } from "@/i18n/config";
 import { openLocales } from "@/i18n/locale-route";
 import { pageContext } from "@/i18n/server";
 import { koreanOnlyPath } from "@/lib/date-tools/entries";
@@ -65,7 +65,7 @@ export default async function Home({ params }: Params) {
    */
   await connection();
   const { locale, ui } = await pageContext(params);
-  const appLocale: AppLocale = locale === "en" ? "en" : "ko";
+  const appLocale = appLocaleOf(locale);
   const copy = homeJogakboCopy(appLocale);
   const notice = homeTermsNotice(locale, new Date(), copy.noticeMessage);
   const t = ui.home;

@@ -1,4 +1,4 @@
-import { localePath, type AppLocale } from "@/i18n/config";
+import { localePath, type CopyLocale } from "@/i18n/config";
 import { legalHref } from "@/i18n/legal/editions";
 
 import type { CheckoutStartOutcome } from "../global-launch/checkout-start-outcome";
@@ -11,12 +11,12 @@ export interface PayFlowDeps {
 }
 
 /** 판매 제안이 정해지는 언어는 ko·en 둘뿐이다. 그 밖의 언어는 ko 로 읽는다. */
-export function toAppLocale(locale: string): AppLocale {
+export function toAppLocale(locale: string): CopyLocale {
   return locale === "en" ? "en" : "ko";
 }
 
 /** 약관·환불 링크 주소. en 은 공통 영어 판, 그 밖은 이 에픽 전 주소를 그대로 쓴다. */
-export function saleLegalHref(locale: AppLocale, slug: "terms" | "refund"): string {
+export function saleLegalHref(locale: CopyLocale, slug: "terms" | "refund"): string {
   return locale === "en" ? legalHref("en", slug) : localePath(locale, `/legal/${slug}`);
 }
 

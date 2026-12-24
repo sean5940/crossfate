@@ -43,7 +43,7 @@ describe("유입 판정", () => {
   });
 
   it("언어와 페이지 종류를 경로에서 읽고 모르는 것은 null 이다", () => {
-    expect(["/", "/ko", "/en/type", "/ja/type", "/compare/a"].map(entryLang)).toEqual(["ko", "ko", "en", null, "ko"]);
+    expect(["/", "/ko", "/en/type", "/ja/type", "/compare/a"].map(entryLang)).toEqual(["ko", "ko", "en", "ja", "ko"]);
     const types = {
       "/": "home",
       "/en": "home",
@@ -63,7 +63,7 @@ describe("유입 판정", () => {
   });
 
   it("정하지 못한 칸은 키를 두지 않는다", () => {
-    expect(entryViewParams({ href: `https://${HOST}/ja/privacy`, referrer: "" })).toStrictEqual({ entry: "direct" });
+    expect(entryViewParams({ href: `https://${HOST}/id/privacy`, referrer: "" })).toStrictEqual({ entry: "direct" });
     expect(entryViewParams({ href: `https://${HOST}/en/santong?share=omikuji`, referrer: "" })).toStrictEqual({
       entry: "share",
       lang: "en",

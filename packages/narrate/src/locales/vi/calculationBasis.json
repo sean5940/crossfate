@@ -1,0 +1,24 @@
+{
+  "title": "Cách tính",
+  "intro": "Kết quả này được tính theo những quy tắc sau.",
+  "labels": {
+    "day_boundary": "Thời điểm sang ngày mới",
+    "late_zi_hour": "Sinh từ 23 giờ đến nửa đêm",
+    "longitude": "Kinh độ nơi sinh",
+    "clock_history": "Giờ mùa hè và giờ chuẩn cũ",
+    "lunar": "Âm lịch",
+    "thai_source": "Nguồn của các giá trị Thái"
+  },
+  "texts": {
+    "day_boundary": "Trong Tứ Trụ, ngày mới bắt đầu lúc nửa đêm (0 giờ). Chúng tôi chỉnh giờ sinh theo các quy tắc bên dưới rồi mới xét.",
+    "longitude": "Nếu bạn sinh ở Hàn Quốc, chúng tôi dời giờ sinh 4 phút cho mỗi độ kinh độ. Chúng tôi không dời nếu nơi sinh để trống, nếu bạn sinh ngoài Hàn Quốc hoặc nếu không biết giờ sinh.",
+    "clock_history": "Với những năm Hàn Quốc dùng giờ mùa hè (1948–1951, 1955–1960 và 1987–1988), chúng tôi trừ đi phần giờ đã vặn sớm. Giai đoạn 1954–1961, khi giờ chuẩn là UTC+8:30, cũng được đổi về giờ thực. Nếu không biết giờ sinh thì bỏ qua bước này.",
+    "lunar": "Âm lịch Hàn Quốc được tính theo cùng quy tắc với Viện Thiên văn và Khoa học Vũ trụ Hàn Quốc. Ngày có trăng mới theo giờ Hàn Quốc là mùng một."
+  },
+  "lateZiHour": {
+    "next_day": "Nếu giờ sinh sau khi chỉnh nằm trong khoảng 23 giờ đến nửa đêm, ngày trong Tứ Trụ vẫn là ngày hôm đó, còn giờ sinh được tính là giờ đầu tiên của ngày hôm sau. Nếu bạn sinh ngoài Hàn Quốc, giờ sinh cũng được tính theo ngày hôm đó.",
+    "same_day": "Nếu giờ sinh sau khi chỉnh nằm trong khoảng 23 giờ đến nửa đêm, cả ngày lẫn giờ sinh trong Tứ Trụ đều được tính theo ngày hôm đó."
+  },
+  "thaiSource": "Màu nên tránh của người sinh thứ Ba và thứ Tư lấy theo một bài viết trên trang Wongnai của Thái Lan.",
+  "thaiSourceGap": "Một số hướng may mắn chưa tìm được nguồn nên chúng tôi giữ giá trị cũ."
+}

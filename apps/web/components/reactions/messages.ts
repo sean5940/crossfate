@@ -2,6 +2,7 @@
 import type { Locale as AppLocale } from "@crossfate/narrate";
 
 import dictionary from "@/i18n/result-reaction.json";
+import { localeClientCopy } from "@/i18n/locale-client";
 
 export interface ReactionMessages {
   heading: string;
@@ -18,10 +19,8 @@ export const REACTION_MESSAGES_KO: ReactionMessages = dictionary.ko;
 
 export const REACTION_MESSAGES_EN: ReactionMessages = dictionary.en;
 
-const DICTIONARY: Readonly<Record<string, ReactionMessages>> = dictionary;
-
-/** 사전에 없는 로캘은 한국어 문구를 돌려준다. */
+/** 번역이 없는 언어는 영어 문구를 돌려준다. */
 export function getReactionMessages(locale: AppLocale): ReactionMessages {
-  const messages = Object.hasOwn(DICTIONARY, locale) ? DICTIONARY[locale] : undefined;
-  return messages ?? REACTION_MESSAGES_KO;
+  if (locale === "ko") return REACTION_MESSAGES_KO;
+  return localeClientCopy(locale)?.reaction ?? REACTION_MESSAGES_EN;
 }

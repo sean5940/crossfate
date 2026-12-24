@@ -55,7 +55,7 @@ import { luckDeepEntryLabel, luckDeepEntryPriceLabel } from "@/components/result
 import { KR_BODY, KR_BRAND, KR_CAPTION } from "@/components/newyear/kr-ui";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
-import { localePath, type AppLocale } from "@/i18n/config";
+import { appLocaleOf, copyLocaleOf, localePath } from "@/i18n/config";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
 import { isEpicDictionaryLocale } from "@/i18n/result-screen";
 import { pageContext } from "@/i18n/server";
@@ -220,8 +220,8 @@ export default async function ResultPage({ params, searchParams }: Params) {
   const luckReport = buildLuckReport(readings, locale);
   const purchase = await findUnlockedPurchase("luck-deep", id);
   // 열기 전인지 연 뒤인지는 이 한 곳에서 정한다.
-  // 결제 미확인 갈래의 제목과 안내는 영어와 한국어만 있어 그 밖의 언어는 한국어로 읽는다.
-  const reportLocale: AppLocale = locale === "en" ? "en" : "ko";
+  // 결제 미확인 갈래의 제목과 안내는 영어와 한국어만 있어 그 밖의 언어는 영어로 읽는다.
+  const reportLocale = copyLocaleOf(locale);
   const reportView = await getReportView("luck-deep", id, undefined, reportLocale);
   // 요청마다 접속 나라로 판매 제안을 정한다. 판매 불가(EU·영국)면 안내 카드 대신 판매 안내 문장을 낸다.
   const saleContext = await getSaleContext(reportLocale);
@@ -246,7 +246,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
   // 판정 순서는 무료 열기 → 확정 구매 → 광고 열기 → 광고 모드 제안 → 지금 그대로다(ADR-0069 2.8).
   // 무료 열기면 산 결과와 같은 리포트 자리로 두고 안내 카드·광고·구매 진입을 만들지 않는다.
   const freeOpen = isFreeOpen();
-  const freeReport = freeOpen ? await loadFreeOpenReport("luck-deep", id, now, reportLocale) : null;
+  const freeReport = freeOpen ? await loadFreeOpenReport("luck-deep", id, now, appLocaleOf(locale)) : null;
   // 유료 안내 자리에 무엇을 그릴지는 조립의 판정 하나로 정한다. 산 결과 → 닫힌 언어 판 → 판매 열림 → 판매 불가 순서다.
   const slotInput = freeOpen
     ? { purchased: true, saleOpen: false, salesOffSlot: "notice" as const }
@@ -434,7 +434,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
         {/* 성별 없이 만든 결과에 펼칠 풀이가 없으면 불러오기 오류 대신 성별 고르기만 둔다. 고장이 아니라 아직 없는 풀이다. */}
         {(freeReport.sections.length > 0 || view !== "pick") && (
           <FreeOpenReport
-            locale={reportLocale}
+            locale={appLocaleOf(locale)}
             title={freeReport.title}
             sections={freeReport.sections}
             reloadHref={localePath(locale, `/result/${id}`)}
@@ -498,7 +498,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
     <PageFrame
       locale={locale}
       pathname={`/result/${id}`}
-      title={<ResultServiceNameLine name={getResultServiceName(locale)} uxKey={RESULT_SERVICE_NAME_LINE_UX_KEY} />}
+      title={<ResultServiceNameLine name={isEpicDictionaryLocale(locale) ? getResultServiceName(locale) : ui.meta.brand} uxKey={RESULT_SERVICE_NAME_LINE_UX_KEY} />}
     >
       <ResultPageFrame
         layout={layout}
@@ -506,8 +506,8 @@ export default async function ResultPage({ params, searchParams }: Params) {
         header={<ResultHeader title={model.title} />}
         pageEnd={
           <>
-            {/* 읽기 본문이 끝난 자리다. 글이 ko·en 에만 있어 그 밖 로캘에는 두지 않는다. */}
-            {isEpicDictionaryLocale(locale) && <CalculationBasisNotice locale={locale} />}
+            {/* 읽기 본문이 끝난 자리다. */}
+            <CalculationBasisNotice locale={appLocaleOf(locale)} />
             {matchSlot ? (
               <StartSlot intent="match" heading={startMessages.slotHeading}>
                 {nextActions}
@@ -555,7 +555,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
             rewardCard={rewardCard}
             afterSections={null}
             layout={layout}
-            birthCell={appLocale === null ? null : birthCellView(stored.input, appLocale)}
+            birthCell={isEpicDictionaryLocale(locale) ? birthCellView(stored.input, locale) : null}
           />
         </div>
       </ResultPageFrame>

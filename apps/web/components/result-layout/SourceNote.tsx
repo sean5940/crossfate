@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 
-import type { AppLocale } from "@/i18n/config";
+import type { CopyLocale } from "@/i18n/config";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
 import type { SourceNoteModel } from "@/server/result-view/source-notes";
 
@@ -8,7 +8,7 @@ import { AUDIT_SYSTEM_ATTR, sourceNoteUxKey } from "./ux-key";
 
 export interface SourceNoteProps {
   note: SourceNoteModel;
-  locale: AppLocale;
+  locale: CopyLocale;
 }
 
 /**

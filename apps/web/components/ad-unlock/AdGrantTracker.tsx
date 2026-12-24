@@ -9,13 +9,13 @@
 
 import { useEffect } from "react";
 
-import type { AppLocale } from "@/i18n/config";
+import type { CopyLocale } from "@/i18n/config";
 import { trackEvent } from "@/lib/analytics/client";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
 import { takeFreshGrant } from "./unlock-client";
 
-export function AdGrantTracker(props: { product: PremiumProduct; subjectId: string; locale: AppLocale; storage?: Storage }): null {
+export function AdGrantTracker(props: { product: PremiumProduct; subjectId: string; locale: CopyLocale; storage?: Storage }): null {
   const { product, subjectId, locale, storage } = props;
 
   useEffect(() => {

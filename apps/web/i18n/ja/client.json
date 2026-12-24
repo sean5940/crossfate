@@ -1,0 +1,27 @@
+{
+  "consent": {
+    "regionLabel": "分析用Cookieの同意",
+    "text": "どの機能がよく使われているかを数えるために、Google AnalyticsのCookieを使います。許可したときだけオンになります。",
+    "privacyLink": "プライバシーポリシーでくわしく見る",
+    "accept": "分析用Cookieを許可",
+    "reject": "許可しない",
+    "cookieSettings": "Cookieの設定"
+  },
+  "inviteLoading": "招待を読み込んでいます",
+  "resultLayout": {
+    "fortuneSummaryTitle": "今年の運勢",
+    "personalityTitle": "あなたの性格",
+    "loading": "結果を読み込んでいます",
+    "birthTimeNotice": "生まれた時刻が入っていないので、時刻が必要な読み解きは除いています。"
+  },
+  "reaction": {
+    "heading": "この特徴は自分に合っていますか?",
+    "yes": "合ってる",
+    "no": "違うかも",
+    "saved": "保存しました",
+    "clearHint": "同じ答えをもう一度押すと、保存した答えを消します",
+    "processing": "保存しています…",
+    "errorServer": "保存できませんでした。もう一度押してください。",
+    "errorOffline": "インターネットにつながっていないため、保存できませんでした。接続を確認して、もう一度押してください。"
+  }
+}

@@ -9,7 +9,7 @@ import type { JSX } from "react";
 
 import { KR_BODY, KR_BRAND, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
 import { patchClass } from "@/components/ui/Patch";
-import type { AppLocale } from "@/i18n/config";
+import type { CopyLocale } from "@/i18n/config";
 import type { MonetizationSlot } from "@/server/ad-unlock/slot";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
@@ -21,7 +21,7 @@ export interface RewardCardProps {
   slot: Exclude<MonetizationSlot, { kind: "unchanged" }>;
   product: PremiumProduct;
   subjectId: string;
-  locale: AppLocale;
+  locale: CopyLocale;
   productName: string;
   intro: string;
   includes: readonly string[];

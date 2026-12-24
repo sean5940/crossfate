@@ -5,9 +5,15 @@ import type { AppLocale } from "@/i18n/config";
 import { publicPath } from "@/i18n/public-path";
 import type { HomeCardId } from "./messages";
 
+const ALL_CARDS: readonly HomeCardId[] = ["personal", "group", "match"];
+
 export const HOME_CARDS: Readonly<Record<AppLocale, readonly HomeCardId[]>> = {
-  ko: ["personal", "group", "match"],
-  en: ["personal", "group", "match"],
+  ko: ALL_CARDS,
+  en: ALL_CARDS,
+  ja: ALL_CARDS,
+  "zh-hant": ALL_CARDS,
+  th: ALL_CARDS,
+  vi: ALL_CARDS,
 };
 
 export function homeCardHref(card: HomeCardId, locale: AppLocale): string {

@@ -13,3 +13,12 @@ export function koreanOnlyPage(pathname: string): boolean {
   if (segments.length === 1 && segments[0] === "type") return true;
   return KOREAN_ONLY_SECTIONS.has(segments[0] ?? "") || koreanOnlyPath(pathname);
 }
+
+/** 한국어와 영어에만 있는 첫 마디다. 신년 운세와 해설 글, 약관은 다른 언어 번역이 없다. 결제 화면(`…/checkout`)도 두 언어뿐이다. */
+const KOREAN_ENGLISH_SECTIONS: ReadonlySet<string> = new Set(["guides", "legal", "newyear"]);
+
+/** 언어 접두어를 뗀 경로를 받는다. 참이면 일본어·번체·태국어·베트남어 방문자에게 영어 화면을 보인다. */
+export function koreanEnglishPage(pathname: string): boolean {
+  const segments = pathname.split("/").filter(Boolean);
+  return KOREAN_ENGLISH_SECTIONS.has(segments[0] ?? "") || segments.at(-1) === "checkout";
+}

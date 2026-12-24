@@ -22,7 +22,7 @@ import { LuckDeepEntry } from "@/components/result-layout/LuckDeepEntry";
 import type { LuckDeepCheckoutAnchor, LuckDeepSaleSpot } from "@/components/result-layout/luck-deep-checkout-href";
 import { luckDeepCheckoutTarget } from "@/components/result-layout/luck-deep-checkout-target";
 import { getTimingMessages } from "@/components/result-layout/timing-messages";
-import { localePath, type AppLocale, type SupportedLocale } from "@/i18n/config";
+import { localePath, type CopyLocale, type SupportedLocale } from "@/i18n/config";
 import { resolveSaleOffer } from "@/server/global-launch/sale-offer";
 import { amountOfPriceCell, priceInEntryLabel } from "@/test-support/entry-price-text";
 import type { PaidEntryCheckoutObservation } from "@/test-support/paid-entry-flow";
@@ -75,7 +75,7 @@ function propsOf<P>(element: AnyElement): P {
   return element.props as unknown as P;
 }
 
-function anchorOf(href: string | null, locale: AppLocale, resultId: string): LuckDeepCheckoutAnchor | null {
+function anchorOf(href: string | null, locale: CopyLocale, resultId: string): LuckDeepCheckoutAnchor | null {
   // 결제 구획이 결제 화면으로 옮겨 갔으므로 결제 화면 주소가 곧 결제 구획으로 가는 자리다.
   if (href === luckDeepCheckoutTarget(locale, resultId).href) return "checkout_section";
   if (href === "#gender-pick") return "gender_select";
@@ -120,7 +120,7 @@ async function readSalePriceLabel(input: { locale: "ko" | "en"; resultId: string
  * 같은 시험 프로세스에서 서버 렌더러가 먼저 그린 문맥을 브라우저 렌더러가 다시 그리면 React 개발 빌드가 경고를 낸다.
  * 운영에서는 한 프로세스에 두 렌더러가 없어 시험 환경에서만 나는 경고라 이 경고 하나만 걸러 `console.error` 오류 수에 넣지 않는다.
  */
-async function mountCheckoutSectionOnce(locale: AppLocale, resultId: string): Promise<void> {
+async function mountCheckoutSectionOnce(locale: CopyLocale, resultId: string): Promise<void> {
   // 결제 화면 모듈은 판매 화면 시험 진입점(sale-screens)의 접속 문맥 대체가 걸린 뒤에 불러야 그 문맥을 읽는다(`assertCheckoutReadsInputSale`).
   const { checkoutPageContent } = await import("@/components/checkout/checkout-page");
   const content = await checkoutPageContent({ product: "luck-deep", id: resultId, locale, now: new Date() });

@@ -41,7 +41,8 @@ describe("LOCALE_ROUTE_TABLE", () => {
     for (const path of ["/", "/birth", "/newyear", "/type/abc", "/result/abc", "/match/abc", "/legal/refund"]) {
       expect(hasLocaleRoute("en", path), path).toBe(true);
     }
-    expect(hasLocaleRoute("ja", "/birth")).toBe(false);
+    expect(hasLocaleRoute("ja", "/birth")).toBe(true);
+    expect(hasLocaleRoute("ja", "/newyear")).toBe(false);
     expect(hasLocaleRoute("ko", "/birthday")).toBe(false);
   });
 });
@@ -67,7 +68,7 @@ describe("languageAlternateHref", () => {
   it("그 언어에 없는 화면은 첫 화면으로 보낸다", () => {
     expect(languageAlternateHref("/santong", "ko", "en")).toBe("/en");
     expect(languageAlternateHref("/group/abc", "ko", "en")).toBe("/en");
-    expect(languageAlternateHref("/birth", "ko", "ja")).toBe("/ja");
+    expect(languageAlternateHref("/newyear", "ko", "ja")).toBe("/ja");
     // 유형 이름은 언어마다 달라 같은 경로를 짐작하면 404 로 간다.
     expect(languageAlternateHref("/type/nope", "ko", "en")).toBe("/en");
   });

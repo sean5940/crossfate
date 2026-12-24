@@ -2,16 +2,16 @@
  * 메인 카드에서 넘어온 시작 의도(start 인자). 서버·클라이언트 공용이다.
  * 주소 문자열을 URL 로 정규화하지 않고 쿼리 조각만 다룬다(상대·절대 주소 모두 형태를 지킨다).
  */
-import type { AppLocale } from "@/i18n/config";
+import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { publicPath } from "@/i18n/public-path";
 
 export type StartIntent = "group" | "match";
 
 export const START_INTENT_PARAM = "start";
 
-/** ko 나 en 이면 그 값이고 아니면 null. 페이지와 처리기가 쥔 로캘은 아홉 개 전체라 좁히는 데 쓴다. */
+/** 화면이 있는 여섯 언어면 그 값이고 아니면 null. 페이지와 처리기가 쥔 로캘은 아홉 개 전체라 좁히는 데 쓴다. */
 export function asAppLocale(locale: string): AppLocale | null {
-  return locale === "ko" || locale === "en" ? locale : null;
+  return isAppLocale(locale) ? locale : null;
 }
 
 export function parseStartIntent(raw: unknown, locale: AppLocale): StartIntent | null {

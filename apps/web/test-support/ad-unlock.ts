@@ -11,7 +11,7 @@ import { createElement, type JSX } from "react";
 import { vi } from "vitest";
 
 import { GPT_SCRIPT_SRC, type RewardedAdDriver, type RewardedAdOutcome } from "@/components/ad-unlock/rewarded-ad";
-import type { AppLocale } from "@/i18n/config";
+import type { CopyLocale } from "@/i18n/config";
 import { AD_CONSENT_COOKIE } from "@/lib/analytics/ad-consent";
 import { resetAdConsentForTest } from "@/lib/analytics/ad-consent-client";
 import { AD_REWARDED_UNIT_PATH_ENV, MONETIZATION_MODE_ENV, monetizationConfig } from "@/server/ad-unlock/mode";
@@ -152,7 +152,7 @@ export interface AdUnlockScreenInput {
   screen: "result" | "match" | "detail";
   product: PremiumProduct;
   subjectId: string;
-  locale: AppLocale;
+  locale: CopyLocale;
   country?: string | null;
   salesOpen?: boolean;
   mode: "pay" | "ad" | "unset";
@@ -219,7 +219,7 @@ export async function adUnlockScreenElement(input: AdUnlockScreenInput): Promise
 async function detailElement(
   input: AdUnlockScreenInput,
   now: Date,
-  saleContextOfInput: (input: { locale: AppLocale; country: string | null; salesOpen?: boolean }) => SaleContext,
+  saleContextOfInput: (input: { locale: CopyLocale; country: string | null; salesOpen?: boolean }) => SaleContext,
 ): Promise<JSX.Element> {
   const source = await import("@/server/global-launch/access-country-source");
   const { checkoutPageContent } = await import("@/components/checkout/checkout-page");

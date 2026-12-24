@@ -3,10 +3,11 @@
  * 브라우저 전역을 읽지 않는다. 주소와 참조 주소는 부르는 쪽(`EntryViewBeacon`)이 넘긴다.
  */
 import { shareMarkerOf } from "@/lib/share/share-marker";
+import { isAppLocale, type AppLocale } from "@/i18n/config";
 import type { AnalyticsConsent } from "./consent";
 
 export type EntrySource = "share" | "search" | "direct" | "other";
-export type EntryLang = "ko" | "en";
+export type EntryLang = AppLocale;
 export type EntryPageType = "home" | "guide" | "system" | "compare" | "type" | "omikuji" | "result";
 
 /** 검색 엔진으로 보는 정확한 호스트(소문자) 목록이다. google 은 국가 도메인이 많아 `GOOGLE_HOST` 로 따로 본다. */
@@ -83,11 +84,11 @@ function splitPath(pathname: string): { locale: string | null; head: string | nu
   return { locale: null, head: first };
 }
 
-/** 로캘 접두가 없으면 기본 언어인 ko 다. ko·en 밖의 로캘은 null 이다. */
+/** 로캘 접두가 없으면 기본 언어인 ko 다. 화면이 없는 로캘은 null 이다. */
 export function entryLang(pathname: string): EntryLang | null {
   const { locale } = splitPath(pathname);
   if (locale === null || locale === "ko") return "ko";
-  return locale === "en" ? "en" : null;
+  return isAppLocale(locale) ? locale : null;
 }
 
 const PAGE_TYPE_BY_HEAD: ReadonlyMap<string, EntryPageType> = new Map([

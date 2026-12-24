@@ -7,7 +7,7 @@
  * `GA4_DATA_RETENTION_MONTHS` 에서 채운다. 그래서 문구와 GA4 속성 설정값이 따로 바뀌지 않는다.
  */
 import { CookieSettingsButton } from "@/components/analytics/CookieSettingsButton";
-import type { AppLocale } from "@/i18n/config";
+import type { CopyLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import privacyGa4Dictionary from "@/i18n/privacy-ga4.json";
 import { GA4_DATA_RETENTION_MONTHS, PRIVACY_GA4_EFFECTIVE_DATE } from "@/lib/analytics/settings";
@@ -15,7 +15,7 @@ import { GA4_DATA_RETENTION_MONTHS, PRIVACY_GA4_EFFECTIVE_DATE } from "@/lib/ana
 const KEY_PREFIX = "ux.epic_20261102.06.";
 
 export interface PrivacyGa4SectionProps {
-  locale: AppLocale;
+  locale: CopyLocale;
   sectionNumber?: string;
 }
 
@@ -109,12 +109,12 @@ export interface PrivacyGa4Messages {
   cookieSettingsLink: string;
 }
 
-const PRIVACY_GA4_MESSAGES: Record<AppLocale, PrivacyGa4Messages> = {
+const PRIVACY_GA4_MESSAGES: Record<CopyLocale, PrivacyGa4Messages> = {
   ko: privacyGa4Dictionary.ko.privacyGa4,
   en: privacyGa4Dictionary.en.privacyGa4,
 };
 
-export function getPrivacyGa4Messages(locale: AppLocale): PrivacyGa4Messages {
+export function getPrivacyGa4Messages(locale: CopyLocale): PrivacyGa4Messages {
   return PRIVACY_GA4_MESSAGES[locale];
 }
 
@@ -138,7 +138,7 @@ const EN_MONTHS = [
  * `YYYY-MM-DD` 를 로케일 틀에 채운다. 틀의 자리는 `<YYYY>`·`<M>`·`<D>`·`<Month>` 다.
  * 꼴이 맞지 않거나 달력에 없는 날은 빈 문자열을 낸다. 잘못된 시행일이 그럴듯한 날짜로 보이지 않게 하려는 것이다.
  */
-export function formatEffectiveDate(isoDate: string, locale: AppLocale, template: string): string {
+export function formatEffectiveDate(isoDate: string, locale: CopyLocale, template: string): string {
   void locale;
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
   if (!match) return "";
@@ -157,6 +157,6 @@ export function formatEffectiveDate(isoDate: string, locale: AppLocale, template
     .replaceAll("<D>", String(dayNumber));
 }
 
-export function formatRetention(locale: AppLocale, months: number = GA4_DATA_RETENTION_MONTHS): string {
+export function formatRetention(locale: CopyLocale, months: number = GA4_DATA_RETENTION_MONTHS): string {
   return fmt(getPrivacyGa4Messages(locale).retentionTemplate, { months: String(months) });
 }

@@ -17,14 +17,13 @@ import {
   pack,
   reconcileTimingBand,
   thisYearLine,
-  timingSentence,
   type Locale as AppLocale,
 } from "@crossfate/narrate";
 
 import { getMessages } from "../../i18n/messages";
 import { typeArtSrcForArt } from "../../lib/design/type-art-path";
 import type { BirthFixtureInput } from "../results/selection-snapshot";
-import { narrateLocaleOf } from "../results/timing-reading";
+import { timingTextOf } from "../results/timing-reading";
 import type {
   ReadingCustomSection,
   ReadingSection,
@@ -231,7 +230,7 @@ export function buildReadingBundle(
     ],
     timing: {
       band,
-      text: timingSentence(shownBand, narrateLocaleOf(locale)),
+      text: timingTextOf(shownBand, locale),
       source: { system: TIMING_ITEM_SYSTEM, verdict: shownBand, slot: 0 },
     },
     typeKey: axes.typeKey,

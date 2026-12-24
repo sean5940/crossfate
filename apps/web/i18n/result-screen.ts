@@ -43,10 +43,10 @@ export function isEpicDictionaryLocale(locale: string): locale is EpicDictionary
   return locale === "ko" || locale === "en";
 }
 
-/** 지원 로캘 밖 값(켜지 않은 경로는 404 라 여기까지 오지 않는다)은 한국어 문구를 돌려준다. */
+/** 지원 로캘 밖 값(켜지 않은 경로는 404 라 여기까지 오지 않는다)은 영어 문구를 돌려준다. */
 export function getResultScreenMessages(locale: string): ResultScreenMessages {
   if (isEpicDictionaryLocale(locale)) return resultDictionary[locale];
   return Object.hasOwn(LOCALE_RESULT_SCREEN, locale)
     ? LOCALE_RESULT_SCREEN[locale as keyof typeof LOCALE_RESULT_SCREEN]
-    : resultDictionary.ko;
+    : resultDictionary.en;
 }

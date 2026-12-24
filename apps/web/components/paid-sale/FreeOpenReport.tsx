@@ -16,6 +16,7 @@ import { ROW_CLASS, ROW_TITLE_CLASS } from "@/components/fortune-calendar/area-s
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_LABEL, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
 import { patchClass } from "@/components/ui/Patch";
 import type { AppLocale } from "@/i18n/config";
+import { localeScreens } from "@/i18n/locale-screens";
 import { omikujiPath } from "@/server/omikuji/paths";
 
 export interface FreeOpenSection {
@@ -48,7 +49,9 @@ export const FREE_OPEN_REPORT_COPY_EN: FreeOpenReportCopy = {
 };
 
 export function freeOpenReportCopy(locale: AppLocale): FreeOpenReportCopy {
-  return locale === "ko" ? FREE_OPEN_REPORT_COPY_KO : FREE_OPEN_REPORT_COPY_EN;
+  if (locale === "ko") return FREE_OPEN_REPORT_COPY_KO;
+  // 뽑기 링크는 한국어 화면에만 그려 번역 파일에 두지 않는다.
+  return { ...FREE_OPEN_REPORT_COPY_EN, ...localeScreens(locale)?.freeOpen };
 }
 
 export interface FreeOpenReportProps {

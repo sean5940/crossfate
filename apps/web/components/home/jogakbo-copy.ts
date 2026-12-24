@@ -3,13 +3,21 @@ import { featureExpressions } from "@/content/expressions";
 import type { AppLocale } from "@/i18n/config";
 import en from "@/i18n/en/home-jogakbo.json";
 import ko from "@/i18n/ko/home-jogakbo.json";
+import { LOCALE_SCREENS } from "@/i18n/locale-screens";
 import { DATE_TOOL_ENTRIES, type DateTool } from "@/lib/date-tools/entries";
 import type { FeatureEntry, FeatureEntryKey } from "@/lib/home/feature-entries";
 import { screenMessages } from "@/lib/i18n/stretch";
 
 type HomeJogakboCopy = (typeof ko)["homeJogakbo"];
 
-const COPY: Readonly<Record<AppLocale, HomeJogakboCopy>> = screenMessages({ ko: ko.homeJogakbo, en: en.homeJogakbo });
+const COPY: Readonly<Record<AppLocale, HomeJogakboCopy>> = screenMessages({
+  ko: ko.homeJogakbo,
+  en: en.homeJogakbo,
+  ja: LOCALE_SCREENS.ja.homeJogakbo,
+  "zh-hant": LOCALE_SCREENS["zh-hant"].homeJogakbo,
+  th: LOCALE_SCREENS.th.homeJogakbo,
+  vi: LOCALE_SCREENS.vi.homeJogakbo,
+});
 
 export function homeJogakboCopy(locale: AppLocale): HomeJogakboCopy {
   return COPY[locale];
@@ -37,7 +45,8 @@ export const HOME_FEATURE_COPY_KO: Readonly<Partial<Record<FeatureEntryKey, Feat
 /** 입구 하나의 이름과 설명이다. 영어는 표현 자료의 이름을 잇고 첫 기능의 소개를 쓴다. 글이 없으면 null 이다. */
 export function homeFeatureCopy(locale: AppLocale, entry: FeatureEntry): FeatureCopy | null {
   if (locale === "ko") return screenMessages(HOME_FEATURE_COPY_KO[entry.key] ?? null);
-  const expressions = featureExpressions(locale);
+  // 일본어·번체·태국어·베트남어에는 아직 기능 화면이 없어 여기까지 오지 않는다. 자료는 일본어만 먼저 있다.
+  const expressions = featureExpressions(locale === "ja" ? "ja" : "en");
   const first = entry.covers[0];
   if (first === undefined) return null;
   return screenMessages({

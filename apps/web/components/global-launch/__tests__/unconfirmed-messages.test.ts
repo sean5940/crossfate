@@ -22,7 +22,7 @@ describe("결제 미확인 안내 문구", () => {
   it.each([
     { locale: "en", language: "영어", expected: UNCONFIRMED_MESSAGES_EN },
     { locale: "ko", language: "한국어", expected: UNCONFIRMED_MESSAGES_KO },
-    { locale: "ja", language: "한국어", expected: UNCONFIRMED_MESSAGES_KO },
+    { locale: "ja", language: "영어", expected: UNCONFIRMED_MESSAGES_EN },
   ] as { locale: AppLocale; language: string; expected: typeof UNCONFIRMED_MESSAGES_EN }[])(
     "$locale 화면의 안내 문구는 $language 문구다",
     ({ locale, expected }) => {

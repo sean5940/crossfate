@@ -40,8 +40,7 @@ export default async function BirthPage({ params, searchParams }: PageProps) {
   const app = asAppLocale(locale);
   const intent = app === null ? null : parseStartIntent(query?.[START_INTENT_PARAM], app);
   const matchLink = birthMatchLinkHref(localePath(locale, "/birth"), app, intent);
-  // 문구 사전에 없는 로캘은 한국어 요약을 쓴다.
-  const privacy = getFormPrivacyMessages(app ?? "ko");
+  const privacy = getFormPrivacyMessages(app ?? "en");
   // 기준 나이는 요청마다 읽는다. 위 `visitorCountry` 가 요청 헤더를 읽어 이 페이지는 요청 때 그린다.
   const minAge = minAgeFor(locale, getAgeGateConfig());
 
@@ -81,7 +80,7 @@ export default async function BirthPage({ params, searchParams }: PageProps) {
                     screen="02"
                     text={privacy.summary}
                     linkLabel={privacy.policyLink}
-                    href={app === null ? localePath(locale, "/legal/privacy") : privacyPolicyHref(app)}
+                    href={privacyPolicyHref(app ?? "en")}
                   />
                 }
                 notice={<PrivacyNotice screen="02" text={t.privacyNote} />}

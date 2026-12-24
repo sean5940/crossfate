@@ -6,7 +6,7 @@ import { LocaleSignalBeacon } from "@/components/analytics/LocaleSignalBeacon";
 import { krSans, krSerif } from "@/components/newyear/fonts";
 import { SiteFooter } from "@/components/SiteFooter";
 import { I18nProvider } from "@/i18n/client";
-import { LOCALE_SETTINGS, assertGlobalLaunchConfig, enabledLocales, type AppLocale } from "@/i18n/config";
+import { LOCALE_SETTINGS, assertGlobalLaunchConfig, enabledLocales, appLocaleOf } from "@/i18n/config";
 import { openLocales } from "@/i18n/locale-route";
 import { pickClientMessages } from "@/i18n/messages";
 import { pageContext } from "@/i18n/server";
@@ -62,8 +62,6 @@ export default async function RootLayout({
   // 꺼진 언어나 없는 언어 접두어는 pageContext 가 404 로 보낸다.
   const { locale, ui } = await pageContext(params);
   const initialConsent = await readConsentFromRequest();
-  // 동의 문구는 영어 판만 영어이고 나머지 언어는 한국어 문구를 쓴다
-  const consentLocale: AppLocale = locale === "en" ? "en" : "ko";
   const setting = LOCALE_SETTINGS[locale];
 
   return (
@@ -76,7 +74,7 @@ export default async function RootLayout({
           initialConsent={initialConsent}
           measurementId={measurementIdFromEnv()}
           siteOrigin={siteUrl}
-          locale={consentLocale}
+          locale={appLocaleOf(locale)}
         >
         <I18nProvider locale={locale} messages={pickClientMessages(ui)}>
           {children}

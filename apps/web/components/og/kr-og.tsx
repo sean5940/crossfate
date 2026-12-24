@@ -35,7 +35,8 @@ export function OgSheet({ locale, children }: { locale: SupportedLocale; childre
         background: KR_COLORS["kr-seam-day"],
         color: KR_COLORS["kr-ottchil"],
         fontWeight: 700,
-        wordBreak: "keep-all",
+        // 띄어쓰기가 없는 언어는 keep-all 이면 줄이 끊기지 않아 칸을 넘친다.
+        wordBreak: locale === "ko" || locale === "en" ? "keep-all" : "normal",
       }}
     >
       {children}
