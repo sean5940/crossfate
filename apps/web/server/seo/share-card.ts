@@ -10,6 +10,7 @@ import type { Branch, SajuElement, Stem, StemId } from "@/content/date-tools/cod
 import type { SupportedLocale } from "@/i18n/config";
 import type { KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { getMessages } from "@/i18n/messages";
+import type { PhraseId } from "@/content/ipchun/phrases";
 import type { DishKind } from "@/lib/jesa/boards";
 import type { CardSlug } from "@/lib/sinsal/cards";
 import type { DdiSlug } from "@/server/newyear/constants";
@@ -34,6 +35,8 @@ export type ShareArt =
   | { kind: "table"; rows: readonly (readonly DishKind[])[] }
   /** 한가운데 구멍에 보름달이 찬 방패연이다. */
   | { kind: "kite" }
+  /** 대문에 붙인 입춘첩 두 폭이다. 글귀가 바뀌면 그림도 다시 그린다. */
+  | { kind: "ipchun"; phrase: PhraseId }
   /** 지방 종이 두 장이다. 누구의 지방도 아니게 본관 자리를 비우고 끝의 「신위」 만 쓴다. */
   | { kind: "jibang" }
   /** `public/types` 의 그림 이름이다. 하나면 크게, 넷이면 두 줄로 놓는다. */

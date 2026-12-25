@@ -15,6 +15,8 @@ import sharp from "sharp";
 
 import { WOOD } from "../../components/jesa/dish-parts.tsx";
 import { MoonKite } from "../../components/daeboreum/MoonKite.tsx";
+import { Door } from "../../components/ipchun/Door.tsx";
+import { DOOR_GAP, pairWidth, STRIP, StripPair } from "../../components/ipchun/Strips.tsx";
 import { Dish, DISH_HEIGHT, dishWidth } from "../../components/jesa/Dish.tsx";
 import { FIGURE_TOKENS, stemFigureShapes } from "../../components/date-tools/stem-figures.tsx";
 import { BRANCH_ELEMENT, BRANCH_GLYPHS, BRANCHES, STEM_ELEMENT, STEM_GLYPHS, STEMS } from "../../content/date-tools/codes.ts";
@@ -23,6 +25,8 @@ import type { SajuElement } from "../../content/date-tools/codes.ts";
 import { koreanNameCopy, koreanNameTexts } from "../../content/korean-name/index.ts";
 import jibangGlyphs from "../../content/jesa/jibang-glyphs.json" with { type: "json" };
 import glyphs from "../../content/korean-name/glyphs.json" with { type: "json" };
+import { PHRASES } from "../../content/ipchun/phrases.ts";
+import { IPCHUN_GLYPHS } from "../../lib/ipchun/sheets.ts";
 import { KR_TOKENS } from "../../lib/design/kr-tokens.ts";
 import { koreanNameHref } from "../../lib/korean-name/address.ts";
 import { CARD, drawCard } from "../../lib/korean-name/card/index.ts";
@@ -487,6 +491,18 @@ function kiteArt(): Box {
   return { type: "img", props: { src: `data:image/png;base64,${Buffer.from(png).toString("base64")}`, width: ART_WIDTH, height: ART_HEIGHT } };
 }
 
+/** 닫힌 대문에 붙인 입춘첩이다. 화면과 같은 그림을 쓴다. */
+function ipchunArt({ phrase }: Extract<ShareArt, { kind: "ipchun" }>): Box {
+  const height = 436;
+  const scale = height / STRIP.height;
+  const tones = { wood: COLOR["kr-chija"], seam: COLOR["kr-seam-day"], batten: COLOR["kr-chija-mid"], ring: COLOR["kr-ink-muted"] };
+  const door = renderToStaticMarkup(createElement(Door, { tones })).replace("<svg ", `<svg width="${ART_WIDTH}" height="${ART_HEIGHT}" `);
+  const strips = renderToStaticMarkup(createElement(StripPair, { phrase: PHRASES[phrase], gap: DOOR_GAP, glyphs: IPCHUN_GLYPHS, ink: COLOR["kr-ottchil"], paper: COLOR["kr-saemosi"] }));
+  const source = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ART_WIDTH} ${ART_HEIGHT}">${door}<g transform="translate(${(ART_WIDTH - pairWidth(DOOR_GAP) * scale) / 2} ${(ART_HEIGHT - height) / 2}) scale(${scale})">${strips}</g></svg>`;
+  const png = new Resvg(source, { fitTo: { mode: "width", value: ART_WIDTH } }).render().asPng();
+  return { type: "img", props: { src: `data:image/png;base64,${Buffer.from(png).toString("base64")}`, width: ART_WIDTH, height: ART_HEIGHT } };
+}
+
 /** 나란히 놓은 지방 두 장이다. 가운데 회색 띠는 화면에서 본관과 성이 비었을 때와 같은 띠다. */
 function jibangArt(): Box {
   const paper = (x: number, chars: string) => {
@@ -544,6 +560,8 @@ export async function drawArt(art: ShareArt, fontFile: string, family: string): 
       return tableArt(art);
     case "kite":
       return kiteArt();
+    case "ipchun":
+      return ipchunArt(art);
     case "jibang":
       return jibangArt();
     case "name":

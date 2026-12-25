@@ -65,6 +65,7 @@ const HEAD_FILES: Readonly<Record<PublicPageKind, string>> = {
   jesa_jibang: "server/seo/jesa-head.ts",
   jesa_49jae: "server/seo/jesa-head.ts",
   jeolgi: "server/seo/jeolgi-head.ts",
+  ipchun: "server/seo/ipchun-head.ts",
   ganji: "server/seo/ganji-head.ts",
   method: "server/seo/method-head.ts",
   guide_index: "app/[locale]/guides/page.tsx",
