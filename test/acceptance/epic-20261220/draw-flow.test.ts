@@ -17,7 +17,9 @@ import {
   GA_HOSTS,
   KEYS,
   OPEN_AT_MS,
+  SCENE_WAIT_MS,
   SENSOR_VALUES,
+  SLOW_HOLD_MS,
   allGtagCalls,
   allMarks,
   answerConsent,
@@ -40,6 +42,7 @@ import {
   visit,
   type Tab,
 } from "./support/kit";
+import { pageMs } from "./support/slow-clock";
 import { startMeasuredWeb, type MeasuredWeb } from "./support/web";
 
 vi.setConfig({ testTimeout: 600_000, hookTimeout: 2_400_000 });
@@ -71,24 +74,25 @@ async function safely<T>(run: () => Promise<T>): Promise<T | null> {
 /** 뽑기 이벤트 매개변수에 허용된 키다(EVT-epic-20261220-01·02). */
 const DRAW_EVENT_KEYS = new Set(["grade", "draw_index", "input", "visit", "render"]);
 
+/** 시계를 늦춘 탭에서 뽑는다. */
 async function drawFromPage(tab: Tab, input: "shake" | "alt"): Promise<boolean> {
-  const started = input === "shake" ? await startShake(tab.page) : await holdDraw(tab.page);
+  const started = input === "shake" ? await startShake(tab.page) : await holdDraw(tab.page, SLOW_HOLD_MS);
   if (!started) return false;
-  return reachedResult(tab.page, 40_000);
+  return reachedResult(tab.page, 60_000);
 }
 
 async function runFirstDraw(input: "shake" | "alt"): Promise<void> {
-  const tab = await openTab(browser, web.baseUrl, { width: input === "shake" ? 375 : 1280, shake: input === "shake" });
+  const tab = await openTab(browser, web.baseUrl, { width: input === "shake" ? 375 : 1280, shake: input === "shake", slowClock: true });
   try {
     await visit(tab.page, `${web.baseUrl}/ko/santong`);
     await answerConsent(tab.page, "accept");
 
     // 머리 단언: 상자 장면 Key 가 보인다.
-    expect(await visible(tab.page.locator(sel(KEYS.boxScene)), 15_000)).toBe(true);
+    expect(await visible(tab.page.locator(sel(KEYS.boxScene)), SCENE_WAIT_MS)).toBe(true);
 
     const reached = await drawFromPage(tab, input);
     expect(reached).toBe(true);
-    await sleep(OPEN_AT_MS + 3000);
+    await sleep(pageMs(OPEN_AT_MS + 1000));
 
     const draws = tab.draws.filter((draw) => draw.status === 200);
     expect(draws).toHaveLength(1);

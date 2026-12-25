@@ -14,6 +14,8 @@ import { join } from "node:path";
 
 import type { Browser, BrowserContext, Locator, Page } from "playwright";
 
+import { SLOW_CLOCK_SCRIPT, pageMs } from "./slow-clock";
+
 // ───────────────────────── 빌드 산출물 ─────────────────────────
 
 /** `dir` 아래 `ext` 로 끝나는 파일을 모두 모은다. 폴더가 없으면 빈 목록이다. */
@@ -209,6 +211,10 @@ export const RUNNING_WINDOW_MS = 2000;
 export const OPEN_AT_MS = 1500;
 export const EXIT_AT_MS = 900;
 export const SYNC_TOLERANCE_MS = 45;
+/** 시계를 늦춘 화면에서 상자 장면이 보이기를 기다리는 시간(ms)이다. 제품이 물러설지 정하는 한도보다 길다. */
+export const SCENE_WAIT_MS = pageMs(LOAD_TIMEOUT_MS + 4000);
+/** 시계를 늦춘 화면에서 게이지가 다 차도록 꾹 누르는 시간(ms)이다. 화면 시계로 3초다. */
+export const SLOW_HOLD_MS = pageMs(3000);
 
 /** 오락 목적 안내 문구다(모든 페이지 하단). */
 export const DISCLAIMER_TEXT = "재미로 보는 운세예요";
@@ -372,6 +378,8 @@ export interface TabOptions {
   shake?: boolean;
   noWebgl?: boolean;
   slowFrames?: boolean;
+  /** 상자 장면이 떠야 하는 시험이 켠다. 까닭은 `slow-clock.ts` 머리에 있다. */
+  slowClock?: boolean;
   extraInit?: string[];
   token?: string;
   clipboard?: boolean;
@@ -396,6 +404,7 @@ export async function openTab(browser: Browser, baseUrl: string, opts: TabOption
     requests.push({ method: request.method(), url: request.url(), body: request.postData() ?? "" });
   });
   await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
+  if (opts.slowClock === true) await context.addInitScript(SLOW_CLOCK_SCRIPT);
   await context.addInitScript(GTAG_PROBE);
   await context.addInitScript(MARK_PROBE);
   await context.addInitScript(STICK_PROBE);
