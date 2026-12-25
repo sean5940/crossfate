@@ -4,8 +4,8 @@
  */
 import { SECRET_WISH, wishLayout, wishPaper, type WishLayout } from "@/lib/bell/wish";
 import { drawPaperGlow, drawRope, drawStrawTail, drawWishPaper, seeded } from "@/lib/bell/wish-paint";
+import { drawLetter, outward, type WishText } from "@/lib/bell/wish-picture";
 
-const ROPE = 9;
 /** 새 종이가 내려와 묶이기까지의 시간(초) */
 const TIE_SECONDS = 0.55;
 /** 줄이 새로 바뀔 때 위에서 내려오는 시간(초) */
@@ -14,8 +14,11 @@ const DROP_SECONDS = 0.7;
 export interface WishEngine {
   /** 캔버스의 폭이 바뀌었다. 새 자리를 돌려준다. */
   resize(width: number, ratio: number): WishLayout;
-  /** 줄에 걸린 소원들을 바꾼다. `hung` 은 방금 내가 건 차례(0부터)다. */
-  setRow(row: number, wishes: readonly number[], hung?: number): void;
+  /**
+   * 줄에 걸린 소원들을 바꾼다. `hung` 은 방금 내가 건 차례(0부터)다.
+   * `seats` 는 빈자리까지 센 수다. 장수에 따라 배치가 달라지는 줄에서만 넘긴다.
+   */
+  setRow(row: number, wishes: readonly number[], hung?: number, seats?: number): void;
   /** 종이 울렸다. 줄이 한 번 흔들린다. */
   strike(power: number): void;
   /** 걸린 종이가 모두 함께 밝아졌다 잦아든다. */
@@ -38,9 +41,17 @@ interface Paper {
   born: number;
 }
 
-export function createWishEngine(canvas: HTMLCanvasElement): WishEngine {
+export interface WishEngineOptions {
+  /** 폭과 자리 수에 맞춘 배치. 없으면 모두의 소원줄이다. */
+  layoutOf?(width: number, seats: number): WishLayout;
+  /** 넓은 종이에 적는 소원 글 */
+  letterOf?(wish: number): WishText;
+}
+
+export function createWishEngine(canvas: HTMLCanvasElement, { layoutOf = wishLayout, letterOf }: WishEngineOptions = {}): WishEngine {
   const g = canvas.getContext("2d");
-  let layout = wishLayout(390);
+  let seats = 0;
+  let layout = layoutOf(390, seats);
   let ratio = 1;
   let row = 0;
   let papers: Paper[] = [];
@@ -66,15 +77,25 @@ export function createWishEngine(canvas: HTMLCanvasElement): WishEngine {
     return sheet;
   };
 
+  /** 종이 그림의 가운데에서 옆 끝까지다. 비스듬한 뒷자락이 잘리지 않을 만큼 넓다. */
+  const reach = () => layout.paper.width * Math.max(1.2, (layout.strip ?? 0) * 1.05);
+  const fontFamily = () => getComputedStyle(canvas).getPropertyValue("--kr-font-serif") || "serif";
+
   /** 종이 그림은 소원과 모양 셋마다 한 번만 그려 두고 다시 쓴다. */
-  const sprite = (wish: number, shape: number): HTMLCanvasElement => {
-    const key = `${wish}:${shape}`;
+  const sprite = (wish: number, i: number): HTMLCanvasElement => {
+    const lean = layout.strip === undefined ? undefined : outward(i, seats);
+    const shape = i % 3;
+    const key = `${wish}:${shape}:${lean}`;
     const made = sprites.get(key);
     if (made !== undefined) return made;
     const { width, length } = layout.paper;
-    const sheet = surface(width * 2.4, length * 1.35 + ROPE * 2, (brush) => {
-      brush.translate(width * 1.2, ROPE * 2);
-      drawWishPaper(brush, { width, length, rope: ROPE, token: wishPaper(wish), folded: wish === SECRET_WISH, seed: wish * 7 + shape * 131 });
+    const { rope, strip, letter } = layout;
+    const sheet = surface(reach() * 2, length * 1.35 + rope * 2, (brush) => {
+      brush.translate(reach(), rope * 2);
+      drawWishPaper(brush, { width, length, rope, token: wishPaper(wish), folded: wish === SECRET_WISH, seed: wish * 7 + shape * 131, strip, lean });
+      if (letter !== undefined && letterOf !== undefined && wish !== SECRET_WISH) {
+        drawLetter(brush, letterOf(wish), { ...letter, x: 0, width: width * (strip ?? 1) }, fontFamily());
+      }
     });
     sprites.set(key, sheet);
     return sheet;
@@ -82,17 +103,31 @@ export function createWishEngine(canvas: HTMLCanvasElement): WishEngine {
 
   /** 단마다 줄을 곧은 띠로 그려 두고 그릴 때 세로로 잘라 늘어진 자리에 놓는다. */
   const paintRopes = () => {
+    const { rope, straws } = layout;
     ropes = layout.tiers.map(({ ropeY }, tier) =>
       surface(layout.width, layout.height, (brush) => {
-        for (let i = 0; i < layout.slots.length; i += 1) {
-          const slot = layout.slots[i];
-          if (slot === undefined || slot.tier !== tier || i % 4 !== 1) continue;
-          const x = slot.x + layout.pitch / 2;
-          drawStrawTail(brush, x, ropeY(x) + ROPE * 0.3, layout.paper.length * (0.42 + ((i * 37) % 10) / 40), i + 5);
-        }
-        drawRope(brush, { from: -12, to: layout.width + 12, at: ropeY, thick: ROPE, seed: tier + 3 });
+        for (const straw of straws) if (straw.tier === tier) drawStrawTail(brush, straw.x, ropeY(straw.x) + rope * 0.3, straw.long, straw.seed);
+        drawRope(brush, { from: -12, to: layout.width + 12, at: ropeY, thick: rope, seed: tier + 3 });
       }),
     );
+  };
+
+  /** 배치가 바뀌었다. 그려 둔 줄과 종이를 버린다. */
+  const relayout = (next: WishLayout) => {
+    layout = next;
+    sprites.clear();
+    sway = layout.tiers.map(() => ({ y: 0, v: 0 }));
+    paintRopes();
+  };
+
+  /** 화면에 아직 쓰지 않은 글자는 글꼴 조각이 없어 다른 글꼴로 적힌다. 받는 대로 다시 적는다. */
+  const loadLetters = (wishes: readonly number[]) => {
+    if (letterOf === undefined || document.fonts === undefined) return;
+    const text = wishes.map((wish) => letterOf(wish).text).join("");
+    void document.fonts.load(`700 16px ${fontFamily()}`, text).then(() => {
+      sprites.clear();
+      wake();
+    }, () => {});
   };
 
   const shift = (tier: number, x: number): number => (sway[tier]?.y ?? 0) * Math.sin((Math.PI * x) / layout.width);
@@ -119,6 +154,7 @@ export function createWishEngine(canvas: HTMLCanvasElement): WishEngine {
       }
     });
     const { width, length } = layout.paper;
+    const { rope: thick, strip } = layout;
     papers.forEach((paper, i) => {
       const slot = layout.slots[i];
       if (slot === undefined) return;
@@ -126,19 +162,25 @@ export function createWishEngine(canvas: HTMLCanvasElement): WishEngine {
       const fall = (1 - tie) ** 2;
       g.save();
       g.translate(slot.x, slot.y + shift(slot.tier, slot.x) - fall * 58);
-      g.rotate(((paper.rest + paper.angle) * Math.PI) / 180 + fall * 0.9);
-      if (paper.glow > 0.02) drawPaperGlow(g, width, length, paper.glow);
-      const grow = 1 + fall * 0.7;
+      g.rotate(((paper.rest + paper.angle) * Math.PI) / 180 + fall * (strip === undefined ? 0.9 : 0.3));
+      if (paper.glow > 0.02) {
+        // 큰 종이의 빛은 캔버스 끝에서 잘려 보이지 않게 좁힌다.
+        g.save();
+        if (strip !== undefined) g.translate(0, length * 0.15);
+        drawPaperGlow(g, width, strip === undefined ? length : length * 0.7, paper.glow);
+        g.restore();
+      }
+      const grow = 1 + fall * (strip === undefined ? 0.7 : 0.16);
       g.scale(grow, grow);
       // 밝힌 종이가 있으면 나머지는 물러난다.
       const dimmed = lit !== null && lit !== paper.wish && i !== mine;
       g.globalAlpha = base * (dimmed ? 0.42 : 1) * Math.min(1, tie * 2.5);
-      const sheet = sprite(paper.wish, i % 3);
-      g.drawImage(sheet, -width * 1.2, -ROPE * 2, sheet.width / ratio, sheet.height / ratio);
+      const sheet = sprite(paper.wish, i);
+      g.drawImage(sheet, -reach(), -thick * 2, sheet.width / ratio, sheet.height / ratio);
       if (paper.glow > 0.02) {
         g.globalCompositeOperation = "lighter";
         g.globalAlpha = base * paper.glow * 0.2;
-        g.drawImage(sheet, -width * 1.2, -ROPE * 2, sheet.width / ratio, sheet.height / ratio);
+        g.drawImage(sheet, -reach(), -thick * 2, sheet.width / ratio, sheet.height / ratio);
       }
       g.restore();
     });
@@ -187,17 +229,19 @@ export function createWishEngine(canvas: HTMLCanvasElement): WishEngine {
 
   return {
     resize(width, nextRatio) {
-      layout = wishLayout(width);
+      const next = layoutOf(width, seats);
       ratio = Math.min(3, Math.max(1, nextRatio));
-      canvas.width = Math.round(layout.width * ratio);
-      canvas.height = Math.round(layout.height * ratio);
-      sprites.clear();
-      sway = layout.tiers.map(() => ({ y: 0, v: 0 }));
-      paintRopes();
+      canvas.width = Math.round(next.width * ratio);
+      canvas.height = Math.round(next.height * ratio);
+      relayout(next);
       wake();
       return layout;
     },
-    setRow(nextRow, wishes, hung) {
+    setRow(nextRow, wishes, hung, nextSeats = wishes.length) {
+      if (nextSeats !== seats) {
+        seats = nextSeats;
+        if (layoutOf !== wishLayout) relayout(layoutOf(layout.width, seats));
+      }
       const now = performance.now() / 1000;
       const kept = nextRow === row ? papers : [];
       if (row !== 0 && nextRow !== row && !reduced) dropAt = now;
@@ -206,8 +250,9 @@ export function createWishEngine(canvas: HTMLCanvasElement): WishEngine {
         const old = kept[i];
         if (old !== undefined && old.wish === wish) return old;
         const random = seeded(i * 31 + nextRow);
-        return { wish, rest: (random() - 0.5) * 7, angle: 0, speed: 0, glow: 0, born: i === hung && !reduced ? now : -1 };
+        return { wish, rest: (random() - 0.5) * (layout.strip === undefined ? 7 : 2.4), angle: 0, speed: 0, glow: 0, born: i === hung && !reduced ? now : -1 };
       });
+      loadLetters(wishes);
       const mineNow = hung === undefined ? undefined : papers[hung];
       if (mineNow !== undefined && reduced) mineNow.glow = 1;
       wake();
@@ -221,9 +266,11 @@ export function createWishEngine(canvas: HTMLCanvasElement): WishEngine {
       sway.forEach((rope, tier) => {
         rope.v += (tier % 2 === 0 ? 70 : -58) * power;
       });
+      // 큰 종이는 무겁게 흔들린다. 옆 종이의 글을 가리지 않는다.
+      const heft = layout.strip === undefined ? 1 : 0.36;
       papers.forEach((paper, i) => {
         const random = seeded(i + Math.floor(performance.now()));
-        paper.speed += (34 + random() * 46) * power * (random() > 0.35 ? 1 : -1);
+        paper.speed += heft * (34 + random() * 46) * power * (random() > 0.35 ? 1 : -1);
       });
       wake();
     },

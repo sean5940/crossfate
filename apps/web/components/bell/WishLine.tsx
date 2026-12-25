@@ -5,7 +5,7 @@
  * 글을 받지 않고 고른 번호만 보낸다. 내가 건 것은 이 브라우저에만 남는다.
  * 줄을 불러오지 못하면 줄과 장수를 감추고 고르기·그림 저장·보내기만 남긴다. 종은 이 부품과 상관없이 늘 친다.
  */
-import { useCallback, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type JSX, type RefObject } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type JSX } from "react";
 
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { usePrefersReducedMotion } from "@/components/omikuji/use-reduced-motion";
@@ -14,24 +14,20 @@ import type { BellShareCopy, BellWishCopy } from "@/content/bell";
 import { bellWishPreviewSrc } from "@/lib/bell/art";
 import { onBellSignal, sendBellSignal } from "@/lib/bell/bell-signal";
 import { fillBell } from "@/lib/bell/fill";
-import { SECRET_WISH, WISH_LAST_DAY, currentRow, wishLayout, wishPaper, wishPlace, type WishLayout } from "@/lib/bell/wish";
+import { SECRET_WISH, currentRow, slotBox, wishLayout, wishPlace, type WishLayout } from "@/lib/bell/wish";
 import { drawWishPicture } from "@/lib/bell/wish-picture";
-import { hangWish, localDay, readMyWish, readWishes, writeMyWish, type MyWish, type WishBoard } from "@/lib/bell/wish-room";
+import { LAST_WISH_DAY, hangWish, localDay, readMyWish, readWishes, writeMyWish, type MyWish, type WishBoard } from "@/lib/bell/wish-room";
 import { nthWord, rowWord } from "@/lib/bell/wish-words";
 
 import { BELL_NIGHT } from "./bell-night";
 import { ShareLink, bellWishUrl } from "./BellShare";
 import { SavePicture } from "./SavePicture";
+import { WishPicker, focusSoon } from "./WishPicker";
+import { WishWords } from "./WishWords";
 import { createWishEngine, type WishEngine } from "./wish-engine";
 
 /** 보이는 탭에서만 이만큼마다 다시 묻는다. */
 const POLL_MS = 60_000;
-const LAST_DAY = localDay(new Date(WISH_LAST_DAY.year, WISH_LAST_DAY.month - 1, WISH_LAST_DAY.day));
-
-/** 누른 단추가 사라져도 초점이 갈 곳을 잃지 않게 옮긴다. 화면은 따로 움직이므로 여기서는 움직이지 않는다. */
-function focusSoon(target: RefObject<HTMLElement | null>): void {
-  requestAnimationFrame(() => target.current?.focus({ preventScroll: true }));
-}
 
 export function WishLine({
   copy,
@@ -230,8 +226,7 @@ export function WishLine({
     const fontFamily = getComputedStyle(document.documentElement).getPropertyValue("--kr-font-serif") || "serif";
     const { host, pathname } = new URL(pageUrl);
     return drawWishPicture({
-      wish,
-      letter: { text: wishText(wish), rows: copy.rows?.[wish - 1] },
+      sheets: [{ wish, letter: { text: wishText(wish), rows: copy.rows?.[wish - 1] } }],
       place: ordinal === null ? line.heading : placeText(ordinal),
       address: host + pathname,
       fontFamily,
@@ -263,7 +258,7 @@ export function WishLine({
       return (
         <>
           {shown === sent && kept === null ? <p className={`${KR_LABEL} text-(--kr-jagae)`}>{hang.sent}</p> : null}
-          <p className={`${KR_BRAND} text-balance`}>{wishText(shown)}</p>
+          <p className={`${KR_BRAND} text-balance`}><WishWords text={wishText(shown)} row={copy.rows?.[shown - 1]} /></p>
           <p className={note}>{off ? hang.off : trouble === "busy" ? hang.busy : board === null ? null : count > 0 ? sameText(count) : hang.none}</p>
         </>
       );
@@ -273,7 +268,7 @@ export function WishLine({
       return (
         <>
           <p className={`${KR_LABEL} text-(--kr-jagae)`}>{placeText(mine.ordinal)}</p>
-          <p className={`${justHung ? KR_HEADLINE : KR_BRAND} text-balance`}>{wishText(mine.wish)}</p>
+          <p className={`${justHung ? KR_HEADLINE : KR_BRAND} text-balance`}><WishWords text={wishText(mine.wish)} row={copy.rows?.[mine.wish - 1]} /></p>
           {board === null ? null : <p className={note}>{countOf(mine.wish) > 1 ? sameText(countOf(mine.wish)) : hang.first}</p>}
         </>
       );
@@ -326,7 +321,7 @@ export function WishLine({
                     setReading(reading === wish ? null : wish);
                   }}
                   className="absolute touch-manipulation [-webkit-tap-highlight-color:transparent]"
-                  style={slotStyle(layout, i)}
+                  style={slotBox(layout, i)}
                 />
               </li>
             ))}
@@ -356,7 +351,7 @@ export function WishLine({
           <>
             {reading === null ? null : (
               <>
-                {doneToday && today < LAST_DAY ? <p className={`${KR_LABEL} text-center text-balance text-(--kr-text-muted)`}>{hang.already}</p> : null}
+                {doneToday && today < LAST_WISH_DAY ? <p className={`${KR_LABEL} text-center text-balance text-(--kr-text-muted)`}>{hang.already}</p> : null}
                 <Button
                   variant="secondary"
                   onClick={() => {
@@ -375,7 +370,7 @@ export function WishLine({
               </>
             )}
             {keepOrSend(hungWish.wish, hungWish.ordinal, false)}
-            {doneToday && reading === null && today < LAST_DAY ? <p className={`${KR_LABEL} text-center text-(--kr-text-muted)`}>{hang.again}</p> : null}
+            {doneToday && reading === null && today < LAST_WISH_DAY ? <p className={`${KR_LABEL} text-center text-(--kr-text-muted)`}>{hang.again}</p> : null}
           </>
         )}
         {!canPick || picking || kept !== null ? null : reading === null ? (
@@ -396,28 +391,9 @@ export function WishLine({
       </div>
 
       {picking && canPick ? (
-        <div ref={pickerRef} className="mx-auto max-w-[640px] scroll-mt-4 px-5">
-          <p ref={chooseRef} tabIndex={-1} className={`${KR_BRAND} mb-3 text-center`}>
-            {hang.choose}
-          </p>
-          <ul className="grid grid-cols-[repeat(5,minmax(0,1fr))] gap-[2px] bg-(--kr-seam-line) p-[2px]">
-            {wishes.map((text, i) => (
-              <li key={text} className={i % 4 === 0 || i % 4 === 3 ? "col-span-3" : "col-span-2"}>
-                <button
-                  type="button"
-                  disabled={sending}
-                  onClick={() => void pick(i + 1)}
-                  data-ux-key="ux.bell.02.pick"
-                  className="flex min-h-[92px] size-full items-end p-3 text-left font-[family-name:var(--kr-font-serif)] text-[16px] leading-[24px] font-bold text-(--kr-ottchil) focus-visible:relative focus-visible:z-10 focus-visible:outline-offset-[-4px] focus-visible:outline-(--kr-ottchil)! disabled:opacity-60"
-                  style={{ backgroundColor: `var(--${wishPaper(i + 1)})` }}
-                >
-                  {text}
-                </button>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-3">{privacy}</div>
-        </div>
+        <WishPicker title={hang.choose} wishes={wishes} rows={copy.rows} disabled={sending} onPick={(wish) => void pick(wish)} boxRef={pickerRef} titleRef={chooseRef}>
+          {privacy}
+        </WishPicker>
       ) : null}
 
       <div className={`${KR_CAPTION} mx-auto mt-4 max-w-[560px] px-5 text-center text-balance text-(--kr-text-muted)`}>
@@ -447,15 +423,4 @@ function EmptySlot({ layout, label, onClick }: { layout: WishLayout; label: stri
       <span className="pb-1">{label}</span>
     </button>
   );
-}
-
-/** 종이 한 장을 누르는 자리다. 이웃과 겹치지 않게 종이 사이만큼 넓다. */
-function slotStyle(layout: WishLayout, i: number): CSSProperties {
-  const slot = layout.slots[i];
-  return {
-    left: (slot?.x ?? 0) - layout.pitch / 2,
-    top: (slot?.y ?? 0) - 12,
-    width: layout.pitch,
-    height: layout.paper.length + 20,
-  };
 }

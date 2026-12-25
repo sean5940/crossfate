@@ -79,6 +79,20 @@ export interface WishLayout {
   tiers: readonly { ropeY: (x: number) => number }[];
   /** 차례마다 매듭의 자리 */
   slots: readonly { x: number; y: number; tier: number }[];
+  /** 종이 사이에 늘어뜨리는 짚의 자리와 길이 */
+  straws: readonly { x: number; tier: number; long: number; seed: number }[];
+  /** 새끼줄의 굵기 */
+  rope: number;
+  /** 늘어진 자락의 폭이 `paper.width`(매듭의 폭)의 몇 배인지. 글을 적는 넓은 종이에만 있다. */
+  strip?: number;
+  /** 종이에 적는 글의 크기와 줄 간격, 매듭에서 글 가운데까지의 거리. 없으면 글을 적지 않는다. */
+  letter?: { size: number; line: number; y: number };
+}
+
+/** 종이 한 장을 누르는 자리다. 이웃과 겹치지 않게 종이 사이만큼 넓다. */
+export function slotBox(layout: WishLayout, i: number): { left: number; top: number; width: number; height: number } {
+  const slot = layout.slots[i];
+  return { left: (slot?.x ?? 0) - layout.pitch / 2, top: (slot?.y ?? 0) - 12, width: layout.pitch, height: layout.paper.length + 20 };
 }
 
 /** 폭에 맞춰 새끼줄을 늘어뜨린다. 좁으면 한 가닥이 세 번 늘어지고 넓으면 한 번에 걸친다. */
@@ -107,6 +121,7 @@ export function wishLayout(width: number): WishLayout {
     const x = margin + pitch * ((i % columns) + 0.5);
     return { x, y: tiers[tier]?.ropeY(x) ?? 0, tier };
   });
+  const straws = slots.flatMap(({ x, tier }, i) => (i % 4 === 1 ? [{ tier, x: x + pitch / 2, long: paper.length * (0.42 + ((i * 37) % 10) / 40), seed: i + 5 }] : []));
   // 마지막 단의 종이가 가장 처진 곳에서 끝나는 데까지다.
-  return { width, height: 24 + (count - 1) * step + sag + paper.length + 24, paper, pitch, tiers, slots };
+  return { width, height: 24 + (count - 1) * step + sag + paper.length + 24, paper, pitch, tiers, slots, straws, rope: 9 };
 }

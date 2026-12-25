@@ -1,5 +1,5 @@
 /** 소원줄을 서버와 주고받는 자리다. 브라우저에서 쓴다. 실패는 던지지 않고 값으로 알린다. */
-import { WISH_COUNT, WISH_SEASON, isWish } from "./wish";
+import { WISH_COUNT, WISH_LAST_DAY, WISH_SEASON, isWish } from "./wish";
 
 const WISHES_API = "/api/bell/wishes";
 
@@ -50,6 +50,9 @@ const MINE_KEY = `bell:wish:${WISH_SEASON}`;
 export function localDay(now: Date): string {
   return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
 }
+
+/** 소원지를 걸 수 있는 마지막 날이다. `localDay` 와 글자로 견준다. */
+export const LAST_WISH_DAY = localDay(new Date(WISH_LAST_DAY.year, WISH_LAST_DAY.month - 1, WISH_LAST_DAY.day));
 
 export function readMyWish(): MyWish | null {
   try {

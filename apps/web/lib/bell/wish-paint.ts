@@ -126,6 +126,8 @@ const LARGE = 120;
 /** 한지 결이다. 길고 가는 닥나무 올이 뒤섞여 있다. 종이 안쪽만 그리도록 먼저 오려 둔다. */
 function drawFibers(g: Brush, width: number, length: number, random: () => number): void {
   const large = width > LARGE;
+  // 화면에 거는 큰 종이는 저장하는 그림의 3분의 1 크기다. 올도 그만큼 가늘어야 한지로 보인다.
+  const fine = width < 156 ? 0.42 : 1;
   g.lineCap = "round";
   for (let i = 0; i < (large ? 420 : 18); i += 1) {
     const x = (random() - 0.5) * width, y = length * (0.08 + random() * 0.95), turn = random() * Math.PI;
@@ -135,7 +137,7 @@ function drawFibers(g: Brush, width: number, length: number, random: () => numbe
     g.moveTo(x, y);
     g.quadraticCurveTo(x + dx * 0.5 + bend, y + dy * 0.5, x + dx, y + dy);
     g.strokeStyle = random() > 0.42 ? css(rgb("kr-saemosi"), 0.28) : css(rgb("kr-ink-muted"), 0.13);
-    g.lineWidth = large ? 0.8 + random() * 1.3 : width * (0.01 + random() * 0.014);
+    g.lineWidth = large ? (0.8 + random() * 1.3) * fine : width * (0.01 + random() * 0.014);
     g.stroke();
   }
 }
@@ -324,13 +326,14 @@ function drawKnot(g: Brush, width: number, token: KrColorToken, side: number): v
 /**
  * 소원지 한 장이다. 원점은 새끼줄의 가운데다. 접은 종이는 글이 보이지 않는 소원에 쓴다.
  * `strip` 은 늘어진 자락의 폭이 `width` 의 몇 배인지다. 글을 얹는 큰 그림에서만 넓힌다.
+ * `lean` 은 뒷자락이 비어져 나오는 쪽이다(1 은 왼쪽, -1 은 오른쪽). 없으면 씨앗이 정한다.
  */
 export function drawWishPaper(
   g: Brush,
-  { width, length, rope, token, folded, seed, strip = 0.68 }: Sheet & { rope: number; folded: boolean; strip?: number },
+  { width, length, rope, token, folded, seed, strip = 0.68, lean }: Sheet & { rope: number; folded: boolean; strip?: number; lean?: 1 | -1 },
 ): void {
   const random = seeded(seed + 77);
-  const side = random() > 0.5 ? 1 : -1;
+  const side = lean ?? (random() > 0.5 ? 1 : -1);
   const drop = rope * 0.55 + width * 0.16, neck = width * 0.27;
   g.save();
   g.translate(0, drop);

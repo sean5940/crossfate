@@ -55,27 +55,60 @@ export interface WishScene {
   /** 글을 얹는 자락의 폭과 길이, 매듭의 폭 */
   paper: { width: number; length: number; knot: number };
   text: { size: number; line: number; y: number };
+  /** 두 장을 나란히 걸 때 종이 사이 */
+  gap?: number;
+}
+
+/** 종이 가운데에 소원 글을 적는다. 폭을 넘으면 글자를 줄인다. */
+export function drawLetter(g: CanvasRenderingContext2D, letter: WishText, at: { x: number; y: number; width: number; size: number; line: number }, fontFamily: string): void {
+  g.textAlign = "center";
+  g.fillStyle = COLORS["kr-ottchil"];
+  const { lines, scale } = fitText(g, letter, at.width - at.size * 1.6, at.size, fontFamily);
+  lines.forEach((row, i) => g.fillText(row, at.x, at.y + (i - (lines.length - 1) / 2) * at.line * scale));
+}
+
+/** 두 장이 나란히 걸리면 뒷자락이 바깥으로 비어져 나와 옆 종이의 글을 가리지 않는다. */
+export function outward(i: number, count: number): 1 | -1 | undefined {
+  return count === 2 ? (i === 0 ? 1 : -1) : undefined;
+}
+
+/** 그림에 거는 한 장이다. */
+export interface WishSheet {
+  wish: number;
+  letter: WishText;
 }
 
 /** 새끼줄에 걸린 소원지 한 장과 그 위의 글을 그린다. 말로 못 할 소원은 접힌 종이만 그린다. */
 export function paintWishScene(g: CanvasRenderingContext2D, scene: WishScene, wish: number, letter: WishText, fontFamily: string): void {
-  const { width, height, rope, paper } = scene;
+  paintSheets(g, scene, [{ wish, letter }], fontFamily);
+}
+
+/** 여러 장이면 `scene.gap` 만큼 띄워 나란히 건다. */
+function paintSheets(g: CanvasRenderingContext2D, scene: WishScene, sheets: readonly WishSheet[], fontFamily: string): void {
+  const { width, height, rope, paper, text } = scene;
   g.fillStyle = COLORS["kr-ottchil"];
   g.fillRect(0, 0, width, height);
   const at = (x: number) => scene.ropeY + rope * (1 - ((x / width) * 2 - 1) ** 2);
-  for (const [u, seed] of [[0.14, 1], [0.84, 2]] as const) drawStrawTail(g, u * width, at(u * width) + rope * 0.26, rope * 5, seed);
+  const strawAt = sheets.length > 1 ? ([[0.5, 1]] as const) : ([[0.14, 1], [0.84, 2]] as const);
+  for (const [u, seed] of strawAt) drawStrawTail(g, u * width, at(u * width) + rope * 0.26, rope * 5, seed);
   drawRope(g, { from: -rope, to: width + rope, at, thick: rope, seed: 9 });
-  const folded = wish === SECRET_WISH;
-  g.save();
-  g.translate(width / 2, at(width / 2));
-  drawPaperGlow(g, paper.width, paper.length, 0.8);
-  drawWishPaper(g, { width: paper.knot, length: paper.length, rope, token: wishPaper(wish), folded, seed: wish, strip: paper.width / paper.knot });
-  g.restore();
-  if (folded) return;
-  g.textAlign = "center";
-  g.fillStyle = COLORS["kr-ottchil"];
-  const { lines, scale } = fitText(g, letter, paper.width - scene.text.size * 1.6, scene.text.size, fontFamily);
-  lines.forEach((row, i) => g.fillText(row, width / 2, scene.text.y + (i - (lines.length - 1) / 2) * scene.text.line * scale));
+  const center = (i: number) => width / 2 + (i - (sheets.length - 1) / 2) * (paper.width + (scene.gap ?? 0));
+  // 뒤에 번지는 빛을 먼저 다 깔아야 옆 종이를 덮지 않는다.
+  sheets.forEach((_, i) => {
+    g.save();
+    g.translate(center(i), at(center(i)));
+    drawPaperGlow(g, paper.width, paper.length, 0.8);
+    g.restore();
+  });
+  sheets.forEach(({ wish, letter }, i) => {
+    const x = center(i);
+    const folded = wish === SECRET_WISH;
+    g.save();
+    g.translate(x, at(x));
+    drawWishPaper(g, { width: paper.knot, length: paper.length, rope, token: wishPaper(wish), folded, seed: wish, strip: paper.width / paper.knot, lean: outward(i, sheets.length) });
+    g.restore();
+    if (!folded) drawLetter(g, letter, { x, y: text.y, width: paper.width, size: text.size, line: text.line }, fontFamily);
+  });
 }
 
 const SAVED: WishScene = {
@@ -86,29 +119,41 @@ const SAVED: WishScene = {
   paper: { width: 470, length: 800, knot: 300 },
   text: { size: 50, line: 74, y: 710 },
 };
+/** 친구의 소원지와 나란히 건 그림이다. */
+const SAVED_PAIR: WishScene = {
+  width: 1080,
+  height: 1350,
+  ropeY: 170,
+  rope: 46,
+  paper: { width: 400, length: 740, knot: 256 },
+  text: { size: 44, line: 66, y: 690 },
+  gap: 44,
+};
 
 export async function drawWishPicture({
-  wish,
-  letter,
+  sheets,
   place,
   address,
   fontFamily,
 }: {
-  wish: number;
-  letter: WishText;
-  /** 걸린 자리. 줄에 걸지 못했으면 줄의 이름이다. */
+  /** 한 장이나 나란히 걸린 두 장 */
+  sheets: readonly WishSheet[];
+  /** 그림 아래의 글. 걸린 자리나 줄의 이름이다. */
   place: string;
   address: string;
   fontFamily: string;
 }): Promise<Blob | null> {
   try {
-    const { width, height } = SAVED;
+    // 화면에 한 번도 쓰지 않은 글자는 글꼴 조각이 아직 없다.
+    await Promise.all(sheets.map(({ letter }) => document.fonts?.load(`700 44px ${fontFamily}`, letter.text))).catch(() => {});
+    const scene = sheets.length > 1 ? SAVED_PAIR : SAVED;
+    const { width, height } = scene;
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
     const g = canvas.getContext("2d");
     if (g === null) return null;
-    paintWishScene(g, SAVED, wish, letter, fontFamily);
+    paintSheets(g, scene, sheets, fontFamily);
     g.textAlign = "center";
     g.fillStyle = COLORS["kr-mosi"];
     g.font = `700 44px ${fontFamily}`;
