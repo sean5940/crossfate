@@ -28,18 +28,11 @@ describe("메인 기능 카드와 그룹 단계", () => {
     ]);
   });
 
-  it.each(["en", "ja"] as const)("%s 도 그룹 단계가 열렸으면 한국어와 같은 세 조각을 둔다", (locale) => {
+  it.each(["en", "ja", "zh-hant", "th", "vi"] as const)("%s 도 그룹 단계가 열렸으면 한국어와 같은 세 조각을 둔다", (locale) => {
     expect(renderCards(locale, true)).toEqual([
       { href: `/${locale}/birth`, isWide: true },
       { href: `/${locale}/birth?start=group`, isWide: false },
       { href: `/${locale}/birth?start=match`, isWide: false },
-    ]);
-  });
-
-  it.each(["zh-hant", "th", "vi"] as const)("%s 에는 그룹 화면이 없어 그룹 단계가 열려도 궁합이 한 줄을 다 쓴다", (locale) => {
-    expect(renderCards(locale, true)).toEqual([
-      { href: `/${locale}/birth`, isWide: true },
-      { href: `/${locale}/birth?start=match`, isWide: true },
     ]);
   });
 

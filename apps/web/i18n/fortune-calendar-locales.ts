@@ -8,7 +8,7 @@
  *
  * Worker 진입점이 부르므로 다른 모듈을 가져오지 않는다. 언어를 켜고 끄는 일은 `ENABLED_LOCALES` 가 따로 정한다.
  */
-export const FORTUNE_CALENDAR_LOCALES = ["ko", "en", "ja"] as const;
+export const FORTUNE_CALENDAR_LOCALES = ["ko", "en", "ja", "zh-hant", "th", "vi"] as const;
 
 export type FortuneCalendarLocale = (typeof FORTUNE_CALENDAR_LOCALES)[number];
 
