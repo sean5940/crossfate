@@ -2,6 +2,7 @@
  * 언어 고르기 줄이 쓰는 링크 목록이다 (ADR-0076 2.10·6절). 등록표만 읽는 순수 모듈이다.
  */
 import { isTypePageLocale } from "@/content/type-pages/locales";
+import { isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { DEFAULT_LOCALE, enabledLocales, isSupportedLocale, type AppLocale, type SupportedLocale } from "@/i18n/config";
 import { isFortuneCalendarLocale } from "@/i18n/fortune-calendar-locales";
 import type { OperatorLocale } from "@/i18n/locale-route";
@@ -110,13 +111,17 @@ const NEWYEAR_ROUTES = [
 /** 그룹 화면이다. 문구를 마친 언어에만 있다(i18n/fortune-calendar-locales.ts). 그룹 결제는 한국어에만 있다. */
 const GROUP_ROUTES = ["/group/[id]", "/group/[id]/join"] as const;
 
-/** 공통 화면에 그 언어가 가진 산통·신년·그룹 화면, 해설 글, 유형 목록을 더한다. */
+/** 나이표·해 소개·삼재 화면이다. 글을 마친 언어에만 있다(i18n/birth-year-locales.ts). */
+const BIRTH_YEAR_ROUTES = ["/age", "/samjae", "/year/[year]"] as const;
+
+/** 공통 화면에 그 언어가 가진 산통·신년·그룹·나이표 화면, 해설 글, 유형 목록을 더한다. */
 function translatedRoutes(locale: OperatorLocale): readonly string[] {
   return [
     ...COMMON_ROUTES,
     ...(isSantongLocale(locale) ? SANTONG_ROUTES : []),
     ...(isNewyearLocale(locale) ? NEWYEAR_ROUTES : []),
     ...(isFortuneCalendarLocale(locale) ? GROUP_ROUTES : []),
+    ...(isBirthYearLocale(locale) ? BIRTH_YEAR_ROUTES : []),
     ...(isGuideLang(locale) ? ["/guides", "/guides/[slug]"] : []),
     ...(isTypePageLocale(locale) ? ["/type"] : []),
   ];
@@ -132,6 +137,7 @@ export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string
     ...SHARED_ROUTES,
     ...SANTONG_ROUTES,
     ...NEWYEAR_ROUTES,
+    ...BIRTH_YEAR_ROUTES,
     ...GROUP_ROUTES,
     "/group/[id]/checkout",
   ],

@@ -10,7 +10,7 @@ import { getGuideArticles } from "@/server/guides/guide-source";
 import { ENV_OPS, OTHER_ORIGIN, PROD_ORIGIN, TYPE_SLUGS } from "./support/constants";
 import { renderUrl } from "./support/page-call";
 import { pathOf } from "./support/paths";
-import { DATE_TOOL_PATHS, SONNAL_PATHS, pp } from "./support/public-urls";
+import { BIRTH_YEAR_PATHS, DATE_TOOL_PATHS, SONNAL_PATHS, pp } from "./support/public-urls";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
 import { attempt, blockType, errorText, firstH1Text, jsonLdRaws, jsonLdValues, metadataOf, stubEnvs } from "./support/tc-helpers";
 
@@ -148,6 +148,8 @@ const REQUIRED_BY_TYPE: Record<string, readonly string[]> = {
   FAQPage: ["@context", "@type", "inLanguage", "mainEntity"],
   Article: ["@context", "@type", "headline", "url", "mainEntityOfPage", "inLanguage", "datePublished", "dateModified", "author", "publisher", "description"],
   WebPage: ["@context", "@type", "name", "url", "inLanguage", "description"],
+  // 나이표 묶음이 처음 쓴다. schema.org BreadcrumbList 의 필수 속성이다.
+  BreadcrumbList: ["@context", "@type", "itemListElement"],
 };
 
 const isBlank = (value: unknown) => value === undefined || value === null || value === "";
@@ -219,10 +221,13 @@ const SAMPLE_ARTICLE: Record<string, unknown> = {
 function expectedTypeCounts(path: string, hasFaq: boolean): Record<string, number> {
   const rest = path.replace(/^\/en(?=\/|$)/, "") || "/";
   const faqCount = hasFaq && !rest.startsWith("/newyear/ddi/") ? 1 : 0;
-  const counts: Record<string, number> = { WebSite: 0, Organization: 0, FAQPage: faqCount, Article: 0, WebPage: 0 };
+  const counts: Record<string, number> = { WebSite: 0, Organization: 0, FAQPage: faqCount, Article: 0, WebPage: 0, BreadcrumbList: 0 };
   if (rest === "/") {
     counts.WebSite = 1;
     counts.Organization = 1;
+  } else if (BIRTH_YEAR_PATHS.includes(rest)) {
+    counts.WebPage = 1;
+    counts.BreadcrumbList = 1;
   } else if (/^\/(type|system|compare|newyear\/ddi)\//.test(rest) || ["/type", "/santong", "/newyear", "/newyear/family", ...DATE_TOOL_PATHS, ...SONNAL_PATHS].includes(rest)) counts.WebPage = 1;
   else if (/^\/guides\/[^/]+$/.test(rest)) counts.Article = 1;
   return counts;
@@ -290,7 +295,7 @@ describe("JSON-LD 오류 블록", () => {
       }
       const faq = faqOf(url);
       const expected = expectedTypeCounts(new URL(url).pathname, faq.hasFaq);
-      const actual: Record<string, number> = { WebSite: 0, Organization: 0, FAQPage: 0, Article: 0, WebPage: 0 };
+      const actual: Record<string, number> = { WebSite: 0, Organization: 0, FAQPage: 0, Article: 0, WebPage: 0, BreadcrumbList: 0 };
       for (const block of jsonLdValues(page.value.html)) actual[blockType(block)] = (actual[blockType(block)] ?? 0) + 1;
       if (JSON.stringify(actual) !== JSON.stringify(expected)) problems.push(`${url}: 블록 수 ${JSON.stringify(actual)} (기대 ${JSON.stringify(expected)}, faqItemsFor ${faq.shown})`);
     }
