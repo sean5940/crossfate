@@ -82,6 +82,10 @@ export function pageCall(url: string): PageTarget {
   if (head === "korean-name" && more.length === 0) {
     return { module: tail === "how" ? `${APP}/korean-name/how/page.tsx` : `${APP}/korean-name/page.tsx`, params: { locale } };
   }
+  if (head === "zodiac-match" && more.length === 0) {
+    if (tail === undefined) return { module: `${APP}/zodiac-match/page.tsx`, params: { locale } };
+    return { module: `${APP}/zodiac-match/[slug]/page.tsx`, params: { locale, slug: tail } };
+  }
   if (head === "sinsal" && more.length === 0) {
     if (tail === undefined) return { module: `${APP}/sinsal/page.tsx`, params: { locale } };
     return { module: `${APP}/sinsal/[slug]/page.tsx`, params: { locale, slug: tail } };

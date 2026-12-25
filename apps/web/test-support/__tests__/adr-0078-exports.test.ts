@@ -169,7 +169,7 @@ describe("ADR-0078 6절 타입", () => {
     expectTypeOf(stretchMessages<{ a: string }>).toEqualTypeOf<(messages: { a: string }, factor: number) => { a: string }>();
     expectTypeOf(textStretchFactor).toEqualTypeOf<(env: Record<string, string | undefined>) => number>();
 
-    expectTypeOf<FeatureEntryKey>().toEqualTypeOf<"newyear" | "manseryeok" | "iljin" | "taekil" | "age" | "korean_name">();
+    expectTypeOf<FeatureEntryKey>().toEqualTypeOf<"newyear" | "manseryeok" | "iljin" | "taekil" | "age" | "zodiac_match" | "korean_name">();
     expectTypeOf<FeatureEntry>().toEqualTypeOf<{
       key: FeatureEntryKey;
       covers: readonly FeatureExpressionKey[];

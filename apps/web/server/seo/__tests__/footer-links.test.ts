@@ -26,6 +26,7 @@ describe("바닥글 링크", () => {
     expect(tools.map(({ label, href }) => `${label} ${href}`)).toEqual([
       "2027 신년 운세 /newyear",
       "2027년 띠별 운세 /newyear/ddi",
+      "띠 궁합 /zodiac-match",
       "2027년 달력 /calendar/2027",
       "산통 뽑기 /santong",
       "만세력 /manse",
@@ -46,8 +47,8 @@ describe("바닥글 링크", () => {
   it.each(SUPPORTED_LOCALES.filter(isAppLocale))("%s 바닥글은 등록표에 있는 그 언어 주소만 내고 이름이 겹치지 않는다", (locale) => {
     const known = new Set(listPublicPages().flatMap((page) => page.paths.get(locale) ?? []));
     const links = Object.values(footerLinks(locale)).flat();
-    // 나이표와 삼재와 신살은 한국어에만 있다. 2027년 소개는 영어와 일본어에도 있고 한국 이름은 영어와 일본어에만 있다.
-    expect(links).toHaveLength(locale === "ko" ? 14 : locale === "en" || locale === "ja" ? 12 : 10);
+    // 나이표와 삼재와 신살은 한국어에만 있다. 2027년 소개는 영어와 일본어에도 있고 한국 이름은 영어와 일본어에만 있다. 띠 궁합은 세 언어에 있다.
+    expect(links).toHaveLength(locale === "ko" ? 15 : locale === "en" || locale === "ja" ? 13 : 10);
     for (const { href, label } of links) {
       expect(known.has(href), `${label} ${href}`).toBe(true);
       expect(label.trim()).not.toBe("");
