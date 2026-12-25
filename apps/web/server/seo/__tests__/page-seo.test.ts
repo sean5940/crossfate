@@ -100,7 +100,7 @@ describe("띠별 신년 운세 페이지 제목", () => {
   });
 
   it("영어 제목·h1·설명은 영어 띠 이름을 쓰고 한글이 없다", () => {
-    expect(publicPageTitle(ddi("goat"), "en")).toBe("2027 Goat (Yang) New Year Fortune and Samjae | Crossfate");
+    expect(publicPageTitle(ddi("goat"), "en")).toBe("2027 Goat (Yang) Fortune by Birth Year, 1955 to 2027 | Crossfate");
     expect(publicPageHeading(ddi("goat"), "en")).toBe("2027 Goat (Yang) Fortune");
     for (const slug of DDI_SLUGS) expect(newyearDdiPageDescription(slug, "en")).not.toMatch(/[가-힣]/);
   });
