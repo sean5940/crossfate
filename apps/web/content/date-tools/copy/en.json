@@ -266,5 +266,28 @@
     "toTaekilNote": "Enter your birth date in taekil to find which of these days suit your birth chart.",
     "toTaekil": "Pick days with my chart",
     "disclaimer": "This is an old custom, so take it as fun. Set the actual date by your real circumstances."
+  },
+  "iljinNow": {
+    "title": "Today's sign",
+    "note": "This is today's date in Korea. It moves on at midnight Korean time.",
+    "weekTitle": "This week's iljin",
+    "weekLead": "An iljin is the stem and branch given to a day. The same pair comes back every sixty days.",
+    "date": "Date",
+    "lunar": "Lunar date",
+    "iljin": "Iljin",
+    "today": "Today"
+  },
+  "taekilLook": {
+    "rulesTitle": "What we look for",
+    "rulesLead": "Every day has a stem. We compare it with your Day Master to find its Ten God, and pick up to {max} days a month.",
+    "purpose": "Purpose",
+    "gods": "Ten Gods we pick",
+    "son": "Son eomneun nal",
+    "required": "Only these days",
+    "preferred": "These days come first",
+    "sampleTitle": "What a pick looks like",
+    "sampleNote": "This sample picks moving days in {yearMonth} for someone whose Day Master is {stem}.",
+    "legend": "Filled days are the picks. Days with only an outline are son eomneun nal. The small numbers are lunar dates.",
+    "picked": "Picked"
   }
 }
