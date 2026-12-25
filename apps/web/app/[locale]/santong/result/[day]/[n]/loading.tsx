@@ -7,8 +7,7 @@ import type { JSX } from "react";
 
 import { omikujiCopy } from "@/components/omikuji/copy-by-locale";
 import { OmikujiFrameTitle } from "@/components/omikuji/OmikujiFrameTitle";
-import { OmikujiLocalePick } from "@/components/omikuji/OmikujiLocalePick";
-import { screensByLocale } from "@/components/omikuji/screens-by-locale";
+import { useOmikujiRootLocale } from "@/components/omikuji/root-locale";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { ScreenFrame } from "@/components/ui/ScreenFrame";
 import { omikujiPath, type OmikujiLocale } from "@/server/omikuji/paths";
@@ -18,7 +17,7 @@ const POEM_BARS = ["w-full", "w-11/12", "w-10/12"];
 const ITEM_BARS = ["w-full", "w-10/12", "w-11/12", "w-9/12", "w-full"];
 
 export default function Loading(): JSX.Element {
-  return <OmikujiLocalePick screens={screensByLocale((locale) => <Screen locale={locale} />)} />;
+  return <Screen locale={useOmikujiRootLocale()} />;
 }
 
 function Screen({ locale }: { locale: OmikujiLocale }): JSX.Element {

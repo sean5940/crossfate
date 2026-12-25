@@ -8,7 +8,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import Home from "@/app/[locale]/page";
 
-import { HomeOmikujiEntry } from "../HomeOmikujiEntry";
 import { HOME_OMIKUJI_ENTRY_COPY_KO, HOME_OMIKUJI_ENTRY_UX_KEYS, homeOmikujiEntryCopy, homeOmikujiEntryHref } from "../omikuji-entry";
 
 vi.mock("server-only", () => ({}));
@@ -24,7 +23,7 @@ afterEach(() => {
 });
 
 /** 본문만 본다. 내비게이션의 오늘의 운세 항목은 입구 묶음이 아니다. */
-async function renderHomeMain(locale: "ko" | "en" | "ja"): Promise<Element> {
+async function renderHomeMain(locale: "ko" | "en" | "ja" | "zh-hant" | "th" | "vi"): Promise<Element> {
   const { container } = render(await Home({ params: Promise.resolve({ locale }) }));
   const main = container.querySelector("main");
   if (main === null) throw new Error("첫 화면에 main 이 없다");
@@ -33,11 +32,11 @@ async function renderHomeMain(locale: "ko" | "en" | "ja"): Promise<Element> {
 
 describe("첫 화면 뽑기 입구", () => {
   it("omikuji entry on korean and english home", async () => {
-    vi.stubEnv("ENABLED_LOCALES", "ko,en,ja");
+    vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,zh-hant,th,vi");
     expect(homeOmikujiEntryHref("ko")).toBe("/santong");
     expect(homeOmikujiEntryHref("en")).toBe("/en/santong");
     expect(homeOmikujiEntryHref("ja")).toBe("/ja/santong");
-    expect(homeOmikujiEntryHref("th")).toBeNull();
+    for (const locale of ["zh-hant", "th", "vi"] as const) expect(homeOmikujiEntryHref(locale)).toBe(`/${locale}/santong`);
 
     // 한국어: 안내 하나와 링크 하나가 진입 조각 목록 뒤 묶음에 있다.
     const ko = await renderHomeMain("ko");
@@ -65,14 +64,14 @@ describe("첫 화면 뽑기 입구", () => {
     expect(en.querySelectorAll('a[href="/santong"]')).toHaveLength(0);
     cleanup();
 
-    // 일본어: 같은 자리에 일본어 글과 일본어 주소의 입구가 하나 있다.
-    const ja = await renderHomeMain("ja");
-    const jaLink = ja.querySelectorAll(`[data-ux-key="${HOME_OMIKUJI_ENTRY_UX_KEYS.link}"]`);
-    expect([...jaLink].map((a) => [a.getAttribute("href"), a.textContent])).toEqual([["/ja/santong", homeOmikujiEntryCopy("ja").link]]);
-    expect(ja.querySelector(`[data-ux-key="${HOME_OMIKUJI_ENTRY_UX_KEYS.lead}"]`)?.textContent).toBe(homeOmikujiEntryCopy("ja").lead);
-    cleanup();
-
-    // 산통 화면이 없는 언어면 아무것도 그리지 않는다.
-    expect(render(<HomeOmikujiEntry locale="th" />).container.innerHTML).toBe("");
+    // 다른 언어: 같은 자리에 그 언어 글과 그 언어 주소의 입구가 하나 있다.
+    for (const locale of ["ja", "zh-hant", "th", "vi"] as const) {
+      const main = await renderHomeMain(locale);
+      const { link: label, lead: text } = homeOmikujiEntryCopy(locale);
+      const entry = main.querySelectorAll(`[data-ux-key="${HOME_OMIKUJI_ENTRY_UX_KEYS.link}"]`);
+      expect([...entry].map((a) => [a.getAttribute("href"), a.textContent])).toEqual([[`/${locale}/santong`, label]]);
+      expect(main.querySelector(`[data-ux-key="${HOME_OMIKUJI_ENTRY_UX_KEYS.lead}"]`)?.textContent).toBe(text);
+      cleanup();
+    }
   });
 });

@@ -6,6 +6,7 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { OMIKUJI_RESULT_COPY_KO, OMIKUJI_SLIP_FRAME_COPY_KO, type OmikujiResultCopy } from "../copy";
+import { omikujiActionTexts } from "../client-texts-by-locale";
 import { OmikujiResultActions } from "../OmikujiResultActions";
 import type { ShareImageSpec } from "../share-image";
 
@@ -25,8 +26,8 @@ vi.mock("../share-image-context", () => ({
 afterEach(cleanup);
 
 const SPEC = {} as ShareImageSpec;
-const textsOf = (isSlip?: boolean) => {
-  const { container } = render(<OmikujiResultActions spec={SPEC} url="https://crossfate.example/santong/s/a" grade="kyo" isSlip={isSlip} />);
+const textsOf = (isSlip: boolean) => {
+  const { container } = render(<OmikujiResultActions spec={SPEC} url="https://crossfate.example/santong/s/a" grade="kyo" texts={omikujiActionTexts("ko", "흉", isSlip)} />);
   return [...container.querySelectorAll("p")].map((node) => node.textContent);
 };
 
@@ -36,12 +37,12 @@ describe("결과 화면의 저장·공유 안내 문구", () => {
   });
 
   it("옛 결과는 옛 문구를 그대로 쓴다", () => {
-    expect(textsOf()).toEqual([OMIKUJI_RESULT_COPY_KO.saveNote, OMIKUJI_RESULT_COPY_KO.shareBoxLabel]);
+    expect(textsOf(false)).toEqual([OMIKUJI_RESULT_COPY_KO.saveNote, OMIKUJI_RESULT_COPY_KO.shareBoxLabel]);
   });
 
   it("한국어 밖 화면이 저장하고 보내는 그림 파일은 산통 이름이다", () => {
     const fileNameOf = (locale: "ko" | "en" | "ja") =>
-      render(<OmikujiResultActions spec={SPEC} url="https://crossfate.example/santong/s/a" grade="kyo" isSlip locale={locale} />)
+      render(<OmikujiResultActions spec={SPEC} url="https://crossfate.example/santong/s/a" grade="kyo" texts={omikujiActionTexts(locale, "x", true)} />)
         .container.querySelector("[data-file-name]")
         ?.getAttribute("data-file-name");
     expect(fileNameOf("en")).toBe("crossfate-santong.png");

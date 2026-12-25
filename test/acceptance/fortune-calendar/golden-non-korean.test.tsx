@@ -44,6 +44,9 @@
  *
  * 골든 대체(feat/santong-locales): 일본어 메뉴에 산통이 들어가 ja 두 골든에 메뉴 항목 하나가 더해졌다.
  * 그 밖의 언어는 그대로다.
+ *
+ * 골든 대체(feat/santong-locales-2): 번체 중국어·태국어·베트남어 메뉴에도 산통이 들어가 세 언어의 두 골든에 메뉴 항목 하나가 더해졌다.
+ * 그 밖의 언어는 그대로다.
  */
 
 import { existsSync } from "node:fs";

@@ -11,6 +11,7 @@ import { notFound } from "next/navigation";
 import type { JSX } from "react";
 
 import { KR_DISPLAY } from "@/components/newyear/kr-ui";
+import { omikujiDrawTexts } from "@/components/omikuji/client-texts-by-locale";
 import { omikujiCopy } from "@/components/omikuji/copy-by-locale";
 import { OmikujiDrawPanelByLocale } from "@/components/omikuji/OmikujiDrawPanel";
 import { OmikujiFrameTitle } from "@/components/omikuji/OmikujiFrameTitle";
@@ -88,7 +89,12 @@ export default async function OmikujiPage({ params }: Params): Promise<JSX.Eleme
         open={openLocales({ ENABLED_LOCALES: process.env.ENABLED_LOCALES })}
         title={<OmikujiFrameTitle title={head.drawTitle} backHref={publicPath(locale, "")} backLabel={head.drawBack} />}
       >
-        <OmikujiDrawPanelByLocale locale={locale} remaining={remaining} lastResultPath={remaining === 0 ? omikujiResultPath(today, 3, locale) : null}>
+        <OmikujiDrawPanelByLocale
+          locale={locale}
+          texts={omikujiDrawTexts(locale)}
+          remaining={remaining}
+          lastResultPath={remaining === 0 ? omikujiResultPath(today, 3, locale) : null}
+        >
           <h1 data-ux-key={`${UX}page_title`} className={KR_DISPLAY}>
             {draw.title}
           </h1>

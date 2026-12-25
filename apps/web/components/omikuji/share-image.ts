@@ -1,16 +1,13 @@
 /**
- * 결과 공유 이미지 만들기와 저장이다 (ADR-0042 2.7·6절). 클라이언트 컴포넌트에서만 쓴다.
+ * 결과 공유 이미지 만들기와 저장이다 (ADR-0042 2.7·6절). 클라이언트 컴포넌트가 그리기와 저장을 쓴다. 쪽지 판 명세는 `slip-image-spec.ts` 가 만든다.
  *
  * 이미지 명세에는 토큰·뽑기 ID·공유 ID·날짜·회차·남은 횟수 칸이 없다.
  * 캔버스(1080x1350)에 단계 이름·시조 세 줄·수묵화·풀이 첫 문장·오늘 해 볼 일·표기만 그린다.
  */
 
-import { omikujiPath, type OmikujiLocale } from "../../server/omikuji/paths";
-import type { OmikujiResultView, OmikujiSlipContent } from "../../server/omikuji/result-view";
+import type { OmikujiResultView } from "../../server/omikuji/result-view";
 
 import { OMIKUJI_RESULT_COPY_KO, type OmikujiResultCopy } from "./copy";
-import { omikujiForeignCopy } from "./copy-by-locale";
-import { gradeFigureSrc } from "./grade-figure";
 import { drawSlipShareImage, loadSlipFonts, type SlipShareImage } from "./slip-share-image";
 
 export const SHARE_IMAGE_SIZE = { width: 1080, height: 1350 } as const;
@@ -46,7 +43,6 @@ export interface ShareImageSpec {
   slip?: SlipShareImage;
 }
 
-
 /** 풀이의 첫 문장이다. 마침표·물음표·느낌표가 없으면 전체다. */
 function firstSentence(reading: string): string {
   const end = reading.search(/[.?!]/);
@@ -65,46 +61,6 @@ export function buildShareImageSpec(
     todoLine: `${copy.todoPrefix}${verse.todo}`,
     artSrc: view.inkSrc,
     footer: copy.imageFooter,
-  };
-}
-
-const SLIP_IMAGE_COPY_KO = { heading: "산통을 흔들어 뽑은 운세", address: "crossfate.app/santong", brand: "교차운세" } as const;
-
-function slipImageCopy(locale: OmikujiLocale): Pick<SlipShareImage, "heading" | "address" | "brand"> {
-  if (locale === "ko") return SLIP_IMAGE_COPY_KO;
-  const { heading, brand } = omikujiForeignCopy(locale).image;
-  return { heading, address: `crossfate.app${omikujiPath(locale)}`, brand };
-}
-
-/**
- * 쪽지 판 이미지 명세다. 등급 이름에 한자 라벨을 붙이고 풀이 자리에는 첫 항목 줄을 쓴다.
- * 다른 언어 보기에는 한자가 없어 이름만 쓴다. 할 일 줄이 없어 그 자리는 비워 둔다. 막대 번호·토큰·뽑기 ID 는 담지 않는다.
- */
-export function buildSlipShareImageSpec(
-  view: Pick<OmikujiSlipContent, "grade" | "gradeName" | "gradeHanja" | "poem" | "items">,
-  copy: OmikujiResultCopy = OMIKUJI_RESULT_COPY_KO,
-  locale: OmikujiLocale = "ko",
-): ShareImageSpec {
-  const first = view.items[0];
-  const { heading, address, brand } = slipImageCopy(locale);
-  return {
-    gradeName: `${view.gradeName} ${view.gradeHanja}`.trimEnd(),
-    sijo: [view.poem[0], view.poem[1], view.poem[2]],
-    readingSummary: first === undefined ? "" : `${first.label}: ${first.line}`,
-    todoLine: "",
-    artSrc: gradeFigureSrc(view.grade),
-    footer: copy.imageFooter,
-    slip: {
-      gradeName: view.gradeName,
-      gradeHanja: view.gradeHanja,
-      heading,
-      poem: view.poem,
-      itemLabel: first?.label ?? "",
-      itemLine: first?.line ?? "",
-      address,
-      brand,
-      locale,
-    },
   };
 }
 

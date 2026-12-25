@@ -22,7 +22,7 @@ import {
 import { omikujiCopy } from "../copy-by-locale";
 import * as english from "../copy.en";
 import { gradeFigureAlt } from "../grade-figure";
-import { buildSlipShareImageSpec } from "../share-image";
+import { buildSlipShareImageSpec } from "../slip-image-spec";
 
 /** 문구 묶음의 글을 자리와 함께 모은다. 함수 칸은 넣을 수 있는 값으로 불러 본다. */
 function textsOf(value: unknown, path = ""): { path: string; text: string }[] {

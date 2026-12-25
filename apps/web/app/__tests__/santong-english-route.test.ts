@@ -1,13 +1,14 @@
 // @vitest-environment node
 /**
- * 영어·일본어 산통 화면(`/en/santong/...`, `/ja/santong/...`)이 한국어와 같은 기록을 그 언어 글로 그리는지 본다.
+ * 한국어 밖 산통 화면(`/en/santong/...` 따위)이 한국어와 같은 기록을 그 언어 글로 그리는지 본다.
  * 기록에는 언어가 없어 한국어로 뽑은 결과와 공유를 다른 언어 주소로 열어도, 그 반대로 열어도 같은 등급과 번호가 나와야 한다.
  */
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { omikujiCopy, omikujiForeignCopy } from "@/components/omikuji/copy-by-locale";
-import { EXPRESSION_FOREIGN_DRAW_TERMS_EN, EXPRESSION_FOREIGN_DRAW_TERMS_JA } from "@/content/expressions/check";
+import { santongExpressions } from "@/content/expressions";
+import { EXPRESSION_FOREIGN_DRAW_TERMS_EN, EXPRESSION_FOREIGN_DRAW_TERMS_JA, SANTONG_TEXT_RULES } from "@/content/expressions/check";
 import { OMIKUJI_EXPRESSIONS_EN } from "@/content/expressions/omikuji.en";
 import { OMIKUJI_EXPRESSIONS_JA } from "@/content/expressions/omikuji.ja";
 import { OMIKUJI_FORTUNE_ITEMS_V2, OMIKUJI_SLIP_POOL_KO_V2 } from "@/content/omikuji/slips-v2.ko";
@@ -136,6 +137,44 @@ describe("일본어 산통 결과", () => {
   });
 });
 
+describe.each(["zh-hant", "th", "vi"] as const)("%s 산통 결과", (locale) => {
+  const pack = santongExpressions(locale);
+
+  it("모든 등급과 번호에서 같은 기록을 그 언어 글로 열고 한국어와 그 나라 점대 이름이 남지 않는다", async () => {
+    for (const grade of OMIKUJI_SLIP_GRADES) {
+      for (const no of [1, 2, 3] as const) {
+        const where = `${grade} ${no}`;
+        const deps = await slipWorld(outcomeOf(grade, no));
+        const { kind, main } = await resultHtml(deps, locale);
+        expect(kind, where).toBe("found");
+        const poem = pack.poems[grade].find((candidate) => candidate.no === no);
+        const texts = [pack.grades[grade].name.value, pack.grades[grade].description, omikujiCopy(locale).stickNumber(17), ...(poem?.lines ?? ["시 없음"])];
+        for (const item of OMIKUJI_FORTUNE_ITEMS_V2) texts.push(pack.items[item].name.value, pack.lines[grade][item][no - 1] ?? "줄 없음");
+        expect(texts.filter((text) => !main.includes(text)), where).toEqual([]);
+        expect(main.match(/<dt/g), where).toHaveLength(OMIKUJI_FORTUNE_ITEMS_V2.length);
+        for (const [screen, html] of [["결과", main], ["공유", await sharedHtml(deps, locale)]] as const) {
+          expect(HANGUL.exec(withoutKorean(html))?.[0], `${where} ${screen}`).toBeUndefined();
+          expect(SANTONG_TEXT_RULES[locale].foreignDraw.filter((pattern) => pattern.test(visibleText(html))), `${where} ${screen}`).toEqual([]);
+        }
+      }
+    }
+  });
+
+  it("링크와 공유 주소, 공유 메타데이터가 모두 그 언어 주소와 그 언어 그림이다", async () => {
+    const { main } = await resultHtml(await slipWorld(outcomeOf("daikichi", 1)), locale);
+    const hrefs = [...main.matchAll(/href="([^"]+)"/g)].map((match) => match[1] ?? "");
+    expect(hrefs.length).toBeGreaterThan(0);
+    expect(hrefs.filter((href) => !href.startsWith(`/${locale}`))).toEqual([]);
+    expect(main).toContain(`crossfate.app/${locale}/santong/s/${SHARE_ID}?utm_source=santong_share&utm_medium=share&utm_campaign=santong-${locale}&share=santong`);
+
+    const metadata = await sharedMetadata({ params: Promise.resolve({ locale, shareId: SHARE_ID }) });
+    expect(HANGUL.test(JSON.stringify(metadata))).toBe(false);
+    expect(metadata.title).toBe(omikujiCopy(locale).shared.pageTitle(pack.grades.daikichi.name.value));
+    expect(metadata.alternates).toEqual({ canonical: `https://crossfate.app/${locale}/santong/s/${SHARE_ID}` });
+    expect(metadata.openGraph?.images).toEqual([{ url: `https://crossfate.app/omikuji/og/${locale}-v2/daikichi.png`, width: 1200, height: 630 }]);
+  });
+});
+
 describe("영어 산통 결과", () => {
   it("모든 등급과 번호에서 같은 기록을 두 언어로 열고 영어 화면에는 한국어와 다른 나라 뽑기 이름이 남지 않는다", async () => {
     for (const grade of OMIKUJI_SLIP_GRADES) {
@@ -237,6 +276,6 @@ describe("영어 공유 메타데이터", () => {
       title: "We couldn't find this stick",
       robots: { index: false },
     });
-    expect((await sharedMetadata({ params: Promise.resolve({ locale: "th", shareId: SHARE_ID }) })).robots).toEqual({ index: false });
+    expect((await sharedMetadata({ params: Promise.resolve({ locale: "id", shareId: SHARE_ID }) })).robots).toEqual({ index: false });
   });
 });
