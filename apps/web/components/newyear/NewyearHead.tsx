@@ -31,7 +31,7 @@ export function NewyearBar({ locale, backHref, backUxKey }: { locale: NewyearLoc
   // 아주 좁은 폭에서는 서비스 이름이 오른쪽의 언어 고르기와 겹친다. 이름이 긴 언어는 더 일찍 숨긴다.
   const narrow = locale === "ko" || locale === "en" ? "max-[339px]:hidden" : "max-[389px]:hidden";
   return (
-    <div className="-mx-4 min-[1100px]:mx-0">
+    <div data-print-hide="" className="-mx-4 min-[1100px]:mx-0">
       <div className="flex h-14 items-center gap-1 px-1 min-[1100px]:px-0">
         <Link
           href={backHref}
