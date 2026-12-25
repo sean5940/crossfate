@@ -240,5 +240,22 @@ describe("줄과 함께 있는 종", () => {
     await pick(3);
     await wait(60_000);
     expect([seen.bright, has("ux.bell.02.open")]).toEqual([1, true]);
+    // 0시가 지나도 방금 건 소원과 보내기·저장은 눈앞에 남는다.
+    expect(section()?.querySelector("[role=status]")?.textContent).toContain(wishes[2]);
+    expect([has("ux.bell.02.send"), has("ux.bell.02.save")]).toEqual([true, true]);
+    await click("ux.bell.02.open");
+    await pick(5);
+    expect(saved()).toEqual([{ wish: 3, day: "2026-12-31" }, { wish: 5, day: "2027-01-01" }]);
+  });
+
+  it("다 친 종에서 걸면 종 쪽 단추가 내려간 뒤에 줄로 움직인다", async () => {
+    await open(evening(), null, 33);
+    await click("ux.bell.01.wish");
+    await wait(20);
+    const left: boolean[] = [];
+    Element.prototype.scrollIntoView = () => void left.push(has("ux.bell.01.wish"));
+    await pick(1);
+    await wait(20);
+    expect(left).toEqual([false]);
   });
 });

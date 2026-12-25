@@ -29,6 +29,7 @@ import { BellClock } from "./BellClock";
 import { BellShare } from "./BellShare";
 import { BellStage } from "./BellStage";
 import { SavePicture } from "./SavePicture";
+import { focusSoon } from "./WishPicker";
 import { WishWords } from "./WishWords";
 import { useBellRoom } from "./use-bell-room";
 
@@ -104,6 +105,10 @@ export function BellPlay({
   const haloRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const logRef = useRef<HTMLOListElement>(null);
+  /** 내 몫을 다 쳤을 때 치는 단추 자리에 오는 글 */
+  const nextRef = useRef<HTMLParagraphElement>(null);
+  /** 치는 단추에 초점이 있다. 단추가 사라진 뒤에는 물어볼 수 없어 적어 둔다. */
+  const strikeFocused = useRef(false);
 
   const roomId = room?.id ?? null;
   const [opening, setOpening] = useState(false);
@@ -254,6 +259,9 @@ export function BellPlay({
   // 누르고 있는 동안 남이 마지막을 채우면 단추가 사라져 손을 뗀 것을 모른다. 당겨 둔 당목을 놓아준다.
   useEffect(() => {
     if (full || turnOver) engineRef.current?.cancel();
+    // 초점이 있던 단추가 글로 바뀌면 그 글로 옮긴다.
+    if (turnOver && strikeFocused.current) focusSoon(nextRef);
+    if (full || turnOver) strikeFocused.current = false;
   }, [full, turnOver]);
 
   /** 누르는 손짓 셋을 단추와 종이 함께 쓴다. */
@@ -288,7 +296,11 @@ export function BellPlay({
       event.preventDefault();
       engineRef.current?.release();
     },
+    onFocus() {
+      strikeFocused.current = true;
+    },
     onBlur() {
+      strikeFocused.current = false;
       engineRef.current?.cancel();
     },
     // 화면 낭독기는 누름 없이 click 만 보낸다. 손가락·마우스의 click 은 위에서 이미 쳤다.
@@ -321,7 +333,7 @@ export function BellPlay({
     engineRef.current?.show(0);
   };
 
-  /** 치던 횟수를 이어받은 종을 서버에 건다. 내가 친 만큼은 내 몫에서 뺀다. */
+  /** 치던 횟수를 이어받은 종을 서버에 건다. 내가 친 만큼만 내 몫에서 뺀다. 넘겨받은 횟수는 친구가 친 것이다. */
   const openRoom = async () => {
     setOpening(true);
     const strikes = countRef.current;
@@ -331,7 +343,7 @@ export function BellPlay({
       setRoomOff(true);
       return;
     }
-    writeMine(id, Math.min(limit, strikes));
+    writeMine(id, Math.min(limit, strikes - received));
     const wish = new URLSearchParams(window.location.search).get("w");
     router.push(`${new URL(pageUrl).pathname}/${id}${wish === null ? "" : `?${new URLSearchParams({ w: wish })}`}`);
   };
@@ -349,6 +361,10 @@ export function BellPlay({
   const sentWish = wishDoor?.sent ?? null;
   /** 다 찬 종에서는 소원지 걸기가 주인공이다. 오늘 이미 걸었으면 그림 저장이 주인공이다. */
   const wishFirst = wishDoor !== null && !wished;
+  /** 친구의 소원으로 온 사람이 먼저 종을 쳤다. 「같이 걸기」 를 큰 단추로 남기고 넘기는 단추를 그 아래에 작게 둔다. */
+  const friendFirst = wishFirst && sentWish !== null && joined && !full;
+  /** 혼자 치던 종을 여럿이 치는 종으로 열 수 있다. */
+  const canOpenRoom = roomId === null && together;
   /**
    * 소원 링크가 곧 종 링크라서 소원지를 건 뒤에는 이쪽 단추를 내린다. 여럿이 치는 종은 다음 사람을 불러야 하고
    * 그 종을 열지 못했으면 주소로 넘기라고 알리므로 작게 남긴다.
@@ -413,7 +429,11 @@ export function BellPlay({
 
       <div className="relative mx-auto grid max-w-[560px] grid-cols-[minmax(0,1fr)] gap-3 px-5 pb-6">
         {/* 이어서 두 번 눌러도 넘기기가 눌리지 않게 치는 단추는 늘 종 바로 아래 같은 자리에 둔다. */}
-        {turnOver ? <p className={`${KR_BRAND} flex min-h-14 items-center justify-center text-center`}>{copy.together.next}</p> : null}
+        {turnOver ? (
+          <p ref={nextRef} tabIndex={-1} className={`${KR_BRAND} flex min-h-14 items-center justify-center text-center`}>
+            {copy.together.next}
+          </p>
+        ) : null}
         {full || turnOver ? null : (
           <button
             type="button"
@@ -425,6 +445,11 @@ export function BellPlay({
             {joined ? copy.strikeAgain : copy.strike}
           </button>
         )}
+        {failed ? (
+          <p role="alert" className={`${KR_LABEL} text-center text-balance`}>
+            {copy.together.failed}
+          </p>
+        ) : null}
 
         <div role="status" className="flex min-h-[112px] flex-col justify-center">
           {sentWish !== null && !wished && !struck && viewing === null ? (
@@ -433,8 +458,8 @@ export function BellPlay({
               <p className={`${KR_BRAND} text-balance`}>
                 <WishWords text={sentWish} row={wishDoor?.sentRow} />
               </p>
-              {/* 다 찬 종에는 바로 아래에 같은 단추가 있다. */}
-              {full ? null : (
+              {/* 다 찬 종과 이미 친 종에는 바로 아래에 같은 단추가 있다. */}
+              {full || joined ? null : (
                 <Button variant="link" onClick={() => sendBellSignal({ kind: "go", pick: false })} uxKey="ux.bell.01.wish_join">
                   {wishDoor?.join}
                 </Button>
@@ -468,28 +493,29 @@ export function BellPlay({
               </Button>
             )}
           </>
-        ) : !joined ? null : roomId !== null || !together ? (
-          share(false)
-        ) : (
+        ) : !joined ? null : (
           <>
+            {friendFirst ? (
+              <Button onClick={() => sendBellSignal({ kind: "go", pick: false })} uxKey="ux.bell.01.wish_join">
+                {wishDoor?.join}
+              </Button>
+            ) : null}
+            {canOpenRoom ? null : share(friendFirst)}
             {roomOff ? (
               <>
-                {share(false)}
+                {share(friendFirst)}
                 <p role="status" className={`${KR_LABEL} text-center`}>
                   {copy.together.off}
                 </p>
               </>
             ) : null}
-            <Button variant={roomOff ? "secondary" : "primary"} onClick={() => void openRoom()} disabled={opening} uxKey="ux.bell.01.together">
-              {copy.together.start}
-            </Button>
+            {canOpenRoom ? (
+              <Button variant={roomOff || friendFirst ? "secondary" : "primary"} onClick={() => void openRoom()} disabled={opening} uxKey="ux.bell.01.together">
+                {copy.together.start}
+              </Button>
+            ) : null}
           </>
         )}
-        {failed ? (
-          <p role="alert" className={`${KR_LABEL} text-center`}>
-            {copy.together.failed}
-          </p>
-        ) : null}
         {roomId === null || full || turnOver ? null : (
           <p className={`${KR_LABEL} text-center`}>{fillBell(copy.together.turn, { limit, left: limit - mine })}</p>
         )}

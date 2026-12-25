@@ -1,4 +1,5 @@
 /** 소원줄을 서버와 주고받는 자리다. 브라우저에서 쓴다. 실패는 던지지 않고 값으로 알린다. */
+import { BELL_WAIT_MS } from "./room";
 import { WISH_COUNT, WISH_LAST_DAY, WISH_SEASON, isWish } from "./wish";
 
 const WISHES_API = "/api/bell/wishes";
@@ -18,7 +19,7 @@ export type WishAnswer = WishBoard | "busy" | "off";
 
 async function ask(init?: RequestInit): Promise<WishAnswer> {
   try {
-    const response = await fetch(WISHES_API, init);
+    const response = await fetch(WISHES_API, { ...init, signal: AbortSignal.timeout(BELL_WAIT_MS) });
     if (response.status === 429) return "busy";
     if (!response.ok) return "off";
     const board = (await response.json()) as WishBoard;

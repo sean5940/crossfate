@@ -6,7 +6,7 @@ import { WISH_END } from "@/lib/bell/wish";
 
 const isOn = (value: string | undefined) => value?.trim().toLowerCase() === "on";
 
-/** 여럿이 이어 치는 종. 꺼져 있으면 `/bell/<아이디>` 와 종 API 가 404 이고 화면은 혼자 치는 종만 보인다. */
+/** 여럿이 이어 치는 종. 꺼져 있으면 종 API 는 404 이고 `/bell/<아이디>` 는 혼자 치는 종으로 보낸다. */
 export function isTogetherOn(): boolean {
   return isOn(process.env.BELL_TOGETHER);
 }

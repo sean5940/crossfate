@@ -130,6 +130,11 @@ const SAVED_PAIR: WishScene = {
   gap: 44,
 };
 
+/** 그림에 적는 주소다. 그림은 아는 사람 밖으로도 퍼지므로 여럿이 치는 종의 아이디를 뗀다. */
+export function bellAddress(address: string): string {
+  return address.replace(/\/bell\/.*$/, "/bell");
+}
+
 export async function drawWishPicture({
   sheets,
   place,
@@ -160,7 +165,7 @@ export async function drawWishPicture({
     g.fillText(place, width / 2, 1210, width - 120);
     g.fillStyle = COLORS["kr-mosi-muted"];
     g.font = `500 32px ${fontFamily}`;
-    g.fillText(address, width / 2, 1276, width - 120);
+    g.fillText(bellAddress(address), width / 2, 1276, width - 120);
     return await new Promise((done) => canvas.toBlob(done, "image/png"));
   } catch {
     return null;

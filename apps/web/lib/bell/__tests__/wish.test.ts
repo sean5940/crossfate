@@ -8,7 +8,13 @@ import { BELL_LOCALES } from "@/i18n/bell-locales";
 import { bellWishPreviewSrc } from "@/lib/bell/art";
 import { fillBell } from "@/lib/bell/fill";
 import { WISH_COUNT, WISH_ROW, currentRow, readSentWish, wishLayout, wishPlace } from "@/lib/bell/wish";
+import { bellAddress } from "@/lib/bell/wish-picture";
 import { nthWord, rowWord } from "@/lib/bell/wish-words";
+
+it("그림에 적는 주소에는 여럿이 치는 종의 아이디가 없다", () => {
+  const ends = ["/bell", "/bell/abcdeABCDE", "/en/bell/abcdeABCDE", "/ja/bell"];
+  expect(ends.map((end) => bellAddress(`crossfate.app${end}`))).toEqual(["crossfate.app/bell", "crossfate.app/bell", "crossfate.app/en/bell", "crossfate.app/ja/bell"]);
+});
 
 describe("줄과 차례", () => {
   it("서른세 장마다 새 줄이고 막 다 찬 줄은 그대로 보인다", () => {

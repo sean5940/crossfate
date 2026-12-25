@@ -53,7 +53,7 @@
     "pass": "Pass the bell to a friend",
     "passText": "This bell has rung {n} of 33 times. Number {next} is yours.",
     "roomText": "Our bell has rung {n} of 33 times. The next strike is yours.",
-    "doneText": "This bell has all 33 strikes.",
+    "doneText": "This bell has rung all 33 times.",
     "copy": "Copy the link",
     "copied": "Link copied. Paste it into your chat.",
     "copyFailed": "The link didn’t copy. Press and hold it below to copy."

@@ -111,6 +111,9 @@ export function WishPaper({
       setReading(null);
     }
     if (day !== dayRef.current) {
+      // 0시가 지나도 방금까지 보던 내 소원지를 펼쳐 둔다. 보내기와 저장이 눈앞에서 사라지지 않는다.
+      const before = hungOn(papersRef.current, dayRef.current);
+      if (before >= 0) setReading((now) => now ?? before);
       dayRef.current = day;
       setToday(day);
       setJustHung(false);
@@ -205,7 +208,8 @@ export function WishPaper({
     setPicking(false);
     setReading(null);
     sendBellSignal({ kind: "today", hung: true });
-    sectionRef.current?.scrollIntoView({ block: "start", behavior: smooth });
+    // 종 쪽 단추가 내려가 줄이 올라간 뒤에 움직인다.
+    requestAnimationFrame(() => sectionRef.current?.scrollIntoView({ block: "start", behavior: smooth }));
     focusSoon(resultRef);
   };
 
