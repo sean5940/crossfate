@@ -1,0 +1,17 @@
+/**
+ * 이번 주·올해·그룹 풀이의 한국어 밖 문장이다. 한국어 문장은 `weekly-dictionary.ts`·`year-dictionary.ts`·`group-deep-content.ts` 상수가 정본이다.
+ * 어느 문장을 고를지는 한국어와 같은 번호 계산을 쓴다. 그래서 같은 사람은 어느 언어로 보아도 같은 뜻의 문장을 받는다.
+ */
+import { isFortuneCalendarLocale, type FortuneCalendarForeignLocale } from "@/i18n/fortune-calendar-locales";
+import en from "@/i18n/en/fortune-calendar-lines.json";
+import ja from "@/i18n/ja/fortune-calendar-lines.json";
+
+export type FortuneLines = typeof en;
+
+const LINES: Readonly<Record<FortuneCalendarForeignLocale, FortuneLines>> = { en, ja };
+
+/** 한국어면 null 이고 부르는 쪽이 한국어 사전을 쓴다. 문장이 없는 언어면 던진다. 한국어 글이 다른 언어 화면에 새지 않게 한다. */
+export function fortuneLines(locale: string): FortuneLines | null {
+  if (!isFortuneCalendarLocale(locale)) throw new Error(`운세 문장이 없는 언어다: ${locale}`);
+  return locale === "ko" ? null : LINES[locale];
+}

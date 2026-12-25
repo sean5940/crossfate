@@ -1,0 +1,297 @@
+{
+  "join": " ",
+  "week": {
+    "pools": [
+      [
+        "The best plan this week is simply a meal together.",
+        "Whoever texts first gets one extra laugh this week.",
+        "Keep one small promise and you'll trust each other a little more.",
+        "Walk down a street neither of you knows and you'll have something new to talk about.",
+        "There's a day this week when a kind tone of voice melts everything.",
+        "Ten minutes on the phone after work makes the whole day feel lighter.",
+        "Even on busy days, a quick \"how are you\" goes a long way.",
+        "That movie you keep saying you'll watch? This is the week you finally do.",
+        "It's easier when one of you plans and the other goes along.",
+        "A small gift is remembered longer than usual this week.",
+        "You spend more time in a silence that doesn't feel awkward.",
+        "It's a good week to bring up the talk you've been putting off.",
+        "Clean or tidy something together and your mood clears up too.",
+        "If one of you looks worn out, a bowl of warm soup helps.",
+        "You find a dish you love at a place you've never tried.",
+        "Leave extra time before you meet and there's less to argue about.",
+        "One evening, you listen to each other's day all the way through.",
+        "Take a photo together and you'll look back at it for years.",
+        "One of you gives way, and the other remembers and returns the favor.",
+        "The earlier you settle the weekend plan, the easier you both feel.",
+        "Play a song you both like and the mood softens.",
+        "If something gets misread, a call fixes it faster than a text.",
+        "One shared laugh ends up being the moment of the week.",
+        "You're both generous with compliments through the weekdays.",
+        "A slow breakfast face to face changes the whole day."
+      ],
+      [
+        "You both take your time picking the right words this week.",
+        "You walk at different speeds, but it feels good once you fall into step.",
+        "When one of you is swamped, the other takes care of dinner.",
+        "Take turns choosing where to meet and there's less to grumble about.",
+        "One small joke clears the awkward air.",
+        "You grow closer by lending each other something you treasure.",
+        "Good news comes from somewhere neither of you expected.",
+        "Meet earlier than usual and the day feels longer.",
+        "Talk about what you'll spend ahead of time and you'll both relax.",
+        "Ask \"did you mean this?\" once more and you'll avoid a mix-up.",
+        "Cook together and you end up agreeing without trying.",
+        "An evening walk is your easiest time to talk this week.",
+        "You get a chance to meet each other's friends.",
+        "Pick one day to rest together and neither of you burns out.",
+        "This is the week to say the thank-you you never got around to.",
+        "A rainy day and one umbrella bring you closer.",
+        "If something hurt, it's better to say so the same day.",
+        "You find your different tastes funny and let them be.",
+        "When one of you says sorry first, the other softens quickly.",
+        "A plan you made together goes smoothly.",
+        "Talk late into the night and you'll see a side you didn't know.",
+        "A handwritten note stays with you longer than usual.",
+        "If you've been out of touch, be the one to say hello this week.",
+        "You get lost looking for a good restaurant and end up laughing.",
+        "Line up your days off and the weekend feels roomy."
+      ]
+    ],
+    "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    "parts": ["morning", "afternoon", "evening"],
+    "slot": "{day} {part}",
+    "course": "{slot} · {place} · {activity}",
+    "places": {
+      "wood": [
+        { "name": "A path through the park", "activities": ["Share a warm drink on a bench", "Do one full loop and take photos of each other", "Rest under a tree you both like"] },
+        { "name": "A café full of plants", "activities": ["Each pick a small potted plant for the other", "Read by the window for an hour", "Order two drinks you've never tried and compare them"] }
+      ],
+      "fire": [
+        { "name": "A place that cooks over fire", "activities": ["Each order a dish you've never had, then share", "Agree on a spice level and take it on together", "Pick your single best bite once you're done"] },
+        { "name": "A lookout with a good sunset", "activities": ["Go up in time for sunset and take photos", "Each share one thing you want to do this year", "Buy a warm snack on the way down"] }
+      ],
+      "earth": [
+        { "name": "A pottery studio", "activities": ["Each make a small plate for the other", "Make matching cups and keep one each", "Pick a day to come back for the finished pieces"] },
+        { "name": "A street market", "activities": ["Try one snack after another from end to end", "Ask a stallholder which fruit is good and share a bag", "Each choose something tasty to take home"] }
+      ],
+      "metal": [
+        { "name": "An art museum", "activities": ["Each pick a favorite piece and say why", "Buy a postcard each and write the other a line", "Talk it over with tea nearby afterward"] },
+        { "name": "A quiet bookstore", "activities": ["Choose a book that suits the other person", "Read each other a sentence you like", "Swap the books you picked and read a page"] }
+      ],
+      "water": [
+        { "name": "A riverside path", "activities": ["Rent bikes and take a slow ride", "Spread a blanket at dusk and have a snack", "Talk on a bridge while you watch the lights"] },
+        { "name": "A café by the water", "activities": ["Watch the water and sip your drinks in silence", "Each share one thing that's on your mind lately", "Write short postcards and trade them"] }
+      ]
+    },
+    "first": {
+      "resource": "The person listed first has a week full of days for learning, resting and recharging.",
+      "peer": "The person listed first has a week full of days spent with friends and colleagues, and draws energy from them.",
+      "output": "The person listed first has a week full of days for talking, making things and opening up.",
+      "wealth": "The person listed first has a week full of days for finishing practical things one by one.",
+      "officer": "The person listed first has a week packed with duties and appointments."
+    },
+    "second": {
+      "resource": "For the person listed second, many days go to learning, resting and recharging.",
+      "peer": "For the person listed second, many days go to friends and colleagues, and that brings energy.",
+      "output": "For the person listed second, many days go to talking, making things and opening up.",
+      "wealth": "For the person listed second, many days go to finishing practical things one by one.",
+      "officer": "For the person listed second, duties and appointments come one after another."
+    },
+    "numbers": [
+      "It's a good week to start something new together. Bring out what you've been putting off.",
+      "It gets easier when each of you takes one step back.",
+      "You'll laugh together more often than usual.",
+      "Match your daily rhythms and you'll both feel settled.",
+      "Unexpected ideas go back and forth, and you both get excited.",
+      "Small acts of care feel especially welcome this week.",
+      "You each need some time alone, so give each other room.",
+      "You have what it takes to finish what you decided on together.",
+      "It's a good week to wrap one thing up and talk about what comes next."
+    ],
+    "bestDay": "{day} is the day you'll both feel most at ease."
+  },
+  "year": {
+    "sectionTitles": ["The big picture", "Month by month", "Advice for the year"],
+    "fortuneGods": {
+      "bigyeon": "{year} is a year when you feel at ease among people who are like you.",
+      "geopjae": "{year} is a year when you clash with someone close and end up understanding each other better.",
+      "siksin": "{year} is a year that gets more fun the more you act on what you want to do.",
+      "sanggwan": "{year} is a year when you stand out because you say what you think.",
+      "pyeonjae": "{year} is a year of new people and new work, and of spending more than usual.",
+      "jeongjae": "{year} is a year when what you've steadily saved and looked after pays off.",
+      "pyeongwan": "{year} is a year when you suddenly have more to take responsibility for.",
+      "jeonggwan": "{year} is a year when you earn trust by doing things properly.",
+      "pyeonin": "{year} is a year when you want to learn something outside your usual field.",
+      "jeongin": "{year} is a year when an older friend or mentor is there to help."
+    },
+    "fortuneNumbers": [
+      "It helps to decide on one new thing to begin.",
+      "Taking it slowly and keeping pace with others suits you best.",
+      "You'll find yourself meeting and talking with people far more often.",
+      "It's a good time to build daily habits step by step.",
+      "A change you didn't see coming makes you rework your plans.",
+      "You'll have more to do for your family and the people close to you.",
+      "You'll need time alone to think things through.",
+      "The results of your work start to add up where you can see them.",
+      "As the year closes, you tie up loose ends you'd left for later."
+    ],
+    "flowGods": {
+      "bigyeon": "This year, you relax around people who share your taste and pace.",
+      "geopjae": "This year, you compete with someone close over the same thing and learn how the other really feels.",
+      "siksin": "This year, each day gets more enjoyable the longer you keep at something you love.",
+      "sanggwan": "This year, you often say honestly what you want to say.",
+      "pyeonjae": "This year, new people and new offers keep coming in.",
+      "jeongjae": "This year, you see what you've saved and looked after slowly grow.",
+      "pyeongwan": "This year, you're handed a responsibility that weighs on your shoulders.",
+      "jeonggwan": "This year, people trust you because you keep your word and follow the rules.",
+      "pyeonin": "This year, you get curious about something you've never tried and go looking for books or classes.",
+      "jeongin": "This year, advice from someone older whom you trust helps a lot."
+    },
+    "flowNumbers": [
+      "One thing you set your mind to early on carries you through the year.",
+      "Things go smoothly when you match the pace of the people beside you instead of rushing ahead.",
+      "You enjoy expressing yourself and sharing, so there are more get-togethers.",
+      "It may not show, but laying solid groundwork makes life easier later.",
+      "Something may change your surroundings, like a move or a new job.",
+      "You spend more time on your family and the people close to you.",
+      "You may not look busy, but you're thinking more deeply than usual.",
+      "Your work comes back to you as numbers or feedback.",
+      "You let go of something you've held on to for a long time and get ready for a fresh start."
+    ],
+    "month": "{month}: {line}",
+    "months": [
+      "A good month to try something new on a small scale.",
+      "A month to step back and listen to people.",
+      "A month that's happily busy with plans.",
+      "A good month to put your home or workspace in order.",
+      "A month when something unplanned makes you change your schedule.",
+      "A month to set aside time for the people close to you.",
+      "A good month to rest quietly and sort out your thoughts.",
+      "A month to finish what you put off and see what you've achieved.",
+      "A month to wrap one thing up and lightly sketch the next."
+    ],
+    "advice": {
+      "resource": "In {year}, put time to learn and rest on your calendar first.",
+      "peer": "In {year}, reach out to a friend or colleague first and find something to do together.",
+      "output": "In {year}, get the ideas out of your head and into words or writing.",
+      "wealth": "In {year}, instead of one big goal, pick things you can finish within the month.",
+      "officer": "In {year}, agree on the scope of what you take on, and ask for help early if you need it."
+    },
+    "matchFirst": [
+      "In {year}, the person listed first has more time to learn, rest and recharge.",
+      "In {year}, the person listed first draws more energy from seeing friends and colleagues.",
+      "In {year}, the person listed first has more to say and more to make.",
+      "In {year}, the person listed first spends more time finishing practical things one by one.",
+      "In {year}, the person listed first has duties and appointments one after another."
+    ],
+    "matchSecond": [
+      "The person listed second gets more time for learning, rest and recharging.",
+      "The person listed second gets a lift from spending time with friends and colleagues.",
+      "The person listed second finds plenty to say and plenty to make.",
+      "The person listed second gets practical things done, one after another.",
+      "The person listed second has a calendar full of duties and appointments."
+    ],
+    "matchClosings": [
+      "Check with each other once more before you act and you'll get along well.",
+      "Set aside time together in advance and you'll both feel at ease."
+    ],
+    "workFirst": [
+      "You're at your best when learning and organizing.",
+      "You're at your best when working with people around you.",
+      "You're at your best when sharing ideas and making things.",
+      "You're at your best when finishing what's in front of you, one thing at a time.",
+      "You're at your best when taking responsibility."
+    ],
+    "workSecond": [
+      "This colleague prepares calmly and looks out for others.",
+      "This colleague likes to work side by side and trade opinions.",
+      "This colleague pours out new ideas.",
+      "This colleague keeps a careful eye on schedules and results.",
+      "This colleague cares about standards and deadlines."
+    ],
+    "workClosings": [
+      "Meet each other halfway and the work goes smoothly.",
+      "Check each other's pace as you go and it feels easier."
+    ],
+    "tipFirst": [
+      "Read up on the background and materials first.",
+      "Ask for their opinion before you decide on your own.",
+      "Boil your idea down to one line before you share it.",
+      "Write down the order of work and the deadline, and show them first.",
+      "Say what you'll cover first so you both expect the same thing."
+    ],
+    "tipSecond": [
+      "If your colleague needs time to prepare, give them a day or so.",
+      "Ask how they're doing before a meeting so it's easier for them to speak up.",
+      "When your colleague shares an idea, hear it out to the end first.",
+      "Stick to the schedule your colleague set whenever you can.",
+      "When your colleague brings up a standard, ask once for the reason behind it."
+    ],
+    "tipClosings": [
+      "It makes working together that year a lot easier.",
+      "You'll notice far fewer misunderstandings."
+    ]
+  },
+  "axes": {
+    "pace": {
+      "label": "Working pace",
+      "tip": "If your speeds differ, start by saying what gets done today and what can wait until tomorrow.",
+      "readings": [
+        "You both take things slowly, so you may start late when a deadline is close.",
+        "You take your time and your colleague moves at an average pace, so they're sometimes a step ahead.",
+        "You take your time while your colleague moves fast, so being hurried may feel like pressure.",
+        "You move at an average pace and your colleague takes their time, so you're sometimes the one waiting.",
+        "You both move at an average pace, so schedules are easy to match.",
+        "Your colleague moves faster than you, so frequent check-ins keep you in step.",
+        "You move fast and your colleague takes their time, so you tend to get ahead of them.",
+        "You're the faster one and your colleague is about average, so easing off a little keeps you together.",
+        "You both move fast and finish quickly, but it's easy to skip checking with each other."
+      ]
+    },
+    "structure": {
+      "label": "Planning or improvising",
+      "tip": "When you set a schedule, say up front which parts can change and which can't.",
+      "readings": [
+        "You both improvise, so things get decided on the spot and something may slip through.",
+        "You improvise and your colleague plans a little, so they often remind you of the schedule.",
+        "You improvise and your colleague plans in detail, so sudden changes may throw them off.",
+        "You plan a little and your colleague improvises, so you often end up keeping track of the schedule.",
+        "You both plan a little and leave some room, so you adjust easily when things change.",
+        "Your colleague plans more carefully than you, so sharing one schedule helps.",
+        "You plan in detail and your colleague improvises, so your schedule and what they do often don't match.",
+        "You plan carefully and your colleague goes along well enough, so there's little friction.",
+        "You both plan in detail, so you're always well prepared, but a sudden change can rattle you both."
+      ]
+    },
+    "communication": {
+      "label": "Way of speaking",
+      "tip": "Before a meeting ends, each say in one line what you understood.",
+      "readings": [
+        "You're both quiet, so work may move ahead without things that needed saying.",
+        "You hold back and your colleague is about average, so they're often the one who asks first.",
+        "You hold back and your colleague speaks up right away, so it's easy to miss your moment.",
+        "You speak about as much as most people and your colleague holds back, so you need to ask to hear what they think.",
+        "You both say what's needed, so conversations rarely get stuck.",
+        "Your colleague is more direct than you, so their words may sound strong at first.",
+        "You say things right away and your colleague holds back, so your words may land harder than you mean.",
+        "You say things right away and your colleague is about average, so neither of you finds it hard to take.",
+        "You both say what you think right away. It's refreshing, but voices can rise at times."
+      ]
+    },
+    "decision": {
+      "label": "Way of deciding",
+      "tip": "For anything that needs a decision, agree first on the date you'll decide by.",
+      "readings": [
+        "You both think decisions over for a long time, so the final call may keep getting pushed back.",
+        "You decide carefully and your colleague takes about an average time, so they often suggest something first.",
+        "You think for a long time and your colleague decides fast, so it may be hard to keep up.",
+        "You take about an average time and your colleague is careful, so you often lead the decision.",
+        "You both think it over just enough, so decisions are rarely late or rushed.",
+        "Your colleague decides faster than you, so it helps to talk once before anything is final.",
+        "You decide fast and your colleague thinks for a long time, so you may find yourself pushing for an answer.",
+        "You decide fast and your colleague is about average, so you usually reach a decision without trouble.",
+        "You both decide fast and work moves along, but now and then you'll have to undo something."
+      ]
+    }
+  }
+}

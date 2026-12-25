@@ -6,7 +6,10 @@
  * (`apps/web/i18n/config.ts:14,24-36,57-61`).
  */
 
-import { formatWeekRangeKo, isWeekKey, kstWeekKey, kstYear, nextChangeMonday } from "./kst-period";
+import { fortuneScreens } from "@/i18n/fortune-calendar-screens";
+
+import { formatWeekRange } from "./date-format";
+import { isWeekKey, kstWeekKey, kstYear, nextChangeMonday } from "./kst-period";
 import type { WeekKey } from "./kst-period";
 import { getPersonSource } from "./person-source";
 import { getPeriodDeepView, listBoughtPastPeriods } from "./period-deep-view";
@@ -19,7 +22,7 @@ import { yearMatchLine } from "./year-content";
 
 export interface MatchWeekView {
   week: WeekKey;
-  /** `formatWeekRangeKo(week)` */
+  /** 화면 언어로 적은 월요일~일요일 */
   weekRange: string;
   line: string;
   /** `nextChangeMonday(now)` */
@@ -46,27 +49,28 @@ export async function getMatchWeekView(
   now: Date,
   query?: { week?: string; paid?: string },
   deps?: PeriodDeepViewDeps,
+  locale = "ko",
 ): Promise<MatchWeekView | null> {
   const pair = await getPersonSource().pair(matchId);
   if (pair === null) return null;
 
   const week = kstWeekKey(now);
   const year = kstYear(now);
-  const current = await getPeriodDeepView({ product: "week-deep", subjectId: matchId, periodKey: week }, deps);
+  const current = await getPeriodDeepView({ product: "week-deep", subjectId: matchId, periodKey: week, locale }, deps);
   const pastWeeks = await listBoughtPastPeriods({ product: "week-deep", subjectId: matchId, now }, deps);
 
   const picked = query?.week;
   const selected =
     picked !== undefined && isWeekKey(picked) && pastWeeks.includes(picked)
-      ? await getPeriodDeepView({ product: "week-deep", subjectId: matchId, periodKey: picked }, deps)
+      ? await getPeriodDeepView({ product: "week-deep", subjectId: matchId, periodKey: picked, locale }, deps)
       : null;
 
   return {
     week,
-    weekRange: formatWeekRangeKo(week),
-    line: weeklyLine(computeWeeklyBasis(pair, week)),
+    weekRange: formatWeekRange(fortuneScreens(locale)?.dates, week),
+    line: weeklyLine(computeWeeklyBasis(pair, week), locale),
     nextChange: nextChangeMonday(now),
-    yearMatch: { year, line: yearMatchLine(pair, year) },
+    yearMatch: { year, line: yearMatchLine(pair, year, locale) },
     current,
     pastWeeks,
     selected,

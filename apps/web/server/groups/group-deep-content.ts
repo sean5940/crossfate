@@ -5,10 +5,12 @@
  * Source 배치 확인(impl 문서 N절 행 2): 소축 값은 체계 점수 평균(-2~+2 실수)이라 0~100 으로 옮기는 식이 정해져야 축 값이 선다.
  */
 
+import { fortuneLines } from "@/server/fortune-calendar/lines";
 import { getPersonSource } from "@/server/fortune-calendar/person-source";
 import type { FortunePerson, PersonSource, SubAxisValues } from "@/server/fortune-calendar/person-source";
 
-import { workTipYearLine } from "@/server/fortune-calendar/year-content";
+import { workTipOfIndex, workTipYearLine } from "@/server/fortune-calendar/year-content";
+import { WORK_TIP_LINES } from "@/server/fortune-calendar/year-dictionary";
 
 import { getGroupStore } from "./group-store";
 import type { GroupStore } from "./group-store";
@@ -121,13 +123,21 @@ function valueBand(value: number): number {
   return value < 60 ? 1 : 2;
 }
 
-/** 해 인자가 없다 (REQ-fortune-calendar-064). */
-export function groupAxisContent(viewer: GroupPartyInput, peer: GroupPartyInput & { memberNo: number }): GroupAxisMember {
+/** 해 인자가 없다 (REQ-fortune-calendar-064). `locale` 은 보는 사람의 화면 언어다. */
+export function groupAxisContent(
+  viewer: GroupPartyInput,
+  peer: GroupPartyInput & { memberNo: number },
+  locale = "ko",
+): GroupAxisMember {
+  const lines = fortuneLines(locale);
   const axes = workAxisScores(viewer.subAxes, peer.subAxes).map((item) => ({
     id: item.id,
-    label: item.label,
+    label: lines?.axes[item.id].label ?? item.label,
     score: item.score,
-    reading: GROUP_AXIS_READINGS[item.id][valueBand(item.viewerValue) * 3 + valueBand(item.peerValue)] ?? "",
+    reading:
+      (lines?.axes[item.id].readings ?? GROUP_AXIS_READINGS[item.id])[
+        valueBand(item.viewerValue) * 3 + valueBand(item.peerValue)
+      ] ?? "",
   }));
   return { memberNo: peer.memberNo, axes };
 }
@@ -137,14 +147,46 @@ export function groupWorkTip(
   viewer: GroupPartyInput,
   peer: GroupPartyInput & { memberNo: number },
   year: number,
+  locale = "ko",
 ): GroupTipMember {
+  const lines = fortuneLines(locale);
   const scores = workAxisScores(viewer.subAxes, peer.subAxes);
   let lowest = scores[0];
   for (const item of scores) {
     if (lowest === undefined || item.score < lowest.score) lowest = item;
   }
-  const axisTip = lowest === undefined ? "" : GROUP_AXIS_TIPS[lowest.id];
-  return { memberNo: peer.memberNo, workTip: `${axisTip} ${workTipYearLine(viewer.person, peer.person, year)}` };
+  const axisTip = lowest === undefined ? "" : (lines?.axes[lowest.id].tip ?? GROUP_AXIS_TIPS[lowest.id]);
+  const yearTip = workTipYearLine(viewer.person, peer.person, year, locale);
+  return { memberNo: peer.memberNo, workTip: `${axisTip}${lines?.join ?? " "}${yearTip}` };
+}
+
+/** 저장된 한국어 요령(축 요령 + 그해 요령)이 사전의 몇 번째 문장인지 되찾아 그 언어 문장으로 바꾼다. 못 찾으면 빈 글이다. */
+function localizedWorkTip(stored: string, lines: NonNullable<ReturnType<typeof fortuneLines>>): string {
+  for (const id of Object.keys(GROUP_AXIS_TIPS) as WorkAxisId[]) {
+    const prefix = `${GROUP_AXIS_TIPS[id]} `;
+    if (!stored.startsWith(prefix)) continue;
+    const index = WORK_TIP_LINES.indexOf(stored.slice(prefix.length));
+    if (index >= 0) return `${lines.axes[id].tip}${lines.join}${workTipOfIndex(lines, index)}`;
+  }
+  return "";
+}
+
+/**
+ * 굳힌 판(`fc_group_kept_peers.content`)은 한국어 문장째 저장돼 있다. 보는 사람 언어의 같은 문장으로 바꿔 돌려준다.
+ * 저장된 값은 고치지 않는다. 사전에서 찾지 못한 문장은 빈 글로 두어 한국어가 다른 언어 화면에 섞이지 않게 한다.
+ */
+export function localizeStoredGroupDeep(content: GroupDeepMemberContent, locale: string): GroupDeepMemberContent {
+  const lines = fortuneLines(locale);
+  if (lines === null) return content;
+  return {
+    memberNo: content.memberNo,
+    axes: content.axes.map((axis) => ({
+      ...axis,
+      label: lines.axes[axis.id].label,
+      reading: lines.axes[axis.id].readings[GROUP_AXIS_READINGS[axis.id].indexOf(axis.reading)] ?? "",
+    })),
+    workTip: localizedWorkTip(content.workTip, lines),
+  };
 }
 
 interface GroupDeps {
@@ -184,24 +226,24 @@ function defaultDeps(deps?: GroupDeps): GroupDeps {
 
 /** 지금 동료의 축 부분만 만든다. `group-deep-view.ts` 만 부른다. */
 export async function groupAxisMembers(
-  input: { groupId: string; viewerResultId: string },
+  input: { groupId: string; viewerResultId: string; locale?: string },
   deps?: GroupDeps,
 ): Promise<GroupAxisMember[]> {
   const parties = await readParties(input.groupId, input.viewerResultId, defaultDeps(deps));
   if (parties === null) return [];
-  return parties.peers.map((peer) => groupAxisContent(parties.viewer, peer));
+  return parties.peers.map((peer) => groupAxisContent(parties.viewer, peer, input.locale));
 }
 
 /** 지금 멤버 가운데 보는 멤버와 결과가 없는 멤버를 뺀 나머지다. ADR-0006 `deep-content.ts` 만 부른다. */
 export async function groupDeepMembers(
-  input: { groupId: string; viewerResultId: string; year: number },
+  input: { groupId: string; viewerResultId: string; year: number; locale?: string },
   deps?: GroupDeps,
 ): Promise<GroupDeepMemberContent[]> {
   const parties = await readParties(input.groupId, input.viewerResultId, defaultDeps(deps));
   if (parties === null) return [];
   return parties.peers.map((peer) => ({
     memberNo: peer.memberNo,
-    axes: groupAxisContent(parties.viewer, peer).axes,
-    workTip: groupWorkTip(parties.viewer, peer, input.year).workTip,
+    axes: groupAxisContent(parties.viewer, peer, input.locale).axes,
+    workTip: groupWorkTip(parties.viewer, peer, input.year, input.locale).workTip,
   }));
 }
