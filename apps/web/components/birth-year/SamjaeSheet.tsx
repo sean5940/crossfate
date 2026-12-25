@@ -164,6 +164,7 @@ export function SamjaeSheet({ locale, now }: { locale: BirthYearLocale; now: Dat
 
       <MoreLinks
         locale={locale}
+        title={copy.nav.more}
         uxKey={key}
         first={{ key: "newyear", href: "/newyear", label: fmt(copy.nav.newyear, { year: NEWYEAR_TARGET_YEAR }) }}
         rest={[

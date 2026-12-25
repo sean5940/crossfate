@@ -1,0 +1,78 @@
+{
+  "seo": {
+    "title": "Korean New Year 2027: February 7, Year of the Goat",
+    "description": "Seollal 2027 is Sunday, February 7, one day after Chinese New Year. See why the dates split, who is born a Goat, and which days Korea takes off.",
+    "heading": "Korean New Year 2027"
+  },
+  "card": {
+    "title": "Korean\nNew Year 2027",
+    "line": "February 7, a day after China"
+  },
+  "lead": "Seollal is Sunday, February 7, the day after Chinese New Year",
+  "dayWithWeekday": "{weekday}, {date}",
+  "weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  "dates": {
+    "title": "The dates",
+    "countdown": {
+      "future": "{days} days until Seollal in Korea",
+      "tomorrow": "Seollal is tomorrow in Korea",
+      "today": "It is Seollal in Korea today",
+      "past": "Seollal 2027 has passed. The next one is {next}."
+    },
+    "nextDate": "{date}, {year}",
+    "korea": "Korea, Seollal",
+    "china": "China, Spring Festival",
+    "daysOff": "Days off in Korea",
+    "daysOffRange": "{from} to {toDay}",
+    "daysOffNote": "Seollal falls on a Sunday, so {substitute} is added as a day off."
+  },
+  "why": {
+    "title": "Why Korea celebrates a day later",
+    "text": "Both calendars start a month on the day of the new moon. In February 2027 it comes at 15:56 UTC on February 6. Clocks in Beijing read {chinaClock}, still {chinaDate}. Clocks in Seoul are one hour ahead and already read {koreaClock} on {koreaDate}.",
+    "china": "Beijing",
+    "korea": "Seoul",
+    "moon": "New moon",
+    "caption": "The new moon comes four minutes before midnight in Beijing. In Seoul the date has already changed."
+  },
+  "other": {
+    "title": "Other years with two dates",
+    "text": "Most years both countries share one date. From 1941 to 2030 they differ only in {years}.",
+    "listJoin": ", ",
+    "lastJoin": " and ",
+    "columns": { "year": "Year", "korea": "Korea", "china": "China" }
+  },
+  "animal": {
+    "title": "What animal is 2027?",
+    "text": "2027 is the Year of the Goat (also called the Sheep or Ram). The Korean word for the sign is yang, which means sheep. The element is Fire and its color is red, so Koreans also call it the year of the red sheep. The year’s own name is Jeongmi (정미, 丁未), and the last Jeongmi year was 1967."
+  },
+  "turn": {
+    "title": "Born in January or February 2027?",
+    "text": "In Korea, babies born through {lastDay} are Horses and babies born from {newYear} are Goats. A baby born on {chinaDate} is a Horse in Korea and a Goat in China. Saju, the Korean birth chart, changes sooner, on {ipchunDate} at {ipchunClock} Korean time.",
+    "before": "Horse",
+    "after": "Goat",
+    "until": "through {date}",
+    "from": "from {date}",
+    "ribbon": {
+      "newYearRow": "Zodiac sign, by Seollal",
+      "ipchunRow": "Saju chart, by the start of spring",
+      "newYearCut": "{date}",
+      "ipchunCut": "{date}, {clock}",
+      "pin": "{date}",
+      "describe": "Zodiac sign from January 1 to {end}, {year}. By Seollal it changes from {before} to {after} on {newYear}. By the start of spring it changes on {ipchun}."
+    }
+  },
+  "people": {
+    "title": "Goat years and ages in 2027",
+    "note": "Korean age starts at one and goes up every January 1. If you were born in January or February, check the last column. Before that date you are a Horse.",
+    "same": "1967 is also a Fire Goat year. The same pair comes back every 60 years.",
+    "columns": { "year": "Born", "full": "Age on 2027 birthday", "counting": "Korean age", "newYear": "Goat from" }
+  },
+  "nav": {
+    "more": "Read next",
+    "newyear": "Get your 2027 New Year reading",
+    "ddi": "What 2027 holds for Goats",
+    "horse": "What 2027 holds for Horses",
+    "birth": "Get a reading from your birth date",
+    "bell": "Ring the New Year bell"
+  }
+}
