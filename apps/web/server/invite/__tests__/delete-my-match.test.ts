@@ -47,9 +47,9 @@ vi.mock("@/server/purchases/purchase-store", async (importOriginal) => ({
 }));
 
 import { getMessages } from "@/i18n/messages";
-import { loadFriendBoard } from "@/server/invite/friend-board";
+import { loadFriendBoard } from "../friend-board";
 
-import { deleteMyMatch } from "../actions";
+import { deleteMyMatch } from "@/app/actions";
 
 const { errors } = getMessages("ko").ui;
 
