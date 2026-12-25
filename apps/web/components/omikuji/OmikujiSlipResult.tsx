@@ -30,7 +30,7 @@ import { gradeFigureAlt } from "./grade-figure";
 import { GradeFigure } from "./GradeFigure";
 import { GRADE_SEAL_CLASS } from "./grade-seal";
 import { OmikujiDrawTracker } from "./OmikujiDrawTracker";
-import { ENGLISH_VERSE_CLASS, OmikujiEnglishGrade } from "./OmikujiEnglishGrade";
+import { FOREIGN_VERSE_CLASS, OmikujiForeignGrade } from "./OmikujiForeignGrade";
 import { OmikujiResultActions } from "./OmikujiResultActions";
 import { OmikujiSajuCta } from "./OmikujiSajuCta";
 import { buildSlipShareImageSpec } from "./share-image";
@@ -71,7 +71,7 @@ export function OmikujiSlipResult(props: {
           <p className={`mt-2 ${KR_CAPTION} text-(--kr-text-muted)`}>
             {view.isPast || isFirstEdition ? localeCopy.pastSlipLine(view.kstDay) : copy.ordinal(view.drawIndex)}
           </p>
-          {view.english === undefined ? (
+          {locale === "ko" || view.foreign === undefined ? (
             <div className="mt-4 flex gap-4 min-[1100px]:gap-6">
               <GradeFigure grade={view.grade} alt={gradeFigureAlt(view.grade, view.gradeName)} size="wide" />
               <div className="min-w-0">
@@ -84,12 +84,12 @@ export function OmikujiSlipResult(props: {
             </div>
             </div>
           ) : (
-            <OmikujiEnglishGrade view={view} english={view.english} size="wide" gradeKey={uxKeyE20261119I2("02", "grade_name")} />
+            <OmikujiForeignGrade view={view} foreign={view.foreign} locale={locale} size="wide" gradeKey={uxKeyE20261119I2("02", "grade_name")} />
           )}
         </Patch>
         <Patch tone="kr-saemosi" weave>
           <h2 className={`${KR_LABEL} text-(--kr-text-muted)`}>{slipCopy.poemHeading}</h2>
-          <div className={`mt-2 ${KR_READING}${locale === "en" ? ` ${ENGLISH_VERSE_CLASS}` : ""}`}>
+          <div className={`mt-2 ${KR_READING}${locale === "ko" ? "" : ` ${FOREIGN_VERSE_CLASS}`}`}>
             <p data-ux-key={uxKeyI3("02", "sijo_chojang")}>{chojang}</p>
             <p data-ux-key={uxKeyI3("02", "sijo_jungjang")}>{jungjang}</p>
             <p data-ux-key={uxKeyI3("02", "sijo_jongjang")}>{jongjang}</p>
@@ -100,7 +100,7 @@ export function OmikujiSlipResult(props: {
           <dl data-ux-key={uxKeyE20261220Result("item_list")} aria-label={itemHeading} className="mt-2">
             {view.items.map(({ item, label, line, uxKey }) => (
               <div key={item} data-ux-key={uxKey} className="flex gap-3 border-b border-(--kr-seam-line) py-3 last:border-b-0 last:pb-0">
-                <dt className={`${locale === "en" ? "w-24" : "w-22"} shrink-0 ${KR_LABEL} pt-0.5`}>{label}</dt>
+                <dt className={`${locale === "ko" ? "w-22" : "w-24"} shrink-0 ${KR_LABEL} pt-0.5`}>{label}</dt>
                 <dd className={`min-w-0 ${KR_BODY}`}>{line}</dd>
               </div>
             ))}
@@ -118,7 +118,7 @@ export function OmikujiSlipResult(props: {
             </div>
           </Patch>
         </PatchGrid>
-        <OmikujiResultActions spec={buildSlipShareImageSpec(view, copy)} url={shareUrl} grade={view.grade} saveVariant="outline" isSlip locale={locale} />
+        <OmikujiResultActions spec={buildSlipShareImageSpec(view, copy, locale)} url={shareUrl} grade={view.grade} saveVariant="outline" isSlip locale={locale} />
         <NextDraw view={view} redrawHref={redrawHref} copy={copy} nextDrawNote={slipCopy.nextDrawNote} />
         <p className={`mt-6 ${KR_CAPTION} text-(--kr-text-muted)`}>{slipCopy.entertainmentNote}</p>
       </div>

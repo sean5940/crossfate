@@ -10,10 +10,10 @@ import { OMIKUJI_EXPRESSIONS_EN } from "@/content/expressions/omikuji.en";
 import { OMIKUJI_SLIP_GRADES } from "@/content/omikuji/slips.ko";
 import {
   OMIKUJI_GRADE_PREVIEW_SIZE,
-  OMIKUJI_INVITE_PREVIEW_PATH_EN,
   OMIKUJI_LOCALES,
   isOmikujiLocale,
   omikujiGradePreviewPath,
+  omikujiInvitePreviewPath,
   omikujiPath,
   omikujiResultPath,
   omikujiSharePath,
@@ -39,7 +39,7 @@ function textsOf(value: unknown, path = ""): { path: string; text: string }[] {
 describe("영어 산통 문구", () => {
   it("두 언어의 문구 칸이 같고 영어 글은 비지 않는다", () => {
     const ko = textsOf(omikujiCopy("ko"));
-    const en = textsOf(omikujiCopy("en"));
+    const en = textsOf(omikujiCopy("en")).filter(({ path }) => !path.startsWith("foreign."));
     expect(en.map(({ path }) => path).sort()).toEqual(ko.map(({ path }) => path).sort());
     expect(en.length).toBeGreaterThan(70);
     expect(en.filter(({ text }) => text.trim() === "")).toEqual([]);
@@ -84,7 +84,7 @@ describe("영어 산통 주소와 공유 그림", () => {
   });
 
   it("등급마다 영어 그림과 초대 그림이 1200x630 PNG 로 있다", () => {
-    const paths = [OMIKUJI_INVITE_PREVIEW_PATH_EN, ...OMIKUJI_SLIP_GRADES.map((grade) => omikujiGradePreviewPath(grade, "en"))];
+    const paths = [omikujiInvitePreviewPath("en"),...OMIKUJI_SLIP_GRADES.map((grade) => omikujiGradePreviewPath(grade, "en"))];
     for (const path of paths) {
       const file = fileURLToPath(new URL(`../../../public${path}`, import.meta.url));
       expect(existsSync(file), path).toBe(true);
@@ -102,9 +102,9 @@ describe("영어 산통 주소와 공유 그림", () => {
         gradeHanja: "",
         poem: poems.daikichi[0]!.lines,
         items: [{ item: "wish", label: items.wish.name.value, line: lines.daikichi.wish[0]!, uxKey: "wish" }],
-        english: { gradeKo: "대길", gradeRoman: "daegil", description: grades.daikichi.description },
       },
       omikujiCopy("en").slipFrame,
+      "en",
     );
     expect(spec.gradeName).toBe("Great fortune");
     expect(spec.slip).toMatchObject({ heading: "Korean fortune sticks", address: "crossfate.app/en/santong", brand: "Crossfate" });

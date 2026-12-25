@@ -41,6 +41,9 @@
  *
  * 골든 대체(feat/result-type-locales): ja 결과 골든의 성격·재물·시기 문장이 세부형 문장으로 바뀌고 접힌 근거 보기 안에 출처 줄이 붙었다.
  * ja 결과·궁합 골든의 메뉴에 유형 목록이 더해졌다. ja·zh-hant·zh-hans 결과의 올해 요약은 전각 마침표에서 나눠 한 줄이 세 줄이 됐다. 나머지는 그대로다.
+ *
+ * 골든 대체(feat/santong-locales): 일본어 메뉴에 산통이 들어가 ja 두 골든에 메뉴 항목 하나가 더해졌다.
+ * 그 밖의 언어는 그대로다.
  */
 
 import { existsSync } from "node:fs";

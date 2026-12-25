@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * 첫 화면 뽑기 입구가 산통 화면을 연 두 언어에만 있는지 보는 시험이다 (ADR-0055 2.1, 6절 필수 게이트 시험).
+ * 첫 화면 뽑기 입구가 산통 화면을 연 언어에만 있는지 보는 시험이다 (ADR-0055 2.1, 6절 필수 게이트 시험).
  * 입구 묶음은 진입 조각 목록보다 뒤에 있고 저마다 자기 언어의 산통 화면으로 간다.
  */
 import { cleanup, render } from "@testing-library/react";
@@ -24,7 +24,7 @@ afterEach(() => {
 });
 
 /** 본문만 본다. 내비게이션의 오늘의 운세 항목은 입구 묶음이 아니다. */
-async function renderHomeMain(locale: "ko" | "en"): Promise<Element> {
+async function renderHomeMain(locale: "ko" | "en" | "ja"): Promise<Element> {
   const { container } = render(await Home({ params: Promise.resolve({ locale }) }));
   const main = container.querySelector("main");
   if (main === null) throw new Error("첫 화면에 main 이 없다");
@@ -33,10 +33,11 @@ async function renderHomeMain(locale: "ko" | "en"): Promise<Element> {
 
 describe("첫 화면 뽑기 입구", () => {
   it("omikuji entry on korean and english home", async () => {
-    vi.stubEnv("ENABLED_LOCALES", "ko,en");
+    vi.stubEnv("ENABLED_LOCALES", "ko,en,ja");
     expect(homeOmikujiEntryHref("ko")).toBe("/santong");
     expect(homeOmikujiEntryHref("en")).toBe("/en/santong");
-    expect(homeOmikujiEntryHref("ja")).toBeNull();
+    expect(homeOmikujiEntryHref("ja")).toBe("/ja/santong");
+    expect(homeOmikujiEntryHref("th")).toBeNull();
 
     // 한국어: 안내 하나와 링크 하나가 진입 조각 목록 뒤 묶음에 있다.
     const ko = await renderHomeMain("ko");
@@ -64,7 +65,14 @@ describe("첫 화면 뽑기 입구", () => {
     expect(en.querySelectorAll('a[href="/santong"]')).toHaveLength(0);
     cleanup();
 
+    // 일본어: 같은 자리에 일본어 글과 일본어 주소의 입구가 하나 있다.
+    const ja = await renderHomeMain("ja");
+    const jaLink = ja.querySelectorAll(`[data-ux-key="${HOME_OMIKUJI_ENTRY_UX_KEYS.link}"]`);
+    expect([...jaLink].map((a) => [a.getAttribute("href"), a.textContent])).toEqual([["/ja/santong", homeOmikujiEntryCopy("ja").link]]);
+    expect(ja.querySelector(`[data-ux-key="${HOME_OMIKUJI_ENTRY_UX_KEYS.lead}"]`)?.textContent).toBe(homeOmikujiEntryCopy("ja").lead);
+    cleanup();
+
     // 산통 화면이 없는 언어면 아무것도 그리지 않는다.
-    expect(render(<HomeOmikujiEntry locale="ja" />).container.innerHTML).toBe("");
+    expect(render(<HomeOmikujiEntry locale="th" />).container.innerHTML).toBe("");
   });
 });

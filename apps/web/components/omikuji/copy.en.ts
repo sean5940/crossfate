@@ -9,17 +9,24 @@ import type { DateKey } from "../../server/fortune-calendar/kst-period";
 import type { OmikujiSlipGrade } from "../../content/omikuji/slips.ko";
 import type { OmikujiDrawIndex, OmikujiGrade } from "../../server/omikuji/grades";
 
-import type { OmikujiDrawCopy, OmikujiHeadCopy, OmikujiResultCopy, OmikujiSharedCopy, OmikujiSlipResultCopy } from "./copy";
+import type {
+  OmikujiDrawCopy,
+  OmikujiForeignCopySet,
+  OmikujiHeadCopy,
+  OmikujiResultCopy,
+  OmikujiSharedCopy,
+  OmikujiSlipResultCopy,
+} from "./copy";
 
 const ENTERTAINMENT_NOTE_EN = "For fun only. Make important decisions on your own.";
 
-export const OMIKUJI_BOX_LOADING_EN = "Bringing out the santong";
+const OMIKUJI_BOX_LOADING_EN = "Bringing out the santong";
 
-export function stickNumberLabelEn(stickNo: number): string {
+function stickNumberLabelEn(stickNo: number): string {
   return `Stick no. ${stickNo}`;
 }
 
-export const OMIKUJI_DRAW_COPY_EN: OmikujiDrawCopy = {
+const OMIKUJI_DRAW_COPY_EN: OmikujiDrawCopy = {
   title: "Shake a Korean fortune stick",
   documentTitle: "Santong: Shake a Korean Fortune Stick, Free | Crossfate",
   intro:
@@ -51,7 +58,7 @@ export const OMIKUJI_DRAW_COPY_EN: OmikujiDrawCopy = {
   },
 };
 
-export const OMIKUJI_HEAD_COPY_EN: OmikujiHeadCopy = {
+const OMIKUJI_HEAD_COPY_EN: OmikujiHeadCopy = {
   drawTitle: "Santong",
   drawBack: "Home",
   resultTitle: "Your stick",
@@ -61,7 +68,7 @@ export const OMIKUJI_HEAD_COPY_EN: OmikujiHeadCopy = {
 const ORDINAL_WORDS: Readonly<Record<OmikujiDrawIndex, string>> = { 1: "First", 2: "Second", 3: "Third" };
 
 /** 옛 일곱 단계 결과의 틀 글이다. 시조와 풀이는 한국어 원문을 그대로 보인다. */
-export const OMIKUJI_RESULT_COPY_EN: OmikujiResultCopy = {
+const OMIKUJI_RESULT_COPY_EN: OmikujiResultCopy = {
   ordinal: (n) => `${ORDINAL_WORDS[n]} draw today`,
   inkAlt: {
     daeun: "Ink painting of a morning sun above a pine on an eastern mountain",
@@ -94,7 +101,7 @@ export const OMIKUJI_RESULT_COPY_EN: OmikujiResultCopy = {
   redrawPast: "Draw today's stick",
 };
 
-export const OMIKUJI_SLIP_RESULT_COPY_EN: OmikujiSlipResultCopy = {
+const OMIKUJI_SLIP_RESULT_COPY_EN: OmikujiSlipResultCopy = {
   documentTitle: "Your Santong Stick | Crossfate",
   itemListLabel: "Ten readings",
   itemListLabelLegacy: "Eight readings",
@@ -111,8 +118,6 @@ export const OMIKUJI_SLIP_RESULT_COPY_EN: OmikujiSlipResultCopy = {
   backToDraw: "Back to the santong",
 };
 
-export const OMIKUJI_SLIP_FRAME_COPY_EN: OmikujiResultCopy = OMIKUJI_RESULT_COPY_EN;
-
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
@@ -125,21 +130,21 @@ function monthDay(kstDay: DateKey): string {
 }
 
 /** 지난 날짜 쪽지의 날짜 줄이다. 예: 'Drawn on December 19'. */
-export function formatPastSlipLineEn(kstDay: DateKey): string {
+function formatPastSlipLineEn(kstDay: DateKey): string {
   return `Drawn on ${monthDay(kstDay)}`;
 }
 
 /** 지난 날짜 옛 결과의 회차 줄이다. 예: 'First draw on November 26, 2026'. */
-export function formatPastRoundLineEn(kstDay: DateKey, drawIndex: OmikujiDrawIndex): string {
+function formatPastRoundLineEn(kstDay: DateKey, drawIndex: OmikujiDrawIndex): string {
   return `${ORDINAL_WORDS[drawIndex]} draw on ${monthDay(kstDay)}, ${kstDay.slice(0, 4)}`;
 }
 
 /** 공유 화면의 날짜 줄이다. 예: 'Drawn on December 1, 2026'. */
-export function formatDrawDateEn(kstDay: DateKey): string {
+function formatDrawDateEn(kstDay: DateKey): string {
   return `Drawn on ${monthDay(kstDay)}, ${kstDay.slice(0, 4)}`;
 }
 
-export const OMIKUJI_SHARED_COPY_EN: OmikujiSharedCopy = {
+const OMIKUJI_SHARED_COPY_EN: OmikujiSharedCopy = {
   tryHint: "A santong is a Korean box of fortune sticks. Shake it to draw your own, free, three times a day. No birth date needed.",
   tryButton: "Shake my own stick",
   notFoundTitle: "We couldn't find this stick",
@@ -151,13 +156,8 @@ export const OMIKUJI_SHARED_COPY_EN: OmikujiSharedCopy = {
   previewFooter: "Crossfate crossfate.app",
 };
 
-/** 기기 공유 시트에 주소와 함께 넣는 글이다. */
-export function shareTextEn(gradeName: string): string {
-  return `I shook a Korean santong and drew ${gradeName}. Your turn:`;
-}
-
 /** 옛 일곱 단계의 영어 이름이다. 열 등급 이름은 `content/expressions/omikuji.en.ts` 에 있다. */
-export const OMIKUJI_LEGACY_GRADE_NAMES_EN: Readonly<Record<OmikujiGrade, string>> = {
+const OMIKUJI_LEGACY_GRADE_NAMES_EN: Readonly<Record<OmikujiGrade, string>> = {
   daeun: "Great fortune",
   jungun: "Good fortune",
   soun: "Small fortune",
@@ -167,11 +167,8 @@ export const OMIKUJI_LEGACY_GRADE_NAMES_EN: Readonly<Record<OmikujiGrade, string
   daehyung: "Great misfortune",
 };
 
-/** 옛 일곱 단계 기록은 글이 한국어뿐이라 원문을 보이며 이 한 줄로 밝힌다. */
-export const OMIKUJI_LEGACY_NOTE_EN = "This stick comes from an older set written only in Korean, so its verse and reading are shown in Korean.";
-
 /** 한글 낙관 아래에 읽는 법으로 적는 로마자다(국어의 로마자 표기법). */
-export const OMIKUJI_GRADE_ROMAN: Readonly<Record<OmikujiSlipGrade, string>> = {
+const OMIKUJI_GRADE_ROMAN: Readonly<Record<OmikujiSlipGrade, string>> = {
   daikichi: "daegil",
   kichi: "gil",
   chukichi: "junggil",
@@ -184,9 +181,37 @@ export const OMIKUJI_GRADE_ROMAN: Readonly<Record<OmikujiSlipGrade, string>> = {
   daikyo: "daehyung",
 };
 
-/** 공유 이미지에만 찍는 글이다. */
-export const OMIKUJI_SHARE_IMAGE_COPY_EN = {
-  heading: "Korean fortune sticks",
-  address: "crossfate.app/en/santong",
-  brand: "Crossfate",
-} as const;
+export const OMIKUJI_COPY_EN: OmikujiForeignCopySet = {
+  draw: OMIKUJI_DRAW_COPY_EN,
+  head: OMIKUJI_HEAD_COPY_EN,
+  boxLoading: OMIKUJI_BOX_LOADING_EN,
+  result: OMIKUJI_RESULT_COPY_EN,
+  slipFrame: OMIKUJI_RESULT_COPY_EN,
+  slipResult: OMIKUJI_SLIP_RESULT_COPY_EN,
+  shared: OMIKUJI_SHARED_COPY_EN,
+  stickNumber: stickNumberLabelEn,
+  pastSlipLine: formatPastSlipLineEn,
+  pastRoundLine: formatPastRoundLineEn,
+  drawDate: formatDrawDateEn,
+  foreign: {
+    readingLabel: "In Korean: ",
+    gradeReading: OMIKUJI_GRADE_ROMAN,
+    readingLang: "ko-Latn",
+    gradeScene: {
+      daikichi: "the sun rising over a ridge under a patchwork sky",
+      kichi: "a round sun high above two peaks in a gold sky",
+      chukichi: "a round sun to the left of a large mountain in a gold sky",
+      shokichi: "a small sun just above a low hill in a gold sky",
+      hankichi: "the sun where a gold sky meets a blue one",
+      suekichi: "the sun coming out behind a hill on the right, with blue sky on the left",
+      sueshokichi: "a low sun in a pale sky over a flat field",
+      shokyo: "the sun half hidden behind a peak on the left in a pale blue sky",
+      kyo: "the sun half hidden between two mountains in a deep blue sky",
+      daikyo: "one large mountain half covering the sun in a dark blue sky",
+    },
+    legacyGradeNames: OMIKUJI_LEGACY_GRADE_NAMES_EN,
+    legacyNote: "This stick comes from an older set written only in Korean, so its verse and reading are shown in Korean.",
+    shareText: (gradeName) => `I shook a Korean santong and drew ${gradeName}. Your turn:`,
+    image: { heading: "Korean fortune sticks", brand: "Crossfate", invite: ["Shake", "a Santong"], cta: "Shake your own, free" },
+  },
+};

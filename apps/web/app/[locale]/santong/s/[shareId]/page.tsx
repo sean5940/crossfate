@@ -1,6 +1,6 @@
 /**
- * 결과별 공유 페이지 라우트다 (ADR-0041 2.3·6절). 한국어와 영어에 있고 다른 언어는 404 다.
- * 기록에는 언어가 없어 한국어로 뽑은 결과를 영어 주소로 열면 같은 등급의 영어 글이 나온다. 그 반대도 같다.
+ * 결과별 공유 페이지 라우트다 (ADR-0041 2.3·6절). 산통 글을 쓴 언어(`SANTONG_LOCALES`)에 있고 다른 언어는 404 다.
+ * 기록에는 언어가 없어 한국어로 뽑은 결과를 다른 언어 주소로 열면 같은 등급의 그 언어 글이 나온다. 그 반대도 같다.
  *
  * 쿠키를 읽지도 쓰지도 않고 공유 ID 의 기록만 읽어 그린다. 그래서 연 사람과 상관없이 같은 화면이고
  * 열어도 뽑기 기록과 남은 횟수가 바뀌지 않는다. `renderOmikujiSharedPage` 는 시험이 deps 를 넘겨 부르는 진입점이다.
@@ -77,7 +77,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       url,
       title,
       description,
-      images: [{ url: absoluteUrl(previewPath), ...(isSlip || locale === "en" ? OMIKUJI_GRADE_PREVIEW_SIZE : OMIKUJI_PREVIEW_SIZE) }],
+      images: [{ url: absoluteUrl(previewPath), ...(isSlip || locale !== "ko" ? OMIKUJI_GRADE_PREVIEW_SIZE : OMIKUJI_PREVIEW_SIZE) }],
     },
     twitter: { card: "summary_large_image" },
   };

@@ -39,12 +39,13 @@ describe("결과 화면의 저장·공유 안내 문구", () => {
     expect(textsOf()).toEqual([OMIKUJI_RESULT_COPY_KO.saveNote, OMIKUJI_RESULT_COPY_KO.shareBoxLabel]);
   });
 
-  it("영어 화면이 저장하고 보내는 그림 파일은 산통 이름이다", () => {
-    const fileNameOf = (locale: "ko" | "en") =>
+  it("한국어 밖 화면이 저장하고 보내는 그림 파일은 산통 이름이다", () => {
+    const fileNameOf = (locale: "ko" | "en" | "ja") =>
       render(<OmikujiResultActions spec={SPEC} url="https://crossfate.example/santong/s/a" grade="kyo" isSlip locale={locale} />)
         .container.querySelector("[data-file-name]")
         ?.getAttribute("data-file-name");
     expect(fileNameOf("en")).toBe("crossfate-santong.png");
+    expect(fileNameOf("ja")).toBe("crossfate-santong.png");
     expect(fileNameOf("ko")).toBeUndefined();
   });
 });

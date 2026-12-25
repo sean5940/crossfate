@@ -1,12 +1,17 @@
 /**
- * 영어·일본어 표현 자료의 타입이다(ADR-0074 6절).
+ * 한국어 밖 표현 자료의 타입이다(ADR-0074 6절).
  * 뽑힐 확률과 뽑는 차례는 한국어 자료와 뽑기 모듈이 정한다. 여기에는 그런 칸을 두지 않는다.
  */
 import type { OmikujiFortuneItemV2 } from "../omikuji/slips-v2.ko";
 import type { OmikujiFortuneItem, OmikujiSlipGrade } from "../omikuji/slips.ko";
+import type { SantongLocale } from "../../i18n/santong-locales";
 
+/** 기능 소개(`FeatureExpressionPack`)까지 갖춘 언어다. 산통 자료만 있는 언어는 `SantongTextLocale` 이다. */
 export const EXPRESSION_LOCALES = ["en", "ja"] as const;
 export type ExpressionLocale = (typeof EXPRESSION_LOCALES)[number];
+
+/** 산통 글을 새로 쓴 언어다. 산통 화면을 연 언어에서 한국어를 뺀 것과 같다. */
+export type SantongTextLocale = Exclude<SantongLocale, "ko">;
 
 /** 출처를 단 값이다. `sources` 는 `https://` 로 시작하는 주소 하나 이상이다. */
 export interface Sourced<T> {
@@ -21,7 +26,7 @@ export interface ExpressionPoem {
 }
 
 export interface OmikujiExpressionPack {
-  locale: ExpressionLocale;
+  locale: SantongTextLocale;
   name: Sourced<string>;
   grades: Readonly<Record<OmikujiSlipGrade, { name: Sourced<string>; description: string }>>;
   items: Readonly<Record<OmikujiFortuneItem, { name: Sourced<string> }>>;
