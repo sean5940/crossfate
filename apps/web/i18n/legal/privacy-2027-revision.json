@@ -217,7 +217,7 @@
             "분석 쿠키를 허용했는지 기억하는 쿠키 analytics_consent_2 를 180일 동안 둡니다. 예전에 두던 analytics_consent 는 다시 고를 때 지웁니다.",
             "아래 값은 쿠키가 아니라 브라우저 저장소에 둡니다. 브라우저 설정에서 이 사이트의 데이터를 지우면 모두 사라집니다.",
             "탭을 닫으면 사라지는 값: 개인 결과와 신년 운세와 날짜 도구와 한국 이름 짓기에 넣은 생년월일·태어난 시간·태어난 곳·성별, 음력 도구에 적은 가족 이름표와 날짜, 방금 뽑은 결과, 분석 기록을 보냈다는 표시.",
-            "지울 때까지 남는 값: 소리 설정, 함께 친 종의 아이디와 종을 친 횟수, 고른 새해 소원지와 고른 날과 걸린 차례, 친구가 보낸 소원지와 받은 날. 음력 도구에서 「이 브라우저에 남겨 두기」를 켜면 가족 이름표와 날짜도 남습니다. 분석 쿠키를 허용한 브라우저에는 본 결과의 주소와 유형도 남습니다. 분석 쿠키에서 「허용 안 함」을 고르면 본 결과의 주소와 유형, 분석 기록을 보냈다는 표시를 지웁니다.",
+            "지울 때까지 남는 값: 소리 설정, 함께 친 종의 아이디와 종을 친 횟수, 고르거나 직접 쓴 새해 소원지와 건 날과 걸린 차례, 친구가 보낸 소원지와 받은 날. 음력 도구에서 「이 브라우저에 남겨 두기」를 켜면 가족 이름표와 날짜도 남습니다. 분석 쿠키를 허용한 브라우저에는 본 결과의 주소와 유형도 남습니다. 분석 쿠키에서 「허용 안 함」을 고르면 본 결과의 주소와 유형, 분석 기록을 보냈다는 표시를 지웁니다.",
             "바깥에서 들어온 방문은 서버가 한 줄로 적습니다. 들어온 시각, 들어온 길의 종류, 직전 사이트의 이름, 링크에 붙은 홍보 표지(utm), 연 화면의 종류, 화면 언어만 적습니다. IP 주소와 쿠키와 결과 아이디는 적지 않습니다. 이 기록은 Cloudflare 에 석 달 동안 남습니다. 검색 로봇이 다녀간 기록도 같은 곳에 따로 적습니다."
           ]
         },
@@ -467,7 +467,7 @@
             "We keep a cookie called analytics_consent_2 for 180 days to remember whether you allowed analytics cookies. We delete the older analytics_consent cookie when you choose again.",
             "The values below are kept in browser storage, not in cookies. They all disappear when you clear this site's data in your browser settings.",
             "Values that disappear when you close the tab: the date, time and place of birth and gender you entered for a personal result, the New Year fortune, the date tools or the Korean name tool, the family labels and dates you entered in the lunar date tool, the result you just drew, and a mark that an analytics record was sent.",
-            "Values that stay until you clear them: sound settings, the IDs of shared bells you rang and how many times you rang the bell, the New Year wish slip you chose with the day you chose it and its place in the order, and the wish slip a friend sent you with the day you received it. If you turn on \"Keep these on this browser\" in the lunar date tool, the family labels and dates stay too. In a browser where analytics cookies are allowed, the addresses and types of results you viewed also stay. If you choose \"Don't allow\" for analytics cookies, we delete those addresses and types and the mark that an analytics record was sent.",
+            "Values that stay until you clear them: sound settings, the IDs of shared bells you rang and how many times you rang the bell, the New Year wish slip you chose or wrote yourself with the day you tied it and its place in the order, and the wish slip a friend sent you with the day you received it. If you turn on \"Keep these on this browser\" in the lunar date tool, the family labels and dates stay too. In a browser where analytics cookies are allowed, the addresses and types of results you viewed also stay. If you choose \"Don't allow\" for analytics cookies, we delete those addresses and types and the mark that an analytics record was sent.",
             "When a visit comes from outside the site, our server writes one line about it. It records only the time, the kind of route you came by, the name of the site you came from, campaign tags on the link (utm), the kind of page you opened and the page language. It does not record IP addresses, cookies or result IDs. Cloudflare keeps these lines for three months. Visits by search robots are recorded separately in the same place."
           ]
         },
