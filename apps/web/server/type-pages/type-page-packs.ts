@@ -4,6 +4,7 @@ import type { TypeKey } from "@crossfate/axes";
 import type { TypePageLocale } from "@/content/type-pages/locales";
 import enCopy from "@/content/type-pages/type-pages.en.json";
 import jaCopy from "@/content/type-pages/type-pages.ja.json";
+import viCopy from "@/content/type-pages/type-pages.vi.json";
 import zhHantCopy from "@/content/type-pages/type-pages.zh-hant.json";
 import { TYPE_PAGE_COPY_KO, TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
 import type { TypePageCopy, TypePageUiCopy } from "@/content/type-pages/type-pages.ko";
@@ -65,4 +66,5 @@ export const TYPE_PAGE_PACKS: Readonly<Record<TypePageLocale, TypePagePack>> = {
   en: enCopy as unknown as TypePagePack,
   ja: jaCopy as unknown as TypePagePack,
   "zh-hant": zhHantCopy as unknown as TypePagePack,
+  vi: viCopy as unknown as TypePagePack,
 };
