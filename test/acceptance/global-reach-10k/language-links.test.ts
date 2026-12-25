@@ -68,8 +68,8 @@ describe("언어 고르기 줄의 링크", () => {
       }
     }
     expect.soft(wrong, "어긋난 링크").toEqual([]);
-    // 한국어에만 있는 공개 쪽은 나이표, 2028년 소개, 삼재, 해별 나이 열둘, 신살 열셋이다. 모두 영어 첫 화면으로 간다. 영어에만 있는 한국 이름 두 쪽은 한국어 첫 화면으로 간다. 그 뒤 아홉은 환갑·칠순·팔순 나이, 정월대보름 달 뜨는 시각, 설날 날짜와 연휴, 윷놀이, 제사상 차림, 제사 순서, 지방 쓰는 법, 49재와 삼우제 날짜, 24절기다.
-    expect.soft(all.filter((link) => link.hreflang === null).map((link) => link.href), "짝이 없는 링크").toEqual([...Array.from({ length: 28 }, () => "/en"), "/", "/", "/en", "/en", "/en", "/en", "/en", "/en", "/en", "/en", "/en"]);
+    // 한국어에만 있는 공개 쪽은 나이표, 2028년 소개, 삼재, 해별 나이 열둘, 신살 열셋이다. 모두 영어 첫 화면으로 간다. 영어에만 있는 한국 이름 두 쪽은 한국어 첫 화면으로 간다. 그 뒤 열은 환갑·칠순·팔순 나이, 정월대보름 달 뜨는 시각, 설날 날짜와 연휴, 윷놀이, 제사상 차림, 제사 순서, 지방 쓰는 법, 49재와 삼우제 날짜, 24절기, 육십갑자 표다.
+    expect.soft(all.filter((link) => link.hreflang === null).map((link) => link.href), "짝이 없는 링크").toEqual([...Array.from({ length: 28 }, () => "/en"), "/", "/", "/en", "/en", "/en", "/en", "/en", "/en", "/en", "/en", "/en", "/en"]);
     expect.soft(all.filter((link) => link.hreflang !== null).length, "짝이 있는 링크 수").toBeGreaterThan(0);
   });
 });

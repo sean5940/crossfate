@@ -100,20 +100,40 @@ describe("서버가 보내는 화면", () => {
     expect(textsOf(header ?? document, "ol > li").map((text) => text.replace(/^\d+./, ""))).toEqual(KO_NAMES);
   });
 
-  it("표와 육십갑자가 모두 있고 올해와 내년에만 표시가 있다", async () => {
+  it("열두 띠 표와 색이 붙은 띠가 모두 있다", async () => {
     for (const locale of ZODIAC_LOCALES) {
       const page = await serverPage(locale);
       expect(page.querySelectorAll("[data-ux-key='ux.zodiac.01.table'] tbody tr"), locale).toHaveLength(12);
-      expect(page.querySelectorAll("[data-ux-key='ux.zodiac.01.sixty'] tbody td"), locale).toHaveLength(60);
-      expect([...page.querySelectorAll("[data-year-mark]")].map((node) => node.getAttribute("data-year-mark")), locale).toEqual(["2026", "2027"]);
       expect(page.querySelectorAll("[data-ux-key='ux.zodiac.01.colors'] tbody tr"), locale).toHaveLength(14);
       expect(page.querySelectorAll("noscript"), locale).toHaveLength(1);
+      expect(page.querySelectorAll("#zodiac-sixty"), locale).toHaveLength(1);
+    }
+  });
+
+  it("영어와 일본어에는 육십갑자 예순 칸이 있고 올해와 내년에만 표시가 있다", async () => {
+    for (const locale of ["en", "ja"] as const) {
+      const page = await serverPage(locale);
+      expect(page.querySelectorAll("[data-ux-key='ux.zodiac.01.sixty'] tbody td"), locale).toHaveLength(60);
+      expect([...page.querySelectorAll("[data-year-mark]")].map((node) => node.getAttribute("data-year-mark")), locale).toEqual(["2026", "2027"]);
+      expect(page.querySelector("noscript a")?.getAttribute("href") ?? page.querySelector("noscript")?.innerHTML, locale).toContain("#zodiac-sixty");
+      expect(page.querySelector('main a[href*="/ganji"]'), locale).toBeNull();
     }
   });
 
   it("육십갑자 첫 칸을 위에서 아래로 읽으면 갑자부터 계유까지다", async () => {
-    const rows = [...(await serverPage("ko")).querySelectorAll("[data-ux-key='ux.zodiac.01.sixty'] tbody tr")];
-    expect(rows.map((row) => row.querySelector("td")?.querySelector("span")?.textContent)).toEqual(["갑자", "을축", "병인", "정묘", "무진", "기사", "경오", "신미", "임신", "계유"]);
+    const rows = [...(await serverPage("en")).querySelectorAll("[data-ux-key='ux.zodiac.01.sixty'] tbody tr")];
+    expect(rows.map((row) => row.querySelector("td [lang='ko']")?.textContent)).toEqual(["갑자", "을축", "병인", "정묘", "무진", "기사", "경오", "신미", "임신", "계유"]);
+  });
+
+  it("한국어의 예순 칸 자리에는 육십갑자 쪽으로 가는 글만 있고 적은 해가 셈과 같다", async () => {
+    const page = await serverPage("ko");
+    expect(page.querySelector("[data-ux-key='ux.zodiac.01.sixty']")).toBeNull();
+    const section = page.querySelector("section[aria-labelledby='zodiac-sixty']");
+    expect([...(section?.querySelectorAll("a") ?? [])].map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["육십갑자 표에서 해 이름 찾기", "/ganji"]]);
+    expect(page.querySelector("noscript a")?.getAttribute("href") ?? page.querySelector("noscript")?.innerHTML).toContain("/ganji#years");
+    const text = section?.textContent ?? "";
+    for (const [, year, name] of text.matchAll(/(\d{4})년은 ([가-힣]{2})년/g)) expect(finderYear("ko", Number(year)).ganji, year).toBe(name);
+    expect([...text.matchAll(/(\d{4})년은/g)]).toHaveLength(2);
   });
 
   it("빈 자리와 겹친 문단이 없고 채운 단추는 하나다", async () => {

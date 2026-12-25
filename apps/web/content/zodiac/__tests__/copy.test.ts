@@ -39,7 +39,13 @@ describe.each(["en", "ja"] as const)("%s 글", (locale) => {
     expect([copy.signs.length, copy.stems.length, copy.colors.length]).toEqual([12, 10, 5]);
     expect(copy.signs.every(({ native, say }) => native !== undefined && say !== undefined)).toBe(true);
     expect(copy.signs.map(({ native }) => native)).toEqual(zodiacCopy("ko").signs.map(({ name }) => name));
-    for (const part of ["finder", "wheel", "sixty"] as const) expect(new Set(slots(copy[part])), part).toEqual(new Set(slots(zodiacCopy("ko")[part])));
+    for (const part of ["finder", "wheel"] as const) expect(new Set(slots(copy[part])), part).toEqual(new Set(slots(zodiacCopy("ko")[part])));
+  });
+
+  it("예순 칸의 글이 있고 육십갑자 쪽으로 보내는 글은 없다", () => {
+    const { sixty, toGanji } = zodiacCopy(locale);
+    expect(slots(sixty)).toEqual(["from", "to"]);
+    expect(toGanji).toBeUndefined();
   });
 
   it("그 언어에 없는 글자가 없다", () => {

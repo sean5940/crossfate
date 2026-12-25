@@ -375,6 +375,7 @@ patrick 패트릭
 paul 폴
 paula 폴라
 penelope 퍼넬러피 페넬로페
+percival 퍼시벌
 peter 피터
 philip 필립
 phoebe 피비

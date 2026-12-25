@@ -12,6 +12,7 @@ import { DAEBOREUM_COPY } from "@/content/daeboreum";
 import { SEOLLAL_COPY } from "@/content/seollal";
 import { YUT_COPY } from "@/content/yut";
 import { DAEBOREUM_ENTRY } from "@/content/daeboreum/entry";
+import { ganjiTexts } from "@/content/ganji/seo";
 import { SEOLLAL_ENTRY } from "@/content/seollal/entry";
 import { YUT_ENTRY } from "@/content/yut/entry";
 import { HWANGAP_COPY } from "@/content/hwangap";
@@ -30,6 +31,7 @@ import { isBellLocale } from "@/i18n/bell-locales";
 import { isAbroadYearLocale, isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { isDaeboreumLocale } from "@/i18n/daeboreum-locales";
+import { isGanjiLocale } from "@/i18n/ganji-locales";
 import { isSeollalLocale } from "@/i18n/seollal-locales";
 import { isYutLocale } from "@/i18n/yut-locales";
 import { isHwangapLocale } from "@/i18n/hwangap-locales";
@@ -291,6 +293,9 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "jeolgi":
       if (!isJeolgiLocale(locale)) throw missing(page, locale);
       return withBrand(jeolgiSeo(locale, now).title, locale);
+    case "ganji":
+      if (!isGanjiLocale(locale)) throw missing(page, locale);
+      return withBrand(ganjiTexts(locale).title, locale);
     case "newyear_ddi":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiPageTitle(ddiSlugOfPage(page, locale), locale);
@@ -472,6 +477,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "jeolgi":
       if (!isJeolgiLocale(locale)) throw missing(page, locale);
       return jeolgiTexts(locale).name;
+    case "ganji":
+      if (!isGanjiLocale(locale)) throw missing(page, locale);
+      return ganjiTexts(locale).heading;
     case "newyear_ddi":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiPageHeading(ddiSlugOfPage(page, locale), locale);

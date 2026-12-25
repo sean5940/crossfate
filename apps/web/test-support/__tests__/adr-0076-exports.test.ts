@@ -401,6 +401,7 @@ describe("ADR-0076 상수의 값", () => {
       jesa_jibang: ["ko"],
       jesa_49jae: ["ko"],
       jeolgi: ["ko"],
+      ganji: ["ko"],
       method: ["ko", "en", "ja"],
       lunar: ["ko", "en", "ja"],
       zodiac: ["ko", "en", "ja"],
