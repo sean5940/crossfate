@@ -105,7 +105,7 @@ describe.each(BELL_LOCALES)("%s 소원 글", (locale) => {
   });
 
   it("틀을 채우면 빈자리가 남지 않는다", () => {
-    const values = { row: 1, nth: 2, total: 3, left: 4, n: 5, wish: "소원" };
+    const values = { row: 1, nth: 2, total: 3, left: 4, n: 5, wish: "소원", who: "109" };
     expect(strings(copy).filter((text) => /[{}]/.test(fillBell(text, values)))).toEqual([]);
   });
 });

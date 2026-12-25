@@ -14,22 +14,19 @@ import { fmt } from "@/i18n/format";
 import type { JesaLocale } from "@/i18n/jesa-locales";
 import { publicPath } from "@/i18n/public-path";
 
-import { jesaKey } from "./keys";
-
-type Page = "sang" | "order";
+import { type JesaPage, jesaKey } from "./keys";
 
 export const READ = "max-w-[680px]";
 /** 링크로 뛰어온 제목이 머리줄에 가리지 않게 한다. */
 export const ANCHOR = "scroll-mt-20";
-export const HEAD_CELL = `${KR_CAPTION} border-b-2 border-(--kr-text) py-2 pr-3 text-left align-bottom font-bold`;
-export const CELL = "border-b border-(--kr-seam-line) py-3 pr-3 text-left align-top";
+export { CELL, HEAD_CELL } from "./table-style";
 
 export interface Jump {
   id: string;
   label: string;
 }
 
-export function JesaFrame({ page, locale, path, title, jumps, children }: { page: Page; locale: JesaLocale; path: string; title: string; jumps: readonly Jump[]; children: ReactNode }): JSX.Element {
+export function JesaFrame({ page, locale, path, title, jumps, children }: { page: JesaPage; locale: JesaLocale; path: string; title: string; jumps?: readonly Jump[]; children: ReactNode }): JSX.Element {
   const homeHref = publicPath(locale, "");
   return (
     <PageFrame
@@ -54,17 +51,19 @@ export function JesaFrame({ page, locale, path, title, jumps, children }: { page
         </ol>
       </nav>
       <h1 className={KR_DISPLAY}>{title}</h1>
-      <nav aria-label={title} data-print-hide="" data-ux-key={jesaKey(page, "jumps")} className="mt-2">
-        <ul className="flex gap-0.5">
-          {jumps.map(({ id, label }) => (
-            <li key={id} className="flex-auto">
-              <a href={`#${id}`} className={`${KR_LABEL} flex min-h-11 items-center justify-center border-b-2 border-(--kr-text-muted) px-1 whitespace-nowrap`}>
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {jumps === undefined ? null : (
+        <nav aria-label={title} data-print-hide="" data-ux-key={jesaKey(page, "jumps")} className="mt-2">
+          <ul className="flex gap-0.5">
+            {jumps.map(({ id, label }) => (
+              <li key={id} className="flex-auto">
+                <a href={`#${id}`} className={`${KR_LABEL} flex min-h-11 items-center justify-center border-b-2 border-(--kr-text-muted) px-1 whitespace-nowrap`}>
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
       {children}
     </PageFrame>
   );
@@ -93,7 +92,7 @@ export function Items({ items, className = "mt-4" }: { items: readonly string[];
 }
 
 /** 이 쪽을 가족에게 보낸다. 넣은 값이 없어 주소만 나간다. */
-export function SendPiece({ page, path, text }: { page: Page; path: string; text: string }): JSX.Element {
+export function SendPiece({ page, path, text }: { page: JesaPage; path: string; text: string }): JSX.Element {
   const { title, ...words } = JESA_COMMON.send;
   return (
     <div data-print-hide="">
@@ -105,7 +104,7 @@ export function SendPiece({ page, path, text }: { page: Page; path: string; text
   );
 }
 
-export function More({ page, links }: { page: Page; links: readonly { key: string; label: string; href: string | undefined }[] }): JSX.Element {
+export function More({ page, links }: { page: JesaPage; links: readonly { key: string; label: string; href: string | undefined }[] }): JSX.Element {
   return (
     <div data-print-hide="">
       <KrPiece tone="ssuk">
@@ -127,7 +126,7 @@ export function More({ page, links }: { page: Page; links: readonly { key: strin
   );
 }
 
-export function Sources({ page, locale, keys }: { page: Page; locale: JesaLocale; keys: readonly JesaSourceKey[] }): JSX.Element {
+export function Sources({ page, locale, keys }: { page: JesaPage; locale: JesaLocale; keys: readonly JesaSourceKey[] }): JSX.Element {
   const date = dateWords(dateToolCopy(locale).date, JESA_CHECKED).fullWeekday;
   return (
     <KrPiece>

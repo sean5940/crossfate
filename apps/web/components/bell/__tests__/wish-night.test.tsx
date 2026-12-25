@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** 제야 밤을 한 사람씩 따라간다. 종과 줄을 한 화면에 그리고 그림·소리·움직임만 뺀다. 시계는 가짜다. */
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BellPlay } from "@/components/bell/BellPlay";
@@ -8,7 +8,7 @@ import { WishLine } from "@/components/bell/WishLine";
 import { bellCopy, bellLines, bellWishCopy } from "@/content/bell";
 import { wishLayout } from "@/lib/bell/wish";
 
-const night = vi.hoisted(() => ({ hit: (() => {}) as (power: number) => void, cancelled: 0, pushed: [] as string[] }));
+const night = vi.hoisted(() => ({ pictures: [] as { sheets: { letter: { text: string; own?: boolean } }[] }[], hit: (() => {}) as (power: number) => void, cancelled: 0, pushed: [] as string[] }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: (url: string) => night.pushed.push(url) }) }));
 vi.mock("@/components/bell/bell-engine", () => ({
@@ -20,6 +20,13 @@ vi.mock("@/components/bell/bell-engine", () => ({
 }));
 vi.mock("@/components/bell/wish-engine", () => ({
   createWishEngine: () => new Proxy({}, { get: (_, key) => (key === "resize" ? wishLayout : () => {}) }),
+}));
+vi.mock("@/lib/bell/wish-picture", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/bell/wish-picture")>()),
+  drawWishPicture: async (picture: (typeof night.pictures)[number]) => {
+    night.pictures.push(picture);
+    return new Blob(["그림"], { type: "image/png" });
+  },
 }));
 vi.mock("@/lib/bell/painter", () => ({ createBellPainter: async () => null }));
 vi.mock("@/lib/bell/sound", () => ({
@@ -101,7 +108,9 @@ beforeEach(() => {
   vi.stubGlobal("fetch", answer);
   Element.prototype.scrollIntoView = () => {};
   Object.assign(server, { total: 5, eve: null, down: false, room: 7, made: null, posts: [], roomAsks: 0, answer: null });
-  Object.assign(night, { cancelled: 0, pushed: [] });
+  Object.assign(night, { cancelled: 0, pushed: [], pictures: [] });
+  URL.createObjectURL = () => "blob:wish";
+  URL.revokeObjectURL = () => {};
 });
 
 afterEach(() => {
@@ -322,6 +331,153 @@ describe("내 줄에서 건너온 사람", () => {
     expect(document.querySelector("#wish-line")?.closest("section")?.querySelector("[role=status]")?.textContent).toContain(`${hang.sent}${copy.wishes[2]}`);
     await click("ux.bell.02.join");
     expect(server.posts).toEqual([3]);
+  });
+});
+
+describe("직접 쓰기", () => {
+  const OWN = "올해는 엄마랑 바다 보러 가기를";
+  const { write } = copy;
+  const area = () => at("ux.bell.02.write_text") as HTMLTextAreaElement;
+  const hangButton = () => at("ux.bell.02.write_hang") as HTMLButtonElement;
+  const type = (value: string) => act(async () => void fireEvent.change(area(), { target: { value } }));
+  const status = () => document.querySelector("#wish-line")?.closest("section")?.querySelector("[role=status]")?.textContent;
+  const tied = () => [...document.querySelectorAll("[aria-labelledby=my-papers] li")].map((e) => e.textContent);
+  const begin = async () => {
+    await click("ux.bell.02.open");
+    await click("ux.bell.02.write");
+  };
+
+  it("열두 칸보다 먼저 있고 누르면 그 자리에서 적는 칸이 되어 초점을 받는다", async () => {
+    await open({ time: eve(21, 0) });
+    await click("ux.bell.02.open");
+    const first = document.querySelector('[data-ux-key="ux.bell.02.pick"]');
+    expect(first?.compareDocumentPosition(at("ux.bell.02.write") as Node)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+    await click("ux.bell.02.write");
+    expect(document.activeElement).toBe(area());
+    expect([has("ux.bell.02.write"), lineText().includes(write.note), lineText().includes("30자 남았어요"), hangButton().disabled]).toEqual([false, true, true, true]);
+    // 브라우저의 맞춤법 검사와 번역이 글을 밖으로 보내지 않게 한다.
+    expect([area().getAttribute("spellcheck"), area().getAttribute("translate"), area().name, area().closest("form")]).toEqual(["false", "no", "", null]);
+    await click("ux.bell.02.write_cancel");
+    expect(document.activeElement).toBe(at("ux.bell.02.write"));
+  });
+
+  it("쓴 글은 큰 글씨와 모음과 그림에 나오고 서버에는 번호 12 만 간다", async () => {
+    const asked: string[] = [];
+    vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
+      asked.push(`${url} ${JSON.stringify(init ?? {})}`);
+      return answer(url, init);
+    });
+    const copied = vi.fn(async () => {});
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText: copied } });
+    const clicked = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    await open({ time: eve(21, 0) });
+    await begin();
+    await type(` 올해는 엄마랑\n바다 보러 가기를 `);
+    expect(lineText()).toContain("13자 남았어요");
+    await act(async () => hangButton().click());
+    expect(server.posts).toEqual([12]);
+    expect(status()).toContain(`${OWN}${write.folded}`);
+    expect(status()).not.toContain(hang.first);
+    expect(tied()).toEqual([`${OWN}12월 31일`]);
+    expect(lineText()).toContain(write.share);
+    expect(saved()).toEqual({ wish: 12, ordinal: 6, day: "2026-12-31", own: OWN });
+    await click("ux.bell.02.save");
+    expect(night.pictures[0]?.sheets[0]?.letter).toEqual({ text: OWN, own: true });
+    expect((clicked.mock.instances[0] as unknown as HTMLAnchorElement).download).toBe("crossfate-wish.png");
+    await click("ux.bell.02.send");
+    expect(JSON.stringify(copied.mock.calls)).toContain("w=12");
+    // 요청, 보낸 주소, 지금 주소, 문서 제목 어디에도 글이 없다.
+    const out = decodeURIComponent([...asked, JSON.stringify(copied.mock.calls), window.location.href, document.title].join(" "));
+    expect(out).not.toContain("엄마");
+    // 누른 곳을 기록하는 도구가 읽는 속성과 링크에도 없다.
+    const attributes = [...document.querySelectorAll("*")].flatMap((e) => [...e.attributes].map(({ value }) => value));
+    expect(attributes.filter((value) => value.includes("엄마"))).toEqual([]);
+    expect([...document.querySelectorAll("a, button")].filter((e) => e.textContent?.includes("엄마"))).toEqual([]);
+    expect(asked.filter((ask) => ask.includes("POST"))).toEqual([expect.stringContaining('{\\"wish\\":12}')]);
+
+    // 새로 고쳐도, 다음 날에도 남는다.
+    cleanup();
+    await open({ time: eve(22, 0) });
+    expect(status()).toContain(OWN);
+    cleanup();
+    await open({ time: new Date(2027, 0, 1, 9) });
+    expect(tied()).toEqual([`${OWN}12월 31일`]);
+    expect(has("ux.bell.02.open")).toBe(true);
+  });
+
+  it("줄에서 접힌 종이를 누르면 지금처럼 말로는 못 할 소원이 나온다", async () => {
+    vi.stubGlobal("fetch", async () => Response.json({ total: 2, recent: "al", counts: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], eve: null }));
+    await open({ time: eve(21, 0) });
+    await tapPaper(2);
+    expect(status()).toContain(copy.wishes[11]);
+  });
+
+  it("넘친 글과 빈 글은 걸 수 없고 넘친 만큼을 알린다", async () => {
+    await open({ time: eve(21, 0) });
+    await begin();
+    await type("가".repeat(33));
+    expect([hangButton().disabled, lineText().includes("3자 넘었어요")]).toEqual([true, true]);
+    await type(" \n ");
+    expect(hangButton().disabled).toBe(true);
+    await type("가".repeat(30));
+    expect(hangButton().disabled).toBe(false);
+  });
+
+  it("Enter 로는 걸리지 않는다. 조합하는 동안에는 그대로 두고 아니면 거는 단추로 간다", async () => {
+    await open({ time: eve(21, 0) });
+    await begin();
+    await type(OWN);
+    expect(fireEvent.keyDown(area(), { key: "Enter", isComposing: true })).toBe(true);
+    expect(fireEvent.keyDown(area(), { key: "Enter", keyCode: 229 })).toBe(true);
+    expect(document.activeElement).toBe(area());
+    expect(fireEvent.keyDown(area(), { key: "Enter" })).toBe(false);
+    expect(document.activeElement).toBe(hangButton());
+    expect(server.posts).toEqual([]);
+  });
+
+  it.each([
+    ["거는 사람이 많을 때", 429, hang.busy],
+    ["줄이 꺼졌을 때", 503, write.off],
+  ])("%s 도 쓴 글이 남아 그림으로 저장하고 다시 건다", async (_, code, told) => {
+    await open({ time: eve(21, 0) });
+    await begin();
+    await type(OWN);
+    server.answer = async () => new Response(null, { status: code });
+    await act(async () => hangButton().click());
+    expect(status()).toBe(OWN + told);
+    await click("ux.bell.02.save");
+    expect(night.pictures[0]?.sheets[0]?.letter.text).toBe(OWN);
+    // 고르는 칸을 다시 열면 쓰던 글이 그대로 있다.
+    await click("ux.bell.02.other");
+    expect(area().value).toBe(OWN);
+    await act(async () => hangButton().click());
+    server.answer = null;
+    await click("ux.bell.02.retry");
+    expect(server.posts).toEqual([12, 12, 12]);
+    expect([status()?.includes(OWN), saved()?.wish, tied().length]).toEqual([true, 12, 1]);
+  });
+
+  it("저장소가 막힌 브라우저에서도 걸리고 이번 방문 동안 보인다", async () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("막힘"); });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("막힘"); });
+    await open({ time: eve(21, 0) });
+    await begin();
+    await type(OWN);
+    await act(async () => hangButton().click());
+    expect([server.posts, status()?.includes(OWN), tied()]).toEqual([[12], true, [`${OWN}12월 31일`]]);
+  });
+
+  it("힘든 말이 적혀도 걸어 주고 상담 창구를 한 줄로 알린다", async () => {
+    await open({ time: eve(21, 0) });
+    await begin();
+    await type("그냥 죽고 싶다");
+    expect(lineText()).not.toContain("109");
+    await act(async () => hangButton().click());
+    expect(server.posts).toEqual([12]);
+    expect(status()).toContain("마음이 많이 힘들면 자살예방 상담전화 109에서 24시간 이야기를 들어 줘요.");
+    expect(document.querySelector('a[href="tel:109"]')).not.toBeNull();
+    // 살핀 결과를 남기지 않는다.
+    expect(Object.keys(saved() ?? {}).sort()).toEqual(["day", "ordinal", "own", "wish"]);
   });
 });
 

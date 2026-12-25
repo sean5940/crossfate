@@ -11,10 +11,12 @@ import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL } from
 import { kitAlt } from "@/components/newyear/newyear-copy";
 import { NewyearHeadPanel } from "@/components/newyear/NewyearHead";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
+import { HWANGAP_ENTRY } from "@/content/hwangap/entry";
 import type { BirthYearLocale } from "@/i18n/birth-year-locales";
 import { fmt } from "@/i18n/format";
 import { publicPath } from "@/i18n/public-path";
 import { AGE_PATH, ageYearPath, SAMJAE_PATH } from "@/lib/birth-year/years";
+import { HWANGAP_PATH } from "@/lib/hwangap/paths";
 import { birthMatchPath } from "@/lib/pair-match/href";
 import { ageYearView } from "@/server/birth-year/age-year";
 import { birthYearPack } from "@/server/birth-year/packs";
@@ -213,6 +215,7 @@ export function AgeYearSheet({ locale, year, now }: { locale: BirthYearLocale; y
             label,
           })),
           { key: "age", href: AGE_PATH, label: copy.nav.age },
+          { key: "hwangap", href: HWANGAP_PATH, label: HWANGAP_ENTRY.fromAge },
           { key: "samjae", href: SAMJAE_PATH, label: fmt(copy.nav.samjae, { year: view.clock.titleYear }) },
           { key: "birth", href: "/birth", label: copy.nav.birth },
           { key: "match", href: birthMatchPath(locale), label: copy.nav.match },

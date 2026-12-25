@@ -7,12 +7,13 @@ import { birthCellView, buildProfile } from "@crossfate/narrate";
 import { getMessages } from "@/i18n/messages";
 import { pageLocale } from "@/i18n/server";
 import { OG_SEAM, OgBrandCard, OgFooter, OgPatch, OgSheet } from "@/components/og/kr-og";
+import { ogPlainImage } from "@/components/og/og-plain-image";
 import { OgTypeArt } from "@/components/og/og-type-art";
 import { OG_TYPE_ART } from "@/lib/design/type-art";
 import { typeArtDataUri } from "@/lib/design/type-art-server";
 import { KR_COLORS } from "@/lib/newyear/kr-tokens";
 import { getReading } from "@/lib/store";
-import { newyearOgFonts } from "@/server/newyear/og-fonts";
+import { ogTitleFonts } from "@/server/newyear/og-fonts";
 import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 
 export const size = { width: 1200, height: 630 };
@@ -38,7 +39,8 @@ export default async function OgImage({
   const locale = pageLocale(raw);
   const { ui } = getMessages(locale);
   const t = ui.og;
-  const [stored, fonts] = await Promise.all([getReading(id), newyearOgFonts()]);
+  const [stored, fonts] = await Promise.all([getReading(id), ogTitleFonts(locale)]);
+  if (fonts === null) return ogPlainImage(size);
 
   if (!stored) return new ImageResponse(<OgBrandCard locale={locale} brand={ui.meta.brand} />, { ...size, fonts });
 

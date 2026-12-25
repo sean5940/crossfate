@@ -11,6 +11,7 @@ import { expect, it } from "vitest";
 import { OMIKUJI_SLIP_GRADE_LABELS } from "@/content/omikuji/slips.ko";
 import ui from "@/i18n/ko/ui.json";
 import viUi from "@/i18n/vi/ui.json";
+import { fontCodes } from "@/server/newyear/font-codes";
 
 import match from "../../../../../packages/narrate/src/locales/ko/match.json";
 import names from "../../../../../packages/narrate/src/locales/ko/names.json";
@@ -19,24 +20,7 @@ import viMatch from "../../../../../packages/narrate/src/locales/vi/match.json";
 import viNames from "../../../../../packages/narrate/src/locales/vi/names.json";
 import viTypes from "../../../../../packages/narrate/src/locales/vi/types.json";
 
-/** cmap 의 유니코드 표(꼴 4)에 든 글자 번호다. */
-function coveredCodes(font: Buffer): Set<number> {
-  const tables = Array.from({ length: font.readUInt16BE(4) }, (_, i) => 12 + i * 16);
-  const entry = tables.find((at) => font.toString("latin1", at, at + 4) === "cmap");
-  if (entry === undefined) throw new Error("cmap 표가 없다");
-  const cmap = font.readUInt32BE(entry + 8);
-  const subtables = Array.from({ length: font.readUInt16BE(cmap + 2) }, (_, i) => cmap + font.readUInt32BE(cmap + 4 + i * 8 + 4));
-  const at = subtables.find((offset) => font.readUInt16BE(offset) === 4);
-  if (at === undefined) throw new Error("cmap 꼴 4 표가 없다");
-  const segments = font.readUInt16BE(at + 6) / 2;
-  const codes = new Set<number>();
-  for (let i = 0; i < segments; i += 1) {
-    const end = font.readUInt16BE(at + 14 + i * 2);
-    const start = font.readUInt16BE(at + 16 + segments * 2 + i * 2);
-    for (let code = start; code <= end; code += 1) codes.add(code);
-  }
-  return codes;
-}
+const coveredCodes = (font: Buffer): Set<number> => fontCodes(new Uint8Array(font).buffer);
 
 /** 2016~2027 년의 모든 날과 2월 29일의 띠 열둘이다. 자기 칸 4,392 개가 모두 나온다. */
 function allCellNames(locale: "ko" | "en" | "vi"): Set<string> {

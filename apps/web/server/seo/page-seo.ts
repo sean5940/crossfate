@@ -8,6 +8,7 @@ import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import { SINSAL_INDEX } from "@/content/sinsal/index-page";
 import { SINSAL_PAGES } from "@/content/sinsal/pages";
 import { tojeongCopy } from "@/content/tojeong";
+import { HWANGAP_COPY } from "@/content/hwangap";
 import { jeolgiTexts } from "@/content/jeolgi/seo";
 import { jesaTexts } from "@/content/jesa/seo";
 import { koreanNameCopy, koreanNameHowCopy } from "@/content/korean-name";
@@ -22,6 +23,7 @@ import { zodiacCopy } from "@/content/zodiac";
 import { isBellLocale } from "@/i18n/bell-locales";
 import { isAbroadYearLocale, isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
+import { isHwangapLocale } from "@/i18n/hwangap-locales";
 import { isJeolgiLocale } from "@/i18n/jeolgi-locales";
 import { isJesaLocale } from "@/i18n/jesa-locales";
 import { isKoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
@@ -62,6 +64,7 @@ import { newyearSeoCopy, type NewyearSeoCopy } from "@/server/newyear/seo-copy";
 import { isOmikujiLocale } from "@/server/omikuji/paths";
 import { typePageTitle } from "@/server/type-pages/type-page-content";
 import { TYPE_PAGE_PACKS } from "@/server/type-pages/type-page-packs";
+import { hwangapClock } from "@/server/hwangap/view";
 import { signHeadText } from "@/server/zodiac-match/names";
 
 import type { SiteLocale } from "./locales";
@@ -142,7 +145,7 @@ function zodiacMatchText(page: PublicPage, locale: SiteLocale): { title: string;
 
 /** 빌드 때 한 번 만드는 목록(llms.txt)에 쓰는 이름이다. 새해가 되면 틀리는 해를 넣지 않는다. */
 export function publicPageListName(page: PublicPage, locale: SiteLocale): string {
-  if (page.kind === "newyear_greetings") return publicPageHeading(page, locale);
+  if (page.kind === "newyear_greetings" || page.kind === "hwangap") return publicPageHeading(page, locale);
   if (page.kind === "jeolgi" && isJeolgiLocale(locale)) return jeolgiTexts(locale).listName;
   if (isBirthYearLocale(locale)) {
     const { age, samjae } = birthYearPack(locale).copy;
@@ -258,8 +261,12 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "name_match":
       if (!isNameMatchLocale(locale)) throw missing(page, locale);
       return withBrand(nameMatchCopy(locale).seo.title, locale);
+    case "hwangap":
+      if (!isHwangapLocale(locale)) throw missing(page, locale);
+      return withBrand(fmt(HWANGAP_COPY.seo.title, { year: hwangapClock(now).titleYear }), locale);
     case "jesa_sang":
     case "jesa":
+    case "jesa_49jae":
       if (!isJesaLocale(locale)) throw missing(page, locale);
       return withBrand(jesaTexts(page.kind, locale).title, locale);
     case "jeolgi":
@@ -425,8 +432,12 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "name_match":
       if (!isNameMatchLocale(locale)) throw missing(page, locale);
       return nameMatchCopy(locale).title;
+    case "hwangap":
+      if (!isHwangapLocale(locale)) throw missing(page, locale);
+      return HWANGAP_COPY.heading;
     case "jesa_sang":
     case "jesa":
+    case "jesa_49jae":
       if (!isJesaLocale(locale)) throw missing(page, locale);
       return jesaTexts(page.kind, locale).heading;
     case "jeolgi":

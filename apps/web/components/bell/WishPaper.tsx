@@ -2,10 +2,10 @@
 
 /**
  * 새해 소원지를 거는 「내 줄」 이다. 내가 건 종이와 친구가 보낸 종이만 한 줄에 걸린다.
- * 서버를 부르지 않는다. 건 것은 이 브라우저에만 남고 친구에게 보내는 주소에 소원 번호가 실린다.
+ * 서버를 부르지 않는다. 건 것은 이 브라우저에만 남고 친구에게 보내는 주소에 소원 번호가 실린다. 직접 쓴 글은 실리지 않는다.
  * 저장소가 막힌 브라우저에서도 걸 수 있다. 이때는 새로 고치면 사라진다.
  */
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type JSX } from "react";
+import { useCallback, useEffect, useEffectEvent, useId, useMemo, useRef, useState, type JSX } from "react";
 
 import { KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { usePrefersReducedMotion } from "@/components/omikuji/use-reduced-motion";
@@ -14,6 +14,7 @@ import type { BellPaperCopy, BellShareCopy } from "@/content/bell";
 import { bellWishPreviewSrc } from "@/lib/bell/art";
 import { onBellSignal, sendBellSignal } from "@/lib/bell/bell-signal";
 import { fillBell } from "@/lib/bell/fill";
+import { ownWishLimit } from "@/lib/bell/own-wish";
 import { SECRET_WISH, slotBox, type WishLayout } from "@/lib/bell/wish";
 import {
   friendBeside,
@@ -34,6 +35,7 @@ import { ShareLink, bellWishUrl } from "./BellShare";
 import { dayText } from "./day-text";
 import { SavePicture } from "./SavePicture";
 import { createWishEngine, type WishEngine } from "./wish-engine";
+import { WishCare } from "./WishCare";
 import { WishPicker, focusSoon } from "./WishPicker";
 import { WishWords } from "./WishWords";
 
@@ -58,16 +60,19 @@ export function WishPaper({
   /** 친구가 보낸 소원 번호 */
   sent: number | null;
 }): JSX.Element {
-  const { line, hang, share, wishes, rows } = copy;
+  const { line, hang, share, wishes, rows, write } = copy;
   const [papers, setPapers] = useState(NONE);
   /** 이 기기의 날짜다. 브라우저 저장소를 읽기 전에는 비어 있다. */
   const [today, setToday] = useState("");
   const [justHung, setJustHung] = useState(false);
   const [picking, setPicking] = useState(false);
+  /** 적고 있는 글이다. 걸릴 때까지 지우지 않는다. */
+  const [draft, setDraft] = useState("");
   /** 줄에서 눌러 본 종이의 자리 */
   const [reading, setReading] = useState<number | null>(null);
   const [width, setWidth] = useState(390);
   const reduced = usePrefersReducedMotion();
+  const id = useId();
 
   const papersRef = useRef(NONE);
   const dayRef = useRef("");
@@ -200,10 +205,13 @@ export function WishPaper({
     focusSoon(chooseRef);
   };
 
-  const pick = (wish: number) => {
+  const pick = (wish: number, own?: string) => {
     look();
-    const before = papersRef.current, next = hangMine(before, wish, dayRef.current);
-    if (next !== before) keep(next);
+    const before = papersRef.current, next = hangMine(before, wish, dayRef.current, own);
+    if (next !== before) {
+      keep(next);
+      setDraft("");
+    }
     setJustHung(next !== before);
     setPicking(false);
     setReading(null);
@@ -213,7 +221,7 @@ export function WishPaper({
     focusSoon(resultRef);
   };
 
-  const sheetOf = ({ wish }: HungPaper) => ({ wish, letter: { text: wishText(wish), rows: rows?.[wish - 1] } });
+  const sheetOf = ({ wish, own }: HungPaper) => ({ wish, letter: own === undefined ? { text: wishText(wish), rows: rows?.[wish - 1] } : { text: own, own: true } });
   const draw = (paper: HungPaper, at: number) => {
     const fontFamily = getComputedStyle(document.documentElement).getPropertyValue("--kr-font-serif") || "serif";
     const { host, pathname } = new URL(pageUrl);
@@ -233,6 +241,7 @@ export function WishPaper({
         kakaoKey={kakaoKey}
         quiet={quiet}
         uxKeys={{ pass: "ux.bell.02.send", copy: "ux.bell.02.copy" }}
+        note={paper.own === undefined ? undefined : write.share}
       />
       <SavePicture key={`${paper.day}-${papers.length}`} copy={share} draw={() => draw(paper, at)} fileName="crossfate-wish.png" variant="secondary" uxKey="ux.bell.02.save" />
     </>
@@ -247,9 +256,10 @@ export function WishPaper({
       return (
         <>
           <p className={`${KR_LABEL} text-(--kr-jagae)`}>{label}</p>
-          <p className={`${justHung && shownAt === todayAt ? KR_HEADLINE : KR_BRAND} text-balance`}>
-            <WishWords text={wishText(shown.wish)} row={rows?.[shown.wish - 1]} />
+          <p className={`${justHung && shownAt === todayAt ? KR_HEADLINE : KR_BRAND} max-w-full text-balance`}>
+            <WishWords text={wishText(shown.wish)} row={rows?.[shown.wish - 1]} own={shown.own} />
           </p>
+          <WishCare own={shown.own} copy={write.care} />
         </>
       );
     }
@@ -327,10 +337,17 @@ export function WishPaper({
         <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />
         <ol>
           {papers.map((paper, i) => (
-            <li key={`${paper.from ?? "me"}-${paper.day}-${paper.wish}`}>
+            <li key={`${paper.from ?? "me"}-${paper.day}-${paper.wish}-${paper.own ?? ""}`}>
+              {/* 직접 쓴 글은 단추의 속성과 단추 안에 두지 않는다. 누른 곳을 기록하는 도구가 붙어도 글이 실리지 않는다. */}
+              {paper.own === undefined ? null : (
+                <span id={`${id}-${i}`} hidden translate="no">
+                  {fillBell(line.minePaper, { wish: paper.own })}
+                </span>
+              )}
               <button
                 type="button"
-                aria-label={fillBell(paper.from === "friend" ? line.friendPaper : line.minePaper, { wish: wishText(paper.wish) })}
+                aria-label={paper.own === undefined ? fillBell(paper.from === "friend" ? line.friendPaper : line.minePaper, { wish: wishText(paper.wish) }) : undefined}
+                aria-labelledby={paper.own === undefined ? undefined : `${id}-${i}`}
                 aria-pressed={i === shownAt}
                 onClick={() => {
                   setPicking(false);
@@ -358,7 +375,15 @@ export function WishPaper({
       </div>
 
       {picking && canPick ? (
-        <WishPicker title={hang.choose} wishes={wishes} rows={rows} onPick={pick} boxRef={pickerRef} titleRef={chooseRef}>
+        <WishPicker
+          title={hang.choose}
+          wishes={wishes}
+          rows={rows}
+          draft={{ copy: write, note: write.alone, limit: ownWishLimit(locale), text: draft, onText: setDraft, onHang: (own) => pick(SECRET_WISH, own) }}
+          onPick={(wish) => pick(wish)}
+          boxRef={pickerRef}
+          titleRef={chooseRef}
+        >
           {privacy}
         </WishPicker>
       ) : null}
