@@ -46,10 +46,10 @@ afterEach(() => {
 });
 
 describe("키트 그림", () => {
-  it("사본 37장과 매니페스트가 맞고 판 값이 매니페스트에서 나온다", () => {
+  it("사본 49장과 매니페스트가 맞고 판 값이 매니페스트에서 나온다", () => {
     expect(checkKitOutputs(KIT_DIR, ifPresent(RENDER_DIR))).toEqual({ ok: true, problems: [] });
     const manifest = readJson(join(KIT_DIR, "manifest.json"));
-    expect(Object.keys(manifest.outputs)).toHaveLength(37);
+    expect(Object.keys(manifest.outputs)).toHaveLength(49);
     expect(KIT_VERSION).toBe(kitVersionOf(manifest));
     expect(KIT_VERSION).toMatch(/^[0-9a-f]{10}$/);
     expect([...KIT_SOURCE_NAMES]).toEqual([...KIT_ASSETS]);

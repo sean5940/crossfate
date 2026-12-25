@@ -1,10 +1,10 @@
 /**
- * 신년 그림 13장을 크기별 사본 37장으로 들여온다(ADR-0077 2.11·6절).
+ * 신년 그림 13장을 크기별 사본 49장으로 들여온다(ADR-0077 2.11·6절).
  *
  *   node scripts/import-newyear-kit.mjs <render 디렉토리>          사본·매니페스트·판 값을 쓴다
  *   node scripts/import-newyear-kit.mjs <render 디렉토리> --check  아무것도 쓰지 않고 점검만 한다(0/1)
  *
- * 원본은 건드리지 않는다. 띠 동물마다 `-384.webp`·`-160.webp`·`-og.png`, 옛 책은 `-384.webp` 만 만든다.
+ * 원본은 건드리지 않는다. 띠 동물마다 `-720.webp`·`-384.webp`·`-160.webp`·`-og.png`, 옛 책은 `-384.webp` 만 만든다.
  */
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
@@ -31,12 +31,14 @@ export const KIT_SOURCE_NAMES = [
   "book-tojeong",
 ];
 
+/** 연하장 그림(1080×1350)에 크게 앉힌다. */
+const WEBP_720 = { suffix: "-720.webp", edge: 720 };
 const WEBP_384 = { suffix: "-384.webp", edge: 384 };
 const WEBP_160 = { suffix: "-160.webp", edge: 160 };
 /** Satori 가 웹피를 못 읽어 공유 이미지에는 PNG 를 쓴다. */
 const OG_PNG = { suffix: "-og.png", edge: 320 };
 
-const variantsOf = (name) => (name.startsWith("zodiac-") ? [WEBP_384, WEBP_160, OG_PNG] : [WEBP_384]);
+const variantsOf = (name) => (name.startsWith("zodiac-") ? [WEBP_720, WEBP_384, WEBP_160, OG_PNG] : [WEBP_384]);
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
@@ -132,7 +134,7 @@ if (isDirectRun()) {
     if (!args.includes("--check")) await importKit(renderDir);
     const { ok, problems } = checkKitOutputs(PUBLIC_DIR, renderDir);
     for (const problem of problems) console.error(problem);
-    console.log(ok ? `키트 원본 ${KIT_SOURCE_NAMES.length}장과 사본 37장이 맞다` : `키트 문제 ${problems.length}건`);
+    console.log(ok ? `키트 원본 ${KIT_SOURCE_NAMES.length}장과 사본 49장이 맞다` : `키트 문제 ${problems.length}건`);
     process.exitCode = ok ? 0 : 1;
   }
 }

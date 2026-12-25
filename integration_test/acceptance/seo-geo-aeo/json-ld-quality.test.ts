@@ -225,7 +225,7 @@ function expectedTypeCounts(path: string, hasFaq: boolean): Record<string, numbe
   if (rest === "/") {
     counts.WebSite = 1;
     counts.Organization = 1;
-  } else if ([...BIRTH_YEAR_PATHS, ...CALENDAR_PATHS, ...SINSAL_PATHS].includes(rest) || rest === "/manse" || rest === "/newyear/ddi" || rest.startsWith("/newyear/ddi/")) {
+  } else if ([...BIRTH_YEAR_PATHS, ...CALENDAR_PATHS, ...SINSAL_PATHS, "/manse", "/newyear/card", "/newyear/ddi"].includes(rest) || rest.startsWith("/newyear/ddi/")) {
     counts.WebPage = 1;
     counts.BreadcrumbList = 1;
   } else if (/^\/(type|system|compare)\//.test(rest) || ["/type", "/santong", "/bell", "/newyear", "/newyear/family", ...DATE_TOOL_PATHS, ...SONNAL_PATHS].includes(rest)) counts.WebPage = 1;
