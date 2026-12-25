@@ -129,6 +129,17 @@ describe("띠별 운세 모음", () => {
     expect(document.querySelectorAll('[data-ux-key="ux.newyear_ddi.02.ties"] dt')).toHaveLength(7);
   });
 
+  it("무엇을 누르는지는 소반보다 먼저 한 번만 말한다", async () => {
+    const { document } = await open(newyearDdiHubPath("ko"));
+    const main = textOf(document.querySelector("main"));
+    expect(main.split("내 띠를 누르면 2027년 운세가 나와요.")).toHaveLength(2);
+    expect(textOf(document.querySelector("main h1 + p"))).toMatch(/내 띠를 누르면 2027년 운세가 나와요\.$/);
+    const lead = document.querySelector("main h1 + p")!;
+    const soban = document.querySelector('[data-ux-key="ux.newyear_ddi.02.soban"]')!;
+    // 4 는 뒤에 온다는 뜻이다.
+    expect(lead.compareDocumentPosition(soban) & 4).toBe(4);
+  });
+
   it("띠 쪽과 신년 첫 화면에서 모음으로 간다", async () => {
     for (const path of [newyearDdiPagePath("ko", "rat"), "/newyear"]) {
       expect((await open(path)).document.querySelector('main a[href="/newyear/ddi"]'), path).not.toBeNull();

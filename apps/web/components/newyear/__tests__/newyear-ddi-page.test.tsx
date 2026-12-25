@@ -69,6 +69,28 @@ describe("띠별 공개 쪽", () => {
     expect(html).toContain('"@type":"WebPage"');
   });
 
+  it("주 버튼은 머리 바로 뒤, 첫 풀이보다 앞에 있다", async () => {
+    vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,vi");
+    for (const locale of ["ko", "en", "ja", "vi"] as const) {
+      const html = await htmlOf(newyearDdiPagePath(locale, "monkey"));
+      const [title, button, reading] = ["<h1", 'data-ux-key="ux.newyear_screens.03.my_reading"', "<h2"].map((word) => html.indexOf(word));
+      expect(title, locale).toBeGreaterThan(-1);
+      expect(button, locale).toBeGreaterThan(title!);
+      expect(reading, locale).toBeGreaterThan(button!);
+      expect(count(html.slice(0, button), "ux.newyear_ddi.01.lead"), locale).toBe(0);
+    }
+  });
+
+  it("첫 풀이 끝의 연하장 링크는 띠를 붙이지 않고 연하장이 있는 언어에만 있다", async () => {
+    vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,zh-hant,th,vi");
+    const linkOf = async (locale: NewyearLocale) =>
+      anchors(await htmlOf(newyearDdiPagePath(locale, "goat"))).filter((tag) => tag.includes('data-ux-key="ux.newyear_ddi.01.card"')).map((tag) => /href="([^"]*)"/.exec(tag)?.[1]);
+    expect(await linkOf("ko")).toEqual(["/newyear/card"]);
+    expect(await linkOf("en")).toEqual(["/en/newyear/card"]);
+    expect(await linkOf("ja")).toEqual(["/ja/newyear/card"]);
+    for (const locale of ["zh-hant", "th", "vi"] as const) expect(await linkOf(locale), locale).toEqual([]);
+  });
+
   it("영어 소제목은 괄호 없는 띠 이름을 쓴다", async () => {
     const html = await htmlOf(newyearDdiPagePath("en", "rat"));
     for (const title of ["The Rat in 2027", "Rat ages in 2027"]) expect(html).toContain(`>${title}</h2>`);
