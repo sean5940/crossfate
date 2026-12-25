@@ -498,6 +498,16 @@ describe("여럿이 치는 종", () => {
     expect(at("ux.bell.01.strike")?.nextElementSibling?.getAttribute("role")).toBe("alert");
   });
 
+  it("내 몫을 다 쳐도 넘기는 단추가 몇 번째인지 알리는 글보다 먼저 있다", async () => {
+    await open({ time: eve(21, 0), passed: 7, room: "r1" });
+    const says = (word: string) => [...document.querySelectorAll('[role="status"], p')].find((e) => e.textContent?.startsWith(word));
+    for (const nth of ["8번째", "9번째", "10번째"]) {
+      await act(async () => night.hit(1));
+      expect(at("ux.bell.01.pass")?.compareDocumentPosition(says(nth) as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    }
+    expect(at("ux.bell.01.pass")?.compareDocumentPosition(says(play.together.next) as Node)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+  });
+
   it("내 몫을 다 치면 치는 단추에 있던 초점이 그 자리의 글로 간다", async () => {
     await open({ time: eve(21, 0), passed: 7, room: "r1" });
     act(() => at("ux.bell.01.strike")?.focus());

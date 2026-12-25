@@ -3,7 +3,7 @@
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { BELL_HEIGHT, BellPlay } from "@/components/bell/BellPlay";
+import { BELL_HEIGHT, BELL_MIN, BellPlay } from "@/components/bell/BellPlay";
 import { bellCopy, bellLines } from "@/content/bell";
 
 const bell = vi.hoisted(() => ({ hit: (() => {}) as (power: number) => void, picture: null as Blob | null }));
@@ -58,21 +58,29 @@ describe("종 칸의 높이", () => {
   function height(wide: boolean, svh: number, banner: number): number {
     const below = BELL_HEIGHT.match(wide ? /min-\[840px\]:\[--bell-below:(\S+)\]/ : /^\[--bell-below:(\S+)\]/)![1]!;
     const formula = BELL_HEIGHT.match(/supports-\[height:1svh\]:h-\[(\S+)\]/)![1]!;
+    const least = BELL_MIN.match(/supports-\[height:1svh\]:\[--bell-min:(\S+)\]/)![1]!;
     const sum = formula
       .replace("var(--bell-below)", below)
       .replace("var(--consent-banner-h,0px)", `${banner}`)
-      .replace("var(--bell-min)", "320")
-      .replace("100svh", `${svh}`)
+      .replace("var(--bell-min)", least)
+      .replaceAll("100svh", `${svh}`)
       .replace(/px/g, "")
       .replace(/calc/g, "")
-      .replace("clamp", "C")
+      .replaceAll("clamp", "C")
       .replace("max", "M");
     return new Function("C", "M", `return ${sum}`)((a: number, b: number, c: number) => Math.max(a, Math.min(b, c)), Math.max) as number;
   }
 
-  it.each([664, 844, 1000, 1200])("안내가 없으면 높이 %i 화면에서 전처럼 460 을 뺀다", (svh) => {
-    const before = Math.max(320, Math.min(svh - 460, 620));
+  it.each([844, 1000, 1200])("안내가 없으면 높이 %i 화면에서 전처럼 460 을 뺀다", (svh) => {
+    const before = Math.min(svh - 460, 620);
     expect([height(false, svh, 0), height(true, svh, 0)]).toEqual([before, before]);
+  });
+
+  it("쿠키 안내가 떠 있어도 치는 단추 아래의 보내는 단추까지 보인다", () => {
+    // 종 칸 위의 머리(130), 치는 단추(56)와 사이(12), 보내는 단추(56)
+    const sendBottom = (svh: number, banner: number) => 130 + height(false, svh, banner) + 56 + 12 + 56;
+    expect(sendBottom(664, 141)).toBeLessThanOrEqual(664 - 141);
+    expect(sendBottom(640, 159)).toBeLessThanOrEqual(640 - 159);
   });
 
   it("좁은 폭에서는 안내가 메뉴를 덮어 큰 쪽만 빼고 넓은 폭에서는 둘 다 뺀다", () => {
@@ -110,6 +118,43 @@ describe("이어 치기", () => {
     expect(rung()).toBe(0);
     expect(body()).toContain(play.intro);
     expect(body()).not.toContain("울린 종을 받았어요");
+  });
+});
+
+describe("종 바로 아래의 자리", () => {
+  /** 종 아래 칸에 놓인 것의 차례다. 글 칸은 `글`, 단추는 이름표로 적는다. */
+  const column = () => [...document.querySelector('[role="status"].flex')!.parentElement!.children];
+  const order = () => column().flatMap((e) => (e.matches('[role="status"].flex') ? ["글"] : [...(e.matches("[data-ux-key]") ? [e] : e.querySelectorAll("[data-ux-key]"))].map((b) => b.getAttribute("data-ux-key")!.replace("ux.bell.01.", ""))));
+
+  it("덜 찬 종을 치면 넘기는 단추가 치는 단추 다음, 몇 번째인지 알리는 글 앞에 온다", async () => {
+    await open("?n=3", 3);
+    expect(order()).toEqual(["strike", "글"]);
+    await strike(1);
+    expect(order()).toEqual(["strike", "pass", "글"]);
+    expect(document.querySelector('[role="status"].flex')?.textContent).toContain("4번째");
+  });
+
+  it("서른두 번째에서 이어 눌러도 치는 단추 자리에 다른 단추가 오지 않는다", async () => {
+    await open("?n=31", 31);
+    await strike(1);
+    const strikeButton = column()[0]!;
+    expect([strikeButton.getAttribute("data-ux-key"), strikeButton.className.includes("min-h-14")]).toEqual(["ux.bell.01.strike", true]);
+    await strike(1);
+    // 단추가 있던 자리(56)는 그보다 높은 글 칸(112)이 덮고 그 안에는 누를 것이 없다.
+    const here = column()[0]!;
+    expect([here.getAttribute("role"), here.className.includes("min-h-[112px]"), here.querySelector("a, button")]).toEqual(["status", true, null]);
+    expect(order().slice(0, 2)).toEqual(["글", "save"]);
+    await strike(2);
+    expect([rung(), order()[0]]).toEqual([33, "글"]);
+  });
+
+  it("다 찬 종을 받으면 다 찼다고 말하고 쳐 보면 마지막 글로 바뀐다", async () => {
+    await open("?n=33", 33);
+    expect(body()).toContain(play.receivedDone + play.receivedDoneHint);
+    expect(body()).not.toContain(play.intro);
+    await strike(1);
+    expect(body()).toContain(play.done);
+    expect(body()).not.toContain(play.receivedDone);
   });
 });
 
