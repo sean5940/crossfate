@@ -13,10 +13,12 @@ import { frameCopy } from "@/components/ui/frame-copy";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch } from "@/components/ui/Patch";
 import { dateToolCopy } from "@/content/date-tools";
+import { HWANGAP_ENTRY } from "@/content/hwangap/entry";
 import { JESA_ENTRY } from "@/content/jesa/entry";
 import { lunarCopy, lunarFaq, type LunarCopy } from "@/content/lunar";
 import { isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { fmt } from "@/i18n/format";
+import { isHwangapLocale } from "@/i18n/hwangap-locales";
 import { isJesaLocale } from "@/i18n/jesa-locales";
 import type { LunarLocale } from "@/i18n/lunar-locales";
 import { publicPath } from "@/i18n/public-path";
@@ -24,7 +26,8 @@ import { AGE_PATH } from "@/lib/birth-year/years";
 import { CALENDAR_ORIGIN, CALENDAR_PATH } from "@/lib/calendar/paths";
 import { dateToolHref } from "@/lib/date-tools/entries";
 import { todayInKorea } from "@/lib/date-tools/today";
-import { JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
+import { HWANGAP_PATH } from "@/lib/hwangap/paths";
+import { JESA_49JAE_PATH, JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
 import { faqVars } from "@/lib/lunar/faq";
 import { LUNAR_PATH } from "@/lib/lunar/paths";
 
@@ -98,11 +101,13 @@ function More({ locale, copy }: { locale: LunarLocale; copy: LunarCopy }): JSX.E
       ? [
           { key: "jesa_sang", href: publicPath(locale, JESA_SANG_PATH), label: JESA_ENTRY[locale].seeSang },
           { key: "jesa", href: publicPath(locale, JESA_PATH), label: JESA_ENTRY[locale].seeOrder },
+          { key: "jesa_49jae", href: publicPath(locale, JESA_49JAE_PATH), label: JESA_ENTRY[locale].see49jae },
         ]
       : []),
     { key: "calendar", href: publicPath(locale, CALENDAR_PATH), label: more.calendar },
     { key: "iljin", href: dateToolHref("iljin", locale), label: more.iljin },
     ...(isBirthYearLocale(locale) ? [{ key: "age", href: publicPath(locale, AGE_PATH), label: more.age }] : []),
+    ...(isHwangapLocale(locale) ? [{ key: "hwangap", href: publicPath(locale, HWANGAP_PATH), label: HWANGAP_ENTRY.fromLunar }] : []),
     { key: "taekil", href: dateToolHref("taekil", locale), label: more.taekil },
   ];
   return (

@@ -1,5 +1,6 @@
 /** 인사말 쪽의 글을 때에 맞춰 고르고 연하장에 실을 글로 줄인다. */
-import type { AbroadCopy, GreetingLine, GreetingWhen } from "@/content/newyear-greetings";
+import { HWANGAP_ENTRY } from "@/content/hwangap/entry";
+import type { AbroadCopy, GreetingLine,GreetingWhen } from "@/content/newyear-greetings";
 import { abroadGreetings, KO_GREETINGS } from "@/content/newyear-greetings";
 import type { NewyearCardLocale } from "@/i18n/newyear-card-locales";
 import { isNewyearGreetingsLocale, type NewyearGreetingsLocale } from "@/i18n/newyear-greetings-locales";
@@ -75,12 +76,13 @@ export function cardGreetings(locale: NewyearCardLocale): readonly CardGreeting[
 
 /** 쪽 끝에서 이어지는 길이다. 그 언어에 없는 쪽은 뺀다. 종은 한국어 쪽에서 연말에만 잇는다. */
 export function greetingsMoreLinks(locale: NewyearGreetingsLocale, season: GreetingSeason): { key: string; href: string; label: string }[] {
-  const korean = ["newyear", "newyear_ddi_index", "zodiac", ...(season === "yearend" ? ["bell"] : [])];
+  const korean = ["newyear", "newyear_ddi_index", "zodiac", "hwangap", ...(season === "yearend" ? ["bell"] : [])];
+  const labels: Readonly<Record<string, string>> = { zodiac: KO_GREETINGS.more.zodiac, hwangap: HWANGAP_ENTRY.fromGreetings };
   return (locale === "ko" ? korean : ["newyear", "korean_name"]).flatMap((key) => {
     const page = findPublicPage(key);
     const href = page?.paths.get(locale);
     if (page === null || href === undefined) return [];
-    return [{ key, href, label: key === "zodiac" ? KO_GREETINGS.more.zodiac : publicPageHeading(page, locale) }];
+    return [{ key, href, label: labels[key] ?? publicPageHeading(page, locale) }];
   });
 }
 

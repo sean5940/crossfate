@@ -134,7 +134,7 @@ describe("첫 화면", () => {
     expect(hrefs.filter((href) => href?.includes("/newyear"))).toHaveLength(1);
   });
 
-  it("한국어 기능 입구는 신년·만세력·오늘의 일진·택일·만 나이·사주 궁합·띠 궁합·이름 궁합 순서이고 날짜 도구 셋에만 표시가 붙는다", async () => {
+  it("한국어 기능 입구는 신년·만세력·오늘의 일진·택일·만 나이·환갑·사주 궁합·띠 궁합·이름 궁합 순서이고 날짜 도구 셋에만 표시가 붙는다", async () => {
     const links = [...(byKey(await firstScreen("ko"), `${S3}.feature_list`)[0]?.querySelectorAll("a") ?? [])];
     expect(
       links.map((a) => [
@@ -148,12 +148,13 @@ describe("첫 화면", () => {
       ["/iljin", "iljin", "오늘의 일진", "오늘이 내 일간과 어떤 날인지 봐요"],
       ["/taekil", "taekil", "택일", "이사·혼인·개업·계약 날을 골라요"],
       ["/age", null, "만 나이 계산기", "태어난 날로 오늘 나이와 띠를 봐요"],
+      ["/hwangap", null, "환갑·칠순·팔순 나이", "몇 년생인지 보고 음력 생일의 양력 날짜도 찾아요"],
       ["/match", null, "사주 궁합", "두 사람 생일로 바로 보는 궁합"],
       ["/zodiac-match", null, "띠 궁합", "두 사람의 띠만 고르면 바로 나와요"],
       ["/name-match", null, "이름 궁합", "두 이름의 획수를 더해 내려가 봐요"],
     ]);
     expect(links.filter((a) => a.hasAttribute("target"))).toEqual([]);
-    // 여덟이 한 묶음으로 보이려면 조각 모양이 같아야 한다.
+    // 아홉이 한 묶음으로 보이려면 조각 모양이 같아야 한다.
     expect(new Set(links.map((a) => [...a.classList].sort().join(" "))).size).toBe(1);
   });
 

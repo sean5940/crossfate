@@ -8,6 +8,7 @@ import { kitAlt } from "@/components/newyear/newyear-copy";
 import { NewyearHeadPanel } from "@/components/newyear/NewyearHead";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { calendarCopy } from "@/content/calendar";
+import { HWANGAP_ENTRY } from "@/content/hwangap/entry";
 import { zodiacCopy } from "@/content/zodiac";
 import { tojeongCopy } from "@/content/tojeong";
 import type { BirthYearLocale } from "@/i18n/birth-year-locales";
@@ -15,6 +16,7 @@ import { fmt } from "@/i18n/format";
 import { publicPath } from "@/i18n/public-path";
 import { clockText, dateText } from "@/lib/birth-year/text";
 import { AGE_PATH, SAMJAE_PATH, YEAR_INFO_YEARS, yearInfoPath } from "@/lib/birth-year/years";
+import { HWANGAP_PATH } from "@/lib/hwangap/paths";
 import { birthMatchPath } from "@/lib/pair-match/href";
 import { ZODIAC_PATH } from "@/lib/zodiac/paths";
 import { CALENDAR_PATH } from "@/lib/calendar/paths";
@@ -206,6 +208,7 @@ export function YearInfoSheet({ locale, year, now }: { locale: BirthYearLocale; 
             : { key: "birth", href: "/birth", label: copy.nav.birth }
         }
         rest={[
+          { key: "hwangap", href: HWANGAP_PATH, label: HWANGAP_ENTRY.fromYear },
           ...(year === NEWYEAR_TARGET_YEAR
             ? [
                 ddi,
