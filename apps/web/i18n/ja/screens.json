@@ -3,7 +3,10 @@
     "brand": "クロスフェイト",
     "languages": "言語を選ぶ",
     "footer": {
-      "tools": "占い・ツール",
+      "newyear": "新年",
+      "fortune": "占いと相性",
+      "dates": "暦と干支",
+      "rites": "祭祀",
       "reading": "読みもの",
       "types": "32タイプ"
     },

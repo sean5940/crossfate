@@ -204,7 +204,7 @@
     },
     "year": {
       "title": "{year}년은 {color} {animal}의 해",
-      "metaTitle": "{year}년은 무슨 해? {ganji}년 {color} {animal}띠 해, 설날과 삼재 · 교차운세",
+      "metaTitle": "{year}년은 무슨 해, 무슨 띠? {ganji}년 {color} {animal}띠 해와 설날 · 교차운세",
       "metaDescription": "{year}년은 {ganji}년, {color} {animal}의 해예요. 설날은 {newYear}이고 입춘은 {ipchun}이에요. 띠가 바뀌는 날과 그해 삼재띠, 환갑과 칠순을 맞는 해를 봐요.",
       "lead": {
         "future": "간지로 {ganji}년이에요. 첫 글자 {stem:이} {element:을} 뜻해 {color} {animal}의 해라고 불러요.",

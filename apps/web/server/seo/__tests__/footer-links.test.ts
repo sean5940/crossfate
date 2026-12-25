@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SUPPORTED_LOCALES, isAppLocale } from "@/i18n/config";
 
-import { footerLinks } from "../footer-links";
+import { footerGroups } from "../footer-links";
 import { listPublicPages } from "../public-pages";
 
 vi.mock("server-only", () => ({}));
@@ -21,45 +21,62 @@ afterEach(() => {
 });
 
 describe("바닥글 링크", () => {
-  it("한국어 바닥글은 도구 열과 읽을거리 넷을 짧은 이름으로 낸다", () => {
-    const { tools, reading } = footerLinks("ko");
-    expect(tools.map(({ label, href }) => `${label} ${href}`)).toEqual([
-      "2027 신년 운세 /newyear",
-      "2027년 토정비결 /newyear/tojeong",
-      "2027년 띠별 운세 /newyear/ddi",
-      "연말·새해 인사말 /newyear/greetings",
-      "무료 사주 궁합 /match",
-      "띠 궁합 /zodiac-match",
-      "이름 궁합 /name-match",
-      "2027년 달력 /calendar/2027",
-      "산통 뽑기 /santong",
-      "만세력 /manse",
-      "오늘의 일진 /iljin",
-      "택일 /taekil",
-      "2027년 손 없는 날 달력 /taekil/sonnal",
-      "만 나이 계산기와 나이표 /age",
-      "환갑·칠순·팔순 나이 /hwangap",
-      "2027년 삼재띠 /samjae",
-      "띠 순서 /zodiac",
-      "신살 찾기 /sinsal",
-      "음력 양력 변환 /lunar",
-      "제사상 차림 /jesa/sang",
-      "제사 순서 /jesa",
-      "49재와 삼우제 날짜 /jesa/49jae",
-    ]);
-    expect(reading.map(({ label, href }) => `${label} ${href}`)).toEqual([
-      "2027년은 붉은 양의 해 /year/2027",
-      "사주 계산 방법 /method",
-      "해설 글 /guides",
-      "32가지 유형 /type",
+  it("한국어 바닥글은 하는 일로 다섯 묶음을 짧은 이름으로 낸다", () => {
+    const groups = footerGroups("ko").map(({ title, links }) => [title, links.map(({ label, href }) => `${label} ${href}`)]);
+    expect(groups).toEqual([
+      [
+        "새해",
+        [
+          "2027 신년 운세 /newyear",
+          "2027년 토정비결 /newyear/tojeong",
+          "2027년 띠별 운세 /newyear/ddi",
+          "가족 띠와 삼재 한눈에 보기 /newyear/family",
+          "2027년 삼재띠 /samjae",
+          "2027년은 붉은 양의 해 /year/2027",
+          "연말·새해 인사말 /newyear/greetings",
+          "연하장 만들기 /newyear/card",
+          "이어 치는 제야의 종 /bell",
+        ],
+      ],
+      [
+        "운세와 궁합",
+        [
+          "만세력 /manse",
+          "오늘의 일진 /iljin",
+          "산통 뽑기 /santong",
+          "신살 찾기 /sinsal",
+          "무료 사주 궁합 /match",
+          "띠 궁합 /zodiac-match",
+          "이름 궁합 /name-match",
+        ],
+      ],
+      [
+        "날짜와 나이",
+        [
+          "2027년 달력 /calendar/2027",
+          "음력 양력 변환 /lunar",
+          "24절기 /jeolgi",
+          "만 나이 계산기와 나이표 /age",
+          "환갑·칠순·팔순 나이 /hwangap",
+          "띠 순서 /zodiac",
+          "택일 /taekil",
+          "2027년 손 없는 날 달력 /taekil/sonnal",
+        ],
+      ],
+      ["제사", ["제사 순서 /jesa", "제사상 차림 /jesa/sang", "지방 쓰는 법 /jesa/jibang", "49재와 삼우제 날짜 /jesa/49jae"]],
+      ["읽을거리", ["사주 계산 방법 /method", "해설 글 /guides", "32가지 유형 /type"]],
     ]);
   });
 
   it.each(SUPPORTED_LOCALES.filter(isAppLocale))("%s 바닥글은 등록표에 있는 그 언어 주소만 내고 이름이 겹치지 않는다", (locale) => {
     const known = new Set(listPublicPages().flatMap((page) => page.paths.get(locale) ?? []));
-    const links = Object.values(footerLinks(locale)).flat();
-    // 나이표와 환갑과 삼재와 신살과 제사 쪽 셋은 한국어에만 있다. 2027년 소개는 영어와 일본어에도 있고 한국 이름은 영어와 일본어에만 있다. 계산 방법과 음력 변환과 띠 순서와 띠 궁합과 두 생일 궁합과 이름 궁합과 토정비결 조견표와 인사말은 셋에 모두 있다.
-    expect(links).toHaveLength(locale === "ko" ? 26 : locale === "en" || locale === "ja" ? 20 : 10);
+    const groups = footerGroups(locale);
+    const links = groups.flatMap((group) => group.links);
+    // 나이표와 환갑과 삼재와 신살과 절기와 제사 쪽 넷은 한국어에만 있다. 한국 이름은 영어와 일본어에만 있다.
+    expect(links).toHaveLength(locale === "ko" ? 31 : locale === "en" || locale === "ja" ? 23 : 11);
+    // 갈 곳이 없는 묶음은 제목도 그리지 않는다.
+    expect(groups.map(({ id }) => id)).toEqual(locale === "ko" ? ["newyear", "fortune", "dates", "rites", "reading"] : ["newyear", "fortune", "dates", "reading"]);
+    expect(new Set(groups.map(({ title }) => title)).size).toBe(groups.length);
     for (const { href, label } of links) {
       expect(known.has(href), `${label} ${href}`).toBe(true);
       expect(label.trim()).not.toBe("");
@@ -69,6 +86,6 @@ describe("바닥글 링크", () => {
 
   it("색인을 열지 않은 빌드에서는 해설 글을 빼고 낸다", () => {
     vi.stubEnv("SEO_GEO_AEO_INDEXING", "");
-    expect(footerLinks("ko").reading.map(({ key }) => key)).toEqual(["year_info:2027", "method", "type_index"]);
+    expect(footerGroups("ko").find(({ id }) => id === "reading")?.links.map(({ key }) => key)).toEqual(["method", "type_index"]);
   });
 });

@@ -3,7 +3,10 @@
     "brand": "交叉運勢",
     "languages": "選擇語言",
     "footer": {
-      "tools": "運勢與工具",
+      "newyear": "新年",
+      "fortune": "運勢",
+      "dates": "看日子",
+      "rites": "祭祀",
       "reading": "延伸閱讀",
       "types": "32種類型"
     },

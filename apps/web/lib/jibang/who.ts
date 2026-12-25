@@ -1,0 +1,32 @@
+/** 화면에서 고르는 「어느 분」 이다. 두 분을 함께 쓰는 종이는 왼쪽(남자분)을 먼저 적는다. */
+import { hangulLine, hanjaLine, needsClan, type Clan, type JibangCell, type JibangKin } from "@crossfate/engines/jibang";
+
+export const JIBANG_WHO = {
+  father: ["father"],
+  mother: ["mother"],
+  parents: ["father", "mother"],
+  grandfather: ["grandfather"],
+  grandmother: ["grandmother"],
+  grandparents: ["grandfather", "grandmother"],
+  great_grandfather: ["great_grandfather"],
+  great_grandmother: ["great_grandmother"],
+  great_grandparents: ["great_grandfather", "great_grandmother"],
+  great_great_grandfather: ["great_great_grandfather"],
+  great_great_grandmother: ["great_great_grandmother"],
+  great_great_grandparents: ["great_great_grandfather", "great_great_grandmother"],
+  husband: ["husband"],
+  wife: ["wife"],
+  brother: ["brother"],
+  brother_wife: ["brother_wife"],
+} as const satisfies Readonly<Record<string, readonly JibangKin[]>>;
+
+export type JibangWho = keyof typeof JIBANG_WHO;
+
+export type Script = "hangul" | "hanja";
+export type JibangLines = readonly (readonly JibangCell[])[];
+
+export const linesOf = (who: JibangWho, script: Script, clan: Clan | null): JibangLines =>
+  JIBANG_WHO[who].map((kin) => (script === "hangul" ? hangulLine(kin) : hanjaLine(kin, clan)));
+
+/** 본관과 성을 묻는 분이다. 남자분의 글귀에는 들어가지 않아 묻지 않는다. */
+export const clanKin = (who: JibangWho): JibangKin | null => JIBANG_WHO[who].find(needsClan) ?? null;

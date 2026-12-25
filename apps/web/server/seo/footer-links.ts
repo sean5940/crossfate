@@ -1,6 +1,6 @@
 /**
- * 바닥글의 「운세와 도구」·「읽을거리」 링크다. 어느 화면에서든 그 언어의 주요 화면으로 바로 가게 한다.
- * 화면이 있는지는 공개 페이지 등록표로 본다. 새 화면을 바닥글에 놓으려면 아래 목록에 등록표 열쇠를 더한다.
+ * 바닥글 링크를 하는 일로 묶는다. 어느 화면에서든 그 언어의 주요 화면으로 바로 가게 한다.
+ * 화면이 있는지는 공개 페이지 등록표로 본다. 새 화면을 바닥글에 놓으려면 알맞은 묶음에 등록표 열쇠를 더한다.
  */
 import { frameCopy } from "@/components/ui/frame-copy";
 import { dateToolCopy } from "@/content/date-tools";
@@ -16,32 +16,31 @@ export interface FooterLink {
   label: string;
 }
 
-const TOOL_KEYS = [
-  "newyear",
-  "newyear_tojeong",
-  "newyear_ddi_index",
-  "newyear_greetings",
-  "pair_match",
-  "zodiac_match_index",
-  "name_match",
-  `calendar:${NEWYEAR_TARGET_YEAR}`,
-  "omikuji",
-  "date_tool:manse",
-  "date_tool:iljin",
-  "date_tool:taekil",
-  "sonnal:index",
-  "age",
-  "hwangap",
-  "samjae",
-  "zodiac",
-  "sinsal_index",
-  "lunar",
-  "jesa_sang",
-  "jesa",
-  "jesa_49jae",
-  "korean_name",
-];
-const READING_KEYS = [`year_info:${NEWYEAR_TARGET_YEAR}`, "method", "guide_index", "type_index"];
+const GROUP_KEYS = {
+  newyear: [
+    "newyear",
+    "newyear_tojeong",
+    "newyear_ddi_index",
+    "newyear_family",
+    "samjae",
+    `year_info:${NEWYEAR_TARGET_YEAR}`,
+    "newyear_greetings",
+    "newyear_card",
+    "bell",
+  ],
+  fortune: ["date_tool:manse", "date_tool:iljin", "omikuji", "sinsal_index", "pair_match", "zodiac_match_index", "name_match", "korean_name"],
+  dates: [`calendar:${NEWYEAR_TARGET_YEAR}`, "lunar", "jeolgi", "age", "hwangap", "zodiac", "date_tool:taekil", "sonnal:index"],
+  rites: ["jesa", "jesa_sang", "jesa_jibang", "jesa_49jae"],
+  reading: ["method", "guide_index", "type_index"],
+} as const satisfies Record<string, readonly string[]>;
+
+export type FooterGroupId = keyof typeof GROUP_KEYS;
+
+export interface FooterGroup {
+  id: FooterGroupId;
+  title: string;
+  links: readonly FooterLink[];
+}
 
 /** 화면 제목이 긴 쪽은 짧은 이름을 쓴다. */
 function labelOf(page: PublicPage, locale: AppLocale): string {
@@ -60,13 +59,16 @@ function labelOf(page: PublicPage, locale: AppLocale): string {
   }
 }
 
-export function footerLinks(locale: AppLocale): { tools: readonly FooterLink[]; reading: readonly FooterLink[] } {
+/** 그리는 차례대로 낸다. 그 언어에 갈 곳이 없는 묶음은 뺀다. */
+export function footerGroups(locale: AppLocale): readonly FooterGroup[] {
   const pages = new Map(listPublicPages().map((page) => [page.key, page]));
-  const pick = (keys: readonly string[]): FooterLink[] =>
-    keys.flatMap((key) => {
+  const titles = frameCopy(locale).footer;
+  return (Object.keys(GROUP_KEYS) as FooterGroupId[]).flatMap((id) => {
+    const links = GROUP_KEYS[id].flatMap((key): FooterLink[] => {
       const page = pages.get(key);
       const href = page?.paths.get(locale);
       return page && href !== undefined ? [{ key, href, label: labelOf(page, locale) }] : [];
     });
-  return { tools: pick(TOOL_KEYS), reading: pick(READING_KEYS) };
+    return links.length === 0 ? [] : [{ id, title: titles[id], links }];
+  });
 }

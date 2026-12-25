@@ -17,7 +17,7 @@ import { fmt } from "@/i18n/format";
 import type { JesaLocale } from "@/i18n/jesa-locales";
 import { publicPath } from "@/i18n/public-path";
 import { todayInKorea } from "@/lib/date-tools/today";
-import { JESA_49JAE_PATH, JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
+import { JESA_49JAE_PATH, JESA_JIBANG_PATH, JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
 import { LUNAR_PATH } from "@/lib/lunar/paths";
 
 import { AfterDeathDays, AllDaysTable, DayPicks, OtherWays } from "./AfterDeathTool";
@@ -56,6 +56,7 @@ export function AfterDeathPage({ locale, now }: { locale: JesaLocale; now: Date 
             links={[
               { key: "sang", label: JESA_ENTRY[locale].seeSang, href: publicPath(locale, JESA_SANG_PATH) },
               { key: "order", label: JESA_ENTRY[locale].seeOrder, href: publicPath(locale, JESA_PATH) },
+              { key: "jibang", label: JESA_ENTRY[locale].seeJibang, href: publicPath(locale, JESA_JIBANG_PATH) },
               { key: "lunar", label: JESA_COMMON.toLunar, href: lunarHref },
             ]}
           />

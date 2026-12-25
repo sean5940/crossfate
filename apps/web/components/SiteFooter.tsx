@@ -10,7 +10,7 @@ import { appLocaleOf, localePath } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { legalPath } from "@/i18n/public-path";
 import { BUSINESS, BUSINESS_EN, CONTACT_EMAIL, businessFooterFields, businessReady, ftcBusinessLookupUrl, ftcLookupReady } from "@/lib/legal";
-import { footerLinks } from "@/server/seo/footer-links";
+import { footerGroups } from "@/server/seo/footer-links";
 
 /** 링크 하나의 높이는 32px 이다. 휴대폰에서 이웃 링크를 잘못 누르지 않게 한다. */
 const LINK = "inline-flex min-h-8 items-center hover:text-[var(--color-gold)]";
@@ -44,8 +44,8 @@ function FooterItem({ href, strong = false, children }: { href: string; strong?:
 export function SiteFooter({ locale }: { locale: Locale }): JSX.Element {
   const { ui } = getMessages(locale);
   const appLocale = appLocaleOf(locale);
-  const { brand, footer } = frameCopy(appLocale);
-  const { tools, reading } = footerLinks(appLocale);
+  const { brand } = frameCopy(appLocale);
+  const groups = footerGroups(appLocale);
   const href = (path: string) => localePath(locale, path);
   // 전자상거래법 사업자 표시. 영어 화면에서도 한국 접속자에게 판매가 일어나므로 영문 값으로 같은 자리에 보인다.
   const footerBusiness = locale === "ko" ? BUSINESS : BUSINESS_EN;
@@ -54,23 +54,16 @@ export function SiteFooter({ locale }: { locale: Locale }): JSX.Element {
     <footer data-frame-chrome="" className="mx-auto mt-16 max-w-2xl px-6 pb-12">
       <div className="thin-rule mb-6" />
       <div className="space-y-4 min-[600px]:grid min-[600px]:grid-cols-3 min-[600px]:gap-6 min-[600px]:space-y-0">
-        <FooterGroup id="footer-tools" title={footer.tools}>
-          <FooterItem href={href("/birth")}>{ui.footer.birth}</FooterItem>
-          {tools.map((link) => (
-            <FooterItem key={link.key} href={link.href}>
-              {link.label}
-            </FooterItem>
-          ))}
-        </FooterGroup>
-        {reading.length === 0 ? null : (
-          <FooterGroup id="footer-reading" title={footer.reading}>
-            {reading.map((link) => (
+        {groups.map((group) => (
+          <FooterGroup key={group.id} id={`footer-${group.id}`} title={group.title}>
+            {group.id === "fortune" ? <FooterItem href={href("/birth")}>{ui.footer.birth}</FooterItem> : null}
+            {group.links.map((link) => (
               <FooterItem key={link.key} href={link.href}>
                 {link.label}
               </FooterItem>
             ))}
           </FooterGroup>
-        )}
+        ))}
         <FooterGroup id="footer-site" title={brand}>
           <FooterItem href={href("/")}>{ui.footer.home}</FooterItem>
           <FooterItem href={legalPath(locale, "terms")}>{ui.footer.terms}</FooterItem>
