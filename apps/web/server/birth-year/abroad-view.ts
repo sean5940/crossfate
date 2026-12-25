@@ -1,0 +1,160 @@
+/** 해외 언어의 해 소개 쪽(`/en/year/2027`)에 그릴 값과 글이다. 한국 달력은 UTC+9, 중국 달력은 UTC+8 로 센다. */
+import { lunarDayInSolar, yearTurn } from "@crossfate/engines/birth-year";
+import { countingAge, dayNumberOf, fullAgesIn, weekdayOf, type CivilDate } from "@crossfate/engines/birth-year/age";
+
+import { abroadYearCopy, type AbroadYearCopy } from "@/content/year-abroad";
+import type { AbroadYear, AbroadYearLocale } from "@/i18n/birth-year-locales";
+import { fillTemplate } from "@/lib/fill-template";
+import { screenMessages } from "@/lib/i18n/stretch";
+import { clockText, dateText } from "@/lib/birth-year/text";
+import { branchOfYear, type TurnDates } from "@/lib/birth-year/turns";
+import { BIRTH_YEAR_MIN, yearsBetween } from "@/lib/birth-year/years";
+
+import { yearClock } from "./clock";
+import { KO_RULES } from "./rules/ko";
+import { newYearEve } from "./view";
+
+const KOREA_OFFSET = 540;
+const CHINA_OFFSET = 480;
+
+/** 설날 새벽이나 전날 밤에 드는 합삭의 세계시다. 미국 해군천문대 값이고 엔진의 설날과 맞는지 시험이 본다. */
+const NEW_MOONS: Readonly<Record<AbroadYear, Date>> = { 2027: new Date("2027-02-06T15:56:00Z") };
+
+/**
+ * 1941년부터 2030년까지 한국 설날이 중국 춘절과 다른 해다. 한국천문연구원 표와 홍콩천문대 표를 견준 것이다.
+ * 엔진 계산과 같은지 시험이 본다.
+ */
+export const SPLIT_YEARS: readonly number[] = [1944, 1954, 1958, 1966, 1988, 1997, 2027, 2028];
+
+/** 표에는 요즘 해만 싣는다. */
+const SPLIT_TABLE_FROM = 1988;
+
+/** 그림의 가로 폭이다. 두 도시의 자정과 합삭이 모두 들어간다. */
+const FIGURE_FROM = "T14:00:00Z";
+const FIGURE_MINUTES = 180;
+
+const localTime = (at: Date, offset: number) => {
+  const local = new Date(at.getTime() + offset * 60_000);
+  return {
+    date: { year: local.getUTCFullYear(), month: local.getUTCMonth() + 1, day: local.getUTCDate() } satisfies CivilDate,
+    hour: local.getUTCHours(),
+    minute: local.getUTCMinutes(),
+  };
+};
+
+const percent = (minutes: number) => Number(((minutes / FIGURE_MINUTES) * 100).toFixed(2));
+
+/** 합삭 앞뒤 세 시간을 두 도시의 날짜로 가른 그림이다. */
+function moonFigure(locale: AbroadYearLocale, copy: AbroadYearCopy, moon: Date) {
+  const start = new Date(`${moon.toISOString().slice(0, 10)}${FIGURE_FROM}`);
+  const city = (name: string, offset: number) => {
+    const from = localTime(start, offset);
+    const moonAt = localTime(moon, offset);
+    return {
+      name,
+      midnightAt: percent(1440 - (from.hour * 60 + from.minute)),
+      before: dateText(locale, from.date),
+      after: dateText(locale, localTime(new Date(start.getTime() + FIGURE_MINUTES * 60_000), offset).date),
+      clock: clockText(locale, moonAt),
+      date: dateText(locale, moonAt.date),
+    };
+  };
+  return {
+    moonAt: percent((moon.getTime() - start.getTime()) / 60_000),
+    cities: [city(copy.why.china, CHINA_OFFSET), city(copy.why.korea, KOREA_OFFSET)],
+  };
+}
+
+function joined(items: readonly (string | number)[], copy: AbroadYearCopy["other"]): string {
+  return `${items.slice(0, -1).join(copy.listJoin)}${copy.lastJoin}${items.at(-1) ?? ""}`;
+}
+
+export function abroadYearSeo(locale: AbroadYearLocale): AbroadYearCopy["seo"] {
+  return screenMessages(abroadYearCopy(locale)).seo;
+}
+
+export function abroadYearView(locale: AbroadYearLocale, year: AbroadYear, now: Date) {
+  const copy = screenMessages(abroadYearCopy(locale));
+  const write = (date: CivilDate) => dateText(locale, date);
+  const full = (date: CivilDate) =>
+    fillTemplate(copy.dayWithWeekday, { date: write(date), weekday: copy.weekdays[weekdayOf(date)] ?? "" });
+
+  const turn = yearTurn(year);
+  const china = lunarDayInSolar(year, 1, 1, "chinese");
+  const moon = NEW_MOONS[year];
+  const next = lunarDayInSolar(year + 1, 1, 1);
+  const holiday = KO_RULES.holidaysIn(year).find(({ key }) => key === "newYear");
+  if (holiday === undefined) throw new Error(`${year}년 설 연휴가 없다`);
+  const lastOff = holiday.substitute ?? holiday.to;
+  const left = dayNumberOf(turn.newYear) - dayNumberOf(yearClock(now, KOREA_OFFSET).today);
+  const { countdown } = copy.dates;
+  const clocks = { china: localTime(moon, CHINA_OFFSET), korea: localTime(moon, KOREA_OFFSET) };
+
+  return {
+    copy,
+    year,
+    branch: turn.ganji.branch,
+    previousBranch: turn.previousGanji.branch,
+    countdown:
+      left > 1
+        ? fillTemplate(countdown.future, { days: left })
+        : left === 1
+          ? countdown.tomorrow
+          : left === 0
+            ? countdown.today
+            : fillTemplate(countdown.past, { next: fillTemplate(copy.dates.nextDate, { date: write(next), year: next.year }) }),
+    dates: [
+      { key: "korea", name: copy.dates.korea, value: full(turn.newYear), note: null },
+      { key: "china", name: copy.dates.china, value: full(china), note: null },
+      {
+        key: "days_off",
+        name: copy.dates.daysOff,
+        // 2027년 연휴는 한 달 안에 들어 영어는 끝날의 달을 되풀이하지 않는다.
+        value: fillTemplate(copy.dates.daysOffRange, { from: write(holiday.from), to: write(lastOff), toDay: lastOff.day }),
+        note: holiday.substitute === null ? null : fillTemplate(copy.dates.daysOffNote, { substitute: full(holiday.substitute) }),
+      },
+    ],
+    why: {
+      text: fillTemplate(copy.why.text, {
+        chinaClock: clockText(locale, clocks.china),
+        chinaDate: write(clocks.china.date),
+        koreaClock: clockText(locale, clocks.korea),
+        koreaDate: write(clocks.korea.date),
+      }),
+      figure: moonFigure(locale, copy, moon),
+    },
+    other: {
+      text: fillTemplate(copy.other.text, { years: joined(SPLIT_YEARS, copy.other) }),
+      rows: SPLIT_YEARS.filter((each) => each >= SPLIT_TABLE_FROM).map((each) => ({
+        year: each,
+        korea: write(lunarDayInSolar(each, 1, 1)),
+        china: write(lunarDayInSolar(each, 1, 1, "chinese")),
+        same: each === year,
+      })),
+    },
+    turn: {
+      text: fillTemplate(copy.turn.text, {
+        lastDay: write(newYearEve(turn.newYear)),
+        newYear: write(turn.newYear),
+        chinaDate: write(china),
+        ipchunDate: write(turn.ipchun.date),
+        ipchunClock: clockText(locale, turn.ipchun),
+      }),
+      until: fillTemplate(copy.turn.until, { date: write(newYearEve(turn.newYear)) }),
+      from: fillTemplate(copy.turn.from, { date: write(turn.newYear) }),
+      dates: { year, newYear: turn.newYear, ipchun: turn.ipchun } satisfies TurnDates,
+    },
+    people: yearsBetween(BIRTH_YEAR_MIN, year - 1)
+      .filter((birthYear) => branchOfYear(birthYear) === turn.ganji.branch)
+      .map((birthYear) => ({
+        year: birthYear,
+        full: fullAgesIn(birthYear, year).after,
+        counting: countingAge(birthYear, year),
+        newYear: write(lunarDayInSolar(birthYear, 1, 1)),
+        same: birthYear === year - 60,
+      }))
+      .reverse(),
+  };
+}
+
+export type AbroadYearView = ReturnType<typeof abroadYearView>;

@@ -1,0 +1,5 @@
+{
+  "date": "{month}月{day}日",
+  "clock": "{hour}時{minute}分",
+  "clockOnHour": "{hour}時"
+}

@@ -376,7 +376,7 @@ describe("ADR-0076 상수의 값", () => {
       sonnal: "enabled",
       bell: ["ko", "en", "ja"],
       age: ["ko"],
-      year_info: ["ko"],
+      year_info: ["ko", "en", "ja"],
       samjae: ["ko"],
       age_year: ["ko"],
     });
