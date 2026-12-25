@@ -3,7 +3,8 @@
     "title": "New Year Bell: ring a Korean bell 33 times online",
     "description": "Each strike sets one piece of mother-of-pearl on a black Korean bell. It takes 33, the count rung in Seoul at midnight. Ring a few and pass it on.",
     "passedTitle": "This bell has rung {n} of 33 times",
-    "passedDescription": "It is full at 33. The next strike is yours."
+    "passedDescription": "It is full at 33. The next strike is yours.",
+    "roomTitle": "Our bell has rung {n} of 33 times"
   },
   "entry": {
     "name": "New Year bell",
@@ -31,17 +32,27 @@
     "saveFailed": "The picture didn’t come out. Please try again in a moment.",
     "newBell": "Start a new bell",
     "fortune": "See your 2027 reading",
+    "together": {
+      "start": "Ring it together",
+      "off": "Shared bells aren’t open right now. Send the link and a friend can pick up where you left off.",
+      "turn": "Up to {limit} strikes each. You have {left} left.",
+      "next": "Now it’s someone else’s turn",
+      "failed": "That strike didn’t go through. Try again in a moment."
+    },
     "clock": {
       "newYear": "New Year in {days}d {hours}h",
       "eve": "New Year in {time}",
       "lunar": "Lunar New Year in {days}d",
       "lunarToday": "It’s Lunar New Year",
+      "wishes": "The wish rope closes in {days}d",
+      "wishesToday": "The wish rope closes at midnight in Korea",
       "nextEve": "Next New Year’s Eve in {days}d"
     }
   },
   "share": {
     "pass": "Pass the bell to a friend",
     "passText": "This bell has rung {n} of 33 times. Number {next} is yours.",
+    "roomText": "Our bell has rung {n} of 33 times. The next strike is yours.",
     "doneText": "This bell has all 33 strikes.",
     "copy": "Copy the link",
     "copied": "Link copied. Paste it into your chat.",

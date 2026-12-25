@@ -11,6 +11,7 @@ import { UX_KEY_MATCH_FREE_NOTICE } from "@/components/omikuji/ux-key";
 import { shareUxKey } from "@/components/share-ux-key";
 import { markedShareUrl, trackShareClick } from "@/components/share/share-surface";
 import { ShareViewTracker, useInsideShareView } from "@/components/share/ShareViewTracker";
+import { useLinkShare } from "@/components/share/use-link-share";
 import { Button } from "@/components/ui/Button";
 import { patchClass } from "@/components/ui/Patch";
 import { useI18n } from "@/i18n/client";
@@ -40,43 +41,10 @@ export function ShareBar({
   /** 공유 링크에 붙일 화면 표지(ADR-0076 6절). 있으면 `share_view`·`share_click` 도 보낸다. */
   surface?: ShareSurface;
 }) {
-  const { locale, t: messages } = useI18n();
+  const { t: messages } = useI18n();
   const buttons = messages.share;
   const t = kind === "match" ? buttons.match : buttons;
-  const [copied, setCopied] = useState(false);
-
-  // 받은 사람도 보낸 사람과 같은 언어로 연다.
-  const url =
-    typeof window === "undefined" ? "" : `${window.location.origin}${publicPath(locale, path)}`;
-
-  // 나가는 링크에는 실제로 나간 수단의 표지를 붙인다(ADR-0034 2.1). 공유 시트가 없어 복사로 대신해도 copy 다.
-  async function copy() {
-    trackShareClick(surface, "copy");
-    try {
-      await navigator.clipboard.writeText(markedShareUrl(tagShareUrl(url, "copy"), surface));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // 클립보드 권한이 없으면 조용히 넘어간다. 주소창에서 직접 복사하면 된다.
-    }
-  }
-
-  async function share() {
-    if (!navigator.share) {
-      await copy();
-      return;
-    }
-    trackShareClick(surface, "native");
-    try {
-      await navigator.share({
-        title: t.shareTitle,
-        text: t.shareText,
-        url: markedShareUrl(tagShareUrl(url, "native"), surface),
-      });
-    } catch {
-      // 사용자가 공유를 취소한 경우다. 아무것도 하지 않는다.
-    }
-  }
+  const { copied, copy, share } = useLinkShare({ path, surface, title: t.shareTitle, text: t.shareText });
 
   const box = (
     <div data-ui="patch" data-ux-key={shareUxKey("01", "share_box")} className={patchClass("kr-yeonssuk")}>
@@ -108,6 +76,8 @@ export interface MatchShareBoxProps {
   note?: string;
   /** 공유 링크에 붙일 화면 표지(ADR-0076 6절). 있으면 `share_view`·`share_click` 도 보낸다. */
   surface?: ShareSurface;
+  /** 이 화면의 채운 버튼이 다른 데 있으면 참이다. 상자의 버튼을 모두 테두리 버튼으로 그린다. */
+  quiet?: boolean;
 }
 
 /** 카카오 SDK 가운데 이 상자가 부르는 것만 적는다. SDK 는 이 앱이 불러오지 않아 없을 수 있다. */
@@ -132,7 +102,7 @@ function matchShareLabels(locale: string, existingCopy: string): { shareKakao: s
  * 클립보드가 막히면 결과 공유 상자처럼 아무것도 띄우지 않는다.
  * `section` 의 ref 는 `match_share_box_view` 관찰이 이미 쓴다. `share_view` 도 같은 요소를 같은 기준으로 보므로 그 관찰에 이어서 보낸다.
  */
-export function MatchShareBox({ state, url, title, note, surface }: MatchShareBoxProps): JSX.Element {
+export function MatchShareBox({ state, url, title, note, surface, quiet = false }: MatchShareBoxProps): JSX.Element {
   const { locale, t: messages } = useI18n();
   const insideShareView = useInsideShareView();
   const labels = matchShareLabels(locale, messages.share.copy);
@@ -217,15 +187,15 @@ export function MatchShareBox({ state, url, title, note, surface }: MatchShareBo
         <a href={url} data-ux-key={shareUxKey("02", "share_url")} className={LINK_LINE_CLASS}>
           {markedShareUrl(fullUrl, surface)}
         </a>
-        {/* 채운 버튼은 하나다. 카카오톡 버튼이 있으면 그 버튼이고 없으면 링크 복사다. */}
+        {/* 채운 버튼은 하나다. 카카오톡 버튼이 있으면 그 버튼이고 없으면 링크 복사다. `quiet` 면 없다. */}
         <div className="mt-4 flex gap-2">
           {kakao && (
-            <Button variant="primary" uxKey={epicUxKey("07", "share_kakao")} onClick={sendKakao} className="min-w-0 flex-1">
+            <Button variant={quiet ? "secondary" : "primary"} uxKey={epicUxKey("07", "share_kakao")} onClick={sendKakao} className="min-w-0 flex-1">
               {labels.shareKakao}
             </Button>
           )}
           <Button
-            variant={kakao ? "secondary" : "primary"}
+            variant={kakao || quiet ? "secondary" : "primary"}
             uxKey={epicUxKey("07", "share_copy")}
             onClick={copy}
             className="min-w-0 flex-1"

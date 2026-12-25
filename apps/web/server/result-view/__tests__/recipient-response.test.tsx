@@ -5,10 +5,11 @@
  * 네 기둥을 알면 생년월일과 태어난 시각이 두 시간 폭으로 정해진다. 그래서 네 기둥·별자리·생명수·태어난 곳은
  * 결과를 만든 브라우저의 응답에만 싣는다. 접힌 구획도 응답 본문에 들어가므로 화면이 아니라 HTML 전체를 본다.
  */
+import { createRequire } from "node:module";
 import type { ReactElement } from "react";
 
 import { computeAll, type BirthInput } from "@crossfate/engines";
-import { systemSummaries, thaiDayTable } from "@crossfate/narrate";
+import { buildLuckReport, luckyItems, systemSummaries, thaiDayTable } from "@crossfate/narrate";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AppLocale } from "@/i18n/config";
@@ -71,6 +72,7 @@ vi.mock("@/server/groups/group-store", async (importOriginal) => ({
   getGroupStore: () => held.groups,
 }));
 
+import { matchWithLabel, recipientCopy, typeOfLabel } from "@/components/recipient/copy";
 import { I18nProvider } from "@/i18n/client";
 import { getMessages, pickClientMessages } from "@/i18n/messages";
 import { ownerCookieHeader } from "@/lib/ownership";
@@ -144,6 +146,24 @@ function rawTraces(id: string): string[] {
   ];
 }
 
+/** 서머타임을 쓴 해다. 계산 방법 안내에 누구에게나 똑같이 나오는 글이라 태어난 해로 세지 않는다. */
+const DST_YEARS = /19(?:48|55|87)\s?[~〜–-]\s?19(?:51|60|88)/g;
+
+/**
+ * 열 해 흐름의 나이 구간과 태어난 해다. 날짜 별명의 월일에 나이가 붙으면 생년월일이 하나로 정해진다.
+ * 구간을 잇는 기호(`~`·`–`·`〜`)가 언어마다 달라 숫자 둘로 찾는다.
+ */
+function ageTraces(html: string, id: string, locale: AppLocale): string[] {
+  const { input } = personOf(id);
+  const chapters = buildLuckReport(computeAll(input, FIXED_READING_REFERENCE_TIME), locale)?.chapters ?? [];
+  expect(chapters.length, "나이 구간이 있는 사람이다").toBeGreaterThan(0);
+  const ranges = chapters.map((c) => new RegExp(`(?<!\\d)${c.fromAge}\\s?[~〜–-]\\s?${c.toAge}(?!\\d)`));
+  // 태국 달력의 해(불기)는 서기에 543 을 더한 수다. 4월 전에 태어났으면 하나 적을 수 있다.
+  const year = Number(input.date.slice(0, 4));
+  const years = [year, year + 542, year + 543].map((y) => new RegExp(`(?<!\\d)${y}(?!\\d)`));
+  return [...ranges, ...years].flatMap((p) => p.exec(html.replaceAll(DST_YEARS, ""))?.[0] ?? []);
+}
+
 const tracesOf = (ids: readonly string[], locale: AppLocale) =>
   ids.flatMap((id) => [...calculatedValues(id, locale), ...rawTraces(id)]);
 
@@ -206,10 +226,130 @@ describe("개인 결과: 만든 사람과 받은 사람의 응답", () => {
     }
   });
 
+  it.each(LOCALES)("%s: 열 해 흐름의 나이 구간과 행운 구획은 만든 사람 응답에만 있고 나머지 본문은 받은 사람에게도 있다", async (locale) => {
+    const report = "ux.open_to_unlock.01.report_area";
+    // 행운 구획의 색·방향은 태어난 요일과, 숫자는 생명수와 짝이다.
+    const lucky = "-lucky_items";
+    const kept = ["fortune_summary", "type_block"].map((name) => `ux.result_expectation_gap.01.${name}`);
+    for (const id of IDS) {
+      const { label } = personOf(id);
+      held.cookie = await ownerCookieHeader([id]);
+      const mine = await resultHtml(locale, id);
+      expect(ageTraces(mine, id, locale).length, `${label} 만든 사람`).toBeGreaterThan(1);
+      for (const part of [report, lucky]) expect(mine, `${label} 만든 사람`).toContain(part);
+
+      held.cookie = "";
+      const theirs = await resultHtml(locale, id);
+      expect(ageTraces(theirs, id, locale), `${label} 받은 사람`).toEqual([]);
+      for (const part of [report, lucky]) expect(theirs, `${label} 받은 사람`).not.toContain(part);
+      for (const key of [...kept, "ux.result_expectation_gap.02.section_list"]) expect(theirs, label).toContain(key);
+      // 오른쪽 칸에 둘 것이 없으니 넓은 폭에서도 한 단이다.
+      expect(theirs, `${label} 받은 사람`).toContain('data-result-layout="single"');
+      expect(theirs, `${label} 받은 사람`).not.toContain('data-result-layout="split"');
+    }
+  });
+
   it("다른 결과를 만든 브라우저도 받은 사람이다", async () => {
     held.cookie = await ownerCookieHeader(["r-b"]);
 
     expect(found(await resultHtml("ko", "r-d"), calculatedValues("r-d", "ko"))).toEqual([]);
+  });
+});
+
+// jsdom 은 타입 패키지가 없어 쓰는 모양만 적는다(test-support/source-note-screen.ts 와 같은 방식).
+const { JSDOM } = createRequire(import.meta.url)("jsdom") as {
+  JSDOM: new (html: string) => { window: { document: Document } };
+};
+
+/** `data-ux-key` 가 `ux.recipient_screens.<name>` 인 요소다. */
+const part = (html: string, name: string) =>
+  new JSDOM(html).window.document.querySelector(`[data-ux-key="ux.recipient_screens.${name}"]`);
+
+const pageOf = async (name: "match" | "invite") =>
+  (name === "match"
+    ? (await import("@/app/[locale]/match/[id]/page")).default
+    : (await import("@/app/[locale]/invite/[id]/page")).default) as unknown as Page;
+
+/** 문서에서 앞에 있는 순서대로 Key 를 늘어놓는다. */
+const orderOf = (html: string, keys: readonly string[]) =>
+  [...keys].filter((key) => html.includes(`"${key}"`)).sort((a, b) => html.indexOf(`"${a}"`) - html.indexOf(`"${b}"`));
+
+describe("받은 사람에게 맞춘 화면", () => {
+  const named = (id: string, nickname: string) =>
+    held.readings.set(id, { ...(held.readings.get(id) as StoredReading), nickname });
+
+  it.each(LOCALES)("%s: 결과 위쪽 조각은 받은 사람에게만, 「보내기」 는 만든 사람에게만 있다", async (locale) => {
+    named("r-a", "Sam");
+    const copy = recipientCopy(locale);
+    const prefix = locale === "ko" ? "" : `/${locale}`;
+
+    const theirs = await resultHtml(locale, "r-a");
+    const entry = part(theirs, "01.entry");
+    expect(entry?.textContent).toContain(typeOfLabel(locale, "Sam"));
+    expect(entry?.textContent).toContain(copy.entryBody);
+    const button = part(theirs, "01.match_button");
+    expect(button?.textContent).toBe(matchWithLabel(locale, "Sam"));
+    expect(button?.getAttribute("href")).toBe(`${prefix}/invite/r-a`);
+    expect(part(theirs, "01.own_reading")?.getAttribute("href")).toBe(`${prefix}/birth`);
+    expect(part(theirs, "01.send_button")).toBeNull();
+    // 끝의 주 단추도 같은 글이고 만든 사람에게 하는 안내는 없다.
+    expect(theirs.split(matchWithLabel(locale, "Sam"))).toHaveLength(3);
+    expect(theirs).toContain(copy.matchNote);
+    expect(theirs).not.toContain(getMessages(locale).ui.result.matchCtaNote.split(" · ")[0]);
+
+    held.cookie = await ownerCookieHeader(["r-a"]);
+    const mine = await resultHtml(locale, "r-a");
+    expect(part(mine, "01.entry")).toBeNull();
+    expect(part(mine, "01.send_button")?.textContent).toBe(copy.send);
+    expect(mine).not.toContain(matchWithLabel(locale, "Sam"));
+  });
+
+  it.each(LOCALES)("%s: 닉네임이 없는 결과의 제목은 받은 사람에게 「나의」 라고 하지 않는다", async (locale) => {
+    const { ui } = getMessages(locale);
+    const h1 = (html: string) => new JSDOM(html).window.document.querySelector("h1")?.textContent;
+
+    expect(h1(await resultHtml(locale, "r-a"))).toBe(ui.og.resultAlt);
+    held.cookie = await ownerCookieHeader(["r-a"]);
+    expect(h1(await resultHtml(locale, "r-a"))).toBe(ui.result.title);
+  });
+
+  it.each(LOCALES)("%s: 궁합은 만든 쪽에 초대 링크를, 링크만 받은 쪽에 생년월일 화면을 권한다", async (locale) => {
+    const match = await pageOf("match");
+    const prefix = locale === "ko" ? "" : `/${locale}`;
+    const share = "ux.epic_20261104.07.share_box";
+    const resultLink = `${prefix}/result/r-a`;
+
+    const visitor = await pageHtml(match, locale, "m-1");
+    for (const key of ["02.visitor_button", "02.visitor_button_end"]) {
+      expect(part(visitor, key)?.getAttribute("href"), key).toBe(`${prefix}/birth?start=match`);
+    }
+    expect(part(visitor, "02.maker_invite")).toBeNull();
+    expect(
+      orderOf(visitor, ["ux.recipient_screens.02.visitor_button_end", resultLink, share, "ux.recipient_screens.02.visitor_match"]),
+    ).toEqual(["ux.recipient_screens.02.visitor_match", share, resultLink, "ux.recipient_screens.02.visitor_button_end"]);
+
+    for (const own of ["r-a", "r-b"]) {
+      held.cookie = await ownerCookieHeader([own]);
+      const maker = await pageHtml(match, locale, "m-1");
+      expect(part(maker, "02.maker_button")?.getAttribute("href"), own).toBe(`${prefix}/invite/${own}`);
+      expect(part(maker, "02.visitor_match"), own).toBeNull();
+      expect(part(maker, "02.visitor_button_end"), own).toBeNull();
+      expect(orderOf(maker, [resultLink, "ux.recipient_screens.02.maker_invite", share]), own).toEqual([
+        share,
+        "ux.recipient_screens.02.maker_invite",
+        resultLink,
+      ]);
+    }
+  });
+
+  it.each(LOCALES)("%s: 초대 화면의 이름 칸은 받은 사람에게 자기 닉네임을 묻는다", async (locale) => {
+    const invite = await pageOf("invite");
+    const { ui } = getMessages(locale);
+    const label = (html: string) => new JSDOM(html).window.document.querySelector('label[for="nickname"]')?.textContent;
+
+    expect(label(await pageHtml(invite, locale, "r-a"))).toBe(`${ui.birthForm.nickname} ${ui.birthForm.optional}`);
+    held.cookie = await ownerCookieHeader(["r-a"]);
+    expect(label(await pageHtml(invite, locale, "r-a"))).toBe(`${ui.invite.partnerNickname} ${ui.birthForm.optional}`);
   });
 });
 
@@ -218,7 +358,9 @@ describe("결과를 함께 쓰는 다른 화면", () => {
     const match = (await import("@/app/[locale]/match/[id]/page")).default as unknown as Page;
     for (const owned of [[], ["r-a"], ["r-b"]]) {
       held.cookie = await ownerCookieHeader(owned);
-      expect(found(await pageHtml(match, locale, "m-1"), tracesOf(["r-a", "r-b"], locale)), `쿠키 ${owned.join() || "없음"}`).toEqual([]);
+      const html = await pageHtml(match, locale, "m-1");
+      expect(found(html, tracesOf(["r-a", "r-b"], locale)), `쿠키 ${owned.join() || "없음"}`).toEqual([]);
+      for (const id of ["r-a", "r-b"]) expect(ageTraces(html, id, locale), `쿠키 ${owned.join() || "없음"}`).toEqual([]);
     }
   });
 
@@ -245,17 +387,20 @@ describe("결과를 함께 쓰는 다른 화면", () => {
     }
   });
 
-  it.each(LOCALES)("%s: 공유 미리보기 그림은 계산값과 태어난 때의 낮밤을 싣지 않는다", async (locale) => {
+  it.each(LOCALES)("%s: 공유 미리보기 그림은 계산값과 태어난 해·요일을 싣지 않는다", async (locale) => {
     const result = (await import("@/app/[locale]/result/[id]/opengraph-image")).default as unknown as Og;
     const match = (await import("@/app/[locale]/match/[id]/opengraph-image")).default as unknown as Og;
-    // 태국식 요일은 수요일만 저녁 6시를 기준으로 낮과 밤을 나눈다. 그 이름을 실으면 태어난 시각이 좁혀진다.
-    const wednesdays = thaiDayTable(locale).filter((d) => d.key === "wed" || d.key === "wedNight").map((d) => d.name);
-    expect(wednesdays).toHaveLength(2);
+    // 월일·띠를 말하는 별명에 요일이 붙으면 태어난 해가 하나로 정해진다. 수요일의 낮밤은 시각까지 좁힌다. 괄호를 떼고 찾아 둘 다 본다.
+    const weekdays = thaiDayTable(locale).map((d) => d.name.replace(/\s*[(（].*$/u, ""));
+    expect(new Set(weekdays).size).toBe(7);
     for (const id of IDS) {
       const html = await (await result({ params: Promise.resolve({ locale, id }) })).text();
-      expect(found(html, [...tracesOf([id], locale), ...wednesdays]), personOf(id).label).toEqual([]);
+      const { keyword } = luckyItems(computeAll(personOf(id).input, FIXED_READING_REFERENCE_TIME), locale);
+      expect(found(html, [...tracesOf([id], locale), ...weekdays, keyword]), personOf(id).label).toEqual([]);
+      expect(ageTraces(html, id, locale), personOf(id).label).toEqual([]);
     }
     const pair = await (await match({ params: Promise.resolve({ locale, id: "m-1" }) })).text();
     expect(found(pair, tracesOf(["r-a", "r-b"], locale))).toEqual([]);
+    for (const id of ["r-a", "r-b"]) expect(ageTraces(pair, id, locale)).toEqual([]);
   });
 });

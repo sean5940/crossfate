@@ -71,6 +71,9 @@ type Browser = "creator" | "other";
 const BROWSERS: readonly Browser[] = ["creator", "other"];
 const BROWSER_LABEL: Readonly<Record<Browser, string>> = { creator: "만든 브라우저", other: "다른 브라우저" };
 const LOCALES: readonly AppLocale[] = ["ko", "en"];
+/** 다른 브라우저(링크를 받은 사람)가 보는 제목과 끝 주 버튼 글이다. 2026-12-25 부터 만든 브라우저와 다르다. */
+const RECIPIENT_TITLE: Readonly<Record<string, string>> = { ko: "별빛테스트님의 운세", en: "별빛테스트's fortune" };
+const RECIPIENT_PRIMARY_BUTTON = "별빛테스트님과 내 궁합 보기";
 const PERSONS = [
   ["P1", P1],
   ["P2", P2],
@@ -278,9 +281,13 @@ describe("결과 화면 덩어리 순서와 머리", () => {
           expect(h1s, `${what} h1 수`).toHaveLength(1);
           const title = found(h1s[0], `${what} h1`);
           expect(title.getAttribute("data-ux-key"), `${what} h1 의 Key`).toBe(epicKey("03.result_title"));
-          const expectedTitle = RESULT_COPY[locale].titleTemplate.replace(/\{(닉네임|nickname)\}/, "별빛테스트");
-          expect(foldText(title.textContent), `${what} h1 글`).toBe(expectedTitle);
-          expect(foldText(title.textContent), `${what} resultTitle 결과`).toBe(resultTitle("별빛테스트", locale, ""));
+          if (browser === "creator") {
+            const expectedTitle = RESULT_COPY[locale].titleTemplate.replace(/\{(닉네임|nickname)\}/, "별빛테스트");
+            expect(foldText(title.textContent), `${what} h1 글`).toBe(expectedTitle);
+            expect(foldText(title.textContent), `${what} resultTitle 결과`).toBe(resultTitle("별빛테스트", locale, ""));
+          } else {
+            expect(foldText(title.textContent), `${what} h1 글`).toBe(RECIPIENT_TITLE[locale]);
+          }
 
           for (const heading of allByKey(document, epicKey("03.section_group_heading"))) {
             expect(heading.tagName, `${what} 묶음 소제목 요소`).toMatch(/^H[2-6]$/);
@@ -395,7 +402,7 @@ describe("결과 화면 유형 풀이 링크와 처음 펼침과 다음 행동",
         expect(primaries, `${what} 주 버튼 꼴 요소 수`).toHaveLength(1);
         const primary = found(primaries[0], `${what} 주 버튼`);
         expect(primary.getAttribute("data-ux-key"), `${what} 주 버튼 Key`).toBe(epicKey("03.match_button"));
-        expect(foldText(primary.textContent), `${what} 주 버튼 글`).toBe(RESULT_COPY.ko.nextPrimaryButton);
+        expect(foldText(primary.textContent), `${what} 주 버튼 글`).toBe(browser === "creator" ? RESULT_COPY.ko.nextPrimaryButton : RECIPIENT_PRIMARY_BUTTON);
         expect(nextActions.firstElementChild === primary, `${what} 주 버튼이 next_actions 의 첫 자식`).toBe(true);
       }
     }

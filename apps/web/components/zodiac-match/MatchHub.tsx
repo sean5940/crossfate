@@ -1,6 +1,7 @@
 /** 띠 궁합 허브다. 고르는 판이 맨 위에 있고 그 아래로 표·나이 차·들은 말이 이어진다. */
 import type { JSX } from "react";
 
+import { NameMatchLink } from "@/components/name-match/NameMatchLink";
 import { KR_CAPTION, KR_DISPLAY, KR_LABEL } from "@/components/newyear/kr-ui";
 import { loadZodiacHub, zodiacMatchUi } from "@/content/zodiac-match";
 import type { ZodiacEye } from "@/content/zodiac-match/types";
@@ -77,6 +78,7 @@ export async function MatchHub({ locale, sent }: { locale: ZodiacMatchLocale; se
           <SignsSection locale={locale} ui={ui} names={names} eyes={eyes} />
           {/* 받은 짝의 화면에는 주 단추 「내 짝 고르기」 가 이미 있다. */}
           <BirthMatchButton locale={locale} note={hub.birthLine} label={ui.birthButton} uxKey={hubKey("birth")} quiet={sent !== null} />
+          <NameMatchLink locale={locale} uxKey={hubKey("to_name_match")} className="mt-6 max-w-[480px]" />
         </div>
         <MatchSources locale={locale} uxKey={hubKey("sources")} />
       </div>
