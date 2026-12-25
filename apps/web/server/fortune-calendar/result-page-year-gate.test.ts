@@ -136,11 +136,18 @@ function siblingAfter(node: unknown, type: unknown): unknown {
 }
 
 describe("결과 페이지 올해 영역 게이트", () => {
-  it("한국어가 아닌 로캘에서 단계가 열려 있으면 올해 뷰는 부르지 않고 기준 시각만 한 번 읽는다", async () => {
+  it("한국어가 아닌 로캘에서도 단계가 열려 있으면 기준 시각을 한 번 읽고 그 언어로 올해 뷰를 한 번 부른다", async () => {
     await prepareStores({});
     await renderPage("en");
-    expect(yearViewSpy).toHaveBeenCalledTimes(0);
+    expect(yearViewSpy).toHaveBeenCalledTimes(1);
+    expect(yearViewSpy).toHaveBeenCalledWith(RESULT_ID, NOW, { year: undefined, paid: undefined }, undefined, "en");
     expect(nowSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("한국어가 아닌 로캘에서 올해 단계가 닫혀 있으면 올해 뷰를 부르지 않는다", async () => {
+    await prepareStores({ released: false });
+    await renderPage("en");
+    expect(yearViewSpy).toHaveBeenCalledTimes(0);
   });
 
   it("한국어가 아닌 로캘에서도 단계가 열려 있으면 이번 주 열람이 한 행 남는다", async () => {
@@ -170,20 +177,20 @@ describe("결과 페이지 올해 영역 게이트", () => {
     await renderPage("ko", { year: "2026", paid: "year:2026" });
     expect(nowSpy).toHaveBeenCalledTimes(1);
     expect(yearViewSpy).toHaveBeenCalledTimes(1);
-    expect(yearViewSpy).toHaveBeenCalledWith(RESULT_ID, NOW, { year: "2026", paid: "year:2026" });
+    expect(yearViewSpy).toHaveBeenCalledWith(RESULT_ID, NOW, { year: "2026", paid: "year:2026" }, undefined, "ko");
   });
 
   it("searchParams 없이 부르면 쿼리 값 없이 올해 뷰를 부르고 페이지를 그린다", async () => {
     await prepareStores({});
     await renderPage("ko");
     expect(yearViewSpy).toHaveBeenCalledTimes(1);
-    expect(yearViewSpy).toHaveBeenCalledWith(RESULT_ID, NOW, { year: undefined, paid: undefined });
+    expect(yearViewSpy).toHaveBeenCalledWith(RESULT_ID, NOW, { year: undefined, paid: undefined }, undefined, "ko");
   });
 
   it("쿼리 값이 배열이면 없는 것으로 보고 올해 뷰를 부른다", async () => {
     await prepareStores({});
     await renderPage("ko", { year: ["2026", "2025"], paid: ["a", "b"] });
-    expect(yearViewSpy).toHaveBeenCalledWith(RESULT_ID, NOW, { year: undefined, paid: undefined });
+    expect(yearViewSpy).toHaveBeenCalledWith(RESULT_ID, NOW, { year: undefined, paid: undefined }, undefined, "ko");
   });
 
   it("올해 영역 바로 다음 형제는 올해 상세 자리다", async () => {

@@ -11,10 +11,12 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type JSX } from "react";
 
 import { KR_BODY, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { BirthConsent, type BirthConsentProps } from "@/components/forms/BirthConsent";
 import { NOTICE_BOX_CLASS } from "@/components/open-step/notice-style";
 import { Button } from "@/components/ui/Button";
 import { FIELD_CLASS, FIELD_ERROR_CLASS } from "@/components/ui/Field";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
+import { missingBirthConsents, type BirthConsentField } from "@/lib/birth-consent";
 
 import { useGroupAction } from "./group-action-state";
 import { JOIN_VISIBILITY_NOTICE_KO, type JoinMessages } from "./group-messages";
@@ -25,8 +27,10 @@ export interface JoinFormProps {
   groupId: string;
   locale: string;
   messages: JoinMessages;
-  /** `groupExists` 뒤에 붙는 공개 범위 안내다. 그룹은 한국어 전용이라 기본값은 `JOIN_VISIBILITY_NOTICE_KO` 다. */
+  /** `groupExists` 뒤에 붙는 공개 범위 안내다. 생략하면 한국어 `JOIN_VISIBILITY_NOTICE_KO` 다. */
   visibilityNotice?: string;
+  /** 생년월일을 보내기 전에 동의를 받는 언어(`lib/birth-consent.ts`)의 문구다. 결과 입력(`BirthForm`)과 같은 칸을 그린다. */
+  consent?: Omit<BirthConsentProps, "missing" | "onCheck">;
   /** 기본값은 '/api/groups/<groupId>/join' 이다. */
   endpoint?: string;
 }
@@ -36,11 +40,19 @@ export function JoinForm(props: JoinFormProps): JSX.Element {
   const router = useRouter();
   const [requestId] = useState(() => crypto.randomUUID());
   const { state, start } = useGroupAction(["joined"]);
+  const [missingConsents, setMissingConsents] = useState<readonly BirthConsentField[]>([]);
   const busy = state.phase === "loading" || state.phase === "done";
 
   async function join(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    // 동의 없이는 생년월일을 보내지 않는다. 서버(`joinGroup`)도 같은 규칙으로 다시 거절한다.
+    const missing = props.consent ? missingBirthConsents(props.locale, form) : [];
+    setMissingConsents(missing);
+    if (missing[0]) {
+      event.currentTarget.querySelector<HTMLInputElement>(`[name="${missing[0]}"]`)?.focus();
+      return;
+    }
     // 요청 id 는 숨은 칸에 그리지 않는다. 서버 렌더와 브라우저가 각자 만든 값이 달라 하이드레이션이 어긋난다.
     form.set("requestId", requestId);
     const result = await start({ type: "press", action: "join" }, () =>
@@ -103,6 +115,15 @@ export function JoinForm(props: JoinFormProps): JSX.Element {
                   className={`mt-1.5 ${FIELD_CLASS}`}
                   {...fcKeyAttr("06", "birth_input")}
                 />
+                {props.consent && (
+                  <div className="mt-4">
+                    <BirthConsent
+                      {...props.consent}
+                      missing={missingConsents}
+                      onCheck={(field) => setMissingConsents((current) => current.filter((name) => name !== field))}
+                    />
+                  </div>
+                )}
                 <Button
                   type="submit"
                   disabled={busy}

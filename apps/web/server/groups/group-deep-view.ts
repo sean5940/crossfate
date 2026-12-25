@@ -50,7 +50,7 @@ async function listBoughtRows(
 /** 그 해 산 구매의 상태로 요령 부분을 정한다. 요령 본문은 연 구매 분기 한 곳에서만 만든다. */
 async function tipsOfYear(
   bought: readonly PurchaseRecord[],
-  input: { groupId: string; viewerResultId: string; year: number },
+  input: { groupId: string; viewerResultId: string; year: number; locale?: string },
   axesOpen: boolean,
 ): Promise<GroupTipsView> {
   const { year } = input;
@@ -63,21 +63,21 @@ async function tipsOfYear(
   return { kind: "opened", year, tips: body.members.map((member) => ({ memberNo: member.memberNo, workTip: member.workTip })) };
 }
 
-/** null 은 자리를 그리지 않는다는 뜻이다 (혼자이고 산 구매 없음). */
+/** null 은 자리를 그리지 않는다는 뜻이다 (혼자이고 산 구매 없음). `locale` 은 보는 사람의 화면 언어이고 없으면 한국어다. */
 export async function getGroupDeepView(
-  input: { groupId: string; viewerResultId: string; now: Date; peerCount: number },
+  input: { groupId: string; viewerResultId: string; now: Date; peerCount: number; locale?: string },
   deps?: GroupDeepViewDeps,
 ): Promise<GroupDeepView | null> {
-  const { groupId, viewerResultId, now, peerCount } = input;
+  const { groupId, viewerResultId, now, peerCount, locale } = input;
   const year = kstYear(now);
   // 무료 열기(ADR-0069 2.8)면 구매 행을 보지 않고 축 부분과 지금 해 요령을 모두 연다. 혼자면 자리를 그리지 않는다.
   if (isFreeOpen()) {
     if (peerCount === 0) return null;
     const axes = await groupAxisMembers(
-      { groupId, viewerResultId },
+      { groupId, viewerResultId, locale },
       deps === undefined ? undefined : { groups: deps.groups, persons: deps.persons },
     );
-    const body = await loadGroupDeepBody({ groupId, viewerResultId, year });
+    const body = await loadGroupDeepBody({ groupId, viewerResultId, year, locale });
     const tips = body.members.map((member) => ({ memberNo: member.memberNo, workTip: member.workTip }));
     return { kind: "axes_open", axes, current: { kind: "opened", year, tips } };
   }
@@ -94,22 +94,22 @@ export async function getGroupDeepView(
   }
 
   const axes = await groupAxisMembers(
-    { groupId, viewerResultId },
+    { groupId, viewerResultId, locale },
     deps === undefined ? undefined : { groups: deps.groups, persons: deps.persons },
   );
-  return { kind: "axes_open", axes, current: await tipsOfYear(bought, { groupId, viewerResultId, year }, true) };
+  return { kind: "axes_open", axes, current: await tipsOfYear(bought, { groupId, viewerResultId, year, locale }, true) };
 }
 
 /** 고른 지난해의 요령이다. 산 구매가 없으면 null 이다. */
 export async function getGroupTipsView(
-  input: { groupId: string; viewerResultId: string; year: number; peerCount: number; axesOpen: boolean },
+  input: { groupId: string; viewerResultId: string; year: number; peerCount: number; axesOpen: boolean; locale?: string },
   deps?: GroupDeepViewDeps,
 ): Promise<GroupTipsView | { kind: "all_left" } | null> {
-  const { groupId, viewerResultId, year, peerCount, axesOpen } = input;
+  const { groupId, viewerResultId, year, peerCount, axesOpen, locale } = input;
   // 무료 열기면 산 해가 아니어도 그해 요령을 연다.
   if (isFreeOpen()) {
     if (peerCount === 0) return { kind: "all_left" };
-    const body = await loadGroupDeepBody({ groupId, viewerResultId, year });
+    const body = await loadGroupDeepBody({ groupId, viewerResultId, year, locale });
     return { kind: "opened", year, tips: body.members.map((member) => ({ memberNo: member.memberNo, workTip: member.workTip })) };
   }
   const purchases = deps?.purchases ?? getPurchaseStore();
@@ -117,5 +117,5 @@ export async function getGroupTipsView(
 
   if (!bought.some((row) => row.periodKey === String(year))) return null;
   if (peerCount === 0) return { kind: "all_left" };
-  return tipsOfYear(bought, { groupId, viewerResultId, year }, axesOpen);
+  return tipsOfYear(bought, { groupId, viewerResultId, year, locale }, axesOpen);
 }

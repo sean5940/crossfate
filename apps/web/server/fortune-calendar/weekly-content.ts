@@ -4,9 +4,12 @@
  * `weeklyDeepSections` 는 ADR-0006 `deep-content.ts` 만 부른다.
  */
 
+import { fillTemplate } from "@/lib/fill-template";
+
 import { groupIndex, reduceDigits, stemElement } from "./calendar-math";
 import { weekDays, weekOrdinal } from "./kst-period";
 import type { WeekKey } from "./kst-period";
+import { fortuneLines } from "./lines";
 import { lottoLines } from "./lotto";
 import type { LottoLine } from "./lotto";
 import type { FortunePair } from "./person-source";
@@ -30,8 +33,9 @@ export const WEEK_DEEP_SECTION_TITLES = ["상세 풀이", "데이트 코스", "�
 const PERSONAL_WEEK_COMBINATIONS = 81;
 
 /** 판은 `WEEKLY_LINE_POOLS[weekOrdinal(basis.week) % 2]` 다. */
-export function weeklyLine(basis: WeeklyBasis): string {
-  const pool = WEEKLY_LINE_POOLS[weekOrdinal(basis.week) % 2] ?? [];
+export function weeklyLine(basis: WeeklyBasis, locale = "ko"): string {
+  const pools = fortuneLines(locale)?.week.pools ?? WEEKLY_LINE_POOLS;
+  const pool = pools[weekOrdinal(basis.week) % 2] ?? [];
   const groups = groupIndex(basis.dominantA) * 5 + groupIndex(basis.dominantB);
   const personal = (basis.personalWeekA - 1) * 9 + (basis.personalWeekB - 1);
   return pool[(groups * PERSONAL_WEEK_COMBINATIONS + personal) % pool.length] ?? "";
@@ -42,7 +46,17 @@ function bestDayIndex(basis: WeeklyBasis): number {
   return weekDays(basis.week).indexOf(basis.bestDay);
 }
 
-export function weeklyDeepReading(basis: WeeklyBasis): string {
+export function weeklyDeepReading(basis: WeeklyBasis, locale = "ko"): string {
+  const lines = fortuneLines(locale);
+  if (lines !== null) {
+    const { week } = lines;
+    return [
+      week.first[basis.dominantA],
+      week.second[basis.dominantB],
+      week.numbers[reduceDigits(basis.personalWeekA + basis.personalWeekB) - 1] ?? "",
+      fillTemplate(week.bestDay, { day: week.days[bestDayIndex(basis)] ?? "" }),
+    ].join(lines.join);
+  }
   const [firstFrame, secondFrame] = WEEKLY_READING_FRAMES;
   const bestDayName = DATE_COURSE_DAYS[bestDayIndex(basis)] ?? "";
   return [
@@ -61,10 +75,28 @@ export interface DateCourse {
   text: string;
 }
 
-export function buildDateCourse(basis: WeeklyBasis): DateCourse {
+export function buildDateCourse(basis: WeeklyBasis, locale = "ko"): DateCourse {
   const personalSum = basis.personalWeekA + basis.personalWeekB;
   const bestDay = basis.days.find((day) => day.date === basis.bestDay);
   if (bestDay === undefined) throw new Error(`좋은 날이 그 주 날짜에 없다: ${basis.bestDay}`);
+
+  const lines = fortuneLines(locale);
+  if (lines !== null) {
+    const { week } = lines;
+    const place = week.places[stemElement(bestDay.pillar.stem)][personalSum % 2];
+    const activity = place?.activities[groupIndex(basis.dominantA) % 3];
+    if (place === undefined || activity === undefined) throw new Error(`데이트 코스 문장이 모자라다: ${locale}`);
+    const timeSlot = fillTemplate(week.slot, {
+      day: week.days[bestDayIndex(basis)] ?? "",
+      part: week.parts[personalSum % 3] ?? "",
+    });
+    return {
+      timeSlot,
+      placeKind: place.name,
+      activity,
+      text: fillTemplate(week.course, { slot: timeSlot, place: place.name, activity }),
+    };
+  }
 
   const timeSlot = `${DATE_COURSE_DAYS[bestDayIndex(basis)] ?? ""} ${DATE_COURSE_PARTS[personalSum % 3] ?? ""}`;
   const placeKind = DATE_COURSE_PLACE_KINDS[stemElement(bestDay.pillar.stem)][(personalSum % 2) as 0 | 1];
@@ -80,7 +112,7 @@ export interface WeeklyDeepSections {
   lotto: readonly LottoLine[];
 }
 
-export function weeklyDeepSections(pair: FortunePair, matchId: string, week: WeekKey): WeeklyDeepSections {
+export function weeklyDeepSections(pair: FortunePair, matchId: string, week: WeekKey, locale = "ko"): WeeklyDeepSections {
   const basis = computeWeeklyBasis(pair, week);
-  return { reading: weeklyDeepReading(basis), dateCourse: buildDateCourse(basis), lotto: lottoLines(matchId, week) };
+  return { reading: weeklyDeepReading(basis, locale), dateCourse: buildDateCourse(basis, locale), lotto: lottoLines(matchId, week) };
 }

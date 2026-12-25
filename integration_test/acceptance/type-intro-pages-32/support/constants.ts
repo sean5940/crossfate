@@ -114,7 +114,8 @@ export const HOME_TEST_FILES = [
 
 /**
  * 위 여섯 파일의 git blob 해시예요. consent-persist 는 main 커밋 `521b13f5` 의 값 그대로예요.
- * home-cards·reading-count·reading-count-perf 는 crossfate-s3-design-md 테스트 계획 5절에 따라 커밋 `008629b0` 이 고친 판이에요.
+ * reading-count·reading-count-perf 는 crossfate-s3-design-md 테스트 계획 5절에 따라 커밋 `008629b0` 이 고친 판이에요.
+ * home-cards 는 그 판에서 영어 첫 화면에도 그룹 조각이 있다고 고친 판이에요.
  * consent-withdraw 는 무료 열기(ADR-0069 2.8)를 끈 갈래로 돌게 대역 두 줄을 더한 main 판(#1057)이에요.
  * consent-banner 는 `008629b0` 과 #1057 의 수정을 함께 담은 판이에요. 합친 파일에서 `git hash-object <경로>` 로 구했어요.
  */
@@ -122,7 +123,7 @@ export const HOME_TEST_BLOBS: Readonly<Record<(typeof HOME_TEST_FILES)[number], 
   "test/acceptance/epic-20261102/consent-banner.test.tsx": "91e259ad338925e0a42d92d35e3869d21ef3789d",
   "test/acceptance/epic-20261102/consent-persist.test.tsx": "576ddc12a8c4aedfd0a0bf470981839f2b7879ed",
   "test/acceptance/epic-20261102/consent-withdraw.test.tsx": "adff1e9cb5499298ba3c17f385c8b50bfbf99c14",
-  "integration_test/acceptance/epic-20261102/home-cards.test.ts": "daf1863831177a1434aa8e9624a000ddf3a1b109",
+  "integration_test/acceptance/epic-20261102/home-cards.test.ts": "b02e8d12cfb72c71786636ae0b07c7ca459bfdff",
   "integration_test/acceptance/epic-20261102/reading-count.test.ts": "2d5166b3355d498f01da618834f5d675b09d1a4a",
   "integration_test/acceptance/epic-20261102/reading-count-perf.test.ts": "e29acc0b3426113f01094b2478057c319f8d030f",
 };

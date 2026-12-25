@@ -33,17 +33,19 @@ export async function loadPeriodDeepBody(input: {
   product: "week-deep" | "year-deep";
   subjectId: string;
   periodKey: string;
+  /** 보는 사람의 화면 언어다. 없으면 한국어다. */
+  locale?: string;
 }): Promise<PeriodDeepBody | null> {
   if (input.product === "week-deep") {
     if (!isWeekKey(input.periodKey)) return null;
     const pair = await getPersonSource().pair(input.subjectId);
     if (pair === null) return null;
-    return { product: "week-deep", sections: weeklyDeepSections(pair, input.subjectId, input.periodKey) };
+    return { product: "week-deep", sections: weeklyDeepSections(pair, input.subjectId, input.periodKey, input.locale) };
   }
   if (!isYearKey(input.periodKey)) return null;
   const person = await getPersonSource().person(input.subjectId);
   if (person === null) return null;
-  return { product: "year-deep", sections: yearDeepSections(person, Number(input.periodKey)) };
+  return { product: "year-deep", sections: yearDeepSections(person, Number(input.periodKey), input.locale) };
 }
 
 /** ADR-0007 `groupDeepMembers` 를 부른다. 부르는 곳은 `group-deep-view.ts`·`group-actions.ts`(굳히기)·`open-period-deep.ts` 뿐이다. */
@@ -51,12 +53,14 @@ export async function loadGroupDeepBody(input: {
   groupId: string;
   viewerResultId: string;
   year: number;
+  locale?: string;
 }): Promise<GroupDeepBody> {
   return { year: input.year, members: await groupDeepMembers(input) };
 }
 
-/** 목차·담긴 것 항목 이름이다. week -> `WEEK_DEEP_SECTION_TITLES`, year -> `YEAR_DEEP_SECTION_TITLES`, group -> `GROUP_DEEP_SECTION_TITLES`. */
-export function deepOutline(product: PeriodProduct): readonly string[] {
+/** 목차·담긴 것 항목 이름이다. 결제가 있는 한국어 화면만 쓰므로 다른 언어는 빈 목록이다. week -> `WEEK_DEEP_SECTION_TITLES`, year -> `YEAR_DEEP_SECTION_TITLES`, group -> `GROUP_DEEP_SECTION_TITLES`. */
+export function deepOutline(product: PeriodProduct, locale = "ko"): readonly string[] {
+  if (locale !== "ko") return [];
   if (product === "week-deep") return WEEK_DEEP_SECTION_TITLES;
   if (product === "year-deep") return YEAR_DEEP_SECTION_TITLES;
   return GROUP_DEEP_SECTION_TITLES;

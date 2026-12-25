@@ -33,13 +33,18 @@ describe("LOCALE_ROUTE_TABLE", () => {
     expect(LOCALE_ROUTE_TABLE.en.filter((route) => !LOCALE_ROUTE_TABLE.ko.includes(route))).toEqual([]);
   });
 
-  it("영어에 없는 화면은 그룹이다", () => {
-    for (const path of ["/group/abc", "/group/abc/join"]) {
+  it("영어에 없는 화면은 그룹 결제다", () => {
+    for (const path of ["/group/abc/checkout"]) {
       expect(hasLocaleRoute("ko", path), path).toBe(true);
       expect(hasLocaleRoute("en", path), path).toBe(false);
     }
     for (const path of ["/", "/birth", "/newyear", "/santong", "/santong/result/2026-12-23/1", "/santong/s/abc", "/type", "/type/abc", "/result/abc", "/match/abc", "/legal/refund"]) {
       expect(hasLocaleRoute("en", path), path).toBe(true);
+    }
+    // 그룹과 들어오기는 문구를 마친 언어에만 있다.
+    for (const path of ["/group/abc", "/group/abc/join"]) {
+      for (const locale of ["ko", "en", "ja"] as const) expect(hasLocaleRoute(locale, path), `${locale} ${path}`).toBe(true);
+      for (const locale of ["zh-hant", "th", "vi"] as const) expect(hasLocaleRoute(locale, path), `${locale} ${path}`).toBe(false);
     }
     expect(hasLocaleRoute("ja", "/birth")).toBe(true);
     expect(hasLocaleRoute("ja", "/newyear")).toBe(true);
@@ -75,7 +80,10 @@ describe("languageAlternateHref", () => {
   });
 
   it("그 언어에 없는 화면은 첫 화면으로 보낸다", () => {
-    expect(languageAlternateHref("/group/abc", "ko", "en")).toBe("/en");
+    // 초대 링크를 받은 사람은 머리줄에서 자기 언어로 바꿔 들어온다. 그룹 화면이 있는 언어면 같은 그룹으로 간다.
+    expect(languageAlternateHref("/group/abc/join", "ko", "ja")).toBe("/ja/group/abc/join");
+    expect(languageAlternateHref("/group/abc", "ko", "en")).toBe("/en/group/abc");
+    expect(languageAlternateHref("/group/abc", "ko", "th")).toBe("/th");
     expect(languageAlternateHref("/newyear", "ko", "ja")).toBe("/ja/newyear");
     expect(languageAlternateHref("/newyear/r/811-goat", "ko", "ja")).toBe("/ja/newyear/r/811-goat");
     expect(languageAlternateHref("/newyear/ddi/goat", "ko", "th")).toBe("/th/newyear/ddi/goat");

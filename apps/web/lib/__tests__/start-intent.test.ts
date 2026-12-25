@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { getStartIntentMessages } from "../../components/start-intent/messages";
-import { asAppLocale, birthMatchLinkHref, stripStartIntent, withStartIntent } from "../start-intent";
+import { SUPPORTED_LOCALES, isAppLocale } from "../../i18n/config";
+import { isFortuneCalendarLocale } from "../../i18n/fortune-calendar-locales";
+import { asAppLocale, birthMatchLinkHref, parseStartIntent, stripStartIntent, withStartIntent } from "../start-intent";
+
+const APP_LOCALES = SUPPORTED_LOCALES.filter(isAppLocale);
 
 describe("시작 표시를 주소에 붙이기", () => {
   it("해시가 있는 주소에 붙이면 start 가 해시 앞에 들어간다", () => {
@@ -65,7 +69,17 @@ describe("시작 표시의 로캘과 문구", () => {
     expect(asAppLocale("en")).toBe("en");
   });
 
-  it("영어에는 그룹 문구가 없어 조회하면 예외가 난다", () => {
-    expect(() => getStartIntentMessages("en", "group")).toThrow();
+  it("그룹 화면이 없는 언어는 그룹 시작 표시를 버리고 문구를 조회하면 예외가 난다", () => {
+    for (const locale of APP_LOCALES.filter((one) => !isFortuneCalendarLocale(one))) {
+      expect(parseStartIntent("group", locale), locale).toBeNull();
+      expect(() => getStartIntentMessages(locale, "group"), locale).toThrow();
+    }
+  });
+
+  it("그룹 화면이 있는 언어는 그룹 시작 표시를 읽고 문구가 있다", () => {
+    for (const locale of APP_LOCALES.filter((one) => isFortuneCalendarLocale(one))) {
+      expect(parseStartIntent("group", locale), locale).toBe("group");
+      expect(getStartIntentMessages(locale, "group").slotHeading, locale).not.toBe("");
+    }
   });
 });

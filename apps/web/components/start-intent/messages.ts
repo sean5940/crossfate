@@ -1,8 +1,9 @@
 /**
  * 시작 표시 문구. 값은 epic-20261102 화면 명세 02·03 의 정본 문구를 그대로 쓴다.
- * en 에는 group 항목이 없다(그룹 기능은 한국어만).
+ * group 항목은 그룹 화면이 있는 언어(`FORTUNE_CALENDAR_LOCALES`)에만 있다.
  */
 import type { AppLocale } from "@/i18n/config";
+import { fortuneScreens } from "@/i18n/fortune-calendar-screens";
 import { LOCALE_SCREENS } from "@/i18n/locale-screens";
 import type { StartIntent } from "@/lib/start-intent";
 
@@ -28,13 +29,14 @@ export const START_INTENT_MESSAGES: Readonly<
     },
   },
   en: {
+    group: fortuneScreens("en")?.start,
     match: {
       birthTitle: "Start a compatibility reading",
       birthLead: "First, add your birth date. Your result opens right at the invite step.",
       slotHeading: "Start your compatibility reading here",
     },
   },
-  ja: { match: LOCALE_SCREENS.ja.startMatch },
+  ja: { group: fortuneScreens("ja")?.start, match: LOCALE_SCREENS.ja.startMatch },
   "zh-hant": { match: LOCALE_SCREENS["zh-hant"].startMatch },
   th: { match: LOCALE_SCREENS.th.startMatch },
   vi: { match: LOCALE_SCREENS.vi.startMatch },

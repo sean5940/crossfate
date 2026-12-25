@@ -4,6 +4,9 @@
  * 클라이언트 번들에 실리는 모듈이라 서버 전용 모듈의 타입은 `import type` 으로만 가져온다.
  */
 
+import type { FortuneScreens } from "@/i18n/fortune-calendar-screens";
+import { fillTemplate } from "@/lib/fill-template";
+import { formatMonthDay, formatMonthDayWeekday } from "@/server/fortune-calendar/date-format";
 import { formatMonthDayKo, formatMonthDayWeekdayKo } from "@/server/fortune-calendar/kst-period";
 import type { WeekKey } from "@/server/fortune-calendar/kst-period";
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
@@ -50,6 +53,29 @@ export const YEAR_AREA_MESSAGES_KO: YearAreaMessages = {
 /** '<YYYY>년 두 사람' */
 export const YEAR_MATCH_TITLE_KO: (year: number) => string = (year) => `${year}년 두 사람`;
 
+/** 아래 세 함수의 `copy` 는 `fortuneScreens(locale)` 이다. undefined 면 한국어 상수다. */
+export function weekAreaMessages(copy: FortuneScreens | undefined): WeekAreaMessages {
+  if (copy === undefined) return WEEK_AREA_MESSAGES_KO;
+  return {
+    title: copy.week.title,
+    nextChange: (monday) => fillTemplate(copy.week.nextChange, { date: formatMonthDayWeekday(copy.dates, monday) }),
+    homeScreen: copy.homeScreen,
+  };
+}
+
+export function yearAreaMessages(copy: FortuneScreens | undefined): YearAreaMessages {
+  if (copy === undefined) return YEAR_AREA_MESSAGES_KO;
+  return {
+    title: (year) => fillTemplate(copy.year.title, { year }),
+    nextChange: (year) => fillTemplate(copy.year.nextChange, { year }),
+    homeScreen: copy.homeScreen,
+  };
+}
+
+export function yearMatchTitle(copy: FortuneScreens | undefined, year: number): string {
+  return copy === undefined ? YEAR_MATCH_TITLE_KO(year) : fillTemplate(copy.year.matchTitle, { year });
+}
+
 export interface PreOpenMessages {
   tocHeading: string;
   preOpenNotice: string;
@@ -66,20 +92,59 @@ export interface NotBoughtMessages {
   buyButton: string;
 }
 
+/** 이번 주 상세의 섹션 제목 셋과 숫자 줄 아래 한 줄이다. */
+export interface WeekBodyMessages {
+  titles: readonly string[];
+  numbersNote: string;
+}
+
+export const WEEK_BODY_MESSAGES_KO: WeekBodyMessages = { titles: WEEK_DEEP_TITLES_KO, numbersNote: LOTTO_NOTE_KO };
+
+/**
+ * `notBought`·`preOpen`·`paidNotice` 는 결제가 있는 한국어 화면에만 있다. 한국어 밖에서는 결제를 받지 않아 구매·열기 자리를 그리지 않는다.
+ * `weekBody` 가 없으면 한국어 제목이다.
+ */
 export interface PeriodDeepMessages {
   title: string;
-  notBought: NotBoughtMessages;
-  preOpen: PreOpenMessages;
-  paidNotice: string;
+  notBought?: NotBoughtMessages;
+  preOpen?: PreOpenMessages;
+  paidNotice?: string;
   pastHeading: string;
   pastItem: (periodKey: string) => string;
+  weekBody?: WeekBodyMessages;
+}
+
+/** 구매·열기 문구를 모두 갖춘 한국어 문구다. */
+export type SoldPeriodDeepMessages = PeriodDeepMessages &
+  Required<Pick<PeriodDeepMessages, "notBought" | "preOpen" | "paidNotice">>;
+
+/** `copy` 가 undefined 면 `periodDeepMessagesKo` 그대로다. */
+export function periodDeepMessages(
+  copy: FortuneScreens | undefined,
+  product: PeriodProduct,
+  periodKey: string,
+  isCurrent: boolean,
+): PeriodDeepMessages {
+  if (copy === undefined) return periodDeepMessagesKo(product, periodKey, isCurrent);
+  if (product !== "week-deep") {
+    const pastItem = (key: string) => fillTemplate(copy.year.pastItem, { year: Number(key) });
+    return product === "group-deep"
+      ? { title: copy.groupPage.deepTitle, pastHeading: copy.groupPage.pastHeading, pastItem }
+      : { title: fillTemplate(copy.year.deepTitle, { year: Number(periodKey) }), pastHeading: copy.year.pastHeading, pastItem };
+  }
+  return {
+    title: isCurrent ? copy.week.deepTitle : fillTemplate(copy.week.pastDeepTitle, { date: formatMonthDay(copy.dates, periodKey) }),
+    pastHeading: copy.week.pastHeading,
+    pastItem: (key) => fillTemplate(copy.week.pastItem, { date: formatMonthDay(copy.dates, key) }),
+    weekBody: { titles: copy.week.sectionTitles, numbersNote: copy.week.numbersNote },
+  };
 }
 
 /**
  * 지금 기간이면 title 이 '이번 주 자세한 풀이'·'<YYYY>년 자세한 풀이'·'동료별 자세한 풀이', 지난 기간이면 '<M>월 <D>일 주 자세한 풀이'·'<YYYY>년 자세한 풀이' 다.
  * group-deep 의 buyButton 은 '<YYYY>년 풀이 1,000원 결제하기' 다.
  */
-export function periodDeepMessagesKo(product: PeriodProduct, periodKey: string, isCurrent: boolean): PeriodDeepMessages {
+export function periodDeepMessagesKo(product: PeriodProduct, periodKey: string, isCurrent: boolean): SoldPeriodDeepMessages {
   switch (product) {
     case "week-deep":
       return {

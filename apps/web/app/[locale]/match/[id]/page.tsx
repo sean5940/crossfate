@@ -25,7 +25,7 @@ import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
 import { WeekArea } from "@/components/fortune-calendar/WeekArea";
 import { YearMatchLine } from "@/components/fortune-calendar/YearMatchLine";
-import { periodDeepMessagesKo, WEEK_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
+import { periodDeepMessages, weekAreaMessages, yearMatchTitle } from "@/components/fortune-calendar/messages";
 import { getMatchPaidItemsLabels, getOpenStepMessages } from "@/components/open-step/messages";
 import { getUnconfirmedMessages } from "@/components/global-launch/unconfirmed-messages";
 import { OfferArea } from "@/components/global-launch/OfferArea";
@@ -46,6 +46,8 @@ import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, patchClass, PatchGrid } from "@/components/ui/Patch";
 import { appLocaleOf, copyLocaleOf, localePath } from "@/i18n/config";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
+import { isFortuneCalendarLocale } from "@/i18n/fortune-calendar-locales";
+import { fortuneScreens } from "@/i18n/fortune-calendar-screens";
 import { publicPath } from "@/i18n/public-path";
 import { getResultScreenMessages, isEpicDictionaryLocale } from "@/i18n/result-screen";
 import { fmt } from "@/i18n/format";
@@ -61,7 +63,7 @@ import { getMatchWeekView } from "@/server/fortune-calendar/match-week-view";
 import type { MatchWeekView } from "@/server/fortune-calendar/match-week-view";
 import { getNow } from "@/server/fortune-calendar/now-source";
 import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
-import { isKoreanLocale, periodCheckoutPath } from "@/server/fortune-calendar/products";
+import { periodCheckoutPath } from "@/server/fortune-calendar/products";
 import { isPhaseReleased } from "@/server/fortune-calendar/release";
 import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
 import { matchPageMode } from "@/server/open-step/legacy-body-gate";
@@ -143,12 +145,13 @@ export default async function MatchPage({ params, searchParams }: Params) {
   const guideCardShown = adSlot === null && !omitPaidOffer && offer.kind === "sell";
   const salesOffShown = adSlot === null && !omitPaidOffer && offer.kind === "unavailable";
 
-  // 한국어이고 이번 주 단계가 열렸을 때만 이번 주 자리를 만든다.
+  // 문구가 있는 언어(`FORTUNE_CALENDAR_LOCALES`)이고 이번 주 단계가 열렸을 때만 이번 주 자리를 만든다.
+  const calendarCopy = isFortuneCalendarLocale(locale) ? fortuneScreens(locale) : undefined;
   let weekView: MatchWeekView | null = null;
-  if (isKoreanLocale(locale) && now !== null) {
+  if (isFortuneCalendarLocale(locale) && now !== null) {
     const query = await searchParams;
     const stringOf = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
-    weekView = await getMatchWeekView(id, now, { week: stringOf(query?.week), paid: stringOf(query?.paid) });
+    weekView = await getMatchWeekView(id, now, { week: stringOf(query?.week), paid: stringOf(query?.paid) }, undefined, locale);
   }
 
   let weekBlock: ReactNode = null;
@@ -157,10 +160,11 @@ export default async function MatchPage({ params, searchParams }: Params) {
     const buyHref = periodCheckoutPath({ product: "week-deep", subjectId: id, locale });
     const paidWeek = weekView.paid?.kind === "week" ? weekView.paid.week : null;
     // pastItem 은 함수라 클라이언트 컴포넌트로 넘기지 못한다. 목록 라벨은 여기서 만든다.
-    const { pastItem, ...currentMessages } = periodDeepMessagesKo("week-deep", weekView.current.periodKey, true);
+    const { pastItem, ...currentMessages } = periodDeepMessages(calendarCopy, "week-deep", weekView.current.periodKey, true);
     const items = weekView.pastWeeks.map((key) => ({ periodKey: key, label: pastItem(key), href: `${matchPath}?week=${key}` }));
     const selected = weekView.selected;
-    const { pastItem: _unusedPastItem, ...selectedMessages } = periodDeepMessagesKo(
+    const { pastItem: _unusedPastItem, ...selectedMessages } = periodDeepMessages(
+      calendarCopy,
       "week-deep",
       selected?.periodKey ?? weekView.current.periodKey,
       false,
@@ -168,7 +172,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
     weekBlock = (
       <PatchGrid columns={1} className="mb-8">
         <Patch tone="kr-saemosi" weave>
-          <WeekArea view={weekView} messages={WEEK_AREA_MESSAGES_KO} />
+          <WeekArea view={weekView} messages={weekAreaMessages(calendarCopy)} />
           <PeriodDeepArea
             key={weekView.current.periodKey}
             view={weekView.current}
@@ -198,7 +202,13 @@ export default async function MatchPage({ params, searchParams }: Params) {
 
   // 그해 궁합 문장은 6축 점수가 그려지는(또는 들어올) 구획 바로 앞 형제다. 결제와 상관없이 단계가 열리면 늘 그린다.
   const yearMatchBlock =
-    weekView !== null ? <YearMatchLine year={weekView.yearMatch.year} line={weekView.yearMatch.line} /> : null;
+    weekView !== null ? (
+      <YearMatchLine
+        year={weekView.yearMatch.year}
+        line={weekView.yearMatch.line}
+        title={yearMatchTitle(calendarCopy, weekView.yearMatch.year)}
+      />
+    ) : null;
 
   const header = (
     <h1 className={`${KR_HEADLINE} mb-4 break-keep [overflow-wrap:anywhere]`}>
