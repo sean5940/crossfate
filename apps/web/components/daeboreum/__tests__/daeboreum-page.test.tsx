@@ -212,8 +212,8 @@ describe("고른 지역은 브라우저를 떠나지 않는다", () => {
     choose(162);
     expect(byKey("answer").textContent).toContain("부산");
     fireEvent.click(byKey("send"));
-    await screen.findByText("주소를 복사했어요. 대화방에 붙여 넣으면 돼요.");
-    expect(copied.mock.calls).toEqual([["https://crossfate.app/daeboreum?utm_source=moon_share&utm_medium=share#c162"]]);
+    await screen.findByText("복사했어요. 대화방에 붙여 넣으면 돼요.");
+    expect(copied.mock.calls).toEqual([[expect.stringMatching(/^정월대보름 달은 부산에서 2월 21일 저녁 .+\nhttps:\/\/crossfate\.app\/daeboreum\?utm_source=moon_share&utm_medium=share#c162$/)]]);
     expect(sent.mock.calls).toEqual([]);
     expect(window.location.href).toMatch(/\/daeboreum$/);
     expect(document.cookie).toBe("");

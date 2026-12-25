@@ -170,7 +170,7 @@ describe("휴가 고르기", () => {
     const group = screen.getByRole("group", { name: "휴가 낼 날" });
     expect([...group.querySelectorAll("input")].map(({ type }) => type)).toEqual(["radio", "radio", "radio", "radio"]);
     expect((screen.getByLabelText("휴가 없이") as HTMLInputElement).checked).toBe(true);
-    for (const [label, count, word] of [["5일 하루", 5, "닷새를"], ["10~12일", 9, "아흐레를"], ["나흘 다", 10, "열흘을"], ["휴가 없이", 4, "나흘을"]] as const) {
+    for (const [label, count, word] of [["5일 하루", 5, "닷새"], ["10~12일", 9, "아흐레"], ["나흘 다", 10, "열흘"], ["휴가 없이", 4, "나흘"]] as const) {
       fireEvent.click(screen.getByLabelText(label));
       expect(filled(), label).toBe(count);
       expect(byKey("result").textContent, label).toContain(`${word} 쉬어요.`);
@@ -198,7 +198,7 @@ describe("휴가 고르기", () => {
     expect(filled()).toBe(9);
     fireEvent.click(byKey("send"));
     await screen.findByText(SEOLLAL_COPY.send.copied);
-    expect(copied.mock.calls).toEqual([["https://crossfate.app/seollal?utm_source=seollal_share&utm_medium=share"]]);
+    expect(copied.mock.calls).toEqual([["저는 설에 2월 6일 토요일부터 14일 일요일까지 쉬어요. 언제 쉬세요?\nhttps://crossfate.app/seollal?utm_source=seollal_share&utm_medium=share"]]);
     expect(sent.mock.calls).toEqual([]);
     expect(document.cookie).toBe("");
     // 엿듣는 길이 살아 있는지 확인한다.

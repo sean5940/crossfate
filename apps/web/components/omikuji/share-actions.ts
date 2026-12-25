@@ -41,7 +41,8 @@ export async function nativeShare(input: { url: string; file: File | null; text?
     await target.share(withFile && file !== null ? { files: [file], ...link } : link);
     return "shared";
   } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") return "cancelled";
+    // InvalidStateError 는 이미 창이 열려 있다는 뜻이다. 단추를 두 번 누른 때다.
+    if (error instanceof DOMException && ["AbortError", "InvalidStateError"].includes(error.name)) return "cancelled";
     return "failed";
   }
 }

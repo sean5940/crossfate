@@ -13,7 +13,7 @@ export async function newyearPageLocale(params: Promise<{ locale: string }>): Pr
   return locale;
 }
 
-/** 카카오톡을 거의 쓰지 않는 나라의 언어에서는 null 이다. 그러면 기기의 공유 창이나 주소 복사가 주 버튼이 된다. */
+/** 한국어 화면에만 카카오톡을 둔다. 다른 언어에서는 기기의 공유 창이나 주소 복사가 주 버튼이 된다(ADR-0132). */
 export function newyearKakaoKey(locale: NewyearLocale): string | null {
-  return locale === "ko" || locale === "en" ? kakaoJsKey() : null;
+  return locale === "ko" ? kakaoJsKey() : null;
 }
