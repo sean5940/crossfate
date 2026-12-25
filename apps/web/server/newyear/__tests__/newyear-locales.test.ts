@@ -131,6 +131,13 @@ describe("언어별 글을 싣는 곳", () => {
     expect(newyearClientCopy("en")).toBeNull();
   });
 
+  it("검색 정보 모듈은 괘 글 모듈을 가져오지 않는다", () => {
+    // 가져오면 llms.txt 처럼 이름만 쓰는 라우트에도 괘 글이 한 벌씩 실린다.
+    const source = fs.readFileSync(join(__dirname, "../../seo/page-seo.ts"), "utf8");
+    expect(source).not.toContain("@/server/newyear/texts");
+    expect(source).toContain("@/server/newyear/ddi-names");
+  });
+
   it("브라우저 부품은 모든 언어의 묶음이나 괘 글 모듈을 가져오지 않는다", () => {
     const dir = join(__dirname, "../../../components/newyear");
     for (const file of fs.readdirSync(dir).filter((name) => name.endsWith(".tsx"))) {

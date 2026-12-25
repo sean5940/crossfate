@@ -1,5 +1,5 @@
 /** 언어마다 신년 글을 고르는 곳이다(ADR-0077 6절). 순수 모듈이다. */
-import { DDI_NAMES, type SamjaeStage } from "@crossfate/engines";
+import type { SamjaeStage } from "@crossfate/engines";
 import { ddiYearReading, tojeongReading, type NewyearTextError, type TojeongReading } from "@crossfate/narrate";
 
 import {
@@ -13,7 +13,7 @@ import {
 } from "@/content/newyear/readings.en";
 import type { NewyearLocale, NewyearPackLocale } from "@/i18n/newyear-locales";
 
-import { DDI_NAMES_EN } from "./constants";
+import { newyearDdiName } from "./ddi-names";
 import { newyearPack, type NewyearPack } from "./locale-packs";
 
 export type { NewyearLocale };
@@ -30,14 +30,14 @@ export interface NewyearTexts {
   ):
     | { ok: true; yearText: string; samjaeText: string; splitText: string | null; basisText: string; disclaimer: string }
     | { ok: false; error: NewyearTextError };
-  /** 한국어는 `DDI_NAMES`, 영어는 `DDI_NAMES_EN`, 그 밖은 언어 묶음의 `signs` 다. */
+  /** `ddi-names.ts` 의 이름이다. */
   ddiName(branch: number): string;
 }
 
 const KO_TEXTS: NewyearTexts = {
   tojeongReading,
   ddiYearReading,
-  ddiName: (branch) => DDI_NAMES[branch] ?? "",
+  ddiName: (branch) => newyearDdiName("ko", branch),
 };
 
 const EN_TEXTS: NewyearTexts = {
@@ -59,7 +59,7 @@ const EN_TEXTS: NewyearTexts = {
       disclaimer: NEWYEAR_DISCLAIMER_EN,
     };
   },
-  ddiName: (branch) => DDI_NAMES_EN[branch] ?? "",
+  ddiName: (branch) => newyearDdiName("en", branch),
 };
 
 type TojeongReadings = Readonly<Record<string, TojeongReading>>;
@@ -77,7 +77,7 @@ export async function loadNewyearReadings(locale: NewyearLocale): Promise<void> 
   loadedReadings[locale] = (await READING_LOADERS[locale]()).default;
 }
 
-function packTexts(locale: NewyearLocale, { signs, texts }: NewyearPack): NewyearTexts {
+function packTexts(locale: NewyearLocale, { texts }: NewyearPack): NewyearTexts {
   return {
     tojeongReading(guaKey) {
       const readings = loadedReadings[locale];
@@ -98,7 +98,7 @@ function packTexts(locale: NewyearLocale, { signs, texts }: NewyearPack): Newyea
         disclaimer: texts.disclaimer,
       };
     },
-    ddiName: (branch) => signs[branch] ?? "",
+    ddiName: (branch) => newyearDdiName(locale, branch),
   };
 }
 
