@@ -26,7 +26,7 @@ export const alt = getMessages("ko").ui.og.resultAlt;
  * 카카오톡이나 메시지에 링크를 붙였을 때 썸네일이 없으면 클릭률이 무너진다.
  * 링크가 아니라 결과가 보여야 한다.
  *
- * 왼쪽 치자 조각에 유형 그림, 오른쪽에 유형 이름과 자기 칸 이름을 잇는다. 자기 칸은 한국어에만 있고 유형 이름보다 작게 쓴다.
+ * 왼쪽 치자 조각에 유형 그림, 오른쪽에 유형 이름과 자기 칸 이름을 잇는다. 자기 칸은 그 글이 있는 언어에만 유형 이름보다 작게 쓴다.
  * 색은 한국 판 토큰(`KR_COLORS`)에서만 가져온다. 그림을 못 가져오면 문양으로 물러선다.
  */
 export default async function OgImage({
@@ -44,7 +44,7 @@ export default async function OgImage({
 
   const cross = crossRead(computeAll(stored.input, FIXED_READING_REFERENCE_TIME));
   const profile = buildProfile(cross, stored.nickname, locale);
-  const cell = locale === "ko" ? birthCellView(stored.input, locale) : null;
+  const cell = birthCellView(stored.input, locale);
   const { rays, outward } = profile.emblem;
   // 그림을 못 얻어도 응답이 500 이 되지 않게 문양으로 물러선다.
   const artSrc = await typeArtDataUri(typeKeyOf(cross.verdicts)).catch(() => null);
@@ -62,7 +62,7 @@ export default async function OgImage({
                 {profile.typeName}
               </div>
               {cell === null ? null : (
-                <div style={{ display: "flex", marginTop: 22, fontSize: 42, lineHeight: 1.35, color: KR_COLORS["kr-jjok"] }}>
+                <div style={{ display: "flex", marginTop: 22, fontSize: 42, lineHeight: 1.35, color: KR_COLORS["kr-jjok"], textWrap: "balance" }}>
                   {cell.name}
                 </div>
               )}
