@@ -15,7 +15,7 @@ import { isGuideLang } from "@/server/guides/guide-types";
 import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
 import { fillCopy, newyearCopy, newyearFamilyCopy } from "@/components/newyear/newyear-copy";
 import { isNewyearLocale, type NewyearLocale } from "@/i18n/newyear-locales";
-import { DDI_SLUGS, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
+import { DDI_SLUGS, ddiBirthYears, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
 import { newyearDdiName } from "\@/server/newyear/ddi-names";
 import { newyearSeoCopy, type NewyearSeoCopy } from "\@/server/newyear/seo-copy";
 import { isOmikujiLocale } from "\@/server/omikuji/paths";
@@ -141,7 +141,9 @@ function ddiSlugOfPage(page: PublicPage, locale: SiteLocale): DdiSlug {
 function newyearSeo(key: keyof NewyearSeoCopy, locale: NewyearLocale, slug?: DdiSlug): string {
   const values: Record<string, string> = { year: String(NEWYEAR_TARGET_YEAR) };
   if (slug !== undefined) {
-    values.name = fillCopy(newyearCopy(locale).result.ddiName, { name: newyearDdiName(locale, DDI_SLUGS.indexOf(slug)) });
+    const branch = DDI_SLUGS.indexOf(slug);
+    values.name = fillCopy(newyearCopy(locale).result.ddiName, { name: newyearDdiName(locale, branch) });
+    values.years = ddiBirthYears(branch).join("·");
   }
   return fillCopy(newyearSeoCopy(locale)[key], values);
 }

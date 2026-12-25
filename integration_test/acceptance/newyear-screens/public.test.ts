@@ -140,9 +140,11 @@ describe("신년 운세 입구와 공개 쪽", () => {
       expectShows(page.body, locale === "ko" ? `${ko}띠` : name, `${path}: 띠 이름`);
       expectShows(page.body, "2027", `${path}: 신년 해`);
       expect(textOf(page.document, "03.samjae_chip", path), `${path}: 삼재 칩`).toBe(chipText(locale, branch));
-      // 해마다 요소를 나누면 글이 사이 없이 붙으므로 네 자리씩 읽는다.
-      const years = textOf(page.document, "03.birth_years", path).match(/\d{4}/g) ?? [];
-      expect(years.map(Number), `${path}: 출생 해`).toEqual(publicBirthYears(branch));
+      // 해마다 한 줄인 나이 표다. 줄 머리는 출생 해, 칸은 2027년 생일 뒤의 만 나이와 태어난 해를 한 살로 세는 나이다.
+      const rows = [...onlyUx(page.document, "03.birth_years", path).querySelectorAll("tr")].map((tr) =>
+        [...tr.querySelectorAll("th, td")].map((cell) => Number((cell.textContent ?? "").replace(/\D/g, ""))),
+      );
+      expect(rows, `${path}: 출생 해와 나이`).toEqual(publicBirthYears(branch).map((year) => [year, 2027 - year, 2028 - year]));
 
       expect(page.html, `${path}: HTML 의 noindex`).not.toMatch(/noindex/i);
       expect(page.headers.get("x-robots-tag") ?? "", `${path}: X-Robots-Tag`).not.toMatch(/noindex/i);
@@ -193,7 +195,7 @@ describe("신년 운세 입구와 공개 쪽", () => {
       const page = await open(path);
       expect(isNoindex(page), `${path}: noindex`).toBe(false);
       const title = only(page.document, "title", path).textContent ?? "";
-      if (locale === "ko") expect(title, path).toBe(`2027 ${row!.ko}띠 운세와 삼재 · 교차운세`);
+      if (locale === "ko") expect(title, path).toBe(`2027 ${row!.ko}띠 운세와 나이표, 삼재 · 교차운세`);
       expect(title, `${path}: 제목의 해`).toContain("2027");
       expect(title, `${path}: 제목의 띠`).toContain(locale === "ko" ? row!.ko : row!.en);
       titles.push(title);
