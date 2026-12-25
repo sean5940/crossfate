@@ -108,12 +108,16 @@ function phrasesOf(word: string): string[] {
   return [...phrases, phrase];
 }
 
-/** 「해 주시는」 처럼 한 글자 낱말은 뒤 낱말과 한 줄에 둔다. */
+/** 앞말에 기대는 낱말이다. 「하고 싶은 걸」, 「싶은 것부터」 처럼 앞 낱말과 한 줄에 둔다. */
+export const LEANS_BACK = /^(?:[걸것게건수때데줄뿐채적지만][.,!?]?|것.+)$/;
+
+/** 「해 주시는」 처럼 그 밖의 한 글자 낱말은 뒤 낱말과 한 줄에 둔다. */
 function wordsOf(paragraph: string, max: number): string[] {
   const words: string[] = [];
   for (const word of paragraph.split(/\s+/).filter(Boolean)) {
     const last = words.at(-1);
-    if (last !== undefined && /^[가-힣]$/.test(last) && word.length > 1 && widthOf(`${last} ${word}`) <= max) words[words.length - 1] = `${last} ${word}`;
+    const joined = LEANS_BACK.test(word) || (last !== undefined && /^[가-힣]$/.test(last) && word.length > 1);
+    if (last !== undefined && joined && widthOf(`${last} ${word}`) <= max) words[words.length - 1] = `${last} ${word}`;
     else words.push(word);
   }
   return words;

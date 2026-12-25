@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import cardGreetings from "@/content/newyear/card-greetings.json";
 import { koreanEnglishPage, koreanOnlyPage } from "@/i18n/korean-only";
 import { cardHash, FIRST_CARD, GREETING_KINDS, readCardHash } from "@/lib/newyear/card-link";
-import { CARD_HEIGHT, CARD_LIMITS, CARD_STYLES, cardScene, fitCardText, type CardLine } from "@/lib/newyear/card-scene";
+import { CARD_HEIGHT, CARD_LIMITS, CARD_STYLES, cardScene, fitCardText, LEANS_BACK, type CardLine } from "@/lib/newyear/card-scene";
 import { DDI_SLUGS } from "@/server/newyear/constants";
 import { loadDdiStories } from "@/server/newyear/ddi-story";
 import { fetchNewyearPageForTest } from "@/test-support/newyear-screens";
@@ -45,6 +45,7 @@ describe("연하장 그림", () => {
       for (const lines of wordsOf(greeting)) {
         const written = lines.filter(({ weight, fill }) => weight === 500 && fill !== "kr-mosi-muted").map(({ text }) => text).join("");
         expect(flat(written)).toBe(flat(greeting));
+        for (const { text } of lines) expect(text, greeting).not.toMatch(new RegExp(`${LEANS_BACK.source.slice(0, -1)}(?: |$)`));
       }
     }
   });
