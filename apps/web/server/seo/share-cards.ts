@@ -19,6 +19,7 @@ import { calendarCopy } from "@/content/calendar";
 import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import { STEM_ELEMENT, stemIdOf, type Stem } from "@/content/date-tools/codes";
 import { manseDayCopy } from "@/content/date-tools/manse/day";
+import { jesaTexts, type JesaPageKind } from "@/content/jesa/seo";
 import { koreanNameCopy, koreanNameHowCopy, koreanNameTexts } from "@/content/korean-name";
 import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
 import { methodCopy } from "@/content/method";
@@ -34,6 +35,7 @@ import { isAbroadYearLocale, isBirthYearLocale, type BirthYearLocale } from "@/i
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { isKoreanNameIndexedLocale, type KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
+import { isJesaLocale } from "@/i18n/jesa-locales";
 import { isLunarLocale } from "@/i18n/lunar-locales";
 import { isMatchPageLocale } from "@/i18n/match-page-locales";
 import { getMessages } from "@/i18n/messages";
@@ -259,6 +261,8 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
     const tiers = names.items.filter(({ id }) => id === "hwangap" || id === "chilsun" || id === "palsun").map(({ name, age }) => ({ name, age: String(age) }));
     return { file: fileOf(page), title: share.title, line: share.line, art: { kind: "feast", tiers, basis: share.basis } };
   },
+  jesa_sang: (page, locale) => jesaCard("jesa_sang", page, locale),
+  jesa: (page, locale) => jesaCard("jesa", page, locale),
   method: (page, locale) => {
     if (!isMethodLocale(locale)) throw new Error(`${locale} 의 사주 계산 방법 글이 없습니다`);
     const { pillars } = methodExample("seoul");
@@ -271,6 +275,18 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   guide_index: (page, locale) => ({ file: fileOf(page), title: publicPageTitle(page, locale), art: { kind: "book" } }),
   guide: (page, locale) => ({ file: fileOf(page), title: guideCardTitle(publicPageTitle(page, locale), locale), art: { kind: "book" } }),
 };
+
+/** 두 쪽의 그림에 놓는 상이다. 이름을 적지 않아도 갈리는 음식만 놓는다. */
+const JESA_TABLES: Readonly<Record<JesaPageKind, Extract<ShareCard["art"], { kind: "table" }>["rows"]>> = {
+  jesa_sang: [["rice", "cup", "soup"], ["jeon", "fish"], ["jujube", "pear", "persimmon"]],
+  jesa: [["rice", "soup"], ["cup", "spoon"]],
+};
+
+function jesaCard(kind: JesaPageKind, page: PublicPage, locale: SiteLocale): ShareCard {
+  if (!isJesaLocale(locale)) throw new Error(`${locale} 의 제사 글이 없습니다`);
+  const { heading, shareLine } = jesaTexts(kind, locale);
+  return { file: fileOf(page), title: heading, line: shareLine, art: { kind: "table", rows: JESA_TABLES[kind] } };
+}
 
 /** 이름 궁합 그림에 놓는 획수다. 좁은 칸이 없어 숫자가 크게 보인다. */
 const NAME_CARD_STROKES = [7, 5, 8] as const;

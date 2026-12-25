@@ -10,6 +10,7 @@ import type { Branch, SajuElement, Stem, StemId } from "@/content/date-tools/cod
 import type { SupportedLocale } from "@/i18n/config";
 import type { KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { getMessages } from "@/i18n/messages";
+import type { DishKind } from "@/lib/jesa/boards";
 import type { CardSlug } from "@/lib/sinsal/cards";
 import type { DdiSlug } from "@/server/newyear/constants";
 
@@ -29,6 +30,8 @@ export type ShareArt =
   | { kind: "strokes"; known: readonly number[] }
   /** 높이 괸 잔칫상이다. 켜마다 띠를 두르고 나이를 적는다. 아래부터 차례다. */
   | { kind: "feast"; tiers: readonly { name: string; age: string }[]; basis: string }
+  /** 나무 상에 놓은 그릇이다. 화면의 상과 같은 그림을 쓴다. */
+  | { kind: "table"; rows: readonly (readonly DishKind[])[] }
   /** `public/types` 의 그림 이름이다. 하나면 크게, 넷이면 두 줄로 놓는다. */
   | { kind: "type"; names: readonly string[] }
   | { kind: "system"; slugs: readonly string[] }

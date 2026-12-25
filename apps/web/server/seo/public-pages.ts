@@ -5,6 +5,7 @@ import { BELL_LOCALES } from "@/i18n/bell-locales";
 import { BIRTH_YEAR_LOCALES, YEAR_INFO_LOCALES, yearInfoLocales } from "@/i18n/birth-year-locales";
 import { enabledLocales, isAppLocale, isSupportedLocale } from "@/i18n/config";
 import { HWANGAP_LOCALES } from "@/i18n/hwangap-locales";
+import { JESA_LOCALES } from "@/i18n/jesa-locales";
 import { KOREAN_NAME_INDEXED_LOCALES } from "@/i18n/korean-name-locales";
 import { LUNAR_LOCALES } from "@/i18n/lunar-locales";
 import { MATCH_PAGE_LOCALES } from "@/i18n/match-page-locales";
@@ -27,6 +28,7 @@ import { DATE_TOOL_ENTRIES, dateToolHref } from "@/lib/date-tools/entries";
 import { SONNAL_MONTHS, sonnalHref } from "@/lib/date-tools/sonnal";
 import { HWANGAP_PATH } from "@/lib/hwangap/paths";
 import { LEGAL_SLUGS, legalDocs } from "@/lib/legal";
+import { JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
 import { KOREAN_NAME_HOW_PATH, KOREAN_NAME_PATH } from "@/lib/korean-name/paths";
 import { METHOD_PATH } from "@/lib/method/paths";
 import { LUNAR_PATH } from "@/lib/lunar/paths";
@@ -81,7 +83,9 @@ export type PublicPageKind =
   | "zodiac_match"
   | "pair_match"
   | "name_match"
-  | "hwangap";
+  | "hwangap"
+  | "jesa_sang"
+  | "jesa";
 
 export interface PublicPage {
   key: string;
@@ -133,6 +137,8 @@ export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | read
   pair_match: MATCH_PAGE_LOCALES,
   name_match: NAME_MATCH_LOCALES,
   hwangap: HWANGAP_LOCALES,
+  jesa_sang: JESA_LOCALES,
+  jesa: JESA_LOCALES,
 };
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -149,7 +155,7 @@ function entry(
 /**
  * 공개 페이지 등록표. 켜진 언어 가운데 `PAGE_KIND_LOCALES` 가 그 종류에 허락한 언어마다 경로를 둔다.
  * 사이트맵·대체 언어·llms.txt 가 모두 이 경로를 읽는다.
- * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 띠별 신년 운세, 약관, 제야의 종, 신년 운세 입구, 토정비결 조견표, 띠별 운세 모음, 새해 연하장, 연말·새해 인사말, 가족 띠·삼재, 만세력·오늘의 일진·택일, 손 없는 날, 나이표·해 소개·삼재, 해별 나이, 달력, 신살 찾기, 한국 이름, 사주 계산 방법, 음력 변환, 띠 순서, 띠 궁합, 두 생일 궁합, 이름 궁합, 환갑·칠순·팔순 나이, 해설 글 목록, 해설 글이다.
+ * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 띠별 신년 운세, 약관, 제야의 종, 신년 운세 입구, 토정비결 조견표, 띠별 운세 모음, 새해 연하장, 연말·새해 인사말, 가족 띠·삼재, 만세력·오늘의 일진·택일, 손 없는 날, 나이표·해 소개·삼재, 해별 나이, 달력, 신살 찾기, 한국 이름, 사주 계산 방법, 음력 변환, 띠 순서, 띠 궁합, 두 생일 궁합, 이름 궁합, 환갑·칠순·팔순 나이, 제사상 차림, 제사 순서, 해설 글 목록, 해설 글이다.
  * 해설 글 갈래는 표지가 켜졌을 때만 만든다.
  */
 export function listPublicPages(env?: Env): readonly PublicPage[] {
@@ -285,6 +291,11 @@ export function listPublicPages(env?: Env): readonly PublicPage[] {
   if (nameMatchPaths.size > 0) pages.push(entry("name_match", "name_match", null, nameMatchPaths));
   const hwangapPaths = new Map(localesOf("hwangap").map((l) => [l, publicPath(l, HWANGAP_PATH)]));
   if (hwangapPaths.size > 0) pages.push(entry("hwangap", "hwangap", null, hwangapPaths));
+
+  for (const [kind, path] of [["jesa_sang", JESA_SANG_PATH], ["jesa", JESA_PATH]] as const) {
+    const paths = new Map(localesOf(kind).map((l) => [l, publicPath(l, path)]));
+    if (paths.size > 0) pages.push(entry(kind, kind, null, paths));
+  }
 
   if (isIndexingReleased()) {
     const guideLocales = localesOf("guide");
