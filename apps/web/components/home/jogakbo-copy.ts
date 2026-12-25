@@ -4,12 +4,14 @@ import { dateToolCopy } from "@/content/date-tools";
 import { featureExpressions } from "@/content/expressions";
 import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
 import { NAME_MATCH_ENTRY } from "@/content/name-match/entry";
+import { PAIR_MATCH_ENTRY } from "@/content/pair-match/entry";
 import { ZODIAC_MATCH_ENTRY } from "@/content/zodiac-match/entry";
 import type { AppLocale } from "@/i18n/config";
 import en from "@/i18n/en/home-jogakbo.json";
 import ko from "@/i18n/ko/home-jogakbo.json";
 import { isKoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { LOCALE_SCREENS } from "@/i18n/locale-screens";
+import { isMatchPageLocale } from "@/i18n/match-page-locales";
 import { isNameMatchLocale } from "@/i18n/name-match-locales";
 import { isNewyearLocale } from "@/i18n/newyear-locales";
 import { isZodiacMatchLocale } from "@/i18n/zodiac-match-locales";
@@ -59,6 +61,7 @@ export function homeFeatureCopy(locale: AppLocale, entry: FeatureEntry): Feature
     const { name, entry: desc } = dateToolCopy(locale).tools[tool];
     return screenMessages({ name, desc });
   }
+  if (entry.key === "pair_match") return isMatchPageLocale(locale) ? screenMessages(PAIR_MATCH_ENTRY[locale]) : null;
   if (entry.key === "zodiac_match") return isZodiacMatchLocale(locale) ? screenMessages(ZODIAC_MATCH_ENTRY[locale]) : null;
   if (entry.key === "name_match") return isNameMatchLocale(locale) ? screenMessages(NAME_MATCH_ENTRY[locale]) : null;
   if (locale === "ko") return screenMessages(HOME_FEATURE_COPY_KO[entry.key] ?? null);

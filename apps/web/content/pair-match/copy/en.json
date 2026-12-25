@@ -10,6 +10,7 @@
   "born": {
     "bornIn": "Born in: {country}",
     "change": "Change",
+    "reset": "Both born in: {country}",
     "country": {
       "me": "Country you were born in",
       "other": "Country they were born in"
@@ -79,12 +80,12 @@
       "unionTitle": {
         "yukhap": "Both characters of your days pair up.",
         "yukhap_mixed": "Both characters of your days pair up.",
-        "banghap": "The top characters pair up. The bottom ones are neighbors.",
-        "banghap_hae": "The top characters pair up. The bottom ones are guarded neighbors.",
-        "wonjin": "The top characters pair up. The bottom ones are wary.",
-        "hyeong": "The top characters pair up. The bottom ones try to correct each other.",
-        "pa": "The top characters pair up. The bottom ones tend to slip.",
-        "hae": "The top characters pair up. The bottom ones keep their distance.",
+        "banghap": "A pair on top, neighbors below.",
+        "banghap_hae": "A pair on top, guarded neighbors below.",
+        "wonjin": "A pair on top, a wary two below.",
+        "hyeong": "A pair on top, two who correct each other below.",
+        "pa": "A pair on top, plans that slip below.",
+        "hae": "A pair on top, a careful distance below.",
         "none": "The top characters of your days pair up."
       },
       "union": "On top, {a} ({elementA}) and {b} ({elementB}) make one of the pairs old books call a hap, a joining.",

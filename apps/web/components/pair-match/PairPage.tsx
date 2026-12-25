@@ -15,6 +15,7 @@ import type { MatchPageLocale } from "@/i18n/match-page-locales";
 import { getMessages } from "@/i18n/messages";
 import { publicPath } from "@/i18n/public-path";
 import { offersLunar } from "@/lib/geo/place";
+import { bornDefault } from "@/lib/pair-match/born";
 import { EXAMPLE_PAIRS, exampleBirth } from "@/lib/pair-match/examples";
 import { PAIR_MATCH_PATH, PAIR_SHARE_QUERY } from "@/lib/pair-match/paths";
 import { readPair } from "@/lib/pair-match/read";
@@ -149,8 +150,10 @@ function Sources({ locale, copy: { sources } }: { locale: MatchPageLocale; copy:
   );
 }
 
-export function PairPage({ locale, minAge }: { locale: MatchPageLocale; minAge: number | null }): JSX.Element {
+/** `country` 는 방문자가 접속한 나라다. 영어 화면만 태어난 나라의 처음 값으로 쓴다. */
+export function PairPage({ locale, minAge, country }: { locale: MatchPageLocale; minAge: number | null; country: string }): JSX.Element {
   const copy = pairCopy(locale);
+  const born = bornDefault(locale, country);
   const tool = pairToolCopy(locale);
   const home = publicPath(locale, "");
   const path = publicPath(locale, PAIR_MATCH_PATH);
@@ -178,9 +181,13 @@ export function PairPage({ locale, minAge }: { locale: MatchPageLocale; minAge: 
             <li aria-current="page">{copy.heading}</li>
           </ol>
         </nav>
-        <h1 className={`${KR_DISPLAY} mb-1`}>{copy.heading}</h1>
+        {/* 로마자 제목은 좁은 폭에서 두 줄이 되어 단추를 아래 메뉴 뒤로 민다. */}
+        <h1 className={`${KR_DISPLAY} mb-1 ${tool.romanized ? "max-[389px]:text-[29px]" : ""}`}>{copy.heading}</h1>
         <PairDesk
+          locale={locale}
           copy={tool}
+          born={born}
+          bornCountry={new Intl.DisplayNames([locale], { type: "region" }).of(born.country) ?? born.country}
           pageTitle={copy.heading}
           lunar={offersLunar(locale)}
           minAge={minAge}

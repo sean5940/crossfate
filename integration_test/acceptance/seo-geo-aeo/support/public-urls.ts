@@ -141,11 +141,11 @@ export function zodiacMatchPaths(l: string): readonly string[] {
   return l === "ko" || l === "en" ? ZODIAC_MATCH_PATHS : [];
 }
 
-/** 두 생일로 보는 사주 궁합이다. 한국어에 있다. 손으로 적은 값이다. */
+/** 두 생일로 보는 사주 궁합이다. 한국어, 영어, 일본어에 있다. 손으로 적은 값이다. */
 export const PAIR_MATCH_PATHS: readonly string[] = ["/match"];
 
 export function pairMatchPaths(l: string): readonly string[] {
-  return l === "ko" ? PAIR_MATCH_PATHS : [];
+  return l === "ko" || l === "en" ? PAIR_MATCH_PATHS : [];
 }
 
 /** 이름 궁합이다. 한국어에만 있다. 손으로 적은 값이다. */

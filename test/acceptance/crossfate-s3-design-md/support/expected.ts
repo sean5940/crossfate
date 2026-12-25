@@ -163,6 +163,7 @@ export const FEATURE_EXPECTED: Readonly<Record<LocaleName, readonly { key: strin
     { key: "iljin", path: "/iljin", uxKey: "ux.crossfate_s3_design_md.01.feature_iljin" },
     { key: "taekil", path: "/taekil", uxKey: "ux.crossfate_s3_design_md.01.feature_taekil" },
     { key: "age", path: "/age", uxKey: "ux.birth_year.01.home_entry" },
+    { key: "pair_match", path: "/match", uxKey: "ux.pair_match.01.home_entry" },
     { key: "zodiac_match", path: "/zodiac-match", uxKey: "ux.zodiac_match.01.home_entry" },
     { key: "name_match", path: "/name-match", uxKey: "ux.name_match.01.home_entry" },
   ],
@@ -171,13 +172,14 @@ export const FEATURE_EXPECTED: Readonly<Record<LocaleName, readonly { key: strin
     { key: "manseryeok", path: "/manse", uxKey: "ux.crossfate_s3_design_md.01.feature_manseryeok" },
     { key: "iljin", path: "/iljin", uxKey: "ux.crossfate_s3_design_md.01.feature_iljin" },
     { key: "taekil", path: "/taekil", uxKey: "ux.crossfate_s3_design_md.01.feature_taekil" },
+    { key: "pair_match", path: "/match", uxKey: "ux.pair_match.01.home_entry" },
     { key: "zodiac_match", path: "/zodiac-match", uxKey: "ux.zodiac_match.01.home_entry" },
     { key: "korean_name", path: "/korean-name", uxKey: "ux.korean_name.01.home_entry" },
   ],
 };
 
 /** 기능 입구 Key 의 앞머리다. 목록 자체와 이름·설명 Key 는 입구로 세지 않는다. */
-export const FEATURE_ENTRY_KEY = /^ux\.(?:crossfate_s3_design_md\.01\.feature_(?!list$)(?!.*_(?:name|desc)$)|(?:birth_year|zodiac_match|name_match|korean_name)\.01\.home_entry$)/;
+export const FEATURE_ENTRY_KEY = /^ux\.(?:crossfate_s3_design_md\.01\.feature_(?!list$)(?!.*_(?:name|desc)$)|(?:birth_year|pair_match|zodiac_match|name_match|korean_name)\.01\.home_entry$)/;
 
 /** release 스모크가 보는 첫 화면 제목이다. */
 export const HOME_TITLE_KO = "생년월일로 보는 내 성격, 연애, 돈 이야기";

@@ -5,9 +5,11 @@ import { KR_LABEL } from "@/components/newyear/kr-ui";
 import { FIELD_COMPACT_CLASS, FIELD_ERROR_CLASS } from "@/components/ui/Field";
 import type { PairToolCopy } from "@/content/pair-match/types";
 import { fmt } from "@/i18n/format";
+import type { MatchPageLocale } from "@/i18n/match-page-locales";
 import { formatBirthDate, formatBirthTime } from "@/lib/inputFormat";
 import type { PairBirthDraft, PairCalendar, PairErrors } from "@/lib/pair-match/input";
 
+import { BornFields } from "./BornFields";
 import { pairKey } from "./keys";
 
 export type Seat = "me" | "other";
@@ -17,8 +19,10 @@ const CHOSEN = "border-(--kr-text) bg-(--kr-piece-2) font-bold! inset-ring-1 ins
 const UNCHOSEN = "border-transparent text-(--kr-text-muted)";
 
 export function PersonFields({
+  locale,
   seat,
   copy,
+  asksBorn,
   draft,
   errors,
   dateError,
@@ -31,8 +35,11 @@ export function PersonFields({
   onFocus,
   onEnter,
 }: {
+  locale: MatchPageLocale;
   seat: Seat;
   copy: PairToolCopy;
+  /** 이 사람에게 태어난 곳을 묻는지다. */
+  asksBorn: boolean;
   draft: PairBirthDraft;
   errors: PairErrors;
   /** 날짜 칸이 틀렸을 때의 글이다. */
@@ -146,6 +153,7 @@ export function PersonFields({
           ) : null}
         </div>
       ) : null}
+      {asksBorn && copy.born !== null ? <BornFields locale={locale} seat={seat} copy={copy.born} draft={draft} uxKey={key} onChange={onChange} /> : null}
     </div>
   );
 }

@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 // 두 생일 궁합 쪽이다. 생일이 요청, 저장소, 주소, 분석 이벤트에 실리지 않는지도 여기서 본다. 화면의 「이 브라우저 밖으로 나가지 않아요」 가 기대는 시험이다.
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { pairCopy } from "@/content/pair-match";
 import { I18nProvider } from "@/i18n/client";
-import { MATCH_PAGE_LOCALES } from "@/i18n/match-page-locales";
+import { MATCH_PAGE_LOCALES, type MatchPageLocale } from "@/i18n/match-page-locales";
 import { getMessages, pickClientMessages } from "@/i18n/messages";
 import { loadPairReader } from "@/lib/pair-match/load";
 import { pairMatchJsonLd, pairMatchMetadata } from "@/server/seo/match-head";
@@ -32,9 +35,9 @@ const COPY = pairCopy("ko").tool;
 const [MINE, OTHER] = ["19900207", "19911025"];
 const NOW = Date.UTC(2026, 11, 25, 3);
 
-const page = () => (
-  <I18nProvider locale="ko" messages={pickClientMessages(getMessages("ko").ui)}>
-    <PairPage locale="ko" minAge={14} />
+const page = (locale: MatchPageLocale = "ko", country = "US") => (
+  <I18nProvider locale={locale} messages={pickClientMessages(getMessages(locale).ui)}>
+    <PairPage locale={locale} minAge={locale === "ko" ? 14 : null} country={country} />
   </I18nProvider>
 );
 const find = (name: string) => document.querySelector<HTMLInputElement>(`[data-ux-key="ux.pair_match.01.${name}"]`);
@@ -245,6 +248,106 @@ describe("틀린 입력", () => {
     expect(byKey("submit").textContent).toBe(COPY.form.retry);
     await submit();
     await answered();
+  });
+});
+
+describe("태어난 곳", () => {
+  /** 정적 자산을 디스크에서 읽어 주고 나간 주소를 적는다. */
+  function geo(): string[] {
+    const asked: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      asked.push(url);
+      return new Response(await readFile(join(import.meta.dirname, "../../../public", url), "utf8"));
+    });
+    return asked;
+  }
+  const fill = async () => {
+    type("me_date", MINE);
+    type("other_date", OTHER);
+    await submit();
+    await answered();
+  };
+
+  it("영어는 접속한 나라 한 줄로 시작하고 그 나라에서 가장 큰 도시로 셈하며 나라만 묻는다", async () => {
+    const asked = geo();
+    render(page("en", "US"));
+    expect(byKey("born").textContent).toBe("Born in: United States");
+    expect(find("me_country")).toBeNull();
+    await fill();
+    expect(new Set(asked)).toEqual(new Set(["/geo/base/US.json"]));
+    expect(byKey("answer").textContent).not.toMatch(/[가-힣]/);
+  });
+
+  it("바꾸기를 누르면 사람마다 나라와 도시를 고르고 되돌리면 처음 나라로 돌아간다", async () => {
+    const asked = geo();
+    render(page("en", "US"));
+    if (find("edit") !== null) fireEvent.click(byKey("edit"));
+    const change = byKey("places");
+    fireEvent.click(change);
+    await waitFor(() => expect(byKey("other_city").value).toBe("New York City"));
+    fireEvent.change(byKey("other_country"), { target: { value: "KR" } });
+    await waitFor(() => expect(byKey("other_city").value).toBe("Seoul"));
+    expect(byKey("me_city").value).toBe("New York City");
+    const labels = [...document.querySelectorAll<HTMLInputElement>("main :is(input, select)")].map(({ labels }) => labels?.length);
+    expect(new Set(labels)).toEqual(new Set([1]));
+    const ids = [...document.querySelectorAll("[id]")].map(({ id }) => id);
+    expect(new Set(ids).size).toBe(ids.length);
+    await fill();
+    expect(asked).toContain("/geo/base/KR.json");
+    fireEvent.click(byKey("edit"));
+    fireEvent.click(byKey("places"));
+    expect(find("other_country")).toBeNull();
+    fireEvent.click(byKey("places"));
+    await waitFor(() => expect(byKey("other_city").value).toBe("New York City"));
+    fireEvent.click(byKey("places"));
+  });
+
+  it("도시 목록을 못 받으면 까닭을 알리고 넣은 생일을 지킨다", async () => {
+    vi.stubGlobal("fetch", async () => new Response("", { status: 503 }));
+    render(page("en", "GB"));
+    if (find("edit") !== null) fireEvent.click(byKey("edit"));
+    type("me_date", MINE);
+    type("other_date", OTHER);
+    // 앞 시험이 남긴 나라가 아니라 이 화면의 나라로 셈한다.
+    await submit();
+    expect(document.querySelector('main [role="status"]')?.textContent).toBe(pairCopy("en").tool.form.errors.load);
+    expect(byKey("me_date").value.replaceAll(".", "")).toBe(MINE);
+  });
+
+  it("일본어는 시각을 넣은 사람에게만 묻고 도쿄에서 시작한다", async () => {
+    const asked = geo();
+    render(page("ja", "US"));
+    await fill();
+    expect(asked).toEqual([]);
+    fireEvent.click(byKey("edit"));
+    fireEvent.click(byKey("times"));
+    expect(find("me_country")).toBeNull();
+    type("me_time", "0930");
+    expect(byKey("me_country").value).toBe("JP");
+    expect(find("other_country")).toBeNull();
+    await waitFor(() => expect(byKey("me_city").value).toBe("\u6771\u4eac\u90fd"));
+  });
+
+  it("언어를 바꾸면 앞 언어에서 넣은 값을 잇지 않는다", async () => {
+    geo();
+    render(page("ja"));
+    if (find("edit") !== null) fireEvent.click(byKey("edit"));
+    type("me_date", MINE);
+    cleanup();
+    render(page("en"));
+    expect(byKey("me_date").value).toBe("");
+  });
+});
+
+describe("영어와 일본어 화면", () => {
+  it.each(["en", "ja"] as const)("%s 본문에 한글이 없고 보기 두 쌍의 점수가 한국어와 같다", (locale) => {
+    const doc = new DOMParser().parseFromString(renderToStaticMarkup(page(locale)), "text/html");
+    const main = doc.querySelector("main");
+    for (const code of main?.querySelectorAll("script, style") ?? []) code.remove();
+    expect(main?.textContent).not.toMatch(/[가-힣]/);
+    const score = (name: string) => doc.querySelector(`[data-ux-key="ux.pair_match.01.${name}"]`)?.textContent ?? "";
+    expect(score("example_1")).toContain("50");
+    expect(score("example_2")).toContain("78");
   });
 });
 

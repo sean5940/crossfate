@@ -7,6 +7,7 @@ import { PairPage } from "@/components/pair-match/PairPage";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { isMatchPageLocale, type MatchPageLocale } from "@/i18n/match-page-locales";
 import { pageContext } from "@/i18n/server";
+import { visitorCountry } from "@/lib/geo/visitor";
 import { minAgeFor } from "@/server/age-gate/age-gate-config";
 import { getAgeGateConfig } from "@/server/age-gate/age-gate-source";
 import { pairMatchJsonLd, pairMatchMetadata } from "@/server/seo/match-head";
@@ -33,7 +34,7 @@ export default async function Page({ params }: Params): Promise<JSX.Element> {
       {pairMatchJsonLd(locale).map((json) => (
         <JsonLdScript key={json} json={json} />
       ))}
-      <PairPage locale={locale} minAge={minAgeFor(locale, getAgeGateConfig())} />
+      <PairPage locale={locale} minAge={minAgeFor(locale, getAgeGateConfig())} country={await visitorCountry(locale)} />
     </>
   );
 }

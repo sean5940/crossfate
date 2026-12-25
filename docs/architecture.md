@@ -212,6 +212,7 @@ crossfate/
 | `/result/{id}` | 개인 결과 + 인생 흐름 상세(유료) | noindex |
 | `/invite/{id}` | 궁합 초대. 보낼 사람은 링크를 복사하고 받은 사람은 자기 생일을 넣는다 | noindex |
 | `/match/{id}` | 궁합(점수부터 유료) | noindex |
+| `/match` | 두 생일로 바로 보는 무료 사주 궁합. 셈은 브라우저가 하고 생일을 저장하거나 보내지 않는다. 한국어·영어·일본어에 있다(`apps/web/i18n/match-page-locales.ts`) | 색인 |
 | `/system/{체계}` | 체계 해설 넷 | 색인 |
 | `/compare/{a}-vs-{b}` | 체계 비교 여섯 쌍 | 색인 |
 | `/type/{유형}` | 유형 서른두 개 | 색인 |

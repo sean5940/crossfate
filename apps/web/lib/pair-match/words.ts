@@ -17,6 +17,9 @@ export function joinNames(copy: Pick<PairToolCopy, "listAnd" | "listMore">, name
   return rest.reduce((list, last, index) => fmt(index === rest.length - 1 ? copy.listAnd : copy.listMore, { list, last }), first);
 }
 
+/** 문장들을 한 문단으로 잇는다. 일본어는 마침표 뒤를 띄우지 않는다. */
+export const paragraph = (lines: readonly string[]): string => lines.join(" ").replaceAll("\u3002 ", "\u3002");
+
 export function dayName(copy: PairToolCopy, { day }: PairPerson): string {
   return fmt(copy.dayName, { stem: copy.stems[day.stem], branch: copy.branches[day.branch] });
 }

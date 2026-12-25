@@ -6,9 +6,8 @@ import type { DateToolScreenCopy } from "@/content/date-tools";
 import { stemIdOf, type Stem } from "@/content/date-tools/codes";
 import type { ManseDayCopy } from "@/content/date-tools/manse/day";
 import { fmt } from "@/i18n/format";
-import { publicPath } from "@/i18n/public-path";
 import { dayCardFile, dayCardImage, sharedDayHref } from "@/lib/date-tools/shared-day";
-import { withStartIntent } from "@/lib/start-intent";
+import { birthMatchHref } from "@/lib/pair-match/href";
 
 import { ShareMessage } from "./ShareMessage";
 
@@ -41,7 +40,7 @@ export function DayCardShare({
           </a>
         }
       />
-      <Button variant="link" href={withStartIntent(publicPath(locale, "/birth"), "match")} uxKey={uxKey("day_match")}>
+      <Button variant="link" href={birthMatchHref(locale)} uxKey={uxKey("day_match")}>
         {match}
       </Button>
       <p className={`${KR_CAPTION} text-(--kr-text-muted)`}>{matchNote}</p>
