@@ -8,11 +8,14 @@ import { isBellLocale } from "./bell-locales";
 import { BIRTH_YEAR_SECTIONS, isBirthYearLocale, yearInfoLocales } from "./birth-year-locales";
 import { isFortuneCalendarLocale } from "./fortune-calendar-locales";
 import { isKoreanNameIndexedLocale, isKoreanNameLocale } from "./korean-name-locales";
+import { isMethodLocale } from "./method-locales";
+import { isLunarLocale } from "./lunar-locales";
 import { isNewyearCardLocale } from "./newyear-card-locales";
 import { isNewyearLocale } from "./newyear-locales";
 import { isSantongLocale } from "./santong-locales";
 import { isSinsalLocale } from "./sinsal-locales";
 import { isZodiacMatchLocale, ZODIAC_MATCH_LOCALES } from "./zodiac-match-locales";
+import { isZodiacLocale } from "./zodiac-locales";
 
 /** 아래 주소까지 모두 한국어에만 있는 첫 마디다. `omikuji` 는 `/santong` 으로 넘어가는 옛 한국어 주소라 다른 언어 주소가 없다. */
 const KOREAN_ONLY_SECTIONS: ReadonlySet<string> = new Set(["omikuji"]);
@@ -36,7 +39,7 @@ const KOREAN_ENGLISH_SECTIONS: ReadonlySet<string> = new Set(["legal"]);
 
 /**
  * 언어 접두어를 뗀 경로와 방문자가 고른 언어를 받는다. 참이면 그 언어 화면이 없어 영어 화면을 보인다.
- * 해설 글(`GUIDE_LANGS`), 신년 운세(`NEWYEAR_LOCALES`), 새해 연하장(`NEWYEAR_CARD_LOCALES`), 산통 뽑기(`SANTONG_LOCALES`), 제야의 종(`BELL_LOCALES`), 한국 이름(`KOREAN_NAME_LOCALES`), 유형 목록(`TYPE_PAGE_LOCALES`)은
+ * 해설 글(`GUIDE_LANGS`), 신년 운세(`NEWYEAR_LOCALES`), 새해 연하장(`NEWYEAR_CARD_LOCALES`), 산통 뽑기(`SANTONG_LOCALES`), 제야의 종(`BELL_LOCALES`), 한국 이름(`KOREAN_NAME_LOCALES`), 사주 계산 방법(`METHOD_LOCALES`), 음력 변환(`LUNAR_LOCALES`), 띠 순서(`ZODIAC_LOCALES`), 유형 목록(`TYPE_PAGE_LOCALES`)은
  * 번역을 마친 언어마다 자기 화면이 있다. 유형 소개(`/type/<이름>`)는 모든 언어에 있다.
  */
 export function koreanEnglishPage(pathname: string, locale: string): boolean {
@@ -47,8 +50,11 @@ export function koreanEnglishPage(pathname: string, locale: string): boolean {
   if (segments.length === 1 && segments[0] === "type") return !isTypePageLocale(locale);
   if (segments[0] === "santong") return !isSantongLocale(locale);
   if (segments[0] === "bell") return !isBellLocale(locale);
+  if (segments[0] === "lunar") return !isLunarLocale(locale);
+  if (segments[0] === "zodiac") return !isZodiacLocale(locale);
   if (segments[0] === "korean-name") return segments[1] === "how" ? !isKoreanNameIndexedLocale(locale) : !isKoreanNameLocale(locale);
   if (segments[0] === "zodiac-match") return !koreanOnlyPage(pathname, locale) && !isZodiacMatchLocale(locale);
+  if (segments[0] === "method") return !isMethodLocale(locale);
   if (segments[0] === "year") return !koreanOnlyPage(pathname, locale) && !yearInfoLocales(Number(segments[1])).some((has) => has === locale);
   return KOREAN_ENGLISH_SECTIONS.has(segments[0] ?? "") || segments.at(-1) === "checkout";
 }

@@ -1,6 +1,7 @@
 // 해설 글 화면. 서버 컴포넌트이고 날짜·난수를 쓰지 않아 하이드레이션이 어긋나지 않는다.
 import { GuideCompareBlock } from "@/components/guides/GuideCompareBlock";
 import { RelatedReadingBlock } from "@/components/guides/RelatedReadingBlock";
+import { MethodLink } from "@/components/method/MethodLink";
 import { KR_BODY, KR_BRAND, KR_HEADLINE, KR_READING } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { Patch, patchClass } from "@/components/ui/Patch";
@@ -82,6 +83,12 @@ export function GuideArticleView(props: {
             return <GuideCompareBlock key={i} copy={copy} rows={block.rows} />;
           })}
         </div>
+        {/* 시각을 어림해 보려는 사람이 읽는 글이라 열두 시 표로 잇는다. */}
+        {article.slug === "birth-time-unknown" && (
+          <p className="mt-4">
+            <MethodLink locale={article.lang} hours uxKey="ux.method.01.from_guide" />
+          </p>
+        )}
       </Patch>
       <GuideEndBlocks lang={article.lang} copy={copy} related={related} />
     </article>

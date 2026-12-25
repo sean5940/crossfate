@@ -33,7 +33,7 @@ export type ZiHourRule = "day_changes_at_23" | "day_changes_at_00";
  */
 export const ZI_HOUR_RULE: ZiHourRule = "day_changes_at_00";
 
-/** 연주·월주가 절입 시각을 표에서 읽었는지(`kasi`) 지금 계산했는지(`computed`). */
+/** 연주·월주를 표의 절입 시각과 분까지 견줬는지(`kasi`) 날짜 단위로 갈랐는지(`computed`). */
 export interface PillarBasis {
   year: SolarTermBasis;
   month: SolarTermBasis;
@@ -82,10 +82,11 @@ export function sajuBirthPillarsWith(input: BirthInput, corrections: Corrections
 
   // 입춘 전이면 앞 해의 절을 보므로 그 해와 앞 해가 모두 표에 있어야 한다.
   if (!input.time || !hasTableYear(civil.year) || !hasTableYear(civil.year - 1)) {
-    // 출생 시각이 없거나 표에 그 해가 없으면 날짜 단위로 센다.
+    // 출생 시각이 없거나 표에 그 해가 없으면 날짜 단위로 센다. 절입일은 표에 있으면 표의 날짜다.
+    const useTable = corrections.has("term_table");
     return {
-      year: yearPillar(civil.year, civil.month, civil.day, offset),
-      month: monthPillar(civil.year, civil.month, civil.day, offset),
+      year: yearPillar(civil.year, civil.month, civil.day, offset, useTable),
+      month: monthPillar(civil.year, civil.month, civil.day, offset, useTable),
       day,
       hour,
       basis: { year: "computed", month: "computed" },

@@ -5,6 +5,7 @@
 
 import type { D1Database } from "@/lib/db/d1";
 
+import { deleteWeeklyViewsStatement } from "../metrics/weekly-view-statements";
 import type { KeptPanelInput } from "./group-store";
 
 type Statement = ReturnType<D1Database["prepare"]>;
@@ -40,6 +41,16 @@ function keptStatements(db: D1Database, inputs: readonly KeptPanelInput[]): Stat
   ]);
 }
 
+/** `dropGroupIfEmpty` 가 지울 그룹의 열람 줄이다. 멤버 행을 지운 뒤에 친다. */
+function dropViewsIfEmpty(db: D1Database, groupId: string): Statement {
+  return deleteWeeklyViewsStatement(
+    db,
+    "group",
+    "select ? where not exists (select 1 from work_group_members where group_id = ?)",
+    [groupId, groupId],
+  );
+}
+
 function dropGroupIfEmpty(db: D1Database, groupId: string): Statement {
   return db
     .prepare(`delete from work_groups where id = ? and not exists (select 1 from work_group_members where group_id = ?)`)
@@ -71,6 +82,7 @@ export async function leaveInBatch(
       )
       .bind(resultId, groupId),
     db.prepare(`delete from work_group_members where group_id = ? and result_id = ?`).bind(groupId, resultId),
+    dropViewsIfEmpty(db, groupId),
     dropGroupIfEmpty(db, groupId),
   ]);
   return { removed: true, groupDeleted: (results[results.length - 1]?.meta.changes ?? 0) > 0 };
@@ -80,6 +92,7 @@ export async function deleteGroupInBatch(db: D1Database, groupId: string, kept: 
   await db.batch([
     ...keptStatements(db, kept),
     db.prepare(`delete from work_group_members where group_id = ?`).bind(groupId),
+    deleteWeeklyViewsStatement(db, "group", "?", [groupId]),
     db.prepare(`delete from work_groups where id = ?`).bind(groupId),
   ]);
 }
@@ -105,6 +118,7 @@ export async function removeResultInBatch(
     db.prepare(`delete from group_deep_kept_panels where viewer_result_id = ?`).bind(resultId),
     db.prepare(`delete from group_deep_kept_peers where peer_result_id = ?`).bind(resultId),
     db.prepare(`delete from work_group_members where result_id = ?`).bind(resultId),
+    ...groupIds.map((groupId) => dropViewsIfEmpty(db, groupId)),
   ];
   const results = await db.batch([...fixed, ...groupIds.map((groupId) => dropGroupIfEmpty(db, groupId))]);
   const dropped = results.slice(fixed.length);
@@ -120,6 +134,12 @@ export async function removeResultInBatch(
  * 멤버 행을 지우기 전에 "남는 멤버가 없는 그룹"을 먼저 지운다.
  */
 export function purgeExpiredGroupStatements(db: D1Database, expiredSql: string, bind: readonly unknown[]): Statement[] {
+  const emptied = `select work_groups.id from work_groups
+         where id in (select group_id from work_group_members where result_id in (${expiredSql}))
+           and not exists (
+             select 1 from work_group_members kept
+             where kept.group_id = work_groups.id and kept.result_id not in (${expiredSql})
+           )`;
   return [
     db
       .prepare(
@@ -129,16 +149,8 @@ export function purgeExpiredGroupStatements(db: D1Database, expiredSql: string, 
       .bind(...bind),
     db.prepare(`delete from group_deep_kept_panels where viewer_result_id in (${expiredSql})`).bind(...bind),
     db.prepare(`delete from group_deep_kept_peers where peer_result_id in (${expiredSql})`).bind(...bind),
-    db
-      .prepare(
-        `delete from work_groups
-         where id in (select group_id from work_group_members where result_id in (${expiredSql}))
-           and not exists (
-             select 1 from work_group_members kept
-             where kept.group_id = work_groups.id and kept.result_id not in (${expiredSql})
-           )`,
-      )
-      .bind(...bind, ...bind),
+    deleteWeeklyViewsStatement(db, "group", emptied, [...bind, ...bind]),
+    db.prepare(`delete from work_groups where id in (${emptied})`).bind(...bind, ...bind),
     db.prepare(`delete from work_group_members where result_id in (${expiredSql})`).bind(...bind),
   ];
 }

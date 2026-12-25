@@ -12,6 +12,9 @@
  * 절기가 든 날짜는 태어난 곳의 표준시로 가른다. 같은 순간이라도 서울에서는
  * 5일이고 뉴욕에서는 4일일 수 있다. `offset` 은 UTC 기준 분이다. 받지 않으면
  * 한국 표준시로 가른다.
+ *
+ * 날짜로 가를 때도 표(KASI 24절기)에 있는 해는 표의 순간을 그 시차의 날짜로 내린다.
+ * 직접 계산한 순간은 표와 많게는 21분 달라 자정 언저리에 든 절기는 날짜가 하루 어긋났다.
  */
 
 import { julianDayNumber } from "./julian";
@@ -61,6 +64,17 @@ function termMoment(year: number, termIndex: number): number {
 }
 
 /**
+ * 날짜로 가를 때 쓰는 절입일. 표에 있으면 표의 순간을 그 시차의 날짜로 내리고 없으면 `termJdn` 이다.
+ *
+ * `useTable` 을 끄면 늘 `termJdn` 이다. 고치기 전 계산과 견줄 때만 끈다(`term_table` 갈래).
+ */
+function entryJdn(year: number, termIndex: number, offset: number, useTable: boolean): number {
+  const fromTable = useTable ? TABLE_MS.get(`${year}:${JIE_TERM_ORDER[termIndex]!}`) : undefined;
+  if (fromTable === undefined) return termJdn(year, termIndex, offset);
+  return Math.floor((fromTable + offset * MINUTE_MS) / DAY_MS) + UNIX_EPOCH_JDN;
+}
+
+/**
  * 그 날짜가 몇 번째 절기 구간에 드는지 구한다.
  *
  * 반환값 0 이 인월이고 11 이 축월이다.
@@ -70,14 +84,15 @@ export function solarTermIndexAt(
   month: number,
   day: number,
   offset = DEFAULT_TZ_OFFSET,
+  useTable = true,
 ): number {
   const jdn = julianDayNumber(year, month, day);
 
   // 입춘 전이면 지난해 절기 구간에 든다.
-  const base = jdn < termJdn(year, 0, offset) ? year - 1 : year;
+  const base = jdn < entryJdn(year, 0, offset, useTable) ? year - 1 : year;
 
   for (let i = 11; i >= 0; i -= 1) {
-    if (jdn >= termJdn(base, i, offset)) return i;
+    if (jdn >= entryJdn(base, i, offset, useTable)) return i;
   }
 
   // 여기까지 오면 지난해 소한 구간이다.
@@ -90,8 +105,9 @@ export function sajuYearAt(
   month: number,
   day: number,
   offset = DEFAULT_TZ_OFFSET,
+  useTable = true,
 ): number {
-  return julianDayNumber(year, month, day) >= termJdn(year, 0, offset) ? year : year - 1;
+  return julianDayNumber(year, month, day) >= entryJdn(year, 0, offset, useTable) ? year : year - 1;
 }
 
 /**
@@ -105,18 +121,19 @@ export function daysToTerm(
   day: number,
   direction: 1 | -1,
   offset = DEFAULT_TZ_OFFSET,
+  useTable = true,
 ): number {
   const jdn = julianDayNumber(year, month, day);
-  const idx = solarTermIndexAt(year, month, day, offset);
-  const base = jdn < termJdn(year, 0, offset) ? year - 1 : year;
+  const idx = solarTermIndexAt(year, month, day, offset, useTable);
+  const base = jdn < entryJdn(year, 0, offset, useTable) ? year - 1 : year;
 
   if (direction === 1) {
     // 다음 절기는 해를 넘길 수 있다.
-    const next = idx === 11 ? termJdn(base + 1, 0, offset) : termJdn(base, idx + 1, offset);
+    const next = idx === 11 ? entryJdn(base + 1, 0, offset, useTable) : entryJdn(base, idx + 1, offset, useTable);
     return next - jdn;
   }
 
-  return jdn - termJdn(base, idx, offset);
+  return jdn - entryJdn(base, idx, offset, useTable);
 }
 
 /** 절입 시각의 출처. 표에서 읽었으면 `kasi`, 지금 계산했으면 `computed` 다. */
@@ -129,6 +146,9 @@ export const JIE_TERM_ORDER: readonly JieTermId[] = [
 ];
 
 const MINUTE_MS = 60_000;
+const DAY_MS = 86_400_000;
+/** 1970-01-01 의 율리우스일 번호. */
+const UNIX_EPOCH_JDN = 2_440_588;
 const KST_OFFSET_MINUTES = 540;
 
 /** 표 시각(`YYYY-MM-DDTHH:mm`, 한국 표준시)을 순간(UTC 밀리초)으로 바꾼다. */
@@ -148,7 +168,7 @@ const TABLE_YEARS = new Set<number>(
     .filter((year) => JIE_TERM_ORDER.every((term) => TABLE_MS.has(`${year}:${term}`))),
 );
 
-/** 그 해 열두 절의 시각이 모두 표에 있는가. 없으면 기둥은 지금 계산(날짜 단위)으로 센다. */
+/** 그 해 열두 절의 시각이 모두 표에 있는가. 없으면 기둥은 날짜 단위로 센다. */
 export function hasTableYear(year: number): boolean {
   return TABLE_YEARS.has(year);
 }

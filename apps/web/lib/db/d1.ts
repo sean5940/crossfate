@@ -17,6 +17,7 @@ import type { ProductId } from "@crossfate/narrate";
 
 // worker.ts 의 예약 작업도 이 파일을 쓰므로 `@/` 별칭 없이 상대 경로로 가져온다.
 import { purgeExpiredGroupStatements } from "../../server/groups/d1-group-statements";
+import { deleteWeeklyViewsStatement } from "../../server/metrics/weekly-view-statements";
 import type { SmokeMarker } from "../../server/smoke-marker/marker";
 import { smokeMarkerInsertStatement } from "../../server/smoke-marker/smoke-marker-store";
 
@@ -129,14 +130,17 @@ export function d1Store(db: D1Database): Store {
     async deleteReading(id: string) {
       // 결과를 지우면 그것을 쓴 궁합도 함께 지운다. 한쪽이 없으면 열리지 않는다.
       // 외래키 cascade 에 기대지 않고 한 묶음으로 직접 지운다. 그 결과의 반응도 같은 묶음이다.
+      // 결과와 궁합의 주간 열람 줄도 함께 지운다. 궁합 행이 있어야 줄을 고를 수 있어 먼저 친다.
       const res = await db.batch([
+        deleteWeeklyViewsStatement(db, "match", "select id from matches where reading_a = ? or reading_b = ?", [id, id]),
+        deleteWeeklyViewsStatement(db, "result", "?", [id]),
         db.prepare("delete from result_reactions where result_id = ?").bind(id),
         db
           .prepare("delete from matches where reading_a = ? or reading_b = ?")
           .bind(id, id),
         db.prepare("delete from readings where id = ?").bind(id),
       ]);
-      return (res[2]?.meta.changes ?? 0) > 0;
+      return (res.at(-1)?.meta.changes ?? 0) > 0;
     },
 
     async saveMatch(a: string, b: string) {
@@ -274,8 +278,15 @@ export function d1Store(db: D1Database): Store {
       // 결과를 지울 때 지우는 그룹 흔적(멤버 자리·남은 그룹 상세·빈 그룹)도 같은 batch 에서 지운다.
       // 결과 행이 남아 있어야 어느 결과가 지울 대상인지 고를 수 있어서 결과 행보다 먼저 친다.
       const groups = purgeExpiredGroupStatements(db, expired, [readingsBefore]);
-      // 반응은 결과 행보다 먼저 지운다. 결과를 지운 뒤에는 만료 여부를 가릴 수 없다.
+      // 반응과 주간 열람 줄은 결과 행보다 먼저 지운다. 결과를 지운 뒤에는 만료 여부를 가릴 수 없다.
       const res = await db.batch([
+        deleteWeeklyViewsStatement(
+          db,
+          "match",
+          `select id from matches where reading_a in (${expired}) or reading_b in (${expired})`,
+          [readingsBefore, readingsBefore],
+        ),
+        deleteWeeklyViewsStatement(db, "result", expired, [readingsBefore]),
         db
           .prepare(`delete from result_reactions where result_id in (${expired})`)
           .bind(readingsBefore),
@@ -288,10 +299,10 @@ export function d1Store(db: D1Database): Store {
         db.prepare("delete from readings where created_at < ?").bind(readingsBefore),
         db.prepare("delete from purchases where paid_at < ?").bind(purchasesBefore),
       ]);
-      // res 앞에는 반응 지우기·궁합 지우기 두 문장과 그룹 문장들이 있다.
+      // 결과 지우기와 구매 지우기가 끝의 두 문장이다.
       return {
-        readings: res[2 + groups.length]?.meta.changes ?? 0,
-        purchases: res[3 + groups.length]?.meta.changes ?? 0,
+        readings: res.at(-2)?.meta.changes ?? 0,
+        purchases: res.at(-1)?.meta.changes ?? 0,
       };
     },
   };

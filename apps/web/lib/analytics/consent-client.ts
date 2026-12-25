@@ -1,5 +1,6 @@
 /**
- * 브라우저 쪽 분석 동의 저장·철회. 쿠키에만 저장하고 웹 저장소는 쓰지 않는다.
+ * 브라우저 쪽 분석 동의 저장·철회. 동의는 쿠키에만 저장하고 웹 저장소에는 쓰지 않는다.
+ * 거부를 고르면 분석이 웹 저장소에 남긴 값을 지운다.
  */
 import {
   ANALYTICS_CONSENT_EVENT,
@@ -9,6 +10,7 @@ import {
   type AnalyticsConsent,
 } from "./consent";
 import { currentMeasurementId, setActiveMeasurementId } from "./measurement-id";
+import { ANALYTICS_STORAGE_KEYS } from "./storage-keys";
 
 /** 쿠키 설정 단추가 배너를 다시 열 때 내는 알림 이름. detail 에 `{ returnFocusTo }` 를 싣는다. */
 export const ANALYTICS_CONSENT_OPEN_EVENT = "analytics-consent-open";
@@ -33,6 +35,8 @@ export function setConsent(value: "granted" | "denied"): { persisted: boolean } 
   if (value === "denied" && previous === "granted") {
     withdrawAnalytics(currentMeasurementId());
   }
+  // 동의 쿠키는 180일 뒤 사라지지만 저장소 값은 남는다. 그래서 앞 선택을 보지 않고 거부면 늘 지운다.
+  if (value === "denied") clearAnalyticsStorage();
   let persisted = false;
   try {
     document.cookie = consentCookieString(value, window.location.protocol === "https:");
@@ -54,6 +58,21 @@ export function disableGaCollection(measurementId: string | null): void {
 export function withdrawAnalytics(measurementId: string | null): void {
   disableGaCollection(measurementId);
   clearGaCookies();
+}
+
+/** 분석을 허용한 뒤에만 쓰는 저장소 값을 지운다. 다른 기능이 쓰는 값은 그대로 둔다. */
+function clearAnalyticsStorage(): void {
+  const removals = [
+    () => window.localStorage.removeItem(ANALYTICS_STORAGE_KEYS.typeSeen),
+    () => window.sessionStorage.removeItem(ANALYTICS_STORAGE_KEYS.entryView),
+  ];
+  for (const remove of removals) {
+    try {
+      remove();
+    } catch {
+      // 저장소 접근이 막힌 브라우저에는 쓴 값도 없다.
+    }
+  }
 }
 
 /** 호스트 이름의 상위 도메인 후보. 라벨이 둘 이상인 접미만 낸다(IP 주소·localhost·최상위 한 라벨은 빈 배열). */

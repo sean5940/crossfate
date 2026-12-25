@@ -1,0 +1,177 @@
+{
+  "seo": {
+    "title": "Korean Zodiac Animals in Order, with a Birth Year Finder",
+    "description": "Rat, Ox, Tiger, Rabbit, Dragon, Snake, Horse, Goat, Monkey, Rooster, Dog, Pig. Pick your birth year to see your Korean zodiac animal and the date of Seollal that year. Free."
+  },
+  "share": { "title": "Korean zodiac\nanimals in order", "line": "Find yours by birth year" },
+  "entry": "See the Korean zodiac animals in order",
+  "signs": [
+    { "name": "Rat", "sound": "ja", "native": "쥐", "say": "jwi" },
+    { "name": "Ox", "sound": "chuk", "native": "소", "say": "so" },
+    { "name": "Tiger", "sound": "in", "native": "호랑이", "say": "horangi" },
+    { "name": "Rabbit", "sound": "myo", "native": "토끼", "say": "tokki" },
+    { "name": "Dragon", "sound": "jin", "native": "용", "say": "yong" },
+    { "name": "Snake", "sound": "sa", "native": "뱀", "say": "baem" },
+    { "name": "Horse", "sound": "o", "native": "말", "say": "mal" },
+    { "name": "Goat", "sound": "mi", "native": "양", "say": "yang" },
+    { "name": "Monkey", "sound": "sin", "native": "원숭이", "say": "wonsungi" },
+    { "name": "Rooster", "sound": "yu", "native": "닭", "say": "dak" },
+    { "name": "Dog", "sound": "sul", "native": "개", "say": "gae" },
+    { "name": "Pig", "sound": "hae", "native": "돼지", "say": "dwaeji" }
+  ],
+  "stems": [
+    { "sound": "gap" },
+    { "sound": "eul" },
+    { "sound": "byeong" },
+    { "sound": "jeong" },
+    { "sound": "mu" },
+    { "sound": "gi" },
+    { "sound": "gyeong" },
+    { "sound": "sin" },
+    { "sound": "im" },
+    { "sound": "gye" }
+  ],
+  "colors": ["Blue", "Red", "Yellow", "White", "Black"],
+  "colored": "{color} {animal}",
+  "order": {
+    "title": "Korean zodiac animals in order",
+    "note": "Koreans call your animal your tti (띠). Read left to right."
+  },
+  "finder": {
+    "title": "Find your animal by birth year",
+    "label": "Birth year",
+    "choose": "Choose a year",
+    "year": "{year}",
+    "answer": "Born in {year}: {after}",
+    "before": "The sign changed on Seollal, {newYear}. If you were born before that day, your animal is the {before}.",
+    "ganji": "Name of the year",
+    "ganjiValue": "{ganji}",
+    "color": "With its color",
+    "newYear": "Seollal that year",
+    "ipchun": "Start of spring",
+    "saju": {
+      "newYearFirst": "A saju birth chart switches later, at the start of spring. If you were born between the two dates, your chart still says {before}.",
+      "ipchunFirst": "A saju birth chart switches earlier, at the start of spring. If you were born between the two dates, your chart already says {after}.",
+      "sameDay": "The start of spring fell on the same day that year. A saju birth chart says {after} only after that hour."
+    },
+    "more": "More about {year}",
+    "privacy": "Your year stays on this screen. We don’t send it or save it.",
+    "noScript": "This picker needs JavaScript. You can find your birth year in the 60-year chart instead."
+  },
+  "chant": {
+    "title": "How Koreans memorize the order",
+    "text": "Each animal has a one-syllable name used for counting. Say them in three groups of four, and you have the whole list."
+  },
+  "wheel": {
+    "title": "Twelve animals on a Korean compass",
+    "text": "A yundo is the compass used in the Joseon period. The Rat sits at the top, due north, and the others follow clockwise, 30 degrees apart. The same twelve signs also named the hours and the months.",
+    "legend": "Show on the compass",
+    "views": {
+      "hours": { "label": "Hours", "note": "Each animal keeps two hours. The Rat has 11 pm to 1 am, so midnight falls right in the middle of its shift." },
+      "months": { "label": "Months", "note": "The Tiger opens the lunar year even though it is third in line. The Rat’s month is the 11th." },
+      "compass": { "label": "Directions", "note": "Rat is north, Rabbit east, Horse south and Rooster west. The Korean word for a meridian, jaoseon, joins ja (Rat) and o (Horse)." }
+    },
+    "north": "N",
+    "east": "E",
+    "south": "S",
+    "west": "W",
+    "month": "{month}",
+    "degrees": "{degrees}°",
+    "alt": "A round board with the twelve animals placed clockwise from the Rat at the top"
+  },
+  "table": {
+    "title": "Korean zodiac chart",
+    "columns": { "sign": "Animal", "letter": "Sign", "hours": "Hours", "month": "Lunar month", "compass": "Faces", "years": "Years" },
+    "note": "Directions are degrees clockwise from north.",
+    "compass": ["N", "NE", "NE", "E", "SE", "SE", "S", "SW", "SW", "W", "NW", "NW"]
+  },
+  "sixty": {
+    "title": "The 60-year chart",
+    "text": [
+      "Every year has a two-syllable name. The first syllable comes from a set of ten and gives the color. The second comes from the twelve animals. Pair them one by one and the names repeat after 60 years, which is why Koreans hold a big party, hwangap, for a 60th birthday.",
+      "Each row shares a color. Read the first column from top to bottom, then move right."
+    ],
+    "caption": "The sixty year names from {from} to {to}",
+    "stemColumn": "Color",
+    "thisYear": "Now",
+    "nextYear": "Next"
+  },
+  "colorYears": {
+    "title": "Blue Dragon, Red Horse: where the colors come from",
+    "text": "The color belongs to the first syllable of the year’s name: gap and eul are blue, byeong and jeong red, mu and gi yellow, gyeong and sin white, im and gye black. Each color lasts two years in a row.",
+    "columns": { "year": "Year", "ganji": "Name", "name": "Animal" },
+    "questions": [
+      {
+        "title": "When was the Year of the Golden Pig?",
+        "text": "2019. It was a Yellow Pig year, and people in Korea said golden instead of yellow. The same nickname was everywhere in 2007 too, though by color that year was a Red Pig."
+      }
+    ]
+  },
+  "word": {
+    "title": "Tti, sibiji and ganji",
+    "text": "Tti is the animal you were born under. Sibiji is the set of twelve signs. Ganji is the full two-syllable name of a year, such as Byeongo for 2026. To ask someone’s sign in Korean, say “Musun tti-yeyo?” (무슨 띠예요?)."
+  },
+  "tale": {
+    "title": "Why does the Rat come first?",
+    "text": [
+      "In a Korean folktale, the ruler of heaven invited the animals to come and bow on New Year’s morning and promised prizes to the first twelve. The Ox knew it was slow, so it set out the night before. The Rat hid on its back, jumped off at the gate and walked in first. The Ox came second.",
+      "Another story counts toes. A rat has four on each front foot and five on each back foot. One animal with both an even and an odd number was given the first place."
+    ],
+    "alt": "A rat riding on the back of an ox"
+  },
+  "stone": {
+    "title": "Twelve guardians carved in stone",
+    "text": "In Gyeongju, the old capital of Silla, you can meet the twelve as guardians with animal heads and human bodies. Each one guards a direction.",
+    "places": [
+      { "name": "Pagoda at the Wonwonsa temple site", "text": "Built in the mid-700s, and counted as the first place in Korea where the twelve were carved." },
+      { "name": "Tomb of General Kim Yu-sin", "text": "The guardians carry weapons but wear everyday robes. All twelve look to the right." },
+      { "name": "Tombs of King Gyeongdeok and King Heungdeok, and Gwaereung", "text": "The guardians stand around the base of the mound in full armor." }
+    ]
+  },
+  "abroad": {
+    "title": "How the Korean zodiac differs from its neighbors",
+    "text": "The order is the same. A few of the animals are not.",
+    "columns": ["Place", "Korea", "Vietnam", "Japan"],
+    "rows": [
+      { "branch": 1, "cells": ["Ox", "Water buffalo", "Ox"] },
+      { "branch": 3, "cells": ["Rabbit", "Cat", "Rabbit"] },
+      { "branch": 11, "cells": ["Pig", "Pig", "Wild boar"] }
+    ],
+    "points": [
+      { "title": "Goat or sheep?", "text": "Korean uses one word, yang, for the eighth animal, and it means sheep. English writers use Goat, Sheep and Ram for the same sign." },
+      { "title": "January and February birthdays", "text": "In Korea the animal changes on Seollal, the lunar new year, not on January 1. The finder above shows the exact date for your year." },
+      { "title": "Why does Vietnam have a cat?", "text": "Nobody knows for certain. One idea is that the old name of the sign sounds like the Vietnamese word for cat. Another is that cats kept rats out of the rice." }
+    ]
+  },
+  "print": {
+    "title": "Save the chart",
+    "text": "All twelve animals on one page, with their Korean names. Good for a classroom wall.",
+    "png": "Save as an image",
+    "pdf": "Print on A4",
+    "alt": "A chart of the twelve Korean zodiac animals in order",
+    "posterTitle": "Korean zodiac",
+    "posterNote": "ja chuk in myo · jin sa o mi · sin yu sul hae"
+  },
+  "more": {
+    "title": "Keep going",
+    "ddi": "See 2027 for all twelve animals",
+    "year": "See when Seollal is in 2027",
+    "age": "",
+    "samjae": "",
+    "manse": "See your own birth chart"
+  },
+  "basis": {
+    "title": "Sources",
+    "text": "We change the animal on Seollal. Seollal and the start of spring are dates in Korea.",
+    "sources": [
+      { "label": "Encyclopedia of Korean Culture, “Tti” (Korean)", "href": "https://encykorea.aks.ac.kr/Article/E0017225" },
+      { "label": "Encyclopedia of Korean Culture, “Yundo” (Korean)", "href": "https://encykorea.aks.ac.kr/Article/E0042277" },
+      { "label": "Encyclopedia of Korean Culture, “Twelve hours” (Korean)", "href": "https://encykorea.aks.ac.kr/Article/E0080838" },
+      { "label": "Encyclopedia of Korean Culture, “Twelve guardians” (Korean)", "href": "https://encykorea.aks.ac.kr/Article/E0034023" },
+      { "label": "Encyclopedia of Korean Culture, “Tomb of Kim Yu-sin” (Korean)", "href": "https://encykorea.aks.ac.kr/Article/E0010087" },
+      { "label": "Weekly Kyunghyang on the golden pig, January 2007 (Korean)", "href": "https://weekly.khan.co.kr/article/13459" },
+      { "label": "AFP on Vietnam’s Year of the Cat, January 2023", "href": "https://e.vnexpress.net/news/arts/why-vietnam-is-celebrating-the-year-of-the-cat-not-the-rabbit-4562364.html" },
+      { "label": "All About on Japan’s boar (Japanese)", "href": "https://allabout.co.jp/gm/gc/220633/" }
+    ]
+  }
+}

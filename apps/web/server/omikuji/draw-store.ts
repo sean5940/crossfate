@@ -13,6 +13,7 @@ import { createD1DrawStore } from "./d1-draw-store";
 import type { SlipOutcome, SlipOutcomeV2 } from "./draw";
 import { createFileDrawStore } from "./file-draw-store";
 import { OMIKUJI_DAILY_LIMIT, type OmikujiDrawIndex, type OmikujiGrade } from "./grades";
+import { RETENTION_DAYS } from "./purge-issued";
 import type { DrawKey } from "./visit";
 
 export const OMIKUJI_DRAW_COLUMNS = [
@@ -26,7 +27,7 @@ export const OMIKUJI_DRAW_COLUMNS = [
   "issued_at",
 ] as const;
 
-export const OMIKUJI_RETENTION_DAYS = 130;
+export const OMIKUJI_RETENTION_DAYS = RETENTION_DAYS;
 
 /** 공유 ID 를 붙일 때 새 ID 를 만들어 보는 최대 횟수(처음 한 번 포함) */
 export const SHARE_ID_MAX_ATTEMPTS = 3;

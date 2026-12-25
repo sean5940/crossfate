@@ -28,10 +28,12 @@ const TOOL_KEYS = [
   "sonnal:index",
   "age",
   "samjae",
+  "zodiac",
   "sinsal_index",
+  "lunar",
   "korean_name",
 ];
-const READING_KEYS = [`year_info:${NEWYEAR_TARGET_YEAR}`, "guide_index", "type_index"];
+const READING_KEYS = [`year_info:${NEWYEAR_TARGET_YEAR}`, "method", "guide_index", "type_index"];
 
 /** 화면 제목이 긴 쪽은 짧은 이름을 쓴다. */
 function labelOf(page: PublicPage, locale: AppLocale): string {

@@ -342,7 +342,8 @@ describe("이벤트 표 열네 줄", () => {
     tojeong_form_view: {},
     tojeong_result_view: { year: ["2027"], calendar_input: ["solar", "lunar"] },
     tojeong_month_view: {},
-    ddi_result_view: { samjae: ["none", "deul", "nul", "nal"], basis_split: ["true", "false"] },
+    // 2026-12-25 처리방침에 맞춰 삼재 단계와 입춘 갈림을 뺐다. 태어난 해를 좁히는 값이다.
+    ddi_result_view: {},
   } as const;
 
   it.each(Object.entries(EVENTS))("%s 의 매개변수와 허용 값이 표와 같다", (name, values) => {

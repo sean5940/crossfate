@@ -21,15 +21,21 @@ import { STEM_ELEMENT, stemIdOf, type Stem } from "@/content/date-tools/codes";
 import { manseDayCopy } from "@/content/date-tools/manse/day";
 import { koreanNameCopy, koreanNameHowCopy, koreanNameTexts } from "@/content/korean-name";
 import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
+import { methodCopy } from "@/content/method";
+import { lunarCopy } from "@/content/lunar";
 import type { TypePageLocale } from "@/content/type-pages/locales";
 import { abroadYearCopy } from "@/content/year-abroad";
 import { zodiacMatchUi } from "@/content/zodiac-match";
+import { zodiacCopy } from "@/content/zodiac";
 import { isAbroadYearLocale, isBirthYearLocale, type BirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { isKoreanNameIndexedLocale, type KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
+import { isLunarLocale } from "@/i18n/lunar-locales";
 import { getMessages } from "@/i18n/messages";
 import type { ZodiacMatchLocale } from "@/i18n/zodiac-match-locales";
+import { isMethodLocale } from "@/i18n/method-locales";
+import { isZodiacLocale } from "@/i18n/zodiac-locales";
 import { compareNames, findCompare } from "@/lib/compareGuide";
 import { DATE_TOOL_ENTRIES, type DateTool } from "@/lib/date-tools/entries";
 import { EXAMPLE_BIRTH } from "@/lib/date-tools/manse-example";
@@ -45,6 +51,7 @@ import { birthYearPack } from "@/server/birth-year/packs";
 import { yearNames } from "@/server/birth-year/view";
 import { CALENDAR_MONTHS, isRestDay } from "@/server/calendar/year-calendar";
 import { sonnalCalendar, sonnalMonthName } from "@/server/date-tools/sonnal";
+import { methodExample, PILLAR_ORDER } from "@/server/method/example";
 import { DDI_SLUGS, ddiSlugOf, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
 import { isOmikujiLocale } from "@/server/omikuji/paths";
 import { signNames } from "@/server/zodiac-match/names";
@@ -189,6 +196,10 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
     const { yearName, yearLine } = BIRTH_YEAR_CARDS[locale];
     return { ...base, title: brokenAround(heading, fmt(yearName, { year: slugOf(page) })), line: yearLine };
   },
+  zodiac: (page, locale) => {
+    if (!isZodiacLocale(locale)) throw new Error(`${locale} 의 띠 순서 글이 없습니다`);
+    return { file: fileOf(page), ...zodiacCopy(locale).share, art: { kind: "ddi", slugs: ["rat", "ox", "tiger"] } };
+  },
   samjae: (page, locale) => ({
     file: fileOf(page),
     ...(isBirthYearLocale(locale) ? BIRTH_YEAR_CARDS[locale].samjae : { title: publicPageHeading(page, locale) }),
@@ -225,6 +236,15 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   },
   zodiac_match_index: (page, locale) => ({ ...headed(page, locale), art: { kind: "pair", ...FIRST_PAIR } }),
   zodiac_match: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: DDI_SLUGS.filter((slug) => slug === page.slug) } }),
+  method: (page, locale) => {
+    if (!isMethodLocale(locale)) throw new Error(`${locale} 의 사주 계산 방법 글이 없습니다`);
+    const { pillars } = methodExample("seoul");
+    return { file: fileOf(page), ...methodCopy(locale).share, art: { kind: "types", pillars: PILLAR_ORDER.map((name) => pillars[name]) } };
+  },
+  lunar: (page, locale) => {
+    if (!isLunarLocale(locale)) throw new Error(`${locale} 의 음력 글이 없습니다`);
+    return { file: fileOf(page), ...lunarCopy(locale).share, art: chuseokMonthArt(dateToolCopy(locale)) };
+  },
   guide_index: (page, locale) => ({ file: fileOf(page), title: publicPageTitle(page, locale), art: { kind: "book" } }),
   guide: (page, locale) => ({ file: fileOf(page), title: guideCardTitle(publicPageTitle(page, locale), locale), art: { kind: "book" } }),
 };
@@ -362,6 +382,12 @@ function seollalMonthArt({ date }: DateToolCopy): ShareArt {
     length: days.length,
     marked: days.filter(isRestDay).map(({ day }) => day),
   };
+}
+
+/** 2027년 추석(음력 8월 15일)을 칠한 9월 달력이다. */
+function chuseokMonthArt({ date }: DateToolCopy): ShareArt {
+  const days = CALENDAR_MONTHS[8]?.days ?? [];
+  return { kind: "month", label: dateWords(date, "2027-09").month, firstWeekday: days[0]?.weekday ?? 0, length: days.length, marked: [15] };
 }
 
 /** 그 페이지의 공유 그림 내용이다. 그림을 그리는 스크립트와 시험도 이 함수를 읽는다. */

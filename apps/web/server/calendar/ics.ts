@@ -3,6 +3,7 @@ import { CALENDAR_2027, calendarCopy } from "@/content/calendar";
 import type { AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { publicPath } from "@/i18n/public-path";
+import { compactDate, escapeText, icsText, nextDay } from "@/lib/calendar/ics-text";
 import { CALENDAR_ORIGIN, CALENDAR_PATH, type CalendarFeed } from "@/lib/calendar/paths";
 
 import { SON_FREE_DAYS } from "./year-calendar";
@@ -15,33 +16,6 @@ interface FeedEvent {
   note?: string;
 }
 
-const compact = (date: string): string => date.replaceAll("-", "");
-
-function nextDay(date: string): string {
-  return new Date(Date.parse(date) + 86_400_000).toISOString().slice(0, 10);
-}
-
-const escapeText = (text: string): string => text.replace(/[\\;,]/g, (mark) => `\\${mark}`).replaceAll("\n", "\\n");
-
-/** 한 줄은 75바이트를 넘지 않는다. 넘으면 다음 줄을 빈칸 하나로 시작한다. 글자 가운데를 자르지 않는다. */
-function fold(line: string): string {
-  const encoder = new TextEncoder();
-  const lines: string[] = [];
-  let current = "";
-  let size = 0;
-  for (const letter of line) {
-    const bytes = encoder.encode(letter).length;
-    if (size + bytes > 75) {
-      lines.push(current);
-      current = " ";
-      size = 1;
-    }
-    current += letter;
-    size += bytes;
-  }
-  return [...lines, current].join("\r\n");
-}
-
 function eventsOf(feed: CalendarFeed, locale: AppLocale): FeedEvent[] {
   const { holidayNames, folkNames, termNames, spoken, sonnal } = calendarCopy(locale);
   if (feed === "holidays") {
@@ -49,7 +23,7 @@ function eventsOf(feed: CalendarFeed, locale: AppLocale): FeedEvent[] {
   }
   if (feed === "sonnal") {
     return SON_FREE_DAYS.map(({ date, lunar }) => ({
-      uid: `2027-sonnal-${compact(date)}`,
+      uid: `2027-sonnal-${compactDate(date)}`,
       date,
       summary: sonnal.title,
       note: fmt(spoken.lunar, { m: lunar.month, d: lunar.day }),
@@ -64,7 +38,7 @@ function eventsOf(feed: CalendarFeed, locale: AppLocale): FeedEvent[] {
 export function feedText(feed: CalendarFeed, locale: AppLocale): string {
   const name = calendarCopy(locale).phone.sets[feed].name;
   const page = `${CALENDAR_ORIGIN}${publicPath(locale, CALENDAR_PATH)}`;
-  const stamp = `${compact(CALENDAR_2027.updated)}T000000Z`;
+  const stamp = `${compactDate(CALENDAR_2027.updated)}T000000Z`;
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -80,8 +54,8 @@ export function feedText(feed: CalendarFeed, locale: AppLocale): string {
       "BEGIN:VEVENT",
       `UID:${uid}@crossfate.app`,
       `DTSTAMP:${stamp}`,
-      `DTSTART;VALUE=DATE:${compact(date)}`,
-      `DTEND;VALUE=DATE:${compact(nextDay(date))}`,
+      `DTSTART;VALUE=DATE:${compactDate(date)}`,
+      `DTEND;VALUE=DATE:${compactDate(nextDay(date))}`,
       `SUMMARY:${escapeText(summary)}`,
       `DESCRIPTION:${escapeText([note, page].filter(Boolean).join("\n"))}`,
       "TRANSP:TRANSPARENT",
@@ -89,5 +63,5 @@ export function feedText(feed: CalendarFeed, locale: AppLocale): string {
     ]),
     "END:VCALENDAR",
   ];
-  return `${lines.map(fold).join("\r\n")}\r\n`;
+  return icsText(lines);
 }

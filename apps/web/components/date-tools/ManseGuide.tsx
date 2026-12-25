@@ -6,6 +6,7 @@ import type { BirthInput } from "@crossfate/engines";
 import { computeManseTable } from "@crossfate/engines/date-tools";
 
 import { AgeEntry } from "@/components/birth-year/AgeEntry";
+import { MethodLink } from "@/components/method/MethodLink";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { SinsalEntry } from "@/components/sinsal/SinsalEntry";
 import { Patch, patchClass } from "@/components/ui/Patch";
@@ -13,10 +14,13 @@ import { dateToolCopy, dateToolScreenCopy, type DateToolScreenCopy } from "@/con
 import { STEM_ELEMENT, stemIdOf, STEMS, TEN_GODS, type Stem } from "@/content/date-tools/codes";
 import { manseDayCopy } from "@/content/date-tools/manse/day";
 import { manseGuideCopy, type ManseGuideCopy } from "@/content/date-tools/manse/guide";
+import { methodCopy } from "@/content/method";
 import type { AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
+import { isMethodLocale } from "@/i18n/method-locales";
 import { publicPath } from "@/i18n/public-path";
 import { dateToolHref } from "@/lib/date-tools/entries";
+import { METHOD_PATH } from "@/lib/method/paths";
 import { findPublicPage } from "@/server/seo/public-pages";
 
 import type { ManseTable } from "./compute";
@@ -290,6 +294,11 @@ function Cases({ copy, words }: { copy: DateToolScreenCopy; words: ManseGuideCop
                 })}
               </tbody>
             </table>
+            {id === "midnight" ? (
+              <p className="mt-2">
+                <MethodLink locale={copy.locale} hours uxKey={key("to_hours")} />
+              </p>
+            ) : null}
           </Patch>
         ))}
       </div>
@@ -322,8 +331,9 @@ function Next({ locale, words }: { locale: AppLocale; words: ManseGuideCopy["nex
     { id: "next_newyear", href: newyear, name: words.newyear, note: words.newyearNote },
     { id: "next_saju", href: saju, name: words.saju, note: words.sajuNote },
     { id: "next_result", href: publicPath(locale, "/birth"), name: words.result, note: words.resultNote },
+    ...(isMethodLocale(locale) ? [{ id: "next_method", href: publicPath(locale, METHOD_PATH), ...methodCopy(locale).entry }] : []),
   ];
-  const tones = ["kr-yeonjjok", "kr-yeonchija", "kr-yeonssuk", "kr-saemosi", "kr-yeonchija"] as const;
+  const tones = ["kr-yeonjjok", "kr-yeonchija", "kr-yeonssuk", "kr-saemosi", "kr-yeonchija", "kr-yeonjjok"] as const;
   return (
     <Section id="manse-next" title={words.title}>
       <ul className="grid gap-[2px] bg-(--kr-seam-line) p-[2px] min-[600px]:grid-cols-2">

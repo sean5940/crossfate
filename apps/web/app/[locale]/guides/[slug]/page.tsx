@@ -5,7 +5,8 @@ import { GuideArticleView } from "@/components/guides/GuideArticleView";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { MatchEntry } from "@/components/zodiac-match/MatchEntry";
-import { enabledLocales,isEnabledLocale } from "@/i18n/config";
+import { ZodiacEntry } from "@/components/zodiac/ZodiacEntry";
+import { enabledLocales, isEnabledLocale } from "@/i18n/config";
 import { relatedReadingFor } from "@/server/guides/cluster-related";
 import { findGuide } from "@/server/guides/guide-routing";
 import { getGuideArticles } from "@/server/guides/guide-source";
@@ -68,6 +69,7 @@ export default async function GuideArticlePage({ params }: Params) {
           related={relatedReadingFor({ kind: "guide", slug: article.slug }, article.lang)}
         />
         {/* 이어서 읽기 표는 해설 글끼리만 잇는다. 띠를 확인한 사람이 갈 곳은 그 아래에 따로 둔다. */}
+        {article.slug === "zodiac-year-cutoff" ? <ZodiacEntry locale={article.lang} uxKey="ux.zodiac.guide.entry" className="mt-10" /> : null}
         {article.slug === "zodiac-year-cutoff" && <MatchEntry locale={article.lang} uxKey="ux.zodiac_match.01.guide_entry" className="mt-4" />}
       </div>
     </PageFrame>
