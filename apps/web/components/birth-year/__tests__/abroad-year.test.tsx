@@ -17,7 +17,7 @@ import { koreanEnglishPage, koreanOnlyPage } from "@/i18n/korean-only";
 import { getMessages, pickClientMessages } from "@/i18n/messages";
 import { hasLocaleRoute, languageAlternateHref } from "@/lib/i18n/language-links";
 import { abroadYearView, SPLIT_YEARS } from "@/server/birth-year/abroad-view";
-import { footerLinks } from "@/server/seo/footer-links";
+import { footerGroups } from "@/server/seo/footer-links";
 import { findPublicPage } from "@/server/seo/public-pages";
 
 vi.mock("server-only", () => ({}));
@@ -201,9 +201,9 @@ describe("주소와 색인", () => {
     }
   });
 
-  it("바닥글 읽을거리에서 이 쪽으로 간다", () => {
+  it("바닥글의 새해 묶음에서 이 쪽으로 간다", () => {
     for (const locale of ABROAD_YEAR_LOCALES) {
-      expect(footerLinks(locale).reading.map(({ href }) => href)).toContain(`/${locale}/year/2027`);
+      expect(footerGroups(locale).flatMap(({ links }) => links.map(({ href }) => href))).toContain(`/${locale}/year/2027`);
     }
   });
 });
