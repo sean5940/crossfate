@@ -48,8 +48,8 @@
     "edit": "Edit names",
     "group": "Korean name match result",
     "play": "It’s a game. The number can’t tell you how two people get along.",
-    "send": "Send a friend the blanks",
-    "sendBack": "Send my own blanks",
+    "send": "Send your half to a friend",
+    "sendBack": "Send my half to a friend",
     "sendNote": "The link carries only the stroke counts of your name. Someone who knows you might guess it.",
     "reply": "Copy a reply",
     "replyText": "Our Korean name match came out at {percent}%. Swap the order and it’s {back}%.",
@@ -141,7 +141,7 @@
         { "q": "How do you turn my name into Hangul?", "a": "We look it up in a list of common English names first. If it isn’t there, we spell it the way it’s likely to sound and tell you so. If you already know your Hangul name, type that instead." },
         { "q": "Whose name goes first?", "a": "Nobody has settled that. We put your name first and show the swapped score next to it." },
         { "q": "Do two people with the same name get 100%?", "a": "No. Emma and Emma get 6%. When the names are the same, swapping them changes nothing." },
-        { "q": "Where do the names go?", "a": "They’re used only on this screen. When you send the blanks, the link carries only the stroke counts of your name. If you save the picture, the names are on it unless you hide them." },
+        { "q": "Where do the names go?", "a": "They’re used only on this screen. When you send your half, the link carries only the stroke counts of your name. If you save the picture, the names are on it unless you hide them." },
         { "q": "How old is this game?", "a": "We couldn’t find anything that says when it began. One Korean blogger remembers playing it in elementary school in the late 1980s. Japan and Taiwan have similar games where you add neighboring numbers.", "links": ["Read the blog post (in Korean)"] }
       ]
     },

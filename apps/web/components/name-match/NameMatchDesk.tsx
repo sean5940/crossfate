@@ -269,7 +269,7 @@ function Example({ copy, names }: { copy: NameMatchDeskCopy; names: readonly [st
   const back = matchStrokes(second.strokes, first.strokes).percent;
   return (
     <figure>
-      <figcaption className={`${KR_LABEL} mb-2`}>{desk.example}</figcaption>
+      <figcaption className={`${KR_LABEL} name-match-example mb-2`}>{desk.example}</figcaption>
       <NameBoard
         cells={cellsOf(first, second)}
         below={rows.slice(1)}

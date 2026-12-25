@@ -527,7 +527,8 @@ html:lang(en) :is(.font-display, [class*="--kr-font-serif"]) {
   word-break: normal;
   overflow-wrap: anywhere;
 }
-:lang(ja) :is(h1, h2, h3, button, a, summary) {
+:lang(ja) :is(h1, h2, h3, button, a, summary),
+:lang(ja) .name-match-example {
   word-break: auto-phrase;
 }
 /* 짧은 신년 큰 제목은 빈칸과 부호에서 끊고 칸보다 긴 말만 글자에서 끊는다. 번체에는 문절 줄바꿈이 없고, 일본어 문절 줄바꿈은 「いぬ年」 을 「い / ぬ年」 으로 끊는다. */
