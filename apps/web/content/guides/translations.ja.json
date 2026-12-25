@@ -1,7 +1,6 @@
 {
   "ui": {
     "indexTitle": "解説の一覧",
-    "indexDescription": "生まれた時刻がわからない、旧暦の誕生日、干支の変わり目など、四柱推命で迷いやすい点を一つずつ説明しています。",
     "homeLink": "解説の一覧を見る",
     "compareHeading": "占術ごとの比較",
     "compareBasedOn": "もとにするもの:",
@@ -10,6 +9,7 @@
     "startLink": "無料で結果を作る"
   },
   "relatedTitle": "続けて読む",
+  "indexDescription": "生まれた時刻がわからない、旧暦の誕生日、干支の変わり目など、四柱推命で迷いやすい点を一つずつ説明しています。",
   "articles": [
     {
       "slug": "birth-time-unknown",

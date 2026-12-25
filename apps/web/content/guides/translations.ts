@@ -10,6 +10,8 @@ export interface GuideTranslation {
   ui: GuideUiCopy;
   /** 「이어서 읽기」 묶음의 제목이다. */
   relatedTitle: string;
+  /** 해설 목록의 검색·공유 설명이다. 화면에는 나오지 않는다. */
+  indexDescription: string;
   articles: readonly Omit<GuideArticle, "lang">[];
 }
 

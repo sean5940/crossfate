@@ -4,8 +4,6 @@ import type { GuideLang, TranslatedGuideLang } from "./guide-types";
 
 export interface GuideUiCopy {
   indexTitle: string;
-  /** 검색 결과와 공유 미리보기에만 나온다. */
-  indexDescription: string;
   homeLink: string;
   compareHeading: string;
   compareBasedOn: string;
@@ -21,7 +19,6 @@ const translatedUi = Object.fromEntries(
 export const GUIDE_UI_COPY: Readonly<Record<GuideLang, GuideUiCopy>> = {
   ko: {
     indexTitle: "해설 글 모음",
-    indexDescription: "태어난 시간을 모를 때, 생일이 음력일 때, 띠가 바뀌는 날이 궁금할 때처럼 사주를 보다 막히는 물음을 하나씩 풀어 썼어요.",
     homeLink: "해설 글 모음 보기",
     compareHeading: "체계별 비교",
     compareBasedOn: "기준:",
@@ -31,7 +28,6 @@ export const GUIDE_UI_COPY: Readonly<Record<GuideLang, GuideUiCopy>> = {
   },
   en: {
     indexTitle: "Guides",
-    indexDescription: "Short answers for when you get stuck: no birth time, a lunar birthday, which zodiac year you belong to, and how saju differs from astrology.",
     homeLink: "Browse guides",
     compareHeading: "Compare the systems",
     compareBasedOn: "Based on:",
@@ -40,4 +36,15 @@ export const GUIDE_UI_COPY: Readonly<Record<GuideLang, GuideUiCopy>> = {
     startLink: "Make my free result",
   },
   ...translatedUi,
+};
+
+const translatedIndexDescription = Object.fromEntries(
+  Object.entries(GUIDE_TRANSLATIONS).map(([lang, { indexDescription }]) => [lang, indexDescription]),
+) as Record<TranslatedGuideLang, string>;
+
+/** 해설 목록의 검색·공유 설명이다. 화면에 나오지 않아 화면 고정 문구(`GUIDE_UI_COPY`)와 따로 둔다. */
+export const GUIDE_INDEX_DESCRIPTION: Readonly<Record<GuideLang, string>> = {
+  ko: "태어난 시간을 모를 때, 생일이 음력일 때, 띠가 바뀌는 날이 궁금할 때처럼 사주를 보다 막히는 물음을 하나씩 풀어 썼어요.",
+  en: "Short answers for when you get stuck: no birth time, a lunar birthday, which zodiac year you belong to, and how saju differs from astrology.",
+  ...translatedIndexDescription,
 };
