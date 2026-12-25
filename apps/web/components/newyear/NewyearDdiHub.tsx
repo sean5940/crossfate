@@ -10,6 +10,7 @@ import { NewyearCardLink } from "@/components/newyear/NewyearCardLink";
 import { NewyearCrumbs } from "@/components/newyear/NewyearCrumbs";
 import { NewyearExplain } from "@/components/newyear/NewyearExplain";
 import { NewyearBar } from "@/components/newyear/NewyearHead";
+import { TojeongLink } from "@/components/newyear/TojeongLink";
 import type { NewyearLocale } from "@/i18n/newyear-locales";
 import { DDI_SLUGS, ddiBirthYears, NEWYEAR_TARGET_YEAR, targetYearStage, type DdiSlug } from "@/server/newyear/constants";
 import { DDI_HUB_UPDATED, ddiStoryCopy, updatedText, type DdiStory } from "@/server/newyear/ddi-story";
@@ -88,6 +89,7 @@ export function NewyearDdiHub({ locale, stories }: { locale: NewyearLocale; stor
       </div>
 
       <NewyearCardLink locale={locale} uxKey="ux.newyear_ddi.02.card" className="mt-0.5 min-[1100px]:max-w-[936px]" />
+      <TojeongLink locale={locale} uxKey="ux.newyear_ddi.02.tojeong" className="mt-0.5 min-[1100px]:max-w-[936px]" />
 
       <footer className="mt-0.5 min-[1100px]:max-w-[936px]">
         <NewyearExplain locale={locale} />

@@ -35,6 +35,7 @@ const HEAD_FILES: Readonly<Record<PublicPageKind, string>> = {
   type: "app/[locale]/type/[slug]/page.tsx",
   omikuji: "app/[locale]/santong/page.tsx",
   newyear: "app/[locale]/newyear/page.tsx",
+  newyear_tojeong: "server/seo/tojeong-head.ts",
   newyear_family: "app/[locale]/newyear/family/page.tsx",
   newyear_ddi_index: "app/[locale]/newyear/ddi/page.tsx",
   newyear_card: "app/[locale]/newyear/card/page.tsx",

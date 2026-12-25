@@ -97,6 +97,7 @@ describe("영어 공개 페이지", () => {
       pp("en", "/newyear"),
       pp("en", "/newyear/ddi"),
       pp("en", "/newyear/card"),
+      pp("en", "/newyear/tojeong"),
       pp("en", "/newyear/family"),
       pp("en", "/santong"),
       pp("en", "/bell"),

@@ -25,6 +25,7 @@ describe("바닥글 링크", () => {
     const { tools, reading } = footerLinks("ko");
     expect(tools.map(({ label, href }) => `${label} ${href}`)).toEqual([
       "2027 신년 운세 /newyear",
+      "2027년 토정비결 /newyear/tojeong",
       "2027년 띠별 운세 /newyear/ddi",
       "2027년 달력 /calendar/2027",
       "산통 뽑기 /santong",
@@ -47,7 +48,7 @@ describe("바닥글 링크", () => {
     const known = new Set(listPublicPages().flatMap((page) => page.paths.get(locale) ?? []));
     const links = Object.values(footerLinks(locale)).flat();
     // 나이표와 삼재와 신살은 한국어에만 있다. 2027년 소개는 영어와 일본어에도 있고 한국 이름은 영어와 일본어에만 있다.
-    expect(links).toHaveLength(locale === "ko" ? 14 : locale === "en" || locale === "ja" ? 12 : 10);
+    expect(links).toHaveLength(locale === "ko" ? 15 : locale === "en" || locale === "ja" ? 13 : 10);
     for (const { href, label } of links) {
       expect(known.has(href), `${label} ${href}`).toBe(true);
       expect(label.trim()).not.toBe("");
