@@ -198,7 +198,7 @@ export const SANG_SOURCES: readonly JesaSourceKey[] = [
   "sgk_2023_11",
   "sgk_2023_11_table",
   "sgk_2023_11_who",
-  "rule_2015",
+  "rule_2021",
   "kim_jangsaeng",
   "jang_hyeongwang",
   "avoid_2026",

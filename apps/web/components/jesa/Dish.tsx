@@ -512,12 +512,15 @@ const DRAW: Readonly<Record<DishKind, () => JSX.Element>> = {
   fruit: FruitPlate,
 };
 
+/** 그림 칸의 높이다. */
+export const DISH_HEIGHT = 94;
+
 /** 긴 접시만 폭이 넓다. */
 export const dishWidth = (kind: DishKind): number => (kind === "fish" ? 140 : 100);
 
 export function Dish({ kind, className }: { kind: DishKind; className?: string }): JSX.Element {
   return (
-    <svg viewBox={`0 0 ${dishWidth(kind)} 92`} aria-hidden="true" focusable="false" className={className}>
+    <svg viewBox={`0 0 ${dishWidth(kind)} ${DISH_HEIGHT}`} aria-hidden="true" focusable="false" className={className}>
       {DRAW[kind]()}
     </svg>
   );

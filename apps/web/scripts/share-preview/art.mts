@@ -14,7 +14,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import sharp from "sharp";
 
 import { WOOD } from "../../components/jesa/dish-parts.tsx";
-import { Dish, dishWidth } from "../../components/jesa/Dish.tsx";
+import { Dish, DISH_HEIGHT, dishWidth } from "../../components/jesa/Dish.tsx";
 import { FIGURE_TOKENS, stemFigureShapes } from "../../components/date-tools/stem-figures.tsx";
 import { BRANCH_ELEMENT, BRANCH_GLYPHS, BRANCHES, STEM_ELEMENT, STEM_GLYPHS, STEMS } from "../../content/date-tools/codes.ts";
 import type { SajuElement } from "../../content/date-tools/codes.ts";
@@ -413,14 +413,14 @@ function tableArt({ rows }: Extract<ShareArt, { kind: "table" }>): Box {
   const height = ART_HEIGHT;
   const line = height / rows.length;
   const widest = Math.max(...rows.map((row) => row.reduce((sum, kind) => sum + dishWidth(kind), 0)));
-  const scale = Math.min((ART_WIDTH - 44) / widest, (line - 16) / 92);
+  const scale = Math.min((ART_WIDTH - 44) / widest, (line - 16) / DISH_HEIGHT);
   const dishes = rows.flatMap((row, at) => {
     const free = ART_WIDTH - row.reduce((sum, kind) => sum + dishWidth(kind) * scale, 0);
     const gap = free / (row.length + 1);
     let x = gap;
     return row.map((kind) => {
       const width = dishWidth(kind) * scale;
-      const one = `<svg x="${x.toFixed(1)}" y="${(at * line + (line - 92 * scale) / 2).toFixed(1)}" width="${width.toFixed(1)}" height="${(92 * scale).toFixed(1)}" ${renderToStaticMarkup(createElement(Dish, { kind })).slice("<svg ".length)}`;
+      const one = `<svg x="${x.toFixed(1)}" y="${(at * line + (line - DISH_HEIGHT * scale) / 2).toFixed(1)}" width="${width.toFixed(1)}" height="${(DISH_HEIGHT * scale).toFixed(1)}" ${renderToStaticMarkup(createElement(Dish, { kind })).slice("<svg ".length)}`;
       x += width + gap;
       return one;
     });

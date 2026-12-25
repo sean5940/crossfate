@@ -68,11 +68,11 @@ export function SangPage({ locale, now }: { locale: JesaLocale; now: Date }): JS
 function Beside({ board }: { board: BoardKey }): JSX.Element {
   const { title, basis, notes } = BOARD_COPY[board];
   return (
-    <section id={board} aria-labelledby={headId(board)} className={`${ANCHOR} grid gap-x-6 min-[1100px]:grid-cols-[minmax(0,1fr)_minmax(0,336px)] min-[1100px]:grid-rows-[auto_1fr]`}>
-      <h2 id={headId(board)} className={`${KR_BRAND} min-[1100px]:col-start-2 min-[1100px]:row-start-1`}>
+    <section id={board} aria-labelledby={headId(board)} className={`${ANCHOR} grid break-inside-avoid gap-x-6 min-[1100px]:grid-cols-[minmax(0,1fr)_minmax(0,336px)] min-[1100px]:grid-rows-[auto_1fr]`}>
+      <h2 id={headId(board)} className={`${KR_BRAND} min-[1100px]:col-start-2 min-[1100px]:row-start-1 min-[1100px]:pt-7`}>
         {title}
       </h2>
-      <div className="min-w-0 min-[1100px]:col-start-1 min-[1100px]:row-span-2 min-[1100px]:row-start-1">
+      <div className="mt-2 min-w-0 min-[1100px]:col-start-1 min-[1100px]:mt-0 min-[1100px]:row-span-2 min-[1100px]:row-start-1">
         <Board board={board} labelledBy={headId(board)} />
       </div>
       <div className="mt-3 min-[1100px]:col-start-2 min-[1100px]:row-start-2 min-[1100px]:mt-0">
@@ -86,7 +86,7 @@ function Beside({ board }: { board: BoardKey }): JSX.Element {
 function Stacked({ board, lead }: { board: BoardKey; lead: string }): JSX.Element {
   const { title, basis, notes } = BOARD_COPY[board];
   return (
-    <section id={board} aria-labelledby={headId(board)} className={`${ANCHOR} min-w-0`}>
+    <section id={board} aria-labelledby={headId(board)} className={`${ANCHOR} min-w-0 break-inside-avoid`}>
       <h2 id={headId(board)} className={KR_BRAND}>
         {title}
       </h2>
@@ -187,7 +187,7 @@ function SayingsPiece(): JSX.Element {
       <p className={`${KR_BODY} mt-3`}>{intro}</p>
       <dl className="mt-3 grid gap-x-8 min-[1100px]:grid-cols-2">
         {items.map(({ word, mean, text }) => (
-          <div key={word} className="border-t border-(--kr-seam-line) py-3">
+          <div key={word} className="break-inside-avoid border-t border-(--kr-seam-line) py-3">
             <dt className={KR_BRAND}>{word}</dt>
             <dd className={`${KR_LABEL} font-bold!`}>{mean}</dd>
             <dd className={`${KR_BODY} mt-1`}>{text}</dd>
@@ -205,7 +205,7 @@ function AvoidPiece(): JSX.Element {
     <Piece title={title} tone="jjok">
       <ul className="mt-2 grid gap-x-8 min-[1100px]:grid-cols-3">
         {items.map(({ food, basis, text }) => (
-          <li key={food} className="border-t border-(--kr-seam-line) py-3">
+          <li key={food} className="break-inside-avoid border-t border-(--kr-seam-line) py-3">
             <h3 className={KR_BRAND}>{food}</h3>
             <Basis>{basis}</Basis>
             <p className={`${KR_BODY} mt-1`}>{text}</p>

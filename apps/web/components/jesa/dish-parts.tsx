@@ -12,12 +12,12 @@ export const c = (tone: Tone): string => `var(--kr-${tone})`;
 /** 두 물감을 섞은 색이다. `share` 는 앞 색의 몫(%)이다. 공유 그림도 이 글을 읽어 색으로 바꾼다. */
 export const mix = (a: Tone, share: number, b: Tone): string => `color-mix(in srgb, ${c(a)} ${share}%, ${c(b)})`;
 
-/** 상판의 빛이다. 옻칠한 나무라 붉은 기가 조금 돈다. 흰 글자가 또렷이 읽히는 만큼만 밝다. */
-export const WOOD = `color-mix(in srgb, ${c("somok")} 16%, ${mix("chija", 20, "ink-muted")})`;
+/** 붉게 옻칠한 상판의 빛이다. 흰 글자와의 대비가 7.6:1, 노란 안내 글과는 6.0:1 이다. */
+export const WOOD = `color-mix(in srgb, ${c("ottchil")} 10%, color-mix(in srgb, ${c("somok")} 38%, ${mix("chija", 20, "ink-muted")}))`;
 
 const n = (value: number): number => Math.round(value * 10) / 10;
 
-/** 그릇의 가운데다. 그림 칸은 100×92 이고 긴 접시만 140×92 다. */
+/** 그릇의 가운데다. 그림 칸은 100×94 이고 긴 접시만 140×94 다. */
 export const MID = { x: 50, y: 44 } as const;
 
 /** 가운데에서 `turn`(0~1) 방향으로 `far` 만큼 떨어진 자리다. */
@@ -42,7 +42,7 @@ export function Round({ r, kind = "white", depth = 5, rim = 4, well, children }:
     <>
       <ellipse cx={x} cy={n(y + depth + 3)} rx={n(r * 0.98)} ry={r} fill={c("ottchil")} opacity="0.28" />
       <circle cx={x} cy={y + depth} r={r} fill={look.side} />
-      <circle cx={x} cy={y} r={r} fill={look.rim} />
+      <circle cx={x} cy={y} r={r} fill={look.rim} stroke={look.side} strokeWidth="0.8" />
       <circle cx={x} cy={y} r={r - rim} fill={well ?? look.well} stroke={look.line} strokeWidth="1" />
       {children}
     </>
@@ -69,7 +69,7 @@ export function Long({ children }: { children: ReactNode }): JSX.Element {
     <>
       <rect x="4" y="19" width="132" height="60" rx="26" fill={c("ottchil")} opacity="0.28" />
       <rect x="4" y="16" width="132" height="59" rx="26" fill={side} />
-      <rect x="4" y="12" width="132" height="58" rx="26" fill={rim} />
+      <rect x="4" y="12" width="132" height="58" rx="26" fill={rim} stroke={side} strokeWidth="0.8" />
       <rect x="9" y="17" width="122" height="48" rx="21" fill={well} stroke={line} strokeWidth="1" />
       {children}
     </>

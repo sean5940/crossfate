@@ -30,7 +30,6 @@ export function Board({ board, labelledBy }: { board: BoardKey; labelledBy: stri
         <span>{BOARD_WORDS.right}</span>
       </div>
       <div className={`relative isolate ${TOP} ${RIM} ${PAPER}`} style={{ "--wood": WOOD, "--dish": `calc((100cqw - ${EDGE}px) / ${FIT[board]})` } as CSSProperties}>
-        <Grain />
         <ol className="py-1">
           {BOARDS[board].map((row, at) => (
             <Row key={row.dishes[0]} row={row} count={at + 1} />
@@ -44,7 +43,8 @@ export function Board({ board, labelledBy }: { board: BoardKey; labelledBy: stri
 
 function Row({ row: { dishes, together, note }, count }: { row: BoardRow; count: number }): JSX.Element {
   return (
-    <li className="flex items-center border-t-2 border-[color-mix(in_srgb,var(--kr-ottchil)_45%,var(--wood))] px-1 pt-1.5 pb-1 first:border-t-0 print:border-black/30">
+    <li className="relative flex items-center border-t border-[color-mix(in_srgb,var(--kr-saemosi)_24%,transparent)] px-1 pt-1.5 pb-1 first:border-t-0 print:border-black/30">
+      <Grain of={count} />
       <span className={`${KR_CAPTION} w-4 shrink-0 text-center tabular-nums`} aria-hidden="true">
         {count}
       </span>
@@ -89,18 +89,17 @@ function Tablet(): JSX.Element {
   );
 }
 
-/** 나뭇결이다. 상의 폭과 높이에 맞춰 늘어난다. */
+/** 나뭇결이다. 그릇이 놓인 높이에만 있어 이름과 안내 글을 지나지 않는다. */
 const GRAIN = [
-  "M0 4Q22 2 46 5T100 3", "M0 9Q30 12 55 8T100 11", "M0 15Q18 13 40 16T100 14", "M0 20Q35 22 62 19T100 21",
-  "M0 30Q26 28 50 31T100 29", "M0 36Q20 39 45 35T100 38", "M0 43Q34 41 58 44T100 42", "M0 56Q24 54 48 57T100 55",
-  "M0 62Q30 65 60 61T100 64", "M0 69Q18 67 44 70T100 68", "M0 80Q28 82 52 79T100 81", "M0 86Q22 84 47 87T100 85", "M0 93Q32 95 60 92T100 94",
+  ["M0 12Q22 6 46 14T100 9", "M0 38Q30 46 55 35T100 41", "M0 63Q18 58 40 66T100 60", "M0 88Q35 94 62 85T100 91"],
+  ["M0 8Q26 15 50 7T100 12", "M0 33Q20 27 45 36T100 30", "M0 58Q34 65 58 55T100 62", "M0 86Q24 80 48 89T100 83"],
 ] as const;
 
-function Grain(): JSX.Element {
+function Grain({ of }: { of: number }): JSX.Element {
   return (
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false" className="pointer-events-none absolute inset-0 -z-10 size-full print:hidden">
-      <g fill="none" stroke="var(--kr-ottchil)" strokeWidth="1" opacity="0.12">
-        {GRAIN.map((d) => (
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false" className="pointer-events-none absolute inset-x-0 top-1 -z-10 h-[calc(var(--dish)*0.8)] w-full print:hidden">
+      <g fill="none" stroke="var(--kr-ottchil)" strokeWidth="1" opacity="0.2">
+        {GRAIN[of % 2 === 0 ? 0 : 1].map((d) => (
           <path key={d} d={d} vectorEffect="non-scaling-stroke" />
         ))}
       </g>

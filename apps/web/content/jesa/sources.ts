@@ -20,7 +20,7 @@ export const JESA_SOURCES = {
   kim_jangsaeng: { name: "한국고전종합DB 『사계전서』 41권, 김장생의 답", url: "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_0238B_0420_020_0010&viewSync=OT" },
   jang_hyeongwang: { name: "한국고전종합DB 『여헌집』 5권, 장현광의 편지", url: "https://db.itkc.or.kr/dir/node?dataId=ITKC_BT_0252A_0050_010_0050&viewSync=OT" },
   avoid_2026: { name: "쿡앤셰프 2026년 9월 24일, 차례상에 피하는 음식", url: "https://cooknchefnews.com/news/view/1065611567148667" },
-  rule_2015: { name: "건전가정의례준칙(2015년 시행본)", url: "https://ko.wikisource.org/wiki/건전가정의례준칙" },
+  rule_2021: { name: "국가법령정보센터 「건전가정의례준칙」(2021년 1월 5일 시행) 22조", url: "https://www.law.go.kr/법령/건전가정의례준칙" },
   andong_2024: { name: "매일신문 2024년 2월 5일, 안동 종가 40곳 조사", url: "https://www.imaeil.com/page/view/2024020510140151011" },
 } as const;
 
