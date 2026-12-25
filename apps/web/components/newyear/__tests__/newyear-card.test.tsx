@@ -103,6 +103,19 @@ describe("연하장 쪽", () => {
     for (const field of document.querySelectorAll('textarea, input[type="text"]')) expect(field.hasAttribute("name")).toBe(false);
   });
 
+  it("신년 화면의 채운 단추는 두 판 모두 대비가 서는 조각에만 놓인다", async () => {
+    for (const path of ["/newyear/card", "/newyear/ddi", "/newyear/ddi/goat", "/newyear/r/811-goat"]) {
+      const { status, html } = await fetchNewyearPageForTest(path);
+      expect(status, path).toBe(200);
+      const document = new JSDOM(html).window.document as Document;
+      const sheets = [...document.querySelectorAll('.min-h-14[class*="bg-(--kr-hongwha)"]')].map(
+        (button) => /bg-\(--kr-piece-\w+\)/.exec(button.closest('[class*="bg-(--kr-piece-"]')?.className ?? "")?.[0],
+      );
+      expect(sheets.length, path).toBeGreaterThan(0);
+      expect(sheets.filter((sheet) => sheet !== "bg-(--kr-piece-1)" && sheet !== "bg-(--kr-piece-4)"), path).toEqual([]);
+    }
+  });
+
   it("한국어에서 띠를 고르는 칸은 세 글자를 넘지 않는다", async () => {
     const { html } = await fetchNewyearPageForTest("/newyear/card");
     const document = new JSDOM(html).window.document as Document;

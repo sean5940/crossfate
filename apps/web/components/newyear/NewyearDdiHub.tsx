@@ -51,7 +51,7 @@ export function NewyearDdiHub({ locale, stories, now }: { locale: NewyearLocale;
             <DdiTieLegend locale={locale} />
             <MatchEntry locale={locale} uxKey="ux.newyear_ddi.02.to_match" className="mt-3" />
           </KrPiece>
-          <KrPiece as="div" tone="ssuk">
+          <KrPiece as="div" tone="chija">
             <Link href={newyearInputPath(locale)} prefetch={false} data-ux-key="ux.newyear_ddi.02.my_reading" className={KR_PRIMARY_BUTTON}>
               {hub.myReading}
             </Link>
