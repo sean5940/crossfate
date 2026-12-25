@@ -83,7 +83,7 @@ function ShareButtons({ held, pageUrl, kakaoKey, ux }: { held: readonly CardSlug
       setOpening(false);
       if (sent) return;
     }
-    // 그림을 함께 넘기면 글과 주소를 버리는 앱이 있다. 주소의 미리보기가 그림을 보인다.
+    // 그림을 함께 넘기면 글과 주소를 버리는 앱이 있다. 주소의 미리보기에는 신살 대표 그림이 나오고 패 이름은 글에 있다.
     if (canShare && (await nativeShare({ url, file: null, text })) !== "failed") return;
     await copyOut(`${text}\n${url}`);
   };
