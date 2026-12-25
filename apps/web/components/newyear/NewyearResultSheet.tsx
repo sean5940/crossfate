@@ -68,6 +68,11 @@ export function NewyearResultSheet({
           {shared ? <SharedEntry locale={locale} /> : null}
           <KrPiece className={shared ? undefined : "pt-8"}>
             <h2 className={KR_HEADLINE}>{result.summaryTitle}</h2>
+            {tojeong === null ? null : (
+              <p data-ux-key={uxKey("gua_number")} className={`${KR_LABEL} mt-1 tabular-nums`}>
+                {fillCopy(result.guaNumber, { key: tojeong.guaKey })}
+              </p>
+            )}
             <div
               className={
                 tojeong === null

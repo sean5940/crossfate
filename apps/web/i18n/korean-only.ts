@@ -12,6 +12,7 @@ import { isNewyearCardLocale } from "./newyear-card-locales";
 import { isNewyearLocale } from "./newyear-locales";
 import { isSantongLocale } from "./santong-locales";
 import { isSinsalLocale } from "./sinsal-locales";
+import { isTojeongLocale } from "./tojeong-locales";
 
 /** 아래 주소까지 모두 한국어에만 있는 첫 마디다. `omikuji` 는 `/santong` 으로 넘어가는 옛 한국어 주소라 다른 언어 주소가 없다. */
 const KOREAN_ONLY_SECTIONS: ReadonlySet<string> = new Set(["omikuji"]);
@@ -33,13 +34,14 @@ const KOREAN_ENGLISH_SECTIONS: ReadonlySet<string> = new Set(["legal"]);
 
 /**
  * 언어 접두어를 뗀 경로와 방문자가 고른 언어를 받는다. 참이면 그 언어 화면이 없어 영어 화면을 보인다.
- * 해설 글(`GUIDE_LANGS`), 신년 운세(`NEWYEAR_LOCALES`), 새해 연하장(`NEWYEAR_CARD_LOCALES`), 산통 뽑기(`SANTONG_LOCALES`), 제야의 종(`BELL_LOCALES`), 한국 이름(`KOREAN_NAME_LOCALES`), 유형 목록(`TYPE_PAGE_LOCALES`)은
+ * 해설 글(`GUIDE_LANGS`), 신년 운세(`NEWYEAR_LOCALES`), 새해 연하장(`NEWYEAR_CARD_LOCALES`), 토정비결 조견표(`TOJEONG_LOCALES`), 산통 뽑기(`SANTONG_LOCALES`), 제야의 종(`BELL_LOCALES`), 한국 이름(`KOREAN_NAME_LOCALES`), 유형 목록(`TYPE_PAGE_LOCALES`)은
  * 번역을 마친 언어마다 자기 화면이 있다. 유형 소개(`/type/<이름>`)는 모든 언어에 있다.
  */
 export function koreanEnglishPage(pathname: string, locale: string): boolean {
   const segments = pathname.split("/").filter(Boolean);
   if (segments[0] === "guides") return !isGuideLang(locale);
   if (segments[0] === "newyear" && segments[1] === "card") return !isNewyearCardLocale(locale);
+  if (segments[0] === "newyear" && segments[1] === "tojeong") return !isTojeongLocale(locale);
   if (segments[0] === "newyear") return !isNewyearLocale(locale);
   if (segments.length === 1 && segments[0] === "type") return !isTypePageLocale(locale);
   if (segments[0] === "santong") return !isSantongLocale(locale);
