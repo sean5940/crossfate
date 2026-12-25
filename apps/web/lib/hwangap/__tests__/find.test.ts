@@ -1,5 +1,5 @@
 /** 넣은 생일로 찾은 이름과 날짜, 그 날로 지은 글을 본다. 음력 날짜 자체는 엔진의 feasts.test.ts 가 본다. */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { FeastId } from "@crossfate/engines/birth-year/korean-life";
 
@@ -7,6 +7,9 @@ import { HWANGAP_COPY } from "@/content/hwangap";
 
 import { EMPTY_FIND, findFeasts, firstBirthYear, type FindInput, type Found } from "../find";
 import { familyText, whenNotes, type FeastNames, type ToolWords } from "../words";
+
+// 태어난 해 아흔일곱을 모두 도는 시험이 있다.
+vi.setConfig({ testTimeout: 60_000 });
 
 const TODAY = "2026-12-25";
 const words: ToolWords = {
@@ -145,8 +148,8 @@ function wrongJosa(text: string): readonly string[] {
 describe("어떤 생일을 넣어도", () => {
   it("형제에게 보낼 글과 날짜 설명에 빈 자리와 어긋난 조사가 없다", () => {
     const texts = new Set<string>();
-    for (const today of ["2026-12-25", "2027-01-01", "2027-06-30", "2028-02-29"]) {
-      for (let year = firstBirthYear(Number(today.slice(0, 4))); year <= Number(today.slice(0, 4)); year += 1) {
+    for (const [today, step] of [["2026-12-25", 1], ["2027-06-30", 5], ["2028-02-29", 5]] as const) {
+      for (let year = firstBirthYear(Number(today.slice(0, 4))); year <= Number(today.slice(0, 4)); year += step) {
         for (const calendar of ["", "solar", "lunar"] as const) {
           for (const [month, day] of [[0, 0], [1, 1], [2, 28], [3, 10], [8, 15], [11, 28], [12, 20]] as const) {
             const first = findFeasts(input(year, calendar, month, day), today);

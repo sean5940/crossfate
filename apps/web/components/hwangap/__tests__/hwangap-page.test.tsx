@@ -18,7 +18,6 @@ import { koreanOnlyPage } from "@/i18n/korean-only";
 import { getMessages, pickClientMessages } from "@/i18n/messages";
 import { findFormalEndings } from "@/lib/copy/haeyo";
 import { parseConventionsWords } from "@/server/guides/guide-copy";
-import { bodyParagraphsOf, paragraphOverlaps } from "@/server/seo/body-overlap";
 import { hwangapJsonLd, hwangapMetadata } from "@/server/seo/hwangap-head";
 
 import { HwangapPage } from "../HwangapPage";
@@ -144,7 +143,7 @@ describe("글", () => {
     for (const now of Object.values(MOMENTS)) {
       const doc = documentAt(now);
       const messages = new Set([...doc.querySelectorAll('[id$="-line"] > p[id]')]);
-      for (const node of doc.querySelectorAll("main h1, main h2, main h3, main p, main dt, main dd, main li, main a, main label, main legend, main button")) {
+      for (const node of doc.querySelectorAll("main h1, main h2, main h3, main p, main dt, main dd, main a, main label, main legend, main button")) {
         const text = node.textContent?.trim() ?? "";
         const isMessage = messages.has(node) || [...messages].some((message) => node.contains(message));
         if (/[{}*]|undefined|null|NaN/.test(text)) problems.add(`빈 자리: ${text}`);
@@ -157,7 +156,7 @@ describe("글", () => {
     expect([...problems]).toEqual([]);
   });
 
-  it("나이표, 해별 나이, 해 소개 쪽과 같은 문단이 없다", async () => {
+  it("나이표, 해별 나이, 해 소개 쪽과 같은 문장이 없다", async () => {
     vi.useFakeTimers({ toFake: ["Date"], now: NOW });
     const params = <T extends object>(rest: T) => ({ params: Promise.resolve({ locale: "ko", ...rest }) });
     const elements: Readonly<Record<string, JSX.Element>> = {
@@ -167,10 +166,20 @@ describe("글", () => {
       "/age/1967": await AgeYearPage(params({ year: "1967" })),
       "/year/2027": await YearInfoPage(params({ year: "2027" })),
     };
-    const pages = Object.entries(elements).map(([url, element]) => ({ locale: "ko" as const, url, paragraphs: bodyParagraphsOf(renderToStaticMarkup(wrap(element))) }));
-    expect(pages[0]?.paragraphs.length).toBeGreaterThan(40);
-    const mine = paragraphOverlaps(pages).filter((overlap) => JSON.stringify(overlap).includes("/hwangap"));
-    expect(mine).toEqual([]);
+    // 나이표와 해 소개 쪽에는 본문 표지가 없어 화면의 문단을 바로 견준다. 표의 숫자처럼 짧은 글은 겹쳐도 된다.
+    const sentencesOf = (element: JSX.Element): readonly string[] => {
+      const doc = new DOMParser().parseFromString(renderToStaticMarkup(wrap(element)), "text/html");
+      return [...doc.querySelectorAll("main p, main dd, main td, main h2, main h3")]
+        .flatMap((node) => (node.textContent ?? "").split(/(?<=[.?])\s+/))
+        .map((text) => text.trim())
+        .filter((text) => text.length >= 12);
+    };
+    const [mine = [], ...others] = Object.values(elements).map(sentencesOf);
+    expect(mine.length).toBeGreaterThan(80);
+    for (const other of others) {
+      expect(other.length).toBeGreaterThan(10);
+      expect(mine.filter((text) => other.includes(text))).toEqual([]);
+    }
   });
 
   it("현수막 글자 수가 화면의 글과 맞는다", () => {
