@@ -19,6 +19,7 @@ import {
 } from "@/components/newyear/kr-ui";
 import { KrFaq } from "@/components/newyear/KrFaq";
 import { fillCopy } from "@/components/newyear/newyear-copy";
+import { SeollalLink } from "@/components/seollal/SeollalLink";
 import { patchClass, type PatchTone } from "@/components/ui/Patch";
 import type { GreetingGroup, GreetingLine, GreetingsCopy } from "@/content/newyear-greetings";
 import cardCopy from "@/i18n/newyear-card.json";
@@ -63,6 +64,7 @@ export function GreetingSheet({ locale, copy, time }: { locale: NewyearGreetings
   const section = (group: GreetingGroup, lead?: string) => (
     <Section key={group.id} group={group} lead={lead} again={ui.again}>
       <Lines locale={locale} copy={copy} time={time} lines={group.lines} />
+      {group.id === seollal.id ? <SeollalLink locale={locale} uxKey={key("to_seollal")} /> : null}
     </Section>
   );
   return (

@@ -1,5 +1,5 @@
 /** 자주 묻는 것이다. 답을 접지 않고 모두 펼쳐 둔다. */
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 
 import { KR_BODY, KR_HEADLINE, KR_LABEL, KrPiece } from "@/components/newyear/kr-ui";
 
@@ -11,7 +11,7 @@ export function KrFaq({
 }: {
   title: string;
   /** `links` 는 답의 근거로 읽은 바깥 글이다. */
-  items: readonly { q: string; a: string; links?: readonly { href: string; label: string }[] }[];
+  items: readonly { q: string; a: ReactNode; links?: readonly { href: string; label: string }[] }[];
   uxKey: string;
   className?: string;
 }): JSX.Element {

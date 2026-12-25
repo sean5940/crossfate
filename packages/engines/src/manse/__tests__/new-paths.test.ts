@@ -10,7 +10,7 @@ const SRC = "packages/engines/src";
 const SRC_URL = new URL("../../", import.meta.url);
 
 /** `lunar/` 의 음력 계산 파일. 만세력·일진·택일과 함께 더한 파일이 아니다. */
-const EXISTING_LUNAR = ["index.ts", "months.ts", "newMoon.ts", "__tests__/lunar.test.ts"].map((path) => `${SRC}/lunar/${path}`);
+const EXISTING_LUNAR = ["index.ts", "months.ts", "newMoon.ts", "__tests__/lunar.test.ts", "__tests__/new-moon.test.ts"].map((path) => `${SRC}/lunar/${path}`);
 
 function filesUnder(dir: string): string[] {
   return readdirSync(fileURLToPath(new URL(`${dir}/`, SRC_URL)), { withFileTypes: true }).flatMap((entry) =>

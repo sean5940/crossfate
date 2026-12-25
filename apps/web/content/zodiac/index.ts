@@ -14,8 +14,12 @@ export interface ZodiacSignCopy {
   say?: string;
 }
 
-export interface ZodiacCopy extends Omit<typeof ko, "signs" | "chant"> {
+export interface ZodiacCopy extends Omit<typeof ko, "signs" | "chant" | "toGanji"> {
   signs: readonly ZodiacSignCopy[];
+  /** 육십갑자 예순 칸이다. 한국어는 `/ganji` 가 따로 있어 두지 않는다. */
+  sixty?: typeof en.sixty;
+  /** 예순 칸 자리에서 `/ganji` 로 보내는 글이다. 그 쪽이 있는 언어에만 있다. */
+  toGanji?: { title: string; text: string };
   /** `sounds` 는 표의 소리와 외우는 소리가 다른 언어에만 있다. */
   chant: { title: string; text: string; sounds?: readonly string[] };
 }

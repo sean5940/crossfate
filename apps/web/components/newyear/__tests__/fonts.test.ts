@@ -12,6 +12,8 @@ interface FontOptions {
   display?: string;
   variable?: string;
   preload?: boolean;
+  fallback?: string[];
+  declarations?: { prop: string; value: string }[];
 }
 
 // Next 변환이 없는 vitest 에서는 글꼴 함수가 던진다. 받은 옵션을 모아 두고 변수 이름만 돌려준다.
@@ -77,7 +79,8 @@ describe("신년 글꼴", () => {
     expect(krSerif.variable).toBe("font--kr-font-serif");
     expect(krSans.variable).toBe("font--kr-font-sans");
     expect(krSeal.variable).toBe("font--kr-font-seal");
-    expect(calls).toHaveLength(3);
+    // 나머지 벌 여섯이 더 있다.
+    expect(calls).toHaveLength(9);
   });
 
   it("모두 swap 으로 두고 큰 파일을 미리 불러오지 않는다", () => {
@@ -91,11 +94,25 @@ describe("신년 글꼴", () => {
     for (const options of calls as FontOptions[]) {
       for (const path of pathsOf(options)) expect(existsSync(resolve(dirname(FONTS_FILE), path)), path).toBe(true);
     }
-    expect(optionsOf("--kr-font-serif").weight).toBe("100 900");
     expect(optionsOf("--kr-font-seal").weight).toBe("700");
-    const sans = optionsOf("--kr-font-sans").src as { path: string; weight: string }[];
-    expect(sans.map(({ weight }) => weight)).toEqual(["400", "500", "700"]);
-    for (const { path, weight } of sans) expect(path).toContain(`-${weight}.`);
+    for (const family of ["serif", "sans"]) {
+      const core = optionsOf(`--kr-font-${family}`).src as { path: string; weight: string }[];
+      expect(core.map(({ weight }) => weight)).toEqual(["400", "500", "700"]);
+      for (const { path, weight } of core) expect(path).toContain(`/${family}-${weight}-core.`);
+    }
+  });
+
+  it("핵심 벌 다음에 같은 서체의 나머지 벌이 오고 나머지 벌은 굵기마다 자기 범위를 단다", () => {
+    const declared = ({ declarations }: FontOptions, prop: string) => declarations?.find((one) => one.prop === prop)?.value;
+    for (const family of ["serif", "sans"]) {
+      const restName = optionsOf(`--kr-font-${family}`).fallback?.[0];
+      const rest = (calls as FontOptions[]).filter((options) => declared(options, "font-family") === restName);
+      expect(rest.map(({ weight }) => weight)).toEqual(["400", "500", "700"]);
+      for (const options of rest) {
+        expect(pathsOf(options)[0]).toContain(`/${family}-${options.weight}-rest.`);
+        expect(declared(options, "unicode-range")).toMatch(/^U\+/);
+      }
+    }
   });
 
   it("화면과 공유 이미지가 같은 낙관 글꼴 파일을 쓴다", () => {
