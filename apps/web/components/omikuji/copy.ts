@@ -48,9 +48,9 @@ export type OmikujiBoxState = "idle" | "waiting" | "exhausted" | "failed";
 
 /**
  * 막대 번호 줄이다(UX-epic-20261220-i2-01). 뽑기 화면과 결과 화면이 함께 쓴다.
- * 문장이 아니라 번호 꼴이라 해요체 문구 목록에 들지 않게 문구 객체 밖에 둔다.
+ * 번호 대신 `{n}` 을 넣으면 틀 글이 된다. 문장이 아니라 번호 꼴이라 해요체 문구 목록에 들지 않게 문구 객체 밖에 둔다.
  */
-export function stickNumberLabel(stickNo: number): string {
+export function stickNumberLabel(stickNo: number | string): string {
   return `산가지 ${stickNo}번`;
 }
 
@@ -348,7 +348,7 @@ export interface OmikujiCopySet {
   slipFrame: OmikujiResultCopy;
   slipResult: OmikujiSlipResultCopy;
   shared: OmikujiSharedCopy;
-  stickNumber(stickNo: number): string;
+  stickNumber(stickNo: number | string): string;
   pastSlipLine(kstDay: DateKey): string;
   pastRoundLine(kstDay: DateKey, drawIndex: OmikujiDrawIndex): string;
   drawDate(kstDay: DateKey): string;

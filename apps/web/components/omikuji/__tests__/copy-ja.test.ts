@@ -12,7 +12,7 @@ import { OMIKUJI_GRADE_PREVIEW_SIZE, omikujiGradePreviewPath, omikujiInvitePrevi
 
 import { omikujiCopy, omikujiForeignCopy } from "../copy-by-locale";
 import { gradeFigureAlt } from "../grade-figure";
-import { buildSlipShareImageSpec } from "../share-image";
+import { buildSlipShareImageSpec } from "../slip-image-spec";
 import { lineBreakUnits } from "../slip-share-image";
 
 /** 한자, 가나, 숫자, 부호만이다. 한글과 로마자가 있으면 걸린다. */
