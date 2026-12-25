@@ -23,9 +23,11 @@ const EPIC = "ux.epic_20261102.01";
 const FIRST = "ux.home_first_screen_ac.01";
 const DRAW = "ux.ko_omikuji_2026_11.01";
 
-const CARD_KEYS = ["personal", "group", "match"].flatMap((card) =>
+const CARD_KEYS = ["personal", "match"].flatMap((card) =>
   ["", "_name", "_desc"].map((part) => `${EPIC}.card_${card}${part}`),
 );
+/** 그룹 화면은 한국어에만 있다. */
+const GROUP_CARD_KEYS = ["", "_name", "_desc"].map((part) => `${EPIC}.card_group${part}`);
 const SYSTEM_KEYS = ["saju", "western", "numerology", "thai"].flatMap((slug) =>
   ["", "_name", "_desc"].map((part) => `${FIRST}.system_${slug}${part}`),
 );
@@ -54,6 +56,7 @@ const KO_KEYS = [
   `${DRAW}.omikuji_entry_lead`,
   `${DRAW}.omikuji_entry`,
   ...DATE_TOOL_KEYS,
+  ...GROUP_CARD_KEYS,
 ];
 
 const PAYMENT_WORDS = /결제|환불|payment|refund|checkout|[0-9][0-9,]*\s*원|[₩$€£¥]\s*[0-9]/i;
@@ -87,7 +90,7 @@ describe("첫 화면", () => {
     const expected = locale === "ko" ? [...COMMON_KEYS, ...KO_KEYS] : COMMON_KEYS;
     expect(expected.filter((key) => byKey(page, key).length !== 1)).toEqual([]);
     if (locale === "en") {
-      for (const key of [`${S3}.types_link`, `${DRAW}.omikuji_entry`]) expect(byKey(page, key), key).toEqual([]);
+      for (const key of [`${S3}.types_link`, `${DRAW}.omikuji_entry`, ...GROUP_CARD_KEYS]) expect(byKey(page, key), key).toEqual([]);
     }
   });
 
@@ -123,7 +126,6 @@ describe("첫 화면", () => {
     const hrefs = [...page.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"));
     const targets = [
       "/birth",
-      "/birth?start=group",
       "/birth?start=match",
       "/newyear",
       "/guides",
@@ -132,7 +134,7 @@ describe("첫 화면", () => {
       "/system/numerology",
       "/system/thai",
       "/legal/terms",
-      ...(locale === "ko" ? ["/santong", "/type"] : []),
+      ...(locale === "ko" ? ["/birth?start=group", "/santong", "/type"] : []),
     ];
     for (const target of targets) expect(hrefs, target).toContain(`${prefix}${target}`);
     expect(hrefs.filter((href) => href?.includes("/newyear"))).toHaveLength(1);
