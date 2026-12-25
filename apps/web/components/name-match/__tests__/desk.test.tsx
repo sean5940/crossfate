@@ -22,7 +22,7 @@ const written = vi.fn<(text: string) => Promise<void>>();
 let host: HTMLElement;
 let root: Root | undefined;
 
-const desk = () => <NameMatchDesk copy={copy} pageUrl={PAGE} path="/name-match" birthHref="/birth" example={["이몽룡", "성춘향"]} />;
+const desk = () => <NameMatchDesk locale="ko" copy={copy} pageUrl={PAGE} path="/name-match" birthHref="/birth" example={["이몽룡", "성춘향"]} />;
 const by = (key: string): HTMLElement | null => host.querySelector(`[data-ux-key="ux.name_match.01.${key}"]`);
 const text = () => host.textContent ?? "";
 const filled = () => [...host.querySelectorAll("a, button")].filter((one) => one.className.includes("bg-(--kr-hongwha)"));
@@ -183,6 +183,69 @@ describe("두 이름을 넣으면", () => {
     await press("blank");
     expect(written).toHaveBeenCalledWith(`${PAGE}?utm_source=name_share&utm_medium=share#7.5.8`);
     expect(text()).toContain(copy.result.copied);
+  });
+});
+
+describe("영어와 일본어 화면", () => {
+  const abroad = async (locale: "en" | "ja", hash = "") => {
+    window.location.hash = hash;
+    root = createRoot(host);
+    const page = <NameMatchDesk locale={locale} copy={nameMatchCopy(locale)} pageUrl={`https://crossfate.app/${locale}/name-match`} path={`/${locale}/name-match`} birthHref="/birth" example={["이몽룡", "성춘향"]} />;
+    await act(async () => root?.render(page));
+    await act(async () => void (await vi.dynamicImportSettled()));
+  };
+  const board = () => host.querySelector(`svg[role="img"]`)?.getAttribute("aria-label");
+
+  it("고른 한글로 풀고 점수를 본 뒤에는 후보를 내밀지 않는다", async () => {
+    await abroad("en");
+    await write("mine", "Sarah");
+    await write("yours", "Noah");
+    expect([...by("mine_hangul")!.querySelectorAll("button")].map((one) => [one.textContent, one.getAttribute("aria-pressed")])).toEqual([["세라", "true"], ["사라", "false"]]);
+    expect(by("yours_hangul")?.textContent).toBe("노아");
+    await act(async () => by("mine_hangul")!.querySelectorAll("button")[1]!.click());
+    await press("go");
+    expect(board()).toBe("Sarah first, 91 percent. Noah first, 57 percent");
+    expect(text()).toContain("Sarah 사라 × Noah 노아");
+    expect(text()).toContain("4 + 4 = 8");
+    expect(by("mine_hangul")).toBeNull();
+    await press("send");
+    expect(share.mock.calls[0]?.[0].url).toBe("https://crossfate.app/en/name-match?utm_source=name_share&utm_medium=share#4.7");
+    expect(JSON.stringify(share.mock.calls)).not.toMatch(/Sarah|Noah|사라|노아/);
+    await press("edit");
+    expect(by("mine_hangul")!.querySelector("[aria-pressed=true]")?.textContent).toBe("사라");
+    await write("mine", "Hannah");
+    expect(by("mine_hangul")!.querySelector("[aria-pressed=true]")?.textContent).toBe("해나");
+  });
+
+  it("목록에 없는 이름은 소리대로 적었다고 밝힌다", async () => {
+    await abroad("en");
+    await write("mine", "Marlow");
+    expect(text()).toContain(nameMatchCopy("en").desk.abroad!.sounded);
+    await write("mine", "Emma");
+    expect(text()).not.toContain(nameMatchCopy("en").desk.abroad!.sounded);
+  });
+
+  it("일본어 화면은 한자를 넣으면 읽는 소리를 묻는다", async () => {
+    await abroad("ja");
+    await write("mine", "\u592a\u90ce");
+    expect(text()).toContain(nameMatchCopy("ja").desk.faults.letters);
+    await write("mine", "さくら");
+    await write("yours", "はると");
+    await press("go");
+    expect(text()).toContain("さくら 사쿠라 × はると 하루토");
+  });
+
+  it("빈 칸을 받은 채 언어를 바꾸면 획수를 이어 붙인다", async () => {
+    await abroad("en", "#7.5.8");
+    const nav = document.createElement("nav");
+    nav.dataset["languageLinks"] = "";
+    nav.innerHTML = `<a href="/ja/name-match">ja</a>`;
+    nav.addEventListener("click", (event) => event.preventDefault());
+    document.body.append(nav);
+    const link = nav.querySelector("a")!;
+    link.click();
+    expect(link.getAttribute("href")).toMatch(/\/ja\/name-match#7\.5\.8$/);
+    nav.remove();
   });
 });
 

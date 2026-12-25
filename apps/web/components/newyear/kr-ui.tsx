@@ -39,6 +39,12 @@ const PIECE_TONES = {
 
 export type KrPieceTone = keyof typeof PIECE_TONES;
 
+/** 줄 친 편지지다. 줄 간격은 읽기 글자의 줄 높이 32 와 같다. 글에 `KR_LETTER` 와 함께 건다. */
+export const LETTER_LINES = {
+  backgroundImage: "repeating-linear-gradient(180deg,transparent 0 31px,var(--kr-letter-line) 31px 32px)",
+} as const;
+export const KR_LETTER = `${KR_READING} [--kr-letter-line:var(--kr-seam)] dark:[--kr-letter-line:var(--kr-ink-muted)]`;
+
 /** 고르지 않은 모시 올이다. 읽는 조각은 글 뒤에서 거의 보이지 않게 옅게 깐다. */
 export function KrWeave({ faint = false }: { faint?: boolean }) {
   return (
@@ -66,16 +72,18 @@ export function KrPiece({
   className,
   children,
   as: Tag = "section",
+  id,
   labelledBy,
 }: {
   tone?: KrPieceTone;
   className?: string;
   children: ReactNode;
   as?: "section" | "div" | "aside";
+  id?: string;
   labelledBy?: string;
 }) {
   return (
-    <Tag className={`${PIECE} ${PIECE_TONES[tone]} ${className ?? ""}`} aria-labelledby={labelledBy}>
+    <Tag id={id} className={`${PIECE} ${PIECE_TONES[tone]} ${className ?? ""}`} aria-labelledby={labelledBy}>
       <KrWeave faint={tone === "read"} />
       {children}
     </Tag>

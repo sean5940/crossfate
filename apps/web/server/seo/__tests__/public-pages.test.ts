@@ -49,9 +49,9 @@ describe("등록표 구성", () => {
     console.info(
       `listPublicPages ko,en: ${Object.entries(counts).map(([k, n]) => `${k} ${n}`).join(", ")}, guide_index 0, guide 0, 합 ${pages.length}, paths 합 ${pathTotal}`,
     );
-    expect(counts).toEqual({ home: 1, system: 4, compare: 6, type_index: 1, type: 32, omikuji: 1, newyear_ddi: 12, legal: 3, bell: 1, newyear: 1, newyear_tojeong: 1, newyear_ddi_index: 1, newyear_card: 1, newyear_family: 1, date_tool: 3, sonnal: 14, age: 1, year_info: 2, samjae: 1, age_year: 12, calendar: 1, sinsal_index: 1, sinsal: 12, korean_name: 1, korean_name_how: 1, method: 1, lunar: 1, zodiac: 1, zodiac_match_index: 1, zodiac_match: 12, name_match: 1 });
-    expect(pages).toHaveLength(132);
-    expect(pathTotal).toBe(233);
+    expect(counts).toEqual({ home: 1, system: 4, compare: 6, type_index: 1, type: 32, omikuji: 1, newyear_ddi: 12, legal: 3, bell: 1, newyear: 1, newyear_tojeong: 1, newyear_ddi_index: 1, newyear_card: 1, newyear_greetings: 1, newyear_family: 1, date_tool: 3, sonnal: 14, age: 1, year_info: 2, samjae: 1, age_year: 12, calendar: 1, sinsal_index: 1, sinsal: 12, korean_name: 1, korean_name_how: 1, method: 1, lunar: 1, zodiac: 1, zodiac_match_index: 1, zodiac_match: 12, pair_match: 1, name_match: 1 });
+    expect(pages).toHaveLength(134);
+    expect(pathTotal).toBe(237);
   });
 
   it("제야의 종은 약관 바로 뒤에 글이 있는 언어(한국어·영어·일본어)마다 주소 하나를 둔다", () => {
@@ -107,7 +107,8 @@ describe("등록표 구성", () => {
       ["zodiac", "zodiac", null, [["ko", "/zodiac"], ["en", "/en/zodiac"]]],
       ["zodiac_match_index", "zodiac_match_index", null, [["ko", "/zodiac-match"], ["en", "/en/zodiac-match"]]],
       ...["rat", "ox", "tiger", "rabbit", "dragon", "snake", "horse", "goat", "monkey", "rooster", "dog", "pig"].map((name) => [`zodiac_match:${name}`, "zodiac_match", name, [["ko", `/zodiac-match/${name}`], ["en", `/en/zodiac-match/${name}`]]]),
-      ["name_match", "name_match", null, [["ko", "/name-match"]]],
+      ["pair_match", "pair_match", null, [["ko", "/match"]]],
+      ["name_match", "name_match", null, [["ko", "/name-match"], ["en", "/en/name-match"]]],
     ]);
   });
 
@@ -201,9 +202,9 @@ describe("등록표 구성", () => {
 
 describe("공개 페이지 수", () => {
   it("그 언어 경로가 있는 항목만 세고 영어를 끄면 영어는 0이다", () => {
-    // 위 등록표 구성 시험의 경로 합 233 = 한국어 130 + 영어 103 (이름 궁합은 한국어에만 있고 띠 궁합 열셋은 두 언어에 있고 신살 열셋은 한국어에만 있고 한국 이름 둘은 영어에만 있고 약관 3개도 공통 영어 판이 있고 나이표 묶음 열여섯은 2027년 소개만 영어 판이 있다)
-    expect(countPublicPages("ko", KO_EN)).toBe(130);
-    expect(countPublicPages("en", KO_EN)).toBe(103);
+    // 위 등록표 구성 시험의 경로 합 237 = 한국어 132 + 영어 105 (두 생일 궁합은 한국어에만 있고 인사말 쪽과 띠 궁합 열셋과 이름 궁합은 두 언어에 있고 신살 열셋은 한국어에만 있고 한국 이름 둘은 영어에만 있고 약관 3개도 공통 영어 판이 있고 나이표 묶음 열여섯은 2027년 소개만 영어 판이 있다)
+    expect(countPublicPages("ko", KO_EN)).toBe(132);
+    expect(countPublicPages("en", KO_EN)).toBe(105);
     expect(countPublicPages("en", { ENABLED_LOCALES: "ko" })).toBe(0);
   });
 });
@@ -244,6 +245,10 @@ describe("비공개 경로 판정", () => {
     ["/result/abc", true],
     ["/en/match/abc", true],
     ["/ja/invite/abc", true],
+    ["/match/abc", true],
+    ["/match", false],
+    ["/en/match", false],
+    ["/invite", true],
     ["/type/abc", false],
     ["/en", false],
     ["/", false],

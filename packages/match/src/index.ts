@@ -180,3 +180,4 @@ export function matchRead(a: CrossReading, b: CrossReading): MatchReading {
 }
 
 export { sortByInterest };
+export { matchTier, toScore, type MatchTier } from "./score";

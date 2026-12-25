@@ -1,0 +1,97 @@
+/**
+ * 가나로 적은 이름을 한글로 옮긴다. 국립국어원 「외래어 표기법」 표 4(일본어의 가나와 한글 대조표)를 따른다.
+ * 낱말 첫머리의 か·た 줄은 예사소리로, 가운데는 거센소리로 적는다. 긴소리는 따로 적지 않는다. 순수 함수다.
+ */
+import { withTail } from "./compose";
+
+/** 첫머리와 가운데의 소리가 다른 글자다. */
+const HEAD: Readonly<Record<string, string>> = {
+  か: "가", き: "기", く: "구", け: "게", こ: "고", た: "다", ち: "지", て: "데", と: "도",
+  きゃ: "갸", きゅ: "규", きょ: "교", ちゃ: "자", ちゅ: "주", ちょ: "조", ちぇ: "제",
+};
+
+const REST: Readonly<Record<string, string>> = {
+  あ: "아", い: "이", う: "우", え: "에", お: "오",
+  か: "카", き: "키", く: "쿠", け: "케", こ: "코",
+  さ: "사", し: "시", す: "스", せ: "세", そ: "소",
+  た: "타", ち: "치", つ: "쓰", て: "테", と: "토",
+  な: "나", に: "니", ぬ: "누", ね: "네", の: "노",
+  は: "하", ひ: "히", ふ: "후", へ: "헤", ほ: "호",
+  ま: "마", み: "미", む: "무", め: "메", も: "모",
+  や: "야", ゆ: "유", よ: "요",
+  ら: "라", り: "리", る: "루", れ: "레", ろ: "로",
+  わ: "와", ゐ: "이", ゑ: "에", を: "오",
+  が: "가", ぎ: "기", ぐ: "구", げ: "게", ご: "고",
+  ざ: "자", じ: "지", ず: "즈", ぜ: "제", ぞ: "조",
+  だ: "다", ぢ: "지", づ: "즈", で: "데", ど: "도",
+  ば: "바", び: "비", ぶ: "부", べ: "베", ぼ: "보",
+  ぱ: "파", ぴ: "피", ぷ: "푸", ぺ: "페", ぽ: "포",
+  きゃ: "캬", きゅ: "큐", きょ: "쿄", ぎゃ: "갸", ぎゅ: "규", ぎょ: "교",
+  しゃ: "샤", しゅ: "슈", しょ: "쇼", じゃ: "자", じゅ: "주", じょ: "조", ぢゃ: "자", ぢゅ: "주", ぢょ: "조",
+  ちゃ: "차", ちゅ: "추", ちょ: "초",
+  にゃ: "냐", にゅ: "뉴", にょ: "뇨", ひゃ: "햐", ひゅ: "휴", ひょ: "효",
+  びゃ: "뱌", びゅ: "뷰", びょ: "뵤", ぴゃ: "퍄", ぴゅ: "퓨", ぴょ: "표",
+  みゃ: "먀", みゅ: "뮤", みょ: "묘", りゃ: "랴", りゅ: "류", りょ: "료",
+  // 밖에서 온 이름에 쓰는 가나다. 표 4 에 없어 들리는 소리대로 둔다.
+  しぇ: "셰", じぇ: "제", ちぇ: "체", てぃ: "티", でぃ: "디", でゅ: "듀", とぅ: "투", どぅ: "두",
+  ふぁ: "파", ふぃ: "피", ふぇ: "페", ふぉ: "포", うぃ: "위", うぇ: "웨", うぉ: "워",
+  ゔ: "부", ゔぁ: "바", ゔぃ: "비", ゔぇ: "베", ゔぉ: "보",
+};
+
+const O_ROW = "おこそとのほもよろをごぞどぼぽょ";
+const U_ROW = "うくすつぬふむゆるぐずづぶぷゅ";
+const I_ROW = "きしちにひみりぎじぢびぴ";
+const A_ROW = "あかさたなはまやらわがざだばぱゃ";
+const E_ROW = "えけせてねへめれげぜでべぺ";
+
+/** 앞 글자의 홀소리를 길게 끄는 글자다. え 줄 뒤의 い 는 「게이코」 처럼 적으므로 여기 들지 않는다. */
+function isLong(kana: string, before: string | undefined, first: boolean): boolean {
+  if (kana === "ー") return true;
+  if (before === undefined) return false;
+  const vowel = before.at(-1)!;
+  if (kana === "う") return O_ROW.includes(vowel) || U_ROW.includes(vowel);
+  if (kana === "お") return O_ROW.includes(vowel);
+  if (kana === "あ") return A_ROW.includes(vowel);
+  if (kana === "え") return E_ROW.includes(vowel);
+  // 「けいいち」 의 둘째 い 는 다음 이름자의 첫소리다. 홀로 선 い 뒤에서는 낱말 첫머리일 때만 길게 끈 소리로 본다.
+  if (kana === "い") return I_ROW.includes(vowel) || (vowel === "い" && first);
+  return false;
+}
+
+const toHiragana = (text: string): string => text.replace(/[\u30a1-\u30f6]/g, (kana) => String.fromCharCode(kana.charCodeAt(0) - 0x60));
+
+/** 가나가 아닌 글자가 있으면 null 이다. 띄어 쓴 성과 이름은 따로 옮겨 붙인다. */
+export function hangulOfKana(typed: string): string | null {
+  const words = toHiragana(typed.normalize("NFKC")).split(/[\s・=-]+/).filter(Boolean);
+  if (words.length === 0) return null;
+  let all = "";
+  for (const word of words) {
+    let out = "";
+    let before: string | undefined;
+    for (let at = 0; at < word.length; ) {
+      const pair = word.slice(at, at + 2);
+      const kana = pair in REST ? pair : word[at]!;
+      if (kana === "っ" || kana === "ん") {
+        const joined = withTail(out.at(-1) ?? "", kana === "っ" ? "ㅅ" : "ㄴ");
+        if (joined === null) return null;
+        out = out.slice(0, -1) + joined;
+        before = undefined;
+      } else if (isLong(kana, before, at === 1)) {
+        if (out === "") return null;
+        // 길게 끈 소리 뒤에는 다시 끌지 않는다. 「ゆういち」 의 い 는 새 글자다.
+        before = undefined;
+      } else {
+        const sound = (at === 0 ? HEAD[kana] : undefined) ?? REST[kana];
+        if (sound === undefined) return null;
+        out += sound;
+        before = kana;
+      }
+      at += kana.length;
+    }
+    all += out;
+  }
+  return all;
+}
+
+/** 가나를 옮기면 나올 수 있는 한글 글자다. 화면이 이 글자만 담은 글꼴을 쓴다. */
+export const KANA_SYLLABLES: readonly string[] = [...new Set([...Object.values(HEAD), ...Object.values(REST)])].flatMap((one) => [one, withTail(one, "ㄴ")!, withTail(one, "ㅅ")!]);

@@ -57,6 +57,7 @@ export function ConsentBanner({ messages, privacyHref, onChoose }: ConsentBanner
       ref={sectionRef}
       aria-label={messages.regionLabel}
       data-ux-key={`${KEY}.banner`}
+      data-print-hide=""
       className="fixed inset-x-0 bottom-0 z-50 border-t border-[var(--color-line)] bg-[var(--color-card)] px-4 py-2"
     >
       {/* 처음 온 사람의 첫 화면을 덜 가리게 글과 링크를 한 덩어리로 흘린다. 넓은 폭은 글 오른쪽에 단추를 둔다. */}
