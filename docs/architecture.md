@@ -204,7 +204,9 @@ crossfate/
     - 줄만 내리려면 `wrangler secret put BELL_WISH_LINE` 에 `off` 를 넣는다. 화면은 「내 줄」 로 돌아가고 종은 그대로 돈다.
     - 여럿이 치는 종을 내리려면 `wrangler secret put BELL_TOGETHER` 에 `off` 를 넣는다. 이미 퍼진 `/bell/<아이디>` 주소는 혼자 치는 종으로 열리고 소원 번호는 남는다. 그 종을 켜 둔 화면에서는 치기가 실패했다고 알린다.
     - 로그에 「한 시간에 걸 수 있는 소원지를 다 걸었습니다」 가 이어지면 `BELL_WISH_LINE` 을 `off` 로 바꾼다.
-    - 마지막에 올린 판이 운영에 나가 있지 않으면 `secret put` 이 10215 로 거절된다. 그때는 `wrangler versions deploy <적어 둔 id>@100% --yes` 로 켜기 전이나 하나만 켠 판으로 돌아간다. `wrangler versions secret put` 은 쓰지 않는다. 마지막에 올린 판에 값을 붙이므로 승인받지 않은 코드가 나갈 수 있다.
+    - 마지막에 올린 판이 운영에 나가 있지 않으면 `secret put` 이 10215 로 거절된다. 그때는 `wrangler rollback <적어 둔 id> --yes --message "<까닭>"` 으로 켜기 전이나 하나만 켠 판으로 돌아간다. 코드도 그 판으로 돌아가므로 뒤에 올린 화면이 함께 사라진다.
+    - `wrangler versions deploy <id>@100%` 로는 돌아가지 못한다. 그 판이 나가 있던 뒤로 비밀값이 바뀌었으면 10220 으로 거절된다. 2026년 12월 25일에 미리보기에서 셋을 모두 해 보고 확인했다. 배포 도구의 스스로 되돌림도 이 명령을 쓴다. 그래서 배포 감시 10분 동안에는 비밀값을 바꾸지 않는다.
+    - `wrangler versions secret put` 은 쓰지 않는다. 마지막에 올린 판에 값을 붙이므로 승인받지 않은 코드가 나갈 수 있다.
     - 다시 배포하면 판 id 를 새로 적는다. 2026년 12월 29일 밤 뒤에는 `release:dev` 로 후보도 올리지 않는다.
 - 모두의 소원줄(스위치 `BELL_WISH_LINE`): `apps/web/server/bell/wish-store.ts` 의 약속을 메모리·파일·D1 세 구현이 함께 지킨다.
   - 표는 `0016_bell_wishes.sql` 의 셋이다. 줄 전체의 장수와 최근 소원 번호(`bell_wish_lines`), 소원마다의 장수(`bell_wish_counts`), 시간대마다의 장수(`bell_wish_hours`)만 남는다. 누가 언제 걸었는지는 남기지 않는다.
