@@ -1,6 +1,6 @@
 # 한 번만 쓰는 workflow 다. main·에픽 브랜치에 합치지 않는다.
 # 공유 그림 기준 파일은 고정 arm64 Docker 이미지 안에서만 뽑힌다(ADR-0053 2.4). 로컬에 docker 가 없어 GitHub 의 arm64 러너에서
-# 저장소 스크립트 dump-share-image-baseline.ts 를 그대로 돌리고 결과 파일을 받는다.
+# 저장소 스크립트 dump-share-image-baseline.ts 를 그대로 돌리고 결과 파일을 기록에 찍는다.
 # before 는 공유 그림의 낮밤을 떼기 전 커밋이다. 지금 기준 파일이 바이트까지 같게 나오는지 보아 이 러너의 결과를 믿을 수 있는지 확인한다.
 name: tmp-share-image-dump
 on:
@@ -17,13 +17,15 @@ jobs:
       matrix:
         include:
           - name: before
-            ref: 1125e747b48dbaa213356307c7592c54764f1c8e
+            ref: 981b909c3697edde65e7576940a2c8e28bc01207
           - name: after
-            ref: 35af4ceea3ff6a6e21b604b3afbb7bc56b4f981d
+            ref: 26621911064f16473ae0206c796cc33a9fdc1274
+    name: dump-${{ matrix.name }}
     steps:
       - uses: actions/checkout@v5
         with:
           ref: ${{ matrix.ref }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:
@@ -35,8 +37,9 @@ jobs:
           COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
       - run: node apps/web/scripts/dump-share-image-baseline.ts
       - run: git diff --stat
-      - uses: actions/upload-artifact@v4
-        with:
-          name: share-image-baseline-${{ matrix.name }}
-          path: apps/web/test-support/__fixtures__/share-image-baseline.json
-          retention-days: 3
+      - name: 기준 파일 찍기
+        run: |
+          sha256sum apps/web/test-support/__fixtures__/share-image-baseline.json
+          echo "BASELINE-BEGIN"
+          cat apps/web/test-support/__fixtures__/share-image-baseline.json
+          echo "BASELINE-END"
