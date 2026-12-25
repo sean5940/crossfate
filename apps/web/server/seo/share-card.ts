@@ -30,6 +30,8 @@ export type ShareArt =
   | { kind: "strokes"; known: readonly number[] }
   /** 나무 상에 놓은 그릇이다. 화면의 상과 같은 그림을 쓴다. */
   | { kind: "table"; rows: readonly (readonly DishKind[])[] }
+  /** 지방 종이 두 장이다. 누구의 지방도 아니게 본관 자리를 비우고 끝의 「신위」 만 쓴다. */
+  | { kind: "jibang" }
   /** `public/types` 의 그림 이름이다. 하나면 크게, 넷이면 두 줄로 놓는다. */
   | { kind: "type"; names: readonly string[] }
   | { kind: "system"; slugs: readonly string[] }

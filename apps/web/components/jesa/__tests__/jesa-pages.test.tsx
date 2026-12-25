@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
-// 제사상 차림과 제사 순서의 서버 HTML 을 본다. 스크립트 없이 읽는 사람이 받는 글이 이 글이다.
+// 제사상 차림과 제사 순서, 지방 쓰는 법의 서버 HTML 을 본다. 스크립트 없이 읽는 사람이 받는 글이 이 글이다.
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
+import { JibangPage } from "@/components/jesa/JibangPage";
 import { OrderPage } from "@/components/jesa/OrderPage";
 import { SangPage } from "@/components/jesa/SangPage";
 import { BOARD_COPY, BOARD_WORDS, DISH_NAMES, ROW_NOTES, SANG_SOURCES, TOGETHER_NAMES } from "@/content/jesa/sang";
+import { JIBANG_SOURCES } from "@/content/jesa/jibang";
 import { GIJE, ORDER_SOURCES } from "@/content/jesa/order";
 import { jesaTexts } from "@/content/jesa/seo";
 import { JESA_SOURCES } from "@/content/jesa/sources";
@@ -27,6 +29,8 @@ const doc = (page: ReactElement) =>
   new DOMParser().parseFromString(renderToStaticMarkup(<I18nProvider locale="ko" messages={pickClientMessages(getMessages("ko").ui)}>{page}</I18nProvider>), "text/html");
 const sang = doc(<SangPage locale="ko" now={NOW} />);
 const order = doc(<OrderPage locale="ko" />);
+const jibang = doc(<JibangPage locale="ko" />);
+const PAGES = [["sang", sang, SANG_SOURCES], ["order", order, ORDER_SOURCES], ["jibang", jibang, JIBANG_SOURCES]] as const;
 /** 바닥글과 내비를 뺀 이 쪽의 글이다. */
 const mainOf = (page: Document) => page.querySelector("main") ?? page.body;
 const textOf = (node: Element | null | undefined) => (node?.textContent ?? "").replace(/\s+/g, " ").trim();
@@ -81,33 +85,35 @@ describe("제사 순서", () => {
   });
 });
 
-describe("두 쪽의 글", () => {
+describe("세 쪽의 글", () => {
   const paragraphs = (page: Document) => new Set([...mainOf(page).querySelectorAll("p, dd, li, td")].filter((node) => node.children.length < 3 && node.closest('[data-ux-key$=".sources"]') === null).map(textOf).filter((text) => text.length > 18));
 
-  it("같은 문단이 없다", () => {
-    const shared = [...paragraphs(sang)].filter((text) => paragraphs(order).has(text));
+  it.each([[sang, order], [sang, jibang], [order, jibang]])("같은 문단이 없다", (one, other) => {
+    const shared = [...paragraphs(one)].filter((text) => paragraphs(other).has(text));
     // 출처 목록은 두 쪽이 같은 원문을 대기도 해서 세지 않는다. 이어서 보기의 링크와 확인한 날은 두 쪽에 함께 있다.
     expect(shared.filter((text) => !/보기$|원문을 확인했어요/.test(text))).toEqual([]);
   });
 
-  it.each([["sang", sang], ["order", order]] as const)("%s 쪽은 나무라거나 남녀로 몫을 나누지 않고 운세를 권하지 않는다", (_, page) => {
+  it.each(PAGES)("%s 쪽은 나무라거나 남녀로 몫을 나누지 않고 운세를 권하지 않는다", (name, page) => {
     const text = textOf(mainOf(page).querySelector("[data-print-area]") ?? mainOf(page));
-    for (const word of ["전통 규격", "어긋난", "정성이 부족", "조상 덕", "귀신", "노여", "남자", "여자", "며느리", "맏아들", "장남", "올해", "우리만", "처음으로 만든", "55.9"]) expect(text, word).not.toContain(word);
+    for (const word of ["전통 규격", "어긋난", "정성이 부족", "조상 덕", "귀신", "노여", "맏아들", "장남", "올해", "우리만", "처음으로 만든", "55.9"]) expect(text, word).not.toContain(word);
+    // 지방의 글귀는 남자분과 여자분이 다르고 며느리가 맡을 때의 글귀가 없다고 밝힌다.
+    if (name !== "jibang") for (const word of ["남자", "여자", "며느리"]) expect(text, word).not.toContain(word);
     for (const href of [...mainOf(page).querySelectorAll("a")].map((a) => a.getAttribute("href") ?? "")) expect(href).not.toMatch(/santong|match|sonnal|newyear|birth/);
-    expect(text).not.toMatch(/[\u3400-\u9fff\uf900-\ufaff]/);
+    if (name !== "jibang") expect(text).not.toMatch(/[\u3400-\u9fff\uf900-\ufaff]/);
   });
 
-  it.each([["sang", sang, SANG_SOURCES], ["order", order, ORDER_SOURCES]] as const)("%s 쪽은 적어 둔 출처를 모두 링크로 싣는다", (_, page, keys) => {
+  it.each(PAGES)("%s 쪽은 적어 둔 출처를 모두 링크로 싣는다", (_, page, keys) => {
     const hrefs = [...page.querySelectorAll('[data-ux-key$=".sources"] a')].map((a) => a.getAttribute("href"));
     expect(hrefs).toEqual(keys.map((key) => JESA_SOURCES[key].url));
     expect(new Set(hrefs).size).toBe(keys.length);
   });
 
   it("출처를 어느 쪽에서도 쓰지 않는 채로 남기지 않는다", () => {
-    expect(new Set([...SANG_SOURCES, ...ORDER_SOURCES])).toEqual(new Set(Object.keys(JESA_SOURCES)));
+    expect(new Set([...SANG_SOURCES, ...ORDER_SOURCES, ...JIBANG_SOURCES])).toEqual(new Set(Object.keys(JESA_SOURCES)));
   });
 
   it("검색에 나가는 글과 화면 제목에 해를 적지 않는다", () => {
-    for (const kind of ["jesa", "jesa_sang"] as const) expect(Object.values(jesaTexts(kind, "ko")).join(" ")).not.toMatch(/\d{4}/);
+    for (const kind of ["jesa", "jesa_sang", "jesa_jibang"] as const) expect(Object.values(jesaTexts(kind, "ko")).join(" ")).not.toMatch(/\d{4}/);
   });
 });

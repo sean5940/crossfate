@@ -19,7 +19,7 @@ import { CALENDAR_YEAR } from "@/server/calendar/year-calendar";
 import { findPublicPage } from "@/server/seo/public-pages";
 
 import { Board } from "./Board";
-import { ANCHOR, Basis, CELL, HEAD_CELL, Items, JesaFrame, More, READ, SendPiece, Sources } from "./parts";
+import { ANCHOR, Basis, CELL, HEAD_CELL, Items, JesaFrame, More, READ, SeeJibang, SendPiece, Sources } from "./parts";
 
 const headId = (board: BoardKey) => `${board}-title`;
 
@@ -32,7 +32,9 @@ export function SangPage({ locale, now }: { locale: JesaLocale; now: Date }): JS
   return (
     <JesaFrame page="sang" locale={locale} path={path} title={heading} jumps={BOARD_KEYS.map((id) => ({ id, label: BOARD_COPY[id].short }))}>
       <div className="mt-4 grid gap-10 min-[1100px]:gap-12">
-        <Beside board="gije" />
+        <Beside board="gije">
+          <SeeJibang page="sang" locale={locale} className="mt-2" />
+        </Beside>
         <div className="grid gap-x-6 gap-y-10 min-[1100px]:grid-cols-2">
           <Stacked board="seol" lead={feast("seol")} />
           <Stacked board="chuseok" lead={feast("chuseok")} />
@@ -65,7 +67,7 @@ export function SangPage({ locale, now }: { locale: JesaLocale; now: Date }): JS
 }
 
 /** 상과 그 상을 읽는 말이다. 넓은 폭에서는 말이 상의 오른쪽에 온다. */
-function Beside({ board }: { board: BoardKey }): JSX.Element {
+function Beside({ board, children }: { board: BoardKey; children?: ReactNode }): JSX.Element {
   const { title, basis, notes } = BOARD_COPY[board];
   return (
     <section id={board} aria-labelledby={headId(board)} className={`${ANCHOR} grid break-inside-avoid gap-x-6 min-[1100px]:grid-cols-[minmax(0,1fr)_minmax(0,336px)] min-[1100px]:grid-rows-[auto_1fr]`}>
@@ -78,6 +80,7 @@ function Beside({ board }: { board: BoardKey }): JSX.Element {
       <div className="mt-3 min-[1100px]:col-start-2 min-[1100px]:row-start-2 min-[1100px]:mt-0">
         <Basis>{basis}</Basis>
         <Items items={notes} className="mt-3" />
+        {children}
       </div>
     </section>
   );

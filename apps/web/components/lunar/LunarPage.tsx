@@ -24,7 +24,7 @@ import { AGE_PATH } from "@/lib/birth-year/years";
 import { CALENDAR_ORIGIN, CALENDAR_PATH } from "@/lib/calendar/paths";
 import { dateToolHref } from "@/lib/date-tools/entries";
 import { todayInKorea } from "@/lib/date-tools/today";
-import { JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
+import { JESA_JIBANG_PATH, JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
 import { faqVars } from "@/lib/lunar/faq";
 import { LUNAR_PATH } from "@/lib/lunar/paths";
 
@@ -98,6 +98,7 @@ function More({ locale, copy }: { locale: LunarLocale; copy: LunarCopy }): JSX.E
       ? [
           { key: "jesa_sang", href: publicPath(locale, JESA_SANG_PATH), label: JESA_ENTRY[locale].seeSang },
           { key: "jesa", href: publicPath(locale, JESA_PATH), label: JESA_ENTRY[locale].seeOrder },
+          { key: "jesa_jibang", href: publicPath(locale, JESA_JIBANG_PATH), label: JESA_ENTRY[locale].seeJibang },
         ]
       : []),
     { key: "calendar", href: publicPath(locale, CALENDAR_PATH), label: more.calendar },

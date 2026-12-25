@@ -11,7 +11,7 @@ import { publicPath } from "@/i18n/public-path";
 import { JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
 import { findPublicPage } from "@/server/seo/public-pages";
 
-import { ANCHOR, Basis, CELL, HEAD_CELL, Items, JesaFrame, More, READ, SendPiece, Sources } from "./parts";
+import { ANCHOR, Basis, CELL, HEAD_CELL, Items, JesaFrame, More, READ, SeeJibang, SendPiece, Sources } from "./parts";
 
 const JUMPS = [
   { id: "gije", label: GIJE.short },
@@ -25,7 +25,7 @@ export function OrderPage({ locale }: { locale: JesaLocale }): JSX.Element {
   return (
     <JesaFrame page="order" locale={locale} path={path} title={heading} jumps={JUMPS}>
       <div className="mt-4 grid gap-0.5">
-        <GijePiece />
+        <GijePiece locale={locale} />
         <div className="grid gap-0.5 min-[1100px]:grid-cols-2">
           <KrPiece tone="jjok">
             <h2 id="short" className={`${KR_HEADLINE} ${ANCHOR}`}>
@@ -75,7 +75,7 @@ export function OrderPage({ locale }: { locale: JesaLocale }): JSX.Element {
   );
 }
 
-function GijePiece(): JSX.Element {
+function GijePiece({ locale }: { locale: JesaLocale }): JSX.Element {
   const { title, basis, ready, parts, items } = GIJE;
   const startOf = (at: number) => parts.slice(0, at).reduce((sum, { steps }) => sum + steps.length, 1);
   return (
@@ -87,6 +87,7 @@ function GijePiece(): JSX.Element {
         <h3 className={KR_BRAND}>{ready.title}</h3>
         <p className={`${KR_READING} mt-1`}>{ready.text}</p>
         <p className={`${KR_LABEL} text-(--kr-text-muted)`}>{ready.name}</p>
+        <SeeJibang page="order" locale={locale} className="mt-1" />
       </div>
       <div className="mt-6 grid gap-x-10 gap-y-6 min-[1100px]:grid-cols-2">
         {parts.map(({ title: name, steps }, at) => (

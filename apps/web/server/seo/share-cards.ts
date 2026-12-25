@@ -256,6 +256,7 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   },
   jesa_sang: (page, locale) => jesaCard("jesa_sang", page, locale),
   jesa: (page, locale) => jesaCard("jesa", page, locale),
+  jesa_jibang: (page, locale) => jesaCard("jesa_jibang", page, locale),
   method: (page, locale) => {
     if (!isMethodLocale(locale)) throw new Error(`${locale} 의 사주 계산 방법 글이 없습니다`);
     const { pillars } = methodExample("seoul");
@@ -269,16 +270,17 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   guide: (page, locale) => ({ file: fileOf(page), title: guideCardTitle(publicPageTitle(page, locale), locale), art: { kind: "book" } }),
 };
 
-/** 두 쪽의 그림에 놓는 상이다. 이름을 적지 않아도 갈리는 음식만 놓는다. */
-const JESA_TABLES: Readonly<Record<JesaPageKind, Extract<ShareCard["art"], { kind: "table" }>["rows"]>> = {
-  jesa_sang: [["rice", "cup", "soup"], ["jeon", "fish"], ["jujube", "pear", "persimmon"]],
-  jesa: [["rice", "soup"], ["cup", "spoon"]],
+/** 세 쪽의 그림이다. 상에는 이름을 적지 않아도 갈리는 음식만 놓는다. */
+const JESA_ART: Readonly<Record<JesaPageKind, ShareCard["art"]>> = {
+  jesa_sang: { kind: "table", rows: [["rice", "cup", "soup"], ["jeon", "fish"], ["jujube", "pear", "persimmon"]] },
+  jesa: { kind: "table", rows: [["rice", "soup"], ["cup", "spoon"]] },
+  jesa_jibang: { kind: "jibang" },
 };
 
 function jesaCard(kind: JesaPageKind, page: PublicPage, locale: SiteLocale): ShareCard {
   if (!isJesaLocale(locale)) throw new Error(`${locale} 의 제사 글이 없습니다`);
   const { heading, shareLine } = jesaTexts(kind, locale);
-  return { file: fileOf(page), title: heading, line: shareLine, art: { kind: "table", rows: JESA_TABLES[kind] } };
+  return { file: fileOf(page), title: heading, line: shareLine, art: JESA_ART[kind] };
 }
 
 /** 이름 궁합 그림에 놓는 획수다. 좁은 칸이 없어 숫자가 크게 보인다. */

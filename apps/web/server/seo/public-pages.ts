@@ -26,7 +26,7 @@ import { findCompare } from "@/lib/compareGuide";
 import { DATE_TOOL_ENTRIES, dateToolHref } from "@/lib/date-tools/entries";
 import { SONNAL_MONTHS, sonnalHref } from "@/lib/date-tools/sonnal";
 import { LEGAL_SLUGS, legalDocs } from "@/lib/legal";
-import { JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
+import { JESA_JIBANG_PATH, JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
 import { KOREAN_NAME_HOW_PATH, KOREAN_NAME_PATH } from "@/lib/korean-name/paths";
 import { METHOD_PATH } from "@/lib/method/paths";
 import { LUNAR_PATH } from "@/lib/lunar/paths";
@@ -82,6 +82,7 @@ export type PublicPageKind =
   | "pair_match"
   | "name_match"
   | "jesa_sang"
+  | "jesa_jibang"
   | "jesa";
 
 export interface PublicPage {
@@ -134,6 +135,7 @@ export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | read
   pair_match: MATCH_PAGE_LOCALES,
   name_match: NAME_MATCH_LOCALES,
   jesa_sang: JESA_LOCALES,
+  jesa_jibang: JESA_LOCALES,
   jesa: JESA_LOCALES,
 };
 
@@ -286,7 +288,7 @@ export function listPublicPages(env?: Env): readonly PublicPage[] {
   const nameMatchPaths = new Map(localesOf("name_match").map((l) => [l, publicPath(l, NAME_MATCH_PATH)]));
   if (nameMatchPaths.size > 0) pages.push(entry("name_match", "name_match", null, nameMatchPaths));
 
-  for (const [kind, path] of [["jesa_sang", JESA_SANG_PATH], ["jesa", JESA_PATH]] as const) {
+  for (const [kind, path] of [["jesa_sang", JESA_SANG_PATH], ["jesa", JESA_PATH], ["jesa_jibang", JESA_JIBANG_PATH]] as const) {
     const paths = new Map(localesOf(kind).map((l) => [l, publicPath(l, path)]));
     if (paths.size > 0) pages.push(entry(kind, kind, null, paths));
   }
