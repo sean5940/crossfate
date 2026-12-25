@@ -25,11 +25,15 @@ interface Props {
   /** 넘기지 않으면 감싼 `InviteFormClient` 가 건넨 제출 동작을 쓴다. */
   action?: (prev: FormState, formData: FormData) => Promise<FormState>;
   submitLabel: string;
+  /** 채운 단추는 화면에 하나다. 이 폼 말고 할 일이 먼저인 화면은 테두리 단추로 둔다. */
+  submitVariant?: "primary" | "secondary";
   /** 출생지에서 처음 골라 둘 나라. 페이지가 접속한 나라를 보고 정한다. */
   defaultCountry: string;
   /** 궁합 폼일 때 초대한 사람의 아이디를 함께 보낸다. */
   inviterId?: string;
   nicknameLabel?: string;
+  /** 닉네임 칸 아래 안내다. 이 이름이 누구에게 보이는지 적는다. */
+  nicknameHint?: string;
   /**
    * 인수 시험이 요소를 찾는 data-ux-key 값. 넘기지 않으면 속성을 달지 않는다.
    * `submit` 은 버튼에, `submitText` 는 버튼 안 글자에 단다. 한 요소에 Key 를 둘 달 수 없어 옛 Key 를 글자로 옮길 때 쓴다.
@@ -57,9 +61,11 @@ interface Props {
 export function BirthForm({
   action,
   submitLabel,
+  submitVariant = "primary",
   defaultCountry,
   inviterId,
   nicknameLabel,
+  nicknameHint,
   uxKeys,
   extraFields,
   heading,
@@ -296,9 +302,15 @@ export function BirthForm({
           type="text"
           maxLength={12}
           autoComplete="off"
+          aria-describedby={nicknameHint === undefined ? undefined : "nickname-hint"}
           className={`mt-1.5 ${FIELD_CLASS}`}
           placeholder={t.nicknamePlaceholder}
         />
+        {nicknameHint === undefined ? null : (
+          <p id="nickname-hint" className={HINT}>
+            {nicknameHint}
+          </p>
+        )}
       </div>
 
       {state.error && (
@@ -323,7 +335,7 @@ export function BirthForm({
       )}
 
       {/* 안내 전문(동의를 받는 언어는 동의 칸) 바로 다음 형제가 제출 버튼이어야 해서 숨은 칸과 대기 표시는 버튼 뒤에 둔다. */}
-      <Button type="submit" disabled={pending} uxKey={uxKeys?.submit}>
+      <Button type="submit" variant={submitVariant} disabled={pending} uxKey={uxKeys?.submit}>
         <span data-ux-key={uxKeys?.submitText}>{pending ? t.pending : submitLabel}</span>
       </Button>
 

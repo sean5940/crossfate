@@ -207,7 +207,6 @@
     "whoDefault": "người ấy",
     "title": "Xem độ hợp đôi với {who}",
     "lead": "Chỉ cần nhập ngày sinh là có kết quả hợp đôi. Điểm và luận giải đều miễn phí. Gửi lại link kết quả là cả hai cùng xem được. Không cần đăng ký.",
-    "ownerLead": "Gửi link bên dưới, người kia chỉ cần nhập ngày sinh. Nhờ người đó gửi lại link kết quả thì bạn cũng xem được. Điểm và luận giải đều miễn phí.",
     "howTitle": "Chúng tôi xem hợp đôi như thế này",
     "howItems": [
       "<b>Tính thích dẫn dắt thì khác nhau mới thoải mái.</b> Cả hai cùng xông lên thì va chạm, cả hai cùng lùi lại thì chẳng quyết được gì.",
@@ -220,11 +219,9 @@
     "partnerNickname": "Biệt danh người được mời"
   },
   "inviteLink": {
-    "title": "Link gửi cho người ấy",
-    "body": "Người nhận link nhập ngày sinh là có kết quả hợp đôi của hai người.",
-    "shareText": "Xem tụi mình hợp nhau không nhé? Chỉ cần nhập ngày sinh thôi.",
-    "copied": "Đã sao chép",
-    "copy": "Sao chép link mời"
+    "title": "Link gửi cho bạn bè",
+    "shareText": "Đi du lịch với mình thì ai hợp nhất nhỉ? Chỉ cần nhập ngày sinh là có kết quả hợp đôi.",
+    "copy": "Sao chép link"
   },
   "match": {
     "metaTitle": "Kết quả hợp đôi - CROSSFATE",

@@ -1,32 +1,42 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { createMatch } from "@/app/actions";
 import { BirthForm } from "@/components/BirthForm";
 import { PrivacyNotice, PrivacySummary, formUxKey, getFormPrivacyMessages, privacyPolicyHref } from "@/components/forms/PrivacySummary";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
+import { BoardPeople, BoardSlots } from "@/components/invite/FriendBoard";
 import { InviteFormClient } from "@/components/invite/InviteFormClient";
 import { INVITE_FORM_PATCH, InvitePageBody, getInviteFormMessages } from "@/components/invite/InvitePageBody";
+import { RefreshOnReturn } from "@/components/invite/RefreshOnReturn";
 import { SendLinkBox } from "@/components/invite/SendLinkBox";
+import { friendBoardUxKey } from "@/components/invite/ux-key";
 import { InviteLink } from "@/components/InviteLink";
-import { KR_BODY, KR_BRAND, KR_CAPTION } from "@/components/newyear/kr-ui";
+import { KR_BODY, KR_BRAND, KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch } from "@/components/ui/Patch";
 import { birthConsentCopy } from "@/i18n/birth-consent";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
+import { friendBoardCopy, sendCopyOf, type FriendBoardCopy } from "@/i18n/friend-board";
 import { publicPath } from "@/i18n/public-path";
 import { rich } from "@/i18n/rich";
 import { pageContext } from "@/i18n/server";
 import { visitorCountry } from "@/lib/geo/visitor";
+import { kakaoOpenUrl, lunarDevice } from "@/lib/lunar/device";
 import { asAppLocale } from "@/lib/start-intent";
 import { getReading } from "@/lib/store";
 import { requestOrigin } from "@/lib/typeArt";
 import { minAgeFor } from "@/server/age-gate/age-gate-config";
 import { getAgeGateConfig } from "@/server/age-gate/age-gate-source";
 import { underAgeNoticeText } from "@/server/age-gate/notice";
+import { loadFriendBoard, type FriendBoard } from "@/server/invite/friend-board";
 import { getInviteRoleCheck } from "@/server/invite/invite-role";
+import { inviteShareImage, kakaoKeyFor } from "@/server/invite/invite-send";
 import { readRequestCookieHeader } from "@/server/result-view/request-cookie";
+
+const OPEN_OUTSIDE_CLASS = `${KR_LABEL} inline-flex min-h-12 items-center underline underline-offset-4`;
 
 type Params = { params: Promise<{ locale: string; id: string }> };
 
@@ -39,8 +49,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 /**
  * 초대 화면.
  *
- * 초대한 사람은 여기서 링크를 복사해 보내고, 초대받은 사람은 같은 주소에서
- * 자기 생일만 넣으면 된다. 가입은 어느 쪽도 필요 없다.
+ * 초대한 사람은 여기서 링크 하나를 여러 친구에게 보내고 친구가 생일을 넣을 때마다 장면마다 누구와 잘 맞는지 본다.
+ * 초대받은 사람은 같은 주소에서 자기 생일만 넣으면 된다. 가입은 어느 쪽도 필요 없다.
  */
 export default async function InvitePage({ params }: Params) {
   const { locale, ui } = await pageContext(params);
@@ -51,6 +61,19 @@ export default async function InvitePage({ params }: Params) {
   if (!inviter) notFound();
   // 초대 주소의 아이디가 곧 초대한 사람의 결과 아이디다. 그 결과의 소유 쿠키가 있으면 만든 사람이다.
   const role = await getInviteRoleCheck().roleOf({ inviteId: id, inviterResultId: id }, await readRequestCookieHeader());
+
+  const boardCopy = friendBoardCopy(locale);
+  // 받은 사람의 화면에서는 읽지 않는다. 누가 몇 명 봤는지는 만든 사람만 안다.
+  const board =
+    role === "owner" ? await loadFriendBoard(inviter, { locale, someone: boardCopy.someone, inviter: boardCopy.inviter }) : null;
+  // 카카오톡 안의 브라우저는 소유 쿠키를 따로 쓴다. 만든 사람도 거기서는 받은 사람으로 보여 바깥 브라우저로 가는 길을 둔다.
+  const inKakao = lunarDevice((await headers()).get("user-agent") ?? "") === "kakao";
+  const inviteUrl = async (readingId: string) => `${await requestOrigin()}${publicPath(locale, `/invite/${readingId}`)}`;
+  const openOutside = async (readingId: string) => (
+    <a href={kakaoOpenUrl(await inviteUrl(readingId))} data-ux-key={friendBoardUxKey("01", "open_outside")} className={OPEN_OUTSIDE_CLASS}>
+      {boardCopy.openOutside}
+    </a>
+  );
 
   const who = inviter.nickname
     ? fmt(t.whoNamed, { name: inviter.nickname })
@@ -86,6 +109,8 @@ export default async function InvitePage({ params }: Params) {
       <InviteFormClient role={role} submit={createMatch}>
         <BirthForm
           submitLabel={formMessages.submit}
+          // 만든 사람에게는 보내기가 먼저라 그 단추만 채운다.
+          submitVariant={role === "owner" ? "secondary" : "primary"}
           defaultCountry={country}
           inviterId={id}
           // 받은 사람은 자기 이름을 넣으므로 생년월일 화면과 같은 「닉네임」 이다.
@@ -114,7 +139,7 @@ export default async function InvitePage({ params }: Params) {
               href={privacyPolicyHref(app ?? "en")}
             />
           }
-          notice={<PrivacyNotice screen="06" text={ui.birth.privacyNote} />}
+          notice={<PrivacyNotice screen="06" text={role === "owner" ? boardCopy.ownerNotice : ui.birth.privacyNote} />}
           consent={consentCopy && { copy: consentCopy, policyHref: privacyPolicyHref(app ?? "en") }}
         />
       </InviteFormClient>
@@ -124,8 +149,8 @@ export default async function InvitePage({ params }: Params) {
   // 보낼 링크 상자는 초대를 만든 브라우저에만 그린다. 주소 표시는 서버가 만들고 복사·공유는 `InviteLink` 가 브라우저 주소로 한다.
   const sendLinkBox =
     role === "owner" ? (
-      <SendLinkBox title={ui.inviteLink.title} url={`${await requestOrigin()}${publicPath(locale, `/invite/${id}`)}`}>
-        <InviteLink readingId={id} />
+      <SendLinkBox title={ui.inviteLink.title} url={await inviteUrl(id)} note={boardCopy.sendNote}>
+        <InviteLink readingId={id} copy={sendCopyOf(boardCopy)} image={inviteShareImage(locale)} kakaoKey={kakaoKeyFor(locale)} />
       </SendLinkBox>
     ) : null;
 
@@ -134,13 +159,31 @@ export default async function InvitePage({ params }: Params) {
       <InvitePageBody
         role={role}
         // 닉네임이 없으면 "상대"라 "상대과의"가 되지 않게 틀이 받침을 본다.
-        title={fmt(t.title, { who })}
-        // 결과 링크를 보내는 쪽은 받은 사람이다. 만든 사람에게는 돌려받으라고 말한다.
-        lead={role === "owner" ? t.ownerLead : t.lead}
+        title={role === "owner" ? boardCopy.title : fmt(t.title, { who })}
+        lead={role === "owner" ? ownerLead(boardCopy, board) : t.lead}
+        leadLink={inKakao && board?.elsewhere ? await openOutside(board.elsewhere) : null}
         form={form}
         howTo={howTo}
         sendLinkBox={sendLinkBox}
+        board={
+          board && (
+            <>
+              <BoardSlots locale={locale} board={board} />
+              {board.people.length > 0 && <BoardPeople locale={locale} people={board.people} />}
+            </>
+          )
+        }
       />
+      {role === "owner" && <RefreshOnReturn />}
     </PageFrame>
   );
+}
+
+/** 목록을 읽지 못한 때는 아무도 없는 때와 같은 글이다. */
+function ownerLead(copy: FriendBoardCopy, board: FriendBoard | null): string {
+  if (board === null) return copy.leadNone;
+  const [latest] = board.people;
+  if (latest === undefined) return board.elsewhere === null ? copy.leadNone : copy.elsewhere;
+  const { length: count } = board.people;
+  return count === 1 ? fmt(copy.leadOne, { name: latest.name }) : fmt(copy.leadMany, { count, name: latest.name });
 }

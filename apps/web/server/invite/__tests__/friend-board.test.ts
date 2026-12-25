@@ -125,10 +125,11 @@ describe("사람 세기", () => {
 describe("밖으로 나가는 값", () => {
   it("상대의 생년월일과 결과 아이디가 없다", () => {
     const people = [reading("secret-1", OTHER, "현우"), { ...reading("secret-2", { date: "1988-01-02" }), invitedMe: true }];
-    const { people: shown, ...rest } = board(me("지민"), people);
-    const out = JSON.stringify({ ...rest, people: shown.map(({ matchId: _matchId, ...p }) => p) });
+    const made = board(me("지민"), people);
+    // 궁합 아이디(`m-…`)는 링크에 쓰여 나간다.
+    const out = JSON.stringify(made).replaceAll(/"m-[^"]*"/g, "");
     expect(out).not.toMatch(/secret|1991|1988|1994/);
-    expect(rest.slots).toHaveLength(5);
+    expect(made.slots).toHaveLength(5);
   });
 
   it("사람마다 한 줄이 있고 두 번 셈해도 같다", () => {

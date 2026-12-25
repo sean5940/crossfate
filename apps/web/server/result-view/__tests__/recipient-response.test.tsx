@@ -9,7 +9,7 @@ import { createRequire } from "node:module";
 import type { ReactElement } from "react";
 
 import { computeAll, type BirthInput } from "@crossfate/engines";
-import { buildLuckReport, luckyItems, systemSummaries, thaiDayTable } from "@crossfate/narrate";
+import { buildLuckReport, honor, luckyItems, systemSummaries, thaiDayTable } from "@crossfate/narrate";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AppLocale } from "@/i18n/config";
@@ -20,11 +20,15 @@ const held = vi.hoisted(() => ({
   cookie: "",
   readings: new Map<string, unknown>(),
   groups: null as unknown,
+  /** 저장된 궁합이다. 앞에 적은 것이 더 최근이다. */
+  matches: [] as { id: string; a: string; b: string }[],
+  listMatchesOf: vi.fn(),
+  userAgent: "",
 }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({
-  headers: async () => new Headers(held.cookie === "" ? {} : { cookie: held.cookie }),
+  headers: async () => new Headers({ ...(held.cookie === "" ? {} : { cookie: held.cookie }), "user-agent": held.userAgent }),
   cookies: async () => {
     const all = held.cookie.split("; ").filter(Boolean).map((part) => {
       const eq = part.indexOf("=");
@@ -59,7 +63,11 @@ vi.mock("@/lib/db", async (importOriginal) => ({
   store: () => ({
     kind: "file",
     getReading: async (id: string) => held.readings.get(id) ?? null,
-    getMatch: async (id: string) => (id === "m-1" ? { id, a: "r-a", b: "r-b", createdAt: "2026-11-02T01:00:00.000Z" } : null),
+    getMatch: async (id: string) => {
+      const match = held.matches.find((m) => m.id === id);
+      return match ? { ...match, createdAt: "2026-11-02T01:00:00.000Z" } : null;
+    },
+    listMatchesOf: held.listMatchesOf,
     findPurchase: async () => null,
   }),
 }));
@@ -74,6 +82,8 @@ vi.mock("@/server/groups/group-store", async (importOriginal) => ({
 
 import { matchWithLabel, recipientCopy, typeOfLabel } from "@/components/recipient/copy";
 import { I18nProvider } from "@/i18n/client";
+import { fmt } from "@/i18n/format";
+import { friendBoardCopy } from "@/i18n/friend-board";
 import { getMessages, pickClientMessages } from "@/i18n/messages";
 import { ownerCookieHeader } from "@/lib/ownership";
 import { createMemoryGroupStore } from "@/server/groups/memory-group-store";
@@ -196,7 +206,20 @@ beforeEach(() => {
   vi.stubEnv("ENABLED_LOCALES", LOCALES.join(","));
   vi.stubEnv("FORTUNE_CALENDAR_PHASES", "week,year,group");
   held.cookie = "";
+  held.userAgent = "";
   held.groups = createMemoryGroupStore();
+  held.matches = [{ id: "m-1", a: "r-a", b: "r-b" }];
+  held.listMatchesOf.mockReset().mockImplementation(async (id: string, limit: number) =>
+    held.matches
+      .filter((m) => m.a === id || m.b === id)
+      .slice(0, limit)
+      .map((m, i) => ({
+        id: m.id,
+        createdAt: new Date(Date.UTC(2026, 10, 2) - i * 60_000).toISOString(),
+        a: held.readings.get(m.a),
+        b: held.readings.get(m.b),
+      })),
+  );
   held.readings = new Map(
     IDS.map((id): [string, StoredReading] => [id, { id, input: personOf(id).input, createdAt: "2026-11-02T01:00:00.000Z" }]),
   );
@@ -376,21 +399,127 @@ describe("궁합 공유 상자의 제목과 안내", () => {
   });
 });
 
-describe("초대 화면의 첫머리 안내", () => {
-  it.each(LOCALES)("%s: 받은 사람에게는 결과 링크를 보내라 하고 만든 사람에게는 돌려받으라 한다", async (locale) => {
-    const invite = await pageOf("invite");
-    const { lead, ownerLead } = getMessages(locale).ui.invite;
-    const textOf = async () => new JSDOM(await pageHtml(invite, locale, "r-a")).window.document.body.textContent ?? "";
-    expect(ownerLead).not.toBe(lead);
+describe("초대를 만든 사람의 화면", () => {
+  const SEND = "ux.epic_20261104.06.send_link_box";
+  const SLOTS = "ux.friend_board.01.slots";
+  const PEOPLE = "ux.friend_board.01.people";
+  const FORM = "ux.epic_20261104.06.invite_form";
+  const ALL = [FORM, PEOPLE, SLOTS, SEND];
 
-    const guest = await textOf();
-    expect(guest).toContain(lead);
-    expect(guest).not.toContain(ownerLead);
-
+  const setName = (id: string, nickname: string) => held.readings.set(id, { ...(held.readings.get(id) as StoredReading), nickname });
+  async function ownerDoc(locale: AppLocale): Promise<{ html: string; doc: Document }> {
     held.cookie = await ownerCookieHeader(["r-a"]);
-    const owner = await textOf();
-    expect(owner).toContain(ownerLead);
-    expect(owner).not.toContain(lead);
+    const html = await pageHtml(await pageOf("invite"), locale, "r-a");
+    return { html, doc: new JSDOM(html).window.document };
+  }
+  const at = (doc: Document, key: string) => doc.querySelector(`[data-ux-key="${key}"]`);
+  const slotRows = (doc: Document) => [...at(doc, SLOTS)!.querySelectorAll("dl > div")].map((row) => row.querySelector("dd")?.textContent);
+  /** 채운 단추와 그 단추가 얹힌 조각이다. */
+  const filled = (doc: Document) =>
+    [...doc.querySelectorAll('[data-ui="button-primary"]')].map((b) => [b.textContent, b.closest('[data-ui="patch"]')?.className ?? ""] as const);
+
+  it.each(LOCALES)("%s: 아무도 없으면 장면 이름만 보이고 보내기, 자리, 폼 차례다", async (locale) => {
+    held.matches = [];
+    const copy = friendBoardCopy(locale);
+    const { html, doc } = await ownerDoc(locale);
+    expect(doc.querySelector("h1")?.textContent).toBe(copy.title);
+    expect(html).toContain(copy.leadNone.replaceAll("'", "&#x27;"));
+    expect(orderOf(html, ALL)).toEqual([SEND, SLOTS, FORM]);
+    expect(slotRows(doc)).toEqual(["", "", "", "", ""]);
+    expect(html).not.toContain(copy.slotEmpty);
+  });
+
+  it.each(LOCALES)("%s: 한 명이면 그 사람의 이름이 든 자리만 있다", async (locale) => {
+    setName("r-b", "Sam");
+    const copy = friendBoardCopy(locale);
+    const { html, doc } = await ownerDoc(locale);
+    expect(orderOf(html, ALL)).toEqual([SEND, SLOTS, PEOPLE, FORM]);
+    expect(slotRows(doc).length).toBeGreaterThan(0);
+    for (const names of slotRows(doc)) expect(names).toContain("Sam");
+    expect(doc.body.textContent).toContain(copy.slotNoteOne);
+    expect(doc.body.textContent).toContain(fmt(copy.leadOne, { name: honor("Sam", locale) }));
+  });
+
+  it("두 명부터 다섯 자리를 모두 그리고 최근에 본 사람부터 둘의 궁합 화면으로 잇는다", async () => {
+    held.matches = [{ id: "m-3", a: "r-d", b: "r-a" }, { id: "m-2", a: "r-a", b: "r-c" }, ...held.matches];
+    setName("r-b", "현우");
+    setName("r-c", "민지");
+    const { html, doc } = await ownerDoc("ko");
+    expect(orderOf(html, ALL)).toEqual([SEND, SLOTS, PEOPLE, FORM]);
+    expect(slotRows(doc)).toHaveLength(5);
+    expect(doc.body.textContent).toContain("지금까지 3명과 궁합을 봤어요. 최근에 본 사람: 초대한 사람");
+    const links = [...at(doc, PEOPLE)!.querySelectorAll("a")];
+    expect(links.map((a) => [a.getAttribute("href"), a.querySelector("span")?.textContent])).toEqual([
+      ["/match/m-3", "초대한 사람"],
+      ["/match/m-2", "민지님"],
+      ["/match/m-1", "현우님"],
+    ]);
+  });
+
+  it("열두 명까지 펼치고 나머지는 접는다", async () => {
+    held.matches = Array.from({ length: 15 }, (_, i) => {
+      const id = `r-many-${i}`;
+      held.readings.set(id, { id, nickname: `친구${i}`, input: { date: `19${80 + i}-03-0${(i % 9) + 1}` }, createdAt: "2026-11-02T01:00:00.000Z" });
+      return { id: `m-many-${i}`, a: "r-a", b: id };
+    });
+    const { doc } = await ownerDoc("ko");
+    const details = at(doc, PEOPLE)!.querySelector("details")!;
+    expect(details.querySelector("summary")?.textContent).toBe("3명 더 보기");
+    expect(details.querySelectorAll("a")).toHaveLength(3);
+    expect(at(doc, PEOPLE)!.querySelectorAll("a")).toHaveLength(15);
+  });
+
+  it("같은 자리에 넷이 들면 셋까지 적고 나머지는 수로 적는다", async () => {
+    held.matches = Array.from({ length: 4 }, (_, i) => {
+      const id = `r-same-${i}`;
+      held.readings.set(id, { id, nickname: `친구${i}`, input: personOf("r-b").input, createdAt: "2026-11-02T01:00:00.000Z" });
+      return { id: `m-same-${i}`, a: "r-a", b: id };
+    });
+    const { doc } = await ownerDoc("ko");
+    for (const names of slotRows(doc)) expect(["친구0님, 친구1님, 친구2님 +1", "아직 비어 있어요"]).toContain(names);
+    expect(slotRows(doc)).toContain("친구0님, 친구1님, 친구2님 +1");
+  });
+
+  it.each(LOCALES)("%s: 상대의 결과 아이디와 생일이 응답에 없다", async (locale) => {
+    held.matches = [{ id: "m-3", a: "r-d", b: "r-a" }, { id: "m-2", a: "r-a", b: "r-c" }, ...held.matches];
+    const { html } = await ownerDoc(locale);
+    for (const id of ["r-b", "r-c", "r-d"]) expect(html, id).not.toMatch(new RegExp(`(?<![a-z])${id}(?![a-z-])`));
+    expect(found(html, tracesOf(["r-b", "r-c", "r-d"], locale))).toEqual([]);
+  });
+
+  it("목록을 읽지 못해도 보내기와 폼이 있고 모인 사람 자리만 빠진다", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    held.listMatchesOf.mockRejectedValue(new Error("읽기 실패"));
+    const { html, doc } = await ownerDoc("ko");
+    expect(orderOf(html, ALL)).toEqual([SEND, FORM]);
+    expect(doc.body.textContent).toContain(friendBoardCopy("ko").leadNone);
+    expect(log).toHaveBeenCalled();
+    log.mockRestore();
+  });
+
+  it("남의 링크에 넣은 내 시험만 있으면 처음 만든 브라우저를 알려 주고 카카오톡 안에서만 여는 링크를 둔다", async () => {
+    held.readings.set("r-first", { ...(held.readings.get("r-a") as StoredReading), id: "r-first" });
+    held.matches = [{ id: "m-9", a: "r-first", b: "r-a" }];
+    const copy = friendBoardCopy("ko");
+    const outside = (doc: Document) => at(doc, "ux.friend_board.01.open_outside")?.getAttribute("href");
+
+    const usual = (await ownerDoc("ko")).doc;
+    expect(usual.body.textContent).toContain(copy.elsewhere);
+    expect(outside(usual)).toBeUndefined();
+
+    held.userAgent = "Mozilla/5.0 (iPhone) KAKAOTALK 11.0.0";
+    const url = new URL(outside((await ownerDoc("ko")).doc)!);
+    expect(url.protocol).toBe("kakaotalk:");
+    expect(url.searchParams.get("url")).toMatch(/\/invite\/r-first$/);
+  });
+
+  it.each(LOCALES)("%s: 채운 단추는 보내기 하나이고 어두운 판에서도 갈라져 보이는 조각에 있다", async (locale) => {
+    for (const matches of [[], held.matches]) {
+      held.matches = matches;
+      const buttons = filled((await ownerDoc(locale)).doc);
+      expect(buttons.map(([label]) => label)).toEqual([friendBoardCopy(locale).send]);
+      expect(buttons[0]![1]).toMatch(/kr-saemosi|kr-yeonchija/);
+    }
   });
 });
 

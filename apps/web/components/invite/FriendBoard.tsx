@@ -1,0 +1,107 @@
+/** 초대 링크 하나로 모인 궁합을 만든 사람에게 보이는 조각 둘이다. 서버 컴포넌트다. 이름과 갈래와 궁합 아이디만 받는다. */
+import Link from "next/link";
+import type { JSX } from "react";
+
+import type { BoardAxis } from "@crossfate/match";
+import type { Locale } from "@crossfate/narrate";
+
+import { KR_BODY, KR_BRAND, KR_LABEL } from "@/components/newyear/kr-ui";
+import { Patch } from "@/components/ui/Patch";
+import { localePath } from "@/i18n/config";
+import { fmt } from "@/i18n/format";
+import { friendBoardCopy, type FriendBoardCopy } from "@/i18n/friend-board";
+import type { FriendBoard, FriendBoardPerson } from "@/server/invite/friend-board";
+
+import { friendBoardUxKey } from "./ux-key";
+
+/** 아무도 없을 때 장면 이름만 놓는 차례다. 사람이 든 뒤의 차례와 같다. */
+const EMPTY_SLOTS: FriendBoard["slots"] = (["M2", "M5", "M3", "M4", "M1"] as const).map((axis) => ({ axis, names: [] }));
+
+/** 같은 자리에 여럿이 들면 이만큼만 이름을 적는다. */
+const SLOT_NAMES = 3;
+
+/** 펼쳐 두는 사람 수다. 나머지는 접는다. */
+const OPEN_PEOPLE = 12;
+
+function slotNote(copy: FriendBoardCopy, { people, capped }: Pick<FriendBoard, "people" | "capped">): string | null {
+  if (people.length === 0) return null;
+  if (people.length === 1) return copy.slotNoteOne;
+  return capped ? copy.slotNoteCapped : copy.slotNote;
+}
+
+export function BoardSlots({ locale, board }: { locale: Locale; board: Pick<FriendBoard, "people" | "slots" | "capped"> }): JSX.Element {
+  const copy = friendBoardCopy(locale);
+  const empty = board.people.length === 0;
+  const note = slotNote(copy, board);
+  return (
+    <Patch tone="kr-saemosi" uxKey={friendBoardUxKey("01", "slots")}>
+      <dl aria-label={copy.title} className="divide-y divide-(--kr-seam-line)">
+        {(empty ? EMPTY_SLOTS : board.slots).map(({ axis, names }) => (
+          <div key={axis} className="flex min-h-10 flex-wrap items-center justify-between gap-x-4 py-1.5">
+            <dt className={`${KR_LABEL} text-(--kr-text-muted)`}>{slotLabel(copy, axis)}</dt>
+            <dd className={names.length > 0 ? `${KR_BRAND} [overflow-wrap:anywhere] break-keep` : `${KR_LABEL} text-(--kr-text-muted)`}>
+              {empty ? null : names.length > 0 ? slotNames(locale, names) : copy.slotEmpty}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {note === null ? null : (
+        <p data-ux-key={friendBoardUxKey("01", "slot_note")} className={`${KR_LABEL} mt-3 break-keep text-(--kr-text-muted)`}>
+          {note}
+        </p>
+      )}
+    </Patch>
+  );
+}
+
+const slotLabel = (copy: FriendBoardCopy, axis: BoardAxis) => copy.slots[axis];
+
+function slotNames(locale: Locale, names: readonly string[]): string {
+  const shown = names.slice(0, SLOT_NAMES).join(locale === "ja" ? "、" : ", ");
+  return names.length > SLOT_NAMES ? `${shown} +${names.length - SLOT_NAMES}` : shown;
+}
+
+export function BoardPeople({ locale, people }: { locale: Locale; people: readonly FriendBoardPerson[] }): JSX.Element {
+  const copy = friendBoardCopy(locale);
+  const rest = people.slice(OPEN_PEOPLE);
+  return (
+    <Patch tone="kr-yeonjjok" weave uxKey={friendBoardUxKey("01", "people")}>
+      <h2 className={`${KR_BRAND} break-keep`}>{copy.peopleTitle}</h2>
+      <PeopleList locale={locale} copy={copy} people={people.slice(0, OPEN_PEOPLE)} />
+      {rest.length === 0 ? null : (
+        <details className="border-t border-(--kr-seam-line)">
+          <summary className={`${KR_LABEL} flex min-h-12 cursor-pointer list-none items-center underline underline-offset-4`}>
+            {fmt(copy.more, { count: rest.length })}
+          </summary>
+          <PeopleList locale={locale} copy={copy} people={rest} />
+        </details>
+      )}
+    </Patch>
+  );
+}
+
+function PeopleList({ locale, copy, people }: { locale: Locale; copy: FriendBoardCopy; people: readonly FriendBoardPerson[] }): JSX.Element {
+  return (
+    <ul className="mt-2 divide-y divide-(--kr-seam-line)">
+      {people.map(({ matchId, name, line }) => (
+        <li key={matchId}>
+          {/* 줄 전체가 둘의 궁합 화면으로 가는 링크다. 상대의 결과 화면으로는 잇지 않는다. */}
+          <Link
+            href={localePath(locale, `/match/${matchId}`)}
+            prefetch={false}
+            data-ux-key={friendBoardUxKey("01", "person")}
+            className="flex min-h-14 flex-col justify-center py-2"
+          >
+            <span className={`${KR_BODY} font-bold underline underline-offset-4 [overflow-wrap:anywhere]`}>{name}</span>
+            <span className={`${KR_LABEL} break-keep`}>{lineText(copy, line)}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function lineText(copy: FriendBoardCopy, { kind, axis }: FriendBoardPerson["line"]): string {
+  // 가장 가까운 갈래를 고를 때 M1 은 빠지므로(`pickBoard`) 그 글은 없다.
+  return kind === "closest" && axis !== "M1" ? copy.closest[axis] : copy.fit[axis];
+}

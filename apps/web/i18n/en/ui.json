@@ -207,7 +207,6 @@
     "whoDefault": "the person who invited you",
     "title": "See how you match with {who}",
     "lead": "Just enter your date of birth to see your compatibility. The score and full reading are free. Send back the result link and you can both see it. No sign-up needed.",
-    "ownerLead": "Send the link below. The other person just adds a birth date. Ask them to send back the result link so you can see it too. It's all free.",
     "howTitle": "How we read compatibility",
     "howItems": [
       "<b>Temperaments work best when they differ.</b> If you both push to the front, you clash; if you both hang back, nothing gets going.",
@@ -220,11 +219,9 @@
     "partnerNickname": "Partner's nickname"
   },
   "inviteLink": {
-    "title": "Link to send your partner",
-    "body": "When the person who gets this link enters their birthday, both of your results appear side by side on one page.",
-    "shareText": "Want to see how we match? Just add your birth date.",
-    "copied": "Copied",
-    "copy": "Copy invite link"
+    "title": "Link for your friends",
+    "shareText": "Who'd be my best match for a trip? Add your birth date and see how we match.",
+    "copy": "Copy link"
   },
   "match": {
     "metaTitle": "Compatibility results - Crossfate",
