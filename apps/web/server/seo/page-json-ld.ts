@@ -51,12 +51,19 @@ export function webPageJsonLdBlock(
   });
 }
 
-/** 첫 화면에서 그 쪽으로 오는 두 칸짜리 길이다. 가드는 다른 블록과 같다. */
-export function breadcrumbJsonLdBlock(page: PublicPage, locale: SiteLocale, homeName: string, name: string): string | null {
+/** 첫 화면에서 그 쪽으로 오는 길이다. 사이에 묶음 쪽이 있으면 `parent` 로 넣는다. 가드는 다른 블록과 같다. */
+export function breadcrumbJsonLdBlock(
+  page: PublicPage,
+  locale: SiteLocale,
+  homeName: string,
+  name: string,
+  parent?: { page: PublicPage; name: string },
+): string | null {
   const home = findPublicPage("home")?.paths.get(locale);
   if (!isIndexingReleased() || home === undefined || page.paths.get(locale) === undefined) return null;
   return breadcrumbJsonLd([
     { name: homeName, url: absoluteUrl(home) },
+    ...(parent ? [{ name: parent.name, url: pageAlternates(parent.page, locale).canonical }] : []),
     { name, url: pageAlternates(page, locale).canonical },
   ]);
 }

@@ -35,3 +35,8 @@ export const animalOf = (branch: Branch): string => ANIMALS[BRANCHES.indexOf(bra
 
 /** 달력의 해로 부르는 띠다. 입춘을 따지지 않는다. */
 export const branchOfYear = (year: number): Branch => BRANCHES[(((year - 4) % 12) + 12) % 12]!;
+
+const COUNT_WORDS = ["", "하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열", "열하나", "열둘"] as const;
+
+/** 1부터 12까지 세는 말이다. */
+export const countWord = (count: number): string => COUNT_WORDS[count] ?? String(count);

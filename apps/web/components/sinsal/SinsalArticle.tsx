@@ -44,7 +44,7 @@ export function SinsalArticle({ locale, slug }: { locale: SinsalLocale; slug: Ca
   const page = SINSAL_PAGES[slug];
   const { name } = page;
   return (
-    <SinsalFrame locale={locale} path={sinsalPath(slug)}>
+    <SinsalFrame locale={locale} path={sinsalPath(slug)} here={name} ux={UX}>
       <SinsalProvider>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-10">
           <PatchGrid columns={1} className="min-[1100px]:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">

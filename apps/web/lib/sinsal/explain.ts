@@ -134,10 +134,21 @@ export function verdictNote({ id, verdict, differs, overlap }: SinsalResult): st
   return null;
 }
 
-/** 도구 화면의 패 아래에 놓는 한 줄이다. 「달의 오」 다. */
+/** 찾은 자리를 짧게 적는다. 「달의 오」, 두 글자가 붙은 간지면 「날 기둥 경진」, 짝이면 「해와 날의 자·미」 다. */
 export function shortSpot({ id, spots, pairs }: SinsalResult, pillars: SinsalPillars): string {
-  if (id === "goegang") return `날 기둥 ${ganjiOf(pillars.day)}`;
   const [pair] = pairs ?? [];
   if (pair) return `${josa(PILLAR_WORDS[pair.a], "과")} ${PILLAR_WORDS[pair.b]}의 ${letterName(pillars[pair.a]!.branch, "branch")}·${letterName(pillars[pair.b]!.branch, "branch")}`;
-  return spots.map((spot) => `${PILLAR_WORDS[spot.at]}의 ${letterAt(pillars, spot)}`).join(", ");
+  if (id === "hyeonchim") return `${COUNTS[spots.length]} 글자`;
+  const whole = (at: Spot["at"]) => spots.filter((spot) => spot.at === at).length === 2;
+  return spots
+    .filter(({ at, part }) => part === "stem" || !whole(at))
+    .map((spot) => (whole(spot.at) ? `${PILLAR_WORDS[spot.at]} 기둥 ${ganjiOf(pillars[spot.at]!)}` : `${PILLAR_WORDS[spot.at]}의 ${letterAt(pillars, spot)}`))
+    .join(", ");
+}
+
+/** 패 아래의 한 줄이다. 갈리는 패는 갈린다는 말을 앞에 둔다. */
+export function cardLine(result: SinsalResult, pillars: SinsalPillars): string {
+  if (result.verdict === "no") return "없어요";
+  if (result.verdict === "few") return `${shortSpot(result, pillars)}만 있어요`;
+  return result.verdict === "split" ? `갈려요, ${shortSpot(result, pillars)}` : shortSpot(result, pillars);
 }

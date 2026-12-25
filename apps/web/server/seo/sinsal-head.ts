@@ -5,6 +5,7 @@ import { SINSAL_INDEX } from "@/content/sinsal/index-page";
 import { SINSAL_PAGES } from "@/content/sinsal/pages";
 import type { SinsalLocale } from "@/i18n/sinsal-locales";
 import type { CardSlug } from "@/lib/sinsal/cards";
+import { countWord } from "@/lib/sinsal/words";
 
 import { alternatesMetadata } from "./alternates";
 import { breadcrumbJsonLdBlock, webPageJsonLdBlock } from "./page-json-ld";
@@ -29,7 +30,7 @@ export function sinsalMetadata(target: Target, locale: SinsalLocale, shared = 0)
   const page = pageOf(target);
   const { description } = textOf(target);
   const title = publicPageTitle(page, locale);
-  const text = shared > 0 ? { title: `사주에 든 패 ${shared}장을 받았어요`, description: SINSAL_INDEX.sharedDescription } : { title, description };
+  const text = shared > 0 ? { title: `내 사주에 든 패 ${countWord(shared)}, 너는?`, description: SINSAL_INDEX.sharedDescription } : { title, description };
   return {
     title,
     description,
@@ -42,5 +43,6 @@ export function sinsalMetadata(target: Target, locale: SinsalLocale, shared = 0)
 export function sinsalJsonLd(target: Target, locale: SinsalLocale): readonly string[] {
   const page = pageOf(target);
   const { name, description } = textOf(target);
-  return [webPageJsonLdBlock(page, locale, description, name), breadcrumbJsonLdBlock(page, locale, "교차운세", name)].filter((block) => block !== null);
+  const parent = target === null ? undefined : { page: pageOf(null), name: SINSAL_INDEX.name };
+  return [webPageJsonLdBlock(page, locale, description, name), breadcrumbJsonLdBlock(page, locale, "교차운세", name, parent)].filter((block) => block !== null);
 }

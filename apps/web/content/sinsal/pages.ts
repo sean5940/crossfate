@@ -9,12 +9,11 @@ import type { BookId } from "./books";
 export interface SinsalPage {
   name: string;
   hanja: string;
-  /** 도구 화면의 패 아래에 놓는 짧은 뜻이다. */
-  short: string;
   /** 브라우저 제목이다. 서비스 이름은 붙이지 않는다. */
   title: string;
   description: string;
-  answer: readonly [string, string];
+  /** 첫 화면의 답이다. 두세 문장을 한 줄씩 적는다. */
+  answer: readonly string[];
   meaning: readonly string[];
   find: readonly string[];
   book: readonly string[];
@@ -28,12 +27,11 @@ export const SINSAL_PAGES: Readonly<Record<CardSlug, SinsalPage>> = {
   dohwasal: {
     name: "도화살",
     hanja: "\u6843\u82b1\u715e",
-    short: "사람 눈길을 끄는 매력",
     title: "도화살 뜻, 내 사주에 있는지 바로 찾기",
     description: "도화살은 복숭아꽃에서 온 이름이에요. 생년월일을 넣으면 자·오·묘·유 가운데 내 도화 글자가 있는지 알려 드려요.",
     answer: [
-      "복숭아꽃에서 온 이름이고 옛 책이 고운 얼굴과 술자리에 이은 글자예요.",
-      "태어난 해의 띠나 태어난 날의 지지로 내 도화 글자를 찾아요.",
+      "복숭아꽃에서 온 이름이에요. 옛 책은 이 글자에서 고운 얼굴과 술자리를 떠올렸어요.",
+      "태어난 해의 띠나 태어난 날의 지지로 찾아요.",
     ],
     meaning: [
       "도화는 복숭아꽃이에요. 옛 책은 해가 지는 못 이름을 따서 함지라고도 불렀어요.",
@@ -69,12 +67,11 @@ export const SINSAL_PAGES: Readonly<Record<CardSlug, SinsalPage>> = {
   yeokmasal: {
     name: "역마살",
     hanja: "\u9a5b\u99ac\u715e",
-    short: "자리를 자주 옮기는 일",
     title: "역마살 뜻과 내 역마 글자 찾기",
-    description: "역마살은 역참에서 갈아타던 말에서 온 이름이에요. 태어난 해와 날로 인·신·사·해 가운데 내 역마 글자를 찾아 보여 드려요.",
+    description: "역마살은 역참에서 갈아타던 말에서 온 이름이에요. 태어난 해와 날로 인·사·해와 지지 신 가운데 내 역마 글자를 찾아 보여 드려요.",
     answer: [
-      "역참에서 갈아타던 말에서 온 이름이고 옛 책은 자리를 옮기는 일로 풀었어요.",
-      "내 띠의 묶음 첫 글자와 마주 보는 글자를 찾아요.",
+      "역참에서 갈아타던 말에서 온 이름이에요. 옛 책은 자리를 옮기는 일로 풀었어요.",
+      "인·사·해와 지지 신 가운데 하나가 내 역마 글자예요.",
     ],
     meaning: [
       "역마는 나라의 공문과 벼슬아치를 태워 나르던 역참의 말이에요.",
@@ -110,12 +107,11 @@ export const SINSAL_PAGES: Readonly<Record<CardSlug, SinsalPage>> = {
   hwagaesal: {
     name: "화개살",
     hanja: "\u83ef\u84cb\u715e",
-    short: "혼자 파고드는 재주",
     title: "화개살 뜻, 띠마다 다른 화개 글자 찾기",
     description: "화개살은 임금 자리 위에 펼치던 덮개에서 온 이름이에요. 내 띠의 화개가 진·술·축·미 가운데 무엇인지, 내 사주에 있는지 찾아 드려요.",
     answer: [
-      "임금 자리 위에 펼친 덮개에서 온 이름이고 옛 책은 재주와 외로움으로 풀었어요.",
-      "내 띠가 속한 묶음의 끝 글자를 찾아요.",
+      "임금 자리 위에 펼친 덮개에서 온 이름이에요. 옛 책은 재주와 외로움으로 풀었어요.",
+      "진·술·축·미 가운데 하나가 내 화개 글자예요.",
     ],
     meaning: [
       "화개는 임금 자리 위에 펼치던 화려한 덮개예요.",
@@ -151,12 +147,11 @@ export const SINSAL_PAGES: Readonly<Record<CardSlug, SinsalPage>> = {
   banansal: {
     name: "반안살",
     hanja: "\u6500\u978d\u715e",
-    short: "귀인이 끌어 주는 자리",
     title: "반안살 뜻과 띠별 반안살 찾는 법",
     description: "반안살은 말안장에 올라탄다는 이름이에요. 역마 바로 앞 글자를 찾는 법과 띠별 표, 내 사주에 있는지까지 한 번에 봐요.",
     answer: [
-      "말안장에 올라탄다는 이름이고 옛 책은 귀인이 끌어 주는 일로 풀었어요.",
-      "역마에서 한 글자 되돌아간 글자를 찾아요.",
+      "말안장에 올라탄다는 이름이에요. 옛 책은 귀인이 끌어 주는 일로 풀었어요.",
+      "내 역마 글자의 바로 앞 글자를 찾아요.",
     ],
     meaning: [
       "반안은 말안장을 잡고 올라탄다는 말이에요.",
@@ -192,11 +187,10 @@ export const SINSAL_PAGES: Readonly<Record<CardSlug, SinsalPage>> = {
   cheoneulgwiin: {
     name: "천을귀인",
     hanja: "\u5929\u4e59\u8cb4\u4eba",
-    short: "나쁜 일이 비켜 가는 자리",
     title: "천을귀인 뜻과 일간별 천을귀인 표",
     description: "천을귀인은 흉한 살이 비켜 간다고 옛 책이 적은 이름이에요. 태어난 날의 천간마다 찾는 글자 둘을 표로 보고 내 사주에서 찾아요.",
     answer: [
-      "흉한 살이 비켜 간다고 옛 책이 적은 하늘 신의 이름이에요.",
+      "하늘에 있다는 신의 이름이에요. 옛 책은 흉한 살이 이 글자를 비켜 간다고 적었어요.",
       "태어난 날의 천간마다 찾는 글자가 둘씩 있어요.",
     ],
     meaning: [
@@ -234,12 +228,11 @@ export const SINSAL_PAGES: Readonly<Record<CardSlug, SinsalPage>> = {
   taegeukgwiin: {
     name: "태극귀인",
     hanja: "\u592a\u6975\u8cb4\u4eba",
-    short: "처음과 끝을 지키는 복",
     title: "태극귀인 뜻, 일간으로 찾는 태극귀인 표",
     description: "태극귀인은 일의 처음과 끝이 서로 지켜 준다고 풀이한 귀인이에요. 열 천간의 태극귀인 글자를 표로 보고 내 사주에 있는지 찾아요.",
     answer: [
-      "일의 처음과 끝이 서로 지켜 준다고 옛 책이 풀이한 귀인이에요.",
-      "태어난 날의 천간에 따라 둘이나 넷 가운데 하나를 찾아요.",
+      "만물의 처음과 끝을 뜻하는 이름이에요. 옛 책은 처음과 끝이 서로 지켜 준다고 풀었어요.",
+      "태어난 날의 천간마다 정해진 글자가 두 개나 네 개 있어요.",
     ],
     meaning: [
       "옛 책은 태극을 만물이 처음 생기고 마지막에 돌아가는 자리로 풀었어요.",
@@ -276,11 +269,10 @@ export const SINSAL_PAGES: Readonly<Record<CardSlug, SinsalPage>> = {
   hongyeomsal: {
     name: "홍염살",
     hanja: "\u7d05\u8277\u715e",
-    short: "눈웃음과 많은 정",
     title: "홍염살 뜻, 도화살과 다른 점까지",
     description: "홍염살은 눈웃음이 곱고 정이 많다고 옛 노래가 적은 살이에요. 도화살과 무엇이 다른지, 내 일간의 홍염 글자가 무엇인지 봐요.",
     answer: [
-      "눈웃음이 곱고 정이 많다고 옛 노래가 적은 살이에요.",
+      "붉고 곱다는 이름이에요. 옛 노래는 눈이 웃고 정이 많다고 적었어요.",
       "태어난 날의 천간마다 글자가 하나씩 정해져 있어요.",
     ],
     meaning: [
@@ -318,11 +310,10 @@ export const SINSAL_PAGES: Readonly<Record<CardSlug, SinsalPage>> = {
   yanginsal: {
     name: "양인살",
     hanja: "\u7f8a\u5203\u715e",
-    short: "한 걸음 더 나가는 힘",
     title: "양인살 뜻과 일간별 양인 글자 찾기",
     description: "양인살은 녹에서 한 칸 더 나간 글자를 칼날에 빗댄 이름이에요. 만세력마다 답이 다른 까닭과 내 일간의 양인 글자를 함께 봐요.",
     answer: [
-      "옛 봉급을 뜻하는 녹에서 한 칸 더 나간 글자를 칼날에 빗댄 이름이에요.",
+      "녹은 옛 벼슬아치의 봉급이에요. 그 녹에서 한 칸 더 나간 글자를 칼날에 빗대어 양인이라 불러요.",
       "갑·병·무·경·임일에 태어난 사람만 찾아요.",
     ],
     meaning: [
@@ -360,11 +351,10 @@ export const SINSAL_PAGES: Readonly<Record<CardSlug, SinsalPage>> = {
   hyeonchimsal: {
     name: "현침살",
     hanja: "\u61f8\u91dd\u715e",
-    short: "바늘처럼 살피는 눈",
     title: "현침살 뜻, 내 사주에 현침 글자가 몇 개인지",
-    description: "현침살은 세로획이 바늘처럼 뻗은 글자를 세는 신살이에요. 여덟 글자 가운데 갑·신·묘·오가 몇 개인지 생년월일로 세어 드려요.",
+    description: "현침살은 세로획이 바늘처럼 뻗은 글자를 세는 신살이에요. 갑·묘·오와 두 가지 신이 몇 개인지 생년월일로 세어 드려요.",
     answer: [
-      "세로획이 바늘처럼 뻗은 글자가 사주에 몇 개인지 세는 신살이에요.",
+      "세로획이 바늘처럼 뻗은 글자가 몇 개인지 세는 신살이에요.",
       "여덟 글자 가운데 세 개부터 있다고 봐요.",
     ],
     meaning: [
@@ -402,11 +392,10 @@ export const SINSAL_PAGES: Readonly<Record<CardSlug, SinsalPage>> = {
   goegangsal: {
     name: "괴강살",
     hanja: "\u9b41\u7f61\u715e",
-    short: "총명하고 빠른 결단",
     title: "괴강살 뜻과 책마다 다른 괴강일 표",
     description: "괴강살은 경진·경술·임진처럼 정해진 날에 태어났는지 봐요. 무술과 임술은 왜 책마다 다른지 표로 견주고 내 일주를 찾아요.",
     answer: [
-      "옛 책이 총명하고 결단이 빠르다고 그린 날로 경진·경술·임진이 대표예요.",
+      "경진·경술·임진 같은 날에 붙은 이름이에요. 옛 책은 총명하고 결단이 빠르다고 그렸어요.",
       "태어난 날 기둥 하나만 보면 돼요.",
     ],
     meaning: [
@@ -444,12 +433,11 @@ export const SINSAL_PAGES: Readonly<Record<CardSlug, SinsalPage>> = {
   wonjinsal: {
     name: "원진살",
     hanja: "\u6028\u55d4\u715e",
-    short: "서로 꺼린다고 본 짝",
     title: "원진살 뜻과 원진살 띠 짝 표",
     description: "원진살은 쥐와 양처럼 서로 꺼린다고 본 여섯 짝이에요. 열두 띠의 원진 짝을 표로 보고 두 사람의 띠와 내 사주에서 찾아요.",
     answer: [
-      "쥐와 양처럼 서로 꺼린다고 본 지지 여섯 짝이에요.",
-      "내 사주 안의 짝과 두 사람의 띠를 따로 봐요.",
+      "쥐와 양처럼 서로 꺼린다고 본 띠 여섯 짝이에요.",
+      "내 사주 안에서도 찾고 두 사람의 띠로도 봐요.",
     ],
     meaning: [
       "쥐와 양, 소와 말, 범과 닭, 토끼와 원숭이, 용과 돼지, 뱀과 개가 짝이에요.",
@@ -486,12 +474,11 @@ export const SINSAL_PAGES: Readonly<Record<CardSlug, SinsalPage>> = {
   gwimungwansal: {
     name: "귀문관살",
     hanja: "\u9b3c\u9580\u95dc\u715e",
-    short: "섬세한 감각과 집중",
     title: "귀문관살 뜻, 원진살과 겹치는 짝 보기",
     description: "귀문관살은 요즘 섬세한 감각으로 푸는 지지 여섯 짝이에요. 원진살과 겹치는 네 짝을 표로 견주고 내 사주에 있는 짝을 찾아요.",
     answer: [
-      "귀신의 문이라는 이름과 달리 요즘은 섬세한 감각으로 푸는 지지 여섯 짝이에요.",
-      "아래 글자 넷을 둘씩 맞춰 봐요.",
+      "귀신의 문이라는 이름이에요. 요즘은 감각이 섬세하고 깊이 빠져드는 성향으로 풀어요.",
+      "아래 글자 넷에 정해진 짝이 있는지 봐요.",
     ],
     meaning: [
       "귀문은 귀신의 문이고 관은 지나야 하는 관문이에요.",
@@ -519,7 +506,7 @@ export const SINSAL_PAGES: Readonly<Record<CardSlug, SinsalPage>> = {
       "한밤의 자와 닭의 유가 함께 있다면 새벽까지 한 가지 생각을 붙들고 있을지도 몰라요.",
     ],
     near: [
-      { slug: "wonjinsal", difference: "여섯 짝 가운데 넷이 같아요. 쥐의 짝은 원진에서 양이고 귀문관에서 닭이에요." },
+      { slug: "wonjinsal", difference: "원진의 여섯 짝과 넷이 겹쳐요. 쥐의 짝은 원진에서 양이고 귀문관에서 닭이에요." },
       { slug: "dohwasal", difference: "도화는 세 글자 묶음에서 찾아서 귀문관과는 자유와 축오만 겹쳐요." },
       { slug: "hyeonchimsal", difference: "현침은 글자를 하나씩 세고 귀문관은 두 글자가 짝이 되는지 봐요." },
     ],

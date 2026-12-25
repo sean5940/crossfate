@@ -190,9 +190,8 @@ export function litRows(slug: CardSlug, pillars: SinsalPillars): ReadonlyMap<str
   return lit;
 }
 
-/** 서른두 이름의 표에 적는 「찾는 글자」 한 줄이다. */
+/** 서른두 이름의 표에 적는 「찾는 글자」 한 줄이다. 열두 신살은 `signRow` 가 맡는다. */
 export function letterLine(id: SinsalId): string {
-  if (isTwelve(id)) return TRIADS.map((triad) => `${triad.join("")} ${letterName(twelveLetter(id, triad[0]), "branch")}`).join(", ");
   const byDay = DAY_STEM[id]?.table;
   if (byDay) {
     const groups = new Map<string, string[]>();
@@ -201,7 +200,7 @@ export function letterLine(id: SinsalId): string {
       const letters = letterNames(byDay[stem]);
       groups.set(letters, [...(groups.get(letters) ?? []), letterName(stem, "stem")]);
     }
-    return [...groups].map(([letters, stems]) => `${stems.join("·")} ${letters}`).join(", ");
+    return [...groups].map(([letters, stems]) => `${josa(stems.join("·"), "은")} ${letters}`).join(", ");
   }
   switch (id) {
     case "goegang":
@@ -217,9 +216,9 @@ export function letterLine(id: SinsalId): string {
     case "gongmang":
       return "갑자부터 열흘은 술·해, 갑술부터는 지지 신·유, 갑신부터는 오·미, 갑오부터는 진·사, 갑진부터는 인·묘, 갑인부터는 자·축";
     case "cheondeok":
-      return [...BRANCHES.slice(2), ...BRANCHES.slice(0, 2)].map((month) => `${month}월 ${letterName(CHEONDEOK[month].letter, CHEONDEOK[month].stem ? "stem" : "branch")}`).join(", ");
+      return [...BRANCHES.slice(2), ...BRANCHES.slice(0, 2)].map((month) => `${month}월은 ${letterName(CHEONDEOK[month].letter, CHEONDEOK[month].stem ? "stem" : "branch")}`).join(", ");
     case "woldeok":
-      return "신자진월 임, 사유축월 경, 인오술월 병, 해묘미월 갑";
+      return "신자진월은 임, 사유축월은 경, 인오술월은 병, 해묘미월은 갑";
     case "wonjin":
       return WONJIN_PAIRS.join("·");
     case "gwimun":
@@ -232,3 +231,9 @@ export function letterLine(id: SinsalId): string {
       throw new Error(`${id} 의 글자 줄이 없다`);
   }
 }
+
+/** 열두 신살 표의 칸 이름이다. */
+export const TRIAD_NAMES: readonly string[] = TRIADS.map((triad) => triad.map(animalOf).join("·"));
+
+/** 열두 신살 한 줄이다. 묶음 넷마다 찾는 글자다. */
+export const signRow = (id: SinsalId): readonly string[] => (isTwelve(id) ? TRIADS.map(([first]) => letterName(twelveLetter(id, first), "branch")) : []);
