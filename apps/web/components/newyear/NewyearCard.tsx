@@ -24,6 +24,8 @@ export interface CardAnimal {
   slug: DdiSlug;
   /** 「양띠」 */
   name: string;
+  /** 고르는 칸의 이름이다. 위에 「받을 사람의 띠」 가 있어 「양」 만 적는다. 네 글자면 좁은 칸의 테두리를 넘는다. */
+  tile: string;
   asset: KitAsset;
   alt: string;
   /** 그 띠의 2027년 쪽 주소다. */
@@ -121,7 +123,7 @@ export function NewyearCard({
 
       <div className="grid min-w-0 content-start gap-0.5">
         <KrPiece as="div">
-          <Choices legend={copy.form.ddi} className={`${animals.some((one) => one.name.length > 4) ? "grid-cols-4" : "grid-cols-6"} gap-1`}>
+          <Choices legend={copy.form.ddi} className={`${animals.some((one) => one.tile.length > 3) ? "grid-cols-4" : "grid-cols-6"} gap-1`}>
             {animals.map((one) => (
               <label
                 key={one.slug}
@@ -134,7 +136,7 @@ export function NewyearCard({
                 <span aria-hidden="true">
                   <KitFigure asset={one.asset} size={160} box={42} alt={one.alt} className="min-[1100px]:size-14!" />
                 </span>
-                {one.name}
+                {one.tile}
               </label>
             ))}
           </Choices>
