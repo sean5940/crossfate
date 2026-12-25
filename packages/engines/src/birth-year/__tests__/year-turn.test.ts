@@ -9,8 +9,9 @@ import { describe, expect, it } from "vitest";
 
 import { ipchunOnOldKoreanClock, lunarDayInSolar, signYearsOf, yearTurn } from "../index";
 
-const HKO_FIRST = 1941;
+const HKO_FIRST = 1930;
 const HKO_NEW_YEAR = `
+0130 0217 0206 0126 0214 0204 0124 0211 0131 0219 0208
 0127 0215 0205 0125 0213 0202 0122 0210 0129 0217
 0206 0127 0214 0203 0124 0212 0131 0218 0208 0128
 0215 0205 0125 0213 0202 0121 0209 0130 0217 0206
@@ -23,6 +24,7 @@ const HKO_NEW_YEAR = `
   .trim()
   .split(/\s+/);
 const HKO_IPCHUN = `
+0204 0205 0205 0204 0204 0205 0205 0204 0204 0205 0205
 0204 0204 0205 0205 0204 0204 0204 0205 0204 0204
 0204 0205 0204 0204 0204 0205 0204 0204 0204 0205
 0204 0204 0204 0205 0204 0204 0204 0205 0204 0204
@@ -47,8 +49,8 @@ const mmdd = ({ month, day }: { month: number; day: number }, shift = 0) => {
 };
 
 describe("띠가 바뀌는 날", () => {
-  it("1941~2028년 설날이 홍콩천문대 표와 같고 한 시간 시차로 하루 늦은 해는 여덟 해뿐이다", () => {
-    expect(YEARS).toHaveLength(88);
+  it("1930~2028년 설날이 홍콩천문대 표와 같고 한 시간 시차로 하루 늦은 해는 여덟 해뿐이다", () => {
+    expect(YEARS).toHaveLength(99);
     for (const [index, year] of YEARS.entries()) {
       const { newYear } = yearTurn(year);
       const later = KOREAN_NEW_YEAR_A_DAY_LATER.includes(year);
@@ -63,7 +65,7 @@ describe("띠가 바뀌는 날", () => {
     }
   });
 
-  it("1941~2028년 입춘 날짜가 홍콩천문대 표와 같고 하루 늦은 네 해는 한국 시각이 0시대다", () => {
+  it("1930~2028년 입춘 날짜가 홍콩천문대 표와 같고 하루 늦은 네 해는 한국 시각이 0시대다", () => {
     for (const [index, year] of YEARS.entries()) {
       const { ipchun } = yearTurn(year);
       const later = KOREAN_IPCHUN_A_DAY_LATER.includes(year);

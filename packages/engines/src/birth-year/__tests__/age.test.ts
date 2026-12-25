@@ -88,9 +88,16 @@ describe("날수와 다음 생일", () => {
 
 describe("한국에서 지나는 해", () => {
   it("2002년생까지는 1·2월생이 한 해 먼저 입학하고 2003년생부터 함께 입학한다", () => {
-    expect(koreanSchoolEntry(1993)).toEqual({ year: 2000, early: 1999 });
-    expect(koreanSchoolEntry(2002)).toEqual({ year: 2009, early: 2008 });
-    expect(koreanSchoolEntry(2003)).toEqual({ year: 2010, early: null });
+    expect(koreanSchoolEntry(1993)).toEqual({ year: 2000, earlyMonths: 2, known: true });
+    expect(koreanSchoolEntry(2002)).toEqual({ year: 2009, earlyMonths: 2, known: true });
+    expect(koreanSchoolEntry(2003)).toEqual({ year: 2010, earlyMonths: 0, known: true });
+  });
+
+  it("학년이 4월에 시작하던 1955년생까지는 3월생도 먼저 입학하고 1944년생까지는 정하지 않는다", () => {
+    expect(koreanSchoolEntry(1956).earlyMonths).toBe(2);
+    expect(koreanSchoolEntry(1955)).toEqual({ year: 1962, earlyMonths: 3, known: true });
+    expect(koreanSchoolEntry(1945).known).toBe(true);
+    expect(koreanSchoolEntry(1944)).toEqual({ year: 1951, earlyMonths: 0, known: false });
   });
 
   it("1993년생까지 만 20세, 1994년생부터 만 19세에 성년이 된다", () => {
