@@ -20,12 +20,15 @@ const ANIMAL = 46;
 /** 테두리, 이름, 안쪽 판, 인형, 줄이 닿는 자리의 반지름이다. 이름 고리는 세 글자가 옆으로 누워도 드는 너비다. */
 const RADIUS = { rim: 197, name: 171, inner: 146, animal: 121, line: 95 } as const;
 
+/** 두 시·네 시·여덟 시·열 시 자리는 옆으로 누운 이름의 끝이 인형 받침에 닿는다. 그 네 자리만 이름을 위아래로 비켜 놓는다. */
+const NAME_SHIFT: Readonly<Partial<Record<number, readonly [x: number, y: number]>>> = { 2: [-4, -9], 4: [-4, 9], 8: [4, 9], 10: [4, -9] };
+
 const BRANCHES = Array.from({ length: 12 }, (_, branch) => branch);
 
-/** 가운데에서 그 띠 쪽으로 `radius` 만큼 나간 자리다. 서버와 브라우저가 같은 글자를 내게 자릿수를 고정한다. */
-function pointOf(branch: number, radius: number): { x: string; y: string } {
+/** 가운데에서 그 띠 쪽으로 `radius` 만큼 나가 `shift` 만큼 비킨 자리다. 서버와 브라우저가 같은 글자를 내게 자릿수를 고정한다. */
+function pointOf(branch: number, radius: number, [dx, dy]: readonly [x: number, y: number] = [0, 0]): { x: string; y: string } {
   const angle = ((branch * 30 - 90) * Math.PI) / 180;
-  return { x: (CENTER + radius * Math.cos(angle)).toFixed(2), y: (CENTER + radius * Math.sin(angle)).toFixed(2) };
+  return { x: (CENTER + radius * Math.cos(angle) + dx).toFixed(2), y: (CENTER + radius * Math.sin(angle) + dy).toFixed(2) };
 }
 
 /** 좋은 이름은 홍실, 나머지는 청실이다. 색이 안 보여도 고른 이름이 글로 적혀 있다. */
@@ -94,7 +97,7 @@ export function MatchRing({ ui, ring, names }: { ui: ZodiacUi; ring: ZodiacHubTe
         })}
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true" focusable="false" className="pointer-events-none absolute inset-0 h-full w-full">
           {BRANCHES.map((branch) => {
-            const [at, name] = [pointOf(branch, RADIUS.animal), pointOf(branch, RADIUS.name)];
+            const [at, name] = [pointOf(branch, RADIUS.animal), pointOf(branch, RADIUS.name, NAME_SHIFT[branch])];
             return (
               <g key={branch}>
                 <image href={kitImageSrc(kitAssetOfBranch(branch), 160)} x={(Number(at.x) - ANIMAL / 2).toFixed(2)} y={(Number(at.y) - ANIMAL / 2).toFixed(2)} width={ANIMAL} height={ANIMAL} />

@@ -34,6 +34,9 @@ const SEATS: readonly (readonly [x: number, y: number])[] = [
   [96, 70],
 ];
 
+/** 띠 궁합은 사이 말을 둘까지 적어 양옆 두 자리의 글이 상 테에 닿는다. 그 두 자리만 이만큼 바깥으로 민다. */
+const SIDE_SHIFT: Readonly<Partial<Record<number, number>>> = { 3: 4, 9: -4 };
+
 /** 주인에서 시계 방향으로 몇째 자리인지다. */
 const stepOf = (host: number, branch: number): number => (branch - host + 12) % 12;
 
@@ -112,7 +115,7 @@ export function SobanRing({
   wordOf: (branch: number) => string | null;
   hrefOf: (branch: number) => string;
   uxKey: string;
-  /** 넓은 화면에서 소반이 좁은 칸에 놓이면 참이다. 인형을 줄여 아랫자리의 이름을 덮지 않게 한다. */
+  /** 띠 궁합처럼 넓은 화면에서도 소반이 좁은 칸에 놓이면 참이다. 인형을 줄이고 양옆 자리를 밀어 글이 인형이나 상에 닿지 않게 한다. */
   narrow?: boolean;
 }): JSX.Element {
   return (
@@ -127,7 +130,9 @@ export function SobanRing({
       </svg>
       <ul data-ux-key={uxKey}>
         {DDI_SLUGS.map((slug, branch) => {
-          const [x, y] = SEATS[stepOf(host, branch)] ?? SEATS[0]!;
+          const step = stepOf(host, branch);
+          const [seatX, y] = SEATS[step] ?? SEATS[0]!;
+          const x = seatX + (narrow ? (SIDE_SHIFT[step] ?? 0) : 0);
           const asset = kitAssetOfBranch(branch);
           const word = wordOf(branch);
           const isHost = branch === host;
