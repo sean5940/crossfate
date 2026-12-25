@@ -145,14 +145,20 @@ export interface AltLink {
   href: string;
 }
 
-/** 제품 함수에 기대지 않고 시험이 직접 센 대체 언어 링크다. */
+const altLinksByHtml = new Map<string, readonly AltLink[]>();
+
+/** 제품 함수에 기대지 않고 시험이 직접 센 대체 언어 링크다. 같은 HTML 을 짝마다 다시 읽으면 메모리가 4GB 를 넘어 한 번 읽은 것은 기억한다. */
 export function altLinksIn(html: string): AltLink[] {
-  return withDocument(html, (doc) =>
+  const known = altLinksByHtml.get(html);
+  if (known !== undefined) return [...known];
+  const links = withDocument(html, (doc) =>
     [...doc.querySelectorAll('link[rel="alternate"][hreflang]')].map((node) => ({
       hreflang: node.getAttribute("hreflang") ?? "",
       href: node.getAttribute("href") ?? "",
     })),
   );
+  altLinksByHtml.set(html, links);
+  return [...links];
 }
 
 export type ClusterKindName = "guide" | "system" | "compare";

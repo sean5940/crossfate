@@ -66,8 +66,8 @@ describe("검색에 잡히는 화면", () => {
     const names = allBirthCells()
       .map((cell) => birthCellText(cell).name.replaceAll(" ", "-"))
       .filter((name) => name !== "");
-    // 손 없는 날의 달, 해 소개의 해, 태어난 해는 달력 숫자라 칸 번호가 아니다.
-    const calendar = [...sonnal, ...byYear];
+    // 손 없는 날의 달, 해 소개와 달력의 해, 태어난 해는 달력 숫자라 칸 번호가 아니다.
+    const calendar = [...sonnal, ...byYear, "/calendar/2027"];
     const exposed = [...sitemap, ...typePages].filter((address) => !calendar.includes(address.replace(/^\/en/, ""))).filter((address) => {
       const readable = decodeURIComponent(address);
       const hasCellNumber = readable.split(/[/\-_=?]/).some((part) => /^\d+$/.test(part) && Number(part) < CELL_COUNT);
