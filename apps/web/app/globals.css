@@ -420,6 +420,22 @@ html:lang(vi) {
   --kr-font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
 }
 
+/*
+ * 본문 글꼴(Gothic A1)은 「빈칸 + Y」 를 절반 가까이 좁힌다. 영어 화면의 「New Year」 가 「NewYear」 로 읽혀서 글자 맞춤을 끈다.
+ * 제목 글꼴(Hahmlet)은 빈칸을 좁히지 않고 큰 글자에서는 글자 맞춤이 있어야 고르게 보여 그대로 둔다.
+ */
+html:lang(en) {
+  font-kerning: none;
+}
+html:lang(en) :is(.font-display, [class*="--kr-font-serif"]) {
+  font-kerning: auto;
+}
+
+/* 작은 「ょ」 「っ」 와 긴소리표가 줄 첫머리에 오지 않게 한다. 기본값은 그 앞에서도 줄을 끊는다. */
+:lang(ja) {
+  line-break: strict;
+}
+
 /* 낱말 사이를 띄지 않는 언어에서 keep-all 은 줄을 아예 못 끊는다. 일본어 제목은 문절에서 끊는다(모르는 브라우저는 글자 단위). */
 :lang(ja) .break-keep,
 :lang(zh-Hant) .break-keep,
