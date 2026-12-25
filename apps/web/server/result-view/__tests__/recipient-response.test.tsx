@@ -122,17 +122,20 @@ function calculatedValues(id: string, locale: AppLocale): string[] {
   return input.place ? [...summaries, input.place.name] : summaries;
 }
 
+/** 「무인 계해」 처럼 년주와 월주를 이은 글이다. */
+function yearMonthPillars(id: string): string {
+  const { year, month } = computeAll(personOf(id).input, FIXED_READING_REFERENCE_TIME).saju.raw;
+  return `${year.stem}${year.branch} ${month.stem}${month.branch}`;
+}
+
 /** 요약 줄 말고 다른 꼴로 새는지도 본다. 네 기둥 글자와 생년월일과 태어난 시각이다. */
 function rawTraces(id: string): string[] {
   const { input } = personOf(id);
   const raw = computeAll(input, FIXED_READING_REFERENCE_TIME).saju.raw;
-  const stems = "갑을병정무기경신임계";
-  const branches = "자축인묘진사오미신유술해";
-  const pillars = [raw.year, raw.month, raw.day, raw.hour].flatMap((p) => (p === null ? [] : [`${stems[p.stem]}${branches[p.branch]}`]));
   const [year, month, day] = input.date.split("-").map(Number);
   return [
-    `${pillars[0]} ${pillars[1]}`,
-    `${pillars[2]}일`,
+    yearMonthPillars(id),
+    `${raw.day.stem}${raw.day.branch}일`,
     input.date,
     input.date.replaceAll("-", ""),
     `${year}년 ${month}월`,
@@ -191,6 +194,8 @@ describe("개인 결과: 만든 사람과 받은 사람의 응답", () => {
       const mine = await resultHtml(locale, id);
       expect(found(mine, values), `${label} 만든 사람`).toEqual(values);
       expect(mine, `${label} 만든 사람`).not.toContain(t.howOwnerOnly);
+      // 받은 사람 응답에서 찾는 글자가 실제로 화면에 나오는 꼴인지 만든 사람 화면으로 확인한다.
+      if (locale === "ko") expect(mine, `${label} 만든 사람`).toContain(yearMonthPillars(id));
 
       held.cookie = "";
       const theirs = await resultHtml(locale, id);
