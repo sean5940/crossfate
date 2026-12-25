@@ -46,3 +46,7 @@
 # 입춘첩 종이와 저장하는 그림과 인쇄 파일. 주소에 판 번호(v1)가 있어 글씨를 바꾸면 주소가 바뀐다(lib/ipchun/paths.ts).
 /ipchun/v1/*
   Cache-Control: public,max-age=31536000,immutable
+
+# 궁합 화면의 작은 유형 그림. 주소에 판 번호(v1)가 있어 그림을 바꾸면 주소가 바뀐다(lib/design/type-face.ts).
+/type-faces/*
+  Cache-Control: public,max-age=31536000,immutable
