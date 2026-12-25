@@ -19,6 +19,7 @@ import { calendarCopy } from "@/content/calendar";
 import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import { STEM_ELEMENT, stemIdOf, type Stem } from "@/content/date-tools/codes";
 import { manseDayCopy } from "@/content/date-tools/manse/day";
+import { jeolgiTexts } from "@/content/jeolgi/seo";
 import { jesaTexts, type JesaPageKind } from "@/content/jesa/seo";
 import { koreanNameCopy, koreanNameHowCopy, koreanNameTexts } from "@/content/korean-name";
 import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
@@ -35,6 +36,7 @@ import { isAbroadYearLocale, isBirthYearLocale, type BirthYearLocale } from "@/i
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { isKoreanNameIndexedLocale, type KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
+import { isJeolgiLocale } from "@/i18n/jeolgi-locales";
 import { isJesaLocale } from "@/i18n/jesa-locales";
 import { isLunarLocale } from "@/i18n/lunar-locales";
 import { isMatchPageLocale } from "@/i18n/match-page-locales";
@@ -264,6 +266,11 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   jesa_sang: (page, locale) => jesaCard("jesa_sang", page, locale),
   jesa: (page, locale) => jesaCard("jesa", page, locale),
   jesa_49jae: (page, locale) => jesaCard("jesa_49jae", page, locale),
+  jeolgi: (page, locale) => {
+    if (!isJeolgiLocale(locale)) throw new Error(`${locale} 의 절기 글이 없습니다`);
+    const { shareTitle, shareLine } = jeolgiTexts(locale);
+    return { file: fileOf(page), title: shareTitle, line: shareLine, art: { kind: "year", year: NEWYEAR_TARGET_YEAR } };
+  },
   method: (page, locale) => {
     if (!isMethodLocale(locale)) throw new Error(`${locale} 의 사주 계산 방법 글이 없습니다`);
     const { pillars } = methodExample("seoul");

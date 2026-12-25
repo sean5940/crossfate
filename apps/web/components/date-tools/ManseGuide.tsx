@@ -6,6 +6,7 @@ import type { BirthInput } from "@crossfate/engines";
 import { computeManseTable } from "@crossfate/engines/date-tools";
 
 import { AgeEntry } from "@/components/birth-year/AgeEntry";
+import { JeolgiLink } from "@/components/jeolgi/JeolgiLink";
 import { MethodLink } from "@/components/method/MethodLink";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { SinsalEntry } from "@/components/sinsal/SinsalEntry";
@@ -294,6 +295,7 @@ function Cases({ copy, words }: { copy: DateToolScreenCopy; words: ManseGuideCop
                 })}
               </tbody>
             </table>
+            {id === "term" ? <JeolgiLink locale={copy.locale} uxKey={key("to_jeolgi")} /> : null}
             {id === "midnight" ? (
               <p className="mt-2">
                 <MethodLink locale={copy.locale} hours uxKey={key("to_hours")} />
