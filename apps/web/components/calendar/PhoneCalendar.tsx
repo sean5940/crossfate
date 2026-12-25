@@ -12,7 +12,8 @@ const LINK = `${KR_LABEL} flex min-h-12 items-center underline decoration-1 unde
 
 const COUNT: Readonly<Record<CalendarFeed, number>> = {
   holidays: CALENDAR_2027.holidays.length,
-  lunar: CALENDAR_2027.folk.length + CALENDAR_2027.terms.length,
+  // 칠석과 입추, 중양절과 한로가 같은 날이라 일정 수가 아니라 날수로 센다.
+  lunar: new Set([...CALENDAR_2027.folk.map(({ date }) => date), ...CALENDAR_2027.terms.map(({ at }) => at.slice(0, 10))]).size,
   sonnal: SON_FREE_DAYS.length,
 };
 
@@ -21,21 +22,26 @@ export function FeedLinks({ locale, feed, uxKey }: { locale: AppLocale; feed: Ca
   const { phone } = calendarCopy(locale);
   const path = feedPath(feed, locale);
   const absolute = `${CALENDAR_ORIGIN}${path}`;
+  // 링크만 훑어도 어느 달력인지 알게 묶음 이름을 붙인다.
+  const which = <span className="sr-only"> ({phone.sets[feed].name})</span>;
   return (
     <ul className="flex flex-wrap gap-x-6">
       <li>
         <a href={subscribeUrl(absolute)} data-ux-key={uxKey(`${feed}_subscribe`)} className={LINK}>
           {phone.subscribe}
+          {which}
         </a>
       </li>
       <li>
         <a href={googleCalendarUrl(absolute)} target="_blank" rel="noopener noreferrer" data-ux-key={uxKey(`${feed}_google`)} className={LINK}>
           {phone.google}
+          {which}
         </a>
       </li>
       <li>
         <a href={path} download data-ux-key={uxKey(`${feed}_download`)} className={LINK}>
           {phone.download}
+          {which}
         </a>
       </li>
     </ul>

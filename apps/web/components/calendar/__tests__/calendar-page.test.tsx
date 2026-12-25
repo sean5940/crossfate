@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import CalendarPage, { generateMetadata } from "@/app/[locale]/calendar/2027/page";
 import SonnalPage from "@/app/[locale]/taekil/sonnal/page";
 import YearInfoPage from "@/app/[locale]/year/[year]/page";
+import { frameCopy } from "@/components/ui/frame-copy";
 import { CALENDAR_2027, calendarCopy } from "@/content/calendar";
 import type { AppLocale } from "@/i18n/config";
 import { I18nProvider } from "@/i18n/client";
@@ -73,6 +74,27 @@ describe.each(OPEN)("%s", (locale) => {
     expect(container.querySelector("table caption")?.textContent).toMatch(/January|1월|1月/);
   });
 
+  it("맨 위 달 아래에도 그달 이름을 다 적는다", async () => {
+    const first = (await page()).querySelector("table")?.nextElementSibling;
+    expect(first?.tagName).toBe("UL");
+    expect([...(first?.querySelectorAll("li") ?? [])].map((item) => item.textContent)).toEqual([
+      `1${copy.holidayNames.new_year.name}`,
+      `5${copy.termNames.sohan.name}`,
+      `20${copy.termNames.daehan.name}`,
+    ]);
+  });
+
+  it("음력 명절과 절기는 겹친 날을 한 번만 세어 33일이고 빠진 명절이 어디 있는지 적는다", async () => {
+    const text = (await page()).querySelector("#phone")?.textContent;
+    expect(text).toContain(copy.phone.sets.lunar.about.replace("{count}", "33"));
+  });
+
+  it("휴대폰 달력 링크 아홉 개의 이름이 모두 다르다", async () => {
+    const names = [...(await page()).querySelectorAll("#phone a")].map((link) => link.textContent);
+    expect(names).toHaveLength(9);
+    expect(new Set(names).size).toBe(9);
+  });
+
   it("공휴일 칸마다 색 말고 이름이 보인다", async () => {
     const cells = [...(await page()).querySelectorAll('[id^="m"] td[data-holiday]')];
     expect(cells).toHaveLength(CALENDAR_2027.holidays.length);
@@ -97,6 +119,7 @@ describe.each(OPEN)("%s", (locale) => {
     else expect(html).toContain(copy.lunarNote);
     expect(html).toContain('"@type":"WebPage"');
     expect(html).toContain('"@type":"BreadcrumbList"');
+    expect(html).toContain(`"position":1,"name":"${frameCopy(locale).brand}"`);
     expect(html).not.toMatch(/"@type":"(Event|FAQPage)"/);
   });
 
@@ -111,6 +134,7 @@ describe.each(OPEN)("%s", (locale) => {
     const sonnal = renderToStaticMarkup(wrap(locale, await SonnalPage(props(locale))));
     expect(sonnal).toContain(`href="${prefix(locale)}/calendar/2027"`);
     expect(sonnal).toContain(`/calendar/2027/sonnal-${locale}.ics`);
+    expect(sonnal).toContain(copy.phone.sonnalRange);
     const year = renderToStaticMarkup(wrap(locale, await YearInfoPage({ params: Promise.resolve({ locale, year: "2027" }) })));
     expect(year).toContain(`href="${prefix(locale)}/calendar/2027"`);
   });

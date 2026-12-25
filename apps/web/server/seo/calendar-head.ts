@@ -1,6 +1,7 @@
 /** 달력 쪽의 메타와 구조화 데이터다. */
 import type { Metadata } from "next";
 
+import { frameCopy } from "@/components/ui/frame-copy";
 import { calendarCopy } from "@/content/calendar";
 import type { AppLocale } from "@/i18n/config";
 
@@ -24,7 +25,7 @@ export function calendarMetadata(locale: AppLocale): Metadata {
 }
 
 export function calendarJsonLd(locale: AppLocale): readonly string[] {
-  const { seo, home, heading } = calendarCopy(locale);
+  const { seo, heading } = calendarCopy(locale);
   const page = calendarPage();
-  return [webPageJsonLdBlock(page, locale, seo.description), breadcrumbJsonLdBlock(page, locale, home, heading)].filter((block) => block !== null);
+  return [webPageJsonLdBlock(page, locale, seo.description), breadcrumbJsonLdBlock(page, locale, frameCopy(locale).brand, heading)].filter((block) => block !== null);
 }

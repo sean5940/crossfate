@@ -19,7 +19,7 @@ import { sonnalHref } from "@/lib/date-tools/sonnal";
 import { calendarMoreLinks } from "@/server/calendar/more-links";
 import { CALENDAR_DAYS, CALENDAR_MONTHS, LONG_RESTS, monthToShow, REST_TOTALS, type CalendarMonth } from "@/server/calendar/year-calendar";
 
-import { dayNames, MonthFigure, MonthTable, REST_TEXT } from "./MonthTable";
+import { MonthFigure, MonthNames, MonthTable } from "./MonthTable";
 import { PhoneCalendar } from "./PhoneCalendar";
 
 const key = (name: string) => `ux.calendar.01.${name}`;
@@ -130,7 +130,6 @@ function LongRests({ copy, date }: { copy: CalendarCopy; date: DateCopy }): JSX.
 
 function MonthBlock({ copy, date, month }: { copy: CalendarCopy; date: DateCopy; month: CalendarMonth }): JSX.Element {
   const custom = copy.customs[month.month - 1];
-  const named = month.days.filter((day) => dayNames(copy, day).length > 0);
   const name = date.months[month.month - 1] ?? "";
   return (
     <section id={`m${month.month}`} aria-labelledby={`m${month.month}-title`} className="scroll-mt-20">
@@ -144,18 +143,7 @@ function MonthBlock({ copy, date, month }: { copy: CalendarCopy; date: DateCopy;
         </div>
       </div>
       <MonthTable copy={copy} date={date} month={month} />
-      <ul aria-label={fmt(copy.monthList, { month: name })} className={`${KR_LABEL} mt-3 flex flex-wrap gap-x-5 gap-y-1`}>
-        {named.map((day) => (
-          <li key={day.date} className="flex gap-1.5">
-            <span className={`shrink-0 font-bold tabular-nums ${day.holiday ? REST_TEXT : ""}`}>{day.day}</span>
-            <span>
-              {dayNames(copy, day)
-                .map((item) => item.name)
-                .join(", ")}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <MonthNames copy={copy} date={date} month={month} />
     </section>
   );
 }
@@ -226,6 +214,7 @@ export function CalendarSheet({ locale, now }: { locale: AppLocale; now: Date })
           <div>
             <h2 className={`${KR_BRAND} mb-2`}>{standalone(shownName)}</h2>
             <MonthTable copy={copy} date={date} month={shown} />
+            <MonthNames copy={copy} date={date} month={shown} />
             <Legend copy={copy} />
             {/* 한국 밖에서 여는 사람은 제 나라 음력과 하루 다른 것을 먼저 알아야 한다. */}
             {copy.lunarNote && <p className={`${KR_LABEL} mt-3 max-w-[640px]`}>{copy.lunarNote}</p>}

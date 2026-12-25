@@ -4,7 +4,6 @@
     "description": "Every Korean public holiday in 2027 with substitute days, Korean lunar dates, the 24 solar terms and moving days. Print it free on A4 or add it to your phone."
   },
   "share": { "title": "Korean calendar\n2027", "line": "Free to print, lunar dates included" },
-  "home": "Crossfate",
   "heading": "Korean calendar 2027",
   "lead": "Public holidays in South Korea, with the Korean lunar date on every day.",
   "lunarNote": "Seollal falls on February 7 in Korea. Chinese calendars put the lunar new year on February 6, so the small numbers differ for that month.",
@@ -135,9 +134,10 @@
     "google": "Add to Google Calendar",
     "download": "Download the file",
     "note": "Add it to Google Calendar on a computer and it shows up in the phone app too.",
+    "sonnalRange": "Covers 2027 only, January to December.",
     "sets": {
       "holidays": { "name": "Korean public holidays 2027", "about": "{count} days, substitute holidays included" },
-      "lunar": { "name": "Korean folk days and solar terms", "about": "{count} days, from Daeboreum and Dano to the winter solstice" },
+      "lunar": { "name": "Korean folk days and solar terms", "about": "{count} days, such as Daeboreum, Dano and the winter solstice. Seollal, Chuseok and Buddha's Birthday are in the public holiday set." },
       "sonnal": { "name": "Korean moving days", "about": "{count} days in the year" }
     }
   },

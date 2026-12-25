@@ -4,7 +4,6 @@
     "description": "Tất cả ngày nghỉ lễ và nghỉ bù ở Hàn Quốc năm 2027, âm lịch Hàn Quốc, 24 tiết khí và ngày vắng tà trên một trang. In PDF miễn phí hoặc thêm vào điện thoại."
   },
   "share": { "title": "Lịch Hàn Quốc\n2027", "line": "In miễn phí, có cả âm lịch" },
-  "home": "Crossfate",
   "heading": "Lịch Hàn Quốc 2027",
   "lead": "Ngày nghỉ lễ ở Hàn Quốc, mỗi ngày đều ghi kèm âm lịch Hàn Quốc.",
   "lunarNote": "Tết ở Hàn Quốc rơi vào ngày 7 tháng 2, còn ở Việt Nam là ngày 6 tháng 2. Vì vậy số âm lịch trong tháng đó lệch một ngày.",
@@ -135,9 +134,10 @@
     "google": "Thêm vào Google Lịch",
     "download": "Tải tệp",
     "note": "Thêm vào Google Lịch trên máy tính thì ứng dụng trên điện thoại cũng hiện.",
+    "sonnalRange": "Chỉ gồm các ngày trong năm 2027, từ tháng 1 đến tháng 12.",
     "sets": {
       "holidays": { "name": "Ngày nghỉ lễ Hàn Quốc 2027", "about": "{count} ngày, gồm cả nghỉ bù" },
-      "lunar": { "name": "Lễ truyền thống Hàn Quốc và 24 tiết khí", "about": "{count} ngày, từ rằm tháng Giêng đến Đông chí" },
+      "lunar": { "name": "Lễ truyền thống Hàn Quốc và 24 tiết khí", "about": "{count} ngày, như rằm tháng Giêng, Đoan ngọ và Đông chí. Seollal, Chuseok và Lễ Phật Đản nằm trong bộ ngày nghỉ lễ." },
       "sonnal": { "name": "Ngày vắng tà ở Hàn Quốc", "about": "{count} ngày trong năm" }
     }
   },

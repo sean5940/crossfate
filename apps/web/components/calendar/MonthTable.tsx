@@ -1,4 +1,4 @@
-/** 한 달 달력이다. 서버가 다 그린다. */
+/** 한 달 달력과 그달 이름 목록이다. 서버가 다 그린다. */
 import type { JSX } from "react";
 
 import { dateWords } from "@/components/date-tools/messages";
@@ -120,5 +120,24 @@ export function MonthTable({ copy, date, month }: { copy: CalendarCopy; date: Da
         ))}
       </tbody>
     </table>
+  );
+}
+
+/** 그달에 든 공휴일, 명절, 절기의 온 이름이다. 좁은 칸에 다 적지 못한 이름을 여기서 읽는다. */
+export function MonthNames({ copy, date, month }: { copy: CalendarCopy; date: DateCopy; month: CalendarMonth }): JSX.Element {
+  const named = month.days.filter((day) => dayNames(copy, day).length > 0);
+  return (
+    <ul aria-label={fmt(copy.monthList, { month: date.months[month.month - 1] ?? "" })} className={`${KR_LABEL} mt-3 flex flex-wrap gap-x-5 gap-y-1`}>
+      {named.map((day) => (
+        <li key={day.date} className="flex gap-1.5">
+          <span className={`shrink-0 font-bold tabular-nums ${day.holiday ? REST_TEXT : ""}`}>{day.day}</span>
+          <span>
+            {dayNames(copy, day)
+              .map((item) => item.name)
+              .join(", ")}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }

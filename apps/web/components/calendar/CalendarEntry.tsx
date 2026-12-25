@@ -1,7 +1,7 @@
 /** 다른 쪽에서 한 해 달력으로 들어오는 링크다. 서버가 그리고 브라우저 코드는 없다. */
 import type { JSX } from "react";
 
-import { KR_BRAND } from "@/components/newyear/kr-ui";
+import { KR_BRAND, KR_LABEL } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { calendarCopy } from "@/content/calendar";
 import type { AppLocale } from "@/i18n/config";
@@ -26,6 +26,7 @@ export function SonnalPhone({ locale, uxKey }: { locale: AppLocale; uxKey: (name
       <h2 id="sonnal-phone" className={KR_BRAND}>
         {phone.title}
       </h2>
+      <p className={KR_LABEL}>{phone.sonnalRange}</p>
       <FeedLinks locale={locale} feed="sonnal" uxKey={uxKey} />
       <CalendarEntry locale={locale} uxKey={uxKey("to_calendar")} />
     </section>
