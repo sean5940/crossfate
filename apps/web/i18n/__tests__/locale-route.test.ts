@@ -198,11 +198,11 @@ describe("한국어와 영어에만 있는 화면", () => {
     expect(decide("/en/santong", JA)).toMatchObject({ setCookie: expect.stringContaining("cf_locale=en") });
   });
 
-  it("해설 글과 유형 목록은 글이 있는 언어면 그 언어로, 없으면 영어로 옮긴다", () => {
+  it("해설 글과 유형 목록은 글이 있는 언어면 그 언어로 옮긴다", () => {
     expect(decide("/guides", JA)).toMatchObject({ kind: "redirect", location: "/ja/guides" });
-    expect(decide("/guides", TH)).toMatchObject({ kind: "redirect", location: "/en/guides" });
+    expect(decide("/guides", TH)).toMatchObject({ kind: "redirect", location: "/th/guides" });
     expect(decide("/type", JA)).toMatchObject({ kind: "redirect", location: "/ja/type" });
-    expect(decide("/type", TH)).toMatchObject({ kind: "redirect", location: "/en/type" });
+    expect(decide("/type", TH)).toMatchObject({ kind: "redirect", location: "/th/type" });
   });
 
   it("신년 운세는 번역이 있는 언어면 그 언어로, 없으면 영어로 보낸다", () => {
