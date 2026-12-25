@@ -38,9 +38,9 @@ describe("유형 허브 페이지 제목", () => {
     expect(publicPageHeading(TYPE_INDEX, "ko")).toBe(HUB_TITLE);
   });
 
-  it("영어 판은 없어서 제목과 h1 을 구하면 던진다", () => {
-    expect(() => publicPageTitle(TYPE_INDEX, "en")).toThrow();
-    expect(() => publicPageHeading(TYPE_INDEX, "en")).toThrow();
+  it("자료가 없는 언어는 제목과 h1 을 구하면 던진다", () => {
+    expect(() => publicPageTitle(TYPE_INDEX, "th")).toThrow();
+    expect(() => publicPageHeading(TYPE_INDEX, "th")).toThrow();
   });
 });
 
@@ -154,9 +154,9 @@ describe("유형 페이지 제목", () => {
     expect(publicPageTitle(TYPE_PAGE, "ko")).toMatch(new RegExp(`^${name}: 사주 일간 [가-힣]{2}·[가-힣]+자리 유형 풀이 - 교차운세$`));
   });
 
-  it("영어 제목은 영어 유형 페이지 메타 제목 문구 그대로다", () => {
-    const { ui } = getMessages("en");
-    expect(publicPageTitle(TYPE_PAGE, "en")).toBe(fmt(ui.typePage.metaTitle, { name: typeNames("en")[typeKey]!.name }));
+  it("영어 제목은 유형 이름 뒤에 일간과 별자리를 붙인 꼴이다", () => {
+    const name = typeNames("en")[typeKey]!.name;
+    expect(publicPageTitle(TYPE_PAGE, "en")).toMatch(new RegExp(`^${name}: [A-Z][a-z]+ Day Master and [A-Z][a-z]+`));
   });
 });
 
