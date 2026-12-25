@@ -13,6 +13,8 @@ import { fileURLToPath } from "node:url";
 
 import { KOREAN_NAMES } from "@crossfate/engines/korean-name/names";
 
+import { NAME_RADICALS } from "../../lib/korean-name/how.ts";
+
 const at = (path: string): string => fileURLToPath(new URL(`../../${path}`, import.meta.url));
 
 /** 윤곽선 하나의 글자 틀이다. 글꼴의 1000 단위를 그대로 쓴다. */
@@ -91,9 +93,11 @@ function outlines(font: OutlineFont, chars: readonly string[]): Record<string, s
 
 const hangul = [...new Set(KOREAN_NAMES.flatMap((name) => [...name.hangul]))].sort();
 const hanja = [...new Set(KOREAN_NAMES.flatMap((name) => [...name.hanja]))].sort();
+/** 짓는 법 쪽의 부수 표에만 쓴다. 카드에는 나오지 않아 윤곽선을 담지 않는다. */
+const radicals = Object.values(NAME_RADICALS).flatMap((list) => list.flatMap(({ radical }) => [...radical]));
 
 await download("Hahmlet", [...new Set([...hangul, ...CALLING])].join(""), "assets/fonts/hahmlet-700-names.ttf");
-await download("Noto Serif KR", hanja.join(""), "assets/fonts/noto-serif-kr-700-names.ttf");
+await download("Noto Serif KR", [...new Set([...hanja, ...radicals])].sort().join(""), "assets/fonts/noto-serif-kr-700-names.ttf");
 const glyphs = {
   hangul: outlines(await openFont("assets/fonts/hahmlet-700-names.ttf"), hangul),
   hanja: outlines(await openFont("assets/fonts/noto-serif-kr-700-names.ttf"), hanja),

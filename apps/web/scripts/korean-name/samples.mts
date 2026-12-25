@@ -16,7 +16,7 @@ import sharp from "sharp";
 
 import { koreanNameCopy, koreanNameTexts } from "@/content/korean-name";
 import glyphs from "@/content/korean-name/glyphs.json";
-import { KOREAN_NAME_LOCALES, type KoreanNameLocale } from "@/i18n/korean-name-locales";
+import { KOREAN_NAME_INDEXED_LOCALES, type KoreanNameLocale } from "@/i18n/korean-name-locales";
 import { KR_TOKENS } from "@/lib/design/kr-tokens";
 import { koreanNameHref } from "@/lib/korean-name/address";
 import { CARD, drawCard, type CardText } from "@/lib/korean-name/card";
@@ -41,7 +41,7 @@ async function fontFile(family: string, weight: number, text: string): Promise<s
 
 const escaped = (text: string): string => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
 
-for (const locale of KOREAN_NAME_LOCALES) {
+for (const locale of KOREAN_NAME_INDEXED_LOCALES) {
   const texts = koreanNameTexts(locale);
   const words = { invite: koreanNameCopy(locale).card.invite, address: `crossfate.app${koreanNameHref(locale)}` };
   for (const { shape, id } of SAMPLE_CARDS) {

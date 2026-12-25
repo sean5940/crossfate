@@ -11,34 +11,7 @@ import { eraLine } from "@/lib/korean-name/era";
 
 import { HANGUL_FONT } from "./fonts";
 import { nameKey } from "./keys";
-
-/** 왼쪽으로 꼰 짚 두 가닥이다. 금줄은 여느 새끼와 반대로 왼쪽으로 꼰다. */
-function rope(width: number): { strands: string; wisps: string; slips: readonly number[] } {
-  const sag = (x: number): number => 12 + 40 * (x / width) * (1 - x / width);
-  const strands: string[] = [];
-  const wisps: string[] = [];
-  for (let x = -8; x < width + 8; x += 9) {
-    const y = sag(Math.min(width, Math.max(0, x)));
-    strands.push(`M${x} ${Math.round(y - 5)}q9 -1 14 10q-9 1 -14 -10z`);
-    if (x % 5 === 0) wisps.push(`M${x + 6} ${Math.round(y + 4)}l${(x % 3) * 3 - 2} ${8 + (x % 4) * 2}`);
-    if (x % 7 === 0) wisps.push(`M${x + 4} ${Math.round(y - 4)}l${(x % 4) * 2 - 6} -7`);
-  }
-  return { strands: strands.join(""), wisps: wisps.join(""), slips: [0.18, 0.5, 0.82].map((at) => Math.round(width * at)) };
-}
-
-function StrawRope({ width, className }: { width: number; className: string }): JSX.Element {
-  const { strands, wisps, slips } = rope(width);
-  return (
-    <svg viewBox={`0 0 ${width} 64`} aria-hidden="true" className={`w-full ${className}`}>
-      <path d={wisps} fill="none" className="stroke-(--kr-seam-day)" strokeWidth="1.5" strokeLinecap="round" />
-      <path d={strands} className="fill-(--kr-chija-mid) stroke-(--kr-seam-day)" strokeWidth="1.5" strokeLinejoin="round" />
-      {/* 줄 사이에 끼운 흰 한지다. */}
-      {slips.map((x) => (
-        <path key={x} d={`M${x} 20l10 1l-1 13l5 1l-1 14l5 1l-2 13l-9 -2l1 -13l-5 -1l1 -13l-5 -1z`} className="fill-(--kr-saemosi) stroke-(--kr-seam-day)" strokeWidth="1" />
-      ))}
-    </svg>
-  );
-}
+import { StrawRope } from "./StrawRope";
 
 const GRAIN =
   "M0 14C80 6 190 22 400 12M0 34C120 28 220 44 400 34M0 57C60 50 150 47 210 57S340 68 400 58M0 80C120 88 260 72 400 82M0 104C90 98 200 114 400 102M0 126C140 134 260 118 400 128M150 57C170 50 200 50 214 57S172 66 150 57";
@@ -89,8 +62,8 @@ export function NameTags({
 }): JSX.Element {
   return (
     <div className="min-w-0">
-      <StrawRope width={360} className="min-[840px]:hidden" />
-      <StrawRope width={920} className="max-[839px]:hidden" />
+      <StrawRope width={360} pieces={7} className="min-[840px]:hidden" />
+      <StrawRope width={920} pieces={15} className="max-[839px]:hidden" />
       <ul className="-mt-9 grid grid-cols-[minmax(0,1fr)] px-2 min-[840px]:grid-cols-[repeat(3,minmax(0,1fr))] min-[840px]:gap-5">
         {names.map((name) => {
           const picked = name.id === chosen;
