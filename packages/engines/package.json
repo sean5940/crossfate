@@ -10,6 +10,8 @@
     "./birth-year": "./src/birth-year/index.ts",
     "./birth-year/age": "./src/birth-year/age.ts",
     "./date-tools": "./src/date-tools.ts",
+    "./korean-name": "./src/korean-name/index.ts",
+    "./korean-name/names": "./src/korean-name/names.ts",
     "./internal/corrections": "./src/internal/corrections.ts",
     ".": "./src/index.ts"
   },
