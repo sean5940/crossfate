@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { submitNewyearInput } from "@/app/[locale]/newyear/actions";
+import { privacyPolicyHref } from "@/components/forms/PrivacySummary";
 import { newyearDdiCopy } from "@/components/newyear/newyear-copy";
 import { newyearPageLocale } from "@/components/newyear/newyear-page";
 import { KR_BRAND, KrPiece } from "@/components/newyear/kr-ui";
@@ -9,6 +10,7 @@ import { NewyearFamilyLink } from "@/components/newyear/NewyearFamilyLink";
 import { NewyearForm } from "@/components/newyear/NewyearForm";
 import { NewyearFrame } from "@/components/newyear/NewyearFrame";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { birthConsentCopy } from "@/i18n/birth-consent";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { newyearEntryPageDescription, newyearEntryPageTitle } from "@/server/seo/page-seo";
@@ -34,10 +36,15 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function NewyearInputPage({ params }: { params: Params }) {
   const locale = await newyearPageLocale(params);
   const jsonLd = webPageJsonLdBlock(findPublicPage("newyear"), locale, newyearEntryPageDescription(locale));
+  const consentCopy = birthConsentCopy(locale, "newyear");
   return (
     <NewyearFrame locale={locale} path="/newyear">
       {jsonLd === null ? null : <JsonLdScript json={jsonLd} />}
-      <NewyearForm locale={locale} submit={submitNewyearInput} />
+      <NewyearForm
+        locale={locale}
+        submit={submitNewyearInput}
+        consent={consentCopy && { copy: consentCopy, policyHref: privacyPolicyHref(locale) }}
+      />
       <NewyearFamilyLink
         locale={locale}
         uxKey="ux.newyear_screens.01.family"

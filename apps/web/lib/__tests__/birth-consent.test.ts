@@ -6,7 +6,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { newyearPageLocale } from "@/components/newyear/newyear-page";
+import { submitNewyearInput } from "@/app/[locale]/newyear/actions";
+import NewyearInputPage from "@/app/[locale]/newyear/page";
 import { birthConsentCopy } from "@/i18n/birth-consent";
 import { SUPPORTED_LOCALES, type AppLocale } from "@/i18n/config";
 import { missingBirthConsents, requiredBirthConsents } from "@/lib/birth-consent";
@@ -21,6 +22,7 @@ import {
 } from "@/test-support/epic-20261104/forms";
 
 vi.mock("server-only", () => ({}));
+vi.mock("next/font/local", () => ({ default: () => ({ className: "", variable: "", style: {} }) }));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/lib/db", async () => (await import("@/test-support/epic-20261104/fixtures")).fixtureDbModule);
 vi.mock("@/node_modules/next/headers.js", async () => (await import("@/test-support/epic-20261104/fixtures")).fixtureHeadersModule);
@@ -138,9 +140,16 @@ describe("서버 거절", () => {
     expect(await savedRows()).toBe(0);
   });
 
-  // 신년 입력 화면이 이 언어로 열리면 동의 칸을 붙여야 한다. 그때 이 시험이 먼저 깨진다.
-  it.each(CONSENT_LOCALES)("%s 신년 입력 화면은 404 다", async (locale) => {
-    await expect(newyearPageLocale(Promise.resolve({ locale }))).rejects.toThrow(/404|NOT_FOUND/);
+  it.each(CONSENT_LOCALES)("%s 신년 입력은 동의가 하나라도 빠지면 셈하지 않고 다 있으면 결과를 낸다", async (locale) => {
+    const consents = requiredBirthConsents(locale);
+    for (const given of [undefined, [], consents.slice(1), "consentProcessing" as never]) {
+      expect(await submitNewyearInput(locale, { mode: "year", year: "1990", consents: given })).toEqual({ ok: false, errors: {} });
+    }
+    expect(await submitNewyearInput(locale, { mode: "year", year: "1990", consents })).toMatchObject({ ok: true });
+  });
+
+  it.each(OTHER_LOCALES)("%s 신년 입력은 동의 값 없이 결과를 낸다", async (locale) => {
+    expect(await submitNewyearInput(locale, { mode: "year", year: "1990" })).toMatchObject({ ok: true });
   });
 });
 
@@ -159,6 +168,23 @@ describe("입력 화면", () => {
       expect(notice).toContain(birthConsentCopy(locale)?.notice);
       expect(notice).toContain('href="/en/legal/privacy"');
     }
+  });
+
+  it.each(CONSENT_LOCALES)("%s 신년 입력 화면의 동의 안내는 저장한다고 말하지 않는다", async (locale) => {
+    const html = renderToStaticMarkup(await NewyearInputPage({ params: Promise.resolve({ locale }) }));
+    const inputs = consentInputs(html);
+    expect(inputs.map((tag) => /name="([^"]+)"/.exec(tag)?.[1])).toEqual(requiredBirthConsents(locale));
+    for (const tag of inputs) expect(tag).not.toContain("checked");
+    const notice = /<p id="birth-consent-notice"[\s\S]*?<\/p>/.exec(html)?.[0] ?? "";
+    expect(notice).toContain(birthConsentCopy(locale, "newyear")?.notice);
+    expect(notice).toContain('href="/en/legal/privacy"');
+    // 개인 결과의 안내에는 보관 기간 3년이 있다. 신년 운세는 입력을 저장하지 않는다.
+    expect(birthConsentCopy(locale)?.notice).toContain("3");
+    expect(notice.replace(/<[^>]+>/g, "")).not.toContain("3");
+  });
+
+  it.each(OTHER_LOCALES)("%s 신년 입력 화면에는 동의 칸이 없다", async (locale) => {
+    expect(renderToStaticMarkup(await NewyearInputPage({ params: Promise.resolve({ locale }) }))).not.toContain("birth-consent");
   });
 
   it.each(OTHER_LOCALES)("%s 개인 결과와 초대 화면에는 동의 칸도 안내도 없다", async (locale) => {

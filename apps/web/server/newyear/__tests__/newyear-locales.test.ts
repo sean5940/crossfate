@@ -5,7 +5,7 @@ import fs from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { fillCopy, kitAlt, newyearCopy, newyearDdiCopy, newyearExplain, newyearFamilyCopy } from "@/components/newyear/newyear-copy";
+import { fillCopy, kitAlt, newyearCopy, newyearDdiCopy, newyearExplain, newyearFamilyCopy, newyearMonthLabel } from "@/components/newyear/newyear-copy";
 import { NEWYEAR_LOCALES, type NewyearPackLocale } from "@/i18n/newyear-locales";
 
 import { DDI_SLUGS, NEWYEAR_TARGET_YEAR } from "../constants";
@@ -26,13 +26,22 @@ const slots = (text: string) => [...text.matchAll(/\{\w+\}/g)].map((match) => ma
 
 const HANGUL = /[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]/;
 const EMOJI = /\p{Extended_Pictographic}/u;
-/** 그 언어 글에 없어야 하는 글자다. 태국 글자·베트남 성조 글자는 일본어에, 가나는 그 밖의 언어에 섞이면 안 된다. */
+/** 옮기지 않고 그대로 쓰는 이름이다. */
+const NAMES = /CROSSFATE|KakaoTalk/g;
+/** 그 언어 글에 없어야 하는 글자다. 로마자는 베트남어만, 태국 글자는 태국어만, 가나는 일본어만, 한자는 일본어와 번체만 쓴다. */
 const FOREIGN: Readonly<Record<NewyearPackLocale, RegExp>> = {
   ja: /[A-Za-z\u00c0-\u1eff\u0e00-\u0e7f]/,
+  "zh-hant": /[A-Za-z\u00c0-\u1eff\u0e00-\u0e7f\u3040-\u30fa]/,
+  th: /[A-Za-z\u00c0-\u024f\u1e00-\u1eff\u3040-\u30ff]|\p{Script=Han}/u,
+  vi: /[\u0e00-\u0e7f\u3040-\u30ff]|\p{Script=Han}/u,
 };
+const foreignPart = (locale: NewyearPackLocale, text: string) => FOREIGN[locale].exec(text.replace(/\{\w+\}/g, "").replace(NAMES, ""))?.[0] ?? null;
 /** 달마다의 글이 첫머리에서 부르는 달이다. */
 const MONTH_NAME: Readonly<Record<NewyearPackLocale, (month: number) => RegExp>> = {
   ja: (month) => new RegExp(`(?<![0-9])${month}\u6708`),
+  "zh-hant": (month) => new RegExp(`(?<![0-9])${month}\u6708`),
+  th: (month) => new RegExp(newyearMonthLabel("th", month)),
+  vi: (month) => new RegExp(`tháng ${month}(?![0-9])`, "i"),
 };
 
 describe.each(PACK_LOCALES)("신년 글 묶음 %s", (locale) => {
@@ -62,7 +71,7 @@ describe.each(PACK_LOCALES)("신년 글 묶음 %s", (locale) => {
       expect(text, path).not.toBe("");
       expect(text, path).not.toMatch(HANGUL);
       expect(text, path).not.toMatch(EMOJI);
-      expect(text.replace(/\{\w+\}/g, ""), path).not.toMatch(FOREIGN[locale]);
+      expect(foreignPart(locale, text), path).toBeNull();
     }
   });
 
@@ -89,7 +98,7 @@ describe.each(PACK_LOCALES)("신년 글 묶음 %s", (locale) => {
         expect(text, key).not.toBe("");
         expect(text, key).not.toMatch(HANGUL);
         expect(text, key).not.toMatch(EMOJI);
-        expect(text, key).not.toMatch(FOREIGN[locale]);
+        expect(foreignPart(locale, text), key).toBeNull();
         seen.add(text);
       }
       months.forEach((text, i) => expect(text, `${key} ${i + 1}`).toMatch(MONTH_NAME[locale](i + 1)));
@@ -119,6 +128,48 @@ describe.each(PACK_LOCALES)("신년 글 묶음 %s", (locale) => {
 
   it("브라우저에는 화면 문구만 넘긴다", () => {
     expect(Object.keys(newyearClientCopy(locale)!).sort()).toEqual(["copy", "ddi", "explain", "family", "kit"]);
+  });
+});
+
+describe("번체 글", () => {
+  it("대만에서 쓰는 글자만 쓴다", async () => {
+    // Big5 의 상용·차상용 자리에 없는 한자는 간체나 일본식 글자다.
+    const decoder = new TextDecoder("big5");
+    const big5 = new Set<string>();
+    for (let lead = 0xa4; lead <= 0xf9; lead += 1) {
+      if (lead > 0xc6 && lead < 0xc9) continue;
+      for (let trail = 0x40; trail <= 0xfe; trail += 1) big5.add(decoder.decode(Uint8Array.of(lead, trail)));
+    }
+    await loadNewyearReadings("zh-hant");
+    const texts = newyearTexts("zh-hant");
+    const all = [newyearPack("zh-hant"), ALL_GUA_KEYS.map((key) => texts.tojeongReading(key))];
+    const strange = new Set(all.flatMap((each) => leaves(each)).flatMap(([, text]) => text.match(/\p{Script=Han}/gu) ?? []).filter((char) => !big5.has(char)));
+    expect([...strange]).toEqual([]);
+  });
+});
+
+describe("태국어 첫 문장", () => {
+  it("총평과 띠 글은 첫 문장 뒤에만 줄바꿈이 있고 한 줄 요약이 거기서 끊긴다", async () => {
+    await loadNewyearReadings("th");
+    const texts = newyearTexts("th");
+    const overviews = ALL_GUA_KEYS.map((key) => {
+      const found = texts.tojeongReading(key);
+      if (!found.ok) throw new Error(key);
+      expect(found.reading.months.filter((text) => text.includes("\n")), key).toEqual([]);
+      return found.reading.overview;
+    });
+    for (const text of [...overviews, ...newyearPack("th")!.texts.years[NEWYEAR_TARGET_YEAR]!]) {
+      const [first, ...rest] = text.split("\n");
+      expect(rest, text).toHaveLength(1);
+      expect(oneLineSummary(text, ONE_LINE_SUMMARY_MAX.th)).toBe(first);
+    }
+  });
+
+  it("달을 번호가 아니라 이름으로 부른다", () => {
+    const labels = Array.from({ length: 12 }, (_, index) => newyearMonthLabel("th", index + 1));
+    expect(new Set(labels).size).toBe(12);
+    expect(labels.join("")).not.toMatch(/[0-9{}]/);
+    expect(newyearMonthLabel("vi", 3)).toBe("Tháng 3");
   });
 });
 

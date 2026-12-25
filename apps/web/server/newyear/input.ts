@@ -1,11 +1,15 @@
 /** 신년 입력의 모양과 칸 검사다(ADR-0077 6절). 순수 모듈이다. */
 import type { SolarDate } from "@crossfate/engines";
 
+import type { BirthConsentField } from "@/lib/birth-consent";
+
 import { NEWYEAR_INPUT_YEAR_RANGE } from "./constants";
 
-export type NewyearFormInput =
+/** `consents` 는 동의를 받는 언어에서 체크한 칸이다. 결과 화면이 다시 셈할 때도 함께 보낸다. */
+export type NewyearFormInput = (
   | { mode: "date"; calendar: "solar" | "lunar"; year: string; month: string; day: string; leap: boolean }
-  | { mode: "year"; year: string };
+  | { mode: "year"; year: string }
+) & { consents?: readonly BirthConsentField[] };
 
 export type NewyearField = "year" | "month" | "day";
 export type NewyearInputError = "empty" | "invalid_date" | "birth_after_target" | "year_out_of_range";
