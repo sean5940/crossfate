@@ -99,14 +99,24 @@ describe("결과 끝의 「이어서 보기」", () => {
     expect(hrefs).toEqual(["/manse", "/iljin", "/taekil"]);
   });
 
-  it("영어 결과에는 신년 운세 입구만 있고 날짜 화면 입구는 없다", async () => {
+  it("영어 결과에도 신년 운세 입구와 날짜 화면 입구 셋이 있다", async () => {
     vi.stubEnv("ENABLED_LOCALES", "ko,en");
     vi.stubEnv("GLOBAL_LAUNCH", "on");
     const html = renderToStaticMarkup(await resultPageElement("en", "result-fixture-1"));
     expect(html).toContain('data-ux-key="ux.epic_20261104.03.next_actions"');
     expect(html).not.toContain("이어서 보기");
-    expect(html).not.toContain("data-date-tool-entry");
+    const hrefs = [...html.matchAll(/<a [^>]*data-date-tool-entry[^>]*>/g)].map(([tag]) => /href="([^"]*)"/.exec(tag)?.[1]);
+    expect(hrefs).toEqual(["/en/manse", "/en/iljin", "/en/taekil"]);
     expect(html.split(">See next</h2>")).toHaveLength(2);
+  });
+
+  it.each(["ja", "zh-hant", "th", "vi"] as const)("%s 결과에는 날짜 화면 입구 셋만 있다", async (locale) => {
+    vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,zh-hant,th,vi");
+    vi.stubEnv("GLOBAL_LAUNCH", "on");
+    const html = renderToStaticMarkup(await resultPageElement(locale, "result-fixture-1"));
+    const hrefs = [...html.matchAll(/<a [^>]*data-date-tool-entry[^>]*>/g)].map(([tag]) => /href="([^"]*)"/.exec(tag)?.[1]);
+    expect(hrefs).toEqual([`/${locale}/manse`, `/${locale}/iljin`, `/${locale}/taekil`]);
+    expect(html).not.toContain("next_newyear");
   });
 
   it.each([

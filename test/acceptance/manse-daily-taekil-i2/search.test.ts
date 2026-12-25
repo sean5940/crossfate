@@ -99,7 +99,8 @@ it("TC-manse-daily-taekil-i2-008 세 주소가 자바스크립트 없이도 서�
     expect(`${metaRobots.join(" ")} ${robots}`, `/${tool}: 색인 막기`).not.toMatch(/noindex/i);
     expect(blockedBy(robotsTxt.text, `/${tool}`), `/${tool}: 막는 robots.txt 규칙`).toEqual([]);
     expect(canonicals(document), `/${tool}: canonical`).toEqual([address]);
-    expect(document.querySelectorAll('link[rel="alternate"][hreflang]'), `/${tool}: hreflang`).toHaveLength(0);
+    const alternates = [...document.querySelectorAll('link[rel="alternate"][hreflang]')].map((node) => node.getAttribute("href"));
+    expect(alternates, `/${tool}: 영어 대체 주소`).toContain(`${SITE}/en/${tool}`);
     expect(locs.filter((loc) => loc === address), `/${tool}: 사이트맵에 한 번 실린다`).toEqual([address]);
 
     const prefixed = await get(`/ko/${tool}`);
@@ -111,21 +112,21 @@ it("TC-manse-daily-taekil-i2-008 세 주소가 자바스크립트 없이도 서�
   }
 });
 
-it("TC-manse-daily-taekil-i2-015 영어를 쓰는 브라우저와 로봇이 세 주소를 열어도 다른 주소로 옮기지 않고 한국어 화면을 받는다", async () => {
+it("TC-manse-daily-taekil-i2-015 영어를 쓰는 브라우저가 세 주소를 열면 같은 도구의 영어 화면으로 옮겨진다", async () => {
   const visitors: readonly { label: string; headers: Record<string, string> }[] = [
     { label: "영어 브라우저", headers: { "accept-language": "en-US,en;q=0.9" } },
     { label: "영어를 고른 쿠키", headers: { cookie: `${LANGUAGE_COOKIE_NAME}=en` } },
   ];
   for (const { label, headers } of visitors) {
     for (const tool of TOOLS) {
-      const { status, location, text } = await get(`/${tool}`, headers);
-      expect({ status, location }, `${label} /${tool}: 옮기지 않는다`).toEqual({ status: 200, location: null });
-      const document = parse(text);
-      expect(document.documentElement.lang, `${label} /${tool}: 언어`).toBe("ko");
-      expect(document.querySelector("head title")?.textContent, `${label} /${tool}: 제목`).toBe(TITLES[tool]);
-      const link = document.querySelector(`a[data-ux-key="${KEYS[tool].prefix}lang_en"]`);
-      expect(link?.getAttribute("href"), `${label} /${tool}: 영어로 가는 링크`).toBe("/en");
-      expect((await get(`/en/${tool}`, headers)).status, `${label} /en/${tool}: 상태`).toBe(404);
+      const { status, location } = await get(`/${tool}`, headers);
+      expect(status, `${label} /${tool}: 옮긴다`).toBe(307);
+      expect(new URL(location ?? "", server.web.baseUrl).pathname, `${label} /${tool}: 옮긴 주소`).toBe(`/en/${tool}`);
+      const english = await get(`/en/${tool}`, headers);
+      expect(english.status, `${label} /en/${tool}: 상태`).toBe(200);
+      const document = parse(english.text);
+      expect(document.documentElement.lang, `${label} /en/${tool}: 언어`).toBe("en");
+      expect(bodyText(document).replaceAll("한국어", ""), `${label} /en/${tool}: 한글`).not.toMatch(/[가-힣]/);
     }
   }
 });

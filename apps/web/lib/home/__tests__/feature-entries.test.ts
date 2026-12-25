@@ -28,7 +28,7 @@ describe("FEATURE_ENTRIES", () => {
 });
 
 describe("openFeatureEntries", () => {
-  it("한국어에는 입구 넷이 열리고 영어에는 신년만 열린다", () => {
+  it("한국어와 영어에는 입구 넷이, 신년 화면이 없는 언어에는 날짜 도구 셋이 열린다", () => {
     const summary = (locale: "ko" | "en") => openFeatureEntries(locale, OPEN).map(({ key, href }) => [key, href]);
     expect(summary("ko")).toEqual([
       ["newyear", "/newyear"],
@@ -36,7 +36,13 @@ describe("openFeatureEntries", () => {
       ["iljin", "/iljin"],
       ["taekil", "/taekil"],
     ]);
-    expect(summary("en")).toEqual([["newyear", "/en/newyear"]]);
+    expect(summary("en")).toEqual([
+      ["newyear", "/en/newyear"],
+      ["manseryeok", "/en/manse"],
+      ["iljin", "/en/iljin"],
+      ["taekil", "/en/taekil"],
+    ]);
+    expect(openFeatureEntries("vi", ["ko", "vi"]).map(({ href }) => href)).toEqual(["/vi/manse", "/vi/iljin", "/vi/taekil"]);
   });
 
   it("닫힌 언어에는 입구가 없다", () => {

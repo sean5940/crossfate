@@ -204,7 +204,7 @@ describe("llms.txt", () => {
       expect(links.filter((l) => pathOf(l.url) === "/type"), `${heading} 절의 /type 링크 수`).toHaveLength(0);
       expect(setDiff(links.map((l) => pathOf(l.url)), expected.map(pathOf)), `${heading} 절 링크 경로 집합의 차이`).toBe("");
       // 날짜 화면 셋이 목록의 어디에 오는지는 명세가 정하지 않아 나머지 주소의 차례만 본다. 셋이 있는지는 위 집합 단언이 본다.
-      const ranks = links.filter((l) => ![...DATE_TOOL_PATHS, ...SONNAL_PATHS].includes(pathOf(l.url))).map((l) => rankOf(l.url));
+      const ranks = links.filter((l) => ![...DATE_TOOL_PATHS, ...SONNAL_PATHS].includes(restOf(pathOf(l.url)))).map((l) => rankOf(l.url));
       expect(ranks, `${heading} 절 링크 차례`).toEqual([...ranks].sort((a, b) => a - b));
       if (lang === "ko") expect(links[0]?.url).toBe(`${PROD_ORIGIN}/`);
 

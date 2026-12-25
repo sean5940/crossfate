@@ -52,9 +52,9 @@ import { luckDeepCheckoutTarget } from "@/components/result-layout/luck-deep-che
 import { getResultLayoutMessages, getResultServiceName } from "@/components/result-layout/messages";
 import { RESULT_LAYOUT_UX_KEY, RESULT_SERVICE_NAME_LINE_UX_KEY } from "@/components/result-layout/ux-key-2";
 import { luckDeepEntryLabel, luckDeepEntryPriceLabel } from "@/components/result-layout/timing-messages";
+import { dateToolCopy } from "@/content/date-tools";
 import { KR_BODY, KR_BRAND, KR_CAPTION } from "@/components/newyear/kr-ui";
 import { NewyearResultEntry } from "@/components/newyear/NewyearResultEntry";
-import { newyearCopy } from "@/components/newyear/newyear-copy";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { appLocaleOf, copyLocaleOf, localePath } from "@/i18n/config";
@@ -520,15 +520,15 @@ export default async function ResultPage({ params, searchParams }: Params) {
               nextActions
             )}
 
-            {/* 신년 화면은 한국어·영어에, 날짜 화면 셋은 한국어에만 있다. 갈 곳이 없는 언어에는 제목까지 두지 않는다. */}
-            {(appLocale === "ko" || appLocale === "en") && (
+            {/* 날짜 화면 셋은 모든 언어에, 신년 화면은 한국어·영어에 있다. */}
+            {appLocale !== null && (
               <section aria-labelledby="next-entries-title" className="mt-10">
                 <h2 id="next-entries-title" className={`${KR_BRAND} mb-4 break-keep`}>
-                  {newyearCopy(appLocale).entry.title}
+                  {dateToolCopy(appLocale).page.nextTitle}
                 </h2>
-                <NewyearResultEntry locale={appLocale} />
+                {(appLocale === "ko" || appLocale === "en") && <NewyearResultEntry locale={appLocale} />}
                 <DateToolEntryList locale={appLocale} place="result" />
-                {appLocale === "ko" && <DateToolEntryTracker place="result" />}
+                <DateToolEntryTracker place="result" />
               </section>
             )}
 

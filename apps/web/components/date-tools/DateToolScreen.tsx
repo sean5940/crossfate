@@ -7,7 +7,6 @@ import type { DateKey, TaekilPurpose, YearMonth } from "@crossfate/engines/date-
 
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 import { KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
-import { useCities } from "@/components/place/useCities";
 import { Button } from "@/components/ui/Button";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { trackEvent } from "@/lib/analytics/client";
@@ -19,19 +18,23 @@ import {
   type BirthDraftError,
   type DateToolBirthDraft,
 } from "@/lib/date-tools/birth";
+import type { DateToolScreenCopy } from "@/content/date-tools";
 import type { DateTool } from "@/lib/date-tools/entries";
 import { loadDateTools } from "@/lib/date-tools/load";
-import { monthOptions, pickableMonth, todayInKorea } from "@/lib/date-tools/today";
+import { loadDateToolTexts } from "@/lib/date-tools/texts";
+import { monthOptions, pickableMonth, todayFor } from "@/lib/date-tools/today";
 
 import { BirthFields, birthProblem, datePartId, type BirthProblem } from "./BirthFields";
 import { computeDateTool, type DateToolResult } from "./compute";
 import { FailPanel } from "./FailPanel";
 import { DayLeaf, IljinResult } from "./IljinResult";
+import { localizeResult } from "./localize";
 import { ManseResult } from "./ManseResult";
-import { birthSummary, dateToolKey, WAITING_TEXT } from "./messages";
+import { birthSummary, dateToolKey } from "./messages";
 import { RESULT_TITLE_ID } from "./result-parts";
 import { MONTH_SELECT_ID, TaekilChoices } from "./TaekilChoices";
 import { TaekilResult } from "./TaekilResult";
+import { useBirthPlace } from "./useBirthPlace";
 
 export type DateToolStatus = "input" | "loading" | "input_error" | "failed" | "offline" | "result";
 
@@ -68,7 +71,17 @@ function onReturn(callback: () => void): () => void {
   return () => document.removeEventListener("visibilitychange", callback);
 }
 
-export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
+export function DateToolScreen({
+  tool,
+  copy,
+  defaultCountry = "KR",
+}: {
+  tool: DateTool;
+  copy: DateToolScreenCopy;
+  /** 출생지에서 처음 골라 둘 나라다. 페이지가 접속한 나라를 보고 정한다. */
+  defaultCountry?: string;
+}): JSX.Element {
+  const { locale } = copy;
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [status, setStatus] = useState<DateToolStatus>("input");
   const [problem, setProblem] = useState<BirthProblem | null>(null);
@@ -81,10 +94,11 @@ export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
   /** 일진에서 고른 다른 날이다. null 이면 오늘이고, 오늘을 고르면 다시 null 이 되어 자정을 따라간다. */
   const [chosenDay, setChosenDay] = useState<DateKey | null>(null);
   const [reasonSeen, setReasonSeen] = useState(false);
-  // 폼이 접혀도 받은 목록을 들고 있어야 인터넷이 끊긴 뒤에도 다른 도시를 고른다.
-  const cities = useCities("ko", "KR");
+  const birthPlace = useBirthPlace(locale, defaultCountry, draft.place);
+  /** 요약과 계산에 쓰는 입력이다. 고르지 않은 출생지를 채운다. */
+  const filled = { ...draft, place: birthPlace.place };
   // 서버는 보는 사람의 오늘을 모른다. 첫 그림을 서버와 맞추고 붙은 뒤에 채운다.
-  const today = useSyncExternalStore(onReturn, () => todayInKorea(Date.now()), () => null);
+  const today = useSyncExternalStore(onReturn, () => todayFor(locale, Date.now()), () => null);
   const months = today === null ? [] : monthOptions(today);
   const month = today === null ? undefined : pickableMonth(chosenMonth, today);
 
@@ -117,7 +131,7 @@ export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
   async function run(input: DateToolBirthDraft, moveFocus: boolean, otherDay = chosenDay) {
     cancelRun();
     const id = runId.current;
-    const now = todayInKorea(Date.now());
+    const now = todayFor(locale, Date.now());
     const checked = checkBirthDraft(input, now);
     if (!checked.ok) {
       reject(checked.error, input, moveFocus);
@@ -130,9 +144,9 @@ export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
 
     let computed: ReturnType<typeof computeDateTool> | null;
     try {
-      const engine = await loadDateTools();
+      const [engine, texts] = await Promise.all([loadDateTools(), loadDateToolTexts(locale)]);
       // 묶음을 받는 사이나 화면을 열어 둔 사이 자정을 넘겼을 수 있어 오늘과 달을 다시 정한다.
-      const day = todayInKorea(Date.now());
+      const day = todayFor(locale, Date.now());
       computed = computeDateTool(engine, {
         tool,
         input: checked.input,
@@ -141,6 +155,7 @@ export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
         purpose,
         month: pickableMonth(chosenMonth, day),
       });
+      if (computed.ok) computed = { ok: true, result: localizeResult(computed.result, texts, copy) };
     } catch {
       // 오류에 넣은 값이 섞일 수 있어 어디에도 남기지 않는다.
       computed = null;
@@ -175,6 +190,8 @@ export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
     const stored = readStoredBirth(tabStorage());
     if (stored === null) return;
     setDraft(stored);
+    // 한국어 화면에서 출생지를 비우고 온 입력이다. 이 화면이 골라 둔 도시로 바로 계산하지 않고 폼을 열어 보인다.
+    if (locale !== "ko" && stored.place === "") return;
     if (tool === "taekil") setCarried(true);
     else void run(stored, false);
   });
@@ -189,14 +206,14 @@ export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
 
   const refreshDay = useEffectEvent(() => {
     if (status !== "result" || shown?.result.tool !== "iljin") return;
-    if (document.visibilityState === "visible" && shown.result.daily.date !== (chosenDay ?? todayInKorea(Date.now()))) {
+    if (document.visibilityState === "visible" && shown.result.daily.date !== (chosenDay ?? todayFor(locale, Date.now()))) {
       void run(draft, false);
     }
   });
   useEffect(() => onReturn(() => refreshDay()), []);
 
   function readDay(day: DateKey) {
-    const next = day === todayInKorea(Date.now()) ? null : day;
+    const next = day === todayFor(locale, Date.now()) ? null : day;
     setChosenDay(next);
     // 누른 버튼을 잇달아 누를 수 있게 초점을 옮기지 않는다.
     void run(draft, false, next);
@@ -229,7 +246,7 @@ export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
         className={`min-w-0 ${formPlace(tool, status)}`}
         onSubmit={(event) => {
           event.preventDefault();
-          if (!busy) void run(draft, true);
+          if (!busy && !birthPlace.waiting) void run(filled, true);
         }}
       >
         <PatchGrid columns={1}>
@@ -237,15 +254,16 @@ export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
             {folded ? (
               <div className="flex items-center justify-between gap-4">
                 <p data-ux-key={key("input_summary")} className={`${KR_LABEL} min-w-0`}>
-                  {birthSummary(draft)}
+                  {birthSummary(copy, filled)}
                 </p>
                 <Button variant="link" uxKey={key("edit_input")} className="shrink-0 px-2" onClick={edit}>
-                  고치기
+                  {copy.edit}
                 </Button>
               </div>
             ) : null}
             {tool === "taekil" ? (
               <TaekilChoices
+                copy={copy}
                 purpose={purpose}
                 month={month}
                 months={months}
@@ -256,9 +274,10 @@ export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
             {folded ? null : (
               <BirthFields
                 tool={tool}
+                copy={copy}
                 draft={draft}
                 problem={problem}
-                cities={cities}
+                birthPlace={birthPlace}
                 onChange={(change) => setDraft((current) => ({ ...current, ...change }))}
               />
             )}
@@ -269,13 +288,13 @@ export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
                   variant={failed ? "secondary" : "primary"}
                   uxKey={key("submit")}
                   aria-busy={busy || undefined}
-                  disabled={busy}
+                  disabled={busy || birthPlace.waiting}
                 >
-                  결과 보기
+                  {copy.submit}
                 </Button>
               )}
               <p data-ux-key={key("privacy_note")} className={`${KR_CAPTION} text-(--kr-text-muted)`}>
-                여기 넣은 생년월일은 서버에 저장하지 않아요. 이 탭을 닫으면 지워져요.
+                {copy.privacy}
               </p>
             </div>
           </Patch>
@@ -283,7 +302,7 @@ export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
       </form>
 
       {failed ? (
-        <FailPanel tool={tool} offline={status === "offline"} busy={busy} onRetry={() => void run(draft, true)} />
+        <FailPanel tool={tool} copy={copy} offline={status === "offline"} busy={busy} onRetry={() => void run(filled, true)} />
       ) : null}
 
       {status === "loading" ? (
@@ -293,10 +312,10 @@ export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
             data-ux-key={key("waiting")}
             className={`${KR_LABEL} ${tool === "iljin" ? "min-[1100px]:col-start-2 min-[1100px]:row-start-3" : ""}`}
           >
-            {WAITING_TEXT[tool]}
+            {copy.waiting[tool]}
           </p>
           {tool === "iljin" ? (
-            <DayLeaf value={null} />
+            <DayLeaf copy={copy} value={null} />
           ) : (
             <div aria-hidden="true" className="space-y-3">
               {["w-1/2", "w-full", "w-full", "w-3/4"].map((width, index) => (
@@ -307,13 +326,14 @@ export function DateToolScreen({ tool }: { tool: DateTool }): JSX.Element {
         </>
       ) : null}
 
-      {result?.result.tool === "manse" ? <ManseResult result={result.result} /> : null}
+      {result?.result.tool === "manse" ? <ManseResult copy={copy} result={result.result} /> : null}
       {result?.result.tool === "iljin" && today !== null ? (
-        <IljinResult result={result.result} today={today} onDay={readDay} />
+        <IljinResult copy={copy} result={result.result} today={today} onDay={readDay} />
       ) : null}
       {result?.result.tool === "taekil" ? (
         <TaekilResult
           key={result.id}
+          copy={copy}
           result={result.result}
           reasonSeen={reasonSeen}
           onReasonSeen={() => setReasonSeen(true)}

@@ -1,7 +1,10 @@
 import { typeNames } from "@crossfate/narrate";
 
 import { OMIKUJI_DRAW_COPY_KO } from "@/components/omikuji/copy";
+import { frameCopy } from "@/components/ui/frame-copy";
+import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
+import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { fmt } from "@/i18n/format";
 import { findCompare, compareNames } from "@/lib/compareGuide";
@@ -33,38 +36,41 @@ function missing(page: PublicPage, locale: SiteLocale): Error {
   return new Error(`${page.key} 의 ${locale} 판을 찾지 못했습니다`);
 }
 
-/** 만세력·오늘의 일진·택일의 h1 글이다. 탭 제목은 여기에 서비스 이름을 붙인다. */
-function dateToolName(page: PublicPage, locale: SiteLocale): string {
+/** 만세력·오늘의 일진·택일의 글이다. h1 은 이름만, 탭 제목은 검색에서 뜻이 통하는 `documentTitle` 에 서비스 이름을 붙인다. */
+function dateToolText(page: PublicPage, locale: SiteLocale): DateToolCopy["tools"][DateTool] {
   const found = DATE_TOOL_ENTRIES.find(({ tool }) => page.key === `date_tool:${tool}`);
-  if (locale !== "ko" || !found) throw missing(page, locale);
-  return found.name;
+  if (!isAppLocale(locale) || !found) throw missing(page, locale);
+  return dateToolCopy(locale).tools[found.tool];
 }
 
-const DATE_TOOL_DESCRIPTIONS: Readonly<Record<DateTool, string>> = {
-  manse: "생년월일로 사주 네 기둥과 십신, 지장간, 오행 분포, 대운표를 쉬운 풀이와 함께 무료로 봐요.",
-  iljin: "오늘의 일진과 음력 날짜를 보고, 내 일간과 어떤 관계인지 짧은 하루 글로 읽어요. 무료예요.",
-  taekil: "이사·혼인·개업·계약에 맞는 날을 내 생년월일로 고르고, 날마다 고른 까닭을 읽어요. 무료예요.",
-};
-
 /** 검색 결과에 나가는 설명이다. 화면 h1 아래 부제와는 다른 글이다. */
-export function dateToolPageDescription(tool: DateTool): string {
-  return DATE_TOOL_DESCRIPTIONS[tool];
+export function dateToolPageDescription(tool: DateTool, locale: AppLocale): string {
+  return dateToolCopy(locale).tools[tool].description;
+}
+
+function withBrand(title: string, locale: SiteLocale): string {
+  return isAppLocale(locale) ? `${title} · ${frameCopy(locale).brand}` : title;
 }
 
 /** 손 없는 날 쪽의 h1 글이다. 달 목록은 등록표 slug 가 비어 있다. */
 function sonnalHeading(page: PublicPage, locale: SiteLocale): string {
-  if (locale !== "ko") throw missing(page, locale);
-  if (page.slug === null) return "2027년 손 없는 날 달력";
+  if (!isAppLocale(locale)) throw missing(page, locale);
+  const copy = dateToolCopy(locale);
+  if (page.slug === null) return copy.sonnal.indexTitle;
   const month = sonnalMonthOf(page.slug);
   if (month === null) throw missing(page, locale);
-  return `${sonnalMonthName(month)} 손 없는 날`;
+  return fmt(copy.sonnal.monthTitle, { yearMonth: sonnalMonthName(copy, month) });
 }
 
 /** 달 쪽의 설명에는 그달의 날짜를 넣어 검색 결과에서 바로 보이게 한다. */
-export function sonnalPageDescription(slug: string | null): string {
+export function sonnalPageDescription(slug: string | null, locale: AppLocale): string {
+  const copy = dateToolCopy(locale);
   const month = slug === null ? null : sonnalMonthOf(slug);
-  if (month === null) return "2027년 1월부터 12월까지, 그리고 2026년 12월의 손 없는 날을 달마다 음력 날짜와 함께 봐요. 무료예요.";
-  return `${sonnalMonthName(month)} 손 없는 날은 ${sonnalDates(sonnalCalendar(month))}이에요. 달력에서 음력 날짜와 요일을 함께 봐요. 무료예요.`;
+  if (month === null) return copy.sonnal.indexDescription;
+  return fmt(copy.sonnal.monthDescription, {
+    yearMonth: sonnalMonthName(copy, month),
+    dates: sonnalDates(copy, sonnalCalendar(month)),
+  });
 }
 
 /** 각 페이지의 generateMetadata 가 내는 title 과 같은 값. */
@@ -110,7 +116,7 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
       if (locale !== "ko") throw missing(page, locale);
       return OMIKUJI_DRAW_COPY_KO.documentTitle;
     case "date_tool":
-      return `${dateToolName(page, locale)} · 교차운세`;
+      return withBrand(dateToolText(page, locale).documentTitle, locale);
     case "newyear":
       if (locale !== "ko" && locale !== "en") throw missing(page, locale);
       return newyearEntryPageTitle(locale);
@@ -118,7 +124,7 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
       if (locale !== "ko" && locale !== "en") throw missing(page, locale);
       return newyearFamilyPageTitle(locale);
     case "sonnal":
-      return `${sonnalHeading(page, locale)} · 교차운세`;
+      return withBrand(sonnalHeading(page, locale), locale);
     case "newyear_ddi":
       if (locale !== "ko" && locale !== "en") throw missing(page, locale);
       return newyearDdiPageTitle(ddiSlugOfPage(page, locale), locale);
@@ -218,7 +224,7 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale): string 
       if (locale !== "ko") throw missing(page, locale);
       return OMIKUJI_DRAW_COPY_KO.title;
     case "date_tool":
-      return dateToolName(page, locale);
+      return dateToolText(page, locale).name;
     case "newyear":
       if (locale !== "ko" && locale !== "en") throw missing(page, locale);
       return newyearCopy(locale).title;

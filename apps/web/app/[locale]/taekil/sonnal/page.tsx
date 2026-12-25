@@ -1,32 +1,27 @@
-// 달마다 손 없는 날의 목록(/taekil/sonnal). 한국어에만 있고 다른 언어는 404 다.
+// 달마다 손 없는 날의 목록(/taekil/sonnal). 켜진 언어마다 있다.
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import type { JSX } from "react";
 
 import { SonnalIndex } from "@/components/date-tools/SonnalIndex";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { appLocaleOf } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
 import { sonnalJsonLd, sonnalMetadata, sonnalTitle } from "@/server/seo/sonnal-head";
 
 type Params = { params: Promise<{ locale: string }> };
 
-async function requireKo(params: Params["params"]): Promise<void> {
-  const { locale } = await pageContext(params);
-  if (locale !== "ko") notFound();
-}
-
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  await requireKo(params);
-  return sonnalMetadata(null);
+  const { locale } = await pageContext(params);
+  return sonnalMetadata(null, appLocaleOf(locale));
 }
 
 export default async function SonnalIndexPage({ params }: Params): Promise<JSX.Element> {
-  await requireKo(params);
-  const ld = sonnalJsonLd(null);
+  const locale = appLocaleOf((await pageContext(params)).locale);
+  const ld = sonnalJsonLd(null, locale);
   return (
     <>
       {ld && <JsonLdScript json={ld} />}
-      <SonnalIndex title={sonnalTitle(null)} />
+      <SonnalIndex locale={locale} title={sonnalTitle(null, locale)} />
     </>
   );
 }

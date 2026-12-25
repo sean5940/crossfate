@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { DateToolScreen } from "@/components/date-tools/DateToolScreen";
+import { dateToolScreenCopy } from "@/content/date-tools";
 import { DATE_TOOL_BIRTH_STORAGE_KEY } from "@/lib/date-tools/birth";
 
 /** 지어낸 생년월일이다. */
@@ -24,7 +25,7 @@ afterEach(() => {
 });
 
 async function openIljin() {
-  const { container } = render(<DateToolScreen tool="iljin" />);
+  const { container } = render(<DateToolScreen tool="iljin" copy={dateToolScreenCopy("ko")} />);
   const part = (name: string) => container.querySelector<HTMLElement>(`[data-ux-key$=".${name}"]`);
   const day = () => `${part("today_month")?.textContent} ${part("today_day")?.textContent}일 ${part("today_iljin")?.textContent}`;
   await waitFor(() => expect(part("today_day")).not.toBeNull());
