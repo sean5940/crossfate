@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { JSX } from "react";
 
 import { DdiSoban, DdiTieLegend } from "@/components/newyear/DdiSoban";
+import { GreetingsLink } from "@/components/newyear/GreetingsLink";
 import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KR_PRIMARY_BUTTON, KrPiece } from "@/components/newyear/kr-ui";
 import { fillCopy, kitAlt, newyearCopy } from "@/components/newyear/newyear-copy";
@@ -92,6 +93,7 @@ export function NewyearDdiHub({ locale, stories }: { locale: NewyearLocale; stor
       </div>
 
       <NewyearCardLink locale={locale} uxKey="ux.newyear_ddi.02.card" className="mt-0.5 min-[1100px]:max-w-[936px]" />
+      <GreetingsLink locale={locale} uxKey="ux.newyear_ddi.02.greetings" className="mt-0.5 min-[1100px]:max-w-[936px]" />
       <ZodiacEntry locale={locale} uxKey="ux.newyear_ddi.02.zodiac" className="mt-0.5 min-[1100px]:max-w-[936px]" />
       <TojeongLink locale={locale} uxKey="ux.newyear_ddi.02.tojeong" className="mt-0.5 min-[1100px]:max-w-[936px]" />
 

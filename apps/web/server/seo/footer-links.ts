@@ -20,6 +20,7 @@ const TOOL_KEYS = [
   "newyear",
   "newyear_tojeong",
   "newyear_ddi_index",
+  "newyear_greetings",
   "zodiac_match_index",
   `calendar:${NEWYEAR_TARGET_YEAR}`,
   "omikuji",
