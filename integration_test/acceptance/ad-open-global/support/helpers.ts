@@ -138,6 +138,7 @@ const subjectStore: Store = {
     return { ...match };
   },
   listMatchesOf: async () => [],
+  findMatchBetween: async () => null,
   deleteMatch: async () => undefined,
   getMatch: async (id) => {
     const match = matches.get(id);

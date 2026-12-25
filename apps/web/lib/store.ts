@@ -34,6 +34,11 @@ export async function listMatchesOf(readingId: string, limit: number) {
   return store().listMatchesOf(readingId, limit);
 }
 
+/** 두 결과의 궁합이 이미 있으면 가장 최근 것을 낸다. 어느 쪽이 초대했는지는 따지지 않는다. */
+export async function findMatchBetween(a: string, b: string) {
+  return store().findMatchBetween(a, b);
+}
+
 /** 궁합 하나만 지운다. 두 결과는 남는다. */
 export async function deleteMatch(id: string) {
   return store().deleteMatch(id);
