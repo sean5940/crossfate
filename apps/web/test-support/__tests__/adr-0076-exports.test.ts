@@ -384,6 +384,8 @@ describe("ADR-0076 상수의 값", () => {
       age_year: ["ko"],
       sinsal_index: ["ko"],
       sinsal: ["ko"],
+      korean_name: ["en", "ja"],
+      korean_name_how: ["en", "ja"],
     });
   });
 

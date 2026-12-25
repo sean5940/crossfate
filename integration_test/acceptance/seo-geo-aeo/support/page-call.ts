@@ -79,6 +79,9 @@ export function pageCall(url: string): PageTarget {
     return { module: `${APP}/age/[year]/page.tsx`, params: { locale, year: tail } };
   }
 
+  if (head === "korean-name" && more.length === 0) {
+    return { module: tail === "how" ? `${APP}/korean-name/how/page.tsx` : `${APP}/korean-name/page.tsx`, params: { locale } };
+  }
   if (head === "sinsal" && more.length === 0) {
     if (tail === undefined) return { module: `${APP}/sinsal/page.tsx`, params: { locale } };
     return { module: `${APP}/sinsal/[slug]/page.tsx`, params: { locale, slug: tail } };
