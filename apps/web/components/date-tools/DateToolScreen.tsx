@@ -43,7 +43,7 @@ const EMPTY_DRAFT: DateToolBirthDraft = { year: "", month: "", day: "", time: ""
 /** 이보다 빨리 끝난 계산에는 기다림을 그리지 않는다. 화면이 깜박이지 않게 한다. */
 const WAITING_DELAY_MS = 300;
 
-const TWO_COLUMNS = "min-[1100px]:col-span-2 min-[1100px]:grid-cols-[minmax(0,560fr)_minmax(0,336fr)]";
+const TWO_COLUMNS = "min-[1100px]:grid-cols-[minmax(0,560fr)_minmax(0,336fr)]";
 
 /** 폭 1100 부터의 자리다. 격자의 바깥 틀은 `DateToolPage` 가 짠다. */
 function screenPlace(tool: DateTool, status: DateToolStatus): string {
@@ -53,9 +53,10 @@ function screenPlace(tool: DateTool, status: DateToolStatus): string {
       "min-[1100px]:grid-cols-subgrid min-[1100px]:grid-rows-subgrid"
     );
   }
-  if (tool === "manse") return `${TWO_COLUMNS} ${status === "result" ? "min-[1100px]:grid-rows-[auto_1fr]" : ""}`;
+  // 영어 십신 이름(Companion)이 옆 단의 표에서 끊기지 않게 오른쪽을 조금 넓힌다.
+  if (tool === "manse") return `min-[1100px]:grid-cols-[minmax(0,508fr)_minmax(0,388fr)] ${status === "result" ? "min-[1100px]:grid-rows-[auto_1fr]" : ""}`;
   if (status !== "result") return tool === "taekil" ? "min-[1100px]:col-start-2 min-[1100px]:row-start-2" : "";
-  return `${TWO_COLUMNS} min-[1100px]:grid-rows-[auto_1fr_auto_auto]`;
+  return `${TWO_COLUMNS} min-[1100px]:col-span-2 min-[1100px]:grid-rows-[auto_1fr_auto_auto]`;
 }
 
 function formPlace(tool: DateTool, status: DateToolStatus): string {

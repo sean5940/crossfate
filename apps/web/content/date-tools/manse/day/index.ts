@@ -9,12 +9,17 @@
  */
 import type { AppLocale } from "@/i18n/config";
 
+import en from "./en.json";
+import ja from "./ja.json";
 import ko from "./ko.json";
+import th from "./th.json";
+import vi from "./vi.json";
+import zhHant from "./zh-hant.json";
 
 export type ManseDayCopy = typeof ko;
 
-const COPY: Partial<Record<AppLocale, ManseDayCopy>> = { ko };
+const COPY: Readonly<Record<AppLocale, ManseDayCopy>> = { ko, en, ja, "zh-hant": zhHant, th, vi };
 
 export function manseDayCopy(locale: AppLocale): ManseDayCopy {
-  return COPY[locale] ?? ko;
+  return COPY[locale];
 }

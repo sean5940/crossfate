@@ -25,7 +25,7 @@ import { SHARE_PREVIEW_SIZE, shareTagline } from "../../server/seo/share-card.ts
 import type { ShareCard } from "../../server/seo/share-card.ts";
 import { runAsEntry } from "../ops/ops-cli.ts";
 import type { OpsResult } from "../ops/ops-cli.ts";
-import { ART_HEIGHT, ART_WIDTH, box, COLOR, drawArt, GANJI_FAMILY, SEAM } from "./art.mts";
+import { ART_WIDTH, box, COLOR, drawArt, GANJI_FAMILY, SEAM } from "./art.mts";
 import type { Box } from "./art.mts";
 import { listShareCards, SHARE_PREVIEW_MAX_BYTES } from "./cards.ts";
 import type { ShareCardFile, ShareManifest } from "./cards.ts";

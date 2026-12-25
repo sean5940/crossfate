@@ -24,7 +24,8 @@ import { dateToolKey } from "./messages";
 const WIDE_COLUMNS = "min-[1100px]:grid-cols-[minmax(0,560fr)_minmax(0,336fr)]";
 
 const LAYOUT: Readonly<Record<DateTool, string>> = {
-  manse: WIDE_COLUMNS,
+  /** 화면 부품이 스스로 두 단을 짠다. */
+  manse: "",
   iljin:
     `${WIDE_COLUMNS} min-[1100px]:grid-rows-[auto_auto_1fr] ` +
     "min-[1100px]:has-[[data-status=result]]:grid-cols-[minmax(0,336fr)_minmax(0,560fr)] " +
@@ -57,7 +58,7 @@ const SCRAPS = [
 function LowHero({ tool, copy }: { tool: DateTool; copy: DateToolCopy }) {
   const { name, lead } = copy.tools[tool];
   return (
-    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_12px_12px] gap-[2px] bg-(--kr-seam-line) p-[2px] min-[1100px]:col-span-2">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_12px_12px] gap-[2px] bg-(--kr-seam-line) p-[2px]">
       <Patch tone="kr-chija" weave className="max-[599px]:px-4 max-[599px]:py-3">
         <h1 data-ux-key={dateToolKey(tool, "page_title")} className={`${KR_HEADLINE} min-[600px]:text-[32px] min-[600px]:leading-[40px]`}>
           {name}

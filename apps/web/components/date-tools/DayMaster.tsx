@@ -80,24 +80,24 @@ export function ReceivedCard({ copy, day, stem }: { copy: DateToolScreenCopy; da
     <section
       aria-labelledby="manse-received"
       className={
-        "grid grid-cols-[96px_minmax(0,1fr)] gap-[2px] bg-(--kr-seam-line) p-[2px] min-[1100px]:col-span-2 " +
+        "grid grid-cols-[72px_minmax(0,1fr)] gap-[2px] min-[600px]:grid-cols-[112px_minmax(0,1fr)] bg-(--kr-seam-line) p-[2px] " +
         "group-has-[[data-status=result]]/tool:hidden"
       }
     >
       <StemFigure id={id} element={STEM_ELEMENT[stem]} className="h-full w-full" />
       <Patch tone="kr-saemosi" weave className="p-3">
         <div className="flex items-center gap-3">
-          <div className="w-[76px] shrink-0">
+          <div className="w-[60px] shrink-0">
             <DayType copy={copy} stem={stem} size="cell" />
           </div>
           <div className="min-w-0">
             <h2 id="manse-received" data-ux-key={key("received_title")} className={KR_CAPTION}>
               {day.received.title}
             </h2>
-            <p data-ux-key={key("received_name")} className={KR_BRAND}>
+            <p data-ux-key={key("received_name")} className={`${KR_BODY} font-bold`}>
               {fmt(day.heading, words)}
             </p>
-            <p className={`${KR_CAPTION} mt-1`}>{day.received.note}</p>
+            <p className={KR_CAPTION}>{day.received.note}</p>
           </div>
         </div>
       </Patch>

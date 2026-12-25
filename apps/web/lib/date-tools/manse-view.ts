@@ -7,11 +7,11 @@ type ManseDayCopy = typeof import("@/content/date-tools/manse/day/ko.json");
 
 const TEXTS: Readonly<Record<AppLocale, () => Promise<{ default: ManseDayCopy }>>> = {
   ko: () => import("@/content/date-tools/manse/day/ko.json"),
-  en: () => import("@/content/date-tools/manse/day/ko.json"),
-  ja: () => import("@/content/date-tools/manse/day/ko.json"),
-  "zh-hant": () => import("@/content/date-tools/manse/day/ko.json"),
-  th: () => import("@/content/date-tools/manse/day/ko.json"),
-  vi: () => import("@/content/date-tools/manse/day/ko.json"),
+  en: () => import("@/content/date-tools/manse/day/en.json"),
+  ja: () => import("@/content/date-tools/manse/day/ja.json"),
+  "zh-hant": () => import("@/content/date-tools/manse/day/zh-hant.json"),
+  th: () => import("@/content/date-tools/manse/day/th.json"),
+  vi: () => import("@/content/date-tools/manse/day/vi.json"),
 };
 
 export interface ManseView {

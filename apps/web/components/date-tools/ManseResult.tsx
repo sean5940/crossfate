@@ -167,7 +167,7 @@ export function ManseResult({
           }}
         />
       </div>
-      <PatchGrid columns={1} className="min-[1100px]:col-start-2 min-[1100px]:row-start-2">
+      <PatchGrid columns={1} className="min-[1100px]:col-start-2 min-[1100px]:row-start-2 min-[1100px]:self-start">
         <Patch tone="kr-saemosi" weave>
           <ElementCounts copy={copy} table={table} />
         </Patch>

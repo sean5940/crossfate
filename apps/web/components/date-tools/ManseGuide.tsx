@@ -25,7 +25,7 @@ import { ELEMENT_BAND, glyphOf } from "./WoodType";
 const key = (name: string) => dateToolKey("manse", name);
 
 const CELL = "bg-(--kr-saemosi) px-2 py-2.5 dark:bg-(--kr-ottchil-raised)";
-const HEAD = `${KR_CAPTION} bg-(--kr-yeonchija) px-2 py-2 text-left font-bold dark:bg-(--kr-jjok-night)`;
+const HEAD = `${KR_CAPTION} bg-(--kr-yeonchija) px-2 py-2 font-bold dark:bg-(--kr-jjok-night)`;
 const TABLE = "w-full border-separate border-spacing-[2px] bg-(--kr-seam-line)";
 
 function tableOf(input: BirthInput): ManseTable {
@@ -43,6 +43,27 @@ function Section({ id, title, lead, children }: { id: string; title: string; lea
       {lead ? <p className={`${KR_BODY} mt-2`}>{lead}</p> : null}
       <div className="mt-3">{children}</div>
     </section>
+  );
+}
+
+/** 이 도구로 무엇을 보는지 세 줄로 알린다. 결과가 나오면 같은 말이 화면에 있으므로 숨긴다. */
+function About({ locale }: { locale: AppLocale }) {
+  const { page, tools } = dateToolCopy(locale);
+  return (
+    <div className="grid bg-(--kr-seam-line) p-[2px] group-has-[[data-status=result]]/tool:hidden">
+      <Patch tone="kr-yeonjjok" weave>
+        <h2 data-ux-key={key("guide_title")} className={KR_BRAND}>
+          {page.guideTitle}
+        </h2>
+        <ul className="mt-3 space-y-3">
+          {Object.entries(tools.manse.guides).map(([name, text]) => (
+            <li key={name} data-ux-key={key(name)} className={KR_BODY}>
+              {text}
+            </li>
+          ))}
+        </ul>
+      </Patch>
+    </div>
   );
 }
 
@@ -85,7 +106,7 @@ function StemTable({ copy, words }: { copy: DateToolScreenCopy; words: ManseGuid
         <thead>
           <tr>
             {[words.letter, words.element, words.thing, words.days].map((head) => (
-              <th key={head} scope="col" className={HEAD}>
+              <th key={head} scope="col" className={`${HEAD} text-left`}>
                 {head}
               </th>
             ))}
@@ -116,8 +137,8 @@ function StemTable({ copy, words }: { copy: DateToolScreenCopy; words: ManseGuid
                   </span>{" "}
                   <span className="whitespace-nowrap">{index % 2 === 0 ? words.yang : words.yin}</span>
                 </td>
-                <td className={`${CELL} ${KR_LABEL}`}>{standalone(day.stems[id].thing)}</td>
-                <td className={`${CELL} ${KR_CAPTION}`}>{fmt(words.dayList, { a: start, b: start + 10, c: start + 20 })}</td>
+                <td className={`${CELL} ${KR_LABEL} break-keep`}>{standalone(day.stems[id].thing)}</td>
+                <td className={`${CELL} ${KR_CAPTION}`}>{fmt(words.dayList, { days: [0, 10, 20, 30].map((later) => start + later).filter((date) => date <= 31).join(words.daySep) })}</td>
               </tr>
             );
           })}
@@ -135,10 +156,10 @@ function TenGodTable({ copy, words }: { copy: DateToolScreenCopy; words: ManseGu
       <table aria-labelledby="manse-ten-gods" className={TABLE}>
         <thead>
           <tr>
-            <th scope="col" className={`${HEAD} w-[30%]`}>
+            <th scope="col" className={`${HEAD} w-[30%] text-left`}>
               {words.name}
             </th>
-            <th scope="col" className={HEAD}>
+            <th scope="col" className={`${HEAD} text-left`}>
               {words.meaning}
             </th>
           </tr>
@@ -150,7 +171,7 @@ function TenGodTable({ copy, words }: { copy: DateToolScreenCopy; words: ManseGu
                 {copy.names.tenGods[god]}
               </th>
               <td className={`${CELL} ${KR_LABEL}`}>
-                {tenGods[god].relation} {tenGods[god].old}
+                {joinSentences(copy.locale, tenGods[god].relation, tenGods[god].old)}
               </td>
             </tr>
           ))}
@@ -158,6 +179,11 @@ function TenGodTable({ copy, words }: { copy: DateToolScreenCopy; words: ManseGu
       </table>
     </Section>
   );
+}
+
+/** 일본어와 번체는 문장 사이를 띄우지 않는다. */
+function joinSentences(locale: AppLocale, ...sentences: string[]): string {
+  return sentences.join(locale === "ja" || locale === "zh-hant" ? "" : " ");
 }
 
 type ColumnId = "year" | "month" | "day" | "hour";
@@ -213,7 +239,7 @@ export const MANSE_CASES: readonly { id: CaseId; columns: readonly [ColumnId, Co
 /** 근거로 든 자료다. 2026-12-25 에 열리는 것을 확인했다. */
 const SOURCES = {
   kasi: "https://www.data.go.kr/data/15012690/openapi.do",
-  law: "https://www.law.go.kr/\ubc95\ub839/\ud45c\uc900\uc2dc\uc5d0\uad00\ud55c\ubc95\ub960",
+  law: "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%ED%91%9C%EC%A4%80%EC%8B%9C%EC%97%90%EA%B4%80%ED%95%9C%EB%B2%95%EB%A5%A0",
   tz: "https://data.iana.org/time-zones/tzdb/asia",
 } as const;
 
@@ -230,7 +256,7 @@ function Cases({ copy, words }: { copy: DateToolScreenCopy; words: ManseGuideCop
             <table aria-labelledby={`manse-case-${id}`} className={`${TABLE} mt-3`}>
               <thead>
                 <tr>
-                  <th scope="col" className={HEAD}>
+                  <th scope="col" className={`${HEAD} text-left`}>
                     {words.when}
                   </th>
                   {columns.map((column) => (
@@ -250,13 +276,13 @@ function Cases({ copy, words }: { copy: DateToolScreenCopy; words: ManseGuideCop
                   });
                   return (
                     <tr key={`${input.date}${input.time}${label}`} data-ux-key={key(`case_${id}`)}>
-                      <th scope="row" className={`${CELL} ${KR_CAPTION} text-left font-medium`}>
+                      <th scope="row" className={`${CELL} ${KR_CAPTION} text-left font-medium break-keep`}>
                         {standalone(fmt(words.labels[label], { when: `${date} ${input.time}` }))}
                       </th>
                       {columns.map((column) => {
                         const pillar = table[column]?.pillar;
                         return (
-                          <td key={column} className={`${CELL} ${KR_LABEL} text-center font-bold`}>
+                          <td key={column} className={`${CELL} ${KR_LABEL} text-center font-bold whitespace-nowrap`}>
                             {pillar ? pillarText(copy, pillar) : null}
                           </td>
                         );
@@ -328,6 +354,7 @@ export function ManseGuide({ locale }: { locale: AppLocale }): JSX.Element {
   const words = manseGuideCopy(locale);
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-10">
+      <About locale={locale} />
       <Steps words={words.steps} />
       <StemTable copy={copy} words={words.stems} />
       <TenGodTable copy={copy} words={words.tenGods} />

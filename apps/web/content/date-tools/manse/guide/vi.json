@@ -1,0 +1,85 @@
+{
+  "example": {
+    "title": "Bảng của bạn sẽ như thế này",
+    "note": "Đây là ví dụ với ngày sinh tự đặt: {date}, lúc {time}, một ngày chưa tới.",
+    "caption": "Thiên can ở cột “Ngày” là chữ đại diện cho bạn. Chữ này có màu khác các chữ còn lại."
+  },
+  "steps": {
+    "title": "Thứ tự đọc Tứ Trụ",
+    "items": [
+      {
+        "name": "Tìm Nhật Chủ",
+        "text": "Thiên can ở cột “Ngày” chính là bạn. Bảy chữ còn lại được đọc bằng cách so với chữ này."
+      },
+      {
+        "name": "Đếm Ngũ Hành",
+        "text": "Chia tám chữ thành Mộc, Hỏa, Thổ, Kim, Thủy rồi đếm. Lá số thiếu một hai hành là chuyện thường gặp."
+      },
+      {
+        "name": "Xem Thập Thần",
+        "text": "Thập Thần là tên gọi quan hệ giữa từng chữ với bạn. Tên nào xuất hiện nhiều lần thì đọc từ đó trước."
+      },
+      {
+        "name": "Xem Đại Vận",
+        "text": "Tìm ô có tuổi hiện tại trong bảng Đại Vận. Thiên can của ô đó cũng được so với Nhật Chủ để ra Thập Thần."
+      }
+    ]
+  },
+  "stems": {
+    "title": "Mười Nhật Chủ",
+    "lead": "Nhật Chủ là chữ đầu trong can chi của ngày sinh, cứ mười ngày lại quay về chữ cũ. Cột cuối là ví dụ để người sinh tháng 1 năm 2000 tìm chữ của mình.",
+    "letter": "Chữ",
+    "element": "Hành",
+    "thing": "Ví với",
+    "days": "Tháng 1/2000",
+    "yang": "Dương",
+    "yin": "Âm",
+    "daySep": ", ",
+    "dayList": "{days}",
+    "books": "Hình ảnh ví von chỉ lấy từ ba cuốn sách xưa: Uyên Hải Tử Bình, Trích Thiên Tủy và Tam Mệnh Thông Hội."
+  },
+  "tenGods": {
+    "title": "Mười Thập Thần",
+    "name": "Tên",
+    "meaning": "Ý nghĩa"
+  },
+  "cases": {
+    "title": "Ba trường hợp kết quả khác nơi khác",
+    "lead": "Mỗi nơi theo một quy tắc nên kết quả có thể khác nhau. Dưới đây là quy tắc ở trang này và ví dụ tính theo quy tắc đó.",
+    "when": "Lúc sinh",
+    "term": {
+      "title": "Sinh đúng ngày chuyển tiết",
+      "rule": "Năm đổi vào Lập xuân, tháng đổi theo tiết khí. Chúng tôi so tới từng phút chuyển tiết, không chỉ so ngày."
+    },
+    "midnight": {
+      "title": "Sinh từ 11 giờ đêm đến nửa đêm",
+      "rule": "Trụ ngày đổi lúc nửa đêm. Từ 11 giờ đêm chỉ có trụ giờ chuyển sang giờ Tý của ngày hôm sau."
+    },
+    "place": {
+      "title": "Sinh ngoài Seoul, ở nước ngoài, hay vào thời giờ chuẩn cũ và giờ mùa hè",
+      "rule": "Chúng tôi trừ giờ mùa hè và chỉnh lại giờ chuẩn cũ. Nếu bạn chọn thành phố, giờ được dời thêm 4 phút cho mỗi độ kinh tuyến."
+    },
+    "labels": {
+      "plain": "{when}",
+      "dst": "{when}, giờ mùa hè",
+      "none": "{when}, không chọn thành phố",
+      "seoul": "{when}, Seoul",
+      "newyork": "{when}, New York"
+    },
+    "sources": "Giờ chuyển tiết theo dữ liệu của Viện Thiên văn và Khoa học Vũ trụ Hàn Quốc. Giờ chuẩn Hàn Quốc theo luật và dữ liệu múi giờ.",
+    "sourceNames": {
+      "kasi": "Dữ liệu 24 tiết khí của viện thiên văn (tiếng Hàn)",
+      "law": "Luật giờ chuẩn Hàn Quốc (tiếng Hàn)",
+      "tz": "Dữ liệu múi giờ IANA"
+    }
+  },
+  "next": {
+    "title": "Xem tiếp",
+    "newyear": "Vận năm mới",
+    "newyearNote": "Xem cả năm mới theo con giáp và Tojeong Bigyeol",
+    "saju": "Tứ Trụ là gì",
+    "sajuNote": "Đọc xem mỗi trụ nói về điều gì",
+    "result": "Xem vận của tôi",
+    "resultNote": "Tứ Trụ, chiêm tinh và Thần số học trong một chỗ"
+  }
+}
