@@ -2,6 +2,7 @@
 // 문구는 i18n/type-page.json 에서 읽는다. ko/ui.json 에 키를 더하면 UiMessages 타입 때문에 로캘 파일 아홉 개를 함께 고쳐야 해서 따로 뒀다.
 import type { TypeKey } from "@crossfate/axes";
 import {
+  isNarrateLocale,
   shownTypeName,
   TYPE_NAME_PREFIX_MIN_SPLITS,
   TYPE_NAME_PREFIXES,
@@ -10,12 +11,12 @@ import {
   type NarrateLocale,
 } from "@crossfate/narrate";
 
+import { LOCALE_SETTINGS } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import dictionary from "@/i18n/type-page.json";
 
-function isNarrateLocale(locale: Locale): locale is NarrateLocale {
-  return Object.hasOwn(TYPE_NAME_PREFIXES, locale);
-}
+/** 결과 글이 있는 언어마다 한 줄이 있어야 한다. 빠지면 여기서 타입 오류가 난다. */
+const SHOWN_AS: Readonly<Record<NarrateLocale, { shownAs: string }>> = dictionary;
 
 /**
  * 결과 화면이 그 유형에 붙여 보여 주는 앞말 붙은 이름 전부. 앞말 순서대로다.
@@ -40,8 +41,7 @@ function joinNames(names: readonly string[], locale: NarrateLocale): string {
     if (last === undefined) return "";
     return [...names.slice(0, -1), withJosa(last, "로")].join(", ");
   }
-  if (names.length <= 2) return names.join(" or ");
-  return `${names.slice(0, -1).join(", ")}, or ${names.at(-1)}`;
+  return new Intl.ListFormat(LOCALE_SETTINGS[locale].lang, { type: "disjunction" }).format(names);
 }
 
 /** 유형 해설 페이지의 「결과에서는 ~로도 보여요」 한 줄. 실을 이름이 없으면 `null` 이다. */
@@ -49,5 +49,5 @@ export function shownAsLine(typeKey: TypeKey, locale: Locale): string | null {
   if (!isNarrateLocale(locale)) return null;
   const names = prefixedTypeNames(typeKey, locale);
   if (names.length === 0) return null;
-  return fmt(dictionary[locale].shownAs, { names: joinNames(names, locale) });
+  return fmt(SHOWN_AS[locale].shownAs, { names: joinNames(names, locale) });
 }

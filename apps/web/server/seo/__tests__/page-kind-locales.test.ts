@@ -24,10 +24,10 @@ describe("페이지 종류별 언어", () => {
     for (const page of pages) {
       const allowed = PAGE_KIND_LOCALES[page.kind];
       if (allowed === "enabled") continue;
-      expect([...page.paths.keys()], page.key).toEqual([...allowed]);
+      expect([...page.paths.keys()], page.key).toEqual(allowed.filter((l) => l === "ko" || l === "en"));
     }
     expect(PAGE_KIND_LOCALES.omikuji).toEqual(["ko"]);
-    expect(PAGE_KIND_LOCALES.type_index).toEqual(["ko"]);
+    expect(PAGE_KIND_LOCALES.type_index).toEqual(["ko", "ja"]);
 
     const sitemapUrls = buildSitemap().map((e) => e.url);
     expect(sitemapUrls.filter((u) => /\/en\/(omikuji|type)$/.test(u))).toEqual([]);

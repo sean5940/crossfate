@@ -1,10 +1,12 @@
 /**
  * 언어 고르기 줄이 쓰는 링크 목록이다 (ADR-0076 2.10·6절). 등록표만 읽는 순수 모듈이다.
  */
+import { isTypePageLocale } from "@/content/type-pages/locales";
 import { DEFAULT_LOCALE, enabledLocales, isSupportedLocale, type AppLocale, type SupportedLocale } from "@/i18n/config";
 import type { OperatorLocale } from "@/i18n/locale-route";
 import { publicPath } from "@/i18n/public-path";
 import { getGuideArticles } from "@/server/guides/guide-source";
+import { isGuideLang } from "@/server/guides/guide-types";
 import { SITE_LOCALES, type SiteLocale } from "@/server/seo/locales";
 import { listPublicPages } from "@/server/seo/public-pages";
 
@@ -73,7 +75,16 @@ const COMMON_ROUTES = [
   "/type/[slug]",
 ] as const;
 
-/** 한국어와 영어에 다 있는 화면이다. 결제·약관·신년 운세·해설 글은 두 언어에만 있다. */
+/** 해설 글과 유형 목록은 글이 있는 언어에만 있다. */
+function translatedRoutes(locale: OperatorLocale): readonly string[] {
+  return [
+    ...COMMON_ROUTES,
+    ...(isGuideLang(locale) ? ["/guides", "/guides/[slug]"] : []),
+    ...(isTypePageLocale(locale) ? ["/type"] : []),
+  ];
+}
+
+/** 한국어와 영어에 다 있는 화면이다. 결제·약관·신년 운세는 두 언어에만 있다. */
 const SHARED_ROUTES = [
   ...COMMON_ROUTES,
   "/guides",
@@ -111,10 +122,10 @@ export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string
     "/type",
   ],
   en: SHARED_ROUTES,
-  ja: COMMON_ROUTES,
-  "zh-hant": COMMON_ROUTES,
-  th: COMMON_ROUTES,
-  vi: COMMON_ROUTES,
+  ja: translatedRoutes("ja"),
+  "zh-hant": translatedRoutes("zh-hant"),
+  th: translatedRoutes("th"),
+  vi: translatedRoutes("vi"),
 };
 
 /** `pathname` 은 언어 접두가 없는 경로다. */

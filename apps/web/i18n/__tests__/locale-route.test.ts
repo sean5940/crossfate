@@ -159,10 +159,18 @@ describe("한국어와 영어에만 있는 화면", () => {
   const JA = { open: SIX, cookieHeader: "cf_locale=ja" };
 
   it("일본어를 고른 방문자를 영어 화면으로 보낸다", () => {
-    for (const path of ["/legal/privacy", "/newyear", "/guides", "/result/a/checkout"]) {
+    for (const path of ["/legal/privacy", "/newyear", "/result/a/checkout"]) {
       expect(decide(path, JA), path).toMatchObject({ kind: "redirect", location: `/en${path}` });
     }
     expect(decide("/birth", JA)).toMatchObject({ kind: "redirect", location: "/ja/birth" });
+  });
+
+  it("해설 글과 유형 목록은 글이 있는 언어로만 옮긴다", () => {
+    const TH = { open: SIX, cookieHeader: "cf_locale=th" };
+    expect(decide("/guides", JA)).toMatchObject({ kind: "redirect", location: "/ja/guides" });
+    expect(decide("/guides", TH)).toMatchObject({ kind: "redirect", location: "/en/guides" });
+    expect(decide("/type", JA)).toMatchObject({ kind: "redirect", location: "/ja/type" });
+    expect(decide("/type", TH)).toMatchObject({ kind: "pass" });
   });
 
   it("영어로 대신 보는 동안 고른 언어를 바꾸지 않는다", () => {

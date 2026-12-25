@@ -1,5 +1,6 @@
 import { typeNames } from "@crossfate/narrate";
 
+import { TYPE_PAGE_LOCALES } from "@/content/type-pages/locales";
 import { enabledLocales, isSupportedLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { publicPath } from "@/i18n/public-path";
@@ -42,7 +43,7 @@ export interface PublicPage {
 
 /**
  * 페이지 종류마다 내놓는 언어다 (ADR-0076 2.1·6절). `enabled` 는 켜진 언어 모두라는 뜻이다.
- * 유형 목록과 뽑기 화면(ADR-0035 2.1), 만세력·오늘의 일진·택일 화면(ADR-0081 2.1)과 손 없는 날 쪽은 한국어에만 있다. 다른 언어로 열면 이 표를 고친다.
+ * 유형 목록은 문구가 있는 언어(`TYPE_PAGE_LOCALES`)에만 있다. 뽑기 화면(ADR-0035 2.1), 만세력·오늘의 일진·택일 화면(ADR-0081 2.1)과 손 없는 날 쪽은 한국어에만 있다. 다른 언어로 열면 이 표를 고친다.
  */
 export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | readonly SiteLocale[]>> = {
   home: "enabled",
@@ -52,7 +53,7 @@ export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | read
   legal: "enabled",
   guide_index: "enabled",
   guide: "enabled",
-  type_index: ["ko"],
+  type_index: TYPE_PAGE_LOCALES,
   omikuji: ["ko"],
   newyear: ["ko", "en"],
   newyear_family: ["ko", "en"],
@@ -100,7 +101,7 @@ export function listPublicPages(env?: Env): readonly PublicPage[] {
     pages.push(entry(`compare:${compare.slug}`, "compare", compare.slug, paths));
   }
 
-  // 한국어에만 있지만 켜진 언어에는 한국어가 늘 들어 있어(parseEnabledLocales) 경로가 비지 않는다.
+  // 문구가 있는 언어에만 있지만 켜진 언어에는 한국어가 늘 들어 있어(parseEnabledLocales) 경로가 비지 않는다.
   pages.push(entry("type_index", "type_index", null, new Map(localesOf("type_index").map((l) => [l, publicPath(l, "/type")]))));
 
   for (const [typeKey, koType] of Object.entries(typeNames("ko"))) {

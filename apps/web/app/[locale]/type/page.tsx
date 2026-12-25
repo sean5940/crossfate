@@ -1,43 +1,45 @@
-// 32가지 유형 목록 페이지(/type). 한국어에만 있고 다른 언어는 404 다(TASK-2).
+// 32가지 유형 목록 페이지(/type). `TYPE_PAGE_LOCALES` 언어에만 있고 다른 언어는 404 다.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { TypeIndexList } from "@/components/type-pages/TypeIndexList";
 import { PageFrame } from "@/components/ui/PageFrame";
-import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
+import { isTypePageLocale } from "@/content/type-pages/locales";
 import { pageContext } from "@/i18n/server";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { findPublicPage } from "@/server/seo/public-pages";
+import { TYPE_PAGE_PACKS } from "@/server/type-pages/type-page-packs";
 
 type Params = { params: Promise<{ locale: string }> };
 
-/** 꺼진 언어는 pageContext 가, 켜졌어도 한국어가 아니면 여기서 404 로 보낸다. */
-async function resolveKo(params: Params["params"]) {
-  const context = await pageContext(params);
-  if (context.locale !== "ko") notFound();
-  return context;
+/** 꺼진 언어는 pageContext 가, 켜졌어도 목록이 없는 언어는 여기서 404 로 보낸다. */
+async function resolveLocale(params: Params["params"]) {
+  const { locale } = await pageContext(params);
+  if (!isTypePageLocale(locale)) notFound();
+  return locale;
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  await resolveKo(params);
+  const locale = await resolveLocale(params);
+  const { ui } = TYPE_PAGE_PACKS[locale];
   const page = findPublicPage("type_index");
   return {
-    title: TYPE_PAGE_UI_COPY_KO.hubTitle,
-    description: TYPE_PAGE_UI_COPY_KO.hubLead,
-    alternates: page ? alternatesMetadata(page, "ko") : undefined,
+    title: ui.hubTitle,
+    description: ui.hubLead,
+    alternates: page ? alternatesMetadata(page, locale) : undefined,
   };
 }
 
 export default async function TypeIndexPage({ params }: Params) {
-  await resolveKo(params);
-  const ld = webPageJsonLdBlock(findPublicPage("type_index"), "ko", TYPE_PAGE_UI_COPY_KO.hubLead);
+  const locale = await resolveLocale(params);
+  const ld = webPageJsonLdBlock(findPublicPage("type_index"), locale, TYPE_PAGE_PACKS[locale].ui.hubLead);
   return (
-    <PageFrame locale="ko" pathname="/type">
+    <PageFrame locale={locale} pathname="/type">
       {ld && <JsonLdScript json={ld} />}
       <div className="max-w-2xl pt-4">
-        <TypeIndexList />
+        <TypeIndexList locale={locale} />
       </div>
     </PageFrame>
   );

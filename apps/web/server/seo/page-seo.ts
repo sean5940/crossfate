@@ -1,7 +1,7 @@
 import { typeNames } from "@crossfate/narrate";
 
 import { OMIKUJI_DRAW_COPY_KO } from "@/components/omikuji/copy";
-import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
+import { isTypePageLocale } from "@/content/type-pages/locales";
 import { getMessages } from "@/i18n/messages";
 import { fmt } from "@/i18n/format";
 import { findCompare, compareNames } from "@/lib/compareGuide";
@@ -17,6 +17,7 @@ import { newyearCopy, newyearFamilyCopy } from "@/components/newyear/newyear-cop
 import { DDI_SLUGS, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
 import { newyearTexts, type NewyearLocale } from "@/server/newyear/texts";
 import { typePageTitle } from "@/server/type-pages/type-page-content";
+import { TYPE_PAGE_PACKS } from "@/server/type-pages/type-page-packs";
 
 import type { SiteLocale } from "./locales";
 import type { PublicPage } from "./public-pages";
@@ -86,8 +87,8 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
     case "type": {
       const type = typeNames(locale)[typeKeyOf(page)];
       if (!type) throw missing(page, locale);
-      // 한국어 유형 페이지의 generateMetadata 와 같은 식이다(impl TASK-1 D2).
-      if (locale === "ko") return `${typePageTitle(typeKeyOf(page))}${ui.meta.titleSuffix}`;
+      // 유형 페이지의 generateMetadata 와 같은 식이다(impl TASK-1 D2).
+      if (isTypePageLocale(locale)) return `${typePageTitle(typeKeyOf(page), locale)}${ui.meta.titleSuffix}`;
       return fmt(ui.typePage.metaTitle, { name: type.name });
     }
     case "legal": {
@@ -104,8 +105,8 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
       return article.title;
     }
     case "type_index":
-      if (locale !== "ko") throw missing(page, locale);
-      return TYPE_PAGE_UI_COPY_KO.hubTitle;
+      if (!isTypePageLocale(locale)) throw missing(page, locale);
+      return TYPE_PAGE_PACKS[locale].ui.hubTitle;
     case "omikuji":
       if (locale !== "ko") throw missing(page, locale);
       return OMIKUJI_DRAW_COPY_KO.documentTitle;
@@ -212,8 +213,8 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale): string 
       return doc.title;
     }
     case "type_index":
-      if (locale !== "ko") throw missing(page, locale);
-      return TYPE_PAGE_UI_COPY_KO.hubTitle;
+      if (!isTypePageLocale(locale)) throw missing(page, locale);
+      return TYPE_PAGE_PACKS[locale].ui.hubTitle;
     case "omikuji":
       if (locale !== "ko") throw missing(page, locale);
       return OMIKUJI_DRAW_COPY_KO.title;

@@ -18,7 +18,7 @@ import { isIndexingReleased } from "@/server/seo/release";
 type Params = { params: Promise<{ locale: string; slug: string }> };
 
 /**
- * 표지가 꺼지면 글 주소가 없다. 켜지면 켜진 언어 가운데 한국어·영어 글만 만든다.
+ * 표지가 꺼지면 글 주소가 없다. 켜지면 켜진 언어의 글만 만든다.
  * dynamicParams 를 false 로 두지 않는다(목록 페이지 주석과 같은 까닭). 없는 글은 resolveArticle 의 notFound 가 막는다.
  */
 
