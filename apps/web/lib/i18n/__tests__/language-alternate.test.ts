@@ -30,7 +30,7 @@ function pageRoutes(): string[] {
 describe("LOCALE_ROUTE_TABLE", () => {
   it("한국어 표는 실제 화면 파일과 같고 영어 표는 그 부분집합이다", () => {
     expect([...LOCALE_ROUTE_TABLE.ko].sort()).toEqual(pageRoutes());
-    expect(LOCALE_ROUTE_TABLE.en.filter((route) => !LOCALE_ROUTE_TABLE.ko.includes(route))).toEqual([]);
+    expect(LOCALE_ROUTE_TABLE.en.filter((route) => !hasLocaleRoute("ko", route))).toEqual([]);
   });
 
   it("영어에 없는 화면은 그룹 결제다", () => {

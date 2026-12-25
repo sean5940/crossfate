@@ -6,16 +6,16 @@ import { krSeal } from "@/components/newyear/fonts";
 import { KR_BODY, KR_BRAND, KrIcon } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { PageFrame } from "@/components/ui/PageFrame";
-import type { BirthYearLocale } from "@/i18n/birth-year-locales";
+import { frameCopy } from "@/components/ui/frame-copy";
+import type { YearInfoLocale } from "@/i18n/birth-year-locales";
 import { publicPath } from "@/i18n/public-path";
-import { birthYearPack } from "@/server/birth-year/packs";
 
 export function BirthYearFrame({
   locale,
   path,
   children,
 }: {
-  locale: BirthYearLocale;
+  locale: YearInfoLocale;
   /** 언어 접두어가 없는 지금 주소다. */
   path: string;
   children: ReactNode;
@@ -32,8 +32,8 @@ export function BirthYearFrame({
             prefetch={false}
             className="flex min-h-12 items-center min-[840px]:hidden"
           >
-            {birthYearPack(locale).copy.nav.home}
-          </Link>
+            {frameCopy(locale).brand}
+</Link>
         }
       >
         <div className="grid grid-cols-[minmax(0,1fr)] gap-10">{children}</div>
@@ -51,11 +51,13 @@ export interface MoreLink {
 /** 쪽 끝에서 이어지는 길이다. 첫 줄만 채운 버튼이다. */
 export function MoreLinks({
   locale,
+  title,
   uxKey,
   first,
   rest,
 }: {
-  locale: BirthYearLocale;
+  locale: YearInfoLocale;
+  title: string;
   uxKey: (name: string) => string;
   first: MoreLink;
   rest: readonly MoreLink[];
@@ -63,7 +65,7 @@ export function MoreLinks({
   return (
     <nav aria-labelledby="birth-year-more">
       <h2 id="birth-year-more" className={`${KR_BRAND} mb-3`}>
-        {birthYearPack(locale).copy.nav.more}
+        {title}
       </h2>
       <Button href={publicPath(locale, first.href)} uxKey={uxKey(`to_${first.key}`)} className="max-w-[560px]">
         {first.label}

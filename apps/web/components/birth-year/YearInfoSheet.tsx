@@ -13,36 +13,16 @@ import { publicPath } from "@/i18n/public-path";
 import { clockText, dateText } from "@/lib/birth-year/text";
 import { AGE_PATH, SAMJAE_PATH, YEAR_INFO_YEARS, yearInfoPath } from "@/lib/birth-year/years";
 import { birthYearPack } from "@/server/birth-year/packs";
-import { yearInfoView, type YearInfoView } from "@/server/birth-year/view";
+import { newYearEve, yearInfoView } from "@/server/birth-year/view";
 import { DDI_HANJA, NEWYEAR_TARGET_YEAR, ddiSlugOf } from "@/server/newyear/constants";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
 
 import { BODY_CELL, HEAD_CELL, TABLE_CLASS } from "./AgeIndex";
 import { BirthYearFrame, MoreLinks, type MoreLink } from "./BirthYearFrame";
 import { SignRibbon } from "./SignRibbon";
+import { TwoSigns } from "./TwoSigns";
 
 const key = (name: string) => `ux.birth_year.02.${name}`;
-
-/** 바뀌기 앞의 띠와 뒤의 띠다. 바뀐 띠의 그림이 더 크다. */
-function TwoSigns({ locale, turn }: { locale: BirthYearLocale; turn: YearInfoView["turn"] }) {
-  const { copy } = birthYearPack(locale);
-  const eve = new Date(Date.UTC(turn.dates.year, turn.dates.newYear.month - 1, turn.dates.newYear.day - 1));
-  const sides = [
-    { ...turn.before, box: 88, when: fmt(copy.year.until, { date: dateText(locale, { month: eve.getUTCMonth() + 1, day: eve.getUTCDate() }) }) },
-    { ...turn.after, box: 136, when: fmt(copy.year.from, { date: dateText(locale, turn.dates.newYear) }) },
-  ];
-  return (
-    <div className="flex items-end justify-around gap-4 min-[1100px]:justify-start min-[1100px]:gap-16">
-      {sides.map(({ branch, name, box, when }) => (
-        <div key={branch} className="flex flex-col items-center text-center">
-          <KitFigure asset={kitAssetOfBranch(branch)} size={384} box={box} alt={kitAlt(locale, "grid", kitAssetOfBranch(branch))} />
-          <p className={`${KR_BRAND} mt-2`}>{name}</p>
-          <p className={KR_LABEL}>{when}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export function YearInfoSheet({ locale, year, now }: { locale: BirthYearLocale; year: number; now: Date }): JSX.Element {
   const view = yearInfoView(locale, year, now);
@@ -114,7 +94,11 @@ export function YearInfoSheet({ locale, year, now }: { locale: BirthYearLocale; 
         <p data-ux-key={key("turn_text")} className={`${KR_BODY} mt-2 mb-6 max-w-[640px]`}>
           {turn.text}
         </p>
-        <TwoSigns locale={locale} turn={turn} />
+        <TwoSigns
+          locale={locale}
+          before={{ ...turn.before, when: fmt(copy.year.until, { date: dateText(locale, newYearEve(turn.dates.newYear)) }) }}
+          after={{ ...turn.after, when: fmt(copy.year.from, { date: dateText(locale, turn.dates.newYear) }) }}
+        />
         <div className="mt-6">
           <SignRibbon
             locale={locale}
@@ -205,6 +189,7 @@ export function YearInfoSheet({ locale, year, now }: { locale: BirthYearLocale; 
 
       <MoreLinks
         locale={locale}
+        title={copy.nav.more}
         uxKey={key}
         first={
           year === NEWYEAR_TARGET_YEAR
