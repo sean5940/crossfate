@@ -7,6 +7,7 @@ import { alternatesMetadata } from "./alternates";
 import { webPageJsonLdBlock } from "./page-json-ld";
 import { publicPageHeading, publicPageTitle, sonnalPageDescription } from "./page-seo";
 import { findPublicPage, type PublicPage } from "./public-pages";
+import { sharePreview } from "./share-cards";
 
 function pageOf(slug: SonnalMonth | null): PublicPage {
   const key = `sonnal:${slug ?? "index"}`;
@@ -26,8 +27,8 @@ export function sonnalMetadata(slug: SonnalMonth | null): Metadata {
   return {
     title,
     description,
-    openGraph: { title, description, type: "website" },
     alternates: alternatesMetadata(page, "ko"),
+    ...sharePreview(page, "ko", { title, description }),
   };
 }
 

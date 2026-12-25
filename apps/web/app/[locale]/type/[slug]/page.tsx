@@ -31,6 +31,7 @@ import { alternatesMetadata } from "@/server/seo/alternates";
 import { faqItemsFor } from "@/server/seo/faq-items";
 import { faqJsonLdBlock, webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { findPublicPage } from "@/server/seo/public-pages";
+import { sharePreview } from "@/server/seo/share-cards";
 import { typeDomainBody, typePageDescription, typePageTitle, typeSystemRows } from "@/server/type-pages/type-page-content";
 import { TYPE_PAGE_PACKS } from "@/server/type-pages/type-page-packs";
 import { typeProfile } from "@/server/type-pages/type-profiles";
@@ -92,10 +93,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     isTypePageLocale(locale)
       ? `${typePageTitle(found.key as TypeKey, locale)}${ui.meta.titleSuffix}`
       : fmt(ui.typePage.metaTitle, { name: found.type.name });
+  const description = descriptionOf(locale, ui.typePage.metaDescription, found);
   return {
     title,
-    description: descriptionOf(locale, ui.typePage.metaDescription, found),
+    description,
     alternates: page ? alternatesMetadata(page, locale) : undefined,
+    ...sharePreview(page, locale, { title, description }),
   };
 }
 

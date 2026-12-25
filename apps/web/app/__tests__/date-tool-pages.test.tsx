@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import IljinPage, { generateMetadata as iljinMetadata } from "@/app/[locale]/iljin/page";
 import MansePage, { generateMetadata as manseMetadata } from "@/app/[locale]/manse/page";
 import TaekilPage, { generateMetadata as taekilMetadata } from "@/app/[locale]/taekil/page";
+import { DATE_TOOL_ENTRIES } from "@/lib/date-tools/entries";
 
 vi.mock("server-only", () => ({}));
 vi.setConfig({ testTimeout: 60_000 });
@@ -33,7 +34,9 @@ describe.each([
   it("한국어로 열면 화면을 내고 검색 제목과 설명을 단다", async () => {
     await expect(Page(paramsOf("ko"))).resolves.toBeTruthy();
     const title = `${name} · 교차운세`;
-    expect(await generateMetadata(paramsOf("ko"))).toMatchObject({ title, description, openGraph: { title, description } });
+    const entry = DATE_TOOL_ENTRIES.find((each) => each.name === name);
+    // 대화방에서 보이는 제목은 이름 뒤에 무엇을 하는 화면인지 잇는다.
+    expect(await generateMetadata(paramsOf("ko"))).toMatchObject({ title, description, openGraph: { title: `${name}: ${entry?.description}`, description, url: path } });
   });
 
   it("색인을 열면 접두어 없는 대표 주소만 내고 언어 대체 주소는 없다", async () => {

@@ -20,6 +20,7 @@ import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { findPublicPage } from "@/server/seo/public-pages";
+import { sharePreview } from "@/server/seo/share-cards";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
 
@@ -35,10 +36,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
   const page = findPublicPage(`system:${guide.slug}`);
   // 한국어 틀은 "사주이란", "사주을"이 나오지 않게 받침을 보고 조사를 고른다.
+  const text = { title: fmt(ui.systemPage.metaTitle, { name: guide.name }), description: systemDescription(locale, guide) };
   return {
-    title: fmt(ui.systemPage.metaTitle, { name: guide.name }),
-    description: systemDescription(locale, guide),
+    ...text,
     alternates: page ? alternatesMetadata(page, locale) : undefined,
+    ...sharePreview(page, locale, text),
   };
 }
 

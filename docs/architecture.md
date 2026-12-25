@@ -147,6 +147,8 @@ crossfate/
 
 공유 이미지: `app/{result,match}/[id]/opengraph-image.tsx` 가 `next/og`(Satori)로 그린다. 유형 그림은 `typeArtDataUri` 가 자기 주소의 `/types/<이름>.jpg?v=<해시>` 를 fetch 해 jpg 바이트 그대로 data URL 로 넣는다. 요청 문맥이 없는 시험에서는 `public/types` 파일을 읽는다. 둘 다 못 하면 문양으로 물러선다. 그림은 `OgTypeArt` 가 라일락 띠 16px 를 두른 원으로 그린다. 열지 않은 궁합은 점수 자리를 "??" 로 둔다.
 
+공개 페이지의 공유 그림은 요청 때 그리지 않는다. `apps/web/scripts/share-preview/render.mts` 가 언어별 JPEG 을 미리 그려 `public/og/<언어>/` 에 두고 저장소에 올린다. 어떤 글과 물건을 넣을지는 `apps/web/server/seo/share-cards.ts` 의 `CARD_OF_KIND` 가 페이지 종류마다 정한다. 페이지는 `generateMetadata` 에서 `sharePreview(page, locale, { title, description })` 를 펼친다. 등록표에 종류를 더하거나 제목 문구를 바꾸면 `corepack pnpm --filter @crossfate/web share:previews` 로 달라진 그림만 다시 그린다. 빠뜨리면 `share-preview.test.ts` 가 실패한다. 그림을 따로 정하지 않은 화면은 루트 레이아웃의 기본 그림을 물려받는다.
+
 계산 시점: 저장하는 것은 입력뿐이고 판정·문장은 페이지를 그릴 때마다 계산한다. 규칙이나 문장을 바꾸면 이미 나간 결과 링크에도 바로 반영된다. 유형·축 판정·성격·영역 문장은 시각을 읽지 않는다(엔진 `computeBirthReadings` 가 시기 필드를 뺀 출생 읽기를 낸다). 지금 지나는 대운·luck-deep·match-deep 본문은 여는 날과 상관없이 `FIXED_READING_REFERENCE_TIME`(`apps/web/server/reading-reference-time.ts`, 2026-09-06 한국 시간 0시)으로 계산한다. `computeAll`·`computeSaju`·`computeNumerology` 는 기준 시각을 필수 인자로 받고 기본값이 없다. 올해 운세 요약만 `getNow()` 의 `kstYear` 를 따라 해마다 바뀐다. 페이지는 요청마다 `getNow()` 를 한 번 읽어 한국 시간 해(`kstYear`)를 정한다. 엔진에는 그해 7월 1일 12:00 UTC(`yearSummaryInstant`)를 따로 넘겨 그해 세운으로 요약 문장을 만든다. 그래서 요약은 한국 시간 1월 1일 0시에 바뀌고 런타임 시간대(Workers 는 UTC)를 타지 않는다. 운세 달력 올해 단계가 열린 한국어 페이지는 요약 자리에 올해 영역과 같은 `kstYear` 의 올해 문장을 넣는다(2026-11-04 사용자 결정).
 
 ### 4.3 저장소

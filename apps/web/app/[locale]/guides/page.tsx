@@ -11,6 +11,7 @@ import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { findPublicPage } from "@/server/seo/public-pages";
 import { isIndexingReleased } from "@/server/seo/release";
+import { sharePreview } from "@/server/seo/share-cards";
 
 type Params = { params: Promise<{ locale: string }> };
 
@@ -38,9 +39,12 @@ async function resolveLang(params: Params["params"]): Promise<GuideLang> {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const lang = await resolveLang(params);
   const page = findPublicPage("guide_index");
+  const { indexTitle: title, indexDescription: description } = GUIDE_UI_COPY[lang];
   return {
-    title: GUIDE_UI_COPY[lang].indexTitle,
+    title,
+    description,
     alternates: page ? alternatesMetadata(page, lang) : undefined,
+    ...sharePreview(page, lang, { title, description }),
   };
 }
 

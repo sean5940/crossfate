@@ -14,6 +14,7 @@ import { alternatesMetadata, pageAlternates } from "@/server/seo/alternates";
 import { articleJsonLd } from "@/server/seo/json-ld";
 import { findPublicPage } from "@/server/seo/public-pages";
 import { isIndexingReleased } from "@/server/seo/release";
+import { sharePreview } from "@/server/seo/share-cards";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
 
@@ -46,6 +47,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title: article.title,
     description: article.summary,
     alternates: page ? alternatesMetadata(page, article.lang) : undefined,
+    ...sharePreview(page, article.lang, { title: article.title, description: article.summary }),
   };
 }
 
