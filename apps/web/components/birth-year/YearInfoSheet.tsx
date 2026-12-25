@@ -7,9 +7,12 @@ import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_HEADLINE, KR_LABEL, KrIcon } from "@/components/newyear/kr-ui";
 import { kitAlt } from "@/components/newyear/newyear-copy";
 import { NewyearHeadPanel } from "@/components/newyear/NewyearHead";
+import { SeollalLink } from "@/components/seollal/SeollalLink";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { calendarCopy } from "@/content/calendar";
 import { HWANGAP_ENTRY } from "@/content/hwangap/entry";
+import { ganjiTexts } from "@/content/ganji/seo";
+import { SEOLLAL_YEAR } from "@/content/seollal/year-2027";
 import { zodiacCopy } from "@/content/zodiac";
 import { tojeongCopy } from "@/content/tojeong";
 import type { BirthYearLocale } from "@/i18n/birth-year-locales";
@@ -19,6 +22,7 @@ import { clockText, dateText } from "@/lib/birth-year/text";
 import { AGE_PATH, SAMJAE_PATH, YEAR_INFO_YEARS, yearInfoPath } from "@/lib/birth-year/years";
 import { HWANGAP_PATH } from "@/lib/hwangap/paths";
 import { birthMatchPath } from "@/lib/pair-match/href";
+import { GANJI_PATH } from "@/lib/ganji/paths";
 import { ZODIAC_PATH } from "@/lib/zodiac/paths";
 import { CALENDAR_PATH } from "@/lib/calendar/paths";
 import { birthYearPack } from "@/server/birth-year/packs";
@@ -85,6 +89,7 @@ export function YearInfoSheet({ locale, year, now }: { locale: BirthYearLocale; 
                       {note}
                     </span>
                   ))}
+                  {name === "newYear" && year === SEOLLAL_YEAR ? <SeollalLink locale={locale} uxKey={key("to_seollal")} /> : null}
                 </dd>
               </div>
             ))}
@@ -227,6 +232,7 @@ export function YearInfoSheet({ locale, year, now }: { locale: BirthYearLocale; 
           })),
           { key: "samjae", href: SAMJAE_PATH, label: fmt(copy.nav.samjae, { year: view.clock.titleYear }) },
           { key: "zodiac", href: ZODIAC_PATH, label: zodiacCopy(locale).entry },
+          { key: "ganji", href: GANJI_PATH, label: ganjiTexts(locale).entry },
           { key: "age", href: AGE_PATH, label: copy.nav.age },
           { key: "match", href: birthMatchPath(locale), label: copy.nav.match },
         ]}

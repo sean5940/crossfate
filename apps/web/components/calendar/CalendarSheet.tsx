@@ -5,6 +5,7 @@ import type { JSX, ReactNode } from "react";
 import { dateWords, standalone } from "@/components/date-tools/messages";
 import { JeolgiLink } from "@/components/jeolgi/JeolgiLink";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KR_PRIMARY_BUTTON, KR_SECONDARY_BUTTON, KrIcon } from "@/components/newyear/kr-ui";
+import { SeollalLink } from "@/components/seollal/SeollalLink";
 import { Button } from "@/components/ui/Button";
 import { frameCopy } from "@/components/ui/frame-copy";
 import { PageFrame } from "@/components/ui/PageFrame";
@@ -245,6 +246,7 @@ export function CalendarSheet({ locale, now }: { locale: AppLocale; now: Date })
             </PatchGrid>
           </div>
           <p className={`${KR_BODY} mt-4`}>{copy.holidays.company}</p>
+          <SeollalLink locale={locale} uxKey={key("to_seollal")} />
         </Section>
 
         <div className="grid gap-12 min-[1100px]:grid-cols-2 min-[1100px]:gap-x-8">

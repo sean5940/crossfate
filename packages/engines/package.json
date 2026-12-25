@@ -15,6 +15,7 @@
     "./date-tools": "./src/date-tools.ts",
     "./hangul-name/en": "./src/hangul-name/en.ts",
     "./hangul-name/ja": "./src/hangul-name/ja.ts",
+    "./hangul-name/rude": "./src/hangul-name/rude.ts",
     "./jibang": "./src/jibang/index.ts",
     "./korean-name": "./src/korean-name/index.ts",
     "./korean-name/names": "./src/korean-name/names.ts",

@@ -7,7 +7,7 @@
  */
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type JSX, type KeyboardEvent, type RefObject } from "react";
 
-import { isSyllable, MIN_CELLS, matchStrokes, MAX_SYLLABLES, type NameFault } from "@crossfate/engines/name-match";
+import { isSyllable, MIN_CELLS, matchStrokes, MAX_SYLLABLES } from "@crossfate/engines/name-match";
 
 import { KR_BODY, KR_CAPTION, KR_DISPLAY, KR_LABEL } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
@@ -16,7 +16,7 @@ import { Patch, PatchGrid } from "@/components/ui/Patch";
 import type { NameMatchDeskCopy } from "@/content/name-match";
 import type { NameMatchLocale } from "@/i18n/name-match-locales";
 import { readStrokes, SENT_ATTR } from "@/lib/name-match/link";
-import { guessName, HANGUL_LOADERS, shownName, type ToHangul } from "@/lib/name-match/to-hangul";
+import { guessName, HANGUL_LOADERS, shownName, type GuessFault, type ToHangul } from "@/lib/name-match/to-hangul";
 import { blankCells, cellsOf, fill, personOf, sumLine, type Person } from "@/lib/name-match/words";
 
 import { HangulPicks } from "./HangulPicks";
@@ -32,7 +32,7 @@ const onHash = (listener: () => void) => {
   return () => window.removeEventListener("hashchange", listener);
 };
 
-type Fault = NameFault | "short" | "load";
+type Fault = GuessFault | "short" | "load";
 type Seat = "mine" | "yours";
 
 export function NameMatchDesk({
@@ -128,7 +128,7 @@ export function NameMatchDesk({
       if (reader === null) return fail("mine", "load");
       setToHangul(() => reader);
     }
-    const person = (seat: Seat): Person | NameFault => {
+    const person = (seat: Seat): Person | GuessFault => {
       const guess = guessName(typed[seat], reader);
       if (!guess.ok) return guess.fault;
       const hangul = guess.options[picked[seat]] ?? guess.options[0]!;

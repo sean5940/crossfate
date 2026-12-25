@@ -169,7 +169,8 @@ export function soundOut(word: string): string {
     }
   }
   close();
-  return out.join("");
+  // 「Jot」 은 펀자브의 흔한 이름이다. 받침으로 적으면 욕이 되어 풀어 적는다.
+  return out.join("").replaceAll("좃", "조트");
 }
 
 /** 로마자가 아닌 글자가 있으면 null 이다. 띄어 쓴 이름은 낱말마다 옮겨 붙인다. */

@@ -22,6 +22,7 @@ import {
   type SystemValueId,
 } from "@/server/type-pages/system-values";
 import {
+  otherTypes,
   typeIndexPath,
   typeKeyForSlug,
   typePagePath,
@@ -172,6 +173,12 @@ describe("유형 목록 허브 링크", () => {
   it("한국어 유형 페이지를 그리면 허브 링크가 하나 나온다", async () => {
     const root = await typePageRoot("ko");
     expect(root.querySelectorAll(`[data-ux-key="${HUB_LINK_KEY}"]`)).toHaveLength(1);
+  });
+
+  it("한국어 유형 페이지 아래에 그 쪽이 고른 다른 유형 여덟이 차례대로 걸린다", async () => {
+    const root = await typePageRoot("ko");
+    const links = [...root.querySelectorAll("section:last-of-type ul a")].map((link) => link.getAttribute("href"));
+    expect(links).toEqual(otherTypes(TYPE_KEYS[0]!, "ko").map((type) => `/type/${toSlug(type.name)}`));
   });
 
   it("영어 유형 페이지를 그리면 영어 목록으로 가는 허브 링크가 하나 나온다", async () => {

@@ -14,7 +14,18 @@ import type { FinderYear } from "@/server/zodiac/view";
 import { zodiacKey as key } from "./keys";
 import { FIGURE_CLOTH, SignFigure } from "./SignFigure";
 
-export function YearFinder({ years, names, copy }: { years: readonly FinderYear[]; names: readonly string[]; copy: ZodiacCopy["finder"] }): JSX.Element {
+export function YearFinder({
+  years,
+  names,
+  copy,
+  tableHref,
+}: {
+  years: readonly FinderYear[];
+  names: readonly string[];
+  copy: ZodiacCopy["finder"];
+  /** 스크립트가 없는 사람이 해를 찾을 표다. */
+  tableHref: string;
+}): JSX.Element {
   const id = useId();
   const [year, setYear] = useState<number | null>(null);
   const found = years.find((one) => one.year === year);
@@ -41,7 +52,7 @@ export function YearFinder({ years, names, copy }: { years: readonly FinderYear[
       </select>
       <noscript>
         <p className={`${KR_BODY} mt-3`}>
-          <a href="#zodiac-sixty" className="underline underline-offset-4">
+          <a href={tableHref}className="underline underline-offset-4">
             {copy.noScript}
           </a>
         </p>

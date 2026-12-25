@@ -24,6 +24,7 @@
     "faults": {
       "empty": "Add a name first.",
       "letters": "Use only English letters or only Hangul, with no numbers.",
+      "rude": "In Korean, this spelling looks like a rude word. Try a nickname or your full name.",
       "long": "That comes to more than six Hangul letters. Try just the first name.",
       "short": "The two names need at least three Hangul letters between them."
     },

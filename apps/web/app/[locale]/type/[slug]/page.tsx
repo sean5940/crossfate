@@ -32,7 +32,7 @@ import { faqItemsFor } from "@/server/seo/faq-items";
 import { faqJsonLdBlock, webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { findPublicPage } from "@/server/seo/public-pages";
 import { sharePreview } from "@/server/seo/share-cards";
-import { typeDomainBody, typePageDescription, typePageTitle, typeSystemRows } from "@/server/type-pages/type-page-content";
+import { otherTypes, typeDomainBody, typePageDescription, typePageTitle, typeSystemRows } from "@/server/type-pages/type-page-content";
 import { TYPE_PAGE_PACKS } from "@/server/type-pages/type-page-packs";
 import { typeProfile } from "@/server/type-pages/type-profiles";
 import { typePageUxKey, type TypePageUxElement } from "@/server/type-pages/ux-key";
@@ -259,17 +259,14 @@ export default async function TypePage({ params }: Params) {
         <section className="mt-10">
           <h2 className={KR_BRAND}>{t.othersTitle}</h2>
           <ul className="mt-4 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[2px] bg-(--kr-seam-line) p-[2px]">
-            {Object.values(typeNames(locale))
-              .filter((t) => t.name !== found.type.name)
-              .slice(0, 8)
-              .map((t) => (
-                <li key={t.name}>
-                  <Patch tone="kr-yeonjjok" href={localePath(locale, `/type/${toSlug(t.name)}`)} className="h-full">
-                    <p className={`${KR_LABEL} font-bold!`}>{t.name}</p>
-                    <p className={`mt-1 ${KR_CAPTION}`}>{t.blurb}</p>
-                  </Patch>
-                </li>
-              ))}
+            {otherTypes(typeKey, locale).map((other) => (
+              <li key={other.name}>
+                <Patch tone="kr-yeonjjok" href={localePath(locale, `/type/${toSlug(other.name)}`)} className="h-full">
+                  <p className={`${KR_LABEL} font-bold!`}>{other.name}</p>
+                  <p className={`mt-1 ${KR_CAPTION}`}>{other.blurb}</p>
+                </Patch>
+              </li>
+            ))}
           </ul>
         </section>
         {introLocale && <TypeIndexLink uxKey={typePageUxKey("hub_link")} locale={introLocale} />}
