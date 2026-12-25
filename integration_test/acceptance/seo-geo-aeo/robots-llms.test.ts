@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { requireFromWeb } from "../open-to-unlock/support/web-modules";
 import { ENV_JA, ENV_KO, ENV_OPS, PROD_ORIGIN, ROBOTS_UAS, LEGAL_PATHS } from "./support/constants";
 import { pathOf, privateLike, restOf, underPath } from "./support/paths";
-import { AGE_YEAR_PATHS, BIRTH_YEAR_PATHS, CALENDAR_PATHS, DATE_TOOL_PATHS, KOREAN_NAME_PATHS, LUNAR_PATHS, METHOD_PATHS, NAME_MATCH_PATHS, OMIKUJI_URL_EN, OMIKUJI_URL_KO, SINSAL_PATHS, SONNAL_PATHS, TYPE_HUB_URL_EN, TYPE_HUB_URL_KO, ZODIAC_MATCH_PATHS, ZODIAC_PATHS, expectedCount, expectedPublicUrls, hubCount, omikujiCount } from "./support/public-urls";
+import { AGE_YEAR_PATHS, BIRTH_YEAR_PATHS, CALENDAR_PATHS, DATE_TOOL_PATHS, KOREAN_NAME_PATHS, LUNAR_PATHS, METHOD_PATHS, NAME_MATCH_PATHS, OMIKUJI_URL_EN, OMIKUJI_URL_KO, PAIR_MATCH_PATHS, SINSAL_PATHS, SONNAL_PATHS, TYPE_HUB_URL_EN, TYPE_HUB_URL_KO, ZODIAC_MATCH_PATHS, ZODIAC_PATHS, expectedCount, expectedPublicUrls, hubCount, omikujiCount } from "./support/public-urls";
 import { robotsAllows, robotsSitemaps } from "./support/robots";
 import { robotsText } from "./support/serialize";
 import { attempt, errorText, mdLinks, setDiff, stubEnvs } from "./support/tc-helpers";
@@ -212,7 +212,7 @@ describe("llms.txt", () => {
       expect(links.filter((l) => pathOf(l.url) === "/type"), `${heading} 절의 /type 링크 수`).toHaveLength(0);
       expect(setDiff(links.map((l) => pathOf(l.url)), expected.map(pathOf)), `${heading} 절 링크 경로 집합의 차이`).toBe("");
       // 날짜 화면 셋과 나이표 묶음이 목록의 어디에 오는지는 명세가 정하지 않아 나머지 주소의 차례만 본다. 있는지는 위 집합 단언이 본다.
-      const ranks = links.filter((l) => ![...DATE_TOOL_PATHS, ...SONNAL_PATHS, ...CALENDAR_PATHS, ...BIRTH_YEAR_PATHS, ...SINSAL_PATHS, ...KOREAN_NAME_PATHS, ...METHOD_PATHS, ...LUNAR_PATHS, ...ZODIAC_PATHS, ...ZODIAC_MATCH_PATHS, ...NAME_MATCH_PATHS].includes(restOf(pathOf(l.url)))).map((l) => rankOf(l.url));
+      const ranks = links.filter((l) => ![...DATE_TOOL_PATHS, ...SONNAL_PATHS, ...CALENDAR_PATHS, ...BIRTH_YEAR_PATHS, ...SINSAL_PATHS, ...KOREAN_NAME_PATHS, ...METHOD_PATHS, ...LUNAR_PATHS, ...ZODIAC_PATHS, ...ZODIAC_MATCH_PATHS, ...PAIR_MATCH_PATHS, ...NAME_MATCH_PATHS].includes(restOf(pathOf(l.url)))).map((l) => rankOf(l.url));
       expect(ranks, `${heading} 절 링크 차례`).toEqual([...ranks].sort((a, b) => a - b));
       if (lang === "ko") expect(links[0]?.url).toBe(`${PROD_ORIGIN}/`);
 

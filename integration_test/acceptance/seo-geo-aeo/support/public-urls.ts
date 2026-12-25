@@ -146,6 +146,13 @@ export function zodiacMatchPaths(l: string): readonly string[] {
   return l === "ko" || l === "en" ? ZODIAC_MATCH_PATHS : [];
 }
 
+/** 두 생일로 보는 사주 궁합이다. 한국어에 있다. 손으로 적은 값이다. */
+export const PAIR_MATCH_PATHS: readonly string[] = ["/match"];
+
+export function pairMatchPaths(l: string): readonly string[] {
+  return l === "ko" ? PAIR_MATCH_PATHS : [];
+}
+
 /** 이름 궁합이다. 손으로 적은 값이다. */
 export const NAME_MATCH_PATHS: readonly string[] = ["/name-match"];
 
@@ -169,7 +176,7 @@ export function zodiacPaths(l: string): readonly string[] {
 
 /** 언어 l 의 공개 페이지 수다. 글 출처의 그 언어 글 수만 구현에서 읽는다. */
 export function expectedCount(l: string, articles: readonly GuideArticle[] = getGuideArticles()): number {
-  const base = 1 + N_SYS + N_CMP + hubCount(l) + 32 + omikujiCount(l) + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + newyearDdiCount(l) + newyearEntryCount(l) + newyearDdiIndexCount(l) + newyearCardCount(l) + newyearGreetingsCount(l) + newyearTojeongCount(l) + newyearFamilyCount(l) + bellCount(l) + birthYearPaths(l).length + sinsalPaths(l).length + koreanNamePaths(l).length + METHOD_PATHS.length + lunarPaths(l).length + zodiacPaths(l).length + zodiacMatchPaths(l).length + nameMatchPaths(l).length + (LEGAL_PATHS[l] ?? []).length;
+  const base = 1 + N_SYS + N_CMP + hubCount(l) + 32 + omikujiCount(l) + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + newyearDdiCount(l) + newyearEntryCount(l) + newyearDdiIndexCount(l) + newyearCardCount(l) + newyearGreetingsCount(l) + newyearTojeongCount(l) + newyearFamilyCount(l) + bellCount(l) + birthYearPaths(l).length + sinsalPaths(l).length + koreanNamePaths(l).length + METHOD_PATHS.length + lunarPaths(l).length + zodiacPaths(l).length + zodiacMatchPaths(l).length + pairMatchPaths(l).length + nameMatchPaths(l).length + (LEGAL_PATHS[l] ?? []).length;
   if (l !== "ko" && l !== "en") return base;
   return base + 1 + articles.filter((a) => a.lang === l).length;
 }
@@ -203,6 +210,7 @@ export function expectedPublicUrls(
     for (const path of sinsalPaths(l)) paths.push(pp(l, path));
     for (const path of koreanNamePaths(l)) paths.push(pp(l, path));
     for (const path of zodiacMatchPaths(l)) paths.push(pp(l, path));
+    for (const path of pairMatchPaths(l)) paths.push(pp(l, path));
     for (const path of nameMatchPaths(l)) paths.push(pp(l, path));
     for (const path of METHOD_PATHS) paths.push(pp(l, path));
     for (const path of lunarPaths(l)) paths.push(pp(l, path));

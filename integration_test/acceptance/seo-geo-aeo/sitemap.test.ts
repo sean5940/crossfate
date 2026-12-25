@@ -115,7 +115,8 @@ describe("사이트맵", () => {
     const isPrivatePath = pub.ok ? pub.value.isPrivatePath : () => true;
 
     const paths = locs.map(pathOf);
-    const privateBases = ["/result", "/match", "/invite"];
+    // `/match` 한 마디는 공개 쪽이라 아이디가 붙은 궁합 주소는 privateLike 가 가른다.
+    const privateBases = ["/result", "/invite"];
     expect(
       paths.filter((p) => privateLike(p) || privateBases.some((base) => underPath(p, base) || underPath(p, `/en${base}`))),
       "비공개 경로 항목",

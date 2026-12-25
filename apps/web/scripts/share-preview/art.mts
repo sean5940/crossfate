@@ -251,6 +251,26 @@ function typesArt(pillars: Extract<ShareArt, { kind: "types" }>["pillars"]): Box
   ]);
 }
 
+/** 사주를 적어 보내던 종이다. 다섯 칸으로 접은 금이 있고 양 끝에 청실과 홍실이 지난다. */
+function paperArt(days: Extract<ShareArt, { kind: "paper" }>["days"]): Box {
+  const [width, height, thread] = [ART_WIDTH - 40, 400, 6];
+  const fold = (width - thread * 2) / 5;
+  // 금보다 나중에 그려야 활자가 금 위에 놓인다. 흐름 안에 두면 띄워 둔 금이 활자를 덮는다.
+  const strip = (left: number, wide: number, tone: KrColorToken): Box => box({ position: "absolute", left, top: 0, width: wide, height, background: COLOR[tone] });
+  const column = ({ stem, branch }: (typeof days)[number], left: number): Box =>
+    box({ ...CENTER, position: "absolute", left, top: 0, flexDirection: "column", gap: 8, width: fold * 2, height }, [
+      woodType(STEM_GLYPHS.charAt(STEMS.indexOf(stem)), STEM_ELEMENT[stem], 104, 168, false),
+      woodType(BRANCH_GLYPHS.charAt(BRANCHES.indexOf(branch)), BRANCH_ELEMENT[branch], 104, 168, false),
+    ]);
+  return box({ position: "relative", width, height, background: COLOR["kr-saemosi"] }, [
+    ...[1, 2, 3, 4].map((at) => strip(thread + fold * at, 2, "kr-seam")),
+    strip(0, thread, "kr-jjok"),
+    strip(width - thread, thread, "kr-hongwha"),
+    column(days[0], thread),
+    column(days[1], thread + fold * 3),
+  ]);
+}
+
 /** 일간 그림 한쪽에 그 글자의 활자를 세운다. */
 function stemArt({ stem, id, element }: Extract<ShareArt, { kind: "stem" }>): Box {
   const tokens = FIGURE_TOKENS[element];
@@ -413,6 +433,8 @@ export async function drawArt(art: ShareArt, fontFile: string, family: string): 
     case "types":
       // 치자색 바탕에서는 흙 활자의 띠가 묻힌다.
       return patch("kr-yeonjjok", ART_WIDTH, ART_HEIGHT, typesArt(art.pillars));
+    case "paper":
+      return hero(paperArt(art.days));
     case "stem":
       return stemArt(art);
   }

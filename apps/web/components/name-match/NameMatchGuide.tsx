@@ -8,8 +8,7 @@ import { KrFaq } from "@/components/newyear/KrFaq";
 import { NAME_MATCH_MEMOIRS, nameMatchCopy, STROKE_ANSWER_URL, type NameMatchCopy } from "@/content/name-match";
 import { fmt } from "@/i18n/format";
 import type { NameMatchLocale } from "@/i18n/name-match-locales";
-import { publicPath } from "@/i18n/public-path";
-import { withStartIntent } from "@/lib/start-intent";
+import { birthMatchHref } from "@/lib/pair-match/href";
 import { findPublicPage } from "@/server/seo/public-pages";
 
 import { nameKey } from "./keys";
@@ -142,7 +141,7 @@ function More({ locale, copy }: { locale: NameMatchLocale; copy: NameMatchCopy["
   const links = [
     { key: "zodiac", href: findPublicPage("zodiac_match_index")?.paths.get(locale) },
     { key: "santong", href: findPublicPage("omikuji")?.paths.get(locale) },
-    { key: "birth", href: withStartIntent(publicPath(locale, "/birth"), "match") },
+    { key: "birth", href: birthMatchHref(locale) },
   ] as const;
   return (
     <KrPiece tone="ssuk">

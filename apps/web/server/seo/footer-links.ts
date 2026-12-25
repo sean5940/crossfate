@@ -21,6 +21,7 @@ const TOOL_KEYS = [
   "newyear_tojeong",
   "newyear_ddi_index",
   "newyear_greetings",
+  "pair_match",
   "zodiac_match_index",
   "name_match",
   `calendar:${NEWYEAR_TARGET_YEAR}`,

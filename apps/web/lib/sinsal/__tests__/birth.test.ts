@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import * as engine from "@crossfate/engines/date-tools";
 
-import { EMPTY_BIRTH, lunarToSolarDate, sinsalChart, type SinsalBirthDraft } from "../birth";
+import { lunarToSolarDate } from "@/lib/date-tools/lunar-date";
+
+import { EMPTY_BIRTH, sinsalChart, type SinsalBirthDraft } from "../birth";
 
 const NOW = Date.UTC(2026, 11, 25);
 const chart = (part: Partial<SinsalBirthDraft>) => sinsalChart(engine, { ...EMPTY_BIRTH, ...part }, NOW);

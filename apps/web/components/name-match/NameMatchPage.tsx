@@ -10,7 +10,7 @@ import type { NameMatchLocale } from "@/i18n/name-match-locales";
 import { publicPath } from "@/i18n/public-path";
 import { SENT_SCRIPT } from "@/lib/name-match/link";
 import { NAME_MATCH_PATH } from "@/lib/name-match/paths";
-import { withStartIntent } from "@/lib/start-intent";
+import { birthMatchHref } from "@/lib/pair-match/href";
 import { absoluteUrl } from "@/server/seo/site-origin";
 
 import { krKanaHangul } from "./fonts";
@@ -51,7 +51,7 @@ export function NameMatchPage({ locale }: { locale: NameMatchLocale }): JSX.Elem
         {/* 스크립트가 이 요소에 표시를 달아 서버가 그린 모습과 달라진다. */}
         <div suppressHydrationWarning>
           <script dangerouslySetInnerHTML={{ __html: SENT_SCRIPT }} />
-          <NameMatchDesk locale={locale} copy={{ title, desk, board, result, strokes, ways, picture }} pageUrl={absoluteUrl(path)} path={path} birthHref={withStartIntent(publicPath(locale, "/birth"), "match")} example={EXAMPLE} />
+          <NameMatchDesk locale={locale} copy={{ title, desk, board, result, strokes, ways, picture }} pageUrl={absoluteUrl(path)} path={path} birthHref={birthMatchHref(locale)} example={EXAMPLE} />
         </div>
         <NameMatchGuide locale={locale} copy={guide} />
       </div>
