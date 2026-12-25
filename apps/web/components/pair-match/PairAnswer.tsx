@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { ELEMENTS } from "@/content/date-tools/codes";
 import type { PairToolCopy } from "@/content/pair-match/types";
 import type { PairAxis, PairReading } from "@/lib/pair-match/read";
-import { dayText, elementsText, lettersText, scoreText, sendText, signText, spokenText, sumText, wonjinText } from "@/lib/pair-match/words";
+import { dayText, elementsText, lettersText, paragraph, scoreText, sendText, signText, spokenText, sumText, wonjinText } from "@/lib/pair-match/words";
 
 import { pairKey } from "./keys";
 import { PairFace, PairPaper } from "./PairPaper";
@@ -56,7 +56,7 @@ function SajuLine({ title, lines, children }: { title: string; lines: readonly s
   return (
     <div className={`${LINE} py-4`}>
       <h4 className={`${KR_LABEL} font-bold!`}>{title}</h4>
-      <p className={`${KR_BODY} mt-1 max-w-[640px]`}>{lines.join(" ")}</p>
+      <p className={`${KR_BODY} mt-1 max-w-[640px]`}>{paragraph(lines)}</p>
       {children}
     </div>
   );
@@ -135,7 +135,7 @@ export function PairAnswer({
           <h3 data-ux-key={pairKey("day")} className={KR_HEADLINE}>
             {day.title}
           </h3>
-          <p className={`${KR_BODY} mt-1`}>{day.body.join(" ")}</p>
+          <p className={`${KR_BODY} mt-1`}>{paragraph(day.body)}</p>
           <p data-ux-key={pairKey("sum")} className={`${KR_BRAND} mt-3`}>
             {sumText(copy, reading)}
           </p>

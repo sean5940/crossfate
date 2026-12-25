@@ -5,10 +5,11 @@ import * as engine from "@crossfate/engines/date-tools";
 
 import { lunarToSolarDate } from "@/lib/date-tools/lunar-date";
 
-import { checkPairBirth, EMPTY_PAIR_BIRTH, isCompleteBirthDate, type PairBirthDraft } from "../input";
+import { asksPlace, bornDefault } from "../born";
+import { checkPairBirth, emptyPairBirth, isCompleteBirthDate, type PairBirthDraft } from "../input";
 
 const RULES = { today: "2026-12-25", now: new Date("2026-12-25T03:00:00Z") } as const;
-const check = (part: Partial<PairBirthDraft>, minAge: number | null = 14) => checkPairBirth({ ...EMPTY_PAIR_BIRTH, ...part }, { ...RULES, minAge }, engine);
+const check = (part: Partial<PairBirthDraft>, minAge: number | null = 14) => checkPairBirth({ ...emptyPairBirth(bornDefault("ko", "US")), ...part }, { ...RULES, minAge }, engine);
 
 describe("두 사람 칸의 검사", () => {
   it.each<[string, Partial<PairBirthDraft>, object]>([
@@ -64,6 +65,27 @@ describe("음력을 바꾸는 셈", () => {
     [2020, 4],
   ])("%i년 윤 %i월도 같다", (year, month) => {
     expect(lunarToSolarDate(engine, year, month, 10, true)).toBe(solarOf(year, month, 10, true));
+  });
+});
+
+describe("태어난 곳을 묻는 때", () => {
+  it("한국어는 서울, 일본어는 도쿄, 영어는 접속한 나라에서 시작한다", () => {
+    const [ko, en, ja] = [bornDefault("ko", "US"), bornDefault("en", "GB"), bornDefault("ja", "US")];
+    expect([ko.country, ko.place.split("|")[5]]).toEqual(["KR", "Asia/Seoul"]);
+    expect([en.country, en.place]).toEqual(["GB", ""]);
+    expect([ja.country, ja.place.split("|")[5]]).toEqual(["JP", "Asia/Tokyo"]);
+  });
+
+  it("한국어는 묻지 않고 영어는 펼친 뒤에, 일본어는 시각을 넣은 사람에게만 묻는다", () => {
+    const cases = [
+      [false, ""],
+      [true, ""],
+      [false, "0930"],
+    ] as const;
+    const asked = (locale: "ko" | "en" | "ja") => cases.map(([opened, time]) => asksPlace(bornDefault(locale, "US").ask, opened, { time }));
+    expect(asked("ko")).toEqual([false, false, false]);
+    expect(asked("en")).toEqual([false, true, false]);
+    expect(asked("ja")).toEqual([false, false, true]);
   });
 });
 

@@ -27,7 +27,7 @@ import { PrivacyGa4Section } from "@/components/legal/PrivacyGa4Section";
 import { versionAsApplied } from "@/components/legal/version-as-applied";
 import { NoticeBanner } from "@/components/NoticeBanner";
 import { PreviousVersions } from "@/components/PreviousVersions";
-import { getReactionPrivacyMessages } from "@/components/reactions/privacy-messages";
+import { reactionPrivacyMessagesAt } from "@/components/reactions/privacy-messages";
 import {
   COMMON_ENGLISH_EDITION_KEY,
   PRIVACY_REACTION_REVISED_AT,
@@ -57,6 +57,7 @@ import {
   legalDocAt,
   legalDocs,
   UPCOMING_VERSION_ANCHOR,
+  type LegalVersion,
 } from "@/lib/legal";
 import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
 import { LEGAL_AGE_CLAUSE_EN } from "@/server/legal/age-clause";
@@ -129,12 +130,13 @@ export default async function LegalPage({ params }: Params) {
   const common = locale === "en";
 
   // 반응 기록 항목은 지금 판 본문의 보관·파기 조항 앞에 끼우고 뒤 조항 번호를 하나씩 민다.
-  // 이전 판·새 판 미리 보기 접힘에는 두지 않는다. 처리방침이 아니면 -1 이다
+  // 접힘 안의 판에는 `versionAsApplied` 가 절로 끼운다. 처리방침이 아니면 -1 이다
   const editionKey = common ? COMMON_ENGLISH_EDITION_KEY : edition ? `${edition.country}.${edition.locale}` : null;
   const reactionAt = isPrivacy ? reactionItemIndex(editionKey, doc.sections.length) : -1;
   const reactionItem = isPrivacy ? (
-    <ReactionPrivacyItem messages={getReactionPrivacyMessages(locale)} clauseNumberPrefix={`${reactionAt + 1}. `} />
+    <ReactionPrivacyItem messages={reactionPrivacyMessagesAt(locale, doc.updatedAt)} clauseNumberPrefix={`${reactionAt + 1}. `} />
   ) : null;
+  const asApplied = (version: LegalVersion) => (editionKey ? versionAsApplied(editionKey, doc.slug, version) : version);
   const clauseNumber = (i: number) => i + 1 + (reactionAt >= 0 && i >= reactionAt ? 1 : 0);
   const Body = common ? LegalBody : PlainBody;
 
@@ -204,6 +206,7 @@ export default async function LegalPage({ params }: Params) {
           <PrivacyGa4Section
             locale={locale}
             sectionNumber={String(doc.sections.length + 1 + (reactionAt >= 0 ? 1 : 0))}
+            updatedAt={doc.updatedAt}
           />
         )}
         {openStep && opensClauseSection && doc.slug === REFUND_SLUG && (
@@ -225,14 +228,14 @@ export default async function LegalPage({ params }: Params) {
 
       {upcoming && doc.upcomingLabel && (
         <div id={UPCOMING_VERSION_ANCHOR}>
-          <PreviousVersions label={doc.upcomingLabel} versions={[upcoming]} />
+          <PreviousVersions label={doc.upcomingLabel} versions={[asApplied(upcoming)]} />
         </div>
       )}
 
       {doc.previousLabel && doc.previous && doc.previous.length > 0 && (
         <PreviousVersions
           label={doc.previousLabel}
-          versions={doc.previous.map((version) => (editionKey ? versionAsApplied(editionKey, doc.slug, version) : version))}
+          versions={doc.previous.map(asApplied)}
           openStepKeys={openStep && (doc.slug === REFUND_SLUG || doc.slug === TERMS_SLUG)}
         />
       )}

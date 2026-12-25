@@ -34,6 +34,15 @@ export function removeProperty(host: object, key: string): () => void {
   };
 }
 
+/**
+ * 내려받기 대역을 걷은 뒤에 `URL.revokeObjectURL` 이 없으면 빈 함수를 남긴다.
+ * 이미지 저장은 1초 뒤 타이머에서 이 함수를 부르는데 jsdom 에는 없다. 없이 두면 시험이 모두 통과해도 늦은 타이머가 던져 실행이 실패로 끝난다.
+ */
+export function keepRevokeCallable(): void {
+  if (typeof URL.revokeObjectURL === "function") return;
+  Object.defineProperty(URL, "revokeObjectURL", { configurable: true, writable: true, value: () => undefined });
+}
+
 /** 대역 한 벌의 되돌리기를 등록하고 한 번만 도는 `restore` 를 낸다. */
 export function trackRestore(undo: () => void): () => void {
   let done = false;

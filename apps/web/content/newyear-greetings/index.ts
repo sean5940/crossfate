@@ -6,7 +6,7 @@ import en from "./en.json";
 import ja from "./ja.json";
 import ko from "./ko.json";
 
-/** 글을 보이는 때다. `dec` 는 12월에만, `jan` 은 1월 1일부터, `seollal` 은 설날 구획에 쓴다. */
+/** 글을 보이는 때다. `dec` 는 12월에만, `jan` 은 1월 1일부터, `seollal` 은 설 인사다. 설 연휴 뒤에는 모두 보인다. */
 export type GreetingWhen = "any" | "dec" | "jan" | "seollal";
 
 export interface GreetingLine {
@@ -32,7 +32,8 @@ export type GreetingsCopy = Omit<KoCopy, "hero" | "groups" | "seollal" | "care">
   hero: readonly GreetingLine[];
   /** `tile` 은 받는 사람을 고르는 칸의 이름이다. */
   groups: readonly (GreetingGroup & { tile: string })[];
-  seollal: GreetingGroup;
+  /** `now` 는 설 무렵에 바꿔 다는 제목과 그때만 보이는 설명이다. 같은 말을 하는 문답(`skip`)은 그동안 뺀다. */
+  seollal: GreetingGroup & { now: { title: string; lead: string } };
   care: GreetingGroup & { lead: string };
 };
 
@@ -55,7 +56,7 @@ export interface AbroadBlock extends AbroadWords {
   id: string;
   lines?: readonly KoreanLine[];
   spellings?: readonly { text: string; sound: string; why: string }[];
-  /** 1월 1일부터 제목과 설명을 이것으로 바꾼다. */
+  /** 1월 1일부터 설 연휴까지 제목과 설명을 이것으로 바꾼다. */
   january?: AbroadWords;
 }
 

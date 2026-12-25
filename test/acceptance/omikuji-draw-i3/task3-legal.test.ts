@@ -15,7 +15,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import LegalEditionPage from "@/app/[locale]/legal/[slug]/editions/[date]/page";
 import LegalPage from "@/app/[locale]/legal/[slug]/page";
 import { PRIVACY_SLUG, findPastEdition, legalEditionHref, legalHref, pickLegalEdition } from "@/i18n/legal/editions";
-import { legalDocs } from "@/lib/legal";
+import { legalDocAt, legalDocs } from "@/lib/legal";
 
 import { T0 } from "./support/constants";
 import { norm, pathOf } from "./support/helpers";
@@ -74,10 +74,11 @@ function koreanDateOf(iso: string): string {
   return `${year}년 ${month}월 ${day}일`;
 }
 
-/** 지금 판 처리방침 데이터다. `pickLegalEdition` 이 고른 한국 판의 본문을 `legalDocs` 로 읽는다. */
+/** 지금 판 처리방침 데이터다. `pickLegalEdition` 이 고른 한국 판에서 부른 시각의 본문을 읽는다. */
 function currentDoc() {
   expect(pickLegalEdition({ locale: "ko", country: null }), "지금 판 이름").toBe("KR.ko");
-  return legalDocs("ko", null).find((doc) => doc.slug === PRIVACY_SLUG);
+  const doc = legalDocs("ko", null).find((each) => each.slug === PRIVACY_SLUG);
+  return doc === undefined ? undefined : legalDocAt(doc, new Date(), "ko").doc;
 }
 
 function renderCurrent(): Promise<RenderedHtml> {

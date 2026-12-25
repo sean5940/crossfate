@@ -17,7 +17,7 @@ describe("광고 동의 쿠키", () => {
     expect(readAdConsent("ad_consent=granted")).toBe("granted");
     expect(readAdConsent("a=1; ad_consent=denied; b=2")).toBe("denied");
     expect(readAdConsent("ad_consent=maybe")).toBeNull();
-    expect(readAdConsent("analytics_consent=granted")).toBeNull();
+    expect(readAdConsent("analytics_consent_2=granted")).toBeNull();
     expect(readAdConsent("")).toBeNull();
     expect(adConsentCookieString("granted", false)).toBe("ad_consent=granted; Path=/; Max-Age=15552000; SameSite=Lax");
     expect(adConsentCookieString("denied", true)).toBe("ad_consent=denied; Path=/; Max-Age=15552000; SameSite=Lax; Secure");

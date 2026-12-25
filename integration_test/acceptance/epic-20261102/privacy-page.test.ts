@@ -43,8 +43,14 @@ vi.setConfig({ testTimeout: 120_000 });
 
 const opened: StreamDocument[] = [];
 
-beforeEach(() => stubEnglishEnv());
+// 이 시험의 문구는 2027-01-08 전에 본문이던 글이다. 그날 바뀌는 새 글은 apps/web/lib/__tests__/privacy2027.test.ts 가 본다.
+beforeEach(() => {
+  stubEnglishEnv();
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-01T12:00:00+09:00"));
+});
 afterEach(() => {
+  vi.useRealTimers();
   for (const doc of opened.splice(0)) doc.close();
   restoreEnv();
 });

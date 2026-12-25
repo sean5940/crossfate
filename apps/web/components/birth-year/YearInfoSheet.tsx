@@ -15,6 +15,7 @@ import { fmt } from "@/i18n/format";
 import { publicPath } from "@/i18n/public-path";
 import { clockText, dateText } from "@/lib/birth-year/text";
 import { AGE_PATH, SAMJAE_PATH, YEAR_INFO_YEARS, yearInfoPath } from "@/lib/birth-year/years";
+import { birthMatchPath } from "@/lib/pair-match/href";
 import { ZODIAC_PATH } from "@/lib/zodiac/paths";
 import { CALENDAR_PATH } from "@/lib/calendar/paths";
 import { birthYearPack } from "@/server/birth-year/packs";
@@ -222,7 +223,7 @@ export function YearInfoSheet({ locale, year, now }: { locale: BirthYearLocale; 
           { key: "samjae", href: SAMJAE_PATH, label: fmt(copy.nav.samjae, { year: view.clock.titleYear }) },
           { key: "zodiac", href: ZODIAC_PATH, label: zodiacCopy(locale).entry },
           { key: "age", href: AGE_PATH, label: copy.nav.age },
-          { key: "match", href: "/birth?start=match", label: copy.nav.match },
+          { key: "match", href: birthMatchPath(locale), label: copy.nav.match },
         ]}
       />
     </BirthYearFrame>

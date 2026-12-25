@@ -103,6 +103,28 @@ describe.each(ABROAD)("해외 인사말 쪽(%s)", (locale) => {
     }
   });
 
+  it("설 무렵에는 설날과 세배가 앞에 오고 첫 글은 그대로이며 설 연휴 뒤에는 연하장으로 잇지 않는다", async () => {
+    const usual = copy.blocks.map(({ id }) => id);
+    const shown = (document: Document) => [...document.querySelectorAll("main section[id]")].map(({ id }) => id).filter((id) => usual.includes(id));
+    expect(shown(await open(path))).toEqual(usual);
+
+    vi.setSystemTime(new Date("2027-01-31T00:00:00+09:00"));
+    const seollal = await open(path);
+    expect(shown(seollal)).toEqual(["seollal", "bow", ...usual.filter((id) => id !== "seollal" && id !== "bow")]);
+    expect(seollal.getElementById(copy.hero.id)?.textContent).toBe(copy.hero.text);
+    expect(seollal.querySelector('main a[href*="/newyear/card"]') !== null).toBe(locale === "en");
+    for (const { id, when } of linesOf(locale)) expect(seollal.getElementById(id) === null, id).toBe(when === "dec");
+
+    vi.setSystemTime(new Date("2027-02-09T00:00:00+09:00"));
+    const off = await open(path);
+    expect(shown(off)).toEqual(usual);
+    expect(off.querySelector('main a[href*="/newyear/card"]')).toBeNull();
+    for (const { id } of linesOf(locale)) expect(off.getElementById(id), id).not.toBeNull();
+    // 다음 해 설날(2028년 1월 27일 목요일)로 넘어간다.
+    const next = locale === "en" ? "In 2028, Seollal is Thursday, January 27." : "2028\u5e74\u306e\u30bd\u30eb\u30e9\u30eb\u306f1\u670827\u65e5\uff08\u6728\u66dc\u65e5\uff09\u3067\u3059\u3002";
+    expect(off.getElementById("seollal")?.textContent).toContain(next);
+  });
+
   it("설날과 하루 이른 중국·베트남의 날짜를 적는다", async () => {
     const text = (await open(path)).getElementById("seollal")?.textContent ?? "";
     for (const shown of locale === "en" ? ["In 2027, Seollal is Sunday, February 7.", "China and Vietnam celebrate a day earlier, on February 6."] : ["2027年のソルラルは2月7日（日曜日）です。", "中国の春節とベトナムのテトは1日早い2月6日です。"]) {

@@ -107,7 +107,7 @@ describe("env: GA4 요청 세기", () => {
     bag["ga-disable-G-TEST1234"] = true;
     installRequestCounters();
     await fetch("https://www.google-analytics.com/g/collect");
-    document.cookie = "analytics_consent=granted; Path=/";
+    document.cookie = "analytics_consent_2=granted; Path=/";
 
     freshDocument();
 
@@ -118,7 +118,7 @@ describe("env: GA4 요청 세기", () => {
     expect(bag.gtag).toBeUndefined();
     expect(bag.dataLayer).toBeUndefined();
     expect(bag["ga-disable-G-TEST1234"]).toBeUndefined();
-    expect(document.cookie).toContain("analytics_consent=granted");
+    expect(document.cookie).toContain("analytics_consent_2=granted");
   });
 
   it("env: GA4 호스트가 아닌 주소로 fetch 하면 (ㄷ) 이 늘지 않는다", async () => {

@@ -15,7 +15,9 @@ import {
 import type { OpenStepLegalClauseElement } from "@/components/open-step/OpenStepClauseSentence";
 import { OPEN_STEP_TERMS_MESSAGES_KO, type OpenStepTermsMessages } from "@/components/open-step/terms-messages";
 import { COMMON_ENGLISH_LEGAL_EDITION } from "@/i18n/legal/editions";
-import { TERMS_EFFECTIVE_DATE, type LegalSection, type LegalVersion } from "@/lib/legal";
+import { PRIVACY_2027_EFFECTIVE_DATE, TERMS_EFFECTIVE_DATE, type LegalSection, type LegalVersion } from "@/lib/legal";
+
+import { withPrivacyInserts } from "./privacy-inserts";
 
 const CLAUSE_TEXT: Readonly<Record<OpenStepLegalClauseElement, string>> = {
   refund_clause_open_timing: OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO.refundClauseOpenTiming,
@@ -41,8 +43,24 @@ function trailingSections(edition: string, slug: string): LegalSection[] {
   return [];
 }
 
-/** edition 은 `pickLegalEdition` 이 내는 판 이름(`KR.ko`·`GLOBAL.en`)이다. 2026-10-23 이용약관·환불 정책이 아니면 그대로 돌려준다. */
+/**
+ * 본문 밖에서 끼우던 두 항목까지 접힘과 지난 판 화면에 보이는 처리방침 판이다. 2027년 1월 판과 그 판에 자리를 내준 판이고
+ * 그보다 앞선 판은 내려간 때의 화면 그대로 둔다.
+ */
+const PRIVACY_WITH_INSERTS: Readonly<Record<string, readonly string[]>> = {
+  [OPEN_STEP_LEGAL_EDITION]: ["2026-11-25", PRIVACY_2027_EFFECTIVE_DATE],
+  [COMMON_ENGLISH_LEGAL_EDITION]: ["2026-11-01", PRIVACY_2027_EFFECTIVE_DATE],
+};
+
+/**
+ * edition 은 `pickLegalEdition` 이 내는 판 이름(`KR.ko`·`GLOBAL.en`)이다.
+ * 2026-10-23 이용약관·환불 정책과 위에 적은 처리방침 판이 아니면 그대로 돌려준다.
+ */
 export function versionAsApplied(edition: string, slug: string, version: LegalVersion): LegalVersion {
+  if (slug === "privacy") {
+    if (!PRIVACY_WITH_INSERTS[edition]?.includes(version.updatedAt)) return version;
+    return withPrivacyInserts(edition, edition === COMMON_ENGLISH_LEGAL_EDITION ? "en" : "ko", version);
+  }
   if (version.updatedAt !== TERMS_EFFECTIVE_DATE || (slug !== "terms" && slug !== "refund")) return version;
   const swapped = version.sections.map((section) => ({
     ...section,

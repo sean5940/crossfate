@@ -42,6 +42,7 @@
       }
     },
     "elements": { "목": "나무", "화": "불", "토": "흙", "금": "쇠", "수": "물" },
+    "listMore": "{list:과} {last}",
     "listAnd": "{list:과} {last}",
     "dayName": "{stem}{branch}일",
     "points": "점",
@@ -142,10 +143,10 @@
         "hae": "옛 책이 해라고 부르는 사이예요. 조금 서먹하다고 봤어요.",
         "none": "두 띠 사이에는 옛 이름이 없어요."
       },
-      "ipchunOne": "사주는 입춘에 해가 바뀌어서 {who:을} {sign:로} 봐요.",
-      "ipchunBoth": "사주는 입춘에 해가 바뀌어서 {a:을} {signA:로}, {b:을} {signB:로} 봐요.",
+      "ipchunOne": { "me": "사주는 입춘에 해가 바뀌어서 나를 {sign:로} 봐요.", "other": "사주는 입춘에 해가 바뀌어서 그 사람을 {sign:로} 봐요." },
+      "ipchunBoth": "사주는 입춘에 해가 바뀌어서 나를 {signA:로}, 그 사람을 {signB:로} 봐요.",
       "elementsTitle": "다섯 기운",
-      "elementsOnly": "{list:은} {who}에게만 있어요.",
+      "elementsOnly": { "me": "{list:은} 나에게만 있어요.", "other": "{list:은} 그 사람에게만 있어요." },
       "elementsBoth": "{list:은} 두 사람 모두에게 있어요.",
       "elementsNone": "{list:은} 두 사람 모두에게 없어요.",
       "elementsHead": "기운",

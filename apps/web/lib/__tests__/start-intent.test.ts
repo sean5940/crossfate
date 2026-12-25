@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import { getStartIntentMessages } from "../../components/start-intent/messages";
 import { SUPPORTED_LOCALES, isAppLocale } from "../../i18n/config";
 import { isFortuneCalendarLocale } from "../../i18n/fortune-calendar-locales";
-import { asAppLocale, birthMatchLinkHref, parseStartIntent, stripStartIntent, withStartIntent } from "../start-intent";
+import { publicPath } from "../../i18n/public-path";
+import { birthMatchHref, birthMatchPath } from "../pair-match/href";
+import { asAppLocale, parseStartIntent, stripStartIntent, withStartIntent } from "../start-intent";
 
 const APP_LOCALES = SUPPORTED_LOCALES.filter(isAppLocale);
 
@@ -43,22 +45,20 @@ describe("시작 표시를 주소에서 지우기", () => {
   });
 });
 
-describe("생년월일 입력 화면의 궁합 보러 가기 링크", () => {
-  it("시작 표시 없이 들어오면 같은 입력 화면에 궁합 시작 표시를 붙인 주소로 간다", () => {
-    expect(birthMatchLinkHref("/ko/birth", "ko", null)).toBe("/ko/birth?start=match");
-    expect(birthMatchLinkHref("/en/birth", "en", null)).toBe("/en/birth?start=match");
+describe("다른 화면에서 사주 궁합으로 가는 주소", () => {
+  it("두 생일 궁합이 있는 언어는 그 쪽으로 가고 없는 언어는 생년월일 입력 화면에 궁합 시작 표시를 붙인다", () => {
+    expect(APP_LOCALES.map((locale) => birthMatchHref(locale))).toEqual([
+      "/match",
+      "/en/match",
+      "/ja/match",
+      "/zh-hant/birth?start=match",
+      "/th/birth?start=match",
+      "/vi/birth?start=match",
+    ]);
   });
 
-  it("그룹으로 시작한 사람도 궁합 시작 주소로 옮겨 간다", () => {
-    expect(birthMatchLinkHref("/ko/birth", "ko", "group")).toBe("/ko/birth?start=match");
-  });
-
-  it("이미 궁합으로 시작했으면 같은 화면으로 돌아오기만 해서 링크를 그리지 않는다", () => {
-    expect(birthMatchLinkHref("/ko/birth", "ko", "match")).toBeNull();
-  });
-
-  it("시작 표시를 받지 않는 로캘이면 링크를 그리지 않는다", () => {
-    expect(birthMatchLinkHref("/ja/birth", null, null)).toBeNull();
+  it("앞머리 없는 주소는 같은 곳을 가리킨다", () => {
+    for (const locale of APP_LOCALES) expect(publicPath(locale, birthMatchPath(locale)), locale).toBe(birthMatchHref(locale));
   });
 });
 

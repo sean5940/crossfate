@@ -6,6 +6,7 @@ import {
   ANALYTICS_CONSENT_EVENT,
   consentCookieString,
   gaCookieNames,
+  LEGACY_ANALYTICS_CONSENT_COOKIE,
   readAnalyticsConsent,
   type AnalyticsConsent,
 } from "./consent";
@@ -32,15 +33,17 @@ export function getConsent(): AnalyticsConsent {
 
 export function setConsent(value: "granted" | "denied"): { persisted: boolean } {
   const previous = getConsent();
-  if (value === "denied" && previous === "granted") {
-    withdrawAnalytics(currentMeasurementId());
+  if (value === "denied") {
+    if (previous === "granted") withdrawAnalytics(currentMeasurementId());
+    // 동의 쿠키가 사라지거나 이름이 바뀐 뒤에도 GA 쿠키와 저장소 값은 남는다. 그래서 앞 선택을 보지 않고 거부면 늘 지운다.
+    clearGaCookies();
+    clearAnalyticsStorage();
   }
-  // 동의 쿠키는 180일 뒤 사라지지만 저장소 값은 남는다. 그래서 앞 선택을 보지 않고 거부면 늘 지운다.
-  if (value === "denied") clearAnalyticsStorage();
   let persisted = false;
   try {
     document.cookie = consentCookieString(value, window.location.protocol === "https:");
     persisted = readAnalyticsConsent(document.cookie) === value;
+    if (persisted) document.cookie = `${LEGACY_ANALYTICS_CONSENT_COOKIE}=; Max-Age=0; Path=/`;
   } catch {
     persisted = false;
   }

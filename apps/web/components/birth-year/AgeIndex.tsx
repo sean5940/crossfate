@@ -15,6 +15,7 @@ import { publicPath } from "@/i18n/public-path";
 import { AGE_PATH, ageYearPath, hasAgeYear, SAMJAE_PATH, yearInfoPath } from "@/lib/birth-year/years";
 import { ZODIAC_MATCH_PATH } from "@/lib/zodiac-match/paths";
 import { LUNAR_PATH } from "@/lib/lunar/paths";
+import { birthMatchPath } from "@/lib/pair-match/href";
 import { ZODIAC_PATH } from "@/lib/zodiac/paths";
 import { birthYearPack } from "@/server/birth-year/packs";
 import { ageIndexView, signFacts, turnTable, type AgeIndexView } from "@/server/birth-year/view";
@@ -181,7 +182,7 @@ export function AgeIndex({ locale, now }: { locale: BirthYearLocale; now: Date }
           { key: "year", href: yearInfoPath(view.links.yearInfo.year), label: view.links.yearInfo.label },
           { key: "zodiac_match", href: ZODIAC_MATCH_PATH, label: ZODIAC_MATCH_ENTRY[locale].name },
           { key: "birth", href: "/birth", label: copy.nav.birth },
-          { key: "match", href: "/birth?start=match", label: copy.nav.match },
+          { key: "match", href: birthMatchPath(locale), label: copy.nav.match },
         ]}
       />
     </BirthYearFrame>

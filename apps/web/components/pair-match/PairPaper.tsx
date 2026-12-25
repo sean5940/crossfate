@@ -53,10 +53,11 @@ function DayColumn({ copy, name, person }: { copy: PairToolCopy; name: string; p
     <span className="flex min-w-0 flex-col px-1 text-center">
       <span className={`${KR_CAPTION} font-bold`}>{name}</span>
       <span className="mx-auto mt-1 block w-full max-w-[60px] min-[840px]:max-w-[72px]">
-        <WoodType letter={{ stem }} sound={copy.stems[stem]} element={copy.elements[STEM_ELEMENT[stem]]} />
-        <WoodType letter={{ branch }} sound={copy.branches[branch]} element={copy.elements[BRANCH_ELEMENT[branch]]} />
+        <WoodType letter={{ stem }} sound={copy.sounds.stems[stem]} element={copy.elements[STEM_ELEMENT[stem]]} stacked={copy.romanized} />
+        <WoodType letter={{ branch }} sound={copy.sounds.branches[branch]} element={copy.elements[BRANCH_ELEMENT[branch]]} stacked={copy.romanized} />
       </span>
-      <span className={`${KR_LABEL} mt-1 font-bold!`}>{dayName(copy, person)}</span>
+      {/* 로마자는 활자 아래에 소리가 이미 한 줄씩 있고 이름을 다시 적으면 두 줄로 꺾인다. */}
+      {copy.romanized ? null : <span className={`${KR_LABEL} mt-1 font-bold!`}>{dayName(copy, person)}</span>}
     </span>
   );
 }

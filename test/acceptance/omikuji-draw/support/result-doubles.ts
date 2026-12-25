@@ -14,7 +14,7 @@
 
 import { vi } from "vitest";
 
-import { installCanvasDouble, removeProperty, replaceProperty, trackRestore, type CanvasDouble } from "./browser-doubles";
+import { installCanvasDouble, keepRevokeCallable, removeProperty, replaceProperty, trackRestore, type CanvasDouble } from "./browser-doubles";
 
 export type PlatformKind = "android" | "ios" | "desktop";
 
@@ -78,6 +78,7 @@ export function installDownloadDouble(): DownloadDouble {
   ];
   const restore = trackRestore(() => {
     for (const fn of undo.slice().reverse()) fn();
+    keepRevokeCallable();
   });
   return { objectUrlBlobs, revoked, clicks, restore };
 }

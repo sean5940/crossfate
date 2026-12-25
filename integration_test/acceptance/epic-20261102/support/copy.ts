@@ -67,7 +67,7 @@ export const CHECKOUT_PAY_BUTTON = "결제하기";
 
 export const CONSENT_COPY = {
   ko: {
-    text: "어떤 기능이 많이 쓰이는지 세려고 Google Analytics 쿠키를 써요. 허용할 때만 켜져요.",
+    text: "어떤 기능이 많이 쓰이는지 세려고 Google Analytics 쿠키를 써요. 허용하면 결과 유형과 결과 문장에 고른 답도 함께 보내요. 허용할 때만 켜져요.",
     privacyLink: "개인정보처리방침에서 자세히 보기",
     accept: "분석 쿠키 허용",
     reject: "허용 안 함",
@@ -75,7 +75,7 @@ export const CONSENT_COPY = {
     regionLabel: "분석 쿠키 동의",
   },
   en: {
-    text: "We use Google Analytics cookies to count which features get used. They only turn on if you allow them.",
+    text: "We use Google Analytics cookies to count which features get used. If you allow them, we also send your result type and the answers you choose on result sentences. They only turn on if you allow them.",
     privacyLink: "Details in our privacy policy",
     accept: "Allow analytics",
     reject: "Don't allow",

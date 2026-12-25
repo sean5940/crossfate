@@ -100,8 +100,8 @@ describe("인사말 쪽", () => {
     for (const href of links) expect(href).toMatch(/^\/newyear\/card#any-(?:parent|friend|child)-[a-z]+\d+$/);
     expect(links).toContain("/newyear/card#any-parent-boss4");
     expect(document.querySelector('#care a[href*="/newyear/card"]')).toBeNull();
-    // 카드가 여는 글과 이 쪽이 내는 링크가 같다. 1월의 첫 글(all2)만 12월 화면에 없다.
-    const known = cardGreetings("ko").filter(({ id }) => id !== "all2");
+    // 카드가 여는 글과 이 쪽이 내는 링크가 같다. 1월과 설의 첫 글(all2, all3)만 12월 화면에 없다.
+    const known = cardGreetings("ko").filter(({ id }) => id !== "all2" && id !== "all3");
     expect([...links].sort()).toEqual(known.map(({ id, to }) => `/newyear/card${lineHash(to, id)}`).sort());
   });
 
@@ -152,9 +152,95 @@ describe("때", () => {
     expect(publicPageListName(page, "ko")).toBe(ko.heading);
   });
 
-  it("설날이 지나면 다음 설날을 말한다", () => {
-    expect(greetingTime(new Date("2027-02-07T23:59:59+09:00")).seollal.year).toBe(2027);
-    expect(greetingTime(new Date("2027-02-08T00:00:00+09:00")).seollal.year).toBe(2028);
+  it("때는 한국 0시에 바뀌고 설 무렵은 설 이레 전부터 설 다음 날까지다", () => {
+    const starts = [
+      ["2027-01-01", "newyear", "2027-02-07", true],
+      ["2027-01-31", "seollal", "2027-02-07", true],
+      ["2027-02-09", "off", "2028-01-27", false],
+      // 카드에는 2027년이 적혀 있어 2028년을 맞는 때부터는 잇지 않는다.
+      ["2027-12-01", "yearend", "2028-01-27", false],
+      ["2028-01-01", "newyear", "2028-01-27", false],
+      ["2028-01-20", "seollal", "2028-01-27", false],
+      ["2028-01-29", "off", "2029-02-13", false],
+      ["2028-12-01", "yearend", "2029-02-13", false],
+    ] as const;
+    let before = greetingTime(LAST_OF_2026).season;
+    for (const [date, season, seollal, card] of starts) {
+      const midnight = Date.parse(`${date}T00:00:00+09:00`);
+      expect(greetingTime(new Date(midnight - 1000)).season, `${date} 직전`).toBe(before);
+      const time = greetingTime(new Date(midnight));
+      const { year, month, day } = time.seollal;
+      const shown = new Date(Date.UTC(year, month - 1, day)).toISOString().slice(0, 10);
+      expect([time.season, shown, time.card], date).toEqual([season, seollal, card]);
+      before = season;
+    }
+    // 설 다음 날까지는 막 지난 설날을 적는다.
+    expect(greetingTime(new Date("2027-02-08T23:59:59+09:00"))).toMatchObject({ season: "seollal", seollal: { year: 2027 } });
+  });
+
+  it("설 무렵에는 설 인사가 첫 글과 첫 구획에 오고 같은 말을 하는 문답이 빠진다", async () => {
+    vi.setSystemTime(new Date("2027-02-08T23:59:59+09:00"));
+    const document = await open();
+    expect(document.querySelector('[data-ux-key="ux.newyear_greetings.01.hero"] p')?.id).toBe("all3");
+    const sections = [...document.querySelectorAll("main section[id]")].map(({ id }) => id);
+    expect(sections.slice(0, 2)).toEqual(["seollal", "boss"]);
+    expect(sections.filter((id) => id === "seollal")).toHaveLength(1);
+    expect(document.getElementById("seollal-title")?.textContent).toBe(ko.seollal.now.title);
+    expect(document.getElementById("seollal")?.textContent).toContain("올해 설날은 2월 7일 일요일이에요.");
+    expect(document.querySelector('[data-ux-key="ux.newyear_greetings.01.faq"]')?.textContent).not.toContain("설날에 또 보내도");
+    for (const { id, when, text } of [...groupLines, ...ko.seollal.lines]) expect(textIn(document, id), id).toBe(when === "dec" ? null : text);
+    expect(document.querySelector('main a[href="/newyear/card#any-parent-all3"]')).not.toBeNull();
+    expect(document.querySelector("title")?.textContent).toContain("2027년 새해 인사말");
+    expect(document.querySelector("main")?.textContent).not.toMatch(/\{[a-zA-Z]+\}/);
+  });
+
+  it("설 무렵의 설명은 다른 때의 화면에 없다", async () => {
+    const lead = "1월 1일에 「새해 복 많이 받으세요」라고 보낸 분께도";
+    for (const [now, shown] of [[LAST_OF_2026, false], [FIRST_OF_2027, false], [new Date("2027-01-31T00:00:00+09:00"), true], [new Date("2027-02-09T00:00:00+09:00"), false]] as const) {
+      vi.setSystemTime(now);
+      expect((await open()).body.textContent?.includes(lead), now.toISOString()).toBe(shown);
+    }
+  });
+
+  it("설 연휴 뒤에는 모든 글을 두고 제목의 해와 연하장 링크를 뺀다", async () => {
+    vi.setSystemTime(new Date("2027-02-09T00:00:00+09:00"));
+    const document = await open();
+    expect(document.querySelector("title")?.textContent).toContain(ko.seo.offTitle);
+    expect(document.querySelector("title")?.textContent).not.toMatch(/\d{4}/);
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute("content") ?? "").not.toContain("noindex");
+    expect(document.querySelector('[data-ux-key="ux.newyear_greetings.01.hero"]')?.textContent).toContain(ko.ui.eldersOff);
+    expect(document.querySelector('main a[href*="/newyear/card"]')).toBeNull();
+    for (const { id, when, text } of [ko.hero[0]!, ...groupLines, ...ko.seollal.lines]) {
+      expect(textIn(document, id), id).toBe(text);
+      if (id !== "all1") expect(document.getElementById(id)?.closest("li")?.textContent?.includes(ko.ui.fromJan), id).toBe(when === "jan");
+    }
+    expect(document.body.textContent).toContain("2028년 설날은 1월 27일 목요일이에요.");
+  });
+
+  it("11월 30일까지는 연말 글이라고 알리고 12월 1일 0시에 원래 화면으로 돌아간다", async () => {
+    vi.setSystemTime(new Date("2027-11-30T23:59:59+09:00"));
+    const november = await open();
+    vi.setSystemTime(new Date("2027-12-01T00:00:00+09:00"));
+    const december = await open();
+    const hero = (document: Document) => document.querySelector('[data-ux-key="ux.newyear_greetings.01.hero"]')?.textContent ?? "";
+    expect([hero(november).includes(ko.ui.eldersOff), hero(december).includes(ko.ui.eldersOff)]).toEqual([true, false]);
+    expect(hero(december)).toContain(ko.ui.elders);
+    expect(november.querySelector("title")?.textContent).not.toMatch(/\d{4}/);
+    expect(december.querySelector("title")?.textContent).toContain("2028년 새해 인사말");
+  });
+
+  it("이 쪽으로 잇는 줄은 설 다음 날까지만 있고 12월에 돌아온다", async () => {
+    const linked = async (path: string, now: string) => {
+      vi.setSystemTime(new Date(now));
+      return (await open(path)).querySelector(`main a[href$="${PATH}"]`) !== null;
+    };
+    for (const path of ["/newyear", "/newyear/ddi", "/newyear/card", "/en/newyear", "/en/newyear/card"]) {
+      expect(await linked(path, "2027-02-08T23:59:59+09:00"), path).toBe(true);
+      expect(await linked(path, "2027-02-09T00:00:00+09:00"), path).toBe(false);
+      expect(await linked(path, "2027-11-30T23:59:59+09:00"), path).toBe(false);
+      // 연하장은 카드의 해를 다음 해로 바꾼 뒤에 다시 잇는다.
+      expect(await linked(path, "2027-12-01T00:00:00+09:00"), path).toBe(!path.endsWith("/card"));
+    }
   });
 
   it("12월에는 1월 글을 맨 뒤에 표와 함께 두고 1월에는 12월 글이 하나도 없다", async () => {
@@ -193,7 +279,7 @@ describe("글", () => {
     for (const { id } of all) expect(id).toMatch(/^[a-z]+\d+$/);
     expect(new Set(all.map(({ id }) => id)).size).toBe(all.length);
     expect(new Set(all.map(({ text }) => text)).size).toBe(all.length);
-    expect(all).toHaveLength(89);
+    expect(all).toHaveLength(96);
     for (const { id, lines } of ko.groups) expect(lines.length, id).toBeGreaterThanOrEqual(5);
   });
 
@@ -215,7 +301,7 @@ describe("글", () => {
   it("인사말 밖의 화면 글은 해요체이고 연결어미 뒤에 쉼표를 찍지 않는다", () => {
     const { ui, words, faq, more, seo } = ko;
     // 「」 안은 보기로 든 인사말이라 뺀다.
-    for (const text of strings([ui, words, faq, more, seo.description, ko.care.lead, ko.swaps.items.map(({ why }) => why)])) {
+    for (const text of strings([ui, words, faq, more, seo.description, ko.care.lead, ko.seollal.now, ko.swaps.items.map(({ why }) => why)])) {
       const own = text.replace(/「[^」]*」/g, "");
       expect(findFormalEndings(own), text).toEqual([]);
       expect(own).not.toMatch(/(?:하고|이고|하며|이며|으면|지만|어서|아서|니까), /);
