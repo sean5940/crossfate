@@ -92,7 +92,7 @@ describe.each(FOREIGN)("%s 이번 주·올해·그룹 운세 글", (locale) => {
   it("빈 글과 다른 언어 글자와 그림 문자가 없다", () => {
     // 해만 적는 줄처럼 채울 자리뿐인 글은 자리를 뺀 나머지가 비어도 된다.
     const allowed = new RegExp(`^[${SCRIPTS[locale]}\\p{N}\\p{P}\\p{Sm}\\p{Zs}]*$`, "u");
-    const bad = texts.filter(({ path, text }) => path !== "lines.join" && (text.trim() === "" || !allowed.test(text.replace(/\{\w+\}/g, ""))));
+    const bad = texts.filter(({ path, text }) => path !== "lines.join" /* 문장이 아니라 사이에 넣는 글자다 */ &&(text.trim() === "" || !allowed.test(text.replace(/\{\w+\}/g, ""))));
     expect(bad).toEqual([]);
   });
 
