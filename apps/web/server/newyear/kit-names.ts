@@ -25,7 +25,7 @@ export type KitAsset =
   | "book-tojeong";
 
 /** 192 는 쓰는 자리도 사본도 없다. */
-export type KitSize = 384 | 160 | 192;
+export type KitSize = 720 | 384 | 160 | 192;
 
 /** 입력·결과 머리 판의 그림이다. */
 export const KIT_HEAD_ASSET = "zodiac-sheep" as const;
