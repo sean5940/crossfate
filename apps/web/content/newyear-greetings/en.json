@@ -1,0 +1,336 @@
+{
+  "heading": "Happy New Year in Korean",
+  "seo": {
+    "title": "Happy New Year in Korean: What to Say and What to Say Back",
+    "description": "새해 복 많이 받으세요 (saehae bok mani badeuseyo): how it really sounds, which version to use with friends or elders, and how to reply."
+  },
+  "entry": "Say Happy New Year in Korean",
+  "cardEntry": "Find another line in Korean",
+  "ui": {
+    "heroCopy": "Copy the Korean",
+    "heroCard": "Put it on a card",
+    "copy": "Copy",
+    "card": "Put it on a card",
+    "copied": "Copied",
+    "copyFailed": "Couldn't copy it. Press and hold the Korean to copy.",
+    "who": "Who are you saying it to?",
+    "again": "Choose someone else",
+    "sound": "Sounds like: {sound}",
+    "got": "What you got",
+    "back": "Say back"
+  },
+  "hero": {
+    "id": "main1",
+    "when": "any",
+    "card": "parent",
+    "text": "새해 복 많이 받으세요",
+    "roman": "saehae bok mani badeuseyo",
+    "sound": "seh-heh bong mah-nee bah-deu-seh-yo",
+    "meaning": "Please receive lots of good fortune in the new year.",
+    "who": "Fine for almost anyone, in late December, on January 1 and again at Korean New Year."
+  },
+  "tiles": [
+    { "id": "polite", "label": "Someone older or a coworker" },
+    { "id": "casual", "label": "A close friend" },
+    { "id": "artist", "label": "A singer you like" },
+    { "id": "reply", "label": "They said it to you" }
+  ],
+  "blocks": [
+    {
+      "id": "polite",
+      "title": "Someone older or a coworker",
+      "lines": [
+        {
+          "id": "polite1",
+          "when": "any",
+          "card": "parent",
+          "text": "새해 복 많이 받으세요",
+          "roman": "saehae bok mani badeuseyo",
+          "sound": "seh-heh bong mah-nee bah-deu-seh-yo",
+          "meaning": "Please receive lots of good fortune in the new year",
+          "who": "Polite. Coworkers, teachers, neighbors, older relatives"
+        },
+        {
+          "id": "formal1",
+          "when": "any",
+          "card": "parent",
+          "text": "새해 복 많이 받으십시오",
+          "roman": "saehae bok mani badeusipsio",
+          "sound": "seh-heh bong mah-nee bah-deu-ship-shee-oh",
+          "meaning": "The same wish, more formal",
+          "who": "Business mail, speeches, notices"
+        },
+        {
+          "id": "formal2",
+          "when": "any",
+          "card": "parent",
+          "text": "새해 복 많이 받으시길 바랍니다",
+          "roman": "saehae bok mani badeusigil baramnida",
+          "sound": "seh-heh bong mah-nee bah-deu-shee-geel bah-rahm-nee-dah",
+          "meaning": "I hope you receive lots of good fortune in the new year",
+          "who": "Formal. Email, cards and announcements"
+        },
+        {
+          "id": "wish1",
+          "when": "any",
+          "card": "parent",
+          "text": "건강하고 행복한 한 해 보내세요",
+          "roman": "geonganghago haengbokan han hae bonaeseyo",
+          "sound": "gun-gahng-hah-go heng-bo-kahn hahn heh bo-neh-seh-yo",
+          "meaning": "Have a healthy and happy year",
+          "who": "Polite. A second line after the greeting"
+        }
+      ],
+      "note": "The sound guides are close, not exact. We don't have audio on this page."
+    },
+    {
+      "id": "casual",
+      "title": "A close friend",
+      "lines": [
+        {
+          "id": "casual1",
+          "when": "any",
+          "card": "friend",
+          "text": "새해 복 많이 받아",
+          "roman": "saehae bok mani bada",
+          "sound": "seh-heh bong mah-nee bah-dah",
+          "meaning": "The same wish, casual",
+          "who": "Close friends, younger siblings, a partner. Not for elders, teachers or your boss."
+        },
+        {
+          "id": "casual2",
+          "when": "any",
+          "card": "friend",
+          "text": "해피 뉴 이어",
+          "roman": "haepi nyu ieo",
+          "sound": "heh-pee nyoo ee-uh",
+          "meaning": "“Happy New Year” written in Korean letters",
+          "who": "Friends, captions, the countdown"
+        }
+      ]
+    },
+    {
+      "id": "reply",
+      "title": "They said it to you",
+      "lines": [
+        {
+          "id": "reply1",
+          "when": "any",
+          "card": null,
+          "got": { "text": "새해 복 많이 받으세요", "meaning": "Happy New Year (polite)" },
+          "text": "네, 새해 복 많이 받으세요",
+          "roman": "ne, saehae bok mani badeuseyo",
+          "meaning": "Yes, Happy New Year to you"
+        },
+        {
+          "id": "reply2",
+          "when": "any",
+          "card": null,
+          "got": { "text": "새해 복 많이 받아", "meaning": "Happy New Year (casual)" },
+          "text": "너도 새해 복 많이 받아",
+          "roman": "neodo saehae bok mani bada",
+          "meaning": "You too"
+        },
+        {
+          "id": "reply3",
+          "when": "any",
+          "card": null,
+          "got": { "text": "올해도 잘 부탁드려요", "meaning": "I look forward to this year with you" },
+          "text": "저도 잘 부탁드려요",
+          "roman": "jeodo jal butakdeuryeoyo",
+          "meaning": "Same here"
+        },
+        {
+          "id": "reply4",
+          "when": "any",
+          "card": null,
+          "got": { "text": "새복많", "meaning": "The greeting cut down to its first letters" },
+          "text": "새복많!",
+          "roman": "saebongman",
+          "sound": "seh-bong-mahn",
+          "meaning": "The same short form back"
+        }
+      ],
+      "note": "Friends shorten the greeting to 새복많 in chats. Keep it for people you'd text in slang."
+    },
+    {
+      "id": "turn",
+      "title": "Before midnight, after midnight",
+      "paragraphs": ["The main greeting stays the same. These lines don't."],
+      "lines": [
+        {
+          "id": "dec1",
+          "when": "dec",
+          "card": "parent",
+          "text": "올 한 해 도와주셔서 고마워요",
+          "roman": "ol han hae dowajusyeoseo gomawoyo",
+          "meaning": "Thank you for all your help this year",
+          "who": "Before midnight"
+        },
+        {
+          "id": "dec2",
+          "when": "dec",
+          "card": "parent",
+          "text": "연말 잘 보내세요",
+          "roman": "yeonmal jal bonaeseyo",
+          "meaning": "Enjoy the rest of the year",
+          "who": "Before midnight"
+        },
+        {
+          "id": "dec3",
+          "when": "dec",
+          "card": "parent",
+          "text": "내년에도 잘 부탁드려요",
+          "roman": "naenyeonedo jal butakdeuryeoyo",
+          "meaning": "I look forward to next year with you",
+          "who": "Before midnight"
+        },
+        {
+          "id": "jan1",
+          "when": "jan",
+          "card": "parent",
+          "text": "올해도 잘 부탁드려요",
+          "roman": "olhaedo jal butakdeuryeoyo",
+          "meaning": "I look forward to this year with you",
+          "who": "After midnight"
+        }
+      ],
+      "note": "잘 부탁드려요 has no neat English match. You say it to people you work, study or live alongside. It's close to “I'll be counting on you.”",
+      "january": {
+        "title": "Once the new year is here",
+        "paragraphs": ["Say this right after the main greeting."],
+        "note": "잘 부탁드려요 has no neat English match. You say it to people you work, study or live alongside. It's close to “I'll be counting on you.”"
+      }
+    },
+    {
+      "id": "bok",
+      "title": "Why “bok” sounds like “bong”",
+      "paragraphs": [
+        "You'll see it spelled “bok mani”. Say it in one breath and the k turns into “ng”, because an m comes right after it. The h in 많이 is silent too. So it comes out as “bong mah-nee”.",
+        "For “eu”, say “oo” but pull your lips back instead of rounding them."
+      ]
+    },
+    {
+      "id": "artist",
+      "title": "Writing to a singer or actor you like",
+      "paragraphs": ["Stay with the polite “-yo” ending, even if you're the same age. Don't switch to casual halfway through."],
+      "lines": [
+        {
+          "id": "artist1",
+          "when": "any",
+          "card": "parent",
+          "text": "늘 잘 듣고 있어요. 새해 복 많이 받으세요.",
+          "roman": "neul jal deutgo isseoyo. saehae bok mani badeuseyo.",
+          "meaning": "I listen to your music all the time. Happy New Year.",
+          "who": "Any time"
+        },
+        {
+          "id": "artist2",
+          "when": "dec",
+          "card": "parent",
+          "text": "올 한 해 노래 덕분에 즐거웠어요. 연말 잘 보내세요.",
+          "roman": "ol han hae norae deokbune jeulgeowosseoyo. yeonmal jal bonaeseyo.",
+          "meaning": "Your songs made this year fun. Enjoy the rest of the year.",
+          "who": "Before midnight"
+        },
+        {
+          "id": "artist3",
+          "when": "jan",
+          "card": "parent",
+          "text": "새해 복 많이 받으세요. 올해도 응원할게요.",
+          "roman": "saehae bok mani badeuseyo. olhaedo eungwonhalgeyo.",
+          "meaning": "Happy New Year. I'll be cheering for you this year too.",
+          "who": "After midnight"
+        }
+      ]
+    },
+    {
+      "id": "seollal",
+      "title": "Korea says it twice",
+      "paragraphs": [
+        "Once around January 1, and again at Seollal, Korean New Year, when families get together. In {year}, Seollal is {date}.",
+        "{elsewhere}"
+      ],
+      "lines": [
+        {
+          "id": "seollal1",
+          "when": "seollal",
+          "card": "parent",
+          "text": "즐거운 설날 보내세요",
+          "roman": "jeulgeoun seollal bonaeseyo",
+          "meaning": "Have a happy Seollal",
+          "who": "Just before the holiday"
+        },
+        {
+          "id": "seollal2",
+          "when": "seollal",
+          "card": "parent",
+          "text": "설 잘 쇠세요",
+          "roman": "seol jal soeseyo",
+          "meaning": "Have a good Seollal",
+          "who": "Just before the holiday"
+        }
+      ],
+      "note": "Keep these two for Seollal. On its own, 설 usually means the lunar holiday."
+    },
+    {
+      "id": "bow",
+      "title": "The New Year bow",
+      "paragraphs": [
+        "On Seollal morning, younger people bow to their elders. It's called 세배 (sebae). The National Institute of Korean Language says the bow itself is the greeting, so you bow quietly and wait for the elder to speak. Plenty of families say 새해 복 많이 받으세요 while bowing anyway. Follow the family you're with."
+      ]
+    }
+  ],
+  "elsewhere": {
+    "both": "China and Vietnam celebrate a day earlier, on {otherDate}. The new moon arrives just before midnight in Beijing and just after midnight in Seoul.",
+    "china": "China celebrates a day earlier, on {otherDate}. The new moon arrives just before midnight in Beijing and just after midnight in Seoul.",
+    "vietnam": "Vietnam celebrates a day earlier, on {otherDate}."
+  },
+  "faq": {
+    "title": "Questions",
+    "items": [
+      {
+        "q": "Can I say it before January 1?",
+        "a": "Yes. Korea's National Institute of Korean Language says greeting people early, at the end of December, is polite and natural."
+      },
+      {
+        "q": "Is 받으세요 polite enough for someone older?",
+        "a": "Yes. The same institute says both 받으세요 and 받으십시오 work for elders. 받으십시오 is the more formal one."
+      },
+      {
+        "q": "Can I just say “Happy New Year” in English?",
+        "a": "You can. 해피 뉴 이어 is the Korean spelling. With someone older, 새해 복 많이 받으세요 is the safer choice."
+      },
+      {
+        "q": "What does 근하신년 on cards mean?",
+        "a": "It's a formal New Year wish, geunhasinnyeon. You'll see it printed at the top of cards. People don't usually say it out loud."
+      }
+    ]
+  },
+  "cardPiece": {
+    "title": "Put a line on a card",
+    "text": "The card says Happy New Year at the top and your Korean line goes underneath. Pick their zodiac animal and add your name."
+  },
+  "more": { "title": "See also" },
+  "sources": {
+    "title": "Sources (in Korean)",
+    "items": [
+      {
+        "label": "National Institute of Korean Language, Standard Language Etiquette (2011)",
+        "url": "https://www.korean.go.kr/front/reportData/reportDataView.do?mn_id=207&report_seq=771"
+      },
+      {
+        "label": "National Institute of Korean Language, online Q&A, February 21, 2026",
+        "url": "https://korean.go.kr/front/onlineQna/onlineQnaView.do?mn_id=216&qna_seq=327495"
+      },
+      {
+        "label": "Standard Pronunciation, articles 12, 13 and 18",
+        "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002"
+      },
+      {
+        "label": "Romanization of Korean",
+        "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0004"
+      }
+    ]
+  }
+}

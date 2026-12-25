@@ -1,0 +1,89 @@
+/** 친 이름을 한글로 읽는 길과 해외 글에 적은 점수를 본다. */
+import { hangulOfEnglish } from "@crossfate/engines/hangul-name/en";
+import { hangulOfKana, KANA_SYLLABLES } from "@crossfate/engines/hangul-name/ja";
+import { matchNames } from "@crossfate/engines/name-match";
+import { describe, expect, it } from "vitest";
+
+import { nameMatchCopy } from "@/content/name-match";
+
+import { guessName, HANGUL_LOADERS, shownName } from "../to-hangul";
+import { nameTag, personOf, sumLine } from "../words";
+
+const first = (typed: string, locale: "en" | "ja"): string => (locale === "en" ? hangulOfEnglish(typed)!.options[0]! : hangulOfKana(typed)!);
+
+describe("친 이름 읽기", () => {
+  it("한국어 화면은 한글만 받고 옮기는 자료를 받지 않는다", () => {
+    expect(HANGUL_LOADERS.ko).toBeNull();
+    expect(guessName("Emma", null)).toEqual({ ok: false, fault: "letters" });
+    expect(guessName("김하늘", null)).toEqual({ ok: true, options: ["김하늘"], sounded: false });
+  });
+
+  it("영어 화면은 후보를 내고 한글을 바로 쳐도 받는다", async () => {
+    const en = await HANGUL_LOADERS.en!();
+    expect(guessName("Charlotte", en)).toEqual({ ok: true, options: ["샬럿", "샬롯"], sounded: false });
+    expect(guessName("Marlow", en)).toEqual({ ok: true, options: ["말로"], sounded: true });
+    expect(guessName("샬롯", en)).toEqual({ ok: true, options: ["샬롯"], sounded: false });
+    expect(guessName("Christopher Alexander", en)).toEqual({ ok: false, fault: "long" });
+    expect(guessName("김 Emma", en)).toEqual({ ok: false, fault: "letters" });
+    expect(guessName("  ", en)).toEqual({ ok: false, fault: "empty" });
+  });
+
+  it("일본어 화면은 가나를 옮기고 한자는 읽는 소리를 묻는다", async () => {
+    const ja = await HANGUL_LOADERS.ja!();
+    expect(guessName("さくら", ja)).toEqual({ ok: true, options: ["사쿠라"], sounded: false });
+    expect(guessName("\u592a\u90ce", ja)).toEqual({ ok: false, fault: "letters" });
+  });
+
+  it("제목 줄에는 넣은 이름과 한글을 함께 쓴다", () => {
+    expect(nameTag(personOf("엠마", shownName(" Emma ", "엠마")))).toBe("Emma 엠마");
+    expect(nameTag(personOf("엠마", shownName("엠 마", "엠마")))).toBe("엠마");
+  });
+
+  it("첫 두 칸의 셈을 언어마다 적는다", () => {
+    const sum = (locale: "ko" | "en" | "ja", a: string, b: string) => sumLine(nameMatchCopy(locale).picture, personOf(a), personOf(b));
+    expect(sum("ko", "김하늘", "박도윤")).toBe("7과 8을 더하면 15, 끝자리 5를 적어요.");
+    expect(sum("ko", "이몽룡", "성춘향")).toBe("2와 5를 더해 7을 적어요.");
+    expect(sum("en", "엠마", "리엄")).toBe("8 + 6 = 14, keep the 4");
+    expect(sum("en", "이몽룡", "성춘향")).toBe("2 + 5 = 7");
+  });
+
+  it("일본어 화면의 글꼴에 담을 글자가 옮긴 글자를 모두 담는다", () => {
+    const has = new Set(KANA_SYLLABLES);
+    for (const name of ["さくら", "けんいち", "いっぺい", "しょうた", "りゅうのすけ", "ゔぃくとりあ"]) for (const one of hangulOfKana(name)!) expect(has.has(one), one).toBe(true);
+  });
+});
+
+describe("해외 글에 적은 점수", () => {
+  const of = (a: string, b: string, way: "line" | "brush" = "line") => matchNames(a, b, way);
+  const couple = [of("이몽룡", "성춘향"), of("성춘향", "이몽룡"), of("이몽룡", "성춘향", "brush"), of("성춘향", "이몽룡", "brush")].sort((a, b) => a - b);
+
+  it("영어 글이 셈과 같다", () => {
+    const text = JSON.stringify(nameMatchCopy("en"));
+    expect(text).toContain(`get ${of("이몽룡", "성춘향")}%. He gets ${of("이몽룡", "방자")}% with his servant, Bangja.`);
+    expect(text).toContain(`land at ${couple.slice(0, 3).join("%, ")}% or ${couple[3]}%.`);
+    expect(text).toContain(`gets ${of("이몽룡", "방자")}% with Bangja and ${of("이몽룡", "성춘향")}% with Chunhyang. Counted by brush, he gets ${of("이몽룡", "성춘향", "brush")}% with Chunhyang and ${of("이몽룡", "방자", "brush")}% with Bangja.`);
+    expect(hangulOfEnglish("Sarah")?.options).toEqual(["세라", "사라"]);
+    expect(text).toContain(`With Noah (${first("Noah", "en")}), 세라 gets ${of("세라", "노아")}% and 사라 gets ${of("사라", "노아")}%.`);
+    expect(text).toContain(`Emma and Emma get ${of(first("Emma", "en"), first("Emma", "en"))}%.`);
+  });
+
+  it("일본어 글이 셈과 같다", () => {
+    const text = JSON.stringify(nameMatchCopy("ja"));
+    expect(text).toContain(`は${of("이몽룡", "성춘향")}％です。`);
+    expect(text).toContain(`は${of("이몽룡", "방자")}％になります。`);
+    expect(text).toContain(`${couple.join("％、")}％になります。`);
+    expect(text).toContain(`と${of("이몽룡", "성춘향", "brush")}％、`);
+    expect(text).toContain(`と${of("이몽룡", "방자", "brush")}％です。`);
+    expect(text).toContain(`さくらとさくらは${of(first("さくら", "ja"), first("さくら", "ja"))}％です。`);
+  });
+
+  it.each(["en", "ja"] as const)("%s 글의 빈자리 이름이 한국어 글과 같고 없는 셈을 적지 않는다", (locale) => {
+    const slots = (value: unknown): string[] => [...JSON.stringify(value).matchAll(/\{(\w+)\}/g)].map(([, name]) => name!).sort();
+    const [here, ko] = [nameMatchCopy(locale), nameMatchCopy("ko")];
+    for (const part of ["board", "result", "guide"] as const) expect(slots(here[part])).toEqual(slots(ko[part]));
+    expect(here.guide.how.steps).toHaveLength(6);
+    expect(here.guide.why.items).toHaveLength(4);
+    expect(here.desk.abroad).toBeDefined();
+    expect(JSON.stringify(here)).not.toMatch(/most accurate|only in Korea|invented in Korea|destiny|soulmate|韓国にしか|最も正確|運命/i);
+  });
+});

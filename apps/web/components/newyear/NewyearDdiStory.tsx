@@ -11,11 +11,12 @@ import {
   KR_DISPLAY,
   KR_HEADLINE,
   KR_LABEL,
-  KR_READING,
+  KR_LETTER,
   KR_SECONDARY_BUTTON,
   KrIcon,
   KrPiece,
   KrWeave,
+  LETTER_LINES,
 } from "@/components/newyear/kr-ui";
 import { fillCopy, newyearDdiCopy, newyearMonthLabel } from "@/components/newyear/newyear-copy";
 import { MatchEntry } from "@/components/zodiac-match/MatchEntry";
@@ -146,11 +147,6 @@ export function DdiMonthLeaves({ locale, months }: { locale: NewyearLocale; mont
   );
 }
 
-/** 줄 친 편지지다. 줄 간격은 읽기 글자의 줄 높이 32 와 같다. */
-const LETTER_LINES = {
-  backgroundImage: "repeating-linear-gradient(180deg,transparent 0 31px,var(--kr-letter-line) 31px 32px)",
-} as const;
-
 /** 그 띠에게 보내는 새해 인사 셋이다. */
 export function DdiGreetings({
   locale,
@@ -178,7 +174,7 @@ export function DdiGreetings({
           <li key={kind} data-ux-key={uxKey(`greeting_${kind}`)} className={`${SEAM} flex flex-col bg-(--kr-piece-1) p-5`}>
             <h3 className={KR_BRAND}>{story.greetTo[kind]}</h3>
             <p
-              className={`${KR_READING} mt-2 grow [--kr-letter-line:var(--kr-seam)] dark:[--kr-letter-line:var(--kr-ink-muted)]`}
+              className={`${KR_LETTER} mt-2 grow`}
               style={LETTER_LINES}
             >
               {greetings[kind]}

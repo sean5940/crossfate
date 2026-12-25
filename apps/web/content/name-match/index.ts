@@ -1,6 +1,8 @@
 /** 이름 궁합의 언어별 글이다. 모든 언어의 글이 딸려 오므로 서버에서만 부르고 브라우저에는 고른 언어의 글만 넘긴다. */
 import type { NameMatchLocale } from "@/i18n/name-match-locales";
 
+import en from "./en.json";
+import ja from "./ja.json";
 import ko from "./ko.json";
 
 interface Faq {
@@ -12,8 +14,20 @@ interface Faq {
 
 type Guide = (typeof ko)["guide"];
 
+/** 다른 글자로 친 이름을 한글로 옮기는 화면에만 있는 글이다. */
+interface AbroadCopy {
+  /** 한글 후보 묶음의 이름이다. */
+  pick: string;
+  /** 목록에 없어 소리대로 지은 후보라는 표시다. */
+  sounded: string;
+  load: string;
+  /** 첫 두 칸을 더하는 셈을 판 아래에 늘 보인다. */
+  sumBelow: boolean;
+}
+
 /** 한국어 글이 기준이다. 다른 언어에 빠진 글은 타입 오류로 드러난다. */
-export interface NameMatchCopy extends Omit<typeof ko, "guide"> {
+export interface NameMatchCopy extends Omit<typeof ko, "guide" | "desk"> {
+  desk: (typeof ko)["desk"] & { abroad?: AbroadCopy };
   guide: Omit<Guide, "why" | "faq"> & {
     why: Omit<Guide["why"], "items"> & { items: readonly { name: string; text: string; link?: string }[] };
     faq: { title: string; items: readonly Faq[] };
@@ -23,7 +37,7 @@ export interface NameMatchCopy extends Omit<typeof ko, "guide"> {
 /** 화면이 브라우저에 넘기는 글이다. 설명 글은 서버만 그린다. */
 export type NameMatchDeskCopy = Omit<NameMatchCopy, "seo" | "guide" | "home" | "here">;
 
-const COPY: Readonly<Record<NameMatchLocale, NameMatchCopy>> = { ko };
+const COPY: Readonly<Record<NameMatchLocale, NameMatchCopy>> = { ko, en, ja };
 
 export const nameMatchCopy = (locale: NameMatchLocale): NameMatchCopy => COPY[locale];
 

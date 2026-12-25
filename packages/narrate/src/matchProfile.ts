@@ -8,11 +8,11 @@
  * 문장 틀은 언어별 locales/<언어>/match.json 에 있다.
  */
 
-import type { MatchReading, MatchVerdict } from "@crossfate/match";
+import { matchTier, toScore, type MatchReading, type MatchVerdict } from "@crossfate/match";
 
 import { fmt } from "./format";
 import type { Locale } from "./locale";
-import { matchTier, narrateMatch, type MatchNarrative } from "./matchCopy";
+import { narrateMatch, type MatchNarrative } from "./matchCopy";
 import { pack } from "./packs";
 import type { Profile } from "./profile";
 
@@ -58,16 +58,6 @@ export interface MatchProfile {
   advice: string[];
   /** 두 사람 각각을 한 줄로. */
   people: Array<{ name: string; typeName: string; line: string }>;
-}
-
-/**
- * 평균 점수를 100점 만점으로 옮긴다.
- *
- * 원점수는 -2에서 2 사이인데 그대로 환산하면 대부분 50점 근처에 몰려
- * 변별이 안 된다. 실제 분포가 0 위쪽에 쏠려 있어 중심을 올려 잡는다.
- */
-function toScore(average: number): number {
-  return Math.max(12, Math.min(96, Math.round(55 + average * 18)));
 }
 
 function gradeOf(score: number, locale: Locale): string {

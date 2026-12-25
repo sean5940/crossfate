@@ -13,13 +13,16 @@ import { NewyearFrame } from "@/components/newyear/NewyearFrame";
 import { NewyearBar } from "@/components/newyear/NewyearHead";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import cardGreetingsByLocale from "@/content/newyear/card-greetings.json";
+import { greetingsCopy } from "@/content/newyear-greetings";
 import cardCopy from "@/i18n/newyear-card.json";
 import { isNewyearCardLocale, type NewyearCardLocale } from "@/i18n/newyear-card-locales";
+import { isNewyearGreetingsLocale } from "@/i18n/newyear-greetings-locales";
 import { CARD_LIMITS } from "@/lib/newyear/card-scene";
 import { DDI_SLUGS, type DdiSlug } from "@/server/newyear/constants";
 import { ddiStoryCopy, joinSentences, loadDdiStories, type DdiStory } from "@/server/newyear/ddi-story";
+import { cardGreetings } from "@/server/newyear/greetings";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
-import { newyearCardPath, newyearDdiHubPath, newyearDdiPagePath, newyearInputPath } from "@/server/newyear/paths";
+import { newyearCardPath, newyearDdiHubPath, newyearDdiPagePath, newyearGreetingsPath, newyearInputPath } from "@/server/newyear/paths";
 import { newyearTexts } from "@/server/newyear/texts";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { breadcrumbJsonLdBlock, webPageJsonLdBlock } from "@/server/seo/page-json-ld";
@@ -33,7 +36,7 @@ type Params = Promise<{ locale: string }>;
 const KEY = "newyear_card";
 
 /** 카드 머리의 새해 인사와 말이 겹치지 않게 고쳐 쓴 글이다. 없는 띠는 띠 쪽의 인사말을 그대로 쓴다. */
-const cardGreetings: Partial<Record<NewyearCardLocale, Partial<Record<DdiSlug, Partial<DdiStory["greetings"]>>>>> = cardGreetingsByLocale;
+const animalGreetings: Partial<Record<NewyearCardLocale, Partial<Record<DdiSlug, Partial<DdiStory["greetings"]>>>>> = cardGreetingsByLocale;
 
 async function cardLocale(params: Params): Promise<NewyearCardLocale> {
   const locale = await newyearPageLocale(params);
@@ -63,6 +66,13 @@ function jsonLdOf(locale: NewyearCardLocale): readonly string[] {
   ].filter((block) => block !== null);
 }
 
+/** 인사말 쪽으로 가는 링크다. 그 쪽의 글을 카드에 싣지 못하는 언어에서는 null 이다. */
+function moreLines(locale: NewyearCardLocale): { href: string; label: string } | null {
+  if (!isNewyearGreetingsLocale(locale)) return null;
+  const label = greetingsCopy(locale).cardEntry;
+  return label === null ? null : { href: newyearGreetingsPath(locale), label };
+}
+
 export default async function NewyearCardPage({ params }: { params: Params }): Promise<JSX.Element> {
   const locale = await cardLocale(params);
   const stories = await loadDdiStories(locale);
@@ -80,7 +90,7 @@ export default async function NewyearCardPage({ params }: { params: Params }): P
       asset,
       alt: kitAlt(locale, "grid", asset),
       path: newyearDdiPagePath(locale, slug),
-      greetings: { ...stories[slug].greetings, ...cardGreetings[locale]?.[slug] },
+      greetings: { ...stories[slug].greetings, ...animalGreetings[locale]?.[slug] },
     };
   });
   return (
@@ -89,7 +99,16 @@ export default async function NewyearCardPage({ params }: { params: Params }): P
         <JsonLdScript key={json} json={json} />
       ))}
       <NewyearBar locale={locale} backHref={newyearInputPath(locale)} backUxKey="ux.newyear_card.01.back" />
-      <NewyearCard copy={copy} toNames={ddiStoryCopy(locale).story.greetTo} animals={animals} address={`${address.host}${address.pathname}`} limits={CARD_LIMITS[locale]} />
+      <NewyearCard
+        copy={copy}
+        toNames={ddiStoryCopy(locale).story.greetTo}
+        animals={animals}
+        lines={cardGreetings(locale)}
+        hubPath={newyearDdiHubPath(locale)}
+        more={moreLines(locale)}
+        address={`${address.host}${address.pathname}`}
+        limits={CARD_LIMITS[locale]}
+      />
       <KrPiece className="mt-0.5 min-[1100px]:max-w-[936px]">
         <h2 className={KR_HEADLINE}>{copy.about.title}</h2>
         <p className={`${KR_BODY} mt-2`}>{joinSentences(locale, copy.about.sentences)}</p>

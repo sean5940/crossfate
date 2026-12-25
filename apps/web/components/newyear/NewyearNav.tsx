@@ -14,6 +14,7 @@ export function NewyearNav({ locale }: { locale: NewyearLocale }) {
   const { nav, brand } = newyearCopy(locale);
   return (
     <nav
+      data-print-hide=""
       aria-label={nav.label}
       className={
         "sticky bottom-(--consent-banner-h,0px) z-20 border-t border-(--kr-jagae-deep) bg-(--kr-nav-bg) " +
