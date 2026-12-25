@@ -8,7 +8,7 @@ import { NewyearDdiSheet } from "@/components/newyear/NewyearDdiSheet";
 import { NewyearFrame } from "@/components/newyear/NewyearFrame";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { DDI_SLUGS, type DdiSlug } from "@/server/newyear/constants";
-import { DDI_STORY_UPDATED, loadDdiStory, type DdiStory } from "@/server/newyear/ddi-story";
+import { DDI_STORY_UPDATED, joinSentences, loadDdiStory, type DdiStory } from "@/server/newyear/ddi-story";
 import { newyearTexts, type NewyearLocale } from "@/server/newyear/texts";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { breadcrumbJsonLdBlock, webPageJsonLdBlock } from "@/server/seo/page-json-ld";
@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 /** 긴 글이 있으면 첫 화면의 답이 곧 설명이다. */
 function descriptionOf(slug: DdiSlug, locale: NewyearLocale, story: DdiStory | null): string {
-  return story === null ? newyearDdiPageDescription(slug, locale) : story.lead.join(" ");
+  return story === null ? newyearDdiPageDescription(slug, locale) : joinSentences(locale, story.lead);
 }
 
 function jsonLdOf(slug: DdiSlug, locale: NewyearLocale, story: DdiStory | null): readonly string[] {

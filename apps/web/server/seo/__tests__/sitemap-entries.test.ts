@@ -34,10 +34,10 @@ describe("사이트맵 항목", () => {
       const slug = e.url.slice(e.url.lastIndexOf("/") + 1);
       expect(e.lastModified).toBe(articles.find((a) => a.slug === slug && a.lang === lang)?.dateModified);
     }
-    // 영어 띠 쪽은 긴 글이 없어 고친 날도 없다.
+    // 두 언어 모두 띠 열두 쪽과 모음에 긴 글이 있다.
     const ddi = entries.filter((e) => /\/newyear\/ddi(\/|$)/.test(e.url));
     const dated = ddi.filter((e) => "lastModified" in e);
-    expect(dated.map((e) => e.url)).toHaveLength(12 + 2);
+    expect(dated.map((e) => e.url)).toHaveLength(2 * (12 + 1));
     for (const e of dated) expect(e.lastModified, e.url).toBe(e.url.endsWith("/newyear/ddi") ? DDI_HUB_UPDATED : DDI_STORY_UPDATED.ko);
     const others = entries.filter((e) => !guideEntries.includes(e) && !dated.includes(e));
     expect(others.length).toBeGreaterThan(0);

@@ -115,6 +115,20 @@ describe("한국어 띠 글", () => {
   });
 });
 
+it("영어 글에 적은 나이가 나이표와 맞는다", async () => {
+  const en = (await loadDdiStories("en"))!;
+  let checked = 0;
+  for (const slug of DDI_SLUGS) {
+    for (const { year, sentences } of en[slug].born) {
+      for (const [, age] of sentences.join(" ").matchAll(/\b(?:turn|turns|turning) (\d+)\b/g)) {
+        checked += 1;
+        expect(Number(age), `${slug} ${year}`).toBe(ageInTargetYear(year).full);
+      }
+    }
+  }
+  expect(checked).toBeGreaterThan(30);
+});
+
 describe("절기로 나눈 달", () => {
   it("첫날과 끝날이 한국천문연구원 절기 날짜와 같다", () => {
     // 2027년 입춘·경칩·청명·입하·망종·소서·입추·백로·한로·입동·대설, 2028년 소한·입춘이다. 손으로 적은 값이다.

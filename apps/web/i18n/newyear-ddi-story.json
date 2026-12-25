@@ -79,7 +79,7 @@
       "greetTo": { "parent": "For an elder", "friend": "For a friend", "child": "For a child" },
       "greetNote": "The link to this page goes along with the message.",
       "send": "Send",
-      "copy": "Copy text",
+      "copy": "Copy",
       "copied": "Text and link copied",
       "copyFailed": "Couldn't copy it. Press and hold the text below to copy.",
       "samjaeLink": "See all samjae signs and years"
@@ -122,7 +122,7 @@
       "greetTo": { "parent": "目上の方へ", "friend": "友だちへ", "child": "子どもへ" },
       "greetNote": "あいさつの下に、このページのリンクも入ります。",
       "send": "送る",
-      "copy": "文をコピー",
+      "copy": "コピー",
       "copied": "文とリンクをコピーしました",
       "copyFailed": "コピーできませんでした。下の文を長押ししてコピーしてください。",
       "samjaeLink": "三災の干支と年をすべて見る"
