@@ -2,12 +2,13 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import type { AppLocale } from "@/i18n/config";
 import { HomeDashboard } from "../HomeDashboard";
 import { getHomeMessages } from "../messages";
 
 afterEach(cleanup);
 
-function renderCards(locale: "ko" | "en", groupOpen: boolean) {
+function renderCards(locale: AppLocale, groupOpen: boolean) {
   const { container } = render(
     <HomeDashboard locale={locale} messages={getHomeMessages(locale)} groupOpen={groupOpen} />,
   );
@@ -19,14 +20,18 @@ function renderCards(locale: "ko" | "en", groupOpen: boolean) {
 }
 
 describe("메인 기능 카드와 그룹 단계", () => {
-  it.each([
-    ["ko", ""],
-    ["en", "/en"],
-  ] as const)("%s 에서 그룹 단계가 열렸으면 개인이 한 줄을 다 쓰고 그룹과 궁합이 한 줄을 나눈다", (locale, prefix) => {
+  it("한국어에서 그룹 단계가 열렸으면 개인이 한 줄을 다 쓰고 그룹과 궁합이 한 줄을 나눈다", () => {
+    expect(renderCards("ko", true)).toEqual([
+      { href: "/birth", isWide: true },
+      { href: "/birth?start=group", isWide: false },
+      { href: "/birth?start=match", isWide: false },
+    ]);
+  });
+
+  it.each(["en", "ja", "zh-hant", "th", "vi"] as const)("%s 에는 그룹 화면이 없어 그룹 단계가 열려도 궁합이 한 줄을 다 쓴다", (locale) => {
     expect(renderCards(locale, true)).toEqual([
-      { href: `${prefix}/birth`, isWide: true },
-      { href: `${prefix}/birth?start=group`, isWide: false },
-      { href: `${prefix}/birth?start=match`, isWide: false },
+      { href: `/${locale}/birth`, isWide: true },
+      { href: `/${locale}/birth?start=match`, isWide: true },
     ]);
   });
 

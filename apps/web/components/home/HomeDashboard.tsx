@@ -38,6 +38,7 @@ function nameClass(card: HomeCardId, locale: AppLocale, isWide: boolean): string
 
 export function HomeDashboard({ locale, messages, groupOpen = true }: HomeDashboardProps) {
   const cards = HOME_CARDS[locale].filter((card) => card !== "group" || groupOpen);
+  const hasGroup = cards.includes("group");
 
   return (
     <div className="min-w-0">
@@ -47,7 +48,7 @@ export function HomeDashboard({ locale, messages, groupOpen = true }: HomeDashbo
         className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[2px] bg-(--kr-seam-line) p-[2px]"
       >
         {cards.map((card) => {
-          const isWide = card === "personal" || !groupOpen;
+          const isWide = card === "personal" || !hasGroup;
           return (
             <li key={card} className={`grid min-w-0 ${isWide ? "col-span-2" : ""}`}>
               <HomeCardLink card={card} href={homeCardHref(card, locale)} className={CARD_CLASS[card]}>
