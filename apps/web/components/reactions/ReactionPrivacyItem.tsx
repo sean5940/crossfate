@@ -22,6 +22,11 @@ export function ReactionPrivacyItem({ messages, clauseNumberPrefix }: ReactionPr
         <p data-ux-key={`${KEY}_fields`} className={PARAGRAPH_CLASS}>
           {messages.fields}
         </p>
+        {messages.analytics && (
+          <p data-ux-key={`${KEY}_analytics`} className={PARAGRAPH_CLASS}>
+            {messages.analytics}
+          </p>
+        )}
         <p data-ux-key={`${KEY}_purpose`} className={PARAGRAPH_CLASS}>
           {messages.purpose}
         </p>

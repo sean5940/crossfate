@@ -224,11 +224,12 @@ describe("바뀌기 전 약관", () => {
   const privacyEdition = (updatedAt: string) =>
     legalDocs("ko").find((d) => d.slug === "privacy")!.previous!.find((v) => v.updatedAt === updatedAt)!;
 
-  it("처리방침의 이전 판은 최신순으로 11월 6일 판과 10월 23일 판과 10월 9일 판과 9월 25일 판 넷이다", () => {
+  it("처리방침의 이전 판은 최신순으로 11월 25일 판과 11월 6일 판과 10월 23일 판과 10월 9일 판과 9월 25일 판 다섯이다", () => {
     const previous = legalDocs("ko").find((d) => d.slug === "privacy")!.previous!;
-    expect(previous.map((v) => v.updatedAt)).toEqual(["2026-11-06", "2026-10-23", "2026-10-09", "2026-09-25"]);
-    expect(previous[0]!.title).toBe("2026년 11월 6일부터 적용한 방침");
-    expect(previous[1]!.title).toBe("2026년 10월 23일부터 적용한 방침");
+    expect(previous.map((v) => v.updatedAt)).toEqual(["2026-11-25", "2026-11-06", "2026-10-23", "2026-10-09", "2026-09-25"]);
+    expect(previous[0]!.title).toBe("2026년 11월 25일부터 적용한 방침");
+    expect(previous[1]!.title).toBe("2026년 11월 6일부터 적용한 방침");
+    expect(previous[2]!.title).toBe("2026년 10월 23일부터 적용한 방침");
   });
 
   it("처리방침의 10월 9일 판은 방문 통계 절과 그날 바뀐 내용을 담고 있다", () => {
@@ -289,7 +290,8 @@ describe("약관 개정 공지", () => {
 });
 
 describe("처리방침 직장 그룹 개정 (2026-11-06)", () => {
-  const privacy = () => legalDocs("ko").find((d) => d.slug === "privacy")!;
+  // 이 개정을 맨 위에 놓고 보려고 뒤에 쌓인 2027년 1월 판은 뺀다. 그 판은 privacy2027.test.ts 가 본다.
+  const privacy = () => legalDocs("ko", undefined, undefined, undefined, null).find((d) => d.slug === "privacy")!;
   // 11월 6일 판 뒤에 2026-11-25 판(흔들어 뽑는 운세)이 더해져 두 판 모두 이전 판 목록에서 날짜로 찾는다.
   const edition = (updatedAt: string) => privacy().previous!.find((v) => v.updatedAt === updatedAt)!;
   const textOf = (sections: { heading: string; paragraphs: string[] }[]) =>
@@ -351,7 +353,8 @@ describe("처리방침 직장 그룹 개정 (2026-11-06)", () => {
 });
 
 describe("처리방침 흔들어 뽑는 운세 개정 (2026-11-25)", () => {
-  const privacy = () => legalDocs("ko").find((d) => d.slug === "privacy")!;
+  // 이 개정을 맨 위에 놓고 보려고 뒤에 쌓인 2027년 1월 판은 뺀다. 그 판은 privacy2027.test.ts 가 본다.
+  const privacy = () => legalDocs("ko", undefined, undefined, undefined, null).find((d) => d.slug === "privacy")!;
   const textOf = (sections: { heading: string; paragraphs: string[] }[]) =>
     sections.flatMap((s) => [s.heading, ...s.paragraphs]).join(" ");
   const NOTICE = {

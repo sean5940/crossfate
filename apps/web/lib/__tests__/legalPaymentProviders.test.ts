@@ -29,6 +29,8 @@ const DATE = "2026-12-02";
 
 /** 이 파일은 결제대행사 개정만 본다. 그 위에 쌓는 무료 공개 개정(freeOpenTerms.test.ts)은 날짜를 null 로 넣어 뺀다. */
 const NO_FREE_OPEN = null;
+// 처리방침 2027년 1월 판은 결제대행사 개정과 영어 처리방침의 같은 문장을 바꿔 함께 쌓이지 않는다. 역시 뺀다.
+const NO_PRIVACY_2027 = null;
 
 /** 해외 접속 판매가. 판매 제안 상수 `OVERSEAS_PRICE_KRW`(server/global-launch/sale-offer.ts)와 같아야 한다. */
 const OVERSEAS_PRICE_TEXT = { ko: "2,900원", en: "₩2,900" } as const;
@@ -40,7 +42,7 @@ const textOf = (doc: Pick<LegalDocument, "sections">, heading?: string) =>
     .join(" ");
 
 const doc = (locale: CopyLocale, slug: string, date: string | null = DATE) =>
-  legalDocs(locale, undefined, date, NO_FREE_OPEN).find((d) => d.slug === slug)!;
+  legalDocs(locale, undefined, date, NO_FREE_OPEN, NO_PRIVACY_2027).find((d) => d.slug === slug)!;
 
 /** 결제를 말하는 절. 한국어·영어 판의 이용약관 「유료 콘텐츠」 절과 처리방침 「처리 위탁」 절이다. */
 const PAYMENT_SECTIONS: Record<CopyLocale, { terms: string; privacy: string }> = {
@@ -67,7 +69,7 @@ describe("결제대행사 개정 판의 켜고 끄기", () => {
 
   it("지금 화면이 쓰는 기본값은 상수를 따른다", () => {
     // 결제대행사 개정 날짜는 undefined 로 두어 기본값을 쓰게 한다.
-    const top = legalDocs("ko", undefined, undefined, NO_FREE_OPEN).find((d) => d.slug === "terms")!;
+    const top = legalDocs("ko", undefined, undefined, NO_FREE_OPEN, NO_PRIVACY_2027).find((d) => d.slug === "terms")!;
     if (PAYMENT_PROVIDERS_EFFECTIVE_DATE === null) {
       expect(top.updatedAt).toBe(krKo[0]!.updatedAt);
       expect(textOf(top)).not.toContain(OVERSEAS_PRICE_TEXT.ko);

@@ -27,6 +27,7 @@ import krKo from "@/i18n/legal/KR.ko.json";
 import myEn from "@/i18n/legal/MY.en.json";
 import paymentProvidersRevision from "@/i18n/legal/payment-providers-revision.json";
 import phEn from "@/i18n/legal/PH.en.json";
+import privacy2027Revision from "@/i18n/legal/privacy-2027-revision.json";
 import sgEn from "@/i18n/legal/SG.en.json";
 import thTh from "@/i18n/legal/TH.th.json";
 import twZhHant from "@/i18n/legal/TW.zh-hant.json";
@@ -266,6 +267,16 @@ export const PAYMENT_PROVIDERS_EFFECTIVE_DATE: string | null = null;
  */
 export const FREE_OPEN_TERMS_EFFECTIVE_DATE = "2026-12-30";
 
+/**
+ * 처리방침 2027년 1월 판(실제로 다루는 정보에 맞춰 문장을 고침)의 적용일(한국 날짜 "YYYY-MM-DD").
+ *
+ * 본문 문장은 `privacy-2027-revision.json` 에 있고 한국어 판과 공통 영어 판의 처리방침에 얹는다. 본문 밖에서 끼우는
+ * 반응 기록 항목과 Google Analytics 항목의 새 글은 `privacy-2027-sections.json` 에 있고 같은 날 바뀐다
+ * (`components/legal/privacy-inserts.ts`). 처리방침이 적용일 7일 전부터 알린다고 약속하므로 배포가 그보다 늦어지면
+ * 날짜를 그만큼 뒤로 미룬다. 결제대행사 개정과는 함께 켜지 못한다. 두 개정이 영어 처리방침의 같은 문장을 바꾼다.
+ */
+export const PRIVACY_2027_EFFECTIVE_DATE = "2027-01-08";
+
 /** 개정 판 JSON 의 문서 하나. 적지 않은 절과 문단은 바탕 판 그대로다. */
 interface RevisionPatch {
   previousTitle: string;
@@ -273,6 +284,8 @@ interface RevisionPatch {
   upcomingLabel: string;
   upcomingTitle: string;
   notice: NoticeText;
+  /** 새 판 첫머리의 바뀐 점 요약. */
+  changeSummary?: LegalChangeSummary;
   /** 소개 문단을 바꿀 때만 적는다. */
   intro?: string;
   /** from 문단을 to 문단들로 갈아 끼운다. */
@@ -285,6 +298,7 @@ interface RevisionPatch {
 
 const PAYMENT_PROVIDERS_REVISION: Record<string, Record<string, RevisionPatch>> = paymentProvidersRevision;
 const FREE_OPEN_REVISION: Record<string, Record<string, RevisionPatch>> = freeOpenRevision;
+const PRIVACY_2027_REVISION: Record<string, Record<string, RevisionPatch>> = privacy2027Revision;
 
 /** 판 이름. 영어는 공통 영어 판이고 나머지는 '나라.언어' 다(editions.ts 의 pickLegalEdition 과 같은 꼴). */
 function editionKey(locale: Locale, visitorCountry?: string | null): string | null {
@@ -340,6 +354,8 @@ export function applyRevision(
     updatedAt: doc.updatedAt,
     intro: doc.intro,
     sections: doc.sections,
+    // 새 판의 적용일 전까지는 이 판이 본문이라 첫머리의 바뀐 점 요약도 남긴다(`legalDocAt`).
+    ...(doc.changeSummary && { changeSummary: doc.changeSummary }),
   };
   return {
     ...doc,
@@ -347,6 +363,7 @@ export function applyRevision(
     intro: patch.intro ?? doc.intro,
     sections,
     notice: patch.notice,
+    changeSummary: patch.changeSummary,
     upcomingLabel: patch.upcomingLabel,
     upcomingTitle: patch.upcomingTitle,
     previousLabel: doc.previousLabel ?? patch.previousLabel,
@@ -354,12 +371,16 @@ export function applyRevision(
   };
 }
 
-/** 자리 표시를 채우기 전의 판 문서. 적용일이 정해진 개정을 바탕 판 위에 차례로 쌓는다. 무료 공개 개정이 맨 위다. */
+/**
+ * 자리 표시를 채우기 전의 판 문서. 적용일이 정해진 개정을 바탕 판 위에 차례로 쌓는다. 처리방침 2027년 1월 판이 맨 위다.
+ * 이용약관만 읽는 곳은 privacyDate 에 null 을 넘긴다.
+ */
 function rawLegalDocs(
   locale: Locale,
   visitorCountry: string | null | undefined,
   revisionDate: string | null,
   freeOpenDate: string | null,
+  privacyDate: string | null,
 ): LegalDocument[] {
   // 영어 화면은 접속 나라와 무관하게 공통 영어 판 하나를 쓴다(ADR-0014). editions.ts 가 이 파일을 가져오므로 여기서 직접 가른다
   const base: LegalDocument[] = locale === "en" ? globalEn : (editionFor(locale, visitorCountry)?.docs ?? []);
@@ -374,19 +395,21 @@ function rawLegalDocs(
       return patch ? applyRevision(doc, patch, date, locale) : doc;
     });
   };
-  return stack(stack(base, PAYMENT_PROVIDERS_REVISION, revisionDate), FREE_OPEN_REVISION, freeOpenDate);
+  const paid = stack(base, PAYMENT_PROVIDERS_REVISION, revisionDate);
+  return stack(stack(paid, FREE_OPEN_REVISION, freeOpenDate), PRIVACY_2027_REVISION, privacyDate);
 }
 
 /**
  * 화면에 보여 줄 약관 문서. 유료 상품 목록과 문의 메일을 본문의 {prices}, {email}
  * 자리에 넣는다. 한 언어를 여러 나라가 쓰면 접속한 나라의 판을 고른다.
- * revisionDate·freeOpenDate 는 시험이 날짜를 넣는 용도라 화면은 기본값을 쓴다.
+ * revisionDate·freeOpenDate·privacyDate 는 시험이 날짜를 넣는 용도라 화면은 기본값을 쓴다.
  */
 export function legalDocs(
   locale: Locale,
   visitorCountry?: string | null,
   revisionDate: string | null = PAYMENT_PROVIDERS_EFFECTIVE_DATE,
   freeOpenDate: string | null = FREE_OPEN_TERMS_EFFECTIVE_DATE,
+  privacyDate: string | null = PRIVACY_2027_EFFECTIVE_DATE,
 ): LegalDocument[] {
   const prices = productList(locale).map((p) => `${p.name} ${p.priceLabel}`).join(", ");
   const fill = (sections: LegalSection[]) =>
@@ -394,7 +417,7 @@ export function legalDocs(
       ...s,
       paragraphs: s.paragraphs.map((p) => fmt(p, { prices, email: CONTACT_EMAIL })),
     }));
-  return rawLegalDocs(locale, visitorCountry, revisionDate, freeOpenDate).map((doc) => ({
+  return rawLegalDocs(locale, visitorCountry, revisionDate, freeOpenDate, privacyDate).map((doc) => ({
     ...doc,
     sections: fill(doc.sections),
     // 이전 판 본문에도 같은 자리 표시가 있다. 이전 판이 없는 문서에는 previous 를 만들지 않는다
@@ -436,7 +459,7 @@ export function termsNotice(
   revisionDate: string | null = PAYMENT_PROVIDERS_EFFECTIVE_DATE,
   freeOpenDate: string | null = FREE_OPEN_TERMS_EFFECTIVE_DATE,
 ): Notice | null {
-  const terms = rawLegalDocs(locale, undefined, revisionDate, freeOpenDate).find((d) => d.slug === "terms");
+  const terms = rawLegalDocs(locale, undefined, revisionDate, freeOpenDate, null).find((d) => d.slug === "terms");
   if (!terms?.notice) return null;
   return termsNoticeWith(locale, now, terms.notice, effectiveDate ?? terms.updatedAt);
 }
@@ -451,6 +474,7 @@ export function homeTermsNotice(locale: Locale, now: Date, message: string): Not
     undefined,
     PAYMENT_PROVIDERS_EFFECTIVE_DATE,
     FREE_OPEN_TERMS_EFFECTIVE_DATE,
+    null,
   ).find((d) => d.slug === "terms");
   if (!terms?.notice) return null;
   return termsNoticeWith(locale, now, { ...terms.notice, message }, terms.updatedAt);
