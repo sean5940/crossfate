@@ -74,8 +74,8 @@ export function feedText(feed: CalendarFeed, locale: AppLocale): string {
     `NAME:${escapeText(name)}`,
     `X-WR-CALNAME:${escapeText(name)}`,
     "X-WR-TIMEZONE:Asia/Seoul",
-    "REFRESH-INTERVAL;VALUE=DURATION:P7D",
-    "X-PUBLISHED-TTL:P7D",
+    "REFRESH-INTERVAL;VALUE=DURATION:P1D",
+    "X-PUBLISHED-TTL:P1D",
     ...eventsOf(feed, locale).flatMap(({ uid, date, summary, note }) => [
       "BEGIN:VEVENT",
       `UID:${uid}@crossfate.app`,
