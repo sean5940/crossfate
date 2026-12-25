@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ConsentProvider } from "@/components/analytics/ConsentProvider";
 import { EntryViewBeacon } from "@/components/analytics/EntryViewBeacon";
 import { LocaleSignalBeacon } from "@/components/analytics/LocaleSignalBeacon";
-import { HashHistoryKeeper } from "@/components/HashHistoryKeeper";
+import { HistoryKeeper } from "@/components/HistoryKeeper";
 import { krSans, krSerif } from "@/components/newyear/fonts";
 import { SiteFooter } from "@/components/SiteFooter";
 import { I18nProvider } from "@/i18n/client";
@@ -87,7 +87,7 @@ export default async function RootLayout({
         {/* 환경 값은 이름을 글자 그대로 적어야 빌드 때 박힌다. */}
         <LocaleSignalBeacon open={openLocales({ ENABLED_LOCALES: process.env.ENABLED_LOCALES })} />
         <EntryViewBeacon />
-        <HashHistoryKeeper />
+        <HistoryKeeper />
         </ConsentProvider>
         {beaconScript && <script dangerouslySetInnerHTML={{ __html: beaconScript }} />}
       </body>
