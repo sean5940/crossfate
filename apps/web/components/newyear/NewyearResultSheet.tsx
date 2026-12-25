@@ -148,7 +148,7 @@ export function NewyearResultSheet({
 function SharedEntry({ locale }: { locale: NewyearLocale }) {
   const label = newyearDdiCopy(locale).myReading;
   return (
-    <KrPiece as="div" tone="ssuk" className="pt-7">
+    <KrPiece as="div" tone="chija" className="pt-7">
       <p className={KR_LABEL}>{newyearCopy(locale).entry.sharedNote}</p>
       <NewyearEntryLink locale={locale} place="shared" uxKey={uxKey("my_reading")} className={`${KR_PRIMARY_BUTTON} mt-3`}>
         {label}

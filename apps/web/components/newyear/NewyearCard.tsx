@@ -231,7 +231,7 @@ export function NewyearCard({
         </KrPiece>
 
         {/* 띠를 고를 때 카드가 가려지지 않게 카드 바로 아래가 아니라 고르는 칸 뒤에 둔다. 글을 고치지 않는 사람은 여기서 바로 보낸다. */}
-        <KrPiece as="div" tone="ssuk">
+        <KrPiece as="div" tone="chija">
           <button type="button" {...lock} onClick={() => void sendImage()} data-ux-key={uxKey("send_image")} className={`${KR_PRIMARY_BUTTON} aria-disabled:opacity-60`}>
             <KrIcon name="send" size={20} />
             {copy.send.image}

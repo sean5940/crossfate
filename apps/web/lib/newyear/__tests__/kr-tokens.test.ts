@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { contrastRatio } from "@/lib/design/kr-tokens";
+
 import { KR_COLORS, KR_THEMES, krCssVariables, krThemeCss } from "../kr-tokens";
 
 /** DESIGN.md 「한국 판 색 역할」 표에서 옮긴 값이다. 구현과 따로 적어 옮겨 적다 틀린 값을 잡는다. */
@@ -58,6 +60,16 @@ describe("밝은 판과 어두운 판", () => {
     const allowed = new Set<string>([...Object.keys(KR_COLORS), "transparent"]);
     for (const roles of Object.values(KR_THEMES)) {
       expect(Object.values(roles).filter((value) => !allowed.has(value))).toEqual([]);
+    }
+  });
+
+  it("채운 단추를 올리는 두 조각은 어느 판에서도 단추와의 대비가 3 을 넘는다", () => {
+    for (const roles of Object.values(KR_THEMES)) {
+      for (const piece of ["--kr-piece-1", "--kr-piece-4"] as const) {
+        const sheet = roles[piece];
+        if (sheet === "transparent") throw new Error(`${piece} 에 색이 없다`);
+        expect(contrastRatio(KR_COLORS["kr-hongwha"], KR_COLORS[sheet]), `${piece} ${sheet}`).toBeGreaterThanOrEqual(3);
+      }
     }
   });
 
