@@ -29,10 +29,10 @@ import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
 import { fillCopy, newyearCopy, newyearFamilyCopy } from "@/components/newyear/newyear-copy";
 import { isNewyearLocale, type NewyearLocale } from "@/i18n/newyear-locales";
 import { DDI_SLUGS, ddiBirthYears, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
-import { newyearDdiName } from "\@/server/newyear/ddi-names";
+import { newyearDdiName } from "@/server/newyear/ddi-names";
 import { ddiStoryCopy } from "@/server/newyear/ddi-story";
-import { newyearSeoCopy, type NewyearSeoCopy } from "\@/server/newyear/seo-copy";
-import { isOmikujiLocale } from "\@/server/omikuji/paths";
+import { newyearSeoCopy, type NewyearSeoCopy } from "@/server/newyear/seo-copy";
+import { isOmikujiLocale } from "@/server/omikuji/paths";
 import { typePageTitle } from "@/server/type-pages/type-page-content";
 import { TYPE_PAGE_PACKS } from "@/server/type-pages/type-page-packs";
 
