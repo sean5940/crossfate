@@ -2,6 +2,7 @@
 import type { GuideArticle, TranslatedGuideLang } from "../../server/guides/guide-types";
 import type { GuideUiCopy } from "../../server/guides/guide-ui-copy";
 import ja from "./translations.ja.json";
+import th from "./translations.th.json";
 import vi from "./translations.vi.json";
 import zhHant from "./translations.zh-hant.json";
 
@@ -16,6 +17,7 @@ export interface GuideTranslation {
 export const GUIDE_TRANSLATIONS: Readonly<Record<TranslatedGuideLang, GuideTranslation>> = {
   ja: ja as unknown as GuideTranslation,
   "zh-hant": zhHant as unknown as GuideTranslation,
+  th: th as unknown as GuideTranslation,
   vi: vi as unknown as GuideTranslation,
 };
 

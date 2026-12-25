@@ -6,6 +6,7 @@
 import type { TimingBand, TimingSubAxisId } from "@crossfate/axes";
 
 import ja from "./data/ja/timing.json";
+import th from "./data/th/timing.json";
 import vi from "./data/vi/timing.json";
 import zhHant from "./data/zh-hant/timing.json";
 import type { RichLocale } from "./locales";
@@ -19,4 +20,4 @@ export interface TimingPack {
   neutral: Readonly<Record<Exclude<TimingSubAxisId, "E2">, string>>;
 }
 
-export const RICH_TIMING: Readonly<Record<RichLocale, TimingPack>> = { ja, "zh-hant": zhHant, vi };
+export const RICH_TIMING: Readonly<Record<RichLocale, TimingPack>> = { ja, "zh-hant": zhHant, th, vi };

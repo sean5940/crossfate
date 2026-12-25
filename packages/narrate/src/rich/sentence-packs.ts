@@ -12,6 +12,11 @@ import jaDomains from "./data/ja/domains.json";
 import jaJudgments from "./data/ja/judgments.json";
 import jaSubtypes from "./data/ja/subtypes.json";
 import jaTypePages from "./data/ja/type-pages.json";
+import thDecades from "./data/th/decades.json";
+import thDomains from "./data/th/domains.json";
+import thJudgments from "./data/th/judgments.json";
+import thSubtypes from "./data/th/subtypes.json";
+import thTypePages from "./data/th/type-pages.json";
 import viDecades from "./data/vi/decades.json";
 import viDomains from "./data/vi/domains.json";
 import viJudgments from "./data/vi/judgments.json";
@@ -47,6 +52,13 @@ export const RICH_SENTENCES: Readonly<Record<RichLocale, SentencePack>> = {
     decades: zhHantDecades,
     domains: zhHantDomains,
     judgments: zhHantJudgments,
+  },
+  th: {
+    subtypes: thSubtypes as unknown as SentencePack["subtypes"],
+    typePages: thTypePages,
+    decades: thDecades,
+    domains: thDomains,
+    judgments: thJudgments,
   },
   vi: {
     subtypes: viSubtypes as unknown as SentencePack["subtypes"],
