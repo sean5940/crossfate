@@ -2,10 +2,15 @@ import { useId, type InputHTMLAttributes, type JSX } from "react";
 
 import { KR_BODY, KR_LABEL } from "@/components/newyear/kr-ui";
 
-/** 입력칸 한 줄의 모양이다. `select` 처럼 `Field` 로 그릴 수 없는 칸이 같은 모양을 내려고 쓴다. */
-export const FIELD_CLASS =
-  `${KR_BODY} min-h-14 w-full min-w-0 rounded-[4px] border border-(--kr-text-muted) bg-(--kr-bg) px-4 text-(--kr-text) ` +
+const FIELD_LOOK =
+  `${KR_BODY} w-full min-w-0 rounded-[4px] border border-(--kr-text-muted) bg-(--kr-bg) px-4 text-(--kr-text) ` +
   "aria-invalid:border-2 aria-invalid:border-(--kr-somok) dark:aria-invalid:border-(--kr-hongwha) disabled:opacity-60";
+
+/** 입력칸 한 줄의 모양이다. `select` 처럼 `Field` 로 그릴 수 없는 칸이 같은 모양을 내려고 쓴다. */
+export const FIELD_CLASS = `${FIELD_LOOK} min-h-14`;
+
+/** 칸이 여럿이라 단추까지 첫 화면에 들어야 하는 폼의 낮은 입력칸이다. 누르는 높이 48px 을 지킨다. */
+export const FIELD_COMPACT_CLASS = `${FIELD_LOOK} min-h-12`;
 
 /** 오류 글이다. 어두운 판에서는 글이 읽히게 글자를 본문 색으로 두고 테두리로만 알린다. */
 export const FIELD_ERROR_CLASS = `${KR_LABEL} text-(--kr-somok) dark:text-(--kr-text)`;

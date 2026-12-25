@@ -20,3 +20,19 @@ export const STEM_ELEMENT: Readonly<Record<Stem, SajuElement>> = {
 export const BRANCH_ELEMENT: Readonly<Record<Branch, SajuElement>> = {
   인: "목", 묘: "목", 사: "화", 오: "화", 진: "토", 술: "토", 축: "토", 미: "토", 신: "금", 유: "금", 해: "수", 자: "수",
 };
+
+/** 주소 조각과 공유 주소, 그림 파일 이름에 쓰는 일간 코드다. 유형 소개가 쓰는 코드와 같다. */
+export const STEM_IDS = ["gap", "eul", "byeong", "jeong", "mu", "gi", "gyeong", "sin", "im", "gye"] as const;
+export type StemId = (typeof STEM_IDS)[number];
+
+export function stemIdOf(stem: Stem): StemId {
+  return STEM_IDS[STEMS.indexOf(stem)] ?? "gap";
+}
+
+export function stemOfId(id: string): Stem | null {
+  return STEMS[(STEM_IDS as readonly string[]).indexOf(id)] ?? null;
+}
+
+/** 간지 스물두 글자의 한자다. 활자에 새기는 글자라 화면 언어와 무관하게 같다. */
+export const STEM_GLYPHS = "\u7532\u4e59\u4e19\u4e01\u620a\u5df1\u5e9a\u8f9b\u58ec\u7678";
+export const BRANCH_GLYPHS = "\u5b50\u4e11\u5bc5\u536f\u8fb0\u5df3\u5348\u672a\u7533\u9149\u620c\u4ea5";

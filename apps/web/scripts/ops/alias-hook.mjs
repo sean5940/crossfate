@@ -33,5 +33,14 @@ export async function load(url, context, next) {
   if (url.startsWith("file:") && url.endsWith(".json")) {
     return { format: "json", source: await readFile(fileURLToPath(url), "utf8"), shortCircuit: true };
   }
+  // node 는 타입만 지우고 JSX 는 읽지 못한다. 공유 그림이 화면과 같은 SVG 부품을 쓰게 여기서 바꿔 준다.
+  if (url.startsWith("file:") && url.endsWith(".tsx")) {
+    const { default: ts } = await import("typescript");
+    const source = await readFile(fileURLToPath(url), "utf8");
+    const { outputText } = ts.transpileModule(source, {
+      compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+    });
+    return { format: "module", source: outputText, shortCircuit: true };
+  }
   return next(url, context);
 }

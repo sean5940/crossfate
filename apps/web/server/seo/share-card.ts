@@ -6,6 +6,7 @@
  */
 import type { Metadata } from "next";
 
+import type { Branch, SajuElement, Stem, StemId } from "@/content/date-tools/codes";
 import type { SupportedLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import type { DdiSlug } from "@/server/newyear/constants";
@@ -24,7 +25,11 @@ export type ShareArt =
   | { kind: "year"; year: number }
   /** `marked` 는 홍화 조각으로 칠할 날이다. */
   | { kind: "month"; label: string; firstWeekday: number; length: number; marked: readonly number[] }
-  | { kind: "day" };
+  | { kind: "day" }
+  /** 나무 활자 여덟 개다. 기둥 넷을 화면과 같은 차례로 담는다. */
+  | { kind: "types"; pillars: readonly { stem: Stem; branch: Branch }[] }
+  /** 일간 카드다. 빗댄 물건 그림에 그 글자의 활자를 얹는다. */
+  | { kind: "stem"; stem: Stem; id: StemId; element: SajuElement };
 
 export interface ShareCard {
   /** 언어 폴더 아래의 파일 이름이다. 여러 쪽이 같은 그림을 쓰면 같은 이름을 준다. */

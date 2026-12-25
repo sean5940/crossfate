@@ -4,7 +4,7 @@
       "name": "Vạn niên lịch",
       "entry": "Xem Tứ Trụ và Đại Vận của bạn trong một bảng",
       "documentTitle": "Vạn niên lịch Hàn Quốc: Lập lá số Tứ Trụ miễn phí",
-      "description": "Nhập ngày sinh để xem Tứ Trụ, Thập Thần, can tàng, phân bố Ngũ Hành và bảng Đại Vận kèm lời giải thích dễ hiểu. Tính theo cách của Hàn Quốc. Miễn phí.",
+      "description": "Nhập ngày sinh để xem Tứ Trụ, Thập Thần, Ngũ Hành và bảng Đại Vận. Có bảng ví dụ, thứ tự đọc và ý nghĩa của mười Nhật Chủ. Tính theo cách của Hàn Quốc. Miễn phí.",
       "lead": "Xem bốn trụ của ngày sinh kèm lời giải thích dễ hiểu, theo cách tính của Hàn Quốc",
       "guides": {
         "guide_pillars": "Xem bốn trụ năm, tháng, ngày, giờ sinh, cùng Thập Thần và can tàng của từng trụ.",
@@ -266,5 +266,28 @@
     "toTaekilNote": "Nhập ngày sinh ở phần trạch nhật để tìm trong số này những ngày hợp với Tứ Trụ của bạn.",
     "toTaekil": "Chọn ngày theo Tứ Trụ của tôi",
     "disclaimer": "Đây là phong tục xưa, bạn xem cho vui. Hãy quyết định ngày theo hoàn cảnh thực tế."
+  },
+  "iljinNow": {
+    "title": "Can chi của hôm nay",
+    "note": "Đây là hôm nay theo giờ Hàn Quốc. Qua nửa đêm giờ Hàn Quốc sẽ chuyển sang ngày sau.",
+    "weekTitle": "Can chi tuần này",
+    "weekLead": "Can chi của ngày (iljin) gồm một thiên can và một địa chi. Cứ sáu mươi ngày lại gặp cặp chữ cũ.",
+    "date": "Ngày",
+    "lunar": "Âm lịch",
+    "iljin": "Can chi",
+    "today": "Hôm nay"
+  },
+  "taekilLook": {
+    "rulesTitle": "Mỗi việc chọn ngày nào",
+    "rulesLead": "Ngày nào cũng có thiên can. Chúng tôi xem thiên can đó là Thập Thần nào so với Nhật Chủ của bạn, rồi chọn tối đa {max} ngày mỗi tháng.",
+    "purpose": "Việc",
+    "gods": "Thập Thần được chọn",
+    "son": "Ngày vắng tà",
+    "required": "Chỉ chọn ngày vắng tà",
+    "preferred": "Ngày vắng tà xếp trước",
+    "sampleTitle": "Kết quả sẽ như thế này",
+    "sampleNote": "Đây là ví dụ chọn ngày chuyển nhà trong {yearMonth} cho người có Nhật Chủ {stem}.",
+    "legend": "Ô tô màu là ngày được chọn, ô chỉ có viền là ngày vắng tà. Số nhỏ là ngày âm lịch.",
+    "picked": "Ngày được chọn"
   }
 }

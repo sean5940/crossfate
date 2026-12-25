@@ -1,8 +1,10 @@
 /** 그려야 할 공유 그림 목록이다. 그리는 스크립트와 시험이 같은 목록을 읽는다. */
+import { STEMS } from "@/content/date-tools/codes";
+import { isAppLocale } from "@/i18n/config";
 import { SITE_LOCALES, type SiteLocale } from "@/server/seo/locales";
 import { listPublicPages } from "@/server/seo/public-pages";
 import { defaultShareCard, shareCardHash, shareCardPath, type ShareCard } from "@/server/seo/share-card";
-import { birthShareCard, shareCardOf } from "@/server/seo/share-cards";
+import { birthShareCard, dayShareCard, shareCardOf } from "@/server/seo/share-cards";
 
 /** 그림 한 장의 크기 한도다. */
 export const SHARE_PREVIEW_MAX_BYTES = 60_000;
@@ -36,6 +38,7 @@ export function listShareCards(): readonly ShareCardFile[] {
   for (const locale of SITE_LOCALES) {
     add(defaultShareCard(locale), locale);
     add(birthShareCard(locale), locale);
+    if (isAppLocale(locale)) for (const stem of STEMS) add(dayShareCard(stem, locale), locale);
   }
   for (const page of listPublicPages({ ENABLED_LOCALES: SITE_LOCALES.join(",") })) {
     for (const locale of page.paths.keys()) add(shareCardOf(page, locale), locale);

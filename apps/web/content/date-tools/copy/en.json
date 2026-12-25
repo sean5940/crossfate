@@ -4,7 +4,7 @@
       "name": "Saju Calculator",
       "entry": "See your Four Pillars and luck cycles in one chart",
       "documentTitle": "Saju Calculator: Free Korean Four Pillars Chart",
-      "description": "Free saju calculator. Enter a birth date to see your Korean Four Pillars chart: Ten Gods, hidden stems, the balance of the five elements and ten-year Luck Pillars, each with a plain note.",
+      "description": "Free saju calculator. Enter a birth date to see your Korean Four Pillars chart, Ten Gods and Luck Pillars. Comes with a sample chart, a reading guide and the ten Day Masters.",
       "lead": "Saju is the Korean birth chart, the Four Pillars. See yours with plain notes beside it",
       "guides": {
         "guide_pillars": "See the pillars for the year, month, day and hour you were born, with the Ten Gods and hidden stems of each one.",
@@ -84,7 +84,7 @@
     "lunarLeap": "Lunar leap month {m}, day {day}"
   },
   "screen": {
-    "pillar": "{stem}{branch}",
+    "pillar": "{stem}-{branch}",
     "stemElement": "{stem} {element}",
     "sonFree": "Son eomneun nal",
     "submit": "See the result",
@@ -266,5 +266,28 @@
     "toTaekilNote": "Enter your birth date in taekil to find which of these days suit your birth chart.",
     "toTaekil": "Pick days with my chart",
     "disclaimer": "This is an old custom, so take it as fun. Set the actual date by your real circumstances."
+  },
+  "iljinNow": {
+    "title": "Today's sign",
+    "note": "This is today's date in Korea. It moves on at midnight Korean time.",
+    "weekTitle": "This week's iljin",
+    "weekLead": "An iljin is the stem and branch given to a day. The same pair comes back every sixty days.",
+    "date": "Date",
+    "lunar": "Lunar date",
+    "iljin": "Iljin",
+    "today": "Today"
+  },
+  "taekilLook": {
+    "rulesTitle": "What we look for",
+    "rulesLead": "Every day has a stem. We compare it with your Day Master to find its Ten God, and pick up to {max} days a month.",
+    "purpose": "Purpose",
+    "gods": "Ten Gods we pick",
+    "son": "Son eomneun nal",
+    "required": "Only these days",
+    "preferred": "These days come first",
+    "sampleTitle": "What a pick looks like",
+    "sampleNote": "This sample picks moving days in {yearMonth} for someone whose Day Master is {stem}.",
+    "legend": "Filled days are the picks. Days with only an outline are son eomneun nal. The small numbers are lunar dates.",
+    "picked": "Picked"
   }
 }
