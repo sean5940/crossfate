@@ -30,6 +30,13 @@
           ]
         },
         {
+          "from": "주소와 주민등록번호는 받지 않습니다. 이름과 연락처도 결제창에 입력하는 정보 말고는 받지 않습니다.",
+          "to": [
+            "주소와 주민등록번호는 받지 않습니다. 이름과 연락처도 결제창에 입력하는 정보 말고는 받지 않습니다.",
+            "이름 궁합과 새해 연하장과 음력 도구에 적은 이름은 이용자의 브라우저에서만 쓰고 서버로 보내지 않습니다. 이름 궁합의 빈 칸 링크에는 이름의 획수만 들어갑니다."
+          ]
+        },
+        {
           "from": "이용자가 요청한 풀이를 계산해 보여 주고 다시 열 수 있게 하는 데 씁니다. 유료 리포트의 결제와 환불, 문의 응대, 서비스 보안과 부정 이용 방지에도 씁니다.",
           "to": [
             "이용자가 요청한 풀이를 계산해 보여 주고 다시 열 수 있게 하는 데 씁니다. 유료 리포트의 결제와 환불, 문의 응대, 서비스 보안과 부정 이용 방지에도 씁니다. 서비스가 얼마나 쓰이는지 세어 화면과 문장을 고치는 데도 씁니다."
@@ -127,7 +134,7 @@
             "분석 쿠키를 허용했는지 기억하는 쿠키 analytics_consent 를 180일 동안 둡니다.",
             "아래 값은 쿠키가 아니라 브라우저 저장소에 둡니다. 브라우저 설정에서 이 사이트의 데이터를 지우면 모두 사라집니다.",
             "탭을 닫으면 사라지는 값: 개인 결과와 신년 운세와 날짜 도구와 한국 이름 짓기에 넣은 생년월일·태어난 시간·태어난 곳·성별, 음력 도구에 적은 가족 이름표와 날짜, 방금 뽑은 결과, 분석 기록을 보냈다는 표시.",
-            "지울 때까지 남는 값: 소리 설정, 종을 친 횟수. 음력 도구에서 「이 브라우저에 남겨 두기」를 켜면 가족 이름표와 날짜도 남습니다. 분석 쿠키를 허용한 브라우저에는 본 결과의 주소와 유형도 남습니다. 분석 쿠키에서 「허용 안 함」을 고르면 본 결과의 주소와 유형, 분석 기록을 보냈다는 표시를 지웁니다.",
+            "지울 때까지 남는 값: 소리 설정, 종을 친 횟수, 고른 새해 소원지와 고른 날, 친구가 보낸 소원지. 음력 도구에서 「이 브라우저에 남겨 두기」를 켜면 가족 이름표와 날짜도 남습니다. 분석 쿠키를 허용한 브라우저에는 본 결과의 주소와 유형도 남습니다. 분석 쿠키에서 「허용 안 함」을 고르면 본 결과의 주소와 유형, 분석 기록을 보냈다는 표시를 지웁니다.",
             "바깥에서 들어온 방문은 서버가 한 줄로 적습니다. 들어온 시각, 들어온 길의 종류, 직전 사이트의 이름, 링크에 붙은 홍보 표지(utm), 연 화면의 종류, 화면 언어만 적습니다. IP 주소와 쿠키와 결과 아이디는 적지 않습니다. 이 기록은 Cloudflare 에 석 달 동안 남습니다. 검색 로봇이 다녀간 기록도 같은 곳에 따로 적습니다."
           ]
         },
@@ -180,6 +187,13 @@
           "to": [
             "If you contact us: the email address you want the reply sent to, and what you wrote.",
             "If you use the shake-and-draw fortune: a random ID cookie in your browser (omikuji_token), the draw record (date of the draw, which draw it was that day, the result and the time it was issued), and a random share ID used in the address for sharing a draw."
+          ]
+        },
+        {
+          "from": "We do not collect your street address or any national identification number. We also do not collect your name or contact details other than what you enter in the payment window.",
+          "to": [
+            "We do not collect your street address or any national identification number. We also do not collect your name or contact details other than what you enter in the payment window.",
+            "Names you enter in the name compatibility page, the New Year greeting card and the lunar date tool are used only in your browser. We do not send them to our server. A blank link from the name compatibility page contains only the number of strokes in a name."
           ]
         },
         {
@@ -297,7 +311,7 @@
             "We keep a cookie called analytics_consent for 180 days to remember whether you allowed analytics cookies.",
             "The values below are kept in browser storage, not in cookies. They all disappear when you clear this site's data in your browser settings.",
             "Values that disappear when you close the tab: the date, time and place of birth and gender you entered for a personal result, the New Year fortune, the date tools or the Korean name tool, the family labels and dates you entered in the lunar date tool, the result you just drew, and a mark that an analytics record was sent.",
-            "Values that stay until you clear them: sound settings and how many times you rang the bell. If you turn on \"Keep these on this browser\" in the lunar date tool, the family labels and dates stay too. In a browser where analytics cookies are allowed, the addresses and types of results you viewed also stay. If you choose \"Don't allow\" for analytics cookies, we delete those addresses and types and the mark that an analytics record was sent.",
+            "Values that stay until you clear them: sound settings, how many times you rang the bell, the New Year wish slip you chose and the day you chose it, and the wish slip a friend sent you. If you turn on \"Keep these on this browser\" in the lunar date tool, the family labels and dates stay too. In a browser where analytics cookies are allowed, the addresses and types of results you viewed also stay. If you choose \"Don't allow\" for analytics cookies, we delete those addresses and types and the mark that an analytics record was sent.",
             "When a visit comes from outside the site, our server writes one line about it. It records only the time, the kind of route you came by, the name of the site you came from, campaign tags on the link (utm), the kind of page you opened and the page language. It does not record IP addresses, cookies or result IDs. Cloudflare keeps these lines for three months. Visits by search robots are recorded separately in the same place."
           ]
         },
