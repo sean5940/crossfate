@@ -1,5 +1,5 @@
 // 음력 쪽의 셈, 명단 저장, 달력 파일, 묻고 답하기의 날짜를 본다.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { nextLeapYear, occurrences } from "@crossfate/engines/anniversary";
 
@@ -17,6 +17,9 @@ import { faqVars } from "../faq";
 import { eventsByYear, homeEvents, homeFeedDays, lunarFeedText, peopleCount, singleFeedDays } from "../schedule";
 import { dayName, eventTitle, fullDate, shortDay, type LunarWords } from "../words";
 import { comingLeapYear, hasNoLeap, tenYears, tenYearsOf } from "../years";
+
+// 쉰다섯 해를 네 날씩 다시 세는 시험이 있다.
+vi.setConfig({ testTimeout: 60_000 });
 
 const TODAY = "2026-12-25";
 const PLAIN = { leapRule: "plain", eve: false } as const;

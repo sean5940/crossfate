@@ -392,10 +392,8 @@ body {
 }
 @media print {
   /* 서랍이 빠진 자리와 본문 폭 제한이 종이에 남지 않게 푼다. */
-  [data-screen-frame]:has([data-print-page="lunar"]) {
+  :is(div, main):has([data-print-page="lunar"]) {
     display: block;
-  }
-  [data-screen-frame]:has([data-print-page="lunar"]) :is(div, main):has([data-print-page="lunar"]) {
     max-width: none;
     padding: 0;
   }
