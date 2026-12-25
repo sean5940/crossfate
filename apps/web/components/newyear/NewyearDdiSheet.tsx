@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import { DdiAges } from "@/components/birth-year/NewyearBirthYear";
 import { KitFigure } from "@/components/newyear/KitFigure";
 import {
   KR_BODY,
@@ -110,7 +109,6 @@ export function NewyearDdiSheet({ locale, slug }: { locale: NewyearLocale; slug:
               <p className={`${KR_LABEL} mt-2`}>{ddi.birthNote}</p>
             </KrPiece>
           </div>
-          <DdiAges locale={locale} branch={branch} />
         </div>
 
         <div className="grid min-w-0 content-start gap-0.5">
