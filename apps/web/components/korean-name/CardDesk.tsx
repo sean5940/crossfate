@@ -11,10 +11,10 @@ import { Patch, PatchGrid } from "@/components/ui/Patch";
 import type { SajuElement } from "@/content/date-tools/codes";
 import type { KoreanNameCopy, NameTexts } from "@/content/korean-name";
 import { fmt } from "@/i18n/format";
-import type { KoreanNameLocale } from "@/i18n/korean-name-locales";
+import { nameCardLocale, type KoreanNameLocale } from "@/i18n/korean-name-locales";
 import { publicPath } from "@/i18n/public-path";
 import { downloadBlob } from "@/lib/bell/picture";
-import { nameCardHref } from "@/lib/korean-name/address";
+import { koreanNameHref, nameCardHref } from "@/lib/korean-name/address";
 import { drawCard, type CardShape } from "@/lib/korean-name/card";
 import { cardNameOf, meaningOf, readingOf, type NameGlyphs } from "@/lib/korean-name/card-name";
 import { drawCardPicture } from "@/lib/korean-name/picture";
@@ -41,7 +41,7 @@ function SpeakerIcon(): JSX.Element {
   );
 }
 
-function Letters({ name, texts, elements, title }: { name: KoreanName; texts: NameTexts; elements: Readonly<Record<SajuElement, string>>; title: string }) {
+function Letters({ name, texts, elements, title, note }: { name: KoreanName; texts: NameTexts; elements: Readonly<Record<SajuElement, string>>; title: string; note: string | undefined }) {
   return (
     <div>
       <h3 className={`${KR_LABEL} font-bold`}>{title}</h3>
@@ -62,6 +62,7 @@ function Letters({ name, texts, elements, title }: { name: KoreanName; texts: Na
           );
         })}
       </ul>
+      {note === undefined ? null : <p className={`${KR_BODY} mt-1`}>{note}</p>}
     </div>
   );
 }
@@ -72,6 +73,7 @@ export function CardDesk({
   locale,
   copy,
   texts,
+  cardTexts,
   glyphs,
   elements,
   onShape,
@@ -81,6 +83,8 @@ export function CardDesk({
   locale: KoreanNameLocale;
   copy: KoreanNameCopy;
   texts: NameTexts;
+  /** 카드와 보내는 글의 뜻이다. 화면의 언어와 다를 수 있다. */
+  cardTexts: NameTexts;
   glyphs: NameGlyphs;
   elements: Readonly<Record<SajuElement, string>>;
   onShape: (shape: CardShape) => void;
@@ -90,11 +94,12 @@ export function CardDesk({
   const [saving, setSaving] = useState<"idle" | "busy" | "failed">("idle");
   const picture = useRef<Promise<Blob | null> | null>(null);
 
-  const reading = readingOf(name, locale);
-  const meaning = meaningOf(name, texts);
+  const cardLocale = nameCardLocale(locale);
+  const reading = readingOf(name, cardLocale);
+  const meaning = meaningOf(name, cardTexts);
   const vars = { name: reading, hangul: name.hangul, meaning };
-  const page = new URL(publicPath(locale, "/korean-name"), window.location.origin);
-  const card = cardNameOf(name, locale, texts, glyphs);
+  const page = new URL(koreanNameHref(cardLocale), window.location.origin);
+  const card = cardNameOf(name, cardLocale, cardTexts, glyphs);
   const cardWords = { invite: words.invite, address: `${page.host}${page.pathname}` };
   const draw = (one: CardShape, id: string) => drawCard(one, card, cardWords, id);
   const drawing = draw(shape, "card");
@@ -176,7 +181,7 @@ export function CardDesk({
               key={`${name.id}-${shape}`}
               title={fmt(words.shareTitle, vars)}
               text={fmt(words.shareText, vars)}
-              url={`${window.location.origin}${nameCardHref(locale, name.id, shape)}`}
+              url={`${window.location.origin}${nameCardHref(cardLocale, name.id, shape)}`}
               words={{ share: words.share, note: words.shareNote, copied: words.copied, copyFailed: words.copyFailed }}
               uxKey={nameKey}
               beside={
@@ -191,7 +196,7 @@ export function CardDesk({
           </div>
           <PatchGrid columns={1}>
             <Patch tone="kr-saemosi" weave className="max-[599px]:p-4">
-              <Letters name={name} texts={texts} elements={elements} title={words.letters} />
+              <Letters name={name} texts={texts} elements={elements} title={words.letters} note={copy.notes[name.id]} />
               <p className={`${KR_CAPTION} mt-2 text-(--kr-text-muted)`}>{words.seal}</p>
             </Patch>
           </PatchGrid>

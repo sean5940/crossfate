@@ -3,7 +3,7 @@
  * 실패한 약속을 기억해 두지 않아 다시 부르면 다시 받는다.
  */
 import type { NameTexts } from "@/content/korean-name";
-import type { KoreanNameLocale } from "@/i18n/korean-name-locales";
+import { nameCardLocale, type KoreanNameLocale } from "@/i18n/korean-name-locales";
 
 const TEXTS: Readonly<Record<KoreanNameLocale, () => Promise<{ default: NameTexts }>>> = {
   ko: () => import("@/content/korean-name/names/ko.json"),
@@ -19,10 +19,14 @@ export async function loadNames(locale: KoreanNameLocale): Promise<{ engine: Nam
   return { engine, texts };
 }
 
-/** 글자 윤곽선과 카드를 그리는 부품이다. 이름을 고른 뒤에만 쓴다. */
-export async function loadCards() {
-  const [{ default: glyphs }, { CardDesk }] = await Promise.all([import("@/content/korean-name/glyphs.json"), import("@/components/korean-name/CardDesk")]);
-  return { glyphs, CardDesk };
+/** 글자 윤곽선과 카드를 그리는 부품이다. 이름을 고른 뒤에만 쓴다. 한국어 화면은 영어 카드를 만들어 영어 뜻도 함께 받는다. */
+export async function loadCards(locale: KoreanNameLocale) {
+  const [{ default: glyphs }, { CardDesk }, { default: cardTexts }] = await Promise.all([
+    import("@/content/korean-name/glyphs.json"),
+    import("@/components/korean-name/CardDesk"),
+    TEXTS[nameCardLocale(locale)](),
+  ]);
+  return { glyphs, CardDesk, cardTexts };
 }
 
 export type NameCards = Awaited<ReturnType<typeof loadCards>>;

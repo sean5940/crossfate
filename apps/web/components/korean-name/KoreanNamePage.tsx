@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { JSX } from "react";
 
 import { KR_BRAND, KR_HEADLINE, KR_LABEL, KR_READING } from "@/components/newyear/kr-ui";
+import { Button } from "@/components/ui/Button";
 import { frameCopy } from "@/components/ui/frame-copy";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
@@ -10,11 +11,12 @@ import { dateToolScreenCopy } from "@/content/date-tools";
 import { koreanNameCopy, koreanNameTexts } from "@/content/korean-name";
 import glyphs from "@/content/korean-name/glyphs.json";
 import { fmt } from "@/i18n/format";
-import type { KoreanNameLocale } from "@/i18n/korean-name-locales";
+import { isKoreanNameIndexedLocale, nameCardLocale, type KoreanNameLocale } from "@/i18n/korean-name-locales";
 import { publicPath } from "@/i18n/public-path";
 import { koreanNameHref, type SentCard } from "@/lib/korean-name/address";
 import { drawCard } from "@/lib/korean-name/card";
 import { cardNameOf, meaningOf, readingOf } from "@/lib/korean-name/card-name";
+import { KOREAN_NAME_HOW_PATH } from "@/lib/korean-name/paths";
 import { absoluteUrl } from "@/server/seo/site-origin";
 
 import { nameKey } from "./keys";
@@ -32,11 +34,18 @@ function birthWords(locale: KoreanNameLocale): BirthWords {
 /** 누가 보낸 이름 카드다. 받은 사람은 이 카드를 먼저 본다. */
 function Received({ locale, sent: { name, shape } }: { locale: KoreanNameLocale; sent: SentCard }): JSX.Element {
   const copy = koreanNameCopy(locale);
-  const texts = koreanNameTexts(locale);
-  const { host, pathname } = new URL(absoluteUrl(koreanNameHref(locale)));
-  const drawing = drawCard(shape, cardNameOf(name, locale, texts, glyphs), { invite: copy.card.invite, address: `${host}${pathname}` }, "sent");
-  const vars = { name: readingOf(name, locale), hangul: name.hangul, meaning: meaningOf(name, texts) };
-  return <NameCard drawing={drawing} label={fmt(copy.card.alt, vars)} className="outline-2 outline-(--kr-seam-line) dark:outline-(--kr-ink-muted)" />;
+  const cardLocale = nameCardLocale(locale);
+  const texts = koreanNameTexts(cardLocale);
+  const { host, pathname } = new URL(absoluteUrl(koreanNameHref(cardLocale)));
+  const drawing = drawCard(shape, cardNameOf(name, cardLocale, texts, glyphs), { invite: copy.card.invite, address: `${host}${pathname}` }, "sent");
+  const note = copy.notes[name.id];
+  const vars = { name: readingOf(name, cardLocale), hangul: name.hangul, meaning: meaningOf(name, texts) };
+  return (
+    <>
+      <NameCard drawing={drawing} label={fmt(copy.card.alt, vars)} className="outline-2 outline-(--kr-seam-line) dark:outline-(--kr-ink-muted)" />
+      {note === undefined ? null : <p className={`${KR_LABEL} mt-3`}>{note}</p>}
+    </>
+  );
 }
 
 export function KoreanNamePage({ locale, sent }: { locale: KoreanNameLocale; sent: SentCard | null }): JSX.Element {
@@ -55,7 +64,7 @@ export function KoreanNamePage({ locale, sent }: { locale: KoreanNameLocale; sen
       <div className="group/names grid grid-cols-[minmax(0,1fr)] gap-4 min-[1100px]:grid-cols-[minmax(0,456fr)_minmax(0,440fr)] min-[1100px]:gap-x-6">
         <header className="min-w-0 min-[1100px]:col-start-2 min-[1100px]:row-start-1 min-[1100px]:self-end min-[1100px]:group-has-[[data-status=result]]/names:col-span-2 min-[1100px]:group-has-[[data-status=result]]/names:col-start-1">
           <h1 data-ux-key={nameKey("page_title")} className={`${KR_HEADLINE} min-[600px]:text-[32px] min-[600px]:leading-[40px]`}>
-            {sent === null ? copy.page.title : fmt(copy.received.title, { name: readingOf(sent.name, locale) })}
+            {sent === null ? copy.page.title : fmt(copy.received.title, { name: readingOf(sent.name, locale), hangul: sent.name.hangul })}
           </h1>
           {sent === null ? (
             <p data-ux-key={nameKey("page_lead")} className={`${KR_LABEL} mt-1 ${HIDE_ON_RESULT}`}>
@@ -83,6 +92,11 @@ export function KoreanNamePage({ locale, sent }: { locale: KoreanNameLocale; sen
           </Patch>
         ))}
       </PatchGrid>
+      {isKoreanNameIndexedLocale(locale) ? (
+        <Button variant="link" href={publicPath(locale, KOREAN_NAME_HOW_PATH)} uxKey={nameKey("how")} className="mt-3">
+          {copy.how}
+        </Button>
+      ) : null}
     </PageFrame>
   );
 }

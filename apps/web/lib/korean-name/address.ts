@@ -4,10 +4,8 @@ import { KOREAN_NAMES, type KoreanName } from "@crossfate/engines/korean-name/na
 import type { KoreanNameLocale } from "@/i18n/korean-name-locales";
 import { publicPath } from "@/i18n/public-path";
 
+import { KOREAN_NAME_PATH } from "./paths";
 import { CARD_SHAPES, type CardShape } from "./shapes";
-
-export const KOREAN_NAME_PATH = "/korean-name";
-export const KOREAN_NAME_HOW_PATH = "/korean-name/how";
 
 export function koreanNameHref(locale: KoreanNameLocale): string {
   return publicPath(locale, KOREAN_NAME_PATH);

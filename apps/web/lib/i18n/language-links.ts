@@ -7,10 +7,12 @@ import { ABROAD_YEARS, isAbroadYearLocale, isBirthYearLocale } from "@/i18n/birt
 import { DEFAULT_LOCALE, enabledLocales, isSupportedLocale, type AppLocale, type SupportedLocale } from "@/i18n/config";
 import { isFortuneCalendarLocale } from "@/i18n/fortune-calendar-locales";
 import type { OperatorLocale } from "@/i18n/locale-route";
+import { isKoreanNameIndexedLocale, isKoreanNameLocale } from "@/i18n/korean-name-locales";
 import { isNewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { isSantongLocale } from "@/i18n/santong-locales";
 import { isSinsalLocale } from "@/i18n/sinsal-locales";
+import { KOREAN_NAME_HOW_PATH, KOREAN_NAME_PATH } from "@/lib/korean-name/paths";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { isGuideLang } from "@/server/guides/guide-types";
 import { SITE_LOCALES, type SiteLocale } from "@/server/seo/locales";
@@ -124,6 +126,12 @@ const BIRTH_YEAR_ROUTES = ["/age", "/age/[year]", "/samjae", "/year/[year]"] as 
 /** 신살 찾기 화면이다. 글을 마친 언어에만 있다(i18n/sinsal-locales.ts). */
 const SINSAL_ROUTES = ["/sinsal", "/sinsal/[slug]"] as const;
 
+/** 생일로 받는 한국 이름이다. 글을 마친 언어에만 있고 짓는 법 쪽은 색인하는 언어에만 있다(i18n/korean-name-locales.ts). */
+const koreanNameRoutes = (locale: OperatorLocale): readonly string[] => [
+  ...(isKoreanNameLocale(locale) ? [KOREAN_NAME_PATH] : []),
+  ...(isKoreanNameIndexedLocale(locale) ? [KOREAN_NAME_HOW_PATH] : []),
+];
+
 /** 한국 설날을 소개하는 해 쪽이다. 해외 언어에는 글을 쓴 해만 있어 해를 그대로 적는다. */
 const ABROAD_YEAR_ROUTES = ABROAD_YEARS.map((year) => `/year/${year}`);
 
@@ -137,6 +145,7 @@ function translatedRoutes(locale: OperatorLocale): readonly string[] {
     ...(isFortuneCalendarLocale(locale) ? GROUP_ROUTES : []),
     ...(isBirthYearLocale(locale) ? BIRTH_YEAR_ROUTES : []),
     ...(isSinsalLocale(locale) ? SINSAL_ROUTES : []),
+    ...koreanNameRoutes(locale),
     ...(isAbroadYearLocale(locale) ? ABROAD_YEAR_ROUTES : []),
     ...(isGuideLang(locale) ? ["/guides", "/guides/[slug]"] : []),
     ...(isTypePageLocale(locale) ? ["/type"] : []),
@@ -156,10 +165,11 @@ export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string
     ...NEWYEAR_ROUTES,
     ...BIRTH_YEAR_ROUTES,
     ...SINSAL_ROUTES,
+    ...koreanNameRoutes("ko"),
     ...GROUP_ROUTES,
     "/group/[id]/checkout",
   ],
-  en: [...SHARED_ROUTES, ...SANTONG_ROUTES, ...BELL_ROUTES, ...NEWYEAR_ROUTES, ...ABROAD_YEAR_ROUTES, ...GROUP_ROUTES],
+  en: [...SHARED_ROUTES, ...SANTONG_ROUTES, ...BELL_ROUTES, ...NEWYEAR_ROUTES, ...ABROAD_YEAR_ROUTES, ...koreanNameRoutes("en"), ...GROUP_ROUTES],
   ja: translatedRoutes("ja"),
   "zh-hant": translatedRoutes("zh-hant"),
   th: translatedRoutes("th"),

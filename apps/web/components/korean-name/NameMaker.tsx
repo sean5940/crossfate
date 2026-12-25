@@ -106,7 +106,7 @@ export function NameMaker({ locale, copy, birth }: { locale: KoreanNameLocale; c
       setBusy(false);
       pendingFocus.current = RESULT_TITLE_ID;
       // 카드를 고를 때 기다리지 않게 미리 받아 둔다. 못 받으면 누를 때 다시 받는다.
-      void loadCards().then(setCards, () => {});
+      void loadCards(locale).then(setCards, () => {});
     } catch {
       // 오류에 넣은 값이 섞일 수 있어 어디에도 남기지 않는다.
       if (id !== run.current) return;
@@ -123,7 +123,7 @@ export function NameMaker({ locale, copy, birth }: { locale: KoreanNameLocale; c
     if (cards !== null) return;
     setCardState("busy");
     try {
-      setCards(await loadCards());
+      setCards(await loadCards(locale));
       setCardState("idle");
     } catch {
       setCardState("failed");
@@ -248,7 +248,7 @@ export function NameMaker({ locale, copy, birth }: { locale: KoreanNameLocale; c
             </div>
           ) : null}
           {picked !== null && cards !== null ? (
-            <cards.CardDesk name={picked} shape={shape} locale={locale} copy={copy} texts={shown.texts} glyphs={cards.glyphs} elements={birth.elements} onShape={setShape} />
+            <cards.CardDesk name={picked} shape={shape} locale={locale} copy={copy} texts={shown.texts} cardTexts={cards.cardTexts} glyphs={cards.glyphs} elements={birth.elements} onShape={setShape} />
           ) : null}
         </div>
       ) : null}

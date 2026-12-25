@@ -30,14 +30,21 @@ function strokesOf(text: string, glyphs: Readonly<Record<string, string>>): stri
   });
 }
 
+/** 카드에 글꼴로 쓰는 이름의 글이다. */
+export function nameWords(name: KoreanName, locale: KoreanNameLocale, texts: NameTexts): Pick<CardName, "reading" | "sound" | "meaning"> {
+  return {
+    reading: readingOf(name, locale),
+    sound: locale === "en" ? (texts.names[name.id]?.say ?? name.roman) : name.roman,
+    meaning: meaningOf(name, texts),
+  };
+}
+
 export function cardNameOf(name: KoreanName, locale: KoreanNameLocale, texts: NameTexts, glyphs: NameGlyphs): CardName {
   return {
     id: name.id,
     element: name.element,
     hangul: strokesOf(name.hangul, glyphs.hangul),
     hanja: strokesOf(name.hanja, glyphs.hanja),
-    reading: readingOf(name, locale),
-    sound: locale === "en" ? (texts.names[name.id]?.say ?? name.roman) : name.roman,
-    meaning: meaningOf(name, texts),
+    ...nameWords(name, locale, texts),
   };
 }

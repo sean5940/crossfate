@@ -7,10 +7,11 @@ import { notFound } from "next/navigation";
 import type { JSX } from "react";
 
 import { KoreanNamePage } from "@/components/korean-name/KoreanNamePage";
-import { koreanNameCopy } from "@/content/korean-name";
-import { isKoreanNameLocale } from "@/i18n/korean-name-locales";
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { isKoreanNameIndexedLocale, isKoreanNameLocale } from "@/i18n/korean-name-locales";
 import { pageContext } from "@/i18n/server";
 import { readSentCard } from "@/lib/korean-name/address";
+import { koreanNameJsonLd, koreanNameMetadata } from "@/server/seo/korean-name-head";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -24,11 +25,19 @@ async function resolve({ params, searchParams }: PageProps) {
 }
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
-  const { locale } = await resolve(props);
-  return koreanNameCopy(locale).seo;
+  const { locale, sent } = await resolve(props);
+  return koreanNameMetadata(locale, sent);
 }
 
 export default async function Page(props: PageProps): Promise<JSX.Element> {
   const { locale, sent } = await resolve(props);
-  return <KoreanNamePage locale={locale} sent={sent} />;
+  const blocks = sent === null && isKoreanNameIndexedLocale(locale) ? koreanNameJsonLd("korean_name", locale) : [];
+  return (
+    <>
+      {blocks.map((json) => (
+        <JsonLdScript key={json} json={json} />
+      ))}
+      <KoreanNamePage locale={locale} sent={sent} />
+    </>
+  );
 }
