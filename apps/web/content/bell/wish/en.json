@@ -24,14 +24,15 @@
     "emptyHint": "It takes 33 slips to fill a row",
     "eve": "Wishes tied on New Year’s Eve in Korea: {n}",
     "paper": "Slip {nth}: {wish}",
-    "until": "The rope stays open until the end of February 21 in Korea, the first full moon of the lunar year"
+    "until": "The rope stays open until the end of February 21 in Korea, the first full moon of the lunar year",
+    "tied": "Wishes you’ve tied"
   },
   "hang": {
     "open": "Tie a wish",
     "choose": "Which wish is yours?",
     "choosing": "Pick a wish",
     "other":"Pick another wish",
-    "privacy": "We keep only the wish, its place on the rope and an hourly count. We don’t store who tied it. Your browser also remembers the wish you tied.",
+    "privacy": "We keep only the wish, its place on the rope and an hourly count. We don’t store who tied it. Your browser also keeps the wishes you tied and their dates.",
     "disclaimer": "This is just for fun. We can’t promise a wish will come true.",
     "hung": "Tied in row {row}, place {nth}",
     "same": "Slips with this wish: {n}",
@@ -44,7 +45,7 @@
     "retry": "Try tying it again",
     "join": "Tie this wish too",
     "sent": "Your friend’s wish",
-    "joinSent": "Wish it together",
+    "joinSent": "Make this wish too",
     "busy": "A lot of people are tying wishes right now. Please try again in a little while.",
     "off": "The rope can’t take new slips right now. You can still save your wish as a picture or send it to a friend."
   },
@@ -60,6 +61,6 @@
   },
   "about": {
     "title": "What can I wish for on the rope?",
-    "body": "Pick one of twelve wishes and it is tied to the straw rope under the bell. Slips from every country hang on the same rope, and each visitor reads them in their own language. After 33 slips a new row begins. The page shows only the row being filled now. The rope stays open until the end of February 21, 2027 in Korea. That night is the first full moon of the lunar year, called Daeboreum."
+    "body": "Pick one of twelve wishes and it is tied to the straw rope under the bell. Slips from every country hang on the same rope, and you can read them in Korean, English or Japanese. After 33 slips a new row begins. The page shows only the row being filled now. The rope stays open until the end of February 21, 2027 in Korea. That night is the first full moon of the lunar year, called Daeboreum."
   }
 }

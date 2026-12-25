@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { bellPaperCopy } from "@/content/bell";
 import { BELL_LOCALES } from "@/i18n/bell-locales";
-import { FRIEND_PAPERS, MY_PAPERS, PAPER_LINE_HEIGHT, friendBeside, hangFriends, hangMine, hungOn, paperLayout, readPapers, writePapers, type HungPaper } from "@/lib/bell/wish-paper";
+import { FRIEND_PAPERS, MY_PAPERS, PAPER_LINE_HEIGHT, friendBeside, hangFriends, hangMine, hungOn, keepShared, myPapers, paperLayout, readPapers, writePapers, type HungPaper } from "@/lib/bell/wish-paper";
 
 const KEY = "bell:paper:2027";
 const day = (i: number) => new Date(Date.UTC(2026, 11, 25 + i)).toISOString().slice(0, 10);
@@ -36,6 +36,17 @@ describe("줄에 거는 규칙", () => {
     expect([mine.length, mine[0]?.day, mine.at(-1)?.day]).toEqual([MY_PAPERS, day(7), day(39)]);
     expect(friends.map(({ wish }) => wish)).toEqual([3, 4, 5]);
     expect(friends).toHaveLength(FRIEND_PAPERS);
+  });
+});
+
+describe("모두의 줄에 건 장", () => {
+  it("같은 날 내 줄에 걸었어도 함께 남고 같은 장은 두 번 남지 않는다", () => {
+    const own = hangMine(hangFriends([], 9, day(0)), 3, day(0));
+    const both = keepShared(own, 5, day(0));
+    expect(both.slice(-2)).toEqual([{ wish: 3, day: day(0) }, { wish: 5, day: day(0) }]);
+    expect(keepShared(both, 5, day(0))).toBe(both);
+    expect(hangMine(both, 1, day(0))).toBe(both);
+    expect(myPapers(both).map(({ wish }) => wish)).toEqual([5, 3]);
   });
 });
 

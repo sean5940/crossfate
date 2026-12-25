@@ -12,7 +12,13 @@ const ID = "abcdeABCDE";
 const rooms = vi.hoisted(() => new Map<string, unknown>());
 
 vi.mock("server-only", () => ({}));
-vi.mock("@/server/bell/bell-room", () => ({ loadBell: async (id: string) => rooms.get(id) ?? null }));
+vi.mock("@/server/bell/bell-room", () => ({
+  loadBell: async (id: string) => {
+    const bell = rooms.get(id) ?? null;
+    if (bell instanceof Error) throw bell;
+    return bell;
+  },
+}));
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/navigation")>()),
   useRouter: () => ({ push: () => {} }),
@@ -32,6 +38,7 @@ function hang(goal: number, strikes: number): void {
 beforeEach(() => {
   vi.stubEnv("ENABLED_LOCALES", "ko,en,ja");
   vi.stubEnv("GLOBAL_LAUNCH", "on");
+  vi.stubEnv("BELL_TOGETHER", "on");
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://crossfate.app");
 });
 
@@ -45,7 +52,7 @@ describe("여럿이 치는 종 쪽", () => {
     hang(33, 12);
     const meta = await generateMetadata(props("ko"));
     expect(meta.robots).toEqual({ index: false, follow: false });
-    expect([meta.title, meta.description]).toEqual(["우리 종, 12번 울렸어요", "서른세 번이면 다 차요. 다음 종을 쳐 주세요."]);
+    expect([meta.title, meta.description]).toEqual(["우리 종, 12번 울렸어요", "서른세 번이면 다 차요. 이어서 쳐 주세요."]);
     expect(meta.openGraph).toMatchObject({ url: `/bell/${ID}`, title: "우리 종, 12번 울렸어요", images: [{ url: "/bell-art/v1/og/12.jpg" }] });
   });
 
@@ -74,6 +81,23 @@ describe("여럿이 치는 종 쪽", () => {
   it("횟수가 다른 언어로 오면 그 언어의 혼자 치는 종으로 보낸다", async () => {
     hang(108, 12);
     await expect(BellRoomPage(props("en"))).rejects.toMatchObject({ digest: expect.stringContaining("/en/bell;") });
+    await expect(BellRoomPage(props("en", ID, "3"))).rejects.toMatchObject({ digest: expect.stringContaining("/en/bell?w=3;") });
+  });
+
+  it("스위치를 끄면 이미 퍼진 주소가 혼자 치는 종으로 가고 친구의 소원 번호를 잃지 않는다", async () => {
+    vi.stubEnv("BELL_TOGETHER", "off");
+    await expect(BellRoomPage(props("ko", ID, "3"))).rejects.toMatchObject({ digest: expect.stringContaining(";/bell?w=3;") });
+    // 소원 번호가 아닌 값은 넘기지 않는다.
+    await expect(BellRoomPage(props("ja", ID, "99"))).rejects.toMatchObject({ digest: expect.stringContaining(";/ja/bell;") });
+  });
+
+  it("저장소를 읽지 못해도 500 대신 혼자 치는 종으로 보낸다", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    rooms.set(ID, new Error("D1_ERROR"));
+    expect((await generateMetadata(props("ko"))).robots).toEqual({ index: false, follow: false });
+    await expect(BellRoomPage(props("ko", ID, "3"))).rejects.toMatchObject({ digest: expect.stringContaining(";/bell?w=3;") });
+    expect(error).toHaveBeenCalled();
+    error.mockRestore();
   });
 });
 

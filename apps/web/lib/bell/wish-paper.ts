@@ -1,6 +1,6 @@
 /**
  * 「내 줄」 의 순수 모듈이다. 내가 건 소원지와 친구가 보낸 소원지를 이 브라우저에만 남기고 한 줄에 걸 자리를 정한다.
- * 모두의 소원줄(`wish-room.ts`)과 저장 자리가 다르다. 서버에는 아무것도 보내지 않는다.
+ * 모두의 소원줄(`wish-room.ts`)에 건 장도 여기에 함께 남아 두 줄을 오가도 내가 건 것은 그대로 보인다. 서버에는 아무것도 보내지 않는다.
  */
 import { WISH_SEASON, isWish, type WishLayout } from "./wish";
 
@@ -60,6 +60,20 @@ function trim(papers: readonly HungPaper[]): readonly HungPaper[] {
 /** 하루에 한 장이다. 그날 이미 걸었으면 받은 줄을 그대로 돌려준다. */
 export function hangMine(papers: readonly HungPaper[], wish: number, day: string): readonly HungPaper[] {
   return hungOn(papers, day) >= 0 ? papers : trim([...papers, { wish, day }]);
+}
+
+/**
+ * 모두의 소원줄에 건 장을 내 줄에도 남긴다. 줄을 다시 내 줄로 돌려도 건 것이 사라지지 않는다.
+ * 모두의 줄을 여는 날에는 내 줄에 이미 건 사람도 한 장 더 걸 수 있어 하루에 두 장이 될 수 있다.
+ */
+export function keepShared(papers: readonly HungPaper[], wish: number, day: string): readonly HungPaper[] {
+  const kept = papers.some((paper) => isMine(paper) && paper.day === day && paper.wish === wish);
+  return kept ? papers : trim([...papers, { wish, day }]);
+}
+
+/** 내가 건 것만 나중 것부터 낸다. */
+export function myPapers(papers: readonly HungPaper[]): readonly HungPaper[] {
+  return papers.filter(isMine).reverse();
 }
 
 /** 친구가 보낸 소원을 건다. 같은 주소를 다시 열어도 한 장이다. */

@@ -15,7 +15,7 @@ export function WishPicker({
   title,
   wishes,
   rows,
-  disabled = false,
+  sending = null,
   onPick,
   boxRef,
   titleRef,
@@ -25,7 +25,8 @@ export function WishPicker({
   wishes: readonly string[];
   /** 종이에 적을 때 줄을 나누는 자리다. 칸에서도 이 자리에서만 줄을 바꾼다. */
   rows?: readonly (readonly string[])[];
-  disabled?: boolean;
+  /** 보내고 있는 소원 번호다. 칸을 모두 잠그고 고른 칸만 흐리지 않게 둔다. */
+  sending?: number | null;
   onPick(wish: number): void;
   boxRef: RefObject<HTMLDivElement | null>;
   titleRef: RefObject<HTMLParagraphElement | null>;
@@ -42,10 +43,10 @@ export function WishPicker({
           <li key={text} className={i % 4 === 0 || i % 4 === 3 ? "col-span-3" : "col-span-2"}>
             <button
               type="button"
-              disabled={disabled}
+              disabled={sending !== null}
               onClick={() => onPick(i + 1)}
               data-ux-key="ux.bell.02.pick"
-              className="flex min-h-[92px] size-full items-end p-3 text-left font-[family-name:var(--kr-font-serif)] text-[16px] leading-[24px] font-bold text-(--kr-ottchil) focus-visible:relative focus-visible:z-10 focus-visible:outline-offset-[-4px] focus-visible:outline-(--kr-ottchil)! disabled:opacity-60"
+              className={`flex min-h-[92px] size-full items-end p-3 text-left font-[family-name:var(--kr-font-serif)] text-[16px] leading-[24px] font-bold text-(--kr-ottchil) focus-visible:relative focus-visible:z-10 focus-visible:outline-offset-[-4px] focus-visible:outline-(--kr-ottchil)! ${sending === i + 1 ? "" : "disabled:opacity-60"}`}
               style={{ backgroundColor: `var(--${wishPaper(i + 1)})` }}
             >
               <span className="text-balance"><WishWords text={text} row={rows?.[i]} /></span>

@@ -35,18 +35,19 @@ const play = bellCopy("ko").play;
 const MINE = "bell:wish:2027";
 
 /** 가짜 서버다. `total` 이 늘면 줄도 는다. */
-const server = { total: 5, eve: null as number | null, down: false, room: 7, posts: [] as number[], roomAsks: 0, answer: null as null | (() => Promise<Response>) };
+const server = { total: 5, eve: null as number | null, down: false, room: 7, made: null as string | null, posts: [] as number[], roomAsks: 0, answer: null as null | ((init: RequestInit) => Promise<Response>) };
 const board = (total = server.total) => Response.json({ total, recent: "abcde", counts: [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0], eve: server.eve });
 
 async function answer(url: string, init?: RequestInit): Promise<Response> {
-  if (url === "/api/bell") return new Response(null, { status: 503 });
+  if (url === "/api/bell") return server.made === null ? new Response(null, { status: 503 }) : Response.json({ id: server.made }, { status: 201 });
+  if (url.endsWith("/strike")) return server.down ? new Response(null, { status: 503 }) : Response.json({ strikes: (server.room += 1), rung: true });
   if (url.startsWith("/api/bell/r")) {
     server.roomAsks += 1;
     return Response.json({ strikes: server.room, goal: 33 });
   }
   if (init?.method === "POST") {
     server.posts.push(JSON.parse(String(init.body)).wish as number);
-    if (server.answer !== null) return server.answer();
+    if (server.answer !== null) return server.answer(init);
     if (server.down) return new Response(null, { status: 503 });
     server.total += 1;
   }
@@ -99,7 +100,7 @@ beforeEach(() => {
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal("fetch", answer);
   Element.prototype.scrollIntoView = () => {};
-  Object.assign(server, { total: 5, eve: null, down: false, room: 7, posts: [], roomAsks: 0, answer: null });
+  Object.assign(server, { total: 5, eve: null, down: false, room: 7, made: null, posts: [], roomAsks: 0, answer: null });
   Object.assign(night, { cancelled: 0, pushed: [] });
 });
 
@@ -122,6 +123,15 @@ describe("0시 앞뒤", () => {
     expect(has("ux.bell.02.open")).toBe(false);
     await wait(10_000);
     expect([has("ux.bell.02.open"), has("ux.bell.01.wish"), lineText().includes(hang.again)]).toEqual([true, true, false]);
+    // 0시가 지나도 방금 건 소원과 보내기·저장은 눈앞에 남는다. 다른 종이를 읽는 동안에는 거는 단추만 채운다.
+    const status = () => document.querySelector("#wish-line")?.closest("section")?.querySelector("[role=status]")?.textContent;
+    expect(status()).toContain(copy.wishes[2]);
+    expect([has("ux.bell.02.send"), has("ux.bell.02.save")]).toEqual([true, true]);
+    const loud = at("ux.bell.02.send")?.className;
+    await tapPaper(1);
+    expect([has("ux.bell.02.join"), has("ux.bell.02.send"), at("ux.bell.02.send")?.className === loud]).toEqual([true, true, false]);
+    await click("ux.bell.02.mine");
+    expect(status()).toContain(copy.wishes[2]);
     await wait(60_000);
     await click("ux.bell.02.open");
     await pick(7);
@@ -143,7 +153,7 @@ describe("0시 앞뒤", () => {
     expect(above()).toEqual(before);
     expect(localStorage.getItem("bell:solo:33")).toBeNull();
     await pick(1);
-    expect(lineText()).toContain("1234");
+    expect(lineText()).toContain("1,234장");
   });
 
   it("23시 59분 59초에 건 장은 답이 새해에 와도 새해 몫을 쓰지 않는다", async () => {
@@ -214,6 +224,29 @@ describe("친구의 링크", () => {
     expect([has("ux.bell.01.wish_join"), has("ux.bell.01.wish")]).toEqual([false, true]);
   });
 
+  it("종을 먼저 쳐도 「같이 걸기」 가 큰 단추로 남고 걸고 나면 내려간다", async () => {
+    await open({ time: eve(21, 0), sent: 3 });
+    const loud = at("ux.bell.01.strike")?.className;
+    await act(async () => night.hit(1));
+    const joins = document.querySelectorAll('[data-ux-key="ux.bell.01.wish_join"]');
+    expect(joins).toHaveLength(1);
+    expect(at("ux.bell.01.strike")?.className).not.toBe(loud);
+    expect(joins[0]?.compareDocumentPosition(at("ux.bell.01.together") as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    await click("ux.bell.01.wish_join");
+    await click("ux.bell.02.join");
+    expect([server.posts, has("ux.bell.01.wish_join"), has("ux.bell.01.together")]).toEqual([[3], false, true]);
+  });
+
+  it("줄이 안 되는 때에 오면 「같이 걸기」 대신 저장과 보내기가 있다", async () => {
+    server.down = true;
+    await open({ time: eve(21, 0), sent: 3 });
+    expect(lineText()).toContain(hang.off);
+    expect(["join", "send", "save", "other"].map((key) => has(`ux.bell.02.${key}`))).toEqual([false, true, true, true]);
+    server.down = false;
+    await wait(60_000);
+    expect(["join", "send", "save", "other"].map((key) => has(`ux.bell.02.${key}`))).toEqual([true, false, false, true]);
+  });
+
   it("종을 쳐도 주소의 소원 번호는 남는다", async () => {
     await open({ time: eve(21, 0), sent: 3 });
     window.history.replaceState(null, "", "/bell?n=2&w=3");
@@ -256,11 +289,74 @@ describe("줄이 닫혔을 때", () => {
   });
 });
 
+describe("내 줄에서 건너온 사람", () => {
+  const PAPERS = "bell:paper:2027";
+  const tied = () => [...document.querySelectorAll("[aria-labelledby=my-papers] li")].map((e) => e.textContent);
+
+  it("내 줄에 걸었던 종이가 모두의 줄 아래에 그대로 있고 오늘 한 장을 더 걸 수 있다", async () => {
+    const before = [{ wish: 2, day: "2026-12-27", from: "friend" }, { wish: 1, day: "2026-12-27" }, { wish: 7, day: "2026-12-31" }];
+    localStorage.setItem(PAPERS, JSON.stringify(before));
+    await open({ time: eve(21, 0) });
+    expect(tied()).toEqual([`${copy.wishes[6]}12월 31일`, `${copy.wishes[0]}12월 27일`]);
+    await click("ux.bell.02.open");
+    await pick(3);
+    expect(tied()).toHaveLength(3);
+    // 스위치를 다시 끄면 내 줄이 이 자리를 읽는다. 모두의 줄에 건 장도 거기 있어야 한다.
+    expect(JSON.parse(localStorage.getItem(PAPERS) ?? "null")).toEqual([...before, { wish: 3, day: "2026-12-31" }]);
+  });
+
+  it("줄을 불러오지 못해도 내 종이는 보인다. 건 적이 없으면 띠가 없다", async () => {
+    server.down = true;
+    await open({ time: eve(21, 0) });
+    expect(document.querySelector("#my-papers")).toBeNull();
+    cleanup();
+    localStorage.setItem(PAPERS, JSON.stringify([{ wish: 7, day: "2026-12-30" }]));
+    await open({ time: eve(21, 0) });
+    expect(lineText()).toContain(hang.off);
+    expect(tied()).toHaveLength(1);
+  });
+
+  it("내 줄이 만든 소원 링크로 와도 친구의 소원을 먼저 본다", async () => {
+    localStorage.setItem(PAPERS, JSON.stringify([{ wish: 7, day: "2026-12-30" }]));
+    await open({ time: eve(21, 0), sent: 3 });
+    expect(document.querySelector("#wish-line")?.closest("section")?.querySelector("[role=status]")?.textContent).toContain(`${hang.sent}${copy.wishes[2]}`);
+    await click("ux.bell.02.join");
+    expect(server.posts).toEqual([3]);
+  });
+});
+
+describe("여럿이 치는 종", () => {
+  it("받은 종을 열 때 친구가 친 횟수는 내 몫에서 빼지 않는다", async () => {
+    server.made = "room000001";
+    await open({ time: eve(21, 0), passed: 12 });
+    await act(async () => night.hit(1));
+    await click("ux.bell.01.together");
+    expect([night.pushed, localStorage.getItem("bell:mine:room000001")]).toEqual([["/bell/room000001"], "1"]);
+  });
+
+  it("치기가 닿지 않으면 치는 단추 바로 뒤에서 알린다", async () => {
+    server.down = true;
+    await open({ time: eve(21, 0), passed: 7, room: "r1" });
+    await act(async () => night.hit(1));
+    expect(at("ux.bell.01.strike")?.nextElementSibling?.textContent).toBe(play.together.failed);
+    expect(at("ux.bell.01.strike")?.nextElementSibling?.getAttribute("role")).toBe("alert");
+  });
+
+  it("내 몫을 다 치면 치는 단추에 있던 초점이 그 자리의 글로 간다", async () => {
+    await open({ time: eve(21, 0), passed: 7, room: "r1" });
+    act(() => at("ux.bell.01.strike")?.focus());
+    for (let i = 0; i < 3; i += 1) await act(async () => night.hit(1));
+    await wait(20);
+    expect(has("ux.bell.01.strike")).toBe(false);
+    expect(document.activeElement?.textContent).toBe(play.together.next);
+  });
+});
+
 describe("줄과 손", () => {
   it("늦게 온 옛 답은 방금 건 종이를 지우지 않는다", async () => {
     await open({ time: eve(21, 0) });
     let late = () => {};
-    vi.stubGlobal("fetch", (url: string, init?: RequestInit) => (init === undefined && url.endsWith("wishes") ? new Promise((done) => (late = () => done(board(5)))) : answer(url, init)));
+    vi.stubGlobal("fetch", (url: string, init?: RequestInit) => (init?.method === undefined && url.endsWith("wishes") ? new Promise((done) => (late = () => done(board(5)))) : answer(url, init)));
     await wait(60_000);
     await click("ux.bell.02.open");
     await pick(3);
@@ -287,6 +383,53 @@ describe("줄과 손", () => {
     await wait(6_000);
     expect(has("ux.bell.01.strike")).toBe(false);
     expect(night.cancelled).toBe(before + 1);
+  });
+
+  it("다 친 종에서 걸면 종 쪽 단추가 내려간 뒤에 줄로 움직인다", async () => {
+    await open({ time: eve(21, 0), passed: 33 });
+    await click("ux.bell.01.wish");
+    await wait(20);
+    const left: boolean[] = [];
+    Element.prototype.scrollIntoView = () => void left.push(has("ux.bell.01.wish"));
+    await pick(3);
+    await wait(20);
+    expect(left).toEqual([false]);
+  });
+
+  it("답이 15초 동안 오지 않으면 다시 걸 수 있다. 그동안 고른 칸만 흐리지 않다", async () => {
+    vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
+      const stop = new AbortController();
+      setTimeout(() => stop.abort(), ms);
+      return stop.signal;
+    });
+    await open({ time: eve(21, 0) });
+    await click("ux.bell.02.open");
+    server.answer = ({ signal }) => new Promise((_, fail) => signal?.addEventListener("abort", () => fail(new Error("늦었다"))));
+    await pick(3);
+    await wait(14_000);
+    const tiles = [...document.querySelectorAll<HTMLButtonElement>('[data-ux-key="ux.bell.02.pick"]')];
+    expect(tiles.every(({ disabled }) => disabled)).toBe(true);
+    expect(tiles.flatMap(({ className }, i) => (className.includes("disabled:opacity-60") ? [] : [i + 1]))).toEqual([3]);
+    await wait(2_000);
+    expect([has("ux.bell.02.pick"), at("ux.bell.02.retry")?.textContent]).toEqual([false, hang.retry]);
+  });
+
+  it("다른 탭에서 오늘 몫을 걸었으면 보내지 않고 그 장을 보인다", async () => {
+    await open({ time: eve(21, 0) });
+    await click("ux.bell.02.open");
+    hungOn("2026-12-31", 7);
+    await pick(3);
+    expect(server.posts).toEqual([]);
+    expect(lineText()).toContain(copy.wishes[6]);
+    expect([has("ux.bell.02.pick"), has("ux.bell.02.open"), saved()?.wish]).toEqual([false, false, 7]);
+  });
+
+  it("남은 자리의 수가 바뀔 때마다 소리 내어 읽지 않고 고른 소원은 읽는다", async () => {
+    await open({ time: eve(21, 0) });
+    const live = () => document.querySelector("#wish-line")?.closest("section")?.querySelector("[role=status]")?.getAttribute("aria-live");
+    expect(live()).toBe("off");
+    await tapPaper(1);
+    expect(live()).toBe("polite");
   });
 
   it("거는 단추 곁마다 무엇이 남는지 적혀 있다", async () => {

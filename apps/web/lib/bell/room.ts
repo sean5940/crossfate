@@ -2,6 +2,9 @@
 
 const JSON_POST = { method: "POST", headers: { "content-type": "application/json" } } as const;
 
+/** 답을 이만큼 기다려도 오지 않으면 실패로 본다. 더 줄이면 늦게 걸린 소원지를 실패로 보고 한 장 더 거는 일이 는다. */
+export const BELL_WAIT_MS = 15_000;
+
 /** 다시 물을 때까지의 시간(ms)이다. 변화가 없을수록 뜸하게 묻되 멈추지는 않는다. 켜 둔 채 0시를 기다리는 사람이 있다. */
 export function roomPollDelay(idleMs: number): number {
   if (idleMs < 60_000) return 5_000;
@@ -10,7 +13,7 @@ export function roomPollDelay(idleMs: number): number {
 
 async function ask(url: string, init?: RequestInit): Promise<Record<string, unknown> | null> {
   try {
-    const response = await fetch(url, init);
+    const response = await fetch(url, { ...init, signal: AbortSignal.timeout(BELL_WAIT_MS) });
     return response.ok ? ((await response.json()) as Record<string, unknown>) : null;
   } catch {
     return null;

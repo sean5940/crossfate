@@ -31,6 +31,7 @@ import { LAST_WISH_DAY, localDay } from "@/lib/bell/wish-room";
 
 import { BELL_NIGHT } from "./bell-night";
 import { ShareLink, bellWishUrl } from "./BellShare";
+import { dayText } from "./day-text";
 import { SavePicture } from "./SavePicture";
 import { createWishEngine, type WishEngine } from "./wish-engine";
 import { WishPicker, focusSoon } from "./WishPicker";
@@ -39,12 +40,6 @@ import { WishWords } from "./WishWords";
 /** 켜 둔 탭에서 날이 바뀌었는지 이만큼마다 본다. */
 const DAY_CHECK_MS = 30_000;
 const NONE: readonly HungPaper[] = [];
-
-/** 걸린 날을 그 언어의 말로 적는다. */
-function dayText(locale: string, day: string): string {
-  const [year = 0, month = 1, date = 1] = day.split("-").map(Number);
-  return new Intl.DateTimeFormat(locale, { month: "long", day: "numeric" }).format(new Date(year, month - 1, date));
-}
 
 export function WishPaper({
   copy,
@@ -116,6 +111,9 @@ export function WishPaper({
       setReading(null);
     }
     if (day !== dayRef.current) {
+      // 0시가 지나도 방금까지 보던 내 소원지를 펼쳐 둔다. 보내기와 저장이 눈앞에서 사라지지 않는다.
+      const before = hungOn(papersRef.current, dayRef.current);
+      if (before >= 0) setReading((now) => now ?? before);
       dayRef.current = day;
       setToday(day);
       setJustHung(false);
@@ -210,7 +208,8 @@ export function WishPaper({
     setPicking(false);
     setReading(null);
     sendBellSignal({ kind: "today", hung: true });
-    sectionRef.current?.scrollIntoView({ block: "start", behavior: smooth });
+    // 종 쪽 단추가 내려가 줄이 올라간 뒤에 움직인다.
+    requestAnimationFrame(() => sectionRef.current?.scrollIntoView({ block: "start", behavior: smooth }));
     focusSoon(resultRef);
   };
 
