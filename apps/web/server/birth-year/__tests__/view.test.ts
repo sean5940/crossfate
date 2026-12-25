@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { YEAR_INFO_YEARS } from "@/lib/birth-year/years";
+import { termIn } from "@/server/jeolgi/terms";
+
 import { ageIndexView, birthYearSeo, clockOf, samjaeView, turnTable, yearInfoView } from "../view";
 
 vi.mock("server-only", () => ({}));
@@ -91,6 +94,27 @@ describe("2027년 소개", () => {
     expect(past.lead).toContain("지난 정미년이에요");
     expect(past.countdown).toBe("설날은 2월 7일이었어요.");
     expect(past.turn.title).toBe("2027년 1·2월에 태어났으면 무슨 띠예요?");
+  });
+});
+
+describe("2028년 소개", () => {
+  const view = yearInfoView("ko", 2028, CHRISTMAS);
+
+  it("입춘 시각이 절기 쪽과 같고 바뀔 수 있다고 밝힌다", () => {
+    const term = termIn(2028, "ipchun");
+    expect(term).toMatchObject({ date: "2028-02-04", hour: 16, minute: 31 });
+    expect(view.turn.text).toContain("2월 4일 오후 4시 31분 입춘");
+    expect(view.turn.dates.ipchun).toMatchObject({ date: { year: 2028, month: 2, day: 4 }, hour: 16, minute: 31 });
+    expect(view.turn.note).toBe("2028년 입춘 시각은 한국천문연구원 값이에요. 공식 달력이 나오면 조금 바뀔 수 있어요.");
+  });
+
+  it("소개 쪽이 있는 해마다 절기 쪽에 값이 있으면 두 시각이 같다", () => {
+    const both = YEAR_INFO_YEARS.flatMap((year) => {
+      const term = termIn(year, "ipchun");
+      return term === null ? [] : [{ year, term, shown: yearInfoView("ko", year, CHRISTMAS).turn.dates.ipchun }];
+    });
+    expect(both.map(({ year }) => year)).toEqual([2027, 2028]);
+    for (const { year, term, shown } of both) expect([shown.hour, shown.minute], `${year}년`).toEqual([term.hour, term.minute]);
   });
 });
 
