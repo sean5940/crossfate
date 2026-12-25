@@ -1,5 +1,6 @@
 // 해설 글 화면의 고정 문구(UXDR-0010 2절). 글마다 바뀌지 않는 문구라 글 데이터와 따로 둔다.
-import type { GuideLang } from "./guide-types";
+import { GUIDE_TRANSLATIONS } from "../../content/guides/translations";
+import type { GuideLang, TranslatedGuideLang } from "./guide-types";
 
 export interface GuideUiCopy {
   indexTitle: string;
@@ -10,6 +11,10 @@ export interface GuideUiCopy {
   startLead: string;
   startLink: string;
 }
+
+const translatedUi = Object.fromEntries(
+  Object.entries(GUIDE_TRANSLATIONS).map(([lang, { ui }]) => [lang, ui]),
+) as Record<TranslatedGuideLang, GuideUiCopy>;
 
 export const GUIDE_UI_COPY: Readonly<Record<GuideLang, GuideUiCopy>> = {
   ko: {
@@ -30,4 +35,5 @@ export const GUIDE_UI_COPY: Readonly<Record<GuideLang, GuideUiCopy>> = {
     startLead: "You can make a free result from your birth date.",
     startLink: "Make my free result",
   },
+  ...translatedUi,
 };

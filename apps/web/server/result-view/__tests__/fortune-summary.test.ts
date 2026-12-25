@@ -94,4 +94,8 @@ describe("운세 요약 고르기", () => {
   it("줄 수 상수는 3이다", () => {
     expect(FORTUNE_SUMMARY_LINES).toBe(3);
   });
+
+  it("전각 끝 부호 뒤에는 띄어쓰기가 없어도 나누고 닫는 따옴표가 이어지면 나누지 않는다", () => {
+    expect(splitFortuneSentences("\u3042\u3002\u3044\uff01\u300d\u3046")).toEqual(["\u3042\u3002", "\u3044\uff01\u300d\u3046"]);
+  });
 });

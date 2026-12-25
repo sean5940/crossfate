@@ -29,7 +29,7 @@ import { normalizeSentenceForOverlap } from "../../../packages/narrate/src/subty
 import type { SubtypeSection } from "../../../packages/narrate/src/subtypes/subtype-sentences";
 import { TYPE_PAGE_FIXES, TYPE_PAGE_SECTIONS } from "../../../packages/narrate/src/subtypes/type-page-fixes";
 import type { TypePageFixes, TypePageSection } from "../../../packages/narrate/src/subtypes/type-page-fixes";
-import type { NarrateLocale } from "../../../packages/narrate/src/timing";
+import type { BaseNarrateLocale as NarrateLocale } from "../../../packages/narrate/src/rich/locales";
 import { REGRESSION_LOCALES, REGRESSION_REFERENCE_TEXT, REGRESSION_REFERENCE_TIME } from "./judgment-regression";
 import { readPinnedNodeVersion } from "./pinned-node";
 import { SUBTYPE_REGRESSION_PAIRS, subtypeFixtureInputs, subtypeKindFixtures } from "./subtype-sample";
@@ -317,7 +317,7 @@ function fixedText(
   section: TypePageSection,
   index: number,
 ): string | undefined {
-  return fixes[locale][typeKey]?.[section]?.[index];
+  return fixes[locale]?.[typeKey]?.[section]?.[index];
 }
 
 const SECTIONS: readonly SubtypeSection[] = ["personality", "wealth"];

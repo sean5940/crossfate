@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * 해설 글 언어판 이동 인수 테스트: 일본어를 켠 설정의 이동(040), 한쪽 언어판만 있는 글의 이동(043), 언어판 판정 표(044).
+ * 해설 글 언어판 이동 인수 테스트: 글이 없는 언어를 켠 설정의 이동(040), 한쪽 언어판만 있는 글의 이동(043), 언어판 판정 표(044).
  */
 
 import { JSDOM } from "jsdom";
@@ -52,10 +52,12 @@ afterEach(() => {
   resetRequestHost();
 });
 
+/** 해설 글이 아직 없는 언어를 켠 설정이다. 태국어 글을 넣으면 글이 없는 다른 언어로 바꾼다. */
+const ENV_TH = { ENABLED_LOCALES: "ko,en,ja,th" } as const;
 const KEY = (name: string) => `ux.seo_geo_aeo.${name}`;
 
-describe("일본어를 더 켠 설정의 해설 글 이동", () => {
-  it("TC-seo-geo-aeo-040 일본어를 더 켠 설정에서 일본어 해설 글·목록 경로가 영어판으로 308 이동한다", async () => {
+describe("글이 없는 언어를 더 켠 설정의 해설 글 이동", () => {
+  it("TC-seo-geo-aeo-040 해설 글이 없는 태국어를 더 켠 설정에서 태국어 해설 글·목록 경로가 영어판으로 308 이동한다", async () => {
     const articles = getGuideArticles();
     const english = articles.find((a) => a.lang === "en");
     expect(english, "en 판이 있는 첫 글").toBeDefined();
@@ -68,14 +70,14 @@ describe("일본어를 더 켠 설정의 해설 글 이동", () => {
     }
     if (!redirects.ok || !config.ok || !pathMod.ok) return;
 
-    stubEnvs({ ...ENV_JA });
-    expect(redirects.value.guideRedirectFor(`/ja/guides/${slug}`, ENV_JA), "글 이동").toEqual({ status: 308, location: `/en/guides/${slug}` });
-    expect(redirects.value.guideRedirectFor("/ja/guides", ENV_JA), "목록 이동").toEqual({ status: 308, location: "/en/guides" });
-    expect(redirects.value.guideRedirectFor(`/ja/guides/${slug}/`, ENV_JA), "끝 빗금 글 이동").toEqual({ status: 308, location: `/en/guides/${slug}` });
+    stubEnvs({ ...ENV_TH });
+    expect(redirects.value.guideRedirectFor(`/th/guides/${slug}`, ENV_TH), "글 이동").toEqual({ status: 308, location: `/en/guides/${slug}` });
+    expect(redirects.value.guideRedirectFor("/th/guides", ENV_TH), "목록 이동").toEqual({ status: 308, location: "/en/guides" });
+    expect(redirects.value.guideRedirectFor(`/th/guides/${slug}/`, ENV_TH), "끝 빗금 글 이동").toEqual({ status: 308, location: `/en/guides/${slug}` });
 
-    const rules = redirects.value.buildGuideRedirects({ articles, enabled: config.value.enabledLocales(ENV_JA) });
-    expect(rules, "글 이동 규칙").toContainEqual({ source: `/ja/guides/${slug}`, destination: `/en/guides/${slug}`, permanent: true });
-    expect(rules, "목록 이동 규칙").toContainEqual({ source: "/ja/guides", destination: "/en/guides", permanent: true });
+    const rules = redirects.value.buildGuideRedirects({ articles, enabled: config.value.enabledLocales(ENV_TH) });
+    expect(rules, "글 이동 규칙").toContainEqual({ source: `/th/guides/${slug}`, destination: `/en/guides/${slug}`, permanent: true });
+    expect(rules, "목록 이동 규칙").toContainEqual({ source: "/th/guides", destination: "/en/guides", permanent: true });
 
     const article = await renderOutcome(PROD_ORIGIN + `/en/guides/${slug}`);
     expect(article.state, `이동한 글 렌더 ${article.error}`).toBe("ok");
@@ -84,7 +86,7 @@ describe("일본어를 더 켠 설정의 해설 글 이동", () => {
     expect(list.state, `이동한 목록 렌더 ${list.error}`).toBe("ok");
     const listTitle = new JSDOM(list.html).window.document.querySelector(`[data-ux-key="${KEY("02.page_title")}"]`)?.textContent?.trim();
     expect(listTitle, "이동한 목록 02.page_title").toBe("Guides");
-    expect(pathMod.value.splitPublicPath(`/en/guides/${slug}`, ENV_JA)?.locale, "이동 경로의 locale").toBe("en");
+    expect(pathMod.value.splitPublicPath(`/en/guides/${slug}`, ENV_TH)?.locale, "이동 경로의 locale").toBe("en");
 
     const locs = await sitemapLocs();
     expect(locs.length, "사이트맵 항목 수").toBeGreaterThan(0);
@@ -95,11 +97,11 @@ describe("일본어를 더 켠 설정의 해설 글 이동", () => {
       const meta = await attempt(() => metadataOf(PROD_ORIGIN + pp(a.lang, `/guides/${a.slug}`)));
       languages.push(...Object.values(meta.ok ? (meta.value.alternates?.languages ?? {}) : {}).map(String));
     }
-    expect(languages.length, "20편 대체 주소 수").toBeGreaterThan(0);
-    const underJa = (address: string) => underPath(pathOf(address), "/ja/guides");
-    expect(locs.filter(underJa), "사이트맵 안 /ja/guides").toEqual([]);
-    expect(mdLinks(llms).filter((l) => underJa(l.url)), "llms.txt 안 /ja/guides").toEqual([]);
-    expect(languages.filter(underJa), "대체 주소 안 /ja/guides").toEqual([]);
+    expect(languages.length, "글 대체 주소 수").toBeGreaterThan(0);
+    const underTh = (address: string) => underPath(pathOf(address), "/th/guides");
+    expect(locs.filter(underTh), "사이트맵 안 /th/guides").toEqual([]);
+    expect(mdLinks(llms).filter((l) => underTh(l.url)), "llms.txt 안 /th/guides").toEqual([]);
+    expect(languages.filter(underTh), "대체 주소 안 /th/guides").toEqual([]);
   }, 300_000);
 });
 

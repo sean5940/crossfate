@@ -14,7 +14,7 @@ const NAME_KEY = "ux.type_intro_pages_32.02.type_name";
 
 function renderList(): HTMLElement {
   const root = document.createElement("div");
-  root.innerHTML = renderToStaticMarkup(<TypeIndexList />);
+  root.innerHTML = renderToStaticMarkup(<TypeIndexList locale="ko" />);
   return root;
 }
 

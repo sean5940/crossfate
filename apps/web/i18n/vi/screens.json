@@ -45,5 +45,9 @@
     "freeNote": "Bạn xem được toàn bộ luận giải miễn phí.",
     "loadError": "Chưa tải được phần luận giải chi tiết.",
     "reloadButton": "Tải lại"
+  },
+  "sourceNote": {
+    "label": "Tài liệu tham khảo",
+    "selfInterpretation": "Phần luận giải này không tìm thấy quy tắc trong các sách mệnh lý có tên tuổi, nên theo cách diễn giải riêng của CROSSFATE."
   }
 }

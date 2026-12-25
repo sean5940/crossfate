@@ -1,16 +1,19 @@
 import { TYPE_KEYS } from "@crossfate/axes";
 import type { DomainId, TypeKey } from "@crossfate/axes";
-import { domainCopy, typeNames, typePageSentences, type Locale, type TypePageSection } from "@crossfate/narrate";
+import { domainCopy, isNarrateLocale, typeNames, typePageSentences, type Locale, type TypePageSection } from "@crossfate/narrate";
 
-import { TYPE_PAGE_COPY_KO, TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
+import type { TypePageLocale } from "@/content/type-pages/locales";
 import type { TypePageCopy } from "@/content/type-pages/type-pages.ko";
+import { fmt } from "@/i18n/format";
 import { publicPath } from "@/i18n/public-path";
 import { fromSlug, toSlug } from "@/lib/typeSlug";
 import type { CopyCheck } from "@/server/guides/guide-copy";
 import type { FaqItem } from "@/server/seo/json-ld";
 
-import { SYSTEM_NAMES_KO, SYSTEM_ORDER, SYSTEM_VALUE_LABELS_KO, SYSTEM_VALUE_SHORT_KO } from "./system-values";
+import { SYSTEM_ORDER } from "./system-values";
 import type { SystemId } from "./system-values";
+import { TYPE_PAGE_PACKS } from "./type-page-packs";
+import type { TypePagePack } from "./type-page-packs";
 import { LEADING_LIFT_MIN, getTypeProfiles, typeProfile } from "./type-profiles";
 import type { TypeProfile, TypeProfilesFile } from "./type-profiles";
 
@@ -30,24 +33,24 @@ export function typeKeyForSlug(slug: string): TypeKey | null {
   }
 }
 
-export function typePageHeading(typeKey: TypeKey): string {
-  return typeNames("ko")[typeKey]?.name ?? "";
+export function typePageHeading(typeKey: TypeKey, locale: TypePageLocale = "ko"): string {
+  return typeNames(locale)[typeKey]?.name ?? "";
 }
 
-export function typeTagline(typeKey: TypeKey, locale: "ko"): string {
+export function typeTagline(typeKey: TypeKey, locale: TypePageLocale): string {
   return typeNames(locale)[typeKey]?.blurb ?? "";
 }
 
-export function typePageSlug(typeKey: TypeKey): string {
-  return toSlug(typePageHeading(typeKey));
+export function typePageSlug(typeKey: TypeKey, locale: TypePageLocale = "ko"): string {
+  return toSlug(typePageHeading(typeKey, locale));
 }
 
-export function typePagePath(typeKey: TypeKey): string {
-  return publicPath("ko", `/type/${typePageSlug(typeKey)}`);
+export function typePagePath(typeKey: TypeKey, locale: TypePageLocale = "ko"): string {
+  return publicPath(locale, `/type/${typePageSlug(typeKey, locale)}`);
 }
 
-export function typeIndexPath(): string {
-  return publicPath("ko", "/type");
+export function typeIndexPath(locale: TypePageLocale = "ko"): string {
+  return publicPath(locale, "/type");
 }
 
 export interface TypeDomainBody {
@@ -67,13 +70,13 @@ const SENTENCE_SECTION: Partial<Record<DomainId, TypePageSection>> = {
 
 /**
  * 유형 페이지 영역 절의 첫 문단·설명 문단·짚을 점 목록이다.
- * 한국어·영어 다섯 절은 새로 쓴 문장을 덮어쓴 `typePageSentences` 를 `[headline, copy, ...points]` 순서로 읽는다.
+ * 문장 자료가 있는 언어(`isNarrateLocale`)의 다섯 절은 새로 쓴 문장을 덮어쓴 `typePageSentences` 를 `[headline, copy, ...points]` 순서로 읽는다.
  * 그 밖의 언어는 `domainCopy` 글 그대로다.
  */
 export function typeDomainBody(domain: DomainId, side: number, typeKey: TypeKey, locale: Locale): TypeDomainBody {
   const copy = domainCopy(domain, side, locale);
   const section = SENTENCE_SECTION[domain];
-  if (section === undefined || (locale !== "ko" && locale !== "en")) {
+  if (section === undefined || !isNarrateLocale(locale)) {
     return { headline: copy.headline, copy: copy.copy, points: copy.points };
   }
   const [headline = copy.headline, body = copy.copy, ...points] = typePageSentences(typeKey, section, locale);
@@ -87,71 +90,64 @@ export interface TypeSystemRow {
   body: string;
 }
 
-const valueLabelsOf = (typeKey: TypeKey, system: SystemId): readonly string[] =>
-  typeProfile(typeKey).leading[system].map((value) => SYSTEM_VALUE_LABELS_KO[system][value] ?? "");
+const valueLabelsOf = (typeKey: TypeKey, system: SystemId, locale: TypePageLocale): readonly string[] =>
+  typeProfile(typeKey).leading[system].map((value) => TYPE_PAGE_PACKS[locale].valueLabels[system][value] ?? "");
 
 /** 네 체계를 `SYSTEM_ORDER` 순서로 낸다. 문구가 없는 유형이면 풀이는 빈 문자열이다. */
-export function typeSystemRows(typeKey: TypeKey): readonly TypeSystemRow[] {
+export function typeSystemRows(typeKey: TypeKey, locale: TypePageLocale = "ko"): readonly TypeSystemRow[] {
+  const pack = TYPE_PAGE_PACKS[locale];
   return SYSTEM_ORDER.map((system) => ({
     system,
-    name: SYSTEM_NAMES_KO[system],
-    valueLabels: valueLabelsOf(typeKey, system),
-    body: TYPE_PAGE_COPY_KO[typeKey]?.systems[system] ?? "",
+    name: pack.systemNames[system],
+    valueLabels: valueLabelsOf(typeKey, system, locale),
+    body: pack.types[typeKey]?.systems[system] ?? "",
   }));
 }
 
-export function typeSystemValueLine(row: TypeSystemRow): string {
-  return row.valueLabels.join(", ");
+export function typeSystemValueLine(row: TypeSystemRow, locale: TypePageLocale = "ko"): string {
+  return row.valueLabels.join(TYPE_PAGE_PACKS[locale].listSeparator);
 }
 
 /** 유형 문구의 질문 둘 뒤에 모든 유형이 같은 고정 질문을 붙인다. 문구가 없는 유형이면 빈 목록이다. */
-export function typeFaqItems(typeKey: TypeKey): readonly FaqItem[] {
-  const copy = TYPE_PAGE_COPY_KO[typeKey];
-  return copy === undefined ? [] : [...copy.faq, TYPE_PAGE_UI_COPY_KO.faqFixed];
+export function typeFaqItems(typeKey: TypeKey, locale: TypePageLocale = "ko"): readonly FaqItem[] {
+  const pack = TYPE_PAGE_PACKS[locale];
+  const copy = pack.types[typeKey];
+  return copy === undefined ? [] : [...copy.faq, pack.ui.faqFixed];
 }
 
 /** 뒷붙이(` - 교차운세`) 앞 꼴이다. 붙이는 쪽은 `generateMetadata` 와 `publicPageTitle` 이다. */
-export function typePageTitle(typeKey: TypeKey): string {
-  return `${typePageHeading(typeKey)}: 사주 ${valueLabelsOf(typeKey, "saju")[0] ?? ""}·${valueLabelsOf(typeKey, "western")[0] ?? ""} 유형 풀이`;
+export function typePageTitle(typeKey: TypeKey, locale: TypePageLocale = "ko"): string {
+  return fmt(TYPE_PAGE_PACKS[locale].titleTemplate, {
+    name: typePageHeading(typeKey, locale),
+    saju: valueLabelsOf(typeKey, "saju", locale)[0] ?? "",
+    western: valueLabelsOf(typeKey, "western", locale)[0] ?? "",
+  });
 }
 
-export function typePageDescription(typeKey: TypeKey): string {
-  const firstLabels = SYSTEM_ORDER.map((system) => valueLabelsOf(typeKey, system)[0] ?? "");
-  const withExamples = typeProfile(typeKey).examples.length > 0 ? "와 생년월일 예시" : "";
-  return `사주·서양 점성술·수비학·태국 점성술로 본 ${typePageHeading(typeKey)}. ${firstLabels.join(", ")}에서 자주 나오는 유형의 풀이${withExamples}를 볼 수 있어요.`;
+export function typePageDescription(typeKey: TypeKey, locale: TypePageLocale = "ko"): string {
+  const pack = TYPE_PAGE_PACKS[locale];
+  const firstLabels = SYSTEM_ORDER.map((system) => valueLabelsOf(typeKey, system, locale)[0] ?? "");
+  return fmt(pack.descriptionTemplate, {
+    name: typePageHeading(typeKey, locale),
+    values: firstLabels.join(pack.listSeparator),
+    examples: typeProfile(typeKey).examples.length > 0 ? pack.descriptionExamples : "",
+  });
 }
 
 const MASK = "◇";
 
 /** 그 유형 끌린 값의 라벨과 짧은 이름이다. 긴 이름부터 가려야 `일간 정화` 가 `일간 ◇` 로 남지 않는다. */
-function leadingNames(profile: TypeProfile, system: SystemId): readonly string[] {
+function leadingNames(profile: TypeProfile, system: SystemId, pack: TypePagePack): readonly string[] {
   const ids = profile.leading[system];
   const names = [
-    ...ids.map((id) => SYSTEM_VALUE_LABELS_KO[system][id] ?? ""),
-    ...ids.map((id) => SYSTEM_VALUE_SHORT_KO[system][id] ?? ""),
+    ...ids.map((id) => pack.valueLabels[system][id] ?? ""),
+    ...ids.map((id) => pack.valueShort[system][id] ?? ""),
   ].filter((name) => name !== "");
   return [...new Set(names)].sort((a, b) => b.length - a.length);
 }
 
 const maskNames = (text: string, names: readonly string[]): string => names.reduce((rest, name) => rest.split(name).join(MASK), text);
 
-/**
- * 끌림이 `LEADING_LIFT_MIN` 미만인 값은 `chooseLeading` 이 하나도 못 고른 체계에서 가장 큰 값일 뿐이라 평균보다 조금 높을 뿐이다.
- * 그런 값을 이 낱말로 말하면 통계보다 세게 말한 것이다. 문구를 훑어 걸린 낱말을 더한다.
- */
-export const STRONG_CLAIM_WORDS: readonly string[] = [
-  "눈에 띄게",
-  "가장 눈에 띄",
-  "두드러지",
-  "훨씬",
-  "가장 자주",
-  "가장 많이",
-  "가장 앞서",
-  "압도적",
-  "대부분",
-  "월등",
-  "단연",
-];
 
 /** 그 유형 그 체계 끌린 값 가운데 끌림이 `LEADING_LIFT_MIN` 미만인 값이다. 통계 칸이 없으면 약하다고 보지 않는다. */
 function weakLeadingIds(profile: TypeProfile, system: SystemId): readonly string[] {
@@ -162,22 +158,29 @@ function weakLeadingIds(profile: TypeProfile, system: SystemId): readonly string
 }
 
 /** 글이 그 값을 가리키는 이름이다. 수비학 짧은 이름은 숫자 하나라 다른 숫자에 걸리므로 라벨(`생명수 7`)만 쓴다. */
-const mentionNames = (system: SystemId, id: string): readonly string[] =>
-  system === "numerology" ? [SYSTEM_VALUE_LABELS_KO[system][id] ?? ""] : [SYSTEM_VALUE_SHORT_KO[system][id] ?? "", SYSTEM_VALUE_LABELS_KO[system][id] ?? ""];
+const mentionNames = (pack: TypePagePack, system: SystemId, id: string): readonly string[] =>
+  system === "numerology" ? [pack.valueLabels[system][id] ?? ""] : [pack.valueShort[system][id] ?? "", pack.valueLabels[system][id] ?? ""];
 
-const strongWordIn = (text: string): string | undefined => STRONG_CLAIM_WORDS.find((word) => text.includes(word));
+/**
+ * 끌림이 `LEADING_LIFT_MIN` 미만인 값은 `chooseLeading` 이 하나도 못 고른 체계에서 가장 큰 값일 뿐이라 평균보다 조금 높을 뿐이다.
+ * 그런 값을 `strongWords` 낱말로 말하면 통계보다 세게 말한 것이다. 문구를 훑어 걸린 낱말을 언어 묶음에 더한다.
+ */
+const strongWordIn = (pack: TypePagePack, text: string): string | undefined => pack.strongWords.find((word) => text.includes(word));
 
 /**
  * 문구 32개가 ADR-0032 2.2 규칙을 지키는지 본다. 위반마다 `<유형 키>: <이유>` 한 줄이고 지키면 빈 목록이다.
  * 규칙: 32 키가 모두 있고 그 밖 키가 없다 / 풀이·질문·답이 비지 않았다 / 풀이마다 그 체계 끌린 값의 짧은 이름이 모두 든다 /
  * 첫째 질문에 유형 이름과 사주 첫 값이 든다 / 둘째 질문에 서양·수비학·태국 값 이름 하나가 든다 /
  * 네 체계 절 본문이 유형끼리 다르다 / 값 이름을 가린 풀이가 같은 체계의 다른 유형과 같지 않다(같은 틀 복사) /
- * 끌림이 `LEADING_LIFT_MIN` 미만인 값의 체계 풀이와 그 값을 말하는 FAQ 답에 `STRONG_CLAIM_WORDS` 가 없다(통계보다 세게 말하지 않는다).
+ * 끌림이 `LEADING_LIFT_MIN` 미만인 값의 체계 풀이와 그 값을 말하는 FAQ 답에 그 언어의 `strongWords` 가 없다(통계보다 세게 말하지 않는다).
  */
 export function validateTypePageCopy(
-  copy: Readonly<Record<TypeKey, TypePageCopy>> = TYPE_PAGE_COPY_KO,
+  copyOrDefault?: Readonly<Record<TypeKey, TypePageCopy>>,
   profiles: TypeProfilesFile = getTypeProfiles(),
+  locale: TypePageLocale = "ko",
 ): readonly string[] {
+  const pack = TYPE_PAGE_PACKS[locale];
+  const copy = copyOrDefault ?? pack.types;
   const problems: string[] = [];
   for (const typeKey of Object.keys(copy)) {
     if (!TYPE_KEYS.includes(typeKey)) problems.push(`${typeKey}: 유형 키가 아니다`);
@@ -191,7 +194,7 @@ export function validateTypePageCopy(
       continue;
     }
     for (const system of SYSTEM_ORDER) {
-      if (typeCopy.systems[system].trim() === "") problems.push(`${typeKey}: ${SYSTEM_NAMES_KO[system]} 풀이가 비었다`);
+      if (typeCopy.systems[system].trim() === "") problems.push(`${typeKey}: ${pack.systemNames[system]} 풀이가 비었다`);
     }
     typeCopy.faq.forEach((item, index) => {
       if (item.question.trim() === "") problems.push(`${typeKey}: FAQ ${index + 1} 질문이 비었다`);
@@ -211,34 +214,34 @@ export function validateTypePageCopy(
     for (const system of SYSTEM_ORDER) {
       const body = typeCopy.systems[system];
       for (const id of profile.leading[system]) {
-        const short = SYSTEM_VALUE_SHORT_KO[system][id] ?? "";
-        if (!body.includes(short)) problems.push(`${typeKey}: ${SYSTEM_NAMES_KO[system]} 풀이에 ${short} 이(가) 없다`);
+        const short = pack.valueShort[system][id] ?? "";
+        if (!body.includes(short)) problems.push(`${typeKey}: ${pack.systemNames[system]} 풀이에 ${short} 이(가) 없다`);
       }
-      const maskedBody = `${system}\n${maskNames(body, leadingNames(profile, system))}`;
+      const maskedBody = `${system}\n${maskNames(body, leadingNames(profile, system, pack))}`;
       const sameBody = masked.get(maskedBody);
       if (sameBody === undefined) masked.set(maskedBody, typeKey);
-      else problems.push(`${typeKey}: ${SYSTEM_NAMES_KO[system]} 풀이가 ${sameBody} 와 값 이름만 다르다`);
+      else problems.push(`${typeKey}: ${pack.systemNames[system]} 풀이가 ${sameBody} 와 값 이름만 다르다`);
 
       for (const id of weakLeadingIds(profile, system)) {
-        const short = SYSTEM_VALUE_SHORT_KO[system][id] ?? "";
-        const bodyWord = strongWordIn(body);
-        if (bodyWord !== undefined) problems.push(`${typeKey}: ${SYSTEM_NAMES_KO[system]} 풀이가 끌림 ${LEADING_LIFT_MIN} 미만인 ${short} 을(를) 센 말 "${bodyWord}" 로 풀었다`);
-        const names = mentionNames(system, id).filter((name) => name !== "");
+        const short = pack.valueShort[system][id] ?? "";
+        const bodyWord = strongWordIn(pack, body);
+        if (bodyWord !== undefined) problems.push(`${typeKey}: ${pack.systemNames[system]} 풀이가 끌림 ${LEADING_LIFT_MIN} 미만인 ${short} 을(를) 센 말 "${bodyWord}" 로 풀었다`);
+        const names = mentionNames(pack, system, id).filter((name) => name !== "");
         typeCopy.faq.forEach((item, index) => {
           if (!names.some((name) => `${item.question}\n${item.answer}`.includes(name))) return;
-          const faqWord = strongWordIn(item.answer);
+          const faqWord = strongWordIn(pack, item.answer);
           if (faqWord !== undefined) problems.push(`${typeKey}: FAQ ${index + 1} 답이 끌림 ${LEADING_LIFT_MIN} 미만인 ${short} 을(를) 센 말 "${faqWord}" 로 말한다`);
         });
       }
     }
 
     const [first, second] = typeCopy.faq;
-    const sajuFirst = SYSTEM_VALUE_SHORT_KO.saju[profile.leading.saju[0] ?? ""] ?? "";
-    if (!first.question.includes(typePageHeading(typeKey)) || !first.question.includes(sajuFirst)) {
+    const sajuFirst = pack.valueShort.saju[profile.leading.saju[0] ?? ""] ?? "";
+    if (!first.question.includes(typePageHeading(typeKey, locale)) || !first.question.includes(sajuFirst)) {
       problems.push(`${typeKey}: FAQ 1 질문에 유형 이름과 ${sajuFirst} 이(가) 모두 있어야 한다`);
     }
     const otherNames = (["western", "numerology", "thai"] as const).flatMap((system) =>
-      profile.leading[system].map((id) => SYSTEM_VALUE_LABELS_KO[system][id] ?? ""),
+      profile.leading[system].map((id) => pack.valueLabels[system][id] ?? ""),
     );
     if (!otherNames.some((name) => second.question.includes(name))) {
       problems.push(`${typeKey}: FAQ 2 질문에 ${otherNames.join(", ")} 가운데 하나가 있어야 한다`);
@@ -249,7 +252,7 @@ export function validateTypePageCopy(
 
 /** 서버 번들이 `node:fs` 를 끌어오지 않게 `check` 기본값을 두지 않는다. 시험·스크립트가 `conventionsCopyCheck()` 를 넘긴다. */
 export function typePageCopyViolations(
-  copy: Readonly<Record<TypeKey, TypePageCopy>> = TYPE_PAGE_COPY_KO,
+  copy: Readonly<Record<TypeKey, TypePageCopy>> = TYPE_PAGE_PACKS.ko.types,
   check?: CopyCheck,
 ): readonly { typeKey: TypeKey | null; field: string; rule: string; detail: string }[] {
   if (check === undefined) throw new Error("check 를 넘겨야 한다. 기본값 conventionsCopyCheck() 는 node:fs 를 쓴다.");
@@ -289,7 +292,7 @@ const UI_ALLOWED_REASONS: readonly string[] = ["AI 투 표현: 이 유형"];
 
 /** 고정 문구의 글 칸 전부를 `[칸 이름, 글]` 로 낸다. 중첩인 `faqFixed` 는 `faqFixed.question` 꼴이다. */
 function uiCopyFields(): readonly (readonly [string, string])[] {
-  return Object.entries(TYPE_PAGE_UI_COPY_KO).flatMap(([field, value]) =>
+  return Object.entries(TYPE_PAGE_PACKS.ko.ui).flatMap(([field, value]) =>
     typeof value === "string"
       ? [[field, value] as const]
       : Object.entries(value).map(([inner, text]) => [`${field}.${inner}`, String(text)] as const),

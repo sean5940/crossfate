@@ -60,7 +60,7 @@ export interface PageTarget {
 export function pageCall(url: string): PageTarget {
   const segments = new URL(url).pathname.split("/").filter((s) => s !== "");
   const first = segments[0];
-  const locale = first === "en" || first === "ja" ? first : "ko";
+  const locale = first === "en" || first === "ja" || first === "th" ? first : "ko";
   const rest = locale === first ? segments.slice(1) : segments;
   const [head, tail, ...more] = rest;
 

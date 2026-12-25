@@ -6,7 +6,7 @@
 
 import type { TypeKey } from "@crossfate/axes";
 
-import type { TypePageFixes, TypePageSection } from "./type-page-fixes";
+import type { TypePageFixTable, TypePageSection } from "./type-page-fixes";
 import { TYPE_PAGE_FIXES_KO_CAREER } from "./type-page-fixes-ko-career";
 import { TYPE_PAGE_FIXES_KO_CAREER_2 } from "./type-page-fixes-ko-career-2";
 import { TYPE_PAGE_FIXES_KO_FLOW } from "./type-page-fixes-ko-flow";
@@ -31,7 +31,7 @@ const BY_SECTION: Readonly<Record<TypePageSection, SectionFixes>> = {
 };
 
 /** 절별 기록을 유형 키 → 절 → 자리 꼴로 합친다. 기록이 없는 절은 칸을 두지 않는다. */
-function mergeSections(): TypePageFixes["ko"] {
+function mergeSections(): TypePageFixTable {
   const merged: Partial<Record<TypeKey, Partial<Record<TypePageSection, Readonly<Record<number, string>>>>>> = {};
   for (const [section, fixes] of Object.entries(BY_SECTION) as [TypePageSection, SectionFixes][]) {
     for (const [typeKey, slots] of Object.entries(fixes) as [TypeKey, Readonly<Record<number, string>>][]) {
@@ -41,4 +41,4 @@ function mergeSections(): TypePageFixes["ko"] {
   return merged;
 }
 
-export const TYPE_PAGE_FIXES_KO: TypePageFixes["ko"] = mergeSections();
+export const TYPE_PAGE_FIXES_KO: TypePageFixTable = mergeSections();

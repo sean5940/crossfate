@@ -28,11 +28,14 @@ describe("유형 해설 페이지의 앞말 붙은 이름", () => {
     }
   });
 
-  it("영어 줄은 이름을 모두 싣고 앞말이 없는 로캘은 줄을 내지 않는다", () => {
+  it("영어·일본어 줄은 이름을 모두 싣고 앞말이 없는 로캘은 줄을 내지 않는다", () => {
     const key = TYPE_KEYS[0]!;
-    const line = shownAsLine(key, "en") ?? "";
-    for (const name of prefixedTypeNames(key, "en")) expect(line.includes(name)).toBe(true);
-    expect(shownAsLine(key, "ja")).toBeNull();
-    expect(prefixedTypeNames(key, "ja")).toEqual([]);
+    for (const locale of ["en", "ja"] as const) {
+      const line = shownAsLine(key, locale) ?? "";
+      expect(prefixedTypeNames(key, locale).length, locale).toBeGreaterThan(0);
+      for (const name of prefixedTypeNames(key, locale)) expect(line.includes(name)).toBe(true);
+    }
+    expect(shownAsLine(key, "th")).toBeNull();
+    expect(prefixedTypeNames(key, "th")).toEqual([]);
   });
 });

@@ -5,7 +5,7 @@
 import { computeTimingIndicators, judgeE2 } from "@crossfate/axes";
 import type { E2Judgement, TimingBand } from "@crossfate/axes";
 import type { BirthInput } from "@crossfate/engines";
-import { timingSentence } from "@crossfate/narrate";
+import { isNarrateLocale, timingSentence } from "@crossfate/narrate";
 import type { Locale as AppLocale, NarrateLocale } from "@crossfate/narrate";
 
 import { copyLocaleOf } from "@/i18n/config";
@@ -18,9 +18,9 @@ export interface TimingReading {
   judgement: E2Judgement;
 }
 
-/** 시기 문장 사전은 한국어와 영어뿐이라 그 밖의 로캘은 영어로 읽는다. 화면 글은 `timingTextOf` 가 번역을 먼저 찾는다. */
+/** 결과 문장 자료가 없는 로캘은 영어로 읽는다. 화면 글은 `timingTextOf` 가 번역을 먼저 찾는다. */
 export function narrateLocaleOf(locale: AppLocale): NarrateLocale {
-  return copyLocaleOf(locale);
+  return isNarrateLocale(locale) ? locale : copyLocaleOf(locale);
 }
 
 /** 결과 화면에 보이는 시기 문장이다. 번역이 있으면 그 언어로 낸다. */

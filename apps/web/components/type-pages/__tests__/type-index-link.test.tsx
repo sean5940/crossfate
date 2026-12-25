@@ -161,7 +161,7 @@ describe("유형 목록 허브 링크", () => {
   });
 
   it("허브 링크를 그리면 /type 으로 가는 링크 하나가 허브 링크 키를 달고 나온다", () => {
-    const root = htmlRoot(renderToStaticMarkup(<TypeIndexLink uxKey={HUB_LINK_KEY} />));
+    const root = htmlRoot(renderToStaticMarkup(<TypeIndexLink uxKey={HUB_LINK_KEY} locale="ko" />));
     const links = root.querySelectorAll("a");
     expect(links).toHaveLength(1);
     expect(links[0]!.getAttribute("href")).toBe("/type");
