@@ -8,6 +8,7 @@ import { birthYearSeo, type BirthYearPage } from "@/server/birth-year/view";
 import { alternatesMetadata } from "./alternates";
 import { breadcrumbJsonLdBlock, webPageJsonLdBlock } from "./page-json-ld";
 import { findPublicPage, type PublicPage } from "./public-pages";
+import { sharePreview } from "./share-cards";
 
 function pageOf(page: BirthYearPage): PublicPage {
   const key = page.kind === "year" ? `year_info:${page.year}` : page.kind;
@@ -16,13 +17,14 @@ function pageOf(page: BirthYearPage): PublicPage {
   return found;
 }
 
-export function birthYearMetadata(page: BirthYearPage, locale: BirthYearLocale, now: Date): Metadata {
-  const { title, description } = birthYearSeo(locale, page, now);
+export function birthYearMetadata(target: BirthYearPage, locale: BirthYearLocale, now: Date): Metadata {
+  const page = pageOf(target);
+  const { title, description } = birthYearSeo(locale, target, now);
   return {
     title,
     description,
-    openGraph: { title, description, type: "website" },
-    alternates: alternatesMetadata(pageOf(page), locale),
+    ...sharePreview(page, locale, { title, description }),
+    alternates: alternatesMetadata(page, locale),
   };
 }
 
