@@ -54,6 +54,11 @@
     { "binding": "LANDING", "dataset": "crossfate_landing" },
     { "binding": "CRAWL", "dataset": "crossfate_crawl" }
   ],
+  // 종 만들기와 소원지 걸기를 접속 주소마다 1분에 30번까지만 받는다(server/bell/guard.ts).
+  // 이 바인딩은 환경이 물려받지 않아 env.dev·env.preview 에도 적는다.
+  "ratelimits": [
+    { "name": "BELL_GUARD", "namespace_id": "3301", "simple": { "limit": 30, "period": 60 } }
+  ],
   // 배포 뒤 대시보드에서 켠 값을 코드가 다시 덮지 않도록 둔다.
   // ENABLED_LOCALES·GLOBAL_LAUNCH·GLOBAL_SALES 세 값은 여기에 vars 로 박지 않고 대시보드나 배포 때 넣는다.
   // 박으면 keep_vars 로 지켜 둔 대시보드 값을 덮고 개발 서버와 프리뷰까지 영어가 켜진다.
@@ -80,6 +85,9 @@
           "database_id": "dcbcefbf-c80c-42ee-ad7b-3f324c606430",
           "migrations_dir": "migrations"
         }
+      ],
+      "ratelimits": [
+        { "name": "BELL_GUARD", "namespace_id": "3301", "simple": { "limit": 30, "period": 60 } }
       ]
     },
     // 자동 배포(S6)의 미리보기 Worker. 운영 Worker 의 버전 미리보기가 아니라 따로 둔 Worker 다(ADR-0043 2.4).
@@ -99,6 +107,9 @@
           "database_id": "3370ccf6-b589-4232-8547-d4b8a6dc1ac7",
           "migrations_dir": "migrations"
         }
+      ],
+      "ratelimits": [
+        { "name": "BELL_GUARD", "namespace_id": "3301", "simple": { "limit": 30, "period": 60 } }
       ]
     }
   }
