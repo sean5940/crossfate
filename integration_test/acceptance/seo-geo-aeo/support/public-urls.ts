@@ -73,9 +73,9 @@ export function newyearDdiIndexCount(l: string): number {
   return l === "ko" || l === "en" ? 1 : 0;
 }
 
-/** 새해 연하장(`/newyear/card`)의 수다. 한국어만 1이다. */
+/** 새해 연하장(`/newyear/card`)의 수다. 한국어와 영어만 1이다. */
 export function newyearCardCount(l: string): number {
-  return l === "ko" ? 1 : 0;
+  return l === "ko" || l === "en" ? 1 : 0;
 }
 
 /** 가족 띠·삼재 화면(`/newyear/family`)의 수다. 한국어와 영어만 1이다. */

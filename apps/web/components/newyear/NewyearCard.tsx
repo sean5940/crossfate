@@ -14,7 +14,7 @@ import type copyByLocale from "@/i18n/newyear-card.json";
 import { downloadBlob } from "@/lib/bell/picture";
 import { GREETING_KINDS, readCardHash, type CardPick, type GreetingKind } from "@/lib/newyear/card-link";
 import { drawCardPicture } from "@/lib/newyear/card-picture";
-import { CARD_NAME_MAX, CARD_STYLES, CARD_TEXT_MAX, cardScene, type CardStyle } from "@/lib/newyear/card-scene";
+import { CARD_STYLES, cardScene, type CardStyle } from "@/lib/newyear/card-scene";
 import type { DdiSlug } from "@/server/newyear/constants";
 import { kitImageSrc, type KitAsset } from "@/server/newyear/kit-names";
 
@@ -46,12 +46,14 @@ export function NewyearCard({
   toNames,
   animals,
   address,
+  limits,
 }: {
   copy: CardCopy;
   toNames: Readonly<Record<GreetingKind, string>>;
   animals: readonly CardAnimal[];
   /** 카드 아래에 적는 주소다. */
   address: string;
+  limits: { text: number; name: number };
 }): JSX.Element {
   const id = useId();
   const linked = readCardHash(useSyncExternalStore(onHash, () => window.location.hash, () => ""));
@@ -66,7 +68,7 @@ export function NewyearCard({
   const to = picked.to ?? linked.to;
   const animal = animals.find((one) => one.slug === slug) ?? animals[0]!;
   const text = draft ?? animal.greetings[to];
-  const scene = cardScene(style, { text, name, seal: [copy.seal[0] ?? "", copy.seal[1] ?? ""], address });
+  const scene = cardScene(style, { hello: copy.hello[to], text, name, seal: [copy.seal[0] ?? "", copy.seal[1] ?? ""], address });
   const dollSrc = kitImageSrc(animal.asset, 720);
 
   useEffect(() => () => {
@@ -74,7 +76,7 @@ export function NewyearCard({
   }, [saved]);
 
   const pageUrl = () => new URL(animal.path, window.location.origin).toString();
-  const words = () => [text.trim(), name.trim()].filter(Boolean).join("\n");
+  const words = () => [copy.hello[to], text.trim(), name.trim()].filter(Boolean).join("\n");
   const draw = () => drawCardPicture(scene, dollSrc, getComputedStyle(document.documentElement).getPropertyValue("--kr-font-serif") || "serif");
 
   /** 앱 안 브라우저는 내려받기를 조용히 막는다. 만든 그림을 화면에도 두어 길게 눌러 저장할 수 있게 한다. */
@@ -112,14 +114,14 @@ export function NewyearCard({
         <div className="min-[1100px]:sticky min-[1100px]:top-6">
           <h1 className={`${KR_DISPLAY} pt-3 pb-3 text-center`}>{copy.title}</h1>
           <div className="outline-2 outline-(--kr-seam-line)" data-newyear-card={style}>
-            <CardArt scene={scene} dollSrc={dollSrc} label={copy.art.replace("{name}", animal.name).replace("{text}", text)} />
+            <CardArt scene={scene} dollSrc={dollSrc} label={copy.art.replace("{name}", animal.name).replace("{text}", `${copy.hello[to]}. ${text}`)} />
           </div>
         </div>
       </div>
 
       <div className="grid min-w-0 content-start gap-0.5">
         <KrPiece as="div">
-          <Choices legend={copy.form.ddi} className="grid-cols-6 gap-1">
+          <Choices legend={copy.form.ddi} className={`${animals.some((one) => one.name.length > 4) ? "grid-cols-4" : "grid-cols-6"} gap-1`}>
             {animals.map((one) => (
               <label
                 key={one.slug}
@@ -154,13 +156,13 @@ export function NewyearCard({
               {copy.form.text}
             </label>
             <span className={`${KR_CAPTION} text-(--kr-text-muted) tabular-nums`}>
-              {text.length}/{CARD_TEXT_MAX}
+              {text.length}/{limits.text}
             </span>
           </div>
           <textarea
             id={`${id}-text`}
-            rows={4}
-            maxLength={CARD_TEXT_MAX}
+            rows={limits.text > 100 ? 7 : 5}
+            maxLength={limits.text}
             autoComplete="off"
             value={text}
             onChange={(event) => setDraft(event.target.value)}
@@ -178,7 +180,7 @@ export function NewyearCard({
           <input
             id={`${id}-name`}
             type="text"
-            maxLength={CARD_NAME_MAX}
+            maxLength={limits.name}
             autoComplete="off"
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -243,7 +245,7 @@ function Choice({ name, label, checked, onChoose }: { name: string; label: strin
       }
     >
       <input type="radio" name={name} checked={checked} onChange={onChoose} className="sr-only" />
-      {checked ? <KrIcon name="check" size={20} /> : null}
+      {checked ? <KrIcon name="check" size={20} className="max-[429px]:hidden" /> : null}
       {label}
     </label>
   );

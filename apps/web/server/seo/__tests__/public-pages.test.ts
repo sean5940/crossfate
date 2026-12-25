@@ -51,7 +51,7 @@ describe("등록표 구성", () => {
     );
     expect(counts).toEqual({ home: 1, system: 4, compare: 6, type_index: 1, type: 32, omikuji: 1, newyear_ddi: 12, legal: 3, bell: 1, newyear: 1, newyear_ddi_index: 1, newyear_card: 1, newyear_family: 1, date_tool: 3, sonnal: 14, age: 1, year_info: 2, samjae: 1, age_year: 12 });
     expect(pages).toHaveLength(98);
-    expect(pathTotal).toBe(180);
+    expect(pathTotal).toBe(181);
   });
 
   it("제야의 종은 약관 바로 뒤에 글이 있는 언어(한국어·영어·일본어)마다 주소 하나를 둔다", () => {
@@ -190,9 +190,9 @@ describe("등록표 구성", () => {
 
 describe("공개 페이지 수", () => {
   it("그 언어 경로가 있는 항목만 세고 영어를 끄면 영어는 0이다", () => {
-    // 위 등록표 구성 시험의 경로 합 180 = 한국어 98 + 영어 82 (연하장은 한국어에만 있고 약관 3개도 공통 영어 판이 있고 나이표 묶음 열여섯은 2027년 소개만 영어 판이 있다)
+    // 위 등록표 구성 시험의 경로 합 181 = 한국어 98 + 영어 83 (약관 3개도 공통 영어 판이 있고 나이표 묶음 열여섯은 2027년 소개만 영어 판이 있다)
     expect(countPublicPages("ko", KO_EN)).toBe(98);
-    expect(countPublicPages("en", KO_EN)).toBe(82);
+    expect(countPublicPages("en", KO_EN)).toBe(83);
     expect(countPublicPages("en", { ENABLED_LOCALES: "ko" })).toBe(0);
   });
 });

@@ -2,7 +2,8 @@
   "ko": {
     "title": "연하장 만들기",
     "seoTitle": "연하장 만들기, 2027년 새해 인사 카드 무료",
-    "seoDescription": "받을 사람의 띠를 고르면 그 띠 인형이 든 2027년 정미년 연하장이 나와요. 어른, 친구, 아이에게 보낼 새해 인사말 서른여섯 개가 들어 있고 글을 고쳐서 그림으로 바로 보낼 수 있어요.",
+    "seoDescription": "「새해 복 많이 받으세요」를 띠 인형이 든 연하장으로 보내요. 받을 사람의 띠를 고르면 2027년 정미년 카드가 바로 나와요. 어른, 친구, 아이에게 맞는 새해 인사말 서른여섯 개가 들어 있고 글을 고쳐 그림으로 보낼 수 있어요.",
+    "hello": { "parent": "새해 복 많이 받으세요", "friend": "새해 복 많이 받아", "child": "새해 복 많이 받아" },
     "seal": ["2027", "정미년"],
     "art": "{name} 인형이 든 2027년 연하장. {text}",
     "entry": "연하장으로 만들기",
@@ -40,6 +41,93 @@
         "2027년은 정미년 양의 해라서 첫 카드에 양이 앉아 있어요."
       ],
       "readTitle": "받는 사람의 2027년 미리 읽기"
+    }
+  },
+  "en": {
+    "title": "New Year Card Maker",
+    "seoTitle": "Free New Year Card Maker for 2027, Year of the Goat",
+    "seoDescription": "Pick their zodiac animal and a 2027 New Year card is ready to send. Choose from 36 greetings for elders, friends and kids, change the words, add your name and share it as a picture. Free, no sign-up.",
+    "hello": { "parent": "Happy New Year", "friend": "Happy New Year", "child": "Happy New Year" },
+    "seal": ["2027", "GOAT"],
+    "art": "2027 New Year card with a {name} figure. {text}",
+    "entry": "Make it a card",
+    "link": {
+      "title": "2027 New Year cards",
+      "button": "Make a card with their animal"
+    },
+    "form": {
+      "ddi": "Their zodiac animal",
+      "to": "Who is it for?",
+      "text": "Message",
+      "reset": "Go back to the suggested message",
+      "name": "From",
+      "nameHint": "Optional",
+      "style": "Card style",
+      "styles": { "jogak": "Patchwork", "jagae": "Mother-of-pearl" },
+      "privacy": "Your message and name are never saved. The card is drawn on this device."
+    },
+    "send": {
+      "image": "Send as a picture",
+      "save": "Save",
+      "text": "Send text",
+      "address": "A link to the 2027 reading for {name} goes along with it.",
+      "saved": "Picture saved. If it didn't save, press and hold the picture below.",
+      "savedAlt": "Your card",
+      "copied": "Text and link copied",
+      "copyFailed": "Couldn't copy it. Press and hold the text below to copy.",
+      "failed": "Couldn't make the picture. Please try again."
+    },
+    "about": {
+      "title": "When to send a New Year card",
+      "sentences": [
+        "Send it for January 1, or for Korean New Year (Seollal), which falls on Sunday, February 7 in 2027.",
+        "2027 is the Year of the Goat in the Korean zodiac, so a goat sits on the first card."
+      ],
+      "readTitle": "Read 2027 for their sign"
+    }
+  },
+  "ja": {
+    "title": "ひつじ年の年賀状を作る",
+    "seoTitle": "ひつじ年の年賀状を無料で作成、LINEで送れる2027年の画像",
+    "seoDescription": "2027年、ひつじ年の年賀状をスマホで作れます。相手の干支を選ぶと十二支の人形が入ったカードができ、目上の方、友だち、子どもへのあいさつ文も36通り入っています。文を直して、LINEで送れる画像にできます。",
+    "hello": { "parent": "明けましておめでとうございます", "friend": "あけましておめでとう", "child": "あけましておめでとう" },
+    "seal": ["2027", "ひつじ年"],
+    "art": "{name}の人形が入った2027年の年賀状。{text}",
+    "entry": "年賀状にする",
+    "link": {
+      "title": "2027年 ひつじ年の年賀状",
+      "button": "相手の干支で年賀状を作る"
+    },
+    "form": {
+      "ddi": "相手の干支",
+      "to": "誰に送りますか",
+      "text": "あいさつ文",
+      "reset": "用意された文に戻す",
+      "name": "差出人",
+      "nameHint": "なくてもかまいません",
+      "style": "カードの柄",
+      "styles": { "jogak": "パッチワーク", "jagae": "螺鈿" },
+      "privacy": "書いた文と名前は保存しません。カードはこの端末の中で描きます。"
+    },
+    "send": {
+      "image": "画像で送る",
+      "save": "画像を保存",
+      "text": "文だけ送る",
+      "address": "{name}の2027年の運勢のリンクも一緒に送られます。",
+      "saved": "画像を保存しました。保存されていないときは、下の画像を長押ししてください。",
+      "savedAlt": "作った年賀状",
+      "copied": "文とリンクをコピーしました",
+      "copyFailed": "コピーできませんでした。下の文を長押ししてコピーしてください。",
+      "failed": "画像を作れませんでした。もう一度押してください。"
+    },
+    "about": {
+      "title": "年賀状はいつまでに送る？",
+      "sentences": [
+        "年賀状は元日に届くように送り、遅くなっても松の内（1月7日ごろ）までに送ります。",
+        "LINEで送れる画像なので、元日の朝に作っても間に合います。",
+        "2027年はひつじ年なので、最初のカードには羊が座っています。"
+      ],
+      "readTitle": "相手の2027年を先に読む"
     }
   }
 }

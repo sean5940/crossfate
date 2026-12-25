@@ -372,7 +372,7 @@ describe("ADR-0076 상수의 값", () => {
       newyear: ["ko", "en", "ja", "zh-hant", "th", "vi"],
       newyear_family: ["ko", "en", "ja", "zh-hant", "th", "vi"],
       newyear_ddi_index: ["ko", "en", "ja", "zh-hant", "th", "vi"],
-      newyear_card: ["ko"],
+      newyear_card: ["ko", "en", "ja"],
       newyear_ddi: ["ko", "en", "ja", "zh-hant", "th", "vi"],
       date_tool: "enabled",
       sonnal: "enabled",
