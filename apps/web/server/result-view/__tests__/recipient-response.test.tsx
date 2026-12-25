@@ -472,6 +472,58 @@ describe("받은 사람에게 맞춘 화면", () => {
     expect(doc.getElementById(hint ?? "")?.textContent).toBe(copy.nicknameHint);
   });
 
+  it("전에 결과를 만든 적이 있는 받은 사람에게는 바로 보기 단추가 폼 앞에 있고 초대한 사람의 생일은 없다", async () => {
+    named("r-a", "Sam");
+    named("r-b", "나래");
+    const invite = await pageOf("invite");
+    for (const locale of ["ko", "en", "ja"] as const) {
+      const copy = friendBoardCopy(locale);
+      held.cookie = await ownerCookieHeader(["r-b", "r-c"]);
+      const html = await pageHtml(invite, locale, "r-a");
+      const doc = new JSDOM(html).window.document;
+      const taps = [...doc.querySelectorAll('[data-ux-key="ux.friend_board.01.one_tap"]')];
+      expect(taps.map((b) => b.textContent)).toEqual([
+        fmt(copy.oneTap.named, { name: "나래" }),
+        fmt(copy.oneTap.unnamed, { month: 7, day: 7, date: "July 7" }),
+      ]);
+      const filled = [...doc.querySelectorAll('[data-ui="button-primary"]')];
+      expect(filled, locale).toEqual([taps[0]]);
+      expect(filled[0]!.closest('[data-ui="patch"]')?.className).toContain("kr-saemosi");
+      expect(orderOf(html, ["ux.friend_board.01.one_tap", "ux.epic_20261104.06.invite_form"])).toEqual([
+        "ux.friend_board.01.one_tap",
+        "ux.epic_20261104.06.invite_form",
+      ]);
+      expect(doc.body.textContent).toContain(copy.oneTap.notice);
+      expect(doc.body.textContent).toContain(copy.oneTap.other);
+      expect(doc.body.textContent).not.toContain(getMessages(locale).ui.invite.lead);
+      expect(found(html, tracesOf(["r-a"], locale)), locale).toEqual([]);
+    }
+  });
+
+  it("바로 볼 수 없는 브라우저의 초대 화면은 쿠키가 없을 때와 글자 하나까지 같다", async () => {
+    named("r-a", "Sam");
+    const invite = await pageOf("invite");
+    const child: StoredReading = { id: "r-child", input: { date: "2020-01-02" }, createdAt: "2026-11-02T01:00:00.000Z" };
+    const self: StoredReading = { id: "r-self", nickname: "Sam", input: { date: personOf("r-a").input.date }, createdAt: "2026-11-02T01:00:00.000Z" };
+    held.readings.set(child.id, child).set(self.id, self);
+    const wrong = (await ownerCookieHeader(["r-b"])).replace("own_r-b=", "own_r-c=");
+    const cases: [string, AppLocale, string][] = [
+      ["서명이 틀린 쿠키", "ko", wrong],
+      ["지워진 결과", "ko", await ownerCookieHeader(["r-gone"])],
+      ["초대한 사람과 같은 사람", "ko", await ownerCookieHeader([self.id])],
+      ["나이 미달", "en", await ownerCookieHeader([child.id])],
+      ["동의를 받는 언어", "zh-hant", await ownerCookieHeader(["r-b"])],
+      ["동의를 받는 언어", "vi", await ownerCookieHeader(["r-b"])],
+    ];
+    for (const [name, locale, cookie] of cases) {
+      held.cookie = "";
+      const plain = await pageHtml(invite, locale, "r-a");
+      expect(plain).not.toContain("ux.friend_board.01.one_tap");
+      held.cookie = cookie;
+      expect(await pageHtml(invite, locale, "r-a"), `${name} ${locale}`).toBe(plain);
+    }
+  });
+
   it("카카오톡 안에서 연 받은 사람에게만 바깥 브라우저로 가는 길을 보인다", async () => {
     const invite = await pageOf("invite");
     const ask = async () =>

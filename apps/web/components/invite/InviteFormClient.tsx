@@ -7,13 +7,13 @@
  */
 import { createContext, useCallback, useContext, type JSX, type ReactNode } from "react";
 
-import type { FormState } from "@/app/actions";
+import type { FormState, MatchSubmitResult } from "@/app/actions";
 import { trackEventThen } from "@/lib/analytics/client";
 import type { InviteRole } from "@/server/invite/invite-role";
 
 export interface InviteFormClientProps {
   role: InviteRole;
-  submit: (formData: FormData) => Promise<{ ok: true; matchPath: string } | { ok: false; state: FormState }>;
+  submit: (formData: FormData) => Promise<MatchSubmitResult>;
   children: ReactNode;
 }
 
@@ -29,8 +29,9 @@ export function useInjectedFormAction(): FormAction | null {
   return useContext(InjectedFormActionContext);
 }
 
-export function InviteFormClient({ role, submit, children }: InviteFormClientProps): JSX.Element {
-  const action = useCallback<FormAction>(
+/** 궁합을 만들고 `invite_submit` 을 보낸 뒤 옮겨 가는 제출 동작이다. 폼과 바로 보기 단추가 함께 쓴다. */
+export function useInviteAction(role: InviteRole, submit: InviteFormClientProps["submit"]): FormAction {
+  return useCallback<FormAction>(
     async (_prev, formData) => {
       // 저장소 오류는 여기서 받지 않고 그대로 던져 오류 경계로 보낸다.
       const result = await submit(formData);
@@ -41,5 +42,9 @@ export function InviteFormClient({ role, submit, children }: InviteFormClientPro
     },
     [role, submit],
   );
+}
+
+export function InviteFormClient({ role, submit, children }: InviteFormClientProps): JSX.Element {
+  const action = useInviteAction(role, submit);
   return <InjectedFormActionContext.Provider value={action}>{children}</InjectedFormActionContext.Provider>;
 }

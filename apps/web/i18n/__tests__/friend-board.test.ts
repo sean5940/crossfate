@@ -21,7 +21,7 @@ describe("친구 궁합판의 글", () => {
     expect(all.map(([key]) => key)).toEqual(texts(dictionary.ko).map(([key]) => key));
     for (const [key, text] of all) {
       expect(text.trim(), key).not.toBe("");
-      expect(fmt(text, { name: "Sam", count: 3 }), key).not.toMatch(/[{}[\]]/);
+      expect(fmt(text, { name: "Sam", count: 3, month: 3, day: 15, date: "March 15" }), key).not.toMatch(/[{}[\]]/);
       if (locale !== "ko") expect(text, key).not.toMatch(/[가-힣]/);
     }
   });

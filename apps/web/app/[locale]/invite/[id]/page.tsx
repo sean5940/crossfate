@@ -3,13 +3,14 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { createMatch } from "@/app/actions";
+import { createMatch, matchWithMine } from "@/app/actions";
 import { BirthForm } from "@/components/BirthForm";
 import { PrivacyNotice, PrivacySummary, formUxKey, getFormPrivacyMessages, privacyPolicyHref } from "@/components/forms/PrivacySummary";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { BoardPeople, BoardSlots } from "@/components/invite/FriendBoard";
 import { InviteFormClient } from "@/components/invite/InviteFormClient";
 import { INVITE_FORM_PATCH, InvitePageBody, getInviteFormMessages } from "@/components/invite/InvitePageBody";
+import { OneTapMatch } from "@/components/invite/OneTapMatch";
 import { RefreshOnReturn } from "@/components/invite/RefreshOnReturn";
 import { SendLinkBox } from "@/components/invite/SendLinkBox";
 import { friendBoardUxKey } from "@/components/invite/ux-key";
@@ -36,6 +37,7 @@ import { underAgeNoticeText } from "@/server/age-gate/notice";
 import { loadFriendBoard, type FriendBoard } from "@/server/invite/friend-board";
 import { getInviteRoleCheck } from "@/server/invite/invite-role";
 import { inviteShareImage, kakaoKeyFor } from "@/server/invite/invite-send";
+import { loadOneTapPeople } from "@/server/invite/one-tap";
 import { readRequestCookieHeader } from "@/server/result-view/request-cookie";
 
 const OPEN_OUTSIDE_CLASS = `${KR_LABEL} inline-flex min-h-12 items-center underline underline-offset-4`;
@@ -62,7 +64,9 @@ export default async function InvitePage({ params }: Params) {
   const inviter = await getReading(id);
   if (!inviter) notFound();
   // 초대 주소의 아이디가 곧 초대한 사람의 결과 아이디다. 그 결과의 소유 쿠키가 있으면 만든 사람이다.
-  const role = await getInviteRoleCheck().roleOf({ inviteId: id, inviterResultId: id }, await readRequestCookieHeader());
+  const cookieHeader = await readRequestCookieHeader();
+  const role = await getInviteRoleCheck().roleOf({ inviteId: id, inviterResultId: id }, cookieHeader);
+  const oneTapPeople = role === "owner" ? [] : await loadOneTapPeople(inviter, locale, cookieHeader);
 
   const boardCopy = friendBoardCopy(locale);
   // 받은 사람의 화면에서는 읽지 않는다. 누가 몇 명 봤는지는 만든 사람만 안다.
@@ -110,8 +114,8 @@ export default async function InvitePage({ params }: Params) {
       <InviteFormClient role={role} submit={createMatch}>
         <BirthForm
           submitLabel={formMessages.submit}
-          // 만든 사람에게는 보내기가 먼저라 그 단추만 채운다.
-          submitVariant={role === "owner" ? "secondary" : "primary"}
+          // 만든 사람에게는 보내기가, 전에 넣은 사람에게는 바로 보기가 먼저라 그 단추만 채운다.
+          submitVariant={role === "owner" || oneTapPeople.length > 0 ? "secondary" : "primary"}
           defaultCountry={country}
           inviterId={id}
           // 받은 사람은 자기 이름을 넣으므로 생년월일 화면과 같은 「닉네임」 이다.
@@ -174,7 +178,17 @@ export default async function InvitePage({ params }: Params) {
         role={role}
         // 닉네임이 없으면 "상대"라 "상대과의"가 되지 않게 틀이 받침을 본다.
         title={role === "owner" ? boardCopy.title : fmt(t.title, { who })}
-        lead={role === "owner" ? ownerLead(boardCopy, board) : t.lead}
+        lead={role === "owner" ? ownerLead(boardCopy, board) : oneTapPeople.length > 0 ? boardCopy.oneTap.notice : t.lead}
+        oneTap={
+          oneTapPeople.length > 0 ? (
+            <>
+              <OneTapMatch inviterId={id} people={oneTapPeople} submit={matchWithMine} />
+              <p data-ux-key={friendBoardUxKey("01", "one_tap_other")} className={`mt-2 ${KR_CAPTION} text-(--kr-text-muted)`}>
+                {boardCopy.oneTap.other}
+              </p>
+            </>
+          ) : null
+        }
         leadLink={leadLink}
         form={form}
         howTo={howTo}

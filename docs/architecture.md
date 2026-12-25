@@ -156,7 +156,7 @@ crossfate/
 ### 4.3 저장소
 
 - 고르기: `apps/web/lib/db/index.ts` 가 `getCloudflareContext().env.DB` 가 있으면 `d1Store`, 없으면(로컬 `next dev`) `fileStore` 를 쓴다. 한 번 고르면 모듈 안에 캐시한다.
-- 인터페이스: `apps/web/lib/db/types.ts` 의 `Store` — `saveReading`·`getReading`·`deleteReading`·`saveMatch`·`getMatch`·`listMatchesOf`·`deleteMatch`·`findPurchase`·`recordPurchase`·`markPurchaseRefunded`, `kind: "file" | "d1"`.
+- 인터페이스: `apps/web/lib/db/types.ts` 의 `Store` — `saveReading`·`getReading`·`deleteReading`·`saveMatch`·`getMatch`·`listMatchesOf`·`findMatchBetween`·`deleteMatch`·`findPurchase`·`recordPurchase`·`markPurchaseRefunded`, `kind: "file" | "d1"`.
 - D1(운영·개발 서버): 이관은 `apps/web/migrations/` 의 번호 순서 파일 여덟이다.
   - `apps/web/migrations/0001_init.sql` — 표 정의
   - `apps/web/migrations/0002_purchase_payment.sql` — 결제 열 `amount`·`payment_id`·`refunded_at` 추가
@@ -183,6 +183,7 @@ crossfate/
   - 결과를 지우는 새 경로는 이 목록을 모두 거쳐야 한다.
   - 궁합 하나만 지우는 `deleteMyMatch` 는 `deleteMatch` 로 그 궁합과 주간 열람 줄만 지운다. 두 결과 가운데 하나를 만든 브라우저만 지울 수 있고 구매 기록이 있는 궁합은 지우지 않는다(`apps/web/server/invite/match-owner.ts`).
 - 초대 화면에 모인 궁합: `apps/web/server/invite/friend-board.ts` 의 `loadFriendBoard` 가 그 결과가 든 최근 궁합 200건을 읽어 장면마다 잘 맞는 사람을 고른다. 결과를 만든 브라우저의 응답에서만 읽는다. 상대의 닉네임과 궁합 아이디만 화면으로 넘기고 상대의 생년월일과 결과 아이디는 넘기지 않는다. 궁합 화면의 결과 링크도 그 결과를 만든 브라우저에만 둔다.
+- 전에 넣은 생년월일로 바로 보기: 초대받은 브라우저에 소유 쿠키가 있으면 `apps/web/server/invite/one-tap.ts` 가 그 결과를 여섯 개까지 읽어 세 사람까지 단추로 낸다. 서버 액션 `matchWithMine` 은 소유 쿠키를 다시 확인하고 두 결과의 궁합이 이미 있으면(`findMatchBetween`) 새로 만들지 않는다. 결과와 소유 쿠키는 만들지 않는다. 동의를 받는 언어에서는 폼으로만 넣는다.
 - 매일 도는 정리: Worker 의 예약 작업이 `apps/web/lib/db/daily-cleanup.ts` 의 `runDailyCleanup` 을 부른다. 보관 기간이 지난 결과·구매 기록과 130일이 지난 뽑기 기록을 따로 지운다. 하나가 실패해도 다른 하나는 돌고 실패는 예약 작업의 실패로 남는다.
 - 받은 사람에게 싣지 않는 것: 네 기둥·별자리·생명수 같은 계산값과 태어난 곳은 결과를 만든 브라우저의 응답에만 싣는다. 접힌 본문도 응답에 들어가므로 가리지 않고 아예 만들지 않는다. 날짜 별명이 태어난 월일과 띠를 말하므로 나이·태어난 해·요일 가운데 하나만 더 보여도 생년월일이 하나로 정해진다. 그래서 무료 열기의 열 해 흐름(나이 구간과 「지금」 표시)과 행운 구획(태국 달력의 해, 요일과 짝인 색·방향, 생명수와 짝인 숫자)도 받은 사람에게는 만들지 않는다. 공유 미리보기 그림에도 요일과 요일에서 나온 강점을 싣지 않는다. `apps/web/server/result-view/__tests__/recipient-response.test.tsx` 가 결과·궁합·초대·그룹·공유 그림을 여섯 언어로 본다.
 - 구매 기록 계약: `recordPurchase` 와 `markPurchaseRefunded` 의 약속은 `apps/web/lib/db/types.ts` 주석이 정하고 `apps/web/lib/db/d1.ts` 와 `apps/web/lib/db/file.ts` 가 함께 지킨다.

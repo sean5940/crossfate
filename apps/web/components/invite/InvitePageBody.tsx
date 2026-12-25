@@ -20,6 +20,8 @@ export interface InvitePageBodyProps {
   role: InviteRole;
   title: string;
   lead: string;
+  /** 전에 넣은 생년월일로 바로 보는 단추다. 이 브라우저에서 결과를 만든 적이 있는 받은 사람에게만 있다. */
+  oneTap?: JSX.Element | null;
   /** 리드 아래에 덧붙이는 한 줄이다. 카카오톡 안에서 연 사람에게만 있다. */
   leadLink?: JSX.Element | null;
   form: JSX.Element;
@@ -39,7 +41,7 @@ const SQUEEZE = "max-[840px]:supports-[height:1svh]:[--invite-squeeze:clamp(0px,
 export const INVITE_FORM_PATCH =
   "pt-[calc(20px-var(--invite-squeeze,0px)*.15)] [&_form>*:not(:last-child)]:mb-[calc(24px-var(--invite-squeeze,0px)*.17)]";
 
-export function InvitePageBody({ role, title, lead, leadLink, form, howTo, sendLinkBox, board }: InvitePageBodyProps): JSX.Element {
+export function InvitePageBody({ role, title, lead, oneTap, leadLink, form, howTo, sendLinkBox, board }: InvitePageBodyProps): JSX.Element {
   return (
     <div className={`${SQUEEZE} max-w-2xl pt-[calc(16px-var(--invite-squeeze,0px)*.2)]`}>
       <TrackOnMount event="invite_view" params={{ role }} />
@@ -47,6 +49,7 @@ export function InvitePageBody({ role, title, lead, leadLink, form, howTo, sendL
         <Patch tone="kr-saemosi" weave className="py-[calc(20px-var(--invite-squeeze,0px)*.15)]">
           <h1 className={KR_HEADLINE}>{title}</h1>
           <p className={`mt-2 ${KR_BODY} text-(--kr-text-muted)`}>{lead}</p>
+          {oneTap}
           {leadLink}
         </Patch>
         {role === "owner" ? (

@@ -49,7 +49,7 @@ function inputKey(input: BirthInput): string {
   return JSON.stringify(entries.sort(([a], [b]) => (a < b ? -1 : 1)));
 }
 
-function isMyTest(me: StoredReading, other: StoredReading, owned: ReadonlySet<string>): boolean {
+export function isMyTest(me: StoredReading, other: StoredReading, owned: ReadonlySet<string>): boolean {
   const mine = cleanNickname(me.nickname);
   const theirs = cleanNickname(other.nickname);
   if (mine !== undefined && mine === theirs && me.input.date === other.input.date) return true;
