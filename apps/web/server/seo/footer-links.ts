@@ -27,6 +27,7 @@ const TOOL_KEYS = [
   "sonnal:index",
   "age",
   "samjae",
+  "zodiac",
   "sinsal_index",
   "korean_name",
 ];

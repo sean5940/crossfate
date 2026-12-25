@@ -44,6 +44,7 @@ const HEAD_FILES: Readonly<Record<PublicPageKind, string>> = {
   age: "server/seo/birth-year-head.ts",
   year_info: "server/seo/birth-year-head.ts",
   samjae: "server/seo/birth-year-head.ts",
+  zodiac: "server/seo/zodiac-head.ts",
   age_year: "server/seo/birth-year-head.ts",
   sinsal_index: "server/seo/sinsal-head.ts",
   sinsal: "server/seo/sinsal-head.ts",
