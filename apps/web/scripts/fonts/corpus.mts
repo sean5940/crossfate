@@ -12,8 +12,8 @@ const TEXT_DIRS = [
   ...["app", "components", "content", "i18n", "lib", "server"].map((dir) => `apps/web/${dir}`),
   ...["axes", "engines", "match", "narrate"].map((dir) => `packages/${dir}/src`),
 ];
-/** 시험과 기기 글꼴로 그리는 언어의 글 */
-const SKIP = /__tests__|__golden__|\.test\.|(^|[/.])(ar|id|ja|th|vi|zh-hans|zh-hant)([/.]|$)|-(ja|th|vi|zh-hant)\./;
+/** 시험과 기기 글꼴로 그리는 언어의 글, 넣은 이름마다 다른 글자가 나오는 이름 읽기 사전이다. 드문 이름의 글자는 나머지 벌이 맡는다. */
+const SKIP = /__tests__|__golden__|hangul-name\/|\.test\.|(^|[/.])(ar|id|ja|th|vi|zh-hans|zh-hant)([/.]|$)|-(ja|th|vi|zh-hant)\./;
 
 interface WholeText {
   /** 저장소 루트 기준 파일이나 폴더 */
@@ -30,6 +30,8 @@ const FEAST_NAMES: WholeText = { from: "apps/web/content/hwangap/ko.json", only:
 const AXIS_NAMES: WholeText = { from: "packages/axes/src/definitions.ts", only: /(?:label|negative|positive): "([^"]+)"/g };
 /** 종을 칠 때 바뀌는 글이다. 서른세 번을 다 쳐야 나오는 글도 있다. */
 const BELL_COPY: WholeText = { from: "apps/web/content/bell/copy" };
+/** 본관과 성이다. 다른 나라 판의 지방 쓰는 법에서 성을 넣어야 목록으로 나온다. */
+const CLANS: WholeText = { from: "packages/engines/src/jibang/clans.ts" };
 /** 이름 궁합 그림의 글이다. */
 const NAME_PICTURE: WholeText = { from: "apps/web/content/name-match/ko.json", only: /"picture": \{([^}]+)\}/g };
 
@@ -41,7 +43,7 @@ const WHOLE_TEXTS: Partial<Record<Face["name"], readonly WholeText[]>> = {
   "serif-400": [{ from: "apps/web/content/omikuji" }],
   "serif-500": [NAME_PICTURE, { from: "apps/web/content/zodiac-match/ui/ko.json", only: /"eye": "([^"]+)"/g }],
   "serif-700": [NAME_PICTURE, BELL_COPY, { from: "apps/web/content/bell/wish/ko.json" }],
-  "sans-500": [CELL_NAMES, AXIS_NAMES],
+  "sans-500": [CELL_NAMES, AXIS_NAMES, CLANS],
   "sans-700": [CELL_NAMES, AXIS_NAMES, FEAST_NAMES, BELL_COPY],
 };
 /** 숫자와 이름 뒤에 붙는 조사다. 자료에는 자리 이름으로만 적혀 있다. */

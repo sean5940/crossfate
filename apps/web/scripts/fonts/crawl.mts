@@ -61,7 +61,7 @@ export async function crawl(server: string, log: (line: string) => void): Promis
     };
     await Promise.all(Array.from({ length: WORKERS }, worker));
     log(`연 쪽 ${paths.length}개`);
-    if (isLocal) for (const prefix of ["", "/en"]) log(`비공개 화면 ${await walkPrivate(await open(), await open(), origin, prefix, used)}개 (${prefix || "/ko"})`);
+    if (isLocal) for (const prefix of ["", "/en"]) log(`비공개 화면 ${await walkPrivate(open, origin, prefix, used)}개 (${prefix || "/ko"})`);
   } finally {
     await browser.close();
   }
@@ -105,21 +105,22 @@ async function collect(page: Page, used: Used): Promise<void> {
 
 /**
  * 개인 결과·초대·궁합·그룹·산통을 지어낸 사람으로 만들어 연다. 연 화면의 수를 돌려준다.
- * 결과와 궁합은 만든 사람과 링크를 받은 사람(`stranger`)의 화면이 달라 두 번 연다.
+ * 같은 주소라도 만든 사람, 링크로 들어와 생년월일을 넣은 친구, 링크만 받은 사람의 화면이 달라 브라우저 셋으로 연다.
  */
-async function walkPrivate(context: BrowserContext, stranger: BrowserContext, origin: string, prefix: string, used: Used): Promise<number> {
-  const page = await context.newPage();
+async function walkPrivate(open: () => Promise<BrowserContext>, origin: string, prefix: string, used: Used): Promise<number> {
+  const [maker, friend, visitor] = [await (await open()).newPage(), await (await open()).newPage(), await (await open()).newPage()];
   let seen = 0;
-  const look = async () => {
+  const look = async (page: Page) => {
     await page.waitForLoadState("networkidle");
     await collect(page, used);
     seen += 1;
   };
-  const go = async (path: string) => {
-    await page.goto(origin + prefix + path, { waitUntil: "networkidle" });
-    await collect(page, used);
+  const visit = async (page: Page, url: string) => {
+    await page.goto(url, { waitUntil: "networkidle" });
+    await look(page);
   };
-  const fill = async (person: (typeof PEOPLE)[number]) => {
+  const go = (page: Page, path: string) => visit(page, origin + prefix + path);
+  const fill = async (page: Page, person: (typeof PEOPLE)[number]) => {
     await page.fill('input[name="nickname"]', person.nickname);
     await page.fill('input[name="date"]', person.date);
     await page.fill('input[name="time"]', person.time);
@@ -128,33 +129,32 @@ async function walkPrivate(context: BrowserContext, stranger: BrowserContext, or
     await page.locator('main form button[type="submit"]').first().click();
   };
 
-  const shared: string[] = [];
   const results: string[] = [];
   for (const person of PEOPLE) {
-    await go("/birth");
-    await fill(person);
-    await page.waitForURL("**/result/**");
-    await look();
-    shared.push(page.url());
-    results.push(new URL(page.url()).pathname.split("/").pop()!);
+    await go(maker, "/birth");
+    await fill(maker, person);
+    await maker.waitForURL("**/result/**");
+    await look(maker);
+    await visit(visitor, maker.url());
+    results.push(new URL(maker.url()).pathname.split("/").pop()!);
   }
   for (const [index, id] of results.entries()) {
-    await go(`/invite/${id}`);
-    await fill(PEOPLE[(index + 1) % PEOPLE.length]!);
-    await page.waitForURL("**/match/**");
-    await look();
-    shared.push(page.url());
+    await go(maker, `/invite/${id}`);
+    // 둘째 링크부터는 앞서 넣은 생년월일로 바로 보는 단추가 나온다.
+    await go(friend, `/invite/${id}`);
+    await fill(friend, PEOPLE[(index + 1) % PEOPLE.length]!);
+    await friend.waitForURL("**/match/**");
+    await look(friend);
+    for (const page of [maker, visitor]) await visit(page, friend.url());
+    // 친구가 들어온 뒤에는 모인 사람이 보인다.
+    await go(maker, `/invite/${id}`);
   }
-  const visitor = await stranger.newPage();
-  for (const url of shared) {
-    await visitor.goto(url, { waitUntil: "networkidle" });
-    await collect(visitor, used);
-    seen += 1;
-  }
+  // 결과를 만든 브라우저의 첫 화면에는 돌아가는 줄이 있다.
+  for (const page of [maker, friend]) await go(page, "/");
   // 그룹과 산통은 화면의 단추 대신 단추가 부르는 요청을 바로 보낸다. 산통은 흔드는 몸짓을 흉내 내야 해서 단추로는 더디다.
   const locale = prefix === "" ? "ko" : "en";
   const post = async (path: string, body: Record<string, unknown>) => {
-    const answer = await page.evaluate(
+    const answer = await maker.evaluate(
       async ([url, text]) => {
         const response = await fetch(url!, { method: "POST", headers: { "content-type": "application/json" }, body: text! });
         return { ok: response.ok, status: response.status, body: (await response.json()) as Record<string, unknown> };
@@ -165,15 +165,10 @@ async function walkPrivate(context: BrowserContext, stranger: BrowserContext, or
     return answer.body;
   };
   const group = await post("/api/groups", { resultId: results[0], requestId: crypto.randomUUID(), locale });
-  for (const path of [`/group/${String(group.groupId)}`, `/group/${String(group.groupId)}/join`]) {
-    await go(path);
-    seen += 1;
-  }
+  for (const path of [`/group/${String(group.groupId)}`, `/group/${String(group.groupId)}/join`]) await go(maker, path);
   for (let draw = 0; draw < 3; draw += 1) {
     const { resultPath } = await post("/api/omikuji/draws", { requestKey: crypto.randomUUID() });
-    await page.goto(origin + prefix + String(resultPath), { waitUntil: "networkidle" });
-    await collect(page, used);
-    seen += 1;
+    await go(maker, String(resultPath));
   }
   return seen;
 }
