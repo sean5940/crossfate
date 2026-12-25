@@ -75,13 +75,13 @@ beforeEach(() => {
 describe("createGroup", () => {
   const input = { resultId: "r1", requestId: "c-new", locale: "ko" };
 
-  it("빈 값·한국어 아님·소유 쿠키에 없는 결과는 저장소에 쓰기 전에 거른다", async () => {
+  it("빈 값·그룹 화면이 없는 언어·소유 쿠키에 없는 결과는 저장소에 쓰기 전에 거른다", async () => {
     const { groups, deps } = await setup();
     const write = vi.spyOn(groups, "createGroup");
 
     expect(await createGroup({ ...input, resultId: "" }, "c", deps)).toEqual({ status: "error", code: "invalid_input" });
     expect(await createGroup({ ...input, requestId: "" }, "c", deps)).toEqual({ status: "error", code: "invalid_input" });
-    expect(await createGroup({ ...input, locale: "en" }, "c", deps)).toEqual({ status: "error", code: "not_korean" });
+    expect(await createGroup({ ...input, locale: "id" }, "c", deps)).toEqual({ status: "error", code: "not_korean" });
     expect(await createGroup({ ...input, resultId: "r9" }, "c", deps)).toEqual({ status: "error", code: "forbidden" });
     expect(write).not.toHaveBeenCalled();
   });
@@ -124,13 +124,24 @@ describe("createGroup", () => {
 });
 
 describe("joinGroup", () => {
-  it("빈 요청 id·한국어 아님은 결과를 만들기 전에 거른다", async () => {
+  it("빈 요청 id·그룹 화면이 없는 언어는 결과를 만들기 전에 거른다", async () => {
     const { deps, creates } = await setup();
 
     expect(await joinGroup({ ...joinInput(), requestId: "" }, deps)).toEqual({ status: "error", code: "invalid_input" });
     expect(await joinGroup({ ...joinInput(), groupId: "" }, deps)).toEqual({ status: "error", code: "invalid_input" });
-    expect(await joinGroup({ ...joinInput(), locale: "en" }, deps)).toEqual({ status: "error", code: "not_korean" });
+    expect(await joinGroup({ ...joinInput(), locale: "id" }, deps)).toEqual({ status: "error", code: "not_korean" });
     expect(creates).toEqual([]);
+  });
+
+  it("그룹을 만든 언어와 다른 언어로 들어오고 주소는 들어온 사람 언어다", async () => {
+    const { groups, deps } = await setup();
+    const created = await createGroup({ resultId: "r1", requestId: "c-new", locale: "en" }, "c", deps);
+    expect(created).toMatchObject({ status: "created", groupPath: "/en/group/g-fresh", invitePath: "/en/group/g-fresh/join" });
+
+    const joined = await joinGroup({ groupId: "g-fresh", requestId: "j-ja", form: fixtureJoinForm({ requestId: "j-ja", locale: "ja", birth: { year: 1996, month: 8, day: 9 } }), locale: "ja" }, deps);
+
+    expect(joined).toMatchObject({ status: "joined", groupPath: "/ja/group/g-fresh" });
+    expect(await groups.countMembers("g-fresh")).toBe(2);
   });
 
   it("들어오면 만든 결과로 joined 이고 쿠키를 싣는다", async () => {

@@ -28,10 +28,12 @@ export interface PeriodDeepViewDeps {
   store: PurchaseStore;
 }
 
-type PeriodDeepInput = { product: "week-deep" | "year-deep"; subjectId: string; periodKey: string };
+/** `locale` 은 보는 사람의 화면 언어다. 없으면 한국어다. */
+type PeriodDeepInput = { product: "week-deep" | "year-deep"; subjectId: string; periodKey: string; locale?: string };
 
 /**
  * 열람 스냅숏이 있고 읽히며 상품이 맞으면 그 JSON 을 돌려준다. 아니면 지금 사전으로 본문을 만들어 `putDeepSnapshot` 한 뒤 돌려준다.
+ * 스냅숏은 한국어 글이다. 한국어 밖 화면은 스냅숏을 읽지도 쓰지도 않고 지금 사전으로 그 언어 본문을 만든다.
  * 스냅숏이 깨졌으면 다시 만들기만 하고 덮어쓰지 않는다(`putDeepSnapshot` 은 `on conflict do nothing`).
  * 스냅숏 저장 실패는 로그만 남기고 삼킨다. 사전이 결정론이라 다음 요청이 같은 본문을 다시 만든다.
  * 본문을 만들 수 없으면(대상이 지워졌으면) null 이다. 저장소·사람 출처 읽기 오류는 가리지 않는다.
@@ -41,6 +43,7 @@ export async function resolvePeriodBody(
   purchase: PurchaseRecord,
   input: PeriodDeepInput,
 ): Promise<PeriodDeepBody | null> {
+  if (input.locale !== undefined && input.locale !== "ko") return loadPeriodDeepBody(input);
   const stored = await store.getDeepSnapshot(purchase.id);
   if (stored !== null) {
     try {
@@ -69,19 +72,20 @@ export async function resolvePeriodBody(
  */
 export async function getPeriodDeepView(input: PeriodDeepInput, deps?: PeriodDeepViewDeps): Promise<PeriodDeepView> {
   const { product, subjectId, periodKey } = input;
+  const outline = deepOutline(product, input.locale);
   if (isFreeOpen()) {
     const body = await loadPeriodDeepBody(input);
-    if (body === null) return { kind: "not_bought", product, subjectId, periodKey, contents: deepOutline(product) };
+    if (body === null) return { kind: "not_bought", product, subjectId, periodKey, contents: outline };
     return { kind: "opened", product, subjectId, periodKey, body };
   }
   const store = deps?.store ?? getPurchaseStore();
   const purchase = await store.findPeriodPurchase({ product, subjectId, periodKey });
 
   if (purchase === null || purchase.refundedAt !== null) {
-    return { kind: "not_bought", product, subjectId, periodKey, contents: deepOutline(product) };
+    return { kind: "not_bought", product, subjectId, periodKey, contents: outline };
   }
   if (purchase.openedAt === null) {
-    return { kind: "pre_open", product, subjectId, periodKey, toc: deepOutline(product) };
+    return { kind: "pre_open", product, subjectId, periodKey, toc: outline };
   }
 
   const body = await resolvePeriodBody(store, purchase, input);

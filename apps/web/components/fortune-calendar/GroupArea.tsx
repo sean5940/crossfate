@@ -12,11 +12,12 @@ import { KR_BODY, KR_CAPTION, KR_LABEL, KR_SECONDARY_BUTTON } from "@/components
 import { shareUxKey } from "@/components/share-ux-key";
 import { Button } from "@/components/ui/Button";
 import { FIELD_ERROR_CLASS } from "@/components/ui/Field";
+import type { FortuneScreens } from "@/i18n/fortune-calendar-screens";
 import type { ResultGroupLink } from "@/server/groups/result-group-area";
 
 import { AREA_CLASS, AREA_TITLE_CLASS, LINK_LINE_CLASS, ROW_CLASS, ROW_TITLE_CLASS } from "./area-style";
 import { useGroupAction } from "./group-action-state";
-import { GROUP_AREA_MESSAGES_KO, LINK_ACTION_MESSAGES_KO } from "./group-messages";
+import { groupAreaMessages, linkActionMessages } from "./group-messages";
 import { LinkActions } from "./LinkActions";
 import type { GroupAreaMessages } from "./group-messages";
 import { fcKey, fcKeyAttr } from "./ux-key";
@@ -25,7 +26,9 @@ export interface GroupAreaProps {
   resultId: string;
   locale: string;
   links: readonly ResultGroupLink[];
-  /** 생략하면 한국어 상수를 쓴다. 서버 컴포넌트는 함수 칸이 있는 이 객체를 넘길 수 없어 생략한다. */
+  /** 화면 언어의 문구 자료(`fortuneScreens(locale)`)다. 생략하면 한국어다. */
+  copy?: FortuneScreens;
+  /** 생략하면 `copy` 로 만든다. 서버 컴포넌트는 함수 칸이 있는 이 객체를 넘길 수 없어 `copy` 를 넘긴다. */
   messages?: GroupAreaMessages;
   /** 기본값은 '/api/groups' 이다. */
   endpoint?: string;
@@ -34,7 +37,8 @@ export interface GroupAreaProps {
 const LINK_CLASS = `${KR_LABEL} inline-flex min-h-12 items-center break-all underline underline-offset-4`;
 
 export function GroupArea(props: GroupAreaProps): JSX.Element {
-  const messages = props.messages ?? GROUP_AREA_MESSAGES_KO;
+  const messages = props.messages ?? groupAreaMessages(props.copy);
+  const linkMessages = linkActionMessages(props.copy);
   const [requestId] = useState(() => crypto.randomUUID());
   const [created, setCreated] = useState<{ groupPath: string; invitePath: string } | null>(null);
   const { state, start } = useGroupAction(["created"]);
@@ -121,7 +125,7 @@ export function GroupArea(props: GroupAreaProps): JSX.Element {
             <a href={created.invitePath} className={LINK_LINE_CLASS} {...fcKeyAttr("05", "invite_link")}>
               {window.location.origin + created.invitePath}
             </a>
-            <LinkActions path={created.invitePath} shareText={LINK_ACTION_MESSAGES_KO.inviteShareText} />
+            <LinkActions path={created.invitePath} shareText={linkMessages.inviteShareText} messages={linkMessages} />
           </div>
           <p className={`${KR_LABEL} mt-6`} {...fcKeyAttr("05", "group_link_label")}>
             {messages.groupLinkLabel}
@@ -132,7 +136,7 @@ export function GroupArea(props: GroupAreaProps): JSX.Element {
             className={`mt-2 ${KR_SECONDARY_BUTTON}`}
             {...fcKeyAttr("05", "group_link")}
           >
-            {LINK_ACTION_MESSAGES_KO.groupOpen}
+            {linkMessages.groupOpen}
           </a>
         </>
       )}

@@ -1,6 +1,7 @@
 /**
  * 그룹 페이지다 (ADR-0007 6절 `/[locale]/group/[id]`).
- * 단계가 닫혔으면 404 이고 한국어가 아닌 로캘은 저장소를 읽기 전에 한국어 주소로 307 이동한다.
+ * 단계가 닫혔으면 404 이고 그룹 화면이 없는 언어는 저장소를 읽기 전에 한국어 주소로 307 이동한다.
+ * 멤버마다 화면 언어가 달라도 된다. 저장된 값은 점수를 내는 결과 id 뿐이라 글은 모두 보는 사람 언어로 만든다.
  * `getGroupView` 가 고른 갈래대로 그룹 없음 문구·들어오기 폼·멤버 화면을 그린다.
  * 멤버 화면은 간단판 목록 아래에 내 기준 그룹 상세 자리·지난해 목록·고른 지난해 요령 자리를 차례로 놓고 그 아래에 초대 링크와 나가기·지우기를 둔다.
  * 그룹이 있는 갈래는 주마다 첫 열람을 한 행 남기고 그룹 없음은 남기지 않는다.
@@ -11,7 +12,12 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
-import { GROUP_PAGE_MESSAGES_KO, JOIN_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
+import {
+  groupPageMessages,
+  joinMessages,
+  joinVisibilityNotice,
+  linkActionMessages,
+} from "@/components/fortune-calendar/group-messages";
 import { GroupActions } from "@/components/fortune-calendar/GroupActions";
 import { GroupDeepArea } from "@/components/fortune-calendar/GroupDeepArea";
 import { GroupInviteLink } from "@/components/fortune-calendar/GroupInviteLink";
@@ -19,7 +25,7 @@ import { GroupPeerList } from "@/components/fortune-calendar/GroupPeerList";
 import { GroupTipsArea } from "@/components/fortune-calendar/GroupTipsArea";
 import { JoinForm } from "@/components/fortune-calendar/JoinForm";
 import { NoGroupNotice } from "@/components/fortune-calendar/NoGroupNotice";
-import { periodDeepMessagesKo } from "@/components/fortune-calendar/messages";
+import { periodDeepMessages } from "@/components/fortune-calendar/messages";
 import type { PeriodDeepMessages } from "@/components/fortune-calendar/messages";
 import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { fcKeyAttr } from "@/components/fortune-calendar/ux-key";
@@ -27,13 +33,16 @@ import { KR_BODY, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { localePath } from "@/i18n/config";
+import { isFortuneCalendarLocale } from "@/i18n/fortune-calendar-locales";
+import { fortuneScreens } from "@/i18n/fortune-calendar-screens";
 import { pageContext } from "@/i18n/server";
 import { kstYear } from "@/server/fortune-calendar/kst-period";
 import { getNow } from "@/server/fortune-calendar/now-source";
-import { isKoreanLocale, periodCheckoutPath } from "@/server/fortune-calendar/products";
+import { periodCheckoutPath } from "@/server/fortune-calendar/products";
 import { isPhaseReleased } from "@/server/fortune-calendar/release";
 import { koreanGroupRedirectPath } from "@/server/groups/group-redirect";
 import { getGroupView } from "@/server/groups/group-view";
+import { joinConsent } from "@/server/groups/join-consent";
 import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -51,9 +60,10 @@ export default async function Page({
   if (!isPhaseReleased("group")) notFound();
   const { id } = await params;
   const query = await searchParams;
-  if (!isKoreanLocale(locale)) redirect(koreanGroupRedirectPath(id, "group", query));
+  if (!isFortuneCalendarLocale(locale)) redirect(koreanGroupRedirectPath(id, "group", query));
 
-  const messages = GROUP_PAGE_MESSAGES_KO;
+  const copy = fortuneScreens(locale);
+  const messages = groupPageMessages(copy);
   const now = getNow();
   const requestHeaders = await headers();
   const view = await getGroupView(
@@ -79,18 +89,26 @@ export default async function Page({
   if (view.kind === "join") {
     return (
       <PageFrame locale={locale} pathname={`/group/${id}`}>
-        <JoinForm groupId={id} locale={locale} messages={JOIN_MESSAGES_KO} />
+        <JoinForm
+          groupId={id}
+          locale={locale}
+          messages={joinMessages(copy)}
+          visibilityNotice={joinVisibilityNotice(copy)}
+          consent={joinConsent(locale)}
+        />
       </PageFrame>
     );
   }
 
   // 함수는 클라이언트 컴포넌트로 넘기지 못한다(RSC 직렬화가 던진다). pastItem 은 서버에서 떼고 나머지만 넘긴다.
-  // 함수 칸이 있는 그룹 화면 문구(GROUP_PAGE_MESSAGES_KO)는 클라이언트 컴포넌트가 직접 불러 쓰므로 넘기지 않는다.
-  const pastLabel = periodDeepMessagesKo("group-deep", String(kstYear(now)), true).pastItem;
+  // 함수 칸이 있는 그룹 화면 문구는 넘기지 않는다. 문구 자료(copy)를 넘기면 클라이언트 컴포넌트가 직접 만든다.
+  const pastLabel = periodDeepMessages(copy, "group-deep", String(kstYear(now)), true).pastItem;
   const stripDeepMessages = (periodKey: string, isCurrent: boolean): Omit<PeriodDeepMessages, "pastItem"> => {
-    const { pastItem: _pastItem, ...rest } = periodDeepMessagesKo("group-deep", periodKey, isCurrent);
+    const { pastItem: _pastItem, ...rest } = periodDeepMessages(copy, "group-deep", periodKey, isCurrent);
     return rest;
   };
+  // 결제를 받지 않는 언어는 사지 않은 자리와 열기 전 자리가 없다. 빈 조각이 남지 않게 조각째 뺀다.
+  const deepShown = view.deep !== null && (copy === undefined || view.deep.kind === "axes_open" || view.deep.kind === "all_left");
   const buyHref = periodCheckoutPath({ product: "group-deep", subjectId: id, locale });
   const groupPath = localePath(locale, `/group/${id}`);
   const paidYear = view.paid?.kind === "group" ? view.paid.year : null;
@@ -123,13 +141,20 @@ export default async function Page({
               </>
             )}
             <div className="mt-8">
-              <GroupPeerList peers={view.peers} invitePath={view.invitePath} messages={messages} surface="group" />
+              <GroupPeerList
+                peers={view.peers}
+                invitePath={view.invitePath}
+                messages={messages}
+                linkMessages={linkActionMessages(copy)}
+                surface="group"
+              />
             </div>
           </Patch>
-          {view.deep !== null && (
+          {view.deep !== null && deepShown && (
             <Patch tone="kr-saemosi" weave>
               <GroupDeepArea
                 key={currentYear}
+                copy={copy}
                 groupId={view.groupId}
                 viewerResultId={view.selfResultId}
                 view={view.deep}
@@ -150,6 +175,7 @@ export default async function Page({
               {view.selected !== null && (
                 <GroupTipsArea
                   key={view.selected.year}
+                  copy={copy}
                   groupId={view.groupId}
                   viewerResultId={view.selfResultId}
                   year={view.selected.year}
@@ -164,7 +190,12 @@ export default async function Page({
           {view.peers.length > 0 && (
             // 채운 버튼의 경계 대비가 어두운 쑥색 위에서 3:1 에 못 미쳐 어두운 판에서 옻칠 면이 되는 톤을 쓴다.
             <Patch tone="kr-yeonchija" weave>
-              <GroupInviteLink invitePath={view.invitePath} label={messages.inviteLinkLabel} surface="group" />
+              <GroupInviteLink
+                invitePath={view.invitePath}
+                label={messages.inviteLinkLabel}
+                linkMessages={linkActionMessages(copy)}
+                surface="group"
+              />
             </Patch>
           )}
         </PatchGrid>
@@ -175,6 +206,7 @@ export default async function Page({
             isCreatorMember={view.isCreatorMember}
             isLastMember={view.isLastMember}
             viewerHasKeepablePurchase={view.viewerHasKeepablePurchase}
+            copy={copy}
           />
         </div>
       </div>

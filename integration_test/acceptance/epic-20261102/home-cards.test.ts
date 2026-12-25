@@ -113,12 +113,13 @@ describe("메인 기능 카드", () => {
     expectCardShape(document, "ko", ["personal", "group", "match"]);
   });
 
-  it("TC-epic-20261102-002 영어 메인에 개인 운세와 궁합 카드가 차례대로 펼침 없이 보인다", async () => {
+  // 그룹 화면이 영어에도 생겨(2026-12-25) 한국어와 같은 카드 셋이다.
+  it("TC-epic-20261102-002 영어 메인에 기능 카드 셋이 차례대로 펼침 없이 보인다", async () => {
     assertHead();
-    expect(HOME_CARDS.en).toEqual(expect.arrayContaining(["personal", "match"]));
+    expect(HOME_CARDS.en).toEqual(["personal", "group", "match"]);
 
     const document = await renderHome("en");
 
-    expectCardShape(document, "en", ["personal", "match"]);
+    expectCardShape(document, "en", ["personal", "group", "match"]);
   });
 });

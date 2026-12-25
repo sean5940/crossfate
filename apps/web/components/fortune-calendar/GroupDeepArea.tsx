@@ -12,11 +12,12 @@
 import { useState, type JSX } from "react";
 
 import { KR_BODY, KR_LABEL } from "@/components/newyear/kr-ui";
+import type { FortuneScreens } from "@/i18n/fortune-calendar-screens";
 import type { GroupAxisMember, GroupDeepBody } from "@/server/groups/group-deep-content";
 import type { GroupDeepView } from "@/server/groups/group-deep-view";
 
 import { AREA_CLASS, AREA_TITLE_CLASS, ROW_CLASS, ROW_TITLE_CLASS } from "./area-style";
-import { GROUP_PAGE_MESSAGES_KO } from "./group-messages";
+import { groupPageMessages } from "./group-messages";
 import type { GroupPageMessages } from "./group-messages";
 import { GroupTipsArea } from "./GroupTipsArea";
 import type { PeriodDeepMessages } from "./messages";
@@ -29,8 +30,11 @@ export interface GroupDeepAreaProps {
   groupId: string;
   viewerResultId: string;
   view: GroupDeepView;
-  /** 생략하면 한국어 상수를 쓴다. 서버 컴포넌트는 함수 칸이 있는 이 객체를 넘길 수 없어 생략한다. */
+  /** 화면 언어의 문구 자료(`fortuneScreens(locale)`)다. 생략하면 한국어다. */
+  copy?: FortuneScreens;
+  /** 생략하면 `copy` 로 만든다. 서버 컴포넌트는 함수 칸이 있는 이 객체를 넘길 수 없어 `copy` 를 넘긴다. */
   messages?: GroupPageMessages;
+  /** 구매·열기 문구가 없으면(한국어 밖) 사지 않은 자리와 열기 전 자리를 그리지 않는다. */
   deepMessages: Omit<PeriodDeepMessages, "pastItem">;
   buyHref: string;
   showPaidNotice?: boolean;
@@ -74,23 +78,29 @@ function AxisCards(props: { members: readonly GroupAxisMember[]; messages: Group
   );
 }
 
-export function GroupDeepArea(props: GroupDeepAreaProps): JSX.Element {
+export function GroupDeepArea(props: GroupDeepAreaProps): JSX.Element | null {
   const { view, deepMessages } = props;
-  const messages = props.messages ?? GROUP_PAGE_MESSAGES_KO;
+  const messages = props.messages ?? groupPageMessages(props.copy);
   const [opened, setOpened] = useState<{ year: number; body: GroupDeepBody } | null>(null);
 
   function handleOpened(response: OpenedGroupDeep) {
     setOpened({ year: response.body.body.year, body: response.body.body });
   }
 
+  const { notBought, preOpen, paidNotice } = deepMessages;
+  if (view.kind === "not_bought" && notBought === undefined) return null;
+  if (view.kind === "pre_open" && preOpen === undefined) return null;
+
   return (
     <section className={AREA_CLASS} {...fcKeyAttr("07", "deep_area")}>
       <h2 className={AREA_TITLE_CLASS}{...fcKeyAttr("07", "deep_title")}>
         {messages.deepTitle}
       </h2>
-      {props.showPaidNotice && view.kind !== "not_bought" ? <PaidNotice screen="07" text={deepMessages.paidNotice} /> : null}
+      {props.showPaidNotice && view.kind !== "not_bought" && paidNotice !== undefined ? (
+        <PaidNotice screen="07" text={paidNotice} />
+      ) : null}
       {view.kind === "not_bought" ? (
-        <NotBoughtBlock screen="07" messages={{ ...deepMessages.notBought, contents: view.contents }} buyHref={props.buyHref} />
+        notBought && <NotBoughtBlock screen="07" messages={{ ...notBought, contents: view.contents }} buyHref={props.buyHref} />
       ) : view.kind === "all_left" ? (
         <p className={`${KR_BODY} mt-4 break-keep`} {...fcKeyAttr("07", "all_left_notice")}>
           {messages.allLeft}
@@ -122,12 +132,12 @@ export function GroupDeepArea(props: GroupDeepAreaProps): JSX.Element {
             deepMessages={deepMessages}
           />
         </>
-      ) : (
+      ) : preOpen === undefined ? null : (
         <PreOpenBlock<OpenedGroupDeep>
           screen="07"
           product="group-deep"
           toc={view.toc}
-          messages={deepMessages.preOpen}
+          messages={preOpen}
           request={{ product: "group-deep", subjectId: props.groupId, periodKey: String(view.year), viewerResultId: props.viewerResultId }}
           onOpened={handleOpened}
         />
