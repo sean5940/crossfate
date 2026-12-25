@@ -11,6 +11,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import ResultPage from "@/app/[locale]/result/[id]/page";
 import { resultPageElement } from "@/components/result-layout/result-page-element";
 import { withI18nProvider } from "@/components/open-step/refund-policy-page";
+import { isNewyearLocale } from "@/i18n/newyear-locales";
 import { REFERENCE_TIME_2026_09_06 } from "@/test-support/timing-sample";
 
 vi.mock("server-only", () => ({}));
@@ -110,13 +111,13 @@ describe("결과 끝의 「이어서 보기」", () => {
     expect(html.split(">See next</h2>")).toHaveLength(2);
   });
 
-  it.each(["ja", "zh-hant", "th", "vi"] as const)("%s 결과에는 날짜 화면 입구 셋만 있다", async (locale) => {
+  it.each(["ja", "zh-hant", "th", "vi"] as const)("%s 결과에 날짜 화면 입구 셋이 있고 신년 입구는 번역이 있는 언어에만 있다", async (locale) => {
     vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,zh-hant,th,vi");
     vi.stubEnv("GLOBAL_LAUNCH", "on");
     const html = renderToStaticMarkup(await resultPageElement(locale, "result-fixture-1"));
     const hrefs = [...html.matchAll(/<a [^>]*data-date-tool-entry[^>]*>/g)].map(([tag]) => /href="([^"]*)"/.exec(tag)?.[1]);
     expect(hrefs).toEqual([`/${locale}/manse`, `/${locale}/iljin`, `/${locale}/taekil`]);
-    expect(html).not.toContain("next_newyear");
+    expect(html.includes("next_newyear")).toBe(isNewyearLocale(locale));
   });
 
   it.each([
