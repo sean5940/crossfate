@@ -5,6 +5,7 @@ import { isIndexingReleased } from "../seo/release";
 import { guideAvailability, resolveGuideLocation } from "./guide-routing";
 import { getGuideArticles } from "./guide-source";
 import type { GuideArticle } from "./guide-types";
+import { mergedGuideRedirects } from "./merged-guides";
 
 export interface GuideRedirectRule {
   source: string;
@@ -36,7 +37,8 @@ export function buildGuideRedirects(input: {
 
 export function guideRedirectsForConfig(env?: Readonly<Record<string, string | undefined>>): readonly GuideRedirectRule[] {
   if (!isIndexingReleased()) return [];
-  return buildGuideRedirects({ articles: getGuideArticles(), enabled: enabledLocales(env) });
+  const enabled = enabledLocales(env);
+  return [...mergedGuideRedirects(enabled), ...buildGuideRedirects({ articles: getGuideArticles(), enabled })];
 }
 
 /** 요청 경로(공개 경로, 쿼리 없음)에 걸리는 이동이 있으면 돌려준다. 끝 빗금은 한 번 떼고 찾는다. */

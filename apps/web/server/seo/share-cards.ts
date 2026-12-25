@@ -28,6 +28,7 @@ import { EXAMPLE_BIRTH } from "@/lib/date-tools/manse-example";
 import { dayCardFile } from "@/lib/date-tools/shared-day";
 import { sonnalMonthOf, type SonnalMonth } from "@/lib/date-tools/sonnal";
 import { CARD_SLUGS } from "@/lib/sinsal/cards";
+import { findGuide as findSystem } from "@/lib/systemGuide";
 import { birthYearPack } from "@/server/birth-year/packs";
 import { yearNames } from "@/server/birth-year/view";
 import { sonnalCalendar, sonnalMonthName } from "@/server/date-tools/sonnal";
@@ -98,7 +99,13 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   legal: (_, locale) => defaultShareCard(locale),
   // 종 화면은 울린 횟수마다 구워 둔 종 그림(`public/bell-art`)을 `ownImage` 로 단다.
   bell: (_, locale) => defaultShareCard(locale),
-  system: (page, locale) => ({ ...headed(page, locale), art: { kind: "system", slugs: [slugOf(page)] } }),
+  system: (page, locale) => {
+    const guide = findSystem(locale, slugOf(page));
+    if (!guide) throw new Error(`${page.key} 의 ${locale} 판을 찾지 못했습니다`);
+    // 검색용으로 길게 적은 h1 은 그림에 넘쳐 짧은 틀을 쓴다.
+    const title = fmt(getMessages(locale).ui.systemPage.title, { name: guide.name });
+    return { file: fileOf(page), title, art: { kind: "system", slugs: [guide.slug] } };
+  },
   compare: (page, locale) => {
     const guide = findCompare(locale, slugOf(page));
     if (!guide) throw new Error(`${page.key} 의 ${locale} 판을 찾지 못했습니다`);

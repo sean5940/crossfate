@@ -237,7 +237,7 @@ describe("해설 글 JSON-LD", () => {
     // 모든 언어의 글을 보려고 글이 있는 언어를 다 켠다.
     stubEnvs({ ...ENV_GUIDES });
     const articles = getGuideArticles();
-    expect(articles.length, "해설 글 수").toBe(GUIDE_LANGS.length * 10);
+    expect(articles.length, "해설 글 수").toBe(GUIDE_LANGS.length * 8);
     const locales = await attempt(() => import("@/server/seo/locales"));
     expect(locales.ok, locales.ok ? "" : errorText(locales.error)).toBe(true);
 

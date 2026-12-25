@@ -5,6 +5,9 @@
  *
  * 골든 대체(reading-accuracy-fix, ADR-0073 2.6): 유형 키 계산을 고치며 유형 자료(`content/type-pages/`)를 다시 만들어 ko 유형 페이지 골든을
  * 다시 뽑았다. 바뀐 것은 네 가지 풀이의 대표 값과 설명, 예시 생년월일, 그 값을 묻는 질문뿐이다. 유형 이름·주소와 체계·비교 페이지는 그대로다.
+ *
+ * 골든 대체(겹치는 해설 글 합치기): 해설 글 둘을 `/system/saju` 와 `/compare/saju-vs-western` 에 합치며 두 페이지와, 이어 읽기에서
+ * 두 페이지나 없어진 글을 소개하던 체계·비교 페이지의 골든을 다시 뽑았다. 유형 페이지는 그대로다.
  */
 
 import { existsSync, readdirSync } from "node:fs";

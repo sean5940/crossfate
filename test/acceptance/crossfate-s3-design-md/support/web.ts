@@ -26,9 +26,9 @@ export function startWeb(): Promise<Web> {
   return startIsolatedWeb({ env: WEB_ENV });
 }
 
-/** 이 에픽이 손대기 전 커밋의 운영 빌드다. */
-export function startBeforeWeb(): Promise<Web> {
-  return startIsolatedWeb({ ref: EPIC_ROOT_COMMIT, env: WEB_ENV });
+/** 이 에픽이 손대기 전 커밋의 운영 빌드다. 글을 일부러 바꾼 뒤의 판과 견주려면 `ref` 를 넘긴다. */
+export function startBeforeWeb(ref: string = EPIC_ROOT_COMMIT): Promise<Web> {
+  return startIsolatedWeb({ ref, env: WEB_ENV });
 }
 
 /** 화면 문구를 1.5배로 늘린 시험 빌드다. */
