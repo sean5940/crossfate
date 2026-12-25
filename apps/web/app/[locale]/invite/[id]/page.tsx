@@ -37,15 +37,22 @@ import { loadFriendBoard, type FriendBoard } from "@/server/invite/friend-board"
 import { getInviteRoleCheck } from "@/server/invite/invite-role";
 import { inviteShareImage, kakaoKeyFor } from "@/server/invite/invite-send";
 import { readRequestCookieHeader } from "@/server/result-view/request-cookie";
+import { shareCardMetadata } from "@/server/seo/share-card";
+import { inviteShareCard } from "@/server/seo/share-cards";
 
 const OPEN_OUTSIDE_CLASS = `${KR_LABEL} inline-flex min-h-12 items-center underline underline-offset-4`;
 
 type Params = { params: Promise<{ locale: string; id: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const { ui } = await pageContext(params);
-  // 메신저 미리보기 카드의 글이다. 저장소를 읽지 않아 초대한 사람의 닉네임이 실리지 않는다.
-  return { title: ui.invite.metaTitle, description: ui.invite.metaDescription, robots: { index: false, follow: false } };
+  const { locale, ui } = await pageContext(params);
+  // 메신저 미리보기 카드의 글과 그림이다. 저장소를 읽지 않아 초대한 사람의 닉네임과 유형이 실리지 않는다.
+  return {
+    title: ui.invite.metaTitle,
+    description: ui.invite.metaDescription,
+    robots: { index: false, follow: false },
+    ...shareCardMetadata(inviteShareCard(locale), locale),
+  };
 }
 
 /**

@@ -7,6 +7,10 @@ export type FriendBoardCopy = (typeof dictionary)["ko"];
 /** 언어를 더하고 글을 빠뜨리면 여기서 타입 오류가 난다. */
 const COPY: Readonly<Record<"ko" | "en" | "ja", FriendBoardCopy>> = dictionary;
 
+export function isFriendBoardLocale(locale: string): boolean {
+  return Object.hasOwn(COPY, locale);
+}
+
 /** 글이 없는 언어는 영어로 보인다. 그런 언어는 아직 열지 않았다. */
 export function friendBoardCopy(locale: string): FriendBoardCopy {
   return COPY[locale === "ja" ? "ja" : copyLocaleOf(locale)];

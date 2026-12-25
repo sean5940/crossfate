@@ -66,6 +66,7 @@ crossfate/
         db/               저장소 인터페이스와 두 구현(file.ts, d1.ts)
         __tests__/        web 단위 테스트
       public/types/       유형 그림 32종(.webp 화면용, .jpg 공유 이미지용)
+      public/type-faces/   궁합 화면과 친구 궁합판에 놓는 192px 정사각 그림 32장. 원본을 바꾸면 `type-faces` 스크립트로 다시 만들고 폴더 판(v1)을 올린다
       public/_headers     Cloudflare 정적 자산 캐시 헤더
       migrations/         D1 표 정의(이관 파일 NNNN_이름.sql, 번호순 적용)
       wrangler.jsonc      Worker·D1·자산 바인딩

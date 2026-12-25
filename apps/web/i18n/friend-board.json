@@ -52,6 +52,7 @@
     "guestTellText": "우리 궁합 나왔어요. 같이 봐요.",
     "guestNote": "{name}도 이 궁합을 볼 수 있어요. 내 링크를 받은 사람은 내 닉네임과 유형과 풀이를 볼 수 있어요. 유형 별명은 태어난 날과 띠로 정해지니 보여 줄 사람에게만 보내 주세요.",
     "resultButton": "친구들과 궁합 보기",
+    "cardTitle": "나랑 제일 잘\n맞는 사람은?",
     "deleteMatch": {
       "summary": "이 궁합만 지우기",
       "body": "두 사람 모두 이 궁합을 더는 볼 수 없어요. 각자의 결과와 다른 궁합은 남아요. 되돌릴 수 없어요.",
@@ -114,6 +115,7 @@
     "guestTellText": "Here's our match. Take a look.",
     "guestNote": "{name} can see this match too. Anyone with your link can see your nickname, type and reading. The nickname under your type comes from your birthday and zodiac animal, so only send the link to people you want to see it.",
     "resultButton": "Match with friends",
+    "cardTitle": "Who matches\nme best?",
     "deleteMatch": {
       "summary": "Delete only this match",
       "body": "Neither of you will be able to see this match. Both results and your other matches stay. This can't be undone.",
@@ -176,6 +178,7 @@
     "guestTellText": "二人の相性が出ました。見てみてください。",
     "guestNote": "{name}もこの相性を見られます。あなたの招待リンクを受け取った人は、ニックネームとタイプと占いの内容を見られます。タイプの別名は生まれた日と干支で決まるので、見せたい人にだけ送ってください。",
     "resultButton": "友だちとの相性を見る",
+    "cardTitle": "わたしと一番\n合うのは誰？",
     "deleteMatch": {
       "summary": "この相性だけ削除する",
       "body": "二人ともこの相性を見られなくなります。それぞれの結果とほかの相性は残ります。元には戻せません。",
