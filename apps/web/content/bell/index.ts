@@ -26,8 +26,10 @@ export type BellWishCopy = Omit<typeof wishKo, "rows"> & {
   /** 그림에 적을 때 줄을 나누는 자리다. 이어 붙이면 `wishes` 의 글이다. 없으면 낱말 사이에서 알아서 나눈다. */
   rows?: string[][];
 };
-/** 「내 줄」 의 글이다. 열두 소원과 보내는 글은 모두의 소원줄과 같다. */
-export type BellPaperCopy = typeof paperKo & Pick<BellWishCopy, "wishes" | "rows" | "share">;
+/** 「내 줄」 의 글이다. 열두 소원과 직접 쓰는 자리와 보내는 글은 모두의 소원줄과 같다. */
+export type BellPaperCopy = typeof paperKo & Pick<BellWishCopy, "wishes" | "rows" | "share" | "write">;
+/** 직접 쓰는 자리의 글이다. 두 줄이 함께 쓴다. */
+export type BellWriteCopy = BellWishCopy["write"];
 export type BellPlayCopy = BellCopy["play"];
 export type BellShareCopy = BellCopy["share"];
 
@@ -74,8 +76,8 @@ export function bellWishCopy(locale: BellLocale): BellWishCopy {
 
 export function bellPaperCopy(locale: BellLocale): BellPaperCopy {
   const { wish, paper } = TEXTS[locale];
-  const { wishes, rows, share } = wish;
-  return { ...paper, wishes, rows, share };
+  const { wishes, rows, share, write } = wish;
+  return { ...paper, wishes, rows, share, write };
 }
 
 export function bellCopy(locale: BellLocale): BellCopy {

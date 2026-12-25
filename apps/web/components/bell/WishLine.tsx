@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * 모두의 소원줄이다. 종 아래 새끼줄 하나에 누구나 미리 써 둔 소원 하나를 골라 건다.
- * 글을 받지 않고 고른 번호만 보낸다. 내가 건 것은 이 브라우저에만 남고 줄 아래에 따로 모아 보인다.
+ * 모두의 소원줄이다. 종 아래 새끼줄 하나에 누구나 미리 써 둔 소원 하나를 고르거나 직접 써서 건다.
+ * 서버에는 번호만 보낸다. 직접 쓴 글은 이 브라우저에만 남고 번호는 말로는 못 할 소원이라 모두의 줄에는 접힌 종이로 걸린다. 내가 건 것은 이 브라우저에만 남고 줄 아래에 따로 모아 보인다.
  * 줄을 불러오지 못하면 줄과 장수를 감추고 고르기·그림 저장·보내기만 남긴다. 종은 이 부품과 상관없이 늘 친다.
  */
 import { useCallback, useEffect, useEffectEvent, useRef, useState, type JSX } from "react";
@@ -14,6 +14,7 @@ import type { BellShareCopy, BellWishCopy } from "@/content/bell";
 import { bellWishPreviewSrc } from "@/lib/bell/art";
 import { onBellSignal, sendBellSignal } from "@/lib/bell/bell-signal";
 import { fillBell } from "@/lib/bell/fill";
+import { ownWishLimit } from "@/lib/bell/own-wish";
 import { SECRET_WISH, currentRow, slotBox, wishLayout, wishPlace, type WishLayout } from "@/lib/bell/wish";
 import { keepShared, myPapers, readPapers, writePapers, type HungPaper } from "@/lib/bell/wish-paper";
 import { drawWishPicture } from "@/lib/bell/wish-picture";
@@ -24,12 +25,16 @@ import { BELL_NIGHT } from "./bell-night";
 import { ShareLink, bellWishUrl } from "./BellShare";
 import { MyPapers } from "./MyPapers";
 import { SavePicture } from "./SavePicture";
-import { WishPicker, focusSoon } from "./WishPicker";
+import { WishCare } from "./WishCare";
+import { SENDING_OWN, WishPicker, focusSoon } from "./WishPicker";
 import { WishWords } from "./WishWords";
 import { createWishEngine, type WishEngine } from "./wish-engine";
 
 /** 보이는 탭에서만 이만큼마다 다시 묻는다. */
 const POLL_MS = 60_000;
+
+/** 고른 소원이다. 직접 쓴 글이면 `own` 에 글이 있고 번호는 늘 말로는 못 할 소원이다. */
+type Choice = Pick<MyWish, "wish" | "own">;
 
 export function WishLine({
   copy,
@@ -48,7 +53,7 @@ export function WishLine({
   /** 친구가 보낸 소원 번호 */
   sent: number | null;
 }): JSX.Element {
-  const { line, hang, share, wishes } = copy;
+  const { line, hang, share, wishes, write } = copy;
   const [board, setBoard] = useState<WishBoard | null>(null);
   const [trouble, setTrouble] = useState<"none" | "busy" | "off">("none");
   const [mine, setMine] = useState<MyWish | null>(null);
@@ -62,7 +67,9 @@ export function WishLine({
   /** 줄에서 눌러 본 소원. 친구가 보낸 소원도 여기서 펼친다. */
   const [reading, setReading] = useState<number | null>(sent);
   /** 골랐지만 걸지 못한 소원. 줄이 살아나면 여기서 바로 건다. */
-  const [kept, setKept] = useState<number | null>(null);
+  const [kept, setKept] = useState<Choice | null>(null);
+  /** 적고 있는 글이다. 걸릴 때까지 지우지 않는다. */
+  const [draft, setDraft] = useState("");
   const [layout, setLayout] = useState<WishLayout>(() => wishLayout(390));
   const reduced = usePrefersReducedMotion();
 
@@ -197,12 +204,12 @@ export function WishLine({
     focusSoon(chooseRef);
   };
 
-  const pick = async (wish: number) => {
+  const pick = async ({ wish, own }: Choice) => {
     if (sending !== null) return;
     // 누른 때의 날짜로 남긴다. 답을 기다리는 사이 0시가 지나도 새해 첫날 몫은 그대로 있어야 한다.
     const day = localDay(new Date());
     const already = readMyWish()?.day === day;
-    if (!already) setSending(wish);
+    if (!already) setSending(own === undefined ? wish : SENDING_OWN);
     const next = already ? null : await hangWish(wish);
     setSending(null);
     choosePicking(false);
@@ -218,14 +225,15 @@ export function WishLine({
       return;
     }
     if (typeof next === "string") {
-      setKept(wish);
+      setKept({ wish, own });
       setTrouble(next);
       return;
     }
     setKept(null);
-    const hungNow: MyWish = { wish, ordinal: next.total, day };
+    setDraft("");
+    const hungNow: MyWish = { wish, ordinal: next.total, day, own };
     writeMyWish(hungNow);
-    papersRef.current = keepShared(readPapers() ?? papersRef.current, wish, day);
+    papersRef.current = keepShared(readPapers() ?? papersRef.current, wish, day, own);
     writePapers(papersRef.current);
     setPapers(papersRef.current);
     mineRef.current = hungNow;
@@ -241,37 +249,52 @@ export function WishLine({
     const at = wishPlace(ordinal);
     return fillBell(hang.hung, { row: rowWord(locale, at.row), nth: nthWord(locale, at.nth) });
   };
-  const draw = (wish: number, ordinal: number | null) => {
+  const draw = ({ wish, own }: Choice, ordinal: number | null) => {
     const fontFamily = getComputedStyle(document.documentElement).getPropertyValue("--kr-font-serif") || "serif";
     const { host, pathname } = new URL(pageUrl);
     return drawWishPicture({
-      sheets: [{ wish, letter: { text: wishText(wish), rows: copy.rows?.[wish - 1] } }],
+      sheets: [{ wish, letter: own === undefined ? { text: wishText(wish), rows: copy.rows?.[wish - 1] } : { text: own, own: true } }],
       place: ordinal === null ? line.heading : placeText(ordinal),
       address: host + pathname,
       fontFamily,
     });
   };
-  const keepOrSend = (wish: number, ordinal: number | null, quiet: boolean) => (
-    <>
-      <ShareLink
-        copy={shareCopy}
-        label={share.pass}
-        url={bellWishUrl(pageUrl, wish)}
-        text={wish === SECRET_WISH ? share.secretText : fillBell(share.text, { wish: wishText(wish) })}
-        image={bellWishPreviewSrc(locale, wish)}
-        kakaoKey={kakaoKey}
-        quiet={quiet}
-        uxKeys={{ pass: "ux.bell.02.send", copy: "ux.bell.02.copy" }}
-      />
-      <SavePicture key={`${wish}-${ordinal}`} copy={share} draw={() => draw(wish, ordinal)} fileName="crossfate-wish.png" variant="secondary" uxKey="ux.bell.02.save" />
-    </>
-  );
+  /** 보내는 주소와 글에는 번호와 미리 써 둔 글만 싣는다. 직접 쓴 글은 저장하는 그림에만 적는다. */
+  const keepOrSend = ({ wish, own }: Choice, ordinal: number | null, quiet: boolean) => {
+    // 걸지 못한 내 글을 간직하는 길은 그림뿐이다. 보내기 대신 저장을 채운다.
+    const saveFirst = own !== undefined && ordinal === null && !quiet;
+    return (
+      <>
+        <ShareLink
+          copy={shareCopy}
+          label={share.pass}
+          url={bellWishUrl(pageUrl, wish)}
+          text={wish === SECRET_WISH ? share.secretText : fillBell(share.text, { wish: wishText(wish) })}
+          image={bellWishPreviewSrc(locale, wish)}
+          kakaoKey={kakaoKey}
+          quiet={quiet || saveFirst}
+          uxKeys={{ pass: "ux.bell.02.send", copy: "ux.bell.02.copy" }}
+          note={own === undefined ? undefined : write.share}
+        />
+        <SavePicture key={`${wish}-${ordinal}-${own}`} copy={share} draw={() => draw({ wish, own }, ordinal)} fileName="crossfate-wish.png" variant={saveFirst ? "primary" : "secondary"} uxKey="ux.bell.02.save" />
+      </>
+    );
+  };
   const sameText = (n: number) => fillBell(hang.same, { n: n.toLocaleString(locale) });
 
   /** 줄 아래에서 지금 알려 줄 한 가지다. */
   const message = (): JSX.Element | null => {
     const note = `${KR_LABEL} text-(--kr-text-muted)`;
-    const shown = kept ?? reading;
+    if (kept?.own !== undefined) {
+      return (
+        <>
+          <p className={`${KR_BRAND} max-w-full text-balance`}><WishWords text="" row={undefined} own={kept.own} /></p>
+          <p className={`${note} text-balance`}>{off ? write.off : trouble === "busy" ? hang.busy : write.folded}</p>
+          <WishCare own={kept.own} copy={write.care} />
+        </>
+      );
+    }
+    const shown = kept?.wish ?? reading;
     if (shown !== null) {
       const count = countOf(shown);
       return (
@@ -287,8 +310,9 @@ export function WishLine({
       return (
         <>
           <p className={`${KR_LABEL} text-(--kr-jagae)`}>{placeText(mine.ordinal)}</p>
-          <p className={`${justHung ? KR_HEADLINE : KR_BRAND} text-balance`}><WishWords text={wishText(mine.wish)} row={copy.rows?.[mine.wish - 1]} /></p>
-          {board === null ? null : <p className={note}>{countOf(mine.wish) > 1 ? sameText(countOf(mine.wish)) : hang.first}</p>}
+          <p className={`${justHung ? KR_HEADLINE : KR_BRAND} max-w-full text-balance`}><WishWords text={wishText(mine.wish)} row={copy.rows?.[mine.wish - 1]} own={mine.own} /></p>
+          {mine.own !== undefined ? <p className={note}>{write.folded}</p> : board === null ? null : <p className={note}>{countOf(mine.wish) > 1 ? sameText(countOf(mine.wish)) : hang.first}</p>}
+          <WishCare own={mine.own} copy={write.care} />
         </>
       );
     }
@@ -365,6 +389,7 @@ export function WishLine({
             <Button variant="secondary" onClick={openPicker} uxKey="ux.bell.02.other">
               {hang.other}
             </Button>
+            {kept.own === undefined ? null : <p className={`${KR_CAPTION} text-center text-balance text-(--kr-text-muted)`}>{write.alone}</p>}
             {privacy}
           </>
         )}
@@ -386,11 +411,11 @@ export function WishLine({
                 <p className={`${KR_LABEL} mt-2 text-center text-balance`}>
                   <span className="text-(--kr-jagae)">{placeText(hungWish.ordinal)}</span>
                   <br />
-                  {wishText(hungWish.wish)}
+                  <WishWords text={wishText(hungWish.wish)} row={undefined} own={hungWish.own} />
                 </p>
               </>
             )}
-            {keepOrSend(hungWish.wish, hungWish.ordinal, canPick && reading !== null)}
+            {keepOrSend(hungWish, hungWish.ordinal, canPick && reading !== null)}
             {doneToday && reading === null && today < LAST_WISH_DAY ? <p className={`${KR_LABEL} text-center text-(--kr-text-muted)`}>{hang.again}</p> : null}
           </>
         )}
@@ -402,11 +427,11 @@ export function WishLine({
           <>
             {/* 줄이 안 되는 때에는 위의 글이 권하는 저장과 보내기를 둔다. 건 소원지가 있으면 그 단추가 이미 위에 있다. */}
             {!off ? (
-              <Button onClick={() => void pick(reading)} disabled={sending !== null} uxKey="ux.bell.02.join">
+              <Button onClick={() => void pick({ wish: reading })} disabled={sending !== null} uxKey="ux.bell.02.join">
                 {reading === sent ? hang.joinSent : hang.join}
               </Button>
             ) : hungWish === null ? (
-              keepOrSend(reading, null, false)
+              keepOrSend({ wish: reading }, null, false)
             ) : null}
             <Button variant="secondary" onClick={openPicker} uxKey="ux.bell.02.other">
               {hang.other}
@@ -417,7 +442,16 @@ export function WishLine({
       </div>
 
       {picking && canPick ? (
-        <WishPicker title={hang.choose} wishes={wishes} rows={copy.rows} sending={sending} onPick={(wish) => void pick(wish)} boxRef={pickerRef} titleRef={chooseRef}>
+        <WishPicker
+          title={hang.choose}
+          wishes={wishes}
+          rows={copy.rows}
+          draft={{ copy: write, note: write.note, limit: ownWishLimit(locale), text: draft, onText: setDraft, onHang: (own) => void pick({ wish: SECRET_WISH, own }) }}
+          sending={sending}
+          onPick={(wish) => void pick({ wish })}
+          boxRef={pickerRef}
+          titleRef={chooseRef}
+        >
           {privacy}
         </WishPicker>
       ) : null}

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** 스위치 둘이 꺼진 `/bell` 이다. 종과 「내 줄」 을 한 화면에 그리고 그림·소리·움직임만 뺀다. */
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BellPlay } from "@/components/bell/BellPlay";
@@ -177,6 +177,28 @@ describe("내 줄", () => {
     await wait(2 * 60_000);
     expect(hungRow()).toEqual([2, 3]);
     expect(lineText()).toContain(hang.beside);
+  });
+});
+
+describe("직접 쓰기", () => {
+  const OWN = "올해는 엄마랑 바다 보러 가기를";
+
+  it("쓴 글이 내 줄에 걸리고 글 자리와 그림에 나온다. 다시 열어도 그대로다", async () => {
+    await open(evening(), 2);
+    await click("ux.bell.02.other");
+    await click("ux.bell.02.write");
+    // 이 줄은 나만 보므로 다른 사람에게 어떻게 보이는지는 적지 않는다.
+    expect([lineText().includes(copy.write.alone), lineText().includes(copy.write.folded)]).toEqual([true, false]);
+    await act(async () => void fireEvent.change(at("ux.bell.02.write_text") as HTMLElement, { target: { value: OWN } }));
+    await click("ux.bell.02.write_hang");
+    expect(saved()).toEqual([{ wish: 2, day: "2026-12-28", from: "friend" }, { wish: 12, day: "2026-12-28", own: OWN }]);
+    expect(section()?.querySelector("[role=status]")?.textContent).toBe(hang.beside + OWN);
+    expect([hungRow(), papers()[1]?.getAttribute("aria-label"), lineText().includes(copy.write.share)]).toEqual([[2, 12], `내 소원지: ${OWN}`, true]);
+    await click("ux.bell.02.save");
+    expect((seen.pictures[0] as Picture).sheets.map(({ letter }) => [letter.text, letter.own])).toEqual([[wishes[1], undefined], [OWN, true]]);
+    cleanup();
+    await open(evening());
+    expect(section()?.querySelector("[role=status]")?.textContent).toContain(OWN);
   });
 });
 

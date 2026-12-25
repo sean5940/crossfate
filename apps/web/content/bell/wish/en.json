@@ -49,6 +49,24 @@
     "busy": "A lot of people are tying wishes right now. Please try again in a little while.",
     "off": "The rope can’t take new slips right now. You can still save your wish as a picture or send it to a friend."
   },
+  "write": {
+    "open": "Write your own",
+    "hint": "One line in your own words",
+    "left": "Characters left: {n}",
+    "over": "Too long by {n}",
+    "hang": "Tie it",
+    "cancel": "Cancel",
+    "note": "What you write stays in this browser and in any picture you save. We don’t send it to our server. Others see a folded slip.",
+    "alone": "What you write stays in this browser and in any picture you save. We don’t send it to our server.",
+    "folded": "Others see a folded slip",
+    "share": "The message doesn’t include what you wrote",
+    "off": "The rope can’t take new slips right now. What you wrote is still here. Save it as a picture or try again in a little while.",
+    "care": {
+      "text": "If things feel too heavy right now, {who} lists free, confidential helplines in your country.",
+      "who": "findahelpline.com",
+      "href": "https://findahelpline.com/"
+    }
+  },
   "share": {
     "pass": "Send this wish to a friend",
     "text": "{wish}. Make this wish with me.",
@@ -61,6 +79,6 @@
   },
   "about": {
     "title": "What can I wish for on the rope?",
-    "body": "Pick one of twelve wishes and it is tied to the straw rope under the bell. Slips from every country hang on the same rope, and you can read them in Korean, English or Japanese. After 33 slips a new row begins. The page shows only the row being filled now. The rope stays open until the end of February 21, 2027 in Korea. That night is the first full moon of the lunar year, called Daeboreum."
+    "body": "Pick one of twelve wishes or write your own, and it is tied to the straw rope under the bell. Other people see a wish you wrote as a folded slip. Slips from every country hang on the same rope, and you can read the ready-made wishes in Korean, English or Japanese. After 33 slips a new row begins. The page shows only the row being filled now. The rope stays open until the end of February 21, 2027 in Korea. That night is the first full moon of the lunar year, called Daeboreum."
   }
 }
