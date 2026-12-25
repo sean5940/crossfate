@@ -76,7 +76,7 @@ const COMMON_ROUTES = [
   "/type/[slug]",
 ] as const;
 
-/** 한국어와 영어에 다 있는 화면이다. 결제·약관·산통 뽑기는 두 언어에만 있다. */
+/** 한국어와 영어에 다 있는 화면이다. 결제·약관·산통 뽑기는 두 언어에만 있고 해설 글과 유형 목록은 번역한 언어에도 있다. */
 const SHARED_ROUTES = [
   ...COMMON_ROUTES,
   "/guides",
@@ -88,6 +88,7 @@ const SHARED_ROUTES = [
   "/santong",
   "/santong/result/[day]/[n]",
   "/santong/s/[shareId]",
+  "/type",
 ] as const;
 
 /** 신년 운세 화면이다. 번역을 마친 언어에만 있다(i18n/newyear-locales.ts). */
@@ -111,7 +112,7 @@ function translatedRoutes(locale: OperatorLocale): readonly string[] {
 
 /**
  * 언어마다 화면이 있는 라우트다(ADR-0078 6절). `[이름]` 은 아무 글자나 받는 한 마디다.
- * 영어에는 유형 목록(`/type`)이 없고 유형 소개(`/type/<이름>`)만 있어 첫 마디만으로는 가르지 못한다.
+ * 유형 목록(`/type`)이 없는 언어에도 유형 소개(`/type/<이름>`)는 있어 첫 마디만으로는 가르지 못한다.
  * 새 화면을 내거나 언어를 여는 에픽이 이 표를 함께 고친다.
  */
 export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string[]>> = {
@@ -126,7 +127,6 @@ export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string
     "/taekil",
     "/taekil/sonnal",
     "/taekil/sonnal/[month]",
-    "/type",
   ],
   en: [...SHARED_ROUTES, ...NEWYEAR_ROUTES],
   ja: translatedRoutes("ja"),
