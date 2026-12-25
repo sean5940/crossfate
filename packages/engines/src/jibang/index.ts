@@ -6,6 +6,7 @@
 import { CLANS, type Clan } from "./clans";
 import { HANGUL_ONLY, hasHanja, JIBANG_PHRASES, type HangulKin, type JibangKin } from "./phrases";
 
+export { clansOfSurname, placeMatches, romanize, type AbroadClan } from "./abroad";
 export { CLANS, type Clan } from "./clans";
 export { HANGUL_ONLY, hasHanja, JIBANG_KINS, JIBANG_PHRASES, needsClan, type HangulKin, type JibangKin, type JibangPhrase } from "./phrases";
 
