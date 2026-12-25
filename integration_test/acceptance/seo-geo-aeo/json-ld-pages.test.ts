@@ -214,9 +214,9 @@ describe("FAQ JSON-LD", () => {
       expect(entities.map((e) => [e["@type"], e.acceptedAnswer?.["@type"]]), `${label} 원소의 @type`).toEqual(entities.map(() => ["Question", "Answer"]));
     }
 
-    // 대조 페이지 F: 영어 FAQ 를 보이지 않는 첫 유형 페이지다. 한국어 유형 페이지는 FAQ 를 보이므로 영어로 견준다.
-    const control = pages.find((p) => p.kind === "type" && faqItemsFor(p, "en") === null);
-    expect(control, "영어 FAQ 를 보이지 않는 유형 페이지(대조 페이지)").toBeDefined();
+    // 대조 페이지 F: FAQ 를 보이지 않는 첫 체계 해설 페이지다.
+    const control = pages.find((p) => p.kind === "system" && faqItemsFor(p, "en") === null);
+    expect(control, "영어 FAQ 를 보이지 않는 체계 해설 페이지(대조 페이지)").toBeDefined();
     const path = control?.paths.get("en");
     expect(path, "en 대조 페이지의 공개 경로").toBeDefined();
     if (control !== undefined && path !== undefined) {

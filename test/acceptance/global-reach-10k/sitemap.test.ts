@@ -97,15 +97,14 @@ describe("한국어 전용 종류", () => {
     const pages = await publicPages();
 
     expect.soft(PAGE_KIND_LOCALES.omikuji, "뽑기 종류의 언어").toEqual(["ko", "en"]);
-    // 유형 허브는 한국어와 일본어에 있고 영어에는 없다. 아래가 영어 짝이 없는지 본다.
-    expect.soft(PAGE_KIND_LOCALES.type_index, "유형 허브 종류의 언어").toEqual(["ko", "ja"]);
+    expect.soft(PAGE_KIND_LOCALES.type_index, "유형 허브 종류의 언어").toEqual(["ko", "en", "ja"]);
 
     const koreanOnly = (kind: PublicPageKind): boolean => {
       const rule = PAGE_KIND_LOCALES[kind];
-      return kind === "type_index" || (rule !== "enabled" && rule.length === 1 && rule[0] === "ko");
+      return rule !== "enabled" && rule.length === 1 && rule[0] === "ko";
     };
     const gathered = pages.filter((page) => koreanOnly(page.kind));
-    expect(gathered.map((page) => page.kind), "모은 종류").toEqual(expect.arrayContaining(["type_index"]));
+    expect(gathered.map((page) => page.kind), "모은 종류").toEqual(expect.arrayContaining(["date_tool", "sonnal"]));
     expect.soft(gathered.filter((page) => page.paths.has("en")).map((page) => page.key), "영어 경로가 있는 항목").toEqual([]);
 
     const urls = (await sitemapUrls()).map(sameForm);
