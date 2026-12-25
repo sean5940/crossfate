@@ -34,6 +34,15 @@ describe("친 이름 읽기", () => {
     expect(guessName("\u592a\u90ce", ja)).toEqual({ ok: false, fault: "letters" });
   });
 
+  it("한글로 적으면 욕으로 읽히는 이름은 후보로 내밀지 않고 까닭을 알린다", async () => {
+    const [en, ja] = [await HANGUL_LOADERS.en!(), await HANGUL_LOADERS.ja!()];
+    expect(guessName("Boji", en)).toEqual({ ok: false, fault: "rude" });
+    expect(guessName("ぼじ", ja)).toEqual({ ok: false, fault: "rude" });
+    expect(guessName("시발", null)).toEqual({ ok: false, fault: "rude" });
+    expect(guessName("Jot", en)).toEqual({ ok: true, options: ["조트"], sounded: true });
+    for (const locale of ["ko", "en", "ja"] as const) expect(nameMatchCopy(locale).desk.faults.rude, locale).not.toBe("");
+  });
+
   it("제목 줄에는 넣은 이름과 한글을 함께 쓴다", () => {
     expect(nameTag(personOf("엠마", shownName(" Emma ", "엠마")))).toBe("Emma 엠마");
     expect(nameTag(personOf("엠마", shownName("엠 마", "엠마")))).toBe("엠마");
