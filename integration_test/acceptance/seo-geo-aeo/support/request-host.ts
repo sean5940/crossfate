@@ -9,24 +9,42 @@
  */
 
 let currentHost: string | null = null;
+let currentCookie = "";
+
+/** 이후 `headers()` 와 `cookies()` 가 이 Cookie 머리글을 낸다. 빈 문자열이면 쿠키 없는 새 브라우저다. */
+export function setRequestCookie(cookie: string): void {
+  currentCookie = cookie;
+}
 
 /** 이후 `headers()` 가 이 주소의 호스트를 낸다. */
 export function setRequestHost(origin: string): void {
   currentHost = new URL(origin).host;
 }
 
-/** 호스트를 비워 `headers()` 가 빈 헤더를 내게 한다. */
+/** 호스트와 쿠키를 비워 `headers()` 가 빈 헤더를 내게 한다. */
 export function resetRequestHost(): void {
   currentHost = null;
+  currentCookie = "";
+}
+
+function requestCookies(): { name: string; value: string }[] {
+  return currentCookie
+    .split("; ")
+    .filter((part) => part !== "")
+    .map((part) => ({ name: part.slice(0, part.indexOf("=")), value: part.slice(part.indexOf("=") + 1) }));
 }
 
 export const nextHeadersHostModule = {
   cookies: async () => ({
-    get: () => undefined,
-    getAll: () => [],
-    has: () => false,
+    get: (name: string) => requestCookies().find((cookie) => cookie.name === name),
+    getAll: () => requestCookies(),
+    has: (name: string) => requestCookies().some((cookie) => cookie.name === name),
     set: () => undefined,
     delete: () => undefined,
   }),
-  headers: async () => (currentHost === null ? new Headers() : new Headers({ host: currentHost, "x-forwarded-host": currentHost })),
+  headers: async () =>
+    new Headers({
+      ...(currentHost !== null && { host: currentHost, "x-forwarded-host": currentHost }),
+      ...(currentCookie !== "" && { cookie: currentCookie }),
+    }),
 };

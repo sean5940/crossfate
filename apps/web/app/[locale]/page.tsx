@@ -10,6 +10,7 @@ import { HomeNotice } from "@/components/home/HomeNotice";
 import { HomeOmikujiEntry } from "@/components/home/HomeOmikujiEntry";
 import { HomeSystems } from "@/components/home/HomeSystems";
 import { homeJogakboCopy } from "@/components/home/jogakbo-copy";
+import { MethodLink } from "@/components/method/MethodLink";
 import { getHomeMessages } from "@/components/home/messages";
 import { KR_BODY, KR_HEADLINE, KR_READING } from "@/components/newyear/kr-ui";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
@@ -146,7 +147,8 @@ export default async function Home({ params }: Params) {
 
         <section>
           <h2 className={KR_HEADLINE}>{t.faqTitle}</h2>
-          {faqItems !== null && <FaqList items={faqItems} />}
+          {/* 마지막 문답이 「얼마나 정확한가요?」 라서 그 아래에 계산 방법으로 가는 링크를 둔다. */}
+          {faqItems !== null && <FaqList items={faqItems} after={<MethodLink locale={appLocale} uxKey={`${KEY}.method_link`} />} />}
         </section>
 
         {/* 채운 주 행동은 위의 개인 조각 하나뿐이라 여기는 테두리 버튼을 쓴다. */}

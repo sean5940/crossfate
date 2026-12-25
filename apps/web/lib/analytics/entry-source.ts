@@ -5,6 +5,7 @@
 import { shareMarkerOf } from "@/lib/share/share-marker";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import type { AnalyticsConsent } from "./consent";
+import { ANALYTICS_STORAGE_KEYS } from "./storage-keys";
 
 export type EntrySource = "share" | "search" | "direct" | "other";
 export type EntryLang = AppLocale;
@@ -127,7 +128,7 @@ export function entryViewParams(input: { href: string; referrer: string }): Entr
   return { entry, ...(lang !== null && { lang }), ...(pageType !== null && { page_type: pageType }) };
 }
 
-export const ENTRY_VIEW_SESSION_KEY = "cf_entry_view";
+export const ENTRY_VIEW_SESSION_KEY = ANALYTICS_STORAGE_KEYS.entryView;
 
 export type EntryBeaconAction = "send" | "wait" | "drop";
 

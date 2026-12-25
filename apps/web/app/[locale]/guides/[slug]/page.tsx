@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { GuideArticleView } from "@/components/guides/GuideArticleView";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { PageFrame } from "@/components/ui/PageFrame";
+import { ZodiacEntry } from "@/components/zodiac/ZodiacEntry";
 import { enabledLocales, isEnabledLocale } from "@/i18n/config";
 import { relatedReadingFor } from "@/server/guides/cluster-related";
 import { findGuide } from "@/server/guides/guide-routing";
@@ -66,6 +67,7 @@ export default async function GuideArticlePage({ params }: Params) {
           copy={GUIDE_UI_COPY[article.lang]}
           related={relatedReadingFor({ kind: "guide", slug: article.slug }, article.lang)}
         />
+        {article.slug === "zodiac-year-cutoff" ? <ZodiacEntry locale={article.lang} uxKey="ux.zodiac.guide.entry" className="mt-10" /> : null}
       </div>
     </PageFrame>
   );

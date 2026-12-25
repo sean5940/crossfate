@@ -382,6 +382,23 @@ body {
   }
 }
 
+/* 우리 집 음력 날짜 한 장만 가로로 뽑는다. 이름을 붙여 영수증 인쇄의 방향은 그대로 둔다. */
+@page lunar-sheet {
+  size: A4 landscape;
+  margin: 10mm;
+}
+[data-print-page="lunar"] {
+  page: lunar-sheet;
+}
+@media print {
+  /* 서랍이 빠진 자리와 본문 폭 제한이 종이에 남지 않게 푼다. */
+  :is(div, main):has([data-print-page="lunar"]) {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+}
+
 /*
  * 자체 호스팅 글꼴에는 한국어와 라틴 글자만 있다. 네 언어는 글자마다 글꼴이 섞이지 않게 기기 글꼴로 그린다.
  * 제목은 한국 판의 명조 인상을 잇는 세리프를 앞에 둔다.
@@ -476,5 +493,29 @@ html:lang(vi) {
 @media (prefers-reduced-motion: reduce) {
   [data-card-state="held"] .sinsal-card {
     animation: none;
+  }
+}
+
+/*
+ * 사주 계산 방법 쪽의 해시계다. 그림이 화면에 들어오면 그림자가 시계의 시각에서 고친 시각으로 옮겨 간다.
+ * 옮겨 갈 거리는 `components/method/figures.tsx` 가 넘긴다. 스크롤에 붙는 움직임을 모르는 브라우저와 움직임을 줄인 사람은 끝 장면을 본다.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .method-dial {
+      view-timeline-name: --method-dial;
+    }
+
+    .method-shade-to {
+      animation: method-shade linear both;
+      animation-timeline: --method-dial;
+      animation-range: entry 45% entry 100%;
+    }
+  }
+}
+
+@keyframes method-shade {
+  from {
+    transform: translate(var(--shade-x), var(--shade-y));
   }
 }

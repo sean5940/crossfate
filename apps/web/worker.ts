@@ -6,7 +6,7 @@
  * 여기까지 오지 않는다(그래서 개발 서버의 정적 자산 응답에는 색인 막기 헤더가 붙지 않는다).
  *
  * 매일 한 번 도는 예약 작업(wrangler.jsonc 의 triggers.crons)이 보관 기간이 지난
- * 결과와 구매 기록을 지운다.
+ * 결과와 구매 기록과 뽑기 기록을 지운다.
  *
  * `.open-next/worker.js` 는 빌드 때 생긴다. 그래서 이 파일은 tsconfig 에서 빼 두고
  * wrangler 가 번들할 때만 읽는다.
@@ -14,8 +14,8 @@
 
 import { default as handler } from "./.open-next/worker.js";
 
-import { d1Store, type D1Database } from "./lib/db/d1";
-import { purgeExpired } from "./lib/db/retention";
+import type { D1Database } from "./lib/db/d1";
+import { runDailyCleanup } from "./lib/db/daily-cleanup";
 import { decideEntryWithRelay, withLocaleOutcome, type EntryGateEnv } from "./lib/geo/entry-gate";
 import { noindexOffProduction } from "./lib/hostPolicy";
 import { recordCrawl } from "./server/landing/crawl";
@@ -42,8 +42,7 @@ const worker = {
   },
 
   async scheduled(_event: unknown, env: { DB: D1Database }) {
-    const removed = await purgeExpired(d1Store(env.DB));
-    console.log(`보관 기간 정리: 결과 ${removed.readings}건, 구매 기록 ${removed.purchases}건`);
+    await runDailyCleanup(env.DB);
   },
 };
 

@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 
 import { SonnalPhone } from "@/components/calendar/CalendarEntry";
+import { LunarEntry } from "@/components/lunar/LunarEntry";
 import { KR_BRAND, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { dateToolCopy } from "@/content/date-tools";
@@ -47,6 +48,7 @@ export function SonnalIndex({ locale, title }: { locale: AppLocale; title: strin
       </div>
       <div className="space-y-6">
         <SonnalPhone locale={locale} uxKey={(name) => dateToolKey("taekil", name)} />
+        <LunarEntry locale={locale} uxKey={dateToolKey("taekil", "link_lunar")} />
         <SonnalGuide locale={locale} />
       </div>
     </SonnalFrame>

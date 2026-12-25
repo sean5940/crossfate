@@ -21,7 +21,7 @@ afterEach(() => {
 });
 
 describe("바닥글 링크", () => {
-  it("한국어 바닥글은 도구 열과 읽을거리 셋을 짧은 이름으로 낸다", () => {
+  it("한국어 바닥글은 도구 열과 읽을거리 넷을 짧은 이름으로 낸다", () => {
     const { tools, reading } = footerLinks("ko");
     expect(tools.map(({ label, href }) => `${label} ${href}`)).toEqual([
       "2027 신년 운세 /newyear",
@@ -34,10 +34,13 @@ describe("바닥글 링크", () => {
       "2027년 손 없는 날 달력 /taekil/sonnal",
       "만 나이 계산기와 나이표 /age",
       "2027년 삼재띠 /samjae",
+      "띠 순서 /zodiac",
       "신살 찾기 /sinsal",
+      "음력 양력 변환 /lunar",
     ]);
     expect(reading.map(({ label, href }) => `${label} ${href}`)).toEqual([
       "2027년은 붉은 양의 해 /year/2027",
+      "사주 계산 방법 /method",
       "해설 글 /guides",
       "32가지 유형 /type",
     ]);
@@ -46,8 +49,8 @@ describe("바닥글 링크", () => {
   it.each(SUPPORTED_LOCALES.filter(isAppLocale))("%s 바닥글은 등록표에 있는 그 언어 주소만 내고 이름이 겹치지 않는다", (locale) => {
     const known = new Set(listPublicPages().flatMap((page) => page.paths.get(locale) ?? []));
     const links = Object.values(footerLinks(locale)).flat();
-    // 나이표와 삼재와 신살은 한국어에만 있다. 2027년 소개는 영어와 일본어에도 있고 한국 이름은 영어와 일본어에만 있다.
-    expect(links).toHaveLength(locale === "ko" ? 14 : locale === "en" || locale === "ja" ? 12 : 10);
+    // 나이표와 삼재와 신살은 한국어에만 있다. 2027년 소개는 영어와 일본어에도 있고 한국 이름은 영어와 일본어에만 있다. 계산 방법과 음력 변환과 띠 순서는 셋에 모두 있다.
+    expect(links).toHaveLength(locale === "ko" ? 17 : locale === "en" || locale === "ja" ? 15 : 10);
     for (const { href, label } of links) {
       expect(known.has(href), `${label} ${href}`).toBe(true);
       expect(label.trim()).not.toBe("");
@@ -57,6 +60,6 @@ describe("바닥글 링크", () => {
 
   it("색인을 열지 않은 빌드에서는 해설 글을 빼고 낸다", () => {
     vi.stubEnv("SEO_GEO_AEO_INDEXING", "");
-    expect(footerLinks("ko").reading.map(({ key }) => key)).toEqual(["year_info:2027", "type_index"]);
+    expect(footerLinks("ko").reading.map(({ key }) => key)).toEqual(["year_info:2027", "method", "type_index"]);
   });
 });

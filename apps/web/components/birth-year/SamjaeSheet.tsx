@@ -5,9 +5,11 @@ import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { kitAlt } from "@/components/newyear/newyear-copy";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
+import { zodiacCopy } from "@/content/zodiac";
 import type { BirthYearLocale } from "@/i18n/birth-year-locales";
 import { fmt } from "@/i18n/format";
 import { AGE_PATH, nearestYearInfo, SAMJAE_PATH, yearInfoPath } from "@/lib/birth-year/years";
+import { ZODIAC_PATH } from "@/lib/zodiac/paths";
 import { birthYearPack } from "@/server/birth-year/packs";
 import { samjaeView, signFacts, turnTable } from "@/server/birth-year/view";
 import { NEWYEAR_TARGET_YEAR } from "@/server/newyear/constants";
@@ -172,6 +174,7 @@ export function SamjaeSheet({ locale, now }: { locale: BirthYearLocale; now: Dat
           { key: "ddi_index", href: "/newyear/ddi", label: ddiStoryCopy(locale).hub.title },
           { key: "year", href: yearInfoPath(yearInfo), label: fmt(copy.nav.year, { year: yearInfo }) },
           { key: "age", href: AGE_PATH, label: copy.nav.age },
+          { key: "zodiac", href: ZODIAC_PATH, label: zodiacCopy(locale).entry },
           { key: "birth", href: "/birth", label: copy.nav.birth },
         ]}
       />

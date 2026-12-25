@@ -20,6 +20,7 @@ import {
   type SlipRecord,
 } from "./draw-store";
 import { OMIKUJI_DAILY_LIMIT, type OmikujiDrawIndex, type OmikujiGrade } from "./grades";
+import { purgeD1DrawsIssuedBefore } from "./purge-issued";
 import { SHARE_ID_PATTERN, newShareId } from "./share-id";
 import type { DrawKey } from "./visit";
 
@@ -281,24 +282,7 @@ export function createD1DrawStore(db: D1Database): DrawStore {
       }));
     },
 
-    async purgeIssuedBefore(cutoff) {
-      // issued_at 은 늘 toISOString() 의 같은 길이 UTC 글이라 글자 비교가 시각 비교와 같다.
-      // 함수로 감싸지 않아야 omikuji_draws_issued_idx 를 타 발급마다 표 전체를 훑지 않는다.
-      // 공유 행을 먼저 지워야 지울 뽑기를 찾을 수 있다. 한 batch 라 둘 중 하나만 지워지지 않는다.
-      // 쪽지 표의 issued_at 도 같은 꼴의 ISO 글이다(handle-draw 가 toISOString() 으로 넣는다).
-      const cutoffText = cutoff.toISOString();
-      const [, , draws, slips] = await db.batch([
-        db
-          .prepare("delete from omikuji_draw_shares where draw_id in (select draw_id from omikuji_draws where issued_at < ?)")
-          .bind(cutoffText),
-        db
-          .prepare("delete from omikuji_draw_shares where draw_id in (select draw_id from omikuji_slips where issued_at < ?)")
-          .bind(cutoffText),
-        db.prepare("delete from omikuji_draws where issued_at < ?").bind(cutoffText),
-        db.prepare("delete from omikuji_slips where issued_at < ?").bind(cutoffText),
-      ]);
-      return (draws?.meta.changes ?? 0) + (slips?.meta.changes ?? 0);
-    },
+    purgeIssuedBefore: (cutoff) => purgeD1DrawsIssuedBefore(db, cutoff),
 
     async listDrawRows() {
       const res = await db

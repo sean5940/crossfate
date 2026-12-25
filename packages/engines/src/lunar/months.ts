@@ -184,7 +184,11 @@ export function solarToLunarWith(
   // 연말 연초는 앞뒤 해의 자리까지 봐야 한다.
   for (const y of [date.year, date.year + 1]) {
     const slots = buildMonths(y, days);
-    for (let i = 0; i < slots.length - 1; i += 1) {
+    // 올해 동지가 든 달부터는 다음 주기다. 이 자리는 다음 주기의 윤달을 모른 채 번호를 매겨서 2033년 윤11월을 12월로 냈다.
+    // 그 달부터는 다음 해의 자리로 읽는다.
+    const nextCycle = slots.findIndex(({ month, leap }, i) => i > 0 && month === 11 && !leap);
+    const end = corrections.has("lunar_year_seam") && nextCycle > 0 ? nextCycle : slots.length - 1;
+    for (let i = 0; i < end; i += 1) {
       const slot = slots[i]!;
       const next = slots[i + 1]!;
       if (jdn >= slot.start && jdn < next.start) {

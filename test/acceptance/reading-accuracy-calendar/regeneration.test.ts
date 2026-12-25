@@ -18,7 +18,7 @@ vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.setConfig({ testTimeout: 900_000, hookTimeout: 60_000 });
 
 const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
-const BRANCHES = ["thai_source", "lunar_ut", "clock_history", "longitude", "late_zi_rule"] as const;
+const BRANCHES = ["thai_source", "lunar_ut", "clock_history", "longitude", "late_zi_rule", "term_table", "lunar_year_seam"] as const;
 const RATIO = String.raw`[01](?:\.\d{1,4})?`;
 const BRANCH_LINE = new RegExp(
   `^READING_REGEN_BRANCHES sample=(\\d+) ${["all", ...BRANCHES].map((name) => `${name}=(${RATIO})/(${RATIO})`).join(" ")}$`,
@@ -96,7 +96,7 @@ describe("자료 재생성", () => {
     expect(check.status, `--check 종료 코드. ${check.output}`).toBe(0);
   });
 
-  it("TC-reading-accuracy-calendar-012 재생성 출력에 표본 크기와 다섯 갈래·전체의 바뀐 비율이 숫자로 나온다", () => {
+  it("TC-reading-accuracy-calendar-012 재생성 출력에 표본 크기와 여섯 갈래·전체의 바뀐 비율이 숫자로 나온다", () => {
     const reportFile = path.join(workDir, "impact.json");
     const run = regenerate("--out-dir", path.join(workDir, "impact"), "--report", reportFile);
     expect(run.status, `재생성 종료 코드. ${run.output}`).toBe(0);

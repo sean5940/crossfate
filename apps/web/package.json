@@ -32,6 +32,7 @@
     "names:glyphs": "node --experimental-strip-types --no-warnings --import \"data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('./scripts/ops/alias-hook.mjs', pathToFileURL('./'));\" scripts/korean-name/glyphs.mts",
     "names:samples": "node --experimental-strip-types --no-warnings --import \"data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('./scripts/ops/alias-hook.mjs', pathToFileURL('./'));\" scripts/korean-name/samples.mts",
     "calendar:files": "node --experimental-strip-types --no-warnings --import \"data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('./scripts/ops/alias-hook.mjs', pathToFileURL('./'));\" scripts/calendar/files.mts",
+    "zodiac:files": "node --experimental-strip-types --no-warnings --import \"data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('./scripts/ops/alias-hook.mjs', pathToFileURL('./'));\" scripts/zodiac/files.mts",
     "omikuji:sounds":"node --import \"data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('./scripts/ops/alias-hook.mjs', pathToFileURL('./'));\" scripts/omikuji-sound/render.mts"
   },
   "dependencies": {
