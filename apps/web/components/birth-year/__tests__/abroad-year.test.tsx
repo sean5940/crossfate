@@ -152,7 +152,7 @@ describe("화면의 글", () => {
   });
 
   it("단추는 그 언어의 글과 이 쪽의 주소를 함께 복사한다", async () => {
-    const writeText = vi.fn(async (_: string) => undefined);
+    const writeText = vi.fn<(text: string) => Promise<void>>(async () => undefined);
     vi.stubGlobal("navigator", { clipboard: { writeText } });
     for (const locale of ABROAD_YEAR_LOCALES) {
       const { container } = render(wrap(locale, await YearInfoPage(props(locale))));
@@ -174,6 +174,11 @@ describe("화면의 글", () => {
       { date: "Sunday, February 7", places: "South Korea" },
     ]);
     expect(who.note).toContain("10:56 PM there, so the date is February 6");
+  });
+
+  it.each(ABROAD_YEAR_LOCALES)("%s 표의 나라 이름은 번역 글 그대로 읽힌다", async (locale) => {
+    const cells = [...(await mainOf(locale)).querySelectorAll('[data-ux-key="ux.birth_year.06.who"] td')];
+    expect(cells.map(({ textContent }) => textContent)).toEqual(abroadYearView(locale, 2027, NOW).who.rows.map(({ places }) => places));
   });
 
   it("검색 설명에 박은 날짜가 엔진 값과 같고 150자 안이다", () => {

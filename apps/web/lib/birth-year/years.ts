@@ -27,7 +27,7 @@ export function abroadYearShareUrl(pageUrl: string): string {
   url.searchParams.set("utm_medium", "share");
   return url.toString();
 }
-export const ageYearPath =(year: number): string => `${AGE_PATH}/${year}`;
+export const ageYearPath = (year: number): string => `${AGE_PATH}/${year}`;
 
 /** 네 자리 숫자만 읽는다. `02027` 같은 주소는 null 이다. */
 const yearOfSlug = (slug: string): number | null => (/^\d{4}$/.test(slug) ? Number(slug) : null);

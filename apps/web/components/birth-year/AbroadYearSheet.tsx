@@ -1,4 +1,5 @@
 /** 해외 사람에게 한국 설날과 그해 띠를 알리는 쪽이다(`/en/year/2027`). 중국 춘절과 하루 갈리는 까닭이 맨 앞이다. */
+import { Fragment } from "react";
 import type { JSX } from "react";
 
 import { ShareLink } from "@/components/bell/BellShare";
@@ -101,10 +102,11 @@ export function AbroadYearSheet({ locale, year, now }: { locale: AbroadYearLocal
                   </th>
                   <td className={`${KR_BODY} border-2 border-(--kr-text) p-3`}>
                     {/* 나라 이름 가운데서 줄이 바뀌지 않게 이름마다 한 덩이로 둔다. */}
-                    {places.split(/(?<=[,、]) ?/).map((place) => (
-                      <span key={place} className="mr-1 inline-block">
-                        {place}{" "}
-                      </span>
+                    {places.split(/(?<=[,、])/).map((place) => (
+                      <Fragment key={place}>
+                        {place.startsWith(" ") ? " " : null}
+                        <span className="inline-block">{place.trim()}</span>
+                      </Fragment>
                     ))}
                   </td>
                 </tr>
