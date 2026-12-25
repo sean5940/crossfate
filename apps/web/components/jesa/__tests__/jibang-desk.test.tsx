@@ -6,10 +6,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { JibangDesk } from "@/components/jesa/JibangDesk";
 import { JibangPage } from "@/components/jesa/JibangPage";
 import { SeeJibang } from "@/components/jesa/parts";
-import { HUSBANDS, WHO_NAMES, WHO_ROWS } from "@/content/jesa/jibang-tool";
+import { jibangCopy } from "@/content/jesa/jibang-copy";
+import { HUSBANDS, WHO_NAMES } from "@/content/jesa/jibang-tool";
 import { I18nProvider } from "@/i18n/client";
 import { getMessages, pickClientMessages } from "@/i18n/messages";
-import { clanKin, JIBANG_WHO } from "@/lib/jibang/who";
+import { clanKin, JIBANG_WHO, WHO_ROWS } from "@/lib/jibang/who";
 
 const load = vi.hoisted(() => vi.fn());
 const loadClans = vi.hoisted(() => vi.fn());
@@ -28,6 +29,7 @@ vi.mock("@/lib/jibang/glyphs", async (original) => {
 });
 
 const URL_HERE = "https://crossfate.app/jesa/jibang";
+const KO = jibangCopy("ko").tool;
 const choose = (name: string) => fireEvent.click(screen.getByRole("radio", { name }));
 const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const printed = () => document.querySelector("[data-print-area]");
@@ -47,7 +49,7 @@ beforeEach(() => {
     this.open = false;
     this.dispatchEvent(new Event("close"));
   };
-  render(<JibangDesk id="make" className="" pageUrl={URL_HERE} />);
+  render(<JibangDesk id="make" className="" pageUrl={URL_HERE} copy={KO} />);
 });
 afterEach(cleanup);
 
@@ -94,6 +96,19 @@ describe("지방 만들기", () => {
     // 고친 뒤에는 다시 고르게 한다.
     type("성(한글)", "이");
     expect(buttons(hanja)).toEqual([]);
+  });
+
+  it("외조부모님은 한글 종이만 나오고 까닭을 적으며 본관을 묻지 않는다", async () => {
+    loadClans.mockClear();
+    choose("외조부모님 함께");
+    const hangul = await paper("hangul");
+    expect([hangul.getByText("외할아버지신위"), hangul.getByText("외할머니신위")]).toHaveLength(2);
+    expect(document.querySelector('[data-script="hanja"]')).toBeNull();
+    expect(screen.getByText(/외가 어른의 한자 글귀는 두 백과사전에 없고/)).toBeTruthy();
+    expect(screen.queryByLabelText("성(한글)")).toBeNull();
+    expect(loadClans).not.toHaveBeenCalled();
+    fireEvent.click(hangul.getByRole("button", { name: "한글 지방 인쇄" }));
+    expect(printed()?.querySelectorAll("svg[viewBox='0 0 60 220']")).toHaveLength(1);
   });
 
   it("「이 한자가 아니에요」 를 고르면 빈 띠로 남는다", async () => {
@@ -207,7 +222,7 @@ describe("앱 안 브라우저", () => {
   it("카카오톡에서는 인쇄 단추 대신 브라우저로 여는 길을 보이고 넣은 값은 주소에 싣지 않는다", async () => {
     cleanup();
     vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Linux; Android 14) KAKAOTALK 11.0");
-    render(<JibangDesk id="make" className="" pageUrl={URL_HERE} />);
+    render(<JibangDesk id="make" className="" pageUrl={URL_HERE} copy={KO} />);
     choose("아버지");
     expect(buttons(await paper("hanja"))).toEqual(["한자 지방 보고 쓰기"]);
     expect(screen.getByRole("link", { name: "브라우저로 열기" }).getAttribute("href")).toBe(`kakaotalk://web/openExternal?url=${encodeURIComponent(URL_HERE)}`);

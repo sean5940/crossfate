@@ -552,8 +552,8 @@ html:lang(en) :is(.font-display, [class*="--kr-font-serif"]) {
 :lang(ja) .name-match-example {
   word-break: auto-phrase;
 }
-/* 짧은 신년 큰 제목은 빈칸과 부호에서 끊고 칸보다 긴 말만 글자에서 끊는다. 번체에는 문절 줄바꿈이 없고, 일본어 문절 줄바꿈은 「いぬ年」 을 「い / ぬ年」 으로 끊는다. */
-:is(:lang(ja), :lang(zh-Hant)) .kr-hero-title {
+/* 짧은 신년 큰 제목은 빈칸과 부호에서 끊고 칸보다 긴 말만 글자에서 끊는다. 번체에는 문절 줄바꿈이 없고, 일본어 문절 줄바꿈은 「いぬ年」 을 「い / ぬ年」 으로 끊는다. 띄어 쓴 가나 읽기(`kr-by-word`)도 낱말 가운데서 끊지 않는다. */
+:is(:lang(ja), :lang(zh-Hant)) :is(.kr-hero-title, .kr-by-word) {
   word-break: keep-all;
   overflow-wrap: anywhere;
 }

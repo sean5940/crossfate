@@ -10,6 +10,7 @@ import { SangPage } from "@/components/jesa/SangPage";
 import { BOARD_COPY, BOARD_WORDS, DISH_NAMES, ROW_NOTES, SANG_SOURCES, TOGETHER_NAMES } from "@/content/jesa/sang";
 import { AFTER_SOURCES } from "@/content/jesa/after";
 import { JIBANG_SOURCES } from "@/content/jesa/jibang";
+import { jibangCopy } from "@/content/jesa/jibang-copy";
 import { GIJE, ORDER_SOURCES } from "@/content/jesa/order";
 import { jesaTexts } from "@/content/jesa/seo";
 import { JESA_SOURCES } from "@/content/jesa/sources";
@@ -111,7 +112,9 @@ describe("세 쪽의 글", () => {
   });
 
   it("출처를 어느 쪽에서도 쓰지 않는 채로 남기지 않는다", () => {
-    expect(new Set([...SANG_SOURCES, ...ORDER_SOURCES, ...JIBANG_SOURCES, ...AFTER_SOURCES])).toEqual(new Set(Object.keys(JESA_SOURCES)));
+    // 지방 쪽은 영어판과 일본어판의 출처가 따로 있다.
+    const abroad = (["en", "ja"] as const).flatMap((locale) => Object.keys(jibangCopy(locale).page.sourceNames));
+    expect(new Set([...SANG_SOURCES, ...ORDER_SOURCES, ...JIBANG_SOURCES, ...AFTER_SOURCES, ...abroad])).toEqual(new Set(Object.keys(JESA_SOURCES)));
   });
 
   it("검색에 나가는 글과 화면 제목에 해를 적지 않는다", () => {

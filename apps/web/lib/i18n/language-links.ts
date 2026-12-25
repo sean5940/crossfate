@@ -12,7 +12,7 @@ import { isGanjiLocale } from "@/i18n/ganji-locales";
 import { isHwangapLocale } from "@/i18n/hwangap-locales";
 import type { OperatorLocale } from "@/i18n/locale-route";
 import { isJeolgiLocale } from "@/i18n/jeolgi-locales";
-import { isJesaLocale } from "@/i18n/jesa-locales";
+import { isJesaLocale, isJibangLocale } from "@/i18n/jesa-locales";
 import { isKoreanNameIndexedLocale, isKoreanNameLocale } from "@/i18n/korean-name-locales";
 import { isMatchPageLocale } from "@/i18n/match-page-locales";
 import { isMethodLocale } from "@/i18n/method-locales";
@@ -178,8 +178,11 @@ const hwangapRoutes = (locale: OperatorLocale): readonly string[] => (isHwangapL
 const daeboreumRoutes = (locale: OperatorLocale): readonly string[] => (isDaeboreumLocale(locale) ? [DAEBOREUM_PATH] : []);
 /** 설날 날짜와 연휴다. 한국어에만 있다(i18n/seollal-locales.ts). */
 const seollalRoutes = (locale: OperatorLocale): readonly string[] => (isSeollalLocale(locale) ? [SEOLLAL_PATH] : []);
-/** 제사상 차림, 제사 순서, 지방 쓰는 법, 49재와 삼우제 날짜다. 한국어에만 있다(i18n/jesa-locales.ts). */
-const jesaRoutes = (locale: OperatorLocale): readonly string[] => (isJesaLocale(locale) ? [JESA_SANG_PATH, JESA_PATH, JESA_JIBANG_PATH, JESA_49JAE_PATH] : []);
+/** 제사상 차림, 제사 순서, 49재와 삼우제 날짜는 한국어에만 있고 지방 쓰는 법은 세 언어에 있다(i18n/jesa-locales.ts). */
+const jesaRoutes = (locale: OperatorLocale): readonly string[] => [
+  ...(isJesaLocale(locale) ? [JESA_SANG_PATH, JESA_PATH, JESA_49JAE_PATH] : []),
+  ...(isJibangLocale(locale) ? [JESA_JIBANG_PATH] : []),
+];
 /** 24절기 쪽이다. 한국어에만 있다(i18n/jeolgi-locales.ts). */
 const jeolgiRoutes = (locale: OperatorLocale): readonly string[] => (isJeolgiLocale(locale) ? [JEOLGI_PATH] : []);
 /** 육십갑자 표다. 한국어에만 있다(i18n/ganji-locales.ts). */

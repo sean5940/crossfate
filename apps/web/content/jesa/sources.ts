@@ -31,6 +31,12 @@ export const JESA_SOURCES = {
   catholic_2011: { name: "경향신문 2011년 1월 29일, 천주교의 제사", url: "https://www.khan.co.kr/article/201101291215251" },
   ency_people: { name: "한국민족문화대백과사전의 인물 항목, 본관 한자", url: "https://encykorea.aks.ac.kr/" },
   wiki_clans: { name: "위키백과의 본관 항목, 본관 한자", url: "https://ko.wikipedia.org/wiki/본관" },
+  // 지방 쓰는 법의 영어판과 일본어판이 더 기댄 자료다.
+  ency_haksaeng: { name: "한국민족문화대백과사전 「학생」", url: "https://encykorea.aks.ac.kr/Article/E0060860" },
+  ency_yuin: { name: "한국민족문화대백과사전 「유인」", url: "https://encykorea.aks.ac.kr/Article/E0041756" },
+  jsh_adoption: { name: "Journal of Social History 59권 2호, 1953~1976년 한국의 입양 정책", url: "https://academic.oup.com/jsh/article/59/2/315/7895732" },
+  yan_2000: { name: "리쓰메이칸 산업사회논집 36권 2호(2000년), 재일 집안의 제사", url: "https://www.ritsumei.ac.jp/ss/sansharonshu/assets/file/2000/36-2_yan.pdf" },
+  lee_2017: { name: "리쓰메이칸 언어문화연구 28권 3호, 재일 집안의 제사", url: "https://www.ritsumei.ac.jp/acd/re/k-rsc/lcs/kiyou/pdf_28-3/RitsIILCS_28.3pp143-159LEE.pdf" },
   rule_2021: { name: "국가법령정보센터 「건전가정의례준칙」(2021년 1월 5일 시행) 22조", url: "https://www.law.go.kr/법령/건전가정의례준칙" },
   andong_2024: { name: "매일신문 2024년 2월 5일, 안동 종가 40곳 조사", url: "https://www.imaeil.com/page/view/2024020510140151011" },
   // 49재와 삼우제 날짜(`/jesa/49jae`)가 기댄 자료다.

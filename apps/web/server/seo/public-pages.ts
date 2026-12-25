@@ -9,7 +9,7 @@ import { GANJI_LOCALES } from "@/i18n/ganji-locales";
 import { SEOLLAL_LOCALES } from "@/i18n/seollal-locales";
 import { HWANGAP_LOCALES } from "@/i18n/hwangap-locales";
 import { JEOLGI_LOCALES } from "@/i18n/jeolgi-locales";
-import { JESA_LOCALES } from "@/i18n/jesa-locales";
+import { JESA_LOCALES, JIBANG_LOCALES } from "@/i18n/jesa-locales";
 import { KOREAN_NAME_INDEXED_LOCALES } from "@/i18n/korean-name-locales";
 import { LUNAR_LOCALES } from "@/i18n/lunar-locales";
 import { MATCH_PAGE_LOCALES } from "@/i18n/match-page-locales";
@@ -154,7 +154,7 @@ export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | read
   daeboreum: DAEBOREUM_LOCALES,
   seollal: SEOLLAL_LOCALES,
   jesa_sang: JESA_LOCALES,
-  jesa_jibang: JESA_LOCALES,
+  jesa_jibang: JIBANG_LOCALES,
   jesa: JESA_LOCALES,
   jesa_49jae: JESA_LOCALES,
   jeolgi: JEOLGI_LOCALES,

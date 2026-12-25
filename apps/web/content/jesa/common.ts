@@ -2,7 +2,7 @@
 export const JESA_COMMON = {
   crumbs: "지금 보는 쪽의 자리",
   home: "처음",
-  basis: "근거",
+  basis: "근거 ·",
   more: "이어서 보기",
   toLunar: "제삿날이 해마다 양력 며칠인지 보기",
   toCalendar: "{year}년 설날과 추석 날짜 보기",

@@ -1,6 +1,7 @@
 /**
  * 지방에 쓰는 글귀다. 한국일생의례사전과 한국민족문화대백과사전이 함께 적은 조각만 이었다.
- * 두 사전에 없거나 자료마다 글자가 다른 관계(외가, 처가, 시가, 손윗누이 등)는 이름조차 두지 않는다. 틀린 글귀가 남의 제사에 오르기 때문이다.
+ * 두 사전에 없거나 자료마다 글자가 다른 관계(처가, 시가, 손윗누이 등)는 이름조차 두지 않는다. 틀린 글귀가 남의 제사에 오르기 때문이다.
+ * 외조부모님도 같은 까닭으로 한자 글귀가 없고 한글 지방만 있다(`HANGUL_ONLY`).
  */
 export const JIBANG_KINS = [
   "father",
@@ -55,4 +56,11 @@ export const JIBANG_PHRASES: Readonly<Record<JibangKin, JibangPhrase>> = {
   brother_wife: woman("\u986f\u5144\u5ac2", "현형수", "형수님신위"),
 };
 
-export const needsClan = (kin: JibangKin): boolean => JIBANG_PHRASES[kin].hanja.length === 2;
+/** 한글 지방만 만드는 관계다. 「할아버지신위」 의 틀을 따랐다. */
+export const HANGUL_ONLY = { maternal_grandfather: "외할아버지신위", maternal_grandmother: "외할머니신위" } as const;
+
+export type HangulKin = keyof typeof HANGUL_ONLY;
+
+export const hasHanja = (kin: JibangKin | HangulKin): kin is JibangKin => !(kin in HANGUL_ONLY);
+
+export const needsClan = (kin: JibangKin | HangulKin): boolean => hasHanja(kin) && JIBANG_PHRASES[kin].hanja.length === 2;
