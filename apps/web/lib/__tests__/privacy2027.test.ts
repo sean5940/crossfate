@@ -154,6 +154,12 @@ describe("두 언어의 2027년 1월 판", () => {
     );
   });
 
+  it("같은 절의 문단 수가 같다", () => {
+    const counts = (locale: CopyLocale) =>
+      privacy(locale).sections.filter((s) => s.heading !== "Children").map((s) => s.paragraphs.length);
+    expect(counts("en")).toEqual(counts("ko"));
+  });
+
   it("Google Analytics 항목은 칸 이름과 처리 항목 문단 수가 같다", () => {
     const { ko, en } = sections;
     expect(Object.keys(en.privacyGa4)).toEqual(Object.keys(ko.privacyGa4));
