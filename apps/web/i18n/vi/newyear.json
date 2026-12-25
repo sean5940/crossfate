@@ -1,0 +1,227 @@
+{
+  "copy": {
+    "brand": "CROSSFATE",
+    "back": "Quay lại",
+    "title": "Vận năm mới 2027",
+    "subtitle": "Năm Đinh Mùi",
+    "disclaimer": "Nội dung để giải trí và tham khảo. Việc quan trọng, bạn hãy tự quyết định.",
+    "nav": {
+      "label": "Menu chính",
+      "home": "Trang chủ",
+      "birth": "Vận của tôi",
+      "omikuji": "Santong",
+      "guide": "Bài viết",
+      "types": "Kiểu người"
+    },
+    "form": {
+      "lead": "Nhập ngày sinh, hoặc chỉ năm sinh, là xem được ngay vận năm nay.",
+      "modeLegend": "Bạn muốn xem theo gì?",
+      "modeDate": "Theo ngày sinh",
+      "modeYear": "Chỉ theo năm sinh",
+      "calendarLegend": "Loại lịch",
+      "solar": "Dương lịch",
+      "lunar": "Âm lịch",
+      "year": "Năm",
+      "month": "Tháng",
+      "day": "Ngày",
+      "birthYear": "Năm sinh",
+      "leap": "Tháng nhuận",
+      "note": "Tojeong Bigyeol (Thổ Đình Bí Quyết) là sách xem vận đầu năm của Hàn Quốc, tính theo ngày tháng năm sinh. Nếu chỉ nhập năm sinh, bạn sẽ xem được con giáp và tam tai.",
+      "submit": "Xem kết quả",
+      "privacy": "Ngày sinh bạn nhập không được lưu lại.",
+      "errorTitle": "Có chỗ cần sửa",
+      "errors": {
+        "emptyYear": "Hãy nhập năm sinh.",
+        "emptyMonth": "Hãy nhập tháng sinh.",
+        "emptyDay": "Hãy nhập ngày sinh.",
+        "invalid_date": "Tháng này không có ngày đó. Hãy kiểm tra lại ngày.",
+        "birth_after_target": "Chỉ xem được cho người sinh từ năm 2027 trở về trước.",
+        "year_out_of_range": "Chỉ xem được các năm từ 1940 đến 2027.",
+        "failed": "Đang có chút trục trặc. Hãy bấm lại."
+      }
+    },
+    "sample": {
+      "title": "Kết quả sẽ như thế này",
+      "summary": "Cứ đi từng bước, đừng vội, năm nay sẽ dần sáng lên.",
+      "ddi": "Tuổi Tý",
+      "samjae": "Không phạm tam tai",
+      "note": "Đây là kết quả mẫu. Nhập ngày sinh để xem kết quả của bạn."
+    },
+    "result": {
+      "summaryTitle": "Tổng quan cả năm",
+      "ddiTitle": "Con giáp và tam tai của bạn",
+      "ddiName": "Tuổi {name}",
+      "basisBoth": "Theo cả Lập xuân và Seollal",
+      "basisIpchun": "Theo Lập xuân",
+      "basisSeol": "Theo Seollal",
+      "sameDdi": "Tính theo Lập xuân hay theo Seollal (Tết Hàn Quốc) đều là tuổi {name}.",
+      "samjaeNone": "Không phạm tam tai",
+      "samjaeOut": "Tam tai năm cuối",
+      "timeCheck": "Nếu bạn sinh đúng ngày Lập xuân, con giáp có thể khác tùy giờ sinh.",
+      "monthsTitle": "Mười hai tháng",
+      "month": "Tháng {month}",
+      "monthsMore": "Xem đủ mười hai tháng",
+      "monthsLess": "Thu gọn mười hai tháng",
+      "yearOnlyNote": "Nhập ngày sinh để xem thêm tổng quan cả năm và mười hai tháng theo Tojeong Bigyeol.",
+      "yearOnlyButton": "Xem lại theo ngày sinh",
+      "yearOnlyDdi": "Nếu bạn sinh từ tháng 1 đến đầu tháng 2, con giáp có thể là của năm trước.",
+      "crossTitle": "Xem thêm vận cá nhân của bạn?",
+      "crossButton": "Xem vận cá nhân"
+    },
+    "share": {
+      "title": "Gửi kết quả",
+      "resultTitle": "Vận năm mới {year} · Tuổi {name}",
+      "kakao": "Gửi kết quả qua KakaoTalk",
+      "webShare": "Gửi kết quả",
+      "copyPrimary": "Sao chép link kết quả",
+      "copy": "Sao chép link",
+      "note": "Link chia sẻ không chứa ngày sinh.",
+      "copied": "Đã sao chép link",
+      "copyFailed": "Chưa sao chép được link. Hãy nhấn giữ link bên dưới để sao chép.",
+      "ready": "Cửa sổ chia sẻ đã sẵn sàng"
+    },
+    "state": {
+      "loading": "Đang mở lá vận của bạn",
+      "errorTitle": "Chưa mở được kết quả",
+      "errorBody": "Có thể link không đúng hoặc đang có chút trục trặc. Bạn thử nhập lại ngày sinh nhé?",
+      "errorButton": "Nhập lại",
+      "offlineTitle": "Mất kết nối mạng",
+      "offlineBody": "Khi có mạng, hãy thử lại. Ngày sinh bạn nhập chỉ nằm trên thiết bị này.",
+      "offlineButton": "Thử lại"
+    },
+    "entry": {
+      "title": "Xem tiếp",
+      "name": "Vận năm mới 2027",
+      "desc": "Xem năm nay theo sách Tojeong Bigyeol của Hàn Quốc, con giáp và tam tai",
+      "sharedNote": "Đây là kết quả mở từ link chia sẻ. Chỉ cần nhập ngày sinh hoặc năm sinh là xem được ngay vận của bạn."
+    },
+    "og": {
+      "title": "Vận năm mới 2027",
+      "brand": "CROSSFATE"
+    }
+  },
+  "ddi": {
+    "crumbLabel": "Vị trí hiện tại",
+    "crumbList": "Vận 12 con giáp 2027",
+    "readingTitle": "Tuổi {name} trong năm 2027",
+    "samjaeTitle": "Tam tai",
+    "samjaeNote": "Ở Hàn Quốc, tam tai gọi là samjae: ba năm liền nên sống cẩn thận hơn, theo lời truyền trong dân gian. Năm 2027 là năm cuối của tuổi Mão, Mùi và Hợi.",
+    "birthTitle": "Năm sinh của tuổi {name}",
+    "birthNote": "Nếu bạn sinh từ tháng 1 đến đầu tháng 2, con giáp có thể là của năm trước, tùy tính theo Lập xuân hay Seollal (Tết Hàn Quốc).",
+    "myReading": "Xem vận năm mới của tôi",
+    "gridTitle": "Xem con giáp khác"
+  },
+  "family": {
+    "title": "Xem con giáp và tam tai của cả nhà",
+    "subtitle": "Năm Đinh Mùi 2027",
+    "lead": "Chỉ cần nhập năm sinh là xem được con giáp và tam tai 2027 của cả nhà trong một bảng. Nhập được từ hai đến tám người.",
+    "person": "Người thứ {n}",
+    "nameField": "Tên gọi (không bắt buộc)",
+    "yearField": "Năm sinh",
+    "add": "Thêm một người",
+    "full": "Mỗi lần xem được nhiều nhất tám người.",
+    "remove": "Xóa người thứ {n}",
+    "submit": "Xem con giáp cả nhà",
+    "privacy": "Tên gọi và năm sinh chỉ dùng trên màn hình này. Không lưu lại, cũng không gửi đi đâu.",
+    "errors": {
+      "empty": "Hãy nhập năm sinh.",
+      "not_a_year": "Hãy nhập năm sinh bằng số.",
+      "birth_after_target": "Chỉ xem được cho người sinh từ năm 2027 trở về trước.",
+      "year_out_of_range": "Chỉ xem được các năm từ 1900 đến 2027."
+    },
+    "resultTitle": "Năm 2027 của cả nhà",
+    "columnPerson": "Người",
+    "columnSign": "Con giáp",
+    "columnSamjae": "Tam tai 2027",
+    "born": "Sinh năm {year}",
+    "stages": {
+      "none": "Không phạm",
+      "deul": "Năm đầu",
+      "nul": "Năm giữa",
+      "nal": "Năm cuối"
+    },
+    "noteTitle": "Nên biết",
+    "eachTitle": "Xem kỹ hơn từng người?",
+    "linkTitle": "Xem cả con giáp của người nhà?",
+    "linkButton": "Xem con giáp và tam tai cả nhà"
+  },
+  "kit": {
+    "alt": {
+      "head": { "zodiac-sheep": "Con cừu đất sét đứng trên bệ, năm Mùi 2027" },
+      "book": { "book-tojeong": "Cuốn sách cổ Tojeong Bigyeol bìa vàng, đóng gáy bằng chỉ đỏ" },
+      "ddi": {
+        "zodiac-rat": "Con chuột đất sét trên bệ",
+        "zodiac-ox": "Con bò đất sét trên bệ, con vật của tuổi Sửu ở Hàn Quốc",
+        "zodiac-tiger": "Con hổ đất sét trên bệ",
+        "zodiac-rabbit": "Con thỏ đất sét trên bệ, con vật của tuổi Mão ở Hàn Quốc",
+        "zodiac-dragon": "Con rồng đất sét trên bệ",
+        "zodiac-snake": "Con rắn đất sét trên bệ",
+        "zodiac-horse": "Con ngựa đất sét trên bệ",
+        "zodiac-sheep": "Con cừu đất sét trên bệ, con vật của tuổi Mùi ở Hàn Quốc",
+        "zodiac-monkey": "Con khỉ đất sét trên bệ",
+        "zodiac-rooster": "Con gà đất sét trên bệ",
+        "zodiac-dog": "Con chó đất sét trên bệ",
+        "zodiac-pig": "Con lợn đất sét trên bệ"
+      },
+      "grid": {
+        "zodiac-rat": "Chuột đất sét",
+        "zodiac-ox": "Bò đất sét",
+        "zodiac-tiger": "Hổ đất sét",
+        "zodiac-rabbit": "Thỏ đất sét",
+        "zodiac-dragon": "Rồng đất sét",
+        "zodiac-snake": "Rắn đất sét",
+        "zodiac-horse": "Ngựa đất sét",
+        "zodiac-sheep": "Cừu đất sét",
+        "zodiac-monkey": "Khỉ đất sét",
+        "zodiac-rooster": "Gà đất sét",
+        "zodiac-dog": "Chó đất sét",
+        "zodiac-pig": "Lợn đất sét"
+      }
+    }
+  },
+  "explain": {
+    "title": "Nên biết",
+    "tojeong": "Tojeong Bigyeol (Thổ Đình Bí Quyết) là sách xem vận đầu năm lưu truyền ở Hàn Quốc, tính theo ngày tháng năm sinh âm lịch. Mùa nói trong từng tháng là mùa ở Hàn Quốc.",
+    "samjae": "Người Hàn gọi tam tai là samjae: cứ mười hai năm lại có ba năm liền nên sống cẩn thận hơn. Năm 2027 ứng với tuổi Mão, Mùi và Hợi, giống cách tính tam tai ở Việt Nam.",
+    "seol": "Năm 2027, Seollal (Tết Hàn Quốc) là ngày 7 tháng 2, còn Tết Việt Nam là ngày 6 tháng 2. Âm lịch Hàn Quốc tính theo giờ Hàn nên có lúc lệch một ngày.",
+    "sign": "Tên con giáp ở đây theo cách gọi của Việt Nam. Hình vẽ theo con giáp Hàn Quốc nên tuổi Sửu là bò thay vì trâu, tuổi Mão là thỏ thay vì mèo, tuổi Mùi là cừu thay vì dê."
+  },
+  "signs": ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"],
+  "seo": {
+    "entryTitle": "Vận năm mới {year} miễn phí: con giáp và tam tai kiểu Hàn | CROSSFATE",
+    "entryDescription": "Chỉ cần nhập ngày sinh hoặc năm sinh để xem miễn phí vận năm {year} theo sách Tojeong Bigyeol của Hàn Quốc: tổng quan cả năm, mười hai tháng, con giáp và tam tai.",
+    "familyTitle": "Con giáp và tam tai {year} của cả nhà | CROSSFATE",
+    "familyDescription": "Nhập năm sinh của người nhà để xem trong một bảng: con giáp từng người, năm {year} có phạm tam tai không và một câu về năm mới. Tối đa tám người, miễn phí.",
+    "ddiTitle": "{name} năm {year}: vận năm mới và tam tai | CROSSFATE",
+    "ddiDescription": "{name} trong năm Đinh Mùi {year}: xem miễn phí vận cả năm, có phạm tam tai theo cách tính Hàn Quốc không và các năm sinh.",
+    "ddiHeading": "{name} năm {year}"
+  },
+  "texts": {
+    "years": {
+      "2027": [
+        "Tuổi Tý trong năm 2027 nói ít, nghe nhiều sẽ nhẹ người hơn. Mùa xuân, mải nghe người khác nhờ vả, bạn dễ để việc của mình lại sau. Mùa hè, một người lâu không gặp hỏi thăm bạn trước. Mùa thu, mấy mẩu ghi chú và hóa đơn cất sẵn bỗng có ích. Mùa đông, buổi gặp nào về sớm lại vui hơn ở đến cuối.",
+        "Tuổi Sửu trong năm 2027 có dịp đổi cách làm quen thuộc. Mùa xuân, bạn chung nhóm với người khác ý mình và mấy tuần đầu thấy bí bách. Đến mùa hè, chia việc theo sở trường của từng người thì bớt cãi nhau. Mùa thu, bạn có dịp chỉ lại cho người khác việc mình vẫn làm một mình. Mùa đông lật lại cuốn lịch, bạn thấy ghi ít nhất hai ba việc mới học được.",
+        "Tuổi Dần trong năm 2027 đi chậm lại cho kịp người bên cạnh. Việc bày ra từ đầu xuân, trong ba việc chỉ chọn một cũng đủ bận. Mùa hè, cuộc hẹn do bạn gọi điện trước dẫn tới một buổi rất vui. Mùa thu, đàn em hoặc em trong nhà tìm đến với chuyện khó nghĩ. Mùa đông, việc nào chưa xong thì cứ nói thật rồi hẹn lại ngày.",
+        "Tuổi Mão trong năm 2027 gặp được nhiều người hợp tính. Mùa xuân, trong nhóm mới vào có một người nói chuyện rất hợp. Mùa hè hẹn hò dồn dập, hai lần nghỉ một lần cũng được. Mùa thu, bạn có dịp đưa thứ cả nhóm cùng làm ra trước mọi người. Mùa đông, thử ghi tên những người bạn biết ơn và gửi họ một lá thư, dù ngắn thôi.",
+        "Tuổi Thìn trong năm 2027 cần chia nhỏ kế hoạch lớn. Mục tiêu đặt ra hồi xuân phải tách theo từng tuần thì mới bắt tay làm được. Mùa hè, việc bạn chỉ đứng xem nay đến lượt bạn nhận. Mùa thu, ai hỏi làm tới đâu thì cho xem tới đó là đủ. Sang đông, chính những chỗ khác với kế hoạch ban đầu lại thành chuyện để kể.",
+        "Tuổi Tỵ trong năm 2027 chia sẻ điều vốn chỉ mình biết. Mùa xuân, một câu bạn nói ngắn trong cuộc họp hay buổi gặp được mọi người chọn. Mùa hè việc nhiều lên, nên hỏi hạn chót trước đã. Mùa thu hợp để mở lại thứ ngày trước học dở. Sang đông, bạn có thêm một người đủ tin để kể hết lòng mình.",
+        "Tuổi Ngọ trong năm 2027 có nhiều ngày ở bên ngoài. Chuyến đi chơi ngắn hồi xuân mở đầu cho một sở thích mới. Mùa hè, có người làm việc rất ăn ý xuất hiện nên việc xong sớm. Mùa thu vắng nhà liền mấy ngày, người nhà sẽ thấy buồn. Mùa đông, ngồi yên một chỗ chọn ảnh và thong thả nhìn lại cả năm.",
+        "Tuổi Mùi trong năm 2027 đón năm tuổi của mình. Nhớ lại mười hai năm trước mình thích gì, bạn sẽ thấy năm nay nên chọn việc nào. Mùa xuân, thay đổi bắt đầu từ chỗ gần nhất như tủ áo hay bàn làm việc. Mùa hè, thứ người khác chọn giúp và thứ bạn tự chọn khác nhau nên bạn phân vân. Từ thu sang đông là những ngày thử dần từng điều mình đã chọn.",
+        "Tuổi Thân trong năm 2027 bắt đầu cho vui mà lại bền lâu. Mùa xuân, đi theo bạn bè, bạn học được một món đồ nghề hay trò chơi mới. Mùa hè, có hôm bạn đùa hơi lâu khiến người kia không kịp nói điều muốn nói. Mùa thu, bạn dùng nghề quen tay để giúp ai đó. Mùa đông, trong những việc đã bày ra, chọn lấy hai việc để làm tiếp.",
+        "Tuổi Dậu trong năm 2027 chọn xem nên kỹ tính ở đâu. Mùa xuân, bạn là người đầu tiên thấy ngày tháng hay con số mà người khác bỏ sót. Mùa hè, việc gì cũng muốn tự lo nên buổi tối ngắn lại. Mùa thu, giao một nửa cho người đáng tin thì việc vẫn chạy tốt. Mùa đông, một ngày cuối tuần để trống lại thành ngày đáng nhớ nhất năm.",
+        "Tuổi Tuất trong năm 2027 cân giữa tình nghĩa và giờ riêng. Mùa xuân, giúp người thân thiết dọn nhà hay lo tiệc nên cuối tuần nào cũng kín. Mùa hè, bạn khó khăn lắm mới từ chối một lần, vậy mà người kia hiểu ngay. Mùa thu, người bạn từng giúp quay lại giúp bạn. Mùa đông, ghi trước vào lịch một cuộc hẹn dành cho chính mình.",
+        "Tuổi Hợi trong năm 2027 hay ngồi quây quần với mọi người. Mùa xuân, câu “hôm nào ăn bữa cơm” thành cuộc hẹn thật. Mùa hè, bạn gặp người cùng làm điều mình thích. Mùa thu, cứ giành trả tiền thì ví mỏng dần, nên chia lượt cho dễ. Mùa đông, bạn bàn chuyến đi tới với ba người gặp nhiều nhất trong năm."
+      ]
+    },
+    "samjae": {
+      "none": "Năm này không phạm tam tai. Theo cách tính xưa của Hàn Quốc, mỗi con giáp cứ mười hai năm lại gặp tam tai một lần, kéo dài ba năm liền. Con giáp này không nằm trong ba năm đó.",
+      "deul": "Đây là năm đầu của tam tai, tiếng Hàn gọi là deulsamjae. Cứ coi đây là lúc nhìn lại nhà cửa một lượt và lo nốt những lời hẹn cũ. Nếu có việc mới muốn làm, thử ghi thứ tự ra rồi bắt đầu từng việc một.",
+      "nul": "Đây là năm giữa của tam tai, tiếng Hàn gọi là nulsamjae, nghĩa là ở lại. Cứ coi đây là năm làm tiếp việc đang làm và xem có sót gì không. Đánh dấu trước ngày nghỉ lên lịch thì sẽ thong thả hơn nhiều.",
+      "nal": "Đây là năm cuối của tam tai, tiếng Hàn gọi là nalsamjae, nghĩa là đi ra. Cứ coi đây là lúc làm nốt từng việc đã gác lại trong hai năm qua. Cuối năm, ăn một bữa với người thân thiết để khép lại cũng hay."
+    },
+    "split": "Bạn sinh vào khoảng giữa Lập xuân và Seollal (Tết Hàn Quốc) nên có hai con giáp. Lý do là có người tính sang năm mới từ Lập xuân, có người tính từ Tết, và cả hai cách đều đang được dùng. Nếu nhà bạn vẫn gọi theo con giáp nào thì đọc phần của con giáp đó trước.",
+    "tojeongBasis": "Tojeong Bigyeol tìm quẻ theo ngày sinh âm lịch và tuổi mụ. Quẻ trên là số dư khi lấy tuổi mụ cộng số thái tuế của năm muốn xem rồi chia cho 8. Quẻ giữa là số dư khi lấy số ngày của tháng sinh trong năm muốn xem cộng số nguyệt kiến rồi chia cho 6. Quẻ dưới là số dư khi lấy ngày sinh cộng số nhật thần rồi chia cho 3. Nếu chia hết thì dùng luôn số chia. Số ngày, thái tuế, nguyệt kiến và nhật thần đều lấy từ lịch của năm muốn xem.",
+    "ddiBasis": "Có hai cách tính ngày đổi con giáp. Một là Lập xuân, ngày bắt đầu mùa xuân. Hai là Seollal, ngày đầu năm âm lịch của Hàn Quốc. Người sinh giữa hai ngày này sẽ có con giáp khác nhau tùy cách tính, nên ở đây tính theo cả hai.",
+    "disclaimer": "Đây là bài viết giải trí, viết mới dựa trên cách tính xưa. Bạn cứ đọc cho vui và tham khảo nhẹ nhàng."
+  }
+}

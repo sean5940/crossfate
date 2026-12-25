@@ -176,7 +176,7 @@ export function resolveLocaleRoute(input: LocaleRouteInput): LocaleRouteDecision
   }
   if (NON_LOCALE_FIRST_SEGMENTS.includes(first) || (segments.at(-1) ?? "").includes(".")) return PASS;
 
-  // 가려는 언어에 없고 한국어에만 있는 화면은 옮기지 않는다. 옮기면 404 다.
+  // 한국어에만 있는 화면은 옮기지 않는다. 옮기면 404 다.
   const pref = input.ignorePref ? null : cookiePref;
   const wanted = pref ?? pickOpenLocale(acceptLanguage ?? "", open);
   if (input.globalLaunch && !koreanOnlyPage(url.pathname, wanted)) {

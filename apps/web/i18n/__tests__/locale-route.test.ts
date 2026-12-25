@@ -113,7 +113,7 @@ describe("resolveLocaleRoute", () => {
 
   // 영어판이 없는 화면이라 옮기면 404 다(ADR-0081).
   it("한국어에만 있는 화면은 영어 쿠키와 영어 브라우저에서도 이동하지 않는다", () => {
-    for (const path of ["/manse", "/iljin", "/taekil?a=1", "/omikuji", "/type", "/group/a1/checkout"]) {
+    for (const path of ["/manse", "/iljin", "/taekil?a=1", "/omikuji", "/group/a1/checkout"]) {
       expect(decide(path, { acceptLanguage: "en-US" }), path).toEqual({ kind: "pass", setCookie: null, signal: null });
       expect(decide(path, { cookieHeader: "cf_locale=en" }), path).toEqual({
         kind: "pass",
@@ -147,7 +147,7 @@ describe("resolveLocaleRoute", () => {
     expect(go("/guides", "ja")).toBe("/ja/guides");
     expect(go("/legal/privacy", "ja")).toBe("/en/legal/privacy");
     expect(go("/type", "ja")).toBe("/ja/type");
-    expect(go("/type", "en")).toBe("pass");
+    expect(go("/type", "en")).toBe("/en/type");
     expect(go("/type", "ko,ja;q=0.5")).toBe("pass");
     expect(go("/manse", "ja")).toBe("pass");
     expect(go("/birth", "en-US,ja;q=0.5")).toBe("/en/birth");
@@ -200,11 +200,11 @@ describe("한국어와 영어에만 있는 화면", () => {
     expect(decide("/en/santong", JA)).toMatchObject({ setCookie: expect.stringContaining("cf_locale=en") });
   });
 
-  it("해설 글과 유형 목록은 글이 있는 언어로만 옮긴다", () => {
+  it("해설 글과 유형 목록은 글이 있는 언어면 그 언어로, 없으면 영어로 옮긴다", () => {
     expect(decide("/guides", JA)).toMatchObject({ kind: "redirect", location: "/ja/guides" });
     expect(decide("/guides", TH)).toMatchObject({ kind: "redirect", location: "/en/guides" });
     expect(decide("/type", JA)).toMatchObject({ kind: "redirect", location: "/ja/type" });
-    expect(decide("/type", TH)).toMatchObject({ kind: "pass" });
+    expect(decide("/type", TH)).toMatchObject({ kind: "redirect", location: "/en/type" });
   });
 
   it("신년 운세는 번역이 있는 언어면 그 언어로, 없으면 영어로 보낸다", () => {
@@ -217,10 +217,11 @@ describe("한국어와 영어에만 있는 화면", () => {
     }
   });
 
-  it("번역이 없는 언어로 신년 영어 화면을 보는 동안 고른 언어를 바꾸지 않는다", () => {
-    expect(decide("/en/newyear", { open: SIX, cookieHeader: "cf_locale=th" })).toEqual({ kind: "pass", setCookie: null, signal: null });
-    // 일본어에는 자기 화면이 있으니 영어로 열면 언어를 바꾼 것이다.
-    expect(decide("/en/newyear", JA)).toMatchObject({ setCookie: expect.stringContaining("cf_locale=en") });
+  it("신년 화면은 여섯 언어에 모두 있어 영어로 열면 언어를 바꾼 것이다", () => {
+    for (const locale of SIX.slice(2)) {
+      const decision = decide("/en/newyear", { open: SIX, cookieHeader: `cf_locale=${locale}` });
+      expect(decision, locale).toMatchObject({ setCookie: expect.stringContaining("cf_locale=en") });
+    }
   });
 
   it("영어로 대신 보는 동안 고른 언어를 바꾸지 않는다", () => {

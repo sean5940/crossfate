@@ -351,7 +351,8 @@ describe("바꾸기 전 커밋과의 같음", () => {
     expect(diffOutsideSubtype(before, after), "바꾸기 전 커밋과 달라진 자리의 경로(두 절 밖)").toEqual([]);
     expect(diffShareHashes(baseHashes, await currentShareHashesFor(Object.keys(baseHashes), await regressionRenderer())), "공유 그림 sha256 이 기준 해시와 다른 칸").toEqual([]);
     expect(bodyMismatch, "유형 페이지 본문의 두 절 밖이 기준과 다른 로캘/유형").toEqual([]);
-    expect(diffTypePageMeta(before, after), "유형 페이지 메타가 기준과 달라진 경로").toEqual([]);
+    // 영어 유형 페이지의 title·설명은 PR #1139 가 한국어처럼 일간·별자리를 넣어 새로 썼다. 기준 파일과는 한국어만 견준다.
+    expect(diffTypePageMeta(before, after).filter((path) => !path.startsWith("typePageMeta.en.")), "한국어 유형 페이지 메타가 기준과 달라진 경로").toEqual([]);
     expect(diffDividedSections(before, after, fixtures), "나눌 수 있는 대유형 성격·재물 절 문장(글·출처)이 달라진 경로").toEqual([]);
     expect(diffUndivided(before, after), "나눌 수 없는 대유형 성격·재물 절 문장이 허용 밖으로 달라진 경로").toEqual([]);
     expect(diffUnchangedReactions(before, after, fixtures), "나눌 수 없는 대유형 반응 항목이 허용 밖으로 달라진 경로").toEqual([]);

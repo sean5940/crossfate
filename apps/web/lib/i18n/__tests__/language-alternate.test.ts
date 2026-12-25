@@ -33,12 +33,12 @@ describe("LOCALE_ROUTE_TABLE", () => {
     expect(LOCALE_ROUTE_TABLE.en.filter((route) => !LOCALE_ROUTE_TABLE.ko.includes(route))).toEqual([]);
   });
 
-  it("영어에 없는 화면은 유형 목록·그룹 결제다", () => {
-    for (const path of ["/type", "/group/abc/checkout"]) {
+  it("영어에 없는 화면은 그룹 결제다", () => {
+    for (const path of ["/group/abc/checkout"]) {
       expect(hasLocaleRoute("ko", path), path).toBe(true);
       expect(hasLocaleRoute("en", path), path).toBe(false);
     }
-    for (const path of ["/", "/birth", "/newyear", "/santong", "/santong/result/2026-12-23/1", "/santong/s/abc", "/type/abc", "/result/abc", "/match/abc", "/legal/refund"]) {
+    for (const path of ["/", "/birth", "/newyear", "/santong", "/santong/result/2026-12-23/1", "/santong/s/abc", "/type", "/type/abc", "/result/abc", "/match/abc", "/legal/refund"]) {
       expect(hasLocaleRoute("en", path), path).toBe(true);
     }
     // 그룹과 들어오기는 문구를 마친 언어에만 있다.
@@ -48,7 +48,9 @@ describe("LOCALE_ROUTE_TABLE", () => {
     }
     expect(hasLocaleRoute("ja", "/birth")).toBe(true);
     expect(hasLocaleRoute("ja", "/newyear")).toBe(true);
-    expect(hasLocaleRoute("th", "/newyear")).toBe(false);
+    expect(hasLocaleRoute("th", "/newyear")).toBe(true);
+    expect(hasLocaleRoute("ja", "/type")).toBe(true);
+    expect(hasLocaleRoute("th", "/type")).toBe(false);
     expect(hasLocaleRoute("ja", "/santong")).toBe(true);
     expect(hasLocaleRoute("th", "/santong")).toBe(false);
     expect(hasLocaleRoute("ko", "/birthday")).toBe(false);
@@ -85,7 +87,7 @@ describe("languageAlternateHref", () => {
     expect(languageAlternateHref("/group/abc", "ko", "th")).toBe("/th");
     expect(languageAlternateHref("/newyear", "ko", "ja")).toBe("/ja/newyear");
     expect(languageAlternateHref("/newyear/r/811-goat", "ko", "ja")).toBe("/ja/newyear/r/811-goat");
-    expect(languageAlternateHref("/newyear", "ko", "th")).toBe("/th");
+    expect(languageAlternateHref("/newyear/ddi/goat", "ko", "th")).toBe("/th/newyear/ddi/goat");
     // 유형 이름은 언어마다 달라 같은 경로를 짐작하면 404 로 간다.
     expect(languageAlternateHref("/type/nope", "ko", "en")).toBe("/en");
   });

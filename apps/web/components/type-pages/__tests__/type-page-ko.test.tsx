@@ -197,23 +197,25 @@ describe("유형 페이지 성격·재물운 본문 묶음", () => {
 });
 
 describe("영어 유형 페이지", () => {
-  it("한국어 유형 페이지에만 있는 제목·버튼·절 Key 가 하나도 없다", async () => {
+  it("한국어 유형 페이지와 같은 제목·버튼·절 Key 가 같은 차례로 있다", async () => {
     vi.stubEnv("ENABLED_LOCALES", "ko,en");
     vi.stubEnv("GLOBAL_LAUNCH", "on");
     const root = await typePageRoot("en");
     // 페이지가 실제로 그려졌는지 유형 이름 제목으로 먼저 확인한다.
     expect(root.querySelector("h1")?.textContent).toBe(typeNames("en")[FIRST_TYPE]!.name);
-    const epicKeys = [...root.querySelectorAll("[data-ux-key]")]
-      .map((el) => el.getAttribute("data-ux-key") ?? "")
-      .filter((key) => key.startsWith("ux.type_intro_pages_32."));
-    expect(epicKeys).toEqual([]);
+    const epicKeys = (el: HTMLElement) =>
+      [...el.querySelectorAll("[data-ux-key]")]
+        .map((node) => node.getAttribute("data-ux-key") ?? "")
+        .filter((key) => key.startsWith("ux.type_intro_pages_32."));
+    expect(epicKeys(root)).toEqual(epicKeys(await typePageRoot("ko")));
   });
 
-  it("안내 카드의 옛 버튼 하나를 그대로 둔다", async () => {
+  it("안내 카드의 옛 버튼 대신 맨 위와 맨 아래 버튼을 둔다", async () => {
     vi.stubEnv("ENABLED_LOCALES", "ko,en");
     vi.stubEnv("GLOBAL_LAUNCH", "on");
     const root = await typePageRoot("en");
-    const oldLabel = getMessages("en").ui.typePage.cta;
-    expect([...root.querySelectorAll("a")].filter((link) => link.textContent === oldLabel)).toHaveLength(1);
+    const label = getMessages("en").ui.typePage.cta;
+    const keys = [...root.querySelectorAll("a")].filter((link) => link.textContent === label).map((link) => link.getAttribute("data-ux-key"));
+    expect(keys).toEqual([KEY.ctaTop, KEY.ctaSystems, KEY.ctaBottom]);
   });
 });

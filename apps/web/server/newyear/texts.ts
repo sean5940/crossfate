@@ -67,6 +67,9 @@ type TojeongReadings = Readonly<Record<string, TojeongReading>>;
 /** 언어마다 괘 글 144개를 따로 가져온다. 언어 하나에 수백 KB 라 그 언어의 결과를 열 때만 읽는다. */
 const READING_LOADERS: Readonly<Record<NewyearPackLocale, () => Promise<{ default: TojeongReadings }>>> = {
   ja: () => import("@/content/newyear/tojeong/ja"),
+  "zh-hant": () => import("@/content/newyear/tojeong/zh-hant"),
+  th: () => import("@/content/newyear/tojeong/th"),
+  vi: () => import("@/content/newyear/tojeong/vi"),
 };
 
 const loadedReadings: Partial<Record<NewyearLocale, TojeongReadings>> = {};
@@ -108,11 +111,22 @@ export function newyearTexts(locale: NewyearLocale): NewyearTexts {
   return locale === "en" ? EN_TEXTS : KO_TEXTS;
 }
 
-/** 첫 문장만 남긴다. `max` 자를 넘으면 `max` 자에서 끊고 말줄임표를 붙인다. 일본어처럼 전각 부호로 끝나는 문장도 가른다. */
+/**
+ * 첫 문장만 남긴다. `max` 자를 넘으면 `max` 자에서 끊고 말줄임표를 붙인다. 일본어처럼 전각 부호로 끝나는 문장도 가른다.
+ * 태국어는 문장 끝 부호가 없고 빈칸은 문장 안에도 있다. 그래서 글을 쓸 때 첫 문장 뒤에 줄바꿈을 넣고 여기서 그 자리를 자른다.
+ * 화면에서는 줄바꿈이 빈칸 하나로 보인다.
+ */
 export function oneLineSummary(text: string, max: number): string {
-  const first = /^[^.?!\u3002\uff1f\uff01]*[.?!\u3002\uff1f\uff01]/.exec(text)?.[0] ?? text;
+  const first = /^[^\n]*(?=\n)/.exec(text)?.[0] ?? /^[^.?!\u3002\uff1f\uff01]*[.?!\u3002\uff1f\uff01]/.exec(text)?.[0] ?? text;
   const chars = Array.from(first.trim());
   return chars.length > max ? `${chars.slice(0, max).join("").trimEnd()}…` : chars.join("");
 }
 
-export const ONE_LINE_SUMMARY_MAX: Readonly<Record<NewyearLocale, number>> = { ko: 34, en: 60, ja: 34 };
+export const ONE_LINE_SUMMARY_MAX: Readonly<Record<NewyearLocale, number>> = {
+  ko: 34,
+  en: 60,
+  ja: 34,
+  "zh-hant": 34,
+  th: 60,
+  vi: 60,
+};

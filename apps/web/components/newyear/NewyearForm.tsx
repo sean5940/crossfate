@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
+import { BirthConsent, type BirthConsentProps } from "@/components/forms/BirthConsent";
 import { KitFigure } from "@/components/newyear/KitFigure";
 import {
   KR_BODY,
@@ -19,6 +20,7 @@ import {
 import { kitAlt, newyearCopy, type NewyearCopy } from "@/components/newyear/newyear-copy";
 import { NewyearBar, NewyearHead } from "@/components/newyear/NewyearHead";
 import { publicPath } from "@/i18n/public-path";
+import { missingBirthConsents, requiredBirthConsents, type BirthConsentField } from "@/lib/birth-consent";
 import { DDI_HANJA, NEWYEAR_INPUT_STORAGE_KEY } from "@/server/newyear/constants";
 import type { NewyearField, NewyearFieldErrors, NewyearFormInput, NewyearInputError } from "@/server/newyear/input";
 import { newyearMyResultPath } from "@/server/newyear/paths";
@@ -42,9 +44,12 @@ function errorText(copy: NewyearCopy, field: FieldName, error: NewyearInputError
 export function NewyearForm({
   locale,
   submit,
+  consent,
 }: {
   locale: NewyearLocale;
   submit: (locale: NewyearLocale, input: NewyearFormInput) => Promise<NewyearSubmitResult>;
+  /** 보내기 전에 받을 동의다. 받지 않는 언어면 넘기지 않는다. */
+  consent?: Omit<BirthConsentProps, "missing" | "onCheck">;
 }) {
   const copy = newyearCopy(locale);
   const { form } = copy;
@@ -60,6 +65,7 @@ export function NewyearForm({
   const [errors, setErrors] = useState<NewyearFieldErrors>({});
   const [failed, setFailed] = useState(false);
   const [pending, setPending] = useState(false);
+  const [missingConsents, setMissingConsents] = useState<readonly BirthConsentField[]>([]);
 
   const inputs = useRef<Partial<Record<FieldName, HTMLInputElement | null>>>({});
   const firstField = FIELD_ORDER.find((field) => errors[field] !== undefined);
@@ -80,14 +86,28 @@ export function NewyearForm({
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (pending) return;
-    const input: NewyearFormInput =
-      mode === "year" ? { mode, year: values.year } : { mode, calendar, ...values, leap: calendar === "lunar" && leap };
+    // 동의 없이는 생년월일을 보내지 않는다. 서버도 같은 규칙으로 다시 거절한다.
+    const missing = missingBirthConsents(locale, new FormData(event.currentTarget));
+    setMissingConsents(missing);
+    if (missing[0] !== undefined) {
+      setErrors({});
+      setFailed(false);
+      event.currentTarget.querySelector<HTMLInputElement>(`[name="${missing[0]}"]`)?.focus();
+      return;
+    }
+    const consents = requiredBirthConsents(locale);
+    const input: NewyearFormInput = {
+      ...(mode === "year" ? { mode, year: values.year } : { mode, calendar, ...values, leap: calendar === "lunar" && leap }),
+      ...(consents.length > 0 ? { consents } : {}),
+    };
     setPending(true);
     setFailed(false);
     try {
       const result = await submit(locale, input);
       if (!result.ok) {
         setErrors(result.errors);
+        // 틀린 칸이 없는 거절이면 화면이 막지 못한 동의다. 아무 말 없이 멈추지 않는다.
+        setFailed(Object.keys(result.errors).length === 0);
         setPending(false);
         return;
       }
@@ -230,6 +250,13 @@ export function NewyearForm({
                   </label>
                 ) : null}
               </div>
+              {consent ? (
+                <BirthConsent
+                  {...consent}
+                  missing={missingConsents}
+                  onCheck={(field) => setMissingConsents((current) => current.filter((name) => name !== field))}
+                />
+              ) : null}
               <div>
                 <button
                   type="submit"

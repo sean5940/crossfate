@@ -80,9 +80,9 @@ describe("대체 언어 링크", () => {
     const pages = await publicPages();
     const koreanOnly = pages.filter((page) => {
       const rule = PAGE_KIND_LOCALES[page.kind];
-      return page.kind === "type_index" || (rule !== "enabled" && rule.join() === "ko");
+      return rule !== "enabled" && rule.join() === "ko";
     });
-    expect(koreanOnly.map((page) => page.kind), "한국어 전용 종류").toEqual(expect.arrayContaining(["type_index"]));
+    expect(koreanOnly.map((page) => page.kind), "한국어 전용 종류").toEqual(expect.arrayContaining(["date_tool", "sonnal"]));
     const marked: string[] = [];
     const badChooser: string[] = [];
     for (const page of koreanOnly) {

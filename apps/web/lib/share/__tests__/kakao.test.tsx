@@ -40,9 +40,9 @@ afterEach(() => {
 });
 
 describe("useKakaoShare", () => {
-  it("키가 없으면 스크립트를 넣지 않고 준비되지 않은 채로 둔다", () => {
+  it("키가 없으면 스크립트를 넣지 않고 쓸 수 없다고 알린다", () => {
     const { result } = renderHook(() => useKakaoShare(null));
-    expect(result.current).toBe("not_ready");
+    expect(result.current).toBe("unavailable");
     expect(script()).toBeNull();
   });
 
@@ -59,11 +59,11 @@ describe("useKakaoShare", () => {
   it("받지 못하면 스크립트를 떼고 다음에 다시 받게 한다", async () => {
     const { result } = renderHook(() => useKakaoShare("js-key"));
     await finishScript("error");
-    expect(result.current).toBe("not_ready");
+    expect(result.current).toBe("unavailable");
     expect(script()).toBeNull();
   });
 
-  it("초기화가 던지면 준비되지 않은 채로 둔다", async () => {
+  it("초기화가 던지면 쓸 수 없다고 알린다", async () => {
     const sdk = fakeKakao();
     sdk.init.mockImplementation(() => {
       throw new Error("모르는 키");
@@ -71,7 +71,7 @@ describe("useKakaoShare", () => {
     holder.Kakao = sdk;
     const { result } = renderHook(() => useKakaoShare("js-key"));
     await act(async () => undefined);
-    expect(result.current).toBe("not_ready");
+    expect(result.current).toBe("unavailable");
   });
 
   it("두 부품이 같은 스크립트 하나를 쓴다", async () => {
@@ -110,6 +110,7 @@ describe("pickShareMethod", () => {
     expect(pickShareMethod("ready", false)).toBe("kakao");
     expect(pickShareMethod("not_ready", true)).toBe("web_share");
     expect(pickShareMethod("not_ready", false)).toBe("copy");
+    expect(pickShareMethod("unavailable", false)).toBe("copy");
   });
 });
 
