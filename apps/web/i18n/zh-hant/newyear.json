@@ -112,7 +112,7 @@
     "gridTitle": "看其他生肖"
   },
   "family": {
-    "title": "全家的生肖和三災，一次看完",
+    "title": "全家生肖與三災 一次看完",
     "subtitle": "2027 丁未年",
     "lead": "只要輸入出生年份，就能用一張表看全家人的生肖和2027年三災。可以輸入兩個人到八個人。",
     "person": "第{n}個人",
@@ -192,9 +192,9 @@
     "entryDescription": "只要輸入出生日期或出生年份，就能免費看韓國新年占卜《土亭秘訣》的{year}年整年總評、十二個月運勢，還有你的生肖和三災。",
     "familyTitle": "{year} 全家生肖和三災一次看完 | 交叉運勢",
     "familyDescription": "只要輸入家人的出生年份，就能用一張表看每個人的生肖、{year}年是不是三災，還有一句生肖運勢。最多八個人，免費。",
-    "ddiTitle": "{year} 屬{name}運勢與三災 | 交叉運勢",
-    "ddiDescription": "免費看{year}丁未年屬{name}的整年運勢、依韓國算法是不是三災，以及屬{name}的出生年份。",
-    "ddiHeading": "{year} 屬{name}運勢"
+    "ddiTitle": "{year} {name}運勢與三災 | 交叉運勢",
+    "ddiDescription": "免費看{year}丁未年{name}的整年運勢、依韓國算法是不是三災，以及{name}的出生年份。",
+    "ddiHeading": "{year} {name}運勢"
   },
   "texts": {
     "years": {

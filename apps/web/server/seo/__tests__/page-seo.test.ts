@@ -137,6 +137,8 @@ describe("가족 띠·삼재 화면 제목", () => {
     for (const text of [...texts, ...descriptions]) {
       expect(text).not.toMatch(/[가-힣]/);
       expect(text).not.toMatch(/\{\w+\}/);
+      // 띠 이름은 「돼지띠」처럼 부르는 말까지 붙어 들어온다. 틀에 그 말을 또 적으면 겹친다.
+      expect(text.replaceAll(" ", "")).not.toMatch(/(\u5e74|\u5c6c|ปี|tuổi)\1/i);
     }
   });
 

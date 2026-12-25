@@ -192,9 +192,9 @@
     "entryDescription": "Chỉ cần nhập ngày sinh hoặc năm sinh để xem miễn phí vận năm {year} theo sách Tojeong Bigyeol của Hàn Quốc: tổng quan cả năm, mười hai tháng, con giáp và tam tai.",
     "familyTitle": "Con giáp và tam tai {year} của cả nhà | CROSSFATE",
     "familyDescription": "Nhập năm sinh của người nhà để xem trong một bảng: con giáp từng người, năm {year} có phạm tam tai không và một câu về năm mới. Tối đa tám người, miễn phí.",
-    "ddiTitle": "Tuổi {name} năm {year}: vận năm mới và tam tai | CROSSFATE",
-    "ddiDescription": "Xem miễn phí vận năm Đinh Mùi {year} của tuổi {name}, có phạm tam tai theo cách tính Hàn Quốc không và các năm sinh của tuổi {name}.",
-    "ddiHeading": "Vận năm {year} của tuổi {name}"
+    "ddiTitle": "{name} năm {year}: vận năm mới và tam tai | CROSSFATE",
+    "ddiDescription": "{name} trong năm Đinh Mùi {year}: xem miễn phí vận cả năm, có phạm tam tai theo cách tính Hàn Quốc không và các năm sinh.",
+    "ddiHeading": "{name}: vận năm {year}"
   },
   "texts": {
     "years": {
