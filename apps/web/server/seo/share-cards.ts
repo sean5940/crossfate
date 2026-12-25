@@ -28,6 +28,7 @@ import { methodCopy } from "@/content/method";
 import { lunarCopy } from "@/content/lunar";
 import { pairCopy } from "@/content/pair-match";
 import { HWANGAP_COPY } from "@/content/hwangap";
+import { DAEBOREUM_COPY, DAEBOREUM_DATE } from "@/content/daeboreum";
 import { nameMatchCopy } from "@/content/name-match";
 import type { TypePageLocale } from "@/content/type-pages/locales";
 import { abroadYearCopy } from "@/content/year-abroad";
@@ -263,6 +264,8 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
     const tiers = names.items.filter(({ id }) => id === "hwangap" || id === "chilsun" || id === "palsun").map(({ name, age }) => ({ name, age: String(age) }));
     return { file: fileOf(page), title: share.title, line: share.line, art: { kind: "feast", tiers, basis: share.basis } };
   },
+  // 날짜와 시각이 든 그림이라 파일 이름에도 해를 적는다. 메신저가 지난해 그림을 붙들고 있어도 섞이지 않는다.
+  daeboreum: () => ({ file: `daeboreum-${DAEBOREUM_DATE.slice(0, 4)}`, ...DAEBOREUM_COPY.share, art: { kind: "kite" } }),
   jesa_sang: (page, locale) => jesaCard("jesa_sang", page, locale),
   jesa: (page, locale) => jesaCard("jesa", page, locale),
   jesa_jibang: (page, locale) => jesaCard("jesa_jibang", page, locale),
