@@ -1,4 +1,4 @@
-/** 연말·새해 인사말 쪽의 본문이다(`/newyear/greetings`). 복사만 브라우저가 맡고 글은 모두 서버가 그린다. */
+/** 한국어 연말·새해 인사말 쪽의 본문이다(`/newyear/greetings`). 복사만 브라우저가 맡고 글은 모두 서버가 그린다. 해외 쪽(`GreetingAbroad`)도 여기의 부품을 쓴다. */
 import Link from "next/link";
 import { Fragment, type JSX, type ReactNode } from "react";
 
@@ -28,13 +28,13 @@ import type { GreetingTime } from "@/server/newyear/greeting-season";
 import { cardTextOf, greetingsMoreLinks, heroLine, linesInSeason } from "@/server/newyear/greetings";
 import { newyearCardPath } from "@/server/newyear/paths";
 
-const key = (name: string) => `ux.newyear_greetings.01.${name}`;
+export const key = (name: string) => `ux.newyear_greetings.01.${name}`;
 
-const WIDE = "mt-0.5 min-[1100px]:max-w-[936px]";
-const TEXT_LINK = `${KR_LABEL} inline-flex min-h-12 items-center underline decoration-1 underline-offset-4`;
+export const WIDE = "mt-0.5 min-[1100px]:max-w-[936px]";
+export const TEXT_LINK = `${KR_LABEL} inline-flex min-h-12 items-center underline decoration-1 underline-offset-4`;
 
 /** 받는 사람을 고르는 자리다. 구획 끝의 「다른 사람 고르기」가 여기로 돌아온다. */
-const WHO_ID = "who";
+export const WHO_ID = "who";
 
 /** 조각보처럼 폭이 다른 칸이다. 줄마다 열두 칸을 나눠 쓴다. 클래스 이름은 빌드가 찾을 수 있게 다 적는다. */
 const TILE_LOOK: Readonly<Record<string, { span: string; tone: PatchTone }>> = {
@@ -89,8 +89,8 @@ export function GreetingSheet({ locale, copy, time }: { locale: NewyearGreetings
           <KrIcon name="next" size={20} />
         </Link>
       </KrPiece>
-      <More locale={locale} copy={copy} time={time} />
-      <Sources copy={copy} />
+      <More locale={locale} title={copy.more.title} time={time} />
+      <Sources sources={copy.sources} />
     </CopyBoard>
   );
 }
@@ -100,7 +100,7 @@ function weekdayOf(locale: string, { year, month, day }: GreetingTime["seollal"]
 }
 
 /** 카드로 넘어가는 주소다. 글은 싣지 않고 번호만 싣는다. 카드에 실을 수 없는 글은 null 이다. */
-function cardHref(locale: NewyearGreetingsLocale, { id, card, text }: GreetingLine): string | null {
+export function cardHref(locale: NewyearGreetingsLocale, { id, card, text }: GreetingLine): string | null {
   if (card === null || cardTextOf(locale, text) === null) return null;
   return `${newyearCardPath(locale)}${lineHash(card, id)}`;
 }
@@ -168,7 +168,8 @@ function Who({ copy }: { copy: GreetingsCopy }): JSX.Element {
   );
 }
 
-function Section({ group, lead, again, children }: { group: GreetingGroup; lead?: string; again: string; children: ReactNode }): JSX.Element {
+/** `again` 은 받는 사람을 다시 고르는 링크의 이름이다. 보낼 글이 없는 구획에서는 null 이다. */
+export function Section({ group, lead, again, children }: { group: Pick<GreetingGroup, "id" | "title">; lead?: string; again: string | null; children: ReactNode }): JSX.Element {
   const titleId = `${group.id}-title`;
   return (
     <KrPiece id={group.id} labelledBy={titleId} className={`${WIDE} scroll-mt-2`}>
@@ -177,9 +178,11 @@ function Section({ group, lead, again, children }: { group: GreetingGroup; lead?
       </h2>
       {lead === undefined ? null : <p className={`${KR_BODY} mt-2`}>{lead}</p>}
       {children}
-      <Link href={`#${WHO_ID}`} prefetch={false} data-ux-key={key(`${group.id}.again`)} className={`${TEXT_LINK} w-full border-t border-(--kr-seam-line)`}>
-        {again}
-      </Link>
+      {again === null ? null : (
+        <Link href={`#${WHO_ID}`} prefetch={false} data-ux-key={key(`${group.id}.again`)} className={`${TEXT_LINK} w-full border-t border-(--kr-seam-line)`}>
+          {again}
+        </Link>
+      )}
     </KrPiece>
   );
 }
@@ -262,10 +265,10 @@ function Swaps({ copy: { swaps } }: { copy: GreetingsCopy }): JSX.Element {
   );
 }
 
-function More({ locale, copy: { more }, time }: { locale: NewyearGreetingsLocale; copy: GreetingsCopy; time: GreetingTime }): JSX.Element {
+export function More({ locale, title, time }: { locale: NewyearGreetingsLocale; title: string; time: GreetingTime }): JSX.Element {
   return (
     <KrPiece className={WIDE}>
-      <h2 className={KR_HEADLINE}>{more.title}</h2>
+      <h2 className={KR_HEADLINE}>{title}</h2>
       <ul className="mt-2">
         {greetingsMoreLinks(locale, time.season).map(({ key: name, href, label }) => (
           <li key={name} className="border-t border-(--kr-seam-line)">
@@ -285,7 +288,7 @@ function More({ locale, copy: { more }, time }: { locale: NewyearGreetingsLocale
   );
 }
 
-function Sources({ copy: { sources } }: { copy: GreetingsCopy }): JSX.Element {
+export function Sources({ sources }: { sources: GreetingsCopy["sources"] }): JSX.Element {
   return (
     <KrPiece className={WIDE}>
       <h2 className={KR_BRAND}>{sources.title}</h2>

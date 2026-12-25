@@ -4,7 +4,7 @@
  *
  * Worker 진입점이 부르므로 다른 모듈을 가져오지 않는다.
  */
-export const NEWYEAR_GREETINGS_LOCALES = ["ko"] as const;
+export const NEWYEAR_GREETINGS_LOCALES = ["ko", "en", "ja"] as const;
 
 export type NewyearGreetingsLocale = (typeof NEWYEAR_GREETINGS_LOCALES)[number];
 

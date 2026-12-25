@@ -29,6 +29,7 @@ const YEARLESS_NAMES: Readonly<Record<string, string>> = {
   "/age": "만 나이 계산기와 나이표",
   "/samjae": "올해와 내년의 삼재띠",
   "/newyear/greetings": "연말·새해 인사말",
+  "/en/newyear/greetings": "Happy New Year in Korean",
   ...Object.fromEntries(AGE_YEAR_PATHS.map((path) => [path, `${path.slice("/age/".length)}년생 나이와 띠`])),
 };
 
