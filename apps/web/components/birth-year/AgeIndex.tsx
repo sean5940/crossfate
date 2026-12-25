@@ -1,4 +1,5 @@
 /** 만 나이 계산기와 나이표다(`/age`). 도구 밖의 글과 표는 모두 서버가 그려 스크립트 없이도 읽힌다. */
+import Link from "next/link";
 import type { JSX } from "react";
 
 import { KitFigure } from "@/components/newyear/KitFigure";
@@ -7,7 +8,8 @@ import { kitAlt } from "@/components/newyear/newyear-copy";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import type { BirthYearLocale } from "@/i18n/birth-year-locales";
 import { fmt } from "@/i18n/format";
-import { AGE_PATH, SAMJAE_PATH, yearInfoPath } from "@/lib/birth-year/years";
+import { publicPath } from "@/i18n/public-path";
+import { AGE_PATH, ageYearPath, hasAgeYear, SAMJAE_PATH, yearInfoPath } from "@/lib/birth-year/years";
 import { birthYearPack } from "@/server/birth-year/packs";
 import { ageIndexView, signFacts, turnTable, type AgeIndexView } from "@/server/birth-year/view";
 import { NEWYEAR_TARGET_YEAR } from "@/server/newyear/constants";
@@ -22,7 +24,15 @@ export const TABLE_CLASS = "w-full border-collapse text-center tabular-nums";
 export const HEAD_CELL = `${KR_CAPTION} border-b-2 border-(--kr-text) px-1 py-2 align-bottom font-bold`;
 export const BODY_CELL = `${KR_LABEL} border-b border-(--kr-seam-line) px-1 py-2.5`;
 
-function DecadeTable({ decade, columns }: { decade: AgeIndexView["decades"][number]; columns: AgeIndexView["columns"] }) {
+function DecadeTable({
+  locale,
+  decade,
+  columns,
+}: {
+  locale: BirthYearLocale;
+  decade: AgeIndexView["decades"][number];
+  columns: AgeIndexView["columns"];
+}) {
   return (
     <section aria-labelledby={decade.id} className="scroll-mt-4">
       <h3 id={decade.id} className={`${KR_BRAND} mb-2 scroll-mt-4`}>
@@ -42,7 +52,18 @@ function DecadeTable({ decade, columns }: { decade: AgeIndexView["decades"][numb
           {decade.rows.map((row) => (
             <tr key={row.year}>
               <th scope="row" className={`${BODY_CELL} font-bold!`}>
-                {row.year}
+                {hasAgeYear(row.year) ? (
+                  <Link
+                    href={publicPath(locale, ageYearPath(row.year))}
+                    prefetch={false}
+                    data-ux-key={key("to_year")}
+                    className="-my-2.5 block py-2.5 underline decoration-1 underline-offset-4"
+                  >
+                    {row.year}
+                  </Link>
+                ) : (
+                  row.year
+                )}
               </th>
               {row.ages.map((age, index) => (
                 <td key={index} className={BODY_CELL}>
@@ -93,7 +114,7 @@ export function AgeIndex({ locale, now }: { locale: BirthYearLocale; now: Date }
         </nav>
         <div data-ux-key={key("table")} className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-8">
           {view.decades.map((decade) => (
-            <DecadeTable key={decade.id} decade={decade} columns={view.columns} />
+            <DecadeTable key={decade.id} locale={locale} decade={decade} columns={view.columns} />
           ))}
         </div>
       </section>
