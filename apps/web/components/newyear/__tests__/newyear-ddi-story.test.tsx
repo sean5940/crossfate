@@ -64,11 +64,17 @@ describe("긴 글이 있는 띠 쪽", () => {
     }
   });
 
+  /** 겹침은 함께 있는 조각 수를 두 쪽을 합한 조각 수로 나눈 값이다. 머리글·안내·다른 띠 링크처럼 쪽마다 같은 글도 빼지 않고 센다. */
   it("쪽끼리 본문 여덟 글자 조각의 겹침이 가운데 값 0.2 아래다", async () => {
     const pages: Set<string>[] = [];
     for (const slug of DDI_SLUGS) pages.push(grams(textOf((await open(newyearDdiPagePath("ko", slug))).document.querySelector("main"))));
     const overlaps = pages
-      .flatMap((a, i) => pages.slice(i + 1).map((b) => [...a].filter((gram) => b.has(gram)).length / Math.min(a.size, b.size)))
+      .flatMap((a, i) =>
+        pages.slice(i + 1).map((b) => {
+          const shared = [...a].filter((gram) => b.has(gram)).length;
+          return shared / (a.size + b.size - shared);
+        }),
+      )
       .sort((a, b) => a - b);
     const median = overlaps[Math.floor(overlaps.length / 2)]!;
     console.info(`띠 쪽 겹침 가운데 ${median.toFixed(3)}, 가장 큰 값 ${overlaps.at(-1)!.toFixed(3)}`);
