@@ -1,12 +1,12 @@
 import { TYPE_KEYS, computeAxes } from "@crossfate/axes";
-import { withJosa } from "@crossfate/narrate";
+import { typeNames, withJosa } from "@crossfate/narrate";
 import { describe, expect, it } from "vitest";
 
 import { TYPE_PAGE_COPY_KO, TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
 import { conventionsCopyCheck } from "@/server/guides/guide-copy";
 
 import { SYSTEM_ORDER, SYSTEM_VALUE_IDS, SYSTEM_VALUE_LABELS_KO, SYSTEM_VALUE_SHORT_KO } from "../system-values";
-import { typePageCopyViolations, validateTypePageCopy } from "../type-page-content";
+import { otherTypes, typePageCopyViolations, validateTypePageCopy } from "../type-page-content";
 import {
   TYPE_PROFILE_SCAN,
   chooseLeading,
@@ -193,5 +193,20 @@ describe("type page copy", () => {
     // 예외 없이 검사기를 돌렸을 때 걸리는 사유가 `이 유형` 하나뿐이어야 건너뛰는 범위가 그 하나로 묶인다.
     const reasons = new Set(fields.flatMap(([field = "", text = ""]) => check({ id: `ui#${field}`, text, lang: "ko" })));
     expect(reasons).toEqual(new Set(["AI 투 표현: 이 유형"]));
+  });
+});
+
+describe("유형 쪽 아래의 다른 유형", () => {
+  it.each(["ko", "en", "ja", "th"] as const)("%s 서른두 쪽이 저마다 여덟 번씩 걸리고 자기 쪽은 걸지 않는다", (locale) => {
+    const nameOf = (key: string) => typeNames(locale)[key]?.name;
+    const linked = TYPE_KEYS.flatMap((key) => {
+      const others = otherTypes(key, locale).map((type) => type.name);
+      expect(new Set(others).size, `${key} 쪽이 거는 유형 수`).toBe(8);
+      expect(others, `${key} 쪽이 자기를 건다`).not.toContain(nameOf(key));
+      return others;
+    });
+    for (const key of TYPE_KEYS) {
+      expect(linked.filter((name) => name === nameOf(key)), `${key} 쪽이 걸린 수`).toHaveLength(8);
+    }
   });
 });
