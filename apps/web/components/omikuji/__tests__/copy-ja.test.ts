@@ -152,7 +152,7 @@ describe("일본어 산통 주소와 그림", () => {
   });
 
   it("시 한 줄은 폭 360 화면에서 한 줄에 드는 열네 글자 안이다", () => {
-    const long = Object.values(OMIKUJI_EXPRESSIONS_JA.poems).flat(2).filter((line) => [...line].length > 14);
+    const long = Object.values(OMIKUJI_EXPRESSIONS_JA.poems).flat().flatMap((poem) => [...poem.lines]).filter((line) => [...line].length > 14);
     expect(long).toEqual([]);
   });
 
