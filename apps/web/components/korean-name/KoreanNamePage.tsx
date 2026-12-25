@@ -61,7 +61,8 @@ export function KoreanNamePage({ locale, sent }: { locale: KoreanNameLocale; sen
         </Link>
       }
     >
-      <div className="group/names grid grid-cols-[minmax(0,1fr)] gap-4 min-[1100px]:grid-cols-[minmax(0,456fr)_minmax(0,440fr)] min-[1100px]:gap-x-6">
+      {/* 낮은 휴대폰에서는 두 간격을 4 씩 줄인다. 쿠키 안내가 떠 있어도 생년월일 칸이 다 보인다. */}
+      <div className="group/names grid grid-cols-[minmax(0,1fr)] gap-4 max-[1100px]:supports-[height:1svh]:gap-y-[clamp(12px,calc(100svh-652px),16px)] min-[1100px]:grid-cols-[minmax(0,456fr)_minmax(0,440fr)] min-[1100px]:gap-x-6">
         <header className="min-w-0 min-[1100px]:col-start-2 min-[1100px]:row-start-1 min-[1100px]:self-end min-[1100px]:group-has-[[data-status=result]]/names:col-span-2 min-[1100px]:group-has-[[data-status=result]]/names:col-start-1">
           <h1 data-ux-key={nameKey("page_title")} className={`${KR_HEADLINE} ${sent === null ? "text-balance" : ""} min-[600px]:text-[32px] min-[600px]:leading-[40px]`}>
             {sent === null ? copy.page.title : fmt(copy.received.title, { name: readingOf(sent.name, locale), hangul: sent.name.hangul })}
