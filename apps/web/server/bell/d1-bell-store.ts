@@ -35,8 +35,13 @@ export function createD1BellStore(db: D1Database): BellStore {
       return bell === null ? null : { goal: bell.goal, strikes: bell.strikes, rung: false };
     },
 
+    // created_at 은 늘 toISOString() 의 같은 길이 글이라 글자 비교가 시각 비교와 같다.
+    async countCreatedSince(since) {
+      const row = await db.prepare("select count(*) as n from bells where created_at >= ?").bind(since.toISOString()).first<{ n: number }>();
+      return row?.n ?? 0;
+    },
+
     async purgeCreatedBefore(cutoff) {
-      // created_at 은 늘 toISOString() 의 같은 길이 글이라 글자 비교가 시각 비교와 같다.
       const { meta } = await db.prepare("delete from bells where created_at < ?").bind(cutoff.toISOString()).run();
       return meta.changes;
     },

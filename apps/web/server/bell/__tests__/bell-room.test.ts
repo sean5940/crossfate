@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { sqliteD1, sqliteD1UpTo } from "@/lib/__tests__/sqliteD1";
 
-import { handleCreateBell, handleReadBell, handleStrikeBell, loadBell, newBellId } from "../bell-room";
+import { handleCreateBell, handleReadBell, handleStrikeBell, loadBell, NEW_BELLS_PER_HOUR, newBellId } from "../bell-room";
 import type { BellStore } from "../bell-store";
 import { createD1BellStore } from "../d1-bell-store";
 import { createFileBellStore } from "../file-bell-store";
@@ -79,6 +79,21 @@ describe.each(stores)("%s 저장소", (_name, make) => {
     await expect(store.createBell({ id: ID, goal: 33, strikes: 1, now: NOW })).rejects.toThrow();
   });
 
+  it("한 시간 안에 만든 종이 상한에 닿으면 429 로 답하고 한 시간이 지나면 다시 만든다", async () => {
+    const store = await make();
+    // 상한만큼 행을 만들면 파일 저장소가 느리다. 하나는 진짜로 세고 나머지는 그 수에 얹는다.
+    await store.createBell({ id: ID, goal: 33, strikes: 1, now: NOW });
+    const busy: BellStore = { ...store, countCreatedSince: async (since) => (await store.countCreatedSince(since)) * NEW_BELLS_PER_HOUR };
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const at = (ms: number) => handleCreateBell(post({ goal: 33, strikes: 0 }), busy, new Date(NOW.getTime() + ms));
+    const refused = await at(3_600_000);
+    expect([refused.status, await refused.json()]).toEqual([429, { code: "too_many_bells" }]);
+    expect(await store.countCreatedSince(NOW)).toBe(1);
+    expect((await at(3_600_001)).status).toBe(201);
+    expect(await store.countCreatedSince(NOW)).toBe(2);
+  });
+
   it("기준보다 먼저 만든 종만 지운다", async () => {
     const store = await make();
     await store.createBell({ id: ID, goal: 33, strikes: 1, now: new Date(NOW.getTime() - 1) });
@@ -135,6 +150,13 @@ describe("요청 처리", () => {
     const broken = { ...createMemoryBellStore(), findBell: async () => Promise.reject(new Error("disk I/O error")) };
     expect((await handleReadBell(ID, broken)).status).toBe(500);
     await expect(loadBell(ID, broken)).rejects.toThrow("disk I/O error");
+  });
+
+  it("상한 바로 아래에서는 만들고 상한에서는 만들지 않는다", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const status = async (recent: number) =>
+      (await handleCreateBell(post({ goal: 33, strikes: 0 }), { ...createMemoryBellStore(), countCreatedSince: async () => recent }, NOW)).status;
+    expect([await status(1_999), await status(2_000)]).toEqual([201, 429]);
   });
 
   it("아이디는 만들 때마다 다르다", () => {

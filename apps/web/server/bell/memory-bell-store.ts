@@ -26,6 +26,10 @@ export function createRowsBellStore(load: () => readonly BellRecord[], save: (ro
       return { goal, strikes, rung: true };
     },
 
+    async countCreatedSince(since) {
+      return load().filter(({ createdAt }) => createdAt >= since.toISOString()).length;
+    },
+
     async purgeCreatedBefore(cutoff) {
       const rows = load();
       const kept = rows.filter(({ createdAt }) => createdAt >= cutoff.toISOString());

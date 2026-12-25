@@ -32,6 +32,8 @@ export interface BellStore {
   findBell(id: string): Promise<BellRecord | null>;
   /** 한 번 친다. 동시에 쳐도 저마다 다른 번째를 받는다. 없는 종이면 null 이다. */
   strikeBell(id: string, now: Date): Promise<BellStrikeResult | null>;
+  /** `since` 부터 만든 종의 수다. */
+  countCreatedSince(since: Date): Promise<number>;
   /** `cutoff` 전에 만든 종을 지우고 지운 수를 돌려준다. */
   purgeCreatedBefore(cutoff: Date): Promise<number>;
 }

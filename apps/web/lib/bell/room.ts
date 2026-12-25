@@ -17,7 +17,7 @@ async function ask(url: string, init?: RequestInit): Promise<Record<string, unkn
   }
 }
 
-/** 새 종의 아이디다. 여럿이 치는 종을 아직 열지 않았거나 실패하면 null 이다. */
+/** 새 종의 아이디다. 여럿이 치는 종을 아직 열지 않았거나(503) 한 시간 몫을 다 썼거나(429) 실패하면 null 이다. */
 export async function createRoom(goal: number, strikes: number): Promise<string | null> {
   const made = await ask("/api/bell", { ...JSON_POST, body: JSON.stringify({ goal, strikes }) });
   return typeof made?.id === "string" ? made.id : null;

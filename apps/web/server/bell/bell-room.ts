@@ -8,7 +8,10 @@ import { newShareId } from "@/server/omikuji/share-id";
 import { BELL_RETENTION_DAYS, getBellStore, type BellRecord, type BellStore } from "./bell-store";
 
 const BELL_ID_PATTERN = /^[0-9A-Za-z]{10}$/;
+const MS_PER_HOUR = 3_600_000;
 const MS_PER_DAY = 86_400_000;
+/** 한 시간에 새로 걸 수 있는 종의 수다. 누가 만드는지 가리지 않고 사이트 전체로 센다. */
+export const NEW_BELLS_PER_HOUR = 2_000;
 const GOALS: ReadonlySet<unknown> = new Set(Object.values(BELL_GOAL));
 
 /** 뽑기 공유 ID 와 같은 무작위 글자의 앞 열 자다. */
@@ -51,6 +54,11 @@ export async function handleCreateBell(request: Request, store: BellStore = getB
   if (input === null) return json(400, { code: "invalid_input" });
   const id = newBellId();
   try {
+    const recent = await store.countCreatedSince(new Date(now.getTime() - MS_PER_HOUR));
+    if (recent >= NEW_BELLS_PER_HOUR) {
+      console.warn("[bell] 한 시간에 만들 수 있는 종의 수를 다 썼습니다");
+      return json(429, { code: "too_many_bells" });
+    }
     await store.createBell({ id, ...input, now });
   } catch (error) {
     return failed(error);
