@@ -13,7 +13,7 @@ const LUNAR_CALENDAR: Readonly<Partial<Record<AppLocale, LunarCalendar>>> = {
   vi: "vietnamese",
 };
 
-function lunarNewYear(calendar: LunarCalendar, year: number): CalendarDay {
+export function lunarNewYear(calendar: LunarCalendar, year: number): CalendarDay {
   const { month, day } = lunarToSolar({ year, month: 1, day: 1, leap: false }, lunarCalendarOffset(calendar, year));
   return { year, month, day };
 }

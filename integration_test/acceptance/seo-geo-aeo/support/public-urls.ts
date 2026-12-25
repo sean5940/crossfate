@@ -81,6 +81,11 @@ export function newyearCardCount(l: string): number {
   return l === "ko" || l === "en" ? 1 : 0;
 }
 
+/** 연말·새해 인사말(`/newyear/greetings`)의 수다. 한국어만 1이다. */
+export function newyearGreetingsCount(l: string): number {
+  return l === "ko" ? 1 : 0;
+}
+
 /** 토정비결 조견표(`/newyear/tojeong`)의 수다. 이 시험이 보는 언어 가운데 한국어와 영어가 1이다. */
 export function newyearTojeongCount(l: string): number {
   return l === "ko" || l === "en" ? 1 : 0;
@@ -164,7 +169,7 @@ export function zodiacPaths(l: string): readonly string[] {
 
 /** 언어 l 의 공개 페이지 수다. 글 출처의 그 언어 글 수만 구현에서 읽는다. */
 export function expectedCount(l: string, articles: readonly GuideArticle[] = getGuideArticles()): number {
-  const base = 1 + N_SYS + N_CMP + hubCount(l) + 32 + omikujiCount(l) + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + newyearDdiCount(l) + newyearEntryCount(l) + newyearDdiIndexCount(l) + newyearCardCount(l) + newyearTojeongCount(l) + newyearFamilyCount(l) + bellCount(l) + birthYearPaths(l).length + sinsalPaths(l).length + koreanNamePaths(l).length + METHOD_PATHS.length + lunarPaths(l).length + zodiacPaths(l).length + zodiacMatchPaths(l).length + nameMatchPaths(l).length + (LEGAL_PATHS[l] ?? []).length;
+  const base = 1 + N_SYS + N_CMP + hubCount(l) + 32 + omikujiCount(l) + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + newyearDdiCount(l) + newyearEntryCount(l) + newyearDdiIndexCount(l) + newyearCardCount(l) + newyearGreetingsCount(l) + newyearTojeongCount(l) + newyearFamilyCount(l) + bellCount(l) + birthYearPaths(l).length + sinsalPaths(l).length + koreanNamePaths(l).length + METHOD_PATHS.length + lunarPaths(l).length + zodiacPaths(l).length + zodiacMatchPaths(l).length + nameMatchPaths(l).length + (LEGAL_PATHS[l] ?? []).length;
   if (l !== "ko" && l !== "en") return base;
   return base + 1 + articles.filter((a) => a.lang === l).length;
 }
@@ -190,6 +195,7 @@ export function expectedPublicUrls(
     if (newyearEntryCount(l) === 1) paths.push(pp(l, "/newyear"));
     if (newyearDdiIndexCount(l) === 1) paths.push(pp(l, "/newyear/ddi"));
     if (newyearCardCount(l) === 1) paths.push(pp(l, "/newyear/card"));
+    if (newyearGreetingsCount(l) === 1) paths.push(pp(l, "/newyear/greetings"));
     if (newyearTojeongCount(l) === 1) paths.push(pp(l, "/newyear/tojeong"));
     if (newyearFamilyCount(l) === 1) paths.push(pp(l, "/newyear/family"));
     if (bellCount(l) === 1) paths.push(pp(l, "/bell"));

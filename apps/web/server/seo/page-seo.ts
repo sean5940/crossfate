@@ -9,6 +9,7 @@ import { SINSAL_INDEX } from "@/content/sinsal/index-page";
 import { SINSAL_PAGES } from "@/content/sinsal/pages";
 import { tojeongCopy } from "@/content/tojeong";
 import { koreanNameCopy, koreanNameHowCopy } from "@/content/korean-name";
+import { greetingsCopy } from "@/content/newyear-greetings";
 import { methodCopy } from "@/content/method";
 import { lunarCopy } from "@/content/lunar";
 import { nameMatchCopy } from "@/content/name-match";
@@ -44,10 +45,12 @@ import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
 import { fillCopy, newyearCopy, newyearFamilyCopy } from "@/components/newyear/newyear-copy";
 import cardCopy from "@/i18n/newyear-card.json";
 import { isNewyearCardLocale } from "@/i18n/newyear-card-locales";
+import { isNewyearGreetingsLocale } from "@/i18n/newyear-greetings-locales";
 import { isNewyearLocale, type NewyearLocale } from "@/i18n/newyear-locales";
 import { DDI_SLUGS, ddiBirthYears, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
 import { newyearDdiName } from "@/server/newyear/ddi-names";
 import { ddiStoryCopy } from "@/server/newyear/ddi-story";
+import { greetingTime } from "@/server/newyear/greeting-season";
 import { newyearSeoCopy, type NewyearSeoCopy } from "@/server/newyear/seo-copy";
 import { isOmikujiLocale } from "@/server/omikuji/paths";
 import { typePageTitle } from "@/server/type-pages/type-page-content";
@@ -132,6 +135,7 @@ function zodiacMatchText(page: PublicPage, locale: SiteLocale): { title: string;
 
 /** 빌드 때 한 번 만드는 목록(llms.txt)에 쓰는 이름이다. 새해가 되면 틀리는 해를 넣지 않는다. */
 export function publicPageListName(page: PublicPage, locale: SiteLocale): string {
+  if (page.kind === "newyear_greetings") return publicPageHeading(page, locale);
   if (isBirthYearLocale(locale)) {
     const { age, samjae } = birthYearPack(locale).copy;
     if (page.kind === "age") return age.title;
@@ -210,6 +214,9 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "newyear_card":
       if (!isNewyearCardLocale(locale)) throw missing(page, locale);
       return withBrand(cardCopy[locale].seoTitle, locale);
+    case "newyear_greetings":
+      if (!isNewyearGreetingsLocale(locale)) throw missing(page, locale);
+      return withBrand(fillCopy(greetingsCopy(locale).seo.title, { year: String(greetingTime(now).year) }), locale);
     case "newyear_ddi_index":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiHubPageTitle(locale);
@@ -364,6 +371,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "newyear_card":
       if (!isNewyearCardLocale(locale)) throw missing(page, locale);
       return cardCopy[locale].title;
+    case "newyear_greetings":
+      if (!isNewyearGreetingsLocale(locale)) throw missing(page, locale);
+      return greetingsCopy(locale).heading;
     case "newyear_ddi_index":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return ddiStoryCopy(locale).hub.title;
