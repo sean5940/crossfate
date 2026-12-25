@@ -17,6 +17,9 @@ type Params = Promise<{ locale: string }>;
 
 const KEY = "newyear_ddi_index";
 
+/** 인사말로 잇는 조각을 요청한 날짜로 켜고 끈다. 빌드 때 굳으면 철이 지나도 남는다. */
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const locale = await newyearPageLocale(params);
   const page = findPublicPage(KEY);
@@ -48,7 +51,7 @@ export default async function NewyearDdiHubPage({ params }: { params: Params }) 
       {jsonLdOf(locale).map((json) => (
         <JsonLdScript key={json} json={json} />
       ))}
-      <NewyearDdiHub locale={locale} stories={stories} />
+      <NewyearDdiHub locale={locale} stories={stories} now={new Date()} />
     </NewyearFrame>
   );
 }

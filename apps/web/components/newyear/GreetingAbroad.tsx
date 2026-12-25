@@ -11,7 +11,7 @@ import { patchClass, type PatchTone } from "@/components/ui/Patch";
 import type { AbroadBlock, AbroadCopy, AbroadGreetingsLocale, KoreanLine } from "@/content/newyear-greetings";
 import cardCopy from "@/i18n/newyear-card.json";
 import type { CalendarDay } from "@/lib/bell/when";
-import type { GreetingSeason, GreetingTime } from "@/server/newyear/greeting-season";
+import { showsDecember, type GreetingTime } from "@/server/newyear/greeting-season";
 import { linesInSeason, newYearElsewhere } from "@/server/newyear/greetings";
 import { newyearCardPath } from "@/server/newyear/paths";
 
@@ -29,11 +29,11 @@ export function GreetingAbroad({ locale, copy, time }: { locale: AbroadGreetings
     <CopyBoard words={{ copied: ui.copied, failed: ui.copyFailed }}>
       <div className={locale === "ja" ? krHangul.variable : undefined}>
         <div className="grid gap-0.5 min-[1100px]:max-w-[936px] min-[1100px]:grid-cols-2">
-          <Hero locale={locale} copy={copy} />
+          <Hero locale={locale} copy={copy} time={time} />
           <Who copy={copy} />
         </div>
-        {copy.blocks.map((block) => (
-          <Block key={block.id} locale={locale} copy={copy} block={block} season={time.season} values={values} />
+        {blocksInSeason(copy.blocks, time).map((block) => (
+          <Block key={block.id} locale={locale} copy={copy} block={block} time={time} values={values} />
         ))}
         <KrPiece className={WIDE}>
           <h2 className={KR_HEADLINE}>{faq.title}</h2>
@@ -50,7 +50,7 @@ export function GreetingAbroad({ locale, copy, time }: { locale: AbroadGreetings
             ))}
           </div>
         </KrPiece>
-        {cardPiece === null ? null : (
+        {cardPiece === null || !time.card ? null : (
           <KrPiece as="div" tone="ssuk" className={WIDE}>
             <h2 className={KR_BRAND}>{cardPiece.title}</h2>
             <p className={`${KR_BODY} mt-1`}>{cardPiece.text}</p>
@@ -65,6 +65,15 @@ export function GreetingAbroad({ locale, copy, time }: { locale: AbroadGreetings
       </div>
     </CopyBoard>
   );
+}
+
+const SEOLLAL_BLOCKS = ["seollal", "bow"];
+
+/** 설 무렵에는 설날과 세배를 맨 앞에 둔다. 첫 글은 설에도 그대로 쓰는 말이라 바꾸지 않는다. */
+function blocksInSeason(blocks: readonly AbroadBlock[], { season }: GreetingTime): readonly AbroadBlock[] {
+  if (season !== "seollal") return blocks;
+  const isSeollal = ({ id }: AbroadBlock) => SEOLLAL_BLOCKS.includes(id);
+  return [...blocks.filter(isSeollal), ...blocks.filter((block) => !isSeollal(block))];
 }
 
 function dateValues(locale: AbroadGreetingsLocale, copy: AbroadCopy, seollal: CalendarDay): Record<string, string> {
@@ -113,8 +122,8 @@ function Sound({ line, form }: { line: KoreanLine; form: string }): JSX.Element 
 }
 
 /** 가장 널리 쓰는 인사 하나다. 채운 단추는 쪽에서 여기 하나뿐이다. */
-function Hero({ locale, copy: { heading, hero, ui } }: { locale: AbroadGreetingsLocale; copy: AbroadCopy }): JSX.Element {
-  const href = cardHref(locale, hero);
+function Hero({ locale, copy: { heading, hero, ui }, time }: { locale: AbroadGreetingsLocale; copy: AbroadCopy; time: GreetingTime }): JSX.Element {
+  const href = cardHref(locale, hero, time);
   return (
     <div className="flex min-w-0 flex-col">
       {/* 두 칸으로 나뉘는 폭에서 한 줄이어야 옆의 제목과 조각이 나란히 선다. */}
@@ -167,9 +176,9 @@ function Who({ copy: { ui, tiles } }: { copy: AbroadCopy }): JSX.Element {
   );
 }
 
-function Block({ locale, copy: { ui }, block, season, values }: { locale: AbroadGreetingsLocale; copy: AbroadCopy; block: AbroadBlock; season: GreetingSeason; values: Record<string, string> }): JSX.Element {
-  const words = season === "yearend" ? block : (block.january ?? block);
-  const lines = linesInSeason(block.lines ?? [], season);
+function Block({ locale, copy: { ui }, block, time, values }: { locale: AbroadGreetingsLocale; copy: AbroadCopy; block: AbroadBlock; time: GreetingTime; values: Record<string, string> }): JSX.Element {
+  const words = showsDecember(time.season) ? block : (block.january ?? block);
+  const lines = linesInSeason(block.lines ?? [], time.season);
   return (
     <Section group={{ id: block.id, title: words.title }} again={lines.length === 0 ? null : ui.again}>
       {(words.paragraphs ?? [])
@@ -183,7 +192,7 @@ function Block({ locale, copy: { ui }, block, season, values }: { locale: Abroad
       {lines.length === 0 ? null : (
         <ul className="mt-3 grid min-[1100px]:grid-cols-2 min-[1100px]:gap-x-8">
           {lines.map((line) => (
-            <Line key={line.id} locale={locale} ui={ui} line={line} />
+            <Line key={line.id} locale={locale} ui={ui} line={line} time={time} />
           ))}
         </ul>
       )}
@@ -213,8 +222,8 @@ function Block({ locale, copy: { ui }, block, season, values }: { locale: Abroad
   );
 }
 
-function Line({ locale, ui, line }: { locale: AbroadGreetingsLocale; ui: AbroadCopy["ui"]; line: KoreanLine }): JSX.Element {
-  const href = cardHref(locale, line);
+function Line({ locale, ui, line, time }: { locale: AbroadGreetingsLocale; ui: AbroadCopy["ui"]; line: KoreanLine; time: GreetingTime }): JSX.Element {
+  const href = cardHref(locale, line, time);
   const { got } = line;
   return (
     <li data-ux-key={key(line.id)} className="flex min-w-0 flex-col border-t border-(--kr-seam-line) pt-4 pb-1">

@@ -20,6 +20,7 @@ import { isNewyearGreetingsLocale } from "@/i18n/newyear-greetings-locales";
 import { CARD_LIMITS } from "@/lib/newyear/card-scene";
 import { DDI_SLUGS, type DdiSlug } from "@/server/newyear/constants";
 import { ddiStoryCopy, joinSentences, loadDdiStories, type DdiStory } from "@/server/newyear/ddi-story";
+import { greetingTime } from "@/server/newyear/greeting-season";
 import { cardGreetings } from "@/server/newyear/greetings";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
 import { newyearCardPath, newyearDdiHubPath, newyearDdiPagePath, newyearGreetingsPath, newyearInputPath } from "@/server/newyear/paths";
@@ -34,6 +35,9 @@ import { absoluteUrl } from "@/server/seo/site-origin";
 type Params = Promise<{ locale: string }>;
 
 const KEY = "newyear_card";
+
+/** 인사말로 잇는 링크를 요청한 날짜로 켜고 끈다. 빌드 때 굳으면 철이 지나도 남는다. */
+export const dynamic = "force-dynamic";
 
 /** 카드 머리의 새해 인사와 말이 겹치지 않게 고쳐 쓴 글이다. 없는 띠는 띠 쪽의 인사말을 그대로 쓴다. */
 const animalGreetings: Partial<Record<NewyearCardLocale, Partial<Record<DdiSlug, Partial<DdiStory["greetings"]>>>>> = cardGreetingsByLocale;
@@ -66,9 +70,9 @@ function jsonLdOf(locale: NewyearCardLocale): readonly string[] {
   ].filter((block) => block !== null);
 }
 
-/** 인사말 쪽으로 가는 링크다. 그 쪽의 글을 카드에 싣지 못하는 언어에서는 null 이다. */
-function moreLines(locale: NewyearCardLocale): { href: string; label: string } | null {
-  if (!isNewyearGreetingsLocale(locale)) return null;
+/** 인사말 쪽으로 가는 링크다. 그 쪽의 글을 카드에 싣지 못하는 언어와, 그 쪽이 카드로 잇지 않는 때에는 null 이다. */
+function moreLines(locale: NewyearCardLocale, now: Date): { href: string; label: string } | null {
+  if (!isNewyearGreetingsLocale(locale) || !greetingTime(now).card) return null;
   const label = greetingsCopy(locale).cardEntry;
   return label === null ? null : { href: newyearGreetingsPath(locale), label };
 }
@@ -105,7 +109,7 @@ export default async function NewyearCardPage({ params }: { params: Params }): P
         animals={animals}
         lines={cardGreetings(locale)}
         hubPath={newyearDdiHubPath(locale)}
-        more={moreLines(locale)}
+        more={moreLines(locale, new Date())}
         address={`${address.host}${address.pathname}`}
         limits={CARD_LIMITS[locale]}
       />
