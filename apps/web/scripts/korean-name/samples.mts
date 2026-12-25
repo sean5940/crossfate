@@ -1,0 +1,65 @@
+/**
+ * 첫 화면에 보이는 보기 카드 세 장을 언어마다 굽는 개발 스크립트다. 카드 그림이나 문구를 고쳤을 때만 돌린다.
+ *
+ * `corepack pnpm --filter @crossfate/web names:samples`
+ *
+ * 글꼴은 그릴 때만 Google Fonts 에서 받아 임시 폴더에 두고 저장소에는 싣지 않는다(OFL 1.1).
+ */
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { KOREAN_NAMES } from "@crossfate/engines/korean-name/names";
+import { Resvg } from "@resvg/resvg-js";
+import sharp from "sharp";
+
+import { koreanNameCopy, koreanNameTexts } from "@/content/korean-name";
+import glyphs from "@/content/korean-name/glyphs.json";
+import { KOREAN_NAME_INDEXED_LOCALES, type KoreanNameLocale } from "@/i18n/korean-name-locales";
+import { KR_TOKENS } from "@/lib/design/kr-tokens";
+import { koreanNameHref } from "@/lib/korean-name/address";
+import { CARD, drawCard, type CardText } from "@/lib/korean-name/card";
+import { cardNameOf } from "@/lib/korean-name/card-name";
+import { SAMPLE_CARDS, sampleCardSrc } from "@/lib/korean-name/samples";
+
+const PUBLIC_DIR = fileURLToPath(new URL("../../public", import.meta.url));
+const FONT_DIR = await mkdtemp(path.join(tmpdir(), "korean-name-"));
+
+/** 화면의 글꼴과 같은 가족이다. 일본어 화면은 기기 글꼴을 쓰므로 가장 가까운 Noto 를 쓴다. */
+const familyOf = (locale: KoreanNameLocale, family: CardText["family"]): string =>
+  locale === "ja" ? (family === "serif" ? "Noto Serif JP" : "Noto Sans JP") : family === "serif" ? "Hahmlet" : "Gothic A1";
+
+async function fontFile(family: string, weight: number, text: string): Promise<string> {
+  const css = await (await fetch(`https://fonts.googleapis.com/css2?family=${encodeURIComponent(family)}:wght@${weight}&text=${encodeURIComponent(text)}`)).text();
+  const source = /src: url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\) format\('truetype'\)/.exec(css)?.[1];
+  if (source === undefined) throw new Error(`${family} ${weight} 글꼴 주소를 찾지 못했다`);
+  const file = path.join(FONT_DIR, `${family}-${weight}-${Buffer.from(text).toString("hex").slice(0, 40)}.ttf`);
+  await writeFile(file, Buffer.from(await (await fetch(source)).arrayBuffer()));
+  return file;
+}
+
+const escaped = (text: string): string => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+
+for (const locale of KOREAN_NAME_INDEXED_LOCALES) {
+  const texts = koreanNameTexts(locale);
+  const words = { invite: koreanNameCopy(locale).card.invite, address: `crossfate.app${koreanNameHref(locale)}` };
+  for (const { shape, id } of SAMPLE_CARDS) {
+    const name = KOREAN_NAMES.find((one) => one.id === id);
+    if (name === undefined) throw new Error(`${id}번 이름이 없다`);
+    const drawing = drawCard(shape, cardNameOf(name, locale, texts, glyphs), words, "sample");
+    // 같은 가족의 두 굵기를 한 이름으로 넣으면 resvg 가 굵기를 고르지 못해 글마다 따로 그린다.
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CARD.width} ${CARD.height}">${drawing.art}</svg>`;
+    let picture = new Resvg(svg).render().asPng();
+    for (const text of drawing.texts) {
+      const family = familyOf(locale, text.family);
+      svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CARD.width} ${CARD.height}"><text x="${text.x}" y="${text.y}" font-size="${text.size}" font-weight="${text.weight}" font-family="${family}" fill="${KR_TOKENS.light[text.color]}" text-anchor="${text.anchor}">${escaped(text.text)}</text></svg>`;
+      const layer = new Resvg(svg, { font: { fontFiles: [await fontFile(family, text.weight, text.text)], loadSystemFonts: false, defaultFontFamily: family } }).render().asPng();
+      picture = await sharp(picture).composite([{ input: layer }]).png().toBuffer();
+    }
+    const file = path.join(PUBLIC_DIR, sampleCardSrc(locale, shape));
+    await mkdir(path.dirname(file), { recursive: true });
+    const { size } = await sharp(picture).resize(540).webp({ quality: 80 }).toFile(file);
+    console.log(`${sampleCardSrc(locale, shape)} ${size}`);
+  }
+}

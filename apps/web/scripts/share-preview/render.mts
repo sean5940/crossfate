@@ -27,7 +27,7 @@ import { runAsEntry } from "../ops/ops-cli.ts";
 import type { OpsResult } from "../ops/ops-cli.ts";
 import { ART_WIDTH, box, COLOR, drawArt, GANJI_FAMILY, SEAM } from "./art.mts";
 import type { Box } from "./art.mts";
-import { listShareCards, SHARE_PREVIEW_MAX_BYTES } from "./cards.ts";
+import { listShareCards, maxBytesOf } from "./cards.ts";
 import type { ShareCardFile, ShareManifest } from "./cards.ts";
 
 const PUBLIC_DIR = fileURLToPath(new URL("../../public/", import.meta.url));
@@ -150,7 +150,7 @@ async function sheetOf({ card, locale }: ShareCardFile, fonts: Fonts): Promise<B
     { width: "100%", height: "100%", gap: SEAM, background: COLOR["kr-seam-day"], color: COLOR["kr-ottchil"], fontFamily: FAMILY[locale], fontWeight: 700 },
     [
       box({ flexDirection: "column", width: ART_WIDTH, flexShrink: 0, gap: SEAM }, [
-        await drawArt(card.art),
+        await drawArt(card.art, path.join(FONT_DIR, `${locale}.ttf`), FAMILY[locale]),
         box({ flex: 1, gap: SEAM }, [patch("kr-yeonssuk", { width: 296 }), patch("kr-yeonjjok", { flex: 1 })]),
       ]),
       box({ flexDirection: "column", flex: 1, gap: SEAM }, [
@@ -193,6 +193,7 @@ function glyphsOf(cards: readonly ShareCardFile[], locale: SiteLocale): string {
 }
 
 function labelOf({ art }: ShareCard): string {
+  if (art.kind === "name") return art.words.join("");
   return art.kind === "month" ? art.label : "";
 }
 
@@ -216,13 +217,13 @@ async function loadFont(locale: SiteLocale, glyphs: string, manifest: ShareManif
   ];
 }
 
-/** 저장소가 커지지 않게 한 장을 60KB 안쪽으로 맞춘다. 무늬가 촘촘한 유형 그림만 품질을 더 낮춘다. */
-async function compressed(png: Buffer): Promise<Buffer> {
-  for (const quality of [78, 72, 66, 60, 54]) {
+/** 저장소가 커지지 않게 한 장을 한도 안쪽으로 맞춘다. 무늬가 촘촘한 유형 그림과 조각보 이름 카드만 품질을 더 낮춘다. */
+async function compressed(png: Buffer, maxBytes: number): Promise<Buffer> {
+  for (const quality of [78, 72, 66, 60, 54, 48, 42]) {
     const bytes = await sharp(png).flatten().jpeg({ quality, mozjpeg: true }).toBuffer();
-    if (bytes.length <= SHARE_PREVIEW_MAX_BYTES) return bytes;
+    if (bytes.length <= maxBytes) return bytes;
   }
-  throw new Error(`품질 54 로도 ${SHARE_PREVIEW_MAX_BYTES} 바이트를 넘는 그림이 있다`);
+  throw new Error(`품질 42 로도 ${maxBytes} 바이트를 넘는 그림이 있다`);
 }
 
 async function readManifest(): Promise<ShareManifest> {
@@ -241,7 +242,7 @@ export async function main(args: readonly string[] = process.argv.slice(2)): Pro
     for (const file of stale.filter((each) => each.locale === locale)) {
       const svg = await satori((await sheetOf(file, fonts)) as unknown as ReactNode, { ...SHARE_PREVIEW_SIZE, fonts });
       const png = new Resvg(svg).render().asPng();
-      await writeFile(path.join(PUBLIC_DIR, file.path), await compressed(png));
+      await writeFile(path.join(PUBLIC_DIR, file.path), await compressed(png, maxBytesOf(file.card)));
     }
   }
 

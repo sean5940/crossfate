@@ -116,9 +116,16 @@ export function sinsalPaths(l: string): readonly string[] {
   return l === "ko" ? SINSAL_PATHS : [];
 }
 
+/** 생일로 받는 한국 이름과 짓는 법 쪽이다. 한국어 화면은 색인하지 않아 영어에만 있다. 손으로 적은 값이다. */
+export const KOREAN_NAME_PATHS: readonly string[] = ["/korean-name", "/korean-name/how"];
+
+export function koreanNamePaths(l: string): readonly string[] {
+  return l === "en" ? KOREAN_NAME_PATHS : [];
+}
+
 /** 언어 l 의 공개 페이지 수다. 글 출처의 그 언어 글 수만 구현에서 읽는다. */
 export function expectedCount(l: string, articles: readonly GuideArticle[] = getGuideArticles()): number {
-  const base = 1 + N_SYS + N_CMP + hubCount(l) + 32 + omikujiCount(l) + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + newyearDdiCount(l) + newyearEntryCount(l) + newyearDdiIndexCount(l) + newyearCardCount(l) + newyearFamilyCount(l) + bellCount(l) + birthYearPaths(l).length + sinsalPaths(l).length + (LEGAL_PATHS[l] ?? []).length;
+  const base = 1 + N_SYS + N_CMP + hubCount(l) + 32 + omikujiCount(l) + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + newyearDdiCount(l) + newyearEntryCount(l) + newyearDdiIndexCount(l) + newyearCardCount(l) + newyearFamilyCount(l) + bellCount(l) + birthYearPaths(l).length + sinsalPaths(l).length + koreanNamePaths(l).length + (LEGAL_PATHS[l] ?? []).length;
   if (l !== "ko" && l !== "en") return base;
   return base + 1 + articles.filter((a) => a.lang === l).length;
 }
@@ -148,6 +155,7 @@ export function expectedPublicUrls(
     if (bellCount(l) === 1) paths.push(pp(l, "/bell"));
     for (const path of birthYearPaths(l)) paths.push(pp(l, path));
     for (const path of sinsalPaths(l)) paths.push(pp(l, path));
+    for (const path of koreanNamePaths(l)) paths.push(pp(l, path));
     for (const p of LEGAL_PATHS[l] ?? []) paths.push(pp(l, p));
     if (l === "ko" || l === "en") {
       paths.push(pp(l, "/guides"));

@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 
 import { samjaeSignsIn } from "@crossfate/engines/birth-year";
 import { computeManseTable } from "@crossfate/engines/date-tools";
+import { KOREAN_NAMES, type KoreanName } from "@crossfate/engines/korean-name/names";
 import { typeNames } from "@crossfate/narrate";
 
 import { dateWords } from "@/components/date-tools/messages";
@@ -17,17 +18,22 @@ import { calendarCopy } from "@/content/calendar";
 import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import { STEM_ELEMENT, stemIdOf, type Stem } from "@/content/date-tools/codes";
 import { manseDayCopy } from "@/content/date-tools/manse/day";
+import { koreanNameCopy, koreanNameHowCopy, koreanNameTexts } from "@/content/korean-name";
+import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
 import type { TypePageLocale } from "@/content/type-pages/locales";
 import { abroadYearCopy } from "@/content/year-abroad";
 import { isAbroadYearLocale, isBirthYearLocale, type BirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
+import { isKoreanNameIndexedLocale, type KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { getMessages } from "@/i18n/messages";
 import { compareNames, findCompare } from "@/lib/compareGuide";
 import { DATE_TOOL_ENTRIES, type DateTool } from "@/lib/date-tools/entries";
 import { EXAMPLE_BIRTH } from "@/lib/date-tools/manse-example";
 import { dayCardFile } from "@/lib/date-tools/shared-day";
 import { sonnalMonthOf, type SonnalMonth } from "@/lib/date-tools/sonnal";
+import { koreanNameHref } from "@/lib/korean-name/address";
+import { nameWords } from "@/lib/korean-name/card-name";
 import { CARD_SLUGS } from "@/lib/sinsal/cards";
 import { findGuide as findSystem } from "@/lib/systemGuide";
 import { birthYearPack } from "@/server/birth-year/packs";
@@ -203,6 +209,14 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
     line: "생년월일만 넣으면 찾아 드려요",
     art: { kind: "sinsal", slugs: CARD_SLUGS.filter((slug) => slug === page.slug) },
   }),
+  korean_name: (page, locale) => {
+    const lang = nameLocaleOf(locale);
+    return { file: fileOf(page), title: koreanNameCopy(lang).page.title, line: KOREAN_NAME_ENTRY[lang].desc, art: nameArt(koreanNameOf(TOOL_CARD_NAME), lang) };
+  },
+  korean_name_how: (page, locale) => {
+    const lang = nameLocaleOf(locale);
+    return { file: fileOf(page), title: koreanNameHowCopy(lang).title, art: nameArt(koreanNameOf(HOW_CARD_NAME), lang) };
+  },
   guide_index: (page, locale) => ({ file: fileOf(page), title: publicPageTitle(page, locale), art: { kind: "book" } }),
   guide: (page, locale) => ({ file: fileOf(page), title: guideCardTitle(publicPageTitle(page, locale), locale), art: { kind: "book" } }),
 };
@@ -217,6 +231,37 @@ function guideCardTitle(title: string, locale: SiteLocale): string {
   if (locale === "th") return title.split(" ")[0] ?? title;
   const heads = [/^.+?[?？](?=.)/, /^.{15,}?(?=: )/, /^[^:]+?(?=は?、|, )/];
   return heads.map((form) => form.exec(title)?.[0]).find((found) => found !== undefined) ?? title;
+}
+
+/** 도구 쪽과 짓는 법 쪽의 그림에 놓는 이름이다. 도구 쪽은 첫 화면 가운데의 보기 카드와 같다. */
+const TOOL_CARD_NAME = 123;
+const HOW_CARD_NAME = 42;
+
+function koreanNameOf(id: number): KoreanName {
+  const name = KOREAN_NAMES.find((one) => one.id === id);
+  if (name === undefined) throw new Error(`${id}번 이름이 없습니다`);
+  return name;
+}
+
+function nameLocaleOf(locale: SiteLocale): KoreanNameIndexedLocale {
+  if (!isKoreanNameIndexedLocale(locale)) throw new Error(`${locale} 의 한국 이름 글이 없습니다`);
+  return locale;
+}
+
+function nameArt(name: KoreanName, locale: KoreanNameIndexedLocale): ShareArt {
+  const { reading, sound, meaning } = nameWords(name, locale, koreanNameTexts(locale));
+  return { kind: "name", id: name.id, locale, words: [reading, sound, meaning, koreanNameCopy(locale).card.invite, `crossfate.app${koreanNameHref(locale)}`] };
+}
+
+/** 받은 이름 카드 주소의 그림이다. 카드 모양 셋이 한 장을 함께 쓴다. */
+export function nameShareCard(name: KoreanName, locale: KoreanNameIndexedLocale): ShareCard {
+  const { reading, meaning } = nameWords(name, locale, koreanNameTexts(locale));
+  return { file: `name-${name.id}`, title: fmt(koreanNameCopy(locale).received.image, { name: reading }), line: meaning, art: nameArt(name, locale) };
+}
+
+/** `url` 을 적지 않아 받은 주소 그대로 다시 전해진다. */
+export function nameCardPreview(name: KoreanName, locale: KoreanNameIndexedLocale, text: SharePreviewText): Pick<Metadata, "openGraph" | "twitter"> {
+  return withText(nameShareCard(name, locale), locale, text, undefined);
 }
 
 function dateToolArt(tool: DateTool, copy: DateToolCopy): ShareArt {

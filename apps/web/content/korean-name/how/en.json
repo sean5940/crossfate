@@ -1,0 +1,57 @@
+{
+  "seo": {
+    "title": "How Korean Names Work: Characters, Elements, Generations",
+    "description": "Why three people called Ji-ho can have three different names, which characters carry fire or water, and which names were common in 1988 and in 2025."
+  },
+  "title": "How Korean names are made",
+  "lead": "One sound, two characters, and a clue to when someone was born.",
+  "cta": "Get your Korean name",
+  "calling": {
+    "title": "A family name, then two syllables",
+    "body": "Most Korean names are three syllables: one for the family name, which comes first, and two for the given name. We only pick the last two. A family name comes from a family.",
+    "rule": "Friends add a short sound when they call you. It's “a” after a consonant and “ya” after a vowel.",
+    "sound": "{name}-{call}!"
+  },
+  "same": {
+    "title": "Same sound, different name",
+    "body": "All three are pronounced Ji-ho. The first character is wisdom every time. The second one changes the meaning, and the element with it.",
+    "open": "See this card"
+  },
+  "radicals": {
+    "title": "Where the element comes from",
+    "body": "Every Chinese character has a part called a radical, which often hints at its meaning. Some Korean name-givers read the element from it. It's one method among several, and they don't always agree. These are the thirteen radicals in our names.",
+    "names": {
+      "grass": "grass",
+      "tree": "tree",
+      "grain": "grain",
+      "sun": "sun",
+      "fire": "fire",
+      "heart": "heart",
+      "earth": "earth",
+      "mountain": "mountain",
+      "metal": "metal",
+      "jade": "jade",
+      "shell": "shell",
+      "water": "water",
+      "rain": "rain"
+    },
+    "notes": {
+      "grain": "A crop is a plant, so it counts as wood.",
+      "heart": "In the five elements, the heart belongs to fire.",
+      "jade": "Gems come out of the rock like ore, so they count as metal.",
+      "shell": "Shells were once used as money, so they count as metal."
+    }
+  },
+  "generations": {
+    "title": "Names have generations",
+    "body": "Koreans can often guess someone's age from their name. The names on the left were in the top four for girls or boys born in 1988. The ones on the right were in the top ten for babies born in 2025.",
+    "then": "Born in 1988",
+    "now": "Born in 2025",
+    "source": "Source"
+  },
+  "pick": {
+    "title": "How we pick your three",
+    "body": "We count the elements in your birth year, month and day, then take names with a character for the one you're shortest of. If you were born in 1995 or later, at least one of the first three was popular in the decade you were born. If you were born earlier, at least one was already in use before 2000.",
+    "rope": "Your names hang from a straw rope because Korean families used to tie one, called a geumjul, across the gate when a baby was born."
+  }
+}
