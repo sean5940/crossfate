@@ -92,7 +92,7 @@ describe("띠별 신년 운세 페이지 제목", () => {
   const ddi = (slug: string): PublicPage => ({ key: `newyear_ddi:${slug}`, kind: "newyear_ddi", slug, paths: new Map(), lastModified: null });
 
   it("한국어 제목·h1·설명에 해와 띠 이름이 들어간다", () => {
-    expect(publicPageTitle(ddi("rat"), "ko")).toBe("2027 쥐띠 운세와 나이표, 삼재 · 교차운세");
+    expect(publicPageTitle(ddi("rat"), "ko")).toBe("2027년 쥐띠 운세, 1960~2020년생 태어난 해별 풀이 · 교차운세");
     expect(publicPageHeading(ddi("rat"), "ko")).toBe("2027 쥐띠 운세");
     expect(newyearDdiPageDescription("rat", "ko")).toBe(
       "2027 정미년 쥐띠의 한 해 운세와 삼재 여부, 1960·1972·1984·1996·2008·2020년생 쥐띠의 나이를 무료로 확인하세요.",
