@@ -32,6 +32,7 @@ import {
   installCanvasDouble,
   installIntersectionObserver,
   installMotion,
+  keepRevokeCallable,
   motion,
   removeProperty,
   replaceProperty,
@@ -242,6 +243,7 @@ export function installDownloadDouble(): DownloadDouble {
   ];
   const restore = trackRestore(() => {
     for (const fn of undo.slice().reverse()) fn();
+    keepRevokeCallable();
   });
   return { objectUrlBlobs, revoked, clicks, restore };
 }
