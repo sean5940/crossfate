@@ -39,6 +39,15 @@ const isStrikeKey = (key: string) => key === " " || key === "Enter";
 /** 남이 친 종은 조금 작게 울린다. */
 const OTHERS_POWER = 0.6;
 
+/**
+ * 종 칸의 높이다. 화면에서 머리와 단추 아래 글(379)과 바닥에 붙은 것을 빼 종 바로 아래의 단추가 첫 화면에 들게 한다.
+ * 좁은 폭에서는 쿠키 안내가 내비 막대(81)를 덮어 둘 가운데 큰 것만 빼고, 폭 840 부터는 막대가 옆으로 가 안내만큼 더 뺀다.
+ */
+export const BELL_HEIGHT =
+  "[--bell-below:max(81px,var(--consent-banner-h,0px))] min-[840px]:[--bell-below:calc(81px+var(--consent-banner-h,0px))] " +
+  "h-[clamp(var(--bell-min),calc(100vh-379px-var(--bell-below)),620px)] " +
+  "supports-[height:1svh]:h-[clamp(var(--bell-min),calc(100svh-379px-var(--bell-below)),620px)]";
+
 /** 아래 소원줄로 잇는 글이다. 친구가 보낸 소원이 있으면 `sent` 에 그 글이 온다. */
 export interface BellWishDoor {
   open: string;
@@ -409,7 +418,7 @@ export function BellPlay({
           const box = event.currentTarget.getBoundingClientRect();
           engineRef.current?.tilt(((event.clientX - box.left) / box.width) * 2 - 1);
         }}
-        className={`relative h-[clamp(var(--bell-min),calc(100vh-460px-var(--consent-banner-h,0px)),620px)] supports-[height:1svh]:h-[clamp(var(--bell-min),calc(100svh-460px-var(--consent-banner-h,0px)),620px)] ${sentWish === null ? "[--bell-min:320px]" : "[--bell-min:184px]"} cursor-pointer touch-pan-y select-none [container-type:size] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]`}
+        className={`relative ${BELL_HEIGHT} ${sentWish === null ? "[--bell-min:320px]" : "[--bell-min:184px]"} cursor-pointer touch-pan-y select-none [container-type:size] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]`}
       >
         <BellStage
           pieces={piecesOf(count, goal)}

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { JagaeBand } from "@/components/newyear/JagaeBand";
 import { KR_BRAND, KR_CAPTION, KrIcon } from "@/components/newyear/kr-ui";
 import { newyearCopy } from "@/components/newyear/newyear-copy";
-import { ACTIVE_PATCH, ACTIVE_PATCH_WIDE, navItems } from "@/components/ui/nav-items";
+import { ACTIVE_PATCH, ACTIVE_PATCH_WIDE, NAV_BAR, navItems } from "@/components/ui/nav-items";
 import type { NewyearLocale } from "@/server/newyear/texts";
 
 /**
@@ -16,11 +16,7 @@ export function NewyearNav({ locale }: { locale: NewyearLocale }) {
     <nav
       data-print-hide=""
       aria-label={nav.label}
-      className={
-        "sticky bottom-(--consent-banner-h,0px) z-20 border-t border-(--kr-jagae-deep) bg-(--kr-nav-bg) " +
-        "min-[840px]:top-0 min-[840px]:bottom-auto min-[840px]:order-first min-[840px]:h-dvh min-[840px]:self-start " +
-        "min-[840px]:border-t-0 min-[840px]:border-r"
-      }
+      className={NAV_BAR}
     >
       <div className="hidden min-[840px]:block">
         <JagaeBand />

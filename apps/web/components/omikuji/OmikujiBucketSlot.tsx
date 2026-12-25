@@ -33,6 +33,7 @@ import {
   type RenderState,
   type SlotRender,
 } from "./render-variant";
+import { SCENE_HEIGHT } from "./SceneFrame";
 import { canUseWebGL2, releaseWebGL2Canvas } from "./webgl-support";
 
 const SLOT_KEY = "ux.three_js_bucket.01.bucket_slot";
@@ -244,20 +245,21 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
   // 장면 자리와 정지 그림은 판을 정하기 전부터 숨긴 채 둔다. 모듈이 먼저 와도 붙일 자리가 있게 한다.
   // 정지 그림은 판이 fallback·svg_only 로 정해졌거나 위처럼 SVG 단계로 이어 갈 때만 보인다.
   // 기다리는 동안에는 장면의 첫 자세를 찍은 그림과 불러오는 중 표시를 보인다. 서버가 그린 HTML 에 들어 있어 화면과 함께 뜬다.
-  // 폭은 감싼 칸(SceneFrame)이 정하고 높이는 좁은 화면 330px, 넓은 화면 476px 이다. 바탕도 칸이 칠한다.
+  // 폭은 감싼 칸(SceneFrame)이 정하고 높이는 칸과 같은 값(`SCENE_HEIGHT`)이다. 바탕도 칸이 칠한다.
   return (
-    <div data-ux-key={SLOT_KEY} data-render={render} className="relative mx-auto h-[330px] w-full max-w-73.5 overflow-hidden min-[1100px]:h-[476px] min-[1100px]:max-w-116">
+    <div data-ux-key={SLOT_KEY} data-render={render} className={`relative mx-auto ${SCENE_HEIGHT} w-full max-w-73.5 overflow-hidden min-[1100px]:max-w-116`}>
       {render === "pending" && (
         <div data-santong-loading="" className="absolute inset-0">
           <img src={POSTER_IMAGE} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-contain" />
-          <p role="status" className="santong-loading absolute inset-x-0 bottom-0 flex h-16 flex-col items-center justify-center gap-2 text-[13px] text-(--kr-ink-muted)">
+          <p role="status" className="santong-loading absolute inset-x-0 max-[1100px]:top-0 min-[1100px]:bottom-0 flex h-16 flex-col items-center justify-center gap-2 text-[13px] text-(--kr-ink-muted)">
             {loadingText}
             <span aria-hidden="true" className="santong-loading-bar" />
           </p>
         </div>
       )}
       <div ref={hostRef} data-ux-key={BOX_SCENE_KEY} role="img" aria-label={alt} hidden={!webgl} className="absolute inset-0" />
-      <div hidden={!svg} className="absolute inset-0 px-2 py-4">
+      {/* 한 단 폭에서는 바닥에 단추와 안내 글이 얹히므로 그림을 그 위로 올린다. */}
+      <div hidden={!svg} className="absolute inset-0 px-2 pt-2 pb-12.5 min-[1100px]:py-4">
         <PullBucket ref={svgRef} stage={stage} motion={motion} shakeAngleDeg={shakeAngleDeg} alt={alt} />
       </div>
     </div>
