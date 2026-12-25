@@ -8,11 +8,13 @@ import { kitAlt } from "@/components/newyear/newyear-copy";
 import { NewyearHeadPanel } from "@/components/newyear/NewyearHead";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { calendarCopy } from "@/content/calendar";
+import { zodiacCopy } from "@/content/zodiac";
 import type { BirthYearLocale } from "@/i18n/birth-year-locales";
 import { fmt } from "@/i18n/format";
 import { publicPath } from "@/i18n/public-path";
 import { clockText, dateText } from "@/lib/birth-year/text";
 import { AGE_PATH, SAMJAE_PATH, YEAR_INFO_YEARS, yearInfoPath } from "@/lib/birth-year/years";
+import { ZODIAC_PATH } from "@/lib/zodiac/paths";
 import { CALENDAR_PATH } from "@/lib/calendar/paths";
 import { birthYearPack } from "@/server/birth-year/packs";
 import { newYearEve, yearInfoView } from "@/server/birth-year/view";
@@ -210,6 +212,7 @@ export function YearInfoSheet({ locale, year, now }: { locale: BirthYearLocale; 
             label: fmt(copy.nav.year, { year: other }),
           })),
           { key: "samjae", href: SAMJAE_PATH, label: fmt(copy.nav.samjae, { year: view.clock.titleYear }) },
+          { key: "zodiac", href: ZODIAC_PATH, label: zodiacCopy(locale).entry },
           { key: "age", href: AGE_PATH, label: copy.nav.age },
           { key: "match", href: "/birth?start=match", label: copy.nav.match },
         ]}
