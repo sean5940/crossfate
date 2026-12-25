@@ -20,6 +20,8 @@ import { validateNewyearInput, yearOnlyBirth, type NewyearFormInput } from "../i
 import { birthPagePath, newyearDdiPagePath, newyearInputPath, newyearMyResultPath } from "../paths";
 import {
   newyearOgImageUrl,
+  newyearResultTitle,
+  newyearSharedNote,
   newyearSharePath,
   newyearShareTitle,
   newyearShareUrl,
@@ -50,6 +52,40 @@ function viewOf(locale: "ko" | "en", input: NewyearFormInput) {
 
 afterEach(() => {
   vi.unstubAllEnvs();
+});
+
+describe("공유로 연 결과의 제목과 첫 글", () => {
+  const sharedOf = async (locale: (typeof NEWYEAR_LOCALES)[number], token: string) => {
+    await loadNewyearReadings(locale);
+    const view = buildSharedNewyearView(locale, token);
+    if (view === null) throw new Error(token);
+    return view;
+  };
+
+  it("괘가 있으면 토정비결이라고 적고 괘 번호는 싣지 않는다", async () => {
+    const tojeong = await sharedOf("ko", "811-goat");
+    const ddi = await sharedOf("ko", "goat");
+    expect(newyearResultTitle(tojeong)).toBe("2027 토정비결 · 양띠");
+    expect(newyearResultTitle(ddi)).toBe("2027 신년 운세 · 양띠");
+    // 두 결과에 같은 글을 쓰므로 무엇으로 봤는지는 말하지 않는다.
+    const note = "양띠인 사람의 2027 신년 운세예요. 생년월일이나 태어난 해만 넣으면 내 운세도 바로 나와요.";
+    for (const view of [tojeong, ddi]) expect(newyearSharedNote(view)).toBe(note);
+  });
+
+  it.each(NEWYEAR_LOCALES)("%s: 열두 띠 모두 자리가 채워지고 괘 있는 결과의 제목이 따로 있다", async (locale) => {
+    for (const slug of DDI_SLUGS) {
+      const tojeong = await sharedOf(locale, `811-${slug}`);
+      const ddi = await sharedOf(locale, slug);
+      const titles = [newyearResultTitle(tojeong), newyearResultTitle(ddi)];
+      expect(new Set(titles).size, slug).toBe(2);
+      for (const text of [...titles, newyearSharedNote(tojeong)]) {
+        expect(text, slug).not.toMatch(/[{}]|811/);
+        expect(text, slug).toContain("2027");
+        expect(text, slug).toContain(tojeong.ddi.ipchun.name.replace(/띠$/u, ""));
+        if (locale !== "ko") expect(text, slug).not.toMatch(/[가-힣]/);
+      }
+    }
+  });
 });
 
 describe("띠 상수", () => {

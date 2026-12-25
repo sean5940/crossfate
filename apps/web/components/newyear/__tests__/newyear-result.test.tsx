@@ -60,6 +60,26 @@ const count = (html: string, word: string) => html.split(word).length - 1;
 const seals = (html: string) => count(html, 'data-ux-key="ux.newyear_screens.02.ddi_seal"');
 const { result } = newyearCopy("ko");
 
+describe("「결과 보내기」 조각의 자리", () => {
+  it("내 결과는 총평 바로 다음이고 공유로 연 결과는 띠 조각 다음이다", async () => {
+    const view = await viewOf(SAME);
+    const orderOf = (html: string) =>
+      Object.entries({
+        summary: 'data-ux-key="ux.newyear_screens.02.summary"',
+        send: `>${newyearCopy("ko").share.title}<`,
+        ddi: 'data-ux-key="ux.newyear_screens.02.ddi_seal"',
+      })
+        .map(([name, mark]) => {
+          expect(html, name).toContain(mark);
+          return { name, at: html.indexOf(mark) };
+        })
+        .sort((a, b) => a.at - b.at)
+        .map(({ name }) => name);
+    expect(orderOf(htmlOf(view))).toEqual(["summary", "send", "ddi"]);
+    expect(orderOf(htmlOf(view, true))).toEqual(["summary", "ddi", "send"]);
+  });
+});
+
 describe("띠 패", () => {
   it("입춘과 설 사이에 태어나면 두 띠를 기준과 함께 보인다", async () => {
     const view = await viewOf(SPLIT);

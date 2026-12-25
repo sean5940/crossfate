@@ -107,8 +107,9 @@ type Params = {
 
 /** 개인 결과는 검색에 잡히면 안 된다. 남의 결과가 색인되는 건 사고다. */
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const { ui } = await pageContext(params);
-  return { title: ui.result.metaTitle, robots: { index: false, follow: false } };
+  const { locale, ui } = await pageContext(params);
+  // 제목과 설명만 적는다. `openGraph` 를 직접 적으면 `opengraph-image` 의 유형 그림이 카드에서 빠질 수 있다.
+  return { title: ui.result.metaTitle, description: recipientCopy(locale).cardBody, robots: { index: false, follow: false } };
 }
 
 export default async function ResultPage({ params, searchParams }: Params) {

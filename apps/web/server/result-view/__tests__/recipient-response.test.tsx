@@ -353,6 +353,77 @@ describe("받은 사람에게 맞춘 화면", () => {
   });
 });
 
+describe("궁합 공유 상자의 제목", () => {
+  it.each(LOCALES)("%s: 초대받은 사람에게만 초대한 사람에게 보내라고 한다", async (locale) => {
+    const match = await pageOf("match");
+    const { ui } = getMessages(locale);
+    const sendBack = recipientCopy(locale).sendBackTitle;
+    // 초대한 사람은 r-a, 초대받은 사람은 r-b 다. 둘 다 가진 브라우저는 초대한 사람이 상대 생년월일까지 넣은 경우다.
+    const cases = [
+      { owned: ["r-b"], title: sendBack },
+      { owned: ["r-a"], title: ui.share.match.title },
+      { owned: ["r-a", "r-b"], title: ui.share.match.title },
+      { owned: [], title: ui.share.match.title },
+    ];
+    for (const { owned, title } of cases) {
+      held.cookie = await ownerCookieHeader(owned);
+      const html = await pageHtml(match, locale, "m-1");
+      const box = new JSDOM(html).window.document.querySelector('[data-ux-key="ux.epic_20261104.07.share_box"]');
+      expect(box?.querySelector("h2")?.textContent, `쿠키 ${owned.join() || "없음"}`).toBe(title);
+    }
+  });
+});
+
+describe("메신저 미리보기 카드의 제목과 설명", () => {
+  type Meta = { title?: unknown; description?: unknown; openGraph?: unknown; robots?: unknown };
+  type Head = (props: { params: Promise<{ locale: string; id: string }>; searchParams: Promise<object> }) => Promise<Meta>;
+  const PAGES: Readonly<Record<string, { id: string; load: () => Promise<unknown> }>> = {
+    invite: { id: "r-a", load: () => import("@/app/[locale]/invite/[id]/page") },
+    result: { id: "r-a", load: () => import("@/app/[locale]/result/[id]/page") },
+    match: { id: "m-1", load: () => import("@/app/[locale]/match/[id]/page") },
+    group: { id: "g-1", load: () => import("@/app/[locale]/group/[id]/page") },
+    join: { id: "g-1", load: () => import("@/app/[locale]/group/[id]/join/page") },
+  };
+  const headOf = async (name: string, locale: AppLocale) => {
+    const { id, load } = PAGES[name]!;
+    const { generateMetadata } = (await load()) as { generateMetadata: Head };
+    return generateMetadata({ params: Promise.resolve({ locale, id }), searchParams: Promise.resolve({}) });
+  };
+
+  it("한국어 카드는 받은 사람이 할 일을 말한다", async () => {
+    const group = {
+      title: "친구, 동료와 함께 보는 그룹 운세예요",
+      description: "이 링크를 열고 생년월일을 넣으면 우리 그룹에 들어와요.",
+    };
+    expect(await headOf("invite", "ko")).toMatchObject({
+      title: "우리 둘의 궁합, 같이 볼까요?",
+      description: "생년월일만 넣으면 바로 나와요. 가입은 필요 없어요.",
+    });
+    expect(await headOf("result", "ko")).toMatchObject({
+      description: "생년월일을 넣으면 보낸 사람과의 궁합과 내 유형이 함께 나와요.",
+    });
+    expect(await headOf("match", "ko")).toMatchObject({ description: "생년월일로 본 우리 둘 궁합이에요." });
+    expect(await headOf("group", "ko")).toMatchObject(group);
+    expect(await headOf("join", "ko")).toMatchObject(group);
+  });
+
+  it.each(LOCALES)("%s: 설명이 있고 색인을 막고 닉네임과 생년월일을 싣지 않고 그림을 가리지 않는다", async (locale) => {
+    held.readings.set("r-a", { ...(held.readings.get("r-a") as StoredReading), nickname: "Zebulon" });
+    for (const name of Object.keys(PAGES)) {
+      const head = await headOf(name, locale);
+      expect(head.title, name).toBeTruthy();
+      expect(String(head.description).length, name).toBeGreaterThan(8);
+      if (locale !== "ko") expect(`${JSON.stringify(head.title)} ${head.description}`, name).not.toMatch(/[가-힣{}]/);
+      expect(head.robots, name).toEqual({ index: false, follow: false });
+      // 직접 적으면 `opengraph-image` 파일이 붙이는 그림이 빠질 수 있다.
+      expect(head.openGraph, name).toBeUndefined();
+      const text = JSON.stringify(head);
+      expect(text, name).not.toContain("Zebulon");
+      expect(found(text, rawTraces("r-a")), name).toEqual([]);
+    }
+  });
+});
+
 describe("결과를 함께 쓰는 다른 화면", () => {
   it.each(LOCALES)("%s: 궁합은 두 사람의 계산값을 누구에게도 싣지 않는다", async (locale) => {
     const match = (await import("@/app/[locale]/match/[id]/page")).default as unknown as Page;

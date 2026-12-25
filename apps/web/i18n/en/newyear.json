@@ -65,6 +65,7 @@
     "share": {
       "title": "Share your result",
       "resultTitle": "{year} New Year fortune · {name}",
+      "tojeongTitle": "{year} Tojeong Bigyeol · {name}",
       "kakao": "Send on KakaoTalk",
       "webShare": "Share my result",
       "copyPrimary": "Copy result link",
@@ -93,7 +94,7 @@
       "title": "See next",
       "name": "2027 New Year Fortune",
       "desc": "Your year by Tojeong Bigyeol, zodiac sign and samjae",
-      "sharedNote": "This is a shared result. Enter your birth date or just your birth year to see your own."
+      "sharedNote": "{year} fortune for the {name} sign. Enter your birth date or year to see yours."
     },
     "og": {
       "title": "2027 New Year Fortune",

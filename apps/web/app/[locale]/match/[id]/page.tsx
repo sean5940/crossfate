@@ -41,6 +41,7 @@ import { getGuideCardMessages, PurchaseGuideCard } from "@/components/premium/Pu
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
 import { MatchReportView } from "@/components/PremiumReports";
 import { KR_BRAND, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { recipientCopy } from "@/components/recipient/copy";
 import { MatchNextPatch, VisitorMatchButton } from "@/components/recipient/MatchNextPatch";
 import { recipientUxKey } from "@/components/recipient/ux-key";
 import { Button } from "@/components/ui/Button";
@@ -84,7 +85,8 @@ type Params = {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { ui } = await pageContext(params);
-  return { title: ui.match.metaTitle, robots: { index: false, follow: false } };
+  // 제목과 설명만 적는다. `openGraph` 를 직접 적으면 `opengraph-image` 그림이 카드에서 빠질 수 있다.
+  return { title: ui.match.metaTitle, description: ui.share.match.shareText, robots: { index: false, follow: false } };
 }
 
 export default async function MatchPage({ params, searchParams }: Params) {
@@ -224,7 +226,10 @@ export default async function MatchPage({ params, searchParams }: Params) {
   // 두 결과 가운데 이 브라우저가 만든 쪽. 초대받아 생일을 넣은 사람은 보통 b 다.
   // 그 사람은 자기 결과 화면을 거치지 않고 여기로 오므로 여기서도 지울 수 있게 한다.
   // 계약 내용 줄도 둘 중 한 쪽이라도 만든 브라우저에만 보인다. 링크만 받은 사람에게는 가린다.
-  const ownId = (await isOwner(match.b)) ? match.b : (await isOwner(match.a)) ? match.a : null;
+  const [ownsA, ownsB] = await Promise.all([isOwner(match.a), isOwner(match.b)]);
+  const ownId = ownsB ? match.b : ownsA ? match.a : null;
+  // 초대한 사람은 이 궁합을 찾을 길이 없어 초대받은 사람이 돌려보내야만 본다. 초대한 사람이 상대 생년월일까지 넣었으면 둘 다 자기 것이라 뺀다.
+  const sendBackTitle = ownsB && !ownsA ? recipientCopy(locale).sendBackTitle : null;
   const receipt = receiptForOwner(
     ownId !== null,
     purchase,
@@ -325,7 +330,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
               lockedScore={<LockedScoreCard points={t.points} note={lockedScoreNote} />}
               yearLine={yearMatchBlock}
               paidSlot={paidSlot}
-              shareBox={<MatchShareBox state="locked" url={sharePath} title={matchMessages.shareTitle} surface="match" />}
+              shareBox={<MatchShareBox state="locked" url={sharePath} title={sendBackTitle ?? matchMessages.shareTitle} surface="match" />}
               tail={
                 <>
                   <PatchGrid columns={1} className="mt-8">
@@ -351,7 +356,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
     <MatchShareBox
       state="unlocked"
       url={sharePath}
-      title={ui.share.match.title}
+      title={sendBackTitle ?? ui.share.match.title}
       note={ui.share.match.note}
       surface="match"
       quiet={visitorFirst}

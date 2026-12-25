@@ -40,13 +40,14 @@ import { kstYear } from "@/server/fortune-calendar/kst-period";
 import { getNow } from "@/server/fortune-calendar/now-source";
 import { periodCheckoutPath } from "@/server/fortune-calendar/products";
 import { isPhaseReleased } from "@/server/fortune-calendar/release";
+import { groupHead } from "@/server/groups/group-head";
 import { koreanGroupRedirectPath } from "@/server/groups/group-redirect";
 import { getGroupView } from "@/server/groups/group-view";
 import { joinConsent } from "@/server/groups/join-consent";
 import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return { robots: { index: false, follow: false } };
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  return groupHead((await params).locale);
 }
 
 export default async function Page({

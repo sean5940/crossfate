@@ -200,12 +200,13 @@
     }
   },
   "invite": {
-    "metaTitle": "Xem hợp đôi - CROSSFATE",
+    "metaTitle": "Cùng xem tụi mình hợp nhau không nhé?",
+    "metaDescription": "Chỉ cần nhập ngày sinh là có kết quả ngay. Không cần đăng ký.",
     "eyebrow": "Hợp đôi",
     "whoNamed": "{name}",
     "whoDefault": "người ấy",
     "title": "Xem độ hợp đôi với {who}",
-    "lead": "Chỉ cần nhập ngày sinh là có kết quả hợp đôi. Điểm và luận giải đều miễn phí, cả hai cùng xem qua một link. Không cần đăng ký.",
+    "lead": "Chỉ cần nhập ngày sinh là có kết quả hợp đôi. Điểm và luận giải đều miễn phí. Gửi lại link kết quả là cả hai cùng xem được. Không cần đăng ký.",
     "howTitle": "Chúng tôi xem hợp đôi như thế này",
     "howItems": [
       "<b>Tính thích dẫn dắt thì khác nhau mới thoải mái.</b> Cả hai cùng xông lên thì va chạm, cả hai cùng lùi lại thì chẳng quyết được gì.",
@@ -213,13 +214,14 @@
     ],
     "howNote": "Câu “trái ngược nên hợp nhau” chỉ đúng với chuyện ai dẫn dắt. Mỗi mục được xem theo tiêu chí nào, kết quả đều ghi rõ.",
     "partnerTitle": "Ngày sinh của người được mời",
-    "partnerLead": "Nếu bạn được mời, hãy nhập ngày sinh của chính bạn vào đây. Nhập xong, người mời cũng sẽ xem được kết quả hợp đôi của hai người.",
+    "partnerLead": "Nếu bạn được mời, hãy nhập ngày sinh của chính bạn vào đây. Gửi lại link kết quả thì người mời cũng xem được.",
     "submit": "Xem hợp đôi",
     "partnerNickname": "Biệt danh người được mời"
   },
   "inviteLink": {
     "title": "Link gửi cho người ấy",
     "body": "Người nhận link nhập ngày sinh là có kết quả hợp đôi của hai người.",
+    "shareText": "Xem tụi mình hợp nhau không nhé? Chỉ cần nhập ngày sinh thôi.",
     "copied": "Đã sao chép",
     "copy": "Sao chép link mời"
   },

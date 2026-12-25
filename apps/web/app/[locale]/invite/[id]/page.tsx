@@ -32,7 +32,8 @@ type Params = { params: Promise<{ locale: string; id: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { ui } = await pageContext(params);
-  return { title: ui.invite.metaTitle, robots: { index: false, follow: false } };
+  // 메신저 미리보기 카드의 글이다. 저장소를 읽지 않아 초대한 사람의 닉네임이 실리지 않는다.
+  return { title: ui.invite.metaTitle, description: ui.invite.metaDescription, robots: { index: false, follow: false } };
 }
 
 /**

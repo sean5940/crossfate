@@ -220,6 +220,11 @@ export function groupAreaMessages(copy: FortuneScreens | undefined): GroupAreaMe
   };
 }
 
+/** 그룹 미리보기 카드의 제목이자 카드 그림에 그리는 한 줄이다. */
+export function groupOgLine(copy: FortuneScreens | undefined): string {
+  return copy === undefined ? "친구, 동료와 함께 보는 그룹 운세예요" : copy.ogLine;
+}
+
 export function linkActionMessages(copy: FortuneScreens | undefined): LinkActionMessages {
   return copy === undefined ? LINK_ACTION_MESSAGES_KO : copy.links;
 }

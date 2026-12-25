@@ -39,7 +39,8 @@ export function InviteLink({ readingId }: { readingId: string }) {
       return;
     }
     try {
-      await navigator.share({ title: t.title, text: t.body, url: tagShareUrl(url, "native") });
+      // 받는 사람이 읽을 글이다. 상자의 이름과 설명(`title`·`body`)은 보내는 사람에게 하는 말이라 내보내지 않는다.
+      await navigator.share({ title: messages.share.match.shareTitle, text: t.shareText, url: tagShareUrl(url, "native") });
     } catch {
       // 공유를 취소한 경우다. 아무것도 하지 않는다.
     }

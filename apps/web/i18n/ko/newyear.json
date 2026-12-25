@@ -65,6 +65,7 @@
     "share": {
       "title": "결과 보내기",
       "resultTitle": "{year} 신년 운세 · {name}띠",
+      "tojeongTitle": "{year} 토정비결 · {name}띠",
       "kakao": "카카오톡으로 결과 보내기",
       "webShare": "결과 보내기",
       "copyPrimary": "결과 주소 복사하기",
@@ -87,7 +88,7 @@
       "title": "이어서 보기",
       "name": "2027 신년 운세",
       "desc": "토정비결과 띠·삼재로 올해를 봐요",
-      "sharedNote": "공유 주소로 연 결과예요. 생년월일이나 태어난 해만 넣으면 내 운세도 바로 나와요."
+      "sharedNote": "{name}띠인 사람의 {year} 신년 운세예요. 생년월일이나 태어난 해만 넣으면 내 운세도 바로 나와요."
     },
     "og": {
       "title": "2027 신년 운세",

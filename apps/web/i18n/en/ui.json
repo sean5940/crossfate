@@ -200,12 +200,13 @@
     }
   },
   "invite": {
-    "metaTitle": "Check compatibility - Crossfate",
+    "metaTitle": "Want to see how we match?",
+    "metaDescription": "Just enter your birth date. No sign-up needed.",
     "eyebrow": "Four-way compatibility",
     "whoNamed": "{name}",
     "whoDefault": "the person who invited you",
     "title": "See how you match with {who}",
-    "lead": "Just enter your date of birth to see your compatibility. The score and full reading are free, and you can both see them at the same link. No sign-up needed.",
+    "lead": "Just enter your date of birth to see your compatibility. The score and full reading are free. Send back the result link and you can both see it. No sign-up needed.",
     "howTitle": "How we read compatibility",
     "howItems": [
       "<b>Temperaments work best when they differ.</b> If you both push to the front, you clash; if you both hang back, nothing gets going.",
@@ -213,13 +214,14 @@
     ],
     "howNote": "“Opposites attract” only really holds for temperament. Your results note which standard we used for each area.",
     "partnerTitle": "Partner's date of birth",
-    "partnerLead": "If you've been invited, enter your own date of birth here. Once you do, the person who invited you will see your compatibility results too.",
+    "partnerLead": "If you've been invited, enter your own date of birth here. Send back the result link and the person who invited you can see it too.",
     "submit": "See our compatibility",
     "partnerNickname": "Partner's nickname"
   },
   "inviteLink": {
     "title": "Link to send your partner",
     "body": "When the person who gets this link enters their birthday, both of your results appear side by side on one page.",
+    "shareText": "Want to see how we match? Just add your birth date.",
     "copied": "Copied",
     "copy": "Copy invite link"
   },
