@@ -9,7 +9,8 @@
     "entry": "연하장으로 만들기",
     "link": {
       "title": "2027년 새해 연하장",
-      "button": "받을 사람의 띠로 연하장 만들기"
+      "button": "받을 사람의 띠로 연하장 만들기",
+      "make": "새해 연하장 만들어 보내기"
     },
     "form": {
       "ddi": "받을 사람의 띠",
@@ -28,9 +29,11 @@
       "text": "글만 보내기",
       "address": "{name}의 2027년 운세 주소가 함께 가요.",
       "addressAny": "받은 분이 자기 띠를 고르는 2027년 운세 주소가 함께 가요.",
-      "saved": "그림을 저장했어요. 저장되지 않았으면 아래 그림을 길게 눌러 저장해 주세요.",
+      "shared": "글과 주소도 복사해 두었어요. 대화방에 그림만 갔으면 붙여 넣어 주세요.",
+      "sent": "글과 주소를 복사했어요. 대화방에 그림을 올리고 붙여 넣어 주세요. 그림이 저장되지 않았으면 아래 그림을 길게 눌러 저장해 주세요.",
+      "saved": "그림을 만들었어요. 저장되지 않았으면 아래 그림을 길게 눌러 저장해 주세요.",
       "savedAlt": "만든 연하장",
-      "copied": "글과 주소를 복사했어요.",
+      "copied": "글과 주소를 복사했어요. 대화방에 붙여 넣으면 돼요.",
       "copyFailed": "복사하지 못했어요. 아래 글을 길게 눌러 복사해 주세요.",
       "failed": "그림을 만들지 못했어요. 다시 눌러 주세요."
     },
@@ -54,7 +57,8 @@
     "entry": "Make it a card",
     "link": {
       "title": "2027 New Year cards",
-      "button": "Make a card with their animal"
+      "button": "Make a card with their animal",
+      "make": "Make and send a New Year card"
     },
     "form": {
       "ddi": "Their zodiac animal",
@@ -73,9 +77,11 @@
       "text": "Send text",
       "address": "A link to the 2027 reading for {name} goes along with it.",
       "addressAny": "A link to the 2027 readings for all twelve animals goes along with it.",
-      "saved": "Picture saved. If it didn't save, press and hold the picture below.",
+      "shared": "Your message and the link are copied too. If only the picture went through, paste them into the chat.",
+      "sent": "Text and link copied. Add the picture to your chat, then paste. If the picture didn't save, press and hold it below.",
+      "saved": "Your picture is ready. If it didn't save, press and hold it below.",
       "savedAlt": "Your card",
-      "copied": "Text and link copied",
+      "copied": "Text and link copied. Paste it into your chat.",
       "copyFailed": "Couldn't copy it. Press and hold the text below to copy.",
       "failed": "Couldn't make the picture. Please try again."
     },
@@ -98,7 +104,8 @@
     "entry": "年賀状にする",
     "link": {
       "title": "2027年 ひつじ年の年賀状",
-      "button": "相手の干支で年賀状を作る"
+      "button": "相手の干支で年賀状を作る",
+      "make": "年賀状を作って送る"
     },
     "form": {
       "ddi": "相手の干支",
@@ -117,9 +124,11 @@
       "text": "文だけ送る",
       "address": "{name}の2027年の運勢のリンクも一緒に送られます。",
       "addressAny": "十二支から選べる2027年の運勢のリンクも一緒に送られます。",
-      "saved": "画像を保存しました。保存されていないときは、下の画像を長押ししてください。",
+      "shared": "文とリンクもコピーしておきました。画像だけが届いたときは、トークに貼り付けてください。",
+      "sent": "文とリンクをコピーしました。トークに画像を送ってから貼り付けてください。画像が保存されていないときは、下の画像を長押ししてください。",
+      "saved": "画像ができました。保存されていないときは、下の画像を長押ししてください。",
       "savedAlt": "作った年賀状",
-      "copied": "文とリンクをコピーしました",
+      "copied": "文とリンクをコピーしました。トークに貼り付けてください。",
       "copyFailed": "コピーできませんでした。下の文を長押ししてコピーしてください。",
       "failed": "画像を作れませんでした。もう一度押してください。"
     },

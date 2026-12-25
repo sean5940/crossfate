@@ -79,9 +79,9 @@ describe("연하장 그림", () => {
 });
 
 describe("띠 쪽에서 넘어오는 주소", () => {
-  it("적은 띠와 받는 사람을 그대로 읽고 모르는 글자는 첫 카드로 연다", () => {
+  it("적은 띠와 받는 사람을 그대로 읽고 모르는 글자는 띠를 고르지 않은 첫 카드로 연다", () => {
     for (const slug of DDI_SLUGS) for (const to of GREETING_KINDS) expect(readCardHash(cardHash({ slug, to }))).toEqual({ slug, to });
-    for (const hash of ["", "#", "#cat-friend-x", "#<b>"]) expect(readCardHash(hash)).toMatchObject({ slug: FIRST_CARD.slug });
+    for (const hash of ["", "#", "#cat-friend-x", "#<b>"]) expect(readCardHash(hash)).toMatchObject({ slug: FIRST_CARD.slug, anyone: true });
   });
 });
 
