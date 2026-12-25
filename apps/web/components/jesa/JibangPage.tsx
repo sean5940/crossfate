@@ -215,11 +215,11 @@ function PhraseRow({ who, hanja, sound, hangul, slot, script, read }: PhraseRowP
             <span lang="ko-Hani" className={`${JIBANG_FONT} block text-[18px] leading-[28px]`}>
               <Slotted parts={hanja} slot={slot} />
             </span>
-            <span className={`${KR_LABEL} block`}>{read === null ? <Slotted parts={sound} slot={slot} /> : read.hanja}</span>
+            <span className={`${KR_LABEL} block`}>{read === null ? <Slotted parts={sound} slot={slot} /> : <span className="kr-by-word">{read.hanja}</span>}</span>
           </div>
           <p className={KR_LABEL}>
             <span className="text-(--kr-text-muted)">{script}</span> <span lang="ko">{hangul}</span>
-            {read === null ? null : <span className="block">{read.hangul}</span>}
+            {read === null ? null : <span className="kr-by-word block">{read.hangul}</span>}
           </p>
         </div>
       </td>
@@ -267,7 +267,7 @@ function MeaningsPiece({ copy, frame }: { copy: Page["meanings"]; frame: JesaFra
       <dl className="mt-3 grid gap-x-10 min-[700px]:grid-cols-2">
         {copy.rows.map(([hanja, sound, meaning]) => (
           <div key={hanja} className="flex items-baseline gap-3 border-t border-(--kr-seam-line) py-2.5">
-            <dt className={`${KR_READING} w-24 shrink-0`}>
+            <dt className={`${KR_READING} kr-by-word w-24 shrink-0`}>
               <span lang="ko-Hani" className={JIBANG_FONT}>
                 {hanja}
               </span>{" "}

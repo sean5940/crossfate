@@ -195,7 +195,7 @@ function Paper({ script, lines, sounds, glyphs, inApp, copy, onCopy, onPrint }: 
     <section aria-label={title} data-script={script} className="min-w-0">
       <h3 className={`${KR_LABEL} text-center font-bold`}>{title}</h3>
       <JibangSheet lines={lines} glyphs={glyphs} className="mx-auto mt-2 h-[264px] w-auto min-[1100px]:h-[330px]" />
-      <div className={`${KR_LABEL} mt-2 text-center break-keep`}>
+      <div className={`${KR_LABEL} kr-by-word mt-2 text-center break-keep`}>
         {sounds.map((sound, at) => (
           <p key={at}>
             {sounds.length > 1 ? <span className="sr-only">{at === 0 ? copy.left : copy.right} </span> : null}

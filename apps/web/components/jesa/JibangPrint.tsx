@@ -25,7 +25,7 @@ export function JibangPrint({ name, sheets, glyphs, pageUrl, copy }: { name: str
       <div className="ml-[8mm] w-[54mm] break-keep text-[11px] leading-[17px]">
         <p className="text-[14px] leading-[20px] font-bold">{fmt(copy.whose, { name })}</p>
         {sheets.map(({ sounds }, at) => (
-          <p key={at} className="mt-1">
+          <p key={at} className="kr-by-word mt-1">
             {sounds.join(", ")}
           </p>
         ))}
