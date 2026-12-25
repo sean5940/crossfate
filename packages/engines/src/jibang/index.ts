@@ -4,10 +4,10 @@
  * 본관을 모르면 글귀를 지어내지 않고 빈자리(`gap`)를 남긴다. 빈자리가 있는 글귀는 인쇄하지 않는다.
  */
 import { CLANS, type Clan } from "./clans";
-import { JIBANG_PHRASES, type JibangKin } from "./phrases";
+import { HANGUL_ONLY, hasHanja, JIBANG_PHRASES, type HangulKin, type JibangKin } from "./phrases";
 
 export { CLANS, type Clan } from "./clans";
-export { JIBANG_KINS, JIBANG_PHRASES, needsClan, type JibangKin, type JibangPhrase } from "./phrases";
+export { HANGUL_ONLY, hasHanja, JIBANG_KINS, JIBANG_PHRASES, needsClan, type HangulKin, type JibangKin, type JibangPhrase } from "./phrases";
 
 /** 종이의 한 칸이다. 빈자리는 본관 두 글자와 성 한 글자의 몫으로 세 칸을 차지한다. */
 export type JibangCell = { char: string; sound: string } | { gap: typeof CLAN_GAP };
@@ -28,7 +28,9 @@ export function hanjaLine(kin: JibangKin, clan: Clan | null): readonly JibangCel
   return [...cells(head, headSound), ...middle, ...cells(tail, tailSound)];
 }
 
-export const hangulLine = (kin: JibangKin): readonly JibangCell[] => cells(JIBANG_PHRASES[kin].hangul, JIBANG_PHRASES[kin].hangul);
+export const hangulPhrase = (kin: JibangKin | HangulKin): string => (hasHanja(kin) ? JIBANG_PHRASES[kin].hangul : HANGUL_ONLY[kin]);
+
+export const hangulLine = (kin: JibangKin | HangulKin): readonly JibangCell[] => cells(hangulPhrase(kin), hangulPhrase(kin));
 
 export const isWhole = (line: readonly JibangCell[]): line is readonly { char: string; sound: string }[] => line.every((cell) => "char" in cell);
 

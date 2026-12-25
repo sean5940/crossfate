@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CLANS, hangulLine, hanjaLine, isWhole, JIBANG_KINS, JIBANG_PHRASES, needsClan, readClan, soundOf, type Clan } from "../index";
+import { CLANS, HANGUL_ONLY, hangulLine, hangulPhrase, hanjaLine, hasHanja, isWhole, JIBANG_KINS, JIBANG_PHRASES, needsClan, readClan, soundOf, type Clan, type HangulKin } from "../index";
 import json from "./clan-sources.json";
 
 interface SourceRow extends Clan {
@@ -55,6 +55,13 @@ describe("지방 글귀", () => {
     }
     expect(soundOf(hanjaLine("mother", null), "[본관]")).toBe("현비유인[본관]씨신위");
     expect(soundOf(hanjaLine("grandmother", KIMHAE ?? null), "")).toBe("현조비유인김해김씨신위");
+  });
+
+  it("외조부모님은 한글 글귀만 있고 본관을 묻지 않는다", () => {
+    const kins = Object.keys(HANGUL_ONLY) as HangulKin[];
+    expect(kins.map(hangulPhrase)).toEqual(["외할아버지신위", "외할머니신위"]);
+    for (const kin of kins) expect([hasHanja(kin), needsClan(kin), isWhole(hangulLine(kin))], kin).toEqual([false, false, true]);
+    expect(JIBANG_KINS.every(hasHanja)).toBe(true);
   });
 });
 

@@ -80,7 +80,11 @@ export function JibangDesk({ id, className, pageUrl }: { id: string; className: 
     window.print();
   }
 
-  const sheets = who === null ? [] : SCRIPTS.map((script) => ({ script, lines: linesOf(who, script, clan) }));
+  const sheets = SCRIPTS.flatMap((script) => {
+    const lines = who === null ? null : linesOf(who, script, clan);
+    return lines === null ? [] : [{ script, lines }];
+  });
+  const hangulOnly = who !== null && sheets.length < SCRIPTS.length;
   const ready = sheets.filter(({ script, lines }) => lines.every(isWhole) && (printing === null || printing === script));
   const copied = sheets.find(({ script }) => script === copying);
 
@@ -124,9 +128,10 @@ export function JibangDesk({ id, className, pageUrl }: { id: string; className: 
               {sheets.map(({ script, lines }) => (
                 <Paper key={script} script={script} lines={lines} glyphs={glyphs} inApp={inApp} onCopy={() => setCopying(script)} onPrint={() => print(script)} />
               ))}
+              {hangulOnly ? <p className={`${KR_LABEL} self-center break-keep`}>{JIBANG_TOOL.hangulOnly}</p> : null}
             </div>
             {inApp ? null : <p className={`${KR_CAPTION} mt-4`}>{JIBANG_TOOL.scale}</p>}
-            {woman === null || who !== woman ? <p className={`${KR_LABEL} mt-3`}>{JIBANG_TOOL.office}</p> : null}
+            {!hangulOnly && (woman === null || who !== woman) ? <p className={`${KR_LABEL} mt-3`}>{JIBANG_TOOL.office}</p> : null}
           </>
         )}
       </div>

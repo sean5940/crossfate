@@ -96,6 +96,19 @@ describe("지방 만들기", () => {
     expect(buttons(hanja)).toEqual([]);
   });
 
+  it("외조부모님은 한글 종이만 나오고 까닭을 적으며 본관을 묻지 않는다", async () => {
+    loadClans.mockClear();
+    choose("외조부모님 함께");
+    const hangul = await paper("hangul");
+    expect([hangul.getByText("외할아버지신위"), hangul.getByText("외할머니신위")]).toHaveLength(2);
+    expect(document.querySelector('[data-script="hanja"]')).toBeNull();
+    expect(screen.getByText(/외가 어른의 한자 글귀는 두 백과사전에 없고/)).toBeTruthy();
+    expect(screen.queryByLabelText("성(한글)")).toBeNull();
+    expect(loadClans).not.toHaveBeenCalled();
+    fireEvent.click(hangul.getByRole("button", { name: "한글 지방 인쇄" }));
+    expect(printed()?.querySelectorAll("svg[viewBox='0 0 60 220']")).toHaveLength(1);
+  });
+
   it("「이 한자가 아니에요」 를 고르면 빈 띠로 남는다", async () => {
     choose("어머니");
     const hanja = await paper("hanja");

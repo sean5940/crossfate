@@ -8,7 +8,7 @@
  */
 import { writeFile } from "node:fs/promises";
 
-import { CLANS, JIBANG_PHRASES } from "@crossfate/engines/jibang";
+import { CLANS, HANGUL_ONLY, JIBANG_PHRASES } from "@crossfate/engines/jibang";
 
 import { MEANINGS, PHRASES } from "../../content/jesa/jibang.ts";
 import { at, fetchFont, openFont, outlines, writeGlyphs } from "../glyph-outlines.mts";
@@ -19,7 +19,7 @@ const unique = (texts: readonly string[]): string[] => [...new Set(texts.flatMap
 const phrases = Object.values(JIBANG_PHRASES);
 const hanja = unique(phrases.flatMap((phrase) => [...phrase.hanja]));
 const clans = unique(CLANS.flatMap((clan) => [clan.seatHanja, clan.surnameHanja])).filter((char) => !hanja.includes(char));
-const hangul = unique(phrases.map((phrase) => phrase.hangul));
+const hangul = unique([...phrases.map((phrase) => phrase.hangul), ...Object.values(HANGUL_ONLY)]);
 /** 표와 글자의 뜻에 글로 적는 한자다. */
 const written = unique([...phrases, ...PHRASES.named].flatMap((phrase) => [...phrase.hanja]).concat(MEANINGS.rows.map(([chars]) => chars)));
 
