@@ -7,11 +7,11 @@ import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_LABEL, KR_READING } from 
 import { copyShareUrl } from "@/components/omikuji/share-actions";
 import { Button } from "@/components/ui/Button";
 import type { NameMatchDeskCopy } from "@/content/name-match";
-import { bandOf, cellsOf, fill, jamoText, type Person } from "@/lib/name-match/words";
+import { bandOf, cellsOf, fill, jamoText, nameTag, sumLine, type Person } from "@/lib/name-match/words";
 
 import { nameKey } from "./keys";
 import { NameBoard } from "./NameBoard";
-import { DESK_COLUMNS, SideText } from "./parts";
+import { DESK_COLUMNS, SideText, SumBelow } from "./parts";
 import { SavePicture } from "./SavePicture";
 import { SendBlank } from "./SendBlank";
 import { WaysTable } from "./WaysTable";
@@ -60,7 +60,13 @@ export function NameResult({
       <h1 className={KR_DISPLAY}>{copy.title}</h1>
       <div className="mt-1 flex items-center justify-between gap-3 min-[1100px]:max-w-[456px]">
         <p translate="no" className={`${KR_BRAND} min-w-0`}>
-          {received ? mine.shown : `${mine.shown} × ${yours.shown}`}
+          <span className="inline-block">{nameTag(mine)}</span>
+          {received ? null : (
+            <>
+              {" × "}
+              <span className="inline-block">{nameTag(yours)}</span>
+            </>
+          )}
         </p>
         <Button variant="link" uxKey={nameKey("edit")} onClick={onEdit} className="shrink-0">
           {result.edit}
@@ -91,6 +97,7 @@ export function NameResult({
               </button>
             }
           />
+          {copy.desk.abroad?.sumBelow ? <SumBelow text={sumLine(copy.picture, first, second)} /> : null}
         </div>
         <div className="min-w-0">
           <div role="status">

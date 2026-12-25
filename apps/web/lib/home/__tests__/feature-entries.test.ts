@@ -32,7 +32,7 @@ describe("FEATURE_ENTRIES", () => {
 });
 
 describe("openFeatureEntries", () => {
-  it("열린 언어마다 입구 넷이 그 언어 주소로 열리고 나이 계산기와 이름 궁합은 한국어에만, 띠 궁합은 한국어와 영어와 일본어에, 한국 이름은 영어와 일본어에만 열린다", () => {
+  it("열린 언어마다 입구 넷이 그 언어 주소로 열리고 나이 계산기는 한국어에만, 띠 궁합과 이름 궁합은 한국어와 영어와 일본어에, 한국 이름은 영어와 일본어에만 열린다", () => {
     const all: readonly OperatorLocale[] = ["ko", "en", "ja", "zh-hant", "th", "vi"];
     for (const locale of all) {
       const prefix = locale === "ko" ? "" : `/${locale}`;
@@ -43,7 +43,7 @@ describe("openFeatureEntries", () => {
         ["taekil", `${prefix}/taekil`],
         ...(locale === "ko" ? [["age", "/age"]] : []),
         ...(["ko", "en", "ja"].includes(locale) ? [["zodiac_match", `${prefix}/zodiac-match`]] : []),
-        ...(locale === "ko" ? [["name_match", "/name-match"]] : []),
+        ...(["ko", "en", "ja"].includes(locale) ? [["name_match", `${prefix}/name-match`]] : []),
         ...(["en", "ja"].includes(locale) ? [["korean_name", `${prefix}/korean-name`]] : []),
       ]);
     }

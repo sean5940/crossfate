@@ -24,3 +24,8 @@ export function SideText({ name, percent, swap = false }: { name: string; percen
     </span>
   );
 }
+
+/** 판 바로 아래에 두는 첫 두 칸의 셈이다. */
+export function SumBelow({ text }: { text: string }): JSX.Element {
+  return <p className={`${KR_CAPTION} mt-2 tabular-nums`}>{text}</p>;
+}

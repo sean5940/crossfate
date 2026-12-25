@@ -494,6 +494,10 @@ html:lang(ja) {
   --kr-font-serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
   --kr-font-sans: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
 }
+/* 일본어 이름 궁합은 한글이 주인공이다. 한글만 한국 판의 글꼴로 그리고 나머지는 기기 글꼴로 둔다. */
+html:lang(ja) .name-match-hangul {
+  --kr-font-serif: var(--kr-font-kana-hangul), "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+}
 html:lang(zh-Hant) {
   --kr-font-serif: "Songti TC", "Noto Serif TC", "PMingLiU", serif;
   --kr-font-sans: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
@@ -530,7 +534,8 @@ html:lang(en) :is(.font-display, [class*="--kr-font-serif"]) {
   word-break: normal;
   overflow-wrap: anywhere;
 }
-:lang(ja) :is(h1, h2, h3, button, a, summary) {
+:lang(ja) :is(h1, h2, h3, button, a, summary),
+:lang(ja) .name-match-example {
   word-break: auto-phrase;
 }
 /* 짧은 신년 큰 제목은 빈칸과 부호에서 끊고 칸보다 긴 말만 글자에서 끊는다. 번체에는 문절 줄바꿈이 없고, 일본어 문절 줄바꿈은 「いぬ年」 을 「い / ぬ年」 으로 끊는다. */

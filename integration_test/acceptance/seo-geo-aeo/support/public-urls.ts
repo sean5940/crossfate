@@ -141,11 +141,11 @@ export function zodiacMatchPaths(l: string): readonly string[] {
   return l === "ko" || l === "en" ? ZODIAC_MATCH_PATHS : [];
 }
 
-/** 이름 궁합이다. 한국어에만 있다. 손으로 적은 값이다. */
+/** 이름 궁합이다. 손으로 적은 값이다. */
 export const NAME_MATCH_PATHS: readonly string[] = ["/name-match"];
 
 export function nameMatchPaths(l: string): readonly string[] {
-  return l === "ko" ? NAME_MATCH_PATHS : [];
+  return l === "ko" || l === "en" ? NAME_MATCH_PATHS : [];
 }
 
 /** 음력 변환과 온 집안 음력 날짜를 달력에 넣는 쪽이다. 한국어, 영어, 일본어에 있다. 손으로 적은 값이다. */
