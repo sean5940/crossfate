@@ -29,7 +29,7 @@ export type LandingSkipReason =
 const CONTENT_CRAWLER_UA_PATTERN =
   /bot\/|Googlebot|Google-InspectionTool|Yeti|Daumoa|Baiduspider|facebookexternalhit|kakaotalk-scrap|crawler|spider/i;
 
-function verifiedByCloudflare(request: Request): boolean {
+export function verifiedByCloudflare(request: Request): boolean {
   const cf = (request as { cf?: { botManagement?: { verifiedBot?: boolean }; verifiedBotCategory?: string } }).cf;
   if (cf?.botManagement?.verifiedBot === true) return true;
   if (typeof cf?.verifiedBotCategory === "string" && cf.verifiedBotCategory !== "") return true;

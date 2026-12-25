@@ -33,6 +33,8 @@ describe("worker.ts 의 착지 기록 연결", () => {
     expect(workerSource).toContain('decision.kind === "respond" ? decision.response : await fetchWithLanding(decision.request');
     // 색인 막기 헤더는 감싼 응답 위에 붙는다.
     expect(workerSource).toContain("noindexOffProduction(request.url, response)");
+    // 막는 나라에서 온 로봇도 세려고 언어·나라 판정이 끝난 응답을 넘긴다.
+    expect(workerSource).toContain("recordCrawl(request, response, env.CRAWL ?? null)");
   });
 });
 
@@ -41,7 +43,10 @@ describe("wrangler.jsonc 의 LANDING 바인딩", () => {
     const keys = Object.keys(wranglerConfig);
     expect(keys.filter((key) => key === "analytics_engine_datasets")).toHaveLength(1);
     expect(keys.indexOf("analytics_engine_datasets")).toBeLessThan(keys.indexOf("env"));
-    expect(wranglerConfig.analytics_engine_datasets).toEqual([{ binding: "LANDING", dataset: "crossfate_landing" }]);
+    expect(wranglerConfig.analytics_engine_datasets).toEqual([
+      { binding: "LANDING", dataset: "crossfate_landing" },
+      { binding: "CRAWL", dataset: "crossfate_crawl" },
+    ]);
   });
 
   it("env.dev 에는 바인딩이 없다", () => {
