@@ -201,7 +201,7 @@
     "next": {
       "another": "Check with someone else",
       "invite": "Make an invite link",
-      "inviteNote": "You enter your birthday once more to make the link. When they add theirs, you can both open the result. That result is stored for three years.",
+      "inviteNote": "When they add their birthday, you can both open the result. Send the same link to several friends to see who you match best. You enter your birthday once more to make the link. Those results are stored for three years.",
       "kept": "This answer isn’t saved. Close or reload the page and it’s gone, along with both birthdays."
     }
   },
