@@ -6,7 +6,7 @@ import type { OperatorLocale } from "@/i18n/locale-route";
 import { publicPath } from "@/i18n/public-path";
 import { hasLocaleRoute } from "@/lib/i18n/language-links";
 
-export type FeatureEntryKey = "newyear" | "manseryeok" | "iljin" | "taekil" | "age" | "korean_name";
+export type FeatureEntryKey = "newyear" | "manseryeok" | "iljin" | "taekil" | "age" | "zodiac_match" | "name_match" | "korean_name";
 
 export interface FeatureEntry {
   key: FeatureEntryKey;
@@ -33,6 +33,8 @@ export const FEATURE_ENTRIES: readonly FeatureEntry[] = [
   { key: "iljin", covers: ["iljin"], path: "/iljin", uxKey: "ux.crossfate_s3_design_md.01.feature_iljin" },
   { key: "taekil", covers: ["taekil"], path: "/taekil", uxKey: "ux.crossfate_s3_design_md.01.feature_taekil" },
   { key: "age", covers: [], path: "/age", uxKey: "ux.birth_year.01.home_entry" },
+  { key: "zodiac_match", covers: [], path: "/zodiac-match", uxKey: "ux.zodiac_match.01.home_entry" },
+  { key: "name_match", covers: [], path: "/name-match", uxKey: "ux.name_match.01.home_entry" },
   { key: "korean_name", covers: [], path: "/korean-name", uxKey: "ux.korean_name.01.home_entry" },
 ];
 

@@ -40,15 +40,9 @@
         "failed": "暫時出了點問題，請再按一次。"
       }
     },
-    "sample": {
-      "title": "結果會像這樣",
-      "summary": "不急著趕路，一步一步累積就會發亮的一年。",
-      "ddi": "屬鼠",
-      "samjae": "不在三災",
-      "note": "這是範例。輸入你的日期，就會出現你的結果。"
-    },
     "result": {
       "summaryTitle": "整年總評",
+      "guaNumber": "《土亭秘訣》第{key}卦",
       "ddiTitle": "我的生肖和三災",
       "ddiName": "屬{name}",
       "basisBoth": "立春與韓國農曆新年都一樣",

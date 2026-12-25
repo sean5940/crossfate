@@ -12,6 +12,7 @@ import { KR_BODY, KR_HEADLINE } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch } from "@/components/ui/Patch";
+import { MatchEntry } from "@/components/zodiac-match/MatchEntry";
 import { birthConsentCopy } from "@/i18n/birth-consent";
 import { isGlobalLaunchEnabled, localePath } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
@@ -105,6 +106,9 @@ export default async function BirthPage({ params, searchParams }: PageProps) {
             </Button>
           </div>
         )}
+        <div className="mt-2 text-center">
+          <MatchEntry locale={locale} uxKey="ux.zodiac_match.01.birth_entry" />
+        </div>
       </div>
     </PageFrame>
   );

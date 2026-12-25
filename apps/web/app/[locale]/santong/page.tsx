@@ -16,6 +16,7 @@ import { omikujiCopy } from "@/components/omikuji/copy-by-locale";
 import { OmikujiDrawPanelByLocale } from "@/components/omikuji/OmikujiDrawPanel";
 import { OmikujiFrameTitle } from "@/components/omikuji/OmikujiFrameTitle";
 import { OmikujiPageViewTracker } from "@/components/omikuji/OmikujiPageViewTracker";
+import { SantongGuide } from "@/components/omikuji/SantongGuide";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { ScreenFrame } from "@/components/ui/ScreenFrame";
 import { openLocales } from "@/i18n/locale-route";
@@ -86,6 +87,7 @@ export default async function OmikujiPage({ params }: Params): Promise<JSX.Eleme
             {draw.title}
           </h1>
         </OmikujiDrawPanelByLocale>
+        <SantongGuide locale={locale} />
       </ScreenFrame>
     </>
   );

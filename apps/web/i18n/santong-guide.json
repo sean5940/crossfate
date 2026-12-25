@@ -1,0 +1,111 @@
+{
+  "ko": {
+    "what": {
+      "title": "산통이 뭐예요?",
+      "paragraphs": [
+        "산통은 점을 칠 때 흔들던 작은 통이에요. 금속이나 나무의 속을 깎아 내거나 조롱박의 속을 파서 만들었어요. 안에는 10cm쯤 되는 산가지 여덟 개를 넣었어요.",
+        "산가지에는 하나부터 여덟까지 눈금을 새겼어요. 앞을 못 보는 점술가가 손끝으로 눈금을 읽었어요. 통을 흔들어 산가지를 하나씩 꺼내기를 여섯 번 되풀이해 점을 쳤어요.",
+        "여기서는 한 번 흔들어 산가지 하나만 뽑아요. 열 등급과 풀이 글도 옛 산통점에는 없던 것이에요."
+      ]
+    },
+    "saying": {
+      "title": "「산통을 깨다」는 무슨 뜻이에요?",
+      "text": "잘되어 가던 일을 그르친다는 말이에요. 산통이 깨지면 점을 칠 수도 없어요. 그래서 다 틀렸다는 뜻으로 쓰게 되었다고 전해요."
+    },
+    "grades": {
+      "title": "열 등급의 뜻",
+      "columns": { "name": "등급", "meaning": "뜻" },
+      "meanings": {
+        "daikichi": "크게 좋아요.",
+        "kichi": "좋아요.",
+        "chukichi": "꽤 좋아요.",
+        "shokichi": "작은 일이 좋아요.",
+        "hankichi": "좋은 일과 궂은일이 반씩이에요.",
+        "suekichi": "처음은 궂어도 나중이 좋아요.",
+        "sueshokichi": "좋지도 궂지도 않아요.",
+        "shokyo": "조금 궂어요.",
+        "kyo": "궂어요.",
+        "daikyo": "가장 궂은 등급이에요."
+      }
+    }
+  },
+  "en": {
+    "what": {
+      "title": "What is a santong?",
+      "paragraphs": [
+        "A santong is a small container that Korean fortune tellers shook. It was made of hollowed metal or wood, or of a gourd, and it held eight sticks about 10 cm long.",
+        "Each stick was notched, from one notch to eight. A blind fortune teller read the notches by touch. The teller shook out one stick at a time, six times over, to make a reading.",
+        "Here you shake once and draw a single stick. The ten fortunes and their texts are ours and were not part of the old practice."
+      ]
+    },
+    "saying": {
+      "title": "What does “break the santong” mean?",
+      "text": "Koreans still say someone “broke the santong” when a plan that was going well gets spoiled. With a broken santong there is no reading at all, so the phrase is said to have come to mean that everything has gone wrong."
+    },
+    "grades": { "title": "The ten fortunes", "columns": { "name": "Fortune", "meaning": "What it says" } }
+  },
+  "ja": {
+    "what": {
+      "title": "サントンとは何ですか？",
+      "paragraphs": [
+        "サントン（算筒）は、韓国の占い師が振っていた小さな筒です。金属や木の中をくり抜いたり、ひょうたんの中を取り出したりして作りました。中には長さ10cmほどの棒が八本入っていました。",
+        "棒には一から八までの目盛りが刻んであり、目の見えない占い師が指先で読みました。筒を振って棒を一本ずつ取り出すことを六回くり返して占いました。",
+        "ここでは一回振って、一本だけ引きます。十段階の結果と文章は、昔のサントンにはなかったものです。"
+      ]
+    },
+    "compare": {
+      "title": "おみくじとはどう違いますか？",
+      "text": "神社やお寺のおみくじは、棒の番号と同じ紙を受け取ったり、折りたたんだ紙を選んだりして、書かれた文章を読みます。昔のサントンに紙はなく、棒の目盛りを六回読んで占いました。この画面は韓国のサントンをもとにした遊びで、神社やお寺のものではありません。"
+    },
+    "saying": {
+      "title": "「サントンを割る」という言葉",
+      "text": "韓国では、うまく進んでいたことを台なしにするのを「サントンを割る」と言います。サントンが割れると占うこともできません。そこから、すべてだめになったという意味で使うようになったと伝えられています。"
+    },
+    "grades": { "title": "十段階の意味", "columns": { "name": "段階", "meaning": "意味" } }
+  },
+  "zh-hant": {
+    "what": {
+      "title": "算筒是什麼？",
+      "paragraphs": [
+        "算筒是韓國算命師搖的小筒。用金屬或木頭挖空，或是把葫蘆的裡面挖掉做成。筒裡放八支大約10公分長的算籤。",
+        "算籤上刻著一到八道刻痕，看不見的算命師用指尖去讀。搖一搖，一次取出一支，重複六次來占卜。",
+        "在這裡只搖一次，抽一支。十個等級和解讀的文字，是從前的算筒沒有的。"
+      ]
+    },
+    "saying": {
+      "title": "「打破算筒」是什麼意思？",
+      "text": "在韓國，把進行得很順利的事搞砸，就叫「打破算筒」。算筒破了，連占卜都做不成。據說這句話就這樣用來表示全都不行了。"
+    },
+    "grades": { "title": "十個等級的意思", "columns": { "name": "等級", "meaning": "意思" } }
+  },
+  "th": {
+    "what": {
+      "title": "ซันทงคืออะไร",
+      "paragraphs": [
+        "ซันทงคือกระบอกเล็ก ๆ ที่หมอดูเกาหลีใช้เขย่า ทำจากโลหะหรือไม้ที่คว้านข้างในออก หรือทำจากน้ำเต้า ข้างในมีไม้แปดอัน ยาวราว 10 ซม.",
+        "บนไม้มีรอยบากตั้งแต่หนึ่งถึงแปดรอย หมอดูที่ตามองไม่เห็นใช้ปลายนิ้วอ่านรอยนั้น เขย่าแล้วหยิบออกมาทีละอัน ทำซ้ำหกครั้งเพื่อทำนาย",
+        "ที่นี่เขย่าครั้งเดียวและหยิบไม้อันเดียว ส่วนดวงสิบระดับและคำทำนายเป็นสิ่งที่ซันทงแบบเก่าไม่มี"
+      ]
+    },
+    "saying": {
+      "title": "สำนวน “ทำซันทงแตก”",
+      "text": "คนเกาหลีพูดว่า “ทำซันทงแตก” เมื่อเรื่องที่กำลังไปได้ดีถูกทำให้เสีย ถ้าซันทงแตกก็ทำนายไม่ได้เลย เล่ากันว่าสำนวนนี้จึงหมายถึงทุกอย่างพังหมดแล้ว"
+    },
+    "grades": { "title": "ความหมายของสิบระดับ", "columns": { "name": "ระดับ", "meaning": "ความหมาย" } }
+  },
+  "vi": {
+    "what": {
+      "title": "Santong là gì?",
+      "paragraphs": [
+        "Santong là chiếc ống nhỏ mà thầy bói Hàn Quốc lắc để xem quẻ. Ống làm bằng kim loại hoặc gỗ khoét rỗng, hoặc làm từ quả bầu. Bên trong có tám que dài khoảng 10 cm.",
+        "Trên que có khắc từ một đến tám vạch. Thầy bói khiếm thị đọc vạch bằng đầu ngón tay. Thầy lắc ống rồi rút từng que một, lặp lại sáu lần để xem quẻ.",
+        "Ở đây bạn chỉ lắc một lần và rút một que. Mười bậc và lời giải là phần santong ngày xưa không có."
+      ]
+    },
+    "saying": {
+      "title": "Câu nói “làm vỡ santong”",
+      "text": "Người Hàn nói “làm vỡ santong” khi ai đó làm hỏng một việc đang suôn sẻ. Santong vỡ thì không xem quẻ được nữa. Người ta kể rằng vì vậy câu này mang nghĩa mọi chuyện đã hỏng."
+    },
+    "grades": { "title": "Ý nghĩa của mười bậc", "columns": { "name": "Bậc", "meaning": "Ý nghĩa" } }
+  }
+}

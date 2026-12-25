@@ -21,6 +21,7 @@ export {
 } from "./calendar/lunar";
 export * from "./calendar/ganji";
 export * from "./newyear/tojeong";
+export * from "./newyear/tojeong-table";
 export * from "./newyear/ddi";
 export * from "./birth-cell";
 export * from "./time/korea-clock";

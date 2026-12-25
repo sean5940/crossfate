@@ -5,7 +5,11 @@
  * 시험 데이터는 서버 작업 폴더의 `store.json` 에 직접 넣는다(`lib/db/file.ts` 의 `Database` 모양).
  * 생년월일은 지어낸 값이고 서버 작업 폴더는 시험이 끝나면 지워진다.
  * A·B 두 결과는 같은 생년월일이라 서술이 같아야 한다. B 에만 확정 구매 기록을 붙인다.
+ *
+ * 2026-12-25 부터 결과의 열 해 흐름은 결과를 만든 브라우저에만 그린다. 구간의 나이로 태어난 해를 알 수 있어서다.
+ * 그래서 TC-019 의 두 탭은 결과를 만든 브라우저다. 구매 기록이 없어도 모두 본다는 단언은 그대로다.
  */
+import { createHmac } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 
@@ -73,8 +77,17 @@ const HOME_PATHS = ["/", "/ko", "/ko/"];
 /** 구매를 부르는 단추·링크 문구다. */
 const BUY_TEXT = /(구매|결제)\s*하기|구매$|바로\s*구매/;
 
+/** 시험 서버에만 주는 소유 쿠키 열쇠다. 서버는 이 시험의 환경 변수를 물려받는다. */
+const TEST_OWNER_SECRET = "tcfree-owner-secret";
+
 let web: MeasuredWeb;
 let browser: Browser;
+
+/** 그 결과를 만든 브라우저로 만든다. `lib/ownership.ts` 가 주는 쿠키와 같은 값이다. */
+async function ownResult(page: Page, id: string): Promise<void> {
+  const value = createHmac("sha256", TEST_OWNER_SECRET).update(id).digest("base64url");
+  await page.context().addCookies([{ name: `own_${id}`, value, url: web.baseUrl, httpOnly: true }]);
+}
 
 function storeFile(): string {
   return path.join(web.dataDir, "store.json");
@@ -132,7 +145,8 @@ function seedStore(): void {
 }
 
 beforeAll(async () => {
-  web = await startMeasuredWeb();
+  vi.stubEnv("OWNER_SECRET", TEST_OWNER_SECRET);
+  web =await startMeasuredWeb();
   browser = await launchChromium({ webgl: true });
   seedStore();
 });
@@ -140,6 +154,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await browser?.close().catch(() => undefined);
   await web?.stop();
+  vi.unstubAllEnvs();
 });
 
 interface PaidView {
@@ -234,6 +249,8 @@ describe("유료였던 자리", () => {
     const openPostsOf = (requests: { method: string; url: string }[]) => () =>
       requests.filter((r) => r.method === "POST" && new URL(r.url).pathname.includes("/api/open-step/")).length;
     try {
+      await ownResult(tabA.page, READING_A);
+      await ownResult(tabB.page, READING_B);
       const screens = [
         { a: `/ko/result/${READING_A}`, b: `/ko/result/${READING_B}` },
         { a: `/ko/match/${MATCH_A}`, b: `/ko/match/${MATCH_B}` },

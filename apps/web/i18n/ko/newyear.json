@@ -40,15 +40,9 @@
         "failed": "잠시 문제가 생겼어요. 다시 눌러 주세요."
       }
     },
-    "sample": {
-      "title": "이렇게 보여요",
-      "summary": "서두르기보다 차근차근 쌓을수록 빛나는 해예요.",
-      "ddi": "쥐띠",
-      "samjae": "삼재 아님",
-      "note": "예시 결과예요. 넣은 날짜로 내 결과가 나와요."
-    },
     "result": {
       "summaryTitle": "한 해 총평",
+      "guaNumber": "토정비결 {key}번",
       "ddiTitle": "내 띠와 삼재",
       "ddiName": "{name}띠",
       "basisBoth": "입춘·설 기준",
