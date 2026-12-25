@@ -217,7 +217,15 @@ function ClanForm({
                   <HanjaRow glyphs={glyphs} text={`${clan.seatHanja}${clan.surnameHanja}\u6c0f`} />
                   <span className="min-w-0 text-left">
                     {clan.seat} {clan.surname}씨
-                    {place === undefined ? null : <span className={`${KR_CAPTION} block`}>{place}</span>}
+                    {place !== undefined ? (
+                      <span className={`${KR_CAPTION} block`}>{place}</span>
+                    ) : reading.clans.length > 1 ? (
+                      // 소리가 같은 후보 둘이 낭독기에서 같은 이름이 되지 않게 한다.
+                      <span lang="ko-Hani" className="sr-only">
+                        {" "}
+                        {id}
+                      </span>
+                    ) : null}
                   </span>
                 </label>
               );

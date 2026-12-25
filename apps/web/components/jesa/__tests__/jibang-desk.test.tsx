@@ -117,6 +117,14 @@ describe("지방 만들기", () => {
     ]);
   });
 
+  it("한글로 읽는 소리가 같은 후보도 이름이 서로 다르다", async () => {
+    choose("어머니");
+    await paper("hanja");
+    type("본관(한글)", "나주");
+    type("성(한글)", "정");
+    expect(screen.getAllByRole("radio", { name: /정씨/ }).map((radio) => radio.closest("label")?.textContent)).toEqual(["나주 정씨 \u7f85\u5dde\u912d", "나주 정씨 \u7f85\u5dde\u4e01"]);
+  });
+
   it("다른 분으로 바꾸면 넣은 본관이 남지 않고 부모님으로 바꾸면 어머니의 것이 남는다", async () => {
     choose("어머니");
     await paper("hanja");
