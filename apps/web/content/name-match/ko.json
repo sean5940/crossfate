@@ -5,7 +5,7 @@
     "shareTitle": "이름 궁합: 빈 칸에 이름을 넣어 보세요",
     "shareLine": "빈 칸에 이름을 넣어 보세요"
   },
-  "home": "홈",
+  "home": "처음으로",
   "here": "지금 있는 쪽",
   "title": "이름 궁합",
   "desk": {
@@ -18,6 +18,7 @@
     "go": "궁합 보기",
     "blank": "상대 칸 비워서 보내기",
     "example": "이몽룡과 성춘향은 54%예요. 방자와는 92%가 나와요.",
+    "exampleNames": ["이몽룡", "성춘향"],
     "privacy": "넣은 이름은 이 화면에서만 써요. 저장하지 않고 우리 서버로 보내지 않아요.",
     "restart": "두 이름으로 새로 하기",
     "faults": {
@@ -87,8 +88,8 @@
   "picture": {
     "firstHidden": "먼저 쓴 이름",
     "secondHidden": "나중 쓴 이름",
-    "carry": "{a} 더하면 {sum}, 끝자리 {digit} 적어요.",
-    "plain": "{a} 더해 {digit} 적어요.",
+    "carry": "{aGwa} {bEul} 더하면 {sum}, 끝자리 {digitEul} 적어요.",
+    "plain": "{aGwa} {bEul} 더해 {digitEul} 적어요.",
     "play": "재미로 하는 놀이예요"
   },
   "guide": {

@@ -12,6 +12,7 @@ import { koreanNameCopy, koreanNameHowCopy } from "@/content/korean-name";
 import { greetingsCopy } from "@/content/newyear-greetings";
 import { methodCopy } from "@/content/method";
 import { lunarCopy } from "@/content/lunar";
+import { pairCopy } from "@/content/pair-match";
 import { nameMatchCopy } from "@/content/name-match";
 import { isTypePageLocale } from "@/content/type-pages/locales";
 import { zodiacMatchUi } from "@/content/zodiac-match";
@@ -21,6 +22,7 @@ import { isAbroadYearLocale, isBirthYearLocale } from "@/i18n/birth-year-locales
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { isKoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { isLunarLocale } from "@/i18n/lunar-locales";
+import { isMatchPageLocale } from "@/i18n/match-page-locales";
 import { getMessages } from "@/i18n/messages";
 import { isMethodLocale } from "@/i18n/method-locales";
 import { isNameMatchLocale } from "@/i18n/name-match-locales";
@@ -238,6 +240,9 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "lunar":
       if (!isLunarLocale(locale)) throw missing(page, locale);
       return withBrand(lunarCopy(locale).seo.title, locale);
+    case "pair_match":
+      if (!isMatchPageLocale(locale)) throw missing(page, locale);
+      return withBrand(pairCopy(locale).seo.title, locale);
     case "sinsal_index":
     case "sinsal":
       return withBrand(sinsalText(page, locale).title, locale);
@@ -395,6 +400,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "lunar":
       if (!isLunarLocale(locale)) throw missing(page, locale);
       return lunarCopy(locale).heading;
+    case "pair_match":
+      if (!isMatchPageLocale(locale)) throw missing(page, locale);
+      return pairCopy(locale).heading;
     case "sinsal_index":
     case "sinsal":
       return sinsalText(page, locale).name;

@@ -6,6 +6,7 @@ import { BIRTH_YEAR_LOCALES, YEAR_INFO_LOCALES, yearInfoLocales } from "@/i18n/b
 import { enabledLocales, isAppLocale, isSupportedLocale } from "@/i18n/config";
 import { KOREAN_NAME_INDEXED_LOCALES } from "@/i18n/korean-name-locales";
 import { LUNAR_LOCALES } from "@/i18n/lunar-locales";
+import { MATCH_PAGE_LOCALES } from "@/i18n/match-page-locales";
 import { getMessages } from "@/i18n/messages";
 import { METHOD_LOCALES } from "@/i18n/method-locales";
 import { NAME_MATCH_LOCALES } from "@/i18n/name-match-locales";
@@ -27,6 +28,7 @@ import { LEGAL_SLUGS, legalDocs } from "@/lib/legal";
 import { KOREAN_NAME_HOW_PATH, KOREAN_NAME_PATH } from "@/lib/korean-name/paths";
 import { METHOD_PATH } from "@/lib/method/paths";
 import { LUNAR_PATH } from "@/lib/lunar/paths";
+import { PAIR_MATCH_PATH } from "@/lib/pair-match/paths";
 import { NAME_MATCH_PATH } from "@/lib/name-match/paths";
 import { CARD_SLUGS } from "@/lib/sinsal/cards";
 import { SINSAL_PATH, sinsalPath } from "@/lib/sinsal/paths";
@@ -75,6 +77,7 @@ export type PublicPageKind =
   | "zodiac"
   | "zodiac_match_index"
   | "zodiac_match"
+  | "pair_match"
   | "name_match";
 
 export interface PublicPage {
@@ -124,6 +127,7 @@ export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | read
   zodiac: ZODIAC_LOCALES,
   zodiac_match_index: ZODIAC_MATCH_LOCALES,
   zodiac_match: ZODIAC_MATCH_LOCALES,
+  pair_match: MATCH_PAGE_LOCALES,
   name_match: NAME_MATCH_LOCALES,
 };
 
@@ -141,7 +145,7 @@ function entry(
 /**
  * 공개 페이지 등록표. 켜진 언어 가운데 `PAGE_KIND_LOCALES` 가 그 종류에 허락한 언어마다 경로를 둔다.
  * 사이트맵·대체 언어·llms.txt 가 모두 이 경로를 읽는다.
- * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 띠별 신년 운세, 약관, 제야의 종, 신년 운세 입구, 토정비결 조견표, 띠별 운세 모음, 새해 연하장, 연말·새해 인사말, 가족 띠·삼재, 만세력·오늘의 일진·택일, 손 없는 날, 나이표·해 소개·삼재, 해별 나이, 달력, 신살 찾기, 한국 이름, 사주 계산 방법, 음력 변환, 띠 순서, 띠 궁합, 이름 궁합, 해설 글 목록, 해설 글이다.
+ * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 띠별 신년 운세, 약관, 제야의 종, 신년 운세 입구, 토정비결 조견표, 띠별 운세 모음, 새해 연하장, 연말·새해 인사말, 가족 띠·삼재, 만세력·오늘의 일진·택일, 손 없는 날, 나이표·해 소개·삼재, 해별 나이, 달력, 신살 찾기, 한국 이름, 사주 계산 방법, 음력 변환, 띠 순서, 띠 궁합, 두 생일 궁합, 이름 궁합, 해설 글 목록, 해설 글이다.
  * 해설 글 갈래는 표지가 켜졌을 때만 만든다.
  */
 export function listPublicPages(env?: Env): readonly PublicPage[] {
@@ -271,6 +275,8 @@ export function listPublicPages(env?: Env): readonly PublicPage[] {
     if (paths.size > 0) pages.push(entry(key, kind, slug, paths));
   }
 
+  const pairMatchPaths = new Map(localesOf("pair_match").map((l) => [l, publicPath(l, PAIR_MATCH_PATH)]));
+  if (pairMatchPaths.size > 0) pages.push(entry("pair_match", "pair_match", null, pairMatchPaths));
   const nameMatchPaths = new Map(localesOf("name_match").map((l) => [l, publicPath(l, NAME_MATCH_PATH)]));
   if (nameMatchPaths.size > 0) pages.push(entry("name_match", "name_match", null, nameMatchPaths));
 
@@ -310,10 +316,14 @@ export function countPublicPages(locale: SiteLocale, env?: Env): number {
 
 export const PRIVATE_PATH_SEGMENTS: readonly ["result", "match", "invite"] = ["result", "match", "invite"];
 
-/** 비공개 경로인가. 앞의 언어 접두어는 켜졌는지와 상관없이 떼어 내고 본다. */
+/**
+ * 비공개 경로인가. 앞의 언어 접두어는 켜졌는지와 상관없이 떼어 내고 본다.
+ * `/match` 한 마디는 누구나 보는 궁합 쪽이고 아이디가 붙은 주소만 저장된 궁합이다.
+ */
 export function isPrivatePath(pathname: string): boolean {
   const parts = pathname.split("/").filter(Boolean);
   const first = parts[0];
-  const head = first !== undefined && isSupportedLocale(first) ? parts[1] : first;
-  return (PRIVATE_PATH_SEGMENTS as readonly string[]).includes(head ?? "");
+  const [head = "", ...rest] = first !== undefined && isSupportedLocale(first) ? parts.slice(1) : parts;
+  if (head === "match" && rest.length === 0) return false;
+  return (PRIVATE_PATH_SEGMENTS as readonly string[]).includes(head);
 }

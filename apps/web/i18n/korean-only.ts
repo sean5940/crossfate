@@ -8,6 +8,7 @@ import { isBellLocale } from "./bell-locales";
 import { BIRTH_YEAR_SECTIONS, isBirthYearLocale, yearInfoLocales } from "./birth-year-locales";
 import { isFortuneCalendarLocale } from "./fortune-calendar-locales";
 import { isKoreanNameIndexedLocale, isKoreanNameLocale } from "./korean-name-locales";
+import { isMatchPageLocale, MATCH_PAGE_LOCALES } from "./match-page-locales";
 import { isMethodLocale } from "./method-locales";
 import { isLunarLocale } from "./lunar-locales";
 import { isNameMatchLocale, NAME_MATCH_LOCALES } from "./name-match-locales";
@@ -33,6 +34,8 @@ export function koreanOnlyPage(pathname: string, locale = "en"): boolean {
   // 영어판이 있으면 글이 없는 언어의 방문자에게 영어 화면을 보인다.
   if (segments[0] === "zodiac-match") return !ZODIAC_MATCH_LOCALES.some((has: string) => has === locale || has === "en");
   if (segments[0] === "newyear" && segments[1] === "greetings") return !NEWYEAR_GREETINGS_LOCALES.some((has: string) => has === locale || has === "en");
+  // `/match` 한 마디만 두 생일 궁합이다. 아이디가 붙은 저장된 궁합은 여섯 언어에 다 있어 여기서 가르지 않는다.
+  if (segments.length === 1 && segments[0] === "match") return !MATCH_PAGE_LOCALES.some((has: string) => has === locale || has === "en");
   if (segments[0] === "name-match") return !NAME_MATCH_LOCALES.some((has: string) => has === locale || has === "en");
   // 해 소개는 해마다 언어가 다르다. 영어판이 있는 해는 다른 언어로 온 방문자에게 영어 화면을 보인다.
   if (segments[0] === "year") return !yearInfoLocales(Number(segments[1])).some((has) => has === locale || has === "en");
@@ -61,6 +64,7 @@ export function koreanEnglishPage(pathname: string, locale: string): boolean {
   if (segments[0] === "zodiac") return !isZodiacLocale(locale);
   if (segments[0] === "korean-name") return segments[1] === "how" ? !isKoreanNameIndexedLocale(locale) : !isKoreanNameLocale(locale);
   if (segments[0] === "zodiac-match") return !koreanOnlyPage(pathname, locale) && !isZodiacMatchLocale(locale);
+  if (segments.length === 1 && segments[0] === "match") return !koreanOnlyPage(pathname, locale) && !isMatchPageLocale(locale);
   if (segments[0] === "name-match") return !koreanOnlyPage(pathname, locale) && !isNameMatchLocale(locale);
   if (segments[0] === "method") return !isMethodLocale(locale);
   if (segments[0] === "year") return !koreanOnlyPage(pathname, locale) && !yearInfoLocales(Number(segments[1])).some((has) => has === locale);

@@ -1,0 +1,87 @@
+/**
+ * 두 사람 생일로 궁합을 셈한다. 서버가 그리는 보기와 브라우저의 답이 이 함수 하나를 쓴다.
+ * 점수는 저장된 궁합 화면(`/match/<아이디>`)과 같은 길로 구한다. 시계도 저장소도 읽지 않는다.
+ */
+import { crossRead } from "@crossfate/axes";
+import { BRANCHES, computeAll, computeDdi, isStemUnion, type Branch, type Element, type Stem, type BirthInput } from "@crossfate/engines";
+import { solarToLunar } from "@crossfate/engines/date-tools";
+import { tiesOf, verdictOf, type ZodiacTie, type ZodiacVerdict } from "@crossfate/engines/zodiac-match";
+import { matchRead, matchTier, toScore, type MatchTier } from "@crossfate/match";
+
+import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
+
+/** 음력 생일을 바꾸는 표다. 같은 묶음으로 받으려고 함께 내보낸다. */
+export { solarToLunar };
+
+/** 화면에 보이는 다섯 칸이다. 이 차례로 늘어놓는다. 좋고 나쁨을 말하지 않는 M6 은 보이지 않는다. */
+export const PAIR_AXES = ["M1", "M2", "M3", "M4", "M5"] as const;
+export type PairAxisId = (typeof PAIR_AXES)[number];
+
+export interface PairAxis {
+  id: PairAxisId;
+  tier: MatchTier;
+  average: number;
+}
+
+export interface PairPerson {
+  day: { stem: Stem; branch: Branch };
+  elements: Readonly<Record<Element, number>>;
+  /** 설에 바뀌는 띠다. 0 이 쥐다. */
+  sign: number;
+  /** 사주가 입춘에 바꾸는 띠다. 대개 `sign` 과 같다. */
+  sajuSign: number;
+  hasTime: boolean;
+}
+
+export interface PairReading {
+  score: number;
+  axes: readonly PairAxis[];
+  people: readonly [PairPerson, PairPerson];
+  day: { stemUnion: boolean; verdict: ZodiacVerdict; ties: readonly ZodiacTie[] };
+  sign: { verdict: ZodiacVerdict; ties: readonly ZodiacTie[] };
+}
+
+/** 삼재를 보는 해라 띠에는 영향이 없다. `computeDdi` 가 받는 마지막 해를 둔다. */
+const DDI_TARGET_YEAR = 2030;
+
+/** 설 기준의 띠다. `computeDdi` 가 받지 않는 1940년 앞은 더 넓은 음력 표로 그해를 찾는다. */
+function newYearSign(date: string): number {
+  const [year = 0, month = 0, day = 0] = date.split("-").map(Number);
+  const ddi = computeDdi({ birth: { year, month, day }, targetYear: DDI_TARGET_YEAR });
+  if (ddi.ok) return ddi.seol.ddi.branch;
+  // 음력 표는 1900년 설(1월 31일)에 시작한다. 그 앞의 서른 날은 1899년이다.
+  const lunarYear = solarToLunar(date)?.year ?? year - 1;
+  return (((lunarYear - 4) % 12) + 12) % 12;
+}
+
+function readPerson(input: BirthInput) {
+  const readings = computeAll(input, FIXED_READING_REFERENCE_TIME);
+  const { day, year, elements, hasHour } = readings.saju.raw;
+  const person: PairPerson = {
+    day: { stem: day.stem, branch: day.branch },
+    elements,
+    sign: newYearSign(input.date),
+    sajuSign: BRANCHES.indexOf(year.branch),
+    hasTime: hasHour,
+  };
+  return { cross: crossRead(readings), person };
+}
+
+export function readPair(a: BirthInput, b: BirthInput): PairReading {
+  const [first, second] = [readPerson(a), readPerson(b)];
+  const { verdicts, overall } = matchRead(first.cross, second.cross);
+  const axes = PAIR_AXES.map((id): PairAxis => {
+    const item = verdicts.find(({ def }) => def.id === id);
+    if (item === undefined) throw new Error(`궁합 칸 ${id} 가 없습니다`);
+    return { id, tier: matchTier(item), average: item.verdict.average };
+  });
+  const [one, two] = [first.person, second.person];
+  const [left, right] = [BRANCHES.indexOf(one.day.branch), BRANCHES.indexOf(two.day.branch)];
+  return {
+    score: toScore(overall),
+    axes,
+    people: [one, two],
+    day: { stemUnion: isStemUnion(one.day.stem, two.day.stem), verdict: verdictOf(left, right), ties: tiesOf(left, right) },
+    sign: { verdict: verdictOf(one.sign, two.sign), ties: tiesOf(one.sign, two.sign) },
+  };
+}

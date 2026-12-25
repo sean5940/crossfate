@@ -7,20 +7,23 @@
  */
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type JSX, type KeyboardEvent, type RefObject } from "react";
 
-import { isSyllable, MIN_CELLS, matchStrokes, MAX_SYLLABLES, readHangulName, type NameFault } from "@crossfate/engines/name-match";
+import { isSyllable, MIN_CELLS, matchStrokes, MAX_SYLLABLES, type NameFault } from "@crossfate/engines/name-match";
 
 import { KR_BODY, KR_CAPTION, KR_DISPLAY, KR_LABEL } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { FIELD_CLASS, FIELD_ERROR_CLASS } from "@/components/ui/Field";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import type { NameMatchDeskCopy } from "@/content/name-match";
+import type { NameMatchLocale } from "@/i18n/name-match-locales";
 import { readStrokes, SENT_ATTR } from "@/lib/name-match/link";
-import { blankCells, cellsOf, fill, personOf, type Person } from "@/lib/name-match/words";
+import { guessName, HANGUL_LOADERS, shownName, type ToHangul } from "@/lib/name-match/to-hangul";
+import { blankCells, cellsOf, fill, personOf, sumLine, type Person } from "@/lib/name-match/words";
 
+import { HangulPicks } from "./HangulPicks";
 import { nameKey } from "./keys";
 import { NameBoard } from "./NameBoard";
 import { NameResult } from "./NameResult";
-import { DESK_COLUMNS, SideText } from "./parts";
+import { DESK_COLUMNS, SideText, SumBelow } from "./parts";
 import { SendBlank } from "./SendBlank";
 import { WaysTable } from "./WaysTable";
 
@@ -29,16 +32,18 @@ const onHash = (listener: () => void) => {
   return () => window.removeEventListener("hashchange", listener);
 };
 
-type Fault = NameFault | "short";
+type Fault = NameFault | "short" | "load";
 type Seat = "mine" | "yours";
 
 export function NameMatchDesk({
+  locale,
   copy,
   pageUrl,
   path,
   birthHref,
   example,
 }: {
+  locale: NameMatchLocale;
   copy: NameMatchDeskCopy;
   /** 이 쪽의 절대 주소다. 보내는 주소에 쓴다. */
   pageUrl: string;
@@ -53,7 +58,10 @@ export function NameMatchDesk({
   const sent = readStrokes(hash);
   const [typed, setTyped] = useState<Readonly<Record<Seat, string>>>({ mine: "", yours: "" });
   /** 조합이 끝난 글이다. 판에는 이것만 놓는다. */
-  const [settled, setSettled] = useState("");
+  const [settled, setSettled] = useState<Readonly<Record<Seat, string>>>({ mine: "", yours: "" });
+  /** 한글로 옮긴 후보 가운데 고른 차례다. */
+  const [picked, setPicked] = useState<Readonly<Record<Seat, number>>>({ mine: 0, yours: 0 });
+  const [toHangul, setToHangul] = useState<ToHangul | null>(null);
   const [typing, setTyping] = useState(false);
   const [fault, setFault] = useState<{ seat: Seat; kind: Fault } | null>(null);
   const [done, setDone] = useState<{ mine: Person; yours: Person; from: string } | null>(null);
@@ -68,7 +76,26 @@ export function NameMatchDesk({
     if (early.mine === "" && early.yours === "") return;
     // 서버가 그린 칸에 사람이 이미 친 값은 붙은 뒤에만 읽을 수 있다
     setTyped(early);
-    setSettled(early.mine);
+    setSettled(early);
+  }, []);
+
+  const load = HANGUL_LOADERS[locale];
+  useEffect(() => {
+    // 받지 못하면 누를 때 한 번 더 받는다.
+    void load?.().then((made) => setToHangul(() => made), () => undefined);
+  }, [load]);
+
+  // 언어를 바꾸는 링크는 경로만 안다. 받은 획수를 잃지 않게 누르는 순간 `#` 을 이어 붙인다.
+  useEffect(() => {
+    const keep = ({ target }: Event) => {
+      const link = target instanceof Element ? target.closest<HTMLAnchorElement>("[data-language-links] a") : null;
+      if (link !== null) link.hash = readStrokes(window.location.hash) === null ? "" : window.location.hash;
+    };
+    const events = ["pointerdown", "click"] as const;
+    for (const name of events) document.addEventListener(name, keep, true);
+    return () => {
+      for (const name of events) document.removeEventListener(name, keep, true);
+    };
   }, []);
 
   // 받은 화면을 그린 뒤에 표시를 떼어야 보통 첫 화면이 한 번도 비치지 않는다.
@@ -87,24 +114,39 @@ export function NameMatchDesk({
 
   function type(seat: Seat, value: string, composing: boolean) {
     setTyped((before) => ({ ...before, [seat]: value }));
-    if (seat === "mine" && !composing) setSettled(value);
+    if (!composing) {
+      if (value !== settled[seat]) setPicked((before) => ({ ...before, [seat]: 0 }));
+      setSettled((before) => ({ ...before, [seat]: value }));
+    }
     if (fault !== null) setFault(null);
   }
 
-  function go() {
-    const me = readHangulName(typed.mine);
-    if (!me.ok) return fail("mine", me.fault);
+  async function go() {
+    let reader = toHangul;
+    if (load !== null && reader === null) {
+      reader = await load().catch(() => null);
+      if (reader === null) return fail("mine", "load");
+      setToHangul(() => reader);
+    }
+    const person = (seat: Seat): Person | NameFault => {
+      const guess = guessName(typed[seat], reader);
+      if (!guess.ok) return guess.fault;
+      const hangul = guess.options[picked[seat]] ?? guess.options[0]!;
+      return personOf(hangul, shownName(typed[seat], hangul));
+    };
+    const me = person("mine");
+    if (typeof me === "string") return fail("mine", me);
     let other: Person;
     if (sent === null) {
-      const you = readHangulName(typed.yours);
-      if (!you.ok) return fail("yours", you.fault);
-      other = personOf(you.name);
+      const you = person("yours");
+      if (typeof you === "string") return fail("yours", you);
+      other = you;
     } else {
       other = { shown: copy.board.sender, hangul: null, strokes: sent };
     }
-    if (me.name.length + other.strokes.length < MIN_CELLS) return fail("mine", "short");
+    if (me.strokes.length + other.strokes.length < MIN_CELLS) return fail("mine", "short");
     setFault(null);
-    setDone({ mine: personOf(me.name), yours: other, from: hash });
+    setDone({ mine: me, yours: other, from: hash });
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -112,7 +154,7 @@ export function NameMatchDesk({
     if (event.key !== "Enter" || event.nativeEvent.isComposing || event.keyCode === 229) return;
     event.preventDefault();
     if (event.currentTarget === mine.current && sent === null && typed.yours.trim() === "") yours.current?.focus();
-    else go();
+    else void go();
   }
 
   if (shown !== null) {
@@ -130,32 +172,46 @@ export function NameMatchDesk({
     );
   }
 
+  const guesses = { mine: guessName(settled.mine, toHangul), yours: guessName(settled.yours, toHangul) };
+  const mineHangul = guesses.mine.ok ? (guesses.mine.options[picked.mine] ?? guesses.mine.options[0]!) : null;
+  /** 옮기는 자료를 받는 동안에는 틀렸다고 하지 않는다. */
+  const waitingFor = (seat: Seat) => fault?.seat === seat || (load !== null && toHangul === null && !guesses[seat].ok);
   const field = (seat: Seat, ref: RefObject<HTMLInputElement | null>, label: string) => (
-    <label className="block min-w-0">
-      <span className={`${KR_LABEL} mb-1.5 block`}>{label}</span>
-      <input
-        ref={ref}
-        type="text"
-        defaultValue={typed[seat]}
-        autoComplete="off"
-        autoCorrect="off"
-        autoCapitalize="off"
-        spellCheck={false}
-        enterKeyHint={seat === "mine" && sent === null ? "next" : "go"}
-        aria-invalid={fault?.seat === seat || undefined}
-        aria-describedby={hint}
-        data-ux-key={nameKey(seat)}
-        onChange={(event) => type(seat, event.currentTarget.value, (event.nativeEvent as InputEvent).isComposing)}
-        onCompositionEnd={(event) => type(seat, event.currentTarget.value, false)}
-        onKeyDown={onKeyDown}
-        onFocus={() => setTyping(true)}
-        onBlur={() => setTyping(false)}
-        className={`${FIELD_CLASS} text-center text-[20px]!`}
-      />
-    </label>
+    <div className="min-w-0">
+      <label className="block">
+        <span className={`${KR_LABEL} mb-1.5 block`}>{label}</span>
+        <input
+          ref={ref}
+          type="text"
+          defaultValue={typed[seat]}
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          enterKeyHint={seat === "mine" && sent === null ? "next" : "go"}
+          aria-invalid={fault?.seat === seat || undefined}
+          aria-describedby={hint}
+          data-ux-key={nameKey(seat)}
+          onChange={(event) => type(seat, event.currentTarget.value, (event.nativeEvent as InputEvent).isComposing)}
+          onCompositionEnd={(event) => type(seat, event.currentTarget.value, false)}
+          onKeyDown={onKeyDown}
+          onFocus={() => setTyping(true)}
+          onBlur={() => setTyping(false)}
+          className={`${FIELD_CLASS} text-center ${load === null ? "text-[20px]!" : "px-2! text-[18px]!"}`}
+        />
+      </label>
+      {load === null ? null : (
+        <HangulPicks
+          copy={desk}
+          guess={waitingFor(seat) ? null : guesses[seat]}
+          picked={picked[seat]}
+          onPick={(at) => setPicked((before) => ({ ...before, [seat]: at }))}
+          uxKey={seat === "mine" ? "mine_hangul" : "yours_hangul"}
+        />
+      )}
+    </div>
   );
 
-  const ready = readHangulName(typed.mine);
   return (
     <div ref={root}>
       <div data-name-wait="">
@@ -171,24 +227,24 @@ export function NameMatchDesk({
                 {sent === null ? <div data-name-two="">{field("yours", yours, desk.yours)}</div> : null}
               </div>
               <p id={hint} data-ux-key={nameKey("hint")} className={`mt-2 ${fault === null ? `${KR_CAPTION} text-(--kr-text-muted)` : `${FIELD_ERROR_CLASS} font-bold!`}`}>
-                {fault === null ? desk.hint : desk.faults[fault.kind]}
+                {fault === null ? desk.hint : fault.kind === "load" ? desk.abroad?.load : desk.faults[fault.kind]}
               </p>
-              <Button uxKey={nameKey("go")} onClick={go} className="mt-3">
+              <Button uxKey={nameKey("go")} onClick={() => void go()} className="mt-3">
                 {desk.go}
               </Button>
-              {sent === null && ready.ok ? (
-                <SendBlank copy={copy.result} strokes={personOf(ready.name).strokes} pageUrl={pageUrl} label={desk.blank} variant="link" uxKey="blank" />
+              {sent === null && mineHangul !== null ? (
+                <SendBlank copy={copy.result} strokes={personOf(mineHangul).strokes} pageUrl={pageUrl} label={desk.blank} variant="link" uxKey="blank" />
               ) : null}
             </Patch>
           </PatchGrid>
           <div data-name-wait="" className="mt-5">
-            {sent === null ? <Example copy={copy} names={example} /> : <Blank copy={copy} sent={sent} letters={lettersOf(settled)} typing={typing} />}
+            {sent === null ? <Example copy={copy} names={example} /> : <Blank copy={copy} sent={sent} letters={mineHangul === null ? lettersOf(settled.mine) : [...mineHangul]} typing={typing} />}
           </div>
         </div>
         <div className="min-w-0">
           {sent === null ? (
             <div data-name-two="">
-              <WaysTable copy={copy.ways} heads={example.map((name) => fill(copy.board.first, { name }))} names={example} now={null} />
+              <WaysTable copy={copy.ways} heads={desk.exampleNames.map((name) => fill(copy.board.first, { name }))} names={example} now={null} />
             </div>
           ) : (
             // `next/link` 는 `#` 만 없앨 때 화면을 바꾸지 않을 수 있어 보통 링크로 둔다.
@@ -208,12 +264,12 @@ const lettersOf = (typed: string): string[] => [...typed.normalize("NFC")].filte
 /** 끝까지 푼 보기다. 서버가 그린다. */
 function Example({ copy, names }: { copy: NameMatchDeskCopy; names: readonly [string, string] }): JSX.Element {
   const { board, desk } = copy;
-  const [first, second] = [personOf(names[0]), personOf(names[1])];
+  const [first, second] = [personOf(names[0], desk.exampleNames[0]!), personOf(names[1], desk.exampleNames[1]!)];
   const { rows, percent } = matchStrokes(first.strokes, second.strokes);
   const back = matchStrokes(second.strokes, first.strokes).percent;
   return (
     <figure>
-      <figcaption className={`${KR_LABEL} mb-2`}>{desk.example}</figcaption>
+      <figcaption className={`${KR_LABEL} name-match-example mb-2`}>{desk.example}</figcaption>
       <NameBoard
         cells={cellsOf(first, second)}
         below={rows.slice(1)}
@@ -222,6 +278,7 @@ function Example({ copy, names }: { copy: NameMatchDeskCopy; names: readonly [st
         left={<SideText name={fill(board.first, { name: first.shown })} />}
         right={<SideText name={fill(board.first, { name: second.shown })} percent={back} />}
       />
+      {desk.abroad?.sumBelow ? <SumBelow text={sumLine(copy.picture, first, second)} /> : null}
     </figure>
   );
 }
