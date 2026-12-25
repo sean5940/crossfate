@@ -1,4 +1,4 @@
-/** 두 쪽이 기댄 자료다. 원문을 연 날이 `JESA_CHECKED` 이고 글을 고치면 함께 고친다. */
+/** 제사 쪽들이 기댄 자료다. 원문을 연 날이 `JESA_CHECKED` 이고 글을 고치면 함께 고친다. */
 export const JESA_CHECKED = "2026-12-25";
 
 export const JESA_SOURCES = {
@@ -22,6 +22,28 @@ export const JESA_SOURCES = {
   avoid_2026: { name: "쿡앤셰프 2026년 9월 24일, 차례상에 피하는 음식", url: "https://cooknchefnews.com/news/view/1065611567148667" },
   rule_2021: { name: "국가법령정보센터 「건전가정의례준칙」(2021년 1월 5일 시행) 22조", url: "https://www.law.go.kr/법령/건전가정의례준칙" },
   andong_2024: { name: "매일신문 2024년 2월 5일, 안동 종가 40곳 조사", url: "https://www.imaeil.com/page/view/2024020510140151011" },
+  // 49재와 삼우제 날짜(`/jesa/49jae`)가 기댄 자료다.
+  folk_49jae: { name: "한국일생의례사전 「사십구재」", url: "https://folkency.nfm.go.kr/topic/detail/199" },
+  ency_49jae: { name: "한국민족문화대백과사전 「사십구재」", url: "https://encykorea.aks.ac.kr/Article/E0025786" },
+  folk_uje: { name: "한국일생의례사전 「우제」", url: "https://folkency.nfm.go.kr/topic/detail/329" },
+  folk_samu: { name: "한국일생의례사전 「삼우제」", url: "https://folkency.nfm.go.kr/topic/detail/221" },
+  folk_talsang: { name: "한국일생의례사전 「탈상」", url: "https://folkency.nfm.go.kr/topic/detail/487" },
+  folk_sosang: { name: "한국일생의례사전 「소상」", url: "https://folkency.nfm.go.kr/topic/detail/265" },
+  dongchundang: { name: "한국고전종합DB 『동춘당집』 별집 1권, 윤달과 30일에 돌아가신 분의 기일", url: "https://db.itkc.or.kr/dir/node?dataId=ITKC_MO_0366A_0250_010_0010" },
+  bulkyo_2009: { name: "불교닷컴 2009년 10월 26일, 재를 지내는 요일", url: "https://www.bulkyo21.com/news/articleView.html?idxno=8112" },
+  ibulgyo_49: { name: "불교신문, 49재를 49일 동안 지내는 이유", url: "http://www.ibulgyo.com/news/articleView.html?idxno=143606" },
+  ibulgyo_2006: { name: "불교신문 2006년 9월 9일, 사십구재라는 말", url: "http://www.ibulgyo.com/news/articleView.html?idxno=75849" },
+  jeungsimsa: { name: "무등산 증심사, 49재 모시는 방법", url: "https://jeungsimsa.org/pray-howto-2101/" },
+  hwaamsa: { name: "화암사, 49재 안내", url: "https://www.dosolnoin.or.kr/1_religious_part/ceremony_info/memorial/" },
+  beopseongsa: { name: "금오산 법성사, 49재의 진행방법", url: "http://bubsungsa.cjint.kr/index.php?gt=pray%2Fpray02&bt=5&key=476&page=&handler=read" },
+  wiki_49jae: { name: "위키백과 「사십구재」, 48일째에 지낸다고 적은 글", url: "https://ko.wikipedia.org/wiki/사십구재" },
+  insiseol: { name: "인천시설공단, 장례 후 의례", url: "https://www.insiseol.or.kr/life/family/funeral/process_rite.jsp" },
+  sisul_after: { name: "서울시설공단, 장례 후 의례", url: "https://www.sisul.or.kr/open_content/memorial/tip/funeral_today03.jsp" },
+  rule_2021_mourning: { name: "국가법령정보센터 「건전가정의례준칙」(2021년 1월 5일 시행) 9조, 13조", url: "https://www.law.go.kr/법령/건전가정의례준칙" },
+  catholic_2012: { name: "가톨릭 굿뉴스 2012년 2월, 삼우제와 사십구재", url: "https://maria.catholic.or.kr/mi_pr/missa/bbs_print.asp?id=127996&menu=4801" },
+  law_family_84: { name: "국가법령정보센터 「가족관계의 등록 등에 관한 법률」 84조", url: "https://www.law.go.kr/법령/가족관계의등록등에관한법률/제84조" },
+  law_civil_1019: { name: "국가법령정보센터 「민법」 1019조", url: "https://www.law.go.kr/법령/민법/제1019조" },
+  gov_ansim: { name: "정부24 「안심상속」", url: "https://www.gov.kr/portal/onestopSvc/safeInheritance" },
 } as const;
 
 export type JesaSourceKey = keyof typeof JESA_SOURCES;

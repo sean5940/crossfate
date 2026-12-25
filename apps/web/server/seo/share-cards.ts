@@ -256,6 +256,7 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   },
   jesa_sang: (page, locale) => jesaCard("jesa_sang", page, locale),
   jesa: (page, locale) => jesaCard("jesa", page, locale),
+  jesa_49jae: (page, locale) => jesaCard("jesa_49jae", page, locale),
   method: (page, locale) => {
     if (!isMethodLocale(locale)) throw new Error(`${locale} 의 사주 계산 방법 글이 없습니다`);
     const { pillars } = methodExample("seoul");
@@ -269,10 +270,12 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   guide: (page, locale) => ({ file: fileOf(page), title: guideCardTitle(publicPageTitle(page, locale), locale), art: { kind: "book" } }),
 };
 
-/** 두 쪽의 그림에 놓는 상이다. 이름을 적지 않아도 갈리는 음식만 놓는다. */
+/** 제사 쪽마다 그림에 놓는 상이다. 이름을 적지 않아도 갈리는 음식만 놓는다. */
 const JESA_TABLES: Readonly<Record<JesaPageKind, Extract<ShareCard["art"], { kind: "table" }>["rows"]>> = {
   jesa_sang: [["rice", "cup", "soup"], ["jeon", "fish"], ["jujube", "pear", "persimmon"]],
   jesa: [["rice", "soup"], ["cup", "spoon"]],
+  // 집에서 49재를 지낼 때의 상이다. 밥과 국, 나물 셋, 과일 셋이다.
+  jesa_49jae: [["rice", "soup"], ["namul", "namul", "namul"], ["apple", "pear", "persimmon"]],
 };
 
 function jesaCard(kind: JesaPageKind, page: PublicPage, locale: SiteLocale): ShareCard {

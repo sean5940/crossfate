@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import { OrderPage } from "@/components/jesa/OrderPage";
 import { SangPage } from "@/components/jesa/SangPage";
 import { BOARD_COPY, BOARD_WORDS, DISH_NAMES, ROW_NOTES, SANG_SOURCES, TOGETHER_NAMES } from "@/content/jesa/sang";
+import { AFTER_SOURCES } from "@/content/jesa/after";
 import { GIJE, ORDER_SOURCES } from "@/content/jesa/order";
 import { jesaTexts } from "@/content/jesa/seo";
 import { JESA_SOURCES } from "@/content/jesa/sources";
@@ -104,10 +105,10 @@ describe("두 쪽의 글", () => {
   });
 
   it("출처를 어느 쪽에서도 쓰지 않는 채로 남기지 않는다", () => {
-    expect(new Set([...SANG_SOURCES, ...ORDER_SOURCES])).toEqual(new Set(Object.keys(JESA_SOURCES)));
+    expect(new Set([...SANG_SOURCES, ...ORDER_SOURCES, ...AFTER_SOURCES])).toEqual(new Set(Object.keys(JESA_SOURCES)));
   });
 
   it("검색에 나가는 글과 화면 제목에 해를 적지 않는다", () => {
-    for (const kind of ["jesa", "jesa_sang"] as const) expect(Object.values(jesaTexts(kind, "ko")).join(" ")).not.toMatch(/\d{4}/);
+    for (const kind of ["jesa", "jesa_sang", "jesa_49jae"] as const) expect(Object.values(jesaTexts(kind, "ko")).join(" ")).not.toMatch(/\d{4}/);
   });
 });
