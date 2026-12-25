@@ -80,6 +80,8 @@ export interface Store {
    * 어느 한쪽 결과가 없는 궁합은 내지 않는다.
    */
   listMatchesOf(readingId: string, limit: number): Promise<MatchWithReadings[]>;
+  /** 두 결과의 궁합 가운데 가장 최근 것이다. 누가 초대했는지는 따지지 않는다. 같은 시각이면 아이디가 큰 것이다. */
+  findMatchBetween(a: string, b: string): Promise<StoredMatch | null>;
   /** 궁합 하나와 그 궁합의 주간 열람 기록을 한 묶음으로 지운다. 두 결과는 남는다. */
   deleteMatch(id: string): Promise<void>;
 

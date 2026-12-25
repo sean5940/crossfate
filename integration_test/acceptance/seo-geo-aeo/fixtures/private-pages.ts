@@ -79,6 +79,7 @@ function buildStore(): Store {
       return savedMatch;
     },
     listMatchesOf: async () => [],
+    findMatchBetween: async () => null,
     deleteMatch: async () => undefined,
     getMatch: async (id): Promise<StoredMatch | null> => {
       if (id === SEED_MATCH_ID) return { id, a: SEED_RESULT_ID, b: SEED_RESULT_B_ID, createdAt: SAVED_AT };

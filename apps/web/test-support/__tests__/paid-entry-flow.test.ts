@@ -56,6 +56,7 @@ vi.mock("@/lib/db", () => ({
       throw new Error("궁합은 이 시험에서 쓰지 않습니다");
     },
     listMatchesOf: async () => [],
+    findMatchBetween: async () => null,
     deleteMatch: async () => undefined,
     getMatch: async () => null,
     findPurchase: async (productId: string, targetId: string) => {

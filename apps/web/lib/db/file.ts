@@ -109,6 +109,12 @@ function purchaseKey(productId: ProductId, targetId: string): string {
   return `${productId}:${targetId}`;
 }
 
+/** D1 의 `order by created_at desc, id desc` 와 같은 차례다. */
+function newestFirst(x: { id: string; createdAt: string }, y: { id: string; createdAt: string }): number {
+  if (x.createdAt === y.createdAt) return x.id < y.id ? 1 : -1;
+  return x.createdAt < y.createdAt ? 1 : -1;
+}
+
 export function fileStore(): Store {
   return {
     kind: "file",
@@ -187,8 +193,13 @@ export function fileStore(): Store {
           const b = db.readings[m.b];
           return a && b ? [{ id: m.id, createdAt: m.createdAt, a, b }] : [];
         })
-        .sort((x, y) => (x.createdAt === y.createdAt ? (x.id < y.id ? 1 : -1) : x.createdAt < y.createdAt ? 1 : -1))
+        .sort(newestFirst)
         .slice(0, limit);
+    },
+
+    async findMatchBetween(a: string, b: string) {
+      const between = Object.values((await load()).matches).filter((m) => (m.a === a && m.b === b) || (m.a === b && m.b === a));
+      return between.sort(newestFirst)[0] ?? null;
     },
 
     deleteMatch(id: string) {

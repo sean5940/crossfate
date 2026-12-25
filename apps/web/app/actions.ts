@@ -10,7 +10,14 @@ import { isEnabledLocale, isLocaleEnabled, localePath, type AppLocale } from "@/
 import { getMessages } from "@/i18n/messages";
 import { addGenderReading, readPickRequest } from "@/lib/genderPick";
 import { grantOwnership, isOwner, revokeOwnership } from "@/lib/ownership";
-import { readLocale, submitMatch, submitReading, type SubmitErrorField } from "@/lib/birth-submit";
+import {
+  readLocale,
+  submitMatch,
+  submitMatchWithMine,
+  submitReading,
+  type SubmitErrorField,
+  type SubmitResult,
+} from "@/lib/birth-submit";
 import { targetExists } from "@/lib/payment/confirm";
 import { isUnlocked, paymentAdapter, type PaymentCheckout } from "@/lib/purchase";
 import { deleteMatch, deleteReading, getMatch, getReading, saveReading } from "@/lib/store";
@@ -37,6 +44,9 @@ export interface FormState {
   /** 있으면 브라우저가 이 주소로 옮겨 간다. 기간 상품 결제 확인이 산 기간의 상세 자리를 싣는다. */
   redirectTo?: string;
 }
+
+/** 초대 화면의 제출 결과다. 성공이면 옮겨 갈 궁합 주소를 싣는다. */
+export type MatchSubmitResult = { ok: true; matchPath: string } | { ok: false; state: FormState };
 
 /** 기간 상품(week-deep·year-deep) 결제 확인 성공 때 `confirmPayment` 가 돌려주는 값이다. 키는 `redirectTo` 하나다. */
 export type PeriodConfirmPaymentActionResult = { redirectTo: string };
@@ -300,10 +310,16 @@ export async function confirmPayment(input: {
  * 초대한 쪽은 이미 저장돼 있으므로 아이디만 받아 짝을 짓는다.
  * 옮겨 가기는 브라우저가 `invite_submit` 을 보낸 뒤 하므로 여기서는 redirect 하지 않고 궁합 주소를 돌려준다.
  */
-export async function createMatch(
-  formData: FormData,
-): Promise<{ ok: true; matchPath: string } | { ok: false; state: FormState }> {
-  const submitted = await submitMatch(formData);
+export async function createMatch(formData: FormData): Promise<MatchSubmitResult> {
+  return matchResult(await submitMatch(formData));
+}
+
+/** 초대받은 사람이 이 브라우저에서 전에 만든 결과로 궁합을 연다. 돌려주는 값은 `createMatch` 와 같다. */
+export async function matchWithMine(formData: FormData): Promise<MatchSubmitResult> {
+  return matchResult(await submitMatchWithMine(formData));
+}
+
+function matchResult(submitted: SubmitResult): MatchSubmitResult {
   if (!submitted.ok) return { ok: false, state: { error: submitted.error, errorField: submitted.errorField } };
   return { ok: true, matchPath: submitted.path };
 }
