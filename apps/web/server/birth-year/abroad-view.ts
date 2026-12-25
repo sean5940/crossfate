@@ -133,7 +133,6 @@ export function abroadYearView(locale: AbroadYearLocale, year: AbroadYear, now: 
         { date: full(china), places: copy.who.first },
         { date: full(turn.newYear), places: copy.who.korea },
       ],
-      note: fillTemplate(copy.who.note, { clock: clockText(locale, clocks.vietnam), date: write(clocks.vietnam.date) }),
     },
     why: {
       text: fillTemplate(copy.why.text, {
@@ -143,6 +142,7 @@ export function abroadYearView(locale: AbroadYearLocale, year: AbroadYear, now: 
         koreaDate: write(clocks.korea.date),
       }),
       figure: moonFigure(locale, copy, moon),
+      vietnam: fillTemplate(copy.why.vietnam, { clock: clockText(locale, clocks.vietnam), date: write(clocks.vietnam.date) }),
     },
     other: {
       text: fillTemplate(copy.other.text, { years: joined(SPLIT_YEARS, copy.other) }),

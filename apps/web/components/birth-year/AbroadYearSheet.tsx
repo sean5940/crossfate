@@ -11,6 +11,7 @@ import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { bellCopy } from "@/content/bell";
 import { calendarCopy } from "@/content/calendar";
 import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
+import { greetingsCopy } from "@/content/newyear-greetings";
 import { zodiacCopy } from "@/content/zodiac";
 import { tojeongCopy } from "@/content/tojeong";
 import type { AbroadYear, AbroadYearLocale } from "@/i18n/birth-year-locales";
@@ -25,7 +26,7 @@ import { CALENDAR_YEAR } from "@/server/calendar/year-calendar";
 import { DDI_HANJA, ddiSlugOf } from "@/server/newyear/constants";
 import { ddiStoryCopy } from "@/server/newyear/ddi-story";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
-import { TOJEONG_PATH } from "@/server/newyear/paths";
+import { NEWYEAR_GREETINGS_PATH, TOJEONG_PATH } from "@/server/newyear/paths";
 import { absoluteUrl } from "@/server/seo/site-origin";
 // 일본어 그림 설명은 이 모듈이 불릴 때 채워진다.
 import "@/server/newyear/locale-packs";
@@ -91,16 +92,16 @@ export function AbroadYearSheet({ locale, year, now }: { locale: AbroadYearLocal
         <Patch tone="kr-saemosi" weave className="outline-2 outline-(--kr-seam-line)">
           <h2 className={KR_HEADLINE}>{copy.who.title}</h2>
           <p className={`${KR_BODY} mt-2`}>{copy.who.answer}</p>
-          <table data-ux-key={key("who")} className="mt-4 w-full max-w-[640px] border-collapse">
+          <table data-ux-key={key("who")} className="mt-4 w-full max-w-[640px] border-collapse wrap-anywhere">
             <caption className={`${KR_LABEL} mb-2 text-left font-bold!`}>{copy.who.caption}</caption>
             <tbody>
               {/* 두 날의 색은 바로 아래 합삭 그림의 두 날과 같다. */}
               {view.who.rows.map(({ date, places }, index) => (
                 <tr key={date}>
-                  <th scope="row" className={`${KR_BODY} ${index === 0 ? BEFORE : AFTER} w-[124px] border-2 border-(--kr-text) p-3 text-left font-bold!`}>
+                  <th scope="row" className={`${KR_BODY} ${index === 0 ? BEFORE : AFTER} w-[124px] border-2 border-(--kr-text) px-2 py-3 text-left font-bold!`}>
                     {date}
                   </th>
-                  <td className={`${KR_BODY} border-2 border-(--kr-text) p-3`}>
+                  <td className={`${KR_BODY} border-2 border-(--kr-text) px-2 py-3`}>
                     {/* 나라 이름 가운데서 줄이 바뀌지 않게 이름마다 한 덩이로 둔다. */}
                     {places.split(/(?<=[,、])/).map((place) => (
                       <Fragment key={place}>
@@ -113,7 +114,7 @@ export function AbroadYearSheet({ locale, year, now }: { locale: AbroadYearLocal
               ))}
             </tbody>
           </table>
-          <p className={`${KR_BODY} mt-4 max-w-[640px]`}>{view.who.note}</p>
+          {copy.who.note === undefined ? null : <p className={`${KR_BODY} mt-4 max-w-[640px]`}>{copy.who.note}</p>}
         </Patch>
       </div>
 
@@ -125,6 +126,7 @@ export function AbroadYearSheet({ locale, year, now }: { locale: AbroadYearLocal
           {view.why.text}
         </p>
         <MoonFigure figure={view.why.figure} moon={copy.why.moon} caption={copy.why.caption} uxKey={key("moon")} />
+        <p className={`${KR_BODY} mt-4 max-w-[640px]`}>{view.why.vietnam}</p>
       </section>
 
       <section aria-labelledby="year-other">
@@ -227,6 +229,7 @@ export function AbroadYearSheet({ locale, year, now }: { locale: AbroadYearLocal
         uxKey={key}
         first={{ key: "newyear", href: "/newyear", label: copy.nav.newyear }}
         rest={[
+          { key: "greetings", href: NEWYEAR_GREETINGS_PATH, label: greetingsCopy(locale).entry },
           ...(year === CALENDAR_YEAR ? [{ key: "calendar", href: CALENDAR_PATH, label: calendarCopy(locale).entry }] : []),
           { key: "ddi", href: `/newyear/ddi/${ddiSlugOf(view.branch)}`, label: copy.nav.ddi },
           { key: "ddi_before", href: `/newyear/ddi/${ddiSlugOf(view.previousBranch)}`, label: copy.nav.horse },

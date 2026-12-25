@@ -1,7 +1,7 @@
 {
   "seo": {
     "title": "Korean New Year 2027: February 7, Year of the Goat",
-    "description": "Seollal 2027 is Sunday, February 7. Chinese New Year is one day earlier. See the date in each country, why the two split and Korea’s days off.",
+    "description": "Korean New Year 2027 is Sunday, February 7. Chinese New Year is one day earlier. See the date by country, why they differ and Korea’s days off.",
     "heading": "Korean New Year 2027"
   },
   "card": {
@@ -9,7 +9,7 @@
     "china": "Beijing",
     "korea": "Seoul"
   },
-  "lead": "Seollal is Sunday, February 7, the day after Chinese New Year",
+  "lead": "Sunday, February 7, one day after Chinese New Year",
   "share": {
     "label": "Send the date",
     "text": "Korean New Year 2027 is {date}. That’s one day after Chinese New Year."
@@ -25,19 +25,18 @@
       "past": "Seollal 2027 has passed. The next one is {next}."
     },
     "nextDate": "{date}, {year}",
-    "korea": "Korea, Seollal",
-    "china": "China, Spring Festival",
+    "korea": "Korean New Year (Seollal)",
+    "china": "Chinese New Year (Spring Festival)",
     "daysOff": "Days off in Korea",
     "daysOffRange": "{from} to {toDay}",
-    "daysOffNote": "Seollal falls on a Sunday, so {substitute} is added as a day off."
+    "daysOffNote": "Seollal falls on a Sunday, so {substitute}, is added as a day off."
   },
   "who": {
     "title": "Is Korean New Year the same day as Chinese New Year?",
     "answer": "Usually yes, but not in 2027. This time Korea is one day later.",
     "caption": "Lunar New Year 2027 by country and region",
     "first": "China, Hong Kong, Malaysia, Singapore, Taiwan, Vietnam",
-    "korea": "South Korea",
-    "note": "Vietnam sets its calendar by the clock in Hanoi. The new moon comes at {clock} there, so the date is {date} as well."
+    "korea": "South Korea"
   },
   "why": {
     "title": "Why Korea celebrates a day later",
@@ -45,7 +44,8 @@
     "china": "Beijing",
     "korea": "Seoul",
     "moon": "New moon",
-    "caption": "The new moon comes four minutes before midnight in Beijing. In Seoul the date has already changed."
+    "caption": "The new moon comes four minutes before midnight in Beijing. In Seoul the date has already changed.",
+    "vietnam": "Vietnam sets its calendar by the clock in Hanoi. The new moon comes at {clock} there, so the date is {date} as well."
   },
   "other": {
     "title": "Other years with two dates",

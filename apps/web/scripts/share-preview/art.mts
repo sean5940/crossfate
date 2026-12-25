@@ -506,7 +506,7 @@ export function clocksSheet({ clocks }: Extract<ShareArt, { kind: "clocks" }>, t
   const [width, square, strip, head] = [1200, 630, 28, 196];
   const side = (width - square) / 2 - SEAM;
   const night = 630 - (strip + SEAM) * 2 - head - SEAM;
-  const [radius, middle, reach] = [106, 126, 186];
+  const [radius, middle, reach] = [106, 126, 176];
   const ink = COLOR["kr-ottchil"];
   const point = (length: number, turn: number): string => at(0, length, turn);
   const face = ({ hour, minute }: (typeof clocks)[number], x: number): string => {
@@ -558,7 +558,7 @@ export function clocksSheet({ clocks }: Extract<ShareArt, { kind: "clocks" }>, t
   ]);
 }
 
-export async function drawArt(art: Exclude<ShareArt, { kind: "clocks" }>,fontFile: string, family: string): Promise<Box> {
+export async function drawArt(art: Exclude<ShareArt, { kind: "clocks" }>, fontFile: string, family: string): Promise<Box> {
   switch (art.kind) {
     case "service":
       return serviceQuilt();
