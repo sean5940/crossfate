@@ -281,10 +281,10 @@
     "items": [
       { "q": "What is gunghap?", "a": "Gunghap is the Korean word for how well two people match. Families used to compare the birth dates of a couple before a wedding. Here it works for friends as well as couples." },
       { "q": "What counts as a high score?", "a": "72 and up. About three pairs in 100 get there. 95 land between 58 and 71, and about two score 57 or less." },
-      { "q": "Another site gave us a different score. Why?", "a": "There is no shared formula for a gunghap score. Each site chooses what to look at and how many points to give. We wrote down how ours works, and the same two birthdays always give the same score." },
+      { "q": "Another site gave us a different score. Why?", "a": "There is no shared formula for a gunghap score. Each site chooses what to look at and how many points to give. We wrote down how ours works. Enter the same birthdays and the same places of birth, and you always get the same score." },
       { "q": "Our score came out low. Now what?", "a": "Start with the rows that clash. Each one has something the two of you can try. If nothing clashes, read “Try this” in the rows marked “In between”." },
       { "q": "Do we need our birth times?", "a": "No, birthdays are enough. A birth time can change the score. If you know only one of the two, enter just that one." },
-      { "q": "Why do you ask where we were born?", "a": "The date and hour in saju follow the clock of the place you were born. If you don’t choose a city, we use the largest city in the country shown." },
+      { "q": "Why do you ask where we were born?", "a": "The date and hour in saju follow the clock of the place you were born, so another country can give another score. If you don’t choose a city, we use the largest city in the country shown." },
       { "q": "Should I enter my lunar birthday?", "a": "Enter the solar date, the one on your passport. The page works out the lunar date it needs from that." },
       { "q": "Can I check with a friend or a relative?", "a": "Yes. We don’t ask how you know each other or what gender you are. The parts about money and texting were written with two people who live together in mind." },
       { "q": "Does it matter who goes first?", "a": "No. Swap the two and the score and all five parts stay the same." },

@@ -5,6 +5,7 @@ import { crossRead } from "@crossfate/axes";
 import { matchRead } from "@crossfate/match";
 import { buildMatchProfile, buildProfile } from "@crossfate/narrate";
 
+import { pairCopy } from "@/content/pair-match";
 import { SEOUL } from "@/lib/birth-value";
 import { parseBirthFields } from "@/lib/parse";
 import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
@@ -115,6 +116,16 @@ describe("저장된 궁합과 같은 점수", () => {
         expect(readPair(here(a, mine), here(b, theirs)).score, `${a} ${b} ${mine}`).toBe(savedScore(saved(a, mine), saved(b, theirs)));
       }
     });
+  });
+
+  it("같은 두 생일도 태어난 나라가 다르면 점수가 달라질 수 있고 영어 화면은 그렇게 말한다", () => {
+    const newYork = (date: string): BirthInput => ({ date, lat: 40.714, lon: -74.006, tzOffsetMinutes: -300 });
+    const moved = PAIRS.filter(([a, b]) => readPair(newYork(a), newYork(b)).score !== readPair(born(a), born(b)).score);
+    expect(moved.length).toBeGreaterThan(0);
+
+    const answers = pairCopy("en").faq.items.map(({ a }) => a).join("\n");
+    expect(answers).toContain("the same birthdays and the same places of birth");
+    expect(answers).toContain("another country can give another score");
   });
 
   it.each(FIXED)("고정한 짝 %s 와 %s 는 저장된 화면에서도 %i점이다", (a, b, score) => {
