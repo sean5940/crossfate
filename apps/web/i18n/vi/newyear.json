@@ -40,15 +40,9 @@
         "failed": "Đang có chút trục trặc. Hãy bấm lại."
       }
     },
-    "sample": {
-      "title": "Kết quả sẽ như thế này",
-      "summary": "Cứ đi từng bước, đừng vội, năm nay sẽ dần sáng lên.",
-      "ddi": "Tuổi Tý",
-      "samjae": "Không phạm tam tai",
-      "note": "Đây là kết quả mẫu. Nhập ngày sinh để xem kết quả của bạn."
-    },
     "result": {
       "summaryTitle": "Tổng quan cả năm",
+      "guaNumber": "Tojeong Bigyeol số {key}",
       "ddiTitle": "Con giáp và tam tai của bạn",
       "ddiName": "Tuổi {name}",
       "basisBoth": "Theo cả Lập xuân và Seollal",

@@ -3,12 +3,14 @@ import { newyearCopy } from "@/components/newyear/newyear-copy";
 import { dateToolCopy } from "@/content/date-tools";
 import { featureExpressions } from "@/content/expressions";
 import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
+import { ZODIAC_MATCH_ENTRY } from "@/content/zodiac-match/entry";
 import type { AppLocale } from "@/i18n/config";
 import en from "@/i18n/en/home-jogakbo.json";
 import ko from "@/i18n/ko/home-jogakbo.json";
 import { isKoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { LOCALE_SCREENS } from "@/i18n/locale-screens";
 import { isNewyearLocale } from "@/i18n/newyear-locales";
+import { isZodiacMatchLocale } from "@/i18n/zodiac-match-locales";
 import type { DateTool } from "@/lib/date-tools/entries";
 import type { FeatureEntry, FeatureEntryKey } from "@/lib/home/feature-entries";
 import { screenMessages } from "@/lib/i18n/stretch";
@@ -55,6 +57,7 @@ export function homeFeatureCopy(locale: AppLocale, entry: FeatureEntry): Feature
     const { name, entry: desc } = dateToolCopy(locale).tools[tool];
     return screenMessages({ name, desc });
   }
+  if (entry.key === "zodiac_match") return isZodiacMatchLocale(locale) ? screenMessages(ZODIAC_MATCH_ENTRY[locale]) : null;
   if (locale === "ko") return screenMessages(HOME_FEATURE_COPY_KO[entry.key] ?? null);
   if (entry.key === "korean_name") return isKoreanNameIndexedLocale(locale) ? screenMessages(KOREAN_NAME_ENTRY[locale]) : null;
   // 신년 화면은 번역을 마친 언어마다 입구 글을 함께 갖는다.

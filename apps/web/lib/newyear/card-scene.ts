@@ -75,7 +75,8 @@ function charWidth(char: string): number {
   return /[가-힣]/.test(char) ? 0.93 : 1;
 }
 
-function widthOf(text: string): number {
+/** 글자 크기를 1 로 볼 때 한 줄의 너비다. */
+export function widthOf(text: string): number {
   let width = 0;
   for (const char of text) width += charWidth(char);
   return width;
@@ -145,7 +146,7 @@ function unitsOf(paragraph: string, max: number): Unit[] {
 const lineOf = (units: readonly Unit[]): string => units.map(({ text, spaced }, index) => (spaced && index > 0 ? ` ${text}` : text)).join("");
 
 /** 가장 적은 줄 수로 나누되 줄 길이가 고르게 되는 자리에서 끊는다. */
-function balanced(paragraph: string, max: number): string[] {
+export function balanced(paragraph: string, max: number): string[] {
   const words = unitsOf(paragraph, max);
   // best[i] 는 i 번째 낱말부터 끝까지를 나눈 결과다.
   const best: { lines: number; cost: number; next: number }[] = [];
