@@ -61,7 +61,7 @@
       "Nhập thêm <b>giờ sinh</b> thì luận giải sẽ chi tiết hơn.",
       "Chọn <b>giới tính</b> thì xem được cả vận đổi theo từng chặng mười năm."
     ],
-    "privacyNote": "Thông tin bạn nhập chỉ dùng để tính luận giải và để mở lại kết quả. Kết quả được lưu 3 năm trên máy chủ Cloudflare ngoài Hàn Quốc. Màn hình kết quả có hiện năm sinh và thứ trong tuần lúc sinh, nên chỉ gửi link cho người bạn muốn cho xem. Nếu nhập ngày sinh của người khác, hãy xin phép họ trước.",
+    "privacyNote": "Thông tin bạn nhập chỉ dùng để tính luận giải và để mở lại kết quả. Kết quả được lưu 3 năm trên máy chủ Cloudflare ngoài Hàn Quốc. Người nhận link sẽ thấy biệt danh, kiểu người và phần luận giải của bạn. Tên riêng của kiểu người được đặt từ ngày sinh và con giáp, nên chỉ gửi link cho người bạn muốn cho xem. Nếu nhập ngày sinh của người khác, hãy xin phép họ trước.",
     "privacyLink": "Xem chính sách quyền riêng tư",
     "submit": "Xem vận của tôi"
   },
@@ -187,7 +187,7 @@
     "shareTitle": "Kết quả CROSSFATE",
     "shareText": "Vận của mình xem từ một ngày sinh. Xem được cả độ hợp đôi nữa.",
     "title": "Chia sẻ kết quả",
-    "note": "Người nhận link sẽ thấy năm sinh và thứ trong tuần lúc bạn sinh trên màn hình kết quả. Chỉ gửi cho người bạn muốn cho xem.",
+    "note": "Người nhận link sẽ thấy biệt danh, kiểu người và phần luận giải của bạn. Tên riêng của kiểu người được đặt từ ngày sinh và con giáp. Chỉ gửi cho người bạn muốn cho xem.",
     "share": "Chia sẻ",
     "copied": "Đã sao chép",
     "copy": "Sao chép link",
@@ -360,7 +360,6 @@
   "og": {
     "resultAlt": "Kết quả CROSSFATE",
     "matchAlt": "Kết quả hợp đôi CROSSFATE",
-    "dayLine": "Sinh ngày {day} · điểm mạnh: {keyword}",
     "luckyColor": "Màu may mắn: {color}",
     "resultFooter": "Vận của mình, xem từ ngày sinh",
     "points": "điểm",

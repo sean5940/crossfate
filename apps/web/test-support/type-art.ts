@@ -46,6 +46,8 @@ export const TYPE_ART_SCREEN_FILES: readonly string[] = [
   "apps/web/app/[locale]/match/[id]/page.tsx",
   // 유형 목록의 줄마다 유형 그림을 두면서 더했다(PR #1124).
   "apps/web/components/type-pages/TypeIndexList.tsx",
+  // 링크를 받은 사람의 결과 맨 위에 유형 그림을 두면서 더했다(2026-12-25).
+  "apps/web/components/recipient/RecipientResultEntry.tsx",
 ];
 
 /** 저장소 루트다. 이 파일은 `apps/web/test-support/` 에 있다. */

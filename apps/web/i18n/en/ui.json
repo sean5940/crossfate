@@ -61,7 +61,7 @@
       "If you know <b>your time of birth</b>, we can also read your Saju hour pillar and your Western rising sign.",
       "Share <b>your gender</b> and you'll also see how your luck shifts every ten years."
     ],
-    "privacyNote": "We only use what you enter to calculate your reading and let you reopen your results. Results are stored for three years on Cloudflare servers outside Korea. Your results page shows your birth year and the day of the week you were born, so only send the link to people you want to see it. If you enter someone else's date of birth, please get their permission first.",
+    "privacyNote": "We only use what you enter to calculate your reading and let you reopen your results. Results are stored for three years on Cloudflare servers outside Korea. Anyone with the link sees your nickname, your type and your reading. The nickname under your type comes from your birthday and zodiac animal, so only send the link to people you want to see it. If you enter someone else's date of birth, please get their permission first.",
     "privacyLink": "Read the Privacy Policy",
     "submit": "Read me four ways"
   },
@@ -187,7 +187,7 @@
     "shareTitle": "My Crossfate reading",
     "shareText": "My fortune, read from just my birthday. You can check compatibility too.",
     "title": "Share your results",
-    "note": "Anyone with the link can see your birth year and the day of the week you were born on your results page. Only send it to people you want to see it.",
+    "note": "Anyone with the link sees your nickname, your type and your reading. The nickname under your type comes from your birthday and zodiac animal. Only send it to people you want to see it.",
     "share": "Share",
     "copied": "Copied",
     "copy": "Copy link",
@@ -360,7 +360,6 @@
   "og": {
     "resultAlt": "Crossfate results",
     "matchAlt": "Crossfate compatibility results",
-    "dayLine": "Born on a {day} · {keyword}",
     "luckyColor": "Lucky color: {color}",
     "resultFooter": "Read through Saju · Thai astrology · Western astrology · Numerology",
     "points": "pts",

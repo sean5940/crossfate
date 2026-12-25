@@ -61,7 +61,7 @@
       "Kalau tahu <b>jam lahir</b>, kami juga bisa membaca pilar jam di Saju dan Ascendant di astrologi Barat.",
       "Kalau mengisi <b>jenis kelamin</b>, alur peruntungan per sepuluh tahun akan ditampilkan."
     ],
-    "privacyNote": "Data yang kamu masukkan hanya dipakai untuk menghitung hasil dan supaya hasilnya bisa dibuka lagi. Hasil disimpan di server Cloudflare di luar negeri selama 3 tahun. Layar hasil menampilkan tahun lahir dan hari lahir, jadi kirim tautannya hanya ke orang yang ingin kamu tunjukkan. Kalau memasukkan tanggal lahir orang lain, minta izin orangnya dulu.",
+    "privacyNote": "Data yang kamu masukkan hanya dipakai untuk menghitung hasil dan supaya hasilnya bisa dibuka lagi. Hasil disimpan di server Cloudflare di luar negeri selama 3 tahun. Orang yang menerima tautan melihat nama panggilan, tipe, dan hasil bacaanmu, jadi kirim tautannya hanya ke orang yang ingin kamu tunjukkan. Kalau memasukkan tanggal lahir orang lain, minta izin orangnya dulu.",
     "privacyLink": "Lihat Kebijakan Privasi",
     "submit": "Lihat dengan empat sistem"
   },
@@ -187,7 +187,7 @@
     "shareTitle": "Hasil CROSSFATE",
     "shareText": "Ini peruntunganku dari satu tanggal lahir. Bisa cek kecocokan juga, lho.",
     "title": "Bagikan hasil",
-    "note": "Orang yang menerima tautan bisa melihat tahun lahir dan hari lahirmu di layar hasil. Kirim hanya ke orang yang ingin kamu tunjukkan.",
+    "note": "Orang yang menerima tautan melihat nama panggilan, tipe, dan hasil bacaanmu. Kirim hanya ke orang yang ingin kamu tunjukkan.",
     "share": "Bagikan",
     "copied": "Tersalin",
     "copy": "Salin tautan",
@@ -360,7 +360,6 @@
   "og": {
     "resultAlt": "Hasil CROSSFATE",
     "matchAlt": "Hasil kecocokan CROSSFATE",
-    "dayLine": "Lahir hari {day} · energi {keyword}",
     "luckyColor": "Warna hoki: {color}",
     "resultFooter": "Dibaca bersama lewat Saju · astrologi Thailand · astrologi Barat · numerologi",
     "points": "poin",
