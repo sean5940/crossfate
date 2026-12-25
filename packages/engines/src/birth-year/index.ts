@@ -1,5 +1,6 @@
 /** 태어난 해 쪽의 계산이다. 하위 경로 `@crossfate/engines/birth-year` 로 부른다. */
 export * from "./age";
+export * from "./branch-facts";
 export * from "./korean-life";
 export * from "./samjae-years";
 export * from "./year-turn";
