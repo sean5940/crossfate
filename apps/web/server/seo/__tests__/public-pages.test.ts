@@ -49,9 +49,9 @@ describe("등록표 구성", () => {
     console.info(
       `listPublicPages ko,en: ${Object.entries(counts).map(([k, n]) => `${k} ${n}`).join(", ")}, guide_index 0, guide 0, 합 ${pages.length}, paths 합 ${pathTotal}`,
     );
-    expect(counts).toEqual({ home: 1, system: 4, compare: 6, type_index: 1, type: 32, omikuji: 1, newyear_ddi: 12, legal: 3, bell: 1, newyear: 1, newyear_ddi_index: 1, newyear_family: 1, date_tool: 3, sonnal: 14, age: 1, year_info: 2, samjae: 1, age_year: 12, calendar: 1, sinsal_index: 1, sinsal: 12 });
-    expect(pages).toHaveLength(111);
-    expect(pathTotal).toBe(194);
+    expect(counts).toEqual({ home: 1, system: 4, compare: 6, type_index: 1, type: 32, omikuji: 1, newyear_ddi: 12, legal: 3, bell: 1, newyear: 1, newyear_ddi_index: 1, newyear_card: 1, newyear_family: 1, date_tool: 3, sonnal: 14, age: 1, year_info: 2, samjae: 1, age_year: 12, calendar: 1, sinsal_index: 1, sinsal: 12 });
+    expect(pages).toHaveLength(112);
+    expect(pathTotal).toBe(196);
   });
 
   it("제야의 종은 약관 바로 뒤에 글이 있는 언어(한국어·영어·일본어)마다 주소 하나를 둔다", () => {
@@ -193,9 +193,9 @@ describe("등록표 구성", () => {
 
 describe("공개 페이지 수", () => {
   it("그 언어 경로가 있는 항목만 세고 영어를 끄면 영어는 0이다", () => {
-    // 위 등록표 구성 시험의 경로 합 194 = 한국어 111 + 영어 83 (신살 열셋은 한국어에만 있고 약관 3개도 공통 영어 판이 있고 나이표 묶음 열여섯은 2027년 소개만 영어 판이 있다)
-    expect(countPublicPages("ko", KO_EN)).toBe(111);
-    expect(countPublicPages("en", KO_EN)).toBe(83);
+    // 위 등록표 구성 시험의 경로 합 196 = 한국어 112 + 영어 84 (신살 열셋은 한국어에만 있고 약관 3개도 공통 영어 판이 있고 나이표 묶음 열여섯은 2027년 소개만 영어 판이 있다)
+    expect(countPublicPages("ko", KO_EN)).toBe(112);
+    expect(countPublicPages("en", KO_EN)).toBe(84);
     expect(countPublicPages("en", { ENABLED_LOCALES: "ko" })).toBe(0);
   });
 });

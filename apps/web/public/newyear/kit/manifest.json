@@ -80,6 +80,11 @@
     }
   },
   "outputs": {
+    "zodiac-rat-720.webp": {
+      "width": 720,
+      "height": 720,
+      "bytes": 23244
+    },
     "zodiac-rat-384.webp": {
       "width": 384,
       "height": 384,
@@ -94,6 +99,11 @@
       "width": 320,
       "height": 320,
       "bytes": 25510
+    },
+    "zodiac-ox-720.webp": {
+      "width": 720,
+      "height": 720,
+      "bytes": 23860
     },
     "zodiac-ox-384.webp": {
       "width": 384,
@@ -110,6 +120,11 @@
       "height": 320,
       "bytes": 23793
     },
+    "zodiac-tiger-720.webp": {
+      "width": 720,
+      "height": 720,
+      "bytes": 30116
+    },
     "zodiac-tiger-384.webp": {
       "width": 384,
       "height": 384,
@@ -124,6 +139,11 @@
       "width": 320,
       "height": 320,
       "bytes": 28303
+    },
+    "zodiac-rabbit-720.webp": {
+      "width": 720,
+      "height": 720,
+      "bytes": 20392
     },
     "zodiac-rabbit-384.webp": {
       "width": 384,
@@ -140,6 +160,11 @@
       "height": 320,
       "bytes": 22730
     },
+    "zodiac-dragon-720.webp": {
+      "width": 720,
+      "height": 720,
+      "bytes": 33430
+    },
     "zodiac-dragon-384.webp": {
       "width": 384,
       "height": 384,
@@ -154,6 +179,11 @@
       "width": 320,
       "height": 320,
       "bytes": 24395
+    },
+    "zodiac-snake-720.webp": {
+      "width": 720,
+      "height": 720,
+      "bytes": 21056
     },
     "zodiac-snake-384.webp": {
       "width": 384,
@@ -170,6 +200,11 @@
       "height": 320,
       "bytes": 26071
     },
+    "zodiac-horse-720.webp": {
+      "width": 720,
+      "height": 720,
+      "bytes": 21918
+    },
     "zodiac-horse-384.webp": {
       "width": 384,
       "height": 384,
@@ -184,6 +219,11 @@
       "width": 320,
       "height": 320,
       "bytes": 23520
+    },
+    "zodiac-sheep-720.webp": {
+      "width": 720,
+      "height": 720,
+      "bytes": 21432
     },
     "zodiac-sheep-384.webp": {
       "width": 384,
@@ -200,6 +240,11 @@
       "height": 320,
       "bytes": 25510
     },
+    "zodiac-monkey-720.webp": {
+      "width": 720,
+      "height": 720,
+      "bytes": 26304
+    },
     "zodiac-monkey-384.webp": {
       "width": 384,
       "height": 384,
@@ -214,6 +259,11 @@
       "width": 320,
       "height": 320,
       "bytes": 27034
+    },
+    "zodiac-rooster-720.webp": {
+      "width": 720,
+      "height": 720,
+      "bytes": 26630
     },
     "zodiac-rooster-384.webp": {
       "width": 384,
@@ -230,6 +280,11 @@
       "height": 320,
       "bytes": 21491
     },
+    "zodiac-dog-720.webp": {
+      "width": 720,
+      "height": 720,
+      "bytes": 25776
+    },
     "zodiac-dog-384.webp": {
       "width": 384,
       "height": 384,
@@ -244,6 +299,11 @@
       "width": 320,
       "height": 320,
       "bytes": 26653
+    },
+    "zodiac-pig-720.webp": {
+      "width": 720,
+      "height": 720,
+      "bytes": 19770
     },
     "zodiac-pig-384.webp": {
       "width": 384,

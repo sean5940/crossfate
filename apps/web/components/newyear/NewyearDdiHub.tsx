@@ -6,6 +6,7 @@ import { DdiSoban, DdiTieLegend } from "@/components/newyear/DdiSoban";
 import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KR_PRIMARY_BUTTON, KrPiece } from "@/components/newyear/kr-ui";
 import { fillCopy, kitAlt, newyearCopy } from "@/components/newyear/newyear-copy";
+import { NewyearCardLink } from "@/components/newyear/NewyearCardLink";
 import { NewyearCrumbs } from "@/components/newyear/NewyearCrumbs";
 import { NewyearExplain } from "@/components/newyear/NewyearExplain";
 import { NewyearBar } from "@/components/newyear/NewyearHead";
@@ -85,6 +86,8 @@ export function NewyearDdiHub({ locale, stories }: { locale: NewyearLocale; stor
           })}
         </section>
       </div>
+
+      <NewyearCardLink locale={locale} uxKey="ux.newyear_ddi.02.card" className="mt-0.5 min-[1100px]:max-w-[936px]" />
 
       <footer className="mt-0.5 min-[1100px]:max-w-[936px]">
         <NewyearExplain locale={locale} />

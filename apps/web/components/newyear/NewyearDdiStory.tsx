@@ -1,4 +1,5 @@
 /** 띠 쪽에 붙는 긴 글의 구획이다. 글 파일이 있는 언어에서만 그린다. 모두 서버에서 그려 스크립트 없이도 다 읽힌다. */
+import Link from "next/link";
 import type { JSX } from "react";
 
 import { DdiGreetingSend } from "@/components/newyear/DdiGreetingSend";
@@ -11,12 +12,17 @@ import {
   KR_HEADLINE,
   KR_LABEL,
   KR_READING,
+  KR_SECONDARY_BUTTON,
+  KrIcon,
   KrPiece,
   KrWeave,
 } from "@/components/newyear/kr-ui";
 import { fillCopy, newyearDdiCopy, newyearMonthLabel } from "@/components/newyear/newyear-copy";
+import cardCopy from "@/i18n/newyear-card.json";
+import { isNewyearCardLocale } from "@/i18n/newyear-card-locales";
 import type { NewyearLocale } from "@/i18n/newyear-locales";
-import { ageInTargetYear } from "@/server/newyear/constants";
+import { cardHash } from "@/lib/newyear/card-link";
+import { ageInTargetYear, type DdiSlug } from "@/server/newyear/constants";
 import {
   birthGanjiName,
   ddiStoryCopy,
@@ -26,6 +32,7 @@ import {
   STORY_CHILD_FROM,
   type DdiStory,
 } from "@/server/newyear/ddi-story";
+import { newyearCardPath, newyearDdiPagePath } from "@/server/newyear/paths";
 
 const uxKey = (name: string) => `ux.newyear_ddi.01.${name}`;
 
@@ -145,15 +152,17 @@ export function DdiGreetings({
   locale,
   name,
   greetings,
-  path,
+  slug,
 }: {
   locale: NewyearLocale;
   name: string;
   greetings: DdiStory["greetings"];
-  path: string;
+  slug: DdiSlug;
 }): JSX.Element {
   const { story } = ddiStoryCopy(locale);
   const { send, copy, copied, copyFailed } = story;
+  const path = newyearDdiPagePath(locale, slug);
+  const card = isNewyearCardLocale(locale) ? { path: newyearCardPath(locale), label: cardCopy[locale].entry } : null;
   return (
     <KrPiece tone="ssuk" labelledBy="ddi-greet">
       <h2 id="ddi-greet" className={KR_HEADLINE}>
@@ -171,6 +180,17 @@ export function DdiGreetings({
               {greetings[kind]}
             </p>
             <DdiGreetingSend text={greetings[kind]} path={path} words={{ send, copy, copied, copyFailed }} uxKey={uxKey(`greeting_${kind}`)} />
+            {card === null ? null : (
+              <Link
+                href={`${card.path}${cardHash({ slug, to: kind })}`}
+                prefetch={false}
+                data-ux-key={uxKey(`greeting_${kind}.card`)}
+                className={`${KR_SECONDARY_BUTTON} mt-2`}
+              >
+                {card.label}
+                <KrIcon name="next" size={20} />
+              </Link>
+            )}
           </li>
         ))}
       </ul>
