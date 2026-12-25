@@ -56,6 +56,7 @@ describe("바닥글 링크", () => {
           "2027년 달력 /calendar/2027",
           "음력 양력 변환 /lunar",
           "24절기 /jeolgi",
+          "정월대보름 달 뜨는 시각 /daeboreum",
           "만 나이 계산기와 나이표 /age",
           "환갑·칠순·팔순 나이 /hwangap",
           "띠 순서 /zodiac",
@@ -73,8 +74,8 @@ describe("바닥글 링크", () => {
     const known = new Set(listPublicPages().flatMap((page) => page.paths.get(locale) ?? []));
     const groups = footerGroups(locale);
     const links = groups.flatMap((group) => group.links);
-    // 나이표와 환갑과 삼재와 신살과 절기와 육십갑자와 제사 쪽 넷은 한국어에만 있다. 한국 이름은 영어와 일본어에만 있다.
-    expect(links).toHaveLength(locale === "ko" ? 32 : locale === "en" || locale === "ja" ? 23 : 11);
+    // 나이표와 환갑과 정월대보름과 삼재와 신살과 절기와 육십갑자와 제사 쪽 넷은 한국어에만 있다. 한국 이름은 영어와 일본어에만 있다.
+    expect(links).toHaveLength(locale === "ko" ? 33 : locale === "en" || locale === "ja" ? 23 : 11);
     // 갈 곳이 없는 묶음은 제목도 그리지 않는다.
     expect(groups.map(({ id }) => id)).toEqual(locale === "ko" ? ["newyear", "fortune", "dates", "rites", "reading"] : ["newyear", "fortune", "dates", "reading"]);
     expect(new Set(groups.map(({ title }) => title)).size).toBe(groups.length);

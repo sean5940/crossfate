@@ -5,6 +5,7 @@ import { isTypePageLocale } from "@/content/type-pages/locales";
 import { isBellLocale } from "@/i18n/bell-locales";
 import { ABROAD_YEARS, isAbroadYearLocale, isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { DEFAULT_LOCALE, enabledLocales, isSupportedLocale, type AppLocale, type SupportedLocale } from "@/i18n/config";
+import { isDaeboreumLocale } from "@/i18n/daeboreum-locales";
 import { isFortuneCalendarLocale } from "@/i18n/fortune-calendar-locales";
 import { isGanjiLocale } from "@/i18n/ganji-locales";
 import { isHwangapLocale } from "@/i18n/hwangap-locales";
@@ -33,6 +34,7 @@ import { LUNAR_PATH } from "@/lib/lunar/paths";
 import { PAIR_MATCH_PATH } from "@/lib/pair-match/paths";
 import { GANJI_PATH } from "@/lib/ganji/paths";
 import { HWANGAP_PATH } from "@/lib/hwangap/paths";
+import { DAEBOREUM_PATH } from "@/lib/daeboreum/paths";
 import { NAME_MATCH_PATH } from "@/lib/name-match/paths";
 import { ZODIAC_PATH } from "@/lib/zodiac/paths";
 import { getGuideArticles } from "@/server/guides/guide-source";
@@ -170,6 +172,8 @@ const zodiacMatchRoutes = (locale: OperatorLocale): readonly string[] => (isZodi
 const nameMatchRoutes = (locale: OperatorLocale): readonly string[] => (isNameMatchLocale(locale) ? [NAME_MATCH_PATH] : []);
 /** 환갑·칠순·팔순 나이다. 글을 마친 언어에만 있다(i18n/hwangap-locales.ts). */
 const hwangapRoutes = (locale: OperatorLocale): readonly string[] => (isHwangapLocale(locale) ? [HWANGAP_PATH] : []);
+/** 정월대보름의 달 뜨는 시각이다. 한국어에만 있다(i18n/daeboreum-locales.ts). */
+const daeboreumRoutes = (locale: OperatorLocale): readonly string[] => (isDaeboreumLocale(locale) ? [DAEBOREUM_PATH] : []);
 /** 제사상 차림, 제사 순서, 지방 쓰는 법, 49재와 삼우제 날짜다. 한국어에만 있다(i18n/jesa-locales.ts). */
 const jesaRoutes = (locale: OperatorLocale): readonly string[] => (isJesaLocale(locale) ? [JESA_SANG_PATH, JESA_PATH, JESA_JIBANG_PATH, JESA_49JAE_PATH] : []);
 /** 24절기 쪽이다. 한국어에만 있다(i18n/jeolgi-locales.ts). */
@@ -204,6 +208,7 @@ function translatedRoutes(locale: OperatorLocale): readonly string[] {
     ...zodiacMatchRoutes(locale),
     ...nameMatchRoutes(locale),
     ...hwangapRoutes(locale),
+    ...daeboreumRoutes(locale),
     ...jesaRoutes(locale),
     ...jeolgiRoutes(locale),
     ...ganjiRoutes(locale),
@@ -237,6 +242,7 @@ export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string
     ...zodiacMatchRoutes("ko"),
     ...nameMatchRoutes("ko"),
     ...hwangapRoutes("ko"),
+    ...daeboreumRoutes("ko"),
     ...jesaRoutes("ko"),
     ...jeolgiRoutes("ko"),
     ...ganjiRoutes("ko"),

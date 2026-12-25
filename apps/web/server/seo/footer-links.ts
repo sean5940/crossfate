@@ -29,7 +29,7 @@ const GROUP_KEYS = {
     "bell",
   ],
   fortune: ["date_tool:manse", "date_tool:iljin", "omikuji", "sinsal_index", "pair_match", "zodiac_match_index", "name_match", "korean_name"],
-  dates: [`calendar:${NEWYEAR_TARGET_YEAR}`, "lunar", "jeolgi", "age", "hwangap", "zodiac", "ganji", "date_tool:taekil", "sonnal:index"],
+  dates: [`calendar:${NEWYEAR_TARGET_YEAR}`, "lunar", "jeolgi", "daeboreum", "age", "hwangap", "zodiac", "ganji", "date_tool:taekil", "sonnal:index"],
   rites: ["jesa", "jesa_sang", "jesa_jibang", "jesa_49jae"],
   reading: ["method", "guide_index", "type_index"],
 } as const satisfies Record<string, readonly string[]>;
