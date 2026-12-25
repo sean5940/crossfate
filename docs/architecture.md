@@ -181,7 +181,7 @@ crossfate/
   - 보관 기간이 지나 `purgeExpired` 가 지울 때는 `onResultDeleted` 를 거치지 않고 저장소 안에서 같은 정리를 한다. 구매 기록은 결과 삭제로 지우지 않고 보관 기간(`apps/web/lib/db/retention.ts`)에 따로 지운다.
   - 결과·궁합·그룹을 지우는 문장은 그 아이디의 주간 열람 줄(`weekly_views`)도 함께 지운다. D1 은 같은 `db.batch` 안에서 지우고(`apps/web/server/metrics/weekly-view-statements.ts`) 로컬은 메모리에 둔 줄을 지운다(`forgetLocalWeeklyViews`).
   - 결과를 지우는 새 경로는 이 목록을 모두 거쳐야 한다.
-  - 궁합 하나만 지우는 `deleteMyMatch` 는 `deleteMatch` 로 그 궁합과 주간 열람 줄만 지운다. 두 결과 가운데 하나를 만든 브라우저만 지울 수 있고 구매 기록이 있는 궁합은 지우지 않는다(`apps/web/server/invite/match-owner.ts`).
+  - 궁합 하나만 지우는 `deleteMyMatch` 는 `deleteMatch` 로 그 궁합과 주간 열람 줄만 지운다. 같은 사람이 두 번 넣은 궁합은 함께 지운다(받은 사람이 지우면 그 브라우저가 만든 결과의 것만). 두 결과 가운데 하나를 만든 브라우저만 지울 수 있고 구매 기록이 있는 궁합은 지우지 않는다(`apps/web/server/invite/match-owner.ts`).
 - 초대 화면에 모인 궁합: `apps/web/server/invite/friend-board.ts` 의 `loadFriendBoard` 가 그 결과가 든 최근 궁합 200건을 읽어 장면마다 잘 맞는 사람을 고른다. 결과를 만든 브라우저의 응답에서만 읽는다. 상대의 닉네임과 궁합 아이디만 화면으로 넘기고 상대의 생년월일과 결과 아이디는 넘기지 않는다. 궁합 화면의 결과 링크도 그 결과를 만든 브라우저에만 둔다.
 - 전에 넣은 생년월일로 바로 보기: 초대받은 브라우저에 소유 쿠키가 있으면 `apps/web/server/invite/one-tap.ts` 가 그 결과를 여섯 개까지 읽어 세 사람까지 단추로 낸다. 서버 액션 `matchWithMine` 은 소유 쿠키를 다시 확인하고 두 결과의 궁합이 이미 있으면(`findMatchBetween`) 새로 만들지 않는다. 결과와 소유 쿠키는 만들지 않는다. 동의를 받는 언어에서는 폼으로만 넣는다.
 - 매일 도는 정리: Worker 의 예약 작업이 `apps/web/lib/db/daily-cleanup.ts` 의 `runDailyCleanup` 을 부른다. 보관 기간이 지난 결과·구매 기록과 130일이 지난 뽑기 기록을 따로 지운다. 하나가 실패해도 다른 하나는 돌고 실패는 예약 작업의 실패로 남는다.
@@ -240,7 +240,7 @@ crossfate/
 자기 칸 이름은 화면마다 다르게 보인다. 앞말이 날짜마다 하나라 이름만으로 태어난 달과 날이 풀리기 때문이다.
 
 - 개인 결과: 이름과 글 전부(`birthCellView`). 한국어·영어·일본어·중국어 번체·태국어·베트남어에 나오고 나머지 세 언어에는 나오지 않는다.
-- 궁합: 두 사람의 태어난 계절과 띠로 지은 이름만(`birthCellSeasonView`). 이 화면은 남에게 보내는 화면이라 달과 날을 드러내지 않는다.
+- 궁합: 두 사람의 태어난 계절과 띠로 지은 이름만(`birthCellSeasonView`). 이 화면은 남에게 보내는 화면이라 달과 날을 드러내지 않는다. 그래도 점수와 유형을 거꾸로 셈하면 날짜가 좁혀진다. 이 점은 초대받은 사람의 폼 안내(`apps/web/i18n/friend-board.json` 의 `guestNotice`)가 알린다.
 - 그룹: 내 계절 이름만 보인다. 동료의 계절 이름은 `apps/web/lib/group-season-name-switch.ts` 로 꺼 두었다. 개인정보처리방침이 멤버에게 보이는 것을 동료 번호·점수·그해 한 줄로 적고 있어 방침을 고치고 알린 뒤에 켠다.
 
 이번 주·올해·그룹 운세는 `apps/web/i18n/fortune-calendar-locales.ts` 목록에 든 언어에만 있다. 언어를 더하는 차례도 그 파일 머리에 있다.

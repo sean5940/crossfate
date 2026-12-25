@@ -40,7 +40,7 @@ export function BoardSlots({ locale, board }: { locale: Locale; board: Pick<Frie
           <div key={axis} className="flex min-h-10 flex-wrap items-center justify-between gap-x-4 py-1.5">
             <dt className={`${KR_LABEL} text-(--kr-text-muted)`}>{slotLabel(copy, axis)}</dt>
             <dd className={names.length > 0 ? `${KR_BRAND} [overflow-wrap:anywhere] break-keep` : `${KR_LABEL} text-(--kr-text-muted)`}>
-              {empty ? null : names.length > 0 ? slotNames(locale, names) : copy.slotEmpty}
+              {empty ? null : names.length > 0 ? slotNames(locale, copy, names) : copy.slotEmpty}
             </dd>
           </div>
         ))}
@@ -56,13 +56,13 @@ export function BoardSlots({ locale, board }: { locale: Locale; board: Pick<Frie
 
 const slotLabel = (copy: FriendBoardCopy, axis: BoardAxis) => copy.slots[axis];
 
-function slotNames(locale: Locale, names: readonly string[]): string {
-  // 이름과 그 뒤의 수가 두 줄로 갈라지지 않게 줄이 바뀌지 않는 빈칸으로 잇는다.
+function slotNames(locale: Locale, copy: FriendBoardCopy, names: readonly string[]): string {
+  // 이름과 그 뒤의 번호나 「외 N명」 이 두 줄로 갈라지지 않게 줄이 바뀌지 않는 빈칸으로 잇는다.
   const shown = names
     .slice(0, SLOT_NAMES)
     .map((name) => name.replace(/ (?=\d+$)/, "\u00a0"))
     .join(locale === "ja" ? "、" : ", ");
-  return names.length > SLOT_NAMES ? `${shown}\u00a0+${names.length - SLOT_NAMES}` : shown;
+  return names.length > SLOT_NAMES ? `${shown}\u00a0${fmt(copy.slotMore, { count: names.length - SLOT_NAMES })}` : shown;
 }
 
 export function BoardPeople({ locale, people }: { locale: Locale; people: readonly FriendBoardPerson[] }): JSX.Element {

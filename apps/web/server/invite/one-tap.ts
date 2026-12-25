@@ -12,7 +12,7 @@ import { ownedIdsFromCookieHeader } from "@/lib/ownership";
 import { getReading, type StoredReading } from "@/lib/store";
 import { checkBirthAge } from "@/server/age-gate/check";
 
-import { isMyTest } from "./friend-board";
+import { isMyTest } from "./same-person";
 
 /** 쿠키가 많은 브라우저에서도 저장소를 이만큼만 읽는다. */
 const READ_LIMIT = 6;

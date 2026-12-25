@@ -69,7 +69,8 @@ export function PeopleStrip({
   return (
     <section className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[2px]">
       {profile.people.map((p, index) => (
-        <div key={p.name} data-ui="patch" className={patchClass("kr-saemosi")}>
+        // 두 사람의 이름이 같을 수 있어 차례를 열쇠로 쓴다.
+        <div key={index} data-ui="patch" className={patchClass("kr-saemosi")}>
           <p className={`${KR_CAPTION} [overflow-wrap:anywhere] text-(--kr-text-muted)`}>{p.name}</p>
           <p className={`${KR_BODY} mt-1 font-bold break-keep [overflow-wrap:anywhere]`}>
             {p.typeName}
