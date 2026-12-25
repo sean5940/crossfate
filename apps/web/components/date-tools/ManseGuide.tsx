@@ -21,13 +21,10 @@ import { findPublicPage } from "@/server/seo/public-pages";
 
 import type { ManseTable } from "./compute";
 import { dateToolKey, dateWords, pillarText, standalone } from "./messages";
+import { TABLE, TABLE_CELL, TABLE_HEAD } from "./table-ui";
 import { ELEMENT_BAND, glyphOf } from "./WoodType";
 
 const key = (name: string) => dateToolKey("manse", name);
-
-const CELL = "bg-(--kr-saemosi) px-2 py-2.5 dark:bg-(--kr-ottchil-raised)";
-const HEAD = `${KR_CAPTION} bg-(--kr-yeonchija) px-2 py-2 font-bold dark:bg-(--kr-jjok-night)`;
-const TABLE = "w-full border-separate border-spacing-[2px] bg-(--kr-seam-line)";
 
 function tableOf(input: BirthInput): ManseTable {
   const table = computeManseTable(input);
@@ -107,7 +104,7 @@ function StemTable({ copy, words }: { copy: DateToolScreenCopy; words: ManseGuid
         <thead>
           <tr>
             {[words.letter, words.element, words.thing, words.days].map((head) => (
-              <th key={head} scope="col" className={`${HEAD} text-left`}>
+              <th key={head} scope="col" className={`${TABLE_HEAD} text-left`}>
                 {head}
               </th>
             ))}
@@ -120,7 +117,7 @@ function StemTable({ copy, words }: { copy: DateToolScreenCopy; words: ManseGuid
             if (start === undefined) throw new Error(`${stem} 일간의 날짜를 찾지 못했다`);
             return (
               <tr key={id} id={id} data-ux-key={key("stem_row")} className="scroll-mt-4 target:outline-2 target:outline-(--kr-text)">
-                <th scope="row" className={`${CELL} text-left`}>
+                <th scope="row" className={`${TABLE_CELL} text-left`}>
                   <span className="flex flex-wrap items-center gap-x-2">
                     <span
                       aria-hidden="true"
@@ -132,14 +129,14 @@ function StemTable({ copy, words }: { copy: DateToolScreenCopy; words: ManseGuid
                     <span className={`${KR_LABEL} font-bold`}>{day.stems[id].label}</span>
                   </span>
                 </th>
-                <td className={`${CELL} ${KR_CAPTION}`}>
+                <td className={`${TABLE_CELL} ${KR_CAPTION}`}>
                   <span className={`inline-block border border-(--kr-text-muted) px-1.5 ${ELEMENT_BAND[STEM_ELEMENT[stem]]}`}>
                     {copy.names.elements[STEM_ELEMENT[stem]]}
                   </span>{" "}
                   <span className="whitespace-nowrap">{index % 2 === 0 ? words.yang : words.yin}</span>
                 </td>
-                <td className={`${CELL} ${KR_LABEL} break-keep`}>{standalone(day.stems[id].thing)}</td>
-                <td className={`${CELL} ${KR_CAPTION}`}>{fmt(words.dayList, { days: [0, 10, 20, 30].map((later) => start + later).filter((date) => date <= 31).join(words.daySep) })}</td>
+                <td className={`${TABLE_CELL} ${KR_LABEL} break-keep`}>{standalone(day.stems[id].thing)}</td>
+                <td className={`${TABLE_CELL} ${KR_CAPTION}`}>{fmt(words.dayList, { days: [0, 10, 20, 30].map((later) => start + later).filter((date) => date <= 31).join(words.daySep) })}</td>
               </tr>
             );
           })}
@@ -157,10 +154,10 @@ function TenGodTable({ copy, words }: { copy: DateToolScreenCopy; words: ManseGu
       <table aria-labelledby="manse-ten-gods" className={TABLE}>
         <thead>
           <tr>
-            <th scope="col" className={`${HEAD} w-[30%] text-left`}>
+            <th scope="col" className={`${TABLE_HEAD} w-[30%] text-left`}>
               {words.name}
             </th>
-            <th scope="col" className={`${HEAD} text-left`}>
+            <th scope="col" className={`${TABLE_HEAD} text-left`}>
               {words.meaning}
             </th>
           </tr>
@@ -168,10 +165,10 @@ function TenGodTable({ copy, words }: { copy: DateToolScreenCopy; words: ManseGu
         <tbody>
           {TEN_GODS.map((god) => (
             <tr key={god} data-ux-key={key("ten_god_row")}>
-              <th scope="row" className={`${CELL} ${KR_LABEL} text-left font-bold`}>
+              <th scope="row" className={`${TABLE_CELL} ${KR_LABEL} text-left font-bold`}>
                 {copy.names.tenGods[god]}
               </th>
-              <td className={`${CELL} ${KR_LABEL}`}>
+              <td className={`${TABLE_CELL} ${KR_LABEL}`}>
                 {joinSentences(copy.locale, tenGods[god].relation, tenGods[god].old)}
               </td>
             </tr>
@@ -257,11 +254,11 @@ function Cases({ copy, words }: { copy: DateToolScreenCopy; words: ManseGuideCop
             <table aria-labelledby={`manse-case-${id}`} className={`${TABLE} mt-3`}>
               <thead>
                 <tr>
-                  <th scope="col" className={`${HEAD} text-left`}>
+                  <th scope="col" className={`${TABLE_HEAD} text-left`}>
                     {words.when}
                   </th>
                   {columns.map((column) => (
-                    <th key={column} scope="col" className={`${HEAD} w-[24%] text-center`}>
+                    <th key={column} scope="col" className={`${TABLE_HEAD} w-[24%] text-center`}>
                       {copy.manse[column]}
                     </th>
                   ))}
@@ -277,13 +274,13 @@ function Cases({ copy, words }: { copy: DateToolScreenCopy; words: ManseGuideCop
                   });
                   return (
                     <tr key={`${input.date}${input.time}${label}`} data-ux-key={key(`case_${id}`)}>
-                      <th scope="row" className={`${CELL} ${KR_CAPTION} text-left font-medium break-keep`}>
+                      <th scope="row" className={`${TABLE_CELL} ${KR_CAPTION} text-left font-medium break-keep`}>
                         {standalone(fmt(words.labels[label], { when: `${date} ${input.time}` }))}
                       </th>
                       {columns.map((column) => {
                         const pillar = table[column]?.pillar;
                         return (
-                          <td key={column} className={`${CELL} ${KR_LABEL} text-center font-bold whitespace-nowrap`}>
+                          <td key={column} className={`${TABLE_CELL} ${KR_LABEL} text-center font-bold whitespace-nowrap`}>
                             {pillar ? pillarText(copy, pillar) : null}
                           </td>
                         );
