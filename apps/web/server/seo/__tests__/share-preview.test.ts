@@ -10,7 +10,7 @@ import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getMessages } from "@/i18n/messages";
-import { listShareCards, SHARE_PREVIEW_MAX_BYTES, type ShareManifest } from "@/scripts/share-preview/cards";
+import { listShareCards, maxBytesOf, type ShareManifest } from "@/scripts/share-preview/cards";
 
 import { SITE_LOCALES } from "../locales";
 import { listPublicPages, type PublicPageKind } from "../public-pages";
@@ -47,6 +47,8 @@ const HEAD_FILES: Readonly<Record<PublicPageKind, string>> = {
   age_year: "server/seo/birth-year-head.ts",
   sinsal_index: "server/seo/sinsal-head.ts",
   sinsal: "server/seo/sinsal-head.ts",
+  korean_name: "server/seo/korean-name-head.ts",
+  korean_name_how: "server/seo/korean-name-head.ts",
   guide_index: "app/[locale]/guides/page.tsx",
   guide: "app/[locale]/guides/[slug]/page.tsx",
 };
@@ -91,14 +93,14 @@ describe("공유 미리보기", () => {
     }
   });
 
-  it("저장소의 그림이 지금 내용으로 그린 1200×630 JPEG 이고 60KB 를 넘지 않는다", async () => {
+  it("저장소의 그림이 지금 내용으로 그린 1200×630 JPEG 이고 60KB(이름 카드는 40KB)를 넘지 않는다", async () => {
     const cards = listShareCards();
     expect(manifest.images).toEqual(Object.fromEntries(cards.map((card) => [card.path, card.hash])));
-    for (const { path: at } of cards) {
+    for (const { path: at, card } of cards) {
       const bytes = readPublic(at);
       const { format, width, height } = await sharp(bytes).metadata();
       expect({ format, width, height }, at).toEqual({ format: "jpeg", ...SHARE_PREVIEW_SIZE });
-      expect(bytes.length, at).toBeLessThanOrEqual(SHARE_PREVIEW_MAX_BYTES);
+      expect(bytes.length, at).toBeLessThanOrEqual(maxBytesOf(card));
     }
   });
 

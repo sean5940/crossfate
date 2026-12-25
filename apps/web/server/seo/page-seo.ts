@@ -7,10 +7,12 @@ import { calendarCopy } from "@/content/calendar";
 import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import { SINSAL_INDEX } from "@/content/sinsal/index-page";
 import { SINSAL_PAGES } from "@/content/sinsal/pages";
+import { koreanNameCopy, koreanNameHowCopy } from "@/content/korean-name";
 import { isTypePageLocale } from "@/content/type-pages/locales";
 import { isBellLocale } from "@/i18n/bell-locales";
 import { isAbroadYearLocale, isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
+import { isKoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { getMessages } from "@/i18n/messages";
 import { fmt } from "@/i18n/format";
 import { isSinsalLocale } from "@/i18n/sinsal-locales";
@@ -187,6 +189,12 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "newyear_ddi_index":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiHubPageTitle(locale);
+    case "korean_name":
+      if (!isKoreanNameIndexedLocale(locale)) throw missing(page, locale);
+      return withBrand(koreanNameCopy(locale).seo.title, locale);
+    case "korean_name_how":
+      if (!isKoreanNameIndexedLocale(locale)) throw missing(page, locale);
+      return withBrand(koreanNameHowCopy(locale).seo.title, locale);
     case "sinsal_index":
     case "sinsal":
       return withBrand(sinsalText(page, locale).title, locale);
@@ -317,6 +325,12 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "newyear_ddi_index":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return ddiStoryCopy(locale).hub.title;
+    case "korean_name":
+      if (!isKoreanNameIndexedLocale(locale)) throw missing(page, locale);
+      return koreanNameCopy(locale).page.title;
+    case "korean_name_how":
+      if (!isKoreanNameIndexedLocale(locale)) throw missing(page, locale);
+      return koreanNameHowCopy(locale).title;
     case "sinsal_index":
     case "sinsal":
       return sinsalText(page, locale).name;
