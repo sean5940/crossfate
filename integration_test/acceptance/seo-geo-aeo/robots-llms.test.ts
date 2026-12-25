@@ -28,6 +28,7 @@ vi.mock("@/server/seo/release", () => ({ isIndexingReleased: () => true, SEO_IND
 const YEARLESS_NAMES: Readonly<Record<string, string>> = {
   "/age": "만 나이 계산기와 나이표",
   "/hwangap": "환갑·칠순·팔순 나이",
+  "/jeolgi": "24절기 날짜와 시간",
   "/samjae": "올해와 내년의 삼재띠",
   "/newyear/greetings": "연말·새해 인사말",
   "/en/newyear/greetings": "Happy New Year in Korean",
