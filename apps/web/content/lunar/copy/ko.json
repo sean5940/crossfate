@@ -80,7 +80,7 @@
       }
     },
     "ten": {
-      "chuseok": "추석은 해마다 이 날이에요",
+      "chuseok": "추석 날짜, 앞으로 10년",
       "title": "{lunar}, 10년치 양력 날짜",
       "columns": { "year": "해", "date": "양력 날짜" },
       "none": "없음",
