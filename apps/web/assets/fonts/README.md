@@ -4,8 +4,9 @@
 
 | 파일 | 원본 | 쓰는 곳 |
 |---|---|---|
-| `hahmlet-var.woff2` | Hahmlet 가변(굵기 100~900) | 화면 제목 |
-| `gothic-a1-400.woff2`·`-500`·`-700` | Gothic A1 | 화면 본문 |
+| `core/serif-*.woff2`·`core/sans-*.woff2` | 아래 두 원본을 굵기마다 핵심 벌과 나머지 벌로 나눈 것이다. `fonts:core` 가 만든다 | 화면 제목과 본문 |
+| `hahmlet-var.woff2` | Hahmlet 가변(굵기 100~900) | 화면에는 싣지 않는다. 제목 글꼴과 다른 Hahmlet 조각을 여기서 뽑는다 |
+| `gothic-a1-400.woff2`·`-500`·`-700` | Gothic A1 | 화면에는 싣지 않는다. 본문 글꼴을 여기서 뽑는다 |
 | `noto-serif-kr-700-branches.ttf` | Noto Serif KR 굵기 700 | 낙관의 지지 열두 글자. 화면과 공유 이미지 |
 | `noto-serif-kr-700-ganji.ttf` | Noto Serif KR 굵기 700. 천간 열 자와 지지 열두 자만 담았다. 2026-12-25 에 Google Fonts CSS API 의 `text=` 로 받았다 | 만세력 활자와 일간 카드 공유 그림 |
 | `hahmlet-700-names.ttf`·`noto-serif-kr-700-names.ttf` | Hahmlet 700, Noto Serif KR 700. 이름 143개에 쓴 한글과 한자(뒤의 것은 부수 표의 글자까지)만 담았다. `names:glyphs` 가 Google Fonts CSS API 의 `text=` 로 받는다 | 한국 이름 화면(`/korean-name`)의 한글과 한자 |
@@ -14,6 +15,30 @@
 | `hahmlet-700-og-title.ttf` | Hahmlet 굵기 700 | 공유 이미지에 나오는 정해진 한국어 글(유형 이름과 앞말, 자기 칸 이름, 궁합 등급, 뽑기 등급, 요일 줄, 고정 문구)과 ASCII |
 
 woff2 는 `pyftsubset` 으로 완성형 한글 2,350자, 자모, 라틴·라틴 확장, 문장 부호만 남겼다. 그 밖의 글자는 다음 순위 글꼴로 그린다.
+
+## 핵심 벌과 나머지 벌
+
+화면 글꼴은 굵기마다 두 벌이다. 두 벌을 합치면 원본의 글자와 같고 서로 겹치지 않는다.
+
+- 핵심 벌(`core/<서체>-<굵기>-core.woff2`)에는 화면이 그리는 글자를 담는다. 보통 쪽은 이 가운데 네 벌(제목 700, 본문 400·500·700)만 받는다.
+- 나머지 벌(`core/<서체>-<굵기>-rest.woff2`)에는 그 밖의 글자를 담는다. 브라우저는 별명처럼 핵심 벌에 없는 글자가 화면에 나올 때만 받는다. 글자의 범위(`unicode-range`)는 `components/newyear/fonts-rest.ts` 에 있다.
+- 핵심 벌의 글자 목록은 `core/<서체>-<굵기>.txt` 다. 세 가지를 더한 것이다: 개발 서버의 한국어·영어 화면이 그린 글자, 화면을 다 열 수 없는 글(산통 시조, 그림에만 쓰는 글)의 글자, 한국어 자료에 자주 나오는 글자.
+- 핵심 벌에는 브라우저가 스스로 켜는 글꼴 기능과 `tabular-nums` 만 남겼다. `small-caps` 같은 다른 기능을 새로 쓰려면 `scripts/fonts/core.mts` 의 `CORE_FEATURES` 에 더한다.
+- 제목 글꼴의 굵기는 400·500·700 뿐이다. 다른 굵기를 쓰면 가까운 굵기로 그려진다.
+
+**글을 많이 더한 뒤에는 다시 만든다.** 다시 만들지 않아도 글자는 그대로 보이지만 그 쪽은 나머지 벌까지 받아 느려진다.
+
+```
+# 개발 서버를 켜 두고(언어 스위치는 ko,en 을 켠다) 글자 목록부터 다시 만든다. 10분쯤 걸린다.
+corepack pnpm --filter @crossfate/web fonts:core --server=http://localhost:3000
+# 저장소의 글자 목록만으로 글꼴을 다시 만든다. 서버가 없어도 된다.
+corepack pnpm --filter @crossfate/web fonts:core --from-lists
+```
+
+HarfBuzz 의 `hb-subset` 15.2.0 이 있어야 한다. 크기 한도(핵심 여섯 벌 380KB, 보통 쪽 네 벌 300KB)를 넘으면 명령이 실패로 끝난다. 그때는 `scripts/fonts/core.mts` 의 `FREQUENT` 를 줄인다.
+서버를 도는 명령은 지어낸 사람으로 결과를 만든다. 그래서 이 기기의 개발 서버가 아닌 주소를 주면 공개 쪽만 연다.
+
+## 한 화면에만 쓰는 조각
 
 `hahmlet-700-og-title.ttf` 에 없는 글자는 그 글자만 기본 글꼴로 그려진다. 유형 이름이나 공유 이미지 문구를 바꾸면 `components/og/__tests__/og-title-font.test.ts` 가 빠진 글자를 알려 준다. 그 글자를 더해 `pyftsubset` 으로 다시 뽑는다.
 

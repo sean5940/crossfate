@@ -149,8 +149,11 @@ export async function drawWishPicture({
   fontFamily: string;
 }): Promise<Blob | null> {
   try {
-    // 화면에 한 번도 쓰지 않은 글자는 글꼴 조각이 아직 없다.
-    await Promise.all(sheets.map(({ letter }) => document.fonts?.load(`700 44px ${fontFamily}`, letter.text))).catch(() => {});
+    // 화면에 한 번도 쓰지 않은 굵기와 글자는 글꼴 조각이 아직 없다.
+    await Promise.all([
+      document.fonts?.load(`700 44px ${fontFamily}`, sheets.map(({ letter }) => letter.text).join("") + place),
+      document.fonts?.load(`500 32px ${fontFamily}`, bellAddress(address)),
+    ]).catch(() => {});
     const scene = sheets.length > 1 ? SAVED_PAIR : SAVED;
     const { width, height } = scene;
     const canvas = document.createElement("canvas");
