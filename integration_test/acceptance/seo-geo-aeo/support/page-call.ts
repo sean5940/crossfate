@@ -102,6 +102,9 @@ export function pageCall(url: string): PageTarget {
   if (head === "newyear" && tail === "card" && more.length === 0) {
     return { module: `${APP}/newyear/card/page.tsx`, params: { locale } };
   }
+  if (head === "newyear" && tail === "tojeong" && more.length === 0) {
+    return { module: `${APP}/newyear/tojeong/page.tsx`, params: { locale } };
+  }
   if (head === "newyear" && tail === "family" && more.length === 0) {
     return { module: `${APP}/newyear/family/page.tsx`, params: { locale } };
   }

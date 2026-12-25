@@ -40,15 +40,9 @@
         "failed": "Something went briefly wrong. Please try again."
       }
     },
-    "sample": {
-      "title": "Here's what you'll see",
-      "summary": "A year that shines when you build it up step by step.",
-      "ddi": "Rat (Jwi)",
-      "samjae": "Not a samjae year",
-      "note": "Sample result. Your own date gives your own reading."
-    },
     "result": {
       "summaryTitle": "Your year at a glance",
+      "guaNumber": "Tojeong Bigyeol number {key}",
       "ddiTitle": "Your zodiac sign and samjae",
       "ddiName": "{name}",
       "basisBoth": "By Ipchun and Seollal",

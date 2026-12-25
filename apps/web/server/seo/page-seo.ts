@@ -7,6 +7,7 @@ import { calendarCopy } from "@/content/calendar";
 import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import { SINSAL_INDEX } from "@/content/sinsal/index-page";
 import { SINSAL_PAGES } from "@/content/sinsal/pages";
+import { tojeongCopy } from "@/content/tojeong";
 import { koreanNameCopy, koreanNameHowCopy } from "@/content/korean-name";
 import { methodCopy } from "@/content/method";
 import { lunarCopy } from "@/content/lunar";
@@ -22,6 +23,7 @@ import { isMethodLocale } from "@/i18n/method-locales";
 import { fmt } from "@/i18n/format";
 import { isSinsalLocale } from "@/i18n/sinsal-locales";
 import { isZodiacLocale } from "@/i18n/zodiac-locales";
+import { isTojeongLocale } from "@/i18n/tojeong-locales";
 import { compareHeading, compareMetaTitle, findCompare } from "@/lib/compareGuide";
 import { DATE_TOOL_ENTRIES, type DateTool } from "@/lib/date-tools/entries";
 import { sonnalMonthOf } from "@/lib/date-tools/sonnal";
@@ -173,6 +175,9 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "newyear":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearEntryPageTitle(locale);
+    case "newyear_tojeong":
+      if (!isTojeongLocale(locale)) throw missing(page, locale);
+      return withBrand(tojeongCopy(locale).seo.title, locale);
     case "newyear_family":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearFamilyPageTitle(locale);
@@ -318,6 +323,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "newyear":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearCopy(locale).title;
+    case "newyear_tojeong":
+      if (!isTojeongLocale(locale)) throw missing(page, locale);
+      return tojeongCopy(locale).heading;
     case "newyear_family":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearFamilyCopy(locale).title;
