@@ -14,13 +14,16 @@ import type { AppLocale } from "@/i18n/config";
 import { publicPath } from "@/i18n/public-path";
 import { dateToolHref, type DateTool } from "@/lib/date-tools/entries";
 import { sonnalHref } from "@/lib/date-tools/sonnal";
+import { nowInKorea } from "@/server/date-tools/first-look";
 
 import { DateToolScreen } from "./DateToolScreen";
 import { AlmanacFigure } from "./figures";
 import { ReceivedCard } from "./DayMaster";
+import { IljinToday, IljinWeek } from "./IljinToday";
 import { ManseExample } from "./ManseExample";
 import { ManseGuide } from "./ManseGuide";
 import { dateToolKey } from "./messages";
+import { TaekilRules, TaekilSample } from "./TaekilLook";
 
 const WIDE_COLUMNS = "min-[1100px]:grid-cols-[minmax(0,560fr)_minmax(0,336fr)]";
 
@@ -159,6 +162,7 @@ export function DateToolPage({
   received?: Stem | null;
 }): JSX.Element {
   const copy = dateToolCopy(locale);
+  const today = nowInKorea();
   return (
     <PageFrame
       locale={locale}
@@ -180,6 +184,9 @@ export function DateToolPage({
         {received === null ? null : (
           <ReceivedCard copy={dateToolScreenCopy(locale)} day={manseDayCopy(locale)} stem={received} />
         )}
+        {tool === "iljin" ? (
+          <IljinToday locale={locale} today={today} className="min-[1100px]:col-start-2 min-[1100px]:row-start-2" />
+        ) : null}
         <DateToolScreen
           tool={tool}
           copy={dateToolScreenCopy(locale)}
@@ -199,9 +206,19 @@ export function DateToolPage({
             <SonnalEntry locale={locale} copy={copy} />
             <CalendarEntry locale={locale} uxKey={dateToolKey("taekil", "link_calendar")} />
           </div>
-        ) : tool === "manse" ? null : (
-          <Guide tool={tool} copy={copy} />
-        )}
+        ) : null}
+        {tool === "taekil" ? (
+          <div className="mt-4 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-10 min-[1100px]:col-span-2">
+            <TaekilRules locale={locale} />
+            <TaekilSample locale={locale} today={today} />
+          </div>
+        ) : null}
+        {tool === "iljin" ? (
+          <div className="mt-4 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-10 min-[1100px]:col-span-2">
+            <IljinWeek locale={locale} today={today} />
+            <Guide tool={tool} copy={copy} />
+          </div>
+        ) : null}
       </div>
     </PageFrame>
   );
