@@ -99,6 +99,109 @@
       "signsNote": "괄호 안은 {year}년 생일이 지난 뒤의 만 나이예요.",
       "signItem": "{year}년생({age})"
     },
+    "ageYear": {
+      "title": "{year}년생 나이와 띠",
+      "metaTitle": "{year}년생 나이, {at}년 만 {age}세 {sign} · 교차운세",
+      "metaDescription": "{year}년생은 {at}년 생일이 지나면 만 {age}세, 세는나이로 {counting}살이에요. {ganji}년 {sign}이고 {lastDay}까지 태어났으면 {before}예요. 삼재와 환갑 해도 봐요.",
+      "lead": "{ganji}년에 태어난 {color} {sign}예요. {lastDay}까지 태어났으면 {before}예요.",
+      "agesTitle": "올해와 내년 나이",
+      "yearCell": "{year}년",
+      "thisYear": "올해",
+      "nextYear": "내년",
+      "full": "만 {age}세",
+      "before": "생일 전이면 만 {age}세",
+      "counting": "세는나이",
+      "countingValue": "{age}살",
+      "yearAge": "연 나이",
+      "yearAgeValue": "{age}세",
+      "newYear": "{year}년 설날",
+      "newYearNote": "이날부터 {sign}예요.",
+      "samjae": "{sign} 삼재",
+      "samjaeValue": "{from}~{to}년",
+      "samjaeNow": "올해가 그 가운데 {order}예요. 다음은 만 {age}세가 되는 {next}년부터예요.",
+      "samjaeNext": "만 {age}세가 되는 해부터예요. 지난번은 {from}~{to}년이었어요.",
+      "hwangap": "환갑",
+      "hwangapNote": "만 60세 생일이에요.",
+      "toolTitle": "생일을 골라 내 나이와 띠 보기",
+      "turn": {
+        "newYearFirst": "{lastDay}까지 태어났으면 {before}, 설날인 {newYear}부터는 {after}예요. 사주에서는 {ipchun} 입춘에 해가 바뀐다고 봐요. 설날부터 입춘 사이에 태어났으면 사주로는 아직 {before}예요.",
+        "ipchunFirst": "{lastDay}까지 태어났으면 {before}, 설날인 {newYear}부터는 {after}예요. 사주에서는 {ipchun} 입춘에 해가 바뀐다고 봐요. 입춘부터 설날 사이에 태어났으면 사주로는 벌써 {after}예요.",
+        "sameDay": "{lastDay}까지 태어났으면 {before}, 설날인 {newYear}부터는 {after}예요. 이해는 입춘도 같은 날이에요. {ipchun} 전에 태어났으면 사주로는 아직 {before}예요."
+      },
+      "screen": {
+        "title": "{year}년생의 여덟 폭 병풍",
+        "lead": "조선 후기에는 돌잔치부터 회갑까지 한 사람의 일생을 병풍에 그리고 평생도라고 불렀어요.",
+        "names": {
+          "birth": "태어난 해",
+          "oldSchool": "국민학교 입학",
+          "school": "초등학교 입학",
+          "adult": "성년",
+          "now": "지금",
+          "hwangap": "환갑",
+          "chilsun": "칠순",
+          "palsun": "팔순",
+          "misu": "미수",
+          "hundred": "백 살"
+        },
+        "notes": {
+          "birth": "{ganji}년",
+          "schoolTogether": "법대로라면 한 해에 태어난 모두가 함께",
+          "schoolEarly2": "법대로라면 1·2월생은 {at}년",
+          "schoolEarly3": "법대로라면 1~3월생은 {at}년",
+          "adult19": "만 19세 생일",
+          "adult20": "만 20세 생일",
+          "adult1993": "7월 1일까지 태어났으면 만 20세 생일, 그 뒤면 법이 바뀐 7월 1일",
+          "adult1994": "7월 1일까지 태어났으면 법이 바뀐 7월 1일, 그 뒤면 만 19세 생일",
+          "now": "만 {age}세",
+          "hwangap": "만 60세 생일",
+          "chilsun": "세는나이 70",
+          "palsun": "세는나이 80",
+          "misu": "세는나이 88",
+          "hundred": "세는나이 100"
+        },
+        "ago": "{count}년 전",
+        "now": "올해",
+        "ahead": "{count}년 뒤"
+      },
+      "care": {
+        "title": "{year}년생이 챙길 해",
+        "names": { "checkup": "국가건강검진", "pension": "국민연금" },
+        "checkupNote": "내가 받는 해인지는 국민건강보험공단의 「건강검진 대상 조회」에서 확인할 수 있어요.",
+        "texts": {
+          "checkupEven": "{year}년은 짝수 해라 검진도 짝수 해에 받아요. 다음은 {at}년이에요. 사무직이 아닌 직장인은 해마다 받아요.",
+          "checkupEvenNow": "{year}년은 짝수 해라 검진도 짝수 해에 받아요. 올해가 받는 해이고 다음은 {next}년이에요. 사무직이 아닌 직장인은 해마다 받아요.",
+          "checkupOdd": "{year}년은 홀수 해라 검진도 홀수 해에 받아요. 다음은 {at}년이에요. 사무직이 아닌 직장인은 해마다 받아요.",
+          "checkupOddNow": "{year}년은 홀수 해라 검진도 홀수 해에 받아요. 올해가 받는 해이고 다음은 {next}년이에요. 사무직이 아닌 직장인은 해마다 받아요.",
+          "pension": "가입 기간 10년을 채웠으면 {at}년, 만 {age}세 생일이 지난 뒤부터 받아요.",
+          "pensionAhead": "가입 기간 10년을 채우면 {at}년, 만 {age}세 생일이 지난 뒤부터 받아요. 지금 법으로 센 해예요."
+        }
+      },
+      "same": {
+        "title": "나와 같은 {sign}",
+        "color": "{ganji}년의 첫 글자 {stem:이} {element:을} 뜻해 {color} {animal}의 해라고 불러요.",
+        "pairBoth": "띠동갑은 열두 살 위 {older}년생과 열두 살 아래 {younger}년생이에요.",
+        "pairOlder": "띠동갑은 열두 살 위 {older}년생이에요.",
+        "sixty": "간지까지 같은 해는 {before}년과 {after}년이에요.",
+        "row": "{year}년생",
+        "older": "{count}살 위",
+        "younger": "{count}살 아래",
+        "age": "{at}년 만 {age}세"
+      },
+      "nicknames": { "2007": "그때는 황금돼지해라는 별명이 유행했어요." },
+      "korea": {
+        "title": "{year}년, 그해 한국은",
+        "births": "이해에 태어난 아기는 {count}명이에요. {latest}년에 태어난 아기의 {ratio}배예요.",
+        "source": "태어난 아기 수: 국가데이터처 인구동향조사"
+      },
+      "share": {
+        "title": "동갑에게 보내기",
+        "text": "{year}년생은 {at}년에 만 {age}세예요. 띠와 삼재, 환갑 해도 같이 봐요.",
+        "share": "공유",
+        "copy": "링크 복사",
+        "copied": "복사했어요"
+      },
+      "neighbor": "{year}년생 나이와 띠 보기"
+    },
     "year": {
       "title": "{year}년은 {color} {animal}의 해",
       "metaTitle": "{year}년은 무슨 해? {ganji}년 {color} {animal}띠 해, 설날과 삼재 · 교차운세",
