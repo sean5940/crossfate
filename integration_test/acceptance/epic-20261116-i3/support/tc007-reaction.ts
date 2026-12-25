@@ -1,5 +1,5 @@
 /**
- * TC-007(반응 키 세 문맥) 도움이다. 표본 결과 넣기·세 문맥 정의·기록하는 결과 읽기 원천·켜진 언어 목록을 바꾸는 모듈 대체 값·
+ * TC-007(언어 문맥별 반응 키) 도움이다. 표본 결과 넣기·언어 문맥 정의·기록하는 결과 읽기 원천·켜진 언어 목록을 바꾸는 모듈 대체 값·
  * 결과별 키 표를 둔다.
  *
  * - 시험 파일은 머리의 `vi.mock` 줄(`server-only`·`@/lib/db`·구매 저장소·`next/headers`·`next/navigation`·`next/cache`)과
@@ -14,11 +14,20 @@ import type { BirthInput } from "@crossfate/engines";
 
 import { R0 } from "./heads";
 
-/** 반응 요청의 언어 문맥이다. `locale` 은 화면 읽기에 넘기는 값이고 나머지 둘은 요청 헤더·쿠키다. `zz` 는 켜지지 않은 언어 코드다. */
+/**
+ * 반응 요청의 언어 문맥이다. `locale` 은 화면 읽기에 넘기는 값이고 나머지 둘은 요청 헤더·쿠키다.
+ * 시험이 켜 둔 언어는 `ko`·`en` 이라 `ja` 부터는 모두 켜지지 않은 언어 코드다. 화면이 있는 여섯 언어를 모두 읽어
+ * 어느 언어를 열어도 화면 항목 키가 같은지 본다.
+ * `zz` 는 화면이 없는 코드다. 그 주소는 404 라 화면 읽기가 없고(`locale: null`) 요청 헤더·쿠키에만 싣는다.
+ */
 export const CONTEXTS = [
   { name: "ko", locale: "ko", acceptLanguage: "ko-KR,ko;q=0.9", cookieLocale: "ko" },
   { name: "en", locale: "en", acceptLanguage: "en-US,en;q=0.9", cookieLocale: "en" },
-  { name: "zz", locale: "zz", acceptLanguage: "zz", cookieLocale: "zz" },
+  { name: "ja", locale: "ja", acceptLanguage: "ja-JP,ja;q=0.9", cookieLocale: "ja" },
+  { name: "zh-hant", locale: "zh-hant", acceptLanguage: "zh-TW,zh;q=0.9", cookieLocale: "zh-hant" },
+  { name: "th", locale: "th", acceptLanguage: "th-TH,th;q=0.9", cookieLocale: "th" },
+  { name: "vi", locale: "vi", acceptLanguage: "vi-VN,vi;q=0.9", cookieLocale: "vi" },
+  { name: "zz", locale: null, acceptLanguage: "zz", cookieLocale: "zz" },
 ] as const;
 export type ReactionContext = (typeof CONTEXTS)[number];
 export type ContextName = ReactionContext["name"];
@@ -85,18 +94,7 @@ export interface ResultKeyRow {
   apiError: string | null;
 }
 
-/** 결과 하나의 문맥 읽기를 만든다. `zz` 를 못 받으면 `ko` 읽기 사본에서 `locale` 칸만 `zz` 로 바꾼다(테스트 계획 TC-007 동작). */
-async function readingFor(input: BirthInput, locale: string, canonical: object): Promise<object> {
-  const { buildResultReading } = await import("@/server/result-view/result-reading");
-  if (locale === "ko") return canonical;
-  try {
-    return await buildResultReading(input, locale as never, R0());
-  } catch {
-    return { ...canonical, locale };
-  }
-}
-
-/** 표본 결과마다 세 문맥의 화면 항목 키와 반응 API 키 목록을 모은다. 시험 D1 에 표본이 들어 있어야 한다. */
+/** 표본 결과마다 문맥별 화면 항목 키와 반응 API 키 목록을 모은다. 시험 D1 에 표본이 들어 있어야 한다. */
 export async function collectKeyRows(sample: readonly { id: string; input: BirthInput }[]): Promise<ResultKeyRow[]> {
   const { buildResultReading } = await import("@/server/result-view/result-reading");
   const { REACTION_KEY_LOCALE, reactionItemsForLocale, reactionKeysOfResult } = await import("@/server/result-view/reaction-keys");
@@ -109,8 +107,9 @@ export async function collectKeyRows(sample: readonly { id: string; input: Birth
     const canonical = await buildResultReading(person.input, REACTION_KEY_LOCALE, R0());
     const screen = {} as Record<ContextName, string[]>;
     for (const context of CONTEXTS) {
-      const localized = await readingFor(person.input, context.locale, canonical);
-      screen[context.name] = reactionItemsForLocale(canonical, localized as typeof canonical).map((item) => item.itemKey);
+      // 화면이 없는 언어의 요청은 다른 언어 화면에서 고른 키를 싣고 온다.
+      const localized = context.locale === null ? canonical : await buildResultReading(person.input, context.locale, R0());
+      screen[context.name] = reactionItemsForLocale(canonical, localized).map((item) => item.itemKey);
     }
 
     const { source, locales } = recordingSource(getResultReadingSource());

@@ -91,7 +91,7 @@ export default async function SystemPage({ params }: Params) {
           </Patch>
 
           {guide.calculator && manse !== undefined && (
-            <div data-ui="patch" className={patchClass("kr-chija")}>
+            <div data-ui="patch" className={patchClass("kr-yeonchija")}>
               <p className={KR_BODY}>{guide.calculator.lead}</p>
               <Button variant="secondary" href={manse} className="mt-4">
                 {guide.calculator.cta}

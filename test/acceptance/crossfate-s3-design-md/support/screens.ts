@@ -109,7 +109,9 @@ export async function publicScreens(baseUrl: string, seed: Seed): Promise<Public
 export async function showScreen(page: Page, baseUrl: string, screen: PublicScreen, where: string): Promise<void> {
   expect(await visit(page, `${baseUrl}${screen.path}`), `${where} 응답`).toBe(200);
   const ready = screen.ready ?? sel(screen.primary);
-  expect.soft(await visible(page.locator(ready), 20_000), `${where} 다 그려짐 (${ready})`).toBe(true);
+  // 뽑기 화면은 장면 자리와 정지 그림을 둘 다 DOM 에 두고 하나만 보인다. 보이는 것을 고르지 않으면 정지 그림으로
+  // 물러선 화면에서 앞에 있는 숨은 장면 자리만 기다리다 떨어진다.
+  expect.soft(await visible(page.locator(ready).filter({ visible: true }), 20_000), `${where} 다 그려짐 (${ready})`).toBe(true);
   await settle(page);
 }
 
