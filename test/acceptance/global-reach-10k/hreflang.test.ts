@@ -75,14 +75,12 @@ describe("대체 언어 링크", () => {
     });
     expect.soft(differs.length, "hreflangLinksOf 가 직접 센 목록과 다른 응답 수").toBe(0);
 
-    // 한국어 전용 종류는 모든 요소에서 영어 hreflang 이 없다.
-    // 유형 쪽은 표가 한국어 전용으로 정할 때만 든다. 지금은 영어 판 32쪽이 있어 TC-seo-geo-aeo-006 이 영어 짝을 요구한다.
+    // 한국어 전용 종류는 모든 요소에서 영어 hreflang 이 없다. 지금은 모든 종류에 영어 쪽이 있어 볼 것이 없고 표가 한국어 전용을 다시 정하면 든다.
     const pages = await publicPages();
     const koreanOnly = pages.filter((page) => {
       const rule = PAGE_KIND_LOCALES[page.kind];
       return rule !== "enabled" && rule.join() === "ko";
     });
-    expect(koreanOnly.map((page) => page.kind), "한국어 전용 종류").toEqual(expect.arrayContaining(["date_tool", "sonnal"]));
     const marked: string[] = [];
     const badChooser: string[] = [];
     for (const page of koreanOnly) {
@@ -103,16 +101,17 @@ describe("대체 언어 링크", () => {
     expect.soft(marked, "영어 hreflang 이 있는 한국어 전용 쪽").toEqual([]);
     expect.soft(badChooser, "영어 첫 화면으로 가지 않는 언어 고르기 링크").toEqual([]);
 
-    // 만세력·일진·택일 쪽은 대체 언어 링크를 하나도 달지 않는다(ADR-0081 2.8, TC-manse-daily-taekil-i2-008).
+    // 만세력·일진·택일 쪽은 켜진 언어마다 있고 서로를 대체 언어로 가리킨다.
     const dateTools = pages.filter((page) => page.kind === "date_tool");
-    expect.soft(dateTools.flatMap((page) => [...page.paths.values()]).sort(), "대체 언어 링크를 달지 않는 쪽").toEqual(["/iljin", "/manse", "/taekil"]);
+    expect.soft(dateTools.flatMap((page) => [...page.paths.values()]).sort(), "날짜 도구의 쪽").toEqual(["/en/iljin", "/en/manse", "/en/taekil", "/iljin", "/manse", "/taekil"]);
     for (const path of dateTools.flatMap((page) => [...page.paths.values()])) {
-      expect.soft(altLinksIn((await responseOf(absolute(path))).html), `${path} 의 대체 언어 링크`).toEqual([]);
+      const langs = altLinksIn((await responseOf(absolute(path))).html).map((link) => link.hreflang.toLowerCase());
+      expect.soft(langs.sort(), `${path} 의 대체 언어 링크`).toEqual(["en", "ko", "x-default"]);
     }
 
-    // 그 밖의 쪽에서 x-default 는 접두어 없는 한국어 주소다.
+    // 모든 쪽에서 x-default 는 접두어 없는 한국어 주소다.
     const badDefault: string[] = [];
-    for (const page of pages.filter((item) => item.kind !== "date_tool")) {
+    for (const page of pages) {
       const korean = page.paths.get("ko");
       if (korean === undefined) continue;
       const expected = absolute(korean.replace(/^\/ko(?=\/|$)/, "") || "/");

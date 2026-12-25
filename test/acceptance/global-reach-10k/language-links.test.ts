@@ -68,7 +68,8 @@ describe("언어 고르기 줄의 링크", () => {
       }
     }
     expect.soft(wrong, "어긋난 링크").toEqual([]);
-    expect.soft(all.filter((link) => link.hreflang === null).length, "짝이 없는 링크 수").toBeGreaterThan(0);
+    // 공개 쪽은 모두 두 언어에 있다. 짝이 없는 주소는 위의 `/ko/birth`·`/ko/result/abc` 로 본다.
+    expect.soft(all.filter((link) => link.hreflang === null).length, "짝이 없는 링크 수").toBe(0);
     expect.soft(all.filter((link) => link.hreflang !== null).length, "짝이 있는 링크 수").toBeGreaterThan(0);
   });
 });

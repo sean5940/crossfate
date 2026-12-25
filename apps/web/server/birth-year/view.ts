@@ -315,22 +315,6 @@ export function samjaeView(locale: BirthYearLocale, now: Date) {
 
 export type SamjaeView = ReturnType<typeof samjaeView>;
 
-/** 띠별 신년 쪽에 붙이는 그 띠의 태어난 해와 그해 나이다. 최근에 태어난 해부터 온다. */
-export function signAgesIn(locale: BirthYearLocale, branch: number, year: number) {
-  const pack = birthYearPack(locale);
-  const { ddiPage, year: yearCopy } = pack.copy;
-  return {
-    title: fmt(ddiPage.title, { name: signName(pack, branch), year }),
-    note: ddiPage.note,
-    link: ddiPage.link,
-    columns: yearCopy.peopleColumns,
-    rows: yearsBetween(BIRTH_YEAR_MIN, year - 1)
-      .filter((birthYear) => branchOfYear(birthYear) === branch)
-      .map((birthYear) => ({ year: birthYear, full: fullAgesIn(birthYear, year).after, counting: countingAge(birthYear, year) }))
-      .reverse(),
-  };
-}
-
 export type BirthYearPage = { kind: "age" } | { kind: "samjae" } | { kind: "year"; year: number };
 
 /** 검색 제목과 설명이다. */

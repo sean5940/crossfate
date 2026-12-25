@@ -5,10 +5,13 @@
 import en from "./en/fortune-calendar.json";
 import { isFortuneCalendarLocale, type FortuneCalendarForeignLocale } from "./fortune-calendar-locales";
 import ja from "./ja/fortune-calendar.json";
+import th from "./th/fortune-calendar.json";
+import vi from "./vi/fortune-calendar.json";
+import zhHant from "./zh-hant/fortune-calendar.json";
 
 export type FortuneScreens = typeof en;
 
-const SCREENS: Readonly<Record<FortuneCalendarForeignLocale, FortuneScreens>> = { en, ja };
+const SCREENS: Readonly<Record<FortuneCalendarForeignLocale, FortuneScreens>> = { en, ja, "zh-hant": zhHant, th, vi };
 
 /** 한국어면 undefined 다. 부르는 쪽 문구 함수가 undefined 를 한국어 상수로 읽는다. 화면이 없는 언어면 던진다. */
 export function fortuneScreens(locale: string): FortuneScreens | undefined {

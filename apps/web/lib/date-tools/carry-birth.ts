@@ -5,9 +5,15 @@
  */
 import type { DateKey } from "@crossfate/engines/date-tools";
 
+import { appLocaleOf, type AppLocale } from "../../i18n/config";
 import { parseBirthFields } from "../parse";
 import { checkBirthDraft, storeBirth, tabStorage, type DateToolBirthDraft } from "./birth";
-import { todayInKorea } from "./today";
+import { todayFor } from "./today";
+
+/** 폼의 숨은 칸이 보내는 화면 언어다. 음력 생일을 어느 나라 달력으로 셀지가 이 값에 달려 있다. */
+function localeOfForm(form: FormData): AppLocale {
+  return appLocaleOf(String(form.get("locale") ?? "ko"));
+}
 
 const PLACE_FIELDS = ["placeCountry", "placeCity", "placeName", "placeLat", "placeLon", "placeTz"] as const;
 
@@ -23,7 +29,7 @@ export function birthDraftOfForm(form: FormData, today: DateKey): DateToolBirthD
     calendar: field("calendar"),
     leapMonth: form.get("leapMonth") === "on",
     place: { country, city, name, lat, lon, tz },
-    locale: "ko",
+    locale: localeOfForm(form),
   });
   if (!parsed.ok) return null;
 
@@ -42,6 +48,6 @@ export function birthDraftOfForm(form: FormData, today: DateKey): DateToolBirthD
 
 /** 옮길 수 없는 값이면 아무것도 하지 않는다. */
 export function carryBirth(form: FormData): void {
-  const draft = birthDraftOfForm(form, todayInKorea(Date.now()));
+  const draft = birthDraftOfForm(form, todayFor(localeOfForm(form), Date.now()));
   if (draft !== null) storeBirth(tabStorage(), draft);
 }

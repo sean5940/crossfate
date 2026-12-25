@@ -75,13 +75,14 @@ describe("만세력·오늘의 일진·택일 페이지 제목", () => {
     expect(publicPageHeading(dateTool(tool), "ko")).toBe(name);
   });
 
-  it("영어 판은 없어서 제목과 h1 을 구하면 던진다", () => {
-    expect(() => publicPageTitle(dateTool("manse"), "en")).toThrow();
-    expect(() => publicPageHeading(dateTool("manse"), "en")).toThrow();
+  it("영어 제목은 검색에서 뜻이 통하는 글이고 화면이 없는 언어로 구하면 던진다", () => {
+    expect(publicPageTitle(dateTool("manse"), "en")).toBe("Saju Calculator: Free Korean Four Pillars Chart · Crossfate");
+    expect(publicPageHeading(dateTool("manse"), "en")).toBe("Saju Calculator");
+    expect(() => publicPageTitle(dateTool("manse"), "ar")).toThrow();
   });
 
   it("검색 설명은 셋이 서로 다르고 저마다 무료임을 밝힌다", () => {
-    const descriptions = (["manse", "iljin", "taekil"] as const).map(dateToolPageDescription);
+    const descriptions = (["manse", "iljin", "taekil"] as const).map((tool) => dateToolPageDescription(tool, "ko"));
     expect(new Set(descriptions).size).toBe(3);
     for (const text of descriptions) expect(text).toContain("무료");
   });

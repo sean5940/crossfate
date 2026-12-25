@@ -3,11 +3,15 @@ import Link from "next/link";
 import type { JSX } from "react";
 
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY } from "@/components/newyear/kr-ui";
+import { AgeEntry } from "@/components/birth-year/AgeEntry";
+import { frameCopy } from "@/components/ui/frame-copy";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
-import { AGE_PATH } from "@/lib/birth-year/years";
+import { dateToolCopy, dateToolScreenCopy, type DateToolCopy } from "@/content/date-tools";
+import type { AppLocale } from "@/i18n/config";
+import { publicPath } from "@/i18n/public-path";
 import { dateToolHref, type DateTool } from "@/lib/date-tools/entries";
-import { SONNAL_PATH } from "@/lib/date-tools/sonnal";
+import { sonnalHref } from "@/lib/date-tools/sonnal";
 
 import { DateToolScreen } from "./DateToolScreen";
 import { AlmanacFigure } from "./figures";
@@ -45,7 +49,8 @@ const SCRAPS = [
   "[grid-area:r3] bg-(--kr-chija-mid) dark:bg-(--kr-jjok-night)",
 ];
 
-function Hero({ tool, title, lead }: { tool: DateTool; title: string; lead: string }) {
+function Hero({ tool, copy }: { tool: DateTool; copy: DateToolCopy }) {
+  const { name, lead } = copy.tools[tool];
   const receding = tool === "iljin";
   return (
     <div
@@ -63,14 +68,14 @@ function Hero({ tool, title, lead }: { tool: DateTool; title: string; lead: stri
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
             <h1 data-ux-key={dateToolKey(tool, "page_title")} className={KR_DISPLAY}>
-              {title}
+              {name}
             </h1>
             <p data-ux-key={dateToolKey(tool, "page_lead")} className={`${KR_BODY} mt-2`}>
               {lead}
             </p>
           </div>
           {tool === "taekil" ? (
-            <AlmanacFigure className="size-[104px] shrink-0 min-[1100px]:size-[152px]" />
+            <AlmanacFigure label={copy.page.almanacAlt} className="size-[104px] shrink-0 min-[1100px]:size-[152px]" />
           ) : null}
         </div>
       </Patch>
@@ -78,7 +83,7 @@ function Hero({ tool, title, lead }: { tool: DateTool; title: string; lead: stri
   );
 }
 
-function Guide({ tool, guides }: { tool: DateTool; guides: Readonly<Record<string, string>> }) {
+function Guide({ tool, copy }: { tool: DateTool; copy: DateToolCopy }) {
   return (
     <PatchGrid
       columns={1}
@@ -89,10 +94,10 @@ function Guide({ tool, guides }: { tool: DateTool; guides: Readonly<Record<strin
     >
       <Patch tone="kr-yeonjjok" weave>
         <h2 data-ux-key={dateToolKey(tool, "guide_title")} className={KR_BRAND}>
-          이런 것을 볼 수 있어요
+          {copy.page.guideTitle}
         </h2>
         <ul className="mt-3 space-y-3">
-          {Object.entries(guides).map(([name, text]) => (
+          {Object.entries(copy.tools[tool].guides).map(([name, text]) => (
             <li key={name} data-ux-key={dateToolKey(tool, name)} className={KR_BODY}>
               {text}
             </li>
@@ -104,24 +109,12 @@ function Guide({ tool, guides }: { tool: DateTool; guides: Readonly<Record<strin
 }
 
 /** 생년월일을 넣지 않아도 볼 수 있는 손 없는 날 달력의 입구다. 결과가 나온 뒤에도 남는다. */
-function SonnalEntry() {
+function SonnalEntry({ locale, copy }: { locale: AppLocale; copy: DateToolCopy }) {
   return (
     <PatchGrid columns={1}>
-      <Patch tone="kr-yeonssuk" weave href={SONNAL_PATH} uxKey={dateToolKey("taekil", "link_sonnal")}>
-        <span className={`${KR_BRAND} block`}>2027년 손 없는 날 달력</span>
-        <span className={`${KR_CAPTION} mt-1 block`}>생년월일을 넣지 않고 달마다 볼 수 있어요</span>
-      </Patch>
-    </PatchGrid>
-  );
-}
-
-/** 만세력을 보러 온 사람이 나이와 띠만 빨리 보고 싶을 때의 입구다. */
-function AgeEntry() {
-  return (
-    <PatchGrid columns={1}>
-      <Patch tone="kr-yeonssuk" weave href={AGE_PATH} uxKey={dateToolKey("manse", "link_age")}>
-        <span className={`${KR_BRAND} block`}>만 나이 계산기와 나이표</span>
-        <span className={`${KR_CAPTION} mt-1 block`}>태어난 날로 오늘 나이와 띠를 봐요</span>
+      <Patch tone="kr-yeonssuk" weave href={sonnalHref(locale, null)} uxKey={dateToolKey("taekil", "link_sonnal")}>
+        <span className={`${KR_BRAND} block`}>{copy.sonnal.entryTitle}</span>
+        <span className={`${KR_CAPTION} mt-1 block`}>{copy.sonnal.entryNote}</span>
       </Patch>
     </PatchGrid>
   );
@@ -129,36 +122,35 @@ function AgeEntry() {
 
 export function DateToolPage({
   tool,
-  title,
-  lead,
-  guides,
+  locale,
+  defaultCountry,
 }: {
   tool: DateTool;
-  title: string;
-  lead: string;
-  /** Key 이름과 글의 짝이다. */
-  guides: Readonly<Record<string, string>>;
+  locale: AppLocale;
+  /** 출생지에서 처음 골라 둘 나라다. */
+  defaultCountry: string;
 }): JSX.Element {
+  const copy = dateToolCopy(locale);
   return (
     <PageFrame
-      locale="ko"
-      pathname={dateToolHref(tool)}
+      locale={locale}
+      pathname={dateToolHref(tool, locale)}
       title={
         // 넓은 폭에서는 서랍이 서비스 이름을 보인다.
         <Link
-          href="/"
+          href={publicPath(locale, "")}
           prefetch={false}
           data-ux-key={dateToolKey(tool, "home_link")}
           className="flex min-h-12 items-center min-[840px]:hidden"
         >
-          교차운세
+          {frameCopy(locale).brand}
         </Link>
       }
     >
       <div className={`group/tool grid grid-cols-[minmax(0,1fr)] gap-6 ${LAYOUT[tool]}`}>
-        <Hero tool={tool} title={title} lead={lead} />
-        <DateToolScreen tool={tool} />
-        {tool === "taekil" || tool === "manse" ? (
+        <Hero tool={tool} copy={copy} />
+        <DateToolScreen tool={tool} copy={dateToolScreenCopy(locale)} defaultCountry={defaultCountry} />
+        {tool === "taekil" ? (
           // 결과는 두 단을 다 쓰므로 그때는 결과 아래 줄로 내린다.
           <div
             className={
@@ -166,11 +158,16 @@ export function DateToolPage({
               "min-[1100px]:group-has-[[data-status=result]]/tool:row-start-3"
             }
           >
-            <Guide tool={tool} guides={guides} />
-            {tool === "taekil" ? <SonnalEntry /> : <AgeEntry />}
+            <Guide tool={tool} copy={copy} />
+            <SonnalEntry locale={locale} copy={copy} />
+          </div>
+        ) : tool === "manse" ? (
+          <div className="grid content-start gap-6">
+            <Guide tool={tool} copy={copy} />
+            <AgeEntry locale={locale} uxKey={dateToolKey("manse", "link_age")} />
           </div>
         ) : (
-          <Guide tool={tool} guides={guides} />
+          <Guide tool={tool} copy={copy} />
         )}
       </div>
     </PageFrame>

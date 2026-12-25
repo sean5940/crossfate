@@ -9,10 +9,7 @@ import type { NewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { AGE_PATH, SAMJAE_PATH, yearInfoPath } from "@/lib/birth-year/years";
 import { birthYearPack } from "@/server/birth-year/packs";
-import { signAgesIn } from "@/server/birth-year/view";
 import { NEWYEAR_TARGET_YEAR } from "@/server/newyear/constants";
-
-import { BODY_CELL, HEAD_CELL, TABLE_CLASS } from "./AgeIndex";
 
 const key = (name: string) => `ux.birth_year.04.${name}`;
 
@@ -44,48 +41,6 @@ export function NewyearBirthYearLinks({ locale, className = "" }: { locale: Newy
           </li>
         ))}
       </ul>
-    </KrPiece>
-  );
-}
-
-/** 띠 쪽에 놓는 태어난 해별 나이 표다. */
-export function DdiAges({ locale, branch }: { locale: NewyearLocale; branch: number }): JSX.Element | null {
-  if (!isBirthYearLocale(locale)) return null;
-  const { title, note, link, columns, rows } = signAgesIn(locale, branch, NEWYEAR_TARGET_YEAR);
-  return (
-    <KrPiece>
-      <h2 className={KR_BRAND}>{title}</h2>
-      <table data-ux-key={key("ddi_ages")} className={`${TABLE_CLASS} mt-2`}>
-        <thead>
-          <tr>
-            {[columns.year, columns.full, columns.counting].map((name) => (
-              <th key={name} scope="col" className={HEAD_CELL}>
-                {name}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.year}>
-              <th scope="row" className={`${BODY_CELL} font-bold!`}>
-                {row.year}
-              </th>
-              <td className={BODY_CELL}>{row.full}</td>
-              <td className={BODY_CELL}>{row.counting}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className={`${KR_LABEL} mt-3`}>{note}</p>
-      <Link
-        href={publicPath(locale, AGE_PATH)}
-        prefetch={false}
-        data-ux-key={key("ddi_to_age")}
-        className={`${KR_LABEL} inline-flex min-h-12 items-center underline underline-offset-4`}
-      >
-        {link}
-      </Link>
     </KrPiece>
   );
 }

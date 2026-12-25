@@ -144,6 +144,28 @@ describe("joinGroup", () => {
     expect(await groups.countMembers("g-fresh")).toBe(2);
   });
 
+  it.each([
+    ["zh-hant", ["consentProcessing"]],
+    ["vi", ["consentProcessing", "consentTransfer"]],
+  ] as const)("%s 는 동의가 하나라도 빠지면 결과를 만들지 않고 모두 있으면 들어온다", async (locale, fields) => {
+    const { groups, deps, creates } = await setup();
+    const formWith = (given: readonly string[]) => {
+      const data = fixtureJoinForm({ requestId: "j-consent", locale, birth: { year: 1996, month: 8, day: 9 } });
+      for (const field of given) data.set(field, "on");
+      return data;
+    };
+    const attempt = (given: readonly string[]) => joinGroup({ groupId: "g1", requestId: "j-consent", form: formWith(given), locale }, deps);
+
+    for (const missing of fields) {
+      expect(await attempt(fields.filter((field) => field !== missing)), missing).toEqual({ status: "error", code: "invalid_input" });
+    }
+    expect(creates).toEqual([]);
+    expect(await groups.countMembers("g1")).toBe(1);
+
+    expect(await attempt(fields)).toMatchObject({ status: "joined", groupPath: `/${locale}/group/g1` });
+    expect(await groups.countMembers("g1")).toBe(2);
+  });
+
   it("들어오면 만든 결과로 joined 이고 쿠키를 싣는다", async () => {
     const { groups, deps, creates } = await setup();
 

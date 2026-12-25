@@ -4,10 +4,26 @@
  */
 import type { DateKey, YearMonth } from "@crossfate/engines/date-tools";
 
+import type { AppLocale } from "../../i18n/config";
+
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
 export function todayInKorea(nowMs: number): DateKey {
   return new Date(nowMs + KST_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+/** 기기 달력의 날짜다. */
+function todayOnDevice(nowMs: number): DateKey {
+  const now = new Date(nowMs);
+  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())).toISOString().slice(0, 10);
+}
+
+/**
+ * 그 언어 화면의 오늘이다. 일진은 달력 날짜 하나로 정해지므로 보는 사람의 달력과 같아야 한다.
+ * 한국어 화면은 「한국 시각 자정」 을 지키고 다른 언어 화면은 기기 날짜를 쓴다. 화면이 어느 쪽인지 글로 밝힌다.
+ */
+export function todayFor(locale: AppLocale, nowMs: number): DateKey {
+  return locale === "ko" ? todayInKorea(nowMs) : todayOnDevice(nowMs);
 }
 
 /** 오늘이 든 달부터 한 해 뒤 같은 달까지 열세 개다. */

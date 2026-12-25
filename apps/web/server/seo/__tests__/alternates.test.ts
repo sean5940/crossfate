@@ -52,11 +52,6 @@ describe("대표 주소와 대체 주소", () => {
     });
   });
 
-  it("만세력·오늘의 일진·택일은 대표 주소만 내고 대체 주소를 내지 않는다", () => {
-    const page: PublicPage = { key: "date_tool:manse", kind: "date_tool", slug: "manse", paths: new Map([["ko", "/manse"]]), lastModified: null };
-    expect(pageAlternates(page, "ko")).toEqual({ canonical: `${ORIGIN}/manse`, languages: {} });
-  });
-
   it("경로가 없는 언어판으로 부르면 던진다", () => {
     expect(() => pageAlternates(pageOf([["ko", "/legal/terms"]]), "en")).toThrow();
   });
