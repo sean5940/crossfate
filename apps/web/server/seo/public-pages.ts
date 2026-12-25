@@ -7,6 +7,7 @@ import { enabledLocales, isAppLocale, isSupportedLocale } from "@/i18n/config";
 import { DAEBOREUM_LOCALES } from "@/i18n/daeboreum-locales";
 import { GANJI_LOCALES } from "@/i18n/ganji-locales";
 import { SEOLLAL_LOCALES } from "@/i18n/seollal-locales";
+import { YUT_LOCALES } from "@/i18n/yut-locales";
 import { HWANGAP_LOCALES } from "@/i18n/hwangap-locales";
 import { JEOLGI_LOCALES } from "@/i18n/jeolgi-locales";
 import { JESA_LOCALES } from "@/i18n/jesa-locales";
@@ -29,6 +30,7 @@ import { AGE_PATH, ageYearPath, INDEXED_AGE_YEARS, SAMJAE_PATH, YEAR_INFO_YEARS,
 import { CALENDAR_PATH } from "@/lib/calendar/paths";
 import { DAEBOREUM_PATH } from "@/lib/daeboreum/paths";
 import { SEOLLAL_PATH } from "@/lib/seollal/paths";
+import { YUT_PATH } from "@/lib/yut/paths";
 import { findCompare } from "@/lib/compareGuide";
 import { DATE_TOOL_ENTRIES, dateToolHref } from "@/lib/date-tools/entries";
 import { SONNAL_MONTHS, sonnalHref } from "@/lib/date-tools/sonnal";
@@ -94,6 +96,7 @@ export type PublicPageKind =
   | "hwangap"
   | "daeboreum"
   | "seollal"
+  | "yut"
   | "jesa_sang"
   | "jesa"
   | "jesa_jibang"
@@ -153,6 +156,7 @@ export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | read
   hwangap: HWANGAP_LOCALES,
   daeboreum: DAEBOREUM_LOCALES,
   seollal: SEOLLAL_LOCALES,
+  yut: YUT_LOCALES,
   jesa_sang: JESA_LOCALES,
   jesa_jibang: JESA_LOCALES,
   jesa: JESA_LOCALES,
@@ -175,7 +179,7 @@ function entry(
 /**
  * 공개 페이지 등록표. 켜진 언어 가운데 `PAGE_KIND_LOCALES` 가 그 종류에 허락한 언어마다 경로를 둔다.
  * 사이트맵·대체 언어·llms.txt 가 모두 이 경로를 읽는다.
- * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 띠별 신년 운세, 약관, 제야의 종, 신년 운세 입구, 토정비결 조견표, 띠별 운세 모음, 새해 연하장, 연말·새해 인사말, 가족 띠·삼재, 만세력·오늘의 일진·택일, 손 없는 날, 나이표·해 소개·삼재, 해별 나이, 달력, 신살 찾기, 한국 이름, 사주 계산 방법, 음력 변환, 띠 순서, 띠 궁합, 두 생일 궁합, 이름 궁합, 환갑·칠순·팔순 나이, 정월대보름 달 뜨는 시각, 설날 날짜와 연휴, 제사상 차림, 제사 순서, 49재와 삼우제 날짜, 24절기, 육십갑자 표, 해설 글 목록, 해설 글이다.
+ * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 띠별 신년 운세, 약관, 제야의 종, 신년 운세 입구, 토정비결 조견표, 띠별 운세 모음, 새해 연하장, 연말·새해 인사말, 가족 띠·삼재, 만세력·오늘의 일진·택일, 손 없는 날, 나이표·해 소개·삼재, 해별 나이, 달력, 신살 찾기, 한국 이름, 사주 계산 방법, 음력 변환, 띠 순서, 띠 궁합, 두 생일 궁합, 이름 궁합, 환갑·칠순·팔순 나이, 정월대보름 달 뜨는 시각, 설날 날짜와 연휴, 윷놀이, 제사상 차림, 제사 순서, 49재와 삼우제 날짜, 24절기, 육십갑자 표, 해설 글 목록, 해설 글이다.
  * 해설 글 갈래는 표지가 켜졌을 때만 만든다.
  */
 export function listPublicPages(env?: Env): readonly PublicPage[] {
@@ -315,6 +319,8 @@ export function listPublicPages(env?: Env): readonly PublicPage[] {
   if (daeboreumPaths.size > 0) pages.push(entry("daeboreum", "daeboreum", null, daeboreumPaths));
   const seollalPaths = new Map(localesOf("seollal").map((l) => [l, publicPath(l, SEOLLAL_PATH)]));
   if (seollalPaths.size > 0) pages.push(entry("seollal", "seollal", null, seollalPaths));
+  const yutPaths = new Map(localesOf("yut").map((l) => [l, publicPath(l, YUT_PATH)]));
+  if (yutPaths.size > 0) pages.push(entry("yut", "yut", null, yutPaths));
 
   for (const [kind, path] of [["jesa_sang", JESA_SANG_PATH], ["jesa", JESA_PATH], ["jesa_jibang", JESA_JIBANG_PATH], ["jesa_49jae", JESA_49JAE_PATH], ["jeolgi", JEOLGI_PATH], ["ganji", GANJI_PATH]] as const) {
     const paths = new Map(localesOf(kind).map((l) => [l, publicPath(l, path)]));

@@ -9,6 +9,7 @@ import { KrFaq } from "@/components/newyear/KrFaq";
 import { KrTable, TABLE_CELL, TABLE_HEAD } from "@/components/newyear/KrTable";
 import { DAEBOREUM_COPY, type Place } from "@/content/daeboreum";
 import { jeolgiTexts } from "@/content/jeolgi/seo";
+import { YUT_ENTRY } from "@/content/yut/entry";
 import type { DaeboreumLocale } from "@/i18n/daeboreum-locales";
 import { fmt } from "@/i18n/format";
 import { publicPath } from "@/i18n/public-path";
@@ -292,6 +293,7 @@ function More({ locale, now }: { locale: DaeboreumLocale; now: Date }): JSX.Elem
   const { more, sources } = DAEBOREUM_COPY;
   const links = [
     ...(isBellSeason(now) ? [{ name: "bell", page: "bell", label: more.bell }] : []),
+    { name: "yut", page: "yut", label: YUT_ENTRY.link },
     { name: "calendar", page: "calendar:2027", label: more.calendar },
     { name: "jeolgi", page: "jeolgi", label: jeolgiTexts(locale).listName },
     { name: "lunar", page: "lunar", label: more.lunar },

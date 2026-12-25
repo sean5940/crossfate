@@ -34,6 +34,8 @@ export type ShareArt =
   | { kind: "table"; rows: readonly (readonly DishKind[])[] }
   /** 한가운데 구멍에 보름달이 찬 방패연이다. */
   | { kind: "kite" }
+  /** 멍석 위에 「걸」 로 놓인 윷가락 넷이다. */
+  | { kind: "yut" }
   /** 지방 종이 두 장이다. 누구의 지방도 아니게 본관 자리를 비우고 끝의 「신위」 만 쓴다. */
   | { kind: "jibang" }
   /** `public/types` 의 그림 이름이다. 하나면 크게, 넷이면 두 줄로 놓는다. */
