@@ -104,7 +104,7 @@ export function NewyearDdiSheet({ locale, slug, story = null }: { locale: Newyea
           />
         </div>
         {/* 연하장을 받아 연 사람이 첫 화면에서 누를 자리다. 좁은 폭에서는 첫 풀이보다 앞에 온다. */}
-        <KrPiece as="div" tone="ssuk" className="max-[1099px]:pb-4 min-[1100px]:col-start-2 min-[1100px]:row-start-1">
+        <KrPiece as="div" tone="chija" className="max-[1099px]:pb-4 min-[1100px]:col-start-2 min-[1100px]:row-start-1">
           <NewyearDdiCta locale={locale} label={ddi.myReading} />
         </KrPiece>
         <KrPiece className="max-[1099px]:pt-4 min-[1100px]:col-start-1 min-[1100px]:row-start-3">

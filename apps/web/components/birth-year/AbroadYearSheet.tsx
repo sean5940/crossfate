@@ -58,7 +58,7 @@ export function AbroadYearSheet({ locale, year, now }: { locale: AbroadYearLocal
           kind="year"
         />
         {view.shareText === null ? null : (
-          <Patch tone="kr-yeonssuk" weave className="pt-8! outline-2 outline-(--kr-seam-line) print:hidden">
+          <Patch tone="kr-yeonchija" weave className="pt-8! outline-2 outline-(--kr-seam-line) print:hidden">
             <div className="max-w-[420px]">
               {/* 해외 언어에는 카카오톡 단추가 없다. 그림은 카카오톡 말풍선에만 쓰여 비워 둔다. */}
               <ShareLink

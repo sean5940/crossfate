@@ -154,7 +154,7 @@ function SharedEntry({ view }: { view: NewyearView }) {
   const { locale } = view;
   const label = newyearDdiCopy(locale).myReading;
   return (
-    <KrPiece as="div" tone="ssuk" className="pt-7">
+    <KrPiece as="div" tone="chija" className="pt-7">
       <p className={KR_LABEL}>{newyearSharedNote(view)}</p>
       <NewyearEntryLink locale={locale} place="shared" uxKey={uxKey("my_reading")} className={`${KR_PRIMARY_BUTTON} mt-3`}>
         {label}
