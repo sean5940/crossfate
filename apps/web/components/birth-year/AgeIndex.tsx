@@ -57,7 +57,7 @@ function DecadeTable({
                     href={publicPath(locale, ageYearPath(row.year))}
                     prefetch={false}
                     data-ux-key={key("to_year")}
-                    className="-my-2.5 block py-2.5 underline decoration-1 underline-offset-4"
+                    className="-my-2.5 flex min-h-11 items-center justify-center underline decoration-1 underline-offset-4"
                   >
                     {row.year}
                   </Link>
