@@ -1,0 +1,67 @@
+[
+  {
+    "id": "why33",
+    "title": "왜 33번인가",
+    "body": "조선 시대 서울에서는 밤 10시쯤 종을 28번 쳐서 성문을 닫고 새벽 4시쯤 33번 쳐서 다시 열었어요. 33은 불교에서 말하는 서른세 하늘을 뜻해요. 그 하늘에 오늘 하루도 편안하게 해 달라고 빌었어요. 새해 첫 순간에 33번을 치는 것도 이 새벽 종에서 왔어요. 보신각에서 해마다 12월 31일 밤에 종을 친 것은 1953년부터예요. 지금 걸린 종은 국민 성금으로 1985년에 새로 만들었어요.",
+    "sources": [
+      {
+        "title": "한국민족문화대백과사전, 통행금지",
+        "url": "https://encykorea.aks.ac.kr/Article/E0059560"
+      },
+      {
+        "title": "한국학중앙연구원 조선왕조실록사전, 파루",
+        "url": "https://dh.aks.ac.kr/sillokwiki/index.php/%ED%8C%8C%EB%A3%A8(%E7%BD%B7%E6%BC%8F)"
+      },
+      {
+        "title": "서울신문, 서울신문에 보신각종이 있다 (2024-01-18)",
+        "url": "https://m.seoul.co.kr/news/culture/20240118500068"
+      },
+      {
+        "title": "서울시 내 손안에 서울, 보신각 종 직접 쳐본 적 있으세요",
+        "url": "https://mediahub.seoul.go.kr/archives/1088292"
+      },
+      {
+        "title": "서울시 내 손안에 서울, 보신각에서의 시간 여행",
+        "url": "https://mediahub.seoul.go.kr/archives/2013491"
+      }
+    ]
+  },
+  {
+    "id": "why_hum",
+    "title": "종소리가 웅웅 우는 까닭",
+    "body": "종은 둥글어 보여도 두께와 무늬가 자리마다 조금씩 달라요. 그래서 한 번 치면 높이가 아주 조금 다른 두 소리가 함께 나요. 두 소리가 겹치면 커졌다 작아졌다를 되풀이하는데 이것을 맥놀이라고 해요. 771년에 만든 성덕대왕신종은 64.07Hz와 64.42Hz가 함께 울려요. 그래서 약 3초마다 숨 쉬듯 커지고 여운이 1분 넘게 이어져요.",
+    "sources": [
+      {
+        "title": "김석현·김정헌·정지덕·이장무, 성덕대왕신종의 진동 및 음향 특성, 한국소음진동공학회논문집 12권 7호 (2002)",
+        "url": "https://koreascience.kr/article/JAKO200211921047990.pdf"
+      },
+      {
+        "title": "김연미(국립경주박물관)·이승은(국립중앙박물관), 성덕대왕신종 음향 조사 논문 (ISPRS Archives, 2025)",
+        "url": "https://isprs-archives.copernicus.org/articles/XLVIII-M-9-2025/735/2025/isprs-archives-XLVIII-M-9-2025-735-2025.pdf"
+      },
+      {
+        "title": "권영일, 에밀레종의 신비를 푼 맥놀이 지도, 과학과기술 2005년 4월호",
+        "url": "https://koreascience.kr/article/JAKO200556605515110.pdf"
+      }
+    ]
+  },
+  {
+    "id": "when_where",
+    "title": "올해 타종은 언제 어디서",
+    "body": "2026년 12월 31일 목요일 밤 11시 15분부터 1월 1일 0시 25분까지 서울 종로 보신각 일대에서 해요. 카운트다운을 하고 종을 33번 쳐요. 지하철 종각역에는 밤 11시부터 행사가 끝날 때까지 열차가 서지 않아요. 안국역, 종로3가역, 을지로입구역, 광화문역을 쓰면 돼요. 서울 지하철은 새벽 2시까지 다녀요. 12월 25일에 서울시 안내에서 확인했어요. 가기 전에 한 번 더 봐 주세요.",
+    "sources": [
+      {
+        "title": "서울특별시, 2026년 제야의 종 타종행사 공식 안내",
+        "url": "https://www.seoul.go.kr/story/bell/pc.html"
+      },
+      {
+        "title": "서울시 서울축제, 2026 제야의 종 타종행사",
+        "url": "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=389"
+      },
+      {
+        "title": "국제뉴스, 47년 만에 누각 보수 마친 보신각서 2027년 정미년 연다 (2026-12)",
+        "url": "https://www.gukjenews.com/news/articleView.html?idxno=3782918"
+      }
+    ]
+  }
+]

@@ -1,13 +1,14 @@
 import { typeNames } from "@crossfate/narrate";
 
 import { TYPE_PAGE_LOCALES } from "@/content/type-pages/locales";
+import { BELL_LOCALES } from "@/i18n/bell-locales";
 import { BIRTH_YEAR_LOCALES } from "@/i18n/birth-year-locales";
 import { enabledLocales, isAppLocale, isSupportedLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { NEWYEAR_LOCALES } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { SANTONG_LOCALES } from "@/i18n/santong-locales";
-import { AGE_PATH, SAMJAE_PATH, YEAR_INFO_YEARS, yearInfoPath } from "@/lib/birth-year/years";
+import { AGE_PATH, ageYearPath, INDEXED_AGE_YEARS, SAMJAE_PATH, YEAR_INFO_YEARS, yearInfoPath } from "@/lib/birth-year/years";
 import { findCompare } from "@/lib/compareGuide";
 import { DATE_TOOL_ENTRIES, dateToolHref } from "@/lib/date-tools/entries";
 import { SONNAL_MONTHS, sonnalHref } from "@/lib/date-tools/sonnal";
@@ -35,9 +36,11 @@ export type PublicPageKind =
   | "newyear_ddi"
   | "date_tool"
   | "sonnal"
+  | "bell"
   | "age"
   | "year_info"
-  | "samjae";
+  | "samjae"
+  | "age_year";
 
 export interface PublicPage {
   key: string;
@@ -66,9 +69,11 @@ export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | read
   newyear_ddi: NEWYEAR_LOCALES,
   date_tool: "enabled",
   sonnal: "enabled",
+  bell: BELL_LOCALES,
   age: BIRTH_YEAR_LOCALES,
   year_info: BIRTH_YEAR_LOCALES,
   samjae: BIRTH_YEAR_LOCALES,
+  age_year: BIRTH_YEAR_LOCALES,
 };
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -85,7 +90,7 @@ function entry(
 /**
  * 공개 페이지 등록표. 켜진 언어 가운데 `PAGE_KIND_LOCALES` 가 그 종류에 허락한 언어마다 경로를 둔다.
  * 사이트맵·대체 언어·llms.txt 가 모두 이 경로를 읽는다.
- * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 띠별 신년 운세, 약관, 신년 운세 입구, 가족 띠·삼재, 만세력·오늘의 일진·택일, 손 없는 날, 나이표·해 소개·삼재, 해설 글 목록, 해설 글이다.
+ * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 띠별 신년 운세, 약관, 제야의 종, 신년 운세 입구, 가족 띠·삼재, 만세력·오늘의 일진·택일, 손 없는 날, 나이표·해 소개·삼재, 해별 나이, 해설 글 목록, 해설 글이다.
  * 해설 글 갈래는 표지가 켜졌을 때만 만든다.
  */
 export function listPublicPages(env?: Env): readonly PublicPage[] {
@@ -136,6 +141,9 @@ export function listPublicPages(env?: Env): readonly PublicPage[] {
     if (paths.size > 0) pages.push(entry(`legal:${slug}`, "legal", slug, paths));
   }
 
+  const bellPaths = new Map(localesOf("bell").map((l) => [l, publicPath(l, "/bell")]));
+  if (bellPaths.size > 0) pages.push(entry("bell", "bell", null, bellPaths));
+
   const newyearPaths = new Map(localesOf("newyear").map((l) => [l, publicPath(l, "/newyear")]));
   if (newyearPaths.size > 0) pages.push(entry("newyear", "newyear", null, newyearPaths));
 
@@ -160,6 +168,8 @@ export function listPublicPages(env?: Env): readonly PublicPage[] {
     { key: "age", kind: "age", slug: null, path: AGE_PATH },
     ...YEAR_INFO_YEARS.map((year) => ({ key: `year_info:${year}`, kind: "year_info", slug: String(year), path: yearInfoPath(year) }) as const),
     { key: "samjae", kind: "samjae", slug: null, path: SAMJAE_PATH },
+    // 해별 쪽은 여든 해가 모두 열리지만 색인하는 해만 등록한다.
+    ...INDEXED_AGE_YEARS.map((year) => ({ key: `age_year:${year}`, kind: "age_year", slug: String(year), path: ageYearPath(year) }) as const),
   ] as const;
   for (const { key, kind, slug, path } of birthYearPages) {
     const paths = new Map(localesOf(kind).map((l) => [l, publicPath(l, path)]));

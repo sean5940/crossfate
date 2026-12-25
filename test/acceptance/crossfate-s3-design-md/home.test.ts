@@ -188,9 +188,10 @@ describe("조각보 첫 화면", () => {
         .map((node) => node.getAttribute("data-ux-key") ?? "")
         .filter((key) => FEATURE_ENTRY_KEY.test(key));
       expect.soft(entryKeys, `/${locale} 문서 전체의 기능 입구 Key`).toEqual(expectedEntries.map(({ uxKey }) => uxKey));
-      const hrefs = [...document.querySelectorAll("a[href]")].map((node) => normalizeTarget(node.getAttribute("href") ?? ""));
+      // 바닥글은 어느 화면에나 같은 도구 링크를 두므로 뺀다.
+      const hrefs = [...document.querySelectorAll("a[href]")].filter((node) => node.closest("footer") === null).map((node) => normalizeTarget(node.getAttribute("href") ?? ""));
       for (const { href } of expectedEntries) {
-        expect.soft(hrefs.filter((target) => target === href), `/${locale} 문서 전체의 ${href} 링크`).toHaveLength(1);
+        expect.soft(hrefs.filter((target) => target === href), `/${locale} 바닥글 밖의 ${href} 링크`).toHaveLength(1);
         const path = locale === "ko" ? `/ko${href}` : href;
         expect.soft((await fetchHtml(now.baseUrl, path)).status, `기능 화면 ${path}`).toBe(200);
       }

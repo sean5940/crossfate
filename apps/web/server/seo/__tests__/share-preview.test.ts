@@ -27,6 +27,7 @@ const manifest = JSON.parse(readFileSync(path.join(WEB_DIR, "scripts/share-previ
 const HEAD_FILES: Readonly<Record<PublicPageKind, string>> = {
   home: "app/[locale]/page.tsx",
   legal: "app/[locale]/legal/[slug]/page.tsx",
+  bell: "app/[locale]/bell/page.tsx",
   system: "app/[locale]/system/[slug]/page.tsx",
   compare: "app/[locale]/compare/[slug]/page.tsx",
   type_index: "app/[locale]/type/page.tsx",
@@ -40,6 +41,7 @@ const HEAD_FILES: Readonly<Record<PublicPageKind, string>> = {
   age: "server/seo/birth-year-head.ts",
   year_info: "server/seo/birth-year-head.ts",
   samjae: "server/seo/birth-year-head.ts",
+  age_year: "server/seo/birth-year-head.ts",
   guide_index: "app/[locale]/guides/page.tsx",
   guide: "app/[locale]/guides/[slug]/page.tsx",
 };

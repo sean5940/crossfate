@@ -45,6 +45,7 @@ const SEGMENT_PAGES: Record<string, { dir: string; param?: string }> = {
   invite: { dir: "invite/[id]", param: "id" },
   deleted: { dir: "deleted" },
   santong: { dir: "santong" },
+  bell: { dir: "bell" },
   newyear: { dir: "newyear" },
   manse: { dir: "manse" },
   iljin: { dir: "iljin" },
@@ -74,6 +75,9 @@ export function pageCall(url: string): PageTarget {
 
   if (head === "guides" && tail === undefined) return { module: `${APP}/guides/page.tsx`, params: { locale } };
   if (head === "type" && tail === undefined) return { module: TYPE_HUB_MODULE, params: { locale } };
+  if (head === "age" && tail !== undefined && more.length === 0) {
+    return { module: `${APP}/age/[year]/page.tsx`, params: { locale, year: tail } };
+  }
 
   // 띠별 신년 공개 쪽만 이름 조각이 셋째 자리에 온다.
   const [ddiSlug, ...afterDdi] = more;

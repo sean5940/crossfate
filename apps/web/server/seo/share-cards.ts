@@ -26,14 +26,16 @@ import { DATE_TOOL_ENTRIES, type DateTool } from "@/lib/date-tools/entries";
 import { EXAMPLE_BIRTH } from "@/lib/date-tools/manse-example";
 import { dayCardFile } from "@/lib/date-tools/shared-day";
 import { sonnalMonthOf, type SonnalMonth } from "@/lib/date-tools/sonnal";
+import { birthYearPack } from "@/server/birth-year/packs";
+import { yearNames } from "@/server/birth-year/view";
 import { sonnalCalendar, sonnalMonthName } from "@/server/date-tools/sonnal";
 import { DDI_SLUGS, ddiSlugOf, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
 import { isOmikujiLocale } from "@/server/omikuji/paths";
 
 import type { SiteLocale } from "./locales";
 import { publicPageHeading, publicPageTitle } from "./page-seo";
-import type { PublicPage, PublicPageKind } from "./public-pages";
-import { defaultShareCard, shareCardMetadata, shareTitle, type ShareArt, type ShareCard } from "./share-card";
+import { findPublicPage, type PublicPage, type PublicPageKind } from "./public-pages";
+import { defaultShareCard, SHARE_PREVIEW_SIZE, shareCardMetadata, shareTitle, type ShareArt, type ShareCard } from "./share-card";
 
 type CardOf = (page: PublicPage, locale: SiteLocale) => ShareCard;
 
@@ -55,11 +57,33 @@ const TYPE_INDEX_ART = ["cloud-marten", "river-carp", "golden-lion", "night-owl"
  */
 const SAMJAE_CARD_YEAR = 2027;
 
+const KOREAN_TENS = ["", "열", "스물", "서른", "마흔", "쉰", "예순", "일흔", "여든", "아흔"];
+const KOREAN_ONES = ["", "하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉"];
+
+/** 「서른넷」 처럼 읽는 나이다. 1부터 99까지 받는다. */
+function koreanAge(age: number): string {
+  return `${KOREAN_TENS[Math.floor(age / 10)] ?? ""}${KOREAN_ONES[age % 10] ?? ""}`;
+}
+
 /** 나이표 묶음의 그림에 쓰는 글이다. */
 const BIRTH_YEAR_CARDS: Readonly<
-  Record<BirthYearLocale, { age: { title: string; line: string }; yearName: string; yearLine: string; samjae: { title: string; line: string } }>
+  Record<
+    BirthYearLocale,
+    {
+      age: { title: string; line: string };
+      yearName: string;
+      yearLine: string;
+      samjae: { title: string; line: string };
+      /** `at` 은 그림에 박는 해이고 `age` 는 그해의 만 나이다. */
+      ageYear: (names: ReturnType<typeof yearNames>, at: number, age: number) => { title: string; line: string };
+    }
+  >
 > = {
   ko: {
+    ageYear: ({ year, ganji, color, animal }, at, age) => ({
+      title: `${year}년생,\n${at}년에 ${koreanAge(age)}`,
+      line: `${ganji}년 ${color} ${animal}띠`,
+    }),
     age: { title: "만 나이 계산기와\n나이표", line: "태어난 날로 오늘 나이와 띠를 봐요" },
     yearName: "{year}년은",
     yearLine: "설날·삼재·띠가 바뀌는 날",
@@ -70,6 +94,8 @@ const BIRTH_YEAR_CARDS: Readonly<
 const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   home: (_, locale) => defaultShareCard(locale),
   legal: (_, locale) => defaultShareCard(locale),
+  // 종 화면은 울린 횟수마다 구워 둔 종 그림(`public/bell-art`)을 `ownImage` 로 단다.
+  bell: (_, locale) => defaultShareCard(locale),
   system: (page, locale) => ({ ...headed(page, locale), art: { kind: "system", slugs: [slugOf(page)] } }),
   compare: (page, locale) => {
     const guide = findCompare(locale, slugOf(page));
@@ -145,6 +171,16 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
     ...(isBirthYearLocale(locale) ? BIRTH_YEAR_CARDS[locale].samjae : { title: publicPageHeading(page, locale) }),
     art: { kind: "ddi", slugs: samjaeSignsIn(SAMJAE_CARD_YEAR).branches.map(ddiSlugOf) },
   }),
+  age_year: (page, locale) => {
+    const year = Number(page.slug);
+    return {
+      file: fileOf(page),
+      ...(isBirthYearLocale(locale)
+        ? BIRTH_YEAR_CARDS[locale].ageYear(yearNames(birthYearPack(locale), year), NEWYEAR_TARGET_YEAR, NEWYEAR_TARGET_YEAR - year)
+        : { title: publicPageHeading(page, locale) }),
+      art: { kind: "ddi", slugs: [ddiOfYear(year)] },
+    };
+  },
   guide_index: (page, locale) => ({ file: fileOf(page), title: publicPageTitle(page, locale), art: { kind: "book" } }),
   guide: (page, locale) => ({ file: fileOf(page), title: guideCardTitle(publicPageTitle(page, locale), locale), art: { kind: "book" } }),
 };
@@ -257,11 +293,20 @@ export interface SharePreviewText {
 /**
  * 공개 페이지의 `openGraph`·`twitter` 메타데이터다. `generateMetadata` 가 펼쳐 넣는다.
  * 주소는 루트 레이아웃의 `metadataBase` 가 절대 주소로 바꾼다. 등록표에 그 언어판이 없으면 기본 그림을 단다.
+ * `ownImage` 는 공통 틀로 그리지 않은 그 화면만의 그림(1200x630 JPEG)이다. 있으면 카드 그림 대신 단다.
  */
-export function sharePreview(page: PublicPage | null, locale: SiteLocale, text: SharePreviewText): Pick<Metadata, "openGraph" | "twitter"> {
+export function sharePreview(page: PublicPage | null, locale: SiteLocale, text: SharePreviewText, ownImage?: string): Pick<Metadata, "openGraph" | "twitter"> {
   const path = page?.paths.get(locale);
   const card = page && path !== undefined ? shareCardOf(page, locale) : defaultShareCard(locale);
-  return withText(card, locale, text, path);
+  const preview = withText(card, locale, text, path);
+  if (ownImage === undefined) return preview;
+  return { ...preview, openGraph: { ...preview.openGraph, images: [{ url: ownImage, ...SHARE_PREVIEW_SIZE, type: "image/jpeg", alt: text.title }] } };
+}
+
+/** 색인하지 않는 해별 쪽이다. 여든 장을 그리지 않고 그 해의 띠를 그린 신년 그림을 함께 쓴다. */
+export function signSharePreview(birthYear: number, locale: SiteLocale, text: SharePreviewText, path: string): Pick<Metadata, "openGraph" | "twitter"> {
+  const page = findPublicPage(`newyear_ddi:${ddiOfYear(birthYear)}`);
+  return withText(page?.paths.has(locale) ? shareCardOf(page, locale) : defaultShareCard(locale), locale, text, path);
 }
 
 /** 탭 제목 「생년월일 입력」 은 대화방에서 열어 볼 까닭이 되지 않아 그림의 글을 제목으로 쓴다. */

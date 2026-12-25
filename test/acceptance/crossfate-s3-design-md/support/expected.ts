@@ -155,13 +155,14 @@ export const CARD_COPY: Readonly<Record<LocaleName, Readonly<Record<string, read
 
 export const SYSTEM_PATHS = ["/system/saju", "/system/western", "/system/numerology", "/system/thai"] as const;
 
-/** 기능 입구 기대표다. 네 화면이 두 언어에 모두 있다. */
+/** 기능 입구 기대표다. 네 화면이 두 언어에 모두 있고 나이표는 한국어에만 있다. */
 export const FEATURE_EXPECTED: Readonly<Record<LocaleName, readonly { key: string; path: string; uxKey: string }[]>> = {
   ko: [
     { key: "newyear", path: "/newyear", uxKey: "ux.crossfate_s3_design_md.01.feature_newyear" },
     { key: "manseryeok", path: "/manse", uxKey: "ux.crossfate_s3_design_md.01.feature_manseryeok" },
     { key: "iljin", path: "/iljin", uxKey: "ux.crossfate_s3_design_md.01.feature_iljin" },
     { key: "taekil", path: "/taekil", uxKey: "ux.crossfate_s3_design_md.01.feature_taekil" },
+    { key: "age", path: "/age", uxKey: "ux.birth_year.01.home_entry" },
   ],
   en: [
     { key: "newyear", path: "/newyear", uxKey: "ux.crossfate_s3_design_md.01.feature_newyear" },
@@ -172,7 +173,7 @@ export const FEATURE_EXPECTED: Readonly<Record<LocaleName, readonly { key: strin
 };
 
 /** 기능 입구 Key 의 앞머리다. 목록 자체와 이름·설명 Key 는 입구로 세지 않는다. */
-export const FEATURE_ENTRY_KEY = /^ux\.crossfate_s3_design_md\.01\.feature_(?!list$)(?!.*_(?:name|desc)$)/;
+export const FEATURE_ENTRY_KEY = /^ux\.(?:crossfate_s3_design_md\.01\.feature_(?!list$)(?!.*_(?:name|desc)$)|birth_year\.01\.home_entry$)/;
 
 /** release 스모크가 보는 첫 화면 제목이다. */
 export const HOME_TITLE_KO = "생년월일로 보는 내 성격, 연애, 돈 이야기";
