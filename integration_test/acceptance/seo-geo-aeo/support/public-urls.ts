@@ -160,8 +160,8 @@ export function nameMatchPaths(l: string): readonly string[] {
   return l === "ko" || l === "en" ? NAME_MATCH_PATHS : [];
 }
 
-/** 제사상 차림과 제사 순서다. 한국어에만 있다. 손으로 적은 값이다. */
-export const JESA_PATHS: readonly string[] = ["/jesa/sang", "/jesa"];
+/** 제사상 차림, 제사 순서, 49재와 삼우제 날짜다. 한국어에만 있다. 손으로 적은 값이다. */
+export const JESA_PATHS: readonly string[] = ["/jesa/sang", "/jesa", "/jesa/49jae"];
 
 export function jesaPaths(l: string): readonly string[] {
   return l === "ko" ? JESA_PATHS : [];
