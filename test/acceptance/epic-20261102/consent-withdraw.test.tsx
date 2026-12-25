@@ -179,7 +179,7 @@ async function assertHead(): Promise<void> {
 
 /** 이전에 허용해 둔 방문자의 쿠키다. `_ga` 는 호스트 전용과 Domain 지정 둘이고 `_ga_<id>` 가 하나다. */
 function setGrantedVisitorCookies(): void {
-  document.cookie = "analytics_consent=granted; Path=/";
+  document.cookie = "analytics_consent_2=granted; Path=/";
   document.cookie = "_ga=GA1.1.111.222; Path=/";
   document.cookie = "_ga=GA1.1.111.222; Domain=crossfate.app; Path=/";
   document.cookie = "_ga_TEST1234=GS1.1.333; Domain=crossfate.app; Path=/";
@@ -220,7 +220,7 @@ describe("TC-epic-20261102-035 쿠키 설정에서 거부로 바꾸기", () => {
 
   it("TC-epic-20261102-035 결제 화면과 처리방침에서도 쿠키 설정을 누르면 배너가 열린다", async () => {
     await assertHead();
-    document.cookie = "analytics_consent=denied; Path=/";
+    document.cookie = "analytics_consent_2=denied; Path=/";
 
     await mount("checkout-ko", "denied");
     const settings = allByKey(document, epicKey("05.cookie_settings"));

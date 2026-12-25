@@ -15,14 +15,14 @@ export interface IndexedText {
 }
 
 /**
- * 검색에 잡히는 글이다. 화면 틀(바닥글·언어 링크·틀 표지·이름줄)은 뺀다.
+ * 검색에 잡히는 글이다. 화면 틀(바닥글·언어 링크·틀 표지·이름줄·분석 쿠키 띠)은 뺀다.
  * 결과 본문이 `header` 를 쓰므로 `header` 는 빼지 않는다.
  */
 export function extractIndexedText(html: string): IndexedText {
   const { document } = new JSDOM(html).window;
   const h1 = [...document.querySelectorAll("h1")].map((node) => squash(node.textContent));
   const title = squash(document.querySelector("title")?.textContent);
-  const drop = "script, style, noscript, template, footer, [data-language-links], [data-frame-chrome]";
+  const drop = "script, style, noscript, template, footer, [data-language-links], [data-frame-chrome], [data-ux-key='ux.epic_20261102.05.banner']";
   for (const node of document.querySelectorAll(drop)) node.remove();
   for (const node of document.querySelectorAll("main .font-display.text-xs")) {
     if (BRAND_NAMES.includes(squash(node.textContent))) node.remove();

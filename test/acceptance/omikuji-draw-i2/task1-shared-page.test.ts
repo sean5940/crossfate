@@ -20,7 +20,7 @@ import { generateMetadata, renderOmikujiSharedPage } from "@/app/[locale]/santon
 import { OMIKUJI_SHARED_COPY_KO } from "@/components/omikuji/copy";
 import { OMIKUJI_VERSES_KO } from "@/content/omikuji/verses.ko";
 import { PRIVACY_SLUG, findPastEdition, legalEditionHref, legalHref } from "@/i18n/legal/editions";
-import { legalDocs } from "@/lib/legal";
+import { legalDocAt, legalDocs } from "@/lib/legal";
 import { OMIKUJI_PREVIEW_SIZE, formatDrawDateKo } from "@/server/omikuji/paths";
 import { loadSharedView } from "@/server/omikuji/result-view";
 import { newShareId } from "@/server/omikuji/share-id";
@@ -342,12 +342,13 @@ describe("TC-omikuji-draw-i2-013 처리방침 새 판", () => {
   const DRAW_MARKS = ["뽑기", "omikuji_token"];
   const COLLECT_RE = /처리하는 개인정보 항목|수집.*(항목|정보)/;
   const KEEP_RE = /(보유|보관).*기간/;
-  /** 새 판의 시행일이 배포일이라 정해지지 않았다. 어느 배포일이든 시행 중이도록 먼 시각으로 옮긴다. */
-  const LATER = "2027-06-01T03:00:00.000Z";
+  /** 뽑기 문단을 더한 2026-11-25 판이 본문인 시각이다. 2027-01-08 부터는 그 다음 판이 본문이다. */
+  const LATER = "2026-12-01T03:00:00.000Z";
 
   /** 지금 판의 시행일을 판 데이터에서 읽는다(`pickLegalEdition` 이 고르는 한국 판과 같은 데이터다). */
   function currentEffectiveDate(): string {
-    return legalDocs("ko", null).find((doc) => doc.slug === PRIVACY_SLUG)?.updatedAt ?? "";
+    const doc = legalDocs("ko", null).find((each) => each.slug === PRIVACY_SLUG);
+    return doc === undefined ? "" : legalDocAt(doc, new Date(LATER), "ko").doc.updatedAt;
   }
 
   function koreanDateOf(iso: string): string {

@@ -11,7 +11,7 @@ afterEach(() => {
   cleanup();
   resetAnalyticsForTest();
   resetConsentForTest();
-  document.cookie = "analytics_consent=; Max-Age=0; Path=/";
+  document.cookie = "analytics_consent_2=; Max-Age=0; Path=/";
 });
 
 function renderPage() {
@@ -52,6 +52,30 @@ describe("동의 배너가 닫힐 때의 포커스", () => {
 
     expect(banner()).toBeNull();
     expect(document.activeElement).toBe(document.querySelector("main"));
+  });
+});
+
+describe("예전 이름의 동의 쿠키가 있는 브라우저", () => {
+  afterEach(() => {
+    document.cookie = "analytics_consent=; Max-Age=0; Path=/";
+  });
+
+  it("허용했던 브라우저에는 띠가 다시 뜨고 고르면 닫힌 채로 남는다", () => {
+    document.cookie = "analytics_consent=granted; Path=/";
+    renderPage();
+    expect(banner()).not.toBeNull();
+
+    fireEvent.click(button("reject"));
+    cleanup();
+    renderPage();
+
+    expect(banner()).toBeNull();
+  });
+
+  it("거부했던 브라우저에는 다시 묻지 않는다", () => {
+    document.cookie = "analytics_consent=denied; Path=/";
+    renderPage();
+    expect(banner()).toBeNull();
   });
 });
 

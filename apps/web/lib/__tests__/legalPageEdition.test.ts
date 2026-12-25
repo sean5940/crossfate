@@ -71,7 +71,7 @@ describe("약관 화면의 KR.ko 판 렌더", () => {
   const UPCOMING_BLOCK = /<div id="upcoming-version"><details.*?<\/details><\/div>/;
   const renderWithoutUpcoming = async (slug: string) => {
     const html = await render(slug);
-    expect(UPCOMING_BLOCK.test(html)).toBe(slug !== "privacy");
+    expect(UPCOMING_BLOCK.test(html)).toBe(true);
     return html.replace(UPCOMING_BLOCK, "");
   };
 
@@ -131,7 +131,7 @@ describe("약관 화면의 KR.ko 판 렌더", () => {
       .replace(/(<h2 class="[^"]*">)\d+(?:<!-- -->)?\. (?:<!-- -->)?/g, "$1");
 
   it("개인정보처리방침 화면은 반응 기록 항목과 조항 번호를 빼면 판 조건이 꺼진 렌더와 문자열 전체가 같다", async () => {
-    const html = await render("privacy");
+    const html = await renderWithoutUpcoming("privacy");
     const baseline = await baselineHtml("privacy");
 
     expect(countOf(html, "ux.result_expectation_gap.04.reaction_privacy_item")).toBe(1);

@@ -1,7 +1,7 @@
 {
   "consent": {
     "regionLabel": "Đồng ý cookie phân tích",
-    "text": "Chúng tôi dùng cookie Google Analytics để đếm xem tính năng nào được dùng nhiều. Cookie chỉ bật khi bạn cho phép.",
+    "text": "Chúng tôi dùng cookie Google Analytics để đếm xem tính năng nào được dùng nhiều. Nếu bạn cho phép, chúng tôi cũng gửi kiểu kết quả và câu trả lời bạn chọn cho các câu trong kết quả. Cookie chỉ bật khi bạn cho phép.",
     "privacyLink": "Xem chi tiết trong Chính sách quyền riêng tư",
     "accept": "Cho phép cookie phân tích",
     "reject": "Không cho phép",

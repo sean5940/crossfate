@@ -5,12 +5,12 @@ import { getConsent, resetConsentForTest, subscribeConsent } from "../consent-cl
 
 afterEach(() => {
   resetConsentForTest();
-  document.cookie = "analytics_consent=; Path=/; Max-Age=0";
+  document.cookie = "analytics_consent_2=; Path=/; Max-Age=0";
 });
 
 describe("getConsent", () => {
   it("동의 쿠키가 granted 이면 granted 를 돌려준다", () => {
-    document.cookie = "analytics_consent=granted; Path=/";
+    document.cookie = "analytics_consent_2=granted; Path=/";
     expect(getConsent()).toBe("granted");
   });
 
@@ -23,7 +23,7 @@ describe("subscribeConsent", () => {
   it("동의 알림이 오면 그때 읽은 동의 값으로 듣는 쪽을 부른다", () => {
     const listener = vi.fn();
     subscribeConsent(listener);
-    document.cookie = "analytics_consent=denied; Path=/";
+    document.cookie = "analytics_consent_2=denied; Path=/";
     window.dispatchEvent(new CustomEvent(ANALYTICS_CONSENT_EVENT));
     expect(listener).toHaveBeenCalledExactlyOnceWith("denied");
   });
