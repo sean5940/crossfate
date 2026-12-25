@@ -21,15 +21,15 @@ import {
 import type { DateToolScreenCopy } from "@/content/date-tools";
 import type { DateTool } from "@/lib/date-tools/entries";
 import { loadDateTools } from "@/lib/date-tools/load";
+import { loadManseView, type ManseView } from "@/lib/date-tools/manse-view";
 import { loadDateToolTexts } from "@/lib/date-tools/texts";
-import { monthOptions, pickableMonth, todayFor } from "@/lib/date-tools/today";
+import { monthOptions, pickableMonth, todayFor, todayInKorea } from "@/lib/date-tools/today";
 
 import { BirthFields, birthProblem, datePartId, type BirthProblem } from "./BirthFields";
 import { computeDateTool, type DateToolResult } from "./compute";
 import { FailPanel } from "./FailPanel";
 import { DayLeaf, IljinResult } from "./IljinResult";
 import { localizeResult } from "./localize";
-import { ManseResult } from "./ManseResult";
 import { birthSummary, dateToolKey } from "./messages";
 import { RESULT_TITLE_ID } from "./result-parts";
 import { MONTH_SELECT_ID, TaekilChoices } from "./TaekilChoices";
@@ -85,7 +85,7 @@ export function DateToolScreen({
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [status, setStatus] = useState<DateToolStatus>("input");
   const [problem, setProblem] = useState<BirthProblem | null>(null);
-  const [shown, setShown] = useState<{ id: number; result: DateToolResult } | null>(null);
+  const [shown, setShown] = useState<{ id: number; result: DateToolResult; view: ManseView | null } | null>(null);
   const [busy, setBusy] = useState(false);
   /** 택일이 앞 화면의 입력을 이어받아 요약만 보이는 동안이다. */
   const [carried, setCarried] = useState(false);
@@ -143,14 +143,21 @@ export function DateToolScreen({
     waitingTimer.current = setTimeout(() => setStatus("loading"), WAITING_DELAY_MS);
 
     let computed: ReturnType<typeof computeDateTool> | null;
+    let view: ManseView | null = null;
     try {
-      const [engine, texts] = await Promise.all([loadDateTools(), loadDateToolTexts(locale)]);
+      const [engine, texts, loaded] = await Promise.all([
+        loadDateTools(),
+        loadDateToolTexts(locale),
+        tool === "manse" ? loadManseView(locale) : null,
+      ]);
+      view = loaded;
       // 묶음을 받는 사이나 화면을 열어 둔 사이 자정을 넘겼을 수 있어 오늘과 달을 다시 정한다.
       const day = todayFor(locale, Date.now());
       computed = computeDateTool(engine, {
         tool,
         input: checked.input,
         today: day,
+        todayKst: todayInKorea(Date.now()),
         day: otherDay ?? day,
         purpose,
         month: pickableMonth(chosenMonth, day),
@@ -177,7 +184,7 @@ export function DateToolScreen({
     if (moveFocus) pendingFocus.current = RESULT_TITLE_ID;
     // 계산하는 동안 칸을 고쳤어도 요약은 결과를 낸 값을 보인다.
     setDraft(input);
-    setShown({ id, result: computed.result });
+    setShown({ id, result: computed.result, view });
     setStatus("result");
     setBusy(false);
     if (!resultTracked.current) {
@@ -250,7 +257,7 @@ export function DateToolScreen({
         }}
       >
         <PatchGrid columns={1}>
-          <Patch tone="kr-saemosi" weave className="space-y-5">
+          <Patch tone="kr-saemosi" weave className="space-y-3 max-[599px]:p-4">
             {folded ? (
               <div className="flex items-center justify-between gap-4">
                 <p data-ux-key={key("input_summary")} className={`${KR_LABEL} min-w-0`}>
@@ -293,6 +300,12 @@ export function DateToolScreen({
                   {copy.submit}
                 </Button>
               )}
+              {/* 단추까지 첫 화면에 들도록 안내 글은 단추 아래에 둔다. */}
+              {folded ? null : (
+                <p data-ux-key={key("optional_note")} className={`${KR_CAPTION} text-(--kr-text-muted)`}>
+                  {copy.birth.optional}
+                </p>
+              )}
               <p data-ux-key={key("privacy_note")} className={`${KR_CAPTION} text-(--kr-text-muted)`}>
                 {copy.privacy}
               </p>
@@ -326,7 +339,9 @@ export function DateToolScreen({
         </>
       ) : null}
 
-      {result?.result.tool === "manse" ? <ManseResult copy={copy} result={result.result} /> : null}
+      {result?.result.tool === "manse" && result.view !== null ? (
+        <result.view.ManseResult copy={copy} day={result.view.day} result={result.result} />
+      ) : null}
       {result?.result.tool === "iljin" && today !== null ? (
         <IljinResult copy={copy} result={result.result} today={today} onDay={readDay} />
       ) : null}

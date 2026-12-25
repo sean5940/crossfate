@@ -1,20 +1,22 @@
-import type { JSX, ReactNode } from "react";
+import type { JSX } from "react";
 
-import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import type { DateToolScreenCopy } from "@/content/date-tools";
-import { BRANCH_ELEMENT, STEM_ELEMENT, type SajuElement } from "@/content/date-tools/codes";
+import type { SajuElement } from "@/content/date-tools/codes";
+import type { ManseDayCopy } from "@/content/date-tools/manse/day";
 import { fmt } from "@/i18n/format";
 import { dateToolHref } from "@/lib/date-tools/entries";
 
 import type { DateToolResult, ManseTable } from "./compute";
+import { DayMaster, YearGod } from "./DayMaster";
 import { dateToolKey, pillarText } from "./messages";
+import { PillarTable, spelledOut } from "./PillarTable";
 import { Disclaimer, RESULT_TITLE_ID, RuleList } from "./result-parts";
 
 const key = (name: string) => dateToolKey("manse", name);
-
-const COLUMNS = ["hour", "day", "month", "year"] as const;
+const PILLARS_TITLE_ID = "date-tool-pillars";
 
 const ELEMENTS: readonly { element: SajuElement; id: string }[] = [
   { element: "목", id: "wood" },
@@ -24,130 +26,19 @@ const ELEMENTS: readonly { element: SajuElement; id: string }[] = [
   { element: "수", id: "water" },
 ];
 
-type Column = ManseTable["day"];
-
-interface Row {
-  id: string;
-  label: string;
-  /** 천간의 십신과 지지의 십신은 이름이 같아 읽어 주는 이름으로 가른다. */
-  spoken?: string;
-  cell: (column: Column) => ReactNode;
-}
-
-/** 표의 다섯 줄이다. */
-function rowsOf({ manse: words, names }: DateToolScreenCopy): readonly Row[] {
-  return [
-    {
-      id: "stem_god",
-      label: words.tenGod,
-      spoken: words.stemTenGod,
-      cell: ({ stemTenGod }) => (stemTenGod === "day_master" ? words.me : names.tenGods[stemTenGod]),
-    },
-    { id: "stem", label: words.stem, cell: ({ pillar }) => names.stems[pillar.stem] },
-    { id: "branch", label: words.branch, cell: ({ pillar }) => names.branches[pillar.branch] },
-    {
-      id: "branch_god",
-      label: words.tenGod,
-      spoken: words.branchTenGod,
-      cell: ({ branchTenGod }) => names.tenGods[branchTenGod],
-    },
-    {
-      id: "hidden",
-      label: words.hidden,
-      // 칸이 좁으면 이름과 이름 사이에서만 줄을 바꾼다.
-      cell: ({ hiddenStems }) =>
-        hiddenStems.map(({ stem }, index) => (
-          <span key={stem} className="inline-block whitespace-nowrap">
-            {names.stems[stem]}
-            {index < hiddenStems.length - 1 ? "·" : null}
-          </span>
-        )),
-    },
-  ];
-}
-
-/** 간지를 한 글자로 적지 않는 언어다. 큰 글자로 그리면 좁은 칸을 넘는다. */
-function spelledOut({ names }: DateToolScreenCopy): boolean {
-  return names.stems.갑.length > 1;
-}
-
-function PillarTable({ copy, table }: { copy: DateToolScreenCopy; table: ManseTable }) {
-  const rows = rowsOf(copy);
-  const long = spelledOut(copy);
-  const head = `${KR_LABEL} py-2 text-center`;
-  const plain = "bg-(--kr-saemosi) dark:bg-(--kr-ottchil-raised)";
-  return (
-    <table
-      aria-labelledby={RESULT_TITLE_ID}
-      className="w-full table-fixed border-separate border-spacing-[2px] bg-(--kr-seam-line)"
-    >
-      <thead>
-        <tr>
-          <td className={`${long ? "w-[60px]" : "w-[52px]"} ${plain}`} />
-          {COLUMNS.map((id) => (
-            <th
-              key={id}
-              scope="col"
-              className={`${head} ${id === "day" ? "bg-(--kr-chija) font-bold text-(--kr-ottchil)" : plain}`}
-            >
-              {copy.manse[id]}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(({ id: row, label, spoken, cell }, index) => (
-          <tr key={row}>
-            <th scope="row" className={`${KR_CAPTION} ${plain} px-1 py-2 text-center font-medium`}>
-              {spoken ? <span className="sr-only">{spoken}</span> : null}
-              <span aria-hidden={spoken ? true : undefined}>{label}</span>
-            </th>
-            {COLUMNS.map((id) => {
-              const column = table[id];
-              if (column === null) {
-                return index > 0 ? null : (
-                  <td
-                    key={id}
-                    rowSpan={rows.length}
-                    data-ux-key={key("hour_none")}
-                    className={`${KR_CAPTION} ${plain} px-2 py-2 text-center align-middle text-(--kr-text-muted)`}
-                  >
-                    {copy.manse.hourNone}
-                  </td>
-                );
-              }
-              const letter = row === "stem" || row === "branch";
-              const element = row === "stem" ? STEM_ELEMENT[column.pillar.stem] : BRANCH_ELEMENT[column.pillar.branch];
-              return (
-                <td
-                  key={id}
-                  className={`px-0.5 py-2 text-center ${KR_CAPTION} ${
-                    id === "day" ? "bg-(--kr-yeonchija) dark:bg-(--kr-ottchil)" : plain
-                  }`}
-                >
-                  <span
-                    data-ux-key={key(`${row}_${id}`)}
-                    className={
-                      letter ? `${long ? `${KR_BRAND} block` : KR_DISPLAY} align-middle` : long ? "break-words" : "whitespace-nowrap"
-                    }
-                  >
-                    {cell(column)}
-                  </span>
-                  {letter ? (
-                    <span className={`align-middle text-(--kr-text-muted) ${long ? "" : "ml-1"}`}>{copy.names.elements[element]}</span>
-                  ) : null}
-                </td>
-              );
-            })}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-function Luck({ copy, table }: { copy: DateToolScreenCopy; table: ManseTable }) {
+function Luck({
+  copy,
+  day,
+  table,
+  luckNow,
+}: {
+  copy: DateToolScreenCopy;
+  day: ManseDayCopy;
+  table: ManseTable;
+  luckNow: number | null;
+}) {
   const words = copy.manse;
+  const now = table.daewoon?.rows.find(({ index }) => index === luckNow);
   return (
     <section aria-labelledby="date-tool-luck">
       <h3 id="date-tool-luck" className={KR_BRAND}>
@@ -167,15 +58,28 @@ function Luck({ copy, table }: { copy: DateToolScreenCopy; table: ManseTable }) 
               <li
                 key={index}
                 data-ux-key={key("luck_item")}
-                className="bg-(--kr-saemosi) py-2 text-center dark:bg-(--kr-ottchil-raised)"
+                aria-current={index === luckNow ? "true" : undefined}
+                // 칸의 글은 나이와 간지뿐이라 표지는 그림처럼 얹고 읽는 글은 아래 줄에 적는다.
+                data-now={index === luckNow ? day.luckNow : undefined}
+                className={
+                  "pt-1 pb-2 text-center before:block before:text-[12px] before:leading-[18px] before:font-bold " +
+                  (index === luckNow
+                    ? "bg-(--kr-chija) text-(--kr-ottchil) before:content-[attr(data-now)]"
+                    : "bg-(--kr-saemosi) before:content-['\\00a0'] dark:bg-(--kr-ottchil-raised)")
+                }
               >
-                <span className={`${KR_CAPTION} block text-(--kr-text-muted)`}>{fmt(words.age, { age: startAge })}</span>
+                <span className={`${KR_CAPTION} block ${index === luckNow ? "" : "text-(--kr-text-muted)"}`}>{fmt(words.age, { age: startAge })}</span>
                 <span className={spelledOut(copy) ? `${KR_CAPTION} block font-bold` : `${KR_BRAND} block`}>
                   {pillarText(copy, pillar)}
                 </span>
               </li>
             ))}
           </ol>
+          {now ? (
+            <p data-ux-key={key("luck_now")} className={`${KR_BODY} mt-3`}>
+              {fmt(day.luckNowNote, { age: now.startAge, pillar: pillarText(copy, now.pillar) })}
+            </p>
+          ) : null}
         </>
       )}
     </section>
@@ -218,26 +122,30 @@ function ElementCounts({ copy, table }: { copy: DateToolScreenCopy; table: Manse
 
 export function ManseResult({
   copy,
-  result: { table, rules },
+  day,
+  result: { table, rules, luckNow, year },
 }: {
   copy: DateToolScreenCopy;
+  day: ManseDayCopy;
   result: Extract<DateToolResult, { tool: "manse" }>;
 }): JSX.Element {
   const words = copy.manse;
   return (
     <>
       <div className="space-y-8 min-[1100px]:col-start-1 min-[1100px]:row-span-3 min-[1100px]:row-start-1">
-        <section aria-labelledby={RESULT_TITLE_ID}>
-          <h2 id={RESULT_TITLE_ID} tabIndex={-1} data-ux-key={key("result_title")} className={`${KR_HEADLINE} mb-3 scroll-mt-4`}>
+        <DayMaster copy={copy} day={day} stem={table.dayMaster} titleId={RESULT_TITLE_ID} uxKey={key} />
+        <section aria-labelledby={PILLARS_TITLE_ID}>
+          <h2 id={PILLARS_TITLE_ID} data-ux-key={key("result_title")} className={`${KR_HEADLINE} mb-3`}>
             {words.title}
           </h2>
-          <PillarTable copy={copy} table={table} />
+          <PillarTable copy={copy} table={table} labelledBy={PILLARS_TITLE_ID} uxKey={key} />
           <div className={`${KR_BODY} mt-3 space-y-1`}>
             <p data-ux-key={key("note_ten_god")}>{words.tenGodNote}</p>
             <p data-ux-key={key("note_hidden")}>{words.hiddenNote}</p>
           </div>
         </section>
-        <Luck copy={copy} table={table} />
+        <Luck copy={copy} day={day} table={table} luckNow={luckNow} />
+        <YearGod copy={copy} day={day} year={{ year: year.year, pillar: pillarText(copy, year.pillar), god: year.god }} uxKey={key} />
       </div>
       <PatchGrid columns={1} className="min-[1100px]:col-start-2 min-[1100px]:row-start-2">
         <Patch tone="kr-saemosi" weave>

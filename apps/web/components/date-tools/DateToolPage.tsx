@@ -2,7 +2,7 @@
 import Link from "next/link";
 import type { JSX } from "react";
 
-import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY } from "@/components/newyear/kr-ui";
+import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { frameCopy } from "@/components/ui/frame-copy";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
@@ -14,6 +14,7 @@ import { sonnalHref } from "@/lib/date-tools/sonnal";
 
 import { DateToolScreen } from "./DateToolScreen";
 import { AlmanacFigure } from "./figures";
+import { ManseExample } from "./ManseExample";
 import { dateToolKey } from "./messages";
 
 const WIDE_COLUMNS = "min-[1100px]:grid-cols-[minmax(0,560fr)_minmax(0,336fr)]";
@@ -47,6 +48,25 @@ const SCRAPS = [
   "[grid-area:r2] bg-(--kr-yeonchija) dark:bg-(--kr-ssuk-night)",
   "[grid-area:r3] bg-(--kr-chija-mid) dark:bg-(--kr-jjok-night)",
 ];
+
+/** 만세력은 단추까지 첫 화면에 들어야 해서 옆 조각 없이 낮은 제목 한 장만 둔다. */
+function LowHero({ tool, copy }: { tool: DateTool; copy: DateToolCopy }) {
+  const { name, lead } = copy.tools[tool];
+  return (
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_12px_12px] gap-[2px] bg-(--kr-seam-line) p-[2px] min-[1100px]:col-span-2">
+      <Patch tone="kr-chija" weave className="max-[599px]:px-4 max-[599px]:py-3">
+        <h1 data-ux-key={dateToolKey(tool, "page_title")} className={`${KR_HEADLINE} min-[600px]:text-[32px] min-[600px]:leading-[40px]`}>
+          {name}
+        </h1>
+        <p data-ux-key={dateToolKey(tool, "page_lead")} className={`${KR_LABEL} mt-1`}>
+          {lead}
+        </p>
+      </Patch>
+      <span aria-hidden="true" className="bg-(--kr-yeonssuk) dark:bg-(--kr-jagae-deep)" />
+      <span aria-hidden="true" className="bg-(--kr-yeonjjok) dark:bg-(--kr-ssuk-night)" />
+    </div>
+  );
+}
 
 function Hero({ tool, copy }: { tool: DateTool; copy: DateToolCopy }) {
   const { name, lead } = copy.tools[tool];
@@ -146,8 +166,8 @@ export function DateToolPage({
         </Link>
       }
     >
-      <div className={`group/tool grid grid-cols-[minmax(0,1fr)] gap-6 ${LAYOUT[tool]}`}>
-        <Hero tool={tool} copy={copy} />
+      <div className={`group/tool grid grid-cols-[minmax(0,1fr)] ${tool === "manse" ? "gap-3 min-[600px]:gap-6" : "gap-6"} ${LAYOUT[tool]}`}>
+        {tool === "manse" ? <LowHero tool={tool} copy={copy} /> : <Hero tool={tool} copy={copy} />}
         <DateToolScreen tool={tool} copy={dateToolScreenCopy(locale)} defaultCountry={defaultCountry} />
         {tool === "taekil" ? (
           // 결과는 두 단을 다 쓰므로 그때는 결과 아래 줄로 내린다.
@@ -160,6 +180,8 @@ export function DateToolPage({
             <Guide tool={tool} copy={copy} />
             <SonnalEntry locale={locale} copy={copy} />
           </div>
+        ) : tool === "manse" ? (
+          <ManseExample locale={locale} className="min-w-0 max-[1099px]:mt-3 group-has-[[data-status=result]]/tool:hidden" />
         ) : (
           <Guide tool={tool} copy={copy} />
         )}

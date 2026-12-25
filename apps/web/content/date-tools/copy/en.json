@@ -84,7 +84,7 @@
     "lunarLeap": "Lunar leap month {m}, day {day}"
   },
   "screen": {
-    "pillar": "{stem}{branch}",
+    "pillar": "{stem}-{branch}",
     "stemElement": "{stem} {element}",
     "sonFree": "Son eomneun nal",
     "submit": "See the result",

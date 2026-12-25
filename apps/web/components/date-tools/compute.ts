@@ -9,16 +9,26 @@ import type {
   YearMonth,
 } from "@crossfate/engines/date-tools";
 
+import type { TenGod } from "@/content/date-tools/codes";
 import type { BirthDraftError } from "@/lib/date-tools/birth";
 import type { DateTool } from "@/lib/date-tools/entries";
 import type { loadDateTools } from "@/lib/date-tools/load";
+import { readingYear } from "@/lib/date-tools/today";
 
 type Engine = Awaited<ReturnType<typeof loadDateTools>>;
 
 export type ManseTable = Extract<ReturnType<Engine["computeManseTable"]>, { ok: true }>;
 
 export type DateToolResult =
-  | { tool: "manse"; table: ManseTable; rules: readonly RuleLine<string>[] }
+  | {
+      tool: "manse";
+      table: ManseTable;
+      rules: readonly RuleLine<string>[];
+      /** 지금 지나는 대운의 줄 번호다. 성별을 모르거나 첫 대운 전이면 null 이다. */
+      luckNow: number | null;
+      /** 이제 읽을 해의 간지와 그 천간의 십신이다. */
+      year: { year: number; pillar: ManseTable["year"]["pillar"]; god: TenGod };
+    }
   | { tool: "iljin"; daily: DailyIljin; lunar: { month: number; day: number; leap: boolean } }
   | { tool: "taekil"; picked: TaekilMonth; rules: readonly RuleLine<string>[] };
 
@@ -26,20 +36,41 @@ export interface DateToolQuery {
   tool: DateTool;
   input: BirthInput;
   today: DateKey;
+  /** 한국 날짜로 센 오늘이다. 한 해의 간지는 어느 언어에서나 한국 날짜로 바뀐다. */
+  todayKst?: DateKey;
   /** 일진을 읽을 날이다. 없으면 오늘이다. */
   day?: DateKey;
   purpose: TaekilPurpose;
   month: YearMonth;
 }
 
+/** 지금 나이는 개인 결과와 같은 세는나이로 센다. */
+function luckRowNow(table: ManseTable, birthDate: DateKey, today: DateKey): number | null {
+  const age = Number(today.slice(0, 4)) - Number(birthDate.slice(0, 4)) + 1;
+  const passed = table.daewoon?.rows.filter(({ startAge }) => startAge <= age) ?? [];
+  const last = passed.at(-1);
+  // 표는 백 해를 담는다. 마지막 줄의 열 해가 지났으면 지금 칸이 없다.
+  return last === undefined || age >= last.startAge + 10 ? null : last.index;
+}
+
+function yearOf(engine: Engine, table: ManseTable, today: DateKey): Extract<DateToolResult, { tool: "manse" }>["year"] {
+  const year = readingYear(today);
+  // 한여름은 어느 해나 입춘과 입춘 사이라 그 해의 간지다.
+  const midsummer = engine.computeManseTable({ date: `${year}-07-01` });
+  if (!midsummer.ok) throw new Error(`${year}년의 간지를 얻지 못했다`);
+  const { pillar } = midsummer.year;
+  return { year, pillar, god: engine.stemTenGod(table.dayMaster, pillar.stem) };
+}
+
 export function computeDateTool(
   engine: Engine,
-  { tool, input, today, day = today, purpose, month }: DateToolQuery,
+  { tool, input, today, todayKst = today, day = today, purpose, month }: DateToolQuery,
 ): { ok: true; result: DateToolResult } | { ok: false; error: BirthDraftError } {
   if (tool === "manse") {
     const table = engine.computeManseTable(input);
     if (!table.ok) return table;
-    return { ok: true, result: { tool, table, rules: engine.MANSE_RULE_LINES } };
+    const luckNow = luckRowNow(table, input.date, todayKst);
+    return { ok: true, result: { tool, table, rules: engine.MANSE_RULE_LINES, luckNow, year: yearOf(engine, table, todayKst) } };
   }
   if (tool === "iljin") {
     const daily = engine.dailyIljin(input, day);
