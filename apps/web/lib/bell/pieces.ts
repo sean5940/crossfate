@@ -14,6 +14,16 @@ export const BELL_GOAL: Readonly<Record<AppLocale, number>> = {
   th: 9,
 };
 
+/** 여럿이 치는 종 하나에 한 사람이 칠 수 있는 횟수다. 전체의 11분의 1 안팎이라 열 명 남짓이 모여야 찬다. */
+export const BELL_TURN: Readonly<Record<AppLocale, number>> = {
+  ko: 3,
+  en: 3,
+  ja: 9,
+  "zh-hant": 9,
+  vi: 9,
+  th: 1,
+};
+
 /** `strikes` 번 울린 종에 붙어 있는 조각 수다. 마지막 타종에 꼭 서른셋이 된다. */
 export function piecesOf(strikes: number, goal: number): number {
   const n = Math.min(goal, Math.max(0, Math.floor(strikes)));

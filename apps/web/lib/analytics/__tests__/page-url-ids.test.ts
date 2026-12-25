@@ -17,6 +17,7 @@ const SECRET = "Zx81Random_Id-9";
 
 /** 사람이나 기록 하나를 가리키는 칸이다. 이 칸의 값은 분석에 나가면 안 된다. */
 const ID_SEGMENTS: readonly string[] = [
+  "bell/[id]",
   "group/[id]",
   "invite/[id]",
   "match/[id]",

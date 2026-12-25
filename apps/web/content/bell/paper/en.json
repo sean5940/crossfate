@@ -1,0 +1,35 @@
+{
+  "line": {
+    "heading": "Korean New Year wish slips",
+    "count": "My slips: {n}",
+    "empty": "Tie your first wish",
+    "emptyHint": "You can tie one a day. Each slip stays on this rope.",
+    "today": "Tie a wish for today",
+    "tapHint": "Tap a slip to read its wish",
+    "here": "Yours goes here",
+    "mine": "You",
+    "friend": "Your friend",
+    "minePaper": "Your slip: {wish}",
+    "friendPaper": "Your friend’s slip: {wish}",
+    "until": "You can tie wishes until the end of February 21 in Korea, the first full moon of the lunar year"
+  },
+  "hang": {
+    "open": "Pick a wish",
+    "choose": "Which wish is yours?",
+    "other": "Pick another wish",
+    "sent": "Your friend’s wish",
+    "join": "Wish it together",
+    "hung": "It’s on your rope",
+    "beside": "Tied right next to your friend’s",
+    "hungOn": "Tied on {date}",
+    "again": "You can tie another one tomorrow",
+    "back": "Back to my wish",
+    "privacy": "The wish you pick is saved only in this browser.",
+    "disclaimer": "This is just for fun. We can’t promise a wish will come true."
+  },
+  "picture": "Korean New Year wish 2027",
+  "about": {
+    "title": "How do the wish slips work?",
+    "body": "Pick one of twelve wishes and it is tied to the straw rope under the bell. You can tie one a day, and yesterday’s slip stays where it was, so the rope fills up little by little. Send a wish to a friend and your slip is already hanging when they open the page. The one they pick goes right beside it. You can tie wishes until the end of February 21, 2027 in Korea. That night is the first full moon of the lunar year, called Daeboreum."
+  }
+}
