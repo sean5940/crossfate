@@ -395,13 +395,20 @@ export default async function ResultPage({ params, searchParams }: Params) {
     cross_compare: (
       <div className="space-y-3 pb-4">
         <p className={`${KR_CAPTION} text-(--kr-text-muted)`}>{t.howBody}</p>
-        <BirthPlaceRow input={stored.input} locale={locale} t={t} />
-        {systemSummaries(readings, locale).map((s) => (
-          <div key={s.system} className="flex items-baseline gap-3 border-t border-(--kr-seam-line) pt-3">
-            <span className={`${KR_CAPTION} w-20 shrink-0 text-(--kr-text-muted)`}>{s.name}</span>
-            <span className={`${KR_BODY} min-w-0`}>{s.summary}</span>
-          </div>
-        ))}
+        {/* 네 기둥을 알면 생년월일과 태어난 시각이 정해진다. 접힌 본문도 응답에 실리므로 받은 사람에게는 만들지 않는다. */}
+        {isCreator ? (
+          <>
+            <BirthPlaceRow input={stored.input} locale={locale} t={t} />
+            {systemSummaries(readings, locale).map((s) => (
+              <div key={s.system} className="flex items-baseline gap-3 border-t border-(--kr-seam-line) pt-3">
+                <span className={`${KR_CAPTION} w-20 shrink-0 text-(--kr-text-muted)`}>{s.name}</span>
+                <span className={`${KR_BODY} min-w-0`}>{s.summary}</span>
+              </div>
+            ))}
+          </>
+        ) : (
+          <p className={`${KR_CAPTION} text-(--kr-text-muted)`}>{t.howOwnerOnly}</p>
+        )}
         {sourceNotes.map((note) => <SourceNote key={note.system} note={note} locale={locale} />)}
       </div>
     ),

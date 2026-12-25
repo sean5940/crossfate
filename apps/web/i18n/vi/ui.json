@@ -137,6 +137,7 @@
     "cautionsIntro": "Vẫn là bạn, nhưng tùy tình huống lại hành động ngược hẳn nhau.",
     "howSummary": "Kết quả này được tính thế nào?",
     "howBody": "Chúng tôi tính riêng Tứ Trụ, chiêm tinh Thái, chiêm tinh phương Tây và Thần số học rồi đối chiếu với nhau.",
+    "howOwnerOnly": "Bốn trụ, cung hoàng đạo và nơi sinh chỉ hiện trên trình duyệt đã tạo kết quả này.",
     "placeLabel": "Nơi sinh",
     "placeDst": "Với Tứ Trụ, chúng tôi đã trừ đi {amount} do giờ mùa hè",
     "hours": "{n} giờ",

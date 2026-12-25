@@ -137,6 +137,7 @@
     "cautionsIntro": "Ini sisi yang bisa muncul berlawanan tergantung situasi. Ada hari sisi ini yang keluar, ada hari sisi sebaliknya.",
     "howSummary": "Dari perhitungan apa hasil ini?",
     "howBody": "Saju, astrologi Thailand, astrologi Barat, dan numerologi dihitung terpisah lalu ditumpuk. Dibanding memakai satu metode saja, bacaan yang berat sebelah jadi berkurang.",
+    "howOwnerOnly": "Empat pilar, zodiak, dan tempat lahir hanya terlihat di browser yang membuat hasil ini.",
     "placeLabel": "Tempat lahir",
     "placeDst": "Untuk Saju, selisih waktu musim panas (DST) sebesar {amount} sudah dikurangi",
     "hours": "{n} jam",

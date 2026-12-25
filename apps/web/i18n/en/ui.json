@@ -137,6 +137,7 @@
     "cautionsIntro": "These are sides of you that can flip completely depending on the situation. Some days one side comes out, some days the other.",
     "howSummary": "How were these results worked out?",
     "howBody": "We calculated Saju, Thai astrology, Western astrology and Numerology separately, then layered them. Compared with using just one, you get fewer readings that lean too far one way.",
+    "howOwnerOnly": "The four pillars, zodiac signs and place of birth only show in the browser that made this result.",
     "placeLabel": "Place of birth",
     "placeDst": "For Saju, we took off {amount} of daylight saving time",
     "hours": "{n} hr",
