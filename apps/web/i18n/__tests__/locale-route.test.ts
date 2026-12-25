@@ -135,6 +135,23 @@ describe("resolveLocaleRoute", () => {
     }
   });
 
+  it("고른 언어가 없으면 뿌리 밖 주소도 브라우저 언어 가운데 열린 언어로 보낸다", () => {
+    const open: readonly OperatorLocale[] = ["ko", "en", "ja"];
+    const go = (path: string, acceptLanguage: string) => {
+      const route = decide(path, { open, acceptLanguage });
+      return route.kind === "redirect" ? route.location : route.kind;
+    };
+    expect(go("/result/abc?a=1", "ja-JP,ja;q=0.9,en;q=0.8")).toBe("/ja/result/abc?a=1");
+    expect(go("/guides", "ja")).toBe("/en/guides");
+    expect(go("/birth", "en-US,ja;q=0.5")).toBe("/en/birth");
+    expect(go("/birth", "th,ja;q=0.5")).toBe("/ja/birth");
+    expect(go("/birth", "th")).toBe("/en/birth");
+    expect(go("/birth", "fr,ko;q=0.5")).toBe("/en/birth");
+    expect(go("/birth", "ko,ja;q=0.5")).toBe("pass");
+    // 일본어를 닫으면 전처럼 영어로 보낸다.
+    expect(decide("/birth", { acceptLanguage: "ja" })).toMatchObject({ location: "/en/birth" });
+  });
+
   it("닫힌 언어 주소는 이동하지 않고 쿠키를 건드리지 않는다", () => {
     for (const path of ["/ja", "/ja/santong", "/zh-hans/birth"]) {
       expect(decide(path, { cookieHeader: "cf_locale=en", acceptLanguage: "en" }), path).toEqual({
