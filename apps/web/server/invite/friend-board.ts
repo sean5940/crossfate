@@ -14,7 +14,7 @@ import { listMatchesOf, type MatchWithReadings, type StoredReading } from "@/lib
 import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 import { readRequestCookieHeader } from "@/server/result-view/request-cookie";
 
-import { FRIEND_BOARD_LIMIT, isMyTest, personKey } from "./same-person";
+import { FRIEND_BOARD_LIMIT, friendsOf, isMyTest } from "./same-person";
 
 export interface FriendBoardPerson {
   matchId: string;
@@ -65,21 +65,8 @@ export function buildFriendBoard(
   owned: ReadonlySet<string>,
   names: FriendBoardNames,
 ): FriendBoard {
-  const seen = new Set<string>();
-  const kept: { match: MatchWithReadings; other: StoredReading; invitedMe: boolean }[] = [];
-  let testedAt: string | null = null;
-  for (const match of matches) {
-    const invitedMe = match.a.id !== me.id;
-    const other = invitedMe ? match.a : match.b;
-    if (isMyTest(me, other, owned)) {
-      if (invitedMe) testedAt ??= match.a.id;
-      continue;
-    }
-    const person = personKey(other);
-    if (seen.has(person)) continue;
-    seen.add(person);
-    kept.push({ match, other, invitedMe });
-  }
+  const kept = friendsOf(me, matches, owned);
+  const testedAt = matches.find(({ a }) => a.id !== me.id && isMyTest(me, a, owned))?.a.id ?? null;
 
   const shown = numberSameNames(
     kept.map(({ other, invitedMe }) => {

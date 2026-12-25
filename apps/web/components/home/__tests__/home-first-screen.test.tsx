@@ -10,6 +10,7 @@ import Home, { generateMetadata } from "@/app/[locale]/page";
 import { getFaq } from "@/lib/faq";
 
 vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("next/server", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/server")>()),
   connection: async () => {},

@@ -28,6 +28,8 @@ import { isPhaseReleased } from "@/server/fortune-calendar/release";
 import { guideIndexLinkLang, guideIndexPath } from "@/server/guides/guide-routing";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
+import { loadMyCorner } from "@/server/home/my-corner";
+import { readRequestCookieHeader } from "@/server/result-view/request-cookie";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { faqItemsFor } from "@/server/seo/faq-items";
 import { homeJsonLdBlocks } from "@/server/seo/page-json-ld";
@@ -95,6 +97,7 @@ export default async function Home({ params }: Params) {
         locale={appLocale}
         messages={getHomeMessages(appLocale)}
         groupOpen={isPhaseReleased("group")}
+        myCorner={await loadMyCorner(appLocale, readRequestCookieHeader)}
       />
 
       {/* 넓은 폭에서는 오른쪽 단이 된다. 긴 왼쪽 단 옆에 서도록 두 줄에 걸친다. */}

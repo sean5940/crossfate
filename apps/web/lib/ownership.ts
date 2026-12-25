@@ -17,6 +17,11 @@ import { READING_RETENTION_YEARS } from "./db/retention";
 
 const PREFIX = "own_";
 
+/** 소유 쿠키가 있을 법한 헤더인가. 서명은 보지 않는다. 거짓이면 저장소를 읽을 까닭이 없다. */
+export function mayHoldOwnership(cookieHeader: string | null): boolean {
+  return cookieHeader?.includes(PREFIX) ?? false;
+}
+
 /** 로컬 `next dev` 에서만 쓰는 열쇠. 배포 빌드는 개발 모드가 아니라서 이 값을 쓰지 않는다. */
 const DEV_KEY = "crossfate-local-dev-only";
 

@@ -54,11 +54,15 @@
     "resultButton": "친구들과 궁합 보기",
     "deleteMatch": {
       "summary": "이 궁합만 지우기",
-      "body": "두 사람 모두 이 궁합을 더는 볼 수 없어요. 각자의 결과와 다른 궁합은 남아요. 되돌릴 수 없어요.",
+      "body": "이 사람과 본 궁합을 지워요. 두 사람 모두 더는 볼 수 없어요. 각자의 결과와 다른 사람과 본 궁합은 남아요. 되돌릴 수 없어요.",
       "submit": "이 궁합 지우기"
     },
     "deleteMine": {
       "summary": "내 결과 지우기"
+    },
+    "home": {
+      "friends": { "title": "이럴 땐 누구랑", "desc": "지금까지 {count}명과 궁합을 봤어요" },
+      "result": { "title": "전에 본 내 결과", "desc": "이 브라우저에서 만든 결과를 다시 열어요" }
     }
   },
   "en": {
@@ -116,11 +120,15 @@
     "resultButton": "Match with friends",
     "deleteMatch": {
       "summary": "Delete only this match",
-      "body": "Neither of you will be able to see this match. Both results and your other matches stay. This can't be undone.",
+      "body": "This deletes your match with this person. Neither of you will be able to see it. Both results and your matches with other people stay. This can't be undone.",
       "submit": "Delete this match"
     },
     "deleteMine": {
       "summary": "Delete my own results"
+    },
+    "home": {
+      "friends": { "title": "My go-to person for…", "desc": "Matched with {count} so far" },
+      "result": { "title": "My last reading", "desc": "Open the reading you made in this browser" }
     }
   },
   "ja": {
@@ -178,11 +186,15 @@
     "resultButton": "友だちとの相性を見る",
     "deleteMatch": {
       "summary": "この相性だけ削除する",
-      "body": "二人ともこの相性を見られなくなります。それぞれの結果とほかの相性は残ります。元には戻せません。",
+      "body": "この人との相性を削除します。二人とも見られなくなります。それぞれの結果とほかの人との相性は残ります。元には戻せません。",
       "submit": "この相性を削除する"
     },
     "deleteMine": {
       "summary": "自分の結果を削除する"
+    },
+    "home": {
+      "friends": { "title": "こんなとき、誰と？", "desc": "これまでに{count}人と相性を見ました" },
+      "result": { "title": "前に見た自分の結果", "desc": "このブラウザで作った結果をもう一度開けます" }
     }
   }
 }
