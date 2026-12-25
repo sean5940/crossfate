@@ -123,7 +123,7 @@ export function DdiSoban({ locale }: { locale: NewyearLocale }): JSX.Element {
                   box={host ? 68 : 52}
                   alt={kitAlt(locale, "grid", asset)}
                   eager
-                  className={`rounded-full bg-transparent! dark:bg-(--kr-mosi-muted)! ${host ? "min-[600px]:size-[104px]!" : "min-[600px]:size-20!"}`}
+                  className={`rounded-full bg-transparent! dark:bg-(--kr-mosi-muted)! ${host ? "min-[600px]:size-[104px]!" : "max-[389px]:size-11! max-[339px]:size-9! min-[600px]:size-20!"}`}
                 />
                 <span className="font-bold">{shortName(texts.ddiName(branch))}</span>
                 {tie === "none" ? null : <span className={host ? "font-bold" : ""}>{host ? hub.host : ties[tie].word}</span>}
