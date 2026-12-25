@@ -1,4 +1,4 @@
-/** 두 쪽이 함께 쓰는 틀과 작은 부품이다. */
+/** 세 쪽이 함께 쓰는 틀과 작은 부품이다. */
 import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
@@ -9,14 +9,14 @@ import { frameCopy } from "@/components/ui/frame-copy";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { dateToolCopy } from "@/content/date-tools";
 import { JESA_COMMON } from "@/content/jesa/common";
+import { JESA_ENTRY } from "@/content/jesa/entry";
 import { JESA_CHECKED, JESA_SOURCES, type JesaSourceKey } from "@/content/jesa/sources";
 import { fmt } from "@/i18n/format";
 import type { JesaLocale } from "@/i18n/jesa-locales";
 import { publicPath } from "@/i18n/public-path";
+import { JESA_JIBANG_PATH } from "@/lib/jesa/paths";
 
-import { jesaKey } from "./keys";
-
-type Page = "sang" | "order";
+import { jesaKey, type JesaPage } from "./keys";
 
 export const READ = "max-w-[680px]";
 /** 링크로 뛰어온 제목이 머리줄에 가리지 않게 한다. */
@@ -29,7 +29,7 @@ export interface Jump {
   label: string;
 }
 
-export function JesaFrame({ page, locale, path, title, jumps, children }: { page: Page; locale: JesaLocale; path: string; title: string; jumps: readonly Jump[]; children: ReactNode }): JSX.Element {
+export function JesaFrame({ page, locale, path, title, jumps, children }: { page: JesaPage; locale: JesaLocale; path: string; title: string; jumps: readonly Jump[]; children: ReactNode }): JSX.Element {
   const homeHref = publicPath(locale, "");
   return (
     <PageFrame
@@ -93,7 +93,7 @@ export function Items({ items, className = "mt-4" }: { items: readonly string[];
 }
 
 /** 이 쪽을 가족에게 보낸다. 넣은 값이 없어 주소만 나간다. */
-export function SendPiece({ page, path, text }: { page: Page; path: string; text: string }): JSX.Element {
+export function SendPiece({ page, path, text }: { page: JesaPage; path: string; text: string }): JSX.Element {
   const { title, ...words } = JESA_COMMON.send;
   return (
     <div data-print-hide="">
@@ -105,7 +105,7 @@ export function SendPiece({ page, path, text }: { page: Page; path: string; text
   );
 }
 
-export function More({ page, links }: { page: Page; links: readonly { key: string; label: string; href: string | undefined }[] }): JSX.Element {
+export function More({ page, links }: { page: JesaPage; links: readonly { key: string; label: string; href: string | undefined }[] }): JSX.Element {
   return (
     <div data-print-hide="">
       <KrPiece tone="ssuk">
@@ -127,7 +127,7 @@ export function More({ page, links }: { page: Page; links: readonly { key: strin
   );
 }
 
-export function Sources({ page, locale, keys }: { page: Page; locale: JesaLocale; keys: readonly JesaSourceKey[] }): JSX.Element {
+export function Sources({ page, locale, keys }: { page: JesaPage; locale: JesaLocale; keys: readonly JesaSourceKey[] }): JSX.Element {
   const date = dateWords(dateToolCopy(locale).date, JESA_CHECKED).fullWeekday;
   return (
     <KrPiece>
@@ -143,5 +143,14 @@ export function Sources({ page, locale, keys }: { page: Page; locale: JesaLocale
         ))}
       </ul>
     </KrPiece>
+  );
+}
+
+/** 지방을 말하는 글 옆에서 지방 쓰는 법으로 간다. */
+export function SeeJibang({ page, locale, className }: { page: JesaPage; locale: JesaLocale; className: string }): JSX.Element {
+  return (
+    <Link href={publicPath(locale, JESA_JIBANG_PATH)} prefetch={false} data-print-hide="" data-ux-key={jesaKey(page, "to_jibang")} className={`${KR_LABEL} ${className} inline-flex min-h-11 items-center underline underline-offset-4`}>
+      {JESA_ENTRY[locale].seeJibang}
+    </Link>
   );
 }
