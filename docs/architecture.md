@@ -180,7 +180,7 @@ crossfate/
   - 결과·궁합·그룹을 지우는 문장은 그 아이디의 주간 열람 줄(`weekly_views`)도 함께 지운다. D1 은 같은 `db.batch` 안에서 지우고(`apps/web/server/metrics/weekly-view-statements.ts`) 로컬은 메모리에 둔 줄을 지운다(`forgetLocalWeeklyViews`).
   - 결과를 지우는 새 경로는 이 목록을 모두 거쳐야 한다.
 - 매일 도는 정리: Worker 의 예약 작업이 `apps/web/lib/db/daily-cleanup.ts` 의 `runDailyCleanup` 을 부른다. 보관 기간이 지난 결과·구매 기록과 130일이 지난 뽑기 기록을 따로 지운다. 하나가 실패해도 다른 하나는 돌고 실패는 예약 작업의 실패로 남는다.
-- 받은 사람에게 싣지 않는 것: 네 기둥·별자리·생명수 같은 계산값과 태어난 곳은 결과를 만든 브라우저의 응답에만 싣는다. 접힌 본문도 응답에 들어가므로 가리지 않고 아예 만들지 않는다. 공유 미리보기 그림의 요일에는 태어난 때의 낮밤을 붙이지 않는다. `apps/web/server/result-view/__tests__/recipient-response.test.tsx` 가 결과·궁합·초대·그룹·공유 그림을 여섯 언어로 본다.
+- 받은 사람에게 싣지 않는 것: 네 기둥·별자리·생명수 같은 계산값과 태어난 곳은 결과를 만든 브라우저의 응답에만 싣는다. 접힌 본문도 응답에 들어가므로 가리지 않고 아예 만들지 않는다. 날짜 별명이 태어난 월일과 띠를 말하므로 나이·태어난 해·요일 가운데 하나만 더 보여도 생년월일이 하나로 정해진다. 그래서 무료 열기의 열 해 흐름(나이 구간과 「지금」 표시)과 행운 구획(태국 달력의 해, 요일과 짝인 색·방향, 생명수와 짝인 숫자)도 받은 사람에게는 만들지 않는다. 공유 미리보기 그림에도 요일과 요일에서 나온 강점을 싣지 않는다. `apps/web/server/result-view/__tests__/recipient-response.test.tsx` 가 결과·궁합·초대·그룹·공유 그림을 여섯 언어로 본다.
 - 구매 기록 계약: `recordPurchase` 와 `markPurchaseRefunded` 의 약속은 `apps/web/lib/db/types.ts` 주석이 정하고 `apps/web/lib/db/d1.ts` 와 `apps/web/lib/db/file.ts` 가 함께 지킨다.
   - `recordPurchase` 는 저장된 실제 행을 돌려준다. 새 행이면 그 행이다. 이미 결제 아이디가 붙은 행은 덮지 않고 원래 행을 돌려주므로 같은 결제를 다시 불러도 결과가 같다. 부르는 쪽이 돌려받은 `paymentId` 가 내 것인지 본다.
   - 결제 아이디가 비어 있던 무료 기간 행만 결제 기록으로 올라가며 이때 `paidAt` 도 새로 쓴다. 같은 결제 아이디가 다른 대상에 이미 붙어 있으면 null 이다. `consentedAt` 은 새로 쓰는 행에만 실리고 덮지 않는 행의 값은 바뀌지 않는다.

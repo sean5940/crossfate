@@ -10,6 +10,7 @@ import type { OperatorLocale } from "@/i18n/locale-route";
 import { isKoreanNameIndexedLocale, isKoreanNameLocale } from "@/i18n/korean-name-locales";
 import { isMethodLocale } from "@/i18n/method-locales";
 import { isLunarLocale } from "@/i18n/lunar-locales";
+import { isNameMatchLocale } from "@/i18n/name-match-locales";
 import { isNewyearCardLocale } from "@/i18n/newyear-card-locales";
 import { isNewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
@@ -21,6 +22,7 @@ import { isTojeongLocale } from "@/i18n/tojeong-locales";
 import { KOREAN_NAME_HOW_PATH, KOREAN_NAME_PATH } from "@/lib/korean-name/paths";
 import { METHOD_PATH } from "@/lib/method/paths";
 import { LUNAR_PATH } from "@/lib/lunar/paths";
+import { NAME_MATCH_PATH } from "@/lib/name-match/paths";
 import { ZODIAC_PATH } from "@/lib/zodiac/paths";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { isGuideLang } from "@/server/guides/guide-types";
@@ -150,6 +152,8 @@ const koreanNameRoutes = (locale: OperatorLocale): readonly string[] => [
 
 /** 띠 궁합 허브와 띠마다의 쪽이다. 글을 마친 언어에만 있다(i18n/zodiac-match-locales.ts). */
 const zodiacMatchRoutes = (locale: OperatorLocale): readonly string[] => (isZodiacMatchLocale(locale) ? ["/zodiac-match", "/zodiac-match/[slug]"] : []);
+/** 이름 궁합이다. 글을 마친 언어에만 있다(i18n/name-match-locales.ts). */
+const nameMatchRoutes = (locale: OperatorLocale): readonly string[] => (isNameMatchLocale(locale) ? [NAME_MATCH_PATH] : []);
 /** 사주 계산 방법 쪽이다. 글을 마친 언어에만 있다(i18n/method-locales.ts). */
 const methodRoutes = (locale: OperatorLocale): readonly string[] => (isMethodLocale(locale) ? [METHOD_PATH] : []);
 /** 음력 변환과 우리 집 음력 날짜 화면이다. 글을 마친 언어에만 있다(i18n/lunar-locales.ts). */
@@ -172,6 +176,7 @@ function translatedRoutes(locale: OperatorLocale): readonly string[] {
     ...(isSinsalLocale(locale) ? SINSAL_ROUTES : []),
     ...koreanNameRoutes(locale),
     ...zodiacMatchRoutes(locale),
+    ...nameMatchRoutes(locale),
     ...methodRoutes(locale),
     ...lunarRoutes(locale),
     ...(isZodiacLocale(locale) ? [ZODIAC_PATH] : []),
@@ -198,13 +203,14 @@ export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string
     ...SINSAL_ROUTES,
     ...koreanNameRoutes("ko"),
     ...zodiacMatchRoutes("ko"),
+    ...nameMatchRoutes("ko"),
     ...methodRoutes("ko"),
     ...lunarRoutes("ko"),
     ZODIAC_PATH,
     ...GROUP_ROUTES,
     "/group/[id]/checkout",
   ],
-  en: [...SHARED_ROUTES, ...SANTONG_ROUTES, ...BELL_ROUTES, ...NEWYEAR_ROUTES, ...NEWYEAR_CARD_ROUTES, ...TOJEONG_ROUTES, ...ABROAD_YEAR_ROUTES, ...koreanNameRoutes("en"), ...zodiacMatchRoutes("en"), ...methodRoutes("en"), ...lunarRoutes("en"), ZODIAC_PATH, ...GROUP_ROUTES],
+  en: [...SHARED_ROUTES, ...SANTONG_ROUTES, ...BELL_ROUTES, ...NEWYEAR_ROUTES, ...NEWYEAR_CARD_ROUTES, ...TOJEONG_ROUTES, ...ABROAD_YEAR_ROUTES, ...koreanNameRoutes("en"), ...zodiacMatchRoutes("en"), ...nameMatchRoutes("en"), ...methodRoutes("en"), ...lunarRoutes("en"), ZODIAC_PATH, ...GROUP_ROUTES],
   ja: translatedRoutes("ja"),
   "zh-hant": translatedRoutes("zh-hant"),
   th: translatedRoutes("th"),

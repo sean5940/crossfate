@@ -46,6 +46,8 @@ export interface ResultBodyProps {
   layout?: ResultBodyLayout;
   /** 태어난 날과 띠로 정한 자기 칸. 유형 이름 다음에 글로 그린다. 없으면 아무것도 더하지 않는다. */
   birthCell?: BirthCellView | null;
+  /** 유형 풀이 링크 옆에 둘 단추(만든 사람의 「보내기」). 없으면 링크만 그린다. */
+  typeAction?: JSX.Element | null;
 }
 
 type ResultBodyChildKey = (typeof RESULT_BODY_CHILD_ORDER)[number];
@@ -69,6 +71,7 @@ export function ResultBody({
   afterSections,
   layout = "single",
   birthCell = null,
+  typeAction = null,
 }: ResultBodyProps): JSX.Element {
   const split = layout === "split";
   const entry = model.luckDeepEntryShown ? luckDeepEntry : null;
@@ -139,6 +142,16 @@ export function ResultBody({
       <TimingBlock text={model.timing.text} entry={entry} />
     ));
 
+  const typeLink = (
+    <Link
+      href={model.typeBlock.href}
+      data-ux-key={epicUxKey("03", "type_link")}
+      className="inline-flex min-h-12 items-center text-[15px] leading-[22px] font-bold underline underline-offset-4 break-keep"
+    >
+      {typeLinkLabel(locale)}
+    </Link>
+  );
+
   // 직계 자식을 Key 별로 만든 뒤 RESULT_BODY_CHILD_ORDER 차례로 낸다. 두 단도 이 문서 순서 그대로 칸만 나눈다.
   // 마지막 자리는 상수 값대로 반응 목록 Key 칸에 두고 그 안에 반응 묶음·시기 덩어리·넘겨 받은 덩어리 가운데 하나를 담는다.
   const children: Partial<Record<ResultBodyChildKey, ReactNode>> = {
@@ -182,13 +195,14 @@ export function ResultBody({
               )}
             </>
           )}
-          <Link
-            href={model.typeBlock.href}
-            data-ux-key={epicUxKey("03", "type_link")}
-            className="inline-flex min-h-12 items-center text-[15px] leading-[22px] font-bold underline underline-offset-4 break-keep"
-          >
-            {typeLinkLabel(locale)}
-          </Link>
+          {typeAction ? (
+            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
+              {typeLink}
+              {typeAction}
+            </div>
+          ) : (
+            typeLink
+          )}
         </div>
       </div>
     ),

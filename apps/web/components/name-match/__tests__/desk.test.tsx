@@ -1,0 +1,215 @@
+// @vitest-environment jsdom
+/** 네 상태의 화면과 이름이 밖으로 나가지 않는지 본다. */
+import { act } from "react";
+import { createRoot, hydrateRoot, type Root } from "react-dom/client";
+import { renderToString } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { nameMatchCopy } from "@/content/name-match";
+import { SENT_ATTR } from "@/lib/name-match/link";
+
+import { NameMatchDesk } from "../NameMatchDesk";
+import { NameMatchPage } from "../NameMatchPage";
+
+vi.mock("server-only", () => ({}));
+vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), usePathname: () => "/name-match", useRouter: () => ({ push: () => undefined, prefetch: () => undefined }) }));
+vi.setConfig({ testTimeout: 60_000 });
+
+const PAGE = "https://crossfate.app/name-match";
+const copy = nameMatchCopy("ko");
+const share = vi.fn<(data: ShareData) => Promise<void>>();
+const written = vi.fn<(text: string) => Promise<void>>();
+let host: HTMLElement;
+let root: Root | undefined;
+
+const desk = () => <NameMatchDesk copy={copy} pageUrl={PAGE} path="/name-match" birthHref="/birth" example={["이몽룡", "성춘향"]} />;
+const by = (key: string): HTMLElement | null => host.querySelector(`[data-ux-key="ux.name_match.01.${key}"]`);
+const text = () => host.textContent ?? "";
+const filled = () => [...host.querySelectorAll("a, button")].filter((one) => one.className.includes("bg-(--kr-hongwha)"));
+
+async function open(hash = "") {
+  window.location.hash = hash;
+  root = createRoot(host);
+  await act(async () => root?.render(desk()));
+}
+
+async function write(key: "mine" | "yours", value: string) {
+  const input = by(key) as HTMLInputElement;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+
+const press = (key: string) => act(async () => by(key)!.click());
+
+beforeEach(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://crossfate.app");
+  share.mockReset().mockResolvedValue(undefined);
+  written.mockReset().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, "share", { configurable: true, value: share });
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: written } });
+  host = document.createElement("div");
+  document.body.append(host);
+});
+
+afterEach(async () => {
+  await act(async () => root?.unmount());
+  root = undefined;
+  host.remove();
+  window.location.hash = "";
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+describe("서버가 그린 쪽", () => {
+  it("스크립트 없이 보기 판과 설명 글이 다 있고 이름이 주소로 나갈 길이 없다", () => {
+    const html = renderToString(<NameMatchPage locale="ko" />);
+    const page = new DOMParser().parseFromString(html, "text/html");
+    expect(page.querySelector('svg[role="img"]')?.getAttribute("aria-label")).toBe("이몽룡 먼저 54퍼센트, 성춘향 먼저 63퍼센트");
+    for (const heading of [copy.guide.how.title, copy.guide.why.title, copy.guide.chart.title, copy.guide.faq.title, copy.ways.title, copy.guide.more.title]) {
+      expect([...page.querySelectorAll("h2")].map((one) => one.textContent)).toContain(heading);
+    }
+    for (const { q, a } of copy.guide.faq.items) expect(page.body.textContent).toContain(q + a);
+    expect(page.querySelectorAll("h1")).toHaveLength(1);
+    expect(page.querySelectorAll("form")).toHaveLength(0);
+    const inputs = [...page.querySelectorAll("input")];
+    expect(inputs).toHaveLength(2);
+    for (const input of inputs) {
+      expect(input.hasAttribute("name")).toBe(false);
+      expect(input.getAttribute("autocomplete")).toBe("off");
+      expect(input.getAttribute("spellcheck")).toBe("false");
+    }
+  });
+
+  it("받은 화면을 그린 뒤에 표시를 떼고 서버가 그린 판과 어긋나지 않는다", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    window.location.hash = "#7.5.8";
+    host.innerHTML = `<div ${SENT_ATTR}=""><div id="app">${renderToString(desk())}</div></div>`;
+    await act(async () => {
+      root = hydrateRoot(host.querySelector("#app")!, desk());
+    });
+    expect(text()).toContain(copy.desk.sentTitle);
+    expect(host.querySelector(`[${SENT_ATTR}]`)).toBeNull();
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+});
+
+describe("두 이름을 넣으면", () => {
+  it("판과 문장과 답 넷이 나오고 채운 단추는 하나다", async () => {
+    await open();
+    expect(filled().map((one) => one.textContent)).toEqual([copy.desk.go]);
+    await write("mine", "김하늘");
+    await write("yours", " 박 도윤 ");
+    await press("go");
+    expect(host.querySelector('svg[role="img"]')?.getAttribute("aria-label")).toBe("김하늘 먼저 76퍼센트, 박도윤 먼저 29퍼센트");
+    expect(text()).toContain("공책 귀퉁이를 접어 두게 돼요.");
+    expect(by("ways")?.textContent).toMatch(/76%지금 점수29%.*46%66%/);
+    expect(filled().map((one) => one.textContent)).toEqual([copy.result.send]);
+    expect(document.activeElement?.getAttribute("role")).toBe("group");
+    for (const word of ["김하늘", "박도윤"]) {
+      const holders = [...host.querySelectorAll("*")].filter((one) => one.children.length === 0 && one.textContent?.includes(word));
+      expect(holders.length).toBeGreaterThan(0);
+      for (const one of holders) expect(one.closest('[translate="no"]'), one.outerHTML).not.toBeNull();
+      expect([...host.querySelectorAll("*")].flatMap((one) => [...one.attributes]).filter(({ name, value }) => name.startsWith("data-") && value.includes(word))).toEqual([]);
+    }
+  });
+
+  it("차례를 바꾸면 판과 문장이 바뀌고 보내는 획수는 그대로 내 이름이다", async () => {
+    await open();
+    await write("mine", "김하늘");
+    await write("yours", "박도윤");
+    await press("go");
+    await press("send");
+    await press("swap");
+    expect(host.querySelector('svg[role="img"]')?.getAttribute("aria-label")).toBe("박도윤 먼저 29퍼센트, 김하늘 먼저 76퍼센트");
+    expect(text()).toContain("별명으로 한 번 더 써 보게 돼요.");
+    expect(by("ways")?.textContent).toContain("29%지금 점수");
+    await press("send");
+    const [before, after] = share.mock.calls.map(([data]) => data);
+    expect(after).toEqual(before);
+    expect(after?.url).toBe(`${PAGE}?utm_source=name_share&utm_medium=share#7.5.8`);
+    expect(JSON.stringify(after)).not.toMatch(/김하늘|박도윤|76|29/);
+  });
+
+  it("고치기를 누르면 넣은 이름이 남아 있다", async () => {
+    await open();
+    await write("mine", "하늘");
+    await write("yours", "윤");
+    await press("go");
+    await press("edit");
+    expect([by("mine"), by("yours")].map((one) => (one as HTMLInputElement).value)).toEqual(["하늘", "윤"]);
+  });
+
+  it("셀 수 없는 글은 그 칸에 까닭을 적고 포커스를 옮긴다", async () => {
+    await open();
+    const { empty, letters, long, short } = copy.desk.faults;
+    for (const [a, b, fault, seat] of [
+      ["", "", empty, "mine"],
+      ["김하늘", "", empty, "yours"],
+      ["ㄱ", "윤", letters, "mine"],
+      ["김하늘", "Emma", letters, "yours"],
+      ["김1", "윤", letters, "mine"],
+      ["가나다라마바사", "윤", long, "mine"],
+      ["준", "윤", short, "mine"],
+    ] as const) {
+      await write("mine", a);
+      await write("yours", b);
+      await press("go");
+      expect(by("hint")?.textContent, `${a}/${b}`).toBe(fault);
+      expect(document.activeElement).toBe(by(seat));
+      expect(by(seat)?.getAttribute("aria-invalid")).toBe("true");
+    }
+  });
+
+  it("한글을 조합하는 중의 엔터는 넘어가지 않는다", async () => {
+    await open();
+    await write("mine", "김하늘");
+    await write("yours", "박도윤");
+    const enter = (more: KeyboardEventInit) => act(async () => void by("yours")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, ...more })));
+    await enter({ isComposing: true });
+    await enter({ keyCode: 229 });
+    expect(by("go")).not.toBeNull();
+    await enter({});
+    expect(by("go")).toBeNull();
+  });
+
+  it("공유 창이 없으면 주소를 복사하고 복사도 막히면 주소를 보인다", async () => {
+    Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
+    await open();
+    await write("mine", "김하늘");
+    await press("blank");
+    expect(written).toHaveBeenCalledWith(`${PAGE}?utm_source=name_share&utm_medium=share#7.5.8`);
+    expect(text()).toContain(copy.result.copied);
+  });
+});
+
+describe("빈 칸을 받으면", () => {
+  it("내 이름만 묻고 답장 글과 내 빈 칸을 보낸다", async () => {
+    await open("#7.5.8");
+    expect(by("yours")).toBeNull();
+    expect(filled().map((one) => one.textContent)).toEqual([copy.desk.go]);
+    expect(by("restart")?.getAttribute("href")).toBe("/name-match");
+    await write("mine", "박도윤");
+    await press("go");
+    expect(host.querySelector('svg[role="img"]')?.getAttribute("aria-label")).toBe("보낸 사람 먼저 76퍼센트, 박도윤 먼저 29퍼센트");
+    expect(by("ways")).toBeNull();
+    expect(by("strokes")?.textContent).not.toContain("7 =");
+    expect(filled().map((one) => one.textContent)).toEqual([copy.result.sendBack]);
+    await press("reply");
+    expect(written).toHaveBeenCalledWith("이름 궁합 76% 나왔어요. 순서를 바꾸면 29%예요.");
+    await press("send");
+    expect(share.mock.calls[0]?.[0].url).toMatch(/#8\.5\.6$/);
+  });
+
+  it("새로 하기로 표시가 사라지면 두 칸이 열린다", async () => {
+    await open("#7.5.8");
+    await act(async () => {
+      window.location.hash = "";
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+    expect(by("yours")).not.toBeNull();
+  });
+});
