@@ -16,6 +16,10 @@ const BELL_PERIOD = 1.75;
 const WAVE_SECONDS = 4.5;
 /** 손을 떼고 이만큼 지나면 빛을 멈춰 전기를 아낀다. */
 const IDLE_SECONDS = 14;
+/** 기울기만으로 깨우면 빛이 따라오는 동안만 그린다. 휴대폰을 손에 들고만 있어도 신호가 끊이지 않는다. */
+const TILT_SECONDS = 1.5;
+/** 이만큼(기기 기울기로 1도쯤) 달라져야 다시 깨운다. */
+const TILT_STEP = 0.03;
 
 export interface BellEngineParts {
   striker: HTMLElement;
@@ -40,6 +44,8 @@ export interface BellEngine {
   shine(): void;
   /** 손가락이나 기기를 기울인 정도(-1~1)다. */
   tilt(amount: number): void;
+  /** 종이 화면 안에 있는지 알린다. 밖이면 기울기로 깨우지 않는다. */
+  setVisible(visible: boolean): void;
   setReduced(reduced: boolean): void;
   stop(): void;
 }
@@ -60,7 +66,7 @@ export function createBellEngine({ striker, bell, halo, onImpact }: BellEnginePa
   let angle = 0, av = 0;
   let pieces = 0, from = 0, wave = -1, wavePower = 0;
   let glow = 0, glowAt = -1;
-  let drift = 0, lean = 0, leanTo = 0;
+  let drift = 0, lean = 0, leanTo = 0, visible = true;
   let readyAt = 0, awakeUntil = 0;
   let frame = 0, last = 0;
   let reduced = false;
@@ -133,8 +139,8 @@ export function createBellEngine({ striker, bell, halo, onImpact }: BellEnginePa
     frame = moving || now < awakeUntil ? requestAnimationFrame(tick) : 0;
   };
 
-  const wake = () => {
-    awakeUntil = performance.now() / 1000 + IDLE_SECONDS;
+  const wake = (seconds = IDLE_SECONDS) => {
+    awakeUntil = Math.max(awakeUntil, performance.now() / 1000 + seconds);
     if (frame !== 0) return;
     last = performance.now() / 1000;
     frame = requestAnimationFrame(tick);
@@ -208,9 +214,16 @@ export function createBellEngine({ striker, bell, halo, onImpact }: BellEnginePa
       wake();
     },
     tilt(amount) {
-      if (reduced) return;
-      leanTo = Math.max(-1, Math.min(1, amount));
-      wake();
+      const next = Math.max(-1, Math.min(1, amount));
+      if (reduced || !visible || Math.abs(next - leanTo) < TILT_STEP) return;
+      leanTo = next;
+      wake(TILT_SECONDS);
+    },
+    setVisible(next) {
+      visible = next;
+      // 움직이던 당목과 종은 제자리에 서고 나서 멈춘다.
+      if (visible) wake();
+      else awakeUntil = 0;
     },
     setReduced(next) {
       reduced = next;
