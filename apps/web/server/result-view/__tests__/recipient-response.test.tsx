@@ -10,7 +10,7 @@ import type { ReactElement } from "react";
 
 import { crossRead } from "@crossfate/axes";
 import { computeAll, type BirthInput } from "@crossfate/engines";
-import { buildLuckReport, buildProfile, honor, luckyItems, systemSummaries, thaiDayTable } from "@crossfate/narrate";
+import { birthCellSeasonView, buildLuckReport, buildProfile, honor, luckyItems, systemSummaries, thaiDayTable } from "@crossfate/narrate";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AppLocale } from "@/i18n/config";
@@ -91,6 +91,7 @@ import { I18nProvider } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
 import { friendBoardCopy } from "@/i18n/friend-board";
 import { getMessages, pickClientMessages } from "@/i18n/messages";
+import { typeFaceSrc } from "@/lib/design/type-face";
 import { ownerCookieHeader } from "@/lib/ownership";
 import { createMemoryGroupStore } from "@/server/groups/memory-group-store";
 import { inviteShareImage } from "@/server/invite/invite-send";
@@ -134,6 +135,9 @@ const PEOPLE: Readonly<Record<string, { label: string; input: BirthInput }>> = {
 const IDS = Object.keys(PEOPLE);
 
 const personOf = (id: string) => PEOPLE[id]!;
+const profileOf = (id: string, locale: AppLocale = "ko") =>
+  buildProfile(crossRead(computeAll(personOf(id).input, FIXED_READING_REFERENCE_TIME)), undefined, locale);
+const artOf = (id: string) => profileOf(id).typeArt;
 
 /** 태어난 곳과 체계마다의 요약 줄이다. 만든 사람에게는 보이고 받은 사람에게는 없어야 한다. */
 function calculatedValues(id: string, locale: AppLocale): string[] {
@@ -541,6 +545,21 @@ describe("받은 사람에게 맞춘 화면", () => {
   });
 });
 
+describe("궁합 점수 옆의 두 사람 그림", () => {
+  it.each(LOCALES)("%s: 초대한 사람이 왼쪽이고 받은 사람이 오른쪽이다. 누가 열어도 같다", async (locale) => {
+    const { art } = getMessages(locale).ui;
+    const expected = ["r-a", "r-b"].map((id) => [typeFaceSrc(artOf(id)), fmt(art.imageAlt, { name: profileOf(id, locale).typeName })]);
+    for (const owned of ["r-a", "r-b", null]) {
+      held.cookie = owned === null ? "" : await ownerCookieHeader([owned]);
+      const { document } = new JSDOM(await pageHtml(await pageOf("match"), locale, "m-1")).window;
+      const faces = [...document.querySelectorAll("img")].filter((img) => img.getAttribute("src")?.startsWith("/type-faces/"));
+      expect(faces.map((img) => [img.getAttribute("src"), img.getAttribute("alt")]), String(owned)).toEqual(expected);
+      // React 는 늦게 부르지 않는 그림마다 미리 불러오기를 저절로 넣는다. 글꼴과 다투지 않게 막아 둔 것을 지킨다.
+      expect(document.querySelectorAll('link[rel="preload"][as="image"]')).toHaveLength(0);
+    }
+  });
+});
+
 describe("궁합 공유 상자의 제목과 안내", () => {
   it.each(LOCALES)("%s: 누가 열어도 같은 제목과 무료 안내다", async (locale) => {
     const match = await pageOf("match");
@@ -609,11 +628,40 @@ describe("초대를 만든 사람의 화면", () => {
     expect(slotRows(doc)).toHaveLength(5);
     expect(doc.body.textContent).toContain("지금까지 3명과 궁합을 봤어요. 최근에 본 사람: 초대한 사람");
     const links = [...at(doc, PEOPLE)!.querySelectorAll("a")];
-    expect(links.map((a) => [a.getAttribute("href"), a.querySelector("span")?.textContent])).toEqual([
+    expect(links.map((a) => [a.getAttribute("href"), a.querySelector("span > span")?.textContent])).toEqual([
       ["/match/m-3", "초대한 사람"],
       ["/match/m-2", "민지님"],
       ["/match/m-1", "현우님"],
     ]);
+  });
+
+  const facesIn = (el: Element) => [...el.querySelectorAll("img")].map((img) => img.getAttribute("src"));
+
+  it("그림은 사람마다 하나, 자리마다 적은 이름 수만큼이고 비어 있는 자리에는 없다", async () => {
+    // 같은 생일 넷이 한 자리에 함께 들고 다른 하나가 몇 자리를 나눠 가진다.
+    held.matches = [
+      { id: "m-2", a: "r-a", b: "r-c" },
+      ...Array.from({ length: 4 }, (_, i) => {
+        const id = `r-same-${i}`;
+        held.readings.set(id, { id, nickname: `친구${i}`, input: personOf("r-b").input, createdAt: "2026-11-02T01:00:00.000Z" });
+        return { id: `m-same-${i}`, a: "r-a", b: id };
+      }),
+    ];
+    const { doc } = await ownerDoc("ko");
+    const rows = [...at(doc, PEOPLE)!.querySelectorAll("li")];
+    expect(rows.map(facesIn)).toEqual(["r-c", "r-b", "r-b", "r-b", "r-b"].map((id) => [typeFaceSrc(artOf(id))]));
+    for (const img of at(doc, PEOPLE)!.querySelectorAll("img")) expect([img.getAttribute("alt"), img.getAttribute("loading")]).toEqual(["", "lazy"]);
+
+    const slots = [...at(doc, SLOTS)!.querySelectorAll("dd")];
+    const counts = slots.map((dd) => [dd.textContent === friendBoardCopy("ko").slotEmpty ? 0 : dd.textContent!.split(", ").length, facesIn(dd).length]);
+    for (const [names, faces] of counts) expect(faces).toBe(names);
+    expect(counts.map(([, faces]) => faces)).toContain(3);
+    for (const img of at(doc, SLOTS)!.querySelectorAll("img")) expect(img.getAttribute("alt")).toBe("");
+  });
+
+  it("아무도 없으면 그림도 없다", async () => {
+    held.matches = [];
+    expect(facesIn(at((await ownerDoc("ko")).doc, SLOTS)!)).toEqual([]);
   });
 
   it("열두 명까지 펼치고 나머지는 접는다", async () => {
@@ -641,11 +689,13 @@ describe("초대를 만든 사람의 화면", () => {
     expect(slotRows(doc)).toContain(full);
   });
 
-  it.each(LOCALES)("%s: 상대의 결과 아이디와 생일이 응답에 없다", async (locale) => {
+  it.each(LOCALES)("%s: 상대의 결과 아이디와 생일과 태어난 계절 별명이 응답에 없다", async (locale) => {
     held.matches = [{ id: "m-3", a: "r-d", b: "r-a" }, { id: "m-2", a: "r-a", b: "r-c" }, ...held.matches];
     const { html } = await ownerDoc(locale);
     for (const id of ["r-b", "r-c", "r-d"]) expect(html, id).not.toMatch(new RegExp(`(?<![a-z])${id}(?![a-z-])`));
     expect(found(html, tracesOf(["r-b", "r-c", "r-d"], locale))).toEqual([]);
+    const seasons = ["r-b", "r-c", "r-d"].flatMap((id) => birthCellSeasonView(personOf(id).input, locale)?.name ?? []);
+    expect(found(html, seasons)).toEqual([]);
   });
 
   it("목록을 읽지 못해도 보내기와 폼이 있고 모인 사람 자리만 빠진다", async () => {
@@ -762,7 +812,7 @@ describe("메신저 미리보기 카드의 제목과 설명", () => {
     // 루트 레이아웃이 다는 값에서 그림만 바꾼다. 제목을 적으면 화면의 제목 대신 그 글이 나간다.
     expect(openGraph).toEqual({ ...shareCardMetadata(defaultShareCard(locale), locale).openGraph, images: openGraph.images });
 
-    const { typeName, typeArt } = buildProfile(crossRead(computeAll(personOf("r-a").input, FIXED_READING_REFERENCE_TIME)), undefined, locale);
+    const { typeName, typeArt } = profileOf("r-a", locale);
     expect(found(JSON.stringify(head), [typeName, typeArt.replace(/\.webp$/, "")])).toEqual([]);
   });
 });

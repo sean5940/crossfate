@@ -1,9 +1,12 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { BirthInput } from "@crossfate/engines";
+import { crossRead } from "@crossfate/axes";
+import { computeAll, type BirthInput } from "@crossfate/engines";
+import { birthCellSeasonView, buildProfile } from "@crossfate/narrate";
 
 import type { MatchWithReadings, StoredReading } from "@/lib/store";
+import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 
@@ -131,6 +134,23 @@ describe("밖으로 나가는 값", () => {
     const out = JSON.stringify(made).replaceAll(/"m-[^"]*"/g, "");
     expect(out).not.toMatch(/secret|1991|1988|1994/);
     expect(made.slots).toHaveLength(5);
+  });
+
+  it("그림은 궁합 화면이 쓰는 그 사람의 유형 그림이고 자리와 목록이 같은 그림을 쓴다", () => {
+    const people = Array.from({ length: 12 }, (_, i) => reading(`p${i}`, { date: `19${80 + i}-0${(i % 9) + 1}-1${i % 9}` }, `친구${i}`));
+    const made = board(me(), people);
+    expect(made.people.map((p) => p.art)).toEqual(
+      people.map((p) => buildProfile(crossRead(computeAll(p.input, FIXED_READING_REFERENCE_TIME)), undefined, "ko").typeArt),
+    );
+    const artOf = new Map(made.people.map((p) => [p.name, p.art]));
+    for (const { people: placed } of made.slots) for (const { name, art } of placed) expect(art).toBe(artOf.get(name));
+  });
+
+  it("태어난 계절과 띠가 담긴 별명이 없다", () => {
+    const out = JSON.stringify(board(me("지민"), [reading("x", OTHER, "현우")]));
+    const season = birthCellSeasonView(OTHER, "ko");
+    expect(season).not.toBeNull();
+    expect(out).not.toContain(season!.name);
   });
 
   it("사람마다 한 줄이 있고 두 번 셈해도 같다", () => {
