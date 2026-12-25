@@ -24,7 +24,7 @@ vi.mock("next/navigation", async (original) => ({
 
 const NOW = new Date("2026-12-25T03:00:00Z");
 const doc = (page: ReactElement) =>
-  new DOMParser().parseFromString(renderToStaticMarkup(<I18nProvider locale="ko" messages={pickClientMessages(getMessages("ko"))}>{page}</I18nProvider>), "text/html");
+  new DOMParser().parseFromString(renderToStaticMarkup(<I18nProvider locale="ko" messages={pickClientMessages(getMessages("ko").ui)}>{page}</I18nProvider>), "text/html");
 const sang = doc(<SangPage locale="ko" now={NOW} />);
 const order = doc(<OrderPage locale="ko" />);
 /** 바닥글과 내비를 뺀 이 쪽의 글이다. */
