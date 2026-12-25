@@ -4,6 +4,7 @@ import { expect, it } from "vitest";
 
 import { conventionsCopyCheck, guideCopyUnits, guideCopyViolations, uiCopyUnits } from "../guide-copy";
 import { getGuideArticles } from "../guide-source";
+import { GUIDE_INDEX_DESCRIPTION } from "../guide-ui-copy";
 
 const articles = getGuideArticles();
 const check = conventionsCopyCheck();
@@ -25,8 +26,9 @@ it("guide copy target count", () => {
 for (const lang of ["ko", "en"] as const) {
   it(`guide copy ui ${lang}`, () => {
     const units = uiCopyUnits(lang);
-    expect(units.length).toBe(8);
-    const found = units.flatMap((unit) => check(unit).map((reason) => `${unit.id}: ${reason}`));
+    expect(units.length).toBe(7);
+    const description = { id: `index description ${lang}`, text: GUIDE_INDEX_DESCRIPTION[lang], lang };
+    const found = [...units, description].flatMap((unit) => check(unit).map((reason) => `${unit.id}: ${reason}`));
     expect(found, found.join("; ")).toEqual([]);
   });
 }

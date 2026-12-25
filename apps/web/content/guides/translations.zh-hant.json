@@ -1,7 +1,6 @@
 {
   "ui": {
     "indexTitle": "解說文章",
-    "indexDescription": "不知道出生時辰、生日過農曆、生肖在哪一天換，看八字時容易卡住的問題，在這裡一題一題說明。",
     "homeLink": "查看解說文章",
     "compareHeading": "各種命理的比較",
     "compareBasedOn": "依據：",
@@ -10,6 +9,7 @@
     "startLink": "免費產生結果"
   },
   "relatedTitle": "接著讀",
+  "indexDescription": "不知道出生時辰、生日過農曆、生肖在哪一天換，看八字時容易卡住的問題，在這裡一題一題說明。",
   "articles": [
     {
       "slug": "birth-time-unknown",
