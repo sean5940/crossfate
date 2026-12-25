@@ -1,0 +1,270 @@
+{
+  "tools": {
+    "manse": {
+      "name": "萬年曆",
+      "entry": "用一張表看自己的四柱和大運",
+      "documentTitle": "韓國萬年曆 免費排四柱八字與大運",
+      "description": "輸入出生日期，就能免費看四柱、十神、藏干、五行分布和大運表，每一項都有簡單說明。採用韓國的算法。",
+      "lead": "看出生那天的四柱，旁邊附上簡單的說明",
+      "guides": {
+        "guide_pillars": "看出生年、月、日、時的四柱，以及每一柱的十神和藏干。",
+        "guide_luck": "看五行分布，以及每十年一換的大運表。",
+        "guide_words": "沒看過的詞都用一句話說明，也會列出計算的依據。"
+      }
+    },
+    "iljin": {
+      "name": "今日日辰",
+      "entry": "看今天的干支和自己的日主是什麼關係",
+      "documentTitle": "今日日辰 韓國式的每日干支",
+      "description": "看今天的日辰（當天的干支）和農曆日期，再用一小段文字讀它和你的日主是什麼關係。免費。",
+      "lead": "讀一讀今天的干支和你的日主是什麼關係",
+      "guides": {
+        "guide_day": "用一張日曆看今天的日辰和農曆日期。",
+        "guide_relation": "告訴你出生日的天干和今天的關係叫什麼名字。",
+        "guide_text": "讀一小段配合這個關係寫的文字，內容每天都不同。"
+      }
+    },
+    "taekil": {
+      "name": "擇日",
+      "entry": "挑搬家、結婚、開業、簽約的日子",
+      "documentTitle": "韓國式擇日 挑搬家、結婚、開業、簽約的日子",
+      "description": "用出生日期挑出適合搬家、結婚、開業、簽約的日子，並說明每一天為什麼入選。採用韓國的擇日習俗。免費。",
+      "lead": "依韓國的擇日習俗，用你的八字挑日子",
+      "guides": {
+        "guide_pick": "在你選的月份裡，最多列出五個適合的日子。",
+        "guide_reason": "每一天都附上農曆日期、是不是無煞日，以及入選的理由。",
+        "guide_rule": "用什麼規則挑的，也完整寫出來。"
+      }
+    }
+  },
+  "page": {
+    "nextTitle": "接著看",
+    "guideTitle": "這裡可以看到",
+    "almanacAlt": "紅色封面、用線裝訂的舊曆書"
+  },
+  "date": {
+    "months": [
+      "1月",
+      "2月",
+      "3月",
+      "4月",
+      "5月",
+      "6月",
+      "7月",
+      "8月",
+      "9月",
+      "10月",
+      "11月",
+      "12月"
+    ],
+    "weekdays": [
+      "星期日",
+      "星期一",
+      "星期二",
+      "星期三",
+      "星期四",
+      "星期五",
+      "星期六"
+    ],
+    "weekdaysShort": [
+      "日",
+      "一",
+      "二",
+      "三",
+      "四",
+      "五",
+      "六"
+    ],
+    "yearMonth": "{year}年{month}",
+    "monthDay": "{month}{day}日",
+    "monthDayWeekday": "{month}{day}日 {weekday}",
+    "full": "{year}年{month}{day}日",
+    "fullWeekday": "{year}年{month}{day}日 {weekday}",
+    "lunar": "農曆{m}月{day}日",
+    "lunarLeap": "農曆閏{m}月{day}日"
+  },
+  "screen": {
+    "pillar": "{stem}{branch}",
+    "stemElement": "{stem}{element}",
+    "sonFree": "無煞日",
+    "submit": "看結果",
+    "edit": "修改",
+    "privacy": "這裡輸入的出生日期不會存到伺服器，關閉這個分頁就會清除。",
+    "retry": "再試一次",
+    "offlineTitle": "網路連線中斷了",
+    "offlineReason": "你輸入的內容都還在。恢復連線後請再試一次。",
+    "failReason": "計算中途停住了。你輸入的內容都還在，請再試一次。",
+    "failTitle": {
+      "manse": "沒能算出四柱",
+      "iljin": "沒能算出今日日辰",
+      "taekil": "沒能挑出適合的日子"
+    },
+    "waiting": {
+      "manse": "正在排四柱",
+      "iljin": "正在查今日日辰",
+      "taekil": "正在挑適合的日子"
+    },
+    "birth": {
+      "fix": "有地方需要修改",
+      "date": "出生日期（國曆）",
+      "year": "年",
+      "month": "月",
+      "day": "日",
+      "yearExample": "例：1965",
+      "monthExample": "例：3",
+      "dayExample": "例：21",
+      "time": "出生時間（選填）",
+      "place": "出生地",
+      "country": "國家",
+      "placeExample": "請輸入城市名稱",
+      "cityEmpty": "找不到這個城市。請選擇附近的大城市。",
+      "cityLoading": "正在載入城市列表",
+      "cityError": "無法載入城市列表。沒有城市時，會以韓國時間計算。",
+      "gender": "性別（選填）",
+      "female": "女性",
+      "male": "男性",
+      "optional": "不知道時間、不選性別也可以看。會依出生當天當地的時差和日光節約時間來計算。"
+    },
+    "errors": {
+      "empty": "請輸入出生日期。",
+      "invalid_date": "這個月沒有這一天。請再確認日期。",
+      "future": "出生日期比今天還晚。請再確認一次。",
+      "out_of_range": "這一年目前還無法計算。請再確認出生年份。"
+    },
+    "manse": {
+      "title": "你的四柱",
+      "hour": "時",
+      "day": "日",
+      "month": "月",
+      "year": "年",
+      "tenGod": "十神",
+      "stemTenGod": "天干的十神",
+      "branchTenGod": "地支的十神",
+      "stem": "天干",
+      "branch": "地支",
+      "hidden": "藏干",
+      "me": "我（日主）",
+      "hourNone": "不知道出生時間，所以留白。",
+      "tenGodNote": "十神是其他字和代表你的日主之間關係的名稱。",
+      "hiddenNote": "藏干是藏在地支裡的天干。",
+      "luck": "大運表",
+      "luckNone": "沒有選性別，所以留白。大運會依性別走不同方向。",
+      "luckNote": "大運是每十年一換的大方向。",
+      "age": "{age}歲",
+      "elements": "五行分布",
+      "of6": "六個字裡的數量",
+      "of8": "八個字裡的數量",
+      "count": "{count}個",
+      "rules": "計算的依據",
+      "toIljin": "看今日日辰",
+      "toTaekil": "用擇日挑日子"
+    },
+    "iljin": {
+      "dayName": "{pillar}日",
+      "titleToday": "今天這一天",
+      "titleDay": "{date}這一天",
+      "leadToday": "你的日主{mine}，遇上今天的{theirs}",
+      "leadDay": "你的日主{mine}，遇上這天的{theirs}",
+      "todayNote": "「今天」以你裝置上的日期為準。農曆以韓國曆法為準，可能和台灣的農曆差一天。",
+      "pick": "看其他日子",
+      "previous": "前一天",
+      "next": "後一天",
+      "backToToday": "回到今天",
+      "watching": "正在看{date}的日辰。",
+      "toTaekil": "用擇日挑日子",
+      "toManse": "看萬年曆"
+    },
+    "taekil": {
+      "purposeTitle": "要挑什麼日子？",
+      "monthTitle": "哪一個月？",
+      "range": "可以選{from}到{to}。",
+      "purposes": {
+        "move": "搬家",
+        "marriage": "結婚",
+        "opening": "開業",
+        "contract": "簽約"
+      },
+      "empty": {
+        "move": "搬家只挑既是無煞日、又合你日主的日子。{month}沒有兩者都符合的日子。",
+        "marriage": "結婚只挑合你日主的日子。{month}沒有這樣的日子。",
+        "opening": "開業只挑合你日主的日子。{month}沒有這樣的日子。",
+        "contract": "簽約只挑合你日主的日子。{month}沒有這樣的日子。"
+      },
+      "titleEmpty": "{month}沒有入選的日子",
+      "titleOne": "{month}入選的日子 {count}天",
+      "titleMany": "{month}入選的日子 {count}天",
+      "otherMonth": "選其他月份",
+      "showReason": "看理由",
+      "hideReason": "收起理由",
+      "showReasonOf": "看{date}入選的理由",
+      "hideReasonOf": "收起{date}入選的理由",
+      "rules": "這樣挑出來的",
+      "lunarNote": "「今天」以你裝置上的日期為準。農曆以韓國曆法為準，可能和台灣的農曆差一天。",
+      "manseName": "萬年曆",
+      "manseNote": "一眼看完自己的八字表",
+      "iljinName": "今日日辰",
+      "iljinNote": "讀今天和自己的關係",
+      "share": "傳給家人",
+      "shareNote": "只會傳送選出的日期，不包含出生日期。",
+      "copied": "日期已複製。請貼到對話視窗。",
+      "copyFailed": "無法複製。請長按下面的文字來複製。",
+      "shareTitle": {
+        "move": "搬家日子候選",
+        "marriage": "結婚日子候選",
+        "opening": "開業日子候選",
+        "contract": "簽約日子候選"
+      },
+      "shareText": {
+        "move": "這是用韓國式擇日挑的搬家日子。",
+        "marriage": "這是用韓國式擇日挑的結婚日子。",
+        "opening": "這是用韓國式擇日挑的開業日子。",
+        "contract": "這是用韓國式擇日挑的簽約日子。"
+      }
+    }
+  },
+  "sonnal": {
+    "indexTitle": "2027年韓國無煞日月曆",
+    "indexLead": "無煞日是韓國人傳統上挑來搬家的日子。點選月份，就會看到月曆和農曆日期。",
+    "indexDescription": "無煞日是韓國人傳統上挑來搬家的日子。從2026年12月到2027年12月，逐月附上農曆日期。免費。",
+    "monthTitle": "{yearMonth} 韓國無煞日",
+    "monthDescription": "韓國人傳統上挑來搬家的無煞日，{yearMonth}是{dates}。可以在月曆上一起看農曆日期和星期。免費。",
+    "entryTitle": "2027年韓國無煞日月曆",
+    "entryNote": "逐月看韓國的搬家日子，不用輸入出生日期",
+    "year": "{year}年",
+    "dayItem": "{day}日",
+    "separator": "、",
+    "lastJoin": "{list}和{last}",
+    "lead": "{dates}，一共{count}。",
+    "counts": {
+      "4": "四天",
+      "5": "五天",
+      "6": "六天",
+      "7": "七天"
+    },
+    "caption": "{yearMonth}月曆和農曆日期",
+    "legend": "有外框的日子是無煞日。小字是農曆日期。",
+    "weekend": "週末",
+    "otherMonths": "其他月份",
+    "allMonths": "看所有月份",
+    "factsTitle": "{yearMonth}要知道的事",
+    "listTitle": "依日期看",
+    "noWeekend": "這個月的無煞日都在平日。",
+    "weekendDays": "碰上週末的是{list}。",
+    "weekendItem": "{day}日{weekday}",
+    "lunarSpan": "以農曆來說，是{from}到{to}。",
+    "lunarDay": "{m}月{day}日",
+    "lunarMonth": "農曆{m}月",
+    "lunarMonthLeap": "農曆閏{m}月",
+    "monthStart": "{items}。",
+    "monthStartItem": "{lunarMonth}1日是這個月的{day}日",
+    "shortMonth": "{lunarMonth}只到29日，沒有30日，所以月底的無煞日只有一天。",
+    "longMonth": "{lunarMonth}有30日，所以29日和30日連續兩天都是無煞日。",
+    "aboutTitle": "什麼是無煞日",
+    "rule": "無煞日（韓文讀作 son eomneun nal）是農曆日期尾數為9或0的日子。",
+    "about": "這是韓國的習俗。以前的人相信有一種叫「son」的煞，會依日期換方位，妨礙人做事。這幾天它不在任何方位，所以人們會挑來搬家或結婚。",
+    "lunarNote": "這裡的農曆以韓國曆法為準，可能和台灣的農曆差一天。例如2027年的農曆新年，韓國是2月7日，台灣是2月6日。",
+    "toTaekilNote": "在擇日輸入出生日期，就能從這些日子裡找出合你八字的。",
+    "toTaekil": "用我的八字挑日子",
+    "disclaimer": "這是老習俗，請當作趣味參考。日子請依實際狀況決定。"
+  }
+}

@@ -1,0 +1,270 @@
+{
+  "tools": {
+    "manse": {
+      "name": "만세력",
+      "entry": "내 사주 네 기둥과 대운을 표로 봐요",
+      "documentTitle": "만세력",
+      "description": "생년월일로 사주 네 기둥과 십신, 지장간, 오행 분포, 대운표를 쉬운 풀이와 함께 무료로 봐요.",
+      "lead": "태어난 날의 네 기둥을 쉬운 풀이와 함께 봐요",
+      "guides": {
+        "guide_pillars": "태어난 연·월·일·시의 네 기둥과 기둥마다의 십신, 지장간을 봐요.",
+        "guide_luck": "오행 분포와 열 해마다 바뀌는 대운표를 봐요.",
+        "guide_words": "처음 보는 말은 한 줄로 풀고, 계산에 쓴 기준도 함께 적어요."
+      }
+    },
+    "iljin": {
+      "name": "오늘의 일진",
+      "entry": "오늘이 내 일간과 어떤 날인지 봐요",
+      "documentTitle": "오늘의 일진",
+      "description": "오늘의 일진과 음력 날짜를 보고, 내 일간과 어떤 관계인지 짧은 하루 글로 읽어요. 무료예요.",
+      "lead": "오늘 하루의 간지와 내 일간이 어떤 사이인지 읽어요",
+      "guides": {
+        "guide_day": "오늘의 일진과 음력 날짜를 일력 한 장으로 봐요.",
+        "guide_relation": "태어난 날의 천간과 오늘이 어떤 관계인지 이름으로 알려 줘요.",
+        "guide_text": "그 관계에 맞춘 짧은 하루 글을 읽어요. 글은 날마다 바뀌어요."
+      }
+    },
+    "taekil": {
+      "name": "택일",
+      "entry": "이사·혼인·개업·계약 날을 골라요",
+      "documentTitle": "택일",
+      "description": "이사·혼인·개업·계약에 맞는 날을 내 생년월일로 고르고, 날마다 고른 까닭을 읽어요. 무료예요.",
+      "lead": "이사·혼인·개업·계약에 맞는 날을 내 사주로 골라요",
+      "guides": {
+        "guide_pick": "고른 달에서 맞는 날을 다섯 날까지 보여요.",
+        "guide_reason": "날마다 음력 날짜, 손 없는 날인지, 왜 골랐는지를 함께 적어요.",
+        "guide_rule": "어떤 규칙으로 골랐는지도 숨기지 않고 보여요."
+      }
+    }
+  },
+  "page": {
+    "nextTitle": "이어서 보기",
+    "guideTitle": "이런 것을 볼 수 있어요",
+    "almanacAlt": "붉은 표지를 실로 엮은 책력"
+  },
+  "date": {
+    "months": [
+      "1월",
+      "2월",
+      "3월",
+      "4월",
+      "5월",
+      "6월",
+      "7월",
+      "8월",
+      "9월",
+      "10월",
+      "11월",
+      "12월"
+    ],
+    "weekdays": [
+      "일요일",
+      "월요일",
+      "화요일",
+      "수요일",
+      "목요일",
+      "금요일",
+      "토요일"
+    ],
+    "weekdaysShort": [
+      "일",
+      "월",
+      "화",
+      "수",
+      "목",
+      "금",
+      "토"
+    ],
+    "yearMonth": "{year}년 {month}",
+    "monthDay": "{month} {day}일",
+    "monthDayWeekday": "{month} {day}일 {weekday}",
+    "full": "{year}년 {month} {day}일",
+    "fullWeekday": "{year}년 {month} {day}일 {weekday}",
+    "lunar": "음력 {m}월 {day}일",
+    "lunarLeap": "음력 윤{m}월 {day}일"
+  },
+  "screen": {
+    "pillar": "{stem}{branch}",
+    "stemElement": "{stem}{element}",
+    "sonFree": "손 없는 날",
+    "submit": "결과 보기",
+    "edit": "고치기",
+    "privacy": "여기 넣은 생년월일은 서버에 저장하지 않아요. 이 탭을 닫으면 지워져요.",
+    "retry": "다시 시도",
+    "offlineTitle": "인터넷 연결이 끊겼어요",
+    "offlineReason": "넣은 값은 그대로 있어요. 연결되면 다시 시도해 주세요.",
+    "failReason": "계산이 중간에 멈췄어요. 넣은 값은 그대로 있으니 다시 시도해 주세요.",
+    "failTitle": {
+      "manse": "네 기둥을 계산하지 못했어요",
+      "iljin": "오늘의 일진을 계산하지 못했어요",
+      "taekil": "맞는 날을 고르지 못했어요"
+    },
+    "waiting": {
+      "manse": "네 기둥을 세우고 있어요",
+      "iljin": "오늘의 일진을 찾고 있어요",
+      "taekil": "맞는 날을 고르고 있어요"
+    },
+    "birth": {
+      "fix": "고칠 곳이 있어요",
+      "date": "생년월일 (양력)",
+      "year": "년",
+      "month": "월",
+      "day": "일",
+      "yearExample": "예: 1965",
+      "monthExample": "예: 3",
+      "dayExample": "예: 21",
+      "time": "태어난 시간 (선택)",
+      "place": "태어난 곳 (선택)",
+      "country": "나라",
+      "placeExample": "예: 서울",
+      "cityEmpty": "찾는 도시가 없어요. 가까운 큰 도시를 골라 주세요.",
+      "cityLoading": "도시 목록을 불러오는 중이에요.",
+      "cityError": "도시 목록을 불러오지 못했어요. 비워 두어도 볼 수 있어요.",
+      "gender": "성별 (선택)",
+      "female": "여성",
+      "male": "남성",
+      "optional": "시간·곳·성별은 몰라도 볼 수 있어요."
+    },
+    "errors": {
+      "empty": "생년월일을 넣어 주세요.",
+      "invalid_date": "이 달에는 그런 날이 없어요. 날짜를 다시 확인해 주세요.",
+      "future": "생년월일이 오늘보다 뒤예요. 태어난 날짜를 다시 확인해 주세요.",
+      "out_of_range": "이 해는 아직 계산할 수 없어요. 태어난 해를 다시 확인해 주세요."
+    },
+    "manse": {
+      "title": "내 사주 네 기둥",
+      "hour": "시",
+      "day": "일",
+      "month": "월",
+      "year": "연",
+      "tenGod": "십신",
+      "stemTenGod": "천간의 십신",
+      "branchTenGod": "지지의 십신",
+      "stem": "천간",
+      "branch": "지지",
+      "hidden": "지장간",
+      "me": "나(일간)",
+      "hourNone": "태어난 시간을 몰라 비워 두었어요.",
+      "tenGodNote": "십신은 나를 뜻하는 일간과 다른 글자의 관계 이름이에요.",
+      "hiddenNote": "지장간은 지지 속에 들어 있는 천간이에요.",
+      "luck": "대운표",
+      "luckNone": "성별을 몰라 비워 두었어요. 대운은 성별에 따라 흐르는 방향이 달라요.",
+      "luckNote": "대운은 열 해마다 바뀌는 큰 흐름이에요.",
+      "age": "{age}세",
+      "elements": "오행 분포",
+      "of6": "여섯 글자 가운데 센 개수",
+      "of8": "여덟 글자 가운데 센 개수",
+      "count": "{count}개",
+      "rules": "계산에 쓴 기준",
+      "toIljin": "오늘의 일진 보기",
+      "toTaekil": "택일로 날 고르기"
+    },
+    "iljin": {
+      "dayName": "{pillar}일",
+      "titleToday": "오늘 하루",
+      "titleDay": "{date} 하루",
+      "leadToday": "내 일간 {mine:과} 오늘 {theirs:은}",
+      "leadDay": "내 일간 {mine:과} 이날 {theirs:은}",
+      "todayNote": "오늘의 일진은 한국 시각 자정에 바뀌어요.",
+      "pick": "다른 날 보기",
+      "previous": "전날",
+      "next": "다음 날",
+      "backToToday": "오늘로 돌아가기",
+      "watching": "{date} 일진을 보고 있어요.",
+      "toTaekil": "택일로 날 고르기",
+      "toManse": "만세력 보기"
+    },
+    "taekil": {
+      "purposeTitle": "무슨 날을 고르나요?",
+      "monthTitle": "어느 달인가요?",
+      "range": "{from}부터 {to}까지 고를 수 있어요.",
+      "purposes": {
+        "move": "이사",
+        "marriage": "혼인",
+        "opening": "개업",
+        "contract": "계약"
+      },
+      "empty": {
+        "move": "이사는 손 없는 날이면서 내 일간과 맞는 날만 골라요. {month}에는 둘을 함께 채우는 날이 없어요.",
+        "marriage": "혼인은 내 일간과 맞는 날만 골라요. {month}에는 그런 날이 없어요.",
+        "opening": "개업은 내 일간과 맞는 날만 골라요. {month}에는 그런 날이 없어요.",
+        "contract": "계약은 내 일간과 맞는 날만 골라요. {month}에는 그런 날이 없어요."
+      },
+      "titleEmpty": "{month}에는 고른 날이 없어요",
+      "titleOne": "{month}에 고른 날 {count}일",
+      "titleMany": "{month}에 고른 날 {count}일",
+      "otherMonth": "다른 달 고르기",
+      "showReason": "까닭 보기",
+      "hideReason": "까닭 접기",
+      "showReasonOf": "{date} 까닭 보기",
+      "hideReasonOf": "{date} 까닭 접기",
+      "rules": "이렇게 골랐어요",
+      "lunarNote": "",
+      "manseName": "만세력",
+      "manseNote": "내 사주 표를 한눈에 봐요",
+      "iljinName": "오늘의 일진",
+      "iljinNote": "오늘 하루와 나의 관계를 읽어요",
+      "share": "가족에게 보내기",
+      "shareNote": "고른 날짜만 보내요. 생년월일은 들어가지 않아요.",
+      "copied": "날짜를 복사했어요. 대화창에 붙여 넣어 주세요.",
+      "copyFailed": "복사하지 못했어요. 아래 글을 길게 눌러 복사해 주세요.",
+      "shareTitle": {
+        "move": "이사 날 후보",
+        "marriage": "혼인 날 후보",
+        "opening": "개업 날 후보",
+        "contract": "계약 날 후보"
+      },
+      "shareText": {
+        "move": "이사 날로 골라 본 날이에요.",
+        "marriage": "혼인 날로 골라 본 날이에요.",
+        "opening": "개업 날로 골라 본 날이에요.",
+        "contract": "계약 날로 골라 본 날이에요."
+      }
+    }
+  },
+  "sonnal": {
+    "indexTitle": "2027년 손 없는 날 달력",
+    "indexLead": "달을 누르면 달력과 음력 날짜가 함께 나와요.",
+    "indexDescription": "2027년 1월부터 12월까지, 그리고 2026년 12월의 손 없는 날을 달마다 음력 날짜와 함께 봐요. 무료예요.",
+    "monthTitle": "{yearMonth} 손 없는 날",
+    "monthDescription": "{yearMonth} 손 없는 날은 {dates}이에요. 달력에서 음력 날짜와 요일을 함께 봐요. 무료예요.",
+    "entryTitle": "2027년 손 없는 날 달력",
+    "entryNote": "생년월일을 넣지 않고 달마다 볼 수 있어요",
+    "year": "{year}년",
+    "dayItem": "{day}일",
+    "separator": ", ",
+    "lastJoin": "{list:과} {last}",
+    "lead": "{dates}이에요. 모두 {count}이에요.",
+    "counts": {
+      "4": "네 날",
+      "5": "다섯 날",
+      "6": "여섯 날",
+      "7": "일곱 날"
+    },
+    "caption": "{yearMonth} 달력과 음력 날짜",
+    "legend": "테두리를 두른 칸이 손 없는 날이에요. 작은 숫자는 음력 날짜예요.",
+    "weekend": "주말",
+    "otherMonths": "다른 달",
+    "allMonths": "다른 달 모두 보기",
+    "factsTitle": "{yearMonth}에 알아 둘 것",
+    "listTitle": "날짜로 보기",
+    "noWeekend": "이달의 손 없는 날은 모두 평일이에요.",
+    "weekendDays": "주말과 겹치는 날은 {list}이에요.",
+    "weekendItem": "{day}일 {weekday}",
+    "lunarSpan": "음력으로는 {from}부터 {to}까지예요.",
+    "lunarDay": "{m}월 {day}일",
+    "lunarMonth": "음력 {m}월",
+    "lunarMonthLeap": "음력 윤{m}월",
+    "monthStart": "{items}이에요.",
+    "monthStartItem": "{lunarMonth} 1일은 이달 {day}일",
+    "shortMonth": "{lunarMonth}은 29일까지라 30일이 없어요. 그래서 그달 끝에는 손 없는 날이 하루뿐이에요.",
+    "longMonth": "{lunarMonth}은 30일까지 있어 29일과 30일이 이틀 이어서 손 없는 날이에요.",
+    "aboutTitle": "손 없는 날이란",
+    "rule": "손 없는 날은 음력 날짜의 끝자리가 9나 0인 날이에요.",
+    "about": "옛사람들은 날짜에 따라 방향을 옮겨 다니며 사람 일을 방해하는 ‘손’이 있다고 여겼어요. 이날은 손이 어느 방향에도 없다고 보아 이사나 혼인 날로 골랐어요.",
+    "lunarNote": "",
+    "toTaekilNote": "택일에 생년월일을 넣으면 이 가운데 내 사주에 맞는 날을 골라 볼 수 있어요.",
+    "toTaekil": "내 사주로 날 고르기",
+    "disclaimer": "옛 풍습이니 재미로 참고해 주세요. 날짜는 실제 사정을 보고 정해 주세요."
+  }
+}
