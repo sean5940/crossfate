@@ -9,6 +9,11 @@
       "omikuji": "Santong",
       "guide": "Guides",
       "types": "Types"
+    },
+    "footer": {
+      "tools": "Readings and tools",
+      "reading": "To read",
+      "types": "32 types"
     }
   }
 }

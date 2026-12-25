@@ -2,6 +2,11 @@
   "frame": {
     "brand": "クロスフェイト",
     "languages": "言語を選ぶ",
+    "footer": {
+      "tools": "占い・ツール",
+      "reading": "読みもの",
+      "types": "32タイプ"
+    },
     "nav": { "label": "メインメニュー", "home": "ホーム", "birth": "自分の運勢", "omikuji": "サントン", "guide": "解説", "types": "タイプ" }
   },
   "homeJogakbo": {

@@ -2,6 +2,11 @@
   "frame": {
     "brand": "CROSSFATE",
     "languages": "Chọn ngôn ngữ",
+    "footer": {
+      "tools": "Xem vận và công cụ",
+      "reading": "Bài đọc",
+      "types": "32 kiểu người"
+    },
     "nav": { "label": "Menu chính", "home": "Trang chủ", "birth": "Vận của tôi", "omikuji": "Santong", "guide": "Bài viết", "types": "Kiểu người" }
   },
   "homeJogakbo": {

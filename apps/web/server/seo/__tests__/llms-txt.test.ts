@@ -59,9 +59,9 @@ describe("llms.txt 본문", () => {
     const en = text.indexOf("## English");
     const lines = { ko: text.slice(0, en).split("\n"), en: text.slice(en).split("\n") };
     for (const [tool, ko, english] of [
-      ["manse", "만세력 · 교차운세", "Saju Calculator: Free Korean Four Pillars Chart · Crossfate"],
-      ["iljin", "오늘의 일진 · 교차운세", "Today's Iljin: The Korean Sign of the Day · Crossfate"],
-      ["taekil", "택일 · 교차운세", "Taekil: Pick a Date the Korean Way · Crossfate"],
+      ["manse", "무료 만세력, 사주팔자와 오행·대운표 보기 · 교차운세", "Saju Calculator: Free Korean Four Pillars Chart · Crossfate"],
+      ["iljin", "오늘의 일진, 오늘 간지와 음력 날짜 · 교차운세", "Today's Iljin: The Korean Sign of the Day · Crossfate"],
+      ["taekil", "이사·결혼·개업 택일, 내 사주에 맞는 날 고르기 · 교차운세", "Taekil: Pick a Date the Korean Way · Crossfate"],
     ]) {
       expect(lines.ko.filter((l) => l === `- [${ko}](${ORIGIN}/${tool})`), tool).toHaveLength(1);
       expect(lines.en.filter((l) => l === `- [${english}](${ORIGIN}/en/${tool})`), tool).toHaveLength(1);
