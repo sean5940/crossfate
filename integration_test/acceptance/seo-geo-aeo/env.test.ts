@@ -149,9 +149,9 @@ describe("env: 공개 경로 도우미", () => {
     expect(urls).toContain(`${PROD_ORIGIN}/en/guides`);
   });
 
-  it("env: 유형·글이 없는 언어는 홈·체계·비교와 날짜 도구·손 없는 날·2027년 달력만 낸다", () => {
+  it("env: 유형·글이 없는 언어는 홈·체계·비교와 날짜 도구·손 없는 날·2027년 달력·계산 방법만 낸다", () => {
     const urls = expectedPublicUrls(["ja"], []);
-    expect(urls).toHaveLength(1 + 4 + 6 + 3 + 14 + 1);
+    expect(urls).toHaveLength(1 + 4 + 6 + 3 + 14 + 1 + METHOD_PATHS.length);
     expect(urls).toContain(`${PROD_ORIGIN}/ja`);
   });
 });

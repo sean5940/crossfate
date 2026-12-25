@@ -38,8 +38,15 @@ describe.each(METHOD_LOCALES)("계산 방법 쪽 %s", (locale) => {
     const hrefs = [...container.querySelectorAll("a")].map((link) => link.getAttribute("href") ?? "");
     expect(hrefs.length).toBeGreaterThan(3);
     for (const href of hrefs) {
-      if (href.startsWith("#")) expect(container.querySelector(href), href).not.toBeNull();
-      else if (href.startsWith("/")) expect(hasLocaleRoute(locale, (locale === "ko" ? href : href.slice(locale.length + 1)).replace(/#.*$/, "")), href).toBe(true);
+      if (href.startsWith("#")) {
+        expect(container.querySelector(href), href).not.toBeNull();
+        continue;
+      }
+      if (href.startsWith("https://")) continue;
+      // 일본어 처리방침은 없어 영어 판으로 보낸다.
+      if (locale === "ja" && href === "/en/legal/privacy") continue;
+      const route = (locale === "ko" ? href : href.slice(locale.length + 1)).replace(/#.*$/, "");
+      expect(hasLocaleRoute(locale, route), href).toBe(true);
     }
   });
 

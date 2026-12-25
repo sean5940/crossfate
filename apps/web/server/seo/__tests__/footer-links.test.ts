@@ -58,6 +58,6 @@ describe("바닥글 링크", () => {
 
   it("색인을 열지 않은 빌드에서는 해설 글을 빼고 낸다", () => {
     vi.stubEnv("SEO_GEO_AEO_INDEXING", "");
-    expect(footerLinks("ko").reading.map(({ key }) => key)).toEqual(["year_info:2027", "type_index"]);
+    expect(footerLinks("ko").reading.map(({ key }) => key)).toEqual(["year_info:2027", "method", "type_index"]);
   });
 });
