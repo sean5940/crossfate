@@ -2,6 +2,11 @@
   "frame": {
     "brand": "交叉運勢",
     "languages": "選擇語言",
+    "footer": {
+      "tools": "運勢與工具",
+      "reading": "延伸閱讀",
+      "types": "32種類型"
+    },
     "nav": { "label": "主選單", "home": "首頁", "birth": "我的運勢", "omikuji": "韓國算筒", "guide": "解說文章", "types": "類型" }
   },
   "homeJogakbo": {

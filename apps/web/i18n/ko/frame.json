@@ -9,6 +9,11 @@
       "omikuji": "산통 뽑기",
       "guide": "해설 글",
       "types": "유형"
+    },
+    "footer": {
+      "tools": "운세와 도구",
+      "reading": "읽을거리",
+      "types": "32가지 유형"
     }
   }
 }

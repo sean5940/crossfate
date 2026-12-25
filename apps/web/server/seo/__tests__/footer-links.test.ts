@@ -1,0 +1,49 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { SUPPORTED_LOCALES, isAppLocale } from "@/i18n/config";
+
+import { footerLinks } from "../footer-links";
+import { listPublicPages } from "../public-pages";
+
+vi.mock("server-only", () => ({}));
+
+beforeEach(() => {
+  vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,zh-hant,th,vi");
+  vi.stubEnv("GLOBAL_LAUNCH", "on");
+  vi.stubEnv("SEO_GEO_AEO_INDEXING", "on");
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+describe("바닥글 링크", () => {
+  it("한국어 바닥글은 도구 여섯과 읽을거리 둘을 짧은 이름으로 낸다", () => {
+    const { tools, reading } = footerLinks("ko");
+    expect(tools.map(({ label, href }) => `${label} ${href}`)).toEqual([
+      "2027 신년 운세 /newyear",
+      "산통 뽑기 /santong",
+      "만세력 /manse",
+      "오늘의 일진 /iljin",
+      "택일 /taekil",
+      "2027년 손 없는 날 달력 /taekil/sonnal",
+    ]);
+    expect(reading.map(({ label, href }) => `${label} ${href}`)).toEqual(["해설 글 /guides", "32가지 유형 /type"]);
+  });
+
+  it.each(SUPPORTED_LOCALES.filter(isAppLocale))("%s 바닥글은 등록표에 있는 그 언어 주소만 내고 이름이 겹치지 않는다", (locale) => {
+    const known = new Set(listPublicPages().flatMap((page) => page.paths.get(locale) ?? []));
+    const links = Object.values(footerLinks(locale)).flat();
+    expect(links).toHaveLength(8);
+    for (const { href, label } of links) {
+      expect(known.has(href), `${label} ${href}`).toBe(true);
+      expect(label.trim()).not.toBe("");
+    }
+    expect(new Set(links.map(({ label }) => label)).size).toBe(links.length);
+  });
+
+  it("색인을 열지 않은 빌드에서는 해설 글을 빼고 낸다", () => {
+    vi.stubEnv("SEO_GEO_AEO_INDEXING", "");
+    expect(footerLinks("ko").reading.map(({ key }) => key)).toEqual(["type_index"]);
+  });
+});
