@@ -24,6 +24,7 @@ import { isSinsalLocale } from "./sinsal-locales";
 import { isZodiacMatchLocale, ZODIAC_MATCH_LOCALES } from "./zodiac-match-locales";
 import { isZodiacLocale } from "./zodiac-locales";
 import { isSeollalLocale, SEOLLAL_LOCALES } from "./seollal-locales";
+import { isYutLocale, YUT_LOCALES } from "./yut-locales";
 import { isTojeongLocale } from "./tojeong-locales";
 
 /** 아래 주소까지 모두 한국어에만 있는 첫 마디다. `omikuji` 는 `/santong` 으로 넘어가는 옛 한국어 주소라 다른 언어 주소가 없다. */
@@ -45,6 +46,7 @@ export function koreanOnlyPage(pathname: string, locale = "en"): boolean {
   if (segments[0] === "hwangap") return !HWANGAP_LOCALES.some((has: string) => has === locale || has === "en");
   if (segments[0] === "daeboreum") return !DAEBOREUM_LOCALES.some((has: string) => has === locale || has === "en");
   if (segments[0] === "seollal") return !SEOLLAL_LOCALES.some((has: string) => has === locale || has === "en");
+  if (segments[0] === "yut") return !YUT_LOCALES.some((has: string) => has === locale || has === "en");
   if (segments[0] === "jesa") return !JESA_LOCALES.some((has: string) => has === locale || has === "en");
   if (segments[0] === "jeolgi") return !JEOLGI_LOCALES.some((has: string) => has === locale || has === "en");
   // 해 소개는 해마다 언어가 다르다. 영어판이 있는 해는 다른 언어로 온 방문자에게 영어 화면을 보인다.
@@ -79,6 +81,7 @@ export function koreanEnglishPage(pathname: string, locale: string): boolean {
   if (segments[0] === "hwangap") return !koreanOnlyPage(pathname, locale) && !isHwangapLocale(locale);
   if (segments[0] === "daeboreum") return !koreanOnlyPage(pathname, locale) && !isDaeboreumLocale(locale);
   if (segments[0] === "seollal") return !koreanOnlyPage(pathname, locale) && !isSeollalLocale(locale);
+  if (segments[0] === "yut") return !koreanOnlyPage(pathname, locale) && !isYutLocale(locale);
   if (segments[0] === "jesa") return !koreanOnlyPage(pathname, locale) && !isJesaLocale(locale);
   if (segments[0] === "jeolgi") return !koreanOnlyPage(pathname, locale) && !isJeolgiLocale(locale);
   if (segments[0] === "method") return !isMethodLocale(locale);

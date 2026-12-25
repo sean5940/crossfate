@@ -6,6 +6,7 @@ import { BirthYearFrame } from "@/components/birth-year/BirthYearFrame";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { KrFaq } from "@/components/newyear/KrFaq";
 import { KrTable } from "@/components/newyear/KrTable";
+import { YutLink } from "@/components/yut/YutLink";
 import { SEOLLAL_COPY } from "@/content/seollal";
 import { publicPath } from "@/i18n/public-path";
 import type { SeollalLocale } from "@/i18n/seollal-locales";
@@ -27,6 +28,7 @@ export function SeollalPage({ locale, now }: { locale: SeollalLocale; now: Date 
     <BirthYearFrame locale={locale} path={SEOLLAL_PATH}>
       <div data-cf-body="" className="grid max-w-[720px] grid-cols-[minmax(0,1fr)] gap-10">
         <Hero locale={locale} view={view} />
+        <YutLink locale={locale} uxKey={key("to_yut")} className="-my-4 justify-self-start" />
         <Why />
         {view.workRows === null ? null : (
           <Section id="work" title={copy.work.title}>

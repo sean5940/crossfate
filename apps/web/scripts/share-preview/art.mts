@@ -16,6 +16,8 @@ import sharp from "sharp";
 import { WOOD } from "../../components/jesa/dish-parts.tsx";
 import { MoonKite } from "../../components/daeboreum/MoonKite.tsx";
 import { Dish, DISH_HEIGHT, dishWidth } from "../../components/jesa/Dish.tsx";
+import { Mat } from "../../components/yut/Mat.tsx";
+import { PlacedSticks } from "../../components/yut/Sticks.tsx";
 import { FIGURE_TOKENS, stemFigureShapes } from "../../components/date-tools/stem-figures.tsx";
 import { BRANCH_ELEMENT, BRANCH_GLYPHS, BRANCHES, STEM_ELEMENT, STEM_GLYPHS, STEMS } from "../../content/date-tools/codes.ts";
 import type { SajuElement } from "../../content/date-tools/codes.ts";
@@ -30,6 +32,7 @@ import { cardNameOf } from "../../lib/korean-name/card-name.ts";
 import type { KrColorToken } from "../../lib/design/kr-tokens.ts";
 import { cardArtPath, type CardSlug } from "../../lib/sinsal/cards.ts";
 import { layBoard } from "../../lib/name-match/board.ts";
+import type { Placed } from "../../lib/yut/flight.ts";
 import { SCENE_FLOOR, SCENE_HEIGHT, SCENE_WIDTH, sceneFigures, threadPaths } from "../../lib/zodiac-match/scene.ts";
 import type { DdiSlug } from "../../server/newyear/constants.ts";
 import { kitAssetOfBranch, kitImageSrc } from "../../server/newyear/kit-names.ts";
@@ -473,6 +476,17 @@ function kiteArt(): Box {
   return { type: "img", props: { src: `data:image/png;base64,${Buffer.from(png).toString("base64")}`, width: ART_WIDTH, height: ART_HEIGHT } };
 }
 
+/** 멍석 위에 떨어진 「걸」 이다. 화면과 같은 멍석과 가락을 쓴다. */
+function yutArt(): Box {
+  const [width, height] = [286, 292];
+  const place = (x: number, y: number, angle: number, belly = true): Placed => ({ x, y, angle, belly, lift: 0, girth: 1 });
+  const places = [place(90, 84, -58), place(196, 90, 34), place(92, 206, 16), place(206, 196, -40, false)];
+  const art = renderToStaticMarkup(createElement("g", { transform: `scale(${ART_WIDTH / width} ${ART_HEIGHT / height})` }, createElement(Mat, { width, height, id: "yut-mat" }), createElement(PlacedSticks, { places, marked: false })));
+  const source = solid(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ART_WIDTH} ${ART_HEIGHT}">${art}</svg>`);
+  const png = new Resvg(source, { fitTo: { mode: "width", value: ART_WIDTH } }).render().asPng();
+  return { type: "img", props: { src: `data:image/png;base64,${Buffer.from(png).toString("base64")}`, width: ART_WIDTH, height: ART_HEIGHT } };
+}
+
 /** 나란히 놓은 지방 두 장이다. 가운데 회색 띠는 화면에서 본관과 성이 비었을 때와 같은 띠다. */
 function jibangArt(): Box {
   const paper = (x: number, chars: string) => {
@@ -528,6 +542,8 @@ export async function drawArt(art: ShareArt, fontFile: string, family: string): 
       return tableArt(art);
     case "kite":
       return kiteArt();
+    case "yut":
+      return yutArt();
     case "jibang":
       return jibangArt();
     case "name":
