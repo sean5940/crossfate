@@ -2,6 +2,8 @@ import { TYPE_KEYS } from "@crossfate/axes";
 import { typeNames } from "@crossfate/narrate";
 import { describe, expect, it } from "vitest";
 
+import type { AppLocale } from "@/i18n/config";
+
 import { getGuideArticles } from "../../guides/guide-source";
 import { GUIDE_UI_COPY } from "../../guides/guide-ui-copy";
 import { DDI_SLUGS } from "../../newyear/constants";
@@ -124,21 +126,23 @@ describe("가족 띠·삼재 화면 제목", () => {
     expect(newyearFamilyPageDescription("en")).not.toMatch(/[가-힣]/);
   });
 
-  it("일본어 신년 화면의 제목·h1·설명은 저마다 다르고 한글이 없다", () => {
+  it.each(["ja", "zh-hant", "th", "vi"] as const)("%s 신년 화면의 제목·h1·설명은 저마다 다르고 한글이 없다", (locale) => {
     const texts = [page, ...DDI_SLUGS.map((slug): PublicPage => ({ ...page, key: `newyear_ddi:${slug}`, kind: "newyear_ddi", slug }))].flatMap(
-      (each) => [publicPageTitle(each, "ja"), publicPageHeading(each, "ja")],
+      (each) => [publicPageTitle(each, locale), publicPageHeading(each, locale)],
     );
-    const descriptions = [newyearFamilyPageDescription("ja"), ...DDI_SLUGS.map((slug) => newyearDdiPageDescription(slug, "ja"))];
+    const descriptions = [newyearFamilyPageDescription(locale), ...DDI_SLUGS.map((slug) => newyearDdiPageDescription(slug, locale))];
     expect(new Set([...texts, ...descriptions]).size).toBe(39);
     for (const text of [...texts, ...descriptions]) {
       expect(text).not.toMatch(/[가-힣]/);
       expect(text).not.toMatch(/\{\w+\}/);
+      // 띠 이름은 「돼지띠」처럼 부르는 말까지 붙어 들어온다. 틀에 그 말을 또 적으면 겹친다.
+      expect(text.replaceAll(" ", "")).not.toMatch(/(\u5e74|\u5c6c|ปี|tuổi)\1/i);
     }
   });
 
   it("화면이 없는 언어면 던진다", () => {
-    expect(() => publicPageTitle(page, "th")).toThrow();
-    expect(() => publicPageHeading(page, "th")).toThrow();
+    expect(() => publicPageTitle(page, "zh-hans" as AppLocale)).toThrow();
+    expect(() => publicPageHeading(page, "zh-hans" as AppLocale)).toThrow();
   });
 });
 

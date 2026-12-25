@@ -10,6 +10,7 @@ import { NewyearBar, NewyearHead } from "@/components/newyear/NewyearHead";
 import { NewyearNotice } from "@/components/newyear/NewyearNotice";
 import { NewyearResultError } from "@/components/newyear/NewyearResultError";
 import { NewyearResultSheet, RESULT_GRID } from "@/components/newyear/NewyearResultSheet";
+import { consentsNotGiven, requiredBirthConsents } from "@/lib/birth-consent";
 import { NEWYEAR_INPUT_STORAGE_KEY } from "@/server/newyear/constants";
 import type { NewyearFormInput } from "@/server/newyear/input";
 import { newyearInputPath } from "@/server/newyear/paths";
@@ -26,24 +27,30 @@ type Loaded =
 
 type Submit = (locale: NewyearLocale, input: NewyearFormInput) => Promise<NewyearSubmitResult>;
 
-/** 이 탭에 둔 입력을 읽는다. 저장소가 막혔거나 모양이 다르면 null 이다. 값의 옳고 그름은 서버가 본다. */
-function readStoredInput(): NewyearFormInput | null {
+/**
+ * 이 탭에 둔 입력을 읽는다. 저장소가 막혔거나 모양이 다르면 null 이다. 값의 옳고 그름은 서버가 본다.
+ * 동의를 받지 않는 언어에서 넣은 입력을 들고 받는 언어로 옮겨 오면 null 이다. 동의 없이 생년월일을 보내지 않는다.
+ */
+function readStoredInput(locale: NewyearLocale): NewyearFormInput | null {
   try {
     const stored: unknown = JSON.parse(window.sessionStorage.getItem(NEWYEAR_INPUT_STORAGE_KEY) ?? "null");
     if (typeof stored !== "object" || stored === null) return null;
-    const { mode, calendar, year, month, day, leap } = stored as Record<string, unknown>;
+    const { mode, calendar, year, month, day, leap, consents: checked } = stored as Record<string, unknown>;
+    if (consentsNotGiven(locale, checked).length > 0) return null;
+    const consents = requiredBirthConsents(locale);
+    const given = consents.length > 0 ? { consents } : {};
     if (typeof year !== "string") return null;
-    if (mode === "year") return { mode, year };
+    if (mode === "year") return { mode, year, ...given };
     if (mode !== "date" || typeof month !== "string" || typeof day !== "string") return null;
     if (calendar !== "solar" && calendar !== "lunar") return null;
-    return { mode, calendar, year, month, day, leap: leap === true };
+    return { mode, calendar, year, month, day, leap: leap === true, ...given };
   } catch {
     return null;
   }
 }
 
 async function loadResult(locale: NewyearLocale, submit: Submit): Promise<Loaded> {
-  const input = readStoredInput();
+  const input = readStoredInput(locale);
   if (input === null) return { state: "error" };
   if (!navigator.onLine) return { state: "offline" };
   try {

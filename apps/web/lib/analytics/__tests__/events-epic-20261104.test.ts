@@ -16,6 +16,8 @@ import {
   sanitizePageUrl,
 } from "../events";
 
+/** 신년 화면이 있는 언어다. */
+const NEWYEAR_LANGS = ["ko", "en", "ja", "zh-hant", "th", "vi"];
 const ORIGIN = "https://crossfate.app";
 const OMIKUJI_GRADES = ["daeun", "jungun", "soun", "botong", "sohyung", "junghyung", "daehyung"];
 // 쪽지 열 등급은 ADR-0069 6절 표의 글자다. 뽑기 이벤트는 이 열 등급만 받는다(ADR-0069 2.7).
@@ -158,21 +160,21 @@ describe("ADR-0029 가 정한 분석·구획 상수", () => {
         pref: ["ko", "en", "ja", "zh-hant", "th", "vi"],
         served: ["ko", "en", "ja", "zh-hant", "th", "vi"],
       },
-      newyear_content_view: { surface: ["result", "ddi_page"], lang: ["ko", "en", "ja"] },
-      newyear_form_view: { lang: ["ko", "en", "ja"] },
-      newyear_result_view: { lang: ["ko", "en", "ja"], input: ["birth_date", "birth_year"] },
-      ddi_page_view: { lang: ["ko", "en", "ja"] },
-      ddi_page_cta_click: { lang: ["ko", "en", "ja"] },
-      newyear_share_view: { kind: ["tojeong", "ddi"], lang: ["ko", "en", "ja"] },
-      newyear_share: { kind: ["tojeong", "ddi"], method: ["kakao", "web_share", "copy"], lang: ["ko", "en", "ja"] },
-      newyear_shared_open: { lang: ["ko", "en", "ja"] },
-      newyear_cross_view: { kind: ["tojeong", "ddi"], lang: ["ko", "en", "ja"] },
-      newyear_cross_click: { kind: ["tojeong", "ddi"], lang: ["ko", "en", "ja"] },
+      newyear_content_view: { surface: ["result", "ddi_page"], lang: NEWYEAR_LANGS },
+      newyear_form_view: { lang: NEWYEAR_LANGS },
+      newyear_result_view: { lang: NEWYEAR_LANGS, input: ["birth_date", "birth_year"] },
+      ddi_page_view: { lang: NEWYEAR_LANGS },
+      ddi_page_cta_click: { lang: NEWYEAR_LANGS },
+      newyear_share_view: { kind: ["tojeong", "ddi"], lang: NEWYEAR_LANGS },
+      newyear_share: { kind: ["tojeong", "ddi"], method: ["kakao", "web_share", "copy"], lang: NEWYEAR_LANGS },
+      newyear_shared_open: { lang: NEWYEAR_LANGS },
+      newyear_cross_view: { kind: ["tojeong", "ddi"], lang: NEWYEAR_LANGS },
+      newyear_cross_click: { kind: ["tojeong", "ddi"], lang: NEWYEAR_LANGS },
       tojeong_result_view: { year: ["2027"], calendar_input: ["solar", "lunar"] },
       ddi_result_view: { samjae: ["none", "deul", "nul", "nal"], basis_split: ["true", "false"] },
-      newyear_family_view: { lang: ["ko", "en", "ja"] },
-      newyear_family_result: { lang: ["ko", "en", "ja"] },
-      newyear_entry_click: { place: ["result", "shared", "family"], lang: ["ko", "en", "ja"] },
+      newyear_family_view: { lang: NEWYEAR_LANGS },
+      newyear_family_result: { lang: NEWYEAR_LANGS },
+      newyear_entry_click: { place: ["result", "shared", "family"], lang: NEWYEAR_LANGS },
       entry_view: {
         entry: ["share", "search", "direct", "other"],
         lang: ["ko", "en", "ja", "zh-hant", "th", "vi"],

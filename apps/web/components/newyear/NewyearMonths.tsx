@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 
 import { TrackOnFirstView } from "@/components/analytics/TrackOnFirstView";
 import { KR_BODY, KR_BRAND, KR_HEADLINE, KR_SECONDARY_BUTTON, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
-import { fillCopy, newyearCopy } from "@/components/newyear/newyear-copy";
+import { newyearCopy, newyearMonthLabel } from "@/components/newyear/newyear-copy";
 import type { NewyearLocale } from "@/server/newyear/texts";
 
 /** 좁은 폭에서 처음부터 보이는 달 수다. */
@@ -45,7 +45,7 @@ export function NewyearMonths({
                 index >= FIRST_MONTHS && !open ? "max-[1099px]:hidden" : ""
               }`}
             >
-              <h3 className={`${KR_BRAND} tabular-nums`}>{fillCopy(result.month, { month: String(index + 1) })}</h3>
+              <h3 className={`${KR_BRAND} tabular-nums`}>{newyearMonthLabel(locale, index + 1)}</h3>
               <p className={`${KR_BODY} mt-1`}>{text}</p>
             </li>
           ))}

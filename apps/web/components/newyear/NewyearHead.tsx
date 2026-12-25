@@ -98,7 +98,7 @@ export function NewyearHeadPanel({
       </JogakHeroDay>
       <div className="relative flex flex-col items-center min-[1100px]:flex-row min-[1100px]:justify-between min-[1100px]:pr-14 min-[1100px]:pl-[84px]">
         <div className="px-[52px] pt-5 text-center min-[1100px]:min-w-0 min-[1100px]:p-0 min-[1100px]:text-left">
-          <h1 className={`${KR_DISPLAY} text-balance`}>{title}</h1>
+          <h1 className={`${KR_DISPLAY} kr-hero-title text-balance`}>{title}</h1>
           <p className={`${KR_BODY} mt-1 dark:text-(--kr-text-muted)`}>{subtitle}</p>
         </div>
         <div

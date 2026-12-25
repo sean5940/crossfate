@@ -87,6 +87,27 @@ export function kitAlt(locale: NewyearLocale, role: KitSlotRole, asset: KitAsset
   return typeof node === "string" ? node : "";
 }
 
+/** 열두 달 글의 머리다. 태국어는 달을 번호로 부르지 않아 이름을 넣는다. */
+export function newyearMonthLabel(locale: NewyearLocale, month: number): string {
+  const name = locale === "th" ? THAI_MONTHS[month - 1] : undefined;
+  return fillCopy(newyearCopy(locale).result.month, { month: name ?? String(month) });
+}
+
+const THAI_MONTHS = [
+  "มกราคม",
+  "กุมภาพันธ์",
+  "มีนาคม",
+  "เมษายน",
+  "พฤษภาคม",
+  "มิถุนายน",
+  "กรกฎาคม",
+  "สิงหาคม",
+  "กันยายน",
+  "ตุลาคม",
+  "พฤศจิกายน",
+  "ธันวาคม",
+];
+
 /** `{name}`·`{month}` 자리를 채운다. */
 export function fillCopy(template: string, values: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (whole, key: string) => values[key] ?? whole);

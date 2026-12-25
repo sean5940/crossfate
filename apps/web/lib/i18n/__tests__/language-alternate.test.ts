@@ -43,7 +43,7 @@ describe("LOCALE_ROUTE_TABLE", () => {
     }
     expect(hasLocaleRoute("ja", "/birth")).toBe(true);
     expect(hasLocaleRoute("ja", "/newyear")).toBe(true);
-    expect(hasLocaleRoute("th", "/newyear")).toBe(false);
+    expect(hasLocaleRoute("th", "/newyear")).toBe(true);
     expect(hasLocaleRoute("ja", "/type")).toBe(true);
     expect(hasLocaleRoute("th", "/type")).toBe(true);
     expect(hasLocaleRoute("ja", "/santong")).toBe(true);
@@ -79,7 +79,7 @@ describe("languageAlternateHref", () => {
     expect(languageAlternateHref("/group/abc", "ko", "en")).toBe("/en");
     expect(languageAlternateHref("/newyear", "ko", "ja")).toBe("/ja/newyear");
     expect(languageAlternateHref("/newyear/r/811-goat", "ko", "ja")).toBe("/ja/newyear/r/811-goat");
-    expect(languageAlternateHref("/newyear", "ko", "th")).toBe("/th");
+    expect(languageAlternateHref("/newyear/ddi/goat", "ko", "th")).toBe("/th/newyear/ddi/goat");
     // 유형 이름은 언어마다 달라 같은 경로를 짐작하면 404 로 간다.
     expect(languageAlternateHref("/type/nope", "ko", "en")).toBe("/en");
   });
