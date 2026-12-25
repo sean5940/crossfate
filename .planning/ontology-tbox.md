@@ -5,8 +5,9 @@
 도메인은 이 판에서 끝나지 않는다. 재빌드 원장이 어느 도메인에도 안 걸린 기능 디렉토리를 새 도메인 후보로 올리면
 세션에서 수락(`axiom_ledger.py accept`)하거나 도메인이 아니라고 기록(`ack`)해 키운다.
 
-의존 방향(engines ← axes ← match ← narrate, architecture §4.1)은 아래 [[axioms]] 의 forbidden_edge 여섯이 지킨다. 2026-12-22 부터 그래프가
-TypeScript import 를 실제 파일로 이어 검사할 수 있다. 처음 넣은 날 위반은 0건이다. 시험 파일은 Test class 라 걸리지 않는다.
+의존 방향(engines ← axes ← match ← narrate, architecture §4.1)은 아래 [[axioms]] 의 forbidden_edge 가 지킨다. 2026-12-22 부터 그래프가
+TypeScript import 를 실제 파일로 이어 검사할 수 있다. 2026-12-25 에 import 공리마다 함수 호출 짝을 더했다. 두 날 모두 위반은 0건이었다.
+시험 파일은 Test class 라 걸리지 않는다.
 
 ```toml
 version = 1
@@ -102,6 +103,51 @@ type = "forbidden_edge"
 from_class = "MatchRule"
 to_class = "Narrative"
 relation = "imports_from"
+
+# 위 import 공리마다 하나씩 둔 함수 호출 짝이다. 네 층 밖 파일(apps/web 등)이 다시 내보낸 함수를 부르면 위 공리에 안 걸린다.
+# import 가 그 파일에서 끊기기 때문이다. 호출(calls)은 진짜 선언까지 이어져 걸린다. 층 밖에서 감싸거나 이름을 바꿔 내보낸
+# 함수는 둘 다 못 잡는다.
+[[axioms]]
+id = "no-engine-calls-axis"
+type = "forbidden_edge"
+from_class = "Engine"
+to_class = "Axis"
+relation = "calls"
+
+[[axioms]]
+id = "no-engine-calls-match"
+type = "forbidden_edge"
+from_class = "Engine"
+to_class = "MatchRule"
+relation = "calls"
+
+[[axioms]]
+id = "no-engine-calls-narrate"
+type = "forbidden_edge"
+from_class = "Engine"
+to_class = "Narrative"
+relation = "calls"
+
+[[axioms]]
+id = "no-axis-calls-match"
+type = "forbidden_edge"
+from_class = "Axis"
+to_class = "MatchRule"
+relation = "calls"
+
+[[axioms]]
+id = "no-axis-calls-narrate"
+type = "forbidden_edge"
+from_class = "Axis"
+to_class = "Narrative"
+relation = "calls"
+
+[[axioms]]
+id = "no-match-calls-narrate"
+type = "forbidden_edge"
+from_class = "MatchRule"
+to_class = "Narrative"
+relation = "calls"
 
 # 도메인도 첫 매칭에서 멈춘다. 체계별 판정 규칙 파일(axes/src/rules/<체계>.ts)이 교차 판정(crossread)보다
 # 먼저 체계 도메인에 잡히도록 체계 넷을 앞에 둔다. 디렉토리 꼴은 끝 슬래시로 닫는다.
