@@ -4,15 +4,14 @@
     "description": "Enter your birthday and get three real Korean names, chosen for the element your birth chart is short of. See what each one means and save it as a card."
   },
   "page": {
-    "title": "Korean name by birthday",
-    "lead": "Enter yours and get three real names.",
-    "sampleAlt": "Three sample name cards: Ha-rin on patchwork cloth, Ji-ho in mother-of-pearl, and Seo-a with a red seal"
+    "title": "Your Korean name",
+    "lead": "Enter your birthday and get three names Koreans really use.",
+    "sampleAlt": "Three sample name cards: Ha-rin on patchwork cloth, Seo-a with a red seal, and Ji-ho in mother-of-pearl"
   },
   "form": {
     "wish": "What kind of name?",
     "wishes": { "f": "Girl's name", "m": "Boy's name", "any": "Either" },
     "submit": "Get my names",
-    "again": "Change birthday",
     "note": "We count the six letters of your birth year, month and day, so we don't ask for the hour. Your birthday stays in this browser.",
     "waiting": "Picking your names",
     "failTitle": "We couldn't pick your names"
@@ -29,10 +28,12 @@
     "more": "Show three more"
   },
   "era": {
-    "span": "Most common among people born from the {from}s to the {to}s",
-    "one": "Most common among people born in the {from}s",
-    "spanRough": "Most common among people born from roughly the {from}s to the {to}s",
-    "oneRough": "Most common among people born in roughly the {from}s",
+    "one": "Most common for people born in the {from}s",
+    "pair": "Most common for people born in the {from}s and {to}s",
+    "span": "Most common for people born from the {from}s to the {to}s",
+    "oneRough": "Most common for people born around the {from}s",
+    "pairRough": "Most common for people born around the {from}s and {to}s",
+    "spanRough": "Most common for people born roughly from the {from}s to the {to}s",
     "rising": "{era}, and still climbing",
     "fading": "{era}, less common for babies now",
     "steady": "{era}"
@@ -58,9 +59,11 @@
     "invite": "What would yours be?"
   },
   "received": {
-    "title": "{name} got this name. What would yours be?",
+    "title": "Their Korean name is {name}. What's yours?",
+    "image": "Their Korean name is {name}.\nWhat's yours?",
     "description": "{hangul}, {meaning}. Enter your birthday and get three Korean names of your own."
   },
+  "notes": {},
   "reading": [
     {
       "id": "real",

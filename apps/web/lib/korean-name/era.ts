@@ -6,6 +6,7 @@ import { fmt } from "@/i18n/format";
 
 export function eraLine(copy: KoreanNameCopy["era"], { from, to, now, judged }: Pick<KoreanName, "feel" | "from" | "to" | "now" | "judged">): string {
   const one = from === to;
-  const template = judged ? (one ? copy.oneRough : copy.spanRough) : one ? copy.one : copy.span;
+  const width = one ? "one" : to - from === 10 ? "pair" : "span";
+  const template = copy[judged ? (`${width}Rough` as const) : width];
   return fmt(copy[now], { era: fmt(template, { from, to }) });
 }

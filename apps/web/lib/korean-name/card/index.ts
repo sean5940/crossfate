@@ -61,8 +61,9 @@ function widthOf(text: string, size: number): number {
 
 /** 일본어는 띄어쓰기가 없어 쉼표 뒤와 히라가나가 끝나는 자리에서만 나눈다. */
 function piecesOf(text: string): string[] {
-  if (!WIDE.test(text)) return text.split(/(?<= )/);
-  return text.split(/(?<=、)|(?<=[\u3041-\u3096])(?=[^\u3041-\u3096、。])/);
+  // 뒤돌아보기 정규식은 오래된 아이폰에서 오류가 나 앞에서부터 떼어 낸다.
+  const pieces = WIDE.test(text) ? text.match(/[^、\u3041-\u3096]*[\u3041-\u3096]*、?/g) : text.match(/[^ ]+ ?/g);
+  return (pieces ?? [text]).filter((piece) => piece !== "");
 }
 
 /** 가장 적은 줄에 넣고 줄 길이를 고르게 맞춘다. */

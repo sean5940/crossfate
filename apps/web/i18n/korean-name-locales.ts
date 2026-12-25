@@ -16,6 +16,11 @@ export const KOREAN_NAME_INDEXED_LOCALES = ["en", "ja"] as const;
 export type KoreanNameLocale = (typeof KOREAN_NAME_LOCALES)[number];
 export type KoreanNameIndexedLocale = (typeof KOREAN_NAME_INDEXED_LOCALES)[number];
 
+/** 카드와 보내는 링크의 언어다. 한국어 화면은 외국인 친구에게 보내는 자리라 카드를 영어로 만든다. */
+export function nameCardLocale(locale: KoreanNameLocale): KoreanNameIndexedLocale {
+  return locale === "ko" ? "en" : locale;
+}
+
 export function isKoreanNameLocale(locale: string): locale is KoreanNameLocale {
   return (KOREAN_NAME_LOCALES as readonly string[]).includes(locale);
 }
