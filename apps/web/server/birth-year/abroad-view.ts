@@ -16,6 +16,7 @@ import { newYearEve } from "./view";
 
 const KOREA_OFFSET = 540;
 const CHINA_OFFSET = 480;
+const VIETNAM_OFFSET = 420;
 
 /** 설날 새벽이나 전날 밤에 드는 합삭의 세계시다. 미국 해군천문대 값이고 엔진의 설날과 맞는지 시험이 본다. */
 const NEW_MOONS: Readonly<Record<AbroadYear, Date>> = { 2027: new Date("2027-02-06T15:56:00Z") };
@@ -69,6 +70,16 @@ function joined(items: readonly (string | number)[], copy: AbroadYearCopy["other
   return `${items.slice(0, -1).join(copy.listJoin)}${copy.lastJoin}${items.at(-1) ?? ""}`;
 }
 
+/** 공유 그림의 글과 두 시계다. 두 시계는 합삭이라는 같은 순간을 가리킨다. */
+export function abroadYearCard(locale: AbroadYearLocale, year: AbroadYear) {
+  const { title, china, korea } = abroadYearCopy(locale).card;
+  const clock = (city: string, offset: number) => {
+    const { date, hour, minute } = localTime(NEW_MOONS[year], offset);
+    return { city, date: dateText(locale, date), hour, minute };
+  };
+  return { title, art: { kind: "clocks", clocks: [clock(china, CHINA_OFFSET), clock(korea, KOREA_OFFSET)] } } as const;
+}
+
 export function abroadYearSeo(locale: AbroadYearLocale): AbroadYearCopy["seo"] {
   return screenMessages(abroadYearCopy(locale)).seo;
 }
@@ -88,7 +99,7 @@ export function abroadYearView(locale: AbroadYearLocale, year: AbroadYear, now: 
   const lastOff = holiday.substitute ?? holiday.to;
   const left = dayNumberOf(turn.newYear) - dayNumberOf(yearClock(now, KOREA_OFFSET).today);
   const { countdown } = copy.dates;
-  const clocks = { china: localTime(moon, CHINA_OFFSET), korea: localTime(moon, KOREA_OFFSET) };
+  const clocks = { china: localTime(moon, CHINA_OFFSET), korea: localTime(moon, KOREA_OFFSET), vietnam: localTime(moon, VIETNAM_OFFSET) };
 
   return {
     copy,
@@ -114,6 +125,16 @@ export function abroadYearView(locale: AbroadYearLocale, year: AbroadYear, now: 
         note: holiday.substitute === null ? null : fillTemplate(copy.dates.daysOffNote, { substitute: full(holiday.substitute) }),
       },
     ],
+    /** 보내는 글이다. 설날이 지나면 지난 날짜를 보내지 않게 비운다. */
+    shareText: left >= 0 ? fillTemplate(copy.share.text, { date: full(turn.newYear) }) : null,
+    who: {
+      // 정부 공휴일 안내를 열어 확인한 나라와 지역만 적었다(2026-12-26).
+      rows: [
+        { date: full(china), places: copy.who.first },
+        { date: full(turn.newYear), places: copy.who.korea },
+      ],
+      note: fillTemplate(copy.who.note, { clock: clockText(locale, clocks.vietnam), date: write(clocks.vietnam.date) }),
+    },
     why: {
       text: fillTemplate(copy.why.text, {
         chinaClock: clockText(locale, clocks.china),

@@ -20,7 +20,14 @@ export const AGE_PATH = "/age";
 export const SAMJAE_PATH = "/samjae";
 
 export const yearInfoPath = (year: number): string => `/year/${year}`;
-export const ageYearPath = (year: number): string => `${AGE_PATH}/${year}`;
+/** 해외 설날 쪽을 보내는 주소다. 표지는 착지 기록이 이미 받는 두 가지만 붙인다. */
+export function abroadYearShareUrl(pageUrl: string): string {
+  const url = new URL(pageUrl);
+  url.searchParams.set("utm_source", "year_share");
+  url.searchParams.set("utm_medium", "share");
+  return url.toString();
+}
+export const ageYearPath =(year: number): string => `${AGE_PATH}/${year}`;
 
 /** 네 자리 숫자만 읽는다. `02027` 같은 주소는 null 이다. */
 const yearOfSlug = (slug: string): number | null => (/^\d{4}$/.test(slug) ? Number(slug) : null);

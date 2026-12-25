@@ -48,26 +48,29 @@ export interface MoreLink {
   label: string;
 }
 
-/** 쪽 끝에서 이어지는 길이다. 첫 줄만 채운 버튼이다. */
+/** 쪽 끝에서 이어지는 길이다. 첫 줄만 버튼이다. */
 export function MoreLinks({
   locale,
   title,
   uxKey,
   first,
   rest,
+  quiet = false,
 }: {
   locale: YearInfoLocale;
   title: string;
   uxKey: (name: string) => string;
   first: MoreLink;
   rest: readonly MoreLink[];
+  /** 채운 단추가 위에 따로 있는 때다. */
+  quiet?: boolean;
 }): JSX.Element {
   return (
     <nav aria-labelledby="birth-year-more">
       <h2 id="birth-year-more" className={`${KR_BRAND} mb-3`}>
         {title}
       </h2>
-      <Button href={publicPath(locale, first.href)} uxKey={uxKey(`to_${first.key}`)} className="max-w-[560px]">
+      <Button variant={quiet ? "secondary" : "primary"} href={publicPath(locale, first.href)} uxKey={uxKey(`to_${first.key}`)} className="max-w-[560px]">
         {first.label}
       </Button>
       <ul className="mt-4 border-t border-(--kr-seam-line)">

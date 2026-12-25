@@ -1,14 +1,19 @@
 {
   "seo": {
     "title": "Korean New Year 2027: February 7, Year of the Goat",
-    "description": "Seollal 2027 is Sunday, February 7, one day after Chinese New Year. See why the dates split, who is born a Goat, and which days Korea takes off.",
+    "description": "Seollal 2027 is Sunday, February 7. Chinese New Year is one day earlier. See the date in each country, why the two split and Korea’s days off.",
     "heading": "Korean New Year 2027"
   },
   "card": {
     "title": "Korean\nNew Year 2027",
-    "line": "February 7, a day after China"
+    "china": "Beijing",
+    "korea": "Seoul"
   },
   "lead": "Seollal is Sunday, February 7, the day after Chinese New Year",
+  "share": {
+    "label": "Send the date",
+    "text": "Korean New Year 2027 is {date}. That’s one day after Chinese New Year."
+  },
   "dayWithWeekday": "{weekday}, {date}",
   "weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
   "dates": {
@@ -25,6 +30,14 @@
     "daysOff": "Days off in Korea",
     "daysOffRange": "{from} to {toDay}",
     "daysOffNote": "Seollal falls on a Sunday, so {substitute} is added as a day off."
+  },
+  "who": {
+    "title": "Is Korean New Year the same day as Chinese New Year?",
+    "answer": "Usually yes, but not in 2027. This time Korea is one day later.",
+    "caption": "Lunar New Year 2027 by country and region",
+    "first": "China, Hong Kong, Malaysia, Singapore, Taiwan, Vietnam",
+    "korea": "South Korea",
+    "note": "Vietnam sets its calendar by the clock in Hanoi. The new moon comes at {clock} there, so the date is {date} as well."
   },
   "why": {
     "title": "Why Korea celebrates a day later",

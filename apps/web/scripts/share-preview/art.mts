@@ -498,7 +498,67 @@ function jibangArt(): Box {
   return { type: "img", props: { src: `data:image/png;base64,${Buffer.from(png).toString("base64")}`, width: ART_WIDTH, height: ART_HEIGHT } };
 }
 
-export async function drawArt(art: ShareArt, fontFile: string, family: string): Promise<Box> {
+/**
+ * 같은 순간을 가리키는 두 시계로 그림 전체를 채운다. 제목, 두 시계, 두 날짜가 모두 가운데 정사각형(630×630) 안에 든다.
+ * 메신저가 양옆을 잘라도 두 시계가 남는다. 위아래 띠와 양 끝 조각에는 글이 없다.
+ */
+export function clocksSheet({ clocks }: Extract<ShareArt, { kind: "clocks" }>, title: string): Box {
+  const [width, square, strip, head] = [1200, 630, 28, 196];
+  const side = (width - square) / 2 - SEAM;
+  const night = 630 - (strip + SEAM) * 2 - head - SEAM;
+  const [radius, middle, reach] = [106, 126, 186];
+  const ink = COLOR["kr-ottchil"];
+  const point = (length: number, turn: number): string => at(0, length, turn);
+  const face = ({ hour, minute }: (typeof clocks)[number], x: number): string => {
+    const ticks = Array.from({ length: 12 }, (_, i) => `<path d="M${point(i % 3 === 0 ? 78 : 86, i / 12)}L${point(94, i / 12)}" stroke-width="${i % 3 === 0 ? 7 : 4}"/>`);
+    return [
+      `<g transform="translate(${x} ${middle})" stroke="${ink}" stroke-linecap="round" fill="none">`,
+      `<circle r="${radius - 4}" fill="${COLOR["kr-saemosi"]}" stroke="${COLOR["kr-chija"]}" stroke-width="8"/>`,
+      ...ticks,
+      `<path d="M0 0L${point(50, ((hour % 12) + minute / 60) / 12)}" stroke-width="11"/>`,
+      `<path d="M0 0L${point(76, minute / 60)}" stroke-width="7"/>`,
+      `<circle r="9" fill="${COLOR["kr-hongwha"]}" stroke="none"/>`,
+      "</g>",
+    ].join("");
+  };
+  const [left, right] = clocks;
+  const center = width / 2;
+  const source = [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${night}" viewBox="0 0 ${width} ${night}">`,
+    `<rect width="${center}" height="${night}" fill="${COLOR["kr-jjok-night"]}"/><rect x="${center}" width="${center}" height="${night}" fill="${COLOR["kr-jjok"]}"/>`,
+    `<path d="M${center} 0V${night}" stroke="${COLOR["kr-seam-day"]}" stroke-width="${SEAM}"/>`,
+    face(left, center - reach),
+    face(right, center + reach),
+    // 합삭의 달은 빛을 받는 면이 보이지 않아 테만 있다.
+    `<circle cx="${center}" cy="${middle}" r="46" fill="${ink}" stroke="${COLOR["kr-mosi-muted"]}" stroke-width="3"/>`,
+    // 달의 무늬를 옅게 비쳐 검은 단추로 보이지 않게 한다.
+    ...[[-14, -12, 13], [15, -4, 9], [-4, 18, 10], [8, -24, 5]].map(([x = 0, y = 0, r]) => `<circle cx="${center + x}" cy="${middle + y}" r="${r}" fill="${COLOR["kr-ink-muted"]}"/>`),
+    "</svg>",
+  ].join("");
+  const label = ({ city, date }: (typeof clocks)[number], x: number): Box =>
+    box({ position: "absolute", left: x - 150, top: middle + radius + 10, width: 300, flexDirection: "column", alignItems: "center", color: COLOR["kr-saemosi"], lineHeight: 1.2 }, [
+      box({ fontSize: 34 }, city),
+      box({ fontSize: 44 }, date),
+    ]);
+  const band = (tones: readonly [KrColorToken, KrColorToken, KrColorToken]): Box =>
+    box({ height: strip, gap: SEAM }, tones.map((tone, i) => box({ background: COLOR[tone], ...(i === 1 ? { width: 420 } : { flex: 1 }) })));
+  return box({ flexDirection: "column", width, height: 630, gap: SEAM, background: COLOR["kr-seam-day"] }, [
+    band(["kr-yeonjjok", "kr-chija-mid", "kr-yeonssuk"]),
+    box({ height: head, gap: SEAM }, [
+      box({ width: side, background: COLOR["kr-chija"] }),
+      box({ ...CENTER, flex: 1, flexDirection: "column", background: COLOR["kr-saemosi"], color: ink, fontSize: 76, lineHeight: 1.12 }, title.split("\n").map((line) => box({ whiteSpace: "nowrap" }, line))),
+      box({ width: side, background: COLOR["kr-yeonchija"] }),
+    ]),
+    box({ position: "relative", width, height: night }, [
+      { type: "img", props: { src: `data:image/svg+xml;base64,${Buffer.from(source).toString("base64")}`, width, height: night } },
+      label(left, center - reach),
+      label(right, center + reach),
+    ]),
+    band(["kr-yeonssuk", "kr-yeonchija", "kr-yeonjjok"]),
+  ]);
+}
+
+export async function drawArt(art: Exclude<ShareArt, { kind: "clocks" }>,fontFile: string, family: string): Promise<Box> {
   switch (art.kind) {
     case "service":
       return serviceQuilt();

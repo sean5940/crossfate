@@ -1,17 +1,21 @@
 /** 해외 사람에게 한국 설날과 그해 띠를 알리는 쪽이다(`/en/year/2027`). 중국 춘절과 하루 갈리는 까닭이 맨 앞이다. */
 import type { JSX } from "react";
 
+import { ShareLink } from "@/components/bell/BellShare";
 import { KR_BODY, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { kitAlt } from "@/components/newyear/newyear-copy";
 import { NewyearHeadPanel } from "@/components/newyear/NewyearHead";
+import { NEWYEAR_SQUEEZE } from "@/components/newyear/squeeze";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
+import { bellCopy } from "@/content/bell";
 import { calendarCopy } from "@/content/calendar";
 import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
 import { zodiacCopy } from "@/content/zodiac";
 import { tojeongCopy } from "@/content/tojeong";
 import type { AbroadYear, AbroadYearLocale } from "@/i18n/birth-year-locales";
 import { isKoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
-import { yearInfoPath } from "@/lib/birth-year/years";
+import { publicPath } from "@/i18n/public-path";
+import { abroadYearShareUrl, yearInfoPath } from "@/lib/birth-year/years";
 import { ZODIAC_PATH } from "@/lib/zodiac/paths";
 import { CALENDAR_PATH } from "@/lib/calendar/paths";
 import { KOREAN_NAME_PATH } from "@/lib/korean-name/paths";
@@ -21,13 +25,14 @@ import { DDI_HANJA, ddiSlugOf } from "@/server/newyear/constants";
 import { ddiStoryCopy } from "@/server/newyear/ddi-story";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
 import { TOJEONG_PATH } from "@/server/newyear/paths";
+import { absoluteUrl } from "@/server/seo/site-origin";
 // 일본어 그림 설명은 이 모듈이 불릴 때 채워진다.
 import "@/server/newyear/locale-packs";
 
 import { BODY_CELL, HEAD_CELL, TABLE_CLASS } from "./AgeIndex";
 import { BirthYearFrame, MoreLinks } from "./BirthYearFrame";
 import { MoonFigure } from "./MoonFigure";
-import { SignRibbon } from "./SignRibbon";
+import { AFTER, BEFORE, SignRibbon } from "./SignRibbon";
 import { TwoSigns } from "./TwoSigns";
 
 const key = (name: string) => `ux.birth_year.06.${name}`;
@@ -37,18 +42,36 @@ const SAME_ROW = "bg-(--kr-yeonchija) dark:bg-(--kr-ssuk-night)";
 export function AbroadYearSheet({ locale, year, now }: { locale: AbroadYearLocale; year: AbroadYear; now: Date }): JSX.Element {
   const view = abroadYearView(locale, year, now);
   const { copy, turn } = view;
+  const sendCopy = bellCopy(locale).share;
   const asset = kitAssetOfBranch(view.branch);
   return (
     <BirthYearFrame locale={locale} path={yearInfoPath(year)}>
-      <div className="grid gap-[2px]">
+      <div className={`${NEWYEAR_SQUEEZE} grid grid-cols-[minmax(0,1fr)] gap-[2px]`}>
         <NewyearHeadPanel
           title={copy.seo.heading}
           subtitle={copy.lead}
           asset={asset}
           alt={kitAlt(locale, "ddi", asset)}
           hanja={DDI_HANJA[view.branch] ?? ""}
-          kind="result"
+          kind="year"
         />
+        {view.shareText === null ? null : (
+          <Patch tone="kr-yeonssuk" weave className="pt-8! outline-2 outline-(--kr-seam-line) print:hidden">
+            <div className="max-w-[420px]">
+              {/* 해외 언어에는 카카오톡 단추가 없다. 그림은 카카오톡 말풍선에만 쓰여 비워 둔다. */}
+              <ShareLink
+                copy={{ copy: sendCopy.copy, copied: sendCopy.copied, copyFailed: sendCopy.copyFailed }}
+                label={copy.share.label}
+                url={abroadYearShareUrl(absoluteUrl(publicPath(locale, yearInfoPath(year))))}
+                text={view.shareText}
+                image=""
+                kakaoKey={null}
+                quiet={false}
+                uxKeys={{ pass: key("send"), copy: key("copy") }}
+              />
+            </div>
+          </Patch>
+        )}
         <Patch tone="kr-saemosi" weave className="pt-8! outline-2 outline-(--kr-seam-line)">
           <h2 className={KR_HEADLINE}>{copy.dates.title}</h2>
           <p className={`${KR_BODY} mt-1`}>{view.countdown}</p>
@@ -63,6 +86,32 @@ export function AbroadYearSheet({ locale, year, now }: { locale: AbroadYearLocal
               </div>
             ))}
           </dl>
+        </Patch>
+        <Patch tone="kr-saemosi" weave className="outline-2 outline-(--kr-seam-line)">
+          <h2 className={KR_HEADLINE}>{copy.who.title}</h2>
+          <p className={`${KR_BODY} mt-2`}>{copy.who.answer}</p>
+          <table data-ux-key={key("who")} className="mt-4 w-full max-w-[640px] border-collapse">
+            <caption className={`${KR_LABEL} mb-2 text-left font-bold!`}>{copy.who.caption}</caption>
+            <tbody>
+              {/* 두 날의 색은 바로 아래 합삭 그림의 두 날과 같다. */}
+              {view.who.rows.map(({ date, places }, index) => (
+                <tr key={date}>
+                  <th scope="row" className={`${KR_BODY} ${index === 0 ? BEFORE : AFTER} w-[124px] border-2 border-(--kr-text) p-3 text-left font-bold!`}>
+                    {date}
+                  </th>
+                  <td className={`${KR_BODY} border-2 border-(--kr-text) p-3`}>
+                    {/* 나라 이름 가운데서 줄이 바뀌지 않게 이름마다 한 덩이로 둔다. */}
+                    {places.split(/(?<=[,、]) ?/).map((place) => (
+                      <span key={place} className="mr-1 inline-block">
+                        {place}{" "}
+                      </span>
+                    ))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className={`${KR_BODY} mt-4 max-w-[640px]`}>{view.who.note}</p>
         </Patch>
       </div>
 
@@ -172,6 +221,7 @@ export function AbroadYearSheet({ locale, year, now }: { locale: AbroadYearLocal
       <MoreLinks
         locale={locale}
         title={copy.nav.more}
+        quiet={view.shareText !== null}
         uxKey={key}
         first={{ key: "newyear", href: "/newyear", label: copy.nav.newyear }}
         rest={[
