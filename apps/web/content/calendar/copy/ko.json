@@ -1,0 +1,169 @@
+{
+  "seo": {
+    "title": "2027년 달력 무료 인쇄: 공휴일·음력·절기·손 없는 날",
+    "description": "2027년 공휴일과 대체공휴일, 음력, 24절기, 손 없는 날을 한 장에 담은 달력이에요. PDF로 뽑거나 휴대폰 달력에 넣어요. 무료예요."
+  },
+  "share": { "title": "2027년 달력\n무료 인쇄", "line": "공휴일·음력·절기·손 없는 날" },
+  "home": "교차운세",
+  "heading": "2027년 달력",
+  "lead": "공휴일, 음력, 24절기, 손 없는 날을 함께 적었어요.",
+  "lunarNote": "",
+  "buttons": {
+    "year": "한 장으로 인쇄",
+    "months": "달마다 한 장 인쇄",
+    "phone": "휴대폰 달력에 넣기",
+    "pdf": "PDF"
+  },
+  "jump": "달로 바로 가기",
+  "legend": {
+    "lunar": "작은 숫자는 음력",
+    "rest": "바탕을 칠한 날은 공휴일",
+    "sonnal": "네모 점은 손 없는 날"
+  },
+  "spoken": {
+    "lunar": "음력 {m}월 {d}일",
+    "sonnal": "손 없는 날"
+  },
+  "monthList": "{month}에 든 날",
+  "holidays": {
+    "title": "2027년 공휴일",
+    "totals": "일요일과 공휴일을 더하면 {off}일이에요. 토요일도 쉬면 모두 {week}일을 쉬어요.",
+    "date": "날짜",
+    "name": "이름",
+    "company": "회사마다 쉬는 날이 다를 수 있어요. 다니는 곳의 달력도 함께 봐 주세요."
+  },
+  "long": {
+    "title": "사흘 이상 이어 쉬는 때 열 번",
+    "span": "{from}부터 {to}까지",
+    "day": "{date}({weekday})",
+    "days": { "3": "사흘", "4": "나흘" },
+    "bridge": "추석에는 9월 13일 월요일과 17일 금요일까지 쉬면 11일부터 19일까지 아흐레가 이어져요."
+  },
+  "holidayNames": {
+    "new_year": { "name": "신정", "short": "신정" },
+    "seollal_eve": { "name": "설 연휴", "short": "연휴" },
+    "seollal": { "name": "설날", "short": "설날" },
+    "seollal_after": { "name": "설 연휴", "short": "연휴" },
+    "seollal_substitute": { "name": "설날 대체공휴일", "short": "대체" },
+    "independence": { "name": "삼일절", "short": "삼일절" },
+    "labor": { "name": "노동절", "short": "노동절" },
+    "labor_substitute": { "name": "노동절 대체공휴일", "short": "대체" },
+    "children": { "name": "어린이날", "short": "어린이" },
+    "buddha": { "name": "부처님오신날", "short": "부처님" },
+    "memorial": { "name": "현충일", "short": "현충일" },
+    "constitution": { "name": "제헌절", "short": "제헌절" },
+    "constitution_substitute": { "name": "제헌절 대체공휴일", "short": "대체" },
+    "liberation": { "name": "광복절", "short": "광복절" },
+    "liberation_substitute": { "name": "광복절 대체공휴일", "short": "대체" },
+    "chuseok_eve": { "name": "추석 연휴", "short": "연휴" },
+    "chuseok": { "name": "추석", "short": "추석" },
+    "chuseok_after": { "name": "추석 연휴", "short": "연휴" },
+    "foundation": { "name": "개천절", "short": "개천절" },
+    "foundation_substitute": { "name": "개천절 대체공휴일", "short": "대체" },
+    "hangeul": { "name": "한글날", "short": "한글날" },
+    "hangeul_substitute": { "name": "한글날 대체공휴일", "short": "대체" },
+    "christmas": { "name": "성탄절", "short": "성탄절" },
+    "christmas_substitute": { "name": "성탄절 대체공휴일", "short": "대체" }
+  },
+  "folkNames": {
+    "daeboreum": { "name": "정월대보름", "short": "대보름" },
+    "hansik": { "name": "한식", "short": "한식" },
+    "samjinnal": { "name": "삼짇날", "short": "삼짇날" },
+    "dano": { "name": "단오", "short": "단오" },
+    "yudu": { "name": "유두", "short": "유두" },
+    "chobok": { "name": "초복", "short": "초복" },
+    "jungbok": { "name": "중복", "short": "중복" },
+    "chilseok": { "name": "칠석", "short": "칠석" },
+    "malbok": { "name": "말복", "short": "말복" },
+    "baekjung": { "name": "백중", "short": "백중" },
+    "jungyang": { "name": "중양절", "short": "중양절" }
+  },
+  "termNames": {
+    "sohan": { "name": "소한", "short": "소한" },
+    "daehan": { "name": "대한", "short": "대한" },
+    "ipchun": { "name": "입춘", "short": "입춘" },
+    "usu": { "name": "우수", "short": "우수" },
+    "gyeongchip": { "name": "경칩", "short": "경칩" },
+    "chunbun": { "name": "춘분", "short": "춘분" },
+    "cheongmyeong": { "name": "청명", "short": "청명" },
+    "gogu": { "name": "곡우", "short": "곡우" },
+    "ipha": { "name": "입하", "short": "입하" },
+    "soman": { "name": "소만", "short": "소만" },
+    "mangjong": { "name": "망종", "short": "망종" },
+    "haji": { "name": "하지", "short": "하지" },
+    "soseo": { "name": "소서", "short": "소서" },
+    "daeseo": { "name": "대서", "short": "대서" },
+    "ipchu": { "name": "입추", "short": "입추" },
+    "cheoseo": { "name": "처서", "short": "처서" },
+    "baengno": { "name": "백로", "short": "백로" },
+    "chubun": { "name": "추분", "short": "추분" },
+    "hallo": { "name": "한로", "short": "한로" },
+    "sanggang": { "name": "상강", "short": "상강" },
+    "ipdong": { "name": "입동", "short": "입동" },
+    "soseol": { "name": "소설", "short": "소설" },
+    "daeseol": { "name": "대설", "short": "대설" },
+    "dongji": { "name": "동지", "short": "동지" }
+  },
+  "customs": [
+    { "name": "얼음 뜨기", "text": "음력 섣달이면 꽁꽁 언 한강에서 얼음을 떠다 얼음 창고에 넣었어요." },
+    { "name": "윷놀이", "text": "설에는 온 식구가 모여 윷을 놀고 대보름 아침에는 부럼을 깨요." },
+    { "name": "나이떡", "text": "3월 8일은 음력 2월 초하루예요. 옛날에는 이날 일꾼에게 나이 수대로 떡을 주었어요." },
+    { "name": "진달래 화전", "text": "삼짇날에는 진달래꽃을 찹쌀 반죽에 얹어 기름에 지져 먹었어요." },
+    { "name": "연등", "text": "음력 4월 초파일에는 등을 달고 밤에 등 구경을 나가요." },
+    { "name": "그네", "text": "단오에는 창포 삶은 물에 머리를 감고 그네를 뛰었어요." },
+    { "name": "유두 국수", "text": "음력 6월 보름 유두에는 식구가 둘러앉아 햇밀 국수를 먹었어요." },
+    { "name": "칠석", "text": "8월 8일 칠석은 견우와 직녀가 까치 다리에서 만난다는 밤이에요." },
+    { "name": "송편", "text": "추석에는 송편을 빚어 차례상에 올려요." },
+    { "name": "국화전", "text": "음력 9월 9일 중양절에는 국화로 전을 부치고 술을 담갔어요." },
+    { "name": "김장", "text": "입동 무렵이면 겨우내 먹을 김치를 담가요." },
+    { "name": "동지 팥죽", "text": "동짓날에는 팥죽을 쑤어 먹어요. 문가에 조금 뿌리기도 했어요." }
+  ],
+  "terms": {
+    "title": "2027년 24절기",
+    "lead": "한국 시각이에요. 절기는 해가 정해진 자리에 이르는 순간이라 해마다 시각이 달라요.",
+    "time": "시각"
+  },
+  "sonnal": {
+    "title": "손 없는 날",
+    "rule": "음력 날짜가 9나 0으로 끝나는 날이에요. 이사나 혼인 날을 잡을 때 봐 왔어요.",
+    "link": "달마다 손 없는 날 보기"
+  },
+  "phone": {
+    "title": "휴대폰 달력에 넣기",
+    "lead": "필요한 것만 골라 넣어요. 구독하면 날짜를 고칠 때 휴대폰 달력도 따라 바뀌어요.",
+    "subscribe": "아이폰·맥에서 구독",
+    "google": "구글 캘린더에 넣기",
+    "download": "파일 받기",
+    "note": "구글 캘린더는 컴퓨터에서 넣으면 휴대폰 앱에도 나와요.",
+    "sets": {
+      "holidays": { "name": "2027년 공휴일", "about": "대체공휴일까지 {count}일" },
+      "lunar": { "name": "음력 명절과 24절기", "about": "대보름, 단오, 복날, 동지까지 {count}일" },
+      "sonnal": { "name": "손 없는 날", "about": "한 해 {count}일" }
+    }
+  },
+  "sources": {
+    "title": "어디서 가져왔나요",
+    "official": "공휴일: 우주항공청 2027년 월력요항",
+    "kasi": "음력과 절기 시각: 한국천문연구원 2027년 달력자료",
+    "customs": "세시풍속: 한국민족문화대백과사전",
+    "change": "정부가 임시공휴일을 정하면 이 달력도 고쳐요.",
+    "updated": "마지막으로 고친 날: {date}"
+  },
+  "more": {
+    "title": "함께 보기",
+    "year": "2027년은 무슨 해인가요",
+    "newyear": "2027년 신년 운세",
+    "taekil": "내 사주로 날 고르기"
+  },
+  "entry": "2027년 달력 인쇄하기",
+  "print": {
+    "subtitle": "정미년",
+    "lunarYear": "작은 숫자는 음력 1일과 15일",
+    "lunarMonth": "작은 숫자는 음력",
+    "rest": "네모 두른 날은 공휴일",
+    "sonnal": "점 찍은 날은 손 없는 날",
+    "source": "우주항공청 월력요항, 한국천문연구원 달력자료",
+    "substitute": "대체공휴일",
+    "memo": "적어 둘 일"
+  }
+}

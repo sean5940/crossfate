@@ -1,0 +1,169 @@
+{
+  "seo": {
+    "title": "Lịch Hàn Quốc 2027: ngày nghỉ lễ, âm lịch, in PDF miễn phí",
+    "description": "Tất cả ngày nghỉ lễ và nghỉ bù ở Hàn Quốc năm 2027, âm lịch Hàn Quốc, 24 tiết khí và ngày vắng tà trên một trang. In PDF miễn phí hoặc thêm vào điện thoại."
+  },
+  "share": { "title": "Lịch Hàn Quốc\n2027", "line": "In miễn phí, có cả âm lịch" },
+  "home": "Crossfate",
+  "heading": "Lịch Hàn Quốc 2027",
+  "lead": "Ngày nghỉ lễ ở Hàn Quốc, mỗi ngày đều ghi kèm âm lịch Hàn Quốc.",
+  "lunarNote": "Tết ở Hàn Quốc rơi vào ngày 7 tháng 2, còn ở Việt Nam là ngày 6 tháng 2. Vì vậy số âm lịch trong tháng đó lệch một ngày.",
+  "buttons": {
+    "year": "In cả năm trên một trang",
+    "months": "In từng tháng",
+    "phone": "Thêm vào điện thoại",
+    "pdf": "PDF"
+  },
+  "jump": "Đến tháng",
+  "legend": {
+    "lunar": "Số nhỏ là âm lịch (tháng.ngày)",
+    "rest": "Ô có màu là ngày nghỉ lễ",
+    "sonnal": "Chấm vuông là ngày vắng tà"
+  },
+  "spoken": {
+    "lunar": "âm lịch ngày {d} tháng {m}",
+    "sonnal": "ngày vắng tà"
+  },
+  "monthList": "Các ngày đáng nhớ trong {month}",
+  "holidays": {
+    "title": "Ngày nghỉ lễ ở Hàn Quốc năm 2027",
+    "totals": "Chủ nhật và ngày lễ cộng lại là {off} ngày. Nếu nghỉ cả thứ Bảy thì được {week} ngày.",
+    "date": "Ngày",
+    "name": "Tên",
+    "company": "Mỗi cửa hàng và công ty có lịch nghỉ riêng, bạn nên xem trước nơi mình định đến."
+  },
+  "long": {
+    "title": "Mười đợt nghỉ từ ba ngày trở lên",
+    "span": "Từ {from} đến {to}",
+    "day": "{date} ({weekday})",
+    "days": { "3": "3 ngày", "4": "4 ngày" },
+    "bridge": "Dịp Chuseok, nếu nghỉ thêm thứ Hai 13 tháng 9 và thứ Sáu 17 tháng 9 thì được nghỉ chín ngày liền, từ ngày 11 đến ngày 19."
+  },
+  "holidayNames": {
+    "new_year": { "name": "Tết Dương lịch", "short": "1/1" },
+    "seollal_eve": { "name": "Nghỉ Tết Seollal", "short": "Nghỉ" },
+    "seollal": { "name": "Seollal (Tết Hàn Quốc)", "short": "Seollal" },
+    "seollal_after": { "name": "Nghỉ Tết Seollal", "short": "Nghỉ" },
+    "seollal_substitute": { "name": "Nghỉ bù Tết Seollal", "short": "Bù" },
+    "independence": { "name": "Ngày Phong trào Độc lập 1 tháng 3", "short": "Lễ" },
+    "labor": { "name": "Ngày Lao động", "short": "Lễ" },
+    "labor_substitute": { "name": "Nghỉ bù Ngày Lao động", "short": "Bù" },
+    "children": { "name": "Ngày Thiếu nhi", "short": "Lễ" },
+    "buddha": { "name": "Lễ Phật Đản", "short": "Lễ" },
+    "memorial": { "name": "Ngày Tưởng niệm liệt sĩ", "short": "Lễ" },
+    "constitution": { "name": "Ngày Lập hiến", "short": "Lễ" },
+    "constitution_substitute": { "name": "Nghỉ bù Ngày Lập hiến", "short": "Bù" },
+    "liberation": { "name": "Ngày Giải phóng", "short": "Lễ" },
+    "liberation_substitute": { "name": "Nghỉ bù Ngày Giải phóng", "short": "Bù" },
+    "chuseok_eve": { "name": "Nghỉ Chuseok", "short": "Nghỉ" },
+    "chuseok": { "name": "Chuseok (Trung thu)", "short": "Lễ" },
+    "chuseok_after": { "name": "Nghỉ Chuseok", "short": "Nghỉ" },
+    "foundation": { "name": "Ngày Lập quốc", "short": "Lễ" },
+    "foundation_substitute": { "name": "Nghỉ bù Ngày Lập quốc", "short": "Bù" },
+    "hangeul": { "name": "Ngày chữ Hangeul", "short": "Lễ" },
+    "hangeul_substitute": { "name": "Nghỉ bù Ngày chữ Hangeul", "short": "Bù" },
+    "christmas": { "name": "Giáng sinh", "short": "Noel" },
+    "christmas_substitute": { "name": "Nghỉ bù Giáng sinh", "short": "Bù" }
+  },
+  "folkNames": {
+    "daeboreum": { "name": "Rằm tháng Giêng", "short": "Rằm" },
+    "hansik": { "name": "Hàn thực Hàn Quốc", "short": "" },
+    "samjinnal": { "name": "Mồng 3 tháng 3 âm lịch", "short": "" },
+    "dano": { "name": "Đoan ngọ", "short": "" },
+    "yudu": { "name": "Yudu (rằm tháng 6)", "short": "" },
+    "chobok": { "name": "Sơ phục", "short": "" },
+    "jungbok": { "name": "Trung phục", "short": "" },
+    "chilseok": { "name": "Thất tịch", "short": "" },
+    "malbok": { "name": "Mạt phục", "short": "" },
+    "baekjung": { "name": "Rằm tháng 7", "short": "Rằm" },
+    "jungyang": { "name": "Trùng cửu", "short": "" }
+  },
+  "termNames": {
+    "sohan": { "name": "Tiểu hàn", "short": "" },
+    "daehan": { "name": "Đại hàn", "short": "" },
+    "ipchun": { "name": "Lập xuân", "short": "" },
+    "usu": { "name": "Vũ thủy", "short": "" },
+    "gyeongchip": { "name": "Kinh trập", "short": "" },
+    "chunbun": { "name": "Xuân phân", "short": "" },
+    "cheongmyeong": { "name": "Thanh minh", "short": "" },
+    "gogu": { "name": "Cốc vũ", "short": "" },
+    "ipha": { "name": "Lập hạ", "short": "" },
+    "soman": { "name": "Tiểu mãn", "short": "" },
+    "mangjong": { "name": "Mang chủng", "short": "" },
+    "haji": { "name": "Hạ chí", "short": "" },
+    "soseo": { "name": "Tiểu thử", "short": "" },
+    "daeseo": { "name": "Đại thử", "short": "" },
+    "ipchu": { "name": "Lập thu", "short": "" },
+    "cheoseo": { "name": "Xử thử", "short": "" },
+    "baengno": { "name": "Bạch lộ", "short": "" },
+    "chubun": { "name": "Thu phân", "short": "" },
+    "hallo": { "name": "Hàn lộ", "short": "" },
+    "sanggang": { "name": "Sương giáng", "short": "" },
+    "ipdong": { "name": "Lập đông", "short": "" },
+    "soseol": { "name": "Tiểu tuyết", "short": "" },
+    "daeseol": { "name": "Đại tuyết", "short": "" },
+    "dongji": { "name": "Đông chí", "short": "" }
+  },
+  "customs": [
+    { "name": "Lấy băng", "text": "Tháng Chạp âm lịch, người ta cắt băng trên sông Hàn đóng cứng rồi chở về kho trữ." },
+    { "name": "Yunnori", "text": "Tết Seollal, cả nhà tung bốn thanh gỗ chơi yunnori. Sáng rằm tháng Giêng thì cắn vỡ các loại hạt." },
+    { "name": "Bánh theo tuổi", "text": "Ngày 8 tháng 3 là mồng 1 tháng 2 âm lịch. Ngày xưa người làm công được chia bánh gạo theo số tuổi." },
+    { "name": "Bánh hoa đỗ quyên", "text": "Mồng 3 tháng 3 âm lịch, người ta đặt cánh đỗ quyên lên bột nếp rồi rán." },
+    { "name": "Đèn lồng", "text": "Lễ Phật Đản, đèn lồng được treo lên và buổi tối mọi người đi ngắm đèn." },
+    { "name": "Xích đu", "text": "Tết Đoan ngọ, phụ nữ gội đầu bằng nước xương bồ rồi chơi xích đu." },
+    { "name": "Mì ngày Yudu", "text": "Yudu là rằm tháng 6 âm lịch, cả nhà quây quần ăn mì làm từ lúa mì mới gặt." },
+    { "name": "Thất tịch", "text": "Ngày 8 tháng 8 là Thất tịch, đêm Ngưu Lang và Chức Nữ gặp nhau trên cầu Ô Thước." },
+    { "name": "Songpyeon", "text": "Dịp Chuseok, người ta nặn bánh songpyeon hình bán nguyệt để cúng tổ tiên." },
+    { "name": "Bánh hoa cúc", "text": "Trùng cửu là mồng 9 tháng 9 âm lịch, hoa cúc được dùng để rán bánh và ủ rượu." },
+    { "name": "Kimjang", "text": "Quanh tiết Lập đông, các nhà muối kim chi đủ ăn suốt mùa đông." },
+    { "name": "Cháo đậu đỏ", "text": "Ngày Đông chí ăn cháo đậu đỏ. Có nhà còn vẩy một ít cạnh cổng." }
+  ],
+  "terms": {
+    "title": "24 tiết khí năm 2027",
+    "lead": "Đây là giờ Hàn Quốc, sớm hơn Việt Nam hai tiếng. Tiết khí là lúc mặt trời đến một vị trí nhất định nên mỗi năm một khác.",
+    "time": "Giờ"
+  },
+  "sonnal": {
+    "title": "Ngày vắng tà",
+    "rule": "Đó là những ngày âm lịch kết thúc bằng 9 hoặc 0. Người Hàn hay xem khi chọn ngày chuyển nhà hay cưới hỏi.",
+    "link": "Xem ngày vắng tà theo tháng"
+  },
+  "phone": {
+    "title": "Thêm vào lịch điện thoại",
+    "lead": "Bạn chỉ chọn phần mình cần. Nếu đăng ký theo dõi, lịch của bạn sẽ đổi theo khi chúng tôi sửa ngày.",
+    "subscribe": "Theo dõi trên iPhone hoặc Mac",
+    "google": "Thêm vào Google Lịch",
+    "download": "Tải tệp",
+    "note": "Thêm vào Google Lịch trên máy tính thì ứng dụng trên điện thoại cũng hiện.",
+    "sets": {
+      "holidays": { "name": "Ngày nghỉ lễ Hàn Quốc 2027", "about": "{count} ngày, gồm cả nghỉ bù" },
+      "lunar": { "name": "Lễ truyền thống Hàn Quốc và 24 tiết khí", "about": "{count} ngày, từ rằm tháng Giêng đến Đông chí" },
+      "sonnal": { "name": "Ngày vắng tà ở Hàn Quốc", "about": "{count} ngày trong năm" }
+    }
+  },
+  "sources": {
+    "title": "Ngày tháng lấy từ đâu",
+    "official": "Ngày nghỉ lễ: Cơ quan Hàng không Vũ trụ Hàn Quốc, lịch chính thức 2027 (tiếng Hàn)",
+    "kasi": "Âm lịch và tiết khí: Viện Thiên văn và Khoa học Vũ trụ Hàn Quốc (tiếng Hàn)",
+    "customs": "Phong tục: Đại bách khoa Văn hóa Dân tộc Hàn Quốc (tiếng Hàn)",
+    "change": "Nếu chính phủ Hàn Quốc công bố thêm ngày nghỉ, chúng tôi sẽ sửa lịch này.",
+    "updated": "Sửa lần cuối: {date}"
+  },
+  "more": {
+    "title": "Xem thêm",
+    "year": "Năm 2027 là năm gì",
+    "newyear": "Vận may năm mới 2027",
+    "taekil": "Chọn ngày theo ngày sinh của bạn"
+  },
+  "entry": "In lịch Hàn Quốc 2027",
+  "print": {
+    "subtitle": "Lịch Hàn Quốc",
+    "lunarYear": "Số nhỏ: mồng 1 và rằm",
+    "lunarMonth": "Số nhỏ: âm lịch",
+    "rest": "Ô viền: ngày nghỉ lễ",
+    "sonnal": "Chấm: ngày vắng tà",
+    "source": "Lịch chính thức KASA, dữ liệu lịch KASI",
+    "substitute": "Nghỉ bù",
+    "memo": "Ghi chú"
+  }
+}

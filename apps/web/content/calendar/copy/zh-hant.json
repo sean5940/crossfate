@@ -1,0 +1,169 @@
+{
+  "seo": {
+    "title": "2027年韓國月曆：公休日、農曆、節氣，免費列印PDF",
+    "description": "一張看完2027年韓國公休日、補假、韓國農曆、二十四節氣與無煞日。可以免費列印PDF，也能加進手機行事曆。"
+  },
+  "share": { "title": "2027年\n韓國月曆", "line": "公休日與農曆，免費列印" },
+  "home": "Crossfate",
+  "heading": "2027年韓國月曆",
+  "lead": "韓國的公休日與連假，每天都附上韓國農曆日期。",
+  "lunarNote": "韓國的農曆新年是2月7日，台灣是2月6日。所以那個月的農曆小數字會差一天。",
+  "buttons": {
+    "year": "整年印成一張",
+    "months": "每月印一張",
+    "phone": "加進手機行事曆",
+    "pdf": "PDF"
+  },
+  "jump": "跳到月份",
+  "legend": {
+    "lunar": "小數字是農曆",
+    "rest": "有底色的是公休日",
+    "sonnal": "方點是無煞日"
+  },
+  "spoken": {
+    "lunar": "農曆{m}月{d}日",
+    "sonnal": "無煞日"
+  },
+  "monthList": "{month}的節日",
+  "holidays": {
+    "title": "2027年韓國公休日",
+    "totals": "星期日加上公休日共{off}天。星期六也休的話，一共休{week}天。",
+    "date": "日期",
+    "name": "名稱",
+    "company": "店家和公司的休息日各有不同，出發前請先查好營業時間。"
+  },
+  "long": {
+    "title": "三天以上的連假有十次",
+    "span": "{from}到{to}",
+    "day": "{date}（{weekday}）",
+    "days": { "3": "三天", "4": "四天" },
+    "bridge": "中秋前後若把9月13日星期一和17日星期五也休掉，從11日到19日連休九天。"
+  },
+  "holidayNames": {
+    "new_year": { "name": "元旦", "short": "元旦" },
+    "seollal_eve": { "name": "農曆新年連假", "short": "連假" },
+    "seollal": { "name": "韓國農曆新年", "short": "新年" },
+    "seollal_after": { "name": "農曆新年連假", "short": "連假" },
+    "seollal_substitute": { "name": "農曆新年補假", "short": "補假" },
+    "independence": { "name": "三一節（獨立運動紀念日）", "short": "三一節" },
+    "labor": { "name": "勞動節", "short": "勞動節" },
+    "labor_substitute": { "name": "勞動節補假", "short": "補假" },
+    "children": { "name": "兒童節", "short": "兒童節" },
+    "buddha": { "name": "佛誕日", "short": "佛誕日" },
+    "memorial": { "name": "顯忠日（追思陣亡將士）", "short": "顯忠日" },
+    "constitution": { "name": "制憲節", "short": "制憲節" },
+    "constitution_substitute": { "name": "制憲節補假", "short": "補假" },
+    "liberation": { "name": "光復節", "short": "光復節" },
+    "liberation_substitute": { "name": "光復節補假", "short": "補假" },
+    "chuseok_eve": { "name": "中秋連假", "short": "連假" },
+    "chuseok": { "name": "中秋節（秋夕）", "short": "中秋" },
+    "chuseok_after": { "name": "中秋連假", "short": "連假" },
+    "foundation": { "name": "開天節（建國紀念日）", "short": "開天節" },
+    "foundation_substitute": { "name": "開天節補假", "short": "補假" },
+    "hangeul": { "name": "韓文日", "short": "韓文日" },
+    "hangeul_substitute": { "name": "韓文日補假", "short": "補假" },
+    "christmas": { "name": "聖誕節", "short": "聖誕節" },
+    "christmas_substitute": { "name": "聖誕節補假", "short": "補假" }
+  },
+  "folkNames": {
+    "daeboreum": { "name": "正月十五", "short": "元宵" },
+    "hansik": { "name": "寒食", "short": "寒食" },
+    "samjinnal": { "name": "三月初三", "short": "三月三" },
+    "dano": { "name": "端午", "short": "端午" },
+    "yudu": { "name": "流頭（農曆六月十五）", "short": "流頭" },
+    "chobok": { "name": "初伏", "short": "初伏" },
+    "jungbok": { "name": "中伏", "short": "中伏" },
+    "chilseok": { "name": "七夕", "short": "七夕" },
+    "malbok": { "name": "末伏", "short": "末伏" },
+    "baekjung": { "name": "百中（農曆七月十五）", "short": "百中" },
+    "jungyang": { "name": "重陽", "short": "重陽" }
+  },
+  "termNames": {
+    "sohan": { "name": "小寒", "short": "小寒" },
+    "daehan": { "name": "大寒", "short": "大寒" },
+    "ipchun": { "name": "立春", "short": "立春" },
+    "usu": { "name": "雨水", "short": "雨水" },
+    "gyeongchip": { "name": "驚蟄", "short": "驚蟄" },
+    "chunbun": { "name": "春分", "short": "春分" },
+    "cheongmyeong": { "name": "清明", "short": "清明" },
+    "gogu": { "name": "穀雨", "short": "穀雨" },
+    "ipha": { "name": "立夏", "short": "立夏" },
+    "soman": { "name": "小滿", "short": "小滿" },
+    "mangjong": { "name": "芒種", "short": "芒種" },
+    "haji": { "name": "夏至", "short": "夏至" },
+    "soseo": { "name": "小暑", "short": "小暑" },
+    "daeseo": { "name": "大暑", "short": "大暑" },
+    "ipchu": { "name": "立秋", "short": "立秋" },
+    "cheoseo": { "name": "處暑", "short": "處暑" },
+    "baengno": { "name": "白露", "short": "白露" },
+    "chubun": { "name": "秋分", "short": "秋分" },
+    "hallo": { "name": "寒露", "short": "寒露" },
+    "sanggang": { "name": "霜降", "short": "霜降" },
+    "ipdong": { "name": "立冬", "short": "立冬" },
+    "soseol": { "name": "小雪", "short": "小雪" },
+    "daeseol": { "name": "大雪", "short": "大雪" },
+    "dongji": { "name": "冬至", "short": "冬至" }
+  },
+  "customs": [
+    { "name": "採冰", "text": "農曆十二月，人們從結冰的漢江鑿下冰塊，運進冰庫存放。" },
+    { "name": "擲柶", "text": "過年時全家一起擲四根木棒玩遊戲，正月十五早上則咬開堅果。" },
+    { "name": "歲數糕", "text": "3月8日是農曆二月初一。從前這天會按歲數分米糕給長工。" },
+    { "name": "杜鵑花煎", "text": "三月初三，把杜鵑花瓣貼在糯米糰上，用油煎來吃。" },
+    { "name": "燃燈", "text": "佛誕日掛起燈籠，晚上大家出門賞燈。" },
+    { "name": "盪鞦韆", "text": "端午用菖蒲水洗頭，再去盪高高的鞦韆。" },
+    { "name": "流頭麵", "text": "農曆六月十五是流頭，一家人圍著吃新麥做的麵。" },
+    { "name": "七夕", "text": "8月8日是韓國的七夕，牛郎和織女在喜鵲搭的橋上相見。" },
+    { "name": "松餅", "text": "中秋要捏半月形的松餅，擺上祭祖的供桌。" },
+    { "name": "菊花煎", "text": "九月初九重陽，把菊花煎成餅，也拿來釀酒。" },
+    { "name": "醃泡菜", "text": "立冬前後，家家醃好一整個冬天要吃的泡菜。" },
+    { "name": "冬至紅豆粥", "text": "冬至煮紅豆粥來吃，也有人在門邊灑一點。" }
+  ],
+  "terms": {
+    "title": "2027年二十四節氣",
+    "lead": "這裡是韓國時間，比台灣快一小時。節氣是太陽走到固定位置的那一刻，所以每年時間都不同。",
+    "time": "時間"
+  },
+  "sonnal": {
+    "title": "無煞日",
+    "rule": "農曆日期尾數是9或0的日子。韓國人搬家或結婚選日子時會看。",
+    "link": "按月看無煞日"
+  },
+  "phone": {
+    "title": "加進手機行事曆",
+    "lead": "只挑你要的就好。用訂閱的方式，我們改了日期，你的行事曆也會跟著改。",
+    "subscribe": "在iPhone或Mac訂閱",
+    "google": "加入Google日曆",
+    "download": "下載檔案",
+    "note": "用電腦加入Google日曆後，手機的App也看得到。",
+    "sets": {
+      "holidays": { "name": "2027年韓國公休日", "about": "含補假共{count}天" },
+      "lunar": { "name": "韓國傳統節日與二十四節氣", "about": "元宵、端午、三伏、冬至等共{count}天" },
+      "sonnal": { "name": "韓國無煞日", "about": "一年{count}天" }
+    }
+  },
+  "sources": {
+    "title": "日期從哪裡來",
+    "official": "公休日：韓國宇宙航空廳2027年月曆要項（韓文）",
+    "kasi": "農曆與節氣時間：韓國天文研究院2027年曆資料（韓文）",
+    "customs": "習俗：韓國民族文化大百科事典（韓文）",
+    "change": "韓國政府若宣布臨時公休日，這份月曆也會跟著修改。",
+    "updated": "最後修改：{date}"
+  },
+  "more": {
+    "title": "延伸閱讀",
+    "year": "2027年是什麼年",
+    "newyear": "2027年新年運勢",
+    "taekil": "用生辰挑好日子"
+  },
+  "entry": "列印2027年韓國月曆",
+  "print": {
+    "subtitle": "韓國月曆",
+    "lunarYear": "小數字是農曆初一和十五",
+    "lunarMonth": "小數字是農曆",
+    "rest": "加框的是公休日",
+    "sonnal": "方點是無煞日",
+    "source": "韓國宇宙航空廳月曆要項、韓國天文研究院",
+    "substitute": "補假",
+    "memo": "備忘"
+  }
+}

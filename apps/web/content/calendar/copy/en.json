@@ -1,0 +1,169 @@
+{
+  "seo": {
+    "title": "Korean Calendar 2027: Holidays, Lunar Dates, Printable PDF",
+    "description": "Every Korean public holiday in 2027 with substitute days, Korean lunar dates, the 24 solar terms and moving days. Print it free on A4 or add it to your phone."
+  },
+  "share": { "title": "Korean calendar\n2027", "line": "Free to print, lunar dates included" },
+  "home": "Crossfate",
+  "heading": "Korean calendar 2027",
+  "lead": "Public holidays in South Korea, with the Korean lunar date on every day.",
+  "lunarNote": "Seollal falls on February 7 in Korea. Chinese calendars put the lunar new year on February 6, so the small numbers differ for that month.",
+  "buttons": {
+    "year": "Print the year on one page",
+    "months": "Print month by month",
+    "phone": "Add to your phone",
+    "pdf": "PDF"
+  },
+  "jump": "Jump to a month",
+  "legend": {
+    "lunar": "Small numbers: lunar month.day",
+    "rest": "Shaded days: public holidays",
+    "sonnal": "Square dots: moving days"
+  },
+  "spoken": {
+    "lunar": "lunar month {m}, day {d}",
+    "sonnal": "moving day"
+  },
+  "monthList": "Named days in {month}",
+  "holidays": {
+    "title": "Public holidays in South Korea, 2027",
+    "totals": "Sundays and public holidays come to {off} days. With Saturdays off as well, that makes {week}.",
+    "date": "Date",
+    "name": "Holiday",
+    "company": "Shops, offices and companies set their own closing days, so check the place you plan to visit."
+  },
+  "long": {
+    "title": "Ten breaks of three days or more",
+    "span": "{from} to {to}",
+    "day": "{date} ({weekday})",
+    "days": { "3": "3 days", "4": "4 days" },
+    "bridge": "Around Chuseok, anyone who also takes Monday, September 13 and Friday, September 17 off is free for nine days, from the 11th to the 19th."
+  },
+  "holidayNames": {
+    "new_year": { "name": "New Year's Day", "short": "Jan 1st" },
+    "seollal_eve": { "name": "Seollal holiday", "short": "Holiday" },
+    "seollal": { "name": "Seollal (Korean Lunar New Year)", "short": "Seollal" },
+    "seollal_after": { "name": "Seollal holiday", "short": "Holiday" },
+    "seollal_substitute": { "name": "Substitute holiday for Seollal", "short": "Subst." },
+    "independence": { "name": "Independence Movement Day", "short": "Mar 1st" },
+    "labor": { "name": "Labor Day", "short": "Labor" },
+    "labor_substitute": { "name": "Substitute holiday for Labor Day", "short": "Subst." },
+    "children": { "name": "Children's Day", "short": "Kids" },
+    "buddha": { "name": "Buddha's Birthday", "short": "Buddha" },
+    "memorial": { "name": "Memorial Day", "short": "Holiday" },
+    "constitution": { "name": "Constitution Day", "short": "Holiday" },
+    "constitution_substitute": { "name": "Substitute holiday for Constitution Day", "short": "Subst." },
+    "liberation": { "name": "Liberation Day", "short": "Holiday" },
+    "liberation_substitute": { "name": "Substitute holiday for Liberation Day", "short": "Subst." },
+    "chuseok_eve": { "name": "Chuseok holiday", "short": "Holiday" },
+    "chuseok": { "name": "Chuseok (harvest festival)", "short": "Chuseok" },
+    "chuseok_after": { "name": "Chuseok holiday", "short": "Holiday" },
+    "foundation": { "name": "National Foundation Day", "short": "Holiday" },
+    "foundation_substitute": { "name": "Substitute holiday for National Foundation Day", "short": "Subst." },
+    "hangeul": { "name": "Hangeul Day", "short": "Hangeul" },
+    "hangeul_substitute": { "name": "Substitute holiday for Hangeul Day", "short": "Subst." },
+    "christmas": { "name": "Christmas Day", "short": "Xmas" },
+    "christmas_substitute": { "name": "Substitute holiday for Christmas", "short": "Subst." }
+  },
+  "folkNames": {
+    "daeboreum": { "name": "Daeboreum (first full moon)", "short": "" },
+    "hansik": { "name": "Hansik (cold food day)", "short": "Hansik" },
+    "samjinnal": { "name": "Samjinnal (third day of the third month)", "short": "" },
+    "dano": { "name": "Dano (early summer festival)", "short": "Dano" },
+    "yudu": { "name": "Yudu (sixth full moon)", "short": "Yudu" },
+    "chobok": { "name": "Chobok (first dog day)", "short": "Chobok" },
+    "jungbok": { "name": "Jungbok (middle dog day)", "short": "" },
+    "chilseok": { "name": "Chilseok (seventh night)", "short": "" },
+    "malbok": { "name": "Malbok (last dog day)", "short": "Malbok" },
+    "baekjung": { "name": "Baekjung (seventh full moon)", "short": "" },
+    "jungyang": { "name": "Jungyang (double ninth)", "short": "" }
+  },
+  "termNames": {
+    "sohan": { "name": "Sohan (lesser cold)", "short": "Sohan" },
+    "daehan": { "name": "Daehan (greater cold)", "short": "Daehan" },
+    "ipchun": { "name": "Ipchun (spring begins)", "short": "Ipchun" },
+    "usu": { "name": "Usu (rainwater)", "short": "Usu" },
+    "gyeongchip": { "name": "Gyeongchip (insects wake)", "short": "" },
+    "chunbun": { "name": "Chunbun (spring equinox)", "short": "" },
+    "cheongmyeong": { "name": "Cheongmyeong (clear and bright)", "short": "" },
+    "gogu": { "name": "Gogu (grain rain)", "short": "Gogu" },
+    "ipha": { "name": "Ipha (summer begins)", "short": "Ipha" },
+    "soman": { "name": "Soman (grain fills)", "short": "Soman" },
+    "mangjong": { "name": "Mangjong (grain in ear)", "short": "" },
+    "haji": { "name": "Haji (summer solstice)", "short": "Haji" },
+    "soseo": { "name": "Soseo (lesser heat)", "short": "Soseo" },
+    "daeseo": { "name": "Daeseo (greater heat)", "short": "Daeseo" },
+    "ipchu": { "name": "Ipchu (autumn begins)", "short": "Ipchu" },
+    "cheoseo": { "name": "Cheoseo (heat ends)", "short": "" },
+    "baengno": { "name": "Baengno (white dew)", "short": "" },
+    "chubun": { "name": "Chubun (autumn equinox)", "short": "Chubun" },
+    "hallo": { "name": "Hallo (cold dew)", "short": "Hallo" },
+    "sanggang": { "name": "Sanggang (frost falls)", "short": "" },
+    "ipdong": { "name": "Ipdong (winter begins)", "short": "Ipdong" },
+    "soseol": { "name": "Soseol (lesser snow)", "short": "Soseol" },
+    "daeseol": { "name": "Daeseol (greater snow)", "short": "" },
+    "dongji": { "name": "Dongji (winter solstice)", "short": "Dongji" }
+  },
+  "customs": [
+    { "name": "Cutting ice", "text": "In the last lunar month, ice was cut from the frozen Han River and hauled to the royal ice houses." },
+    { "name": "Yunnori", "text": "Families throw four wooden sticks in a game of yunnori at Seollal, then crack nuts on the morning of the first full moon." },
+    { "name": "Age cakes", "text": "March 8 is the first day of the second lunar month. Farmhands once got one rice cake for each year of their age." },
+    { "name": "Azalea pancakes", "text": "On Samjinnal, azalea petals were pressed onto rice dough and fried in oil." },
+    { "name": "Lotus lanterns", "text": "Lanterns go up for Buddha's Birthday, and people walk out at night to see them." },
+    { "name": "Swings", "text": "At Dano, women washed their hair in sweet flag water and rode tall swings." },
+    { "name": "Yudu noodles", "text": "On Yudu, the sixth full moon, families sat down to noodles made with newly harvested wheat." },
+    { "name": "Two stars", "text": "August 8 is Chilseok, the night when the herder and the weaver meet on a bridge made by magpies." },
+    { "name": "Songpyeon", "text": "For Chuseok, half-moon rice cakes called songpyeon are shaped by hand and set on the family altar." },
+    { "name": "Chrysanthemum pancakes", "text": "On Jungyang, the ninth day of the ninth lunar month, chrysanthemums went into pancakes and wine." },
+    { "name": "Kimjang", "text": "Around Ipdong, households make the kimchi that has to last all winter." },
+    { "name": "Red bean porridge", "text": "On Dongji, the winter solstice, people eat red bean porridge. Some was also sprinkled by the gate." }
+  ],
+  "terms": {
+    "title": "The 24 solar terms in 2027",
+    "lead": "Times are Korea Standard Time. Each term is the moment the sun reaches a set point, so the time shifts every year.",
+    "time": "Time"
+  },
+  "sonnal": {
+    "title": "Korean moving days",
+    "rule": "Lunar dates ending in 9 or 0 are called son eomneun nal. Many Koreans check them before they pick a day to move house or marry.",
+    "link": "See moving days month by month"
+  },
+  "phone": {
+    "title": "Add to your phone calendar",
+    "lead": "Pick only the sets you want. If you subscribe, your calendar follows when we correct a date.",
+    "subscribe": "Subscribe on iPhone or Mac",
+    "google": "Add to Google Calendar",
+    "download": "Download the file",
+    "note": "Add it to Google Calendar on a computer and it shows up in the phone app too.",
+    "sets": {
+      "holidays": { "name": "Korean public holidays 2027", "about": "{count} days, substitute holidays included" },
+      "lunar": { "name": "Korean folk days and solar terms", "about": "{count} days, from Daeboreum and Dano to the winter solstice" },
+      "sonnal": { "name": "Korean moving days", "about": "{count} days in the year" }
+    }
+  },
+  "sources": {
+    "title": "Where the dates come from",
+    "official": "Holidays: Korea AeroSpace Administration, official 2027 calendar (Korean)",
+    "kasi": "Lunar dates and solar terms: Korea Astronomy and Space Science Institute (Korean)",
+    "customs": "Customs: Encyclopedia of Korean Culture (Korean)",
+    "change": "If the government names an extra public holiday, we will update this calendar.",
+    "updated": "Last updated: {date}"
+  },
+  "more": {
+    "title": "Keep reading",
+    "year": "Why Seollal 2027 is a day later",
+    "newyear": "Your 2027 fortune",
+    "taekil": "Find a day that suits your birth chart"
+  },
+  "entry": "Print the 2027 Korean calendar",
+  "print": {
+    "subtitle": "Korean calendar",
+    "lunarYear": "Small numbers: lunar 1st and 15th",
+    "lunarMonth": "Small numbers: lunar date",
+    "rest": "Boxed: public holiday",
+    "sonnal": "Dot: moving day",
+    "source": "Dates: KASA official calendar, KASI calendar data",
+    "substitute": "Substitute holiday",
+    "memo": "Notes"
+  }
+}
