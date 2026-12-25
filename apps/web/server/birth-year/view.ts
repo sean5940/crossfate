@@ -79,7 +79,7 @@ function fullDate(locale: BirthYearLocale, pack: BirthYearPack, date: CivilDate)
 
 export function ageIndexView(locale: BirthYearLocale, now: Date) {
   const pack = birthYearPack(locale);
-  const { copy, rules } = pack;
+  const { copy } = pack;
   const clock = clockOf(locale, now);
   const { thisYear, nextYear, titleYear, today } = clock;
   const rows = turnTable(locale, thisYear)
@@ -130,7 +130,7 @@ export function ageIndexView(locale: BirthYearLocale, now: Date) {
 export type AgeIndexView = ReturnType<typeof ageIndexView>;
 
 function turnText(locale: BirthYearLocale, pack: BirthYearPack, turn: YearTurn): string {
-  const { copy, rules } = pack;
+  const { copy } = pack;
   const { newYear, ipchun, ganji, previousGanji } = turn;
   const order = compareDates(newYear, ipchun.date);
   const template = order === 0 ? copy.year.turn.sameDay : order < 0 ? copy.year.turn.newYearFirst : copy.year.turn.ipchunFirst;
