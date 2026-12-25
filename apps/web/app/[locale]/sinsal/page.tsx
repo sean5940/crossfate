@@ -31,7 +31,7 @@ async function resolve({ params, searchParams }: PageProps): Promise<{ locale: S
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const { locale, shared } = await resolve(props);
-  return sinsalMetadata(null, locale, shared.length);
+  return sinsalMetadata(null, locale, shared);
 }
 
 export default async function SinsalPage(props: PageProps): Promise<JSX.Element> {

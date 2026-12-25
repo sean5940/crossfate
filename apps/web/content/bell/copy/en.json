@@ -4,7 +4,9 @@
     "description": "Each strike sets one piece of mother-of-pearl on a black Korean bell. It takes 33, the count rung in Seoul at midnight. Ring a few and pass it on.",
     "passedTitle": "This bell has rung {n} of 33 times",
     "passedDescription": "It is full at 33. The next strike is yours.",
-    "roomTitle": "Our bell has rung {n} of 33 times"
+    "roomTitle": "Our bell has rung {n} of 33 times",
+    "doneTitle": "This bell has rung all 33 times",
+    "doneDescription": "Start a new one and pass it on."
   },
   "entry": {
     "name": "New Year bell",

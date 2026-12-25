@@ -3,8 +3,11 @@ import type { Metadata } from "next";
 
 import { SINSAL_INDEX } from "@/content/sinsal/index-page";
 import { SINSAL_PAGES } from "@/content/sinsal/pages";
+import { publicPath } from "@/i18n/public-path";
 import type { SinsalLocale } from "@/i18n/sinsal-locales";
 import type { CardSlug } from "@/lib/sinsal/cards";
+import { SINSAL_PATH } from "@/lib/sinsal/paths";
+import { sharedCardsUrl } from "@/lib/sinsal/share";
 import { countWord } from "@/lib/sinsal/words";
 
 import { alternatesMetadata } from "./alternates";
@@ -12,6 +15,7 @@ import { breadcrumbJsonLdBlock, webPageJsonLdBlock } from "./page-json-ld";
 import { publicPageTitle } from "./page-seo";
 import { findPublicPage, type PublicPage } from "./public-pages";
 import { sharePreview } from "./share-cards";
+import { absoluteUrl } from "./site-origin";
 
 /** 도구 쪽이면 null 이다. */
 type Target = CardSlug | null;
@@ -25,18 +29,18 @@ function pageOf(target: Target): PublicPage {
 
 const textOf = (target: Target) => (target === null ? SINSAL_INDEX : SINSAL_PAGES[target]);
 
-/** `shared` 는 받은 사람이 연 주소의 패 수다. 그 주소는 색인하지 않고 대표 주소는 도구 쪽이다. */
-export function sinsalMetadata(target: Target, locale: SinsalLocale, shared = 0): Metadata {
+/** `shared` 는 받은 사람이 연 주소의 패다. 그 주소는 색인하지 않고 대표 주소는 도구 쪽이다. 카드에는 패를 단 주소를 적는다. */
+export function sinsalMetadata(target: Target, locale: SinsalLocale, shared: readonly CardSlug[] = []): Metadata {
   const page = pageOf(target);
   const { description } = textOf(target);
   const title = publicPageTitle(page, locale);
-  const text = shared > 0 ? { title: `내 사주에 든 패 ${countWord(shared)}, 너는?`, description: SINSAL_INDEX.sharedDescription } : { title, description };
+  const head = { title, description, alternates: alternatesMetadata(page, locale) };
+  if (shared.length === 0) return { ...head, ...sharePreview(page, locale, { title, description }) };
+  const text = { title: `내 사주에 든 패 ${countWord(shared.length)}, 너는?`, description: SINSAL_INDEX.sharedDescription };
   return {
-    title,
-    description,
-    alternates: alternatesMetadata(page, locale),
-    ...sharePreview(page, locale, text),
-    ...(shared > 0 ? { robots: { index: false, follow: true } } : {}),
+    ...head,
+    ...sharePreview(page, locale, text, undefined, sharedCardsUrl(absoluteUrl(publicPath(locale, SINSAL_PATH)), shared)),
+    robots: { index: false, follow: true },
   };
 }
 

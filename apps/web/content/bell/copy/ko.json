@@ -4,7 +4,9 @@
     "description": "검은 종을 칠 때마다 자개 한 조각이 붙어요. 서른세 번이면 다 차요. 몇 번 치고 친구에게 넘겨 이어 쳐 보세요.",
     "passedTitle": "{n}번 울린 종이 왔어요",
     "passedDescription": "서른세 번이면 다 차요. 이어서 쳐 주세요.",
-    "roomTitle": "우리 종, {n}번 울렸어요"
+    "roomTitle": "우리 종, {n}번 울렸어요",
+    "doneTitle": "서른세 번을 다 친 종이 왔어요",
+    "doneDescription": "새 종을 만들어 이어 쳐 보세요."
   },
   "entry": {
     "name": "이어 치는 제야의 종",
