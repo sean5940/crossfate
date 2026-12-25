@@ -75,7 +75,10 @@ export function NameMaker({ locale, copy, birth }: { locale: KoreanNameLocale; c
     const stored = readStoredBirth(tabStorage());
     if (stored !== null) setDraft({ year: stored.year, month: stored.month, day: stored.day });
   });
-  useEffect(() => fillFromStored(), []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 탭 저장소는 서버에 없어 첫 그림을 맞춘 뒤에야 읽는다
+    fillFromStored();
+  }, []);
 
   function reject(error: BirthDraftError) {
     const next = birthProblem(error, { time: "", place: "", gender: "", ...draft });
