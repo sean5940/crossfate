@@ -28,6 +28,8 @@ vi.mock("@/server/seo/release", () => ({ isIndexingReleased: () => true, SEO_IND
 const YEARLESS_NAMES: Readonly<Record<string, string>> = {
   "/age": "만 나이 계산기와 나이표",
   "/samjae": "올해와 내년의 삼재띠",
+  "/newyear/greetings": "연말·새해 인사말",
+  "/en/newyear/greetings": "Happy New Year in Korean",
   ...Object.fromEntries(AGE_YEAR_PATHS.map((path) => [path, `${path.slice("/age/".length)}년생 나이와 띠`])),
 };
 
@@ -150,7 +152,7 @@ function rankOf(url: string): number {
   if (underPath(path, "/compare") && path !== "/compare") return 2;
   if (underPath(path, "/type") && path !== "/type") return 3;
   if (underPath(path, "/newyear/ddi") && path !== "/newyear/ddi") return 4;
-  if (path === "/bell" || path === "/newyear" || path === "/newyear/ddi" || path === "/newyear/card" || path === "/newyear/tojeong" || path === "/newyear/family") return 4;
+  if (path === "/bell" || path === "/newyear" || path === "/newyear/ddi" || path === "/newyear/card" || path === "/newyear/greetings" || path === "/newyear/tojeong" || path === "/newyear/family") return 4;
   if (path === "/guides") return 5;
   if (underPath(path, "/guides")) return 6;
   return 9;

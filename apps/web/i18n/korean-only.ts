@@ -13,6 +13,7 @@ import { isMethodLocale } from "./method-locales";
 import { isLunarLocale } from "./lunar-locales";
 import { isNameMatchLocale, NAME_MATCH_LOCALES } from "./name-match-locales";
 import { isNewyearCardLocale } from "./newyear-card-locales";
+import { isNewyearGreetingsLocale, NEWYEAR_GREETINGS_LOCALES } from "./newyear-greetings-locales";
 import { isNewyearLocale } from "./newyear-locales";
 import { isSantongLocale } from "./santong-locales";
 import { isSinsalLocale } from "./sinsal-locales";
@@ -32,6 +33,7 @@ export function koreanOnlyPage(pathname: string, locale = "en"): boolean {
   if (segments[0] === "sinsal") return !isSinsalLocale(locale);
   // 영어판이 있으면 글이 없는 언어의 방문자에게 영어 화면을 보인다.
   if (segments[0] === "zodiac-match") return !ZODIAC_MATCH_LOCALES.some((has: string) => has === locale || has === "en");
+  if (segments[0] === "newyear" && segments[1] === "greetings") return !NEWYEAR_GREETINGS_LOCALES.some((has: string) => has === locale || has === "en");
   // `/match` 한 마디만 두 생일 궁합이다. 아이디가 붙은 저장된 궁합은 여섯 언어에 다 있어 여기서 가르지 않는다.
   if (segments.length === 1 && segments[0] === "match") return !MATCH_PAGE_LOCALES.some((has: string) => has === locale || has === "en");
   if (segments[0] === "name-match") return !NAME_MATCH_LOCALES.some((has: string) => has === locale || has === "en");
@@ -45,7 +47,7 @@ const KOREAN_ENGLISH_SECTIONS: ReadonlySet<string> = new Set(["legal"]);
 
 /**
  * 언어 접두어를 뗀 경로와 방문자가 고른 언어를 받는다. 참이면 그 언어 화면이 없어 영어 화면을 보인다.
- * 해설 글(`GUIDE_LANGS`), 신년 운세(`NEWYEAR_LOCALES`), 새해 연하장(`NEWYEAR_CARD_LOCALES`), 토정비결 조견표(`TOJEONG_LOCALES`), 산통 뽑기(`SANTONG_LOCALES`), 제야의 종(`BELL_LOCALES`), 한국 이름(`KOREAN_NAME_LOCALES`), 사주 계산 방법(`METHOD_LOCALES`), 음력 변환(`LUNAR_LOCALES`), 띠 순서(`ZODIAC_LOCALES`), 유형 목록(`TYPE_PAGE_LOCALES`)은
+ * 해설 글(`GUIDE_LANGS`), 신년 운세(`NEWYEAR_LOCALES`), 새해 연하장(`NEWYEAR_CARD_LOCALES`), 연말·새해 인사말(`NEWYEAR_GREETINGS_LOCALES`), 토정비결 조견표(`TOJEONG_LOCALES`), 산통 뽑기(`SANTONG_LOCALES`), 제야의 종(`BELL_LOCALES`), 한국 이름(`KOREAN_NAME_LOCALES`), 사주 계산 방법(`METHOD_LOCALES`), 음력 변환(`LUNAR_LOCALES`), 띠 순서(`ZODIAC_LOCALES`), 유형 목록(`TYPE_PAGE_LOCALES`)은
  * 번역을 마친 언어마다 자기 화면이 있다. 유형 소개(`/type/<이름>`)는 모든 언어에 있다.
  */
 export function koreanEnglishPage(pathname: string, locale: string): boolean {
@@ -53,6 +55,7 @@ export function koreanEnglishPage(pathname: string, locale: string): boolean {
   if (segments[0] === "guides") return !isGuideLang(locale);
   if (segments[0] === "newyear" && segments[1] === "card") return !isNewyearCardLocale(locale);
   if (segments[0] === "newyear" && segments[1] === "tojeong") return !isTojeongLocale(locale);
+  if (segments[0] === "newyear" && segments[1] === "greetings") return !koreanOnlyPage(pathname, locale) && !isNewyearGreetingsLocale(locale);
   if (segments[0] === "newyear") return !isNewyearLocale(locale);
   if (segments.length === 1 && segments[0] === "type") return !isTypePageLocale(locale);
   if (segments[0] === "santong") return !isSantongLocale(locale);

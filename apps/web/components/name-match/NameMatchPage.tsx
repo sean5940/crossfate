@@ -13,6 +13,7 @@ import { NAME_MATCH_PATH } from "@/lib/name-match/paths";
 import { birthMatchHref } from "@/lib/pair-match/href";
 import { absoluteUrl } from "@/server/seo/site-origin";
 
+import { krKanaHangul } from "./fonts";
 import { nameKey } from "./keys";
 import { NameMatchDesk } from "./NameMatchDesk";
 import { NameMatchGuide } from "./NameMatchGuide";
@@ -46,11 +47,11 @@ export function NameMatchPage({ locale }: { locale: NameMatchLocale }): JSX.Elem
           <li aria-current="page">{title}</li>
         </ol>
       </nav>
-      <div data-cf-body="">
+      <div data-cf-body="" className={locale === "ja" ? `${krKanaHangul.variable} name-match-hangul` : undefined}>
         {/* 스크립트가 이 요소에 표시를 달아 서버가 그린 모습과 달라진다. */}
         <div suppressHydrationWarning>
           <script dangerouslySetInnerHTML={{ __html: SENT_SCRIPT }} />
-          <NameMatchDesk copy={{ title, desk, board, result, strokes, ways, picture }} pageUrl={absoluteUrl(path)} path={path} birthHref={birthMatchHref(locale)} example={EXAMPLE} />
+          <NameMatchDesk locale={locale} copy={{ title, desk, board, result, strokes, ways, picture }} pageUrl={absoluteUrl(path)} path={path} birthHref={birthMatchHref(locale)} example={EXAMPLE} />
         </div>
         <NameMatchGuide locale={locale} copy={guide} />
       </div>

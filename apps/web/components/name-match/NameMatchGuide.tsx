@@ -67,7 +67,7 @@ export function NameMatchGuide({ locale, copy }: { locale: NameMatchLocale; copy
 
 /** 「이·성·몽·춘·룡·향」 처럼 가운뎃점으로 이은 묶음은 줄 끝에서 갈리지 않게 한 덩어리로 둔다. */
 const unbroken = (text: string): JSX.Element[] =>
-  text.split(/(\S*·\S*·\S*)/).map((part, at) => (
+  text.split(/((?:[가-힣]|\d)(?:·(?:[가-힣]+|\d+)){2,}[.,]?)/).map((part, at) => (
     <span key={at} className={at % 2 === 1 ? "whitespace-nowrap" : undefined}>
       {part}
     </span>

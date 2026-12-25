@@ -69,6 +69,9 @@ async function matchRoute(rest: string): Promise<{ page: PageModule; params: Rou
   if (first === "tojeong" && segments.length === 1) {
     return { page: (await import("@/app/[locale]/newyear/tojeong/page")) as unknown as PageModule, params: {}, newyear: true, ogImage: false };
   }
+  if (first === "greetings" && segments.length === 1) {
+    return { page: (await import("@/app/[locale]/newyear/greetings/page")) as unknown as PageModule, params: {}, newyear: true, ogImage: false };
+  }
   if (first === "card" && segments.length === 1) {
     return { page: (await import("@/app/[locale]/newyear/card/page")) as unknown as PageModule, params: {}, newyear: true, ogImage: false };
   }

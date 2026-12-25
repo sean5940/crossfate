@@ -2,6 +2,7 @@
 import { alternate, jamoOf, jamoStrokes, nameStrokes, type Side } from "@crossfate/engines/name-match";
 
 import type { BoardCell } from "./board";
+import { withEul, withGwa } from "./josa";
 
 /** 한쪽 이름이다. 보내는 쪽의 이름을 모르면 `hangul` 이 null 이다. */
 export interface Person {
@@ -32,3 +33,13 @@ export const bandOf = (percent: number): number => Math.floor(percent / 10);
 /** `{name}` 자리를 채운다. 공용 `fmt` 는 풀이 꾸러미를 거쳐 와서 이 화면의 브라우저 코드에는 쓰지 않는다. */
 export const fill = (template: string, values: Readonly<Record<string, string | number>>): string =>
   template.replace(/\{(\w+)\}/g, (whole, key: string) => String(values[key] ?? whole));
+
+/** 제목 줄에 적는 이름이다. 다른 글자로 쳤으면 한글을 함께 쓴다(「Emma 엠마」). */
+export const nameTag = ({ shown, hangul }: Person): string => (hangul === null || hangul === shown ? shown : `${shown} ${hangul}`);
+
+/** 첫 두 칸을 더하는 법이다. 조사가 붙는 자리는 한국어 글만 쓴다. */
+export function sumLine(copy: { carry: string; plain: string }, first: Person, second: Person): string {
+  const [a, b] = [first.strokes[0]!, second.strokes[0]!];
+  const [sum, digit] = [a + b, (a + b) % 10];
+  return fill(sum < 10 ? copy.plain : copy.carry, { a, b, sum, digit, aGwa: withGwa(a), bEul: withEul(b), digitEul: withEul(digit) });
+}
