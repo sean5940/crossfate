@@ -10,11 +10,8 @@ import { isSantongLocale } from "./santong-locales";
 /** 아래 주소까지 모두 한국어에만 있는 첫 마디다. `omikuji` 는 `/santong` 으로 넘어가는 옛 한국어 주소라 다른 언어 주소가 없다. */
 const KOREAN_ONLY_SECTIONS: ReadonlySet<string> = new Set(["group", "omikuji"]);
 
-/** `locale` 은 방문자를 보내려는 언어다. 유형 목록은 언어마다 있고 없음이 갈린다. */
-export function koreanOnlyPage(pathname: string, locale = "en"): boolean {
+export function koreanOnlyPage(pathname: string): boolean {
   const segments = pathname.split("/").filter(Boolean);
-  // 유형 소개(`/type/<이름>`)는 모든 언어에 있고 목록은 문구가 있는 언어에만 있다.
-  if (segments.length === 1 && segments[0] === "type") return !isTypePageLocale(locale);
   return KOREAN_ONLY_SECTIONS.has(segments[0] ?? "");
 }
 
@@ -23,12 +20,14 @@ const KOREAN_ENGLISH_SECTIONS: ReadonlySet<string> = new Set(["legal"]);
 
 /**
  * 언어 접두어를 뗀 경로와 방문자가 고른 언어를 받는다. 참이면 그 언어 화면이 없어 영어 화면을 보인다.
- * 해설 글(`GUIDE_LANGS`), 신년 운세(`NEWYEAR_LOCALES`), 산통 뽑기(`SANTONG_LOCALES`)는 번역을 마친 언어마다 자기 화면이 있다.
+ * 해설 글(`GUIDE_LANGS`), 신년 운세(`NEWYEAR_LOCALES`), 산통 뽑기(`SANTONG_LOCALES`), 유형 목록(`TYPE_PAGE_LOCALES`)은
+ * 번역을 마친 언어마다 자기 화면이 있다. 유형 소개(`/type/<이름>`)는 모든 언어에 있다.
  */
 export function koreanEnglishPage(pathname: string, locale: string): boolean {
   const segments = pathname.split("/").filter(Boolean);
   if (segments[0] === "guides") return !isGuideLang(locale);
   if (segments[0] === "newyear") return !isNewyearLocale(locale);
+  if (segments.length === 1 && segments[0] === "type") return !isTypePageLocale(locale);
   if (segments[0] === "santong") return !isSantongLocale(locale);
   return KOREAN_ENGLISH_SECTIONS.has(segments[0] ?? "") || segments.at(-1) === "checkout";
 }

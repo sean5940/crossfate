@@ -51,7 +51,7 @@ describe("등록표 구성", () => {
     );
     expect(counts).toEqual({ home: 1, system: 4, compare: 6, type_index: 1, type: 32, omikuji: 1, newyear_ddi: 12, legal: 3, newyear: 1, newyear_family: 1, date_tool: 3, sonnal: 14 });
     expect(pages).toHaveLength(79);
-    expect(pathTotal).toBe(157);
+    expect(pathTotal).toBe(158);
   });
 
   it("만세력, 오늘의 일진, 택일은 가족 띠·삼재 화면 바로 뒤에 켜진 언어마다 주소 하나씩 둔다", () => {
@@ -123,10 +123,10 @@ describe("등록표 구성", () => {
     expect([...(findPublicPage("omikuji", { ENABLED_LOCALES: "ko" })?.paths ?? [])]).toEqual([["ko", "/santong"]]);
   });
 
-  it("영어가 켜져 있어도 유형 목록은 한국어 경로 /type 하나만 둔다", () => {
+  it("영어가 켜져 있으면 유형 목록은 한국어와 영어 경로를 둔다", () => {
     const hub = findPublicPage("type_index", KO_EN);
     expect(hub?.slug).toBeNull();
-    expect([...(hub?.paths ?? [])]).toEqual([["ko", "/type"]]);
+    expect([...(hub?.paths ?? [])]).toEqual([["ko", "/type"], ["en", "/en/type"]]);
   });
 
   it("한국어만 켜도 유형 목록은 한국어 경로 /type 으로 남는다", () => {
@@ -170,9 +170,9 @@ describe("등록표 구성", () => {
 
 describe("공개 페이지 수", () => {
   it("그 언어 경로가 있는 항목만 세고 영어를 끄면 영어는 0이다", () => {
-    // 위 등록표 구성 시험의 경로 합 157 = 한국어 79 + 영어 78 (약관 3개도 공통 영어 판이 있고 유형 목록은 한국어만 있다)
+    // 위 등록표 구성 시험의 경로 합 158 = 한국어 79 + 영어 79 (약관 3개도 공통 영어 판이 있다)
     expect(countPublicPages("ko", KO_EN)).toBe(79);
-    expect(countPublicPages("en", KO_EN)).toBe(78);
+    expect(countPublicPages("en", KO_EN)).toBe(79);
     expect(countPublicPages("en", { ENABLED_LOCALES: "ko" })).toBe(0);
   });
 });

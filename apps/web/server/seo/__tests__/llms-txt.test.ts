@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GET } from "../../../app/llms.txt/route";
-import { buildLlmsTxt, LLMS_TXT_CONTENT_TYPE } from "../llms-txt";
+import { buildLlmsTxt, LLMS_TXT_CONTENT_TYPE, LLMS_TXT_SECTIONS } from "../llms-txt";
 import { homeDescription } from "../page-seo";
 
 const ORIGIN = "https://crossfate.app";
@@ -66,6 +66,18 @@ describe("llms.txt 본문", () => {
       expect(lines.ko.filter((l) => l === `- [${ko}](${ORIGIN}/${tool})`), tool).toHaveLength(1);
       expect(lines.en.filter((l) => l === `- [${english}](${ORIGIN}/en/${tool})`), tool).toHaveLength(1);
     }
+  });
+
+  it("열린 언어마다 그 언어 이름의 절이 하나씩 있고 절의 링크는 그 언어 주소뿐이다", () => {
+    vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,zh-hant,th,vi");
+    const sections = buildLlmsTxt().split("\n## ").slice(1);
+    expect(sections.map((s) => s.split("\n")[0])).toEqual(LLMS_TXT_SECTIONS.map(({ heading }) => heading.slice(3)));
+    expect(new Set(sections.map((s) => s.split("\n")[0])).size).toBe(6);
+    LLMS_TXT_SECTIONS.slice(1).forEach(({ lang }, i) => {
+      const links = (sections[i + 1] ?? "").split("\n").filter((l) => l.startsWith("- ["));
+      expect(links.length, lang).toBeGreaterThan(32);
+      expect(links.filter((l) => !l.includes(`](${ORIGIN}/${lang}`)), lang).toEqual([]);
+    });
   });
 
   it("영어가 꺼진 설정이면 영어 절이 없다", () => {

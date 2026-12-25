@@ -14,7 +14,7 @@ import { COMPARE_PATHS, COMPARE_SLUGS, LEGAL_PATHS, N_CMP, N_SYS, OFF_LOCALES, O
 import { collectJsonLd } from "./support/json-ld";
 import { HOME_MODULE, REST_MODULE, TYPE_HUB_MODULE, TYPE_MODULE, htmlLangOf, pageCall, renderLocaleLayout, renderUrl } from "./support/page-call";
 import { pathOf, privateLike, restOf, underPath } from "./support/paths";
-import { DATE_TOOL_PATHS, OMIKUJI_URL_EN, OMIKUJI_URL_KO, SONNAL_PATHS, TYPE_HUB_URL_KO, expectedCount, expectedPublicUrls, hubCount, newyearEntryCount, newyearFamilyCount, omikujiCount, pp } from "./support/public-urls";
+import { DATE_TOOL_PATHS, OMIKUJI_URL_EN, OMIKUJI_URL_KO, SONNAL_PATHS, TYPE_HUB_URL_EN, TYPE_HUB_URL_KO, expectedCount, expectedPublicUrls, hubCount, newyearEntryCount, newyearFamilyCount, omikujiCount, pp } from "./support/public-urls";
 import { attempt } from "./support/tc-helpers";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
 import { robotsAllows, robotsSitemaps } from "./support/robots";
@@ -78,15 +78,16 @@ describe("env: 공개 경로 도우미", () => {
     expect(new Set(urls).size).toBe(urls.length);
   });
 
-  it("env: 해설 글을 뺀 기대 주소는 띠별 신년 쪽 12개를 담아 한국어가 허브와 뽑기 화면과 날짜 화면 셋, 손 없는 날 쪽 열넷, 신년 입구와 가족 띠 화면을 더해 79개이고 영어는 허브만 빠져 78개다", () => {
+  it("env: 해설 글을 뺀 기대 주소는 띠별 신년 쪽 12개를 담아 한국어와 영어 모두 허브와 뽑기 화면과 날짜 화면 셋, 손 없는 날 쪽 열넷, 신년 입구와 가족 띠 화면을 더해 79개다", () => {
     const withoutGuides = (urls: string[]) => urls.filter((u) => !u.includes("/guides"));
     expect(withoutGuides(expectedPublicUrls(["ko"], []))).toHaveLength(79);
-    expect(withoutGuides(expectedPublicUrls(["en"], []))).toHaveLength(78);
+    expect(withoutGuides(expectedPublicUrls(["en"], []))).toHaveLength(79);
   });
 
-  it("env: 유형 허브 주소는 한국어 기대 주소에 한 건이고 영어 기대 주소에는 없다", () => {
+  it("env: 유형 허브 주소는 한국어와 영어 기대 주소에 한 건씩이고 화면이 없는 언어에는 없다", () => {
     expect(expectedPublicUrls(["ko"], []).filter((u) => u === TYPE_HUB_URL_KO)).toHaveLength(1);
-    expect(expectedPublicUrls(["en"], []).filter((u) => u.endsWith("/type"))).toEqual([]);
+    expect(expectedPublicUrls(["en"], []).filter((u) => u.endsWith("/type"))).toEqual([TYPE_HUB_URL_EN]);
+    expect(hubCount("ja")).toBe(0);
     expect(TYPE_HUB_URL_KO).toBe(`${PROD_ORIGIN}/type`);
   });
 
@@ -125,7 +126,7 @@ describe("env: 공개 경로 도우미", () => {
       expect(expectedPublicUrls([l]), l).toHaveLength(expectedCount(l));
     }
     expect(expectedCount("ko")).toBe(1 + N_SYS + N_CMP + 32 + 12 + LEGAL_PATHS.ko!.length + 1 + 2 + hubCount("ko") + omikujiCount("ko") + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + newyearEntryCount("ko") + newyearFamilyCount("ko"));
-    expect(expectedCount("en")).toBe(1 + N_SYS + N_CMP + 32 + 12 + 3 + 1 + 2 + omikujiCount("en") + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + newyearEntryCount("en") + newyearFamilyCount("en"));
+    expect(expectedCount("en")).toBe(1 + N_SYS + N_CMP + 32 + 12 + 3 + 1 + 2 + hubCount("en") + omikujiCount("en") + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + newyearEntryCount("en") + newyearFamilyCount("en"));
     expect(expectedCount("ja")).toBe(1 + N_SYS + N_CMP + 32 + DATE_TOOL_PATHS.length + SONNAL_PATHS.length);
   });
 

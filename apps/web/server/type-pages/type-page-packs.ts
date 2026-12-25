@@ -2,6 +2,7 @@
 import type { TypeKey } from "@crossfate/axes";
 
 import type { TypePageLocale } from "@/content/type-pages/locales";
+import enCopy from "@/content/type-pages/type-pages.en.json";
 import jaCopy from "@/content/type-pages/type-pages.ja.json";
 import { TYPE_PAGE_COPY_KO, TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
 import type { TypePageCopy, TypePageUiCopy } from "@/content/type-pages/type-pages.ko";
@@ -60,5 +61,6 @@ const KO_PACK: TypePagePack = {
 // JSON 은 문답 둘을 길이를 모르는 배열로 읽어 단언한다. 개수와 빈 글은 시험이 지킨다.
 export const TYPE_PAGE_PACKS: Readonly<Record<TypePageLocale, TypePagePack>> = {
   ko: KO_PACK,
+  en: enCopy as unknown as TypePagePack,
   ja: jaCopy as unknown as TypePagePack,
 };

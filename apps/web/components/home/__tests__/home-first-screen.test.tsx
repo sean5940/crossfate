@@ -87,10 +87,10 @@ afterEach(() => {
 describe("첫 화면", () => {
   it.each(["ko", "en"] as const)("%s 화면 명세의 Key 가 하나씩 있다", async (locale) => {
     const page = await firstScreen(locale);
-    const expected = locale === "ko" ? [...COMMON_KEYS, ...KO_KEYS] : COMMON_KEYS;
+    const expected = locale === "ko" ? [...COMMON_KEYS, ...KO_KEYS] : [...COMMON_KEYS, `${S3}.types_link`];
     expect(expected.filter((key) => byKey(page, key).length !== 1)).toEqual([]);
     if (locale === "en") {
-      for (const key of [`${S3}.types_link`, ...GROUP_CARD_KEYS]) expect(byKey(page, key), key).toEqual([]);
+      for (const key of GROUP_CARD_KEYS) expect(byKey(page, key), key).toEqual([]);
     }
   });
 
