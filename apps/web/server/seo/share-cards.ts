@@ -35,10 +35,9 @@ import { SEOLLAL_COPY } from "@/content/seollal";
 import { SEOLLAL_YEAR } from "@/content/seollal/year-2027";
 import { nameMatchCopy } from "@/content/name-match";
 import type { TypePageLocale } from "@/content/type-pages/locales";
-import { abroadYearCopy } from "@/content/year-abroad";
 import { zodiacMatchUi } from "@/content/zodiac-match";
 import { zodiacCopy } from "@/content/zodiac";
-import { isAbroadYearLocale, isBirthYearLocale, type BirthYearLocale } from "@/i18n/birth-year-locales";
+import { isAbroadYear, isAbroadYearLocale, isBirthYearLocale, type BirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { isKoreanNameIndexedLocale, type KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
@@ -64,6 +63,7 @@ import { findGuide as findSystem } from "@/lib/systemGuide";
 import { ganjiIndex, ganjiName, SIXTY } from "@/lib/ganji/year";
 import { FIRST_PAIR, type ZodiacPair } from "@/lib/zodiac-match/address";
 import { pairVars } from "@/lib/zodiac-match/words";
+import { abroadYearCard } from "@/server/birth-year/abroad-view";
 import { birthYearPack } from "@/server/birth-year/packs";
 import { yearNames } from "@/server/birth-year/view";
 import { CALENDAR_MONTHS, isRestDay } from "@/server/calendar/year-calendar";
@@ -208,8 +208,9 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
     art: { kind: "ddi", slugs: ["tiger", "rooster", "rabbit"] },
   }),
   year_info: (page, locale) => {
-    const base = { file: fileOf(page), art: { kind: "ddi", slugs: [ddiOfYear(Number(page.slug))] } } as const;
-    if (isAbroadYearLocale(locale)) return { ...base, ...abroadYearCopy(locale).card };
+    const year = Number(page.slug);
+    if (isAbroadYearLocale(locale) && isAbroadYear(year)) return { file: fileOf(page), ...abroadYearCard(locale, year) };
+    const base = { file: fileOf(page), art: { kind: "ddi", slugs: [ddiOfYear(year)] } } as const;
     const heading = publicPageHeading(page, locale);
     if (!isBirthYearLocale(locale)) return { ...base, title: heading };
     const { yearName, yearLine } = BIRTH_YEAR_CARDS[locale];

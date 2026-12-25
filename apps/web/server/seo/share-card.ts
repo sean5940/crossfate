@@ -17,6 +17,13 @@ import type { DdiSlug } from "@/server/newyear/constants";
 
 export const SHARE_PREVIEW_SIZE = { width: 1200, height: 630 } as const;
 
+export interface CityClock {
+  city: string;
+  date: string;
+  hour: number;
+  minute: number;
+}
+
 /** 왼쪽 칸에 놓는 물건이다. 그리는 일은 `scripts/share-preview/art.mts` 가 맡는다. */
 export type ShareArt =
   /** 이름 카드 한 장이다. `words` 는 카드에 적히는 글이고 그림 지문과 글꼴 부분집합이 이 글을 본다. */
@@ -46,6 +53,8 @@ export type ShareArt =
   /** `marked` 는 홍화 조각으로 칠할 날이다. */
   | { kind: "month"; label: string; firstWeekday: number; length: number; marked: readonly number[] }
   | { kind: "day" }
+  /** 같은 순간을 가리키는 두 도시의 시계와 그 사이의 빈 달이다. 왼쪽 칸이 아니라 그림 전체를 쓴다. */
+  | { kind: "clocks"; clocks: readonly [CityClock, CityClock] }
   /** 신살 자개 패다. 하나면 크게, 셋이면 부채로 펼친다. */
   | { kind: "sinsal"; slugs: readonly CardSlug[] }
   /** 해 이름 예순 개를 열씩 여섯 장에 적은 표다. `marked` 번째 칸만 뒤집는다. */

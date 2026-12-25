@@ -9,8 +9,8 @@ import type { AbroadYearView } from "@/server/birth-year/abroad-view";
 
 import { AFTER, anchored, BEFORE } from "./SignRibbon";
 
-/** 글을 칸 왼쪽에 붙인다. 가운데 두면 세로줄이 글자를 지난다. */
-const CELL = `${KR_BODY} flex min-w-0 items-center px-3 font-bold whitespace-nowrap`;
+/** 글을 칸 왼쪽에 붙인다. 가운데 두면 세로줄이 글자를 지난다. 360px 보다 좁으면 영어 날짜가 줄에 닿아 더 붙인다. */
+const CELL = `${KR_BODY} flex min-w-0 items-center px-3 font-bold whitespace-nowrap max-[359px]:px-1 max-[359px]:text-[15px]!`;
 
 export function MoonFigure({
   figure,
@@ -42,9 +42,12 @@ export function MoonFigure({
         <div className="grid gap-4 pt-9">
           {figure.cities.map(({ name, midnightAt, before, after, clock }) => (
             <div key={name}>
-              <p className={`${KR_LABEL} mb-1.5 flex justify-between gap-4`}>
+              {/* 시각은 세로줄에 붙인다. 띠의 끝에 두면 다음 날의 시각으로 읽힌다. */}
+              <p className={`${KR_LABEL} relative mb-1.5`}>
                 <span>{name}</span>
-                <span className="font-bold tabular-nums">{clock}</span>
+                <span className="absolute top-0 pr-2.5 font-bold whitespace-nowrap tabular-nums" style={anchored(figure.moonAt)}>
+                  {clock}
+                </span>
               </p>
               <div className="flex h-14 border-2 border-(--kr-text)">
                 <span className={`${CELL} ${BEFORE} shrink-0 border-r-2 border-(--kr-text)`} style={{ width: `${midnightAt}%` }}>
