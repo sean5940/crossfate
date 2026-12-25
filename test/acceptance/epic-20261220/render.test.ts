@@ -17,6 +17,8 @@ import {
   LOAD_TIMEOUT_MS,
   OPEN_AT_MS,
   RUNNING_WINDOW_MS,
+  SCENE_WAIT_MS,
+  SLOW_HOLD_MS,
   SYNC_TOLERANCE_MS,
   allGtagCalls,
   allMarks,
@@ -38,6 +40,7 @@ import {
   visit,
   type Tab,
 } from "./support/kit";
+import { pageMs } from "./support/slow-clock";
 import { startMeasuredWeb, type MeasuredWeb } from "./support/web";
 
 vi.setConfig({ testTimeout: 600_000, hookTimeout: 2_400_000 });
@@ -59,10 +62,10 @@ afterAll(async () => {
   await web?.stop();
 });
 
-/** 꾹 눌러 뽑고 결과 화면 막대 번호 줄에 닿았는지 본다. */
-async function drawToResult(tab: Tab): Promise<{ reached: boolean; drawPosts: number }> {
-  const held = await holdDraw(tab.page);
-  const reached = held && (await reachedResult(tab.page, 40_000)) && (await visible(tab.page.locator(sel(KEYS.stickLine)), 15_000));
+/** 꾹 눌러 뽑고 결과 화면 막대 번호 줄에 닿았는지 본다. 시계를 늦춘 탭이면 `holdMs` 에 `SLOW_HOLD_MS` 를 넘긴다. */
+async function drawToResult(tab: Tab, holdMs?: number): Promise<{ reached: boolean; drawPosts: number }> {
+  const held = await holdDraw(tab.page, holdMs);
+  const reached = held && (await reachedResult(tab.page, 60_000)) && (await visible(tab.page.locator(sel(KEYS.stickLine)), 15_000));
   const drawPosts = tab.requests.filter((request) => request.method === "POST" && request.url.includes("/api/omikuji/draws")).length;
   return { reached, drawPosts };
 }
@@ -132,12 +135,12 @@ describe("epic-20261220 상자 장면 렌더", () => {
   });
 
   it("TC-epic-20261220-004 모듈 불러오기 실패·시간 초과·문맥 잃음 세 경우 모두 SVG 판으로 물러서 결과에 닿는다 (③ 그린 뒤 문맥 잃음)", async () => {
-    const tab = await openTab(browser, web.baseUrl, { width: 1280 });
+    const tab = await openTab(browser, web.baseUrl, { width: 1280, slowClock: true });
     try {
       await visit(tab.page, `${web.baseUrl}/ko/santong`);
       await answerConsent(tab.page, "accept");
       const scene = tab.page.locator(sel(KEYS.boxScene));
-      const lost = (await visible(scene, 15_000))
+      const lost = (await visible(scene, SCENE_WAIT_MS))
         ? await scene
             .first()
             .evaluate((host) => {
@@ -151,7 +154,7 @@ describe("epic-20261220 상자 장면 렌더", () => {
         : false;
       expect(await visible(tab.page.locator(sel(KEYS.fallbackBox)), 10_000)).toBe(true);
       expect(lost).toBe(true);
-      const result = await drawToResult(tab);
+      const result = await drawToResult(tab, SLOW_HOLD_MS);
       expect(result).toEqual({ reached: true, drawPosts: 1 });
       await expectFallbackEvents(tab, ["webgl", "fallback"]);
     } finally {
@@ -161,17 +164,17 @@ describe("epic-20261220 상자 장면 렌더", () => {
 
   it("TC-epic-20261220-005 그려진 뒤 프레임이 하한 아래로 떨어지면 SVG 판으로 물러선다", async () => {
     // 운영 코드에 장면 모듈을 바꿔 끼울 길이 없어 `fakeBoxSceneModule` 대신 rAF 를 약 9fps 로 늦춘다(impl 문서 판정 요약).
-    const tab = await openTab(browser, web.baseUrl, { width: 1280, slowFrames: true });
+    const tab = await openTab(browser, web.baseUrl, { width: 1280, slowFrames: true, slowClock: true });
     try {
       await visit(tab.page, `${web.baseUrl}/ko/santong`);
       await answerConsent(tab.page, "accept");
-      const drawn = await visible(tab.page.locator(sel(KEYS.boxScene)), 15_000);
+      const drawn = await visible(tab.page.locator(sel(KEYS.boxScene)), SCENE_WAIT_MS);
       await tab.page.evaluate(() => ((window as unknown as { __slowFrames: boolean }).__slowFrames = true)).catch(() => undefined);
-      await sleep(RUNNING_WINDOW_MS * 2);
+      await sleep(pageMs(RUNNING_WINDOW_MS * 2));
       expect(await visible(tab.page.locator(sel(KEYS.fallbackBox)), 10_000)).toBe(true);
       expect(drawn).toBe(true);
       await tab.page.evaluate(() => ((window as unknown as { __slowFrames: boolean }).__slowFrames = false)).catch(() => undefined);
-      const result = await drawToResult(tab);
+      const result = await drawToResult(tab, SLOW_HOLD_MS);
       expect(result).toEqual({ reached: true, drawPosts: 1 });
       const calls = await allGtagCalls(tab.page);
       expect(eventsNamed(calls, "omikuji_render").filter((params) => params.render === "fallback")).toHaveLength(1);
@@ -247,20 +250,20 @@ describe("epic-20261220 상자 장면 렌더", () => {
 
   for (const latency of [0, 0.25]) {
     it(`TC-epic-20261220-008 출력 지연 0초와 0.25초 모두 딸깍·열림 소리가 막대 나옴·번호 표시와 45ms 안에 귀에 닿는다 (지연 ${latency}초)`, async () => {
-      const tab = await openTab(browser, web.baseUrl, { width: 1280, extraInit: [audioCover(latency)] });
+      const tab = await openTab(browser, web.baseUrl, { width: 1280, slowClock: true, extraInit: [audioCover(latency)] });
       try {
         await visit(tab.page, `${web.baseUrl}/ko/santong`);
         await answerConsent(tab.page, "accept");
-        expect(await visible(tab.page.locator(sel(KEYS.boxScene)), 15_000)).toBe(true);
+        expect(await visible(tab.page.locator(sel(KEYS.boxScene)), SCENE_WAIT_MS)).toBe(true);
 
         expect(await tap(tab.page.getByRole("button", { name: "소리·진동 켜기" }))).toBe(true);
         expect(await visible(tab.page.locator(sel(KEYS.feedbackNote)))).toBe(true);
         // SwiftShader 에서 소리 문맥이 멈춰 있으면 사용자 동작 뒤 resume() 을 부른다(TASK-0d 기본 갈래).
         await tab.page.evaluate(() => (window as unknown as { __audioResume?: () => void }).__audioResume?.()).catch(() => undefined);
 
-        expect(await holdDraw(tab.page)).toBe(true);
-        await reachedResult(tab.page, 40_000);
-        await sleep(OPEN_AT_MS + 1000);
+        expect(await holdDraw(tab.page, SLOW_HOLD_MS)).toBe(true);
+        await reachedResult(tab.page, 60_000);
+        await sleep(pageMs(OPEN_AT_MS + 1000));
 
         const marks = await allMarks(tab.page);
         const markAt = (name: string) => marks.filter((mark) => mark.name === name).map((mark) => mark.at);
