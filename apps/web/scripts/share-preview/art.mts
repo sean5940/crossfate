@@ -10,6 +10,7 @@ import sharp from "sharp";
 
 import { KR_TOKENS } from "../../lib/design/kr-tokens.ts";
 import type { KrColorToken } from "../../lib/design/kr-tokens.ts";
+import { cardArtPath, type CardSlug } from "../../lib/sinsal/cards.ts";
 import type { DdiSlug } from "../../server/newyear/constants.ts";
 import type { ShareArt } from "../../server/seo/share-card.ts";
 
@@ -189,6 +190,19 @@ function daySheet(): Box {
   ]);
 }
 
+/** 옻칠 상 위의 자개 패다. 여럿이면 가운데를 앞에 두고 양옆을 뒤로 기울인다. */
+async function sinsalCards(slugs: readonly CardSlug[]): Promise<Box> {
+  const card = (slug: CardSlug, height: number, style: Record<string, string | number> = {}) =>
+    image(`public${cardArtPath(slug, 480)}`, Math.round((height * 3) / 4), height, style);
+  const [front, ...others] = slugs;
+  if (front === undefined) throw new Error("신살 패가 비었다");
+  if (others.length === 0) return patch("kr-ottchil-raised", ART_WIDTH, ART_HEIGHT, await card(front, 430));
+  const sides = others.map((slug, i) =>
+    card(slug, 300, { position: "absolute", top: 92, [i === 0 ? "left" : "right"]: 26, transform: `rotate(${i === 0 ? -9 : 9}deg)` }),
+  );
+  return patch("kr-ottchil-raised", ART_WIDTH, ART_HEIGHT, [...(await Promise.all(sides)), await card(front, 370)]);
+}
+
 const hero = (children: Box): Box => patch("kr-chija", ART_WIDTH, ART_HEIGHT, children);
 
 /** 두 줄이나 세 칸처럼 여럿을 놓을 때는 칸마다 색이 다른 조각으로 나눈다. */
@@ -241,5 +255,7 @@ export async function drawArt(art: ShareArt): Promise<Box> {
       return hero(monthSheet(art));
     case "day":
       return hero(daySheet());
+    case "sinsal":
+      return sinsalCards(art.slugs);
   }
 }

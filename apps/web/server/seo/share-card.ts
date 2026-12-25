@@ -8,6 +8,7 @@ import type { Metadata } from "next";
 
 import type { SupportedLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
+import type { CardSlug } from "@/lib/sinsal/cards";
 import type { DdiSlug } from "@/server/newyear/constants";
 
 export const SHARE_PREVIEW_SIZE = { width: 1200, height: 630 } as const;
@@ -24,7 +25,9 @@ export type ShareArt =
   | { kind: "year"; year: number }
   /** `marked` 는 홍화 조각으로 칠할 날이다. */
   | { kind: "month"; label: string; firstWeekday: number; length: number; marked: readonly number[] }
-  | { kind: "day" };
+  | { kind: "day" }
+  /** 신살 자개 패다. 하나면 크게, 셋이면 부채로 펼친다. */
+  | { kind: "sinsal"; slugs: readonly CardSlug[] };
 
 export interface ShareCard {
   /** 언어 폴더 아래의 파일 이름이다. 여러 쪽이 같은 그림을 쓰면 같은 이름을 준다. */

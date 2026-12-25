@@ -22,6 +22,7 @@ import { getMessages } from "@/i18n/messages";
 import { compareNames, findCompare } from "@/lib/compareGuide";
 import { DATE_TOOL_ENTRIES, type DateTool } from "@/lib/date-tools/entries";
 import { sonnalMonthOf, type SonnalMonth } from "@/lib/date-tools/sonnal";
+import { CARD_SLUGS } from "@/lib/sinsal/cards";
 import { birthYearPack } from "@/server/birth-year/packs";
 import { yearNames } from "@/server/birth-year/view";
 import { sonnalCalendar, sonnalMonthName } from "@/server/date-tools/sonnal";
@@ -175,6 +176,13 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
       art: { kind: "ddi", slugs: [ddiOfYear(year)] },
     };
   },
+  sinsal_index: (page) => ({ file: fileOf(page), title: "내 사주에 든\n신살 찾기", line: "서른두 가지를 한 번에 봐요", art: { kind: "sinsal", slugs: ["dohwasal", "cheoneulgwiin", "yeokmasal"] } }),
+  sinsal: (page, locale) => ({
+    file: fileOf(page),
+    title: `${publicPageHeading(page, locale)},\n내 사주에 있을까`,
+    line: "생년월일만 넣으면 찾아 드려요",
+    art: { kind: "sinsal", slugs: CARD_SLUGS.filter((slug) => slug === page.slug) },
+  }),
   guide_index: (page, locale) => ({ file: fileOf(page), title: publicPageTitle(page, locale), art: { kind: "book" } }),
   guide: (page, locale) => ({ file: fileOf(page), title: guideCardTitle(publicPageTitle(page, locale), locale), art: { kind: "book" } }),
 };
