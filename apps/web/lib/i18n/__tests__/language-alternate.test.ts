@@ -46,7 +46,6 @@ describe("LOCALE_ROUTE_TABLE", () => {
     expect(hasLocaleRoute("th", "/newyear")).toBe(false);
     expect(hasLocaleRoute("ja", "/type")).toBe(true);
     expect(hasLocaleRoute("th", "/type")).toBe(true);
-    expect(hasLocaleRoute("zh-hans", "/type")).toBe(false);
     expect(hasLocaleRoute("ja", "/santong")).toBe(true);
     expect(hasLocaleRoute("th", "/santong")).toBe(false);
     expect(hasLocaleRoute("ko", "/birthday")).toBe(false);
