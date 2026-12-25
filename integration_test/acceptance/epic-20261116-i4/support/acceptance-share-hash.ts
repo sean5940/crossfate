@@ -30,33 +30,6 @@ function splitKey(key: string): { kind: string; id: string; locale: string } {
   return { kind, id: parts.join("."), locale };
 }
 
-/** `next/og` 가 글꼴을 받지 못했을 때 남기는 말의 첫머리다. 던지지 않고 그 글자를 뺀 그림을 낸다. */
-const FONT_MISS = "Failed to load dynamic font";
-const FONT_RETRIES = 2;
-const FONT_RETRY_WAIT_MS = 2_000;
-
-/**
- * 별명은 그릴 때마다 구글 글꼴에서 받은 글자로 그린다. 그 요청이 끊기면 글자가 빠진 그림이 나와 해시가 갈린다.
- * 그 말이 남은 그림만 다시 그린다. 그림이 정말로 바뀐 칸은 다시 그려도 같은 해시라 여전히 드러난다.
- */
-async function drawWithFonts<T>(draw: () => Promise<T>): Promise<T> {
-  for (let left = FONT_RETRIES; ; left -= 1) {
-    const print = console.error;
-    let missed = false;
-    console.error = (...args: unknown[]) => {
-      if (String(args[0]).startsWith(FONT_MISS)) missed = true;
-      print(...args);
-    };
-    try {
-      const drawn = await draw();
-      if (!missed || left === 0) return drawn;
-    } finally {
-      console.error = print;
-    }
-    await new Promise((resolve) => setTimeout(resolve, FONT_RETRY_WAIT_MS));
-  }
-}
-
 export async function currentShareHashesFor(keys: readonly string[], renderer: RegressionRenderer): Promise<Record<string, string>> {
   const { SUBTYPE_REGRESSION_PAIRS } = await import("@/test-support/subtype-sample");
   const { setFixtureCookieHeader } = await import("@/test-support/epic-20261104/fixtures");
@@ -71,10 +44,10 @@ export async function currentShareHashesFor(keys: readonly string[], renderer: R
     for (const key of keys) {
       const { kind, id, locale } = splitKey(key);
       if (kind === "personal") {
-        hashes[key] = await drawWithFonts(() => renderer.personalShareImageSha256(id, locale as RenderLocale));
+        hashes[key] = await renderer.personalShareImageSha256(id, locale as RenderLocale);
       } else {
         const pair = pairs.get(id);
-        hashes[key] = pair === undefined ? "(궁합 짝 없음)" : ((await drawWithFonts(() => renderer.compat(pair, locale as RenderLocale))).shareImageSha256 ?? "(렌더러가 해시를 내지 않음)");
+        hashes[key] = pair === undefined ? "(궁합 짝 없음)" : ((await renderer.compat(pair, locale as RenderLocale)).shareImageSha256 ?? "(렌더러가 해시를 내지 않음)");
       }
     }
     return hashes;
