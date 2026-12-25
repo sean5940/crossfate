@@ -487,6 +487,10 @@ html:lang(ja) {
   --kr-font-serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
   --kr-font-sans: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
 }
+/* 일본어 이름 궁합은 한글이 주인공이다. 한글만 한국 판의 글꼴로 그리고 나머지는 기기 글꼴로 둔다. */
+html:lang(ja) .name-match-hangul {
+  --kr-font-serif: var(--kr-font-kana-hangul), "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+}
 html:lang(zh-Hant) {
   --kr-font-serif: "Songti TC", "Noto Serif TC", "PMingLiU", serif;
   --kr-font-sans: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;

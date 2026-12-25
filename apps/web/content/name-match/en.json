@@ -1,0 +1,155 @@
+{
+  "seo": {
+    "title": "Korean Name Compatibility Test: Your Names in Hangul",
+    "description": "Turn two names into Hangul, count the strokes, and add your way down to a percentage. See each step, the stroke chart, and why results differ.",
+    "shareTitle": "Korean Name Match: add your name",
+    "shareLine": "Add your name to the blanks"
+  },
+  "home": "Home",
+  "here": "You are here",
+  "title": "Korean Name Match",
+  "desk": {
+    "lead": "Write two names in Hangul, count the strokes, and add your way down.",
+    "sentTitle": "A friend left you blanks",
+    "sentLead": "The strokes in your friend’s name are already in place. Add yours.",
+    "mine": "Your name",
+    "yours": "Their name",
+    "hint": "Type it in English or Hangul. First names work well.",
+    "go": "See our number",
+    "blank": "Leave their side blank and send it",
+    "example": "Mongryong and Chunhyang, the couple from an old Korean love story, get 54%. He gets 92% with his servant, Bangja.",
+    "exampleNames": ["Mongryong", "Chunhyang"],
+    "privacy": "The names stay on this screen. We don’t save them or send them to our server.",
+    "restart": "Start over with two names",
+    "faults": {
+      "empty": "Add a name first.",
+      "letters": "Use only English letters or only Hangul, with no numbers.",
+      "long": "That comes to more than six Hangul letters. Try just the first name.",
+      "short": "The two names need at least three Hangul letters between them."
+    },
+    "abroad": {
+      "pick": "Hangul spelling",
+      "sounded": "Spelled the way it sounds",
+      "load": "That didn’t load. Try again.",
+      "sumBelow": true
+    }
+  },
+  "board": {
+    "first": "{name} first",
+    "swap": "{name} first {percent}%",
+    "swapLabel": "{name} first, {percent}%. Swap the order",
+    "sender": "Your friend",
+    "label": "{first} first, {percent} percent. {second} first, {back} percent",
+    "blankLabel": "A board with only your friend’s stroke counts, {strokes}. The spaces for your name are empty.",
+    "table": "The numbers in each row",
+    "row": "Row {number}"
+  },
+  "result": {
+    "edit": "Edit names",
+    "group": "Korean name match result",
+    "play": "It’s a game. The number can’t tell you how two people get along.",
+    "send": "Send a friend the blanks",
+    "sendBack": "Send my own blanks",
+    "sendNote": "The link carries only the stroke counts of your name. Someone who knows you might guess it.",
+    "reply": "Copy a reply",
+    "replyText": "Our Korean name match came out at {percent}%. Swap the order and it’s {back}%.",
+    "replyCopied": "Reply copied",
+    "replyFailed": "Couldn’t copy it. Press and hold the text below to copy.",
+    "shareText": "Want to try a Korean name match with me? Add your name and you’ll see our number.",
+    "copied": "Link copied",
+    "copyFailed": "Couldn’t copy it. Press and hold the link below to copy.",
+    "save": "Save as a picture",
+    "saving": "Drawing the picture",
+    "saveFailed": "Couldn’t draw the picture. Try again.",
+    "saved": "If it didn’t save, press and hold the picture.",
+    "hide": "Hide the names",
+    "previewAlt": "Preview of the picture",
+    "lines": [
+      "You put the pencil down and stare at the number for a while.",
+      "You start looking for an eraser.",
+      "You try it again with nicknames.",
+      "You draw a small question mark next to the names.",
+      "You turn the notebook upside down and read it that way too.",
+      "You get a ruler and underline the number.",
+      "You take out the colored pencils and fill the number in.",
+      "You fold down the corner of the page.",
+      "You circle the number twice.",
+      "You want to copy it onto the first page of the notebook.",
+      "1, 0, 0 came up in a row. Stop there and read it as 100."
+    ],
+    "birthNote": "This only counts strokes. There’s a separate match that uses your birth dates.",
+    "birth": "Match by birth date"
+  },
+  "strokes": {
+    "title": "How each letter was counted"
+  },
+  "ways": {
+    "title": "Count another way",
+    "way": "Counted by",
+    "line": "Line",
+    "brush": "Brush",
+    "now": "Your score",
+    "note": "Add or drop a last name and it changes again."
+  },
+  "picture": {
+    "firstHidden": "First name down",
+    "secondHidden": "Second name down",
+    "carry": "{a} + {b} = {sum}, keep the {digit}",
+    "plain": "{a} + {b} = {sum}",
+    "play": "Just for fun"
+  },
+  "guide": {
+    "how": {
+      "title": "How to do it on paper",
+      "steps": [
+        "Write both names in Hangul, one letter from each in turn. Mongryong (이몽룡) and Chunhyang (성춘향) make 이·성·몽·춘·룡·향.",
+        "Write the number of strokes under each letter: 2·5·7·8·9·7.",
+        "Add each pair of neighbors and write the answer in the row below. If it’s 10 or more, keep only the last digit. 5 and 7 make 12, so write 2.",
+        "If one name is longer, put its leftover letters at the end.",
+        "Keep going until two numbers are left. 5 and 4 mean 54%.",
+        "If you come down to just 1·0·0, stop and call it 100%. The Korean words for rabbit (토끼) and princess (공주) do this."
+      ]
+    },
+    "why": {
+      "title": "Why other sites give you another number",
+      "intro": "There is no official rule. Depending on how you count, Mongryong and Chunhyang land at 7%, 54%, 63% or 90%.",
+      "items": [
+        {
+          "name": "Strokes are counted in different ways.",
+          "text": "Some people split ㄱ at the corner and count 2. Others draw it in one go and count 1. The National Institute of Korean Language says the spelling rules don’t set stroke counts for consonants, and that ㄱ could be seen as 1 if you go by lines drawn in one go. Many calculators for this game split the corners, so we do too.",
+          "link": "Read the institute’s answer (in Korean)"
+        },
+        { "name": "Someone has to go first.", "text": "Swapping the order moves the score by about 33 points on average. We counted that ourselves with common Korean names." },
+        { "name": "A name can be spelled more than one way.", "text": "Sarah can be 세라 or 사라. With Noah (노아), 세라 gets 1% and 사라 gets 91%." },
+        { "name": "Names can have different lengths.", "text": "Here the leftover letters go at the end. Some people fill the gaps with 0 instead." }
+      ],
+      "closing": "The way you count can even change who matches. Counted by line, Mongryong gets 92% with Bangja and 54% with Chunhyang. Counted by brush, he gets 90% with Chunhyang and 54% with Bangja."
+    },
+    "chart": {
+      "title": "Hangul stroke chart",
+      "text": "This page counts by line: every corner starts a new stroke. A consonant at the bottom of a letter counts the same as one at the top. For doubled letters like ㄲ, count each half and add them. When counting by brush, some people give ㅈ, ㅊ and ㅌ one more stroke.",
+      "consonants": "Consonants",
+      "vowels": "Vowels",
+      "vowelNote": "by number of strokes. Both ways give the same count.",
+      "strokes": "{count}"
+    },
+    "faq": {
+      "title": "Common questions",
+      "items": [
+        { "q": "What counts as a good score?", "a": "There’s no line to cross. Scores spread fairly evenly from 0 to 99, so about one pair in ten goes over 90%." },
+        { "q": "Can friends play?", "a": "Yes. It only counts strokes, so friends, family and even your dog’s name all work." },
+        { "q": "How do you turn my name into Hangul?", "a": "We look it up in a list of common English names first. If it isn’t there, we spell it the way it’s likely to sound and tell you so. If you already know your Hangul name, type that instead." },
+        { "q": "Whose name goes first?", "a": "Nobody has settled that. We put your name first and show the swapped score next to it." },
+        { "q": "Do two people with the same name get 100%?", "a": "No. Emma and Emma get 6%. When the names are the same, swapping them changes nothing." },
+        { "q": "Where do the names go?", "a": "They’re used only on this screen. When you send the blanks, the link carries only the stroke counts of your name. If you save the picture, the names are on it unless you hide them." },
+        { "q": "How old is this game?", "a": "We couldn’t find anything that says when it began. One Korean blogger remembers playing it in elementary school in the late 1980s. Japan and Taiwan have similar games where you add neighboring numbers.", "links": ["Read the blog post (in Korean)"] }
+      ]
+    },
+    "more": {
+      "title": "More to try",
+      "zodiac": "Zodiac compatibility",
+      "santong": "Shake the fortune sticks",
+      "birth": "Match by birth date"
+    }
+  }
+}
