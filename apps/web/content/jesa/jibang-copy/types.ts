@@ -48,8 +48,8 @@ export interface JibangToolCopy {
   labels: ByWho;
   /** 문장에 넣는 이름이다. */
   names: ByWho;
-  /** 친가와 외가를 같은 말로 부르는 언어에서 줄 앞에 적는 말이다. */
-  sides: Readonly<Record<"father" | "mother", string>> | null;
+  /** 줄 위에 적는 말이다. 열쇠는 그 줄의 첫 분이다. 다른 줄과 같은 글이 있는 줄에 둔다. */
+  sides: ByWho;
   /** 글귀 전체의 뜻이다. */
   meanings: ByWho;
   elder: string;

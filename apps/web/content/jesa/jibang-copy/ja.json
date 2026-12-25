@@ -64,7 +64,7 @@
       "husband": "夫",
       "wife": "妻"
     },
-    "sides": { "father": "父方", "mother": "母方" },
+    "sides": { "grandfather": "父方", "maternal_grandfather": "母方", "great_grandfather": "さらに上の代" },
     "meanings": {
       "father": "「亡き父の場所」という意味です",
       "mother": "「亡き母の場所」という意味です",

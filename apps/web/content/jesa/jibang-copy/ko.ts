@@ -24,7 +24,7 @@ export const ko: JibangCopy = {
     clan: clanWords,
     labels,
     names: WHO_NAMES,
-    sides: null,
+    sides: {},
     meanings: {},
     scripts: SCRIPT_NAMES,
     reading: { words: null, clan: null, gap: " (본관과 성) " },

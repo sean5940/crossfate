@@ -38,10 +38,10 @@
       "maternal_grandparents": "Both",
       "great_grandfather": "Great-grandfather",
       "great_grandmother": "Great-grandmother",
-      "great_grandparents": "Both great-grandparents",
+      "great_grandparents": "Both",
       "great_great_grandfather": "Great-great-grandfather",
       "great_great_grandmother": "Great-great-grandmother",
-      "great_great_grandparents": "Both great-great-grandparents",
+      "great_great_grandparents": "Both",
       "husband": "Husband",
       "wife": "Wife"
     },
@@ -64,7 +64,12 @@
       "husband": "Husband",
       "wife": "Wife"
     },
-    "sides": { "father": "Your father's side", "mother": "Your mother's side" },
+    "sides": {
+      "grandfather": "Your father's side",
+      "maternal_grandfather": "Your mother's side",
+      "great_grandfather": "Great-grandparents",
+      "great_great_grandfather": "Great-great-grandparents"
+    },
     "meanings": {
       "father": "The place of my late father",
       "mother": "The place of my late mother",
@@ -106,7 +111,7 @@
       "place": "Clan place, if you know it",
       "placeHint": "Gimhae or Kimhae",
       "row": "{place} {family}",
-      "old": "also written {old}",
+      "old": "also {old}",
       "count": "{n} clans share this name. Scroll to see them all.",
       "unknown": "We couldn't match that name. Try another spelling or type it in Hangul. If it still doesn't show, use the Hangul version."
     },

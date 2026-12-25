@@ -135,8 +135,6 @@ function WhoChoices({ id, className, who, copy, onChoose }: { id: string; classN
   const name = useId();
   const elder = who !== null && /grand/.test(who);
   const rows = WHO_ROWS.filter((row) => row.every((one) => copy.labels[one] !== undefined));
-  /** 칸의 글이 친가와 외가에서 같은 줄에만 있다. */
-  const sideOf = (row: readonly JibangWho[]): string | undefined => (row.includes("maternal_grandfather") ? copy.sides?.mother : row.includes("grandfather") ? copy.sides?.father : undefined);
   return (
     <fieldset data-ux-key={jesaKey("jibang", "who")} className="min-w-0">
       <legend>
@@ -147,17 +145,22 @@ function WhoChoices({ id, className, who, copy, onChoose }: { id: string; classN
       <p className={`${KR_BODY} mt-1`}>{copy.whose}</p>
       <div className="mt-4 grid gap-2">
         {rows.map((row) => {
-          const side = sideOf(row);
+          const side = row[0] === undefined ? undefined : copy.sides[row[0]];
+          // 「Grandmother」 는 휴대폰의 세 칸에 보통 크기로 들지 않는다. 320px 에서는 두 칸으로 접는다.
+          const long = row.some((one) => copy.labels[one]?.split(/[\s-]/).some((word) => word.length > 8));
           return (
-            <div key={row[0]}>
+            <div key={row[0]} className="min-w-0">
               {side === undefined ? null : (
                 <p aria-hidden="true" className={`${KR_CAPTION} mb-1`}>
                   {side}
                 </p>
               )}
-              <div className="flex gap-2">
+              <div className={`flex gap-2 ${long ? "max-[340px]:flex-wrap" : ""}`}>
                 {row.map((one) => (
-                  <label key={one} className={`${choiceClass(one === who)} basis-0 break-keep`}>
+                  <label
+                    key={one}
+                    className={`${choiceClass(one === who)} basis-0 break-keep ${long ? "max-[400px]:px-0.5! max-[400px]:text-[14px]! max-[374px]:text-[13px]! max-[340px]:basis-[calc(50%-4px)]!" : ""}`}
+                  >
                     <input type="radio" name={name} value={one} checked={one === who} onChange={() => onChoose(one)} className="sr-only" />
                     {side === undefined ? null : <span className="sr-only">{side} </span>}
                     {copy.labels[one]}

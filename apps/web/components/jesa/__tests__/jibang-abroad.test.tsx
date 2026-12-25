@@ -109,7 +109,7 @@ describe("성을 넣고 본관 고르기", () => {
     // 땅 이름은 줄을 위로 올리기만 한다.
     type(PLACE, "Kimhae");
     expect(rows()).toHaveLength(all);
-    expect(rows()[0]).toContain("Gimhae Kimalso written Kimhae · 김해 김씨");
+    expect(rows()[0]).toContain("Gimhae Kimalso Kimhae · 김해 김씨");
     expect(hanja.queryAllByRole("button")).toHaveLength(0);
     fireEvent.click(screen.getByRole("radio", { name: /^Gimhae Kim/ }));
     expect(hanja.getByText("hyeonbi yuin Gimhae Kim-ssi sinwi")).toBeTruthy();

@@ -149,7 +149,7 @@ function ListedClan({ kin, copy, glyphs, onClan, words }: ClanFormProps & { word
               {rowName === null ? null : <span className="block">{fmt(rowName, { place: clan.place, family: clan.family })}</span>}
               <span className={rowName === null ? "" : KR_CAPTION}>
                 {old === null || clan.oldPlace === null ? null : `${fmt(old, { old: clan.oldPlace })} · `}
-                <span lang="ko">
+                <span lang="ko" className="whitespace-nowrap">
                   {clan.seat} {clan.surname}씨
                 </span>
               </span>
