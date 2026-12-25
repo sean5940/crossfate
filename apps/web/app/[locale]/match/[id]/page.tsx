@@ -20,10 +20,11 @@ import { getAdUnlockMessages } from "@/components/ad-unlock/messages";
 import { RewardCard } from "@/components/ad-unlock/RewardCard";
 import { MatchCard } from "@/components/MatchCard";
 import { AdvicePanel, MatchHero, PeopleStrip } from "@/components/MatchPanels";
-import { DeleteReading } from "@/components/DeleteReading";
+import { DeleteMatch, DeleteReading } from "@/components/DeleteReading";
+import { AREA_CLASS } from "@/components/fortune-calendar/area-style";
 import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
-import { WeekArea } from "@/components/fortune-calendar/WeekArea";
+import { WeekArea, WeekNotices } from "@/components/fortune-calendar/WeekArea";
 import { YearMatchLine } from "@/components/fortune-calendar/YearMatchLine";
 import { periodDeepMessages, weekAreaMessages, yearMatchTitle } from "@/components/fortune-calendar/messages";
 import { getMatchPaidItemsLabels, getOpenStepMessages } from "@/components/open-step/messages";
@@ -31,6 +32,7 @@ import { getUnconfirmedMessages } from "@/components/global-launch/unconfirmed-m
 import { OfferArea } from "@/components/global-launch/OfferArea";
 import { getSaleMessages } from "@/components/global-launch/sale-messages";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
+import { friendBoardUxKey } from "@/components/invite/ux-key";
 import { LockedMatchBody, LockedMatchTypeCards, LockedScoreCard } from "@/components/match/LockedMatchBody";
 import { getSaleContext } from "@/server/global-launch/access-country-source";
 import { formatPriceLine, isLocaleClosedOffer, resolveSaleOffer } from "@/server/global-launch/sale-offer";
@@ -41,7 +43,7 @@ import { getGuideCardMessages, PurchaseGuideCard } from "@/components/premium/Pu
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
 import { MatchReportView } from "@/components/PremiumReports";
 import { KR_BRAND, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
-import { recipientCopy } from "@/components/recipient/copy";
+import { GuestLinkPatch } from "@/components/recipient/GuestLinkPatch";
 import { MatchNextPatch, VisitorMatchButton } from "@/components/recipient/MatchNextPatch";
 import { recipientUxKey } from "@/components/recipient/ux-key";
 import { Button } from "@/components/ui/Button";
@@ -54,9 +56,10 @@ import { fortuneScreens } from "@/i18n/fortune-calendar-screens";
 import { publicPath } from "@/i18n/public-path";
 import { getResultScreenMessages, isEpicDictionaryLocale } from "@/i18n/result-screen";
 import { fmt } from "@/i18n/format";
+import { friendBoardCopy } from "@/i18n/friend-board";
 import { pageContext } from "@/i18n/server";
 import { typeArtSrcForArt } from "@/lib/design/type-art-path";
-import { isOwner } from "@/lib/ownership";
+import { cleanNickname } from "@/lib/nickname";
 import { findUnlockedPurchase } from "@/lib/purchase";
 import { receiptBusiness, receiptForOwner } from "@/lib/receipt";
 import { getMatch, getReading } from "@/lib/store";
@@ -69,6 +72,7 @@ import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 import { periodCheckoutPath } from "@/server/fortune-calendar/products";
 import { isPhaseReleased } from "@/server/fortune-calendar/release";
 import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
+import { matchHasPurchase, matchOwnership } from "@/server/invite/match-owner";
 import { matchPageMode } from "@/server/open-step/legacy-body-gate";
 import { getReportView } from "@/server/open-step/report-view";
 import { isFreeOpen } from "@/server/paid-sale/free-open";
@@ -77,6 +81,9 @@ import { FreeOpenReport } from "@/components/paid-sale/FreeOpenReport";
 
 /** 이름이 길면 두 버튼이 같은 폭 안에서 줄을 바꾼다. */
 const RESULT_LINK_CLASS = "min-w-0 flex-1 [overflow-wrap:anywhere]";
+
+/** 이번 주 자리의 뒤 조각이다. 지난 주를 고르면 화면이 새로 열리므로 이 자리로 바로 간다. */
+const WEEK_MORE_ID = "week-more";
 
 type Params = {
   params: Promise<{ locale: string; id: string }>;
@@ -110,8 +117,10 @@ export default async function MatchPage({ params, searchParams }: Params) {
   }
 
   const fallback = fallbackNames(locale);
-  const nameA = a.nickname ?? fallback.first;
-  const nameB = b.nickname ?? fallback.second;
+  const nicknameA = cleanNickname(a.nickname);
+  const nicknameB = cleanNickname(b.nickname);
+  const nameA = nicknameA ?? fallback.first;
+  const nameB = nicknameB ?? fallback.second;
 
   const readingsA = computeAll(a.input, FIXED_READING_REFERENCE_TIME);
   const readingsB = computeAll(b.input, FIXED_READING_REFERENCE_TIME);
@@ -119,8 +128,8 @@ export default async function MatchPage({ params, searchParams }: Params) {
   const crossB = crossRead(readingsB);
   const reading = matchRead(crossA, crossB);
 
-  const profileA = buildProfile(crossA, a.nickname, locale);
-  const profileB = buildProfile(crossB, b.nickname, locale);
+  const profileA = buildProfile(crossA, nicknameA, locale);
+  const profileB = buildProfile(crossB, nicknameB, locale);
   const profile = buildMatchProfile(reading, { name: nameA, profile: profileA }, { name: nameB, profile: profileB }, locale);
 
   // 개인 결과의 자기 칸 이름은 태어난 달과 날이 풀린다. 이 화면은 그대로 남에게 보내는 화면이라 계절과 띠로 지은 이름만 보인다.
@@ -158,14 +167,16 @@ export default async function MatchPage({ params, searchParams }: Params) {
     weekView = await getMatchWeekView(id, now, { week: stringOf(query?.week), paid: stringOf(query?.paid) }, undefined, locale);
   }
 
+  // 무료 열기에서는 점수가 첫 화면에 들어오게 한 줄 운세까지만 맨 앞에 두고 나머지는 리포트 뒤로 보낸다.
   let weekBlock: ReactNode = null;
+  let weekMoreBlock: ReactNode = null;
   if (weekView !== null) {
     const matchPath = publicPath(locale, `/match/${id}`);
     const buyHref = periodCheckoutPath({ product: "week-deep", subjectId: id, locale });
     const paidWeek = weekView.paid?.kind === "week" ? weekView.paid.week : null;
     // pastItem 은 함수라 클라이언트 컴포넌트로 넘기지 못한다. 목록 라벨은 여기서 만든다.
     const { pastItem, ...currentMessages } = periodDeepMessages(calendarCopy, "week-deep", weekView.current.periodKey, true);
-    const items = weekView.pastWeeks.map((key) => ({ periodKey: key, label: pastItem(key), href: `${matchPath}?week=${key}` }));
+    const items = weekView.pastWeeks.map((key) => ({ periodKey: key, label: pastItem(key), href: `${matchPath}?week=${key}${freeOpen ? `#${WEEK_MORE_ID}` : ""}` }));
     const selected = weekView.selected;
     const { pastItem: _unusedPastItem, ...selectedMessages } = periodDeepMessages(
       calendarCopy,
@@ -173,35 +184,51 @@ export default async function MatchPage({ params, searchParams }: Params) {
       selected?.periodKey ?? weekView.current.periodKey,
       false,
     );
+    const weekMessages = weekAreaMessages(calendarCopy);
+    const periods = (
+      <>
+        <PeriodDeepArea
+          key={weekView.current.periodKey}
+          view={weekView.current}
+          messages={currentMessages}
+          buyHref={buyHref}
+          showPaidNotice={paidWeek === weekView.current.periodKey}
+        />
+        <PastPeriodList
+          screen="01"
+          heading={currentMessages.pastHeading}
+          items={items}
+          selected={selected?.periodKey}
+        />
+        {selected !== null && (
+          <PeriodDeepArea
+            key={selected.periodKey}
+            view={selected}
+            messages={selectedMessages}
+            buyHref={buyHref}
+            showPaidNotice={paidWeek === selected.periodKey}
+          />
+        )}
+      </>
+    );
     weekBlock = (
       <PatchGrid columns={1} className="mb-8">
         <Patch tone="kr-saemosi" weave>
-          <WeekArea view={weekView} messages={weekAreaMessages(calendarCopy)} />
-          <PeriodDeepArea
-            key={weekView.current.periodKey}
-            view={weekView.current}
-            messages={currentMessages}
-            buyHref={buyHref}
-            showPaidNotice={paidWeek === weekView.current.periodKey}
-          />
-          <PastPeriodList
-            screen="01"
-            heading={currentMessages.pastHeading}
-            items={items}
-            selected={selected?.periodKey}
-          />
-          {selected !== null && (
-            <PeriodDeepArea
-              key={selected.periodKey}
-              view={selected}
-              messages={selectedMessages}
-              buyHref={buyHref}
-              showPaidNotice={paidWeek === selected.periodKey}
-            />
-          )}
+          <WeekArea view={weekView} messages={weekMessages} notices={!freeOpen} />
+          {!freeOpen && periods}
         </Patch>
       </PatchGrid>
     );
+    if (freeOpen) {
+      weekMoreBlock = (
+        <Patch tone="kr-saemosi" weave>
+          <section id={WEEK_MORE_ID} className={`${AREA_CLASS} scroll-mt-6 *:first:mt-0!`}>
+            <WeekNotices view={weekView} messages={weekMessages} />
+          </section>
+          {periods}
+        </Patch>
+      );
+    }
   }
 
   // 그해 궁합 문장은 6축 점수가 그려지는(또는 들어올) 구획 바로 앞 형제다. 결제와 상관없이 단계가 열리면 늘 그린다.
@@ -226,10 +253,9 @@ export default async function MatchPage({ params, searchParams }: Params) {
   // 두 결과 가운데 이 브라우저가 만든 쪽. 초대받아 생일을 넣은 사람은 보통 b 다.
   // 그 사람은 자기 결과 화면을 거치지 않고 여기로 오므로 여기서도 지울 수 있게 한다.
   // 계약 내용 줄도 둘 중 한 쪽이라도 만든 브라우저에만 보인다. 링크만 받은 사람에게는 가린다.
-  const [ownsA, ownsB] = await Promise.all([isOwner(match.a), isOwner(match.b)]);
+  const { ownsA, ownsB, boardId } = await matchOwnership(match);
   const ownId = ownsB ? match.b : ownsA ? match.a : null;
-  // 초대한 사람은 이 궁합을 찾을 길이 없어 초대받은 사람이 돌려보내야만 본다. 초대한 사람이 상대 생년월일까지 넣었으면 둘 다 자기 것이라 뺀다.
-  const sendBack = ownsB && !ownsA ? recipientCopy(locale) : null;
+  const deletable = boardId !== null && !(await matchHasPurchase(id));
   const receipt = receiptForOwner(
     ownId !== null,
     purchase,
@@ -238,16 +264,30 @@ export default async function MatchPage({ params, searchParams }: Params) {
     locale,
   );
 
-  const resultLinks = (
+  // 결과 화면의 유형 별명에서 태어난 달과 날이 풀린다. 그래서 그 결과를 만든 브라우저에만 링크를 둔다.
+  const ownResults = [
+    ...(ownsA ? [{ id: match.a, name: nameA }] : []),
+    ...(ownsB ? [{ id: match.b, name: nameB }] : []),
+  ];
+  const ownArea = (
     <>
-      <div className="mt-8 flex gap-2">
-        <Button variant="secondary" href={localePath(locale, `/result/${match.a}`)} className={RESULT_LINK_CLASS}>
-          {fmt(t.resultLink, { name: honor(nameA, locale) })}
-        </Button>
-        <Button variant="secondary" href={localePath(locale, `/result/${match.b}`)} className={RESULT_LINK_CLASS}>
-          {fmt(t.resultLink, { name: honor(nameB, locale) })}
-        </Button>
-      </div>
+      {ownResults.length > 0 && (
+        <div className="mt-8 flex gap-2">
+          {ownResults.map((result) => (
+            <Button key={result.id} variant="secondary" href={localePath(locale, `/result/${result.id}`)} className={RESULT_LINK_CLASS}>
+              {fmt(t.resultLink, { name: honor(result.name, locale) })}
+            </Button>
+          ))}
+        </div>
+      )}
+      {deletable && (
+        <DeleteMatch
+          matchId={id}
+          locale={locale}
+          t={{ ...ui.deleteReading, ...friendBoardCopy(locale).deleteMatch }}
+          summaryUxKey={friendBoardUxKey("02", "delete_match")}
+        />
+      )}
       {ownId && <DeleteReading readingId={ownId} locale={locale} t={ui.deleteReading} />}
     </>
   );
@@ -330,13 +370,13 @@ export default async function MatchPage({ params, searchParams }: Params) {
               lockedScore={<LockedScoreCard points={t.points} note={lockedScoreNote} />}
               yearLine={yearMatchBlock}
               paidSlot={paidSlot}
-              shareBox={<MatchShareBox state="locked" url={sharePath} title={sendBack?.sendBackTitle ?? matchMessages.shareTitle} surface="match" />}
+              shareBox={<MatchShareBox state="locked" url={sharePath} title={matchMessages.shareTitle} surface="match" />}
               tail={
                 <>
                   <PatchGrid columns={1} className="mt-8">
-                    <MatchNextPatch locale={locale} ownId={ownId} />
+                    <MatchNextPatch locale={locale} boardId={boardId} />
                   </PatchGrid>
-                  {resultLinks}
+                  {ownArea}
                 </>
               }
             />
@@ -349,18 +389,27 @@ export default async function MatchPage({ params, searchParams }: Params) {
   // paid 가 참인 구획(강점 카드·부딪힘 카드)과 아래 조언은 궁합 유료 항목이다.
   // 열어보기 단계를 지나는 구매는 이 항목을 ReportArea 가 연 뒤에만 그린다.
   const legacy = mode === "legacy" || mode === "free_open";
-  // 무료 열기에서 링크만 받은 사람에게는 공유보다 자기 궁합이 먼저다. 공유 상자를 끝으로 내리고 그 자리에 「나도 궁합 보기」 를 둔다.
-  // 산 궁합은 공유 상자가 다시 여는 유일한 길이라 자리를 바꾸지 않는다.
-  const visitorFirst = freeOpen && ownId === null;
+  // 무료 열기에서는 점수 바로 뒤가 다음 사람을 부르는 자리다. 초대받은 사람은 자기 링크를 보내고 링크만 받은 사람은 자기 궁합을 보러 간다.
+  // 두 경우 모두 공유 상자를 끝으로 내린다. 산 궁합은 공유 상자가 다시 여는 유일한 길이라 자리를 바꾸지 않는다.
+  const visitorFirst = freeOpen && boardId === null;
+  const nextFirst = !freeOpen || ownsA ? null : ownsB ? (
+    <GuestLinkPatch
+      locale={locale}
+      myId={match.b}
+      matchId={id}
+      inviterName={nicknameA === undefined ? null : honor(nicknameA, locale)}
+    />
+  ) : (
+    <MatchNextPatch locale={locale} boardId={null} variant="primary" />
+  );
   const shareBox = (
     <MatchShareBox
       state="unlocked"
       url={sharePath}
-      title={sendBack?.sendBackTitle ?? ui.share.match.title}
+      title={ui.share.match.title}
       note={ui.share.match.note}
-      freeNote={sendBack?.sendBackNote}
       surface="match"
-      quiet={visitorFirst}
+      quiet={nextFirst !== null}
     />
   );
   const freeReport = freeOpen ? await loadFreeOpenReport("match-deep", id, now ?? getNow(), appLocaleOf(locale)) : null;
@@ -379,9 +428,10 @@ export default async function MatchPage({ params, searchParams }: Params) {
           <PatchGrid columns={1}>
             {/* 점수 숫자와 게이지는 궁합 유료 항목이라 무료 기간 기록만 그린다. 제목·등급·총평은 늘 보인다. */}
             <MatchHero profile={profile} t={t} scoreVisible={legacy} />
+            {nextFirst}
             <PeopleStrip profile={profile} cells={seasonCells} />
             {/* 산 궁합을 다시 여는 길은 이 주소뿐이다. 맨 아래에 두면 놓치므로 상단 소개 바로 밑에 둔다. */}
-            {visitorFirst ? <MatchNextPatch locale={locale} ownId={null} variant="primary" /> : shareBox}
+            {nextFirst === null && shareBox}
 
             {sections.map(
               (s) =>
@@ -436,10 +486,11 @@ export default async function MatchPage({ params, searchParams }: Params) {
               />
             )
           )}
-          {visitorFirst ? shareBox : <MatchNextPatch locale={locale} ownId={ownId} />}
+          {weekMoreBlock}
+          {nextFirst === null ? <MatchNextPatch locale={locale} boardId={boardId} /> : shareBox}
         </PatchGrid>
 
-        {resultLinks}
+        {ownArea}
         {visitorFirst && (
           <VisitorMatchButton
             locale={locale}

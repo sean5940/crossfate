@@ -15,6 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppLocale } from "@/i18n/config";
 import type { StoredReading } from "@/lib/db/types";
 import type { GroupStore } from "@/server/groups/group-store";
+import type { PurchaseRecord } from "@/server/purchases/purchase-store";
 
 const held = vi.hoisted(() => ({
   cookie: "",
@@ -24,6 +25,8 @@ const held = vi.hoisted(() => ({
   matches: [] as { id: string; a: string; b: string }[],
   listMatchesOf: vi.fn(),
   userAgent: "",
+  /** 이번 주 상세를 산 기록이다. */
+  purchases: [] as unknown[],
 }));
 
 vi.mock("server-only", () => ({}));
@@ -73,13 +76,14 @@ vi.mock("@/lib/db", async (importOriginal) => ({
 }));
 vi.mock("@/server/purchases/purchase-store", async (importOriginal) => {
   const { createMemoryPurchaseStore } = await import("@/server/purchases/memory-purchase-store");
-  return { ...(await importOriginal<object>()), getPurchaseStore: () => createMemoryPurchaseStore([]) };
+  return { ...(await importOriginal<object>()), getPurchaseStore: () => createMemoryPurchaseStore(held.purchases as PurchaseRecord[]) };
 });
 vi.mock("@/server/groups/group-store", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getGroupStore: () => held.groups,
 }));
 
+import { splitNoticeSentences } from "@/components/forms/PrivacySummary";
 import { matchWithLabel, recipientCopy, typeOfLabel } from "@/components/recipient/copy";
 import { I18nProvider } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
@@ -207,6 +211,7 @@ beforeEach(() => {
   vi.stubEnv("FORTUNE_CALENDAR_PHASES", "week,year,group");
   held.cookie = "";
   held.userAgent = "";
+  held.purchases = [];
   held.groups = createMemoryGroupStore();
   held.matches = [{ id: "m-1", a: "r-a", b: "r-b" }];
   held.listMatchesOf.mockReset().mockImplementation(async (id: string, limit: number) =>
@@ -336,33 +341,148 @@ describe("받은 사람에게 맞춘 화면", () => {
     expect(h1(await resultHtml(locale, "r-a"))).toBe(ui.result.title);
   });
 
-  it.each(LOCALES)("%s: 궁합은 만든 쪽에 초대 링크를, 링크만 받은 쪽에 생년월일 화면을 권한다", async (locale) => {
+  it.each(LOCALES)("%s: 궁합은 만든 쪽에 모인 화면을, 초대받은 쪽에 자기 링크를, 링크만 받은 쪽에 생년월일 화면을 권한다", async (locale) => {
+    named("r-a", "Sam");
     const match = await pageOf("match");
     const prefix = locale === "ko" ? "" : `/${locale}`;
-    const share = "ux.epic_20261104.07.share_box";
-    const resultLink = `${prefix}/result/r-a`;
+    const link = (id: string) => `${prefix}/result/${id}`;
+    const [visitorMatch, visitorEnd, maker, share, guest, remove, people, weekFront, weekLine, weekNotice, weekDeep, report] = [
+      "ux.recipient_screens.02.visitor_match",
+      "ux.recipient_screens.02.visitor_button_end",
+      "ux.recipient_screens.02.maker_invite",
+      "ux.epic_20261104.07.share_box",
+      "ux.friend_board.02.guest_link",
+      "ux.friend_board.02.delete_match",
+      "season-basis",
+      "ux.fortune_calendar.01.week_area",
+      "ux.fortune_calendar.01.weekly_line",
+      "ux.fortune_calendar.01.next_change_notice",
+      "ux.fortune_calendar.01.deep_area",
+      "ux.open_to_unlock.01.report_area",
+    ] as const;
+    const keys = [
+      visitorMatch, visitorEnd, maker, share, guest, remove, people, weekFront, weekLine, weekNotice, weekDeep, report, link("r-a"), link("r-b"),
+    ];
+    const open = async (...own: string[]) => {
+      held.cookie = await ownerCookieHeader(own);
+      const html = await pageHtml(match, locale, "m-1");
+      const doc = new JSDOM(html).window.document;
+      const filled = [...doc.querySelectorAll('[data-ui="button-primary"]')];
+      for (const b of filled) {
+        // 화면 끝의 단추는 조각 밖 바탕에 놓인다.
+        const patch = b.closest('[data-ui="patch"]');
+        if (patch) expect(patch.className).toMatch(/kr-saemosi|kr-yeonchija/);
+      }
+      // 이번 주 자리는 글이 있는 언어에만 있다.
+      const week = html.includes(`"${weekFront}"`);
+      return { html, order: orderOf(html, keys), filled: filled.map((b) => b.textContent), week };
+    };
+    const front = (week: boolean) => (week ? [weekFront, weekLine] : []);
+    const back = (week: boolean) => (week ? [weekNotice, weekDeep] : []);
 
-    const visitor = await pageHtml(match, locale, "m-1");
+    const visitor = await open();
     for (const key of ["02.visitor_button", "02.visitor_button_end"]) {
-      expect(part(visitor, key)?.getAttribute("href"), key).toBe(`${prefix}/birth?start=match`);
+      expect(part(visitor.html, key)?.getAttribute("href"), key).toBe(`${prefix}/birth?start=match`);
     }
-    expect(part(visitor, "02.maker_invite")).toBeNull();
-    expect(
-      orderOf(visitor, ["ux.recipient_screens.02.visitor_button_end", resultLink, share, "ux.recipient_screens.02.visitor_match"]),
-    ).toEqual(["ux.recipient_screens.02.visitor_match", share, resultLink, "ux.recipient_screens.02.visitor_button_end"]);
+    expect(visitor.order).toEqual([...front(visitor.week), visitorMatch, people, report, ...back(visitor.week), share, visitorEnd]);
 
-    for (const own of ["r-a", "r-b"]) {
-      held.cookie = await ownerCookieHeader([own]);
-      const maker = await pageHtml(match, locale, "m-1");
-      expect(part(maker, "02.maker_button")?.getAttribute("href"), own).toBe(`${prefix}/invite/${own}`);
-      expect(part(maker, "02.visitor_match"), own).toBeNull();
-      expect(part(maker, "02.visitor_button_end"), own).toBeNull();
-      expect(orderOf(maker, [resultLink, "ux.recipient_screens.02.maker_invite", share]), own).toEqual([
-        share,
-        "ux.recipient_screens.02.maker_invite",
-        resultLink,
+    const invited = await open("r-b");
+    expect(invited.order).toEqual([...front(invited.week), guest, people, report, ...back(invited.week), share, link("r-b"), remove]);
+    expect(invited.filled).toEqual([friendBoardCopy(locale).send]);
+
+    for (const own of [["r-a"], ["r-a", "r-b"]]) {
+      const made = await open(...own);
+      expect(part(made.html, "02.maker_button")?.getAttribute("href"), own.join()).toBe(`${prefix}/invite/r-a`);
+      expect(made.order, own.join()).toEqual([
+        ...front(made.week), people, share, report, ...back(made.week), maker, ...own.map(link), remove,
       ]);
+      expect(made.filled, own.join()).toHaveLength(1);
     }
+  });
+
+  it.each(LOCALES)("%s: 초대받은 사람의 링크 조각은 자기 초대 주소와 이 궁합을 보낸다", async (locale) => {
+    const match = await pageOf("match");
+    const copy = friendBoardCopy(locale);
+    held.cookie = await ownerCookieHeader(["r-b"]);
+    const patch = async () =>
+      new JSDOM(await pageHtml(match, locale, "m-1")).window.document.querySelector('[data-ux-key="ux.friend_board.02.guest_link"]')!;
+
+    const unnamed = await patch();
+    expect([...unnamed.querySelectorAll("button")].map((b) => b.textContent)).toEqual([copy.send, copy.guestTellUnnamed]);
+    expect(unnamed.textContent).toContain(fmt(copy.guestBody, { name: copy.inviter }));
+
+    named("r-a", "Sam");
+    const known = await patch();
+    const name = honor("Sam", locale);
+    expect([...known.querySelectorAll("button")].map((b) => b.textContent)).toEqual([copy.send, fmt(copy.guestTell, { name })]);
+    expect(known.textContent).toContain(fmt(copy.guestNote, { name }));
+    expect(known.querySelector("a")?.getAttribute("href")).toBe(`${locale === "ko" ? "" : `/${locale}`}/invite/r-b`);
+  });
+
+  it.each(LOCALES)("%s: 궁합 화면의 응답에 자기가 만들지 않은 결과의 아이디가 없다", async (locale) => {
+    const match = await pageOf("match");
+    for (const own of [[], ["r-a"], ["r-b"]]) {
+      held.cookie = await ownerCookieHeader(own);
+      const html = await pageHtml(match, locale, "m-1");
+      for (const id of ["r-a", "r-b"]) {
+        const shown = new RegExp(`(?<![a-z])${id}(?![a-z-])`).test(html);
+        expect(shown, `쿠키 ${own.join() || "없음"} 의 ${id}`).toBe(own.includes(id));
+      }
+      expect(found(html, rawTraces("r-a").concat(rawTraces("r-b")))).toEqual([]);
+    }
+  });
+
+  it("지난 주를 산 궁합은 그 주의 링크가 이번 주 자리의 뒤 조각으로 가고 이 궁합만 지우는 칸이 없다", async () => {
+    const at = new Date("2026-11-09T01:00:00.000Z");
+    const record: PurchaseRecord = {
+      id: "p-1", product: "week-deep", subjectId: "m-1", periodKey: "2026-11-09", viewerResultId: null, amount: 1000, paymentKey: "k-1",
+      paymentConfirmedAt: at, openedAt: at, refundedAt: null, refundInquiryAt: null, refundClaimedAt: null, currency: "KRW",
+      payChannel: "domestic", settleFailure: null, settleCheckedAt: null,
+    };
+    held.purchases = [record];
+    held.cookie = await ownerCookieHeader(["r-a"]);
+    const html = await pageHtml(await pageOf("match"), "ko", "m-1");
+    const doc = new JSDOM(html).window.document;
+    const links = [...doc.querySelectorAll('[data-ux-key="ux.fortune_calendar.01.past_week_item"]')].map((a) => a.getAttribute("href"));
+    expect(links).toEqual(["/match/m-1?week=2026-11-09#week-more"]);
+    expect(html).not.toContain("ux.friend_board.02.delete_match");
+    expect(doc.querySelector("#week-more [data-ux-key]")?.getAttribute("data-ux-key")).toBe("ux.fortune_calendar.01.next_change_notice");
+  });
+
+  it.each(LOCALES)("%s: 결과 화면의 「친구들과 궁합 보기」 는 만든 사람에게만 있다", async (locale) => {
+    const button = (html: string) => new JSDOM(html).window.document.querySelector('[data-ux-key="ux.friend_board.03.match_button"]');
+    expect(button(await resultHtml(locale, "r-a"))).toBeNull();
+    held.cookie = await ownerCookieHeader(["r-a"]);
+    const mine = button(await resultHtml(locale, "r-a"));
+    expect(mine?.textContent).toBe(friendBoardCopy(locale).resultButton);
+    expect(mine?.getAttribute("href")).toBe(`${locale === "ko" ? "" : `/${locale}`}/invite/r-a`);
+  });
+
+  it.each(LOCALES)("%s: 초대받은 사람에게는 모인 사람을 읽지도 보이지도 않고 보관과 허락을 알린다", async (locale) => {
+    named("r-b", "Haneul");
+    const copy = friendBoardCopy(locale);
+    const html = await pageHtml(await pageOf("invite"), locale, "r-a");
+    expect(held.listMatchesOf).not.toHaveBeenCalled();
+    expect(html).not.toContain("Haneul");
+    const doc = new JSDOM(html).window.document;
+    for (const key of ["slots", "people"]) expect(doc.querySelector(`[data-ux-key="ux.friend_board.01.${key}"]`), key).toBeNull();
+    const notice = [...doc.querySelectorAll('[data-ux-key="ux.epic_20261104.06.privacy_notice"] li')].map((li) => li.textContent);
+    expect(notice, "제출 단추 위 안내").toEqual(splitNoticeSentences(copy.guestNotice));
+    const hint = doc.querySelector("#nickname")?.getAttribute("aria-describedby");
+    expect(doc.getElementById(hint ?? "")?.textContent).toBe(copy.nicknameHint);
+  });
+
+  it("카카오톡 안에서 연 받은 사람에게만 바깥 브라우저로 가는 길을 보인다", async () => {
+    const invite = await pageOf("invite");
+    const ask = async () =>
+      new JSDOM(await pageHtml(invite, "ko", "r-a")).window.document.querySelector('[data-ux-key="ux.friend_board.01.own_link"]');
+    expect(await ask()).toBeNull();
+    held.userAgent = "Mozilla/5.0 (Linux; Android 16) KAKAOTALK 11.0.0";
+    const line = await ask();
+    expect(line?.textContent).toBe(`${friendBoardCopy("ko").ownLinkAsk}${friendBoardCopy("ko").openOutside}`);
+    expect(new URL(line!.querySelector("a")!.href).searchParams.get("url")).toMatch(/\/invite\/r-a$/);
+    held.cookie = await ownerCookieHeader(["r-a"]);
+    expect(await ask()).toBeNull();
   });
 
   it.each(LOCALES)("%s: 초대 화면의 이름 칸은 받은 사람에게 자기 닉네임을 묻는다", async (locale) => {
@@ -377,24 +497,19 @@ describe("받은 사람에게 맞춘 화면", () => {
 });
 
 describe("궁합 공유 상자의 제목과 안내", () => {
-  it.each(LOCALES)("%s: 초대받은 사람에게만 초대한 사람에게 보내라고 한다", async (locale) => {
+  it.each(LOCALES)("%s: 누가 열어도 같은 제목과 무료 안내다", async (locale) => {
     const match = await pageOf("match");
     const { ui } = getMessages(locale);
-    const { sendBackTitle, sendBackNote } = recipientCopy(locale);
-    const usual = [ui.share.match.title, ui.share.match.freeNote];
     // 초대한 사람은 r-a, 초대받은 사람은 r-b 다. 둘 다 가진 브라우저는 초대한 사람이 상대 생년월일까지 넣은 경우다.
-    const cases = [
-      { owned: ["r-b"], texts: [sendBackTitle, sendBackNote] },
-      { owned: ["r-a"], texts: usual },
-      { owned: ["r-a", "r-b"], texts: usual },
-      { owned: [], texts: usual },
-    ];
-    for (const { owned, texts } of cases) {
+    for (const owned of [["r-b"], ["r-a"], ["r-a", "r-b"], []]) {
       held.cookie = await ownerCookieHeader(owned);
       const html = await pageHtml(match, locale, "m-1");
       const box = new JSDOM(html).window.document.querySelector('[data-ux-key="ux.epic_20261104.07.share_box"]');
       const note = box?.querySelector('[data-ux-key="ux.epic_20261220_i2.03.free_notice"]');
-      expect([box?.querySelector("h2")?.textContent, note?.textContent], `쿠키 ${owned.join() || "없음"}`).toEqual(texts);
+      expect([box?.querySelector("h2")?.textContent, note?.textContent], `쿠키 ${owned.join() || "없음"}`).toEqual([
+        ui.share.match.title,
+        ui.share.match.freeNote,
+      ]);
     }
   });
 });
@@ -476,8 +591,8 @@ describe("초대를 만든 사람의 화면", () => {
       return { id: `m-same-${i}`, a: "r-a", b: id };
     });
     const { doc } = await ownerDoc("ko");
-    for (const names of slotRows(doc)) expect(["친구0님, 친구1님, 친구2님 +1", "아직 비어 있어요"]).toContain(names);
-    expect(slotRows(doc)).toContain("친구0님, 친구1님, 친구2님 +1");
+    for (const names of slotRows(doc)) expect(["친구0님, 친구1님, 친구2님\u00a0+1", "아직 비어 있어요"]).toContain(names);
+    expect(slotRows(doc)).toContain("친구0님, 친구1님, 친구2님\u00a0+1");
   });
 
   it.each(LOCALES)("%s: 상대의 결과 아이디와 생일이 응답에 없다", async (locale) => {
@@ -545,7 +660,7 @@ describe("메신저 미리보기 카드의 제목과 설명", () => {
       description: "이 링크를 열고 생년월일을 넣으면 우리 그룹에 들어와요.",
     };
     expect(await headOf("invite", "ko")).toMatchObject({
-      title: "우리 둘의 궁합, 같이 볼까요?",
+      title: "나랑 얼마나 맞는지 볼래요?",
       description: "생년월일만 넣으면 바로 나와요. 가입은 필요 없어요.",
     });
     expect(await headOf("result", "ko")).toMatchObject({

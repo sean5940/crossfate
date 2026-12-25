@@ -45,7 +45,7 @@
     "systemMore": "More about {name}",
     "matchTitle": "Couple compatibility, too",
     "match": [
-      "Once you've seen your results, send a link, and the other person only has to enter their date of birth. The compatibility score, where you click and where you clash: it's all free. Once they send back the result link, you can both see it.",
+      "Once you've seen your results, send a link, and the other person only has to enter their date of birth. You'll see the compatibility score, where you click and where you clash. It's all free, and you'll both be able to see it.",
       "Being alike isn't automatically a good thing. Deciding who takes the lead works better when you're different, but how you spend money works better when you're the same. Your compatibility results note, for each area, whether being alike or being different is the better fit."
     ],
     "faqTitle": "Frequently asked questions",
@@ -206,7 +206,7 @@
     "whoNamed": "{name}",
     "whoDefault": "the person who invited you",
     "title": "See how you match with {who}",
-    "lead": "Just enter your date of birth to see your compatibility. The score and full reading are free. Send back the result link and you can both see it. No sign-up needed.",
+    "lead": "Add your birth date to see how you two match. The person who invited you will see it too. It's free, no sign-up.",
     "howTitle": "How we read compatibility",
     "howItems": [
       "<b>Temperaments work best when they differ.</b> If you both push to the front, you clash; if you both hang back, nothing gets going.",
@@ -214,7 +214,6 @@
     ],
     "howNote": "“Opposites attract” only really holds for temperament. Your results note which standard we used for each area.",
     "partnerTitle": "Partner's date of birth",
-    "partnerLead": "If you've been invited, enter your own date of birth here. Send back the result link and the person who invited you can see it too.",
     "submit": "See our compatibility",
     "partnerNickname": "Partner's nickname"
   },

@@ -55,6 +55,8 @@ vi.mock("@/lib/db", () => ({
     saveMatch: async () => {
       throw new Error("궁합은 이 시험에서 쓰지 않습니다");
     },
+    listMatchesOf: async () => [],
+    deleteMatch: async () => undefined,
     getMatch: async () => null,
     findPurchase: async (productId: string, targetId: string) => {
       const record = await holder.purchases?.findBySubject(productId as PremiumProduct, targetId);

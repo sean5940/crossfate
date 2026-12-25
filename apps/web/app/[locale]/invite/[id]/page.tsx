@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 
 import { createMatch } from "@/app/actions";
 import { BirthForm } from "@/components/BirthForm";
@@ -26,6 +27,7 @@ import { pageContext } from "@/i18n/server";
 import { visitorCountry } from "@/lib/geo/visitor";
 import { kakaoOpenUrl, lunarDevice } from "@/lib/lunar/device";
 import { asAppLocale } from "@/lib/start-intent";
+import { cleanNickname } from "@/lib/nickname";
 import { getReading } from "@/lib/store";
 import { requestOrigin } from "@/lib/typeArt";
 import { minAgeFor } from "@/server/age-gate/age-gate-config";
@@ -75,9 +77,8 @@ export default async function InvitePage({ params }: Params) {
     </a>
   );
 
-  const who = inviter.nickname
-    ? fmt(t.whoNamed, { name: inviter.nickname })
-    : t.whoDefault;
+  const inviterName = cleanNickname(inviter.nickname);
+  const who = inviterName ? fmt(t.whoNamed, { name: inviterName }) : t.whoDefault;
 
   const app = asAppLocale(locale);
   const privacy = getFormPrivacyMessages(app ?? "en");
@@ -115,6 +116,7 @@ export default async function InvitePage({ params }: Params) {
           inviterId={id}
           // 받은 사람은 자기 이름을 넣으므로 생년월일 화면과 같은 「닉네임」 이다.
           nicknameLabel={role === "owner" ? t.partnerNickname : undefined}
+          nicknameHint={role === "owner" ? undefined : boardCopy.nicknameHint}
           minAge={minAge}
           underAgeNotice={minAge === null ? undefined : underAgeNoticeText(minAge, ui.errors)}
           uxKeys={{
@@ -139,7 +141,7 @@ export default async function InvitePage({ params }: Params) {
               href={privacyPolicyHref(app ?? "en")}
             />
           }
-          notice={<PrivacyNotice screen="06" text={role === "owner" ? boardCopy.ownerNotice : ui.birth.privacyNote} />}
+          notice={<PrivacyNotice screen="06" text={role === "owner" ? boardCopy.ownerNotice : boardCopy.guestNotice} />}
           consent={consentCopy && { copy: consentCopy, policyHref: privacyPolicyHref(app ?? "en") }}
         />
       </InviteFormClient>
@@ -154,6 +156,18 @@ export default async function InvitePage({ params }: Params) {
       </SendLinkBox>
     ) : null;
 
+  let leadLink: ReactNode = null;
+  if (inKakao && role !== "owner") {
+    leadLink = (
+      <p data-ux-key={friendBoardUxKey("01", "own_link")} className={`${KR_LABEL} flex flex-wrap items-center gap-x-2`}>
+        {boardCopy.ownLinkAsk}
+        {await openOutside(id)}
+      </p>
+    );
+  } else if (inKakao && board?.elsewhere) {
+    leadLink = await openOutside(board.elsewhere);
+  }
+
   return (
     <PageFrame locale={locale} pathname={`/invite/${id}`}>
       <InvitePageBody
@@ -161,7 +175,7 @@ export default async function InvitePage({ params }: Params) {
         // 닉네임이 없으면 "상대"라 "상대과의"가 되지 않게 틀이 받침을 본다.
         title={role === "owner" ? boardCopy.title : fmt(t.title, { who })}
         lead={role === "owner" ? ownerLead(boardCopy, board) : t.lead}
-        leadLink={inKakao && board?.elsewhere ? await openOutside(board.elsewhere) : null}
+        leadLink={leadLink}
         form={form}
         howTo={howTo}
         sendLinkBox={sendLinkBox}

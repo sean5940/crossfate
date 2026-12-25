@@ -156,7 +156,7 @@ crossfate/
 ### 4.3 저장소
 
 - 고르기: `apps/web/lib/db/index.ts` 가 `getCloudflareContext().env.DB` 가 있으면 `d1Store`, 없으면(로컬 `next dev`) `fileStore` 를 쓴다. 한 번 고르면 모듈 안에 캐시한다.
-- 인터페이스: `apps/web/lib/db/types.ts` 의 `Store` — `saveReading`·`getReading`·`deleteReading`·`saveMatch`·`getMatch`·`findPurchase`·`recordPurchase`·`markPurchaseRefunded`, `kind: "file" | "d1"`.
+- 인터페이스: `apps/web/lib/db/types.ts` 의 `Store` — `saveReading`·`getReading`·`deleteReading`·`saveMatch`·`getMatch`·`listMatchesOf`·`deleteMatch`·`findPurchase`·`recordPurchase`·`markPurchaseRefunded`, `kind: "file" | "d1"`.
 - D1(운영·개발 서버): 이관은 `apps/web/migrations/` 의 번호 순서 파일 여덟이다.
   - `apps/web/migrations/0001_init.sql` — 표 정의
   - `apps/web/migrations/0002_purchase_payment.sql` — 결제 열 `amount`·`payment_id`·`refunded_at` 추가
@@ -181,6 +181,8 @@ crossfate/
   - 보관 기간이 지나 `purgeExpired` 가 지울 때는 `onResultDeleted` 를 거치지 않고 저장소 안에서 같은 정리를 한다. 구매 기록은 결과 삭제로 지우지 않고 보관 기간(`apps/web/lib/db/retention.ts`)에 따로 지운다.
   - 결과·궁합·그룹을 지우는 문장은 그 아이디의 주간 열람 줄(`weekly_views`)도 함께 지운다. D1 은 같은 `db.batch` 안에서 지우고(`apps/web/server/metrics/weekly-view-statements.ts`) 로컬은 메모리에 둔 줄을 지운다(`forgetLocalWeeklyViews`).
   - 결과를 지우는 새 경로는 이 목록을 모두 거쳐야 한다.
+  - 궁합 하나만 지우는 `deleteMyMatch` 는 `deleteMatch` 로 그 궁합과 주간 열람 줄만 지운다. 두 결과 가운데 하나를 만든 브라우저만 지울 수 있고 구매 기록이 있는 궁합은 지우지 않는다(`apps/web/server/invite/match-owner.ts`).
+- 초대 화면에 모인 궁합: `apps/web/server/invite/friend-board.ts` 의 `loadFriendBoard` 가 그 결과가 든 최근 궁합 200건을 읽어 장면마다 잘 맞는 사람을 고른다. 결과를 만든 브라우저의 응답에서만 읽는다. 상대의 닉네임과 궁합 아이디만 화면으로 넘기고 상대의 생년월일과 결과 아이디는 넘기지 않는다. 궁합 화면의 결과 링크도 그 결과를 만든 브라우저에만 둔다.
 - 매일 도는 정리: Worker 의 예약 작업이 `apps/web/lib/db/daily-cleanup.ts` 의 `runDailyCleanup` 을 부른다. 보관 기간이 지난 결과·구매 기록과 130일이 지난 뽑기 기록을 따로 지운다. 하나가 실패해도 다른 하나는 돌고 실패는 예약 작업의 실패로 남는다.
 - 받은 사람에게 싣지 않는 것: 네 기둥·별자리·생명수 같은 계산값과 태어난 곳은 결과를 만든 브라우저의 응답에만 싣는다. 접힌 본문도 응답에 들어가므로 가리지 않고 아예 만들지 않는다. 날짜 별명이 태어난 월일과 띠를 말하므로 나이·태어난 해·요일 가운데 하나만 더 보여도 생년월일이 하나로 정해진다. 그래서 무료 열기의 열 해 흐름(나이 구간과 「지금」 표시)과 행운 구획(태국 달력의 해, 요일과 짝인 색·방향, 생명수와 짝인 숫자)도 받은 사람에게는 만들지 않는다. 공유 미리보기 그림에도 요일과 요일에서 나온 강점을 싣지 않는다. `apps/web/server/result-view/__tests__/recipient-response.test.tsx` 가 결과·궁합·초대·그룹·공유 그림을 여섯 언어로 본다.
 - 구매 기록 계약: `recordPurchase` 와 `markPurchaseRefunded` 의 약속은 `apps/web/lib/db/types.ts` 주석이 정하고 `apps/web/lib/db/d1.ts` 와 `apps/web/lib/db/file.ts` 가 함께 지킨다.
@@ -226,7 +228,7 @@ crossfate/
 | `/` | 랜딩. 무엇을 받는지, 네 체계 소개, 자주 묻는 질문(JSON-LD 같은 출처) | 색인 |
 | `/birth` | 생년월일 입력. 양력·음력(윤달), 시간·성별은 선택 | 색인 |
 | `/result/{id}` | 개인 결과 + 인생 흐름 상세(유료) | noindex |
-| `/invite/{id}` | 궁합 초대. 보낼 사람은 링크를 복사하고 받은 사람은 자기 생일을 넣는다 | noindex |
+| `/invite/{id}` | 궁합 초대. 만든 사람은 링크를 보내고 모인 궁합을 보고 받은 사람은 자기 생일을 넣는다 | noindex |
 | `/match/{id}` | 궁합(점수부터 유료) | noindex |
 | `/match` | 두 생일로 바로 보는 무료 사주 궁합. 셈은 브라우저가 하고 생일을 저장하거나 보내지 않는다. 한국어·영어·일본어에 있다(`apps/web/i18n/match-page-locales.ts`) | 색인 |
 | `/system/{체계}` | 체계 해설 넷 | 색인 |

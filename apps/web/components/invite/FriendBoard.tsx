@@ -57,8 +57,12 @@ export function BoardSlots({ locale, board }: { locale: Locale; board: Pick<Frie
 const slotLabel = (copy: FriendBoardCopy, axis: BoardAxis) => copy.slots[axis];
 
 function slotNames(locale: Locale, names: readonly string[]): string {
-  const shown = names.slice(0, SLOT_NAMES).join(locale === "ja" ? "、" : ", ");
-  return names.length > SLOT_NAMES ? `${shown} +${names.length - SLOT_NAMES}` : shown;
+  // 이름과 그 뒤의 수가 두 줄로 갈라지지 않게 줄이 바뀌지 않는 빈칸으로 잇는다.
+  const shown = names
+    .slice(0, SLOT_NAMES)
+    .map((name) => name.replace(/ (?=\d+$)/, "\u00a0"))
+    .join(locale === "ja" ? "、" : ", ");
+  return names.length > SLOT_NAMES ? `${shown}\u00a0+${names.length - SLOT_NAMES}` : shown;
 }
 
 export function BoardPeople({ locale, people }: { locale: Locale; people: readonly FriendBoardPerson[] }): JSX.Element {

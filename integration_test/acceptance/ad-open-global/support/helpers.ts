@@ -137,6 +137,8 @@ const subjectStore: Store = {
     matches.set(match.id, match);
     return { ...match };
   },
+  listMatchesOf: async () => [],
+  deleteMatch: async () => undefined,
   getMatch: async (id) => {
     const match = matches.get(id);
     return match === undefined ? null : { ...match };
