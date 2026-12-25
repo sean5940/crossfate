@@ -4,7 +4,7 @@ import type { GuideArticle } from "@/server/guides/guide-types";
 import { hreflangOf, type SiteLocale } from "./locales";
 import { getSiteOrigin, siteRootUrl } from "./site-origin";
 
-export type JsonLdType = "WebSite" | "Organization" | "FAQPage" | "Article" | "WebPage";
+export type JsonLdType = "WebSite" | "Organization" | "FAQPage" | "Article" | "WebPage" | "BreadcrumbList";
 
 export const SCHEMA_ORG_CONTEXT = "https://schema.org";
 
@@ -27,6 +27,7 @@ export const JSONLD_REQUIRED: Readonly<Record<JsonLdType, readonly string[]>> = 
     "description",
   ],
   WebPage: ["@context", "@type", "name", "url", "inLanguage", "description"],
+  BreadcrumbList: ["@context", "@type", "itemListElement"],
 };
 
 const SITE_NAME = "crossfate";
@@ -111,6 +112,20 @@ export function webPageJsonLd(input: {
   });
 }
 
+/** 첫 화면부터 이 쪽까지의 길이다. 주소는 모두 절대 주소다. */
+export function breadcrumbJsonLd(items: readonly { name: string; url: string }[]): string {
+  return serializeJsonLd({
+    "@context": SCHEMA_ORG_CONTEXT,
+    "@type": "BreadcrumbList",
+    itemListElement: items.map(({ name, url }, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name,
+      item: url,
+    })),
+  });
+}
+
 /** `<` 를 이스케이프해 script 안에서 태그가 닫히지 않게 한다. 들여쓰기와 줄바꿈이 없다. */
 export function serializeJsonLd(value: Readonly<Record<string, unknown>>): string {
   return JSON.stringify(value).replace(/</g, "\\u003c");
@@ -150,6 +165,11 @@ export function missingJsonLdProperties(block: unknown): readonly string[] {
   if (type === "FAQPage" && !missing.includes("mainEntity")) {
     const entities = block.mainEntity;
     if (!Array.isArray(entities) || entities.length === 0 || !entities.every(isQuestion)) missing.push("mainEntity");
+  }
+  if (type === "BreadcrumbList" && !missing.includes("itemListElement")) {
+    const items = block.itemListElement;
+    const whole = (item: unknown) => isRecord(item) && !["@type", "position", "name", "item"].some((key) => isBlank(item[key]));
+    if (!Array.isArray(items) || items.length === 0 || !items.every(whole)) missing.push("itemListElement");
   }
   if (type === "Article") {
     for (const key of ["author", "publisher"]) {

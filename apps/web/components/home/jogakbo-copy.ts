@@ -44,6 +44,7 @@ export const HOME_FEATURE_COPY_KO: Readonly<Partial<Record<FeatureEntryKey, Feat
   manseryeok: dateToolCopy("manse"),
   iljin: dateToolCopy("iljin"),
   taekil: dateToolCopy("taekil"),
+  age: { name: "만 나이 계산기", desc: "태어난 날로 오늘 나이와 띠를 봐요" },
 };
 
 /** 입구 하나의 이름과 설명이다. 영어는 표현 자료의 이름을 잇고 첫 기능의 소개를 쓴다. 글이 없으면 null 이다. */

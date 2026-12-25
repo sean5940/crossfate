@@ -1,11 +1,13 @@
 import { typeNames } from "@crossfate/narrate";
 
 import { TYPE_PAGE_LOCALES } from "@/content/type-pages/locales";
+import { BIRTH_YEAR_LOCALES } from "@/i18n/birth-year-locales";
 import { enabledLocales, isSupportedLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { NEWYEAR_LOCALES } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { SANTONG_LOCALES } from "@/i18n/santong-locales";
+import { AGE_PATH, SAMJAE_PATH, YEAR_INFO_YEARS, yearInfoPath } from "@/lib/birth-year/years";
 import { findCompare } from "@/lib/compareGuide";
 import { DATE_TOOL_ENTRIES, dateToolHref } from "@/lib/date-tools/entries";
 import { SONNAL_MONTHS, SONNAL_PATH, sonnalHref } from "@/lib/date-tools/sonnal";
@@ -32,7 +34,10 @@ export type PublicPageKind =
   | "newyear_family"
   | "newyear_ddi"
   | "date_tool"
-  | "sonnal";
+  | "sonnal"
+  | "age"
+  | "year_info"
+  | "samjae";
 
 export interface PublicPage {
   key: string;
@@ -61,6 +66,9 @@ export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | read
   newyear_ddi: NEWYEAR_LOCALES,
   date_tool: ["ko"],
   sonnal: ["ko"],
+  age: BIRTH_YEAR_LOCALES,
+  year_info: BIRTH_YEAR_LOCALES,
+  samjae: BIRTH_YEAR_LOCALES,
 };
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -77,7 +85,7 @@ function entry(
 /**
  * 공개 페이지 등록표. 켜진 언어 가운데 `PAGE_KIND_LOCALES` 가 그 종류에 허락한 언어마다 경로를 둔다.
  * 사이트맵·대체 언어·llms.txt 가 모두 이 경로를 읽는다.
- * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 띠별 신년 운세, 약관, 신년 운세 입구, 가족 띠·삼재, 만세력·오늘의 일진·택일, 손 없는 날, 해설 글 목록, 해설 글이다.
+ * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 띠별 신년 운세, 약관, 신년 운세 입구, 가족 띠·삼재, 만세력·오늘의 일진·택일, 손 없는 날, 나이표·해 소개·삼재, 해설 글 목록, 해설 글이다.
  * 해설 글 갈래는 표지가 켜졌을 때만 만든다.
  */
 export function listPublicPages(env?: Env): readonly PublicPage[] {
@@ -145,6 +153,16 @@ export function listPublicPages(env?: Env): readonly PublicPage[] {
     const pathsOf = (href: string) => new Map(sonnalLocales.map((l) => [l, publicPath(l, href)]));
     pages.push(entry("sonnal:index", "sonnal", null, pathsOf(SONNAL_PATH)));
     for (const month of SONNAL_MONTHS) pages.push(entry(`sonnal:${month}`, "sonnal", month, pathsOf(sonnalHref(month))));
+  }
+
+  const birthYearPages = [
+    { key: "age", kind: "age", slug: null, path: AGE_PATH },
+    ...YEAR_INFO_YEARS.map((year) => ({ key: `year_info:${year}`, kind: "year_info", slug: String(year), path: yearInfoPath(year) }) as const),
+    { key: "samjae", kind: "samjae", slug: null, path: SAMJAE_PATH },
+  ] as const;
+  for (const { key, kind, slug, path } of birthYearPages) {
+    const paths = new Map(localesOf(kind).map((l) => [l, publicPath(l, path)]));
+    if (paths.size > 0) pages.push(entry(key, kind, slug, paths));
   }
 
   if (isIndexingReleased()) {

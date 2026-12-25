@@ -5,6 +5,7 @@ import type { JSX } from "react";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY } from "@/components/newyear/kr-ui";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
+import { AGE_PATH } from "@/lib/birth-year/years";
 import { dateToolHref, type DateTool } from "@/lib/date-tools/entries";
 import { SONNAL_PATH } from "@/lib/date-tools/sonnal";
 
@@ -114,6 +115,18 @@ function SonnalEntry() {
   );
 }
 
+/** 만세력을 보러 온 사람이 나이와 띠만 빨리 보고 싶을 때의 입구다. */
+function AgeEntry() {
+  return (
+    <PatchGrid columns={1}>
+      <Patch tone="kr-yeonssuk" weave href={AGE_PATH} uxKey={dateToolKey("manse", "link_age")}>
+        <span className={`${KR_BRAND} block`}>만 나이 계산기와 나이표</span>
+        <span className={`${KR_CAPTION} mt-1 block`}>태어난 날로 오늘 나이와 띠를 봐요</span>
+      </Patch>
+    </PatchGrid>
+  );
+}
+
 export function DateToolPage({
   tool,
   title,
@@ -145,7 +158,7 @@ export function DateToolPage({
       <div className={`group/tool grid grid-cols-[minmax(0,1fr)] gap-6 ${LAYOUT[tool]}`}>
         <Hero tool={tool} title={title} lead={lead} />
         <DateToolScreen tool={tool} />
-        {tool === "taekil" ? (
+        {tool === "taekil" || tool === "manse" ? (
           // 결과는 두 단을 다 쓰므로 그때는 결과 아래 줄로 내린다.
           <div
             className={
@@ -154,7 +167,7 @@ export function DateToolPage({
             }
           >
             <Guide tool={tool} guides={guides} />
-            <SonnalEntry />
+            {tool === "taekil" ? <SonnalEntry /> : <AgeEntry />}
           </div>
         ) : (
           <Guide tool={tool} guides={guides} />
