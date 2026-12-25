@@ -14,7 +14,7 @@ import { COMPARE_PATHS, COMPARE_SLUGS, LEGAL_PATHS, N_CMP, N_SYS, OFF_LOCALES, O
 import { collectJsonLd } from "./support/json-ld";
 import { HOME_MODULE, REST_MODULE, TYPE_HUB_MODULE, TYPE_MODULE, htmlLangOf, pageCall, renderLocaleLayout, renderUrl } from "./support/page-call";
 import { pathOf, privateLike, restOf, underPath } from "./support/paths";
-import { CALENDAR_PATHS, DATE_TOOL_PATHS, OMIKUJI_URL_EN, OMIKUJI_URL_KO, SONNAL_PATHS, TYPE_HUB_URL_EN, TYPE_HUB_URL_KO, expectedCount, expectedPublicUrls, hubCount, newyearCardCount, newyearDdiIndexCount, newyearEntryCount, newyearFamilyCount, omikujiCount, pp } from "./support/public-urls";
+import { CALENDAR_PATHS, DATE_TOOL_PATHS, OMIKUJI_URL_EN, OMIKUJI_URL_KO, SONNAL_PATHS, TYPE_HUB_URL_EN, TYPE_HUB_URL_KO, expectedCount, expectedPublicUrls, hubCount, newyearCardCount, newyearDdiIndexCount, newyearEntryCount, newyearFamilyCount, newyearTojeongCount, omikujiCount, pp } from "./support/public-urls";
 import { attempt } from "./support/tc-helpers";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
 import { robotsAllows, robotsSitemaps } from "./support/robots";
@@ -125,8 +125,8 @@ describe("env: 공개 경로 도우미", () => {
     for (const l of ["ko", "en"]) {
       expect(expectedPublicUrls([l]), l).toHaveLength(expectedCount(l));
     }
-    expect(expectedCount("ko")).toBe(1 + N_SYS + N_CMP + 32 + 12 + LEGAL_PATHS.ko!.length + 1 + 2 + hubCount("ko") + omikujiCount("ko") + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + newyearEntryCount("ko") + newyearDdiIndexCount("ko") + newyearCardCount("ko") + newyearFamilyCount("ko") + 1 + 16 + 13);
-    expect(expectedCount("en")).toBe(1 + N_SYS + N_CMP + 32 + 12 + 3 + 1 + 2 + hubCount("en") + omikujiCount("en") + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + newyearEntryCount("en") + newyearDdiIndexCount("en") + newyearCardCount("en") + newyearFamilyCount("en") + 1 + 1 + 2);
+    expect(expectedCount("ko")).toBe(1 + N_SYS + N_CMP + 32 + 12 + LEGAL_PATHS.ko!.length + 1 + 2 + hubCount("ko") + omikujiCount("ko") + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + newyearEntryCount("ko") + newyearDdiIndexCount("ko") + newyearCardCount("ko") + newyearTojeongCount("ko") + newyearFamilyCount("ko") + 1 + 16 + 13);
+    expect(expectedCount("en")).toBe(1 + N_SYS + N_CMP + 32 + 12 + 3 + 1 + 2 + hubCount("en") + omikujiCount("en") + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + newyearEntryCount("en") + newyearDdiIndexCount("en") + newyearCardCount("en") + newyearTojeongCount("en") + newyearFamilyCount("en") + 1 + 1 + 2);
     expect(expectedCount("ja")).toBe(1 + N_SYS + N_CMP + 32 + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length);
   });
 
