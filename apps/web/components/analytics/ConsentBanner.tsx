@@ -59,17 +59,18 @@ export function ConsentBanner({ messages, privacyHref, onChoose }: ConsentBanner
       data-ux-key={`${KEY}.banner`}
       className="fixed inset-x-0 bottom-0 z-50 border-t border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3"
     >
-      <div className="mx-auto flex max-w-2xl flex-col gap-3">
-        <p data-ux-key={`${KEY}.banner_text`} className="text-sm leading-relaxed text-[var(--color-text)]">
-          {messages.text}
+      {/* 처리방침 링크를 안내 문장 끝에 이어 붙여 띠 높이를 줄인다. 폭 375 에서 띠가 첫 화면의 20% 를 덮었다. */}
+      <div className="mx-auto flex max-w-2xl flex-col gap-2">
+        <p className="text-sm leading-normal text-[var(--color-text)]">
+          <span data-ux-key={`${KEY}.banner_text`}>{messages.text}</span>{" "}
+          <Link
+            href={privacyHref}
+            data-ux-key={`${KEY}.privacy_link`}
+            className="text-[var(--color-gold-soft)] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-gold-soft)]"
+          >
+            {messages.privacyLink}
+          </Link>
         </p>
-        <Link
-          href={privacyHref}
-          data-ux-key={`${KEY}.privacy_link`}
-          className="text-sm text-[var(--color-gold-soft)] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-gold-soft)]"
-        >
-          {messages.privacyLink}
-        </Link>
         <div className="flex gap-3">
           <button
             type="button"
