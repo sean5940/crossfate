@@ -82,6 +82,8 @@ if (wants("layers")) {
   await put("map.webp", await page.evaluate((b) => save(dilate(shoot(b, { steps: 33, out: 1 }, { scale: 0.5, raw: true })), "image/webp", 1), BELL_BOX));
   await put("striker.webp", await page.evaluate((b) => save(shoot(b, { show: "striker", passes: 96 }, { scale: 0.8 }), "image/webp", 0.8), STRIKER_BOX));
 }
+// 첫 화면 입구에 88px 폭으로 놓는 작은 종이다.
+if (wants("entry")) await put("entry.webp", await page.evaluate((b) => save(shoot(b, { steps: 33, passes: 96 }, { scale: 0.29 }), "image/webp", 0.8), BELL_BOX));
 if (wants("steps")) {
   for (let n = 0; n <= 33; n += 1) await put(`step/${two(n)}.webp`, await page.evaluate(({ b, n }) => save(shoot(b, { steps: n, passes: 96 }, { scale: 0.75 }), "image/webp", 0.72), { b: BELL_BOX, n }));
 }

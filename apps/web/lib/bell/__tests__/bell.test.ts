@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { bellCopy, bellLines, bellReading } from "@/content/bell";
 import { BELL_LOCALES } from "@/i18n/bell-locales";
-import { BELL_LAYERS, STRIKER_SRC, bellPreviewSrc, bellStepSrc } from "@/lib/bell/art";
+import { BELL_ENTRY_SRC, BELL_LAYERS, STRIKER_SRC, bellPreviewSrc, bellStepSrc } from "@/lib/bell/art";
 import { fillBell } from "@/lib/bell/fill";
 import { BELL_GOAL, BELL_PIECES, piecesOf, readPassedStrikes } from "@/lib/bell/pieces";
 import { bellClock, crossedNewYear } from "@/lib/bell/when";
@@ -145,6 +145,6 @@ describe("미리 구운 그림", () => {
   });
 
   it("화면이 겹쳐 그리는 층이 모두 있다", () => {
-    expect([BELL_LAYERS.base, ...BELL_LAYERS.shells, BELL_LAYERS.map, STRIKER_SRC].filter((src) => !existsSync(file(src)))).toEqual([]);
+    expect([BELL_LAYERS.base, ...BELL_LAYERS.shells, BELL_LAYERS.map, STRIKER_SRC, BELL_ENTRY_SRC].filter((src) => !existsSync(file(src)))).toEqual([]);
   });
 });

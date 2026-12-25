@@ -36,6 +36,8 @@ export function bellPreviewSrc(pieces: number): string {
 export const BELL_STEP_SIZE = { width: 684, height: 1448 } as const;
 export const STRIKER_SIZE = { width: 1186, height: 1307 } as const;
 export const STRIKER_SRC = `${BELL_ART_BASE}/striker.webp`;
+/** 첫 화면 입구의 작은 종이다. 비율은 단계 그림과 같다. */
+export const BELL_ENTRY_SRC = `${BELL_ART_BASE}/entry.webp`;
 export const BELL_LAYERS = {
   base: `${BELL_ART_BASE}/base.webp`,
   shells: [`${BELL_ART_BASE}/shell-0.webp`, `${BELL_ART_BASE}/shell-1.webp`, `${BELL_ART_BASE}/shell-2.webp`],

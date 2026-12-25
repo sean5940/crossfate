@@ -10,8 +10,7 @@ import { bellCopy } from "@/content/bell";
 import { isBellLocale } from "@/i18n/bell-locales";
 import type { AppLocale } from "@/i18n/config";
 import { publicPath } from "@/i18n/public-path";
-import { BELL_PIECES } from "@/lib/bell/pieces";
-import { BELL_STEP_SIZE, bellStepSrc } from "@/lib/bell/art";
+import { BELL_ENTRY_SRC, BELL_STEP_SIZE } from "@/lib/bell/art";
 import { isBellSeason } from "@/server/bell/season";
 
 export function BellEntry({ locale, now, className }: { locale: AppLocale; now: Date; className?: string }): JSX.Element | null {
@@ -24,7 +23,7 @@ export function BellEntry({ locale, now, className }: { locale: AppLocale; now: 
           <span className="relative block h-28 w-22 shrink-0 overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element -- 이미 구워 둔 작은 그림이라 이미지 최적화를 거치지 않는다 */}
             <img
-              src={bellStepSrc(BELL_PIECES)}
+              src={BELL_ENTRY_SRC}
               alt=""
               width={BELL_STEP_SIZE.width}
               height={BELL_STEP_SIZE.height}
