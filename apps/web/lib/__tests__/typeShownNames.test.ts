@@ -35,6 +35,9 @@ describe("유형 해설 페이지의 앞말 붙은 이름", () => {
       expect(prefixedTypeNames(key, locale).length, locale).toBeGreaterThan(0);
       for (const name of prefixedTypeNames(key, locale)) expect(line.includes(name)).toBe(true);
     }
+    // 일본어 이름은 꾸미는 말로 시작해 낫표로 두른다.
+    const ja = shownAsLine(key, "ja") ?? "";
+    for (const name of prefixedTypeNames(key, "ja")) expect(ja).toContain(`「${name}」`);
     expect(shownAsLine(key, "th")).toBeNull();
     expect(prefixedTypeNames(key, "th")).toEqual([]);
   });

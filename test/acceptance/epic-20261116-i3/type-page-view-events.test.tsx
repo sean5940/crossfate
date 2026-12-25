@@ -2,7 +2,7 @@
 // @vitest-environment-options {"url": "https://crossfate.app/"}
 
 /**
- * TC-epic-20261116-i3-010(widget, `baseline: green`): 한국어 유형 페이지를 열면 type_page_view 가 type_key 와 함께 1건 나가고 영어 유형 페이지와 동의하지 않은 문맥에서는 0건이다.
+ * TC-epic-20261116-i3-010(widget, `baseline: green`): 한국어 유형 페이지를 열면 type_page_view 가 type_key 와 함께 1건 나가고 영어 유형 페이지도 1건이며 동의하지 않은 문맥에서는 0건이다.
  *
  * 렌더할 요소는 `await TypePage({ params })` 가 낸 요소를 문구 공급자로 감싼 것이다(ADR-0032 유형 페이지 시험 진입점. 앞 증분 `task1-events` 시험과 같은 꼴).
  * 머리 단언은 `TYPE_KEYS` 32개와 GA4 대역 1건(`trackEvent('result_section_view', …)` 한 번에 1건)이다.
@@ -77,7 +77,7 @@ async function openTypePage(locale: AppLocale, slug: string): Promise<void> {
 const named = (probe: Probe, name: string) => eventsOf(probe).filter((call) => call.name === name);
 
 describe("유형 페이지 보기 이벤트", () => {
-  it("TC-epic-20261116-i3-010 한국어 유형 페이지를 열면 type_page_view 가 type_key 와 함께 1건 나가고 영어 유형 페이지와 동의하지 않은 문맥에서는 0건이다", async () => {
+  it("TC-epic-20261116-i3-010 한국어 유형 페이지를 열면 type_page_view 가 type_key 와 함께 1건 나가고 영어 유형 페이지도 1건이며 동의하지 않은 문맥에서는 0건이다", async () => {
     // 머리: GA4 대역이 이벤트 한 건을 잡는다.
     expectProbeCatchesEvent();
 
@@ -110,10 +110,11 @@ describe("유형 페이지 보기 이벤트", () => {
     expect(named(probe, "calc_start"), "(나) calc_start 수").toHaveLength(0);
     cleanup();
 
-    // (다) 영어 유형 페이지(/en/type/<slug>)를 렌더한다.
+    // (다) 영어 유형 페이지(/en/type/<slug>)를 렌더한다. PR #1139 부터 영어도 한국어와 같은 문답 화면이라 보기 이벤트가 나간다.
     probe.calls.length = 0;
     await openTypePage("en", enSlug);
-    expect(named(probe, "type_page_view"), "(다) en 렌더 뒤 type_page_view 수").toHaveLength(0);
+    expect(named(probe, "type_page_view"), "(다) en 렌더 뒤 type_page_view 수").toHaveLength(1);
+    expect(customParamsOf(named(probe, "type_page_view")[0]!), "(다) type_page_view 사용자 정의 매개변수").toEqual({ type_key: t });
     expect(named(probe, "calc_start"), "(다) calc_start 수").toHaveLength(0);
     cleanup();
 

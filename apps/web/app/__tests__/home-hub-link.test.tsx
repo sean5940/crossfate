@@ -55,12 +55,12 @@ describe("홈 유형 목록 링크", () => {
     expect(hub.compareDocumentPosition(firstSection)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
-  it("영어 홈에는 유형 목록 링크가 없다", async () => {
+  it("영어 홈에는 영어 유형 목록으로 가는 링크가 하나 있다", async () => {
     vi.stubEnv("SEO_GEO_AEO_INDEXING", "on");
     const main = await homeMain("en");
     // 영어 홈이 실제로 그려졌는지 제목으로 먼저 확인한다.
     expect(main.querySelector("h1")).not.toBeNull();
-    expect(main.querySelectorAll(HUB)).toHaveLength(0);
-    expect(main.querySelectorAll('a[href$="/type"]')).toHaveLength(0);
+    expect(main.querySelectorAll(HUB)).toHaveLength(1);
+    expect(main.querySelectorAll('a[href="/en/type"]')).toHaveLength(1);
   });
 });
