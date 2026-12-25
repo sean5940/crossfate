@@ -30,7 +30,7 @@ import { isOmikujiLocale } from "@/server/omikuji/paths";
 import type { SiteLocale } from "./locales";
 import { publicPageHeading, publicPageTitle } from "./page-seo";
 import { findPublicPage, type PublicPage, type PublicPageKind } from "./public-pages";
-import { defaultShareCard, shareCardMetadata, shareTitle, type ShareArt, type ShareCard } from "./share-card";
+import { defaultShareCard, SHARE_PREVIEW_SIZE, shareCardMetadata, shareTitle, type ShareArt, type ShareCard } from "./share-card";
 
 type CardOf = (page: PublicPage, locale: SiteLocale) => ShareCard;
 
@@ -89,6 +89,8 @@ const BIRTH_YEAR_CARDS: Readonly<
 const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   home: (_, locale) => defaultShareCard(locale),
   legal: (_, locale) => defaultShareCard(locale),
+  // 종 화면은 울린 횟수마다 구워 둔 종 그림(`public/bell-art`)을 `ownImage` 로 단다.
+  bell: (_, locale) => defaultShareCard(locale),
   system: (page, locale) => ({ ...headed(page, locale), art: { kind: "system", slugs: [slugOf(page)] } }),
   compare: (page, locale) => {
     const guide = findCompare(locale, slugOf(page));
@@ -265,11 +267,14 @@ export interface SharePreviewText {
 /**
  * 공개 페이지의 `openGraph`·`twitter` 메타데이터다. `generateMetadata` 가 펼쳐 넣는다.
  * 주소는 루트 레이아웃의 `metadataBase` 가 절대 주소로 바꾼다. 등록표에 그 언어판이 없으면 기본 그림을 단다.
+ * `ownImage` 는 공통 틀로 그리지 않은 그 화면만의 그림(1200x630 JPEG)이다. 있으면 카드 그림 대신 단다.
  */
-export function sharePreview(page: PublicPage | null, locale: SiteLocale, text: SharePreviewText): Pick<Metadata, "openGraph" | "twitter"> {
+export function sharePreview(page: PublicPage | null, locale: SiteLocale, text: SharePreviewText, ownImage?: string): Pick<Metadata, "openGraph" | "twitter"> {
   const path = page?.paths.get(locale);
   const card = page && path !== undefined ? shareCardOf(page, locale) : defaultShareCard(locale);
-  return withText(card, locale, text, path);
+  const preview = withText(card, locale, text, path);
+  if (ownImage === undefined) return preview;
+  return { ...preview, openGraph: { ...preview.openGraph, images: [{ url: ownImage, ...SHARE_PREVIEW_SIZE, type: "image/jpeg", alt: text.title }] } };
 }
 
 /** 색인하지 않는 해별 쪽이다. 여든 장을 그리지 않고 그 해의 띠를 그린 신년 그림을 함께 쓴다. */

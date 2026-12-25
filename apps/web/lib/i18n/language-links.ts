@@ -2,6 +2,7 @@
  * 언어 고르기 줄이 쓰는 링크 목록이다 (ADR-0076 2.10·6절). 등록표만 읽는 순수 모듈이다.
  */
 import { isTypePageLocale } from "@/content/type-pages/locales";
+import { isBellLocale } from "@/i18n/bell-locales";
 import { isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { DEFAULT_LOCALE, enabledLocales, isSupportedLocale, type AppLocale, type SupportedLocale } from "@/i18n/config";
 import { isFortuneCalendarLocale } from "@/i18n/fortune-calendar-locales";
@@ -99,6 +100,9 @@ const SHARED_ROUTES = [
 /** 산통 뽑기 화면이다. 번역을 마친 언어에만 있다(i18n/santong-locales.ts). */
 const SANTONG_ROUTES = ["/santong", "/santong/result/[day]/[n]", "/santong/s/[shareId]"] as const;
 
+/** 제야의 종 화면이다. 글을 마친 언어에만 있다(i18n/bell-locales.ts). */
+const BELL_ROUTES = ["/bell"] as const;
+
 /** 신년 운세 화면이다. 번역을 마친 언어에만 있다(i18n/newyear-locales.ts). */
 const NEWYEAR_ROUTES = [
   "/newyear",
@@ -119,6 +123,7 @@ function translatedRoutes(locale: OperatorLocale): readonly string[] {
   return [
     ...COMMON_ROUTES,
     ...(isSantongLocale(locale) ? SANTONG_ROUTES : []),
+    ...(isBellLocale(locale) ? BELL_ROUTES : []),
     ...(isNewyearLocale(locale) ? NEWYEAR_ROUTES : []),
     ...(isFortuneCalendarLocale(locale) ? GROUP_ROUTES : []),
     ...(isBirthYearLocale(locale) ? BIRTH_YEAR_ROUTES : []),
@@ -136,12 +141,13 @@ export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string
   ko: [
     ...SHARED_ROUTES,
     ...SANTONG_ROUTES,
+    ...BELL_ROUTES,
     ...NEWYEAR_ROUTES,
     ...BIRTH_YEAR_ROUTES,
     ...GROUP_ROUTES,
     "/group/[id]/checkout",
   ],
-  en: [...SHARED_ROUTES, ...SANTONG_ROUTES, ...NEWYEAR_ROUTES, ...GROUP_ROUTES],
+  en: [...SHARED_ROUTES, ...SANTONG_ROUTES, ...BELL_ROUTES, ...NEWYEAR_ROUTES, ...GROUP_ROUTES],
   ja: translatedRoutes("ja"),
   "zh-hant": translatedRoutes("zh-hant"),
   th: translatedRoutes("th"),
