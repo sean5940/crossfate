@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 
+import { BellEntry } from "@/components/bell/BellEntry";
 import { DateToolEntryTracker } from "@/components/date-tools/DateToolEntryTracker";
 import { FaqList } from "@/components/FaqList";
 import { HomeDashboard } from "@/components/home/HomeDashboard";
@@ -100,6 +101,8 @@ export default async function Home({ params }: Params) {
 
       {/* 넓은 폭에서는 오른쪽 단이 된다. 긴 왼쪽 단 옆에 서도록 두 줄에 걸친다. */}
       <div className="mt-4 flex min-w-0 flex-col gap-4 min-[1100px]:col-start-2 min-[1100px]:row-span-2 min-[1100px]:mt-0">
+        {/* 12월 25일부터 설까지만 나온다. 날짜는 요청 시각으로 본다. */}
+        <BellEntry locale={appLocale} now={new Date()} />
         <HomeFeatureList locale={appLocale} open={open} />
         {dateToolsOpen && <DateToolEntryTracker place="home" />}
         <HomeOmikujiEntry locale={appLocale} />

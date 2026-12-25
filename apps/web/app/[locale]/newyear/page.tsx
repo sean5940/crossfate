@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { submitNewyearInput } from "@/app/[locale]/newyear/actions";
+import { BellEntry } from "@/components/bell/BellEntry";
 import { privacyPolicyHref } from "@/components/forms/PrivacySummary";
 import { newyearDdiCopy } from "@/components/newyear/newyear-copy";
 import { newyearPageLocale } from "@/components/newyear/newyear-page";
@@ -17,6 +18,9 @@ import { newyearEntryPageDescription, newyearEntryPageTitle } from "@/server/seo
 import { findPublicPage } from "@/server/seo/public-pages";
 
 type Params = Promise<{ locale: string }>;
+
+/** 종으로 잇는 조각을 요청한 날짜로 켜고 끈다. 빌드 때 굳으면 설이 지나도 남는다. */
+export const dynamic = "force-dynamic";
 
 /** 입구는 검색에 연다(ADR-0085). 결과는 `/newyear/me` 와 `/newyear/r/*` 로 주소가 갈려 있고 거기서 색인을 막는다. */
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
@@ -50,6 +54,7 @@ export default async function NewyearInputPage({ params }: { params: Params }) {
         uxKey="ux.newyear_screens.01.family"
         className="mt-0.5 min-[1100px]:max-w-[936px]"
       />
+      <BellEntry locale={locale} now={new Date()} className="mt-0.5 min-[1100px]:max-w-[936px]" />
       <KrPiece className="mt-0.5 min-[1100px]:max-w-[936px]">
         <h2 className={KR_BRAND}>{newyearDdiCopy(locale).crumbList}</h2>
         <DdiGrid locale={locale} current={null} />

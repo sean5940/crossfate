@@ -2,8 +2,10 @@ import { typeNames } from "@crossfate/narrate";
 
 import { omikujiCopy } from "@/components/omikuji/copy-by-locale";
 import { frameCopy } from "@/components/ui/frame-copy";
+import { bellCopy } from "@/content/bell";
 import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import { isTypePageLocale } from "@/content/type-pages/locales";
+import { isBellLocale } from "@/i18n/bell-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { fmt } from "@/i18n/format";
@@ -129,6 +131,9 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
       return newyearFamilyPageTitle(locale);
     case "sonnal":
       return withBrand(sonnalHeading(page, locale), locale);
+    case "bell":
+      if (!isBellLocale(locale)) throw missing(page, locale);
+      return withBrand(bellCopy(locale).seo.title, locale);
     case "newyear_ddi":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiPageTitle(ddiSlugOfPage(page, locale), locale);
@@ -225,6 +230,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale): string 
       return newyearFamilyCopy(locale).title;
     case "sonnal":
       return sonnalHeading(page, locale);
+    case "bell":
+      if (!isBellLocale(locale)) throw missing(page, locale);
+      return bellCopy(locale).play.heading;
     case "newyear_ddi":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiPageHeading(ddiSlugOfPage(page, locale), locale);
