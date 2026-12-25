@@ -476,7 +476,9 @@ export function readGiven(word: string): KoreanReading[] {
   for (let at = 1; at < word.length; at += 1) {
     const [head, tail] = [word.slice(0, at), word.slice(at)];
     const carried = awkward(head, tail) ? CARRIED : 0;
-    found.push(...pair(head, tail).map((one) => ({ ...one, score: one.score + carried })));
+    // oo 는 한 소리다. `Noon` 을 노온으로 가르지 않는다. `Seoon`(서온)처럼 목록에 있는 이름만 받는다.
+    const cut = head.endsWith("o") && tail.startsWith("o");
+    found.push(...pair(head, tail).filter(({ how }) => !cut || how === "known").map((one) => ({ ...one, score: one.score + carried })));
   }
   return ranked(found);
 }

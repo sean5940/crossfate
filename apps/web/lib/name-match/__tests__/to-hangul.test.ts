@@ -46,7 +46,11 @@ describe("친 이름 읽기", () => {
     const [en, ja] = [await HANGUL_LOADERS.en!(), await HANGUL_LOADERS.ja!()];
     expect(guessName("Boji", en)).toEqual({ ok: false, fault: "rude" });
     for (const typed of ["Bo-ji", "Ja ji", "ByeongSin", "Ho-mo"]) expect(guessName(typed, en), typed).toEqual({ ok: false, fault: "rude" });
-    expect(guessName("ぼじ", ja)).toEqual({ ok: false, fault: "rude" });
+    // 성이나 다른 이름이 붙어 길어져도 띄어 친 낱말 하나가 욕이면 거른다.
+    for (const typed of ["Sarah Boji", "Boji-Maria", "Emily Jaji", "Namgoong Byungshin", "Michin Park", "Kim Homo"]) expect(guessName(typed, en), typed).toEqual({ ok: false, fault: "rude" });
+    for (const typed of ["Libo Gina", "Bojidar Ivan", "Mi Chin Lee", "Kapil Sibal", "Maria Santos"]) expect(guessName(typed, en).ok, typed).toBe(true);
+    expect(guessName("Shin Lim", en)).toEqual({ ok: true, options: ["신임"], by: ["list"] });
+    for (const typed of ["ぼじ", "ぼじ ゆか"]) expect(guessName(typed, ja), typed).toEqual({ ok: false, fault: "rude" });
     expect(guessName("시발", null)).toEqual({ ok: false, fault: "rude" });
     expect(guessName("Jot", en)).toEqual({ ok: true, options: ["조트"], by: ["sound"] });
     for (const locale of ["ko", "en", "ja"] as const) expect(nameMatchCopy(locale).desk.faults.rude, locale).not.toBe("");

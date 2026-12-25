@@ -511,6 +511,7 @@ boris 보리스
 bradford 브래드퍼드
 brendan 브렌던
 bridget 브리짓
+bush 부시
 cairo 카이로
 caitlyn 케이틀린
 calliope 칼리오페
@@ -572,6 +573,7 @@ emery 에머리
 emmanuel 이매뉴얼 엠마누엘
 enzo 엔초 엔조
 ernest 어니스트
+eula 율라
 evangeline 이밴절린 에반젤린
 everett 에버렛
 ezekiel 이지키얼 에제키엘
@@ -657,6 +659,7 @@ kendall 켄들
 kenichi 겐이치
 kenji 겐지
 kenta 겐타
+keon 키온
 kieran 키런
 kirsten 커스틴
 klaus 클라우스
@@ -717,6 +720,7 @@ micah 마이카
 michel 미셸
 michiko 미치코
 miley 마일리
+minami 미나미
 miriam 미리엄
 moran 모런
 moses 모지스 모세
@@ -785,16 +789,19 @@ sloan 슬론
 solomon 솔로몬
 sonia 소냐
 sonya 소냐
+soren 쇠렌 소렌
 sota 소타
 sue 수
 susanna 수재나
 susie 수지
 suzanne 수잰 수잔
+tai 타이
 takashi 다카시
 takeshi 다케시
 tamara 태머라 타마라
 taro 다로
 tatum 테이텀
+teo 테오
 terence 테런스
 teri 테리
 terrance 테런스
@@ -805,6 +812,7 @@ tomoko 도모코
 travis 트래비스
 trey 트레이
 tyrone 타이론
+una 우나
 valentine 밸런타인
 valerie 밸러리 발레리
 vaughn 본
@@ -1140,6 +1148,7 @@ fu 푸
 fuad 푸아드
 fuentes 푸엔테스
 gandhi 간디
+ganga 강가
 gao 가오
 ghassan 갓산
 gil 길
@@ -1152,6 +1161,7 @@ guerrero 게레로
 gunawan 구나완
 guo 궈
 gupta 굽타
+halim 할림
 hamzah 함자
 hanan 하난
 hang 항
@@ -1171,6 +1181,7 @@ hoa 호아
 hoang 호앙
 hu 후
 huang 황
+hui 후이
 hung 훙 흥
 huong 흐엉
 husain 후사인
@@ -1215,6 +1226,7 @@ kalpana 칼파나
 kamal 카말
 kapoor 카푸르 커푸어
 karan 카란
+karim 카림
 kartini 카르티니
 kavita 카비타
 kee 키 기
@@ -1340,6 +1352,7 @@ quang 꽝
 quynh 꾸인
 rae 레이 래
 rafael 라파엘
+rahim 라힘
 rahman 라만
 rahmat 라맛
 raj 라지
@@ -1385,6 +1398,8 @@ santiago 산티아고
 santos 산토스
 saoirse 시어셔 시얼샤
 satish 사티시
+selim 셀림
+selin 셀린
 sergio 세르히오
 serrano 세라노
 setiawan 스티아완
@@ -1396,6 +1411,8 @@ shetty 셰티
 shilpa 실파
 shruti 슈루티
 shweta 슈웨타
+sibal 시밸
+sina 시나
 sinead 시네이드
 singh 싱
 sinha 신하

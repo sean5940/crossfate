@@ -218,8 +218,17 @@ const SURNAME_ALONE: Readonly<Record<string, readonly Read[]>> = {
 /** 성과 이름을 붙여 적은 것을 가를 때 쓰는 가장 짧은 성이다. 더 짧으면 다른 나라 이름이 걸린다. */
 const JOINED_SURNAME = 3;
 
+/** 부호를 떼어도 영어 글자가 되지 않는 글자다. 베트남, 폴란드, 북유럽, 독일, 터키 이름에 든다. */
+const LATIN: Readonly<Record<string, string>> = { đ: "d", ð: "d", ł: "l", ø: "o", æ: "ae", œ: "oe", ß: "ss", þ: "th", ı: "i" };
+
 function wordsOf(typed: string): Word[] | null {
-  const plain = typed.normalize("NFD").replace(/[\u0300-\u036f.'\u2018\u2019]/g, "").trim();
+  const plain = typed
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f.'\u2018\u2019]/g, "")
+    .replace(/[đĐðÐłŁøØæÆœŒßþÞı]/g, (one) => LATIN[one.toLowerCase()]!)
+    // 휴대폰 자판은 붙임표를 긴 줄로 바꾸기도 한다.
+    .replace(/[\u2010-\u2015]/g, "-")
+    .trim();
   const words: Word[] = [];
   for (const chunk of plain.split(/\s+/).filter(Boolean)) {
     const parts = chunk.split("-").filter(Boolean);
@@ -270,8 +279,7 @@ function readWord(word: Word): Read[] {
   const listed = (ENGLISH_NAMES.get(text) ?? []).map(as("list"));
   const korean = koreanOf(word);
   if (word.pair !== undefined) return korean.names.map(as("korean"));
-  const alone = SURNAME_ALONE[text];
-  if (alone !== undefined) return [...alone];
+  if (Object.hasOwn(SURNAME_ALONE, text)) return [...SURNAME_ALONE[text]!];
   const syllables = readSyllable(text);
   const alones = syllables.filter(({ how }) => how === "known").map(({ hangul }) => hangul);
   // `Yeun` 처럼 성이면서 흔한 이름으로도 읽히면 둘 다 낸다.
@@ -292,13 +300,15 @@ function readWord(word: Word): Read[] {
 /** 여러 낱말 가운데 하나로 읽는다. 맨 앞의 `Kim` 은 성이 아니라 이름이다. */
 const inOrder = (word: Word, at: number): Read[] => (at === 0 && word.text === "kim" ? [as("list")("킴")] : readWord(word));
 
-/** 낱말마다의 후보를 이어 붙인다. 첫 낱말의 첫 후보가 앞선다. */
+/** 낱말마다의 후보를 이어 붙인다. 첫 낱말의 첫 후보가 앞선다. 소리가 없는 낱말(`Sarah H` 의 H)은 건너뛴다. */
 function joined(words: readonly (readonly Read[])[]): Read[] {
   let all: Read[] = [];
-  words.forEach((choices, at) => {
-    all = at === 0 ? [...choices] : all.flatMap((start) => choices.map((next) => ({ hangul: start.hangul + next.hangul, by: mixed(start.by, next.by) })));
-  });
-  return unique(all);
+  for (const choices of words.filter(({ length }) => length > 0)) {
+    const next = all.length === 0 ? choices : all.flatMap((start) => choices.map((one) => ({ hangul: start.hangul + one.hangul, by: mixed(start.by, one.by) })));
+    // 앞의 셋만 남긴다. 모두 이어 두면 낱말이 늘 때마다 몇 곱절로 는다.
+    all = unique(next).slice(0, MAX_OPTIONS);
+  }
+  return all;
 }
 
 /** 하나라도 소리대로 적었으면 그렇게 밝힌다. 모두 한국 이름일 때만 한국 이름이다. */
@@ -386,8 +396,10 @@ function fullName(words: readonly Word[]): Read[] {
 
 /** 로마자가 아닌 글자가 있으면 null 이다. 한국 성이 있으면 앞에 세우고 그 밖에는 띄어 쓴 낱말마다 옮겨 붙인다. */
 export function hangulOfEnglish(typed: string): HangulGuess | null {
-  const words = wordsOf(typed);
-  if (words === null || words.length === 0) return null;
+  const all = wordsOf(typed);
+  if (all === null || all.length === 0) return null;
+  // 가운데 이름의 머리글자는 옮기지 않는다. `John F. Kennedy` 는 존프케네디가 아니라 존케네디다.
+  const words = all.filter(({ text }, at) => at === 0 || at === all.length - 1 || !/^[^aeiouy]$/.test(text));
   let reads: Read[] = [];
   if (words.length > 1) {
     const [first, last] = [words[0]!.text, words.at(-1)!.text];
@@ -397,7 +409,8 @@ export function hangulOfEnglish(typed: string): HangulGuess | null {
     const surnamed = strongSurname(last) || (strongSurname(first) && (!known || readSyllable(last)[0]?.how === "known"));
     reads = known && !surnamed ? together : fullName(words);
     // 띄어 쓴 두 글자는 성을 찾지 못했어도 이름 하나로 본다. `Tae Yang` 처럼 둘 다 되면 뒤에 붙인다.
-    if (reads.length === 0 || (!surnamed && reads[0]!.by !== "korean" && together.length > 0)) reads = together;
+    // 앞이 다른 나라에서 흔한 이름이면 바꾸지 않는다. `Sam Chung` 은 삼정이 아니라 샘정이다.
+    if (reads.length === 0 || (!surnamed && reads[0]!.by !== "korean" && together.length > 0 && !ENGLISH_NAMES.has(first))) reads = together;
     else if (known) reads = unique([...reads, ...together]);
   }
   if (reads.length === 0) reads = words.length === 1 ? readWord(words[0]!) : joined(words.map(inOrder));

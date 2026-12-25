@@ -40,7 +40,10 @@ export function guessName(typed: string, toHangul: ToHangul | null): NameGuess {
   const read = guess.options.map((name, at) => ({ name, by: guess.by[at]! }));
   const countable = read.filter(({ name }) => readHangulName(name).ok);
   if (countable.length === 0) return { ok: false, fault: "long" };
-  const kept = countable.filter(({ name }) => !readsRude(name));
+  // 성을 붙여 길어진 이름은 낱말 하나씩 따로 옮겨 본다. `Sarah Boji` 의 뒤 낱말만 옮기면 욕이다.
+  const words = [/\s+/, /[\s・-]+/].flatMap((gap) => typed.trim().split(gap));
+  const rude = words.flatMap((word) => toHangul(word)?.options ?? []).filter((one) => readsRude(one, true));
+  const kept = countable.filter(({ name }) => !readsRude(name) && !rude.some((one) => name.includes(one)));
   return kept.length === 0 ? { ok: false, fault: "rude" } : { ok: true, options: kept.map(({ name }) => name), by: kept.map(({ by }) => by) };
 }
 

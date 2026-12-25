@@ -140,6 +140,10 @@ describe("성의 차례", () => {
     expect(options("Hana Kim")[0]).toBe("김하나");
   });
 
+  it.each([["Sam Chung", "샘정"], ["Sam Han", "샘한"], ["Dan Suh", "댄서"], ["Dan Ko", "댄고"]])("흔한 다른 나라 이름 뒤에 성이 와도 %s 는 %s", (typed, hangul) => {
+    expect(options(typed)[0]).toBe(hangul);
+  });
+
   it("성만 치면 두 꼴을 다 낸다", () => {
     expect([options("Kim"), options("Lee"), options("Park"), options("Choi")]).toEqual([["김", "킴"], ["리", "이"], ["박", "파크"], ["최", "초이"]]);
     expect(["Kang", "Han", "Hwang", "Nam", "Yang", "Baek"].map((typed) => options(typed)[0])).toEqual(["강", "한", "황", "남", "양", "백"]);
@@ -160,6 +164,25 @@ describe("다른 나라 이름", () => {
   it("목록의 이름은 Kim 을 빼면 첫 후보가 목록 그대로다", () => {
     const moved = [...ENGLISH_NAMES].filter(([name, hangul]) => options(name)[0] !== hangul[0]).map(([name]) => name);
     expect(moved).toEqual(["kim"]);
+  });
+
+  it.each([["Tai", "타이"], ["Teo", "테오"], ["Una", "우나"], ["Karim", "카림"], ["Selin", "셀린"], ["Minami", "미나미"], ["Hui", "후이"], ["Rook", "루크"], ["Hook", "후크"], ["Noon", "눈"]])("한국 이름과 글자가 겹쳐도 %s 는 %s", (typed, hangul) => {
+    expect(options(typed)[0]).toBe(hangul);
+  });
+
+  it.each([
+    ["George W. Bush", "조지부시"], ["John F. Kennedy", "존케네디"], ["Samuel H. Kim", "새뮤얼김"], ["Emily R", "에밀리"], ["Sarah H Lee", "세라리"], ["R Kim", "김"], ["Kim O Sung", "김오성"],
+  ])("머리글자는 옮기지 않는다. %s 는 %s", (typed, hangul) => {
+    expect(options(typed)[0]).toBe(hangul);
+  });
+
+  it.each([["\u0110\u1ee9c", "득"], ["Nguy\u1ec5n V\u0103n \u0110\u1ee9c", "응우옌반득"], ["S\u00f8ren", "쇠렌"], ["Min\u2013jun", "민준"]])("제 글자로 친 %s 도 읽는다", (typed, hangul) => {
+    expect(options(typed)[0]).toBe(hangul);
+  });
+
+  it("사람 이름이 아닌 글과 긴 글에도 멈추지 않는다", () => {
+    expect(options("constructor")).toEqual(["콘스트럭터"]);
+    expect(options("Sarah ".repeat(40))).toHaveLength(3);
   });
 
   it("미국에서 흔한 성 200개를 소리 규칙에 맡기지 않는다", () => {
