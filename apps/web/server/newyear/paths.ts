@@ -1,4 +1,5 @@
 /** 신년 화면의 주소를 만드는 곳이다(ADR-0077 6절). */
+import type { NewyearCardLocale } from "@/i18n/newyear-card-locales";
 import type { NewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 
@@ -32,4 +33,9 @@ export function newyearDdiPagePath(locale: NewyearLocale, slug: DdiSlug): string
 /** `/birth` */
 export function birthPagePath(locale: NewyearLocale): string {
   return publicPath(locale, "/birth");
+}
+
+/** `/newyear/card` */
+export function newyearCardPath(locale: NewyearCardLocale): string {
+  return publicPath(locale, "/newyear/card");
 }
