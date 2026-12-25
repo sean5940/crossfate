@@ -7,6 +7,7 @@ import { GUIDE_COLUMNS, GuideEndBlocks } from "@/components/guides/GuideArticleV
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { SinsalEntry } from "@/components/sinsal/SinsalEntry";
 import { Button } from "@/components/ui/Button";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid, patchClass } from "@/components/ui/Patch";
@@ -167,6 +168,8 @@ export default async function SystemPage({ params }: Params) {
             <p className={`mt-2 ${KR_BODY}`}>{guide.usage}</p>
           </section>
         </PatchGrid>
+
+        {slug === "saju" ? <SinsalEntry locale={locale} uxKey="ux.sinsal.system_saju.entry" className="mt-10" /> : null}
 
         <section data-cf-template="" className="mt-10 min-w-0">
           <h2 className={KR_BRAND}>{t.othersTitle}</h2>

@@ -7,6 +7,7 @@ import { computeManseTable } from "@crossfate/engines/date-tools";
 
 import { AgeEntry } from "@/components/birth-year/AgeEntry";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { SinsalEntry } from "@/components/sinsal/SinsalEntry";
 import { Patch, patchClass } from "@/components/ui/Patch";
 import { dateToolCopy, dateToolScreenCopy, type DateToolScreenCopy } from "@/content/date-tools";
 import { STEM_ELEMENT, stemIdOf, STEMS, TEN_GODS, type Stem } from "@/content/date-tools/codes";
@@ -358,6 +359,7 @@ export function ManseGuide({ locale }: { locale: AppLocale }): JSX.Element {
       <Cases copy={copy} words={words.cases} />
       <div className="grid gap-6">
         <Next locale={locale} words={words.next} />
+        <SinsalEntry locale={locale} uxKey={key("link_sinsal")} className="group-has-[[data-status=result]]/tool:hidden" />
         <AgeEntry locale={locale} uxKey={key("link_age")} />
       </div>
     </div>

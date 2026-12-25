@@ -9,6 +9,7 @@ import { BIRTH_YEAR_SECTIONS, isBirthYearLocale, yearInfoLocales } from "./birth
 import { isFortuneCalendarLocale } from "./fortune-calendar-locales";
 import { isNewyearLocale } from "./newyear-locales";
 import { isSantongLocale } from "./santong-locales";
+import { isSinsalLocale } from "./sinsal-locales";
 
 /** 아래 주소까지 모두 한국어에만 있는 첫 마디다. `omikuji` 는 `/santong` 으로 넘어가는 옛 한국어 주소라 다른 언어 주소가 없다. */
 const KOREAN_ONLY_SECTIONS: ReadonlySet<string> = new Set(["omikuji"]);
@@ -19,6 +20,7 @@ export function koreanOnlyPage(pathname: string, locale = "en"): boolean {
   // 그룹과 들어오기는 문구가 있는 언어에 있고 결제(`/group/<id>/checkout`)는 한국어에만 있다.
   if (segments[0] === "group") return segments.at(-1) === "checkout" || !isFortuneCalendarLocale(locale);
   if (BIRTH_YEAR_SECTIONS.has(segments[0] ?? "")) return !isBirthYearLocale(locale);
+  if (segments[0] === "sinsal") return !isSinsalLocale(locale);
   // 해 소개는 해마다 언어가 다르다. 영어판이 있는 해는 다른 언어로 온 방문자에게 영어 화면을 보인다.
   if (segments[0] === "year") return !yearInfoLocales(Number(segments[1])).some((has) => has === locale || has === "en");
   return KOREAN_ONLY_SECTIONS.has(segments[0] ?? "");

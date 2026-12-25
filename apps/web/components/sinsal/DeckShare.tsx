@@ -1,0 +1,98 @@
+"use client";
+
+/**
+ * 「내 사주에 든 패」 를 그림으로 저장하거나 보낸다. 나가는 것은 패 이름뿐이다.
+ * 생년월일과 여덟 글자는 주소에도 그림에도 싣지 않고 분석 이벤트도 보내지 않는다.
+ */
+import { useEffect, useState, useSyncExternalStore, type JSX } from "react";
+
+import { KR_LABEL, KrIcon } from "@/components/newyear/kr-ui";
+import { canNativeShare, copyShareUrl, nativeShare, shareImageFile } from "@/components/omikuji/share-actions";
+import { SINSAL_KINDS } from "@/content/sinsal/kinds";
+import { downloadBlob } from "@/lib/bell/picture";
+import { kakaoShareArgs, sendKakaoShare, useKakaoShare } from "@/lib/share/kakao";
+import { CARD_ID, CARD_SLUGS, type CardSlug } from "@/lib/sinsal/cards";
+import { isHeld } from "@/lib/sinsal/explain";
+import { drawHeldCards } from "@/lib/sinsal/picture";
+import { sharedCardsUrl } from "@/lib/sinsal/share";
+import { countWord } from "@/lib/sinsal/words";
+
+import { useSinsal } from "./SinsalProvider";
+
+const PICTURE_NAME = "sinsal.png";
+const never = () => () => {};
+
+const BUTTON =
+  `${KR_LABEL} flex min-h-12 items-center justify-center gap-2 rounded-[4px] border-[1.5px] border-(--kr-mosi) px-3 py-2.5 text-(--kr-mosi) disabled:opacity-60`;
+
+/** 답이 나오고 든 패가 있을 때만 그린다. */
+export function DeckShare(props: { pageUrl: string; kakaoKey: string | null; ux: string }): JSX.Element | null {
+  const { outcome } = useSinsal();
+  if (outcome === null) return null;
+  const held = CARD_SLUGS.filter((slug) => isHeld(outcome.reading.results[CARD_ID[slug]]));
+  return held.length === 0 ? null : <ShareButtons held={held} {...props} />;
+}
+
+function ShareButtons({ held, pageUrl, kakaoKey, ux }: { held: readonly CardSlug[]; pageUrl: string; kakaoKey: string | null; ux: string }): JSX.Element {
+  const kakao = useKakaoShare(kakaoKey);
+  const canShare = useSyncExternalStore(never, () => canNativeShare(), () => false);
+  const [picture, setPicture] = useState<Blob | null>(null);
+  const [notice, setNotice] = useState<"none" | "copied" | "failed">("none");
+  const url = sharedCardsUrl(pageUrl, held);
+  const title = `내 사주에 든 패 ${countWord(held.length)}`;
+  const names = held.map((slug) => SINSAL_KINDS[CARD_ID[slug]].name);
+  const text = `${title}: ${names.join(", ")}`;
+
+  // 공유 창은 누른 직후에만 열려서 그림을 미리 그려 둔다.
+  const cards = held.join();
+  useEffect(() => {
+    let live = true;
+    void drawHeldCards({ title, slugs: cards.split(",") as CardSlug[], address: new URL(pageUrl).host + new URL(pageUrl).pathname }).then((blob) => {
+      if (live) setPicture(blob);
+    });
+    return () => {
+      live = false;
+    };
+  }, [cards, pageUrl, title]);
+
+  const copyUrl = async () => setNotice((await copyShareUrl(url)) === "copied" ? "copied" : "failed");
+
+  const send = async () => {
+    setNotice("none");
+    if (kakao === "ready") {
+      const image = document.querySelector<HTMLMetaElement>('meta[property="og:image"]')?.content ?? new URL("/og/ko/sinsal_index.jpg", pageUrl).toString();
+      if (sendKakaoShare(kakaoShareArgs({ url, title: text, imageUrl: image }))) return;
+    }
+    if (canShare && (await nativeShare({ url, file: picture && shareImageFile(picture, PICTURE_NAME), text })) !== "failed") return;
+    await copyUrl();
+  };
+
+  return (
+    <div className="mt-5 max-w-[480px]">
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => void send()} data-ux-key={`${ux}.send`} className={BUTTON}>
+          <KrIcon name="send" size={20} />
+          패 보내기
+        </button>
+        <button type="button" disabled={picture === null} onClick={() => picture && downloadBlob(picture, PICTURE_NAME)} data-ux-key={`${ux}.save`} className={BUTTON}>
+          <KrIcon name="down" size={20} />
+          그림 저장
+        </button>
+      </div>
+      <button type="button" onClick={() => void copyUrl()} data-ux-key={`${ux}.copy`} className={`${KR_LABEL} inline-flex min-h-12 items-center gap-1.5 underline underline-offset-4`}>
+        <KrIcon name="link" size={20} />
+        주소 복사
+      </button>
+      <p className={KR_LABEL}>패 이름만 나가요. 생년월일은 담지 않아요.</p>
+      <div role="status" className={KR_LABEL}>
+        {notice === "copied" ? <p>주소를 복사했어요.</p> : null}
+        {notice === "failed" ? (
+          <>
+            <p>복사하지 못했어요. 아래 주소를 길게 눌러 복사해 주세요.</p>
+            <p className="mt-1 break-all select-all">{url}</p>
+          </>
+        ) : null}
+      </div>
+    </div>
+  );
+}
