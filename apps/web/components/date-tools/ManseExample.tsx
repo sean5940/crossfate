@@ -8,16 +8,14 @@ import { dateToolScreenCopy } from "@/content/date-tools";
 import { manseGuideCopy } from "@/content/date-tools/manse/guide";
 import type { AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
+import { EXAMPLE_BIRTH } from "@/lib/date-tools/manse-example";
 
 import { dateToolKey, dateWords } from "./messages";
 import { PillarTable } from "./PillarTable";
 
-/** 아직 오지 않은 날이라 누구의 생일도 아니다. 오행 다섯 가지가 다 나오는 날로 골랐다. */
-export const EXAMPLE_BIRTH = { date: "2049-04-09", time: "15:20" } as const;
-
 const TITLE_ID = "manse-example";
 
-export function ManseExample({ locale, className }: { locale: AppLocale; className?: string }): JSX.Element {
+export function ManseExample({ locale }: { locale: AppLocale }): JSX.Element {
   const copy = dateToolScreenCopy(locale);
   const words = manseGuideCopy(locale).example;
   const table = computeManseTable(EXAMPLE_BIRTH);
@@ -28,7 +26,7 @@ export function ManseExample({ locale, className }: { locale: AppLocale; classNa
     day: Number(EXAMPLE_BIRTH.date.slice(8)),
   });
   return (
-    <section aria-labelledby={TITLE_ID} className={className}>
+    <section aria-labelledby={TITLE_ID}>
       <h2 id={TITLE_ID} data-ux-key={dateToolKey("manse", "example_title")} className={KR_BRAND}>
         {words.title}
       </h2>

@@ -3,6 +3,8 @@ import Link from "next/link";
 import type { JSX } from "react";
 
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { manseDayCopy } from "@/content/date-tools/manse/day";
+import type { Stem } from "@/content/date-tools/codes";
 import { frameCopy } from "@/components/ui/frame-copy";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
@@ -14,7 +16,9 @@ import { sonnalHref } from "@/lib/date-tools/sonnal";
 
 import { DateToolScreen } from "./DateToolScreen";
 import { AlmanacFigure } from "./figures";
+import { ReceivedCard } from "./DayMaster";
 import { ManseExample } from "./ManseExample";
+import { ManseGuide } from "./ManseGuide";
 import { dateToolKey } from "./messages";
 
 const WIDE_COLUMNS = "min-[1100px]:grid-cols-[minmax(0,560fr)_minmax(0,336fr)]";
@@ -143,11 +147,14 @@ export function DateToolPage({
   tool,
   locale,
   defaultCountry,
+  received = null,
 }: {
   tool: DateTool;
   locale: AppLocale;
   /** 출생지에서 처음 골라 둘 나라다. */
   defaultCountry: string;
+  /** 누가 보낸 일간 카드로 열었을 때의 글자다. 만세력에서만 쓴다. */
+  received?: Stem | null;
 }): JSX.Element {
   const copy = dateToolCopy(locale);
   return (
@@ -168,7 +175,16 @@ export function DateToolPage({
     >
       <div className={`group/tool grid grid-cols-[minmax(0,1fr)] ${tool === "manse" ? "gap-3 min-[600px]:gap-6" : "gap-6"} ${LAYOUT[tool]}`}>
         {tool === "manse" ? <LowHero tool={tool} copy={copy} /> : <Hero tool={tool} copy={copy} />}
-        <DateToolScreen tool={tool} copy={dateToolScreenCopy(locale)} defaultCountry={defaultCountry} />
+        {received === null ? null : (
+          <ReceivedCard copy={dateToolScreenCopy(locale)} day={manseDayCopy(locale)} stem={received} />
+        )}
+        <DateToolScreen
+          tool={tool}
+          copy={dateToolScreenCopy(locale)}
+          defaultCountry={defaultCountry}
+          example={tool === "manse" ? <ManseExample locale={locale} /> : undefined}
+          guide={tool === "manse" ? <ManseGuide locale={locale} /> : undefined}
+        />
         {tool === "taekil" ? (
           // 결과는 두 단을 다 쓰므로 그때는 결과 아래 줄로 내린다.
           <div
@@ -180,9 +196,7 @@ export function DateToolPage({
             <Guide tool={tool} copy={copy} />
             <SonnalEntry locale={locale} copy={copy} />
           </div>
-        ) : tool === "manse" ? (
-          <ManseExample locale={locale} className="min-w-0 max-[1099px]:mt-3 group-has-[[data-status=result]]/tool:hidden" />
-        ) : (
+        ) : tool === "manse" ? null : (
           <Guide tool={tool} copy={copy} />
         )}
       </div>

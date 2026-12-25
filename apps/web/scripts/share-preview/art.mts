@@ -6,7 +6,13 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import type { ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import sharp from "sharp";
+
+import { FIGURE_TOKENS, stemFigureShapes } from "../../components/date-tools/stem-figures.tsx";
+import { BRANCH_ELEMENT, BRANCH_GLYPHS, BRANCHES, STEM_ELEMENT, STEM_GLYPHS, STEMS } from "../../content/date-tools/codes.ts";
+import type { SajuElement } from "../../content/date-tools/codes.ts";
 
 import { KR_TOKENS } from "../../lib/design/kr-tokens.ts";
 import type { KrColorToken } from "../../lib/design/kr-tokens.ts";
@@ -189,6 +195,58 @@ function daySheet(): Box {
   ]);
 }
 
+/** 간지 스물두 글자만 담은 글꼴이다. 만세력 화면과 같은 파일을 쓴다. */
+export const GANJI_FAMILY = "Ganji";
+
+/** 활자 발에 두르는 오행 색이다. 화면의 `ELEMENT_BAND` 와 같은 색을 쓴다. */
+const BAND: Readonly<Record<SajuElement, KrColorToken>> = { 목: "kr-ssuk", 화: "kr-somok", 토: "kr-chija", 금: "kr-saemosi", 수: "kr-jjok-night" };
+
+/** 나무 활자 하나다. 나를 뜻하는 활자만 먹을 묻힌 듯 뒤집는다. */
+function woodType(glyph: string, element: SajuElement, width: number, height: number, me: boolean): Box {
+  const band = Math.round(height * 0.16);
+  const edge = 5;
+  return box({ flexDirection: "column", width, height, background: COLOR[me ? "kr-ink-muted" : "kr-chija-mid"], paddingRight: edge, paddingBottom: edge }, [
+    box(
+      { ...CENTER, flex: 1, background: COLOR[me ? "kr-ottchil" : "kr-yeonchija"], color: COLOR[me ? "kr-saemosi" : "kr-ottchil"], fontFamily: GANJI_FAMILY, fontSize: Math.round(width * 0.72), lineHeight: 1 },
+      glyph,
+    ),
+    box({ height: band, background: COLOR[BAND[element]] }),
+  ]);
+}
+
+/** 여덟 글자를 두 줄로 놓는다. 둘째 칸이 태어난 날이라 그 윗글자가 나다. */
+function typesArt(pillars: Extract<ShareArt, { kind: "types" }>["pillars"]): Box {
+  const [width, height] = [100, 184];
+  const line = (cells: readonly Box[]): Box => box({ gap: 10 }, cells);
+  return box({ flexDirection: "column", gap: 12 }, [
+    line(pillars.map(({ stem }, i) => woodType(STEM_GLYPHS.charAt(STEMS.indexOf(stem)), STEM_ELEMENT[stem], width, height, i === 1))),
+    line(pillars.map(({ branch }) => woodType(BRANCH_GLYPHS.charAt(BRANCHES.indexOf(branch)), BRANCH_ELEMENT[branch], width, height, false))),
+  ]);
+}
+
+/** 일간 그림 한쪽에 그 글자의 활자를 세운다. */
+function stemArt({ stem, id, element }: Extract<ShareArt, { kind: "stem" }>): Box {
+  const tokens = FIGURE_TOKENS[element];
+  const paint = {
+    ground: COLOR[tokens.ground[0]],
+    ground2: COLOR[tokens.ground2[0]],
+    main: COLOR[tokens.main[0]],
+    deep: COLOR[tokens.deep[0]],
+    light: COLOR[tokens.light[0]],
+    seam: COLOR["kr-seam-day"],
+  };
+  const figure = 316;
+  const strip = (ART_HEIGHT - figure) / 2 - SEAM;
+  return box({ gap: SEAM }, [
+    box({ flexDirection: "column", gap: SEAM }, [
+      patch("kr-chija", figure, strip, []),
+      svg(figure, 176, renderToStaticMarkup(stemFigureShapes(id, paint) as ReactNode)),
+      patch("kr-yeonssuk", figure, strip, []),
+    ]),
+    patch("kr-saemosi", ART_WIDTH - figure - SEAM, ART_HEIGHT, woodType(STEM_GLYPHS.charAt(STEMS.indexOf(stem)), element, 128, 220, true)),
+  ]);
+}
+
 const hero = (children: Box): Box => patch("kr-chija", ART_WIDTH, ART_HEIGHT, children);
 
 /** 두 줄이나 세 칸처럼 여럿을 놓을 때는 칸마다 색이 다른 조각으로 나눈다. */
@@ -241,5 +299,10 @@ export async function drawArt(art: ShareArt): Promise<Box> {
       return hero(monthSheet(art));
     case "day":
       return hero(daySheet());
+    case "types":
+      // 치자색 바탕에서는 흙 활자의 띠가 묻힌다.
+      return patch("kr-yeonjjok", ART_WIDTH, ART_HEIGHT, typesArt(art.pillars));
+    case "stem":
+      return stemArt(art);
   }
 }

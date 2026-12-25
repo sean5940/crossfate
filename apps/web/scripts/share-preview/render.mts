@@ -25,13 +25,14 @@ import { SHARE_PREVIEW_SIZE, shareTagline } from "../../server/seo/share-card.ts
 import type { ShareCard } from "../../server/seo/share-card.ts";
 import { runAsEntry } from "../ops/ops-cli.ts";
 import type { OpsResult } from "../ops/ops-cli.ts";
-import { ART_HEIGHT, ART_WIDTH, box, COLOR, drawArt, SEAM } from "./art.mts";
+import { ART_HEIGHT, ART_WIDTH, box, COLOR, drawArt, GANJI_FAMILY, SEAM } from "./art.mts";
 import type { Box } from "./art.mts";
 import { listShareCards, SHARE_PREVIEW_MAX_BYTES } from "./cards.ts";
 import type { ShareCardFile, ShareManifest } from "./cards.ts";
 
 const PUBLIC_DIR = fileURLToPath(new URL("../../public/", import.meta.url));
 const FONT_DIR = fileURLToPath(new URL("./fonts/", import.meta.url));
+const GANJI_FONT = fileURLToPath(new URL("../../assets/fonts/noto-serif-kr-700-ganji.ttf", import.meta.url));
 const MANIFEST = fileURLToPath(new URL("./manifest.json", import.meta.url));
 
 const FAMILY: Readonly<Record<SiteLocale, string>> = {
@@ -209,7 +210,10 @@ async function loadFont(locale: SiteLocale, glyphs: string, manifest: ShareManif
     await writeFile(file, Buffer.from(await (await fetch(source)).arrayBuffer()));
     manifest.fonts[locale] = glyphs;
   }
-  return [{ name: FAMILY[locale], data: await readFile(file), weight: 700, style: "normal" }];
+  return [
+    { name: FAMILY[locale], data: await readFile(file), weight: 700, style: "normal" },
+    { name: GANJI_FAMILY, data: await readFile(GANJI_FONT), weight: 700, style: "normal" },
+  ];
 }
 
 /** 저장소가 커지지 않게 한 장을 60KB 안쪽으로 맞춘다. 무늬가 촘촘한 유형 그림만 품질을 더 낮춘다. */

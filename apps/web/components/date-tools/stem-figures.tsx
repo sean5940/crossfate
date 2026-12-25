@@ -99,10 +99,11 @@ const SHAPES: Readonly<Record<StemId, Shapes>> = {
     <g stroke={p.seam} strokeWidth={SEAM}>
       <path d="M0 132h176v44H0z" fill={p.ground2} />
       <path d="M0 154h176" />
-      <path d="M88 0v176M0 74h176" />
-      <circle cx="88" cy="74" r="52" fill={p.main} />
-      <circle cx="88" cy="74" r="34" fill={p.light} />
-      <circle cx="88" cy="74" r="16" fill={p.main} />
+      <path
+        d="M88 6l9 24H79zM140 22l-8 25-13-13zM36 22l21 12-13 13zM156 74l-24 9V65zM20 74l24-9v18zM140 124l-21-11 13-13zM36 124l8-24 13 13z"
+        fill={p.light}
+      />
+      <circle cx="88" cy="74" r="38" fill={p.main} />
       <path d="M44 143h88M60 165h56" stroke={p.main} strokeWidth="4" strokeLinecap="round" />
     </g>
   ),

@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
@@ -10,10 +10,12 @@ import { fmt } from "@/i18n/format";
 import { dateToolHref } from "@/lib/date-tools/entries";
 
 import type { DateToolResult, ManseTable } from "./compute";
+import { DayCardShare } from "./DayCardShare";
 import { DayMaster, YearGod } from "./DayMaster";
-import { dateToolKey, pillarText } from "./messages";
+import { dateToolKey, dateWords, pillarText } from "./messages";
 import { PillarTable, spelledOut } from "./PillarTable";
 import { Disclaimer, RESULT_TITLE_ID, RuleList } from "./result-parts";
+import { ELEMENT_BAND } from "./WoodType";
 
 const key = (name: string) => dateToolKey("manse", name);
 const PILLARS_TITLE_ID = "date-tool-pillars";
@@ -103,11 +105,14 @@ function ElementCounts({ copy, table }: { copy: DateToolScreenCopy; table: Manse
                 spelledOut(copy) ? "grid-cols-[52px_minmax(0,1fr)_36px]" : "grid-cols-[24px_minmax(0,1fr)_36px]"
               }`}>
               <span>{copy.names.elements[element]}</span>
-              <span aria-hidden="true" className="block h-3 bg-(--kr-seam-line)">
-                <span
-                  className="block h-3 bg-(--kr-jjok) dark:bg-(--kr-jagae)"
-                  style={{ width: `${(count * 100) / total}%` }}
-                />
+              <span aria-hidden="true" className="block h-4 bg-(--kr-bg)">
+                {/* 흰빛인 쇠와 어두운 판의 물이 바탕에 묻히지 않게 채운 칸마다 테두리를 두른다. */}
+                {count === 0 ? null : (
+                  <span
+                    className={`block h-4 border border-(--kr-text-muted) ${ELEMENT_BAND[element]}`}
+                    style={{ width: `${(count * 100) / total}%` }}
+                  />
+                )}
               </span>
               <span data-ux-key={key(`element_${id}`)} className="text-right whitespace-nowrap">
                 {fmt(words.count, { count })}
@@ -124,16 +129,21 @@ export function ManseResult({
   copy,
   day,
   result: { table, rules, luckNow, year },
+  guide,
 }: {
   copy: DateToolScreenCopy;
   day: ManseDayCopy;
   result: Extract<DateToolResult, { tool: "manse" }>;
+  /** 서버가 그린 읽는 법과 표다. 결과와 계산 기준 사이에 놓는다. */
+  guide?: ReactNode;
 }): JSX.Element {
   const words = copy.manse;
   return (
     <>
       <div className="space-y-8 min-[1100px]:col-start-1 min-[1100px]:row-span-3 min-[1100px]:row-start-1">
-        <DayMaster copy={copy} day={day} stem={table.dayMaster} titleId={RESULT_TITLE_ID} uxKey={key} />
+        <DayMaster copy={copy} day={day} stem={table.dayMaster} titleId={RESULT_TITLE_ID}>
+          <DayCardShare copy={copy} day={day} stem={table.dayMaster} uxKey={key} />
+        </DayMaster>
         <section aria-labelledby={PILLARS_TITLE_ID}>
           <h2 id={PILLARS_TITLE_ID} data-ux-key={key("result_title")} className={`${KR_HEADLINE} mb-3`}>
             {words.title}
@@ -145,19 +155,21 @@ export function ManseResult({
           </div>
         </section>
         <Luck copy={copy} day={day} table={table} luckNow={luckNow} />
-        <YearGod copy={copy} day={day} year={{ year: year.year, pillar: pillarText(copy, year.pillar), god: year.god }} uxKey={key} />
+        <YearGod
+          copy={copy}
+          day={day}
+          year={{
+            year: year.year,
+            pillar: pillarText(copy, year.pillar),
+            before: pillarText(copy, year.before),
+            god: year.god,
+            from: dateWords(copy.date, year.from).monthDay,
+          }}
+        />
       </div>
       <PatchGrid columns={1} className="min-[1100px]:col-start-2 min-[1100px]:row-start-2">
         <Patch tone="kr-saemosi" weave>
           <ElementCounts copy={copy} table={table} />
-        </Patch>
-      </PatchGrid>
-      <PatchGrid
-        columns={1}
-        className="min-[1100px]:col-start-2 min-[1100px]:row-span-2 min-[1100px]:row-start-3 min-[1100px]:self-start"
-      >
-        <Patch tone="kr-saemosi" weave>
-          <RuleList tool="manse" title={words.rules} rules={rules} />
         </Patch>
       </PatchGrid>
       <div className="space-y-3 min-[1100px]:col-start-1 min-[1100px]:row-start-4">
@@ -169,6 +181,12 @@ export function ManseResult({
         </Button>
         <Disclaimer tool="manse" text={table.disclaimer} />
       </div>
+      {guide ? <div className="mt-6 min-w-0 min-[1100px]:col-span-2">{guide}</div> : null}
+      <PatchGrid columns={1} className="min-[1100px]:col-span-2">
+        <Patch tone="kr-saemosi" weave>
+          <RuleList tool="manse" title={words.rules} rules={rules} />
+        </Patch>
+      </PatchGrid>
     </>
   );
 }

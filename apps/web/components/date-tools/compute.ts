@@ -27,7 +27,14 @@ export type DateToolResult =
       /** 지금 지나는 대운의 줄 번호다. 성별을 모르거나 첫 대운 전이면 null 이다. */
       luckNow: number | null;
       /** 이제 읽을 해의 간지와 그 천간의 십신이다. */
-      year: { year: number; pillar: ManseTable["year"]["pillar"]; god: TenGod };
+      year: {
+        year: number;
+        pillar: ManseTable["year"]["pillar"];
+        god: TenGod;
+        /** 입춘 전날까지의 해 기둥과 입춘 날짜다. */
+        before: ManseTable["year"]["pillar"];
+        from: DateKey;
+      };
     }
   | { tool: "iljin"; daily: DailyIljin; lunar: { month: number; day: number; leap: boolean } }
   | { tool: "taekil"; picked: TaekilMonth; rules: readonly RuleLine<string>[] };
@@ -55,11 +62,18 @@ function luckRowNow(table: ManseTable, birthDate: DateKey, today: DateKey): numb
 
 function yearOf(engine: Engine, table: ManseTable, today: DateKey): Extract<DateToolResult, { tool: "manse" }>["year"] {
   const year = readingYear(today);
-  // 한여름은 어느 해나 입춘과 입춘 사이라 그 해의 간지다.
-  const midsummer = engine.computeManseTable({ date: `${year}-07-01` });
-  if (!midsummer.ok) throw new Error(`${year}년의 간지를 얻지 못했다`);
-  const { pillar } = midsummer.year;
-  return { year, pillar, god: engine.stemTenGod(table.dayMaster, pillar.stem) };
+  const pillarOn = (date: DateKey, time?: string) => {
+    const read = engine.computeManseTable({ date, time });
+    if (!read.ok) throw new Error(`${date} 의 해 기둥을 얻지 못했다`);
+    return read.year.pillar;
+  };
+  // 한여름은 어느 해나 입춘과 입춘 사이라 그 해의 간지다. 설 무렵은 아직 지난해 기둥이다.
+  const pillar = pillarOn(`${year}-07-01`);
+  const before = pillarOn(`${year}-01-01`);
+  // 입춘은 2월 3일부터 5일 사이에 든다. 그날 끝에 기둥이 바뀌어 있는 첫 날을 찾는다.
+  const from = [`${year}-02-03`, `${year}-02-04`, `${year}-02-05`].find((date) => pillarOn(date, "23:59").stem === pillar.stem);
+  if (from === undefined) throw new Error(`${year}년 입춘을 찾지 못했다`);
+  return { year, pillar, before, from, god: engine.stemTenGod(table.dayMaster, pillar.stem) };
 }
 
 export function computeDateTool(

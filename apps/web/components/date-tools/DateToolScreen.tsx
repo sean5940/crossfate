@@ -1,7 +1,7 @@
 "use client";
 
 // 만세력·오늘의 일진·택일이 함께 쓰는 화면이다(ADR-0081 6절). 계산은 브라우저 안에서만 한다.
-import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type JSX } from "react";
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type JSX, type ReactNode } from "react";
 
 import type { DateKey, TaekilPurpose, YearMonth } from "@crossfate/engines/date-tools";
 
@@ -53,10 +53,9 @@ function screenPlace(tool: DateTool, status: DateToolStatus): string {
       "min-[1100px]:grid-cols-subgrid min-[1100px]:grid-rows-subgrid"
     );
   }
+  if (tool === "manse") return `${TWO_COLUMNS} ${status === "result" ? "min-[1100px]:grid-rows-[auto_1fr]" : ""}`;
   if (status !== "result") return tool === "taekil" ? "min-[1100px]:col-start-2 min-[1100px]:row-start-2" : "";
-  return tool === "manse"
-    ? `${TWO_COLUMNS} min-[1100px]:grid-rows-[auto_auto_1fr_auto]`
-    : `${TWO_COLUMNS} min-[1100px]:grid-rows-[auto_1fr_auto_auto]`;
+  return `${TWO_COLUMNS} min-[1100px]:grid-rows-[auto_1fr_auto_auto]`;
 }
 
 function formPlace(tool: DateTool, status: DateToolStatus): string {
@@ -75,11 +74,17 @@ export function DateToolScreen({
   tool,
   copy,
   defaultCountry = "KR",
+  example,
+  guide,
 }: {
   tool: DateTool;
   copy: DateToolScreenCopy;
   /** 출생지에서 처음 골라 둘 나라다. 페이지가 접속한 나라를 보고 정한다. */
   defaultCountry?: string;
+  /** 서버가 그린 보기다. 결과가 나오면 자리를 내준다. */
+  example?: ReactNode;
+  /** 서버가 그린 읽는 법이다. 결과가 나온 뒤에도 남는다. */
+  guide?: ReactNode;
 }): JSX.Element {
   const { locale } = copy;
   const [draft, setDraft] = useState(EMPTY_DRAFT);
@@ -340,7 +345,7 @@ export function DateToolScreen({
       ) : null}
 
       {result?.result.tool === "manse" && result.view !== null ? (
-        <result.view.ManseResult copy={copy} day={result.view.day} result={result.result} />
+        <result.view.ManseResult copy={copy} day={result.view.day} result={result.result} guide={guide} />
       ) : null}
       {result?.result.tool === "iljin" && today !== null ? (
         <IljinResult copy={copy} result={result.result} today={today} onDay={readDay} />
@@ -355,6 +360,10 @@ export function DateToolScreen({
           onOtherMonth={() => document.getElementById(MONTH_SELECT_ID)?.focus()}
         />
       ) : null}
+      {result === null && example ? (
+        <div className="min-w-0 min-[1100px]:col-start-2 min-[1100px]:row-span-3 min-[1100px]:row-start-1">{example}</div>
+      ) : null}
+      {result === null && guide ? <div className="mt-4 min-w-0 min-[1100px]:col-span-2">{guide}</div> : null}
     </div>
   );
 }
