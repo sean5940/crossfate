@@ -1,0 +1,96 @@
+/**
+ * 여럿이 치는 종의 요청 처리다. 이름·글·쿠키·IP 를 받지도 남기지도 않는다.
+ * 한 사람이 치는 횟수는 브라우저 저장소로만 세므로 여기서는 막지 않는다. 서버는 종이 넘치지 않는 것만 지킨다.
+ */
+import { BELL_GOAL } from "@/lib/bell/pieces";
+import { newShareId } from "@/server/omikuji/share-id";
+
+import { BELL_RETENTION_DAYS, getBellStore, type BellRecord, type BellStore } from "./bell-store";
+
+const BELL_ID_PATTERN = /^[0-9A-Za-z]{10}$/;
+const MS_PER_DAY = 86_400_000;
+const GOALS: ReadonlySet<unknown> = new Set(Object.values(BELL_GOAL));
+
+/** 뽑기 공유 ID 와 같은 무작위 글자의 앞 열 자다. */
+export function newBellId(): string {
+  return newShareId().slice(0, 10);
+}
+
+/** 이관 0015 를 아직 적용하지 않은 DB 다. 이때도 혼자 치는 종은 그대로 된다. */
+function isMissingTable(error: unknown): boolean {
+  return error instanceof Error && /no such table/i.test(error.message);
+}
+
+function json(status: number, body: object): Response {
+  return Response.json(body, { status, headers: { "cache-control": "no-store" } });
+}
+
+function failed(error: unknown): Response {
+  if (isMissingTable(error)) return json(503, { code: "solo_only" });
+  console.error("[bell] 종 저장소가 실패했습니다", error);
+  return json(500, { code: "store_failed" });
+}
+
+/** 다른 사이트의 폼이 대신 치지 못하게 JSON 요청만 받는다. */
+function isJson(request: Request): boolean {
+  return (request.headers.get("content-type") ?? "").split(";")[0]?.trim().toLowerCase() === "application/json";
+}
+
+function parseNewBell(body: unknown): { goal: number; strikes: number } | null {
+  if (typeof body !== "object" || body === null) return null;
+  const { goal, strikes } = body as Record<string, unknown>;
+  if (typeof goal !== "number" || !GOALS.has(goal)) return null;
+  if (typeof strikes !== "number" || !Number.isInteger(strikes) || strikes < 0 || strikes >= goal) return null;
+  return { goal, strikes };
+}
+
+/** 혼자 치던 횟수를 이어받아 새 종을 건다. */
+export async function handleCreateBell(request: Request, store: BellStore = getBellStore(), now: Date = new Date()): Promise<Response> {
+  if (!isJson(request)) return json(415, { code: "unsupported_media_type" });
+  const input = parseNewBell(await request.json().catch(() => null));
+  if (input === null) return json(400, { code: "invalid_input" });
+  const id = newBellId();
+  try {
+    await store.createBell({ id, ...input, now });
+  } catch (error) {
+    return failed(error);
+  }
+  try {
+    await store.purgeCreatedBefore(new Date(now.getTime() - BELL_RETENTION_DAYS * MS_PER_DAY));
+  } catch (error) {
+    console.warn("[bell] 보관 기간이 지난 종을 지우지 못했습니다", error);
+  }
+  return json(201, { id });
+}
+
+export async function handleReadBell(id: string, store: BellStore = getBellStore()): Promise<Response> {
+  if (!BELL_ID_PATTERN.test(id)) return json(404, { code: "not_found" });
+  try {
+    const bell = await store.findBell(id);
+    return bell === null ? json(404, { code: "not_found" }) : json(200, { goal: bell.goal, strikes: bell.strikes });
+  } catch (error) {
+    return failed(error);
+  }
+}
+
+export async function handleStrikeBell(request: Request, id: string, store: BellStore = getBellStore(), now: Date = new Date()): Promise<Response> {
+  if (!isJson(request)) return json(415, { code: "unsupported_media_type" });
+  if (!BELL_ID_PATTERN.test(id)) return json(404, { code: "not_found" });
+  try {
+    const struck = await store.strikeBell(id, now);
+    return struck === null ? json(404, { code: "not_found" }) : json(200, struck);
+  } catch (error) {
+    return failed(error);
+  }
+}
+
+/** 화면이 읽는 종이다. 꼴이 틀린 아이디, 없는 종, 표가 아직 없는 DB 는 모두 null 이다. */
+export async function loadBell(id: string, store: BellStore = getBellStore()): Promise<BellRecord | null> {
+  if (!BELL_ID_PATTERN.test(id)) return null;
+  try {
+    return await store.findBell(id);
+  } catch (error) {
+    if (isMissingTable(error)) return null;
+    throw error;
+  }
+}
