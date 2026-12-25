@@ -5,7 +5,7 @@
 import { BRANCH_FACTS, nearestSignYears, sixtyGanji, yearGanji, yearTurn, type Ganji } from "@crossfate/engines/birth-year";
 import { compareDates } from "@crossfate/engines/birth-year/age";
 
-import { zodiacCopy, type ZodiacSignCopy } from "@/content/zodiac";
+import { zodiacCopy, type ZodiacCopy, type ZodiacSignCopy } from "@/content/zodiac";
 import { BRANCH_GLYPHS, STEM_GLYPHS } from "@/content/date-tools/codes";
 import type { ZodiacLocale } from "@/i18n/zodiac-locales";
 import { clockText, dateText } from "@/lib/birth-year/text";
@@ -117,6 +117,22 @@ function finderTable(locale: ZodiacLocale, lastYear: number): readonly FinderYea
   });
 }
 
+/** 육십갑자 예순 칸이다. 한국어는 `/ganji` 가 맡아 이 표가 없다. */
+function sixtyTable(locale: ZodiacLocale, copy: ZodiacCopy, caption: string) {
+  const sixty = sixtyGanji(SIXTY_FROM);
+  return {
+    caption: fillTemplate(caption, { from: SIXTY_FROM, to: SIXTY_FROM + 119 }),
+    columns: [0, 1, 2, 3, 4, 5].map((column) => `${column * 10 + 1}\u2013${column * 10 + 10}`),
+    rows: copy.stems.map(({ sound }, stem) => ({
+      stem,
+      sound,
+      glyph: STEM_GLYPHS.charAt(stem),
+      color: copy.colors[colorIndex(stem)] ?? "",
+      cells: sixty.filter(({ ganji }) => ganji.stem === stem).map(({ order, ganji, years }) => ({ order, ganji, years, sign: signOf(locale, ganji.branch) })),
+    })),
+  };
+}
+
 export function zodiacView(locale: ZodiacLocale, now: Date) {
   const copy = zodiacCopy(locale);
   const { thisYear, nextYear } = yearClock(now, KOREA_OFFSET);
@@ -136,7 +152,6 @@ export function zodiacView(locale: ZodiacLocale, now: Date) {
       compass: cardinal[branch] ?? fillTemplate(copy.wheel.degrees, { degrees }),
     },
   }));
-  const sixty = sixtyGanji(SIXTY_FROM);
   const chantSounds = copy.chant.sounds ?? copy.signs.map(({ sound }) => sound);
   return {
     thisYear,
@@ -147,17 +162,7 @@ export function zodiacView(locale: ZodiacLocale, now: Date) {
       sounds: chantSounds.slice(first, first + 4),
       names: copy.signs.slice(first, first + 4).map(({ name }) => name),
     })),
-    sixty: {
-      caption: fillTemplate(copy.sixty.caption, { from: SIXTY_FROM, to: SIXTY_FROM + 119 }),
-      columns: [0, 1, 2, 3, 4, 5].map((column) => `${column * 10 + 1}${locale === "ko" ? "~" : "\u2013"}${column * 10 + 10}`),
-      rows: copy.stems.map(({ sound }, stem) => ({
-        stem,
-        sound,
-        glyph: STEM_GLYPHS.charAt(stem),
-        color: copy.colors[colorIndex(stem)] ?? "",
-        cells: sixty.filter(({ ganji }) => ganji.stem === stem).map(({ order, ganji, years }) => ({ order, ganji, years, sign: signOf(locale, ganji.branch) })),
-      })),
-    },
+    sixty: copy.sixty === undefined ? null : sixtyTable(locale, copy, copy.sixty.caption),
     colors: COLOR_YEARS.map((year) => {
       const ganji = yearGanji(year);
       return { year, stem: ganji.stem, branch: ganji.branch, ganji: ganjiText(locale, ganji), name: coloredAnimal(locale, ganji) };

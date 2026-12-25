@@ -421,6 +421,20 @@ function feastArt({ tiers, basis }: Extract<ShareArt, { kind: "feast" }>, fontFi
   return { type: "img", props: { src: `data:image/png;base64,${Buffer.from(png).toString("base64")}`, width: ART_WIDTH, height: ART_HEIGHT } };
 }
 
+/** 열 이름씩 적은 여섯 장이다. 위에서 아래로 읽는다. */
+function sixtySheets({ names, marked }: Extract<ShareArt, { kind: "sixty" }>): Box {
+  const [gap, width, height] = [6, 68, 43];
+  const cell = (index: number): Box =>
+    box(
+      { ...CENTER, width, height, fontSize: 27, background: COLOR[index === marked ? "kr-ottchil" : "kr-saemosi"], color: COLOR[index === marked ? "kr-saemosi" : "kr-ottchil"], borderBottom: `1px solid ${COLOR["kr-seam-day"]}` },
+      names[index] ?? "",
+    );
+  return box(
+    { gap },
+    Array.from({ length: 6 }, (_, sheet) => box({ flexDirection: "column" }, Array.from({ length: 10 }, (__, row) => cell(sheet * 10 + row)))),
+  );
+}
+
 /** 화면의 그림이 쓰는 `var(--kr-…)` 와 `color-mix` 를 색 값으로 바꾼다. 그리는 도구가 둘을 읽지 못한다. */
 function solid(markup: string): string {
   let text = markup.replace(/var\(--(kr-[a-z-]+)\)/g, (_, token: KrColorToken) => COLOR[token]);
@@ -524,6 +538,8 @@ export async function drawArt(art: ShareArt, fontFile: string, family: string): 
       return strokesArt(art, fontFile, family);
     case "feast":
       return feastArt(art, fontFile, family);
+    case "sixty":
+      return patch("kr-yeonjjok", ART_WIDTH, ART_HEIGHT, sixtySheets(art));
     case "table":
       return tableArt(art);
     case "kite":
