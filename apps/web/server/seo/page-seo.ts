@@ -9,6 +9,7 @@ import { SINSAL_INDEX } from "@/content/sinsal/index-page";
 import { SINSAL_PAGES } from "@/content/sinsal/pages";
 import { koreanNameCopy, koreanNameHowCopy } from "@/content/korean-name";
 import { isTypePageLocale } from "@/content/type-pages/locales";
+import { zodiacMatchUi } from "@/content/zodiac-match";
 import { isBellLocale } from "@/i18n/bell-locales";
 import { isAbroadYearLocale, isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
@@ -16,6 +17,7 @@ import { isKoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { getMessages } from "@/i18n/messages";
 import { fmt } from "@/i18n/format";
 import { isSinsalLocale } from "@/i18n/sinsal-locales";
+import { isZodiacMatchLocale } from "@/i18n/zodiac-match-locales";
 import { compareHeading, compareMetaTitle, findCompare } from "@/lib/compareGuide";
 import { DATE_TOOL_ENTRIES, type DateTool } from "@/lib/date-tools/entries";
 import { sonnalMonthOf } from "@/lib/date-tools/sonnal";
@@ -40,6 +42,7 @@ import { newyearSeoCopy, type NewyearSeoCopy } from "@/server/newyear/seo-copy";
 import { isOmikujiLocale } from "@/server/omikuji/paths";
 import { typePageTitle } from "@/server/type-pages/type-page-content";
 import { TYPE_PAGE_PACKS } from "@/server/type-pages/type-page-packs";
+import { signHeadText } from "@/server/zodiac-match/names";
 
 import type { SiteLocale } from "./locales";
 import type { PublicPage } from "./public-pages";
@@ -107,6 +110,14 @@ function sinsalText(page: PublicPage, locale: SiteLocale): { name: string; title
   const slug = page.slug ?? "";
   if (!isSinsalLocale(locale)) throw missing(page, locale);
   return isCardSlug(slug) ? SINSAL_PAGES[slug] : SINSAL_INDEX;
+}
+
+/** 띠 궁합 허브와 띠마다의 쪽 글이다. */
+function zodiacMatchText(page: PublicPage, locale: SiteLocale): { title: string; heading: string } {
+  if (!isZodiacMatchLocale(locale)) throw missing(page, locale);
+  if (page.slug !== null) return signHeadText(locale, ddiSlugOfPage(page, locale));
+  const { seo, title } = zodiacMatchUi(locale);
+  return { title: seo.hubTitle, heading: title };
 }
 
 /** 빌드 때 한 번 만드는 목록(llms.txt)에 쓰는 이름이다. 새해가 되면 틀리는 해를 넣지 않는다. */
@@ -198,6 +209,9 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "sinsal_index":
     case "sinsal":
       return withBrand(sinsalText(page, locale).title, locale);
+    case "zodiac_match_index":
+    case "zodiac_match":
+      return withBrand(zodiacMatchText(page, locale).title, locale);
     case "newyear_ddi":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiPageTitle(ddiSlugOfPage(page, locale), locale);
@@ -334,6 +348,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "sinsal_index":
     case "sinsal":
       return sinsalText(page, locale).name;
+    case "zodiac_match_index":
+    case "zodiac_match":
+      return zodiacMatchText(page, locale).heading;
     case "newyear_ddi":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiPageHeading(ddiSlugOfPage(page, locale), locale);

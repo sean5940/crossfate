@@ -23,6 +23,8 @@ export type ShareArt =
   | { kind: "santong" }
   | { kind: "book" }
   | { kind: "ddi"; slugs: readonly DdiSlug[] }
+  /** 두 띠와 그 사이의 실이다. 번호는 0 이 쥐다. */
+  | { kind: "pair"; a: number; b: number }
   /** `public/types` 의 그림 이름이다. 하나면 크게, 넷이면 두 줄로 놓는다. */
   | { kind: "type"; names: readonly string[] }
   | { kind: "system"; slugs: readonly string[] }

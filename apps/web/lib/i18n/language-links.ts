@@ -13,6 +13,7 @@ import { isNewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { isSantongLocale } from "@/i18n/santong-locales";
 import { isSinsalLocale } from "@/i18n/sinsal-locales";
+import { isZodiacMatchLocale } from "@/i18n/zodiac-match-locales";
 import { KOREAN_NAME_HOW_PATH, KOREAN_NAME_PATH } from "@/lib/korean-name/paths";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { isGuideLang } from "@/server/guides/guide-types";
@@ -136,6 +137,9 @@ const koreanNameRoutes = (locale: OperatorLocale): readonly string[] => [
   ...(isKoreanNameIndexedLocale(locale) ? [KOREAN_NAME_HOW_PATH] : []),
 ];
 
+/** 띠 궁합 허브와 띠마다의 쪽이다. 글을 마친 언어에만 있다(i18n/zodiac-match-locales.ts). */
+const zodiacMatchRoutes = (locale: OperatorLocale): readonly string[] => (isZodiacMatchLocale(locale) ? ["/zodiac-match", "/zodiac-match/[slug]"] : []);
+
 /** 한국 설날을 소개하는 해 쪽이다. 해외 언어에는 글을 쓴 해만 있어 해를 그대로 적는다. */
 const ABROAD_YEAR_ROUTES = ABROAD_YEARS.map((year) => `/year/${year}`);
 
@@ -151,6 +155,7 @@ function translatedRoutes(locale: OperatorLocale): readonly string[] {
     ...(isBirthYearLocale(locale) ? BIRTH_YEAR_ROUTES : []),
     ...(isSinsalLocale(locale) ? SINSAL_ROUTES : []),
     ...koreanNameRoutes(locale),
+    ...zodiacMatchRoutes(locale),
     ...(isAbroadYearLocale(locale) ? ABROAD_YEAR_ROUTES : []),
     ...(isGuideLang(locale) ? ["/guides", "/guides/[slug]"] : []),
     ...(isTypePageLocale(locale) ? ["/type"] : []),
@@ -172,10 +177,11 @@ export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string
     ...BIRTH_YEAR_ROUTES,
     ...SINSAL_ROUTES,
     ...koreanNameRoutes("ko"),
+    ...zodiacMatchRoutes("ko"),
     ...GROUP_ROUTES,
     "/group/[id]/checkout",
   ],
-  en: [...SHARED_ROUTES, ...SANTONG_ROUTES, ...BELL_ROUTES, ...NEWYEAR_ROUTES, ...NEWYEAR_CARD_ROUTES, ...ABROAD_YEAR_ROUTES, ...koreanNameRoutes("en"), ...GROUP_ROUTES],
+  en: [...SHARED_ROUTES, ...SANTONG_ROUTES, ...BELL_ROUTES, ...NEWYEAR_ROUTES, ...NEWYEAR_CARD_ROUTES, ...ABROAD_YEAR_ROUTES, ...koreanNameRoutes("en"), ...zodiacMatchRoutes("en"), ...GROUP_ROUTES],
   ja: translatedRoutes("ja"),
   "zh-hant": translatedRoutes("zh-hant"),
   th: translatedRoutes("th"),
