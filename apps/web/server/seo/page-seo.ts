@@ -11,6 +11,7 @@ import { tojeongCopy } from "@/content/tojeong";
 import { koreanNameCopy, koreanNameHowCopy } from "@/content/korean-name";
 import { methodCopy } from "@/content/method";
 import { lunarCopy } from "@/content/lunar";
+import { nameMatchCopy } from "@/content/name-match";
 import { isTypePageLocale } from "@/content/type-pages/locales";
 import { zodiacMatchUi } from "@/content/zodiac-match";
 import { zodiacCopy } from "@/content/zodiac";
@@ -21,6 +22,7 @@ import { isKoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { isLunarLocale } from "@/i18n/lunar-locales";
 import { getMessages } from "@/i18n/messages";
 import { isMethodLocale } from "@/i18n/method-locales";
+import { isNameMatchLocale } from "@/i18n/name-match-locales";
 import { fmt } from "@/i18n/format";
 import { isSinsalLocale } from "@/i18n/sinsal-locales";
 import { isZodiacMatchLocale } from "@/i18n/zodiac-match-locales";
@@ -232,6 +234,9 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "zodiac_match_index":
     case "zodiac_match":
       return withBrand(zodiacMatchText(page, locale).title, locale);
+    case "name_match":
+      if (!isNameMatchLocale(locale)) throw missing(page, locale);
+      return withBrand(nameMatchCopy(locale).seo.title, locale);
     case "newyear_ddi":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiPageTitle(ddiSlugOfPage(page, locale), locale);
@@ -383,6 +388,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "zodiac_match_index":
     case "zodiac_match":
       return zodiacMatchText(page, locale).heading;
+    case "name_match":
+      if (!isNameMatchLocale(locale)) throw missing(page, locale);
+      return nameMatchCopy(locale).title;
     case "newyear_ddi":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiPageHeading(ddiSlugOfPage(page, locale), locale);

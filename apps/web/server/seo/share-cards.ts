@@ -23,6 +23,7 @@ import { koreanNameCopy, koreanNameHowCopy, koreanNameTexts } from "@/content/ko
 import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
 import { methodCopy } from "@/content/method";
 import { lunarCopy } from "@/content/lunar";
+import { nameMatchCopy } from "@/content/name-match";
 import type { TypePageLocale } from "@/content/type-pages/locales";
 import { abroadYearCopy } from "@/content/year-abroad";
 import { zodiacMatchUi } from "@/content/zodiac-match";
@@ -35,6 +36,7 @@ import { isLunarLocale } from "@/i18n/lunar-locales";
 import { getMessages } from "@/i18n/messages";
 import type { ZodiacMatchLocale } from "@/i18n/zodiac-match-locales";
 import { isMethodLocale } from "@/i18n/method-locales";
+import { isNameMatchLocale } from "@/i18n/name-match-locales";
 import { isZodiacLocale } from "@/i18n/zodiac-locales";
 import { compareNames, findCompare } from "@/lib/compareGuide";
 import { DATE_TOOL_ENTRIES, type DateTool } from "@/lib/date-tools/entries";
@@ -237,6 +239,11 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   },
   zodiac_match_index: (page, locale) => ({ ...headed(page, locale), art: { kind: "pair", ...FIRST_PAIR } }),
   zodiac_match: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: DDI_SLUGS.filter((slug) => slug === page.slug) } }),
+  name_match: (page, locale) => {
+    if (!isNameMatchLocale(locale)) throw new Error(`${locale} 의 이름 궁합 글이 없습니다`);
+    const { title, seo } = nameMatchCopy(locale);
+    return { file: fileOf(page), title, line: seo.shareLine, art: { kind: "strokes", known: NAME_CARD_STROKES } };
+  },
   method: (page, locale) => {
     if (!isMethodLocale(locale)) throw new Error(`${locale} 의 사주 계산 방법 글이 없습니다`);
     const { pillars } = methodExample("seoul");
@@ -249,6 +256,9 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   guide_index: (page, locale) => ({ file: fileOf(page), title: publicPageTitle(page, locale), art: { kind: "book" } }),
   guide: (page, locale) => ({ file: fileOf(page), title: guideCardTitle(publicPageTitle(page, locale), locale), art: { kind: "book" } }),
 };
+
+/** 이름 궁합 그림에 놓는 획수다. 좁은 칸이 없어 숫자가 크게 보인다. */
+const NAME_CARD_STROKES = [7, 5, 8] as const;
 
 /**
  * 해설 글 제목은 길어서 그림에는 앞의 물음만 쓴다. 「사주란? 네 기둥으로…」 면 「사주란?」 이다. 전체 제목은 `og:title` 에 있다.
