@@ -13,9 +13,10 @@ import { systemClock, type Clock } from "@/server/time";
 import type { OmikujiSlipGrade } from "@/content/omikuji/slips.ko";
 
 import { drawSlipOutcomeV2 } from "./draw";
-import { OMIKUJI_RETENTION_DAYS, getDrawStore, type DrawStore } from "./draw-store";
+import { getDrawStore, type DrawStore } from "./draw-store";
 import { OMIKUJI_DAILY_LIMIT, type OmikujiDrawIndex, type OmikujiGrade, type OmikujiVisit } from "./grades";
 import { omikujiResultPath } from "./paths";
+import { omikujiRetentionCutoff } from "./purge-issued";
 import { cryptoRandom, type RandomSource } from "./random";
 import { drawTokenCookieString, newDrawToken, readDrawToken } from "./token";
 import { drawVisit } from "./visit";
@@ -65,8 +66,6 @@ type DrawHandled = {
 
 /** 발급 응답이 등급을 싣는 머리글 이름이다. 클라이언트 `postDraw` 가 같은 값을 읽는다. */
 export const OMIKUJI_GRADE_HEADER = "x-omikuji-grade";
-
-const MS_PER_DAY = 86_400_000;
 
 /** requestKey 밖의 칸은 버린다. */
 export function parseDrawRequest(body: unknown): { requestKey: string } | null {
@@ -165,7 +164,7 @@ export async function handleDrawRequest(request: Request, deps: Partial<DrawDeps
 /** 새 발급 뒤 보관 기간이 지난 행을 지운다. 실패해도 발급 응답은 그대로 두고 로그 한 줄만 남긴다. */
 async function purgeExpired(store: DrawStore, now: Date): Promise<void> {
   try {
-    await store.purgeIssuedBefore(new Date(now.getTime() - OMIKUJI_RETENTION_DAYS * MS_PER_DAY));
+    await store.purgeIssuedBefore(omikujiRetentionCutoff(now));
   } catch (error) {
     console.warn("omikuji: 보관 기간이 지난 발급 기록을 지우지 못했습니다", error);
   }
