@@ -3,7 +3,8 @@
 
 import { useEffect, useState } from "react";
 
-export type KakaoShareStatus = "not_ready" | "ready";
+/** `unavailable` 은 키가 없거나 SDK 를 받지 못해 더 기다려도 열리지 않는 상태다. */
+export type KakaoShareStatus = "not_ready" | "ready" | "unavailable";
 
 /** 카카오 SDK 가운데 이 도우미가 부르는 것만 적는다. */
 interface KakaoSdk {
@@ -56,7 +57,7 @@ function initSdk(sdk: KakaoSdk, key: string): boolean {
   }
 }
 
-/** SDK 를 받아 `Kakao.init` 까지 끝나면 `ready` 다. 키가 null 이거나 받지 못하면 `not_ready` 에 머문다. */
+/** SDK 를 받아 `Kakao.init` 까지 끝나면 `ready` 다. 키가 null 이거나 받지 못하면 `unavailable` 이다. */
 export function useKakaoShare(kakaoKey: string | null): KakaoShareStatus {
   const [status, setStatus] = useState<KakaoShareStatus>("not_ready");
 
@@ -64,14 +65,14 @@ export function useKakaoShare(kakaoKey: string | null): KakaoShareStatus {
     if (kakaoKey === null) return;
     let live = true;
     void loadSdk().then((sdk) => {
-      if (live && sdk !== null && initSdk(sdk, kakaoKey)) setStatus("ready");
+      if (live) setStatus(sdk !== null && initSdk(sdk, kakaoKey) ? "ready" : "unavailable");
     });
     return () => {
       live = false;
     };
   }, [kakaoKey]);
 
-  return kakaoKey === null ? "not_ready" : status;
+  return kakaoKey === null ? "unavailable" : status;
 }
 
 export type KakaoShareArgs = ReturnType<typeof kakaoShareArgs>;

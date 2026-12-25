@@ -113,7 +113,7 @@ describe("띠별 공개 쪽", () => {
         const keys =
           sample === null
             ? ["03.my_reading", "03.samjae_chip", "03.birth_years"]
-            : ["02.summary", "02.ddi_seal", "02.samjae_chip", "02.share_kakao", "02.share_copy", "02.cross_birth"];
+            : ["02.summary", "02.ddi_seal", "02.samjae_chip", "02.share_kakao", "02.cross_birth"];
         const texts = () => keys.map((key) => textOf(root, key, where));
 
         expectKitSlots(root.innerHTML, locale, where);

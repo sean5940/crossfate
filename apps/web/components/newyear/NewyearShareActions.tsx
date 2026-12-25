@@ -24,7 +24,10 @@ const hasWebShareNow = () => typeof navigator.share === "function";
 
 type Notice = "none" | "ready" | "copied" | "copy_failed";
 
-/** 공유 버튼 두 개다(ADR-0077 6절). 첫 그리기는 서버와 같은 「주소 복사」 이고 그린 뒤에 기기 기능을 본다. */
+/**
+ * 공유 버튼이다(ADR-0077 6절). 첫 그리기는 서버와 같은 「주소 복사」 이고 그린 뒤에 기기 기능을 본다.
+ * 보내는 길이 주소 복사뿐이면 버튼 하나만 남긴다. 카카오톡을 받는 동안에는 자리가 흔들리지 않게 둘 다 둔다.
+ */
 export function NewyearShareActions({
   locale,
   kind,
@@ -46,7 +49,9 @@ export function NewyearShareActions({
   const { share } = newyearCopy(locale);
   const kakaoStatus = useKakaoShare(kakaoKey);
   const hasWebShare = useSyncExternalStore(noSubscription, hasWebShareNow, () => false);
+  const onDevice = useSyncExternalStore(noSubscription, () => true, () => false);
   const method = pickShareMethod(kakaoStatus, hasWebShare);
+  const copyOnly = onDevice && method === "copy" && kakaoStatus === "unavailable";
   const [notice, setNotice] = useState<Notice>("none");
 
   const track = (used: NewyearShareMethod) => trackEvent("newyear_share", { kind, method: used, lang: locale });
@@ -100,15 +105,17 @@ export function NewyearShareActions({
           <KrIcon name={method === "copy" ? "link" : "send"} size={20} />
           {share[LABEL_KEYS[method]]}
         </button>
-        <button
-          type="button"
-          onClick={() => void copyUrl()}
-          data-ux-key="ux.newyear_screens.02.share_copy"
-          className={KR_SECONDARY_BUTTON}
-        >
-          <KrIcon name="link" size={20} />
-          {share.copy}
-        </button>
+        {copyOnly ? null : (
+          <button
+            type="button"
+            onClick={() => void copyUrl()}
+            data-ux-key="ux.newyear_screens.02.share_copy"
+            className={KR_SECONDARY_BUTTON}
+          >
+            <KrIcon name="link" size={20} />
+            {share.copy}
+          </button>
+        )}
         <div role="status" className={KR_LABEL}>
           {notice === "ready" ? <p>{share.ready}</p> : null}
           {notice === "copied" ? (

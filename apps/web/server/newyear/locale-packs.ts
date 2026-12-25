@@ -9,6 +9,9 @@ import type { SamjaeStage } from "@crossfate/engines";
 
 import { provideNewyearCopy, type NewyearCopyBundle } from "@/components/newyear/newyear-copy";
 import ja from "@/i18n/ja/newyear.json";
+import th from "@/i18n/th/newyear.json";
+import vi from "@/i18n/vi/newyear.json";
+import zhHant from "@/i18n/zh-hant/newyear.json";
 import type { NewyearLocale, NewyearPackLocale } from "@/i18n/newyear-locales";
 
 import type { NewyearSeoCopy } from "./seo-copy";
@@ -28,7 +31,7 @@ export interface NewyearPack extends NewyearCopyBundle {
   };
 }
 
-const PACKS: Readonly<Record<NewyearPackLocale, NewyearPack>> = { ja };
+const PACKS: Readonly<Record<NewyearPackLocale, NewyearPack>> = { ja, "zh-hant": zhHant, th, vi };
 
 for (const locale of Object.keys(PACKS) as NewyearPackLocale[]) provideNewyearCopy(locale, bundleOf(PACKS[locale]));
 

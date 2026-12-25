@@ -62,7 +62,8 @@ async function open(kakaoKey: string | null = null) {
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
   const status = () => container.querySelector('[role="status"]')?.textContent;
-  return { main: () => button("share_kakao"), press, status };
+  const buttons = () => [...container.querySelectorAll("button")].map((element) => element.textContent);
+  return { buttons, main: () => button("share_kakao"), press, status };
 }
 
 const shared = () =>
@@ -118,7 +119,21 @@ describe("주 버튼의 길", () => {
 });
 
 describe("주소 복사", () => {
-  it.each(["share_kakao", "share_copy"])("%s 이 주소를 한 번 복사하고 알린다", async (name) => {
+  it("보내는 길이 주소 복사뿐이면 버튼이 하나다", async () => {
+    expect((await open()).buttons()).toEqual([share.copyPrimary]);
+  });
+
+  it("카카오톡을 받는 동안에는 둘 다 두고 받지 못하면 하나로 줄인다", async () => {
+    const screen = await open(KAKAO_TEST_JS_KEY);
+    expect(screen.buttons()).toEqual([share.copyPrimary, share.copy]);
+    await act(async () => {
+      document.head.querySelector('script[src*="kakao"]')!.dispatchEvent(new Event("error"));
+    });
+    expect(screen.buttons()).toEqual([share.copyPrimary]);
+  });
+
+  it.each(["share_kakao", "share_copy"])("공유 창이 막힌 기기에서 %s 이 주소를 한 번 복사하고 알린다", async (name) => {
+    device("share", vi.fn().mockRejectedValue(new DOMException("막힘", "NotAllowedError")));
     const writeText = clipboard();
     const screen = await open();
     await screen.press(name);
@@ -131,7 +146,7 @@ describe("주소 복사", () => {
       throw new DOMException("막힘", "NotAllowedError");
     });
     const screen = await open();
-    await screen.press("share_copy");
+    await screen.press("share_kakao");
     expect(screen.status()).toBe(`${share.copyFailed}${URL_TO_SHARE}`);
     expect(shared()).toEqual([]);
   });

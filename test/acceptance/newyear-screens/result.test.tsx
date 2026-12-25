@@ -277,28 +277,28 @@ describe("신년 결과 화면", () => {
         expect(view.shareToken, `${locale} ${sample.name}: 토큰`).toMatch(SHARE_TOKEN);
         expect(hasNumber(url, sample.input.year), `${locale} ${sample.name}: 주소의 출생 해`).toBe(false);
         for (const kakaoKey of [KAKAO_TEST_JS_KEY, null]) {
-          for (const button of ["02.share_kakao", "02.share_copy"]) {
-            const where = `${locale} ${sample.name} 키 ${kakaoKey === null ? "없음" : "있음"} ${button}`;
-            restoreBrowser();
-            const errors = watchErrors();
-            setGlobal(window, "Kakao", undefined);
-            setGlobal(window.navigator, "share", undefined);
-            const clipboard = installClipboard();
-            answerKakaoScript("error");
-            const root = showResult(locale, view, { kakaoKey });
-            await settle();
+          const where = `${locale} ${sample.name} 키 ${kakaoKey === null ? "없음" : "있음"}`;
+          restoreBrowser();
+          const errors = watchErrors();
+          setGlobal(window, "Kakao", undefined);
+          setGlobal(window.navigator, "share", undefined);
+          const clipboard = installClipboard();
+          answerKakaoScript("error");
+          const root = showResult(locale, view, { kakaoKey });
+          await settle();
 
-            const main = onlyUx(root, "02.share_kakao", where);
-            expect(main.getAttribute("data-share-method"), `${where}: 방법`).toBe("copy");
-            expect(visibleText(main), `${where}: 글`).toBe(COPY[locale].shareCopy);
-            await click(onlyUx(root, button, where));
-            await until(() => clipboard.texts.length > 0);
-            await settle();
+          const main = onlyUx(root, "02.share_kakao", where);
+          expect(main.getAttribute("data-share-method"), `${where}: 방법`).toBe("copy");
+          expect(visibleText(main), `${where}: 글`).toBe(COPY[locale].shareCopy);
+          // 보내는 길이 복사뿐이면 같은 일을 하는 버튼을 둘 두지 않는다.
+          expect(root.querySelector(uxKey("02.share_copy")), `${where}: 보조 복사 버튼`).toBeNull();
+          await click(main);
+          await until(() => clipboard.texts.length > 0);
+          await settle();
 
-            expect(clipboard.texts, `${where}: 복사한 글`).toEqual([url]);
-            expectAnnounced(root, COPY[locale].copied, where, '[role="status"]');
-            errors.expectNone(where);
-          }
+          expect(clipboard.texts, `${where}: 복사한 글`).toEqual([url]);
+          expectAnnounced(root, COPY[locale].copied, where, '[role="status"]');
+          errors.expectNone(where);
         }
       }
     }
@@ -598,10 +598,14 @@ describe("신년 화면 이벤트", () => {
         expect([...new Set(sent[0]!.urls)], `${where}: 카카오로 보낸 주소`).toEqual([url]);
       }
 
-      await click(onlyUx(root, "02.share_copy", where));
-      await settle();
-      expect(named(probe, "newyear_share"), `${where}: 보조 버튼`).toEqual([...first, { kind, method: "copy", lang: locale }]);
-      expect(copied().at(-1), `${where}: 보조 버튼이 복사한 글`).toBe(url);
+      if (setup.main === "copy") {
+        expect(root.querySelector(uxKey("02.share_copy")), `${where}: 보조 버튼`).toBeNull();
+      } else {
+        await click(onlyUx(root, "02.share_copy", where));
+        await settle();
+        expect(named(probe, "newyear_share"), `${where}: 보조 버튼`).toEqual([...first, { kind, method: "copy", lang: locale }]);
+        expect(copied().at(-1), `${where}: 보조 버튼이 복사한 글`).toBe(url);
+      }
 
       let atArrival: unknown[] = [];
       await click(onlyUx(root, "02.cross_birth", where), () => {
@@ -870,7 +874,7 @@ describe("신년 결과 화면", () => {
       }
     }
 
-    expect(ONE_LINE_SUMMARY_MAX).toEqual({ ko: 34, en: 60, ja: 34 });
+    expect(ONE_LINE_SUMMARY_MAX).toEqual({ ko: 34, en: 60, ja: 34, "zh-hant": 34, th: 60, vi: 60 });
     const noStop = "가".repeat(70);
     const forty = `${"나".repeat(39)}.`;
     for (const max of [34, 60]) {
