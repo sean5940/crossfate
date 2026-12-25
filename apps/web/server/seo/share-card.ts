@@ -10,6 +10,7 @@ import type { Branch, SajuElement, Stem, StemId } from "@/content/date-tools/cod
 import type { SupportedLocale } from "@/i18n/config";
 import type { KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { getMessages } from "@/i18n/messages";
+import type { DishKind } from "@/lib/jesa/boards";
 import type { CardSlug } from "@/lib/sinsal/cards";
 import type { DdiSlug } from "@/server/newyear/constants";
 
@@ -27,6 +28,8 @@ export type ShareArt =
   | { kind: "pair"; a: number; b: number }
   /** 획수 조각과 빈 조각이 번갈아 놓인 이름 궁합 판이다. */
   | { kind: "strokes"; known: readonly number[] }
+  /** 나무 상에 놓은 그릇이다. 화면의 상과 같은 그림을 쓴다. */
+  | { kind: "table"; rows: readonly (readonly DishKind[])[] }
   /** `public/types` 의 그림 이름이다. 하나면 크게, 넷이면 두 줄로 놓는다. */
   | { kind: "type"; names: readonly string[] }
   | { kind: "system"; slugs: readonly string[] }
