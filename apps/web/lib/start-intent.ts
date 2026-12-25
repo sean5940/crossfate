@@ -3,6 +3,7 @@
  * 주소 문자열을 URL 로 정규화하지 않고 쿼리 조각만 다룬다(상대·절대 주소 모두 형태를 지킨다).
  */
 import { isAppLocale, type AppLocale } from "@/i18n/config";
+import { isFortuneCalendarLocale } from "@/i18n/fortune-calendar-locales";
 import { publicPath } from "@/i18n/public-path";
 
 export type StartIntent = "group" | "match";
@@ -16,7 +17,8 @@ export function asAppLocale(locale: string): AppLocale | null {
 
 export function parseStartIntent(raw: unknown, locale: AppLocale): StartIntent | null {
   if (raw === "match") return "match";
-  if (raw === "group" && locale === "ko") return "group";
+  // 그룹 화면이 없는 언어는 시작 표시를 받아도 갈 자리가 없다.
+  if (raw === "group" && isFortuneCalendarLocale(locale)) return "group";
   return null;
 }
 

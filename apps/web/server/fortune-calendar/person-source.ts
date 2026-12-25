@@ -14,8 +14,9 @@ import "server-only";
  */
 
 import { computeSajuBirth } from "@crossfate/engines";
-import { birthCellSeasonView, type BirthCellSeasonView } from "@crossfate/narrate";
+import { birthCellSeasonView, type BirthCellSeasonView, type Locale } from "@crossfate/narrate";
 
+import { isSupportedLocale } from "@/i18n/config";
 import { getMatch, getReading } from "@/lib/store";
 import type { StoredReading } from "@/lib/db/types";
 import type { BirthDate, Stem } from "./calendar-math";
@@ -38,8 +39,8 @@ export interface FortunePair {
 export type SubAxisValues = Readonly<Record<string, number>>;
 
 export interface PersonSource {
-  /** 결과가 없거나 지워졌으면 null */
-  person(resultId: string): Promise<FortunePerson | null>;
+  /** 결과가 없거나 지워졌으면 null. `locale` 은 별명(`seasonCell`)의 언어이고 없으면 한국어다. */
+  person(resultId: string, locale?: string): Promise<FortunePerson | null>;
   pair(matchId: string): Promise<FortunePair | null>;
   subAxes(resultId: string): Promise<SubAxisValues | null>;
 }
@@ -47,18 +48,18 @@ export interface PersonSource {
 const STEM_NAMES = ["갑", "을", "병", "정", "무", "기", "경", "신", "임", "계"];
 
 /** 일간은 기존 사주 계산을 그대로 따른다. 일간은 기준 시각을 읽지 않는 출생 읽기에서 꺼낸다 */
-function toPerson(reading: StoredReading): FortunePerson {
+function toPerson(reading: StoredReading, locale: Locale): FortunePerson {
   const [year = 0, month = 1, day = 1] = reading.input.date.split("-").map(Number);
   const dayStem = computeSajuBirth(reading.input).raw.dayStem;
   const dayMaster = STEM_NAMES.indexOf(dayStem);
   // 엔진 반환형이 string 이라 타입으로는 못 막는다. 모르는 글자를 갑으로 읽어 엉뚱한 운세를 내지 않게 여기서 멈춘다
   if (dayMaster < 0) throw new Error(`알 수 없는 일간: ${dayStem}`);
-  return { birth: { year, month, day }, dayMaster: dayMaster as Stem, seasonCell: birthCellSeasonView(reading.input, "ko") };
+  return { birth: { year, month, day }, dayMaster: dayMaster as Stem, seasonCell: birthCellSeasonView(reading.input, locale) };
 }
 
-async function readPerson(resultId: string): Promise<FortunePerson | null> {
+async function readPerson(resultId: string, locale = "ko"): Promise<FortunePerson | null> {
   const reading = await getReading(resultId);
-  return reading ? toPerson(reading) : null;
+  return reading ? toPerson(reading, isSupportedLocale(locale) ? locale : "ko") : null;
 }
 
 export function getPersonSource(): PersonSource {

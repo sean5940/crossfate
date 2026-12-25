@@ -3,6 +3,7 @@
  */
 import { isTypePageLocale } from "@/content/type-pages/locales";
 import { DEFAULT_LOCALE, enabledLocales, isSupportedLocale, type AppLocale, type SupportedLocale } from "@/i18n/config";
+import { isFortuneCalendarLocale } from "@/i18n/fortune-calendar-locales";
 import type { OperatorLocale } from "@/i18n/locale-route";
 import { isNewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
@@ -106,12 +107,16 @@ const NEWYEAR_ROUTES = [
   "/newyear/r/[token]",
 ] as const;
 
-/** 공통 화면에 그 언어가 가진 산통·신년 화면, 해설 글, 유형 목록을 더한다. */
+/** 그룹 화면이다. 문구를 마친 언어에만 있다(i18n/fortune-calendar-locales.ts). 그룹 결제는 한국어에만 있다. */
+const GROUP_ROUTES = ["/group/[id]", "/group/[id]/join"] as const;
+
+/** 공통 화면에 그 언어가 가진 산통·신년·그룹 화면, 해설 글, 유형 목록을 더한다. */
 function translatedRoutes(locale: OperatorLocale): readonly string[] {
   return [
     ...COMMON_ROUTES,
     ...(isSantongLocale(locale) ? SANTONG_ROUTES : []),
     ...(isNewyearLocale(locale) ? NEWYEAR_ROUTES : []),
+    ...(isFortuneCalendarLocale(locale) ? GROUP_ROUTES : []),
     ...(isGuideLang(locale) ? ["/guides", "/guides/[slug]"] : []),
     ...(isTypePageLocale(locale) ? ["/type"] : []),
   ];
@@ -127,11 +132,10 @@ export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string
     ...SHARED_ROUTES,
     ...SANTONG_ROUTES,
     ...NEWYEAR_ROUTES,
-    "/group/[id]",
+    ...GROUP_ROUTES,
     "/group/[id]/checkout",
-    "/group/[id]/join",
   ],
-  en: [...SHARED_ROUTES, ...SANTONG_ROUTES, ...NEWYEAR_ROUTES],
+  en: [...SHARED_ROUTES, ...SANTONG_ROUTES, ...NEWYEAR_ROUTES, ...GROUP_ROUTES],
   ja: translatedRoutes("ja"),
   "zh-hant": translatedRoutes("zh-hant"),
   th: translatedRoutes("th"),

@@ -14,7 +14,9 @@ import type { PersonSource } from "@/server/fortune-calendar/person-source";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 import type { PurchaseRecord } from "@/server/purchases/purchase-store";
 
-import { GROUP_DEEP_SECTION_TITLES } from "../group-deep-content";
+import { WORK_TIP_LINES } from "@/server/fortune-calendar/year-dictionary";
+
+import { GROUP_AXIS_READINGS, GROUP_AXIS_TIPS, GROUP_DEEP_SECTION_TITLES, localizeStoredGroupDeep } from "../group-deep-content";
 import type { GroupDeepMemberContent } from "../group-deep-content";
 import type { GroupStore, KeptPanelInput } from "../group-store";
 import { getKeptDeepPanels } from "../kept-view";
@@ -106,13 +108,15 @@ async function panels(options: {
   alive: string[];
   owned?: string[];
   groups?: GroupStore;
+  locale?: string;
 }) {
-  return getKeptDeepPanels("r1", "cookie", {
+  const deps = {
     groups: options.groups ?? createMemoryGroupStore({ kept: options.kept }),
     purchases: createMemoryPurchaseStore(options.purchases),
     owners: owning(...(options.owned ?? ["r1"])),
     persons: personsAlive(...options.alive),
-  });
+  };
+  return getKeptDeepPanels("r1", "cookie", deps, options.locale);
 }
 
 describe("getKeptDeepPanels 남은 판 판정", () => {
@@ -215,5 +219,28 @@ describe("getKeptDeepPanels 남은 판 판정", () => {
     });
 
     expect(result.map((view) => view.purchaseId)).toEqual(["next-year", "new", "old"]);
+  });
+
+  it("한국어 밖에서는 연 판의 저장된 글을 그 언어로 바꾸고 열기 전 판은 뺀다", async () => {
+    const opened = panelOf("u1", 2026, "2026-01-01T00:00:00Z", [2]);
+    const stored: GroupDeepMemberContent = {
+      memberNo: 2,
+      axes: [{ id: "pace", label: "일하는 속도", score: 70, reading: GROUP_AXIS_READINGS.pace[4] ?? "" }],
+      workTip: `${GROUP_AXIS_TIPS.pace} ${WORK_TIP_LINES[7]}`,
+    };
+    const options = {
+      kept: [{ ...opened, peers: opened.peers.map((peer) => ({ ...peer, content: stored })) }, panelOf("u2", 2026, "2026-01-02T00:00:00Z", [2])],
+      purchases: [purchaseOf("u1", { openedAt: OPENED }), purchaseOf("u2")],
+      alive: ["p2"],
+    };
+
+    const korean = await panels(options);
+    const japanese = await panels({ ...options, locale: "ja" });
+
+    expect(korean.map((view) => view.purchaseId)).toEqual(["u2", "u1"]);
+    expect(korean[1]?.state).toEqual({ kind: "opened", members: [stored] });
+    expect(japanese.map((view) => view.purchaseId)).toEqual(["u1"]);
+    expect(japanese[0]?.state).toEqual({ kind: "opened", members: [localizeStoredGroupDeep(stored, "ja")] });
+    expect(JSON.stringify(japanese)).not.toMatch(/[가-힣]/);
   });
 });

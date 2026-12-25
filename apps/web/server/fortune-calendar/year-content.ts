@@ -9,6 +9,8 @@
  * (`packages/narrate/src/fortune.ts:195-203`). 결과 페이지가 `{thisYearLine(readings, locale)}` 로 그린다 (`result/[id]/page.tsx:139`).
  */
 
+import { fortuneScreens } from "@/i18n/fortune-calendar-screens";
+import { fillTemplate } from "@/lib/fill-template";
 import type { ReportSection } from "@/server/open-step/report-content-source";
 
 import {
@@ -20,6 +22,7 @@ import {
   tenGodGroup,
   yearPillar,
 } from "./calendar-math";
+import { fortuneLines, type FortuneLines } from "./lines";
 import type { FortunePair, FortunePerson } from "./person-source";
 import {
   YEAR_ADVICE_LINES,
@@ -41,17 +44,35 @@ function fillYear(sentence: string, year: number): string {
 }
 
 /** '<year>년은 …'. 그해 천간과 일간의 십신 열에서 개인년 수 번째 문장을 꺼낸다. */
-export function yearFortune(person: FortunePerson, year: number): string {
+export function yearFortune(person: FortunePerson, year: number, locale = "ko"): string {
   const god = tenGod(person.dayMaster, yearPillar(year).stem);
+  const lines = fortuneLines(locale);
+  if (lines !== null) {
+    const number = lines.year.fortuneNumbers[personalYearNumber(person.birth, year) - 1] ?? "";
+    return [fillTemplate(lines.year.fortuneGods[god], { year }), number].join(lines.join);
+  }
   const sentence = YEAR_FORTUNE_LINES[god][personalYearNumber(person.birth, year) - 1];
   return sentence === undefined ? "" : fillYear(sentence, year);
 }
 
 /** 세 섹션이고 제목은 `YEAR_DEEP_SECTION_TITLES` 순서다. ADR-0006 `deep-content.ts` 만 부른다. */
-export function yearDeepSections(person: FortunePerson, year: number): readonly ReportSection[] {
+export function yearDeepSections(person: FortunePerson, year: number, locale = "ko"): readonly ReportSection[] {
   const yearStem = yearPillar(year).stem;
   const god = tenGod(person.dayMaster, yearStem);
   const number = personalYearNumber(person.birth, year);
+  const lines = fortuneLines(locale);
+  if (lines !== null) {
+    const { year: text } = lines;
+    const monthLines = (fortuneScreens(locale)?.dates.months ?? []).map((month, i) =>
+      fillTemplate(text.month, { month, line: text.months[personalMonthNumber(person.birth, year, i + 1) - 1] ?? "" }),
+    );
+    const [flow = "", monthly = "", advice = ""] = text.sectionTitles;
+    return [
+      { title: flow, body: [text.flowGods[god], text.flowNumbers[number - 1] ?? ""].join(lines.join) },
+      { title: monthly, body: monthLines.join("\n") },
+      { title: advice, body: fillTemplate(text.advice[tenGodGroup(person.dayMaster, yearStem)], { year }) },
+    ];
+  }
   const months = Array.from({ length: 12 }, (_, i) => {
     const month = i + 1;
     return `${month}월 ${YEAR_MONTH_LINES[personalMonthNumber(person.birth, year, month) - 1]}`;
@@ -78,18 +99,47 @@ export function groupSentenceIndex(first: FortunePerson, second: FortunePerson, 
   return groups * 2 + variant;
 }
 
+/** `groupSentenceIndex` 의 순번에서 첫째 무리·둘째 무리·마무리 번호를 되돌려 세 문장을 잇는다. 한국어 사전 쉰 문장과 같은 차례다. */
+export function sentenceOfIndex(
+  index: number,
+  firsts: readonly string[],
+  seconds: readonly string[],
+  closings: readonly string[],
+  join: string,
+): string {
+  const groups = Math.floor(index / 2);
+  return [firsts[Math.floor(groups / 5)] ?? "", seconds[groups % 5] ?? "", closings[index % 2] ?? ""].join(join);
+}
+
+/** 그해 요령 문장이다. 남은 판이 저장된 한국어 문장의 순번으로 같은 뜻의 문장을 찾을 때도 쓴다. */
+export function workTipOfIndex(lines: FortuneLines, index: number): string {
+  return sentenceOfIndex(index, lines.year.tipFirst, lines.year.tipSecond, lines.year.tipClosings, lines.join);
+}
+
 /** '<year>년에는 …' */
-export function yearMatchLine(pair: FortunePair, year: number): string {
-  const sentence = YEAR_MATCH_LINES[groupSentenceIndex(pair.a, pair.b, year)];
+export function yearMatchLine(pair: FortunePair, year: number, locale = "ko"): string {
+  const index = groupSentenceIndex(pair.a, pair.b, year);
+  const lines = fortuneLines(locale);
+  if (lines !== null) {
+    const { matchFirst, matchSecond, matchClosings } = lines.year;
+    return fillTemplate(sentenceOfIndex(index, matchFirst, matchSecond, matchClosings, lines.join), { year });
+  }
+  const sentence = YEAR_MATCH_LINES[index];
   return sentence === undefined ? "" : fillYear(sentence, year);
 }
 
 /** 앞의 '<YYYY>년: ' 은 붙이지 않는다. */
-export function workYearLine(viewer: FortunePerson, peer: FortunePerson, year: number): string {
-  return WORK_YEAR_LINES[groupSentenceIndex(viewer, peer, year)] ?? "";
+export function workYearLine(viewer: FortunePerson, peer: FortunePerson, year: number, locale = "ko"): string {
+  const index = groupSentenceIndex(viewer, peer, year);
+  const lines = fortuneLines(locale);
+  if (lines === null) return WORK_YEAR_LINES[index] ?? "";
+  const { workFirst, workSecond, workClosings } = lines.year;
+  return sentenceOfIndex(index, workFirst, workSecond, workClosings, lines.join);
 }
 
 /** `WORK_TIP_LINES` 에서 고른다. ADR-0007 `group-deep-content.ts` 만 부른다. */
-export function workTipYearLine(viewer: FortunePerson, peer: FortunePerson, year: number): string {
-  return WORK_TIP_LINES[groupSentenceIndex(viewer, peer, year)] ?? "";
+export function workTipYearLine(viewer: FortunePerson, peer: FortunePerson, year: number, locale = "ko"): string {
+  const index = groupSentenceIndex(viewer, peer, year);
+  const lines = fortuneLines(locale);
+  return lines === null ? (WORK_TIP_LINES[index] ?? "") : workTipOfIndex(lines, index);
 }

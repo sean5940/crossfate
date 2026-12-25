@@ -51,6 +51,7 @@ import { existsSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LOCALE_SETTINGS } from "@/i18n/config";
+import { isFortuneCalendarLocale } from "@/i18n/fortune-calendar-locales";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 
 import { useStore } from "../../../integration_test/acceptance/open-to-unlock/support/store-holder";
@@ -130,10 +131,12 @@ async function expectGolden(html: string, path: string) {
 }
 
 describe("한국어가 아닌 궁합·결과 페이지", () => {
-  it("TC-fortune-calendar-050 한국어가 아닌 궁합·결과 페이지는 단계를 열어도 이 에픽 전 렌더와 같다", async () => {
+  it("TC-fortune-calendar-050 한국어가 아닌 궁합·결과 페이지는 글이 없는 언어면 단계를 열어도 이 에픽 전 렌더와 같다", async () => {
     expect(NON_KOREAN_LOCALES.length).toBeGreaterThan(0);
 
     for (const locale of NON_KOREAN_LOCALES) {
+      // 글이 있는 언어는 단계를 열면 구획이 생긴다. 단계를 닫은 렌더를 골든과 견주고 연 렌더는 TC-fortune-calendar-051 이 본다.
+      vi.stubEnv("FORTUNE_CALENDAR_PHASES", isFortuneCalendarLocale(locale) ? "" : "week,year,group");
       const matches = [];
       const results = [];
       for (const moment of MOMENTS) {

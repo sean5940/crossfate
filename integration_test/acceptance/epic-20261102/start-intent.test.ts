@@ -12,6 +12,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { birthPageElement, submitBirthForm } from "@/components/start-intent/birth-flow";
+import { getStartIntentMessages } from "@/components/start-intent/messages";
 import { resultPageWithStartElement } from "@/components/start-intent/result-start-element";
 import { homeCardHref } from "@/components/home/home-cards";
 import { isLocaleEnabled } from "@/i18n/config";
@@ -202,24 +203,30 @@ describe("시작 표시", () => {
     }
   });
 
-  it("TC-epic-20261102-006 시작 인자는 궁합을 두 로캘에서 그룹을 한국어에서만 받고 영어 입력 화면은 그룹 표시를 만들지 않는다", async () => {
+  // 그룹 화면이 영어에도 생겨(2026-12-25) 영어 입력 화면도 그룹 시작 표시를 만들고 결과가 그룹 자리로 이어진다.
+  it("TC-epic-20261102-006 시작 인자는 궁합과 그룹을 두 로캘에서 받고 모르는 값은 버리며 영어 그룹 시작도 그룹 만들기 자리로 이어진다", async () => {
     await assertHead();
 
     for (const locale of ["ko", "en"] as const) {
       expect(parseStartIntent("match", locale), `${locale} 'match'`).toBe("match");
-      expect(parseStartIntent("group", locale), `${locale} 'group'`).toBe(locale === "ko" ? "group" : null);
+      expect(parseStartIntent("group", locale), `${locale} 'group'`).toBe("group");
       for (const raw of ["", "admin", ["match"], undefined]) {
         expect(parseStartIntent(raw, locale), `${locale} ${JSON.stringify(raw)}`).toBeNull();
       }
     }
 
     const birth = await renderDoc("영어 그룹 입력 화면", () => birthPageElement("en", { start: "group" }));
-    expect(byKey(birth, epicKey("02.intent_title")), "영어+그룹 02.intent_title").toBeNull();
-    expect(birth.querySelectorAll('input[name="start"]'), "영어+그룹 숨은 start 칸").toHaveLength(0);
-    // 컨트롤: 영어 입력 화면 자체는 폼과 함께 그려진다.
-    expect(birth.querySelector("form"), "컨트롤: 영어 입력 폼").not.toBeNull();
+    expect(textOfKey(birth, epicKey("02.intent_title")), "영어+그룹 02.intent_title").toBe(getStartIntentMessages("en", "group").birthTitle);
+    expect(birth.querySelectorAll('input[type="hidden"][name="start"][value="group"]'), "영어+그룹 숨은 start 칸").toHaveLength(1);
 
     const submitted = await submit("en", "group");
-    expect(submitted.location).not.toContain("start");
+    expect(submitted.location).toBe(`/en/result/${submitted.resultId}?start=group`);
+
+    useOwnerOf(submitted.resultId);
+    const result = await renderDoc("영어 그룹 결과", () => resultPageWithStartElement("en", submitted.resultId, "group"));
+    const slot = found(byKey(result, epicKey("03.start_slot")), "영어 03.start_slot");
+    expect(textOfKey(slot, epicKey("03.start_heading"))).toBe(getStartIntentMessages("en", "group").slotHeading);
+    const create = found(byKey(slot, FC_CREATE_BUTTON), "영어 시작 자리 안 그룹 만들기 버튼");
+    expect(create.textContent, "영어 그룹 만들기 버튼 글").not.toMatch(/[가-힣]/);
   });
 });

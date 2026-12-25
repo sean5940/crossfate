@@ -36,8 +36,8 @@ import { KeptDeepPanel } from "@/components/fortune-calendar/KeptDeepPanel";
 import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
 import { YearArea } from "@/components/fortune-calendar/YearArea";
-import { KEPT_PANEL_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
-import { periodDeepMessagesKo, YEAR_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
+import { keptPanelMessages } from "@/components/fortune-calendar/group-messages";
+import { periodDeepMessages, yearAreaMessages } from "@/components/fortune-calendar/messages";
 import { getReactionMessages } from "@/components/reactions/messages";
 import { CalculationBasisNotice } from "@/components/result/CalculationBasisNotice";
 import { LuckDeepEntry } from "@/components/result-layout/LuckDeepEntry";
@@ -58,6 +58,8 @@ import { NewyearResultEntry } from "@/components/newyear/NewyearResultEntry";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { appLocaleOf, copyLocaleOf, localePath } from "@/i18n/config";
+import { isFortuneCalendarLocale } from "@/i18n/fortune-calendar-locales";
+import { fortuneScreens } from "@/i18n/fortune-calendar-screens";
 import { isNewyearLocale } from "@/i18n/newyear-locales";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
 import { isEpicDictionaryLocale } from "@/i18n/result-screen";
@@ -75,7 +77,7 @@ import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-vi
 import { legacyBodyOpen } from "@/server/open-step/legacy-body-gate";
 import { getNow } from "@/server/fortune-calendar/now-source";
 import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
-import { isKoreanLocale, parsePaidMarker, periodCheckoutPath } from "@/server/fortune-calendar/products";
+import { parsePaidMarker, periodCheckoutPath } from "@/server/fortune-calendar/products";
 import { isPhaseReleased } from "@/server/fortune-calendar/release";
 import { getResultYearView } from "@/server/fortune-calendar/result-year-view";
 import type { ResultYearView } from "@/server/fortune-calendar/result-year-view";
@@ -135,7 +137,10 @@ export default async function ResultPage({ params, searchParams }: Params) {
 
   // 열람 기록은 이번 주 단계가 열렸을 때 로캘과 상관없이 남기고 실패해도 던지지 않는다.
   const weekOpen = isPhaseReleased("week");
-  const yearOpen = isKoreanLocale(locale) && isPhaseReleased("year");
+  // 올해·그룹 자리는 문구를 마친 언어(`FORTUNE_CALENDAR_LOCALES`)에만 있다.
+  const calendarLocale = isFortuneCalendarLocale(locale);
+  const calendarCopy = calendarLocale ? fortuneScreens(locale) : undefined;
+  const yearOpen = calendarLocale && isPhaseReleased("year");
   if (weekOpen) {
     await recordWeeklyView(
       { kind: "result", targetId: id, now, headers: await headers() },
@@ -143,12 +148,12 @@ export default async function ResultPage({ params, searchParams }: Params) {
     );
   }
 
-  // 한국어이고 올해 단계가 열렸을 때만 올해 자리를 만든다.
+  // 문구가 있는 언어이고 올해 단계가 열렸을 때만 올해 자리를 만든다.
   const query = await searchParams;
   const stringOf = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
   let yearView: ResultYearView | null = null;
   if (yearOpen) {
-    yearView = await getResultYearView(id, now, { year: stringOf(query?.year), paid: stringOf(query?.paid) });
+    yearView = await getResultYearView(id, now, { year: stringOf(query?.year), paid: stringOf(query?.paid) }, undefined, locale);
   }
 
   // 카드에서 넘어온 시작 표시다. 기존 자리가 있을 때만 그 자리를 시작 자리로 감싼다.
@@ -168,18 +173,18 @@ export default async function ResultPage({ params, searchParams }: Params) {
       ? { ...baseReading, yearFortune: [{ text: yearView.fortune, source: firstYearSentence.source }] }
       : baseReading;
 
-  // 한국어이고 그룹 단계가 열렸을 때만 쿠키를 읽어 그룹 자리와 남은 판을 만든다.
-  const groupOpen = isKoreanLocale(locale) && isPhaseReleased("group");
+  // 문구가 있는 언어이고 그룹 단계가 열렸을 때만 쿠키를 읽어 그룹 자리와 남은 판을 만든다.
+  const groupOpen = calendarLocale && isPhaseReleased("group");
   let groupBlock: JSX.Element | null = null;
   let keptBlock: ReactNode = null;
   let keptTitle = "";
   if (groupOpen) {
     const cookieHeader = (await headers()).get("cookie");
     const groupArea = await getResultGroupArea(id, locale, cookieHeader);
-    const keptPanels = await getKeptDeepPanels(id, cookieHeader);
+    const keptPanels = await getKeptDeepPanels(id, cookieHeader, undefined, locale);
     const keptPaid = parsePaidMarker(stringOf(query?.paid));
     if (groupArea !== null) {
-      const groupAreaView = <GroupArea resultId={id} locale={locale} links={groupArea.links} />;
+      const groupAreaView = <GroupArea resultId={id} locale={locale} links={groupArea.links} copy={calendarCopy} />;
       const groupSlot =
         resolveStartSlot({ intent: startIntent, hasGroupSlot: true, hasMatchInviteSlot: false }) === "group" &&
         startMessages !== null;
@@ -195,17 +200,18 @@ export default async function ResultPage({ params, searchParams }: Params) {
     }
     const firstPanel = keptPanels[0];
     if (firstPanel) {
-      keptTitle = KEPT_PANEL_MESSAGES_KO.title(firstPanel.year);
+      keptTitle = keptPanelMessages(calendarCopy).title(firstPanel.year);
       keptBlock = (
         <>
           {keptPanels.map((panel) => {
             // pastItem 은 함수라 클라이언트 컴포넌트로 넘기지 못한다. 서버에서 떼고 나머지만 넘긴다.
-            const { pastItem: _unusedPastItem, ...deepMessages } = periodDeepMessagesKo("group-deep", String(panel.year), false);
+            const { pastItem: _unusedPastItem, ...deepMessages } = periodDeepMessages(calendarCopy, "group-deep", String(panel.year), false);
             return (
               <KeptDeepPanel
                 key={panel.purchaseId}
                 resultId={id}
                 panel={panel}
+                copy={calendarCopy}
                 deepMessages={deepMessages}
                 showPaidNotice={keptPaid?.kind === "kept" && keptPaid.groupId === panel.groupId && keptPaid.year === panel.year}
               />
@@ -286,7 +292,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
   if (yearView !== null) {
     const paidYear = yearView.paid?.kind === "year" ? String(yearView.paid.year) : null;
     // pastItem 은 함수라 클라이언트 컴포넌트로 넘기지 못한다. 서버에서 떼고 나머지만 넘긴다.
-    const { pastItem, ...currentMessages } = periodDeepMessagesKo("year-deep", String(yearView.year), true);
+    const { pastItem, ...currentMessages } = periodDeepMessages(calendarCopy, "year-deep", String(yearView.year), true);
     const buyHref = periodCheckoutPath({ product: "year-deep", subjectId: id, locale });
     const resultPath = localePath(locale, `/result/${id}`);
     const items = yearView.pastYears.map((year) => ({
@@ -295,14 +301,15 @@ export default async function ResultPage({ params, searchParams }: Params) {
       href: `${resultPath}?year=${year}`,
     }));
     const selected = yearView.selected;
-    const { pastItem: _unusedPastItem, ...selectedMessages } = periodDeepMessagesKo(
+    const { pastItem: _unusedPastItem, ...selectedMessages } = periodDeepMessages(
+      calendarCopy,
       "year-deep",
       selected?.periodKey ?? String(yearView.year),
       false,
     );
     yearBlock = (
       <>
-        <YearArea view={yearView} messages={YEAR_AREA_MESSAGES_KO} />
+        <YearArea view={yearView} messages={yearAreaMessages(calendarCopy)} />
         <PeriodDeepArea
           key={String(yearView.year)}
           view={yearView.current}

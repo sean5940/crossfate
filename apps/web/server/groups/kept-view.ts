@@ -12,7 +12,7 @@ import { isFreeOpen } from "@/server/paid-sale/free-open";
 import { getPurchaseStore } from "@/server/purchases/purchase-store";
 import type { PurchaseStore } from "@/server/purchases/purchase-store";
 
-import { GROUP_DEEP_SECTION_TITLES } from "./group-deep-content";
+import { GROUP_DEEP_SECTION_TITLES, localizeStoredGroupDeep } from "./group-deep-content";
 import type { GroupDeepMemberContent } from "./group-deep-content";
 import { getGroupStore } from "./group-store";
 import type { GroupStore, KeptReason } from "./group-store";
@@ -35,11 +35,13 @@ export interface KeptDeepPanelView {
  * 소유 쿠키에 resultId 가 없으면 []. 구매가 결제 확인·환불 안 됨인 판만 낸다. 결과가 없는 동료 행은 뺀다.
  * 남은 동료가 0명이면 열기 전 구매여도 `all_left`, 아직 안 열었으면 `pre_open`, 열었으면 굳힌 content 그대로 `opened` 다.
  * 정렬은 저장소(`listKeptPanels`)가 정한 순서를 따른다.
+ * 굳힌 content 는 한국어 글이다. 한국어 밖 화면은 같은 뜻의 그 언어 문장으로 바꿔 내고 열기 전 판은 뺀다(열기는 결제가 있는 한국어 화면에서 한다).
  */
 export async function getKeptDeepPanels(
   resultId: string,
   cookieHeader: string | null,
   deps?: { groups: GroupStore; purchases: PurchaseStore; owners: OwnershipReader; persons: PersonSource },
+  locale = "ko",
 ): Promise<KeptDeepPanelView[]> {
   const { groups, purchases, owners, persons } = deps ?? {
     groups: getGroupStore(),
@@ -66,7 +68,8 @@ export async function getKeptDeepPanels(
         ? { kind: "all_left" }
         : purchase.openedAt === null && !isFreeOpen()
           ? { kind: "pre_open", toc: GROUP_DEEP_SECTION_TITLES }
-          : { kind: "opened", members: peers.map((peer) => peer.content) };
+          : { kind: "opened", members: peers.map((peer) => localizeStoredGroupDeep(peer.content, locale)) };
+    if (state.kind === "pre_open" && locale !== "ko") continue;
 
     views.push({
       purchaseId: panel.purchaseId,
