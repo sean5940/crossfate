@@ -19,6 +19,7 @@ import { dateToolHref } from "@/lib/date-tools/entries";
 import { sonnalHref } from "@/lib/date-tools/sonnal";
 import { calendarMoreLinks } from "@/server/calendar/more-links";
 import { CALENDAR_DAYS, CALENDAR_MONTHS, LONG_RESTS, monthToShow, REST_TOTALS, type CalendarMonth } from "@/server/calendar/year-calendar";
+import { findPublicPage } from "@/server/seo/public-pages";
 
 import { MonthFigure, MonthNames, MonthTable } from "./MonthTable";
 import { PhoneCalendar } from "./PhoneCalendar";
@@ -129,7 +130,7 @@ function LongRests({ copy, date }: { copy: CalendarCopy; date: DateCopy }): JSX.
   );
 }
 
-function MonthBlock({ copy, date, month }: { copy: CalendarCopy; date: DateCopy; month: CalendarMonth }): JSX.Element {
+function MonthBlock({ copy, date, month, daeboreumHref }: { copy: CalendarCopy; date: DateCopy; month: CalendarMonth; daeboreumHref?: string }): JSX.Element {
   const custom = copy.customs[month.month - 1];
   const name = date.months[month.month - 1] ?? "";
   return (
@@ -144,7 +145,7 @@ function MonthBlock({ copy, date, month }: { copy: CalendarCopy; date: DateCopy;
         </div>
       </div>
       <MonthTable copy={copy} date={date} month={month} />
-      <MonthNames copy={copy} date={date} month={month} />
+      <MonthNames copy={copy} date={date} month={month} daeboreumHref={daeboreumHref} />
     </section>
   );
 }
@@ -190,6 +191,7 @@ export function CalendarSheet({ locale, now }: { locale: AppLocale; now: Date })
   const shown = CALENDAR_MONTHS[monthToShow(now) - 1];
   if (!shown || CALENDAR_DAYS.length === 0) throw new Error("보일 달을 찾지 못했습니다");
   const shownName = dateWords(date, shown.days[0]?.date ?? "").yearMonth;
+  const daeboreumHref = findPublicPage("daeboreum")?.paths.get(locale);
   return (
     <PageFrame
       locale={locale}
@@ -215,7 +217,7 @@ export function CalendarSheet({ locale, now }: { locale: AppLocale; now: Date })
           <div>
             <h2 className={`${KR_BRAND} mb-2`}>{standalone(shownName)}</h2>
             <MonthTable copy={copy} date={date} month={shown} />
-            <MonthNames copy={copy} date={date} month={shown} />
+            <MonthNames copy={copy} date={date} month={shown} daeboreumHref={daeboreumHref} />
             <Legend copy={copy} />
             {/* 한국 밖에서 여는 사람은 제 나라 음력과 하루 다른 것을 먼저 알아야 한다. */}
             {copy.lunarNote && <p className={`${KR_LABEL} mt-3 max-w-[640px]`}>{copy.lunarNote}</p>}
@@ -247,7 +249,7 @@ export function CalendarSheet({ locale, now }: { locale: AppLocale; now: Date })
 
         <div className="grid gap-12 min-[1100px]:grid-cols-2 min-[1100px]:gap-x-8">
           {CALENDAR_MONTHS.map((month) => (
-            <MonthBlock key={month.month} copy={copy} date={date} month={month} />
+            <MonthBlock key={month.month} copy={copy} date={date} month={month} daeboreumHref={daeboreumHref} />
           ))}
         </div>
 
