@@ -256,6 +256,7 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
       return withBrand(nameMatchCopy(locale).seo.title, locale);
     case "jesa_sang":
     case "jesa":
+    case "jesa_49jae":
       if (!isJesaLocale(locale)) throw missing(page, locale);
       return withBrand(jesaTexts(page.kind, locale).title, locale);
     case "newyear_ddi":
@@ -420,6 +421,7 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
       return nameMatchCopy(locale).title;
     case "jesa_sang":
     case "jesa":
+    case "jesa_49jae":
       if (!isJesaLocale(locale)) throw missing(page, locale);
       return jesaTexts(page.kind, locale).heading;
     case "newyear_ddi":

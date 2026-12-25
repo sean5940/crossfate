@@ -9,6 +9,7 @@ export interface JesaEntry {
   seeOrder: string;
   /** 설날과 추석 날짜를 보는 쪽에서 부르는 말이다. */
   seeCharye: string;
+  see49jae: string;
 }
 
 export const JESA_ENTRY: Readonly<Record<JesaLocale, JesaEntry>> = {
@@ -16,5 +17,6 @@ export const JESA_ENTRY: Readonly<Record<JesaLocale, JesaEntry>> = {
     seeSang: "제사상에 무엇을 어디에 놓는지 보기",
     seeOrder: "제사 지내는 순서 보기",
     seeCharye: "설과 추석 차례상 차림 보기",
+    see49jae: "49재와 삼우제가 며칠인지 보기",
   },
 };
