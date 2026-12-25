@@ -17,7 +17,8 @@ export function GradeMotion(): JSX.Element {
   const stage = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    // `window` 확인이 있어야 Next 가 재생기를 서버 묶음에 싣지 않는다.
+    if (typeof window === "undefined" || prefersReducedMotion()) return;
     let live = true;
     let destroy: (() => void) | undefined;
 

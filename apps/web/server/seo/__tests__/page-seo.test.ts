@@ -58,8 +58,8 @@ describe("산통 뽑기 페이지 제목", () => {
   });
 
   it("산통 화면이 없는 언어는 제목과 h1 을 구하면 던진다", () => {
-    expect(() => publicPageTitle(OMIKUJI, "th")).toThrow();
-    expect(() => publicPageHeading(OMIKUJI, "th")).toThrow();
+    expect(() => publicPageTitle(OMIKUJI, "id")).toThrow();
+    expect(() => publicPageHeading(OMIKUJI, "id")).toThrow();
   });
 });
 

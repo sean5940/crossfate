@@ -42,25 +42,31 @@ export function PeriodDeepArea({ view, messages, buyHref, showPaidNotice, endpoi
   // 무료 열기(ADR-0069 2.8)면 본문만 그린다. 본문이 없는 판은 구매·열기 안내 대신 자리째 뺀다. 결제 확인 문구도 두지 않는다.
   const freeOpen = isFreeOpen();
   if (freeOpen && view.kind !== "opened") return null;
+  // 구매·열기 문구가 없는 언어(한국어 밖)는 결제를 받지 않는다. 사지 않은 자리와 열기 전 자리를 그리지 않는다.
+  const { notBought, preOpen, paidNotice, weekBody } = messages;
+  if (view.kind === "not_bought" && notBought === undefined) return null;
+  if (view.kind === "pre_open" && preOpen === undefined) return null;
 
   return (
     <section className={AREA_CLASS} {...fcKeyAttr(screen, "deep_area")}>
       <h2 className={AREA_TITLE_CLASS}{...fcKeyAttr(screen, "deep_title")}>
         {messages.title}
       </h2>
-      {!freeOpen && showPaidNotice && view.kind !== "not_bought" ? <PaidNotice screen={screen} text={messages.paidNotice} /> : null}
+      {!freeOpen && showPaidNotice && view.kind !== "not_bought" && paidNotice !== undefined ? (
+        <PaidNotice screen={screen} text={paidNotice} />
+      ) : null}
       {view.kind === "not_bought" ? (
-        <NotBoughtBlock screen={screen} messages={{ ...messages.notBought, contents: view.contents }} buyHref={buyHref} />
+        notBought && <NotBoughtBlock screen={screen} messages={{ ...notBought, contents: view.contents }} buyHref={buyHref} />
       ) : view.kind === "opened" ? (
-        <DeepBody body={view.body} />
+        <DeepBody body={view.body} weekMessages={weekBody} />
       ) : openedBody !== null ? (
-        <DeepBody body={openedBody} focusFirst />
-      ) : (
+        <DeepBody body={openedBody} weekMessages={weekBody} focusFirst />
+      ) : preOpen === undefined ? null : (
         <PreOpenBlock<{ body: PeriodDeepBody }>
           screen={screen}
           product={view.product}
           toc={view.toc}
-          messages={messages.preOpen}
+          messages={preOpen}
           request={{ product: view.product, subjectId: view.subjectId, periodKey: view.periodKey }}
           onOpened={handleOpened}
           endpoint={endpoint}

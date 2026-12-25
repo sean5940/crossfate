@@ -40,8 +40,14 @@ describe("시작 표시가 담긴 생년월일 제출", () => {
     expect(result).toEqual({ ok: true, id: "r1", path: "/en/result/r1?start=match" });
   });
 
-  it("영어에서 그룹 시작이나 알 수 없는 값이나 값이 없으면 이 에픽 전 주소를 그대로 쓴다", async () => {
-    for (const start of ["group", "admin", undefined]) {
+  it("영어 그룹 시작은 /en 결과 주소에 start 를 붙인다", async () => {
+    const result = await submitReading(form({ locale: "en", date: "1990-05-17", time: "08:30", start: "group" }));
+
+    expect(result).toEqual({ ok: true, id: "r1", path: "/en/result/r1?start=group" });
+  });
+
+  it("영어에서 알 수 없는 값이나 값이 없으면 이 에픽 전 주소를 그대로 쓴다", async () => {
+    for (const start of ["admin", undefined]) {
       const fields = { locale: "en", date: "1990-05-17", time: "08:30" };
       const result = await submitReading(form(start === undefined ? fields : { ...fields, start }));
 

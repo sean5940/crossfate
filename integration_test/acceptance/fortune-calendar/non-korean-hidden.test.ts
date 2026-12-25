@@ -5,6 +5,8 @@
  * (마) 결과 `r-b` 에 지금 든 그룹 G1 과 지운 그룹 G 의 남은 판이 있는 상태. 경우마다 저장소를 새로 만든다.
  * 한국어가 아닌 로캘은 LOCALE_SETTINGS 에서 ko 를 뺀 전부다. 꺼 둔 로캘의 404 를 풀려고 ENABLED_LOCALES 에 지원 언어를 모두 넣는다.
  * 골든(test/acceptance/fortune-calendar/__golden__)은 읽기만 한다. 비교는 (가)~(라)의 세션 O 렌더에만 건다.
+ * 2026-12-25 부터 글이 있는 언어(`FORTUNE_CALENDAR_LOCALES`)는 구획을 그린다. 그 언어는 `translatedProblems` 로 결제로 가는 자리와
+ * 한국어 글이 없는지 본다. 새 결제 거절은 한국어가 아닌 모든 언어가 전과 같다. 나머지 언어는 전과 같이 구획이 하나도 없다.
  *
  * Key 는 화면 명세 01·03·05·09 의 레지스트리와 먼저 맞춰 본다. 상세 자리 제목은 UXDR-0005 2절 표 UXDR-0006 2절 표와 먼저 맞춰 본다.
  *   uxkey:ux.fortune_calendar.01.week_area  uxkey:ux.fortune_calendar.01.deep_area  uxkey:ux.fortune_calendar.01.year_match_line
@@ -20,6 +22,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { fcKey } from "@/components/fortune-calendar/ux-key";
 import { LOCALE_SETTINGS } from "@/i18n/config";
+import { isFortuneCalendarLocale } from "@/i18n/fortune-calendar-locales";
 import { isKoreanLocale } from "@/server/fortune-calendar/products";
 import { startPeriodPurchase } from "@/server/fortune-calendar/start-purchase";
 import { yearDeepSections, yearFortune } from "@/server/fortune-calendar/year-content";
@@ -115,6 +118,7 @@ const ABSENT_KEYS = KEY_PAIRS.filter((pair) => !pair.registry.endsWith("group_li
 const GROUP_LINK_ITEM = registryKey(KEY_PAIRS[10].registry);
 const KEPT_AREA = registryKey(KEY_PAIRS[11].registry);
 const FORTUNE_PREFIX = "ux.fortune_calendar.";
+const HANGUL = /[가-힣]/;
 
 const NON_KOREAN_LOCALES = Object.keys(LOCALE_SETTINGS).filter((locale) => locale !== "ko");
 const GOLDEN_DIR = `${process.cwd()}/test/acceptance/fortune-calendar/__golden__/`;
@@ -221,6 +225,44 @@ function goldenOf(locale: string, kind: "match" | "result"): string | null {
   }
 }
 
+/**
+ * 이번 주·올해·그룹 글이 있는 언어의 어긋난 점이다. 구획은 나오고 결제로 가는 자리와 한국어 글은 없어야 한다.
+ * 연 구매의 풀이는 그 언어로 나오고 열기 전 구매의 본문은 나오지 않는다. 열기 전 남은 판은 한국어 화면에서만 연다.
+ */
+function translatedProblems(one: Case, locale: string, html: string, forbidden: readonly PeriodForbidden[]): string[] {
+  const keys = uxKeysInOrder(html);
+  const isMatch = one.page === "match-page";
+  const isOpened = one.label.includes("연 구매");
+  const bodyKey = isMatch ? keyOf("01", "lotto_lines") : keyOf("03", "section_body");
+  const wanted = one.groups
+    ? [keyOf("05", "group_area"), GROUP_LINK_ITEM]
+    : isMatch
+      ? [keyOf("01", "week_area"), keyOf("01", "year_match_line")]
+      : [keyOf("03", "year_area")];
+  const problems = wanted.filter((key) => !keys.includes(key)).map((key) => `구획이 없다 ${key}`);
+  if (!one.groups && keys.includes(bodyKey) !== isOpened) problems.push(`상세 본문이 ${isOpened ? "없다" : "그려졌다"}`);
+
+  const absent = [keyOf("01", "toc"), keyOf("01", "open_button"), keyOf("03", "toc"), keyOf("03", "open_button"), KEPT_AREA];
+  problems.push(...absent.filter((key) => keys.includes(key)).map((key) => `있으면 안 되는 Key ${key}`));
+  if (one.groups && hrefOfKey(html, GROUP_LINK_ITEM) !== `/${locale}/group/${GROUP_IDS.G1}`) problems.push("그룹 링크가 그 언어 주소가 아니다");
+
+  const { document, close } = parseHtml(html);
+  try {
+    if (document.querySelector('a[href*="product="], a[href*="/group/"][href*="/checkout"]') !== null) problems.push("기간 상품 결제 링크가 있다");
+    const areas = [...document.querySelectorAll(`[data-ux-key^="${FORTUNE_PREFIX}"]`)];
+    const korean = areas.map((area) => area.textContent ?? "").filter((text) => HANGUL.test(text));
+    if (korean.length > 0) problems.push(`한국어 글이 섞였다: ${korean[0]?.slice(0, 40)}`);
+  } finally {
+    close();
+  }
+  // 숫자 줄은 언어와 상관없이 같다. 한국어 문장 조각만 본다.
+  for (const list of forbidden) {
+    const leaked = leakedIn(list.fragments.filter((fragment) => HANGUL.test(fragment)), html);
+    if (leaked.length > 0) problems.push(`${list.label} 한국어 조각 ${leaked.length}개`);
+  }
+  return problems;
+}
+
 describe("한국어가 아닌 페이지", () => {
   it("TC-fortune-calendar-051 한국어가 아닌 페이지는 산 상세·그룹 링크·남은 판·새 결제를 그리지 않고 한국어 페이지는 그린다", async () => {
     // 제목은 ADR-0029 2.9 에 따라 운영 문구 상수에서 읽는다.
@@ -308,6 +350,10 @@ describe("한국어가 아닌 페이지", () => {
           const rendered = await renderCase(one, locale, session);
           if (rendered.thrown !== null) problems.push(`${tag}: 렌더가 던졌다 ${describeThrown(rendered.thrown)}`);
           if (rendered.html === "") problems.push(`${tag}: HTML 이 비었다`);
+          if (isFortuneCalendarLocale(locale)) {
+            problems.push(...translatedProblems(one, locale, rendered.html, forbiddenOf(one)).map((problem) => `${tag}: ${problem}`));
+            continue;
+          }
           const keys = uxKeysInOrder(rendered.html);
           const present = ABSENT_KEYS.filter((key) => keys.includes(key));
           if (present.length > 0) problems.push(`${tag}: 있으면 안 되는 Key ${present.join(" ")}`);

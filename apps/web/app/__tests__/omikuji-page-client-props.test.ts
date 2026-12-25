@@ -47,8 +47,8 @@ function functionPaths(props: Record<string, unknown>): string[] {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("뽑기 페이지의 클라이언트 경계", () => {
-  it.each(["ko", "en"])("%s 뽑기 판에 넘기는 props 에 함수가 하나도 없다", async (locale) => {
-    vi.stubEnv("ENABLED_LOCALES", "ko,en");
+  it.each(["ko", "en", "ja", "zh-hant", "th", "vi"])("%s 뽑기 판에 넘기는 props 에 함수가 하나도 없다", async (locale) => {
+    vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,zh-hant,th,vi");
     vi.stubEnv("GLOBAL_LAUNCH", "on");
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://crossfate.app");
     const page = await OmikujiPage({ params: Promise.resolve({ locale }) });

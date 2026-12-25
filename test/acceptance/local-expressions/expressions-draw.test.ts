@@ -61,7 +61,8 @@ describe("TC-local-expressions-006 언어와 뽑기 결과", () => {
       expect(drawFieldPaths(omikujiExpressions(locale)), `${locale} 뽑기 자료의 확률 칸`).toEqual([]);
       expect(drawFieldPaths(featureExpressions(locale)), `${locale} 기능 자료의 확률 칸`).toEqual([]);
     }
-    expect(OMIKUJI_EXPRESSION_FILES, "자료 파일 수").toHaveLength(5);
+    // 뽑기 조립 파일 다섯, 글 파일 넷(영어는 조립 파일에 글이 있다), 기능 소개 둘이다.
+    expect(OMIKUJI_EXPRESSION_FILES, "자료 파일 수").toHaveLength(11);
     for (const file of OMIKUJI_EXPRESSION_FILES) {
       expect(drawFieldsInSource(readFileSync(resolve(REPO_ROOT, file), "utf8")), `${file} 원문의 확률 칸`).toEqual([]);
     }

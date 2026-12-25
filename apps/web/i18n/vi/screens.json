@@ -2,11 +2,11 @@
   "frame": {
     "brand": "CROSSFATE",
     "languages": "Chọn ngôn ngữ",
-    "nav": { "label": "Menu chính", "home": "Trang chủ", "birth": "Vận của tôi", "omikuji": "Rút quẻ hôm nay", "guide": "Bài viết", "types": "Kiểu người" }
+    "nav": { "label": "Menu chính", "home": "Trang chủ", "birth": "Vận của tôi", "omikuji": "Santong", "guide": "Bài viết", "types": "Kiểu người" }
   },
   "homeJogakbo": {
     "noticeMessage": "Điều khoản và chính sách thay đổi từ {date}.",
-    "santongAlt": "Ống gỗ rút quẻ của Hàn Quốc, một que thẻ nhô ra ở miệng ống",
+    "santongAlt": "Santong, ống đựng que bằng gỗ của Hàn Quốc, một que nhô ra ở lỗ phía trên",
     "systems": {
       "saju": "Tứ Trụ Hàn Quốc, xem theo năm, tháng, ngày, giờ sinh",
       "western": "Xem theo cung Mặt Trời đi qua vào ngày bạn sinh",

@@ -1,25 +1,24 @@
 /**
- * 첫 화면 오늘의 운세 입구의 상수와 주소 고르기다 (ADR-0055 6절). 부수 효과가 없어 서버·클라이언트가 함께 쓴다.
+ * 첫 화면 오늘의 운세 입구의 상수와 주소 고르기다 (ADR-0055 6절). 모든 언어의 입구 글을 끌어오므로 서버만 쓴다. 클라이언트는 `omikuji-entry-keys.ts` 를 쓴다.
  */
 import type { AppLocale } from "@/i18n/config";
 import enEntry from "@/i18n/en/home-omikuji-entry.json";
 import jaEntry from "@/i18n/ja/home-omikuji-entry.json";
 import koEntry from "@/i18n/ko/home-omikuji-entry.json";
+import thEntry from "@/i18n/th/home-omikuji-entry.json";
+import viEntry from "@/i18n/vi/home-omikuji-entry.json";
+import zhHantEntry from "@/i18n/zh-hant/home-omikuji-entry.json";
 import { screenMessages } from "@/lib/i18n/stretch";
 import { OMIKUJI_LOCALES, isOmikujiLocale, omikujiPath, type OmikujiLocale } from "@/server/omikuji/paths";
+
+import { ENTRY_PLACEMENT, ENTRY_UX_KEYS } from "./omikuji-entry-keys";
 
 /** 입구를 그리는 언어다. 산통 뽑기 화면을 연 언어와 늘 같다. */
 export const HOME_OMIKUJI_ENTRY_LOCALES = OMIKUJI_LOCALES;
 
-export const HOME_OMIKUJI_ENTRY_UX_KEYS: Readonly<{
-  lead: "ux.ko_omikuji_2026_11.01.omikuji_entry_lead";
-  link: "ux.ko_omikuji_2026_11.01.omikuji_entry";
-}> = {
-  lead: "ux.ko_omikuji_2026_11.01.omikuji_entry_lead",
-  link: "ux.ko_omikuji_2026_11.01.omikuji_entry",
-};
+export const HOME_OMIKUJI_ENTRY_UX_KEYS = ENTRY_UX_KEYS;
 
-export const HOME_OMIKUJI_ENTRY_PLACEMENT = "home" as const;
+export const HOME_OMIKUJI_ENTRY_PLACEMENT = ENTRY_PLACEMENT;
 
 export interface HomeOmikujiEntryCopy {
   lead: string;
@@ -40,6 +39,9 @@ const COPY: Readonly<Record<OmikujiLocale, HomeOmikujiEntryCopy>> = {
   ko: HOME_OMIKUJI_ENTRY_COPY_KO,
   en: screenMessages(enEntry.homeOmikujiEntry),
   ja: screenMessages(jaEntry.homeOmikujiEntry),
+  "zh-hant": screenMessages(zhHantEntry.homeOmikujiEntry),
+  th: screenMessages(thEntry.homeOmikujiEntry),
+  vi: screenMessages(viEntry.homeOmikujiEntry),
 };
 
 export function homeOmikujiEntryCopy(locale: OmikujiLocale): HomeOmikujiEntryCopy {

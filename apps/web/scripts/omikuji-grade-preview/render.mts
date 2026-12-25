@@ -5,7 +5,7 @@
  * 언어를 인자로 주면 그 언어만 그린다(예: `omikuji:grade-previews en`).
  * 등급 그림(`public/omikuji/grade/*.svg`)이나 짜임을 고치면 다시 그리고 `OMIKUJI_GRADE_PREVIEW_VERSION` 을 올린다.
  * 메신저가 그림 주소를 오래 기억하기 때문이다. 제목 글꼴은 공유 이미지와 같은 함렛, 한자 낙관은 이 폴더의 Noto Serif KR 부분집합이다.
- * 일본어 카드는 이 폴더의 Noto Serif JP 부분집합으로 쓴다. 카드 글을 고치면 글자가 부분집합에 있는지 `components/omikuji/__tests__/copy-ja.test.ts` 가 본다. 세 글꼴 모두 OFL 1.1 이다.
+ * 다른 언어 카드는 이 폴더의 `*-santong*.ttf` 부분집합으로 쓴다. 카드 글을 고치면 글자가 부분집합에 있는지 `components/omikuji/__tests__/` 의 언어별 문구 시험이 본다. 글꼴은 모두 OFL 1.1 이다.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import type { ReactNode } from "react";
 
 import { omikujiForeignCopy } from "../../components/omikuji/copy-by-locale.ts";
+import { gradeNameLines } from "../../components/omikuji/grade-name-lines.ts";
 import { santongExpressions } from "../../content/expressions/index.ts";
 import { OMIKUJI_SLIP_GRADE_LABELS } from "../../content/omikuji/slips.ko.ts";
 import type { OmikujiSlipGrade } from "../../content/omikuji/slips.ko.ts";
@@ -28,9 +29,15 @@ const COLOR = KR_TOKENS.light;
 const SEAM = 2;
 const TITLE = "Hahmlet";
 const SEAL = "Noto Serif KR";
-const SANTONG_JA = "Noto Serif JP";
+/** 언어별 카드 글꼴의 이름과 파일이다. 영어는 함렛을 함께 쓴다. */
+const SANTONG_FONTS = {
+  ja: { name: "Noto Serif JP", file: "noto-serif-jp-700-santong.ttf" },
+  "zh-hant": { name: "Noto Serif TC", file: "noto-serif-tc-700-santong.ttf" },
+  th: { name: "Noto Serif Thai", file: "noto-serif-thai-700-santong.ttf" },
+  vi: { name: "Hahmlet Vietnamese", file: "hahmlet-700-santong-vi.ttf" },
+} as const;
 
-/** 카드 글꼴과 글자 크기다. 함렛에 없는 글자를 쓰는 언어는 글꼴 파일을 이 폴더에 두고 `main` 의 글꼴 목록에도 더한다. */
+/** 카드 글꼴과 글자 크기다. 함렛 부분집합에 없는 글자를 쓰는 언어는 글꼴 파일을 이 폴더에 두고 `SANTONG_FONTS` 에 더한다. */
 interface CardType {
   font: string;
   titleSize: (words: readonly string[]) => number;
@@ -39,10 +46,15 @@ interface CardType {
   brandSize: number;
 }
 const longestOf = (words: readonly string[]): number => Math.max(...words.map((word) => word.length));
+/** 정사각형 글자를 쓰는 언어는 글자 수로 칸 폭(482)에 맞춘다. */
+const squareTitle = (words: readonly string[]): number => Math.min(150, Math.floor(470 / longestOf(words)));
 const CARD_TYPE: Readonly<Record<OmikujiForeignLocale, CardType>> = {
   en: { font: TITLE, titleSize: (words) => (longestOf(words) > 8 ? 80 : 104), headingSize: 36, ctaSize: 26, brandSize: 30 },
-  // 일본어 글자는 모두 정사각형이라 글자 수로 칸 폭(482)에 맞춘다.
-  ja: { font: SANTONG_JA, titleSize: (words) => Math.min(150, Math.floor(470 / longestOf(words))), headingSize: 36, ctaSize: 26, brandSize: 24 },
+  ja: { font: SANTONG_FONTS.ja.name, titleSize: squareTitle, headingSize: 36, ctaSize: 26, brandSize: 24 },
+  "zh-hant": { font: SANTONG_FONTS["zh-hant"].name, titleSize: squareTitle, headingSize: 36, ctaSize: 28, brandSize: 32 },
+  // 위아래에 붙는 모음과 성조는 자리를 차지하지 않아 자음만 센다.
+  th: { font: SANTONG_FONTS.th.name, titleSize: (words) => Math.min(120, Math.floor(700 / longestOf(words.map((word) => word.replace(/\p{M}/gu, ""))))), headingSize: 34, ctaSize: 28, brandSize: 24 },
+  vi: { font: SANTONG_FONTS.vi.name, titleSize: (words) => Math.min(120, Math.floor(740 / longestOf(words))), headingSize: 32, ctaSize: 26, brandSize: 24 },
 };
 
 interface Box {
@@ -118,7 +130,9 @@ export async function main(args: readonly string[] = process.argv.slice(2)): Pro
   const fonts = [
     { name: TITLE, data: await readFile(path.join(WEB_ROOT, "assets/fonts/hahmlet-700-og-title.ttf")), weight: 700 as const, style: "normal" as const },
     { name: SEAL, data: await readFile(new URL("./noto-serif-kr-700-grades.ttf", import.meta.url)), weight: 700 as const, style: "normal" as const },
-    { name: SANTONG_JA, data: await readFile(new URL("./noto-serif-jp-700-santong.ttf", import.meta.url)), weight: 700 as const, style: "normal" as const },
+    ...(await Promise.all(
+      Object.values(SANTONG_FONTS).map(async ({ name, file }) => ({ name, data: await readFile(new URL(`./${file}`, import.meta.url)), weight: 700 as const, style: "normal" as const })),
+    )),
   ];
   const locales = args.length === 0 ? OMIKUJI_LOCALES : OMIKUJI_LOCALES.filter((locale) => args.includes(locale));
   let count = 0;
@@ -142,7 +156,7 @@ export async function main(args: readonly string[] = process.argv.slice(2)): Pro
           : foreignCard(
               locale,
               { type: "img", props: { src: figure, width: side, height: side, style: { flexShrink: 0 } } },
-              santongExpressions(locale).grades[grade].name.value.split(" "),
+              gradeNameLines(santongExpressions(locale).grades[grade].name.value, locale),
             );
       await write(omikujiGradePreviewPath(grade, locale), tree);
     }

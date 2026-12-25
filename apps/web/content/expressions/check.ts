@@ -125,6 +125,106 @@ export const EXPRESSION_FORBIDDEN_TERMS_EN: readonly string[] = [...MISFORTUNE_T
 /** 같은 표의 일본어 판이다. */
 export const EXPRESSION_FORBIDDEN_TERMS_JA: readonly string[] = [...MISFORTUNE_TERMS_JA, ...HEALTH_TERMS_JA];
 
+/**
+ * 번체 중국어·태국어·베트남어의 같은 표다. 낱말은 한국 산통을 그 나라 사원의 점대로 읽히게 하는 말까지 넣었다.
+ * 태국어는 낱말을 띄어 쓰지 않아 다른 낱말의 토막에 걸리지 않게 긴 꼴로 적는다.
+ */
+const TERMS_ZH_TH_VI: Readonly<Record<"zh-hant" | "th" | "vi", Readonly<Record<"misfortune" | "health" | "foreignDraw" | "gossip" | "move", readonly string[]>>>> = {
+  "zh-hant": {
+    misfortune: [
+      "\u707d", // 재앙
+      "\u5384", // 액
+      "\u8a5b\u5492", // 저주
+      "\u6b7b", // 죽음
+      "\u4e8b\u6545", // 사고
+      "\u5371\u96aa", // 위험
+      "\u6bc0\u6ec5", // 파멸
+      "\u5316\u89e3", // 액막이
+      "\u99ac\u4e0a", // 지금 당장
+      "\u8cfc\u8cb7", // 구매
+      "\u4ed8\u6b3e", // 결제
+    ],
+    health: [
+      "\u85e5", // 약
+      "\u6cbb\u7642", // 치료
+      "\u8a3a", // 진찰
+      "\u91ab", // 의사와 병원
+      "\u75c7", // 증상
+      "\u75c5", // 병
+    ],
+    foreignDraw: [
+      "\u6c42\u7c64", // 점대 뽑기
+      "\u62bd\u7c64", // 추첨
+      "\u7c64\u8a69", // 점괘 시
+      "\u89e3\u7c64", // 점괘 풀이
+      "\u9748\u7c64", // 신령한 점대
+      "\u795e\u7c64", // 신의 점대
+      "\u5edf", // 사당
+      "\u5bfa", // 절
+      "\u795e\u660e", // 신령
+      "\u7b4a", // 점치는 반달 조각
+      "\u65e5\u672c", // 일본
+      "omikuji",
+    ],
+    gossip: [
+      "\u8a34\u8a1f", // 소송
+      "\u6cd5\u9662", // 법원
+      "\u8b66\u5bdf", // 경찰
+      "\u5f8b\u5e2b", // 변호사
+      "\u8ab9\u8b17", // 비방
+    ],
+    move: [
+      "\u65b9\u4f4d", // 방위
+      "[\u6771\u897f\u5357\u5317]\u65b9", // 네 방향
+      "\u671d[\u6771\u897f\u5357\u5317]", // 네 방향
+      "\u8fb2\u66c6", // 음력
+      "\u5409\u65e5", // 길일
+      "\u661f\u671f[\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u65e5\u5929]", // 요일
+      "\u5408\u7d04", // 계약
+      "\u62bc\u91d1", // 보증금
+      "\u8cb8\u6b3e", // 대출
+    ],
+  },
+  th: {
+    misfortune: [
+      "คำสาป", "หายนะ", "ภัยพิบัติ", "ตาย", "อุบัติเหตุ", "อันตราย", "พินาศ", "เคราะห์", "เดี๋ยวนี้", "ซื้อ",
+      "จ่ายเงิน", "ชำระเงิน",
+    ],
+    health: [
+      "กินยา", "ยาเม็ด", "รักษาโรค", "หมอ", "โรงพยาบาล", "อาการ", "วินิจฉัย", "โรค", "ป่วย",
+    ],
+    foreignDraw: [
+      "เซียมซี", "เสี่ยงเซียม", "ไปวัด", "ในวัด", "ศาลเจ้า", "ศาลพระ", "ญี่ปุ่น", "โอมิคุจิ", "omikuji",
+    ],
+    gossip: [
+      "ฟ้องร้อง", "ศาล", "ทนาย", "ตำรวจ", "หมิ่นประมาท",
+    ],
+    move: [
+      "ทิศ", "ฤกษ์", "จันทรคติ", "วันมงคล", "สัญญา", "มัดจำ", "เงินกู้", "วันจันทร์", "วันอังคาร", "วันพุธ",
+      "วันพฤหัส", "วันศุกร์", "วันเสาร์", "วันอาทิตย์",
+    ],
+  },
+  vi: {
+    misfortune: [
+      "lời nguyền", "tai họa", "thảm họa", "chết", "tai nạn", "nguy hiểm", "diệt vong", "giải hạn", "ngay lập tức",
+      "mua", "thanh toán", "trả tiền",
+    ],
+    health: [
+      "thuốc", "điều trị", "chữa", "bác sĩ", "bệnh", "bệnh viện", "triệu chứng", "chẩn đoán",
+    ],
+    foreignDraw: [
+      "xăm", "gieo quẻ", "chùa", "đền", "miếu", "Nhật Bản", "omikuji",
+    ],
+    gossip: [
+      "kiện", "tòa án", "luật sư", "cảnh sát", "công an", "vu khống",
+    ],
+    move: [
+      "hướng", "phía đông", "phía tây", "phía nam", "phía bắc", "âm lịch", "ngày lành", "hợp đồng", "đặt cọc",
+      "tiền cọc", "vay", "chủ nhật", "vào thứ",
+    ],
+  },
+};
+
 /** 한국 기능 이름에 쓰면 안 되는 일본 풍습 이름이다. 차례로 액년, 육요, 대안과 앞 둘의 로마자다. */
 export const FOREIGN_CUSTOM_FEATURE_NAME_TERMS = [
   "\u5384\u5e74",
@@ -138,6 +238,8 @@ export const FOREIGN_CUSTOM_FEATURE_NAME_TERMS = [
 const enPattern = (term: string) => new RegExp(term === "diagnos" ? `\\b${term}` : `\\b${term}\\b`, "i");
 /** 낱말 사이를 띄지 않는 언어는 글자가 이어진 자리를 모두 본다. */
 const partPattern = (term: string) => new RegExp(term, "iu");
+/** 베트남어는 성조가 붙은 글자까지 낱말로 봐서 `mua` 가 `mưa` 나 `muối` 에 걸리지 않는다. */
+const wordPattern = (term: string) => new RegExp(`(?<!\\p{L})${term}(?!\\p{L})`, "iu");
 
 type ItemTerms = Partial<Readonly<Record<OmikujiFortuneItemV2, readonly string[]>>>;
 
@@ -153,7 +255,17 @@ export interface SantongTextRules {
 const itemPatterns = (terms: ItemTerms, pattern: (term: string) => RegExp): SantongTextRules["items"] =>
   Object.fromEntries(Object.entries(terms).map(([item, words]) => [item, words.map(pattern)]));
 
-/** 값을 뜻하는 `$` 와 엔은 숫자에 붙을 때만 본다. */
+function rulesFrom(locale: keyof typeof TERMS_ZH_TH_VI, pattern: (term: string) => RegExp, money: RegExp): SantongTextRules {
+  const { misfortune, health, foreignDraw, gossip, move } = TERMS_ZH_TH_VI[locale];
+  return {
+    misfortune: [...misfortune.map(pattern), money],
+    health: health.map(pattern),
+    foreignDraw: foreignDraw.map(pattern),
+    items: itemPatterns({ gossip, move }, pattern),
+  };
+}
+
+/** 값을 뜻하는 `$` 와 나라마다의 돈 단위는 숫자에 붙을 때만 본다. */
 export const SANTONG_TEXT_RULES: Readonly<Record<SantongTextLocale, SantongTextRules>> = {
   en: {
     misfortune: [...MISFORTUNE_TERMS_EN.map(enPattern), /\$\s*\d|\d\s*\$/],
@@ -167,6 +279,9 @@ export const SANTONG_TEXT_RULES: Readonly<Record<SantongTextLocale, SantongTextR
     foreignDraw: EXPRESSION_FOREIGN_DRAW_TERMS_JA.map(partPattern),
     items: itemPatterns(EXPRESSION_ITEM_TERMS_JA, partPattern),
   },
+  "zh-hant": rulesFrom("zh-hant", partPattern, /[0-9]\s*\u5143/),
+  th: rulesFrom("th", partPattern, /[0-9]\s*บาท/),
+  vi: rulesFrom("vi", wordPattern, /[0-9]\s*(đồng|₫)/i),
 };
 
 /** 기능 소개의 글자 수와 본문에 들 나라 이름이다. 일본어 쪽 나라 이름은 한국이다. */
@@ -175,8 +290,8 @@ const INTRO_RULES: Readonly<Record<ExpressionLocale, { min: number; max: number;
   ja: { min: 20, max: 150, country: "\u97d3\u56fd" },
 };
 
-export interface ExpressionViolation {
-  locale: SantongTextLocale;
+export interface ExpressionViolation<L extends SantongTextLocale = ExpressionLocale> {
+  locale: L;
   /** 예: `omikuji.lines.daikichi.wish` */
   path: string;
   rule: string;
@@ -185,8 +300,8 @@ export interface ExpressionViolation {
 
 type Add = (rule: string, path: string, detail: string) => void;
 
-function collect(locale: SantongTextLocale, check: (add: Add) => void): readonly ExpressionViolation[] {
-  const found: ExpressionViolation[] = [];
+function collect<L extends SantongTextLocale>(locale: L, check: (add: Add) => void): readonly ExpressionViolation<L>[] {
+  const found: ExpressionViolation<L>[] = [];
   check((rule, path, detail) => found.push({ locale, path, rule, detail }));
   return found;
 }
@@ -229,11 +344,11 @@ export function packViolations(
 }
 
 /** 산통 자료만 본다. 기능 소개가 없는 언어도 이 함수로 본다. */
-export function santongPackViolations(
-  locale: SantongTextLocale,
+export function santongPackViolations<L extends SantongTextLocale>(
+  locale: L,
   omikuji: OmikujiExpressionPack = santongExpressions(locale),
   ko: OmikujiSlipPool = OMIKUJI_SLIP_POOL_KO,
-): readonly ExpressionViolation[] {
+): readonly ExpressionViolation<L>[] {
   const rules = SANTONG_TEXT_RULES[locale];
   const hits = (patterns: readonly RegExp[] | undefined, text: string) => patterns?.some((pattern) => pattern.test(text)) === true;
   return collect(locale, (add) => {

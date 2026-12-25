@@ -4,7 +4,10 @@
  * 클라이언트 번들에 실리는 모듈이라 서버 전용 모듈의 타입은 `import type` 으로만 가져온다.
  */
 
+import type { FortuneScreens } from "@/i18n/fortune-calendar-screens";
+import { fillTemplate } from "@/lib/fill-template";
 import { GROUP_PEER_SEASON_NAMES_OPEN } from "@/lib/group-season-name-switch";
+import { formatYearMonthDay } from "@/server/fortune-calendar/date-format";
 import { formatYearMonthDayKo } from "@/server/fortune-calendar/kst-period";
 import type { KeptReason } from "@/server/groups/group-store";
 
@@ -203,3 +206,61 @@ export const KEPT_PANEL_MESSAGES_KO: KeptPanelMessages = {
   axisLine: (label, score) => `${label} · ${score}점`,
   allLeft: "동료가 모두 떠나 보여 줄 궁합이 없어요.",
 };
+
+/*
+ * 아래 함수들의 `copy` 는 `fortuneScreens(locale)` 이다. undefined 면 위 한국어 상수를 그대로 돌려준다.
+ * 함수 칸이 있는 문구는 서버에서 클라이언트 컴포넌트로 넘기지 못한다. 그래서 `copy` 를 넘기고 클라이언트가 여기서 만든다.
+ */
+
+export function groupAreaMessages(copy: FortuneScreens | undefined): GroupAreaMessages {
+  if (copy === undefined) return GROUP_AREA_MESSAGES_KO;
+  return {
+    ...copy.groupArea,
+    linkLabel: (createdAt) => fillTemplate(copy.groupArea.linkLabel, { date: formatYearMonthDay(copy.dates, createdAt) }),
+  };
+}
+
+export function linkActionMessages(copy: FortuneScreens | undefined): LinkActionMessages {
+  return copy === undefined ? LINK_ACTION_MESSAGES_KO : copy.links;
+}
+
+export function joinMessages(copy: FortuneScreens | undefined): JoinMessages {
+  return copy === undefined ? JOIN_MESSAGES_KO : copy.join;
+}
+
+export function joinVisibilityNotice(copy: FortuneScreens | undefined): string {
+  return copy === undefined ? JOIN_VISIBILITY_NOTICE_KO : copy.join.visibility;
+}
+
+export function groupPageMessages(copy: FortuneScreens | undefined): GroupPageMessages {
+  if (copy === undefined) return GROUP_PAGE_MESSAGES_KO;
+  const page = copy.groupPage;
+  return {
+    ...page,
+    selfLabel: (n) => fillTemplate(page.selfLabel, { n }),
+    memberLabel: (n) => fillTemplate(page.memberLabel, { n }),
+    overallScore: (score) => fillTemplate(page.overallScore, { score }),
+    yearLine: (year, line) => fillTemplate(page.yearLine, { year, line }),
+    axisLine: (label, score) => fillTemplate(page.axisLine, { label, score }),
+    tipsTitle: (year) => fillTemplate(page.tipsTitle, { year }),
+    // 새로 사라는 안내라 결제를 받지 않는 언어에는 없다. 이 글이 놓이는 자리도 그리지 않는다.
+    tipsIntro: () => "",
+  };
+}
+
+export function keptPanelMessages(copy: FortuneScreens | undefined): KeptPanelMessages {
+  if (copy === undefined) return KEPT_PANEL_MESSAGES_KO;
+  const { kept, groupPage } = copy;
+  return {
+    title: (year) => fillTemplate(kept.title, { year }),
+    groupLine: (createdAt, reason) =>
+      fillTemplate(kept.groupLine, {
+        date: formatYearMonthDay(copy.dates, createdAt),
+        state: reason === "deleted" ? kept.stateDeleted : kept.stateLeft,
+      }),
+    reasonNotice: (reason) => (reason === "deleted" ? kept.noticeDeleted : kept.noticeLeft),
+    memberLabel: (n) => fillTemplate(groupPage.memberLabel, { n }),
+    axisLine: (label, score) => fillTemplate(groupPage.axisLine, { label, score }),
+    allLeft: kept.allLeft,
+  };
+}

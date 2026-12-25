@@ -25,6 +25,7 @@ import type { OmikujiLocale } from "@/server/omikuji/paths";
 import type { OmikujiSlipResultView } from "@/server/omikuji/result-view";
 
 import type { OmikujiResultCopy, OmikujiSlipResultCopy } from "./copy";
+import { omikujiActionTexts } from "./client-texts-by-locale";
 import { omikujiCopy } from "./copy-by-locale";
 import { gradeFigureAlt } from "./grade-figure";
 import { GradeFigure } from "./GradeFigure";
@@ -33,7 +34,7 @@ import { OmikujiDrawTracker } from "./OmikujiDrawTracker";
 import { FOREIGN_VERSE_CLASS, OmikujiForeignGrade } from "./OmikujiForeignGrade";
 import { OmikujiResultActions } from "./OmikujiResultActions";
 import { OmikujiSajuCta } from "./OmikujiSajuCta";
-import { buildSlipShareImageSpec } from "./share-image";
+import { buildSlipShareImageSpec } from "./slip-image-spec";
 import { UX_KEY_MAIN_PATH_GUIDE, uxKeyE20261119I2, uxKeyE20261220Result, uxKeyI3, uxKeyI4 } from "./ux-key";
 
 /** 다시 뽑기에 보일 남은 횟수다. 1·2 밖의 값(다 쓴 0 포함)이면 null 이라 버튼을 그리지 않는다. */
@@ -118,7 +119,13 @@ export function OmikujiSlipResult(props: {
             </div>
           </Patch>
         </PatchGrid>
-        <OmikujiResultActions spec={buildSlipShareImageSpec(view, copy, locale)} url={shareUrl} grade={view.grade} saveVariant="outline" isSlip locale={locale} />
+        <OmikujiResultActions
+          spec={buildSlipShareImageSpec(view, copy, locale)}
+          url={shareUrl}
+          grade={view.grade}
+          texts={omikujiActionTexts(locale, view.gradeName, true)}
+          saveVariant="outline"
+        />
         <NextDraw view={view} redrawHref={redrawHref} copy={copy} nextDrawNote={slipCopy.nextDrawNote} />
         <p className={`mt-6 ${KR_CAPTION} text-(--kr-text-muted)`}>{slipCopy.entertainmentNote}</p>
       </div>

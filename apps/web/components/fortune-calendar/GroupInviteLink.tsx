@@ -15,7 +15,7 @@ import { markedShareUrl } from "@/components/share/share-surface";
 import { ShareViewTracker } from "@/components/share/ShareViewTracker";
 import type { ShareSurface } from "@/lib/share/share-marker";
 
-import { LINK_ACTION_MESSAGES_KO } from "./group-messages";
+import { LINK_ACTION_MESSAGES_KO, type LinkActionMessages } from "./group-messages";
 import { LINK_LINE_CLASS } from "./area-style";
 import { LinkActions } from "./LinkActions";
 import { fcKeyAttr } from "./ux-key";
@@ -23,11 +23,13 @@ import { fcKeyAttr } from "./ux-key";
 export interface GroupInviteLinkProps {
   invitePath: string;
   label: string;
+  /** 공유·복사 버튼 문구다. 생략하면 한국어다. */
+  linkMessages?: LinkActionMessages;
   /** 공유 링크에 붙일 화면 표지(ADR-0076 2.4). 있으면 `share_view`·`share_click` 도 보낸다. */
   surface?: ShareSurface;
 }
 
-export function GroupInviteLink({ invitePath, label, surface }: GroupInviteLinkProps) {
+export function GroupInviteLink({ invitePath, label, linkMessages = LINK_ACTION_MESSAGES_KO, surface }: GroupInviteLinkProps) {
   const box = (
     <div data-ux-key={shareUxKey("03", "invite_box")}>
       <p className={KR_LABEL} {...fcKeyAttr("07", "invite_link_label")}>
@@ -36,7 +38,7 @@ export function GroupInviteLink({ invitePath, label, surface }: GroupInviteLinkP
       <a href={invitePath} className={LINK_LINE_CLASS} {...fcKeyAttr("07", "invite_link")}>
         {markedShareUrl(invitePath, surface)}
       </a>
-      <LinkActions path={invitePath} shareText={LINK_ACTION_MESSAGES_KO.inviteShareText} surface={surface} primary />
+      <LinkActions path={invitePath} shareText={linkMessages.inviteShareText} messages={linkMessages} surface={surface} primary />
     </div>
   );
   return surface === undefined ? box : <ShareViewTracker surface={surface}>{box}</ShareViewTracker>;

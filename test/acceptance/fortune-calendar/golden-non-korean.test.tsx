@@ -47,6 +47,8 @@
  *
  * 골든 대체(feat/result-type-locales-3): zh-hant·th·vi 결과 골든의 성격·재물·시기 문장이 세부형 문장으로 바뀌고 접힌 근거 보기 안에 출처 줄이 붙었다.
  * 세 언어 메뉴에 유형 목록이 더해졌다. th 올해 요약은 문장마다 줄을 나눠 한 줄이 세 줄이 됐다. 나머지는 그대로다.
+ * 골든 대체(feat/santong-locales-2): 번체 중국어·태국어·베트남어 메뉴에도 산통이 들어가 세 언어의 두 골든에 메뉴 항목 하나가 더해졌다.
+ * 그 밖의 언어는 그대로다.
  */
 
 import { existsSync } from "node:fs";
@@ -54,6 +56,7 @@ import { existsSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LOCALE_SETTINGS } from "@/i18n/config";
+import { isFortuneCalendarLocale } from "@/i18n/fortune-calendar-locales";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 
 import { useStore } from "../../../integration_test/acceptance/open-to-unlock/support/store-holder";
@@ -133,10 +136,12 @@ async function expectGolden(html: string, path: string) {
 }
 
 describe("한국어가 아닌 궁합·결과 페이지", () => {
-  it("TC-fortune-calendar-050 한국어가 아닌 궁합·결과 페이지는 단계를 열어도 이 에픽 전 렌더와 같다", async () => {
+  it("TC-fortune-calendar-050 한국어가 아닌 궁합·결과 페이지는 글이 없는 언어면 단계를 열어도 이 에픽 전 렌더와 같다", async () => {
     expect(NON_KOREAN_LOCALES.length).toBeGreaterThan(0);
 
     for (const locale of NON_KOREAN_LOCALES) {
+      // 글이 있는 언어는 단계를 열면 구획이 생긴다. 단계를 닫은 렌더를 골든과 견주고 연 렌더는 TC-fortune-calendar-051 이 본다.
+      vi.stubEnv("FORTUNE_CALENDAR_PHASES", isFortuneCalendarLocale(locale) ? "" : "week,year,group");
       const matches = [];
       const results = [];
       for (const moment of MOMENTS) {

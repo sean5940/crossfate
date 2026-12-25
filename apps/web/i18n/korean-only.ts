@@ -5,14 +5,18 @@
 import { isTypePageLocale } from "../content/type-pages/locales";
 import { koreanOnlyPath } from "../lib/date-tools/entries";
 import { isGuideLang } from "../server/guides/guide-types";
+import { isFortuneCalendarLocale } from "./fortune-calendar-locales";
 import { isNewyearLocale } from "./newyear-locales";
 import { isSantongLocale } from "./santong-locales";
 
 /** 아래 주소까지 모두 한국어에만 있는 첫 마디다. `omikuji` 는 `/santong` 으로 넘어가는 옛 한국어 주소라 다른 언어 주소가 없다. */
-const KOREAN_ONLY_SECTIONS: ReadonlySet<string> = new Set(["group", "omikuji"]);
+const KOREAN_ONLY_SECTIONS: ReadonlySet<string> = new Set(["omikuji"]);
 
-export function koreanOnlyPage(pathname: string): boolean {
+/** `locale` 은 방문자를 보내려는 언어다. 그룹 화면은 언어마다 있고 없음이 갈린다. */
+export function koreanOnlyPage(pathname: string, locale = "en"): boolean {
   const segments = pathname.split("/").filter(Boolean);
+  // 그룹과 들어오기는 문구가 있는 언어에 있고 결제(`/group/<id>/checkout`)는 한국어에만 있다.
+  if (segments[0] === "group") return segments.at(-1) === "checkout" || !isFortuneCalendarLocale(locale);
   return KOREAN_ONLY_SECTIONS.has(segments[0] ?? "") || koreanOnlyPath(pathname);
 }
 

@@ -204,12 +204,22 @@ crossfate/
 
 - 개인 결과: 이름과 글 전부(`birthCellView`). 한국어·영어·일본어·중국어 번체·태국어·베트남어에 나오고 나머지 세 언어에는 나오지 않는다.
 - 궁합: 두 사람의 태어난 계절과 띠로 지은 이름만(`birthCellSeasonView`). 이 화면은 남에게 보내는 화면이라 달과 날을 드러내지 않는다.
-- 그룹(한국어만): 내 계절 이름만 보인다. 동료의 계절 이름은 `apps/web/lib/group-season-name-switch.ts` 로 꺼 두었다. 개인정보처리방침이 멤버에게 보이는 것을 동료 번호·점수·그해 한 줄로 적고 있어 방침을 고치고 알린 뒤에 켠다.
+- 그룹: 내 계절 이름만 보인다. 동료의 계절 이름은 `apps/web/lib/group-season-name-switch.ts` 로 꺼 두었다. 개인정보처리방침이 멤버에게 보이는 것을 동료 번호·점수·그해 한 줄로 적고 있어 방침을 고치고 알린 뒤에 켠다.
+
+이번 주·올해·그룹 운세는 `apps/web/i18n/fortune-calendar-locales.ts` 목록에 든 언어에만 있다. 언어를 더하는 차례도 그 파일 머리에 있다.
+
+- 목록 밖 언어로 그룹 주소를 열면 한국어 주소로 옮긴다. 결과·궁합 화면에는 구획이 나오지 않는다.
+- 한 그룹에 언어가 다른 사람이 함께 있어도 된다. 저장소에는 결과 아이디만 있고 글은 볼 때마다 보는 사람 언어로 만든다.
+- 문장을 고르는 번호는 언어와 상관없이 같다. 그래서 같은 사람은 어느 언어로 보아도 같은 뜻의 문장을 받는다.
+- 한국어 문장이 저장된 곳은 남은 판(`fc_group_kept_peers.content`)과 열람 스냅숏 둘이다. 남은 판은 사전 순번을 되찾아 그 언어 문장으로 바꿔 낸다(`localizeStoredGroupDeep`). 스냅숏은 한국어 밖에서 읽지도 쓰지도 않는다.
+- 한국어 사전 문장을 고치면 이미 저장된 옛 문장은 순번을 찾지 못해 다른 언어 화면에서 빈 글이 된다.
+- 결제는 한국어에만 있다. 다른 언어에서는 구매·열기 자리를 그리지 않고 결제 시작 요청도 `not_korean` 으로 거절한다.
 
 ### 4.5 배포
 
 - 빌드·배포(`apps/web` 안에서):
   - `corepack pnpm cf:preview` — 로컬 D1 에 표를 만든 뒤(`d1:local`) OpenNext 빌드 + workerd 프리뷰
+  - `corepack pnpm cf:build` — OpenNext 빌드 뒤 `scripts/release/hoist-server-texts.ts` 로 글을 한 벌로 모은다. `cf:preview`·`cf:deploy`·`release:build` 가 모두 이 명령을 쓴다. Next 는 라우트 묶음마다 같은 글을 다시 싣고(많게는 15벌) 묶음 도구는 한글 한 자를 `\uXXXX` 여섯 바이트로 적는다. 이 단계가 그 글을 `server-texts.txt` 한 벌로 옮기고 wrangler 가 Text 모듈로 따로 올린다. 묶음에 ASCII 밖 글자가 하나라도 남으면 V8 이 묶음 전체를 글자마다 2바이트로 들어 메모리(한도 128MB)를 두 배 쓴다. wrangler 가 함께 묶는 `worker.ts` 쪽 모듈에서는 객체·배열 안 한국어 주석과 정규식 안 한글이 그런 글자로 남는다.
   - `corepack pnpm d1:remote` — 운영 D1 에 아직 안 돈 이관 파일(`apps/web/migrations/`)을 적용(순서와 승인 규칙은 `AGENTS.md` 배포 절)
   - `corepack pnpm cf:deploy` — OpenNext 빌드 + 운영 배포
 - Worker 설정(`apps/web/wrangler.jsonc`): 이름 `crossfate`, main `worker.ts`, 정적 자산 바인딩 `ASSETS`, D1 바인딩 `DB`, 호환 플래그 `nodejs_compat`·`global_fetch_strictly_public`, `keep_vars: true`.
@@ -222,7 +232,7 @@ crossfate/
 - Workers 요금제와 CPU 한도: Workers Paid. `wrangler.jsonc` 에 `limits.cpu_ms: 30000` 을 둔다(`a3364b0`). 무료 요금제의 요청당 10ms 로는 페이지(약 300ms)와 공유 이미지(0.8~3초)가 한도를 넘어 503 이 났다. 무료 계정이면 이 설정 때문에 배포가 거절되므로 유료 적용 여부를 확인하는 구실도 한다.
 - 개발 서버(`apps/web/wrangler.jsonc` 의 `env.dev`): 포트원 테스트 결제와 웹훅을 운영과 떨어진 곳에서 시험하려고 둔다.
   - 주소는 `crossfate-dev.green5940.workers.dev` 이다. `routes` 를 비워 운영 도메인을 가져가지 않고 `workers_dev` 를 켠다. D1 은 `crossfate-dev-db`(바인딩 `DB`, 이관 폴더는 운영과 같은 `migrations`)다.
-  - 배포: `cd apps/web && corepack pnpm exec opennextjs-cloudflare build && corepack pnpm exec opennextjs-cloudflare deploy --env dev`
+  - 배포: `cd apps/web && corepack pnpm cf:build && corepack pnpm exec opennextjs-cloudflare deploy --env dev`
   - 이관: `corepack pnpm exec wrangler d1 migrations apply crossfate-dev-db --env dev --remote`. 대기 목록은 같은 인자로 `corepack pnpm exec wrangler d1 migrations list crossfate-dev-db --env dev --remote` 를 부른다.
   - `apps/web/package.json` 의 scripts 가운데 `cf:deploy`·`d1:remote` 는 운영(`crossfate-db`)만 가리킨다. 개발 서버용 script 는 없고 개발 서버 명령은 위 CLI 두 줄이다. `cf:preview`·`d1:local` 은 로컬 프리뷰용이다.
   - 위 두 줄은 실제 개발 서버 배포로 검증하지 않았다. `opennextjs-cloudflare deploy` 가 `--env` 인자를 받는 것과 `migrations list` 가 동작하는 것만 확인했다. 첫 개발 서버 배포 때 사람이 두 줄을 그대로 돌려 보고 다르면 이 절과 `AGENTS.md` 배포 절의 개발 서버 줄을 고친다.

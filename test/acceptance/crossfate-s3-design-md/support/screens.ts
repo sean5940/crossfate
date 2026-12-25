@@ -57,7 +57,7 @@ export async function publicScreens(baseUrl: string, seed: Seed): Promise<Public
       name: "그룹",
       path: `/ko/group/${seed.groupId}`,
       primary: ["ux.epic_20261115_2.03.share_button"],
-      alternate: HOME.en,
+      alternate: `/en/group/${seed.groupId}`,
     },
     {
       name: "궁합",

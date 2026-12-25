@@ -2,11 +2,11 @@
   "frame": {
     "brand": "交叉運勢",
     "languages": "選擇語言",
-    "nav": { "label": "主選單", "home": "首頁", "birth": "我的運勢", "omikuji": "今日抽籤", "guide": "解說文章", "types": "類型" }
+    "nav": { "label": "主選單", "home": "首頁", "birth": "我的運勢", "omikuji": "韓國算筒", "guide": "解說文章", "types": "類型" }
   },
   "homeJogakbo": {
     "noticeMessage": "使用條款和相關政策將從 {date} 起變更。",
-    "santongAlt": "上方小孔露出一支籤的木製籤筒",
+    "santongAlt": "上方小孔露出一支籤的木製韓國算筒",
     "systems": {
       "saju": "看出生的年、月、日、時四柱",
       "western": "看生日那天太陽落在哪個星座",

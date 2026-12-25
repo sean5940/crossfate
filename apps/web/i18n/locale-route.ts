@@ -179,7 +179,7 @@ export function resolveLocaleRoute(input: LocaleRouteInput): LocaleRouteDecision
   // 한국어에만 있는 화면은 옮기지 않는다. 옮기면 404 다.
   const pref = input.ignorePref ? null : cookiePref;
   const wanted = pref ?? pickOpenLocale(acceptLanguage ?? "", open);
-  if (input.globalLaunch && !koreanOnlyPage(url.pathname)) {
+  if (input.globalLaunch && !koreanOnlyPage(url.pathname, wanted)) {
     if (url.pathname === "/") {
       if (pref !== null) return redirectTo(`/${pref}${url.search}`);
       const browserLang = browserLangOf(acceptLanguage);
