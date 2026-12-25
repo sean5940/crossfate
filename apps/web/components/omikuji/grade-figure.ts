@@ -1,9 +1,11 @@
 /**
  * 등급 그림의 파일 주소와 대체 텍스트다(ADR-0078 2.9). 그림마다 해의 높이와 산 모양이 다르다.
- * 장면 글은 그 파일에 실제로 그려진 것만 말한다. 그림을 고치면 글도 함께 고친다.
+ * 장면 글은 그 파일에 실제로 그려진 것만 말한다. 그림을 고치면 글도 함께 고친다. 다른 언어의 장면 글은 그 언어 문구의 `foreign.gradeScene` 에 있다.
  */
 import type { OmikujiSlipGrade } from "@/content/omikuji/slips.ko";
 import type { OmikujiLocale } from "@/server/omikuji/paths";
+
+import { omikujiForeignCopy } from "./copy-by-locale";
 
 export const GRADE_FIGURE_SCENE_KO: Readonly<Record<OmikujiSlipGrade, string>> = {
   daikichi: "조각보 하늘 아래 산마루 위로 해가 떠오르는 그림",
@@ -18,25 +20,12 @@ export const GRADE_FIGURE_SCENE_KO: Readonly<Record<OmikujiSlipGrade, string>> =
   daikyo: "어두운 쪽빛 하늘에서 큰 산 하나가 해를 반쯤 가린 그림",
 };
 
-export const GRADE_FIGURE_SCENE_EN: Readonly<Record<OmikujiSlipGrade, string>> = {
-  daikichi: "the sun rising over a ridge under a patchwork sky",
-  kichi: "a round sun high above two peaks in a gold sky",
-  chukichi: "a round sun to the left of a large mountain in a gold sky",
-  shokichi: "a small sun just above a low hill in a gold sky",
-  hankichi: "the sun where a gold sky meets a blue one",
-  suekichi: "the sun coming out behind a hill on the right, with blue sky on the left",
-  sueshokichi: "a low sun in a pale sky over a flat field",
-  shokyo: "the sun half hidden behind a peak on the left in a pale blue sky",
-  kyo: "the sun half hidden between two mountains in a deep blue sky",
-  daikyo: "one large mountain half covering the sun in a dark blue sky",
-};
-
 export function gradeFigureSrc(grade: OmikujiSlipGrade): string {
   return `/omikuji/grade/${grade}.svg`;
 }
 
 /** 등급 이름은 발급 때 이름을 받는다. 같은 등급 값도 문구 판마다 이름이 다르다. */
 export function gradeFigureAlt(grade: OmikujiSlipGrade, gradeName: string, locale: OmikujiLocale = "ko"): string {
-  if (locale === "en") return `${gradeName}: ${GRADE_FIGURE_SCENE_EN[grade]}`;
+  if (locale !== "ko") return `${gradeName}: ${omikujiForeignCopy(locale).gradeScene[grade]}`;
   return `${gradeName} 그림: ${GRADE_FIGURE_SCENE_KO[grade]}`;
 }

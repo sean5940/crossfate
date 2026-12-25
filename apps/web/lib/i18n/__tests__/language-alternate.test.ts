@@ -44,7 +44,8 @@ describe("LOCALE_ROUTE_TABLE", () => {
     expect(hasLocaleRoute("ja", "/birth")).toBe(true);
     expect(hasLocaleRoute("ja", "/newyear")).toBe(true);
     expect(hasLocaleRoute("th", "/newyear")).toBe(false);
-    expect(hasLocaleRoute("ja", "/santong")).toBe(false);
+    expect(hasLocaleRoute("ja", "/santong")).toBe(true);
+    expect(hasLocaleRoute("th", "/santong")).toBe(false);
     expect(hasLocaleRoute("ko", "/birthday")).toBe(false);
   });
 });
@@ -67,11 +68,12 @@ describe("languageAlternateHref", () => {
     expect(languageAlternateHref("/result/abc", "ko", "en")).toBe("/en/result/abc");
     // 뽑기 기록에는 언어가 없어 같은 결과와 공유를 다른 언어로 이어 본다.
     expect(languageAlternateHref("/santong/s/abc", "ko", "en")).toBe("/en/santong/s/abc");
+    expect(languageAlternateHref("/santong/s/abc", "ko", "ja")).toBe("/ja/santong/s/abc");
     expect(languageAlternateHref("/santong/result/2026-12-23/1", "en", "ko")).toBe("/santong/result/2026-12-23/1");
   });
 
   it("그 언어에 없는 화면은 첫 화면으로 보낸다", () => {
-    expect(languageAlternateHref("/santong", "ko", "ja")).toBe("/ja");
+    expect(languageAlternateHref("/santong", "ko", "th")).toBe("/th");
     expect(languageAlternateHref("/group/abc", "ko", "en")).toBe("/en");
     expect(languageAlternateHref("/newyear", "ko", "ja")).toBe("/ja/newyear");
     expect(languageAlternateHref("/newyear/r/811-goat", "ko", "ja")).toBe("/ja/newyear/r/811-goat");

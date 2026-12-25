@@ -11,7 +11,7 @@ export function guideIndexPath(lang: GuideLang): string {
   return publicPath(lang, "/guides");
 }
 
-export function birthInputPath(lang: GuideLang): string {
+export function birthInputPath(lang: SupportedLocale): string {
   return publicPath(lang, "/birth");
 }
 

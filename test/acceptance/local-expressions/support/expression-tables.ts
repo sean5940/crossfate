@@ -3,27 +3,25 @@
  * 앱의 검사 함수와 따로 두어 둘이 같은 실수를 하지 않게 한다. 한자는 저장소 관례대로 코드 점으로 적고 옆에 뜻을 단다.
  */
 
-/** 등급 키마다의 일본어 이름이다. */
+/** 등급 키마다의 일본어 이름이다. 2026-12-25 에 일본 뽑기의 등급 이름에서 한국 산통 등급 이름의 한자로 바꿨다. */
 export const JA_GRADE_NAMES: Readonly<Record<string, string>> = {
   daikichi: "\u5927\u5409", // 대길
   kichi: "\u5409", // 길
   chukichi: "\u4e2d\u5409", // 중길
   shokichi: "\u5c0f\u5409", // 소길
-  hankichi: "\u534a\u5409", // 반길
-  suekichi: "\u672b\u5409", // 말길
-  sueshokichi: "\u672b\u5c0f\u5409", // 말소길
+  hankichi: "\u5409\u51f6\u76f8\u534a", // 길흉상반
+  suekichi: "\u5148\u51f6\u5f8c\u5409", // 선흉후길
+  sueshokichi: "\u5e73", // 평
   shokyo: "\u5c0f\u51f6", // 소흉
   kyo: "\u51f6", // 흉
   daikyo: "\u5927\u51f6", // 대흉
 };
 
-/** 테스트 계획 2절 「출처 확인 기록」 표의 주소 열이다. 영어 뽑기 자료의 셋은 산통점·내학·토정비결 항목으로 바꿨다(2026-12-24 확인). */
+/** 테스트 계획 2절 「출처 확인 기록」 표의 주소 열이다. 뽑기 자료의 셋은 두 언어 모두 산통점·내학·토정비결 항목이다(2026-12-24 확인). */
 export const SOURCE_URLS: readonly string[] = [
   "https://encykorea.aks.ac.kr/Article/E0026384",
   "https://encykorea.aks.ac.kr/Article/E0012583",
   "https://encykorea.aks.ac.kr/Article/E0059207",
-  "https://www.asoview.com/note/8185/",
-  "https://allabout.co.jp/gm/gc/220579/2/",
   "https://sajuplus.com/jp/home",
   "https://sajuplus.com/en/tojeong-secret",
   "https://www.koreatimes.co.kr/lifestyle/others/20130131/222-samjae-three-ill-fated-years",

@@ -267,7 +267,7 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i2-007 결과별 공유 페이지 (%s)"
     const cases = [
       { label: "기록 없음", shareId: MISSING_ID, locale: "ko" },
       { label: "꼴이 틀림", shareId: "bad", locale: "ko" },
-      { label: "산통 화면이 없는 언어", shareId: sa, locale: "ja" },
+      { label: "산통 화면이 없는 언어", shareId: sa, locale: "th" },
     ];
 
     for (const { label, shareId, locale } of cases) {

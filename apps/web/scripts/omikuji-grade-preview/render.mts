@@ -1,10 +1,11 @@
 /**
- * 열 등급 판 뽑기의 공유 미리보기 PNG 를 한국어 열 장, 영어 열 장과 영어 초대 카드 한 장 미리 그리는 개발 스크립트다.
+ * 열 등급 판 뽑기의 공유 미리보기 PNG 를 미리 그리는 개발 스크립트다. 언어마다 등급 열 장이고 한국어 밖 언어는 초대 카드 한 장을 더 그린다.
  *
- * `corepack pnpm --filter @crossfate/web omikuji:grade-previews` 로 돌린다. 출력은 `public/omikuji/og/<판>/<등급>.png` 이고 영어는 판 앞에 `en-` 이 붙는다.
+ * `corepack pnpm --filter @crossfate/web omikuji:grade-previews` 로 돌린다. 출력은 `public/omikuji/og/<판>/<등급>.png` 이고 한국어 밖은 판 앞에 `<언어>-` 가 붙는다.
  * 언어를 인자로 주면 그 언어만 그린다(예: `omikuji:grade-previews en`).
  * 등급 그림(`public/omikuji/grade/*.svg`)이나 짜임을 고치면 다시 그리고 `OMIKUJI_GRADE_PREVIEW_VERSION` 을 올린다.
- * 메신저가 그림 주소를 오래 기억하기 때문이다. 제목 글꼴은 공유 이미지와 같은 함렛, 한자 낙관은 이 폴더의 Noto Serif KR 부분집합이다(둘 다 OFL 1.1).
+ * 메신저가 그림 주소를 오래 기억하기 때문이다. 제목 글꼴은 공유 이미지와 같은 함렛, 한자 낙관은 이 폴더의 Noto Serif KR 부분집합이다.
+ * 일본어 카드는 이 폴더의 Noto Serif JP 부분집합으로 쓴다. 카드 글을 고치면 글자가 부분집합에 있는지 `components/omikuji/__tests__/copy-ja.test.ts` 가 본다. 세 글꼴 모두 OFL 1.1 이다.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -12,11 +13,13 @@ import { fileURLToPath } from "node:url";
 
 import type { ReactNode } from "react";
 
-import { OMIKUJI_EXPRESSIONS_EN } from "../../content/expressions/omikuji.en.ts";
+import { omikujiForeignCopy } from "../../components/omikuji/copy-by-locale.ts";
+import { santongExpressions } from "../../content/expressions/index.ts";
 import { OMIKUJI_SLIP_GRADE_LABELS } from "../../content/omikuji/slips.ko.ts";
 import type { OmikujiSlipGrade } from "../../content/omikuji/slips.ko.ts";
 import { KR_TOKENS } from "../../lib/design/kr-tokens.ts";
-import { OMIKUJI_GRADE_PREVIEW_SIZE, OMIKUJI_INVITE_PREVIEW_PATH_EN, OMIKUJI_LOCALES, omikujiGradePreviewPath } from "../../server/omikuji/paths.ts";
+import { OMIKUJI_GRADE_PREVIEW_SIZE, OMIKUJI_LOCALES, omikujiGradePreviewPath, omikujiInvitePreviewPath } from "../../server/omikuji/paths.ts";
+import type { OmikujiForeignLocale } from "../../server/omikuji/paths.ts";
 import { runAsEntry } from "../ops/ops-cli.ts";
 import type { OpsResult } from "../ops/ops-cli.ts";
 
@@ -25,6 +28,22 @@ const COLOR = KR_TOKENS.light;
 const SEAM = 2;
 const TITLE = "Hahmlet";
 const SEAL = "Noto Serif KR";
+const SANTONG_JA = "Noto Serif JP";
+
+/** 카드 글꼴과 글자 크기다. 함렛에 없는 글자를 쓰는 언어는 글꼴 파일을 이 폴더에 두고 `main` 의 글꼴 목록에도 더한다. */
+interface CardType {
+  font: string;
+  titleSize: (words: readonly string[]) => number;
+  headingSize: number;
+  ctaSize: number;
+  brandSize: number;
+}
+const longestOf = (words: readonly string[]): number => Math.max(...words.map((word) => word.length));
+const CARD_TYPE: Readonly<Record<OmikujiForeignLocale, CardType>> = {
+  en: { font: TITLE, titleSize: (words) => (longestOf(words) > 8 ? 80 : 104), headingSize: 36, ctaSize: 26, brandSize: 30 },
+  // 일본어 글자는 모두 정사각형이라 글자 수로 칸 폭(482)에 맞춘다.
+  ja: { font: SANTONG_JA, titleSize: (words) => Math.min(150, Math.floor(470 / longestOf(words))), headingSize: 36, ctaSize: 26, brandSize: 24 },
+};
 
 interface Box {
   type: string;
@@ -71,22 +90,23 @@ function card(name: string, hanja: string, figure: string): Box {
   );
 }
 
-/** 영어 카드의 틀이다. 한국어 카드와 같은 조각보이고 글자는 모두 영어라 한자 낙관이 없다. */
-function cardEn(art: Box, title: string[]): Box {
-  const longest = Math.max(...title.map((word) => word.length));
+/** 한국어 밖 카드의 틀이다. 한국어 카드와 같은 조각보이고 글자는 모두 그 언어라 낙관이 없다. */
+function foreignCard(locale: OmikujiForeignLocale, art: Box, title: readonly string[]): Box {
+  const type = CARD_TYPE[locale];
+  const { heading, cta, brand } = omikujiForeignCopy(locale).image;
   return box(
-    { width: "100%", height: "100%", gap: SEAM, background: COLOR["kr-seam-day"], color: COLOR["kr-ottchil"], fontFamily: TITLE },
+    { width: "100%", height: "100%", gap: SEAM, background: COLOR["kr-seam-day"], color: COLOR["kr-ottchil"], fontFamily: type.font },
     [
       art,
       box({ flex: 1, flexDirection: "column", gap: SEAM }, [
-        box({ height: 110, alignItems: "center", padding: "0 44px", background: COLOR["kr-yeonjjok"], fontSize: 36 }, "Korean fortune sticks"),
+        box({ height: 110, alignItems: "center", padding: "0 44px", background: COLOR["kr-yeonjjok"], fontSize: type.headingSize }, heading),
         box(
-          { flex: 1, flexDirection: "column", justifyContent: "center", padding: "0 44px", background: COLOR["kr-saemosi"], fontSize: longest > 8 ? 80 : 104, lineHeight: 1.2 },
+          { flex: 1, flexDirection: "column", justifyContent: "center", padding: "0 44px", background: COLOR["kr-saemosi"], fontSize: type.titleSize(title), lineHeight: 1.2 },
           title.map((word) => box({}, word)),
         ),
         box({ height: 100, gap: SEAM }, [
-          box({ flex: 1, alignItems: "center", padding: "0 30px", background: COLOR["kr-yeonchija"], fontSize: 26, whiteSpace: "nowrap" }, "Shake your own, free"),
-          box({ width: 190, flexShrink: 0, alignItems: "center", justifyContent: "center", background: COLOR["kr-hongwha"], color: COLOR["kr-saemosi"], fontSize: 30 }, "Crossfate"),
+          box({ flex: 1, alignItems: "center", padding: "0 30px", background: COLOR["kr-yeonchija"], fontSize: type.ctaSize, whiteSpace: "nowrap" }, cta),
+          box({ width: 190, flexShrink: 0, alignItems: "center", justifyContent: "center", background: COLOR["kr-hongwha"], color: COLOR["kr-saemosi"], fontSize: type.brandSize }, brand),
         ]),
       ]),
     ],
@@ -98,6 +118,7 @@ export async function main(args: readonly string[] = process.argv.slice(2)): Pro
   const fonts = [
     { name: TITLE, data: await readFile(path.join(WEB_ROOT, "assets/fonts/hahmlet-700-og-title.ttf")), weight: 700 as const, style: "normal" as const },
     { name: SEAL, data: await readFile(new URL("./noto-serif-kr-700-grades.ttf", import.meta.url)), weight: 700 as const, style: "normal" as const },
+    { name: SANTONG_JA, data: await readFile(new URL("./noto-serif-jp-700-santong.ttf", import.meta.url)), weight: 700 as const, style: "normal" as const },
   ];
   const locales = args.length === 0 ? OMIKUJI_LOCALES : OMIKUJI_LOCALES.filter((locale) => args.includes(locale));
   let count = 0;
@@ -118,23 +139,23 @@ export async function main(args: readonly string[] = process.argv.slice(2)): Pro
       const tree =
         locale === "ko"
           ? card(ko, hanja, figure)
-          : cardEn(
+          : foreignCard(
+              locale,
               { type: "img", props: { src: figure, width: side, height: side, style: { flexShrink: 0 } } },
-              OMIKUJI_EXPRESSIONS_EN.grades[grade].name.value.split(" "),
+              santongExpressions(locale).grades[grade].name.value.split(" "),
             );
       await write(omikujiGradePreviewPath(grade, locale), tree);
     }
   }
-  if (locales.includes("en")) {
-    // `santong.png` 는 화면이 쓰는 `public/omikuji/santong/santong.webp` 를 줄인 사본이다. satori 가 webp 를 읽지 못한다.
-    const santong = (await readFile(new URL("./santong.png", import.meta.url))).toString("base64");
-    const art = box({ width: 480, height: side, alignItems: "center", justifyContent: "center", background: COLOR["kr-chija"] }, [
-      { type: "img", props: { src: `data:image/png;base64,${santong}`, width: 450, height: 550 } },
-    ]);
-    await write(OMIKUJI_INVITE_PREVIEW_PATH_EN, cardEn(art, ["Shake", "a Santong"]));
+  // `santong.png` 는 화면이 쓰는 `public/omikuji/santong/santong.webp` 를 줄인 사본이다. satori 가 webp 를 읽지 못한다.
+  const santong = (await readFile(new URL("./santong.png", import.meta.url))).toString("base64");
+  const art = box({ width: 480, height: side, alignItems: "center", justifyContent: "center", background: COLOR["kr-chija"] }, [
+    { type: "img", props: { src: `data:image/png;base64,${santong}`, width: 450, height: 550 } },
+  ]);
+  for (const locale of locales) {
+    if (locale !== "ko") await write(omikujiInvitePreviewPath(locale), foreignCard(locale, art, omikujiForeignCopy(locale).image.invite));
   }
   return { exitCode: 0, lines: [`PNG ${count}장을 public/omikuji/og 아래에 썼다.`] };
 }
-
 
 runAsEntry(import.meta.url, main);

@@ -9,8 +9,7 @@
  */
 import "server-only";
 
-import { omikujiCopy } from "@/components/omikuji/copy-by-locale";
-import { OMIKUJI_LEGACY_GRADE_NAMES_EN } from "@/components/omikuji/copy.en";
+import { omikujiCopy, omikujiForeignCopy } from "@/components/omikuji/copy-by-locale";
 import type { OmikujiSlipGrade } from "@/content/omikuji/slips.ko";
 import type { OmikujiVerse } from "@/content/omikuji/verses.ko";
 import { kstDateKey, type DateKey } from "@/server/fortune-calendar/kst-period";
@@ -26,8 +25,8 @@ import {
   type SlipRecord,
 } from "./draw-store";
 import { OMIKUJI_GRADE_NAMES_KO, type OmikujiDrawIndex, type OmikujiGrade } from "./grades";
-import { OMIKUJI_INVITE_PREVIEW_PATH_EN, omikujiGradePreviewPath, omikujiPreviewPath, type OmikujiLocale } from "./paths";
-import { localizedSlipContent, type SlipEnglishView, type SlipItemView } from "./slip-content";
+import { omikujiGradePreviewPath, omikujiInvitePreviewPath, omikujiPreviewPath, type OmikujiLocale } from "./paths";
+import { localizedSlipContent, type SlipForeignView, type SlipItemView } from "./slip-content";
 import { readingSummary, verseFor } from "./verses";
 
 /** 결과 화면이 그릴 한 장이다(ADR-0069 6절). 새 쪽지 행이면 slip, 옛 원통 행이면 legacy 다. */
@@ -57,8 +56,8 @@ export interface OmikujiSlipContent {
   art: { src: string; alt: string };
   poem: readonly [string, string, string];
   items: readonly SlipItemView[];
-  /** 영어 화면에만 있다. */
-  english?: SlipEnglishView;
+  /** 한국어 밖 화면에만 있다. */
+  foreign?: SlipForeignView;
 }
 
 export interface OmikujiSlipResultView extends OmikujiSlipContent {
@@ -79,9 +78,9 @@ export interface OmikujiPageDeps {
   locale?: OmikujiLocale;
 }
 
-/** 옛 일곱 단계의 이름이다. 시조와 풀이는 한국어뿐이라 영어 화면도 원문을 보인다. */
+/** 옛 일곱 단계의 이름이다. 시조와 풀이는 한국어뿐이라 다른 언어 화면도 원문을 보인다. */
 function legacyGradeName(grade: OmikujiGrade, locale: OmikujiLocale): string {
-  return locale === "en" ? OMIKUJI_LEGACY_GRADE_NAMES_EN[grade] : OMIKUJI_GRADE_NAMES_KO[grade];
+  return locale === "ko" ? OMIKUJI_GRADE_NAMES_KO[grade] : omikujiForeignCopy(locale).legacyGradeNames[grade];
 }
 
 /** ADR 꼴: 쪽지 표를 먼저, 없으면 옛 표를 읽는다. 쓰지 않는다. */
@@ -141,7 +140,7 @@ async function loadLegacyResultView(
 
 /** 행의 문구 판으로 읽은 글에 화면이 더 쓰는 칸을 붙인다. 번호가 풀에 없으면 `SlipContentError` 가 그대로 나간다. */
 function slipScreenContent(record: SlipRecord, locale: OmikujiLocale = "ko"): OmikujiSlipContent {
-  const { gradeName, gradeHanja, stickLine, art, poem, items, english } = localizedSlipContent(record, locale);
+  const { gradeName, gradeHanja, stickLine, art, poem, items, foreign } = localizedSlipContent(record, locale);
   return {
     grade: record.grade,
     stickNo: record.stickNo,
@@ -151,7 +150,7 @@ function slipScreenContent(record: SlipRecord, locale: OmikujiLocale = "ko"): Om
     art: { src: art.src, alt: art.alt },
     poem,
     items,
-    ...(english === undefined ? {} : { english }),
+    ...(foreign === undefined ? {} : { foreign }),
   };
 }
 
@@ -225,7 +224,7 @@ export async function loadSharedView(
     readingSummary: readingSummary(verse.reading),
     inkSrc: inkArtSrc(record.grade),
     inkAlt: omikujiCopy(locale).result.inkAlt[record.grade],
-    previewPath: locale === "en" ? OMIKUJI_INVITE_PREVIEW_PATH_EN : omikujiPreviewPath(record.grade, record.verseNo),
+    previewPath: locale === "ko" ? omikujiPreviewPath(record.grade, record.verseNo) : omikujiInvitePreviewPath(locale),
   };
 }
 

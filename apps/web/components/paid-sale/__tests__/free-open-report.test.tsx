@@ -7,6 +7,7 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { homeOmikujiEntryCopy } from "../../home/omikuji-entry";
 import { FreeOpenReport } from "../FreeOpenReport";
 
 afterEach(cleanup);
@@ -92,12 +93,16 @@ describe("무료 열기 리포트 자리", () => {
   });
 
   it("뽑기 링크는 산통 화면이 있는 언어에만 두고 그 언어 주소로 보낸다", () => {
-    const draw = (locale: "en" | "ja") =>
+    const draw = (locale: "en" | "ja" | "th") =>
       render(<FreeOpenReport locale={locale} title="Reading" sections={SECTIONS} reloadHref={`/${locale}/result/r-1`} />).container;
 
     const en = draw("en").querySelector('[data-ux-key="ux.epic_20261220.03.omikuji_link"]');
     expect(en?.getAttribute("href")).toBe("/en/santong");
     expect(en?.textContent).toBe("Shake a Korean fortune stick");
-    expect(keysOf(draw("ja"))).not.toContain("ux.epic_20261220.03.omikuji_link");
+    const ja = draw("ja").querySelector(`[data-ux-key="ux.epic_20261220.03.omikuji_link"]`);
+    expect(ja?.getAttribute("href")).toBe("/ja/santong");
+    // 영어 글이 남지 않고 첫 화면 입구와 같은 일본어 글이다.
+    expect(ja?.textContent).toBe(homeOmikujiEntryCopy("ja").link);
+    expect(keysOf(draw("th"))).not.toContain("ux.epic_20261220.03.omikuji_link");
   });
 });

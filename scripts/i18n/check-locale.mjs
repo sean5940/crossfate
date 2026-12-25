@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const DIRS = [
   // adUnlock.json 은 광고 열기(ADR-0037)가 켜진 ko·en 에만 둔다. ko↔en 키 짝은 messageKeys.test.ts 가 본다.
-  // home-omikuji-entry.json 은 산통 화면이 있는 ko·en 첫 화면의 입구 문구라 두 언어에만 둔다.
+  // home-omikuji-entry.json 은 산통 화면이 있는 언어(i18n/santong-locales.ts)의 첫 화면 입구 문구다. 그 밖의 산통 글은 copy-*.test.ts 가 본다.
   // 신년 문구 다섯 파일도 신년 화면이 있는 ko·en 에만 둔다(ADR-0077). ko↔en 키 짝은 messageKeys.test.ts 가 본다.
   // 조각보 첫 화면·공통 틀·산통 뽑기 문구 세 파일도 열린 언어인 ko·en 에만 둔다(ADR-0078). 키 짝은 같은 시험이 본다.
   {

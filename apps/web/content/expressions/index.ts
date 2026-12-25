@@ -3,9 +3,10 @@ import { FEATURE_EXPRESSIONS_EN } from "./features.en";
 import { FEATURE_EXPRESSIONS_JA } from "./features.ja";
 import { OMIKUJI_EXPRESSIONS_EN } from "./omikuji.en";
 import { OMIKUJI_EXPRESSIONS_JA } from "./omikuji.ja";
-import type { ExpressionLocale, FeatureExpressionPack, OmikujiExpressionPack } from "./types";
+import type { ExpressionLocale, FeatureExpressionPack, OmikujiExpressionPack, OmikujiExpressionPackV2, SantongTextLocale } from "./types";
 
-const OMIKUJI_PACKS: Readonly<Record<ExpressionLocale, OmikujiExpressionPack>> = {
+/** 산통 화면이 쓰는 자료다. `SANTONG_LOCALES` 에 언어를 더하면 여기에도 자료를 이어야 타입이 맞는다. */
+const SANTONG_PACKS: Readonly<Record<SantongTextLocale, OmikujiExpressionPackV2>> = {
   en: OMIKUJI_EXPRESSIONS_EN,
   ja: OMIKUJI_EXPRESSIONS_JA,
 };
@@ -15,8 +16,12 @@ const FEATURE_PACKS: Readonly<Record<ExpressionLocale, FeatureExpressionPack>> =
   ja: FEATURE_EXPRESSIONS_JA,
 };
 
+export function santongExpressions(locale: SantongTextLocale): OmikujiExpressionPackV2 {
+  return SANTONG_PACKS[locale];
+}
+
 export function omikujiExpressions(locale: ExpressionLocale): OmikujiExpressionPack {
-  return OMIKUJI_PACKS[locale];
+  return SANTONG_PACKS[locale];
 }
 
 export function featureExpressions(locale: ExpressionLocale): FeatureExpressionPack {
@@ -27,6 +32,7 @@ export function featureExpressions(locale: ExpressionLocale): FeatureExpressionP
 export const OMIKUJI_EXPRESSION_FILES: readonly string[] = [
   "apps/web/content/expressions/omikuji.en.ts",
   "apps/web/content/expressions/omikuji.ja.ts",
+  "apps/web/i18n/ja/santong-slips.json",
   "apps/web/content/expressions/features.en.ts",
   "apps/web/content/expressions/features.ja.ts",
 ];

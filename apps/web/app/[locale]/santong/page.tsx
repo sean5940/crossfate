@@ -1,5 +1,5 @@
 /**
- * 뽑기 화면 라우트다 (ADR-0035 2.1·6절). 한국어와 영어에 있고 다른 언어는 404 다. 뽑기 토큰과 남은 횟수는 두 언어가 함께 쓴다.
+ * 뽑기 화면 라우트다 (ADR-0035 2.1·6절). 산통 글을 쓴 언어(`SANTONG_LOCALES`)에 있고 다른 언어는 404 다. 뽑기 토큰과 남은 횟수는 모든 언어가 함께 쓴다.
  *
  * 요청 쿠키의 뽑기 토큰으로 오늘 남은 횟수를 정하므로 동적 렌더다. 토큰이 없는 요청(검색 로봇 포함)은 저장소를 열지 않고 3 이다.
  * 토큰 값은 화면 HTML 에 싣지 않는다.
@@ -25,8 +25,8 @@ import { getDrawStore, remainingFor } from "@/server/omikuji/draw-store";
 import { OMIKUJI_DAILY_LIMIT } from "@/server/omikuji/grades";
 import {
   OMIKUJI_GRADE_PREVIEW_SIZE,
-  OMIKUJI_INVITE_PREVIEW_PATH_EN,
   isOmikujiLocale,
+  omikujiInvitePreviewPath,
   omikujiPath,
   omikujiResultPath,
   type OmikujiLocale,
@@ -63,7 +63,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       url: absoluteUrl(omikujiPath(locale)),
       title,
       description,
-      images: [{ url: absoluteUrl(OMIKUJI_INVITE_PREVIEW_PATH_EN), ...OMIKUJI_GRADE_PREVIEW_SIZE }],
+      images: [{ url: absoluteUrl(omikujiInvitePreviewPath(locale)), ...OMIKUJI_GRADE_PREVIEW_SIZE }],
     },
     twitter: { card: "summary_large_image" },
   };
