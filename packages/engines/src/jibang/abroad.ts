@@ -144,13 +144,13 @@ export interface AbroadClan extends Clan {
   place: string;
   /** 옛 표기다. 지금 표기와 같으면 null 이다. */
   oldPlace: string | null;
-  /** 해외에서 가장 흔한 성의 철자다. */
+  /** 성의 로마자다. 로마자로 넣었으면 넣은 철자 그대로이고 아니면 해외에서 가장 흔한 철자다. */
   family: string;
 }
 
-function abroad(clan: Clan): AbroadClan {
+function abroad(clan: Clan, typed: string | undefined): AbroadClan {
   const [place, old] = [romanize(clan.seat), oldRomanize(clan.seat)].map(capital) as [string, string];
-  return { ...clan, place, oldPlace: old === place ? null : old, family: spellingsOf(clan.surname)[0] ?? "" };
+  return { ...clan, place, oldPlace: old === place ? null : old, family: typed === undefined ? (spellingsOf(clan.surname)[0] ?? "") : capital(typed) };
 }
 
 const HAN = /^\p{Script=Han}+$/u;
@@ -160,13 +160,11 @@ export function clansOfSurname(input: string): readonly AbroadClan[] {
   const text = korean(clean(input)).replace(/(?<=.)[\u6c0f씨]$/, "");
   if (text === "") return [];
   const words = input.normalize("NFKC").toLowerCase().split(/[^a-z]+/).filter(Boolean);
-  const same = (clan: Clan, word: string): boolean => spellingsOf(clan.surname).some((spelling) => spelling.toLowerCase() === word);
-  const found = HAN.test(text)
-    ? CLANS.filter((clan) => clan.surnameHanja === text)
-    : words.length === 0
-      ? CLANS.filter((clan) => clan.surname === text)
-      : (words.map((word) => CLANS.filter((clan) => same(clan, word))).find((clans) => clans.length > 0) ?? []);
-  return found.map(abroad);
+  const spelled = (word: string): readonly Clan[] => CLANS.filter((clan) => spellingsOf(clan.surname).some((spelling) => spelling.toLowerCase() === word));
+  const typed = words.find((word) => spelled(word).length > 0);
+  if (typed !== undefined) return spelled(typed).map((clan) => abroad(clan, typed));
+  const found = CLANS.filter((clan) => (HAN.test(text) ? clan.surnameHanja : clan.surname) === text);
+  return found.map((clan) => abroad(clan, undefined));
 }
 
 /** 철자가 달라도 소리가 가까우면 같은 글이 된다. Kyungju, Kyongju, Gyeongju 가 그렇다. */

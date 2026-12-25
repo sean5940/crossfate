@@ -58,6 +58,14 @@ describe("성으로 본관 찾기", () => {
     expect(seatsOf("Shin")).toEqual(["거창\u613c", "고령\u7533", "평산\u7533", "영산\u8f9b"]);
   });
 
+  it("로마자로 넣은 철자를 그대로 돌려준다", () => {
+    for (const [input, family] of [["rhee", "Rhee"], ["Jeonju YI", "Yi"], ["Ryu", "Ryu"], ["\u674e", "Lee"]] as const) expect(new Set(clansOfSurname(input).map((clan) => clan.family)), input).toEqual(new Set([family]));
+  });
+
+  it("성과 땅의 글자마다 로마자가 있다", () => {
+    for (const { seat, surname } of CLANS) expect([...seat, ...surname].map(romanize).join("-")).toMatch(/^[a-z]+(-[a-z]+)+$/);
+  });
+
   it("일본 글자체로 넣은 성을 한국 글자로 찾는다", () => {
     const pairs = [["\u6a29", "\u6b0a"], ["\u5449", "\u5433"], ["\u9ec4", "\u9ec3"], ["\u88f4", "\u88f5"], ["\u8fba", "\u908a"], ["\u53b3", "\u56b4"], ["\u66f9", "\u66fa"], ["\u614e", "\u613c"]] as const;
     for (const [japanese, korean] of pairs) {
