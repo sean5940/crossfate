@@ -7,6 +7,7 @@ import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/componen
 import { kitAlt } from "@/components/newyear/newyear-copy";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { ZODIAC_MATCH_ENTRY } from "@/content/zodiac-match/entry";
+import { HWANGAP_ENTRY } from "@/content/hwangap/entry";
 import { lunarCopy } from "@/content/lunar";
 import { zodiacCopy } from "@/content/zodiac";
 import type { BirthYearLocale } from "@/i18n/birth-year-locales";
@@ -14,6 +15,7 @@ import { fmt } from "@/i18n/format";
 import { publicPath } from "@/i18n/public-path";
 import { AGE_PATH, ageYearPath, hasAgeYear, SAMJAE_PATH, yearInfoPath } from "@/lib/birth-year/years";
 import { ZODIAC_MATCH_PATH } from "@/lib/zodiac-match/paths";
+import { HWANGAP_PATH } from "@/lib/hwangap/paths";
 import { LUNAR_PATH } from "@/lib/lunar/paths";
 import { birthMatchPath } from "@/lib/pair-match/href";
 import { ZODIAC_PATH } from "@/lib/zodiac/paths";
@@ -176,6 +178,7 @@ export function AgeIndex({ locale, now }: { locale: BirthYearLocale; now: Date }
         uxKey={key}
         first={{ key: "newyear", href: "/newyear", label: fmt(copy.nav.newyear, { year: NEWYEAR_TARGET_YEAR }) }}
         rest={[
+          { key: "hwangap", href: HWANGAP_PATH, label: HWANGAP_ENTRY.fromAge },
           { key: "lunar", href: LUNAR_PATH, label: lunarCopy(locale).entry.title },
           { key: "samjae", href: SAMJAE_PATH, label: view.links.samjae },
           { key: "zodiac", href: ZODIAC_PATH, label: zodiacCopy(locale).entry },

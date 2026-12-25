@@ -27,6 +27,8 @@ export type ShareArt =
   | { kind: "pair"; a: number; b: number }
   /** 획수 조각과 빈 조각이 번갈아 놓인 이름 궁합 판이다. */
   | { kind: "strokes"; known: readonly number[] }
+  /** 높이 괸 잔칫상이다. 켜마다 띠를 두르고 나이를 적는다. 아래부터 차례다. */
+  | { kind: "feast"; tiers: readonly { name: string; age: string }[]; basis: string }
   /** `public/types` 의 그림 이름이다. 하나면 크게, 넷이면 두 줄로 놓는다. */
   | { kind: "type"; names: readonly string[] }
   | { kind: "system"; slugs: readonly string[] }

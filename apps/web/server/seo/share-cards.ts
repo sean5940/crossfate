@@ -24,6 +24,7 @@ import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
 import { methodCopy } from "@/content/method";
 import { lunarCopy } from "@/content/lunar";
 import { pairCopy } from "@/content/pair-match";
+import { HWANGAP_COPY } from "@/content/hwangap";
 import { nameMatchCopy } from "@/content/name-match";
 import type { TypePageLocale } from "@/content/type-pages/locales";
 import { abroadYearCopy } from "@/content/year-abroad";
@@ -251,6 +252,12 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
     if (!isNameMatchLocale(locale)) throw new Error(`${locale} 의 이름 궁합 글이 없습니다`);
     const { title, seo } = nameMatchCopy(locale);
     return { file: fileOf(page), title, line: seo.shareLine, art: { kind: "strokes", known: NAME_CARD_STROKES } };
+  },
+  // 해마다 바뀌는 태어난 해는 그림에 넣지 않는다. 미리 그린 파일이라 새해가 되면 틀린다.
+  hwangap: (page) => {
+    const { share, names } = HWANGAP_COPY;
+    const tiers = names.items.filter(({ id }) => id === "hwangap" || id === "chilsun" || id === "palsun").map(({ name, age }) => ({ name, age: String(age) }));
+    return { file: fileOf(page), title: share.title, line: share.line, art: { kind: "feast", tiers, basis: share.basis } };
   },
   method: (page, locale) => {
     if (!isMethodLocale(locale)) throw new Error(`${locale} 의 사주 계산 방법 글이 없습니다`);

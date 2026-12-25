@@ -195,6 +195,7 @@ function glyphsOf(cards: readonly ShareCardFile[], locale: SiteLocale): string {
 
 function labelOf({ art }: ShareCard): string {
   if (art.kind === "name") return art.words.join("");
+  if (art.kind === "feast") return [...art.tiers.flatMap(({ name, age }) => [name, age]), art.basis].join("");
   return art.kind === "month" ? art.label : "";
 }
 
