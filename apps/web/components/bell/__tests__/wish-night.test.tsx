@@ -389,6 +389,10 @@ describe("직접 쓰기", () => {
     // 요청, 보낸 주소, 지금 주소, 문서 제목 어디에도 글이 없다.
     const out = decodeURIComponent([...asked, JSON.stringify(copied.mock.calls), window.location.href, document.title].join(" "));
     expect(out).not.toContain("엄마");
+    // 누른 곳을 기록하는 도구가 읽는 속성과 링크에도 없다.
+    const attributes = [...document.querySelectorAll("*")].flatMap((e) => [...e.attributes].map(({ value }) => value));
+    expect(attributes.filter((value) => value.includes("엄마"))).toEqual([]);
+    expect([...document.querySelectorAll("a, button")].filter((e) => e.textContent?.includes("엄마"))).toEqual([]);
     expect(asked.filter((ask) => ask.includes("POST"))).toEqual([expect.stringContaining('{\\"wish\\":12}')]);
 
     // 새로 고쳐도, 다음 날에도 남는다.
@@ -451,6 +455,16 @@ describe("직접 쓰기", () => {
     await click("ux.bell.02.retry");
     expect(server.posts).toEqual([12, 12, 12]);
     expect([status()?.includes(OWN), saved()?.wish, tied().length]).toEqual([true, 12, 1]);
+  });
+
+  it("저장소가 막힌 브라우저에서도 걸리고 이번 방문 동안 보인다", async () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("막힘"); });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("막힘"); });
+    await open({ time: eve(21, 0) });
+    await begin();
+    await type(OWN);
+    await act(async () => hangButton().click());
+    expect([server.posts, status()?.includes(OWN), tied()]).toEqual([[12], true, [`${OWN}12월 31일`]]);
   });
 
   it("힘든 말이 적혀도 걸어 주고 상담 창구를 한 줄로 알린다", async () => {

@@ -180,6 +180,9 @@ describe("내 줄", () => {
   });
 });
 
+/** 화면에 있는 모든 속성의 값이다. */
+const attributes = () => [...document.querySelectorAll("*")].flatMap((e) => [...e.attributes].map(({ value }) => value));
+
 describe("직접 쓰기", () => {
   const OWN = "올해는 엄마랑 바다 보러 가기를";
 
@@ -193,7 +196,11 @@ describe("직접 쓰기", () => {
     await click("ux.bell.02.write_hang");
     expect(saved()).toEqual([{ wish: 2, day: "2026-12-28", from: "friend" }, { wish: 12, day: "2026-12-28", own: OWN }]);
     expect(section()?.querySelector("[role=status]")?.textContent).toBe(hang.beside + OWN);
-    expect([hungRow(), papers()[1]?.getAttribute("aria-label"), lineText().includes(copy.write.share)]).toEqual([[2, 12], `내 소원지: ${OWN}`, true]);
+    // 화면 낭독기는 쓴 글을 읽지만 글은 단추의 속성에도 단추 안에도 없다.
+    const paper = papers()[1];
+    const name = document.getElementById(paper?.getAttribute("aria-labelledby") ?? "")?.textContent;
+    expect([hungRow(), name, lineText().includes(copy.write.share)]).toEqual([[2, 12], `내 소원지: ${OWN}`, true]);
+    expect([paper?.outerHTML.includes("엄마"), attributes().filter((value) => value.includes("엄마"))]).toEqual([false, []]);
     await click("ux.bell.02.save");
     expect((seen.pictures[0] as Picture).sheets.map(({ letter }) => [letter.text, letter.own])).toEqual([[wishes[1], undefined], [OWN, true]]);
     cleanup();

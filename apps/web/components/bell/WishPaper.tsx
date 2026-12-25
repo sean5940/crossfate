@@ -5,7 +5,7 @@
  * 서버를 부르지 않는다. 건 것은 이 브라우저에만 남고 친구에게 보내는 주소에 소원 번호가 실린다. 직접 쓴 글은 실리지 않는다.
  * 저장소가 막힌 브라우저에서도 걸 수 있다. 이때는 새로 고치면 사라진다.
  */
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type JSX } from "react";
+import { useCallback, useEffect, useEffectEvent, useId, useMemo, useRef, useState, type JSX } from "react";
 
 import { KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { usePrefersReducedMotion } from "@/components/omikuji/use-reduced-motion";
@@ -72,6 +72,7 @@ export function WishPaper({
   const [reading, setReading] = useState<number | null>(null);
   const [width, setWidth] = useState(390);
   const reduced = usePrefersReducedMotion();
+  const id = useId();
 
   const papersRef = useRef(NONE);
   const dayRef = useRef("");
@@ -337,9 +338,16 @@ export function WishPaper({
         <ol>
           {papers.map((paper, i) => (
             <li key={`${paper.from ?? "me"}-${paper.day}-${paper.wish}-${paper.own ?? ""}`}>
+              {/* 직접 쓴 글은 단추의 속성과 단추 안에 두지 않는다. 누른 곳을 기록하는 도구가 붙어도 글이 실리지 않는다. */}
+              {paper.own === undefined ? null : (
+                <span id={`${id}-${i}`} hidden translate="no">
+                  {fillBell(line.minePaper, { wish: paper.own })}
+                </span>
+              )}
               <button
                 type="button"
-                aria-label={fillBell(paper.from === "friend" ? line.friendPaper : line.minePaper, { wish: paper.own ?? wishText(paper.wish) })}
+                aria-label={paper.own === undefined ? fillBell(paper.from === "friend" ? line.friendPaper : line.minePaper, { wish: wishText(paper.wish) }) : undefined}
+                aria-labelledby={paper.own === undefined ? undefined : `${id}-${i}`}
                 aria-pressed={i === shownAt}
                 onClick={() => {
                   setPicking(false);
