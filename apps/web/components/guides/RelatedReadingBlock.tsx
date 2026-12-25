@@ -7,7 +7,9 @@ import type { JSX } from "react";
 
 import { KR_BRAND, KR_CAPTION } from "@/components/newyear/kr-ui";
 import { patchClass } from "@/components/ui/Patch";
+import { GUIDE_TRANSLATIONS } from "@/content/guides/translations";
 import type { RelatedReadingItem } from "@/server/guides/cluster-related";
+import type { GuideLang } from "@/server/guides/guide-types";
 
 export const RELATED_READING_UX_KEYS: {
   readonly list: "ux.global_reach_10k.02.related_list";
@@ -22,11 +24,15 @@ export const RELATED_READING_TITLE: { readonly ko: "이어서 읽기"; readonly 
   en: "Keep reading",
 };
 
+function relatedReadingTitle(locale: GuideLang): string {
+  return locale === "ko" || locale === "en" ? RELATED_READING_TITLE[locale] : GUIDE_TRANSLATIONS[locale].relatedTitle;
+}
+
 const TITLE_ID = "related-reading-title";
 
 export function RelatedReadingBlock(props: {
   items: readonly RelatedReadingItem[];
-  locale: "ko" | "en";
+  locale: GuideLang;
 }): JSX.Element | null {
   const { items, locale } = props;
   if (items.length === 0) return null;
@@ -39,7 +45,7 @@ export function RelatedReadingBlock(props: {
       className={patchClass("kr-yeonssuk")}
     >
       <h2 id={TITLE_ID} className={`${KR_BRAND} break-keep wrap-break-word`}>
-        {RELATED_READING_TITLE[locale]}
+        {relatedReadingTitle(locale)}
       </h2>
       <ul className="mt-2 divide-y divide-(--kr-seam-line)">
         {items.map((item) => (

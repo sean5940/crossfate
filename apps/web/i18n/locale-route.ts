@@ -176,9 +176,10 @@ export function resolveLocaleRoute(input: LocaleRouteInput): LocaleRouteDecision
   }
   if (NON_LOCALE_FIRST_SEGMENTS.includes(first) || (segments.at(-1) ?? "").includes(".")) return PASS;
 
-  // 한국어에만 있는 화면은 쿠키와 브라우저 언어가 무엇이든 옮기지 않는다. 옮기면 404 다.
-  if (input.globalLaunch && !koreanOnlyPage(url.pathname)) {
-    const pref = input.ignorePref ? null : cookiePref;
+  // 가려는 언어에 없고 한국어에만 있는 화면은 옮기지 않는다. 옮기면 404 다.
+  const pref = input.ignorePref ? null : cookiePref;
+  const wanted = pref ?? pickOpenLocale(acceptLanguage ?? "", open);
+  if (input.globalLaunch && !koreanOnlyPage(url.pathname, wanted)) {
     if (url.pathname === "/") {
       if (pref !== null) return redirectTo(`/${pref}${url.search}`);
       const browserLang = browserLangOf(acceptLanguage);
@@ -193,13 +194,11 @@ export function resolveLocaleRoute(input: LocaleRouteInput): LocaleRouteDecision
         return redirectTo(`/${target}${url.pathname}${url.search}`);
       }
     } else {
+      // 첫 화면과 같은 규칙으로 열린 언어를 고른다. 그 언어에 없는 화면이면 영어다.
+      const own = wanted !== "ko" && wanted !== "en" && !koreanEnglishPage(url.pathname, wanted);
+      if (own) return redirectTo(`/${wanted}${url.pathname}${url.search}`);
       const location = entryRedirectLocation(url, acceptLanguage, true, { ENABLED_LOCALES: open.join(",") });
-      if (location !== null) {
-        // 첫 화면과 같은 규칙으로 열린 언어를 고른다. 그 언어에 없는 화면이면 영어다.
-        const picked = pickOpenLocale(acceptLanguage ?? "", open);
-        const own = picked !== "ko" && picked !== "en" && !koreanEnglishPage(url.pathname, picked);
-        return redirectTo(own ? `/${picked}${url.pathname}${url.search}` : location);
-      }
+      if (location !== null) return redirectTo(location);
     }
   }
 

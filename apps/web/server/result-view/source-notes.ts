@@ -1,7 +1,5 @@
-import { JUDGMENT_AUDIT, auditRowOf, auditSystemOf } from "@crossfate/narrate";
-import type { JudgmentAuditRow } from "@crossfate/narrate";
-
-import type { CopyLocale } from "@/i18n/config";
+import { JUDGMENT_AUDIT, auditRowOf, auditSystemOf, judgmentNameOf } from "@crossfate/narrate";
+import type { JudgmentAuditRow, NarrateLocale } from "@crossfate/narrate";
 
 import type { ReadingSentence } from "./result-reading-source";
 
@@ -20,10 +18,12 @@ export type SourceNoteModel =
  */
 export function sourceNotesFor(
   sentences: readonly ReadingSentence[],
-  locale: CopyLocale,
+  locale: NarrateLocale,
   options: { showJudgmentName: boolean; sectionOrder?: readonly string[] },
   audit: readonly JudgmentAuditRow[] = JUDGMENT_AUDIT,
 ): readonly SourceNoteModel[] {
+  // 문헌 글은 한국어와 영어만 있다. 지금 대조표에는 문헌 출처가 없어 그 밖의 언어도 자체 해석 줄만 낸다.
+  const textLocale = locale === "ko" ? "ko" : "en";
   const seen = new Set<string>();
   const notes: SourceNoteModel[] = [];
   for (const { source } of sentences) {
@@ -32,15 +32,15 @@ export function sourceNotesFor(
     seen.add(system);
     const row = auditRowOf(system, audit);
     if (row === null || row.area === "pillars" || row.source === null) continue;
-    const judgmentName = options.showJudgmentName ? (locale === "en" ? row.nameEn : row.name) : null;
+    const judgmentName = options.showJudgmentName ? judgmentNameOf(row, locale) : null;
     notes.push(
       row.source.kind === "literature"
         ? {
             system,
             judgmentName,
             kind: "literature",
-            title: `${row.source.title[locale]} ${row.source.locator[locale]}`,
-            gist: row.source.gist[locale],
+            title: `${row.source.title[textLocale]} ${row.source.locator[textLocale]}`,
+            gist: row.source.gist[textLocale],
           }
         : { system, judgmentName, kind: "none" },
     );

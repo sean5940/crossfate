@@ -2,7 +2,7 @@
  * 시기 블록 아래 luck-deep 진입 문구(ADR-0027 6절).
  *
  * 문구는 `i18n/result-timing.json` 에서 읽는다. `ui.json` 에 키를 더하면 `UiMessages` 타입 때문에 로캘 파일 9개를 함께 고쳐야 해서
- * `result-layout.json` 처럼 따로 뒀다. 사전에 없는 로캘은 한국어 문구로 돌린다.
+ * `result-layout.json` 처럼 따로 뒀다. 사전에 없는 로캘은 영어 문구로 돌린다.
  */
 import type { Locale as AppLocale } from "@crossfate/narrate";
 
@@ -19,7 +19,9 @@ export const TIMING_MESSAGES_EN: TimingMessages = resultTimingDictionary.en;
 
 /** 번역이 없는 언어는 영어 문구를 돌려준다. */
 export function getTimingMessages(locale: AppLocale): TimingMessages {
-  return locale === "ko" ? TIMING_MESSAGES_KO : TIMING_MESSAGES_EN;
+  return Object.hasOwn(resultTimingDictionary, locale)
+    ? resultTimingDictionary[locale as keyof typeof resultTimingDictionary]
+    : TIMING_MESSAGES_EN;
 }
 
 /**

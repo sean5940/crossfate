@@ -1,5 +1,5 @@
 import type { TypeKey } from "@crossfate/axes";
-import { typePageSentences, type TypePageSection } from "@crossfate/narrate";
+import { isNarrateLocale, typePageSentences, type TypePageSection } from "@crossfate/narrate";
 
 import { isDividedType } from "../../../../packages/axes/src/subtypes";
 import type { ReadingSentence, ResultReading } from "./result-reading-source";
@@ -19,19 +19,14 @@ export const RESULT_SECTION_TYPE_PAGE_SECTION: Readonly<Partial<Record<ResultSec
   domain_e: "flow",
 };
 
-/** 유형 페이지 문장 자료가 있는 로캘이다. 그 밖 로캘은 문장을 바꾸지 않는다. */
-function isTypePageLocale(locale: string): locale is "ko" | "en" {
-  return locale === "ko" || locale === "en";
-}
-
 /**
  * 나눌 수 없는 대유형 결과의 공용 문장을 유형 페이지 문장으로 바꾼다(ADR-0053 2.2).
  * 대응표에 든 구획에서 유형 단위 문장(`typeSentenceIndexOf` 가 순번을 내는 문장)의 글만
  * `typePageSentences(typeKey, 대응 절, 로캘)` 의 같은 순번 글로 바꾼다. 출처·순서·문장 수는 그대로다.
- * 나눌 수 있는 대유형이거나 ko·en 밖 로캘이면 받은 읽기를 그대로 돌려준다. 이미 따른 읽기에 다시 불러도 같은 값이다.
+ * 나눌 수 있는 대유형이거나 문장 자료가 없는 로캘이면 받은 읽기를 그대로 돌려준다. 이미 따른 읽기에 다시 불러도 같은 값이다.
  */
 export function followTypePageSentences(reading: ResultReading, typeKey: TypeKey): ResultReading {
-  if (isDividedType(typeKey) || !isTypePageLocale(reading.locale)) return reading;
+  if (isDividedType(typeKey) || !isNarrateLocale(reading.locale)) return reading;
   const locale = reading.locale;
 
   const follow = (sentences: readonly ReadingSentence[], section: TypePageSection): ReadingSentence[] => {

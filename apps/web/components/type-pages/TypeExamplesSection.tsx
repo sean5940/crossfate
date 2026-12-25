@@ -3,21 +3,23 @@ import type { JSX } from "react";
 
 import { KR_BRAND, KR_LABEL } from "@/components/newyear/kr-ui";
 import { patchClass } from "@/components/ui/Patch";
-import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
+import type { TypePageLocale } from "@/content/type-pages/locales";
+import { TYPE_PAGE_PACKS } from "@/server/type-pages/type-page-packs";
 import { formatTypeExampleLine, type TypeExample } from "@/server/type-pages/type-profiles";
 import { typePageUxKey } from "@/server/type-pages/ux-key";
 
-export function TypeExamplesSection(props: { examples: readonly TypeExample[] }): JSX.Element | null {
-  if (props.examples.length === 0) return null;
+export function TypeExamplesSection(props: { examples: readonly TypeExample[]; locale: TypePageLocale }): JSX.Element | null {
+  const { examples, locale } = props;
+  if (examples.length === 0) return null;
   return (
     <section data-ux-key={typePageUxKey("example_section")} data-ui="patch" className={patchClass("kr-saemosi")}>
       <h2 data-ux-key={typePageUxKey("example_heading")} className={`${KR_BRAND} break-keep`}>
-        {TYPE_PAGE_UI_COPY_KO.exampleHeading}
+        {TYPE_PAGE_PACKS[locale].ui.exampleHeading}
       </h2>
-      <p className={`mt-3 ${KR_LABEL} text-(--kr-text-muted) break-keep`}>{TYPE_PAGE_UI_COPY_KO.exampleLead}</p>
+      <p className={`mt-3 ${KR_LABEL} text-(--kr-text-muted) break-keep`}>{TYPE_PAGE_PACKS[locale].ui.exampleLead}</p>
       <ul className="mt-4 border-t border-(--kr-seam-line)">
-        {props.examples.map((example) => {
-          const line = formatTypeExampleLine(example);
+        {examples.map((example) => {
+          const line = formatTypeExampleLine(example, locale);
           return (
             <li key={line} data-ux-key={typePageUxKey("example_item")} className="border-b border-(--kr-seam-line) py-3 text-[16px] font-bold">
               {line}

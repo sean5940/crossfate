@@ -36,7 +36,7 @@ export function guidesOf(articles: readonly GuideArticle[], lang: GuideLang): re
   return articles.filter((a) => a.lang === lang);
 }
 
-/** 홈에 목록 링크를 낼 언어다. 한국어·영어 중 그 언어 글이 한 편 이상일 때만 그 언어를 돌려준다. */
+/** 홈에 목록 링크를 낼 언어다. 그 언어 글이 한 편 이상일 때만 그 언어를 돌려준다. */
 export function guideIndexLinkLang(locale: string, articles: readonly GuideArticle[]): GuideLang | null {
   if (!isGuideLang(locale)) return null;
   return guidesOf(articles, locale).length > 0 ? locale : null;
@@ -60,16 +60,11 @@ export function resolveGuideLocation(
   enabled: readonly SupportedLocale[],
 ): GuideLocation {
   if (!(enabled as readonly string[]).includes(locale)) return { kind: "not_found" };
-  const guideLangs = (["ko", "en"] as const).filter((l) => enabled.includes(l));
   const has = (lang: GuideLang) => (slug === null ? hasList(availability, lang) : (availability.get(slug)?.has(lang) ?? false));
   const target = (lang: GuideLang) => (slug === null ? guideIndexPath(lang) : guidePath(lang, slug));
 
-  if (isGuideLang(locale)) {
-    if (has(locale)) return { kind: "render" };
-    const other = guideLangs.find((l) => l !== locale && has(l));
-    return redirectTo(other === undefined ? null : target(other));
-  }
-  // 켜진 그 밖의 언어는 영어판을 먼저 보고 없으면 한국어판으로 보낸다.
-  const found = (["en", "ko"] as const).find((l) => guideLangs.includes(l) && has(l));
+  if (isGuideLang(locale) && has(locale)) return { kind: "render" };
+  // 그 언어 글이 없으면 영어판을 먼저 보고 없으면 한국어판으로 보낸다.
+  const found = (["en", "ko"] as const).find((l) => enabled.includes(l) && has(l));
   return redirectTo(found === undefined ? null : target(found));
 }

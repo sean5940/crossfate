@@ -56,7 +56,8 @@ afterEach(() => {
 
 describe("사이트맵", () => {
   it("TC-seo-geo-aeo-001 사이트맵에 공개 페이지의 모든 켜진 언어판이 운영 주소로 있다", async () => {
-    const articles = getGuideArticles();
+    // 이 시험은 한국어와 영어만 켠다. 꺼진 언어의 글은 기대 집합에 없다.
+    const articles = getGuideArticles().filter((a) => a.lang === "ko" || a.lang === "en");
     const expected = expectedPublicUrls();
     const restPaths = expected.map((u) => restOf(pathOf(u)));
     expect(restPaths.filter((p) => underPath(p, "/type") && p !== "/type"), "기대 집합의 유형 항목").toHaveLength(2 * 32);

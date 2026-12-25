@@ -3,19 +3,21 @@ import type { TypeKey } from "@crossfate/axes";
 import type { JSX } from "react";
 
 import { patchClass } from "@/components/ui/Patch";
-import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
+import type { TypePageLocale } from "@/content/type-pages/locales";
+import { TYPE_PAGE_PACKS } from "@/server/type-pages/type-page-packs";
 
 import { TypeCtaLink } from "./TypeCtaLink";
 
-export function TypeSystemsCta(props: { typeKey: TypeKey; href: string }): JSX.Element {
+export function TypeSystemsCta(props: { typeKey: TypeKey; href: string; locale: TypePageLocale }): JSX.Element {
+  const { ui } = TYPE_PAGE_PACKS[props.locale];
   return (
     <div data-ui="patch" className={patchClass("kr-yeonchija")}>
       <p className="text-[15px] leading-[22px] break-keep">
-        {TYPE_PAGE_UI_COPY_KO.systemsCtaLead}
+        {ui.systemsCtaLead}
       </p>
       <div className="mt-3">
         <TypeCtaLink typeKey={props.typeKey} position="systems" href={props.href} variant="outline">
-          {TYPE_PAGE_UI_COPY_KO.ctaLabel}
+          {ui.ctaLabel}
         </TypeCtaLink>
       </div>
     </div>

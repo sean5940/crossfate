@@ -12,7 +12,8 @@ import { TYPE_KEYS, type DomainId, type TypeKey } from "@crossfate/axes";
 
 import { isDividedType } from "../../../axes/src/subtypes";
 import { domainCopy } from "../domainCopy";
-import type { NarrateLocale } from "../timing";
+import { NARRATE_LOCALES, RICH_LOCALES, type NarrateLocale, type RichLocale } from "../rich/locales";
+import { RICH_SENTENCES } from "../rich/sentence-packs";
 import { TYPE_PAGE_FIXES_EN } from "./type-page-fixes-en";
 import { TYPE_PAGE_FIXES_KO } from "./type-page-fixes-ko";
 import {
@@ -28,15 +29,21 @@ export type TypePageSection = "personality" | "love" | "career" | "wealth" | "fl
 
 export const TYPE_PAGE_SECTIONS: readonly TypePageSection[] = ["personality", "love", "career", "wealth", "flow"];
 
-/** 로캘 → 유형 키 → 절 → 목록 자리 → 새로 쓴 문장. 칸은 `typePageFixTargets` 의 위치와 같다. */
-export type TypePageFixes = Readonly<
-  Record<
-    NarrateLocale,
-    Readonly<Partial<Record<TypeKey, Readonly<Partial<Record<TypePageSection, Readonly<Record<number, string>>>>>>>>
-  >
+/** 유형 키 → 절 → 목록 자리 → 새로 쓴 문장. 칸은 `typePageFixTargets` 의 위치와 같다. */
+export type TypePageFixTable = Readonly<
+  Partial<Record<TypeKey, Readonly<Partial<Record<TypePageSection, Readonly<Record<number, string>>>>>>>
 >;
 
-export const TYPE_PAGE_FIXES: TypePageFixes = { ko: TYPE_PAGE_FIXES_KO, en: TYPE_PAGE_FIXES_EN };
+export type TypePageFixes = Readonly<Partial<Record<NarrateLocale, TypePageFixTable>>>;
+
+export const TYPE_PAGE_FIXES: Readonly<Record<NarrateLocale, TypePageFixTable>> = {
+  ko: TYPE_PAGE_FIXES_KO,
+  en: TYPE_PAGE_FIXES_EN,
+  ...(Object.fromEntries(RICH_LOCALES.map((locale) => [locale, RICH_SENTENCES[locale].typePages])) as Record<
+    RichLocale,
+    TypePageFixTable
+  >),
+};
 
 export interface TypePageFixTarget {
   typeKey: TypeKey;
@@ -48,7 +55,6 @@ type SentencesOf = (typeKey: TypeKey, section: TypePageSection, locale: NarrateL
 
 /** 세부형 문장이 있는 절이다. 애정·직업·흐름 절에는 세부형 문장이 없다. */
 const SUBTYPE_SECTIONS: readonly SubtypeSection[] = ["personality", "wealth"];
-const LOCALES: readonly NarrateLocale[] = ["ko", "en"];
 
 /** 성격·재물 밖 세 절이 읽는 영역이다. 유형 키(`A-B-C-D-E` 순)에서 그 영역 칸의 자리와 양수 쪽 값은 `page.tsx` 의 `DOMAIN_ORDER` 와 같다. */
 const DOMAIN_SECTION: Readonly<
@@ -111,7 +117,7 @@ export function typePageFixTargets(
 
   const subtypeTexts = new Set<string>();
   for (const typeKey of TYPE_KEYS) {
-    for (const set of sentences[locale][typeKey] ?? []) {
+    for (const set of sentences[locale]?.[typeKey] ?? []) {
       for (const section of SUBTYPE_SECTIONS) {
         for (const text of set[section]) subtypeTexts.add(normalizeSentenceForOverlap(text, locale));
       }
@@ -139,7 +145,7 @@ function applyFixes(
   typeKey: TypeKey,
   section: TypePageSection,
 ): readonly string[] {
-  const fixed = fixes[locale][typeKey]?.[section];
+  const fixed = fixes[locale]?.[typeKey]?.[section];
   return shared.map((text, index) => fixed?.[index] ?? text);
 }
 
@@ -202,13 +208,13 @@ export function typePageOverlaps(data?: Partial<TypePageOverlapData>): readonly 
   const undividedTypes = data?.undividedTypes ?? TYPE_KEYS.filter((typeKey) => !isDividedType(typeKey));
   const overlaps: TypePageOverlap[] = [];
 
-  for (const locale of LOCALES) {
+  for (const locale of NARRATE_LOCALES) {
     const positions: { target: TypePageFixTarget; text: string; fixed: boolean }[] = [];
     for (const typeKey of TYPE_KEYS) {
       for (const section of TYPE_PAGE_SECTIONS) {
         const list = applyFixes(shared(typeKey, section, locale), fixes, locale, typeKey, section);
         list.forEach((text, index) => {
-          const fixed = fixes[locale][typeKey]?.[section]?.[index] !== undefined;
+          const fixed = fixes[locale]?.[typeKey]?.[section]?.[index] !== undefined;
           positions.push({ target: { typeKey, section, index }, text, fixed });
         });
       }
@@ -231,7 +237,7 @@ export function typePageOverlaps(data?: Partial<TypePageOverlapData>): readonly 
     for (const typeKey of TYPE_KEYS) {
       for (const n of [1, 2] as const) {
         for (const section of SUBTYPE_SECTIONS) {
-          (sentences[locale][typeKey]?.[n === 1 ? 0 : 1][section] ?? []).forEach((text, index) => {
+          (sentences[locale]?.[typeKey]?.[n === 1 ? 0 : 1][section] ?? []).forEach((text, index) => {
             const key = normalizeSentenceForOverlap(text, locale);
             subtypeByText.set(key, [
               ...(subtypeByText.get(key) ?? []),

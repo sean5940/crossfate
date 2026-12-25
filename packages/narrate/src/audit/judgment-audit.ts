@@ -12,7 +12,8 @@
 
 import type { SubAxisId } from "@crossfate/axes";
 
-import type { NarrateLocale } from "../timing";
+import type { NarrateLocale } from "../rich/locales";
+import { RICH_SENTENCES } from "../rich/sentence-packs";
 import { BUSINESS_ROWS } from "./rows-business";
 import { PERSONALITY_ROWS } from "./rows-personality";
 import { PILLAR_ROW } from "./rows-pillars";
@@ -159,4 +160,11 @@ export function oppositeSentences(
         .map((sentence) => ({ system: row.system, value: value.value, sentence })),
     ),
   );
+}
+
+/** 그 언어의 판정 이름. 이름이 없으면 null 이고 화면은 이름 줄을 뺀다. */
+export function judgmentNameOf(row: JudgmentAuditRow, locale: NarrateLocale): string | null {
+  if (locale === "ko") return row.name;
+  if (locale === "en") return row.nameEn;
+  return RICH_SENTENCES[locale].judgments[row.system] ?? null;
 }

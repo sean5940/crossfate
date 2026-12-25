@@ -31,6 +31,7 @@ import { fmt } from "./format";
 import type { Locale } from "./locale";
 import { axisNames, domainLabel, systemLabel, type AxisNames } from "./names";
 import { pack } from "./packs";
+import { isNarrateLocale } from "./rich/locales";
 import { reconcileTimingSentence, timingTraitCode } from "./timing-reconcile";
 import { TYPE_NAME_PREFIX_MIN_SPLITS, typeNameFor } from "./typeNames";
 import type { AxisCopyBook, DirectionCopy } from "./types";
@@ -307,9 +308,9 @@ export function buildProfile(
       }));
     });
     // 시기 영역은 제목과 반대로 기운 소축을 빼지 않고 그 소축의 중립 문장으로 바꾼다(ADR-0073 2.2).
-    // 중립 문장은 한국어와 영어만 있어 다른 언어는 다른 영역처럼 뺀다.
+    // 중립 문장이 없는 언어는 다른 영역처럼 뺀다.
     const neutralized =
-      d.id === "E" && (locale === "ko" || locale === "en")
+      d.id === "E" && isNarrateLocale(locale)
         ? judged.flatMap((v) => {
             const id = v.axis.id;
             if (!isTimingSubAxis(id) || leanOf(v) > 0 === positive) return [];

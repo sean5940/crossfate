@@ -1,8 +1,14 @@
 // next.config 가 읽는 모듈이라 상대 import 만 쓴다.
 
-export type GuideLang = "ko" | "en";
+/**
+ * 해설 글이 있는 언어다. 언어를 더하려면 `content/guides/translations.<언어>.json` 을 넣고 여기 이름을 적는다.
+ * 그러면 타입 검사가 `content/guides/translations.ts` 의 빠진 등록 줄을 짚는다.
+ */
+export const GUIDE_LANGS = ["ko", "en", "ja"] as const;
+export type GuideLang = (typeof GUIDE_LANGS)[number];
 
-export const GUIDE_LANGS: readonly ["ko", "en"] = ["ko", "en"];
+/** 글이 코드에 있는 두 언어를 뺀 나머지다. */
+export type TranslatedGuideLang = Exclude<GuideLang, "ko" | "en">;
 
 export function isGuideLang(raw: string): raw is GuideLang {
   return (GUIDE_LANGS as readonly string[]).includes(raw);

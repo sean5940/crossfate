@@ -28,7 +28,7 @@ describe("페이지 종류별 언어", () => {
       expect([...page.paths.keys()], page.key).toEqual(allowed.filter((locale) => locale === "ko" || locale === "en"));
     }
     expect(PAGE_KIND_LOCALES.omikuji).toEqual(["ko", "en"]);
-    expect(PAGE_KIND_LOCALES.type_index).toEqual(["ko"]);
+    expect(PAGE_KIND_LOCALES.type_index).toEqual(["ko", "ja"]);
 
     const sitemapUrls = buildSitemap().map((e) => e.url);
     expect(sitemapUrls.filter((u) => /\/en\/type$/.test(u))).toEqual([]);

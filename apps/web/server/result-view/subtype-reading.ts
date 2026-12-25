@@ -5,7 +5,7 @@
  * 낮은 층 함수를 둔다. `result-reading-source` 는 타입으로만 가져온다(평 Node 스크립트도 이 파일을 읽는다).
  */
 import type { Subtype } from "@crossfate/axes";
-import { subtypeSentences, type NarrateLocale, type SubtypeSection } from "@crossfate/narrate";
+import { isNarrateLocale, subtypeSentences, type SubtypeSection } from "@crossfate/narrate";
 
 import { followTypePageSentences } from "./follow-type-page";
 import type { ReadingSentence, ResultReading } from "./result-reading-source";
@@ -17,21 +17,16 @@ import {
   typeSentenceIndexOf,
 } from "./subtypes";
 
-/** 세부형 문장 자료가 있는 로캘이다. 그 밖 로캘은 문장과 출처를 바꾸지 않는다. */
-function isSubtypeSentenceLocale(locale: string): locale is NarrateLocale {
-  return locale === "ko" || locale === "en";
-}
-
 /**
  * 성격·재물 절의 대유형 판정 자리 문장을 세부형 문장으로 바꾸고 `reading.subtype.code` 를 채운다(ADR-0039 2.4).
  * 나눌 수 없는 대유형은 출처를 두고 글만 유형 페이지 다섯 절 문장을 따른다(`followTypePageSentences`, ADR-0053 2.2).
- * ko·en 밖 로캘은 코드만 채우고 문장·출처는 그대로 둔다.
+ * 세부형 문장 자료가 없는 로캘(`isNarrateLocale` 이 거짓)은 코드만 채우고 문장·출처는 그대로 둔다.
  * 바꾸는 자리는 공용 목록 순번(`typeSentenceIndexOf`)이고 순번이 같은 문장이 없으면 그 문장도 그대로 둔다.
  */
 export function applySubtypeSentences(reading: ResultReading, subtype: Subtype): ResultReading {
   const code = subtypeCodeOf(subtype);
   const filled: ResultReading = { ...reading, subtype: { ...reading.subtype, code } };
-  if (!isSubtypeSentenceLocale(reading.locale)) return filled;
+  if (!isNarrateLocale(reading.locale)) return filled;
   if (subtype.axis === null) return followTypePageSentences(filled, subtype.typeKey);
   const locale = reading.locale;
 
