@@ -115,10 +115,7 @@ export function NewyearMyResult({
     <>
       <TrackOnMount event="newyear_result_view" params={{ lang: locale, input: view.input }} />
       <TrackOnMount event="newyear_content_view" params={{ surface: "result", lang: locale }} />
-      <TrackOnMount
-        event="ddi_result_view"
-        params={{ samjae: view.ddi.ipchun.stage, basis_split: view.ddi.split ? "true" : "false" }}
-      />
+      <TrackOnMount event="ddi_result_view" params={{}} />
       {input.mode === "date" ? (
         <TrackOnMount event="tojeong_result_view" params={{ year: "2027", calendar_input: input.calendar }} />
       ) : null}
