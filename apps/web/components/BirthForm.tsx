@@ -12,6 +12,7 @@ import { formatBirthDate, formatBirthTime } from "@/lib/inputFormat";
 import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
 
 import { BirthConsent, type BirthConsentProps } from "./forms/BirthConsent";
+import { sendForm } from "./forms/send-form";
 import { useInjectedFormAction } from "./invite/InviteFormClient";
 import { LoadingScreen } from "./LoadingScreen";
 import { KR_CAPTION, KR_LABEL } from "./newyear/kr-ui";
@@ -89,7 +90,7 @@ export function BirthForm({
       const carrying = carriesBirth ? import("@/lib/date-tools/carry-birth").catch(() => null) : null;
       let next: FormState;
       try {
-        next = await run(prev, formData);
+        next = await sendForm(run, prev, formData, t.sendFailed);
       } catch (error) {
         // 결과로 넘어갈 때 서버 액션은 이동 신호를 던진다. 되돌아온 폼(오류 문구)은 여기 오지 않아 옮기지 않는다.
         void carrying?.then((carry) => carry?.carryBirth(formData));

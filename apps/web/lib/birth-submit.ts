@@ -8,9 +8,10 @@ import { cleanNickname } from "@/lib/nickname";
 import { grantOwnership, isOwner } from "@/lib/ownership";
 import { errorFieldOf, parseBirthFields, type ErrorField, type ParseResult } from "@/lib/parse";
 import { asAppLocale, parseStartIntent, resultPathAfterBirth, START_INTENT_PARAM } from "@/lib/start-intent";
-import { findMatchBetween, getReading, saveMatch, saveReading } from "@/lib/store";
+import { findMatchBetween, getReading, listMatchesOf, saveMatch, saveReading, type StoredReading } from "@/lib/store";
 import { checkBirthAge } from "@/server/age-gate/check";
 import { underAgeNoticeText } from "@/server/age-gate/notice";
+import { FRIEND_BOARD_LIMIT, personKey } from "@/server/invite/same-person";
 import { getRequestSmokeMarker } from "@/server/smoke-marker/smoke-marker-source";
 
 /** 틀린 칸이다. 동의 칸은 입력값이 아니라서 `parse.ts` 의 칸 이름에 넣지 않고 여기서 더한다. */
@@ -149,6 +150,21 @@ export async function submitMatchWithMine(formData: FormData): Promise<SubmitRes
   const refused = rejectByAge(mine.input.date, locale);
   if (refused) return { ok: false, error: rejectionText(locale, refused) };
 
-  const match = (await findMatchBetween(inviter.id, mine.id)) ?? (await saveMatch(inviter.id, mine.id));
+  const match =
+    (await findMatchBetween(inviter.id, mine.id)) ?? (await myEarlierMatch(inviter, mine)) ?? (await saveMatch(inviter.id, mine.id));
   return { ok: true, id: match.id, path: localePath(locale, `/match/${match.id}`) };
+}
+
+/**
+ * 이 브라우저가 이 초대에 같은 값을 폼으로 넣어 만든 궁합이다. 링크마다 폼으로 넣은 사람은 결과 아이디가 여럿이다.
+ * 새로 만들면 한 사람의 궁합이 둘이 되고 하나를 지워도 초대한 사람의 화면에 이름이 남는다.
+ * 남이 같은 값을 넣어 만든 궁합은 그 주소를 알려 주지 않는다.
+ */
+async function myEarlierMatch(inviter: StoredReading, mine: StoredReading): Promise<{ id: string } | null> {
+  const person = personKey(mine);
+  for (const match of await listMatchesOf(inviter.id, FRIEND_BOARD_LIMIT)) {
+    const other = match.a.id === inviter.id ? match.b : match.a;
+    if (personKey(other) === person && (await isOwner(other.id))) return match;
+  }
+  return null;
 }

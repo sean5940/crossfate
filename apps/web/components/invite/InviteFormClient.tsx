@@ -33,7 +33,7 @@ export function useInjectedFormAction(): FormAction | null {
 export function useInviteAction(role: InviteRole, submit: InviteFormClientProps["submit"]): FormAction {
   return useCallback<FormAction>(
     async (_prev, formData) => {
-      // 저장소 오류는 여기서 받지 않고 그대로 던져 오류 경계로 보낸다.
+      // 연결이 끊기거나 저장소가 실패하면 그대로 던진다. 부르는 쪽이 `sendForm` 으로 받아 그 자리에 알린다.
       const result = await submit(formData);
       if (!result.ok) return result.state;
       trackEventThen("invite_submit", { role }, () => location.assign(result.matchPath));

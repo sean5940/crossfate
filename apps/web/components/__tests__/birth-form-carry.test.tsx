@@ -69,6 +69,16 @@ it("서버가 되돌려 보내면 담지 않는다", async () => {
   expect(stored()).toBeNull();
 });
 
+it("연결이 끊기면 화면을 바꾸지 않고 그 자리에 알리며 넣은 값은 남고 담지 않는다", async () => {
+  const view = submit(async () => {
+    throw new TypeError("Failed to fetch");
+  });
+  await waitFor(() => expect(view.container.querySelector("#birth-error")?.textContent).toBe(getMessages("ko").ui.birthForm.sendFailed));
+  expect(view.container.querySelector<HTMLInputElement>('[name="date"]')!.value).toContain("1991");
+  await settle();
+  expect(stored()).toBeNull();
+});
+
 it("영어 폼도 생년월일을 이 탭에 담는다", async () => {
   const view = submit(redirecting, { locale: "en" });
   await view.findByText("넘어감");

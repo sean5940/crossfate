@@ -106,23 +106,19 @@ describe("쿠키에서 읽기", () => {
     expect(people.map(({ readingId }) => readingId)).toEqual(["r5", "r4", "r3"]);
   });
 
-  it.each([
-    ["받침이 있는 이름", "지훈", "지훈으로 바로 보기"],
-    ["받침이 없는 이름", "나래", "나래로 바로 보기"],
-    ["ㄹ 받침 이름", "별", "별로 바로 보기"],
-  ])("단추 글: %s", async (_name, nickname, ko) => {
+  it.each(["나래", "Sam", "민지3"])("단추에 닉네임을 적는다. 영문이나 숫자로 끝나도 조사가 맞다: %s", async (nickname) => {
     const cookie = await save(made("r", 2, "1990-03-05", nickname));
     expect([await labels("ko", cookie), await labels("en", cookie), await labels("ja", cookie)]).toEqual([
-      [ko],
+      [`${nickname}님으로 바로 보기`],
       [`See it as ${nickname}`],
       [`${nickname}ですぐ\u898bる`],
     ]);
   });
 
-  it("이름이 없으면 단추에 달과 날을 적는다", async () => {
+  it("이름이 없으면 단추에 달과 날을 적는다. 음력으로 넣었어도 저장된 날은 양력이다", async () => {
     const cookie = await save(made("r", 2, "1990-03-05"));
     expect([await labels("ko", cookie), await labels("en", cookie), await labels("ja", cookie)]).toEqual([
-      ["3월 5일생으로 바로 보기"],
+      ["양력 3월 5일생으로 바로 보기"],
       ["Use my March 5 birthday"],
       ["3\u67085\u65e5\u751fまれですぐ\u898bる"],
     ]);
@@ -138,7 +134,7 @@ describe("쿠키에서 읽기", () => {
     const child = `${new Date().getUTCFullYear() - 10}-01-02`;
     const cookie = await save(made("r", 2, child, "나래"));
     expect(await labels("en", cookie)).toEqual([]);
-    expect(await labels("ko", cookie)).toEqual(["나래로 바로 보기"]);
+    expect(await labels("ko", cookie)).toEqual(["나래님으로 바로 보기"]);
   });
 
   it("저장소를 읽지 못하면 로그 하나를 남기고 내지 않는다", async () => {

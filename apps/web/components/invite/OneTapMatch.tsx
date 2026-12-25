@@ -7,6 +7,7 @@
 import { startTransition, useActionState, type JSX } from "react";
 
 import type { FormState } from "@/app/actions";
+import { sendForm } from "@/components/forms/send-form";
 import { Button } from "@/components/ui/Button";
 import { FIELD_ERROR_CLASS } from "@/components/ui/Field";
 import { useI18n } from "@/i18n/client";
@@ -24,8 +25,9 @@ export function OneTapMatch({
   people: readonly OneTapPerson[];
   submit: InviteFormClientProps["submit"];
 }): JSX.Element {
-  const { locale } = useI18n();
-  const [state, open, pending] = useActionState<FormState, FormData>(useInviteAction("guest", submit), {});
+  const { locale, t } = useI18n();
+  const run = useInviteAction("guest", submit);
+  const [state, open, pending] = useActionState<FormState, FormData>((prev, data) => sendForm(run, prev, data, t.birthForm.sendFailed), {});
 
   function tap(readingId: string) {
     if (pending) return;
@@ -38,7 +40,7 @@ export function OneTapMatch({
 
   return (
     // 낮은 휴대폰에서도 아래 폼의 생년월일 칸이 보이게 여백을 줄인다. 값은 `InvitePageBody` 가 정한다.
-    <div className="mt-[calc(12px-var(--invite-squeeze,0px)*.1)] grid gap-[calc(8px-var(--invite-squeeze,0px)*.05)]">
+    <div className="mt-[calc(12px-var(--invite-squeeze,0px)*.1)] grid gap-2">
       {people.map(({ readingId, label }, i) => (
         <Button
           key={readingId}
@@ -46,7 +48,7 @@ export function OneTapMatch({
           aria-disabled={pending || undefined}
           onClick={() => tap(readingId)}
           uxKey={friendBoardUxKey("01", "one_tap")}
-          className="min-h-12! py-2.5! [overflow-wrap:anywhere] break-keep aria-disabled:opacity-60"
+          className="min-h-12! py-2.5! [overflow-wrap:anywhere] aria-disabled:opacity-60"
         >
           {label}
         </Button>

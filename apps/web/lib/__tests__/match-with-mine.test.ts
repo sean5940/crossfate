@@ -31,6 +31,8 @@ vi.mock("@/lib/store", () => ({
   getReading: async (id: string) => held.readings[id] ?? null,
   findMatchBetween: async (a: string, b: string) =>
     held.matches.find((m) => (m.a === a && m.b === b) || (m.a === b && m.b === a)) ?? null,
+  listMatchesOf: async (id: string) =>
+    held.matches.filter((m) => m.a === id || m.b === id).map((m) => ({ id: m.id, a: held.readings[m.a], b: held.readings[m.b] })),
   saveMatch: held.saveMatch,
   saveReading: held.saveReading,
 }));
@@ -88,6 +90,36 @@ describe("전에 만든 결과로 궁합 보기", () => {
     held.matches = [{ id: "mine", a: "na", b: "ga" }];
     expect(await send()).toEqual({ ok: true, matchPath: "/match/mine" });
     expect(held.saveMatch).not.toHaveBeenCalled();
+  });
+
+  describe("같은 값을 폼으로 두 번 넣어 결과가 둘일 때", () => {
+    beforeEach(() => {
+      held.readings["na-2"] = { ...(held.readings.na as object), id: "na-2" };
+    });
+
+    it.each([
+      ["초대받아 만든 것", { id: "first", a: "ga", b: "na" }],
+      ["내가 초대해 만든 것", { id: "first", a: "na", b: "ga" }],
+    ])("이 사람과 전에 본 궁합으로 간다: %s", async (_name, earlier) => {
+      held.cookie = await ownerCookieHeader(["na", "na-2"]);
+      held.matches = [earlier];
+      expect(await send({ readingId: "na-2" })).toEqual({ ok: true, matchPath: "/match/first" });
+      expect(held.saveMatch).not.toHaveBeenCalled();
+    });
+
+    it("남이 같은 값을 넣어 만든 궁합이면 알려 주지 않고 새로 만든다", async () => {
+      held.cookie = await ownerCookieHeader(["na-2"]);
+      held.matches = [{ id: "theirs", a: "ga", b: "na" }];
+      expect(await send({ readingId: "na-2" })).toEqual({ ok: true, matchPath: "/match/m-2" });
+      expect(held.saveMatch.mock.calls).toEqual([["ga", "na-2"]]);
+    });
+
+    it("시간을 고쳐 넣었으면 고친 값으로 새로 만든다", async () => {
+      held.cookie = await ownerCookieHeader(["na", "na-2"]);
+      held.readings["na-2"] = { ...(held.readings.na as object), id: "na-2", input: { date: "1990-07-07", time: "05:10" } };
+      held.matches = [{ id: "first", a: "ga", b: "na" }];
+      expect(await send({ readingId: "na-2" })).toEqual({ ok: true, matchPath: "/match/m-2" });
+    });
   });
 
   it.each([

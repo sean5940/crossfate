@@ -94,7 +94,8 @@
     "cityEmpty": "We couldn't find that city. Pick the nearest large city.",
     "placeNote": "We account for that place's time zone and daylight saving time on the day you were born. If your city isn't listed, pick the nearest large city.",
     "placeSource": "City list from GeoNames (CC BY 4.0)",
-    "pending": "Calculating"
+    "pending": "Calculating",
+    "sendFailed": "That didn't go through. Check your connection and try again."
   },
   "loading": {
     "steps": {

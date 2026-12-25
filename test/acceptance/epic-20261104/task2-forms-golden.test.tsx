@@ -12,6 +12,9 @@
  * 오류 표시는 두 방식으로 본다. 정적 재렌더(`view`)는 제출 결과 상태 없이 다시 그린 페이지라 골든 `view_error_display` 와 null 대 null 이다.
  * 실제 표시는 브라우저처럼 그려(클라이언트 컴포넌트가 상태를 갖는다) 칸을 채우고 제출한 뒤 읽어 골든 `client` 와 견준다(골든 추출기와 같은 방식).
  * 폼 요소가 Key 로 잡히면 `form` 요소여야 한다.
+ *
+ * 골든 대체(2026-12-26): `store_fail.client` 두 칸은 원천 커밋의 값이 아니다. 원천에서는 저장소가 실패하거나 연결이 끊기면
+ * 화면 전체가 오류 화면으로 바뀌고(`crashed: true`) 넣은 값이 사라졌다. 이제 폼이 그 자리에 `ui.birthForm.sendFailed` 를 알린다.
  */
 
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -263,7 +266,7 @@ describe("제출 실패 뒤 오류 표시", () => {
       expect(shown).toEqual(goldenOf().invalid_date.client);
     });
 
-    it(`TC-epic-20261104-027 ${label}에 저장소 쓰기가 실패하는 채로 브라우저에서 제출하면 바꾸기 전과 같은 결과가 보인다`, async () => {
+    it(`TC-epic-20261104-027 ${label}에 저장소 쓰기가 실패하는 채로 브라우저에서 제출하면 화면이 남고 그 자리에 실패를 알린다`, async () => {
       const world = await formWorld(kind);
 
       const shown = await submitInBrowser(world, formKey, world.values, "fail");

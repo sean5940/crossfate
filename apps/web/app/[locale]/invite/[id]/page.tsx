@@ -173,7 +173,7 @@ export default async function InvitePage({ params }: Params) {
   let leadLink: ReactNode = null;
   if (inKakao && role !== "owner") {
     leadLink = (
-      <p data-ux-key={friendBoardUxKey("01", "own_link")} className={`${KR_LABEL} flex flex-wrap items-center gap-x-2`}>
+      <p data-ux-key={friendBoardUxKey("01", "own_link")} className={`${KR_LABEL} ${oneTapPeople.length > 0 ? "mt-1 " : ""}flex flex-wrap items-center gap-x-2`}>
         {boardCopy.ownLinkAsk}
         {await openOutside(id)}
       </p>

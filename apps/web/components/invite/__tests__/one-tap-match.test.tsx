@@ -18,8 +18,8 @@ vi.mock("@/lib/analytics/client", () => ({
 }));
 
 const PEOPLE = [
-  { readingId: "na", label: "나래로 바로 보기" },
-  { readingId: "da", label: "다솜으로 바로 보기" },
+  { readingId: "na", label: "나래님으로 바로 보기" },
+  { readingId: "da", label: "다솜님으로 바로 보기" },
 ];
 
 beforeEach(() => {
@@ -76,5 +76,20 @@ describe("전에 넣은 생년월일로 바로 보기", () => {
     expect(first!.getAttribute("aria-disabled")).toBeNull();
     await act(async () => void fireEvent.click(first!));
     expect(submit).toHaveBeenCalledTimes(2);
+  });
+
+  it("연결이 끊겨도 화면이 그대로 있고 다시 누르면 간다", async () => {
+    const submit = vi
+      .fn<(data: FormData) => Promise<MatchSubmitResult>>()
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"))
+      .mockResolvedValue({ ok: true, matchPath: "/match/m1" });
+    const [first] = show(submit);
+    await act(async () => void fireEvent.click(first!));
+    expect((await screen.findByRole("alert")).textContent).toBe(getMessages("ko").ui.birthForm.sendFailed);
+
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await act(async () => void fireEvent.click(first!));
+    expect(order).toEqual(["invite_submit:guest", "assign:/match/m1"]);
+    await act(async () => void (await vi.runAllTimersAsync()));
   });
 });

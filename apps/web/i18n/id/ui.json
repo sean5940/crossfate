@@ -94,7 +94,8 @@
     "cityEmpty": "Kota yang kamu cari tidak ada. Pilih kota besar terdekat.",
     "placeNote": "Kami memperhitungkan selisih waktu dan waktu musim panas (DST) di tempat itu pada hari kamu lahir. Kalau tidak ada di daftar, pilih kota besar terdekat.",
     "placeSource": "Sumber daftar kota: GeoNames (CC BY 4.0)",
-    "pending": "Sedang menghitung"
+    "pending": "Sedang menghitung",
+    "sendFailed": "Belum terkirim. Periksa koneksi internetmu, lalu ketuk lagi."
   },
   "loading": {
     "steps": {

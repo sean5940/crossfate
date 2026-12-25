@@ -804,6 +804,13 @@ describe("초대를 만든 사람의 화면", () => {
       expect(buttons[0]![1]).toMatch(/kr-saemosi|kr-yeonchija/);
     }
   });
+
+  it("친구의 생년월일까지 넣어 준 브라우저여도 자기 화면에는 바로 보기가 없다", async () => {
+    held.cookie = await ownerCookieHeader(["r-a", "r-b"]);
+    const { document } = new JSDOM(await pageHtml(await pageOf("invite"), "ko", "r-a")).window;
+    expect(at(document, "ux.friend_board.01.one_tap")).toBeNull();
+    expect(filled(document)).toHaveLength(1);
+  });
 });
 
 describe("메신저 미리보기 카드의 제목과 설명", () => {
