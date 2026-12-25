@@ -70,12 +70,16 @@ async function save(path: string, bytes: Uint8Array, lines: string[]): Promise<v
 
 /** 칸 밖으로 잘려 나간 글을 찾는다. 있으면 파일을 만들지 않는다. */
 function overflowing(page: import("playwright").Page): Promise<string[]> {
-  return page.evaluate(() =>
-    // 연간 한 장의 날짜 칸은 음력 숫자를 일부러 칸 아래로 조금 내려 적어 보지 않는다. 그달 칸(section)이 넘치면 걸린다.
-    [...document.querySelectorAll("main, section, .month td, .top, footer")]
-      .filter((box) => box.scrollWidth > box.clientWidth + 1 || (!box.matches(".top") && box.scrollHeight > box.clientHeight + 1))
-      .map((box) => `${box.tagName} ${(box.textContent ?? "").trim().slice(0, 40)}`),
-  );
+  return page.evaluate(() => {
+    const boxes = [...document.querySelectorAll("main, section, .month td, .top, footer")].filter(
+      (box) => box.scrollWidth > box.clientWidth + 1 || (!box.matches(".top") && box.scrollHeight > box.clientHeight + 1),
+    );
+    // 연간 한 장에서는 작은 음력 숫자가 제 칸 아래로 내려가 다음 줄 날짜와 겹치지 않는지 본다.
+    const low = [...document.querySelectorAll(".year td small")].filter(
+      (small) => small.getBoundingClientRect().bottom > (small.closest("td")?.getBoundingClientRect().bottom ?? 0) + 0.5,
+    );
+    return [...boxes, ...low].map((box) => `${box.tagName} ${(box.textContent ?? "").trim().slice(0, 40)}`);
+  });
 }
 
 export type { AppLocale };
