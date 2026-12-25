@@ -125,7 +125,7 @@ describe("env: 공개 경로 도우미", () => {
     for (const l of ["ko", "en"]) {
       expect(expectedPublicUrls([l]), l).toHaveLength(expectedCount(l));
     }
-    expect(expectedCount("ko")).toBe(1 + N_SYS + N_CMP + 32 + 12 + LEGAL_PATHS.ko!.length + 1 + 2 + hubCount("ko") + omikujiCount("ko") + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + newyearEntryCount("ko") + newyearDdiIndexCount("ko") + newyearFamilyCount("ko") + 1 + 16);
+    expect(expectedCount("ko")).toBe(1 + N_SYS + N_CMP + 32 + 12 + LEGAL_PATHS.ko!.length + 1 + 2 + hubCount("ko") + omikujiCount("ko") + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + newyearEntryCount("ko") + newyearDdiIndexCount("ko") + newyearFamilyCount("ko") + 1 + 16 + 13);
     expect(expectedCount("en")).toBe(1 + N_SYS + N_CMP + 32 + 12 + 3 + 1 + 2 + hubCount("en") + omikujiCount("en") + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + newyearEntryCount("en") + newyearDdiIndexCount("en") + newyearFamilyCount("en") + 1 + 1);
     expect(expectedCount("ja")).toBe(1 + N_SYS + N_CMP + 32 + DATE_TOOL_PATHS.length + SONNAL_PATHS.length);
   });

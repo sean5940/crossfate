@@ -21,7 +21,7 @@ afterEach(() => {
 });
 
 describe("바닥글 링크", () => {
-  it("한국어 바닥글은 도구 아홉과 읽을거리 셋을 짧은 이름으로 낸다", () => {
+  it("한국어 바닥글은 도구 열과 읽을거리 셋을 짧은 이름으로 낸다", () => {
     const { tools, reading } = footerLinks("ko");
     expect(tools.map(({ label, href }) => `${label} ${href}`)).toEqual([
       "2027 신년 운세 /newyear",
