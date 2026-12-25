@@ -32,7 +32,7 @@ const CRAWLERS: readonly (readonly [name: string, pattern: RegExp])[] = [
 
 const PATH_MAX_LENGTH = 120;
 /** 무작위 아이디, 결과 토큰, 뽑은 날이 드는 주소다. 언어 접두어를 뗀 경로로 견준다. */
-const PRIVATE_PATH_PATTERN = /^(\/(?:result|match|invite|group|newyear\/r|santong\/(?:result|s)|api)\/).+/;
+const PRIVATE_PATH_PATTERN = /^(\/(?:result|match|invite|group|newyear\/r|(?:santong|omikuji)\/(?:result|s)|bell|api)\/).+/;
 
 export interface CrawlPoint {
   crawler: string;
