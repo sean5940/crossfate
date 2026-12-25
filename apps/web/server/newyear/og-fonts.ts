@@ -84,7 +84,7 @@ async function load({ name, file, bundled }: FontFile): Promise<LoadedFont | nul
   const known = loaded.get(file);
   if (known !== undefined) return known;
   try {
-    const bytes = bundled === undefined ? await publicBytes(file) : typeof bundled === "string" ? await readLocal("assets/fonts", file) : bundled;
+    const bytes = bundled === undefined ? await publicBytes(file) : typeof bundled === "string" ? await readLocal("bundled", file) : bundled;
     if (bytes === null) return null;
     // 번들의 바이트가 더 큰 버퍼의 일부일 수 있어 복사해 딱 맞는 버퍼를 만든다.
     const data = new Uint8Array(bytes).buffer;
@@ -111,16 +111,23 @@ async function publicBytes(file: string): Promise<Uint8Array | null> {
   } catch {
     // 파일로 물러선다.
   }
-  return readLocal("public/og-fonts", file);
+  return readLocal("public", file);
 }
 
-/** cwd 가 저장소 루트(시험)든 `apps/web`(next dev)이든 찾는다. 파일 읽기가 없는 실행 환경에서는 null 이다. */
-async function readLocal(folder: string, file: string): Promise<Uint8Array | null> {
+/**
+ * cwd 가 저장소 루트(시험)든 `apps/web`(next dev)이든 찾는다. 파일 읽기가 없는 실행 환경에서는 null 이다.
+ * 폴더를 글자 그대로 적는다. 변수로 받으면 Next 가 프로젝트 전체를 서버 묶음 폴더에 복사한다.
+ */
+async function readLocal(place: "bundled" | "public", file: string): Promise<Uint8Array | null> {
   try {
     const { readFile } = await import("node:fs/promises");
     const { join } = await import("node:path");
-    for (const base of [join(process.cwd(), "apps", "web"), process.cwd()]) {
-      const bytes = await readFile(join(base, folder, file)).catch(() => null);
+    const folders =
+      place === "bundled"
+        ? [join(process.cwd(), "assets", "fonts"), join(process.cwd(), "apps", "web", "assets", "fonts")]
+        : [join(process.cwd(), "public", "og-fonts"), join(process.cwd(), "apps", "web", "public", "og-fonts")];
+    for (const folder of folders) {
+      const bytes = await readFile(join(folder, file)).catch(() => null);
       if (bytes !== null) return bytes;
     }
   } catch {
