@@ -170,7 +170,7 @@ describe("휴가 고르기", () => {
     const group = screen.getByRole("group", { name: "휴가 낼 날" });
     expect([...group.querySelectorAll("input")].map(({ type }) => type)).toEqual(["radio", "radio", "radio", "radio"]);
     expect((screen.getByLabelText("휴가 없이") as HTMLInputElement).checked).toBe(true);
-    for (const [label, count, word] of [["5일 하루", 5, "닷새를"], ["10~12일", 9, "아흐레를"], ["나흘 다", 10, "열흘을"], ["휴가 없이", 4, "나흘을"]] as const) {
+    for (const [label, count, word] of [["5일 하루", 5, "닷새"], ["10~12일", 9, "아흐레"], ["나흘 다", 10, "열흘"], ["휴가 없이", 4, "나흘"]] as const) {
       fireEvent.click(screen.getByLabelText(label));
       expect(filled(), label).toBe(count);
       expect(byKey("result").textContent, label).toContain(`${word} 쉬어요.`);

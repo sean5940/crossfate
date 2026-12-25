@@ -1,7 +1,6 @@
 /** 설날 쪽이 보일 때와 표를 정한다. 때는 요청한 순간의 한국 날짜로 가르고 쉬는 날수는 공휴일 규칙에서 센다. */
 import { lunarDayInSolar } from "@crossfate/engines/birth-year";
 import { dayNumberOf, weekdayOf, type CivilDate } from "@crossfate/engines/birth-year/age";
-import { withJosa } from "@crossfate/narrate";
 
 import { SEOLLAL_COPY } from "@/content/seollal";
 import { CHINA_REST, LEAVE_PLANS, SEOLLAL_YEAR, SLEEVE_FROM, WORK_TABLE } from "@/content/seollal/year-2027";
@@ -96,7 +95,7 @@ function planOf({ id, label, days }: (typeof LEAVE_PLANS)[number]): LeavePlan {
     id,
     label,
     names: SLEEVE_DAYS.map((day) => cellName(day, rest)),
-    result: fmt(tool.result, { count: withJosa(countWord(rest.count), "을"), ...ends }),
+    result: fmt(tool.result, { count: countWord(rest.count), ...ends }),
     shareText: fmt(send.text, ends),
   };
 }

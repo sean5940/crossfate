@@ -25,7 +25,7 @@
   "sleeve": { "seollal": "설날", "holiday": "연휴", "substitute": "대체", "leave": "휴가", "weekend": "주말", "china": "중국 춘절" },
   "tool": {
     "legend": "휴가 낼 날",
-    "result": "{count} 쉬어요. {from}부터 {to}까지예요.",
+    "result": "{from}부터 {to}까지 {count} 쉬어요.",
     "day": "{day}일 {weekday}요일"
   },
   "send": {
