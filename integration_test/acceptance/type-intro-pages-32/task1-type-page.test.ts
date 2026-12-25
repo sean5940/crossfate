@@ -158,9 +158,9 @@ describe("한국어 유형 페이지 본문", () => {
     expect(duplicatesOf(sectionTexts), "서로 같은 체계 절 본문").toEqual([]);
 
     const english = await renderEnType(TYPE_SLUGS.en[0] ?? "");
-    expect(english.status, "영어 대조 렌더 상태").toBe(200);
+    expect(english.status, "영어 렌더 상태").toBe(200);
     const englishDoc = docOf(english.html ?? "");
-    expect(byKey(englishDoc, K.systemsSection), "영어 대조 렌더의 01.systems_section").toHaveLength(0);
+    expect(byKey(englishDoc, K.systemsSection), "영어 렌더의 01.systems_section").toHaveLength(1);
     closeDoc(englishDoc);
   });
 

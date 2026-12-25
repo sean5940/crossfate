@@ -43,12 +43,13 @@ describe("사이트맵 항목", () => {
     expect(home?.alternates?.languages).toEqual({ ko: `${ORIGIN}/`, en: `${ORIGIN}/en`, "x-default": `${ORIGIN}/` });
   });
 
-  it("유형 목록은 한국어 주소 하나로 들어가고 대체 주소는 한국어와 x-default 둘이다", () => {
+  it("유형 목록은 한국어와 영어 주소로 들어가고 두 항목의 대체 주소가 같다", () => {
     const entries = buildSitemap();
-    const hub = entries.filter((e) => e.url === `${ORIGIN}/type`);
-    expect(hub).toHaveLength(1);
-    expect(hub[0]?.alternates?.languages).toEqual({ ko: `${ORIGIN}/type`, "x-default": `${ORIGIN}/type` });
-    expect(entries.some((e) => e.url === `${ORIGIN}/en/type`)).toBe(false);
+    const hubs = entries.filter((e) => /\/type$/.test(e.url));
+    expect(hubs.map((e) => e.url)).toEqual([`${ORIGIN}/type`, `${ORIGIN}/en/type`]);
+    for (const hub of hubs) {
+      expect(hub.alternates?.languages).toEqual({ ko: `${ORIGIN}/type`, en: `${ORIGIN}/en/type`, "x-default": `${ORIGIN}/type` });
+    }
   });
 
   it("뽑기 화면은 한국어와 영어 주소로 들어가고 두 항목의 대체 주소가 같다", () => {
@@ -75,7 +76,7 @@ describe("사이트맵 항목", () => {
     // 약관은 한국어와 영어에만 있다.
     expect([...heads].sort()).toEqual(["", "compare", "guides", "newyear", "santong", "system", "type"]);
     const hub = buildSitemap().find((e) => e.url === `${ORIGIN}/ja/type`);
-    expect(hub?.alternates?.languages).toEqual({ ko: `${ORIGIN}/type`, ja: `${ORIGIN}/ja/type`, "x-default": `${ORIGIN}/type` });
+    expect(hub?.alternates?.languages).toEqual({ ko: `${ORIGIN}/type`, en: `${ORIGIN}/en/type`, ja: `${ORIGIN}/ja/type`, "x-default": `${ORIGIN}/type` });
   });
 
   it("일본어가 꺼져 있으면 일본어 홈 주소가 없다", () => {

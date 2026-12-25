@@ -127,7 +127,12 @@ describe("유형 허브", () => {
     expect(meta.ok, "허브 generateMetadata 호출").toBe(true);
     expect(meta.ok ? meta.value.alternates?.canonical : undefined, "허브 canonical").toBe(`${PROD_ORIGIN}/type`);
     const english = await renderHub("en");
-    expect(english.status, "허브 en 상태").toBe(404);
+    expect(english.status, "허브 en 상태").toBe(200);
+    const englishDoc = docOf(english.html ?? "");
+    expect(byKey(englishDoc, K.hubTypeLink).map((anchor) => pathOf(anchor.getAttribute("href") ?? "")).sort(), "허브 en 유형 링크").toEqual(
+      TYPE_SLUGS.en.map((slug) => pathOf(`/en/type/${slug}`)).sort(),
+    );
+    closeDoc(englishDoc);
 
     // (다) 사이트맵에는 허브 주소가 정확히 1건이에요.
     const locs = await sitemapLocs();

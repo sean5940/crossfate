@@ -21,6 +21,6 @@ describe("한국어 전용 화면", () => {
   });
 
   it("옛 뽑기 주소도 영어로 옮기지 않는다", () => {
-    for (const path of ["/omikuji", "/omikuji/s/abc?utm_source=omikuji_share", "/type/"]) expect(go(path), path).toBeNull();
+    for (const path of ["/omikuji", "/omikuji/s/abc?utm_source=omikuji_share"]) expect(go(path), path).toBeNull();
   });
 });

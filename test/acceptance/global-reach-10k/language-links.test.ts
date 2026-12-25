@@ -33,7 +33,8 @@ describe("언어 고르기 줄의 링크", () => {
     for (const path of ["/ko/santong", "/santong"]) {
       expect.soft(languageLinksFor(path, OPS_ENV), path).toEqual([{ locale: "en", href: "/en/santong", hreflang: "en" }]);
     }
-    for (const path of ["/ko/type", "/ko/birth", "/ko/result/abc"]) {
+    expect.soft(languageLinksFor("/ko/type", OPS_ENV), "/ko/type").toEqual([{ locale: "en", href: "/en/type", hreflang: "en" }]);
+    for (const path of ["/ko/birth", "/ko/result/abc"]) {
       expect.soft(languageLinksFor(path, OPS_ENV), path).toEqual(englishHome);
     }
 

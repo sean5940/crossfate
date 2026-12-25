@@ -10,12 +10,15 @@ import { pp } from "./paths";
 
 export { pp };
 
-/** 한국어 유형 허브(`/type`)의 공개 주소다. 허브는 한국어에만 있다. */
+/** 한국어 유형 허브(`/type`)의 공개 주소다. */
 export const TYPE_HUB_URL_KO = PROD_ORIGIN + pp("ko", "/type");
 
-/** 언어 l 의 유형 허브 수다. 한국어만 1이다. */
+/** 영어 유형 허브(`/en/type`)의 공개 주소다. */
+export const TYPE_HUB_URL_EN = PROD_ORIGIN + pp("en", "/type");
+
+/** 언어 l 의 유형 허브 수다. 한국어와 영어가 1이다. */
 export function hubCount(l: string): number {
-  return l === "ko" ? 1 : 0;
+  return l === "ko" || l === "en" ? 1 : 0;
 }
 
 /** 한국어 뽑기 화면(`/santong`)의 공개 주소다. */

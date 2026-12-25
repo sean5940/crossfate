@@ -174,13 +174,14 @@ describe("유형 목록 허브 링크", () => {
     expect(root.querySelectorAll(`[data-ux-key="${HUB_LINK_KEY}"]`)).toHaveLength(1);
   });
 
-  it("영어 유형 페이지를 그리면 허브 링크가 나오지 않는다", async () => {
+  it("영어 유형 페이지를 그리면 영어 목록으로 가는 허브 링크가 하나 나온다", async () => {
     vi.stubEnv("ENABLED_LOCALES", "ko,en");
     vi.stubEnv("GLOBAL_LAUNCH", "on");
     const root = await typePageRoot("en");
     // 페이지가 실제로 그려졌는지 유형 이름 제목으로 먼저 확인한다.
     expect(root.querySelector("h1")?.textContent).toBe(typeNames("en")[TYPE_KEYS[0]!]!.name);
-    expect(root.querySelectorAll(`[data-ux-key="${HUB_LINK_KEY}"]`)).toHaveLength(0);
+    const links = root.querySelectorAll(`[data-ux-key="${HUB_LINK_KEY}"]`);
+    expect([...links].map((link) => link.getAttribute("href"))).toEqual(["/en/type"]);
   });
 });
 

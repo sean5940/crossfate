@@ -1,13 +1,15 @@
 // @vitest-environment jsdom
-// 유형 목록 라우트(/type)가 한국어에서만 열리고 메타·JSON-LD 를 허브 값으로 내는지 본다(TASK-2).
+// 유형 목록 라우트(/type)가 자료가 있고 켜진 언어에서만 열리고 메타·JSON-LD 를 허브 값으로 내는지 본다(TASK-2).
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import TypeIndexPage, { generateMetadata } from "@/app/[locale]/type/page";
+import EN from "@/content/type-pages/type-pages.en.json";
 
 vi.mock("server-only", () => ({}));
 vi.setConfig({ testTimeout: 60_000 });
 
+const EN_UI = EN.ui;
 const ORIGIN = "https://crossfate.app";
 const HUB_TITLE = "사주·별자리·수비학·태국 점성술로 본 32가지 유형";
 const HUB_LEAD =
@@ -39,22 +41,25 @@ describe("유형 목록 라우트", () => {
     expect(root.querySelectorAll('main [data-ux-key="ux.type_intro_pages_32.02.type_list"]')).toHaveLength(1);
   });
 
-  it.each(["en", "ja"])("%s 로 열면 404 오류를 던진다", async (locale) => {
+  it.each(["ja", "th"])("꺼져 있거나 자료가 없는 %s 로 열면 404 오류를 던진다", async (locale) => {
     await expect(TypeIndexPage(paramsOf(locale))).rejects.toMatchObject({ digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
   });
 
-  it("한국어 메타는 허브 제목·안내와 /type 대표 주소, 한국어·x-default 대체 주소를 낸다", async () => {
+  it("한국어 메타는 허브 제목·안내와 /type 대표 주소, 한국어·영어·x-default 대체 주소를 낸다", async () => {
     const meta = await generateMetadata(paramsOf("ko"));
     expect(meta.title).toBe(HUB_TITLE);
     expect(meta.description).toBe(HUB_LEAD);
     expect(meta.alternates).toEqual({
       canonical: `${ORIGIN}/type`,
-      languages: { ko: `${ORIGIN}/type`, "x-default": `${ORIGIN}/type` },
+      languages: { ko: `${ORIGIN}/type`, en: `${ORIGIN}/en/type`, "x-default": `${ORIGIN}/type` },
     });
   });
 
-  it("영어 메타를 요청하면 404 오류를 던진다", async () => {
-    await expect(generateMetadata(paramsOf("en"))).rejects.toMatchObject({ digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
+  it("영어 메타는 영어 허브 제목과 /en/type 대표 주소를 낸다", async () => {
+    const meta = await generateMetadata(paramsOf("en"));
+    expect(meta.title).toBe(EN_UI.hubTitle);
+    expect(meta.description).toBe(EN_UI.hubLead);
+    expect(meta.alternates?.canonical).toBe(`${ORIGIN}/en/type`);
   });
 });
 
