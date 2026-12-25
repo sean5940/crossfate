@@ -3,22 +3,20 @@ import type { JSX, ReactNode } from "react";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
+import type { DateToolScreenCopy } from "@/content/date-tools";
+import { BRANCH_ELEMENT, STEM_ELEMENT, type SajuElement } from "@/content/date-tools/codes";
+import { fmt } from "@/i18n/format";
 import { dateToolHref } from "@/lib/date-tools/entries";
 
 import type { DateToolResult, ManseTable } from "./compute";
-import { branchElement, dateToolKey, stemElement, type Element } from "./messages";
+import { dateToolKey, pillarText } from "./messages";
 import { Disclaimer, RESULT_TITLE_ID, RuleList } from "./result-parts";
 
 const key = (name: string) => dateToolKey("manse", name);
 
-const COLUMNS = [
-  { id: "hour", label: "시" },
-  { id: "day", label: "일" },
-  { id: "month", label: "월" },
-  { id: "year", label: "연" },
-] as const;
+const COLUMNS = ["hour", "day", "month", "year"] as const;
 
-const ELEMENTS: readonly { element: Element; id: string }[] = [
+const ELEMENTS: readonly { element: SajuElement; id: string }[] = [
   { element: "목", id: "wood" },
   { element: "화", id: "fire" },
   { element: "토", id: "earth" },
@@ -28,21 +26,54 @@ const ELEMENTS: readonly { element: Element; id: string }[] = [
 
 type Column = ManseTable["day"];
 
-/** 표의 다섯 줄이다. 천간의 십신과 지지의 십신은 이름이 같아 읽어 주는 이름으로 가른다. */
-const ROWS: readonly { id: string; label: string; spoken?: string; cell: (column: Column) => ReactNode }[] = [
-  {
-    id: "stem_god",
-    label: "십신",
-    spoken: "천간의 십신",
-    cell: ({ stemTenGod }) => (stemTenGod === "day_master" ? "나(일간)" : stemTenGod),
-  },
-  { id: "stem", label: "천간", cell: ({ pillar }) => pillar.stem },
-  { id: "branch", label: "지지", cell: ({ pillar }) => pillar.branch },
-  { id: "branch_god", label: "십신", spoken: "지지의 십신", cell: ({ branchTenGod }) => branchTenGod },
-  { id: "hidden", label: "지장간", cell: ({ hiddenStems }) => hiddenStems.map(({ stem }) => stem).join("·") },
-];
+interface Row {
+  id: string;
+  label: string;
+  /** 천간의 십신과 지지의 십신은 이름이 같아 읽어 주는 이름으로 가른다. */
+  spoken?: string;
+  cell: (column: Column) => ReactNode;
+}
 
-function PillarTable({ table }: { table: ManseTable }) {
+/** 표의 다섯 줄이다. */
+function rowsOf({ manse: words, names }: DateToolScreenCopy): readonly Row[] {
+  return [
+    {
+      id: "stem_god",
+      label: words.tenGod,
+      spoken: words.stemTenGod,
+      cell: ({ stemTenGod }) => (stemTenGod === "day_master" ? words.me : names.tenGods[stemTenGod]),
+    },
+    { id: "stem", label: words.stem, cell: ({ pillar }) => names.stems[pillar.stem] },
+    { id: "branch", label: words.branch, cell: ({ pillar }) => names.branches[pillar.branch] },
+    {
+      id: "branch_god",
+      label: words.tenGod,
+      spoken: words.branchTenGod,
+      cell: ({ branchTenGod }) => names.tenGods[branchTenGod],
+    },
+    {
+      id: "hidden",
+      label: words.hidden,
+      // 칸이 좁으면 이름과 이름 사이에서만 줄을 바꾼다.
+      cell: ({ hiddenStems }) =>
+        hiddenStems.map(({ stem }, index) => (
+          <span key={stem} className="inline-block whitespace-nowrap">
+            {names.stems[stem]}
+            {index < hiddenStems.length - 1 ? "·" : null}
+          </span>
+        )),
+    },
+  ];
+}
+
+/** 간지를 한 글자로 적지 않는 언어다. 큰 글자로 그리면 좁은 칸을 넘는다. */
+function spelledOut({ names }: DateToolScreenCopy): boolean {
+  return names.stems.갑.length > 1;
+}
+
+function PillarTable({ copy, table }: { copy: DateToolScreenCopy; table: ManseTable }) {
+  const rows = rowsOf(copy);
+  const long = spelledOut(copy);
   const head = `${KR_LABEL} py-2 text-center`;
   const plain = "bg-(--kr-saemosi) dark:bg-(--kr-ottchil-raised)";
   return (
@@ -52,41 +83,41 @@ function PillarTable({ table }: { table: ManseTable }) {
     >
       <thead>
         <tr>
-          <td className={`w-[52px] ${plain}`} />
-          {COLUMNS.map(({ id, label }) => (
+          <td className={`${long ? "w-[60px]" : "w-[52px]"} ${plain}`} />
+          {COLUMNS.map((id) => (
             <th
               key={id}
               scope="col"
               className={`${head} ${id === "day" ? "bg-(--kr-chija) font-bold text-(--kr-ottchil)" : plain}`}
             >
-              {label}
+              {copy.manse[id]}
             </th>
           ))}
         </tr>
       </thead>
       <tbody>
-        {ROWS.map(({ id: row, label, spoken, cell }, index) => (
+        {rows.map(({ id: row, label, spoken, cell }, index) => (
           <tr key={row}>
             <th scope="row" className={`${KR_CAPTION} ${plain} px-1 py-2 text-center font-medium`}>
               {spoken ? <span className="sr-only">{spoken}</span> : null}
               <span aria-hidden={spoken ? true : undefined}>{label}</span>
             </th>
-            {COLUMNS.map(({ id }) => {
+            {COLUMNS.map((id) => {
               const column = table[id];
               if (column === null) {
                 return index > 0 ? null : (
                   <td
                     key={id}
-                    rowSpan={ROWS.length}
+                    rowSpan={rows.length}
                     data-ux-key={key("hour_none")}
                     className={`${KR_CAPTION} ${plain} px-2 py-2 text-center align-middle text-(--kr-text-muted)`}
                   >
-                    태어난 시간을 몰라 비워 두었어요.
+                    {copy.manse.hourNone}
                   </td>
                 );
               }
               const letter = row === "stem" || row === "branch";
-              const element = row === "stem" ? stemElement(column.pillar.stem) : branchElement(column.pillar.branch);
+              const element = row === "stem" ? STEM_ELEMENT[column.pillar.stem] : BRANCH_ELEMENT[column.pillar.branch];
               return (
                 <td
                   key={id}
@@ -96,11 +127,15 @@ function PillarTable({ table }: { table: ManseTable }) {
                 >
                   <span
                     data-ux-key={key(`${row}_${id}`)}
-                    className={letter ? `${KR_DISPLAY} align-middle` : "whitespace-nowrap"}
+                    className={
+                      letter ? `${long ? `${KR_BRAND} block` : KR_DISPLAY} align-middle` : long ? "break-words" : "whitespace-nowrap"
+                    }
                   >
                     {cell(column)}
                   </span>
-                  {letter ? <span className="ml-1 align-middle text-(--kr-text-muted)">{element}</span> : null}
+                  {letter ? (
+                    <span className={`align-middle text-(--kr-text-muted) ${long ? "" : "ml-1"}`}>{copy.names.elements[element]}</span>
+                  ) : null}
                 </td>
               );
             })}
@@ -111,20 +146,21 @@ function PillarTable({ table }: { table: ManseTable }) {
   );
 }
 
-function Luck({ table }: { table: ManseTable }) {
+function Luck({ copy, table }: { copy: DateToolScreenCopy; table: ManseTable }) {
+  const words = copy.manse;
   return (
     <section aria-labelledby="date-tool-luck">
       <h3 id="date-tool-luck" className={KR_BRAND}>
-        대운표
+        {words.luck}
       </h3>
       {table.daewoon === null ? (
         <p data-ux-key={key("luck_none")} className={`${KR_BODY} mt-2`}>
-          성별을 몰라 비워 두었어요. 대운은 성별에 따라 흐르는 방향이 달라요.
+          {words.luckNone}
         </p>
       ) : (
         <>
           <p data-ux-key={key("note_luck")} className={`${KR_BODY} mt-2`}>
-            대운은 열 해마다 바뀌는 큰 흐름이에요.
+            {words.luckNote}
           </p>
           <ol className="mt-3 grid grid-cols-[repeat(5,minmax(0,1fr))] gap-[2px] bg-(--kr-seam-line) p-[2px]">
             {table.daewoon.rows.map(({ index, startAge, pillar }) => (
@@ -133,10 +169,9 @@ function Luck({ table }: { table: ManseTable }) {
                 data-ux-key={key("luck_item")}
                 className="bg-(--kr-saemosi) py-2 text-center dark:bg-(--kr-ottchil-raised)"
               >
-                <span className={`${KR_CAPTION} block text-(--kr-text-muted)`}>{startAge}세</span>
-                <span className={`${KR_BRAND} block`}>
-                  {pillar.stem}
-                  {pillar.branch}
+                <span className={`${KR_CAPTION} block text-(--kr-text-muted)`}>{fmt(words.age, { age: startAge })}</span>
+                <span className={spelledOut(copy) ? `${KR_CAPTION} block font-bold` : `${KR_BRAND} block`}>
+                  {pillarText(copy, pillar)}
                 </span>
               </li>
             ))}
@@ -147,20 +182,23 @@ function Luck({ table }: { table: ManseTable }) {
   );
 }
 
-function ElementCounts({ table }: { table: ManseTable }) {
+function ElementCounts({ copy, table }: { copy: DateToolScreenCopy; table: ManseTable }) {
+  const words = copy.manse;
   const total = table.hour === null ? 6 : 8;
   return (
     <>
-      <h3 className={KR_BRAND}>오행 분포</h3>
+      <h3 className={KR_BRAND}>{words.elements}</h3>
       <p className={`${KR_CAPTION} mt-1 text-(--kr-text-muted)`}>
-        {total === 6 ? "여섯" : "여덟"} 글자 가운데 센 개수
+        {total === 6 ? words.of6 : words.of8}
       </p>
       <ul className="mt-3 space-y-2">
         {ELEMENTS.map(({ element, id }) => {
           const count = table.elements[element];
           return (
-            <li key={id} className={`${KR_LABEL} grid grid-cols-[24px_minmax(0,1fr)_36px] items-center gap-3`}>
-              <span>{element}</span>
+            <li key={id} className={`${KR_LABEL} grid items-center gap-3 ${
+                spelledOut(copy) ? "grid-cols-[52px_minmax(0,1fr)_36px]" : "grid-cols-[24px_minmax(0,1fr)_36px]"
+              }`}>
+              <span>{copy.names.elements[element]}</span>
               <span aria-hidden="true" className="block h-3 bg-(--kr-seam-line)">
                 <span
                   className="block h-3 bg-(--kr-jjok) dark:bg-(--kr-jagae)"
@@ -168,7 +206,7 @@ function ElementCounts({ table }: { table: ManseTable }) {
                 />
               </span>
               <span data-ux-key={key(`element_${id}`)} className="text-right whitespace-nowrap">
-                {count}개
+                {fmt(words.count, { count })}
               </span>
             </li>
           );
@@ -178,25 +216,32 @@ function ElementCounts({ table }: { table: ManseTable }) {
   );
 }
 
-export function ManseResult({ result: { table, rules } }: { result: Extract<DateToolResult, { tool: "manse" }> }): JSX.Element {
+export function ManseResult({
+  copy,
+  result: { table, rules },
+}: {
+  copy: DateToolScreenCopy;
+  result: Extract<DateToolResult, { tool: "manse" }>;
+}): JSX.Element {
+  const words = copy.manse;
   return (
     <>
       <div className="space-y-8 min-[1100px]:col-start-1 min-[1100px]:row-span-3 min-[1100px]:row-start-1">
         <section aria-labelledby={RESULT_TITLE_ID}>
           <h2 id={RESULT_TITLE_ID} tabIndex={-1} data-ux-key={key("result_title")} className={`${KR_HEADLINE} mb-3 scroll-mt-4`}>
-            내 사주 네 기둥
+            {words.title}
           </h2>
-          <PillarTable table={table} />
+          <PillarTable copy={copy} table={table} />
           <div className={`${KR_BODY} mt-3 space-y-1`}>
-            <p data-ux-key={key("note_ten_god")}>십신은 나를 뜻하는 일간과 다른 글자의 관계 이름이에요.</p>
-            <p data-ux-key={key("note_hidden")}>지장간은 지지 속에 들어 있는 천간이에요.</p>
+            <p data-ux-key={key("note_ten_god")}>{words.tenGodNote}</p>
+            <p data-ux-key={key("note_hidden")}>{words.hiddenNote}</p>
           </div>
         </section>
-        <Luck table={table} />
+        <Luck copy={copy} table={table} />
       </div>
       <PatchGrid columns={1} className="min-[1100px]:col-start-2 min-[1100px]:row-start-2">
         <Patch tone="kr-saemosi" weave>
-          <ElementCounts table={table} />
+          <ElementCounts copy={copy} table={table} />
         </Patch>
       </PatchGrid>
       <PatchGrid
@@ -204,15 +249,15 @@ export function ManseResult({ result: { table, rules } }: { result: Extract<Date
         className="min-[1100px]:col-start-2 min-[1100px]:row-span-2 min-[1100px]:row-start-3 min-[1100px]:self-start"
       >
         <Patch tone="kr-saemosi" weave>
-          <RuleList tool="manse" title="계산에 쓴 기준" rules={rules} />
+          <RuleList tool="manse" title={words.rules} rules={rules} />
         </Patch>
       </PatchGrid>
       <div className="space-y-3 min-[1100px]:col-start-1 min-[1100px]:row-start-4">
-        <Button href={dateToolHref("iljin")} uxKey={key("link_iljin")}>
-          오늘의 일진 보기
+        <Button href={dateToolHref("iljin", copy.locale)} uxKey={key("link_iljin")}>
+          {words.toIljin}
         </Button>
-        <Button variant="secondary" href={dateToolHref("taekil")} uxKey={key("link_taekil")}>
-          택일로 날 고르기
+        <Button variant="secondary" href={dateToolHref("taekil", copy.locale)} uxKey={key("link_taekil")}>
+          {words.toTaekil}
         </Button>
         <Disclaimer tool="manse" text={table.disclaimer} />
       </div>

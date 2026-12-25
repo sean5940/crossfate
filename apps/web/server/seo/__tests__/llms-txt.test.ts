@@ -54,13 +54,17 @@ describe("llms.txt 본문", () => {
     expect(koSection.split("\n").filter((l) => l.includes(`](${ORIGIN}/type/`))).toHaveLength(32);
   });
 
-  it("만세력·오늘의 일진·택일 링크는 한국어 절에만 한 번씩 싣는다", () => {
+  it("만세력·오늘의 일진·택일 링크는 두 절에 그 언어 제목으로 한 번씩 싣는다", () => {
     const text = buildLlmsTxt();
     const en = text.indexOf("## English");
-    for (const [tool, name] of [["manse", "만세력"], ["iljin", "오늘의 일진"], ["taekil", "택일"]]) {
-      const line = `- [${name} · 교차운세](${ORIGIN}/${tool})`;
-      expect(text.slice(0, en).split("\n").filter((l) => l === line), tool).toHaveLength(1);
-      expect(text.slice(en), tool).not.toContain(`/${tool}`);
+    const lines = { ko: text.slice(0, en).split("\n"), en: text.slice(en).split("\n") };
+    for (const [tool, ko, english] of [
+      ["manse", "만세력 · 교차운세", "Saju Calculator: Free Korean Four Pillars Chart · Crossfate"],
+      ["iljin", "오늘의 일진 · 교차운세", "Today's Iljin: The Korean Sign of the Day · Crossfate"],
+      ["taekil", "택일 · 교차운세", "Taekil: Pick a Date the Korean Way · Crossfate"],
+    ]) {
+      expect(lines.ko.filter((l) => l === `- [${ko}](${ORIGIN}/${tool})`), tool).toHaveLength(1);
+      expect(lines.en.filter((l) => l === `- [${english}](${ORIGIN}/en/${tool})`), tool).toHaveLength(1);
     }
   });
 

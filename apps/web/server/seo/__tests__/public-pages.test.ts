@@ -51,10 +51,10 @@ describe("등록표 구성", () => {
     );
     expect(counts).toEqual({ home: 1, system: 4, compare: 6, type_index: 1, type: 32, omikuji: 1, newyear_ddi: 12, legal: 3, newyear: 1, newyear_family: 1, date_tool: 3, sonnal: 14 });
     expect(pages).toHaveLength(79);
-    expect(pathTotal).toBe(141);
+    expect(pathTotal).toBe(158);
   });
 
-  it("만세력, 오늘의 일진, 택일은 가족 띠·삼재 화면 바로 뒤에 한국어 주소 하나씩만 둔다", () => {
+  it("만세력, 오늘의 일진, 택일은 가족 띠·삼재 화면 바로 뒤에 켜진 언어마다 주소 하나씩 둔다", () => {
     const pages = listPublicPages(KO_EN);
     const at = pages.findIndex((p) => p.kind === "date_tool");
     expect(pages[at - 1]?.kind).toBe("newyear_family");
@@ -63,20 +63,20 @@ describe("등록표 구성", () => {
         key: `date_tool:${tool}`,
         kind: "date_tool",
         slug: tool,
-        paths: new Map([["ko", `/${tool}`]]),
+        paths: new Map([["ko", `/${tool}`], ["en", `/en/${tool}`]]),
         lastModified: null,
       })),
     );
   });
 
-  it("손 없는 날은 택일 바로 뒤에 달 목록과 2026년 12월부터 2027년 12월까지 열세 달을 한국어 주소로만 둔다", () => {
+  it("손 없는 날은 택일 바로 뒤에 달 목록과 2026년 12월부터 2027년 12월까지 열세 달을 켜진 언어마다 둔다", () => {
     const pages = listPublicPages(KO_EN);
     const at = pages.findIndex((p) => p.kind === "sonnal");
     expect(pages[at - 1]?.key).toBe("date_tool:taekil");
     const months = ["2026-12", ...Array.from({ length: 12 }, (_, i) => `2027-${String(i + 1).padStart(2, "0")}`)];
     expect(pages.slice(at).map((p) => [p.key, p.slug, [...p.paths]])).toEqual([
-      ["sonnal:index", null, [["ko", "/taekil/sonnal"]]],
-      ...months.map((month) => [`sonnal:${month}`, month, [["ko", `/taekil/sonnal/${month}`]]]),
+      ["sonnal:index", null, [["ko", "/taekil/sonnal"], ["en", "/en/taekil/sonnal"]]],
+      ...months.map((month) => [`sonnal:${month}`, month, [["ko", `/taekil/sonnal/${month}`], ["en", `/en/taekil/sonnal/${month}`]]]),
     ]);
   });
 
@@ -170,9 +170,9 @@ describe("등록표 구성", () => {
 
 describe("공개 페이지 수", () => {
   it("그 언어 경로가 있는 항목만 세고 영어를 끄면 영어는 0이다", () => {
-    // 위 등록표 구성 시험의 경로 합 141 = 한국어 79 + 영어 62 (약관 3개도 공통 영어 판이 있고 만세력·오늘의 일진·택일, 손 없는 날은 한국어만 있다)
+    // 위 등록표 구성 시험의 경로 합 158 = 한국어 79 + 영어 79 (약관 3개도 공통 영어 판이 있다)
     expect(countPublicPages("ko", KO_EN)).toBe(79);
-    expect(countPublicPages("en", KO_EN)).toBe(62);
+    expect(countPublicPages("en", KO_EN)).toBe(79);
     expect(countPublicPages("en", { ENABLED_LOCALES: "ko" })).toBe(0);
   });
 });

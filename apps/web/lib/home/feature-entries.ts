@@ -23,7 +23,6 @@ export const FEATURE_ENTRIES: readonly FeatureEntry[] = [
     path: "/newyear",
     uxKey: "ux.crossfate_s3_design_md.01.feature_newyear",
   },
-  // 아래 셋은 한국어에만 화면이 있어 영어에서는 라우트 표가 거른다.
   {
     key: "manseryeok",
     covers: ["manseryeok"],

@@ -4,6 +4,7 @@ import { startTransition, useActionState, useRef, useState, type ReactNode } fro
 
 import type { FormState } from "@/app/actions";
 import { useI18n } from "@/i18n/client";
+import { isAppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { missingBirthConsents, type BirthConsentField } from "@/lib/birth-consent";
 import { offersLunar } from "@/lib/geo/place";
@@ -75,8 +76,8 @@ export function BirthForm({
   if (!run) throw new Error("BirthForm 은 action 을 받거나 InviteFormClient 안에서 그려야 합니다");
   const dateRef = useRef<HTMLInputElement>(null);
   const timeRef = useRef<HTMLInputElement>(null);
-  // 만세력·오늘의 일진·택일은 한국어에만 있다. 초대받은 사람의 폼은 개인 결과 폼이 아니라 옮기지 않는다.
-  const carriesBirth = locale === "ko" && !inviterId;
+  // 만세력·오늘의 일진·택일이 있는 언어에서만 옮긴다. 초대받은 사람의 폼은 개인 결과 폼이 아니라 옮기지 않는다.
+  const carriesBirth = isAppLocale(locale) && !inviterId;
   const [state, formAction, pending] = useActionState<FormState, FormData>(
     async (prev, formData) => {
       const carrying = carriesBirth ? import("@/lib/date-tools/carry-birth").catch(() => null) : null;

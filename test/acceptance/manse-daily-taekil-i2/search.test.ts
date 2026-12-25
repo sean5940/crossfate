@@ -3,6 +3,7 @@
 import { JSDOM } from "jsdom";
 import { expect, it, vi } from "vitest";
 
+import { resolveLocaleRoute } from "../../../apps/web/i18n/locale-route";
 import { LANGUAGE_COOKIE_NAME } from "../../../apps/web/test-support/manse-daily-taekil-i2";
 import { WEB_ENV } from "../crossfate-s3-design-md/support/web";
 import { squash, TOOLS, type Tool } from "./support/screen";
@@ -99,7 +100,8 @@ it("TC-manse-daily-taekil-i2-008 세 주소가 자바스크립트 없이도 서�
     expect(`${metaRobots.join(" ")} ${robots}`, `/${tool}: 색인 막기`).not.toMatch(/noindex/i);
     expect(blockedBy(robotsTxt.text, `/${tool}`), `/${tool}: 막는 robots.txt 규칙`).toEqual([]);
     expect(canonicals(document), `/${tool}: canonical`).toEqual([address]);
-    expect(document.querySelectorAll('link[rel="alternate"][hreflang]'), `/${tool}: hreflang`).toHaveLength(0);
+    const alternates = [...document.querySelectorAll('link[rel="alternate"][hreflang]')].map((node) => node.getAttribute("href"));
+    expect(alternates, `/${tool}: 영어 대체 주소`).toContain(`${SITE}/en/${tool}`);
     expect(locs.filter((loc) => loc === address), `/${tool}: 사이트맵에 한 번 실린다`).toEqual([address]);
 
     const prefixed = await get(`/ko/${tool}`);
@@ -111,21 +113,28 @@ it("TC-manse-daily-taekil-i2-008 세 주소가 자바스크립트 없이도 서�
   }
 });
 
-it("TC-manse-daily-taekil-i2-015 영어를 쓰는 브라우저와 로봇이 세 주소를 열어도 다른 주소로 옮기지 않고 한국어 화면을 받는다", async () => {
-  const visitors: readonly { label: string; headers: Record<string, string> }[] = [
-    { label: "영어 브라우저", headers: { "accept-language": "en-US,en;q=0.9" } },
-    { label: "영어를 고른 쿠키", headers: { cookie: `${LANGUAGE_COOKIE_NAME}=en` } },
+it("TC-manse-daily-taekil-i2-015 영어를 쓰는 브라우저가 세 주소를 열면 같은 도구의 영어 화면으로 옮겨진다", async () => {
+  const visitors = [
+    { label: "영어 브라우저", acceptLanguage: "en-US,en;q=0.9", cookieHeader: null },
+    { label: "영어를 고른 쿠키", acceptLanguage: null, cookieHeader: `${LANGUAGE_COOKIE_NAME}=en` },
   ];
-  for (const { label, headers } of visitors) {
-    for (const tool of TOOLS) {
-      const { status, location, text } = await get(`/${tool}`, headers);
-      expect({ status, location }, `${label} /${tool}: 옮기지 않는다`).toEqual({ status: 200, location: null });
-      const document = parse(text);
-      expect(document.documentElement.lang, `${label} /${tool}: 언어`).toBe("ko");
-      expect(document.querySelector("head title")?.textContent, `${label} /${tool}: 제목`).toBe(TITLES[tool]);
-      const link = document.querySelector(`a[data-ux-key="${KEYS[tool].prefix}lang_en"]`);
-      expect(link?.getAttribute("href"), `${label} /${tool}: 영어로 가는 링크`).toBe("/en");
-      expect((await get(`/en/${tool}`, headers)).status, `${label} /en/${tool}: 상태`).toBe(404);
+  for (const tool of TOOLS) {
+    // 이동은 Worker 진입점이 한다(`lib/geo/entry-gate.ts`). 시험 서버는 Next 만 띄우므로 진입점이 쓰는 판정을 그대로 불러 본다.
+    for (const { label, ...visitor } of visitors) {
+      const decision = resolveLocaleRoute({
+        ...visitor,
+        url: new URL(`/${tool}`, SITE),
+        requestKind: "document",
+        globalLaunch: true,
+        open: ["ko", "en"],
+        secure: true,
+      });
+      expect(decision, `${label} /${tool}: 옮긴 주소`).toMatchObject({ kind: "redirect", status: 307, location: `/en/${tool}` });
     }
+    const english = await get(`/en/${tool}`);
+    expect(english.status, `/en/${tool}: 상태`).toBe(200);
+    const document = parse(english.text);
+    expect(document.documentElement.lang, `/en/${tool}: 언어`).toBe("en");
+    expect(bodyText(document).replaceAll("한국어", ""), `/en/${tool}: 한글`).not.toMatch(/[가-힣]/);
   }
 });

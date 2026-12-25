@@ -1,13 +1,16 @@
 import type { JSX } from "react";
 
 import { KR_CAPTION, KR_LABEL, KrIcon } from "@/components/newyear/kr-ui";
-import type { CityList } from "@/components/place/useCities";
+import { useCountryNames } from "@/components/place/BirthPlaceField";
 import { choiceClass, FIELD_CLASS, FIELD_ERROR_CLASS } from "@/components/ui/Field";
+import type { DateToolScreenCopy } from "@/content/date-tools";
+import type { AppLocale } from "@/i18n/config";
 import type { BirthDraftError, DateToolBirthDraft } from "@/lib/date-tools/birth";
 import type { DateTool } from "@/lib/date-tools/entries";
 
 import { BirthPlaceInput } from "./BirthPlaceInput";
-import { BIRTH_ERROR_TEXT, dateToolKey, GENDERS } from "./messages";
+import { dateToolKey, GENDERS } from "./messages";
+import type { BirthPlaceState } from "./useBirthPlace";
 
 export type DatePart = "year" | "month" | "day";
 
@@ -16,9 +19,9 @@ export function datePartId(part: DatePart): string {
 }
 
 const DATE_PARTS = [
-  { part: "year", label: "년", example: "예: 1965", length: 4 },
-  { part: "month", label: "월", example: "예: 3", length: 2 },
-  { part: "day", label: "일", example: "예: 21", length: 2 },
+  { part: "year", length: 4 },
+  { part: "month", length: 2 },
+  { part: "day", length: 2 },
 ] as const;
 
 const ERROR_ID = "date-tool-birth-error";
@@ -37,23 +40,63 @@ export function birthProblem(error: BirthDraftError, draft: DateToolBirthDraft):
   return { error, parts: error === "invalid_date" ? ["day"] : ["year"] };
 }
 
+/** 나라 고르기다. 한국어 화면에는 그리지 않는다. */
+function CountrySelect({
+  locale,
+  label,
+  country,
+  onCountry,
+}: {
+  locale: AppLocale;
+  label: string;
+  country: string;
+  onCountry: (country: string) => void;
+}) {
+  const countries = useCountryNames(locale, country);
+  return (
+    <div className="min-w-0">
+      <label htmlFor="date-tool-country" className={LABEL}>
+        {label}
+      </label>
+      <select
+        id="date-tool-country"
+        autoComplete="off"
+        value={country}
+        onChange={(event) => onCountry(event.target.value)}
+        className={FIELD_CLASS}
+      >
+        {countries.map(({ code, name }) => (
+          <option key={code} value={code} suppressHydrationWarning>
+            {name}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 /**
  * 세 화면이 같이 쓰는 출생 입력 칸이다.
  * 칸에 `name` 을 두지 않는다. 스크립트가 붙기 전에 폼이 나가도 생년월일이 주소나 본문에 실리지 않는다.
  */
 export function BirthFields({
   tool,
+  copy,
   draft,
   problem,
-  cities,
+  birthPlace,
   onChange,
 }: {
   tool: DateTool;
+  copy: DateToolScreenCopy;
   draft: DateToolBirthDraft;
   problem: BirthProblem | null;
-  cities: CityList;
+  birthPlace: BirthPlaceState;
   onChange: (change: Partial<DateToolBirthDraft>) => void;
 }): JSX.Element {
+  const words = copy.birth;
+  const korean = copy.locale === "ko";
+  const { country, cities, place, chooseCountry } = birthPlace;
   return (
     <div className="space-y-5">
       {problem === null ? null : (
@@ -63,14 +106,14 @@ export function BirthFields({
           className={`${FIELD_ERROR_CLASS} flex items-center gap-2 font-bold`}
         >
           <KrIcon name="warning" size={20} />
-          고칠 곳이 있어요
+          {words.fix}
         </p>
       )}
 
       <fieldset className="min-w-0">
-        <legend className={LABEL}>생년월일 (양력)</legend>
+        <legend className={LABEL}>{words.date}</legend>
         <div className="grid grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,4fr)] gap-2">
-          {DATE_PARTS.map(({ part, label, example, length }) => {
+          {DATE_PARTS.map(({ part, length }) => {
             const invalid = problem?.parts.includes(part) ?? false;
             return (
               <div key={part} className="min-w-0">
@@ -81,7 +124,7 @@ export function BirthFields({
                   inputMode="numeric"
                   autoComplete="off"
                   maxLength={length}
-                  placeholder={example}
+                  placeholder={words[`${part}Example`]}
                   value={draft[part]}
                   onChange={(event) => onChange({ [part]: event.target.value })}
                   aria-invalid={invalid || undefined}
@@ -89,7 +132,7 @@ export function BirthFields({
                   className={FIELD_CLASS}
                 />
                 <label htmlFor={datePartId(part)} className={`${KR_CAPTION} mt-1 block text-(--kr-text-muted)`}>
-                  {label}
+                  {words[part]}
                 </label>
               </div>
             );
@@ -97,15 +140,16 @@ export function BirthFields({
         </div>
         {problem === null ? null : (
           <p id={ERROR_ID} data-ux-key={dateToolKey(tool, "birth_error")} className={`${FIELD_ERROR_CLASS} mt-1.5`}>
-            {BIRTH_ERROR_TEXT[problem.error]}
+            {copy.errors[problem.error]}
           </p>
         )}
       </fieldset>
 
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
+      {/* 다른 언어는 이름표가 길고 나라 칸이 하나 더 있어 시각을 한 줄에 따로 둔다. */}
+      <div className={korean ? "grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2" : "space-y-5"}>
         <div className="min-w-0">
           <label htmlFor="date-tool-time" className={LABEL}>
-            태어난 시간 (선택)
+            {words.time}
           </label>
           <input
             id="date-tool-time"
@@ -117,18 +161,34 @@ export function BirthFields({
             className={FIELD_CLASS}
           />
         </div>
-        <BirthPlaceInput
-          list={cities}
-          value={draft.place}
-          onChange={(place) => onChange({ place })}
-          uxKey={dateToolKey(tool, "place_field")}
-        />
+        <div className={korean ? "contents" : "grid items-start gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-2"}>
+          {korean ? null : (
+            <CountrySelect
+              locale={copy.locale}
+              label={words.country}
+              country={country}
+              onCountry={(next) => {
+                chooseCountry(next);
+                onChange({ place: "" });
+              }}
+            />
+          )}
+          <BirthPlaceInput
+            copy={words}
+            list={cities}
+            country={country}
+            value={place}
+            clearable={korean}
+            onChange={(next) => onChange({ place: next })}
+            uxKey={dateToolKey(tool, "place_field")}
+          />
+        </div>
       </div>
 
       <fieldset className="min-w-0">
-        <legend className={LABEL}>성별 (선택)</legend>
+        <legend className={LABEL}>{words.gender}</legend>
         <div className="flex gap-2">
-          {GENDERS.map(({ value, label }) => {
+          {GENDERS.map((value) => {
             const chosen = draft.gender === value;
             return (
               <button
@@ -139,7 +199,7 @@ export function BirthFields({
                 onClick={() => onChange({ gender: chosen ? "" : value })}
                 className={choiceClass(chosen)}
               >
-                {label}
+                {words[value]}
               </button>
             );
           })}
@@ -147,7 +207,7 @@ export function BirthFields({
       </fieldset>
 
       <p data-ux-key={dateToolKey(tool, "optional_note")} className={`${KR_CAPTION} text-(--kr-text-muted)`}>
-        시간·곳·성별은 몰라도 볼 수 있어요.
+        {words.optional}
       </p>
     </div>
   );

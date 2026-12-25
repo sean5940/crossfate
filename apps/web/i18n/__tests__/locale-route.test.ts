@@ -113,7 +113,7 @@ describe("resolveLocaleRoute", () => {
 
   // 영어판이 없는 화면이라 옮기면 404 다(ADR-0081).
   it("한국어에만 있는 화면은 영어 쿠키와 영어 브라우저에서도 이동하지 않는다", () => {
-    for (const path of ["/manse", "/iljin", "/taekil?a=1", "/omikuji", "/group/a1/checkout"]) {
+    for (const path of ["/omikuji", "/group/a1/checkout"]) {
       expect(decide(path, { acceptLanguage: "en-US" }), path).toEqual({ kind: "pass", setCookie: null, signal: null });
       expect(decide(path, { cookieHeader: "cf_locale=en" }), path).toEqual({
         kind: "pass",
@@ -124,7 +124,7 @@ describe("resolveLocaleRoute", () => {
     }
     // 그룹과 들어오기는 영어판이 있다. 결제만 한국어에 있다.
     expect(decide("/group/a1/join", { cookieHeader: "cf_locale=en" })).toMatchObject({ location: "/en/group/a1/join" });
-    expect(decide("/manses", { cookieHeader: "cf_locale=en" })).toMatchObject({ location: "/en/manses" });
+    expect(decide("/taekil?a=1", { cookieHeader: "cf_locale=en" })).toMatchObject({ location: "/en/taekil?a=1" });
     expect(decide("/birth", { acceptLanguage: "en-US" })).toMatchObject({ location: "/en/birth" });
   });
 
@@ -149,7 +149,7 @@ describe("resolveLocaleRoute", () => {
     expect(go("/type", "ja")).toBe("/ja/type");
     expect(go("/type", "en")).toBe("/en/type");
     expect(go("/type", "ko,ja;q=0.5")).toBe("pass");
-    expect(go("/manse", "ja")).toBe("pass");
+    expect(go("/manse", "ja")).toBe("/ja/manse");
     expect(go("/birth", "en-US,ja;q=0.5")).toBe("/en/birth");
     expect(go("/birth", "th,ja;q=0.5")).toBe("/ja/birth");
     expect(go("/birth", "th")).toBe("/en/birth");

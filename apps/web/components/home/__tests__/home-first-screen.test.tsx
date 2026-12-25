@@ -153,11 +153,14 @@ describe("첫 화면", () => {
     expect(new Set(links.map((a) => [...a.classList].sort().join(" "))).size).toBe(1);
   });
 
-  it("영어 화면에는 날짜 도구 입구도 그 주소로 가는 링크도 없다", async () => {
-    const page = await firstScreen("en");
-    expect(page.querySelectorAll("[data-date-tool-entry]")).toHaveLength(0);
-    const hrefs = [...page.querySelectorAll("a[href]")].map((a) => a.getAttribute("href") ?? "");
-    expect(hrefs.filter((href) => /\/(manse|iljin|taekil)(?=$|[?#/])/.test(href))).toEqual([]);
+  it("영어 화면의 날짜 도구 입구 셋은 영어 글로 영어 주소를 연다", async () => {
+    const links = [...(await firstScreen("en")).querySelectorAll("[data-date-tool-entry]")];
+    expect(links.map((a) => [a.getAttribute("href"), a.querySelector("[data-ux-key$='_name']")?.textContent])).toEqual([
+      ["/en/manse", "Saju Calculator"],
+      ["/en/iljin", "Today's Iljin"],
+      ["/en/taekil", "Taekil"],
+    ]);
+    for (const link of links) expect(link.textContent).not.toMatch(/[가-힣]/);
   });
 
   it("뽑기 입구는 산통 정지 그림과 대체 글을 함께 둔다", async () => {

@@ -1,0 +1,270 @@
+{
+  "tools": {
+    "manse": {
+      "name": "Vạn niên lịch",
+      "entry": "Xem Tứ Trụ và Đại Vận của bạn trong một bảng",
+      "documentTitle": "Vạn niên lịch Hàn Quốc: Lập lá số Tứ Trụ miễn phí",
+      "description": "Nhập ngày sinh để xem Tứ Trụ, Thập Thần, can tàng, phân bố Ngũ Hành và bảng Đại Vận kèm lời giải thích dễ hiểu. Tính theo cách của Hàn Quốc. Miễn phí.",
+      "lead": "Xem bốn trụ của ngày sinh kèm lời giải thích dễ hiểu, theo cách tính của Hàn Quốc",
+      "guides": {
+        "guide_pillars": "Xem bốn trụ năm, tháng, ngày, giờ sinh, cùng Thập Thần và can tàng của từng trụ.",
+        "guide_luck": "Xem phân bố Ngũ Hành và bảng Đại Vận đổi mười năm một lần.",
+        "guide_words": "Từ nào lạ đều có một dòng giải thích, kèm quy tắc đã dùng để tính."
+      }
+    },
+    "iljin": {
+      "name": "Can chi hôm nay",
+      "entry": "Xem hôm nay có quan hệ gì với Nhật Chủ của bạn",
+      "documentTitle": "Can chi hôm nay: Xem ngày kiểu Hàn Quốc",
+      "description": "Xem can chi của hôm nay (tiếng Hàn gọi là iljin) và ngày âm lịch, rồi đọc một đoạn ngắn về quan hệ giữa hôm nay với Nhật Chủ của bạn. Miễn phí.",
+      "lead": "Người Hàn gọi can chi của ngày là iljin. Đọc xem hôm nay hợp với Nhật Chủ của bạn ra sao",
+      "guides": {
+        "guide_day": "Xem can chi và ngày âm lịch của hôm nay trên một tờ lịch bloc.",
+        "guide_relation": "Biết tên gọi mối quan hệ giữa thiên can ngày sinh của bạn và hôm nay.",
+        "guide_text": "Đọc một đoạn ngắn viết theo mối quan hệ đó. Nội dung đổi mỗi ngày."
+      }
+    },
+    "taekil": {
+      "name": "Trạch nhật",
+      "entry": "Chọn ngày chuyển nhà, cưới, khai trương, ký hợp đồng",
+      "documentTitle": "Trạch nhật: Chọn ngày kiểu Hàn Quốc",
+      "description": "Dùng ngày sinh để chọn ngày chuyển nhà, cưới, khai trương hay ký hợp đồng theo tục trạch nhật (taekil) của Hàn Quốc, kèm lý do chọn từng ngày. Miễn phí.",
+      "lead": "Tục chọn ngày của Hàn Quốc, dựa trên Tứ Trụ của bạn",
+      "guides": {
+        "guide_pick": "Xem tối đa năm ngày phù hợp trong tháng bạn chọn.",
+        "guide_reason": "Mỗi ngày đều ghi ngày âm lịch, có phải ngày vắng tà hay không và vì sao được chọn.",
+        "guide_rule": "Quy tắc chọn ngày cũng được trình bày đầy đủ."
+      }
+    }
+  },
+  "page": {
+    "nextTitle": "Xem tiếp",
+    "guideTitle": "Bạn sẽ xem được gì",
+    "almanacAlt": "Cuốn lịch cổ bìa đỏ đóng bằng chỉ"
+  },
+  "date": {
+    "months": [
+      "tháng 1",
+      "tháng 2",
+      "tháng 3",
+      "tháng 4",
+      "tháng 5",
+      "tháng 6",
+      "tháng 7",
+      "tháng 8",
+      "tháng 9",
+      "tháng 10",
+      "tháng 11",
+      "tháng 12"
+    ],
+    "weekdays": [
+      "Chủ Nhật",
+      "Thứ Hai",
+      "Thứ Ba",
+      "Thứ Tư",
+      "Thứ Năm",
+      "Thứ Sáu",
+      "Thứ Bảy"
+    ],
+    "weekdaysShort": [
+      "CN",
+      "T2",
+      "T3",
+      "T4",
+      "T5",
+      "T6",
+      "T7"
+    ],
+    "yearMonth": "{month} năm {year}",
+    "monthDay": "ngày {day} {month}",
+    "monthDayWeekday": "{weekday}, ngày {day} {month}",
+    "full": "ngày {day} {month} năm {year}",
+    "fullWeekday": "{weekday}, ngày {day} {month} năm {year}",
+    "lunar": "Âm lịch ngày {day} tháng {m}",
+    "lunarLeap": "Âm lịch ngày {day} tháng {m} nhuận"
+  },
+  "screen": {
+    "pillar": "{stem} {branch}",
+    "stemElement": "{stem} {element}",
+    "sonFree": "Ngày vắng tà",
+    "submit": "Xem kết quả",
+    "edit": "Sửa",
+    "privacy": "Chúng tôi không lưu ngày sinh bạn nhập ở đây trên máy chủ. Đóng thẻ này là dữ liệu bị xóa.",
+    "retry": "Thử lại",
+    "offlineTitle": "Mất kết nối internet",
+    "offlineReason": "Thông tin bạn nhập vẫn còn. Hãy thử lại khi có mạng.",
+    "failReason": "Phép tính dừng giữa chừng. Thông tin bạn nhập vẫn còn, hãy thử lại.",
+    "failTitle": {
+      "manse": "Không lập được Tứ Trụ",
+      "iljin": "Không tính được can chi hôm nay",
+      "taekil": "Không chọn được ngày phù hợp"
+    },
+    "waiting": {
+      "manse": "Đang lập Tứ Trụ",
+      "iljin": "Đang tra can chi hôm nay",
+      "taekil": "Đang chọn ngày phù hợp"
+    },
+    "birth": {
+      "fix": "Có chỗ cần sửa",
+      "date": "Ngày sinh (dương lịch)",
+      "year": "Năm",
+      "month": "Tháng",
+      "day": "Ngày",
+      "yearExample": "1965",
+      "monthExample": "3",
+      "dayExample": "21",
+      "time": "Giờ sinh (không bắt buộc)",
+      "place": "Nơi sinh",
+      "country": "Quốc gia",
+      "placeExample": "Nhập tên thành phố",
+      "cityEmpty": "Không có thành phố bạn tìm. Hãy chọn một thành phố lớn ở gần.",
+      "cityLoading": "Đang tải danh sách thành phố",
+      "cityError": "Không tải được danh sách thành phố. Nếu không có thành phố, chúng tôi tính theo giờ Hàn Quốc.",
+      "gender": "Giới tính (không bắt buộc)",
+      "female": "Nữ",
+      "male": "Nam",
+      "optional": "Không biết giờ hay không nêu giới tính vẫn xem được. Chúng tôi tính theo múi giờ và giờ mùa hè của nơi đó vào ngày bạn sinh."
+    },
+    "errors": {
+      "empty": "Hãy nhập ngày sinh.",
+      "invalid_date": "Tháng này không có ngày đó. Hãy kiểm tra lại ngày.",
+      "future": "Ngày sinh này sau hôm nay. Hãy kiểm tra lại.",
+      "out_of_range": "Chưa tính được năm này. Hãy kiểm tra lại năm sinh."
+    },
+    "manse": {
+      "title": "Tứ Trụ của bạn",
+      "hour": "Giờ",
+      "day": "Ngày",
+      "month": "Tháng",
+      "year": "Năm",
+      "tenGod": "Thập Thần",
+      "stemTenGod": "Thập Thần của thiên can",
+      "branchTenGod": "Thập Thần của địa chi",
+      "stem": "Thiên can",
+      "branch": "Địa chi",
+      "hidden": "Can tàng",
+      "me": "Bạn (Nhật Chủ)",
+      "hourNone": "Để trống vì không biết giờ sinh.",
+      "tenGodNote": "Thập Thần là tên gọi quan hệ giữa Nhật Chủ, chữ đại diện cho bạn, và các chữ khác.",
+      "hiddenNote": "Can tàng là thiên can nằm bên trong địa chi.",
+      "luck": "Bảng Đại Vận",
+      "luckNone": "Để trống vì chưa chọn giới tính. Đại Vận của nam và nữ đi theo hai chiều khác nhau.",
+      "luckNote": "Đại Vận là chặng lớn đổi mười năm một lần.",
+      "age": "{age} tuổi",
+      "elements": "Phân bố Ngũ Hành",
+      "of6": "Đếm trong sáu chữ",
+      "of8": "Đếm trong tám chữ",
+      "count": "{count}",
+      "rules": "Quy tắc tính",
+      "toIljin": "Xem can chi hôm nay",
+      "toTaekil": "Chọn ngày bằng trạch nhật"
+    },
+    "iljin": {
+      "dayName": "Ngày {pillar}",
+      "titleToday": "Hôm nay của bạn",
+      "titleDay": "Một ngày của bạn, {date}",
+      "leadToday": "Nhật Chủ {mine} của bạn và {theirs} của hôm nay",
+      "leadDay": "Nhật Chủ {mine} của bạn và {theirs} của ngày này",
+      "todayNote": "Hôm nay tính theo ngày trên thiết bị của bạn. Âm lịch ở đây theo lịch Hàn Quốc, có thể lệch một ngày so với âm lịch Việt Nam.",
+      "pick": "Xem ngày khác",
+      "previous": "Hôm trước",
+      "next": "Hôm sau",
+      "backToToday": "Về hôm nay",
+      "watching": "Đang xem can chi {date}.",
+      "toTaekil": "Chọn ngày bằng trạch nhật",
+      "toManse": "Xem vạn niên lịch"
+    },
+    "taekil": {
+      "purposeTitle": "Bạn chọn ngày cho việc gì?",
+      "monthTitle": "Tháng nào?",
+      "range": "Có thể chọn từ {from} đến {to}.",
+      "purposes": {
+        "move": "Chuyển nhà",
+        "marriage": "Cưới",
+        "opening": "Khai trương",
+        "contract": "Ký hợp đồng"
+      },
+      "empty": {
+        "move": "Với việc chuyển nhà, chúng tôi chỉ chọn ngày vắng tà đồng thời hợp Nhật Chủ của bạn. Trong {month} không có ngày nào đủ cả hai.",
+        "marriage": "Với việc cưới, chúng tôi chỉ chọn ngày hợp Nhật Chủ của bạn. Trong {month} không có ngày như vậy.",
+        "opening": "Với việc khai trương, chúng tôi chỉ chọn ngày hợp Nhật Chủ của bạn. Trong {month} không có ngày như vậy.",
+        "contract": "Với việc ký hợp đồng, chúng tôi chỉ chọn ngày hợp Nhật Chủ của bạn. Trong {month} không có ngày như vậy."
+      },
+      "titleEmpty": "Không có ngày nào trong {month}",
+      "titleOne": "{count} ngày được chọn trong {month}",
+      "titleMany": "{count} ngày được chọn trong {month}",
+      "otherMonth": "Chọn tháng khác",
+      "showReason": "Xem lý do",
+      "hideReason": "Ẩn lý do",
+      "showReasonOf": "Xem lý do chọn {date}",
+      "hideReasonOf": "Ẩn lý do chọn {date}",
+      "rules": "Cách chọn ngày",
+      "lunarNote": "Hôm nay tính theo ngày trên thiết bị của bạn. Âm lịch ở đây theo lịch Hàn Quốc, có thể lệch một ngày so với âm lịch Việt Nam.",
+      "manseName": "Vạn niên lịch",
+      "manseNote": "Xem toàn bộ bảng Tứ Trụ của bạn",
+      "iljinName": "Can chi hôm nay",
+      "iljinNote": "Đọc quan hệ giữa hôm nay và bạn",
+      "share": "Gửi cho gia đình",
+      "shareNote": "Chỉ gửi các ngày đã chọn, không kèm ngày sinh của bạn.",
+      "copied": "Đã sao chép các ngày. Hãy dán vào khung trò chuyện.",
+      "copyFailed": "Không sao chép được. Hãy nhấn giữ đoạn dưới đây để sao chép.",
+      "shareTitle": {
+        "move": "Những ngày có thể chuyển nhà",
+        "marriage": "Những ngày có thể cưới",
+        "opening": "Những ngày có thể khai trương",
+        "contract": "Những ngày có thể ký hợp đồng"
+      },
+      "shareText": {
+        "move": "Đây là những ngày chuyển nhà chọn thử theo tục trạch nhật của Hàn Quốc.",
+        "marriage": "Đây là những ngày cưới chọn thử theo tục trạch nhật của Hàn Quốc.",
+        "opening": "Đây là những ngày khai trương chọn thử theo tục trạch nhật của Hàn Quốc.",
+        "contract": "Đây là những ngày ký hợp đồng chọn thử theo tục trạch nhật của Hàn Quốc."
+      }
+    }
+  },
+  "sonnal": {
+    "indexTitle": "Lịch Ngày vắng tà của Hàn Quốc năm 2027",
+    "indexLead": "Ngày vắng tà là ngày người Hàn xưa nay hay chọn để chuyển nhà. Chạm vào tháng để xem lịch và ngày âm.",
+    "indexDescription": "Ngày vắng tà (son eomneun nal) là ngày người Hàn hay chọn để chuyển nhà. Xem theo từng tháng từ tháng 12 năm 2026 đến tháng 12 năm 2027, kèm ngày âm lịch. Miễn phí.",
+    "monthTitle": "Ngày vắng tà của Hàn Quốc, {yearMonth}",
+    "monthDescription": "Ngày vắng tà mà người Hàn hay chọn để chuyển nhà trong {yearMonth}: {dates}. Xem kèm ngày âm lịch và thứ trên tờ lịch. Miễn phí.",
+    "entryTitle": "Lịch ngày chuyển nhà kiểu Hàn Quốc 2027",
+    "entryNote": "Xem ngày vắng tà theo từng tháng, không cần nhập ngày sinh",
+    "year": "Năm {year}",
+    "dayItem": "{day}",
+    "separator": ", ",
+    "lastJoin": "{list} và {last}",
+    "lead": "Rơi vào các ngày {dates}. Tất cả có {count}.",
+    "counts": {
+      "4": "bốn ngày",
+      "5": "năm ngày",
+      "6": "sáu ngày",
+      "7": "bảy ngày"
+    },
+    "caption": "Lịch {yearMonth} kèm ngày âm",
+    "legend": "Ô có viền là ngày vắng tà. Số nhỏ là ngày âm lịch.",
+    "weekend": "Cuối tuần",
+    "otherMonths": "Tháng khác",
+    "allMonths": "Xem tất cả các tháng",
+    "factsTitle": "Cần biết về {yearMonth}",
+    "listTitle": "Xem theo ngày",
+    "noWeekend": "Mọi ngày vắng tà trong tháng này đều là ngày thường.",
+    "weekendDays": "Trùng cuối tuần: {list}.",
+    "weekendItem": "{weekday} ngày {day}",
+    "lunarSpan": "Theo âm lịch Hàn Quốc, tháng này kéo dài từ {from} đến {to}.",
+    "lunarDay": "ngày {day} tháng {m}",
+    "lunarMonth": "tháng {m} âm lịch",
+    "lunarMonthLeap": "tháng {m} nhuận âm lịch",
+    "monthStart": "Đầu tháng âm: {items}.",
+    "monthStartItem": "mùng 1 {lunarMonth} là ngày {day}",
+    "shortMonth": "Trong {lunarMonth} chỉ có 29 ngày, không có ngày 30, nên cuối tháng đó chỉ có một ngày vắng tà.",
+    "longMonth": "Trong {lunarMonth} có đủ 30 ngày, nên ngày 29 và 30 là hai ngày vắng tà liền nhau.",
+    "aboutTitle": "Ngày vắng tà là gì",
+    "rule": "Ngày vắng tà (tiếng Hàn đọc là son eomneun nal) là ngày âm lịch có số cuối là 9 hoặc 0.",
+    "about": "Đây là phong tục Hàn Quốc. Người xưa tin rằng có một thứ tà gọi là “son”, đổi phương hướng theo ngày và cản trở việc của con người. Những ngày này “son” không ở phương nào cả, nên được chọn để chuyển nhà hoặc cưới hỏi.",
+    "lunarNote": "Âm lịch ở đây theo lịch Hàn Quốc, có thể lệch một ngày so với âm lịch Việt Nam. Chẳng hạn Tết Nguyên đán 2027 ở Hàn Quốc là ngày 7 tháng 2, còn ở Việt Nam là ngày 6 tháng 2.",
+    "toTaekilNote": "Nhập ngày sinh ở phần trạch nhật để tìm trong số này những ngày hợp với Tứ Trụ của bạn.",
+    "toTaekil": "Chọn ngày theo Tứ Trụ của tôi",
+    "disclaimer": "Đây là phong tục xưa, bạn xem cho vui. Hãy quyết định ngày theo hoàn cảnh thực tế."
+  }
+}

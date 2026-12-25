@@ -1,9 +1,8 @@
 /**
  * 한국어에만 있는 화면의 주소다. 다른 언어로 온 방문자를 `/en/…` 으로 옮기면 404 가 뜨므로 옮기지 않고 한국어 화면을 보인다.
- * Worker 진입점이 부르므로 `@/` 별칭 없이 상대 경로만 쓴다. `LOCALE_ROUTE_TABLE` 과 어긋나지 않는지 시험이 본다.
+ * Worker 진입점이 부르므로 `@/` 별칭을 쓰지 않는다. `LOCALE_ROUTE_TABLE` 과 어긋나지 않는지 시험이 본다.
  */
 import { isTypePageLocale } from "../content/type-pages/locales";
-import { koreanOnlyPath } from "../lib/date-tools/entries";
 import { isGuideLang } from "../server/guides/guide-types";
 import { isFortuneCalendarLocale } from "./fortune-calendar-locales";
 import { isNewyearLocale } from "./newyear-locales";
@@ -17,7 +16,7 @@ export function koreanOnlyPage(pathname: string, locale = "en"): boolean {
   const segments = pathname.split("/").filter(Boolean);
   // 그룹과 들어오기는 문구가 있는 언어에 있고 결제(`/group/<id>/checkout`)는 한국어에만 있다.
   if (segments[0] === "group") return segments.at(-1) === "checkout" || !isFortuneCalendarLocale(locale);
-  return KOREAN_ONLY_SECTIONS.has(segments[0] ?? "") || koreanOnlyPath(pathname);
+  return KOREAN_ONLY_SECTIONS.has(segments[0] ?? "");
 }
 
 /** 한국어와 영어에만 있는 첫 마디다. 약관은 다른 언어 번역이 없다. 결제 화면(`…/checkout`)도 두 언어뿐이다. */
