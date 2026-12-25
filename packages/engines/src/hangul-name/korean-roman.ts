@@ -75,6 +75,7 @@ const SYLLABLE_TEXT = `
 모 mo
 무 mu moo
 문 mun moon
+말 mal
 미 mi mee
 민 min
 바 ba
@@ -84,6 +85,9 @@ const SYLLABLE_TEXT = `
 벽 byeok
 별 byeol byul
 병 byeong byung byoung byong
+본 bon>
+부 boo< bu<
+분 bun> boon>
 보 bo
 복 bok
 봄 bom
@@ -121,15 +125,18 @@ const SYLLABLE_TEXT = `
 애 ae
 양 yang
 언 eon un
-연 yeon youn yun yon
+연 yeon youn> yun yon youn<
+여 yeo yuh
 열 yeol yul youl
+엄 eom< um<
 엽 yeop yup yub
 영 yeong young yung yong
-예 ye yeh
+예 ye yeh yea
 오 o oh
 옥 ok
 온 on
 완 wan
+요 yo<
 용 yong
 우 u woo wu
 욱 uk wook ook
@@ -152,6 +159,7 @@ const SYLLABLE_TEXT = `
 자 ja
 장 jang
 재 jae jai
+점 jeom< jum<
 정 jeong jung joung chung
 제 je
 조 jo
@@ -167,6 +175,7 @@ const SYLLABLE_TEXT = `
 천 cheon chun
 철 cheol chul chol
 청 cheong chung
+총 chong>
 초 cho
 춘 chun choon
 충 chung choong
@@ -174,11 +183,13 @@ const SYLLABLE_TEXT = `
 탁 tak
 태 tae tai te<
 택 taek tack
+표 pyo>
 필 pil phil
 하 ha hah
 학 hak
 한 han hahn
 해 hae hea
+행 haeng>
 향 hyang
 헌 heon hun
 혁 hyeok hyuk hyuck hyug
@@ -226,10 +237,41 @@ const BY_HEART_TEXT = `
 선우 sunoo
 유진 eugene
 윤아 yoona yoonah yoonna
+여름 yeoreum yeorum yuhreum yeoleum
+겨울 gyeoul kyeoul gyeowool gyeowul
+하얀 hayan
+하늬 hanui hanuy
+하니 hani hanee
+한빛 hanbit hanbich hanbeet
+힘찬 himchan
+푸름 pureum poorum pooreum
+나눔 nanum nanoom
+다움 daum daoom
+다올 daol
+하엘 hael
+다엘 dael
+라엘 rael
+시엘 siel ciel
+이엘 iel
+다와 dawa
+다니 dani
+제니 jenny jennie jeni
+미르 mireu mir
+아론 aron
+새론 saeron
+이레 ire yire
+이룸 irum iroom
+이삭 isak
+슬옹 seulong
+화평 hwapyeong hwapyung
+필립 pilip philip
+요셉 yosep yoseph
+학년 haknyeon hangnyeon haknyun
+강토 gangto kangto
 `;
 
 /** 한 글자 이름이다. 이 밖의 한 글자는 이름으로 읽지 않는다. */
-const ALONE = "준 진 현 민 훈 윤 솔 별 봄 빈 산 건 결 찬 혁 욱 철 호 린 율 은 선 희 환 성 승 원 태 영 웅 휘 담 온 설 연 석 범".split(" ");
+const ALONE = new Set([...KOREAN_GIVEN.keys()].filter((name) => name.length === 1));
 
 /** 성과 로마자 적기다. 앞에 있을수록 흔하다. */
 const SURNAME_TEXT = `
@@ -285,7 +327,7 @@ const SURNAME_TEXT = `
 현 hyun hyeon
 함 ham hahm
 변 byun byeon
-염 yeom yum
+염 yeom yum yeum
 여 yeo yuh
 추 choo chu
 도 do doh
@@ -295,7 +337,7 @@ const SURNAME_TEXT = `
 설 seol sul
 마 ma
 길 gil kil
-연 yeon youn
+연 yeon youn yeun
 위 wi
 표 pyo
 명 myung myeong
@@ -356,7 +398,7 @@ const USED_HEADS = new Set([...KOREAN_GIVEN.keys()].filter((name) => name.length
 const USED_TAILS = new Set([...KOREAN_GIVEN.keys()].filter((name) => name.length === 2).map((name) => name[1]!));
 
 /** 한국어를 로마자로 적을 때만 나오는 글자 묶음이다. 두 글자로 끝까지 갈린 낱말에만 댄다. */
-const KOREAN_ONLY = /eo|eu|ae[bcdfghjklmnpqrstvwxyz]|hy[eou]|oo[kn]|hw[ai]|[kg]yu|wo[on]|[jsyrdkg]oo|.hee$|.ng./;
+const KOREAN_ONLY = /eo|eu|ae[bcdfghjklmnpqrstvwxyz]|hy[eou]|oo[kn]|hw[ai]|[kg]yu|wo[on]|[jsyrdkg]oo|.hee$|.young$|.ng./;
 
 export interface KoreanReading {
   hangul: string;
@@ -412,7 +454,7 @@ export function readGiven(word: string): KoreanReading[] {
 
 /** 한 글자 이름이다. */
 export function readAlone(word: string): KoreanReading[] {
-  return ranked((HEADS.get(word) ?? []).filter(({ hangul }) => ALONE.includes(hangul)).map(({ hangul, cost }) => reading(hangul, cost)));
+  return ranked((HEADS.get(word) ?? []).filter(({ hangul }) => ALONE.has(hangul)).map(({ hangul, cost }) => reading(hangul, cost)));
 }
 
 /** 성으로 읽는다. 흔한 성이 먼저다. */
@@ -425,9 +467,24 @@ const STRONG = new Set("kim gim lee rhee park pak choi choe kang cho kwon hwang 
 
 export const strongSurname = (word: string): boolean => STRONG.has(word);
 
+/** 그 가운데 이름의 끝 글자로는 적지 않는 것이다. 앞뒤가 다 성으로 읽혀도 이쪽이 성이다. `Min Jin Lee` 는 민진리가 아니라 이민진이다. */
+const NEVER_GIVEN = new Set("kim gim lee rhee park pak choi choe kwon hwang noh roh kwak heo hur baek paek paik".split(" "));
+
+export const onlySurname = (word: string): boolean => NEVER_GIVEN.has(word);
+
 export const isSyllable = (word: string): boolean => HEADS.has(word) || TAILS.has(word);
 
 export const looksKorean = (word: string): boolean => KOREAN_ONLY.test(word);
 
-/** 이름자마다의 표기법 적기다. 시험이 모든 짝을 돌릴 때 쓴다. */
-export const STANDARD_SPELLINGS: readonly string[] = [...new Set(lines(SYLLABLE_TEXT).map(([, standard]) => standard!))];
+const standard = ([hangul, first]: readonly string[]) => [hangul!, first!.replace(/[<>]/g, "")] as const;
+
+/** 첫 자리와 끝 자리에 오는 이름자의 표기법 적기다. 시험이 모든 짝을 돌릴 때 쓴다. */
+export const standardSpellings = (place: "head" | "tail"): readonly string[] =>
+  [...new Set(lines(SYLLABLE_TEXT).filter(([, first]) => !first!.endsWith(place === "head" ? ">" : "<")).map((line) => standard(line)[1]))];
+
+/** 이름의 첫째 적기다. 통째로 외운 이름이면 그것이고 적을 줄 모르는 글자가 있으면 undefined 다. 시험이 이름 목록과 적기 표를 견줄 때 쓴다. */
+export function standardRoman(name: string): string | undefined {
+  const spelled = new Map([...lines(SYLLABLE_TEXT), ...lines(BY_HEART_TEXT)].map(standard));
+  const letters = [...name].map((one) => spelled.get(one));
+  return spelled.get(name) ?? (letters.includes(undefined) ? undefined : letters.join(""));
+}

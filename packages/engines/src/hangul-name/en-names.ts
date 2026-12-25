@@ -594,7 +594,6 @@ gina 지나
 giovanni 조반니
 hadley 해들리
 hana 하나
-hans 한스
 harriet 해리엇
 haruka 하루카
 haruki 하루키
@@ -1038,6 +1037,7 @@ amin 아민
 amir 아미르
 amrita 암리타
 andres 안드레스
+anh 아인 안
 anjali 안잘리
 ankit 앙킷 안킷
 ansari 안사리
@@ -1063,6 +1063,7 @@ banerjee 바네르지
 bashar 바샤르
 basu 바수
 bautista 바우티스타
+beyonce 비욘세
 bhattacharya 바타차리아
 bose 보스
 budi 부디
@@ -1070,21 +1071,27 @@ budiono 부디오노
 bui 부이
 cabrera 카브레라
 cai 차이
+camille 카미유 카밀
 campos 캄포스
 cao 차오
 cardenas 카르데나스
 cervantes 세르반테스
 chandra 찬드라
 chatterjee 차터지
+chau 쩌우
 chawla 차울라
 cheng 청
+chiara 키아라
 chopra 초프라
+ciaran 키어런
 contreras 콘트레라스
 corazon 코라손
 cortes 코르테스
 cortez 코르테스
 cui 추이
+cuong 끄엉
 dang 당
+dat 닷
 deepika 디피카
 dela 델라
 delacruz 델라크루스
@@ -1101,6 +1108,8 @@ domingo 도밍고
 dominguez 도밍게스
 dong 둥
 du 두
+duc 득
+dung 중
 duong 즈엉
 eduardo 에두아르도
 emilio 에밀리오
@@ -1122,6 +1131,8 @@ felipe 펠리페
 feng 펑
 fernando 페르난도
 figueroa 피게로아
+francesca 프란체스카
+francesco 프란체스코
 fu 푸
 fuad 푸아드
 fuentes 푸엔테스
@@ -1129,6 +1140,8 @@ gandhi 간디
 gao 가오
 ghassan 갓산
 gita 기타
+giulia 줄리아
+giuseppe 주세페
 gowda 고다
 guadalupe 과달루페
 guerrero 게레로
@@ -1137,17 +1150,25 @@ guo 궈
 gupta 굽타
 hamzah 함자
 hanan 하난
+hang 항
+hanh 하인 한
+haoyu 하오위
 harish 하리시
 hartono 하르토노
 hasan 하산
 hassan 하산
 he 허
 hema 헤마
+hien 히엔
+hieu 히에우
 hisham 히샴
 ho 호
+hoa 호아
 hoang 호앙
 hu 후
 huang 황
+hung 훙 흥
+huong 흐엉
 husain 후사인
 hussain 후사인
 hussein 후세인
@@ -1166,12 +1187,22 @@ jalal 잘랄
 jamal 자말
 jaya 자야
 jesus 헤수스
+jiahao 자하오
+jiahui 자후이
 jiang 장
+jianguo 젠궈
+jianhua 젠화
+jiaqi 자치
+jiayi 자이
+jie 제
+jingwen 징원
+jingyi 징이
 joaquin 호아킨
 joko 조코
 joshi 조시
 juana 후아나
 juarez 후아레스
+junjie 쥔제
 jyoti 조티
 kalpana 칼파나
 kamal 카말
@@ -1182,16 +1213,20 @@ kavita 카비타
 khalid 칼리드
 khalil 칼릴
 khan 칸
+khanh 카인 칸
 khanna 칸나 카나
+khoa 코아
 kiran 키란
 krishna 크리슈나
 krishnan 크리슈난
 kumar 쿠마르
 lakshmi 락슈미
+lan 란
 le 레
 lestari 레스타리
 li 리
 liang 량
+lihua 리화
 lin 린
 liu 류
 lozano 로사노
@@ -1212,6 +1247,7 @@ marquez 마르케스
 mazin 마진
 meera 미라
 megawati 메가와티
+meiling 메이링
 mejia 메히아
 menon 메논
 mercado 메르카도
@@ -1232,6 +1268,7 @@ mukherjee 무케르지
 mulyani 물랴니
 murad 무라드
 mustafa 무스타파
+my 미
 nabil 나빌
 nadia 나디아
 naidu 나이두
@@ -1243,7 +1280,11 @@ naveen 나빈
 nawal 나왈
 neha 네하
 nehru 네루
+nga 응아
+ngan 응언
 ngo 응오
+ngoc 응옥
+nhi 니
 nikhil 니킬
 nirmala 니르말라
 nisha 니샤
@@ -1251,6 +1292,7 @@ nitin 니틴
 nugroho 누그로호
 nunez 누녜스
 nurul 누룰
+obrien 오브라이언
 ocampo 오캄포
 omar 오마르
 ortega 오르테가
@@ -1267,6 +1309,8 @@ peng 펑
 perea 페레아
 pham 팜
 phan 판
+phuc 푹
+phuong 프엉
 pooja 푸자
 prabowo 프라보워
 pradeep 프라디프
@@ -1277,8 +1321,13 @@ priyanka 프리양카
 puja 푸자
 putra 푸트라
 putri 푸트리
+qi 치
 qian 첸
+qiang 창
 qin 친
+qing 칭
+quang 꽝
+quynh 꾸인
 rafael 라파엘
 rahman 라만
 rahmat 라맛
@@ -1309,6 +1358,7 @@ rohan 로한
 rojas 로하스
 rosales 로살레스
 rosario 로사리오
+ruoxi 뤄시
 saad 사드
 said 사이드
 salah 살라흐
@@ -1322,6 +1372,7 @@ sandoval 산도발
 sania 사니아
 santiago 산티아고
 santos 산토스
+saoirse 시어셔 시얼샤
 satish 사티시
 sergio 세르히오
 serrano 세라노
@@ -1334,8 +1385,10 @@ shetty 셰티
 shilpa 실파
 shruti 슈루티
 shweta 슈웨타
+sinead 시네이드
 singh 싱
 sinha 신하
+siobhan 시본
 siti 시티
 solis 솔리스
 sonali 소날리
@@ -1360,17 +1413,27 @@ tanjung 탄중
 tariq 타리끄 타리크
 tata 타타
 taufiq 타우픽
+thanh 타인 탄
+thao 타오
+thi 티
+thu 투
+thuy 투이
 tian 톈
 tolentino 톨렌티노
+trang 짱
 trevino 트레비뇨
+trinh 찐
 trisha 트리샤
 truong 쯔엉
+tuan 뚜언 뚜안
+tuyet 뚜옛
 uday 우다이
 umar 우마르
 usama 우사마
 usha 우샤
 valdez 발데스
 valencia 발렌시아
+van 반 밴
 vega 베가
 velasquez 벨라스케스
 velazquez 벨라스케스
@@ -1381,6 +1444,7 @@ vinod 비노드
 vivek 비벡
 vo 보
 vu 부
+vy 비
 wahid 와힛
 walid 왈리드
 wang 왕
@@ -1391,15 +1455,38 @@ wiranto 위란토
 wulan 울란
 xia 샤
 xiao 샤오
+xiaofeng 샤오펑
+xiaohong 샤오훙
+xiaoli 샤오리
+xiaolong 샤오룽
+xiaoming 샤오밍
+xiaotong 샤오퉁
+xiaowei 샤오웨이
+xiaoyan 샤오옌
+xiaoyu 샤오위
 xie 셰
+xin 신
+xinyi 신이
+xinyu 신위
+xiuying 슈잉
 xu 쉬
+xuan 쉬안 쑤언
 xue 쉐
+xuemei 쉐메이
+xueying 쉐잉
 yao 야오
 yasir 야시르
 yasser 야세르
+yifan 이판
+yingying 잉잉
 youssef 유수프
 yuan 위안
+yuhan 위한
 yunus 유누스
+yuqi 위치
+yuting 위팅
+yutong 위퉁
+yuxin 위신
 zahid 자힛
 zainal 자이날
 zainuddin 자이누딘
@@ -1407,10 +1494,16 @@ zamora 사모라
 zeng 쩡
 zhang 장
 zhao 자오
+zhen 전
 zheng 정
+zhihao 즈하오
+zhiwei 즈웨이
+zhiyuan 즈위안
 zhong 중
 zhou 저우
 zhu 주
+zihan 쯔한
+zixuan 쯔쉬안
 `;
 
 export const ENGLISH_NAMES: ReadonlyMap<string, readonly string[]> = new Map(

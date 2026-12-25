@@ -5,7 +5,7 @@
 import { compose, withTail } from "./compose";
 import { ENGLISH_NAMES } from "./en-names";
 import { KOREAN_SURNAMES } from "./korean-given";
-import { isSyllable, looksKorean, strongSurname, readAlone, readGiven, readPair, readSurname } from "./korean-roman";
+import { isSyllable, looksKorean, onlySurname, strongSurname, readAlone, readGiven, readPair, readSurname } from "./korean-roman";
 
 /** 후보를 어떻게 얻었는지다. 화면이 고른 후보에 맞는 글을 보인다. */
 export type HangulBy =
@@ -272,7 +272,9 @@ function readWord(word: Word): Read[] {
   if (word.pair !== undefined) return korean.names.map(as("korean"));
   const alone = SURNAME_ALONE[text];
   if (alone !== undefined) return [...alone];
-  const single = [...readAlone(text).map(({ hangul }) => hangul), ...readSurname(text)].map(as("korean"));
+  const alones = readAlone(text).map(({ hangul }) => hangul);
+  // `Yeun` 처럼 성이면서 흔한 이름으로도 읽히면 둘 다 낸다.
+  const single = [...alones, ...readSurname(text), ...(alones.length === 0 && korean.known ? korean.names : [])].map(as("korean"));
   if (listed.length > 0) return unique([...listed, ...single, ...(korean.known ? korean.names.map(as("korean")) : [])]);
   if (single.length > 0) return unique(single);
   const names = korean.names.map(as("korean"));
@@ -326,10 +328,12 @@ function givenOf(words: readonly Word[]): Given {
 }
 
 /**
- * 앞뒤가 모두 성처럼 보이면 뒤의 것이 성인지 가른다. 나머지가 목록에 있는 이름인 쪽, 성으로 굳은 적기인 쪽,
- * 더 흔한 성인 쪽의 차례로 본다. `Ji Woo Jung` 은 지씨가 아니라 정씨다.
+ * 앞뒤가 모두 성처럼 보이면 뒤의 것이 성인지 가른다. 성으로만 쓰는 적기인 쪽, 나머지가 목록에 있는 이름인 쪽,
+ * 성으로 굳은 적기인 쪽, 더 흔한 성인 쪽의 차례로 본다. `Ji Woo Jung` 은 지씨가 아니라 정씨다.
  */
 function lastIsSurname(at: { first: Word; last: Word; head: string; tail: string; straight: boolean; turned: boolean }): boolean {
+  const only = onlySurname(at.last.text);
+  if (onlySurname(at.first.text) !== only) return only;
   if (at.straight !== at.turned) return at.turned;
   const [head, tail] = [strongSurname(at.first.text), strongSurname(at.last.text)];
   return head === tail ? KOREAN_SURNAMES.indexOf(at.tail) < KOREAN_SURNAMES.indexOf(at.head) : tail;
@@ -346,7 +350,9 @@ function fullName(words: readonly Word[]): Read[] {
   const straight = afterHead.names.map((name) => head[0]! + name);
   const turned = beforeTail.names.map((name) => tail[0]! + name);
   const turn = turned.length > 0 && (straight.length === 0 || lastIsSurname({ first, last, head: head[0]!, tail: tail[0]!, straight: afterHead.known, turned: beforeTail.known }));
-  const korean = (turn ? turned : straight).slice(0, 2).map(as("korean"));
+  // 뒤의 성을 골랐어도 앞의 것을 성으로 본 이름이 목록에 있으면 둘째 후보로 남긴다.
+  const other = turn && afterHead.known && !beforeTail.known ? straight.slice(0, 1) : [];
+  const korean = [...(turn ? turned : straight).slice(0, other.length > 0 ? 1 : 2), ...other].map(as("korean"));
   const both = turn && words.length === 2 && ENGLISH_NAMES.has(first.text);
   if (korean.length > 0 && !both) return korean;
   if (tail.length === 0) return [];

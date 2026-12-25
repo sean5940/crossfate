@@ -106,8 +106,8 @@ export interface KanaGuess {
 
 const MAX_OPTIONS = 3;
 
-/** 소리가 한국 이름과 겹치지만 일본에서 흔한 이름이다. 일본 이름으로 옮긴 것을 먼저 낸다. */
-const JAPANESE_FIRST = new Set("じゅん けん しん じん りん れん えん あん ゆな みな はな そら りな さな まり ゆり ゆみ じゅり じゅな せな せら みら るい るり のあ だん".split(" "));
+/** 소리가 한국 이름과 겹치지만 일본에서 쓰는 이름이다. 일본 이름으로 옮긴 것을 먼저 낸다. 여기 없으면 한국 이름이 먼저다. */
+const JAPANESE_FIRST = new Set("じゅん けん しん じん りん れん えん あん ゆな みな はな そら りな さな まり ゆり ゆみ じゅり じゅな せな せら みら るい るり るび のあ だん じゅの じゅえ じゅんき かりん うの えな えり くに くみ くの この こな しな すえ すず すな すみ そあ そう そな たえ ちえ ちの とう なえ はに はの みえ みち みと ゆの ゆね よね".split(" "));
 
 /** 다른 나라 이름 뒤에 와도 한국 성으로 볼 만큼 성에만 쓰는 가나다. */
 const PLAIN_SURNAMES = new Set("きむ ぱく ちぇ ちょん ゆん くぉん ふぁん ぺく いむ なむ ほん りゅ".split(" "));
@@ -133,7 +133,7 @@ function readWord(word: string): Kana[] {
   if (names.length === 0) return plain;
   if (JAPANESE_FIRST.has(word)) return [...plain, ...names];
   if (looksKoreanKana(word)) return names;
-  return /ん/.test(word) ? [names[0]!, ...plain, ...names.slice(1)] : [...plain, ...names];
+  return given.length > 0 || /ん/.test(word) ? [names[0]!, ...plain, ...names.slice(1)] : [...plain, ...names];
 }
 
 /** 성과 이름을 띄어 적었다. 한국 성이면 앞에 세운다. */
@@ -147,7 +147,7 @@ function fullName([first, last]: readonly [string, string]): Kana[] {
   return given === null || surname === undefined ? [] : [{ hangul: given + surname, by: "list" }, { hangul: surname + given, by: "list" }];
 }
 
-/** 가나 이름의 후보다. 일본 이름과 한국 이름이 겹치면 일본 이름이 먼저다. 가나가 아닌 글자가 있으면 null 이다. */
+/** 가나 이름의 후보다. 일본 이름과 한국 이름이 겹치면 일본 이름이 먼저고, 일본에서 쓰지 않는 이름이면 한국 이름이 먼저다. 가나가 아닌 글자가 있으면 null 이다. */
 export function readKana(typed: string): KanaGuess | null {
   const words = wordsOf(typed);
   if (words.length === 0 || words.some((word) => !/^[\u3041-\u3096ー]+$/.test(word))) return null;

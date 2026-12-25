@@ -6,7 +6,7 @@ import { KOREAN_NAMES } from "../../korean-name/names";
 import { hangulOfEnglish, soundOut } from "../en";
 import { ENGLISH_NAMES } from "../en-names";
 import { KOREAN_GIVEN, KOREAN_SURNAMES } from "../korean-given";
-import { readGiven, readSurname, STANDARD_SPELLINGS } from "../korean-roman";
+import { readAlone, readGiven, readSurname, standardRoman, standardSpellings } from "../korean-roman";
 import { NOT_KOREAN, US_SURNAMES, WIDE_SPELLINGS } from "./names-data";
 
 const options = (typed: string): readonly string[] => hangulOfEnglish(typed)?.options ?? [];
@@ -41,6 +41,17 @@ describe("한국 이름의 로마자", () => {
     expect(options(typed)[0]).toBe(hangul);
   });
 
+  it.each([
+    ["Yeojin", "여진"], ["Yeojeong", "여정"], ["Yeoreum", "여름"], ["Yeowon", "여원"], ["Yeoeun", "여은"], ["Malja", "말자"], ["Malsoon", "말순"], ["Jeom-soon", "점순"], ["Go Youn-jung", "고윤정"], ["Youn Yuh-jung", "윤여정"],
+    ["Jiyoun", "지연"], ["Boo-young", "부영"], ["Yohan", "요한"], ["Eomji", "엄지"], ["Hanbit", "한빛"], ["Gyeoul", "겨울"], ["Hayan", "하얀"],
+  ])("%s 는 %s", (typed, hangul) => {
+    expect(options(typed)[0]).toBe(hangul);
+  });
+
+  it("이름 끝의 young 은 소리대로 풀지 않는다", () => {
+    expect(hangulOfEnglish("Miyoung")).toEqual({ options: ["미영"], by: ["korean"] });
+  });
+
   it("한국어에만 나오는 적기는 한국 이름으로만 읽고 그렇게 밝힌다", () => {
     expect(hangulOfEnglish("Eunji")).toEqual({ options: ["은지"], by: ["korean"] });
     expect(hangulOfEnglish("Taehyung")?.by).toEqual(["korean"]);
@@ -68,6 +79,23 @@ describe("성의 차례", () => {
       expect(options(typed)[0]).toBe(hangul);
     },
   );
+
+  it.each([["Min Jin Lee", "이민진"], ["Lee Min Jin", "이민진"], ["Won Bin Kim", "김원빈"], ["Jin Ah Park", "박진아"], ["Ji Won Choi", "최지원"], ["Ha Neul Lee", "이하늘"], ["Son Ji Ahn", "손지안"], ["Jung Ho Seok", "정호석"]])(
+    "세 낱말에서 성으로만 쓰는 적기를 성으로 본다. %s 는 %s",
+    (typed, hangul) => {
+      expect(options(typed)[0]).toBe(hangul);
+    },
+  );
+
+  it("목록에 있는 이름이면 앞을 성으로 본 것도 둘째로 남긴다", () => {
+    expect(options("Min Yu Lee")).toEqual(["이민유", "민유리"]);
+  });
+
+  it("Youn 은 윤이 먼저고 Yeun 은 연이다", () => {
+    expect(options("Youn")).toEqual(["윤", "연"]);
+    expect(options("Yeun")).toEqual(["연", "예은"]);
+    expect(options("Steven Yeun")).toEqual(["스티븐연", "연스티븐"]);
+  });
 
   it("다른 나라 이름에 한국 성이 붙으면 친 차례가 먼저다", () => {
     expect(options("Sarah Kim")).toEqual(["세라김", "김세라", "김사라"]);
@@ -106,6 +134,8 @@ describe("다른 나라 이름", () => {
   it.each([
     ["Jones", "존스"], ["Thompson", "톰프슨"], ["Moore", "무어"], ["Young", "영"], ["Hall", "홀"], ["Davis", "데이비스"], ["White", "화이트"], ["Garcia", "가르시아"], ["Rodriguez", "로드리게스"],
     ["Sanchez", "산체스"], ["Hernandez", "에르난데스"], ["Nguyen", "응우옌"], ["Zhang", "장"], ["Wang", "왕"], ["McDonald", "맥도널드"], ["McLean", "매클린"], ["McCarthy", "매카시"], ["Priya", "프리야"], ["Ahmed", "아메드"], ["Siti", "시티"],
+    ["Phuong", "프엉"], ["Thuy", "투이"], ["Trang", "짱"], ["Anh", "아인"], ["Tuan", "뚜언"], ["Quynh", "꾸인"], ["Xiaoming", "샤오밍"], ["Zhihao", "즈하오"], ["Qing", "칭"], ["Zixuan", "쯔쉬안"],
+    ["Siobhan", "시본"], ["Saoirse", "시어셔"], ["Giulia", "줄리아"], ["Francesco", "프란체스코"], ["Camille", "카미유"], ["Beyonce", "비욘세"], ["O'Brien", "오브라이언"],
   ])("%s 는 %s", (typed, hangul) => {
     expect(options(typed)[0]).toBe(hangul);
   });
@@ -117,8 +147,16 @@ describe("표", () => {
     expect(new Set(KOREAN_SURNAMES).size).toBe(KOREAN_SURNAMES.length);
   });
 
+  it("목록의 이름마다 적기가 있고 그 적기로 치면 그 이름이 나온다", () => {
+    // 글자의 줄이 빠지면 그 글자가 든 이름은 영어 소리로 풀린다. 우리말 이름은 글자 줄 대신 통째로 외운 표에 있어도 된다.
+    const missing = [...KOREAN_GIVEN.keys()].filter((name) => standardRoman(name) === undefined);
+    expect(missing).toEqual([]);
+    const read = (name: string, roman: string) => (name.length === 1 ? readAlone(roman) : readGiven(roman)).some(({ hangul }) => hangul === name);
+    expect([...KOREAN_GIVEN.keys()].filter((name) => !read(name, standardRoman(name)!))).toEqual([]);
+  });
+
   it("흔한 이름을 먼저 낸다", () => {
-    expect(STANDARD_SPELLINGS.length).toBeGreaterThan(130);
+    expect(standardSpellings("tail").length).toBeGreaterThan(130);
     expect(readGiven("minjun")[0]?.hangul).toBe("민준");
     expect(readGiven("xyz")).toEqual([]);
   });
