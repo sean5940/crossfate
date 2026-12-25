@@ -25,6 +25,7 @@ import {
   EXPECTED_LAYOUT,
   FEATURE_ENTRY_KEY,
   FEATURE_EXPECTED,
+  FEATURE_OPEN_WITHOUT_ENTRY,
   HOME_CARDS,
   HOME_KEYS,
   HOME_TITLE_KO,
@@ -176,12 +177,15 @@ describe("조각보 첫 화면", () => {
         href: normalizeTarget(entry.href),
         uxKey: entry.uxKey,
       }));
-      const expectedEntries = FEATURE_EXPECTED[locale].map(({ key, path, uxKey }) => ({
+      const toEntry = ({ key, path, uxKey }: { key: string; path: string; uxKey: string }) => ({
         key,
         href: localTarget(locale, path),
         uxKey,
-      }));
-      expect.soft(entries, `${locale} 기능 입구 목록`).toEqual(expectedEntries);
+      });
+      const expectedEntries = FEATURE_EXPECTED[locale].map(toEntry);
+      expect
+        .soft(entries, `${locale} 기능 입구 목록`)
+        .toEqual([...expectedEntries, ...FEATURE_OPEN_WITHOUT_ENTRY[locale].map(toEntry)]);
       // 입구 목록 밖까지 문서 전체를 본다. 열리지 않은 기능의 Key 가 있거나 같은 링크가 둘이면 걸린다.
       const { document } = new JSDOM(current.html).window;
       const entryKeys = [...document.querySelectorAll("[data-ux-key]")]
