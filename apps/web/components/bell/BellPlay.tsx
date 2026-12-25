@@ -507,7 +507,7 @@ export function BellPlay({
               <p className={`${KR_BRAND} text-balance`}>
                 <WishWords text={sentWish} row={wishDoor?.sentRow} />
               </p>
-              {/* 다 찬 종과 이미 친 종에는 바로 아래에 같은 단추가 있다. */}
+              {/* 다 찬 종에는 바로 아래에, 이미 친 종에는 바로 위에 같은 단추가 있다. */}
               {full || joined ? null : (
                 <Button variant="link" onClick={() => sendBellSignal({ kind: "go", pick: false })} uxKey="ux.bell.01.wish_join">
                   {wishDoor?.join}
