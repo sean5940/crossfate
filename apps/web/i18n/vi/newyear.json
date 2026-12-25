@@ -194,7 +194,7 @@
     "familyDescription": "Nhập năm sinh của người nhà để xem trong một bảng: con giáp từng người, năm {year} có phạm tam tai không và một câu về năm mới. Tối đa tám người, miễn phí.",
     "ddiTitle": "{name} năm {year}: vận năm mới và tam tai | CROSSFATE",
     "ddiDescription": "{name} trong năm Đinh Mùi {year}: xem miễn phí vận cả năm, có phạm tam tai theo cách tính Hàn Quốc không và các năm sinh.",
-    "ddiHeading": "{name}: vận năm {year}"
+    "ddiHeading": "{name} năm {year}"
   },
   "texts": {
     "years": {
