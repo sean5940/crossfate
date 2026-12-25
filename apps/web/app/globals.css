@@ -283,6 +283,59 @@ body {
 }
 
 /*
+ * 이름 궁합의 판이다. 둘째 줄부터 한 줄씩 위에서 내려와 붙고 마지막 줄은 한 번 눌린다.
+ * 기다리는 시간은 `NameBoard` 가 줄마다 넘긴다. 움직임을 줄인 기기에서는 다 풀린 판이 바로 보인다.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .name-row,
+  .name-press {
+    animation: name-row var(--name-drop) ease-out var(--name-wait) both;
+  }
+  .name-press {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation-name: name-press;
+  }
+  .name-side {
+    animation: name-side 0.2s ease-out var(--name-wait) both;
+  }
+}
+
+@keyframes name-row {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes name-press {
+  from {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes name-side {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 빈 칸 링크로 온 사람에게 보통 첫 화면이 먼저 비치지 않게 한다. 표시는 화면 코드가 붙으면 떼어 낸다(components/name-match/NameMatchDesk.tsx). */
+[data-name-sent] [data-name-two] {
+  display: none;
+}
+[data-name-sent] [data-name-wait] {
+  visibility: hidden;
+}
+/* 받은 화면의 소개는 좁은 폭에서 두 줄이다. 자리를 미리 잡아 입력칸이 내려가지 않게 한다. */
+@media (max-width: 451px) {
+  [data-name-sent] [data-name-wait] > p {
+    min-height: 52px;
+  }
+}
+
+/*
  * 뽑기 화면의 산통(UXDR-0039, ADR-0056).
  *
  * 흔들림 단계에서는 통이 바닥 가운데를 축으로 기울었다 돌아오며 끝마다 덜컥인다.

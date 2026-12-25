@@ -87,7 +87,8 @@ export default async function InvitePage({ params }: Params) {
           submitLabel={formMessages.submit}
           defaultCountry={country}
           inviterId={id}
-          nicknameLabel={t.partnerNickname}
+          // 받은 사람은 자기 이름을 넣으므로 생년월일 화면과 같은 「닉네임」 이다.
+          nicknameLabel={role === "owner" ? t.partnerNickname : undefined}
           minAge={minAge}
           underAgeNotice={minAge === null ? undefined : underAgeNoticeText(minAge, ui.errors)}
           uxKeys={{

@@ -3,6 +3,9 @@
  * TC-result-expectation-gap-2-004: 사지 않은 결과를 폭 1024·1280 에서 열면 유료 안내 자리가 운세 요약 오른쪽에 세로로 겹쳐 놓이고
  * 폭 1023·375 에서는 운세 요약·유료 안내 자리·유형 이름이 위에서 아래 순서이며 네 폭 모두 가로로 넘치지 않는다.
  * 폭 1024 미만의 순서가 지금 유형 먼저라 TASK-2 전에는 red 다. 실제 브라우저(Playwright Chromium)를 띄운다.
+ *
+ * 2026-12-25 부터 이 배치는 결과를 만든 브라우저만 본다. 열 해 흐름의 나이로 태어난 해를 알 수 있어 링크를 받은 브라우저에는
+ * 그 자리를 그리지 않는다. 받은 브라우저는 자리 없이 네 폭 모두 한 단이고 운세 요약 아래에 유형 이름이 온다.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -46,6 +49,13 @@ describe("두 단과 한 단", () => {
         const typeName = m.rects[TYPE_NAME];
         const where = `폭 ${width} ${label} [운세 요약 ${rectText(summary)}] [자리 ${rectText(slot)}] [유형 이름 ${rectText(typeName)}] [배치 틀 ${rectText(m.rects[RESULT_LAYOUT])}] scrollWidth ${m.scrollWidth} innerWidth ${m.innerWidth}`;
         if (m.rects[RESULT_LAYOUT] == null) failures.push(`${where}: 배치 틀 Key 없음`);
+        if (!creator) {
+          if (m.layout !== "single") failures.push(`${where}: layout ${m.layout}`);
+          if (slot != null) failures.push(`${where}: 받은 사람에게 열 해 흐름 자리가 있음`);
+          if (summary == null || typeName == null || !(summary.top < typeName.top)) failures.push(`${where}: 위에서 아래 순서가 운세 요약·유형 이름이 아님`);
+          if (m.scrollWidth > m.innerWidth) failures.push(`${where}: 가로 넘침`);
+          continue;
+        }
         if (m.layout !== "split") failures.push(`${where}: layout ${m.layout}`);
         if (summary == null || slot == null || typeName == null) {
           failures.push(`${where}: 상자 없음`);

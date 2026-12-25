@@ -1,6 +1,7 @@
 /** 산통 뽑기 화면 맨 아래의 읽을 글이다. 서버가 그려서 뽑기 화면이 받는 스크립트가 늘지 않는다. */
 import type { JSX } from "react";
 
+import { NameMatchLink } from "@/components/name-match/NameMatchLink";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL, KrPiece } from "@/components/newyear/kr-ui";
 import { santongExpressions } from "@/content/expressions";
 import { OMIKUJI_SLIP_GRADE_LABELS_V2 } from "@/content/omikuji/slips-v2.ko";
@@ -90,6 +91,7 @@ export function SantongGuide({ locale }: { locale: SantongLocale }): JSX.Element
           </tbody>
         </table>
       </KrPiece>
+      <NameMatchLink locale={locale} uxKey={key("to_name_match")} className="mt-6 min-[1100px]:col-span-2" />
     </div>
   );
 }
