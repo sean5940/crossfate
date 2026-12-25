@@ -31,7 +31,7 @@ type Pair = { metric: string; instrument: string };
 const isPair = (row: Pair, pair: Pair) => row.metric === pair.metric && row.instrument === pair.instrument;
 
 describe("검색어 조사 기록", () => {
-  it("TC-seo-geo-aeo-021 검색어 조사 기록 20행이 해설 글 20편과 하나씩 맞고 제목이 대상 검색어를 담는다", async () => {
+  it("TC-seo-geo-aeo-021 검색어 조사 기록 20행이 한국어·영어 해설 글 20편과 하나씩 맞고 제목이 대상 검색어를 담는다", async () => {
     const read = await attempt(() => readFileSync(absoluteModulePath(".planning/epics/seo-geo-aeo/query-research.md"), "utf8"));
     expect(read.ok, `query-research.md 읽기 ${read.ok ? "" : errorText(read.error)}`).toBe(true);
     const parsed = await attempt(async () => (await import("@/server/seo-ops/records")).parseQueryResearch(read.ok ? read.value : ""));
@@ -41,8 +41,9 @@ describe("검색어 조사 기록", () => {
 
     const source = await attempt(async () => (await import("@/server/guides/guide-source")).getGuideArticles());
     expect(source.ok, `getGuideArticles ${source.ok ? "" : errorText(source.error)}`).toBe(true);
-    const articles = source.ok ? source.value : [];
-    expect(articles.length, "글 출처 글 수").toBe(20);
+    // 검색어 조사는 한국어와 영어 글만 했다. 그 밖의 언어 글은 한국어 글을 옮긴 것이라 조사 기록이 없다.
+    const articles = (source.ok ? source.value : []).filter((a) => a.lang === "ko" || a.lang === "en");
+    expect(articles.length, "한국어·영어 글 수").toBe(20);
     const keyOf = (x: { slug: string; lang: string }) => `${x.slug}|${x.lang}`;
     expect(rows.map(keyOf).sort(), "(slug, lang) 집합").toEqual(articles.map(keyOf).sort());
 
