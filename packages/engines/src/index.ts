@@ -58,6 +58,7 @@ export {
 } from "./numerology/index";
 
 export { STEMS, BRANCHES, BRANCH_MAIN_STEM, branchTenGod } from "./saju/ganzhi";
+export { isStemUnion } from "./saju/stem-union";
 export type {
   Element,
   Polarity,
