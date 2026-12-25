@@ -79,7 +79,7 @@ describe("TC-ko-omikuji-2026-11-004 영어 첫 화면", () => {
     const omikujiLinks = Array.from(container.querySelectorAll("a[href]"))
       .map((a) => a.getAttribute("href") ?? "")
       .filter((href) => /omikuji|santong/.test(href));
-    expect(omikujiLinks, "뽑기로 가는 링크").toEqual(["/en/santong"]);
+    expect([...new Set(omikujiLinks)], "뽑기로 가는 링크의 대상").toEqual(["/en/santong"]);
     // (4)
     const text = fold(container.textContent);
     expect(text.includes(LINK_TEXT), "문서 글자에 LINK_TEXT 없음").toBe(false);

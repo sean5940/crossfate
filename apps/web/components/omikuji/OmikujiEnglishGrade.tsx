@@ -13,11 +13,14 @@ import { GradeFigure } from "./GradeFigure";
 import { gradeFigureAlt } from "./grade-figure";
 import { uxKeyE20261220Result } from "./ux-key";
 
-/** 한글 낙관이다. 네 글자 이름은 다음 줄로 꺾여 같은 네모 안에 든다. */
+/** 한글 낙관이다. 한자 낙관처럼 세로로 새기면 두 글자도 두 줄로 갈려 거꾸로 읽히므로 가로로 두 글자씩 새긴다. */
 const HANGUL_SEAL_CLASS =
   "flex size-18 items-center justify-center rounded-[2px] border-2 border-(--kr-hongwha) text-(--kr-hongwha) " +
-  "break-all [writing-mode:vertical-rl] font-[family-name:var(--kr-font-serif)] text-[26px] leading-none font-bold " +
+  "font-[family-name:var(--kr-font-serif)] text-[26px] leading-[1.1] font-bold " +
   "min-[1100px]:size-24 min-[1100px]:text-[36px] dark:border-(--kr-jagae-pink) dark:text-(--kr-jagae-pink)";
+
+/** 좁은 폭에서 영어 시의 한 줄이 꺾이면 이어지는 줄을 들여 써 세 줄의 구분을 지킨다. */
+export const ENGLISH_VERSE_CLASS = "[&>p]:pl-5 [&>p]:-indent-5";
 
 export function OmikujiEnglishGrade(props: {
   view: Pick<OmikujiSlipContent, "grade" | "gradeName">;
@@ -35,7 +38,7 @@ export function OmikujiEnglishGrade(props: {
         <GradeFigure grade={view.grade} alt={gradeFigureAlt(view.grade, view.gradeName, "en")} size={size} />
         <div className="min-w-0">
           <p data-ux-key={uxKeyE20261220Result("grade_hanja")} lang="ko" className={HANGUL_SEAL_CLASS}>
-            {english.gradeKo}
+            <span className="w-[2em] text-center break-all">{english.gradeKo}</span>
           </p>
           <p className={`mt-2 ${KR_CAPTION} text-(--kr-text-muted)`}>
             In Korean: <span lang="ko-Latn">{english.gradeRoman}</span>

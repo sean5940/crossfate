@@ -47,6 +47,6 @@ export async function nativeShare(input: { url: string; file: File | null; text?
 }
 
 /** 이미지 Blob 을 공유용 파일로 만든다. */
-export function shareImageFile(blob: Blob): File {
-  return new File([blob], SHARE_IMAGE_FILE_NAME, { type: "image/png" });
+export function shareImageFile(blob: Blob, fileName: string = SHARE_IMAGE_FILE_NAME): File {
+  return new File([blob], fileName, { type: "image/png" });
 }

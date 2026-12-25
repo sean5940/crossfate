@@ -31,6 +31,8 @@ function brushFamily(doc: Document): string {
 }
 
 export const SHARE_IMAGE_FILE_NAME = "crossfate-omikuji.png";
+/** 받는 사람의 사진첩과 대화방에 보이는 이름이라 영어 화면은 산통 이름을 쓴다. */
+export const SHARE_IMAGE_FILE_NAME_EN = "crossfate-santong.png";
 
 export interface ShareImageSpec {
   gradeName: string;
@@ -239,10 +241,11 @@ export function isIosLike(nav: Navigator): boolean {
  * 2.7 규칙이다. iOS 계열은 내려받기 속성이 막혀 있어 공유 시트로 파일을 보내고(닫으면 취소), 그 밖은 a 요소로 내려받는다.
  * 공유 시트가 파일을 못 받으면 내려받기로 돌아간다. 취소 밖의 실패는 던진다.
  */
-export async function saveShareImage(blob: Blob, env: { nav?: Navigator; doc?: Document } = {}): Promise<SaveOutcome> {
+export async function saveShareImage(blob: Blob, env: { nav?: Navigator; doc?: Document; fileName?: string } = {}): Promise<SaveOutcome> {
   const nav = env.nav ?? navigator;
   const doc = env.doc ?? document;
-  const file = new File([blob], SHARE_IMAGE_FILE_NAME, { type: "image/png" });
+  const fileName = env.fileName ?? SHARE_IMAGE_FILE_NAME;
+  const file = new File([blob], fileName, { type: "image/png" });
 
   if (isIosLike(nav) && typeof nav.share === "function" && nav.canShare?.({ files: [file] }) === true) {
     try {
@@ -258,7 +261,7 @@ export async function saveShareImage(blob: Blob, env: { nav?: Navigator; doc?: D
   try {
     const anchor = doc.createElement("a");
     anchor.href = url;
-    anchor.download = SHARE_IMAGE_FILE_NAME;
+    anchor.download = fileName;
     doc.body.appendChild(anchor);
     anchor.click();
     anchor.remove();

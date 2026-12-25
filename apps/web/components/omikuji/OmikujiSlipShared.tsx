@@ -21,7 +21,7 @@ import { omikujiCopy } from "./copy-by-locale";
 import { gradeFigureAlt } from "./grade-figure";
 import { GradeFigure } from "./GradeFigure";
 import { GRADE_SEAL_CLASS } from "./grade-seal";
-import { OmikujiEnglishGrade } from "./OmikujiEnglishGrade";
+import { ENGLISH_VERSE_CLASS, OmikujiEnglishGrade } from "./OmikujiEnglishGrade";
 import { uxKeyE20261119I2, uxKeyE20261220Result, uxKeyI2 } from "./ux-key";
 
 const key = (element: string) => uxKeyI2("03", element);
@@ -62,7 +62,7 @@ export function OmikujiSlipShared(props: {
           )}
         </Patch>
         <Patch tone="kr-saemosi" weave>
-          <div className={KR_READING}>
+          <div className={locale === "en" ? `${KR_READING} ${ENGLISH_VERSE_CLASS}` : KR_READING}>
             <p data-ux-key={key("sijo_chojang")}>{chojang}</p>
             <p data-ux-key={key("sijo_jungjang")}>{jungjang}</p>
             <p data-ux-key={key("sijo_jongjang")}>{jongjang}</p>

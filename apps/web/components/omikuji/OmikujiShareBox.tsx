@@ -100,7 +100,7 @@ export function OmikujiShareBox(props: OmikujiShareBoxProps): JSX.Element {
     trackShareClick(surface, "native");
     try {
       const blob = image.ready();
-      const outcome = await nativeShare({ url, file: blob === null ? null : shareImageFile(blob), text: props.shareText }, nav);
+      const outcome = await nativeShare({ url, file: blob === null ? null : shareImageFile(blob, image.fileName), text: props.shareText }, nav);
       if (outcome === "failed") {
         // 이 누름은 시트를 부를 때 이미 셌다. 대신하는 복사는 다시 세지 않는다.
         await writeLink();

@@ -30,7 +30,7 @@ import { gradeFigureAlt } from "./grade-figure";
 import { GradeFigure } from "./GradeFigure";
 import { GRADE_SEAL_CLASS } from "./grade-seal";
 import { OmikujiDrawTracker } from "./OmikujiDrawTracker";
-import { OmikujiEnglishGrade } from "./OmikujiEnglishGrade";
+import { ENGLISH_VERSE_CLASS, OmikujiEnglishGrade } from "./OmikujiEnglishGrade";
 import { OmikujiResultActions } from "./OmikujiResultActions";
 import { OmikujiSajuCta } from "./OmikujiSajuCta";
 import { buildSlipShareImageSpec } from "./share-image";
@@ -89,7 +89,7 @@ export function OmikujiSlipResult(props: {
         </Patch>
         <Patch tone="kr-saemosi" weave>
           <h2 className={`${KR_LABEL} text-(--kr-text-muted)`}>{slipCopy.poemHeading}</h2>
-          <div className={`mt-2 ${KR_READING}`}>
+          <div className={`mt-2 ${KR_READING}${locale === "en" ? ` ${ENGLISH_VERSE_CLASS}` : ""}`}>
             <p data-ux-key={uxKeyI3("02", "sijo_chojang")}>{chojang}</p>
             <p data-ux-key={uxKeyI3("02", "sijo_jungjang")}>{jungjang}</p>
             <p data-ux-key={uxKeyI3("02", "sijo_jongjang")}>{jongjang}</p>

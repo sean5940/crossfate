@@ -130,7 +130,7 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i4-001 결과 주소의 색인 지시 (
 
     // (1) 결과 라우트의 generateMetadata
     const page = await import("@/app/[locale]/santong/result/[day]/[n]/page");
-    const meta = await expectOk(() => page.generateMetadata(), "(1) 결과 라우트 generateMetadata");
+    const meta = await expectOk(() => page.generateMetadata({ params: Promise.resolve({ locale: "ko", day: "2026-11-20", n: "1" }) }), "(1) 결과 라우트 generateMetadata");
     const robots = (meta as { robots?: unknown } | undefined)?.robots;
     expect(typeof robots === "object" && robots !== null, "(1) robots 가 객체다").toBe(true);
     const flags = robots as { index?: unknown; follow?: unknown };
