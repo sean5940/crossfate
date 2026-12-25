@@ -63,11 +63,11 @@ export function KoreanNamePage({ locale, sent }: { locale: KoreanNameLocale; sen
     >
       <div className="group/names grid grid-cols-[minmax(0,1fr)] gap-4 min-[1100px]:grid-cols-[minmax(0,456fr)_minmax(0,440fr)] min-[1100px]:gap-x-6">
         <header className="min-w-0 min-[1100px]:col-start-2 min-[1100px]:row-start-1 min-[1100px]:self-end min-[1100px]:group-has-[[data-status=result]]/names:col-span-2 min-[1100px]:group-has-[[data-status=result]]/names:col-start-1">
-          <h1 data-ux-key={nameKey("page_title")} className={`${KR_HEADLINE} min-[600px]:text-[32px] min-[600px]:leading-[40px]`}>
+          <h1 data-ux-key={nameKey("page_title")} className={`${KR_HEADLINE} text-balance min-[600px]:text-[32px] min-[600px]:leading-[40px]`}>
             {sent === null ? copy.page.title : fmt(copy.received.title, { name: readingOf(sent.name, locale), hangul: sent.name.hangul })}
           </h1>
           {sent === null ? (
-            <p data-ux-key={nameKey("page_lead")} className={`${KR_LABEL} mt-1 ${HIDE_ON_RESULT}`}>
+            <p data-ux-key={nameKey("page_lead")} className={`${KR_LABEL} text-pretty [&:lang(ja)]:[word-break:auto-phrase] mt-1 ${HIDE_ON_RESULT}`}>
             {copy.page.lead}
           </p>
           ) : null}

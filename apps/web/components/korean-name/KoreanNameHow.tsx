@@ -64,7 +64,7 @@ export function KoreanNameHow({ locale }: { locale: KoreanNameIndexedLocale }): 
     >
       <div className="grid grid-cols-[minmax(0,1fr)] gap-10">
         <header>
-          <h1 data-ux-key={key("page_title")} className={`${KR_HEADLINE} min-[600px]:text-[32px] min-[600px]:leading-[40px]`}>
+          <h1 data-ux-key={key("page_title")} className={`${KR_HEADLINE} text-balance min-[600px]:text-[32px] min-[600px]:leading-[40px]`}>
             {copy.title}
           </h1>
           <p className={`${KR_LABEL} mt-1 mb-4`}>{copy.lead}</p>
