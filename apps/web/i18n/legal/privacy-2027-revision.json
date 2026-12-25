@@ -30,17 +30,39 @@
           ]
         },
         {
+          "from": "직장 그룹 궁합을 쓰면: 그룹 아이디, 그룹을 만든 시각, 그룹을 만든 결과의 아이디, 멤버마다 결과 아이디와 들어온 순서와 들어온 시각. 그룹 상세를 산 멤버가 그룹에서 나가거나 그룹이 지워지면 그때 함께 있던 동료와의 점수와 풀이 문장과 같이 일하는 요령도 남깁니다.",
+          "to": [
+            "직장 그룹 궁합을 쓰면: 그룹 아이디, 그룹을 만든 시각, 그룹을 만든 결과의 아이디, 멤버마다 결과 아이디와 들어온 순서와 들어온 시각."
+          ]
+        },
+        {
+          "from": "유료 리포트를 결제하면: 상품, 금액, 결제 시각, 결제 아이디, 결제대행사 거래번호.",
+          "to": [
+            "지금은 유료 리포트를 팔지 않아 결제 정보를 새로 받지 않습니다. 예전에 결제한 기록에는 상품, 그 리포트를 연 결과나 궁합의 아이디, 금액과 통화, 결제·동의·열람·환불 시각, 결제 아이디, 결제대행사 거래번호가 있습니다."
+          ]
+        },
+        {
+          "from": "결제창에 입력하는 정보: 결제자 이름(닉네임을 써도 됩니다), 휴대폰 번호, 이메일. 교차운세 서버에는 저장하지 않으며 결제대행사로만 넘깁니다.",
+          "to": [
+            "예전에 결제창에 넣은 결제자 이름, 휴대폰 번호, 이메일은 결제대행사로만 넘어갔습니다. 교차운세 서버에는 저장하지 않았습니다."
+          ]
+        },
+        {
           "from": "주소와 주민등록번호는 받지 않습니다. 이름과 연락처도 결제창에 입력하는 정보 말고는 받지 않습니다.",
           "to": [
-            "주소와 주민등록번호는 받지 않습니다. 이름과 연락처도 결제창에 입력하는 정보 말고는 받지 않습니다.",
+            "주소와 주민등록번호는 받지 않습니다. 이름과 전화번호도 받지 않습니다.",
             "이름 궁합과 새해 연하장과 음력 도구에 적은 이름은 이용자의 브라우저에서만 쓰고 서버로 보내지 않습니다. 이름 궁합의 빈 칸 링크에는 이름의 획수만 들어갑니다."
           ]
         },
         {
           "from": "이용자가 요청한 풀이를 계산해 보여 주고 다시 열 수 있게 하는 데 씁니다. 유료 리포트의 결제와 환불, 문의 응대, 서비스 보안과 부정 이용 방지에도 씁니다.",
           "to": [
-            "이용자가 요청한 풀이를 계산해 보여 주고 다시 열 수 있게 하는 데 씁니다. 유료 리포트의 결제와 환불, 문의 응대, 서비스 보안과 부정 이용 방지에도 씁니다. 서비스가 얼마나 쓰이는지 세어 화면과 문장을 고치는 데도 씁니다."
+            "이용자가 요청한 풀이를 계산해 보여 주고 다시 열 수 있게 하는 데 씁니다. 예전에 결제한 유료 리포트의 환불, 문의 응대, 서비스 보안과 부정 이용 방지에도 씁니다. 서비스가 얼마나 쓰이는지 세어 화면과 문장을 고치는 데도 씁니다."
           ]
+        },
+        {
+          "from": "결제창에 입력하는 결제자 이름, 휴대폰 번호, 이메일은 결제창을 열고 결제를 처리하는 데만 쓰입니다.",
+          "to": []
         },
         {
           "from": "위 정보는 이용자가 요청한 풀이를 제공하는 데 필요해서 동의 없이 처리합니다(개인정보 보호법 제15조 제1항 제4호). 구매 기록은 전자상거래법에 따라 보존합니다(개인정보 보호법 제15조 제1항 제2호).",
@@ -85,6 +107,38 @@
           ]
         },
         {
+          "from": "직장 그룹의 멤버 기록과 남은 그룹 상세도 그 결과가 지워질 때 함께 지웁니다.",
+          "to": [
+            "직장 그룹의 멤버 기록도 그 결과가 지워질 때 함께 지웁니다."
+          ]
+        },
+        {
+          "from": "구매 기록은 전자상거래법 시행령 제6조에 따라 5년 동안 보관합니다. 이 기록은 결과 정보와 따로 보관하고 생년월일을 담지 않습니다.",
+          "to": [
+            "구매 기록은 전자상거래법 시행령 제6조에 따라 5년 동안 보관합니다. 이 기록은 결과 정보와 다른 표에 보관하고 생년월일을 담지 않습니다. 어느 결과의 리포트인지 알아보려고 결과나 궁합의 아이디를 담습니다. 결과를 지워도 이 기록은 5년 동안 남습니다."
+          ]
+        },
+        {
+          "from": "결제창에 입력하는 결제자 이름, 휴대폰 번호, 이메일은 교차운세가 저장하지 않으므로 따로 보관하지 않습니다.",
+          "to": []
+        },
+        {
+          "from": "결과를 지우면 그 결과로 만든 궁합과 그 결과의 그룹 멤버 자리와 그 결과가 든 남은 그룹 상세도 함께 지워집니다.",
+          "to": [
+            "결과를 지우면 그 결과로 만든 궁합과 그 결과의 반응 기록과 그룹 멤버 자리도 함께 지워집니다."
+          ]
+        },
+        {
+          "from": "그룹에서 나가면 멤버 목록에서 빠지고 다른 멤버의 화면과 다른 멤버가 산 그룹 상세에서 나와의 궁합이 사라집니다. 나가도 내 결과는 지워지지 않습니다. 결과까지 지우려면 결과 화면의 '이 결과 지우기'를 써 주세요.",
+          "to": [
+            "그룹에서 나가면 멤버 목록에서 빠지고 다른 멤버의 화면에서 나와의 궁합이 사라집니다. 나가도 내 결과는 지워지지 않습니다. 결과까지 지우려면 결과 화면의 '이 결과 지우기'를 써 주세요."
+          ]
+        },
+        {
+          "from": "그룹 상세를 산 멤버가 나가거나 그룹이 지워지면 산 멤버의 결과 페이지에 그때의 동료와의 그룹 상세가 남습니다. 여기에는 동료의 생년월일이 아니라 계산을 마친 점수와 문장만 남습니다. 그 동료가 결과를 지우거나 아직 있는 그룹에서 나가면 남은 상세에서도 그 동료와의 궁합을 지웁니다.",
+          "to": []
+        },
+        {
           "from": "서비스를 운영하려고 맡기는 일과 해외로 옮기는 정보는 아래 두 절에 따로 적습니다.",
           "to": [
             "서비스를 운영하려고 맡기는 일과 해외로 옮기는 정보는 아래 두 절과 「Google Analytics(분석 쿠키)」 절에 따로 적습니다."
@@ -97,6 +151,12 @@
           ]
         },
         {
+          "from": "포트원(PortOne)과 KG이니시스에 결제창 제공과 결제 처리를 맡깁니다. 결제창에 입력한 결제자 이름, 휴대폰 번호, 이메일이 이 두 곳으로 넘어가며 교차운세 서버에는 저장되지 않습니다.",
+          "to": [
+            "포트원(PortOne)과 KG이니시스에 예전 결제의 확인과 환불 처리를 맡깁니다. 지금은 새 결제를 맡기지 않습니다."
+          ]
+        },
+        {
           "from": "이전받는 자: Cloudflare, Inc. (101 Townsend Street, San Francisco, CA 94107, USA). 개인정보 문의 privacyquestions@cloudflare.com. 문의 메일은 Google LLC (1600 Amphitheatre Parkway, Mountain View, CA 94043, USA)도 받습니다. 개인정보 문의 googlekrsupport@google.com.",
           "to": [
             "이전받는 자: Cloudflare, Inc. (101 Townsend Street, San Francisco, CA 94107, USA). 개인정보 문의 privacyquestions@cloudflare.com. 문의 메일은 Google LLC (1600 Amphitheatre Parkway, Mountain View, CA 94043, USA)도 받습니다. 개인정보 문의 googlekrsupport@google.com. 분석 쿠키를 허용한 방문 기록의 이전은 「Google Analytics(분석 쿠키)」 절에 적습니다."
@@ -105,7 +165,7 @@
         {
           "from": "이전 항목: 생년월일, 태어난 곳, 태어난 시간, 성별, 닉네임, 결과 아이디, 구매 기록, 접속 기록. 메일로 문의하면 이메일 주소와 문의 내용도 옮겨집니다. 직장 그룹을 쓰면 그룹 멤버 기록과 남은 그룹 상세도 옮겨집니다.",
           "to": [
-            "이전 항목: 생년월일, 태어난 곳, 태어난 시간, 성별, 닉네임, 결과 아이디, 주마다 처음 연 시각, 결과에 고른 답, 뽑기 기록, 구매 기록, 접속 기록. 신년 운세에 넣은 생년월일은 계산하는 동안만 옮겨지고 저장되지 않습니다. 메일로 문의하면 이메일 주소와 문의 내용도 옮겨집니다. 직장 그룹을 쓰면 그룹 멤버 기록과 남은 그룹 상세도 옮겨집니다."
+            "이전 항목: 생년월일, 태어난 곳, 태어난 시간, 성별, 닉네임, 결과 아이디, 주마다 처음 연 시각, 결과에 고른 답, 뽑기 기록, 구매 기록, 접속 기록. 신년 운세에 넣은 생년월일은 계산하는 동안만 옮겨지고 저장되지 않습니다. 메일로 문의하면 이메일 주소와 문의 내용도 옮겨집니다. 직장 그룹을 쓰면 그룹 멤버 기록도 옮겨집니다."
           ]
         },
         {
@@ -140,12 +200,14 @@
         },
         {
           "from": "이 방침은 2026년 11월 25일부터 적용합니다.",
-          "to": ["이 방침은 {effectiveDate}부터 적용합니다."]
+          "to": [
+            "이 방침은 {effectiveDate}부터 적용합니다."
+          ]
         },
         {
           "from": "2026년 11월 25일에 바뀐 내용: 흔들어 뽑는 운세가 브라우저에 두는 쿠키 omikuji_token 과 저장하는 뽑기 기록, 그 기록을 쓰는 곳, 발급 기록과 쿠키의 보관 기간을 「처리하는 개인정보 항목」, 「보유 기간과 파기」, 「쿠키와 방문 통계」 절에 더했습니다. 바꾸는 이유는 흔들어 뽑는 운세를 열기 때문입니다. 나머지 내용은 같습니다.",
           "to": [
-            "{effectiveDate}에 바뀐 내용: 실제로 다루는 정보에 맞춰 문장을 고쳤습니다. Google Analytics 로 보내는 항목, 결과 링크를 받은 사람에게 보이는 것, 그룹 멤버에게 보이는 것, 쿠키와 브라우저 저장소, 들어온 길 기록, 주마다 처음 연 시각, 신년 운세와 날짜 도구에 넣은 생년월일을 자세히 적었습니다."
+            "{effectiveDate}에 바뀐 내용: 실제로 다루는 정보에 맞춰 문장을 고쳤습니다. Google Analytics 로 보내는 항목, 결과 링크를 받은 사람에게 보이는 것, 그룹 멤버에게 보이는 것, 쿠키와 브라우저 저장소, 들어온 길 기록, 주마다 처음 연 시각, 신년 운세와 날짜 도구에 넣은 생년월일을 자세히 적었습니다. 유료 리포트를 팔지 않는 지금에 맞춰 결제와 산 그룹 상세 문장도 고쳤습니다."
           ]
         }
       ]
@@ -183,6 +245,24 @@
           ]
         },
         {
+          "from": "If you use work group compatibility: the group ID, the time the group was created, the ID of the result that created the group, and for each member the result ID, the order of joining and the time of joining. If a member who bought the group details leaves the group, or the group is deleted, we also keep the scores, interpretation text and working tips for the colleagues who were in the group at that time.",
+          "to": [
+            "If you use work group compatibility: the group ID, the time the group was created, the ID of the result that created the group, and for each member the result ID, the order of joining and the time of joining."
+          ]
+        },
+        {
+          "from": "If you pay for a report: the product, the amount, the time of payment, the payment ID and the transaction number from PortOne and KG Inicis.",
+          "to": [
+            "We do not sell paid reports now, so we do not collect new payment information. Records of earlier payments contain the product, the ID of the result or compatibility result the report was opened for, the amount and currency, the times of payment, consent, opening and refund, the payment ID and the payment company's transaction number."
+          ]
+        },
+        {
+          "from": "Information you enter in the payment window: payer name (a nickname is fine), phone number and email address. We do not store it on our servers. It is passed only to PortOne and KG Inicis.",
+          "to": [
+            "The payer name, phone number and email address entered in the payment window in the past went only to the payment companies. We did not store them on our servers."
+          ]
+        },
+        {
           "from": "If you contact us: the email address you want the reply sent to, and what you wrote.",
           "to": [
             "If you contact us: the email address you want the reply sent to, and what you wrote.",
@@ -192,15 +272,19 @@
         {
           "from": "We do not collect your street address or any national identification number. We also do not collect your name or contact details other than what you enter in the payment window.",
           "to": [
-            "We do not collect your street address or any national identification number. We also do not collect your name or contact details other than what you enter in the payment window.",
+            "We do not collect your street address or any national identification number. We also do not collect your name or phone number.",
             "Names you enter in the name compatibility page, the New Year greeting card and the lunar date tool are used only in your browser. We do not send them to our server. A blank link from the name compatibility page contains only the number of strokes in a name."
           ]
         },
         {
           "from": "We use it to calculate and show the reading you asked for and to let you open it again. We also use it for payment and refunds for paid reports, for answering your questions, and for service security and preventing misuse.",
           "to": [
-            "We use it to calculate and show the reading you asked for and to let you open it again. We also use it for payment and refunds for paid reports, for answering your questions, and for service security and preventing misuse. We also count how much the service is used so we can improve its pages and sentences."
+            "We use it to calculate and show the reading you asked for and to let you open it again. We also use it for refunds of paid reports bought in the past, for answering your questions, and for service security and preventing misuse. We also count how much the service is used so we can improve its pages and sentences."
           ]
+        },
+        {
+          "from": "The payer name, phone number and email address you enter in the payment window are used only to open the payment window and process the payment.",
+          "to": []
         },
         {
           "from": "We process the information above without separate consent because it is needed to provide the reading you asked for. We keep purchase records because the law requires us to.",
@@ -245,10 +329,38 @@
           ]
         },
         {
+          "from": "The member records of a work group and any remaining group details are deleted when the result they belong to is deleted.",
+          "to": [
+            "The member records of a work group are deleted when the result they belong to is deleted."
+          ]
+        },
+        {
+          "from": "We keep purchase records for 5 years. We keep them separately from result information, and they do not contain a date of birth.",
+          "to": [
+            "We keep purchase records for 5 years. We keep them in a separate table from result information, and they do not contain a date of birth. They contain the ID of the result or compatibility result so we can tell which report it was. They stay for 5 years even if you delete the result."
+          ]
+        },
+        {
+          "from": "We do not store the payer name, phone number and email address you enter in the payment window, so there is nothing to keep.",
+          "to": []
+        },
+        {
           "from": "We keep contact emails for 1 year from the day we finish answering, and then delete them from the mailbox.",
           "to": [
             "We keep contact emails for 1 year from the day we finish answering, and then delete them from the mailbox.",
             "We keep draw records of the shake-and-draw fortune, including the share ID, for 130 days after they are issued and then delete them. The omikuji_token cookie disappears 130 days after your last draw."
+          ]
+        },
+        {
+          "from": "When you delete a result, the compatibility results made from it, its member places in groups and the remaining group details that contain it are deleted too.",
+          "to": [
+            "When you delete a result, the compatibility results made from it, its reaction records and its member places in groups are deleted too."
+          ]
+        },
+        {
+          "from": "When you leave a group, you are removed from the member list, and your compatibility with the others disappears from their screens and from the group details they bought. Your own result is not deleted when you leave. To delete the result too, use \"Delete this result\" on the result page.",
+          "to": [
+            "When you leave a group, you are removed from the member list, and your compatibility with the others disappears from their screens. Your own result is not deleted when you leave. To delete the result too, use \"Delete this result\" on the result page."
           ]
         },
         {
@@ -257,6 +369,10 @@
             "If the person who created a group deletes it, or the last member leaves, or the group has no members because results were deleted, we delete the group and its member list.",
             "If the person who created a group leaves it or deletes their result, the ID of that result stays in the group record for as long as the group exists. A deleted result cannot be opened again with this ID. We delete the ID when the group is deleted."
           ]
+        },
+        {
+          "from": "If a member who bought the group details leaves or the group is deleted, the group details with the colleagues of that time remain on that member's result page. They contain only calculated scores and sentences, not your colleagues' dates of birth. If that colleague deletes their result or leaves a group that still exists, we delete the compatibility with that colleague from the remaining details too.",
+          "to": []
         },
         {
           "from": "The work we hand to others to run the service and the information moved abroad are described separately in the next two sections.",
@@ -271,6 +387,12 @@
           ]
         },
         {
+          "from": "We have PortOne and KG Inicis provide the payment window and process payments. The payer name, phone number and email address you enter in the payment window go to PortOne and KG Inicis and are not stored on our servers.",
+          "to": [
+            "We have PortOne and KG Inicis confirm earlier payments and process refunds. We do not hand them new payments now."
+          ]
+        },
+        {
           "from": "Recipients: Cloudflare, Inc. (101 Townsend Street, San Francisco, CA 94107, USA). Privacy contact: privacyquestions@cloudflare.com. Contact emails are also received by Google LLC (1600 Amphitheatre Parkway, Mountain View, CA 94043, USA). Privacy contact: googlekrsupport@google.com.",
           "to": [
             "Recipients: Cloudflare, Inc. (101 Townsend Street, San Francisco, CA 94107, USA). Privacy contact: privacyquestions@cloudflare.com. Contact emails are also received by Google LLC (1600 Amphitheatre Parkway, Mountain View, CA 94043, USA). Privacy contact: googlekrsupport@google.com. The transfer of visit records where analytics cookies are allowed is described in \"Google Analytics (analytics cookies)\"."
@@ -279,7 +401,7 @@
         {
           "from": "Items: date of birth, place of birth, time of birth, gender, nickname, result ID, purchase records and access records. If you contact us by email, your email address and what you wrote are also transferred. If you use a work group, the group member records and any remaining group details are transferred too.",
           "to": [
-            "Items: date of birth, place of birth, time of birth, gender, nickname, result ID, the first opening time of each week, the answers you chose on a result, draw records, purchase records and access records. A date of birth entered for the New Year fortune is transferred only for the calculation and is not stored. If you contact us by email, your email address and what you wrote are also transferred. If you use a work group, the group member records and any remaining group details are transferred too."
+            "Items: date of birth, place of birth, time of birth, gender, nickname, result ID, the first opening time of each week, the answers you chose on a result, draw records, purchase records and access records. A date of birth entered for the New Year fortune is transferred only for the calculation and is not stored. If you contact us by email, your email address and what you wrote are also transferred. If you use a work group, the group member records are transferred too."
           ]
         },
         {
@@ -325,7 +447,7 @@
           "from": "This policy applies from November 1, 2026.",
           "to": [
             "This policy applies from {effectiveDate}.",
-            "Changes on {effectiveDate}: we rewrote sentences to match the information we actually handle. We now describe in detail what is sent to Google Analytics, what people who receive a result link can see, what group members can see, cookies and browser storage, records of how visits arrive, the first opening time of each week, and dates of birth entered in the New Year fortune and the date tools. We also added the cookie and records of the shake-and-draw fortune."
+            "Changes on {effectiveDate}: we rewrote sentences to match the information we actually handle. We now describe in detail what is sent to Google Analytics, what people who receive a result link can see, what group members can see, cookies and browser storage, records of how visits arrive, the first opening time of each week, and dates of birth entered in the New Year fortune and the date tools. We also added the cookie and records of the shake-and-draw fortune. Because we do not sell paid reports now, we also changed the sentences about payments and purchased group details."
           ]
         }
       ]
