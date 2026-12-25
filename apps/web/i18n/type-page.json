@@ -1,11 +1,14 @@
 {
   "ko": {
-    "shownAs": "결과에서는 {names}도 보여요"
+    "shownAs": "결과에서는 {names}도 보여요",
+    "nameFrame": "{name}"
   },
   "en": {
-    "shownAs": "On result pages, this type can also show up as {names}."
+    "shownAs": "On result pages, this type can also show up as {names}.",
+    "nameFrame": "{name}"
   },
   "ja": {
-    "shownAs": "結果画面では{names}と表示されることもあります。"
+    "shownAs": "結果画面では{names}と表示されることもあります。",
+    "nameFrame": "「{name}」"
   }
 }
