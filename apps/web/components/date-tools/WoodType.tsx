@@ -37,11 +37,13 @@ export const ELEMENT_BAND: Readonly<Record<SajuElement, string>> = {
 const FACE = {
   plain: "bg-(--kr-yeonchija) text-(--kr-ottchil) dark:bg-(--kr-ink-muted) dark:text-(--kr-mosi)",
   me: "bg-(--kr-ottchil) text-(--kr-saemosi) dark:bg-(--kr-chija) dark:text-(--kr-ottchil)",
+  lit: "bg-(--kr-jagae) text-(--kr-ottchil)",
 } as const;
 
 const SIDE = {
   plain: "border-(--kr-chija-mid) dark:border-(--kr-seam-night)",
   me: "border-(--kr-ink-muted) dark:border-(--kr-chija-mid)",
+  lit: "border-(--kr-jagae-deep)",
 } as const;
 
 export function WoodType({
@@ -50,6 +52,7 @@ export function WoodType({
   element,
   named = false,
   me = false,
+  lit = false,
   stacked = false,
   uxKey,
   size = "cell",
@@ -61,13 +64,15 @@ export function WoodType({
   named?: boolean;
   element: string;
   me?: boolean;
+  /** 신살 화면이 찾은 글자다. 자개빛으로 켠다. */
+  lit?: boolean;
   /** 소리와 오행을 두 줄로 나눈다. 로마자나 태국 글자로 적는 언어다. */
   stacked?: boolean;
   /** 간지 이름을 담은 자리에 붙인다. */
   uxKey?: string;
   size?: "cell" | "large";
 }): JSX.Element {
-  const look = me ? "me" : "plain";
+  const look = lit ? "lit" : me ? "me" : "plain";
   const glyph = glyphOf(letter);
   const large = size === "large";
   return (

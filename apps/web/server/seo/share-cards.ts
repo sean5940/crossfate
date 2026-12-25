@@ -13,6 +13,7 @@ import { typeNames } from "@crossfate/narrate";
 
 import { dateWords } from "@/components/date-tools/messages";
 import { omikujiForeignCopy } from "@/components/omikuji/copy-by-locale";
+import { calendarCopy } from "@/content/calendar";
 import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import { STEM_ELEMENT, stemIdOf, type Stem } from "@/content/date-tools/codes";
 import { manseDayCopy } from "@/content/date-tools/manse/day";
@@ -27,8 +28,11 @@ import { DATE_TOOL_ENTRIES, type DateTool } from "@/lib/date-tools/entries";
 import { EXAMPLE_BIRTH } from "@/lib/date-tools/manse-example";
 import { dayCardFile } from "@/lib/date-tools/shared-day";
 import { sonnalMonthOf, type SonnalMonth } from "@/lib/date-tools/sonnal";
+import { CARD_SLUGS } from "@/lib/sinsal/cards";
+import { findGuide as findSystem } from "@/lib/systemGuide";
 import { birthYearPack } from "@/server/birth-year/packs";
 import { yearNames } from "@/server/birth-year/view";
+import { CALENDAR_MONTHS, isRestDay } from "@/server/calendar/year-calendar";
 import { sonnalCalendar, sonnalMonthName } from "@/server/date-tools/sonnal";
 import { DDI_SLUGS, ddiSlugOf, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
 import { isOmikujiLocale } from "@/server/omikuji/paths";
@@ -97,7 +101,13 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   legal: (_, locale) => defaultShareCard(locale),
   // 종 화면은 울린 횟수마다 구워 둔 종 그림(`public/bell-art`)을 `ownImage` 로 단다.
   bell: (_, locale) => defaultShareCard(locale),
-  system: (page, locale) => ({ ...headed(page, locale), art: { kind: "system", slugs: [slugOf(page)] } }),
+  system: (page, locale) => {
+    const guide = findSystem(locale, slugOf(page));
+    if (!guide) throw new Error(`${page.key} 의 ${locale} 판을 찾지 못했습니다`);
+    // 검색용으로 길게 적은 h1 은 그림에 넘쳐 짧은 틀을 쓴다.
+    const title = fmt(getMessages(locale).ui.systemPage.title, { name: guide.name });
+    return { file: fileOf(page), title, art: { kind: "system", slugs: [guide.slug] } };
+  },
   compare: (page, locale) => {
     const guide = findCompare(locale, slugOf(page));
     if (!guide) throw new Error(`${page.key} 의 ${locale} 판을 찾지 못했습니다`);
@@ -181,6 +191,17 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
       art: { kind: "ddi", slugs: [ddiOfYear(year)] },
     };
   },
+  calendar: (page, locale) => {
+    if (!isAppLocale(locale)) throw new Error(`${locale} 의 달력 글이 없습니다`);
+    return { file: fileOf(page), ...calendarCopy(locale).share, art: seollalMonthArt(dateToolCopy(locale)) };
+  },
+  sinsal_index: (page) => ({ file: fileOf(page), title: "내 사주에 든\n신살 찾기", line: "서른두 가지를 한 번에 봐요", art: { kind: "sinsal", slugs: ["dohwasal", "cheoneulgwiin", "yeokmasal"] } }),
+  sinsal: (page, locale) => ({
+    file: fileOf(page),
+    title: `${publicPageHeading(page, locale)},\n내 사주에 있을까`,
+    line: "생년월일만 넣으면 찾아 드려요",
+    art: { kind: "sinsal", slugs: CARD_SLUGS.filter((slug) => slug === page.slug) },
+  }),
   guide_index: (page, locale) => ({ file: fileOf(page), title: publicPageTitle(page, locale), art: { kind: "book" } }),
   guide: (page, locale) => ({ file: fileOf(page), title: guideCardTitle(publicPageTitle(page, locale), locale), art: { kind: "book" } }),
 };
@@ -257,6 +278,18 @@ function sonnalArt(month: SonnalMonth, { date }: DateToolCopy): ShareArt {
     firstWeekday: days[0]?.weekday ?? 0,
     length: days.length,
     marked: sonFreeDays.map(({ day }) => day),
+  };
+}
+
+/** 설 연휴 나흘과 일요일을 칠한 2월 달력이다. */
+function seollalMonthArt({ date }: DateToolCopy): ShareArt {
+  const days = CALENDAR_MONTHS[1]?.days ?? [];
+  return {
+    kind: "month",
+    label: dateWords(date, "2027-02").month,
+    firstWeekday: days[0]?.weekday ?? 0,
+    length: days.length,
+    marked: days.filter(isRestDay).map(({ day }) => day),
   };
 }
 

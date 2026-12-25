@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { GUIDE_COLUMNS, GuideEndBlocks } from "@/components/guides/GuideArticleView";
+import { GuideCompareBlock } from "@/components/guides/GuideCompareBlock";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
@@ -12,7 +13,7 @@ import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
 import { pageContext } from "@/i18n/server";
-import { compareDescription, compareGuides, compareNames, findCompare } from "@/lib/compareGuide";
+import { compareDescription, compareGuides, compareHeading, compareMetaTitle, compareNames, findCompare } from "@/lib/compareGuide";
 import { relatedReadingFor } from "@/server/guides/cluster-related";
 import { isGuideLang } from "@/server/guides/guide-types";
 import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
@@ -33,10 +34,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const guide = findCompare(locale, (await params).slug);
   if (!guide) return { title: ui.meta.notFoundTitle };
 
-  const { left, right } = compareNames(locale, guide);
   const page = findPublicPage(`compare:${guide.slug}`);
-  // 한국어 틀은 "태국 점성술와", "수비학가"가 나오지 않게 받침을 보고 조사를 고른다.
-  const text = { title: fmt(ui.comparePage.metaTitle, { left, right }), description: compareDescription(locale, guide) };
+  const text = { title: compareMetaTitle(locale, guide), description: compareDescription(locale, guide) };
   return {
     ...text,
     alternates: page ? alternatesMetadata(page, locale) : undefined,
@@ -52,6 +51,7 @@ export default async function ComparePage({ params }: Params) {
   if (!guide) notFound();
 
   const { left, right } = compareNames(locale, guide);
+  const heading = compareHeading(locale, guide);
   const ld = webPageJsonLdBlock(
     findPublicPage(`compare:${guide.slug}`),
     locale,
@@ -70,9 +70,9 @@ export default async function ComparePage({ params }: Params) {
         {ld && <JsonLdScript json={ld} />}
         <PatchGrid columns={1} className="min-w-0 self-start">
           <Patch tone="kr-saemosi" weave>
-            <h1 className={KR_HEADLINE}>
-              {fmt(t.titlePair, { left, right })}
-              <span className="mt-1 block">{t.titleQuestion}</span>
+            <h1 className={`${KR_HEADLINE} break-keep wrap-break-word`}>
+              {heading.pair}
+              <span className="mt-1 block">{heading.question}</span>
             </h1>
             <p className={`mt-3 ${KR_LABEL} text-(--kr-text-muted)`}>{guide.tagline}</p>
           </Patch>
@@ -109,6 +109,12 @@ export default async function ComparePage({ params }: Params) {
               </table>
             </div>
           </section>
+
+          {guideLang && guide.systems && (
+            <div data-ui="patch" className={patchClass("kr-saemosi")}>
+              <GuideCompareBlock copy={GUIDE_UI_COPY[guideLang]} lead={guide.systems.lead} rows={guide.systems.rows} className="" />
+            </div>
+          )}
 
           <section data-ui="patch" className={patchClass("kr-saemosi")}>
             <h2 className={KR_BRAND}>{t.whenTitle}</h2>

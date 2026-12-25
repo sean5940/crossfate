@@ -167,7 +167,7 @@ describe("표지가 붙은 주소로 연 화면", () => {
       expect(await open({ share: surface }), `${name} 표지가 붙은 주소`).toEqual(plain);
     }
 
-    for (const url of [`${ORIGIN}/guides/what-is-saju`, `${ORIGIN}/en/guides/what-is-saju`]) {
+    for (const url of [`${ORIGIN}/guides/day-master`, `${ORIGIN}/en/guides/day-master`]) {
       const plain = await openUrl(url, {});
       expect(plain.status, `${url} 상태`).toBe(200);
       expect(plain.main.length, `${url} 본문 길이`).toBeGreaterThan(0);

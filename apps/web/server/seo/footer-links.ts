@@ -19,6 +19,7 @@ export interface FooterLink {
 const TOOL_KEYS = [
   "newyear",
   "newyear_ddi_index",
+  `calendar:${NEWYEAR_TARGET_YEAR}`,
   "omikuji",
   "date_tool:manse",
   "date_tool:iljin",
@@ -26,6 +27,7 @@ const TOOL_KEYS = [
   "sonnal:index",
   "age",
   "samjae",
+  "sinsal_index",
 ];
 const READING_KEYS = [`year_info:${NEWYEAR_TARGET_YEAR}`, "guide_index", "type_index"];
 
