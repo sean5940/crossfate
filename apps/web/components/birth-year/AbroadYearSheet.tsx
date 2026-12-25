@@ -6,9 +6,12 @@ import { kitAlt } from "@/components/newyear/newyear-copy";
 import { NewyearHeadPanel } from "@/components/newyear/NewyearHead";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { calendarCopy } from "@/content/calendar";
+import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
 import type { AbroadYear, AbroadYearLocale } from "@/i18n/birth-year-locales";
+import { isKoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { yearInfoPath } from "@/lib/birth-year/years";
 import { CALENDAR_PATH } from "@/lib/calendar/paths";
+import { KOREAN_NAME_PATH } from "@/lib/korean-name/paths";
 import { abroadYearView } from "@/server/birth-year/abroad-view";
 import { CALENDAR_YEAR } from "@/server/calendar/year-calendar";
 import { DDI_HANJA, ddiSlugOf } from "@/server/newyear/constants";
@@ -173,6 +176,7 @@ export function AbroadYearSheet({ locale, year, now }: { locale: AbroadYearLocal
           { key: "ddi_before", href: `/newyear/ddi/${ddiSlugOf(view.previousBranch)}`, label: copy.nav.horse },
           { key: "ddi_index", href: "/newyear/ddi", label: ddiStoryCopy(locale).hub.title },
           { key: "birth", href: "/birth", label: copy.nav.birth },
+          ...(isKoreanNameIndexedLocale(locale) ? [{ key: "korean_name", href: KOREAN_NAME_PATH, label: KOREAN_NAME_ENTRY[locale].name }] : []),
           { key: "bell", href: "/bell", label: copy.nav.bell },
         ]}
       />

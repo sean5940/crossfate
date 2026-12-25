@@ -2,9 +2,11 @@
 import { newyearCopy } from "@/components/newyear/newyear-copy";
 import { dateToolCopy } from "@/content/date-tools";
 import { featureExpressions } from "@/content/expressions";
+import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
 import type { AppLocale } from "@/i18n/config";
 import en from "@/i18n/en/home-jogakbo.json";
 import ko from "@/i18n/ko/home-jogakbo.json";
+import { isKoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { LOCALE_SCREENS } from "@/i18n/locale-screens";
 import { isNewyearLocale } from "@/i18n/newyear-locales";
 import type { DateTool } from "@/lib/date-tools/entries";
@@ -54,6 +56,7 @@ export function homeFeatureCopy(locale: AppLocale, entry: FeatureEntry): Feature
     return screenMessages({ name, desc });
   }
   if (locale === "ko") return screenMessages(HOME_FEATURE_COPY_KO[entry.key] ?? null);
+  if (entry.key === "korean_name") return isKoreanNameIndexedLocale(locale) ? screenMessages(KOREAN_NAME_ENTRY[locale]) : null;
   // 신년 화면은 번역을 마친 언어마다 입구 글을 함께 갖는다.
   if (entry.key === "newyear" && locale !== "en" && isNewyearLocale(locale)) {
     const { name, desc } = newyearCopy(locale).entry;

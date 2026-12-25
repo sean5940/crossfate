@@ -27,10 +27,13 @@ function pageRoutes(): string[] {
     .sort();
 }
 
+/** 한국어 화면이 없는 쪽이다. 한국 이름을 짓는 법은 외국 사람에게 알리는 글이라 한국어로 두지 않는다. */
+const FOREIGN_ONLY = ["/korean-name/how"];
+
 describe("LOCALE_ROUTE_TABLE", () => {
-  it("한국어 표는 실제 화면 파일과 같고 영어 표는 그 부분집합이다", () => {
-    expect([...LOCALE_ROUTE_TABLE.ko].sort()).toEqual(pageRoutes());
-    expect(LOCALE_ROUTE_TABLE.en.filter((route) => !hasLocaleRoute("ko", route))).toEqual([]);
+  it("한국어 표는 외국어에만 있는 쪽을 뺀 실제 화면 파일과 같고 영어 표는 거기에 그 쪽을 더한 것의 부분집합이다", () => {
+    expect([...LOCALE_ROUTE_TABLE.ko].sort()).toEqual(pageRoutes().filter((route) => !FOREIGN_ONLY.includes(route)));
+    expect(LOCALE_ROUTE_TABLE.en.filter((route) => !hasLocaleRoute("ko", route))).toEqual(FOREIGN_ONLY);
   });
 
   it("영어에 없는 화면은 그룹 결제다", () => {
