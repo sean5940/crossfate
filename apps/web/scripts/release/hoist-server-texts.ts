@@ -22,7 +22,6 @@ const READ_NAME = "__crossfateText";
 /** 묶음에 적힌 길이가 이보다 짧으면 호출로 바꿔도 줄지 않아 그대로 둔다. */
 const MIN_SOURCE_LENGTH = 48;
 
-// eslint-disable-next-line no-control-regex -- ASCII 밖 글자가 있는지 본다
 const NON_ASCII = /[^\x00-\x7f]/;
 
 type AstNode = Node & Record<string, unknown>;
