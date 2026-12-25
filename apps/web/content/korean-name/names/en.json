@@ -1,0 +1,674 @@
+{
+ "names": {
+  "1": {
+   "meaning": "a garden where the arts grow",
+   "say": "yeh-wuhn"
+  },
+  "2": {
+   "meaning": "a forest where talents grow like trees",
+   "say": "yeh-rim"
+  },
+  "3": {
+   "meaning": "a sacred herb, soft to the touch",
+   "say": "jee-yoo"
+  },
+  "4": {
+   "meaning": "a sacred herb of pure and elegant form",
+   "say": "jee-ah"
+  },
+  "5": {
+   "meaning": "an elegance that stands out in any crowd",
+   "say": "soo-ah"
+  },
+  "6": {
+   "meaning": "a sprout coming up like a good sign",
+   "say": "suh-ah"
+  },
+  "7": {
+   "meaning": "a sprout with the luster of jade",
+   "say": "ah-rin"
+  },
+  "8": {
+   "meaning": "a lotus blooming on clear water",
+   "say": "hah-rin"
+  },
+  "9": {
+   "meaning": "gentle grace in every movement",
+   "say": "yoo-nah"
+  },
+  "10": {
+   "meaning": "a graceful form shaped by art",
+   "say": "yeh-nah"
+  },
+  "11": {
+   "meaning": "a single blossom announcing a good sign",
+   "say": "suh-yuhng"
+  },
+  "12": {
+   "meaning": "a graceful lady beside a fragrant orchid",
+   "say": "hyeh-wuhn"
+  },
+  "13": {
+   "meaning": "wisdom that spreads like the scent of herbs",
+   "say": "jee-hoon"
+  },
+  "14": {
+   "meaning": "outstanding talent, open like a flower",
+   "say": "joon-yuhng"
+  },
+  "15": {
+   "meaning": "the main pillar, the first one raised",
+   "say": "joo-wuhn"
+  },
+  "16": {
+   "meaning": "a quick mind, first to understand",
+   "say": "min-soo"
+  },
+  "17": {
+   "meaning": "a wise, kind heart that shows at a glance",
+   "say": "hyun-soo"
+  },
+  "18": {
+   "meaning": "a blossom among people of talent",
+   "say": "yuhng-joon"
+  },
+  "19": {
+   "meaning": "wisdom that stands firm and unshaken",
+   "say": "jee-hwahn"
+  },
+  "20": {
+   "meaning": "a tree glossy with fresh moisture",
+   "say": "jeh-yoon"
+  },
+  "21": {
+   "meaning": "a strikingly wide stretch of open water",
+   "say": "soo-hoh"
+  },
+  "22": {
+   "meaning": "good timber with a gentle grain",
+   "say": "min-jeh"
+  },
+  "23": {
+   "meaning": "a path lined with blossoms",
+   "say": "doh-yuhng"
+  },
+  "24": {
+   "meaning": "a pillar you can lean on in peace",
+   "say": "joo-ahn"
+  },
+  "25": {
+   "meaning": "a royal garden full of wisdom",
+   "say": "jee-wuhn"
+  },
+  "26": {
+   "meaning": "someone outstanding even among the wise",
+   "say": "soo-hyun"
+  },
+  "27": {
+   "meaning": "a sacred herb wrapped in warmth",
+   "say": "jee-ohn"
+  },
+  "28": {
+   "meaning": "a courtyard that opens onto a garden",
+   "say": "juhng-wuhn"
+  },
+  "29": {
+   "meaning": "a treasure held in gentle hands",
+   "say": "yoo-jin"
+  },
+  "30": {
+   "meaning": "a bright mind full of wisdom",
+   "say": "jee-hyeh"
+  },
+  "31": {
+   "meaning": "wisdom given to others as kindness",
+   "say": "jee-uhn"
+  },
+  "32": {
+   "meaning": "insight that recognizes kindness",
+   "say": "yeh-uhn"
+  },
+  "33": {
+   "meaning": "a good sign within an act of kindness",
+   "say": "uhn-suh"
+  },
+  "34": {
+   "meaning": "a clear, bright light",
+   "say": "soh-hee"
+  },
+  "35": {
+   "meaning": "elegance like a clear sky",
+   "say": "min-ah"
+  },
+  "36": {
+   "meaning": "shining summer light",
+   "say": "hah-yuhng"
+  },
+  "37": {
+   "meaning": "a crystal of outstanding clarity",
+   "say": "soo-juhng"
+  },
+  "38": {
+   "meaning": "a good sign shining brightly",
+   "say": "suh-hee"
+  },
+  "39": {
+   "meaning": "elegance in every season",
+   "say": "shee-ah"
+  },
+  "40": {
+   "meaning": "wisdom that shows as elegance",
+   "say": "jee-ah"
+  },
+  "41": {
+   "meaning": "quiet, unhurried grace",
+   "say": "yoo-nah"
+  },
+  "42": {
+   "meaning": "wisdom as wide as the sky",
+   "say": "jee-hoh"
+  },
+  "43": {
+   "meaning": "sky above sky, vast and open",
+   "say": "min-hoh"
+  },
+  "44": {
+   "meaning": "kindness that fills the vast sky",
+   "say": "uhn-hoh"
+  },
+  "45": {
+   "meaning": "rain that falls at the right time",
+   "say": "shee-oo"
+  },
+  "46": {
+   "meaning": "light shining across the universe",
+   "say": "hyun-oo"
+  },
+  "47": {
+   "meaning": "a bright sky full of light",
+   "say": "suhng-min"
+  },
+  "48": {
+   "meaning": "a path lit by bright light",
+   "say": "doh-hyun"
+  },
+  "49": {
+   "meaning": "standing here beneath the open sky",
+   "say": "jeh-min"
+  },
+  "50": {
+   "meaning": "brilliant light that reaches far",
+   "say": "yoo-chahn"
+  },
+  "51": {
+   "meaning": "an achievement built on wisdom",
+   "say": "jee-hoon"
+  },
+  "52": {
+   "meaning": "wisdom that glows with light",
+   "say": "jee-hwahn"
+  },
+  "53": {
+   "meaning": "a heart that stays true over time",
+   "say": "shee-yoon"
+  },
+  "54": {
+   "meaning": "wisdom clear as an autumn sky",
+   "say": "jee-min"
+  },
+  "55": {
+   "meaning": "a moment that shines brightly",
+   "say": "shee-hyun"
+  },
+  "56": {
+   "meaning": "a place where there is joy",
+   "say": "jeh-ee"
+  },
+  "57": {
+   "meaning": "a sky stretching far into the distance",
+   "say": "yoo-min"
+  },
+  "58": {
+   "meaning": "a high mountain glistening with moisture",
+   "say": "yoon-ah"
+  },
+  "59": {
+   "meaning": "a hillside bright with color",
+   "say": "cheh-uhn"
+  },
+  "60": {
+   "meaning": "a beautiful hill at the land's edge",
+   "say": "gah-uhn"
+  },
+  "61": {
+   "meaning": "hill after hill, stretching into the distance",
+   "say": "dah-uhn"
+  },
+  "62": {
+   "meaning": "kindness as great as a towering mountain",
+   "say": "ah-in"
+  },
+  "63": {
+   "meaning": "a good sign above a lofty mountain",
+   "say": "suh-ah"
+  },
+  "64": {
+   "meaning": "wisdom like the view from a mountaintop",
+   "say": "jee-ah"
+  },
+  "65": {
+   "meaning": "a graceful mountain rising high",
+   "say": "soo-ah"
+  },
+  "66": {
+   "meaning": "peak beyond peak, all rising high",
+   "say": "min-ah"
+  },
+  "67": {
+   "meaning": "a poem about a lofty mountain",
+   "say": "shee-ah"
+  },
+  "68": {
+   "meaning": "the gleam of jade on a high mountain",
+   "say": "ah-rin"
+  },
+  "69": {
+   "meaning": "wisdom that reaches the ends of the earth",
+   "say": "jee-uhn"
+  },
+  "70": {
+   "meaning": "the joy of standing on high ground",
+   "say": "ee-joon"
+  },
+  "71": {
+   "meaning": "a big, generous heart, like a high hill",
+   "say": "yoo-joon"
+  },
+  "72": {
+   "meaning": "a good sign seen from a steep hilltop",
+   "say": "joon-suh"
+  },
+  "73": {
+   "meaning": "a high hill overlooking wide open water",
+   "say": "joon-hoh"
+  },
+  "74": {
+   "meaning": "a castle high on a steep slope",
+   "say": "suhng-joon"
+  },
+  "75": {
+   "meaning": "a place where someone wise and good lives",
+   "say": "jeh-hyun"
+  },
+  "76": {
+   "meaning": "a quick-witted person holding ceremonial jade",
+   "say": "min-gyoo"
+  },
+  "77": {
+   "meaning": "a helping hand offered on a hillside",
+   "say": "uhn-oo"
+  },
+  "78": {
+   "meaning": "a castle standing where the land ends",
+   "say": "uhn-suhng"
+  },
+  "79": {
+   "meaning": "wisdom carried in a clay flute's song",
+   "say": "jee-hoon"
+  },
+  "80": {
+   "meaning": "a castle under the autumn sky",
+   "say": "suhng-min"
+  },
+  "81": {
+   "meaning": "a quick, bright mind, fully present",
+   "say": "min-jeh"
+  },
+  "82": {
+   "meaning": "a hill that is always there",
+   "say": "uhn-jeh"
+  },
+  "83": {
+   "meaning": "a place where bright light stays",
+   "say": "jeh-hee"
+  },
+  "84": {
+   "meaning": "the hill that stands out from the rest",
+   "say": "uhn-soo"
+  },
+  "85": {
+   "meaning": "ceremonial jade resting beside a spring",
+   "say": "gyoo-wuhn"
+  },
+  "86": {
+   "meaning": "a place where there is joy",
+   "say": "jeh-ee"
+  },
+  "87": {
+   "meaning": "the finest treasure among many",
+   "say": "soo-jin"
+  },
+  "88": {
+   "meaning": "a kindness kept in the heart like treasure",
+   "say": "hyeh-jin"
+  },
+  "89": {
+   "meaning": "a good sign beside someone wise and good",
+   "say": "suh-hyun"
+  },
+  "90": {
+   "meaning": "artistry prized like a rare treasure",
+   "say": "yeh-jin"
+  },
+  "91": {
+   "meaning": "artistic talent that glows like jade",
+   "say": "yeh-rin"
+  },
+  "92": {
+   "meaning": "a jade-like stone in bright light",
+   "say": "soh-min"
+  },
+  "93": {
+   "meaning": "a good sign on a gentle, warm day",
+   "say": "min-suh"
+  },
+  "94": {
+   "meaning": "beautiful jade kept as a treasure",
+   "say": "yoo-jin"
+  },
+  "95": {
+   "meaning": "a graceful bearing, lovely as fine jade",
+   "say": "yoo-nah"
+  },
+  "96": {
+   "meaning": "the glow of jade on a summer day",
+   "say": "hah-rin"
+  },
+  "97": {
+   "meaning": "a good sign within an act of kindness",
+   "say": "uhn-suh"
+  },
+  "98": {
+   "meaning": "a good sign that appears with elegance",
+   "say": "suh-ah"
+  },
+  "99": {
+   "meaning": "a helping hand, calm and steady",
+   "say": "jin-oo"
+  },
+  "100": {
+   "meaning": "standing steady under a vast sky",
+   "say": "oo-jin"
+  },
+  "101": {
+   "meaning": "a gifted person with a wise, good heart",
+   "say": "hyun-joon"
+  },
+  "102": {
+   "meaning": "the path of one who wears a crown hung with jade",
+   "say": "doh-yoon"
+  },
+  "103": {
+   "meaning": "an autumn sky filled with bright light",
+   "say": "min-hoh"
+  },
+  "104": {
+   "meaning": "talent that shines brightly in a crowd",
+   "say": "joon-hoh"
+  },
+  "105": {
+   "meaning": "wisdom that shines like a bright light",
+   "say": "jee-hoh"
+  },
+  "106": {
+   "meaning": "a wise and kind heart, wide as the sky",
+   "say": "hyun-oo"
+  },
+  "107": {
+   "meaning": "a jade-like stone, complete at last",
+   "say": "suhng-min"
+  },
+  "108": {
+   "meaning": "a steady presence, like the handle of a bronze cauldron",
+   "say": "jeh-hyun"
+  },
+  "109": {
+   "meaning": "a jade-like stone found at the right time",
+   "say": "shee-oo"
+  },
+  "110": {
+   "meaning": "a jade-like stone under the Kui constellation",
+   "say": "min-gyoo"
+  },
+  "111": {
+   "meaning": "a jade-like stone of outstanding grace",
+   "say": "soo-min"
+  },
+  "112": {
+   "meaning": "a treasure that appears as a good sign",
+   "say": "suh-jin"
+  },
+  "113": {
+   "meaning": "a wise heart that notices a good sign",
+   "say": "hyun-suh"
+  },
+  "114": {
+   "meaning": "a good sign seen in a jade-like stone",
+   "say": "suh-oo"
+  },
+  "115": {
+   "meaning": "a wise person who lives by reason",
+   "say": "ee-hyun"
+  },
+  "116": {
+   "meaning": "a river that enriches the land",
+   "say": "hah-yoon"
+  },
+  "117": {
+   "meaning": "bright light falling on rich, moist earth",
+   "say": "soh-yoon"
+  },
+  "118": {
+   "meaning": "wisdom flowing like a small stream",
+   "say": "jee-yuhn"
+  },
+  "119": {
+   "meaning": "graceful beauty, deep as a pool of water",
+   "say": "nah-yuhn"
+  },
+  "120": {
+   "meaning": "a good sign seen on the river",
+   "say": "suh-hah"
+  },
+  "121": {
+   "meaning": "a pearl glowing in the sunset",
+   "say": "joo-hah"
+  },
+  "122": {
+   "meaning": "the Milky Way, a silver river in the sky",
+   "say": "uhn-hah"
+  },
+  "123": {
+   "meaning": "a river running with clear water",
+   "say": "hah-rin"
+  },
+  "124": {
+   "meaning": "the refined charm of a clear waterside",
+   "say": "soo-ah"
+  },
+  "125": {
+   "meaning": "a river shining with many colors",
+   "say": "cheh-wuhn"
+  },
+  "126": {
+   "meaning": "artistry as clear as pure water",
+   "say": "yeh-rin"
+  },
+  "127": {
+   "meaning": "swimming toward a good sign",
+   "say": "suh-yuhng"
+  },
+  "128": {
+   "meaning": "a river that runs level and true",
+   "say": "hah-joon"
+  },
+  "129": {
+   "meaning": "a gifted person standing before the sea",
+   "say": "heh-joon"
+  },
+  "130": {
+   "meaning": "a great river under an autumn sky",
+   "say": "kahng-min"
+  },
+  "131": {
+   "meaning": "wisdom spreading wide like open water",
+   "say": "jee-hoh"
+  },
+  "132": {
+   "meaning": "a vast stretch of perfectly level water",
+   "say": "joon-hoh"
+  },
+  "133": {
+   "meaning": "a jade-like stone beneath wide waters",
+   "say": "min-hoh"
+  },
+  "134": {
+   "meaning": "a path refreshed by water",
+   "say": "doh-yoon"
+  },
+  "135": {
+   "meaning": "a fresh, dewy season",
+   "say": "shee-yoon"
+  },
+  "136": {
+   "meaning": "a land where fresh water lingers",
+   "say": "jeh-yoon"
+  },
+  "137": {
+   "meaning": "a wise heart, fair as level water",
+   "say": "hyun-joon"
+  },
+  "138": {
+   "meaning": "an autumn sky above the waterside",
+   "say": "min-soo"
+  },
+  "139": {
+   "meaning": "a helping heart, deep as a still pool",
+   "say": "yuhn-oo"
+  },
+  "140": {
+   "meaning": "a warm river flowing gently",
+   "say": "hah-ohn"
+  },
+  "141": {
+   "meaning": "the beauty of a warm, good heart",
+   "say": "gah-ohn"
+  },
+  "142": {
+   "meaning": "kindness as wide as the sea",
+   "say": "heh-in"
+  },
+  "143": {
+   "meaning": "a warm and gentle season",
+   "say": "shee-ohn"
+  }
+ },
+ "chars": {
+  "\u85dd": "art, talent",
+  "\u82d1": "royal garden",
+  "\u6797": "forest",
+  "\u829d": "sacred herb",
+  "\u67d4": "soft, gentle",
+  "\u96c5": "elegant, refined",
+  "\u79c0": "outstanding, graceful",
+  "\u745e": "good sign",
+  "\u82bd": "sprout, bud",
+  "\u7498": "luster of jade",
+  "\u8377": "lotus",
+  "\u6f7e": "clear water",
+  "\u5a1c": "graceful, lovely",
+  "\u82f1": "blossom, outstanding",
+  "\u8559": "fragrant orchid",
+  "\u5a9b": "graceful lady",
+  "\u667a": "wisdom",
+  "\u85b0": "fragrant herb",
+  "\u4fca": "talented, outstanding",
+  "\u67f1": "pillar",
+  "\u5143": "origin, foremost",
+  "\u654f": "quick, bright",
+  "\u8ce2": "wise and good",
+  "\u6853": "strong, steadfast",
+  "\u6893": "tree",
+  "\u6f64": "moist, lustrous",
+  "\u6d69": "vast, wide",
+  "\u65fc": "gentle, warm",
+  "\u6750": "timber, talent",
+  "\u9053": "path, way",
+  "\u5b89": "peaceful, calm",
+  "\u6eab": "warm, gentle",
+  "\u5ead": "courtyard",
+  "\u73cd": "treasure, precious",
+  "\u6167": "wise, bright",
+  "\u6069": "kindness, grace",
+  "\u777f": "wise, perceptive",
+  "\u662d": "bright, clear",
+  "\u7199": "bright, shining",
+  "\u65fb": "autumn sky",
+  "\u590f": "summer",
+  "\u6620": "to shine, reflect",
+  "\u6676": "clear, crystal",
+  "\u6642": "time, season",
+  "\u60a0": "far-reaching, unhurried",
+  "\u660a": "vast sky",
+  "\u96e8": "rain",
+  "\u70ab": "shining, bright",
+  "\u5b87": "universe, wide sky",
+  "\u665f": "bright, luminous",
+  "\u5728": "to be present",
+  "\u71e6": "brilliant",
+  "\u52f3": "merit, achievement",
+  "\u7165": "bright, glowing",
+  "\u5141": "sincere, true",
+  "\u6021": "joyful, glad",
+  "\u5ce8": "lofty mountain",
+  "\u5f69": "color, brilliance",
+  "\u57a0": "hillside, land's edge",
+  "\u4f73": "beautiful, fine",
+  "\u591a": "many",
+  "\u4ec1": "kind, humane",
+  "\u5cb7": "name of a mountain range",
+  "\u8a69": "poetry",
+  "\u57c8": "high, steep",
+  "\u88d5": "generous, plentiful",
+  "\u57ce": "castle, fortress",
+  "\u572d": "ceremonial jade tablet",
+  "\u7950": "to help",
+  "\u58ce": "clay flute",
+  "\u6e90": "source, spring",
+  "\u60e0": "kindness",
+  "\u73c9": "jade-like stone",
+  "\u745c": "beautiful jade",
+  "\u93ad": "calm, steady",
+  "\u4f51": "to help",
+  "\u73a7": "jade crown pendant",
+  "\u93ac": "bright",
+  "\u6210": "to complete",
+  "\u9249": "cauldron handle",
+  "\u7440": "jade-like stone",
+  "\u594e": "an old constellation",
+  "\u7406": "reason, order",
+  "\u6cb3": "river",
+  "\u6d93": "small stream",
+  "\u6df5": "deep pool",
+  "\u73e0": "pearl",
+  "\u971e": "sunset glow",
+  "\u9280": "silver",
+  "\u6d19": "waterside",
+  "\u6c85": "name of a river",
+  "\u6cf3": "to swim",
+  "\u6e96": "level, standard",
+  "\u6d77": "sea",
+  "\u6c5f": "great river",
+  "\u5609": "beautiful, good"
+ }
+}
