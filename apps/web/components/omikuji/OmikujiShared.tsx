@@ -12,10 +12,13 @@ import type { JSX } from "react";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 import { KR_BODY, KR_CAPTION, KR_DISPLAY, KR_READING } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
-import { formatDrawDateKo } from "@/server/omikuji/paths";
+import { OMIKUJI_GRADE_NAMES_KO } from "@/server/omikuji/grades";
+import type { OmikujiLocale } from "@/server/omikuji/paths";
 import type { OmikujiSharedView } from "@/server/omikuji/result-view";
 
 import type { OmikujiSharedCopy } from "./copy";
+import { omikujiCopy } from "./copy-by-locale";
+import { OMIKUJI_LEGACY_NOTE_EN } from "./copy.en";
 import { INK_ART_GROUND_CLASS, LEGACY_PAPER_CLASS, LEGACY_SEAL_ON_ART_CLASS } from "./legacy-paper";
 import { uxKeyE20261119I2, uxKeyI2 } from "./ux-key";
 
@@ -25,14 +28,17 @@ export function OmikujiShared(props: {
   view: OmikujiSharedView;
   copy: OmikujiSharedCopy;
   drawHref: string;
+  locale?: OmikujiLocale;
 }): JSX.Element {
-  const { view, copy, drawHref } = props;
+  const { view, copy, drawHref, locale = "ko" } = props;
+  // 옛 판의 시조와 풀이는 한국어뿐이다. 영어 화면에서는 원문임을 밝히고 언어를 표시한다.
+  const original = locale === "ko" ? undefined : "ko";
   const [chojang, jungjang, jongjang] = view.sijo;
   return (
     <div className="max-w-140 [overflow-wrap:anywhere]">
       <TrackOnMount event="omikuji_shared_view" params={{ grade: view.grade }} />
       <p data-ux-key={uxKeyE20261119I2("03", "shared_date")} className={`${KR_CAPTION} text-(--kr-text-muted)`}>
-        {formatDrawDateKo(view.kstDay)}
+        {omikujiCopy(locale).drawDate(view.kstDay)}
       </p>
       <h1 data-ux-key={uxKeyE20261119I2("03", "grade_name")} className={`mt-1 ${KR_DISPLAY}`}>
         {view.gradeName}
@@ -45,16 +51,17 @@ export function OmikujiShared(props: {
           alt={view.inkAlt}
           className={`h-24 w-full object-contain ${INK_ART_GROUND_CLASS}`}
         />
-        <div className={`mt-3 ${KR_READING}`}>
+        <div lang={original} className={`mt-3 ${KR_READING}`}>
           <p data-ux-key={key("sijo_chojang")}>{chojang}</p>
           <p data-ux-key={key("sijo_jungjang")}>{jungjang}</p>
           <p data-ux-key={key("sijo_jongjang")}>{jongjang}</p>
         </div>
         <span aria-hidden="true" className={`absolute top-4 right-4 ${LEGACY_SEAL_ON_ART_CLASS}`}>
-          {view.gradeName}
+          {OMIKUJI_GRADE_NAMES_KO[view.grade]}
         </span>
       </figure>
-      <p data-ux-key={uxKeyE20261119I2("03", "reading_summary")} className={`mt-4 ${KR_BODY}`}>
+      {original !== undefined && <p className={`mt-4 ${KR_CAPTION} text-(--kr-text-muted)`}>{OMIKUJI_LEGACY_NOTE_EN}</p>}
+      <p lang={original} data-ux-key={uxKeyE20261119I2("03", "reading_summary")} className={`mt-4 ${KR_BODY}`}>
         {view.readingSummary}
       </p>
       <div className="mt-4 border-t border-(--kr-seam-line) pt-4">

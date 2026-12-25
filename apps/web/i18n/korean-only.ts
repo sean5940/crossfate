@@ -5,8 +5,8 @@
 import { koreanOnlyPath } from "../lib/date-tools/entries";
 import { isNewyearLocale } from "./newyear-locales";
 
-/** 아래 주소까지 모두 한국어에만 있는 첫 마디다. `omikuji` 는 `/santong` 으로 넘어가는 옛 주소다. */
-const KOREAN_ONLY_SECTIONS: ReadonlySet<string> = new Set(["group", "omikuji", "santong"]);
+/** 아래 주소까지 모두 한국어에만 있는 첫 마디다. `omikuji` 는 `/santong` 으로 넘어가는 옛 한국어 주소라 영어 주소가 없다. */
+const KOREAN_ONLY_SECTIONS: ReadonlySet<string> = new Set(["group", "omikuji"]);
 
 export function koreanOnlyPage(pathname: string): boolean {
   const segments = pathname.split("/").filter(Boolean);
@@ -15,8 +15,8 @@ export function koreanOnlyPage(pathname: string): boolean {
   return KOREAN_ONLY_SECTIONS.has(segments[0] ?? "") || koreanOnlyPath(pathname);
 }
 
-/** 한국어와 영어에만 있는 첫 마디다. 해설 글과 약관은 다른 언어 번역이 없다. 결제 화면(`…/checkout`)도 두 언어뿐이다. */
-const KOREAN_ENGLISH_SECTIONS: ReadonlySet<string> = new Set(["guides", "legal"]);
+/** 한국어와 영어에만 있는 첫 마디다. 해설 글과 약관, 산통 뽑기는 다른 언어 번역이 없다. 결제 화면(`…/checkout`)도 두 언어뿐이다. */
+const KOREAN_ENGLISH_SECTIONS: ReadonlySet<string> = new Set(["guides", "legal", "santong"]);
 
 /**
  * 언어 접두어를 뗀 경로와 방문자가 고른 언어를 받는다. 참이면 그 언어 화면이 없어 영어 화면을 보인다.

@@ -114,7 +114,7 @@ describe("결과 본문 모델 조립", () => {
     ]);
   });
 
-  it("화면 언어 읽기에 정본 항목 키의 문장이 없으면 그 반응 항목은 정본 읽기의 글을 쓴다", () => {
+  it("화면 언어 읽기에 정본 항목 키의 문장이 없으면 그 반응 항목을 뺀다", () => {
     const localized = readingWith(6, {
       locale: "en",
       personality: {
@@ -123,7 +123,7 @@ describe("결과 본문 모델 조립", () => {
       },
     });
     const model = assemble(localized, { isCreator: true, epic: { canonicalReading: readingWith(6) } });
-    expect(model.reactions?.items.map((i) => i.text)).toEqual(["feature0", "feature1", "feature2", "특징3"]);
+    expect(model.reactions?.items.map((i) => i.text)).toEqual(["feature0", "feature1", "feature2"]);
   });
 
   it("반응 항목이 있는 창작자 모델만 reaction_view 의 variant 로 결과의 세부형 코드를 싣는다", () => {

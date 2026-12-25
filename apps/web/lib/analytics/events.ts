@@ -85,7 +85,7 @@ export interface AnalyticsEventParamMap {
   omikuji_saju_cta_view: { grade: OmikujiAnyGrade };
   omikuji_saju_cta_click: { grade: OmikujiAnyGrade };
   omikuji_shared_view: { grade: OmikujiAnyGrade };
-  // 한국어 첫 화면의 뽑기 입구를 눌렀다(ADR-0055 2.2). 자리 값은 home 하나뿐이다.
+  // 첫 화면의 뽑기 입구를 눌렀다(ADR-0055 2.2). 자리 값은 home 하나뿐이다.
   omikuji_entry_click: { placement: "home" };
   // 출생 정보 입력을 시작한 사실만 보낸다. 매개변수는 없다. 보내는 코드는 뒤 task 가 둔다.
   calc_start: Record<never, never>;

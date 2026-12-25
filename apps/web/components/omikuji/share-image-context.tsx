@@ -17,6 +17,8 @@ const CAPTURE_HOLDER = "pointer-events-none absolute left-0 top-0 h-0 w-0 overfl
 interface ShareImageHandle {
   ensure(): Promise<Blob>;
   ready(): Blob | null;
+  /** 저장하거나 보낼 파일의 이름이다. 없으면 기본 이름을 쓴다. */
+  fileName?: string;
 }
 
 const NO_PROVIDER: ShareImageHandle = {
@@ -29,11 +31,13 @@ const ShareImageContext = createContext<ShareImageHandle>(NO_PROVIDER);
 export function OmikujiShareImageProvider(props: {
   spec: ShareImageSpec;
   children: ReactNode;
+  fileName?: string;
   render?: (spec: ShareImageSpec) => Promise<Blob>;
 }): JSX.Element {
   const pending = useRef<Promise<Blob> | null>(null);
   const done = useRef<Blob | null>(null);
   const latest = useRef(props);
+  const { fileName } = props;
   useEffect(() => {
     latest.current = props;
   });
@@ -58,8 +62,9 @@ export function OmikujiShareImageProvider(props: {
         return pending.current;
       },
       ready: () => done.current,
+      fileName,
     }),
-    [],
+    [fileName],
   );
 
   // 이미지는 canvas 로 그려 DOM 틀이 없다. 화면 밖 저장 틀은 안이 빈 0×0 상자 하나로 자식 뒤에 둔다(ADR-0050 6절).

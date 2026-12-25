@@ -17,10 +17,11 @@ export const JA_GRADE_NAMES: Readonly<Record<string, string>> = {
   daikyo: "\u5927\u51f6", // 대흉
 };
 
-/** 테스트 계획 2절 「출처 확인 기록」 표의 주소 열이다. */
+/** 테스트 계획 2절 「출처 확인 기록」 표의 주소 열이다. 영어 뽑기 자료의 셋은 산통점·내학·토정비결 항목으로 바꿨다(2026-12-24 확인). */
 export const SOURCE_URLS: readonly string[] = [
-  "https://en.wikipedia.org/wiki/O-mikuji",
-  "https://kyoto.travel/en/travel-inspiration/omikuji-fortune/",
+  "https://encykorea.aks.ac.kr/Article/E0026384",
+  "https://encykorea.aks.ac.kr/Article/E0012583",
+  "https://encykorea.aks.ac.kr/Article/E0059207",
   "https://www.asoview.com/note/8185/",
   "https://allabout.co.jp/gm/gc/220579/2/",
   "https://sajuplus.com/jp/home",

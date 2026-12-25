@@ -23,9 +23,11 @@ const EPIC = "ux.epic_20261102.01";
 const FIRST = "ux.home_first_screen_ac.01";
 const DRAW = "ux.ko_omikuji_2026_11.01";
 
-const CARD_KEYS = ["personal", "group", "match"].flatMap((card) =>
+const CARD_KEYS = ["personal", "match"].flatMap((card) =>
   ["", "_name", "_desc"].map((part) => `${EPIC}.card_${card}${part}`),
 );
+/** 그룹 화면은 한국어에만 있다. */
+const GROUP_CARD_KEYS = ["", "_name", "_desc"].map((part) => `${EPIC}.card_group${part}`);
 const SYSTEM_KEYS = ["saju", "western", "numerology", "thai"].flatMap((slug) =>
   ["", "_name", "_desc"].map((part) => `${FIRST}.system_${slug}${part}`),
 );
@@ -44,6 +46,8 @@ const COMMON_KEYS = [
   `${FIRST}.systems`,
   ...SYSTEM_KEYS,
   `${FIRST}.agree_notice`,
+  `${DRAW}.omikuji_entry_lead`,
+  `${DRAW}.omikuji_entry`,
 ];
 const DATE_TOOL_KEYS = ["manseryeok", "iljin", "taekil"].flatMap((feature) =>
   ["", "_name", "_desc"].map((part) => `${S3}.feature_${feature}${part}`),
@@ -51,9 +55,8 @@ const DATE_TOOL_KEYS = ["manseryeok", "iljin", "taekil"].flatMap((feature) =>
 const KO_KEYS = [
   `${S3}.lang_en`,
   `${S3}.types_link`,
-  `${DRAW}.omikuji_entry_lead`,
-  `${DRAW}.omikuji_entry`,
   ...DATE_TOOL_KEYS,
+  ...GROUP_CARD_KEYS,
 ];
 
 const PAYMENT_WORDS = /결제|환불|payment|refund|checkout|[0-9][0-9,]*\s*원|[₩$€£¥]\s*[0-9]/i;
@@ -87,7 +90,7 @@ describe("첫 화면", () => {
     const expected = locale === "ko" ? [...COMMON_KEYS, ...KO_KEYS] : COMMON_KEYS;
     expect(expected.filter((key) => byKey(page, key).length !== 1)).toEqual([]);
     if (locale === "en") {
-      for (const key of [`${S3}.types_link`, `${DRAW}.omikuji_entry`]) expect(byKey(page, key), key).toEqual([]);
+      for (const key of [`${S3}.types_link`, ...GROUP_CARD_KEYS]) expect(byKey(page, key), key).toEqual([]);
     }
   });
 
@@ -123,7 +126,6 @@ describe("첫 화면", () => {
     const hrefs = [...page.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"));
     const targets = [
       "/birth",
-      "/birth?start=group",
       "/birth?start=match",
       "/newyear",
       "/guides",
@@ -132,7 +134,7 @@ describe("첫 화면", () => {
       "/system/numerology",
       "/system/thai",
       "/legal/terms",
-      ...(locale === "ko" ? ["/santong", "/type"] : []),
+      ...(locale === "ko" ? ["/birth?start=group", "/santong", "/type"] : []),
     ];
     for (const target of targets) expect(hrefs, target).toContain(`${prefix}${target}`);
     expect(hrefs.filter((href) => href?.includes("/newyear"))).toHaveLength(1);
@@ -169,7 +171,9 @@ describe("첫 화면", () => {
     const image = page.querySelector('img[src="/omikuji/santong/santong.webp"]');
     expect(image?.getAttribute("alt")).toBe("윗구멍으로 산가지 하나가 나온 나무 산통");
     expect(byKey(page, `${DRAW}.omikuji_entry`)[0]?.textContent).toBe("흔들어 오늘의 운세 뽑기");
-    expect((await firstScreen("en")).querySelector("img")).toBeNull();
+    const en = await firstScreen("en");
+    expect([...en.querySelectorAll("img")].map((img) => img.getAttribute("alt"))).toEqual(["A wooden fortune-stick box with one stick showing at the top"]);
+    expect(byKey(en, `${DRAW}.omikuji_entry`)[0]?.getAttribute("href")).toBe("/en/santong");
   });
 
   it.each(["ko", "en"] as const)("%s 화면은 접힌 답·공지·메타까지 결제 낱말이 없다", async (locale) => {

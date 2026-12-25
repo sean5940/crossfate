@@ -74,7 +74,7 @@ const COMMON_ROUTES = [
   "/type/[slug]",
 ] as const;
 
-/** 한국어와 영어에 다 있는 화면이다. 결제·약관·해설 글은 두 언어에만 있다. */
+/** 한국어와 영어에 다 있는 화면이다. 결제·약관·해설 글·산통 뽑기는 두 언어에만 있다. */
 const SHARED_ROUTES = [
   ...COMMON_ROUTES,
   "/guides",
@@ -83,6 +83,9 @@ const SHARED_ROUTES = [
   "/legal/[slug]/editions/[date]",
   "/match/[id]/checkout",
   "/result/[id]/checkout",
+  "/santong",
+  "/santong/result/[day]/[n]",
+  "/santong/s/[shareId]",
 ] as const;
 
 /** 신년 운세 화면이다. 번역을 마친 언어에만 있다(i18n/newyear-locales.ts). */
@@ -113,9 +116,6 @@ export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string
     "/group/[id]/join",
     "/iljin",
     "/manse",
-    "/santong",
-    "/santong/result/[day]/[n]",
-    "/santong/s/[shareId]",
     "/taekil",
     "/taekil/sonnal",
     "/taekil/sonnal/[month]",

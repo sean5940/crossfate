@@ -15,11 +15,13 @@ import type { JSX } from "react";
 
 import { KR_BODY, KR_CAPTION, KR_DISPLAY, KR_READING } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
-import { showsMainPath } from "@/server/omikuji/grades";
-import { omikujiResultPath } from "@/server/omikuji/paths";
+import { OMIKUJI_GRADE_NAMES_KO, showsMainPath } from "@/server/omikuji/grades";
+import { omikujiResultPath, type OmikujiLocale } from "@/server/omikuji/paths";
 import type { OmikujiResultView } from "@/server/omikuji/result-view";
 
-import { OMIKUJI_RESULT_COPY_KO, formatPastRoundLine, type OmikujiResultCopy } from "./copy";
+import type { OmikujiResultCopy } from "./copy";
+import { omikujiCopy } from "./copy-by-locale";
+import { OMIKUJI_LEGACY_NOTE_EN } from "./copy.en";
 import { OmikujiDrawTracker } from "./OmikujiDrawTracker";
 import { OmikujiResultActions } from "./OmikujiResultActions";
 import { OmikujiPaperFigure, OmikujiRevealGroup, OmikujiRevealProvider } from "./OmikujiReveal";
@@ -45,30 +47,35 @@ export function OmikujiResult(props: {
   shareUrl: string;
   sajuHref: string;
   redrawHref: string;
+  locale?: OmikujiLocale;
   copy?: OmikujiResultCopy;
 }): JSX.Element {
-  const { view, shareUrl, sajuHref, redrawHref, copy = OMIKUJI_RESULT_COPY_KO } = props;
+  const { view, shareUrl, sajuHref, redrawHref, locale = "ko" } = props;
+  const localeCopy = omikujiCopy(locale);
+  const { copy = localeCopy.result } = props;
+  // 옛 판의 시조와 풀이는 한국어뿐이다. 영어 화면에서는 원문임을 밝히고 저장·공유를 두지 않는다. 한국어 글만 든 그림이 나가기 때문이다.
+  const original = locale === "ko" ? undefined : "ko";
   const { verse } = view;
   const redraw = redrawCount(view.remainingToday);
   return (
     <div className="max-w-140 [overflow-wrap:anywhere]">
       <OmikujiDrawTracker kstDay={view.kstDay} drawIndex={view.drawIndex} grade={view.grade} />
       <p className={`${KR_CAPTION} text-(--kr-text-muted)`}>
-        {view.isPast ? formatPastRoundLine(view.kstDay, view.drawIndex) : copy.ordinal(view.drawIndex)}
+        {view.isPast ? localeCopy.pastRoundLine(view.kstDay, view.drawIndex) : copy.ordinal(view.drawIndex)}
       </p>
       <h1 data-ux-key={keyE("grade_name")} className={`mt-1 ${KR_DISPLAY}`}>
         {view.gradeName}
       </h1>
-      <OmikujiRevealProvider resultPath={omikujiResultPath(view.kstDay, view.drawIndex)}>
+      <OmikujiRevealProvider resultPath={omikujiResultPath(view.kstDay, view.drawIndex, locale)}>
         <OmikujiPaperFigure className={`${LEGACY_PAPER_CLASS} mt-4`}>
-          <div className={KR_READING}>
+          <div lang={original} className={KR_READING}>
             <p data-ux-key={key("sijo_chojang")}>{verse.chojang}</p>
             <p data-ux-key={key("sijo_jungjang")}>{verse.jungjang}</p>
             <p data-ux-key={key("sijo_jongjang")}>{verse.jongjang}</p>
           </div>
           <div className="flex justify-end pt-3">
             <span aria-hidden="true" className={LEGACY_SEAL_CLASS}>
-              {view.gradeName}
+              {OMIKUJI_GRADE_NAMES_KO[view.grade]}
             </span>
           </div>
           {/* 그림 틀은 2:1 이고 너비를 판에 맞춘다. 그림 요청이 실패해도 대체 글이 보이지 않게 글자 크기를 0 으로 둔다. */}
@@ -84,13 +91,19 @@ export function OmikujiResult(props: {
           </div>
         </OmikujiPaperFigure>
         <OmikujiRevealGroup>
-          <p data-ux-key={keyE("reading")} className={`mt-6 ${KR_READING}`}>
+          {original !== undefined && <p className={`mt-4 ${KR_CAPTION} text-(--kr-text-muted)`}>{OMIKUJI_LEGACY_NOTE_EN}</p>}
+          <p lang={original} data-ux-key={keyE("reading")} className={`mt-6 ${KR_READING}`}>
             {verse.reading}
           </p>
           <p data-ux-key={keyE("today_task")} className={`mt-3 ${KR_BODY} font-bold`}>
-            {`${copy.todoPrefix}${verse.todo}`}
+            {original === undefined ? `${copy.todoPrefix}${verse.todo}` : (
+              <>
+                {copy.todoPrefix}
+                <span lang={original}>{verse.todo}</span>
+              </>
+            )}
           </p>
-          <OmikujiResultActions spec={buildShareImageSpec(view, copy)} url={shareUrl} grade={view.grade} />
+          {original === undefined && <OmikujiResultActions spec={buildShareImageSpec(view, copy)} url={shareUrl} grade={view.grade} />}
           {view.isPast ? (
             <Button variant="secondary" href={redrawHref} uxKey={keyI4("redraw_past")} className="mt-6">
               {copy.redrawPast}

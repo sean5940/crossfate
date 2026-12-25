@@ -1,7 +1,7 @@
 /**
  * 뽑기 화면과 결과 화면의 고정 문구다 (ADR-0035 2.5·6절). 값은 두 화면 명세 3절 표와 글자까지 같다.
  *
- * 한국어에서만 그리므로 메시지 사전에 두지 않는다. `scripts/qa/haeyo-check.ts` 가 평 node 로도 읽으므로
+ * 영어 짝은 `copy.en.ts` 이고 언어로 고르는 일은 `copy-by-locale.ts` 가 한다. 메시지 사전에는 두지 않는다. `scripts/qa/haeyo-check.ts` 가 평 node 로도 읽으므로
  * 타입만 `import type` 으로 가져온다.
  */
 
@@ -14,7 +14,7 @@ export interface OmikujiDrawCopy {
   documentTitle: string;
   intro: string;
   remaining(n: 0 | 1 | 2 | 3): string;
-  soundToggle: "소리·진동 켜기";
+  soundToggle: string;
   wishHint: string;
   gaugeLabel: string;
   shakeStart: string;
@@ -171,6 +171,13 @@ export const OMIKUJI_DRAW_COPY_KO: OmikujiDrawCopy = {
   },
 };
 
+export interface OmikujiHeadCopy {
+  drawTitle: string;
+  drawBack: string;
+  resultTitle: string;
+  resultBack: string;
+}
+
 /** 두 화면의 머리줄에 쓰는 화면 이름과 뒤로 가기 이름이다(UX-crossfate-s3-design-md-02·03). */
 export const OMIKUJI_HEAD_COPY_KO = {
   drawTitle: "산통 뽑기",
@@ -182,7 +189,7 @@ export const OMIKUJI_HEAD_COPY_KO = {
 export interface OmikujiResultCopy {
   ordinal(n: OmikujiDrawIndex): string;
   inkAlt: Readonly<Record<OmikujiGrade, string>>;
-  todoPrefix: "오늘 해 볼 일: ";
+  todoPrefix: string;
   saveButton: string;
   saveBusy: string;
   saveNote: string;
@@ -195,9 +202,9 @@ export interface OmikujiResultCopy {
   redraw(n: 1 | 2): string;
   sajuLead: string;
   sajuCta: string;
-  imageFooter: "교차운세 crossfate.app";
+  imageFooter: string;
   copyManualNote: string;
-  copyManualFieldLabel: "공유 주소";
+  copyManualFieldLabel: string;
   notFoundTitle: string;
   notFoundMessage: string;
   notFoundLink: string;
@@ -314,7 +321,7 @@ export interface OmikujiSharedCopy {
   description(gradeName: string): string;
   /** 열 등급 판의 설명이다. 옛 판과 달리 수묵화가 없다. */
   slipDescription(gradeName: string): string;
-  previewFooter: "교차운세 crossfate.app";
+  previewFooter: string;
 }
 
 export const OMIKUJI_SHARED_COPY_KO: OmikujiSharedCopy = {
