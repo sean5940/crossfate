@@ -17,11 +17,11 @@ describe("영어 이름 목록", () => {
   });
 
   it("외래어 표기를 먼저, 널리 쓰는 꼴을 다음에 낸다", () => {
-    expect(hangulOfEnglish("Charlotte")).toEqual({ options: ["샬럿", "샬롯"], sounded: false });
+    expect(hangulOfEnglish("Charlotte")).toEqual({ options: ["샬럿", "샬롯"], by: ["list", "list"] });
     expect(hangulOfEnglish(" SARAH ")?.options).toEqual(["세라", "사라"]);
     expect(hangulOfEnglish("Zoë")?.options).toEqual(["조이"]);
     expect(hangulOfEnglish("Mary-Jane")?.options).toEqual(["메리제인"]);
-    expect(hangulOfEnglish("Emma Lucas")).toEqual({ options: ["엠마루커스", "엠마루카스"], sounded: false });
+    expect(hangulOfEnglish("Emma Lucas")).toEqual({ options: ["엠마루커스", "엠마루카스"], by: ["list", "list"] });
   });
 
   it("로마자가 아니면 옮기지 않는다", () => {
@@ -33,7 +33,7 @@ describe("소리 규칙", () => {
   it.each([
     ["finn", "핀"], ["wade", "웨이드"], ["kendra", "켄드라"], ["trent", "트렌트"], ["marlow", "말로"], ["skye", "스카이"], ["quincy", "퀸시"], ["yara", "야라"],
   ])("%s 는 %s", (name, hangul) => {
-    expect(hangulOfEnglish(name)).toEqual({ options: [hangul], sounded: true });
+    expect(hangulOfEnglish(name)).toEqual({ options: [hangul], by: ["sound"] });
   });
 
   it("어떤 로마자를 넣어도 멈추지 않고 셀 수 있는 글자를 낸다", () => {
