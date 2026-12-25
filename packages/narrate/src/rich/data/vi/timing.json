@@ -1,0 +1,25 @@
+{
+  "bands": {
+    "early": "Thuộc kiểu nở sớm. Việc bắt đầu từ sớm sẽ là chỗ dựa rất lâu về sau.",
+    "mid": "Thuộc kiểu nở giữa tuổi làm việc. Khi kinh nghiệm đã dày đến đoạn giữa, đường đi mở rộng ra.",
+    "late": "Thuộc kiểu nở muộn. Những gì tích lại từ từ càng về sau càng sáng."
+  },
+  "currentPhaseWords": [
+    "hiện tại",
+    "bây giờ",
+    "hiện nay",
+    "dạo này",
+    "lúc này",
+    "giai đoạn"
+  ],
+  "e2Mid": [
+    "Là người nở giữa tuổi làm việc.",
+    "Kinh nghiệm dày lên đến một mức nào đó thì công việc bắt đầu trôi chảy thấy rõ.",
+    "Những người từng đi trước, đến một lúc nào đó sẽ đi ngang hàng.",
+    "Không quá sớm cũng không quá muộn, bắt được đúng lúc vừa vặn."
+  ],
+  "neutral": {
+    "E1": "Những lúc công việc suôn sẻ không dồn vào một độ tuổi.",
+    "E3": "Lượng việc nhận về mỗi năm gần như bằng nhau."
+  }
+}

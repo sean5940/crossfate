@@ -1,0 +1,421 @@
+{
+ "ui": {
+  "indexTitle": "Các bài giải thích",
+  "homeLink": "Xem các bài giải thích",
+  "compareHeading": "So sánh các hệ thống",
+  "compareBasedOn": "Dựa trên:",
+  "compareLooksAt": "Xem điều gì:",
+  "startLead": "Bạn có thể xem kết quả miễn phí từ ngày sinh của mình.",
+  "startLink": "Xem kết quả miễn phí"
+ },
+ "relatedTitle": "Đọc tiếp",
+ "articles": [
+  {
+   "slug": "birth-time-unknown",
+   "title": "Xem Tứ Trụ khi không biết giờ sinh thì làm thế nào?",
+   "summary": "Bài viết tách riêng phần bị thiếu và phần vẫn xem được trong Tứ Trụ và chiêm tinh phương Tây khi không biết giờ sinh.",
+   "shortAnswer": "Không biết giờ sinh vẫn xem được trụ năm, trụ tháng và trụ ngày. Phần bị thiếu là trụ giờ và Cung Mọc trong chiêm tinh phương Tây.",
+   "targetQuery": "Xem Tứ Trụ khi không biết giờ sinh",
+   "datePublished": "2026-12-25",
+   "dateModified": "2026-12-25",
+   "body": [
+    {
+     "kind": "heading",
+     "text": "Những phần cần có giờ mới tính được"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Tứ Trụ dựng năm, tháng, ngày và giờ sinh thành bốn trụ. Trong đó, trụ thể hiện giờ sinh gọi là trụ giờ. Không có giờ sinh thì không thể lập trụ giờ."
+    },
+    {
+     "kind": "paragraph",
+     "text": "Chiêm tinh phương Tây cũng vậy. Cung Mọc là cung hoàng đạo nằm ở đường chân trời phía đông vào đúng giờ sinh, nên thiếu giờ thì không tính được."
+    },
+    {
+     "kind": "heading",
+     "text": "Những phần vẫn xem được khi thiếu giờ"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Trụ năm, trụ tháng và trụ ngày chỉ cần ngày tháng năm sinh là có. Cung Mặt Trời trong chiêm tinh phương Tây và số chủ đạo trong thần số học cũng chỉ tính từ ngày sinh. Vì vậy, người không biết giờ sinh vẫn xem được trọn vẹn những phần này."
+    },
+    {
+     "kind": "paragraph",
+     "text": "Khi không có giờ sinh, CROSSFATE cũng bỏ trụ giờ và Cung Mọc, dùng những phần còn lại để cho ra kết quả, đồng thời ghi rõ trên màn hình phần nào đã bị bỏ."
+    },
+    {
+     "kind": "heading",
+     "text": "Có nên đoán giờ rồi nhập vào không?"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Nếu nhập một giờ đoán chừng, trụ giờ có thể bị đổi. Mỗi trụ giờ ứng với hai tiếng, nên chỉ lệch một khoảng là đã ra trụ khác. Phần nào không biết thì cứ để là không biết sẽ tốt hơn. Khi hỏi được cha mẹ hoặc tìm thấy giấy tờ ghi giờ sinh, bạn có thể thêm giờ vào và xem lại."
+    }
+   ]
+  },
+  {
+   "slug": "what-is-saju",
+   "title": "Tứ Trụ là gì? Cách đọc một người qua bốn trụ",
+   "summary": "Bài viết giải thích Tứ Trụ chuyển năm, tháng, ngày, giờ sinh thành Can Chi ra sao và trụ năm được tính từ ngày nào.",
+   "shortAnswer": "Tứ Trụ là cách xem của phương Đông, chuyển năm, tháng, ngày, giờ sinh thành từng cặp hai chữ Can Chi, dựng thành bốn trụ rồi đọc tám chữ đó.",
+   "targetQuery": "Tứ Trụ là gì",
+   "datePublished": "2026-12-25",
+   "dateModified": "2026-12-25",
+   "body": [
+    {
+     "kind": "heading",
+     "text": "Bốn trụ và tám chữ"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Đúng như tên gọi, Tứ Trụ nghĩa là bốn cây cột. Năm sinh gọi là trụ năm, tháng sinh là trụ tháng, ngày sinh là trụ ngày và giờ sinh là trụ giờ. Mỗi trụ gồm một chữ Thiên Can chỉ trời và một chữ Địa Chi chỉ đất, cộng lại thành tám chữ."
+    },
+    {
+     "kind": "heading",
+     "text": "Can Chi được xác định như thế nào?"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Thiên Can có mười chữ là Giáp, Ất, Bính, Đinh, Mậu, Kỷ, Canh, Tân, Nhâm, Quý. Địa Chi có mười hai chữ, bắt đầu bằng Tý, Sửu, Dần, Mão. Ghép lần lượt từng chữ của hai hàng với nhau sẽ được sáu mươi cặp. Năm, tháng, ngày và giờ đều lần lượt nhận tên trong vòng sáu mươi cặp này."
+    },
+    {
+     "kind": "heading",
+     "text": "Năm mới bắt đầu từ Lập Xuân"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Trong Tứ Trụ, năm không đổi vào ngày 1 tháng 1 hay Tết Nguyên Đán mà đổi vào Lập Xuân. Người sinh đầu tháng 2 có thể có trụ năm khác với người sinh tháng 1 cùng năm. Phần Tứ Trụ của CROSSFATE cũng lấy Lập Xuân làm mốc để tính trụ năm."
+    },
+    {
+     "kind": "paragraph",
+     "text": "Tám chữ là nguyên liệu để luận giải. Người xem nhìn chữ nào nằm ở trụ nào và các chữ có quan hệ ra sao với nhau. Cùng một nguyên liệu, mỗi người xem vẫn có thể diễn giải hơi khác nhau."
+    }
+   ]
+  },
+  {
+   "slug": "saju-vs-astrology",
+   "title": "Tứ Trụ và chiêm tinh khác nhau thế nào, mỗi bên dựa vào đâu?",
+   "summary": "Bài viết đặt Tứ Trụ, chiêm tinh Thái, chiêm tinh phương Tây và thần số học vào một bảng để so sánh nguyên liệu của từng hệ thống.",
+   "shortAnswer": "Tứ Trụ chuyển năm, tháng, ngày, giờ sinh thành Can Chi để đọc, còn chiêm tinh phương Tây đọc vị trí các thiên thể trên bầu trời vào lúc sinh.",
+   "targetQuery": "Tứ Trụ và chiêm tinh khác nhau thế nào",
+   "datePublished": "2026-12-25",
+   "dateModified": "2026-12-25",
+   "body": [
+    {
+     "kind": "heading",
+     "text": "Khác nhau ở nguyên liệu"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Tứ Trụ bắt đầu từ cuốn lịch. Năm, tháng, ngày và giờ sinh được đổi thành Can Chi rồi đọc qua các chữ đó. Chiêm tinh phương Tây bắt đầu từ bầu trời. Người xem đọc vị trí của Mặt Trời, Mặt Trăng và các hành tinh trong các cung hoàng đạo vào lúc sinh."
+    },
+    {
+     "kind": "paragraph",
+     "text": "Chiêm tinh Thái bắt đầu từ thứ trong tuần của ngày sinh, còn thần số học tính trên các chữ số của ngày tháng năm sinh. Bảng dưới đây đặt cả bốn hệ thống cạnh nhau."
+    },
+    {
+     "kind": "compare",
+     "rows": [
+      {
+       "system": "Tứ Trụ",
+       "basedOn": "Tám chữ Can Chi chuyển từ năm, tháng, ngày, giờ sinh",
+       "looksAt": "Ngũ hành gắn với từng chữ và quan hệ giữa các chữ"
+      },
+      {
+       "system": "Chiêm tinh phương Tây",
+       "basedOn": "Vị trí các thiên thể vào lúc sinh",
+       "looksAt": "Cách sắp xếp các cung như cung Mặt Trời, Mặt Trăng, Cung Mọc"
+      },
+      {
+       "system": "Chiêm tinh Thái",
+       "basedOn": "Thứ trong tuần của ngày sinh",
+       "looksAt": "Tám vị trí được xếp lần lượt bắt đầu từ thứ của ngày sinh"
+      },
+      {
+       "system": "Thần số học",
+       "basedOn": "Các chữ số của ngày tháng năm sinh",
+       "looksAt": "Số chủ đạo có được sau khi cộng và rút gọn"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "text": "Khó nói bên nào hơn bên nào"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Bốn hệ thống có điểm xuất phát khác nhau, nên không thể lấy hệ thống này làm thước để chấm điểm hệ thống kia. Khi cùng xem một người, có chỗ cả bốn nói giống nhau và cũng có chỗ mỗi bên nói một khác. Bạn có thể đọc trước hệ thống mình tò mò, rồi so với những hệ thống còn lại."
+    }
+   ]
+  },
+  {
+   "slug": "lunar-or-solar-birthday",
+   "title": "Nên xem Tứ Trụ theo lịch âm hay lịch dương? Cách nhập ngày sinh",
+   "summary": "Bài viết hướng dẫn người có ngày sinh âm lịch nhập ngày thế nào khi xem Tứ Trụ và đánh dấu tháng nhuận ra sao.",
+   "shortAnswer": "Tứ Trụ không dùng thẳng ngày âm lịch mà dựng các trụ theo ngày đã đổi sang dương lịch và theo tiết khí. Nếu có ngày sinh âm lịch, bạn chọn âm lịch khi nhập, sinh vào tháng nhuận thì đánh dấu thêm tháng nhuận.",
+   "targetQuery": "xem Tứ Trụ theo lịch âm hay lịch dương",
+   "datePublished": "2026-12-25",
+   "dateModified": "2026-12-25",
+   "body": [
+    {
+     "kind": "heading",
+     "text": "Không lập trụ thẳng từ ngày âm lịch"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Khi lập Tứ Trụ, người ta thường đổi sang ngày dương lịch rồi mới tính. Trụ tháng thay đổi theo tiết khí, không theo tháng âm lịch. Vì vậy, sang mùng 1 âm lịch không có nghĩa là trụ tháng cũng đổi."
+    },
+    {
+     "kind": "heading",
+     "text": "Nếu ngày sinh của bạn là âm lịch"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Nếu cha mẹ vẫn nhớ sinh nhật của bạn theo âm lịch, ngày đó có thể khác với ngày sinh trên giấy tờ. Khi không chắc ngày nào mới là ngày sinh thật, hãy kiểm tra ngày ghi trên giấy khai sinh trước."
+    },
+    {
+     "kind": "paragraph",
+     "text": "CROSSFATE nhận trực tiếp ngày sinh âm lịch. Khi bạn chọn âm lịch ở màn hình nhập, dịch vụ sẽ đổi sang dương lịch rồi tính. Nếu năm đó có tháng nhuận và bạn sinh đúng vào tháng nhuận, hãy đánh dấu là tháng nhuận. Nếu không đánh dấu, ngày sẽ được tính theo tháng thường cùng số và lệch đi gần một tháng."
+    },
+    {
+     "kind": "paragraph",
+     "text": "Ngày sinh dương lịch thì cứ nhập như bình thường. Chỉ cần nhập đúng ngày, Tứ Trụ sẽ không khác đi vì bạn dùng loại lịch nào."
+    }
+   ]
+  },
+  {
+   "slug": "zodiac-year-cutoff",
+   "title": "Nên tính con giáp theo Lập Xuân hay Tết Nguyên Đán?",
+   "summary": "Bài viết chỉ ra vì sao có cách nói con giáp đổi vào Lập Xuân thay vì Tết Nguyên Đán, và những ngày mà hai mốc này cho kết quả khác nhau.",
+   "shortAnswer": "Trong Tứ Trụ, con giáp đổi vào Lập Xuân. Người sinh từ cuối tháng 1 đến đầu tháng 2 có thể có con giáp khác với cách tính theo Tết Nguyên Đán dùng hằng ngày.",
+   "targetQuery": "tính con giáp theo Lập Xuân hay Tết Nguyên Đán",
+   "datePublished": "2026-12-25",
+   "dateModified": "2026-12-25",
+   "body": [
+    {
+     "kind": "heading",
+     "text": "Con giáp chính là Địa Chi của trụ năm"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Con giáp là cách gọi Địa Chi của năm sinh bằng tên con vật. Tý là chuột, Sửu là trâu, Dần là hổ, cứ thế tiếp tục. Trong Tứ Trụ, Địa Chi của năm nằm ở trụ năm, và phải qua Lập Xuân thì trụ năm mới chuyển sang năm mới."
+    },
+    {
+     "kind": "heading",
+     "text": "Tết Nguyên Đán và Lập Xuân là hai ngày khác nhau"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Tết Nguyên Đán là mùng 1 tháng 1 âm lịch, nên mỗi năm rơi vào một ngày khác nhau trong khoảng từ cuối tháng 1 đến giữa tháng 2 dương lịch. Lập Xuân là một tiết khí, gần như cố định quanh ngày 4 tháng 2 dương lịch. Vì vậy có năm Tết đến trước Lập Xuân, có năm Tết đến sau."
+    },
+    {
+     "kind": "paragraph",
+     "text": "Vào năm Tết đến trước Lập Xuân, người sinh giữa hai ngày này sẽ có con giáp khác nhau tùy theo mốc được chọn. Tính theo Tết thì đã sang con giáp mới, còn tính theo Lập Xuân thì vẫn là con giáp của năm cũ."
+    },
+    {
+     "kind": "heading",
+     "text": "Nên dùng mốc nào?"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Khi xem Tứ Trụ, mốc đúng là Lập Xuân. Phần Tứ Trụ của CROSSFATE cũng tính trụ năm theo Lập Xuân. Nếu bạn sinh đầu tháng 2 và chưa chắc về con giáp của mình, hãy nhập ngày sinh rồi xem trụ năm."
+    }
+   ]
+  },
+  {
+   "slug": "five-elements",
+   "title": "Hiểu về ngũ hành trong Tứ Trụ: Mộc, Hỏa, Thổ, Kim, Thủy dùng ở đâu?",
+   "summary": "Bài viết giải thích ngũ hành gồm những gì, gắn với tám chữ của Tứ Trụ ra sao và được dùng làm nguyên liệu luận giải thế nào.",
+   "shortAnswer": "Ngũ hành là năm tính chất Mộc, Hỏa, Thổ, Kim, Thủy. Mỗi chữ trong tám chữ của Tứ Trụ đều gắn với một trong năm tính chất này.",
+   "targetQuery": "ngũ hành trong Tứ Trụ",
+   "datePublished": "2026-12-25",
+   "dateModified": "2026-12-25",
+   "body": [
+    {
+     "kind": "heading",
+     "text": "Năm tính chất"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Ngũ hành gồm cây (Mộc), lửa (Hỏa), đất (Thổ), kim loại (Kim) và nước (Thủy). Người xưa muốn giải thích những thay đổi trong đời qua cách năm tính chất này hòa hợp và đối chọi với nhau. Tứ Trụ đem suy nghĩ đó gắn vào từng chữ."
+    },
+    {
+     "kind": "heading",
+     "text": "Mỗi chữ gắn với một hành"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Mười chữ Thiên Can và mười hai chữ Địa Chi, chữ nào cũng thuộc về một hành. Giáp và Ất là Mộc, Bính và Đinh là Hỏa, Mậu và Kỷ là Thổ, Canh và Tân là Kim, Nhâm và Quý là Thủy. Đổi tám chữ của Tứ Trụ theo cách này thì đếm được mỗi hành có bao nhiêu."
+    },
+    {
+     "kind": "heading",
+     "text": "Cách dùng khi luận giải"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Các hành được xem là có quan hệ nuôi dưỡng hoặc kìm giữ nhau. Chẳng hạn Mộc nuôi Hỏa, còn Thủy kìm Hỏa. Khi luận giải, người xem đọc trong tám chữ hành nào nhiều, hành nào ít và những hành nào nằm cạnh nhau."
+    },
+    {
+     "kind": "paragraph",
+     "text": "Hành nhiều hay ít chỉ là một manh mối để đọc, không phải con số định đoạt một ngày hay tương lai của ai. Cùng một lá Tứ Trụ, lời giải vẫn khác nhau đôi chút tùy cách đọc của mỗi người."
+    }
+   ]
+  },
+  {
+   "slug": "day-master",
+   "title": "Nhật Chủ là gì? Chữ đại diện cho chính mình trong Tứ Trụ",
+   "summary": "Bài viết cho biết Nhật Chủ là chữ nào trong trụ ngày, mười Thiên Can gồm những gì và vì sao Tứ Trụ lấy Nhật Chủ làm điểm mốc.",
+   "shortAnswer": "Nhật Chủ là chữ phía trên của trụ ngày, tức trụ ứng với ngày sinh. Khi đọc Tứ Trụ, chữ này là điểm mốc đại diện cho chính người được xem.",
+   "targetQuery": "Nhật Chủ là gì",
+   "datePublished": "2026-12-25",
+   "dateModified": "2026-12-25",
+   "body": [
+    {
+     "kind": "heading",
+     "text": "Chữ phía trên của trụ ngày"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Trụ ngày có hai chữ. Chữ trên là Thiên Can, chữ dưới là Địa Chi, và chữ Thiên Can phía trên được gọi là Nhật Chủ. Ví dụ, trụ ngày là Giáp Tý thì Nhật Chủ là Giáp."
+    },
+    {
+     "kind": "heading",
+     "text": "Mười Nhật Chủ"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Thiên Can có mười chữ Giáp, Ất, Bính, Đinh, Mậu, Kỷ, Canh, Tân, Nhâm, Quý, nên Nhật Chủ cũng là một trong mười chữ đó. Mỗi chữ mang một hành và một tính âm hoặc dương. Giáp là Mộc dương, Ất là Mộc âm, Bính là Hỏa dương, cứ thế đi thành từng cặp."
+    },
+    {
+     "kind": "heading",
+     "text": "Vì sao lấy Nhật Chủ làm mốc?"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Tứ Trụ đọc tám chữ cùng một lúc, nên phải chọn sẵn một điểm mốc thì quan hệ giữa các chữ mới có nghĩa. Cách xem này coi Thiên Can của ngày sinh là chính mình, rồi xét bảy chữ còn lại đứng ở vị trí nào so với mình."
+    },
+    {
+     "kind": "paragraph",
+     "text": "Muốn biết Nhật Chủ thì cần có trụ ngày, mà trụ ngày chỉ cần ngày tháng năm sinh là tính được. Dù không biết giờ sinh, bạn vẫn xem được Nhật Chủ của mình."
+    }
+   ]
+  },
+  {
+   "slug": "rising-sign",
+   "title": "Cung Mọc là gì và vì sao cần có giờ sinh?",
+   "summary": "Bài viết giải thích Cung Mọc trong chiêm tinh phương Tây chỉ cung nào, vì sao phải có giờ sinh mới tính được và nơi sinh ảnh hưởng ra sao.",
+   "shortAnswer": "Cung Mọc là cung hoàng đạo đang mọc ở đường chân trời phía đông vào lúc sinh. Phải có giờ sinh mới tính được, và nơi sinh khác nhau thì kết quả cũng khác.",
+   "targetQuery": "Cung Mọc là gì",
+   "datePublished": "2026-12-25",
+   "dateModified": "2026-12-25",
+   "body": [
+    {
+     "kind": "heading",
+     "text": "Cung hoàng đạo ở chân trời phía đông"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Trái Đất quay một vòng mỗi ngày, nên mười hai cung hoàng đạo lần lượt mọc lên khỏi đường chân trời phía đông. Cung đang mọc ở đó đúng lúc bạn chào đời chính là Cung Mọc. Người ta còn gọi đây là điểm Mọc."
+    },
+    {
+     "kind": "heading",
+     "text": "Cần cả giờ sinh lẫn nơi sinh"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Mỗi cung đi qua đường chân trời trong khoảng hơn hai tiếng. Vì vậy, giờ sinh chỉ lệch một chút là Cung Mọc có thể đổi. Nơi sinh cũng có ảnh hưởng, bởi vĩ độ và kinh độ khác nhau thì cung mọc ở phía đông vào cùng một thời điểm cũng khác nhau."
+    },
+    {
+     "kind": "heading",
+     "text": "Khác với cung Mặt Trời"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Cung hoàng đạo mà mọi người thường nhắc tới là cung Mặt Trời. Cung Mặt Trời chỉ cần ngày sinh là xác định được, còn Cung Mọc có thể khác nhau ngay cả giữa những người sinh cùng ngày."
+    },
+    {
+     "kind": "paragraph",
+     "text": "Không biết giờ sinh thì không tính được Cung Mọc. Trong trường hợp đó, CROSSFATE cũng bỏ Cung Mọc và cho ra kết quả từ những phần còn lại."
+    }
+   ]
+  },
+  {
+   "slug": "life-path-number",
+   "title": "Thần số học: cách tính số chủ đạo theo từng bước",
+   "summary": "Bài viết trình bày các bước cộng mọi chữ số của ngày sinh rồi rút về một chữ số, cùng ngoại lệ dừng lại ở 11, 22, 33, có kèm ví dụ.",
+   "shortAnswer": "Cộng tất cả chữ số của ngày tháng năm sinh, rồi cộng tiếp cho đến khi còn một chữ số. Nếu ra 11, 22 hoặc 33 thì dừng ở đó.",
+   "targetQuery": "cách tính số chủ đạo",
+   "datePublished": "2026-12-25",
+   "dateModified": "2026-12-25",
+   "body": [
+    {
+     "kind": "heading",
+     "text": "Các bước tính"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Trong thần số học, số chủ đạo được tính từ ngày tháng năm sinh. Bạn cộng từng chữ số của ngày, tháng và năm, nếu tổng có từ hai chữ số trở lên thì lại cộng các chữ số của tổng đó. Lặp lại cho đến khi chỉ còn một chữ số."
+    },
+    {
+     "kind": "heading",
+     "text": "Dừng lại ở 11, 22, 33"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Khi tổng là 11, 22 hoặc 33, ta giữ nguyên chứ không rút gọn nữa. Ba số này được gọi là số bậc thầy, và theo thông lệ thì không rút tiếp kiểu 1+1=2."
+    },
+    {
+     "kind": "heading",
+     "text": "Thử tính một lần"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Lấy ví dụ người sinh ngày 14 tháng 5 năm 1990. Viết rời từng chữ số ta có 1, 4, 0, 5, 1, 9, 9, 0, tổng là 29. Vì 29 có hai chữ số nên cộng tiếp 2+9, được 11. Số 11 là số bậc thầy nên dừng tại đây, và số chủ đạo là 11."
+    },
+    {
+     "kind": "paragraph",
+     "text": "Một ví dụ khác là người sinh ngày 27 tháng 3 năm 1985: 2+7+0+3+1+9+8+5 bằng 35, rồi 3+5 bằng 8, nên số chủ đạo là 8. Nếu chưa chắc mình tính đúng, bạn cứ cộng lại một lần nữa xem có ra cùng kết quả không."
+    }
+   ]
+  },
+  {
+   "slug": "compatibility",
+   "title": "Cách xem hợp tuổi theo Tứ Trụ: so điều gì giữa hai người?",
+   "summary": "Bài viết cho biết xem hợp tuổi theo Tứ Trụ dựa trên thông tin nào của hai người, đọc ra điều gì và vì sao không chia thành hợp hay không hợp.",
+   "shortAnswer": "Đặt Tứ Trụ của hai người cạnh nhau rồi đọc quan hệ giữa các chữ và ngũ hành của hai bên. Cách xem này không đưa ra kết luận hợp hay không hợp.",
+   "targetQuery": "xem hợp tuổi theo Tứ Trụ",
+   "datePublished": "2026-12-25",
+   "dateModified": "2026-12-25",
+   "body": [
+    {
+     "kind": "heading",
+     "text": "Đặt Tứ Trụ của hai người cạnh nhau"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Muốn xem hợp tuổi thì cần ngày tháng năm sinh của cả hai người. Mỗi người được lập một lá Tứ Trụ tám chữ, sau đó xem các chữ của người này nối với các chữ của người kia ra sao."
+    },
+    {
+     "kind": "heading",
+     "text": "Những điều được xem"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Người xem đọc xem ngũ hành của hai bên nuôi dưỡng hay va chạm nhau, và hành còn thiếu ở người này có được người kia bù vào không. Quan hệ giữa hai Nhật Chủ cũng là phần hay được xem."
+    },
+    {
+     "kind": "heading",
+     "text": "Không chia thành tốt hay xấu"
+    },
+    {
+     "kind": "paragraph",
+     "text": "Nói hai người hợp nhau chỉ có nghĩa là họ có nhiều điểm dễ chịu khi ở cạnh nhau. Có chỗ lệch nhau cũng không có nghĩa là không nên gặp gỡ. Cách đọc phù hợp là để biết hai người dễ hiểu nhau ở đâu và cư xử khác nhau ở đâu."
+    },
+    {
+     "kind": "paragraph",
+     "text": "Đọc cho vui thì được, nhưng chưa đủ để làm căn cứ quyết định hai người có nên gắn bó với nhau hay không."
+    }
+   ]
+  }
+ ]
+}

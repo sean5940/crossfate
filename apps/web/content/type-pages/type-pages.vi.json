@@ -1,0 +1,725 @@
+{
+  "ui": {
+    "ctaLabel": "Xem kiểu của tôi",
+    "systemsHeading": "Kiểu này qua bốn hệ",
+    "systemsLead": "Cùng một ngày sinh, bốn hệ đọc ra sao? Kiểu này hay gặp ở những người có kết quả dưới đây.",
+    "systemsCtaLead": "Xem với ngày sinh của bạn, bốn hệ gặp nhau ở điểm nào.",
+    "exampleHeading": "Ví dụ ngày sinh ra kiểu này",
+    "exampleLead": "Đây là những ngày sinh giả định, đem tính thật thì ra kiểu này. Người sinh cùng ngày vẫn có thể ra kiểu khác nhau tùy giới tính.",
+    "faqHeading": "Câu hỏi thường gặp",
+    "faqFixed": {
+      "question": "Làm sao biết tôi thuộc kiểu nào?",
+      "answer": "Nhập ngày sinh là xem được miễn phí kiểu của bạn và cả bốn kết quả. Không nhập giới tính cũng xem được."
+    },
+    "hubLink": "Xem cả 32 kiểu",
+    "hubTitle": "32 kiểu người qua Tứ Trụ, cung hoàng đạo, số chủ đạo và chiêm tinh Thái",
+    "hubLead": "Một ngày sinh được đọc theo bốn hệ rồi gom lại thành một trong 32 kiểu. Chạm vào từng kiểu để xem kiểu đó hay đi cùng Nhật Chủ, cung hoàng đạo, số chủ đạo và thứ nào trong tuần.",
+    "genderFemale": "(nữ)",
+    "genderMale": "(nam)"
+  },
+  "titleTemplate": "{name}: {saju} và {western}",
+  "descriptionTemplate": "{name} qua Tứ Trụ, chiêm tinh phương Tây, thần số học và chiêm tinh Thái. Hay gặp ở người có {values}{examples}.",
+  "descriptionExamples": ", kèm ví dụ ngày sinh",
+  "listSeparator": ", ",
+  "exampleTemplate": "Sinh ngày {date}",
+  "systemNames": {
+    "saju": "Tứ Trụ",
+    "western": "Chiêm tinh phương Tây",
+    "numerology": "Thần số học",
+    "thai": "Chiêm tinh Thái"
+  },
+  "valueLabels": {
+    "saju": {
+      "gap": "Nhật Chủ Giáp Mộc",
+      "eul": "Nhật Chủ Ất Mộc",
+      "byeong": "Nhật Chủ Bính Hỏa",
+      "jeong": "Nhật Chủ Đinh Hỏa",
+      "mu": "Nhật Chủ Mậu Thổ",
+      "gi": "Nhật Chủ Kỷ Thổ",
+      "gyeong": "Nhật Chủ Canh Kim",
+      "sin": "Nhật Chủ Tân Kim",
+      "im": "Nhật Chủ Nhâm Thủy",
+      "gye": "Nhật Chủ Quý Thủy"
+    },
+    "western": {
+      "aries": "Bạch Dương",
+      "taurus": "Kim Ngưu",
+      "gemini": "Song Tử",
+      "cancer": "Cự Giải",
+      "leo": "Sư Tử",
+      "virgo": "Xử Nữ",
+      "libra": "Thiên Bình",
+      "scorpio": "Bọ Cạp",
+      "sagittarius": "Nhân Mã",
+      "capricorn": "Ma Kết",
+      "aquarius": "Bảo Bình",
+      "pisces": "Song Ngư"
+    },
+    "numerology": {
+      "1": "Số chủ đạo 1",
+      "2": "Số chủ đạo 2",
+      "3": "Số chủ đạo 3",
+      "4": "Số chủ đạo 4",
+      "5": "Số chủ đạo 5",
+      "6": "Số chủ đạo 6",
+      "7": "Số chủ đạo 7",
+      "8": "Số chủ đạo 8",
+      "9": "Số chủ đạo 9",
+      "11": "Số chủ đạo 11",
+      "22": "Số chủ đạo 22",
+      "33": "Số chủ đạo 33"
+    },
+    "thai": {
+      "sun": "Chủ nhật",
+      "mon": "Thứ Hai",
+      "tue": "Thứ Ba",
+      "wed": "Thứ Tư",
+      "thu": "Thứ Năm",
+      "fri": "Thứ Sáu",
+      "sat": "Thứ Bảy"
+    }
+  },
+  "valueShort": {
+    "saju": {
+      "gap": "Giáp Mộc",
+      "eul": "Ất Mộc",
+      "byeong": "Bính Hỏa",
+      "jeong": "Đinh Hỏa",
+      "mu": "Mậu Thổ",
+      "gi": "Kỷ Thổ",
+      "gyeong": "Canh Kim",
+      "sin": "Tân Kim",
+      "im": "Nhâm Thủy",
+      "gye": "Quý Thủy"
+    },
+    "western": {
+      "aries": "Bạch Dương",
+      "taurus": "Kim Ngưu",
+      "gemini": "Song Tử",
+      "cancer": "Cự Giải",
+      "leo": "Sư Tử",
+      "virgo": "Xử Nữ",
+      "libra": "Thiên Bình",
+      "scorpio": "Bọ Cạp",
+      "sagittarius": "Nhân Mã",
+      "capricorn": "Ma Kết",
+      "aquarius": "Bảo Bình",
+      "pisces": "Song Ngư"
+    },
+    "numerology": {
+      "1": "1",
+      "2": "2",
+      "3": "3",
+      "4": "4",
+      "5": "5",
+      "6": "6",
+      "7": "7",
+      "8": "8",
+      "9": "9",
+      "11": "11",
+      "22": "22",
+      "33": "33"
+    },
+    "thai": {
+      "sun": "Chủ nhật",
+      "mon": "Thứ Hai",
+      "tue": "Thứ Ba",
+      "wed": "Thứ Tư",
+      "thu": "Thứ Năm",
+      "fri": "Thứ Sáu",
+      "sat": "Thứ Bảy"
+    }
+  },
+  "strongWords": [
+    "nhiều nhất",
+    "thường gặp nhất",
+    "hay gặp nhất",
+    "hơn hẳn",
+    "vượt trội",
+    "nổi bật",
+    "rõ rệt",
+    "đa số",
+    "phần lớn",
+    "hầu hết",
+    "áp đảo",
+    "nhiều hơn hẳn"
+  ],
+  "types": {
+    "발산-순환-속전-확장-만기": {
+      "systems": {
+        "saju": "Tứ Trụ đọc tính gốc của một người từ chữ Thiên Can trong ngày sinh. Kiểu ngó nghiêng khắp nơi rồi lao xuống đúng một lần của chim ưng gần với Nhật Chủ Giáp Mộc. Giáp Mộc là cây lớn mọc thẳng, nên đã chọn hướng rồi là cứ thế đi tới.",
+        "western": "Chiêm tinh phương Tây đoán tính cách từ việc Mặt Trời nằm ở cung nào vào ngày sinh. Nhân Mã và Bạch Dương hay xuất hiện ở đây, cả hai đều thích đặt chân tới nơi xa trước người khác. Giống chim ưng đứng xa mà nhìn, cơ hội tới là sà xuống ngay.",
+        "numerology": "Thần số học cộng từng chữ số trong ngày sinh để ra số chủ đạo rồi đọc tính người. Ở đây hay gặp số chủ đạo 11, còn số chủ đạo 3 cũng thấy nhiều hơn các kiểu khác một chút. Số 11 có trực giác nhanh, số 3 ham chuyện và tò mò, nên mới có cảnh lượn đủ chỗ rồi chốt trong một lần.",
+        "thai": "Chiêm tinh Thái cho rằng thứ trong tuần lúc chào đời nói lên tính nết. Người sinh Thứ Tư thấy thoải mái ở nơi có chuyện trò, tin tức qua lại, còn người sinh Thứ Năm thích học hỏi và đi đây đi đó. Hợp với cảnh dạo một vòng, thấy ưng là mở lời trước."
+      },
+      "faq": [
+        {
+          "question": "Mắt Ưng có nhiều người mang Nhật Chủ Giáp Mộc không?",
+          "answer": "Gom các ngày sinh ra kiểu này lại thì Giáp Mộc xuất hiện nhiều hơn những Nhật Chủ khác một chút, nên mới đọc như vậy. Nhưng trong số người ngó nghiêng rồi nhảy vào một lần, người không phải Giáp Mộc vẫn đông hơn, nên không thể chốt chỉ bằng Nhật Chủ. Cung hoàng đạo, số chủ đạo và thứ trong tuần đều được tính cùng."
+        },
+        {
+          "question": "Sinh cung Nhân Mã hay Bạch Dương thì có ra Mắt Ưng không?",
+          "answer": "Hai cung này hay có mặt ở đây, nhưng chỉ riêng cung thì chưa quyết định được. Cùng là Nhân Mã mà Nhật Chủ và số chủ đạo khác nhau thì vẫn rẽ sang kiểu khác. Ai hay xem đủ thứ rồi lại là người nhảy vào đầu tiên thì khá gần với Mắt Ưng."
+        }
+      ]
+    },
+    "발산-순환-속전-확장-조기": {
+      "systems": {
+        "saju": "Trong Tứ Trụ, Thiên Can của ngày sinh là phần gốc, và người luôn tới chỗ hẹn đầu tiên có Nhật Chủ Giáp Mộc nhiều hơn một chút. Giáp Mộc là cây lớn, xuân vừa sang đã nảy mầm trước, hợp với cái tất bật nhắn tin khắp nơi của chim én. Nghĩ tới việc gì là đứng dậy làm luôn.",
+        "western": "Với chiêm tinh phương Tây, điều cần xem là Mặt Trời dừng ở cung nào. Song Tử và Bạch Dương hay gặp ở kiểu này, một bên chuyển tin rất nhanh, một bên lúc nào cũng xuất phát trước. Gần với buổi sáng của chim én: tới sớm hơn giờ hẹn rồi lo luôn cho lịch kế tiếp.",
+        "numerology": "Cộng các chữ số của ngày tháng năm sinh, thần số học có được số chủ đạo. Số chủ đạo 5 thích thay đổi và di chuyển. Số chủ đạo 1 hay bước ra trước người khác, nên khi hai số này cùng có mặt thì người ta chạy chỗ này chỗ kia nhiều hơn là ngồi yên.",
+        "thai": "Ở chiêm tinh Thái, thứ trong tuần lúc sinh ra là nền của tính cách. Sinh Thứ Ba thì khó mà ngồi yên. Sinh Chủ nhật thì hay đứng ở giữa đám đông. Ghép lại là một chim én chăm chỉ, đến nơi sớm nhất rồi còn tranh thủ gọi cho mọi người."
+      },
+      "faq": [
+        {
+          "question": "Cánh Én có nhiều người mang Nhật Chủ Giáp Mộc không?",
+          "answer": "Giáp Mộc có nhỉnh hơn các Nhật Chủ khác đôi chút. Dù vậy, gom những người hay đến chỗ hẹn sớm nhất lại thì Nhật Chủ vẫn mỗi người một khác. Cánh Én được tính từ bốn yếu tố cùng lúc, không phải từ một mình Nhật Chủ."
+        },
+        {
+          "question": "Sinh Thứ Ba thì là Cánh Én phải không?",
+          "answer": "Thứ Ba là một trong những ngày hay gặp ở Cánh Én. Một ngày trong tuần chưa đủ để kết luận, nên cùng sinh Thứ Ba vẫn có thể ra kiểu khác. Bạn cứ nhập ngày sinh để xem cả bốn yếu tố một lượt."
+        }
+      ]
+    },
+    "발산-순환-속전-심화-만기": {
+      "systems": {
+        "saju": "Chữ Thiên Can của ngày sinh được Tứ Trụ coi là cái nền của một người. Nhật Chủ Quý Thủy là nước mưa lặng lẽ ngấm xuống đất, nên nhìn ngoài khó thấy đang chuyển động. Rất giống con báo quan sát cả mấy tháng, đã ra tay thì đi tới cùng, việc gì cũng tính trong đầu trước.",
+        "western": "Chiêm tinh phương Tây lấy cung Mặt Trời của ngày sinh để đọc tính. Ma Kết và Bảo Bình hay xuất hiện, Ma Kết dù lâu vẫn leo tới chỗ đã định, Bảo Bình thì lùi một bước để nhìn. Nối lại thành sự thận trọng của con báo, ngắm thật lâu rồi mới động chân.",
+        "numerology": "Số chủ đạo trong thần số học là kết quả cộng các con số của ngày sinh. Số 22 biến kế hoạch lớn thành thứ có thật, số 11 cảm được lúc nào nên bước. Vì thế mới có dáng đi của con báo: nhìn rất lâu, nhưng bắt đầu rồi thì làm cho xong.",
+        "thai": "Người Thái xem chiêm tinh theo thứ trong tuần mà mình chào đời. Sinh Chủ nhật hay Thứ Ba thường được cho là đã quyết thì làm ngay. Lúc quyết có thể mất vài tháng, nhưng khi đã chạy thì con báo này không dừng giữa đường."
+      },
+      "faq": [
+        {
+          "question": "Vuốt Báo có nhiều người mang Nhật Chủ Quý Thủy không?",
+          "answer": "Quý Thủy chỉ xuất hiện nhiều hơn các Nhật Chủ khác một ít thôi. Không phải Quý Thủy vẫn ra Vuốt Báo được, nên xem Nhật Chủ để tham khảo là vừa. Nếu có thói quen theo dõi thứ mình thích suốt mấy tháng thì điều đó còn gần hơn."
+        },
+        {
+          "question": "Số chủ đạo 22 thì có ra Vuốt Báo không?",
+          "answer": "Số 22 ở Vuốt Báo dễ thấy hơn ở các kiểu khác một chút. Vì không chốt bằng một con số, cung hoàng đạo và thứ sinh khác đi thì kiểu cũng khác. Ngược lại, người không có số 22 vẫn có thể là Vuốt Báo."
+        }
+      ]
+    },
+    "발산-순환-속전-심화-조기": {
+      "systems": {
+        "saju": "Nhìn vào Thiên Can của ngày sinh, Tứ Trụ đoán được cái gốc của mỗi người. Nhật Chủ Tân Kim như món trang sức lấp lánh dễ lọt vào mắt người khác, mà từng cạnh đều được mài ngay ngắn. Thế nên con gà trống này có hai mặt: khuấy cho nhóm chat rộn lên mà việc được giao vẫn không bỏ.",
+        "western": "Mặt Trời ở cung nào thì chiêm tinh phương Tây đọc tính theo cung đó. Sư Tử và Xử Nữ hay có mặt ở đây, Sư Tử càng đông người càng hứng, Xử Nữ thì chăm chút từng phần việc của mình. Trùng với con gà trống hâm nóng không khí trước mà hẹn gì cũng giữ tới cùng.",
+        "numerology": "Số chủ đạo 8 trong thần số học thích kết quả nhìn thấy được. Chỉ nói thôi thì chưa yên lòng, phải đưa ra được thứ gì đó mới thôi, nên người này đứng giữa chỗ ồn ào mà vẫn xử lý gọn từng việc.",
+        "thai": "Chiêm tinh Thái đọc tính cách qua ngày trong tuần lúc sinh. Chủ nhật không ngại chỗ nhiều ánh mắt, Thứ Ba thì tay chân đi trước lời nói. Đó là con gà trống siêng năng, rủ cả nhóm hẹn nhau đầu tiên rồi tới hôm đó cũng có mặt sớm nhất."
+      },
+      "faq": [
+        {
+          "question": "Tiếng Gà có nhiều người mang Nhật Chủ Tân Kim không?",
+          "answer": "So với các Nhật Chủ còn lại, Tân Kim gặp thường hơn một chút. Thứ kim loại vừa sáng vừa vuông vức ấy hợp với con gà trống ồn ào mà vẫn lo xong việc mình. Ai khuấy động nhóm chat mà không bỏ bê việc được giao thì dù không phải Tân Kim cũng khá gần."
+        },
+        {
+          "question": "Số chủ đạo 8 thì thành Tiếng Gà à?",
+          "answer": "Số 8 hay thấy ở Tiếng Gà. Nhưng mỗi số 8 thì chưa đủ, phải xem kèm cung hoàng đạo và thứ sinh. Người hay lên tiếng đầu tiên trong nhóm chat mà việc vẫn làm đều thì gần với kiểu này."
+        }
+      ]
+    },
+    "발산-순환-만전-확장-만기": {
+      "systems": {
+        "saju": "Muốn biết nền tính của một người, Tứ Trụ xem chữ Thiên Can của ngày người đó chào đời. Nhật Chủ Đinh Hỏa là ngọn đèn thắp lúc chiều tối, còn Bính Hỏa là mặt trời soi đều tới tận xa. Gần với con hạc ban đầu ít lời, ở cạnh lâu mới được khen là ấm áp.",
+        "western": "Chiêm tinh phương Tây xem Mặt Trời ở đâu trên vòng hoàng đạo vào ngày sinh. Thiên Bình hòa với ai cũng êm, Bảo Bình quen biết rộng mà vẫn giữ một khoảng riêng. Rất hợp với con hạc nói ít nhưng chỗ nào cũng có người quen.",
+        "numerology": "Trong thần số học, số chủ đạo 33 có lòng chăm người khác rất lớn. Số chủ đạo 2 biết bắt nhịp giữa người với người, nên dù tiến lại chậm thì người đối diện vẫn thấy dễ chịu.",
+        "thai": "Theo chiêm tinh Thái, ngày trong tuần lúc sinh cho biết tính nết. Thứ Năm là ngày của người ham học và kính trọng người lớn, hợp với con hạc bước từ tốn, lễ phép ở nơi còn lạ. Chẳng vội gì mà ngoảnh lại đã thấy người quen đông thêm."
+      },
+      "faq": [
+        {
+          "question": "Dáng Hạc có nhiều người mang Nhật Chủ Đinh Hỏa không?",
+          "answer": "Đinh Hỏa và Bính Hỏa đều hay gặp ở đây. Nhưng nếu ban đầu kiệm lời, quen rồi mới lộ ra là biết rất nhiều người, thì không thuộc hai Nhật Chủ này vẫn gần với Dáng Hạc."
+        },
+        {
+          "question": "Cung Bảo Bình có ra Dáng Hạc không?",
+          "answer": "Bảo Bình cùng với Thiên Bình là hai cung hay thấy ở Dáng Hạc. Kết quả không dựa riêng vào cung, nên Nhật Chủ, số chủ đạo và thứ sinh khác nhau thì ra kiểu khác. Phải xem cả bốn thứ cùng nhau."
+        }
+      ]
+    },
+    "발산-순환-만전-확장-조기": {
+      "systems": {
+        "saju": "Trong các Thiên Can của ngày sinh, Tứ Trụ ví Đinh Hỏa với đốm lửa nhỏ và Bính Hỏa với mặt trời giữa trưa. Người mang hai chữ này hay ngồi một góc mà làm ấm cả buổi gặp. Từ đó mà có cánh bướm nhẹ tênh, một tối chạy ba cuộc hẹn vẫn chưa thấy mệt.",
+        "western": "Tính nết trong chiêm tinh phương Tây được đọc từ cung mà Mặt Trời ghé lại. Song Tử và Sư Tử hay xuất hiện, nên tài bắt chuyện với người lạ và cái vui khi đứng trước đám đông nằm chung trong một người. Bay nhẹ khắp nơi nhưng gương mặt để trong lòng thì chỉ có vài người.",
+        "numerology": "Số chủ đạo 3 của thần số học làm không khí vui lên bằng lời nói và tiếng cười, số chủ đạo 5 thì thích tìm tới chỗ mới. Có cả hai thì vào một nhóm lạ cũng chào hỏi không khó khăn gì. Cứ nhẹ nhàng lại gần như gió xuân.",
+        "thai": "Chiêm tinh Thái coi ngày trong tuần lúc sinh là phần gốc của tính cách. Thứ Năm vui khi được học và tụ tập cùng người khác, Thứ Ba thì khó ngồi yên một chỗ. Vì vậy mới ghé nhóm này một lát, sang nhóm kia một lát."
+      },
+      "faq": [
+        {
+          "question": "Cánh Bướm có nhiều người mang Nhật Chủ Đinh Hỏa không?",
+          "answer": "Ở Cánh Bướm hay thấy cả Đinh Hỏa lẫn Bính Hỏa. Một bên là đốm lửa ấm bên cạnh, một bên là mặt trời soi khắp nơi, hợp với con bướm đi hết cuộc vui này tới cuộc vui khác. Ai âm thầm làm ấm bầu không khí thì không mang hai Nhật Chủ đó cũng vẫn gần."
+        },
+        {
+          "question": "Số chủ đạo 3 thì có thành Cánh Bướm không?",
+          "answer": "Số 3 và số 5 đều hay gặp ở Cánh Bướm. Một con số thì chưa nói được gì chắc chắn, nên còn xem cung hoàng đạo và thứ sinh. Người mà một tối ghé ba cuộc hẹn thì khá giống con bướm này."
+        }
+      ]
+    },
+    "발산-순환-만전-심화-만기": {
+      "systems": {
+        "saju": "Tứ Trụ xem Thiên Can của ngày sinh để biết phần tính nết bền lâu nhất. Nhật Chủ Mậu Thổ là ngọn núi lớn đứng mãi một chỗ, Tân Kim là thứ kim loại rắn phải qua thời gian mới sáng. Khớp với bước chân con hạc trắng, ở một nơi mười năm rồi mới được gọi tên.",
+        "western": "Vị trí Mặt Trời ngày chào đời là điểm chiêm tinh phương Tây dùng để đoán tính. Bọ Cạp đã quyết gì thì khó buông, Bảo Bình đi đường mình mà không ngó sắc mặt ai. Hợp với con hạc cứ góp dần từng chút, rồi một ngày nhận ghế chủ nhiệm.",
+        "numerology": "Thần số học cho rằng số chủ đạo 33 chăm lo cho nhiều người, còn số chủ đạo 22 xây xong được những việc kéo dài. Lặng lẽ lo cho câu lạc bộ suốt mười năm thì tới lúc nào đó thành người ai cũng yên tâm giao việc.",
+        "thai": "Mỗi ngày trong tuần, theo chiêm tinh Thái, cho người sinh ra một nét tính riêng. Thứ Ba thẳng thắn, có gì là nói thẳng, Chủ nhật thì càng giữ một vị trí càng có tiếng nói. Nối với hình ảnh con hạc dầm sương vẫn đứng nguyên, về sau mọi người mới để ý."
+      },
+      "faq": [
+        {
+          "question": "Bạch Hạc có nhiều người mang Nhật Chủ Mậu Thổ không?",
+          "answer": "Mậu Thổ hay đi cùng Tân Kim ở kiểu này. Hai Nhật Chủ đều được đọc là càng về sau càng vững, nên nối được với con hạc muộn mới được công nhận. Ai đã trụ mười năm ở một chỗ thì mang Nhật Chủ khác cũng vẫn gần."
+        },
+        {
+          "question": "Cung Bọ Cạp có ra Bạch Hạc không?",
+          "answer": "Bọ Cạp là cung hay thấy ở Bạch Hạc. Cùng cung này nhưng Nhật Chủ và số chủ đạo khác thì ra người khác. Nghe chuyện giữ câu lạc bộ mười năm rồi lên làm chủ nhiệm mà thấy giống mình thì khá gần đấy."
+        }
+      ]
+    },
+    "발산-순환-만전-심화-조기": {
+      "systems": {
+        "saju": "Tứ Trụ là cách xem dựa vào chữ Thiên Can của ngày sinh. Nhật Chủ Bính Hỏa là mặt trời mọc từ sớm tinh mơ rồi cả ngày đi đúng một đường, nên nối với con nai sớm yên vị trong một lĩnh vực. Đã thích gì thì không giấu, cứ thế soi vào đó thật lâu.",
+        "western": "Mặt Trời ghé cung nào, chiêm tinh phương Tây đọc tính từ cung ấy. Xử Nữ đào tới từng chi tiết nhỏ của thứ mình thích, Sư Tử thì mang chính thứ đó ra trước mọi người. Sở thích năm hai mươi tuổi mà giữ được tới ba mươi là nhờ cái bền ấy.",
+        "numerology": "Số chủ đạo 2 trong thần số học nhìn mãi một người, một việc, còn số chủ đạo 6 thì ân cần với ai tới hỏi. Chọn sớm một lĩnh vực rồi ở lại, tới lúc người ta tìm đến hỏi đường.",
+        "thai": "Với chiêm tinh Thái, sinh vào thứ mấy là đủ để kể một nét tính. Người sinh Thứ Ba gặp việc ưng ý là lao vào trước đã, người sinh Chủ nhật hay đứng đầu trong mảng của mình. Hai ngày này cùng xuất hiện, thành con nai vào cuộc sớm và ở lại lâu."
+      },
+      "faq": [
+        {
+          "question": "Gạc Nai có nhiều người mang Nhật Chủ Bính Hỏa không?",
+          "answer": "Bính Hỏa có mặt ở Gạc Nai thường hơn các Nhật Chủ khác. Mặt trời sáng nào cũng mọc ở một chỗ, hợp với con nai theo mãi một lĩnh vực. Nếu lĩnh vực chọn năm hai mươi tuổi tới giờ vẫn đang làm thì không phải Bính Hỏa cũng gần."
+        },
+        {
+          "question": "Cung Sư Tử có ra Gạc Nai không?",
+          "answer": "Sư Tử nằm trong những cung hay gặp ở Gạc Nai. Cách tính không dừng ở cung, mà gộp cả Nhật Chủ, số chủ đạo và thứ sinh. Ai mê một thứ từ năm hai mươi, tới ba mươi đã có người đến hỏi thì khá gần."
+        }
+      ]
+    },
+    "발산-축적-속전-확장-만기": {
+      "systems": {
+        "saju": "Nhật Chủ trong Tứ Trụ là chữ Thiên Can của ngày sinh. Kỷ Thổ lo chuyện nhà như người làm ruộng, gặt được gì thì chia cho mọi người. Giống con nghê vàng trả tiền ăn rất hào phóng mà sổ chi tiêu không sót dòng nào.",
+        "western": "Chiêm tinh phương Tây xem ngày sinh ấy Mặt Trời đang dừng ở cung nào. Nhân Mã và Ma Kết hay xuất hiện, Nhân Mã bày cuộc vui thật lớn, Ma Kết thì để dành theo kế hoạch. Trước mặt mọi người thì rộng tay, quay về lại ngồi dò sổ.",
+        "numerology": "Số chủ đạo 9 trong thần số học cho đi rộng rãi, số chủ đạo 3 thì cứ vào chỗ đông là nói năng trôi chảy. Ban ngày của con nghê là vậy: trả tiền bữa ăn trước rồi làm cả bàn cùng vui.",
+        "thai": "Ngày trong tuần lúc chào đời là thứ chiêm tinh Thái dùng để đọc tính nết. Thứ Tư nhanh miệng, tính toán lẹ, Thứ Sáu có duyên kéo người khác lại gần. Khi hai ngày này cùng có mặt thì vừa đứng ra phía trước được, vừa không lơ là chuyện nhà."
+      },
+      "faq": [
+        {
+          "question": "Kim Nghê có nhiều người mang Nhật Chủ Kỷ Thổ không?",
+          "answer": "Kỷ Thổ gặp ở đây nhiều hơn các Nhật Chủ còn lại. Mảnh ruộng ấy chia phần gặt được cho người khác mà vẫn giữ phần mình, nên hợp với con nghê đứng ra trước mà không buông thứ đang nắm. Ai trả tiền ăn mau mắn rồi vẫn ghi sổ thì không phải Kỷ Thổ cũng gần."
+        },
+        {
+          "question": "Sinh Thứ Sáu thì có thành Kim Nghê không?",
+          "answer": "Thứ Sáu và Thứ Tư đều hay thấy ở Kim Nghê. Biết ngày trong tuần thôi thì chưa đủ, bạn xem thêm cung hoàng đạo và số chủ đạo nhé. Có thói quen tiêu mạnh tay rồi ghi lại kỹ càng thì khá gần."
+        }
+      ]
+    },
+    "발산-축적-속전-확장-조기": {
+      "systems": {
+        "saju": "Tứ Trụ tìm gốc tính của mỗi người ở chữ Thiên Can ngày sinh. Nhật Chủ Giáp Mộc là cây lớn vươn cành về phía có nắng trước, còn Ất Mộc là ngọn cỏ thấy khe hở là len vào ngay. Giống con ngựa chạy ra từ sớm để giữ chỗ cho mình.",
+        "western": "Chiêm tinh phương Tây đoán tính theo cung có Mặt Trời. Sư Tử thích đứng trước người khác. Xử Nữ để ý cả khoản tiền nhỏ, nên nhận lương tháng đầu là nhiều người mở sổ tiết kiệm ngay. Chạy sớm bao nhiêu thì lo xong phần mình sớm bấy nhiêu.",
+        "numerology": "Số chủ đạo 1 của thần số học mở đường trước, số chủ đạo 5 thì chuyển sang chỗ mới mà không lăn tăn. Hai số này gặp nhau thì trong lúc người khác còn cân nhắc, người này đã chạy tới nơi và có chỗ rồi.",
+        "thai": "Chiêm tinh Thái nhìn thứ trong tuần lúc sinh để hiểu tính người. Thứ Sáu biết rõ mình thích gì, Thứ Tư thì tính toán nhanh. Thành ra con ngựa trông chạy nhẹ tênh mà món nào cần giữ đều đã giữ trước."
+      },
+      "faq": [
+        {
+          "question": "Vó Ngựa có nhiều người mang Nhật Chủ Giáp Mộc không?",
+          "answer": "Giáp Mộc và Ất Mộc cùng hay có mặt ở Vó Ngựa. Một bên là cây lớn, một bên là cỏ, nhưng thấy nắng thì bên nào cũng vươn ra trước. Ai chạy sớm rồi giữ được chỗ của mình thì không phải Giáp Mộc cũng vẫn gần."
+        },
+        {
+          "question": "Cung Xử Nữ có ra Vó Ngựa không?",
+          "answer": "Xử Nữ hay gặp ở Vó Ngựa cùng với Sư Tử. Cùng là Xử Nữ, Nhật Chủ khác thì vẫn thành người khác. Nhận lương lần đầu mà việc trước tiên là mở tài khoản tiết kiệm thì khá giống đấy."
+        }
+      ]
+    },
+    "발산-축적-속전-심화-만기": {
+      "systems": {
+        "saju": "Thiên Can của ngày sinh được Tứ Trụ gọi là Nhật Chủ. Kỷ Thổ là mảnh ruộng càng chăm càng màu mỡ, Canh Kim là khối sắt càng rèn càng ra dáng. Giống con công ra ngoài thì lấp lánh, về nhà lại ngồi sửa mãi một món.",
+        "western": "Chiêm tinh phương Tây tìm cung Mặt Trời của ngày sinh trước tiên. Kim Ngưu có mắt nhìn, biết cái gì đẹp, Ma Kết thì bỏ thời gian tới khi nào vừa ý mới thôi. Gộp lại sẽ thấy đôi tay tỉ mỉ nằm sau vẻ ngoài lộng lẫy.",
+        "numerology": "Thần số học đọc số chủ đạo 4 là người làm móng thật kỹ, số chủ đạo 6 là người vuốt lại từng góc cho ai nhìn cũng thấy dễ chịu. Bề ngoài đẹp và bên trong chắc, người này lo cả hai.",
+        "thai": "Sinh vào ngày nào trong tuần, chiêm tinh Thái đọc tính theo ngày đó. Người sinh Thứ Tư ăn nói mượt mà, dễ được người khác nhớ mặt. Ngoài phần mọi người thấy lúc đó, thời gian ngồi một mình trau chuốt phía sau còn dài hơn."
+      },
+      "faq": [
+        {
+          "question": "Lông Công có nhiều người mang Nhật Chủ Kỷ Thổ không?",
+          "answer": "Kỷ Thổ và Canh Kim đều hay thấy ở Lông Công. Ruộng càng chăm càng tốt, sắt càng rèn càng đẹp, đúng là con công cứ sửa rồi lại sửa sau vẻ ngoài rực rỡ. Về tới nhà mà vẫn lôi việc cũ ra chỉnh thêm mấy lượt thì mang Nhật Chủ khác cũng gần."
+        },
+        {
+          "question": "Sinh Thứ Tư thì có ra Lông Công không?",
+          "answer": "Thứ Tư là ngày khá hay gặp ở Lông Công. Nhưng cùng sinh ngày này mà cung hoàng đạo và số chủ đạo khác thì vẫn rẽ sang hướng khác. Nếu quen cả với vẻ ngoài chỉn chu lẫn những giờ ngồi sửa một mình thì khá gần."
+        }
+      ]
+    },
+    "발산-축적-속전-심화-조기": {
+      "systems": {
+        "saju": "Phần gốc của một người, theo Tứ Trụ, nằm ở Thiên Can của ngày sinh. Nhật Chủ Giáp Mộc là cây lớn mọc thẳng lên trên. Như thân cây đầu xuân, chọn hướng sớm rồi vươn một mạch, nên hợp với con hổ mới vào làm đã nghe “việc đó là của người này”.",
+        "western": "Cung Mặt Trời là chỗ chiêm tinh phương Tây dựa vào để đọc tính. Kim Ngưu làm đi làm lại việc quen tay mà không chán, Xử Nữ thì khớp từng chi tiết của phần được giao. Cặp cung này hợp để sớm cho thấy tay nghề rồi giữ chắc chỗ đó.",
+        "numerology": "Số chủ đạo 8 ở thần số học biến công sức thành kết quả ai cũng thấy, số chủ đạo 1 đứng đầu hàng mà bắt tay vào việc. Đi cùng nhau thì làm ra trò ngay từ đầu, nên người ta sớm quen miệng bảo mảng này cứ hỏi người đó.",
+        "thai": "Chiêm tinh Thái ghép mỗi thứ trong tuần với một kiểu tính. Thứ Ba gặp việc phải làm thì ít do dự, Thứ Tư thì sáng dạ và tính nhanh. Hiện ra hình ảnh con hổ bước lên trước ngay từ việc đầu tiên được giao."
+      },
+      "faq": [
+        {
+          "question": "Oai Hùm có nhiều người mang Nhật Chủ Giáp Mộc không?",
+          "answer": "Ở Oai Hùm, Giáp Mộc hay gặp hơn các Nhật Chủ khác. Cây lớn mọc thẳng thì hợp với con hổ sớm đứng vững trong một lĩnh vực. Ai ngay ở chỗ làm đầu tiên đã được giao hẳn một mảng thì không phải Giáp Mộc cũng gần."
+        },
+        {
+          "question": "Số chủ đạo 8 là Oai Hùm đúng không?",
+          "answer": "Số 8 hay có mặt ở Oai Hùm. Chỉ có số 8 thì chưa định được, còn phải xem cung hoàng đạo, Nhật Chủ và thứ sinh. Vừa vào công ty đã nghe câu “việc này cứ để người ấy” thì khá gần."
+        }
+      ]
+    },
+    "발산-축적-만전-확장-만기": {
+      "systems": {
+        "saju": "Để hiểu một người, Tứ Trụ bắt đầu từ chữ Thiên Can của ngày sinh. Nhật Chủ Bính Hỏa là mặt trời sưởi đều cho nhiều người, Đinh Hỏa là ngọn đèn soi đường đêm. Con nhạn vừa bay đầu xếp lịch vừa chờ cả người đến trễ, cái ấm áp ấy được cho là từ đây mà ra.",
+        "western": "Đọc tính theo chiêm tinh phương Tây là xem Mặt Trời ở cung nào. Bạch Dương đi trước mở lối, Bảo Bình chơi được với đủ kiểu người. Hợp với con nhạn dẫn cả đàn mà không bỏ sót một ai.",
+        "numerology": "Số chủ đạo 33 trong thần số học rất hay lo cho người khác. Số chủ đạo 6 để ý từ bữa ăn tới chỗ ngủ của người thân, nên đường có trễ cũng không bỏ bạn đồng hành lại phía sau.",
+        "thai": "Trong chiêm tinh Thái, thứ sinh nói lên cách một người cư xử. Thứ Sáu gom mọi người lại một cách dễ chịu, Thứ Năm thì lễ độ, chững chạc. Bởi vậy đi chơi xa, con nhạn này cứ bay chậm theo nhịp của cả đoàn."
+      },
+      "faq": [
+        {
+          "question": "Đàn Nhạn có nhiều người mang Nhật Chủ Bính Hỏa không?",
+          "answer": "Bính Hỏa thường đi cùng Đinh Hỏa ở Đàn Nhạn. Đều là lửa sưởi ấm người bên cạnh, nên giống con nhạn nhận hết phần xếp lịch đi chơi rồi lo cho cả nhóm. Ai lên lịch giúp mà vẫn chịu chờ người tới muộn thì không mang hai Nhật Chủ này cũng gần."
+        },
+        {
+          "question": "Số chủ đạo 33 thì có thành Đàn Nhạn không?",
+          "answer": "Số 33 ở Đàn Nhạn dễ gặp hơn ở các kiểu khác một chút. Vốn là con số hiếm, nên người thuộc Đàn Nhạn mà không mang số 33 vẫn đông hơn. Vì vậy không có 33 mà hợp ở số 6, cung hoàng đạo hay thứ sinh thì vẫn ra được."
+        }
+      ]
+    },
+    "발산-축적-만전-확장-조기": {
+      "systems": {
+        "saju": "Đinh Hỏa trong Tứ Trụ là Nhật Chủ giống ngọn đèn, đặt đâu cũng làm sáng chỗ quanh mình. Ai có Thiên Can ngày sinh là Đinh Hỏa thì tới nơi lạ cũng nhanh chóng làm ấm góc của mình. Giống con cá chép rời quê sớm rồi dần có chỗ đứng ở thành phố lớn.",
+        "western": "Thứ chiêm tinh phương Tây nhìn vào là cung có Mặt Trời ngày sinh. Sư Tử ở chỗ lạ cũng không rụt rè, Xử Nữ thì lần đầu tự lo cuộc sống vẫn sắp xếp được từng món. Vừa đi ra nơi rộng hơn, vừa dựng luôn được nếp nhà ở đó.",
+        "numerology": "Số chủ đạo 1 theo thần số học là người mở lối đầu tiên, số chủ đạo 5 thì đổi chỗ ở cũng mau quen. Có đủ hai số, người này lên đường sớm rồi cứ thế nới rộng phần của mình.",
+        "thai": "Chiêm tinh Thái đọc tính từ ngày trong tuần mà một người ra đời. Người sinh Thứ Sáu ở thành phố nào cũng kết bạn nhanh, người sinh Thứ Năm ham học cái mới. Như con cá chép bơi ngược dòng sông buổi sớm, tới đâu cũng dễ có chỗ cho mình."
+      },
+      "faq": [
+        {
+          "question": "Cá Chép có nhiều người mang Nhật Chủ Đinh Hỏa không?",
+          "answer": "Nhật Chủ Đinh Hỏa gặp ở Cá Chép thường hơn những Nhật Chủ khác. Ngọn đèn đặt đâu cũng sáng quanh mình, nên nối với con cá chép xa quê sớm rồi ổn định. Ai đã sớm tự lo cuộc sống ở thành phố lớn thì không phải Đinh Hỏa cũng gần."
+        },
+        {
+          "question": "Sinh Thứ Sáu thì có ra Cá Chép không?",
+          "answer": "Thứ Sáu là ngày hay thấy ở Cá Chép. Vì không chốt bằng một ngày, phải tính thêm cung hoàng đạo và Nhật Chủ mới ra. Từng tới một thành phố lạ mà chẳng mấy chốc đã có quán quen thì khá gần."
+        }
+      ]
+    },
+    "발산-축적-만전-심화-만기": {
+      "systems": {
+        "saju": "Tứ Trụ lấy Thiên Can của ngày sinh làm gốc để đọc. Nhật Chủ Mậu Thổ là ngọn núi lớn, tuyết phủ cũng không dời đi đâu. Nối với con chim khách trên cây thông, giữ mãi một chỗ rồi một ngày ai cũng nhận ra.",
+        "western": "Cung Mặt Trời cho chiêm tinh phương Tây biết một người nghiêng về đâu. Kim Ngưu và Ma Kết hay xuất hiện, cung nào cũng bám một việc rất lâu. Cái đều đặn của con chim khách, lúc nào cũng ở đó như quán quen, là từ đây.",
+        "numerology": "Thần số học thấy ở số chủ đạo 6 người đón khách thật chu đáo, ở số chủ đạo 33 người chăm nhiều người suốt thời gian dài. Từ khi chưa ai biết tên đã lặng lẽ ở một chỗ, về sau mới được công nhận.",
+        "thai": "Người sinh Thứ Ba, theo chiêm tinh Thái, thẳng tính và đã quyết là làm liền. Sức ấy được dồn vào đúng một chỗ, như cây thông xanh suốt mùa đông."
+      },
+      "faq": [
+        {
+          "question": "Chim Khách có nhiều người mang Nhật Chủ Mậu Thổ không?",
+          "answer": "Mậu Thổ xuất hiện ở Chim Khách nhiều hơn các Nhật Chủ khác một chút. Như núi lớn không dời chỗ, nên hợp với con chim ở mãi một nơi rồi muộn mới được biết tới. Không phải Mậu Thổ vẫn ra kiểu này được."
+        },
+        {
+          "question": "Sinh Thứ Ba có phải là Chim Khách không?",
+          "answer": "Sinh Thứ Ba thì có thể ra Chim Khách, nhưng không phải cứ thế là chắc. Nhật Chủ, cung hoàng đạo và số chủ đạo cũng phải khớp nữa. Nếu đã giữ một chỗ thật lâu như quán quen đầu ngõ thì khá gần."
+        }
+      ]
+    },
+    "발산-축적-만전-심화-조기": {
+      "systems": {
+        "saju": "Từ chữ Thiên Can của ngày sinh, Tứ Trụ đọc ra cái nền của một người. Nhật Chủ Nhâm Thủy là con sông lớn, sâu dần nhờ nhiều dòng nhỏ đổ về. Chạm đúng thói quen của con ong: lúc người khác chơi thì góp từng chút, tầm ba mươi tuổi đã dày lên.",
+        "western": "Ngày sinh ấy Mặt Trời nằm ở đâu, chiêm tinh phương Tây dựa vào đó mà đọc. Kim Ngưu thấy yên tâm khi được gom và giữ, Xử Nữ thì sắp xếp từng thứ rồi thêm dần lên. Như con ong làm mật cả trên đá, từ sớm đã chuyên tâm vào một chỗ.",
+        "numerology": "Ở thần số học, số chủ đạo 4 xếp từng bậc một, còn số chủ đạo 9 đem phần gom được chia cho người xung quanh. Hai số cùng có thì trông chậm vậy thôi, góp đều tay rồi cũng thành một phần kha khá.",
+        "thai": "Theo cách đọc của chiêm tinh Thái, người sinh Thứ Ba đã muốn làm gì thì không tiếc sức. Thế nên bắt đầu đào một cái giếng từ sớm, tới khoảng ba mươi tuổi thì giếng đã khá sâu."
+      },
+      "faq": [
+        {
+          "question": "Mật Ong có nhiều người mang Nhật Chủ Nhâm Thủy không?",
+          "answer": "Nhâm Thủy gặp ở Mật Ong nhỉnh hơn các Nhật Chủ khác một chút. Con sông gom dòng nhỏ mà sâu dần, nối với con ong sớm chuyên tâm vào một việc. Người không mang Nhâm Thủy vẫn có thể ra Mật Ong."
+        },
+        {
+          "question": "Số chủ đạo 4 có phải là Mật Ong không?",
+          "answer": "Số 4 cùng với số 9 hay thấy ở Mật Ong. Kết quả không lấy từ riêng con số, mà xem cả cung hoàng đạo, Nhật Chủ và thứ sinh. Ai góp từng chút một rồi tầm ba mươi đã có của để dành thì khá gần."
+        }
+      ]
+    },
+    "축적-순환-속전-확장-만기": {
+      "systems": {
+        "saju": "Người ngồi nghe suốt buổi họp thì Tứ Trụ tìm gốc tính ở Thiên Can của ngày sinh. Nhật Chủ Ất Mộc là dây leo lặng lẽ bò theo bờ tường, nên nối với con cáo âm thầm dò sẵn đường rồi cuối buổi chốt lại bằng một câu.",
+        "western": "Người ít nói đọc không khí trong phòng thế nào, chiêm tinh phương Tây giải bằng cung có Mặt Trời. Thiên Bình và Nhân Mã hay xuất hiện, Thiên Bình nghe đủ cả hai bên, Nhân Mã thì nhìn ra xa. Hợp với con cáo tiếc lời mà nét mặt ai cũng thu hết vào mắt.",
+        "numerology": "Thần số học đọc người qua các con số ngày sinh, và ai hay im lặng lâu thì thường gặp số chủ đạo 7 với số chủ đạo 11. Số 7 một mình nghĩ tới nghĩ lui, số 11 trực giác nhanh, nên nghe rất lâu rồi nói trúng ngay chỗ cần nói.",
+        "thai": "Chiêm tinh Thái cho rằng ngày nào trong tuần cũng có kiểu tính hợp với nó. Thứ Bảy không vội và chịu đựng được lâu, Thứ Hai thì mềm lòng, nhẹ nhàng. Giống con cáo lên tiếng muộn mà câu cuối cùng lại nặng ký."
+      },
+      "faq": [
+        {
+          "question": "Bóng Cáo có nhiều người mang Nhật Chủ Ất Mộc không?",
+          "answer": "Ất Mộc có mặt ở Bóng Cáo thường hơn các Nhật Chủ còn lại. Nhưng ai im lặng cả buổi họp rồi cuối cùng mới tóm lại một câu thì mang Nhật Chủ nào cũng gần. Phải tính bốn yếu tố cùng nhau mới ra kết quả, không dựa vào một mình Nhật Chủ."
+        },
+        {
+          "question": "Cung Thiên Bình thì có ra Bóng Cáo không?",
+          "answer": "Thiên Bình cùng Nhân Mã là hai cung hay gặp ở Bóng Cáo. Một cung chưa đủ để chốt, nên Nhật Chủ, số chủ đạo hay thứ sinh khác đi là rẽ sang kiểu khác. Bạn thử tính cả bốn thứ một lượt xem sao."
+        }
+      ]
+    },
+    "축적-순환-속전-확장-조기": {
+      "systems": {
+        "saju": "Con mắt vào công ty mới một tháng đã đọc ra ai giữ vai gì, Tứ Trụ nối với Nhật Chủ Ất Mộc. Ất Mộc là ngọn cỏ biết gió thổi hướng nào trước tiên, nên ở chỗ lạ cũng mau nhận ra mình nên đứng cạnh ai.",
+        "western": "Ở nơi xa lạ mà nắm được không khí nhanh hay chậm, chiêm tinh phương Tây xem qua cung Mặt Trời. Song Tử nhặt rất nhanh những lời qua lại, Sư Tử thì nhìn trước xem ai đang đứng giữa, nên ngày đầu tới công ty mới cũng đọc được tình hình.",
+        "numerology": "Gom các chữ số ngày sinh về một con số, thần số học đọc tính nết từ đó. Số chủ đạo 5 và số chủ đạo 7 hay xuất hiện, số 5 mau quen với chỗ lạ, số 7 thì lẳng lặng quan sát rồi ngẫm.",
+        "thai": "Tính người đổi theo ngày trong tuần, chiêm tinh Thái nhìn như thế. Người sinh Thứ Bảy thong thả ngắm nghía xung quanh, người sinh Thứ Hai thì bắt được tâm trạng người khác rất nhanh. Hợp với con rái cá tinh ý, một tháng là biết ai đang nắm việc gì."
+      },
+      "faq": [
+        {
+          "question": "Chú Rái có nhiều người mang Nhật Chủ Ất Mộc không?",
+          "answer": "Ất Mộc gặp ở Chú Rái nhiều hơn các Nhật Chủ khác. Ngọn cỏ biết hướng gió trước, nên nối với con rái cá mau hiểu người ở công ty mới. Ai vừa gặp đã đoán được bụng dạ người ta thì không phải Ất Mộc cũng vẫn gần."
+        },
+        {
+          "question": "Sinh Thứ Bảy thì có ra Chú Rái không?",
+          "answer": "Thứ Bảy là ngày dễ gặp ở Chú Rái. Dù thế, chỉ biết ngày trong tuần thì chưa kết luận được, cùng sinh Thứ Bảy vẫn có thể ra kiểu khác. Nếu vào công ty mới một tháng là hiểu gần hết mọi người thì khá gần."
+        }
+      ]
+    },
+    "축적-순환-속전-심화-만기": {
+      "systems": {
+        "saju": "Sức bền của người thức một mình đào sâu khi ai nấy đã ngủ, Tứ Trụ đọc bằng Nhật Chủ Ất Mộc và Giáp Mộc. Ất Mộc là ngọn cỏ bén rễ được cả trong kẽ đá, Giáp Mộc là cây lớn mỗi năm thêm một vòng gỗ. Vì thế giống con cú mất mấy năm cũng không buông một việc.",
+        "western": "Cách làm việc của người ngồi bàn tới khuya, chiêm tinh phương Tây đọc bằng cung Mặt Trời ghé lại. Ma Kết leo từng bậc thang một, Bọ Cạp đã đào thì đào tới đáy.",
+        "numerology": "Số chủ đạo 7 trong thần số học thích một mình đi thật sâu. Số chủ đạo 11 dùng trực giác bắt được điều người khác lướt qua, nên khi hai số đi cùng, quãng thời gian lặng lẽ gom góp sẽ thành chỗ mạnh sau vài năm.",
+        "thai": "Chiêm tinh Thái chia tính người theo ngày trong tuần. Chủ nhật muốn làm cho sáng phần việc của mình, Thứ Tư thắc mắc gì là hỏi tới cùng. Những đêm thức cộng lại, rồi một ngày thành ngón nghề người khác khó theo kịp."
+      },
+      "faq": [
+        {
+          "question": "Mắt Cú có nhiều người mang Nhật Chủ Ất Mộc không?",
+          "answer": "Ất Mộc và Giáp Mộc cùng hay xuất hiện ở Mắt Cú. Cả hai là cây cỏ lớn chậm qua từng năm, nên hợp với con cú vài năm sau mới được nhìn thấy. Các Nhật Chủ khác vẫn ra Mắt Cú được."
+        },
+        {
+          "question": "Cung Ma Kết có ra Mắt Cú không?",
+          "answer": "Ma Kết và Bọ Cạp đều hay thấy ở Mắt Cú. Ngoài cung còn tính cả Nhật Chủ, số chủ đạo và ngày trong tuần. Nếu có một việc hay ôm lấy lúc mọi người đã ngủ thì khá gần."
+        }
+      ]
+    },
+    "축적-순환-속전-심화-조기": {
+      "systems": {
+        "saju": "Cái nết cứ chọn đúng chỗ ngồi quen, Tứ Trụ đọc bằng Nhật Chủ Canh Kim. Canh Kim là khối sắt không dễ đổi hình, nên giống con mèo thấy yên thân ở nơi đã thuộc. Món nào ưng rồi thì dùng mãi.",
+        "western": "Lòng quyến luyến một chỗ quen như quán cà phê ruột, theo chiêm tinh phương Tây thì hay gặp ở Xử Nữ và Cự Giải. Xử Nữ sống một ngày đúng thứ tự đã định mới thấy dễ chịu, Cự Giải thì chỉ thả lỏng ở nơi giống nhà mình.",
+        "numerology": "Trong thần số học, số chủ đạo 7 quý khoảng thời gian ngồi nghĩ một mình, số chủ đạo 8 thì đã coi là của mình thì giữ rất chặt. Người lúc nào cũng gọi đúng một món có cái nết chắc chắn ấy là nhờ hai số này.",
+        "thai": "Xem theo ngày trong tuần kiểu chiêm tinh Thái thì ở đây hay gặp Chủ nhật. Chủ nhật không chạy theo người khác mà giữ chỗ của mình, ngồi đó thôi cũng có người biết. Hợp với con mèo ngày nào cũng nằm đúng một chỗ dưới bóng tre."
+      },
+      "faq": [
+        {
+          "question": "Ổ Mèo có nhiều người mang Nhật Chủ Canh Kim không?",
+          "answer": "Canh Kim có ở Ổ Mèo nhiều hơn các Nhật Chủ khác. Thứ sắt khó đổi hình ấy nối với con mèo giữ chỗ đã định. Người không mang Canh Kim cũng có thể ra Ổ Mèo."
+        },
+        {
+          "question": "Số chủ đạo 7 có phải là Ổ Mèo không?",
+          "answer": "Số 7 và số 8 đều hay thấy ở Ổ Mèo. Con số không tự quyết định được, nên cung hoàng đạo và thứ sinh cũng được xem cùng. Có chỗ ngồi quen và món gọi quen thì khá gần đấy."
+        }
+      ]
+    },
+    "축적-순환-만전-확장-만기": {
+      "systems": {
+        "saju": "Gốc tính của người mở lòng chậm, Tứ Trụ tìm ở Nhật Chủ Đinh Hỏa. Đinh Hỏa là bếp than phải ngồi sát mới thấy ấm, giống con chồn lúc đầu im ắng, thân rồi mới mở cả kho chuyện ra kể.",
+        "western": "Nét cảm xúc của mỗi người, chiêm tinh phương Tây đọc theo chỗ Mặt Trời đứng ngày sinh. Song Ngư và Song Tử hay có mặt, Song Ngư mở lòng từ từ, Song Tử thì cất rất nhiều chuyện đã nghe đã thấy. Bởi vậy chuyện về những khu phố từng ghé kể mãi không hết.",
+        "numerology": "Thần số học nhìn vào con số ngày sinh để hiểu cách một người để tâm tới người khác. Số chủ đạo 11 chưa cần nghe đã cảm được tâm trạng đối phương, số chủ đạo 7 thích vừa đi bộ vừa nghĩ một mình, nên tuy ngại người lạ mà gặp rồi mới hay là biết rất nhiều chỗ.",
+        "thai": "Mỗi thứ trong tuần hợp với một nết riêng, chiêm tinh Thái nói vậy. Thứ Bảy chậm mà giữ được lâu, Thứ Năm thích học và đi đó đi đây. Hợp với con chồn mất nhiều thời gian mới thân, còn những con phố đã đi bộ qua thì đếm không xuể."
+      },
+      "faq": [
+        {
+          "question": "Dấu Chân Chồn có nhiều người mang Nhật Chủ Đinh Hỏa không?",
+          "answer": "So ra thì Đinh Hỏa gặp ở kiểu này nhiều hơn các Nhật Chủ khác. Như bếp than phải lại gần mới ấm, nên nối với con chồn mãi mới thân được. Đã mở lòng thì gắn bó lâu, người như thế không phải Đinh Hỏa cũng gần."
+        },
+        {
+          "question": "Cung Song Ngư có ra Dấu Chân Chồn không?",
+          "answer": "Song Ngư cùng Song Tử là cặp cung hay gặp ở Dấu Chân Chồn. Không thể chỉ nhìn cung mà kết luận, vì cùng là Song Ngư, Nhật Chủ và số chủ đạo khác thì vẫn sang kiểu khác. Ai lâu mới thân mà khu nào cũng từng ghé thì khá gần."
+        }
+      ]
+    },
+    "축적-순환-만전-확장-조기": {
+      "systems": {
+        "saju": "Thói quen không dồn hết vào một giỏ, Tứ Trụ đọc qua Nhật Chủ Bính Hỏa. Bính Hỏa như nắng xuân, không đậu một nơi mà rọi đều nhiều chỗ, nên giống bàn tay con sóc chia mỗi nơi một ít.",
+        "western": "Lòng một người ngả về đâu, chiêm tinh phương Tây đọc theo cung Mặt Trời. Cự Giải cất kỹ thứ mình quý, Sư Tử muốn làm gì thì không nhịn mà bày ra luôn, nên thành người để mỗi chỗ một chút.",
+        "numerology": "Trong thần số học, số chủ đạo 3 chạy qua chạy lại giữa nhiều nhóm bạn, số chủ đạo 8 thì tính rất nhanh xem để đâu có lợi. Hai số cùng có mặt thì không dồn một chỗ mà gieo ra nhiều nơi.",
+        "thai": "Giải tính theo thứ sinh, chiêm tinh Thái thấy người sinh Thứ Bảy không vội, đi đường dài. Người sinh Thứ Năm thì học được gì mới là đem thử chỗ này chỗ nọ. Giống con sóc bên suối xuân chôn hạt dẻ ở nhiều nơi."
+      },
+      "faq": [
+        {
+          "question": "Đuôi Sóc có nhiều người mang Nhật Chủ Bính Hỏa không?",
+          "answer": "Bính Hỏa xuất hiện ở Đuôi Sóc thường hơn các Nhật Chủ còn lại. Như nắng xuân rọi đều nhiều chỗ, hợp với con sóc thứ gì cũng chia ra để. Nhật Chủ khác vẫn có thể ra Đuôi Sóc."
+        },
+        {
+          "question": "Số chủ đạo 3 có phải là Đuôi Sóc không?",
+          "answer": "Số 3 đi cùng số 8 khá hay gặp ở Đuôi Sóc. Một số thôi thì chưa định được gì, nên Nhật Chủ và cung hoàng đạo cũng vào phép tính. Tài khoản, sở thích, bạn bè đều chia ra nhiều nơi thì khá gần."
+        }
+      ]
+    },
+    "축적-순환-만전-심화-만기": {
+      "systems": {
+        "saju": "Người bặt tin rồi trở lại với dáng vẻ khác hẳn, Tứ Trụ đọc bằng Nhật Chủ Canh Kim và Tân Kim. Tân Kim là con dao giấu lưỡi đã mài từ lâu, Canh Kim là khối sắt chìm dưới đáy đầm cũng không mòn. Giống con trăn nằm im rất lâu, tới lúc mới trườn đi.",
+        "western": "Bước chân của người biến mất rồi lại xuất hiện, chiêm tinh phương Tây đọc từ cung Mặt Trời dừng lại. Bọ Cạp và Song Ngư hay có mặt, Bọ Cạp giấu ý trong lòng mà canh thời điểm, Song Ngư thì chui vào thế giới riêng rất lâu như ở dưới nước. Vài năm lặng lẽ rồi một lần đổi hướng, cảnh đó nằm cả trong hai cung này.",
+        "numerology": "Số chủ đạo 2, theo thần số học, lặng yên chờ tới lúc, số chủ đạo 11 thì cảm được khi nào nên đi. Có cả hai thì dù lâu không tin tức, việc đã định trong lòng vẫn không buông.",
+        "thai": "Nhìn ngày trong tuần theo chiêm tinh Thái thì kiểu này hay có Thứ Bảy và Chủ nhật. Thứ Bảy đi chậm và đi lâu, Chủ nhật tới lúc là bước ra trước. Giống con trăn ở dưới đáy đầm mấy năm, rồi một hôm trồi lên mặt nước."
+      },
+      "faq": [
+        {
+          "question": "Vảy Trăn có nhiều người mang Nhật Chủ Canh Kim không?",
+          "answer": "Canh Kim cùng Tân Kim đều hay thấy ở Vảy Trăn. Sắt không mòn và dao mài lâu ngày, nên nối với con trăn ít để lộ lòng mình, tới lúc mới chuyển động. Mang Nhật Chủ khác vẫn có người ra Vảy Trăn."
+        },
+        {
+          "question": "Cung Bọ Cạp có ra Vảy Trăn không?",
+          "answer": "Ở Vảy Trăn, Bọ Cạp và Song Ngư là hai cung hay gặp. Cung chỉ là một phần, còn phải tính cùng Nhật Chủ, số chủ đạo và ngày trong tuần. Từng im hơi mấy năm rồi trở lại với một nghề khác thì khá gần."
+        }
+      ]
+    },
+    "축적-순환-만전-심화-조기": {
+      "systems": {
+        "saju": "Người ngồi lặng lẽ ở buổi họp lớp mà cuộc sống lại yên ổn, Tứ Trụ tìm gốc ở Nhật Chủ Canh Kim. Canh Kim là khối sắt gõ vào mới biết đặc tới tận trong, giống con cóc bề ngoài không khoe gì mà bên trong cứ đầy dần lên.",
+        "western": "Cách một người lo toan nhà cửa, chiêm tinh phương Tây đọc theo cung của Mặt Trời. Cự Giải chuẩn bị đồ trong nhà dư dả từ trước, Xử Nữ thì khoản nhỏ mấy cũng không bỏ sót. Con cóc điềm đạm ngồi yên trong sân lúc rạng đông là từ đó mà ra.",
+        "numerology": "Nền sống của mỗi người, thần số học đọc bằng con số ngày sinh. Số chủ đạo 6 chăm người trong nhà trước tiên, số chủ đạo 2 không bước ra trước mà ở lại bên cạnh. Hai số đi đôi thì cứ âm thầm vun cho cuộc sống ổn định, chẳng để ai hay.",
+        "thai": "Chiêm tinh Thái có lời giải riêng cho từng ngày sinh trong tuần. Chủ nhật giữ phần việc của mình ngay ngắn, Thứ Ba thì việc phải làm không để sang mai. Cái vững lặng lẽ của người trông yên ổn ở buổi họp lớp đến từ chỗ này."
+      },
+      "faq": [
+        {
+          "question": "Cậu Cóc có nhiều người mang Nhật Chủ Canh Kim không?",
+          "answer": "Trong những người thuộc Cậu Cóc, Canh Kim có mặt thường hơn các Nhật Chủ khác. Khối sắt đặc ruột ấy nối với con cóc không khoe ra ngoài mà trong bụng rất vững. Chẳng phải Canh Kim thì vẫn có thể là Cậu Cóc."
+        },
+        {
+          "question": "Số chủ đạo 6 có phải là Cậu Cóc không?",
+          "answer": "Số 6 với số 2 là cặp số hay gặp ở Cậu Cóc. Con số đứng một mình thì chưa đủ, phải nhìn cùng cung hoàng đạo và thứ sinh. Đi họp lớp mà được khen là sống ổn định thì khá gần."
+        }
+      ]
+    },
+    "축적-축적-속전-확장-만기": {
+      "systems": {
+        "saju": "Người không mở miệng kể mình đang làm gì, Tứ Trụ tìm gốc ở Nhật Chủ Quý Thủy và Canh Kim. Quý Thủy là nước âm thầm đọng dưới đất, Canh Kim là sắt để càng lâu càng cứng. Giống cái hang lửng, bên ngoài im ắng mà bên trong mỗi năm một sâu.",
+        "western": "Chiêm tinh phương Tây đọc bước đi của một người từ cung Mặt Trời, và người lặng lẽ gom góp lâu năm hay gặp ở Song Ngư với Nhân Mã. Song Ngư ít khi nói ra lòng mình, Nhân Mã thì nhìn tận những năm sau này mà đi.",
+        "numerology": "Thần số học lấy số ngày sinh để đọc tính, và ở đây hay gặp số chủ đạo 7. Số 7 không ai hỏi thì không tự kể, chỉ một mình ngẫm thật sâu, nên việc mình làm thì giữ kín mà mỗi năm lại nới thêm một ít.",
+        "thai": "Chiêm tinh Thái thấy mỗi ngày trong tuần có một nết hợp với nó. Thứ Hai để tâm tới người khác rất nhẹ nhàng, còn chuyện trong lòng thì cất lại. Giống con lửng chẳng nói đang làm gì, rồi một hôm báo một tin lớn."
+      },
+      "faq": [
+        {
+          "question": "Hang Lửng có nhiều người mang Nhật Chủ Quý Thủy không?",
+          "answer": "Quý Thủy và Canh Kim đều hay xuất hiện ở Hang Lửng. Nước đọng dưới đất và sắt càng để càng cứng, hợp với con lửng im lặng gom góp bao năm. Có việc nào mỗi năm vẫn nới thêm một chút thì không mang hai Nhật Chủ này cũng gần."
+        },
+        {
+          "question": "Cung Song Ngư có ra Hang Lửng không?",
+          "answer": "Song Ngư hay gặp ở Hang Lửng, ngang với Nhân Mã. Nhưng cùng là Song Ngư mà Nhật Chủ và số chủ đạo khác nhau thì đã là hai người khác nhau. Ai ít kể mình đang làm việc gì thì khá gần."
+        }
+      ]
+    },
+    "축적-축적-속전-확장-조기": {
+      "systems": {
+        "saju": "Tứ Trụ xem Thiên Can của ngày sinh để đọc cái gốc. Cái kỹ tính so ba tờ khuyến mãi trước khi đi chợ nối với Nhật Chủ Giáp Mộc. Giáp Mộc giống cái cây từ lúc còn là cành non đã mọc thẳng đúng chỗ, nên giống con linh miêu sớm có chuẩn riêng và lo chi tiêu đâu ra đấy.",
+        "western": "Theo cung Mặt Trời của chiêm tinh phương Tây, ở đây hay gặp Cự Giải và Xử Nữ. Cự Giải lo món ăn cho cả nhà trước đã, Xử Nữ so kỹ giá cả với công dụng, nên việc nhà được vun vén theo chuẩn của chính mình.",
+        "numerology": "Để có số chủ đạo, thần số học cộng hết chữ số ngày tháng năm sinh. Số chủ đạo 1 tự quyết chứ không đi hỏi ai, số chủ đạo 8 thì tính xem có dùng tới không rồi mới để dành. Đi chung với nhau thì từ sớm đã khéo lo chi tiêu.",
+        "thai": "Dựa vào ngày trong tuần, chiêm tinh Thái giải tính của từng người. Thứ Hai chăm người thân từng li từng tí, Thứ Bảy đã đặt chuẩn nào thì giữ rất lâu. Hợp với con linh miêu, sáng sớm đầy sương vẫn biết chính xác lối con mồi đi qua."
+      },
+      "faq": [
+        {
+          "question": "Linh Miêu có nhiều người mang Nhật Chủ Giáp Mộc không?",
+          "answer": "Giáp Mộc ở Linh Miêu nhỉnh hơn các Nhật Chủ khác chút ít. Như cái cây mọc thẳng từ nhỏ, nên nối với con linh miêu so giá theo chuẩn của mình. Ai tháng nào cũng ngồi dò lại sổ chi tiêu thì không phải Giáp Mộc cũng gần."
+        },
+        {
+          "question": "Cung Xử Nữ thì có ra Linh Miêu không?",
+          "answer": "Xử Nữ và Cự Giải là hai cung hay có mặt ở Linh Miêu. Biết cung thôi thì chưa ra kết quả, còn tính tới Nhật Chủ và số chủ đạo. Trước khi đi chợ mà so đủ ba tờ khuyến mãi thì khá gần."
+        }
+      ]
+    },
+    "축적-축적-속전-심화-만기": {
+      "systems": {
+        "saju": "Cái lì ôm tới cùng việc ai cũng đã buông, Tứ Trụ đọc bằng Nhật Chủ Tân Kim và Canh Kim. Tân Kim là lưỡi dao mài rất lâu, Canh Kim là khối sắt rắn như đá tảng. Nối với bước chân con rùa, chậm mà rốt cuộc vẫn nhận đủ phần mình.",
+        "western": "Sức trụ của một người, chiêm tinh phương Tây đọc theo cung Mặt Trời. Kim Ngưu đã ngồi xuống là ít khi đứng lên, Ma Kết chưa tới đỉnh thì chưa dừng chân. Cảnh ở lại tới người cuối cùng khi mọi người đã về hết là từ đây.",
+        "numerology": "Trong thần số học, số chủ đạo 7 ngẫm một mình rất lâu, số chủ đạo 4 thì việc hôm qua hôm nay lại làm tiếp. Có đủ cả hai thì trông chậm thế thôi, đi tới cuối đường là có kết quả.",
+        "thai": "Chiêm tinh Thái đọc tính theo ngày sinh trong tuần, và ở đây chỉ có Thứ Tư là đáng để ý. Thứ Tư vốn nhanh miệng, nhanh tính, còn con rùa này đem cái tài ấy ra để trụ cho lâu. Việc người khác đã bỏ, nó gỡ từng chút một rồi giữ tới cùng."
+      },
+      "faq": [
+        {
+          "question": "Cụ Rùa có nhiều người mang Nhật Chủ Tân Kim không?",
+          "answer": "Tân Kim và Canh Kim cùng hay thấy ở Cụ Rùa. Đều bền như đá như sắt, nên nối với con rùa vẫn ôm việc mọi người đã bỏ đi. Không mang hai Nhật Chủ ấy thì Cụ Rùa vẫn có thể là kết quả."
+        },
+        {
+          "question": "Sinh Thứ Tư thì có ra Cụ Rùa không?",
+          "answer": "Thứ Tư là ngày đáng để ý ở Cụ Rùa. Nói vậy không có nghĩa ai sinh Thứ Tư cũng ra Cụ Rùa. Cung hoàng đạo, số chủ đạo và Nhật Chủ phải cùng khớp, và nếu từng giữ tới cùng một việc ai cũng bỏ thì khá gần."
+        }
+      ]
+    },
+    "축적-축적-속전-심화-조기": {
+      "systems": {
+        "saju": "Cái chăm chỉ ở lại một chỗ làm thật lâu, Tứ Trụ đọc bằng Nhật Chủ Canh Kim và Ất Mộc. Canh Kim là sắt đã nện chặt thì không đổi, Ất Mộc là ngọn cỏ năm nào cũng mọc lại đúng chỗ cũ. Giống con sóc ngày tuyết đầu mùa vẫn đi về trên con đường quen.",
+        "western": "Nhịp sống hằng ngày, chiêm tinh phương Tây đọc qua cung mà Mặt Trời dừng chân. Kim Ngưu mến những ngày quen thuộc, Xử Nữ thì việc cần làm không bỏ sót việc nào. Cứ tới ngày lương lại làm đúng từng ấy việc theo đúng thứ tự cũ, cảnh đó nằm gọn trong hai cung này.",
+        "numerology": "Với thần số học, số chủ đạo 4 giữ đúng thứ tự đã định, số chủ đạo 8 biết cái vui khi thấy phần để dành dày lên. Hai số chung một người thì hiện ra cảnh đi làm chỗ đầu tiên và tháng nào cũng gửi tiết kiệm đều đặn.",
+        "thai": "Mỗi thứ sinh một tính, chiêm tinh Thái giải theo lối đó. Thứ Tư nhanh lời, nhanh tính, Thứ Hai thấy dễ chịu khi ở cạnh người quen. Hợp với con sóc hơn mười năm một chỗ, năm nào tới ngày ấy cũng làm việc ấy."
+      },
+      "faq": [
+        {
+          "question": "Tổ Sóc có nhiều người mang Nhật Chủ Canh Kim không?",
+          "answer": "Canh Kim với Ất Mộc cùng hay gặp ở Tổ Sóc. Sắt không đổi và cỏ mọc lại chỗ cũ hằng năm, nên nối với con sóc giữ một nơi thật lâu. Người mang Nhật Chủ khác vẫn có thể thuộc Tổ Sóc."
+        },
+        {
+          "question": "Sinh Thứ Tư thì có thành Tổ Sóc không?",
+          "answer": "Thứ Tư và Thứ Hai là hai ngày hay gặp ở Tổ Sóc. Ngày trong tuần chỉ là một mảnh, Nhật Chủ, cung hoàng đạo và số chủ đạo cũng được xem chung. Nếu làm ở công ty đầu tiên đã hơn mười năm thì khá gần."
+        }
+      ]
+    },
+    "축적-축적-만전-확장-만기": {
+      "systems": {
+        "saju": "Người càng có tuổi càng vững chãi, Tứ Trụ tìm gốc ở Nhật Chủ Kỷ Thổ. Kỷ Thổ là mảnh ruộng mỗi năm thêm phân thêm màu mỡ, nối với bước đi của con gấu: hai mươi tuổi còn lặng lẽ, khoảng năm mươi đã là trụ cột của nhóm.",
+        "western": "Thời gian dày lên trong một người ra sao, chiêm tinh phương Tây đọc qua cung Mặt Trời. Song Ngư và Bọ Cạp hay xuất hiện, Song Ngư ngồi nghe chuyện người khác rất lâu, Bọ Cạp đã thân với ai thì khó buông. Cái bóng cứ rộng dần như bóng núi là ở hai cung này.",
+        "numerology": "Người càng về sau càng có tiếng nói, thần số học hay thấy ở số chủ đạo 6 và số chủ đạo 33. Số 6 lo cho người nhà và hàng xóm, số 33 thì vòng tay ấy còn rộng hơn. Bởi thế tầm năm mươi tuổi thành người cả nhóm dựa vào.",
+        "thai": "Chiêm tinh Thái lấy ngày sinh trong tuần để đọc nết người. Thứ Hai dịu dàng ôm lấy người khác, Thứ Sáu thì chan hòa, thân mật với mọi người. Giống con gấu như cái cây lớn chậm bên sườn núi, thêm năm nào tán lại rộng thêm năm ấy."
+      },
+      "faq": [
+        {
+          "question": "Bác Gấu có nhiều người mang Nhật Chủ Kỷ Thổ không?",
+          "answer": "Kỷ Thổ có mặt ở Bác Gấu nhiều hơn các Nhật Chủ khác. Mảnh ruộng mỗi năm một tốt, hợp với con gấu càng lớn tuổi càng đáng tin. Ai tầm năm mươi đã thành trụ cột của nhóm thì không phải Kỷ Thổ cũng gần."
+        },
+        {
+          "question": "Số chủ đạo 6 có phải là Bác Gấu không?",
+          "answer": "Số 6 và số 33 đều hay có ở Bác Gấu. Không ai chốt chỉ bằng con số, nên cung hoàng đạo và thứ sinh cũng được xem. Hồi hai mươi ít nói mà giờ được cả nhóm khen là chỗ dựa thì khá gần."
+        }
+      ]
+    },
+    "축적-축적-만전-확장-조기": {
+      "systems": {
+        "saju": "Người từ nhỏ đã gánh chuyện nhà, Tứ Trụ tìm gốc ở Nhật Chủ Mậu Thổ. Mậu Thổ là ngọn núi lớn, chất gì lên cũng không nhúc nhích, nên nối với sự lì lợm của con trâu đã nhận việc là làm cho xong.",
+        "western": "Còn trẻ mà đã lo việc lớn, xét theo cung Mặt Trời của chiêm tinh phương Tây thì hay gặp ở Cự Giải và Xử Nữ. Cự Giải coi việc nhà là việc của mình, Xử Nữ thì lo từng phần một cho cả những người trong nhà.",
+        "numerology": "Trong thần số học, số chủ đạo 1 bước ra trước như con cả, số chủ đạo 8 không từ chối chỗ nhiều trách nhiệm. Gặp cả hai số thì còn ít tuổi đã đứng ra trước những việc lớn trong nhà.",
+        "thai": "Xem tính bằng ngày trong tuần như chiêm tinh Thái thì Thứ Hai và Thứ Sáu hay xuất hiện. Thứ Hai lo cho người thân trước, Thứ Sáu giữ cho trong nhà hòa thuận. Giống một ngày của con trâu kéo cày ngoài đồng từ sáng sớm."
+      },
+      "faq": [
+        {
+          "question": "Lưng Trâu có nhiều người mang Nhật Chủ Mậu Thổ không?",
+          "answer": "Mậu Thổ ở Lưng Trâu gặp thường hơn các Nhật Chủ khác một chút. Như núi lớn chất gì cũng không lay, nối với con trâu kéo việc lớn trong nhà tới tận cuối. Ai từ nhỏ đã làm phần của con cả thì không phải Mậu Thổ cũng gần."
+        },
+        {
+          "question": "Số chủ đạo 8 thì có thành Lưng Trâu không?",
+          "answer": "Đi cùng số 1, số 8 cũng hay xuất hiện ở Lưng Trâu. Riêng số 8 thì chưa đủ để định, nên cung hoàng đạo và thứ sinh được xem cùng. Sớm đứng ra gánh hết việc lớn trong nhà thì khá gần."
+        }
+      ]
+    },
+    "축적-축적-만전-심화-만기": {
+      "systems": {
+        "saju": "Người giấu kỹ rồi mãi sau mới đem tài ra, Tứ Trụ đọc bằng Nhật Chủ Tân Kim và Canh Kim. Canh Kim như quặng nằm trong đá, nhìn ngoài rất bình thường, Tân Kim là viên ngọc phải mài mới lộ. Giống con sò thật lâu sau mới để thấy hạt ngọc trai.",
+        "western": "Tài giấu kín lộ ra bằng cách nào, chiêm tinh phương Tây đọc theo cung có Mặt Trời ghé qua. Kim Ngưu tin vào thứ đã luyện quen tay, Bọ Cạp thì kín như bưng rồi đem ra một lần. Người khiến bạn thân mười năm cũng ngã ngửa nằm ở hai cung này.",
+        "numerology": "Số chủ đạo 2 của thần số học đỡ từ bên cạnh chứ không giành đứng trước, số chủ đạo 4 thì ngày nào cũng tập bài ấy, không bỏ buổi nào. Đi với nhau thì có tài mà không khoe, tới một hôm mới lấy ra.",
+        "thai": "Chiêm tinh Thái nhìn nết người khác nhau theo từng ngày sinh trong tuần. Thứ Bảy đã đào là đào sâu, Thứ Sáu biết nhìn ra cái gì xinh, cái gì khéo. Hợp với con sò nằm dưới đáy đầm nghìn năm, âm thầm nuôi hạt ngọc."
+      },
+      "faq": [
+        {
+          "question": "Ngọc Trong Sò có nhiều người mang Nhật Chủ Tân Kim không?",
+          "answer": "Tân Kim đi cùng Canh Kim khá thường ở Ngọc Trong Sò. Ngọc hay quặng thì cũng phải mài mới sáng, nối với con sò ôm trong lòng thật lâu rồi mới đem ra. Từ Nhật Chủ khác vẫn có thể ra Ngọc Trong Sò."
+        },
+        {
+          "question": "Sinh Thứ Bảy có phải là Ngọc Trong Sò không?",
+          "answer": "Thứ Bảy và Thứ Sáu là hai ngày hay có mặt ở Ngọc Trong Sò. Kết quả không nằm ở một ngày, mà còn ở Nhật Chủ, cung hoàng đạo và số chủ đạo. Bạn thân mười năm từng ngạc nhiên vì mãi mới biết tài của mình thì khá gần."
+        }
+      ]
+    },
+    "축적-축적-만전-심화-조기": {
+      "systems": {
+        "saju": "Người giữ một chỗ suốt hai mươi năm, Tứ Trụ tìm gốc ở Nhật Chủ Canh Kim. Canh Kim là sắt dầm mưa dãi gió vẫn không mòn, giống con đom đóm dùng đốm sáng nhỏ soi mảnh sân thật lâu. Không rực rỡ, nhưng bền.",
+        "western": "Sức bền của mỗi người, chiêm tinh phương Tây xem ở cung Mặt Trời. Kim Ngưu và Xử Nữ hay xuất hiện, Kim Ngưu giữ chỗ đã gắn bó, Xử Nữ thì việc ngày nào cũng làm vẫn không làm qua loa. Hai mươi năm trong một con hẻm là cảnh từ đó mà ra.",
+        "numerology": "Một người đi đường dài được tới đâu, thần số học đọc qua số ngày sinh. Số chủ đạo 4 bắt đầu nhỏ rồi xây lên từ từ, số chủ đạo 8 thì tiền vào tiền ra tính rất kỹ. Có hai số ấy, bước đi giống người chủ tiệm không làm gì to tát mà mở cửa được rất lâu.",
+        "thai": "Theo từng ngày trong tuần, chiêm tinh Thái giải ra nết người. Người sinh Thứ Bảy đã bắt đầu gì thì làm tiếp rất lâu, người sinh Thứ Ba thì từ sáng đã luôn tay luôn chân. Cái lì của người ngày nào cũng mở cửa tiệm nhỏ đúng giờ là từ chỗ này."
+      },
+      "faq": [
+        {
+          "question": "Ánh Đom Đóm có nhiều người mang Nhật Chủ Canh Kim không?",
+          "answer": "Canh Kim gặp ở Ánh Đom Đóm nhiều hơn các Nhật Chủ khác một ít. Sắt mưa gió không mòn, nối với con đom đóm giữ tiệm nhỏ hai mươi năm. Không có Canh Kim thì vẫn ra Ánh Đom Đóm được."
+        },
+        {
+          "question": "Số chủ đạo 4 có phải là Ánh Đom Đóm không?",
+          "answer": "Số 4 và số 8 cùng hay gặp ở Ánh Đom Đóm. Chỉ nhìn số thì chưa đủ, cung hoàng đạo và thứ sinh cũng phải xem. Ai giữ một tiệm nhỏ trong xóm đã lâu thì khá gần."
+        }
+      ]
+    }
+  }
+}
