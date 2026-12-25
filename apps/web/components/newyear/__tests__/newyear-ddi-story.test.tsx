@@ -66,6 +66,16 @@ describe("긴 글이 있는 띠 쪽", () => {
   });
 
   /** 겹침은 함께 있는 조각 수를 두 쪽을 합한 조각 수로 나눈 값이다. 머리글·안내·다른 띠 링크처럼 쪽마다 같은 글도 빼지 않고 센다. */
+  it("나이표에서 해를 누르는 자리는 그 해의 칸을 넘지 않는다", async () => {
+    const { document } = await open(newyearDdiPagePath("ko", "rat"));
+    const links = [...document.querySelectorAll('table a[href^="#y"]')];
+    expect(links).toHaveLength(ddiBirthYears(0).length);
+    for (const link of links) {
+      // Safari 26 까지 tr 은 absolute 의 기준 칸이 되지 못한다. 기준을 th 가 맡아야 덮개가 다른 해를 덮지 않는다.
+      expect(link.closest(".relative")?.tagName, link.getAttribute("href") ?? "").toBe("TH");
+    }
+  });
+
   it("쪽끼리 본문 여덟 글자 조각의 겹침이 가운데 값 0.2 아래다", async () => {
     const pages: Set<string>[] = [];
     for (const slug of DDI_SLUGS) pages.push(grams(textOf((await open(newyearDdiPagePath("ko", slug))).document.querySelector("main"))));
