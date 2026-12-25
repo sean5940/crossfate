@@ -1,0 +1,320 @@
+{
+  "KR.ko": {
+    "privacy": {
+      "previousTitle": "{date}부터 적용한 방침",
+      "upcomingLabel": "바뀌는 방침 미리 보기",
+      "upcomingTitle": "{date}부터 적용할 방침",
+      "notice": {
+        "message": "개인정보처리방침이 {date}부터 바뀝니다. Google Analytics 로 보내는 항목과 링크를 받은 사람에게 보이는 것, 브라우저에 남는 값을 실제에 맞춰 자세히 적었습니다.",
+        "linkLabel": "바뀌는 방침 보기"
+      },
+      "changeSummary": {
+        "text": "Google Analytics 로 보내는 항목과 링크를 받은 사람에게 보이는 것, 브라우저에 남는 값을 더 자세히 적었어요.",
+        "previousLabel": "이전 판(2026년 11월 25일 시행) 보기",
+        "previousDate": "2026-11-25"
+      },
+      "intro": "교차운세는 풀이를 계산하는 데 필요한 정보와 서비스를 고치는 데 쓸 이용 기록을 다룹니다. 이 정보를 어떻게 다루는지 개인정보 보호법에 따라 아래에 적습니다.",
+      "replace": [
+        {
+          "from": "선택: 태어난 시간, 성별, 닉네임.",
+          "to": [
+            "선택: 태어난 시간, 성별, 닉네임.",
+            "신년 운세를 보면: 생년월일이나 태어난 해, 양력·음력 구분, 윤달 여부를 서버로 보내 계산만 하고 저장하지 않습니다.",
+            "만세력·일진·택일·신살 같은 날짜 도구와 음력 도구와 한국 이름 짓기에 넣은 생년월일은 브라우저 안에서만 계산합니다. 서버로 보내지 않습니다. 태어난 해로 나이나 띠를 찾는 화면은 주소에 그 해가 들어갑니다."
+          ]
+        },
+        {
+          "from": "서비스가 만드는 정보: 결과 주소에 쓰는 무작위 아이디, 결과를 만든 시각, 궁합으로 이어진 두 결과의 연결.",
+          "to": [
+            "서비스가 만드는 정보: 결과 주소에 쓰는 무작위 아이디, 결과를 만든 시각, 궁합으로 이어진 두 결과의 연결, 결과·궁합·그룹 화면을 주마다 처음 연 시각."
+          ]
+        },
+        {
+          "from": "이용자가 요청한 풀이를 계산해 보여 주고 다시 열 수 있게 하는 데 씁니다. 유료 리포트의 결제와 환불, 문의 응대, 서비스 보안과 부정 이용 방지에도 씁니다.",
+          "to": [
+            "이용자가 요청한 풀이를 계산해 보여 주고 다시 열 수 있게 하는 데 씁니다. 유료 리포트의 결제와 환불, 문의 응대, 서비스 보안과 부정 이용 방지에도 씁니다. 서비스가 얼마나 쓰이는지 세어 화면과 문장을 고치는 데도 씁니다."
+          ]
+        },
+        {
+          "from": "위 정보는 이용자가 요청한 풀이를 제공하는 데 필요해서 동의 없이 처리합니다(개인정보 보호법 제15조 제1항 제4호). 구매 기록은 전자상거래법에 따라 보존합니다(개인정보 보호법 제15조 제1항 제2호).",
+          "to": [
+            "풀이를 계산해 보여 주는 데 필요한 정보는 이용자의 요청을 이행하려고 동의 없이 처리합니다(개인정보 보호법 제15조 제1항 제4호). 구매 기록은 전자상거래법에 따라 보존합니다(같은 항 제2호).",
+            "반응 기록과 주마다 처음 연 시각과 뽑기 기록의 이용 통계는 서비스를 고치려는 정당한 이익에 따라 처리합니다(같은 항 제6호). 분석 쿠키는 허용한 경우에만 씁니다(같은 항 제1호)."
+          ]
+        },
+        {
+          "from": "결과 주소에는 생년월일이 들어가지 않습니다. 다만 결과 화면에는 태어난 해와 태어난 요일과 지금 지나는 나이 구간이 나옵니다. 링크를 받은 사람은 이 내용을 볼 수 있습니다.",
+          "to": [
+            "결과 주소에는 생년월일이 들어가지 않습니다. 링크를 받은 사람은 결과 화면에서 닉네임과 유형과 유형 별명과 풀이를 봅니다.",
+            "유형 별명은 태어난 월일과 띠로 정해집니다. 별명을 아는 사람은 태어난 월일과 띠를 짐작할 수 있습니다. 보여 줄 사람에게만 링크를 보내 주세요.",
+            "태어난 해와 요일, 지금 지나는 나이 구간, 사주 네 기둥, 별자리, 생명수, 태어난 도시는 결과를 만든 브라우저에만 보입니다."
+          ]
+        },
+        {
+          "from": "궁합 초대를 받아 생년월일을 넣으면 초대한 사람도 두 사람의 궁합 결과를 봅니다.",
+          "to": [
+            "궁합 초대를 받아 생년월일을 넣으면 두 사람의 궁합 결과가 만들어집니다. 초대한 사람과 궁합 링크를 받은 사람은 두 사람의 닉네임과 궁합을 봅니다. 궁합 화면에서 각자의 결과로도 갈 수 있습니다.",
+            "초대 링크를 받은 사람은 초대한 사람의 닉네임을 봅니다. 초대 링크에는 초대한 사람의 결과 아이디가 들어 있어 그 결과도 열 수 있습니다."
+          ]
+        },
+        {
+          "from": "직장 그룹에 들어오면 같은 그룹 멤버는 들어온 순서로 붙은 '동료 1' 같은 이름과 함께 나와의 종합 점수와 그해 궁합 한 줄을 봅니다. 그룹 상세를 산 멤버는 나와의 축별 점수와 축별 풀이와 같이 일하는 요령도 봅니다. 닉네임과 생년월일은 다른 멤버에게 보이지 않습니다.",
+          "to": [
+            "직장 그룹에 들어오면 같은 그룹 멤버는 들어온 순서로 붙은 '동료 1' 같은 이름과 함께 나와의 종합 점수와 그해 궁합 한 줄을 봅니다. 같은 그룹 멤버는 모두 나와의 축별 점수와 축별 풀이와 같이 일하는 요령도 봅니다. 닉네임과 생년월일은 다른 멤버에게 보이지 않습니다."
+          ]
+        },
+        {
+          "from": "개인 결과 화면은 검색엔진에 올라가지 않게 막아 둡니다.",
+          "to": [
+            "개인 결과 화면은 검색엔진에 올라가지 않게 막아 둡니다.",
+            "신년 운세를 공유하는 주소에는 나온 괘와 띠가 들어갑니다. 생년월일은 들어가지 않습니다."
+          ]
+        },
+        {
+          "from": "결과 정보는 만든 날부터 3년 동안 보관하고 그 뒤 지웁니다. 매일 한 번 기간이 지난 결과를 찾아 지웁니다.",
+          "to": [
+            "결과 정보는 만든 날부터 3년 동안 보관하고 그 뒤 지웁니다. 매일 한 번 기간이 지난 결과를 찾아 지웁니다.",
+            "주마다 처음 연 시각은 그 결과나 궁합이나 그룹을 지울 때 함께 지웁니다. 누가 열었는지는 적지 않습니다."
+          ]
+        },
+        {
+          "from": "서비스를 운영하려고 맡기는 일과 해외로 옮기는 정보는 아래 두 절에 따로 적습니다.",
+          "to": [
+            "서비스를 운영하려고 맡기는 일과 해외로 옮기는 정보는 아래 두 절과 「Google Analytics(분석 쿠키)」 절에 따로 적습니다."
+          ]
+        },
+        {
+          "from": "Google LLC에 문의 메일을 받아 보관하는 일(Gmail)을 맡깁니다.",
+          "to": [
+            "Google LLC에 문의 메일을 받아 보관하는 일(Gmail)과 분석 쿠키를 허용한 방문의 통계(Google Analytics)를 맡깁니다."
+          ]
+        },
+        {
+          "from": "이전받는 자: Cloudflare, Inc. (101 Townsend Street, San Francisco, CA 94107, USA). 개인정보 문의 privacyquestions@cloudflare.com. 문의 메일은 Google LLC (1600 Amphitheatre Parkway, Mountain View, CA 94043, USA)도 받습니다. 개인정보 문의 googlekrsupport@google.com.",
+          "to": [
+            "이전받는 자: Cloudflare, Inc. (101 Townsend Street, San Francisco, CA 94107, USA). 개인정보 문의 privacyquestions@cloudflare.com. 문의 메일은 Google LLC (1600 Amphitheatre Parkway, Mountain View, CA 94043, USA)도 받습니다. 개인정보 문의 googlekrsupport@google.com. 분석 쿠키를 허용한 방문 기록의 이전은 「Google Analytics(분석 쿠키)」 절에 적습니다."
+          ]
+        },
+        {
+          "from": "이전 항목: 생년월일, 태어난 곳, 태어난 시간, 성별, 닉네임, 결과 아이디, 구매 기록, 접속 기록. 메일로 문의하면 이메일 주소와 문의 내용도 옮겨집니다. 직장 그룹을 쓰면 그룹 멤버 기록과 남은 그룹 상세도 옮겨집니다.",
+          "to": [
+            "이전 항목: 생년월일, 태어난 곳, 태어난 시간, 성별, 닉네임, 결과 아이디, 주마다 처음 연 시각, 결과에 고른 답, 뽑기 기록, 구매 기록, 접속 기록. 신년 운세에 넣은 생년월일은 계산하는 동안만 옮겨지고 저장되지 않습니다. 메일로 문의하면 이메일 주소와 문의 내용도 옮겨집니다. 직장 그룹을 쓰면 그룹 멤버 기록과 남은 그룹 상세도 옮겨집니다."
+          ]
+        },
+        {
+          "from": "이용 목적과 보유 기간: 서비스를 제공하려고 저장하고 처리합니다. 문의 메일은 문의에 답하려고 보관합니다. 위에 적은 보유 기간 동안 보관합니다.",
+          "to": [
+            "이용 목적과 보유 기간: 서비스를 제공하고 이용 통계를 세려고 저장하고 처리합니다. 문의 메일은 문의에 답하려고 보관합니다. 위에 적은 보유 기간 동안 보관합니다."
+          ]
+        },
+        {
+          "from": "거부 방법과 효과: 정보를 입력하지 않으면 이전되지 않습니다. 이 경우 풀이를 받을 수 없습니다. 메일로 문의하지 않으면 이메일 주소와 문의 내용은 옮겨지지 않습니다.",
+          "to": [
+            "거부 방법과 효과: 정보를 입력하지 않으면 입력 정보는 이전되지 않습니다. 이 경우 풀이를 받을 수 없습니다. 접속 기록은 페이지를 열 때 생깁니다. 메일로 문의하지 않으면 이메일 주소와 문의 내용은 옮겨지지 않습니다."
+          ]
+        },
+        {
+          "from": "결과를 만든 브라우저에 그 결과를 지울 수 있는 쿠키를 하나 둡니다. 결과 아이디의 서명만 담고 생년월일은 담지 않습니다. 결과 보관 기간인 3년 동안 남습니다.",
+          "to": [
+            "결과를 만든 브라우저에 그 결과를 지울 수 있는 쿠키를 결과마다 하나씩 둡니다. 쿠키 이름은 own_ 뒤에 결과 아이디를 붙인 것이고 값은 그 아이디의 서명입니다. 생년월일은 담지 않습니다. 결과 보관 기간인 3년 동안 남습니다."
+          ]
+        },
+        {
+          "from": "흔들어 뽑는 운세의 발급 기록은 발급 뒤 130일이 지나면 지웁니다. omikuji_token 쿠키는 마지막으로 뽑은 날부터 130일 뒤에 사라집니다.",
+          "to": [
+            "흔들어 뽑는 운세의 발급 기록은 발급 뒤 130일이 지나면 지웁니다. omikuji_token 쿠키는 마지막으로 뽑은 날부터 130일 뒤에 사라집니다.",
+            "마지막으로 본 화면 언어를 기억하는 쿠키 cf_locale 을 365일 동안 둡니다.",
+            "분석 쿠키를 허용했는지 기억하는 쿠키 analytics_consent 를 180일 동안 둡니다.",
+            "아래 값은 쿠키가 아니라 브라우저 저장소에 둡니다. 브라우저 설정에서 이 사이트의 데이터를 지우면 모두 사라집니다.",
+            "탭을 닫으면 사라지는 값: 개인 결과와 신년 운세와 날짜 도구와 한국 이름 짓기에 넣은 생년월일·태어난 시간·태어난 곳·성별, 음력 도구에 적은 가족 이름표와 날짜, 방금 뽑은 결과, 분석 기록을 보냈다는 표시.",
+            "지울 때까지 남는 값: 소리 설정, 종을 친 횟수. 음력 도구에서 「이 브라우저에 남겨 두기」를 켜면 가족 이름표와 날짜도 남습니다. 분석 쿠키를 허용한 브라우저에는 본 결과의 주소와 유형도 남습니다. 분석 쿠키에서 「허용 안 함」을 고르면 본 결과의 주소와 유형, 분석 기록을 보냈다는 표시를 지웁니다.",
+            "바깥에서 들어온 방문은 서버가 한 줄로 적습니다. 들어온 시각, 들어온 길의 종류, 직전 사이트의 이름, 링크에 붙은 홍보 표지(utm), 연 화면의 종류, 화면 언어만 적습니다. IP 주소와 쿠키와 결과 아이디는 적지 않습니다. 이 기록은 Cloudflare 에 석 달 동안 남습니다. 검색 로봇이 다녀간 기록도 같은 곳에 따로 적습니다."
+          ]
+        },
+        {
+          "from": "이 방침은 2026년 11월 25일부터 적용합니다.",
+          "to": ["이 방침은 {effectiveDate}부터 적용합니다."]
+        },
+        {
+          "from": "2026년 11월 25일에 바뀐 내용: 흔들어 뽑는 운세가 브라우저에 두는 쿠키 omikuji_token 과 저장하는 뽑기 기록, 그 기록을 쓰는 곳, 발급 기록과 쿠키의 보관 기간을 「처리하는 개인정보 항목」, 「보유 기간과 파기」, 「쿠키와 방문 통계」 절에 더했습니다. 바꾸는 이유는 흔들어 뽑는 운세를 열기 때문입니다. 나머지 내용은 같습니다.",
+          "to": [
+            "{effectiveDate}에 바뀐 내용: 실제로 다루는 정보에 맞춰 문장을 고쳤습니다. Google Analytics 로 보내는 항목, 결과 링크를 받은 사람에게 보이는 것, 그룹 멤버에게 보이는 것, 쿠키와 브라우저 저장소, 들어온 길 기록, 주마다 처음 연 시각, 신년 운세와 날짜 도구에 넣은 생년월일을 자세히 적었습니다."
+          ]
+        }
+      ]
+    }
+  },
+  "GLOBAL.en": {
+    "privacy": {
+      "previousTitle": "Version applied from {date}",
+      "previousLabel": "See earlier versions",
+      "upcomingLabel": "Preview the upcoming version",
+      "upcomingTitle": "Version that applies from {date}",
+      "notice": {
+        "message": "The Privacy Policy changes on {date}. It now describes in more detail what is sent to Google Analytics, what people who receive your link can see, and what stays in your browser.",
+        "linkLabel": "See the new policy"
+      },
+      "changeSummary": {
+        "text": "We now describe in more detail what is sent to Google Analytics, what people who receive your link can see, and what stays in your browser.",
+        "previousLabel": "See the earlier version (applied from November 1, 2026)",
+        "previousDate": "2026-11-01"
+      },
+      "intro": "Crossfate handles the information it needs to calculate your reading and the usage records it needs to improve the service. This page describes how we handle that information.",
+      "replace": [
+        {
+          "from": "Optional: time of birth, gender, nickname.",
+          "to": [
+            "Optional: time of birth, gender, nickname.",
+            "If you use the New Year fortune: your date of birth or year of birth, whether it is solar or lunar, and whether it is a leap month are sent to our server. We only use them for the calculation and do not store them.",
+            "A date of birth you enter in the date tools (such as the Four Pillars chart), the lunar date tool or the Korean name tool is calculated only inside your browser. We do not send it to our server. Pages that look up an age or a zodiac sign by year of birth have that year in the page address."
+          ]
+        },
+        {
+          "from": "Information the service creates: the random ID used in the result address, the time the result was created, and the link between the two results of a compatibility result.",
+          "to": [
+            "Information the service creates: the random ID used in the result address, the time the result was created, the link between the two results of a compatibility result, and the time a result, compatibility or group page was first opened in each week."
+          ]
+        },
+        {
+          "from": "If you contact us: the email address you want the reply sent to, and what you wrote.",
+          "to": [
+            "If you contact us: the email address you want the reply sent to, and what you wrote.",
+            "If you use the shake-and-draw fortune: a random ID cookie in your browser (omikuji_token), the draw record (date of the draw, which draw it was that day, the result and the time it was issued), and a random share ID used in the address for sharing a draw."
+          ]
+        },
+        {
+          "from": "We use it to calculate and show the reading you asked for and to let you open it again. We also use it for payment and refunds for paid reports, for answering your questions, and for service security and preventing misuse.",
+          "to": [
+            "We use it to calculate and show the reading you asked for and to let you open it again. We also use it for payment and refunds for paid reports, for answering your questions, and for service security and preventing misuse. We also count how much the service is used so we can improve its pages and sentences."
+          ]
+        },
+        {
+          "from": "We process the information above without separate consent because it is needed to provide the reading you asked for. We keep purchase records because the law requires us to.",
+          "to": [
+            "We process the information needed to calculate and show your reading without separate consent, because you asked us for that reading. We keep purchase records because the law requires us to.",
+            "We process reaction records, the first opening time of each week and usage statistics from draw records based on our legitimate interest in improving the service. We use analytics cookies only if you allow them."
+          ]
+        },
+        {
+          "from": "A result address does not contain a date of birth. The result page does show the year and weekday you were born and the age range you are in now. Anyone who receives the link can see this.",
+          "to": [
+            "A result address does not contain a date of birth. People who receive the link see your nickname, your type, your type nickname and the reading on the result page.",
+            "The type nickname is set by the month and day you were born and your zodiac animal. Someone who knows the nickname can work out that month and day and that animal. Please send the link only to people you want to show it to.",
+            "The year and weekday you were born, the age range you are in now, the Four Pillars, your star signs, your life path number and your city of birth are shown only in the browser that created the result."
+          ]
+        },
+        {
+          "from": "If you receive a compatibility invitation and enter a date of birth, the person who invited you also sees the compatibility result for the two of you.",
+          "to": [
+            "If you receive a compatibility invitation and enter a date of birth, a compatibility result for the two of you is created. The person who invited you and anyone who receives the compatibility link see both nicknames and the compatibility result. They can also open each person's result from that page.",
+            "A person who receives an invitation link sees the nickname of the person who sent it. The link contains the result ID of the person who sent it, so that result can be opened too."
+          ]
+        },
+        {
+          "from": "When you join a work group, other members of the same group see a name given by joining order, such as Colleague 1, together with their overall score with you and a one-line reading of this year's compatibility. A member who bought the group details also sees the scores for each axis with you, the interpretation for each axis and working tips. Your nickname and date of birth are not shown to other members.",
+          "to": [
+            "When you join a work group, other members of the same group see a name given by joining order, such as Colleague 1, together with their overall score with you and a one-line reading of this year's compatibility. Every member of the same group also sees the scores for each axis with you, the interpretation for each axis and working tips. Your nickname and date of birth are not shown to other members."
+          ]
+        },
+        {
+          "from": "Personal result pages are blocked from search engines.",
+          "to": [
+            "Personal result pages are blocked from search engines.",
+            "The address for sharing a New Year fortune contains the hexagram you got and your zodiac animal. It does not contain your date of birth."
+          ]
+        },
+        {
+          "from": "We keep result information for 3 years from the day it was created and then delete it. Once a day, we look for results past that period and delete them.",
+          "to": [
+            "We keep result information for 3 years from the day it was created and then delete it. Once a day, we look for results past that period and delete them.",
+            "We delete the first opening time of each week together with the result, compatibility result or group it belongs to. We do not record who opened the page."
+          ]
+        },
+        {
+          "from": "We keep contact emails for 1 year from the day we finish answering, and then delete them from the mailbox.",
+          "to": [
+            "We keep contact emails for 1 year from the day we finish answering, and then delete them from the mailbox.",
+            "We keep draw records of the shake-and-draw fortune, including the share ID, for 130 days after they are issued and then delete them. The omikuji_token cookie disappears 130 days after your last draw."
+          ]
+        },
+        {
+          "from": "If the person who created a group deletes it, or the last member leaves, or the group has no members because results were deleted, we delete the group and its member list.",
+          "to": [
+            "If the person who created a group deletes it, or the last member leaves, or the group has no members because results were deleted, we delete the group and its member list.",
+            "If the person who created a group leaves it or deletes their result, the ID of that result stays in the group record for as long as the group exists. A deleted result cannot be opened again with this ID. We delete the ID when the group is deleted."
+          ]
+        },
+        {
+          "from": "The work we hand to others to run the service and the information moved abroad are described separately in the next two sections.",
+          "to": [
+            "The work we hand to others to run the service and the information moved abroad are described separately in the next two sections and in \"Google Analytics (analytics cookies)\"."
+          ]
+        },
+        {
+          "from": "We have Google LLC receive and store contact emails (Gmail).",
+          "to": [
+            "We have Google LLC receive and store contact emails (Gmail) and produce statistics on visits where analytics cookies are allowed (Google Analytics)."
+          ]
+        },
+        {
+          "from": "Recipients: Cloudflare, Inc. (101 Townsend Street, San Francisco, CA 94107, USA). Privacy contact: privacyquestions@cloudflare.com. Contact emails are also received by Google LLC (1600 Amphitheatre Parkway, Mountain View, CA 94043, USA). Privacy contact: googlekrsupport@google.com.",
+          "to": [
+            "Recipients: Cloudflare, Inc. (101 Townsend Street, San Francisco, CA 94107, USA). Privacy contact: privacyquestions@cloudflare.com. Contact emails are also received by Google LLC (1600 Amphitheatre Parkway, Mountain View, CA 94043, USA). Privacy contact: googlekrsupport@google.com. The transfer of visit records where analytics cookies are allowed is described in \"Google Analytics (analytics cookies)\"."
+          ]
+        },
+        {
+          "from": "Items: date of birth, place of birth, time of birth, gender, nickname, result ID, purchase records and access records. If you contact us by email, your email address and what you wrote are also transferred. If you use a work group, the group member records and any remaining group details are transferred too.",
+          "to": [
+            "Items: date of birth, place of birth, time of birth, gender, nickname, result ID, the first opening time of each week, the answers you chose on a result, draw records, purchase records and access records. A date of birth entered for the New Year fortune is transferred only for the calculation and is not stored. If you contact us by email, your email address and what you wrote are also transferred. If you use a work group, the group member records and any remaining group details are transferred too."
+          ]
+        },
+        {
+          "from": "Purpose and retention: we store and process the information to provide the service. We keep contact emails to answer them. We keep everything for the retention periods described above.",
+          "to": [
+            "Purpose and retention: we store and process the information to provide the service and to count how it is used. We keep contact emails to answer them. We keep everything for the retention periods described above."
+          ]
+        },
+        {
+          "from": "How to refuse and what follows: if you do not enter information, nothing is transferred. In that case you cannot receive a reading. If you do not contact us by email, your email address and message are not transferred.",
+          "to": [
+            "How to refuse and what follows: if you do not enter information, none of it is transferred. In that case you cannot receive a reading. Access records are created when you open a page. If you do not contact us by email, your email address and message are not transferred."
+          ]
+        },
+        {
+          "from": "We place one cookie in the browser that created a result, which lets you delete that result. It holds only a signature of the result ID and no date of birth. It stays for 3 years, the same as the result retention period.",
+          "to": [
+            "We place one cookie for each result in the browser that created it, which lets you delete that result. The cookie name is own_ followed by the result ID, and its value is a signature of that ID. It holds no date of birth. It stays for 3 years, the same as the result retention period."
+          ]
+        },
+        {
+          "from": "Work groups also use this cookie to check whether you are a member. In a browser where the cookie was cleared, you cannot see the group, leave it or delete the result. In that case, please ask us by email.",
+          "to": [
+            "Work groups also use this cookie to check whether you are a member. In a browser where the cookie was cleared, you cannot see the group, leave it or delete the result. In that case, please ask us by email.",
+            "The shake-and-draw fortune places one random ID cookie, omikuji_token, in your browser and stores the date of the draw, which draw it was that day, the result and the time it was issued. We do not collect your date of birth, your wish or motion sensor values.",
+            "The shake-and-draw fortune uses this cookie and the records for the limit of three draws a day, for showing you the same result again and for usage statistics.",
+            "We delete the draw records of the shake-and-draw fortune 130 days after they are issued. The omikuji_token cookie disappears 130 days after your last draw.",
+            "We keep a cookie called cf_locale for 365 days to remember the language of the page you last viewed.",
+            "We keep a cookie called analytics_consent for 180 days to remember whether you allowed analytics cookies.",
+            "The values below are kept in browser storage, not in cookies. They all disappear when you clear this site's data in your browser settings.",
+            "Values that disappear when you close the tab: the date, time and place of birth and gender you entered for a personal result, the New Year fortune, the date tools or the Korean name tool, the family labels and dates you entered in the lunar date tool, the result you just drew, and a mark that an analytics record was sent.",
+            "Values that stay until you clear them: sound settings and how many times you rang the bell. If you turn on \"Keep these on this browser\" in the lunar date tool, the family labels and dates stay too. In a browser where analytics cookies are allowed, the addresses and types of results you viewed also stay. If you choose \"Don't allow\" for analytics cookies, we delete those addresses and types and the mark that an analytics record was sent.",
+            "When a visit comes from outside the site, our server writes one line about it. It records only the time, the kind of route you came by, the name of the site you came from, campaign tags on the link (utm), the kind of page you opened and the page language. It does not record IP addresses, cookies or result IDs. Cloudflare keeps these lines for three months. Visits by search robots are recorded separately in the same place."
+          ]
+        },
+        {
+          "from": "When we change this policy, we post it on this page starting 7 days before the date it applies.",
+          "to": [
+            "When we change this policy, we post it on this page starting 7 days before the date it applies. Earlier versions stay available on this page."
+          ]
+        },
+        {
+          "from": "This policy applies from November 1, 2026.",
+          "to": [
+            "This policy applies from {effectiveDate}.",
+            "Changes on {effectiveDate}: we rewrote sentences to match the information we actually handle. We now describe in detail what is sent to Google Analytics, what people who receive a result link can see, what group members can see, cookies and browser storage, records of how visits arrive, the first opening time of each week, and dates of birth entered in the New Year fortune and the date tools. We also added the cookie and records of the shake-and-draw fortune."
+          ]
+        }
+      ]
+    }
+  }
+}
