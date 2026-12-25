@@ -31,6 +31,8 @@ export interface BellEngine {
   cancel(): void;
   /** 짧게 한 번 친다. */
   tap(): void;
+  /** 내가 치지 않은 타종이다. 당목이 닿는 순간 `onImpact` 대신 `then` 을 부른다. 내가 당기는 중이면 바로 부른다. */
+  echo(then: () => void): void;
   setPainter(painter: BellPainter | null): void;
   /** 붙은 조각 수를 바꾼다. `power` 를 주면 당좌에서 물결이 퍼지며 붙는다. */
   show(pieces: number, power?: number): void;
@@ -52,6 +54,7 @@ export function createBellEngine({ striker, bell, halo, onImpact }: BellEnginePa
   let painter: BellPainter | null = null;
   let mode: "rest" | "pull" | "swing" = "rest";
   let released = false;
+  let echoThen: (() => void) | null = null;
   let d = 0, dv = 0;
   let swingFrom = 0, swingAt = 0, power = 0;
   let angle = 0, av = 0;
@@ -80,7 +83,14 @@ export function createBellEngine({ striker, bell, halo, onImpact }: BellEnginePa
       dv = 1.1 + 1.5 * power;
       av -= (0.9 + 0.9 * power) * ((2 * Math.PI) / BELL_PERIOD);
     }
-    onImpact(power);
+    if (!flushEcho()) onImpact(power);
+  };
+
+  const flushEcho = (): boolean => {
+    const then = echoThen;
+    echoThen = null;
+    then?.();
+    return then !== null;
   };
 
   const tick = (ms: number) => {
@@ -140,8 +150,20 @@ export function createBellEngine({ striker, bell, halo, onImpact }: BellEnginePa
   const engine: BellEngine = {
     pull() {
       if (mode === "swing" || reduced) return;
+      // 남의 타종이 막 시작됐으면 그것을 먼저 끝내고 내 손을 따른다.
+      flushEcho();
       mode = "pull";
       released = false;
+      wake();
+    },
+    echo(then) {
+      if (reduced || mode !== "rest") {
+        then();
+        return;
+      }
+      echoThen = then;
+      mode = "pull";
+      released = true;
       wake();
     },
     release() {

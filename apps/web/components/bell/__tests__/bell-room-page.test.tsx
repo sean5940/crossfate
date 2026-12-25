@@ -1,0 +1,78 @@
+// @vitest-environment jsdom
+/** 여럿이 치는 종의 쪽을 서버가 그린 모습과 메타데이터로 본다. */
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import BellRoomPage, { generateMetadata } from "@/app/[locale]/bell/[id]/page";
+import { sanitizePageUrl } from "@/lib/analytics/events";
+import { roomPollDelay } from "@/lib/bell/room";
+import type { BellRecord } from "@/server/bell/bell-store";
+
+const ID = "abcdeABCDE";
+const rooms = vi.hoisted(() => new Map<string, unknown>());
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/server/bell/bell-room", () => ({ loadBell: async (id: string) => rooms.get(id) ?? null }));
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ push: () => {} }),
+}));
+vi.setConfig({ testTimeout: 60_000 });
+
+const props = (locale: string, id = ID) => ({ params: Promise.resolve({ locale, id }) });
+
+function hang(goal: number, strikes: number): void {
+  const bell: BellRecord = { id: ID, goal, strikes, createdAt: "2026-12-30T00:00:00.000Z", lastStruckAt: null, completedAt: null };
+  rooms.set(ID, bell);
+}
+
+beforeEach(() => {
+  vi.stubEnv("ENABLED_LOCALES", "ko,en,ja");
+  vi.stubEnv("GLOBAL_LAUNCH", "on");
+  vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://crossfate.app");
+});
+
+afterEach(() => {
+  rooms.clear();
+  vi.unstubAllEnvs();
+});
+
+describe("여럿이 치는 종 쪽", () => {
+  it("색인을 막고 울린 횟수를 제목과 그림에 싣는다", async () => {
+    hang(33, 12);
+    const meta = await generateMetadata(props("ko"));
+    expect(meta.robots).toEqual({ index: false, follow: false });
+    expect([meta.title, meta.description]).toEqual(["우리 종, 12번 울렸어요", "서른세 번이면 다 차요. 다음 종을 쳐 주세요."]);
+    expect(meta.openGraph).toMatchObject({ url: `/bell/${ID}`, title: "우리 종, 12번 울렸어요", images: [{ url: "/bell-art/v1/og/12.jpg" }] });
+  });
+
+  it("없는 종도 색인을 막고 화면은 404 다", async () => {
+    expect((await generateMetadata(props("ko"))).robots).toEqual({ index: false, follow: false });
+    await expect(BellRoomPage(props("ko"))).rejects.toThrow(/404|NOT_FOUND/);
+  });
+
+  it("서버가 그린 화면에 울린 횟수와 남은 횟수가 있다", async () => {
+    hang(33, 12);
+    const html = renderToStaticMarkup(await BellRoomPage(props("ko")));
+    expect(html).toContain("/bell-art/v1/step/12.webp");
+    expect(html).toContain("12번 울렸어요. 21번 남았어요.");
+    expect(html).toContain("한 사람이 3번까지 쳐요. 나는 3번 남았어요.");
+  });
+
+  it("횟수가 다른 언어로 오면 그 언어의 혼자 치는 종으로 보낸다", async () => {
+    hang(108, 12);
+    await expect(BellRoomPage(props("en"))).rejects.toMatchObject({ digest: expect.stringContaining("/en/bell;") });
+  });
+});
+
+describe("주소와 묻는 때", () => {
+  it("분석 이벤트 주소에서 종 아이디를 가린다", () => {
+    const origin = "https://crossfate.app";
+    expect(sanitizePageUrl(`${origin}/ja/bell/${ID}?utm_source=bell_share`, origin)).toBe(`${origin}/ja/bell/_`);
+    expect(sanitizePageUrl(`${origin}/bell`, origin)).toBe(`${origin}/bell`);
+  });
+
+  it("1분까지 5초, 5분까지 20초마다 묻고 그 뒤에는 멈춘다", () => {
+    expect([0, 59_999, 60_000, 299_999, 300_000].map(roomPollDelay)).toEqual([5_000, 5_000, 20_000, 20_000, null]);
+  });
+});

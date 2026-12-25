@@ -130,7 +130,7 @@ describe.each(BELL_LOCALES)("%s 글", (locale) => {
 
   it("틀을 채우면 빈자리가 남지 않는다", () => {
     const { play, share, seo } = bellCopy(locale);
-    const values = { n: 12, next: 13, left: 21, days: 5, hours: 3, time: "01:02:03" };
+    const values = { n: 12, next: 13, left: 21, limit: 3, days: 5, hours: 3, time: "01:02:03" };
     expect(strings([play, share, seo]).map((text) => fillBell(text, values)).filter((text) => /[{}]/.test(text))).toEqual([]);
   });
 });

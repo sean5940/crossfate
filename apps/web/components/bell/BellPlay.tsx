@@ -1,10 +1,12 @@
 "use client";
 
 /**
- * 혼자 치는 종이다. 단추나 종을 누르고 있으면 당목이 물러나고 놓으면 친다.
+ * 종 치는 화면이다. 단추나 종을 누르고 있으면 당목이 물러나고 놓으면 친다.
  * 판이 밝아도 이 구획만은 밤이다. 구획 안에서 글자·테두리 변수를 밤 색으로 바꿔 공통 단추를 그대로 쓴다.
- * 울린 횟수는 브라우저 저장소에만 남긴다. 주소의 `n` 으로 넘겨받은 종이 있으면 그것이 먼저다.
+ * 혼자 치는 종은 울린 횟수를 브라우저 저장소에만 남긴다. 주소의 `n` 으로 넘겨받은 종이 있으면 그것이 먼저다.
+ * 여럿이 치는 종(`room`)은 서버가 횟수를 세고 브라우저에는 내가 친 횟수만 남긴다.
  */
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type JSX, type KeyboardEvent, type PointerEvent } from "react";
 
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KR_PRIMARY_BUTTON, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
@@ -16,6 +18,7 @@ import { fillBell } from "@/lib/bell/fill";
 import { createBellPainter } from "@/lib/bell/painter";
 import { downloadBlob, drawBellPicture } from "@/lib/bell/picture";
 import { piecesOf } from "@/lib/bell/pieces";
+import { createRoom, readNumber, writeMine, writeNumber } from "@/lib/bell/room";
 import { createBellSound, readBellSound, writeBellSound, type BellSound } from "@/lib/bell/sound";
 import type { CalendarDay } from "@/lib/bell/when";
 
@@ -23,26 +26,13 @@ import { createBellEngine, type BellEngine } from "./bell-engine";
 import { BellClock } from "./BellClock";
 import { BellShare } from "./BellShare";
 import { BellStage } from "./BellStage";
+import { useBellRoom } from "./use-bell-room";
 
-const COUNT_KEY = "bell:solo";
+/** 혼자 치던 종의 횟수를 남기는 자리다. */
+const soloKey = (goal: number) => `bell:solo:${goal}`;
 const isStrikeKey = (key: string) => key === " " || key === "Enter";
-
-function readCount(goal: number): number {
-  try {
-    const n = Number(globalThis.localStorage?.getItem(`${COUNT_KEY}:${goal}`));
-    return Number.isInteger(n) && n > 0 ? Math.min(goal, n) : 0;
-  } catch {
-    return 0;
-  }
-}
-
-function writeCount(goal: number, n: number): void {
-  try {
-    globalThis.localStorage?.setItem(`${COUNT_KEY}:${goal}`, String(n));
-  } catch {
-    // 남기지 못하면 이번 방문 동안만 센다.
-  }
-}
+/** 남이 친 종은 조금 작게 울린다. */
+const OTHERS_POWER = 0.6;
 
 const NIGHT =
   "relative -mx-4 overflow-hidden bg-(--kr-ottchil) text-(--kr-mosi) min-[840px]:mx-0 " +
@@ -55,7 +45,9 @@ export function BellPlay({
   lines,
   goal,
   passed,
+  limit,
   pageUrl,
+  room = null,
   kakaoKey,
   fortuneHref,
   lunarNewYears,
@@ -66,7 +58,12 @@ export function BellPlay({
   goal: number;
   /** 넘겨받은 종이 이미 울린 횟수. 없으면 0 */
   passed: number;
+  /** 여럿이 치는 종에서 한 사람이 칠 수 있는 횟수 */
+  limit: number;
+  /** 혼자 치는 종의 주소 */
   pageUrl: string;
+  /** 여럿이 치는 종이면 그 아이디와 주소 */
+  room?: { id: string; url: string } | null;
   kakaoKey: string | null;
   fortuneHref: string | null;
   lunarNewYears: readonly CalendarDay[];
@@ -79,6 +76,7 @@ export function BellPlay({
   const [finalSeconds, setFinalSeconds] = useState<number | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const reduced = usePrefersReducedMotion();
+  const router = useRouter();
 
   const countRef = useRef(passed);
   const engineRef = useRef<BellEngine | null>(null);
@@ -89,24 +87,59 @@ export function BellPlay({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const logRef = useRef<HTMLOListElement>(null);
 
+  const roomId = room?.id ?? null;
+  const [opening, setOpening] = useState<"idle" | "busy" | "off">("idle");
+
+  /** 종을 울리고 횟수를 `next` 로 맞춘다. 마지막 번째면 크게 울리고 빛이 돈다. */
+  const ring = useCallback(
+    (next: number, power: number): boolean => {
+      const completes = countRef.current < goal && next === goal;
+      const strength = completes ? 1.3 : power;
+      soundRef.current?.strike(strength);
+      engineRef.current?.show(piecesOf(next, goal), strength);
+      if (completes) engineRef.current?.shine();
+      countRef.current = next;
+      setCount(next);
+      setViewing(null);
+      return completes;
+    },
+    [goal],
+  );
+  const onOthers = useCallback(
+    (strikes: number) => {
+      if (strikes <= countRef.current) return;
+      engineRef.current?.echo(() => {
+        if (strikes > countRef.current) ring(strikes, OTHERS_POWER);
+      });
+    },
+    [ring],
+  );
+  /** 먼저 울려 둔 횟수를 서버의 답에 맞춘다. 소리는 다시 내지 않는다. */
+  const onSettle = useCallback(
+    (strikes: number, ok: boolean) => {
+      if (ok && strikes <= countRef.current) return;
+      countRef.current = strikes;
+      setCount(strikes);
+      engineRef.current?.show(piecesOf(strikes, goal), ok ? OTHERS_POWER : undefined);
+      if (strikes === goal) engineRef.current?.shine();
+    },
+    [goal],
+  );
+  const { mine, failed, strike: strikeTogether } = useBellRoom({ roomId, goal, initial: passed, onOthers, onSettle });
+
   const onImpact = useCallback(
     (power: number) => {
       const before = countRef.current;
       const next = Math.min(goal, before + 1);
-      const completes = before < goal && next === goal;
-      soundRef.current?.strike(completes ? 1.3 : power);
+      const completes = ring(next, power);
       vibrate(completes ? [90, 60, 180] : Math.round(30 + 50 * power));
-      engineRef.current?.show(piecesOf(next, goal), completes ? 1.3 : power);
-      if (completes) engineRef.current?.shine();
-      countRef.current = next;
-      writeCount(goal, next);
+      if (roomId === null) writeNumber(soloKey(goal), next);
+      else if (before < goal) strikeTogether();
       // 넘겨받은 횟수를 주소에서 뗀다. 남겨 두면 새로 고칠 때 방금 친 것이 사라진다.
       if (window.location.search !== "") window.history.replaceState(null, "", window.location.pathname);
-      setCount(next);
       setStruck(true);
-      setViewing(null);
     },
-    [goal],
+    [goal, ring, roomId, strikeTogether],
   );
 
   useEffect(() => {
@@ -120,8 +153,8 @@ export function BellPlay({
     const start = setTimeout(() => {
       setSoundOn(readBellSound());
       // 넘겨받은 종이 없으면 지난번에 치던 종을 잇는다.
-      if (countRef.current === 0) {
-        countRef.current = readCount(goal);
+      if (roomId === null && countRef.current === 0) {
+        countRef.current = Math.min(goal, readNumber(soloKey(goal)));
         setCount(countRef.current);
       }
       engine.show(piecesOf(countRef.current, goal));
@@ -151,7 +184,7 @@ export function BellPlay({
       engine.stop();
       sound.close();
     };
-  }, [goal, onImpact]);
+  }, [goal, roomId, onImpact]);
 
   useEffect(() => engineRef.current?.setReduced(reduced), [reduced]);
 
@@ -160,17 +193,21 @@ export function BellPlay({
     if (log !== null) log.scrollLeft = log.scrollWidth;
   }, [count]);
 
+  const full = count >= goal;
+  /** 여럿이 치는 종에서 내 몫을 다 쳤다. 다 찬 종은 몫과 상관없이 울려 볼 수 있다. */
+  const turnOver = roomId !== null && !full && mine >= limit;
+
   /** 누르는 손짓 셋을 단추와 종이 함께 쓴다. */
   const press = {
     onPointerDown(event: PointerEvent<HTMLElement>) {
-      if (event.button !== 0) return;
-      event.currentTarget.setPointerCapture(event.pointerId);
       soundRef.current?.unlock();
+      if (event.button !== 0 || turnOver) return;
+      event.currentTarget.setPointerCapture(event.pointerId);
       engineRef.current?.pull();
     },
     onPointerUp() {
       soundRef.current?.unlock();
-      engineRef.current?.release();
+      if (!turnOver) engineRef.current?.release();
     },
     onPointerCancel() {
       engineRef.current?.cancel();
@@ -212,12 +249,29 @@ export function BellPlay({
   };
 
   const newBell = () => {
+    writeNumber(soloKey(goal), 0);
+    if (roomId !== null) {
+      router.push(new URL(pageUrl).pathname);
+      return;
+    }
     countRef.current = 0;
-    writeCount(goal, 0);
     setCount(0);
     setStruck(false);
     setViewing(null);
     engineRef.current?.show(0);
+  };
+
+  /** 치던 횟수를 이어받은 종을 서버에 건다. 내가 친 만큼은 내 몫에서 뺀다. */
+  const openRoom = async () => {
+    setOpening("busy");
+    const strikes = countRef.current;
+    const id = await createRoom(goal, strikes);
+    if (id === null) {
+      setOpening("off");
+      return;
+    }
+    writeMine(id, Math.min(limit, strikes));
+    router.push(`${new URL(pageUrl).pathname}/${id}`);
   };
 
   const save = async () => {
@@ -227,10 +281,14 @@ export function BellPlay({
     if (blob !== null) downloadBlob(blob, "crossfate-bell.png");
   };
 
-  const full = count >= goal;
-  const shownAt = viewing ?? (struck || (count > 0 && passed === 0) ? count : null);
+  /** 이 종에 이미 손을 댔다. 그러면 넘기기가 주인공이 된다. */
+  const joined = struck || mine > 0;
+  const shownAt = viewing ?? (joined || count > passed || (count > 0 && passed === 0) ? count : null);
   const line = shownAt === null ? undefined : lines[shownAt - 1];
   const left = goal - count;
+  const share = (quiet: boolean) => (
+    <BellShare copy={shareCopy} pageUrl={room?.url ?? pageUrl} strikes={count} goal={goal} kakaoKey={kakaoKey} quiet={quiet} together={room !== null} />
+  );
 
   return (
     <section className={NIGHT} aria-label={copy.heading}>
@@ -242,7 +300,10 @@ export function BellPlay({
             lunarNewYears={lunarNewYears}
             onNewYear={() => {
               // 가려진 탭에서는 움직임이 멈춰 있어 나중에 돌아왔을 때 뒤늦게 울린다.
-              if (document.visibilityState === "visible") engineRef.current?.tap();
+              if (document.visibilityState !== "visible") return;
+              // 여럿이 치는 종은 켜 둔 탭 수만큼 늘지 않게 소리와 빛만 낸다.
+              if (roomId === null) engineRef.current?.tap();
+              else engineRef.current?.echo(() => ring(countRef.current, 1));
             }}
             onFinal={setFinalSeconds}
           />
@@ -287,15 +348,16 @@ export function BellPlay({
 
       <div className="relative mx-auto grid max-w-[560px] grid-cols-[minmax(0,1fr)] gap-3 px-5 pb-6">
         {/* 이어서 두 번 눌러도 넘기기가 눌리지 않게 치는 단추는 늘 종 바로 아래 같은 자리에 둔다. */}
-        {full ? null : (
+        {turnOver ? <p className={`${KR_BRAND} flex min-h-14 items-center justify-center text-center`}>{copy.together.next}</p> : null}
+        {full || turnOver ? null : (
           <button
             type="button"
             {...press}
             {...keys}
             data-ux-key="ux.bell.01.strike"
-            className={`${struck ? KR_SECONDARY_BUTTON : KR_PRIMARY_BUTTON} min-h-14 touch-manipulation select-none [-webkit-touch-callout:none]`}
+            className={`${joined ? KR_SECONDARY_BUTTON : KR_PRIMARY_BUTTON} min-h-14 touch-manipulation select-none [-webkit-touch-callout:none]`}
           >
-            {struck ? copy.strikeAgain : copy.strike}
+            {joined ? copy.strikeAgain : copy.strike}
           </button>
         )}
 
@@ -316,7 +378,7 @@ export function BellPlay({
               {copy.save}
             </Button>
             {saveFailed ? <p className={`${KR_LABEL} text-center`}>{copy.saveFailed}</p> : null}
-            <BellShare copy={shareCopy} pageUrl={pageUrl} strikes={count} goal={goal} kakaoKey={kakaoKey} quiet />
+            {share(true)}
             <Button variant="secondary" onClick={newBell} uxKey="ux.bell.01.new_bell">
               {copy.newBell}
             </Button>
@@ -326,9 +388,28 @@ export function BellPlay({
               </Button>
             )}
           </>
-        ) : struck ? (
-          <BellShare copy={shareCopy} pageUrl={pageUrl} strikes={count} goal={goal} kakaoKey={kakaoKey} quiet={false} />
+        ) : !joined ? null : roomId !== null ? (
+          share(false)
+        ) : opening === "off" ? (
+          <>
+            {share(false)}
+            <p role="status" className={`${KR_LABEL} text-center`}>
+              {copy.together.off}
+            </p>
+          </>
+        ) : (
+          <Button onClick={() => void openRoom()} disabled={opening === "busy"} uxKey="ux.bell.01.together">
+            {copy.together.start}
+          </Button>
+        )}
+        {failed ? (
+          <p role="alert" className={`${KR_LABEL} text-center`}>
+            {copy.together.failed}
+          </p>
         ) : null}
+        {roomId === null || full || turnOver ? null : (
+          <p className={`${KR_LABEL} text-center`}>{fillBell(copy.together.turn, { limit, left: limit - mine })}</p>
+        )}
 
         {count === 0 ? null : (
           <div>

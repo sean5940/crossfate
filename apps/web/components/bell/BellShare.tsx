@@ -32,6 +32,7 @@ export function BellShare({
   goal,
   kakaoKey,
   quiet,
+  together = false,
 }: {
   copy: BellShareCopy;
   pageUrl: string;
@@ -40,12 +41,14 @@ export function BellShare({
   kakaoKey: string | null;
   /** 채운 단추가 따로 있는 때다. */
   quiet: boolean;
+  /** 여럿이 치는 종이다. 횟수를 서버가 세므로 주소에 싣지 않는다. */
+  together?: boolean;
 }): JSX.Element {
   const kakao = useKakaoShare(kakaoKey);
   const canShare = useSyncExternalStore(never, () => canNativeShare(), () => false);
   const [notice, setNotice] = useState<"none" | "copied" | "failed">("none");
-  const url = bellPassUrl(pageUrl, strikes);
-  const text = strikes >= goal ? copy.doneText : fillBell(copy.passText, { n: strikes, next: strikes + 1 });
+  const url = bellPassUrl(pageUrl, together ? 0 : strikes);
+  const text = strikes >= goal ? copy.doneText : fillBell(together ? copy.roomText : copy.passText, { n: strikes, next: strikes + 1 });
 
   const copyUrl = async () => setNotice((await copyShareUrl(url)) === "copied" ? "copied" : "failed");
 

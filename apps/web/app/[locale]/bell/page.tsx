@@ -20,7 +20,7 @@ import { isNewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { pageContext } from "@/i18n/server";
 import { bellPreviewSrc } from "@/lib/bell/art";
-import { BELL_GOAL, BELL_PIECES, piecesOf, readPassedStrikes } from "@/lib/bell/pieces";
+import { BELL_GOAL, BELL_PIECES, BELL_TURN, piecesOf, readPassedStrikes } from "@/lib/bell/pieces";
 import { screenMessages } from "@/lib/i18n/stretch";
 import { isCeremonyAhead, lunarNewYearsFor } from "@/server/bell/season";
 import { kakaoJsKey } from "@/server/kakao-key";
@@ -78,6 +78,7 @@ export default async function BellPage(props: PageProps): Promise<JSX.Element> {
           lines={bellLines(locale)}
           goal={goal}
           passed={passed}
+          limit={BELL_TURN[locale]}
           pageUrl={absoluteUrl(publicPath(locale, "/bell"))}
           kakaoKey={locale === "ko" ? kakaoJsKey() : null}
           fortuneHref={isNewyearLocale(locale) ? publicPath(locale, "/newyear") : null}
