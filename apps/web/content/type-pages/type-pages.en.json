@@ -1,0 +1,726 @@
+{
+  "ui": {
+    "ctaLabel": "Find my type",
+    "systemsHeading": "The four readings behind this type",
+    "systemsLead": "Here's how four traditions read the same birth date. This type shows up often in people with the values below.",
+    "systemsCtaLead": "See where the four readings overlap for your own birth date.",
+    "exampleHeading": "Sample birth dates for this type",
+    "exampleLead": "These are made-up dates that give this type when you run them through the calculation. People born on the same day can get different types depending on gender.",
+    "faqHeading": "Frequently asked questions",
+    "faqFixed": {
+      "question": "How do I find out my type?",
+      "answer": "Enter your birth date and you can see your type and all four readings for free. You don't have to enter your gender."
+    },
+    "hubLink": "See all 32 types",
+    "hubTitle": "32 types from Saju, zodiac signs, numerology and Thai astrology",
+    "hubLead": "One birth date is read in four ways and brought together into one of 32 types. Tap a type to see which Day Masters, signs, Life Paths and weekdays it often comes with.",
+    "genderFemale": "(female)",
+    "genderMale": "(male)"
+  },
+  "titleTemplate": "{name}: {saju} and {western}",
+  "descriptionTemplate": "The {name} in Saju, Western and Thai astrology and numerology. Often seen with {values}{examples}.",
+  "descriptionExamples": ", plus sample birth dates",
+  "listSeparator": ", ",
+  "exampleTemplate": "Born {date}",
+  "systemNames": {
+    "saju": "Saju",
+    "western": "Western astrology",
+    "numerology": "Numerology",
+    "thai": "Thai astrology"
+  },
+  "valueLabels": {
+    "saju": {
+      "gap": "Gap Day Master",
+      "eul": "Eul Day Master",
+      "byeong": "Byeong Day Master",
+      "jeong": "Jeong Day Master",
+      "mu": "Mu Day Master",
+      "gi": "Gi Day Master",
+      "gyeong": "Gyeong Day Master",
+      "sin": "Sin Day Master",
+      "im": "Im Day Master",
+      "gye": "Gye Day Master"
+    },
+    "western": {
+      "aries": "Aries",
+      "taurus": "Taurus",
+      "gemini": "Gemini",
+      "cancer": "Cancer",
+      "leo": "Leo",
+      "virgo": "Virgo",
+      "libra": "Libra",
+      "scorpio": "Scorpio",
+      "sagittarius": "Sagittarius",
+      "capricorn": "Capricorn",
+      "aquarius": "Aquarius",
+      "pisces": "Pisces"
+    },
+    "numerology": {
+      "1": "Life Path 1",
+      "2": "Life Path 2",
+      "3": "Life Path 3",
+      "4": "Life Path 4",
+      "5": "Life Path 5",
+      "6": "Life Path 6",
+      "7": "Life Path 7",
+      "8": "Life Path 8",
+      "9": "Life Path 9",
+      "11": "Life Path 11",
+      "22": "Life Path 22",
+      "33": "Life Path 33"
+    },
+    "thai": {
+      "sun": "Sunday",
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday"
+    }
+  },
+  "valueShort": {
+    "saju": {
+      "gap": "Gap",
+      "eul": "Eul",
+      "byeong": "Byeong",
+      "jeong": "Jeong",
+      "mu": "Mu",
+      "gi": "Gi",
+      "gyeong": "Gyeong",
+      "sin": "Sin",
+      "im": "Im",
+      "gye": "Gye"
+    },
+    "western": {
+      "aries": "Aries",
+      "taurus": "Taurus",
+      "gemini": "Gemini",
+      "cancer": "Cancer",
+      "leo": "Leo",
+      "virgo": "Virgo",
+      "libra": "Libra",
+      "scorpio": "Scorpio",
+      "sagittarius": "Sagittarius",
+      "capricorn": "Capricorn",
+      "aquarius": "Aquarius",
+      "pisces": "Pisces"
+    },
+    "numerology": {
+      "1": "1",
+      "2": "2",
+      "3": "3",
+      "4": "4",
+      "5": "5",
+      "6": "6",
+      "7": "7",
+      "8": "8",
+      "9": "9",
+      "11": "11",
+      "22": "22",
+      "33": "33"
+    },
+    "thai": {
+      "sun": "Sunday",
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday"
+    }
+  },
+  "strongWords": [
+    "most often",
+    "by far",
+    "far more",
+    "much more",
+    "strikingly",
+    "remarkably",
+    "noticeably",
+    "overwhelming",
+    "stands out",
+    "prominent",
+    "the vast majority",
+    "almost always",
+    "most of the"
+  ],
+  "types": {
+    "발산-순환-속전-확장-만기": {
+      "systems": {
+        "saju": "Saju reads a person's groundwork from the heavenly stem of the day they were born. The way a hawk looks everything over and then dives in one go sits close to the Day Master Gap, yang wood. Gap is a tall tree growing straight up, so once it picks a direction it goes ahead without wavering.",
+        "western": "Western astrology reads your nature from the sign the Sun was in on the day you were born. Sagittarius and Aries come up often here, and both are signs that want to be first to see somewhere far away. It looks a lot like a hawk watching from a distance and swooping when the chance comes.",
+        "numerology": "Numerology adds up the digits of your birth date to get a Life Path number. Life Path 11 comes up often for this type, and Life Path 3 also appears more than it does elsewhere. 11 is the number of quick intuition and 3 is the number of talk and curiosity, which fits someone who looks around everywhere and then moves at once.",
+        "thai": "Thai astrology says the day of the week you were born on shows your character. People born on Wednesday are at ease where talk and news change hands, and people born on Thursday enjoy learning and exploring. That suits someone who browses for a while, decides \"this is it,\" and speaks up first."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Cloudstride Hawks have Gap as their Day Master?",
+          "answer": "When we gather similar birth dates, Gap shows up a little more than the other Day Masters, so that's how we read it. Plenty of people who look around and then leap in have some other Day Master, so it isn't decided by that alone. Your sign, Life Path and birth weekday are worked out together with it."
+        },
+        {
+          "question": "If I was born a Sagittarius or an Aries, will I be a Cloudstride Hawk?",
+          "answer": "Both signs come up often, but the sign doesn't settle it. Two people who are both Sagittarius can land in different types depending on Day Master and Life Path. If you tend to look at everything and then jump in before anyone else, you're close to the Cloudstride Hawk."
+        }
+      ]
+    },
+    "발산-순환-속전-확장-조기": {
+      "systems": {
+        "saju": "Saju reads the groundwork from the heavenly stem of your birth day, and among people who are first to every meetup the Day Master Gap appears slightly more. Gap is a big tree that puts out buds as soon as spring arrives, which matches a swallow busily getting in touch with everyone. It's read as moving the moment a thought occurs.",
+        "western": "Western astrology looks at which sign the Sun was staying in. Gemini and Aries come up often: Gemini carries news quickly, and Aries sets off before anyone else. It's close to a swallow's morning, arriving ahead of time and already lining up the next plan.",
+        "numerology": "Numerology adds the digits of your birth date to find a Life Path number. Life Path 5 likes change and movement. Life Path 1 steps up before others do, so when the two appear together it's read as someone who'd rather be out and about than sitting in one place for long.",
+        "thai": "Thai astrology treats the day you were born on as the base of your character. People born on Tuesday are seen as unable to keep still, and people born on Sunday as standing in the middle of things. That's near the diligence of a swallow who gets there first and has already messaged everyone."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Dawn Swallows have Gap as their Day Master?",
+          "answer": "Gap shows up slightly more than the other Day Masters. Even so, if you gathered all the people who arrive first, their Day Masters would be all over the place. Dawn Swallow comes from working out four readings together, not from one Day Master."
+        },
+        {
+          "question": "If I was born on a Tuesday, am I a Dawn Swallow?",
+          "answer": "Tuesday is one of the weekdays that comes up often for the Dawn Swallow. A weekday doesn't decide it, so someone else born on a Tuesday may be another type. Enter your birth date and check all four together."
+        }
+      ]
+    },
+    "발산-순환-속전-심화-만기": {
+      "systems": {
+        "saju": "In Saju, the heavenly stem of the day you were born becomes your groundwork. The Day Master Gye is yin water, rain that seeps quietly into the ground, so its movement hardly shows on the surface. It resembles a leopard that watches for months and then goes all the way, and it's read as someone who thinks it through inside first.",
+        "western": "Western astrology looks at your Sun sign on the day you were born. Capricorn and Aquarius come up often: Capricorn climbs to the place it chose even if it takes ages, and Aquarius watches from one step back. Both connect to the caution of a leopard that moves only after a long look.",
+        "numerology": "In numerology, your Life Path comes from adding the digits of your birth date. Life Path 22 is the number that actually builds the big plan, and Life Path 11 senses when it's time to move. That's how we read the stride of a leopard that watches for a long while and then sees it through.",
+        "thai": "In Thai astrology, the weekday you were born on is the base of your character. People born on Sunday or Tuesday are said to act right away once their mind is made up. It's like a leopard that may take months to decide but doesn't stop once it starts moving."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Dusk Leopards have Gye as their Day Master?",
+          "answer": "Gye comes up only slightly more than the other Day Masters. You can be a Dusk Leopard without Gye, so take the Day Master as a hint. If you have a habit of watching something you're interested in for months, that's the better sign."
+        },
+        {
+          "question": "If I'm Life Path 22, will I come out as a Dusk Leopard?",
+          "answer": "Life Path 22 is seen more in the Dusk Leopard than in other types. One number doesn't decide it, so a different sign or weekday can give you a different type. The reverse is true too: you can be a Dusk Leopard without being a 22."
+        }
+      ]
+    },
+    "발산-순환-속전-심화-조기": {
+      "systems": {
+        "saju": "Saju reads the groundwork from the heavenly stem of your birth day. The Day Master Sin is yin metal, a gem that catches people's eyes and is finished neatly right to the edges. So we read a rooster with two sides, one that fires up the group chat and one that never drops what it was asked to do.",
+        "western": "Western astrology reads your nature from the sign the Sun was in. Leo and Virgo come up often: Leo comes alive in front of people, and Virgo takes careful care of its duties. That overlaps with a rooster who gets the mood going first and still keeps every promise.",
+        "numerology": "In numerology, Life Path 8 is the number that likes results you can see. It doesn't feel settled until there's something to show beyond the talk, so it makes a person who stands in the noisy spot and still gets through their work one item at a time.",
+        "thai": "Thai astrology reads character from the weekday of your birth. Sunday doesn't shy away from a spot where everyone can see, and Tuesday acts before it talks. It's the diligence of a rooster who posts the plan first and is also the first one there on the day."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Flame Roosters have Sin as their Day Master?",
+          "answer": "Sin appears slightly more than the other Day Masters. It's a metal that shines and is still neatly cut, which connects to a rooster that's loud and also takes care of its own work. If you heat up the group chat without letting your tasks slip, you're close even with a different Day Master."
+        },
+        {
+          "question": "If I'm Life Path 8, does that make me a Flame Rooster?",
+          "answer": "Life Path 8 is a number seen often in the Flame Rooster. 8 doesn't decide it, so you have to look at your sign and weekday too. If you're the one who starts the group chat and still finishes your work, you're close."
+        }
+      ]
+    },
+    "발산-순환-만전-확장-만기": {
+      "systems": {
+        "saju": "Saju reads a person's groundwork from the heavenly stem of the day they were born. The Day Master Jeong is yin fire, a lamp lit in the evening, and Byeong is yang fire, a sun that shines evenly into the distance. Both reach toward a crane who says little at first and is called warm by anyone who stays near for long.",
+        "western": "Western astrology looks at the sign the Sun was in on your birth day. Libra gets along with anyone without rough edges, and Aquarius moves widely among people while keeping its own distance. They suit a crane who doesn't talk much but knows someone here and someone there.",
+        "numerology": "In numerology, Life Path 33 is a number with a big heart for looking after others. Life Path 2 keeps time with other people, so it's read as someone who approaches slowly and still puts them at ease.",
+        "thai": "Thai astrology reads character from the weekday you were born on. Thursday enjoys learning and respects its elders, which fits the walk of a crane that comes closer slowly and politely even in a room of strangers. It's in no hurry, and somehow the circle of people it knows keeps growing."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Evening Cranes have Jeong as their Day Master?",
+          "answer": "Jeong comes up often, together with Byeong. Still, if you're sparing with words at first and turn out to know lots of people, you're close even without either of those Day Masters."
+        },
+        {
+          "question": "If I'm an Aquarius, will I be an Evening Crane?",
+          "answer": "Aquarius, along with Libra, is a sign often seen in the Evening Crane. The sign doesn't decide it, so a different Day Master, Life Path or weekday gives a different type. All four need to be looked at together."
+        }
+      ]
+    },
+    "발산-순환-만전-확장-조기": {
+      "systems": {
+        "saju": "Among the ten heavenly stems, Saju reads Jeong as a small ember and Byeong as the midday sun. Many people with either one are read as warming the mood from one side of whatever gathering they join. That's where the lightness of a butterfly comes from, one that can do three get-togethers in an evening and not tire.",
+        "western": "Western astrology reads your nature from the sign the Sun was in. Gemini and Leo come up often, so a knack for talking with strangers and a heart that brightens in front of people live in the same person. The butterfly flits about lightly, yet the faces it keeps in its heart are certain ones.",
+        "numerology": "Life Path 3 in numerology sets the mood with talk and laughter, and Life Path 5 goes looking for new places to be. With both, the first hello at an unfamiliar gathering isn't hard. It's read as coming up to people as lightly as a spring breeze.",
+        "thai": "Thai astrology takes the weekday of your birth as the base of your character. Thursday enjoys learning and mingling with people, and Tuesday finds it hard to sit still. So this type drifts from one gathering to another like a breeze in spring."
+      },
+      "faq": [
+        {
+          "question": "Do many people who come out as a Spring Breeze Butterfly have Jeong as their Day Master?",
+          "answer": "Jeong comes up often, together with Byeong. One is an ember that warms whoever is close and the other is a sun that shines on everyone, so they go well with a butterfly making the rounds. If you quietly warm up a room, you're close even without those two Day Masters."
+        },
+        {
+          "question": "If I'm Life Path 3, does that make me a Spring Breeze Butterfly?",
+          "answer": "Life Path 3, along with 5, is a number seen often in the Spring Breeze Butterfly. One number doesn't decide it, so we look at your sign and weekday as well. If you're someone who fits three get-togethers into one evening, you're close to this butterfly."
+        }
+      ]
+    },
+    "발산-순환-만전-심화-만기": {
+      "systems": {
+        "saju": "In Saju, the heavenly stem of your birth day tells you about the groundwork that lasts. The Day Master Mu is yang earth, a great mountain that always stands where it is, and Sin is yin metal, hard metal that shines only with time. They overlap with the walk of a crane whose name is called after ten years in the same place.",
+        "western": "Western astrology reads your nature from where the Sun was on the day you were born. Scorpio doesn't easily let go of what it has set its heart on, and Aquarius goes its own way without minding what others think. They suit a crane who builds slowly and one day takes the president's seat.",
+        "numerology": "In numerology, Life Path 33 looks after many people at once, and Life Path 22 finishes building things that take a long time. It's read as someone who quietly takes care of a club for ten years and, before anyone notices, becomes the person everyone trusts with it.",
+        "thai": "Thai astrology reads character from your birth weekday. Tuesday meets things head-on and honestly, and Sunday gains presence in the place it's been given. That connects to a crane that stands its ground through the frost and is noticed later on."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Frostwing Cranes have Mu as their Day Master?",
+          "answer": "Mu comes up often, together with Sin. Both are read as gaining strength as time goes by, which connects to a crane that's recognized late. If you've held out in the same place for ten years, you're close even with another Day Master."
+        },
+        {
+          "question": "If I'm a Scorpio, will I be a Frostwing Crane?",
+          "answer": "Scorpio is a sign that comes up often in the Frostwing Crane. Among people who are all Scorpio, Day Master and Life Path still split them into different types. If you can picture yourself in the same club for ten years and then running it, you're close."
+        }
+      ]
+    },
+    "발산-순환-만전-심화-조기": {
+      "systems": {
+        "saju": "Saju looks at the heavenly stem of the day you were born. The Day Master Byeong is yang fire, a sun that rises early in the morning and travels the same path all day, so it connects to a deer that settles early into one field. It's read as someone who doesn't hide what they love and keeps shining on it for a long time.",
+        "western": "Western astrology reads your nature from the sign the Sun was in. Virgo digs down to the small details of what it likes, and Leo stands in front of people through the work it loves. There you have the staying power of a deer that carries a hobby from twenty through to thirty.",
+        "numerology": "Life Path 2 in numerology gazes for a long time at one person or one thing, and Life Path 6 takes warm care of whoever comes asking. It's read as reaching, in a field chosen early, the point where others come to ask the way.",
+        "thai": "Thai astrology reads character from the weekday you were born on. People born on Tuesday throw themselves bodily into work they like, and people born on Sunday tend to stand at the front of their field. The two appear together and connect to the morning of a deer that jumps in early and stays for long."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Morning Deer have Byeong as their Day Master?",
+          "answer": "Byeong comes up more often than the other Day Masters. It's the sun that rises in the same place each morning, which fits a deer that keeps at one field for years. If you're still doing what you chose at twenty, you're close even without Byeong."
+        },
+        {
+          "question": "If I'm a Leo, will I be a Morning Deer?",
+          "answer": "Leo is one of the signs that comes up often in the Morning Deer. We don't go by sign alone and work out your Day Master, Life Path and weekday with it. If a hobby you fell for at twenty has people asking you questions at thirty, you're close."
+        }
+      ]
+    },
+    "발산-축적-속전-확장-만기": {
+      "systems": {
+        "saju": "In Saju, the Day Master is the heavenly stem of the day you were born. Gi is yin earth, a Day Master that looks after its household the way you'd tend a field and shares the harvest with many. It resembles a lion who generously pays for dinner and still never skips a line in the budget book.",
+        "western": "Western astrology reads the sign the Sun was in on your birth day. Sagittarius and Capricorn come up often: Sagittarius does things on a grand scale, and Capricorn plans and saves. In front of people it's big-hearted, and once it turns around it's checking the books.",
+        "numerology": "In numerology, Life Path 9 gives widely, and Life Path 3 finds that words flow easily in a crowd. That's where the daytime side of the lion comes from, the one who pays for the meal first and keeps the table happy.",
+        "thai": "Thai astrology reads character from your birth weekday. Wednesday is quick with words and sums, and Friday has the charm that draws people in. When both appear, it's read as someone who misses neither the stepping up nor the housekeeping."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Golden Lions have Gi as their Day Master?",
+          "answer": "Gi comes up more often than the other Day Masters. It's like a field that shares its harvest and still keeps its own portion, which connects to a lion that steps to the front without letting go of what it holds. If you pay for dinner cheerfully and keep a budget too, you're close even without Gi."
+        },
+        {
+          "question": "If I was born on a Friday, am I a Golden Lion?",
+          "answer": "Friday, along with Wednesday, is a weekday often seen in the Golden Lion. One weekday doesn't decide it, so look at your sign and Life Path too. If you have the habit of spending freely and writing it all down, you're close."
+        }
+      ]
+    },
+    "발산-축적-속전-확장-조기": {
+      "systems": {
+        "saju": "Saju reads a person's groundwork from the heavenly stem of their birth day. The Day Master Gap is yang wood, a big tree that stretches its branches toward the sun first, and yin wood beside it is grass that sends out a shoot wherever it sees a gap. It resembles a horse that runs out early and claims its spot first.",
+        "western": "Western astrology reads your nature from the sign the Sun was in. Leo likes to stand ahead of others. Virgo looks after even small sums carefully, so many are read as opening a savings account with their first paycheck. The earlier it runs, the sooner it secures its own share.",
+        "numerology": "Life Path 1 in numerology opens the road before others do, and Life Path 5 doesn't hesitate to move somewhere new. With both, you've already run ahead and found your place while everyone else is still thinking about it.",
+        "thai": "Thai astrology reads character from the weekday you were born on. Friday knows exactly what it likes, and Wednesday is quick at sums. You can picture a horse that seems to run lightly and has already packed what it needs."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Early Sun Horses have Gap as their Day Master?",
+          "answer": "Gap shows up a little more than usual, and yin wood appears alongside it. One is a big tree and the other is grass, and both reach out first when they see the sun. If you ran ahead early and got your place first, you're close even without Gap."
+        },
+        {
+          "question": "If I'm a Virgo, will I be an Early Sun Horse?",
+          "answer": "Virgo, along with Leo, is a sign that comes up often in the Early Sun Horse. Two Virgos with different Day Masters can end up as different types. If you're someone who opens an account on your first payday, you're close."
+        }
+      ]
+    },
+    "발산-축적-속전-심화-만기": {
+      "systems": {
+        "saju": "In Saju, the heavenly stem of the day you were born is called the Day Master. Gi is yin earth, a field that gets richer the more it's worked, and Gyeong is yang metal that takes shape the more it's hammered. They resemble a peacock that glitters outside and goes over the same piece again and again at home.",
+        "western": "Western astrology looks at your Sun sign on the day you were born. Taurus has good senses and knows a beautiful thing when it sees one, and Capricorn spends time on something until it's satisfied. When the two meet, you get the careful hand behind the dazzling look.",
+        "numerology": "In numerology, Life Path 4 lays its base with care, and Life Path 6 smooths everything into the corners so that whoever sees it feels comfortable. It's read as someone who cares about both how it looks outside and how well it's made inside.",
+        "thai": "Thai astrology reads character from your birth weekday. People born on Wednesday have a smooth way with words and expression and are easily noticed. Apart from what you see on the spot, there's a long stretch of polishing alone behind it."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Jade Peacocks have Gi as their Day Master?",
+          "answer": "Gi comes up often, together with Gyeong. A field that gets richer with work and metal that takes shape under the hammer are like a peacock revising over and over behind its showy look. If you touch up the same piece a few more times after you get home, you're close even without those two Day Masters."
+        },
+        {
+          "question": "If I was born on a Wednesday, will I be a Jade Peacock?",
+          "answer": "Wednesday is a weekday that comes up remarkably often in the Jade Peacock. Still, people born on the same Wednesday split into different types when their sign and Life Path differ. If you know both the glittering outside and the hours of fixing things alone, you're close."
+        }
+      ]
+    },
+    "발산-축적-속전-심화-조기": {
+      "systems": {
+        "saju": "Saju reads the groundwork from the heavenly stem of your birth day. The Day Master Gap is yang wood, a tall tree that grows straight upward. Like the first stem to come up in spring it sets its direction early and shoots up, which connects to a tiger who hears \"that's their thing\" while still a new hire.",
+        "western": "Western astrology reads your nature from the sign the Sun was in. Taurus can go on repeating work its hands know, and Virgo carefully gets the details of its job right. The pair is well suited to showing ability early and making the position firm.",
+        "numerology": "Life Path 8 in numerology makes results visible, and Life Path 1 starts work at the very front. When they appear together, the job is done properly from the beginning, so people are quick to see you as the one for that field.",
+        "thai": "Thai astrology reads character from the weekday you were born on. Tuesday hardly hesitates over what needs doing, and Wednesday is quick with work and sums. You can picture a tiger who steps forward from the very first assignment."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of First Spring Tigers have Gap as their Day Master?",
+          "answer": "Gap comes up noticeably more than the other Day Masters. It's a big tree growing straight, so it goes well with a tiger who puts up a trunk in one field early on. If you were put in charge of something early at your first job, you're close even without Gap."
+        },
+        {
+          "question": "If I'm Life Path 8, am I a First Spring Tiger?",
+          "answer": "Life Path 8 is a number seen often in the First Spring Tiger. 8 doesn't decide it, so your sign, Day Master and weekday are looked at together. If people said \"ask them, that's their job\" as soon as you joined, you're close."
+        }
+      ]
+    },
+    "발산-축적-만전-확장-만기": {
+      "systems": {
+        "saju": "Saju reads a person's groundwork from the heavenly stem of the day they were born. The Day Master Byeong is yang fire, a sun that warms everybody evenly, and Jeong is yin fire, a lamp that lights the road at night. That's where we see the warmth of a goose who plans the route up front and still waits for the ones running late.",
+        "western": "Western astrology reads your nature from the sign the Sun was in. Aries goes first and opens the way, and Aquarius gets along with all kinds of people. They suit the flight of a goose that leads the flock without leaving anyone out.",
+        "numerology": "In numerology, Life Path 33 has the biggest heart for looking after others. Life Path 6 sees to the meals and the beds of the people close to it, so it's read as someone who won't leave the group behind even when the trip runs late.",
+        "thai": "Thai astrology reads character from your birth weekday. Friday gathers people comfortably, and Thursday keeps its manners like a grown-up. So on the road this goose goes slowly, matching everybody's pace."
+      },
+      "faq": [
+        {
+          "question": "Do many people who come out as a Late Autumn Goose have Byeong as their Day Master?",
+          "answer": "Byeong comes up often, together with Jeong. Both are fires that warmly light up what's around them, like a goose that takes on the whole itinerary and looks after the group. If you make the plan and still wait for the latecomers, you're close even without those two Day Masters."
+        },
+        {
+          "question": "If I'm Life Path 33, does that make me a Late Autumn Goose?",
+          "answer": "Life Path 33 comes up more in the Late Autumn Goose than in other types. It's a rare number, so there are many more geese who aren't a 33. You can still be one without it if your 6, your sign or your weekday lines up."
+        }
+      ]
+    },
+    "발산-축적-만전-확장-조기": {
+      "systems": {
+        "saju": "In Saju, Jeong is yin fire, a lamp of a Day Master that lights up its surroundings wherever you put it. Someone whose birth day has the stem Jeong is read as soon warming their own corner of an unfamiliar place. It resembles a carp that leaves home early and makes its way in a big city.",
+        "western": "What Western astrology looks at is the sign the Sun was in on the day you were born. Leo isn't cowed in an unfamiliar place, and Virgo works through its first attempt at running a home one thing at a time. It goes out into the wide world and sets up house there.",
+        "numerology": "In numerology, Life Path 1 cuts the first path, and Life Path 5 soon gets used to living somewhere new. With both, it's read as widening your share on a road you set out on early.",
+        "thai": "Thai astrology reads character from the weekday you were born on. People born on Friday make friends quickly in any city, and people born on Thursday enjoy learning new things. Like a carp swimming up the morning river, they easily make a place for themselves where they know nobody."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Morning River Carps have Jeong as their Day Master?",
+          "answer": "Jeong comes up more often than the other Day Masters. It's like a lamp that brightens what's around it wherever it stands, which connects to a carp that leaves home early and finds its feet. If you set up house in a big city early, you're close even without Jeong."
+        },
+        {
+          "question": "If I was born on a Friday, will I be a Morning River Carp?",
+          "answer": "Friday is the weekday that comes up most in the Morning River Carp. One weekday doesn't decide it, so your sign and Day Master have to be worked out as well. If you've ever found a regular spot within weeks of moving to a strange city, you're close."
+        }
+      ]
+    },
+    "발산-축적-만전-심화-만기": {
+      "systems": {
+        "saju": "Saju reads the groundwork from the heavenly stem of your birth day. The Day Master Mu is yang earth, a great mountain that doesn't move even when the snow piles up. It connects to a magpie in a pine tree that keeps to one place for years until one day everyone knows it.",
+        "western": "Western astrology reads your nature from the sign the Sun was in. Taurus and Capricorn come up often, and both hold on to one thing for a long time. The steadiness of a magpie that's always there, like your regular café, comes from here.",
+        "numerology": "In numerology, Life Path 6 welcomes whoever visits with real care, and Life Path 33 looks after many people for years on end. It's read as staying quietly in one place from before your name is known, and being recognized late.",
+        "thai": "Thai astrology reads character from your birth weekday. People born on Tuesday are honest and move as soon as they've made up their mind. It's read as pouring that strength into one spot, like a pine that stays green all winter."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Winter Pine Magpies have Mu as their Day Master?",
+          "answer": "Mu comes up more often than the other Day Masters. It's a Day Master that stays put like a great mountain, so it goes well with a magpie that keeps to one place and becomes known late. You can be one without Mu."
+        },
+        {
+          "question": "If I was born on a Tuesday, am I a Winter Pine Magpie?",
+          "answer": "Being born on a Tuesday can give you the Winter Pine Magpie, but it isn't settled by that. Your Day Master, sign and Life Path have to line up too. If you've looked after one place for years like a neighborhood favorite, you're close."
+        }
+      ]
+    },
+    "발산-축적-만전-심화-조기": {
+      "systems": {
+        "saju": "Saju reads a person's groundwork from the heavenly stem of the day they were born. The Day Master Im is yang water, a wide river grown deep from many small streams. It touches the habit of a bee whose little stores, put by while others were out playing, have become hefty by thirty or so.",
+        "western": "Western astrology reads your nature from which sign the Sun was in on your birth day. Taurus is comfortable gathering and keeping, and Virgo adds to its store by sorting things one at a time. Like a bee filling up on honey even on bare stone, they dig one well from early on.",
+        "numerology": "In numerology, Life Path 4 stacks things one square at a time, and Life Path 9 shares what it has gathered with those around it. With both, it's read as someone who looks slow but saves steadily until their share is a thick one.",
+        "thai": "Thai astrology reads character from the weekday you were born on. People born on Tuesday don't spare themselves over something they've decided to do. So they start digging one well early, and by about thirty it's fairly deep."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Golden Stone Bees have Im as their Day Master?",
+          "answer": "Im shows up slightly more than the other Day Masters. It's a river that gets deep by collecting small streams, which connects to a bee that starts digging one well early. People without Im can be Golden Stone Bees too."
+        },
+        {
+          "question": "If I'm Life Path 4, am I a Golden Stone Bee?",
+          "answer": "Life Path 4, along with 9, comes up often in the Golden Stone Bee. We don't go by the number alone and look at your sign, Day Master and weekday with it. If you saved up little by little and had a solid sum by thirty or so, you're close."
+        }
+      ]
+    },
+    "축적-순환-속전-확장-만기": {
+      "systems": {
+        "saju": "For someone who only listens through a whole meeting, Saju looks for the groundwork in the heavenly stem of their birth day. The Day Master Eul is yin wood, a vine that creeps quietly along a wall, so it connects to a fox who finds the way unnoticed and then settles the matter with one line at the end.",
+        "western": "How a quiet person reads the air in a room is something Western astrology reads from the sign the Sun was in. Libra and Sagittarius come up often: Libra hears out both sides, and Sagittarius looks far ahead. They suit a fox who spares its words and takes in every face.",
+        "numerology": "Numerology reads a person from the digits of their birth date, and Life Path 7 and Life Path 11 come up often for people with long silences. 7 turns a thought over alone for a long time and 11 has quick intuition, which connects to someone who listens for ages and then hits the point.",
+        "thai": "Thai astrology says each weekday has a temperament that goes with it. Saturday holds out for a long time without rushing, and Monday uses its heart gently. That's like a fox who's late to speak and whose last word carries weight."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of people who come out as a Mist Fox have Eul as their Day Master?",
+          "answer": "Eul comes up more often than the other Day Masters. Even so, if you say nothing all meeting and wrap things up at the end, you're close whatever your Day Master is. It's worked out from four readings together and not from one Day Master."
+        },
+        {
+          "question": "If I'm a Libra, will I come out as a Mist Fox?",
+          "answer": "Libra, along with Sagittarius, is a sign that comes up often in the Mist Fox. One sign doesn't decide it, so a different Day Master, Life Path or weekday puts you in another type. Try working out all four together."
+        }
+      ]
+    },
+    "축적-순환-속전-확장-조기": {
+      "systems": {
+        "saju": "An eye that reads everyone's role within a month of joining a new company is, in Saju, close to the Day Master Eul. Eul is yin wood, grass that's first to know which way the wind blows, so it's seen as quickly sensing whose side to stand on in an unfamiliar place.",
+        "western": "Western astrology reads how fast you take in the mood of a strange place from the sign the Sun was in. Gemini quickly picks up what people are saying, and Leo first sees who's standing in the middle, so they read the air fast even on day one at a company.",
+        "numerology": "Numerology gathers the digits of your birth date into one number and reads your temperament from it. Life Path 5 and Life Path 7 come up often: 5 soon gets used to somewhere new, and 7 watches silently and works things out.",
+        "thai": "Thai astrology sees a different temperament in each weekday. People born on Saturday take their time watching what's around them, and people born on Monday are quick to notice how others feel. It suits the sharp eye of an otter who knows who holds what within a month."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Dewdrop Otters have Eul as their Day Master?",
+          "answer": "Eul comes up more often than the other Day Masters. It's grass that knows first which way the wind blows, so it connects to an otter that figures people out fast at a new company. If you soon sense what someone you've just met is thinking, you're close even without Eul."
+        },
+        {
+          "question": "If I was born on a Saturday, will I be a Dewdrop Otter?",
+          "answer": "Saturday is the most prominent weekday in the Dewdrop Otter. Still, one weekday doesn't decide it, so someone else born on a Saturday can be another type. If you've got everyone figured out a month into a new company, you're close."
+        }
+      ]
+    },
+    "축적-순환-속전-심화-만기": {
+      "systems": {
+        "saju": "The stamina to stay up digging while others sleep is read in Saju through the Day Masters Eul and Gap. Eul is yin wood, grass that takes root even between stones, and Gap is yang wood, a big tree that adds one ring a year. So it resembles an owl that doesn't let go of one thing even if it takes years.",
+        "western": "Western astrology reads how someone at their desk until late at night works from the sign the Sun was in. Capricorn climbs the stairs one step at a time, and Scorpio, once it starts to dig, goes down to the bottom.",
+        "numerology": "In numerology, Life Path 7 is the number that digs deep alone. Life Path 11 senses what others have walked past, so with both it's read as quietly stored hours becoming your greatest strength a few years on.",
+        "thai": "Thai astrology holds that the weekday divides temperaments. Sunday wants to shine in the place it's been given, and Wednesday asks about what it's curious about to the very end. It's read as all-nighters piling up until one day they're a weapon no one can match."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Midnight Owls have Eul as their Day Master?",
+          "answer": "Eul comes up often, together with Gap. Both Day Masters are plants that grow slowly over the years, so they go well with an owl who sees the light a few years later. Midnight Owls come from other Day Masters as well."
+        },
+        {
+          "question": "If I'm a Capricorn, will I be a Midnight Owl?",
+          "answer": "Capricorn, along with Scorpio, is a sign often seen in the Midnight Owl. We don't decide by sign alone and work out your Day Master, Life Path and weekday together. If there's something you hold on to while everyone else is asleep, you're close."
+        }
+      ]
+    },
+    "축적-순환-속전-심화-조기": {
+      "systems": {
+        "saju": "A taste for choosing the same seat every time is read in Saju through the Day Master Gyeong. Gyeong is yang metal that doesn't easily change its shape, so it resembles a cat who's comfortable where it knows. It's seen as keeping something for a long time once it has taken a liking to it.",
+        "western": "Read by Western astrology, a heart that doesn't easily leave a place it's fond of, like a regular café, often shows Virgo and Cancer. Virgo is comfortable when the day goes in its set order, and Cancer relaxes somewhere that feels like home.",
+        "numerology": "In numerology, Life Path 7 treasures its time to think alone, and Life Path 8 keeps a firm grip on what it considers its own. We read the solid habits of someone with a usual order through these two.",
+        "thai": "Thai astrology reads temperament from the weekday, and Sunday comes up often here. Sunday makes its presence felt by keeping its own place and not by following others around. It suits a cat lying in the same spot in the shade of the bamboo leaves."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Bamboo Shade Cats have Gyeong as their Day Master?",
+          "answer": "Gyeong comes up more often than the other Day Masters. It's metal that doesn't easily change shape, which connects to a cat that keeps to its set place. You can be one without Gyeong."
+        },
+        {
+          "question": "If I'm Life Path 7, am I a Bamboo Shade Cat?",
+          "answer": "Life Path 7, along with 8, is a number often seen in the Bamboo Shade Cat. One number doesn't decide it, so your sign and weekday are looked at as well. If you have a usual seat and a usual order, you're close."
+        }
+      ]
+    },
+    "축적-순환-만전-확장-만기": {
+      "systems": {
+        "saju": "For someone who opens up slowly, Saju looks to the Day Master Jeong. Jeong is yin fire, a hearth whose warmth you feel only when you sit close, so it resembles a marten that's quiet at first and unpacks its bag of stories once you're friends.",
+        "western": "Western astrology reads the grain of your feelings from where the Sun was on your birth day. Pisces and Gemini come up often: Pisces opens its heart slowly, and Gemini stores up lots of what it has seen and heard. That connects to endless stories about neighborhoods it has been to.",
+        "numerology": "Numerology reads how you use your heart from the digits of your birth date. Life Path 11 feels the other person's mood before anything is said, and Life Path 7 likes walking and thinking alone, so it's read as someone who's shy with strangers yet turns out to know lots of places.",
+        "thai": "Thai astrology sees a separate temperament for each weekday. Saturday is slow but keeps going for a long time, and Thursday enjoys learning and wandering. It suits a marten that takes ages to get close to and has no end of neighborhoods it has walked."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Cloudshadow Martens have Jeong as their Day Master?",
+          "answer": "Jeong comes up more often than the other Day Masters. It's like a hearth you have to sit near to feel, which connects to a marten that takes a long while to get to know. If you stay close for years once you've opened up, you're close even without Jeong."
+        },
+        {
+          "question": "If I'm a Pisces, will I be a Cloudshadow Marten?",
+          "answer": "Pisces, along with Gemini, is a sign that comes up often in the Cloudshadow Marten. It isn't decided by sign alone, so people who are all Pisces still split up by Day Master and Life Path. If you take a long time to get close to and have been to lots of neighborhoods, you're close."
+        }
+      ]
+    },
+    "축적-순환-만전-확장-조기": {
+      "systems": {
+        "saju": "The habit of not putting everything in one basket is read in Saju through the Day Master Byeong. Byeong is yang fire, spring sunshine that doesn't stay on one spot and lights many places evenly, so it resembles the paws of a squirrel dividing up this and that.",
+        "western": "Western astrology reads which way your heart faces from the sign the Sun was in. Cancer puts away what it treasures, and Leo doesn't hold back from starting what it wants to do, so it's seen as putting a little here and a little there.",
+        "numerology": "In numerology, Life Path 3 goes back and forth among several groups, and Life Path 8 is good at working out where something will grow. With both, it's read as planting in many places rather than heaping it all in one.",
+        "thai": "Thai astrology reads temperament by weekday. People born on Saturday take the long view without hurrying, and people born on Thursday try out newly learned things here and there. It's like the squirrel by the spring brook burying acorns in several places."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Spring Brook Squirrels have Byeong as their Day Master?",
+          "answer": "Byeong comes up more often than the other Day Masters. Like spring sunshine it lights up many places evenly, so it goes well with a squirrel that divides things up. You can come out as a Spring Brook Squirrel without Byeong."
+        },
+        {
+          "question": "If I'm Life Path 3, am I a Spring Brook Squirrel?",
+          "answer": "Life Path 3, along with 8, is often seen in the Spring Brook Squirrel. One number doesn't decide it, so your Day Master and sign are worked out too. If your accounts, hobbies and friends are all spread over several places, you're close."
+        }
+      ]
+    },
+    "축적-순환-만전-심화-만기": {
+      "systems": {
+        "saju": "Someone who drops out of touch and comes back looking completely different is read in Saju through the Day Masters Gyeong and Sin. Sin is yin metal, a knife that has long kept its sharpened edge, and Gyeong is yang metal that doesn't wear away even at the bottom of a pool. They resemble a serpent that lies low for ages and moves when the time comes.",
+        "western": "In Western astrology, the path of someone who vanishes and reappears is read from the sign the Sun was in. Scorpio and Pisces come up often: Scorpio hides what's inside and waits for its moment, and Pisces spends a long time in a world of its own, as if underwater. In them is someone who lives quietly for years and changes direction all at once.",
+        "numerology": "In numerology, Life Path 2 quietly waits for the right time, and Life Path 11 knows by intuition when to move. With both, it's read as not letting go of what you've set your heart on, even through a long silence.",
+        "thai": "Thai astrology reads temperament from the weekday, and Saturday and Sunday come up often. Saturday goes slowly and for long, and Sunday steps forward when the time comes. It's like a serpent that spends years at the bottom of a pool and one day rises to the surface."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Deep Pool Serpents have Gyeong as their Day Master?",
+          "answer": "Gyeong comes up often, together with Sin. One is metal that doesn't wear away and the other is a knife sharpened for years, which connects to a serpent that shows little of itself and moves when it's time. Deep Pool Serpents come from other Day Masters too."
+        },
+        {
+          "question": "If I'm a Scorpio, will I be a Deep Pool Serpent?",
+          "answer": "Scorpio, along with Pisces, is a sign that comes up often in the Deep Pool Serpent. We don't decide by sign alone and work out your Day Master, Life Path and weekday as well. If you've ever gone quiet for years and turned up doing something different, you're close."
+        }
+      ]
+    },
+    "축적-순환-만전-심화-조기": {
+      "systems": {
+        "saju": "For the person who's quietly the most settled at the class reunion, Saju finds the groundwork in the Day Master Gyeong. Gyeong is yang metal, solid all the way through when you tap it, so it resembles a toad that shows nothing outside and fills up sturdily inside.",
+        "western": "Western astrology reads your attitude to running a home from the sign the Sun was in. Cancer stocks the house generously ahead of time, and Virgo sees to every small household matter. That gives you the patience of a toad sitting still in the garden at dawn.",
+        "numerology": "Numerology reads the base of your life from the digits of your birth date. Life Path 6 looks after the people at home first, and Life Path 2 stays by your side without stepping forward. With both, it's read as quietly building stability without any fuss.",
+        "thai": "Thai astrology reads a separate temperament for each birth weekday. Sunday keeps its post in good order, and Tuesday doesn't put off what has to be done. That's the source of the quiet strength in the person who looks the most settled at the reunion."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Dawn Garden Toads have Gyeong as their Day Master?",
+          "answer": "Gyeong comes up more often than the other Day Masters. It's metal that's solid to the core, which connects to a toad that doesn't show it and is sturdy inside. You can be a Dawn Garden Toad without Gyeong."
+        },
+        {
+          "question": "If I'm Life Path 6, am I a Dawn Garden Toad?",
+          "answer": "Life Path 6, along with 2, is a number that comes up often in the Dawn Garden Toad. One number doesn't decide it, so your sign and weekday are looked at together. If people at reunions tell you that you seem the most settled, you're close."
+        }
+      ]
+    },
+    "축적-축적-속전-확장-만기": {
+      "systems": {
+        "saju": "For someone who doesn't mention what they're working on, Saju looks to the Day Masters Gye and Gyeong. Gye is yin water that collects silently underground, and Gyeong is yang metal that hardens the longer it's left, so they resemble a badger's burrow: quiet on the surface and getting deeper for years.",
+        "western": "Western astrology reads a person's pace from the sign the Sun was in, and people who gather things for years without a word are often seen in Pisces and Sagittarius. Pisces rarely brings out what it feels inside, and Sagittarius moves with its eye on the distant future.",
+        "numerology": "Numerology reads character from the digits of your birth date, and Life Path 7 comes up often. 7 doesn't bring things up unless asked and considers them deeply alone, so it's read as saying nothing about your work and adding a bit more to it each year.",
+        "thai": "Thai astrology sees a different temperament for each weekday. Monday is gentle and caring, yet keeps its private stories to itself. It's like a badger who says nothing about what it's doing and one day delivers big news."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Iron Badgers have Gye as their Day Master?",
+          "answer": "Gye comes up often, together with Gyeong. Water collecting underground and metal hardening with age go well with a badger that builds for years without a word. If there's something you've added to little by little each year, you're close even without those two Day Masters."
+        },
+        {
+          "question": "If I'm a Pisces, will I be an Iron Badger?",
+          "answer": "Pisces comes up often in the Iron Badger, side by side with Sagittarius. But two people who are both Pisces become different types when their Day Master and Life Path differ. If you tend not to say what you're up to, you're close."
+        }
+      ]
+    },
+    "축적-축적-속전-확장-조기": {
+      "systems": {
+        "saju": "Saju reads the groundwork from the heavenly stem of your birth day. The care it takes to compare flyers from three stores before shopping connects to the Day Master Gap. Gap is yang wood, a tree that finds its place and stands straight even as a sapling, so it resembles a lynx that sets its own standards early and runs a tight household.",
+        "western": "Western astrology reads from the sign the Sun was in, and Cancer and Virgo come up often. Cancer sees to what the family will eat first, and Virgo carefully weighs price against use, so they run the household by their own standards.",
+        "numerology": "Numerology adds the digits of your birth date to get your Life Path. Life Path 1 decides for itself without asking others, and Life Path 8 thinks about usefulness and saves thriftily. With both, it's read as being good with a household from early on.",
+        "thai": "Thai astrology reads temperament from the weekday. Monday takes attentive care of the people close to it, and Saturday keeps for years to a standard it has set. It suits a lynx who knows exactly where its prey will pass, even on an early frosty morning."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of people who come out as an Early Frost Lynx have Gap as their Day Master?",
+          "answer": "Gap shows up slightly more than the other Day Masters. It's like a tree that stands straight from a young age, which connects to a lynx that compares prices by its own standards. If you balance your budget every month, you're close even without Gap."
+        },
+        {
+          "question": "If I'm a Virgo, will I come out as an Early Frost Lynx?",
+          "answer": "Virgo, along with Cancer, is a sign that comes up often in the Early Frost Lynx. One sign doesn't decide it, so your Day Master and Life Path are worked out as well. If you compare three flyers before you shop, you're close."
+        }
+      ]
+    },
+    "축적-축적-속전-심화-만기": {
+      "systems": {
+        "saju": "The persistence to hold on to what everyone else has dropped is read in Saju through the Day Masters Sin and Gyeong. Sin is yin metal, a blade honed over many years, and Gyeong is yang metal as hard as rock, so they connect to the walk of a turtle who's slow but collects its due in the end.",
+        "western": "Western astrology reads the strength to hold out from the sign the Sun was in. Taurus doesn't easily get up once it has sat down, and Capricorn doesn't stop walking until it reaches the top. That's where someone who keeps the place to the last, after everybody has left, comes from.",
+        "numerology": "In numerology, Life Path 7 ponders alone for a long time, and Life Path 4 carries on today with what it was doing yesterday. With both, it's read as looking slow and producing a result when it reaches the end.",
+        "thai": "Thai astrology reads temperament from your birth weekday, and one day, Wednesday, stands out most here. Wednesday is quick with words and sums, and this turtle uses that gift to hold out for a long time. It thinks through even an abandoned job point by point and keeps hold of it to the end."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Old Rock Turtles have Sin as their Day Master?",
+          "answer": "Sin comes up often, together with Gyeong. Both hold out for years like rock and metal, which connects to a turtle still holding on to what everyone has left. You can be an Old Rock Turtle without those two Day Masters."
+        },
+        {
+          "question": "If I was born on a Wednesday, will I be an Old Rock Turtle?",
+          "answer": "Wednesday is the weekday that stands out most in the Old Rock Turtle. That doesn't mean everyone born on a Wednesday becomes one. Your sign, Life Path and Day Master have to line up as well, and if you've ever seen through a job everyone else had left, you're close."
+        }
+      ]
+    },
+    "축적-축적-속전-심화-조기": {
+      "systems": {
+        "saju": "The steadiness to stay for years at one workplace is read in Saju through the Day Masters Gyeong and Eul. Gyeong is yang metal that doesn't change once it's set, and Eul is yin wood, grass that comes up in the same place every year, so they resemble a squirrel that travels the same path even in the first snow.",
+        "western": "Western astrology reads the rhythm of your daily life from the sign the Sun was in. Taurus likes a familiar routine, and Virgo sees to its tasks without missing any. In the two of them is someone who does the same things in the same order every payday.",
+        "numerology": "In numerology, Life Path 4 never fails to keep to the order it has set, and Life Path 8 knows the pleasure of watching savings grow. With both, you can picture the steadiness of someone paying into savings step by step at their first job.",
+        "thai": "Thai astrology reads temperament by weekday. Wednesday is quick with words and sums, and Monday is comfortable around familiar people. It suits a squirrel who's been in the same place for over ten years, doing the same thing on the same day each year."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of First Snow Squirrels have Gyeong as their Day Master?",
+          "answer": "Gyeong comes up often, together with Eul. Metal that doesn't change and grass that sprouts in the same place each year connect to a squirrel that keeps to one spot. You can be a First Snow Squirrel without those two Day Masters."
+        },
+        {
+          "question": "If I was born on a Wednesday, does that make me a First Snow Squirrel?",
+          "answer": "Wednesday, along with Monday, is a weekday that comes up often in the First Snow Squirrel. One weekday doesn't decide it, so your Day Master, sign and Life Path are looked at too. If you've been at your first job for over ten years, you're close."
+        }
+      ]
+    },
+    "축적-축적-만전-확장-만기": {
+      "systems": {
+        "saju": "For someone who gets more dependable with age, Saju looks to the Day Master Gi. Gi is yin earth, a field that's fed every year and grows rich, so it connects to the walk of a bear who's quiet at twenty and a pillar of the group by about fifty.",
+        "western": "Western astrology reads how time builds up from the sign the Sun was in. Pisces and Scorpio come up often: Pisces listens to other people's stories for hours, and Scorpio doesn't easily let go of a bond once it's made. In the two is a presence that widens slowly like a mountain's shade.",
+        "numerology": "A presence that grows with age is often seen in numerology with Life Path 6 and Life Path 33. 6 looks after family and neighbors, and 33 is the same embrace made wider. So it's read as becoming the most dependable person in the group by around fifty.",
+        "thai": "Thai astrology reads a person's grain from the weekday they were born on. Monday wraps people up gently, and Friday mixes with them warmly. It's like a bear whose shade spreads year by year, as a tree does when it grows slowly in the mountain's shadow."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Mountain Shade Bears have Gi as their Day Master?",
+          "answer": "Gi comes up more often than the other Day Masters. It's like a field that gets richer every year, so it goes well with a bear who's more dependable with age. If you became a pillar of your group around fifty, you're close even without Gi."
+        },
+        {
+          "question": "If I'm Life Path 6, am I a Mountain Shade Bear?",
+          "answer": "Life Path 6, along with 33, is a number that comes up often in the Mountain Shade Bear. We don't decide by number alone and look at your sign and weekday too. If you were quiet at twenty and people in your group now call you dependable, you're close."
+        }
+      ]
+    },
+    "축적-축적-만전-확장-조기": {
+      "systems": {
+        "saju": "For someone who has carried the family's weight since childhood, Saju looks to the Day Master Mu. Mu is yang earth, a great mountain that doesn't budge whatever you put on it, so it connects to the grit of an ox that sees every job through.",
+        "western": "Taking on big things at a young age is, in Western astrology's reading of the Sun sign, often seen in Cancer and Virgo. Cancer treats family matters as its own, and Virgo looks after each family member's share one by one.",
+        "numerology": "In numerology, Life Path 1 steps up first like the eldest child, and Life Path 8 doesn't turn down a post with heavy responsibility. With both, it's read as standing at the front of big family matters from a young age.",
+        "thai": "Thai astrology looks at temperament by weekday, and Monday and Friday come up often. Monday looks after the people close to it first, and Friday keeps the family on good terms. It's like a day in the life of an ox pulling a plow across the early-morning field."
+      },
+      "faq": [
+        {
+          "question": "Do many people who come out as an Early Field Ox have Mu as their Day Master?",
+          "answer": "Mu shows up slightly more than the other Day Masters. It's like a great mountain that doesn't budge whatever is put on it, which connects to an ox that pulls the family's big matters through to the end. If you've done the eldest child's share since you were small, you're close even without Mu."
+        },
+        {
+          "question": "If I'm Life Path 8, does that make me an Early Field Ox?",
+          "answer": "Life Path 8, along with 1, is a number often seen in the Early Field Ox. 8 doesn't decide it, so your sign and weekday are looked at together. If you've handled the family's big matters from early on, you're close."
+        }
+      ]
+    },
+    "축적-축적-만전-심화-만기": {
+      "systems": {
+        "saju": "Someone who shows nothing and brings out their skill much later is read in Saju through the Day Masters Sin and Gyeong. Gyeong is yang metal, ore inside rock that looks ordinary outside, and Sin is yin metal, a gem that appears only when polished, so they resemble a clam that shows its pearl after a long time.",
+        "western": "Western astrology reads how a hidden talent comes to light from the sign the Sun was in. Taurus trusts what its hands have learned over the years, and Scorpio shows nothing inside and then brings it out all at once. In the two is a person who surprises even friends of ten years.",
+        "numerology": "In numerology, Life Path 2 supports from the side rather than stepping to the front, and Life Path 4 never skips the same daily practice. With both, it's read as not boasting of a skill and one day bringing it out.",
+        "thai": "Thai astrology sees temperament differently for each weekday. Saturday digs deep, and Friday knows a pretty and delicate thing when it sees one. It suits a clam quietly growing a pearl at the bottom of an ancient pond."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of Ancient Pond Clams have Sin as their Day Master?",
+          "answer": "Sin comes up often, together with Gyeong. Like a gem and its ore, both shine only after polishing, which connects to a clam that holds something inside for ages before bringing it out. Ancient Pond Clams come from other Day Masters too."
+        },
+        {
+          "question": "If I was born on a Saturday, am I an Ancient Pond Clam?",
+          "answer": "Saturday, along with Friday, is a weekday that comes up often in the Ancient Pond Clam. One weekday doesn't decide it, so your Day Master, sign and Life Path are looked at together. If a friend of ten years has been surprised to discover what you can do, you're close."
+        }
+      ]
+    },
+    "축적-축적-만전-심화-조기": {
+      "systems": {
+        "saju": "For someone who keeps one spot for twenty years, Saju looks to the Day Master Gyeong. Gyeong is yang metal that doesn't wear down in wind or rain, so it resembles a firefly that lights up a garden for years with a tiny glow. It isn't showy, and it's seen as lasting a long time.",
+        "western": "Western astrology reads lasting strength from the sign the Sun was in. Taurus and Virgo come up often: Taurus stays by a place it's fond of, and Virgo doesn't do even its daily chores carelessly. That's where someone who spends twenty years on the same side street comes from.",
+        "numerology": "Numerology reads your stamina for life from the digits of your birth date. Life Path 4 starts small and stacks up step by step, and Life Path 8 carefully counts the money coming in and going out. With both, it's read as the walk of a shop owner who doesn't expand much and keeps going for years.",
+        "thai": "Thai astrology reads temperament to match the weekday. People born on Saturday keep on for a long time with what they've started, and people born on Tuesday are up and moving busily from the morning. That's the grit of someone who opens a little shop at the same time every day."
+      },
+      "faq": [
+        {
+          "question": "Do a lot of people who come out as an Old Garden Firefly have Gyeong as their Day Master?",
+          "answer": "Gyeong shows up slightly more than the other Day Masters. It's metal that wind and rain don't wear down, which connects to a firefly that keeps a small shop for twenty years. You can be an Old Garden Firefly without Gyeong."
+        },
+        {
+          "question": "If I'm Life Path 4, am I an Old Garden Firefly?",
+          "answer": "Life Path 4, along with 8, is a number that comes up often in the Old Garden Firefly. One number doesn't decide it, so your sign and weekday are looked at too. If you've kept a small neighborhood shop for years, you're close."
+        }
+      ]
+    }
+  }
+}

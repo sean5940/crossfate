@@ -8,12 +8,15 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 import ts from "typescript";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { canUseWebGL2, releaseWebGL2Canvas, takeWebGL2Canvas } from "@/components/omikuji/webgl-support";
 import { ANALYTICS_EVENT_PARAMS, sanitizeEventParams } from "@/lib/analytics/events";
 
 import { WEB_ROOT } from "./import-graph";
+
+// 웹 소스 전체의 import 를 훑어 CI 에서 3초쯤 걸린다. 느린 실행기에서 기본 한도 5초를 넘긴 적이 있다.
+vi.setConfig({ testTimeout: 60_000 });
 
 /** 소스에서 정적 import·export from 과 동적 import() 의 경로 글을 모은다. 타입만 가져오는 것은 뺀다. */
 function moduleRefs(file: string): { staticRefs: string[]; dynamicRefs: string[] } {

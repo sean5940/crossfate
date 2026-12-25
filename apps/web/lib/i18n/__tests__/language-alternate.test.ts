@@ -33,17 +33,19 @@ describe("LOCALE_ROUTE_TABLE", () => {
     expect(LOCALE_ROUTE_TABLE.en.filter((route) => !LOCALE_ROUTE_TABLE.ko.includes(route))).toEqual([]);
   });
 
-  it("영어에 없는 화면은 유형 목록·그룹이다", () => {
-    for (const path of ["/type", "/group/abc", "/group/abc/join"]) {
+  it("영어에 없는 화면은 그룹이다", () => {
+    for (const path of ["/group/abc", "/group/abc/join"]) {
       expect(hasLocaleRoute("ko", path), path).toBe(true);
       expect(hasLocaleRoute("en", path), path).toBe(false);
     }
-    for (const path of ["/", "/birth", "/newyear", "/santong", "/santong/result/2026-12-23/1", "/santong/s/abc", "/type/abc", "/result/abc", "/match/abc", "/legal/refund"]) {
+    for (const path of ["/", "/birth", "/newyear", "/santong", "/santong/result/2026-12-23/1", "/santong/s/abc", "/type", "/type/abc", "/result/abc", "/match/abc", "/legal/refund"]) {
       expect(hasLocaleRoute("en", path), path).toBe(true);
     }
     expect(hasLocaleRoute("ja", "/birth")).toBe(true);
     expect(hasLocaleRoute("ja", "/newyear")).toBe(true);
     expect(hasLocaleRoute("th", "/newyear")).toBe(false);
+    expect(hasLocaleRoute("ja", "/type")).toBe(true);
+    expect(hasLocaleRoute("th", "/type")).toBe(false);
     for (const locale of ["ja", "zh-hant", "th", "vi"] as const) expect(hasLocaleRoute(locale, "/santong"), locale).toBe(true);
     expect(hasLocaleRoute("ko", "/birthday")).toBe(false);
   });

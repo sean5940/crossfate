@@ -67,10 +67,12 @@ describe("faqItemsFor 유형 페이지", () => {
     }
   });
 
-  it("영어 판은 같은 유형 페이지여도 null 이다", () => {
+  it("영어 판은 영어 문답 셋을 내고 문답이 없는 언어는 null 이다", () => {
     const page = typePage(TYPE_KEYS[0]!);
     expect(page.paths.get("en")).toBeDefined();
-    expect(faqItemsFor(page, "en")).toBeNull();
+    expect(faqItemsFor(page, "en")).toEqual(typeFaqItems(TYPE_KEYS[0]!, "en"));
+    expect(faqItemsFor(page, "en")).toHaveLength(3);
+    expect(faqItemsFor(page, "th")).toBeNull();
   });
 
   it("한국어 경로가 없는 유형 페이지는 null 이다", () => {
@@ -80,11 +82,11 @@ describe("faqItemsFor 유형 페이지", () => {
 });
 
 describe("listFaqPages", () => {
-  it("한국어는 홈과 유형 32개를 모으고 영어는 홈만 모은다", () => {
+  it("한국어와 영어가 홈과 유형 32개를 모은다", () => {
     const ko = listFaqPages("ko", KO_EN);
     expect(ko.map((p) => p.key)).toEqual(["home", ...TYPE_KEYS.map((typeKey) => `type:${typeKey}`)]);
     expect(ko).toHaveLength(33);
-    expect(listFaqPages("en", KO_EN).map((p) => p.key)).toEqual(["home"]);
+    expect(listFaqPages("en", KO_EN).map((p) => p.key)).toEqual(ko.map((p) => p.key));
     for (const page of ko) expect(faqItemsFor(page, "ko")).not.toBeNull();
   });
 });

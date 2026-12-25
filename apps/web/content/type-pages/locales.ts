@@ -4,7 +4,7 @@
  * `server/type-pages/type-page-packs.ts` 의 빠진 등록 줄을 짚는다.
  * Worker 진입점이 언어 이동을 정할 때도 읽으므로 자료를 import 하지 않는다.
  */
-export const TYPE_PAGE_LOCALES = ["ko", "ja"] as const;
+export const TYPE_PAGE_LOCALES = ["ko", "en", "ja"] as const;
 export type TypePageLocale = (typeof TYPE_PAGE_LOCALES)[number];
 
 export function isTypePageLocale(locale: string): locale is TypePageLocale {

@@ -3,7 +3,7 @@
 
 /**
  * 유형 페이지의 분석 이벤트 인수 테스트(TC-type-intro-pages-32-007·008).
- * 007 은 동의한 방문의 한국어 유형 페이지에서만 type_page_view 가 1건 나가는지, 008 은 세 버튼이 type_cta_click 을 보낸 뒤
+ * 007 은 동의한 방문의 유형 페이지에서만 type_page_view 가 1건 나가는지, 008 은 세 버튼이 type_cta_click 을 보낸 뒤
  * 생년월일 입력으로 이동하고 GA4 를 막아도 이동하는지 봐요.
  *
  * 렌더할 요소는 `await TypePage({ params })` 가 낸 요소를 문구 공급자로 감싼 것이에요.
@@ -195,7 +195,8 @@ describe("유형 페이지 보기 이벤트", () => {
     vi.stubEnv("ENABLED_LOCALES", "ko,en");
     renderPlain(await typeElement("en", FIRST_EN_SLUG));
     await flush();
-    expect(views(), "(가) en 렌더 뒤 type_page_view 수").toHaveLength(0);
+    expect(views(), "(가) en 렌더 뒤 type_page_view 수").toHaveLength(1);
+    expect(userParams(views()[0]), "(가) en type_page_view 매개변수").toEqual({ type_key: typeKey });
     cleanup();
     releaseProbe(probe);
 

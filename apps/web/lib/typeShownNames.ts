@@ -16,7 +16,7 @@ import { fmt } from "@/i18n/format";
 import dictionary from "@/i18n/type-page.json";
 
 /** 결과 글이 있는 언어마다 한 줄이 있어야 한다. 빠지면 여기서 타입 오류가 난다. */
-const SHOWN_AS: Readonly<Record<NarrateLocale, { shownAs: string }>> = dictionary;
+const SHOWN_AS: Readonly<Record<NarrateLocale, { shownAs: string; nameFrame: string }>> = dictionary;
 
 /**
  * 결과 화면이 그 유형에 붙여 보여 주는 앞말 붙은 이름 전부. 앞말 순서대로다.
@@ -41,7 +41,9 @@ function joinNames(names: readonly string[], locale: NarrateLocale): string {
     if (last === undefined) return "";
     return [...names.slice(0, -1), withJosa(last, "로")].join(", ");
   }
-  return new Intl.ListFormat(LOCALE_SETTINGS[locale].lang, { type: "disjunction" }).format(names);
+  // 이름이 꾸미는 말로 시작해 문장에 묻히는 언어는 이름마다 낫표를 두른다.
+  const framed = names.map((name) => fmt(SHOWN_AS[locale].nameFrame, { name }));
+  return new Intl.ListFormat(LOCALE_SETTINGS[locale].lang, { type: "disjunction" }).format(framed);
 }
 
 /** 유형 해설 페이지의 「결과에서는 ~로도 보여요」 한 줄. 실을 이름이 없으면 `null` 이다. */

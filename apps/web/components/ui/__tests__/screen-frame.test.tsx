@@ -99,7 +99,8 @@ describe("ScreenFrame", () => {
     const hrefs = [...open("en", "/en").querySelectorAll("nav[data-frame-chrome] a")].map((a) => a.getAttribute("href"));
     expect(hrefs).toContain("/en/birth");
     expect(hrefs).toContain("/en/santong");
-    expect(hrefs.filter((href) => /type|manse|group/.test(href ?? ""))).toEqual([]);
+    expect(hrefs).toContain("/en/type");
+    expect(hrefs.filter((href) => /manse|group/.test(href ?? ""))).toEqual([]);
   });
 
   it.each(["ko", "en"] as const)("%s 산통 화면에서는 산통 항목이 고른 모양이다", (locale) => {

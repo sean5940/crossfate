@@ -164,7 +164,9 @@ describe("유형 페이지 화면 Key", () => {
       }
       expect.soft(pageCount, "(나) 렌더에 성공한 장 수").toBe(LOCALES.length * TYPE_KEYS.length);
       expect.soft(problems.slice(0, 5), `(나) 어긋난 곳 ${problems.length}건(앞 다섯)`).toEqual([]);
-      const diff = diffTypePageUxKeys(before, { ...before, typePageUxKeys: rendered } as typeof before);
+      // 영어 유형 페이지는 PR #1139 부터 한국어와 같은 절을 같은 차례로 낸다. 그래서 영어도 한국어 기준과 견준다.
+      const base = { ...before, typePageUxKeys: { ko: before.typePageUxKeys.ko, en: before.typePageUxKeys.ko } } as typeof before;
+      const diff = diffTypePageUxKeys(base, { ...before, typePageUxKeys: rendered } as typeof before);
       expect.soft(diff.slice(0, 5), `(나) 기준 파일 typePageUxKeys 와 다른 장 ${diff.length}곳(앞 다섯)`).toEqual([]);
     }
 

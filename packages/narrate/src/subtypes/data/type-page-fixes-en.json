@@ -1,0 +1,1414 @@
+{
+  "발산-순환-속전-확장-조기": {
+    "personality": {
+      "0": "Morning meetup or late drinks, things pick up the moment you arrive.",
+      "1": "You get to the meeting spot first and chat with everyone as they turn up. Sit too long in a waiting room where everyone's on their phone and your shoulders slump.",
+      "2": "Even in an elevator with a stranger, you'll bring up the weather.",
+      "3": "\"Let's just go\" comes out before there's any plan.",
+      "4": "When a weekend goes by with nothing on the calendar, you wilt by the second day.",
+      "5": "When there's good news, your face lights up before you've said a word.",
+      "6": "You double-book yourself, then spend the weekend calling people to apologize."
+    },
+    "love": {
+      "0": "When you like someone, the first thing you do is set up a date.",
+      "1": "If you hit it off, you've locked in the next date before the night is over. A couple of months in, you're the one whose replies start arriving late.",
+      "2": "By the second date, you're already bringing them to hang out with your friends.",
+      "3": "You text first every morning while you're flirting, and then the good-mornings stop once you're a couple.",
+      "4": "You're happiest with someone who'll catch a dawn train to see the ocean and be back the same day.",
+      "5": "Just when you think the spark is gone, one weekend plan has you giddy again.",
+      "6": "A \"where are you?\" several times a day makes you feel smothered."
+    },
+    "career": {
+      "0": "By the end of your first week, you know the names of the whole team next door.",
+      "1": "The projects that get you noticed come when you're helping out three departments at once. Stick with a single task for more than half a year and the yawning starts.",
+      "2": "You've changed companies plenty of times, and interviewers still enjoy reading your work history.",
+      "3": "Your career moves in leaps, like being acting team lead at twenty-five.",
+      "4": "Hand you a first-ever event and you've called three people about it by the end of the day.",
+      "5": "In a job that's the same form every day, nobody notices that you come in early.",
+      "6": "When messages fly in from every direction, the offers worth taking reach you first."
+    },
+    "wealth": {
+      "0": "Some months the deposits pile in, and others go quiet, turn and turn about.",
+      "1": "After a busy month your account looks healthy, and after a slow one you can already see the bottom. Three outings later, the card bill gets there first.",
+      "2": "Living on nothing but a fixed paycheck feels a little suffocating.",
+      "3": "Short early-morning gigs and errands for other people bring in a tidy sum.",
+      "4": "The week your bonus lands you buy new sneakers and book a trip, and from the next month it's convenience-store lunches.",
+      "5": "Drop to a cheaper phone plan, cancel a couple of subscriptions you never watch, and you'll breathe easier.",
+      "6": "Split your pay into separate accounts on the morning it arrives and the end of the month won't feel so bare."
+    }
+  },
+  "발산-순환-속전-심화-만기": {
+    "personality": {
+      "0": "Once you've warmed to a group, you're soon at the center of it.",
+      "1": "When a topic grabs you, your hand goes up first and you don't let it go. In a seminar where you only listen to other people present, you check the clock again and again.",
+      "2": "On a blind date, you can't take five minutes of silence, so you start talking.",
+      "3": "\"I'll do it\" jumps out before you've weighed it up.",
+      "4": "Spend a long holiday alone at home and by day three it shows on your face.",
+      "5": "Give you a job you hate and your expression hardens for all to see.",
+      "6": "Whole days off disappear into tidying up something you started on a whim."
+    },
+    "love": {
+      "0": "Once your heart is set, you go straight for it that very day.",
+      "1": "When someone gets to you, you're on the phone every night until all the old stories are out. About a season later, your side of the calls gets shorter first.",
+      "2": "Before you're even official, they've been to your regular place and met your oldest friends.",
+      "3": "You pour so much into winning them over that once you're together, replies slip by a day at a time.",
+      "4": "You do well with someone who'll pick one neighborhood and explore every corner of it with you.",
+      "5": "Even after things cool off, going back to a place only the two of you know gets your heart going.",
+      "6": "With anyone who grills you about who you were with, you shut down fast."
+    },
+    "wealth": {
+      "0": "A few quiet months go by, and then comes one where you earn big.",
+      "1": "The month a job you've been stalking wraps up, your account fills right to the top. For the next few you're tied up with nothing coming in, and it slowly drains again.",
+      "2": "The same paycheck month after month never quite does it for you.",
+      "3": "Buying and selling used gear in a field you've watched for years leaves you with something to show for it.",
+      "4": "The month a big project ends you finally get that camera lens, and then there's no eating out for three.",
+      "5": "Cut the studio rent alone and the empty months stop being so scary.",
+      "6": "When a lump sum hits, set aside equipment money and living money first and it'll carry you to the next job."
+    },
+    "flow": {
+      "0": "Around thirty, it feels like all you do is give toasts at your friends' weddings.",
+      "1": "While others trade up their cars and make team lead, you're fretting over the same one thing. By around forty, more and more people come looking for you because of that one thing.",
+      "2": "It takes a while before there's a title on your business card.",
+      "3": "Quit your field in your early thirties out of frustration and you lose everything you've stacked up.",
+      "4": "There's a year when the work you'd been quietly polishing gets noticed all at once.",
+      "5": "Around forty, choosing the one thing you'll dig into to the end settles what comes after.",
+      "6": "Skills you pick up after thirty sit better in your hands than the early ones did."
+    }
+  },
+  "발산-순환-속전-심화-조기": {
+    "personality": {
+      "0": "When the group chat goes quiet, you're the one who gets it talking again.",
+      "1": "You name the next date and drop the pin for the place before anyone else. A chat where everyone reads and nobody replies drives you up the wall.",
+      "2": "On the first day of a new group, you volunteer to introduce yourself first.",
+      "3": "\"Let's meet up!\" goes out before there's a date to go with it.",
+      "4": "If the group chat is silent all day, your mood sinks for no good reason.",
+      "5": "When plans fall through, the disappointment is right there on your face.",
+      "6": "You get everyone together first, then scramble to book a table on Friday night."
+    },
+    "love": {
+      "0": "When you like someone, your first question is \"So when can I see you?\"",
+      "1": "One day into flirting, you two know each other's entire schedule. About two months on, the one who always asked when to meet has gone quiet, and that one is you.",
+      "2": "Within days of meeting, you've told them the door code to your place.",
+      "3": "You shower them with stickers and emojis at first, and after you get together the one-word replies multiply.",
+      "4": "You click with someone who'll start a workout group with you and show up every week.",
+      "5": "You can be over it one minute, and if they make you laugh you've fallen for them again the next.",
+      "6": "You won't go far with a partner who checks what time you got home."
+    },
+    "career": {
+      "0": "The tighter you hold on to one job, the more the team counts that part as yours.",
+      "1": "The hours you put into one task every day stay in your fingertips. Poke at a bit of everything and little sticks; hold one post and more people come asking for you.",
+      "2": "By around your third year, other teams are asking for you by name.",
+      "3": "When it's time to talk salary, your certificates and steady output speak louder than you do.",
+      "4": "Switch jobs whenever the mood changes and what you've built scatters.",
+      "5": "You win respect quickly on a team that looks at finished work, not chatter in the group chat.",
+      "6": "You stay up all night finishing the deck, your manager's name goes on it, and you laugh it off."
+    },
+    "wealth": {
+      "0": "Every month there's a kitty to chip into, your wallet swings up or down.",
+      "1": "In months full of plans, your card statement runs long. When the group chat is quiet you have some left over, and the next get-together finishes it off.",
+      "2": "If all you do is wait for payday, the month feels endless.",
+      "3": "You make a neat bit on the side where money changes hands fast, like booking venues or running a group buy.",
+      "4": "The holiday bonus goes on treating the whole gang first, and then it's packed lunches for a month.",
+      "5": "Go through the membership fees and subscriptions on autopay just once and you'll feel lighter.",
+      "6": "On payday, move your going-out money to its own account first and the month-end group chat won't scare you."
+    },
+    "flow": {
+      "0": "At twenty-four, you're already the one running the team chat.",
+      "1": "In your early twenties you decide what to do and jump right in. You're out in front until around thirty, and then you take one long break.",
+      "2": "While your classmates polish their cover letters, you're already clocking in.",
+      "3": "Your strength is still holding on, past thirty, to the work you picked up at twenty.",
+      "4": "Go around telling everyone your year off was a disaster and it gets harder to stand back up.",
+      "5": "A spot you won quickly can also empty out quickly.",
+      "6": "Around thirty-eight, give your work one good overhaul and the road after it gets lighter."
+    }
+  },
+  "발산-순환-만전-확장-만기": {
+    "personality": {
+      "0": "You join late, and by the end of the night everyone's talking about you.",
+      "1": "You listen quietly at first, but once the talk loosens up you step in and connect people. A dinner that ends without a real conversation leaves you feeling empty even after you get home.",
+      "2": "At an awkward first meeting, you find someone you both know and build from there.",
+      "3": "You put the idea on the table while it's still half sorted in your head.",
+      "4": "After a week of working from home, even your voice loses its energy.",
+      "5": "On a bad day you say nothing, and everyone can tell anyway.",
+      "6": "You said yes to things all over the place, and catching up on them eats your Saturday."
+    },
+    "career": {
+      "0": "Drop you in an unfamiliar department and within a month you know who does what.",
+      "1": "You know people everywhere, so doors open when they ask you for this and that. After a few years on the same duties, you start peeking over the fence.",
+      "2": "You've been through a few companies, and that history gives you more to talk about.",
+      "3": "You seem to stand still until your mid-thirties, and then one year you go up two rungs at once.",
+      "4": "Ask you to get a new branch ready and you say little, but your hands get busy.",
+      "5": "In a job of repeating the same report template, careful work doesn't get your name remembered.",
+      "6": "When your role is linking several teams, someone you've known for ages brings you an offer."
+    },
+    "wealth": {
+      "0": "Months when referrals flood in and months when nothing does are easy to tell apart.",
+      "1": "When several friends need favors in the same month, your income adds up nicely. A few wedding gifts later, it's gone and you couldn't say where.",
+      "2": "One line of company salary always feels tight.",
+      "3": "Passing things along to people you know, or making an introduction, leaves you a decent cut.",
+      "4": "When the tax refund comes you buy your friends dinner first, then eat out less until spring.",
+      "5": "Put a monthly cap on gifts for weddings and other occasions and lean months won't chase you so hard.",
+      "6": "The day money comes in, write down one share for gifts and one for living costs, and year-end will hold fewer shocks."
+    },
+    "flow": {
+      "0": "Go to a get-together around thirty and it seems everyone only talks about how settled they are.",
+      "1": "You know so many people, yet you still haven't picked your own spot, and that makes you restless. By about forty, those many ties have turned into work, one after another.",
+      "2": "Your circle is wide, but your place in it comes late.",
+      "3": "Change industries at thirty because you compared yourself to others and the network you've built falls apart.",
+      "4": "People you've known for years tend to send work your way all in the same year.",
+      "5": "Who you team up with in your forties changes the ten years after that.",
+      "6": "In a group you joined late, you meet the colleagues who stay with you longest."
+    }
+  },
+  "발산-순환-만전-확장-조기": {
+    "personality": {
+      "0": "Every place you drop into over the course of a night gets a little louder with laughter.",
+      "1": "See a new face and you walk over, say hi and ask for their number. Two hours in one spot with the same people and your mind drifts to the next plan.",
+      "2": "Even at a party you've never been to before, you raise a glass to whoever is next to you.",
+      "3": "You say the thought the second it hits you, no filter.",
+      "4": "On an evening when plans cancel one after another, you're noticeably glum.",
+      "5": "At a dull gathering, your face says \"bored\" before you do.",
+      "6": "You bought show tickets on impulse and now you're reshuffling the weekend to fit them."
+    },
+    "love": {
+      "0": "You get along with everyone in the group, yet it takes you ages to become someone's partner.",
+      "1": "In company you're warm, and when it's just the two of you, you're told you seem indifferent. A few months on, you're making sure they've eaten and got home safely.",
+      "2": "Someone you kept running into at gatherings is suddenly your partner.",
+      "3": "You always put off confessing until the next get-together.",
+      "4": "You let the hurt slide several times, then one day it all comes out in one go.",
+      "5": "You show you care by walking them home after a night out, not with presents.",
+      "6": "You loosen up around someone who says \"I miss you\" first and says it often."
+    },
+    "career": {
+      "0": "A month into a new team, the work already feels natural in your hands.",
+      "1": "You're quickest when you bounce between two or three projects. Pin you to one seat and you're soon itching to get up.",
+      "2": "A string of short stints reads as a plus when you're in the interview.",
+      "3": "You shoot up, with your title already changed twice in your twenties.",
+      "4": "Ask you to put together a new team and one dinner is all it takes to gather people.",
+      "5": "When the job is sitting and fixing the same spreadsheet, the days are long and nobody says well done.",
+      "6": "The more people you meet in a day's work, the sooner you hear about a good opening."
+    },
+    "wealth": {
+      "0": "What you earn in event season and in the off-season is worlds apart.",
+      "1": "In spring and fall, day rates land one after another. Hit three gatherings in one evening often enough and the money has scattered before winter.",
+      "2": "Having just one fixed wage to look forward to gets you down.",
+      "3": "Work that pays out the same day, like staffing events or a weekend flea market, puts the most in your hand.",
+      "4": "The month a big event wraps, you refill your wardrobe, then eat at home for the next three.",
+      "5": "Just trimming transport and phone costs together makes the slow season less nerve-racking.",
+      "6": "Set the budget for your next outing the day you're paid and your winter balance won't run so low."
+    },
+    "flow": {
+      "0": "At twenty-five, your card holder is stuffed with other people's business cards.",
+      "1": "In your twenties you get around and find work early. You settle sooner than most, then pause once somewhere in your mid-thirties.",
+      "2": "While your friends are at interviews, you're already out visiting clients.",
+      "3": "What counts is how many years you keep up the connections you made early.",
+      "4": "Treat a stretch away from socializing as falling behind and you'll lose even more.",
+      "5": "Ties you made early can also come undone early.",
+      "6": "In your late thirties, thin out your contact list once and what follows feels lighter."
+    }
+  },
+  "발산-순환-만전-심화-만기": {
+    "personality": {
+      "0": "The longer you've been in a club, the busier it gets on the days you show up.",
+      "1": "At club meetings, the first opinion always comes from you. After an annual meeting where no one opens their mouth, your whole body feels heavy.",
+      "2": "When a new member hangs back, you go over and make room for them.",
+      "3": "You give your opinion before you've read the agenda to the end.",
+      "4": "In months when the club takes a break, you spend weekends staring into space.",
+      "5": "When you're praised, the corners of your mouth go up however hard you try to hide it.",
+      "6": "You grabbed the job of organizing the club event and there went your entire Sunday."
+    },
+    "love": {
+      "0": "It takes several years in the same club before the two of you become a couple.",
+      "1": "At first they're hurt that you feel like a stranger even side by side. By the turn of the year, you're the one asking how their parents are.",
+      "2": "One day you find yourself holding hands with someone you've known from the club for ages.",
+      "3": "You save up the words of a confession for years.",
+      "4": "You let a hurt sit for a long time, then quietly bring it all out together.",
+      "5": "You show love by remembering their favorite dishes rather than with a bouquet.",
+      "6": "You stay a long time beside someone who's generous with \"thank you.\""
+    },
+    "career": {
+      "0": "The longer you hold one post, the more it becomes a job only you can do.",
+      "1": "Ten years on the same work piles up as pure skill. Dabble here and there and nothing stays in your hands; your price is set where you've stayed longest.",
+      "2": "After three years or so, people start recognizing you first at industry events.",
+      "3": "A long, solid employment record backs you up when pay is on the table.",
+      "4": "Hop around in short stints and you may miss the recognition that was going to come late.",
+      "5": "Where they look at work seen through to the end and not smooth talk, you're recognized, even if it's late.",
+      "6": "Your boss presents the work you sorted out overnight as their own, and you quietly start on the next thing."
+    },
+    "wealth": {
+      "0": "The amount you take home swings widely from one year to the next.",
+      "1": "In the month a big job closes, most of the year's income lands together. Club dinners and gear upgrades chip away at it, and by December it's tight again.",
+      "2": "Pay from a single place always leaves you wishing for a bit more.",
+      "3": "Buying and selling well-used club gear among members leaves something in your pocket.",
+      "4": "Come into a lump sum and you treat the club to matching shirts, then turn down drinks for three months.",
+      "5": "Look over your yearly dues and insurance premiums once and your mind will be at ease.",
+      "6": "The day you get a large payment, lock away a year of dues and living costs and December is easy."
+    },
+    "flow": {
+      "0": "At thirty, you seem to be the only one of your peers walking in place.",
+      "1": "Ten years in the same club and the same job, and news of other people's moves makes you envious. Past forty you look around, and you're the only one who stayed, so everyone comes to you.",
+      "2": "Recognition reaches you later than it reaches others.",
+      "3": "Get worn out in your mid-thirties and fold, and ten years go to waste.",
+      "4": "One year, out of nowhere, you're asked to take charge of the place you've looked after for so long.",
+      "5": "Which circle you choose to stay in during your forties decides how later days turn out.",
+      "6": "You fall deeper into the subject you took up after forty than anything you studied before."
+    }
+  },
+  "발산-순환-만전-심화-조기": {
+    "personality": {
+      "0": "Turn up at a hobby group and all the questions drift your way.",
+      "1": "When your favorite subject comes up, you start explaining and field the first question too. Sitting silently through a topic you don't care about is torture.",
+      "2": "If the first class feels stiff, you crack a joke before anyone else.",
+      "3": "You pour out what you know before you've decided what order to explain it in.",
+      "4": "When weeks of solo work stretch on, you find it hard to get your hands moving.",
+      "5": "People say your eyes change the moment you talk about something you love.",
+      "6": "You buy the new gear first, then spend the weekend figuring out how to use it."
+    },
+    "love": {
+      "0": "You see each other for ages through the same hobby and slowly become a couple.",
+      "1": "You're so calm at the flirting stage that they assumed you weren't interested. Once your mind is made up, you look after their meals and their way home.",
+      "2": "It often happens that you end up dating a friend you've known for years from a hobby group.",
+      "3": "Several seasons go around before you say how you feel.",
+      "4": "You make a note of what you let pass, then bring up the lot at once.",
+      "5": "You care less about anniversaries and more about finding out ahead of time what they like.",
+      "6": "You only feel at ease with someone who puts their feelings into words often."
+    },
+    "career": {
+      "0": "The earlier you dig into one field, the more people come to ask you things.",
+      "1": "The time you've spent in the field you took up at twenty turns directly into skill. Just taste one field after another and nothing is left; stay in one and more places call you.",
+      "2": "A little over three years in, every question about that field in the company comes around to you.",
+      "3": "One certificate you earned early on is a sturdy prop when salary comes up.",
+      "4": "Move from company to company too often and the depth you were building breaks off.",
+      "5": "Where people are judged on the work they show, you're recognized young.",
+      "6": "Your manager walks off with the proposal you revised until dawn, and you don't bother to argue."
+    },
+    "wealth": {
+      "0": "You earn very differently when your hobby classes are full and when they're empty.",
+      "1": "When sign-ups for your weekend lessons pile up, your account is comfortable. Leave it there and a few new pieces of gear swallow it.",
+      "2": "The salary from your main job is always one step short.",
+      "3": "You do nicely picking out and reselling things in a field you know, or running a one-day class.",
+      "4": "The month lesson fees pour in, you bring home the latest gear, then brew your own coffee for three.",
+      "5": "Cut back on gear subscriptions and practice-room rental and you'll worry half as much about empty months.",
+      "6": "Decide the gear budget on the day lesson fees arrive and the balance left behind changes."
+    },
+    "flow": {
+      "0": "At twenty-five, your hobby is already your job.",
+      "1": "The thing you fell for at twenty sets your path before your twenties are out. Around thirty people start coming to you with questions, and after that you take one deep rest.",
+      "2": "While others your age agonize over what to do, you're already getting paid for it.",
+      "3": "What matters is carrying the thing you fell for young all the way to forty.",
+      "4": "Decide that the year you stopped was the end and all you've gathered goes to waste.",
+      "5": "A name made early can also be forgotten early.",
+      "6": "In your late thirties, refresh your gear and your knowledge once and things get easier from there."
+    }
+  },
+  "발산-축적-속전-확장-만기": {
+    "personality": {
+      "0": "You pick up the bill, and that table gets rowdy.",
+      "1": "At a team dinner, you're first to raise a glass and first to the register. What wears you out most is a long silence where everyone just reads the room.",
+      "2": "Even at something as stiff as meeting the parents, you're the one who smiles and starts talking.",
+      "3": "\"Let's do it\" is out before you've read the whole quote.",
+      "4": "A vacation on your own gets unbearably dull by the third day.",
+      "5": "You can't hide your surprise when you see the check.",
+      "6": "You spend Sunday sorting receipts for the thing you talked everyone into."
+    },
+    "love": {
+      "0": "When you fall for someone, you start by happily paying for dinner.",
+      "1": "If you're drawn to someone, you've shared all your worries and bought several meals within the first week. Around the change of season, you're the one who cuts back on calls first.",
+      "2": "You've only met a few times and you're already carrying an expensive gift.",
+      "3": "You put real effort into presents while flirting, then get stingy even with texts once you're together.",
+      "4": "A relationship where you save up together for one big trip fits you well.",
+      "5": "You may have tired of it all, but a new plan gets you excited again in no time.",
+      "6": "You don't last with someone who asks what every receipt was for."
+    },
+    "career": {
+      "0": "Take on a new team and you're setting the board from the very first meeting.",
+      "1": "Your feel for budgets sharpens when you're running several businesses at once. Keep you on one task for long and you're quickly bored.",
+      "2": "You change jobs a lot, and the numbers you left at each one stand out on your résumé.",
+      "3": "Around forty you climb several steps at once and startle your peers.",
+      "4": "Give you the first budget for a new venture and you'll happily work on it late into the night.",
+      "5": "In a job of shuffling slips, no amount of accuracy gets you seen.",
+      "6": "The good terms come to you first in work where clients and news are always coming through."
+    },
+    "flow": {
+      "0": "Around thirty you go from one old classmate's housewarming to the next, wondering if you're the only one running late.",
+      "1": "Friends buy homes and get promoted first while you stare at your budget book and stew. Meet again past forty and the numbers you kept writing down have become solid ground.",
+      "2": "You buy your first home a few years after others your age.",
+      "3": "Jump to another company in your early thirties out of impatience and that's the one that hurts most.",
+      "4": "The things you've stepped up to do for years all get noticed within a single year.",
+      "5": "Where you choose to take the lead in your forties changes what comes next.",
+      "6": "In an industry you came to late, your voice carries further."
+    }
+  },
+  "발산-축적-속전-확장-조기": {
+    "personality": {
+      "0": "From your first day at work, you're in the middle of the break-room chatter.",
+      "1": "You're first into the meeting room and first with an opinion. When a training session of nothing but listening runs all afternoon, you're worn to a thread.",
+      "2": "At the first lunch with the other new hires, you break the ice by talking about the menu.",
+      "3": "You say \"I'm in\" before you've heard all the terms.",
+      "4": "When you eat alone several days running, even the walk to work feels heavy.",
+      "5": "On a good morning, the office can tell before you say so.",
+      "6": "You signed up for the course first, and now the assignments are crowding your weekend."
+    },
+    "love": {
+      "0": "When you're attracted to someone, you run to them without a second thought.",
+      "1": "Three days after you fall for someone, they've heard all your childhood stories. A couple of months go by and your messages drop to one a day.",
+      "2": "A few weeks after meeting, you suggest opening a savings account together.",
+      "3": "You call on every commute home while you're flirting, then only on weekends once you're dating.",
+      "4": "You suit a relationship where the two of you go running in a new neighborhood every weekend.",
+      "5": "Your feelings may have cooled, but share one good laugh and you're off running like the first day.",
+      "6": "You quickly drift from anyone who wants a report on your whereabouts all day."
+    },
+    "career": {
+      "0": "In your first month, you've already drawn up your own list of what you're in charge of.",
+      "1": "Chances to claim something as yours come while you're helping this department and that one. After more than a year of the same work, you're browsing other openings.",
+      "2": "Two or three company moves by your late twenties, and your experience still looks solid.",
+      "3": "Your rank jumps twice in your twenties and then stays put for a while.",
+      "4": "Give you something brand new and you're gleefully drawing up the first week's plan.",
+      "5": "When the work is balancing the same ledger, finishing early earns you nothing extra.",
+      "6": "In a department where information moves fast, you hear about good positions ahead of everyone else."
+    },
+    "wealth": {
+      "0": "The first thing you do on your first payday is open a savings account.",
+      "1": "You save faster than you earn. While your fellow new hires were trading in cars, you were seeing one savings term after another through, and by your mid-thirties the gap is plain to see.",
+      "2": "You need pay that lands on the same date every month before you can plan any savings.",
+      "3": "Looking at a savings account with a long term makes you feel secure.",
+      "4": "When friends start talking about investing, you tune in a beat late.",
+      "5": "Even if you suddenly have to move, there's a separate account with the deposit in it.",
+      "6": "Past thirty, your balance is well ahead of the people you started out with."
+    },
+    "flow": {
+      "0": "At twenty-four, savings from your very first paycheck are already growing.",
+      "1": "You start working in your early twenties and set aside your own share first. You settle ahead of your peers and stop for breath once in your mid-thirties.",
+      "2": "While your friends sit English tests for job applications, you've already been paid your first salary.",
+      "3": "The important thing is keeping up what you began at twenty without burning out.",
+      "4": "Write off your breather year as a failure and it costs you more.",
+      "5": "What you get hold of early can also leak away early.",
+      "6": "In your late thirties, put your accounts and your work in order once and the rest goes easier."
+    }
+  },
+  "발산-축적-속전-심화-만기": {
+    "personality": {
+      "0": "Your outfit alone turns heads the second you walk in.",
+      "1": "In a group, you're the one who suggests a photo and strikes the first pose. A meal where everyone eats in silence tires you out faster than a party would.",
+      "2": "Even among strangers, you open with a compliment on their clothes or bag.",
+      "3": "You show off the concept that just came to you before it's had time to ripen.",
+      "4": "On a Sunday night after a weekend of seeing no one, your mood hits the floor.",
+      "5": "When you see a result you don't like, your face scrunches up first.",
+      "6": "You spend entire weekend nights polishing a piece you started on impulse."
+    },
+    "love": {
+      "0": "When you're smitten, you can't hide it and you walk right up to them.",
+      "1": "If you're into someone, they've seen all your work by the end of the first date. Around three months in, you reach for your project before you reach for their messages.",
+      "2": "You've barely met a few times and you're already handing over something you treasure.",
+      "3": "You pick out every outfit with care while flirting, and once you're official your replies come late.",
+      "4": "You're good with someone who'll go to exhibitions and make things alongside you.",
+      "5": "You may have been distant for a while, but if they turn up dressed to impress, your heart skips again.",
+      "6": "Someone who wants to check every item on your calendar tires you out quickly."
+    },
+    "career": {
+      "0": "The longer you refine one thing, the more it's your name alone that comes up for it.",
+      "1": "The hours of redoing the same piece turn straight into craft. Touch lots of things for show and nothing is left; hold on to one piece of work and it earns its price.",
+      "2": "Polish the same kind of work for about three years and people in the industry spot your pieces first.",
+      "3": "The portfolio you built with such care quietly adds weight in a salary meeting.",
+      "4": "Chase every eye-catching position and you come out behind in the end.",
+      "5": "Where they judge the finished piece rather than the pitch, you catch the eye fast.",
+      "6": "The draft you refined all night goes up in your boss's report, and you open the next one without comment."
+    },
+    "wealth": {
+      "0": "You look flashy out there, yet your wallet rarely opens.",
+      "1": "You're more meticulous about not spending than about spending where it shows. While friends bought designer goods you altered the same clothes, and by about forty that money makes a pretty solid base.",
+      "2": "Money has to come in on a regular date so you can set aside for materials in advance.",
+      "3": "You sleep well only when there's a deposit that's been sitting for years.",
+      "4": "You download the trendy investing app after everyone else already has it.",
+      "5": "Should your equipment break down, you already have the repair money put by.",
+      "6": "With each passing year your account gets heavier than your flashier friends' do."
+    },
+    "flow": {
+      "0": "At thirty you look dazzling, but inside you feel late.",
+      "1": "You seem to be doing fine, yet talk of your friends' salaries has you reopening your work every night. By around forty, the one thing you kept revising is sturdier than anyone else's.",
+      "2": "It takes a few more years before your work gets known.",
+      "3": "Take your hands off because there's no reaction at first and everything you were refining gets buried.",
+      "4": "A piece you've been reworking for years stands out all at once in a single year.",
+      "5": "Around forty, choosing what to put out into the world shapes your later days.",
+      "6": "The material you came to late turns out to be your most finished work."
+    }
+  },
+  "발산-축적-속전-심화-조기": {
+    "personality": {
+      "0": "At the welcome party for new hires, you're the one giving the toast.",
+      "1": "When tasks are being handed out, you put your hand up and say you'll take it. A meeting where you've nothing to say and just fill a chair makes an hour feel like half a day.",
+      "2": "In your first meeting running a team, you loosen the stiff faces with a joke.",
+      "3": "You're already saying how you'd do it before you've heard all the instructions.",
+      "4": "In a week of nothing but solo assignments, your expression clouds over.",
+      "5": "When work gets tangled, your teammates check your face before you say anything.",
+      "6": "You make up for the job you volunteered for by going in on the weekend."
+    },
+    "love": {
+      "0": "When you like someone, it's always you who speaks first.",
+      "1": "If your heart leans their way, they know everything that worries you within the first week. From about the third month, \"I'm busy\" starts coming from your side.",
+      "2": "You've hardly known them any time and you're giving them your entire day.",
+      "3": "You arrive with the whole date planned out at first, then get in touch less once you're a pair.",
+      "4": "Studying for a certificate together or entering a competition as a pair is your kind of love.",
+      "5": "Things may have gone lukewarm, but a new goal heats the two of you up again.",
+      "6": "You can't hold out long with someone who asks where you are the minute you leave work."
+    },
+    "career": {
+      "0": "The deeper you dig into one task, the more it's always one person's share on the team: yours.",
+      "1": "The time you've put into one task since you were a rookie stays on as skill. Take a sip of many jobs and you hold nothing; keep one post for long and you're treated differently.",
+      "2": "By your third year, other departments also send their questions on that task to you.",
+      "3": "Early qualifications and results you can put a number on are your support in a pay meeting.",
+      "4": "Jump at every opening and you can easily lose the ground you secured early.",
+      "5": "In a company that reads people by results and not by talk, you stand out from your rookie days.",
+      "6": "Your manager posts your all-night analysis under their own name, and you let it go without a word."
+    },
+    "wealth": {
+      "0": "You've had a fixed savings amount since your first year on the job.",
+      "1": "You leave the salary from your early start untouched. While your peers bought a first car on installments, you were paying into savings, and at thirty that puts you at a different starting line.",
+      "2": "You need a set payday before you can get a grip on the month's spending.",
+      "3": "You focus on work better knowing there's one account you never touch.",
+      "4": "When the office is buzzing about some investment, you're always the last one aboard.",
+      "5": "Even if the company gets shaky, you've put away enough to last a few months.",
+      "6": "As you move into your thirties, you tend to have more in hand than others your age."
+    },
+    "flow": {
+      "0": "At twenty-five, you already have an area that's yours to run.",
+      "1": "You're given a field as a rookie and you keep going down that road. You're recognized sooner than your peers, then come to one big halt in your mid-thirties.",
+      "2": "While the other new hires are in training, you're already handling work alone.",
+      "3": "What matters is how long you keep hold of the field you were given as a rookie.",
+      "4": "See the year you stopped as a ruined one and the loss gets bigger.",
+      "5": "Praise that came fast can also cool fast.",
+      "6": "Around thirty-eight, redraw your responsibilities once and what comes next goes smoothly."
+    }
+  },
+  "발산-축적-만전-확장-만기": {
+    "personality": {
+      "0": "Start a group chat for a trip and from that day on it never goes quiet.",
+      "1": "You float the itinerary first and ask who's coming first. When everyone just says \"anything's fine,\" the wind goes out of you.",
+      "2": "You pass snacks around to travel companions you've only just met, and that gets you talking.",
+      "3": "\"Let's go there\" comes out before there's any schedule.",
+      "4": "In a month at home with no trip planned, you talk noticeably less.",
+      "5": "When the itinerary falls apart, the letdown is on your face right away.",
+      "6": "You booked the trip on the spot, so your weekend goes to making the schedule work."
+    },
+    "love": {
+      "0": "You lead the way on plans, but you're slow to make up your heart.",
+      "1": "You take care of the whole itinerary and keep putting off the confession, and you hear that it's agonizing. Once you've decided, you look after their family matters as if they were yours.",
+      "2": "A friend you've traveled with several times has somehow become your partner.",
+      "3": "You hold back \"I like you\" until the very end.",
+      "4": "When you're hurt you bear it in front of the group, then say it all when you're alone together.",
+      "5": "You're more the type to have dinner waiting when they're home late than to buy an anniversary gift.",
+      "6": "You need someone who'll offer the tender words first, or the waiting doesn't feel worth it."
+    },
+    "career": {
+      "0": "Take on something new and the team's schedule is all mapped out within the first month.",
+      "1": "Good chances follow when you're running several teams together. A few years of only one thing and you start to feel boxed in.",
+      "2": "You move companies often, and stories of the teams you led fill up your résumé.",
+      "3": "You stay in the same position for a long time, then past forty you skip several squares at once.",
+      "4": "Ask you to open a new regional office and you're excited, starting with a careful timeline.",
+      "5": "When you're copying out papers someone else drew up, staying late doesn't show as your doing.",
+      "6": "Sit where news from several teams comes together and worthwhile offers find you first."
+    },
+    "wealth": {
+      "0": "You save up the travel money before you go.",
+      "1": "Plugging the leaks comes easier to you than earning a lot. All those times you left duty-free empty-handed while your friends filled their baskets turn into real breathing room by about fifty.",
+      "2": "You need money on the same date each month before you can picture the whole year.",
+      "3": "The harder it is to withdraw, the more at ease you feel.",
+      "4": "You watch the investment everyone has jumped into for ages, then step in late.",
+      "5": "If plans go wrong while you're traveling, you've packed some backup cash.",
+      "6": "Around fifty, you can comfortably reach for the bill first when you're out with friends."
+    },
+    "flow": {
+      "0": "Around thirty, it feels like you're only ever waving other people off.",
+      "1": "You run the schedule for every get-together while your own affairs keep slipping to the back, and it makes you anxious. Look back past forty and the people who waited for you are still right beside you.",
+      "2": "You may walk in front, but you're slow to settle.",
+      "3": "Rush ahead alone at thirty and you lose the people who were following you.",
+      "4": "The group you've led for so long makes its name all at once one year.",
+      "5": "Choose which crowd to take charge of in your forties and your fifties look different.",
+      "6": "With a team you put together late, everyone moves in step."
+    }
+  },
+  "발산-축적-만전-확장-조기": {
+    "personality": {
+      "0": "Join a meetup in a strange city and within a month you know faces there.",
+      "1": "When you move into a new neighborhood, you're the one who shows up at the residents' meeting. Among neighbors who walk by without a hello, you soon lose your sparkle.",
+      "2": "On moving day, you knock on the next door first to say hi.",
+      "3": "Before you've settled on yes or no, you've already told them you'll try it.",
+      "4": "Your first month somewhere new, knowing nobody, was a pretty low one.",
+      "5": "On days you get a call from your hometown, it's written on your face how glad you are.",
+      "6": "You moved on a whim, and you're still unpacking every weekend several weeks later."
+    },
+    "love": {
+      "0": "You're quick in a new city, but love is the one thing you take slowly.",
+      "1": "People you meet away from home say you seem indifferent at first. Give it a few months and you're stocking the fridge in their studio.",
+      "2": "You often fall for a friend who moved into the same neighborhood.",
+      "3": "You hesitate over and over before you confess.",
+      "4": "You can't bring up what hurt you over the phone, so you save it and let it all out in person.",
+      "5": "Rather than marking anniversaries, you cook a warm meal for someone who came a long way to see you.",
+      "6": "You can relax only with someone who often texts to say they miss you."
+    },
+    "career": {
+      "0": "At a new job in a big city, you're handling things smoothly from month one.",
+      "1": "Chances stick to you when you're juggling jobs on a wide stage instead of a small one. Tied to one thing for long, you start searching for other cities.",
+      "2": "The jobs you moved between in your twenties read as experience on your résumé.",
+      "3": "You move in one big step, like going from your hometown branch to headquarters.",
+      "4": "Put you in charge of breaking into a new region and you spread out a map, heart racing.",
+      "5": "Handle the same forms in a small office and nobody gives you credit for getting in early.",
+      "6": "On a big stage where many people come and go, good job offers reach you first."
+    },
+    "wealth": {
+      "0": "Apart from rent on your studio, you hardly spend a thing.",
+      "1": "You learned to survive in a big city by being thrifty. While others who started with you went out every weekend, you packed lunches and paid into savings, and somewhere around thirty that's the deposit on a home.",
+      "2": "A regular payday lets you line up the dates for rent and savings.",
+      "3": "Savings plans that tie money up for years, like one for a first home, are a good match for you.",
+      "4": "You're always half a beat late to the investing tips going around among your peers.",
+      "5": "When something urgent calls you back home, the fare and expenses are always ready.",
+      "6": "Compared with your hometown friends, you hold strikingly more once you're past thirty."
+    },
+    "flow": {
+      "0": "At twenty-five, you've already left your hometown and found your feet.",
+      "1": "You head for a big city in your early twenties and choose your direction there. You're settled before others your age and take one long rest around your mid-thirties.",
+      "2": "While your friends back home are job hunting, you're already working in the big city.",
+      "3": "What matters is staying a long time in the place you left home early to win.",
+      "4": "Regard the year you went home to rest as a defeat and it's hard to make your way back.",
+      "5": "You may also let go early of a place you got early.",
+      "6": "In your late thirties, decide once more where you want to live and what follows is easier."
+    }
+  },
+  "발산-축적-만전-심화-만기": {
+    "personality": {
+      "0": "When you're not in your usual seat, the other regulars ask where you are.",
+      "1": "At your favorite place, you're chatting with customers before the owner is. Too long in a silent restaurant where nobody exchanges a word and you have to get up and leave.",
+      "2": "If you catch a first-timer's eye, you ask what they ordered.",
+      "3": "You're agreeing out loud before you've finished choosing your thoughts.",
+      "4": "The week your regular place is closed, the way home from work feels empty.",
+      "5": "When something's upset you, the owner of your regular spot asks what's wrong before you say a thing.",
+      "6": "Your days off shrink because of the neighborhood get-together you set in motion."
+    },
+    "love": {
+      "0": "You open up only after someone has come and gone for a long time, like a regular.",
+      "1": "For the first half year, you're told you're kind but keep your distance. After that, you're the one carrying boxes on their moving day.",
+      "2": "It's common for you to end up with a familiar face from around the neighborhood.",
+      "3": "It can take you a full year to confess.",
+      "4": "You collect unsaid things all winter and bring them out together in spring.",
+      "5": "You're less about dates on the calendar and more about remembering their usual order and picking it up.",
+      "6": "You feel secure with a person who doesn't hold back on saying \"I love you.\""
+    },
+    "career": {
+      "0": "The longer you keep to one place, the more everyone looks for you first.",
+      "1": "Years spent in one field, like years at a favorite café, turn into real ability. Skim from place to place and nothing remains; the longer you stay put, the more people see your worth.",
+      "2": "Hang on for about three years and people in the business begin to remember your name.",
+      "3": "A long career and the licenses you've earned give you solid backing when pay comes up.",
+      "4": "Change seats too often and the good name you've saved up scatters.",
+      "5": "You're recognized in the end by those who look at lasting results, not slick words.",
+      "6": "Your boss turns in your all-nighter as their own report, and you steadily hold your place."
+    },
+    "wealth": {
+      "0": "When everyone's upgrading, you keep using what you have.",
+      "1": "Your talent is less for earning and more for making things last. Others changed phones every year while you kept the same one, and past forty the difference shows in your account.",
+      "2": "You need money that comes on a set day so you can plan the year with an easy mind.",
+      "3": "A deposit you've kept for years without breaking into it is a great comfort.",
+      "4": "You look into the investment that had everyone excited once the craze has died down.",
+      "5": "Even if the heating fails in the middle of winter, you've got emergency money for the repair.",
+      "6": "Once you're in your fifties, you hold the most reassuring bank balance among your old classmates."
+    },
+    "flow": {
+      "0": "At thirty, you feel left behind for having stayed in one spot.",
+      "1": "While others hop around raising their market value, guarding one place looks foolish. Past forty, everyone who knows that place thinks of you first.",
+      "2": "It takes about ten years for word to get around.",
+      "3": "Take down your sign early on because no customers came, and that's what you'll regret most.",
+      "4": "One year people suddenly flock to the work you've kept going for so long.",
+      "5": "Where you put down roots in your forties changes the days ahead.",
+      "6": "What you open late tends to stay open longer."
+    }
+  },
+  "발산-축적-만전-심화-조기": {
+    "personality": {
+      "0": "Even a hushed study group gets talkative the week you join.",
+      "1": "In a study group you ask the first question and decide what to cover next. When everybody works on their own problems in silence for too long, your focus slips.",
+      "2": "If everyone's shy at the first session, you start by talking about your own studying.",
+      "3": "\"I think I've got it\" comes out before you've solved the whole thing.",
+      "4": "When days of studying alone drag on, you zone out at your desk.",
+      "5": "The day you bomb a practice test, your friends know before they ask.",
+      "6": "Your Saturday is busy from the morning, sorting out all the things you started."
+    },
+    "love": {
+      "0": "You save up your feelings too, bit by bit, and bring them out months later.",
+      "1": "On early dates you're so exact about splitting the bill that they say it feels distant. A few months on, you're packing their lunch along with your own.",
+      "2": "A friend you used to study with often turns into your partner.",
+      "3": "You confess only when your certainty has built up layer by layer.",
+      "4": "You collect small hurts one at a time and then one day tell them everything.",
+      "5": "You show you care by setting aside a portion of food for them, not by buying presents.",
+      "6": "You feel comfortable with someone who often tells you what you're doing well."
+    },
+    "career": {
+      "0": "You started digging your well early, so by thirty there's no one in sight who could replace you.",
+      "1": "The bits of time you've stacked up in one field since you were young become a thick layer of skill. Keep a toe in everything and nothing remains; dig one spot for long and places start to want you.",
+      "2": "Stack it up neatly for about three years and your name starts going around in that field.",
+      "3": "The certificates you've gathered one by one are cards to play when you talk salary.",
+      "4": "Move often and the record you were collecting ends up with gaps in it.",
+      "5": "Places that value accumulated results over a way with words recognize you early on.",
+      "6": "Your boss uses the figures you matched up until dawn as their own report, and you go on stacking up the next job without complaint."
+    },
+    "wealth": {
+      "0": "You don't let a single coin slip by carelessly.",
+      "1": "You're better at not spilling money than at making lots of it. The habit of filling a coin jar since you were twenty leaves you with several fat accounts by around thirty.",
+      "2": "With a fixed date for money coming in, the day you feed the coin jar is fixed too.",
+      "3": "You feel proud when you take a full jar to the bank and leave it there to sit.",
+      "4": "You follow a popular investment cautiously, after everyone else has tried it.",
+      "5": "For a sudden family occasion, you have money put away somewhere besides the coin jar.",
+      "6": "The older you get, the more the account that started from loose change outweighs your peers'."
+    },
+    "flow": {
+      "0": "At twenty-five, it's been several years since you put the first shovel into your one well.",
+      "1": "You decide what to do in your early twenties and build it up a little at a time. It's fairly thick by thirty or so, and then you take one long rest.",
+      "2": "While others are out having fun, you're already learning a trade.",
+      "3": "What counts is how many years you keep going with the one thing you started early.",
+      "4": "Spend your rest year blaming yourself for dipping into what you saved and the loss is greater.",
+      "5": "A tower built early can also start to lean early.",
+      "6": "In your late thirties, take one look back at what you've stacked up and the next part is easier."
+    }
+  },
+  "축적-순환-속전-확장-만기": {
+    "love": {
+      "0": "You watch for a while, and once you're sure, you close the distance in one move.",
+      "1": "You weigh it up inside for ages, but the week you decide, you tell them everything. Around the three-month point, your replies begin to come a beat behind.",
+      "2": "Days after confessing, you're telling them stories no one else has heard.",
+      "3": "You choose every word you send while flirting, and once you're dating the messages thin out.",
+      "4": "A relationship spent roaming around trying new things together suits you nicely.",
+      "5": "You thought it was over, then feel the pull again and surprise yourself.",
+      "6": "With someone who pries into your whole day, you quietly step back."
+    },
+    "career": {
+      "0": "In a new job, you watch quietly for the first month and then sort out the whole board at the end.",
+      "1": "Glancing sideways at several departments' work, you see chances others missed. Stay on one task too long and there's nothing left to observe, so you get bored.",
+      "2": "You've switched companies several times, and each move looks like it had a clear reason.",
+      "3": "It's quiet for a few years, and then after one particular meeting your position changes completely.",
+      "4": "Give you a new project and you gather material without a word, then turn in a first draft in one go.",
+      "5": "In work that means copying out the same report daily, you're not recognized for what you put in.",
+      "6": "Where a lot of talk goes around, just listening lands you a good offer first."
+    },
+    "wealth": {
+      "0": "You earn quietly, and then one month a big payment suddenly comes in.",
+      "1": "When something you've worked on for months wraps up, you're paid all at once. Say nothing, do nothing, and small purchases whittle it down without a sound.",
+      "2": "A salary on the same day every month just doesn't add up for you.",
+      "3": "Quietly grabbing secondhand listings other people missed and reselling them earns you a tasty margin.",
+      "4": "The month a project pays out you replace your laptop, then bring lunch from home for three months.",
+      "5": "List your leaking fixed costs in a table late one night, cross them off, and you'll fret a lot less.",
+      "6": "Jot down where the money will go on the day you're paid and your year-end balance looks different."
+    },
+    "flow": {
+      "0": "Around thirty, you silently watch other people go on ahead.",
+      "1": "In meetings and at reunions alike you only listen, so you feel like the one left behind and it eats at you. By about forty, the single move you chose from all that watching plants you more firmly than your peers.",
+      "2": "You step forward later than people your age.",
+      "3": "Make a sudden move in your early thirties because you're anxious and all that watching was for nothing.",
+      "4": "Something you've studied for a long time reaches its conclusion in one stroke one year.",
+      "5": "One move in your forties greatly changes what comes after.",
+      "6": "In a game you joined late, you read the table better."
+    }
+  },
+  "축적-순환-속전-확장-조기": {
+    "personality": {
+      "0": "You say your first word only after you've read the whole room.",
+      "1": "In the office chat you get by with a single emoji, and to a close coworker you write long messages. You don't pass on something you heard until you've checked it yourself, either.",
+      "2": "After a day of meeting lots of new people, you drop into bed the minute you're home.",
+      "3": "You don't take a side until you've read how things stand.",
+      "4": "You need to walk alone for an hour after work before you can face people the next day.",
+      "5": "You blend in anywhere, and still people say they can't tell what's on your mind.",
+      "6": "Once you've picked a road, you follow it to the end, even with everyone telling you not to."
+    },
+    "love": {
+      "0": "The moment you sense they like you, you move closer.",
+      "1": "You pick up on their feelings first and you're close within a week. Two months or so later, it's your replies that start to stretch out.",
+      "2": "You've only met a few times and already you've arranged all your weekends around them.",
+      "3": "You go along with all their tastes while flirting, and once you're together you ease off on keeping in touch.",
+      "4": "You do well with someone who'll hunt down newly opened places with you.",
+      "5": "You think you've had enough, then see a new side of them and you're hooked again.",
+      "6": "You won't last with someone who demands to know what you were doing whenever you go silent."
+    },
+    "career": {
+      "0": "One month into a new company, you've read exactly how everything runs.",
+      "1": "You adapt quickly, so chances attach to you when you cover work for several teams. A few years of identical work leaves nothing to figure out, and it goes flat.",
+      "2": "You found your place quickly at every company you moved to, so your résumé reads clean.",
+      "3": "You switch teams a couple of times while young and cross over to a senior post in one go.",
+      "4": "Hand you an unfamiliar task and, eyes shining, you look for someone to ask.",
+      "5": "When the job is just passing along the same stack of papers, being quick on the uptake is no use.",
+      "6": "The busier the talk and news in a department, the sooner you spot a good offer."
+    },
+    "wealth": {
+      "0": "What you earn changes with every job you move to.",
+      "1": "You adapt to new work fast, so the first few months pay well. You spend it getting ready for the next position, and the account takes ages to fill.",
+      "2": "Being paid by one company alone feels somehow empty.",
+      "3": "You read market prices quickly, and buying and selling used electronics leaves you a handy profit.",
+      "4": "When the first pay from a new job comes in you buy a new suit, then get through three months of probation on convenience-store coffee.",
+      "5": "Cancel in one sweep the subscriptions and memberships that grew with every move, and you'll feel free.",
+      "6": "Move money into a fixed-costs account first on payday and you'll wobble less before the next job change."
+    },
+    "flow": {
+      "0": "At twenty-five, you know the inner workings of your company by heart.",
+      "1": "In your twenties you fit in quickly wherever you go and find your path early. You settle faster than your peers and step out once in your mid-thirties.",
+      "2": "While your friends are writing applications, you're already at your second company.",
+      "3": "What matters is turning the instincts you learned early into work you can do for years.",
+      "4": "Count the year you stepped out as a defeat and your next step gets heavier.",
+      "5": "A place you fit into fast can start to shake just as fast.",
+      "6": "Around thirty-seven, choose once where you want to stay and the rest feels lighter."
+    }
+  },
+  "축적-순환-속전-심화-만기": {
+    "personality": {
+      "0": "Only the thoughts you've turned over alone all night get said out loud the next day.",
+      "1": "In a crowded chat you only read, then before dawn you write one person a long reply. If the facts haven't checked out, you hold back to the very end.",
+      "2": "After a day of getting by among people, you stare into space for a good while at night.",
+      "3": "In meetings, your lips stay sealed until you've worked it all through alone.",
+      "4": "You need a few hours alone at night to be able to stand in front of people the next day.",
+      "5": "People who've known you for years say they have no idea what you're thinking.",
+      "6": "The conclusion you reached overnight is the same in the morning, no matter who objects."
+    },
+    "love": {
+      "0": "When one person has your attention, it gets deep fast.",
+      "1": "If your heart goes out to someone, you lay everything bare in talks that run until dawn. Several months later, it's your replies that slip because of a project you're absorbed in.",
+      "2": "You haven't known them a month and you've shown them the hobby you'd kept to yourself.",
+      "3": "You text through the night while flirting, and once you're together you're the first to go quiet.",
+      "4": "You work well with someone who'll sink into a single obsession alongside you.",
+      "5": "Even when you've lost interest, one long late-night talk brings you close again.",
+      "6": "You can't last long with someone who asks what you're up to even in your alone time."
+    },
+    "career": {
+      "0": "The more hours you've dug in alone, the less anyone else can take over that work.",
+      "1": "The studying you did while others slept turns straight into ability. Skim this and that and nothing is left; the longer you dig into one topic, the more places want you.",
+      "2": "Keep at it nightly for three years and your username starts to be known on the forums in that field.",
+      "3": "A few certificates you earned by yourself become a quiet weapon at the salary table.",
+      "4": "Change positions often and the studying you did night after night breaks off, which is your loss.",
+      "5": "On a team that looks for something that works rather than talk, you're recognized in no time.",
+      "6": "Your manager reports the code you wrote all night as their own achievement, and you just let it pass."
+    },
+    "wealth": {
+      "0": "Your wallet is fat only in the months when your all-night work sells.",
+      "1": "In a month when something you made alone sells, you come into a lump sum. While you're buried in the next piece, it leaks out on late-night snacks and equipment.",
+      "2": "Your company salary alone doesn't cover everything you want to do.",
+      "3": "Freelance jobs using the skills you dug into at night bring you a bigger share than you'd expect.",
+      "4": "The month several freelance fees arrive together you swap your monitor, then give up delivery food for three months.",
+      "5": "Keep only the work software subscriptions you really use and your mind feels lighter.",
+      "6": "On the day a freelance fee arrives, take out three months of living costs first and the next project won't chase you so much."
+    },
+    "flow": {
+      "0": "At thirty, the work that keeps you up all night seems like something nobody knows about.",
+      "1": "Your friends get promoted by day while you dig at the same thing every night, and it makes you uneasy. Meet again past forty and those nights have piled up into a skill others can't catch.",
+      "2": "It takes a few extra years for your ability to show.",
+      "3": "Give up your studies early on because nobody notices and you lose the most.",
+      "4": "A topic you'd dug into alone for years suddenly becomes useful all at once.",
+      "5": "Which question you hold on to in your forties settles what follows.",
+      "6": "You go deepest in the field you got into late."
+    }
+  },
+  "축적-순환-속전-심화-조기": {
+    "personality": {
+      "0": "From your usual seat, you start talking only after you've picked out every thought.",
+      "1": "You barely join group conversations, and you answer private messages in full paragraphs. You rarely nod along to \"so-and-so said.\"",
+      "2": "On a day when your usual café was packed, you don't speak for a while after you get home.",
+      "3": "Until you've got an answer, you won't say right or wrong.",
+      "4": "You have to drink a coffee alone in your usual spot before you feel like meeting people again.",
+      "5": "People tell you that you always wear the same expression, so they can't read your mood.",
+      "6": "You don't change your regular place even when a new one opens up."
+    },
+    "love": {
+      "0": "When someone catches your fancy, you soon make room for them in your own seat.",
+      "1": "Once you like someone, you take them right to your usual seat at your usual café. Two or three months later, the days you sit there alone begin to increase again.",
+      "2": "You've hardly met and you've already shown them the walk near home you're so fond of.",
+      "3": "You message at the same hour every day while flirting, and once you're dating that hour starts to wander.",
+      "4": "You're at home with someone who'll add regular haunts with you until you have routes only the two of you use.",
+      "5": "Even when it's gone flat, sitting together in your old spot makes your heart beat faster.",
+      "6": "You can't sit for long next to someone who asks about your day hour by hour."
+    },
+    "career": {
+      "0": "You dig at one job from the same seat all the time, so no other hands can touch it.",
+      "1": "Time spent in the single field you chose early turns straight into deftness. Peek in here and there and nothing is left; people start looking for you when you've sat in a familiar seat for long.",
+      "2": "After about three years in the same place, that work gets called by your name.",
+      "3": "Early qualifications and a record at one company are reassuring when salary comes up.",
+      "4": "Leave the seat you know and move around often, and you usually lose more than you gain.",
+      "5": "On a team that rates you by completed work instead of what you say in meetings, you're soon recognized.",
+      "6": "Your manager sends up the work you finished late at night as their own report, and you spread out the next job in your usual seat."
+    },
+    "wealth": {
+      "0": "There's quite a gap between the months your balance is roomy and the months it's tight.",
+      "1": "In a bonus month you have room to spare. Before you know it, it's trickled away in small spending, stamp by stamp on the café loyalty card.",
+      "2": "A month with only base pay looks like it's missing something.",
+      "3": "You pocket a nice bit from little side jobs the owner of your regular shop asks you to do.",
+      "4": "The month you get your bonus you replace the chair you were so fond of, then go to your café less for three months.",
+      "5": "Just cut the usual deliveries and recurring payments and tight months feel less shaky.",
+      "6": "Decide on payday how much you can spend at your regular places and the month-end balance changes."
+    },
+    "flow": {
+      "0": "At twenty-five, there's a desk that's always yours.",
+      "1": "In your early twenties you decide on your place and rarely move. You settle ahead of your peers and shut the door for a spell in your mid-thirties.",
+      "2": "While others your age are still taking classes, you're already sitting at your own desk working.",
+      "3": "What matters is how long you can hold out in the place you chose early.",
+      "4": "Think of the year you shut the door as the end and the loss grows.",
+      "5": "A place you chose quickly also gets stale quickly.",
+      "6": "In your late thirties, try changing your seat once and the road after feels easier."
+    }
+  },
+  "축적-순환-만전-확장-만기": {
+    "personality": {
+      "0": "You rehearse what you're going to say a few times before you open your mouth.",
+      "1": "You're silent in the group's chat room, yet on a walk for two you tell long stories about the neighborhood. You rarely bring up places you haven't been to yourself, either.",
+      "2": "After a day of making the rounds and saying hello, you switch off all your notifications for the evening.",
+      "3": "You won't say which place is best until you've looked around all of them.",
+      "4": "You need to walk alone through an unfamiliar neighborhood now and then to have the energy for a get-together.",
+      "5": "Even after getting close, people often say they still don't know all of you.",
+      "6": "If you've decided to go somewhere, you go, even in foul weather."
+    },
+    "love": {
+      "0": "It takes you a long time to get close, and a long time to get together.",
+      "1": "You go all over with them but don't show what's inside, so they call you cold. Months later, you know every good restaurant in their neighborhood and you take them there.",
+      "2": "You often become a couple with a friend you met in a travel club.",
+      "3": "\"I like you\" stays stuck in your throat for months.",
+      "4": "You carry hurt feelings without a word, then set them all down in one go.",
+      "5": "Instead of anniversaries, you remember the place they wanted to see and take them there.",
+      "6": "You soften only with someone who doesn't skimp on affection."
+    },
+    "career": {
+      "0": "Even with unfamiliar work, by the end of the first month you've drawn your own map and are on the move.",
+      "1": "Opportunities you never expected come when you're visiting clients in lots of neighborhoods. Do the same thing in one office and you're soon just looking out the window.",
+      "2": "You've changed workplaces several times, and that experience gives you strength in interviews.",
+      "3": "It's quiet until your late thirties, and then you find you've gone up two rungs or so in a year.",
+      "4": "Send you on a business trip somewhere you've never been and you say little, but your face brightens.",
+      "5": "In a job of typing in the same data at a desk, no one remembers you however long you last.",
+      "6": "Good proposals come in first when your job is traveling around and meeting people."
+    },
+    "wealth": {
+      "0": "Your income in the season when work piles up is nothing like the season when it dries up.",
+      "1": "When business trips overlap, the allowances add up handsomely. Spend them exploring neighborhoods you've never seen and you soon hit bottom.",
+      "2": "Relying on a single salary always leaves you a little anxious.",
+      "3": "When you split a group order of local specialties from a place you visited, a fair bit of change is left over.",
+      "4": "The month your travel allowances pile up you buy a train ticket and slip away, then stay near home for the following three.",
+      "5": "Just cancel the transit pass and memberships you don't use and you'll have a lot less to worry about.",
+      "6": "Set aside a travel share on the day an allowance comes in and what's left is noticeably different."
+    },
+    "flow": {
+      "0": "Around thirty, you've been all over the place and haven't settled anywhere.",
+      "1": "There isn't a neighborhood you haven't seen, yet you can't choose one to stay in, and news from friends makes you impatient. By about forty, the spot you picked out of all those places holds for a long time.",
+      "2": "You settle down in one place a few years late.",
+      "3": "Compare yourself to others at thirty and plop down just anywhere, and all that looking around was for nothing.",
+      "4": "Places you've gone back and forth to for years send you job offers all in one year.",
+      "5": "Choosing the neighborhood you'll stay in during your forties changes your fifties.",
+      "6": "You settle in more comfortably in the place you moved to late."
+    }
+  },
+  "축적-순환-만전-확장-조기": {
+    "personality": {
+      "0": "You sort what you want to say into a few branches before you bring it up.",
+      "1": "You answer briefly in group chats, and send your questions separately, one by one and at length. News without a clear source doesn't get passed on by you.",
+      "2": "On a day with two plans back to back, you go straight to lying down.",
+      "3": "You don't say \"let's choose\" until every option is laid out.",
+      "4": "You always slot in a blank space to rest alone between plans.",
+      "5": "You show everyone just a little, so nobody knows the real you.",
+      "6": "When you've decided to split something up, you don't put it all in one place, whoever suggests it."
+    },
+    "love": {
+      "0": "You don't bet your whole heart at once, you go out slowly.",
+      "1": "You flirt for so long that you're easily asked whether you're interested at all. Once over that hump, you look after every corner of their daily life.",
+      "2": "You frequently start dating a friend you've known for years from several circles.",
+      "3": "You only confess after measuring it up several times.",
+      "4": "You don't mention hurt feelings on the spot, you stack them up and talk about them together.",
+      "5": "You show your heart by sharing everyday snacks rather than on special days.",
+      "6": "You're comfortable in a relationship where you often hear that you're liked."
+    },
+    "career": {
+      "0": "New duties get sorted into their own drawers within the first month.",
+      "1": "Opportunities arise when you hold your work in several strands. Put it all in one basket and your excitement soon cools.",
+      "2": "You've changed jobs a few times, and your résumé shows why you chose each one.",
+      "3": "In your mid-twenties what you do changes in a big way, and from there you leap again.",
+      "4": "Give you something new to open and you happily write out the to-dos, box by box.",
+      "5": "In paperwork where you fill the same box every day, being diligent doesn't enter the count.",
+      "6": "With one foot in several circles, you hear about good offers first."
+    },
+    "wealth": {
+      "0": "The balances in your several accounts go up and down month by month.",
+      "1": "When side-job payments fall in the same month, it's a fair amount. Scattered across accounts as it is, it shrinks and you can't tell where it went.",
+      "2": "With just the one salary account, one side always feels empty.",
+      "3": "Earning a little in several ways, such as reward apps or selling small skills online, goes well with you.",
+      "4": "The month side-job money piles in you replace an appliance, then halve your shopping cart for the next three.",
+      "5": "Put every account's automatic payments on one sheet and you'll see where to cut, and it's such a relief.",
+      "6": "On the day money comes in, give each account's share a name and what's left in your hands at year-end is different."
+    },
+    "flow": {
+      "0": "At twenty-five, you have several jobs and several accounts.",
+      "1": "From your twenties on you divide what you do among several places and find your way early. You settle before your peers do, then bring it all to a stop once in your mid-thirties.",
+      "2": "While your friends look for their first job, you're already doing two or three.",
+      "3": "What matters is keeping alive for a long time the things you started early.",
+      "4": "See the year everything stopped as a failure and you lose a lot.",
+      "5": "What you divided up early also scatters early.",
+      "6": "In your late thirties, cut back on what you've got going and you'll have an easier time later."
+    }
+  },
+  "축적-순환-만전-심화-만기": {
+    "personality": {
+      "0": "You roll it around inside for months and only speak when it's all decided.",
+      "1": "Where many people are chatting you only listen, then after you part you send a long text. You barely mention anything you haven't checked several times over.",
+      "2": "The day after a long team dinner, you keep quiet from morning to night.",
+      "3": "You share your thinking only when the decision inside is finished.",
+      "4": "You have to drop out of contact and be alone for a time before you return to people.",
+      "5": "A friend you haven't seen in ages says you're still a mystery.",
+      "6": "You don't let go of what you've privately decided, even if it takes years."
+    },
+    "love": {
+      "0": "You watch quietly for a long time before you ask someone out.",
+      "1": "You're so rarely in touch in the first months that they thought you had no feelings for them. When that time has passed, you take tender care of their day.",
+      "2": "One day you start dating an old friend you've stayed in touch with for years.",
+      "3": "A new year may come around before you confess.",
+      "4": "You try to swallow a hurt for months, then one day you let it all out.",
+      "5": "You may forget the anniversary, but you never fail to ask if they've skipped a meal.",
+      "6": "You're at ease with a partner who often puts love into words."
+    },
+    "career": {
+      "0": "Dig quietly at one well for years and no one can fill your place.",
+      "1": "Time spent buried in one field without a word to anyone turns straight into ability. Touch many things lightly and nothing is left; you have to stay in one place for long before your value rises.",
+      "2": "After about three years of silent digging, people in the industry begin to ask your name.",
+      "3": "A long-aged career and a certificate you got late do the talking when salary is discussed.",
+      "4": "Move here and there too often and a skill that needs years to age stays unripe.",
+      "5": "Where you're judged on a single piece of work and not on talk, you may be late but you're recognized in a big way.",
+      "6": "Your manager takes the job you finished overnight as their own report, and you give no sign of it."
+    },
+    "wealth": {
+      "0": "You tend to have a few quiet years, then earn it all in one.",
+      "1": "In the year when something you prepared for long takes hold, your account swells. While you're mulling over what's next, it's nibbled away.",
+      "2": "The pay that comes in every month alone doesn't satisfy you.",
+      "3": "You have a good hand for buying up leftover stock in a field you've newly moved to and reselling it.",
+      "4": "The month a year's work pays out you change your car, then hardly go out with anyone for the next three.",
+      "5": "Trim long-running fixed costs such as insurance and installments once and the gap between jobs is less frightening.",
+      "6": "On the day you're paid, set the living costs for your next gap first and a year off feels less bleak."
+    },
+    "flow": {
+      "0": "At thirty, you go through a time of cutting contact and doing something by yourself.",
+      "1": "The more you hear about old classmates, the more you feel behind, with no news of your own for years. Turn up again past forty and what you did in silence goes deeper than anything your peers have.",
+      "2": "You show yourself late.",
+      "3": "Hurry out at thirty because of what others think and your preparations break off halfway.",
+      "4": "What you've quietly done for years becomes known all at once one year.",
+      "5": "In your forties, one big choice of direction is still ahead of you.",
+      "6": "You carry your weight better in the work you switched to late."
+    }
+  },
+  "축적-순환-만전-심화-조기": {
+    "personality": {
+      "0": "You finish thinking without letting on, then quietly say one thing.",
+      "1": "You're quiet in the alumni chat, but ask how you're doing in private and you answer at length. Things that aren't settled yet, you hardly tell even your family.",
+      "2": "On the evening after hours of hosting guests, you spare even a single word.",
+      "3": "In a meeting you only nod until you feel certain.",
+      "4": "You need time by yourself at dawn to get through the day.",
+      "5": "You don't let it show, so when something happens the people around you find out late.",
+      "6": "You keep to the daily routine you fixed early on, whatever people around you say."
+    },
+    "love": {
+      "0": "You watch for a long time without showing it, then slowly start to date.",
+      "1": "At first you're so quiet that people may call you dull. After several months, you're the dependable one who sees to their breakfast.",
+      "2": "You often end up with a friend you've known since your school days.",
+      "3": "You miss the moment to confess time after time.",
+      "4": "You keep your hurt out of sight, store it up, then put it all out at once.",
+      "5": "You show how you feel with a text every morning rather than on anniversaries.",
+      "6": "You're at peace beside someone who often says thank you and I like you."
+    },
+    "career": {
+      "0": "The more you dig into the field where you settled early, the fewer people could take your place.",
+      "1": "Steady time in the field you chose in your twenties stacks up as skill. Dip a toe in many places and nothing remains; your life feels stable when you stay in one.",
+      "2": "By about your third year, people in the field get in touch with you first, even if you live quietly.",
+      "3": "The certificates and experience you gathered without fuss quietly do their job when salary comes up.",
+      "4": "Move around often and the stability you got early begins to sway.",
+      "5": "Where they look at accumulated results and not loud words, you're recognized early.",
+      "6": "Your manager reports the accounts you closed overnight as their own, and you let it pass without showing anything."
+    },
+    "wealth": {
+      "0": "There's a big difference between what you make in quiet months and in busy ones.",
+      "1": "At the place you settled into early, the year-end bonus comes in one lump. Leave it there unannounced and it slips away silently to plug living costs.",
+      "2": "With base pay alone, you always feel a little short.",
+      "3": "Weekend tutoring or translation you do without telling anyone keeps something coming into your hands.",
+      "4": "The month the year-end bonus comes you replace an appliance for your parents, then keep spending tight until spring.",
+      "5": "Compare and switch your utility and phone plans once a year and your unease shrinks a lot.",
+      "6": "On bonus day, write what it's for on the first line of your budget book and the amount left over changes."
+    },
+    "flow": {
+      "0": "At twenty-five, you've quietly made your position firm.",
+      "1": "You choose your path in your early twenties without any show. At reunions you look the most settled of all, and in your mid-thirties you take one long break.",
+      "2": "While others prepare for exams, you're already quietly going to work.",
+      "3": "What matters is guarding the work you found early, for long and without fuss.",
+      "4": "Compare your rest year with other people's and call it a failure, and you lose a lot.",
+      "5": "Even what you piled up quietly can leak away before long.",
+      "6": "Around thirty-eight, touch up the work you've been doing and the next stretch gets easier."
+    }
+  },
+  "축적-축적-속전-확장-만기": {
+    "personality": {
+      "0": "You pick only what's fully done and mention it calmly afterward.",
+      "1": "Nobody notices you in the group chat, but if they ask you directly, a careful reply arrives. You won't even say you're house hunting until it's all decided.",
+      "2": "On the night after a family gathering, you go to bed early.",
+      "3": "You don't tell others about a plan until the result is out.",
+      "4": "You have to spend one day of the weekend alone to be able to see people on Monday.",
+      "5": "You look as if nothing happened even after something big, so everyone is surprised later.",
+      "6": "You quietly push on with a plan you've made, even when others try to stop you."
+    },
+    "love": {
+      "0": "You're a person of few words, but once you've decided, you move in quickly.",
+      "1": "You normally say little, yet when you like someone you tell them your life story within a week. Roughly three months in, you get in touch less and they're taken aback.",
+      "2": "You tell someone you've met a few times all the plans you usually keep to yourself.",
+      "3": "You do all your talking during the flirting stage, and after you get together you're as silent as before.",
+      "4": "Saving up together and launching something new is a good kind of love for you.",
+      "5": "It seems to have cooled, and then a plan you made together catches fire again.",
+      "6": "You can't go far with someone who can't stand silence and keeps digging."
+    },
+    "career": {
+      "0": "In a new role, you've done the most by the end of the first month without saying so.",
+      "1": "You seize chances no one sees while quietly doing this job and that one side by side. A few years of the same work and you're secretly bored.",
+      "2": "You've been at a number of companies, and your résumé still looks sturdy.",
+      "3": "There's no news of you, and then one day your title has changed completely.",
+      "4": "Given something you've never done before, you happily stick with it into the night without a word.",
+      "5": "In work that's passing along identical approval forms, nobody realizes how steadily you do it.",
+      "6": "When your job keeps you in contact with many clients, profitable offers come your way first."
+    },
+    "wealth": {
+      "0": "You put off spending without saying a word about it.",
+      "1": "You're stronger at doing without than at earning more. While coworkers traveled abroad you silently paid into a savings plan for a home, and around forty it lends you strength in front of the contract.",
+      "2": "Payday has to be steady before you can make a plan that spans years.",
+      "3": "You're more comfortable with a long-term account that's a hassle to withdraw from.",
+      "4": "You take an interest in the investment everyone is chattering about only when it's nearly over.",
+      "5": "You quietly stock up enough to last half a year in case a contract suddenly ends.",
+      "6": "Around forty, people are surprised by the balance you built without a sound."
+    },
+    "flow": {
+      "0": "At thirty, with friends getting married and moving house, you alone are the same as ever.",
+      "1": "You've just been working in silence, and news of friends getting ahead weighs on you. By around forty, the account you spared all along is thicker than your peers'.",
+      "2": "It takes a few more years until your household finances loosen up.",
+      "3": "Change your work early on out of impatience and what you saved is scattered.",
+      "4": "The things you've done without a word are rewarded all together in one year.",
+      "5": "In your forties, where you use what you've saved changes the rest.",
+      "6": "The side job you started late is the one that lasts."
+    }
+  },
+  "축적-축적-속전-확장-조기": {
+    "personality": {
+      "0": "You give your opinion only after weighing things up as if comparing store flyers.",
+      "1": "You just post photos in the family chat, and send your sibling a long grocery list separately. You don't spread the word about a sale without checking the prices.",
+      "2": "On a day you've been around a crowded supermarket, even cooking dinner is too much.",
+      "3": "You don't say buy or don't buy until you've compared every price.",
+      "4": "You need an evening of shopping and cooking alone before you look forward to the next plan.",
+      "5": "People say that even when you're smiling, they're not sure how you really feel.",
+      "6": "Your shopping list stays as it is, whatever the sale signs say."
+    },
+    "love": {
+      "0": "You choose carefully, but once you've chosen you dive straight in.",
+      "1": "If you find someone you like, within ten days you know each other's grocery habits. After a couple of months, your replies get shorter before theirs do.",
+      "2": "You've met two or three times and you've taught them all your household tricks.",
+      "3": "You compare three date spots at a time while flirting, then get in touch less after you become a couple.",
+      "4": "Shopping together and setting up a new home together is the love for you.",
+      "5": "You may have been lukewarm, but a stroll through a new neighborhood market together lifts you again.",
+      "6": "You can't be with someone for long if they ask what you bought and where."
+    },
+    "career": {
+      "0": "Take on new duties and in the first month you've picked the cost sheet apart.",
+      "1": "You see chances when your job is comparing many quotes at once. Do the same accounts year after year and you're soon sick of it.",
+      "2": "The costs you cut at each company you moved to are on record in your résumé.",
+      "3": "You make one big climb in your twenties, then wait for the next step.",
+      "4": "Ask you to find a new supplier and you search with glee, as if going through flyers.",
+      "5": "In work that's only sticking down receipts, the money you saved doesn't count as your doing.",
+      "6": "In work where a lot of price information goes around, you hear decent terms first."
+    },
+    "wealth": {
+      "0": "You compare prices before you go grocery shopping.",
+      "1": "You're better at taking things out of the cart than at earning. Your friends opened delivery apps while you shopped from the flyers, and the difference shows in your balance year by year.",
+      "2": "Payday fixes exactly when you shop and how much you can spend.",
+      "3": "Watching savings pile up by automatic transfer is one of your great pleasures.",
+      "4": "When investment news goes around the group chat, you look it up after everyone's done with it.",
+      "5": "Even if all your appliances broke at the same time, you've saved enough to replace them right away.",
+      "6": "As the years go by, your balance is thicker than your peers' by as much as you kept out of the cart."
+    },
+    "flow": {
+      "0": "At twenty-five, you're already on your second household ledger.",
+      "1": "You find work in your early twenties and see to your household smartly first. You're settled before your peers, and you take a rest once in your mid-thirties.",
+      "2": "While your friends still get an allowance, you're already buying groceries with your own pay.",
+      "3": "What matters is keeping up the work you found early, thriftily and for long.",
+      "4": "If all you do in your rest year is count what you lost, you'll end up resting longer.",
+      "5": "A share you secured early slips out easily too.",
+      "6": "In your late thirties, pull your household together once and the rest is comfortable."
+    }
+  },
+  "축적-축적-속전-심화-만기": {
+    "personality": {
+      "0": "You chew it over to the very end before you finally open your mouth.",
+      "1": "In a room where everyone's chatting you're quiet, then you leave long advice for just one person. A rumor that was never confirmed doesn't cross your lips.",
+      "2": "On a day you've been called into meetings from start to finish, you say nothing on the way home.",
+      "3": "You're neither for nor against until you've thought it through to the end.",
+      "4": "You need time to quietly hold on to your own work before you step in front of people again.",
+      "5": "Your expression changes so little that nobody notices when you're angry.",
+      "6": "Even if everyone says to drop it, you don't let go of what you've decided to hold."
+    },
+    "love": {
+      "0": "You're quiet, yet when your heart moves you go to them without holding back.",
+      "1": "When you like someone, stories you've kept for years come out in the first few weeks. When those weeks are over, it's your side that loosens contact first.",
+      "2": "You haven't met many times and you give them all the time you'd been saving for yourself.",
+      "3": "You pour your whole heart out while flirting, so once you're together even one message a day feels like a lot.",
+      "4": "A relationship where the two of you hold on to one hobby and grow it over the years fits you.",
+      "5": "It may look cold for a while, but after getting through something together you move closer again.",
+      "6": "You end up turning your back on someone who asks where you've been every time you meet."
+    },
+    "career": {
+      "0": "The longer you hold on to work everyone else has dropped, the fewer people could do it for you.",
+      "1": "Time you stayed in one field after others quit turns straight into skill. Dabble lightly and nothing's left; your share comes around when you're there to the end.",
+      "2": "Hold out for three years and you become known as the one who stayed in that field.",
+      "3": "Proof of a long career silently holds you up when salary is discussed.",
+      "4": "Move often midway and you miss the share that goes to those who stay to the end.",
+      "5": "Where they look at things brought to a close and not at talk, you quickly get credit.",
+      "6": "Your manager sends up what you held on to all night as their own report, and you don't budge and come in again the next day."
+    },
+    "wealth": {
+      "0": "When everyone else splurges, you hold out to the end.",
+      "1": "Your gift isn't earning big in one go, it's the stamina not to spend. All the sales you walked past while others rushed in come back past forty as a solid balance.",
+      "2": "A wage with a date stamped on it is far more comfortable for you than an uneven income.",
+      "3": "You have several accounts that made it to the end of their term without an early withdrawal.",
+      "4": "You finally touch the latest investment after watching it for several years.",
+      "5": "If a big expense you never saw coming hits, you cover it from an account you hadn't touched.",
+      "6": "Look back when you're older and the money you never spent has left you with more than your peers."
+    },
+    "flow": {
+      "0": "At thirty, you're alone holding on to work everyone else has left.",
+      "1": "As colleagues let go and move on one by one, you worry that staying looks stubborn. Past forty, thanks to staying to the end, the credit for that work has come back under your name.",
+      "2": "You get the credit late.",
+      "3": "Pack up in your early thirties because others do and the time you held out disappears.",
+      "4": "The work you held to the end is appraised all at once one year.",
+      "5": "In your forties, what you hold on to until the end decides the later days.",
+      "6": "Your hands get even surer in the work you pick up again at forty."
+    }
+  },
+  "축적-축적-속전-심화-조기": {
+    "personality": {
+      "0": "You write what you want to say in a memo before you bring it up.",
+      "1": "In the department chat you finish with a single \"Got it,\" and to a colleague who joined with you, you answer at length. You may hear unconfirmed news of who's being moved, but you don't repeat it.",
+      "2": "After a whole day of meeting people at a company event, you melt the moment you get home.",
+      "3": "You don't raise your hand in a meeting until you've gathered all your evidence.",
+      "4": "You need days when you eat lunch alone to get through the afternoon meetings.",
+      "5": "Even a colleague of ten years says they don't really know what you're thinking.",
+      "6": "Once you've chosen your first company, offers to move elsewhere don't shake you."
+    },
+    "love": {
+      "0": "When your heart is made up, you hold out your hand first without agonizing.",
+      "1": "When you like someone, in less than two weeks you've even told them about your savings account. Around three months later, the gaps between your messages get longer first.",
+      "2": "You haven't been together long and you've spent all your saved-up vacation days on them.",
+      "3": "You message every lunch break while flirting, then those messages stop after you're a couple.",
+      "4": "Saving together and looking for a first home together is the relationship for you.",
+      "5": "Even if you'd grown tired, a trip paid for with money you saved together makes your heart flutter again in no time.",
+      "6": "You can't go on long with a partner who asks about every detail of your wallet."
+    },
+    "career": {
+      "0": "The longer you do one task at your first company, the more that post belongs to you.",
+      "1": "The time you put into one task at your first job turns straight into skill. Hop from this to that and nothing's left; you're treated better when you've been in one place for long.",
+      "2": "Three years after joining, everybody brings questions about that task to your desk.",
+      "3": "The certificates you've earned step by step and your years of service add weight to a salary talk.",
+      "4": "Change workplaces often and the career you were steadily paying into breaks off.",
+      "5": "In a company that sees people through the figures in a report, you're recognized from the start.",
+      "6": "Your manager reports what you finished overnight as their own, and the next day you go to work as usual."
+    },
+    "wealth": {
+      "0": "When a savings term ends, you roll it over again and again.",
+      "1": "When you're paid, you set savings aside before spending. While others who joined with you moved jobs to raise their salary, the savings you paid in at one company become a difference anyone can see by your mid-thirties.",
+      "2": "You're not at ease until a savings transfer is set for the day after payday.",
+      "3": "Simply knowing there's money you put in long ago makes you comfortable.",
+      "4": "You're the last to follow an investment all your coworkers have started.",
+      "5": "Even if something costly comes up suddenly, you have a separate emergency fund so you needn't break into your savings.",
+      "6": "The longer you're at the same company, the wider the savings gap between you and your peers."
+    },
+    "flow": {
+      "0": "At twenty-five, the ID badge from your first company feels natural in your hand.",
+      "1": "You settle on one road at the place you joined in your early twenties. You're established sooner than your peers and pause for a long time once in your mid-thirties.",
+      "2": "While your classmates are preparing to apply, you're already at your first company.",
+      "3": "What matters is how long you carry on what you built at your first job.",
+      "4": "Blame only yourself for the year you stopped and it becomes hard to go back to work.",
+      "5": "Because you got your place early, you also tire early.",
+      "6": "In your late thirties, think over once more where you want to work and what's next is easier."
+    }
+  },
+  "축적-축적-만전-확장-만기": {
+    "personality": {
+      "0": "You listen for a long while and add your words only when it's sorted in your head.",
+      "1": "You just read silently in the group's chat, but on a private call you talk for ages. You don't tend to chime in rashly on things you don't know well.",
+      "2": "After hosting relatives for the holidays, your body feels heavy through the next day.",
+      "3": "You don't put your own thoughts forward until you've listened enough.",
+      "4": "A walk or a nap, you need to rest alone before you feel like going out with people again.",
+      "5": "You're often described as dependable but hard to read.",
+      "6": "Once you've set your mind on something, you don't change course even if it takes time."
+    },
+    "love": {
+      "0": "You slowly become a couple with someone who has stayed near you for a long time.",
+      "1": "You're gruff at first, so they say they thought you disliked them. As time goes by, you're the one changing the light bulbs at their place.",
+      "2": "It often happens that a coworker you've known for years becomes your partner.",
+      "3": "You only turn the words of a confession over inside yourself.",
+      "4": "You put up with hurt in silence, then unburden yourself in one big go.",
+      "5": "You show your heart by filling up their gas tank rather than with words.",
+      "6": "You open up only to someone who often tells you they like you."
+    },
+    "career": {
+      "0": "In a new job, you lay the firmest foundation of anyone in the first month.",
+      "1": "When you try your hand at a broad range of work, your chance comes, even if it's late. If it's only ever the same work, you do it steadily but tire inside.",
+      "2": "You've changed workplaces a few times, and the trust you built each time shows in your résumé.",
+      "3": "Close to fifty, you climb several steps in one go and become the person everyone looks for.",
+      "4": "Ask you to put together a brand-new department and you start slowly, with an excited face.",
+      "5": "In work that's just turning over the same forms, your name isn't called however long you quietly do it.",
+      "6": "In a job where many people gather to talk things over, good offers come across to you first."
+    },
+    "wealth": {
+      "0": "You don't open your wallet for a fad.",
+      "1": "Your income has grown, but you still spend like you did at twenty. While your peers upgraded cars and homes you kept spending tied down, and by about fifty yours is the most relaxed wallet in the group.",
+      "2": "Distant plans take shape only when your income comes on a regular day.",
+      "3": "A savings account you've been paying into for over ten years is the friend you're most comfortable with.",
+      "4": "You peek in on the investment others rush to about a year late.",
+      "5": "Even if friends' weddings all fall in one month, you've already put that share aside.",
+      "6": "The more gray hairs you have, the more the number in your account slowly moves ahead of your peers'."
+    },
+    "flow": {
+      "0": "At thirty, people hardly notice whether you're there or not.",
+      "1": "It upsets you to watch louder friends get ahead while you seem to stand still. Close to fifty, you've become the person everyone calls first when something big happens.",
+      "2": "Your presence grows late.",
+      "3": "Try to change even your personality at thirty because you're in a hurry and you lose the most.",
+      "4": "What you've steadily looked after for so long comes back as thanks, all in one year.",
+      "5": "In your forties, whose side you stand by changes the next twenty years.",
+      "6": "You look all the more dependable in a household or group you took charge of late."
+    }
+  },
+  "축적-축적-만전-확장-조기": {
+    "personality": {
+      "0": "Even with household matters, you tell your family only after you've put it all in order.",
+      "1": "You answer briefly in the relatives' chat, and explain the situation to your parents separately and at length. You don't bring up unclear stories at home.",
+      "2": "On the evening after hosting guests for a big family event, you're too worn out to do anything but sit.",
+      "3": "You don't give an opinion on family matters until you've weighed up everyone's circumstances.",
+      "4": "You need to sit alone at night while the family sleeps to be ready for the next day.",
+      "5": "When you're having a hard time, your family is the last to know.",
+      "6": "You don't let go of a family job you've agreed to, even if someone offers to do it for you."
+    },
+    "love": {
+      "0": "It takes you a full season to become a couple.",
+      "1": "You seem to care only about what needs doing, so at first they call you indifferent. A few months later, you're helping out with every occasion in their family.",
+      "2": "You often become a couple with a friend you took on work with.",
+      "3": "You confess after you've finished everything on your list.",
+      "4": "You press your hurt down hard, then one night say it all together.",
+      "5": "You show your heart by picking up their bags first rather than on anniversaries.",
+      "6": "Your heart rests only with someone who often says \"you worked hard today.\""
+    },
+    "career": {
+      "0": "In a new job, you lift the load before anyone else in the first month.",
+      "1": "The way opens up when you take on several jobs all at once. Repeat the same work for long and your heart leaves first.",
+      "2": "Even when you change companies, the things you saw through to the end hold up your résumé.",
+      "3": "At barely twenty you take on something big and climb several steps in one go.",
+      "4": "Give you work nobody has touched and you roll up your sleeves and gladly begin.",
+      "5": "In a post where you copy the same ledger every day, your silent effort gets buried.",
+      "6": "Good offers come first in a position where you look after many people's work."
+    },
+    "wealth": {
+      "0": "You set aside the family's share before your own.",
+      "1": "You've got capable hands from supporting the household by saving. The thrift you learned while chipping in for a younger sibling's tuition becomes, at about forty, an emergency fund you can lean on.",
+      "2": "Payday has to be fixed so you can divide what you send home from what's yours.",
+      "3": "You're comfortable having a buried account that's separate from the money for family matters.",
+      "4": "You look at the investment your peers started only after you've taken care of everything at home.",
+      "5": "You hold an account you can offer first when the family urgently needs money.",
+      "6": "By the time you put the family's load down, you have a good deal more in hand than your peers."
+    },
+    "flow": {
+      "0": "At twenty-five, you're already in charge of things at home as well.",
+      "1": "From your early twenties you shoulder big family matters and choose your direction early. You settle sooner than your peers and put the load down once in your mid-thirties.",
+      "2": "While others your age are job hunting, you're already helping with living costs at home.",
+      "3": "What matters is saving your strength so you can carry for long the load you took up early.",
+      "4": "Regard the year you put the load down as failure and the loss gets larger.",
+      "5": "A load you took on early gets heavy early.",
+      "6": "In your late thirties, share out your responsibilities once and the rest is lighter."
+    }
+  },
+  "축적-축적-만전-심화-만기": {
+    "personality": {
+      "0": "You only say the answers you've already checked against each other inside.",
+      "1": "You've been silent in the group chat for months, but ask in private and an astonishingly long answer comes back. You don't pretend to know what you haven't verified for yourself.",
+      "2": "The day after you've stayed late at a reunion, you put off getting back to people.",
+      "3": "Until there's a conclusion, you act as though you don't know even what you know.",
+      "4": "You need a weekend shut away by yourself before you'll take calls from friends again.",
+      "5": "Even people who've known you for ages are startled that you had that side to you.",
+      "6": "You don't withdraw the answer you've settled on inside, even if several people disagree."
+    },
+    "love": {
+      "0": "At least one season has to pass before you open up inside.",
+      "1": "In the first months you often hear that you're impossible to figure out. After you open up, you're the one making sure they have the right clothes for the season.",
+      "2": "It's common for you to become a couple, belatedly, with a friend of ten years.",
+      "3": "You tend to put off a confession right to the end.",
+      "4": "You hide a hurt for a long time, then one day take it out in one piece.",
+      "5": "You remember things they said in passing and act on them, more than you do anniversaries.",
+      "6": "Your heart opens only to someone who is often the first to say they like you."
+    },
+    "career": {
+      "0": "The longer you hone it inside, the fewer people can do that work in your place.",
+      "1": "Time you poured into one field without showing it turns straight into skill. Scratch the surface of everything and nothing's left; the longer you hold it, the more its value shows.",
+      "2": "After about three years, people come to you first for the work you were quietly doing.",
+      "3": "A certificate nobody knew about finally proves its worth when salary is on the table.",
+      "4": "Change places often and the skill you were storing inside is buried before it can be seen.",
+      "5": "Where you're seen by the results you bring out and not by eloquence, you're recognized to a surprising degree.",
+      "6": "Your manager turns in the work you finished overnight as their own report, and you just swallow it."
+    },
+    "wealth": {
+      "0": "You don't tell anyone how much you've saved.",
+      "1": "You're more used to letting money sit quietly than to showing what you earn. While friends bragged about a new car you put money in a term deposit without a word, and around fifty the difference surprises everyone.",
+      "2": "The plan you made inside keeps rolling only with income on a set date.",
+      "3": "Money you've long kept in an account nobody knows about gives you confidence.",
+      "4": "Even with an investment everyone knows about, you go in after working it out alone for a long while.",
+      "5": "If a big expense comes up, you quietly settle it from what you've saved in secret.",
+      "6": "Past fifty, when everyone talks about savings, you're the one smiling quietly to yourself."
+    },
+    "flow": {
+      "0": "At thirty, nobody knows what you're good at.",
+      "1": "You don't show your skill, so news of friends' promotions makes you feel small. Bring it out past forty and even a friend of ten years is amazed you had that talent.",
+      "2": "It takes a few more years for your talent to be known.",
+      "3": "Put out something unripe at thirty because you're impatient and that's the one you'll be sorriest about.",
+      "4": "The skill you've held inside is revealed all at once one year.",
+      "5": "In your forties, what you choose to bring out and show changes the later days.",
+      "6": "The craft you showed late is talked about for longer."
+    }
+  },
+  "축적-축적-만전-심화-조기": {
+    "personality": {
+      "0": "You offer customers only words you've turned over in your head a few times.",
+      "1": "You hardly ever post in the shop owners' chat, but if a regular asks, you answer at length. You seldom vouch for anything you haven't been through yourself.",
+      "2": "On a day the customers came in crowds, you pull down the shutter and sit alone for a good while.",
+      "3": "You don't readily answer a customer's question until you've finished checking.",
+      "4": "You need an hour alone before the shop opens to be able to greet customers.",
+      "5": "Even your regulars laugh that they can never tell what the boss is thinking.",
+      "6": "You stick to the menu you first chose for your place even when trends change."
+    },
+    "love": {
+      "0": "You slowly come to date someone you've seen for a long time in the same place.",
+      "1": "Your reactions are so mild at first that they can easily feel hurt. Past that hump, you're the one making sure they get their dinner.",
+      "2": "You often become a couple with a childhood friend from the neighborhood.",
+      "3": "You confess after carrying it in your heart for several years.",
+      "4": "You note down hurts like entries in a shop ledger, then say them all together.",
+      "5": "You show your heart by closing up shop and cooking a warm dinner rather than with a gift.",
+      "6": "You're comfortable for years beside someone who often expresses their love."
+    },
+    "career": {
+      "0": "The longer you do in one spot what you began small, the fewer hands could replace yours.",
+      "1": "The years you've kept to one spot, like a little shop, turn straight into craft. Start this and that and nothing's left; the longer you keep it, the more people come by.",
+      "2": "Keep one spot for about three years and your clients remember you by name.",
+      "3": "Early qualifications and a long record of service are grounds you can put forward when salary comes up.",
+      "4": "Move here and there often and what you built up in small steps scatters.",
+      "5": "Where they look at results kept up for years and not at words, you're recognized early.",
+      "6": "Your manager reports the work you did all night as their own, and you steadily switch on the light and do the next job."
+    },
+    "wealth": {
+      "0": "You faithfully write even small expenses in the ledger.",
+      "1": "You have a sharper eye for cutting small costs than for making big money. The hand that has kept a household budget beside the shop ledger since your twenties leads to a striking balance around forty.",
+      "2": "Even when sales go up and down, you're comfortable only with a payday set for yourself.",
+      "3": "An account you've kept apart from the shop's money for years makes you feel secure.",
+      "4": "When customers talk about investing, you just listen for a long time and start late.",
+      "5": "If the shop refrigerator dies, you've put money aside to replace it right away.",
+      "6": "For every year you've kept the shop, your account grows a little plumper than your peers'."
+    },
+    "flow": {
+      "0": "At twenty-five, you have the doors open, even if it's only a small shop.",
+      "1": "You start small in your early twenties and decide on one spot. You're settled early, and in your mid-thirties you close the shop for a while.",
+      "2": "While your friends sit company entrance exams, you're already serving customers.",
+      "3": "What matters is keeping what you opened early going for twenty years.",
+      "4": "Regard the few months the shop was closed as ruin and you'll have less strength to reopen.",
+      "5": "Regulars you won early also leave early.",
+      "6": "In your late thirties, do up the shop once and everything after is easier."
+    }
+  }
+}
