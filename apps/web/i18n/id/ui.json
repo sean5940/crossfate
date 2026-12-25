@@ -207,6 +207,7 @@
     "whoDefault": "dia",
     "title": "Cek kecocokanmu dengan {who}",
     "lead": "Cukup masukkan tanggal lahir, hasil kecocokan langsung keluar. Skor dan analisisnya ₩1.000, dan cukup satu orang yang membuka. Kirim tautan hasilnya supaya kalian berdua bisa melihatnya. Tidak perlu daftar akun.",
+    "ownerLead": "Kirim tautan di bawah ini. Orang itu cukup mengisi tanggal lahir. Minta dia mengirim balik tautan hasilnya supaya kamu juga bisa melihatnya. Skor dan analisisnya gratis.",
     "howTitle": "Begini cara kami membaca kecocokan",
     "howItems": [
       "<b>Soal watak, lebih baik berbeda.</b> Kalau dua-duanya maju, kalian berbenturan. Kalau dua-duanya mundur, tidak ada yang jalan.",

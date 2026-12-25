@@ -353,24 +353,44 @@ describe("받은 사람에게 맞춘 화면", () => {
   });
 });
 
-describe("궁합 공유 상자의 제목", () => {
+describe("궁합 공유 상자의 제목과 안내", () => {
   it.each(LOCALES)("%s: 초대받은 사람에게만 초대한 사람에게 보내라고 한다", async (locale) => {
     const match = await pageOf("match");
     const { ui } = getMessages(locale);
-    const sendBack = recipientCopy(locale).sendBackTitle;
+    const { sendBackTitle, sendBackNote } = recipientCopy(locale);
+    const usual = [ui.share.match.title, ui.share.match.freeNote];
     // 초대한 사람은 r-a, 초대받은 사람은 r-b 다. 둘 다 가진 브라우저는 초대한 사람이 상대 생년월일까지 넣은 경우다.
     const cases = [
-      { owned: ["r-b"], title: sendBack },
-      { owned: ["r-a"], title: ui.share.match.title },
-      { owned: ["r-a", "r-b"], title: ui.share.match.title },
-      { owned: [], title: ui.share.match.title },
+      { owned: ["r-b"], texts: [sendBackTitle, sendBackNote] },
+      { owned: ["r-a"], texts: usual },
+      { owned: ["r-a", "r-b"], texts: usual },
+      { owned: [], texts: usual },
     ];
-    for (const { owned, title } of cases) {
+    for (const { owned, texts } of cases) {
       held.cookie = await ownerCookieHeader(owned);
       const html = await pageHtml(match, locale, "m-1");
       const box = new JSDOM(html).window.document.querySelector('[data-ux-key="ux.epic_20261104.07.share_box"]');
-      expect(box?.querySelector("h2")?.textContent, `쿠키 ${owned.join() || "없음"}`).toBe(title);
+      const note = box?.querySelector('[data-ux-key="ux.epic_20261220_i2.03.free_notice"]');
+      expect([box?.querySelector("h2")?.textContent, note?.textContent], `쿠키 ${owned.join() || "없음"}`).toEqual(texts);
     }
+  });
+});
+
+describe("초대 화면의 첫머리 안내", () => {
+  it.each(LOCALES)("%s: 받은 사람에게는 결과 링크를 보내라 하고 만든 사람에게는 돌려받으라 한다", async (locale) => {
+    const invite = await pageOf("invite");
+    const { lead, ownerLead } = getMessages(locale).ui.invite;
+    const textOf = async () => new JSDOM(await pageHtml(invite, locale, "r-a")).window.document.body.textContent ?? "";
+    expect(ownerLead).not.toBe(lead);
+
+    const guest = await textOf();
+    expect(guest).toContain(lead);
+    expect(guest).not.toContain(ownerLead);
+
+    held.cookie = await ownerCookieHeader(["r-a"]);
+    const owner = await textOf();
+    expect(owner).toContain(ownerLead);
+    expect(owner).not.toContain(lead);
   });
 });
 

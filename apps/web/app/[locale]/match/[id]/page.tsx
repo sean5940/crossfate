@@ -229,7 +229,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
   const [ownsA, ownsB] = await Promise.all([isOwner(match.a), isOwner(match.b)]);
   const ownId = ownsB ? match.b : ownsA ? match.a : null;
   // 초대한 사람은 이 궁합을 찾을 길이 없어 초대받은 사람이 돌려보내야만 본다. 초대한 사람이 상대 생년월일까지 넣었으면 둘 다 자기 것이라 뺀다.
-  const sendBackTitle = ownsB && !ownsA ? recipientCopy(locale).sendBackTitle : null;
+  const sendBack = ownsB && !ownsA ? recipientCopy(locale) : null;
   const receipt = receiptForOwner(
     ownId !== null,
     purchase,
@@ -330,7 +330,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
               lockedScore={<LockedScoreCard points={t.points} note={lockedScoreNote} />}
               yearLine={yearMatchBlock}
               paidSlot={paidSlot}
-              shareBox={<MatchShareBox state="locked" url={sharePath} title={sendBackTitle ?? matchMessages.shareTitle} surface="match" />}
+              shareBox={<MatchShareBox state="locked" url={sharePath} title={sendBack?.sendBackTitle ?? matchMessages.shareTitle} surface="match" />}
               tail={
                 <>
                   <PatchGrid columns={1} className="mt-8">
@@ -356,8 +356,9 @@ export default async function MatchPage({ params, searchParams }: Params) {
     <MatchShareBox
       state="unlocked"
       url={sharePath}
-      title={sendBackTitle ?? ui.share.match.title}
+      title={sendBack?.sendBackTitle ?? ui.share.match.title}
       note={ui.share.match.note}
+      freeNote={sendBack?.sendBackNote}
       surface="match"
       quiet={visitorFirst}
     />

@@ -74,6 +74,8 @@ export interface MatchShareBoxProps {
   title: string;
   /** 제목 아래 안내 한 줄. 연 궁합만 「다시 결제해야 해요」 안내를 넘긴다. 무료 열기면 그 자리에 무료 안내를 그린다. */
   note?: string;
+  /** 무료 열기에서 무료 안내 대신 그 줄에 그릴 글이다. 파는 판의 `note` 는 바꾸지 않는다. */
+  freeNote?: string;
   /** 공유 링크에 붙일 화면 표지(ADR-0076 6절). 있으면 `share_view`·`share_click` 도 보낸다. */
   surface?: ShareSurface;
   /** 이 화면의 채운 버튼이 다른 데 있으면 참이다. 상자의 버튼을 모두 테두리 버튼으로 그린다. */
@@ -102,7 +104,7 @@ function matchShareLabels(locale: string, existingCopy: string): { shareKakao: s
  * 클립보드가 막히면 결과 공유 상자처럼 아무것도 띄우지 않는다.
  * `section` 의 ref 는 `match_share_box_view` 관찰이 이미 쓴다. `share_view` 도 같은 요소를 같은 기준으로 보므로 그 관찰에 이어서 보낸다.
  */
-export function MatchShareBox({ state, url, title, note, surface, quiet = false }: MatchShareBoxProps): JSX.Element {
+export function MatchShareBox({ state, url, title, note, freeNote, surface, quiet = false }: MatchShareBoxProps): JSX.Element {
   const { locale, t: messages } = useI18n();
   const insideShareView = useInsideShareView();
   const labels = matchShareLabels(locale, messages.share.copy);
@@ -179,7 +181,7 @@ export function MatchShareBox({ state, url, title, note, surface, quiet = false 
         {note &&
           (isFreeOpen() ? (
             <p data-ux-key={UX_KEY_MATCH_FREE_NOTICE} className={`${KR_LABEL} mt-1`}>
-              {messages.share.match.freeNote}
+              {freeNote ?? messages.share.match.freeNote}
             </p>
           ) : (
             <p className={`${KR_LABEL} mt-1`}>{note}</p>

@@ -45,7 +45,7 @@
     "systemMore": "More about {name}",
     "matchTitle": "Couple compatibility, too",
     "match": [
-      "Once you've seen your results, send a link, and the other person only has to enter their date of birth. The compatibility score, where you click and where you clash: it's all free, and you can both see it at the same link.",
+      "Once you've seen your results, send a link, and the other person only has to enter their date of birth. The compatibility score, where you click and where you clash: it's all free. Once they send back the result link, you can both see it.",
       "Being alike isn't automatically a good thing. Deciding who takes the lead works better when you're different, but how you spend money works better when you're the same. Your compatibility results note, for each area, whether being alike or being different is the better fit."
     ],
     "faqTitle": "Frequently asked questions",
@@ -207,6 +207,7 @@
     "whoDefault": "the person who invited you",
     "title": "See how you match with {who}",
     "lead": "Just enter your date of birth to see your compatibility. The score and full reading are free. Send back the result link and you can both see it. No sign-up needed.",
+    "ownerLead": "Send the link below. The other person just adds a birth date. Ask them to send back the result link so you can see it too. It's all free.",
     "howTitle": "How we read compatibility",
     "howItems": [
       "<b>Temperaments work best when they differ.</b> If you both push to the front, you clash; if you both hang back, nothing gets going.",

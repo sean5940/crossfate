@@ -15,6 +15,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest";
 
 import { KR_LABEL } from "@/components/newyear/kr-ui";
+import { recipientCopy } from "@/components/recipient/copy";
 import { MatchShareBox, matchShareUrl } from "@/components/ShareBar";
 import { I18nProvider } from "@/i18n/client";
 import { SUPPORTED_LOCALES, type SupportedLocale } from "@/i18n/config";
@@ -84,6 +85,28 @@ it.each(SUPPORTED_LOCALES)("무료 열기면 %s 화면에도 옛 결제 안내�
   expect(match.freeNote.trim()).not.toBe("");
   expect(box.querySelector(FREE_NOTICE_SELECTOR)?.textContent).toBe(match.freeNote);
   expect(box.textContent).not.toContain(match.note);
+});
+
+it.each(SUPPORTED_LOCALES)("%s: 돌려보내라는 안내는 무료 안내 자리에만 들어가고 파는 판의 결제 안내를 바꾸지 않는다", (locale) => {
+  const { ui } = getMessages(locale);
+  const { sendBackNote } = recipientCopy(locale);
+  const draw = () =>
+    render(
+      <I18nProvider locale={locale} messages={pickClientMessages(ui)}>
+        <MatchShareBox state="unlocked" url={MATCH_PATH} title="제목" note={ui.share.match.note} freeNote={sendBackNote} />
+      </I18nProvider>,
+    ).container;
+
+  const free = draw();
+  expect(free.querySelector(FREE_NOTICE_SELECTOR)?.textContent).toBe(sendBackNote);
+  expect(free.querySelectorAll("p")).toHaveLength(1);
+  // 무료 안내 자리의 글이라 값이나 결제를 말하지 않는다.
+  expect(sendBackNote).not.toMatch(/[₩$\d]|결제|\bpay|\bbuy/i);
+
+  sale.freeOpen = false;
+  const sold = draw();
+  expect(sold.querySelector("p")?.textContent).toBe(ui.share.match.note);
+  expect(sold.textContent).not.toContain(sendBackNote);
 });
 
 it("잠긴 궁합처럼 안내 글을 넘기지 않으면 무료 안내도 그리지 않는다", () => {

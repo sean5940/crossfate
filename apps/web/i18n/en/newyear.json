@@ -94,7 +94,7 @@
       "title": "See next",
       "name": "2027 New Year Fortune",
       "desc": "Your year by Tojeong Bigyeol, zodiac sign and samjae",
-      "sharedNote": "{year} fortune for the {name} sign. Enter your birth date or year to see yours."
+      "sharedNote": "A shared {year} fortune · {name}. Enter your birth date or year to see yours."
     },
     "og": {
       "title": "2027 New Year Fortune",

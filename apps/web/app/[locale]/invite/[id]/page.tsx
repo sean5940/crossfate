@@ -135,7 +135,8 @@ export default async function InvitePage({ params }: Params) {
         role={role}
         // 닉네임이 없으면 "상대"라 "상대과의"가 되지 않게 틀이 받침을 본다.
         title={fmt(t.title, { who })}
-        lead={t.lead}
+        // 결과 링크를 보내는 쪽은 받은 사람이다. 만든 사람에게는 돌려받으라고 말한다.
+        lead={role === "owner" ? t.ownerLead : t.lead}
         form={form}
         howTo={howTo}
         sendLinkBox={sendLinkBox}
