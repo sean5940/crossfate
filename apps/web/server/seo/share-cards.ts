@@ -23,6 +23,7 @@ import { koreanNameCopy, koreanNameHowCopy, koreanNameTexts } from "@/content/ko
 import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
 import { methodCopy } from "@/content/method";
 import { lunarCopy } from "@/content/lunar";
+import { pairCopy } from "@/content/pair-match";
 import type { TypePageLocale } from "@/content/type-pages/locales";
 import { abroadYearCopy } from "@/content/year-abroad";
 import { zodiacMatchUi } from "@/content/zodiac-match";
@@ -32,6 +33,7 @@ import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { isKoreanNameIndexedLocale, type KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { isLunarLocale } from "@/i18n/lunar-locales";
+import { isMatchPageLocale } from "@/i18n/match-page-locales";
 import { getMessages } from "@/i18n/messages";
 import type { ZodiacMatchLocale } from "@/i18n/zodiac-match-locales";
 import { isMethodLocale } from "@/i18n/method-locales";
@@ -237,6 +239,11 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   },
   zodiac_match_index: (page, locale) => ({ ...headed(page, locale), art: { kind: "pair", ...FIRST_PAIR } }),
   zodiac_match: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: DDI_SLUGS.filter((slug) => slug === page.slug) } }),
+  pair_match: (page, locale) => {
+    if (!isMatchPageLocale(locale)) throw new Error(`${locale} 의 두 생일 궁합 글이 없습니다`);
+    // 위 글자가 서로 짝인 두 날이다. 쇠 활자의 띠는 종이색에 묻혀 쇠가 없는 날로 골랐다.
+    return { file: fileOf(page), ...pairCopy(locale).share, art: { kind: "paper", days: [{ stem: "계", branch: "묘" }, { stem: "무", branch: "진" }] } };
+  },
   method: (page, locale) => {
     if (!isMethodLocale(locale)) throw new Error(`${locale} 의 사주 계산 방법 글이 없습니다`);
     const { pillars } = methodExample("seoul");

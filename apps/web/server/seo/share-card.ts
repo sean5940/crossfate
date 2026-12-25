@@ -36,6 +36,8 @@ export type ShareArt =
   | { kind: "sinsal"; slugs: readonly CardSlug[] }
   /** 나무 활자 여덟 개다. 기둥 넷을 화면과 같은 차례로 담는다. */
   | { kind: "types"; pillars: readonly { stem: Stem; branch: Branch }[] }
+  /** 접은 금이 있는 종이 한 장의 양 끝에 두 사람이 태어난 날의 활자를 세운다. */
+  | { kind: "paper"; days: readonly [{ stem: Stem; branch: Branch }, { stem: Stem; branch: Branch }] }
   /** 일간 카드다. 빗댄 물건 그림에 그 글자의 활자를 얹는다. */
   | { kind: "stem"; stem: Stem; id: StemId; element: SajuElement };
 

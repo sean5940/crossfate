@@ -30,8 +30,8 @@ export function restOf(path: string): string {
   return path;
 }
 
-/** restOf(path) 의 첫 조각이 result·match·invite 가운데 하나인 경로다. */
+/** restOf(path) 의 첫 조각이 result·match·invite 가운데 하나인 경로다. `/match` 한 마디는 누구나 보는 궁합 쪽이라 뺀다. */
 export function privateLike(path: string): boolean {
-  const [first = ""] = restOf(path).split("/").filter((part) => part !== "");
-  return first === "result" || first === "match" || first === "invite";
+  const [first = "", ...rest] = restOf(path).split("/").filter((part) => part !== "");
+  return first === "result" || first === "invite" || (first === "match" && rest.length > 0);
 }

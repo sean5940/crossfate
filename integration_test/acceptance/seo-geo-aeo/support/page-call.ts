@@ -88,6 +88,7 @@ export function pageCall(url: string): PageTarget {
     if (tail === undefined) return { module: `${APP}/zodiac-match/page.tsx`, params: { locale } };
     return { module: `${APP}/zodiac-match/[slug]/page.tsx`, params: { locale, slug: tail } };
   }
+  if (head === "match" && tail === undefined) return { module: `${APP}/match/page.tsx`, params: { locale } };
   if (head === "lunar" && tail === undefined) return { module: `${APP}/lunar/page.tsx`, params: { locale } };
   if (head === "sinsal" && more.length === 0) {
     if (tail === undefined) return { module: `${APP}/sinsal/page.tsx`, params: { locale } };

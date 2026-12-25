@@ -10,7 +10,7 @@ import { getGuideArticles } from "@/server/guides/guide-source";
 import { ENV_OPS, OTHER_ORIGIN, PROD_ORIGIN, TYPE_SLUGS } from "./support/constants";
 import { renderUrl } from "./support/page-call";
 import { pathOf } from "./support/paths";
-import { BIRTH_YEAR_PATHS, CALENDAR_PATHS, DATE_TOOL_PATHS, KOREAN_NAME_PATHS, LUNAR_PATHS, METHOD_PATHS, SINSAL_PATHS, SONNAL_PATHS, pp, ZODIAC_MATCH_PATHS, ZODIAC_PATHS } from "./support/public-urls";
+import { BIRTH_YEAR_PATHS, CALENDAR_PATHS, DATE_TOOL_PATHS, KOREAN_NAME_PATHS, LUNAR_PATHS, METHOD_PATHS, SINSAL_PATHS, SONNAL_PATHS, pp, PAIR_MATCH_PATHS, ZODIAC_MATCH_PATHS, ZODIAC_PATHS } from "./support/public-urls";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
 import { attempt, blockType, errorText, firstH1Text, jsonLdRaws, jsonLdValues, metadataOf, stubEnvs } from "./support/tc-helpers";
 
@@ -225,7 +225,7 @@ function expectedTypeCounts(path: string, hasFaq: boolean): Record<string, numbe
   if (rest === "/") {
     counts.WebSite = 1;
     counts.Organization = 1;
-  } else if ([...BIRTH_YEAR_PATHS, ...CALENDAR_PATHS, ...SINSAL_PATHS, ...KOREAN_NAME_PATHS, ...METHOD_PATHS, ...LUNAR_PATHS, ...ZODIAC_PATHS, ...ZODIAC_MATCH_PATHS, "/manse", "/newyear/card", "/newyear/tojeong", "/newyear/ddi"].includes(rest) || rest.startsWith("/newyear/ddi/")) {
+  } else if ([...BIRTH_YEAR_PATHS, ...CALENDAR_PATHS, ...SINSAL_PATHS, ...KOREAN_NAME_PATHS, ...METHOD_PATHS, ...LUNAR_PATHS, ...ZODIAC_PATHS, ...ZODIAC_MATCH_PATHS, ...PAIR_MATCH_PATHS, "/manse", "/newyear/card", "/newyear/tojeong", "/newyear/ddi"].includes(rest) || rest.startsWith("/newyear/ddi/")) {
     counts.WebPage = 1;
     counts.BreadcrumbList = 1;
   } else if (/^\/(type|system|compare)\//.test(rest) || ["/type", "/santong", "/bell", "/newyear", "/newyear/family", ...DATE_TOOL_PATHS, ...SONNAL_PATHS].includes(rest)) counts.WebPage = 1;
