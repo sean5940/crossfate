@@ -1,0 +1,75 @@
+/**
+ * 제야의 종 화면의 언어별 글이다. 세 언어 글이 다 딸려 오므로 서버에서만 부르고 브라우저에는 한 언어의 것만 넘긴다.
+ * `lines` 는 번째마다 정해진 글이고 `reading` 은 출처가 있는 읽을거리다. 둘은 확인을 마친 글이라 화면에서 고쳐 쓰지 않는다.
+ */
+import type { BellLocale } from "@/i18n/bell-locales";
+
+import copyEn from "./copy/en.json";
+import copyJa from "./copy/ja.json";
+import copyKo from "./copy/ko.json";
+import linesEn from "./lines/en.json";
+import linesJa from "./lines/ja.json";
+import linesKo from "./lines/ko.json";
+import readingEn from "./reading/en.json";
+import readingJa from "./reading/ja.json";
+import readingKo from "./reading/ko.json";
+
+export type BellCopy = typeof copyKo;
+export type BellPlayCopy = BellCopy["play"];
+export type BellShareCopy = BellCopy["share"];
+
+export interface BellLine {
+  n: number;
+  /** 1~12. 지난 한 해를 1월부터 차례로 보낸다. */
+  month: number;
+  send: string;
+  /** 새해에 맞는 것. 108번 치는 언어는 달마다 마지막 번째에만 있다. */
+  receive?: string;
+}
+
+export interface BellReadingItem {
+  id: string;
+  title: string;
+  body: string;
+  sources: readonly { title: string; url: string }[];
+}
+
+interface RawReading {
+  id?: string;
+  title: string;
+  body: string;
+  sources: readonly (string | { title: string; url: string })[];
+}
+
+interface BellTexts {
+  copy: BellCopy;
+  lines: readonly BellLine[];
+  reading: readonly RawReading[];
+}
+
+const TEXTS: Readonly<Record<BellLocale, BellTexts>> = {
+  ko: { copy: copyKo, lines: linesKo, reading: readingKo },
+  en: { copy: copyEn, lines: linesEn, reading: readingEn },
+  ja: { copy: copyJa, lines: linesJa, reading: readingJa },
+};
+
+export function bellCopy(locale: BellLocale): BellCopy {
+  return TEXTS[locale].copy;
+}
+
+export function bellLines(locale: BellLocale): readonly BellLine[] {
+  return TEXTS[locale].lines;
+}
+
+/** 때가 정해진 읽을거리다. 행사가 끝나면 화면에서 뺀다. */
+export const CEREMONY_READING_ID = "when_where";
+
+/** 출처에 이름이 없으면 사이트 주소를 이름으로 쓴다. */
+export function bellReading(locale: BellLocale): readonly BellReadingItem[] {
+  return TEXTS[locale].reading.map(({ id, title, body, sources }, i) => ({
+    id: id ?? `reading_${i + 1}`,
+    title,
+    body,
+    sources: sources.map((source) => (typeof source === "string" ? { title: new URL(source).hostname.replace(/^www\./, ""), url: source } : source)),
+  }));
+}

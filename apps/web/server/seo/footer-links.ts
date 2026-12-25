@@ -5,6 +5,7 @@
 import { frameCopy } from "@/components/ui/frame-copy";
 import { dateToolCopy } from "@/content/date-tools";
 import type { AppLocale } from "@/i18n/config";
+import { NEWYEAR_TARGET_YEAR } from "@/server/newyear/constants";
 
 import { publicPageHeading } from "./page-seo";
 import { listPublicPages, type PublicPage } from "./public-pages";
@@ -15,8 +16,17 @@ export interface FooterLink {
   label: string;
 }
 
-const TOOL_KEYS = ["newyear", "omikuji", "date_tool:manse", "date_tool:iljin", "date_tool:taekil", "sonnal:index"];
-const READING_KEYS = ["guide_index", "type_index"];
+const TOOL_KEYS = [
+  "newyear",
+  "omikuji",
+  "date_tool:manse",
+  "date_tool:iljin",
+  "date_tool:taekil",
+  "sonnal:index",
+  "age",
+  "samjae",
+];
+const READING_KEYS = [`year_info:${NEWYEAR_TARGET_YEAR}`, "guide_index", "type_index"];
 
 /** 화면 제목이 긴 쪽은 짧은 이름을 쓴다. */
 function labelOf(page: PublicPage, locale: AppLocale): string {
