@@ -13,7 +13,7 @@ export function letterNames(letters: readonly string[], part: Spot["part"] = "br
 }
 
 export function hasBatchim(word: string): boolean {
-  const code = (word.trim().at(-1) ?? "").charCodeAt(0);
+  const code = word.trim().slice(-1).charCodeAt(0);
   return code >= 0xac00 && code <= 0xd7a3 && (code - 0xac00) % 28 !== 0;
 }
 
