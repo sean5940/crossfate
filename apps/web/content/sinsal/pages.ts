@@ -424,9 +424,9 @@ export const SINSAL_PAGES: Readonly<Record<CardSlug, SinsalPage>> = {
       "회의가 길어지면 오늘은 여기까지 정하자고 말하는 쪽일지도 몰라요.",
     ],
     near: [
-      { slug: "hyeonchimsal", difference: "괴강은 날 기둥 하나를 보고 현침은 네 기둥의 글자를 모두 봐요." },
+      { slug: "hyeonchimsal", difference: "괴강은 날 기둥 하나를 보고 현침은 여덟 자리를 하나씩 훑어요." },
       { slug: "yanginsal", difference: "괴강은 두 글자가 붙은 간지를 보고 양인은 네 지지에서 글자 하나를 찾아요." },
-      { slug: "cheoneulgwiin", difference: "귀인은 진과 술에 앉지 않고 괴강 날에는 진이나 술이 있어요." },
+      { slug: "cheoneulgwiin", difference: "천을귀인이 되는 글자에는 진도 술도 없어요. 괴강은 날 지지가 진이나 술일 때만 나와요." },
     ],
     sources: ["yeonhae", "sammyeong6", "sammyeong7", "sinbong", "kim_sinsal"],
   },
