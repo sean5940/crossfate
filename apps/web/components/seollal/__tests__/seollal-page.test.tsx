@@ -198,7 +198,7 @@ describe("휴가 고르기", () => {
     expect(filled()).toBe(9);
     fireEvent.click(byKey("send"));
     await screen.findByText(SEOLLAL_COPY.send.copied);
-    expect(copied.mock.calls).toEqual([["https://crossfate.app/seollal?utm_source=seollal_share&utm_medium=share"]]);
+    expect(copied.mock.calls).toEqual([["저는 설에 2월 6일 토요일부터 14일 일요일까지 쉬어요. 언제 쉬세요?\nhttps://crossfate.app/seollal?utm_source=seollal_share&utm_medium=share"]]);
     expect(sent.mock.calls).toEqual([]);
     expect(document.cookie).toBe("");
     // 엿듣는 길이 살아 있는지 확인한다.

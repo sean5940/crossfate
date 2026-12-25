@@ -123,13 +123,21 @@ describe("주소 복사", () => {
     expect((await open()).buttons()).toEqual([share.copyPrimary]);
   });
 
-  it("카카오톡을 받는 동안에는 둘 다 두고 받지 못하면 하나로 줄인다", async () => {
+  it("카카오톡은 누를 때 받고 받지 못하면 주소를 복사하고 버튼을 하나로 줄인다", async () => {
+    const writeText = clipboard();
+    const script = () => document.head.querySelector('script[src*="kakao"]');
     const screen = await open(KAKAO_TEST_JS_KEY);
-    expect(screen.buttons()).toEqual([share.copyPrimary, share.copy]);
+    expect(screen.buttons()).toEqual([share.kakao, share.copy]);
+    expect(script()).toBeNull();
+    await screen.press("share_kakao");
+    expect(screen.main()).toHaveProperty("disabled", true);
     await act(async () => {
-      document.head.querySelector('script[src*="kakao"]')!.dispatchEvent(new Event("error"));
+      script()!.dispatchEvent(new Event("error"));
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
-    expect(screen.buttons()).toEqual([share.copyPrimary]);
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(URL_TO_SHARE);
+    expect([screen.buttons(), screen.status()]).toEqual([[share.copyPrimary], share.copied]);
+    expect(shared()).toEqual([{ kind: "tojeong", method: "copy", lang: "ko" }]);
   });
 
   it.each(["share_kakao", "share_copy"])("공유 창이 막힌 기기에서 %s 이 주소를 한 번 복사하고 알린다", async (name) => {

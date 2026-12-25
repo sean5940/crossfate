@@ -1,5 +1,10 @@
 // @vitest-environment jsdom
-/** 신년 입력·결과·내 결과·공유로 연 결과 화면의 인수 시험이다. */
+/**
+ * 신년 입력·결과·내 결과·공유로 연 결과 화면의 인수 시험이다.
+ *
+ * 2026-12-26: 카카오 SDK 를 쪽을 열 때가 아니라 보내기를 누를 때 받게 바꿨다(ADR-0132). TC-005 는 전에는 받지 못한 것을
+ * 안 뒤의 버튼을 눌렀고 이제는 누른 뒤에 받지 못해도 주소가 복사되고 버튼이 주소 복사로 바뀌는지 본다. 지키는 약속은 그대로다.
+ */
 import { act, fireEvent } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -288,15 +293,18 @@ describe("신년 결과 화면", () => {
           await settle();
 
           const main = onlyUx(root, "02.share_kakao", where);
-          expect(main.getAttribute("data-share-method"), `${where}: 방법`).toBe("copy");
-          expect(visibleText(main), `${where}: 글`).toBe(COPY[locale].shareCopy);
-          // 보내는 길이 복사뿐이면 같은 일을 하는 버튼을 둘 두지 않는다.
-          expect(root.querySelector(uxKey("02.share_copy")), `${where}: 보조 복사 버튼`).toBeNull();
+          // SDK 는 누를 때 받는다. 누르기 전에는 받지 못할 것을 모른다(ADR-0132).
+          expect(main.getAttribute("data-share-method"), `${where}: 누르기 전 방법`).toBe(kakaoKey === null ? "copy" : "kakao");
+          expect(document.querySelector('script[src*="kakao"]'), `${where}: 누르기 전 카카오 접속`).toBeNull();
           await click(main);
           await until(() => clipboard.texts.length > 0);
           await settle();
 
           expect(clipboard.texts, `${where}: 복사한 글`).toEqual([url]);
+          expect(main.getAttribute("data-share-method"), `${where}: 방법`).toBe("copy");
+          expect(visibleText(main), `${where}: 글`).toBe(COPY[locale].shareCopy);
+          // 보내는 길이 복사뿐이면 같은 일을 하는 버튼을 둘 두지 않는다.
+          expect(root.querySelector(uxKey("02.share_copy")), `${where}: 보조 복사 버튼`).toBeNull();
           expectAnnounced(root, COPY[locale].copied, where, '[role="status"]');
           errors.expectNone(where);
         }

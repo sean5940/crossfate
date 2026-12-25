@@ -176,12 +176,12 @@ describe("두 이름을 넣으면", () => {
     expect(by("go")).toBeNull();
   });
 
-  it("공유 창이 없으면 주소를 복사하고 복사도 막히면 주소를 보인다", async () => {
+  it("공유 창이 없으면 글과 주소를 복사하고 복사했다고 알린다", async () => {
     Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
     await open();
     await write("mine", "김하늘");
     await press("blank");
-    expect(written).toHaveBeenCalledWith(`${PAGE}?utm_source=name_share&utm_medium=share#7.5.8`);
+    expect(written).toHaveBeenCalledWith(`${copy.result.shareText}\n${PAGE}?utm_source=name_share&utm_medium=share#7.5.8`);
     expect(text()).toContain(copy.result.copied);
   });
 });

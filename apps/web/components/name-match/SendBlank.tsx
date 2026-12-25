@@ -1,4 +1,4 @@
-/** 내 획수만 놓인 빈 칸을 보내는 단추다. 기기의 공유 창을 먼저 열고 없거나 열지 못하면 주소를 복사한다. */
+/** 내 획수만 놓인 빈 칸을 보내는 단추다. 기기의 공유 창을 먼저 열고 없거나 열지 못하면 글과 주소를 복사한다. */
 import { useState, type JSX } from "react";
 
 import { KR_BODY, KR_LABEL, KrIcon } from "@/components/newyear/kr-ui";
@@ -27,11 +27,12 @@ export function SendBlank({
 }): JSX.Element {
   const [notice, setNotice] = useState<"none" | "copied" | "denied">("none");
   const url = blankUrl(pageUrl, strokes);
+  const message = `${copy.shareText}\n${url}`;
 
   async function send() {
     setNotice("none");
     if (canNativeShare() && (await nativeShare({ url, file: null, text: copy.shareText })) !== "failed") return;
-    setNotice(await copyShareUrl(url));
+    setNotice(await copyShareUrl(message));
   }
 
   return (
@@ -42,7 +43,7 @@ export function SendBlank({
       </Button>
       <div role="status" className={KR_LABEL}>
         {notice === "none" ? null : <p className="mt-2">{notice === "copied" ? copy.copied : copy.copyFailed}</p>}
-        {notice === "denied" ? <p className={`${KR_BODY} mt-1 break-all select-all`}>{url}</p> : null}
+        {notice === "denied" ? <p className={`${KR_BODY} mt-1 break-all whitespace-pre-line select-all`}>{message}</p> : null}
       </div>
     </>
   );
