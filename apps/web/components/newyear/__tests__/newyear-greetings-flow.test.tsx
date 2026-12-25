@@ -144,19 +144,97 @@ describe("연하장 보내기", () => {
     expect(screen.getByAltText(send.savedAlt)).toBeTruthy();
   });
 
-  it("공유 창이 없고 복사도 막히면 복사했다고 말하지 않고 그림만 남긴다", async () => {
+  it("공유 창이 없고 복사도 막히면 그림 아래에 글과 주소를 적어 손으로 복사하게 한다", async () => {
     writeText.mockRejectedValue(new Error("막힘"));
     open();
     await press(send.image);
-    expect(status()).toBe(send.saved);
+    expect(status()).toContain(send.saved);
+    expect(status()).not.toContain(send.sent);
     expect(screen.getByAltText(send.savedAlt)).toBeTruthy();
+    expect(screen.getByText(send.copyFailed)).toBeTruthy();
+    expect(status()).toMatch(/양 어른 글\nhttp.*\/newyear\/ddi\?utm_source=card_share&utm_medium=share$/);
+    // 주소가 나가지 않았다.
+    expect(screen.queryByText(send.addressAny)).toBeNull();
   });
 
   it("「그림 저장」 은 복사하지 않는다", async () => {
     open();
+    expect(screen.getByText(send.addressAny)).toBeTruthy();
     await press(send.save);
     expect(writeText).not.toHaveBeenCalled();
     expect(status()).toBe(send.saved);
+    // 그림만 만들었으므로 주소가 함께 간다고 말하지 않는다.
+    expect(screen.queryByText(send.addressAny)).toBeNull();
+  });
+
+  it("그리는 동안 거듭 눌러도 한 번만 나가고 공유 창이 떠 있는 동안에는 풀려 있다", async () => {
+    let drawn = (_: Blob) => {};
+    vi.mocked(drawCardPicture).mockImplementationOnce(() => new Promise((done) => (drawn = done)));
+    share.mockReturnValue(new Promise(() => {}));
+    withShareSheet();
+    open();
+    await press(send.image);
+    const locked = [screen.getByText(send.image), screen.getByText(send.save)] as HTMLButtonElement[];
+    for (const button of locked) {
+      expect([button.getAttribute("aria-disabled"), button.getAttribute("aria-busy"), button.disabled]).toEqual(["true", "true", false]);
+      await act(async () => fireEvent.click(button));
+    }
+    await act(async () => drawn(new Blob(["그림"], { type: "image/png" })));
+    expect(drawCardPicture).toHaveBeenCalledOnce();
+    expect(writeText).toHaveBeenCalledOnce();
+    expect(share).toHaveBeenCalledOnce();
+    expect(HTMLAnchorElement.prototype.click).not.toHaveBeenCalled();
+    for (const button of locked) expect(button.getAttribute("aria-disabled")).toBeNull();
+  });
+
+  /** 안내가 접히면 글 칸이 `shift` 만큼 밀린 것으로 꾸민다. */
+  const shiftField = (shift: number) => {
+    const field = screen.getByLabelText(form.text);
+    const moved = () => (screen.queryByAltText(send.savedAlt) === null ? shift : 0);
+    vi.spyOn(field, "getBoundingClientRect").mockImplementation(() => new DOMRect(0, 400 + moved(), 300, 150));
+  };
+
+  it.each([
+    ["글", () => screen.getByLabelText(form.text), -262, [[{ top: -262, behavior: "instant" }]]],
+    ["이름", () => document.querySelector('input[type="text"]')!, -262, [[{ top: -262, behavior: "instant" }]]],
+    ["브라우저가 스스로 되돌린 뒤의 글", () => screen.getByLabelText(form.text), 0, []],
+  ])("%s 칸을 고쳐 위쪽 그림이 접히면 밀린 만큼만 화면을 되돌린다", async (_, target, shift, calls) => {
+    const scrollBy = vi.spyOn(window, "scrollBy").mockImplementation(() => {});
+    open();
+    await press(send.save);
+    shiftField(shift);
+    fireEvent.change(target(), { target: { value: "고친 글" } });
+    expect(screen.queryByAltText(send.savedAlt)).toBeNull();
+    expect(scrollBy.mock.calls).toEqual(calls);
+  });
+
+  it("위쪽 띠 칸을 눌러 그림이 접힐 때는 화면을 움직이지 않는다", async () => {
+    const scrollBy = vi.spyOn(window, "scrollBy").mockImplementation(() => {});
+    open();
+    await press(send.save);
+    shiftField(-262);
+    fireEvent.click(screen.getByLabelText("호랑이"));
+    expect(screen.queryByAltText(send.savedAlt)).toBeNull();
+    expect(scrollBy).not.toHaveBeenCalled();
+  });
+
+  it("글이나 이름을 고친 때만 이름 칸 아래에 테두리 단추가 나오고 같은 그림을 보낸다", async () => {
+    open();
+    const edited = () => document.querySelector('[data-ux-key="ux.newyear_card.01.send_edited"]');
+    const nameBox = document.querySelector('input[type="text"]')!;
+    expect(edited()).toBeNull();
+    fireEvent.change(nameBox, { target: { value: "지은" } });
+    const button = edited()!;
+    expect(button.textContent).toBe(send.image);
+    expect(button.className).not.toContain("bg-(--kr-hongwha)");
+    expect(nameBox.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await act(async () => fireEvent.click(button));
+    expect(status()).toBe(send.sent);
+    expect(writeText.mock.lastCall?.[0]).toContain("양 어른 글\n지은\n");
+    fireEvent.change(nameBox, { target: { value: "" } });
+    expect(edited()).toBeNull();
+    fireEvent.change(screen.getByLabelText(form.text), { target: { value: "고친 글" } });
+    expect(edited()).not.toBeNull();
   });
 
   it.each([
@@ -201,7 +279,7 @@ describe("연하장 보내기", () => {
     open();
     fireEvent.change(screen.getByLabelText(form.text), { target: { value: "외할머니께" } });
     fireEvent.change(document.querySelector('input[type="text"]')!, { target: { value: "지은" } });
-    await press(send.image);
+    await act(async () => fireEvent.click(screen.getAllByText(send.image)[0]!));
     await press(send.text);
     const urls = [...share.mock.calls.map(([data]) => data.url ?? ""), writeText.mock.lastCall?.[0].split("\n").at(-1) ?? ""];
     expect(urls).toHaveLength(3);

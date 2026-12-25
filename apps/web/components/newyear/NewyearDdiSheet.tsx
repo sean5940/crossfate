@@ -91,8 +91,8 @@ export function NewyearDdiSheet({ locale, slug, story = null }: { locale: Newyea
       <NewyearBar locale={locale} backHref={publicPath(locale, "")} backUxKey={uxKey("back")} />
       <NewyearCrumbs locale={locale} current={fillCopy(copy.result.ddiName, { name })} />
 
-      {/* 넓은 폭의 첫 줄 96 은 버튼 조각의 높이다. auto 로 두면 두 줄에 걸친 머리 조각이 이 줄을 늘려 버튼 아래가 빈다. */}
-      <div className="grid gap-0.5 min-[1100px]:max-w-[936px] min-[1100px]:grid-cols-[minmax(0,576fr)_minmax(0,336fr)] min-[1100px]:grid-rows-[96px_auto_auto_1fr] min-[1100px]:gap-x-6">
+      {/* 넓은 폭의 첫 줄은 버튼 조각이고 96 은 그 최소 높이다. 최소 높이 없이 auto 로만 두면 두 줄에 걸친 머리 조각이 이 줄을 늘려 버튼 아래가 빈다. */}
+      <div className="grid gap-0.5 min-[1100px]:max-w-[936px] min-[1100px]:grid-cols-[minmax(0,576fr)_minmax(0,336fr)] min-[1100px]:grid-rows-[minmax(96px,auto)_auto_auto_1fr] min-[1100px]:gap-x-6">
         <div className="relative z-10 grid min-w-0 min-[1100px]:col-start-1 min-[1100px]:row-span-2 min-[1100px]:row-start-1">
           <NewyearHeadPanel
             title={newyearDdiPageHeading(slug, locale)}
