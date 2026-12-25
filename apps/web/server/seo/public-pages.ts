@@ -30,7 +30,7 @@ import { SONNAL_MONTHS, sonnalHref } from "@/lib/date-tools/sonnal";
 import { HWANGAP_PATH } from "@/lib/hwangap/paths";
 import { LEGAL_SLUGS, legalDocs } from "@/lib/legal";
 import { JEOLGI_PATH } from "@/lib/jeolgi/paths";
-import { JESA_49JAE_PATH, JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
+import { JESA_49JAE_PATH, JESA_JIBANG_PATH, JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
 import { KOREAN_NAME_HOW_PATH, KOREAN_NAME_PATH } from "@/lib/korean-name/paths";
 import { METHOD_PATH } from "@/lib/method/paths";
 import { LUNAR_PATH } from "@/lib/lunar/paths";
@@ -88,6 +88,7 @@ export type PublicPageKind =
   | "hwangap"
   | "jesa_sang"
   | "jesa"
+  | "jesa_jibang"
   | "jesa_49jae"
   | "jeolgi";
 
@@ -142,6 +143,7 @@ export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | read
   name_match: NAME_MATCH_LOCALES,
   hwangap: HWANGAP_LOCALES,
   jesa_sang: JESA_LOCALES,
+  jesa_jibang: JESA_LOCALES,
   jesa: JESA_LOCALES,
   jesa_49jae: JESA_LOCALES,
   jeolgi: JEOLGI_LOCALES,
@@ -298,7 +300,7 @@ export function listPublicPages(env?: Env): readonly PublicPage[] {
   const hwangapPaths = new Map(localesOf("hwangap").map((l) => [l, publicPath(l, HWANGAP_PATH)]));
   if (hwangapPaths.size > 0) pages.push(entry("hwangap", "hwangap", null, hwangapPaths));
 
-  for (const [kind, path] of [["jesa_sang", JESA_SANG_PATH], ["jesa", JESA_PATH], ["jesa_49jae", JESA_49JAE_PATH], ["jeolgi", JEOLGI_PATH]] as const) {
+  for (const [kind, path] of [["jesa_sang", JESA_SANG_PATH], ["jesa", JESA_PATH], ["jesa_jibang", JESA_JIBANG_PATH], ["jesa_49jae", JESA_49JAE_PATH], ["jeolgi", JEOLGI_PATH]] as const) {
     const paths = new Map(localesOf(kind).map((l) => [l, publicPath(l, path)]));
     if (paths.size > 0) pages.push(entry(kind, kind, null, paths));
   }

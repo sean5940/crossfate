@@ -265,6 +265,7 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
       if (!isHwangapLocale(locale)) throw missing(page, locale);
       return withBrand(fmt(HWANGAP_COPY.seo.title, { year: hwangapClock(now).titleYear }), locale);
     case "jesa_sang":
+    case "jesa_jibang":
     case "jesa":
     case "jesa_49jae":
       if (!isJesaLocale(locale)) throw missing(page, locale);
@@ -436,6 +437,7 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
       if (!isHwangapLocale(locale)) throw missing(page, locale);
       return HWANGAP_COPY.heading;
     case "jesa_sang":
+    case "jesa_jibang":
     case "jesa":
     case "jesa_49jae":
       if (!isJesaLocale(locale)) throw missing(page, locale);

@@ -20,6 +20,7 @@ import { BRANCH_ELEMENT, BRANCH_GLYPHS, BRANCHES, STEM_ELEMENT, STEM_GLYPHS, STE
 import type { SajuElement } from "../../content/date-tools/codes.ts";
 
 import { koreanNameCopy, koreanNameTexts } from "../../content/korean-name/index.ts";
+import jibangGlyphs from "../../content/jesa/jibang-glyphs.json" with { type: "json" };
 import glyphs from "../../content/korean-name/glyphs.json" with { type: "json" };
 import { KR_TOKENS } from "../../lib/design/kr-tokens.ts";
 import { koreanNameHref } from "../../lib/korean-name/address.ts";
@@ -461,6 +462,17 @@ function tableArt({ rows }: Extract<ShareArt, { kind: "table" }>): Box {
   return { type: "img", props: { src: `data:image/png;base64,${Buffer.from(png).toString("base64")}`, width: ART_WIDTH, height } };
 }
 
+/** 나란히 놓은 지방 두 장이다. 가운데 회색 띠는 화면에서 본관과 성이 비었을 때와 같은 띠다. */
+function jibangArt(): Box {
+  const paper = (x: number, chars: string) => {
+    const glyph = [...chars].map((char, at) => `<path transform="translate(${x + 35} ${268 + at * 62}) scale(0.05)" d="${(jibangGlyphs as Readonly<Record<string, string>>)[char] ?? ""}"/>`);
+    return `<g fill="${COLOR["kr-ottchil"]}"><rect x="${x}" y="34" width="120" height="412" fill="#fff" stroke="${COLOR["kr-seam-day"]}" stroke-width="2"/><rect x="${x + 36}" y="72" width="48" height="176" fill="${COLOR["kr-seam"]}"/>${glyph.join("")}</g>`;
+  };
+  const source = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ART_WIDTH} ${ART_HEIGHT}"><rect width="${ART_WIDTH}" height="${ART_HEIGHT}" fill="${COLOR["kr-yeonssuk"]}"/>${paper(97, "신위")}${paper(253, "\u795e\u4f4d")}</svg>`;
+  const png = new Resvg(source, { fitTo: { mode: "width", value: ART_WIDTH } }).render().asPng();
+  return { type: "img", props: { src: `data:image/png;base64,${Buffer.from(png).toString("base64")}`, width: ART_WIDTH, height: ART_HEIGHT } };
+}
+
 export async function drawArt(art: ShareArt, fontFile: string, family: string): Promise<Box> {
   switch (art.kind) {
     case "service":
@@ -503,6 +515,8 @@ export async function drawArt(art: ShareArt, fontFile: string, family: string): 
       return feastArt(art, fontFile, family);
     case "table":
       return tableArt(art);
+    case "jibang":
+      return jibangArt();
     case "name":
       return hero(await nameCard(art, fontFile, family));
     case "sinsal":

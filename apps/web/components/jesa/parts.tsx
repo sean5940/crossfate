@@ -1,4 +1,4 @@
-/** 두 쪽이 함께 쓰는 틀과 작은 부품이다. */
+/** 세 쪽이 함께 쓰는 틀과 작은 부품이다. */
 import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
@@ -9,10 +9,12 @@ import { frameCopy } from "@/components/ui/frame-copy";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { dateToolCopy } from "@/content/date-tools";
 import { JESA_COMMON } from "@/content/jesa/common";
+import { JESA_ENTRY } from "@/content/jesa/entry";
 import { JESA_CHECKED, JESA_SOURCES, type JesaSourceKey } from "@/content/jesa/sources";
 import { fmt } from "@/i18n/format";
 import type { JesaLocale } from "@/i18n/jesa-locales";
 import { publicPath } from "@/i18n/public-path";
+import { JESA_JIBANG_PATH } from "@/lib/jesa/paths";
 
 import { type JesaPage, jesaKey } from "./keys";
 
@@ -142,5 +144,14 @@ export function Sources({ page, locale, keys }: { page: JesaPage; locale: JesaLo
         ))}
       </ul>
     </KrPiece>
+  );
+}
+
+/** 지방을 말하는 글 옆에서 지방 쓰는 법으로 간다. */
+export function SeeJibang({ page, locale, className }: { page: JesaPage; locale: JesaLocale; className: string }): JSX.Element {
+  return (
+    <Link href={publicPath(locale, JESA_JIBANG_PATH)} prefetch={false} data-print-hide="" data-ux-key={jesaKey(page, "to_jibang")} className={`${KR_LABEL} ${className} inline-flex min-h-11 items-center underline underline-offset-4`}>
+      {JESA_ENTRY[locale].seeJibang}
+    </Link>
   );
 }

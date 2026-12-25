@@ -1,4 +1,4 @@
-/** 제사상 차림과 제사 순서의 메타와 구조화 데이터다. */
+/** 제사상 차림, 제사 순서, 지방 쓰는 법의 메타와 구조화 데이터다. */
 import type { Metadata } from "next";
 
 import { frameCopy } from "@/components/ui/frame-copy";

@@ -38,6 +38,7 @@ const TOOL_KEYS = [
   "lunar",
   "jesa_sang",
   "jesa",
+  "jesa_jibang",
   "jesa_49jae",
   "jeolgi",
   "korean_name",

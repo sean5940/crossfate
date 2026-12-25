@@ -167,8 +167,8 @@ export function hwangapPaths(l: string): readonly string[] {
   return l === "ko" ? HWANGAP_PATHS : [];
 }
 
-/** 제사상 차림, 제사 순서, 49재와 삼우제 날짜다. 한국어에만 있다. 손으로 적은 값이다. */
-export const JESA_PATHS: readonly string[] = ["/jesa/sang", "/jesa", "/jesa/49jae"];
+/** 제사상 차림, 제사 순서, 지방 쓰는 법, 49재와 삼우제 날짜다. 한국어에만 있다. 손으로 적은 값이다. */
+export const JESA_PATHS: readonly string[] = ["/jesa/sang", "/jesa", "/jesa/jibang", "/jesa/49jae"];
 
 export function jesaPaths(l: string): readonly string[] {
   return l === "ko" ? JESA_PATHS : [];

@@ -30,7 +30,7 @@ import { dateToolHref } from "@/lib/date-tools/entries";
 import { todayInKorea } from "@/lib/date-tools/today";
 import { HWANGAP_PATH } from "@/lib/hwangap/paths";
 import { JEOLGI_PATH } from "@/lib/jeolgi/paths";
-import { JESA_49JAE_PATH, JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
+import { JESA_49JAE_PATH, JESA_JIBANG_PATH, JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
 import { faqVars } from "@/lib/lunar/faq";
 import { LUNAR_PATH } from "@/lib/lunar/paths";
 
@@ -104,6 +104,7 @@ function More({ locale, copy }: { locale: LunarLocale; copy: LunarCopy }): JSX.E
       ? [
           { key: "jesa_sang", href: publicPath(locale, JESA_SANG_PATH), label: JESA_ENTRY[locale].seeSang },
           { key: "jesa", href: publicPath(locale, JESA_PATH), label: JESA_ENTRY[locale].seeOrder },
+          { key: "jesa_jibang", href: publicPath(locale, JESA_JIBANG_PATH), label: JESA_ENTRY[locale].seeJibang },
           { key: "jesa_49jae", href: publicPath(locale, JESA_49JAE_PATH), label: JESA_ENTRY[locale].see49jae },
         ]
       : []),
