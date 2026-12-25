@@ -7,7 +7,7 @@
  * 목록에 없는 언어는 세부형 문장 없이 언어 묶음의 영역 문장을 그대로 쓴다.
  */
 
-export const RICH_LOCALES = ["ja"] as const;
+export const RICH_LOCALES = ["ja", "zh-hant"] as const;
 export type RichLocale = (typeof RICH_LOCALES)[number];
 
 /** 글이 코드에 있는 두 언어다. */

@@ -2,6 +2,7 @@
 import type { GuideArticle, TranslatedGuideLang } from "../../server/guides/guide-types";
 import type { GuideUiCopy } from "../../server/guides/guide-ui-copy";
 import ja from "./translations.ja.json";
+import zhHant from "./translations.zh-hant.json";
 
 export interface GuideTranslation {
   ui: GuideUiCopy;
@@ -13,6 +14,7 @@ export interface GuideTranslation {
 // JSON 은 문단 종류(kind)를 string 으로 넓혀 읽어 단언한다. 모양은 `validateGuideArticles` 시험이 본다.
 export const GUIDE_TRANSLATIONS: Readonly<Record<TranslatedGuideLang, GuideTranslation>> = {
   ja: ja as unknown as GuideTranslation,
+  "zh-hant": zhHant as unknown as GuideTranslation,
 };
 
 export function translatedGuideArticles(): readonly GuideArticle[] {

@@ -12,6 +12,11 @@ import jaDomains from "./data/ja/domains.json";
 import jaJudgments from "./data/ja/judgments.json";
 import jaSubtypes from "./data/ja/subtypes.json";
 import jaTypePages from "./data/ja/type-pages.json";
+import zhHantDecades from "./data/zh-hant/decades.json";
+import zhHantDomains from "./data/zh-hant/domains.json";
+import zhHantJudgments from "./data/zh-hant/judgments.json";
+import zhHantSubtypes from "./data/zh-hant/subtypes.json";
+import zhHantTypePages from "./data/zh-hant/type-pages.json";
 import type { RichLocale } from "./locales";
 
 export interface SentencePack {
@@ -30,5 +35,12 @@ export const RICH_SENTENCES: Readonly<Record<RichLocale, SentencePack>> = {
     decades: jaDecades,
     domains: jaDomains,
     judgments: jaJudgments,
+  },
+  "zh-hant": {
+    subtypes: zhHantSubtypes as unknown as SentencePack["subtypes"],
+    typePages: zhHantTypePages,
+    decades: zhHantDecades,
+    domains: zhHantDomains,
+    judgments: zhHantJudgments,
   },
 };
