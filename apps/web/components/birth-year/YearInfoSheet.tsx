@@ -15,6 +15,7 @@ import { AGE_PATH, SAMJAE_PATH, YEAR_INFO_YEARS, yearInfoPath } from "@/lib/birt
 import { birthYearPack } from "@/server/birth-year/packs";
 import { newYearEve, yearInfoView } from "@/server/birth-year/view";
 import { DDI_HANJA, NEWYEAR_TARGET_YEAR, ddiSlugOf } from "@/server/newyear/constants";
+import { ddiStoryCopy } from "@/server/newyear/ddi-story";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
 
 import { BODY_CELL, HEAD_CELL, TABLE_CLASS } from "./AgeIndex";
@@ -197,7 +198,7 @@ export function YearInfoSheet({ locale, year, now }: { locale: BirthYearLocale; 
             : { key: "birth", href: "/birth", label: copy.nav.birth }
         }
         rest={[
-          ...(year === NEWYEAR_TARGET_YEAR ? [ddi] : []),
+          ...(year === NEWYEAR_TARGET_YEAR ? [ddi, { key: "ddi_index", href: "/newyear/ddi", label: ddiStoryCopy(locale).hub.title }] : []),
           // 맨 위에서 이미 보내는 해는 빼고 다른 해의 소개로 잇는다.
           ...YEAR_INFO_YEARS.filter((other) => other !== year && other !== view.newer?.year).map((other) => ({
             key: "year",

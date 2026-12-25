@@ -106,6 +106,7 @@ const BELL_ROUTES = ["/bell"] as const;
 /** 신년 운세 화면이다. 번역을 마친 언어에만 있다(i18n/newyear-locales.ts). */
 const NEWYEAR_ROUTES = [
   "/newyear",
+  "/newyear/ddi",
   "/newyear/ddi/[slug]",
   "/newyear/family",
   "/newyear/me",

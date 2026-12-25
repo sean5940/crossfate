@@ -59,12 +59,13 @@ describe("띠별 공개 쪽", () => {
     }
   });
 
-  it("채운 주 버튼은 하나이고 검색용 자료는 쪽 하나를 말하는 WebPage 뿐이다", async () => {
+  it("채운 주 버튼은 하나이고 검색용 자료는 쪽 하나를 말하는 WebPage 와 홈·모음을 거치는 길이다", async () => {
     const html = await htmlOf(newyearDdiPagePath("ko", "rat"));
     const buttons = anchors(html).filter((tag) => /min-h-14[^"]*bg-\(--kr-hongwha\)/.test(tag));
     expect(buttons).toHaveLength(1);
     expect(buttons[0]).toContain('data-ux-key="ux.newyear_screens.03.my_reading"');
-    expect(count(html, "application/ld+json")).toBe(1);
+    expect(count(html, "application/ld+json")).toBe(2);
+    expect(count(html, '"@type":"ListItem"')).toBe(3);
     expect(html).toContain('"@type":"WebPage"');
   });
 
