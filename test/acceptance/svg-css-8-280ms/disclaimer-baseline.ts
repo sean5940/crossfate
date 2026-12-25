@@ -13,6 +13,7 @@
  *
  * `readOmikujiDisclaimerBaseline()` 은 같은 디렉터리의 `disclaimer-baseline.json` 이다. 그 파일은 이 증분 변경 직전 Source 기본 가지 커밋(B)
  * 위 TASK-0a 머지본에서 한 번 뽑아 커밋했고 다시 뽑지 않는다. TASK-0a 는 바닥 안내·동의 띠를 바꾸지 않아 B 와 같은 값이다.
+ * 2026-12-25 에 모든 화면의 바닥글 둘째 줄을 사실에 맞게 고치면서 그 문장만 함께 바꿨다. 첫 줄(재미로 보는 운세)과 동의 띠 값은 그대로다.
  */
 
 import { cleanup } from "@testing-library/react";
