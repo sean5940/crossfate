@@ -54,11 +54,8 @@ function openSqliteD1(include: (file: string) => boolean): D1Database {
 
   return {
     prepare: (sql: string) => statement(sql),
-    batch: async <T>(statements: ReturnType<typeof statement>[]) => {
-      const out = [];
-      for (const s of statements) out.push(await s.run<T>());
-      return out;
-    },
+    // D1 의 묶음은 한 트랜잭션이다. 문장 사이에 다른 요청이 끼지 않게 쉬지 않고 차례로 돌린다.
+    batch: <T>(statements: ReturnType<typeof statement>[]) => Promise.all(statements.map((s) => s.run<T>())),
   };
 }
 

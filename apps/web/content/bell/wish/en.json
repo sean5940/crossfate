@@ -1,0 +1,59 @@
+{
+  "wishes": [
+    "To be asked how I am and really mean “fine”",
+    "To finally say the thing I keep putting off",
+    "To get the whole family around one table",
+    "To start something new without losing my nerve",
+    "To walk out of the exam feeling light",
+    "Plenty of nights of good, deep sleep",
+    "One good laugh a day",
+    "Good people close by",
+    "To share a meal again with someone I fell out with",
+    "To see someone who lives far away",
+    "Fewer sighs when I check my bank balance",
+    "A wish I can’t put into words"
+  ],
+  "line": {
+    "heading": "The Wish Rope",
+    "total": "Row {row}, {total} in all",
+    "left": "Places left in this row: {left}",
+    "tapHint": "Tap a slip to read its wish",
+    "rowFull": "The next slip starts a new row",
+    "empty": "Tie the first wish",
+    "here": "Yours goes here",
+    "emptyHint": "It takes 33 slips to fill a row",
+    "eve": "Wishes tied on New Year’s Eve: {n}",
+    "paper": "Slip {nth}: {wish}",
+    "until": "The slips stay up until February 21, the first full moon of the lunar year"
+  },
+  "hang": {
+    "open": "Tie a wish",
+    "choose": "Which wish is yours?",
+    "choosing": "Pick a wish",
+    "other":"Pick another wish",
+    "privacy": "We keep only the wish, its place on the rope and an hourly count. We don’t store who tied it.",
+    "disclaimer": "This is just for fun. We can’t promise a wish will come true.",
+    "hung": "Tied in row {row}, place {nth}",
+    "same": "Slips with this wish: {n}",
+    "first": "Yours is the first slip with this wish",
+    "none": "No one has tied this wish yet",
+    "again": "You can tie another one tomorrow",
+    "join": "Tie this wish too",
+    "sent": "Your friend’s wish",
+    "joinSent": "Wish it together",
+    "busy": "A lot of people are tying wishes right now. Please try again in a little while.",
+    "off": "The rope can’t take new slips right now. You can still save your wish as a picture or send it to a friend."
+  },
+  "share": {
+    "pass": "Send this wish to a friend",
+    "text": "{wish}. Make this wish with me.",
+    "preview": "A friend tied this wish. Ring the bell and tie one beside it.",
+    "secretText": "I tied a wish I can’t put into words. Make one with me.",
+    "save": "Save as a picture",
+    "saveFailed": "We couldn’t make the picture. Please try again in a moment."
+  },
+  "about": {
+    "title": "What can I wish for on the rope?",
+    "body": "Pick one of twelve wishes and it is tied to the straw rope under the bell. Slips from every country hang on the same rope, and each visitor reads them in their own language. After 33 slips a new row begins. They stay up through the night of February 21, 2027, the first full moon of the lunar year, called Daeboreum in Korea."
+  }
+}

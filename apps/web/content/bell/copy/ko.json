@@ -42,6 +42,8 @@
       "eve": "새해까지 {time}",
       "lunar": "설까지 {days}일",
       "lunarToday": "오늘은 설날이에요",
+      "wishes": "정월대보름까지 {days}일",
+      "wishesToday": "오늘은 정월대보름이에요",
       "nextEve": "다음 제야까지 {days}일"
     }
   },

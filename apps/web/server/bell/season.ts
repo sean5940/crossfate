@@ -26,13 +26,13 @@ export function lunarNewYearsFor(locale: AppLocale, now: Date): readonly Calenda
   return [year, year + 1].map((y) => lunarNewYear(calendar, y));
 }
 
-/** 첫 화면과 신년 화면이 종으로 잇는 때다. 한국 날짜로 12월 25일부터 설날까지다. */
+/** 첫 화면과 신년 화면이 종으로 잇는 때다. 한국 날짜로 12월 25일부터 소원줄이 걸려 있는 정월대보름까지다. */
 export function isBellSeason(now: Date): boolean {
   const kst = new Date(now.getTime() + KST_MS);
-  const month = kst.getUTCMonth() + 1, day = kst.getUTCDate();
+  const year = kst.getUTCFullYear(), month = kst.getUTCMonth() + 1, day = kst.getUTCDate();
   if (month === 12) return day >= 25;
-  const seollal = lunarNewYear("korean", kst.getUTCFullYear());
-  return month < seollal.month || (month === seollal.month && day <= seollal.day);
+  const fullMoon = lunarToSolar({ year, month: 1, day: 15, leap: false }, lunarCalendarOffset("korean", year));
+  return month < fullMoon.month || (month === fullMoon.month && day <= fullMoon.day);
 }
 
 /** 읽을거리의 「올해 타종」 은 서울시가 알린 행사가 끝나는 때(한국 시각 2027년 1월 1일 0시 25분)까지만 보인다. */

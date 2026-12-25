@@ -184,6 +184,11 @@ crossfate/
   - 저장소는 `duplicate_payment` 를 내지 않는다. 이 결과 코드는 `settlePayment`(`apps/web/lib/payment/settle.ts`)의 것이다. 같은 결제 아이디가 이미 기록돼 있으면 `already` 로 끝낸다. 무료 기간 행(`settled` 거짓에 결제 아이디 없음)이 아닌 기존 행이 있으면 `duplicate_payment` 로 거절한다. `recordPurchase` 가 null 을 돌려주거나 돌려준 행의 `paymentId` 가 내 것이 아니어도 같다. 이때 서버 로그에 `[payment] 중복 결제 기록 거절 paymentId=… productId=… targetId=…` 한 줄을 남긴다.
   - `markPurchaseRefunded(paymentId, at)` 는 그 결제 아이디의 구매에서 `refundedAt` 하나만 바꾸고 저장된 행을 돌려준다. 이미 환불 시각이 있으면 덮어쓰지 않고 처음 시각이 든 원래 행을 돌려준다. 부르는 쪽은 돌려받은 `refundedAt` 이 넘긴 `at` 과 같은지 보고 내가 처음 기록했는지 안다. 그 결제 아이디의 행이 없으면 null 이다.
   - 환불한 행: `apps/web/lib/purchase.ts` 의 `findUnlockedPurchase` 와 `isUnlocked` 는 환불 시각이 있는 행을 닫힌 것으로 본다. 무료 기간 기록(`settled` 거짓)은 환불하지 않았으면 열린 채다. 환불한 행은 결제 아이디를 그대로 갖고 있어 새 결제가 기록되지 않는다. 그래서 `prepare` 는 환불한 대상이면 결제창을 열지 않고 거절한다. 부분 취소 웹훅도 환불로 기록해 대상을 닫는다. 모두 지금 코드의 동작이다.
+- 모두의 소원줄(`/bell`, 2027년 2월 21일 밤까지): `apps/web/server/bell/wish-store.ts` 의 약속을 메모리·파일·D1 세 구현이 함께 지킨다.
+  - 표는 `0016_bell_wishes.sql` 의 셋이다. 줄 전체의 장수와 최근 소원 번호(`bell_wish_lines`), 소원마다의 장수(`bell_wish_counts`), 시간대마다의 장수(`bell_wish_hours`)만 남는다. 누가 언제 걸었는지는 남기지 않는다.
+  - 한 시간에 2,000장까지 받고 넘으면 429 다. 표가 없거나 때가 지났으면 503 이고 화면은 고르기·그림 저장·보내기만 남긴다.
+  - 줄만 내리려면 Worker 에 `BELL_WISH_LINE=off` 를 넣는다(`wrangler secret put BELL_WISH_LINE`). 종은 그대로 돈다.
+  - 소원 글을 고치면 `corepack pnpm --filter @crossfate/web bell:bake-wishes` 로 공유 그림을 다시 굽는다.
 - 이관 적용 상태(어느 D1 에 무엇이 들어갔는지)는 쓰는 순간 낡으므로 적지 않는다. 확인은 `wrangler d1 migrations list <DB 이름> --remote` 로 한다. 운영 D1 은 `crossfate-db` 이고 개발 서버 D1 은 `crossfate-dev-db` 에 `--env dev` 를 더 붙인다. 이관 순서와 승인 규칙은 `AGENTS.md` 배포 절에 있다.
 - Supabase: `28c9258` 에서 어댑터·스키마·스크립트·의존성을 걷어냈다. `supabase/.temp/` 두 파일만 git 에 남아 있었고 이것도 repo-hygiene TASK-3 에서 지웠다.
 - 캐시: OpenNext 증분 캐시(R2·KV)는 붙이지 않았다(`open-next.config.ts`).

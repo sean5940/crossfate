@@ -42,6 +42,8 @@
       "eve": "New Year in {time}",
       "lunar": "Lunar New Year in {days}d",
       "lunarToday": "It’s Lunar New Year",
+      "wishes": "Wish slips come down in {days}d",
+      "wishesToday": "Last night for the wish slips",
       "nextEve": "Next New Year’s Eve in {days}d"
     }
   },
