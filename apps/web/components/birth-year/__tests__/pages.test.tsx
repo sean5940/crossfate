@@ -36,6 +36,7 @@ const NOWS = ["2026-12-25T03:00:00Z", "2027-01-01T03:00:00Z", "2027-11-20T03:00:
 const PAGES: Readonly<Record<string, (locale: string) => Promise<JSX.Element>>> = {
   "/age": (locale) => AgePage({ params: Promise.resolve({ locale }) }),
   "/year/2027": (locale) => YearInfoPage({ params: Promise.resolve({ locale, year: "2027" }) }),
+  "/year/2028": (locale) => YearInfoPage({ params: Promise.resolve({ locale, year: "2028" }) }),
   "/samjae": (locale) => SamjaePage({ params: Promise.resolve({ locale }) }),
 };
 
@@ -106,10 +107,11 @@ describe("쪽마다의 글", () => {
     expect([...odd].filter((word) => !VERB_FORMS.includes(word))).toEqual([]);
   });
 
-  it("세 쪽의 본문 문단이 하나도 겹치지 않는다", async () => {
+  it("네 쪽의 본문 문단이 하나도 겹치지 않는다", async () => {
     const seen = new Map<string, string>();
     for (const path of Object.keys(PAGES)) {
-      const texts = new Set([...(await mainOf(path)).querySelectorAll("p, dd p, dd span")].map((node) => node.textContent?.trim() ?? ""));
+      const nodes = [...(await mainOf(path)).querySelectorAll("p, dd p, dd span")].filter((node) => node.closest("[data-cf-template]") === null);
+      const texts = new Set(nodes.map((node) => node.textContent?.trim() ?? ""));
       for (const text of texts) {
         if (text.length < 20) continue;
         expect(seen.get(text), text).toBeUndefined();
@@ -128,7 +130,7 @@ describe("쪽마다의 글", () => {
 describe("주소와 색인", () => {
   it("한국어 밖의 언어와 목록에 없는 해는 404 다", async () => {
     for (const page of Object.values(PAGES)) await expect(page("en")).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
-    for (const year of ["2026", "2028", "02027", "2027a", "%32027"]) {
+    for (const year of ["2026", "2029", "02027", "2027a", "%32027"]) {
       await expect(YearInfoPage({ params: Promise.resolve({ locale: "ko", year }) }), year).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
     }
   });

@@ -44,7 +44,9 @@ function Row({
 }) {
   return (
     <div>
-      <p className={`${KR_LABEL} mb-1.5`}>{title}</p>
+      <p data-cf-template="" className={`${KR_LABEL} mb-1.5`}>
+        {title}
+      </p>
       {/* 침은 막대 위쪽에만 살짝 박는다. 막대 안의 띠 이름을 가리지 않는다. */}
       {pin === null ? null : (
         <div data-birthday-pin="" className="relative h-9">

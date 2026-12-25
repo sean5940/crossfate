@@ -18,10 +18,11 @@ import { d1Store, type D1Database } from "./lib/db/d1";
 import { purgeExpired } from "./lib/db/retention";
 import { decideEntryWithRelay, withLocaleOutcome, type EntryGateEnv } from "./lib/geo/entry-gate";
 import { noindexOffProduction } from "./lib/hostPolicy";
+import { recordCrawl } from "./server/landing/crawl";
 import { type LandingSink, withLanding } from "./server/landing/landing-fetch";
 
 type CfRequest = Request & { cf?: { country?: string } };
-type WorkerEnv = EntryGateEnv & { LANDING?: LandingSink; LANDING_MODE?: string };
+type WorkerEnv = EntryGateEnv & { LANDING?: LandingSink; CRAWL?: LandingSink; LANDING_MODE?: string };
 type WorkerCtx = { waitUntil(p: Promise<unknown>): void };
 
 // Next 로 넘기는 요청만 착지 기록 대상이다. 막는 나라 안내 응답은 감싸지 않는다.
@@ -35,6 +36,7 @@ const worker = {
     const answered =
       decision.kind === "respond" ? decision.response : await fetchWithLanding(decision.request, env, ctx);
     const response = withLocaleOutcome(answered, decision);
+    recordCrawl(request, response, env.CRAWL ?? null);
     // 개발 서버와 버전 미리보기 주소는 검색에 잡히지 않게 한다.
     return noindexOffProduction(request.url, response);
   },
