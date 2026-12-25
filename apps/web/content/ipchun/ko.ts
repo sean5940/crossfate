@@ -24,6 +24,7 @@ export const SEND = {
   label: "입춘첩 보내기",
   text: {
     before: "{date}이 입춘이래요. 문에 붙이는 글을 보내요.",
+    today: "오늘이 입춘이래요. 문에 붙이는 글을 보내요.",
     spring: "봄이라 문에 붙이는 글을 보내요.",
     later: "문에 붙이는 글을 보내요.",
   },
@@ -69,8 +70,9 @@ export const HOW = {
     { id: "rooms", name: "부모님 방", text: "아버지 방에는 부주평안(\u7236\u4e3b\u5e73\u5b89), 어머니 방에는 모주평안(\u6bcd\u4e3b\u5e73\u5b89)이라고 써 붙였어요. 두 분이 평안하시기를 바라는 말이에요." },
     { id: "mourning", name: "상을 치르는 집", text: "상중에는 입춘첩을 붙이지 않아요." },
     { id: "off", name: "떼는 때", text: "이듬해 새것을 붙일 때 바꾸면 돼요." },
-    { id: "size", name: "종이 크기", text: "대개 가로 15cm, 세로 70cm쯤 되는 한지 두 장에 써요. 여기서 A4로 뽑으면 한 폭이 가로 6cm, 세로 28cm예요. 현관문 안쪽이나 냉장고에 맞는 크기예요. A3로 뽑으면 가로 8cm, 세로 39cm예요." },
+    { id: "size", name: "종이 크기", text: "대개 가로 15cm, 세로 70cm쯤 되는 한지 두 장에 써요. 여기서 A4로 뽑으면 한 폭이 가로 6cm, 세로 28cm예요. 현관문 안쪽이나 냉장고에 맞는 크기예요. A3 종이에 배율 141%로 뽑으면 가로 8cm, 세로 39cm예요." },
   ],
+  basis: "시각, 부모님 방, 상을 치르는 집, 한지 크기는 민속사전에 있어요. 나머지는 사전에 없어서 저희가 권하는 대로 적었어요.",
   sources: [
     { label: "민속사전 「입춘축」", href: FOLK_CHUK },
     { label: "민속사전 「입춘」", href: FOLK_IPCHUN },
@@ -103,7 +105,10 @@ export const FAQ = {
     {
       q: "입춘방, 입춘축, 춘첩은 서로 다른 거예요?",
       a: "모두 입춘첩을 부르는 이름이에요. 춘축, 춘방, 입춘서라고도 해요. 궁궐 기둥에 붙이던 것은 춘첩자라고 불렀어요.",
-      links: [{ label: "한국민족문화대백과사전 「춘축」", href: ENCY_CHUK }],
+      links: [
+        { label: "한국민속대백과사전 「입춘축」", href: FOLK_CHUK },
+        { label: "한국민족문화대백과사전 「춘축」", href: ENCY_CHUK },
+      ],
     },
     {
       q: "「건양」은 고종 때 연호 아니에요?",
@@ -112,7 +117,7 @@ export const FAQ = {
     },
     {
       q: "붓글씨를 못 쓰는데 뽑아서 붙여도 돼요?",
-      a: "예전에도 글씨를 모르면 남에게 부탁해서 붙였어요. 아이에게 쓰게 하는 집도 많았어요.",
+      a: "돼요. 예전에도 글씨를 모르면 남에게 부탁해서 붙였어요. 아이에게 쓰게 하는 집도 많았어요.",
       links: [
         { label: "한국민속대백과사전 「입춘」", href: FOLK_IPCHUN },
         { label: "한국민족문화대백과사전 「춘축」", href: ENCY_CHUK },
@@ -138,5 +143,6 @@ export const SOURCE = {
   books: [
     { label: "위키문헌 『경도잡지』", href: "https://zh.wikisource.org/wiki/\u4eac\u90fd\u96dc\u8a8c/\u5377\u4e4b\u4e8c" },
     { label: "위키문헌 『동국세시기』", href: "https://zh.wikisource.org/wiki/\u6771\u570b\u6b72\u6642\u8a18" },
+    { label: "위키문헌 『열양세시기』", href: "https://zh.wikisource.org/wiki/\u6d0c\u967d\u6b72\u6642\u8a18" },
   ],
 } as const;

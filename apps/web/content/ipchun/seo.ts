@@ -11,6 +11,8 @@ export const IPCHUN_TEXTS = {
   heading: "{year}년 입춘 날짜와 입춘첩",
   title: "{year}년 입춘 날짜와 시간, 입춘대길 입춘첩 인쇄",
   description: "{year}년 입춘은 {date} {weekday} {clock:이에요}. 대문에 붙이는 입춘대길 건양다경을 A4로 뽑거나 가족에게 보내요. 글귀의 뜻과 붙이는 법도 적었어요.",
+  /** 받은 사람이 대화방에서 읽는 제목이다. */
+  sentTitle: "입춘대길 건양다경, {year}년 입춘은 {date}",
   shareTitle: "입춘첩\n뽑아 붙이기",
   shareLine: "입춘대길 건양다경",
   /** 다른 쪽이 이 쪽을 부르는 링크 글이다. */

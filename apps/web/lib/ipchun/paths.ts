@@ -17,11 +17,11 @@ export const paperPath = (id: PhraseId): string => `${IPCHUN_FILES}/${id}.svg`;
 export const pdfPath = (id: PhraseId): string => `${IPCHUN_FILES}/ipchun-${id}-a4.pdf`;
 export const picturePath = (id: PhraseId): string => `${IPCHUN_FILES}/ipchun-${id}-${PICTURE_YEAR}.png`;
 
-/** 보내는 주소다. 글귀 이름은 `#` 뒤에만 두어 서버와 기록에 남지 않는다. 글귀가 하나뿐이면 붙이지 않는다. */
-export function ipchunShareUrl(pageUrl: string, id: PhraseId | null): string {
+/** 보내는 주소다. 글귀 이름은 `#` 뒤에만 두어 서버와 기록에 남지 않는다. 글귀가 늘어도 앞서 보낸 주소는 그 글귀로 열린다. */
+export function ipchunShareUrl(pageUrl: string, id: PhraseId): string {
   const url = new URL(pageUrl);
   url.searchParams.set("utm_source", "ipchun_share");
   url.searchParams.set("utm_medium", "share");
-  if (id !== null) url.hash = id;
+  url.hash = id;
   return url.toString();
 }

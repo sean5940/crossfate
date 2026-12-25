@@ -22,12 +22,12 @@ function ipchunPage(): PublicPage {
 
 export function ipchunMetadata(locale: JeolgiLocale, now: Date): Metadata {
   const page = ipchunPage();
-  const { title, description } = ipchunSeo(now);
+  const { description, sentTitle } = ipchunSeo(now);
   return {
     title: publicPageTitle(page, locale, now),
     description,
     alternates: alternatesMetadata(page, locale),
-    ...sharePreview(page, locale, { title, description }),
+    ...sharePreview(page, locale, { title: sentTitle, description }),
   };
 }
 

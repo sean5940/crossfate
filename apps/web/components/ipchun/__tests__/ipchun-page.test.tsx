@@ -10,13 +10,14 @@ import { GanjiPage } from "@/components/ganji/GanjiPage";
 import { IpchunPage } from "@/components/ipchun/IpchunPage";
 import { JeolgiPage } from "@/components/jeolgi/JeolgiPage";
 import { SeollalPage } from "@/components/seollal/SeollalPage";
-import { MEANING, SEND } from "@/content/ipchun/ko";
+import { MEANING, PAPER, SEND } from "@/content/ipchun/ko";
 import { PHRASE_IDS, PHRASES } from "@/content/ipchun/phrases";
 import { I18nProvider } from "@/i18n/client";
 import { getMessages, pickClientMessages } from "@/i18n/messages";
 import { ipchunShareUrl } from "@/lib/ipchun/paths";
 import { IPCHUN_GLYPHS, sheetsOf } from "@/lib/ipchun/sheets";
 import { ipchunSeo } from "@/server/ipchun/seo";
+import { ipchunMetadata } from "@/server/seo/ipchun-head";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/font/local", () => ({ default: () => ({ className: "", variable: "", style: {} }) }));
@@ -136,9 +137,23 @@ describe("네 벌이 있을 때", () => {
     expect(textOf(part(unknown, "pick"))).not.toContain("이 글귀로 열었어요");
   });
 
+  it("그림을 저장하면 안내가 보이는 데까지 올라온다", () => {
+    const scrolled = vi.fn();
+    Element.prototype.scrollIntoView = scrolled;
+    const host = open("");
+    const save = part(host, "save");
+    save?.addEventListener("click", (event) => event.preventDefault());
+    const note = save?.parentElement?.nextElementSibling;
+    expect(note?.getAttribute("role")).toBe("status");
+    expect(textOf(note)).toBe("");
+    act(() => (save as HTMLElement).click());
+    expect(textOf(note)).toBe(PAPER.saved);
+    expect(scrolled.mock.contexts).toContain(note);
+    expect(scrolled).toHaveBeenCalledWith({ block: "nearest" });
+  });
+
   it("보내는 주소에는 표지와 글귀 이름만 있다", () => {
     expect(ipchunShareUrl("https://crossfate.app/jeolgi/ipchun", "san")).toBe("https://crossfate.app/jeolgi/ipchun?utm_source=ipchun_share&utm_medium=share#san");
-    expect(ipchunShareUrl("https://crossfate.app/jeolgi/ipchun", null)).toBe("https://crossfate.app/jeolgi/ipchun?utm_source=ipchun_share&utm_medium=share");
   });
 });
 
@@ -147,7 +162,14 @@ it("검색에 나가는 글에 그해의 날짜와 시각이 있다", () => {
     title: "2027년 입춘 날짜와 시간, 입춘대길 입춘첩 인쇄",
     heading: "2027년 입춘 날짜와 입춘첩",
     description: "2027년 입춘은 2월 4일 목요일 오전 10시 46분이에요. 대문에 붙이는 입춘대길 건양다경을 A4로 뽑거나 가족에게 보내요. 글귀의 뜻과 붙이는 법도 적었어요.",
+    sentTitle: "입춘대길 건양다경, 2027년 입춘은 2월 4일",
   });
+});
+
+it("대화방 카드의 제목만 받은 사람이 읽을 글이다", () => {
+  const { title, openGraph } = ipchunMetadata("ko", NOW);
+  expect(title).toContain("2027년 입춘 날짜와 시간, 입춘대길 입춘첩 인쇄");
+  expect(openGraph?.title).toBe("입춘대길 건양다경, 2027년 입춘은 2월 4일");
 });
 
 it("이웃한 쪽들이 입춘 쪽으로 오고 같은 문장을 쓰지 않는다", () => {

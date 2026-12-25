@@ -135,6 +135,7 @@ function How({ view: { year, term } }: { view: IpchunView }): JSX.Element {
           </div>
         ))}
       </dl>
+      <p className={KR_LABEL}>{HOW.basis}</p>
       <p className="flex flex-wrap gap-x-4">
         {HOW.sources.map(({ label, href }) => (
           <Outside key={href} href={href}>
@@ -149,12 +150,14 @@ function How({ view: { year, term } }: { view: IpchunView }): JSX.Element {
 function Minute({ locale, view, babies }: { locale: JeolgiLocale; view: IpchunView; babies: NonNullable<IpchunView["babies"]> }): JSX.Element {
   const [before, after] = babies;
   const { title, text, caption, columns, rows, toManse, toZodiac } = MINUTE;
+  // 좁은 폭에서 「10시」 와 「46분」 사이로 줄이 갈리지 않게 한다.
+  const unbroken = (clock: string): string => clock.replace("시 ", "시\u00a0");
   const yearName = ({ pillars: { year } }: typeof before): string => `${year.stem}${year.branch}`;
   const names = (["year", "month", "day", "hour"] as const).map((pillar) => [rows[pillar], ...babies.map(({ pillars }) => `${pillars[pillar].stem}${pillars[pillar].branch}`)]);
   return (
     <KrPiece tone="jjok" labelledBy="ipchun-minute">
       <h2 id="ipchun-minute" className={`${KR_HEADLINE} text-balance`}>
-        {fmt(title, { before: before.clock, after: after.clock.replace(/^오[전후] /, "") })}
+        {fmt(title, { before: unbroken(before.clock), after: unbroken(after.clock.replace(/^오[전후] /, "")) })}
       </h2>
       <p className={`${KR_BODY} mt-2`}>{fmt(text, { beforeYear: yearName(before), afterYear: yearName(after), seollal: dayText(view.seollal) })}</p>
       <div className="max-w-[560px]">

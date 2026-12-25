@@ -4,7 +4,7 @@
  * 대문에 붙인 입춘첩과 보내기, 뽑기, 그림 저장이다. 글귀가 둘 이상이면 고르는 칸이 나온다.
  * 사람이 적는 값은 없다. 고른 글귀는 보내는 주소의 `#` 뒤에만 실리고 이 화면의 주소는 바꾸지 않는다.
  */
-import { useState, useSyncExternalStore, type JSX, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type JSX, type ReactNode } from "react";
 
 import { ShareLink } from "@/components/bell/BellShare";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_LABEL, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
@@ -72,10 +72,16 @@ export function IpchunDesk({
   const linked = useSyncExternalStore(onHash, () => window.location.hash.slice(1), () => "");
   const [picked, setPicked] = useState<PhraseId | null>(null);
   const [saved, setSaved] = useState<PhraseId | null>(null);
+  const savedNote = useRef<HTMLDivElement>(null);
   const sent = sheets.find(({ id }) => id === linked);
   const sheet = sheets.find(({ id }) => id === picked) ?? sent ?? sheets[0];
   const many = sheets.length > 1;
   const { paper, send } = copy;
+
+  // 처음 온 사람은 화면 아래를 쿠키 안내가 가린다. 저장 안내가 그 뒤에 숨으면 보이는 데까지 올린다.
+  useEffect(() => {
+    if (saved !== null) savedNote.current?.scrollIntoView?.({ block: "nearest" });
+  }, [saved]);
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-3 min-[1100px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] min-[1100px]:grid-rows-[1fr_auto]">
@@ -92,7 +98,7 @@ export function IpchunDesk({
         <ShareLink
           copy={send}
           label={send.label}
-          url={ipchunShareUrl(pageUrl, many ? sheet.id : null)}
+          url={ipchunShareUrl(pageUrl, sheet.id)}
           text={`${text} ${sheet.meaning}.`}
           image={image}
           kakaoKey={kakaoKey}
@@ -110,7 +116,7 @@ export function IpchunDesk({
             </a>
           ) : null}
         </div>
-        <div role="status" className={`${KR_LABEL} text-center text-balance empty:hidden`}>
+        <div ref={savedNote} role="status" className={`${KR_LABEL} text-center text-balance`}>
           {saved === sheet.id ? (
             <>
               <p>{paper.saved}</p>

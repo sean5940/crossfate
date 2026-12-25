@@ -48,7 +48,7 @@ export function sheetHtml(phrase: Phrase): string {
   return page(
     `${A4.width}mm`,
     `${A4.height}mm`,
-    `svg { position: absolute; left: ${left}mm; top: ${top}mm; width: ${wide}mm; height: ${STRIP.height}mm }
+    `svg { position: absolute; left: ${left}mm; top: ${top}mm; width: ${wide}mm; height: ${STRIP.height}mm; overflow: visible }
 p { position: absolute; left: ${A4.width / 2 - 3}mm; top: 0; width: 6mm; height: ${A4.height}mm; writing-mode: vertical-rl; text-align: center; font: 500 3.2mm / 6mm "Gothic A1" }`,
     `<svg viewBox="0 0 ${wide} ${STRIP.height}">${pair(phrase, A4.gap, "#fff", true)}</svg><p>${ADDRESS}</p>`,
   );

@@ -78,11 +78,12 @@ function pastLine(year: number): string {
   const next = termIn(year + 1, "ipchun");
   return [
     fmt(ANSWER.past, { year }),
-    ...(next === null ? [] : [fmt(ANSWER.next, { year: year + 1, date: dayText(next.date), weekday: weekdayText(next.date), clock: clockOfTerm(next) })]),
+    ...(next === null ? [] : [fmt(ANSWER.next, { year: year + 1, date: dayText(next.date), weekday: weekdayText(next.date), clock: clockOfTerm(next) }), ...(isOfficial(year + 1) ? [] : [ANSWER.draft])]),
   ].join(" ");
 }
 
 function sendTextOf(state: IpchunState, term: Term, today: string): string {
+  if (state === "today_before" || state === "today_after") return SEND.text.today;
   if (state !== "past") return fmt(SEND.text.before, { date: dayText(term.date) });
   return Number(today.slice(5, 7)) <= 4 ? SEND.text.spring : SEND.text.later;
 }

@@ -4,9 +4,9 @@ import { fmt } from "@/i18n/format";
 
 import { clockOfTerm, dayText, ipchunTerm, weekdayText } from "./view";
 
-export function ipchunSeo(now: Date): { title: string; heading: string; description: string } {
+export function ipchunSeo(now: Date): { title: string; heading: string; description: string; sentTitle: string } {
   const { year, term } = ipchunTerm(now.getTime());
   const vars = { year, date: dayText(term.date), weekday: weekdayText(term.date), clock: clockOfTerm(term) };
-  const { title, heading, description } = IPCHUN_TEXTS;
-  return { title: fmt(title, vars), heading: fmt(heading, vars), description: fmt(description, vars) };
+  const { title, heading, description, sentTitle } = IPCHUN_TEXTS;
+  return { title: fmt(title, vars), heading: fmt(heading, vars), description: fmt(description, vars), sentTitle: fmt(sentTitle, vars) };
 }
