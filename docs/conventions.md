@@ -77,7 +77,7 @@ superseded-by: null
 - import 묶음 순서(관찰): 프레임워크(`next`, `react`) → `@crossfate/*` → `@/app` → `@/components` → `@/lib`. 묶음 사이에 빈 줄을 둔다.
 - 타입만 가져올 때는 `import type` 을 쓴다.
 - `packages/engines` 에 외부 의존성을 더하지 않는다(의존성 0 이 설계 전제).
-- 운영 서버 코드에서 `node:fs` 를 쓰지 않는다(Workers 에 없다). `node:crypto` 대신 Web Crypto 를 쓴다. 예외는 로컬 전용 `lib/db/file.ts` 와, 공유 이미지 그림을 자기 주소에서 못 받을 때만 파일을 읽는 `lib/design/type-art-server.ts`·`server/newyear/kit.ts` 다.
+- 운영 서버 코드에서 `node:fs` 를 쓰지 않는다(Workers 에 없다). `node:crypto` 대신 Web Crypto 를 쓴다. 예외는 로컬 전용 `lib/db/file.ts` 와, 공유 이미지의 그림과 글꼴을 자기 주소에서 못 받을 때만 파일을 읽는 `lib/design/type-art-server.ts`·`server/newyear/kit.ts`·`server/newyear/og-fonts.ts` 다.
 - TypeScript: `tsconfig.base.json` 이 `strict`, `noUncheckedIndexedAccess`, `moduleResolution: Bundler` 를 켠다. 배열 접근 뒤 `!` 를 쓰는 곳이 있다(`parts[0]!`).
 - 스타일: Tailwind 4. 색과 글꼴은 `apps/web/app/globals.css` 의 `@theme` 토큰을 `var(--color-*)` 로 부른다(`text-[var(--color-muted)]`). 갈림은 붉은 계열(`--color-split`), 합의는 푸른 계열(`--color-consensus`), 다수는 `--color-majority`. 글꼴은 Noto Sans KR(본문), Gowun Batang(제목).
 - 여러 화면이 함께 쓰는 부품은 `apps/web/components/ui/` 에서 가져다 쓴다. 조각은 `Patch`·`PatchGrid`(링크가 누름을 스스로 다루면 `patchClass`), 버튼은 `Button`, 입력칸은 `Field`(직접 그리는 칸은 `FIELD_CLASS`·`FIELD_ERROR_CLASS`), 선택지는 `choiceClass()`, 화면 틀은 `PageFrame` 이다. 버튼 조합을 화면에 다시 적거나 지운 옛 부품을 부르면 `lib/__tests__/uiTokens.test.ts` 가 잡는다.

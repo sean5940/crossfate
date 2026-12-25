@@ -9,14 +9,14 @@ import type { CSSProperties, JSX, ReactNode } from "react";
 import type { SupportedLocale } from "@/i18n/config";
 import type { KrColorToken } from "@/lib/design/kr-tokens";
 import { KR_COLORS } from "@/lib/newyear/kr-tokens";
-import { OG_TITLE_LANG } from "@/server/newyear/og-fonts";
+import { OG_BODY_LANG, OG_TITLE_LANG } from "@/server/newyear/og-fonts";
 
 /** 솔기 굵기다. */
 export const OG_SEAM = 2;
 
 /**
- * 정해진 글은 모두 함렛으로 그린다. 그 글꼴 파일에는 공유 이미지에 나올 수 있는 한국어 글자와 라틴 글자만 있다(`assets/fonts/README.md`).
- * 그 글자가 없는 언어(한국어·영어 밖)는 표식을 달지 않아 기본 글꼴로 그린다.
+ * 정해진 글은 `ogTitleFonts` 의 글꼴로 그린다. 한국어·영어는 별명 글꼴이 끼어들지 않게 표식을 단다.
+ * 그 밖의 언어는 표식이 없으면 넘긴 차례대로 쓰므로 맨 앞의 제목 글꼴이 그린다.
  */
 function titleLang(locale: SupportedLocale): string | undefined {
   return locale === "ko" || locale === "en" ? OG_TITLE_LANG : undefined;
@@ -50,11 +50,12 @@ export function OgPatch({ tone, style, children }: { tone: KrColorToken; style?:
 }
 
 /**
- * 별명처럼 무엇이 올지 모르는 글이다. 함렛 부분집합에 없는 글자가 섞이지 않게 기본 글꼴로 그린다.
+ * 별명이다. 함렛 부분집합에 없는 글자가 섞이지 않게 `ogNames` 가 고른 글꼴로 그린다.
+ * `ogNames` 를 거치지 않은 글을 넣으면 우리 글꼴에 없는 글자가 바깥 글꼴 서버로 나간다.
  */
-export function OgFreeText({ locale, style, children }: { locale: SupportedLocale; style?: CSSProperties; children: string }): JSX.Element {
+export function OgNameText({ style, children }: { style?: CSSProperties; children: string }): JSX.Element {
   return (
-    <div lang={locale === "ko" ? "ko-KR" : undefined} style={{ display: "flex", ...style }}>
+    <div lang={OG_BODY_LANG} style={{ display: "flex", ...style }}>
       {children}
     </div>
   );
