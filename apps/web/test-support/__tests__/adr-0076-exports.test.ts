@@ -396,7 +396,7 @@ describe("ADR-0076 상수의 값", () => {
       daeboreum: ["ko"],
       jesa_sang: ["ko"],
       jesa: ["ko"],
-      jesa_jibang: ["ko"],
+      jesa_jibang: ["ko", "en", "ja"],
       jesa_49jae: ["ko"],
       jeolgi: ["ko"],
       method: ["ko", "en", "ja"],

@@ -174,11 +174,15 @@ export function daeboreumPaths(l: string): readonly string[] {
   return l === "ko" ? DAEBOREUM_PATHS : [];
 }
 
-/** 제사상 차림, 제사 순서, 지방 쓰는 법, 49재와 삼우제 날짜다. 한국어에만 있다. 손으로 적은 값이다. */
+/** 제사상 차림, 제사 순서, 지방 쓰는 법, 49재와 삼우제 날짜다. 한국어에 넷이 다 있다. 손으로 적은 값이다. */
 export const JESA_PATHS: readonly string[] = ["/jesa/sang", "/jesa", "/jesa/jibang", "/jesa/49jae"];
 
+/** 지방 쓰는 법은 영어와 일본어에도 있다. 손으로 적은 값이다. */
+export const JIBANG_PATHS: readonly string[] = ["/jesa/jibang"];
+
 export function jesaPaths(l: string): readonly string[] {
-  return l === "ko" ? JESA_PATHS : [];
+  if (l === "ko") return JESA_PATHS;
+  return l === "en" || l === "ja" ? JIBANG_PATHS : [];
 }
 
 /** 24절기 날짜와 시간이다. 한국어에만 있다. 손으로 적은 값이다. */

@@ -162,8 +162,7 @@ function WhoChoices({ id, className, who, copy, onChoose }: { id: string; classN
                     className={`${choiceClass(one === who)} basis-0 break-keep ${long ? "max-[400px]:px-0.5! max-[400px]:text-[14px]! max-[374px]:text-[13px]! max-[340px]:basis-[calc(50%-4px)]!" : ""}`}
                   >
                     <input type="radio" name={name} value={one} checked={one === who} onChange={() => onChoose(one)} className="sr-only" />
-                    {side === undefined ? null : <span className="sr-only">{side} </span>}
-                    {copy.labels[one]}
+                    {side === undefined ? null : <span className="sr-only">{side}</span>} {copy.labels[one]}
                   </label>
                 ))}
               </div>
