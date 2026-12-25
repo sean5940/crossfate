@@ -13,15 +13,14 @@ import {
   KrPiece,
   KrSeal,
 } from "@/components/newyear/kr-ui";
-import { fillCopy, kitAlt, newyearCopy, newyearExplain } from "@/components/newyear/newyear-copy";
+import { fillCopy, kitAlt, newyearCopy, newyearDdiCopy } from "@/components/newyear/newyear-copy";
 import { NewyearCrossLink } from "@/components/newyear/NewyearCrossLink";
 import { NewyearEntryLink } from "@/components/newyear/NewyearEntryLink";
+import { NewyearExplain } from "@/components/newyear/NewyearExplain";
 import { NewyearFamilyLink } from "@/components/newyear/NewyearFamilyLink";
 import { NewyearBar, NewyearHead } from "@/components/newyear/NewyearHead";
 import { NewyearMonths } from "@/components/newyear/NewyearMonths";
 import { NewyearShareActions } from "@/components/newyear/NewyearShareActions";
-import enDdi from "@/i18n/en/newyear-ddi.json";
-import koDdi from "@/i18n/ko/newyear-ddi.json";
 import { KIT_BOOK_ASSET, kitAssetOfBranch } from "@/server/newyear/kit-names";
 import { newyearInputPath } from "@/server/newyear/paths";
 import { newyearOgImageUrl, newyearShareTitle, newyearShareUrl } from "@/server/newyear/share";
@@ -58,7 +57,6 @@ export function NewyearResultSheet({
   const copy = newyearCopy(locale);
   const { result } = copy;
   const kind = tojeong === null ? "ddi" : "tojeong";
-  const explain = newyearExplain(locale);
 
   return (
     <div data-newyear-state="default">
@@ -132,16 +130,7 @@ export function NewyearResultSheet({
       </div>
 
       <footer className="mt-0.5 min-[1100px]:max-w-[936px]">
-        {explain === null ? null : (
-          <KrPiece tone="ssuk" className="mb-0.5">
-            <h2 className={KR_BRAND}>{explain.title}</h2>
-            <ul className={`${KR_LABEL} mt-2 grid gap-2`}>
-              <li>{explain.tojeong}</li>
-              <li>{explain.samjae}</li>
-              <li>{explain.seol}</li>
-            </ul>
-          </KrPiece>
-        )}
+        <NewyearExplain locale={locale} className="mb-0.5" />
         <p className={`${KR_CAPTION} px-5 pt-5`}>{view.disclaimer}</p>
       </footer>
     </div>
@@ -152,7 +141,7 @@ export function NewyearResultSheet({
  * 공유로 연 사람이 자기 운세로 넘어가는 조각이다. 받은 사람이 다음에 할 일이라 결과 글보다 먼저 두고 이 화면의 주 버튼으로 쓴다.
  */
 function SharedEntry({ locale }: { locale: NewyearLocale }) {
-  const label = (locale === "en" ? enDdi : koDdi).newyear.ddi.myReading;
+  const label = newyearDdiCopy(locale).myReading;
   return (
     <KrPiece as="div" tone="ssuk" className="pt-7">
       <p className={KR_LABEL}>{newyearCopy(locale).entry.sharedNote}</p>

@@ -70,6 +70,7 @@
     },
     "share": {
       "title": "결과 보내기",
+      "resultTitle": "{year} 신년 운세 · {name}띠",
       "kakao": "카카오톡으로 결과 보내기",
       "webShare": "결과 보내기",
       "copyPrimary": "결과 주소 복사하기",

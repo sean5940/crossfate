@@ -320,7 +320,7 @@ describe("ADR-0077 이 값을 정한 상수", () => {
 });
 
 describe("이벤트 표 열네 줄", () => {
-  const LANG = ["ko", "en"];
+  const LANG = ["ko", "en", "ja"];
   const KIND = ["tojeong", "ddi"];
   const EVENTS = {
     newyear_content_view: { surface: ["result", "ddi_page"], lang: LANG },

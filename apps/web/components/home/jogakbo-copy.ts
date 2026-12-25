@@ -1,13 +1,17 @@
 /** 조각보 첫 화면의 문구를 언어로 고른다. */
+import { newyearCopy } from "@/components/newyear/newyear-copy";
 import { dateToolCopy } from "@/content/date-tools";
 import { featureExpressions } from "@/content/expressions";
 import type { AppLocale } from "@/i18n/config";
 import en from "@/i18n/en/home-jogakbo.json";
 import ko from "@/i18n/ko/home-jogakbo.json";
 import { LOCALE_SCREENS } from "@/i18n/locale-screens";
+import { isNewyearLocale } from "@/i18n/newyear-locales";
 import type { DateTool } from "@/lib/date-tools/entries";
 import type { FeatureEntry, FeatureEntryKey } from "@/lib/home/feature-entries";
 import { screenMessages } from "@/lib/i18n/stretch";
+// 이 모듈이 서버 쪽 `newyear-copy` 에 한국어·영어 밖 언어의 문구를 채운다.
+import "@/server/newyear/locale-packs";
 
 type HomeJogakboCopy = (typeof ko)["homeJogakbo"];
 
@@ -49,7 +53,12 @@ export function homeFeatureCopy(locale: AppLocale, entry: FeatureEntry): Feature
     return screenMessages({ name, desc });
   }
   if (locale === "ko") return screenMessages(HOME_FEATURE_COPY_KO[entry.key] ?? null);
-  // 일본어·번체·태국어·베트남어에는 아직 신년 화면이 없어 여기까지 오지 않는다. 자료는 일본어만 먼저 있다.
+  // 신년 화면은 번역을 마친 언어마다 입구 글을 함께 갖는다.
+  if (entry.key === "newyear" && locale !== "en" && isNewyearLocale(locale)) {
+    const { name, desc } = newyearCopy(locale).entry;
+    return screenMessages({ name, desc });
+  }
+  // 그 밖의 기능 화면은 일본어·번체·태국어·베트남어에 아직 없어 여기까지 오지 않는다. 자료는 일본어만 먼저 있다.
   const expressions = featureExpressions(locale === "ja" ? "ja" : "en");
   const first = entry.covers[0];
   if (first === undefined) return null;

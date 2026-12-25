@@ -53,6 +53,26 @@ function wrapWords(ctx: CanvasRenderingContext2D, text: string, width: number, m
   return lines.length <= max ? lines : [...lines.slice(0, max - 1), `${lines[max - 1] ?? ""}…`];
 }
 
+/**
+ * 등급 이름을 그린다. 한자 낙관이 있는 한국어 이름은 한 줄이다.
+ * 낙관이 없는 영어 이름은 낱말마다 한 줄씩 칸 가운데에 두고 긴 낱말이 칸에 들게 글자를 줄인다.
+ */
+function drawGradeName(ctx: CanvasRenderingContext2D, slip: SlipShareImage, serif: string, centerX: number, width: number, bottom: number): void {
+  ctx.fillStyle = COLOR["kr-ottchil"];
+  if (slip.gradeHanja !== "") {
+    ctx.font = `700 ${slip.gradeName.length > 2 ? 124 : 148}px ${serif}`;
+    ctx.fillText(slip.gradeName, centerX, 246, width);
+    return;
+  }
+  const words = slip.gradeName.split(" ");
+  ctx.font = `700 100px ${serif}`;
+  const widest = Math.max(...words.map((word) => ctx.measureText(word).width));
+  const size = Math.min(100, Math.floor((100 * width) / Math.max(widest, 1)));
+  ctx.font = `700 ${size}px ${serif}`;
+  const middle = (116 + SEAM + bottom) / 2;
+  words.forEach((word, index) => ctx.fillText(word, centerX, middle + (index - (words.length - 1) / 2) * size * 1.2, width));
+}
+
 export async function loadSlipFonts(slip: SlipShareImage, doc: Document): Promise<{ serif: string; sans: string }> {
   const serif = familyOf(doc, "--kr-font-serif", "serif");
   const sans = familyOf(doc, "--kr-font-sans", "sans-serif");
@@ -97,7 +117,7 @@ export function drawSlipShareImage(
   patch("kr-saemosi", rightX, 116 + SEAM, rightW, FIGURE - 116 - SEAM);
   ctx.textAlign = "center";
   text(slip.heading, rightCenter, 60, `700 36px ${fonts.sans}`, "kr-jjok", rightW - 48);
-  text(slip.gradeName, rightCenter, 246, `700 ${slip.gradeName.length > 2 ? 124 : 148}px ${fonts.serif}`, "kr-ottchil", rightW - 48);
+  drawGradeName(ctx, slip, fonts.serif, rightCenter, rightW - 48, FIGURE);
   const hanja = [...slip.gradeHanja];
   if (hanja.length > 0) {
     const sealW = 40 + hanja.length * 72;

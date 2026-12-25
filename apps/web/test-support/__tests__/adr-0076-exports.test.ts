@@ -357,7 +357,7 @@ describe("ADR-0076 상수의 값", () => {
     expect(clusterRefKey({ kind: "compare", slug: "saju-vs-thai" })).toBe("compare:saju-vs-thai");
   });
 
-  it("언어 표는 유형 목록·뽑기 화면만 한국어로 묶는다", () => {
+  it("언어 표는 유형 목록만 한국어로 묶는다", () => {
     expect(PAGE_KIND_LOCALES).toEqual({
       home: "enabled",
       system: "enabled",
@@ -367,10 +367,10 @@ describe("ADR-0076 상수의 값", () => {
       guide_index: "enabled",
       guide: "enabled",
       type_index: ["ko"],
-      omikuji: ["ko"],
-      newyear: ["ko", "en"],
-      newyear_family: ["ko", "en"],
-      newyear_ddi: ["ko", "en"],
+      omikuji: ["ko", "en"],
+      newyear: ["ko", "en", "ja"],
+      newyear_family: ["ko", "en", "ja"],
+      newyear_ddi: ["ko", "en", "ja"],
       date_tool: "enabled",
       sonnal: "enabled",
     });

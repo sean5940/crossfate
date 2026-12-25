@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
- * 첫 화면 뽑기 입구가 한국어 첫 화면에만 있는지 보는 시험이다 (ADR-0055 2.1, 6절 필수 게이트 시험).
- * 입구 묶음은 진입 조각 목록보다 뒤에 있고 영어 첫 화면에는 입구 요소와 /santong 링크가 없다.
+ * 첫 화면 뽑기 입구가 산통 화면을 연 두 언어에만 있는지 보는 시험이다 (ADR-0055 2.1, 6절 필수 게이트 시험).
+ * 입구 묶음은 진입 조각 목록보다 뒤에 있고 저마다 자기 언어의 산통 화면으로 간다.
  */
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import Home from "@/app/[locale]/page";
 
 import { HomeOmikujiEntry } from "../HomeOmikujiEntry";
-import { HOME_OMIKUJI_ENTRY_COPY_KO, HOME_OMIKUJI_ENTRY_UX_KEYS, homeOmikujiEntryHref } from "../omikuji-entry";
+import { HOME_OMIKUJI_ENTRY_COPY_KO, HOME_OMIKUJI_ENTRY_UX_KEYS, homeOmikujiEntryCopy, homeOmikujiEntryHref } from "../omikuji-entry";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/server", async (importOriginal) => ({
@@ -32,10 +32,11 @@ async function renderHomeMain(locale: "ko" | "en"): Promise<Element> {
 }
 
 describe("첫 화면 뽑기 입구", () => {
-  it("omikuji entry only on korean home", async () => {
+  it("omikuji entry on korean and english home", async () => {
     vi.stubEnv("ENABLED_LOCALES", "ko,en");
     expect(homeOmikujiEntryHref("ko")).toBe("/santong");
-    expect(homeOmikujiEntryHref("en")).toBeNull();
+    expect(homeOmikujiEntryHref("en")).toBe("/en/santong");
+    expect(homeOmikujiEntryHref("ja")).toBeNull();
 
     // 한국어: 안내 하나와 링크 하나가 진입 조각 목록 뒤 묶음에 있다.
     const ko = await renderHomeMain("ko");
@@ -55,14 +56,15 @@ describe("첫 화면 뽑기 입구", () => {
     expect(ko.querySelectorAll('a[href="/santong"]')).toHaveLength(1);
     cleanup();
 
-    // 영어: 입구 요소도 /santong 링크도 없다.
+    // 영어: 같은 자리에 영어 글과 영어 주소의 입구가 하나 있다.
     const en = await renderHomeMain("en");
-    expect(en.querySelector("h1")).not.toBeNull();
-    expect(en.querySelectorAll(`[data-ux-key^="ux.ko_omikuji_2026_11.01."]`)).toHaveLength(0);
-    expect(en.querySelectorAll('a[href*="omikuji"]')).toHaveLength(0);
+    const enLink = en.querySelectorAll(`[data-ux-key="${HOME_OMIKUJI_ENTRY_UX_KEYS.link}"]`);
+    expect([...enLink].map((a) => [a.getAttribute("href"), a.textContent])).toEqual([["/en/santong", homeOmikujiEntryCopy("en").link]]);
+    expect(en.querySelector(`[data-ux-key="${HOME_OMIKUJI_ENTRY_UX_KEYS.lead}"]`)?.textContent).toMatch(/Korean box of fortune sticks/);
+    expect(en.querySelectorAll('a[href="/santong"]')).toHaveLength(0);
     cleanup();
 
-    // 입구 묶음 혼자 그려도 영어면 아무것도 없다.
-    expect(render(<HomeOmikujiEntry locale="en" />).container.innerHTML).toBe("");
+    // 산통 화면이 없는 언어면 아무것도 그리지 않는다.
+    expect(render(<HomeOmikujiEntry locale="ja" />).container.innerHTML).toBe("");
   });
 });

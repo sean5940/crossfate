@@ -17,11 +17,13 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffec
 
 import { OMIKUJI_SANTONG_GLB_URL } from "@/content/omikuji/box-asset";
 import { trackEvent } from "@/lib/analytics/client";
+import type { OmikujiLocale } from "@/server/omikuji/paths";
 
 import { preloadSantongModel, startSceneEarly } from "./box-3d/early";
 import { loadBoxScene } from "./box-3d/load";
 import type { BoxFlipTimeline, BoxScene, BoxSceneModule } from "./box-3d/scene";
-import { OMIKUJI_BOX_LOADING_KO, OMIKUJI_DRAW_COPY_KO, type OmikujiBoxState } from "./copy";
+import type { OmikujiBoxState } from "./copy";
+import { omikujiCopy } from "./copy-by-locale";
 import type { DrawStage, StageMotion } from "./draw-stage";
 import { PullBucket } from "./PullBucket";
 import {
@@ -64,6 +66,8 @@ export interface OmikujiBucketSlotProps {
   shakeAngleDeg: number;
   /** 대체 글을 고르는 화면 상태다. 주지 않으면 기본 상태다. */
   boxState?: OmikujiBoxState;
+  /** 대체 글과 불러오는 글의 언어다. 주지 않으면 한국어다. */
+  locale?: OmikujiLocale;
   // 시험 주입(운영 페이지는 넘기지 않는다)
   detectWebGL2?: () => boolean;
   online?: () => boolean;
@@ -84,7 +88,8 @@ function debugFallback(reason: FallbackReason): void {
 }
 
 export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotProps>(function OmikujiBucketSlot(props, ref) {
-  const { stage, motion, shakeAngleDeg, boxState = "idle" } = props;
+  const { stage, motion, shakeAngleDeg, boxState = "idle", locale = "ko" } = props;
+  const copy = omikujiCopy(locale);
   const [render, setRender] = useState<SlotRender>("pending");
 
   const propsRef = useRef(props);
@@ -250,14 +255,14 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
         <div data-santong-loading="" className="absolute inset-0">
           <img src={POSTER_IMAGE} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-contain" />
           <p role="status" className="santong-loading absolute inset-x-0 bottom-0 flex h-16 flex-col items-center justify-center gap-2 text-[13px] text-(--kr-ink-muted)">
-            {OMIKUJI_BOX_LOADING_KO}
+            {copy.boxLoading}
             <span aria-hidden="true" className="santong-loading-bar" />
           </p>
         </div>
       )}
-      <div ref={hostRef} data-ux-key={BOX_SCENE_KEY} role="img" aria-label={OMIKUJI_DRAW_COPY_KO.boxAlt[boxState]} hidden={!webgl} className="absolute inset-0" />
+      <div ref={hostRef} data-ux-key={BOX_SCENE_KEY} role="img" aria-label={copy.draw.boxAlt[boxState]} hidden={!webgl} className="absolute inset-0" />
       <div hidden={!svg} className="absolute inset-0 px-2 py-4">
-        <PullBucket ref={svgRef} stage={stage} motion={motion} shakeAngleDeg={shakeAngleDeg} boxState={boxState} />
+        <PullBucket ref={svgRef} stage={stage} motion={motion} shakeAngleDeg={shakeAngleDeg} boxState={boxState} locale={locale} />
       </div>
     </div>
   );

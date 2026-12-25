@@ -84,7 +84,7 @@ export async function publicScreens(baseUrl: string, seed: Seed): Promise<Public
       name: "뽑기",
       path: "/ko/santong",
       primary: KEYS.shakeStart,
-      alternate: HOME.en,
+      alternate: "/en/santong",
       ready: `${sel(KEYS.boxScene)}, ${sel(KEYS.fallbackBox)}`,
       languageKeys: `${LANGUAGE}.02`,
     },
@@ -92,7 +92,7 @@ export async function publicScreens(baseUrl: string, seed: Seed): Promise<Public
       name: "뽑기 결과",
       path: resultPathOf(slip),
       primary: KEYS.sajuCta,
-      alternate: HOME.en,
+      alternate: resultPathOf(slip).replace(/^(?:\/ko)?(?=\/)/, "/en"),
       ready: sel(KEYS.stickLine),
       languageKeys: `${LANGUAGE}.03`,
     },
@@ -100,7 +100,7 @@ export async function publicScreens(baseUrl: string, seed: Seed): Promise<Public
       name: "뽑기 공유",
       path: `/ko/santong/s/${seed.shareId}`,
       primary: ["ux.epic_20261119_i2.03.join_draw"],
-      alternate: HOME.en,
+      alternate: `/en/santong/s/${seed.shareId}`,
     },
   ];
 }

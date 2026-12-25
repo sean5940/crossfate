@@ -39,13 +39,17 @@ export interface OmikujiShareBoxProps {
   nav?: Navigator;
   /** 공유 링크에 붙일 화면 표지(ADR-0076 6절). */
   surface?: "omikuji";
+  /** 주소에 화면 표지가 이미 있으면 참이다. 이벤트만 `surface` 로 보내고 주소는 그대로 쓴다. */
+  isMarked?: boolean;
+  /** 기기 공유 시트에 주소와 함께 보낼 글이다. 없으면 보내지 않는다. */
+  shareText?: string;
 }
 
 const buttonClass = `${KR_SECONDARY_BUTTON} min-w-0 flex-1`;
 
 export function OmikujiShareBox(props: OmikujiShareBoxProps): JSX.Element {
   const { grade, copy, nav, surface } = props;
-  const url = markedShareUrl(props.url, surface);
+  const url = props.isMarked === true ? props.url : markedShareUrl(props.url, surface);
   const image = useShareImage();
   const [copied, setCopied] = useState(false);
   const [manual, setManual] = useState(false);
@@ -96,7 +100,7 @@ export function OmikujiShareBox(props: OmikujiShareBoxProps): JSX.Element {
     trackShareClick(surface, "native");
     try {
       const blob = image.ready();
-      const outcome = await nativeShare({ url, file: blob === null ? null : shareImageFile(blob) }, nav);
+      const outcome = await nativeShare({ url, file: blob === null ? null : shareImageFile(blob, image.fileName), text: props.shareText }, nav);
       if (outcome === "failed") {
         // 이 누름은 시트를 부를 때 이미 셌다. 대신하는 복사는 다시 세지 않는다.
         await writeLink();

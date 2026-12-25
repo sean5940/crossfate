@@ -58,6 +58,7 @@ import { NewyearResultEntry } from "@/components/newyear/NewyearResultEntry";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { appLocaleOf, copyLocaleOf, localePath } from "@/i18n/config";
+import { isNewyearLocale } from "@/i18n/newyear-locales";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
 import { isEpicDictionaryLocale } from "@/i18n/result-screen";
 import { pageContext } from "@/i18n/server";
@@ -520,13 +521,13 @@ export default async function ResultPage({ params, searchParams }: Params) {
               nextActions
             )}
 
-            {/* 날짜 화면 셋은 모든 언어에, 신년 화면은 한국어·영어에 있다. */}
+            {/* 날짜 화면 셋은 모든 언어에, 신년 화면은 번역을 마친 언어에 있다. */}
             {appLocale !== null && (
               <section aria-labelledby="next-entries-title" className="mt-10">
                 <h2 id="next-entries-title" className={`${KR_BRAND} mb-4 break-keep`}>
                   {dateToolCopy(appLocale).page.nextTitle}
                 </h2>
-                {(appLocale === "ko" || appLocale === "en") && <NewyearResultEntry locale={appLocale} />}
+                {isNewyearLocale(appLocale) && <NewyearResultEntry locale={appLocale} />}
                 <DateToolEntryList locale={appLocale} place="result" />
                 <DateToolEntryTracker place="result" />
               </section>

@@ -28,6 +28,8 @@ const DDI_WIDE_ZONE = { width: 220, className: "min-[1100px]:w-[220px]" };
 /** 뒤로 가기와 서비스 이름이 있는 머리줄이다. 넓은 폭은 서비스 이름이 서랍에 있어 뒤로 가기만 남긴다. */
 export function NewyearBar({ locale, backHref, backUxKey }: { locale: NewyearLocale; backHref: string; backUxKey: string }) {
   const copy = newyearCopy(locale);
+  // 아주 좁은 폭에서는 서비스 이름이 오른쪽의 언어 고르기와 겹친다. 이름이 긴 언어는 더 일찍 숨긴다.
+  const narrow = locale === "ko" || locale === "en" ? "max-[339px]:hidden" : "max-[389px]:hidden";
   return (
     <div className="-mx-4 min-[1100px]:mx-0">
       <div className="flex h-14 items-center gap-1 px-1 min-[1100px]:px-0">
@@ -40,7 +42,7 @@ export function NewyearBar({ locale, backHref, backUxKey }: { locale: NewyearLoc
           <KrIcon name="back" />
           <span className="sr-only min-[840px]:not-sr-only min-[840px]:pr-2">{copy.back}</span>
         </Link>
-        <span className={`${KR_BRAND} min-[840px]:hidden`}>{copy.brand}</span>
+        <span className={`${KR_BRAND} ${narrow} min-[840px]:hidden`}>{copy.brand}</span>
       </div>
       <JagaeBand />
     </div>

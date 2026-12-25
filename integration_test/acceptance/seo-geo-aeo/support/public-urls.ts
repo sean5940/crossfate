@@ -18,12 +18,15 @@ export function hubCount(l: string): number {
   return l === "ko" ? 1 : 0;
 }
 
-/** 한국어 뽑기 화면(`/santong`)의 공개 주소다. 뽑기는 한국어에만 있다. */
+/** 한국어 뽑기 화면(`/santong`)의 공개 주소다. */
 export const OMIKUJI_URL_KO = PROD_ORIGIN + pp("ko", "/santong");
 
-/** 언어 l 의 뽑기 화면 수다. 한국어만 1이다. */
+/** 영어 뽑기 화면(`/en/santong`)의 공개 주소다. */
+export const OMIKUJI_URL_EN = PROD_ORIGIN + pp("en", "/santong");
+
+/** 언어 l 의 뽑기 화면 수다. 한국어와 영어만 1이다. */
 export function omikujiCount(l: string): number {
-  return l === "ko" ? 1 : 0;
+  return l === "ko" || l === "en" ? 1 : 0;
 }
 
 /** 만세력·오늘의 일진·택일 화면의 경로다. 세 화면은 켜진 언어 모두에 있다. */

@@ -13,13 +13,15 @@ import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 import { KR_BODY, KR_CAPTION, KR_DISPLAY, KR_READING } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
-import { formatDrawDateKo } from "@/server/omikuji/paths";
+import type { OmikujiLocale } from "@/server/omikuji/paths";
 import type { OmikujiSlipSharedView } from "@/server/omikuji/result-view";
 
 import type { OmikujiSharedCopy } from "./copy";
+import { omikujiCopy } from "./copy-by-locale";
 import { gradeFigureAlt } from "./grade-figure";
 import { GradeFigure } from "./GradeFigure";
 import { GRADE_SEAL_CLASS } from "./grade-seal";
+import { ENGLISH_VERSE_CLASS, OmikujiEnglishGrade } from "./OmikujiEnglishGrade";
 import { uxKeyE20261119I2, uxKeyE20261220Result, uxKeyI2 } from "./ux-key";
 
 const key = (element: string) => uxKeyI2("03", element);
@@ -28,8 +30,9 @@ export function OmikujiSlipShared(props: {
   view: OmikujiSlipSharedView;
   copy: OmikujiSharedCopy;
   drawHref: string;
+  locale?: OmikujiLocale;
 }): JSX.Element {
-  const { view, copy, drawHref } = props;
+  const { view, copy, drawHref, locale = "ko" } = props;
   const [chojang, jungjang, jongjang] = view.poem;
   const first = view.items[0];
   return (
@@ -38,24 +41,28 @@ export function OmikujiSlipShared(props: {
       <PatchGrid columns={1}>
         <Patch tone="kr-yeonchija" weave>
           <p data-ux-key={uxKeyE20261119I2("03", "shared_date")} className={`${KR_CAPTION} text-(--kr-text-muted)`}>
-            {formatDrawDateKo(view.kstDay)}
+            {omikujiCopy(locale).drawDate(view.kstDay)}
           </p>
-          <div className="mt-3 flex gap-4">
-            <figure data-ux-key={key("result_art")} className="shrink-0">
-              <GradeFigure grade={view.grade} alt={gradeFigureAlt(view.grade, view.gradeName)} size="narrow" />
-            </figure>
-            <div className="min-w-0">
-              <h1 data-ux-key={uxKeyE20261119I2("03", "grade_name")} className={KR_DISPLAY}>
-                {view.gradeName}
-              </h1>
-              <p data-ux-key={uxKeyE20261220Result("grade_hanja")} lang="zh-Hant" className={GRADE_SEAL_CLASS}>
-                {view.gradeHanja}
-              </p>
+          {view.english === undefined ? (
+            <div className="mt-3 flex gap-4">
+              <figure data-ux-key={key("result_art")} className="shrink-0">
+                <GradeFigure grade={view.grade} alt={gradeFigureAlt(view.grade, view.gradeName)} size="narrow" />
+              </figure>
+              <div className="min-w-0">
+                <h1 data-ux-key={uxKeyE20261119I2("03", "grade_name")} className={KR_DISPLAY}>
+                  {view.gradeName}
+                </h1>
+                <p data-ux-key={uxKeyE20261220Result("grade_hanja")} lang="zh-Hant" className={GRADE_SEAL_CLASS}>
+                  {view.gradeHanja}
+                </p>
             </div>
-          </div>
+            </div>
+          ) : (
+            <OmikujiEnglishGrade view={view} english={view.english} size="narrow" gradeKey={uxKeyE20261119I2("03", "grade_name")} />
+          )}
         </Patch>
         <Patch tone="kr-saemosi" weave>
-          <div className={KR_READING}>
+          <div className={locale === "en" ? `${KR_READING} ${ENGLISH_VERSE_CLASS}` : KR_READING}>
             <p data-ux-key={key("sijo_chojang")}>{chojang}</p>
             <p data-ux-key={key("sijo_jungjang")}>{jungjang}</p>
             <p data-ux-key={key("sijo_jongjang")}>{jongjang}</p>
