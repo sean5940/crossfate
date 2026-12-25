@@ -78,9 +78,9 @@ describe("env: 공개 경로 도우미", () => {
     expect(new Set(urls).size).toBe(urls.length);
   });
 
-  it("env: 해설 글을 뺀 기대 주소는 띠별 신년 쪽 12개를 담아 한국어와 영어 모두 허브와 뽑기 화면과 날짜 화면 셋, 손 없는 날 쪽 열넷, 신년 입구와 가족 띠 화면을 더해 79개다", () => {
+  it("env: 해설 글을 뺀 기대 주소는 띠별 신년 쪽 12개를 담아 한국어와 영어 모두 허브와 뽑기 화면과 날짜 화면 셋, 손 없는 날 쪽 열넷, 신년 입구와 가족 띠 화면을 더해 79개이고 한국어는 나이표 묶음 셋이 더 있다", () => {
     const withoutGuides = (urls: string[]) => urls.filter((u) => !u.includes("/guides"));
-    expect(withoutGuides(expectedPublicUrls(["ko"], []))).toHaveLength(79);
+    expect(withoutGuides(expectedPublicUrls(["ko"], []))).toHaveLength(82);
     expect(withoutGuides(expectedPublicUrls(["en"], []))).toHaveLength(79);
   });
 
@@ -125,7 +125,7 @@ describe("env: 공개 경로 도우미", () => {
     for (const l of ["ko", "en"]) {
       expect(expectedPublicUrls([l]), l).toHaveLength(expectedCount(l));
     }
-    expect(expectedCount("ko")).toBe(1 + N_SYS + N_CMP + 32 + 12 + LEGAL_PATHS.ko!.length + 1 + 2 + hubCount("ko") + omikujiCount("ko") + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + newyearEntryCount("ko") + newyearFamilyCount("ko"));
+    expect(expectedCount("ko")).toBe(1 + N_SYS + N_CMP + 32 + 12 + LEGAL_PATHS.ko!.length + 1 + 2 + hubCount("ko") + omikujiCount("ko") + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + newyearEntryCount("ko") + newyearFamilyCount("ko") + 3);
     expect(expectedCount("en")).toBe(1 + N_SYS + N_CMP + 32 + 12 + 3 + 1 + 2 + hubCount("en") + omikujiCount("en") + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + newyearEntryCount("en") + newyearFamilyCount("en"));
     expect(expectedCount("ja")).toBe(1 + N_SYS + N_CMP + 32 + DATE_TOOL_PATHS.length + SONNAL_PATHS.length);
   });

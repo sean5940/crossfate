@@ -4,6 +4,7 @@ import type { GuideArticle } from "@/server/guides/guide-types";
 
 import {
   articleJsonLd,
+  breadcrumbJsonLd,
   faqPageJsonLd,
   JSONLD_REQUIRED,
   missingJsonLdProperties,
@@ -52,6 +53,10 @@ function allBlocks(): Record<string, unknown>[] {
     faq ?? "{}",
     articleJsonLd({ article: ARTICLE, canonical: `${ORIGIN}/guides/sample` }),
     webPageJsonLd({ locale: "ko", name: "이름", canonical: `${ORIGIN}/type/a`, description: "설명" }),
+    breadcrumbJsonLd([
+      { name: "처음", url: `${ORIGIN}/` },
+      { name: "이름", url: `${ORIGIN}/type/a` },
+    ]),
   ].map((json) => JSON.parse(json) as Record<string, unknown>);
 }
 
@@ -63,11 +68,12 @@ describe("필수 속성 표", () => {
       FAQPage: ["@context", "@type", "inLanguage", "mainEntity"],
       Article: ["@context", "@type", "headline", "url", "mainEntityOfPage", "inLanguage", "datePublished", "dateModified", "author", "publisher", "description"],
       WebPage: ["@context", "@type", "name", "url", "inLanguage", "description"],
+      BreadcrumbList: ["@context", "@type", "itemListElement"],
     });
   });
 
-  it("다섯 빌더가 낸 블록은 모두 빠진 속성이 없다", () => {
-    expect(allBlocks().map((block) => missingJsonLdProperties(block))).toEqual([[], [], [], [], []]);
+  it("여섯 빌더가 낸 블록은 모두 빠진 속성이 없다", () => {
+    expect(allBlocks().map((block) => missingJsonLdProperties(block))).toEqual([[], [], [], [], [], []]);
   });
 
   it("빌더가 낸 키 순서가 필수 속성 표 순서와 같다", () => {
@@ -78,6 +84,7 @@ describe("필수 속성 표", () => {
       [...JSONLD_REQUIRED.FAQPage],
       [...JSONLD_REQUIRED.Article],
       [...JSONLD_REQUIRED.WebPage],
+      [...JSONLD_REQUIRED.BreadcrumbList],
     ]);
   });
 });
@@ -170,6 +177,12 @@ describe("필수 속성 판정", () => {
     const base = { "@context": "https://schema.org", "@type": "FAQPage", inLanguage: "ko" };
     expect(missingJsonLdProperties({ ...base, mainEntity: [] })).toEqual(["mainEntity"]);
     expect(missingJsonLdProperties({ ...base, mainEntity: [{ "@type": "Question", name: "질문" }] })).toEqual(["mainEntity"]);
+  });
+
+  it("BreadcrumbList 의 칸이 비었거나 주소가 없으면 itemListElement 를 낸다", () => {
+    const base = { "@context": "https://schema.org", "@type": "BreadcrumbList" };
+    expect(missingJsonLdProperties({ ...base, itemListElement: [] })).toEqual(["itemListElement"]);
+    expect(missingJsonLdProperties({ ...base, itemListElement: [{ "@type": "ListItem", position: 1, name: "처음" }] })).toEqual(["itemListElement"]);
   });
 
   it("Article 발행자의 url 이 빈 문자열이면 publisher 를 낸다", () => {
