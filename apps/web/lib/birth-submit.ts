@@ -4,6 +4,7 @@ import { birthConsentCopy } from "@/i18n/birth-consent";
 import { isEnabledLocale, localePath } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { missingBirthConsents } from "@/lib/birth-consent";
+import { cleanNickname } from "@/lib/nickname";
 import { grantOwnership } from "@/lib/ownership";
 import { errorFieldOf, parseBirthFields, type ErrorField, type ParseResult } from "@/lib/parse";
 import { asAppLocale, parseStartIntent, resultPathAfterBirth, START_INTENT_PARAM } from "@/lib/start-intent";
@@ -73,8 +74,7 @@ function parseForm(formData: FormData, locale: Locale): ParseResult {
 }
 
 export function readNickname(formData: FormData): string | undefined {
-  const value = String(formData.get("nickname") ?? "").trim();
-  return value || undefined;
+  return cleanNickname(String(formData.get("nickname") ?? ""));
 }
 
 /** 생년월일 폼으로 결과를 만든다. 이동은 하지 않고 경로만 돌려준다. */

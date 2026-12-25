@@ -11,7 +11,7 @@ import type { SmokeMarker } from "../server/smoke-marker/marker";
 
 import { store } from "./db";
 
-export type { StoredMatch, StoredReading } from "./db";
+export type { MatchWithReadings, StoredMatch, StoredReading } from "./db";
 
 export async function saveReading(input: BirthInput, nickname?: string, marker?: SmokeMarker | null) {
   return store().saveReading(input, nickname, marker);
@@ -27,6 +27,16 @@ export async function saveMatch(a: string, b: string) {
 
 export async function getMatch(id: string) {
   return store().getMatch(id);
+}
+
+/** 이 결과가 든 궁합을 최근 것부터 두 결과와 함께 낸다. */
+export async function listMatchesOf(readingId: string, limit: number) {
+  return store().listMatchesOf(readingId, limit);
+}
+
+/** 궁합 하나만 지운다. 두 결과는 남는다. */
+export async function deleteMatch(id: string) {
+  return store().deleteMatch(id);
 }
 
 /** 개인정보처리방침에 삭제 요청을 받겠다고 적었다. */

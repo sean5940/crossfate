@@ -28,6 +28,14 @@ export interface StoredMatch {
   createdAt: string;
 }
 
+/** 궁합 하나와 두 사람의 결과다. 한 결과에 모인 궁합을 읽을 때 쓴다. */
+export interface MatchWithReadings {
+  id: string;
+  createdAt: string;
+  a: StoredReading;
+  b: StoredReading;
+}
+
 export interface Purchase {
   id: string;
   productId: ProductId;
@@ -67,6 +75,13 @@ export interface Store {
 
   saveMatch(a: string, b: string): Promise<StoredMatch>;
   getMatch(id: string): Promise<StoredMatch | null>;
+  /**
+   * 이 결과가 든 궁합을 최근 것부터 `limit` 건까지 낸다. 같은 시각이면 아이디가 큰 것이 먼저다.
+   * 어느 한쪽 결과가 없는 궁합은 내지 않는다.
+   */
+  listMatchesOf(readingId: string, limit: number): Promise<MatchWithReadings[]>;
+  /** 궁합 하나와 그 궁합의 주간 열람 기록을 한 묶음으로 지운다. 두 결과는 남는다. */
+  deleteMatch(id: string): Promise<void>;
 
   findPurchase(productId: ProductId, targetId: string): Promise<Purchase | null>;
   /**

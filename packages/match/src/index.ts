@@ -181,3 +181,4 @@ export function matchRead(a: CrossReading, b: CrossReading): MatchReading {
 
 export { sortByInterest };
 export { matchTier, toScore, type MatchTier } from "./score";
+export { pickBoard, type BoardAxis, type BoardLine, type BoardPick, type BoardReading, type BoardSlot } from "./board";

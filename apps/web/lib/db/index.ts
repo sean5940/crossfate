@@ -43,4 +43,4 @@ export function storeKind(): Store["kind"] {
   return store().kind;
 }
 
-export type { Purchase, Store, StoredMatch, StoredReading } from "./types";
+export type { MatchWithReadings, Purchase, Store, StoredMatch, StoredReading } from "./types";
