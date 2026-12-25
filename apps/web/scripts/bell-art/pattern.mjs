@@ -121,7 +121,6 @@ export function paintPattern(scale) {
       piece(poly([...left, ...right.reverse()]), step, Math.atan2(m.ty, m.tx));
     }
   }
-  const taper = (w, tip = 0.15, start = 0.35) => (t) => w * Math.min(1, start + t * 6) * (tip + (1 - tip) * Math.pow(1 - Math.max(0, t - 0.15) / 0.85, 0.8));
   const leafW = (w) => (t) => w * Math.pow(Math.sin(Math.PI * Math.min(0.98, 0.06 + t * 0.94)), 0.75);
 
   /** 꽃잎 하나. 가운데 결을 새긴다. */

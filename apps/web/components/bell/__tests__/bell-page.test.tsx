@@ -77,7 +77,7 @@ describe("공유 미리보기", () => {
   it("넘겨받은 종은 제목과 그림에 울린 횟수가 나오고 대표 주소는 그대로다", async () => {
     const meta = await generateMetadata(props("ko", "12"));
     expect(meta.openGraph?.title).toBe("12번 울린 종이 왔어요");
-    expect(JSON.stringify(meta.openGraph?.images)).toContain("https://crossfate.app/bell-art/v1/og/12.jpg");
+    expect(JSON.stringify(meta.openGraph?.images)).toContain('"/bell-art/v1/og/12.jpg"');
     expect(meta.alternates?.canonical).toBe("https://crossfate.app/bell");
   });
 

@@ -19,7 +19,7 @@ import { openLocales } from "@/i18n/locale-route";
 import { isNewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { pageContext } from "@/i18n/server";
-import { BELL_PREVIEW_SIZE, bellPreviewSrc } from "@/lib/bell/art";
+import { bellPreviewSrc } from "@/lib/bell/art";
 import { BELL_GOAL, BELL_PIECES, piecesOf, readPassedStrikes } from "@/lib/bell/pieces";
 import { screenMessages } from "@/lib/i18n/stretch";
 import { isCeremonyAhead, lunarNewYearsFor } from "@/server/bell/season";
@@ -28,6 +28,7 @@ import { alternatesMetadata } from "@/server/seo/alternates";
 import { webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { publicPageTitle } from "@/server/seo/page-seo";
 import { findPublicPage } from "@/server/seo/public-pages";
+import { sharePreview } from "@/server/seo/share-cards";
 import { absoluteUrl } from "@/server/seo/site-origin";
 
 interface PageProps {
@@ -48,18 +49,14 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const page = findPublicPage("bell");
   const title = page ? publicPageTitle(page, locale) : seo.title;
   const shared = passed > 0 && passed < goal;
+  const text = shared
+    ? { title: fmt(seo.passedTitle, { n: String(passed) }), description: seo.passedDescription }
+    : { title: seo.title, description: seo.description };
   return {
     title,
     description: seo.description,
     alternates: page ? alternatesMetadata(page, locale) : undefined,
-    openGraph: {
-      type: "website",
-      url: absoluteUrl(publicPath(locale, "/bell")),
-      title: shared ? fmt(seo.passedTitle, { n: String(passed) }) : seo.title,
-      description: shared ? seo.passedDescription : seo.description,
-      images: [{ url: absoluteUrl(bellPreviewSrc(shared ? piecesOf(passed, goal) : BELL_PIECES)), ...BELL_PREVIEW_SIZE }],
-    },
-    twitter: { card: "summary_large_image" },
+    ...sharePreview(page, locale, text, bellPreviewSrc(shared ? piecesOf(passed, goal) : BELL_PIECES)),
   };
 }
 

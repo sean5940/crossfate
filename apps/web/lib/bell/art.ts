@@ -35,7 +35,6 @@ export function bellPreviewSrc(pieces: number): string {
 
 export const BELL_STEP_SIZE = { width: 684, height: 1448 } as const;
 export const STRIKER_SIZE = { width: 1186, height: 1307 } as const;
-export const BELL_PREVIEW_SIZE = { width: 1200, height: 630 } as const;
 export const STRIKER_SRC = `${BELL_ART_BASE}/striker.webp`;
 export const BELL_LAYERS = {
   base: `${BELL_ART_BASE}/base.webp`,
