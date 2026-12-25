@@ -13,10 +13,12 @@ import { frameCopy } from "@/components/ui/frame-copy";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch } from "@/components/ui/Patch";
 import { dateToolCopy } from "@/content/date-tools";
+import { jeolgiTexts } from "@/content/jeolgi/seo";
 import { JESA_ENTRY } from "@/content/jesa/entry";
 import { lunarCopy, lunarFaq, type LunarCopy } from "@/content/lunar";
 import { isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { fmt } from "@/i18n/format";
+import { isJeolgiLocale } from "@/i18n/jeolgi-locales";
 import { isJesaLocale } from "@/i18n/jesa-locales";
 import type { LunarLocale } from "@/i18n/lunar-locales";
 import { publicPath } from "@/i18n/public-path";
@@ -24,6 +26,7 @@ import { AGE_PATH } from "@/lib/birth-year/years";
 import { CALENDAR_ORIGIN, CALENDAR_PATH } from "@/lib/calendar/paths";
 import { dateToolHref } from "@/lib/date-tools/entries";
 import { todayInKorea } from "@/lib/date-tools/today";
+import { JEOLGI_PATH } from "@/lib/jeolgi/paths";
 import { JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
 import { faqVars } from "@/lib/lunar/faq";
 import { LUNAR_PATH } from "@/lib/lunar/paths";
@@ -100,6 +103,7 @@ function More({ locale, copy }: { locale: LunarLocale; copy: LunarCopy }): JSX.E
           { key: "jesa", href: publicPath(locale, JESA_PATH), label: JESA_ENTRY[locale].seeOrder },
         ]
       : []),
+    ...(isJeolgiLocale(locale) ? [{ key: "jeolgi", href: publicPath(locale, JEOLGI_PATH), label: jeolgiTexts(locale).entry }] : []),
     { key: "calendar", href: publicPath(locale, CALENDAR_PATH), label: more.calendar },
     { key: "iljin", href: dateToolHref("iljin", locale), label: more.iljin },
     ...(isBirthYearLocale(locale) ? [{ key: "age", href: publicPath(locale, AGE_PATH), label: more.age }] : []),

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import type { JSX } from "react";
 
+import { JeolgiLink } from "@/components/jeolgi/JeolgiLink";
 import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_HEADLINE, KR_LABEL, KrIcon } from "@/components/newyear/kr-ui";
 import { kitAlt } from "@/components/newyear/newyear-copy";
@@ -90,6 +91,7 @@ export function YearInfoSheet({ locale, year, now }: { locale: BirthYearLocale; 
               <dd>
                 <span className={`${KR_HEADLINE} block`}>{dateText(locale, ipchun.date)}</span>
                 <span className={`${KR_BODY} mt-1 block`}>{fmt(copy.year.ipchunNote, { clock: clockText(locale, ipchun) })}</span>
+                <JeolgiLink locale={locale} uxKey={key("to_jeolgi")} />
               </dd>
             </div>
           </dl>

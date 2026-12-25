@@ -37,6 +37,7 @@ const TOOL_KEYS = [
   "lunar",
   "jesa_sang",
   "jesa",
+  "jeolgi",
   "korean_name",
 ];
 const READING_KEYS = [`year_info:${NEWYEAR_TARGET_YEAR}`, "method", "guide_index", "type_index"];
