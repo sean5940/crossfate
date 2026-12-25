@@ -147,7 +147,7 @@ describe("resolveLocaleRoute", () => {
     expect(go("/type", "ja")).toBe("/ja/type");
     expect(go("/type", "en")).toBe("pass");
     expect(go("/type", "ko,ja;q=0.5")).toBe("pass");
-    expect(go("/manse", "ja")).toBe("pass");
+    expect(go("/manse", "ja")).toBe("/ja/manse");
     expect(go("/birth", "en-US,ja;q=0.5")).toBe("/en/birth");
     expect(go("/birth", "th,ja;q=0.5")).toBe("/ja/birth");
     expect(go("/birth", "th")).toBe("/en/birth");
