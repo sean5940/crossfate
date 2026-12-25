@@ -37,7 +37,8 @@ export function OneTapMatch({
   }
 
   return (
-    <div className="mt-3 grid gap-2">
+    // 낮은 휴대폰에서도 아래 폼의 생년월일 칸이 보이게 여백을 줄인다. 값은 `InvitePageBody` 가 정한다.
+    <div className="mt-[calc(12px-var(--invite-squeeze,0px)*.1)] grid gap-[calc(8px-var(--invite-squeeze,0px)*.05)]">
       {people.map(({ readingId, label }, i) => (
         <Button
           key={readingId}

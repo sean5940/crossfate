@@ -57,7 +57,7 @@
       "submit": "이 궁합 지우기"
     },
     "oneTap": {
-      "notice": "전에 넣은 생년월일로 바로 볼 수 있어요. 초대한 사람은 내 닉네임과 유형과 둘의 궁합을 다른 친구들 것과 나란히 봐요.",
+      "notice": "전에 넣은 생년월일로 바로 볼 수 있어요. 초대한 사람은 내 닉네임과 유형과 둘의 궁합을 다른 친구들 것과 나란히 봐요. 유형과 점수로 생년월일을 짐작할 수도 있어요.",
       "named": "{name:으로} 바로 보기",
       "unnamed": "{month}월 {day}일생으로 바로 보기",
       "other": "다른 사람이 볼 거라면 아래에 생년월일을 넣어 주세요."
@@ -121,7 +121,7 @@
       "submit": "Delete this match"
     },
     "oneTap": {
-      "notice": "You can use the birth date you entered before. The person who invited you sees your nickname, your type, and your match next to their other friends.",
+      "notice": "You can use the birth date you entered before. The person who invited you sees your nickname, your type, and your match next to their other friends. Your type and score could hint at your date of birth.",
       "named": "See it as {name}",
       "unnamed": "Use my {date} birthday",
       "other": "Someone else? Enter a birth date below."
@@ -185,7 +185,7 @@
       "submit": "この相性を削除する"
     },
     "oneTap": {
-      "notice": "前に入れた生年月日ですぐに見られます。招待した人には、あなたのニックネームとタイプとふたりの相性が、ほかの友だちと並んで見えます。",
+      "notice": "前に入れた生年月日ですぐに見られます。招待した人には、あなたのニックネームとタイプとふたりの相性が、ほかの友だちと並んで見えます。タイプと点数から生年月日を推測できることもあります。",
       "named": "{name}ですぐ見る",
       "unnamed": "{month}月{day}日生まれですぐ見る",
       "other": "別の人が見るときは、下に生年月日を入れてください。"

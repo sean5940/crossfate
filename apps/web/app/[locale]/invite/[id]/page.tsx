@@ -183,7 +183,10 @@ export default async function InvitePage({ params }: Params) {
           oneTapPeople.length > 0 ? (
             <>
               <OneTapMatch inviterId={id} people={oneTapPeople} submit={matchWithMine} />
-              <p data-ux-key={friendBoardUxKey("01", "one_tap_other")} className={`mt-2 ${KR_CAPTION} text-(--kr-text-muted)`}>
+              <p
+                data-ux-key={friendBoardUxKey("01", "one_tap_other")}
+                className={`mt-[calc(8px-var(--invite-squeeze,0px)*.08)] ${KR_CAPTION} text-(--kr-text-muted)`}
+              >
                 {boardCopy.oneTap.other}
               </p>
             </>
