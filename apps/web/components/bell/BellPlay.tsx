@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/Button";
 import type { BellLine, BellPlayCopy, BellShareCopy } from "@/content/bell";
 import { fillBell } from "@/lib/bell/fill";
 import { createBellPainter } from "@/lib/bell/painter";
-import { downloadBlob, drawBellPicture } from "@/lib/bell/picture";
+import { drawBellPicture } from "@/lib/bell/picture";
 import { piecesOf } from "@/lib/bell/pieces";
 import { createBellSound, readBellSound, writeBellSound, type BellSound } from "@/lib/bell/sound";
 import type { CalendarDay } from "@/lib/bell/when";
@@ -23,16 +23,20 @@ import { createBellEngine, type BellEngine } from "./bell-engine";
 import { BellClock } from "./BellClock";
 import { BellShare } from "./BellShare";
 import { BellStage } from "./BellStage";
+import { SavePicture } from "./SavePicture";
 
 const COUNT_KEY = "bell:solo";
 const isStrikeKey = (key: string) => key === " " || key === "Enter";
 
-function readCount(goal: number): number {
+/** 이 브라우저에서 치던 횟수다. 남긴 것이 없거나 읽지 못하면 null 이다. */
+function readCount(goal: number): number | null {
   try {
-    const n = Number(globalThis.localStorage?.getItem(`${COUNT_KEY}:${goal}`));
+    const saved = globalThis.localStorage?.getItem(`${COUNT_KEY}:${goal}`) ?? null;
+    if (saved === null) return null;
+    const n = Number(saved);
     return Number.isInteger(n) && n > 0 ? Math.min(goal, n) : 0;
   } catch {
-    return 0;
+    return null;
   }
 }
 
@@ -72,12 +76,13 @@ export function BellPlay({
   lunarNewYears: readonly CalendarDay[];
 }): JSX.Element {
   const [count, setCount] = useState(passed);
+  /** 지금 화면의 종이 넘겨받은 종이면 그 횟수다. 새 종이나 내가 치던 종이면 0 이다. */
+  const [received, setReceived] = useState(passed);
   const [struck, setStruck] = useState(false);
   const [viewing, setViewing] = useState<number | null>(null);
   const [painted, setPainted] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
   const [finalSeconds, setFinalSeconds] = useState<number | null>(null);
-  const [saveFailed, setSaveFailed] = useState(false);
   const reduced = usePrefersReducedMotion();
 
   const countRef = useRef(passed);
@@ -119,10 +124,13 @@ export function BellPlay({
     let live = true;
     const start = setTimeout(() => {
       setSoundOn(readBellSound());
-      // 넘겨받은 종이 없으면 지난번에 치던 종을 잇는다.
-      if (countRef.current === 0) {
-        countRef.current = readCount(goal);
-        setCount(countRef.current);
+      // 방금 넘겨받은 종이 아니면 지난번에 치던 종을 잇는다. 치면 주소의 `n` 을 떼므로 다른 쪽에 갔다 뒤로 오면
+      // `passed` 는 남아 있어도 주소에는 `n` 이 없다. 주소에 `n` 이 있으면 남긴 횟수가 더 커도 받은 종이 먼저다.
+      const mine = passed > 0 && new URLSearchParams(window.location.search).has("n") ? null : readCount(goal);
+      if (mine !== null) {
+        countRef.current = mine;
+        setCount(mine);
+        setReceived(0);
       }
       engine.show(piecesOf(countRef.current, goal));
       if (countRef.current === goal) engine.shine();
@@ -141,17 +149,20 @@ export function BellPlay({
     const onTilt = (event: DeviceOrientationEvent) => {
       if (event.gamma !== null) engine.tilt(event.gamma / 35);
     };
+    const watcher = new IntersectionObserver(([entry]) => engine.setVisible(entry?.isIntersecting ?? true));
+    watcher.observe(canvas);
     canvas.addEventListener("webglcontextlost", onLost);
     window.addEventListener("deviceorientation", onTilt);
     return () => {
       live = false;
       clearTimeout(start);
+      watcher.disconnect();
       canvas.removeEventListener("webglcontextlost", onLost);
       window.removeEventListener("deviceorientation", onTilt);
       engine.stop();
       sound.close();
     };
-  }, [goal, onImpact]);
+  }, [goal, passed, onImpact]);
 
   useEffect(() => engineRef.current?.setReduced(reduced), [reduced]);
 
@@ -215,20 +226,19 @@ export function BellPlay({
     countRef.current = 0;
     writeCount(goal, 0);
     setCount(0);
+    setReceived(0);
     setStruck(false);
     setViewing(null);
     engineRef.current?.show(0);
   };
 
-  const save = async () => {
+  const draw = () => {
     const fontFamily = getComputedStyle(document.documentElement).getPropertyValue("--kr-font-serif") || "serif";
-    const blob = await drawBellPicture({ title: copy.done, address: new URL(pageUrl).host + new URL(pageUrl).pathname, fontFamily });
-    setSaveFailed(blob === null);
-    if (blob !== null) downloadBlob(blob, "crossfate-bell.png");
+    return drawBellPicture({ title: copy.done, address: new URL(pageUrl).host + new URL(pageUrl).pathname, fontFamily });
   };
 
   const full = count >= goal;
-  const shownAt = viewing ?? (struck || (count > 0 && passed === 0) ? count : null);
+  const shownAt = viewing ?? (struck || (count > 0 && received === 0) ? count : null);
   const line = shownAt === null ? undefined : lines[shownAt - 1];
   const left = goal - count;
 
@@ -267,7 +277,7 @@ export function BellPlay({
           const box = event.currentTarget.getBoundingClientRect();
           engineRef.current?.tilt(((event.clientX - box.left) / box.width) * 2 - 1);
         }}
-        className="relative h-[clamp(320px,calc(100svh-460px-var(--consent-banner-h,0px)),620px)] cursor-pointer touch-pan-y select-none [container-type:size] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]"
+        className="relative h-[clamp(320px,calc(100vh-460px-var(--consent-banner-h,0px)),620px)] supports-[height:1svh]:h-[clamp(320px,calc(100svh-460px-var(--consent-banner-h,0px)),620px)] cursor-pointer touch-pan-y select-none [container-type:size] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]"
       >
         <BellStage
           pieces={piecesOf(count, goal)}
@@ -302,7 +312,7 @@ export function BellPlay({
         <div role="status" className="flex min-h-[112px] flex-col justify-center">
           {line === undefined ? (
             <div className="text-center">
-              <p className={KR_BODY}>{passed > 0 && !full ? fillBell(copy.received, { n: String(count), next: String(count + 1) }) : copy.intro}</p>
+              <p className={KR_BODY}>{received > 0 && !full ? fillBell(copy.received, { n: String(count), next: String(count + 1) }) : copy.intro}</p>
               <p className={`${KR_LABEL} mt-1 text-(--kr-text-muted)`}>{copy.hint}</p>
             </div>
           ) : (
@@ -312,10 +322,7 @@ export function BellPlay({
 
         {full ? (
           <>
-            <Button onClick={() => void save()} uxKey="ux.bell.01.save">
-              {copy.save}
-            </Button>
-            {saveFailed ? <p className={`${KR_LABEL} text-center`}>{copy.saveFailed}</p> : null}
+            <SavePicture copy={copy} draw={draw} fileName="crossfate-bell.png" uxKey="ux.bell.01.save" />
             <BellShare copy={shareCopy} pageUrl={pageUrl} strikes={count} goal={goal} kakaoKey={kakaoKey} quiet />
             <Button variant="secondary" onClick={newBell} uxKey="ux.bell.01.new_bell">
               {copy.newBell}

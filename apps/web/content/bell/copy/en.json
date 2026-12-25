@@ -26,6 +26,8 @@
     "sound": "Sound",
     "done": "All 33 strikes are in",
     "save": "Save as a picture",
+    "saved": "Picture saved. If it didn’t save, press and hold the picture below.",
+    "savedAlt": "Your finished bell",
     "saveFailed": "The picture didn’t come out. Please try again in a moment.",
     "newBell": "Start a new bell",
     "fortune": "See your 2027 reading",
