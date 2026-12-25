@@ -176,13 +176,15 @@ describe("두 이름을 넣으면", () => {
     expect(by("go")).toBeNull();
   });
 
-  it("공유 창이 없으면 글과 주소를 복사하고 복사했다고 알린다", async () => {
+  it("공유 창이 없으면 글과 주소를 복사하고 이름을 바꾸기 전까지 복사했다고 알린다", async () => {
     Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
     await open();
     await write("mine", "김하늘");
     await press("blank");
     expect(written).toHaveBeenCalledWith(`${copy.result.shareText}\n${PAGE}?utm_source=name_share&utm_medium=share#7.5.8`);
     expect(text()).toContain(copy.result.copied);
+    await write("mine", "박도윤");
+    expect(text(), "이름을 바꾸면 앞 이름의 안내를 내린다").not.toContain(copy.result.copied);
   });
 });
 

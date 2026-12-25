@@ -9,7 +9,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 /** `ready` 는 눌러서 보낼 수 있다는 뜻이다. `unavailable` 은 키가 없거나 누른 뒤 SDK 를 받지 못한 상태다. */
 export type KakaoShareStatus = "not_ready" | "ready" | "unavailable";
 
-/** 카카오 SDK 가운데 이 도우미가 부르는 것만 적는다. */
+/** 카카오 SDK 가운데 이 도우미가 부르는 것만 적는다. `Share` 는 `init` 을 부른 뒤에야 붙는다(2.8.5 원본에서 확인). */
 interface KakaoSdk {
   init(key: string): void;
   isInitialized(): boolean;
@@ -27,9 +27,10 @@ const openButtons = new Set<() => void>();
 
 const never = () => () => {};
 
+/** SDK 가 실렸는지만 본다. 초기화하기 전이라 `Share` 는 아직 없을 수 있다. */
 function loadedSdk(): KakaoSdk | null {
   const sdk = (window as unknown as { Kakao?: Partial<KakaoSdk> }).Kakao;
-  return typeof sdk?.init === "function" && typeof sdk.Share?.sendDefault === "function" ? (sdk as KakaoSdk) : null;
+  return typeof sdk?.init === "function" ? (sdk as KakaoSdk) : null;
 }
 
 /** 이미 있는 SDK 나 받는 중인 스크립트를 다시 쓴다. 받지 못하거나 오래 걸리면 null 을 낸다. */
@@ -64,7 +65,7 @@ function initSdk(sdk: KakaoSdk, key: string): boolean {
     if (!sdk.isInitialized()) sdk.init(key);
     return sdk.isInitialized();
   } catch {
-    // 등록되지 않은 키나 도메인이다. 화면은 다른 공유 수단을 쓴다.
+    // SDK 가 받지 않는 브라우저다. 등록되지 않은 키나 도메인은 여기서 걸리지 않고 카카오 화면이 오류를 보인다.
     return false;
   }
 }

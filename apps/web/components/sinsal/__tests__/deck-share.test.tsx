@@ -7,7 +7,7 @@ import { DeckShare } from "@/components/sinsal/DeckShare";
 import { KAKAO_TEST_JS_KEY } from "@/test-support/kakao";
 
 const PAGE = "https://crossfate.app/sinsal";
-const TEXT = "내 사주에 든 패 둘: 도화살, 역마살";
+const TEXT = "제 사주에 든 신살은 도화살, 역마살이에요. 생년월일을 넣으면 무슨 신살이 들었는지 볼 수 있어요.";
 
 vi.mock("@/lib/sinsal/picture", () => ({ drawHeldCards: async () => new Blob(["그림"], { type: "image/png" }) }));
 vi.mock("@/lib/sinsal/explain", () => ({ isHeld: (one: { held: boolean } | undefined) => one?.held === true }));
@@ -42,7 +42,7 @@ afterEach(() => {
 });
 
 describe("패 보내기", () => {
-  it("공유 창이 없으면 패 이름과 주소를 함께 복사한다", async () => {
+  it("공유 창이 없으면 무슨 글인지 알 수 있는 문장과 주소를 함께 복사한다", async () => {
     const writeText = vi.fn(async () => undefined);
     device({ clipboard: { writeText } });
     await open();
@@ -65,19 +65,19 @@ describe("패 보내기", () => {
     await open(KAKAO_TEST_JS_KEY);
     expect(script()).toBeNull();
     await press("send");
-    expect([script() === null, at("send").disabled, share.mock.calls.length]).toEqual([false, true, 0]);
+    expect([script() === null, at("send").getAttribute("aria-disabled"), share.mock.calls.length]).toEqual([false, "true", 0]);
     await act(async () => void script()!.dispatchEvent(new Event("error")));
     expect(share).toHaveBeenCalledExactlyOnceWith({ text: TEXT, url });
-    expect(at("send").disabled).toBe(false);
+    expect(at("send").hasAttribute("aria-disabled")).toBe(false);
   });
 });
 
 it("그림 저장은 저장이 막힌 앱에서도 길게 누를 수 있게 그림을 화면에 띄운다", async () => {
   device({});
   await open();
-  expect(status().querySelector("img")).toBeNull();
+  expect(document.querySelector("img")).toBeNull();
   await press("save");
-  const picture = status().querySelector("img")!;
-  expect([picture.getAttribute("src")!.startsWith("blob:"), picture.alt]).toEqual([true, TEXT]);
-  expect(status().textContent).toContain("길게 눌러 저장해 주세요");
+  const picture = document.querySelector("img")!;
+  expect([picture.getAttribute("src")!.startsWith("blob:"), picture.alt]).toEqual([true, "내 사주에 든 패 둘: 도화살, 역마살"]);
+  expect([...document.querySelectorAll('[role="status"]')].map((one) => one.textContent)).toEqual(["", "그림을 만들었어요. 저장되지 않았으면 아래 그림을 길게 눌러 저장해 주세요."]);
 });

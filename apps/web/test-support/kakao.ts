@@ -14,3 +14,17 @@ export async function withKakaoKeyForTest<T>(run: () => T | Promise<T>): Promise
     else process.env.KAKAO_JS_KEY = previous;
   }
 }
+
+/** 카카오 SDK 의 대역이다. 2.8.5 원본처럼 `Share` 는 `init` 을 부른 뒤에야 붙고 등록되지 않은 키나 도메인에는 던지지 않는다. */
+export function fakeKakao(sendDefault: (args: unknown) => unknown = () => undefined) {
+  let ready = false;
+  const sdk: { init(key: string): void; isInitialized(): boolean; Share?: { sendDefault(args: unknown): unknown } } = {
+    init: () => {
+      if (ready) throw new Error("Kakao.init: Already initialized");
+      ready = true;
+      sdk.Share = { sendDefault };
+    },
+    isInitialized: () => ready,
+  };
+  return sdk;
+}

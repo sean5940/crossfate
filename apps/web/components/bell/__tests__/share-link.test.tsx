@@ -5,20 +5,25 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ShareLink } from "@/components/bell/BellShare";
 import { bellCopy } from "@/content/bell";
-import { KAKAO_TEST_JS_KEY } from "@/test-support/kakao";
+import { fakeKakao, KAKAO_TEST_JS_KEY } from "@/test-support/kakao";
 
 const copy = bellCopy("ko").share;
 const URL_TO_SHARE = "https://crossfate.app/bell?n=3&utm_source=bell_share&utm_medium=share";
-const TEXT = "3번 울린 종이에요. 4번째를 쳐 주세요.";
+const TEXT = "서른세 번 치는 제야의 종, 3번 울렸어요. 4번째를 쳐 주세요.";
 
 const device = (value: Partial<Record<"share" | "clipboard", unknown>>) => vi.stubGlobal("navigator", { userAgent: "test", ...value });
 const at = (name: string) => document.querySelector<HTMLButtonElement>(`[data-ux-key="${name}"]`);
 const press = (name: string) => act(async () => at(name)!.click());
 const status = () => document.querySelector('[role="status"]')?.textContent;
 const script = () => document.querySelector('script[src*="kakao"]');
+const locked = () => at("pass")!.getAttribute("aria-disabled") === "true";
+
+const link = (text: string, kakaoKey: string | null = null) => (
+  <ShareLink copy={copy} label="넘기기" url={URL_TO_SHARE} text={text} image="/bell/3.jpg" kakaoKey={kakaoKey} quiet uxKeys={{ pass: "pass", copy: "copy" }} />
+);
 
 async function open(kakaoKey: string | null = null) {
-  render(<ShareLink copy={copy} label="넘기기" url={URL_TO_SHARE} text={TEXT} image="/bell/3.jpg" kakaoKey={kakaoKey} quiet uxKeys={{ pass: "pass", copy: "copy" }} />);
+  render(link(TEXT, kakaoKey));
   await act(async () => undefined);
 }
 
@@ -48,6 +53,19 @@ describe("공유 창이 없는 기기", () => {
   });
 });
 
+it("복사한 뒤 안내 글을 보이는 데까지 올리고 보낼 글이 바뀌면 안내를 내린다", async () => {
+  const up = vi.fn();
+  Object.defineProperty(Element.prototype, "scrollIntoView", { configurable: true, value: up });
+  device({ clipboard: { writeText: async () => undefined } });
+  const { rerender } = render(link(TEXT));
+  await press("pass");
+  expect(status()).toBe(copy.copied);
+  expect(up).toHaveBeenCalledExactlyOnceWith({ block: "nearest" });
+  rerender(link("다른 날을 고른 글"));
+  expect(status()).toBe("");
+  Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+});
+
 it("공유 창이 있으면 글과 주소를 넘기고 주소 복사는 주소만 복사한다", async () => {
   const share = vi.fn(async () => undefined);
   const writeText = vi.fn(async () => undefined);
@@ -66,16 +84,15 @@ describe("카카오톡", () => {
     await open(KAKAO_TEST_JS_KEY);
     expect(script()).toBeNull();
     await press("pass");
-    expect([script() === null, at("pass")!.disabled]).toEqual([false, true]);
+    expect([script() === null, locked()]).toEqual([false, true]);
     const sendDefault = vi.fn();
-    let ready = false;
-    Object.assign(window, { Kakao: { init: () => (ready = true), isInitialized: () => ready, Share: { sendDefault } } });
+    Object.assign(window, { Kakao: fakeKakao(sendDefault) });
     await act(async () => void script()!.dispatchEvent(new Event("load")));
     expect(sendDefault).toHaveBeenCalledExactlyOnceWith({
       objectType: "feed",
       content: { title: TEXT, imageUrl: "https://crossfate.app/bell/3.jpg", link: { mobileWebUrl: URL_TO_SHARE, webUrl: URL_TO_SHARE } },
     });
-    expect([at("pass")!.disabled, status()]).toEqual([false, ""]);
+    expect([locked(), status()]).toEqual([false, ""]);
   });
 
   it("받지 못하면 공유 창으로 넘어간다", async () => {
@@ -86,6 +103,6 @@ describe("카카오톡", () => {
     expect(share).not.toHaveBeenCalled();
     await act(async () => void script()!.dispatchEvent(new Event("error")));
     expect(share).toHaveBeenCalledExactlyOnceWith({ text: TEXT, url: URL_TO_SHARE });
-    expect(at("pass")!.disabled).toBe(false);
+    expect(locked()).toBe(false);
   });
 });

@@ -84,6 +84,7 @@ export function NewyearShareActions({
   };
 
   const onPrimary = async () => {
+    if (opening) return;
     setNotice("none");
     if (method === "kakao") {
       setOpening(true);
@@ -103,11 +104,11 @@ export function NewyearShareActions({
       <div className="grid gap-2">
         <button
           type="button"
-          disabled={opening}
+          aria-disabled={opening || undefined}
           onClick={() => void onPrimary()}
           data-ux-key="ux.newyear_screens.02.share_kakao"
           data-share-method={method}
-          className={quiet ? KR_SECONDARY_BUTTON : KR_PRIMARY_BUTTON}
+          className={`${quiet ? KR_SECONDARY_BUTTON : KR_PRIMARY_BUTTON} aria-disabled:opacity-60`}
         >
           <KrIcon name={method === "copy" ? "link" : "send"} size={20} />
           {share[LABEL_KEYS[method]]}

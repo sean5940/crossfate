@@ -15,7 +15,7 @@ import { CARD_ID, CARD_SLUGS, type CardSlug } from "@/lib/sinsal/cards";
 import { isHeld } from "@/lib/sinsal/explain";
 import { drawHeldCards } from "@/lib/sinsal/picture";
 import { sharedCardsUrl } from "@/lib/sinsal/share";
-import { countWord } from "@/lib/sinsal/words";
+import { countWord, josa } from "@/lib/sinsal/words";
 
 import { useSinsal } from "./SinsalProvider";
 
@@ -23,7 +23,7 @@ const PICTURE_NAME = "sinsal.png";
 const never = () => () => {};
 
 const BUTTON =
-  `${KR_LABEL} flex min-h-12 items-center justify-center gap-2 rounded-[4px] border-[1.5px] border-(--kr-mosi) px-3 py-2.5 text-(--kr-mosi) disabled:opacity-60`;
+  `${KR_LABEL} flex min-h-12 items-center justify-center gap-2 rounded-[4px] border-[1.5px] border-(--kr-mosi) px-3 py-2.5 text-(--kr-mosi) disabled:opacity-60 aria-disabled:opacity-60`;
 
 /** 답이 나오고 든 패가 있을 때만 그린다. */
 export function DeckShare(props: { pageUrl: string; kakaoKey: string | null; ux: string }): JSX.Element | null {
@@ -43,7 +43,7 @@ function ShareButtons({ held, pageUrl, kakaoKey, ux }: { held: readonly CardSlug
   const url = sharedCardsUrl(pageUrl, held);
   const title = `내 사주에 든 패 ${countWord(held.length)}`;
   const names = held.map((slug) => SINSAL_KINDS[CARD_ID[slug]].name);
-  const text = `${title}: ${names.join(", ")}`;
+  const text = `제 사주에 든 신살은 ${[...names.slice(0, -1), josa(names.at(-1)!, "이에요")].join(", ")}. 생년월일을 넣으면 무슨 신살이 들었는지 볼 수 있어요.`;
 
   // 공유 창은 누른 직후에만 열려서 그림을 미리 그려 둔다.
   const cards = held.join();
@@ -74,6 +74,7 @@ function ShareButtons({ held, pageUrl, kakaoKey, ux }: { held: readonly CardSlug
   const copyOut = async (message: string) => setNotice({ copied: (await copyShareUrl(message)) === "copied", message });
 
   const send = async () => {
+    if (opening) return;
     setNotice(null);
     if (kakao === "ready") {
       setOpening(true);
@@ -89,7 +90,7 @@ function ShareButtons({ held, pageUrl, kakaoKey, ux }: { held: readonly CardSlug
   return (
     <div className="mt-5 max-w-[480px]">
       <div className="grid grid-cols-2 gap-2">
-        <button type="button" disabled={opening} onClick={() => void send()} data-ux-key={`${ux}.send`} className={BUTTON}>
+        <button type="button" aria-disabled={opening || undefined} onClick={() => void send()} data-ux-key={`${ux}.send`} className={BUTTON}>
           <KrIcon name="send" size={20} />
           패 보내기
         </button>
@@ -107,18 +108,18 @@ function ShareButtons({ held, pageUrl, kakaoKey, ux }: { held: readonly CardSlug
         {notice?.copied ? <p>복사했어요. 대화방에 붙여 넣으면 돼요.</p> : null}
         {notice?.copied === false ? (
           <>
-            <p>복사하지 못했어요. 아래를 길게 눌러 복사해 주세요.</p>
+            <p>복사하지 못했어요. 아래 글을 길게 눌러 복사해 주세요.</p>
             <p className="mt-1 break-all whitespace-pre-line select-all">{notice.message}</p>
           </>
         ) : null}
-        {saved === null ? null : (
-          <>
-            <p className="mt-2">그림을 저장했어요. 저장되지 않았으면 아래 그림을 길게 눌러 저장해 주세요.</p>
-            {/* eslint-disable-next-line @next/next/no-img-element -- 브라우저가 방금 만든 그림이라 최적화할 주소가 없다 */}
-            <img src={saved} alt={text} width={1080} height={1350} className="mx-auto mt-3 h-auto w-full max-w-60" />
-          </>
-        )}
       </div>
+      <div role="status" className={KR_LABEL}>
+        {saved === null ? null : <p className="mt-2">그림을 만들었어요. 저장되지 않았으면 아래 그림을 길게 눌러 저장해 주세요.</p>}
+      </div>
+      {saved === null ? null : (
+        // eslint-disable-next-line @next/next/no-img-element -- 브라우저가 방금 만든 그림이라 최적화할 주소가 없다
+        <img src={saved} alt={`${title}: ${names.join(", ")}`} width={1080} height={1350} className="mx-auto mt-3 h-auto w-full max-w-60" />
+      )}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { pickShareMethod } from "@/components/newyear/NewyearShareActions";
 import { newyearKakaoKey } from "@/components/newyear/newyear-page";
 import { kakaoJsKey } from "@/server/kakao-key";
+import { fakeKakao } from "@/test-support/kakao";
 
 import { KAKAO_SDK_WAIT_MS, kakaoShareArgs, sendKakaoShare, useKakaoShare } from "../kakao";
 
@@ -14,14 +15,6 @@ vi.mock("@/lib/payment/env", () => ({ readBoundEnv: () => boundEnv.value }));
 const holder = window as unknown as { Kakao?: unknown };
 const scripts = () => document.querySelectorAll<HTMLScriptElement>('script[src*="kakao"]');
 const args = kakaoShareArgs({ url: "https://example.test/newyear/r/rat", title: "제목", imageUrl: "https://example.test/og" });
-
-function fakeKakao(sendDefault: (args: unknown) => unknown = () => undefined) {
-  let initialized = false;
-  const init = vi.fn(() => {
-    initialized = true;
-  });
-  return { init, isInitialized: () => initialized, Share: { sendDefault: vi.fn(sendDefault) } };
-}
 
 /** 보내기를 누르고 SDK 스크립트가 `event` 로 끝나게 한다. */
 async function press(event: "load" | "error", key: string | null = "js-key"): Promise<boolean> {
@@ -64,22 +57,24 @@ describe("useKakaoShare", () => {
 
 describe("sendKakaoShare", () => {
   it("누른 뒤에 SDK 를 받아 초기화하고 두 링크가 같은 주소인 피드를 한 번 보낸다", async () => {
-    const sdk = fakeKakao();
+    const send = vi.fn();
+    const sdk = fakeKakao(send);
+    const init = vi.spyOn(sdk, "init");
     const sent = sendKakaoShare("js-key", args);
     expect(scripts()).toHaveLength(1);
     holder.Kakao = sdk;
     scripts()[0]!.dispatchEvent(new Event("load"));
     expect(await sent).toBe(true);
-    expect(sdk.init).toHaveBeenCalledExactlyOnceWith("js-key");
-    expect(sdk.Share.sendDefault).toHaveBeenCalledExactlyOnceWith(args);
+    expect(init).toHaveBeenCalledExactlyOnceWith("js-key");
+    expect(send).toHaveBeenCalledExactlyOnceWith(args);
     expect(args.content.link).toEqual({ mobileWebUrl: "https://example.test/newyear/r/rat", webUrl: "https://example.test/newyear/r/rat" });
   });
 
   it("다시 누르면 받아 둔 SDK 를 쓰고 초기화를 되풀이하지 않는다", async () => {
-    const sdk = fakeKakao();
-    holder.Kakao = sdk;
+    const send = vi.fn();
+    holder.Kakao = fakeKakao(send);
     expect([await sendKakaoShare("js-key", args), await sendKakaoShare("js-key", args)]).toEqual([true, true]);
-    expect([sdk.init.mock.calls.length, sdk.Share.sendDefault.mock.calls.length, scripts().length]).toEqual([1, 2, 0]);
+    expect([send.mock.calls.length, scripts().length]).toEqual([2, 0]);
   });
 
   it("키가 없으면 스크립트를 넣지 않고 거짓이다", async () => {
@@ -88,8 +83,8 @@ describe("sendKakaoShare", () => {
   });
 
   it.each([
-    ["초기화가 던지면", () => Object.assign(fakeKakao(), { init: () => { throw new Error("모르는 키"); } })],
-    ["보내기가 던지면", () => fakeKakao(() => { throw new Error("등록되지 않은 도메인"); })],
+    ["초기화가 던지면", () => Object.assign(fakeKakao(), { init: () => { throw new Error("Kakao.init: Unsupported browser"); } })],
+    ["보내기가 던지면", () => fakeKakao(() => { throw new Error("보내지 못함"); })],
   ])("%s 거짓이고 단추를 다른 길로 바꾼다", async (_name, sdk) => {
     holder.Kakao = sdk();
     const { result } = renderHook(() => useKakaoShare("js-key"));

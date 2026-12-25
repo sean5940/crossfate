@@ -25,14 +25,16 @@ export function SendBlank({
   variant?: "primary" | "link";
   uxKey: string;
 }): JSX.Element {
-  const [notice, setNotice] = useState<"none" | "copied" | "denied">("none");
+  const [sent, setSent] = useState<{ how: "copied" | "denied"; message: string } | null>(null);
   const url = blankUrl(pageUrl, strokes);
   const message = `${copy.shareText}\n${url}`;
+  /** 이름을 바꾸면 앞서 복사한 주소의 안내를 내린다. */
+  const notice = sent?.message === message ? sent.how : "none";
 
   async function send() {
-    setNotice("none");
+    setSent(null);
     if (canNativeShare() && (await nativeShare({ url, file: null, text: copy.shareText })) !== "failed") return;
-    setNotice(await copyShareUrl(message));
+    setSent({ how: await copyShareUrl(message), message });
   }
 
   return (
