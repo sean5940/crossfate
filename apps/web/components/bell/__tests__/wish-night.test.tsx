@@ -76,6 +76,7 @@ async function open({ time, sent = null, passed = 0, room = null }: { time: Date
         goal={33}
         passed={passed}
         limit={3}
+        together
         pageUrl={PAGE}
         room={room === null ? null : { id: room, url: `${PAGE}/${room}` }}
         kakaoKey={null}

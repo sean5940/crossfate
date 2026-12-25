@@ -29,6 +29,7 @@ import { BellClock } from "./BellClock";
 import { BellShare } from "./BellShare";
 import { BellStage } from "./BellStage";
 import { SavePicture } from "./SavePicture";
+import { WishWords } from "./WishWords";
 import { useBellRoom } from "./use-bell-room";
 
 /** 혼자 치던 종의 횟수를 남기는 자리다. */
@@ -43,6 +44,8 @@ export interface BellWishDoor {
   join: string;
   sentLabel: string;
   sent: string | null;
+  /** 그 글에서 줄을 바꿔도 되는 자리 */
+  sentRow?: readonly string[];
 }
 
 export function BellPlay({
@@ -52,6 +55,7 @@ export function BellPlay({
   goal,
   passed,
   limit,
+  together = false,
   pageUrl,
   room = null,
   kakaoKey,
@@ -67,6 +71,8 @@ export function BellPlay({
   passed: number;
   /** 여럿이 치는 종에서 한 사람이 칠 수 있는 횟수 */
   limit: number;
+  /** 여럿이 이어 치는 종을 열 수 있다. 거짓이면 혼자 치고 주소로 넘긴다. */
+  together?: boolean;
   /** 혼자 치는 종의 주소 */
   pageUrl: string;
   /** 여럿이 치는 종이면 그 아이디와 주소 */
@@ -346,9 +352,10 @@ export function BellPlay({
   /**
    * 소원 링크가 곧 종 링크라서 소원지를 건 뒤에는 이쪽 단추를 내린다. 여럿이 치는 종은 다음 사람을 불러야 하고
    * 그 종을 열지 못했으면 주소로 넘기라고 알리므로 작게 남긴다.
+   * 여럿이 치는 종을 열 수 없는 때에는 이 단추만이 종을 넘기는 길이라 늘 남긴다.
    */
   const share = (quiet: boolean) =>
-    wished && room === null && !roomOff ? null : (
+    wished && together && room === null && !roomOff ? null : (
       <BellShare copy={shareCopy} pageUrl={room?.url ?? pageUrl} strikes={count} goal={goal} kakaoKey={kakaoKey} quiet={quiet || wished} together={room !== null} />
     );
 
@@ -379,13 +386,14 @@ export function BellPlay({
         </button>
       </div>
 
+      {/* 친구의 소원이 와 있으면 낮은 화면에서 종을 더 줄인다. 첫 방문의 쿠키 안내가 떠 있어도 소원과 「같이 걸기」 가 보여야 한다. */}
       <div
         {...press}
         onPointerMove={(event) => {
           const box = event.currentTarget.getBoundingClientRect();
           engineRef.current?.tilt(((event.clientX - box.left) / box.width) * 2 - 1);
         }}
-        className="relative h-[clamp(320px,calc(100vh-460px-var(--consent-banner-h,0px)),620px)] supports-[height:1svh]:h-[clamp(320px,calc(100svh-460px-var(--consent-banner-h,0px)),620px)] cursor-pointer touch-pan-y select-none [container-type:size] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]"
+        className={`relative h-[clamp(var(--bell-min),calc(100vh-460px-var(--consent-banner-h,0px)),620px)] supports-[height:1svh]:h-[clamp(var(--bell-min),calc(100svh-460px-var(--consent-banner-h,0px)),620px)] ${sentWish === null ? "[--bell-min:320px]" : "[--bell-min:184px]"} cursor-pointer touch-pan-y select-none [container-type:size] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]`}
       >
         <BellStage
           pieces={piecesOf(count, goal)}
@@ -422,7 +430,9 @@ export function BellPlay({
           {sentWish !== null && !wished && !struck && viewing === null ? (
             <div className="flex flex-col items-center text-center">
               <p className={`${KR_LABEL} text-(--kr-jagae)`}>{wishDoor?.sentLabel}</p>
-              <p className={`${KR_BRAND} text-balance`}>{sentWish}</p>
+              <p className={`${KR_BRAND} text-balance`}>
+                <WishWords text={sentWish} row={wishDoor?.sentRow} />
+              </p>
               {/* 다 찬 종에는 바로 아래에 같은 단추가 있다. */}
               {full ? null : (
                 <Button variant="link" onClick={() => sendBellSignal({ kind: "go", pick: false })} uxKey="ux.bell.01.wish_join">
@@ -458,7 +468,7 @@ export function BellPlay({
               </Button>
             )}
           </>
-        ) : !joined ? null : roomId !== null ? (
+        ) : !joined ? null : roomId !== null || !together ? (
           share(false)
         ) : (
           <>

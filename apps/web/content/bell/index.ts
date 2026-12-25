@@ -13,6 +13,9 @@ import linesKo from "./lines/ko.json";
 import readingEn from "./reading/en.json";
 import readingJa from "./reading/ja.json";
 import readingKo from "./reading/ko.json";
+import paperEn from "./paper/en.json";
+import paperJa from "./paper/ja.json";
+import paperKo from "./paper/ko.json";
 import wishEn from "./wish/en.json";
 import wishJa from "./wish/ja.json";
 import wishKo from "./wish/ko.json";
@@ -23,6 +26,8 @@ export type BellWishCopy = Omit<typeof wishKo, "rows"> & {
   /** 그림에 적을 때 줄을 나누는 자리다. 이어 붙이면 `wishes` 의 글이다. 없으면 낱말 사이에서 알아서 나눈다. */
   rows?: string[][];
 };
+/** 「내 줄」 의 글이다. 열두 소원과 보내는 글은 모두의 소원줄과 같다. */
+export type BellPaperCopy = typeof paperKo & Pick<BellWishCopy, "wishes" | "rows" | "share">;
 export type BellPlayCopy = BellCopy["play"];
 export type BellShareCopy = BellCopy["share"];
 
@@ -54,16 +59,23 @@ interface BellTexts {
   lines: readonly BellLine[];
   reading: readonly RawReading[];
   wish: BellWishCopy;
+  paper: typeof paperKo;
 }
 
 const TEXTS: Readonly<Record<BellLocale, BellTexts>> = {
-  ko: { copy: copyKo, lines: linesKo, reading: readingKo, wish: wishKo },
-  en: { copy: copyEn, lines: linesEn, reading: readingEn, wish: wishEn },
-  ja: { copy: copyJa, lines: linesJa, reading: readingJa, wish: wishJa },
+  ko: { copy: copyKo, lines: linesKo, reading: readingKo, wish: wishKo, paper: paperKo },
+  en: { copy: copyEn, lines: linesEn, reading: readingEn, wish: wishEn, paper: paperEn },
+  ja: { copy: copyJa, lines: linesJa, reading: readingJa, wish: wishJa, paper: paperJa },
 };
 
 export function bellWishCopy(locale: BellLocale): BellWishCopy {
   return TEXTS[locale].wish;
+}
+
+export function bellPaperCopy(locale: BellLocale): BellPaperCopy {
+  const { wish, paper } = TEXTS[locale];
+  const { wishes, rows, share } = wish;
+  return { ...paper, wishes, rows, share };
 }
 
 export function bellCopy(locale: BellLocale): BellCopy {

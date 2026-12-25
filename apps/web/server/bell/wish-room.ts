@@ -4,7 +4,8 @@
  */
 import { WISH_SEASON, isWish } from "@/lib/bell/wish";
 
-import { tooMany } from "./guard";import { isWishLineOpen } from "./wish-switch";
+import { tooMany } from "./guard";
+import { isWishLineOn, isWishSeason } from "./switches";
 import { getWishStore, type WishStore, type WishTally } from "./wish-store";
 
 /** 한 시간에 걸 수 있는 소원지의 수다. 접속 주소마다 막는 것이 뚫렸을 때 DB 를 지키는 안전띠라 사이트 전체로 센다. */
@@ -23,14 +24,16 @@ function json(status: number, body: object): Response {
   return Response.json(body, { status, headers: { "cache-control": "no-store" } });
 }
 
-/** 스위치로 껐거나 철이 끝났다. */
+/** 스위치를 켜지 않은 곳에서는 없는 주소다. DB 에 닿기 전에 답한다. */
+const off = () => json(404, { code: "not_found" });
+/** 철이 끝났다. */
 const closed = () => json(503, { code: "closed" });
 const tooManyWishes = () => json(429, { code: "too_many_wishes" });
 
 function failed(error: unknown): Response {
-  // 이관 0016 을 아직 적용하지 않은 DB 다. 화면은 줄을 감추고 고르기·그림·보내기만 남긴다.
+  // 표(`schema/bell_wishes.sql`)가 아직 없는 DB 다. 화면은 줄을 감추고 고르기·그림·보내기만 남긴다.
   if (error instanceof Error && /no such table/i.test(error.message)) {
-    console.warn("[bell] 소원줄 표가 없습니다. 이관 0016 을 적용해야 걸 수 있습니다");
+    console.warn("[bell] 소원줄 표가 없습니다. schema/bell_wishes.sql 을 이관으로 적용해야 걸 수 있습니다");
     return json(503, { code: "no_table" });
   }
   console.error("[bell] 소원줄 저장소가 실패했습니다", error);
@@ -51,7 +54,8 @@ async function board(tally: WishTally, store: WishStore, now: Date): Promise<Res
 }
 
 export async function handleReadWishes(store: WishStore = getWishStore(), now: Date = new Date()): Promise<Response> {
-  if (!isWishLineOpen(now)) return closed();
+  if (!isWishLineOn()) return off();
+  if (!isWishSeason(now)) return closed();
   try {
     return await board(await store.read(WISH_SEASON), store, now);
   } catch (error) {
@@ -68,9 +72,10 @@ function refusal(request: Request): Response | null {
 }
 
 export async function handleHangWish(request: Request, store: WishStore = getWishStore(), now: Date = new Date()): Promise<Response> {
+  if (!isWishLineOn()) return off();
   const refused = refusal(request);
   if (refused !== null) return refused;
-  if (!isWishLineOpen(now)) return closed();
+  if (!isWishSeason(now)) return closed();
   const body: unknown = await request.json().catch(() => null);
   const wish = typeof body === "object" && body !== null ? (body as Record<string, unknown>).wish : undefined;
   if (!isWish(wish)) return json(400, { code: "invalid_input" });

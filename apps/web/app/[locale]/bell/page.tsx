@@ -11,7 +11,7 @@ import type { JSX } from "react";
 import { BellPlay } from "@/components/bell/BellPlay";
 import { BellReading } from "@/components/bell/BellReading";
 import { WishAbout } from "@/components/bell/WishAbout";
-import { WishLine } from "@/components/bell/WishLine";
+import { WishBoard } from "@/components/bell/WishBoard";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { ScreenFrame } from "@/components/ui/ScreenFrame";
 import { CEREMONY_READING_ID, bellCopy, bellLines, bellReading } from "@/content/bell";
@@ -25,6 +25,7 @@ import { bellPreviewSrc, bellWishPreviewSrc } from "@/lib/bell/art";
 import { BELL_GOAL, BELL_PIECES, BELL_TURN, piecesOf, readPassedStrikes } from "@/lib/bell/pieces";
 import { screenMessages } from "@/lib/i18n/stretch";
 import { isCeremonyAhead, lunarNewYearsFor } from "@/server/bell/season";
+import { isTogetherOn } from "@/server/bell/switches";
 import { wishViewFor, type WishView } from "@/server/bell/wish-view";
 import { kakaoJsKey } from "@/server/kakao-key";
 import { alternatesMetadata } from "@/server/seo/alternates";
@@ -90,6 +91,7 @@ export default async function BellPage(props: PageProps): Promise<JSX.Element> {
           goal={goal}
           passed={passed}
           limit={BELL_TURN[locale]}
+          together={isTogetherOn()}
           pageUrl={pageUrl}
           kakaoKey={kakaoKey}
           fortuneHref={isNewyearLocale(locale) ? publicPath(locale, "/newyear") : null}
@@ -98,7 +100,7 @@ export default async function BellPage(props: PageProps): Promise<JSX.Element> {
         />
         {wish === null ? null : (
           <>
-            <WishLine copy={wish.copy} shareCopy={copy.share} locale={locale} pageUrl={pageUrl} kakaoKey={kakaoKey} sent={wish.sent} />
+            <WishBoard view={wish} shareCopy={copy.share} locale={locale} pageUrl={pageUrl} kakaoKey={kakaoKey} />
             <WishAbout copy={wish.copy} />
           </>
         )}

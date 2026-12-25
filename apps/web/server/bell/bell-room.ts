@@ -8,6 +8,7 @@ import { newShareId } from "@/server/omikuji/share-id";
 
 import { BELL_RETENTION_DAYS, getBellStore, type BellRecord, type BellStore } from "./bell-store";
 import { tooMany } from "./guard";
+import { isTogetherOn } from "./switches";
 
 const BELL_ID_PATTERN = /^[0-9A-Za-z]{10}$/;
 const MS_PER_HOUR = 3_600_000;
@@ -21,7 +22,7 @@ export function newBellId(): string {
   return newShareId().slice(0, 10);
 }
 
-/** 이관 0015 를 아직 적용하지 않은 DB 다. 이때도 혼자 치는 종은 그대로 된다. */
+/** 표(`schema/bells.sql`)가 아직 없는 DB 다. 이때도 혼자 치는 종은 그대로 된다. */
 function isMissingTable(error: unknown): boolean {
   return error instanceof Error && /no such table/i.test(error.message);
 }
@@ -30,9 +31,12 @@ function json(status: number, body: object): Response {
   return Response.json(body, { status, headers: { "cache-control": "no-store" } });
 }
 
+/** 스위치를 켜지 않은 곳에서는 없는 주소다. DB 에 닿기 전에 답한다. */
+const off = () => json(404, { code: "not_found" });
+
 function failed(error: unknown): Response {
   if (isMissingTable(error)) {
-    console.warn("[bell] 종 표가 없습니다. 이관 0015 를 적용해야 여럿이 칠 수 있습니다");
+    console.warn("[bell] 종 표가 없습니다. schema/bells.sql 을 이관으로 적용해야 여럿이 칠 수 있습니다");
     return json(503, { code: "solo_only" });
   }
   console.error("[bell] 종 저장소가 실패했습니다", error);
@@ -54,6 +58,7 @@ function parseNewBell(body: unknown): { goal: number; strikes: number } | null {
 
 /** 혼자 치던 횟수를 이어받아 새 종을 건다. */
 export async function handleCreateBell(request: Request, store: BellStore = getBellStore(), now: Date = new Date()): Promise<Response> {
+  if (!isTogetherOn()) return off();
   if (!isJson(request)) return json(415, { code: "unsupported_media_type" });
   const input = parseNewBell(await request.json().catch(() => null));
   if (input === null) return json(400, { code: "invalid_input" });
@@ -78,6 +83,7 @@ export async function handleCreateBell(request: Request, store: BellStore = getB
 }
 
 export async function handleReadBell(id: string, store: BellStore = getBellStore()): Promise<Response> {
+  if (!isTogetherOn()) return off();
   if (!BELL_ID_PATTERN.test(id)) return json(404, { code: "not_found" });
   try {
     const bell = await store.findBell(id);
@@ -88,6 +94,7 @@ export async function handleReadBell(id: string, store: BellStore = getBellStore
 }
 
 export async function handleStrikeBell(request: Request, id: string, store: BellStore = getBellStore(), now: Date = new Date()): Promise<Response> {
+  if (!isTogetherOn()) return off();
   if (!isJson(request)) return json(415, { code: "unsupported_media_type" });
   if (!BELL_ID_PATTERN.test(id)) return json(404, { code: "not_found" });
   try {
@@ -98,8 +105,9 @@ export async function handleStrikeBell(request: Request, id: string, store: Bell
   }
 }
 
-/** 화면이 읽는 종이다. 꼴이 틀린 아이디, 없는 종, 표가 아직 없는 DB 는 모두 null 이다. */
+/** 화면이 읽는 종이다. 꺼진 스위치, 꼴이 틀린 아이디, 없는 종, 표가 아직 없는 DB 는 모두 null 이다. */
 export async function loadBell(id: string, store: BellStore = getBellStore()): Promise<BellRecord | null> {
+  if (!isTogetherOn()) return null;
   if (!BELL_ID_PATTERN.test(id)) return null;
   try {
     return await store.findBell(id);

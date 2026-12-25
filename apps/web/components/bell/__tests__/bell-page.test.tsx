@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import BellPage, { generateMetadata } from "@/app/[locale]/bell/page";
 import { BellEntry } from "@/components/bell/BellEntry";
 import { bellPassUrl, bellWishUrl } from "@/components/bell/BellShare";
-import { bellCopy, bellReading, bellWishCopy } from "@/content/bell";
+import { bellCopy, bellPaperCopy, bellReading, bellWishCopy, type BellWishCopy } from "@/content/bell";
 import { BELL_LOCALES } from "@/i18n/bell-locales";
 import type { AppLocale } from "@/i18n/config";
 
@@ -57,8 +57,11 @@ describe("종 쪽을 서버가 그린 모습", () => {
     expect(bell?.getAttribute("alt")).toBeTruthy();
     expect(bell?.className).not.toContain("opacity-0");
     expect(page.querySelectorAll('[data-ux-key="ux.bell.01.strike"]')).toHaveLength(1);
-    const { line, about } = bellWishCopy(locale);
-    expect(text(page, "h2")).toEqual([line.heading, about.title, ...bellReading(locale).map(({ title }) => title)]);
+    const headings = async () => text(await screen(locale), "h2");
+    const under = ({ line, about }: Pick<BellWishCopy, "about"> & { line: { heading: string } }) => [line.heading, about.title, ...bellReading(locale).map(({ title }) => title)];
+    expect(await headings()).toEqual(under(bellPaperCopy(locale)));
+    vi.stubEnv("BELL_WISH_LINE", "on");
+    expect(await headings()).toEqual(under(bellWishCopy(locale)));
   });
 
   it("넘겨받은 종은 울린 만큼 차 있다", async () => {
@@ -79,23 +82,28 @@ describe("종 쪽을 서버가 그린 모습", () => {
   });
 });
 
-describe("소원줄", () => {
+describe.each([
+  { name: "내 줄", line: "", copyOf: bellPaperCopy },
+  { name: "모두의 소원줄", line: "on", copyOf: bellWishCopy },
+])("$name", ({ line, copyOf }) => {
   const strike = '[data-ux-key="ux.bell.01.strike"]';
 
+  beforeEach(() => vi.stubEnv("BELL_WISH_LINE", line));
+
   it.each(BELL_LOCALES)("%s: 자바스크립트가 없어도 열두 소원과 설명을 읽는다", async (locale) => {
-    const { wishes, about, hang } = bellWishCopy(locale);
+    const { wishes, about, hang } = copyOf(locale);
     const page = await screen(locale);
     expect(text(page, "article li").slice(0, 12)).toEqual(wishes);
     expect(page.body.textContent).toContain(about.body);
     expect(page.body.textContent).toContain(hang.disclaimer);
   });
 
-  it("친구의 소원은 종 단추 아래에서 먼저 읽히고 단추 위쪽은 그대로다", async () => {
+  it("친구의 소원은 종 단추 아래에서 먼저 읽히고 단추 위쪽은 종이 더 작아질 수 있는 것 말고 그대로다", async () => {
     const above = (page: Document) => {
       const button = page.querySelector(strike);
       const before: string[] = [];
       for (let e = button; e !== null && e.tagName !== "SECTION"; e = e.parentElement) {
-        for (let s = e.previousElementSibling; s !== null; s = s.previousElementSibling) before.push(s.outerHTML);
+        for (let s = e.previousElementSibling; s !== null; s = s.previousElementSibling) before.push(s.outerHTML.replace(/\[--bell-min:\d+px\]/, ""));
       }
       return [button?.outerHTML, ...before];
     };
@@ -110,14 +118,11 @@ describe("소원줄", () => {
     expect((await generateMetadata(props("ko", undefined, "13"))).robots).toBeUndefined();
   });
 
-  it("끄는 스위치를 켜거나 정월대보름이 지나면 줄만 사라지고 종은 남는다", async () => {
+  it("정월대보름이 지나면 줄만 사라지고 종은 남는다", async () => {
     const gone = async () => {
       const page = await screen("ko", undefined, "2");
       return [page.querySelector("#wish-line"), page.body.textContent?.includes("소원"), page.querySelectorAll(strike).length];
     };
-    vi.stubEnv("BELL_WISH_LINE", "off");
-    expect(await gone()).toEqual([null, false, 1]);
-    vi.stubEnv("BELL_WISH_LINE", "");
     vi.setSystemTime(new Date("2027-02-21T23:59:59+09:00"));
     expect((await screen("ko")).querySelector("#wish-line")).not.toBeNull();
     vi.setSystemTime(new Date("2027-02-22T00:00:00+09:00"));
@@ -132,6 +137,17 @@ describe("소원줄", () => {
     expect(meta.alternates?.canonical).toBe("https://crossfate.app/bell");
     expect(bellWishUrl("https://crossfate.app/bell", 2)).toBe("https://crossfate.app/bell?w=2&utm_source=bell_share&utm_medium=share");
   });
+});
+
+it("스위치 값이 on 이 아니면 모두의 줄도 여럿이 치는 종도 없다", async () => {
+  for (const off of ["", "off", "1", "true"]) {
+    vi.stubEnv("BELL_WISH_LINE", off);
+    vi.stubEnv("BELL_TOGETHER", off);
+    const page = await screen("ko");
+    expect(text(page, "#wish-line")).toEqual(["새해 소원지"]);
+    expect(page.body.textContent).not.toContain("모두의");
+    expect(page.body.textContent).not.toContain(bellCopy("ko").play.together.start);
+  }
 });
 
 describe("공유 미리보기", () => {

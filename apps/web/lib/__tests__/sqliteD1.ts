@@ -23,6 +23,8 @@ interface SqliteDatabase {
 }
 
 const MIGRATIONS = fileURLToPath(new URL("../../migrations", import.meta.url));
+/** 승인을 기다리느라 이관에 넣지 않은 종과 소원줄의 표다. */
+const BELL_SCHEMA = fileURLToPath(new URL("../../server/bell/schema", import.meta.url));
 
 /** 이관 파일 이름 맨 앞의 번호다. `0004_purchase_consent.sql` 이면 4 다. */
 function migrationNumber(file: string): number | null {
@@ -30,7 +32,7 @@ function migrationNumber(file: string): number | null {
   return digits === undefined ? null : Number(digits);
 }
 
-function openSqliteD1(include: (file: string) => boolean): D1Database {
+function openSqliteD1(include: (file: string) => boolean, extra: readonly string[] = []): D1Database {
   const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as {
     DatabaseSync: new (location: string) => SqliteDatabase;
   };
@@ -38,6 +40,7 @@ function openSqliteD1(include: (file: string) => boolean): D1Database {
   for (const file of readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql") && include(f)).sort()) {
     sqlite.exec(readFileSync(path.join(MIGRATIONS, file), "utf8"));
   }
+  for (const file of extra) sqlite.exec(readFileSync(file, "utf8"));
 
   const statement = (sql: string, values: unknown[] = []) => {
     const self = {
@@ -62,6 +65,11 @@ function openSqliteD1(include: (file: string) => boolean): D1Database {
 /** migrations 폴더의 이관을 모두 적용한 DB 다. */
 export function sqliteD1(): D1Database {
   return openSqliteD1(() => true);
+}
+
+/** 이관을 모두 적용하고 종과 소원줄의 표까지 만든 DB 다. 표가 이관으로 들어가면 지우고 `sqliteD1` 을 쓴다. */
+export function sqliteD1WithBells(): D1Database {
+  return openSqliteD1(() => true, readdirSync(BELL_SCHEMA).map((file) => path.join(BELL_SCHEMA, file)));
 }
 
 /**

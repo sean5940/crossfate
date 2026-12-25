@@ -3,9 +3,9 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { sqliteD1, sqliteD1UpTo, tableColumns } from "@/lib/__tests__/sqliteD1";
+import { sqliteD1, sqliteD1WithBells, tableColumns } from "@/lib/__tests__/sqliteD1";
 
 import { createD1WishStore } from "../d1-wish-store";
 import { createFileWishStore } from "../file-wish-store";
@@ -23,6 +23,8 @@ const SEASON = "2027";
 const HOUR = "2026-12-31T23";
 const dirs: string[] = [];
 
+beforeEach(() => vi.stubEnv("BELL_WISH_LINE", "on"));
+
 afterEach(async () => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
@@ -30,7 +32,7 @@ afterEach(async () => {
 });
 
 const stores: [string, () => Promise<WishStore>][] = [
-  ["D1", async () => createD1WishStore(sqliteD1())],
+  ["D1", async () => createD1WishStore(sqliteD1WithBells())],
   [
     "파일",
     async () => {
@@ -154,19 +156,17 @@ describe("요청 처리", () => {
 
   it("이관 전 DB 는 표가 없다고 답하고 로그에 남긴다", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const old = createD1WishStore(sqliteD1UpTo(15));
+    const old = createD1WishStore(sqliteD1());
     expect(await answer(await handleReadWishes(old, NOW))).toEqual([503, { code: "no_table" }]);
     expect(await answer(await handleHangWish(post({ wish: 2 }), old, NOW))).toEqual([503, { code: "no_table" }]);
     expect(warn).toHaveBeenCalledTimes(2);
   });
 
-  it("끈 스위치와 정월대보름 뒤에는 닫혔다고 답한다", async () => {
-    const closed = [503, { code: "closed" }];
+  it("정월대보름 뒤에는 닫혔다고 답한다", async () => {
     const store = createMemoryWishStore();
-    expect(await answer(await handleHangWish(post({ wish: 2 }), store, new Date("2027-02-22T00:00:00+09:00")))).toEqual(closed);
-    vi.stubEnv("BELL_WISH_LINE", "off");
-    expect(await answer(await handleReadWishes(store, NOW))).toEqual(closed);
-    expect(await answer(await handleHangWish(post({ wish: 2 }), store, NOW))).toEqual(closed);
+    const later = new Date("2027-02-22T00:00:00+09:00");
+    expect(await answer(await handleReadWishes(store, later))).toEqual([503, { code: "closed" }]);
+    expect(await answer(await handleHangWish(post({ wish: 2 }), store, later))).toEqual([503, { code: "closed" }]);
     expect((await store.read(SEASON)).total).toBe(0);
   });
 
@@ -180,7 +180,7 @@ describe("요청 처리", () => {
 
 describe("남기는 것", () => {
   it("표에는 철·소원·장수·시간대·차례 칸만 있다", async () => {
-    const columns = await tableColumns(sqliteD1());
+    const columns = await tableColumns(sqliteD1WithBells());
     expect(columns.bell_wish_lines).toEqual(["season", "hung", "recent"]);
     expect(columns.bell_wish_counts).toEqual(["season", "wish", "hung"]);
     expect(columns.bell_wish_hours).toEqual(["season", "hour", "wish", "hung"]);

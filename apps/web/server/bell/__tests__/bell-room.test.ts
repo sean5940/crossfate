@@ -3,9 +3,9 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { sqliteD1, sqliteD1UpTo } from "@/lib/__tests__/sqliteD1";
+import { sqliteD1, sqliteD1WithBells } from "@/lib/__tests__/sqliteD1";
 
 import { handleCreateBell, handleReadBell, handleStrikeBell, loadBell, NEW_BELLS_PER_HOUR, newBellId } from "../bell-room";
 import type { BellStore } from "../bell-store";
@@ -22,13 +22,16 @@ const NOW = new Date("2026-12-31T14:00:00.000Z");
 const ID = "abcdeABCDE";
 const dirs: string[] = [];
 
+beforeEach(() => vi.stubEnv("BELL_TOGETHER", "on"));
+
 afterEach(async () => {
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
   await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
 });
 
 const stores: [string, () => Promise<BellStore>][] = [
-  ["D1", async () => createD1BellStore(sqliteD1())],
+  ["D1", async () => createD1BellStore(sqliteD1WithBells())],
   [
     "파일",
     async () => {
@@ -142,7 +145,7 @@ describe("요청 처리", () => {
 
   it("이관 전 DB 에서는 혼자 치기만 된다고 답하고 화면은 없는 종으로 본다", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const store = createD1BellStore(sqliteD1UpTo(14));
+    const store = createD1BellStore(sqliteD1());
     const response = await handleCreateBell(post({ goal: 33, strikes: 1 }), store, NOW);
     expect([response.status, await response.json()]).toEqual([503, { code: "solo_only" }]);
     expect(warn).toHaveBeenCalledOnce();

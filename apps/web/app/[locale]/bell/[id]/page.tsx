@@ -1,6 +1,6 @@
 /**
  * 여럿이 이어 치는 종이다. 주소를 아는 사람만 들어오므로 색인을 막는다.
- * 종마다 다 차는 횟수가 정해져 있다. 언어를 바꿔 횟수가 다른 나라의 화면으로 오면 그 언어의 혼자 치는 종으로 보낸다.
+ * 스위치(`BELL_TOGETHER`)가 꺼져 있으면 모두 404 다. 종마다 다 차는 횟수가 정해져 있다. 언어를 바꿔 횟수가 다른 나라의 화면으로 오면 그 언어의 혼자 치는 종으로 보낸다.
  */
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
@@ -8,7 +8,7 @@ import { cache, type JSX } from "react";
 
 import { BellPlay } from "@/components/bell/BellPlay";
 import { BellReading } from "@/components/bell/BellReading";
-import { WishLine } from "@/components/bell/WishLine";
+import { WishBoard } from "@/components/bell/WishBoard";
 import { ScreenFrame } from "@/components/ui/ScreenFrame";
 import { CEREMONY_READING_ID, bellCopy, bellLines, bellReading } from "@/content/bell";
 import { isBellLocale } from "@/i18n/bell-locales";
@@ -74,6 +74,7 @@ export default async function BellRoomPage({ params, searchParams }: PageProps):
         goal={bell.goal}
         passed={bell.strikes}
         limit={BELL_TURN[locale]}
+        together
         pageUrl={absoluteUrl(publicPath(locale, "/bell"))}
         room={{ id, url: absoluteUrl(path) }}
         kakaoKey={kakaoKey}
@@ -81,7 +82,7 @@ export default async function BellRoomPage({ params, searchParams }: PageProps):
         lunarNewYears={lunarNewYearsFor(locale, now)}
         wishDoor={wish?.door}
       />
-      {wish === null ? null : <WishLine copy={wish.copy} shareCopy={copy.share} locale={locale} pageUrl={absoluteUrl(path)} kakaoKey={kakaoKey} sent={wish.sent} />}
+      {wish === null ? null : <WishBoard view={wish} shareCopy={copy.share} locale={locale} pageUrl={absoluteUrl(path)} kakaoKey={kakaoKey} />}
       <BellReading items={reading} copy={copy.reading} />
     </ScreenFrame>
   );
