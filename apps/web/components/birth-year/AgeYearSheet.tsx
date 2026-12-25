@@ -198,6 +198,7 @@ export function AgeYearSheet({ locale, year, now }: { locale: BirthYearLocale; y
 
       <MoreLinks
         locale={locale}
+        title={copy.nav.more}
         uxKey={key}
         first={{
           key: "ddi",

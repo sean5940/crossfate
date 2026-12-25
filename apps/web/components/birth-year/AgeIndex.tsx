@@ -165,6 +165,7 @@ export function AgeIndex({ locale, now }: { locale: BirthYearLocale; now: Date }
 
       <MoreLinks
         locale={locale}
+        title={copy.nav.more}
         uxKey={key}
         first={{ key: "newyear", href: "/newyear", label: fmt(copy.nav.newyear, { year: NEWYEAR_TARGET_YEAR }) }}
         rest={[

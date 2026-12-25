@@ -25,7 +25,9 @@ describe("페이지 종류별 언어", () => {
       const allowed = PAGE_KIND_LOCALES[page.kind];
       if (allowed === "enabled") continue;
       // 이 시험은 한국어와 영어만 켠다. 번역이 있어도 꺼진 언어의 주소는 없어야 한다.
-      expect([...page.paths.keys()], page.key).toEqual(allowed.filter((locale) => locale === "ko" || locale === "en"));
+      // 해 소개는 해마다 언어가 다르다. 2028년은 한국어뿐이다.
+      const open: readonly string[] = page.key === "year_info:2028" ? ["ko"] : ["ko", "en"];
+      expect([...page.paths.keys()], page.key).toEqual(allowed.filter((locale) => open.includes(locale)));
     }
     expect(PAGE_KIND_LOCALES.omikuji).toEqual(["ko", "en", "ja", "zh-hant", "th", "vi"]);
     expect(PAGE_KIND_LOCALES.type_index).toEqual(["ko", "en", "ja", "zh-hant", "th", "vi"]);

@@ -5,7 +5,7 @@
 import type { CSSProperties, JSX } from "react";
 
 import { KR_BODY, KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
-import type { BirthYearLocale } from "@/i18n/birth-year-locales";
+import type { YearInfoLocale } from "@/i18n/birth-year-locales";
 import { clockText, dateText } from "@/lib/birth-year/text";
 import { ribbonOf, type TurnDates } from "@/lib/birth-year/turns";
 import { fillTemplate } from "@/lib/fill-template";
@@ -19,11 +19,12 @@ export interface RibbonCopy {
   describe: string;
 }
 
-const BEFORE = "bg-(--kr-yeonjjok) dark:bg-(--kr-jjok-night)";
-const AFTER = "bg-(--kr-yeonchija) dark:bg-(--kr-ssuk-night)";
+/** 바뀌기 앞과 뒤 칸의 바탕이다. 설날이 갈리는 그림도 같은 두 색을 쓴다. */
+export const BEFORE = "bg-(--kr-yeonjjok) dark:bg-(--kr-jjok-night)";
+export const AFTER = "bg-(--kr-yeonchija) dark:bg-(--kr-ssuk-night)";
 
 /** 가운데를 넘은 글은 오른쪽 끝을 자리에 맞춘다. 좁은 폭에서 글이 밖으로 밀리지 않는다. */
-function anchored(at: number): CSSProperties {
+export function anchored(at: number): CSSProperties {
   return at <= 50 ? { left: `${at}%` } : { right: `${(100 - at).toFixed(2)}%` };
 }
 
@@ -94,7 +95,7 @@ export function SignRibbon({
   birthday = null,
   uxKey,
 }: {
-  locale: BirthYearLocale;
+  locale: YearInfoLocale;
   turn: TurnDates;
   before: string;
   after: string;

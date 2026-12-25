@@ -14,7 +14,8 @@ import { dateWords } from "@/components/date-tools/messages";
 import { omikujiForeignCopy } from "@/components/omikuji/copy-by-locale";
 import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import type { TypePageLocale } from "@/content/type-pages/locales";
-import { isBirthYearLocale, type BirthYearLocale } from "@/i18n/birth-year-locales";
+import { abroadYearCopy } from "@/content/year-abroad";
+import { isAbroadYearLocale, isBirthYearLocale, type BirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
@@ -152,14 +153,12 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
     art: { kind: "ddi", slugs: ["tiger", "rooster", "rabbit"] },
   }),
   year_info: (page, locale) => {
+    const base = { file: fileOf(page), art: { kind: "ddi", slugs: [ddiOfYear(Number(page.slug))] } } as const;
+    if (isAbroadYearLocale(locale)) return { ...base, ...abroadYearCopy(locale).card };
     const heading = publicPageHeading(page, locale);
-    const yearName = isBirthYearLocale(locale) ? fmt(BIRTH_YEAR_CARDS[locale].yearName, { year: slugOf(page) }) : "";
-    return {
-      file: fileOf(page),
-      title: heading.startsWith(yearName) ? brokenAround(heading, yearName) : heading,
-      line: isBirthYearLocale(locale) ? BIRTH_YEAR_CARDS[locale].yearLine : undefined,
-      art: { kind: "ddi", slugs: [ddiOfYear(Number(page.slug))] },
-    };
+    if (!isBirthYearLocale(locale)) return { ...base, title: heading };
+    const { yearName, yearLine } = BIRTH_YEAR_CARDS[locale];
+    return { ...base, title: brokenAround(heading, fmt(yearName, { year: slugOf(page) })), line: yearLine };
   },
   samjae: (page, locale) => ({
     file: fileOf(page),
