@@ -10,12 +10,13 @@ import {
   KR_READING,
   KrPiece,
 } from "@/components/newyear/kr-ui";
-import { fillCopy, kitAlt, newyearCopy, newyearDdiCopy } from "@/components/newyear/newyear-copy";
+import { fillCopy, kitAlt, newyearCopy, newyearDdiCopy, type NewyearDdiCopy } from "@/components/newyear/newyear-copy";
 import { NewyearDdiCta } from "@/components/newyear/NewyearDdiCta";
 import { NewyearExplain } from "@/components/newyear/NewyearExplain";
 import { NewyearBar, NewyearHeadPanel } from "@/components/newyear/NewyearHead";
 import { publicPath } from "@/i18n/public-path";
 import {
+  ageInTargetYear,
   DDI_HANJA,
   DDI_SLUGS,
   ddiBirthYears,
@@ -85,30 +86,21 @@ export function NewyearDdiSheet({ locale, slug }: { locale: NewyearLocale; slug:
             <h2 className={KR_HEADLINE}>{fillCopy(ddi.readingTitle, { name: shortName })}</h2>
             <p className={`${KR_READING} mt-3`}>{reading.yearText}</p>
           </KrPiece>
-          <div className="grid gap-0.5 min-[1100px]:grid-cols-2">
-            <KrPiece tone="jjok">
-              <h2 className={KR_BRAND}>{ddi.samjaeTitle}</h2>
-              <p className="mt-2">
-                <span
-                  data-ux-key={uxKey("samjae_chip")}
-                  className={`${KR_LABEL} inline-block bg-(--kr-jjok) px-3 py-1 font-bold! text-(--kr-mosi) dark:bg-(--kr-jagae) dark:text-(--kr-ottchil)`}
-                >
-                  {stage === "none" ? copy.result.samjaeNone : copy.result.samjaeOut}
-                </span>
-              </p>
-              <p className={`${KR_LABEL} mt-2`}>{ddi.samjaeNote}</p>
-            </KrPiece>
-            <KrPiece>
-              <h2 className={KR_BRAND}>{fillCopy(ddi.birthTitle, { name: shortName })}</h2>
-              <p
-                data-ux-key={uxKey("birth_years")}
-                className={`${KR_BODY} mt-2 font-bold tabular-nums [word-spacing:0.5em]`}
+          <KrPiece>
+            <DdiAgeTable ddi={ddi} branch={branch} name={shortName} />
+          </KrPiece>
+          <KrPiece tone="jjok">
+            <h2 className={KR_BRAND}>{ddi.samjaeTitle}</h2>
+            <p className="mt-2">
+              <span
+                data-ux-key={uxKey("samjae_chip")}
+                className={`${KR_LABEL} inline-block bg-(--kr-jjok) px-3 py-1 font-bold! text-(--kr-mosi) dark:bg-(--kr-jagae) dark:text-(--kr-ottchil)`}
               >
-                {ddiBirthYears(branch).join(" ")}
-              </p>
-              <p className={`${KR_LABEL} mt-2`}>{ddi.birthNote}</p>
-            </KrPiece>
-          </div>
+                {stage === "none" ? copy.result.samjaeNone : copy.result.samjaeOut}
+              </span>
+            </p>
+            <p className={`${KR_LABEL} mt-2`}>{ddi.samjaeNote}</p>
+          </KrPiece>
         </div>
 
         <div className="grid min-w-0 content-start gap-0.5">
@@ -127,6 +119,51 @@ export function NewyearDdiSheet({ locale, slug }: { locale: NewyearLocale; slug:
         <p className={`${KR_CAPTION} px-5 pt-5`}>{reading.disclaimer}</p>
       </footer>
     </div>
+  );
+}
+
+/** 그 띠에 드는 해와 보려는 해의 나이를 함께 보인다. 「토끼띠 나이」 를 찾아온 사람이 셈하지 않고 답을 본다. */
+function DdiAgeTable({ ddi, branch, name }: { ddi: NewyearDdiCopy; branch: number; name: string }) {
+  const titleId = "ddi-ages";
+  return (
+    <>
+      <h2 id={titleId} className={KR_BRAND}>
+        {fillCopy(ddi.ageTitle, { name })}
+      </h2>
+      <table aria-labelledby={titleId} className="mt-2 w-full border-collapse text-left">
+        <thead>
+          <tr className={KR_CAPTION}>
+            <th scope="col" className="py-2 pr-2 font-medium">
+              {ddi.ageBorn}
+            </th>
+            <th scope="col" className="py-2 pr-2 text-right font-medium">
+              {ddi.ageFull}
+            </th>
+            <th scope="col" className="py-2 text-right font-medium">
+              {ddi.ageCounted}
+            </th>
+          </tr>
+        </thead>
+        <tbody data-ux-key={uxKey("birth_years")} className={`${KR_BODY} tabular-nums`}>
+          {ddiBirthYears(branch).map((year) => {
+            const age = ageInTargetYear(year);
+            return (
+              <tr key={year} className="border-t border-(--kr-seam-line)">
+                <th scope="row" className="py-2 pr-2 font-bold">
+                  {fillCopy(ddi.ageRow, { year: String(year) })}
+                </th>
+                <td className="py-2 pr-2 text-right font-bold">{fillCopy(ddi.ageValue, { age: String(age.full) })}</td>
+                <td className="py-2 text-right text-(--kr-text-muted)">
+                  {fillCopy(ddi.ageValue, { age: String(age.counted) })}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className={`${KR_LABEL} mt-3`}>{ddi.ageNote}</p>
+      <p className={`${KR_LABEL} mt-2`}>{ddi.birthNote}</p>
+    </>
   );
 }
 

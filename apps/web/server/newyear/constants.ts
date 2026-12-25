@@ -91,6 +91,12 @@ export function ddiBirthYears(branch: number): readonly number[] {
   return Array.from({ length: max - min + 1 }, (_, i) => min + i).filter((year) => yearGanji(year).branch === branch);
 }
 
+/** 태어난 해로 보려는 해의 나이를 낸다. `full` 은 생일이 지난 뒤의 만 나이, `counted` 는 태어난 해를 한 살로 세는 나이다. */
+export function ageInTargetYear(birthYear: number): { readonly full: number; readonly counted: number } {
+  const full = NEWYEAR_TARGET_YEAR - birthYear;
+  return { full, counted: full + 1 };
+}
+
 /** 보려는 해에 그 띠가 삼재의 어느 해인지 낸다. */
 export function targetYearStage(branch: number): SamjaeStage {
   return samjaeStage(branch, yearGanji(NEWYEAR_TARGET_YEAR).branch);
