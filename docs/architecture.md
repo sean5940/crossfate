@@ -190,6 +190,10 @@ crossfate/
   - `markPurchaseRefunded(paymentId, at)` 는 그 결제 아이디의 구매에서 `refundedAt` 하나만 바꾸고 저장된 행을 돌려준다. 이미 환불 시각이 있으면 덮어쓰지 않고 처음 시각이 든 원래 행을 돌려준다. 부르는 쪽은 돌려받은 `refundedAt` 이 넘긴 `at` 과 같은지 보고 내가 처음 기록했는지 안다. 그 결제 아이디의 행이 없으면 null 이다.
   - 환불한 행: `apps/web/lib/purchase.ts` 의 `findUnlockedPurchase` 와 `isUnlocked` 는 환불 시각이 있는 행을 닫힌 것으로 본다. 무료 기간 기록(`settled` 거짓)은 환불하지 않았으면 열린 채다. 환불한 행은 결제 아이디를 그대로 갖고 있어 새 결제가 기록되지 않는다. 그래서 `prepare` 는 환불한 대상이면 결제창을 열지 않고 거절한다. 부분 취소 웹훅도 환불로 기록해 대상을 닫는다. 모두 지금 코드의 동작이다.
 - 새해 소원지 「내 줄」(`/bell`, 2027년 2월 21일 밤까지): 표가 필요 없는 판이고 `BELL_WISH_LINE` 이 꺼진 동안 화면에 나온다. 걸린 종이는 브라우저 저장소 `bell:paper:2027` 에만 남고(내 것 33장, 친구 것 3장) 서버를 부르지 않는다. 규칙은 `apps/web/lib/bell/wish-paper.ts`, 화면은 `apps/web/components/bell/WishPaper.tsx` 다. 모두의 소원줄이 켜지면 이 종이들은 줄 아래 「내가 건 소원지」 로 보이고(`MyPapers.tsx`) 모두의 줄에 건 장도 같은 자리에 남는다. 그래서 스위치를 켜고 꺼도 건 종이가 사라지지 않는다.
+- 직접 쓴 소원(두 줄 공통): 쓴 글은 브라우저 저장소(`bell:paper:2027`·`bell:wish:2027` 의 `own`)와 저장한 그림에만 남는다. 서버와 보내는 주소에는 말로는 못 할 소원의 번호(12)만 나가고 모두의 줄에는 접힌 종이로 걸린다. 모르는 사람이 쓴 글을 밤새 지켜볼 사람이 없어서다.
+  - 글을 요청·주소·분석 이벤트·문서 제목·파일 이름에 싣지 않는다. 시험은 `apps/web/components/bell/__tests__/wish-night.test.tsx` 의 「직접 쓰기」 다. 적는 칸은 맞춤법 검사를 끄고 쓴 글에는 `translate="no"` 를 단다. 브라우저 기능이 글을 바깥으로 보내지 않게 하려는 것이다.
+  - 길이는 눈에 보이는 글자로 한국어·일본어 30자, 영어 60자다(`apps/web/lib/bell/own-wish.ts`).
+  - 죽고 싶다는 뜻의 말이 있으면 막지 않고 건 뒤 상담 창구를 한 줄로 알린다(`apps/web/lib/bell/care.ts`). 브라우저 안에서만 살피고 결과를 남기지 않는다. 창구 번호는 `apps/web/content/bell/wish/*.json` 의 `write.care` 에 있고 공식 사이트에서 확인한 것만 적는다.
 - 종의 스위치 둘(`apps/web/server/bell/switches.ts`): `BELL_WISH_LINE`(모두의 소원줄)과 `BELL_TOGETHER`(여럿이 이어 치는 종)는 Worker 값이 `on` 일 때만 켜진다. 요청마다 읽으므로 다시 배포하지 않고 켜고 끈다. 꺼져 있으면 DB 를 건드리지 않는다. `/api/bell/*` 는 404 이고 `/bell/<아이디>` 는 혼자 치는 종(`/bell`)으로 보낸다. 이때 친구의 소원 번호 `w` 를 함께 넘긴다.
   - 켜는 차례
     1. 이관 `0015_bells.sql`·`0016_bell_wishes.sql` 이 든 판을 배포한다. 미리보기와 운영 D1 에 표 넷이 생긴 것을 본다. 표가 없는데 먼저 켜면 종은 혼자 치기로, 소원줄은 고르기·저장·보내기만으로 물러선다.

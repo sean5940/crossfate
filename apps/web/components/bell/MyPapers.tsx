@@ -32,14 +32,14 @@ export function MyPapers({
       </h3>
       {/* 옆으로 넘기는 칸이라 자판으로도 넘길 수 있게 초점을 받는다. */}
       <ul tabIndex={0} aria-labelledby="my-papers" className="mt-2 flex gap-2 overflow-x-auto px-5 pb-2">
-        {papers.map(({ wish, day }) => (
+        {papers.map(({ wish, day, own }, i) => (
           <li
-            key={`${day}-${wish}`}
+            key={papers.length - i}
             className="flex w-[136px] shrink-0 flex-col justify-between gap-3 p-3 text-(--kr-ottchil)"
             style={{ backgroundColor: `var(--${wishPaper(wish)})` }}
           >
             <span className="font-[family-name:var(--kr-font-serif)] text-[15px] leading-[22px] font-bold text-balance">
-              <WishWords text={wishes[wish - 1] ?? ""} row={rows?.[wish - 1]} />
+              <WishWords text={wishes[wish - 1] ?? ""} row={rows?.[wish - 1]} own={own} />
             </span>
             <span className={KR_CAPTION}>{dayText(locale, day)}</span>
           </li>
