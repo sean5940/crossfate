@@ -142,7 +142,12 @@ describe("resolveLocaleRoute", () => {
       return route.kind === "redirect" ? route.location : route.kind;
     };
     expect(go("/result/abc?a=1", "ja-JP,ja;q=0.9,en;q=0.8")).toBe("/ja/result/abc?a=1");
-    expect(go("/guides", "ja")).toBe("/en/guides");
+    expect(go("/guides", "ja")).toBe("/ja/guides");
+    expect(go("/legal/privacy", "ja")).toBe("/en/legal/privacy");
+    expect(go("/type", "ja")).toBe("/ja/type");
+    expect(go("/type", "en")).toBe("pass");
+    expect(go("/type", "ko,ja;q=0.5")).toBe("pass");
+    expect(go("/manse", "ja")).toBe("pass");
     expect(go("/birth", "en-US,ja;q=0.5")).toBe("/en/birth");
     expect(go("/birth", "th,ja;q=0.5")).toBe("/ja/birth");
     expect(go("/birth", "th")).toBe("/en/birth");
@@ -178,7 +183,7 @@ describe("한국어와 영어에만 있는 화면", () => {
   const TH = { open: SIX, cookieHeader: "cf_locale=th" };
 
   it("일본어를 고른 방문자를 영어 화면으로 보낸다", () => {
-    for (const path of ["/legal/privacy", "/guides", "/result/a/checkout"]) {
+    for (const path of ["/legal/privacy", "/result/a/checkout"]) {
       expect(decide(path, JA), path).toMatchObject({ kind: "redirect", location: `/en${path}` });
     }
     expect(decide("/birth", JA)).toMatchObject({ kind: "redirect", location: "/ja/birth" });
@@ -191,6 +196,13 @@ describe("한국어와 영어에만 있는 화면", () => {
     }
     // 산통이 일본어에도 있으므로 영어로 열면 언어를 바꾼 것이다.
     expect(decide("/en/santong", JA)).toMatchObject({ setCookie: expect.stringContaining("cf_locale=en") });
+  });
+
+  it("해설 글과 유형 목록은 글이 있는 언어로만 옮긴다", () => {
+    expect(decide("/guides", JA)).toMatchObject({ kind: "redirect", location: "/ja/guides" });
+    expect(decide("/guides", TH)).toMatchObject({ kind: "redirect", location: "/en/guides" });
+    expect(decide("/type", JA)).toMatchObject({ kind: "redirect", location: "/ja/type" });
+    expect(decide("/type", TH)).toMatchObject({ kind: "pass" });
   });
 
   it("신년 운세는 번역이 있는 언어면 그 언어로, 없으면 영어로 보낸다", () => {

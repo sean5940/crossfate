@@ -4,5 +4,17 @@
   },
   "en": {
     "entryLabel": "See your life flow in 10-year steps"
+  },
+  "ja": {
+    "entryLabel": "10年ごとの人生の流れを見る"
+  },
+  "zh-hant": {
+    "entryLabel": "以十年為單位看人生的起伏"
+  },
+  "th": {
+    "entryLabel": "ดูเส้นทางชีวิตทีละ 10 ปี"
+  },
+  "vi": {
+    "entryLabel": "Xem dòng đời theo từng chặng 10 năm"
   }
 }

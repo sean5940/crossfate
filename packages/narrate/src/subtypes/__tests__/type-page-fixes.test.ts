@@ -2,6 +2,7 @@ import { TYPE_KEYS, type TypeKey } from "@crossfate/axes";
 import { describe, expect, it } from "vitest";
 
 import { domainCopy } from "../../domainCopy";
+import type { NarrateLocale } from "../../rich/locales";
 import { sharedTypeSentences } from "../subtype-sentences";
 import {
   TYPE_PAGE_FIXES,
@@ -239,7 +240,7 @@ describe("유형 페이지 겹침", () => {
     "5:personality:0": "세부와 같은 글",
     "4:wealth:0": "다른 세부형 글",
   };
-  const shared = (typeKey: TypeKey, section: TypePageSection, locale: "ko" | "en") =>
+  const shared = (typeKey: TypeKey, section: TypePageSection, locale: NarrateLocale) =>
     handSentences(locale === "ko" ? koOverrides : {})(typeKey, section);
   const fixes: TypePageFixes = { ko: { [T(3)]: { wealth: { 1: "고친 문장!" } } }, en: {} };
   const sentences = {

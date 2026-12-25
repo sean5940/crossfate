@@ -193,6 +193,7 @@ superseded-by: null
 
 - 화면 문구 틀은 `apps/web/i18n/<언어>/` 의 `ui.json`·`faq.json`·`systems.json`·`compares.json` 에 둔다. 한국어 기준본이 곧 타입이라(`apps/web/i18n/messages.ts`) 다른 언어 파일에 빠진 키가 있으면 타입 검사가 걸린다. `ui.json` 에 키를 더하면 언어 아홉 개의 파일을 함께 고쳐야 한다.
 - 자기 칸 글은 한국어를 `packages/narrate/src/birth-cell/` 의 코드에, 다른 다섯 언어를 `birth-cell/locales/<언어>.json` 에 둔다. 아홉 언어 공통 키를 견주는 `packages/narrate/src/locales/` 와 따로 둔 자료다. 고치면 `birth-cell-locales.test.ts` 가 언어마다 4,392개를 모두 엮어 빈 글·한글 섞임·겹치는 이름·길이를 본다. 여섯 언어가 함께 실리므로 `"use client"` 컴포넌트에서 가져오지 않고 엮은 글만 넘긴다.
+- 결과 세부형 문장·유형 화면 네 체계 풀이·해설 글은 자료가 있는 언어에만 나온다. 언어를 더하는 자리는 세 곳이다. 결과 문장은 `packages/narrate/src/rich/data/<언어>/` 여섯 파일과 `RICH_LOCALES`, 유형 화면은 `apps/web/content/type-pages/type-pages.<언어>.json` 과 `TYPE_PAGE_LOCALES`, 해설 글은 `apps/web/content/guides/translations.<언어>.json` 과 `GUIDE_LANGS` 다. 이름을 적으면 타입 검사가 빠진 등록 줄을 짚는다. 메뉴·언어 이동·사이트맵·hreflang 은 이 목록을 읽어 따라온다. 시험은 `rich-locales.test.ts`·`type-page-locales.test.ts`·`guide-translations.test.ts`·`result-locale-parity.test.ts` 가 언어마다 돈다.
 - 한두 언어(한국어·영어)에만 필요한 새 문구는 `i18n/<언어>/` 폴더나 `ui.json` 에 넣지 않는다. 언어를 키로 삼은 단일 JSON(`apps/web/i18n/privacy-ga4.json`·`apps/web/i18n/result-layout.json`)이나 컴포넌트 옆 `messages.ts` 상수(예: `apps/web/components/reactions/messages.ts`)에 둔다.
 
 ### UX Key

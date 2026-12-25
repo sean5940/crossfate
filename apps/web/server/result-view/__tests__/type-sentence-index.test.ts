@@ -156,7 +156,7 @@ describe("세부형 문장 바꾸기", () => {
     expect(divided).toBeDefined();
     const input = divided!.input;
     const before = await buildResultReading(input, "ko", REGRESSION_REFERENCE_TIME, { subtypeSentences: false });
-    const unfilled: ResultReading = { ...before, locale: "ja", subtype: { ...before.subtype, code: "" } };
+    const unfilled: ResultReading = { ...before, locale: "th", subtype: { ...before.subtype, code: "" } };
 
     const after = applySubtypeSentences(unfilled, unfilled.subtype);
 

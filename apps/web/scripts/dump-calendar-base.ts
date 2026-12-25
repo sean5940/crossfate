@@ -65,7 +65,7 @@ export async function buildCalendarBaseDump(options: {
     thaiDays,
     lunarMonths: lunarMonthStarts(...LUNAR_YEARS),
     inputFields: { ko: await renderBirthInputFields("ko"), en: await renderBirthInputFields("en") },
-    typePagePaths: TYPE_KEYS.map(typePagePath),
+    typePagePaths: TYPE_KEYS.map((typeKey) => typePagePath(typeKey)),
   };
 }
 

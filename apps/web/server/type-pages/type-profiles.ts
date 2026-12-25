@@ -2,11 +2,14 @@ import { TYPE_KEYS, computeAxes } from "@crossfate/axes";
 import type { TypeKey } from "@crossfate/axes";
 import type { BirthInput } from "@crossfate/engines";
 
-import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
+import type { TypePageLocale } from "@/content/type-pages/locales";
 import profilesJson from "@/content/type-pages/type-system-profiles.generated.json";
+import { LOCALE_SETTINGS } from "@/i18n/config";
+import { fmt } from "@/i18n/format";
 
 import { SYSTEM_ORDER, SYSTEM_VALUE_IDS, systemValuesOf } from "./system-values";
 import type { SystemId, SystemValueId } from "./system-values";
+import { TYPE_PAGE_PACKS } from "./type-page-packs";
 
 export const TYPE_PROFILE_SCAN = {
   from: "1950-01-01",
@@ -189,13 +192,14 @@ export function exampleBirthInput(example: TypeExample): BirthInput {
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/** `1992-02-11` 과 여성은 `1992년 2월 11일생 여성` 이 된다. 월·일에 0 을 채우지 않는다. */
-export function formatTypeExampleLine(example: TypeExample): string {
-  const match = ISO_DATE.exec(example.date);
-  if (match === null) throw new Error(`날짜 꼴이 아니다: ${example.date}`);
-  const line = `${Number(match[1])}년 ${Number(match[2])}월 ${Number(match[3])}일생`;
+/** `1992-02-11` 과 여성은 한국어로 `1992년 2월 11일생 여성` 이 된다. 월·일에 0 을 채우지 않는다. */
+export function formatTypeExampleLine(example: TypeExample, locale: TypePageLocale = "ko"): string {
+  if (!ISO_DATE.test(example.date)) throw new Error(`날짜 꼴이 아니다: ${example.date}`);
+  const { ui, exampleTemplate } = TYPE_PAGE_PACKS[locale];
+  const format = new Intl.DateTimeFormat(LOCALE_SETTINGS[locale].lang, { dateStyle: "long", timeZone: "UTC" });
+  const line = fmt(exampleTemplate, { date: format.format(new Date(`${example.date}T00:00:00Z`)) });
   if (example.gender === null) return line;
-  return `${line} ${example.gender === "female" ? TYPE_PAGE_UI_COPY_KO.genderFemale : TYPE_PAGE_UI_COPY_KO.genderMale}`;
+  return `${line} ${example.gender === "female" ? ui.genderFemale : ui.genderMale}`;
 }
 
 const EXAMPLE_LINE = /^(\d{4})년 (\d{1,2})월 (\d{1,2})일생(?: (여성|남성))?$/;

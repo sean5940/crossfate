@@ -96,13 +96,13 @@ describe("undivided results follow type page sentences", () => {
     expect(followTypePageSentences(reading, reading.typeKey).sections).toEqual(reading.sections);
   });
 
-  it("나눌 수 있는 대유형 결과와 ko·en 밖 로캘 결과는 받은 읽기를 그대로 돌려준다", async () => {
+  it("나눌 수 있는 대유형 결과와 문장 자료가 없는 로캘 결과는 받은 읽기를 그대로 돌려준다", async () => {
     const divided = fixturesOf(true)[0]!;
     const reading = await buildResultReading(divided.input, "ko", REGRESSION_REFERENCE_TIME, { subtypeSentences: false });
     expect(followTypePageSentences(reading, reading.typeKey)).toBe(reading);
 
     const undivided = fixturesOf(false)[0]!;
-    const other = { ...(await buildResultReading(undivided.input, "ko", REGRESSION_REFERENCE_TIME)), locale: "ja" } as unknown as ResultReading;
+    const other = { ...(await buildResultReading(undivided.input, "ko", REGRESSION_REFERENCE_TIME)), locale: "th" } as unknown as ResultReading;
     expect(followTypePageSentences(other, other.typeKey)).toBe(other);
   });
 });

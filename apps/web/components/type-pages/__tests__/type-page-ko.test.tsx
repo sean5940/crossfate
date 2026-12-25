@@ -160,7 +160,7 @@ describe("한국어 유형 페이지 메타 제목", () => {
 
 describe("생년월일 예시 절", () => {
   it("예시가 없으면 빈 절이나 안내 문구 없이 아무것도 그리지 않는다", () => {
-    expect(renderToStaticMarkup(<TypeExamplesSection examples={[]} />)).toBe("");
+    expect(renderToStaticMarkup(<TypeExamplesSection examples={[]} locale="ko" />)).toBe("");
   });
 });
 

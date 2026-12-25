@@ -45,5 +45,9 @@
     "freeNote": "所有解讀都可以免費看。",
     "loadError": "無法載入詳細解讀。",
     "reloadButton": "再試一次"
+  },
+  "sourceNote": {
+    "label": "依據的文獻",
+    "selfInterpretation": "這段解讀在知名的命理文獻中找不到對應的規則，因此採用交叉運勢自己的詮釋。"
   }
 }

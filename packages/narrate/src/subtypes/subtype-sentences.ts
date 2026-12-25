@@ -6,7 +6,7 @@
  * 묶음 `SUBTYPE_SENTENCES` 와, 바꿀 자리를 알려 주는 공용 문장 목록, 세부형 문장이
  * 다른 세부형 문장이나 나눌 수 없는 대유형의 공용 문장과 겹치는지 검사하는 함수를 둔다.
  *
- * 문장 자료는 `data/` 에 있다. 세부형 표를 다시 만들면 나누는 소축이 바뀐 대유형의 문장도 함께 고친다.
+ * 한국어·영어 문장은 `data/` 에, 그 밖의 언어는 `../rich/data/<언어>/subtypes.json` 에 있다. 세부형 표를 다시 만들면 나누는 소축이 바뀐 대유형의 문장도 함께 고친다.
  * axes 의 세부형 모듈은 패키지 index 가 내보내기 전에도 쓰도록 상대 경로로 가져온다.
  */
 
@@ -14,7 +14,8 @@ import { TYPE_KEYS, type TypeKey } from "@crossfate/axes";
 
 import { isDividedType, type SubtypeNumber } from "../../../axes/src/subtypes";
 import { domainCopy } from "../domainCopy";
-import type { NarrateLocale } from "../timing";
+import { NARRATE_LOCALES, RICH_LOCALES, type NarrateLocale, type RichLocale } from "../rich/locales";
+import { RICH_SENTENCES } from "../rich/sentence-packs";
 import { SUBTYPE_SENTENCES_01_16 } from "./data/types-01-16";
 import { SUBTYPE_SENTENCES_17_32 } from "./data/types-17-32";
 
@@ -26,7 +27,7 @@ export interface SubtypeSentenceSet {
   wealth: readonly string[];
 }
 
-type SubtypeSentencePair = readonly [SubtypeSentenceSet, SubtypeSentenceSet];
+export type SubtypeSentencePair = readonly [SubtypeSentenceSet, SubtypeSentenceSet];
 type SubtypeSentenceData = Readonly<Partial<Record<TypeKey, SubtypeSentencePair>>>;
 
 /** 자료 두 파일을 합치고 자료에 없는 유형 키를 `null` 로 채운다. */
@@ -38,12 +39,15 @@ function mergeLocale(...parts: readonly SubtypeSentenceData[]): Readonly<Record<
   >;
 }
 
+type SubtypeSentenceTable = Readonly<Record<TypeKey, SubtypeSentencePair | null>>;
+
 /** `[0]` 이 세부형 1, `[1]` 이 세부형 2 다. 나눌 수 없는 대유형(과 자료를 아직 쓰지 않은 유형)은 `null` 이다. */
-export const SUBTYPE_SENTENCES: Readonly<
-  Record<NarrateLocale, Readonly<Record<TypeKey, SubtypeSentencePair | null>>>
-> = {
+export const SUBTYPE_SENTENCES: Readonly<Record<NarrateLocale, SubtypeSentenceTable>> = {
   ko: mergeLocale(SUBTYPE_SENTENCES_01_16.ko, SUBTYPE_SENTENCES_17_32.ko),
   en: mergeLocale(SUBTYPE_SENTENCES_01_16.en, SUBTYPE_SENTENCES_17_32.en),
+  ...(Object.fromEntries(
+    RICH_LOCALES.map((locale) => [locale, mergeLocale(RICH_SENTENCES[locale].subtypes)]),
+  ) as Record<RichLocale, SubtypeSentenceTable>),
 };
 
 /** 나눌 수 없는 대유형이거나 자료가 없는 유형·세부형이면 빈 목록이다. */
@@ -93,12 +97,11 @@ export interface SubtypeOverlap {
 
 /** 겹침 검사가 읽는 자료다. 시험이 손으로 만든 자료를 넣을 수 있게 인자로 받는다. */
 export interface SubtypeOverlapData {
-  sentences: Readonly<Record<NarrateLocale, Readonly<Partial<Record<TypeKey, SubtypeSentencePair | null>>>>>;
+  sentences: Readonly<Partial<Record<NarrateLocale, Readonly<Partial<Record<TypeKey, SubtypeSentencePair | null>>>>>>;
   /** 공용 문장과 견줄 나눌 수 없는 대유형 목록이다. */
   undividedTypes: readonly TypeKey[];
 }
 
-const OVERLAP_LOCALES: readonly NarrateLocale[] = ["ko", "en"];
 const OVERLAP_SECTIONS: readonly SubtypeSection[] = ["personality", "wealth"];
 const SUBTYPE_NUMBERS: readonly SubtypeNumber[] = [1, 2];
 
@@ -114,12 +117,12 @@ export function subtypeSentenceOverlaps(data?: SubtypeOverlapData): readonly Sub
   const undividedTypes = data?.undividedTypes ?? TYPE_KEYS.filter((typeKey) => !isDividedType(typeKey));
   const overlaps: SubtypeOverlap[] = [];
 
-  for (const locale of OVERLAP_LOCALES) {
+  for (const locale of NARRATE_LOCALES) {
     for (const section of OVERLAP_SECTIONS) {
       const byText = new Map<string, { typeKey: TypeKey; n: SubtypeNumber; text: string }[]>();
       for (const typeKey of TYPE_KEYS) {
         for (const n of SUBTYPE_NUMBERS) {
-          for (const text of sentences[locale][typeKey]?.[n === 1 ? 0 : 1][section] ?? []) {
+          for (const text of sentences[locale]?.[typeKey]?.[n === 1 ? 0 : 1][section] ?? []) {
             const key = normalizeSentenceForOverlap(text, locale);
             byText.set(key, [...(byText.get(key) ?? []), { typeKey, n, text }]);
           }

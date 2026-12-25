@@ -4,5 +4,8 @@
   },
   "en": {
     "shownAs": "On result pages, this type can also show up as {names}."
+  },
+  "ja": {
+    "shownAs": "結果画面では{names}と表示されることもあります。"
   }
 }
