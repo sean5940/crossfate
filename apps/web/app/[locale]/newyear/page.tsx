@@ -17,6 +17,7 @@ import { NewyearGuide, NewyearSampleResult } from "@/components/newyear/NewyearG
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { birthConsentCopy } from "@/i18n/birth-consent";
 import { ddiStoryCopy } from "@/server/newyear/ddi-story";
+import { newyearSample } from "@/server/newyear/guide";
 import { newyearDdiHubPath } from "@/server/newyear/paths";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { webPageJsonLdBlock } from "@/server/seo/page-json-ld";
@@ -48,6 +49,7 @@ export default async function NewyearInputPage({ params }: { params: Params }) {
   const locale = await newyearPageLocale(params);
   const jsonLd = webPageJsonLdBlock(findPublicPage("newyear"), locale, newyearEntryPageDescription(locale));
   const consentCopy = birthConsentCopy(locale, "newyear");
+  const sample = await newyearSample(locale);
   return (
     <NewyearFrame locale={locale} path="/newyear">
       {jsonLd === null ? null : <JsonLdScript json={jsonLd} />}
@@ -55,7 +57,7 @@ export default async function NewyearInputPage({ params }: { params: Params }) {
         locale={locale}
         submit={submitNewyearInput}
         consent={consentCopy && { copy: consentCopy, policyHref: privacyPolicyHref(locale) }}
-        aside={<NewyearSampleResult locale={locale} />}
+        aside={<NewyearSampleResult locale={locale} sample={sample} />}
       />
       <NewyearFamilyLink
         locale={locale}

@@ -7,14 +7,14 @@ import { KR_BODY, KR_BRAND, KR_HEADLINE, KR_LABEL, KR_READING, KrIcon, KrPiece, 
 import { KrFaq } from "@/components/newyear/KrFaq";
 import { fillCopy, kitAlt, newyearCopy, newyearMonthLabel } from "@/components/newyear/newyear-copy";
 import type { NewyearLocale } from "@/i18n/newyear-locales";
-import { newyearGuide, newyearSample } from "@/server/newyear/guide";
+import { newyearGuide, type NewyearSample } from "@/server/newyear/guide";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
 
 const key = (name: string) => `ux.newyear_screens.01.${name}`;
 
-/** 지어낸 생일 하나의 실제 결과다. 글은 결과 화면과 같은 자료에서 읽는다. */
-export async function NewyearSampleResult({ locale }: { locale: NewyearLocale }): Promise<JSX.Element> {
-  const { title, note, overview, months, view } = await newyearSample(locale);
+/** 지어낸 생일 하나의 실제 결과다. 글은 결과 화면과 같은 자료에서 읽는다. 셈은 쪽이 먼저 마치고 넘긴다. */
+export function NewyearSampleResult({ locale, sample }: { locale: NewyearLocale; sample: NewyearSample }): JSX.Element {
+  const { title, note, overview, months, view } = sample;
   const { result } = newyearCopy(locale);
   const { ipchun } = view.ddi;
   const asset = kitAssetOfBranch(ipchun.branch);
