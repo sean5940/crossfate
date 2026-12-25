@@ -107,6 +107,12 @@ export const AUDIO_CLOSE_DELAY_MS = 1000;
 /** 장면 아래와 조절 조각에 놓는 보조 글이다. */
 const mutedNote = `${KR_LABEL} text-(--kr-text-muted)`;
 
+/**
+ * 「흔들기 시작」 과 흔드는 동안의 안내가 놓이는 자리다. 한 단 폭에서는 조절 조각에서 떠올라 장면 칸의 바닥, 산통 밑의 빈자리에 얹힌다.
+ * 그래야 처음 온 휴대폰의 첫 화면에 들어온다. 읽는 차례는 그대로다. `mb-8` 은 조각 솔기 2, 두 묶음 사이 16, 장면 솔기 2, 칸 안 여백 12 다.
+ */
+const SCENE_DOCK = "max-[1100px]:absolute max-[1100px]:bottom-full max-[1100px]:left-1/2 max-[1100px]:mb-8 max-[1100px]:w-[min(270px,100%-28px)] max-[1100px]:-translate-x-1/2";
+
 /** 경고 한 줄이다. 어두운 판에서는 글을 밝게 두고 테두리로 가른다. */
 const alertNote = `${KR_LABEL} flex gap-2 border-[1.5px] border-(--kr-somok) p-3 text-(--kr-somok) dark:border-(--kr-hongwha) dark:text-(--kr-mosi)`;
 
@@ -497,8 +503,8 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
     >
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
         {children}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p data-ux-key={uxKeyE20261119I2("01", "remaining")} className={`${KR_LABEL} bg-(--kr-piece-2) px-3 py-2`}>
+        <div className="flex items-center justify-between gap-2">
+          <p data-ux-key={uxKeyE20261119I2("01", "remaining")} className={`${KR_LABEL} flex min-h-9.5 items-center bg-(--kr-piece-2) px-3 py-0.5`}>
             {copy.remaining(state.remaining as 0 | 1 | 2 | 3)}
           </p>
           {phase !== "exhausted" && <SoundToggle label={copy.soundToggle} on={soundOn} onChange={onSoundChange} />}
@@ -571,7 +577,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
                   </div>
 
                   {phase === "shaking" && (
-                    <p data-ux-key={`${UX}shake_prompt`} aria-live="polite" className={`${KR_BODY} font-bold`}>
+                    <p data-ux-key={`${UX}shake_prompt`} aria-live="polite" className={`${KR_BODY} ${SCENE_DOCK} text-center font-bold max-[1100px]:text-(--kr-ottchil) min-[1100px]:text-left`}>
                       {copy.shakePrompt}
                     </p>
                   )}
@@ -584,7 +590,13 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
 
                   {canShake && (
                     <div className="grid gap-2">
-                      <Button uxKey={uxKeyE20261119I2("01", "shake_start")} disabled={phase === "loading"} onClick={startShaking}>
+                      <Button
+                        uxKey={uxKeyE20261119I2("01", "shake_start")}
+                        disabled={phase === "loading"}
+                        onClick={startShaking}
+                        // 번호가 나오면 아래 조각이 밀려 단추가 번호를 덮는다. 곧 결과로 넘어가므로 숨긴다.
+                        className={`${SCENE_DOCK} ${stickNo !== null ? "max-[1100px]:invisible" : ""}`}
+                      >
                         {copy.shakeStart}
                       </Button>
                       <p data-ux-key={`${UX}permission_note`} className={mutedNote}>

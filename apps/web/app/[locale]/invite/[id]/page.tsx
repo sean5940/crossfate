@@ -6,7 +6,7 @@ import { BirthForm } from "@/components/BirthForm";
 import { PrivacyNotice, PrivacySummary, formUxKey, getFormPrivacyMessages, privacyPolicyHref } from "@/components/forms/PrivacySummary";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { InviteFormClient } from "@/components/invite/InviteFormClient";
-import { InvitePageBody, getInviteFormMessages } from "@/components/invite/InvitePageBody";
+import { INVITE_FORM_PATCH, InvitePageBody, getInviteFormMessages } from "@/components/invite/InvitePageBody";
 import { SendLinkBox } from "@/components/invite/SendLinkBox";
 import { InviteLink } from "@/components/InviteLink";
 import { KR_BODY, KR_BRAND, KR_CAPTION } from "@/components/newyear/kr-ui";
@@ -81,7 +81,7 @@ export default async function InvitePage({ params }: Params) {
 
   // 옛 Key 는 한 요소에 둘을 달 수 없어 폼을 감싼 div 에 둔다. 새 Key 는 form 자체에 단다.
   const form = (
-    <Patch tone="kr-saemosi" uxKey={uxKeyGL("03", "partner_form")}>
+    <Patch tone="kr-saemosi" uxKey={uxKeyGL("03", "partner_form")} className={INVITE_FORM_PATCH}>
       <InviteFormClient role={role} submit={createMatch}>
         <BirthForm
           submitLabel={formMessages.submit}

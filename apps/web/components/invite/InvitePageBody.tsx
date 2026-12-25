@@ -25,12 +25,22 @@ export interface InvitePageBodyProps {
   sendLinkBox: JSX.Element | null;
 }
 
+/**
+ * 낮은 휴대폰에서 줄일 만큼이다. 화면이 740 보다 낮은 만큼, 많아도 72 까지다. 여백만 이 값에서 제 몫을 빼고 글자와 칸의 크기는 그대로다.
+ * 글이 긴 영어판에서도 처음 온 사람의 화면에 생년월일 칸이 보이게 하려는 것이다.
+ */
+const SQUEEZE = "max-[840px]:supports-[height:1svh]:[--invite-squeeze:clamp(0px,calc(740px-100svh),72px)]";
+
+/** 폼 조각의 위 여백과 폼 안 줄 간격이다. 페이지가 폼 조각에 건다. */
+export const INVITE_FORM_PATCH =
+  "pt-[calc(20px-var(--invite-squeeze,0px)*.15)] [&_form>*:not(:last-child)]:mb-[calc(24px-var(--invite-squeeze,0px)*.17)]";
+
 export function InvitePageBody({ role, title, lead, form, howTo, sendLinkBox }: InvitePageBodyProps): JSX.Element {
   return (
-    <div className="max-w-2xl pt-4">
+    <div className={`${SQUEEZE} max-w-2xl pt-[calc(16px-var(--invite-squeeze,0px)*.2)]`}>
       <TrackOnMount event="invite_view" params={{ role }} />
       <PatchGrid columns={1}>
-        <Patch tone="kr-saemosi" weave>
+        <Patch tone="kr-saemosi" weave className="py-[calc(20px-var(--invite-squeeze,0px)*.15)]">
           <h1 className={KR_HEADLINE}>{title}</h1>
           <p className={`mt-2 ${KR_BODY} text-(--kr-text-muted)`}>{lead}</p>
         </Patch>

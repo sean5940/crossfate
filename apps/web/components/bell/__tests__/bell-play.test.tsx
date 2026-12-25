@@ -3,7 +3,7 @@
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { BellPlay } from "@/components/bell/BellPlay";
+import { BELL_HEIGHT, BellPlay } from "@/components/bell/BellPlay";
 import { bellCopy, bellLines } from "@/content/bell";
 
 const bell = vi.hoisted(() => ({ hit: (() => {}) as (power: number) => void, picture: null as Blob | null }));
@@ -51,6 +51,35 @@ afterEach(() => {
   cleanup();
   localStorage.clear();
   vi.unstubAllGlobals();
+});
+
+describe("종 칸의 높이", () => {
+  /** 클래스에 적힌 셈을 화면 높이와 안내 높이로 풀어 종 칸의 높이를 구한다. */
+  function height(wide: boolean, svh: number, banner: number): number {
+    const below = BELL_HEIGHT.match(wide ? /min-\[840px\]:\[--bell-below:(\S+)\]/ : /^\[--bell-below:(\S+)\]/)![1]!;
+    const formula = BELL_HEIGHT.match(/supports-\[height:1svh\]:h-\[(\S+)\]/)![1]!;
+    const sum = formula
+      .replace("var(--bell-below)", below)
+      .replace("var(--consent-banner-h,0px)", `${banner}`)
+      .replace("var(--bell-min)", "320")
+      .replace("100svh", `${svh}`)
+      .replace(/px/g, "")
+      .replace(/calc/g, "")
+      .replace("clamp", "C")
+      .replace("max", "M");
+    return new Function("C", "M", `return ${sum}`)((a: number, b: number, c: number) => Math.max(a, Math.min(b, c)), Math.max) as number;
+  }
+
+  it.each([664, 844, 1000, 1200])("안내가 없으면 높이 %i 화면에서 전처럼 460 을 뺀다", (svh) => {
+    const before = Math.max(320, Math.min(svh - 460, 620));
+    expect([height(false, svh, 0), height(true, svh, 0)]).toEqual([before, before]);
+  });
+
+  it("좁은 폭에서는 안내가 메뉴를 덮어 큰 쪽만 빼고 넓은 폭에서는 둘 다 뺀다", () => {
+    expect(height(false, 1000, 123)).toBe(1000 - 379 - 123);
+    expect(height(false, 1000, 60)).toBe(1000 - 379 - 81);
+    expect(height(true, 1000, 61)).toBe(1000 - 460 - 61);
+  });
 });
 
 describe("이어 치기", () => {

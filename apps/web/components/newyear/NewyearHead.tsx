@@ -15,10 +15,19 @@ const GOAT_BRANCH = 7;
 
 /** 화면마다 그림과 그 자리의 크기가 다르다. 넓은 폭 값은 1100 부터 쓴다. */
 const SIZES = {
-  form: { box: 120, zone: 140, wideZone: 212, zoneClass: "h-[140px] min-[1100px]:h-[212px]", figure: "min-[1100px]:size-[192px]!" },
-  result: { box: 160, zone: 176, wideZone: 264, zoneClass: "h-[176px] min-[1100px]:h-[264px]", figure: "min-[1100px]:size-[240px]!" },
-  notice: { box: 120, zone: 140, wideZone: 140, zoneClass: "h-[140px]", figure: "" },
-  ddi: { box: 120, zone: 140, wideZone: 212, zoneClass: "h-[140px] min-[1100px]:h-[212px]", figure: "min-[1100px]:size-[192px]!" },
+  // 입력 화면은 낮은 휴대폰에서 그림과 여백을 줄인다. 줄일 만큼은 `squeeze.ts` 의 `NEWYEAR_SQUEEZE` 가 정한다.
+  form: {
+    box: 120,
+    zone: 140,
+    wideZone: 212,
+    titlePad: "pt-[calc(20px-var(--newyear-squeeze,0px)*.11)]",
+    zoneClass: "h-[calc(140px-var(--newyear-squeeze,0px))] min-[1100px]:h-[212px]",
+    figure: "max-[1100px]:size-[calc(120px-var(--newyear-squeeze,0px)*.6)]! min-[1100px]:size-[192px]!",
+    seal: "right-[calc(-12px-var(--newyear-squeeze,0px)*.17)]",
+  },
+  result: { box: 160, zone: 176, wideZone: 264, titlePad: "pt-5", zoneClass: "h-[176px] min-[1100px]:h-[264px]", figure: "min-[1100px]:size-[240px]!", seal: "-right-3" },
+  notice: { box: 120, zone: 140, wideZone: 140, titlePad: "pt-5", zoneClass: "h-[140px]", figure: "", seal: "-right-3" },
+  ddi: { box: 120, zone: 140, wideZone: 212, titlePad: "pt-5", zoneClass: "h-[140px] min-[1100px]:h-[212px]", figure: "min-[1100px]:size-[192px]!", seal: "-right-3" },
 } as const;
 
 /** 넓은 폭의 그림 칸 너비다. 띠 쪽은 `(Wonsungi)` 처럼 긴 영어 이름이 제목에 들어가 칸을 좁힌다. */
@@ -97,7 +106,7 @@ export function NewyearHeadPanel({
         {null}
       </JogakHeroDay>
       <div className="relative flex flex-col items-center min-[1100px]:flex-row min-[1100px]:justify-between min-[1100px]:pr-14 min-[1100px]:pl-[84px]">
-        <div className="px-[52px] pt-5 text-center min-[1100px]:min-w-0 min-[1100px]:p-0 min-[1100px]:text-left">
+        <div className={`px-[52px] ${size.titlePad} text-center min-[1100px]:min-w-0 min-[1100px]:p-0 min-[1100px]:text-left`}>
           <h1 className={`${KR_DISPLAY} kr-hero-title text-balance`}>{title}</h1>
           <p className={`${KR_BODY} mt-1 dark:text-(--kr-text-muted)`}>{subtitle}</p>
         </div>
@@ -120,7 +129,7 @@ export function NewyearHeadPanel({
               surface="head"
               className={`bg-transparent! ${size.figure}`}
             />
-            <KrSeal hanja={hanja} className="absolute top-2 -right-3 min-[1100px]:right-0" />
+            <KrSeal hanja={hanja} className={`absolute top-2 ${size.seal} min-[1100px]:right-0`} />
           </span>
         </div>
       </div>
