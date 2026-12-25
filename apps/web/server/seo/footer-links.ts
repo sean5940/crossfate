@@ -18,6 +18,7 @@ export interface FooterLink {
 
 const TOOL_KEYS = [
   "newyear",
+  "newyear_ddi_index",
   "omikuji",
   "date_tool:manse",
   "date_tool:iljin",

@@ -30,6 +30,7 @@ import { fillCopy, newyearCopy, newyearFamilyCopy } from "@/components/newyear/n
 import { isNewyearLocale, type NewyearLocale } from "@/i18n/newyear-locales";
 import { DDI_SLUGS, ddiBirthYears, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
 import { newyearDdiName } from "\@/server/newyear/ddi-names";
+import { ddiStoryCopy } from "@/server/newyear/ddi-story";
 import { newyearSeoCopy, type NewyearSeoCopy } from "\@/server/newyear/seo-copy";
 import { isOmikujiLocale } from "\@/server/omikuji/paths";
 import { typePageTitle } from "@/server/type-pages/type-page-content";
@@ -174,6 +175,9 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "samjae":
     case "age_year":
       return birthYearSeoOf(page, locale, now).title;
+    case "newyear_ddi_index":
+      if (!isNewyearLocale(locale)) throw missing(page, locale);
+      return newyearDdiHubPageTitle(locale);
     case "sinsal_index":
     case "sinsal":
       return withBrand(sinsalText(page, locale).title, locale);
@@ -197,7 +201,10 @@ function newyearSeo(key: keyof NewyearSeoCopy, locale: NewyearLocale, slug?: Ddi
   if (slug !== undefined) {
     const branch = DDI_SLUGS.indexOf(slug);
     values.name = fillCopy(newyearCopy(locale).result.ddiName, { name: newyearDdiName(locale, branch) });
-    values.years = ddiBirthYears(branch).join("·");
+    const years = ddiBirthYears(branch);
+    values.years = years.join("·");
+    values.from = String(years[0]);
+    values.to = String(years.at(-1));
   }
   return fillCopy(newyearSeoCopy(locale)[key], values);
 }
@@ -218,6 +225,15 @@ export function newyearFamilyPageTitle(locale: NewyearLocale): string {
 
 export function newyearFamilyPageDescription(locale: NewyearLocale): string {
   return newyearSeo("familyDescription", locale);
+}
+
+/** 띠별 운세 모음의 title 이다. */
+export function newyearDdiHubPageTitle(locale: NewyearLocale): string {
+  return ddiStoryCopy(locale).hub.seoTitle;
+}
+
+export function newyearDdiHubPageDescription(locale: NewyearLocale): string {
+  return ddiStoryCopy(locale).hub.seoDescription;
 }
 
 /** 띠 공개 쪽의 title 이다(ADR-0077 6절). */
@@ -283,6 +299,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "samjae":
     case "age_year":
       return birthYearSeoOf(page, locale, now).heading;
+    case "newyear_ddi_index":
+      if (!isNewyearLocale(locale)) throw missing(page, locale);
+      return ddiStoryCopy(locale).hub.title;
     case "sinsal_index":
     case "sinsal":
       return sinsalText(page, locale).name;
