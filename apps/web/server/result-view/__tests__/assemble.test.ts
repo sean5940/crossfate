@@ -300,7 +300,7 @@ describe("근거 보기 구획의 출처 줄 칸", () => {
 
   it("판정 이름이 없는 로캘이면 근거 보기 구획에 출처 줄 칸이 없고 일본어는 한국어와 같은 줄이 나온다", () => {
     expect(notedSystems(assemble(readingWithEvidence({ locale: "ja" })))).toEqual(notedSystems(assemble(readingWithEvidence({ locale: "ko" }))));
-    const model = assemble(readingWithEvidence({ locale: "th" }));
+    const model = assemble(readingWithEvidence({ locale: "id" }));
     expect(sectionOf(model, "cross_compare")).not.toHaveProperty("sourceNotes");
   });
 

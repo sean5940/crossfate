@@ -52,12 +52,12 @@ afterEach(() => {
   resetRequestHost();
 });
 
-/** 해설 글이 아직 없는 언어를 켠 설정이다. 태국어 글을 넣으면 글이 없는 다른 언어로 바꾼다. */
-const ENV_TH = { ENABLED_LOCALES: "ko,en,ja,th" } as const;
+/** 해설 글이 아직 없는 언어를 켠 설정이다. 중국어 간체 글을 넣으면 글이 없는 다른 언어로 바꾼다. */
+const ENV_HANS = { ENABLED_LOCALES: "ko,en,ja,zh-hans" } as const;
 const KEY = (name: string) => `ux.seo_geo_aeo.${name}`;
 
 describe("글이 없는 언어를 더 켠 설정의 해설 글 이동", () => {
-  it("TC-seo-geo-aeo-040 해설 글이 없는 태국어를 더 켠 설정에서 태국어 해설 글·목록 경로가 영어판으로 308 이동한다", async () => {
+  it("TC-seo-geo-aeo-040 해설 글이 없는 중국어 간체를 더 켠 설정에서 중국어 간체 해설 글·목록 경로가 영어판으로 308 이동한다", async () => {
     const articles = getGuideArticles();
     const english = articles.find((a) => a.lang === "en");
     expect(english, "en 판이 있는 첫 글").toBeDefined();
@@ -70,14 +70,14 @@ describe("글이 없는 언어를 더 켠 설정의 해설 글 이동", () => {
     }
     if (!redirects.ok || !config.ok || !pathMod.ok) return;
 
-    stubEnvs({ ...ENV_TH });
-    expect(redirects.value.guideRedirectFor(`/th/guides/${slug}`, ENV_TH), "글 이동").toEqual({ status: 308, location: `/en/guides/${slug}` });
-    expect(redirects.value.guideRedirectFor("/th/guides", ENV_TH), "목록 이동").toEqual({ status: 308, location: "/en/guides" });
-    expect(redirects.value.guideRedirectFor(`/th/guides/${slug}/`, ENV_TH), "끝 빗금 글 이동").toEqual({ status: 308, location: `/en/guides/${slug}` });
+    stubEnvs({ ...ENV_HANS });
+    expect(redirects.value.guideRedirectFor(`/zh-hans/guides/${slug}`, ENV_HANS), "글 이동").toEqual({ status: 308, location: `/en/guides/${slug}` });
+    expect(redirects.value.guideRedirectFor("/zh-hans/guides", ENV_HANS), "목록 이동").toEqual({ status: 308, location: "/en/guides" });
+    expect(redirects.value.guideRedirectFor(`/zh-hans/guides/${slug}/`, ENV_HANS), "끝 빗금 글 이동").toEqual({ status: 308, location: `/en/guides/${slug}` });
 
-    const rules = redirects.value.buildGuideRedirects({ articles, enabled: config.value.enabledLocales(ENV_TH) });
-    expect(rules, "글 이동 규칙").toContainEqual({ source: `/th/guides/${slug}`, destination: `/en/guides/${slug}`, permanent: true });
-    expect(rules, "목록 이동 규칙").toContainEqual({ source: "/th/guides", destination: "/en/guides", permanent: true });
+    const rules = redirects.value.buildGuideRedirects({ articles, enabled: config.value.enabledLocales(ENV_HANS) });
+    expect(rules, "글 이동 규칙").toContainEqual({ source: `/zh-hans/guides/${slug}`, destination: `/en/guides/${slug}`, permanent: true });
+    expect(rules, "목록 이동 규칙").toContainEqual({ source: "/zh-hans/guides", destination: "/en/guides", permanent: true });
 
     const article = await renderOutcome(PROD_ORIGIN + `/en/guides/${slug}`);
     expect(article.state, `이동한 글 렌더 ${article.error}`).toBe("ok");
@@ -86,7 +86,7 @@ describe("글이 없는 언어를 더 켠 설정의 해설 글 이동", () => {
     expect(list.state, `이동한 목록 렌더 ${list.error}`).toBe("ok");
     const listTitle = new JSDOM(list.html).window.document.querySelector(`[data-ux-key="${KEY("02.page_title")}"]`)?.textContent?.trim();
     expect(listTitle, "이동한 목록 02.page_title").toBe("Guides");
-    expect(pathMod.value.splitPublicPath(`/en/guides/${slug}`, ENV_TH)?.locale, "이동 경로의 locale").toBe("en");
+    expect(pathMod.value.splitPublicPath(`/en/guides/${slug}`, ENV_HANS)?.locale, "이동 경로의 locale").toBe("en");
 
     const locs = await sitemapLocs();
     expect(locs.length, "사이트맵 항목 수").toBeGreaterThan(0);
@@ -98,10 +98,10 @@ describe("글이 없는 언어를 더 켠 설정의 해설 글 이동", () => {
       languages.push(...Object.values(meta.ok ? (meta.value.alternates?.languages ?? {}) : {}).map(String));
     }
     expect(languages.length, "글 대체 주소 수").toBeGreaterThan(0);
-    const underTh = (address: string) => underPath(pathOf(address), "/th/guides");
-    expect(locs.filter(underTh), "사이트맵 안 /th/guides").toEqual([]);
-    expect(mdLinks(llms).filter((l) => underTh(l.url)), "llms.txt 안 /th/guides").toEqual([]);
-    expect(languages.filter(underTh), "대체 주소 안 /th/guides").toEqual([]);
+    const underHans = (address: string) => underPath(pathOf(address), "/zh-hans/guides");
+    expect(locs.filter(underHans), "사이트맵 안 /zh-hans/guides").toEqual([]);
+    expect(mdLinks(llms).filter((l) => underHans(l.url)), "llms.txt 안 /zh-hans/guides").toEqual([]);
+    expect(languages.filter(underHans), "대체 주소 안 /zh-hans/guides").toEqual([]);
   }, 300_000);
 });
 

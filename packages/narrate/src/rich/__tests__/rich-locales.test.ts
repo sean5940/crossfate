@@ -62,7 +62,10 @@ describe.each(RICH_LOCALES)("%s 결과 문장 자료", (locale) => {
 
   it("시기 문장과 연령대·영역 문장의 칸이 다른 자료 언어와 같다", () => {
     const shape = (l: (typeof RICH_LOCALES)[number]) =>
-      leaves({ decades: RICH_SENTENCES[l].decades, domains: RICH_SENTENCES[l].domains, timing: RICH_TIMING[l] }).map(([path]) => path);
+      leaves({ decades: RICH_SENTENCES[l].decades, domains: RICH_SENTENCES[l].domains, timing: RICH_TIMING[l] })
+        .map(([path]) => path)
+        // 쓰면 안 되는 낱말은 언어마다 개수가 다르다.
+        .filter((path) => !path.includes("currentPhaseWords"));
     expect(shape(locale)).toEqual(shape("ja"));
   });
 

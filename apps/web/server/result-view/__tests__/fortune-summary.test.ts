@@ -99,3 +99,27 @@ describe("운세 요약 고르기", () => {
     expect(splitFortuneSentences("\u3042\u3002\u3044\uff01\u300d\u3046")).toEqual(["\u3042\u3002", "\u3044\uff01\u300d\u3046"]);
   });
 });
+
+describe("언어마다 같은 올해 요약 줄 수", () => {
+  type Meaning = { headline: string; year: string };
+  type FortunePack = { stages: Record<string, Meaning>; thisYear: string };
+
+  /** 십신마다 요약 줄이 몇 개인지 센다. */
+  async function lineCounts(locale: string): Promise<Record<string, number>> {
+    const path = `../../../../../packages/narrate/src/locales/${locale}/fortune.json`;
+    const { default: pack } = (await import(path)) as { default: FortunePack };
+    return Object.fromEntries(
+      Object.entries(pack.stages).map(([name, meaning]) => {
+        const text = pack.thisYear.replace("{headline}", meaning.headline).replace("{body}", meaning.year);
+        return [name, splitFortuneSentences(text).length];
+      }),
+    );
+  }
+
+  // 태국어는 마침표를 찍지 않아서 자료의 줄바꿈이 문장 경계다.
+  it.each(["en", "ja", "zh-hant", "th", "vi"])("%s 요약 줄 수가 한국어와 같다", async (locale) => {
+    const korean = await lineCounts("ko");
+    expect(Object.keys(korean)).toHaveLength(10);
+    expect(await lineCounts(locale)).toEqual(korean);
+  });
+});

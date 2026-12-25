@@ -7,8 +7,9 @@ import { JSDOM } from "jsdom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getGuideArticles } from "@/server/guides/guide-source";
+import type { GuideLang } from "@/server/guides/guide-types";
 
-import { ENV_JA, ENV_OPS, PROD_ORIGIN } from "./support/constants";
+import { ENV_GUIDES, GUIDE_LANGS, ENV_JA, ENV_OPS, PROD_ORIGIN } from "./support/constants";
 import { pathOf } from "./support/paths";
 import { pp } from "./support/public-urls";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
@@ -48,16 +49,16 @@ function parse(html: string): Document {
 }
 
 describe("해설 글 목록과 홈 링크", () => {
-  it("TC-seo-geo-aeo-028 해설 글 목록이 그 언어 글 전부로 잇고 세 언어 홈에서 목록으로 간다", async () => {
+  it("TC-seo-geo-aeo-028 해설 글 목록이 그 언어 글 전부로 잇고 언어마다 홈에서 목록으로 간다", async () => {
     const copy = await attempt(() => import("@/server/guides/guide-ui-copy"));
     const routing = await attempt(() => import("@/server/guides/guide-routing"));
     expect(copy.ok, copy.ok ? "" : errorText(copy.error)).toBe(true);
     expect(routing.ok, routing.ok ? "" : errorText(routing.error)).toBe(true);
     const articles = getGuideArticles();
-    expect(articles.length, "글 출처 글 수").toBe(30);
+    expect(articles.length, "글 출처 글 수").toBe(GUIDE_LANGS.length * 10);
 
-    stubEnvs({ ...ENV_JA });
-    for (const lang of ["ko", "en", "ja"] as const) {
+    stubEnvs({ ...ENV_GUIDES });
+    for (const lang of GUIDE_LANGS) {
       const uiCopy = copy.ok ? copy.value.GUIDE_UI_COPY[lang] : null;
       const listed = await renderOutcome(PROD_ORIGIN + pp(lang, "/guides"));
       expect(listed.state, `${lang} 목록 렌더 ${listed.error}`).toBe("ok");
@@ -78,25 +79,23 @@ describe("해설 글 목록과 홈 링크", () => {
       expect(homeLinks[0]?.textContent?.trim(), `${lang} 홈 링크 글`).toBe(uiCopy?.homeLink);
     }
 
-    // 해설 글이 없는 태국어 홈에는 링크가 없다.
-    stubEnvs({ ENABLED_LOCALES: "ko,en,ja,th" });
-    const thHome = await renderOutcome(`${PROD_ORIGIN}/th`);
-    expect(thHome.state, `th 홈 렌더 ${thHome.error}`).toBe("ok");
-    expect(parse(thHome.html).querySelectorAll(`[data-ux-key="${HOME_GUIDES_LINK}"]`).length, "th 홈 목록 링크 수").toBe(0);
+    // 해설 글이 없는 중국어 간체 홈에는 링크가 없다.
+    stubEnvs({ ENABLED_LOCALES: "ko,en,ja,zh-hans" });
+    const plainHome = await renderOutcome(`${PROD_ORIGIN}/zh-hans`);
+    expect(plainHome.state, `zh-hans 홈 렌더 ${plainHome.error}`).toBe("ok");
+    expect(parse(plainHome.html).querySelectorAll(`[data-ux-key="${HOME_GUIDES_LINK}"]`).length, "zh-hans 홈 목록 링크 수").toBe(0);
   }, 300_000);
 });
 
 describe("글 아래 결과 만들기 링크", () => {
-  it("TC-seo-geo-aeo-030 해설 글 30편 아래에 그 언어 생년월일 입력으로 가는 링크가 있다", async () => {
-    // 일본어 글까지 보려고 일본어를 켠다.
-    stubEnvs({ ...ENV_JA });
+  it("TC-seo-geo-aeo-030 해설 글 전부 아래에 그 언어 생년월일 입력으로 가는 링크가 있다", async () => {
+    // 모든 언어의 글을 보려고 글이 있는 언어를 다 켠다.
+    stubEnvs({ ...ENV_GUIDES });
     const articles = getGuideArticles();
     expect(articles.length, "검사할 글 수").toBeGreaterThan(0);
     const routing = await attempt(() => import("@/server/guides/guide-routing"));
     expect(routing.ok, routing.ok ? "" : errorText(routing.error)).toBe(true);
-    const ko = routing.ok ? routing.value.birthInputPath("ko") : "";
-    const en = routing.ok ? routing.value.birthInputPath("en") : "";
-    const ja = routing.ok ? routing.value.birthInputPath("ja") : "";
+    const paths = Object.fromEntries(GUIDE_LANGS.map((lang) => [lang, routing.ok ? routing.value.birthInputPath(lang) : ""])) as Record<GuideLang, string>;
 
     const problems: string[] = [];
     for (const article of articles) {
@@ -110,7 +109,7 @@ describe("글 아래 결과 만들기 링크", () => {
       const body = doc.querySelector(`[data-ux-key="${KEY("01.body")}"]`);
       const paragraphs = body === null ? [] : [...body.querySelectorAll("p")];
       const lastParagraph = paragraphs[paragraphs.length - 1];
-      const expectedHref = { ko, en, ja }[article.lang];
+      const expectedHref = paths[article.lang];
       const after = [...doc.querySelectorAll("a")].filter(
         (a) =>
           a.getAttribute("href") === expectedHref &&
@@ -121,10 +120,9 @@ describe("글 아래 결과 만들기 링크", () => {
     }
     expect(problems.slice(0, 10), `링크 어긋남 ${problems.length}건 (앞 10건)`).toEqual([]);
 
-    expect(ko.startsWith("/") && !ko.startsWith("/ko"), "birthInputPath('ko') 모양").toBe(true);
-    expect(en.startsWith("/en"), "birthInputPath('en') 모양").toBe(true);
-    expect(ja.startsWith("/ja"), "birthInputPath('ja') 모양").toBe(true);
-    for (const [lang, path] of [["ko", ko], ["en", en], ["ja", ja]] as const) {
+    for (const lang of GUIDE_LANGS) {
+      const path = paths[lang];
+      expect(path.startsWith(lang === "ko" ? "/birth" : `/${lang}/`), `birthInputPath('${lang}') 모양 ${path}`).toBe(true);
       const page = await renderOutcome(PROD_ORIGIN + path);
       expect(page.state, `${lang} 생년월일 입력 렌더 ${page.error}`).toBe("ok");
     }
