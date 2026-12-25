@@ -22,6 +22,7 @@ import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
+import { LANDING_SKIP_HEADERS } from "../../server/landing/decide.ts";
 import { parseIsoWithOffset, systemClock } from "../../server/time.ts";
 import { createCloudflareReleaseTarget } from "./cloudflare-target.ts";
 import { checkDeployCredentials, formatDoctor } from "./doctor.ts";
@@ -97,22 +98,25 @@ function writeJson(path: string | undefined, record: unknown, env: Env): void {
   writeFileSync(path, redactSecrets(JSON.stringify(record, null, 2), env), "utf8");
 }
 
+/** 감시가 부르는 주소의 상태만 본다. 표지를 달아 우리 점검이 착지 기록에 쌓이지 않게 한다(ADR-0034 2.2). */
+export const statusProbe = {
+  async get(url: string): Promise<number | null> {
+    try {
+      const response = await fetch(url, { redirect: "manual", headers: { [LANDING_SKIP_HEADERS[0]]: "1" } });
+      return response.status;
+    } catch {
+      return null;
+    }
+  },
+};
+
 /** 바깥 세계와 이어진 의존을 만든다. `run`·`dev`·`promote` 가 같은 것을 쓴다. */
 function realDeps(config: ReleaseConfig, env: Env, log: (line: string) => void): StageDeps {
   const runner = createProcessRunner();
   return {
     target: createCloudflareReleaseTarget({ runner, config, env, cwd: WEB_DIR }),
     smoke: createBrowserSmokeDriver(),
-    probe: {
-      async get(url) {
-        try {
-          const response = await fetch(url, { redirect: "manual" });
-          return response.status;
-        } catch {
-          return null;
-        }
-      },
-    },
+    probe: statusProbe,
     clock: systemClock,
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     env,
@@ -309,16 +313,7 @@ export async function main(
       {
         target,
         smoke: createBrowserSmokeDriver(),
-        probe: {
-          async get(url) {
-            try {
-              const response = await fetch(url, { redirect: "manual" });
-              return response.status;
-            } catch {
-              return null;
-            }
-          },
-        },
+        probe: statusProbe,
         clock: systemClock,
         sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
         env,
