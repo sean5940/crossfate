@@ -1,4 +1,5 @@
 /** 띠 열두 쪽의 긴 글과 모음 쪽을 서버 HTML 로 본다. 스크립트가 없어도 다 읽혀야 한다. */
+// @ts-expect-error jsdom 꾸러미에 형 선언이 없다. 화면을 그리는 도우미가 node 환경에서만 돌아 환경을 jsdom 으로 바꾸지 못한다.
 import { JSDOM } from "jsdom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -34,7 +35,7 @@ afterEach(() => vi.unstubAllEnvs());
 async function open(path: string): Promise<{ html: string; document: Document }> {
   const { status, html } = await fetchNewyearPageForTest(path);
   expect(status, path).toBe(200);
-  return { html, document: new JSDOM(html).window.document };
+  return { html, document: new JSDOM(html).window.document as Document };
 }
 
 const textOf = (node: Element | null) => (node?.textContent ?? "").replace(/\s+/g, " ").trim();
