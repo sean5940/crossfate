@@ -9,8 +9,8 @@
  * 23시대 시주는 다음 날 자시로 센다. 해외 출생지는 23시대에도 그날 일간을 쓴다.
  *
  * 연주는 입춘 절입 시각에서, 월주는 그달 절의 절입 시각에서 바뀐다. 시각은
- * KASI 24절기 표(`solar-term-table.generated.ts`)에서 읽는다. 출생 시각이 없거나
- * 표에 그 해가 없으면 날짜 단위로 센다.
+ * KASI 24절기 표(`solar-term-table.generated.ts`)에서 읽는다. 출생 시각이 없으면
+ * 표의 절입 날짜로 가르고, 표에 그 해가 없으면 직접 계산한 날짜로 가른다.
  */
 
 import { ALL_CORRECTIONS } from "./corrections";

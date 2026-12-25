@@ -272,7 +272,7 @@ describe("표본과 시험 도움", () => {
         regenerate.ReadingRegenImpact["axisFlippedRatio"],
       typePagePathsUnchanged: true,
       total: none,
-      branches: { thai_source: none, lunar_ut: none, clock_history: none, longitude: none, late_zi_rule: none },
+      branches: { thai_source: none, lunar_ut: none, clock_history: none, longitude: none, late_zi_rule: none, term_table: none },
     })).toMatch(/^READING_REGEN_IMPACT sample=0 typeKeyChanged=0\.1235 axisFlipped=A1:0\.0000,/);
   });
 });

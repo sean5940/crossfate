@@ -5,8 +5,9 @@
  * 크게 쓰는 도구인데, 진행 방향이 성별로 갈려서 성별을 받지 못하면 계산할
  * 수 없다.
  *
- * 절입일은 태양 황경으로 직접 구한다. 처음에는 근사표를 썼는데 절기가
- * 해마다 하루씩 움직여서 경계에 태어난 사람은 시작 나이가 밀렸다.
+ * 절입일은 KASI 24절기 표에서 읽고 표에 없는 해만 태양 황경으로 직접 구한다.
+ * 처음에는 근사표를 썼는데 절기가 해마다 하루씩 움직여서 경계에 태어난 사람은
+ * 시작 나이가 밀렸다.
  */
 
 import { daysToTerm } from "../solarTerms";
@@ -36,7 +37,7 @@ export function luckDirection(yearStem: Stem, gender: Gender): 1 | -1 {
  * 순행이면 다음 절입일까지, 역행이면 앞선 절입일까지의 날수를 센 뒤 셋으로
  * 나눈다. 사흘을 한 해로 치는 오랜 셈법이다.
  *
- * 절입일은 태양 황경으로 직접 구한다. 근사표를 쓰면 절기가 해마다 하루씩
+ * 절입일은 그 해의 것을 쓴다(`daysToTerm`). 근사표를 쓰면 절기가 해마다 하루씩
  * 움직이는 것을 담지 못해 시작 나이가 한 살 밀린다.
  */
 export function luckStartAge(
@@ -45,8 +46,9 @@ export function luckStartAge(
   day: number,
   direction: 1 | -1,
   offset?: number,
+  useTable?: boolean,
 ): number {
-  const days = daysToTerm(year, month, day, direction, offset);
+  const days = daysToTerm(year, month, day, direction, offset, useTable);
   return Math.max(1, Math.round(Math.abs(days) / 3));
 }
 
@@ -73,10 +75,11 @@ export function luckPeriods(
   pillars: { year: Pillar; month: Pillar },
   count = 8,
   offset?: number,
+  useTable?: boolean,
 ): LuckPeriod[] {
   const mp = pillars.month;
   const direction = luckDirection(pillars.year.stem, gender);
-  const startAge = luckStartAge(year, month, day, direction, offset);
+  const startAge = luckStartAge(year, month, day, direction, offset, useTable);
 
   const stemIdx = STEMS.indexOf(mp.stem);
   const branchIdx = BRANCHES.indexOf(mp.branch);
