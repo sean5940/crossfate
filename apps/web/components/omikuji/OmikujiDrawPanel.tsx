@@ -594,8 +594,8 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
                         uxKey={uxKeyE20261119I2("01", "shake_start")}
                         disabled={phase === "loading"}
                         onClick={startShaking}
-                        // 뽑는 동안에는 장면 위에서 비켜 나오는 막대를 가리지 않는다.
-                        className={`${SCENE_DOCK} ${phase === "loading" ? "max-[1100px]:invisible" : ""}`}
+                        // 번호가 나오면 아래 조각이 밀려 단추가 번호를 덮는다. 곧 결과로 넘어가므로 숨긴다.
+                        className={`${SCENE_DOCK} ${stickNo !== null ? "max-[1100px]:invisible" : ""}`}
                       >
                         {copy.shakeStart}
                       </Button>
