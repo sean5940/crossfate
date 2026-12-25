@@ -12,6 +12,7 @@ import type { ReactElement } from "react";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 import { submitNewyearInput } from "@/app/[locale]/newyear/actions";
+import type { BirthConsentProps } from "@/components/forms/BirthConsent";
 import { LottieWait } from "@/components/newyear/LottieWait";
 import { NewyearForm } from "@/components/newyear/NewyearForm";
 import { NewyearMyResult } from "@/components/newyear/NewyearMyResult";
@@ -270,7 +271,12 @@ describe("시그니처", () => {
 
   it("부품이 6절의 props 를 받는다", () => {
     type Submit = typeof submitNewyearInput;
-    expectTypeOf(NewyearForm).parameter(0).toEqualTypeOf<{ locale: NewyearLocale; submit: Submit }>();
+    // `consent` 는 번체와 베트남어에서만 넘기는 동의 칸이다. ADR 뒤에 더했고 넘기지 않으면 6절의 화면 그대로다.
+    expectTypeOf(NewyearForm).parameter(0).toEqualTypeOf<{
+      locale: NewyearLocale;
+      submit: Submit;
+      consent?: Omit<BirthConsentProps, "missing" | "onCheck">;
+    }>();
     expectTypeOf(NewyearMyResult).parameter(0).toEqualTypeOf<{ locale: NewyearLocale; kakaoKey: string | null; submit: Submit }>();
     expectTypeOf(NewyearResultSheet).parameter(0).toEqualTypeOf<{ view: NewyearView; kakaoKey: string | null; shared: boolean }>();
     expectTypeOf(NewyearShareActions).parameter(0).toEqualTypeOf<{
