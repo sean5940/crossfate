@@ -5,7 +5,13 @@
  * `internal/corrections.ts` 하나다.
  */
 
-export type CalcCorrection = "thai_source" | "lunar_ut" | "clock_history" | "longitude" | "late_zi_rule";
+export type CalcCorrection =
+  | "thai_source"
+  | "lunar_ut"
+  | "clock_history"
+  | "longitude"
+  | "late_zi_rule"
+  | "lunar_year_seam";
 
 export type Corrections = ReadonlySet<CalcCorrection>;
 
@@ -15,6 +21,7 @@ export const CALC_CORRECTIONS: readonly CalcCorrection[] = [
   "clock_history",
   "longitude",
   "late_zi_rule",
+  "lunar_year_seam",
 ];
 
 export const ALL_CORRECTIONS: Corrections = new Set(CALC_CORRECTIONS);
