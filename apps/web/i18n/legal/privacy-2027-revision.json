@@ -24,6 +24,15 @@
           ]
         },
         {
+          "from": "흔들어 뽑는 운세를 쓰면: 브라우저에 두는 무작위 식별자 쿠키 omikuji_token, 뽑기 기록(뽑은 날짜, 회차, 결과, 발급 시각), 뽑기 결과를 공유하는 주소에 쓰는 무작위 공유 아이디.",
+          "to": [
+            "흔들어 뽑는 운세를 쓰면: 브라우저에 두는 무작위 식별자 쿠키 omikuji_token, 뽑기 기록(뽑은 날짜, 회차, 결과, 발급 시각), 뽑기 결과를 공유하는 주소에 쓰는 무작위 공유 아이디.",
+            "여럿이 치는 종을 만들거나 치면: 종 주소에 쓰는 무작위 아이디, 다 찰 때까지의 횟수와 지금까지 친 횟수, 만든 시각과 마지막으로 친 시각과 다 친 시각.",
+            "모두의 소원줄에 소원지를 걸면: 미리 써 둔 소원의 번호, 최근에 걸린 차례, 소원마다의 장수, 한 시간마다 걸린 장수.",
+            "종과 소원줄의 기록에는 이름과 쿠키 값과 IP 주소를 남기지 않습니다. 새 종을 만들거나 소원지를 걸 때는 한꺼번에 많이 보내는 것을 막으려고 Cloudflare 에서 IP 주소마다 1분 동안의 횟수를 셉니다. 이때 IP 주소는 횟수를 세는 데만 쓰고 데이터베이스에 저장하지 않습니다."
+          ]
+        },
+        {
           "from": "서비스가 만드는 정보: 결과 주소에 쓰는 무작위 아이디, 결과를 만든 시각, 궁합으로 이어진 두 결과의 연결.",
           "to": [
             "서비스가 만드는 정보: 결과 주소에 쓰는 무작위 아이디, 결과를 만든 시각, 궁합으로 이어진 두 결과의 연결, 결과·궁합·그룹 화면을 주마다 처음 연 시각."
@@ -97,6 +106,14 @@
           "to": [
             "개인 결과 화면은 검색엔진에 올라가지 않게 막아 둡니다.",
             "신년 운세를 공유하는 주소에는 나온 괘와 띠가 들어갑니다. 생년월일은 들어가지 않습니다."
+          ]
+        },
+        {
+          "from": "흔들어 뽑는 운세의 뽑기 기록은 공유 아이디까지 포함해 발급 뒤 130일 동안 보관하고 그 뒤 지웁니다. omikuji_token 쿠키는 마지막으로 뽑은 날부터 130일 뒤에 사라집니다.",
+          "to": [
+            "흔들어 뽑는 운세의 뽑기 기록은 공유 아이디까지 포함해 발급 뒤 130일 동안 보관하고 그 뒤 지웁니다. omikuji_token 쿠키는 마지막으로 뽑은 날부터 130일 뒤에 사라집니다.",
+            "여럿이 치는 종의 기록은 누군가 새 종을 만들 때마다 만든 지 130일이 지난 것을 찾아 지웁니다. 새 종이 만들어지지 않으면 130일이 지나도 남아 있을 수 있습니다.",
+            "모두의 소원줄의 기록은 장수와 차례뿐이라 지우는 날을 따로 정하지 않았습니다."
           ]
         },
         {
@@ -187,6 +204,12 @@
           ]
         },
         {
+          "from": "이 도구는 쿠키나 브라우저 저장소를 쓰지 않습니다. Cloudflare는 IP 주소를 저장하지 않고 방문자를 하나하나 구별하지 않습니다. 광고용 쿠키와 광고 추적 도구는 쓰지 않습니다.",
+          "to": [
+            "이 도구는 쿠키나 브라우저 저장소를 쓰지 않습니다. 이 도구로 방문 수를 셀 때 Cloudflare는 IP 주소를 저장하지 않고 방문자를 하나하나 구별하지 않습니다. 광고용 쿠키와 광고 추적 도구는 쓰지 않습니다."
+          ]
+        },
+        {
           "from": "흔들어 뽑는 운세의 발급 기록은 발급 뒤 130일이 지나면 지웁니다. omikuji_token 쿠키는 마지막으로 뽑은 날부터 130일 뒤에 사라집니다.",
           "to": [
             "흔들어 뽑는 운세의 발급 기록은 발급 뒤 130일이 지나면 지웁니다. omikuji_token 쿠키는 마지막으로 뽑은 날부터 130일 뒤에 사라집니다.",
@@ -194,7 +217,7 @@
             "분석 쿠키를 허용했는지 기억하는 쿠키 analytics_consent_2 를 180일 동안 둡니다. 예전에 두던 analytics_consent 는 다시 고를 때 지웁니다.",
             "아래 값은 쿠키가 아니라 브라우저 저장소에 둡니다. 브라우저 설정에서 이 사이트의 데이터를 지우면 모두 사라집니다.",
             "탭을 닫으면 사라지는 값: 개인 결과와 신년 운세와 날짜 도구와 한국 이름 짓기에 넣은 생년월일·태어난 시간·태어난 곳·성별, 음력 도구에 적은 가족 이름표와 날짜, 방금 뽑은 결과, 분석 기록을 보냈다는 표시.",
-            "지울 때까지 남는 값: 소리 설정, 종을 친 횟수, 고른 새해 소원지와 고른 날, 친구가 보낸 소원지. 음력 도구에서 「이 브라우저에 남겨 두기」를 켜면 가족 이름표와 날짜도 남습니다. 분석 쿠키를 허용한 브라우저에는 본 결과의 주소와 유형도 남습니다. 분석 쿠키에서 「허용 안 함」을 고르면 본 결과의 주소와 유형, 분석 기록을 보냈다는 표시를 지웁니다.",
+            "지울 때까지 남는 값: 소리 설정, 함께 친 종의 아이디와 종을 친 횟수, 고른 새해 소원지와 고른 날과 걸린 차례, 친구가 보낸 소원지와 받은 날. 음력 도구에서 「이 브라우저에 남겨 두기」를 켜면 가족 이름표와 날짜도 남습니다. 분석 쿠키를 허용한 브라우저에는 본 결과의 주소와 유형도 남습니다. 분석 쿠키에서 「허용 안 함」을 고르면 본 결과의 주소와 유형, 분석 기록을 보냈다는 표시를 지웁니다.",
             "바깥에서 들어온 방문은 서버가 한 줄로 적습니다. 들어온 시각, 들어온 길의 종류, 직전 사이트의 이름, 링크에 붙은 홍보 표지(utm), 연 화면의 종류, 화면 언어만 적습니다. IP 주소와 쿠키와 결과 아이디는 적지 않습니다. 이 기록은 Cloudflare 에 석 달 동안 남습니다. 검색 로봇이 다녀간 기록도 같은 곳에 따로 적습니다."
           ]
         },
@@ -266,7 +289,10 @@
           "from": "If you contact us: the email address you want the reply sent to, and what you wrote.",
           "to": [
             "If you contact us: the email address you want the reply sent to, and what you wrote.",
-            "If you use the shake-and-draw fortune: a random ID cookie in your browser (omikuji_token), the draw record (date of the draw, which draw it was that day, the result and the time it was issued), and a random share ID used in the address for sharing a draw."
+            "If you use the shake-and-draw fortune: a random ID cookie in your browser (omikuji_token), the draw record (date of the draw, which draw it was that day, the result and the time it was issued), and a random share ID used in the address for sharing a draw.",
+            "If you make or ring a shared bell: the random ID used in its address, the number of strikes that completes it and the number so far, and the times it was made, last rung and completed.",
+            "If you tie a wish slip to the shared Wish Rope: the number of the ready-made wish, the order of the most recent slips, the count for each wish and the count for each hour.",
+            "The bell and Wish Rope records contain no names, cookie values or IP addresses. When someone makes a shared bell or ties a wish slip, Cloudflare counts the requests from each IP address over one minute, to stop floods of requests. The IP address is used only for this count and is not stored in our database."
           ]
         },
         {
@@ -348,7 +374,9 @@
           "from": "We keep contact emails for 1 year from the day we finish answering, and then delete them from the mailbox.",
           "to": [
             "We keep contact emails for 1 year from the day we finish answering, and then delete them from the mailbox.",
-            "We keep draw records of the shake-and-draw fortune, including the share ID, for 130 days after they are issued and then delete them. The omikuji_token cookie disappears 130 days after your last draw."
+            "We keep draw records of the shake-and-draw fortune, including the share ID, for 130 days after they are issued and then delete them. The omikuji_token cookie disappears 130 days after your last draw.",
+            "Each time someone makes a new shared bell, we look for bells made more than 130 days ago and delete them. If no new bell is made, a record can remain for longer than 130 days.",
+            "The Wish Rope records are only counts and an order, so we have not set a date for deleting them."
           ]
         },
         {
@@ -423,6 +451,12 @@
           ]
         },
         {
+          "from": "This tool does not use cookies or browser storage. Cloudflare does not store IP addresses and does not tell visitors apart one by one. We do not use advertising cookies or ad tracking tools.",
+          "to": [
+            "This tool does not use cookies or browser storage. When counting visits with this tool, Cloudflare does not store IP addresses and does not tell visitors apart one by one. We do not use advertising cookies or ad tracking tools."
+          ]
+        },
+        {
           "from": "Work groups also use this cookie to check whether you are a member. In a browser where the cookie was cleared, you cannot see the group, leave it or delete the result. In that case, please ask us by email.",
           "to": [
             "Work groups also use this cookie to check whether you are a member. In a browser where the cookie was cleared, you cannot see the group, leave it or delete the result. In that case, please ask us by email.",
@@ -433,7 +467,7 @@
             "We keep a cookie called analytics_consent_2 for 180 days to remember whether you allowed analytics cookies. We delete the older analytics_consent cookie when you choose again.",
             "The values below are kept in browser storage, not in cookies. They all disappear when you clear this site's data in your browser settings.",
             "Values that disappear when you close the tab: the date, time and place of birth and gender you entered for a personal result, the New Year fortune, the date tools or the Korean name tool, the family labels and dates you entered in the lunar date tool, the result you just drew, and a mark that an analytics record was sent.",
-            "Values that stay until you clear them: sound settings, how many times you rang the bell, the New Year wish slip you chose and the day you chose it, and the wish slip a friend sent you. If you turn on \"Keep these on this browser\" in the lunar date tool, the family labels and dates stay too. In a browser where analytics cookies are allowed, the addresses and types of results you viewed also stay. If you choose \"Don't allow\" for analytics cookies, we delete those addresses and types and the mark that an analytics record was sent.",
+            "Values that stay until you clear them: sound settings, the IDs of shared bells you rang and how many times you rang the bell, the New Year wish slip you chose with the day you chose it and its place in the order, and the wish slip a friend sent you with the day you received it. If you turn on \"Keep these on this browser\" in the lunar date tool, the family labels and dates stay too. In a browser where analytics cookies are allowed, the addresses and types of results you viewed also stay. If you choose \"Don't allow\" for analytics cookies, we delete those addresses and types and the mark that an analytics record was sent.",
             "When a visit comes from outside the site, our server writes one line about it. It records only the time, the kind of route you came by, the name of the site you came from, campaign tags on the link (utm), the kind of page you opened and the page language. It does not record IP addresses, cookies or result IDs. Cloudflare keeps these lines for three months. Visits by search robots are recorded separately in the same place."
           ]
         },
