@@ -38,7 +38,7 @@
     "fortune": "See your 2027 reading",
     "together": {
       "start": "Ring it with friends",
-      "off": "Shared bells aren’t open right now. Send the link and a friend can pick up where you left off.",
+      "off": "We couldn’t open a shared bell just now. Send the link and a friend can ring the next one.",
       "turn": "Up to {limit} strikes each. You have {left} left.",
       "next": "Now it’s someone else’s turn",
       "failed": "That strike didn’t go through. Try again in a moment."

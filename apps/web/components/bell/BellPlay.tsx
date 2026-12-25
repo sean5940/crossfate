@@ -382,8 +382,15 @@ export function BellPlay({
   const friendFirst = wishFirst && sentWish !== null && joined && !full;
   /** 혼자 치던 종을 여럿이 치는 종으로 열 수 있다. */
   const canOpenRoom = roomId === null && together;
-  /** 넘겨받은 종이 이미 다 찼고 아직 치지 않았다. */
+  /** 넘겨받은 종이 이미 다 차 있었다. 울려 봐도 그대로라 아래 단추의 차례가 바뀌지 않는다. */
   const receivedDone = full && received >= goal;
+  /** 다 찬 종을 받은 사람은 카드에서 새 종을 만들어 보라는 말을 보고 온다. 친구의 소원으로 왔으면 소원이 먼저다. */
+  const newBellFirst = receivedDone && sentWish === null;
+  const newBellButton = (
+    <Button variant={newBellFirst ? "primary" : "secondary"} onClick={newBell} uxKey="ux.bell.01.new_bell">
+      {copy.newBell}
+    </Button>
+  );
   /** 여럿이 치는 종에서 내 몫이 얼마인지 알리는 글이다. */
   const turnNote =
     roomId === null || full || turnOver ? null : (
@@ -485,10 +492,11 @@ export function BellPlay({
             {canOpenRoom ? null : share(friendFirst)}
             {roomOff ? (
               <>
-                {share(friendFirst)}
-                <p role="status" className={`${KR_LABEL} text-center`}>
+                {/* 누르던 단추 자리를 이 글이 덮는다. 다시 눌러도 공유 창이 열리지 않고 까닭이 바로 보인다. */}
+                <p role="status" className={`${KR_LABEL} flex min-h-14 items-center justify-center text-center text-balance`}>
                   {copy.together.off}
                 </p>
+                {share(friendFirst)}
               </>
             ) : null}
             {canOpenRoom ? (
@@ -526,16 +534,15 @@ export function BellPlay({
 
         {full ? (
           <>
+            {newBellFirst ? newBellButton : null}
             {wishFirst ? (
-              <Button onClick={() => sendBellSignal({ kind: "go", pick: sentWish === null })} uxKey="ux.bell.01.wish">
+              <Button variant={newBellFirst ? "secondary" : "primary"} onClick={() => sendBellSignal({ kind: "go", pick: sentWish === null })} uxKey="ux.bell.01.wish">
                 {sentWish === null ? wishDoor?.open : wishDoor?.join}
               </Button>
             ) : null}
-            <SavePicture copy={copy} draw={draw} fileName="crossfate-bell.png" variant={wishFirst ? "secondary" : "primary"} uxKey="ux.bell.01.save" />
+            <SavePicture copy={copy} draw={draw} fileName="crossfate-bell.png" variant={wishFirst || newBellFirst ? "secondary" : "primary"} uxKey="ux.bell.01.save" />
             {share(true)}
-            <Button variant="secondary" onClick={newBell} uxKey="ux.bell.01.new_bell">
-              {copy.newBell}
-            </Button>
+            {newBellFirst ? null : newBellButton}
             {fortuneHref === null ? null : (
               <Button variant="secondary" href={fortuneHref} uxKey="ux.bell.01.fortune">
                 {copy.fortune}
