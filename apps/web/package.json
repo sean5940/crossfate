@@ -29,6 +29,7 @@
     "omikuji:grade-previews": "node --import \"data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('./scripts/ops/alias-hook.mjs', pathToFileURL('./'));\" scripts/omikuji-grade-preview/render.mts",
     "sinsal:cards": "node --experimental-strip-types --no-warnings scripts/sinsal-cards/render.mts",
     "share:previews": "node --experimental-strip-types --no-warnings --import \"data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('./scripts/ops/alias-hook.mjs', pathToFileURL('./'));\" scripts/share-preview/render.mts",
+    "calendar:files": "node --experimental-strip-types --no-warnings --import \"data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('./scripts/ops/alias-hook.mjs', pathToFileURL('./'));\" scripts/calendar/files.mts",
     "omikuji:sounds":"node --import \"data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('./scripts/ops/alias-hook.mjs', pathToFileURL('./'));\" scripts/omikuji-sound/render.mts"
   },
   "dependencies": {

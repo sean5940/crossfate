@@ -54,11 +54,11 @@ describe("검색에 잡히는 화면", () => {
     const dump = await (await loadTypeVariety()).loadTypeVarietyBaseDump();
     const base = await loadTypeVarietyBase();
     const [sitemap, typePages] = [await base.sitemapPaths(), await base.typePagePaths()];
-    // 이 에픽 뒤에 다른 결정으로 더한 주소다(신년 입구는 ADR-0085, 가족 띠 화면, 띠별 모음, 영어 산통, 영어 유형 목록, 영어 날짜 도구, 한국어 나이표 묶음, 한국어 신살 쪽은 그 뒤).
+    // 이 에픽 뒤에 다른 결정으로 더한 주소다(신년 입구는 ADR-0085, 가족 띠 화면, 띠별 모음, 영어 산통, 영어 유형 목록, 영어 날짜 도구, 한국어 나이표 묶음, 2027년 달력, 한국어 신살 쪽은 그 뒤).
     const sonnal = Array.from({ length: 13 }, (_, i) => `/taekil/sonnal/${i === 0 ? "2026-12" : `2027-${String(i).padStart(2, "0")}`}`);
     const englishTools = ["/manse", "/iljin", "/taekil", "/taekil/sonnal", ...sonnal].map((path) => `/en${path}`);
     const byYear = ["/year/2027", "/en/year/2027", "/year/2028",...Array.from({ length: 12 }, (_, i) => `/age/${1988 + i}`)];
-    const addedLater = ["/newyear", "/en/newyear", "/newyear/family", "/en/newyear/family", "/newyear/ddi", "/en/newyear/ddi", "/en/santong", "/en/type", "/taekil/sonnal", ...sonnal, ...englishTools, "/bell", "/en/bell", "/age", "/samjae", ...byYear, ...SINSAL_PATHS];
+    const addedLater = ["/newyear", "/en/newyear", "/newyear/family", "/en/newyear/family", "/newyear/ddi", "/en/newyear/ddi", "/en/santong", "/en/type", "/taekil/sonnal", ...sonnal, ...englishTools, "/bell", "/en/bell", "/calendar/2027", "/en/calendar/2027", "/age", "/samjae", ...byYear, ...SINSAL_PATHS];
     expect([...sitemap].sort(), "사이트맵 주소").toEqual([...dump.sitemapPaths, ...addedLater].sort());
     expect([...typePages].sort(), "유형 페이지 주소").toEqual([...dump.typePagePaths].sort());
     expect(new Set(typePages).size, "유형 페이지 주소 수").toBe(32);
@@ -68,8 +68,8 @@ describe("검색에 잡히는 화면", () => {
     const names = allBirthCells()
       .map((cell) => birthCellText(cell).name.replaceAll(" ", "-"))
       .filter((name) => name !== "");
-    // 손 없는 날의 달, 해 소개의 해, 태어난 해는 달력 숫자라 칸 번호가 아니다.
-    const calendar = [...sonnal, ...byYear];
+    // 손 없는 날의 달, 해 소개와 달력의 해, 태어난 해는 달력 숫자라 칸 번호가 아니다.
+    const calendar = [...sonnal, ...byYear, "/calendar/2027"];
     const exposed = [...sitemap, ...typePages].filter((address) => !calendar.includes(address.replace(/^\/en/, ""))).filter((address) => {
       const readable = decodeURIComponent(address);
       const hasCellNumber = readable.split(/[/\-_=?]/).some((part) => /^\d+$/.test(part) && Number(part) < CELL_COUNT);

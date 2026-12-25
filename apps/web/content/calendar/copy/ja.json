@@ -1,0 +1,169 @@
+{
+  "seo": {
+    "title": "韓国カレンダー2027年 祝日・旧暦つき 無料PDF印刷",
+    "description": "2027年の韓国の祝日と振替休日、旧暦、二十四節気、ソンのない日を一枚にまとめたカレンダーです。PDFで印刷したり、スマホのカレンダーに入れたりできます。無料です。"
+  },
+  "share": { "title": "韓国カレンダー\n2027年", "line": "祝日と旧暦つき、無料で印刷" },
+  "heading": "韓国カレンダー 2027年",
+  "lead": "韓国の祝日と連休、韓国の旧暦を毎日の欄に入れました。",
+  "lunarNote": "韓国の旧正月(ソルラル)は2月7日です。中国の春節は2月6日なので、この月は旧暦の数字が一日ずれます。",
+  "buttons": {
+    "year": "一枚に印刷",
+    "months": "月ごとに印刷",
+    "phone": "スマホに入れる",
+    "pdf": "PDF"
+  },
+  "jump": "月を選ぶ",
+  "legend": {
+    "lunar": "小さい数字は旧暦",
+    "rest": "色つきの日は祝日",
+    "sonnal": "四角い点はソンのない日"
+  },
+  "spoken": {
+    "lunar": "旧暦{m}月{d}日",
+    "sonnal": "ソンのない日"
+  },
+  "monthList": "{month}の行事",
+  "holidays": {
+    "title": "2027年 韓国の祝日",
+    "totals": "日曜と祝日を合わせて{off}日です。土曜も休みなら、合わせて{week}日になります。",
+    "date": "日付",
+    "name": "名前",
+    "company": "店や会社の休みはそれぞれ違います。行く先の営業日も確かめてください。"
+  },
+  "long": {
+    "title": "三日以上の連休は十回",
+    "span": "{from}から{to}まで",
+    "day": "{date}({weekday})",
+    "days": { "3": "三日", "4": "四日" },
+    "bridge": "秋夕(チュソク)は、9月13日の月曜と17日の金曜も休むと、11日から19日まで九日続きます。"
+  },
+  "holidayNames": {
+    "new_year": { "name": "元日", "short": "元日" },
+    "seollal_eve": { "name": "ソルラル連休", "short": "連休" },
+    "seollal": { "name": "ソルラル(旧正月)", "short": "旧正月" },
+    "seollal_after": { "name": "ソルラル連休", "short": "連休" },
+    "seollal_substitute": { "name": "ソルラルの振替休日", "short": "振替" },
+    "independence": { "name": "三一節(独立運動の記念日)", "short": "三一節" },
+    "labor": { "name": "労働節", "short": "労働節" },
+    "labor_substitute": { "name": "労働節の振替休日", "short": "振替" },
+    "children": { "name": "こどもの日", "short": "こども" },
+    "buddha": { "name": "釈迦誕生日", "short": "釈迦" },
+    "memorial": { "name": "顕忠日(戦没者を悼む日)", "short": "顕忠日" },
+    "constitution": { "name": "制憲節(憲法記念日)", "short": "制憲節" },
+    "constitution_substitute": { "name": "制憲節の振替休日", "short": "振替" },
+    "liberation": { "name": "光復節", "short": "光復節" },
+    "liberation_substitute": { "name": "光復節の振替休日", "short": "振替" },
+    "chuseok_eve": { "name": "秋夕連休", "short": "連休" },
+    "chuseok": { "name": "秋夕(チュソク)", "short": "秋夕" },
+    "chuseok_after": { "name": "秋夕連休", "short": "連休" },
+    "foundation": { "name": "開天節(建国の日)", "short": "開天節" },
+    "foundation_substitute": { "name": "開天節の振替休日", "short": "振替" },
+    "hangeul": { "name": "ハングルの日", "short": "祝日" },
+    "hangeul_substitute": { "name": "ハングルの日の振替休日", "short": "振替" },
+    "christmas": { "name": "クリスマス", "short": "Xmas" },
+    "christmas_substitute": { "name": "クリスマスの振替休日", "short": "振替" }
+  },
+  "folkNames": {
+    "daeboreum": { "name": "テボルム(旧暦の小正月)", "short": "小正月" },
+    "hansik": { "name": "寒食", "short": "寒食" },
+    "samjinnal": { "name": "サムジンナル(旧暦3月3日)", "short": "三月三" },
+    "dano": { "name": "端午", "short": "端午" },
+    "yudu": { "name": "流頭(旧暦6月15日)", "short": "流頭" },
+    "chobok": { "name": "初伏", "short": "初伏" },
+    "jungbok": { "name": "中伏", "short": "中伏" },
+    "chilseok": { "name": "旧暦の七夕", "short": "七夕" },
+    "malbok": { "name": "末伏", "short": "末伏" },
+    "baekjung": { "name": "百中(旧暦7月15日)", "short": "百中" },
+    "jungyang": { "name": "重陽", "short": "重陽" }
+  },
+  "termNames": {
+    "sohan": { "name": "小寒", "short": "小寒" },
+    "daehan": { "name": "大寒", "short": "大寒" },
+    "ipchun": { "name": "立春", "short": "立春" },
+    "usu": { "name": "雨水", "short": "雨水" },
+    "gyeongchip": { "name": "啓蟄", "short": "啓蟄" },
+    "chunbun": { "name": "春分", "short": "春分" },
+    "cheongmyeong": { "name": "清明", "short": "清明" },
+    "gogu": { "name": "穀雨", "short": "穀雨" },
+    "ipha": { "name": "立夏", "short": "立夏" },
+    "soman": { "name": "小満", "short": "小満" },
+    "mangjong": { "name": "芒種", "short": "芒種" },
+    "haji": { "name": "夏至", "short": "夏至" },
+    "soseo": { "name": "小暑", "short": "小暑" },
+    "daeseo": { "name": "大暑", "short": "大暑" },
+    "ipchu": { "name": "立秋", "short": "立秋" },
+    "cheoseo": { "name": "処暑", "short": "処暑" },
+    "baengno": { "name": "白露", "short": "白露" },
+    "chubun": { "name": "秋分", "short": "秋分" },
+    "hallo": { "name": "寒露", "short": "寒露" },
+    "sanggang": { "name": "霜降", "short": "霜降" },
+    "ipdong": { "name": "立冬", "short": "立冬" },
+    "soseol": { "name": "小雪", "short": "小雪" },
+    "daeseol": { "name": "大雪", "short": "大雪" },
+    "dongji": { "name": "冬至", "short": "冬至" }
+  },
+  "customs": [
+    { "name": "氷切り", "text": "旧暦の師走になると、凍った漢江の氷を切り出して氷室に運びました。" },
+    { "name": "ユンノリ", "text": "ソルラルは家族でユンノリという棒投げのすごろくをします。小正月の朝は木の実をかじります。" },
+    { "name": "年の数の餅", "text": "3月8日は旧暦2月1日です。昔はこの日、働き手に年の数だけ餅を配りました。" },
+    { "name": "つつじの花煎", "text": "サムジンナルには、つつじの花をもち米の生地にのせて油で焼きました。" },
+    { "name": "燃灯", "text": "釈迦誕生日には灯籠をつるし、夜は明かりを見に出かけます。" },
+    { "name": "ぶらんこ", "text": "端午には菖蒲を煮た湯で髪を洗い、大きなぶらんこに乗りました。" },
+    { "name": "流頭の麺", "text": "流頭は旧暦6月15日です。とれたての小麦で作った麺を家族で囲みました。" },
+    { "name": "七夕", "text": "8月8日は旧暦の七夕です。牽牛と織女が、かささぎの橋の上で会う夜です。" },
+    { "name": "松餅", "text": "秋夕には半月の形の餅、松餅(ソンピョン)を作って祖先に供えます。" },
+    { "name": "菊の花煎", "text": "旧暦9月9日の重陽には、菊の花を焼き菓子にのせ、酒にも漬けました。" },
+    { "name": "キムジャン", "text": "立冬のころ、冬のあいだ食べるキムチをまとめて漬けます。" },
+    { "name": "冬至の小豆がゆ", "text": "冬至には小豆がゆを食べます。門のそばに少しまくこともありました。" }
+  ],
+  "terms": {
+    "title": "2027年の二十四節気",
+    "lead": "韓国の時刻で、日本と同じです。太陽が決まった位置に来る瞬間なので、毎年時刻が変わります。",
+    "time": "時刻"
+  },
+  "sonnal": {
+    "title": "ソンのない日",
+    "rule": "旧暦の日付が9か0で終わる日です。韓国では引っ越しや結婚の日を選ぶときに見ます。",
+    "link": "月ごとのソンのない日を見る"
+  },
+  "phone": {
+    "title": "スマホのカレンダーに入れる",
+    "lead": "必要なものだけ選べます。購読すると、こちらで日付を直したときに手元のカレンダーも変わります。",
+    "subscribe": "iPhone・Macで購読",
+    "google": "Googleカレンダーに追加",
+    "download": "ファイルを保存",
+    "note": "Googleカレンダーはパソコンで追加すると、スマホのアプリにも出ます。",
+    "sonnalRange": "2027年1月から12月までの日だけ入っています。",
+    "sets": {
+      "holidays": { "name": "韓国の祝日 2027年", "about": "振替休日を入れて{count}日" },
+      "lunar": { "name": "韓国の年中行事と二十四節気", "about": "小正月、端午、伏日、冬至など{count}日。ソルラル、秋夕、釈迦誕生日は祝日のほうに入っています。" },
+      "sonnal": { "name": "ソンのない日", "about": "一年で{count}日" }
+    }
+  },
+  "sources": {
+    "title": "日付の出どころ",
+    "official": "祝日: 韓国宇宙航空庁 2027年月曆要項(韓国語)",
+    "kasi": "旧暦と節気の時刻: 韓国天文研究院 2027年カレンダー資料(韓国語)",
+    "customs": "年中行事: 韓国民族文化大百科事典(韓国語)",
+    "change": "韓国政府が臨時の祝日を決めたら、このカレンダーも直します。",
+    "updated": "最後に直した日: {date}"
+  },
+  "more": {
+    "title": "あわせて読む",
+    "year": "2027年のソルラルが一日遅いわけ",
+    "newyear": "2027年の新年運勢",
+    "taekil": "生まれた日から良い日を選ぶ"
+  },
+  "entry": "2027年の韓国カレンダーを印刷",
+  "print": {
+    "subtitle": "韓国カレンダー",
+    "lunarYear": "小さい数字は旧暦の1日と15日",
+    "lunarMonth": "小さい数字は旧暦",
+    "rest": "枠つきは韓国の祝日",
+    "sonnal": "点はソンのない日",
+    "source": "韓国宇宙航空庁 月曆要項、韓国天文研究院",
+    "substitute": "振替休日",
+    "memo": "メモ"
+  }
+}

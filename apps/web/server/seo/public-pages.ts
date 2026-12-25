@@ -10,6 +10,7 @@ import { publicPath } from "@/i18n/public-path";
 import { SANTONG_LOCALES } from "@/i18n/santong-locales";
 import { SINSAL_LOCALES } from "@/i18n/sinsal-locales";
 import { AGE_PATH, ageYearPath, INDEXED_AGE_YEARS, SAMJAE_PATH, YEAR_INFO_YEARS, yearInfoPath } from "@/lib/birth-year/years";
+import { CALENDAR_PATH } from "@/lib/calendar/paths";
 import { findCompare } from "@/lib/compareGuide";
 import { DATE_TOOL_ENTRIES, dateToolHref } from "@/lib/date-tools/entries";
 import { SONNAL_MONTHS, sonnalHref } from "@/lib/date-tools/sonnal";
@@ -45,6 +46,7 @@ export type PublicPageKind =
   | "year_info"
   | "samjae"
   | "age_year"
+  | "calendar"
   | "sinsal_index"
   | "sinsal";
 
@@ -82,6 +84,7 @@ export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | read
   year_info: YEAR_INFO_LOCALES,
   samjae: BIRTH_YEAR_LOCALES,
   age_year: BIRTH_YEAR_LOCALES,
+  calendar: "enabled",
   sinsal_index: SINSAL_LOCALES,
   sinsal: SINSAL_LOCALES,
 };
@@ -100,7 +103,7 @@ function entry(
 /**
  * 공개 페이지 등록표. 켜진 언어 가운데 `PAGE_KIND_LOCALES` 가 그 종류에 허락한 언어마다 경로를 둔다.
  * 사이트맵·대체 언어·llms.txt 가 모두 이 경로를 읽는다.
- * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 띠별 신년 운세, 약관, 제야의 종, 신년 운세 입구, 띠별 운세 모음, 가족 띠·삼재, 만세력·오늘의 일진·택일, 손 없는 날, 나이표·해 소개·삼재, 해별 나이, 신살 찾기, 해설 글 목록, 해설 글이다.
+ * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 띠별 신년 운세, 약관, 제야의 종, 신년 운세 입구, 띠별 운세 모음, 가족 띠·삼재, 만세력·오늘의 일진·택일, 손 없는 날, 나이표·해 소개·삼재, 해별 나이, 달력, 신살 찾기, 해설 글 목록, 해설 글이다.
  * 해설 글 갈래는 표지가 켜졌을 때만 만든다.
  */
 export function listPublicPages(env?: Env): readonly PublicPage[] {
@@ -190,6 +193,9 @@ export function listPublicPages(env?: Env): readonly PublicPage[] {
     if (paths.size > 0) pages.push(entry(key, kind, slug, paths));
   }
 
+  const calendarPaths = new Map(localesOf("calendar").filter(isAppLocale).map((l) => [l, publicPath(l, CALENDAR_PATH)]));
+  if (calendarPaths.size > 0) pages.push(entry("calendar:2027", "calendar", "2027", calendarPaths));
+
   const sinsalPages = [
     { key: "sinsal_index", kind: "sinsal_index", slug: null, path: SINSAL_PATH },
     ...CARD_SLUGS.map((slug) => ({ key: `sinsal:${slug}`, kind: "sinsal", slug, path: sinsalPath(slug) }) as const),
@@ -198,7 +204,6 @@ export function listPublicPages(env?: Env): readonly PublicPage[] {
     const paths = new Map(localesOf(kind).map((l) => [l, publicPath(l, path)]));
     if (paths.size > 0) pages.push(entry(key, kind, slug, paths));
   }
-
 
   if (isIndexingReleased()) {
     const guideLocales = localesOf("guide");
