@@ -238,7 +238,9 @@ export function assembleResultBody(input: {
     : [];
 
   // 문장이 0개인 구획은 제목째 뺀다. custom 은 문장 수를 몰라 그대로 둔다.
+  // 행운 구획은 태어난 해(태국 달력)를 적고 색·방향은 태어난 요일을, 숫자는 생명수를 드러낸다. 받은 사람에게는 제목째 뺀다.
   const rest: FoldedSectionModel[] = reading.sections.flatMap((section): FoldedSectionModel[] => {
+    if (section.id === "lucky_items" && !isCreator) return [];
     if (section.kind === "custom") {
       return [section.id === "cross_compare" && sourceNotes.length > 0 ? { ...section, sourceNotes } : section];
     }

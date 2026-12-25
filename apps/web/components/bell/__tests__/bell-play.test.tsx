@@ -8,6 +8,7 @@ import { bellCopy, bellLines } from "@/content/bell";
 
 const bell = vi.hoisted(() => ({ hit: (() => {}) as (power: number) => void, picture: null as Blob | null }));
 
+vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), useRouter: () => ({ push: () => {} }) }));
 vi.mock("@/components/bell/bell-engine", () => ({
   createBellEngine: ({ onImpact }: { onImpact(power: number): void }) => {
     bell.hit = onImpact;
@@ -35,7 +36,7 @@ const strike = (times: number) =>
 async function open(search: string, passed: number): Promise<void> {
   window.history.replaceState(null, "", `/bell${search}`);
   render(
-    <BellPlay copy={play} shareCopy={share} lines={bellLines("ko")} goal={33} passed={passed} pageUrl="https://crossfate.app/bell" kakaoKey={null} fortuneHref={null} lunarNewYears={[]} />,
+    <BellPlay copy={play} shareCopy={share} lines={bellLines("ko")} goal={33} passed={passed} limit={11} pageUrl="https://crossfate.app/bell" kakaoKey={null} fortuneHref={null} lunarNewYears={[]} />,
   );
   await act(() => new Promise((done) => setTimeout(done, 5)));
 }

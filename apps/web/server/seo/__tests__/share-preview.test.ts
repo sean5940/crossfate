@@ -55,6 +55,7 @@ const HEAD_FILES: Readonly<Record<PublicPageKind, string>> = {
   korean_name_how: "server/seo/korean-name-head.ts",
   zodiac_match_index: "server/seo/zodiac-match-head.ts",
   zodiac_match: "server/seo/zodiac-match-head.ts",
+  name_match: "server/seo/name-match-head.ts",
   method: "server/seo/method-head.ts",
   guide_index: "app/[locale]/guides/page.tsx",
   guide: "app/[locale]/guides/[slug]/page.tsx",

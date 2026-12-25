@@ -223,7 +223,10 @@ describe("접힘 처음 상태", () => {
     /** 기대 구획 제목 목록. 성격 설명 제목은 그 문맥의 본문 문장이 1개 이상일 때만 맨 앞에 든다. */
     const expectedTitles = (reading: ResultReading, isCreator: boolean, locale: AppLocale): string[] => [
       ...(personalitySentences(reading, isCreator).length >= 1 ? [personalityTitleOf(locale)] : []),
-      ...listedSections(reading).map((section) => section.title),
+      // 행운 구획은 태어난 해와 요일을 알려 주므로 만든 브라우저에만 그린다(2026-12-25).
+      ...listedSections(reading)
+        .filter((section) => isCreator || section.id !== "lucky_items")
+        .map((section) => section.title),
     ];
 
     // 판정 함수: 구획 수 0·1·2 는 모두 접힘, 3 이상은 성격 설명 하나만 펼침이다.
@@ -434,7 +437,8 @@ describe("접힘 처음 상태", () => {
         const original = openTitles.get(String(isCreator)) ?? [];
         expect.soft(sorted(view.titles), `${label} 나머지 구획 제목 원소·개수`).toEqual(sorted(original.filter((title) => title !== emptied.title)));
         for (const section of openKo.sections.filter((entry) => entry.kind === "custom")) {
-          expect.soft(view.titles.includes(section.title), `${label} custom 구획 ${section.id} 유지`).toBe(true);
+          // 행운 구획은 만든 브라우저에만 있다.
+          expect.soft(view.titles.includes(section.title), `${label} custom 구획 ${section.id} 유지`).toBe(isCreator || section.id !== "lucky_items");
         }
         close();
       }
