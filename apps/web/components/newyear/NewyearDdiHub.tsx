@@ -21,7 +21,7 @@ import { kitAssetOfBranch } from "@/server/newyear/kit-names";
 import { newyearDdiPagePath, newyearInputPath } from "@/server/newyear/paths";
 import { newyearTexts } from "@/server/newyear/texts";
 
-export function NewyearDdiHub({ locale, stories }: { locale: NewyearLocale; stories: Readonly<Record<DdiSlug, DdiStory>> | null }): JSX.Element {
+export function NewyearDdiHub({ locale, stories, now }: { locale: NewyearLocale; stories: Readonly<Record<DdiSlug, DdiStory>> | null; now: Date }): JSX.Element {
   const { hub } = ddiStoryCopy(locale);
   const { result } = newyearCopy(locale);
   const texts = newyearTexts(locale);
@@ -93,7 +93,7 @@ export function NewyearDdiHub({ locale, stories }: { locale: NewyearLocale; stor
       </div>
 
       <NewyearCardLink locale={locale} uxKey="ux.newyear_ddi.02.card" className="mt-0.5 min-[1100px]:max-w-[936px]" />
-      <GreetingsLink locale={locale} uxKey="ux.newyear_ddi.02.greetings" className="mt-0.5 min-[1100px]:max-w-[936px]" />
+      <GreetingsLink locale={locale} now={now} uxKey="ux.newyear_ddi.02.greetings" className="mt-0.5 min-[1100px]:max-w-[936px]" />
       <ZodiacEntry locale={locale} uxKey="ux.newyear_ddi.02.zodiac" className="mt-0.5 min-[1100px]:max-w-[936px]" />
       <TojeongLink locale={locale} uxKey="ux.newyear_ddi.02.tojeong" className="mt-0.5 min-[1100px]:max-w-[936px]" />
 

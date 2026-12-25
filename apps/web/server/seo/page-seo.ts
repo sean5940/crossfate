@@ -214,9 +214,12 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "newyear_card":
       if (!isNewyearCardLocale(locale)) throw missing(page, locale);
       return withBrand(cardCopy[locale].seoTitle, locale);
-    case "newyear_greetings":
+    case "newyear_greetings": {
       if (!isNewyearGreetingsLocale(locale)) throw missing(page, locale);
-      return withBrand(fillCopy(greetingsCopy(locale).seo.title, { year: String(greetingTime(now).year) }), locale);
+      const { seo } = greetingsCopy(locale);
+      const { season, year } = greetingTime(now);
+      return withBrand(season === "off" && "offTitle" in seo ? seo.offTitle : fillCopy(seo.title, { year: String(year) }), locale);
+    }
     case "newyear_ddi_index":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiHubPageTitle(locale);

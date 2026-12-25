@@ -24,7 +24,7 @@ import type { GreetingGroup, GreetingLine, GreetingsCopy } from "@/content/newye
 import cardCopy from "@/i18n/newyear-card.json";
 import type { NewyearGreetingsLocale } from "@/i18n/newyear-greetings-locales";
 import { lineHash } from "@/lib/newyear/card-link";
-import type { GreetingTime } from "@/server/newyear/greeting-season";
+import { showsDecember, type GreetingTime } from "@/server/newyear/greeting-season";
 import { cardTextOf, greetingsMoreLinks, heroLine, linesInSeason } from "@/server/newyear/greetings";
 import { newyearCardPath } from "@/server/newyear/paths";
 
@@ -71,24 +71,27 @@ export function GreetingSheet({ locale, copy, time }: { locale: NewyearGreetings
         <Hero locale={locale} copy={copy} time={time} />
         <Who copy={copy} />
       </div>
+      {time.season === "seollal" ? section({ ...seollal, title: seollal.now.title }, fillCopy(seollal.now.lead, values)) : null}
       {copy.groups.map((group) => section(group))}
-      {section(seollal)}
+      {time.season === "seollal" ? null : section(seollal)}
       <Words copy={copy} />
       <Swaps copy={copy} />
       <KrFaq
         className={WIDE}
         uxKey={key("faq")}
         title={faq.title}
-        items={faq.items.map(({ q, a }) => ({ q, a: fillCopy(a, values) }))}
+        items={faq.items.filter(({ skip }) => skip !== time.season).map(({ q, a }) => ({ q, a: fillCopy(a, values) }))}
       />
       {section(care, care.lead)}
-      <KrPiece as="div" tone="ssuk" className={WIDE}>
-        <h2 className={KR_BRAND}>{copy.cardPiece}</h2>
-        <Link href={newyearCardPath(locale)} prefetch={false} data-ux-key={key("card")} className={`${KR_SECONDARY_BUTTON} mt-3`}>
-          {cardCopy[locale].link.button}
-          <KrIcon name="next" size={20} />
-        </Link>
-      </KrPiece>
+      {time.card ? (
+        <KrPiece as="div" tone="ssuk" className={WIDE}>
+          <h2 className={KR_BRAND}>{copy.cardPiece}</h2>
+          <Link href={newyearCardPath(locale)} prefetch={false} data-ux-key={key("card")} className={`${KR_SECONDARY_BUTTON} mt-3`}>
+            {cardCopy[locale].link.button}
+            <KrIcon name="next" size={20} />
+          </Link>
+        </KrPiece>
+      ) : null}
       <More locale={locale} title={copy.more.title} time={time} />
       <Sources sources={copy.sources} />
     </CopyBoard>
@@ -99,20 +102,20 @@ function weekdayOf(locale: string, { year, month, day }: GreetingTime["seollal"]
   return new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(Date.UTC(year, month - 1, day));
 }
 
-/** 카드로 넘어가는 주소다. 글은 싣지 않고 번호만 싣는다. 카드에 실을 수 없는 글은 null 이다. */
-export function cardHref(locale: NewyearGreetingsLocale, { id, card, text }: GreetingLine): string | null {
-  if (card === null || cardTextOf(locale, text) === null) return null;
+/** 카드로 넘어가는 주소다. 글은 싣지 않고 번호만 싣는다. 카드에 실을 수 없는 글이거나 카드로 잇지 않는 때이면 null 이다. */
+export function cardHref(locale: NewyearGreetingsLocale, { id, card, text }: GreetingLine, time: GreetingTime): string | null {
+  if (!time.card || card === null || cardTextOf(locale, text) === null) return null;
   return `${newyearCardPath(locale)}${lineHash(card, id)}`;
 }
 
 /** 열자마자 보낼 수 있는 글 한 편이다. 채운 단추는 쪽에서 여기 하나뿐이다. */
 function Hero({ locale, copy, time }: { locale: NewyearGreetingsLocale; copy: GreetingsCopy; time: GreetingTime }): JSX.Element {
   const line = heroLine(copy.hero, time.season);
-  const href = cardHref(locale, line);
+  const href = cardHref(locale, line, time);
   return (
     <div className="flex min-w-0 flex-col">
       <h1 className={`${KR_DISPLAY} pt-3 pb-3 text-center min-[1100px]:text-left`}>{copy.heading}</h1>
-      <div className={`${patchClass("kr-yeonchija")} grow px-4! pt-4! pb-2! outline-2 outline-(--kr-seam-line)`} data-ux-key={key("hero")}>
+      <div className={`${patchClass("kr-yeonchija")} grow px-4! pt-4! ${href === null ? "pb-4!" : "pb-2!"} outline-2 outline-(--kr-seam-line)`} data-ux-key={key("hero")}>
         <div className="bg-(--kr-saemosi) px-5 py-4 dark:bg-(--kr-ottchil)">
           <p id={line.id} className={KR_LETTER} style={LETTER_LINES}>
             {/* 문장 끝에서 줄이 바뀌게 한다. `block` 은 손으로 골라 복사할 때 줄바꿈이 들어가 쓰지 않는다. */}
@@ -124,7 +127,7 @@ function Hero({ locale, copy, time }: { locale: NewyearGreetingsLocale; copy: Gr
             ))}
           </p>
         </div>
-        <p className={`${KR_LABEL} mt-2`}>{copy.ui.elders}</p>
+        <p className={`${KR_LABEL} mt-2`}>{time.season === "off" ? copy.ui.eldersOff : copy.ui.elders}</p>
         <CopyLine lineId={line.id} label={copy.ui.heroCopy} uxKey={key("hero.copy")} className={`${KR_PRIMARY_BUTTON} mt-2`} />
         <CopyFailed lineId={line.id} />
         {href === null ? null : (
@@ -192,12 +195,12 @@ function Lines({ locale, copy: { ui }, time, lines }: { locale: NewyearGreetings
   return (
     <ul className="mt-3 grid min-[1100px]:grid-cols-2 min-[1100px]:gap-x-8">
       {linesInSeason(lines, time.season).map((line) => {
-        const href = cardHref(locale, line);
+        const href = cardHref(locale, line, time);
         return (
           <li key={line.id} data-ux-key={key(line.id)} className="flex min-w-0 flex-col border-t border-(--kr-seam-line) pt-4 pb-1">
             <h3 className={`${KR_LABEL} flex flex-wrap items-center gap-x-2 font-bold!`}>
               {line.who}
-              {time.season === "yearend" && line.when === "jan" ? (
+              {showsDecember(time.season) && line.when === "jan" ? (
                 <span className={`${KR_CAPTION} border border-(--kr-text-muted) px-1.5 font-normal`}>{ui.fromJan}</span>
               ) : null}
             </h3>
