@@ -17,6 +17,8 @@ export async function drawBellPicture({ title, address, fontFamily }: { title: s
     const bell = new Image();
     bell.src = BELL_LAYERS.shells[0];
     await bell.decode();
+    // 화면에 한 번도 쓰지 않은 굵기는 글꼴 조각이 아직 없다.
+    await Promise.all([document.fonts?.load(`700 54px ${fontFamily}`, title), document.fonts?.load(`500 32px ${fontFamily}`, address)]).catch(() => {});
     const canvas = document.createElement("canvas");
     canvas.width = WIDTH;
     canvas.height = HEIGHT;
