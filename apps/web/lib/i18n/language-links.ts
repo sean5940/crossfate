@@ -1,11 +1,13 @@
 /**
  * 언어 고르기 줄이 쓰는 링크 목록이다 (ADR-0076 2.10·6절). 등록표만 읽는 순수 모듈이다.
  */
+import { isTypePageLocale } from "@/content/type-pages/locales";
 import { DEFAULT_LOCALE, enabledLocales, isSupportedLocale, type AppLocale, type SupportedLocale } from "@/i18n/config";
 import type { OperatorLocale } from "@/i18n/locale-route";
 import { isNewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { getGuideArticles } from "@/server/guides/guide-source";
+import { isGuideLang } from "@/server/guides/guide-types";
 import { SITE_LOCALES, type SiteLocale } from "@/server/seo/locales";
 import { listPublicPages } from "@/server/seo/public-pages";
 
@@ -79,7 +81,7 @@ const COMMON_ROUTES = [
   "/type/[slug]",
 ] as const;
 
-/** 한국어와 영어에 다 있는 화면이다. 결제·약관·해설 글·산통 뽑기는 두 언어에만 있다. */
+/** 한국어와 영어에 다 있는 화면이다. 결제·약관·산통 뽑기는 두 언어에만 있다. */
 const SHARED_ROUTES = [
   ...COMMON_ROUTES,
   "/guides",
@@ -102,9 +104,14 @@ const NEWYEAR_ROUTES = [
   "/newyear/r/[token]",
 ] as const;
 
-/** 공통 화면에 그 언어가 가진 신년 화면을 더한다. */
+/** 공통 화면에 그 언어가 가진 신년 화면, 해설 글, 유형 목록을 더한다. */
 function translatedRoutes(locale: OperatorLocale): readonly string[] {
-  return isNewyearLocale(locale) ? [...COMMON_ROUTES, ...NEWYEAR_ROUTES] : COMMON_ROUTES;
+  return [
+    ...COMMON_ROUTES,
+    ...(isNewyearLocale(locale) ? NEWYEAR_ROUTES : []),
+    ...(isGuideLang(locale) ? ["/guides", "/guides/[slug]"] : []),
+    ...(isTypePageLocale(locale) ? ["/type"] : []),
+  ];
 }
 
 /**

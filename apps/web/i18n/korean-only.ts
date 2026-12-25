@@ -2,27 +2,31 @@
  * 한국어에만 있는 화면의 주소다. 다른 언어로 온 방문자를 `/en/…` 으로 옮기면 404 가 뜨므로 옮기지 않고 한국어 화면을 보인다.
  * Worker 진입점이 부르므로 `@/` 별칭을 쓰지 않는다. `LOCALE_ROUTE_TABLE` 과 어긋나지 않는지 시험이 본다.
  */
+import { isTypePageLocale } from "../content/type-pages/locales";
+import { isGuideLang } from "../server/guides/guide-types";
 import { isNewyearLocale } from "./newyear-locales";
 
 /** 아래 주소까지 모두 한국어에만 있는 첫 마디다. `omikuji` 는 `/santong` 으로 넘어가는 옛 한국어 주소라 영어 주소가 없다. */
 const KOREAN_ONLY_SECTIONS: ReadonlySet<string> = new Set(["group", "omikuji"]);
 
-export function koreanOnlyPage(pathname: string): boolean {
+/** `locale` 은 방문자를 보내려는 언어다. 유형 목록은 언어마다 있고 없음이 갈린다. */
+export function koreanOnlyPage(pathname: string, locale = "en"): boolean {
   const segments = pathname.split("/").filter(Boolean);
-  // 유형은 목록만 한국어 전용이고 소개(`/type/<이름>`)는 영어에도 있다.
-  if (segments.length === 1 && segments[0] === "type") return true;
+  // 유형 소개(`/type/<이름>`)는 모든 언어에 있고 목록은 문구가 있는 언어에만 있다.
+  if (segments.length === 1 && segments[0] === "type") return !isTypePageLocale(locale);
   return KOREAN_ONLY_SECTIONS.has(segments[0] ?? "");
 }
 
-/** 한국어와 영어에만 있는 첫 마디다. 해설 글과 약관, 산통 뽑기는 다른 언어 번역이 없다. 결제 화면(`…/checkout`)도 두 언어뿐이다. */
-const KOREAN_ENGLISH_SECTIONS: ReadonlySet<string> = new Set(["guides", "legal", "santong"]);
+/** 한국어와 영어에만 있는 첫 마디다. 약관과 산통 뽑기는 다른 언어 번역이 없다. 결제 화면(`…/checkout`)도 두 언어뿐이다. */
+const KOREAN_ENGLISH_SECTIONS: ReadonlySet<string> = new Set(["legal", "santong"]);
 
 /**
  * 언어 접두어를 뗀 경로와 방문자가 고른 언어를 받는다. 참이면 그 언어 화면이 없어 영어 화면을 보인다.
- * 신년 운세는 번역을 마친 언어(`NEWYEAR_LOCALES`)마다 자기 화면이 있다.
+ * 해설 글은 번역한 언어(`GUIDE_LANGS`)마다, 신년 운세는 번역을 마친 언어(`NEWYEAR_LOCALES`)마다 자기 화면이 있다.
  */
 export function koreanEnglishPage(pathname: string, locale: string): boolean {
   const segments = pathname.split("/").filter(Boolean);
+  if (segments[0] === "guides") return !isGuideLang(locale);
   if (segments[0] === "newyear") return !isNewyearLocale(locale);
   return KOREAN_ENGLISH_SECTIONS.has(segments[0] ?? "") || segments.at(-1) === "checkout";
 }

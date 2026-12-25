@@ -5,10 +5,16 @@
 import { TYPE_KEYS as AXES_TYPE_KEYS, type TimingBand, type TypeKey } from "@crossfate/axes";
 
 import { copyBook } from "./copy";
+import { RICH_LOCALES, type NarrateLocale, type RichLocale } from "./rich/locales";
+import { RICH_TIMING, type TimingPack } from "./rich/timing-packs";
 import type { DirectionCopy } from "./types";
 
-/** 지원 로캘이 늘면 넓힌다. */
-export type NarrateLocale = "ko" | "en";
+/** 지원 로캘은 `rich/locales.ts` 가 정한다. */
+export { NARRATE_LOCALES, RICH_LOCALES, isNarrateLocale, type NarrateLocale } from "./rich/locales";
+
+/** 언어별 자료 묶음에서 칸 하나를 언어마다 꺼낸다. */
+const richTiming = <K extends keyof TimingPack>(key: K): Record<RichLocale, TimingPack[K]> =>
+  Object.fromEntries(RICH_LOCALES.map((locale) => [locale, RICH_TIMING[locale][key]])) as Record<RichLocale, TimingPack[K]>;
 
 /** 결과 화면이 구간마다 보여 주는 고정 문장이다. 화면 명세(brief 5.1절 표)를 글자 그대로 옮겼다. */
 export const TIMING_SENTENCES: Readonly<
@@ -24,6 +30,7 @@ export const TIMING_SENTENCES: Readonly<
     mid: "You tend to bloom in your prime. Things open up once experience has built up.",
     late: "You tend to bloom late. What you build slowly shines brighter over time.",
   },
+  ...richTiming("bands"),
 };
 
 export function timingSentence(band: TimingBand, locale: NarrateLocale): string {
@@ -34,6 +41,7 @@ export function timingSentence(band: TimingBand, locale: NarrateLocale): string 
 export const CURRENT_PHASE_WORDS: Readonly<Record<NarrateLocale, readonly string[]>> = {
   ko: ["현재", "지금", "올해", "요즘", "국면"],
   en: ["now", "current", "this year", "these days", "phase"],
+  ...richTiming("currentPhaseWords"),
 };
 
 /**
@@ -48,9 +56,9 @@ function englishWordPattern(word: string): RegExp {
 
 const ENGLISH_PATTERNS = CURRENT_PHASE_WORDS.en.map((word) => ({ word, pattern: englishWordPattern(word) }));
 
-/** 걸린 낱말을 목록 순서대로 한 번씩 돌려준다. 한국어는 조사가 붙으므로 부분 문자열로 찾는다. */
+/** 걸린 낱말을 목록 순서대로 한 번씩 돌려준다. 영어 밖 언어는 조사가 붙거나 띄어쓰기가 없어 부분 문자열로 찾는다. */
 export function findCurrentPhaseWords(text: string, locale: NarrateLocale): string[] {
-  if (locale === "ko") return CURRENT_PHASE_WORDS.ko.filter((word) => text.includes(word));
+  if (locale !== "en") return CURRENT_PHASE_WORDS[locale].filter((word) => text.includes(word));
   return ENGLISH_PATTERNS.filter(({ pattern }) => pattern.test(text)).map(({ word }) => word);
 }
 
@@ -71,6 +79,7 @@ const E2_MID_SENTENCES: Readonly<Record<NarrateLocale, readonly string[]>> = {
     "Somewhere in the middle you end up standing level with the people who were ahead.",
     "You tend to meet your moment neither too early nor too late.",
   ],
+  ...richTiming("e2Mid"),
 };
 
 const headlineAndPoints = (copy: DirectionCopy): string[] => [copy.headline, ...copy.points];
@@ -102,6 +111,10 @@ export const E2_E3_TRAIT_SENTENCES: Readonly<
 > = {
   ko: traitSentences("ko"),
   en: traitSentences("en"),
+  ...(Object.fromEntries(RICH_LOCALES.map((locale) => [locale, traitSentences(locale)])) as Record<
+    RichLocale,
+    ReturnType<typeof traitSentences>
+  >),
 };
 
 /**

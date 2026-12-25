@@ -38,6 +38,9 @@
  *
  * 골든 대체(feat/type-cell-names): 태어난 날 별명을 다섯 언어로 넓혔다. en·ja·zh-hant·th·vi 결과 골든에 별명·글·근거 문장이,
  * 같은 다섯 언어의 궁합 골든에 계절 별명 두 줄과 근거 한 줄이 더해졌다. 별명 글이 없는 zh-hans·id·ar 은 그대로다.
+ *
+ * 골든 대체(feat/result-type-locales): ja 결과 골든의 성격·재물·시기 문장이 세부형 문장으로 바뀌고 접힌 근거 보기 안에 출처 줄이 붙었다.
+ * ja 결과·궁합 골든의 메뉴에 유형 목록이 더해졌다. ja·zh-hant·zh-hans 결과의 올해 요약은 전각 마침표에서 나눠 한 줄이 세 줄이 됐다. 나머지는 그대로다.
  */
 
 import { existsSync } from "node:fs";

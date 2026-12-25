@@ -9,7 +9,7 @@
 
 import type { TypeKey } from "@crossfate/axes";
 
-import type { NarrateLocale } from "../../timing";
+import type { BaseNarrateLocale } from "../../rich/locales";
 import type { SubtypeSentenceSet } from "../subtype-sentences";
 
 type Pair = readonly [SubtypeSentenceSet, SubtypeSentenceSet];
@@ -1427,7 +1427,7 @@ const E32: Pair = [
 ];
 
 export const SUBTYPE_SENTENCES_17_32: Readonly<
-  Record<NarrateLocale, Readonly<Partial<Record<TypeKey, readonly [SubtypeSentenceSet, SubtypeSentenceSet]>>>>
+  Record<BaseNarrateLocale, Readonly<Partial<Record<TypeKey, readonly [SubtypeSentenceSet, SubtypeSentenceSet]>>>>
 > = {
   ko: {
     "축적-순환-속전-확장-만기": K17,

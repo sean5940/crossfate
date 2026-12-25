@@ -14,7 +14,7 @@ import { KR_BODY, KR_HEADLINE, KR_READING } from "@/components/newyear/kr-ui";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { Button } from "@/components/ui/Button";
 import { ScreenFrame } from "@/components/ui/ScreenFrame";
-import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
+import { isTypePageLocale } from "@/content/type-pages/locales";
 import { appLocaleOf, localePath } from "@/i18n/config";
 import { openLocales } from "@/i18n/locale-route";
 import { pageContext } from "@/i18n/server";
@@ -34,6 +34,7 @@ import { findPublicPage } from "@/server/seo/public-pages";
 import { isIndexingReleased } from "@/server/seo/release";
 import { siteVerificationMetadata } from "@/server/seo/verification";
 import { typeIndexPath } from "@/server/type-pages/type-page-content";
+import { TYPE_PAGE_PACKS } from "@/server/type-pages/type-page-packs";
 
 type Params = { params: Promise<{ locale: string }> };
 
@@ -107,10 +108,10 @@ export default async function Home({ params }: Params) {
             {screenMessages(GUIDE_UI_COPY[guideLinkLang].homeLink)}
           </Button>
         )}
-        {/* 유형 목록은 한국어에만 있다. */}
-        {appLocale === "ko" && (
-          <Button variant="secondary" href={typeIndexPath()} uxKey={`${KEY}.types_link`}>
-            {screenMessages(TYPE_PAGE_UI_COPY_KO.hubLink)}
+        {/* 유형 목록은 문구가 있는 언어에만 있다. */}
+        {isTypePageLocale(appLocale) && (
+          <Button variant="secondary" href={typeIndexPath(appLocale)} uxKey={`${KEY}.types_link`}>
+            {screenMessages(TYPE_PAGE_PACKS[appLocale].ui.hubLink)}
           </Button>
         )}
       </div>

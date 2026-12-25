@@ -298,8 +298,9 @@ describe("근거 보기 구획의 출처 줄 칸", () => {
     expect(creator?.slice(0, 4)).toEqual(["axis:A1", "axis:A2", "axis:A3", "axis:A4"]);
   });
 
-  it("한국어·영어 밖 로캘이면 근거 보기 구획에 출처 줄 칸이 없다", () => {
-    const model = assemble(readingWithEvidence({ locale: "ja" }));
+  it("판정 이름이 없는 로캘이면 근거 보기 구획에 출처 줄 칸이 없고 일본어는 한국어와 같은 줄이 나온다", () => {
+    expect(notedSystems(assemble(readingWithEvidence({ locale: "ja" })))).toEqual(notedSystems(assemble(readingWithEvidence({ locale: "ko" }))));
+    const model = assemble(readingWithEvidence({ locale: "th" }));
     expect(sectionOf(model, "cross_compare")).not.toHaveProperty("sourceNotes");
   });
 

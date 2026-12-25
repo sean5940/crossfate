@@ -24,7 +24,7 @@ describe("사이트맵 항목", () => {
   });
 
   it("해설 글 항목만 lastModified 를 갖고 다른 항목에는 키 자체가 없다", () => {
-    const articles = getGuideArticles();
+    const articles = getGuideArticles().filter((a) => a.lang === "ko" || a.lang === "en");
     const entries = buildSitemap();
     const guideEntries = entries.filter((e) => /\/guides\/[^/]+$/.test(e.url));
     expect(guideEntries).toHaveLength(articles.length);
@@ -74,8 +74,10 @@ describe("사이트맵 항목", () => {
         .filter((e) => e.url.startsWith(`${ORIGIN}/ja`))
         .map((e) => new URL(e.url).pathname.split("/")[2] ?? ""),
     );
-    // 약관과 해설 글은 한국어와 영어에만 있다.
-    expect([...heads].sort()).toEqual(["", "compare", "iljin", "manse", "newyear", "system", "taekil", "type"]);
+    // 약관은 한국어와 영어에만 있다.
+    expect([...heads].sort()).toEqual(["", "compare", "guides", "iljin", "manse", "newyear", "system", "taekil", "type"]);
+    const hub = buildSitemap().find((e) => e.url === `${ORIGIN}/ja/type`);
+    expect(hub?.alternates?.languages).toEqual({ ko: `${ORIGIN}/type`, ja: `${ORIGIN}/ja/type`, "x-default": `${ORIGIN}/type` });
   });
 
   it("일본어가 꺼져 있으면 일본어 홈 주소가 없다", () => {

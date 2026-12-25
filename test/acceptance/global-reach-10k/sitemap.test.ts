@@ -97,7 +97,8 @@ describe("한국어 전용 종류", () => {
     const pages = await publicPages();
 
     expect.soft(PAGE_KIND_LOCALES.omikuji, "뽑기 종류의 언어").toEqual(["ko", "en"]);
-    expect.soft(PAGE_KIND_LOCALES.type_index, "유형 허브 종류의 언어").toEqual(["ko"]);
+    // 유형 허브는 한국어와 일본어에 있고 영어에는 없다. 아래가 영어 짝이 없는지 본다.
+    expect.soft(PAGE_KIND_LOCALES.type_index, "유형 허브 종류의 언어").toEqual(["ko", "ja"]);
 
     const koreanOnly = (kind: PublicPageKind): boolean => {
       const rule = PAGE_KIND_LOCALES[kind];

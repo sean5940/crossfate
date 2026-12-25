@@ -19,7 +19,7 @@ import { TypeSystemsSection } from "@/components/type-pages/TypeSystemsSection";
 import { Button } from "@/components/ui/Button";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid, patchClass } from "@/components/ui/Patch";
-import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
+import { isTypePageLocale } from "@/content/type-pages/locales";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext, pageLocale } from "@/i18n/server";
@@ -27,12 +27,12 @@ import { hasTypeArt } from "@/lib/typeArt";
 import { shownAsLine } from "@/lib/typeShownNames";
 import { fromSlug, toSlug } from "@/lib/typeSlug";
 import { crossLocaleTypeSlug } from "@/lib/typeSlugRedirect";
-import { birthInputPath } from "@/server/guides/guide-routing";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { faqItemsFor } from "@/server/seo/faq-items";
 import { faqJsonLdBlock, webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { findPublicPage } from "@/server/seo/public-pages";
 import { typeDomainBody, typePageDescription, typePageTitle, typeSystemRows } from "@/server/type-pages/type-page-content";
+import { TYPE_PAGE_PACKS } from "@/server/type-pages/type-page-packs";
 import { typeProfile } from "@/server/type-pages/type-profiles";
 import { typePageUxKey, type TypePageUxElement } from "@/server/type-pages/ux-key";
 
@@ -70,10 +70,10 @@ export async function generateStaticParams({
 
 /**
  * 메타 설명과 WebPage 블록의 설명이 같은 문장이도록 한 곳에서 만든다.
- * 한국어는 네 체계에서 자주 나오는 값을 담은 설명이고 영어는 지금 문구 그대로다.
+ * 네 체계 풀이가 있는 언어는 자주 나오는 값을 담은 설명이고 그 밖의 언어는 유형 한 줄로 만든 설명이다.
  */
 function descriptionOf(locale: Locale, template: string, found: { key: string; type: { name: string; blurb: string } }): string {
-  if (locale === "ko") return typePageDescription(found.key as TypeKey);
+  if (isTypePageLocale(locale)) return typePageDescription(found.key as TypeKey, locale);
   return fmt(template, { name: found.type.name, blurb: found.type.blurb });
 }
 
@@ -87,10 +87,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   }
 
   const page = findPublicPage(`type:${found.key}`);
-  // 한국어 레이아웃에 title.template 이 없어 뒷붙이를 여기서 붙인다. publicPageTitle 도 같은 식이다(impl TASK-1 D2).
+  // 레이아웃에 title.template 이 없어 뒷붙이를 여기서 붙인다. publicPageTitle 도 같은 식이다(impl TASK-1 D2).
   const title =
-    locale === "ko"
-      ? `${typePageTitle(found.key as TypeKey)}${ui.meta.titleSuffix}`
+    isTypePageLocale(locale)
+      ? `${typePageTitle(found.key as TypeKey, locale)}${ui.meta.titleSuffix}`
       : fmt(ui.typePage.metaTitle, { name: found.type.name });
   return {
     title,
@@ -132,10 +132,10 @@ export default async function TypePage({ params }: Params) {
   });
 
   const shownAs = shownAsLine(found.key as TypeKey, locale);
-  // 네 체계 절·예시·FAQ·버튼 셋은 한국어 유형 페이지에만 그린다. 영어판은 지금 모양 그대로다.
-  const isKo = locale === "ko";
+  // 네 체계 절·예시·FAQ·버튼 셋은 그 문구가 있는 언어에만 그린다. 그 밖의 언어판은 지금 모양 그대로다.
+  const introLocale = isTypePageLocale(locale) ? locale : null;
   const typeKey = found.key as TypeKey;
-  const birthHref = birthInputPath("ko");
+  const birthHref = localePath(locale, "/birth");
   const publicPage = findPublicPage(`type:${found.key}`);
 
   const ld = webPageJsonLdBlock(
@@ -144,8 +144,8 @@ export default async function TypePage({ params }: Params) {
     descriptionOf(locale, t.metaDescription, found),
   );
   // 화면 FAQ 와 FAQPage 블록이 같은 목록을 받아 질문·답과 순서가 같다.
-  const faqItems = isKo && publicPage ? faqItemsFor(publicPage, "ko") : null;
-  const faqLd = faqItems ? faqJsonLdBlock(publicPage, "ko", faqItems) : null;
+  const faqItems = introLocale && publicPage ? faqItemsFor(publicPage, introLocale) : null;
+  const faqLd = faqItems ? faqJsonLdBlock(publicPage, locale, faqItems) : null;
 
   return (
     <PageFrame locale={locale} pathname={`/type/${toSlug(found.type.name)}`}>
@@ -165,11 +165,11 @@ export default async function TypePage({ params }: Params) {
               name={found.type.name}
               size={180}
               available={hasTypeArt(found.type.art)}
-              uxKey={isKo ? TYPE_ART_UX_KEYS.typePageArt : undefined}
+              uxKey={introLocale ? TYPE_ART_UX_KEYS.typePageArt : undefined}
             />
           </div>
 
-          <h1 data-ux-key={isKo ? typePageUxKey("page_title") : undefined} className={`mt-4 ${KR_DISPLAY}`}>
+          <h1 data-ux-key={introLocale ? typePageUxKey("page_title") : undefined} className={`mt-4 ${KR_DISPLAY}`}>
             {found.type.name}
           </h1>
           <p className={`mt-3 ${KR_BODY}`}>{found.type.blurb}</p>
@@ -179,24 +179,24 @@ export default async function TypePage({ params }: Params) {
           {shownAs && <p className={`mt-2 ${KR_CAPTION} text-(--kr-text-muted)`}>{shownAs}</p>}
         </Patch>
 
-        {isKo && (
+        {introLocale && (
           <>
             {/* 다른 유형 페이지로 옮겨 가도 새로 보낸다(key 가 바뀌면 다시 마운트된다). */}
             <TrackOnMount key={typeKey} event="type_page_view" params={{ type_key: typeKey }} />
             <div className="mt-6">
               <TypeCtaLink typeKey={typeKey} position="top" href={birthHref} variant="primary">
-                {TYPE_PAGE_UI_COPY_KO.ctaLabel}
+                {TYPE_PAGE_PACKS[introLocale].ui.ctaLabel}
               </TypeCtaLink>
             </div>
           </>
         )}
 
         <PatchGrid columns={1} className="mt-6">
-          {isKo && (
+          {introLocale && (
             <>
-              <TypeSystemsSection rows={typeSystemRows(typeKey)} />
-              <TypeSystemsCta typeKey={typeKey} href={birthHref} />
-              <TypeExamplesSection examples={typeProfile(typeKey).examples} />
+              <TypeSystemsSection rows={typeSystemRows(typeKey, introLocale)} locale={introLocale} />
+              <TypeSystemsCta typeKey={typeKey} href={birthHref} locale={introLocale} />
+              <TypeExamplesSection examples={typeProfile(typeKey).examples} locale={introLocale} />
             </>
           )}
 
@@ -233,22 +233,22 @@ export default async function TypePage({ params }: Params) {
           {/* 이 페이지는 유형의 큰 틀만 보여준다. 개인 결과는 훨씬 잘게 갈린다. */}
           <section data-ui="patch" className={patchClass("kr-yeonchija")}>
             <p className={KR_BODY}>{fmt(t.note, { name: found.type.name })}</p>
-            {/* 한국어판은 이 버튼 대신 FAQ 뒤 맨 아래 버튼을 둔다. 한 자리에 같은 버튼 둘을 두지 않는다. */}
-            {!isKo && (
+            {/* 네 체계 풀이가 있는 언어판은 이 버튼 대신 FAQ 뒤 맨 아래 버튼을 둔다. 한 자리에 같은 버튼 둘을 두지 않는다. */}
+            {!introLocale && (
               <Button href={localePath(locale, "/birth")} className="mt-4">
                 {t.cta}
               </Button>
             )}
           </section>
 
-          {isKo && faqItems && <TypeFaqSection items={faqItems} />}
+          {introLocale && faqItems && <TypeFaqSection items={faqItems} locale={introLocale} />}
         </PatchGrid>
 
-        {isKo && (
+        {introLocale && (
           <div className="mt-6">
             {/* 채운 버튼은 화면에 하나만 둔다. 맨 위 버튼과 같은 행동이라 여기서는 채우지 않는다. */}
             <TypeCtaLink typeKey={typeKey} position="bottom" href={birthHref} variant="outline">
-              {TYPE_PAGE_UI_COPY_KO.ctaLabel}
+              {TYPE_PAGE_PACKS[introLocale].ui.ctaLabel}
             </TypeCtaLink>
           </div>
         )}
@@ -269,7 +269,7 @@ export default async function TypePage({ params }: Params) {
               ))}
           </ul>
         </section>
-        {locale === "ko" && <TypeIndexLink uxKey={typePageUxKey("hub_link")} />}
+        {introLocale && <TypeIndexLink uxKey={typePageUxKey("hub_link")} locale={introLocale} />}
       </div>
     </PageFrame>
   );

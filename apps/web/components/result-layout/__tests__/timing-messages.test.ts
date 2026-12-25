@@ -45,8 +45,14 @@ describe("진입 문구 틀 채우기", () => {
     expect(luckDeepEntryLabel("en", "2,900원")).toBe("See your life flow in 10-year steps");
   });
 
-  it("번역이 없는 로캘 id 이면 영어 틀이 나온다", () => {
-    expect(getTimingMessages("ja")).toBe(TIMING_MESSAGES_EN);
+  it("번역한 로캘은 그 언어 틀이 나오고 화면이 없는 로캘은 영어 틀이 나온다", () => {
+    for (const locale of ["ja", "zh-hant", "th", "vi"] as const) {
+      const { entryLabel } = getTimingMessages(locale);
+      expect(entryLabel, locale).not.toBe("");
+      expect(entryLabel, locale).not.toBe(TIMING_MESSAGES_EN.entryLabel);
+      expect(entryLabel, locale).not.toMatch(/[가-힣]/);
+    }
+    expect(getTimingMessages("id" as never)).toBe(TIMING_MESSAGES_EN);
   });
 
   it("로캘 자리에 Object.prototype 키 toString 이 오면 사전이 새지 않고 영어 틀이 나온다", () => {

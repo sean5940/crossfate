@@ -16,6 +16,11 @@ const guide = (slug: string): ClusterRef => ({ kind: "guide", slug });
 const system = (slug: string): ClusterRef => ({ kind: "system", slug });
 const compare = (slug: string): ClusterRef => ({ kind: "compare", slug });
 
+/** 표는 한국어·영어 두 벌이다. 다른 언어는 영어 표를 따른다. */
+export function clusterTableLocale(locale: string): "ko" | "en" {
+  return locale === "ko" ? "ko" : "en";
+}
+
 export const CLUSTER_RELATED: Readonly<Record<"ko" | "en", Readonly<Record<string, readonly ClusterRef[]>>>> = {
   ko: {
     "system:saju": [guide("what-is-saju"), guide("day-master"), compare("saju-vs-western")],

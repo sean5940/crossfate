@@ -1,3 +1,4 @@
+import { isTypePageLocale } from "@/content/type-pages/locales";
 import { getFaq } from "@/lib/faq";
 import { typeFaqItems, typeKeyForSlug } from "@/server/type-pages/type-page-content";
 
@@ -11,16 +12,16 @@ function stripMarkup(text: string): string {
   return text.replace(/<[^>]*>/g, "");
 }
 
-/** 한국어 유형 페이지의 FAQ. 유형을 못 찾거나 문답이 없으면 null 이다. */
+/** 유형 페이지의 FAQ. 문답이 없는 언어이거나 유형을 못 찾거나 문답이 없으면 null 이다. */
 function typeFaqItemsFor(page: PublicPage, locale: SiteLocale): readonly FaqItem[] | null {
-  if (locale !== "ko" || page.paths.get("ko") === undefined || page.slug === null) return null;
+  if (!isTypePageLocale(locale) || page.paths.get(locale) === undefined || page.slug === null) return null;
   const typeKey = typeKeyForSlug(page.slug);
   if (typeKey === null) return null;
-  const items = typeFaqItems(typeKey);
+  const items = typeFaqItems(typeKey, locale);
   return items.length === 0 ? null : items;
 }
 
-/** FAQ 를 보이는 페이지(홈과 한국어 유형 페이지)의 목록. 그 밖의 페이지와 그 언어판이 없는 홈은 null 이다. */
+/** FAQ 를 보이는 페이지(홈과 유형 페이지)의 목록. 그 밖의 페이지와 그 언어판이 없는 홈은 null 이다. */
 export function faqItemsFor(page: PublicPage, locale: SiteLocale): readonly FaqItem[] | null {
   if (page.kind === "type") return typeFaqItemsFor(page, locale);
   if (page.kind !== "home") return null;
