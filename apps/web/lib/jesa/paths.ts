@@ -2,3 +2,5 @@
 export const JESA_PATH = "/jesa";
 export const JESA_SANG_PATH = "/jesa/sang";
 export const JESA_JIBANG_PATH = "/jesa/jibang";
+/** 고른 날짜는 주소에 싣지 않는다. */
+export const JESA_49JAE_PATH = "/jesa/49jae";

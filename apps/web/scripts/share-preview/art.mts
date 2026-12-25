@@ -392,6 +392,34 @@ function strokesArt({ known }: Extract<ShareArt, { kind: "strokes" }>, fontFile:
   return { type: "img", props: { src: `data:image/png;base64,${Buffer.from(png).toString("base64")}`, width: ART_WIDTH, height: board.height } };
 }
 
+/** 과자를 높이 괸 잔칫상이다. 켜 셋에 띠를 둘러 이름과 나이를 적고 위에 대추 고임을 얹는다. */
+function feastArt({ tiers, basis }: Extract<ShareArt, { kind: "feast" }>, fontFile: string, family: string): Box {
+  const [width, height, tier, column] = [470, 480, 104, 300];
+  const left = (width - column) / 2;
+  const floor = 408;
+  const ink = COLOR["kr-ottchil"];
+  const line = `stroke="${COLOR["kr-seam-day"]}" stroke-width="3"`;
+  const label = (text: string, x: number, y: number, size: number, anchor: string, fill = ink): string =>
+    `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" font-family="${family}" fill="${fill}" text-anchor="${anchor}">${text}</text>`;
+  const sweets: readonly KrColorToken[] = ["kr-chija-mid", "kr-yeonjjok", "kr-hongwha", "kr-saemosi", "kr-yeonssuk"];
+  /** 띠 위아래로 보이는 과자 한 줄이다. 줄마다 색을 하나씩 밀어 놓는다. */
+  const sweetRow = (y: number, shift: number): string =>
+    Array.from({ length: 10 }, (_, i) => `<rect x="${left + i * 30}" y="${y}" width="30" height="20" rx="4" fill="${COLOR[sweets[(i + shift) % sweets.length] ?? "kr-saemosi"]}" ${line}/>`).join("");
+  const stack = tiers.map(({ name, age }, i) => {
+    const top = floor - tier * (i + 1);
+    const band = `<rect x="${left - 4}" y="${top + 20}" width="${column + 8}" height="${tier - 40}" fill="${COLOR["kr-saemosi"]}" ${line}/>`;
+    return sweetRow(top, i) + sweetRow(top + tier - 20, i + 2) + band + label(name, left + 24, top + 67, 40, "start") + label(age, left + column - 24, top + 69, 48, "end");
+  });
+  const top = floor - tier * tiers.length;
+  const dates = [[-52, 14], [0, 14], [52, 14], [-26, 38], [26, 38], [0, 60]].map(([x = 0, up = 0]) => `<ellipse cx="${width / 2 + x}" cy="${top - up}" rx="25" ry="15" fill="${COLOR["kr-somok"]}" ${line}/>`);
+  const table =
+    `<rect x="40" y="${floor}" width="${width - 80}" height="22" fill="${ink}"/>` +
+    [70, width - 98].map((x) => `<rect x="${x}" y="${floor + 22}" width="28" height="50" fill="${ink}"/>`).join("");
+  const source = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="${COLOR["kr-chija"]}"/>${stack.join("")}${dates.join("")}${table}${label(basis, width / 2, floor + 58, 28, "middle")}</svg>`;
+  const png = new Resvg(source, { fitTo: { mode: "width", value: ART_WIDTH }, font: { fontFiles: [fontFile], loadSystemFonts: false, defaultFontFamily: family } }).render().asPng();
+  return { type: "img", props: { src: `data:image/png;base64,${Buffer.from(png).toString("base64")}`, width: ART_WIDTH, height: ART_HEIGHT } };
+}
+
 /** 화면의 그림이 쓰는 `var(--kr-…)` 와 `color-mix` 를 색 값으로 바꾼다. 그리는 도구가 둘을 읽지 못한다. */
 function solid(markup: string): string {
   let text = markup.replace(/var\(--(kr-[a-z-]+)\)/g, (_, token: KrColorToken) => COLOR[token]);
@@ -483,6 +511,8 @@ export async function drawArt(art: ShareArt, fontFile: string, family: string): 
       return pairArt(art);
     case "strokes":
       return strokesArt(art, fontFile, family);
+    case "feast":
+      return feastArt(art, fontFile, family);
     case "table":
       return tableArt(art);
     case "jibang":

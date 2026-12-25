@@ -36,7 +36,7 @@ const paper = async (script: "hangul" | "hanja") => within(await waitFor(() => {
   if (found === null) throw new Error("아직 없다");
   return found;
 }));
-const buttons = (scope: ReturnType<typeof within>) => scope.queryAllByRole("button").map((button) => button.getAttribute("aria-label"));
+const buttons = (scope: ReturnType<typeof within>) => scope.queryAllByRole("button").map((button: HTMLElement) => button.getAttribute("aria-label"));
 
 beforeEach(() => {
   window.print = vi.fn();

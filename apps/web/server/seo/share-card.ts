@@ -28,6 +28,8 @@ export type ShareArt =
   | { kind: "pair"; a: number; b: number }
   /** 획수 조각과 빈 조각이 번갈아 놓인 이름 궁합 판이다. */
   | { kind: "strokes"; known: readonly number[] }
+  /** 높이 괸 잔칫상이다. 켜마다 띠를 두르고 나이를 적는다. 아래부터 차례다. */
+  | { kind: "feast"; tiers: readonly { name: string; age: string }[]; basis: string }
   /** 나무 상에 놓은 그릇이다. 화면의 상과 같은 그림을 쓴다. */
   | { kind: "table"; rows: readonly (readonly DishKind[])[] }
   /** 지방 종이 두 장이다. 누구의 지방도 아니게 본관 자리를 비우고 끝의 「신위」 만 쓴다. */

@@ -10,6 +10,8 @@
     "./anniversary": "./src/anniversary/index.ts",
     "./birth-year": "./src/birth-year/index.ts",
     "./birth-year/age": "./src/birth-year/age.ts",
+    "./birth-year/feasts": "./src/birth-year/feasts.ts",
+    "./birth-year/korean-life": "./src/birth-year/korean-life.ts",
     "./date-tools": "./src/date-tools.ts",
     "./hangul-name/en": "./src/hangul-name/en.ts",
     "./hangul-name/ja": "./src/hangul-name/ja.ts",

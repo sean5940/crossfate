@@ -38,6 +38,7 @@ describe("바닥글 링크", () => {
       "택일 /taekil",
       "2027년 손 없는 날 달력 /taekil/sonnal",
       "만 나이 계산기와 나이표 /age",
+      "환갑·칠순·팔순 나이 /hwangap",
       "2027년 삼재띠 /samjae",
       "띠 순서 /zodiac",
       "신살 찾기 /sinsal",
@@ -45,6 +46,7 @@ describe("바닥글 링크", () => {
       "제사상 차림 /jesa/sang",
       "제사 순서 /jesa",
       "지방 쓰는 법 /jesa/jibang",
+      "49재와 삼우제 날짜 /jesa/49jae",
     ]);
     expect(reading.map(({ label, href }) => `${label} ${href}`)).toEqual([
       "2027년은 붉은 양의 해 /year/2027",
@@ -57,8 +59,8 @@ describe("바닥글 링크", () => {
   it.each(SUPPORTED_LOCALES.filter(isAppLocale))("%s 바닥글은 등록표에 있는 그 언어 주소만 내고 이름이 겹치지 않는다", (locale) => {
     const known = new Set(listPublicPages().flatMap((page) => page.paths.get(locale) ?? []));
     const links = Object.values(footerLinks(locale)).flat();
-    // 나이표와 삼재와 신살과 제사 쪽 셋은 한국어에만 있다. 2027년 소개는 영어와 일본어에도 있고 한국 이름은 영어와 일본어에만 있다. 계산 방법과 음력 변환과 띠 순서와 띠 궁합과 두 생일 궁합과 이름 궁합과 토정비결 조견표와 인사말은 셋에 모두 있다.
-    expect(links).toHaveLength(locale === "ko" ? 25 : locale === "en" || locale === "ja" ? 20 : 10);
+    // 나이표와 환갑과 삼재와 신살과 제사 쪽 넷은 한국어에만 있다. 2027년 소개는 영어와 일본어에도 있고 한국 이름은 영어와 일본어에만 있다. 계산 방법과 음력 변환과 띠 순서와 띠 궁합과 두 생일 궁합과 이름 궁합과 토정비결 조견표와 인사말은 셋에 모두 있다.
+    expect(links).toHaveLength(locale === "ko" ? 27 : locale === "en" || locale === "ja" ? 20 : 10);
     for (const { href, label } of links) {
       expect(known.has(href), `${label} ${href}`).toBe(true);
       expect(label.trim()).not.toBe("");

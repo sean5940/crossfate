@@ -2,7 +2,7 @@
 import type { JesaLocale } from "@/i18n/jesa-locales";
 
 /** 공개 페이지 등록표의 이름과 같다. */
-export type JesaPageKind = "jesa" | "jesa_sang" | "jesa_jibang";
+export type JesaPageKind = "jesa" | "jesa_sang" | "jesa_jibang" | "jesa_49jae";
 
 export interface JesaTexts {
   /** 화면 제목이자 바닥글 이름이다. */
@@ -22,6 +22,13 @@ const TEXTS: Readonly<Record<JesaLocale, Readonly<Record<JesaPageKind, JesaTexts
       description: "기제사 상과 설·추석 차례상에 무엇을 어디에 놓는지 그림으로 봐요. 전과 홍동백서의 근거, 혼자 차리는 작은 상도 적었어요.",
       shareTitle: "제사상 차림, 무엇을 어디에 놓나요",
       shareLine: "기제사 상과 설·추석 차례상을 그림으로 봐요",
+    },
+    jesa_49jae: {
+      heading: "49재와 삼우제 날짜",
+      title: "49재(49제) 계산기, 삼우제(삼오제) 날짜와 첫 기일",
+      description: "돌아가신 날과 장례 날을 고르면 49재와 삼우제(삼오제), 일곱 번의 재, 백일, 첫 기일이 며칠인지 바로 나와요. 첫 기일은 음력과 양력을 함께 적었어요.",
+      shareTitle: "49재와 삼우제, 며칠인가요",
+      shareLine: "돌아가신 날과 장례 날로 세어 봐요",
     },
     jesa: {
       heading: "제사 순서",

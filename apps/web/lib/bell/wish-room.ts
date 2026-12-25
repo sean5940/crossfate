@@ -1,6 +1,7 @@
 /** 소원줄을 서버와 주고받는 자리다. 브라우저에서 쓴다. 실패는 던지지 않고 값으로 알린다. */
+import { isOwnWish } from "./own-wish";
 import { BELL_WAIT_MS } from "./room";
-import { WISH_COUNT, WISH_LAST_DAY, WISH_SEASON, isWish } from "./wish";
+import { SECRET_WISH, WISH_COUNT, WISH_LAST_DAY, WISH_SEASON, isWish } from "./wish";
 
 const WISHES_API = "/api/bell/wishes";
 
@@ -33,7 +34,7 @@ export function readWishes(): Promise<WishAnswer> {
   return ask();
 }
 
-/** 한 장 건다. 돌아온 `total` 이 방금 건 장의 차례다. */
+/** 한 장 건다. 직접 쓴 소원도 번호만 보낸다. 돌아온 `total` 이 방금 건 장의 차례다. */
 export function hangWish(wish: number): Promise<WishAnswer> {
   return ask({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wish }) });
 }
@@ -44,6 +45,8 @@ export interface MyWish {
   ordinal: number;
   /** 건 날(이 기기의 날짜) */
   day: string;
+  /** 직접 쓴 글. 이 브라우저에만 남고 서버에는 보내지 않는다. */
+  own?: string;
 }
 
 const MINE_KEY = `bell:wish:${WISH_SEASON}`;
@@ -59,7 +62,8 @@ export function readMyWish(): MyWish | null {
   try {
     const saved = JSON.parse(globalThis.localStorage?.getItem(MINE_KEY) ?? "null") as Partial<MyWish> | null;
     if (saved === null || !isWish(saved.wish) || !Number.isInteger(saved.ordinal) || Number(saved.ordinal) < 1 || typeof saved.day !== "string") return null;
-    return { wish: saved.wish, ordinal: Number(saved.ordinal), day: saved.day };
+    const own = saved.wish === SECRET_WISH && isOwnWish(saved.own) ? saved.own : undefined;
+    return { wish: saved.wish, ordinal: Number(saved.ordinal), day: saved.day, own };
   } catch {
     return null;
   }

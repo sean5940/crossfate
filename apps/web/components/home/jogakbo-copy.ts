@@ -2,6 +2,7 @@
 import { newyearCopy } from "@/components/newyear/newyear-copy";
 import { dateToolCopy } from "@/content/date-tools";
 import { featureExpressions } from "@/content/expressions";
+import { HWANGAP_ENTRY } from "@/content/hwangap/entry";
 import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
 import { NAME_MATCH_ENTRY } from "@/content/name-match/entry";
 import { PAIR_MATCH_ENTRY } from "@/content/pair-match/entry";
@@ -52,6 +53,7 @@ const DATE_TOOL_OF: Readonly<Partial<Record<FeatureEntryKey, DateTool>>> = {
 export const HOME_FEATURE_COPY_KO: Readonly<Partial<Record<FeatureEntryKey, FeatureCopy>>> = {
   newyear: { name: "2027 신년 운세", desc: "토정비결과 띠·삼재로 올해를 봐요" },
   age: { name: "만 나이 계산기", desc: "태어난 날로 오늘 나이와 띠를 봐요" },
+  hwangap: HWANGAP_ENTRY,
 };
 
 /** 입구 하나의 이름과 설명이다. 날짜 도구 셋은 모든 언어가 도구의 글을 쓴다. 나머지 영어는 표현 자료의 이름을 잇고 첫 기능의 소개를 쓴다. 글이 없으면 null 이다. */

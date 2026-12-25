@@ -1,6 +1,7 @@
 /** 소원 글이 적힌 큰 소원지 그림이다. 브라우저에서만 쓴다. 저장하는 그림과 미리 굽는 공유 그림(`scripts/bell-art/bake-wishes.mjs`)이 함께 쓴다. */
 import { KR_TOKENS } from "@/lib/design/kr-tokens";
 
+import { visibleLetters } from "./own-wish";
 import { SECRET_WISH, wishPaper } from "./wish";
 import { drawPaperGlow, drawRope, drawStrawTail, drawWishPaper } from "./wish-paint";
 
@@ -31,10 +32,63 @@ function balance(g: CanvasRenderingContext2D, text: string, width: number): stri
   return rows;
 }
 
+/** 직접 쓴 글을 적는 줄 수와 가장 작은 글자다. 빈칸 없는 예순 글자도 이 안에 든다. */
+const OWN_ROWS = 4;
+const OWN_SMALLEST = 0.4;
+/** 줄 첫머리에 두지 않는 글자다. 닫는 부호와 일본어의 작은 가나·긴소리표다. */
+const NOT_FIRST = /^[\p{Pe}\p{Pf}.,!?:;~\u2026\u3001\u3002\uff01\uff0c\uff0e\uff1a\uff1b\uff1f\u30fc\u3005\u3041\u3043\u3045\u3047\u3049\u3063\u3083\u3085\u3087\u30a1\u30a3\u30a5\u30a7\u30a9\u30c3\u30e3\u30e5\u30e7]/u;
+
+/** 직접 쓴 글을 낱말 사이에서 나눈다. 한 낱말이 폭보다 길면 글자에서 나눈다. */
+function wrapOwn(g: CanvasRenderingContext2D, text: string, width: number): string[] {
+  const fits = (row: string) => g.measureText(row).width <= width;
+  const rows: string[] = [];
+  let row = "";
+  for (const word of text.split(" ")) {
+    const next = row === "" ? word : `${row} ${word}`;
+    if (fits(next)) {
+      row = next;
+      continue;
+    }
+    if (row !== "") rows.push(row);
+    row = "";
+    for (const letter of visibleLetters(word)) {
+      if (row === "" || fits(row + letter)) row += letter;
+      else {
+        const letters = visibleLetters(row);
+        const carried = NOT_FIRST.test(letter) && letters.length > 1 ? (letters.pop() ?? "") : "";
+        rows.push(letters.join(""));
+        row = carried + letter;
+      }
+    }
+  }
+  return [...rows, row];
+}
+
+/** 직접 쓴 글이 네 줄 안에 드는 가장 큰 글자를 고른다. 그래도 넘치는 글은 네 줄로 나누고 그릴 때 폭에 맞춰 좁힌다. */
+export function fitOwn(g: CanvasRenderingContext2D, text: string, width: number, size: number, fontFamily: string): { lines: string[]; scale: number } {
+  for (let scale = 1; scale >= OWN_SMALLEST; scale -= 0.04) {
+    g.font = `700 ${Math.round(size * scale)}px ${fontFamily}`;
+    let lines = wrapOwn(g, text, width);
+    if (lines.length > OWN_ROWS) continue;
+    // 줄 수를 늘리지 않으면서 폭을 줄여 끝 줄에 한두 글자만 남지 않게 한다. 한 줄에 들던 낱말을 쪼갤 만큼은 줄이지 않는다.
+    const longest = Math.max(...text.split(" ").map((word) => g.measureText(word).width).filter((wide) => wide <= width), width * 0.5);
+    for (let narrow = width * 0.96; narrow > longest; narrow *= 0.96) {
+      const next = wrapOwn(g, text, narrow);
+      if (next.length > lines.length) break;
+      lines = next;
+    }
+    return { lines, scale };
+  }
+  const letters = visibleLetters(text), each = Math.ceil(letters.length / OWN_ROWS);
+  return { lines: Array.from({ length: OWN_ROWS }, (_, i) => letters.slice(i * each, (i + 1) * each).join("")), scale: OWN_SMALLEST };
+}
+
 /** 소원의 글. `rows` 는 글쓴이가 줄을 미리 나눠 둔 것이다. */
 export interface WishText {
   text: string;
   rows?: readonly string[];
+  /** 직접 쓴 글이다. 말로 못 할 소원의 번호로 걸리지만 그림에서는 종이를 펼쳐 적는다. */
+  own?: boolean;
 }
 
 /** 매듭에 닿지 않게 세 줄 안에 드는 가장 큰 글자를 고른다. */
@@ -63,8 +117,9 @@ export interface WishScene {
 export function drawLetter(g: CanvasRenderingContext2D, letter: WishText, at: { x: number; y: number; width: number; size: number; line: number }, fontFamily: string): void {
   g.textAlign = "center";
   g.fillStyle = COLORS["kr-ottchil"];
-  const { lines, scale } = fitText(g, letter, at.width - at.size * 1.6, at.size, fontFamily);
-  lines.forEach((row, i) => g.fillText(row, at.x, at.y + (i - (lines.length - 1) / 2) * at.line * scale));
+  const width = at.width - at.size * 1.6;
+  const { lines, scale } = letter.own ? fitOwn(g, letter.text, width, at.size, fontFamily) : fitText(g, letter, width, at.size, fontFamily);
+  lines.forEach((row, i) => g.fillText(row, at.x, at.y + (i - (lines.length - 1) / 2) * at.line * scale, letter.own ? width : undefined));
 }
 
 /** 두 장이 나란히 걸리면 뒷자락이 바깥으로 비어져 나와 옆 종이의 글을 가리지 않는다. */
@@ -78,7 +133,7 @@ export interface WishSheet {
   letter: WishText;
 }
 
-/** 새끼줄에 걸린 소원지 한 장과 그 위의 글을 그린다. 말로 못 할 소원은 접힌 종이만 그린다. */
+/** 새끼줄에 걸린 소원지 한 장과 그 위의 글을 그린다. 말로 못 할 소원은 직접 쓴 글이 있을 때만 펼친다. */
 export function paintWishScene(g: CanvasRenderingContext2D, scene: WishScene, wish: number, letter: WishText, fontFamily: string): void {
   paintSheets(g, scene, [{ wish, letter }], fontFamily);
 }
@@ -102,7 +157,7 @@ function paintSheets(g: CanvasRenderingContext2D, scene: WishScene, sheets: read
   });
   sheets.forEach(({ wish, letter }, i) => {
     const x = center(i);
-    const folded = wish === SECRET_WISH;
+    const folded = wish === SECRET_WISH && letter.own !== true;
     g.save();
     g.translate(x, at(x));
     drawWishPaper(g, { width: paper.knot, length: paper.length, rope, token: wishPaper(wish), folded, seed: wish, strip: paper.width / paper.knot, lean: outward(i, sheets.length) });

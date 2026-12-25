@@ -8,7 +8,7 @@ import { CHANGE, CHARYE_ORDER, GIJE, ORDER_SOURCES, type OrderStep, PRAYER, SHOR
 import { jesaTexts } from "@/content/jesa/seo";
 import type { JesaLocale } from "@/i18n/jesa-locales";
 import { publicPath } from "@/i18n/public-path";
-import { JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
+import { JESA_49JAE_PATH, JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
 import { findPublicPage } from "@/server/seo/public-pages";
 
 import { ANCHOR, Basis, CELL, HEAD_CELL, Items, JesaFrame, More, READ, SeeJibang, SendPiece, Sources } from "./parts";
@@ -66,6 +66,7 @@ export function OrderPage({ locale }: { locale: JesaLocale }): JSX.Element {
           page="order"
           links={[
             { key: "sang", label: JESA_ENTRY[locale].seeSang, href: publicPath(locale, JESA_SANG_PATH) },
+            { key: "49jae", label: JESA_ENTRY[locale].see49jae, href: publicPath(locale, JESA_49JAE_PATH) },
             { key: "lunar", label: JESA_COMMON.toLunar, href: findPublicPage("lunar")?.paths.get(locale) },
           ]}
         />

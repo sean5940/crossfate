@@ -14,7 +14,7 @@ import { publicPath } from "@/i18n/public-path";
 import { todayInKorea } from "@/lib/date-tools/today";
 import { BOARD_KEYS, type BoardKey } from "@/lib/jesa/boards";
 import { type FeastKey, nextFeast } from "@/lib/jesa/next-day";
-import { JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
+import { JESA_49JAE_PATH, JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
 import { CALENDAR_YEAR } from "@/server/calendar/year-calendar";
 import { findPublicPage } from "@/server/seo/public-pages";
 
@@ -56,6 +56,7 @@ export function SangPage({ locale, now }: { locale: JesaLocale; now: Date }): JS
           page="sang"
           links={[
             { key: "order", label: JESA_ENTRY[locale].seeOrder, href: publicPath(locale, JESA_PATH) },
+            { key: "49jae", label: JESA_ENTRY[locale].see49jae, href: publicPath(locale, JESA_49JAE_PATH) },
             { key: "calendar", label: fmt(JESA_COMMON.toCalendar, { year: CALENDAR_YEAR }), href: findPublicPage(`calendar:${CALENDAR_YEAR}`)?.paths.get(locale) },
             { key: "lunar", label: JESA_COMMON.toLunar, href: findPublicPage("lunar")?.paths.get(locale) },
           ]}

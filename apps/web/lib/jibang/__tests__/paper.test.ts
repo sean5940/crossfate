@@ -14,15 +14,15 @@ const every = (visit: (name: string, cells: ReturnType<typeof placeCells>) => vo
 describe("종이 위 글자 자리", () => {
   it("모든 글자와 빈자리가 종이 안에 들고 위아래로 겹치지 않는다", () => {
     every((name, cells) => {
-      let before: { line: number; bottom: number } | null = null;
+      const bottoms = new Map<number, number>();
       for (const cell of cells) {
         const half = ("gapHeight" in cell ? cell.gapHeight : cell.size) / 2;
         expect(cell.y - half, name).toBeGreaterThanOrEqual(14);
         expect(cell.y + half, name).toBeLessThanOrEqual(PAPER.height - 14);
         expect(cell.x - cell.size / 2, name).toBeGreaterThan(5);
         expect(cell.x + cell.size / 2, name).toBeLessThan(PAPER.width - 5);
-        if (before?.line === cell.line) expect(cell.y - half, name).toBeGreaterThan(before.bottom);
-        before = { line: cell.line, bottom: cell.y + half };
+        expect(cell.y - half, name).toBeGreaterThan(bottoms.get(cell.line) ?? 0);
+        bottoms.set(cell.line, cell.y + half);
       }
     });
   });
