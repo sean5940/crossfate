@@ -12,6 +12,7 @@ import { alternatesMetadata } from "@/server/seo/alternates";
 import { webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { newyearDdiPageDescription, newyearDdiPageTitle } from "@/server/seo/page-seo";
 import { findPublicPage } from "@/server/seo/public-pages";
+import { sharePreview } from "@/server/seo/share-cards";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title,
     description,
     alternates: page ? alternatesMetadata(page, locale) : undefined,
-    openGraph: { title, description, type: "website" },
+    ...sharePreview(page, locale, { title, description }),
   };
 }
 

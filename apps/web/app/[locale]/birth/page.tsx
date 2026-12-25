@@ -20,6 +20,7 @@ import { asAppLocale, parseStartIntent, START_INTENT_PARAM, birthMatchLinkHref }
 import { minAgeFor } from "@/server/age-gate/age-gate-config";
 import { getAgeGateConfig } from "@/server/age-gate/age-gate-source";
 import { underAgeNoticeText } from "@/server/age-gate/notice";
+import { birthSharePreview } from "@/server/seo/share-cards";
 
 type Params = { params: Promise<{ locale: string }> };
 type PageProps = Params & {
@@ -29,8 +30,9 @@ type PageProps = Params & {
 const KEY = "ux.epic_20261102.02";
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const { ui } = await pageContext(params);
-  return { title: ui.birth.metaTitle, description: ui.birth.metaDescription };
+  const { locale, ui } = await pageContext(params);
+  const { metaTitle: title, metaDescription: description } = ui.birth;
+  return { title, description, ...birthSharePreview(locale, description, localePath(locale, "/birth")) };
 }
 
 export default async function BirthPage({ params, searchParams }: PageProps) {

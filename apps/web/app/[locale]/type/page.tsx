@@ -10,6 +10,7 @@ import { pageContext } from "@/i18n/server";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { findPublicPage } from "@/server/seo/public-pages";
+import { sharePreview } from "@/server/seo/share-cards";
 import { TYPE_PAGE_PACKS } from "@/server/type-pages/type-page-packs";
 
 type Params = { params: Promise<{ locale: string }> };
@@ -29,6 +30,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title: ui.hubTitle,
     description: ui.hubLead,
     alternates: page ? alternatesMetadata(page, locale) : undefined,
+    ...sharePreview(page, locale, { title: ui.hubTitle, description: ui.hubLead }),
   };
 }
 
