@@ -1,0 +1,279 @@
+// @vitest-environment jsdom
+// 두 생일 궁합 쪽이다. 생일이 요청, 저장소, 주소, 분석 이벤트에 실리지 않는지도 여기서 본다. 화면의 「이 브라우저 밖으로 나가지 않아요」 가 기대는 시험이다.
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { pairCopy } from "@/content/pair-match";
+import { I18nProvider } from "@/i18n/client";
+import { MATCH_PAGE_LOCALES } from "@/i18n/match-page-locales";
+import { getMessages, pickClientMessages } from "@/i18n/messages";
+import { loadPairReader } from "@/lib/pair-match/load";
+import { pairMatchJsonLd, pairMatchMetadata } from "@/server/seo/match-head";
+
+import { PairPage } from "../PairPage";
+
+vi.mock("server-only", () => ({}));
+vi.mock("next/font/local", () => ({ default: () => ({ className: "", variable: "", style: {} }) }));
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  usePathname: () => "/match",
+}));
+vi.mock("@/lib/pair-match/load", async (original) => {
+  const actual = await original<typeof import("@/lib/pair-match/load")>();
+  return { loadPairReader: vi.fn(actual.loadPairReader) };
+});
+
+vi.setConfig({ testTimeout: 60_000 });
+
+const COPY = pairCopy("ko").tool;
+/** 64점이 나오는 두 생일이다. */
+const [MINE, OTHER] = ["19900207", "19911025"];
+const NOW = Date.UTC(2026, 11, 25, 3);
+
+const page = () => (
+  <I18nProvider locale="ko" messages={pickClientMessages(getMessages("ko").ui)}>
+    <PairPage locale="ko" minAge={14} />
+  </I18nProvider>
+);
+const find = (name: string) => document.querySelector<HTMLInputElement>(`[data-ux-key="ux.pair_match.01.${name}"]`);
+const byKey = (name: string): HTMLInputElement => {
+  const found = find(name);
+  if (found === null) throw new Error(`${name} 이 화면에 없다`);
+  return found;
+};
+const type = (name: string, value: string) => fireEvent.change(byKey(name), { target: { value } });
+const answered = () => waitFor(() => byKey("answer"));
+
+async function submit() {
+  await act(async () => void fireEvent.click(byKey("submit")));
+}
+
+/** 앞 시험이 탭 메모리에 남긴 값을 비운다. 새로 고친 것과 같다. */
+function reset() {
+  if (find("edit") !== null) fireEvent.click(byKey("edit"));
+  if (find("times")?.getAttribute("aria-expanded") === "true") fireEvent.click(byKey("times"));
+  for (const seat of ["me", "other"]) {
+    if (byKey(`${seat}_solar`).getAttribute("aria-pressed") === "false") fireEvent.click(byKey(`${seat}_solar`));
+    type(`${seat}_date`, "");
+  }
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"], now: NOW });
+  localStorage.clear();
+  sessionStorage.clear();
+  window.history.replaceState(null, "", "/match");
+  Element.prototype.scrollIntoView = () => undefined;
+  vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://crossfate.app");
+  vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,zh-hant,th,vi");
+  vi.stubEnv("GLOBAL_LAUNCH", "on");
+  vi.stubEnv("SEO_GEO_AEO_INDEXING", "on");
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+describe("생일은 브라우저를 떠나지 않는다", () => {
+  it("넣고 보고 보내는 동안 나간 요청과 저장소와 주소와 분석 이벤트에 생일이 없다", async () => {
+    const sent = vi.fn();
+    const heard = (way: string) => (...args: unknown[]) => void sent(way, JSON.stringify(args));
+    const layer: unknown[] = [];
+    vi.stubGlobal("fetch", async (...args: unknown[]) => {
+      heard("fetch")(...args);
+      return new Response("{}");
+    });
+    vi.stubGlobal("gtag", heard("gtag"));
+    vi.stubGlobal("dataLayer", layer);
+    vi.stubGlobal("XMLHttpRequest", class { open = heard("xhr"); send = heard("xhr"); });
+    const copied = vi.fn<(text: string) => Promise<void>>(async () => undefined);
+    vi.stubGlobal("navigator", Object.assign(Object.create(navigator) as Navigator, { sendBeacon: heard("beacon"), clipboard: { writeText: copied }, share: undefined }));
+    const [pushed, replaced] = [vi.spyOn(history, "pushState"), vi.spyOn(history, "replaceState")];
+
+    render(page());
+    reset();
+    type("me_date", MINE);
+    type("other_date", OTHER);
+    await submit();
+    await answered();
+    expect(byKey("answer").textContent).toContain("64점");
+    await act(async () => void fireEvent.click(byKey("share")));
+
+    const out = [sent.mock.calls, layer, pushed.mock.calls.map(([, , url]) => url), replaced.mock.calls.map(([, , url]) => url), Object.entries(localStorage), Object.entries(sessionStorage), document.cookie, location.href];
+    const said = JSON.stringify(out);
+    for (const secret of [/1990\D?0?2\D?0?7/, /1991\D?10\D?25/, /계묘|무진/, /64점/]) expect(said).not.toMatch(secret);
+
+    const message = copied.mock.calls[0]?.[0] ?? "";
+    expect(message).toContain("쉬는 날과 속마음은 잘 맞고 앞장서는 일에서 부딪힌대요.");
+    expect(message).toContain("https://crossfate.app/match?utm_source=pair_share&utm_medium=share");
+    expect(message.replace(/https\S+/, "")).not.toMatch(/\d|계묘|무진/);
+  });
+
+  it("칸에 `name` 이 없고 `form` 이 없고 아이디가 겹치지 않는다", () => {
+    render(page());
+    reset();
+    fireEvent.click(byKey("times"));
+    const main = document.querySelector("main");
+    expect(main?.querySelectorAll("input")).toHaveLength(4);
+    expect(main?.querySelectorAll("form, [name]")).toHaveLength(0);
+    const ids = [...document.querySelectorAll("[id]")].map(({ id }) => id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const input of main?.querySelectorAll("input") ?? []) expect(input.labels?.length).toBe(1);
+  });
+});
+
+describe("답", () => {
+  it("첫 칸을 다 채우면 둘째 칸으로 넘어가고 엔터로 답을 연다", async () => {
+    render(page());
+    reset();
+    cleanup();
+    render(page());
+    byKey("me_date").focus();
+    type("me_date", MINE);
+    expect(document.activeElement).toBe(byKey("other_date"));
+    expect(byKey("me_date").value).toBe("1990.02.07");
+    type("other_date", OTHER);
+    await act(async () => void fireEvent.keyDown(byKey("other_date"), { key: "Enter" }));
+    await answered();
+    expect(document.activeElement?.textContent).toBe("나는 계묘일, 그 사람은 무진일, 궁합 64점");
+    expect(byKey("day").textContent).toBe("위 글자는 짝이고 아래 글자는 서먹한 이웃이에요.");
+  });
+
+  it("다른 쪽에 다녀오면 답이 그대로 있고 고치기를 누르면 생일이 남아 있다", async () => {
+    render(page());
+    reset();
+    type("me_date", MINE);
+    type("other_date", OTHER);
+    await submit();
+    await answered();
+    cleanup();
+    render(page());
+    expect(byKey("answer").textContent).toContain("64점");
+    fireEvent.click(byKey("edit"));
+    expect([byKey("me_date").value, byKey("other_date").value].map((date) => date.replaceAll(".", ""))).toEqual([MINE, OTHER]);
+  });
+
+  it("다른 사람과도 보기는 내 생일만 남긴다", async () => {
+    render(page());
+    reset();
+    type("me_date", MINE);
+    type("other_date", OTHER);
+    await submit();
+    await answered();
+    fireEvent.click(byKey("another"));
+    expect(byKey("me_date").value.replaceAll(".", "")).toBe(MINE);
+    expect(byKey("other_date").value).toBe("");
+    expect(document.activeElement).toBe(byKey("other_date"));
+  });
+
+  it("부딪히는 줄은 펼쳐 두고 나머지는 접는다", async () => {
+    render(page());
+    reset();
+    type("me_date", MINE);
+    type("other_date", OTHER);
+    await submit();
+    await answered();
+    const open = ["m1", "m2", "m3", "m4", "m5"].map((id) => byKey(`axis_${id}`).hasAttribute("open"));
+    expect(open).toEqual([true, false, false, false, false]);
+  });
+
+  it("음력과 윤달을 양력으로 바꿔 셈하고 답 위에 음력이라고 적는다", async () => {
+    render(page());
+    reset();
+    fireEvent.click(byKey("me_lunar"));
+    type("me_date", "19900112");
+    type("other_date", OTHER);
+    await submit();
+    await answered();
+    expect(byKey("births").textContent).toContain("음력 1990.01.12");
+    expect(byKey("answer").textContent).toContain("64점");
+  });
+});
+
+describe("틀린 입력", () => {
+  it.each([
+    ["빈 칸", "", COPY.form.errors.shape],
+    ["여섯 자리", "900207", COPY.form.errors.shape],
+    ["없는 날", "20010229", COPY.form.errors.noDay],
+    ["앞으로 올 날", "20270101", COPY.form.errors.future],
+    ["1900년 앞", "18991231", COPY.form.errors.tooEarly],
+  ])("%s: 글이 칸에 이어지고 넣은 값이 남는다", async (_, value, message) => {
+    render(page());
+    reset();
+    type("other_date", OTHER);
+    type("me_date", value);
+    await submit();
+    expect(byKey("me_date_error").textContent).toBe(message);
+    expect(byKey("me_date").getAttribute("aria-describedby")).toBe(byKey("me_date_error").id);
+    expect(byKey("me_date").value.replaceAll(".", "")).toBe(value);
+    expect(byKey("other_date").value.replaceAll(".", "")).toBe(OTHER);
+    expect(document.activeElement).toBe(byKey("me_date"));
+  });
+
+  it("그 사람 칸만 비면 그 칸을 알린다", async () => {
+    render(page());
+    reset();
+    type("me_date", MINE);
+    await submit();
+    expect(byKey("other_date_error").textContent).toBe(COPY.form.errors.emptyOther);
+    expect(find("me_date_error")).toBeNull();
+  });
+
+  it("기준 나이 아래면 나이 안내를 보인다", async () => {
+    render(page());
+    reset();
+    type("me_date", "20150101");
+    type("other_date", OTHER);
+    await submit();
+    expect(byKey("me_date_error").textContent).toContain("14");
+  });
+
+  it("계산 묶음을 못 받으면 까닭을 알리고 다시 누를 수 있다", async () => {
+    render(page());
+    reset();
+    type("me_date", MINE);
+    type("other_date", OTHER);
+    vi.mocked(loadPairReader).mockRejectedValueOnce(new Error("끊김"));
+    await submit();
+    expect(document.querySelector('main [role="status"]')?.textContent).toBe(COPY.form.errors.load);
+    expect(byKey("submit").textContent).toBe(COPY.form.retry);
+    await submit();
+    await answered();
+  });
+});
+
+describe("서버가 그리는 글", () => {
+  const html = () => new DOMParser().parseFromString(renderToStaticMarkup(page()), "text/html");
+
+  it("보기 두 쌍의 점수와 날이 글과 같고 이어서 볼 곳 다섯 줄이 모두 있다", () => {
+    const doc = html();
+    const [first, second] = ["example_1", "example_2"].map((name) => doc.querySelector(`[data-ux-key="ux.pair_match.01.${name}"]`)?.textContent ?? "");
+    expect(first).toContain("가온은 경진일, 누리는 을유일, 궁합 50점");
+    expect(second).toContain("마루는 갑자일, 해솔은 경오일, 궁합 78점");
+    const hrefs = ["zodiac", "wonjin", "method", "manse", "guide"].map((name) => doc.querySelector(`[data-ux-key="ux.pair_match.01.to_${name}"]`)?.getAttribute("href"));
+    expect(hrefs).toEqual(["/zodiac-match", "/sinsal/wonjinsal", "/method", "/manse", "/guides/compatibility"]);
+  });
+
+  it("h1 이 하나고 제목 단계를 건너뛰지 않는다", () => {
+    const levels = [...html().querySelectorAll("main :is(h1, h2, h3, h4)")].map(({ tagName }) => Number(tagName[1]));
+    expect(levels.filter((level) => level === 1)).toHaveLength(1);
+    levels.forEach((level, index) => expect(level - (levels[index - 1] ?? 0)).toBeLessThanOrEqual(1));
+  });
+});
+
+describe.each(MATCH_PAGE_LOCALES)("%s 머리말", (locale) => {
+  it("색인을 막지 않고 자기 주소를 대표로 적고 자주 묻는 것은 구조화 데이터로 내지 않는다", () => {
+    const { alternates, robots, openGraph } = pairMatchMetadata(locale);
+    expect(robots).toBeUndefined();
+    expect(String(alternates?.canonical)).toMatch(/\/match$/);
+    expect(JSON.stringify(openGraph)).toContain("pair_match.jpg");
+    const types = pairMatchJsonLd(locale).map((block) => (JSON.parse(block) as { "@type": string })["@type"]);
+    expect(types).toEqual(["WebPage", "BreadcrumbList"]);
+  });
+});

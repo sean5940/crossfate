@@ -4,9 +4,8 @@ import { useEffect, useRef, useState, type JSX } from "react";
 import { KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import type { NameMatchDeskCopy } from "@/content/name-match";
-import { withEul, withGwa } from "@/lib/name-match/josa";
 import { drawNamePicture, namePicture, PICTURE_FILE, PICTURE_HEIGHT, PICTURE_WIDTH } from "@/lib/name-match/picture";
-import { cellsOf, fill, type Person } from "@/lib/name-match/words";
+import { cellsOf, fill, nameTag, sumLine, type Person } from "@/lib/name-match/words";
 import { savePicture } from "@/lib/share/save-picture";
 
 import { nameKey } from "./keys";
@@ -37,26 +36,25 @@ export function SavePicture({
   const [state, setState] = useState<"idle" | "busy" | "failed" | "saved">("idle");
   const [preview, setPreview] = useState<string | null>(null);
   const made = useRef<Promise<Blob | null> | null>(null);
+  const frame = useRef<HTMLDivElement>(null);
 
   function draw(): Promise<Blob | null> {
     const names = [first, second].map(({ shown }) => shown);
     const known = first.hangul !== null && second.hangul !== null;
     const [one, two] = hidden ? [picture.firstHidden, picture.secondHidden] : names.map((name) => fill(board.first, { name }));
     const cells = cellsOf(first, second);
-    const [a, b] = [cells[0]!.strokes!, cells[1]!.strokes!];
-    const sum = a + b;
     const content = {
-      title: hidden || !known ? null : names.join(" × "),
+      title: hidden || !known ? null : `${nameTag(first)} × ${nameTag(second)}`,
       cells: hidden ? cells.map((cell) => ({ ...cell, letter: null })) : cells,
       rows,
       left: [one!],
       right: [two!, `${back}%`],
       line,
-      sum: fill(sum < 10 ? picture.plain : picture.carry, { a: `${withGwa(a)} ${withEul(b)}`, sum, digit: withEul(sum % 10) }),
+      sum: sumLine(picture, first, second),
       play: picture.play,
       address,
     };
-    return drawNamePicture(namePicture(content), getComputedStyle(document.documentElement).getPropertyValue("--kr-font-serif") || "serif");
+    return drawNamePicture(namePicture(content), getComputedStyle(frame.current ?? document.documentElement).getPropertyValue("--kr-font-serif") || "serif");
   }
 
   useEffect(() => {
@@ -93,7 +91,7 @@ export function SavePicture({
 
   return (
     <div className="mt-5 grid grid-cols-[112px_minmax(0,1fr)] items-start gap-4">
-      <div className="aspect-[4/5] w-full bg-(--kr-saemosi) outline-2 outline-(--kr-seam-line) dark:bg-(--kr-mosi-muted)">
+      <div ref={frame} className="aspect-[4/5] w-full bg-(--kr-saemosi) outline-2 outline-(--kr-seam-line) dark:bg-(--kr-mosi-muted)">
         {preview === null ? null : (
           // eslint-disable-next-line @next/next/no-img-element -- 브라우저가 방금 만든 그림이라 최적화할 주소가 없다
           <img src={preview} width={PICTURE_WIDTH} height={PICTURE_HEIGHT} alt={result.previewAlt} className="h-auto w-full" />

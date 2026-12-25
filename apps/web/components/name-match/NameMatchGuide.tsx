@@ -8,8 +8,7 @@ import { KrFaq } from "@/components/newyear/KrFaq";
 import { NAME_MATCH_MEMOIRS, nameMatchCopy, STROKE_ANSWER_URL, type NameMatchCopy } from "@/content/name-match";
 import { fmt } from "@/i18n/format";
 import type { NameMatchLocale } from "@/i18n/name-match-locales";
-import { publicPath } from "@/i18n/public-path";
-import { withStartIntent } from "@/lib/start-intent";
+import { birthMatchHref } from "@/lib/pair-match/href";
 import { findPublicPage } from "@/server/seo/public-pages";
 
 import { nameKey } from "./keys";
@@ -68,7 +67,7 @@ export function NameMatchGuide({ locale, copy }: { locale: NameMatchLocale; copy
 
 /** 「이·성·몽·춘·룡·향」 처럼 가운뎃점으로 이은 묶음은 줄 끝에서 갈리지 않게 한 덩어리로 둔다. */
 const unbroken = (text: string): JSX.Element[] =>
-  text.split(/(\S*·\S*·\S*)/).map((part, at) => (
+  text.split(/((?:[가-힣]|\d)(?:·(?:[가-힣]+|\d+)){2,}[.,]?)/).map((part, at) => (
     <span key={at} className={at % 2 === 1 ? "whitespace-nowrap" : undefined}>
       {part}
     </span>
@@ -142,7 +141,7 @@ function More({ locale, copy }: { locale: NameMatchLocale; copy: NameMatchCopy["
   const links = [
     { key: "zodiac", href: findPublicPage("zodiac_match_index")?.paths.get(locale) },
     { key: "santong", href: findPublicPage("omikuji")?.paths.get(locale) },
-    { key: "birth", href: withStartIntent(publicPath(locale, "/birth"), "match") },
+    { key: "birth", href: birthMatchHref(locale) },
   ] as const;
   return (
     <KrPiece tone="ssuk">

@@ -155,7 +155,7 @@ export const CARD_COPY: Readonly<Record<LocaleName, Readonly<Record<string, read
 
 export const SYSTEM_PATHS = ["/system/saju", "/system/western", "/system/numerology", "/system/thai"] as const;
 
-/** 기능 입구 기대표다. 네 화면과 띠 궁합이 두 언어에 모두 있고 나이표와 이름 궁합은 한국어에만, 한국 이름은 영어에만 있다. */
+/** 기능 입구 기대표다. 네 화면과 띠 궁합과 이름 궁합이 두 언어에 모두 있고 나이표는 한국어에만, 한국 이름은 영어에만 있다. */
 export const FEATURE_EXPECTED: Readonly<Record<LocaleName, readonly { key: string; path: string; uxKey: string }[]>> = {
   ko: [
     { key: "newyear", path: "/newyear", uxKey: "ux.crossfate_s3_design_md.01.feature_newyear" },
@@ -172,6 +172,7 @@ export const FEATURE_EXPECTED: Readonly<Record<LocaleName, readonly { key: strin
     { key: "iljin", path: "/iljin", uxKey: "ux.crossfate_s3_design_md.01.feature_iljin" },
     { key: "taekil", path: "/taekil", uxKey: "ux.crossfate_s3_design_md.01.feature_taekil" },
     { key: "zodiac_match", path: "/zodiac-match", uxKey: "ux.zodiac_match.01.home_entry" },
+    { key: "name_match", path: "/name-match", uxKey: "ux.name_match.01.home_entry" },
     { key: "korean_name", path: "/korean-name", uxKey: "ux.korean_name.01.home_entry" },
   ],
 };

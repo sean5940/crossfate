@@ -9,11 +9,15 @@
 | `noto-serif-kr-700-branches.ttf` | Noto Serif KR 굵기 700 | 낙관의 지지 열두 글자. 화면과 공유 이미지 |
 | `noto-serif-kr-700-ganji.ttf` | Noto Serif KR 굵기 700. 천간 열 자와 지지 열두 자만 담았다. 2026-12-25 에 Google Fonts CSS API 의 `text=` 로 받았다 | 만세력 활자와 일간 카드 공유 그림 |
 | `hahmlet-700-names.ttf`·`noto-serif-kr-700-names.ttf` | Hahmlet 700, Noto Serif KR 700. 이름 143개에 쓴 한글과 한자(뒤의 것은 부수 표의 글자까지)만 담았다. `names:glyphs` 가 Google Fonts CSS API 의 `text=` 로 받는다 | 한국 이름 화면(`/korean-name`)의 한글과 한자 |
+| `hahmlet-700-kana.ttf` | Hahmlet 700. 가나를 옮기면 나올 수 있는 한글만 담았다. `name-match:font` 가 Google Fonts CSS API 의 `text=` 로 받는다 | 일본어 이름 궁합 화면의 한글 |
+| `hahmlet-400-greetings.ttf` | `hahmlet-var.woff2` 의 굵기 400. `content/newyear-greetings/ja.json` 에 나오는 한글과 빈칸·`!`·`,`·`.` 만 담았다 | 일본어 인사말 쪽(`/ja/newyear/greetings`)의 한글 |
 | `hahmlet-700-og-title.ttf` | Hahmlet 굵기 700 | 공유 이미지에 나오는 정해진 한국어 글(유형 이름과 앞말, 자기 칸 이름, 궁합 등급, 뽑기 등급, 요일 줄, 고정 문구)과 ASCII |
 
 woff2 는 `pyftsubset` 으로 완성형 한글 2,350자, 자모, 라틴·라틴 확장, 문장 부호만 남겼다. 그 밖의 글자는 다음 순위 글꼴로 그린다.
 
 `hahmlet-700-og-title.ttf` 에 없는 글자는 그 글자만 기본 글꼴로 그려진다. 유형 이름이나 공유 이미지 문구를 바꾸면 `components/og/__tests__/og-title-font.test.ts` 가 빠진 글자를 알려 준다. 그 글자를 더해 `pyftsubset` 으로 다시 뽑는다.
+
+`hahmlet-400-greetings.ttf` 에 빠진 글자는 `components/newyear/__tests__/newyear-greetings-abroad.test.tsx` 가 알려 준다. 글자를 파일(`hangul.txt`)에 모아 HarfBuzz 로 다시 뽑는다. 밖에서 받지 않는다: `hb-subset --face-loader=ft --no-hinting hahmlet-var.woff2 --text-file=hangul.txt --variations="wght=400" -o hahmlet-400-greetings.ttf`
 
 다른 언어의 산통 공유 그림 글꼴은 그림을 만드는 `scripts/omikuji-grade-preview/` 에 있다. 모두 굵기 700 이고 카드에 쓰는 글자만 남겼다. 만들 때만 읽고 화면에는 싣지 않는다.
 

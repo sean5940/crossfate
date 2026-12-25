@@ -21,6 +21,7 @@ export function ShareMessage({
   words,
   uxKey,
   beside,
+  look = "secondary",
 }: {
   title: string;
   text: string;
@@ -30,6 +31,8 @@ export function ShareMessage({
   uxKey: (name: string) => string;
   /** 보내기 버튼 옆에 나란히 놓을 버튼이다. */
   beside?: ReactNode;
+  /** 그 화면의 주 행동이 보내기면 `primary` 다. */
+  look?: "primary" | "secondary";
 }): JSX.Element {
   const [notice, setNotice] = useState<"none" | "copied" | "copy_failed">("none");
   const message = `${text}\n${url}`;
@@ -60,7 +63,7 @@ export function ShareMessage({
   }
 
   const send = (
-    <Button variant="secondary" uxKey={uxKey("share")} onClick={() => void share()}>
+    <Button variant={look} uxKey={uxKey("share")} onClick={() => void share()}>
       <KrIcon name="send" size={20} />
       {words.share}
     </Button>

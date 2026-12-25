@@ -4,6 +4,7 @@
  * 새해 연하장이다. 고른 띠와 적은 글이 카드에 바로 나타난다.
  * 적은 글과 이름은 이 기기 밖으로 보내지 않는다. 주소에도 분석 이벤트에도 싣지 않는다.
  */
+import Link from "next/link";
 import { useEffect, useId, useState, useSyncExternalStore, type JSX, type ReactNode } from "react";
 
 import { CardArt } from "@/components/newyear/CardArt";
@@ -16,6 +17,7 @@ import { GREETING_KINDS, readCardHash, type CardPick, type GreetingKind } from "
 import { drawCardPicture } from "@/lib/newyear/card-picture";
 import { CARD_STYLES, cardScene, type CardStyle } from "@/lib/newyear/card-scene";
 import type { DdiSlug } from "@/server/newyear/constants";
+import type { CardGreeting } from "@/server/newyear/greetings";
 import { kitImageSrc, type KitAsset } from "@/server/newyear/kit-names";
 
 export type CardCopy = (typeof copyByLocale)["ko"];
@@ -47,12 +49,21 @@ export function NewyearCard({
   copy,
   toNames,
   animals,
+  lines,
+  hubPath,
+  more,
   address,
   limits,
 }: {
   copy: CardCopy;
   toNames: Readonly<Record<GreetingKind, string>>;
   animals: readonly CardAnimal[];
+  /** 인사말 쪽에서 번호로 골라 온 글을 찾는 목록이다. */
+  lines: readonly CardGreeting[];
+  /** 띠별 운세 모음의 주소다. 받을 사람의 띠를 고르지 않았을 때 함께 보낸다. */
+  hubPath: string;
+  /** 인사말 쪽으로 가는 링크다. 그 쪽이 없는 언어에서는 null 이다. */
+  more: { href: string; label: string } | null;
   /** 카드 아래에 적는 주소다. */
   address: string;
   limits: { text: number; name: number };
@@ -69,7 +80,12 @@ export function NewyearCard({
   const slug = picked.slug ?? linked.slug;
   const to = picked.to ?? linked.to;
   const animal = animals.find((one) => one.slug === slug) ?? animals[0]!;
-  const text = draft ?? animal.greetings[to];
+  // 받는 사람을 바꾸면 말높이가 달라지므로 골라 온 글 대신 띠의 인사말을 쓴다.
+  const line = lines.find((one) => one.id === linked.line && one.to === to)?.text;
+  const text = draft ?? line ?? animal.greetings[to];
+  const noAnimal = linked.anyone === true && picked.slug === undefined;
+  // 띠를 고르지 않았으면 그림만 올해의 양이고 어느 칸도 고른 것으로 보이지 않는다.
+  const chosen = noAnimal ? null : slug;
   const scene = cardScene(style, { hello: copy.hello[to], text, name, seal: [copy.seal[0] ?? "", copy.seal[1] ?? ""], address });
   const dollSrc = kitImageSrc(animal.asset, 720);
 
@@ -77,7 +93,7 @@ export function NewyearCard({
     if (saved !== null) URL.revokeObjectURL(saved);
   }, [saved]);
 
-  const pageUrl = () => new URL(animal.path, window.location.origin).toString();
+  const pageUrl = () => new URL(noAnimal ? hubPath : animal.path,window.location.origin).toString();
   const words = () => [copy.hello[to], text.trim(), name.trim()].filter(Boolean).join("\n");
   const draw = () => drawCardPicture(scene, dollSrc, getComputedStyle(document.documentElement).getPropertyValue("--kr-font-serif") || "serif");
 
@@ -129,10 +145,10 @@ export function NewyearCard({
                 key={one.slug}
                 className={
                   `${KR_CAPTION} relative flex min-w-0 cursor-pointer flex-col items-center gap-0.5 border-2 py-1 text-center ${FOCUS} ` +
-                  (one.slug === slug ? "border-(--kr-ottchil) bg-(--kr-yeonchija) font-bold dark:border-(--kr-jagae) dark:bg-(--kr-jagae) dark:text-(--kr-ottchil)" : "border-transparent")
+                  (one.slug === chosen ?"border-(--kr-ottchil) bg-(--kr-yeonchija) font-bold dark:border-(--kr-jagae) dark:bg-(--kr-jagae) dark:text-(--kr-ottchil)" : "border-transparent")
                 }
               >
-                <input type="radio" name={`${id}-ddi`} checked={one.slug === slug} onChange={() => setPicked({ to, slug: one.slug })} className="sr-only" />
+                <input type="radio" name={`${id}-ddi`} checked={one.slug === chosen} onChange={() => setPicked((now) => ({ ...now, slug: one.slug }))} className="sr-only" />
                 <span aria-hidden="true">
                   <KitFigure asset={one.asset} size={160} box={42} alt={one.alt} className="min-[1100px]:size-14!" />
                 </span>
@@ -142,7 +158,7 @@ export function NewyearCard({
           </Choices>
           <Choices legend={copy.form.to} className="grid-cols-3 gap-2">
             {GREETING_KINDS.map((kind) => (
-              <Choice key={kind} name={`${id}-to`} label={toNames[kind]} checked={kind === to} onChoose={() => setPicked({ slug, to: kind })} />
+              <Choice key={kind} name={`${id}-to`} label={toNames[kind]} checked={kind === to} onChoose={() => setPicked((now) => ({ ...now, to: kind }))} />
             ))}
           </Choices>
           <Choices legend={copy.form.style} className="grid-cols-2 gap-2">
@@ -170,11 +186,18 @@ export function NewyearCard({
             onChange={(event) => setDraft(event.target.value)}
             className={`${FIELD} mt-2 block resize-none py-3`}
           />
-          {draft === null ? null : (
-            <button type="button" onClick={() => setDraft(null)} data-ux-key={uxKey("reset")} className={`${KR_LABEL} min-h-11 underline underline-offset-4`}>
-              {copy.form.reset}
-            </button>
-          )}
+          <div className="flex flex-wrap gap-x-5">
+            {more === null ? null : (
+              <Link href={more.href} prefetch={false} data-ux-key={uxKey("greetings")} className={`${KR_LABEL} inline-flex min-h-11 items-center underline underline-offset-4`}>
+                {more.label}
+              </Link>
+            )}
+            {draft === null ? null : (
+              <button type="button" onClick={() => setDraft(null)} data-ux-key={uxKey("reset")} className={`${KR_LABEL} min-h-11 underline underline-offset-4`}>
+                {copy.form.reset}
+              </button>
+            )}
+          </div>
           <label htmlFor={`${id}-name`} className="mt-4 flex items-baseline justify-between gap-3">
             <span className={KR_BRAND}>{copy.form.name}</span>
             <span className={`${KR_CAPTION} text-(--kr-text-muted)`}>{copy.form.nameHint}</span>
@@ -206,7 +229,7 @@ export function NewyearCard({
               {copy.send.text}
             </button>
           </div>
-          <p className={`${KR_LABEL} mt-3`}>{copy.send.address.replace("{name}", animal.name)}</p>
+          <p className={`${KR_LABEL} mt-3`}>{noAnimal ? copy.send.addressAny : copy.send.address.replace("{name}", animal.name)}</p>
           <div role="status" className={KR_LABEL}>
             {notice === "none" ? null : (
               <p className="mt-3 font-bold">{{ saved: copy.send.saved, copied: copy.send.copied, copy_failed: copy.send.copyFailed, failed: copy.send.failed }[notice]}</p>
