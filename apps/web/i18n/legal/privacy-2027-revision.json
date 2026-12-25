@@ -191,7 +191,7 @@
           "to": [
             "흔들어 뽑는 운세의 발급 기록은 발급 뒤 130일이 지나면 지웁니다. omikuji_token 쿠키는 마지막으로 뽑은 날부터 130일 뒤에 사라집니다.",
             "마지막으로 본 화면 언어를 기억하는 쿠키 cf_locale 을 365일 동안 둡니다.",
-            "분석 쿠키를 허용했는지 기억하는 쿠키 analytics_consent 를 180일 동안 둡니다.",
+            "분석 쿠키를 허용했는지 기억하는 쿠키 analytics_consent_2 를 180일 동안 둡니다. 예전에 두던 analytics_consent 는 다시 고를 때 지웁니다.",
             "아래 값은 쿠키가 아니라 브라우저 저장소에 둡니다. 브라우저 설정에서 이 사이트의 데이터를 지우면 모두 사라집니다.",
             "탭을 닫으면 사라지는 값: 개인 결과와 신년 운세와 날짜 도구와 한국 이름 짓기에 넣은 생년월일·태어난 시간·태어난 곳·성별, 음력 도구에 적은 가족 이름표와 날짜, 방금 뽑은 결과, 분석 기록을 보냈다는 표시.",
             "지울 때까지 남는 값: 소리 설정, 종을 친 횟수, 고른 새해 소원지와 고른 날, 친구가 보낸 소원지. 음력 도구에서 「이 브라우저에 남겨 두기」를 켜면 가족 이름표와 날짜도 남습니다. 분석 쿠키를 허용한 브라우저에는 본 결과의 주소와 유형도 남습니다. 분석 쿠키에서 「허용 안 함」을 고르면 본 결과의 주소와 유형, 분석 기록을 보냈다는 표시를 지웁니다.",
@@ -430,7 +430,7 @@
             "The shake-and-draw fortune uses this cookie and the records for the limit of three draws a day, for showing you the same result again and for usage statistics.",
             "We delete the draw records of the shake-and-draw fortune 130 days after they are issued. The omikuji_token cookie disappears 130 days after your last draw.",
             "We keep a cookie called cf_locale for 365 days to remember the language of the page you last viewed.",
-            "We keep a cookie called analytics_consent for 180 days to remember whether you allowed analytics cookies.",
+            "We keep a cookie called analytics_consent_2 for 180 days to remember whether you allowed analytics cookies. We delete the older analytics_consent cookie when you choose again.",
             "The values below are kept in browser storage, not in cookies. They all disappear when you clear this site's data in your browser settings.",
             "Values that disappear when you close the tab: the date, time and place of birth and gender you entered for a personal result, the New Year fortune, the date tools or the Korean name tool, the family labels and dates you entered in the lunar date tool, the result you just drew, and a mark that an analytics record was sent.",
             "Values that stay until you clear them: sound settings, how many times you rang the bell, the New Year wish slip you chose and the day you chose it, and the wish slip a friend sent you. If you turn on \"Keep these on this browser\" in the lunar date tool, the family labels and dates stay too. In a browser where analytics cookies are allowed, the addresses and types of results you viewed also stay. If you choose \"Don't allow\" for analytics cookies, we delete those addresses and types and the mark that an analytics record was sent.",

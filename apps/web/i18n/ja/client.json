@@ -1,7 +1,7 @@
 {
   "consent": {
     "regionLabel": "分析用Cookieの同意",
-    "text": "どの機能がよく使われているかを数えるために、Google AnalyticsのCookieを使います。許可したときだけオンになります。",
+    "text": "どの機能がよく使われているかを数えるために、Google AnalyticsのCookieを使います。許可すると、結果のタイプと、結果の文章に選んだ答えも送ります。許可したときだけオンになります。",
     "privacyLink": "プライバシーポリシーでくわしく見る",
     "accept": "分析用Cookieを許可",
     "reject": "許可しない",

@@ -196,7 +196,7 @@ async function chooseThenReopen(choice: "accept" | "reject") {
   await mount("home-ko", null);
   await press(keyed(choice === "accept" ? "05.accept_button" : "05.reject_button"));
   const savedCookie = document.cookie;
-  expect(savedCookie, "고른 뒤 남은 쿠키").toContain("analytics_consent=");
+  expect(savedCookie, "고른 뒤 남은 쿠키").toContain("analytics_consent_2=");
   freshDocument();
 
   requestCookies.header = savedCookie;
@@ -224,7 +224,7 @@ describe("TC-epic-20261102-033 고른 뒤 다시 열면 저장된 선택을 따�
     expect(viewEventCount("home_view"), "다시 연 화면의 home_view").toBe(1);
     expect(countGa4Scripts(), "다시 연 화면의 (ㄱ)").toBe(1);
     expect(consentCookieString("granted", true), "Secure 쿠키 문자열").toBe(
-      "analytics_consent=granted; Path=/; Max-Age=15552000; SameSite=Lax; Secure",
+      "analytics_consent_2=granted; Path=/; Max-Age=15552000; SameSite=Lax; Secure",
     );
   });
 
@@ -238,7 +238,7 @@ describe("TC-epic-20261102-033 고른 뒤 다시 열면 저장된 선택을 따�
     expect(allByKey(document, epicKey("05.banner")), "다시 연 화면의 배너").toHaveLength(0);
     expect(ga4Total(), "다시 연 화면의 GA4 요청 합").toBe(0);
     expect(consentCookieString("denied", false), "Secure 없는 쿠키 문자열").toBe(
-      "analytics_consent=denied; Path=/; Max-Age=15552000; SameSite=Lax",
+      "analytics_consent_2=denied; Path=/; Max-Age=15552000; SameSite=Lax",
     );
     expect(ANALYTICS_CONSENT_MAX_AGE_S, "선택 쿠키 유지 초").toBe(15_552_000);
   });

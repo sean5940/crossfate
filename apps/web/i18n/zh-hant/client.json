@@ -1,7 +1,7 @@
 {
   "consent": {
     "regionLabel": "分析用 Cookie 同意設定",
-    "text": "我們用 Google Analytics Cookie 統計哪些功能比較常用。只有你允許時才會啟用。",
+    "text": "我們用 Google Analytics Cookie 統計哪些功能比較常用。允許後，也會一併傳送你的結果類型，以及你對結果內容選擇的回答。只有你允許時才會啟用。",
     "privacyLink": "在隱私權政策中查看詳情",
     "accept": "允許分析",
     "reject": "不允許",

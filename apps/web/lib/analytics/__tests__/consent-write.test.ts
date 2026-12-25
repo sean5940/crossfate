@@ -30,7 +30,7 @@ afterEach(() => {
   resetConsentForTest();
   delete process.env.GA4_MEASUREMENT_ID;
   delete (window as unknown as Record<string, unknown>)[DISABLE_KEY];
-  for (const name of ["analytics_consent", "_ga", `_ga_${TEST_ID.slice(2)}`]) expireEverywhere(name);
+  for (const name of ["analytics_consent", "analytics_consent_2", "_ga", `_ga_${TEST_ID.slice(2)}`]) expireEverywhere(name);
   window.history.pushState({}, "", "/");
 });
 
@@ -39,7 +39,7 @@ describe("setConsent 저장", () => {
     const written = vi.spyOn(document, "cookie", "set");
     const result = setConsent("granted");
     expect(result).toEqual({ persisted: true });
-    expect(written).toHaveBeenCalledWith(expect.stringContaining("analytics_consent=granted"));
+    expect(written).toHaveBeenCalledWith(expect.stringContaining("analytics_consent_2=granted"));
     expect(written).toHaveBeenCalledWith(expect.stringContaining("Max-Age=15552000"));
   });
 
@@ -60,7 +60,7 @@ describe("setConsent 저장", () => {
 
 describe("setConsent 거부로 거두기", () => {
   function seedGrantedWithGaCookies(): void {
-    document.cookie = "analytics_consent=granted; Path=/";
+    document.cookie = "analytics_consent_2=granted; Path=/";
     document.cookie = "_ga=host-only; Path=/";
     document.cookie = "_ga=parent; Path=/; Domain=crossfate.app";
     document.cookie = `_ga_${TEST_ID.slice(2)}=parent; Path=/; Domain=crossfate.app`;
@@ -71,7 +71,7 @@ describe("setConsent 거부로 거두기", () => {
     let flagWhenDeniedWritten: unknown = "쓰지 않음";
     const original = Object.getOwnPropertyDescriptor(Document.prototype, "cookie")!;
     vi.spyOn(document, "cookie", "set").mockImplementation((text: string) => {
-      if (text.startsWith("analytics_consent=denied")) flagWhenDeniedWritten = disableFlag();
+      if (text.startsWith("analytics_consent_2=denied")) flagWhenDeniedWritten = disableFlag();
       original.set!.call(document, text);
     });
     setConsent("denied");
@@ -95,6 +95,30 @@ describe("setConsent 거부로 거두기", () => {
     expect(() => withdrawAnalytics(null)).not.toThrow();
     const after = Object.keys(window).filter((key) => key.startsWith("ga-disable"));
     expect(after).toEqual(before);
+  });
+});
+
+describe("예전 이름의 쿠키로 허용했던 브라우저", () => {
+  beforeEach(() => {
+    document.cookie = "analytics_consent=granted; Path=/";
+    document.cookie = "_ga=parent; Path=/; Domain=crossfate.app";
+    document.cookie = `_ga_${TEST_ID.slice(2)}=parent; Path=/; Domain=crossfate.app`;
+  });
+
+  it("다시 고르기 전에는 고르지 않은 것으로 읽는다", () => {
+    expect(getConsent()).toBeNull();
+  });
+
+  it("거부하면 예전 동의 쿠키와 _ga 쿠키가 사라지고 거부한 선택만 남는다", () => {
+    setConsent("denied");
+    expect(document.cookie).toBe("analytics_consent_2=denied");
+  });
+
+  it("다시 허용하면 예전 동의 쿠키만 사라진다", () => {
+    setConsent("granted");
+    expect(document.cookie).not.toContain("analytics_consent=");
+    expect(document.cookie).toContain("analytics_consent_2=granted");
+    expect(document.cookie).toContain("_ga=parent");
   });
 });
 
