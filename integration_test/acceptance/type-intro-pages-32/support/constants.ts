@@ -91,7 +91,7 @@ export const BIRTH_KO = "/birth";
  * 한국어 유형 페이지 바닥의 재미용 고지예요. 레이아웃 푸터의 `disclaimerLine1`·`disclaimerLine2` 를 `<br />` 로 이은 한 문단이라
  * 글자만 이으면 줄 사이에 공백이 없어요. 값은 `apps/web/i18n/ko/ui.json` 의 `footer` 두 줄에서 옮겼어요.
  */
-export const FUN_NOTICE_KO = "재미로 보는 운세예요. 점이 맞는지는 누구도 증명할 수 없어요.풀이마다 어느 전통 해석에서 나왔는지 적어 뒀어요.";
+export const FUN_NOTICE_KO = "재미로 보는 운세예요. 점이 맞는지는 누구도 증명할 수 없어요.내 운세 결과에서는 어느 전통 해석에서 나온 풀이인지 펼쳐 볼 수 있어요.";
 
 /** 홈 카드 목록 Key 예요(epic-20261102). 홈을 렌더했을 때 기존 홈이 그려졌는지 보는 데 써요. */
 export const HOME_CARD_LIST_KEY = "ux.epic_20261102.01.card_list";
