@@ -2,9 +2,6 @@ import { TYPE_KEYS } from "@crossfate/axes";
 import { typeNames } from "@crossfate/narrate";
 import { describe, expect, it } from "vitest";
 
-import { fmt } from "@/i18n/format";
-import { getMessages } from "@/i18n/messages";
-
 import { getGuideArticles } from "../../guides/guide-source";
 import { GUIDE_UI_COPY } from "../../guides/guide-ui-copy";
 import { DDI_SLUGS } from "../../newyear/constants";
