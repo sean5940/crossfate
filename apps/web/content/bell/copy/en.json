@@ -1,0 +1,52 @@
+{
+  "seo": {
+    "title": "New Year Bell: ring a Korean bell 33 times online",
+    "description": "Each strike sets one piece of mother-of-pearl on a black Korean bell. It takes 33, the count rung in Seoul at midnight. Ring a few and pass it on.",
+    "passedTitle": "This bell has rung {n} of 33 times",
+    "passedDescription": "It is full at 33. The next strike is yours."
+  },
+  "entry": {
+    "name": "New Year bell",
+    "desc": "Each strike adds one piece of mother-of-pearl. It takes 33 to fill the bell."
+  },
+  "play": {
+    "heading": "Ring the New Year bell",
+    "bellAlt": "A Korean bell in black lacquer with mother-of-pearl patterns and one dragon on top. It has rung {n} of 33 times.",
+    "intro": "33 strikes fill it, as in Seoul at midnight",
+    "received": "You got a bell that has rung {n} of 33. Number {next} is yours.",
+    "hint": "Hold, then let go for a bigger ring",
+    "strike": "Ring the bell",
+    "strikeAgain": "Ring once more",
+    "nth": "No. {n}",
+    "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    "send": "Ring out",
+    "receive": "Ring in",
+    "progress": "{n} rung, {left} to go.",
+    "log": "Strikes so far",
+    "sound": "Sound",
+    "done": "All 33 strikes are in",
+    "save": "Save as a picture",
+    "saveFailed": "The picture didn’t come out. Please try again in a moment.",
+    "newBell": "Start a new bell",
+    "fortune": "See your 2027 reading",
+    "clock": {
+      "newYear": "New Year in {days}d {hours}h",
+      "eve": "New Year in {time}",
+      "lunar": "Lunar New Year in {days}d",
+      "lunarToday": "It’s Lunar New Year",
+      "nextEve": "Next New Year’s Eve in {days}d"
+    }
+  },
+  "share": {
+    "pass": "Pass the bell to a friend",
+    "passText": "This bell has rung {n} of 33 times. Number {next} is yours.",
+    "doneText": "This bell has all 33 strikes.",
+    "copy": "Copy the link",
+    "copied": "Link copied. Paste it into your chat.",
+    "copyFailed": "The link didn’t copy. Press and hold it below to copy."
+  },
+  "reading": {
+    "sources": "Sources",
+    "soundNote": "The bell on this page is not a recording. Its sound is calculated in your browser."
+  }
+}
