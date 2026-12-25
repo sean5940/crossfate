@@ -29,7 +29,7 @@ export const REST_FONTS_FILE = fileURLToPath(new URL("../../components/newyear/f
  * 한국어 자료에서 가장 잦은 한글을 이만큼 더 담는다. 누른 뒤에야 나오는 글과 앞으로 열릴 쪽도 나머지 벌을 받지 않게 하려는 것이다.
  * 본문 400 에는 자료의 한글을 모두 담는다. 나머지는 크기 한도 안에서 고른 수다.
  */
-const FREQUENT: Record<Face["name"], number> = { "serif-400": 0, "serif-500": 0, "serif-700": 300, "sans-400": Infinity, "sans-500": 600, "sans-700": 500 };
+const FREQUENT: Record<Face["name"], number> = { "serif-400": 0, "serif-500": 0, "serif-700": 300, "sans-400": Infinity, "sans-500": 500, "sans-700": 350 };
 
 /** 저장소의 글꼴을 만든 `hb-subset` 의 판이다. 판이 다르면 같은 목록에서도 바이트가 달라질 수 있다. */
 export const HB_SUBSET_VERSION = "15.2.0";
