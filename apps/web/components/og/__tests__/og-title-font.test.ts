@@ -39,20 +39,21 @@ function coveredCodes(font: Buffer): Set<number> {
 }
 
 /** 2016~2027 년의 모든 날과 2월 29일의 띠 열둘이다. 자기 칸 4,392 개가 모두 나온다. */
-function allCellNames(): Set<string> {
+function allCellNames(locale: "ko" | "en" | "vi"): Set<string> {
   const dates: string[] = [];
   for (let day = Date.UTC(2016, 0, 1); day < Date.UTC(2028, 0, 1); day += 86_400_000) dates.push(new Date(day).toISOString().slice(0, 10));
   for (let year = 1976; year < 2024; year += 4) dates.push(`${year}-02-29`);
-  return new Set(dates.flatMap((date) => birthCellView({ date }, "ko")?.name ?? []));
+  return new Set(dates.flatMap((date) => birthCellView({ date }, locale)?.name ?? []));
 }
 
-it("공유 이미지에 나오는 정해진 한국어 글자가 제목 글꼴에 모두 있다", () => {
+it("공유 이미지에 나오는 정해진 한국어 글자와 영어 자기 칸 이름이 제목 글꼴에 모두 있다", () => {
   const font = readFileSync(join(process.cwd(), "apps/web/assets/fonts/hahmlet-700-og-title.ttf"));
   const covered = coveredCodes(font);
-  const cells = allCellNames();
+  const cells = allCellNames("ko");
   expect(cells.size).toBeGreaterThan(4_000);
   const text = [
     ...cells,
+    ...allCellNames("en"),
     ...Object.values(types.names).map((type) => type.name),
     ...types.mixedPrefixes,
     ...Object.values(match.grades),
@@ -68,6 +69,7 @@ it("공유 이미지에 나오는 정해진 한국어 글자가 제목 글꼴에
 it("공유 이미지에 나오는 베트남어 글자가 제목 글꼴에 모두 있다", () => {
   const covered = coveredCodes(readFileSync(join(process.cwd(), "apps/web/assets/fonts/hahmlet-700-og-title.ttf")));
   const text = [
+    ...allCellNames("vi"),
     ...Object.values(viTypes.names).map((type) => type.name),
     ...viTypes.mixedPrefixes,
     ...Object.values(viMatch.grades),

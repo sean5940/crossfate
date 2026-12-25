@@ -39,7 +39,7 @@ vi.mock("@/lib/store", () => ({
 const viewer = vi.hoisted(() => ({ owner: false }));
 vi.mock("@/lib/ownership", () => ({
   isOwner: async () => viewer.owner,
-  isOwnerInCookieHeader: async () => false,
+  isOwnerInCookieHeader: async () => viewer.owner,
   ownerCookieHeader: async () => "",
 }));
 vi.mock("@/lib/purchase", () => ({

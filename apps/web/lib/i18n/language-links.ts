@@ -117,7 +117,7 @@ const SHARED_ROUTES = [
 const SANTONG_ROUTES = ["/santong", "/santong/result/[day]/[n]", "/santong/s/[shareId]"] as const;
 
 /** 제야의 종 화면이다. 글을 마친 언어에만 있다(i18n/bell-locales.ts). */
-const BELL_ROUTES = ["/bell"] as const;
+const BELL_ROUTES = ["/bell", "/bell/[id]"] as const;
 
 /** 신년 운세 화면이다. 번역을 마친 언어에만 있다(i18n/newyear-locales.ts). */
 const NEWYEAR_ROUTES = [

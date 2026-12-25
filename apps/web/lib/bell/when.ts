@@ -15,6 +15,8 @@ export type BellClock =
   /** 음력 설을 쇠는 언어에서 새해가 된 뒤 설까지 */
   | { kind: "lunar"; days: number }
   | { kind: "lunarToday" }
+  /** 새해와 설이 지난 뒤 소원지를 거두는 정월대보름까지. 그날은 0 이다. */
+  | { kind: "wishes"; days: number }
   /** 다음 12월 31일이 한 달 넘게 남았을 때 */
   | { kind: "nextEve"; days: number };
 
@@ -32,8 +34,11 @@ export function nextNewYear(now: Date): Date {
   return new Date(now.getFullYear() + 1, 0, 1);
 }
 
-/** `lunarNewYears` 는 그 언어권의 설날 목록이다. 설을 쇠지 않는 언어는 빈 목록을 준다. */
-export function bellClock(now: Date, lunarNewYears: readonly CalendarDay[]): BellClock {
+/**
+ * `lunarNewYears` 는 그 언어권의 설날 목록이다. 설을 쇠지 않는 언어는 빈 목록을 준다.
+ * `wishesUntil` 은 소원지가 걸려 있는 마지막 날이다. 소원줄이 닫혀 있으면 null 이다.
+ */
+export function bellClock(now: Date, lunarNewYears: readonly CalendarDay[], wishesUntil: CalendarDay | null = null): BellClock {
   const target = nextNewYear(now);
   const left = target.getTime() - now.getTime();
   if (left <= FINAL_SECONDS * 1000) return { kind: "final", seconds: Math.ceil(left / 1000) };
@@ -46,6 +51,10 @@ export function bellClock(now: Date, lunarNewYears: readonly CalendarDay[]): Bel
     const days = daysBetween(now, new Date(lunar.year, lunar.month - 1, lunar.day));
     if (days > 0) return { kind: "lunar", days };
     if (days === 0) return { kind: "lunarToday" };
+  }
+  if (wishesUntil !== null && wishesUntil.year === now.getFullYear()) {
+    const days = daysBetween(now, new Date(wishesUntil.year, wishesUntil.month - 1, wishesUntil.day));
+    if (days >= 0) return { kind: "wishes", days };
   }
   const toEve = daysBetween(now, new Date(now.getFullYear(), 11, 31));
   if (toEve > FAR_DAYS) return { kind: "nextEve", days: toEve };

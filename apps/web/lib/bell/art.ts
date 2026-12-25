@@ -33,6 +33,11 @@ export function bellPreviewSrc(pieces: number): string {
   return `${BELL_ART_BASE}/og/${two(pieces)}.jpg`;
 }
 
+/** 소원 주소의 공유 그림이다. 소원 글이 적힌 한지 한 장이라 언어마다 다르다. */
+export function bellWishPreviewSrc(locale: string, wish: number): string {
+  return `${BELL_ART_BASE}/wish/${locale}/${two(wish)}.jpg`;
+}
+
 export const BELL_STEP_SIZE = { width: 684, height: 1448 } as const;
 export const STRIKER_SIZE = { width: 1186, height: 1307 } as const;
 export const STRIKER_SRC = `${BELL_ART_BASE}/striker.webp`;
