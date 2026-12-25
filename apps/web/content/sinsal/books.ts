@@ -1,0 +1,32 @@
+/** 뜻 쪽이 근거로 삼은 책과 글이다. 옛 책은 위키문헌의 원문으로 잇는다. */
+export const BOOKS = {
+  sinbong: { name: "『신봉통고』", url: "https://zh.wikisource.org/wiki/%E7%A5%9E%E5%B3%B0%E9%80%9A%E8%80%83" },
+  sammyeong2: { name: "『삼명통회』 2권", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B702" },
+  sammyeong3: { name: "『삼명통회』 3권", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B703" },
+  sammyeong6: { name: "『삼명통회』 6권", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E5%85%AD" },
+  sammyeong7: { name: "『삼명통회』 7권", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B707" },
+  sammyeong12: { name: "『삼명통회』 12권", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B712" },
+  ohaeng13: { name: "『오행정기』 13권", url: "https://zh.wikisource.org/wiki/%E4%BA%94%E8%A1%8C%E7%B2%BE%E7%B4%80" },
+  ohaeng20: { name: "『오행정기』 20권·28권", url: "https://zh.wikisource.org/wiki/%E4%BA%94%E8%A1%8C%E7%B2%BE%E7%B4%80" },
+  ohaeng22: { name: "『오행정기』 22권·28권", url: "https://zh.wikisource.org/wiki/%E4%BA%94%E8%A1%8C%E7%B2%BE%E7%B4%80" },
+  ohaeng23: { name: "『오행정기』 23권", url: "https://zh.wikisource.org/wiki/%E4%BA%94%E8%A1%8C%E7%B2%BE%E7%B4%80" },
+  ohaeng24: { name: "『오행정기』 24권", url: "https://zh.wikisource.org/wiki/%E4%BA%94%E8%A1%8C%E7%B2%BE%E7%B4%80" },
+  ohaeng: { name: "『오행정기』", url: "https://zh.wikisource.org/wiki/%E4%BA%94%E8%A1%8C%E7%B2%BE%E7%B4%80" },
+  jeokcheonsu: { name: "『적천수천미』", url: "https://zh.wikisource.org/wiki/%E6%BB%B4%E5%A4%A9%E9%AB%93%E9%97%A1%E5%BE%AE" },
+  seontaek: { name: "『선택기요』 상편", url: "https://zh.wikisource.org/wiki/%E9%81%B8%E6%93%87%E7%B4%80%E8%A6%81/%E4%B8%8A%E7%B7%A8" },
+  jimi: { name: "『삼명지미부』", url: "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E6%8C%87%E8%BF%B7%E8%B3%A6_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29" },
+  yeonhae: { name: "『연해자평』", url: "https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3" },
+  seonghak: { name: "『성학대성』 3권", url: "https://zh.wikisource.org/wiki/%E6%98%9F%E5%AD%B8%E5%A4%A7%E6%88%90_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B703" },
+  hongjae: { name: "『홍재전서』 58권", url: "https://zh.wikisource.org/wiki/%E5%BC%98%E9%BD%8B%E5%85%A8%E6%9B%B8/%E5%8D%B7%E4%BA%94%E5%8D%81%E5%85%AB" },
+  seungjeongwon: { name: "『승정원일기』 1789년 8월", url: "https://zh.wikisource.org/wiki/%E6%89%BF%E6%94%BF%E9%99%A2%E6%97%A5%E8%A8%98/%E6%AD%A3%E7%A5%96/%E5%8D%81%E4%B8%89%E5%B9%B4/%E5%85%AB%E6%9C%88" },
+  ency_dohwa: { name: "한국민족문화대백과사전 「도화살」", url: "https://encykorea.aks.ac.kr/Article/E0015926" },
+  ency_wonjin: { name: "한국민족문화대백과사전 「본명원진도」", url: "https://encykorea.aks.ac.kr/Article/E0023750" },
+  dict_dohwa: { name: "표준국어대사전 「도화살」", url: "https://stdict.korean.go.kr/search/searchResult.do?searchKeyword=%EB%8F%84%ED%99%94%EC%82%B4" },
+  dict_yeokma: { name: "표준국어대사전 「역마살」", url: "https://stdict.korean.go.kr/search/searchResult.do?searchKeyword=%EC%97%AD%EB%A7%88%EC%82%B4" },
+  dict_hwagae: { name: "표준국어대사전 「화개」", url: "https://stdict.korean.go.kr/search/searchResult.do?searchKeyword=%ED%99%94%EA%B0%9C" },
+  kim_sinsal: { name: "김만태, 「사주명리의 주요 신살에 관한 고찰」, 2025", url: "https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003175177" },
+  kim_chung: { name: "김만태, 「십이지의 상호작용 관계로서 충·형에 관한 근원 고찰」, 2013", url: "https://accesson.kr/ksq/assets/pdf/40880/journal-36-3-134.pdf" },
+  ryu: { name: "류시옥, 「명리학적 질병 진단과 예측에 관한 방법 연구」, 2008", url: "https://www.koreascience.kr/article/JAKO200806942464309.pdf" },
+} as const;
+
+export type BookId = keyof typeof BOOKS;
