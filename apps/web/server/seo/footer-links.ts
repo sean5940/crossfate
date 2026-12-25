@@ -18,6 +18,7 @@ export interface FooterLink {
 
 const TOOL_KEYS = [
   "newyear",
+  `calendar:${NEWYEAR_TARGET_YEAR}`,
   "omikuji",
   "date_tool:manse",
   "date_tool:iljin",

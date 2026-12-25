@@ -2,6 +2,7 @@
 import Link from "next/link";
 import type { JSX } from "react";
 
+import { CalendarEntry } from "@/components/calendar/CalendarEntry";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { manseDayCopy } from "@/content/date-tools/manse/day";
 import type { Stem } from "@/content/date-tools/codes";
@@ -196,6 +197,7 @@ export function DateToolPage({
           >
             <Guide tool={tool} copy={copy} />
             <SonnalEntry locale={locale} copy={copy} />
+            <CalendarEntry locale={locale} uxKey={dateToolKey("taekil", "link_calendar")} />
           </div>
         ) : tool === "manse" ? null : (
           <Guide tool={tool} copy={copy} />

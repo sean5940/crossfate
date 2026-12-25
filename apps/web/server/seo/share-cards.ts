@@ -13,6 +13,7 @@ import { typeNames } from "@crossfate/narrate";
 
 import { dateWords } from "@/components/date-tools/messages";
 import { omikujiForeignCopy } from "@/components/omikuji/copy-by-locale";
+import { calendarCopy } from "@/content/calendar";
 import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import { STEM_ELEMENT, stemIdOf, type Stem } from "@/content/date-tools/codes";
 import { manseDayCopy } from "@/content/date-tools/manse/day";
@@ -29,6 +30,7 @@ import { dayCardFile } from "@/lib/date-tools/shared-day";
 import { sonnalMonthOf, type SonnalMonth } from "@/lib/date-tools/sonnal";
 import { birthYearPack } from "@/server/birth-year/packs";
 import { yearNames } from "@/server/birth-year/view";
+import { CALENDAR_MONTHS, isRestDay } from "@/server/calendar/year-calendar";
 import { sonnalCalendar, sonnalMonthName } from "@/server/date-tools/sonnal";
 import { DDI_SLUGS, ddiSlugOf, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
 import { isOmikujiLocale } from "@/server/omikuji/paths";
@@ -180,6 +182,10 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
       art: { kind: "ddi", slugs: [ddiOfYear(year)] },
     };
   },
+  calendar: (page, locale) => {
+    if (!isAppLocale(locale)) throw new Error(`${locale} 의 달력 글이 없습니다`);
+    return { file: fileOf(page), ...calendarCopy(locale).share, art: seollalMonthArt(dateToolCopy(locale)) };
+  },
   guide_index: (page, locale) => ({ file: fileOf(page), title: publicPageTitle(page, locale), art: { kind: "book" } }),
   guide: (page, locale) => ({ file: fileOf(page), title: guideCardTitle(publicPageTitle(page, locale), locale), art: { kind: "book" } }),
 };
@@ -256,6 +262,18 @@ function sonnalArt(month: SonnalMonth, { date }: DateToolCopy): ShareArt {
     firstWeekday: days[0]?.weekday ?? 0,
     length: days.length,
     marked: sonFreeDays.map(({ day }) => day),
+  };
+}
+
+/** 설 연휴 나흘과 일요일을 칠한 2월 달력이다. */
+function seollalMonthArt({ date }: DateToolCopy): ShareArt {
+  const days = CALENDAR_MONTHS[1]?.days ?? [];
+  return {
+    kind: "month",
+    label: dateWords(date, "2027-02").month,
+    firstWeekday: days[0]?.weekday ?? 0,
+    length: days.length,
+    marked: days.filter(isRestDay).map(({ day }) => day),
   };
 }
 

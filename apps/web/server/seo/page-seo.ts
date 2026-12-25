@@ -3,6 +3,7 @@ import { typeNames } from "@crossfate/narrate";
 import { omikujiCopy } from "@/components/omikuji/copy-by-locale";
 import { frameCopy } from "@/components/ui/frame-copy";
 import { bellCopy } from "@/content/bell";
+import { calendarCopy } from "@/content/calendar";
 import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import { isTypePageLocale } from "@/content/type-pages/locales";
 import { isBellLocale } from "@/i18n/bell-locales";
@@ -158,6 +159,9 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "bell":
       if (!isBellLocale(locale)) throw missing(page, locale);
       return withBrand(bellCopy(locale).seo.title, locale);
+    case "calendar":
+      if (!isAppLocale(locale)) throw missing(page, locale);
+      return withBrand(calendarCopy(locale).seo.title, locale);
     case "age":
     case "year_info":
     case "samjae":
@@ -264,6 +268,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "bell":
       if (!isBellLocale(locale)) throw missing(page, locale);
       return bellCopy(locale).play.heading;
+    case "calendar":
+      if (!isAppLocale(locale)) throw missing(page, locale);
+      return calendarCopy(locale).heading;
     case "age":
     case "year_info":
     case "samjae":

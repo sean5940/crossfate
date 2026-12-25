@@ -71,6 +71,7 @@ export function languageLinksFor(
 const COMMON_ROUTES = [
   "/",
   "/birth",
+  "/calendar/2027",
   "/compare/[slug]",
   "/deleted",
   "/iljin",

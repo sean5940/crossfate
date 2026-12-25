@@ -26,6 +26,7 @@ const manifest = JSON.parse(readFileSync(path.join(WEB_DIR, "scripts/share-previ
 /** 종류마다 메타데이터를 만드는 파일이다. 종류를 더하면 타입 검사가 빠진 줄을 짚는다. */
 const HEAD_FILES: Readonly<Record<PublicPageKind, string>> = {
   home: "app/[locale]/page.tsx",
+  calendar: "server/seo/calendar-head.ts",
   legal: "app/[locale]/legal/[slug]/page.tsx",
   bell: "app/[locale]/bell/page.tsx",
   system: "app/[locale]/system/[slug]/page.tsx",

@@ -88,6 +88,10 @@ export function pageCall(url: string): PageTarget {
   if (head === "newyear" && tail === "family" && more.length === 0) {
     return { module: `${APP}/newyear/family/page.tsx`, params: { locale } };
   }
+  // 달력은 해마다 폴더가 따로 있다.
+  if (head === "calendar" && tail === "2027" && more.length === 0) {
+    return { module: `${APP}/calendar/2027/page.tsx`, params: { locale } };
+  }
   // 손 없는 날은 달 목록과 한 달 쪽이 택일 아래에 있다.
   if (head === "taekil" && tail === "sonnal") {
     if (more.length === 0) return { module: `${APP}/taekil/sonnal/page.tsx`, params: { locale } };
