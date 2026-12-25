@@ -41,6 +41,7 @@ const PUBLIC_SEGMENTS: readonly string[] = [
   "taekil/sonnal/[month]",
   "type/[slug]",
   "year/[year]",
+  "zodiac-match/[slug]",
 ];
 
 interface Folders {

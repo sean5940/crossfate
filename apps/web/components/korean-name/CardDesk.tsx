@@ -13,25 +13,19 @@ import type { KoreanNameCopy, NameTexts } from "@/content/korean-name";
 import { fmt } from "@/i18n/format";
 import { nameCardLocale, type KoreanNameLocale } from "@/i18n/korean-name-locales";
 import { publicPath } from "@/i18n/public-path";
-import { downloadBlob } from "@/lib/bell/picture";
 import { koreanNameHref, nameCardHref } from "@/lib/korean-name/address";
 import { drawCard, type CardShape } from "@/lib/korean-name/card";
 import { cardNameOf, meaningOf, readingOf, type NameGlyphs } from "@/lib/korean-name/card-name";
 import { drawCardPicture } from "@/lib/korean-name/picture";
 import { CARD_SHAPES } from "@/lib/korean-name/shapes";
 import { canSpeakKorean, onVoices, speakKorean } from "@/lib/korean-name/speech";
+import { savePicture } from "@/lib/share/save-picture";
 
 import { HANGUL_FONT, HANJA_FONT } from "./fonts";
 import { nameKey } from "./keys";
 import { NameCard } from "./NameCard";
 
 export const CARD_TITLE_ID = "korean-name-card";
-
-/** 아이폰은 내려받은 그림이 파일 앱에 들어가 찾기 어렵다. 공유 창을 열면 바로 사진에 저장한다. */
-function savesThroughSheet(file: File): boolean {
-  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-  return apple && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
-}
 
 function SpeakerIcon(): JSX.Element {
   return (
@@ -122,16 +116,7 @@ export function CardDesk({
       return;
     }
     setSaving("idle");
-    const file = new File([blob], `korean-name-${name.roman.toLowerCase()}-${shape}.png`, { type: "image/png" });
-    if (savesThroughSheet(file)) {
-      try {
-        await navigator.share({ files: [file] });
-        return;
-      } catch (error) {
-        if ((error as { name?: unknown } | null)?.name === "AbortError") return;
-      }
-    }
-    downloadBlob(blob, file.name);
+    await savePicture(blob, `korean-name-${name.roman.toLowerCase()}-${shape}.png`);
   }
 
   return (

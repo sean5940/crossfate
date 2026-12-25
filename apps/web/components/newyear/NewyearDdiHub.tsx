@@ -10,6 +10,7 @@ import { NewyearCardLink } from "@/components/newyear/NewyearCardLink";
 import { NewyearCrumbs } from "@/components/newyear/NewyearCrumbs";
 import { NewyearExplain } from "@/components/newyear/NewyearExplain";
 import { NewyearBar } from "@/components/newyear/NewyearHead";
+import { MatchEntry } from "@/components/zodiac-match/MatchEntry";
 import { ZodiacEntry } from "@/components/zodiac/ZodiacEntry";
 import { TojeongLink } from "@/components/newyear/TojeongLink";
 import type { NewyearLocale } from "@/i18n/newyear-locales";
@@ -45,6 +46,7 @@ export function NewyearDdiHub({ locale, stories }: { locale: NewyearLocale; stor
           <KrPiece>
             <h2 className={KR_BRAND}>{hub.tiesTitle}</h2>
             <DdiTieLegend locale={locale} />
+            <MatchEntry locale={locale} uxKey="ux.newyear_ddi.02.to_match" className="mt-3" />
           </KrPiece>
           <KrPiece as="div" tone="ssuk">
             <Link href={newyearInputPath(locale)} prefetch={false} data-ux-key="ux.newyear_ddi.02.my_reading" className={KR_PRIMARY_BUTTON}>

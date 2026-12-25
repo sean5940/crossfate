@@ -1,0 +1,418 @@
+{
+  "lines": {
+    "rat-rat": "The same sign twice. Four signs are said to clash with their own kind, Dragon, Horse, Rooster and Pig, and the Rat isn’t one.",
+    "rat-ox": "Two ties at once. The old books joined them as one of six pairs, and their months sit next to each other in winter.",
+    "rat-tiger": "Neither the lists of good matches nor the lists of bad ones mention these two. A modern encyclopedia calls them lukewarm.",
+    "rat-rabbit": "The old books said these two forget their manners and try to correct each other. A modern Korean encyclopedia calls them friendly.",
+    "rat-dragon": "These are two thirds of a trio. One old book says it doesn’t hold until the third sign, the Monkey, joins them.",
+    "rat-snake": "The old pair tables leave this one blank. A modern encyclopedia says they work well together, so you may hear either answer.",
+    "rat-horse": "Midnight and noon on the old clock. Their seats are exactly opposite, and the old books called that a clash.",
+    "rat-goat": "They come first in the old wonjin rhyme and also have a name for keeping their distance. One old book says not to rely on the rhyme.",
+    "rat-monkey": "The Dragon is the missing third. Rat, Dragon and Monkey sit evenly spaced around the circle, and together they make a trio.",
+    "rat-rooster": "The old books named four pairs whose settled plans come loose, and this is one. The modern list of six still includes them.",
+    "rat-dog": "Only the Pig sits between them, and the pair tables have no name for them. A modern encyclopedia says they respect each other.",
+    "rat-pig": "Winter goes to Pig, Rat and Ox, a month each, so these two share a season. We found no old book that calls that a good match.",
+    "ox-ox": "One sign, two people. Two Dragons or two Horses get an extra name in the old books, and two Oxen don’t.",
+    "ox-tiger": "Next-door seats in different seasons, and a blank in the old tables. A modern encyclopedia says they clash hard, so answers split.",
+    "ox-rabbit": "They aren’t one of the six pairs or part of a trio, and they don’t clash. The old tables simply pass over these two.",
+    "ox-dragon": "The old books said plans between these two tend to slip. A modern encyclopedia says they work well together, so you’ll hear both.",
+    "ox-snake": "Ox, Snake and Rooster form a trio. With only two of them here, one thread is left open for the Rooster.",
+    "ox-horse": "The Horse sits right beside the Ox’s opposite, which makes them wonjin. A second name says they keep a careful distance.",
+    "ox-goat": "Late winter faces late summer across the circle, which is a clash. A second name says they try to correct each other.",
+    "ox-monkey": "No name joins or parts them in the old pair tables. A modern encyclopedia describes them as careful around each other.",
+    "ox-rooster": "Two seats are taken and the Snake’s is empty. One old book says a trio with a missing sign isn’t a trio yet.",
+    "ox-dog": "Ox, Goat and Dog were each said to trust their own strength. That’s the reason given for these two correcting each other.",
+    "ox-pig": "Winter starts with the Pig and ends with the Ox, with the Rat’s month between. They share the season and no bad name.",
+    "tiger-tiger": "The same sign on both ends of the thread. The Tiger isn’t said to clash with itself, and a modern encyclopedia calls it so-so.",
+    "tiger-rabbit": "Month one and month two of spring. One encyclopedia sees no big trouble on its Tiger page and calls them hostile on its Rabbit page.",
+    "tiger-dragon": "Spring’s three months go to Tiger, Rabbit and Dragon. These two hold the two ends, and none of the bad names falls on them.",
+    "tiger-snake": "Each was said to push ahead of the other. That earned them two names, one for correcting each other and one for keeping a distance.",
+    "tiger-horse": "Count four signs on from the Tiger and you reach the Horse. Four more and you reach the Dog, and those three make a trio.",
+    "tiger-goat": "The six pairs, the four trios and the clashes all leave these two out, so their box in the old pair tables stays blank.",
+    "tiger-monkey": "Early spring faces early autumn, so they clash. The old books also put them in a group said to forget a kindness.",
+    "tiger-rooster": "The Rooster sits right beside the Tiger’s opposite, which makes them wonjin. One old book gives men and women different answers.",
+    "tiger-dog": "The Horse sits halfway between Tiger and Dog on the circle, and it’s the third they need. All together they are a trio.",
+    "tiger-pig": "An old pair with a newer name beside it. Two old books say signs that join don’t slip, and modern tables list the slip anyway.",
+    "rabbit-rabbit": "Two people born under the same sign. The old books name four signs that clash with themselves, and the Rabbit isn’t one.",
+    "rabbit-dragon": "They share spring side by side, yet a second name has them tiptoeing around each other. One book counts it only from the Dragon’s side.",
+    "rabbit-snake": "The Dragon sits between them, and so does the change from spring to summer. The old pair and clash tables have nothing to say here.",
+    "rabbit-horse": "The middle of spring meets the middle of summer. The old name for that is a slip, as when two plans don’t quite line up.",
+    "rabbit-goat": "They are two parts of a trio that also needs the Pig. One old book says it only counts with all three.",
+    "rabbit-monkey": "The Monkey sits right beside the Rabbit’s opposite, a spot known as wonjin. The rhyme for memorizing it has the Rabbit resenting the Monkey.",
+    "rabbit-rooster": "The Rabbit’s seat is due east and the Rooster’s due west. Facing each other head-on like that is what the old books called a clash.",
+    "rabbit-dog": "The twelve signs were joined two by two, and these two got each other. No rougher name sits on top of it.",
+    "rabbit-pig": "The Goat is the one to wait for. The old reckoning groups Rabbit, Goat and Pig together, and two of the three are already here.",
+    "dragon-dragon": "Old books pictured water brimming over and said Dragons clash with their own kind. A modern encyclopedia says two Dragons understand each other.",
+    "dragon-snake": "Spring ends with one and summer begins with the other. The old tables give them no name, while a modern encyclopedia calls them a very good fit.",
+    "dragon-horse": "There is one seat between them, the Snake’s. The old tables of pairs and clashes never mention Dragon and Horse together.",
+    "dragon-goat": "Both stand at the end of a season and both are earth. Even so, the pair and clash tables have no name for them.",
+    "dragon-monkey": "Rat, Dragon and Monkey were grouped as three who work well together. Without a Rat in the room, two seats are filled and one is open.",
+    "dragon-rooster": "This is one of the six pairs made from the twelve signs. The Dragon and the Rooster have no second, harsher name between them.",
+    "dragon-dog": "The last month of spring sits exactly opposite the last month of autumn. Six seats apart on a circle of twelve is a clash.",
+    "dragon-pig": "The Pig sits one seat off the Dragon’s opposite, which old lore calls a wary pair. A modern encyclopedia says the two help each other out.",
+    "snake-snake": "It’s the same sign on both sides. When the old books listed the signs that clash with themselves, they left the Snake out.",
+    "snake-horse": "The first month of summer hands over to the second. The old grouping is by season only, and a modern encyclopedia sees some friction here.",
+    "snake-goat": "They open and close the same summer, with the Horse between them. It’s a grouping by season, not one of the six old pairs.",
+    "snake-monkey": "Three names meet here: one of the six pairs, two who correct each other, and a slip. One old book drops the slip, so answers differ from place to place.",
+    "snake-rooster": "The Ox is the missing third. Snake, Rooster and Ox were counted as one side, and an old book insists that all three be present.",
+    "snake-dog": "Old lore calls them wary, with a rhyme about a bark that startles the Snake. One modern encyclopedia says dislike on one page and respect on another.",
+    "snake-pig": "Summer starts with the Snake and winter starts with the Pig. Their seats face each other across the circle, and that was called a clash.",
+    "horse-horse": "The Horse is a fire sign, and two fires together were thought too strong. It’s one of four signs said to clash with themselves.",
+    "horse-goat": "They are tied twice over. The old books joined them as one of the six pairs, and they also sit side by side in summer.",
+    "horse-monkey": "One belongs to summer and the other to autumn. The old tables leave them blank, and a modern encyclopedia says they get along fairly well.",
+    "horse-rooster": "The old tables have neither a kind word nor a harsh one for these two. A modern encyclopedia says their tempers collide.",
+    "horse-dog": "Tiger, Horse and Dog form a trio, and these are two of its seats. One old book says that without the third the trio isn’t made.",
+    "horse-pig": "The Pig sits just beside the seat that faces the Horse. The old tables of pairs and clashes have no name for the two.",
+    "goat-goat": "Two of the same sign, and nothing more was added. The four signs said to clash with their own are Dragon, Horse, Rooster and Pig.",
+    "goat-monkey": "Summer ends at one seat and autumn starts at the next. They are neighbors, and the old tables still left the space between them blank.",
+    "goat-rooster": "The Monkey sits between them and the old tables are blank. A modern encyclopedia says the two have trouble getting through to each other.",
+    "goat-dog": "Two names overlap here. One is for people who keep setting each other straight, the other for things that slip out of place.",
+    "goat-pig": "Goat and Pig are on the same side, along with the Rabbit. The old books counted the three as a set, and a Rabbit still has to join.",
+    "monkey-monkey": "They share a sign, and that is the whole story in the old books. No name for clashing or slipping was added.",
+    "monkey-rooster": "Autumn’s first two months belong to these two. The old books group them by season, and a modern encyclopedia finds them a bit cool with each other.",
+    "monkey-dog": "The Korean saying “like dog and monkey” means bad blood, yet the old tables have no such name. They only say that both belong to autumn.",
+    "monkey-pig": "The old books saw each trying to get ahead of the other and gave them a name for keeping their distance. A modern encyclopedia puts them on good terms.",
+    "rooster-rooster": "The Rooster is metal, and two blades that meet were thought to chip. That puts it among the four signs said to clash with themselves.",
+    "rooster-dog": "They stand next to each other in autumn and also have a name for keeping a careful distance. The answer depends on which one you count.",
+    "rooster-pig": "One sits in autumn, the other in winter. Look for them in the old tables of pairs and clashes and you’ll find an empty square.",
+    "dog-dog": "Same sign on both sides. Dragons, Horses, Roosters and Pigs were said to clash with their own kind, and Dogs were not.",
+    "dog-pig": "Autumn closes with the Dog and winter opens with the Pig. The pair and clash tables skip them, and a modern encyclopedia says they do all right.",
+    "pig-pig": "Water meets more water, and the old books pictured it spilling over. The Pig is one of four signs with a name for clashing with itself."
+  },
+  "hub": {
+    "verdicts": {
+      "pair_mixed": "Kind and harsh words together",
+      "pair": "A pair in the old books",
+      "trio": "One side, once all three meet",
+      "season_apart": "Neighbors at a careful distance",
+      "season": "Neighbors in one season",
+      "opposite": "Face to face across the circle",
+      "wonjin": "Said to be wary of each other",
+      "mend": "Two who correct each other",
+      "slip": "Plans that tend to slip",
+      "apart": "A careful distance apart",
+      "none": "No name in the old tables",
+      "same_self": "Alike enough to bump heads",
+      "same": "Two of the same sign"
+    },
+    "whyTitle": "Pairs that get a different answer everywhere",
+    "whyIntro": "Four pairs carry a pair name or a shared season together with a harder name. A page that counts only one of them tells you half.",
+    "why": [
+      {
+        "a": "snake",
+        "b": "monkey",
+        "title": "Snake and Monkey: a pair with two more names",
+        "body": [
+          "They are one of the six pairs. They also have the name for two who try to correct each other, and modern tables add a slip.",
+          "A page that looks only at the six pairs calls them a good match. A page that counts only the other names says they don’t get along.",
+          "One old book says signs that join as a pair have no slip. By that book two names are left, the pair and the correcting."
+        ]
+      },
+      {
+        "a": "tiger",
+        "b": "pig",
+        "title": "Tiger and Pig: the slip came later",
+        "body": [
+          "They are one of the six pairs, and modern tables write a slip beside it.",
+          "The old books we read list only four slips, and this pair isn’t among them. The reason given is that signs that join as a pair don’t slip.",
+          "So a page using the modern list shows two names, and a page using the old list shows only the pair."
+        ]
+      },
+      {
+        "a": "rabbit",
+        "b": "dragon",
+        "title": "Rabbit and Dragon: neighbors who tread softly",
+        "body": [
+          "They share spring, one month after the other. They also have the name for two who keep a careful distance.",
+          "One old book uses that second name only when the Dragon looks at the Rabbit, and not the other way around.",
+          "Some pages count a shared season as a good name and some skip it, so their answers land far apart."
+        ]
+      },
+      {
+        "a": "rooster",
+        "b": "dog",
+        "title": "Rooster and Dog: autumn, with a gap between",
+        "body": [
+          "They hold the second and third months of autumn, and the name for keeping a careful distance falls on them too.",
+          "The old reasoning goes like this. The Rooster’s pair is the Dragon, and the Dog sits straight across from the Dragon.",
+          "We found no old book that calls a shared season a good match, so we call them neighbors and show both names."
+        ]
+      }
+    ],
+    "whyClosing": [
+      "Old books and a modern Korean encyclopedia also disagree on some pairs. The old books call Dragon and Pig a wary pair, and the encyclopedia says they help each other.",
+      "Rat and Rabbit split the same way, and so do Monkey and Pig.",
+      "On Snake and Dog the encyclopedia disagrees with itself. Its Dog page says they dislike each other, and its Snake page says they respect each other."
+    ],
+    "gapsTitle": "Zodiac matches by age gap",
+    "gapsIntro": "Count the years between you and find the row. Each gap has twelve possible pairs of signs, and we went through all of them.",
+    "gaps": [
+      {
+        "gap": 0,
+        "title": "Same age",
+        "body": [
+          "You share a sign. The same goes for gaps of 12, 24 and 36 years.",
+          "Two Dragons, two Horses, two Roosters or two Pigs have one more name, for clashing with their own kind."
+        ]
+      },
+      {
+        "gap": 1,
+        "title": "One year apart",
+        "body": [
+          "Two of the twelve are among the six pairs, an older Rat with an Ox and an older Horse with a Goat.",
+          "Four share a season. Rabbit with Dragon and Rooster with Dog share one too, at a careful distance.",
+          "The other four have no name in the pair tables."
+        ]
+      },
+      {
+        "gap": 2,
+        "title": "Two years apart",
+        "body": [
+          "Four share a season: Tiger with Dragon, Snake with Goat, Monkey with Dog, and Pig with Ox.",
+          "The other eight have no name in the pair tables. None of the twelve has a bad one."
+        ]
+      },
+      {
+        "gap": 3,
+        "title": "Three years apart, the most mixed gap",
+        "body": [
+          "Two are among the six pairs, an older Snake with a Monkey and an older Pig with a Tiger. Both have harder names beside them.",
+          "Most of the rest tend to slip or try to correct each other, and Monkey with Pig keeps a careful distance.",
+          "Dragon with Goat and Horse with Rooster have no name in the pair tables."
+        ]
+      },
+      {
+        "gap": 4,
+        "title": "“Four years apart, no need to check”",
+        "body": [
+          "That’s a Korean saying. We checked anyway, and all twelve cases turn out to be two signs of the same trio, with no bad name among them.",
+          "One old book says a trio counts only when all three signs are there.",
+          "January and February birthdays can break the rule. Someone born on January 20, 1990 came before Lunar New Year, so they are a Snake.",
+          "Match them with a Dog born in June 1994. The birth years are four apart, and the two are wonjin, a wary pair.",
+          "We couldn’t find where the saying began. All we can say is that the count lines up."
+        ]
+      },
+      {
+        "gap": 5,
+        "title": "Five years apart, half of them wary",
+        "body": [
+          "People say a five-year gap makes you wonjin, a wary pair. Six of the twelve cases are.",
+          "Two are among the six pairs, an older Dragon with a Rooster and an older Dog with a Rabbit.",
+          "The other four have no name in the pair tables."
+        ]
+      },
+      {
+        "gap": 6,
+        "title": "Six years apart, straight across",
+        "body": [
+          "All twelve cases sit straight across the circle from each other. The old books called that a clash.",
+          "Ox with Goat and Tiger with Monkey also have the name for two who try to correct each other."
+        ]
+      },
+      {
+        "gap": 7,
+        "title": "Seven years apart",
+        "body": [
+          "These are the five-year pairs with older and younger switched, so again six are wary.",
+          "Two are among the six pairs, an older Rabbit with a Dog and an older Rooster with a Dragon. Four have no name in the pair tables."
+        ]
+      },
+      {
+        "gap": 8,
+        "title": "Eight years apart",
+        "body": [
+          "These are the four-year pairs with older and younger switched. All twelve are two signs of one trio, and none has a bad name."
+        ]
+      },
+      {
+        "gap": 9,
+        "title": "Nine years apart",
+        "body": [
+          "This is the three-year row turned around, and it’s just as mixed.",
+          "An older Tiger with a Pig and an older Monkey with a Snake are among the six pairs, each with harder names beside it."
+        ]
+      },
+      {
+        "gap": 10,
+        "title": "Ten years apart",
+        "body": [
+          "This is the two-year row turned around. Four share a season: an older Ox with a Pig, Dragon with Tiger, Goat with Snake, and Dog with Monkey.",
+          "The other eight have no name in the pair tables."
+        ]
+      },
+      {
+        "gap": 11,
+        "title": "Eleven years apart",
+        "body": [
+          "This is the one-year row turned around. An older Ox with a Rat and an older Goat with a Horse are among the six pairs.",
+          "Four share a season, two share one at a careful distance, and four have no name in the pair tables."
+        ]
+      }
+    ],
+    "gapsOver12": "For a gap of more than twelve years, divide by 12 and read the row for the remainder. Fifteen years reads like three. The sign changes around Lunar New Year, so check again if either of you was born in January or February.",
+    "familyTitle": "Parent and child",
+    "family": [
+      "We looked for an old zodiac table made only for parents and children and didn’t find one. This page uses the same table for everyone.",
+      "When a parent is 28 or 32 years older, the two signs belong to one trio. At 30 years they sit straight across the circle.",
+      "A sign knows what year your child was born. It doesn’t know what time they get up or which side dish they push to the edge of the plate."
+    ],
+    "familyQa": [
+      {
+        "q": "My child is already here, and I’m told our signs don’t go together",
+        "a": "Ask which name they mean, then find your two signs in the table. If it’s the seat straight across, every parent and child born 30 years apart have that same name."
+      },
+      {
+        "q": "My mother says no second child, because of the sign",
+        "a": "We found no old table that matches parents with children, so we can’t point to a book that says this. Whether to have a second child is for the two of you to decide."
+      },
+      {
+        "q": "I’m a Monkey and my son is a Tiger. Is that a bad one?",
+        "a": "You sit straight across the circle, and you also have the name for two who try to correct each other. Those names go to any Monkey and any Tiger, coworkers included. We found nothing written about a mother and her son."
+      }
+    ],
+    "heardTitle": "Things people have told you",
+    "heard": [
+      {
+        "q": "“You two are wonjin”",
+        "a": [
+          "Only six pairs are: Rat and Goat, Ox and Horse, Tiger and Rooster, Rabbit and Monkey, Dragon and Pig, Snake and Dog. Look for yours in the table first.",
+          "In each pair, one sign sits right beside the seat that faces the other. An old rhyme helps people remember them, and one old book says the rhyme isn’t something to rely on."
+        ]
+      },
+      {
+        "q": "“Your signs don’t go together”",
+        "a": [
+          "People who say this usually mean one of two things, the seat straight across the circle or one of the six wary pairs.",
+          "Those are separate lists, so ask which one they have in mind."
+        ]
+      },
+      {
+        "q": "“Six years apart is a bad match”",
+        "a": [
+          "Six years apart does land straight across the circle, and the old books called that a clash. The name says that the two seats face each other.",
+          "If one of you was born in January or February, the sign may belong to the year before and the answer changes."
+        ]
+      },
+      {
+        "q": "“They told us to break up”",
+        "a": [
+          "Ask which name they saw. A sign covers the year you were born and nothing else.",
+          "According to a Korean paper, a Ming-dynasty book on fortune-telling already criticized judging a couple by birth year alone. We know that book only through the paper."
+        ]
+      },
+      {
+        "q": "“When did Koreans check a couple’s match?”",
+        "a": [
+          "It was part of arranging a marriage. When the groom’s side sent a paper with his birth details, the bride’s side had the match read along with the couple’s fortune.",
+          "The Encyclopedia of Korean Culture adds that it also served as a polite excuse for turning down a proposal."
+        ]
+      }
+    ],
+    "ringTitle": "The twelve signs in a circle",
+    "ringIntro": "Seat the signs in order from Rat to Pig, and each name draws its own shape. Pick one to see its lines.",
+    "ring": [
+      {
+        "key": "pair",
+        "label": "Pair",
+        "body": "Six lines, all parallel. Each sign is joined to exactly one other."
+      },
+      {
+        "key": "trio",
+        "label": "Trio",
+        "body": "Four triangles. Each sign has two partners, one four seats ahead and one four seats back."
+      },
+      {
+        "key": "opposite",
+        "label": "Across",
+        "body": "Six lines through the center. Each sign meets the seat farthest from its own."
+      },
+      {
+        "key": "wonjin",
+        "label": "Wary",
+        "body": "Each line just misses the center and lands in the seat next to the opposite sign."
+      },
+      {
+        "key": "apart",
+        "label": "Apart",
+        "body": "Six parallel lines again. Lay them over the Pair lines and they cross at right angles."
+      }
+    ],
+    "wordsTitle": "What the threads say",
+    "words": [
+      {
+        "key": "pair",
+        "word": "Pair",
+        "old": "yukhap",
+        "meaning": "One of the six pairs made from the twelve signs.",
+        "thread": "A blue thread and a red one tied in a knot with six loops."
+      },
+      {
+        "key": "trio",
+        "word": "Trio",
+        "old": "samhap",
+        "meaning": "Three signs that take one side once all three are there.",
+        "thread": "Two threads braided together, with a third end left open for the missing sign."
+      },
+      {
+        "key": "season",
+        "word": "Season",
+        "old": "banghap",
+        "meaning": "Neighbors who share the three months of one season.",
+        "thread": "Two threads running side by side with no knot."
+      },
+      {
+        "key": "opposite",
+        "word": "Across",
+        "old": "chung",
+        "meaning": "The seat straight across the circle, where eyes meet.",
+        "thread": "One line pulled tight from both ends, with a dark notch in the middle."
+      },
+      {
+        "key": "wonjin",
+        "word": "Wary",
+        "old": "wonjin",
+        "meaning": "The seat right beside the one straight across, said to make two people wary.",
+        "thread": "Two threads caught in a tangle."
+      },
+      {
+        "key": "apart",
+        "word": "Apart",
+        "old": "yukhae",
+        "meaning": "Two who keep a careful distance and tread softly.",
+        "thread": "A third thread winding down between the two."
+      },
+      {
+        "key": "mend",
+        "word": "Mend",
+        "old": "hyeong",
+        "meaning": "Two who point out each other’s rough edges and try to correct them.",
+        "thread": "Two threads that cross once, with fuzz standing up on them."
+      },
+      {
+        "key": "slip",
+        "word": "Slip",
+        "old": "pa",
+        "meaning": "A plan that was set and then slips. Old books list four such pairs, and modern tables list six.",
+        "thread": "The red thread has come loose in one spot and hangs in a loop."
+      },
+      {
+        "key": "none",
+        "word": "Free",
+        "old": "no name",
+        "meaning": "Neither joined nor opposed in the old pair tables.",
+        "thread": "Two loose threads lying on the floor."
+      },
+      {
+        "key": "same",
+        "word": "Same",
+        "old": "same sign",
+        "meaning": "Both people have one sign. Dragon, Horse, Rooster and Pig are also said to clash with their own kind.",
+        "thread": "Two blue threads from one spool. For those four signs, each thread has a curl in it."
+      }
+    ],
+    "wordsNote": "Crossfate drew these threads from what the old names mean. They aren’t an old custom, and the wording for Mend is ours too.",
+    "tableTitle": "Zodiac compatibility chart",
+    "tableNote": "An empty box means the two signs have no name in the pair tables, the ones that list pairs, trios, clashes and the rest.",
+    "birthLine": "A sign covers only the year you were born. Add both birthdays and the two of you will read differently."
+  }
+}

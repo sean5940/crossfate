@@ -258,6 +258,31 @@ body {
 }
 
 /*
+ * 띠 궁합에서 짝을 바꾸면 두 띠 사이의 실이 그어진다. 길이를 1 로 맞춘 선(`pathLength`)이라 실마다 같은 시간이 든다.
+ * 점선 값은 움직이는 동안에만 두어 끝나면 온전한 실로 남는다.
+ */
+.zodiac-match-strand {
+  animation: zodiac-match-draw 0.4s ease-out;
+}
+
+@keyframes zodiac-match-draw {
+  from {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zodiac-match-strand {
+    animation: none;
+  }
+}
+
+/*
  * 뽑기 화면의 산통(UXDR-0039, ADR-0056).
  *
  * 흔들림 단계에서는 통이 바닥 가운데를 축으로 기울었다 돌아오며 끝마다 덜컥인다.

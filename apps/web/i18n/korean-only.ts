@@ -14,6 +14,7 @@ import { isNewyearCardLocale } from "./newyear-card-locales";
 import { isNewyearLocale } from "./newyear-locales";
 import { isSantongLocale } from "./santong-locales";
 import { isSinsalLocale } from "./sinsal-locales";
+import { isZodiacMatchLocale, ZODIAC_MATCH_LOCALES } from "./zodiac-match-locales";
 import { isZodiacLocale } from "./zodiac-locales";
 import { isTojeongLocale } from "./tojeong-locales";
 
@@ -27,6 +28,8 @@ export function koreanOnlyPage(pathname: string, locale = "en"): boolean {
   if (segments[0] === "group") return segments.at(-1) === "checkout" || !isFortuneCalendarLocale(locale);
   if (BIRTH_YEAR_SECTIONS.has(segments[0] ?? "")) return !isBirthYearLocale(locale);
   if (segments[0] === "sinsal") return !isSinsalLocale(locale);
+  // 영어판이 있으면 글이 없는 언어의 방문자에게 영어 화면을 보인다.
+  if (segments[0] === "zodiac-match") return !ZODIAC_MATCH_LOCALES.some((has: string) => has === locale || has === "en");
   // 해 소개는 해마다 언어가 다르다. 영어판이 있는 해는 다른 언어로 온 방문자에게 영어 화면을 보인다.
   if (segments[0] === "year") return !yearInfoLocales(Number(segments[1])).some((has) => has === locale || has === "en");
   return KOREAN_ONLY_SECTIONS.has(segments[0] ?? "");
@@ -52,6 +55,7 @@ export function koreanEnglishPage(pathname: string, locale: string): boolean {
   if (segments[0] === "lunar") return !isLunarLocale(locale);
   if (segments[0] === "zodiac") return !isZodiacLocale(locale);
   if (segments[0] === "korean-name") return segments[1] === "how" ? !isKoreanNameIndexedLocale(locale) : !isKoreanNameLocale(locale);
+  if (segments[0] === "zodiac-match") return !koreanOnlyPage(pathname, locale) && !isZodiacMatchLocale(locale);
   if (segments[0] === "method") return !isMethodLocale(locale);
   if (segments[0] === "year") return !koreanOnlyPage(pathname, locale) && !yearInfoLocales(Number(segments[1])).some((has) => has === locale);
   return KOREAN_ENGLISH_SECTIONS.has(segments[0] ?? "") || segments.at(-1) === "checkout";
