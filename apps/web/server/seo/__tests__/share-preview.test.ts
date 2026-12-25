@@ -57,6 +57,7 @@ const HEAD_FILES: Readonly<Record<PublicPageKind, string>> = {
   zodiac_match: "server/seo/zodiac-match-head.ts",
   pair_match: "server/seo/match-head.ts",
   name_match: "server/seo/name-match-head.ts",
+  hwangap: "server/seo/hwangap-head.ts",
   jesa_sang: "server/seo/jesa-head.ts",
   jesa: "server/seo/jesa-head.ts",
   jesa_49jae: "server/seo/jesa-head.ts",

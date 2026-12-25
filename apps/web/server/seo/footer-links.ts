@@ -31,6 +31,7 @@ const TOOL_KEYS = [
   "date_tool:taekil",
   "sonnal:index",
   "age",
+  "hwangap",
   "samjae",
   "zodiac",
   "sinsal_index",

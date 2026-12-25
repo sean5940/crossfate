@@ -392,6 +392,7 @@ describe("ADR-0076 상수의 값", () => {
       zodiac_match: ["ko", "en", "ja"],
       pair_match: ["ko", "en", "ja"],
       name_match: ["ko", "en", "ja"],
+      hwangap: ["ko"],
       jesa_sang: ["ko"],
       jesa: ["ko"],
       jesa_49jae: ["ko"],
