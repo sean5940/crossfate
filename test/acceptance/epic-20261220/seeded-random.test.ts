@@ -22,7 +22,12 @@ vi.setConfig({ testTimeout: 600_000, hookTimeout: 2_400_000 });
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const SEEDED_NAMES = ["createSeededRandom", "mulberry32", "xorshift"] as const;
 /** mulberry32 상수 0x6D2B79F5 의 16진·10진 표기다. */
-const SEEDED_CONSTANT = /0x6d2b79f5|1831565813/i;
+const SEEDED_CONSTANT = /0x6d2b79f5|1831565813/gi;
+/**
+ * 이름 카드의 무늬를 고르는 `dice`(apps/web/lib/korean-name/card/paint.ts)에만 있는 상수 2654435761 의 두 표기다.
+ * 같은 이름이면 같은 무늬를 그리려고 씨앗을 쓰고 뽑기와는 닿지 않는다. 그래서 이 상수와 짝이 맞는 수만큼은 세지 않는다.
+ */
+const NAME_CARD_DICE = /0x9e3779b1|2654435761/gi;
 
 let web: MeasuredWeb;
 
@@ -61,13 +66,15 @@ function sourceHits(): string[] {
   }
 }
 
+const count = (text: string, pattern: RegExp): number => text.match(pattern)?.length ?? 0;
+
 function bundleHits(files: readonly string[]): string[] {
   return files.flatMap((file) => {
     const text = readFileSync(file, "utf8");
     const names = SEEDED_NAMES.filter((name) => text.includes(name));
     // three 의 MathUtils.seededRandom 이 같은 상수를 쓴다. three 청크에서는 상수를 세지 않고 이름만 본다.
     const isThree = THREE_MARKERS.some((marker) => text.includes(marker));
-    const constantHit = !isThree && SEEDED_CONSTANT.test(text);
+    const constantHit = !isThree && count(text, SEEDED_CONSTANT) > count(text, NAME_CARD_DICE);
     return [...names, ...(constantHit ? ["0x6D2B79F5"] : [])].map((hit) => `${file}: ${hit}`);
   });
 }
