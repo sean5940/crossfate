@@ -8,12 +8,14 @@ import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import { SINSAL_INDEX } from "@/content/sinsal/index-page";
 import { SINSAL_PAGES } from "@/content/sinsal/pages";
 import { koreanNameCopy, koreanNameHowCopy } from "@/content/korean-name";
+import { methodCopy } from "@/content/method";
 import { isTypePageLocale } from "@/content/type-pages/locales";
 import { isBellLocale } from "@/i18n/bell-locales";
 import { isAbroadYearLocale, isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { isKoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { getMessages } from "@/i18n/messages";
+import { isMethodLocale } from "@/i18n/method-locales";
 import { fmt } from "@/i18n/format";
 import { isSinsalLocale } from "@/i18n/sinsal-locales";
 import { compareHeading, compareMetaTitle, findCompare } from "@/lib/compareGuide";
@@ -195,6 +197,9 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "korean_name_how":
       if (!isKoreanNameIndexedLocale(locale)) throw missing(page, locale);
       return withBrand(koreanNameHowCopy(locale).seo.title, locale);
+    case "method":
+      if (!isMethodLocale(locale)) throw missing(page, locale);
+      return withBrand(methodCopy(locale).seo.title, locale);
     case "sinsal_index":
     case "sinsal":
       return withBrand(sinsalText(page, locale).title, locale);
@@ -331,6 +336,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "korean_name_how":
       if (!isKoreanNameIndexedLocale(locale)) throw missing(page, locale);
       return koreanNameHowCopy(locale).title;
+    case "method":
+      if (!isMethodLocale(locale)) throw missing(page, locale);
+      return methodCopy(locale).heading;
     case "sinsal_index":
     case "sinsal":
       return sinsalText(page, locale).name;

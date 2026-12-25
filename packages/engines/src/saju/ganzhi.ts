@@ -101,26 +101,28 @@ export function dayPillar(year: number, month: number, day: number): Pillar {
  * 절기를 기준으로 몇 번째 월에 속하는지 구한다.
  * 반환값 0이 인월이고 11이 축월이다.
  *
- * 절입일을 태양 황경으로 직접 구한다. 근사표를 쓰던 때는 절기가 해마다
- * 하루씩 움직이는 것을 담지 못해 경계에 태어난 사람이 어긋났다.
+ * 절입일은 KASI 24절기 표에서 읽고 표에 없는 해만 태양 황경으로 직접 구한다.
+ * 근사표를 쓰던 때는 절기가 해마다 하루씩 움직이는 것을 담지 못해 경계에
+ * 태어난 사람이 어긋났다.
  */
 export function solarTermIndex(
   month: number,
   day: number,
   year = 2000,
   offset?: number,
+  useTable?: boolean,
 ): number {
-  return solarTermIndexAt(year, month, day, offset);
+  return solarTermIndexAt(year, month, day, offset, useTable);
 }
 
 /**
  * 입춘을 지났는지로 사주상의 해를 판정한다.
  *
  * `offset` 은 태어난 곳의 표준시(UTC 기준 분)다. 절기가 든 날짜를 그 시간대로
- * 가른다.
+ * 가른다. `useTable` 은 고치기 전 계산과 견줄 때만 끈다(`solarTerms.ts`).
  */
-export function sajuYear(year: number, month: number, day: number, offset?: number): number {
-  return sajuYearAt(year, month, day, offset);
+export function sajuYear(year: number, month: number, day: number, offset?: number, useTable?: boolean): number {
+  return sajuYearAt(year, month, day, offset, useTable);
 }
 
 /** 사주에서 세는 해의 간지. 서기 4년이 갑자년이다. */
@@ -142,14 +144,14 @@ export function monthPillarOf(yearStem: Stem, termIdx: number): Pillar {
 }
 
 /** 년주. 절입을 날짜로 가른다. 출생 기둥은 `pillars.ts` 의 `computePillars` 가 센다. */
-export function yearPillar(year: number, month: number, day: number, offset?: number): Pillar {
-  return yearPillarOf(sajuYear(year, month, day, offset));
+export function yearPillar(year: number, month: number, day: number, offset?: number, useTable?: boolean): Pillar {
+  return yearPillarOf(sajuYear(year, month, day, offset, useTable));
 }
 
 /** 월주. 절입을 날짜로 가른다. 출생 기둥은 `pillars.ts` 의 `computePillars` 가 센다. */
-export function monthPillar(year: number, month: number, day: number, offset?: number): Pillar {
-  const termIdx = solarTermIndex(month, day, year, offset);
-  return monthPillarOf(yearPillarOf(sajuYear(year, month, day, offset)).stem, termIdx);
+export function monthPillar(year: number, month: number, day: number, offset?: number, useTable?: boolean): Pillar {
+  const termIdx = solarTermIndex(month, day, year, offset, useTable);
+  return monthPillarOf(yearPillar(year, month, day, offset, useTable).stem, termIdx);
 }
 
 /** 시지. 자시는 23시에 시작해 다음 날 1시 전까지다. */

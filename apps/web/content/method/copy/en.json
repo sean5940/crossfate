@@ -1,0 +1,199 @@
+{
+  "seo": {
+    "title": "How your Korean saju chart is calculated, with the 12 birth hours table",
+    "description": "Follow one made-up birthday through every step of a Korean saju reading. See why saju calculators disagree and what we still don't know."
+  },
+  "share": { "title": "How your Korean saju\nchart is calculated", "line": "One birthday, every step" },
+  "heading": "How your Korean saju chart is calculated",
+  "lead": "We take one made-up birthday and follow the numbers all the way to a result.",
+  "hero": {
+    "place": "Born in",
+    "seoul": "Seoul",
+    "tokyo": "Tokyo",
+    "clock": "Time on the clock",
+    "solar": "Corrected time",
+    "pillars": "Four Pillars",
+    "sky": "Star signs",
+    "type": "Type",
+    "changed": "Changed",
+    "jump": { "hours": "Go to the birth hours table", "midnight": "Born after 11 PM?" },
+    "note": "Clocks in Seoul and Tokyo show the same time. Two people born at the same moment can still get a different hour pillar and type, because of where they were born."
+  },
+  "clock": {
+    "title": "1. We correct the birth time",
+    "body": [
+      "Korean Standard Time is set to longitude 135° east. Seoul sits further west, at about 127°, so the sun gets there about 32 minutes later. We take 32 minutes and 5 seconds off 3:20 PM. The corrected time is 2:47 PM.",
+      "If you were born under daylight saving time or an old standard time, we fix that first. Korea had neither in May 1990.",
+      "Only the day and hour pillars use the corrected time. Solar terms and star signs use the 3:20 PM on the clock, because a solar term begins at the same moment everywhere on Earth."
+    ],
+    "figure": {
+      "alt": "An angbuilgu sundial seen from above. The 3:20 PM shadow falls in the sin hour, and the shadow for the corrected time, 2:47 PM, falls in the mi hour.",
+      "before": "3:20",
+      "after": "2:47",
+      "caption": "This is an angbuilgu, a bowl-shaped sundial from Joseon Korea. A sundial follows the sun on that very day, while we use the average over a year. The moment the sun stands highest shifts a little with the seasons. We leave that shift out. Some saju calculators include it."
+    },
+    "history": {
+      "title": "The twelve years Korea used daylight saving time",
+      "lead": "For births in these periods, we take one hour off the clock first. From March 21, 1954 to August 9, 1961, Korea's standard time was also 30 minutes behind today's. For births in those years, we use that standard time.",
+      "year": "Year",
+      "from": "Clocks went forward",
+      "to": "Clocks went back"
+    }
+  },
+  "terms": {
+    "title": "2. Solar terms set the year and month",
+    "body": [
+      "In saju, the new year doesn't start on January 1 or on Lunar New Year. It starts at Ipchun, the first solar term of spring. Months change at the moment a solar term begins, not on the 1st.",
+      "In 1990, Ipchun began at 11:14 AM on February 4, Korean time. Someone born one minute earlier has a different year pillar and a different month pillar."
+    ],
+    "table": { "when": "February 4, 1990", "year": "Year pillar", "month": "Month pillar" },
+    "after": [
+      "May 17 falls between the solar terms Ipha (May 6) and Mangjong (June 6). That makes it a Gyeong-o year and a Sin-sa month.",
+      "If you enter a lunar birthday, we convert it to the solar calendar first. The Four Pillars don't use the lunar date."
+    ],
+    "source": {
+      "title": "Where the solar term times come from",
+      "body": "If you were born from 1921 to 2027 and know your birth time, we compare it to the minute with solar term times from the Korea Astronomy and Space Science Institute. If you don't know the time, or were born in another year, we go by the date the solar term begins. For years missing from the institute's table, we work out the solar terms ourselves."
+    }
+  },
+  "pillars": {
+    "title": "3. We build the Four Pillars",
+    "body": ["Saju writes the year, month, day and hour of birth as two characters each. Each pair is called a pillar."],
+    "names": { "hour": "Hour", "day": "Day", "month": "Month", "year": "Year" },
+    "after": [
+      "Days take turns through a cycle of sixty names, one name a day. May 17, 1990 is an Im-o day.",
+      "The hour changes every two hours. The corrected time, 2:47 PM, falls in the mi hour, which runs from 1 to 3 PM. On an Im-o day, the mi hour is called Jeong-mi.",
+      "The first character of the day, ‘Im’, stands for you. We read the other seven by how they relate to ‘Im’."
+    ],
+    "count": {
+      "title": "How we count the days",
+      "body": "January 1, 2000 was a Mu-o day. May 17, 1990 came 3,516 days before it. Divide by 60 and 36 is left over. Count back 36 names from Mu-o and you land on Im-o."
+    }
+  },
+  "hours": {
+    "title": "The 12 birth hours",
+    "lead": "The first birth hour, jasi, starts at 11:33 PM on a Seoul clock and 10:57 PM on a New York clock. The clock columns show when each hour starts, in standard time. If daylight saving time was on, add one hour.",
+    "label": "The 12 birth hours from jasi to haesi, with Seoul and New York clock times",
+    "name": "Hour",
+    "solar": "Corrected time",
+    "cities": ["Seoul clock", "New York clock"],
+    "hour": "{branch}si",
+    "animals": ["Rat", "Ox", "Tiger", "Rabbit", "Dragon", "Snake", "Horse", "Sheep", "Monkey", "Rooster", "Dog", "Pig"],
+    "mine": "Our example",
+    "note": "If you were born around 11 PM, how the date is counted matters too.",
+    "noteLink": "Why calculators disagree after 11 PM"
+  },
+  "sky": {
+    "title": "4. We find the star signs and numbers",
+    "body": ["We split the path the sun takes through the year into twelve signs of 30° each. The point where the sun stands at the spring equinox is 0°."],
+    "sun": "Sun",
+    "moon": "Moon",
+    "asc": "Rising",
+    "degree": "{n}°",
+    "after": [
+      "Your rising sign is the one coming up in the east at the moment you were born.",
+      "We use a simple formula for the sun and the moon. The moon was off by as much as 0.59°. If it sits right on the line between two signs, we may give you the sign next door.",
+      "We also add up the digits of the birthday. 1+9+9+0+5+1+7 makes 32, and 3+2 makes 5. That's the life path number. Thai astrology looks at the day of the week. This day was a Thursday."
+    ]
+  },
+  "result": {
+    "title": "5. We bring it together",
+    "body": [
+      "We put the same questions to saju, Thai astrology, Western astrology and numerology. There are nineteen. All four answer thirteen of them, and only three answer another four. The last two are about timing, and we work those out separately.",
+      "Each answer is a score, and every score counts the same in the average. We sort the questions into five groups and check whether each group's average is above or below a cutoff. For timing, if all three questions point the same way, we go with that.",
+      "Five either-or choices make 32 types. This birthday comes out as Old Garden Firefly. Your results page may add one more word in front of the name.",
+      "Crossfate chose the equal weights and the cutoffs. The cutoffs are the values that split 1,200 made-up birthdays into roughly even halves. They don't come from old books."
+    ],
+    "fold": {
+      "title": "See the scores for this birthday",
+      "question": "Take one question. A plus means you spend your energy outward, and a minus means you save it up inside. The four scores average 0.25.",
+      "split": "When the highest and lowest scores are 4 points apart, or the answers divide evenly, we call it a split. For this birthday, twelve of the seventeen questions were split. We read a split as a side of you that changes with the situation.",
+      "domains": "The average and cutoff for each of the five groups.",
+      "way": "Method",
+      "score": "Score",
+      "domain": "Group",
+      "average": "Average",
+      "cut": "Cutoff"
+    }
+  },
+  "compared": {
+    "title": "What we checked against",
+    "lead": "We downloaded public data and compared it ourselves. The institutions behind the data haven't reviewed or approved these results.",
+    "what": "What we checked",
+    "amount": "How much",
+    "worst": "Biggest gap",
+    "rows": {
+      "terms": { "what": "Solar terms we worked out ourselves", "source": "Solar term data, Korea Astronomy and Space Science Institute", "amount": "1,296 solar terms", "worst": "21 min" },
+      "lunar": { "what": "Lunar dates", "source": "Lunar calendar data from the same institute", "amount": "First days of 1,372 months, plus 1,910 days", "worst": "None" },
+      "clock": { "what": "Korean standard time and daylight saving", "source": "IANA time zone database", "amount": "1912–2026, every three hours", "worst": "None" },
+      "moon": { "what": "Position of the moon", "source": "The more detailed formula in Astronomical Algorithms, 2nd edition", "amount": "1920–2030, every three hours", "worst": "0.59°" },
+      "pillars": { "what": "Four Pillars", "source": "Worked examples on other websites", "amount": "6 examples", "worst": "None" }
+    },
+    "after": "No one can prove that fortune-telling is right. This table only compares dates and positions in the sky.",
+    "notesTitle": "Notes on the table",
+    "notes": [
+      "We only use our own solar term times for years missing from the institute's table.",
+      "Our record of Korean clock changes was copied from the IANA database, so this check shows that we copied it correctly. We left out the times that happened twice when clocks went back.",
+      "About five times in a thousand, the moon landed in the sign next door.",
+      "For the Four Pillars, we only picked examples that follow the same rules as ours. Two of the six showed just one pillar. Other calculators may give you a different answer."
+    ],
+    "figure": {
+      "alt": "A brass ruler called a yucheok, marked at 21 minutes on a two-hour scale and at 0.59 degrees on a 30-degree scale.",
+      "terms": "Solar terms: 21 min",
+      "termsWhole": "One birth hour (2 h)",
+      "moon": "Moon: 0.59°",
+      "moonWhole": "One sign (30°)",
+      "caption": "The two biggest gaps, marked on a yucheok, a brass ruler from Joseon Korea."
+    }
+  },
+  "differ": {
+    "title": "Why other calculators give a different answer",
+    "midnight": {
+      "title": "After 11 PM",
+      "body": "We change the date at midnight. From 11 PM to midnight, we keep that day's day pillar, and only the hour pillar moves on to jasi, the first hour of the next day. In Korean, this one hour is sometimes called yajasi.",
+      "lead": "Born on May 17, 1990, at a corrected time of 11:20 PM",
+      "rule": "Rule",
+      "ours": "Crossfate",
+      "early": "The date changes at 11 PM",
+      "same": "Date and hour both stay with that day"
+    },
+    "zodiac": {
+      "title": "The day your zodiac animal changes",
+      "body": "In saju, the animal changes at Ipchun. In everyday life, it changes at Lunar New Year. January 30, 1990 came after Lunar New Year but before Ipchun. Go by Lunar New Year and you're a Horse. Go by Ipchun and you're a Snake."
+    },
+    "place": {
+      "title": "Where you were born",
+      "body": "If you were born outside Korea, we take off local daylight saving time and correct for the city's longitude. Some calculators use the time on the clock as it is. For a birth in New York at 3:20 PM on the same day, the corrected time is 2:23 PM, which is the mi hour. Without the correction it would be the sin hour.",
+      "blank": "Our birth form starts with a city already chosen. If you were born somewhere else, be sure to change it."
+    },
+    "toManse": "See how the pillars change in each case",
+    "toSinsal": ""
+  },
+  "unknown": {
+    "title": "What we don't know",
+    "items": [
+      "We have never tested whether a type matches a person's real personality.",
+      "We looked in saju texts for a source for the fifteen rules we use on personality, money and work, and found none. Your results page says so and calls them Crossfate's own interpretation.",
+      "Without a birth time, we leave out the hour pillar and the rising sign. We tried this on 20,000 made-up birthdays, and about six in ten got a different type once the time was removed. If you know your birth time, please enter it.",
+      "Without a birth time, we place the moon where it was at noon. On about four days in ten, the moon changes signs partway through the day. If you were born on one of those days, your moon sign may be wrong.",
+      "Luck Pillars, the phases that change every ten years, run in opposite directions for men and women. If you don't choose a gender, we leave them out. That means your type can change with the gender you choose.",
+      "For Thai astrology, we count the day as starting at 6 AM. We haven't been able to confirm this rule in a Thai source."
+    ]
+  },
+  "contact": {
+    "title": "Your information, and how to reach us",
+    "body": [
+      "When you get a full reading, we keep what you entered and your results for three years. You can delete them right away in the browser you used. We don't save the birth date you enter in the Saju Calculator on our servers.",
+      "If you find a mistake in our math, please write to the contact address at the bottom of this page. We keep your email for one year after we finish answering, then delete it."
+    ],
+    "privacy": "Privacy Policy",
+    "checked": "Last checked: December 25, 2026"
+  },
+  "next": {
+    "title": "Where to go next",
+    "manse": "See your own Four Pillars",
+    "timeUnknown": "If you don't know your birth time",
+    "zodiac": "The day your zodiac animal changes"
+  },
+  "entry": { "name": "How saju is calculated", "hours": "See the 12 birth hours table", "note": "Every step, the birth hours table, and why calculators disagree" }
+}

@@ -14,7 +14,7 @@ import { COMPARE_PATHS, COMPARE_SLUGS, LEGAL_PATHS, N_CMP, N_SYS, OFF_LOCALES, O
 import { collectJsonLd } from "./support/json-ld";
 import { HOME_MODULE, REST_MODULE, TYPE_HUB_MODULE, TYPE_MODULE, htmlLangOf, pageCall, renderLocaleLayout, renderUrl } from "./support/page-call";
 import { pathOf, privateLike, restOf, underPath } from "./support/paths";
-import { CALENDAR_PATHS, DATE_TOOL_PATHS, OMIKUJI_URL_EN, OMIKUJI_URL_KO, SONNAL_PATHS, TYPE_HUB_URL_EN, TYPE_HUB_URL_KO, expectedCount, expectedPublicUrls, hubCount, newyearCardCount, newyearDdiIndexCount, newyearEntryCount, newyearFamilyCount, omikujiCount, pp } from "./support/public-urls";
+import { CALENDAR_PATHS, DATE_TOOL_PATHS, METHOD_PATHS, OMIKUJI_URL_EN, OMIKUJI_URL_KO, SONNAL_PATHS, TYPE_HUB_URL_EN, TYPE_HUB_URL_KO, expectedCount, expectedPublicUrls, hubCount, newyearCardCount, newyearDdiIndexCount, newyearEntryCount, newyearFamilyCount, omikujiCount, pp } from "./support/public-urls";
 import { attempt } from "./support/tc-helpers";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
 import { robotsAllows, robotsSitemaps } from "./support/robots";
@@ -78,10 +78,10 @@ describe("env: 공개 경로 도우미", () => {
     expect(new Set(urls).size).toBe(urls.length);
   });
 
-  it("env: 해설 글을 뺀 기대 주소는 띠별 신년 쪽 12개를 담아 한국어와 영어 모두 허브와 뽑기 화면과 날짜 화면 셋, 손 없는 날 쪽 열넷, 신년 입구와 띠별 모음, 연하장, 가족 띠 화면, 제야의 종, 2027년 소개, 2027년 달력을 더해 84개이고 한국어는 나이표 묶음 열다섯과 신살 열셋이, 영어는 한국 이름 둘이 더 있다", () => {
+  it("env: 해설 글을 뺀 기대 주소는 띠별 신년 쪽 12개를 담아 한국어와 영어 모두 허브와 뽑기 화면과 날짜 화면 셋, 손 없는 날 쪽 열넷, 신년 입구와 띠별 모음, 연하장, 가족 띠 화면, 제야의 종, 2027년 소개, 2027년 달력을 더해 85개이고 한국어는 나이표 묶음 열다섯과 신살 열셋이, 영어는 한국 이름 둘이 더 있고 계산 방법 쪽은 둘 다 있다", () => {
     const withoutGuides = (urls: string[]) => urls.filter((u) => !u.includes("/guides"));
-    expect(withoutGuides(expectedPublicUrls(["ko"], []))).toHaveLength(112);
-    expect(withoutGuides(expectedPublicUrls(["en"], []))).toHaveLength(86);
+    expect(withoutGuides(expectedPublicUrls(["ko"], []))).toHaveLength(113);
+    expect(withoutGuides(expectedPublicUrls(["en"], []))).toHaveLength(87);
   });
 
   it("env: 유형 허브 주소는 한국어와 영어 기대 주소에 한 건씩이고 화면이 없는 언어에는 없다", () => {
@@ -125,9 +125,9 @@ describe("env: 공개 경로 도우미", () => {
     for (const l of ["ko", "en"]) {
       expect(expectedPublicUrls([l]), l).toHaveLength(expectedCount(l));
     }
-    expect(expectedCount("ko")).toBe(1 + N_SYS + N_CMP + 32 + 12 + LEGAL_PATHS.ko!.length + 1 + 2 + hubCount("ko") + omikujiCount("ko") + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + newyearEntryCount("ko") + newyearDdiIndexCount("ko") + newyearCardCount("ko") + newyearFamilyCount("ko") + 1 + 16 + 13);
-    expect(expectedCount("en")).toBe(1 + N_SYS + N_CMP + 32 + 12 + 3 + 1 + 2 + hubCount("en") + omikujiCount("en") + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + newyearEntryCount("en") + newyearDdiIndexCount("en") + newyearCardCount("en") + newyearFamilyCount("en") + 1 + 1 + 2);
-    expect(expectedCount("ja")).toBe(1 + N_SYS + N_CMP + 32 + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length);
+    expect(expectedCount("ko")).toBe(1 + N_SYS + N_CMP + 32 + 12 + LEGAL_PATHS.ko!.length + 1 + 2 + hubCount("ko") + omikujiCount("ko") + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + newyearEntryCount("ko") + newyearDdiIndexCount("ko") + newyearCardCount("ko") + newyearFamilyCount("ko") + 1 + 16 + 13 + METHOD_PATHS.length);
+    expect(expectedCount("en")).toBe(1 + N_SYS + N_CMP + 32 + 12 + 3 + 1 + 2 + hubCount("en") + omikujiCount("en") + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + newyearEntryCount("en") + newyearDdiIndexCount("en") + newyearCardCount("en") + newyearFamilyCount("en") + 1 + 1 + 2 + METHOD_PATHS.length);
+    expect(expectedCount("ja")).toBe(1 + N_SYS + N_CMP + 32 + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + METHOD_PATHS.length);
   });
 
   it("env: 해설 글 목록과 그 언어 글만 기대 주소에 더해진다", () => {
@@ -149,9 +149,9 @@ describe("env: 공개 경로 도우미", () => {
     expect(urls).toContain(`${PROD_ORIGIN}/en/guides`);
   });
 
-  it("env: 유형·글이 없는 언어는 홈·체계·비교와 날짜 도구·손 없는 날·2027년 달력만 낸다", () => {
+  it("env: 유형·글이 없는 언어는 홈·체계·비교와 날짜 도구·손 없는 날·2027년 달력·계산 방법만 낸다", () => {
     const urls = expectedPublicUrls(["ja"], []);
-    expect(urls).toHaveLength(1 + 4 + 6 + 3 + 14 + 1);
+    expect(urls).toHaveLength(1 + 4 + 6 + 3 + 14 + 1 + METHOD_PATHS.length);
     expect(urls).toContain(`${PROD_ORIGIN}/ja`);
   });
 });
