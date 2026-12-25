@@ -36,20 +36,22 @@ export async function strikeRoom(id: string): Promise<{ strikes: number; rung: b
 
 /** 이 종에 내가 친 횟수다. 브라우저에만 남아 지우면 더 칠 수 있다. */
 export function readMine(id: string): number {
-  return readNumber(`bell:mine:${id}`);
+  return savedNumber(`bell:mine:${id}`) ?? 0;
 }
 
 export function writeMine(id: string, n: number): void {
   writeNumber(`bell:mine:${id}`, n);
 }
 
-/** 브라우저 저장소의 0 이상 정수다. 없거나 읽지 못하면 0 이다. */
-export function readNumber(key: string): number {
+/** 브라우저 저장소의 0 이상 정수다. 남긴 것이 없거나 읽지 못하면 null 이다. */
+export function savedNumber(key: string): number | null {
   try {
-    const n = Number(globalThis.localStorage?.getItem(key));
+    const saved = globalThis.localStorage?.getItem(key) ?? null;
+    if (saved === null) return null;
+    const n = Number(saved);
     return Number.isInteger(n) && n > 0 ? n : 0;
   } catch {
-    return 0;
+    return null;
   }
 }
 
