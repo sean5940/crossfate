@@ -22,7 +22,7 @@ export function BirthMatchButton({
   quiet?: boolean;
 }): JSX.Element {
   return (
-    <div className="mt-6 max-w-[480px]">
+    <div data-cf-template="" className="mt-6 max-w-[480px]">
       <p className={KR_BODY}>{note}</p>
       <Button href={withStartIntent(publicPath(locale, "/birth"), "match")} variant={quiet ? "secondary" : "primary"} uxKey={uxKey} className="mt-3">
         {label}

@@ -75,7 +75,7 @@ export async function SignSheet({ locale, slug }: { locale: ZodiacMatchLocale; s
               {joinText(locale, lead)}
             </p>
           </div>
-          <div className="min-[1100px]:col-start-2 min-[1100px]:row-span-2 min-[1100px]:row-start-1">
+          <div data-cf-template="" className="min-[1100px]:col-start-2 min-[1100px]:row-span-2 min-[1100px]:row-start-1">
             <SobanRing
               locale={locale}
               host={host}
@@ -85,6 +85,7 @@ export async function SignSheet({ locale, slug }: { locale: ZodiacMatchLocale; s
               wordOf={(branch) => (branch === host ? page.host : tiesOf(host, branch).length === 0 ? null : tieText(words, mainTies(host, branch)))}
               hrefOf={(branch) => `#${ddiSlugOf(branch)}`}
               uxKey={signKey("soban")}
+              narrow
             />
             <p className={`${KR_CAPTION} mt-2 text-center text-(--kr-text-muted)`}>{page.hint}</p>
           </div>
@@ -106,7 +107,7 @@ export async function SignSheet({ locale, slug }: { locale: ZodiacMatchLocale; s
           ))}
         </div>
 
-        <section>
+        <section data-cf-template="">
           <h2 className={`${KR_HEADLINE} mb-3`}>{page.others}</h2>
           <nav aria-label={page.others}>
             <ul data-ux-key={signKey("others")} className="grid grid-cols-4 gap-[2px] bg-(--kr-seam-line) p-[2px] min-[600px]:grid-cols-6 min-[1100px]:grid-cols-12">
@@ -129,7 +130,7 @@ export async function SignSheet({ locale, slug }: { locale: ZodiacMatchLocale; s
           </nav>
         </section>
 
-        <section>
+        <section data-cf-template="">
           <h2 className={`${KR_HEADLINE} mb-1`}>{page.more}</h2>
           <ul data-ux-key={signKey("more")}>
             {[
@@ -197,12 +198,12 @@ function OtherSign({
         <h2 id={`${slug}-title`} className={KR_HEADLINE}>
           {fmt(ui.pairHeading, pairVars(names, host, branch))}
         </h2>
-        <p className={`${KR_LABEL} mt-1 text-(--kr-text-muted)`}>
+        <p data-cf-template="" className={`${KR_LABEL} mt-1 text-(--kr-text-muted)`}>
           {tieText(words, ties.length === 0 ? ["none"] : ties)} · {gapShortText({ gap: ui.gapShort, same: ui.gapSameShort }, host, branch)}
         </p>
         <h3 className={`${KR_BRAND} mt-3`}>{eye.title}</h3>
         <p className={`${KR_BODY} mt-1`}>{joinText(locale, eye.body)}</p>
-        <p className="mt-2 flex flex-wrap gap-x-5">
+        <p data-cf-template="" className="mt-2 flex flex-wrap gap-x-5">
           {/* 자리까지 가는 주소는 브라우저가 스스로 열어야 닿은 자리에 테두리가 켜진다. */}
           {links.map(({ href, text }) => (
             <a key={href} href={href} className={LINK}>

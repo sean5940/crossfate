@@ -46,7 +46,7 @@ export function MatchFrame({ locale, path, here, uxKey, children }: { locale: Zo
           <li aria-current="page">{here ?? ui.title}</li>
         </ol>
       </nav>
-      {children}
+      <div data-cf-body="">{children}</div>
     </PageFrame>
   );
 }

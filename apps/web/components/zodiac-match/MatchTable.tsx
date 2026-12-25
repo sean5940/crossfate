@@ -19,7 +19,8 @@ const GOOD_ROUGH =
   "bg-[linear-gradient(135deg,var(--kr-yeonssuk)_50%,var(--kr-yeonjjok)_50%)] dark:bg-[linear-gradient(135deg,var(--kr-ssuk-night)_50%,var(--kr-jjok-night)_50%)]";
 const NEIGHBOR_ROUGH =
   "bg-[linear-gradient(135deg,var(--kr-yeonchija)_50%,var(--kr-yeonjjok)_50%)] dark:bg-[linear-gradient(135deg,var(--kr-ottchil)_50%,var(--kr-jjok-night)_50%)]";
-const SAME = "bg-(--kr-skeleton)";
+/** 어두운 판에서도 밝은 바탕이라 글자를 옻칠로 둔다. */
+const SAME = "bg-(--kr-skeleton) dark:text-(--kr-ottchil)";
 const NONE = "bg-(--kr-saemosi) dark:bg-(--kr-ottchil-raised)";
 
 function toneOf(a: number, b: number): string {

@@ -99,6 +99,7 @@ export function SobanRing({
   wordOf,
   hrefOf,
   uxKey,
+  narrow = false,
 }: {
   locale: NewyearLocale;
   host: number;
@@ -111,6 +112,8 @@ export function SobanRing({
   wordOf: (branch: number) => string | null;
   hrefOf: (branch: number) => string;
   uxKey: string;
+  /** 넓은 화면에서 소반이 좁은 칸에 놓이면 참이다. 인형을 줄여 아랫자리의 이름을 덮지 않게 한다. */
+  narrow?: boolean;
 }): JSX.Element {
   return (
     <div className="relative mx-auto w-full max-w-[560px]" style={{ aspectRatio: `${W} / ${H}` }}>
@@ -138,7 +141,7 @@ export function SobanRing({
                 box={isHost ? 68 : 52}
                 alt={kitAlt(locale, "grid", asset)}
                 eager
-                className={`rounded-full bg-transparent! dark:bg-(--kr-mosi-muted)! ${isHost ? "min-[600px]:size-[104px]!" : "max-[389px]:size-11! max-[339px]:size-9! min-[600px]:size-20!"}`}
+                className={`rounded-full bg-transparent! dark:bg-(--kr-mosi-muted)! ${isHost ? "min-[600px]:size-[104px]!" : "max-[389px]:size-11! max-[339px]:size-9! min-[600px]:size-20!"}${narrow && !isHost ? " min-[1100px]:size-14!" : ""}`}
               />
               <span className="font-bold">{nameOf(branch)}</span>
               {word === null ? null : <span className={isHost ? "font-bold" : ""}>{word}</span>}

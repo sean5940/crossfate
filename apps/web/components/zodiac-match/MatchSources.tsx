@@ -23,7 +23,7 @@ export function MatchSources({ locale, slug, uxKey }: { locale: ZodiacMatchLocal
     books.push({ name: fmt(ui.sources.sign, { entry, sign: full[branch] ?? "", name: tile[branch] ?? "" }), url });
   }
   return (
-    <section>
+    <section data-cf-template="">
       <h2 className={`${KR_LABEL} font-bold!`}>{ui.sourcesTitle}</h2>
       <ul data-ux-key={uxKey} className={KR_CAPTION}>
         {books.map(({ name, url }) => (
