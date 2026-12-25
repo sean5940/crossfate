@@ -60,6 +60,8 @@ vi.mock("@/lib/db", async (importOriginal) => ({
       world.matches.set(row.id, row);
       return row;
     },
+    listMatchesOf: async () => [],
+    deleteMatch: async () => undefined,
     getMatch: async (id: string) => world.matches.get(id) ?? null,
     deleteReading: async () => true,
   }),

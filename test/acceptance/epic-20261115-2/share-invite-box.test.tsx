@@ -6,6 +6,7 @@
  *
  * 초대 화면은 TC-epic-20261104-023 과 같은 쿠키 문맥(`useCreatorBrowser`)으로 앞 에픽 렌더 진입점(`invitePageElement`)을 그린다.
  * 그림 둘은 `navigator.share` 있음과 지움이다. 골든 대조는 `expect.soft` 라서 표지 단언이 먼저 어긋나도 한 번에 드러난다.
+ * 골든의 단추 이름 둘은 한 링크를 여러 친구에게 보내는 화면으로 바뀌면서 새 이름으로 고쳤다. 주소는 그대로다.
  * 루트 vitest 설정에 globals 가 없어서 afterEach(cleanup) 을 직접 둔다.
  */
 

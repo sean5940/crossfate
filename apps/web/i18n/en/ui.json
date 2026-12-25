@@ -45,7 +45,7 @@
     "systemMore": "More about {name}",
     "matchTitle": "Couple compatibility, too",
     "match": [
-      "Once you've seen your results, send a link, and the other person only has to enter their date of birth. The compatibility score, where you click and where you clash: it's all free, and you can both see it at the same link.",
+      "Once you've seen your results, send a link, and the other person only has to enter their date of birth. You'll see the compatibility score, where you click and where you clash. It's all free, and you'll both be able to see it.",
       "Being alike isn't automatically a good thing. Deciding who takes the lead works better when you're different, but how you spend money works better when you're the same. Your compatibility results note, for each area, whether being alike or being different is the better fit."
     ],
     "faqTitle": "Frequently asked questions",
@@ -200,12 +200,13 @@
     }
   },
   "invite": {
-    "metaTitle": "Check compatibility - Crossfate",
+    "metaTitle": "Want to see how we match?",
+    "metaDescription": "Just enter your birth date. No sign-up needed.",
     "eyebrow": "Four-way compatibility",
     "whoNamed": "{name}",
     "whoDefault": "the person who invited you",
     "title": "See how you match with {who}",
-    "lead": "Just enter your date of birth to see your compatibility. The score and full reading are free, and you can both see them at the same link. No sign-up needed.",
+    "lead": "Add your birth date to see how you two match. The person who invited you will see it too. It's free, no sign-up.",
     "howTitle": "How we read compatibility",
     "howItems": [
       "<b>Temperaments work best when they differ.</b> If you both push to the front, you clash; if you both hang back, nothing gets going.",
@@ -213,15 +214,13 @@
     ],
     "howNote": "“Opposites attract” only really holds for temperament. Your results note which standard we used for each area.",
     "partnerTitle": "Partner's date of birth",
-    "partnerLead": "If you've been invited, enter your own date of birth here. Once you do, the person who invited you will see your compatibility results too.",
     "submit": "See our compatibility",
     "partnerNickname": "Partner's nickname"
   },
   "inviteLink": {
-    "title": "Link to send your partner",
-    "body": "When the person who gets this link enters their birthday, both of your results appear side by side on one page.",
-    "copied": "Copied",
-    "copy": "Copy invite link"
+    "title": "Link for your friends",
+    "shareText": "Who'd be my best match for a trip? Add your birth date and see how we match.",
+    "copy": "Copy link"
   },
   "match": {
     "metaTitle": "Compatibility results - Crossfate",

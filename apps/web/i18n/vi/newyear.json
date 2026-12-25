@@ -65,6 +65,7 @@
     "share": {
       "title": "Gửi kết quả",
       "resultTitle": "Vận năm mới {year} · Tuổi {name}",
+      "tojeongTitle": "Tojeong Bigyeol {year} · Tuổi {name}",
       "kakao": "Gửi kết quả qua KakaoTalk",
       "webShare": "Gửi kết quả",
       "copyPrimary": "Sao chép link kết quả",
@@ -87,7 +88,7 @@
       "title": "Xem tiếp",
       "name": "Vận năm mới 2027",
       "desc": "Xem năm nay theo sách Tojeong Bigyeol của Hàn Quốc, con giáp và tam tai",
-      "sharedNote": "Đây là kết quả mở từ link chia sẻ. Chỉ cần nhập ngày sinh hoặc năm sinh là xem được ngay vận của bạn."
+      "sharedNote": "Vận {year} của người tuổi {name}. Nhập ngày sinh hoặc năm sinh để xem vận của bạn."
     },
     "og": {
       "title": "Vận năm mới 2027",

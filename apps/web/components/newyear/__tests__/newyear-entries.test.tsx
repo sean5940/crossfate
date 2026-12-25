@@ -1,9 +1,11 @@
 /** 신년 화면끼리 잇는 입구를 서버 HTML 로 본다. 입력 화면·결과·공유로 연 결과·가족 띠 화면이다. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { newyearCopy, newyearFamilyCopy } from "@/components/newyear/newyear-copy";
+import { newyearFamilyCopy } from "@/components/newyear/newyear-copy";
 import { newyearFamilyPath, newyearInputPath } from "@/server/newyear/paths";
+import { newyearResultTitle, newyearSharedNote } from "@/server/newyear/share";
 import type { NewyearLocale } from "@/server/newyear/texts";
+import { buildSharedNewyearView } from "@/server/newyear/view";
 import { fetchNewyearPageForTest } from "@/test-support/newyear-screens";
 
 vi.mock("server-only", () => ({}));
@@ -54,7 +56,12 @@ describe.each(LOCALES)("%s 신년 화면의 입구", (locale) => {
     const html = await htmlOf(`${newyearInputPath(locale)}/r/811-goat`);
     expect(hrefOf(html, "ux.newyear_screens.02.my_reading")).toBe(newyearInputPath(locale));
     expect(html.indexOf("ux.newyear_screens.02.my_reading")).toBeLessThan(html.indexOf("ux.newyear_screens.02.summary"));
-    expect(html).toContain(newyearCopy(locale).entry.sharedNote);
+    // 첫 글과 미리보기 카드의 설명이 같은 글이다.
+    const view = buildSharedNewyearView(locale, "811-goat")!;
+    expect(html).toContain(`>${newyearSharedNote(view)}</p>`);
+    expect(html).toContain(`<meta name="description" content="${newyearSharedNote(view)}"/>`);
+    expect(html).toContain(`<title>${newyearResultTitle(view)}</title>`);
+    expect(html).toContain('<meta name="robots" content="noindex');
     expect(filled(html)).toBe(1);
     expect(hrefOf(html, "ux.newyear_screens.02.family")).toBe(newyearFamilyPath(locale));
   });

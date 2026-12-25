@@ -17,7 +17,7 @@ import { createFileGroupStore } from "../../server/groups/file-group-store";
 import { forgetLocalWeeklyViews } from "../../server/metrics/weekly-views";
 import type { SmokeMarker } from "../../server/smoke-marker/marker";
 
-import type { Purchase, Store, StoredMatch, StoredReading } from "./types";
+import type { MatchWithReadings, Purchase, Store, StoredMatch, StoredReading } from "./types";
 import { newId } from "./types";
 
 // 폴더 경로도 빌드가 참조로 보고 폴더를 통째로 결과물에 넣는다. 여기도 막는다.
@@ -176,6 +176,28 @@ export function fileStore(): Store {
 
     async getMatch(id: string) {
       return (await load()).matches[id] ?? null;
+    },
+
+    async listMatchesOf(readingId: string, limit: number) {
+      const db = await load();
+      return Object.values(db.matches)
+        .filter((m) => m.a === readingId || m.b === readingId)
+        .flatMap((m): MatchWithReadings[] => {
+          const a = db.readings[m.a];
+          const b = db.readings[m.b];
+          return a && b ? [{ id: m.id, createdAt: m.createdAt, a, b }] : [];
+        })
+        .sort((x, y) => (x.createdAt === y.createdAt ? (x.id < y.id ? 1 : -1) : x.createdAt < y.createdAt ? 1 : -1))
+        .slice(0, limit);
+    },
+
+    deleteMatch(id: string) {
+      return exclusive(async () => {
+        const db = await load();
+        delete db.matches[id];
+        await save(db);
+        forgetLocalWeeklyViews("match", [id]);
+      });
     },
 
     async findPurchase(productId: ProductId, targetId: string) {

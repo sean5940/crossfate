@@ -1,6 +1,6 @@
 {
-  "baseCommit": "116f5335b41e75d33b4e42c186b8609761e201e8",
-  "sourceCommit": "116f5335b41e75d33b4e42c186b8609761e201e8",
+  "baseCommit": "f213a50ce2775c69ba25997a5a3657d63816e9aa",
+  "sourceCommit": "f213a50ce2775c69ba25997a5a3657d63816e9aa",
   "referenceTime": "2026-11-17T00:00:00+09:00",
   "nodeVersion": "22.23.4",
   "platform": "darwin",
@@ -84508,34 +84508,34 @@
   "compat": {
     "p01": {
       "ko": {
-        "bodyText": "초대한 사람 x 초대받은 사람두 사람의 유형초대한 사람구름을 딛는 매봄에 온 앞장꾼초대받은 사람알쏭달쏭한 새벽의 제비봄에 온 잔치꾼별명은 태어난 계절과 띠로만 지었어요.??점궁합을 열면 점수와 총평이 나와요.궁합 풀이두 사람이 어떤 일에서 잘 맞고 어떤 일로 부딪히는지궁합 점수와 한 줄 총평여섯 가지 항목에서 잘 맞는 부분과 부딪히는 부분다툼이 났을 때 할 말지금 두 사람이 각각 일을 벌이는 시기인지 다지는 시기인지(두 사람 모두 성별을 넣었을 때)둘이 같이 쓰면 좋은 색과 방향한 사람만 결제하면 같은 링크로 둘 다 볼 수 있음1,000원 (부가세 포함)미리보기 보고 열기상대에게 이 궁합 보내기/match/p01?share=match링크 복사나도 궁합 보기내 결과를 만들고 링크를 보내면 상대는 생년월일만 넣으면 돼요.내 생년월일 넣기초대한 사람의 결과초대받은 사람의 결과"
+        "bodyText": "초대한 사람 x 초대받은 사람두 사람의 유형초대한 사람구름을 딛는 매봄에 온 앞장꾼초대받은 사람알쏭달쏭한 새벽의 제비봄에 온 잔치꾼별명은 태어난 계절과 띠로만 지었어요.??점궁합을 열면 점수와 총평이 나와요.궁합 풀이두 사람이 어떤 일에서 잘 맞고 어떤 일로 부딪히는지궁합 점수와 한 줄 총평여섯 가지 항목에서 잘 맞는 부분과 부딪히는 부분다툼이 났을 때 할 말지금 두 사람이 각각 일을 벌이는 시기인지 다지는 시기인지(두 사람 모두 성별을 넣었을 때)둘이 같이 쓰면 좋은 색과 방향한 사람만 결제하면 같은 링크로 둘 다 볼 수 있음1,000원 (부가세 포함)미리보기 보고 열기상대에게 이 궁합 보내기/match/p01?share=match링크 복사나도 궁합 보기내 결과를 만들고 링크를 보내면 상대는 생년월일만 넣으면 돼요.내 생년월일 넣기"
       },
       "en": {
-        "bodyText": "Person A x Person BYour two typesPerson ACloudstride HawkSpring-Born FrontrunnerPerson BDouble Dawn SwallowSpring-Born RingleaderNicknames here come only from the season you were each born in and your zodiac animals.??ptsUnlock to see your score and summary.Send this match/en/match/p01?share=matchCopy linkSee your own matchMake your reading and send the link. The other person only adds a birth date.Enter my birth datePerson A's resultsPerson B's results"
+        "bodyText": "Person A x Person BYour two typesPerson ACloudstride HawkSpring-Born FrontrunnerPerson BDouble Dawn SwallowSpring-Born RingleaderNicknames here come only from the season you were each born in and your zodiac animals.??ptsUnlock to see your score and summary.Send this match/en/match/p01?share=matchCopy linkSee your own matchMake your reading and send the link. The other person only adds a birth date.Enter my birth date"
       }
     },
     "p02": {
       "ko": {
-        "bodyText": "초대한 사람 x 초대받은 사람두 사람의 유형초대한 사람구름을 딛는 매봄에 온 앞장꾼초대받은 사람구름을 딛는 매가을에 온 길잡이별명은 태어난 계절과 띠로만 지었어요.??점궁합을 열면 점수와 총평이 나와요.궁합 풀이두 사람이 어떤 일에서 잘 맞고 어떤 일로 부딪히는지궁합 점수와 한 줄 총평여섯 가지 항목에서 잘 맞는 부분과 부딪히는 부분다툼이 났을 때 할 말지금 두 사람이 각각 일을 벌이는 시기인지 다지는 시기인지(두 사람 모두 성별을 넣었을 때)둘이 같이 쓰면 좋은 색과 방향한 사람만 결제하면 같은 링크로 둘 다 볼 수 있음1,000원 (부가세 포함)미리보기 보고 열기상대에게 이 궁합 보내기/match/p02?share=match링크 복사나도 궁합 보기내 결과를 만들고 링크를 보내면 상대는 생년월일만 넣으면 돼요.내 생년월일 넣기초대한 사람의 결과초대받은 사람의 결과"
+        "bodyText": "초대한 사람 x 초대받은 사람두 사람의 유형초대한 사람구름을 딛는 매봄에 온 앞장꾼초대받은 사람구름을 딛는 매가을에 온 길잡이별명은 태어난 계절과 띠로만 지었어요.??점궁합을 열면 점수와 총평이 나와요.궁합 풀이두 사람이 어떤 일에서 잘 맞고 어떤 일로 부딪히는지궁합 점수와 한 줄 총평여섯 가지 항목에서 잘 맞는 부분과 부딪히는 부분다툼이 났을 때 할 말지금 두 사람이 각각 일을 벌이는 시기인지 다지는 시기인지(두 사람 모두 성별을 넣었을 때)둘이 같이 쓰면 좋은 색과 방향한 사람만 결제하면 같은 링크로 둘 다 볼 수 있음1,000원 (부가세 포함)미리보기 보고 열기상대에게 이 궁합 보내기/match/p02?share=match링크 복사나도 궁합 보기내 결과를 만들고 링크를 보내면 상대는 생년월일만 넣으면 돼요.내 생년월일 넣기"
       },
       "en": {
-        "bodyText": "Person A x Person BYour two typesPerson ACloudstride HawkSpring-Born FrontrunnerPerson BCloudstride HawkAutumn-Born PathfinderNicknames here come only from the season you were each born in and your zodiac animals.??ptsUnlock to see your score and summary.Send this match/en/match/p02?share=matchCopy linkSee your own matchMake your reading and send the link. The other person only adds a birth date.Enter my birth datePerson A's resultsPerson B's results"
+        "bodyText": "Person A x Person BYour two typesPerson ACloudstride HawkSpring-Born FrontrunnerPerson BCloudstride HawkAutumn-Born PathfinderNicknames here come only from the season you were each born in and your zodiac animals.??ptsUnlock to see your score and summary.Send this match/en/match/p02?share=matchCopy linkSee your own matchMake your reading and send the link. The other person only adds a birth date.Enter my birth date"
       }
     },
     "p03": {
       "ko": {
-        "bodyText": "초대한 사람 x 초대받은 사람두 사람의 유형초대한 사람종잡을 수 없는 봄바람 나비여름에 온 궁리꾼초대받은 사람알쏭달쏭한 노을빛 표범봄에 온 귀밝은이별명은 태어난 계절과 띠로만 지었어요.??점궁합을 열면 점수와 총평이 나와요.궁합 풀이두 사람이 어떤 일에서 잘 맞고 어떤 일로 부딪히는지궁합 점수와 한 줄 총평여섯 가지 항목에서 잘 맞는 부분과 부딪히는 부분다툼이 났을 때 할 말지금 두 사람이 각각 일을 벌이는 시기인지 다지는 시기인지(두 사람 모두 성별을 넣었을 때)둘이 같이 쓰면 좋은 색과 방향한 사람만 결제하면 같은 링크로 둘 다 볼 수 있음1,000원 (부가세 포함)미리보기 보고 열기상대에게 이 궁합 보내기/match/p03?share=match링크 복사나도 궁합 보기내 결과를 만들고 링크를 보내면 상대는 생년월일만 넣으면 돼요.내 생년월일 넣기초대한 사람의 결과초대받은 사람의 결과"
+        "bodyText": "초대한 사람 x 초대받은 사람두 사람의 유형초대한 사람종잡을 수 없는 봄바람 나비여름에 온 궁리꾼초대받은 사람알쏭달쏭한 노을빛 표범봄에 온 귀밝은이별명은 태어난 계절과 띠로만 지었어요.??점궁합을 열면 점수와 총평이 나와요.궁합 풀이두 사람이 어떤 일에서 잘 맞고 어떤 일로 부딪히는지궁합 점수와 한 줄 총평여섯 가지 항목에서 잘 맞는 부분과 부딪히는 부분다툼이 났을 때 할 말지금 두 사람이 각각 일을 벌이는 시기인지 다지는 시기인지(두 사람 모두 성별을 넣었을 때)둘이 같이 쓰면 좋은 색과 방향한 사람만 결제하면 같은 링크로 둘 다 볼 수 있음1,000원 (부가세 포함)미리보기 보고 열기상대에게 이 궁합 보내기/match/p03?share=match링크 복사나도 궁합 보기내 결과를 만들고 링크를 보내면 상대는 생년월일만 넣으면 돼요.내 생년월일 넣기"
       },
       "en": {
-        "bodyText": "Person A x Person BYour two typesPerson ABlended Spring Breeze ButterflySummer-Born PondererPerson BDouble Dusk LeopardSpring-Born ListenerNicknames here come only from the season you were each born in and your zodiac animals.??ptsUnlock to see your score and summary.Send this match/en/match/p03?share=matchCopy linkSee your own matchMake your reading and send the link. The other person only adds a birth date.Enter my birth datePerson A's resultsPerson B's results"
+        "bodyText": "Person A x Person BYour two typesPerson ABlended Spring Breeze ButterflySummer-Born PondererPerson BDouble Dusk LeopardSpring-Born ListenerNicknames here come only from the season you were each born in and your zodiac animals.??ptsUnlock to see your score and summary.Send this match/en/match/p03?share=matchCopy linkSee your own matchMake your reading and send the link. The other person only adds a birth date.Enter my birth date"
       }
     },
     "p04": {
       "ko": {
-        "bodyText": "초대한 사람 x 초대받은 사람두 사람의 유형초대한 사람알쏭달쏭한 불꽃 수탉가을에 온 귀밝은이초대받은 사람종잡을 수 없는 저녁의 두루미여름에 온 궁리꾼별명은 태어난 계절과 띠로만 지었어요.??점궁합을 열면 점수와 총평이 나와요.궁합 풀이두 사람이 어떤 일에서 잘 맞고 어떤 일로 부딪히는지궁합 점수와 한 줄 총평여섯 가지 항목에서 잘 맞는 부분과 부딪히는 부분다툼이 났을 때 할 말지금 두 사람이 각각 일을 벌이는 시기인지 다지는 시기인지(두 사람 모두 성별을 넣었을 때)둘이 같이 쓰면 좋은 색과 방향한 사람만 결제하면 같은 링크로 둘 다 볼 수 있음1,000원 (부가세 포함)미리보기 보고 열기상대에게 이 궁합 보내기/match/p04?share=match링크 복사나도 궁합 보기내 결과를 만들고 링크를 보내면 상대는 생년월일만 넣으면 돼요.내 생년월일 넣기초대한 사람의 결과초대받은 사람의 결과"
+        "bodyText": "초대한 사람 x 초대받은 사람두 사람의 유형초대한 사람알쏭달쏭한 불꽃 수탉가을에 온 귀밝은이초대받은 사람종잡을 수 없는 저녁의 두루미여름에 온 궁리꾼별명은 태어난 계절과 띠로만 지었어요.??점궁합을 열면 점수와 총평이 나와요.궁합 풀이두 사람이 어떤 일에서 잘 맞고 어떤 일로 부딪히는지궁합 점수와 한 줄 총평여섯 가지 항목에서 잘 맞는 부분과 부딪히는 부분다툼이 났을 때 할 말지금 두 사람이 각각 일을 벌이는 시기인지 다지는 시기인지(두 사람 모두 성별을 넣었을 때)둘이 같이 쓰면 좋은 색과 방향한 사람만 결제하면 같은 링크로 둘 다 볼 수 있음1,000원 (부가세 포함)미리보기 보고 열기상대에게 이 궁합 보내기/match/p04?share=match링크 복사나도 궁합 보기내 결과를 만들고 링크를 보내면 상대는 생년월일만 넣으면 돼요.내 생년월일 넣기"
       },
       "en": {
-        "bodyText": "Person A x Person BYour two typesPerson ADouble Flame RoosterAutumn-Born ListenerPerson BBlended Evening CraneSummer-Born PondererNicknames here come only from the season you were each born in and your zodiac animals.??ptsUnlock to see your score and summary.Send this match/en/match/p04?share=matchCopy linkSee your own matchMake your reading and send the link. The other person only adds a birth date.Enter my birth datePerson A's resultsPerson B's results"
+        "bodyText": "Person A x Person BYour two typesPerson ADouble Flame RoosterAutumn-Born ListenerPerson BBlended Evening CraneSummer-Born PondererNicknames here come only from the season you were each born in and your zodiac animals.??ptsUnlock to see your score and summary.Send this match/en/match/p04?share=matchCopy linkSee your own matchMake your reading and send the link. The other person only adds a birth date.Enter my birth date"
       }
     }
   },
@@ -90827,31 +90827,31 @@
     "integration_test/acceptance/ad-open-global/task3-pay-mode.test.ts": "2d7e0356c3244fa22f9d79cc7702692f29fabfa38c34acc06b39747c40ec5f2b",
     "integration_test/acceptance/ad-open-global/task3-screens.test.ts": "8b5d11e26cd5672fb63978f877433412055252c3cb363cb5c81cca8c3496ecc9",
     "integration_test/acceptance/age-limit-off/env.test.ts": "b7528ea538bb20482c24d8bab89da0bcddeee9fec4f4d2b7bcb3c8ec32afb3ec",
-    "integration_test/acceptance/age-limit-off/task1-gate.test.ts": "f49db1c184ddf60fe78af70e78afd7d01de15355c1dda93fd9af293211f05d79",
+    "integration_test/acceptance/age-limit-off/task1-gate.test.ts": "7306b48fb6af5999fcbb7f4b5a750114b7505608274269b062d0abf79675fb54",
     "integration_test/acceptance/age-limit-off/task1-revert.test.tsx": "8d58e11d827f3a66f94e217c29a6737c2719065ed17ae456b9d1d600dc0af398",
     "integration_test/acceptance/age-limit-off/task2-checkout.test.ts": "ada4799f8d14f910de533a5e05dd27c585fa5ba6c621b420bbf5744fcd6249fd",
     "integration_test/acceptance/age-limit-off/task2-legal.test.ts": "16b12e3288ac56da4fc41a222ce19245f411e66dc33bbef13c873f704455e77a",
     "integration_test/acceptance/age-limit-off/task2-tally.test.ts": "a7a48be77266a1a4c67b059a9b333b991040518cd45b88b0a52a1b5d2f982549",
-    "integration_test/acceptance/e2-e3-54-23/env.test.ts": "25d8dd1a9b70ec74e8db51669bdd4907e83527eb23963344ca30bbf1835f1296",
+    "integration_test/acceptance/e2-e3-54-23/env.test.ts": "f607743480f881e78214bac99b305e582e0ba4f980b7c0989f86b005f25b3a68",
     "integration_test/acceptance/e2-e3-54-23/task11-type-coverage.test.ts": "2c9c48e767826e63d77d66f87789a3a340fa3f4cdf1a6a2545494cc3faf1f779",
     "integration_test/acceptance/e2-e3-54-23/task2-band-pair.test.ts": "80cb9e0ffe4c99a635b22615e5cc665f743bebaa45f31b1884b4807fb7268d38",
     "integration_test/acceptance/e2-e3-54-23/task2-deploy-precondition.test.ts": "a92dce4a9433b5d4987bc62229cfccdbca15b03180c0371ff08e28ad5a93c236",
     "integration_test/acceptance/e2-e3-54-23/task2-spec-doc.test.ts": "28fe03ec9fa6bfc958dc34ee37f2c53635b5f21547a329be1f0286cf84a15f12",
     "integration_test/acceptance/e2-e3-54-23/task2-timing-indicators.test.ts": "a7f998aefcc8e959437a3aca8f05a6431f5770f48ba18000dafad1043bc393de",
-    "integration_test/acceptance/e2-e3-54-23/task2-type-stability.test.ts": "e6322e440e8f8babaf35d02fc20657282394fa2f1376e850dbc4badd275df8c1",
+    "integration_test/acceptance/e2-e3-54-23/task2-type-stability.test.ts": "eeafbd958dd21dd4be4a100146b68fc126e2d2f9f16abe9a6f7a99c0274cc3ad",
     "integration_test/acceptance/e2-e3-54-23/task3-current-phase-words.test.ts": "09eb96d5d8d75fd436e8aaf74043f04067cfa1c1dc22d7447b3999f795a325d9",
     "integration_test/acceptance/e2-e3-54-23/task4-fixed-reference-tests.test.ts": "759e05fd1206c9aceb57e897dbd49257354d0f1815d911fc2cff372085558894",
     "integration_test/acceptance/e2-e3-54-23/task4-reference-time.test.ts": "b92f09e5fe759f146145786cddd52f898314981492acdaf3fffa11d67a2c172c",
-    "integration_test/acceptance/e2-e3-54-23/task5-result-view.test.ts": "18cbcae06d0cbcd9bd54644abd5c306df1a420d8d6d70f2fea0106cafe95e250",
-    "integration_test/acceptance/e2-e3-54-23/task5-timing-block.test.ts": "a00bc53c7b3676d61de7a2fb457c9f26cd93159738fcd22845b494aa081f45fc",
-    "integration_test/acceptance/e2-e3-54-23/task6-luck-deep-entry.test.ts": "414bf12e1fd57519ad5cc7413658f614936dd141ada8a6bae3fb1ae1148ef252",
+    "integration_test/acceptance/e2-e3-54-23/task5-result-view.test.ts": "1ebae2d64993e897dd388ad072e06cb7b9fc1b2c71e350670be661659ee851fc",
+    "integration_test/acceptance/e2-e3-54-23/task5-timing-block.test.ts": "0ea00f3de8bdf2c1079acb23e561dc545ae8f6383fc55efaa32039e14265c9b7",
+    "integration_test/acceptance/e2-e3-54-23/task6-luck-deep-entry.test.ts": "8904bcb7d2d2dc82f7e22cf2f7402be4dcf32b43363ad09f44dd9c666a5ab48c",
     "integration_test/acceptance/epic-20261102/checkout-layout.test.ts": "6904cc13e9bd87038fc31f2e22d35138e2b1ba48e3ea1b52f4bcf616e097c528",
     "integration_test/acceptance/epic-20261102/env.test.ts": "b085e6d389d048c0305921f32634a0b7e7f39b0f05f6d1253bc369bef919ab1c",
     "integration_test/acceptance/epic-20261102/home-cards.test.ts": "dcc2a039351b274f57f7cc2fd130154b3f2aea9d00a50e38589fdb4fc1c9992a",
     "integration_test/acceptance/epic-20261102/privacy-page.test.ts": "b685b5538a8b5e53aebe9df4dedf25325893fd1377f26e0241d1ef0a35cf8df6",
     "integration_test/acceptance/epic-20261102/reading-count-perf.test.ts": "0ba67a8a5d4e5643b7e8a2e3970b29215a6c0ae5f87ef480f91256e870d2ad5c",
     "integration_test/acceptance/epic-20261102/reading-count.test.ts": "83bd7030396e2fd21229e4d0308b505f73203751b5dd74f4d13af42d5066ff1e",
-    "integration_test/acceptance/epic-20261102/start-intent.test.ts": "3b41cb601aea2f68c98440d94a17af5ce282fe1f1d2716f80c2f398ef27672b5",
+    "integration_test/acceptance/epic-20261102/start-intent.test.ts": "65b08fe36cae1c2facf2213956dfff3557504ebe81d7f4eca6ae4a8fd2658aa7",
     "integration_test/acceptance/epic-20261104/env.test.ts": "68288359c6b413a94320ed7c4305c21818d086fca18a16ceb172f68f382efca4",
     "integration_test/acceptance/epic-20261104/home-card-lint.test.ts": "0cc38128eab95435a5da2937ad3f6d7e78aac770cf4602838301fecc4873f265",
     "integration_test/acceptance/epic-20261104/task1-checkout.test.ts": "c5e6ea08046cddce6548781310da7ee806607c7e65a06e6fc179162389a86e52",
@@ -90912,7 +90912,7 @@
     "integration_test/acceptance/fortune-calendar/group-non-member-view.test.ts": "3b8ecae75db95fb0141e4106328e1f640d0eefdc4038eeef4ce50e202bdd3b75",
     "integration_test/acceptance/fortune-calendar/group-peer-cards.test.ts": "796aeda545dd1256c30b6dbadd7f9622f1899c4002ce34b499acc54ae0c13157",
     "integration_test/acceptance/fortune-calendar/group-pre-open-refund.test.ts": "7460afc11eafaaa12c99ddf2b006ad6f9c940cde5461520537fcde64fd0bfcc7",
-    "integration_test/acceptance/fortune-calendar/group-privacy-address.test.ts": "feddbba9d916c4ea051750311895c78dffe88750c46888e27daffdd7773019f7",
+    "integration_test/acceptance/fortune-calendar/group-privacy-address.test.ts": "14f9f1431660ee05075f8234a963d4109b068cd1be34a0f91c8464d9d4184cd1",
     "integration_test/acceptance/fortune-calendar/group-request-idempotent.test.ts": "d956cccfa48fc55f60c85c278a616cbddf6b2db45689aefc030460e5f7f0f159",
     "integration_test/acceptance/fortune-calendar/group-simple-year-line.test.ts": "7c069ad5a2a21db426d6e2a0a3b28ebf1d29e37e40fb9a5ab323f1318560c2c8",
     "integration_test/acceptance/fortune-calendar/group-solo-invite.test.ts": "08b4f80a255ac613e840cb2161c4d0f8225066e997e9012b00000b4e229a0d5a",
@@ -90979,7 +90979,7 @@
     "integration_test/acceptance/global-launch/access-classify.test.ts": "3510a2645f61a5d0248f4487e5f896c420f47995e079f741826bafa41e1b6383",
     "integration_test/acceptance/global-launch/checkout-price.test.ts": "0da04fcf0c53d1a056e2dface0524a21617f0250d5d2eb51d783e88aea4bdb94",
     "integration_test/acceptance/global-launch/count-by-channel.test.ts": "67fa2d37fbf23c074f170c37dbe8a1baed64ecd6ef910be9867395cce32d124d",
-    "integration_test/acceptance/global-launch/english-pages.test.ts": "14fae0e0b06e20740cd0a9d8752062ac772a442134a4958d66dd0e47aac02357",
+    "integration_test/acceptance/global-launch/english-pages.test.ts": "be42112535da0e71864b5cffb6aaf20632d29c6b8a845d6531be88871ca09105",
     "integration_test/acceptance/global-launch/entry-routing.test.ts": "070e3e939955b597fb04c40dc64d61a9f8c8e267f710ddd8b5faa80dd4c50ed7",
     "integration_test/acceptance/global-launch/env.test.ts": "be79872560092a98a4b7f3c53696ea5094002d73b2dcb10a2a17299e064340b5",
     "integration_test/acceptance/global-launch/eu-uk-block.test.ts": "0566e10e44f8a5ff003df844b7d6e4520a48b38c4d3e1d42f58e97cd2d459130",
@@ -91071,21 +91071,21 @@
     "integration_test/acceptance/scripts-smoke-mjs-db/smoke-run.test.ts": "be17a3b8295e0faf3d1e31638738d98094a0de922a84e783974afe51774a5565",
     "integration_test/acceptance/seo-geo-aeo/canonical-alternates.test.ts": "259154f378a9cbe5a6150ac5fe161477ce88db81edf591e9491d72aaac14fc24",
     "integration_test/acceptance/seo-geo-aeo/copy-check.test.ts": "1653b27411fe188cfb2a8000cb3708d1e156688a4c003949bece11e728f4bd00",
-    "integration_test/acceptance/seo-geo-aeo/english-public.test.ts": "841fb4b915003f632bc9b423e9fe09229aa37e582ea8799bf39875695eb1e240",
+    "integration_test/acceptance/seo-geo-aeo/english-public.test.ts": "d3da42689e2c07596c7ce48a9673936a76cd7984df202a8b087dfa0112ab64ca",
     "integration_test/acceptance/seo-geo-aeo/english-smoke-targets.test.ts": "1344e8bb0653d11c21bf82617b11420232becff8cb58b23dab492e977552c55f",
-    "integration_test/acceptance/seo-geo-aeo/env.test.ts": "0f06571f5f958b2a186d19af3e173b38efba80c0dc1a5f707d5acad7d648761c",
+    "integration_test/acceptance/seo-geo-aeo/env.test.ts": "a01f7a76a6a49079565db9079dd9b1de04498f39935bb03761c1bfc7330b0079",
     "integration_test/acceptance/seo-geo-aeo/guide-links.test.ts": "4b0769f71d57d899e7c5b515574fea19497efd50988c7f8ab444a2fff30699c5",
     "integration_test/acceptance/seo-geo-aeo/guide-pages.test.ts": "dc52253b5c4d5dc6fe9b95bb32d3d200791e148cef9df10de1d410b8a2f97ae3",
     "integration_test/acceptance/seo-geo-aeo/guide-redirects.test.ts": "d01a9d5068d5d64a8d03510e884925f75f7a6c87c04953ef15d5219a16838d1f",
     "integration_test/acceptance/seo-geo-aeo/json-ld-pages.test.ts": "555c5905281e4ac1baf48181e293d9268063e2eda9c016a1978a56c684731ad1",
-    "integration_test/acceptance/seo-geo-aeo/json-ld-quality.test.ts": "bb7415567029efe14995656451e110e6fe17b0bae4c0d9950f53413d3bb48d07",
+    "integration_test/acceptance/seo-geo-aeo/json-ld-quality.test.ts": "24ffca4f032052a26f9c0442161b4cd88cba4fd98b6904fd48b19bbfc6018047",
     "integration_test/acceptance/seo-geo-aeo/locale-paths.test.ts": "f98bc03eb2d406a87db47ded1bbac72be9e793955e89dce729b55a7b71e2c3a7",
     "integration_test/acceptance/seo-geo-aeo/origin-verification.test.ts": "b48b53991f9c4952383d3a44fc6e7beba3ffca568acba646831b845fce43b6b0",
     "integration_test/acceptance/seo-geo-aeo/paid-block.test.ts": "b41f047e42e94496957719e83dbeff2f813c105976e57153f5f5378ef4f00e59",
     "integration_test/acceptance/seo-geo-aeo/private-release.test.ts": "38074ff1a06c84aedee17ec68e157a8a6c61fb0cd880d064f98ceb49b8d1fe5a",
     "integration_test/acceptance/seo-geo-aeo/records-baseline.test.ts": "b3e9d3e8e3f867399c3ebacdba2b240e4dd0bfb354a387d648d190eed329355f",
     "integration_test/acceptance/seo-geo-aeo/records-judged.test.ts": "f02a685f17abff135f235b1497cc2bd3ef60db90796fd6d1fb520a4fbd2d3139",
-    "integration_test/acceptance/seo-geo-aeo/robots-llms.test.ts": "7c3967b20a9e783d0d5baa38a55e4c0af6eb2f319449e60deabb7878889d6d2c",
+    "integration_test/acceptance/seo-geo-aeo/robots-llms.test.ts": "a0b8d5fc6e7db2d978ecc275e3118cb3b4ec69aab1e024cfe08f623c79f01016",
     "integration_test/acceptance/seo-geo-aeo/sitemap.test.ts": "e45ad3385a9fefc1d5ebdf33c21d5e0ec4407b2df8d509bd90b53089486cc6e6",
     "integration_test/acceptance/type-intro-pages-32/env.test.ts": "b3ccebb67f2758bae76b7573f831ba7cb2b31a678779c6cad4c19bb3791aa6df",
     "integration_test/acceptance/type-intro-pages-32/task1-type-page.test.ts": "26e381e542cf4d2a24477628875f779d59fe24b2680938a5c71f4ac3b6046cc8",
@@ -91109,17 +91109,17 @@
     "test/acceptance/auto-deploy-s6/task3-checkout.test.tsx": "f883c96167a1ed999b146843e7263e2a657f65f312e8823f38bb6afddc966e9c",
     "test/acceptance/crossfate-s3-design-md/all-screens.test.ts": "86bfa33698be0154746a0ccec09bc22f3b3b644fb02fdd6aee28b9ad9f9d2d70",
     "test/acceptance/crossfate-s3-design-md/home.test.ts": "315a021df053ac9e95fd2705fa7e4dd954124693cae5631572e7fde4c66f8d59",
-    "test/acceptance/crossfate-s3-design-md/indexed-pages.test.ts": "efeaafe6a71b51d824d0cc1d1c421d04a557bab12fd0342f94a4e4b1e40b1c49",
+    "test/acceptance/crossfate-s3-design-md/indexed-pages.test.ts": "832b63ebd42e8967fab35237251a99973aafb3d69a8d59ffc04e98c348882b22",
     "test/acceptance/crossfate-s3-design-md/omikuji-result.test.ts": "547c6c77289bdb5efebefe5cc33e78a9406c40fec9b0419a998f2cead4be26b3",
-    "test/acceptance/crossfate-s3-design-md/omikuji-scene.test.ts": "a5b6f52ace13fce3358db6040c176b5d8565f34c8e50a0653d397156a0f92276",
+    "test/acceptance/crossfate-s3-design-md/omikuji-scene.test.ts": "081b247b04aa3287a94d6e685c2a8492d5c52dd694a5e5ab91e1dd950d80b82f",
     "test/acceptance/crossfate-s3-design-md/tokens.test.ts": "b5b169289e7924b0f7eefe94dc073381464ef9bef7b311c9168cec5f2f3bc907",
     "test/acceptance/e2-e3-54-23/env.test.tsx": "702b4496536dcabc86313f405472cec0431b3ee1b3000ada0035140ee27a4652",
     "test/acceptance/e2-e3-54-23/task2-golden.test.tsx": "bdced1047f6065dec703be43018559a20b27496d31ff05ff57ea33b1009445fe",
     "test/acceptance/e2-e3-54-23/task4-golden.test.tsx": "e2f0eefbd75ced4902931310d86a1098ba8d101155b0306cf56be780c36ef36e",
-    "test/acceptance/e2-e3-54-23/task7-baseline-green.test.tsx": "8e5c1495235e00d7786b3c83bb167678a1b18c59f7466370aeeb55f504aba16f",
+    "test/acceptance/e2-e3-54-23/task7-baseline-green.test.tsx": "0284bd6fa44d5751cbb6111e8d38a4aa514718171060a4bba6e1f3ce2b0fb5bb",
     "test/acceptance/e2-e3-54-23/task7-events.test.tsx": "9bcb02ea291189b2c2a260e5cbfa5861c93c13c03301e55924223c5f1294bcbc",
-    "test/acceptance/e2-e3-54-23/task7-ga4-script-failure.test.tsx": "5cf25089c156bc7a960a8a00c1f40ac0c868bbf0135913011d0584f78acea49e",
-    "test/acceptance/e2-e3-54-23/task7-result-flow.test.tsx": "47f37292ff4af2874365e47b5ecf7ae6238d0796d47553baec282c253a86f9e9",
+    "test/acceptance/e2-e3-54-23/task7-ga4-script-failure.test.tsx": "2e4cc20203ec287f5309360cc56149f15fa8bef1900f0e5dd588eedeeda55402",
+    "test/acceptance/e2-e3-54-23/task7-result-flow.test.tsx": "b6c41cb332870f7c0c8d7220cf94c021bed321aec902eb06a0407b0a63b34f4b",
     "test/acceptance/epic-20261102/checkout-events.test.tsx": "b57be528014d6052c4ba91c4ad01db187801d5cfd4f56c0a0b517bef4c9adab9",
     "test/acceptance/epic-20261102/consent-banner.test.tsx": "b9bd57cc6e528c3bbe1e59c4902bf0b9aa105231bbefea2f134dbac4f815e82d",
     "test/acceptance/epic-20261102/consent-persist.test.tsx": "c0df32450515b1cd7c5bf4d7584363c5a3276656894648f1d1120a0b08a6647b",
@@ -91130,7 +91130,7 @@
     "test/acceptance/epic-20261102/ga4-privacy.test.tsx": "029a235d2987744090f05f47cbc11abf94f478710688ed86c543bc21108143c6",
     "test/acceptance/epic-20261102/golden-changed.test.tsx": "53301f1c20e6c6e2ea39ef1002abc885e2ff111116914fc170a79f923fae045f",
     "test/acceptance/epic-20261102/golden-unchanged.test.tsx": "f0dbde1f7bc89e19823b28ef83760d3a976c21c402f3848dc19dc8337ecc412d",
-    "test/acceptance/epic-20261102/home-dashboard.test.tsx": "0158736b8a3785251ba097c4d1c9b847af858ce9737d681d877b4e4007a3788f",
+    "test/acceptance/epic-20261102/home-dashboard.test.tsx": "65727eb9a84bdb62eb405d7bbd220de6dac289b4fd85f71759627b6adc5e51a5",
     "test/acceptance/epic-20261102/notice-fold.test.tsx": "24a8a4c4ad145de3b7a8b3fa4cb69c55c9d1a37778aa34b836b3747f48121f68",
     "test/acceptance/epic-20261102/start-slot.test.tsx": "e7dce10f1457622568ca4cb92e53a75fffba775ac9ea87e2fa029e7eb8ee0db9",
     "test/acceptance/epic-20261104/env.test.tsx": "2d50466d6c9cd605edb03b0d5e5ac7592777b1ee511f29417218ad855a2b55c2",
@@ -91142,7 +91142,7 @@
     "test/acceptance/epic-20261104/task5-result-widget.test.tsx": "0279ee8380874634a92f7f9d743996896a6ee09287d6731a385c8914a2c6c24c",
     "test/acceptance/epic-20261104/task6-events.test.tsx": "93de458000cca8c5aabcde36a5306219b9b4d6ee82591a6a25962fe092e26bf4",
     "test/acceptance/epic-20261115-2/share-group-box.test.tsx": "61d29c06ebb23c624df9b9b0176bf0f02641defbaffa7bb844d3cfe1a3e00283",
-    "test/acceptance/epic-20261115-2/share-invite-box.test.tsx": "8eb7e4a8ed57d7d9419e9a5046f2b2e0a049ebff6f44c5cade8689ae667db3ed",
+    "test/acceptance/epic-20261115-2/share-invite-box.test.tsx": "b4c837c0e057893ab5658a8ab66788c5013808cc44203d7b61837e97505cfbe0",
     "test/acceptance/epic-20261115-2/share-match-box.test.tsx": "c204b4f52161d4f095257f02113c25801430e7e6d8ad004a7368e7cdd7276736",
     "test/acceptance/epic-20261115-2/share-result-box.test.tsx": "06bfb1910f4b0b3cd50735ea4fccbac989c82dd9439a34d6672d30462e5d8eae",
     "test/acceptance/epic-20261115-2/share-tag-events.test.tsx": "2ec5f3a448bfe272e5b63f486bf8154039bdefa7f0cef70db3edb1690c2ddc64",
@@ -91233,8 +91233,8 @@
     "test/acceptance/epic-20261220/sound-sync.test.ts": "6c7c8e9542d0a676403cc4c3424e706007f9ab6f186c61b6ff16a66f13db38bf",
     "test/acceptance/fortune-calendar/checkout-screens.test.tsx": "7c4e6af32c1cb8bd942b8fcfa1096ae327f8e254f1e8de10cbc183a0e5ff8d6d",
     "test/acceptance/fortune-calendar/env.test.tsx": "66c6b69ae701a74f2c100cfd76dea889649fc29d6028a4501aad36fe29b7a028",
-    "test/acceptance/fortune-calendar/golden-closed-phase.test.tsx": "c51d93f61b8dcfae9f26bc0e340b22a7a0fd4f7a7a15868afbbe4f12884a3b19",
-    "test/acceptance/fortune-calendar/golden-non-korean.test.tsx": "e644b8e0677a3fde556e44cadb1f7d2de2611ef869aab297aea95c91d979561f",
+    "test/acceptance/fortune-calendar/golden-closed-phase.test.tsx": "2e863cb6c1c4e9f93ca901cb3a4af68615aa9a5017408e10c45509d9da23c830",
+    "test/acceptance/fortune-calendar/golden-non-korean.test.tsx": "22b653efc5545479de94418ba34c9292b18cd6cb802c658cca52730b73e49b50",
     "test/acceptance/fortune-calendar/group-action-busy.test.tsx": "298f2bedd4b940c3c63fe91ae2c2b64dda3260d99b90d694663ba39cefab638d",
     "test/acceptance/fortune-calendar/group-action-failure.test.tsx": "6c19806fa1b55b0479577049dcfb151c9ffe8a1a9bbff8606cb1d07f162b3b21",
     "test/acceptance/fortune-calendar/group-confirm-dialog.test.tsx": "eb18a41c8d1f7cd04708f9a2bda0924303f99f4d2b1875cd9baff9c87e2d6371",
@@ -91251,7 +91251,7 @@
     "test/acceptance/global-reach-10k/entry-beacon.test.tsx": "0796b8c34ac372cebacfe7c8c8e8bba8b54a4b0deb2452ced40cf2a85d897618",
     "test/acceptance/global-reach-10k/entry.test.ts": "37969479b20e013bfc255f7510538e19a5d45b5084019a54027714e8ea93e2e3",
     "test/acceptance/global-reach-10k/hreflang.test.ts": "b79d98ce07aade6cb208fc25caf6ef368ed064b586768335329c5157038f4a86",
-    "test/acceptance/global-reach-10k/language-links.test.ts": "435e304e5fa4798d0118b8d3b23c85981eabd1f786a8521549437e44f7307012",
+    "test/acceptance/global-reach-10k/language-links.test.ts": "7f12ee19346a8462d1525125c22a89ebfc80b1eb596c3cb449a5deb81c4784e5",
     "test/acceptance/global-reach-10k/related.test.ts": "af2f0d0b8701a022da5c3b4208327b9a9fee9e45241042eaf4aa1c5174e49abe",
     "test/acceptance/global-reach-10k/share-events-omikuji.test.ts": "e072e11e8b0e0a8290f6e76a062d17bfa0a43dad2704793d398bb89e48c213bf",
     "test/acceptance/global-reach-10k/share-events.test.tsx": "2d2ce2b38931311f10e73145501473e20d501ecaffcff9b19ae49c8dcfe064bd",
@@ -91284,7 +91284,7 @@
     "test/acceptance/manse-daily-taekil/texts.test.ts": "4de3a69c34e32261c980cca067e26a22b23e25502dc75555f109b3cd440796a1",
     "test/acceptance/newyear-screens/core.test.ts": "f76a382ffe5d2ff8c1fd04199307c456dfbb44a1fc5b4dada1b4bf3461444830",
     "test/acceptance/newyear-screens/ddi.test.tsx": "c1b4cf926ca5be18afe73429f7989118ae9ba0bab22707a6f0ebd3d3f7f84c33",
-    "test/acceptance/newyear-screens/result.test.tsx": "ac0ee5df1d6d8910c7421a72099104cc215640cbafb6f82cedb047c452355cbd",
+    "test/acceptance/newyear-screens/result.test.tsx": "d991b7b7efb7f0d6293b86d3875e0bb9f10ab22950d1161005392112b7b9554d",
     "test/acceptance/newyear-tojeong-ddi/ddi.test.ts": "58466b73f3ff23c72d6c01252edbe6a4584a30b8065e34645dc0e060c6289dea",
     "test/acceptance/newyear-tojeong-ddi/readings-upper.test.ts": "c69fc4922a580dbc6c5ef92bdf68fa777633c335bf9a9ab43dd6ad39a25831d6",
     "test/acceptance/newyear-tojeong-ddi/readings.test.ts": "bd35b2211c3ec24f2cdc88ebdadbfedd06be24a3ed8f4a4a609f08d5bf2cdf4c",
@@ -91373,11 +91373,11 @@
     "test/acceptance/result-expectation-gap/reaction-reopen.test.tsx": "6356162b9dc714ef8e98be04fdd602c5dc2fe0d97bb3bebdc630d0dbffd53865",
     "test/acceptance/result-expectation-gap/reaction-save.test.tsx": "054b983d25ed225c49fd6566edbc4c4e5a4e43e239cd8f8472f0fac2b0a02993",
     "test/acceptance/result-expectation-gap/selection-golden.test.ts": "3e4cb947fc4027b29871918cfb8b24f2a4c8363617b43113a8835d99f0de9666",
-    "test/acceptance/scripts-smoke-mjs-db-i2/ga4-baseline.test.tsx": "4cb1e6a10ae034019b03563eb259769e9993752618c1404254a6f69566936c4b",
-    "test/acceptance/scripts-smoke-mjs-db/ga4-baseline.test.tsx": "5e353d98db295a15e47039cdcb372a5a33f7c434c752c237aee3b9ed2e07acf0",
+    "test/acceptance/scripts-smoke-mjs-db-i2/ga4-baseline.test.tsx": "6212ffecb213ab1e1bb865af90b59ef220b0652418b9f2d9d40bf8cbe3e66133",
+    "test/acceptance/scripts-smoke-mjs-db/ga4-baseline.test.tsx": "f0e923dc87c7b5a2af082135c725eaeb9a906e3da1fbeaa07a34261f2c90fb92",
     "test/acceptance/seo-geo-aeo/env.test.tsx": "d12b7ecef4e25d19df6f05f28c73f7bb983da5ae71d8832c084028e8a347c14b",
-    "test/acceptance/seo-geo-aeo/golden-body-text.test.ts": "a4a2f0d7277b249863053942923306c0f7fe9f45d3056f3d10f5546f64b1910a",
-    "test/acceptance/seo-geo-aeo/golden-private.test.ts": "8a7d4bfc93d8aa6ac45f1ece8294b023f508d3fa87502570a30cbb845156f8c1",
+    "test/acceptance/seo-geo-aeo/golden-body-text.test.ts": "754dfb6cc88bc4219806aa1195f2fbb916344051ab6a88bb8367cd1b3a52ddb6",
+    "test/acceptance/seo-geo-aeo/golden-private.test.ts": "54d640292c3a7926c6378454c8c91390104c13a653d4364c5710e1493b50b8be",
     "test/acceptance/seo-geo-aeo/guide-components.test.tsx": "f0ae1a450987f0872e6ed952c12ed3290ccc5704ba3b5ca856320990ac85507d",
     "test/acceptance/svg-css-8-280ms/env.test.ts": "a2667fab6a74673b264286d09840029a40d6ddfd5a15ac9de5a3efaa5dcc0cf3",
     "test/acceptance/svg-css-8-280ms/env.test.tsx": "daa77d46e3bf1d2a413d719752d164eff8ef441035d0c4dbeba3599bdc2e4843",
@@ -91397,7 +91397,7 @@
     "test/acceptance/type-variety/birth-cell.test.ts": "076bb745ff3b940b3588d218ae99345e9d715c09d870e77ba56993f878d7de61",
     "test/acceptance/type-variety/cell-text.test.ts": "dc138b5141cb14fc6b9d209562d75338ea5df2460eb5da519713e59fcc5487ca",
     "test/acceptance/type-variety/distribution.test.ts": "264c912791753262d5f9d4e68682f0a1e1e12310a795c5bdb50b5042984c0689",
-    "test/acceptance/type-variety/pages.test.tsx": "599c6778eedd03f0117b748cf5cdd81362986047b8d9fdabbd708f563e0048c2",
+    "test/acceptance/type-variety/pages.test.tsx": "7f419555741471d9148c9ffdb16fb664495f066dca2b4db6c9628b9026aaa42f",
     "test/acceptance/type-variety/regeneration.test.ts": "9d024658a5e36be57853415829be598e269fa160bdda2fbcede1aecb748eda1e",
     "test/acceptance/type-variety/result-page.test.tsx": "84907a1c2f0086b5f22606ad14587863bf7204d5c7bf2373f5651cb27b5e7e31",
     "test/acceptance/type-variety/shares.test.ts": "dc8b9179c7ac8cfa36a0708802d3366289f5ef534dae9a6b61d5b38b7b46ef88"

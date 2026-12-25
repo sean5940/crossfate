@@ -65,6 +65,7 @@
     "share": {
       "title": "分享結果",
       "resultTitle": "{year} 新年運勢・屬{name}",
+      "tojeongTitle": "{year}《土亭秘訣》・屬{name}",
       "kakao": "用 KakaoTalk 分享結果",
       "webShare": "分享結果",
       "copyPrimary": "複製結果連結",
@@ -87,7 +88,7 @@
       "title": "接著看",
       "name": "2027 新年運勢",
       "desc": "用韓國的《土亭秘訣》和生肖、三災看今年",
-      "sharedNote": "這是從分享連結打開的結果。只要輸入出生日期或出生年份，馬上就能看你的運勢。"
+      "sharedNote": "這是屬{name}的人的{year}新年運勢。只要輸入出生日期或出生年份，馬上就能看你的運勢。"
     },
     "og": {
       "title": "2027 新年運勢",

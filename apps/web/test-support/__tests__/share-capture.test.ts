@@ -35,12 +35,20 @@ describe("captureOutgoingShares 로 모으기", () => {
     expect(shares.sent()).toEqual([{ method: "native", urls: ["https://crossfate.app/match/m-1"] }]);
   });
 
-  it("클립보드에 글을 쓰면 copy 로 그 글 하나를 모은다", async () => {
+  it("클립보드에 주소를 쓰면 copy 로 그 주소 하나를 모은다", async () => {
     const shares = start();
 
     await navigator.clipboard.writeText("https://crossfate.app/result/r-1");
 
     expect(shares.sent()).toEqual([{ method: "copy", urls: ["https://crossfate.app/result/r-1"] }]);
+  });
+
+  it("글과 주소를 함께 복사하면 주소만 모은다", async () => {
+    const shares = start();
+
+    await navigator.clipboard.writeText("같이 봐요.\nhttps://crossfate.app/invite/r-1?utm_source=copy");
+
+    expect(shares.sent()).toEqual([{ method: "copy", urls: ["https://crossfate.app/invite/r-1?utm_source=copy"] }]);
   });
 
   it("카카오 sendScrap 에 requestUrl 을 넘기면 kakao 로 그 링크 하나를 모은다", () => {

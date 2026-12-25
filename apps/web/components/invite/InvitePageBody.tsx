@@ -1,7 +1,7 @@
 /**
  * 초대 화면 본문 (ADR-0029 6절). 서버 컴포넌트다.
  * 받은 사람은 제목 → 리드 → 폼 → 「궁합을 이렇게 봐요」 순이고 보낼 링크 상자가 없다.
- * 초대를 만든 사람은 제목 → 리드 → 보낼 링크 상자 → 「궁합을 이렇게 봐요」 → 폼 순이다.
+ * 초대를 만든 사람은 제목 → 리드 → 보낼 링크 상자 → 모인 궁합 → 「궁합을 이렇게 봐요」 → 폼 순이다.
  * 그려지면 `invite_view` 를 역할과 함께 한 번 보낸다. 문구는 `i18n/epic-20261104-forms.json` 에서 읽는다.
  */
 import type { JSX } from "react";
@@ -20,9 +20,13 @@ export interface InvitePageBodyProps {
   role: InviteRole;
   title: string;
   lead: string;
+  /** 리드 아래에 덧붙이는 한 줄이다. 카카오톡 안에서 연 사람에게만 있다. */
+  leadLink?: JSX.Element | null;
   form: JSX.Element;
   howTo: JSX.Element;
   sendLinkBox: JSX.Element | null;
+  /** 모인 궁합이다. 만든 사람에게만 있고 목록을 읽지 못했으면 없다. */
+  board?: JSX.Element | null;
 }
 
 /**
@@ -35,7 +39,7 @@ const SQUEEZE = "max-[840px]:supports-[height:1svh]:[--invite-squeeze:clamp(0px,
 export const INVITE_FORM_PATCH =
   "pt-[calc(20px-var(--invite-squeeze,0px)*.15)] [&_form>*:not(:last-child)]:mb-[calc(24px-var(--invite-squeeze,0px)*.17)]";
 
-export function InvitePageBody({ role, title, lead, form, howTo, sendLinkBox }: InvitePageBodyProps): JSX.Element {
+export function InvitePageBody({ role, title, lead, leadLink, form, howTo, sendLinkBox, board }: InvitePageBodyProps): JSX.Element {
   return (
     <div className={`${SQUEEZE} max-w-2xl pt-[calc(16px-var(--invite-squeeze,0px)*.2)]`}>
       <TrackOnMount event="invite_view" params={{ role }} />
@@ -43,10 +47,12 @@ export function InvitePageBody({ role, title, lead, form, howTo, sendLinkBox }: 
         <Patch tone="kr-saemosi" weave className="py-[calc(20px-var(--invite-squeeze,0px)*.15)]">
           <h1 className={KR_HEADLINE}>{title}</h1>
           <p className={`mt-2 ${KR_BODY} text-(--kr-text-muted)`}>{lead}</p>
+          {leadLink}
         </Patch>
         {role === "owner" ? (
           <>
             {sendLinkBox}
+            {board}
             {howTo}
             {form}
           </>

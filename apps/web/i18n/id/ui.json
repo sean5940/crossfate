@@ -45,7 +45,7 @@
     "systemMore": "Selengkapnya tentang {name}",
     "matchTitle": "Bisa cek kecocokan dengan pasangan juga",
     "match": [
-      "Setelah melihat hasilmu, kirim tautan ke pasanganmu, dan dia cukup memasukkan tanggal lahir. Skor kecocokan sampai bagian yang cocok dan yang berbenturan hanya ₩1.000. Cukup satu orang yang membuka, kalian berdua bisa melihatnya lewat tautan yang sama.",
+      "Setelah melihat hasilmu, kirim tautan ke pasanganmu, dan dia cukup memasukkan tanggal lahir. Skor kecocokan sampai bagian yang cocok dan yang berbenturan semuanya gratis, dan kalian berdua bisa melihatnya.",
       "Kecocokan bukan soal makin mirip makin baik. Soal siapa yang memimpin, lebih nyaman kalau berbeda. Soal standar belanja, lebih nyaman kalau sama. Di hasil kecocokan, setiap bagian juga dijelaskan apakah makin sama makin baik atau makin beda makin baik."
     ],
     "faqTitle": "Pertanyaan yang sering diajukan",
@@ -200,12 +200,13 @@
     }
   },
   "invite": {
-    "metaTitle": "Cek kecocokan - CROSSFATE",
+    "metaTitle": "Mau lihat seberapa cocok kita?",
+    "metaDescription": "Cukup masukkan tanggal lahir, hasilnya langsung keluar. Tidak perlu daftar akun.",
     "eyebrow": "Kecocokan silang",
     "whoNamed": "{name}",
     "whoDefault": "dia",
     "title": "Cek kecocokanmu dengan {who}",
-    "lead": "Cukup masukkan tanggal lahir, hasil kecocokan langsung keluar. Skor dan analisisnya ₩1.000, dan cukup satu orang yang membuka, kalian berdua bisa melihatnya. Tidak perlu daftar akun.",
+    "lead": "Masukkan tanggal lahir untuk melihat kecocokan kalian berdua. Orang yang mengundangmu juga akan melihat hasil ini. Gratis, tidak perlu daftar akun.",
     "howTitle": "Begini cara kami membaca kecocokan",
     "howItems": [
       "<b>Soal watak, lebih baik berbeda.</b> Kalau dua-duanya maju, kalian berbenturan. Kalau dua-duanya mundur, tidak ada yang jalan.",
@@ -213,15 +214,13 @@
     ],
     "howNote": "Ungkapan “cocok karena berlawanan” hanya berlaku untuk watak. Setiap bagian di hasil juga menjelaskan patokan mana yang dipakai.",
     "partnerTitle": "Tanggal lahir pasangan",
-    "partnerLead": "Kalau kamu menerima undangan, masukkan tanggal lahirmu sendiri di sini. Setelah diisi, orang yang mengundangmu juga bisa melihat hasil kecocokan kalian berdua.",
     "submit": "Cek kecocokan",
     "partnerNickname": "Nama panggilan pasangan"
   },
   "inviteLink": {
-    "title": "Tautan untuk pasanganmu",
-    "body": "Kalau orang yang menerima tautan ini mengisi tanggal lahirnya, hasil kalian berdua akan tampil berdampingan di satu layar.",
-    "copied": "Tersalin",
-    "copy": "Salin tautan undangan"
+    "title": "Tautan untuk teman-temanmu",
+    "shareText": "Kalau liburan bareng aku, siapa yang paling cocok? Cukup isi tanggal lahir, hasil kecocokannya langsung keluar.",
+    "copy": "Salin tautan"
   },
   "match": {
     "metaTitle": "Hasil kecocokan - CROSSFATE",

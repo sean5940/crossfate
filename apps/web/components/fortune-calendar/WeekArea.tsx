@@ -7,6 +7,8 @@
 import { KR_BODY, KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
 import type { MatchWeekView } from "@/server/fortune-calendar/match-week-view";
 
+import type { JSX } from "react";
+
 import { AREA_CLASS, AREA_TITLE_CLASS } from "./area-style";
 import type { WeekAreaMessages } from "./messages";
 import { fcKeyAttr } from "./ux-key";
@@ -16,7 +18,8 @@ export interface WeekAreaProps {
   messages: WeekAreaMessages;
 }
 
-export function WeekArea({ view, messages }: WeekAreaProps) {
+/** `notices` 가 거짓이면 한 줄 운세까지만 그린다. 그때 안내 둘은 페이지가 `WeekNotices` 로 아래쪽에 둔다. */
+export function WeekArea({ view, messages, notices = true }: WeekAreaProps & { notices?: boolean }) {
   return (
     <section className={AREA_CLASS} {...fcKeyAttr("01", "week_area")}>
       <h2 className={AREA_TITLE_CLASS} {...fcKeyAttr("01", "week_title")}>
@@ -28,12 +31,21 @@ export function WeekArea({ view, messages }: WeekAreaProps) {
       <p className={`${KR_BODY} mt-2 break-keep`} {...fcKeyAttr("01", "weekly_line")}>
         {view.line}
       </p>
+      {notices && <WeekNotices view={view} messages={messages} />}
+    </section>
+  );
+}
+
+/** 다음 주 안내와 홈 화면 추가 안내다. */
+export function WeekNotices({ view, messages }: WeekAreaProps): JSX.Element {
+  return (
+    <>
       <p className={`${KR_CAPTION} mt-4 break-keep text-(--kr-text-muted)`} {...fcKeyAttr("01", "next_change_notice")}>
         {messages.nextChange(view.nextChange)}
       </p>
-      <p className={`${KR_CAPTION} mt-1 break-keep text-(--kr-text-muted)`}{...fcKeyAttr("01", "home_screen_notice")}>
+      <p className={`${KR_CAPTION} mt-1 break-keep text-(--kr-text-muted)`} {...fcKeyAttr("01", "home_screen_notice")}>
         {messages.homeScreen}
       </p>
-    </section>
+    </>
   );
 }

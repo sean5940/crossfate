@@ -4,6 +4,7 @@
     "typeOfNamed": "{name}의 유형",
     "typeOfUnnamed": "이 사람의 유형",
     "entryBody": "생년월일을 넣으면 둘의 궁합과 내 유형이 함께 나와요.",
+    "cardBody": "생년월일을 넣으면 보낸 사람과의 궁합과 내 유형이 함께 나와요.",
     "matchNamed": "{name:과} 내 궁합 보기",
     "matchUnnamed": "이 사람과 내 궁합 보기",
     "ownReading": "내 운세만 보기",
@@ -11,9 +12,9 @@
     "visitorTitle": "나도 궁합 보기",
     "visitorBody": "내 결과를 만들고 링크를 보내면 상대는 생년월일만 넣으면 돼요.",
     "visitorButton": "내 생년월일 넣기",
-    "makerTitle": "다른 사람과도 보기",
-    "makerBody": "같은 초대 링크를 여러 사람에게 보내도 돼요. 한 사람마다 궁합이 따로 나와요.",
-    "makerButton": "초대 링크 열기",
+    "makerTitle": "이럴 땐 누구랑",
+    "makerBody": "나와 궁합을 본 사람이 한 화면에 모여요. 같은 링크를 다른 친구들에게도 보낼 수 있어요.",
+    "makerButton": "모인 사람 보기",
     "send": "보내기"
   },
   "en": {
@@ -21,6 +22,7 @@
     "typeOfNamed": "{name}'s type",
     "typeOfUnnamed": "This person's type",
     "entryBody": "Enter your birth date to see how you match, plus your own type.",
+    "cardBody": "Enter your birth date to see how you match, plus your own type.",
     "matchNamed": "See my match with {name}",
     "matchUnnamed": "See how we match",
     "ownReading": "Just my own reading",
@@ -28,9 +30,9 @@
     "visitorTitle": "See your own match",
     "visitorBody": "Make your reading and send the link. The other person only adds a birth date.",
     "visitorButton": "Enter my birth date",
-    "makerTitle": "Try it with someone else",
-    "makerBody": "You can send the same invite link to several people. Each one gets a separate match.",
-    "makerButton": "Open my invite link",
+    "makerTitle": "See who fits you for what",
+    "makerBody": "Everyone who checked their match with you is on one page. You can send the same link to more friends.",
+    "makerButton": "See everyone so far",
     "send": "Send"
   },
   "ja": {
@@ -38,6 +40,7 @@
     "typeOfNamed": "{name}のタイプ",
     "typeOfUnnamed": "この人のタイプ",
     "entryBody": "生年月日を入れると、二人の相性と自分のタイプが一緒に出ます。",
+    "cardBody": "生年月日を入れると、二人の相性と自分のタイプが一緒に出ます。",
     "matchNamed": "{name}との相性を見る",
     "matchUnnamed": "この人との相性を見る",
     "ownReading": "自分の運勢だけ見る",
@@ -45,9 +48,9 @@
     "visitorTitle": "自分も相性を見る",
     "visitorBody": "自分の結果を作ってリンクを送れば、相手は生年月日を入れるだけです。",
     "visitorButton": "自分の生年月日を入れる",
-    "makerTitle": "ほかの人とも見る",
-    "makerBody": "同じ招待リンクを何人に送っても大丈夫です。相性は一人ずつ別々に出ます。",
-    "makerButton": "招待リンクを開く",
+    "makerTitle": "こんなとき、誰と？",
+    "makerBody": "相性を見た人が一つのページに集まります。同じリンクをほかの友だちにも送れます。",
+    "makerButton": "集まった人を見る",
     "send": "送る"
   },
   "zh-hant": {
@@ -55,6 +58,7 @@
     "typeOfNamed": "{name}的類型",
     "typeOfUnnamed": "這個人的類型",
     "entryBody": "輸入出生日期，就能一起看到兩個人的合盤和你的類型。",
+    "cardBody": "輸入出生日期，就能一起看到兩個人的合盤和你的類型。",
     "matchNamed": "看我和{name}的合盤",
     "matchUnnamed": "看我和這個人的合盤",
     "ownReading": "只看我的運勢",
@@ -62,9 +66,9 @@
     "visitorTitle": "我也要看合盤",
     "visitorBody": "先做出自己的結果再把連結傳出去，對方只要輸入出生日期就好。",
     "visitorButton": "輸入我的出生日期",
-    "makerTitle": "也和其他人看看",
-    "makerBody": "同一個邀請連結可以傳給好幾個人。每個人都會有各自的合盤。",
-    "makerButton": "打開邀請連結",
+    "makerTitle": "這種時候，找誰？",
+    "makerBody": "和你看過合盤的人都會集中在同一個畫面。同一個連結也可以傳給其他朋友。",
+    "makerButton": "看看有誰",
     "send": "傳送"
   },
   "zh-hans": {
@@ -72,6 +76,7 @@
     "typeOfNamed": "{name}的类型",
     "typeOfUnnamed": "这个人的类型",
     "entryBody": "填入出生日期，就能一起看到两个人的配对和你的类型。",
+    "cardBody": "填入出生日期，就能一起看到两个人的配对和你的类型。",
     "matchNamed": "看我和{name}的配对",
     "matchUnnamed": "看我和这个人的配对",
     "ownReading": "只看我的运势",
@@ -79,9 +84,9 @@
     "visitorTitle": "我也要看配对",
     "visitorBody": "先做出自己的结果再把链接发出去，对方只要填出生日期就行。",
     "visitorButton": "填写我的出生日期",
-    "makerTitle": "也和其他人看看",
-    "makerBody": "同一个邀请链接可以发给好几个人。每个人都会有各自的配对。",
-    "makerButton": "打开邀请链接",
+    "makerTitle": "这种时候，找谁？",
+    "makerBody": "和你看过配对的人都会集中在同一个页面。同一个链接也可以发给其他朋友。",
+    "makerButton": "看看有谁",
     "send": "发送"
   },
   "th": {
@@ -89,6 +94,7 @@
     "typeOfNamed": "ประเภทของ{name}",
     "typeOfUnnamed": "ประเภทของคนนี้",
     "entryBody": "ใส่วันเดือนปีเกิดแล้วจะเห็นดวงสมพงษ์ของทั้งสองคน พร้อมประเภทของคุณเอง",
+    "cardBody": "ใส่วันเดือนปีเกิดแล้วจะเห็นดวงสมพงษ์ของทั้งสองคน พร้อมประเภทของคุณเอง",
     "matchNamed": "ดูดวงสมพงษ์ของฉันกับ{name}",
     "matchUnnamed": "ดูดวงสมพงษ์ของฉันกับคนนี้",
     "ownReading": "ดูแค่ดวงของฉัน",
@@ -96,9 +102,9 @@
     "visitorTitle": "ดูดวงสมพงษ์ของฉันบ้าง",
     "visitorBody": "สร้างผลของคุณแล้วส่งลิงก์ไป อีกฝ่ายแค่ใส่วันเดือนปีเกิด",
     "visitorButton": "ใส่วันเดือนปีเกิดของฉัน",
-    "makerTitle": "ดูกับคนอื่นด้วย",
-    "makerBody": "ส่งลิงก์เชิญเดียวกันให้หลายคนได้ แต่ละคนจะได้ผลสมพงษ์แยกกัน",
-    "makerButton": "เปิดลิงก์เชิญ",
+    "makerTitle": "เวลาแบบนี้ ไปกับใครดี",
+    "makerBody": "คนที่ดูผลสมพงษ์กับคุณจะรวมอยู่ในหน้าเดียว ส่งลิงก์เดียวกันให้เพื่อนคนอื่นได้ด้วย",
+    "makerButton": "ดูว่ามีใครบ้าง",
     "send": "ส่ง"
   },
   "vi": {
@@ -106,6 +112,7 @@
     "typeOfNamed": "Kiểu người của {name}",
     "typeOfUnnamed": "Kiểu người của người này",
     "entryBody": "Nhập ngày sinh là thấy độ hợp đôi của hai người và cả kiểu người của bạn.",
+    "cardBody": "Nhập ngày sinh là thấy độ hợp đôi của hai người và cả kiểu người của bạn.",
     "matchNamed": "Xem độ hợp đôi của tôi với {name}",
     "matchUnnamed": "Xem độ hợp đôi của tôi với người này",
     "ownReading": "Chỉ xem vận của tôi",
@@ -113,9 +120,9 @@
     "visitorTitle": "Tôi cũng muốn xem độ hợp đôi",
     "visitorBody": "Tạo kết quả của bạn rồi gửi link đi, người kia chỉ cần nhập ngày sinh.",
     "visitorButton": "Nhập ngày sinh của tôi",
-    "makerTitle": "Xem với người khác nữa",
-    "makerBody": "Bạn có thể gửi cùng một link mời cho nhiều người. Mỗi người sẽ có kết quả hợp đôi riêng.",
-    "makerButton": "Mở link mời",
+    "makerTitle": "Lúc này thì đi với ai?",
+    "makerBody": "Những người đã xem hợp đôi với bạn đều nằm trên một trang. Bạn có thể gửi cùng link đó cho những người bạn khác.",
+    "makerButton": "Xem có những ai",
     "send": "Gửi"
   },
   "id": {
@@ -123,6 +130,7 @@
     "typeOfNamed": "Tipe {name}",
     "typeOfUnnamed": "Tipe orang ini",
     "entryBody": "Isi tanggal lahirmu untuk melihat kecocokan kalian berdua sekaligus tipemu sendiri.",
+    "cardBody": "Isi tanggal lahirmu untuk melihat kecocokan kalian berdua sekaligus tipemu sendiri.",
     "matchNamed": "Lihat kecocokanku dengan {name}",
     "matchUnnamed": "Lihat kecocokanku dengan orang ini",
     "ownReading": "Lihat peruntunganku saja",
@@ -130,9 +138,9 @@
     "visitorTitle": "Aku juga mau cek kecocokan",
     "visitorBody": "Buat hasilmu lalu kirim tautannya. Orang itu cukup mengisi tanggal lahir.",
     "visitorButton": "Isi tanggal lahirku",
-    "makerTitle": "Cek dengan orang lain juga",
-    "makerBody": "Tautan undangan yang sama bisa dikirim ke beberapa orang. Setiap orang mendapat hasil kecocokan sendiri.",
-    "makerButton": "Buka tautan undangan",
+    "makerTitle": "Enaknya sama siapa?",
+    "makerBody": "Semua orang yang mengecek kecocokan denganmu terkumpul di satu halaman. Tautan yang sama bisa dikirim ke teman lain.",
+    "makerButton": "Lihat siapa saja",
     "send": "Kirim"
   },
   "ar": {
@@ -140,6 +148,7 @@
     "typeOfNamed": "نمط {name}",
     "typeOfUnnamed": "نمط هذا الشخص",
     "entryBody": "أدخل تاريخ ميلادك ليظهر توافقكما ونمطك معًا.",
+    "cardBody": "أدخل تاريخ ميلادك ليظهر توافقكما ونمطك معًا.",
     "matchNamed": "عرض توافقي مع {name}",
     "matchUnnamed": "عرض توافقي مع هذا الشخص",
     "ownReading": "عرض طالعي فقط",
@@ -147,9 +156,9 @@
     "visitorTitle": "أريد قراءة توافقي أيضًا",
     "visitorBody": "أنشئ نتيجتك وأرسل الرابط، ويكفي أن يُدخل الطرف الآخر تاريخ ميلاده.",
     "visitorButton": "إدخال تاريخ ميلادي",
-    "makerTitle": "جرّب مع شخص آخر",
-    "makerBody": "يمكنك إرسال رابط الدعوة نفسه إلى أكثر من شخص. ولكل شخص قراءة توافق منفصلة.",
-    "makerButton": "فتح رابط الدعوة",
+    "makerTitle": "من الأنسب لكل موقف؟",
+    "makerBody": "كل من رأى توافقه معك يجتمع في صفحة واحدة. ويمكنك إرسال الرابط نفسه إلى أصدقاء آخرين.",
+    "makerButton": "عرض من انضم",
     "send": "إرسال"
   }
 }

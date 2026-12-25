@@ -64,6 +64,7 @@ vi.mock("@/app/actions", () => ({
   unlockReport: async () => undefined,
   createReading: async () => undefined,
   pickGender: async () => undefined,
+  deleteMyMatch: async () => undefined,
   deleteMyReading: async () => undefined,
   createMatch: async () => undefined,
 }));

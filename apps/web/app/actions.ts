@@ -13,13 +13,14 @@ import { grantOwnership, isOwner, revokeOwnership } from "@/lib/ownership";
 import { readLocale, submitMatch, submitReading, type SubmitErrorField } from "@/lib/birth-submit";
 import { targetExists } from "@/lib/payment/confirm";
 import { isUnlocked, paymentAdapter, type PaymentCheckout } from "@/lib/purchase";
-import { deleteReading, getMatch, getReading, saveReading } from "@/lib/store";
+import { deleteMatch, deleteReading, getMatch, getReading, saveReading } from "@/lib/store";
 import { unlockCore } from "@/lib/unlock";
 import { isPeriodProduct, periodConfirmRedirect } from "@/server/fortune-calendar/products";
 import type { SaleContext } from "@/server/global-launch/sale-offer";
 import { decideUnlockCheckout, type UnlockCheckoutRejectCode } from "@/server/global-launch/unlock-checkout";
 import type { PortOneCheckoutParams } from "@/server/payment/checkout-params";
 import { onResultDeleted } from "@/server/groups/on-result-deleted";
+import { matchesOfSamePerson, matchHasPurchase, matchOwnership } from "@/server/invite/match-owner";
 import { isFreeOpen } from "@/server/paid-sale/free-open";
 import { paidCheckoutRejection } from "@/server/paid-sale/paid-sale-gate";
 import { getRequestSmokeMarker } from "@/server/smoke-marker/smoke-marker-source";
@@ -111,6 +112,32 @@ export async function deleteMyReading(
   }
   await revokeOwnership(id);
   redirect(localePath(locale, "/deleted"));
+}
+
+/**
+ * 궁합 하나만 지운다. 두 결과와 다른 사람과의 궁합은 남는다. 같은 사람이 두 번 넣은 궁합은 함께 지운다.
+ *
+ * 두 결과 가운데 하나를 만든 브라우저만 지울 수 있다. 구매 기록이 있는 궁합은 화면에 칸이 없고 여기서도 지우지 않는다.
+ */
+export async function deleteMyMatch(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const locale = readLocale(formData);
+  const errors = getMessages(locale).ui.errors;
+  const id = String(formData.get("matchId") ?? "").trim();
+
+  const match = id ? await getMatch(id) : null;
+  // 상대가 먼저 지운 궁합이다.
+  if (!match) return { error: errors.readingGone };
+  const { ownsA, boardId } = await matchOwnership(match);
+  if (boardId === null || (await matchHasPurchase(id))) return { error: errors.notOwner };
+  if (formData.get("confirm") !== "on") return { error: errors.deleteConfirm };
+
+  // 누른 궁합을 맨 나중에 지운다. 중간에 실패해도 이 화면이 남아 다시 누를 수 있다.
+  for (const again of await matchesOfSamePerson(match, ownsA)) await deleteMatch(again);
+  await deleteMatch(id);
+  redirect(localePath(locale, `/invite/${boardId}`));
 }
 
 /** 판매 제안 결제 폼이 실어 보낸, 손님이 본 가격의 통화. 모르는 값은 없는 것으로 읽는다. */

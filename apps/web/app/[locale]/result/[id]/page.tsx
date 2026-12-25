@@ -53,15 +53,18 @@ import { luckDeepCheckoutTarget } from "@/components/result-layout/luck-deep-che
 import { getResultLayoutMessages, getResultServiceName } from "@/components/result-layout/messages";
 import { RESULT_LAYOUT_UX_KEY, RESULT_SERVICE_NAME_LINE_UX_KEY } from "@/components/result-layout/ux-key-2";
 import { luckDeepEntryLabel, luckDeepEntryPriceLabel } from "@/components/result-layout/timing-messages";
+import { friendBoardUxKey } from "@/components/invite/ux-key";
 import { matchWithLabel, recipientCopy, recipientMatchNote, recipientTitle } from "@/components/recipient/copy";
 import { RecipientResultEntry } from "@/components/recipient/RecipientResultEntry";
 import { SendResultButton } from "@/components/recipient/SendResultButton";
+import { Button } from "@/components/ui/Button";
 import { dateToolCopy } from "@/content/date-tools";
 import { KR_BODY, KR_BRAND, KR_CAPTION } from "@/components/newyear/kr-ui";
 import { NewyearResultEntry } from "@/components/newyear/NewyearResultEntry";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { appLocaleOf, copyLocaleOf, localePath } from "@/i18n/config";
+import { friendBoardCopy } from "@/i18n/friend-board";
 import { isFortuneCalendarLocale } from "@/i18n/fortune-calendar-locales";
 import { fortuneScreens } from "@/i18n/fortune-calendar-screens";
 import { isNewyearLocale } from "@/i18n/newyear-locales";
@@ -107,8 +110,9 @@ type Params = {
 
 /** 개인 결과는 검색에 잡히면 안 된다. 남의 결과가 색인되는 건 사고다. */
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const { ui } = await pageContext(params);
-  return { title: ui.result.metaTitle, robots: { index: false, follow: false } };
+  const { locale, ui } = await pageContext(params);
+  // 제목과 설명만 적는다. `openGraph` 를 직접 적으면 `opengraph-image` 의 유형 그림이 카드에서 빠질 수 있다.
+  return { title: ui.result.metaTitle, description: recipientCopy(locale).cardBody, robots: { index: false, follow: false } };
 }
 
 export default async function ResultPage({ params, searchParams }: Params) {
@@ -608,7 +612,21 @@ export default async function ResultPage({ params, searchParams }: Params) {
             afterSections={null}
             layout={layout}
             birthCell={birthCell}
-            typeAction={isCreator ? <SendResultButton resultId={id} label={recipientCopy(locale).send} /> : null}
+            typeAction={
+              isCreator ? (
+                <>
+                  <SendResultButton resultId={id} label={recipientCopy(locale).send} />
+                  <Button
+                    variant="secondary"
+                    href={localePath(locale, `/invite/${id}`)}
+                    uxKey={friendBoardUxKey("03", "match_button")}
+                    className="w-auto!"
+                  >
+                    {friendBoardCopy(locale).resultButton}
+                  </Button>
+                </>
+              ) : null
+            }
           />
         </div>
       </ResultPageFrame>

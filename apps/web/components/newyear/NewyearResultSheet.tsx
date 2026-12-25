@@ -23,7 +23,7 @@ import { NewyearMonths } from "@/components/newyear/NewyearMonths";
 import { NewyearShareActions } from "@/components/newyear/NewyearShareActions";
 import { KIT_BOOK_ASSET, kitAssetOfBranch } from "@/server/newyear/kit-names";
 import { newyearInputPath } from "@/server/newyear/paths";
-import { newyearOgImageUrl, newyearShareTitle, newyearShareUrl } from "@/server/newyear/share";
+import { newyearOgImageUrl, newyearResultTitle, newyearSharedNote, newyearShareUrl } from "@/server/newyear/share";
 import type { NewyearLocale } from "@/server/newyear/texts";
 import type { DdiCard, NewyearView } from "@/server/newyear/view";
 
@@ -53,10 +53,24 @@ export function NewyearResultSheet({
   kakaoKey: string | null;
   shared: boolean;
 }) {
-  const { locale, tojeong, ddi } = view;
+  const { locale, tojeong } = view;
   const copy = newyearCopy(locale);
   const { result } = copy;
   const kind = tojeong === null ? "ddi" : "tojeong";
+  const send = (
+    <KrPiece>
+      <h2 className={`${KR_BRAND} mb-3`}>{copy.share.title}</h2>
+      <NewyearShareActions
+        locale={locale}
+        kind={kind}
+        shareUrl={newyearShareUrl(locale, view.shareToken)}
+        title={newyearResultTitle(view)}
+        imageUrl={newyearOgImageUrl(locale, view.shareToken)}
+        kakaoKey={kakaoKey}
+        quiet={shared}
+      />
+    </KrPiece>
+  );
 
   return (
     <div data-newyear-state="default">
@@ -65,7 +79,7 @@ export function NewyearResultSheet({
         <NewyearHead locale={locale} kind="result" />
 
         <div className="grid min-w-0 gap-0.5">
-          {shared ? <SharedEntry locale={locale} /> : null}
+          {shared ? <SharedEntry view={view} /> : null}
           <KrPiece className={shared ? undefined : "pt-8"}>
             <h2 className={KR_HEADLINE}>{result.summaryTitle}</h2>
             {tojeong === null ? null : (
@@ -98,19 +112,10 @@ export function NewyearResultSheet({
         </div>
 
         <div className={RESULT_SIDE}>
+          {/* 내 결과는 총평을 읽은 자리에서 바로 보내고, 공유로 연 화면은 보낸 사람의 띠를 먼저 읽는다. */}
+          {shared ? null : send}
           <DdiPiece view={view} shared={shared} />
-          <KrPiece>
-            <h2 className={`${KR_BRAND} mb-3`}>{copy.share.title}</h2>
-            <NewyearShareActions
-              locale={locale}
-              kind={kind}
-              shareUrl={newyearShareUrl(locale, view.shareToken)}
-              title={newyearShareTitle(locale, ddi.ipchun.name)}
-              imageUrl={newyearOgImageUrl(locale, view.shareToken)}
-              kakaoKey={kakaoKey}
-              quiet={shared}
-            />
-          </KrPiece>
+          {shared ? send : null}
           <NewyearCrossLink locale={locale} kind={kind} className="order-2" />
         </div>
 
@@ -145,11 +150,12 @@ export function NewyearResultSheet({
 /**
  * 공유로 연 사람이 자기 운세로 넘어가는 조각이다. 받은 사람이 다음에 할 일이라 결과 글보다 먼저 두고 이 화면의 주 버튼으로 쓴다.
  */
-function SharedEntry({ locale }: { locale: NewyearLocale }) {
+function SharedEntry({ view }: { view: NewyearView }) {
+  const { locale } = view;
   const label = newyearDdiCopy(locale).myReading;
   return (
     <KrPiece as="div" tone="chija" className="pt-7">
-      <p className={KR_LABEL}>{newyearCopy(locale).entry.sharedNote}</p>
+      <p className={KR_LABEL}>{newyearSharedNote(view)}</p>
       <NewyearEntryLink locale={locale} place="shared" uxKey={uxKey("my_reading")} className={`${KR_PRIMARY_BUTTON} mt-3`}>
         {label}
         <KrIcon name="next" size={20} />
