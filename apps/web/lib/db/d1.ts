@@ -274,8 +274,8 @@ export function d1Store(db: D1Database): Store {
       // 결과를 지울 때 지우는 그룹 흔적(멤버 자리·남은 그룹 상세·빈 그룹)도 같은 batch 에서 지운다.
       // 결과 행이 남아 있어야 어느 결과가 지울 대상인지 고를 수 있어서 결과 행보다 먼저 친다.
       const groups = purgeExpiredGroupStatements(db, expired, [readingsBefore]);
+      // 반응은 결과 행보다 먼저 지운다. 결과를 지운 뒤에는 만료 여부를 가릴 수 없다.
       const res = await db.batch([
-        // 반응은 결과 행보다 먼저 지운다. 결과를 지운 뒤에는 만료 여부를 가릴 수 없다.
         db
           .prepare(`delete from result_reactions where result_id in (${expired})`)
           .bind(readingsBefore),
@@ -288,8 +288,8 @@ export function d1Store(db: D1Database): Store {
         db.prepare("delete from readings where created_at < ?").bind(readingsBefore),
         db.prepare("delete from purchases where paid_at < ?").bind(purchasesBefore),
       ]);
+      // res 앞에는 반응 지우기·궁합 지우기 두 문장과 그룹 문장들이 있다.
       return {
-        // 앞에 반응 지우기·궁합 지우기 두 문장과 그룹 문장들이 있다.
         readings: res[2 + groups.length]?.meta.changes ?? 0,
         purchases: res[3 + groups.length]?.meta.changes ?? 0,
       };

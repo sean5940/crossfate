@@ -3,6 +3,9 @@
  * 장면(`box-3d/scene.ts`)과 물리(`box-3d/santong-physics.ts`)가 이 상수를 읽는다.
  * 물리와 Rapier 는 `simulateDraw` 안에서만 동적으로 불러 첫 화면 묶음에 싣지 않는다.
  */
+
+import { SANTONG_STILLS } from "./santong-stills";
+
 export const SANTONG_SCENE = {
   model: "/omikuji/santong/santong.glb",
   boxNode: "Santong",
@@ -12,11 +15,7 @@ export const SANTONG_SCENE = {
   box: { H: 2.2, HOLE: [0, 1.1, 0], APO_IN: 0.43, HALF_IN: 1.03, CAP: 0.022 },
   stick: { L: 1.7, glyphStart: 0.085, glyphGap: 0.074 },
   rapier: { walls: 14, hole: [0.13, 0.07], capOffset: 0.07, penetrationCap: 0.13, spawnRadius: 0.33 },
-  fallback: {
-    still: "/omikuji/santong/santong.webp",
-    top: "/omikuji/santong/santong-top.webp",
-    stick: "/omikuji/santong/sangaji.webp",
-  },
+  fallback: SANTONG_STILLS,
 } as const;
 
 interface SimPose {

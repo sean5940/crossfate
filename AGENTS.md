@@ -108,13 +108,15 @@
 - `.env*` 파일은 전부 Worker 번들에 들어간다. 어느 `.env` 에도 비밀을 두지 않고 `wrangler secret put` 으로 넣는다. 저장소에 올리는 것은 `apps/web/.env.example`, `apps/web/.env.production` 둘뿐이다.
 - `NEXT_PUBLIC_SITE_URL` 은 빌드 때 코드에 박힌다. 바꾸면 다시 배포한다.
 - `GLOBAL_LAUNCH`·`ENABLED_LOCALES`·`SEO_GEO_AEO_INDEXING` 도 빌드 때 박힌다. 하네스 배포(`release:build`)는 `scripts/release/build-env.mjs` 가 빈 값일 때만 `on`·`ko,en`·`on` 으로 채운다. 이 채움이 없던 때 2026-11-27 배포가 영어판 404·빈 사이트맵으로 나갔다(2026-11-29 운영 확인). 손으로 `cf:deploy` 할 때는 세 값을 직접 넘긴다. `GLOBAL_SALES` 는 사업 결정이라 채우지 않는다.
+- 서버 묶음은 `corepack pnpm cf:build`(apps/web)로만 만든다. `opennextjs-cloudflare build` 를 바로 부르면 글을 한 벌로 모으는 단계(`scripts/release/hoist-server-texts.ts`)가 빠져 크기가 크게 는다(한도 64MiB. 2026-12-25 에 이 단계와 아래 줄의 규칙으로 압축 전 55MiB 가 24MiB 로 줄었다).
+- 브라우저에서만 쓰는 무거운 모듈(three·Rapier·lottie)을 `import()` 하는 자리에는 `typeof window` 확인을 앞에 둔다. 없으면 Next 가 서버 묶음에도 싣는다.
 - Workers Paid 요금제를 전제로 `wrangler.jsonc` 에 `limits.cpu_ms: 30000` 을 둔다. 무료 한도(요청당 10ms)로는 페이지와 공유 이미지가 503 으로 떨어진다. 무료 계정에서는 이 설정 때문에 배포가 거절된다.
 - 표를 바꾸면 `apps/web/migrations/NNNN_이름.sql` 에 다음 번호 파일을 더한다. 적용된 파일은 고치지 않는다. `alter table` 도 적용 기록으로 한 번만 돌아 괜찮다. `d1 execute` 로 같은 변경을 손으로 먼저 하지 않는다(이관이 "열이 이미 있다"로 실패한다). 로컬은 `corepack pnpm d1:local`(apps/web)로 적용한다. 번호는 `origin/main` 의 최신 번호 다음으로 잡는다(에픽 가지가 낡으면 같은 번호가 겹친다). 이관을 더하면 「N번까지 적용한 DB 와의 칸 차이」를 고정한 시험(`apps/web/lib/__tests__/sqliteD1UpTo.test.ts`·`apps/web/server/purchases/__tests__/consent-record.test.ts`)이 새 번호 기준에 맞는지 함께 고친다.
 - S6 밖에서 손으로 운영 D1 을 적용할 때는 사용자 승인 뒤 이 순서로 한다. (1) `npx wrangler d1 migrations list crossfate-db --remote` 로 대기 목록 확인, (2) `npx wrangler d1 time-travel info crossfate-db` 로 북마크 기록, (3) `corepack pnpm d1:remote`, (4) 원격 `pragma table_info` 로 열 확인. 비대화형 환경에서는 wrangler 확인 질문이 자동 yes 라 승인 게이트는 이 규칙뿐이다.
 - 새 열에 쓰는 코드는 그 열을 더하는 이관을 운영 D1 에 적용한 뒤에 배포한다. 거꾸로 하면 구매 기록 insert 가 `table purchases has no column named ...` 로 던져 결제 확인·모바일 복귀·웹훅이 모두 실패한다. 빈 값을 허용하는 `add column` 이관은 옛 코드와 함께 돌아 먼저 적용해도 된다.
 - D1 id 를 바꾸면 로컬 프리뷰는 표 없는 새 DB 를 본다. `cf:preview` 가 `d1:local` 을 먼저 돈다.
 - 유형 그림은 `scripts/import-type-art.mjs` 로만 넣는다. `apps/web/lib/artVersion.ts` 의 해시를 손으로 고치지 않는다(그림은 1년 immutable 캐시라 해시가 틀리면 옛 그림이 남는다).
-- 개발 서버(`apps/web/wrangler.jsonc` 의 `env.dev`) 배포는 `cd apps/web && corepack pnpm exec opennextjs-cloudflare build && corepack pnpm exec opennextjs-cloudflare deploy --env dev`, 이관은 `corepack pnpm exec wrangler d1 migrations apply crossfate-dev-db --env dev --remote` 로 한다. 비밀값도 `wrangler secret put <이름> --env dev` 로 개발 서버에만 넣는다. 절차와 주의는 `docs/architecture.md` 4.5.
+- 개발 서버(`apps/web/wrangler.jsonc` 의 `env.dev`) 배포는 `cd apps/web && corepack pnpm cf:build && corepack pnpm exec opennextjs-cloudflare deploy --env dev`, 이관은 `corepack pnpm exec wrangler d1 migrations apply crossfate-dev-db --env dev --remote` 로 한다. 비밀값도 `wrangler secret put <이름> --env dev` 로 개발 서버에만 넣는다. 절차와 주의는 `docs/architecture.md` 4.5.
 - 2026-11-26 결정(운영 승인 관문. 2026-11-18 결정(ADR-0043 2.8)을 관문에 맞춰 고친다. 근거는 2026-11-24 사용자 승인 설계 5절 「운영에 이미 판이 있는 프로젝트만 승인을 받는다」):
   - 운영 승인 관문(release.promote_gate)을 켠 동안에는 사람이 승인한 뒤에 하네스 프로젝트 실행이 운영 D1 이관과 운영 배포를 잇는다. 에픽 S6 는 스스로 배포하지 않는다.
   - 관문을 켠 동안에는 release:run·cf:deploy·opennextjs-cloudflare deploy 를 손이나 감시 세션이 직접 돌리지 않는다. 사람 승인을 건너뛰고 운영에 올라가기 때문이다.
