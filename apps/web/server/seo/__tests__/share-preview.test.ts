@@ -26,6 +26,7 @@ const manifest = JSON.parse(readFileSync(path.join(WEB_DIR, "scripts/share-previ
 /** 종류마다 메타데이터를 만드는 파일이다. 종류를 더하면 타입 검사가 빠진 줄을 짚는다. */
 const HEAD_FILES: Readonly<Record<PublicPageKind, string>> = {
   home: "app/[locale]/page.tsx",
+  calendar: "server/seo/calendar-head.ts",
   legal: "app/[locale]/legal/[slug]/page.tsx",
   bell: "app/[locale]/bell/page.tsx",
   system: "app/[locale]/system/[slug]/page.tsx",
@@ -35,6 +36,7 @@ const HEAD_FILES: Readonly<Record<PublicPageKind, string>> = {
   omikuji: "app/[locale]/santong/page.tsx",
   newyear: "app/[locale]/newyear/page.tsx",
   newyear_family: "app/[locale]/newyear/family/page.tsx",
+  newyear_ddi_index: "app/[locale]/newyear/ddi/page.tsx",
   newyear_ddi: "app/[locale]/newyear/ddi/[slug]/page.tsx",
   date_tool: "server/seo/date-tool-head.ts",
   sonnal: "server/seo/sonnal-head.ts",
@@ -42,6 +44,8 @@ const HEAD_FILES: Readonly<Record<PublicPageKind, string>> = {
   year_info: "server/seo/birth-year-head.ts",
   samjae: "server/seo/birth-year-head.ts",
   age_year: "server/seo/birth-year-head.ts",
+  sinsal_index: "server/seo/sinsal-head.ts",
+  sinsal: "server/seo/sinsal-head.ts",
   guide_index: "app/[locale]/guides/page.tsx",
   guide: "app/[locale]/guides/[slug]/page.tsx",
 };

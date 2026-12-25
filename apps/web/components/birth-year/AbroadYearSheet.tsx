@@ -5,10 +5,14 @@ import { KR_BODY, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { kitAlt } from "@/components/newyear/newyear-copy";
 import { NewyearHeadPanel } from "@/components/newyear/NewyearHead";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
+import { calendarCopy } from "@/content/calendar";
 import type { AbroadYear, AbroadYearLocale } from "@/i18n/birth-year-locales";
 import { yearInfoPath } from "@/lib/birth-year/years";
+import { CALENDAR_PATH } from "@/lib/calendar/paths";
 import { abroadYearView } from "@/server/birth-year/abroad-view";
+import { CALENDAR_YEAR } from "@/server/calendar/year-calendar";
 import { DDI_HANJA, ddiSlugOf } from "@/server/newyear/constants";
+import { ddiStoryCopy } from "@/server/newyear/ddi-story";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
 // 일본어 그림 설명은 이 모듈이 불릴 때 채워진다.
 import "@/server/newyear/locale-packs";
@@ -164,8 +168,10 @@ export function AbroadYearSheet({ locale, year, now }: { locale: AbroadYearLocal
         uxKey={key}
         first={{ key: "newyear", href: "/newyear", label: copy.nav.newyear }}
         rest={[
+          ...(year === CALENDAR_YEAR ? [{ key: "calendar", href: CALENDAR_PATH, label: calendarCopy(locale).entry }] : []),
           { key: "ddi", href: `/newyear/ddi/${ddiSlugOf(view.branch)}`, label: copy.nav.ddi },
           { key: "ddi_before", href: `/newyear/ddi/${ddiSlugOf(view.previousBranch)}`, label: copy.nav.horse },
+          { key: "ddi_index", href: "/newyear/ddi", label: ddiStoryCopy(locale).hub.title },
           { key: "birth", href: "/birth", label: copy.nav.birth },
           { key: "bell", href: "/bell", label: copy.nav.bell },
         ]}

@@ -35,6 +35,9 @@ export function omikujiCount(l: string): number {
 /** 만세력·오늘의 일진·택일 화면의 경로다. 세 화면은 켜진 언어 모두에 있다. */
 export const DATE_TOOL_PATHS: readonly string[] = ["/manse", "/iljin", "/taekil"];
 
+/** 한 해 달력이다. 켜진 언어 모두에 있다. 손으로 적은 값이다. */
+export const CALENDAR_PATHS: readonly string[] = ["/calendar/2027"];
+
 /** 손 없는 날의 달 목록과 달마다 한 쪽이다. 켜진 언어 모두에 있다. 손으로 적은 값이다. */
 export const SONNAL_PATHS: readonly string[] = [
   "/taekil/sonnal",
@@ -68,6 +71,11 @@ export function newyearEntryCount(l: string): number {
   return l === "ko" || l === "en" ? 1 : 0;
 }
 
+/** 띠별 운세 모음(`/newyear/ddi`)의 수다. 한국어와 영어만 1이다. */
+export function newyearDdiIndexCount(l: string): number {
+  return l === "ko" || l === "en" ? 1 : 0;
+}
+
 /** 가족 띠·삼재 화면(`/newyear/family`)의 수다. 한국어와 영어만 1이다. */
 export function newyearFamilyCount(l: string): number {
   return l === "ko" || l === "en" ? 1 : 0;
@@ -93,9 +101,19 @@ export function birthYearPaths(l: string): readonly string[] {
   return l === "en" ? ["/year/2027"] : [];
 }
 
+/** 신살 도구와 이름마다의 뜻 쪽이다. 한국어에만 있다. 손으로 적은 값이다. */
+export const SINSAL_PATHS: readonly string[] = [
+  "/sinsal", "/sinsal/dohwasal", "/sinsal/yeokmasal", "/sinsal/hwagaesal", "/sinsal/banansal", "/sinsal/cheoneulgwiin", "/sinsal/taegeukgwiin",
+  "/sinsal/hongyeomsal", "/sinsal/yanginsal", "/sinsal/hyeonchimsal", "/sinsal/goegangsal", "/sinsal/wonjinsal", "/sinsal/gwimungwansal",
+];
+
+export function sinsalPaths(l: string): readonly string[] {
+  return l === "ko" ? SINSAL_PATHS : [];
+}
+
 /** 언어 l 의 공개 페이지 수다. 글 출처의 그 언어 글 수만 구현에서 읽는다. */
 export function expectedCount(l: string, articles: readonly GuideArticle[] = getGuideArticles()): number {
-  const base = 1 + N_SYS + N_CMP + hubCount(l) + 32 + omikujiCount(l) + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + newyearDdiCount(l) + newyearEntryCount(l) + newyearFamilyCount(l) + bellCount(l) + birthYearPaths(l).length +(LEGAL_PATHS[l] ?? []).length;
+  const base = 1 + N_SYS + N_CMP + hubCount(l) + 32 + omikujiCount(l) + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + newyearDdiCount(l) + newyearEntryCount(l) + newyearDdiIndexCount(l) + newyearFamilyCount(l) + bellCount(l) + birthYearPaths(l).length + sinsalPaths(l).length + (LEGAL_PATHS[l] ?? []).length;
   if (l !== "ko" && l !== "en") return base;
   return base + 1 + articles.filter((a) => a.lang === l).length;
 }
@@ -116,11 +134,14 @@ export function expectedPublicUrls(
     if (omikujiCount(l) === 1) paths.push(pp(l, "/santong"));
     for (const path of DATE_TOOL_PATHS) paths.push(pp(l, path));
     for (const path of SONNAL_PATHS) paths.push(pp(l, path));
+    for (const path of CALENDAR_PATHS) paths.push(pp(l, path));
     if (newyearDdiCount(l) > 0) for (const slug of NEWYEAR_DDI_SLUGS) paths.push(pp(l, `/newyear/ddi/${slug}`));
     if (newyearEntryCount(l) === 1) paths.push(pp(l, "/newyear"));
+    if (newyearDdiIndexCount(l) === 1) paths.push(pp(l, "/newyear/ddi"));
     if (newyearFamilyCount(l) === 1) paths.push(pp(l, "/newyear/family"));
     if (bellCount(l) === 1) paths.push(pp(l, "/bell"));
     for (const path of birthYearPaths(l)) paths.push(pp(l, path));
+    for (const path of sinsalPaths(l)) paths.push(pp(l, path));
     for (const p of LEGAL_PATHS[l] ?? []) paths.push(pp(l, p));
     if (l === "ko" || l === "en") {
       paths.push(pp(l, "/guides"));

@@ -1,6 +1,7 @@
 import type { JSX, ReactNode } from "react";
 
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { SinsalEntry } from "@/components/sinsal/SinsalEntry";
 import { Button } from "@/components/ui/Button";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import type { DateToolScreenCopy } from "@/content/date-tools";
@@ -153,6 +154,7 @@ export function ManseResult({
             <p data-ux-key={key("note_ten_god")}>{words.tenGodNote}</p>
             <p data-ux-key={key("note_hidden")}>{words.hiddenNote}</p>
           </div>
+          <SinsalEntry locale={copy.locale} uxKey={key("result_sinsal")} className="mt-4" />
         </section>
         <Luck copy={copy} day={day} table={table} luckNow={luckNow} />
         <YearGod

@@ -34,8 +34,9 @@ describe("주소 줄이기", () => {
     expect(crawlPathOf("/", "ko")).toBe("/");
     expect(crawlPathOf("/en", "en")).toBe("/en");
     expect(crawlPathOf("/newyear/ddi/rat", "ko")).toBe("/newyear/ddi/rat");
-    expect(crawlPathOf("/ja/guides/what-is-saju", "ja")).toBe("/ja/guides/what-is-saju");
+    expect(crawlPathOf("/ja/guides/day-master", "ja")).toBe("/ja/guides/day-master");
     expect(crawlPathOf("/sitemap.xml", "ko")).toBe("/sitemap.xml");
+    expect(crawlPathOf("/en/bell", "en")).toBe("/en/bell");
   });
 
   it.each([
@@ -46,6 +47,9 @@ describe("주소 줄이기", () => {
     ["/newyear/r/v1.token", "ko", "/newyear/r/*"],
     ["/ja/santong/result/2026-12-25/3", "ja", "/ja/santong/result/*"],
     ["/santong/s/abc123", "ko", "/santong/s/*"],
+    ["/omikuji/s/abc123", "ko", "/omikuji/s/*"],
+    ["/en/omikuji/result/2026-12-25/3", "en", "/en/omikuji/result/*"],
+    ["/bell/abc123", "ko", "/bell/*"],
   ])("아이디나 결과가 드는 %s 는 앞부분만 남긴다", (path, locale, expected) => {
     expect(crawlPathOf(path, locale)).toBe(expected);
   });

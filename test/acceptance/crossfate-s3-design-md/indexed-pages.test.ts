@@ -10,12 +10,18 @@ import { fetchHtml, sitemapPaths, startBeforeWeb, startWeb, type Web } from "./s
 
 vi.setConfig({ testTimeout: 600_000, hookTimeout: 2_400_000 });
 
+/**
+ * 체계·해설 글을 견주는 기준 판이다. 에픽 전 판(ded7a42a) 뒤로 해설 글 둘을 체계 해설과 비교 페이지에 합치며 제목과 글을 일부러 바꿨다.
+ * 체계나 해설 글을 다시 일부러 고치면 그 글이 든 커밋으로 올린다.
+ */
+const TEXT_BASE_COMMIT = "b3040a37";
+
 let now: Web;
 let before: Web;
 
 beforeAll(async () => {
   now = await startWeb();
-  before = await startBeforeWeb();
+  before = await startBeforeWeb(TEXT_BASE_COMMIT);
 });
 
 afterAll(async () => {

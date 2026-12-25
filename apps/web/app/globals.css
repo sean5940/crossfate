@@ -426,3 +426,55 @@ html:lang(vi) {
 :is(:lang(zh-Hant), :lang(th), :lang(vi)) :is(h1, h2, h3) {
   text-wrap-style: balance;
 }
+
+/*
+ * 신살 찾기의 자개 패다(components/sinsal/Deck.tsx). 든 패는 뒷면에서 앞면으로 한 번 뒤집히고 나머지는 어두운 옻칠로 가라앉는다.
+ * 마지막 패까지 0.6초 안에 끝난다.
+ */
+.sinsal-card {
+  position: relative;
+  display: block;
+  transform-style: preserve-3d;
+}
+
+.sinsal-card > img {
+  backface-visibility: hidden;
+}
+
+.sinsal-card-back {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--kr-ink-muted);
+  border-radius: 4px;
+  background: var(--kr-ottchil);
+  backface-visibility: hidden;
+  transform: rotateY(180deg);
+}
+
+[data-card-state="held"] .sinsal-card {
+  animation: sinsal-flip 400ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--sinsal-delay, 0ms) both;
+}
+
+[data-card-state="held"] .sinsal-card > img {
+  outline: 2px solid var(--kr-jagae);
+  outline-offset: 2px;
+}
+
+[data-card-state="dark"] .sinsal-card > img {
+  filter: brightness(0.38) saturate(0.4);
+}
+
+@keyframes sinsal-flip {
+  from {
+    transform: perspective(700px) rotateY(180deg);
+  }
+  to {
+    transform: perspective(700px) rotateY(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-card-state="held"] .sinsal-card {
+    animation: none;
+  }
+}

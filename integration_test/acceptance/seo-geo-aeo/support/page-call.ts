@@ -79,14 +79,26 @@ export function pageCall(url: string): PageTarget {
     return { module: `${APP}/age/[year]/page.tsx`, params: { locale, year: tail } };
   }
 
+  if (head === "sinsal" && more.length === 0) {
+    if (tail === undefined) return { module: `${APP}/sinsal/page.tsx`, params: { locale } };
+    return { module: `${APP}/sinsal/[slug]/page.tsx`, params: { locale, slug: tail } };
+  }
+
   // 띠별 신년 공개 쪽만 이름 조각이 셋째 자리에 온다.
   const [ddiSlug, ...afterDdi] = more;
   if (head === "newyear" && tail === "ddi" && ddiSlug !== undefined && afterDdi.length === 0) {
     return { module: `${APP}/newyear/ddi/[slug]/page.tsx`, params: { locale, slug: ddiSlug } };
   }
 
+  if (head === "newyear" && tail === "ddi" && more.length === 0) {
+    return { module: `${APP}/newyear/ddi/page.tsx`, params: { locale } };
+  }
   if (head === "newyear" && tail === "family" && more.length === 0) {
     return { module: `${APP}/newyear/family/page.tsx`, params: { locale } };
+  }
+  // 달력은 해마다 폴더가 따로 있다.
+  if (head === "calendar" && tail === "2027" && more.length === 0) {
+    return { module: `${APP}/calendar/2027/page.tsx`, params: { locale } };
   }
   // 손 없는 날은 달 목록과 한 달 쪽이 택일 아래에 있다.
   if (head === "taekil" && tail === "sonnal") {

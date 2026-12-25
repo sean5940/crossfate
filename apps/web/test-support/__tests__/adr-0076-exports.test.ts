@@ -371,14 +371,18 @@ describe("ADR-0076 상수의 값", () => {
       omikuji: ["ko", "en", "ja", "zh-hant", "th", "vi"],
       newyear: ["ko", "en", "ja", "zh-hant", "th", "vi"],
       newyear_family: ["ko", "en", "ja", "zh-hant", "th", "vi"],
+      newyear_ddi_index: ["ko", "en", "ja", "zh-hant", "th", "vi"],
       newyear_ddi: ["ko", "en", "ja", "zh-hant", "th", "vi"],
       date_tool: "enabled",
       sonnal: "enabled",
+      calendar: "enabled",
       bell: ["ko", "en", "ja"],
       age: ["ko"],
       year_info: ["ko", "en", "ja"],
       samjae: ["ko"],
       age_year: ["ko"],
+      sinsal_index: ["ko"],
+      sinsal: ["ko"],
     });
   });
 

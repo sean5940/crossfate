@@ -1,17 +1,19 @@
 /**
- * 여럿이 치는 종의 요청 처리다. 이름·글·쿠키·IP 를 받지도 남기지도 않는다.
- * 한 사람이 치는 횟수는 브라우저 저장소로만 세므로 여기서는 막지 않는다. 서버는 종이 넘치지 않는 것만 지킨다.
+ * 여럿이 치는 종의 요청 처리다. 이름·글·쿠키를 받지 않고 접속 주소를 남기지 않는다.
+ * 한 사람이 치는 횟수는 브라우저 저장소로만 세므로 여기서는 막지 않는다. 서버는 종이 넘치지 않는 것과
+ * 새 종을 쏟아 내지 않는 것만 지킨다. 접속 주소마다 막는 일은 `guard.ts` 가 한다.
  */
 import { BELL_GOAL } from "@/lib/bell/pieces";
 import { newShareId } from "@/server/omikuji/share-id";
 
 import { BELL_RETENTION_DAYS, getBellStore, type BellRecord, type BellStore } from "./bell-store";
+import { tooMany } from "./guard";
 
 const BELL_ID_PATTERN = /^[0-9A-Za-z]{10}$/;
 const MS_PER_HOUR = 3_600_000;
 const MS_PER_DAY = 86_400_000;
-/** 한 시간에 새로 걸 수 있는 종의 수다. 누가 만드는지 가리지 않고 사이트 전체로 센다. */
-export const NEW_BELLS_PER_HOUR = 2_000;
+/** 한 시간에 새로 걸 수 있는 종의 수다. 접속 주소마다 막는 것이 뚫렸을 때 DB 를 지키는 안전띠라 사이트 전체로 센다. */
+export const NEW_BELLS_PER_HOUR = 10_000;
 const GOALS: ReadonlySet<unknown> = new Set(Object.values(BELL_GOAL));
 
 /** 뽑기 공유 ID 와 같은 무작위 글자의 앞 열 자다. */
@@ -29,7 +31,10 @@ function json(status: number, body: object): Response {
 }
 
 function failed(error: unknown): Response {
-  if (isMissingTable(error)) return json(503, { code: "solo_only" });
+  if (isMissingTable(error)) {
+    console.warn("[bell] 종 표가 없습니다. 이관 0015 를 적용해야 여럿이 칠 수 있습니다");
+    return json(503, { code: "solo_only" });
+  }
   console.error("[bell] 종 저장소가 실패했습니다", error);
   return json(500, { code: "store_failed" });
 }
@@ -52,6 +57,7 @@ export async function handleCreateBell(request: Request, store: BellStore = getB
   if (!isJson(request)) return json(415, { code: "unsupported_media_type" });
   const input = parseNewBell(await request.json().catch(() => null));
   if (input === null) return json(400, { code: "invalid_input" });
+  if (await tooMany(request, "room")) return json(429, { code: "too_many_bells" });
   const id = newBellId();
   try {
     const recent = await store.countCreatedSince(new Date(now.getTime() - MS_PER_HOUR));

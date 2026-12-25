@@ -11,7 +11,15 @@
     "how": [
       {
         "step": "Menyusun empat pilar",
-        "detail": "Tahun, bulan, hari, dan jam masing-masing diubah menjadi dua karakter ganzhi, yaitu batang langit (Tian Gan) dan cabang bumi (Di Zhi). Pergantian tahun bukan 1 Januari, melainkan Lichun, awal musim semi dalam penanggalan Tionghoa (sekitar 4 Februari). Pergantian bulan juga mengikuti periode musim (jieqi)."
+        "detail": "Tahun lahir menjadi pilar tahun, bulan menjadi pilar bulan, hari menjadi pilar hari, dan jam menjadi pilar jam. Tiap pilar berisi dua karakter: batang langit (Tian Gan) di atas dan cabang bumi (Di Zhi) di bawah."
+      },
+      {
+        "step": "Mengambil karakter dari siklus enam puluh",
+        "detail": "Ada sepuluh batang langit dan dua belas cabang bumi. Kalau keduanya dipasangkan satu per satu secara berurutan, terbentuk enam puluh pasangan sebelum kembali ke pasangan pertama. Tahun, bulan, hari, dan jam masing-masing mendapat nama dari putaran enam puluh ini."
+      },
+      {
+        "step": "Memeriksa kapan tahun dan bulan berganti",
+        "detail": "Tahun dalam Saju tidak dimulai pada 1 Januari atau Tahun Baru Imlek, melainkan pada Lichun, awal musim semi, sekitar 4 Februari. Orang yang lahir 3 Februari 1990 masih termasuk tahun Ular dari tahun sebelumnya, sedangkan yang lahir 5 Februari 1990 termasuk tahun Kuda. Bulan juga tidak berganti pada tanggal 1, melainkan mengikuti periode musim (jieqi)."
       },
       {
         "step": "Menentukan diri",
@@ -34,8 +42,17 @@
     "limits": [
       "Saju perlu tahu persis kapan periode musim berganti, sedangkan CROSSFATE hanya menghitung sampai tanggal pergantiannya. Orang yang lahir tepat pada hari pergantian itu bisa terhitung masuk bulan yang berbeda dari yang sebenarnya.",
       "Tanpa jenis kelamin, Da Yun tidak bisa dihitung.",
-      "Orang yang lahir di waktu yang sama punya delapan karakter yang sama."
+      "Orang yang lahir di waktu yang sama punya delapan karakter yang sama.",
+      "Meski delapan karakternya sama, tiap pembaca bisa menjelaskannya sedikit berbeda."
     ],
+    "metaTitle": "Apa itu Saju? Cara membaca empat pilar dan delapan karakter - CROSSFATE",
+    "heading": "Apa itu Saju? Empat pilar, delapan karakter",
+    "description": "Saju, atau Empat Pilar (BaZi), membaca tahun, bulan, hari, dan jam lahir sebagai delapan karakter. Simak nama tiap pilar, siklus enam puluh, dan contoh tahun yang berganti di Lichun.",
+    "shortAnswer": "Saju mengubah tahun, bulan, hari, dan jam lahir masing-masing menjadi dua karakter, menyusunnya menjadi empat pilar, lalu membaca delapan karakter itu.",
+    "calculator": {
+      "lead": "Ingin tahu delapan karaktermu? Masukkan tanggal lahir dan empat pilarmu langsung tersusun.",
+      "cta": "Lihat empat pilarku"
+    },
     "usage": "Di CROSSFATE, Saju ikut menilai kesembilan belas aspek. Terutama di aspek yang membaca waktu, Saju mengisi bagian yang tidak bisa dijawab sistem lain."
   },
   {

@@ -15,6 +15,8 @@ import { createMemoryBellStore } from "../memory-bell-store";
 
 // 시험은 저장소를 직접 넘기므로 `@opennextjs/cloudflare` 를 끌어오는 바인딩 모듈을 대체한다.
 vi.mock("@/lib/db", () => ({ d1Binding: () => null }));
+const guard = vi.hoisted(() => ({ limit: vi.fn(async () => ({ success: true })) }));
+vi.mock("@opennextjs/cloudflare", () => ({ getCloudflareContext: () => ({ env: { BELL_GUARD: guard } }) }));
 
 const NOW = new Date("2026-12-31T14:00:00.000Z");
 const ID = "abcdeABCDE";
@@ -139,9 +141,11 @@ describe("요청 처리", () => {
   });
 
   it("이관 전 DB 에서는 혼자 치기만 된다고 답하고 화면은 없는 종으로 본다", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const store = createD1BellStore(sqliteD1UpTo(14));
     const response = await handleCreateBell(post({ goal: 33, strikes: 1 }), store, NOW);
     expect([response.status, await response.json()]).toEqual([503, { code: "solo_only" }]);
+    expect(warn).toHaveBeenCalledOnce();
     expect(await loadBell(ID, store)).toBeNull();
   });
 
@@ -156,7 +160,18 @@ describe("요청 처리", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const status = async (recent: number) =>
       (await handleCreateBell(post({ goal: 33, strikes: 0 }), { ...createMemoryBellStore(), countCreatedSince: async () => recent }, NOW)).status;
-    expect([await status(1_999), await status(2_000)]).toEqual([201, 429]);
+    expect([await status(9_999), await status(10_000)]).toEqual([201, 429]);
+  });
+
+  it("한 접속 주소가 너무 많이 만들면 저장소에 닿기 전에 429 로 답한다", async () => {
+    guard.limit.mockResolvedValueOnce({ success: false });
+    const store = createMemoryBellStore();
+    const request = post({ goal: 33, strikes: 0 });
+    request.headers.set("cf-connecting-ip", "203.0.113.7");
+    const refused = await handleCreateBell(request, store, NOW);
+    expect([refused.status, await refused.json()]).toEqual([429, { code: "too_many_bells" }]);
+    expect(guard.limit).toHaveBeenCalledWith({ key: "room:203.0.113.7" });
+    expect(await store.countCreatedSince(new Date(0))).toBe(0);
   });
 
   it("아이디는 만들 때마다 다르다", () => {

@@ -7,13 +7,14 @@ import { GUIDE_COLUMNS, GuideEndBlocks } from "@/components/guides/GuideArticleV
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { SinsalEntry } from "@/components/sinsal/SinsalEntry";
 import { Button } from "@/components/ui/Button";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid, patchClass } from "@/components/ui/Patch";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
-import { SYSTEM_SLUGS, findGuide, systemDescription, systemGuides } from "@/lib/systemGuide";
+import { SYSTEM_SLUGS, findGuide, systemDescription, systemGuides, systemHeading, systemMetaTitle } from "@/lib/systemGuide";
 import { relatedReadingFor } from "@/server/guides/cluster-related";
 import { isGuideLang } from "@/server/guides/guide-types";
 import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
@@ -35,8 +36,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!guide) return { title: ui.meta.notFoundTitle };
 
   const page = findPublicPage(`system:${guide.slug}`);
-  // 한국어 틀은 "사주이란", "사주을"이 나오지 않게 받침을 보고 조사를 고른다.
-  const text = { title: fmt(ui.systemPage.metaTitle, { name: guide.name }), description: systemDescription(locale, guide) };
+  const text = { title: systemMetaTitle(locale, guide), description: systemDescription(locale, guide) };
   return {
     ...text,
     alternates: page ? alternatesMetadata(page, locale) : undefined,
@@ -58,6 +58,7 @@ export default async function SystemPage({ params }: Params) {
   );
   // 이어 읽기와 결과 안내 문구는 한국어·영어만 있다. 그 밖의 언어는 한 단에 기존 버튼만 둔다.
   const guideLang = isGuideLang(locale) ? locale : null;
+  const manse = findPublicPage("date_tool:manse")?.paths.get(locale);
 
   return (
     <PageFrame locale={locale} pathname={`/system/${guide.slug}`}>
@@ -69,7 +70,16 @@ export default async function SystemPage({ params }: Params) {
         {ld && <JsonLdScript json={ld} />}
         <PatchGrid columns={1} className="min-w-0 self-start">
           <Patch tone="kr-saemosi" weave>
-            <h1 className={KR_HEADLINE}>{fmt(t.title, { name: guide.name })}</h1>
+            <h1 className={`${KR_HEADLINE} break-keep wrap-break-word`}>
+              {/* 띄어쓰기가 없는 언어도 물음표 뒤에서 줄이 바뀌게 나눈다. */}
+              {systemHeading(locale, guide)
+                .split(/(?<=\uff1f)/)
+                .map((part) => (
+                  <span key={part} className="inline-block">
+                    {part}
+                  </span>
+                ))}
+            </h1>
             {/* 유래가 같은 체계끼리 글자가 같은 이름표라 본문 문단(p)으로 두지 않는다. */}
             <div className={`mt-2 ${KR_CAPTION} text-(--kr-text-muted)`}>{fmt(t.origin, { origin: guide.origin })}</div>
 
@@ -79,6 +89,15 @@ export default async function SystemPage({ params }: Params) {
               ))}
             </div>
           </Patch>
+
+          {guide.calculator && manse !== undefined && (
+            <div data-ui="patch" className={patchClass("kr-chija")}>
+              <p className={KR_BODY}>{guide.calculator.lead}</p>
+              <Button variant="secondary" href={manse} className="mt-4">
+                {guide.calculator.cta}
+              </Button>
+            </div>
+          )}
 
           <section data-ui="patch" className={patchClass("kr-saemosi")}>
             <h2 className={KR_BRAND}>{t.howTitle}</h2>
@@ -167,6 +186,8 @@ export default async function SystemPage({ params }: Params) {
             <p className={`mt-2 ${KR_BODY}`}>{guide.usage}</p>
           </section>
         </PatchGrid>
+
+        {slug === "saju" ? <SinsalEntry locale={locale} uxKey="ux.sinsal.system_saju.entry" className="mt-10" /> : null}
 
         <section data-cf-template="" className="mt-10 min-w-0">
           <h2 className={KR_BRAND}>{t.othersTitle}</h2>
