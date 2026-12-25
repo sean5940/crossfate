@@ -8,6 +8,7 @@ import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import { SINSAL_INDEX } from "@/content/sinsal/index-page";
 import { SINSAL_PAGES } from "@/content/sinsal/pages";
 import { tojeongCopy } from "@/content/tojeong";
+import { jesaTexts } from "@/content/jesa/seo";
 import { koreanNameCopy, koreanNameHowCopy } from "@/content/korean-name";
 import { methodCopy } from "@/content/method";
 import { lunarCopy } from "@/content/lunar";
@@ -18,6 +19,7 @@ import { zodiacCopy } from "@/content/zodiac";
 import { isBellLocale } from "@/i18n/bell-locales";
 import { isAbroadYearLocale, isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
+import { isJesaLocale } from "@/i18n/jesa-locales";
 import { isKoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { isLunarLocale } from "@/i18n/lunar-locales";
 import { getMessages } from "@/i18n/messages";
@@ -237,6 +239,10 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "name_match":
       if (!isNameMatchLocale(locale)) throw missing(page, locale);
       return withBrand(nameMatchCopy(locale).seo.title, locale);
+    case "jesa_sang":
+    case "jesa":
+      if (!isJesaLocale(locale)) throw missing(page, locale);
+      return withBrand(jesaTexts(page.kind, locale).title, locale);
     case "newyear_ddi":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiPageTitle(ddiSlugOfPage(page, locale), locale);
@@ -391,6 +397,10 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "name_match":
       if (!isNameMatchLocale(locale)) throw missing(page, locale);
       return nameMatchCopy(locale).title;
+    case "jesa_sang":
+    case "jesa":
+      if (!isJesaLocale(locale)) throw missing(page, locale);
+      return jesaTexts(page.kind, locale).heading;
     case "newyear_ddi":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiPageHeading(ddiSlugOfPage(page, locale), locale);

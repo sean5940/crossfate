@@ -8,10 +8,13 @@ import { fileURLToPath } from "node:url";
 
 import { KOREAN_NAMES } from "@crossfate/engines/korean-name/names";
 import { Resvg } from "@resvg/resvg-js";
+import { createElement } from "react";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import sharp from "sharp";
 
+import { WOOD } from "../../components/jesa/dish-parts.tsx";
+import { Dish, dishWidth } from "../../components/jesa/Dish.tsx";
 import { FIGURE_TOKENS, stemFigureShapes } from "../../components/date-tools/stem-figures.tsx";
 import { BRANCH_ELEMENT, BRANCH_GLYPHS, BRANCHES, STEM_ELEMENT, STEM_GLYPHS, STEMS } from "../../content/date-tools/codes.ts";
 import type { SajuElement } from "../../content/date-tools/codes.ts";
@@ -368,6 +371,48 @@ function strokesArt({ known }: Extract<ShareArt, { kind: "strokes" }>, fontFile:
   return { type: "img", props: { src: `data:image/png;base64,${Buffer.from(png).toString("base64")}`, width: ART_WIDTH, height: board.height } };
 }
 
+/** 화면의 그림이 쓰는 `var(--kr-…)` 와 `color-mix` 를 색 값으로 바꾼다. 그리는 도구가 둘을 읽지 못한다. */
+function solid(markup: string): string {
+  let text = markup.replace(/var\(--(kr-[a-z-]+)\)/g, (_, token: KrColorToken) => COLOR[token]);
+  const inner = /color-mix\(in srgb, (#[0-9a-f]{6}) ([\d.]+)%, (#[0-9a-f]{6})\)/g;
+  while (text.includes("color-mix(")) {
+    const next = text.replace(inner, (_, a: string, share: string, b: string) => blend(a, Number(share) / 100, b));
+    if (next === text) throw new Error("풀지 못한 color-mix 가 남았습니다");
+    text = next;
+  }
+  return text;
+}
+
+function blend(a: string, share: number, b: string): string {
+  const part = (hex: string, i: number) => Number.parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+  return `#${[0, 1, 2].map((i) => Math.round(part(a, i) * share + part(b, i) * (1 - share)).toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** 나무 상에 그릇을 줄마다 고르게 놓는다. */
+function tableArt({ rows }: Extract<ShareArt, { kind: "table" }>): Box {
+  const height = ART_HEIGHT;
+  const line = height / rows.length;
+  const widest = Math.max(...rows.map((row) => row.reduce((sum, kind) => sum + dishWidth(kind), 0)));
+  const scale = Math.min((ART_WIDTH - 44) / widest, (line - 16) / 92);
+  const dishes = rows.flatMap((row, at) => {
+    const free = ART_WIDTH - row.reduce((sum, kind) => sum + dishWidth(kind) * scale, 0);
+    const gap = free / (row.length + 1);
+    let x = gap;
+    return row.map((kind) => {
+      const width = dishWidth(kind) * scale;
+      const one = `<svg x="${x.toFixed(1)}" y="${(at * line + (line - 92 * scale) / 2).toFixed(1)}" width="${width.toFixed(1)}" height="${(92 * scale).toFixed(1)}" ${renderToStaticMarkup(createElement(Dish, { kind })).slice("<svg ".length)}`;
+      x += width + gap;
+      return one;
+    });
+  });
+  const planks = rows.slice(1).map((_, at) => `<path d="M0 ${(at + 1) * line}H${ART_WIDTH}" stroke="${COLOR["kr-ottchil"]}" stroke-width="2" opacity="0.4"/>`);
+  const source = solid(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ART_WIDTH} ${height}"><rect width="${ART_WIDTH}" height="${height}" fill="${WOOD}"/>${planks.join("")}${dishes.join("")}</svg>`,
+  );
+  const png = new Resvg(source, { fitTo: { mode: "width", value: ART_WIDTH } }).render().asPng();
+  return { type: "img", props: { src: `data:image/png;base64,${Buffer.from(png).toString("base64")}`, width: ART_WIDTH, height } };
+}
+
 export async function drawArt(art: ShareArt, fontFile: string, family: string): Promise<Box> {
   switch (art.kind) {
     case "service":
@@ -406,6 +451,8 @@ export async function drawArt(art: ShareArt, fontFile: string, family: string): 
       return pairArt(art);
     case "strokes":
       return strokesArt(art, fontFile, family);
+    case "table":
+      return tableArt(art);
     case "name":
       return hero(await nameCard(art, fontFile, family));
     case "sinsal":
