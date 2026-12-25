@@ -8,6 +8,7 @@ import { KrFaq } from "@/components/newyear/KrFaq";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { frameCopy } from "@/components/ui/frame-copy";
 import { PageFrame } from "@/components/ui/PageFrame";
+import { DAEBOREUM_ENTRY } from "@/content/daeboreum/entry";
 import { COLD, COUNTED, DONGJI_NAMES, FAQ, MORE, NEXT_YEAR, NOTES, NOTES_TITLE, PHONE, SOURCE, TABLE, YEAR_NOTES } from "@/content/jeolgi/ko";
 import { TERM_SOURCE } from "@/content/jeolgi/terms";
 import { fmt } from "@/i18n/format";
@@ -15,6 +16,7 @@ import type { JeolgiLocale } from "@/i18n/jeolgi-locales";
 import { publicPath } from "@/i18n/public-path";
 import { YEAR_INFO_YEARS, yearInfoPath } from "@/lib/birth-year/years";
 import { CALENDAR_PATH } from "@/lib/calendar/paths";
+import { DAEBOREUM_PATH } from "@/lib/daeboreum/paths";
 import { dateToolHref } from "@/lib/date-tools/entries";
 import { JEOLGI_PATH } from "@/lib/jeolgi/paths";
 import { LUNAR_PATH } from "@/lib/lunar/paths";
@@ -222,6 +224,7 @@ function faqItems(shown: YearTerms): readonly { q: string; a: string; links: rea
 function More({ locale, year }: { locale: JeolgiLocale; year: number }): JSX.Element {
   const links = [
     ...(year === CALENDAR_YEAR ? [{ key: "calendar", href: publicPath(locale, CALENDAR_PATH), label: fmt(MORE.calendar, { year }) }] : []),
+    { key: "daeboreum", href: publicPath(locale, DAEBOREUM_PATH), label: DAEBOREUM_ENTRY.name },
     { key: "manse", href: dateToolHref("manse", locale), label: MORE.manse },
     { key: "lunar", href: publicPath(locale, LUNAR_PATH), label: MORE.lunar },
     ...(YEAR_INFO_YEARS.includes(year) ? [{ key: "year", href: publicPath(locale, yearInfoPath(year)), label: fmt(MORE.year, { year }) }] : []),

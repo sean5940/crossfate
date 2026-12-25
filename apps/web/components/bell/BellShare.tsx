@@ -79,7 +79,7 @@ export function ShareLink({
   uxKeys,
   note,
 }: {
-  copy: BellShareCopy;
+  copy: Pick<BellShareCopy, "copy" | "copied" | "copyFailed">;
   label: string;
   url: string;
   text: string;
