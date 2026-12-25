@@ -157,7 +157,7 @@ function DdiAgeTable({ ddi, branch, name, hint }: { ddi: NewyearDdiCopy; branch:
   const born = (year: number): ReactNode => {
     const label = fillCopy(ddi.ageRow, { year: String(year) });
     if (hint === null) return label;
-    // 누르는 자리를 줄 전체로 넓힌다.
+    // 누르는 자리를 첫 칸 전체로 넓힌다. 줄(tr)은 Safari 26 까지 기준 칸이 되지 못해 덮개가 카드 전체로 퍼진다.
     return (
       <a href={`#${bornAnchor(year)}`} className="flex min-h-11 items-center underline underline-offset-4 after:absolute after:inset-0">
         {label}
@@ -189,8 +189,8 @@ function DdiAgeTable({ ddi, branch, name, hint }: { ddi: NewyearDdiCopy; branch:
           {ddiBirthYears(branch).map((year) => {
             const age = ageInTargetYear(year);
             return (
-              <tr key={year} className="relative border-t border-(--kr-seam-line)">
-                <th scope="row" className={`${cell} pr-2 font-bold`}>
+              <tr key={year} className="border-t border-(--kr-seam-line)">
+                <th scope="row" className={`relative ${cell} pr-2 font-bold`}>
                   {born(year)}
                 </th>
                 <td className={`${cell} pr-2 text-right font-bold`}>{fillCopy(ddi.ageValue, { age: String(age.full) })}</td>
