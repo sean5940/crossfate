@@ -92,7 +92,7 @@ describe("생일은 브라우저를 떠나지 않는다", () => {
     vi.stubGlobal("gtag", heard("gtag"));
     vi.stubGlobal("dataLayer", layer);
     vi.stubGlobal("XMLHttpRequest", class { open = heard("xhr"); send = heard("xhr"); });
-    const copied = vi.fn(async (_: string) => undefined);
+    const copied = vi.fn<(text: string) => Promise<void>>(async () => undefined);
     vi.stubGlobal("navigator", Object.assign(Object.create(navigator) as Navigator, { sendBeacon: heard("beacon"), clipboard: { writeText: copied }, share: undefined }));
     const [pushed, replaced] = [vi.spyOn(history, "pushState"), vi.spyOn(history, "replaceState")];
 

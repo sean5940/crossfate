@@ -211,7 +211,7 @@ export function PairDesk({
           {times ? <p className={`${KR_CAPTION} pb-3 text-(--kr-text-muted)`}>{form.timesNote}</p> : null}
         </div>
         <div role="status">{state === "failed" ? <p className={`${FIELD_ERROR_CLASS} mb-2`}>{form.errors.load}</p> : null}</div>
-        <Button uxKey={pairKey("submit")} aria-busy={state === "busy" || undefined} onClick={() => void read()} className="min-[840px]:max-w-[360px]">
+        <Button uxKey={pairKey("submit")} aria-busy={state === "busy" || undefined} onClick={() => void read()} className="min-[840px]:max-w-[calc(50%-1rem)]">
           {state === "failed" ? form.retry : form.submit}
         </Button>
       </PairPaper>
