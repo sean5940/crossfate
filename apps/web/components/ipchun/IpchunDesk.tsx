@@ -35,7 +35,11 @@ const TONE_VARS =
   "[--door-wood:var(--kr-chija)] [--door-seam:var(--kr-seam-day)] [--door-batten:var(--kr-chija-mid)] [--door-ring:var(--kr-ink-muted)] " +
   "dark:[--door-wood:var(--kr-ottchil-raised)] dark:[--door-seam:var(--kr-ink-muted)] dark:[--door-batten:var(--kr-ottchil)] dark:[--door-ring:var(--kr-jagae)]";
 /** 낮은 휴대폰에서는 문을 낮춰 쿠키 안내 위에 보내는 단추까지 보인다. */
-const DOOR_HEIGHT = "h-[300px] max-[1099px]:supports-[height:1svh]:h-[clamp(190px,calc(100svh-400px),360px)] min-[1100px]:h-[440px]";
+const DOOR_HEIGHT = {
+  plain: "h-[300px] max-[1099px]:supports-[height:1svh]:h-[clamp(190px,calc(100svh-400px),360px)] min-[1100px]:h-[440px]",
+  /** 문 아래에 한자를 읽는 소리가 한 줄 붙는다. 그만큼 낮춘다. */
+  sounded: "h-[270px] max-[1099px]:supports-[height:1svh]:h-[clamp(190px,calc(100svh-430px),330px)] min-[1100px]:h-[410px]",
+} as const;
 const FOCUS = "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--kr-ottchil) dark:has-focus-visible:outline-(--kr-jagae)";
 
 const onHash = (listener: () => void) => {
@@ -77,7 +81,7 @@ export function IpchunDesk({
     <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-3 min-[1100px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] min-[1100px]:grid-rows-[1fr_auto]">
       <div className="min-[1100px]:self-end">{children}</div>
       <div className="min-w-0 min-[1100px]:col-start-2 min-[1100px]:row-span-2 min-[1100px]:row-start-1">
-        <div data-ux-key={key("door")} data-sheet={sheet.id} className={`relative overflow-hidden outline-2 outline-(--kr-seam-line) ${DOOR_HEIGHT} ${TONE_VARS}`}>
+        <div data-ux-key={key("door")} data-sheet={sheet.id} className={`relative overflow-hidden outline-2 outline-(--kr-seam-line) ${DOOR_HEIGHT[sheet.sound === null ? "plain" : "sounded"]} ${TONE_VARS}`}>
           <Door tones={TONES} className="absolute inset-0 size-full" />
           {/* eslint-disable-next-line @next/next/no-img-element -- 미리 구워 둔 SVG 라 최적화할 것이 없다 */}
           <img src={paperPath(sheet.id)} alt={sheet.alt} fetchPriority="high" className="absolute inset-0 m-auto h-[88%] w-auto max-w-none" />
