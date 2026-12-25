@@ -28,6 +28,8 @@ import { getGuideArticles } from "@/server/guides/guide-source";
 import { isGuideLang } from "@/server/guides/guide-types";
 import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
 import { fillCopy, newyearCopy, newyearFamilyCopy } from "@/components/newyear/newyear-copy";
+import cardCopy from "@/i18n/newyear-card.json";
+import { isNewyearCardLocale } from "@/i18n/newyear-card-locales";
 import { isNewyearLocale, type NewyearLocale } from "@/i18n/newyear-locales";
 import { DDI_SLUGS, ddiBirthYears, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
 import { newyearDdiName } from "@/server/newyear/ddi-names";
@@ -179,6 +181,9 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "samjae":
     case "age_year":
       return birthYearSeoOf(page, locale, now).title;
+    case "newyear_card":
+      if (!isNewyearCardLocale(locale)) throw missing(page, locale);
+      return withBrand(cardCopy[locale].seoTitle, locale);
     case "newyear_ddi_index":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiHubPageTitle(locale);
@@ -306,6 +311,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "samjae":
     case "age_year":
       return birthYearSeoOf(page, locale, now).heading;
+    case "newyear_card":
+      if (!isNewyearCardLocale(locale)) throw missing(page, locale);
+      return cardCopy[locale].title;
     case "newyear_ddi_index":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return ddiStoryCopy(locale).hub.title;

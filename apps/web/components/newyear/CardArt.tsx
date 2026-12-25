@@ -1,0 +1,34 @@
+import type { JSX } from "react";
+
+import { CARD_HEIGHT, CARD_WIDTH, type CardItem } from "@/lib/newyear/card-scene";
+
+/** 화면에 보이는 연하장이다. 서버에서 그려 두어 스크립트가 붙기 전에도 카드가 보인다. 내보내는 그림도 같은 목록으로 그린다. */
+export function CardArt({ scene, dollSrc, label }: { scene: readonly CardItem[]; dollSrc: string; label: string }): JSX.Element {
+  return (
+    <svg viewBox={`0 0 ${CARD_WIDTH} ${CARD_HEIGHT}`} role="img" aria-label={label} className="block h-auto w-full" style={{ fontFamily: "var(--kr-font-serif)" }}>
+      {scene.map((item, index) => {
+        if (item.kind === "doll") {
+          return <image key={index} href={dollSrc} x={item.x} y={item.y} width={item.size} height={item.size} />;
+        }
+        if (item.kind === "text") {
+          return (
+            <text key={index} x={item.x} y={item.y} fontSize={item.size} fontWeight={item.weight} textAnchor={item.anchor} fill={`var(--${item.fill})`}>
+              {item.text}
+            </text>
+          );
+        }
+        return (
+          <path
+            key={index}
+            d={item.d}
+            fill={item.fill === undefined ? "none" : `var(--${item.fill})`}
+            stroke={item.stroke === undefined ? undefined : `var(--${item.stroke})`}
+            strokeWidth={item.width}
+            strokeDasharray={item.dash?.join(" ")}
+            opacity={item.alpha}
+          />
+        );
+      })}
+    </svg>
+  );
+}
