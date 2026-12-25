@@ -436,7 +436,8 @@ body {
     --kr-text-muted: var(--kr-ink-muted);
     --kr-seam-line: var(--kr-seam);
   }
-  body :not([data-print-area], [data-print-area] *):not(:has([data-print-area])) {
+  /* 뽑을 구획을 정한 화면은 그 구획만 남긴다. 구획이 없는 화면까지 걸면 빈 종이가 나온다. */
+  body:has([data-print-area]) :not([data-print-area], [data-print-area] *):not(:has([data-print-area])) {
     display: none !important;
   }
   /* 어두운 판에서 뽑아도 구획 안 글자가 흰 종이에 읽히게 옛 이름의 색을 종이 색으로 되돌린다. */
@@ -457,8 +458,14 @@ body {
   [data-print-area] dt {
     color: var(--kr-text-muted);
   }
+  /* 구획이 없는 화면은 본문을 그대로 뽑고 머리줄·내비게이션·바닥글·쿠키 안내만 뺀다. */
+  [data-frame-chrome],
   [data-print-hide] {
     display: none !important;
+  }
+  /* 제목만 앞 장 끝에 남지 않게 한다. */
+  :is(h2, h3) {
+    break-after: avoid;
   }
 }
 
