@@ -501,11 +501,13 @@ export interface SharePreviewText {
  * 공개 페이지의 `openGraph`·`twitter` 메타데이터다. `generateMetadata` 가 펼쳐 넣는다.
  * 주소는 루트 레이아웃의 `metadataBase` 가 절대 주소로 바꾼다. 등록표에 그 언어판이 없으면 기본 그림을 단다.
  * `ownImage` 는 공통 틀로 그리지 않은 그 화면만의 그림(1200x630 JPEG)이다. 있으면 카드 그림 대신 단다.
+ * `ownUrl` 은 친구가 보낸 값까지 단 주소다. 메신저는 받은 주소와 `og:url` 이 다르면 `og:url` 의 카드를 읽기도 해서 그 값을 함께 적는다.
+ * 부르는 쪽은 읽은 숫자로 주소를 다시 만들어 넘긴다. 받은 주소의 글자와 유입 표지는 옮기지 않는다. 검색의 대표 주소(canonical)는 따로다.
  */
-export function sharePreview(page: PublicPage | null, locale: SiteLocale, text: SharePreviewText, ownImage?: string): Pick<Metadata, "openGraph" | "twitter"> {
+export function sharePreview(page: PublicPage | null, locale: SiteLocale, text: SharePreviewText, ownImage?: string, ownUrl?: string): Pick<Metadata, "openGraph" | "twitter"> {
   const path = page?.paths.get(locale);
   const card = page && path !== undefined ? shareCardOf(page, locale) : defaultShareCard(locale);
-  const preview = withText(card, locale, text, path);
+  const preview = withText(card, locale, text, ownUrl ?? path);
   if (ownImage === undefined) return preview;
   return { ...preview, openGraph: { ...preview.openGraph, images: [{ url: ownImage, ...SHARE_PREVIEW_SIZE, type: "image/jpeg", alt: text.title }] } };
 }

@@ -41,12 +41,20 @@ const OTHERS_POWER = 0.6;
 
 /**
  * 종 칸의 높이다. 화면에서 머리와 단추 아래 글(379)과 바닥에 붙은 것을 빼 종 바로 아래의 단추가 첫 화면에 들게 한다.
+ * 낮은 휴대폰에서는 `--bell-min` 이 정한다.
  * 좁은 폭에서는 쿠키 안내가 내비 막대(81)를 덮어 둘 가운데 큰 것만 빼고, 폭 840 부터는 막대가 옆으로 가 안내만큼 더 뺀다.
  */
 export const BELL_HEIGHT =
   "[--bell-below:max(81px,var(--consent-banner-h,0px))] min-[840px]:[--bell-below:calc(81px+var(--consent-banner-h,0px))] " +
   "h-[clamp(var(--bell-min),calc(100vh-379px-var(--bell-below)),620px)] " +
   "supports-[height:1svh]:h-[clamp(var(--bell-min),calc(100svh-379px-var(--bell-below)),620px)]";
+
+/**
+ * 종 칸이 가장 낮아질 수 있는 높이다. 첫 방문의 쿠키 안내가 떠 있어도 치는 단추와 그 아래 보내는 단추가 함께 보여야 한다.
+ * 화면 높이 664 부터 240 이고 640 에서는 220 이다. 친구의 소원이 와 있으면 소원과 「같이 걸기」 까지 보이게 더 낮다.
+ */
+export const BELL_MIN = "[--bell-min:clamp(200px,calc(100vh-420px),240px)] supports-[height:1svh]:[--bell-min:clamp(200px,calc(100svh-420px),240px)]";
+const BELL_MIN_WISH = "[--bell-min:184px]";
 
 /** 아래 소원줄로 잇는 글이다. 친구가 보낸 소원이 있으면 `sent` 에 그 글이 온다. */
 export interface BellWishDoor {
@@ -374,6 +382,20 @@ export function BellPlay({
   const friendFirst = wishFirst && sentWish !== null && joined && !full;
   /** 혼자 치던 종을 여럿이 치는 종으로 열 수 있다. */
   const canOpenRoom = roomId === null && together;
+  /** 넘겨받은 종이 이미 다 차 있었다. 울려 봐도 그대로라 아래 단추의 차례가 바뀌지 않는다. */
+  const receivedDone = full && received >= goal;
+  /** 다 찬 종을 받은 사람은 카드에서 새 종을 만들어 보라는 말을 보고 온다. 친구의 소원으로 왔으면 소원이 먼저다. */
+  const newBellFirst = receivedDone && sentWish === null;
+  const newBellButton = (
+    <Button variant={newBellFirst ? "primary" : "secondary"} onClick={newBell} uxKey="ux.bell.01.new_bell">
+      {copy.newBell}
+    </Button>
+  );
+  /** 여럿이 치는 종에서 내 몫이 얼마인지 알리는 글이다. */
+  const turnNote =
+    roomId === null || full || turnOver ? null : (
+      <p className={`${KR_LABEL} text-center`}>{fillBell(copy.together.turn, { limit, left: limit - mine })}</p>
+    );
   /**
    * 소원 링크가 곧 종 링크라서 소원지를 건 뒤에는 이쪽 단추를 내린다. 여럿이 치는 종은 다음 사람을 불러야 하고
    * 그 종을 열지 못했으면 주소로 넘기라고 알리므로 작게 남긴다.
@@ -411,14 +433,13 @@ export function BellPlay({
         </button>
       </div>
 
-      {/* 친구의 소원이 와 있으면 낮은 화면에서 종을 더 줄인다. 첫 방문의 쿠키 안내가 떠 있어도 소원과 「같이 걸기」 가 보여야 한다. */}
       <div
         {...press}
         onPointerMove={(event) => {
           const box = event.currentTarget.getBoundingClientRect();
           engineRef.current?.tilt(((event.clientX - box.left) / box.width) * 2 - 1);
         }}
-        className={`relative ${BELL_HEIGHT} ${sentWish === null ? "[--bell-min:320px]" : "[--bell-min:184px]"} cursor-pointer touch-pan-y select-none [container-type:size] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]`}
+        className={`relative ${BELL_HEIGHT} ${sentWish === null ? BELL_MIN : BELL_MIN_WISH} cursor-pointer touch-pan-y select-none [container-type:size] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]`}
       >
         <BellStage
           pieces={piecesOf(count, goal)}
@@ -460,49 +481,8 @@ export function BellPlay({
           </p>
         ) : null}
 
-        <div role="status" className="flex min-h-[112px] flex-col justify-center">
-          {sentWish !== null && !wished && !struck && viewing === null ? (
-            <div className="flex flex-col items-center text-center">
-              <p className={`${KR_LABEL} text-(--kr-jagae)`}>{wishDoor?.sentLabel}</p>
-              <p className={`${KR_BRAND} text-balance`}>
-                <WishWords text={sentWish} row={wishDoor?.sentRow} />
-              </p>
-              {/* 다 찬 종과 이미 친 종에는 바로 아래에 같은 단추가 있다. */}
-              {full || joined ? null : (
-                <Button variant="link" onClick={() => sendBellSignal({ kind: "go", pick: false })} uxKey="ux.bell.01.wish_join">
-                  {wishDoor?.join}
-                </Button>
-              )}
-            </div>
-          ) : line === undefined ? (
-            <div className="text-center">
-              <p className={KR_BODY}>{received > 0 && !full ? fillBell(copy.received, { n: String(count), next: String(count + 1) }) : copy.intro}</p>
-              <p className={`${KR_LABEL} mt-1 text-(--kr-text-muted)`}>{copy.hint}</p>
-            </div>
-          ) : (
-            <BellLineView copy={copy} line={line} done={full && viewing === null} />
-          )}
-        </div>
-
-        {full ? (
-          <>
-            {wishFirst ? (
-              <Button onClick={() => sendBellSignal({ kind: "go", pick: sentWish === null })} uxKey="ux.bell.01.wish">
-                {sentWish === null ? wishDoor?.open : wishDoor?.join}
-              </Button>
-            ) : null}
-            <SavePicture copy={copy} draw={draw} fileName="crossfate-bell.png" variant={wishFirst ? "secondary" : "primary"} uxKey="ux.bell.01.save" />
-            {share(true)}
-            <Button variant="secondary" onClick={newBell} uxKey="ux.bell.01.new_bell">
-              {copy.newBell}
-            </Button>
-            {fortuneHref === null ? null : (
-              <Button variant="secondary" href={fortuneHref} uxKey="ux.bell.01.fortune">
-                {copy.fortune}
-              </Button>
-            )}
-          </>
-        ) : !joined ? null : (
+        {/* 덜 찬 종을 친 사람에게는 보내는 단추가 글보다 먼저다. 다 찬 종은 글이 먼저다. 이어 누르던 손가락이 닿는 자리에 단추가 오면 안 된다. */}
+        {full || !joined ? null : (
           <>
             {friendFirst ? (
               <Button onClick={() => sendBellSignal({ kind: "go", pick: false })} uxKey="ux.bell.01.wish_join">
@@ -512,10 +492,11 @@ export function BellPlay({
             {canOpenRoom ? null : share(friendFirst)}
             {roomOff ? (
               <>
-                {share(friendFirst)}
-                <p role="status" className={`${KR_LABEL} text-center`}>
+                {/* 누르던 단추 자리를 이 글이 덮는다. 다시 눌러도 공유 창이 열리지 않고 까닭이 바로 보인다. */}
+                <p role="status" className={`${KR_LABEL} flex min-h-14 items-center justify-center text-center text-balance`}>
                   {copy.together.off}
                 </p>
+                {share(friendFirst)}
               </>
             ) : null}
             {canOpenRoom ? (
@@ -523,10 +504,53 @@ export function BellPlay({
                 {copy.together.start}
               </Button>
             ) : null}
+            {turnNote}
           </>
         )}
-        {roomId === null || full || turnOver ? null : (
-          <p className={`${KR_LABEL} text-center`}>{fillBell(copy.together.turn, { limit, left: limit - mine })}</p>
+
+        <div role="status" className="flex min-h-[112px] flex-col justify-center">
+          {sentWish !== null && !wished && !struck && viewing === null ? (
+            <div className="flex flex-col items-center text-center">
+              <p className={`${KR_LABEL} text-(--kr-jagae)`}>{wishDoor?.sentLabel}</p>
+              <p className={`${KR_BRAND} text-balance`}>
+                <WishWords text={sentWish} row={wishDoor?.sentRow} />
+              </p>
+              {/* 다 찬 종에는 바로 아래에, 이미 친 종에는 바로 위에 같은 단추가 있다. */}
+              {full || joined ? null : (
+                <Button variant="link" onClick={() => sendBellSignal({ kind: "go", pick: false })} uxKey="ux.bell.01.wish_join">
+                  {wishDoor?.join}
+                </Button>
+              )}
+            </div>
+          ) : line === undefined ? (
+            <div className="text-center">
+              <p className={KR_BODY}>{receivedDone ? copy.receivedDone : received > 0 ? fillBell(copy.received, { n: String(count), next: String(count + 1) }) : copy.intro}</p>
+              <p className={`${KR_LABEL} mt-1 text-balance text-(--kr-text-muted)`}>{receivedDone ? copy.receivedDoneHint : copy.hint}</p>
+            </div>
+          ) : (
+            <BellLineView copy={copy} line={line} done={full && viewing === null} />
+          )}
+        </div>
+
+        {full ? (
+          <>
+            {newBellFirst ? newBellButton : null}
+            {wishFirst ? (
+              <Button variant={newBellFirst ? "secondary" : "primary"} onClick={() => sendBellSignal({ kind: "go", pick: sentWish === null })} uxKey="ux.bell.01.wish">
+                {sentWish === null ? wishDoor?.open : wishDoor?.join}
+              </Button>
+            ) : null}
+            <SavePicture copy={copy} draw={draw} fileName="crossfate-bell.png" variant={wishFirst || newBellFirst ? "secondary" : "primary"} uxKey="ux.bell.01.save" />
+            {share(true)}
+            {newBellFirst ? null : newBellButton}
+            {fortuneHref === null ? null : (
+              <Button variant="secondary" href={fortuneHref} uxKey="ux.bell.01.fortune">
+                {copy.fortune}
+              </Button>
+            )}
+          </>
+        ) : joined ? null : (
+          turnNote
         )}
 
         {count === 0 ? null : (

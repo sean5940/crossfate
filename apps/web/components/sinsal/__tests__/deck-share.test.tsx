@@ -59,6 +59,15 @@ describe("패 보내기", () => {
     expect(writeText).toHaveBeenCalledExactlyOnceWith(url);
   });
 
+  it("파일을 받는 기기에서도 공유 창에 글과 주소만 넘긴다", async () => {
+    const share = vi.fn(async () => undefined);
+    device({ share, canShare: () => true });
+    await open();
+    expect(at("save").disabled).toBe(false);
+    await press("send");
+    expect(share).toHaveBeenCalledExactlyOnceWith({ text: TEXT, url });
+  });
+
   it("카카오톡은 눌러야 받고 받지 못하면 공유 창으로 넘어간다", async () => {
     const share = vi.fn(async () => undefined);
     device({ share, canShare: () => false });

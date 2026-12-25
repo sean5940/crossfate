@@ -34,6 +34,6 @@ export function omikujiActionTexts(locale: OmikujiLocale, gradeName: string, isS
     copyManualFieldLabel: frame.copyManualFieldLabel,
   };
   if (locale === "ko") return { copy, isMarked: false };
-  // 다른 언어로 받는 사람은 산통을 모르므로 주소 앞에 무엇인지 한 줄을 붙인다. 한국어는 주소와 그림만 보낸다.
+  // 다른 언어로 받는 사람은 산통을 모르므로 주소 앞에 무엇인지 한 줄을 붙인다. 한국어는 주소만 보내고 미리보기 카드가 등급을 보인다.
   return { copy, isMarked: true, shareText: omikujiForeignCopy(locale).shareText(gradeName), fileName: SHARE_IMAGE_FILE_NAME_FOREIGN };
 }
