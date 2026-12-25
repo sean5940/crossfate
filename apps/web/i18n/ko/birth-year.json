@@ -1,0 +1,199 @@
+{
+  "birth-year": {
+    "signName": "{name}띠",
+    "colors": ["푸른", "붉은", "누런", "흰", "검은"],
+    "elements": ["나무", "불", "흙", "쇠", "물"],
+    "weekdays": ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"],
+    "listJoin": ", ",
+    "stage": { "deul": "들삼재", "nul": "눌삼재", "nal": "날삼재" },
+    "stageOrder": { "deul": "첫해", "nul": "둘째 해", "nal": "마지막 해" },
+    "nav": {
+      "home": "교차운세",
+      "more": "이어서 보기",
+      "age": "나이표에서 가족 나이 찾기",
+      "ageDesc": "태어난 날로 오늘 나이와 띠를 봐요",
+      "samjae": "{year}년 삼재띠 보기",
+      "year": "{year}년은 어떤 해인지 보기",
+      "newyear": "{year} 신년 운세 보기",
+      "ddi": "{year}년 {name} 운세 보기",
+      "birth": "생년월일로 내 결과 보기",
+      "match": "두 사람 궁합 보기"
+    },
+    "ribbon": {
+      "newYearRow": "설날에 바뀌는 띠",
+      "ipchunRow": "입춘에 바뀌는 띠(사주)",
+      "newYearCut": "{date} 설날",
+      "ipchunCut": "{date} {clock} 입춘",
+      "pin": "내 생일 {date}",
+      "describe": "{year}년 1월 1일부터 {end}까지의 띠. 설날로 치면 {newYear}에, 입춘으로 치면 {ipchun}에 {before}에서 {after}로 바뀌어요."
+    },
+    "tool": {
+      "title": "태어난 날을 골라 주세요",
+      "year": "해",
+      "month": "월",
+      "day": "일",
+      "yearOption": "{year}년",
+      "monthOption": "{month}월",
+      "dayOption": "{day}일",
+      "choose": "고르기",
+      "noDate": "{year}년 {month}월에는 {day}일이 없어요. 날짜를 다시 골라 주세요.",
+      "future": "아직 오지 않은 날이에요. 날짜를 다시 골라 주세요.",
+      "privacy": "고른 날짜는 이 화면에서만 계산해요. 어디에도 보내거나 남기지 않아요.",
+      "answer": "오늘 만 {age}세예요",
+      "birthday": "오늘이 생일이에요",
+      "counting": "세는나이",
+      "countingValue": "{age}살",
+      "days": "태어난 지",
+      "daysValue": "{days}일째",
+      "next": "다음 생일",
+      "nextValue": "{date} {weekday}",
+      "nextLeft": "{days}일 남았어요. 그날 만 {age}세가 돼요.",
+      "sign": "띠",
+      "signBeforeNewYear": "{year}년 설날은 {date}이에요. 설날 전에 태어나서 앞 해의 띠예요.",
+      "signAfterNewYear": "{year}년 설날은 {date}이에요.",
+      "signSaju": "사주에서는 입춘에 해가 바뀐다고 봐서 {name}예요.",
+      "signIpchunDay": "태어난 날이 입춘이에요. 사주에서는 {clock} 전이면 {before}, 그 뒤면 {after}예요.",
+      "samjae": "삼재",
+      "samjaeNow": "{from}~{to}년",
+      "samjaeNowNote": "올해가 그 가운데 {order}예요. 다음은 {next}년부터예요.",
+      "samjaeNextNote": "지난번은 {previous}년까지였어요.",
+      "hwangap": "환갑",
+      "hwangapValue": "{year}년",
+      "hwangapNote": "만 60세가 되는 생일이에요.",
+      "ribbonTitle": "{year}년 1·2월의 띠"
+    },
+    "age": {
+      "title": "만 나이 계산기와 나이표",
+      "metaTitle": "만 나이 계산기와 {year}년 나이표, 띠와 세는나이까지 · 교차운세",
+      "metaDescription": "태어난 날을 고르면 오늘 만 나이와 띠, 다음 생일이 나와요. {from}년생부터 {to}년생까지 {year}년 만 나이와 세는나이를 표로 봐요. 무료예요.",
+      "lead": "{today} 기준이에요. 새해가 되면 표도 함께 넘어가요.",
+      "rulesTitle": "나이를 세는 세 가지 방법",
+      "rules": [
+        {
+          "name": "만 나이",
+          "text": "태어난 날 0살로 시작해 생일마다 한 살씩 늘어요. 2023년 6월 28일부터 법과 계약, 공문서의 나이는 따로 정한 말이 없으면 만 나이예요."
+        },
+        {
+          "name": "세는나이",
+          "text": "태어난 해를 한 살로 치고 새해마다 한 살씩 더해요. 칠순과 팔순은 예부터 이 나이로 챙겨 왔어요."
+        },
+        {
+          "name": "연 나이",
+          "text": "올해에서 태어난 해를 뺀 나이예요. 술과 담배를 살 수 있는 해나 군 입대 나이처럼 한 해 단위로 끊는 일에 써요."
+        }
+      ],
+      "signBasis": "1·2월에 태어났으면 띠가 둘로 갈릴 수 있어요. 계산기는 설날 기준 띠를 먼저 적어요. 사주에서 쓰는 입춘 기준 띠가 다르면 이어서 알려 줘요. 위 표의 띠는 설날 기준이에요.",
+      "tableTitle": "태어난 해로 찾는 나이표",
+      "tableNote": "만 나이는 그해 생일이 지난 뒤의 나이예요. 생일 전이면 한 살 적어요. 1·2월에 설날보다 먼저 태어났으면 앞 해의 띠예요.",
+      "jump": "{decade}년대",
+      "decadeTitle": "{decade}년대에 태어난 사람",
+      "columns": {
+        "year": "태어난 해",
+        "full": "{year}년 만 나이",
+        "counting": "{year}년 세는나이",
+        "sign": "띠",
+        "newYear": "그해 설날"
+      },
+      "newYearCell": "{month}/{day}",
+      "signsTitle": "띠별로 모아 보기",
+      "signsNote": "괄호 안은 {year}년 생일이 지난 뒤의 만 나이예요.",
+      "signItem": "{year}년생({age})"
+    },
+    "year": {
+      "title": "{year}년은 {color} {animal}의 해",
+      "metaTitle": "{year}년은 무슨 해? {ganji}년 {color} {animal}띠 해, 설날과 삼재 · 교차운세",
+      "metaDescription": "{year}년은 {ganji}년, {color} {animal}의 해예요. 설날은 {newYear}이고 입춘은 {ipchun}이에요. 띠가 바뀌는 날과 그해 삼재띠, 환갑과 칠순을 맞는 해를 봐요.",
+      "lead": {
+        "future": "간지로 {ganji}년이에요. 첫 글자 {stem:이} {element:을} 뜻해 {color} {animal}의 해라고 불러요.",
+        "current": "올해는 {ganji}년이에요. 첫 글자 {stem:이} {element:을} 뜻해 {color} {animal}의 해라고 불러요.",
+        "past": "지난 {ganji}년이에요. 첫 글자 {stem:이} {element:을} 뜻해 {color} {animal}의 해라고 불렀어요."
+      },
+      "newer": "{year}년은 지난해예요. {next}년 보기",
+      "upcoming": "이제 {next}년이 와요. {next}년 보기",
+      "countdown": {
+        "future": "설날까지 {days}일 남았어요.",
+        "today": "오늘이 설날이에요.",
+        "past": "설날은 {date}이었어요."
+      },
+      "turnTitle": {
+        "future": "{year}년 1·2월에 태어나는 아기는 무슨 띠예요?",
+        "past": "{year}년 1·2월에 태어났으면 무슨 띠예요?"
+      },
+      "turn": {
+        "newYearFirst": "{lastDay}까지는 {before}, 설날인 {newYear}부터는 {after}예요. 사주에서는 {ipchun} 입춘에 해가 바뀐다고 봐요. 설날부터 입춘 사이에 태어나면 사주로는 아직 {before}예요.",
+        "ipchunFirst": "{lastDay}까지는 {before}, 설날인 {newYear}부터는 {after}예요. 사주에서는 {ipchun} 입춘에 해가 바뀐다고 봐요. 입춘부터 설날 사이에 태어나면 사주로는 벌써 {after}예요.",
+        "sameDay": "{lastDay}까지는 {before}, 설날인 {newYear}부터는 {after}예요. 이해는 입춘도 같은 날이에요. {ipchun} 전에 태어나면 사주로는 아직 {before}예요."
+      },
+      "basisNote": "어느 쪽이 맞다고 정한 공식 기관은 없어요. 교차운세 신년 운세는 입춘 기준 띠로 풀어요. 설날 기준 띠가 다르면 함께 보여 줘요.",
+      "computedNote": "{year}년 입춘 시각은 우리가 계산한 값이에요. 십여 분 다를 수 있어요.",
+      "until": "{date}까지",
+      "from": "{date}부터",
+      "datesTitle": "{year}년 설날과 추석",
+      "newYear": "설날",
+      "chuseok": "추석",
+      "holiday": "연휴는 {from}부터 {to}까지예요.",
+      "substitute": "{date} {weekday}이 대체공휴일이에요.",
+      "ipchun": "입춘",
+      "ipchunNote": "{clock}에 들어요.",
+      "samjaeTitle": "{year}년 삼재띠",
+      "samjae": {
+        "deul": "{signs}예요. 세 해 가운데 첫해인 들삼재예요. {last}년까지 이어져요.",
+        "nul": "{signs}예요. 세 해 가운데 둘째 해인 눌삼재예요. {last}년에 끝나요.",
+        "nal": "{signs}예요. 세 해 가운데 마지막 해인 날삼재예요. {next}년에는 {nextSigns}가 새로 들어요."
+      },
+      "peopleTitle": "{animal}띠의 {year}년 나이",
+      "peopleNote": "{same}년생은 간지까지 같아요. {year}년은 그때부터 60년 만에 돌아온 {ganji}년이에요.",
+      "peopleColumns": { "year": "태어난 해", "full": "만 나이", "counting": "세는나이" },
+      "milestonesTitle": "{year}년에 맞는 일",
+      "milestones": {
+        "school": { "name": "초등학교 입학", "note": "3월에 들어가요" },
+        "adult": { "name": "성년", "note": "만 19세 생일부터예요" },
+        "hwangap": { "name": "환갑", "note": "만 60세 생일이에요" },
+        "chilsun": { "name": "칠순", "note": "세는나이 70이에요" },
+        "palsun": { "name": "팔순", "note": "세는나이 80이에요" },
+        "hundred": { "name": "백 살", "note": "세는나이 100이에요" }
+      },
+      "born": "{year}년생",
+      "milestonesNote": "칠순과 팔순을 만 나이에 맞춰 한 해 뒤에 여는 집도 있어요."
+    },
+    "samjae": {
+      "title": "{year}년 삼재띠",
+      "name": "올해와 내년의 삼재띠",
+      "metaTitle": "{year}년 삼재띠는 {signs}, {stage}와 12년 표 · 교차운세",
+      "metaDescription": "{year}년 삼재띠는 {signs}예요. 태어난 해를 고르면 내 삼재가 언제인지 나와요. 앞으로 열두 해의 삼재띠를 표로 봐요. 무료예요.",
+      "lead": "{signs}예요. 세 해 가운데 {order}인 {stage}예요.",
+      "thisYearSame": "올해 {year}년은 같은 세 띠의 {stage}예요.",
+      "thisYearOther": "올해 {year}년은 {signs}의 {stage}예요.",
+      "pickTitle": "태어난 해로 찾기",
+      "pickLabel": "태어난 해",
+      "pickSign": "{year}년생은 {name}예요",
+      "pickNow": "{year}년이 {stage}예요. 이번 삼재는 {from}년부터 {to}년까지이고 다음은 {next}년에 들어요.",
+      "pickNext": "다음 삼재는 {from}년부터 {to}년까지예요. 지난번은 {previous}년에 끝났어요.",
+      "pickBefore": "{date}까지 태어났으면 앞 해의 {name}예요.",
+      "pickBeforeNow": "{name}는 {from}년부터 {to}년까지가 삼재예요.",
+      "tableTitle": "앞으로 열두 해의 삼재띠",
+      "columns": { "year": "해", "signs": "삼재띠", "stage": "몇째 해" },
+      "thisYear": "올해",
+      "nextYear": "내년",
+      "yearCell": "{year}년",
+      "ganjiCell": "{ganji}년",
+      "groupsTitle": "띠마다 드는 세 해",
+      "groupYears": "{animals}의 해에 들어요.",
+      "groupNow": "이번은 {from}~{to}년, 다음은 {next}년부터예요.",
+      "groupNext": "다음은 {from}~{to}년이에요.",
+      "meaningTitle": "삼재라는 말",
+      "meaning": [
+        "삼재는 물과 불, 바람 세 가지 재해를 뜻하는 옛말이에요. 띠마다 열두 해에 한 번, 세 해가 든다고 보았어요.",
+        "첫해를 들삼재, 둘째 해를 눌삼재, 마지막 해를 날삼재라고 불러요.",
+        "조선 후기 책 『동국세시기』에 삼재가 드는 띠와 해가 적혀 있어요. 그해에는 매 그림을 문 위에 붙이고 몸가짐을 조심했다고 해요.",
+        "1701년 『숙종실록』에는 무녀가 돼지띠인 희빈 장씨에게 그해 삼재가 들었다고 말한 기록이 있어요. 1701년은 뱀의 해라 지금 셈으로도 돼지띠의 들삼재예요."
+      ],
+      "meaningNote": "풍속으로 전해 오는 셈이에요. 앞일을 알려 주지는 않아요.",
+      "sourcesTitle": "참고한 자료",
+      "sources": [
+        { "name": "한국민족문화대백과사전 「삼재」", "url": "https://encykorea.aks.ac.kr/Article/E0026787" },
+        { "name": "조선왕조실록사전 「삼재」", "url": "https://dh.aks.ac.kr/sillokwiki/index.php/%EC%82%BC%EC%9E%AC(%E4%B8%89%E7%81%BD)" }
+      ]
+    }
+  }
+}

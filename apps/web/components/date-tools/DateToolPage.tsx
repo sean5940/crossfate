@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { JSX } from "react";
 
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY } from "@/components/newyear/kr-ui";
+import { AgeEntry } from "@/components/birth-year/AgeEntry";
 import { frameCopy } from "@/components/ui/frame-copy";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
@@ -159,6 +160,11 @@ export function DateToolPage({
           >
             <Guide tool={tool} copy={copy} />
             <SonnalEntry locale={locale} copy={copy} />
+          </div>
+        ) : tool === "manse" ? (
+          <div className="grid content-start gap-6">
+            <Guide tool={tool} copy={copy} />
+            <AgeEntry locale={locale} uxKey={dateToolKey("manse", "link_age")} />
           </div>
         ) : (
           <Guide tool={tool} copy={copy} />

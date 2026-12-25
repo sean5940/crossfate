@@ -23,6 +23,7 @@ const DIRS = [
   // home-omikuji-entry.json 은 산통 화면이 있는 언어(i18n/santong-locales.ts)의 첫 화면 입구 문구다. 그 밖의 산통 글은 copy-*.test.ts 가 본다.
   // 신년 문구 다섯 파일도 신년 화면이 있는 ko·en 에만 둔다(ADR-0077). ko↔en 키 짝은 messageKeys.test.ts 가 본다.
   // 조각보 첫 화면·공통 틀·산통 뽑기 문구 세 파일도 열린 언어인 ko·en 에만 둔다(ADR-0078). 키 짝은 같은 시험이 본다.
+  // birth-year.json 은 나이표 묶음이 있는 언어(i18n/birth-year-locales.ts)에만 둔다.
   {
     base: join(ROOT, "apps/web/i18n"),
     skip: new Set([
@@ -36,6 +37,7 @@ const DIRS = [
       "home-jogakbo.json",
       "frame.json",
       "omikuji-santong.json",
+      "birth-year.json",
     ]),
   },
   { base: join(ROOT, "packages/narrate/src/locales"), skip: new Set() },

@@ -1,7 +1,7 @@
 import { enabledLocales } from "@/i18n/config";
 
 import { SITE_LOCALES, hreflangOf, type SiteLocale } from "./locales";
-import { homeDescription, publicPageTitle } from "./page-seo";
+import { homeDescription, publicPageListName } from "./page-seo";
 import { listPublicPages } from "./public-pages";
 import { absoluteUrl } from "./site-origin";
 
@@ -23,7 +23,7 @@ export function buildLlmsTxt(): string {
     lines.push("", heading, "");
     for (const page of pages) {
       const path = page.paths.get(lang);
-      if (path !== undefined) lines.push(`- [${publicPageTitle(page, lang)}](${absoluteUrl(path)})`);
+      if (path !== undefined) lines.push(`- [${publicPageListName(page, lang)}](${absoluteUrl(path)})`);
     }
   }
   return `${lines.join("\n")}\n`;

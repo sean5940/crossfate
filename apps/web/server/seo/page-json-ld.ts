@@ -1,6 +1,7 @@
 // 페이지가 부르는 JSON-LD 블록 함수. 표지와 등록표를 먼저 따지고, 켜졌을 때만 빌더(운영 주소)를 부른다.
 import { pageAlternates } from "./alternates";
 import {
+  breadcrumbJsonLd,
   faqPageJsonLd,
   organizationJsonLd,
   websiteJsonLd,
@@ -11,6 +12,7 @@ import type { SiteLocale } from "./locales";
 import { homeDescription, publicPageHeading } from "./page-seo";
 import { findPublicPage, type PublicPage } from "./public-pages";
 import { isIndexingReleased } from "./release";
+import { absoluteUrl } from "./site-origin";
 
 /** 홈에 다는 블록. 표지가 꺼졌거나 홈에 그 언어 경로가 없으면 하나도 내지 않는다. */
 export function homeJsonLdBlocks(locale: SiteLocale, faqItems: readonly FaqItem[]): readonly string[] {
@@ -32,13 +34,29 @@ export function faqJsonLdBlock(page: PublicPage | null, locale: SiteLocale, item
 }
 
 /** 유형·체계 해설·비교 페이지의 WebPage 블록. 달 수 없는 경우는 null 이다. */
-export function webPageJsonLdBlock(page: PublicPage | null, locale: SiteLocale, description: string): string | null {
+export function webPageJsonLdBlock(
+  page: PublicPage | null,
+  locale: SiteLocale,
+  description: string,
+  /** 제목이 지금 때를 따라가는 쪽은 자기 제목을 준다. */
+  name?: string,
+): string | null {
   if (!isIndexingReleased()) return null;
   if (page === null || page.paths.get(locale) === undefined) return null;
   return webPageJsonLd({
     locale,
-    name: publicPageHeading(page, locale),
+    name: name ?? publicPageHeading(page, locale),
     canonical: pageAlternates(page, locale).canonical,
     description,
   });
+}
+
+/** 첫 화면에서 그 쪽으로 오는 두 칸짜리 길이다. 가드는 다른 블록과 같다. */
+export function breadcrumbJsonLdBlock(page: PublicPage, locale: SiteLocale, homeName: string, name: string): string | null {
+  const home = findPublicPage("home")?.paths.get(locale);
+  if (!isIndexingReleased() || home === undefined || page.paths.get(locale) === undefined) return null;
+  return breadcrumbJsonLd([
+    { name: homeName, url: absoluteUrl(home) },
+    { name, url: pageAlternates(page, locale).canonical },
+  ]);
 }

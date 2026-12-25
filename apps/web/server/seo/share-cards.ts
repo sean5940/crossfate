@@ -7,12 +7,14 @@
  */
 import type { Metadata } from "next";
 
+import { samjaeSignsIn } from "@crossfate/engines/birth-year";
 import { typeNames } from "@crossfate/narrate";
 
 import { dateWords } from "@/components/date-tools/messages";
 import { omikujiForeignCopy } from "@/components/omikuji/copy-by-locale";
 import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import type { TypePageLocale } from "@/content/type-pages/locales";
+import { isBirthYearLocale, type BirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
@@ -20,7 +22,7 @@ import { compareNames, findCompare } from "@/lib/compareGuide";
 import { DATE_TOOL_ENTRIES, type DateTool } from "@/lib/date-tools/entries";
 import { sonnalMonthOf, type SonnalMonth } from "@/lib/date-tools/sonnal";
 import { sonnalCalendar, sonnalMonthName } from "@/server/date-tools/sonnal";
-import { DDI_SLUGS, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
+import { DDI_SLUGS, ddiSlugOf, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
 import { isOmikujiLocale } from "@/server/omikuji/paths";
 
 import type { SiteLocale } from "./locales";
@@ -41,6 +43,24 @@ const TYPE_INDEX_TITLES: Readonly<Record<TypePageLocale, string>> = {
 
 /** 유형 목록 그림에 놓는 유형 넷이다. 하늘·물·들·밤의 동물을 하나씩 골랐다. */
 const TYPE_INDEX_ART = ["cloud-marten", "river-carp", "golden-lion", "night-owl"] as const;
+
+/**
+ * 삼재 쪽 그림에 박는 해다. 화면 제목은 때를 따라 넘어가지만 그림은 미리 그린 파일이라 그대로 남는다.
+ * 2027년 11월에 화면 제목이 2028년으로 넘어간다. 그때 이 값을 2028 로 올리고 `share:previews` 를 다시 돌린다.
+ */
+const SAMJAE_CARD_YEAR = 2027;
+
+/** 나이표 묶음의 그림에 쓰는 글이다. */
+const BIRTH_YEAR_CARDS: Readonly<
+  Record<BirthYearLocale, { age: { title: string; line: string }; yearName: string; yearLine: string; samjae: { title: string; line: string } }>
+> = {
+  ko: {
+    age: { title: "만 나이 계산기와\n나이표", line: "태어난 날로 오늘 나이와 띠를 봐요" },
+    yearName: "{year}년은",
+    yearLine: "설날·삼재·띠가 바뀌는 날",
+    samjae: { title: `${SAMJAE_CARD_YEAR}년\n삼재띠`, line: "태어난 해로 내 삼재를 찾아요" },
+  },
+};
 
 const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   home: (_, locale) => defaultShareCard(locale),
@@ -100,6 +120,26 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
     const month = monthOf(page.slug);
     return { ...base, title: brokenAround(publicPageHeading(page, locale), sonnalMonthName(copy, month)), art: sonnalArt(month, copy) };
   },
+  age: (page, locale) => ({
+    file: fileOf(page),
+    ...(isBirthYearLocale(locale) ? BIRTH_YEAR_CARDS[locale].age : { title: publicPageHeading(page, locale) }),
+    art: { kind: "ddi", slugs: ["tiger", "rooster", "rabbit"] },
+  }),
+  year_info: (page, locale) => {
+    const heading = publicPageHeading(page, locale);
+    const yearName = isBirthYearLocale(locale) ? fmt(BIRTH_YEAR_CARDS[locale].yearName, { year: slugOf(page) }) : "";
+    return {
+      file: fileOf(page),
+      title: heading.startsWith(yearName) ? brokenAround(heading, yearName) : heading,
+      line: isBirthYearLocale(locale) ? BIRTH_YEAR_CARDS[locale].yearLine : undefined,
+      art: { kind: "ddi", slugs: [ddiOfYear(Number(page.slug))] },
+    };
+  },
+  samjae: (page, locale) => ({
+    file: fileOf(page),
+    ...(isBirthYearLocale(locale) ? BIRTH_YEAR_CARDS[locale].samjae : { title: publicPageHeading(page, locale) }),
+    art: { kind: "ddi", slugs: samjaeSignsIn(SAMJAE_CARD_YEAR).branches.map(ddiSlugOf) },
+  }),
   guide_index: (page, locale) => ({ file: fileOf(page), title: publicPageTitle(page, locale), art: { kind: "book" } }),
   guide: (page, locale) => ({ file: fileOf(page), title: guideCardTitle(publicPageTitle(page, locale), locale), art: { kind: "book" } }),
 };
