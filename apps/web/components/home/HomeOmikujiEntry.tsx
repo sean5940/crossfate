@@ -6,7 +6,7 @@
 import type { JSX } from "react";
 
 import { KR_BODY, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
-import { SANTONG_SCENE } from "@/components/omikuji/santong-scene";
+import { SANTONG_STILLS } from "@/components/omikuji/santong-stills";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import type { AppLocale } from "@/i18n/config";
 import { isOmikujiLocale } from "@/server/omikuji/paths";
@@ -31,7 +31,7 @@ export function HomeOmikujiEntry({ locale, copy: given }: HomeOmikujiEntryProps)
         <div className="flex items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- 크기를 고정한 작은 정지 그림이라 이미지 최적화를 거치지 않는다 */}
           <img
-            src={SANTONG_SCENE.fallback.still}
+            src={SANTONG_STILLS.still}
             alt={homeJogakboCopy(locale).santongAlt}
             width={72}
             height={128}

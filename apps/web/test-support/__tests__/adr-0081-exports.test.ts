@@ -24,6 +24,7 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import { DateToolEntryList } from "@/components/date-tools/DateToolEntryList";
 import { DateToolEntryTracker } from "@/components/date-tools/DateToolEntryTracker";
 import { DateToolScreen, type DateToolStatus } from "@/components/date-tools/DateToolScreen";
+import { dateToolCopy, dateToolScreenCopy, type DateToolScreenCopy } from "@/content/date-tools";
 import type { AppLocale } from "@/i18n/config";
 import {
   ANALYTICS_EVENT_PARAMS,
@@ -42,7 +43,6 @@ import {
 import {
   DATE_TOOL_ENTRIES,
   dateToolHref,
-  koreanOnlyPath,
   type DateTool,
   type DateToolPlace,
 } from "@/lib/date-tools/entries";
@@ -58,7 +58,7 @@ const EXPORT_TABLE: readonly (readonly [file: string, names: readonly string[]])
   ["packages/engines/src/manse-texts/index.ts", ["RuleLine", "MANSE_RULE_LINES", "taekilRuleLines"]],
   [
     "apps/web/lib/date-tools/entries.ts",
-    ["DateTool", "DateToolPlace", "DATE_TOOL_ENTRIES", "dateToolHref", "koreanOnlyPath"],
+    ["DateTool", "DateToolPlace", "DATE_TOOL_ENTRIES", "dateToolHref"],
   ],
   [
     "apps/web/lib/date-tools/birth.ts",
@@ -96,23 +96,27 @@ describe("ADR-0081 6절 공개 이름", () => {
     expect(names.filter((name) => !hasExport(source, name))).toEqual([]);
   });
 
-  it("입구 셋은 만세력·오늘의 일진·택일 차례이고 주소에 언어 접두어가 없다", () => {
-    expect(DATE_TOOL_ENTRIES.map(({ tool, path, name }) => [tool, path, name])).toEqual([
+  it("입구 셋은 만세력·오늘의 일진·택일 차례이고 한국어 밖 주소에만 언어 접두어가 붙는다", () => {
+    expect(DATE_TOOL_ENTRIES.map(({ tool, path }) => [tool, path, dateToolCopy("ko").tools[tool].name])).toEqual([
       ["manse", "/manse", "만세력"],
       ["iljin", "/iljin", "오늘의 일진"],
       ["taekil", "/taekil", "택일"],
     ]);
-    expect(TOOLS.map(dateToolHref)).toEqual(["/manse", "/iljin", "/taekil"]);
+    expect(TOOLS.map((tool) => dateToolHref(tool, "ko"))).toEqual(["/manse", "/iljin", "/taekil"]);
+    expect(TOOLS.map((tool) => dateToolHref(tool, "zh-hant"))).toEqual(["/zh-hant/manse", "/zh-hant/iljin", "/zh-hant/taekil"]);
   });
 
   it("이어 쓰는 입력의 저장 열쇠", () => {
     expect(DATE_TOOL_BIRTH_STORAGE_KEY).toBe("crossfate:date-tools:birth:v1");
   });
 
-  it("세 화면은 한국어에만 있다", () => {
-    expect(PAGE_KIND_LOCALES.date_tool).toEqual(["ko"]);
-    expect(LOCALE_ROUTE_TABLE.ko).toEqual(expect.arrayContaining(["/manse", "/iljin", "/taekil"]));
-    expect(LOCALE_ROUTE_TABLE.en.filter((path) => /^\/(manse|iljin|taekil)/.test(path))).toEqual([]);
+  it("세 화면과 손 없는 날은 켜진 언어 모두에 있다", () => {
+    expect([PAGE_KIND_LOCALES.date_tool, PAGE_KIND_LOCALES.sonnal]).toEqual(["enabled", "enabled"]);
+    for (const [locale, routes] of Object.entries(LOCALE_ROUTE_TABLE)) {
+      expect(routes, locale).toEqual(
+        expect.arrayContaining(["/manse", "/iljin", "/taekil", "/taekil/sonnal", "/taekil/sonnal/[month]"]),
+      );
+    }
   });
 });
 
@@ -159,9 +163,11 @@ describe("시그니처", () => {
       (storage: Pick<Storage, "setItem"> | null, draft: DateToolBirthDraft) => void
     >();
     expectTypeOf(loadDateTools).toEqualTypeOf<() => Promise<typeof import("@crossfate/engines/date-tools")>>();
-    expectTypeOf(DateToolScreen).toEqualTypeOf<(props: { tool: DateTool }) => JSX.Element>();
+    expectTypeOf(DateToolScreen).toEqualTypeOf<
+      (props: { tool: DateTool; copy: DateToolScreenCopy; defaultCountry?: string }) => JSX.Element
+    >();
     expectTypeOf(DateToolEntryList).toEqualTypeOf<
-      (props: { locale: AppLocale; place: DateToolPlace }) => JSX.Element | null
+      (props: { locale: AppLocale; place: DateToolPlace }) => JSX.Element
     >();
     expectTypeOf(DateToolEntryTracker).toEqualTypeOf<(props: { place: DateToolPlace }) => null>();
     expectTypeOf<"date_tool">().toExtend<PublicPageKind>();
@@ -224,7 +230,6 @@ describe("구현이 들어온 자리", () => {
   });
 
   it("시안의 출생 입력을 계산 입력으로 바꾼다", () => {
-    expect(koreanOnlyPath("/manse")).toBe(true);
     expect(checkBirthDraft(SAMPLE_BIRTH_DRAFT, "2026-12-23").ok).toBe(true);
     expect(toBirthInput(SAMPLE_BIRTH_DRAFT)).toMatchObject({ date: "1965-03-21", time: "14:00", gender: "female" });
   });
@@ -236,17 +241,19 @@ describe("구현이 들어온 자리", () => {
   });
 
   it.each(TOOLS)("화면 %s 는 서버에서 입력 상태로 그린다", (tool) => {
-    const html = renderToStaticMarkup(createElement(DateToolScreen, { tool }));
+    const html = renderToStaticMarkup(createElement(DateToolScreen, { tool, copy: dateToolScreenCopy("ko") }));
     expect(html).toContain(`data-date-tool="${tool}"`);
     expect(html).toContain('data-status="input"');
   });
 });
 
 describe("입구 조각", () => {
-  it.each(["home", "result"] as const)("%s 자리의 입구는 한국어에서만 셋을 그린다", (place) => {
-    const html = renderToStaticMarkup(createElement(DateToolEntryList, { locale: "ko", place }));
-    expect([...html.matchAll(/data-date-tool-entry="(\w+)"/g)].map((match) => match[1])).toEqual([...TOOLS]);
-    expect(DateToolEntryList({ locale: "en", place })).toBeNull();
+  it.each(["home", "result"] as const)("%s 자리의 입구는 언어마다 셋을 그린다", (place) => {
+    for (const locale of ["ko", "en", "ja", "zh-hant", "th", "vi"] as const) {
+      const html = renderToStaticMarkup(createElement(DateToolEntryList, { locale, place }));
+      expect([...html.matchAll(/data-date-tool-entry="(\w+)"/g)].map((match) => match[1]), locale).toEqual([...TOOLS]);
+      for (const tool of TOOLS) expect(html, locale).toContain(`href="${dateToolHref(tool, locale)}"`);
+    }
   });
 
   it("노출을 세는 조각은 화면에 아무것도 그리지 않는다", () => {

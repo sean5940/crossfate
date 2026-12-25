@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeBoxSceneModule } from "@/test-support/omikuji-box";
 
 import type { BoxSceneModule } from "../box-3d/scene";
+import { OMIKUJI_BOX_LOADING_KO, OMIKUJI_DRAW_COPY_KO } from "../copy";
 import { OmikujiBucketSlot } from "../OmikujiBucketSlot";
 
 const tracked = vi.hoisted(() => [] as { name: string; params: unknown }[]);
@@ -49,6 +50,8 @@ async function mountSlot(opts: MountOptions) {
       stage="idle"
       motion="full"
       shakeAngleDeg={8}
+      alt={OMIKUJI_DRAW_COPY_KO.boxAlt.idle}
+      loadingText={OMIKUJI_BOX_LOADING_KO}
       detectWebGL2={() => opts.webgl2 ?? true}
       online={() => true}
       loadScene={() => {
@@ -102,7 +105,7 @@ describe("상자 슬롯 판과 보이는 것", () => {
     ["failed", "다시 세워 둔 나무 산통"],
   ] as const)("화면 상태가 %s 이면 장면 자리와 정지 그림의 대체 글이 모두 「%s」 이다", (boxState, alt) => {
     const { container } = render(
-      <OmikujiBucketSlot stage="idle" motion="full" shakeAngleDeg={8} boxState={boxState} detectWebGL2={() => false} online={() => true} />,
+      <OmikujiBucketSlot stage="idle" motion="full" shakeAngleDeg={8} alt={OMIKUJI_DRAW_COPY_KO.boxAlt[boxState]} loadingText={OMIKUJI_BOX_LOADING_KO} detectWebGL2={() => false} online={() => true} />,
     );
 
     const alts = [BOX_SCENE, FALLBACK_BOX].map((key) => container.querySelector(`[data-ux-key="${key}"]`)?.getAttribute("aria-label"));

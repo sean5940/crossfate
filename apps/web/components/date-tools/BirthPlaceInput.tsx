@@ -6,6 +6,7 @@ import { KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
 import { CityOptions } from "@/components/place/CityOptions";
 import type { CityList } from "@/components/place/useCities";
 import { FIELD_CLASS } from "@/components/ui/Field";
+import type { DateToolScreenCopy } from "@/content/date-tools";
 import { searchCities, type City } from "@/lib/geo/search";
 
 import { placeName } from "./messages";
@@ -13,15 +14,29 @@ import { placeName } from "./messages";
 const INPUT_ID = "date-tool-place";
 const OPTIONS_ID = "date-tool-place-options";
 
-/** 비워 둘 수 있는 출생지 칸이다. 글을 고치면 고른 곳이 풀리고 목록에서 골라야 다시 찬다. */
+/** 고른 도시를 탭 저장소와 계산이 읽는 한 줄로 잇는다. */
+export function placeValue(country: string, city: City): string {
+  return [country, city.id, city.name, city.lat, city.lon, city.tz].join("|");
+}
+
+/**
+ * 출생지의 도시 칸이다. 목록에서 골라야 값이 찬다.
+ * `clearable` 이면 글을 고칠 때 고른 곳이 풀려 비워 둘 수 있다. 아니면 새로 고를 때까지 앞서 고른 도시를 지킨다.
+ */
 export function BirthPlaceInput({
+  copy,
   list,
+  country,
   value,
+  clearable,
   onChange,
   uxKey,
 }: {
+  copy: DateToolScreenCopy["birth"];
   list: CityList;
+  country: string;
   value: string;
+  clearable: boolean;
   onChange: (place: string) => void;
   uxKey: string;
 }): JSX.Element {
@@ -33,12 +48,12 @@ export function BirthPlaceInput({
   const open = Boolean(query) && cities !== null;
 
   function choose(city: City) {
-    onChange(["KR", city.id, city.name, city.lat, city.lon, city.tz].join("|"));
+    onChange(placeValue(country, city));
     setQuery(null);
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    // 한글을 조합하는 중의 키는 글자를 맺는 것이라 도시 고르기로 세지 않는다.
+    // 글자를 조합하는 중의 키는 글자를 맺는 것이라 도시 고르기로 세지 않는다.
     if (!open || event.nativeEvent.isComposing) return;
     if (event.key === "ArrowDown") {
       event.preventDefault();
@@ -57,10 +72,12 @@ export function BirthPlaceInput({
   }
 
   const activeCity = open ? matches[active] : undefined;
+  // 비워 둘 수 없는 화면에서는 목록을 받지 못한 것이 계산 기준을 바꾸므로 찾기 전에도 알린다.
+  const noticeOpen = list.status !== "ready" && (clearable ? Boolean(query) : Boolean(query) || value === "");
   return (
     <div className="min-w-0">
       <label htmlFor={INPUT_ID} className={`${KR_LABEL} mb-1.5 block`}>
-        태어난 곳 (선택)
+        {copy.place}
       </label>
       <div className="relative">
         <input
@@ -73,12 +90,12 @@ export function BirthPlaceInput({
           aria-controls={OPTIONS_ID}
           aria-activedescendant={activeCity ? `${OPTIONS_ID}-${activeCity.id}` : undefined}
           autoComplete="off"
-          placeholder="예: 서울"
+          placeholder={copy.placeExample}
           value={query ?? placeName(value)}
           onChange={(event) => {
             setQuery(event.target.value);
             setActive(0);
-            onChange("");
+            if (clearable) onChange("");
           }}
           // 고르지 않고 떠나면 찾던 글을 지운다. 남겨 두면 곳을 고른 것처럼 보인다.
           onBlur={() => setQuery(null)}
@@ -90,16 +107,14 @@ export function BirthPlaceInput({
             id={OPTIONS_ID}
             matches={matches}
             active={active}
-            emptyLabel="찾는 도시가 없어요. 가까운 큰 도시를 골라 주세요."
+            emptyLabel={copy.cityEmpty}
             onChoose={choose}
           />
         ) : null}
       </div>
-      {query && list.status !== "ready" ? (
+      {noticeOpen ? (
         <p role="status" className={`${KR_CAPTION} mt-1.5 text-(--kr-text-muted)`}>
-          {list.status === "loading"
-            ? "도시 목록을 불러오는 중이에요."
-            : "도시 목록을 불러오지 못했어요. 비워 두어도 볼 수 있어요."}
+          {list.status === "loading" ? copy.cityLoading : copy.cityError}
         </p>
       ) : null}
     </div>

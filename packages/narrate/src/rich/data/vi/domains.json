@@ -1,0 +1,85 @@
+{
+  "nuance": {
+    "A1": "Ở đâu thì thành người của chỗ đó. Đồng nghiệp khen là hoạt bát, còn người nhà lại bảo ít nói.",
+    "A2": "Việc lớn hay nhỏ mà tốc độ khác nhau. Trưa ăn gì thì chọn xong trước cả nhóm, còn nhà để dọn tới thì đi xem suốt nửa năm.",
+    "A3": "Quán ăn thì chỉ tới chỗ quen, mà đi du lịch lại chọn nơi chưa từng đặt chân.",
+    "A4": "Chuyện vui thì kể liền, chuyện buồn thì mấy ngày sau mới nói ra.",
+    "B1": "Năm thu nhập đều và năm lúc nhiều lúc ít cứ thay nhau tới. Thói quen tiêu lúc kiếm được dễ theo sang tận năm sau.",
+    "B2": "Riêng chuyện tiền thì mỗi thời một ý. Năm ngoái còn lo để dành, năm nay đã tiêu mạnh tay.",
+    "B3": "Tiền nhỏ thì tiêu chẳng ngại, đứng trước khoản lớn lại mất ngủ mấy đêm.",
+    "B4": "Tiền kiếm được tăng sớm, còn tiền để dành thì mãi sau mới thấy.",
+    "C1": "Tùy người mà chuyện yêu nhanh chậm khác hẳn. Người được bạn bè giới thiệu thì một tháng đã thành đôi, còn bạn lâu năm thì mấy năm trời chưa nói nổi một câu.",
+    "C2": "Chuyện nhỏ thì nói thẳng ngay, chuyện buồn thật thì lại nín lặng cho qua.",
+    "C3": "Miệng nói tìm người để đi đường dài, mà lần nào cũng xiêu lòng trước người mới.",
+    "C4": "Du lịch thì nhất định muốn đi cùng, tới nơi rồi phải tách ra nửa ngày mới thấy thoải mái.",
+    "D1": "Đang muốn nghỉ việc, tới ngày lương lại đổi ý. Thử làm riêng một việc nhỏ trước thì sẽ sớm có câu trả lời.",
+    "D2": "Điều mong ở công việc không gom được về một thứ. Vừa thích ổn định vừa thích việc mới, nên có nơi mời sang là nghĩ rất lâu.",
+    "D3": "Thích được khen, nhưng bảo lên trước thuyết trình thì lùi ra sau.",
+    "D4": "Tháng bận thì muốn nghỉ, tháng rảnh thì bồn chồn đi tìm việc.",
+    "E1": "Lúc thuận không dồn về một lần. Năm tốt và năm vất vả cách vài năm lại đổi chỗ, nên kế hoạch cũng cứ lập theo như vậy.",
+    "E2": "Lúc công việc trôi chảy và lúc lòng nhẹ nhõm lệch nhau tới mấy năm. Năm người khác ghen tị thì chính mình lại bận tối mắt.",
+    "E3": "Có năm nhận thêm cả đống việc, có năm chỉ giữ những gì đang có. Sau một năm mở rộng nhiều, năm kế tiếp nên chừa chỗ trống."
+  },
+  "leads": {
+    "C": {
+      "positive": {
+        "C2": {
+          "headline": "Yêu là có gì buồn phải nói ngay trong ngày.",
+          "copy": "Không chịu nổi kiểu nhịn rồi để sau mới nhắc. Hôm cãi nhau to thì trước khi ngủ vẫn nhắn tin trước."
+        },
+        "C3": {
+          "headline": "Phải còn rung động thì mới gặp tiếp được.",
+          "copy": "Ba tháng đầu nồng nhiệt, sau đó cần có trò mới để làm cùng nhau. Hẹn hò lần nào cũng y như nhau thì sẽ nguội trước."
+        },
+        "C4": {
+          "headline": "Thích thì thích, vẫn cần có giờ của riêng mình.",
+          "copy": "Hợp với người ai lo việc nấy rồi gặp hơn là người đòi gặp mỗi ngày. Ai giận vì trả lời tin nhắn chậm thì ở cạnh mau mệt."
+        }
+      },
+      "negative": {
+        "C2": {
+          "headline": "Khi yêu hay nhường trước vì không muốn cãi nhau.",
+          "copy": "Nói là không sao rồi một mình nghĩ đi nghĩ lại rất lâu. Nhiều lần người kia cứ tưởng mọi chuyện đã xong."
+        },
+        "C3": {
+          "headline": "Thuộc kiểu ở bên một người thật lâu.",
+          "copy": "Quý quãng thời gian đã có cùng nhau hơn là làm quen người mới. Ngày bắt đầu yêu thì nhớ mang máng, ngày cùng vượt qua chuyện khó thì nhớ như in."
+        },
+        "C4": {
+          "headline": "Có người ở cạnh thì mới thấy mình được yêu.",
+          "copy": "Phải gặp thường, nhắn tin thường mới yên tâm. Nghe câu đang bận mấy ngày liền là ngồi một mình nghĩ đủ thứ."
+        }
+      }
+    },
+    "D": {
+      "positive": {
+        "D1": {
+          "headline": "Cứ giao việc rồi để yên là tự làm xong.",
+          "copy": "Được tự chọn giờ làm và thứ tự làm thì kết quả tốt. Có người đứng cạnh canh thì việc đang trôi cũng chậm lại."
+        },
+        "D3": {
+          "headline": "Được người khác biết tới công sức thì hăng hẳn lên.",
+          "copy": "Nhận phần thuyết trình hay giới thiệu là chuẩn bị gấp đôi ngày thường. Việc nào không có tên mình thì làm tốt mấy cũng thấy hụt hẫng."
+        },
+        "D4": {
+          "headline": "Có việc cháy tới nơi là người ta gọi tên người này.",
+          "copy": "Người khác cuống lên thì đầu óc mình lại tỉnh táo. Yên ắng nhiều ngày quá thì làm việc mất cả hứng."
+        }
+      },
+      "negative": {
+        "D1": {
+          "headline": "Biết rõ phần của mình thì làm việc mới thoải mái.",
+          "copy": "Nơi nào rõ ràng làm với ai, làm việc gì thì có sức. Việc phải tự quyết từ đầu tới cuối thì chưa bắt tay vào đã mệt."
+        },
+        "D3": {
+          "headline": "Đưa kết quả ra trước rồi mới nói.",
+          "copy": "Trong cuộc họp ngồi im, họp xong thì gửi luôn bản đã hoàn chỉnh. Vì không tự khoe, nên cần tập thói quen ghi lại việc mình đã làm."
+        },
+        "D4": {
+          "headline": "Không bị hối thì làm kỹ lắm.",
+          "copy": "Thêm đúng một ngày là làm được tốt hơn nhiều. Chỗ nào các hạn chót chồng lên nhau thì lại mắc lỗi xưa nay không mắc."
+        }
+      }
+    }
+  }
+}

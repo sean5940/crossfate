@@ -19,7 +19,7 @@ import { FIELD_CLASS } from "../ui/Field";
  * 나라 이름은 런타임이 언어별로 갖고 있다. 서버와 브라우저의 이름이 조금씩 달라서
  * 서버는 골라 둔 나라 하나만 그리고 전체 목록은 화면이 뜬 뒤에 채운다.
  */
-function useCountryNames(locale: Locale, selected: string) {
+export function useCountryNames(locale: Locale, selected: string) {
   // 서버와 첫 그리기에서는 false, 화면이 뜬 뒤에는 true 다.
   const mounted = useSyncExternalStore(
     () => () => {},

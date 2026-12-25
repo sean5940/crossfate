@@ -16,6 +16,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import type { GuideArticle } from "@/server/guides/guide-types";
 
+import { GUIDE_LANGS } from "./support/constants";
 import { attempt, errorText } from "./support/tc-helpers";
 
 const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
@@ -124,7 +125,7 @@ afterAll(() => {
   if (workDir !== "") rmSync(workDir, { recursive: true, force: true });
 });
 
-const GUIDE_COPY_NAME = /^guide copy (ko|en|ja)\/(.+)$/;
+const GUIDE_COPY_NAME = /^guide copy ([a-z-]+)\/(.+)$/;
 
 describe("문구 테스트 지목", () => {
   it("TC-seo-geo-aeo-026 문구 테스트가 금지어 한국어 글과 AI 투 영어 글을 지목해 실패하고 대상 수가 글 출처와 같다", async () => {
@@ -164,7 +165,7 @@ describe("문구 테스트 지목", () => {
 });
 
 describe("문구 테스트 보고", () => {
-  it("TC-seo-geo-aeo-052 해설 글 30편의 문구 테스트 보고가 대상 30·위반 0 이다", async () => {
+  it("TC-seo-geo-aeo-052 해설 글 전부의 문구 테스트 보고가 대상 전부·위반 0 이다", async () => {
     expect(withoutFixture.report, `기본 설정 자식 실행 보고 (${withoutFixture.note})`).not.toBeNull();
     const plain = assertionsOf(withoutFixture.report);
     const targets = plain.filter((a) => GUIDE_COPY_NAME.test(a.name) && !a.name.startsWith("guide copy ui "));
@@ -177,7 +178,7 @@ describe("문구 테스트 보고", () => {
     const found = copy.ok ? await attempt(() => copy.value.guideCopyViolations(getGuideArticles())) : null;
     const v = found !== null && found.ok ? found.value.length : -1;
 
-    expect(`문구 테스트 대상 ${t}, 실패 ${f}, UI 실패 ${u}, 위반 ${v}`).toBe("문구 테스트 대상 30, 실패 0, UI 실패 0, 위반 0");
+    expect(`문구 테스트 대상 ${t}, 실패 ${f}, UI 실패 ${u}, 위반 ${v}`).toBe(`문구 테스트 대상 ${GUIDE_LANGS.length * 10}, 실패 0, UI 실패 0, 위반 0`);
     expect(withoutFixture.status, "종료 코드").toBe(0);
   }, TEST_TIMEOUT_MS);
 });

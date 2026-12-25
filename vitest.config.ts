@@ -27,6 +27,16 @@ export default defineConfig({
         return 'export default () => ({ className: "", variable: "", style: { fontFamily: "" } });';
       },
     },
+    {
+      // Next 빌드가 요청의 루트 매개변수로 바꾸는 모듈이고 원본은 부르면 던진다. 시험에는 요청이 없어 한국어로 답한다.
+      // `use` 가 기다리지 않고 바로 읽게 이미 풀린 값의 표지를 붙인다. 다른 언어로 볼 시험은 `vi.mock` 으로 바꾼다.
+      name: "crossfate-next-root-params",
+      enforce: "pre",
+      load(id) {
+        if (!/\/next\/root-params\.js(\?|$)/.test(id)) return null;
+        return 'export const locale = () => Object.assign(Promise.resolve("ko"), { status: "fulfilled", value: "ko" });';
+      },
+    },
   ],
   resolve: {
     alias: {
@@ -34,8 +44,8 @@ export default defineConfig({
     },
   },
   test: {
-    // 위 플러그인이 닿게 이 모듈만 Node 에 넘기지 않고 vitest 가 읽는다.
-    server: { deps: { inline: [/\/next\/font\/local\//] } },
+    // 위 플러그인이 닿게 두 모듈만 Node 에 넘기지 않고 vitest 가 읽는다.
+    server: { deps: { inline: [/\/next\/font\/local\//, /\/next\/root-params\.js/] } },
     // OpenNext 빌드가 시험 파일까지 .open-next 로 복사한다. 그 사본은 모듈 대체가 풀려 거짓 실패한다.
     exclude: [...configDefaults.exclude, "**/.open-next/**", "**/.next/**", "**/.next-stretch/**", ...deferredExcludes(deferred)],
     ...(testNamePattern === undefined ? {} : { testNamePattern }),

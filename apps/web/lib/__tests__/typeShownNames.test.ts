@@ -28,9 +28,9 @@ describe("유형 해설 페이지의 앞말 붙은 이름", () => {
     }
   });
 
-  it("영어·일본어 줄은 이름을 모두 싣고 앞말이 없는 로캘은 줄을 내지 않는다", () => {
+  it("번역한 언어의 줄은 이름을 모두 싣고 앞말이 없는 로캘은 줄을 내지 않는다", () => {
     const key = TYPE_KEYS[0]!;
-    for (const locale of ["en", "ja"] as const) {
+    for (const locale of ["en", "ja", "zh-hant", "th", "vi"] as const) {
       const line = shownAsLine(key, locale) ?? "";
       expect(prefixedTypeNames(key, locale).length, locale).toBeGreaterThan(0);
       for (const name of prefixedTypeNames(key, locale)) expect(line.includes(name)).toBe(true);
@@ -38,7 +38,7 @@ describe("유형 해설 페이지의 앞말 붙은 이름", () => {
     // 일본어 이름은 꾸미는 말로 시작해 낫표로 두른다.
     const ja = shownAsLine(key, "ja") ?? "";
     for (const name of prefixedTypeNames(key, "ja")) expect(ja).toContain(`「${name}」`);
-    expect(shownAsLine(key, "th")).toBeNull();
-    expect(prefixedTypeNames(key, "th")).toEqual([]);
+    expect(shownAsLine(key, "id")).toBeNull();
+    expect(prefixedTypeNames(key, "id")).toEqual([]);
   });
 });

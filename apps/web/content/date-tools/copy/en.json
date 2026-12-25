@@ -1,0 +1,270 @@
+{
+  "tools": {
+    "manse": {
+      "name": "Saju Calculator",
+      "entry": "See your Four Pillars and luck cycles in one chart",
+      "documentTitle": "Saju Calculator: Free Korean Four Pillars Chart",
+      "description": "Free saju calculator. Enter a birth date to see your Korean Four Pillars chart: Ten Gods, hidden stems, the balance of the five elements and ten-year Luck Pillars, each with a plain note.",
+      "lead": "Saju is the Korean birth chart, the Four Pillars. See yours with plain notes beside it",
+      "guides": {
+        "guide_pillars": "See the pillars for the year, month, day and hour you were born, with the Ten Gods and hidden stems of each one.",
+        "guide_luck": "See how the five elements are spread and how your Luck Pillars change every ten years.",
+        "guide_words": "Every unfamiliar word gets a one-line note, and we list the rules behind the math."
+      }
+    },
+    "iljin": {
+      "name": "Today's Iljin",
+      "entry": "See how today's sign relates to your birth day",
+      "documentTitle": "Today's Iljin: The Korean Sign of the Day",
+      "description": "See today's iljin, the Korean stem-and-branch sign of the day, with its lunar date, and read a short note on how it relates to your Day Master. Free.",
+      "lead": "In Korea each day has its own sign, the iljin. Read how today's meets your Day Master",
+      "guides": {
+        "guide_day": "See today's iljin and lunar date on a single tear-off calendar page.",
+        "guide_relation": "Learn the name of the relation between the stem of your birth day and today's stem.",
+        "guide_text": "Read a short note written for that relation. It changes every day."
+      }
+    },
+    "taekil": {
+      "name": "Taekil",
+      "entry": "Pick a day for a move, wedding, opening or contract",
+      "documentTitle": "Taekil: Pick a Date the Korean Way",
+      "description": "Taekil is the Korean custom of choosing a date. Enter your birth date to find days for a move, a wedding, an opening or a contract, with the reason for each pick. Free.",
+      "lead": "The Korean custom of choosing a date, matched to your birth chart",
+      "guides": {
+        "guide_pick": "See up to five matching days in the month you choose.",
+        "guide_reason": "Each day comes with its lunar date, whether it is a son eomneun nal, and why it was picked.",
+        "guide_rule": "The rules we used to pick are shown in full."
+      }
+    }
+  },
+  "page": {
+    "nextTitle": "See next",
+    "guideTitle": "What you'll see",
+    "almanacAlt": "An old almanac with a red cover, bound with thread"
+  },
+  "date": {
+    "months": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ],
+    "weekdays": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "weekdaysShort": [
+      "Sun",
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+    ],
+    "yearMonth": "{month} {year}",
+    "monthDay": "{month} {day}",
+    "monthDayWeekday": "{weekday}, {month} {day}",
+    "full": "{month} {day}, {year}",
+    "fullWeekday": "{weekday}, {month} {day}, {year}",
+    "lunar": "Lunar month {m}, day {day}",
+    "lunarLeap": "Lunar leap month {m}, day {day}"
+  },
+  "screen": {
+    "pillar": "{stem}{branch}",
+    "stemElement": "{stem} {element}",
+    "sonFree": "Son eomneun nal",
+    "submit": "See the result",
+    "edit": "Edit",
+    "privacy": "We don't save the birth date you enter here on our servers. It's erased when you close this tab.",
+    "retry": "Try again",
+    "offlineTitle": "You're offline",
+    "offlineReason": "What you entered is still here. Try again once you're connected.",
+    "failReason": "The calculation stopped partway. What you entered is still here, so please try again.",
+    "failTitle": {
+      "manse": "We couldn't work out the Four Pillars",
+      "iljin": "We couldn't work out today's iljin",
+      "taekil": "We couldn't pick the days"
+    },
+    "waiting": {
+      "manse": "Setting up your Four Pillars",
+      "iljin": "Looking up today's iljin",
+      "taekil": "Picking days that match"
+    },
+    "birth": {
+      "fix": "Something needs fixing",
+      "date": "Date of birth (solar calendar)",
+      "year": "Year",
+      "month": "Month",
+      "day": "Day",
+      "yearExample": "1965",
+      "monthExample": "3",
+      "dayExample": "21",
+      "time": "Time of birth (optional)",
+      "place": "Place of birth",
+      "country": "Country",
+      "placeExample": "Type a city name",
+      "cityEmpty": "We couldn't find that city. Pick the nearest large city.",
+      "cityLoading": "Loading cities",
+      "cityError": "We couldn't load the city list. Without a city, we calculate on Korean time.",
+      "gender": "Gender (optional)",
+      "female": "Female",
+      "male": "Male",
+      "optional": "You can leave out the time and gender. We use the time zone and daylight saving time your birthplace had on that day."
+    },
+    "errors": {
+      "empty": "Please enter your date of birth.",
+      "invalid_date": "That month doesn't have that day. Please check the date.",
+      "future": "That date is after today. Please check your date of birth.",
+      "out_of_range": "We can't calculate that year yet. Please check your year of birth."
+    },
+    "manse": {
+      "title": "Your Four Pillars",
+      "hour": "Hour",
+      "day": "Day",
+      "month": "Month",
+      "year": "Year",
+      "tenGod": "Ten God",
+      "stemTenGod": "Ten God of the stem",
+      "branchTenGod": "Ten God of the branch",
+      "stem": "Stem",
+      "branch": "Branch",
+      "hidden": "Hidden stems",
+      "me": "You (Day Master)",
+      "hourNone": "Left blank because the time of birth isn't known.",
+      "tenGodNote": "The Ten Gods name how each sign relates to your Day Master, the sign that stands for you.",
+      "hiddenNote": "Hidden stems are the stems held inside a branch.",
+      "luck": "Luck Pillars",
+      "luckNone": "Left blank because no gender was chosen. Luck Pillars run in opposite directions for men and women.",
+      "luckNote": "A Luck Pillar is a long phase that changes every ten years.",
+      "age": "Age {age}",
+      "elements": "Five elements",
+      "of6": "Counted across the six signs",
+      "of8": "Counted across the eight signs",
+      "count": "{count}",
+      "rules": "Rules behind the math",
+      "toIljin": "See today's iljin",
+      "toTaekil": "Pick a day with taekil"
+    },
+    "iljin": {
+      "dayName": "{pillar} day",
+      "titleToday": "Your day today",
+      "titleDay": "Your day on {date}",
+      "leadToday": "Your Day Master {mine}, today's {theirs}",
+      "leadDay": "Your Day Master {mine}, that day's {theirs}",
+      "todayNote": "Today follows the date on your device. Lunar dates follow the Korean calendar and can differ by a day from other lunar calendars.",
+      "pick": "See another day",
+      "previous": "Previous",
+      "next": "Next",
+      "backToToday": "Back to today",
+      "watching": "Showing the iljin for {date}.",
+      "toTaekil": "Pick a day with taekil",
+      "toManse": "See your saju chart"
+    },
+    "taekil": {
+      "purposeTitle": "What is the day for?",
+      "monthTitle": "Which month?",
+      "range": "You can choose from {from} to {to}.",
+      "purposes": {
+        "move": "Moving",
+        "marriage": "Wedding",
+        "opening": "Opening",
+        "contract": "Contract"
+      },
+      "empty": {
+        "move": "For a move we pick only days that are son eomneun nal and also suit your Day Master. No day in {month} meets both.",
+        "marriage": "For a wedding we pick only days that suit your Day Master. There are none in {month}.",
+        "opening": "For an opening we pick only days that suit your Day Master. There are none in {month}.",
+        "contract": "For a contract we pick only days that suit your Day Master. There are none in {month}."
+      },
+      "titleEmpty": "No days picked in {month}",
+      "titleOne": "{count} day picked in {month}",
+      "titleMany": "{count} days picked in {month}",
+      "otherMonth": "Choose another month",
+      "showReason": "Show why",
+      "hideReason": "Hide why",
+      "showReasonOf": "Show why {date} was picked",
+      "hideReasonOf": "Hide why {date} was picked",
+      "rules": "How we picked",
+      "lunarNote": "Today follows the date on your device. Lunar dates follow the Korean calendar and can differ by a day from other lunar calendars.",
+      "manseName": "Saju Calculator",
+      "manseNote": "See your whole birth chart",
+      "iljinName": "Today's Iljin",
+      "iljinNote": "Read how today relates to you",
+      "share": "Send to family",
+      "shareNote": "Only the dates are sent. Your birth date is not included.",
+      "copied": "Dates copied. Paste them into your chat.",
+      "copyFailed": "We couldn't copy. Press and hold the text below to copy it.",
+      "shareTitle": {
+        "move": "Possible moving days",
+        "marriage": "Possible wedding days",
+        "opening": "Possible opening days",
+        "contract": "Possible contract days"
+      },
+      "shareText": {
+        "move": "Days I picked for a move, using the Korean custom of taekil.",
+        "marriage": "Days I picked for a wedding, using the Korean custom of taekil.",
+        "opening": "Days I picked for an opening, using the Korean custom of taekil.",
+        "contract": "Days I picked for a contract, using the Korean custom of taekil."
+      }
+    }
+  },
+  "sonnal": {
+    "indexTitle": "2027 calendar of Son eomneun nal, Korea's moving days",
+    "indexLead": "Son eomneun nal are the days Koreans traditionally choose for moving house. Tap a month for its calendar and lunar dates.",
+    "indexDescription": "Every son eomneun nal, the days Koreans traditionally choose for moving house, from December 2026 to December 2027, month by month with lunar dates. Free.",
+    "monthTitle": "Son eomneun nal in {yearMonth}",
+    "monthDescription": "Son eomneun nal, Korea's traditional moving days, in {yearMonth}: {dates}. See them on a calendar with lunar dates and weekdays. Free.",
+    "entryTitle": "Korea's moving days in 2027",
+    "entryNote": "A month-by-month calendar of son eomneun nal. No birth date needed",
+    "year": "{year}",
+    "dayItem": "{day}",
+    "separator": ", ",
+    "lastJoin": "{list} and {last}",
+    "lead": "Dates this month: {dates}. {count} in all.",
+    "counts": {
+      "4": "Four days",
+      "5": "Five days",
+      "6": "Six days",
+      "7": "Seven days"
+    },
+    "caption": "{yearMonth} calendar with lunar dates",
+    "legend": "Outlined days are son eomneun nal. The small numbers are lunar dates.",
+    "weekend": "Weekend",
+    "otherMonths": "Other months",
+    "allMonths": "See all months",
+    "factsTitle": "About {yearMonth}",
+    "listTitle": "List of days",
+    "noWeekend": "Every son eomneun nal this month falls on a weekday.",
+    "weekendDays": "On a weekend: {list}.",
+    "weekendItem": "{weekday} the {ordinal}",
+    "lunarSpan": "On the Korean lunar calendar, this month runs from {from} to {to}.",
+    "lunarDay": "month {m}, day {day}",
+    "lunarMonth": "lunar month {m}",
+    "lunarMonthLeap": "lunar leap month {m}",
+    "monthStart": "Start of the lunar month: {items}.",
+    "monthStartItem": "{lunarMonth} begins on the {ordinal}",
+    "shortMonth": "In {lunarMonth} there are only 29 days and no 30th, so the month ends with just one son eomneun nal.",
+    "longMonth": "In {lunarMonth} there are 30 days, so the 29th and 30th give two son eomneun nal in a row.",
+    "aboutTitle": "What is a son eomneun nal?",
+    "rule": "A son eomneun nal is a day whose lunar date ends in 9 or 0.",
+    "about": "This is a Korean custom. People once believed in “son,” a spirit that moved from one direction to another by date and got in the way of what people did. On these days son was thought to be in no direction at all, so they were chosen for moves and weddings.",
+    "lunarNote": "Lunar dates here follow the Korean calendar and can differ by a day from other lunar calendars.",
+    "toTaekilNote": "Enter your birth date in taekil to find which of these days suit your birth chart.",
+    "toTaekil": "Pick days with my chart",
+    "disclaimer": "This is an old custom, so take it as fun. Set the actual date by your real circumstances."
+  }
+}

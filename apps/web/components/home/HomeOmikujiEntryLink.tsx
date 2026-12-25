@@ -9,7 +9,7 @@ import { useEffect, useRef, type JSX, type MouseEvent, type ReactNode } from "re
 
 import { trackEventThen } from "@/lib/analytics/client";
 
-import { HOME_OMIKUJI_ENTRY_PLACEMENT, HOME_OMIKUJI_ENTRY_UX_KEYS } from "./omikuji-entry";
+import { ENTRY_PLACEMENT, ENTRY_UX_KEYS } from "./omikuji-entry-keys";
 
 export interface HomeOmikujiEntryLinkProps {
   href: string;
@@ -43,7 +43,7 @@ export function HomeOmikujiEntryLink(props: HomeOmikujiEntryLinkProps): JSX.Elem
     event.preventDefault();
     if (leaving.current) return;
     leaving.current = true;
-    trackEventThen("omikuji_entry_click", { placement: HOME_OMIKUJI_ENTRY_PLACEMENT }, () =>
+    trackEventThen("omikuji_entry_click", { placement: ENTRY_PLACEMENT }, () =>
       window.location.assign(props.href),
     );
   };
@@ -53,7 +53,7 @@ export function HomeOmikujiEntryLink(props: HomeOmikujiEntryLinkProps): JSX.Elem
       href={props.href}
       onClick={onClick}
       data-ui="button-secondary"
-      data-ux-key={HOME_OMIKUJI_ENTRY_UX_KEYS.link}
+      data-ux-key={ENTRY_UX_KEYS.link}
       className={props.className}
     >
       {props.children}

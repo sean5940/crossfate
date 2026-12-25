@@ -2,9 +2,9 @@
 import type { JSX } from "react";
 
 /** 붉은 표지를 실로 엮은 책력이다. 본문 글자는 그리지 않는다. */
-export function AlmanacFigure({ className }: { className?: string }): JSX.Element {
+export function AlmanacFigure({ label, className }: { label: string; className?: string }): JSX.Element {
   return (
-    <svg viewBox="0 0 104 104" role="img" aria-label="붉은 표지를 실로 엮은 책력" className={className}>
+    <svg viewBox="0 0 104 104" role="img" aria-label={label} className={className}>
       <path d="M24 14h62v80H24z" fill="var(--kr-saemosi)" stroke="var(--kr-ottchil)" strokeWidth="1.5" />
       <path d="M86 18l4 3v76H28l-4-3" fill="var(--kr-saemosi)" stroke="var(--kr-ottchil)" strokeWidth="1.5" />
       <path d="M18 10h64v80H18z" fill="var(--kr-somok)" stroke="var(--kr-ottchil)" strokeWidth="1.5" />

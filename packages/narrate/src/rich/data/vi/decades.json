@@ -1,0 +1,222 @@
+{
+  "비견": {
+    "youth": {
+      "headline": "Trước giờ chọn theo bạn, giờ bắt đầu tự chọn.",
+      "copy": "Lớp học thêm hay câu lạc bộ, cái gì người khác chọn giúp thì chẳng theo được lâu. Chỉ những thứ tự mình chọn mới ở lại tới cuối."
+    },
+    "settle": {
+      "headline": "Có việc muốn thử làm bằng chính tên mình.",
+      "copy": "Người rủ làm chung có rút lui thì vẫn một mình làm tiếp. Mở lời chia việc trước thì đỡ mệt đi nhiều."
+    },
+    "middle": {
+      "headline": "Quyết định quan trọng không giao cho người khác.",
+      "copy": "Chuyện nhà hay chuyện việc, cuối cùng vẫn là mình ký tên. Trước khi quyết, nên nói với người nhà một câu."
+    },
+    "later": {
+      "headline": "Bắt đầu sắp xếp một ngày theo ý mình.",
+      "copy": "Bớt dần thói quen chạy theo lịch của người khác. Đi chơi một mình, làm việc một mình lại thấy vui."
+    },
+    "elder": {
+      "headline": "Có người giúp, nhưng người quyết vẫn là mình.",
+      "copy": "Ai bảo để họ làm thay thì cũng phải tự tay làm mới yên lòng. Vài người bạn lâu năm vẫn ở gần bên."
+    }
+  },
+  "겁재": {
+    "youth": {
+      "headline": "Bạn ngồi cạnh chính là đối thủ lớn.",
+      "copy": "Điểm số hay thể thao, lúc nào cũng có một người để so kè. Mải tìm cách thắng bạn ấy, rồi cả hai cùng giỏi lên."
+    },
+    "settle": {
+      "headline": "Nghe tin người khởi đầu cùng lúc với mình là sốt ruột.",
+      "copy": "Cứ hay đếm xem ai ổn định trước. Tiền chi vì cao hứng trong mấy buổi tụ tập cũng tốn nhất vào lúc này."
+    },
+    "middle": {
+      "headline": "Phần của mình phải ghi ra cho rõ.",
+      "copy": "Làm chung thì sẽ có lời qua tiếng lại chuyện ai được bao nhiêu. Càng thân càng nên chốt con số trước."
+    },
+    "later": {
+      "headline": "Thử tính riêng phần cho đi và phần giữ lại.",
+      "copy": "Chuyện cần tiền của người nhà, bạn bè cứ nối nhau tới. Chỉ đưa ra khoản mất đi cũng không sao thì tình cảm cũng không sứt mẻ."
+    },
+    "elder": {
+      "headline": "Đi tụ tập đến giờ vẫn không chịu thua.",
+      "copy": "Đánh cờ hay đi bộ cũng phải có đối thủ mới vui. Có hôm giận dỗi chỉ vì một vụ cá cược nhỏ xíu."
+    }
+  },
+  "식신": {
+    "youth": {
+      "headline": "Làm vì thích mà được nhiều người biết tên.",
+      "copy": "Vẽ hay hát gì cũng vậy, bạn bè thấy thành quả là tìm tới. Giờ ngồi làm đồ bằng tay còn dài hơn giờ ôn thi."
+    },
+    "settle": {
+      "headline": "Kiếm tiền bằng việc đã quen tay.",
+      "copy": "Thứ vốn làm cho vui bắt đầu có người trả tiền nhờ làm. Đi lùng quán ngon cũng là cái thú lớn của thời này."
+    },
+    "middle": {
+      "headline": "Việc đã làm kéo việc mới tới.",
+      "copy": "Ngày càng nhiều người bảo là được giới thiệu nên tìm đến. Có bớt việc đi một chút thì người tìm vẫn chừng ấy."
+    },
+    "later": {
+      "headline": "Có người tới nhờ chỉ dạy.",
+      "copy": "Tay nghề bao nhiêu năm nay có người muốn học. Lịch hẹn đi ăn cùng nhau cũng dày."
+    },
+    "elder": {
+      "headline": "Lại thấy ăn uống, vui chơi thú vị như xưa.",
+      "copy": "Mảnh vườn nhỏ hay mấy món ăn tự nấu lấp đầy một ngày. Làm xong đem chia thì mọi người hay ghé qua."
+    }
+  },
+  "상관": {
+    "youth": {
+      "headline": "Tò mò câu trả lời của mình hơn đáp án có sẵn.",
+      "copy": "Nội quy hay bài tập gì cũng hỏi tại sao, làm người lớn bối rối. Ở những cuộc thi viết hay thi nói thì được để ý."
+    },
+    "settle": {
+      "headline": "Cách làm cũ khiến mình bức bối không chịu nổi.",
+      "copy": "Thấy cách hay hơn rồi thì khó mà im lặng. Làm ra cho người ta xem trước khi nói thì sẽ có người về phe mình."
+    },
+    "middle": {
+      "headline": "Thử đổi việc đang làm sang một kiểu khác hẳn.",
+      "copy": "Lật lại thứ tự đã giữ bấy lâu rồi đem cách mới vào. Vì thế cũng có lần to tiếng với người làm cùng."
+    },
+    "later": {
+      "headline": "Quyết định từ nay có gì thì nói ra.",
+      "copy": "Nói được điều nhịn bấy lâu thì nhẹ cả người, nhưng cũng có người buồn. Có chỗ để kể chuyện như viết lách hay đứng lớp thì tốt."
+    },
+    "elder": {
+      "headline": "Hễ mở đầu câu chuyện là mọi người xúm lại.",
+      "copy": "Tài kể chuyện xưa cho vui vẫn y như trước. Riêng chuyện trong nhà, bớt một câu thì lại hòa thuận hơn."
+    }
+  },
+  "정재": {
+    "youth": {
+      "headline": "Tiền tiêu vặt ít mà vẫn biết để dư.",
+      "copy": "Muốn mua gì thì dành dụm mấy tháng rồi mới mua. Học mỗi ngày một ít hợp hơn là nước đến chân mới nhảy."
+    },
+    "settle": {
+      "headline": "Khoản tiền lớn đầu tiên có được vào lúc này.",
+      "copy": "Tiền vào đều đặn nên tính toán được trước. Kém vui một chút, nhưng nhìn sổ tiết kiệm là yên tâm."
+    },
+    "middle": {
+      "headline": "Mỗi năm trong nhà lại khá thêm một chút.",
+      "copy": "Tiền để tiêu và tiền để dành chia ra rạch ròi. Ít chuyện đáng kể, vậy mà ngoảnh lại đã đi được khá xa."
+    },
+    "later": {
+      "headline": "Sống thong thả với phần đã dành dụm.",
+      "copy": "Không bày thêm việc mới mà khéo chia thứ đang có. Thói quen giữ hóa đơn giờ mới thấy hữu ích."
+    },
+    "elder": {
+      "headline": "Ngày nào cũng giờ đó làm việc đó.",
+      "copy": "Buổi sáng đi dạo rồi đi chợ, thế là một ngày có nếp. Ít việc phải tiêu tiền lớn nên lòng nhẹ nhõm."
+    }
+  },
+  "편재": {
+    "youth": {
+      "headline": "Có quá nhiều thứ muốn thử.",
+      "copy": "Hội nhóm nào, sở thích nào cũng ghé vào một chân. Tiền vừa nhận được thì chưa hết tuần đã bay sạch."
+    },
+    "settle": {
+      "headline": "Mối kiếm tiền từ khắp nơi kéo đến.",
+      "copy": "Ngoài việc chính còn có tiền từ việc khác. Mức tiêu của tháng kiếm được nhiều rất dễ thành thói quen."
+    },
+    "middle": {
+      "headline": "Tiền ra vào mỗi lần lớn hơn trước.",
+      "copy": "Năm làm ăn tốt và năm kém cách nhau rất xa. Tháng nào tiền vào nhiều thì cứ để yên một nửa, đừng đụng tới."
+    },
+    "later": {
+      "headline": "Lọc bớt từng việc đã bày ra.",
+      "copy": "Thứ mình có nằm rải rác nhiều nơi nên phải lo nhiều chỗ. Đem cho hoặc bán món không dùng trước thì sẽ dễ thở hơn."
+    },
+    "elder": {
+      "headline": "Hiếm có ngày nào ngồi yên ở nhà.",
+      "copy": "Vui sống bằng việc đi xem đây đó và gặp gỡ mọi người. Gặp ai cũng đòi trả tiền ăn trước."
+    }
+  },
+  "정관": {
+    "youth": {
+      "headline": "Hay được nhờ đứng ra làm đại diện.",
+      "copy": "Nhiều việc được người lớn tin tưởng giao cho. Những việc phân rõ đậu với rớt như thi cử thì khá thuận."
+    },
+    "settle": {
+      "headline": "Có chức danh để in lên danh thiếp.",
+      "copy": "Tin thi đậu hay lên chức hay dồn về lúc này. Chuyện luôn đúng giờ hẹn được người ta nhớ lâu hơn mình nghĩ."
+    },
+    "middle": {
+      "headline": "Bắt đầu được gọi là người phụ trách.",
+      "copy": "Những việc phải đứng tên để quyết nhiều dần lên. Có nhiều người nhìn vào, nên lỗi nhỏ cũng nên sửa sớm."
+    },
+    "later": {
+      "headline": "Nguyên tắc giữ bấy lâu được mọi người hiểu cho.",
+      "copy": "Rồi có ngày nhận bằng khen, hoặc được ghi nhận những việc đã làm. Hội nhóm cũng hay nhờ làm trưởng nhóm hay giữ quỹ."
+    },
+    "elder": {
+      "headline": "Trong nhà có việc là hỏi ý người này trước.",
+      "copy": "Chọn ngày quan trọng thì ai cũng gọi điện tới đã. Đã hứa là giữ lời, nên được mọi người tin."
+    }
+  },
+  "편관": {
+    "youth": {
+      "headline": "Chững chạc sớm hơn bạn cùng lứa.",
+      "copy": "Nhiều ngày gác thứ mình thích lại để làm việc phải làm trước. Sức chịu đựng rèn từ lúc này về sau còn dùng mãi."
+    },
+    "settle": {
+      "headline": "Việc người khác né lại tới tay mình.",
+      "copy": "Việc gấp và người khó tính đều một mình lo hết. Phải có một lần nói không làm nổi thì việc mới được chia ra."
+    },
+    "middle": {
+      "headline": "Đây là lúc nhiều người cần mình lo nhất.",
+      "copy": "Ở nhà hay ở chỗ làm đều có người trông cả vào mình. Nhất định hãy giao bớt một việc cho người khác."
+    },
+    "later": {
+      "headline": "Đặt dần từng việc nặng xuống.",
+      "copy": "Tới lúc đi tìm người để trao lại việc đang gánh. Trao rồi mà điện thoại hỏi han vẫn hay reo."
+    },
+    "elder": {
+      "headline": "Chuyện thường thường thì không làm mình giật mình nữa.",
+      "copy": "Xung quanh có việc gì là mọi người tìm tới trước. Lời nhờ quá sức thì cứ cười rồi từ chối cũng được."
+    }
+  },
+  "정인": {
+    "youth": {
+      "headline": "Gặp một thầy cô sẽ nhớ rất lâu.",
+      "copy": "Có người lớn xuất hiện và cho thấy học cũng vui. Sách đọc và lời nghe được hồi này còn ở lại lâu."
+    },
+    "settle": {
+      "headline": "Vừa đi làm vừa bắt đầu học lại.",
+      "copy": "Tan làm thì đi nghe giảng hoặc ôn thi. Thế nào cũng có một đàn anh, đàn chị kéo mình đi cùng."
+    },
+    "middle": {
+      "headline": "Điều học từ lâu lắm giờ lại có chỗ dùng.",
+      "copy": "Môn từng bị chê là vô ích lại nối sang một việc mới. Giấy tờ phải lo giúp cha mẹ, người lớn cũng nhiều."
+    },
+    "later": {
+      "headline": "Lại ngồi vào bàn học.",
+      "copy": "Bắt đầu môn học hay nhạc cụ đã gác lại từ lâu. Tới chỗ học thì quen thêm bạn mới."
+    },
+    "elder": {
+      "headline": "Được người khác chăm cũng không thấy ngại.",
+      "copy": "Bên cạnh có người hay ghé qua ngó chừng. Chép lại chuyện đời mình thì người nhà sẽ còn đọc đi đọc lại."
+    }
+  },
+  "편인": {
+    "youth": {
+      "headline": "Một mình mày mò thứ chẳng mấy ai biết.",
+      "copy": "Nhạc hay trò chơi, đã mê là phải tới nơi tới chốn. Bình thường im lặng, nhắc đúng chuyện đó là nói không dứt."
+    },
+    "settle": {
+      "headline": "Nghĩ rất lâu xem việc này có hợp không.",
+      "copy": "Đang làm yên chỗ mà vẫn ngó sang một ngành khác hẳn. Càng nghĩ kỹ một mình thì chọn xong càng ít lung lay."
+    },
+    "middle": {
+      "headline": "Được biết tới là người hiểu sâu một mảng.",
+      "copy": "Vấn đề người khác bỏ qua thì mình nhận ra trước. Dịp gặp gỡ ít dần, nên chủ động gọi hỏi thăm trước thì hơn."
+    },
+    "later": {
+      "headline": "Mải mê thú vui yên tĩnh quên cả giờ giấc.",
+      "copy": "Chụp ảnh, câu cá, những việc làm một mình lấp đầy một ngày. Chỗ đông người thì chọn lọc rồi mới đi."
+    },
+    "elder": {
+      "headline": "Ở một mình cũng không buồn chán.",
+      "copy": "Ngày qua ngày lật lại những thứ đã sưu tầm và ghi chép. Thỉnh thoảng có người gọi thì nên đi, vậy mới có chuyện để cười."
+    }
+  }
+}

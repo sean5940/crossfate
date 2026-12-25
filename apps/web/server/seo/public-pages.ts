@@ -1,14 +1,14 @@
 import { typeNames } from "@crossfate/narrate";
 
 import { TYPE_PAGE_LOCALES } from "@/content/type-pages/locales";
-import { enabledLocales, isSupportedLocale } from "@/i18n/config";
+import { enabledLocales, isAppLocale, isSupportedLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { NEWYEAR_LOCALES } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { SANTONG_LOCALES } from "@/i18n/santong-locales";
 import { findCompare } from "@/lib/compareGuide";
 import { DATE_TOOL_ENTRIES, dateToolHref } from "@/lib/date-tools/entries";
-import { SONNAL_MONTHS, SONNAL_PATH, sonnalHref } from "@/lib/date-tools/sonnal";
+import { SONNAL_MONTHS, sonnalHref } from "@/lib/date-tools/sonnal";
 import { LEGAL_SLUGS, legalDocs } from "@/lib/legal";
 import { findGuide, SYSTEM_SLUGS } from "@/lib/systemGuide";
 import { toSlug } from "@/lib/typeSlug";
@@ -44,7 +44,7 @@ export interface PublicPage {
 
 /**
  * 페이지 종류마다 내놓는 언어다 (ADR-0076 2.1·6절). `enabled` 는 켜진 언어 모두라는 뜻이다.
- * 유형 목록은 문구가 있는 언어(`TYPE_PAGE_LOCALES`)에만 있고 산통 뽑기는 번역을 마친 언어(`SANTONG_LOCALES`)에 있다. 만세력·오늘의 일진·택일 화면(ADR-0081 2.1)과 손 없는 날 쪽은 한국어에만 있다. 다른 언어로 열면 이 표를 고친다.
+ * 유형 목록은 문구가 있는 언어(`TYPE_PAGE_LOCALES`)에만 있고 산통 뽑기는 번역을 마친 언어(`SANTONG_LOCALES`)에 있다. 다른 언어로 열면 이 표를 고친다.
  */
 export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | readonly SiteLocale[]>> = {
   home: "enabled",
@@ -59,8 +59,8 @@ export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | read
   newyear: NEWYEAR_LOCALES,
   newyear_family: NEWYEAR_LOCALES,
   newyear_ddi: NEWYEAR_LOCALES,
-  date_tool: ["ko"],
-  sonnal: ["ko"],
+  date_tool: "enabled",
+  sonnal: "enabled",
 };
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -134,17 +134,18 @@ export function listPublicPages(env?: Env): readonly PublicPage[] {
   const familyPaths = new Map(localesOf("newyear_family").map((l) => [l, publicPath(l, "/newyear/family")]));
   if (familyPaths.size > 0) pages.push(entry("newyear_family", "newyear_family", null, familyPaths));
 
-  const dateToolLocales = localesOf("date_tool");
+  const dateToolLocales = localesOf("date_tool").filter(isAppLocale);
   for (const { tool } of DATE_TOOL_ENTRIES) {
-    const paths = new Map(dateToolLocales.map((l) => [l, publicPath(l, dateToolHref(tool))]));
+    const paths = new Map(dateToolLocales.map((l) => [l, dateToolHref(tool, l)]));
     if (paths.size > 0) pages.push(entry(`date_tool:${tool}`, "date_tool", tool, paths));
   }
 
-  const sonnalLocales = localesOf("sonnal");
+  const sonnalLocales = localesOf("sonnal").filter(isAppLocale);
   if (sonnalLocales.length > 0) {
-    const pathsOf = (href: string) => new Map(sonnalLocales.map((l) => [l, publicPath(l, href)]));
-    pages.push(entry("sonnal:index", "sonnal", null, pathsOf(SONNAL_PATH)));
-    for (const month of SONNAL_MONTHS) pages.push(entry(`sonnal:${month}`, "sonnal", month, pathsOf(sonnalHref(month))));
+    for (const month of [null, ...SONNAL_MONTHS]) {
+      const paths = new Map(sonnalLocales.map((l) => [l, sonnalHref(l, month)]));
+      pages.push(entry(`sonnal:${month ?? "index"}`, "sonnal", month, paths));
+    }
   }
 
   if (isIndexingReleased()) {

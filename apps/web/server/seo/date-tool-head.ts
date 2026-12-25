@@ -1,6 +1,7 @@
-// 만세력·오늘의 일진·택일 페이지의 메타와 구조화 데이터. 한국어판만 있다(ADR-0081).
+// 만세력·오늘의 일진·택일 페이지의 메타와 구조화 데이터(ADR-0081).
 import type { Metadata } from "next";
 
+import type { AppLocale } from "@/i18n/config";
 import type { DateTool } from "@/lib/date-tools/entries";
 
 import { alternatesMetadata } from "./alternates";
@@ -14,18 +15,18 @@ function pageOf(tool: DateTool): PublicPage {
   return page;
 }
 
-export function dateToolMetadata(tool: DateTool): Metadata {
+export function dateToolMetadata(tool: DateTool, locale: AppLocale): Metadata {
   const page = pageOf(tool);
-  const title = publicPageTitle(page, "ko");
-  const description = dateToolPageDescription(tool);
+  const title = publicPageTitle(page, locale);
+  const description = dateToolPageDescription(tool, locale);
   return {
     title,
     description,
     openGraph: { title, description, type: "website" },
-    alternates: alternatesMetadata(page, "ko"),
+    alternates: alternatesMetadata(page, locale),
   };
 }
 
-export function dateToolJsonLd(tool: DateTool): ReturnType<typeof webPageJsonLdBlock> {
-  return webPageJsonLdBlock(pageOf(tool), "ko", dateToolPageDescription(tool));
+export function dateToolJsonLd(tool: DateTool, locale: AppLocale): ReturnType<typeof webPageJsonLdBlock> {
+  return webPageJsonLdBlock(pageOf(tool), locale, dateToolPageDescription(tool, locale));
 }

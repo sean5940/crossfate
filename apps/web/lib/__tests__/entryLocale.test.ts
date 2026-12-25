@@ -70,9 +70,9 @@ describe("로케일 없는 주소의 첫 진입 이동 위치", () => {
     }
   });
 
-  it("한국어에만 있는 세 화면은 영어로 고른 접속도 이동하지 않는다", () => {
+  it("날짜 도구 세 화면도 영어로 고른 접속은 영어 주소로 옮긴다", () => {
     for (const path of ["/manse", "/iljin", "/taekil"]) {
-      expect(entryRedirectLocation(new URL(`https://x${path}?a=1`), EN, true), path).toBeNull();
+      expect(entryRedirectLocation(new URL(`https://x${path}?a=1`), EN, true), path).toBe(`/en${path}?a=1`);
     }
   });
 

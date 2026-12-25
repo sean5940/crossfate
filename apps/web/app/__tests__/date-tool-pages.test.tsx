@@ -1,12 +1,16 @@
-// 만세력·오늘의 일진·택일 라우트가 한국어에서만 열리는지 본다(ADR-0081).
+// 만세력·오늘의 일진·택일 라우트가 켜진 언어마다 그 언어로 열리는지 본다(ADR-0081).
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { AppLocale } from "@/i18n/config";
+import { dateToolCopy } from "@/content/date-tools";
 
 import IljinPage, { generateMetadata as iljinMetadata } from "@/app/[locale]/iljin/page";
 import MansePage, { generateMetadata as manseMetadata } from "@/app/[locale]/manse/page";
 import TaekilPage, { generateMetadata as taekilMetadata } from "@/app/[locale]/taekil/page";
 
 vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.setConfig({ testTimeout: 60_000 });
 
 const NOT_FOUND = { digest: "NEXT_HTTP_ERROR_FALLBACK;404" };
@@ -16,8 +20,7 @@ function paramsOf(locale: string) {
 }
 
 beforeEach(() => {
-  // 영어를 켜야 「꺼진 언어라서 404」 가 아니라 「한국어 전용이라서 404」 를 본다.
-  vi.stubEnv("ENABLED_LOCALES", "ko,en");
+  vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,zh-hant,th,vi");
   vi.stubEnv("GLOBAL_LAUNCH", "on");
 });
 
@@ -36,20 +39,41 @@ describe.each([
     expect(await generateMetadata(paramsOf("ko"))).toMatchObject({ title, description, openGraph: { title, description } });
   });
 
-  it("색인을 열면 접두어 없는 대표 주소만 내고 언어 대체 주소는 없다", async () => {
+  it("색인을 열면 접두어 없는 대표 주소와 여섯 언어의 대체 주소를 낸다", async () => {
     vi.stubEnv("SEO_GEO_AEO_INDEXING", "on");
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://crossfate.app");
     const meta = await generateMetadata(paramsOf("ko"));
     expect(meta.alternates?.canonical).toBe(`https://crossfate.app${path}`);
-    expect(Object.keys(meta.alternates?.languages ?? {})).toEqual([]);
+    expect(meta.alternates?.languages).toEqual({
+      ko: `https://crossfate.app${path}`,
+      en: `https://crossfate.app/en${path}`,
+      ja: `https://crossfate.app/ja${path}`,
+      "zh-Hant": `https://crossfate.app/zh-hant${path}`,
+      th: `https://crossfate.app/th${path}`,
+      vi: `https://crossfate.app/vi${path}`,
+      "x-default": `https://crossfate.app${path}`,
+    });
     expect(meta.robots).toBeUndefined();
     const html = renderToStaticMarkup(await Page(paramsOf("ko")));
     expect(html.match(/"@type":"WebPage"/g)).toHaveLength(1);
     expect(html).not.toContain("FAQPage");
   });
 
-  it("영어가 켜져 있어도 영어로 열면 404 오류를 던진다", async () => {
-    await expect(Page(paramsOf("en"))).rejects.toMatchObject(NOT_FOUND);
-    await expect(generateMetadata(paramsOf("en"))).rejects.toMatchObject(NOT_FOUND);
+  it.each(["en", "ja", "zh-hant", "th", "vi"] as const)("%s 로 열면 그 언어의 제목과 설명을 달고 한글이 없다", async (locale: AppLocale) => {
+    const { description: expected, name: heading } = dateToolCopy(locale).tools[path.slice(1) as "manse" | "iljin" | "taekil"];
+    const meta = await generateMetadata(paramsOf(locale));
+    expect(meta.description).toBe(expected);
+    expect(meta.openGraph).toMatchObject({ title: meta.title, description: expected });
+    const html = renderToStaticMarkup(await Page(paramsOf(locale)));
+    expect(html).toContain(heading.replace("'", "&#x27;"));
+    // 언어 고르기의 「한국어」 는 어느 언어에서나 한글이다.
+    expect(`${String(meta.title)} ${html}`.replaceAll("한국어", "")).not.toMatch(/[가-힣]/);
+  });
+
+  it("꺼진 언어로 열면 404 오류를 던진다", async () => {
+    vi.stubEnv("ENABLED_LOCALES", "ko,en");
+    await expect(Page(paramsOf("ja"))).rejects.toMatchObject(NOT_FOUND);
+    await expect(generateMetadata(paramsOf("ja"))).rejects.toMatchObject(NOT_FOUND);
+    expect(Object.keys((await generateMetadata(paramsOf("ko"))).alternates?.languages ?? {})).not.toContain("ja");
   });
 });

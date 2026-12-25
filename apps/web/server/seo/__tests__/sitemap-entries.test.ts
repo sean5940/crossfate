@@ -60,10 +60,12 @@ describe("사이트맵 항목", () => {
     }
   });
 
-  it.each(["manse", "iljin", "taekil"])("%s 화면은 한국어 주소 하나로 들어가고 대체 주소가 없다", (tool) => {
+  it.each(["manse", "iljin", "taekil", "taekil/sonnal"])("%s 화면은 언어마다 한 번 들어가고 서로를 대체 주소로 가리킨다", (path) => {
     const entries = buildSitemap();
-    expect(entries.filter((e) => e.url === `${ORIGIN}/${tool}`)).toEqual([{ url: `${ORIGIN}/${tool}` }]);
-    expect(entries.some((e) => e.url === `${ORIGIN}/en/${tool}`)).toBe(false);
+    const languages = { ko: `${ORIGIN}/${path}`, en: `${ORIGIN}/en/${path}`, "x-default": `${ORIGIN}/${path}` };
+    for (const url of [languages.ko, languages.en]) {
+      expect(entries.filter((e) => e.url === url)).toEqual([{ url, alternates: { languages } }]);
+    }
   });
 
   it("일본어가 켜지면 번역이 있는 화면만 일본어 주소가 더해진다", () => {
@@ -74,7 +76,7 @@ describe("사이트맵 항목", () => {
         .map((e) => new URL(e.url).pathname.split("/")[2] ?? ""),
     );
     // 약관은 한국어와 영어에만 있다.
-    expect([...heads].sort()).toEqual(["", "compare", "guides", "newyear", "santong", "system", "type"]);
+    expect([...heads].sort()).toEqual(["", "compare", "guides", "iljin", "manse", "newyear", "santong", "system", "taekil", "type"]);
     const hub = buildSitemap().find((e) => e.url === `${ORIGIN}/ja/type`);
     expect(hub?.alternates?.languages).toEqual({ ko: `${ORIGIN}/type`, en: `${ORIGIN}/en/type`, ja: `${ORIGIN}/ja/type`, "x-default": `${ORIGIN}/type` });
   });

@@ -8,7 +8,7 @@
  * 막 뽑은 그 탭에서 넘어오면 화선지 판이 접힌 채 시작해 펼쳐지고 풀이 이하는 펼침 끝에 나타난다(ADR-0056 2.4).
  * 회차 줄·단계 이름은 펼침 묶음 밖이라 처음부터 보인다. 공통 틀은 라우트가 두른다.
  * 클라이언트 컴포넌트에는 문자열·숫자와 문자열만 든 객체만 넘긴다. 함수가 든 문구 묶음을 넘기면 운영 렌더가 실패해서
- * 저장 버튼·링크 상자의 문구는 `OmikujiResultActions` 가 클라이언트 쪽에서 붙인다.
+ * 저장 버튼·링크 상자에는 화면 언어의 글만 넘긴다(`omikujiActionTexts`).
  */
 
 import type { JSX } from "react";
@@ -20,6 +20,7 @@ import { omikujiResultPath, type OmikujiLocale } from "@/server/omikuji/paths";
 import type { OmikujiResultView } from "@/server/omikuji/result-view";
 
 import type { OmikujiResultCopy } from "./copy";
+import { omikujiActionTexts } from "./client-texts-by-locale";
 import { omikujiCopy, omikujiForeignCopy } from "./copy-by-locale";
 import { OmikujiDrawTracker } from "./OmikujiDrawTracker";
 import { OmikujiResultActions } from "./OmikujiResultActions";
@@ -102,7 +103,14 @@ export function OmikujiResult(props: {
               </>
             )}
           </p>
-          {original === undefined && <OmikujiResultActions spec={buildShareImageSpec(view, copy)} url={shareUrl} grade={view.grade} />}
+          {original === undefined && (
+            <OmikujiResultActions
+              spec={buildShareImageSpec(view, copy)}
+              url={shareUrl}
+              grade={view.grade}
+              texts={omikujiActionTexts(locale, view.gradeName, false)}
+            />
+          )}
           {view.isPast ? (
             <Button variant="secondary" href={redrawHref} uxKey={keyI4("redraw_past")} className="mt-6">
               {copy.redrawPast}

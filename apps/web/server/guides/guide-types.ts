@@ -4,7 +4,7 @@
  * 해설 글이 있는 언어다. 언어를 더하려면 `content/guides/translations.<언어>.json` 을 넣고 여기 이름을 적는다.
  * 그러면 타입 검사가 `content/guides/translations.ts` 의 빠진 등록 줄을 짚는다.
  */
-export const GUIDE_LANGS = ["ko", "en", "ja"] as const;
+export const GUIDE_LANGS = ["ko", "en", "ja", "zh-hant", "th", "vi"] as const;
 export type GuideLang = (typeof GUIDE_LANGS)[number];
 
 /** 글이 코드에 있는 두 언어를 뺀 나머지다. */

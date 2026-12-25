@@ -18,7 +18,7 @@ import { isTypePageLocale } from "@/content/type-pages/locales";
 import { appLocaleOf, localePath } from "@/i18n/config";
 import { openLocales } from "@/i18n/locale-route";
 import { pageContext } from "@/i18n/server";
-import { koreanOnlyPath } from "@/lib/date-tools/entries";
+import { DATE_TOOL_ENTRIES } from "@/lib/date-tools/entries";
 import { openFeatureEntries } from "@/lib/home/feature-entries";
 import { screenMessages } from "@/lib/i18n/stretch";
 import { homeTermsNotice } from "@/lib/legal";
@@ -72,7 +72,9 @@ export default async function Home({ params }: Params) {
   const t = ui.home;
   // 열린 언어는 빌드 때 박히므로 환경변수 이름을 글자 그대로 적는다.
   const open = openLocales({ ENABLED_LOCALES: process.env.ENABLED_LOCALES });
-  const dateToolsOpen = openFeatureEntries(appLocale, open).some(({ href }) => koreanOnlyPath(href));
+  const dateToolsOpen = openFeatureEntries(appLocale, open).some(({ path }) =>
+    DATE_TOOL_ENTRIES.some((tool) => tool.path === path),
+  );
 
   // 화면 FAQ 와 FAQPage 블록이 이 목록 하나를 함께 쓴다.
   const homePage = findPublicPage("home");

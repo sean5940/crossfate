@@ -96,15 +96,17 @@ describe("한국어 전용 종류", () => {
     const { enabledLocales } = await import("@/i18n/config");
     const pages = await publicPages();
 
-    expect.soft(PAGE_KIND_LOCALES.omikuji, "뽑기 종류의 언어").toEqual(["ko", "en", "ja"]);
-    expect.soft(PAGE_KIND_LOCALES.type_index, "유형 허브 종류의 언어").toEqual(["ko", "en", "ja"]);
+    expect.soft(PAGE_KIND_LOCALES.omikuji, "뽑기 종류의 언어").toEqual(["ko", "en", "ja", "zh-hant", "th", "vi"]);
+    expect.soft(PAGE_KIND_LOCALES.type_index, "유형 허브 종류의 언어").toEqual(["ko", "en", "ja", "zh-hant", "th", "vi"]);
 
     const koreanOnly = (kind: PublicPageKind): boolean => {
       const rule = PAGE_KIND_LOCALES[kind];
       return rule !== "enabled" && rule.length === 1 && rule[0] === "ko";
     };
     const gathered = pages.filter((page) => koreanOnly(page.kind));
-    expect(gathered.map((page) => page.kind), "모은 종류").toEqual(expect.arrayContaining(["date_tool", "sonnal"]));
+    // 지금은 한국어에만 있는 종류가 없다. 날짜 도구와 손 없는 날도 영어 쪽이 있다. 표가 한국어 전용을 다시 정하면 아래 검사가 든다.
+    const dateKinds: readonly PublicPageKind[] = ["date_tool", "sonnal"];
+    expect.soft(pages.filter((page) => dateKinds.includes(page.kind) && !page.paths.has("en")).map((page) => page.key), "영어 쪽이 없는 날짜 화면").toEqual([]);
     expect.soft(gathered.filter((page) => page.paths.has("en")).map((page) => page.key), "영어 경로가 있는 항목").toEqual([]);
 
     const urls = (await sitemapUrls()).map(sameForm);

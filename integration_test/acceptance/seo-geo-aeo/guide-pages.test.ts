@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * 해설 글 페이지 인수 테스트: 세 언어 10편씩과 각 주소(020), 첫 h1 과 짧은 답(023), 체계 비교 펼침(025), 제목·설명 메타(027).
+ * 해설 글 페이지 인수 테스트: 언어마다 10편씩과 각 주소(020), 첫 h1 과 짧은 답(023), 체계 비교 펼침(025), 제목·설명 메타(027).
  */
 
 import { JSDOM } from "jsdom";
@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getGuideArticles } from "@/server/guides/guide-source";
 
 import { absoluteModulePath } from "../open-to-unlock/support/page-env";
-import { ENV_JA, ENV_OPS, PROD_ORIGIN } from "./support/constants";
+import { ENV_GUIDES, GUIDE_LANGS, ENV_OPS, PROD_ORIGIN } from "./support/constants";
 import { G_PAIR } from "./fixtures/guides";
 import { pp } from "./support/public-urls";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
@@ -59,10 +59,10 @@ function guideUrl(lang: string, slug: string): string {
   return PROD_ORIGIN + pp(lang, `/guides/${slug}`);
 }
 
-describe("해설 글 30편", () => {
+describe("해설 글 전부", () => {
   it("TC-seo-geo-aeo-020 한국어·영어·일본어 해설 글이 각 10편이고 각 주소가 그 글을 보인다", async () => {
-    // 일본어 글까지 보려고 일본어를 켠다.
-    stubEnvs({ ...ENV_JA });
+    // 모든 언어의 글을 보려고 글이 있는 언어를 다 켠다.
+    stubEnvs({ ...ENV_GUIDES });
     const ko = await attempt(async () => (await import(/* @vite-ignore */ absoluteModulePath("apps/web/content/guides/articles.ko.ts"))) as { GUIDE_ARTICLES_KO: readonly unknown[] });
     const en = await attempt(async () => (await import(/* @vite-ignore */ absoluteModulePath("apps/web/content/guides/articles.en.ts"))) as { GUIDE_ARTICLES_EN: readonly unknown[] });
     expect(ko.ok, `articles.ko 불러오기 ${ko.ok ? "" : errorText(ko.error)}`).toBe(true);
@@ -71,10 +71,10 @@ describe("해설 글 30편", () => {
     expect(en.ok && en.value.GUIDE_ARTICLES_EN.length, "GUIDE_ARTICLES_EN 길이").toBe(10);
 
     const articles = getGuideArticles();
-    expect(articles.length, "getGuideArticles 글 수").toBe(30);
-    expect(articles.slice(0, 10).every((a) => a.lang === "ko"), "앞 10편이 ko").toBe(true);
-    expect(articles.slice(10, 20).every((a) => a.lang === "en"), "가운데 10편이 en").toBe(true);
-    expect(articles.slice(20).every((a) => a.lang === "ja"), "뒤 10편이 ja").toBe(true);
+    expect(articles.length, "getGuideArticles 글 수").toBe(GUIDE_LANGS.length * 10);
+    GUIDE_LANGS.forEach((lang, index) => {
+      expect(articles.slice(index * 10, index * 10 + 10).every((a) => a.lang === lang), `${index + 1}번째 10편이 ${lang}`).toBe(true);
+    });
     const pairs = articles.map((a) => `${a.lang}|${a.slug}`);
     expect(new Set(pairs).size, "(slug, lang) 중복 없음").toBe(pairs.length);
 
@@ -104,8 +104,8 @@ describe("해설 글 30편", () => {
 
 describe("해설 글 문서 구조", () => {
   it("TC-seo-geo-aeo-023 해설 글의 첫 h1 이 대상 질문을 담고 바로 다음 요소가 짧은 답 문단이다", async () => {
-    // 일본어 글까지 보려고 일본어를 켠다.
-    stubEnvs({ ...ENV_JA });
+    // 모든 언어의 글을 보려고 글이 있는 언어를 다 켠다.
+    stubEnvs({ ...ENV_GUIDES });
     const articles = getGuideArticles();
     expect(articles.length, "검사할 글 수").toBeGreaterThan(0);
 
@@ -162,8 +162,8 @@ describe("체계 비교 펼침", () => {
 
 describe("해설 글 메타", () => {
   it("TC-seo-geo-aeo-027 해설 글의 제목·설명 메타가 그 글의 것이고 서로 겹치지 않는다", async () => {
-    // 일본어 글까지 보려고 일본어를 켠다.
-    stubEnvs({ ...ENV_JA });
+    // 모든 언어의 글을 보려고 글이 있는 언어를 다 켠다.
+    stubEnvs({ ...ENV_GUIDES });
     const articles = getGuideArticles();
     expect(articles.length, "검사할 글 수").toBeGreaterThan(0);
 

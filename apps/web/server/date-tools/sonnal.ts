@@ -1,7 +1,9 @@
 // 한 달의 손 없는 날 달력과 그 달에만 맞는 글을 만든다. 손 없는 날 판정은 엔진 것을 그대로 쓴다.
-import { isSonFreeDay, solarToLunar, taekilRuleLines } from "@crossfate/engines/date-tools";
-import { withJosa } from "@crossfate/narrate";
+import { isSonFreeDay, solarToLunar } from "@crossfate/engines/date-tools";
 
+import { dateWords } from "@/components/date-tools/messages";
+import type { DateToolCopy } from "@/content/date-tools";
+import { fmt } from "@/i18n/format";
 import { SONNAL_MONTHS, type SonnalMonth } from "@/lib/date-tools/sonnal";
 
 type Lunar = NonNullable<ReturnType<typeof solarToLunar>>;
@@ -22,15 +24,6 @@ export interface SonnalCalendar {
   sonFreeDays: readonly SonnalDay[];
 }
 
-/** 택일 화면이 보이는 규칙 글과 같은 글이다. */
-export const SON_RULE_TEXT: string = taekilRuleLines("move").find(({ key }) => key === "son")?.text ?? "";
-
-const WEEKDAYS = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
-
-export function weekdayName(weekday: number): string {
-  return WEEKDAYS[weekday] ?? "";
-}
-
 export function isWeekend({ weekday }: Pick<SonnalDay, "weekday">): boolean {
   return weekday === 0 || weekday === 6;
 }
@@ -42,13 +35,8 @@ function lunarOf(date: Date): Lunar {
   return lunar;
 }
 
-function numbersOf(month: SonnalMonth): { year: number; monthNo: number } {
-  const [year = 0, monthNo = 0] = month.split("-").map(Number);
-  return { year, monthNo };
-}
-
 export function sonnalCalendar(month: SonnalMonth): SonnalCalendar {
-  const { year, monthNo } = numbersOf(month);
+  const [year = 0, monthNo = 0] = month.split("-").map(Number);
   const length = new Date(Date.UTC(year, monthNo, 0)).getUTCDate();
   const days = Array.from({ length }, (_, index): SonnalDay => {
     const date = new Date(Date.UTC(year, monthNo - 1, index + 1));
@@ -64,71 +52,88 @@ export function sonnalCalendar(month: SonnalMonth): SonnalCalendar {
   return { month, days, sonFreeDays: days.filter(({ sonFree }) => sonFree) };
 }
 
-/** 「2027년 1월」 이다. */
-export function sonnalMonthName(month: SonnalMonth): string {
-  const { year, monthNo } = numbersOf(month);
-  return `${year}년 ${monthNo}월`;
+/** 「2027년 1월」, 「January 2027」 이다. */
+export function sonnalMonthName({ date }: DateToolCopy, month: SonnalMonth): string {
+  return dateWords(date, month).yearMonth;
 }
 
-function lunarMonthName({ month, leap }: Lunar): string {
-  return `음력 ${leap ? "윤" : ""}${month}월`;
+function lunarMonthName({ sonnal }: DateToolCopy, { month, leap }: Lunar): string {
+  return fmt(leap ? sonnal.lunarMonthLeap : sonnal.lunarMonth, { m: month });
+}
+
+/** 영어 날짜의 「1st」 꼴이다. 다른 언어 글은 `{day}` 만 쓴다. */
+function ordinal(day: number): string {
+  const teen = day >= 11 && day <= 13;
+  return `${day}${(teen ? undefined : ["th", "st", "nd", "rd"][day % 10]) ?? "th"}`;
 }
 
 /** 「6일, 7일, 16일」 이다. */
-export function sonnalDates({ sonFreeDays }: SonnalCalendar): string {
-  return sonFreeDays.map(({ day }) => `${day}일`).join(", ");
+export function sonnalDates({ sonnal }: DateToolCopy, { sonFreeDays }: SonnalCalendar): string {
+  return sonFreeDays.map(({ day }) => fmt(sonnal.dayItem, { day })).join(sonnal.separator);
 }
 
-/** 날짜와 헷갈리지 않게 개수는 「여섯 날」 로 적는다. 한 달에 다섯에서 일곱 날이 든다. */
-const COUNT_WORDS: Readonly<Record<number, string>> = { 4: "네", 5: "다섯", 6: "여섯", 7: "일곱" };
-
-export function sonnalCount({ sonFreeDays: { length } }: SonnalCalendar): string {
-  return `${COUNT_WORDS[length] ?? length} 날`;
+/** 날짜와 헷갈리지 않게 개수는 「여섯 날」 처럼 글로 적는다. 한 달에 다섯에서 일곱 날이 든다. */
+export function sonnalCount({ sonnal }: DateToolCopy, { sonFreeDays: { length } }: SonnalCalendar): string {
+  return (sonnal.counts as Readonly<Record<string, string>>)[length] ?? String(length);
 }
 
-export function sonnalLead(calendar: SonnalCalendar): string {
-  return `${sonnalDates(calendar)}이에요. 모두 ${sonnalCount(calendar)}이에요.`;
+export function sonnalLead(copy: DateToolCopy, calendar: SonnalCalendar): string {
+  return fmt(copy.sonnal.lead, { dates: sonnalDates(copy, calendar), count: sonnalCount(copy, calendar) });
 }
 
-function weekendFact({ sonFreeDays }: SonnalCalendar): string {
-  const names = sonFreeDays.filter(isWeekend).map(({ day, weekday }) => `${day}일 ${weekdayName(weekday)}`);
-  if (names.length === 0) return "이달의 손 없는 날은 모두 평일이에요.";
-  const last = names.at(-1) ?? "";
-  const list = names.length === 1 ? last : `${withJosa(names.slice(0, -1).join(", "), "과")} ${last}`;
-  return `주말과 겹치는 날은 ${list}이에요.`;
+function weekendFact({ sonnal, date }: DateToolCopy, { sonFreeDays }: SonnalCalendar): string {
+  const names = sonFreeDays
+    .filter(isWeekend)
+    .map(({ day, weekday }) =>
+      fmt(sonnal.weekendItem, { day, ordinal: ordinal(day), weekday: date.weekdays[weekday] ?? "" }),
+    );
+  const last = names.at(-1);
+  if (last === undefined) return sonnal.noWeekend;
+  const list =
+    names.length === 1 ? last : fmt(sonnal.lastJoin, { list: names.slice(0, -1).join(sonnal.separator), last });
+  return fmt(sonnal.weekendDays, { list });
 }
 
-function lunarSpanFact({ days }: SonnalCalendar): string {
+function lunarSpanFact({ sonnal }: DateToolCopy, { days }: SonnalCalendar): string {
   const [first, last] = [days[0], days.at(-1)];
   if (!first || !last) return "";
-  return `음력으로는 ${first.lunar.month}월 ${first.lunar.day}일부터 ${last.lunar.month}월 ${last.lunar.day}일까지예요.`;
+  const lunarDay = ({ lunar }: SonnalDay) => fmt(sonnal.lunarDay, { m: lunar.month, day: lunar.day });
+  return fmt(sonnal.lunarSpan, { from: lunarDay(first), to: lunarDay(last) });
 }
 
 /** 이달에 29일이 든 음력 달마다 그 달이 큰달인지 작은달인지 적는다. */
-function lunarMonthEndFacts({ days }: SonnalCalendar): string[] {
+function lunarMonthEndFacts(copy: DateToolCopy, { days }: SonnalCalendar): string[] {
   return days
     .filter(({ lunar }) => lunar.day === 29)
     .map(({ date, lunar }) => {
       const next = new Date(`${date}T00:00:00Z`);
       next.setUTCDate(next.getUTCDate() + 1);
-      const name = lunarMonthName(lunar);
-      if (lunarOf(next).day !== 30) return `${name}은 29일까지라 30일이 없어요. 그래서 그달 끝에는 손 없는 날이 하루뿐이에요.`;
-      return `${name}은 30일까지 있어 29일과 30일이 이틀 이어서 손 없는 날이에요.`;
+      const { shortMonth, longMonth } = copy.sonnal;
+      return fmt(lunarOf(next).day === 30 ? longMonth : shortMonth, { lunarMonth: lunarMonthName(copy, lunar) });
     });
 }
 
-function lunarMonthStartFact({ days }: SonnalCalendar): string {
+function lunarMonthStartFact(copy: DateToolCopy, { days }: SonnalCalendar): string {
+  const { monthStart, monthStartItem, separator } = copy.sonnal;
   const starts = days.filter(({ lunar }) => lunar.day === 1);
   if (starts.length === 0) return "";
-  return `${starts.map(({ day, lunar }) => `${lunarMonthName(lunar)} 1일은 이달 ${day}일`).join(", ")}이에요.`;
+  const items = starts.map(({ day, lunar }) =>
+    fmt(monthStartItem, { lunarMonth: lunarMonthName(copy, lunar), day, ordinal: ordinal(day) }),
+  );
+  return fmt(monthStart, { items: items.join(separator) });
+}
+
+/** 문장을 잇는다. 온점이 한 칸을 차지하는 일본어와 중국어에는 띄어쓰기를 넣지 않는다. */
+function joinSentences(sentences: readonly string[]): string {
+  return sentences.filter((text) => text !== "").reduce((joined, next) => `${joined}${joined.endsWith("\u3002") ? "" : " "}${next}`);
 }
 
 /** 그 달에만 맞는 글이다. 달마다 글이 달라 같은 쪽이 되풀이되지 않는다. */
-export function sonnalFacts(calendar: SonnalCalendar): readonly string[] {
+export function sonnalFacts(copy: DateToolCopy, calendar: SonnalCalendar): readonly string[] {
   return [
-    weekendFact(calendar),
-    [lunarSpanFact(calendar), lunarMonthStartFact(calendar)].filter((text) => text !== "").join(" "),
-    ...lunarMonthEndFacts(calendar),
+    weekendFact(copy, calendar),
+    joinSentences([lunarSpanFact(copy, calendar), lunarMonthStartFact(copy, calendar)]),
+    ...lunarMonthEndFacts(copy, calendar),
   ];
 }
 
