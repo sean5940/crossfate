@@ -25,6 +25,7 @@ import { getSaleContext } from "@/server/global-launch/access-country-source";
 import { formatPriceLine, resolveSaleOffer, withOfferPrice, withOfferProduct } from "@/server/global-launch/sale-offer";
 import { ReportArea } from "@/components/open-step/ReportArea";
 import { BirthPlaceRow } from "@/components/place/BirthPlaceRow";
+import { MethodLink } from "@/components/method/MethodLink";
 import { getGuideCardMessages, PurchaseGuideCard } from "@/components/premium/PurchaseGuideCard";
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
 import { LuckReportView } from "@/components/PremiumReports";
@@ -403,6 +404,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
           </div>
         ))}
         {sourceNotes.map((note) => <SourceNote key={note.system} note={note} locale={locale} />)}
+        <MethodLink locale={locale} uxKey="ux.method.01.from_result" />
       </div>
     ),
   };
