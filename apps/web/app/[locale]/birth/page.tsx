@@ -46,6 +46,7 @@ export default async function BirthPage({ params, searchParams }: PageProps) {
   const intent = app === null ? null : parseStartIntent(query?.[START_INTENT_PARAM], app);
   // 이미 궁합으로 시작한 사람에게는 그리지 않는다.
   const matchLink = app === null || intent === "match" ? null : birthMatchHref(app);
+  const start = app === null || intent === null ? null : getStartIntentMessages(app, intent);
   const privacy = getFormPrivacyMessages(app ?? "en");
   const consentCopy = birthConsentCopy(locale);
   // 기준 나이는 요청마다 읽는다. 위 `visitorCountry` 가 요청 헤더를 읽어 이 페이지는 요청 때 그린다.
@@ -60,15 +61,14 @@ export default async function BirthPage({ params, searchParams }: PageProps) {
           <CalcStartTracker />
 
           <div data-ux-key={`${KEY}.intent_form`} className="mt-6 space-y-6">
-            {intent !== null && app !== null && (
-              <BirthIntentNotice messages={getStartIntentMessages(app, intent)} />
-            )}
+            {start && <BirthIntentNotice messages={start} />}
 
             {/* 옛 Key 는 한 요소에 둘을 달 수 없어 폼을 감싼 div 에 둔다. 새 Key 는 form 자체에 단다. */}
             <div data-ux-key={uxKeyGL("01", "birth_form")}>
               <BirthForm
                 action={createReading}
-                submitLabel={t.submit}
+                // 궁합으로 시작한 사람은 결과가 아니라 보낼 링크를 받으러 간다.
+                submitLabel={start && "submit" in start ? start.submit : t.submit}
                 defaultCountry={country}
                 uxKeys={{
                   form: formUxKey("02", "birth_form"),

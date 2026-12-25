@@ -34,8 +34,8 @@
   },
   "startMatch": {
     "birthTitle": "開始看合盤",
-    "birthLead": "先輸入你的出生日期。結果打開後，會直接帶你到邀請對方的步驟。",
-    "slotHeading": "從這裡開始看合盤"
+    "birthLead": "先輸入你的出生日期，接著就會出現可以傳給朋友的連結。",
+    "submit": "產生我的連結"
   },
   "resultHeader": { "titleWithName": "{nickname}的運勢" },
   "formPrivacy": {

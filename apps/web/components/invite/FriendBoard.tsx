@@ -7,6 +7,7 @@ import type { Locale } from "@crossfate/narrate";
 
 import { KR_BODY, KR_BRAND, KR_LABEL } from "@/components/newyear/kr-ui";
 import { TypeFace } from "@/components/TypeFace";
+import { Button } from "@/components/ui/Button";
 import { Patch } from "@/components/ui/Patch";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
@@ -30,7 +31,15 @@ function slotNote(copy: FriendBoardCopy, { people, capped }: Pick<FriendBoard, "
   return capped ? copy.slotNoteCapped : copy.slotNote;
 }
 
-export function BoardSlots({ locale, board }: { locale: Locale; board: Pick<FriendBoard, "people" | "slots" | "capped"> }): JSX.Element {
+export function BoardSlots({
+  locale,
+  board,
+  resultId,
+}: {
+  locale: Locale;
+  board: Pick<FriendBoard, "people" | "slots" | "capped">;
+  resultId: string;
+}): JSX.Element {
   const copy = friendBoardCopy(locale);
   const empty = board.people.length === 0;
   const note = slotNote(copy, board);
@@ -61,6 +70,10 @@ export function BoardSlots({ locale, board }: { locale: Locale; board: Pick<Frie
           {note}
         </p>
       )}
+      {/* 궁합으로 시작한 사람은 결과 화면을 거치지 않고 여기로 온다. 자기 풀이로 갈 길을 둔다. */}
+      <Button variant="link" href={localePath(locale, `/result/${resultId}`)} uxKey={friendBoardUxKey("01", "my_result")}>
+        {copy.myResult}
+      </Button>
     </Patch>
   );
 }

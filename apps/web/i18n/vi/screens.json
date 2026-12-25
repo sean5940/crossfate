@@ -34,8 +34,8 @@
   },
   "startMatch": {
     "birthTitle": "Bắt đầu xem hợp đôi",
-    "birthLead": "Trước tiên, hãy nhập ngày sinh của bạn. Kết quả sẽ mở ngay ở bước mời người kia.",
-    "slotHeading": "Bắt đầu xem hợp đôi tại đây"
+    "birthLead": "Trước tiên, hãy nhập ngày sinh của bạn. Bạn sẽ có ngay một liên kết để gửi cho bạn bè.",
+    "submit": "Tạo liên kết của tôi"
   },
   "resultHeader": { "titleWithName": "Vận của {nickname}" },
   "formPrivacy": {

@@ -34,8 +34,8 @@
   },
   "startMatch": {
     "birthTitle": "相性占いを始めます",
-    "birthLead": "まず自分の生年月日を入れてください。結果が出たら、そのまま相性の招待に進みます。",
-    "slotHeading": "ここから相性占いを始めます"
+    "birthLead": "まず自分の生年月日を入れてください。友だちに送るリンクがすぐに出ます。",
+    "submit": "リンクを作る"
   },
   "resultHeader": { "titleWithName": "{nickname}さんの運勢" },
   "formPrivacy": {

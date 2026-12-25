@@ -7,7 +7,7 @@ import { missingBirthConsents } from "@/lib/birth-consent";
 import { cleanNickname } from "@/lib/nickname";
 import { grantOwnership, isOwner } from "@/lib/ownership";
 import { errorFieldOf, parseBirthFields, type ErrorField, type ParseResult } from "@/lib/parse";
-import { asAppLocale, parseStartIntent, resultPathAfterBirth, START_INTENT_PARAM } from "@/lib/start-intent";
+import { asAppLocale, parseStartIntent, pathAfterBirth, START_INTENT_PARAM } from "@/lib/start-intent";
 import { findMatchBetween, getReading, listMatchesOf, saveMatch, saveReading, type StoredReading } from "@/lib/store";
 import { checkBirthAge } from "@/server/age-gate/check";
 import { underAgeNoticeText } from "@/server/age-gate/notice";
@@ -102,7 +102,7 @@ export async function submitReading(formData: FormData): Promise<SubmitResult> {
   const intent = app === null ? null : parseStartIntent(formData.get(START_INTENT_PARAM), app);
   const path =
     app !== null && intent !== null
-      ? resultPathAfterBirth(app, reading.id, intent)
+      ? pathAfterBirth(app, reading.id, intent)
       : localePath(locale, `/result/${reading.id}`);
   return { ok: true, id: reading.id, path };
 }

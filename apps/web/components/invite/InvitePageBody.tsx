@@ -4,7 +4,7 @@
  * 초대를 만든 사람은 제목 → 리드 → 보낼 링크 상자 → 모인 궁합 → 「궁합을 이렇게 봐요」 → 폼 순이다.
  * 그려지면 `invite_view` 를 역할과 함께 한 번 보낸다. 문구는 `i18n/epic-20261104-forms.json` 에서 읽는다.
  */
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 import { KR_BODY, KR_HEADLINE } from "@/components/newyear/kr-ui";
@@ -19,7 +19,7 @@ import type { InviteRole } from "@/server/invite/invite-role";
 export interface InvitePageBodyProps {
   role: InviteRole;
   title: string;
-  lead: string;
+  lead: ReactNode;
   /** 전에 넣은 생년월일로 바로 보는 단추다. 이 브라우저에서 결과를 만든 적이 있는 받은 사람에게만 있다. */
   oneTap?: JSX.Element | null;
   /** 리드 아래에 덧붙이는 한 줄이다. 카카오톡 안에서 연 사람에게만 있다. */

@@ -209,7 +209,7 @@ export default async function InvitePage({ params }: Params) {
         board={
           board && (
             <>
-              <BoardSlots locale={locale} board={board} />
+              <BoardSlots locale={locale} board={board} resultId={id} />
               {board.people.length > 0 && <BoardPeople locale={locale} people={board.people} />}
             </>
           )
@@ -221,10 +221,16 @@ export default async function InvitePage({ params }: Params) {
 }
 
 /** 목록을 읽지 못한 때는 아무도 없는 때와 같은 글이다. */
-function ownerLead(copy: FriendBoardCopy, board: FriendBoard | null): string {
+function ownerLead(copy: FriendBoardCopy, board: FriendBoard | null): ReactNode {
   if (board === null) return copy.leadNone;
   const [latest] = board.people;
   if (latest === undefined) return board.elsewhere === null ? copy.leadNone : copy.elsewhere;
   const { length: count } = board.people;
-  return count === 1 ? fmt(copy.leadOne, { name: latest.name }) : fmt(copy.leadMany, { count, name: latest.name });
+  if (count === 1) return fmt(copy.leadOne, { name: latest.name });
+  return (
+    <>
+      {fmt(copy.leadMany, { count })} {/* 좁은 화면에서 「최근에 본 / 사람」 으로 갈라지지 않게 한 덩어리로 둔다. */}
+      <span className="inline-block">{fmt(copy.latest, { name: latest.name })}</span>
+    </>
+  );
 }

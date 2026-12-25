@@ -33,15 +33,15 @@ export const START_COPY = {
     },
     match: {
       birthTitle: START_INTENT_MESSAGES.ko.match!.birthTitle,
-      birthLead: "먼저 내 생년월일을 넣어요. 결과가 나오면 궁합 초대 자리로 바로 가요.",
-      slotHeading: START_INTENT_MESSAGES.ko.match!.slotHeading,
+      birthLead: "먼저 내 생년월일을 넣어요. 친구들에게 보낼 링크가 바로 나와요.",
+      submit: "내 링크 만들기",
     },
   },
   en: {
     match: {
       birthTitle: "Start a compatibility reading",
-      birthLead: "First, add your birth date. Your result opens right at the invite step.",
-      slotHeading: "Start your compatibility reading here",
+      birthLead: "First, add your birth date. You'll get a link to send to your friends.",
+      submit: "Get my link",
     },
   },
 } as const;
@@ -177,10 +177,8 @@ export async function assertCopyEqualsAdrConstants(groups: readonly CopyGroup[] 
     const start = await import("@/components/start-intent/messages");
     for (const [locale, intents] of Object.entries(START_COPY)) {
       for (const [intent, copy] of Object.entries(intents)) {
-        const actual = start.START_INTENT_MESSAGES[locale as "ko" | "en"][intent as "group" | "match"];
-        same(`START_INTENT_MESSAGES.${locale}.${intent}.birthTitle`, copy.birthTitle, actual?.birthTitle);
-        same(`START_INTENT_MESSAGES.${locale}.${intent}.birthLead`, copy.birthLead, actual?.birthLead);
-        same(`START_INTENT_MESSAGES.${locale}.${intent}.slotHeading`, copy.slotHeading, actual?.slotHeading);
+        const actual = start.START_INTENT_MESSAGES[locale as "ko" | "en"][intent as "group" | "match"] as Record<string, string> | undefined;
+        for (const [name, text] of Object.entries(copy)) same(`START_INTENT_MESSAGES.${locale}.${intent}.${name}`, text, actual?.[name]);
       }
     }
   }
