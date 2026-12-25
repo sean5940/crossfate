@@ -149,10 +149,13 @@ export default async function InvitePage({ params }: Params) {
   );
 
   // 보낼 링크 상자는 초대를 만든 브라우저에만 그린다. 주소 표시는 서버가 만들고 복사·공유는 `InviteLink` 가 브라우저 주소로 한다.
+  // 내 링크를 시험한 브라우저면 친구들이 모인 처음 링크를 보낸다. 모인 사람이 이 브라우저에 보인다는 안내는 그때 맞지 않는다.
+  const elsewhere = board?.elsewhere ?? null;
+  const sendId = elsewhere ?? id;
   const sendLinkBox =
     role === "owner" ? (
-      <SendLinkBox title={ui.inviteLink.title} url={await inviteUrl(id)} note={boardCopy.sendNote}>
-        <InviteLink readingId={id} copy={sendCopyOf(boardCopy)} image={inviteShareImage(locale)} kakaoKey={kakaoKeyFor(locale)} />
+      <SendLinkBox title={ui.inviteLink.title} url={await inviteUrl(sendId)} note={elsewhere === null ? boardCopy.sendNote : undefined}>
+        <InviteLink readingId={sendId} copy={sendCopyOf(boardCopy)} image={inviteShareImage(locale)} kakaoKey={kakaoKeyFor(locale)} />
       </SendLinkBox>
     ) : null;
 
@@ -164,8 +167,8 @@ export default async function InvitePage({ params }: Params) {
         {await openOutside(id)}
       </p>
     );
-  } else if (inKakao && board?.elsewhere) {
-    leadLink = await openOutside(board.elsewhere);
+  } else if (inKakao && elsewhere !== null) {
+    leadLink = await openOutside(elsewhere);
   }
 
   return (

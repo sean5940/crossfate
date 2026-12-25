@@ -4,7 +4,7 @@
  * 예외는 `elsewhere` 하나다. 내가 시험 삼아 넣은 링크의 아이디라 이 브라우저가 이미 아는 값이다.
  */
 import { crossRead } from "@crossfate/axes";
-import { computeAll, type BirthInput } from "@crossfate/engines";
+import { computeAll } from "@crossfate/engines";
 import { matchRead, pickBoard, type BoardAxis, type BoardLine } from "@crossfate/match";
 import { honor, type Locale } from "@crossfate/narrate";
 
@@ -14,8 +14,7 @@ import { listMatchesOf, type MatchWithReadings, type StoredReading } from "@/lib
 import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 import { readRequestCookieHeader } from "@/server/result-view/request-cookie";
 
-/** 한 화면에서 읽는 궁합 수다. 사람마다 체계를 모두 계산하므로 위를 막아 둔다. */
-export const FRIEND_BOARD_LIMIT = 200;
+import { FRIEND_BOARD_LIMIT, isMyTest, personKey } from "./same-person";
 
 export interface FriendBoardPerson {
   matchId: string;
@@ -41,19 +40,6 @@ export interface FriendBoardNames {
   locale: Locale;
   someone: string;
   inviter: string;
-}
-
-/** 열쇠 차례만 다른 입력을 같다고 본다. */
-function inputKey(input: BirthInput): string {
-  const entries = Object.entries(input).filter(([, value]) => value !== undefined);
-  return JSON.stringify(entries.sort(([a], [b]) => (a < b ? -1 : 1)));
-}
-
-function isMyTest(me: StoredReading, other: StoredReading, owned: ReadonlySet<string>): boolean {
-  const mine = cleanNickname(me.nickname);
-  const theirs = cleanNickname(other.nickname);
-  if (mine !== undefined && mine === theirs && me.input.date === other.input.date) return true;
-  return inputKey(me.input) === inputKey(other.input) && (!mine || !theirs || owned.has(other.id));
 }
 
 /** 겹치는 이름 뒤에 번호를 붙인다. 먼저 본 사람이 1 이고 이미 있는 이름과 같아지는 번호는 건너뛴다. */
@@ -89,7 +75,7 @@ export function buildFriendBoard(
       if (invitedMe) testedAt ??= match.a.id;
       continue;
     }
-    const person = JSON.stringify([cleanNickname(other.nickname) ?? null, inputKey(other.input)]);
+    const person = personKey(other);
     if (seen.has(person)) continue;
     seen.add(person);
     kept.push({ match, other, invitedMe });

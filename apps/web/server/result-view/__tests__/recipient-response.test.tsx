@@ -84,6 +84,7 @@ vi.mock("@/server/groups/group-store", async (importOriginal) => ({
 }));
 
 import { splitNoticeSentences } from "@/components/forms/PrivacySummary";
+import { InviteLink } from "@/components/InviteLink";
 import { matchWithLabel, recipientCopy, typeOfLabel } from "@/components/recipient/copy";
 import { I18nProvider } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
@@ -298,6 +299,20 @@ const pageOf = async (name: "match" | "invite") =>
     ? (await import("@/app/[locale]/match/[id]/page")).default
     : (await import("@/app/[locale]/invite/[id]/page")).default) as unknown as Page;
 
+/** 화면이 `component` 에 넘긴 값이다. 브라우저 부품이 받는 값은 HTML 에 나오지 않아 요소 나무에서 찾는다. */
+function propsOf<P>(node: unknown, component: (props: P) => unknown): P {
+  const walk = (value: unknown): P | undefined => {
+    if (typeof value !== "object" || value === null) return undefined;
+    if (Array.isArray(value)) return value.map(walk).find((found) => found !== undefined);
+    const { type, props } = value as { type?: unknown; props?: object };
+    if (type === component) return props as P;
+    return props && walk(Object.values(props));
+  };
+  const props = walk(node);
+  if (props === undefined) throw new Error("화면에 그 부품이 없다");
+  return props;
+}
+
 /** 문서에서 앞에 있는 순서대로 Key 를 늘어놓는다. */
 const orderOf = (html: string, keys: readonly string[]) =>
   [...keys].filter((key) => html.includes(`"${key}"`)).sort((a, b) => html.indexOf(`"${a}"`) - html.indexOf(`"${b}"`));
@@ -432,7 +447,29 @@ describe("받은 사람에게 맞춘 화면", () => {
     }
   });
 
-  it("지난 주를 산 궁합은 그 주의 링크가 이번 주 자리의 뒤 조각으로 가고 이 궁합만 지우는 칸이 없다", async () => {
+  it("자기 링크를 시험한 브라우저에는 초대받은 사람의 조각 대신 만든 사람과 같은 차례로 보인다", async () => {
+    const match = await pageOf("match");
+    const keys = ["ux.friend_board.02.guest_link", "season-basis", "ux.epic_20261104.07.share_box", "ux.recipient_screens.02.maker_invite"];
+    const order = async () => orderOf(await pageHtml(match, "ko", "m-1"), keys);
+    held.cookie = await ownerCookieHeader(["r-b"]);
+    expect(await order()).toEqual([keys[0], keys[1], keys[2]]);
+
+    held.readings.set("r-b", { ...(held.readings.get("r-a") as StoredReading), id: "r-b", nickname: "지민" });
+    expect(await order()).toEqual([keys[1], keys[2], keys[3]]);
+  });
+
+  it.each(LOCALES)("%s: 궁합 화면의 결과 지우기는 이 궁합만 지우기와 이름이 갈린다", async (locale) => {
+    const { deleteMatch, deleteMine } = friendBoardCopy(locale);
+    const summaries = (html: string) => [...new JSDOM(html).window.document.querySelectorAll("summary")].map((s) => s.textContent);
+    const usual = getMessages(locale).ui.deleteReading.summary;
+    held.cookie = await ownerCookieHeader(["r-a"]);
+    const onMatch = summaries(await pageHtml(await pageOf("match"), locale, "m-1"));
+    expect(onMatch.slice(-2)).toEqual([deleteMatch.summary, deleteMine.summary]);
+    expect(onMatch).not.toContain(usual);
+    expect(summaries(await resultHtml(locale, "r-a"))).toContain(usual);
+  });
+
+  it("지난 주를 산 궁합은 그 주의 링크가 고른 주의 자리로 가고 이 궁합만 지우는 칸이 없다", async () => {
     const at = new Date("2026-11-09T01:00:00.000Z");
     const record: PurchaseRecord = {
       id: "p-1", product: "week-deep", subjectId: "m-1", periodKey: "2026-11-09", viewerResultId: null, amount: 1000, paymentKey: "k-1",
@@ -441,12 +478,17 @@ describe("받은 사람에게 맞춘 화면", () => {
     };
     held.purchases = [record];
     held.cookie = await ownerCookieHeader(["r-a"]);
-    const html = await pageHtml(await pageOf("match"), "ko", "m-1");
+    const match = await pageOf("match");
+    const html = await pageHtml(match, "ko", "m-1");
     const doc = new JSDOM(html).window.document;
     const links = [...doc.querySelectorAll('[data-ux-key="ux.fortune_calendar.01.past_week_item"]')].map((a) => a.getAttribute("href"));
-    expect(links).toEqual(["/match/m-1?week=2026-11-09#week-more"]);
+    expect(links).toEqual(["/match/m-1?week=2026-11-09#week-picked"]);
     expect(html).not.toContain("ux.friend_board.02.delete_match");
-    expect(doc.querySelector("#week-more [data-ux-key]")?.getAttribute("data-ux-key")).toBe("ux.fortune_calendar.01.next_change_notice");
+    expect(doc.querySelector("#week-picked")).toBeNull();
+
+    const picked = await match({ params: Promise.resolve({ locale: "ko", id: "m-1" }), searchParams: Promise.resolve({ week: "2026-11-09" }) });
+    const area = new JSDOM(await htmlOf("ko", picked)).window.document.querySelector("#week-picked + [data-ux-key]");
+    expect(area?.getAttribute("data-ux-key")).toBe("ux.fortune_calendar.01.deep_area");
   });
 
   it.each(LOCALES)("%s: 결과 화면의 「친구들과 궁합 보기」 는 만든 사람에게만 있다", async (locale) => {
@@ -591,8 +633,9 @@ describe("초대를 만든 사람의 화면", () => {
       return { id: `m-same-${i}`, a: "r-a", b: id };
     });
     const { doc } = await ownerDoc("ko");
-    for (const names of slotRows(doc)) expect(["친구0님, 친구1님, 친구2님\u00a0+1", "아직 비어 있어요"]).toContain(names);
-    expect(slotRows(doc)).toContain("친구0님, 친구1님, 친구2님\u00a0+1");
+    const full = "친구0님, 친구1님, 친구2님\u00a0외 1명";
+    for (const names of slotRows(doc)) expect([full, "아직 비어 있어요"]).toContain(names);
+    expect(slotRows(doc)).toContain(full);
   });
 
   it.each(LOCALES)("%s: 상대의 결과 아이디와 생일이 응답에 없다", async (locale) => {
@@ -626,6 +669,24 @@ describe("초대를 만든 사람의 화면", () => {
     const url = new URL(outside((await ownerDoc("ko")).doc)!);
     expect(url.protocol).toBe("kakaotalk:");
     expect(url.searchParams.get("url")).toMatch(/\/invite\/r-first$/);
+  });
+
+  it("남의 링크에 넣은 내 시험만 있으면 친구들이 모인 처음 링크를 보낸다", async () => {
+    const sent = async () => {
+      const { doc } = await ownerDoc("ko");
+      const box = at(doc, SEND)!;
+      const page = await (await pageOf("invite"))({ params: Promise.resolve({ locale: "ko", id: "r-a" }), searchParams: Promise.resolve({}) });
+      return {
+        shown: box.querySelector('[data-ux-key$="invite_url"]')?.textContent?.replace(/^.*\/invite\//, ""),
+        button: propsOf(page, InviteLink).readingId,
+        note: box.textContent?.includes(friendBoardCopy("ko").sendNote),
+      };
+    };
+    expect(await sent()).toEqual({ shown: "r-a", button: "r-a", note: true });
+
+    held.readings.set("r-first", { ...(held.readings.get("r-a") as StoredReading), id: "r-first" });
+    held.matches = [{ id: "m-9", a: "r-first", b: "r-a" }];
+    expect(await sent()).toEqual({ shown: "r-first", button: "r-first", note: false });
   });
 
   it.each(LOCALES)("%s: 채운 단추는 보내기 하나이고 어두운 판에서도 갈라져 보이는 조각에 있다", async (locale) => {

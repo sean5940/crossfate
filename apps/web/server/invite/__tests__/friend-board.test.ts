@@ -11,7 +11,8 @@ const listMatchesOf = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/store", () => ({ listMatchesOf }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers(), cookies: async () => ({ get: () => undefined }) }));
 
-import { buildFriendBoard, FRIEND_BOARD_LIMIT, loadFriendBoard, type FriendBoardNames } from "../friend-board";
+import { buildFriendBoard, loadFriendBoard, type FriendBoardNames } from "../friend-board";
+import { FRIEND_BOARD_LIMIT } from "../same-person";
 
 const NAMES: FriendBoardNames = { locale: "ko", someone: "이름을 안 적은 사람", inviter: "초대한 사람" };
 const BIRTH: BirthInput = { date: "1994-03-15", time: "07:20" };

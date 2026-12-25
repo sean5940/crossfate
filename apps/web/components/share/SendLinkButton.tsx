@@ -33,7 +33,14 @@ export function SendLinkButton({
   const { opening, send, notice } = useSendLink({ url: path, text, image, kakaoKey, tag: tagShareUrl });
   return (
     <div>
-      <Button variant={variant} aria-disabled={opening || undefined} onClick={send} uxKey={uxKey} className="aria-disabled:opacity-60">
+      <Button
+        variant={variant}
+        aria-disabled={opening || undefined}
+        onClick={send}
+        uxKey={uxKey}
+        // 이름이 길고 글자를 키운 화면에서도 단추가 조각 밖으로 나가지 않는다.
+        className="[overflow-wrap:anywhere] aria-disabled:opacity-60"
+      >
         {label}
       </Button>
       <CopyNoticeLine
