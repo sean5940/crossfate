@@ -53,6 +53,9 @@ import { luckDeepCheckoutTarget } from "@/components/result-layout/luck-deep-che
 import { getResultLayoutMessages, getResultServiceName } from "@/components/result-layout/messages";
 import { RESULT_LAYOUT_UX_KEY, RESULT_SERVICE_NAME_LINE_UX_KEY } from "@/components/result-layout/ux-key-2";
 import { luckDeepEntryLabel, luckDeepEntryPriceLabel } from "@/components/result-layout/timing-messages";
+import { matchWithLabel, recipientCopy, recipientMatchNote, recipientTitle } from "@/components/recipient/copy";
+import { RecipientResultEntry } from "@/components/recipient/RecipientResultEntry";
+import { SendResultButton } from "@/components/recipient/SendResultButton";
 import { dateToolCopy } from "@/content/date-tools";
 import { KR_BODY, KR_BRAND, KR_CAPTION } from "@/components/newyear/kr-ui";
 import { NewyearResultEntry } from "@/components/newyear/NewyearResultEntry";
@@ -376,14 +379,22 @@ export default async function ResultPage({ params, searchParams }: Params) {
       <LuckDeepEntry href={model.luckDeepEntryHref} label={model.luckDeepEntryLabel} />
     ) : null;
 
+  // 무료 열기와 광고 갈래에서는 궁합 안내 줄의 가격 조각을 뺀다. 가격을 보이면 사야 한다고 읽힌다.
+  const matchNote = freeOpen || adSlot !== null ? withoutPriceSegments(matchCtaNote) : matchCtaNote;
+  const nickname = stored.nickname;
+  const birthCell = birthCellView(stored.input, locale);
+
   // 다음 행동: 궁합 주 버튼 → 결과 공유 → 그룹 자리. 궁합 카드로 들어왔으면 덩어리째 시작 자리로 감싼다.
   const nextActions = (
     <NextActions
       matchHref={localePath(locale, `/invite/${id}`)}
-      // ko·en 은 이 에픽 새 문구, 그 밖 로캘은 그 로캘 ui.json 의 궁합 주 버튼 글이다.
-      matchLabel={isEpicDictionaryLocale(locale) ? resultDictionary[locale].resultNext.matchButton : t.matchCta}
-      // 무료 열기와 광고 갈래에서는 궁합 안내 줄의 가격 조각을 뺀다. 가격을 보이면 사야 한다고 읽힌다.
-      matchNote={freeOpen || adSlot !== null ? withoutPriceSegments(matchCtaNote) : matchCtaNote}
+      // 받은 사람에게는 위쪽 조각과 같은 글이다. 만든 사람은 ko·en 이 이 에픽 새 문구, 그 밖 로캘은 그 로캘 ui.json 의 궁합 주 버튼 글이다.
+      matchLabel={
+        !isCreator
+          ? matchWithLabel(locale, nickname)
+          : isEpicDictionaryLocale(locale) ? resultDictionary[locale].resultNext.matchButton : t.matchCta
+      }
+      matchNote={isCreator ? matchNote : recipientMatchNote(locale, matchNote)}
       share={<ShareBar path={`/result/${id}`} surface="result" />}
       group={groupBlock}
     />
@@ -527,7 +538,23 @@ export default async function ResultPage({ params, searchParams }: Params) {
       <ResultPageFrame
         layout={layout}
         uxKey={RESULT_LAYOUT_UX_KEY}
-        header={<ResultHeader title={model.title} />}
+        header={
+          isCreator ? (
+            <ResultHeader title={model.title} />
+          ) : (
+            <>
+              <ResultHeader title={recipientTitle(locale, nickname, ui.og.resultAlt)} />
+              <RecipientResultEntry
+                locale={locale}
+                resultId={id}
+                nickname={nickname}
+                typeName={model.typeBlock.name}
+                typeImageSrc={model.typeBlock.imageSrc}
+                birthCellName={birthCell?.name}
+              />
+            </>
+          )
+        }
         pageEnd={
           <>
             {/* 읽기 본문이 끝난 자리다. */}
@@ -580,7 +607,8 @@ export default async function ResultPage({ params, searchParams }: Params) {
             rewardCard={rewardCard}
             afterSections={null}
             layout={layout}
-            birthCell={birthCellView(stored.input, locale)}
+            birthCell={birthCell}
+            typeAction={isCreator ? <SendResultButton resultId={id} label={recipientCopy(locale).send} /> : null}
           />
         </div>
       </ResultPageFrame>
