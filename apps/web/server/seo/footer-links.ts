@@ -31,12 +31,14 @@ const TOOL_KEYS = [
   "date_tool:taekil",
   "sonnal:index",
   "age",
+  "hwangap",
   "samjae",
   "zodiac",
   "sinsal_index",
   "lunar",
   "jesa_sang",
   "jesa",
+  "jesa_49jae",
   "korean_name",
 ];
 const READING_KEYS = [`year_info:${NEWYEAR_TARGET_YEAR}`, "method", "guide_index", "type_index"];

@@ -1,9 +1,10 @@
 import { ImageResponse } from "next/og";
 
 import { newyearOgElement } from "@/components/newyear/newyear-og";
+import { ogPlainImage } from "@/components/og/og-plain-image";
 import { isNewyearLocale } from "@/i18n/newyear-locales";
 import { pageLocale } from "@/i18n/server";
-import { newyearOgFonts, OG_SEAL_FONT } from "@/server/newyear/og-fonts";
+import { newyearOgFonts } from "@/server/newyear/og-fonts";
 import { loadNewyearReadings } from "@/server/newyear/texts";
 import { buildSharedNewyearView } from "@/server/newyear/view";
 
@@ -20,9 +21,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
   if (view === null) return new Response(null, { status: 404 });
   const [element, fonts] = await Promise.all([
     newyearOgElement({ locale, ddi: view.ddi.ipchun, summary: view.summary }),
-    newyearOgFonts(),
+    newyearOgFonts(locale),
   ]);
-  // 제목 글꼴에는 한국어 일부와 라틴 글자만 있다. 그 밖의 언어에 넘기면 숫자만 그 글꼴로 그려져 한 줄에 두 글꼴이 섞인다.
-  const own = locale === "ko" || locale === "en" ? fonts : fonts?.filter(({ name }) => name === OG_SEAL_FONT);
-  return new ImageResponse(element, { ...size, fonts: own });
+  return fonts === null ? ogPlainImage(size) : new ImageResponse(element, { ...size, fonts });
 }

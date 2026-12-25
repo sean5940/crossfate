@@ -6,17 +6,17 @@ import { matchRead } from "@crossfate/match";
 import { buildMatchProfile, buildProfile, fallbackNames } from "@crossfate/narrate";
 
 import { fmt } from "@/i18n/format";
-import type { SupportedLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { pageLocale } from "@/i18n/server";
-import { OG_SEAM, OgBrandCard, OgFooter, OgFreeText, OgPatch, OgSheet } from "@/components/og/kr-og";
+import { OG_SEAM, OgBrandCard, OgFooter, OgNameText, OgPatch, OgSheet } from "@/components/og/kr-og";
+import { ogPlainImage } from "@/components/og/og-plain-image";
 import { OgTypeArt } from "@/components/og/og-type-art";
 import { OG_TYPE_ART } from "@/lib/design/type-art";
 import { typeArtDataUri } from "@/lib/design/type-art-server";
 import { KR_COLORS } from "@/lib/newyear/kr-tokens";
 import { findUnlockedPurchase } from "@/lib/purchase";
 import { getMatch, getReading } from "@/lib/store";
-import { newyearOgFonts } from "@/server/newyear/og-fonts";
+import { ogNames, ogTitleFonts } from "@/server/newyear/og-fonts";
 import { matchOgReveal } from "@/server/open-step/legacy-body-gate";
 import { getReportView } from "@/server/open-step/report-view";
 
@@ -50,12 +50,13 @@ export default async function MatchOgImage({
   const locale = pageLocale(raw);
   const { ui } = getMessages(locale);
   const t = ui.og;
-  const [match, fonts] = await Promise.all([getMatch(id), newyearOgFonts()]);
+  const [match, titleFonts] = await Promise.all([getMatch(id), ogTitleFonts(locale)]);
+  if (titleFonts === null) return ogPlainImage(size);
   const [a, b] = match
     ? await Promise.all([getReading(match.a), getReading(match.b)])
     : [null, null];
 
-  if (!match || !a || !b) return new ImageResponse(<OgBrandCard locale={locale} brand={ui.meta.brand} />, { ...size, fonts });
+  if (!match || !a || !b) return new ImageResponse(<OgBrandCard locale={locale} brand={ui.meta.brand} />, { ...size, fonts: titleFonts });
 
   const fallback = fallbackNames(locale);
   const nameA = a.nickname ?? fallback.first;
@@ -73,7 +74,14 @@ export default async function MatchOgImage({
   );
   // 점수·등급·개수를 보일지는 궁합 페이지와 같은 갈래 판정에서 나온 한 함수로 정한다.
   // 그림을 못 얻어도 응답이 500 이 되지 않게 번지는 판으로 물러선다.
-  const [artA, artB, view, purchase] = await Promise.all([
+  const [drawn, artA, artB, view, purchase] = await Promise.all([
+    ogNames(
+      [
+        { nickname: a.nickname, fallback: fallback.first },
+        { nickname: b.nickname, fallback: fallback.second },
+      ],
+      locale,
+    ),
     typeArtDataUri(typeKeyOf(crossA.verdicts)).catch(() => null),
     typeArtDataUri(typeKeyOf(crossB.verdicts)).catch(() => null),
     getReportView("match-deep", id),
@@ -96,7 +104,7 @@ export default async function MatchOgImage({
     (
       <OgSheet locale={locale}>
         <div style={{ display: "flex", flex: 1, gap: OG_SEAM }}>
-          <Person tone="kr-yeonchija" locale={locale} name={nameA} typeName={profileA.typeName} src={artA} />
+          <Person tone="kr-yeonchija" name={drawn.names[0]!} typeName={profileA.typeName} src={artA} />
           <OgPatch tone="kr-saemosi" style={{ flex: 1, flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
             <div
               style={{
@@ -130,25 +138,23 @@ export default async function MatchOgImage({
               </div>
             )}
           </OgPatch>
-          <Person tone="kr-yeonjjok" locale={locale} name={nameB} typeName={profileB.typeName} src={artB} />
+          <Person tone="kr-yeonjjok" name={drawn.names[1]!} typeName={profileB.typeName} src={artB} />
         </div>
         <OgFooter line={t.matchFooter} brand={ui.meta.brand} />
       </OgSheet>
     ),
-    { ...size, fonts },
+    { ...size, fonts: [...titleFonts, ...drawn.fonts] },
   );
 }
 
 /** 한 사람의 유형 그림과 이름이다. 그림을 못 가져오면 치자 원으로 물러선다. */
 function Person({
   tone,
-  locale,
   name,
   typeName,
   src,
 }: {
   tone: "kr-yeonchija" | "kr-yeonjjok";
-  locale: SupportedLocale;
   name: string;
   typeName: string;
   src: string | null;
@@ -162,10 +168,10 @@ function Person({
       ) : (
         <div style={{ display: "flex", width: diameter, height: diameter, borderRadius: 9999, background: KR_COLORS["kr-chija"] }} />
       )}
-      {/* 닉네임은 열두 자까지 받는다. 길면 줄여서 한 줄에 담는다. */}
-      <OgFreeText locale={locale} style={{ marginTop: 34, fontSize: name.length > 8 ? 28 : 40 }}>
+      {/* 닉네임은 열두 자까지 받는다. 길면 줄여서 한 줄에 담는다. 한글 열두 자는 28px 이면 안쪽 여백을 넘는다. */}
+      <OgNameText style={{ marginTop: 34, fontSize: name.length > 11 ? 25 : name.length > 8 ? 28 : 40 }}>
         {name}
-      </OgFreeText>
+      </OgNameText>
       <div style={{ display: "flex", marginTop: 10, fontSize: 28, lineHeight: 1.3, textAlign: "center", color: KR_COLORS["kr-ink-muted"] }}>
         {typeName}
       </div>

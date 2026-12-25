@@ -38,9 +38,18 @@ corepack pnpm --filter @crossfate/web fonts:core --from-lists
 HarfBuzz 의 `hb-subset` 15.2.0 이 있어야 한다. 크기 한도(핵심 여섯 벌 380KB, 보통 쪽 네 벌 300KB)를 넘으면 명령이 실패로 끝난다. 그때는 `scripts/fonts/core.mts` 의 `FREQUENT` 를 줄인다.
 서버를 도는 명령은 지어낸 사람으로 결과를 만든다. 그래서 이 기기의 개발 서버가 아닌 주소를 주면 공개 쪽만 연다.
 
-## 한 화면에만 쓰는 조각
+## 한 화면이나 그림에만 쓰는 조각
 
-`hahmlet-700-og-title.ttf` 에 없는 글자는 그 글자만 기본 글꼴로 그려진다. 유형 이름이나 공유 이미지 문구를 바꾸면 `components/og/__tests__/og-title-font.test.ts` 가 빠진 글자를 알려 준다. 그 글자를 더해 `pyftsubset` 으로 다시 뽑는다.
+유형 이름이나 공유 이미지 문구를 바꿔 `hahmlet-700-og-title.ttf` 에 글자가 빠지면 `components/og/__tests__/og-title-font.test.ts` 가 알려 준다. 그 글자를 더해 `pyftsubset` 으로 다시 뽑는다. 빠진 채로 두면 `next/og` 가 그 글자를 구글 글꼴 서버에 묻는다.
+
+공유 이미지가 그릴 때 자기 주소에서 받는 글꼴은 `public/og-fonts/` 에 있다. 모두 굵기 700 이고 `og:fonts`(`scripts/og-fonts/build.mts`)가 만든다. 원본 전체를 Google Fonts 에서 받아 이 기기에서 `hb-subset` 으로 자른다. 공유 이미지 글에 새 글자가 나오면 `server/newyear/__tests__/og-own-fonts.test.ts` 가 알려 준다.
+
+| 파일 | 원본과 담은 글자 | 쓰는 곳 | 라이선스 |
+|---|---|---|---|
+| `gothic-a1-700.ttf` | `gothic-a1-700.woff2` 를 그대로 푼 것 | 별명, 신년 그림의 한국어 본문 | `OFL-gothic-a1.txt` |
+| `noto-sans-jp-700.ttf` | Noto Sans JP. 가나, 상용한자와 인명용 한자(Unicode Unihan), 라틴·베트남어 글자, 별·하트 기호 | 일본어 그림의 글, 가나·한자·베트남어 별명 | `OFL-noto-sans-jp.txt` |
+| `noto-sans-tc-700.ttf` | Noto Sans TC. 번체 그림에 나오는 글자만 | 번체 그림의 글 | `OFL-noto-sans-tc.txt` |
+| `noto-sans-thai-700.ttf` | Noto Sans Thai. 태국 글자 전체와 ASCII | 태국어 그림의 글, 태국어 별명 | `OFL-noto-sans-thai.txt` |
 
 `hahmlet-400-greetings.ttf` 에 빠진 글자는 `components/newyear/__tests__/newyear-greetings-abroad.test.tsx` 가 알려 준다. 글자를 파일(`hangul.txt`)에 모아 HarfBuzz 로 다시 뽑는다. 밖에서 받지 않는다: `hb-subset --face-loader=ft --no-hinting hahmlet-var.woff2 --text-file=hangul.txt --variations="wght=400" -o hahmlet-400-greetings.ttf`
 

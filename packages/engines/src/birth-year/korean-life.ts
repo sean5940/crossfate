@@ -45,6 +45,37 @@ export function koreanFeasts(birthYear: number): {
   };
 }
 
+/** 태어난 해에 더하는 수다. 만 나이로 한 해 뒤에 챙기는 집이 있다고 확인한 이름만 `full` 을 따로 둔다. 환갑과 진갑은 어느 셈으로도 같은 해다. */
+const FEASTS = {
+  yuksun: { custom: 59, full: null },
+  hwangap: { custom: 60, full: 60 },
+  jingap: { custom: 61, full: 61 },
+  chilsun: { custom: 69, full: 70 },
+  huisu: { custom: 76, full: null },
+  palsun: { custom: 79, full: 80 },
+  misu: { custom: 87, full: null },
+  gusun: { custom: 89, full: 90 },
+  baeksu: { custom: 98, full: null },
+} as const satisfies Readonly<Record<string, { custom: number; full: number | null }>>;
+
+export type FeastId = keyof typeof FEASTS;
+/** `custom` 은 예부터 세 온 해이고 `full` 은 만 나이로 챙기는 해다. */
+export type FeastRule = "custom" | "full";
+
+/** 나이가 어린 이름부터다. */
+export const FEAST_IDS = Object.keys(FEASTS) as readonly FeastId[];
+
+export function feastYear(birthYear: number, id: FeastId, rule: FeastRule): number | null {
+  const added = FEASTS[id][rule];
+  return added === null ? null : birthYear + added;
+}
+
+/** 그해에 그 이름을 맞는 사람이 태어난 해다. */
+export function feastBirthYear(year: number, id: FeastId, rule: FeastRule): number | null {
+  const added = FEASTS[id][rule];
+  return added === null ? null : year - added;
+}
+
 /** 국민연금(노령연금)을 받기 시작하는 만 나이다(법률 제8541호 부칙 제8조). 가입 기간 10년을 채웠을 때다. */
 export function koreanPensionAge(birthYear: number): number {
   if (birthYear <= 1952) return 60;

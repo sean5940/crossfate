@@ -6,7 +6,7 @@
  */
 import { useState, useSyncExternalStore, type JSX } from "react";
 
-import { KR_LABEL, KR_PRIMARY_BUTTON, KR_SECONDARY_BUTTON, KrIcon } from "@/components/newyear/kr-ui";
+import { KR_CAPTION, KR_LABEL, KR_PRIMARY_BUTTON, KR_SECONDARY_BUTTON, KrIcon } from "@/components/newyear/kr-ui";
 import { canNativeShare, copyShareUrl, nativeShare } from "@/components/omikuji/share-actions";
 import type { BellShareCopy } from "@/content/bell";
 import { bellPreviewSrc } from "@/lib/bell/art";
@@ -77,6 +77,7 @@ export function ShareLink({
   kakaoKey,
   quiet,
   uxKeys,
+  note,
 }: {
   copy: BellShareCopy;
   label: string;
@@ -87,6 +88,8 @@ export function ShareLink({
   kakaoKey: string | null;
   quiet: boolean;
   uxKeys: { pass: string; copy: string };
+  /** 보내는 단추 바로 아래에 작게 적는 글 */
+  note?: string;
 }): JSX.Element {
   const kakao = useKakaoShare(kakaoKey);
   const canShare = useSyncExternalStore(never, () => canNativeShare(), () => false);
@@ -110,6 +113,7 @@ export function ShareLink({
         <KrIcon name="send" size={20} />
         {label}
       </button>
+      {note === undefined ? null : <p className={`${KR_CAPTION} text-center text-balance text-(--kr-text-muted)`}>{note}</p>}
       {kakao === "ready" || canShare ? (
         <button type="button" onClick={() => void copyUrl()} data-ux-key={uxKeys.copy} className={`${KR_LABEL} mx-auto inline-flex min-h-12 items-center gap-1.5 px-4 underline underline-offset-4`}>
           <KrIcon name="link" size={20} />
