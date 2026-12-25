@@ -27,7 +27,7 @@ describe("페이지 종류별 언어", () => {
       // 이 시험은 한국어와 영어만 켠다. 번역이 있어도 꺼진 언어의 주소는 없어야 한다.
       expect([...page.paths.keys()], page.key).toEqual(allowed.filter((locale) => locale === "ko" || locale === "en"));
     }
-    expect(PAGE_KIND_LOCALES.omikuji).toEqual(["ko", "en", "ja"]);
+    expect(PAGE_KIND_LOCALES.omikuji).toEqual(["ko", "en", "ja", "zh-hant", "th", "vi"]);
     expect(PAGE_KIND_LOCALES.type_index).toEqual(["ko", "ja"]);
 
     const sitemapUrls = buildSitemap().map((e) => e.url);

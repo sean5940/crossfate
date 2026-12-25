@@ -5,6 +5,9 @@ import type { AppLocale } from "@/i18n/config";
 import enEntry from "@/i18n/en/home-omikuji-entry.json";
 import jaEntry from "@/i18n/ja/home-omikuji-entry.json";
 import koEntry from "@/i18n/ko/home-omikuji-entry.json";
+import thEntry from "@/i18n/th/home-omikuji-entry.json";
+import viEntry from "@/i18n/vi/home-omikuji-entry.json";
+import zhHantEntry from "@/i18n/zh-hant/home-omikuji-entry.json";
 import { screenMessages } from "@/lib/i18n/stretch";
 import { OMIKUJI_LOCALES, isOmikujiLocale, omikujiPath, type OmikujiLocale } from "@/server/omikuji/paths";
 
@@ -36,6 +39,9 @@ const COPY: Readonly<Record<OmikujiLocale, HomeOmikujiEntryCopy>> = {
   ko: HOME_OMIKUJI_ENTRY_COPY_KO,
   en: screenMessages(enEntry.homeOmikujiEntry),
   ja: screenMessages(jaEntry.homeOmikujiEntry),
+  "zh-hant": screenMessages(zhHantEntry.homeOmikujiEntry),
+  th: screenMessages(thEntry.homeOmikujiEntry),
+  vi: screenMessages(viEntry.homeOmikujiEntry),
 };
 
 export function homeOmikujiEntryCopy(locale: OmikujiLocale): HomeOmikujiEntryCopy {

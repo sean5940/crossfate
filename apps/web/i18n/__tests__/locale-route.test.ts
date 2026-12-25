@@ -189,10 +189,11 @@ describe("한국어와 영어에만 있는 화면", () => {
     expect(decide("/birth", JA)).toMatchObject({ kind: "redirect", location: "/ja/birth" });
   });
 
-  it("산통은 그 언어 화면이 있으면 그리로, 없으면 영어 화면으로 보낸다", () => {
+  it("산통은 고른 언어의 화면으로 보낸다", () => {
     for (const path of ["/santong", "/santong/s/abc?utm_source=omikuji_share"]) {
-      expect(decide(path, JA), path).toMatchObject({ kind: "redirect", location: `/ja${path}` });
-      expect(decide(path, TH), path).toMatchObject({ kind: "redirect", location: `/en${path}` });
+      for (const locale of SIX.slice(1)) {
+        expect(decide(path, { open: SIX, cookieHeader: `cf_locale=${locale}` }), `${locale} ${path}`).toMatchObject({ kind: "redirect", location: `/${locale}${path}` });
+      }
     }
     // 산통이 일본어에도 있으므로 영어로 열면 언어를 바꾼 것이다.
     expect(decide("/en/santong", JA)).toMatchObject({ setCookie: expect.stringContaining("cf_locale=en") });
@@ -223,7 +224,7 @@ describe("한국어와 영어에만 있는 화면", () => {
 
   it("영어로 대신 보는 동안 고른 언어를 바꾸지 않는다", () => {
     expect(decide("/en/legal/privacy", JA)).toEqual({ kind: "pass", setCookie: null, signal: null });
-    expect(decide("/en/santong", TH)).toEqual({ kind: "pass", setCookie: null, signal: null });
+    expect(decide("/en/guides", TH)).toEqual({ kind: "pass", setCookie: null, signal: null });
     // 일본어에도 있는 화면을 영어로 열면 언어를 바꾼 것이다.
     expect(decide("/en/birth", JA)).toMatchObject({ setCookie: expect.stringContaining("cf_locale=en") });
     expect(decide("/en/legal/privacy", { open: SIX, cookieHeader: "cf_locale=ko" })).toMatchObject({

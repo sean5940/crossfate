@@ -1,7 +1,6 @@
 // @vitest-environment node
 /** 일본어 산통 글이 한국어와 같은 칸을 갖고 다른 언어 글자나 일본 뽑기 이름을 담지 않는지 본다. 공유 그림과 그 글꼴, 저장 그림의 줄 나눔도 함께 본다. */
 import { existsSync, readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
@@ -11,9 +10,9 @@ import { OMIKUJI_SLIP_GRADES } from "@/content/omikuji/slips.ko";
 import { OMIKUJI_GRADE_PREVIEW_SIZE, omikujiGradePreviewPath, omikujiInvitePreviewPath, omikujiPath, omikujiResultPath, omikujiSharePath } from "@/server/omikuji/paths";
 
 import { omikujiCopy, omikujiForeignCopy } from "../copy-by-locale";
-import { gradeFigureAlt } from "../grade-figure";
 import { buildSlipShareImageSpec } from "../slip-image-spec";
 import { lineBreakUnits } from "../slip-share-image";
+import { coveredCodes, screenTextsOf, textsOf, webFile, withoutAddress } from "./santong-texts";
 
 /** 한자, 가나, 숫자, 부호만이다. 한글과 로마자가 있으면 걸린다. */
 const JAPANESE = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\u30fc\p{N}\p{P}\p{S}\s]*$/u;
@@ -21,59 +20,20 @@ const KOREA = "\u97d3\u56fd";
 const SANTONG = "\u30b5\u30f3\u30c8\u30f3";
 const JAPAN = "\u65e5\u672c";
 
-/** 사이트 주소는 어느 언어에서나 로마자다. */
-const withoutAddress = (text: string) => text.replace(/crossfate\.app\S*/g, "");
-const webFile = (path: string) => fileURLToPath(new URL(`../../../${path}`, import.meta.url));
-
-/** 문구 묶음의 글을 자리와 함께 모은다. 함수 칸은 넣을 수 있는 값으로 불러 본다. */
-function textsOf(value: unknown, path = ""): { path: string; text: string }[] {
-  if (typeof value === "string") return [{ path, text: value }];
-  if (typeof value === "function") {
-    const name = path.split(".").at(-1) ?? "";
-    const gradeName = OMIKUJI_EXPRESSIONS_JA.grades.kichi.name.value;
-    const args = /RoundLine/.test(name) ? ["2026-12-01", 2] : /Line|Date/.test(name) ? ["2026-12-01"] : /Title|escription|shareText/.test(name) ? [gradeName] : [2];
-    return textsOf((value as (...input: unknown[]) => unknown)(...args), path);
-  }
-  if (typeof value !== "object" || value === null) return [];
-  return Object.entries(value).flatMap(([key, child]) => textsOf(child, path === "" ? key : `${path}.${key}`));
-}
-
-const SCREEN_TEXTS = [
-  ...textsOf(omikujiCopy("ja")),
-  ...textsOf(omikujiForeignCopy("ja"), "foreign"),
-  ...OMIKUJI_SLIP_GRADES.map((grade) => ({ path: grade, text: gradeFigureAlt(grade, OMIKUJI_EXPRESSIONS_JA.grades[grade].name.value, "ja") })),
-];
-
-/** 글꼴 파일의 cmap 유니코드 표(꼴 4)에 든 글자 번호다. */
-function coveredCodes(font: Buffer): Set<number> {
-  const tables = Array.from({ length: font.readUInt16BE(4) }, (_, i) => 12 + i * 16);
-  const entry = tables.find((at) => font.toString("latin1", at, at + 4) === "cmap");
-  if (entry === undefined) throw new Error("cmap 표가 없다");
-  const cmap = font.readUInt32BE(entry + 8);
-  const subtables = Array.from({ length: font.readUInt16BE(cmap + 2) }, (_, i) => cmap + font.readUInt32BE(cmap + 4 + i * 8 + 4));
-  const at = subtables.find((offset) => font.readUInt16BE(offset) === 4);
-  if (at === undefined) throw new Error("cmap 꼴 4 표가 없다");
-  const segments = font.readUInt16BE(at + 6) / 2;
-  const codes = new Set<number>();
-  for (let i = 0; i < segments; i += 1) {
-    const end = font.readUInt16BE(at + 14 + i * 2);
-    const start = font.readUInt16BE(at + 16 + segments * 2 + i * 2);
-    for (let code = start; code <= end; code += 1) codes.add(code);
-  }
-  return codes;
-}
+const GRADE_NAME = OMIKUJI_EXPRESSIONS_JA.grades.kichi.name.value;
+const SCREEN_TEXTS = screenTextsOf("ja");
 
 describe("일본어 산통 문구", () => {
   it("한국어와 문구 칸이 같고 빈 글이나 채우지 못한 자리가 없다", () => {
     const pathsOf = (locale: "ko" | "ja") =>
-      textsOf(omikujiCopy(locale)).map(({ path }) => path).filter((path) => !path.startsWith("foreign.")).sort();
+      textsOf(omikujiCopy(locale), GRADE_NAME).map(({ path }) => path).filter((path) => !path.startsWith("foreign.")).sort();
     expect(pathsOf("ja")).toEqual(pathsOf("ko"));
     expect(pathsOf("ja").length).toBeGreaterThan(70);
     expect(SCREEN_TEXTS.filter(({ text }) => text.trim() === "" || /[{}]|undefined|NaN/.test(text))).toEqual([]);
   });
 
   it("화면과 쪽지 글에 한글과 영어가 섞이지 않는다", () => {
-    const slips = textsOf(OMIKUJI_EXPRESSIONS_JA).filter(({ path }) => path !== "locale" && !path.includes(".sources."));
+    const slips = textsOf(OMIKUJI_EXPRESSIONS_JA, GRADE_NAME).filter(({ path }) => path !== "locale" && !path.includes(".sources."));
     expect([...SCREEN_TEXTS, ...slips].filter(({ text }) => !JAPANESE.test(withoutAddress(text)))).toEqual([]);
   });
 

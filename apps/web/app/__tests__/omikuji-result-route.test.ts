@@ -237,7 +237,7 @@ describe("결과 라우트 기본 export", () => {
     held.token = TOKEN_A;
     const findDraw = vi.spyOn(world.store, "findDraw");
 
-    expect(await digestOfDefault({ locale: "th", day: DAY, n: "1" })).toBe("NEXT_HTTP_ERROR_FALLBACK;404");
+    expect(await digestOfDefault({ locale: "id", day: DAY, n: "1" })).toBe("NEXT_HTTP_ERROR_FALLBACK;404");
     expect(findDraw).toHaveBeenCalledTimes(0);
   });
 });

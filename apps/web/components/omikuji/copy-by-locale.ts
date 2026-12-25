@@ -1,10 +1,11 @@
 /**
- * 산통 화면의 문구를 언어로 고른다. 부수 효과가 없어 서버와 클라이언트가 함께 쓴다.
- *
- * 문구 묶음에는 함수 칸이 있어 서버 컴포넌트가 클라이언트 컴포넌트에 넘기면 운영 렌더가 실패한다.
- * 클라이언트 경계에는 언어 이름만 넘기고 그 안에서 이 함수를 부른다.
+ * 산통 화면의 문구를 언어로 고른다. 연 언어 모두의 글을 끌어오므로 서버만 쓴다.
+ * 클라이언트 컴포넌트에는 화면 언어의 글자만 넘긴다(`client-texts-by-locale.ts`).
  */
 import jaTexts from "../../i18n/ja/santong.json";
+import thTexts from "../../i18n/th/santong.json";
+import viTexts from "../../i18n/vi/santong.json";
+import zhHantTexts from "../../i18n/zh-hant/santong.json";
 import { formatDrawDateKo, type OmikujiForeignLocale, type OmikujiLocale } from "../../server/omikuji/paths";
 
 import {
@@ -43,6 +44,9 @@ const COPY_KO: OmikujiCopySet = {
 const FOREIGN_COPY: Readonly<Record<OmikujiForeignLocale, OmikujiForeignCopySet>> = {
   en: OMIKUJI_COPY_EN,
   ja: santongCopyFrom(jaTexts),
+  "zh-hant": santongCopyFrom(zhHantTexts),
+  th: santongCopyFrom(thTexts),
+  vi: santongCopyFrom(viTexts),
 };
 
 export function omikujiCopy(locale: OmikujiLocale): OmikujiCopySet {
