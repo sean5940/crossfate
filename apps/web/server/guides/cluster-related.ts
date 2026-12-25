@@ -2,9 +2,7 @@
  * 「이어서 읽기」 표를 등록표와 맞춰 화면에 낼 항목으로 바꾸고 표를 검사한다 (ADR-0076 2.3·6절).
  */
 import { CLUSTER_RELATED, clusterTableLocale, type ClusterKind, type ClusterRef } from "@/content/guides/cluster-related";
-import { fmt } from "@/i18n/format";
-import { getMessages } from "@/i18n/messages";
-import { compareDescription, compareNames, findCompare } from "@/lib/compareGuide";
+import { compareDescription, compareHeadingLine, findCompare } from "@/lib/compareGuide";
 import { findGuide as findSystem, systemDescription } from "@/lib/systemGuide";
 import { publicPageHeading } from "@/server/seo/page-seo";
 import { listPublicPages, type PublicPage } from "@/server/seo/public-pages";
@@ -58,12 +56,7 @@ function textOf(page: PublicPage, ref: ClusterRef, locale: GuideLang): { title: 
   }
   const compare = findCompare(locale, ref.slug);
   if (!compare) return null;
-  // 비교 페이지 h1 은 두 줄이라 publicPageHeading 이 두 토막을 붙여 낸다. 한 줄 링크에서는 사이를 띄운다.
-  const { titlePair, titleQuestion } = getMessages(locale).ui.comparePage;
-  return {
-    title: `${fmt(titlePair, compareNames(locale, compare))} ${titleQuestion}`,
-    summary: compareDescription(locale, compare),
-  };
+  return { title: compareHeadingLine(locale, compare), summary: compareDescription(locale, compare) };
 }
 
 /** 표 순서대로 낸다. 그 언어로 열리지 않은 대상은 건너뛴다. */

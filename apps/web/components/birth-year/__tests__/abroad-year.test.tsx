@@ -143,7 +143,7 @@ describe("화면의 글", () => {
       const { container } = render(wrap(locale, await YearInfoPage(props(locale))));
       expect(container.querySelectorAll('main [data-ui="button-primary"]')).toHaveLength(1);
       const hrefs = [...container.querySelectorAll('main nav[aria-labelledby="birth-year-more"] a')].map((a) => a.getAttribute("href") ?? "");
-      expect(hrefs).toHaveLength(5);
+      expect(hrefs).toHaveLength(7);
       for (const href of hrefs) expect(hasLocaleRoute(locale, href.replace(`/${locale}`, "")), href).toBe(true);
       cleanup();
     }

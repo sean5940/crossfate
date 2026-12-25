@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { NewyearBirthYearLinks } from "@/components/birth-year/NewyearBirthYear";
 import { KitFigure } from "@/components/newyear/KitFigure";
@@ -12,10 +13,14 @@ import {
   KrPiece,
 } from "@/components/newyear/kr-ui";
 import { fillCopy, kitAlt, newyearCopy, newyearDdiCopy, type NewyearDdiCopy } from "@/components/newyear/newyear-copy";
+import { NewyearCrumbs } from "@/components/newyear/NewyearCrumbs";
 import { NewyearDdiCta } from "@/components/newyear/NewyearDdiCta";
+import { bornAnchor, DdiBornPieces, DdiGreetings, DdiMonthLeaves, DdiWhyPiece } from "@/components/newyear/NewyearDdiStory";
 import { NewyearExplain } from "@/components/newyear/NewyearExplain";
 import { NewyearBar, NewyearHeadPanel } from "@/components/newyear/NewyearHead";
+import { isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { publicPath } from "@/i18n/public-path";
+import { SAMJAE_PATH } from "@/lib/birth-year/years";
 import {
   ageInTargetYear,
   DDI_HANJA,
@@ -25,6 +30,7 @@ import {
   targetYearStage,
   type DdiSlug,
 } from "@/server/newyear/constants";
+import { DDI_STORY_UPDATED, ddiStoryCopy, joinSentences, updatedText, type DdiStory } from "@/server/newyear/ddi-story";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
 import { newyearDdiPagePath } from "@/server/newyear/paths";
 import { newyearTexts, type NewyearLocale } from "@/server/newyear/texts";
@@ -34,9 +40,11 @@ const uxKey = (name: string) => `ux.newyear_screens.03.${name}`;
 
 /**
  * 띠 하나의 2027 공개 쪽이다. 누구에게나 같은 글이라 입력도 저장도 없다.
- * 넓은 폭은 왼쪽 576 에 글, 오른쪽 336 에 버튼과 열두 띠를 둬 첫 화면 안에 모두 들어온다.
+ * 넓은 폭은 왼쪽 576 에 답과 나이표, 오른쪽 336 에 버튼과 열두 띠를 둬 첫 화면 안에 모두 들어온다.
+ * 그 아래는 두 칸 폭으로 이어진다. `story` 가 없는 언어는 긴 글의 구획만 빠지고 나머지 꼴은 같다.
+ * 오른쪽 칸은 DOM 에서 끝이라 좁은 폭에서는 글 뒤에 온다.
  */
-export function NewyearDdiSheet({ locale, slug }: { locale: NewyearLocale; slug: DdiSlug }) {
+export function NewyearDdiSheet({ locale, slug, story = null }: { locale: NewyearLocale; slug: DdiSlug; story?: DdiStory | null }) {
   const branch = DDI_SLUGS.indexOf(slug);
   const copy = newyearCopy(locale);
   const ddi = newyearDdiCopy(locale);
@@ -49,32 +57,40 @@ export function NewyearDdiSheet({ locale, slug }: { locale: NewyearLocale; slug:
   const name = texts.ddiName(branch);
   // 영어 이름은 `Rat (Jwi)` 꼴이다. 소제목에는 괄호 앞만 쓴다.
   const shortName = name.replace(/ \(.*\)$/, "");
-  const home = publicPath(locale, "");
+  const updated = DDI_STORY_UPDATED[locale];
+
+  const samjae = (
+    <KrPiece tone="jjok" className="min-[1100px]:order-last min-[1100px]:grow">
+      <h2 className={KR_BRAND}>{ddi.samjaeTitle}</h2>
+      <p className="mt-2">
+        <span
+          data-ux-key={uxKey("samjae_chip")}
+          className={`${KR_LABEL} inline-block bg-(--kr-jjok) px-3 py-1 font-bold! text-(--kr-mosi) dark:bg-(--kr-jagae) dark:text-(--kr-ottchil)`}
+        >
+          {stage === "none" ? copy.result.samjaeNone : copy.result.samjaeOut}
+        </span>
+      </p>
+      <p className={`${KR_LABEL} mt-2`}>{ddi.samjaeNote}</p>
+      {story !== null && isBirthYearLocale(locale) ? (
+        <Link
+          href={publicPath(locale, SAMJAE_PATH)}
+          prefetch={false}
+          data-ux-key="ux.newyear_ddi.01.samjae"
+          className={`${KR_LABEL} mt-1 inline-flex min-h-12 items-center underline underline-offset-4`}
+        >
+          {ddiStoryCopy(locale).story.samjaeLink}
+        </Link>
+      ) : null}
+    </KrPiece>
+  );
 
   return (
     <div className="relative">
-      <NewyearBar locale={locale} backHref={home} backUxKey={uxKey("back")} />
-      {/* 넓은 폭은 머리줄의 뒤로 가기 옆으로 올려 열두 띠와 출생 해가 첫 화면 안에 들어오게 한다. */}
-      <nav aria-label={ddi.crumbLabel} className="min-[1100px]:absolute min-[1100px]:top-1.5 min-[1100px]:left-28">
-        <ol className={`${KR_CAPTION} flex flex-wrap items-center gap-x-2 text-(--kr-text-muted)`}>
-          <li>
-            <Link href={home} prefetch={false} className="inline-flex min-h-11 min-w-11 items-center underline underline-offset-4">
-              {copy.nav.home}
-            </Link>
-          </li>
-          <li className="flex gap-2">
-            <span aria-hidden="true">/</span>
-            {ddi.crumbList}
-          </li>
-          <li className="flex gap-2 text-(--kr-text)">
-            <span aria-hidden="true">/</span>
-            {fillCopy(copy.result.ddiName, { name })}
-          </li>
-        </ol>
-      </nav>
+      <NewyearBar locale={locale} backHref={publicPath(locale, "")} backUxKey={uxKey("back")} />
+      <NewyearCrumbs locale={locale} current={fillCopy(copy.result.ddiName, { name })} />
 
       <div className="grid gap-0.5 min-[1100px]:max-w-[936px] min-[1100px]:grid-cols-[minmax(0,576fr)_minmax(0,336fr)] min-[1100px]:gap-x-6">
-        <div className="grid min-w-0 content-start gap-0.5">
+        <div className="grid min-w-0 content-start gap-0.5 min-[1100px]:grid-rows-[auto_auto_1fr]">
           <NewyearHeadPanel
             title={newyearDdiPageHeading(slug, locale)}
             subtitle={copy.subtitle}
@@ -84,27 +100,35 @@ export function NewyearDdiSheet({ locale, slug }: { locale: NewyearLocale; slug:
             kind="ddi"
           />
           <KrPiece className="max-[1099px]:pt-8">
-            <h2 className={KR_HEADLINE}>{fillCopy(ddi.readingTitle, { name: shortName })}</h2>
-            <p className={`${KR_READING} mt-3`}>{reading.yearText}</p>
+            {story === null ? null : (
+              <p data-ux-key="ux.newyear_ddi.01.lead" className={`${KR_READING} mb-5 font-medium!`}>
+                {joinSentences(locale, story.lead)}
+              </p>
+            )}
+            <h2 className={story === null ? KR_HEADLINE : KR_BRAND}>{fillCopy(ddi.readingTitle, { name: shortName })}</h2>
+            <p className={story === null ? `${KR_READING} mt-3` : `${KR_BODY} mt-2`}>{reading.yearText}</p>
+            {story === null || updated === undefined ? null : (
+              <p className={`${KR_CAPTION} mt-3 text-(--kr-text-muted)`}>
+                <time dateTime={updated}>{updatedText(locale, updated)}</time>
+              </p>
+            )}
           </KrPiece>
           <KrPiece>
-            <DdiAgeTable ddi={ddi} branch={branch} name={shortName} />
-          </KrPiece>
-          <KrPiece tone="jjok">
-            <h2 className={KR_BRAND}>{ddi.samjaeTitle}</h2>
-            <p className="mt-2">
-              <span
-                data-ux-key={uxKey("samjae_chip")}
-                className={`${KR_LABEL} inline-block bg-(--kr-jjok) px-3 py-1 font-bold! text-(--kr-mosi) dark:bg-(--kr-jagae) dark:text-(--kr-ottchil)`}
-              >
-                {stage === "none" ? copy.result.samjaeNone : copy.result.samjaeOut}
-              </span>
-            </p>
-            <p className={`${KR_LABEL} mt-2`}>{ddi.samjaeNote}</p>
+            <DdiAgeTable ddi={ddi} branch={branch} name={shortName} hint={story === null ? null : ddiStoryCopy(locale).story.agesHint} />
           </KrPiece>
         </div>
 
-        <div className="grid min-w-0 content-start gap-0.5">
+        {story === null ? null : (
+          <div className="grid min-w-0 gap-0.5 min-[1100px]:col-span-2">
+            <DdiBornPieces locale={locale} born={story.born} />
+            <DdiWhyPiece locale={locale} branch={branch} why={story.why} />
+            <DdiMonthLeaves locale={locale} months={story.months} />
+            <DdiGreetings locale={locale} name={shortName} greetings={story.greetings} path={newyearDdiPagePath(locale, slug)} />
+          </div>
+        )}
+
+        <div className="flex min-w-0 flex-col gap-0.5 min-[1100px]:col-start-2 min-[1100px]:row-start-1">
+          {samjae}
           <KrPiece as="div" tone="ssuk">
             <NewyearDdiCta locale={locale} label={ddi.myReading} />
           </KrPiece>
@@ -113,25 +137,40 @@ export function NewyearDdiSheet({ locale, slug }: { locale: NewyearLocale; slug:
             <DdiGrid locale={locale} current={branch} />
           </KrPiece>
           <NewyearBirthYearLinks locale={locale} />
+          <NewyearExplain locale={locale} />
         </div>
       </div>
 
       <footer className="mt-0.5 min-[1100px]:max-w-[936px]">
-        <NewyearExplain locale={locale} />
         <p className={`${KR_CAPTION} px-5 pt-5`}>{reading.disclaimer}</p>
       </footer>
     </div>
   );
 }
 
-/** 그 띠에 드는 해와 보려는 해의 나이를 함께 보인다. 「토끼띠 나이」 를 찾아온 사람이 셈하지 않고 답을 본다. */
-function DdiAgeTable({ ddi, branch, name }: { ddi: NewyearDdiCopy; branch: number; name: string }) {
+/**
+ * 그 띠에 드는 해와 보려는 해의 나이를 함께 보인다. 「토끼띠 나이」 를 찾아온 사람이 셈하지 않고 답을 본다.
+ * `hint` 가 있으면 해마다 그해 글로 뛰는 줄이 된다.
+ */
+function DdiAgeTable({ ddi, branch, name, hint }: { ddi: NewyearDdiCopy; branch: number; name: string; hint: string | null }) {
   const titleId = "ddi-ages";
+  const born = (year: number): ReactNode => {
+    const label = fillCopy(ddi.ageRow, { year: String(year) });
+    if (hint === null) return label;
+    // 누르는 자리를 첫 칸 전체로 넓힌다. 줄(tr)은 Safari 26 까지 기준 칸이 되지 못해 덮개가 카드 전체로 퍼진다.
+    return (
+      <a href={`#${bornAnchor(year)}`} className="flex min-h-11 items-center underline underline-offset-4 after:absolute after:inset-0">
+        {label}
+      </a>
+    );
+  };
+  const cell = hint === null ? "py-2" : "py-0.5";
   return (
     <>
       <h2 id={titleId} className={KR_BRAND}>
         {fillCopy(ddi.ageTitle, { name })}
       </h2>
+      {hint === null ? null : <p className={`${KR_LABEL} mt-1 text-(--kr-text-muted)`}>{hint}</p>}
       <table aria-labelledby={titleId} className="mt-2 w-full border-collapse text-left">
         <thead>
           <tr className={KR_CAPTION}>
@@ -151,11 +190,11 @@ function DdiAgeTable({ ddi, branch, name }: { ddi: NewyearDdiCopy; branch: numbe
             const age = ageInTargetYear(year);
             return (
               <tr key={year} className="border-t border-(--kr-seam-line)">
-                <th scope="row" className="py-2 pr-2 font-bold">
-                  {fillCopy(ddi.ageRow, { year: String(year) })}
+                <th scope="row" className={`relative ${cell} pr-2 font-bold`}>
+                  {born(year)}
                 </th>
-                <td className="py-2 pr-2 text-right font-bold">{fillCopy(ddi.ageValue, { age: String(age.full) })}</td>
-                <td className="py-2 text-right text-(--kr-text-muted)">
+                <td className={`${cell} pr-2 text-right font-bold`}>{fillCopy(ddi.ageValue, { age: String(age.full) })}</td>
+                <td className={`${cell} text-right text-(--kr-text-muted)`}>
                   {fillCopy(ddi.ageValue, { age: String(age.counted) })}
                 </td>
               </tr>
@@ -193,7 +232,7 @@ export function DdiGrid({ locale, current }: { locale: NewyearLocale; current: n
                 size={160}
                 box={52}
                 alt={kitAlt(locale, "grid", asset)}
-                className="min-[1100px]:size-[72px]!"
+                className="min-[1100px]:size-[84px]!"
               />
               {fillCopy(result.ddiName, { name: texts.ddiName(branch) })}
             </Link>

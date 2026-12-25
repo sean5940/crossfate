@@ -1,0 +1,260 @@
+{
+  "ko": {
+    "updated": "{date} 고침",
+    "hub": {
+      "title": "2027년 띠별 운세",
+      "seoTitle": "2027년 띠별 운세, 열두 띠 모두 보기 · 교차운세",
+      "seoDescription": "2027년 정미년 양의 해 띠별 운세예요. 쥐띠부터 돼지띠까지 열두 띠가 양과 어떤 사이인지, 몇 년생이 그 띠인지, 날삼재가 드는 토끼·양·돼지띠까지 무료로 보세요.",
+      "lead": "2027년은 양이 주인 자리에 앉아요. 상에 둘러앉은 열두 띠 가운데 양과 사이가 있는 띠를 실로 이었어요.",
+      "hint": "띠를 누르면 그 띠의 2027년이 나와요.",
+      "scene": "소반에 둘러앉은 열두 띠. 맨 위 주인 자리에 양이 있어요.",
+      "host": "2027년 주인",
+      "tiesTitle": "실이 말하는 사이",
+      "listTitle": "열두 띠의 2027년",
+      "myReading": "내 생년월일로 신년 운세 보기"
+    },
+    "ties": {
+      "self": { "word": "주인", "name": "같은 글자", "text": "2027년의 글자와 똑같은 글자를 쓰는 띠예요." },
+      "trio": { "word": "한편", "name": "삼합", "text": "셋이 모이면 손발이 맞는다고 보는 사이예요." },
+      "pair": { "word": "짝", "name": "육합", "text": "열두 띠를 둘씩 맺은 여섯 짝 가운데 하나예요." },
+      "season": { "word": "이웃", "name": "방합", "text": "뱀과 말과 양이 여름 석 달을 나눠 맡아요." },
+      "opposite": { "word": "맞은편", "name": "충", "text": "상 건너편에서 정면으로 눈이 마주치는 자리예요." },
+      "apart": { "word": "서먹", "name": "육해", "text": "자고 깨는 때가 달라 서로 조심하는 사이예요." },
+      "mend": { "word": "고침", "name": "형·파", "text": "모난 데를 짚어 주고 다시 맞추는 사이예요." },
+      "none": { "word": "따로", "name": "실 없음", "text": "옛 셈에서 합하지도 부딪치지도 않는 사이예요." }
+    },
+    "story": {
+      "agesHint": "해를 누르면 그해에 태어난 사람의 글로 가요.",
+      "bornTitle": "태어난 해마다 보는 2027년",
+      "bornAge": "만 {full}세 · 세는나이 {counted}세",
+      "bornGanji": "{name}년생",
+      "bornChild": "부모님께 드리는 말",
+      "monthsTitle": "눈여겨볼 달 넷",
+      "monthRange": "{from}부터 {to}까지",
+      "monthsNote": "달은 절기로 나눠요. 그래서 1일이 아니라 절기가 드는 날에 바뀌어요.",
+      "greetTitle": "{name}띠에게 보내는 새해 인사",
+      "greetTo": { "parent": "어른께", "friend": "친구에게", "child": "아이에게" },
+      "greetNote": "인사말 아래에 이 쪽 주소가 함께 가요.",
+      "send": "보내기",
+      "copy": "글 복사",
+      "copied": "글과 주소를 복사했어요",
+      "copyFailed": "복사하지 못했어요. 아래 글을 길게 눌러 복사해 주세요.",
+      "samjaeLink": "삼재띠와 삼재 해 모두 보기"
+    }
+  },
+  "en": {
+    "updated": "Updated {date}",
+    "hub": {
+      "title": "2027 Korean Zodiac Fortunes",
+      "seoTitle": "2027 Korean Zodiac Fortunes for All 12 Signs | Crossfate",
+      "seoDescription": "Free 2027 Korean zodiac fortunes for all twelve signs: how each sign gets along with the Year of the Goat, its birth years and the three samjae signs.",
+      "lead": "In 2027 the Goat takes the host's seat. Threads run to the signs that old Korean reckoning ties to the Goat.",
+      "hint": "Tap a sign to open its 2027 page.",
+      "scene": "Twelve signs seated around a small Korean table. The Goat has the host's seat at the top.",
+      "host": "Host of 2027",
+      "tiesTitle": "What the threads mean",
+      "listTitle": "The twelve signs in 2027",
+      "myReading": "Get my New Year fortune"
+    },
+    "ties": {
+      "self": { "word": "Host", "name": "same sign", "text": "The sign that 2027 itself belongs to." },
+      "trio": { "word": "Trio", "name": "samhap", "text": "Three signs said to work well together." },
+      "pair": { "word": "Pair", "name": "yukhap", "text": "One of the six pairs made from the twelve signs." },
+      "season": { "word": "Season", "name": "banghap", "text": "The Snake, Horse and Goat share the three months of summer." },
+      "opposite": { "word": "Across", "name": "chung", "text": "The seat straight across the table, where eyes meet." },
+      "apart": { "word": "Apart", "name": "yukhae", "text": "They sleep and wake at different hours, so both tread softly." },
+      "mend": { "word": "Mend", "name": "hyeong and pa", "text": "They point out rough edges and fit things together again." },
+      "none": { "word": "Free", "name": "no thread", "text": "Neither joined nor opposed in the old reckoning." }
+    },
+    "story": {
+      "agesHint": "Tap a year to jump to its reading.",
+      "bornTitle": "2027 by birth year",
+      "bornAge": "Turns {full} · Korean age {counted}",
+      "bornGanji": "{name} year",
+      "bornChild": "For parents",
+      "monthsTitle": "Four months to watch",
+      "monthRange": "{from} to {to}",
+      "monthsNote": "Months here follow the solar terms, so each one starts on a term day instead of the 1st.",
+      "greetTitle": "New Year wishes for the {name}",
+      "greetTo": { "parent": "For an elder", "friend": "For a friend", "child": "For a child" },
+      "greetNote": "The link to this page goes along with the message.",
+      "send": "Send",
+      "copy": "Copy",
+      "copied": "Text and link copied",
+      "copyFailed": "Couldn't copy it. Press and hold the text below to copy.",
+      "samjaeLink": "See all samjae signs and years"
+    }
+  },
+  "ja": {
+    "updated": "{date}更新",
+    "hub": {
+      "title": "2027年 韓国の干支別運勢",
+      "seoTitle": "2027年 韓国の干支別運勢｜十二の干支と三災 | クロスフェイト",
+      "seoDescription": "2027年（丁未）の韓国の干支別運勢です。ねずみ年からいのしし年まで、ひつじの年との間柄、生まれ年、三災にあたる干支を無料で見られます。",
+      "lead": "2027年はひつじが主人の席に座ります。お膳を囲む十二の干支のうち、ひつじとつながりのある干支を糸で結びました。",
+      "hint": "干支を押すと、その干支の2027年が開きます。",
+      "scene": "お膳を囲む十二の干支。いちばん上の主人の席にひつじがいます。",
+      "host": "2027年の主人",
+      "tiesTitle": "糸が表す間柄",
+      "listTitle": "十二の干支の2027年",
+      "myReading": "自分の新年の運勢を見る"
+    },
+    "ties": {
+      "self": { "word": "主人", "name": "同じ字", "text": "2027年と同じ字を持つ干支です。" },
+      "trio": { "word": "仲間", "name": "三合", "text": "三つそろうと息が合うとされる間柄です。" },
+      "pair": { "word": "相方", "name": "六合", "text": "十二の干支を二つずつ結んだ六組のうちの一つです。" },
+      "season": { "word": "隣人", "name": "方合", "text": "へび・うま・ひつじが夏の三か月を分け合います。" },
+      "opposite": { "word": "向かい", "name": "冲", "text": "お膳の向こう側で、正面から目が合う席です。" },
+      "apart": { "word": "遠慮", "name": "六害", "text": "寝起きの時間が違い、たがいに気をつかう間柄です。" },
+      "mend": { "word": "手直し", "name": "刑・破", "text": "角の立つところを教え合い、合わせ直す間柄です。" },
+      "none": { "word": "別々", "name": "糸なし", "text": "昔の数え方で、合うともぶつかるともいわない間柄です。" }
+    },
+    "story": {
+      "agesHint": "年を押すと、その年に生まれた人の文へ移ります。",
+      "bornTitle": "生まれ年ごとの2027年",
+      "bornAge": "満{full}歳・数え年{counted}歳",
+      "bornGanji": "{name}の年",
+      "bornChild": "親御さんへ",
+      "monthsTitle": "気に留めたい四つの月",
+      "monthRange": "{from}から{to}まで",
+      "monthsNote": "月は節気で区切ります。そのため1日ではなく、節気に入る日に変わります。",
+      "greetTitle": "{name}年の人に送る新年のあいさつ",
+      "greetTo": { "parent": "目上の方へ", "friend": "友だちへ", "child": "子どもへ" },
+      "greetNote": "あいさつの下に、このページのリンクも入ります。",
+      "send": "送る",
+      "copy": "コピー",
+      "copied": "文とリンクをコピーしました",
+      "copyFailed": "コピーできませんでした。下の文を長押ししてコピーしてください。",
+      "samjaeLink": "三災の干支と年をすべて見る"
+    }
+  },
+  "zh-hant": {
+    "updated": "{date}更新",
+    "hub": {
+      "title": "2027 韓國生肖運勢",
+      "seoTitle": "2027 韓國生肖運勢｜十二生肖與三災 | 交叉運勢",
+      "seoDescription": "2027丁未年的韓國生肖運勢。從屬鼠到屬豬，免費看每個生肖和羊年的關係、出生年份，還有輪到三災的三個生肖。",
+      "lead": "2027年由羊坐在主人的位子。十二生肖圍著小桌坐，和羊有關係的生肖用線連了起來。",
+      "hint": "點一個生肖，就能看它的2027年。",
+      "scene": "圍坐在小桌旁的十二生肖，羊坐在最上面的主人位子。",
+      "host": "2027年的主人",
+      "tiesTitle": "線代表的關係",
+      "listTitle": "十二生肖的2027年",
+      "myReading": "看我的新年運勢"
+    },
+    "ties": {
+      "self": { "word": "主人", "name": "同一個字", "text": "和2027年用同一個字的生肖。" },
+      "trio": { "word": "同夥", "name": "三合", "text": "三個湊在一起就很合拍的關係。" },
+      "pair": { "word": "搭檔", "name": "六合", "text": "十二生肖兩兩配成六對，這是其中一對。" },
+      "season": { "word": "鄰居", "name": "三會", "text": "蛇、馬、羊分著守夏天的三個月。" },
+      "opposite": { "word": "對面", "name": "相沖", "text": "坐在桌子正對面，一抬頭就對上眼。" },
+      "apart": { "word": "生疏", "name": "相害", "text": "作息時間不同，彼此客氣的關係。" },
+      "mend": { "word": "修整", "name": "相刑、相破", "text": "互相點出稜角，再重新拼好的關係。" },
+      "none": { "word": "各自", "name": "沒有線", "text": "照從前的算法，既不合也不沖的關係。" }
+    },
+    "story": {
+      "agesHint": "點年份，就會跳到那一年出生的人的內容。",
+      "bornTitle": "依出生年看2027年",
+      "bornAge": "實歲{full}歲，虛歲{counted}歲",
+      "bornGanji": "{name}年生",
+      "bornChild": "寫給爸媽的話",
+      "monthsTitle": "值得留意的四個月",
+      "monthRange": "{from}到{to}",
+      "monthsNote": "月份照節氣來分，所以不是從1日，而是從交節氣那天開始。",
+      "greetTitle": "送給屬{name}的人的新年祝福",
+      "greetTo": { "parent": "給長輩", "friend": "給朋友", "child": "給孩子" },
+      "greetNote": "祝福下面會附上這一頁的連結。",
+      "send": "傳送",
+      "copy": "複製文字",
+      "copied": "文字和連結都複製好了",
+      "copyFailed": "沒辦法複製，請長按下面的文字來複製。",
+      "samjaeLink": "看所有三災的生肖和年份"
+    }
+  },
+  "th": {
+    "updated": "อัปเดต {date}",
+    "hub": {
+      "title": "ดวงปีนักษัตรเกาหลี 2027",
+      "seoTitle": "ดวงปีนักษัตรเกาหลี 2027 ครบสิบสองปี | CROSSFATE",
+      "seoDescription": "ดูดวงปี 2027 ตามปีนักษัตรเกาหลีฟรี ตั้งแต่ปีชวดถึงปีกุน ดูว่าแต่ละปีเข้ากับปีมะแมอย่างไร เกิดปีไหนบ้าง และปีไหนตรงกับซัมแจ",
+      "lead": "ปี 2027 แกะได้นั่งที่ของเจ้าบ้าน ปีนักษัตรที่เกี่ยวข้องกับปีมะแมจะมีเส้นด้ายโยงถึงกัน",
+      "hint": "แตะปีนักษัตรเพื่อดูปี 2027 ของปีนั้น",
+      "scene": "สิบสองนักษัตรนั่งล้อมโต๊ะเล็กแบบเกาหลี แกะนั่งที่เจ้าบ้านด้านบนสุด",
+      "host": "เจ้าบ้านปี 2027",
+      "tiesTitle": "เส้นด้ายบอกอะไร",
+      "listTitle": "ปี 2027 ของสิบสองนักษัตร",
+      "myReading": "ดูดวงปีใหม่ของฉัน"
+    },
+    "ties": {
+      "self": { "word": "เจ้าบ้าน", "name": "ปีเดียวกัน", "text": "เป็นปีนักษัตรเดียวกับปี 2027" },
+      "trio": { "word": "ทีม", "name": "ซัมฮับ", "text": "สามปีที่อยู่ด้วยกันแล้วทำงานเข้าขากัน" },
+      "pair": { "word": "คู่", "name": "ยุกฮับ", "text": "หนึ่งในหกคู่ที่จับจากสิบสองนักษัตร" },
+      "season": { "word": "เพื่อนบ้าน", "name": "พังฮับ", "text": "มะเส็ง มะเมีย และมะแมแบ่งกันดูแลสามเดือนของฤดูร้อน" },
+      "opposite": { "word": "ตรงข้าม", "name": "ชุง", "text": "นั่งอีกฝั่งของโต๊ะและสบตากันพอดี" },
+      "apart": { "word": "เกรงใจ", "name": "ยุกแฮ", "text": "เวลานอนและเวลาตื่นไม่ตรงกัน จึงเกรงใจกัน" },
+      "mend": { "word": "ปรับกัน", "name": "ฮยองและพา", "text": "ชี้มุมแหลมให้กัน แล้วค่อยประกอบใหม่ให้พอดี" },
+      "none": { "word": "ต่างคนต่างอยู่", "name": "ไม่มีเส้นด้าย", "text": "ตามวิธีนับแบบโบราณ ไม่ได้เข้ากันและไม่ได้ชนกัน" }
+    },
+    "story": {
+      "agesHint": "แตะปีเกิดเพื่อไปยังข้อความของปีนั้น",
+      "bornTitle": "ปี 2027 ตามปีเกิด",
+      "bornAge": "อายุ {full} ปี · อายุแบบเกาหลี {counted} ปี",
+      "bornGanji": "ปี {name}",
+      "bornChild": "ถึงคุณพ่อคุณแม่",
+      "monthsTitle": "สี่เดือนที่น่าจับตา",
+      "monthRange": "{from} ถึง {to}",
+      "monthsNote": "เดือนในหน้านี้แบ่งตามตำแหน่งดวงอาทิตย์ จึงไม่ได้เริ่มในวันที่ 1",
+      "greetTitle": "คำอวยพรปีใหม่ถึงคนปี{name}",
+      "greetTo": { "parent": "ถึงผู้ใหญ่", "friend": "ถึงเพื่อน", "child": "ถึงเด็ก ๆ" },
+      "greetNote": "ลิงก์ของหน้านี้จะไปพร้อมกับคำอวยพร",
+      "send": "ส่ง",
+      "copy": "คัดลอกข้อความ",
+      "copied": "คัดลอกข้อความและลิงก์แล้ว",
+      "copyFailed": "คัดลอกไม่ได้ กดค้างที่ข้อความด้านล่างเพื่อคัดลอก",
+      "samjaeLink": "ดูปีนักษัตรและปีซัมแจทั้งหมด"
+    }
+  },
+  "vi": {
+    "updated": "Cập nhật {date}",
+    "hub": {
+      "title": "Vận 12 con giáp Hàn Quốc 2027",
+      "seoTitle": "Vận 12 con giáp Hàn Quốc năm 2027 | CROSSFATE",
+      "seoDescription": "Xem miễn phí vận mười hai con giáp năm Đinh Mùi 2027 theo cách tính Hàn Quốc: mỗi tuổi hợp với năm Mùi ra sao, sinh năm nào và tuổi nào gặp tam tai.",
+      "lead": "Năm 2027, cừu ngồi ghế chủ nhà. Con giáp nào có liên hệ với tuổi Mùi thì được nối bằng một sợi chỉ.",
+      "hint": "Chạm vào một con giáp để xem năm 2027 của tuổi đó.",
+      "scene": "Mười hai con giáp ngồi quanh chiếc bàn nhỏ Hàn Quốc. Cừu ngồi ghế chủ nhà ở trên cùng.",
+      "host": "Chủ nhà 2027",
+      "tiesTitle": "Sợi chỉ nói gì",
+      "listTitle": "Mười hai con giáp trong năm 2027",
+      "myReading": "Xem vận năm mới của tôi"
+    },
+    "ties": {
+      "self": { "word": "Chủ nhà", "name": "cùng một chữ", "text": "Chính là con giáp của năm 2027." },
+      "trio": { "word": "Cùng phe", "name": "tam hợp", "text": "Ba tuổi được coi là ăn ý khi ở cùng nhau." },
+      "pair": { "word": "Một đôi", "name": "lục hợp", "text": "Một trong sáu đôi của mười hai con giáp." },
+      "season": { "word": "Hàng xóm", "name": "tam hội", "text": "Tỵ, Ngọ và Mùi chia nhau ba tháng mùa hè." },
+      "opposite": { "word": "Đối diện", "name": "lục xung", "text": "Ngồi ngay bên kia bàn, ngẩng lên là gặp ánh mắt nhau." },
+      "apart": { "word": "Giữ ý", "name": "lục hại", "text": "Giờ ngủ giờ thức khác nhau nên hai bên giữ ý với nhau." },
+      "mend": { "word": "Sửa lại", "name": "hình và phá", "text": "Chỉ cho nhau chỗ còn gồ ghề rồi ghép lại cho vừa." },
+      "none": { "word": "Riêng", "name": "không có chỉ", "text": "Theo cách tính xưa thì không hợp cũng không xung." }
+    },
+    "story": {
+      "agesHint": "Chạm vào năm sinh để tới phần viết cho năm đó.",
+      "bornTitle": "Năm 2027 theo năm sinh",
+      "bornAge": "{full} tuổi tròn · {counted} tuổi mụ",
+      "bornGanji": "Năm {name}",
+      "bornChild": "Gửi bố mẹ",
+      "monthsTitle": "Bốn tháng nên để ý",
+      "monthRange": "Từ {from} đến {to}",
+      "monthsNote": "Tháng ở đây chia theo tiết khí nên không bắt đầu từ ngày 1 mà từ ngày vào tiết.",
+      "greetTitle": "Lời chúc năm mới gửi tuổi {name}",
+      "greetTo": { "parent": "Gửi người lớn tuổi", "friend": "Gửi bạn bè", "child": "Gửi các bé" },
+      "greetNote": "Đường dẫn tới trang này sẽ đi kèm lời chúc.",
+      "send": "Gửi",
+      "copy": "Sao chép",
+      "copied": "Đã sao chép lời chúc và đường dẫn",
+      "copyFailed": "Chưa sao chép được. Hãy nhấn giữ phần chữ bên dưới để sao chép.",
+      "samjaeLink": "Xem các tuổi và năm tam tai"
+    }
+  }
+}

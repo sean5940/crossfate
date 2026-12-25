@@ -14,7 +14,7 @@ import { publicPath } from "@/i18n/public-path";
 // 이름과 홈 링크는 공통 틀이 그린다. 페이지는 틀을 쓰고 이름을 바꿔 넣지 않는다.
 const PAGES = [
   ["../../../app/[locale]/system/[slug]/page.tsx", "/system/saju"],
-  ["../../../app/[locale]/compare/[slug]/page.tsx", "/compare/saju-vs-astrology"],
+  ["../../../app/[locale]/compare/[slug]/page.tsx", "/compare/saju-vs-western"],
   ["../../../app/[locale]/type/[slug]/page.tsx", "/type/a"],
   ["../../../app/[locale]/legal/[slug]/page.tsx", "/legal/terms"],
 ] as const;

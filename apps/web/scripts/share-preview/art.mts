@@ -16,6 +16,7 @@ import type { SajuElement } from "../../content/date-tools/codes.ts";
 
 import { KR_TOKENS } from "../../lib/design/kr-tokens.ts";
 import type { KrColorToken } from "../../lib/design/kr-tokens.ts";
+import { cardArtPath, type CardSlug } from "../../lib/sinsal/cards.ts";
 import type { DdiSlug } from "../../server/newyear/constants.ts";
 import type { ShareArt } from "../../server/seo/share-card.ts";
 
@@ -195,6 +196,22 @@ function daySheet(): Box {
   ]);
 }
 
+/** 옻칠 상 위의 자개 패다. 여럿이면 가운데를 앞에 두고 양옆을 뒤로 기울인다. */
+async function sinsalCards(slugs: readonly CardSlug[]): Promise<Box> {
+  const card = (slug: CardSlug, height: number, style: Record<string, string | number> = {}) =>
+    image(`public${cardArtPath(slug, 480)}`, Math.round((height * 3) / 4), height, style);
+  const [front, ...others] = slugs;
+  if (front === undefined) throw new Error("신살 패가 비었다");
+  if (others.length === 0) return patch("kr-ottchil-raised", ART_WIDTH, ART_HEIGHT, await card(front, 430));
+  // 겹친 순서는 그린 순서를 따른다. 앞 패도 자리를 못 박아야 양옆 패 위에 그려진다.
+  const at = (x: number, y: number, degree: number) => ({ position: "absolute", left: x, top: y, transform: `rotate(${degree}deg)` });
+  const sides = others.map((slug, i) => card(slug, 280, i === 0 ? at(14, 100, -8) : at(246, 100, 8)));
+  return box({ position: "relative", width: ART_WIDTH, height: ART_HEIGHT, flexShrink: 0, background: COLOR["kr-ottchil-raised"], overflow: "hidden" }, [
+    ...(await Promise.all(sides)),
+    await card(front, 340, at(107, 70, 0)),
+  ]);
+}
+
 /** 간지 스물두 글자만 담은 글꼴이다. 만세력 화면과 같은 파일을 쓴다. */
 export const GANJI_FAMILY = "Ganji";
 
@@ -299,6 +316,8 @@ export async function drawArt(art: ShareArt): Promise<Box> {
       return hero(monthSheet(art));
     case "day":
       return hero(daySheet());
+    case "sinsal":
+      return sinsalCards(art.slugs);
     case "types":
       // 치자색 바탕에서는 흙 활자의 띠가 묻힌다.
       return patch("kr-yeonjjok", ART_WIDTH, ART_HEIGHT, typesArt(art.pillars));

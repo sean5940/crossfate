@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import sitemap from "../../../app/sitemap";
 import { getGuideArticles } from "../../guides/guide-source";
+import { DDI_HUB_UPDATED, DDI_STORY_UPDATED } from "../../newyear/ddi-story";
 import { buildSitemap } from "../sitemap-entries";
 
 const ORIGIN = "https://crossfate.app";
@@ -23,7 +24,7 @@ describe("사이트맵 항목", () => {
     expect(urls).toContain(`${ORIGIN}/en`);
   });
 
-  it("해설 글 항목만 lastModified 를 갖고 다른 항목에는 키 자체가 없다", () => {
+  it("화면에 고친 날을 적는 해설 글과 띠별 운세만 lastModified 를 갖고 다른 항목에는 키 자체가 없다", () => {
     const articles = getGuideArticles().filter((a) => a.lang === "ko" || a.lang === "en");
     const entries = buildSitemap();
     const guideEntries = entries.filter((e) => /\/guides\/[^/]+$/.test(e.url));
@@ -33,7 +34,12 @@ describe("사이트맵 항목", () => {
       const slug = e.url.slice(e.url.lastIndexOf("/") + 1);
       expect(e.lastModified).toBe(articles.find((a) => a.slug === slug && a.lang === lang)?.dateModified);
     }
-    const others = entries.filter((e) => !guideEntries.includes(e));
+    // 두 언어 모두 띠 열두 쪽과 모음에 긴 글이 있다.
+    const ddi = entries.filter((e) => /\/newyear\/ddi(\/|$)/.test(e.url));
+    const dated = ddi.filter((e) => "lastModified" in e);
+    expect(dated.map((e) => e.url)).toHaveLength(2 * (12 + 1));
+    for (const e of dated) expect(e.lastModified, e.url).toBe(e.url.endsWith("/newyear/ddi") ? DDI_HUB_UPDATED : DDI_STORY_UPDATED.ko);
+    const others = entries.filter((e) => !guideEntries.includes(e) && !dated.includes(e));
     expect(others.length).toBeGreaterThan(0);
     for (const e of others) expect("lastModified" in e, e.url).toBe(false);
   });
@@ -76,7 +82,7 @@ describe("사이트맵 항목", () => {
         .map((e) => new URL(e.url).pathname.split("/")[2] ?? ""),
     );
     // 약관은 한국어와 영어에만 있다.
-    expect([...heads].sort()).toEqual(["", "bell", "compare", "guides", "iljin", "manse", "newyear", "santong", "system", "taekil", "type", "year"]);
+    expect([...heads].sort()).toEqual(["", "bell", "calendar", "compare", "guides", "iljin", "manse", "newyear", "santong", "system", "taekil", "type", "year"]);
     const hub = buildSitemap().find((e) => e.url === `${ORIGIN}/ja/type`);
     expect(hub?.alternates?.languages).toEqual({ ko: `${ORIGIN}/type`, en: `${ORIGIN}/en/type`, ja: `${ORIGIN}/ja/type`, "x-default": `${ORIGIN}/type` });
   });

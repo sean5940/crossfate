@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * 해설 글 페이지 인수 테스트: 언어마다 10편씩과 각 주소(020), 첫 h1 과 짧은 답(023), 체계 비교 펼침(025), 제목·설명 메타(027).
+ * 해설 글 페이지 인수 테스트: 언어마다 8편씩과 각 주소(020), 첫 h1 과 짧은 답(023), 체계 비교 펼침(025), 제목·설명 메타(027).
  */
 
 import { JSDOM } from "jsdom";
@@ -60,20 +60,20 @@ function guideUrl(lang: string, slug: string): string {
 }
 
 describe("해설 글 전부", () => {
-  it("TC-seo-geo-aeo-020 한국어·영어·일본어 해설 글이 각 10편이고 각 주소가 그 글을 보인다", async () => {
+  it("TC-seo-geo-aeo-020 한국어·영어·일본어 해설 글이 각 8편이고 각 주소가 그 글을 보인다", async () => {
     // 모든 언어의 글을 보려고 글이 있는 언어를 다 켠다.
     stubEnvs({ ...ENV_GUIDES });
     const ko = await attempt(async () => (await import(/* @vite-ignore */ absoluteModulePath("apps/web/content/guides/articles.ko.ts"))) as { GUIDE_ARTICLES_KO: readonly unknown[] });
     const en = await attempt(async () => (await import(/* @vite-ignore */ absoluteModulePath("apps/web/content/guides/articles.en.ts"))) as { GUIDE_ARTICLES_EN: readonly unknown[] });
     expect(ko.ok, `articles.ko 불러오기 ${ko.ok ? "" : errorText(ko.error)}`).toBe(true);
     expect(en.ok, `articles.en 불러오기 ${en.ok ? "" : errorText(en.error)}`).toBe(true);
-    expect(ko.ok && ko.value.GUIDE_ARTICLES_KO.length, "GUIDE_ARTICLES_KO 길이").toBe(10);
-    expect(en.ok && en.value.GUIDE_ARTICLES_EN.length, "GUIDE_ARTICLES_EN 길이").toBe(10);
+    expect(ko.ok && ko.value.GUIDE_ARTICLES_KO.length, "GUIDE_ARTICLES_KO 길이").toBe(8);
+    expect(en.ok && en.value.GUIDE_ARTICLES_EN.length, "GUIDE_ARTICLES_EN 길이").toBe(8);
 
     const articles = getGuideArticles();
-    expect(articles.length, "getGuideArticles 글 수").toBe(GUIDE_LANGS.length * 10);
+    expect(articles.length, "getGuideArticles 글 수").toBe(GUIDE_LANGS.length * 8);
     GUIDE_LANGS.forEach((lang, index) => {
-      expect(articles.slice(index * 10, index * 10 + 10).every((a) => a.lang === lang), `${index + 1}번째 10편이 ${lang}`).toBe(true);
+      expect(articles.slice(index * 8, index * 8 + 8).every((a) => a.lang === lang), `${index + 1}번째 8편이 ${lang}`).toBe(true);
     });
     const pairs = articles.map((a) => `${a.lang}|${a.slug}`);
     expect(new Set(pairs).size, "(slug, lang) 중복 없음").toBe(pairs.length);

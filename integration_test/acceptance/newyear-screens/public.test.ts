@@ -195,7 +195,7 @@ describe("신년 운세 입구와 공개 쪽", () => {
       const page = await open(path);
       expect(isNoindex(page), `${path}: noindex`).toBe(false);
       const title = only(page.document, "title", path).textContent ?? "";
-      if (locale === "ko") expect(title, path).toBe(`2027 ${row!.ko}띠 운세와 나이표, 삼재 · 교차운세`);
+      if (locale === "ko") expect(title, path).toBe(`2027년 ${row!.ko}띠 운세, ${publicBirthYears(row!.branch).at(0)}~${publicBirthYears(row!.branch).at(-1)}년생 태어난 해별 풀이 · 교차운세`);
       expect(title, `${path}: 제목의 해`).toContain("2027");
       expect(title, `${path}: 제목의 띠`).toContain(locale === "ko" ? row!.ko : row!.en);
       titles.push(title);

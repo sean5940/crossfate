@@ -101,6 +101,7 @@ export function webPageJsonLd(input: {
   name: string;
   canonical: string;
   description: string;
+  dateModified?: string;
 }): string {
   return serializeJsonLd({
     "@context": SCHEMA_ORG_CONTEXT,
@@ -109,6 +110,7 @@ export function webPageJsonLd(input: {
     url: input.canonical,
     inLanguage: hreflangOf(input.locale),
     description: input.description,
+    ...(input.dateModified === undefined ? {} : { dateModified: input.dateModified }),
   });
 }
 

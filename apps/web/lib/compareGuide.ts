@@ -13,6 +13,7 @@ import type { Locale } from "@crossfate/narrate";
 
 import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
+import type { GuideCompareRow } from "@/server/guides/guide-types";
 
 import { findGuide } from "./systemGuide";
 
@@ -32,6 +33,20 @@ export interface CompareGuide {
   whenRight: string;
   /** 함께 보면 무엇이 나오는가. */
   together: string;
+  /** 아래는 찾는 말로 들어오는 페이지만 따로 적는다. 비면 `ui.comparePage` 의 틀을 채운다. */
+  metaTitle?: string;
+  heading?: CompareHeading;
+  description?: string;
+  /** 해설 글 목록에 보이는 한 줄 답. */
+  shortAnswer?: string;
+  /** 네 체계를 나란히 놓은 표. */
+  systems?: { lead: string; rows: GuideCompareRow[] };
+}
+
+/** h1 의 두 줄이다. */
+export interface CompareHeading {
+  pair: string;
+  question: string;
 }
 
 export function compareGuides(locale: Locale): CompareGuide[] {
@@ -53,8 +68,25 @@ export function compareNames(
   };
 }
 
+/** 탭 제목. 한국어 틀은 "태국 점성술와", "수비학가"가 나오지 않게 받침을 보고 조사를 고른다. */
+export function compareMetaTitle(locale: Locale, guide: CompareGuide): string {
+  return guide.metaTitle ?? fmt(getMessages(locale).ui.comparePage.metaTitle, compareNames(locale, guide));
+}
+
+export function compareHeading(locale: Locale, guide: CompareGuide): CompareHeading {
+  const { titlePair, titleQuestion } = getMessages(locale).ui.comparePage;
+  return guide.heading ?? { pair: fmt(titlePair, compareNames(locale, guide)), question: titleQuestion };
+}
+
+/** 링크에 쓰는 한 줄 제목. 일본어·중국어 쉼표는 스스로 자리를 띄우므로 빈칸을 넣지 않는다. */
+export function compareHeadingLine(locale: Locale, guide: CompareGuide): string {
+  const { pair, question } = compareHeading(locale, guide);
+  return /[\u3001\uff0c]$/.test(pair) ? pair + question : `${pair} ${question}`;
+}
+
 /** 메타 설명. 다른 페이지가 이 페이지를 소개하는 한 줄로도 쓴다. */
 export function compareDescription(locale: Locale, guide: CompareGuide): string {
+  if (guide.description !== undefined) return guide.description;
   const { metaDescription } = getMessages(locale).ui.comparePage;
   return fmt(metaDescription, { ...compareNames(locale, guide), tagline: guide.tagline });
 }

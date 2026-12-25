@@ -53,7 +53,7 @@
     "difference": [
       "Tứ Trụ không nhìn trực tiếp lên bầu trời. Nó đổi năm, tháng, ngày, giờ thành ký hiệu Can Chi rồi xét quan hệ giữa các ký hiệu đó. Vị trí các thiên thể không đi vào phép tính.",
       "Chiêm tinh phương Tây nhìn bầu trời thật. Nó tính bằng góc xem lúc đó Mặt Trời và Mặt Trăng ở đâu, và cung nào đang mọc ở đường chân trời phía đông.",
-      "Vì vậy chiêm tinh phương Tây cần nơi sinh, còn Tứ Trụ thì không. Cùng một giờ, cung đang mọc ở đường chân trời phía đông mỗi nơi một khác, còn Can Chi thì sinh ở đâu cũng như nhau."
+      "Vì vậy nơi sinh cũng được dùng khác nhau. Trong chiêm tinh phương Tây, cùng một thời điểm nhưng khác nơi thì cung mọc ở đường chân trời phía đông cũng khác. Tứ Trụ dùng nơi sinh để chỉnh giờ đồng hồ theo kinh độ ở đó trước khi lập trụ giờ. Không biết nơi sinh vẫn lập được bốn trụ."
     ],
     "table": [
       {
@@ -84,7 +84,39 @@
     ],
     "whenLeft": "Khi muốn xem tách từng lĩnh vực. Có thể phân biệt kiểu tiền bạc thì thuận mà quan hệ lại vướng.",
     "whenRight": "Khi muốn xem tách vẻ ngoài và nội tâm. Mặt Trời, Mặt Trăng và Cung Mọc mỗi thứ cho thấy một mặt khác nhau.",
-    "together": "Tứ Trụ chia theo lĩnh vực như tiền bạc, nghề nghiệp, quan hệ, còn chiêm tinh phương Tây chia tính cách thành bên ngoài và bên trong. Hai cách chia khác nhau, nên xem cùng lúc là rà được một người theo cả chiều ngang lẫn chiều dọc."
+    "together": "Tứ Trụ chia theo lĩnh vực như tiền bạc, nghề nghiệp, quan hệ, còn chiêm tinh phương Tây chia tính cách thành bên ngoài và bên trong. Hai cách chia khác nhau, nên xem cùng lúc là rà được một người theo cả chiều ngang lẫn chiều dọc. Hai bên xuất phát từ hai chỗ khác nhau, nên không thể lấy bên này làm thước để chấm điểm bên kia.",
+    "metaTitle": "Tứ Trụ và chiêm tinh phương Tây khác nhau thế nào? - CROSSFATE",
+    "heading": {
+      "pair": "Tứ Trụ và chiêm tinh phương Tây",
+      "question": "khác nhau thế nào?"
+    },
+    "description": "Tứ Trụ đổi ngày giờ sinh trên lịch thành tám chữ, còn chiêm tinh phương Tây đọc bầu trời lúc sinh. Xem cả hai cùng chiêm tinh Thái và Thần số học trong một bảng.",
+    "shortAnswer": "Tứ Trụ chuyển năm, tháng, ngày, giờ sinh thành Can Chi để đọc, còn chiêm tinh phương Tây đọc vị trí các thiên thể trên bầu trời vào lúc sinh.",
+    "systems": {
+      "lead": "Đặt thêm chiêm tinh Thái và Thần số học vào, bốn hệ có bốn điểm xuất phát khác nhau.",
+      "rows": [
+        {
+          "system": "Tứ Trụ",
+          "basedOn": "Tám chữ Can Chi chuyển từ năm, tháng, ngày, giờ sinh",
+          "looksAt": "Ngũ Hành gắn với từng chữ và quan hệ giữa các chữ"
+        },
+        {
+          "system": "Chiêm tinh phương Tây",
+          "basedOn": "Vị trí Mặt Trời, Mặt Trăng và các hành tinh vào lúc sinh",
+          "looksAt": "Cách sắp xếp các cung như cung Mặt Trời, Mặt Trăng, Cung Mọc"
+        },
+        {
+          "system": "Chiêm tinh Thái",
+          "basedOn": "Thứ trong tuần của ngày sinh",
+          "looksAt": "Tám vị trí được xếp lần lượt bắt đầu từ thứ của ngày sinh"
+        },
+        {
+          "system": "Thần số học",
+          "basedOn": "Các chữ số của ngày tháng năm sinh",
+          "looksAt": "Số chủ đạo có được sau khi cộng và rút gọn"
+        }
+      ]
+    }
   },
   {
     "slug": "thai-vs-western",
