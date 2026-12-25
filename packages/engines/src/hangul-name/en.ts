@@ -5,7 +5,7 @@
 import { compose, withTail } from "./compose";
 import { ENGLISH_NAMES } from "./en-names";
 import { KOREAN_SURNAMES } from "./korean-given";
-import { isSyllable, looksKorean, onlySurname, strongSurname, readAlone, readGiven, readPair, readSurname } from "./korean-roman";
+import { byHeart, isPair, looksKorean, onlySurname, readGiven, readPair, readSurname, readSyllable, strongSurname } from "./korean-roman";
 
 /** 후보를 어떻게 얻었는지다. 화면이 고른 후보에 맞는 글을 보인다. */
 export type HangulBy =
@@ -224,7 +224,7 @@ function wordsOf(typed: string): Word[] | null {
   for (const chunk of plain.split(/\s+/).filter(Boolean)) {
     const parts = chunk.split("-").filter(Boolean);
     if (parts.some((part) => !/^[a-z]+$/i.test(part))) return null;
-    if (parts.length === 2 && parts.every((part) => isSyllable(part.toLowerCase()))) {
+    if (parts.length === 2 && isPair(parts[0]!.toLowerCase(), parts[1]!.toLowerCase())) {
       const [head, tail] = [parts[0]!.toLowerCase(), parts[1]!.toLowerCase()];
       words.push({ text: head + tail, pair: [head, tail] });
       continue;
@@ -232,14 +232,14 @@ function wordsOf(typed: string): Word[] | null {
     for (const part of parts) {
       const humps = /^([A-Z][a-z]+)([A-Z][a-z]+)$/.exec(part)?.slice(1).map((hump) => hump.toLowerCase());
       const text = part.toLowerCase();
-      words.push(humps !== undefined && humps.every(isSyllable) ? { text, pair: [humps[0]!, humps[1]!] } : { text });
+      words.push(humps !== undefined && isPair(humps[0]!, humps[1]!) ? { text, pair: [humps[0]!, humps[1]!] } : { text });
     }
   }
   return words;
 }
 
-/** 한국 이름으로 읽은 것이다. `sure` 면 다른 읽기를 곁에 두지 않는다. */
-function koreanOf({ text, pair }: Word): { names: readonly string[]; sure: boolean; known: boolean } {
+/** 한국 이름으로 읽은 것이다. `sure` 면 다른 읽기를 곁에 두지 않는다. `best` 는 믿을 만하지 않아도 가장 그럴듯한 것이다. */
+function koreanOf({ text, pair }: Word): { names: readonly string[]; sure: boolean; known: boolean; best?: string } {
   const found = pair === undefined ? readGiven(text) : readPair(...pair);
   const [first, second] = found;
   if (first === undefined) return { names: [], sure: false, known: false };
@@ -247,7 +247,7 @@ function koreanOf({ text, pair }: Word): { names: readonly string[]; sure: boole
   const sure = pair !== undefined || (looksKorean(text) && first.how !== "loose");
   // 목록에 없는 짝은 한국어에만 나오는 적기일 때만 하나 낸다. 아니면 다른 나라 이름마다 지어낸 이름이 붙는다.
   const names = known && second?.how === "known" ? [first.hangul, second.hangul] : known || sure ? [first.hangul] : [];
-  return { names, sure, known };
+  return { names, sure, known, best: first.hangul };
 }
 
 /** 성과 이름을 붙여 적었다(`kimminji`). 이름이 목록에 있을 때만 그렇게 본다. */
@@ -272,13 +272,16 @@ function readWord(word: Word): Read[] {
   if (word.pair !== undefined) return korean.names.map(as("korean"));
   const alone = SURNAME_ALONE[text];
   if (alone !== undefined) return [...alone];
-  const alones = readAlone(text).map(({ hangul }) => hangul);
+  const syllables = readSyllable(text);
+  const alones = syllables.filter(({ how }) => how === "known").map(({ hangul }) => hangul);
   // `Yeun` 처럼 성이면서 흔한 이름으로도 읽히면 둘 다 낸다.
   const surnames = readSurname(text);
-  const single = [...alones, ...surnames, ...(surnames.length > 0 && alones.length === 0 && korean.known ? korean.names : [])].map(as("korean"));
+  const single = [...alones, ...surnames, ...(surnames.length > 0 && (alones.length === 0 || byHeart(text)) && korean.known ? korean.names.slice(0, 1) : [])].map(as("korean"));
   if (listed.length > 0) return unique([...listed, ...single, ...(korean.known ? korean.names.map(as("korean")) : [])]);
   if (single.length > 0) return unique(single);
   const names = korean.names.map(as("korean"));
+  // 낱말 전체가 한국 글자 하나다. `Jae` 는 제이가 아니라 재고 `Soo` 는 소오가 아니라 수다.
+  if (syllables.length > 0) return unique([...(korean.known ? names : []), ...syllables.map(({ hangul }) => as("korean")(hangul))]);
   if (korean.sure) return names;
   const full = joinedFull(text).map(as("korean"));
   const sound = as("sound")(soundOut(text));
@@ -309,11 +312,14 @@ interface Given {
 
 const NOT_KOREAN: Given = { names: [], known: false };
 
-/** 이름 자리의 낱말들이 한국 이름이면 그 한글이다. 아니면 빈 목록이다. */
-function givenOf(words: readonly Word[]): Given {
+/**
+ * 이름 자리의 낱말들이 한국 이름이면 그 한글이다. 아니면 빈 목록이다.
+ * `beside` 는 성으로 굳은 적기가 곁에 있다는 뜻이고 성이 앞에 왔는지 뒤에 왔는지를 담는다.
+ */
+function givenOf(words: readonly Word[], beside?: "front" | "back"): Given {
   if (words.length === 2) {
     const [a, b] = [words[0]!, words[1]!];
-    if (a.pair !== undefined || b.pair !== undefined || !isSyllable(a.text) || !isSyllable(b.text)) return NOT_KOREAN;
+    if (a.pair !== undefined || b.pair !== undefined || !isPair(a.text, b.text)) return NOT_KOREAN;
     const { names, known } = koreanOf({ text: a.text + b.text, pair: [a.text, b.text] });
     return { names, known };
   }
@@ -321,11 +327,17 @@ function givenOf(words: readonly Word[]): Given {
   if (words.length !== 1) return NOT_KOREAN;
   const korean = koreanOf(word);
   const listed = ENGLISH_NAMES.has(word.text);
-  if (korean.sure || korean.known) return listed && !korean.known ? NOT_KOREAN : korean;
-  const alone = readAlone(word.text).map(({ hangul }) => hangul);
-  if (alone.length > 0 && !listed) return { names: alone.slice(0, 1), known: true };
-  // 한국 성과 함께 친 두 글자는 목록에 없어도 이름일 때가 많다.
-  return listed ? NOT_KOREAN : korean;
+  // 한 글자로 읽히면 두 글자로 쪼개지 않는다. `Gong Yoo` 는 공요오가 아니라 공유다.
+  const syllables = word.pair === undefined ? readSyllable(word.text) : [];
+  const ones = syllables.map(({ hangul }) => hangul).slice(0, 2);
+  // `Yeun` 은 연보다 예은일 때가 많다. 이렇게 통째로 외운 적기면 한 글자는 둘째다.
+  if (syllables[0]?.how === "known") return { names: byHeart(word.text) ? [korean.names[0]!, ones[0]!] : ones, known: true };
+  // 한 글자 이름으로 잘 쓰지 않는 글자는 굳은 성이 곁에 있을 때만 이름이다(`Soo Kim`). 다른 나라에서도 쓰는 이름이면 그 성이 앞에 와야 한다(`Kim Dan`).
+  if (ones.length > 0 && (listed ? beside === "front" : beside !== undefined) && !strongSurname(word.text)) return { names: korean.known ? [korean.names[0]!, ones[0]!] : ones, known: korean.known };
+  // 한 글자를 두 글자로 쪼갠 것은 이름이 아니다. `Ko Soo` 는 고소오가 아니라 고수다.
+  if ((listed || ones.length > 0) && !korean.known) return NOT_KOREAN;
+  // 성을 앞에 쳤으면 목록에 없어도 한국 이름이다(`Jang Kiha`).
+  return beside === "front" && korean.names.length === 0 && korean.best !== undefined ? { names: [korean.best], known: false } : korean;
 }
 
 /**
@@ -345,16 +357,19 @@ function fullName(words: readonly Word[]): Read[] {
   const [first, last] = [words[0]!, words.at(-1)!];
   const head = first.pair === undefined ? readSurname(first.text) : [];
   const tail = last.pair === undefined ? readSurname(last.text) : [];
-  const afterHead = head.length > 0 ? givenOf(words.slice(1)) : NOT_KOREAN;
-  const beforeTail = tail.length > 0 ? givenOf(words.slice(0, -1)) : NOT_KOREAN;
+  const afterHead = head.length > 0 ? givenOf(words.slice(1), strongSurname(first.text) ? "front" : undefined) : NOT_KOREAN;
+  const beforeTail = tail.length > 0 ? givenOf(words.slice(0, -1), strongSurname(last.text) ? "back" : undefined) : NOT_KOREAN;
 
   const straight = afterHead.names.map((name) => head[0]! + name);
   const turned = beforeTail.names.map((name) => tail[0]! + name);
   const turn = turned.length > 0 && (straight.length === 0 || lastIsSurname({ first, last, head: head[0]!, tail: tail[0]!, straight: afterHead.known, turned: beforeTail.known }));
-  // 뒤의 성을 골랐어도 앞의 것을 성으로 본 이름이 목록에 있으면 둘째 후보로 남긴다.
-  const other = turn && afterHead.known && !beforeTail.known ? straight.slice(0, 1) : [];
+  // 고르지 않은 차례도 둘째 후보로 남긴다. `Han Kang` 은 한강이기도 강한이기도 하다. 세 낱말이면 그 이름이 목록에 있을 때만 남긴다.
+  const left = turn ? { names: straight, known: afterHead.known } : { names: turned, known: beforeTail.known };
+  const certain = turn ? beforeTail.known && onlySurname(last.text) : afterHead.known && onlySurname(first.text);
+  const other = words.length === 2 || (left.known && !certain) ? left.names.slice(0, 1) : [];
   const korean = [...(turn ? turned : straight).slice(0, other.length > 0 ? 1 : 2), ...other].map(as("korean"));
-  const both = turn && words.length === 2 && ENGLISH_NAMES.has(first.text);
+  // `Kim Jung` 의 Kim 은 성일 수도 있고 킴벌리를 줄인 이름일 수도 있다.
+  const both = words.length === 2 && (turn ? ENGLISH_NAMES.has(first.text) : first.text === "kim" && tail.length > 0);
   if (korean.length > 0 && !both) return korean;
   if (tail.length === 0) return [];
 
@@ -363,7 +378,10 @@ function fullName(words: readonly Word[]): Read[] {
   const typed = given.map((one) => ({ ...one, hangul: one.hangul + readWord(last)[0]!.hangul }));
   const front = given.map((one) => ({ ...one, hangul: tail[0]! + one.hangul }));
   // `Hana Kim` 처럼 두 나라에서 다 쓰는 이름이면 한국 이름을 먼저 낸다.
-  return unique([...korean.slice(0, 1), ...typed.slice(0, 1), ...front, ...typed.slice(1)]);
+  const best = words.length === 2 && !ENGLISH_NAMES.has(first.text) ? koreanOf(first).best : undefined;
+  // 굳은 성 둘이 나란하면 성을 앞에 세운 것이 먼저다. `Yang Kim` 은 양김이 아니라 김양이다.
+  const [one, two] = words.length === 2 && strongSurname(first.text) && !ENGLISH_NAMES.has(first.text) ? [front, typed] : [typed, front];
+  return unique([...korean.slice(0, 1), ...one.slice(0, 1), ...two.slice(0, 1), ...(best === undefined ? [] : [as("korean")(tail[0]! + best)]), ...two.slice(1), ...one.slice(1)]);
 }
 
 /** 로마자가 아닌 글자가 있으면 null 이다. 한국 성이 있으면 앞에 세우고 그 밖에는 띄어 쓴 낱말마다 옮겨 붙인다. */
@@ -372,12 +390,15 @@ export function hangulOfEnglish(typed: string): HangulGuess | null {
   if (words === null || words.length === 0) return null;
   let reads: Read[] = [];
   if (words.length > 1) {
-    const together = givenOf(words);
-    const surnamed = strongSurname(words[0]!.text) || strongSurname(words.at(-1)!.text);
-    if (words.length === 2 && together.known && !surnamed) reads = together.names.map(as("korean"));
-    else reads = fullName(words);
-    // 띄어 쓴 두 글자는 성을 찾지 못했어도 이름 하나로 본다.
-    if (reads[0]?.by !== "korean" && together.names.length > 0) reads = together.names.map(as("korean"));
+    const [first, last] = [words[0]!.text, words.at(-1)!.text];
+    const { names, known } = givenOf(words);
+    const together = names.map(as("korean"));
+    // 굳은 성과 한 글자 이름이면 성명으로 본다. `Yoo Na` 처럼 뒤가 한 글자 이름으로 쓰지 않는 글자면 이름 하나다.
+    const surnamed = strongSurname(last) || (strongSurname(first) && (!known || readSyllable(last)[0]?.how === "known"));
+    reads = known && !surnamed ? together : fullName(words);
+    // 띄어 쓴 두 글자는 성을 찾지 못했어도 이름 하나로 본다. `Tae Yang` 처럼 둘 다 되면 뒤에 붙인다.
+    if (reads.length === 0 || (!surnamed && reads[0]!.by !== "korean" && together.length > 0)) reads = together;
+    else if (known) reads = unique([...reads, ...together]);
   }
   if (reads.length === 0) reads = words.length === 1 ? readWord(words[0]!) : joined(words.map(inOrder));
   const kept = reads.slice(0, MAX_OPTIONS);

@@ -171,18 +171,105 @@ const BY_HEAD = `
 구 름
 `;
 
+/** 앞의 표보다 드문 이름이다. 꼴은 같다. 렬·룡·응·항처럼 어른 이름에 많은 글자가 여기 있다. 적기가 같으면 앞의 표가 먼저다. */
+const LATER = `
+준 표
+지 희
+성 룡렬률륜묵업량흠용
+승 룡렬규엽만
+상 룡렬률륜묵흠화
+재 룡렬륜묵량흠아응명
+현 규
+정 렬륜련극흠세
+영 룡월련흠표권삼웅
+진 룡극
+수 월련녕
+은 직이
+윤 흠
+연 석
+하 균
+서 련보
+도 륜호
+동 렬률흠열
+태 룡륜업평량극
+소 월
+채 인
+혜 련
+세 돌
+경 륜묵
+아 련
+기 룡하
+원 순
+인 묵업극흠비지
+한 선
+광 렬모
+종 룡렬률륜묵직량극흠
+창 룡렬률륜묵직업극흠의래동
+용 묵극흠필
+병 룡렬직극
+형 렬률직
+희 룡
+해 룡녕철
+명 월관
+리 온
+초 엽
+대 룡륜업헌
+덕 룡
+홍 련
+화 련
+환 기
+옥 련
+권 택일호수
+관 순
+교 환식현
+문 흠세
+무 룡량현
+봉 직
+부 겸
+석 열
+신 수
+애 련
+의 녕조
+자 철
+제 덕
+중 근
+철 룡
+청 용
+택 진
+학 선
+호 룡련
+훈 현아
+흥 룡
+항 서준구아
+응 수현준식호태진철룡찬주원선석규용
+억 수기
+월 선순자희영성
+칠 성용복석
+평 화강안일원
+풍 기
+판 석수호규
+귀 남순자옥숙례임영현분연화복
+계 숙순영옥자화현림선수상
+낙 연준원현훈호규균영용희진중주
+본 길무준승
+몽 구준
+약 용
+류 진아하나경현
+`;
+
 /** 석 자 이름과 한 글자 이름이다. */
-const OTHERS = "빛나라 온누리 한아름 준 진 현 민 훈 윤 솔 별 봄 빈 산 건 결 찬 혁 욱 철 호 린 율 은 선 희 환 성 승 원 태 영 웅 휘 담 온 설 연 봉 식 경 석 범";
+const OTHERS = "빛나라 온누리 한아름 준 진 현 민 훈 윤 솔 별 봄 빈 산 건 결 찬 혁 욱 철 호 린 율 은 선 희 환 성 승 원 태 영 웅 휘 담 온 설 연 봉 식 경 석 범 유 강";
 
 const words = (text: string): string[] => text.trim().split(/\s+/);
 
-const grouped = BY_HEAD.trim().split("\n").flatMap((line) => {
-  const [head, tails] = line.split(" ");
-  return [...tails!].map((tail) => head! + tail);
-});
+const grouped = (table: string): string[] =>
+  table.trim().split("\n").flatMap((line) => {
+    const [head, tails] = line.split(" ");
+    return [...tails!].map((tail) => head! + tail);
+  });
 
 /** 이름과 흔한 차례다. 0 이 가장 흔하다. */
-export const KOREAN_GIVEN: ReadonlyMap<string, number> = new Map([...words(FIRST), ...grouped, ...words(OTHERS)].map((name, at) => [name, at] as const));
+export const KOREAN_GIVEN: ReadonlyMap<string, number> = new Map([...words(FIRST), ...grouped(BY_HEAD), ...grouped(LATER), ...words(OTHERS)].map((name, at) => [name, at] as const));
 
 /** 한국 성이다. 앞에 있을수록 흔하다고 본다. */
 export const KOREAN_SURNAMES: readonly string[] = words(

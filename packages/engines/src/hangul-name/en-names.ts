@@ -1081,6 +1081,7 @@ chatterjee 차터지
 chau 쩌우
 chawla 차울라
 cheng 청
+chi 치 찌
 chiara 키아라
 chopra 초프라
 ciaran 키어런
@@ -1090,6 +1091,7 @@ cortes 코르테스
 cortez 코르테스
 cui 추이
 cuong 끄엉
+dai 다이
 dang 당
 dat 닷
 deepika 디피카
@@ -1106,7 +1108,8 @@ ding 딩
 dinh 딘
 domingo 도밍고
 dominguez 도밍게스
-dong 둥
+don 돈
+dong 둥 동
 du 두
 duc 득
 dung 중
@@ -1139,6 +1142,7 @@ fuentes 푸엔테스
 gandhi 간디
 gao 가오
 ghassan 갓산
+gil 길
 gita 기타
 giulia 줄리아
 giuseppe 주세페
@@ -1181,6 +1185,7 @@ intan 인탄
 irfan 이르판
 isha 이샤
 ismail 이스마일
+jai 자이
 jaime 하이메
 jain 자인
 jalal 잘랄
@@ -1197,6 +1202,7 @@ jiayi 자이
 jie 제
 jingwen 징원
 jingyi 징이
+jo 조
 joaquin 호아킨
 joko 조코
 joshi 조시
@@ -1204,12 +1210,14 @@ juana 후아나
 juarez 후아레스
 junjie 쥔제
 jyoti 조티
+ka 카
 kalpana 칼파나
 kamal 카말
 kapoor 카푸르 커푸어
 karan 카란
 kartini 카르티니
 kavita 카비타
+kee 키 기
 khalid 칼리드
 khalil 칼릴
 khan 칸
@@ -1273,6 +1281,7 @@ nabil 나빌
 nadia 나디아
 naidu 나이두
 najib 나집
+nan 낸 난
 narendra 나렌드라
 nasreen 나스린
 navarro 나바로
@@ -1309,6 +1318,7 @@ peng 펑
 perea 페레아
 pham 팜
 phan 판
+phil 필
 phuc 푹
 phuong 프엉
 pooja 푸자
@@ -1328,6 +1338,7 @@ qin 친
 qing 칭
 quang 꽝
 quynh 꾸인
+rae 레이 래
 rafael 라파엘
 rahman 라만
 rahmat 라맛
@@ -1420,6 +1431,7 @@ thu 투
 thuy 투이
 tian 톈
 tolentino 톨렌티노
+tong 퉁 통
 trang 짱
 trevino 트레비뇨
 trinh 찐

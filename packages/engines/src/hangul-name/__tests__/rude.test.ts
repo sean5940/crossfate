@@ -8,12 +8,12 @@ import { standardSpellings } from "../korean-roman";
 import { readsRude } from "../rude";
 
 describe("욕으로 읽히는 한글", () => {
-  it.each(["Boji", "Bo Jee", "Bozi", "Jaji", "Shibal", "Byung Shin", "Ben Sival", "Michin", "Bobo Ji"])("%s 를 옮긴 한글은 욕으로 읽힌다", (name) => {
+  it.each(["Boji", "Bo Jee", "Bozi", "Jaji", "Shibal", "Byungshin", "Byung-shin", "Ben Sival", "Michin", "Bobo Ji"])("%s 를 옮긴 한글은 욕으로 읽힌다", (name) => {
     expect(readsRude(hangulOfEnglish(name)!.options[0]!)).toBe(true);
   });
 
-  it("띄어 친 Mi Chin 은 성씨로 읽혀 욕이 되지 않는다", () => {
-    expect(hangulOfEnglish("Mi Chin")!.options.filter((one) => readsRude(one))).toEqual([]);
+  it.each(["Mi Chin", "Byung Shin"])("띄어 친 %s 은 뒤를 성으로 읽어 욕이 되지 않는다", (name) => {
+    expect(hangulOfEnglish(name)!.options.filter((one) => readsRude(one))).toEqual([]);
   });
 
   it.each(["ぼじ", "じゃじ"])("%s 를 옮긴 한글은 욕으로 읽힌다", (name) => {

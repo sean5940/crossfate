@@ -13,7 +13,7 @@ const SYLLABLE_TEXT = `
 걸 geol gul
 결 gyeol kyul gyul kyeol
 겸 gyeom kyum gyum kyeom
-경 gyeong kyung kyeong kyoung gyung gyoung kyong
+경 gyeong kyung kyeong kyoung gyung gyoung kyong koung
 고 go ko
 곤 gon
 공 gong kong
@@ -21,12 +21,12 @@ const SYLLABLE_TEXT = `
 광 gwang kwang
 교 gyo kyo
 구 gu koo ku goo
-국 guk kook gook kuk
+국 guk kook gook kuk gug
 군 gun kun goon
 권 gwon kwon
-규 gyu kyu gyoo kyoo
+규 gyu kyu gyoo kyoo gue
 균 gyun kyun
-근 geun keun gun kun
+근 geun keun gun kun guen
 금 geum keum gum kum
 기 gi ki kee gee
 길 gil kil
@@ -85,7 +85,7 @@ const SYLLABLE_TEXT = `
 벽 byeok
 별 byeol byul
 병 byeong byung byoung byong
-본 bon>
+본 bon
 부 boo< bu<
 분 bun> boon>
 보 bo
@@ -105,8 +105,8 @@ const SYLLABLE_TEXT = `
 선 seon sun
 설 seol sul
 섭 seop sub sup seob
-성 seong sung
-세 se seh
+성 seong sung seoung soung
+세 se seh sae sei
 소 so soh
 솔 sol
 송 song
@@ -125,12 +125,12 @@ const SYLLABLE_TEXT = `
 애 ae
 양 yang
 언 eon un
-연 yeon youn> yun yon youn<
+연 yeon youn> yeun yun yon youn<
 여 yeo yuh
-열 yeol yul youl
+열 yeol yul youl yol
 엄 eom< um<
-엽 yeop yup yub
-영 yeong young yung yong
+엽 yeop yup yub yeob yuop youp
+영 yeong young yung yong yeoung
 예 ye yeh yea
 오 o oh
 옥 ok
@@ -158,13 +158,13 @@ const SYLLABLE_TEXT = `
 임 im
 자 ja
 장 jang
-재 jae jai
+재 jae jai jea
 점 jeom< jum<
-정 jeong jung joung chung
+정 jeong jung joung chung jeoung
 제 je
 조 jo
 종 jong chong
-주 ju joo
+주 ju joo chu
 준 jun joon june joun
 중 joong jung
 지 ji jee
@@ -192,20 +192,46 @@ const SYLLABLE_TEXT = `
 행 haeng>
 향 hyang
 헌 heon hun
-혁 hyeok hyuk hyuck hyug
-현 hyeon hyun hyoun
+혁 hyeok hyuk hyuck hyug hyek
+현 hyeon hyun hyoun hyon
 형 hyeong hyung hyoung
 혜 hye
 호 ho hoh
 홍 hong
-화 hwa
-환 hwan
+화 hwa wha
+환 hwan whan
 효 hyo
 후 hu hoo
 훈 hun hoon
 휘 hwi whee
 흥 heung hung
 희 hui hee hi heui
+계 gye kye
+귀 gwi kwi
+극 geuk keuk
+낙 nak
+녕 nyeong
+량 ryang lyang
+련 ryeon lyeon
+렬 ryeol lyeol ryul
+룡 ryong lyong
+륜 ryun lyun
+률 ryul lyul
+묵 muk mook
+억 eok
+업 eop eob
+월 wol
+응 eung
+직 jik
+칠 chil
+판 pan
+평 pyeong pyung
+풍 pung poong
+항 hang
+흠 heum
+돌 dol
+몽 mong
+약 yak
 `;
 
 /** 우리말 이름과 석 자 이름은 가르지 않고 통째로 외운다. 굳은 적기가 표기법과 다른 이름도 여기 둔다. */
@@ -241,7 +267,7 @@ const BY_HEART_TEXT = `
 겨울 gyeoul kyeoul gyeowool gyeowul
 하얀 hayan
 하늬 hanui hanuy
-하니 hani hanee
+하니 hani hanee hanni
 한빛 hanbit hanbich hanbeet
 힘찬 himchan
 푸름 pureum poorum pooreum
@@ -268,10 +294,10 @@ const BY_HEART_TEXT = `
 요셉 yosep yoseph
 학년 haknyeon hangnyeon haknyun
 강토 gangto kangto
+예은 yeun
+채은 chaeun
+리나 lina
 `;
-
-/** 한 글자 이름이다. 이 밖의 한 글자는 이름으로 읽지 않는다. */
-const ALONE = new Set([...KOREAN_GIVEN.keys()].filter((name) => name.length === 1));
 
 /** 성과 로마자 적기다. 앞에 있을수록 흔하다. */
 const SURNAME_TEXT = `
@@ -315,7 +341,7 @@ const SURNAME_TEXT = `
 우 woo wu
 구 koo ku gu goo
 민 min
-나 na ra nah
+나 na nah
 진 jin chin
 지 ji jee chi
 엄 um eom uhm
@@ -432,7 +458,10 @@ function pair(head: string, tail: string): KoreanReading[] {
 
 /** 갈라 적은 두 조각(`Ji-woo`)을 이름 하나로 읽는다. 한국 글자가 아니면 빈 목록이다. */
 export function readPair(head: string, tail: string): KoreanReading[] {
-  return ranked([...(BY_HEART.get(head + tail) ?? []).map(({ hangul, cost }) => reading(hangul, cost)).filter(({ hangul }) => hangul.length === 2), ...pair(head, tail)]);
+  const found = pair(head, tail);
+  // 갈라 적은 `Yoo-na` 는 유나다. 통째로 외운 `Yoona`(윤아)는 갈린 대로 읽은 이름이 목록에 없을 때만 본다.
+  if (found.some(({ how }) => how === "known")) return ranked(found);
+  return ranked([...(BY_HEART.get(head + tail) ?? []).map(({ hangul, cost }) => reading(hangul, cost)).filter(({ hangul }) => hangul.length === 2), ...found]);
 }
 
 /**
@@ -452,9 +481,11 @@ export function readGiven(word: string): KoreanReading[] {
   return ranked(found);
 }
 
-/** 한 글자 이름이다. */
-export function readAlone(word: string): KoreanReading[] {
-  return ranked((HEADS.get(word) ?? []).filter(({ hangul }) => ALONE.has(hangul)).map(({ hangul, cost }) => reading(hangul, cost)));
+/** 낱말 전체를 한 글자로 읽는다. 한 글자 이름으로 쓰는 글자가 있으면 그것(`known`)만 낸다. */
+export function readSyllable(word: string): KoreanReading[] {
+  const found = ranked((HEADS.get(word) ?? TAILS.get(word) ?? []).map(({ hangul, cost }) => reading(hangul, cost)));
+  const known = found.filter(({ how }) => how === "known");
+  return known.length > 0 ? known : found;
 }
 
 /** 성으로 읽는다. 흔한 성이 먼저다. */
@@ -472,7 +503,11 @@ const NEVER_GIVEN = new Set("kim gim lee rhee park pak choi choe kwon hwang noh 
 
 export const onlySurname = (word: string): boolean => NEVER_GIVEN.has(word);
 
-export const isSyllable = (word: string): boolean => HEADS.has(word) || TAILS.has(word);
+/** 갈라 적은 두 조각이 이름의 첫 자리와 끝 자리에 온다. 외워 둔 이름을 가른 것(`Han-bit`)도 받는다. */
+export const isPair = (head: string, tail: string): boolean => (HEADS.has(head) && TAILS.has(tail)) || BY_HEART.has(head + tail);
+
+/** 통째로 외운 적기다. */
+export const byHeart = (word: string): boolean => BY_HEART.has(word);
 
 export const looksKorean = (word: string): boolean => KOREAN_ONLY.test(word);
 

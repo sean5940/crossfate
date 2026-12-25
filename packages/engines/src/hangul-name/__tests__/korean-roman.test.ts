@@ -6,7 +6,7 @@ import { KOREAN_NAMES } from "../../korean-name/names";
 import { hangulOfEnglish, soundOut } from "../en";
 import { ENGLISH_NAMES } from "../en-names";
 import { KOREAN_GIVEN, KOREAN_SURNAMES } from "../korean-given";
-import { readAlone, readGiven, readSurname, standardRoman, standardSpellings } from "../korean-roman";
+import { readGiven, readSurname, readSyllable, standardRoman, standardSpellings } from "../korean-roman";
 import { NOT_KOREAN, US_SURNAMES, WIDE_SPELLINGS } from "./names-data";
 
 const options = (typed: string): readonly string[] => hangulOfEnglish(typed)?.options ?? [];
@@ -53,6 +53,22 @@ describe("한국 이름의 로마자", () => {
     expect(hangulOfEnglish("Hansol")).toEqual({ options: ["한솔", "핸솔"], by: ["korean", "sound"] });
   });
 
+  it.each([["Soo", "수"], ["Jae", "재"], ["Kwang", "광"], ["Hye", "혜"], ["Hwa", "화"], ["Kyu", "규"], ["Ye", "예"], ["Hyuk", "혁"], ["Yoo", "유"]])("한 글자를 영어 소리로 읽거나 둘로 쪼개지 않는다. %s 는 %s", (typed, hangul) => {
+    expect(hangulOfEnglish(typed)).toEqual({ options: [hangul], by: ["korean"] });
+  });
+
+  it("표기법으로 적은 한 글자는 혼자 있어도 성 곁에 있어도 한 글자다", () => {
+    for (const roman of standardSpellings("head")) {
+      if (ENGLISH_NAMES.has(roman)) continue;
+      for (const one of options(roman)) expect(one, roman).toHaveLength(1);
+      expect(options(`${roman} Kim`)[0], `${roman} Kim`).toMatch(/^김.$/);
+    }
+  });
+
+  it.each([["Yoo-na", "유나"], ["Yoo Na", "유나"], ["Yoona", "윤아"], ["Han-bit", "한빛"], ["Bon-gil", "본길"], ["Ji-yeun", "지연"], ["Hang-seo", "항서"], ["Eung-soo", "응수"], ["Chaeun", "채은"], ["Lina", "리나"]])("갈라 적은 %s 는 %s", (typed, hangul) => {
+    expect(options(typed)[0]).toBe(hangul);
+  });
+
   it("이름 끝의 young 은 소리대로 풀지 않는다", () => {
     expect(hangulOfEnglish("Miyoung")).toEqual({ options: ["미영"], by: ["korean"] });
   });
@@ -92,13 +108,28 @@ describe("성의 차례", () => {
     },
   );
 
+  it.each([
+    ["Soo Kim", "김수"], ["Jae Lee", "이재"], ["Hye Park", "박혜"], ["Joon Lee", "이준"], ["Kang Seung", "강승"], ["Kim Young", "김영"], ["Young Lee", "이영"], ["Gong Yoo", "공유"], ["Ko Soo", "고수"], ["Han Kang", "한강"], ["Song Kang", "송강"],
+    ["Jang Kiha", "장기하"], ["Ra Mi-ran", "라미란"], ["Yang Kim", "김양"],
+  ])("외자 이름이나 목록에 없는 이름도 성과 함께면 %s 는 %s", (typed, hangul) => {
+    expect(options(typed)[0]).toBe(hangul);
+  });
+
+  it("앞뒤가 다 성으로 읽히면 고르지 않은 차례도 보인다", () => {
+    expect(options("Han Kang")).toEqual(["한강", "강한"]);
+    expect(options("Yeo Jin Goo")).toEqual(["구여진", "여진구"]);
+    expect(options("Kim Jung")).toEqual(["김정", "킴정", "정킴"]);
+    expect(options("Min Jin Lee")).toEqual(["이민진"]);
+  });
+
   it("목록에 있는 이름이면 앞을 성으로 본 것도 둘째로 남긴다", () => {
     expect(options("Min Yu Lee")).toEqual(["이민유", "민유리"]);
   });
 
-  it("Youn 은 윤이 먼저고 Yeun 은 연이다", () => {
+  it("Youn 은 윤이 먼저고 Yeun 은 연이다. 성 뒤의 Yeun 은 예은이다", () => {
     expect(options("Youn")).toEqual(["윤", "연"]);
     expect(options("Yeun")).toEqual(["연", "예은"]);
+    expect(options("Kim Yeun")[0]).toBe("김예은");
     expect(options("Steven Yeun")).toEqual(["스티븐연", "연스티븐"]);
   });
 
@@ -156,7 +187,7 @@ describe("표", () => {
     // 글자의 줄이 빠지면 그 글자가 든 이름은 영어 소리로 풀린다. 우리말 이름은 글자 줄 대신 통째로 외운 표에 있어도 된다.
     const missing = [...KOREAN_GIVEN.keys()].filter((name) => standardRoman(name) === undefined);
     expect(missing).toEqual([]);
-    const read = (name: string, roman: string) => (name.length === 1 ? readAlone(roman) : readGiven(roman)).some(({ hangul }) => hangul === name);
+    const read = (name: string, roman: string) => (name.length === 1 ? readSyllable(roman) : readGiven(roman)).some(({ hangul }) => hangul === name);
     expect([...KOREAN_GIVEN.keys()].filter((name) => !read(name, standardRoman(name)!))).toEqual([]);
   });
 
