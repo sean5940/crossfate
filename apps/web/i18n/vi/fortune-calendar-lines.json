@@ -1,0 +1,296 @@
+{
+  "week": {
+    "pools": [
+      [
+        "Lời hẹn chắc chắn nhất tuần này là một bữa ăn cùng nhau.",
+        "Tuần này, ai nhắn trước thì được cười thêm một lần.",
+        "Giữ đúng một lời hứa nhỏ, hai bạn sẽ tin nhau hơn.",
+        "Đi cùng nhau trên con đường chưa quen, chuyện mới sẽ tự đến.",
+        "Tuần này có một ngày mà một câu nói dịu dàng làm lòng mềm lại.",
+        "Gọi cho nhau mười phút sau giờ làm, cả ngày sẽ nhẹ hơn.",
+        "Dù bận, một câu hỏi thăm cũng tiếp thêm nhiều sức.",
+        "Bộ phim cứ hẹn xem cùng nhau, tuần này sẽ xem thật.",
+        "Một người lên kế hoạch, người kia làm theo thì dễ thở hơn.",
+        "Tuần này, một món quà nhỏ sẽ được nhớ lâu hơn thường lệ.",
+        "Những lúc im lặng mà không ngượng sẽ nhiều hơn.",
+        "Tuần này dễ mở lời về chuyện hai bạn cứ lần lữa mãi.",
+        "Cùng dọn dẹp hay sắp xếp đồ đạc, đầu óc cũng nhẹ theo.",
+        "Nếu một người trông mệt, một bát canh nóng sẽ giúp nhiều.",
+        "Ở quán mới đến lần đầu, hai bạn tình cờ gặp món mình thích.",
+        "Hẹn giờ thoải mái một chút thì ít cãi nhau hơn.",
+        "Sẽ có một tối hai bạn nghe hết chuyện trong ngày của nhau.",
+        "Chụp chung một tấm ảnh, sau này hai bạn sẽ xem lại nhiều lần.",
+        "Một người nhường, người kia nhớ và đáp lại.",
+        "Chốt kế hoạch cuối tuần càng sớm thì càng yên tâm.",
+        "Bật bài hát cả hai cùng thích, không khí sẽ dịu lại.",
+        "Nếu có hiểu lầm, gọi điện sẽ gỡ nhanh hơn nhắn tin.",
+        "Khoảnh khắc cùng cười sẽ là kỷ niệm lớn nhất tuần.",
+        "Những ngày trong tuần, hai bạn không tiếc lời khen nhau.",
+        "Bữa sáng ngồi đối diện ăn thong thả sẽ đổi cả một ngày."
+      ],
+      [
+        "Tuần này, cả hai mất nhiều thời gian hơn để chọn lời nói.",
+        "Bước chân nhanh chậm khác nhau, nhưng đi cùng nhịp thì thấy dễ chịu.",
+        "Khi một người bận, người kia sẽ lo bữa tối.",
+        "Thay phiên chọn chỗ hẹn thì bớt phàn nàn.",
+        "Một câu đùa nhỏ sẽ xóa đi sự ngượng ngùng.",
+        "Cho nhau mượn món đồ mình quý, hai bạn sẽ gần nhau hơn.",
+        "Tin vui đến với hai bạn từ một nơi không ngờ.",
+        "Gặp nhau sớm hơn thường lệ, một ngày như dài thêm.",
+        "Nói trước chuyện sẽ tiêu tiền thế nào thì cả hai nhẹ lòng.",
+        "Hỏi lại lời người kia một lần nữa thì bớt hiểu lầm.",
+        "Cùng nấu ăn, ý kiến tự nhiên sẽ khớp nhau.",
+        "Đi dạo buổi tối là lúc dễ trò chuyện nhất tuần.",
+        "Hai bạn sẽ có dịp gặp bạn bè của nhau.",
+        "Chọn trước một ngày cùng nghỉ thì không bị kiệt sức.",
+        "Lời cảm ơn chưa kịp nói, tuần này sẽ nói ra.",
+        "Ngày mưa, một chiếc ô sẽ kéo hai bạn lại gần.",
+        "Có chuyện buồn lòng thì nên nói ngay trong ngày.",
+        "Hai bạn thấy gu khác nhau cũng vui rồi bỏ qua.",
+        "Một người xin lỗi trước, người kia sẽ sớm nguôi.",
+        "Kế hoạch hai bạn cùng lập sẽ suôn sẻ.",
+        "Trò chuyện đến khuya, hai bạn sẽ thấy một mặt chưa từng biết.",
+        "Lá thư viết tay sẽ ở lại trong lòng lâu hơn thường lệ.",
+        "Nếu đã lâu không liên lạc, tuần này hãy hỏi thăm trước.",
+        "Đi tìm quán ngon rồi lạc đường, cuối cùng cả hai cùng bật cười.",
+        "Sắp ngày nghỉ trùng nhau thì cuối tuần sẽ thong thả."
+      ]
+    ],
+    "days": ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"],
+    "parts": ["Buổi sáng", "Buổi chiều", "Buổi tối"],
+    "slot": "{part} {day}",
+    "course": "{slot} · {place} · {activity}",
+    "places": {
+      "wood": [
+        { "name": "Lối đi dạo trong công viên", "activities": ["Ngồi ghế đá, chia nhau một ly trà nóng", "Đi hết một vòng và chụp ảnh cho nhau", "Tìm một cái cây ưng ý rồi nghỉ dưới bóng"] },
+        { "name": "Quán cà phê nhiều cây xanh", "activities": ["Mỗi người chọn tặng người kia một chậu cây nhỏ", "Ngồi bên cửa sổ đọc sách một tiếng", "Mỗi người gọi một món chưa từng uống rồi so với nhau"] }
+      ],
+      "fire": [
+        { "name": "Quán nướng than", "activities": ["Mỗi người gọi một món chưa từng ăn rồi chia nhau", "Chọn độ cay rồi cùng thử sức", "Ăn xong, kể cho nhau miếng nào ngon nhất"] },
+        { "name": "Đài ngắm cảnh lúc hoàng hôn", "activities": ["Lên đúng lúc mặt trời lặn để chụp ảnh", "Mỗi người kể một việc muốn làm trong năm nay", "Trên đường về mua món ăn vặt nóng hổi"] }
+      ],
+      "earth": [
+        { "name": "Xưởng làm gốm", "activities": ["Mỗi người làm một chiếc đĩa nhỏ tặng người kia", "Làm một đôi cốc rồi mỗi người giữ một chiếc", "Hẹn ngày cùng quay lại lấy món đồ đã nung xong"] },
+        { "name": "Khu phố chợ", "activities": ["Đi từ đầu đến cuối và nếm từng món ăn vặt", "Nhờ người bán chọn giúp trái cây rồi mua một túi ăn chung", "Mỗi người chọn một món mang về nhà"] }
+      ],
+      "metal": [
+        { "name": "Bảo tàng mỹ thuật có triển lãm", "activities": ["Mỗi người chọn một bức tranh mình thích và nói lý do", "Mỗi người mua một tấm bưu thiếp rồi viết cho nhau một câu", "Xem xong, uống trà gần đó và kể cảm nhận"] },
+        { "name": "Hiệu sách yên tĩnh", "activities": ["Mỗi người chọn một cuốn sách hợp với người kia", "Đọc cho nhau nghe câu mình thích", "Đổi sách đã chọn rồi mỗi người đọc một trang"] }
+      ],
+      "water": [
+        { "name": "Lối đi dạo ven sông", "activities": ["Thuê xe đạp rồi đạp chậm một đoạn", "Trải tấm bạt lúc chiều tà và ăn nhẹ", "Đứng trên cầu ngắm đèn đêm và trò chuyện"] },
+        { "name": "Quán cà phê ven nước", "activities": ["Nhìn mặt nước ngoài cửa sổ và yên lặng uống", "Mỗi người kể một điều đang bận lòng dạo này", "Viết vài dòng lên bưu thiếp rồi trao cho nhau"] }
+      ]
+    },
+    "first": {
+      "resource": "Tuần này, người ghi tên trước có nhiều ngày để học, nghỉ ngơi và nạp lại tinh thần.",
+      "peer": "Tuần này, người ghi tên trước có nhiều ngày ở bên bạn bè, đồng nghiệp và được họ tiếp sức.",
+      "output": "Tuần này, người ghi tên trước có nhiều ngày để nói, để làm và bày tỏ lòng mình.",
+      "wealth": "Tuần này, người ghi tên trước có nhiều ngày làm xong từng việc trước mắt.",
+      "officer": "Tuần này, việc phải làm và lịch hẹn của người ghi tên trước nối nhau liên tục."
+    },
+    "second": {
+      "resource": "Người ghi tên sau có nhiều ngày để học, nghỉ ngơi và nạp lại tinh thần.",
+      "peer": "Người ghi tên sau có nhiều ngày ở bên bạn bè, đồng nghiệp và được họ tiếp sức.",
+      "output": "Người ghi tên sau có nhiều ngày để nói, để làm và bày tỏ lòng mình.",
+      "wealth": "Người ghi tên sau có nhiều ngày làm xong từng việc trước mắt.",
+      "officer": "Việc phải làm và lịch hẹn của người ghi tên sau nối nhau liên tục."
+    },
+    "numbers": [
+      "Tuần này hợp để cùng bắt đầu một việc mới. Hãy lấy việc đang trì hoãn ra làm.",
+      "Mỗi người lùi một bước thì cả hai cùng thoải mái.",
+      "Hai bạn sẽ cười cùng nhau nhiều hơn thường lệ.",
+      "Sống cùng một nhịp thì tuần này sẽ thấy yên tâm.",
+      "Những lời rủ bất ngờ qua lại làm cả hai hào hứng.",
+      "Sự quan tâm của người kia tuần này đáng quý hơn thường lệ.",
+      "Ai cũng cần thời gian riêng, tôn trọng nhau thì sẽ ổn.",
+      "Hai bạn có đủ sức làm đến cùng việc đã quyết với nhau.",
+      "Tuần này hợp để khép lại một việc và nói về việc tiếp theo."
+    ],
+    "bestDay": "Ngày cả hai thấy thoải mái nhất là {day}."
+  },
+  "year": {
+    "sectionTitles": ["Bức tranh chung của năm", "Từng tháng", "Lời khuyên cho năm nay"],
+    "fortuneGods": {
+      "bigyeon": "Năm {year}, bạn thấy dễ chịu khi ở giữa những người giống mình.",
+      "geopjae": "Năm {year}, bạn va chạm với người thân quen rồi lại hiểu nhau hơn.",
+      "siksin": "Năm {year}, càng làm điều mình muốn, bạn càng vui.",
+      "sanggwan": "Năm {year}, bạn nổi bật vì nghĩ gì nói nấy.",
+      "pyeonjae": "Năm {year}, bạn gặp người mới, việc mới và cũng tiêu nhiều hơn.",
+      "jeongjae": "Năm {year}, những gì bạn bền bỉ dành dụm và gìn giữ bắt đầu có kết quả.",
+      "pyeongwan": "Năm {year}, phần việc bạn phải chịu trách nhiệm bỗng nhiều lên.",
+      "jeonggwan": "Năm {year}, bạn được tin tưởng vì làm việc đúng nguyên tắc.",
+      "pyeonin": "Năm {year}, bạn muốn học một điều còn xa lạ với mình.",
+      "jeongin": "Năm {year}, bên bạn có người lớn hoặc đàn anh đàn chị sẵn lòng giúp."
+    },
+    "fortuneNumbers": [
+      "Chọn sẵn một việc mới để bắt đầu sẽ có ích.",
+      "Không cần vội, đi cùng nhịp với người xung quanh hợp với bạn hơn.",
+      "Bạn sẽ gặp gỡ và trò chuyện với mọi người nhiều hơn hẳn.",
+      "Đây là lúc hợp để xây dần từng thói quen sinh hoạt.",
+      "Có thay đổi không ngờ khiến bạn phải sửa kế hoạch.",
+      "Bạn sẽ có nhiều việc phải lo cho gia đình và người thân hơn.",
+      "Bạn cần thời gian một mình để sắp xếp suy nghĩ.",
+      "Kết quả việc bạn làm sẽ tích dần đến mức nhìn thấy được.",
+      "Đến cuối năm, bạn sẽ giải quyết nốt chuyện còn dang dở."
+    ],
+    "flowGods": {
+      "bigyeon": "Năm nay, bạn thấy nhẹ lòng khi ở cạnh người cùng gu và cùng nhịp.",
+      "geopjae": "Năm nay, bạn và một người thân quen tranh nhau cùng một thứ rồi hiểu lòng nhau.",
+      "siksin": "Năm nay, càng làm đều đặn việc mình thích, mỗi ngày càng vui.",
+      "sanggwan": "Năm nay, nhiều lần bạn nói thẳng điều mình muốn nói.",
+      "pyeonjae": "Năm nay, người mới và lời mời mới liên tục đến với bạn.",
+      "jeongjae": "Năm nay, bạn thấy những gì mình dành dụm nhiều lên từng chút.",
+      "pyeongwan": "Năm nay, bạn nhận một trách nhiệm làm nặng vai.",
+      "jeonggwan": "Năm nay, bạn được tin tưởng vì giữ lời hứa và làm đúng quy định.",
+      "pyeonin": "Năm nay, bạn tò mò về lĩnh vực chưa từng thử và tìm sách hay lớp học.",
+      "jeongin": "Năm nay, lời khuyên của một người lớn tuổi đáng tin giúp bạn rất nhiều."
+    },
+    "flowNumbers": [
+      "Điều bạn quyết tâm từ đầu năm sẽ dẫn bạn đi hết cả năm.",
+      "Thay vì đi trước một mình, bước cùng nhịp với người bên cạnh sẽ suôn sẻ hơn.",
+      "Bạn vui khi được bày tỏ và chia sẻ nên gặp gỡ nhiều hơn.",
+      "Dù không ai thấy, xây nền thật chắc thì về sau sẽ nhẹ nhàng.",
+      "Có thể có chuyện làm đổi môi trường sống, như chuyển nhà hay đổi việc.",
+      "Bạn dành nhiều thời gian hơn cho gia đình và người thân.",
+      "Bề ngoài trông không bận, nhưng bên trong bạn nghĩ sâu hơn.",
+      "Kết quả việc bạn làm quay về thành con số hoặc lời đánh giá.",
+      "Bạn đặt xuống một chuyện đã ôm lâu và chuẩn bị cho khởi đầu mới."
+    ],
+    "month": "{month}: {line}",
+    "months": [
+      "Hợp để bắt đầu một việc mới ở mức nhỏ.",
+      "Lùi lại một bước và lắng nghe mọi người.",
+      "Nhiều lịch hẹn, bận mà vui.",
+      "Hợp để dọn lại nhà cửa hoặc chỗ làm.",
+      "Có chuyện ngoài kế hoạch khiến bạn phải đổi lịch.",
+      "Dành riêng thời gian cho người thân.",
+      "Hợp để nghỉ yên tĩnh một mình và sắp xếp suy nghĩ.",
+      "Làm xong việc đã hoãn và nhìn lại mình đã đạt được gì.",
+      "Khép lại một việc và phác nhẹ việc tiếp theo."
+    ],
+    "advice": {
+      "resource": "Năm {year}, hãy ghi thời gian học và nghỉ vào lịch trước tiên.",
+      "peer": "Năm {year}, hãy chủ động liên lạc với bạn bè hay đồng nghiệp và tìm việc làm cùng nhau.",
+      "output": "Năm {year}, hãy đưa những ý nghĩ chỉ nằm trong đầu ra thành chữ hoặc lời.",
+      "wealth": "Năm {year}, thay vì đặt một mục tiêu lớn, hãy chọn từng việc có thể xong trong tháng.",
+      "officer": "Năm {year}, hãy thống nhất trước phạm vi việc mình nhận và nói sớm nếu cần giúp."
+    },
+    "matchFirst": [
+      "Năm {year}, người ghi tên trước có thêm thời gian để học, nghỉ ngơi và nạp lại tinh thần.",
+      "Năm {year}, người ghi tên trước được tiếp sức nhiều hơn khi gặp bạn bè và đồng nghiệp.",
+      "Năm {year}, người ghi tên trước có nhiều điều muốn nói và muốn làm hơn.",
+      "Năm {year}, người ghi tên trước dành nhiều thời gian hơn để làm xong từng việc trước mắt.",
+      "Năm {year}, việc được giao và lịch hẹn của người ghi tên trước nối nhau liên tục."
+    ],
+    "matchSecond": [
+      "Người ghi tên sau có thêm thời gian để học, nghỉ ngơi và nạp lại tinh thần.",
+      "Người ghi tên sau được tiếp sức nhiều hơn khi gặp bạn bè và đồng nghiệp.",
+      "Người ghi tên sau có nhiều điều muốn nói và muốn làm hơn.",
+      "Người ghi tên sau dành nhiều thời gian hơn để làm xong từng việc trước mắt.",
+      "Việc được giao và lịch hẹn của người ghi tên sau nối nhau liên tục."
+    ],
+    "matchClosings": [
+      "Hỏi lại nhau một lần trước khi làm thì sẽ rất ăn ý.",
+      "Định trước thời gian dành cho nhau thì cả hai yên lòng."
+    ],
+    "workFirst": [
+      "Bạn làm tốt nhất khi được học và sắp xếp.",
+      "Bạn làm tốt nhất khi được làm cùng người khác.",
+      "Bạn làm tốt nhất khi được nêu ý tưởng và tạo ra thứ gì đó.",
+      "Bạn làm tốt nhất khi hoàn thành từng việc trước mắt.",
+      "Bạn làm tốt nhất khi được giao trách nhiệm."
+    ],
+    "workSecond": [
+      "Người đồng nghiệp này chuẩn bị điềm tĩnh và để ý đến người xung quanh.",
+      "Người đồng nghiệp này thích cùng làm và trao đổi ý kiến.",
+      "Người đồng nghiệp này liên tục có ý tưởng mới.",
+      "Người đồng nghiệp này kiểm tra kỹ lịch trình và kết quả.",
+      "Người đồng nghiệp này coi trọng tiêu chuẩn và hạn chót."
+    ],
+    "workClosings": [
+      "Mỗi người nhường một chút thì việc sẽ trôi chảy.",
+      "Vừa làm vừa để ý nhịp của nhau thì sẽ nhẹ nhàng hơn."
+    ],
+    "tipFirst": [
+      "Hãy đọc kỹ tài liệu và bối cảnh trước.",
+      "Đừng quyết một mình, hãy hỏi ý kiến trước.",
+      "Trước khi nói ý tưởng, hãy tóm lại trong một dòng.",
+      "Hãy viết thứ tự công việc và hạn chót rồi đưa ra xem trước.",
+      "Hãy nói trước phần việc bạn phụ trách để hai bên kỳ vọng giống nhau."
+    ],
+    "tipSecond": [
+      "Nếu đồng nghiệp cần thời gian chuẩn bị, hãy chờ khoảng một ngày.",
+      "Hãy hỏi thăm đôi câu trước cuộc họp để đồng nghiệp dễ lên tiếng.",
+      "Khi đồng nghiệp đưa ra ý tưởng, hãy nghe hết đã.",
+      "Lịch đồng nghiệp đã đặt, hãy cố giữ đúng.",
+      "Khi đồng nghiệp nhắc đến tiêu chuẩn, hãy hỏi lý do một lần."
+    ],
+    "tipClosings": [
+      "Như vậy, năm đó làm việc cùng nhau sẽ dễ hơn nhiều.",
+      "Làm thế này thì hiểu lầm sẽ giảm hẳn."
+    ]
+  },
+  "axes": {
+    "pace": {
+      "label": "Nhịp làm việc",
+      "tip": "Nếu nhịp khác nhau, hãy nói trước việc nào làm hôm nay, việc nào để ngày mai.",
+      "readings": [
+        "Cả hai đều làm chậm rãi nên có thể bắt đầu muộn khi hạn chót đã gần.",
+        "Bạn làm chậm rãi, đồng nghiệp ở mức vừa phải nên đôi lúc người đó đi trước một bước.",
+        "Bạn làm chậm rãi còn đồng nghiệp hay vội, nên bị giục có thể khiến bạn thấy áp lực.",
+        "Bạn ở mức vừa phải, đồng nghiệp làm chậm rãi nên đôi lúc bạn là người chờ.",
+        "Cả hai đều ở mức vừa phải nên dễ khớp lịch.",
+        "Đồng nghiệp làm nhanh hơn bạn, hỏi nhau thường xuyên giữa chừng thì sẽ khớp nhịp.",
+        "Bạn hay vội còn đồng nghiệp làm chậm rãi, nên bạn dễ đi trước một mình.",
+        "Bạn nhanh hơn, đồng nghiệp ở mức vừa phải, bạn chậm lại một chút là đi cùng nhịp.",
+        "Cả hai đều làm nhanh nên việc xong sớm, nhưng dễ quên kiểm tra lại với nhau."
+      ]
+    },
+    "structure": {
+      "label": "Kế hoạch hay tùy hứng",
+      "tip": "Khi định lịch, hãy nói trước phần nào đổi được và phần nào không.",
+      "readings": [
+        "Cả hai đều tùy hứng nên việc thường quyết ngay tại chỗ và có thể bị sót.",
+        "Bạn tùy hứng, đồng nghiệp lên kế hoạch vừa phải nên người đó hay nhắc lịch giúp bạn.",
+        "Bạn tùy hứng còn đồng nghiệp lên kế hoạch rất kỹ, nên thay đổi đột ngột có thể làm người đó lúng túng.",
+        "Bạn lên kế hoạch vừa phải, đồng nghiệp tùy hứng nên bạn thường là người giữ lịch.",
+        "Cả hai đều lên kế hoạch vừa phải và chừa khoảng trống, nên lịch đổi cũng dễ xoay.",
+        "Đồng nghiệp lên kế hoạch kỹ hơn bạn, cùng xem một bảng lịch thì sẽ tiện hơn.",
+        "Bạn lên kế hoạch rất kỹ còn đồng nghiệp tùy hứng, nên lịch của bạn và việc người đó làm hay lệch nhau.",
+        "Bạn lên kế hoạch kỹ, đồng nghiệp cũng khá thuận theo nên ít va chạm lớn.",
+        "Cả hai đều lên kế hoạch kỹ nên chuẩn bị rất chắc, nhưng thay đổi đột ngột có thể khiến cả hai cùng bối rối."
+      ]
+    },
+    "communication": {
+      "label": "Cách nói chuyện",
+      "tip": "Trước khi kết thúc cuộc họp, mỗi người hãy nói một câu về điều mình đã hiểu.",
+      "readings": [
+        "Cả hai đều ít nói, nên việc có thể chạy tiếp khi điều cần nói vẫn chưa nói.",
+        "Bạn ít nói, đồng nghiệp ở mức vừa phải nên người đó thường hỏi trước.",
+        "Bạn ít nói còn đồng nghiệp nghĩ gì nói ngay, nên bạn dễ lỡ lúc lên tiếng.",
+        "Bạn nói vừa phải, đồng nghiệp ít nói nên bạn phải hỏi trước mới biết người đó nghĩ gì.",
+        "Cả hai đều nói đủ điều cần nói nên câu chuyện ít khi bị tắc.",
+        "Đồng nghiệp nói thẳng hơn bạn, lúc đầu nghe có thể hơi gắt.",
+        "Bạn nghĩ gì nói ngay còn đồng nghiệp ít nói, nên lời bạn có thể nặng với người đó.",
+        "Bạn nghĩ gì nói ngay, đồng nghiệp ở mức vừa phải nên hai bên không khó tiếp nhận nhau.",
+        "Cả hai đều nghĩ gì nói ngay nên rất thoải mái, nhưng có lúc cũng to tiếng."
+      ]
+    },
+    "decision": {
+      "label": "Cách quyết định",
+      "tip": "Với việc cần quyết, hãy chốt trước ngày nào phải có câu trả lời.",
+      "readings": [
+        "Cả hai đều nghĩ lâu trước khi quyết, nên kết luận cuối có thể cứ lùi dần.",
+        "Bạn quyết định thận trọng, đồng nghiệp ở mức vừa phải nên người đó hay đưa phương án trước.",
+        "Bạn nghĩ lâu còn đồng nghiệp quyết nhanh, nên bạn có thể khó theo kịp.",
+        "Bạn quyết ở mức vừa phải, đồng nghiệp thận trọng nên bạn thường là người dẫn dắt quyết định.",
+        "Cả hai đều cân nhắc vừa đủ rồi quyết, nên ít khi quá muộn hay quá vội.",
+        "Đồng nghiệp quyết nhanh hơn bạn, trao đổi một lần trước khi chốt thì sẽ dễ chịu hơn.",
+        "Bạn quyết nhanh còn đồng nghiệp nghĩ lâu, nên bạn dễ giục người đó chốt.",
+        "Bạn quyết nhanh, đồng nghiệp ở mức vừa phải nên hai bên dễ đi đến kết luận.",
+        "Cả hai đều quyết nhanh nên việc chạy băng băng, nhưng đôi khi phải làm lại."
+      ]
+    }
+  }
+}

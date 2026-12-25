@@ -30,6 +30,10 @@ import { fortuneScreens, type FortuneScreens } from "../fortune-calendar-screens
 const SCRIPTS: Readonly<Record<FortuneCalendarForeignLocale, string>> = {
   en: "\\p{Script=Latin}",
   ja: "\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Han}\u30fc",
+  "zh-hant": "\\p{Script=Han}",
+  // 태국어 글에는 상표 이름(CROSSFATE)이 라틴 글자로 나온다. 성조와 모음 부호까지 태국 글자에 든다.
+  th: "\\p{Script=Thai}CROSFATE",
+  vi: "\\p{Script=Latin}",
 };
 const FOREIGN = FORTUNE_CALENDAR_LOCALES.filter((locale): locale is FortuneCalendarForeignLocale => locale !== "ko");
 const AXES = Object.keys(GROUP_AXIS_READINGS) as WorkAxisId[];
