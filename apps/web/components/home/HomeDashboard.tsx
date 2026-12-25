@@ -3,7 +3,7 @@
  * 개인 조각이 한 줄을 다 쓰는 유일한 채운 주 행동이고 그룹·궁합이 아래 한 줄을 나눈다.
  */
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
-import { KR_BODY, KR_BRAND, KR_HEADLINE, KrWeave } from "@/components/newyear/kr-ui";
+import { KR_BODY, KR_BRAND_HALF, KR_HEADLINE, KrWeave } from "@/components/newyear/kr-ui";
 import { patchClass } from "@/components/ui/Patch";
 import type { AppLocale } from "@/i18n/config";
 import { HOME_LAYOUT } from "@/lib/home/layout";
@@ -31,9 +31,9 @@ const CARD_CLASS: Readonly<Record<HomeCardId, string>> = {
   match: patchClass("kr-yeonjjok"),
 };
 
-/** 영어 이름은 낱말이 길어 반 줄 조각에서 한 단계 작게 쓴다. 좁은 휴대폰에서는 `Compatibility` 가 한 줄에 들도록 화면 폭을 따라 더 줄인다. */
+/** 다른 언어의 이름은 낱말이 길어 반 줄 조각에서 한 단계 작게 쓴다. */
 function nameClass(card: HomeCardId, locale: AppLocale, isWide: boolean): string {
-  return card === "personal" || isWide || locale === "ko" ? KR_HEADLINE : `${KR_BRAND} max-[430px]:text-[clamp(15px,4.5vw,20px)]`;
+  return card === "personal" || isWide || locale === "ko" ? KR_HEADLINE : KR_BRAND_HALF;
 }
 
 export function HomeDashboard({ locale, messages, groupOpen = true }: HomeDashboardProps) {

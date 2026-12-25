@@ -1,7 +1,7 @@
 /** 첫 화면의 네 체계 조각이다. 조각 전체가 그 체계의 해설 화면으로 가는 링크 하나다. */
 import type { JSX } from "react";
 
-import { KR_BODY, KR_BRAND, KR_LABEL } from "@/components/newyear/kr-ui";
+import { KR_BODY, KR_BRAND, KR_BRAND_HALF, KR_LABEL } from "@/components/newyear/kr-ui";
 import { Patch, type PatchTone } from "@/components/ui/Patch";
 import { publicPath } from "@/i18n/public-path";
 import type { AppLocale } from "@/i18n/config";
@@ -32,7 +32,7 @@ export function HomeSystems({ locale, moreLabel }: { locale: AppLocale; moreLabe
         return (
           <li key={slug} className="grid min-w-0">
             <Patch tone={tone} href={publicPath(locale, `/system/${slug}`)} uxKey={`${KEY}_${slug}`} weave>
-              <h3 data-ux-key={`${KEY}_${slug}_name`} className={`${KR_BRAND} wrap-break-word`}>
+              <h3 data-ux-key={`${KEY}_${slug}_name`} className={`${locale === "ko" ? KR_BRAND : KR_BRAND_HALF} wrap-break-word`}>
                 {name}
               </h3>
               <p data-ux-key={`${KEY}_${slug}_desc`} className={`${KR_BODY} mt-1`}>
