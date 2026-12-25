@@ -125,7 +125,7 @@ describe("산통 장면", () => {
     expect.soft(SCENE_CANVAS_SIZE).toEqual(SCENE_SIZE);
 
     for (const { name, viewport, size } of SIZES) {
-      const { page, close } = await openDraw({ viewport });
+      const { page, close } = await openDraw({ viewport, slowClock: true });
       expect.soft(await visible(page.locator(`${BOX} canvas`), 60_000), `${name} 산통 그림`).toBe(true);
       const [scrollY, frame, slot, box, canvas] = [
         await page.evaluate(() => window.scrollY),
@@ -172,7 +172,7 @@ describe("산통 장면", () => {
     expect.soft(await webglCanvasCount(home.page), "첫 화면 3D 캔버스 수").toBe(0);
     await home.close();
 
-    const draw = await openDraw({ viewport: PHONE });
+    const draw = await openDraw({ viewport: PHONE, slowClock: true });
     expect.soft(await visible(draw.page.locator(`${BOX} canvas`), 60_000), "산통 그림").toBe(true);
     await sleep(3000);
     expect.soft(models(draw), "뽑기 화면이 받은 모델").toEqual([SANTONG.model]);
