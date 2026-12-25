@@ -78,9 +78,9 @@ describe("env: 공개 경로 도우미", () => {
     expect(new Set(urls).size).toBe(urls.length);
   });
 
-  it("env: 해설 글을 뺀 기대 주소는 띠별 신년 쪽 12개를 담아 한국어와 영어 모두 허브와 뽑기 화면과 날짜 화면 셋, 손 없는 날 쪽 열넷, 신년 입구와 띠별 모음, 연하장, 인사말 쪽, 가족 띠 화면, 제야의 종, 2027년 소개, 2027년 달력을 더해 88개이고 한국어는 나이표 묶음 열다섯과 신살 열셋과 환갑과 정월대보름과 제사 쪽 넷과 절기 쪽과 육십갑자 쪽이, 영어는 한국 이름 둘이 더 있고 계산 방법 쪽과 음력 변환 쪽과 띠 순서 쪽과 띠 궁합 열셋과 두 생일 궁합과 이름 궁합과 토정비결 조견표는 둘 다 있다", () => {
+  it("env: 해설 글을 뺀 기대 주소는 띠별 신년 쪽 12개를 담아 한국어와 영어 모두 허브와 뽑기 화면과 날짜 화면 셋, 손 없는 날 쪽 열넷, 신년 입구와 띠별 모음, 연하장, 인사말 쪽, 가족 띠 화면, 제야의 종, 2027년 소개, 2027년 달력을 더해 88개이고 한국어는 나이표 묶음 열다섯과 신살 열셋과 환갑과 정월대보름과 설날과 제사 쪽 넷과 절기 쪽과 육십갑자 쪽이, 영어는 한국 이름 둘이 더 있고 계산 방법 쪽과 음력 변환 쪽과 띠 순서 쪽과 띠 궁합 열셋과 두 생일 궁합과 이름 궁합과 토정비결 조견표는 둘 다 있다", () => {
     const withoutGuides = (urls: string[]) => urls.filter((u) => !u.includes("/guides"));
-    expect(withoutGuides(expectedPublicUrls(["ko"], []))).toHaveLength(140);
+    expect(withoutGuides(expectedPublicUrls(["ko"], []))).toHaveLength(141);
     expect(withoutGuides(expectedPublicUrls(["en"], []))).toHaveLength(106);
   });
 
@@ -125,7 +125,7 @@ describe("env: 공개 경로 도우미", () => {
     for (const l of ["ko", "en"]) {
       expect(expectedPublicUrls([l]), l).toHaveLength(expectedCount(l));
     }
-    expect(expectedCount("ko")).toBe(1 + N_SYS + N_CMP + 32 + 12 + LEGAL_PATHS.ko!.length + 1 + 2 + hubCount("ko") + omikujiCount("ko") + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + newyearEntryCount("ko") + newyearDdiIndexCount("ko") + newyearCardCount("ko") + newyearGreetingsCount("ko") + newyearTojeongCount("ko") + newyearFamilyCount("ko") + 1 + 16 + 13 + METHOD_PATHS.length + LUNAR_PATHS.length + 1 + 13 + 1 + 1 + 1 + 1 + 4 + 1 + 1);
+    expect(expectedCount("ko")).toBe(1 + N_SYS + N_CMP + 32 + 12 + LEGAL_PATHS.ko!.length + 1 + 2 + hubCount("ko") + omikujiCount("ko") + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + newyearEntryCount("ko") + newyearDdiIndexCount("ko") + newyearCardCount("ko") + newyearGreetingsCount("ko") + newyearTojeongCount("ko") + newyearFamilyCount("ko") + 1 + 16 + 13 + METHOD_PATHS.length + LUNAR_PATHS.length + 1 + 13 + 1 + 1 + 1 + 1 + 1 + 4 + 1 + 1);
     expect(expectedCount("en")).toBe(1 + N_SYS + N_CMP + 32 + 12 + 3 + 1 + 2 + hubCount("en") + omikujiCount("en") + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + newyearEntryCount("en") + newyearDdiIndexCount("en") + newyearCardCount("en") + newyearGreetingsCount("en") + newyearTojeongCount("en") + newyearFamilyCount("en") + 1 + 1 + 2 + METHOD_PATHS.length + LUNAR_PATHS.length + 1 + 13 + 1 + 1);
     expect(expectedCount("ja")).toBe(1 + N_SYS + N_CMP + 32 + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + METHOD_PATHS.length + LUNAR_PATHS.length);
   });
