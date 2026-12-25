@@ -13,12 +13,14 @@ import type { PeriodDeepBody } from "@/server/fortune-calendar/deep-content";
 import { formatLottoLine } from "@/server/fortune-calendar/lotto";
 
 import { ROW_CLASS, ROW_TITLE_CLASS } from "./area-style";
-import { LOTTO_NOTE_KO, WEEK_DEEP_TITLES_KO } from "./messages";
+import { WEEK_BODY_MESSAGES_KO, type WeekBodyMessages } from "./messages";
 import { fcKeyAttr } from "./ux-key";
 
 export interface DeepBodyProps {
   body: PeriodDeepBody;
   focusFirst?: boolean;
+  /** 이번 주 상세의 제목과 숫자 안내다. 생략하면 한국어다. */
+  weekMessages?: WeekBodyMessages;
 }
 
 const TEXT_CLASS = `${KR_BODY} mt-2 whitespace-pre-line break-keep`;
@@ -27,7 +29,7 @@ function focusElement(element: HTMLHeadingElement | null) {
   element?.focus();
 }
 
-export function DeepBody({ body, focusFirst }: DeepBodyProps) {
+export function DeepBody({ body, focusFirst, weekMessages = WEEK_BODY_MESSAGES_KO }: DeepBodyProps) {
   const firstRef = (index: number) => (focusFirst && index === 0 ? focusElement : undefined);
 
   if (body.product === "week-deep") {
@@ -36,7 +38,7 @@ export function DeepBody({ body, focusFirst }: DeepBodyProps) {
       <>
         <article className={ROW_CLASS}>
           <h3 ref={firstRef(0)} tabIndex={-1} className={ROW_TITLE_CLASS} {...fcKeyAttr("01", "section_title")}>
-            {WEEK_DEEP_TITLES_KO[0]}
+            {weekMessages.titles[0]}
           </h3>
           <p className={TEXT_CLASS} {...fcKeyAttr("01", "deep_reading")}>
             {reading}
@@ -44,7 +46,7 @@ export function DeepBody({ body, focusFirst }: DeepBodyProps) {
         </article>
         <article className={ROW_CLASS}>
           <h3 tabIndex={-1} className={ROW_TITLE_CLASS} {...fcKeyAttr("01", "section_title")}>
-            {WEEK_DEEP_TITLES_KO[1]}
+            {weekMessages.titles[1]}
           </h3>
           <p className={TEXT_CLASS} {...fcKeyAttr("01", "date_course")}>
             {dateCourse.text}
@@ -52,7 +54,7 @@ export function DeepBody({ body, focusFirst }: DeepBodyProps) {
         </article>
         <article className={ROW_CLASS}>
           <h3 tabIndex={-1} className={ROW_TITLE_CLASS} {...fcKeyAttr("01", "section_title")}>
-            {WEEK_DEEP_TITLES_KO[2]}
+            {weekMessages.titles[2]}
           </h3>
           <ol className={`${KR_BODY} mt-2 space-y-1 tabular-nums`}{...fcKeyAttr("01", "lotto_lines")}>
             {lotto.map((line, index) => (
@@ -62,7 +64,7 @@ export function DeepBody({ body, focusFirst }: DeepBodyProps) {
             ))}
           </ol>
           <p className={`${KR_CAPTION} mt-3 text-(--kr-text-muted)`}{...fcKeyAttr("01", "lotto_note")}>
-            {LOTTO_NOTE_KO}
+            {weekMessages.numbersNote}
           </p>
         </article>
       </>

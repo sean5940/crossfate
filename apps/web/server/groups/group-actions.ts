@@ -15,6 +15,8 @@ import { getPersonSource, type PersonSource } from "@/server/fortune-calendar/pe
 import { getPurchaseStore, type PurchaseStore } from "@/server/purchases/purchase-store";
 import type { Clock } from "@/server/time";
 
+import { isFortuneCalendarLocale } from "@/i18n/fortune-calendar-locales";
+import { missingBirthConsents } from "@/lib/birth-consent";
 import { ownershipSetCookieValue } from "@/lib/ownership";
 
 import { getGroupStore, GROUP_MAX_MEMBERS } from "./group-store";
@@ -22,6 +24,7 @@ import type { GroupMember, GroupStore, KeptPanelInput, KeptPeer, KeptReason } fr
 import { getResultCreator, parseJoinInput, type ResultCreator } from "./result-creator";
 import { resolveViewer } from "./viewer";
 
+/** `not_korean` 은 그룹 화면이 없는 언어(`FORTUNE_CALENDAR_LOCALES` 밖)라는 뜻이다. 한국어 전용이던 때의 이름을 응답 값이라 그대로 둔다. */
 export type GroupActionErrorCode = "invalid_input" | "not_korean" | "forbidden" | "store_failed";
 
 export type CreateGroupResult =
@@ -55,13 +58,8 @@ export interface GroupActionDeps {
   newGroupId(): string;
 }
 
-/** 한국어 서비스만 연다. */
-function isKoreanLocale(locale: string): boolean {
-  return locale === "ko";
-}
-
 /**
- * 입력 거름(빈 값·한국어 아님·소유 쿠키에 없는 결과)을 저장소에 쓰기 전에 끝낸 뒤 그룹 행과 만든 사람 멤버 행을 쓴다.
+ * 입력 거름(빈 값·그룹 화면이 없는 언어·소유 쿠키에 없는 결과)을 저장소에 쓰기 전에 끝낸 뒤 그룹 행과 만든 사람 멤버 행을 쓴다.
  * 던지면 방금 뽑은 id 가 진짜 다른 그룹과 겹쳤을 때만 한 번 다시 뽑는다. 아니면 store_failed 다.
  */
 export async function createGroup(
@@ -70,7 +68,7 @@ export async function createGroup(
   deps?: GroupActionDeps,
 ): Promise<CreateGroupResult> {
   if (input.resultId === "" || input.requestId === "") return { status: "error", code: "invalid_input" };
-  if (!isKoreanLocale(input.locale)) return { status: "error", code: "not_korean" };
+  if (!isFortuneCalendarLocale(input.locale)) return { status: "error", code: "not_korean" };
   try {
     const d = deps ?? defaultDeps();
     const owned = await d.owners.ownedResultIds(cookieHeader);
@@ -107,7 +105,9 @@ export async function joinGroup(
 ): Promise<JoinGroupResult> {
   const { groupId, requestId } = input;
   if (groupId === "" || requestId === "") return { status: "error", code: "invalid_input" };
-  if (!isKoreanLocale(input.locale)) return { status: "error", code: "not_korean" };
+  if (!isFortuneCalendarLocale(input.locale)) return { status: "error", code: "not_korean" };
+  // 동의를 받는 언어(`lib/birth-consent.ts`)면 결과 입력과 같은 규칙으로 생년월일을 읽기 전에 거절한다.
+  if (missingBirthConsents(input.locale, input.form).length > 0) return { status: "error", code: "invalid_input" };
   let d: GroupActionDeps | null = null;
   let createdResultId: string | null = null;
   const compensate = async (): Promise<void> => {

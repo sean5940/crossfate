@@ -10,7 +10,7 @@ import type { ShareSurface } from "@/lib/share/share-marker";
 import type { GroupPeerCard } from "@/server/groups/group-view";
 
 import { ROW_CLASS } from "./area-style";
-import type { GroupPageMessages } from "./group-messages";
+import type { GroupPageMessages, LinkActionMessages } from "./group-messages";
 import { GroupInviteLink } from "./GroupInviteLink";
 import { fcKeyAttr } from "./ux-key";
 
@@ -18,11 +18,13 @@ export interface GroupPeerListProps {
   peers: readonly GroupPeerCard[];
   invitePath: string;
   messages: GroupPageMessages;
+  /** 동료가 없을 때 그리는 초대 링크의 버튼 문구다. 생략하면 한국어다. */
+  linkMessages?: LinkActionMessages;
   /** 동료가 없을 때 그리는 초대 링크에 그대로 넘긴다. */
   surface?: ShareSurface;
 }
 
-export function GroupPeerList({ peers, invitePath, messages, surface }: GroupPeerListProps) {
+export function GroupPeerList({ peers, invitePath, messages, linkMessages, surface }: GroupPeerListProps) {
   return (
     <section>
       <h2 className={KR_BRAND} {...fcKeyAttr("07", "member_list_heading")}>
@@ -33,7 +35,7 @@ export function GroupPeerList({ peers, invitePath, messages, surface }: GroupPee
           <p className="mt-3 mb-6" {...fcKeyAttr("07", "solo_notice")}>
             {messages.solo}
           </p>
-          <GroupInviteLink invitePath={invitePath} label={messages.inviteLinkLabel} surface={surface} />
+          <GroupInviteLink invitePath={invitePath} label={messages.inviteLinkLabel} linkMessages={linkMessages} surface={surface} />
         </>
       ) : (
         <ul {...fcKeyAttr("07", "member_list")}>

@@ -93,7 +93,7 @@ export async function getGroupView(
   const alive: { member: GroupMember; person: FortunePerson; subAxes: SubAxisValues }[] = [];
   let unreadableSelf: GroupMember | null = null;
   for (const member of await groups.listMembers(groupId)) {
-    const person = await persons.person(member.resultId);
+    const person = await persons.person(member.resultId, input.locale);
     const subAxes = person === null ? null : await persons.subAxes(member.resultId);
     if (person !== null && subAxes !== null) alive.push({ member, person, subAxes });
     else if (owned.has(member.resultId)) unreadableSelf = member;
@@ -131,7 +131,7 @@ export async function getGroupView(
       seasonName: peerSeasonNames ? (peer.person.seasonCell?.name ?? null) : null,
       overallScore: overallWorkScore(workAxisScores(self.subAxes, peer.subAxes)),
       year,
-      yearLine: workYearLine(self.person, peer.person, year),
+      yearLine: workYearLine(self.person, peer.person, year, input.locale),
     }));
 
   const keepable = (await purchases.listGroupDeepPurchases(groupId)).some(
@@ -141,7 +141,7 @@ export async function getGroupView(
   const viewerResultId = self.member.resultId;
   const peerCount = peers.length;
   const deepDeps = { purchases, groups, persons };
-  const deep = await getGroupDeepView({ groupId, viewerResultId, now: input.now, peerCount }, deepDeps);
+  const deep = await getGroupDeepView({ groupId, viewerResultId, now: input.now, peerCount, locale: input.locale }, deepDeps);
   const pastYears = (
     await listBoughtPastPeriods({ product: "group-deep", subjectId: groupId, viewerResultId, now: input.now }, { store: purchases })
   ).map(Number);
@@ -152,7 +152,7 @@ export async function getGroupView(
     selectedYear === null
       ? null
       : await getGroupTipsView(
-          { groupId, viewerResultId, year: selectedYear, peerCount, axesOpen: deep?.kind === "axes_open" },
+          { groupId, viewerResultId, year: selectedYear, peerCount, axesOpen: deep?.kind === "axes_open", locale: input.locale },
           deepDeps,
         );
   const selected = selectedYear === null || selectedView === null ? null : { year: selectedYear, view: selectedView };

@@ -9,6 +9,7 @@ vi.mock("@/node_modules/server-only/index.js", () => ({}));
 const loadGroupDeepBody = vi.hoisted(() => vi.fn());
 vi.mock("@/server/fortune-calendar/deep-content", () => ({ loadGroupDeepBody }));
 
+import { FORTUNE_CALENDAR_LOCALES } from "@/i18n/fortune-calendar-locales";
 import type { OwnershipReader } from "@/server/fortune-calendar/ownership";
 import type { FortunePerson, PersonSource, SubAxisValues } from "@/server/fortune-calendar/person-source";
 import { workYearLine } from "@/server/fortune-calendar/year-content";
@@ -364,5 +365,32 @@ describe("getGroupView 해 경계", () => {
 
     if (result.kind !== "member") throw new Error("멤버 화면이 아니다");
     expect(result.peers[0]?.yearLine).toBe(workYearLine(personOf(11), personOf(12), 2027));
+  });
+});
+
+describe("getGroupView 보는 사람 언어", () => {
+  it("같은 그룹을 언어마다 열면 점수와 동료는 같고 글만 보는 사람 언어다", async () => {
+    const groups = await groupOfThree();
+    const views = [];
+    for (const locale of FORTUNE_CALENDAR_LOCALES) {
+      const result = await view({ owned: ["r1"], groups, locale });
+      if (result.kind !== "member") throw new Error("멤버 화면이 아니다");
+      views.push({ locale, result });
+    }
+
+    const scores = views.map(({ result }) => result.peers.map((peer) => [peer.memberNo, peer.overallScore]));
+    expect(new Set(scores.map((one) => JSON.stringify(one))).size).toBe(1);
+    for (const { locale, result } of views) {
+      const lines = result.peers.map((peer) => peer.yearLine);
+      expect(lines, locale).toEqual([12, 13].map((day) => workYearLine(personOf(11), personOf(day), 2026, locale)));
+      expect(lines.some((line) => /[가-힣]/.test(line)), locale).toBe(locale === "ko");
+    }
+    expect(new Set(views.map(({ result }) => result.peers[0]?.yearLine)).size).toBe(FORTUNE_CALENDAR_LOCALES.length);
+  });
+
+  it("초대 주소는 보는 사람 언어의 주소다", async () => {
+    for (const locale of FORTUNE_CALENDAR_LOCALES) {
+      expect(await view({ owned: ["r2"], locale }), locale).toMatchObject({ invitePath: `/${locale}/group/g1/join` });
+    }
   });
 });

@@ -11,11 +11,12 @@
 import { useState, type JSX } from "react";
 
 import { KR_BODY, KR_LABEL } from "@/components/newyear/kr-ui";
+import type { FortuneScreens } from "@/i18n/fortune-calendar-screens";
 import type { GroupDeepBody, GroupDeepMemberContent } from "@/server/groups/group-deep-content";
 import type { KeptDeepPanelView } from "@/server/groups/kept-view";
 
 import { AREA_CLASS, AREA_TITLE_CLASS, ROW_CLASS, ROW_TITLE_CLASS } from "./area-style";
-import { KEPT_PANEL_MESSAGES_KO } from "./group-messages";
+import { keptPanelMessages } from "./group-messages";
 import type { KeptPanelMessages } from "./group-messages";
 import type { PeriodDeepMessages } from "./messages";
 import { PaidNotice } from "./PaidNotice";
@@ -25,8 +26,11 @@ import { fcKeyAttr } from "./ux-key";
 export interface KeptDeepPanelProps {
   resultId: string;
   panel: KeptDeepPanelView;
-  /** 생략하면 한국어 상수를 쓴다. 서버 컴포넌트는 함수 칸이 있는 이 객체를 넘길 수 없어 생략한다. */
+  /** 화면 언어의 문구 자료(`fortuneScreens(locale)`)다. 생략하면 한국어다. */
+  copy?: FortuneScreens;
+  /** 생략하면 `copy` 로 만든다. 서버 컴포넌트는 함수 칸이 있는 이 객체를 넘길 수 없어 `copy` 를 넘긴다. */
   messages?: KeptPanelMessages;
+  /** 열기 문구가 없으면(한국어 밖) 열기 전 판을 그리지 않는다. 서버(`kept-view.ts`)도 그 판을 보내지 않는다. */
   deepMessages: Omit<PeriodDeepMessages, "pastItem">;
   showPaidNotice?: boolean;
 }
@@ -58,29 +62,37 @@ function MemberCards(props: { members: readonly GroupDeepMemberContent[]; messag
               <p className={KR_LABEL} {...fcKeyAttr("09", "axis_score")}>
                 {props.messages.axisLine(axis.label, axis.score)}
               </p>
-              <p className={`${KR_BODY} mt-1 break-keep`} {...fcKeyAttr("09", "axis_reading")}>
-                {axis.reading}
-              </p>
+              {/* 저장된 한국어 문장을 다른 언어로 되찾지 못하면 빈 글이 온다. 그때는 점수만 보인다. */}
+              {axis.reading !== "" && (
+                <p className={`${KR_BODY} mt-1 break-keep`} {...fcKeyAttr("09", "axis_reading")}>
+                  {axis.reading}
+                </p>
+              )}
             </div>
           ))}
-          <p className={`${KR_BODY} mt-3 whitespace-pre-line break-keep`}{...fcKeyAttr("09", "work_tips")}>
-            {member.workTip}
-          </p>
+          {member.workTip !== "" && (
+            <p className={`${KR_BODY} mt-3 whitespace-pre-line break-keep`}{...fcKeyAttr("09", "work_tips")}>
+              {member.workTip}
+            </p>
+          )}
         </li>
       ))}
     </ul>
   );
 }
 
-export function KeptDeepPanel(props: KeptDeepPanelProps): JSX.Element {
-  const { panel, deepMessages } = props;
-  const messages = props.messages ?? KEPT_PANEL_MESSAGES_KO;
+export function KeptDeepPanel(props: KeptDeepPanelProps): JSX.Element | null {
+  const { panel } = props;
+  const { preOpen, paidNotice } = props.deepMessages;
+  const messages = props.messages ?? keptPanelMessages(props.copy);
   const [openedMembers, setOpenedMembers] = useState<readonly GroupDeepMemberContent[] | null>(null);
   const { state } = panel;
 
   function handleOpened(response: OpenedGroupDeep) {
     setOpenedMembers(response.body.body.members);
   }
+
+  if (state.kind === "pre_open" && preOpen === undefined) return null;
 
   return (
     <section className={AREA_CLASS} {...fcKeyAttr("09", "kept_area")}>
@@ -93,7 +105,7 @@ export function KeptDeepPanel(props: KeptDeepPanelProps): JSX.Element {
       <p className={`${KR_BODY} mt-2 break-keep`}{...fcKeyAttr("09", "kept_notice")}>
         {messages.reasonNotice(panel.reason)}
       </p>
-      {props.showPaidNotice ? <PaidNotice screen="09" text={deepMessages.paidNotice} /> : null}
+      {props.showPaidNotice && paidNotice !== undefined ? <PaidNotice screen="09" text={paidNotice} /> : null}
       {state.kind === "all_left" ? (
         <p className={`${KR_BODY} mt-4 break-keep`} {...fcKeyAttr("09", "all_left_notice")}>
           {messages.allLeft}
@@ -102,12 +114,12 @@ export function KeptDeepPanel(props: KeptDeepPanelProps): JSX.Element {
         <MemberCards members={state.members} messages={messages} />
       ) : openedMembers !== null ? (
         <MemberCards members={openedMembers} messages={messages} focusFirst />
-      ) : (
+      ) : preOpen === undefined ? null : (
         <PreOpenBlock<OpenedGroupDeep>
           screen="09"
           product="group-deep"
           toc={state.toc}
-          messages={deepMessages.preOpen}
+          messages={preOpen}
           request={{ product: "group-deep", subjectId: panel.groupId, periodKey: String(panel.year), viewerResultId: props.resultId }}
           onOpened={handleOpened}
         />

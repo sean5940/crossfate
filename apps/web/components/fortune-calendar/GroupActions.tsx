@@ -12,10 +12,11 @@ import { useEffect, useRef, type JSX } from "react";
 
 import { KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
 import { FIELD_ERROR_CLASS } from "@/components/ui/Field";
+import type { FortuneScreens } from "@/i18n/fortune-calendar-screens";
 
 import { useGroupAction, type GroupActionKind } from "./group-action-state";
 import { GroupConfirmDialog } from "./GroupConfirmDialog";
-import { GROUP_PAGE_MESSAGES_KO } from "./group-messages";
+import { groupPageMessages } from "./group-messages";
 import type { GroupPageMessages } from "./group-messages";
 import { fcKeyAttr } from "./ux-key";
 
@@ -24,12 +25,14 @@ export interface GroupActionsProps {
   isCreatorMember: boolean;
   isLastMember: boolean;
   viewerHasKeepablePurchase: boolean;
-  /** 생략하면 한국어 상수를 쓴다. 서버 컴포넌트는 함수 칸이 있는 이 객체를 넘길 수 없어 생략한다. */
+  /** 화면 언어의 문구 자료(`fortuneScreens(locale)`)다. 생략하면 한국어다. */
+  copy?: FortuneScreens;
+  /** 생략하면 `copy` 로 만든다. 서버 컴포넌트는 함수 칸이 있는 이 객체를 넘길 수 없어 `copy` 를 넘긴다. */
   messages?: GroupPageMessages;
 }
 
 export function GroupActions(props: GroupActionsProps): JSX.Element {
-  const messages = props.messages ?? GROUP_PAGE_MESSAGES_KO;
+  const messages = props.messages ?? groupPageMessages(props.copy);
   const router = useRouter();
   const { state, dispatch, start } = useGroupAction(["left", "deleted"]);
   const leaveRef = useRef<HTMLButtonElement>(null);
