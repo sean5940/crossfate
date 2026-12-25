@@ -227,6 +227,26 @@ describe("영어와 일본어 화면", () => {
     expect(text()).not.toContain(nameMatchCopy("en").desk.abroad!.sounded);
   });
 
+  it("한국 이름으로 읽은 후보를 고르면 그렇게 밝힌다", async () => {
+    await abroad("en");
+    const { korean } = nameMatchCopy("en").desk.abroad!;
+    await write("mine", "Kim");
+    expect(by("mine_hangul")!.querySelector("[aria-pressed=true]")?.textContent).toBe("김");
+    expect(text()).toContain(korean);
+    await act(async () => by("mine_hangul")!.querySelectorAll("button")[1]!.click());
+    expect(text()).not.toContain(korean);
+    await write("mine", "Minji Kim");
+    expect(by("mine_hangul")?.textContent).toBe("김민지");
+    expect(text()).toContain(korean);
+  });
+
+  it("일본어 화면도 겹치는 이름은 고르게 하고 한국 이름이면 밝힌다", async () => {
+    await abroad("ja");
+    await write("mine", "ジョングク");
+    expect(by("mine_hangul")!.querySelector("[aria-pressed=true]")?.textContent).toBe("정국");
+    expect(text()).toContain(nameMatchCopy("ja").desk.abroad!.korean);
+  });
+
   it("일본어 화면은 한자를 넣으면 읽는 소리를 묻는다", async () => {
     await abroad("ja");
     await write("mine", "\u592a\u90ce");

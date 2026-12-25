@@ -19,6 +19,7 @@ import { calendarCopy } from "@/content/calendar";
 import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import { STEM_ELEMENT, stemIdOf, type Stem } from "@/content/date-tools/codes";
 import { manseDayCopy } from "@/content/date-tools/manse/day";
+import { IPCHUN_TEXTS } from "@/content/ipchun/seo";
 import { jeolgiTexts } from "@/content/jeolgi/seo";
 import { jesaPageTexts } from "@/content/jesa/page-texts";
 import type { JesaPageKind } from "@/content/jesa/seo";
@@ -34,15 +35,15 @@ import { SEOLLAL_COPY } from "@/content/seollal";
 import { SEOLLAL_YEAR } from "@/content/seollal/year-2027";
 import { nameMatchCopy } from "@/content/name-match";
 import type { TypePageLocale } from "@/content/type-pages/locales";
-import { abroadYearCopy } from "@/content/year-abroad";
 import { zodiacMatchUi } from "@/content/zodiac-match";
 import { zodiacCopy } from "@/content/zodiac";
-import { isAbroadYearLocale, isBirthYearLocale, type BirthYearLocale } from "@/i18n/birth-year-locales";
+import { isAbroadYear, isAbroadYearLocale, isBirthYearLocale, type BirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { isKoreanNameIndexedLocale, type KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { isGanjiLocale } from "@/i18n/ganji-locales";
 import { isJeolgiLocale } from "@/i18n/jeolgi-locales";
+import { IPCHUN_SHEETS } from "@/lib/ipchun/sheets";
 import { isLunarLocale } from "@/i18n/lunar-locales";
 import { isMatchPageLocale } from "@/i18n/match-page-locales";
 import { getMessages } from "@/i18n/messages";
@@ -62,6 +63,7 @@ import { findGuide as findSystem } from "@/lib/systemGuide";
 import { ganjiIndex, ganjiName, SIXTY } from "@/lib/ganji/year";
 import { FIRST_PAIR, type ZodiacPair } from "@/lib/zodiac-match/address";
 import { pairVars } from "@/lib/zodiac-match/words";
+import { abroadYearCard } from "@/server/birth-year/abroad-view";
 import { birthYearPack } from "@/server/birth-year/packs";
 import { yearNames } from "@/server/birth-year/view";
 import { CALENDAR_MONTHS, isRestDay } from "@/server/calendar/year-calendar";
@@ -206,8 +208,9 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
     art: { kind: "ddi", slugs: ["tiger", "rooster", "rabbit"] },
   }),
   year_info: (page, locale) => {
-    const base = { file: fileOf(page), art: { kind: "ddi", slugs: [ddiOfYear(Number(page.slug))] } } as const;
-    if (isAbroadYearLocale(locale)) return { ...base, ...abroadYearCopy(locale).card };
+    const year = Number(page.slug);
+    if (isAbroadYearLocale(locale) && isAbroadYear(year)) return { file: fileOf(page), ...abroadYearCard(locale, year) };
+    const base = { file: fileOf(page), art: { kind: "ddi", slugs: [ddiOfYear(year)] } } as const;
     const heading = publicPageHeading(page, locale);
     if (!isBirthYearLocale(locale)) return { ...base, title: heading };
     const { yearName, yearLine } = BIRTH_YEAR_CARDS[locale];
@@ -280,6 +283,12 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
     if (!isJeolgiLocale(locale)) throw new Error(`${locale} 의 절기 글이 없습니다`);
     const { shareTitle, shareLine } = jeolgiTexts(locale);
     return { file: fileOf(page), title: shareTitle, line: shareLine, art: { kind: "year", year: NEWYEAR_TARGET_YEAR } };
+  },
+  // 입춘첩은 해가 바뀌어도 같다. 제목과 옆 글에 날짜를 넣지 않는다.
+  ipchun: (page) => {
+    const [phrase] = IPCHUN_SHEETS;
+    if (phrase === undefined) throw new Error("글자의 윤곽선이 갖춰진 입춘첩이 없습니다");
+    return { file: fileOf(page), title: IPCHUN_TEXTS.shareTitle, line: IPCHUN_TEXTS.shareLine, art: { kind: "ipchun", phrase: phrase.id } };
   },
   ganji: (page, locale) => {
     if (!isGanjiLocale(locale)) throw new Error(`${locale} 의 육십갑자 글이 없습니다`);
@@ -493,11 +502,13 @@ export interface SharePreviewText {
  * 공개 페이지의 `openGraph`·`twitter` 메타데이터다. `generateMetadata` 가 펼쳐 넣는다.
  * 주소는 루트 레이아웃의 `metadataBase` 가 절대 주소로 바꾼다. 등록표에 그 언어판이 없으면 기본 그림을 단다.
  * `ownImage` 는 공통 틀로 그리지 않은 그 화면만의 그림(1200x630 JPEG)이다. 있으면 카드 그림 대신 단다.
+ * `ownUrl` 은 친구가 보낸 값까지 단 주소다. 메신저는 받은 주소와 `og:url` 이 다르면 `og:url` 의 카드를 읽기도 해서 그 값을 함께 적는다.
+ * 부르는 쪽은 읽은 숫자로 주소를 다시 만들어 넘긴다. 받은 주소의 글자와 유입 표지는 옮기지 않는다. 검색의 대표 주소(canonical)는 따로다.
  */
-export function sharePreview(page: PublicPage | null, locale: SiteLocale, text: SharePreviewText, ownImage?: string): Pick<Metadata, "openGraph" | "twitter"> {
+export function sharePreview(page: PublicPage | null, locale: SiteLocale, text: SharePreviewText, ownImage?: string, ownUrl?: string): Pick<Metadata, "openGraph" | "twitter"> {
   const path = page?.paths.get(locale);
   const card = page && path !== undefined ? shareCardOf(page, locale) : defaultShareCard(locale);
-  const preview = withText(card, locale, text, path);
+  const preview = withText(card, locale, text, ownUrl ?? path);
   if (ownImage === undefined) return preview;
   return { ...preview, openGraph: { ...preview.openGraph, images: [{ url: ownImage, ...SHARE_PREVIEW_SIZE, type: "image/jpeg", alt: text.title }] } };
 }

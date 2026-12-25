@@ -25,7 +25,7 @@ import { SHARE_PREVIEW_SIZE, shareTagline } from "../../server/seo/share-card.ts
 import type { ShareCard } from "../../server/seo/share-card.ts";
 import { runAsEntry } from "../ops/ops-cli.ts";
 import type { OpsResult } from "../ops/ops-cli.ts";
-import { ART_WIDTH, box, COLOR, drawArt, GANJI_FAMILY, SEAM } from "./art.mts";
+import { ART_WIDTH, box, clocksSheet, COLOR, drawArt, GANJI_FAMILY, SEAM } from "./art.mts";
 import type { Box } from "./art.mts";
 import { listShareCards, maxBytesOf } from "./cards.ts";
 import type { ShareCardFile, ShareManifest } from "./cards.ts";
@@ -146,12 +146,15 @@ async function fitTitle(text: string, locale: SiteLocale, fonts: Fonts): Promise
  */
 async function sheetOf({ card, locale }: ShareCardFile, fonts: Fonts): Promise<Box> {
   const patch = (tone: keyof typeof COLOR, style: Record<string, string | number>, children?: Box | string): Box => box({ background: COLOR[tone], ...style }, children);
+  const { art } = card;
+  const type = { fontFamily: FAMILY[locale], fontWeight: 700 };
+  if (art.kind === "clocks") return box({ width: "100%", height: "100%", ...type }, clocksSheet(art, card.title));
   const line = card.line ?? shareTagline(locale);
   return box(
-    { width: "100%", height: "100%", gap: SEAM, background: COLOR["kr-seam-day"], color: COLOR["kr-ottchil"], fontFamily: FAMILY[locale], fontWeight: 700 },
+    { width: "100%", height: "100%", gap: SEAM, background: COLOR["kr-seam-day"], color: COLOR["kr-ottchil"], ...type },
     [
       box({ flexDirection: "column", width: ART_WIDTH, flexShrink: 0, gap: SEAM }, [
-        await drawArt(card.art, path.join(FONT_DIR, `${locale}.ttf`), FAMILY[locale]),
+        await drawArt(art, path.join(FONT_DIR, `${locale}.ttf`), FAMILY[locale]),
         box({ flex: 1, gap: SEAM }, [patch("kr-yeonssuk", { width: 296 }), patch("kr-yeonjjok", { flex: 1 })]),
       ]),
       box({ flexDirection: "column", flex: 1, gap: SEAM }, [
@@ -197,6 +200,7 @@ function labelOf({ art }: ShareCard): string {
   if (art.kind === "name") return art.words.join("");
   if (art.kind === "feast") return [...art.tiers.flatMap(({ name, age }) => [name, age]), art.basis].join("");
   if (art.kind === "sixty") return art.names.join("");
+  if (art.kind === "clocks") return art.clocks.map(({ city, date }) => city + date).join("");
   return art.kind === "month" ? art.label : "";
 }
 

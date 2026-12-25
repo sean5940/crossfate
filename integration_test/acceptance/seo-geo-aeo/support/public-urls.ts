@@ -192,8 +192,8 @@ export function jesaPaths(l: string): readonly string[] {
   return l === "en" || l === "ja" ? JIBANG_PATHS : [];
 }
 
-/** 24절기 날짜와 시간이다. 한국어에만 있다. 손으로 적은 값이다. */
-export const JEOLGI_PATHS: readonly string[] = ["/jeolgi"];
+/** 24절기와 입춘 쪽이다. 한국어에만 있다. 손으로 적은 값이다. */
+export const JEOLGI_PATHS: readonly string[] = ["/jeolgi", "/jeolgi/ipchun"];
 
 export function jeolgiPaths(l: string): readonly string[] {
   return l === "ko" ? JEOLGI_PATHS : [];

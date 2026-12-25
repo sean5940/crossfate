@@ -16,7 +16,7 @@ import { ZodiacEntry } from "@/components/zodiac/ZodiacEntry";
 import { TojeongLink } from "@/components/newyear/TojeongLink";
 import type { NewyearLocale } from "@/i18n/newyear-locales";
 import { DDI_SLUGS, ddiBirthYears, NEWYEAR_TARGET_YEAR, targetYearStage, type DdiSlug } from "@/server/newyear/constants";
-import { DDI_HUB_UPDATED, ddiStoryCopy, updatedText, type DdiStory } from "@/server/newyear/ddi-story";
+import { DDI_HUB_UPDATED, ddiStoryCopy, joinSentences, updatedText, type DdiStory } from "@/server/newyear/ddi-story";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
 import { newyearDdiPagePath, newyearInputPath } from "@/server/newyear/paths";
 import { newyearTexts } from "@/server/newyear/texts";
@@ -32,15 +32,17 @@ export function NewyearDdiHub({ locale, stories, now }: { locale: NewyearLocale;
       <NewyearCrumbs locale={locale} />
 
       <div className="grid gap-0.5 min-[1100px]:max-w-[936px] min-[1100px]:grid-cols-[minmax(0,576fr)_minmax(0,336fr)] min-[1100px]:gap-x-6">
-        <KrPiece className="flex flex-col px-0! pt-4!">
+        <KrPiece className="flex flex-col px-0! pt-3!">
           <div className="px-5 text-center">
             <h1 className={`${KR_DISPLAY} text-balance`}>{hub.title}</h1>
-            <p className={`${KR_BODY} mt-2 text-left min-[600px]:text-center`}>{hub.lead}</p>
+            {/* 띠를 고르지 않은 연하장이 이 쪽으로 온다. 무엇을 누를지 그림보다 먼저 말하고, 늘어난 줄만큼 여백을 줄인다. */}
+            <p className={`${KR_BODY} mt-1 text-left min-[600px]:text-center`}>
+              {joinSentences(locale, [hub.lead, hub.hint])}
+            </p>
           </div>
-          <div className="my-auto pt-3">
+          <div className="my-auto">
             <DdiSoban locale={locale} />
           </div>
-          <p className={`${KR_LABEL} mt-2 px-5 text-center`}>{hub.hint}</p>
         </KrPiece>
 
         <div className="grid min-w-0 gap-0.5 min-[1100px]:grid-rows-[1fr_auto]">

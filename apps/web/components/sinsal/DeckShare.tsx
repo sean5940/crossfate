@@ -7,7 +7,7 @@
 import { useEffect, useState, useSyncExternalStore, type JSX } from "react";
 
 import { KR_LABEL, KrIcon } from "@/components/newyear/kr-ui";
-import { canNativeShare, copyShareUrl, nativeShare, shareImageFile } from "@/components/omikuji/share-actions";
+import { canNativeShare, copyShareUrl, nativeShare } from "@/components/omikuji/share-actions";
 import { SINSAL_KINDS } from "@/content/sinsal/kinds";
 import { downloadBlob } from "@/lib/bell/picture";
 import { kakaoShareArgs, sendKakaoShare, useKakaoShare } from "@/lib/share/kakao";
@@ -45,7 +45,7 @@ function ShareButtons({ held, pageUrl, kakaoKey, ux }: { held: readonly CardSlug
   const names = held.map((slug) => SINSAL_KINDS[CARD_ID[slug]].name);
   const text = `제 사주에 든 신살은 ${[...names.slice(0, -1), josa(names.at(-1)!, "이에요")].join(", ")}. 생년월일을 넣으면 무슨 신살이 들었는지 볼 수 있어요.`;
 
-  // 공유 창은 누른 직후에만 열려서 그림을 미리 그려 둔다.
+  // 저장을 누르면 바로 내려받게 그림을 미리 그려 둔다.
   const cards = held.join();
   useEffect(() => {
     let live = true;
@@ -83,7 +83,8 @@ function ShareButtons({ held, pageUrl, kakaoKey, ux }: { held: readonly CardSlug
       setOpening(false);
       if (sent) return;
     }
-    if (canShare && (await nativeShare({ url, file: picture && shareImageFile(picture, PICTURE_NAME), text })) !== "failed") return;
+    // 그림을 함께 넘기면 글과 주소를 버리는 앱이 있다. 주소의 미리보기에는 신살 대표 그림이 나오고 패 이름은 글에 있다.
+    if (canShare && (await nativeShare({ url, file: null, text })) !== "failed") return;
     await copyOut(`${text}\n${url}`);
   };
 

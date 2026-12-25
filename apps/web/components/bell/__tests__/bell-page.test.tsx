@@ -103,7 +103,7 @@ describe.each([
       const button = page.querySelector(strike);
       const before: string[] = [];
       for (let e = button; e !== null && e.tagName !== "SECTION"; e = e.parentElement) {
-        for (let s = e.previousElementSibling; s !== null; s = s.previousElementSibling) before.push(s.outerHTML.replace(/\[--bell-min:\d+px\]/, ""));
+        for (let s = e.previousElementSibling; s !== null; s = s.previousElementSibling) before.push(s.outerHTML.replace(/(supports-\[height:1svh\]:)?\[--bell-min:\S+\] /g, ""));
       }
       return [button?.outerHTML, ...before];
     };
@@ -156,6 +156,28 @@ describe("공유 미리보기", () => {
     expect(meta.openGraph?.title).toBe("12번 울린 종이 왔어요");
     expect(JSON.stringify(meta.openGraph?.images)).toContain('"/bell-art/v1/og/12.jpg"');
     expect(meta.alternates?.canonical).toBe("https://crossfate.app/bell");
+  });
+
+  it.each([
+    ["ko", "3", undefined, "/bell?n=3"],
+    ["en", undefined, "3", "/en/bell?w=3"],
+    ["ja", "007", undefined, "/ja/bell?n=7"],
+    ["ko", "3", "03", "/bell?n=3&w=3"],
+    ["ko", "999", undefined, "/bell?n=33"],
+    ["ko", "0", undefined, "/bell"],
+    ["ko", "3<b>", "99", "/bell"],
+  ])("%s n=%s w=%s: 카드의 자기 주소는 읽은 숫자로 다시 만들고 대표 주소는 그대로다", async (locale, n, w, url) => {
+    const meta = await generateMetadata(props(locale, n, w));
+    expect(meta.openGraph?.url).toBe(url);
+    expect(meta.alternates?.canonical).toBe(`https://crossfate.app${locale === "ko" ? "" : `/${locale}`}/bell`);
+  });
+
+  it.each([
+    ["ko", "33", "서른세 번을 다 친 종이 왔어요", "새 종을 만들어 이어 쳐 보세요."],
+    ["en", "33", "This bell has rung all 33 times", "Start a new one and pass it on."],
+    ["ja", "108", "108回つき終わった鐘が届きました", "新しい鐘を始めて、つないでみてください。"],
+  ])("%s: 다 찬 종을 받으면 소개 글 대신 다 찼다고 말한다", async (locale, n, title, description) => {
+    expect((await generateMetadata(props(locale, n))).openGraph).toMatchObject({ title, description });
   });
 
   it("그냥 온 주소는 다 찬 종을 보인다", async () => {

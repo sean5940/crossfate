@@ -10,7 +10,7 @@
 | `noto-serif-kr-700-branches.ttf` | Noto Serif KR 굵기 700 | 낙관의 지지 열두 글자. 화면과 공유 이미지 |
 | `noto-serif-kr-700-ganji.ttf` | Noto Serif KR 굵기 700. 천간 열 자와 지지 열두 자만 담았다. 2026-12-25 에 Google Fonts CSS API 의 `text=` 로 받았다 | 만세력 활자와 일간 카드 공유 그림 |
 | `hahmlet-700-names.ttf`·`noto-serif-kr-700-names.ttf` | Hahmlet 700, Noto Serif KR 700. 이름 143개에 쓴 한글과 한자(뒤의 것은 부수 표의 글자까지)만 담았다. `names:glyphs` 가 Google Fonts CSS API 의 `text=` 로 받는다 | 한국 이름 화면(`/korean-name`)의 한글과 한자 |
-| `hahmlet-700-kana.ttf` | Hahmlet 700. 가나를 옮기면 나올 수 있는 한글만 담았다. `name-match:font` 가 Google Fonts CSS API 의 `text=` 로 받는다 | 일본어 이름 궁합 화면의 한글 |
+| `hahmlet-700-kana.ttf` | Hahmlet 700. 가나를 옮기면 나올 수 있는 한글과 한국 이름·성에 쓰는 한글만 담았다. `name-match:font` 가 Google Fonts CSS API 의 `text=` 로 받는다 | 일본어 이름 궁합 화면의 한글 |
 | `noto-serif-kr-500-jibang.ttf` | Noto Serif KR 500. 지방 글귀 표에 나오는 한자만 담았다. `jibang:glyphs` 가 Google Fonts CSS API 의 `text=` 로 받는다 | 지방 쓰는 법(`/jesa/jibang`)의 글귀 표 |
 | `hahmlet-400-greetings.ttf` | `hahmlet-var.woff2` 의 굵기 400. `content/newyear-greetings/ja.json` 에 나오는 한글과 빈칸·`!`·`,`·`.` 만 담았다 | 일본어 인사말 쪽(`/ja/newyear/greetings`)의 한글 |
 | `hahmlet-700-og-title.ttf` | Hahmlet 굵기 700 | 공유 이미지에 나오는 정해진 한국어 글(유형 이름과 앞말, 자기 칸 이름, 궁합 등급, 뽑기 등급, 요일 줄, 고정 문구)과 ASCII |

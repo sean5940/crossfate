@@ -26,8 +26,19 @@ const SIZES = {
     seal: "right-[calc(-12px-var(--newyear-squeeze,0px)*.17)]",
   },
   result: { box: 160, zone: 176, wideZone: 264, titlePad: "pt-5", zoneClass: "h-[176px] min-[1100px]:h-[264px]", figure: "min-[1100px]:size-[240px]!", seal: "-right-3" },
+  // `result` 와 같은 크기이고 낮은 휴대폰에서만 줄어든다. 첫 방문의 쿠키 안내 위로 다음 조각의 단추를 올린다.
+  year: {
+    box: 160,
+    zone: 176,
+    wideZone: 264,
+    titlePad: "pt-[calc(20px-var(--newyear-squeeze,0px)*.11)]",
+    zoneClass: "h-[calc(176px-var(--newyear-squeeze,0px))] min-[1100px]:h-[264px]",
+    figure: "max-[1100px]:size-[calc(160px-var(--newyear-squeeze,0px)*.65)]! min-[1100px]:size-[240px]!",
+    seal: "-right-3",
+  },
   notice: { box: 120, zone: 140, wideZone: 140, titlePad: "pt-5", zoneClass: "h-[140px]", figure: "", seal: "-right-3" },
-  ddi: { box: 120, zone: 140, wideZone: 212, titlePad: "pt-5", zoneClass: "h-[140px] min-[1100px]:h-[212px]", figure: "min-[1100px]:size-[192px]!", seal: "-right-3" },
+  // 연하장을 받아 연 사람이 단추 아래의 첫 풀이까지 첫 화면에서 보게 좁은 폭의 그림을 작게 둔다.
+  ddi: { box: 84, zone: 96, wideZone: 212, titlePad: "pt-5", zoneClass: "h-[96px] min-[1100px]:h-[212px]", figure: "min-[1100px]:size-[192px]!", seal: "-right-8" },
 } as const;
 
 /** 넓은 폭의 그림 칸 너비다. 띠 쪽은 `(Wonsungi)` 처럼 긴 영어 이름이 제목에 들어가 칸을 좁힌다. */

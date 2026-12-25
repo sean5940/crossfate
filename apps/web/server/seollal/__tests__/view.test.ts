@@ -47,6 +47,13 @@ describe("때", () => {
     expect(viewOn("2027-02-22").prepare).toBeNull();
   });
 
+  it.each([
+    ["2027-02-04", true],
+    ["2027-02-05", false],
+  ])("%s 의 챙길 것에 입춘 줄이 있는지는 %s 다", (day, ipchun) => {
+    expect(viewOn(day)).toMatchObject({ prepare: "list", ipchun });
+  });
+
   it("해가 바뀌어도 지난 설날을 다음이라고 하지 않는다", () => {
     expect(viewOn("2028-01-26").answer).toContain("2028년 1월 27일");
     expect(viewOn("2028-01-27").answer).toBe("다음 설날은 2029년 2월 13일 화요일이에요. 중국 춘절도 같은 날이에요.");

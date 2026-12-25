@@ -360,7 +360,7 @@ export function birthYearSeo(locale: BirthYearLocale, page: BirthYearPage, now: 
       description: fmt(copy.samjae.metaDescription, vars),
     };
   }
-  const { newYear, ipchun, ganji, previousGanji } = yearTurn(page.year, rules.calendar, rules.offsetMinutes);
+  const { newYear, ipchun, ganji, previousGanji } = withPublishedIpchun(yearTurn(page.year, rules.calendar, rules.offsetMinutes), page.year).turn;
   if (page.kind === "age_year") {
     const vars = {
       year: page.year,

@@ -31,6 +31,7 @@ const YEARLESS_NAMES: Readonly<Record<string, string>> = {
   "/daeboreum": "정월대보름 달 뜨는 시각",
   "/seollal": "설날 날짜와 연휴",
   "/jeolgi": "24절기 날짜와 시간",
+  "/jeolgi/ipchun": "입춘 날짜와 입춘대길 입춘첩 인쇄",
   "/samjae": "올해와 내년의 삼재띠",
   "/newyear/greetings": "연말·새해 인사말",
   "/en/newyear/greetings": "Happy New Year in Korean",

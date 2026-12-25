@@ -85,7 +85,7 @@ export function pageCall(url: string): PageTarget {
     return { module: tail === "how" ? `${APP}/korean-name/how/page.tsx` : `${APP}/korean-name/page.tsx`, params: { locale } };
   }
   if (head === "jesa" && more.length === 0) return { module: `${APP}/jesa/${tail === undefined ? "" : `${tail}/`}page.tsx`, params: { locale } };
-  if (head === "jeolgi" && tail === undefined) return { module: `${APP}/jeolgi/page.tsx`, params: { locale } };
+  if (head === "jeolgi" && more.length === 0 && (tail === undefined || tail === "ipchun")) return { module: `${APP}/jeolgi/${tail === undefined ? "" : "ipchun/"}page.tsx`, params: { locale } };
   if (head === "ganji" && tail === undefined) return { module: `${APP}/ganji/page.tsx`, params: { locale } };
   if (head === "name-match" && tail === undefined) return { module: `${APP}/name-match/page.tsx`, params: { locale } };
   if (head === "hwangap" && tail === undefined) return { module: `${APP}/hwangap/page.tsx`, params: { locale } };

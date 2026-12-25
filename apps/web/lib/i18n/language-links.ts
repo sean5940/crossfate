@@ -27,6 +27,7 @@ import { isSinsalLocale } from "@/i18n/sinsal-locales";
 import { isZodiacMatchLocale } from "@/i18n/zodiac-match-locales";
 import { isZodiacLocale } from "@/i18n/zodiac-locales";
 import { isTojeongLocale } from "@/i18n/tojeong-locales";
+import { IPCHUN_PATH } from "@/lib/ipchun/paths";
 import { JEOLGI_PATH } from "@/lib/jeolgi/paths";
 import { JESA_49JAE_PATH, JESA_JIBANG_PATH, JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
 import { KOREAN_NAME_HOW_PATH, KOREAN_NAME_PATH } from "@/lib/korean-name/paths";
@@ -183,8 +184,8 @@ const jesaRoutes = (locale: OperatorLocale): readonly string[] => [
   ...(isJesaLocale(locale) ? [JESA_SANG_PATH, JESA_PATH, JESA_49JAE_PATH] : []),
   ...(isJibangLocale(locale) ? [JESA_JIBANG_PATH] : []),
 ];
-/** 24절기 쪽이다. 한국어에만 있다(i18n/jeolgi-locales.ts). */
-const jeolgiRoutes = (locale: OperatorLocale): readonly string[] => (isJeolgiLocale(locale) ? [JEOLGI_PATH] : []);
+/** 24절기와 입춘 쪽이다. 한국어에만 있다(i18n/jeolgi-locales.ts). */
+const jeolgiRoutes = (locale: OperatorLocale): readonly string[] => (isJeolgiLocale(locale) ? [JEOLGI_PATH, IPCHUN_PATH] : []);
 /** 육십갑자 표다. 한국어에만 있다(i18n/ganji-locales.ts). */
 const ganjiRoutes = (locale: OperatorLocale): readonly string[] => (isGanjiLocale(locale) ? [GANJI_PATH] : []);
 /** 사주 계산 방법 쪽이다. 글을 마친 언어에만 있다(i18n/method-locales.ts). */

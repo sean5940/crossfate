@@ -12,6 +12,7 @@
 import { register } from "node:module";
 import { parseArgs } from "node:util";
 
+import { LANDING_SKIP_HEADERS } from "../../server/landing/decide.ts";
 import { runAsEntry } from "./ops-cli.ts";
 import type { OpsResult } from "./ops-cli.ts";
 
@@ -22,8 +23,11 @@ export type PageFetch = (url: string) => Promise<Response>;
 
 const errorText = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
-/** 옮겨 간 주소는 사이트맵에 있으면 안 되므로 따라가지 않고 3xx 그대로 본다. */
-const fetchPage: PageFetch = (url) => fetch(url, { redirect: "manual" });
+/**
+ * 옮겨 간 주소는 사이트맵에 있으면 안 되므로 따라가지 않고 3xx 그대로 본다.
+ * 표지를 달아 우리 점검이 착지 기록에 쌓이지 않게 한다(ADR-0034 2.2).
+ */
+const fetchPage: PageFetch = (url) => fetch(url, { redirect: "manual", headers: { [LANDING_SKIP_HEADERS[0]]: "1" } });
 
 export async function main(argv: string[], fetcher: PageFetch = fetchPage): Promise<OpsResult> {
   let values;

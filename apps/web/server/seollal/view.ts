@@ -1,5 +1,5 @@
 /** 설날 쪽이 보일 때와 표를 정한다. 때는 요청한 순간의 한국 날짜로 가르고 쉬는 날수는 공휴일 규칙에서 센다. */
-import { lunarDayInSolar } from "@crossfate/engines/birth-year";
+import { ipchunOf, lunarDayInSolar } from "@crossfate/engines/birth-year";
 import { dayNumberOf, weekdayOf, type CivilDate } from "@crossfate/engines/birth-year/age";
 
 import { SEOLLAL_COPY } from "@/content/seollal";
@@ -38,6 +38,7 @@ function holidayOf(year: number) {
 
 const HOLIDAY = holidayOf(SEOLLAL_YEAR);
 const REST_END = HOLIDAY.substitute ?? HOLIDAY.to;
+const IPCHUN = dayNumberOf(ipchunOf(SEOLLAL_YEAR).date);
 
 const isHoliday = (day: number): boolean => (day >= HOLIDAY.from && day <= HOLIDAY.to) || day === HOLIDAY.substitute;
 const restsInKorea = (day: number): boolean => isWeekend(day) || isHoliday(day);
@@ -180,8 +181,10 @@ export interface SeollalView {
   workRows: readonly (readonly string[])[] | null;
   leaveRows: readonly (readonly string[])[] | null;
   train: boolean;
-  /** `list` 는 설 앞에 챙길 것 네 줄, `daeboreum` 은 정월대보름으로 잇는 한 줄이다. */
+  /** `list` 는 설 앞에 챙길 것, `daeboreum` 은 정월대보름으로 잇는 한 줄이다. */
   prepare: "list" | "daeboreum" | null;
+  /** 챙길 것에 입춘 줄을 넣는 때다. 입춘 당일까지다. */
+  ipchun: boolean;
   aheadRows: readonly (readonly string[])[];
 }
 
@@ -204,6 +207,7 @@ export function seollalView(now: Date): SeollalView {
     leaveRows: showsRest ? LEAVE_ROWS : null,
     train: stage === "before",
     prepare: today <= HOLIDAY.seollal ? "list" : today <= HOLIDAY.seollal + DAEBOREUM_AFTER ? "daeboreum" : null,
+    ipchun: today <= IPCHUN,
     aheadRows: AHEAD_ROWS,
   };
 }

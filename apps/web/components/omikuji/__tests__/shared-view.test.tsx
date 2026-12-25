@@ -9,10 +9,11 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { OmikujiSharedView } from "@/server/omikuji/result-view";
+import type { OmikujiSharedView, OmikujiSlipSharedView } from "@/server/omikuji/result-view";
 
 import { OMIKUJI_SHARED_COPY_KO } from "../copy";
 import { OmikujiShared } from "../OmikujiShared";
+import { OmikujiSlipShared } from "../OmikujiSlipShared";
 
 vi.mock("next/font/local", () => ({ default: () => ({ className: "brush" }) }));
 vi.mock("@/components/analytics/TrackOnMount", () => ({ TrackOnMount: () => null }));
@@ -39,6 +40,17 @@ function keyed(container: HTMLElement, element: string): Element[] {
   const prefix = EPIC_ELEMENTS.has(element) ? "ux.epic_20261119_i2" : "ux.omikuji_draw_i2";
   return [...container.querySelectorAll(`[data-ux-key="${prefix}.03.${element}"]`)];
 }
+
+it("열 등급 판은 등급 바로 다음에 뽑으러 가는 단추가 있고 안내와 시조가 그 뒤를 잇는다", () => {
+  const view = { kstDay: "2026-12-26", grade: "chukichi", gradeName: "중길", gradeHanja: "\u4e2d\u5409", poem: ["첫 줄", "둘째 줄", "셋째 줄"], items: [{ item: "wish", label: "소망", line: "소망 글" }] } as unknown as OmikujiSlipSharedView;
+  const { container } = render(<OmikujiSlipShared view={view} copy={OMIKUJI_SHARED_COPY_KO} drawHref="/santong" />);
+  const patches = [...container.querySelectorAll('[data-ui="patch"]')];
+  expect(patches.map((patch) => patch.querySelector('[data-ux-key$=".03.join_draw"]')?.getAttribute("href"))).toEqual([undefined, "/santong", undefined]);
+  expect(patches[0]?.textContent).toContain("중길");
+  // 영어 안내는 석 줄이라 단추가 안내보다 먼저다.
+  expect(patches[1]?.textContent).toBe(OMIKUJI_SHARED_COPY_KO.tryButton + OMIKUJI_SHARED_COPY_KO.tryHint);
+  expect(patches[2]?.textContent).toContain("첫 줄");
+});
 
 describe("공유 페이지 본문", () => {
   it("공유 보기를 그리면 날짜 줄·단계 이름·시조 세 줄·풀이 첫 문장·뽑으러 가기 링크가 나온다", () => {

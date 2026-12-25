@@ -10,11 +10,19 @@ import type { Branch, SajuElement, Stem, StemId } from "@/content/date-tools/cod
 import type { SupportedLocale } from "@/i18n/config";
 import type { KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { getMessages } from "@/i18n/messages";
+import type { PhraseId } from "@/content/ipchun/phrases";
 import type { DishKind } from "@/lib/jesa/boards";
 import type { CardSlug } from "@/lib/sinsal/cards";
 import type { DdiSlug } from "@/server/newyear/constants";
 
 export const SHARE_PREVIEW_SIZE = { width: 1200, height: 630 } as const;
+
+export interface CityClock {
+  city: string;
+  date: string;
+  hour: number;
+  minute: number;
+}
 
 /** 왼쪽 칸에 놓는 물건이다. 그리는 일은 `scripts/share-preview/art.mts` 가 맡는다. */
 export type ShareArt =
@@ -34,6 +42,8 @@ export type ShareArt =
   | { kind: "table"; rows: readonly (readonly DishKind[])[] }
   /** 한가운데 구멍에 보름달이 찬 방패연이다. */
   | { kind: "kite" }
+  /** 대문에 붙인 입춘첩 두 폭이다. 글귀가 바뀌면 그림도 다시 그린다. */
+  | { kind: "ipchun"; phrase: PhraseId }
   /** 지방 종이 두 장이다. 누구의 지방도 아니게 본관 자리를 비우고 끝의 「신위」 만 쓴다. */
   | { kind: "jibang" }
   /** `public/types` 의 그림 이름이다. 하나면 크게, 넷이면 두 줄로 놓는다. */
@@ -43,6 +53,8 @@ export type ShareArt =
   /** `marked` 는 홍화 조각으로 칠할 날이다. */
   | { kind: "month"; label: string; firstWeekday: number; length: number; marked: readonly number[] }
   | { kind: "day" }
+  /** 같은 순간을 가리키는 두 도시의 시계와 그 사이의 빈 달이다. 왼쪽 칸이 아니라 그림 전체를 쓴다. */
+  | { kind: "clocks"; clocks: readonly [CityClock, CityClock] }
   /** 신살 자개 패다. 하나면 크게, 셋이면 부채로 펼친다. */
   | { kind: "sinsal"; slugs: readonly CardSlug[] }
   /** 해 이름 예순 개를 열씩 여섯 장에 적은 표다. `marked` 번째 칸만 뒤집는다. */
