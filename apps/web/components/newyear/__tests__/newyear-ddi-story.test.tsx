@@ -26,7 +26,7 @@ vi.setConfig({ testTimeout: 60_000 });
 
 beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://newyear.example");
-  vi.stubEnv("ENABLED_LOCALES", "ko,en");
+  vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,th");
   vi.stubEnv("GLOBAL_LAUNCH", "on");
   vi.stubEnv("SEO_GEO_AEO_INDEXING", "on");
 });
@@ -66,6 +66,16 @@ describe("긴 글이 있는 띠 쪽", () => {
   });
 
   /** 겹침은 함께 있는 조각 수를 두 쪽을 합한 조각 수로 나눈 값이다. 머리글·안내·다른 띠 링크처럼 쪽마다 같은 글도 빼지 않고 센다. */
+  it("나이표에서 해를 누르는 자리는 그 해의 칸을 넘지 않는다", async () => {
+    const { document } = await open(newyearDdiPagePath("ko", "rat"));
+    const links = [...document.querySelectorAll('table a[href^="#y"]')];
+    expect(links).toHaveLength(ddiBirthYears(0).length);
+    for (const link of links) {
+      // Safari 26 까지 tr 은 absolute 의 기준 칸이 되지 못한다. 기준을 th 가 맡아야 덮개가 다른 해를 덮지 않는다.
+      expect(link.closest(".relative")?.tagName, link.getAttribute("href") ?? "").toBe("TH");
+    }
+  });
+
   it("쪽끼리 본문 여덟 글자 조각의 겹침이 가운데 값 0.2 아래다", async () => {
     const pages: Set<string>[] = [];
     for (const slug of DDI_SLUGS) pages.push(grams(textOf((await open(newyearDdiPagePath("ko", slug))).document.querySelector("main"))));
@@ -87,10 +97,19 @@ describe("긴 글이 있는 띠 쪽", () => {
     const date = ko.document.querySelector("main time")?.getAttribute("datetime");
     expect(date).toMatch(/^\d{4}-\d\d-\d\d$/);
     expect(ko.html).toContain(`"dateModified":"${date}"`);
+    const th = await open(newyearDdiPagePath("th", "rabbit"));
+    expect(th.document.querySelector("main time")).toBeNull();
+    expect(th.html).not.toContain("dateModified");
+    expect(th.document.querySelector('[data-ux-key^="ux.newyear_ddi.01.greeting"], [id^="y19"], a[href^="#y"]')).toBeNull();
+  });
+
+  it("영어는 달 이름을 적고 일본어는 문장 사이를 띄지 않는다", async () => {
     const en = await open(newyearDdiPagePath("en", "rabbit"));
-    expect(en.document.querySelector("main time")).toBeNull();
-    expect(en.html).not.toContain("dateModified");
-    expect(en.document.querySelector('[data-ux-key^="ux.newyear_ddi.01.greeting"], [id^="y19"], a[href^="#y"]')).toBeNull();
+    const leaves = [...en.document.querySelectorAll('section[aria-labelledby="ddi-months"] h3')].map(textOf);
+    expect(leaves).toEqual(["March", "July", "September", "November"]);
+    const ja = await open(newyearDdiPagePath("ja", "pig"));
+    expect(textOf(ja.document.querySelector("main"))).not.toMatch(/。 [^\s]*。/);
+    expect(ja.document.querySelector('meta[name="description"]')?.getAttribute("content")).toContain("集まります。猪突猛進");
   });
 });
 

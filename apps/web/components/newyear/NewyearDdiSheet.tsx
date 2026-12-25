@@ -30,7 +30,7 @@ import {
   targetYearStage,
   type DdiSlug,
 } from "@/server/newyear/constants";
-import { DDI_STORY_UPDATED, ddiStoryCopy, updatedText, type DdiStory } from "@/server/newyear/ddi-story";
+import { DDI_STORY_UPDATED, ddiStoryCopy, joinSentences, updatedText, type DdiStory } from "@/server/newyear/ddi-story";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
 import { newyearDdiPagePath } from "@/server/newyear/paths";
 import { newyearTexts, type NewyearLocale } from "@/server/newyear/texts";
@@ -102,7 +102,7 @@ export function NewyearDdiSheet({ locale, slug, story = null }: { locale: Newyea
           <KrPiece className="max-[1099px]:pt-8">
             {story === null ? null : (
               <p data-ux-key="ux.newyear_ddi.01.lead" className={`${KR_READING} mb-5 font-medium!`}>
-                {story.lead.join(" ")}
+                {joinSentences(locale, story.lead)}
               </p>
             )}
             <h2 className={story === null ? KR_HEADLINE : KR_BRAND}>{fillCopy(ddi.readingTitle, { name: shortName })}</h2>
@@ -137,11 +137,11 @@ export function NewyearDdiSheet({ locale, slug, story = null }: { locale: Newyea
             <DdiGrid locale={locale} current={branch} />
           </KrPiece>
           <NewyearBirthYearLinks locale={locale} />
+          <NewyearExplain locale={locale} />
         </div>
       </div>
 
       <footer className="mt-0.5 min-[1100px]:max-w-[936px]">
-        <NewyearExplain locale={locale} />
         <p className={`${KR_CAPTION} px-5 pt-5`}>{reading.disclaimer}</p>
       </footer>
     </div>
@@ -157,7 +157,7 @@ function DdiAgeTable({ ddi, branch, name, hint }: { ddi: NewyearDdiCopy; branch:
   const born = (year: number): ReactNode => {
     const label = fillCopy(ddi.ageRow, { year: String(year) });
     if (hint === null) return label;
-    // 누르는 자리를 줄 전체로 넓힌다.
+    // 누르는 자리를 첫 칸 전체로 넓힌다. 줄(tr)은 Safari 26 까지 기준 칸이 되지 못해 덮개가 카드 전체로 퍼진다.
     return (
       <a href={`#${bornAnchor(year)}`} className="flex min-h-11 items-center underline underline-offset-4 after:absolute after:inset-0">
         {label}
@@ -189,8 +189,8 @@ function DdiAgeTable({ ddi, branch, name, hint }: { ddi: NewyearDdiCopy; branch:
           {ddiBirthYears(branch).map((year) => {
             const age = ageInTargetYear(year);
             return (
-              <tr key={year} className="relative border-t border-(--kr-seam-line)">
-                <th scope="row" className={`${cell} pr-2 font-bold`}>
+              <tr key={year} className="border-t border-(--kr-seam-line)">
+                <th scope="row" className={`relative ${cell} pr-2 font-bold`}>
                   {born(year)}
                 </th>
                 <td className={`${cell} pr-2 text-right font-bold`}>{fillCopy(ddi.ageValue, { age: String(age.full) })}</td>
