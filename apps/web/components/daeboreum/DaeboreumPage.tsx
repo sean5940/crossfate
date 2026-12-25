@@ -6,6 +6,7 @@ import { TABLE_CLASS } from "@/components/birth-year/AgeIndex";
 import { BirthYearFrame } from "@/components/birth-year/BirthYearFrame";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KR_READING, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { KrFaq } from "@/components/newyear/KrFaq";
+import { KrTable, TABLE_CELL, TABLE_HEAD } from "@/components/newyear/KrTable";
 import { DAEBOREUM_COPY, type Place } from "@/content/daeboreum";
 import { jeolgiTexts } from "@/content/jeolgi/seo";
 import type { DaeboreumLocale } from "@/i18n/daeboreum-locales";
@@ -26,8 +27,6 @@ import { MoonRegionProvider, MoonTime, RegionPicker, SendMoon } from "./MoonRegi
 
 const WIDE = "min-[1100px]:max-w-[936px]";
 const TEXT_LINK = `${KR_LABEL} inline-flex min-h-12 items-center underline decoration-1 underline-offset-4`;
-const HEAD = `${KR_CAPTION} border-b-2 border-(--kr-text) px-1 py-2 align-bottom font-bold`;
-const CELL = `${KR_LABEL} border-b border-(--kr-seam-line) px-1 py-2`;
 /** 두 판 모두 밤하늘이다. 밝은 판은 쪽빛, 어두운 판은 옻칠이다. */
 const NIGHT = "bg-(--kr-jjok-night) text-(--kr-mosi) dark:bg-(--kr-ottchil-raised)";
 const KITE: KiteTones = {
@@ -152,7 +151,7 @@ function PlaceTable({ places, name }: { places: readonly Place[]; name: string }
       <thead>
         <tr>
           {[columns.place, columns.moonrise, columns.sunset, columns.moonset, columns.sunrise].map((column, index) => (
-            <th key={column} scope="col" className={`${HEAD} ${index === 0 ? "text-left" : ""}`}>
+            <th key={column} scope="col" className={`${TABLE_HEAD} ${index === 0 ? "text-left" : ""}`}>
               {column}
             </th>
           ))}
@@ -161,12 +160,12 @@ function PlaceTable({ places, name }: { places: readonly Place[]; name: string }
       <tbody>
         {places.map(({ id, name: place, moonrise, sunset, moonset, sunrise }) => (
           <tr key={id} className="break-inside-avoid">
-            <th scope="row" className={`${CELL} text-left font-bold!`}>
+            <th scope="row" className={`${TABLE_CELL} text-left font-bold!`}>
               {place}
             </th>
-            <td className={`${CELL} font-bold!`}>{shortTime(moonrise)}</td>
+            <td className={`${TABLE_CELL} font-bold!`}>{shortTime(moonrise)}</td>
             {[sunset, moonset, sunrise].map((time, index) => (
-              <td key={index} className={CELL}>
+              <td key={index} className={TABLE_CELL}>
                 {shortTime(time)}
               </td>
             ))}
@@ -216,40 +215,10 @@ function Fists(): JSX.Element {
         {fists.title}
       </h2>
       <p className={`${KR_BODY} mt-2`}>{fists.lead}</p>
-      <SmallTable uxKey="fists" columns={fists.columns} rows={fists.rows} />
+      <KrTable uxKey={key("fists")} columns={fists.columns} rows={fists.rows} />
       <p className={`${KR_CAPTION} mt-2`}>{fists.basis}</p>
       <p className={`${KR_BODY} mt-3`}>{fists.south}</p>
     </KrPiece>
-  );
-}
-
-function SmallTable({ uxKey, columns, rows }: { uxKey: string; columns: readonly string[]; rows: readonly (readonly string[])[] }): JSX.Element {
-  return (
-    <table data-ux-key={key(uxKey)} className={`${TABLE_CLASS} mt-3`}>
-      <thead>
-        <tr>
-          {columns.map((column, index) => (
-            <th key={column} scope="col" className={`${HEAD} ${index === 0 ? "text-left" : ""}`}>
-              {column}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(([first, ...rest]) => (
-          <tr key={first}>
-            <th scope="row" className={`${CELL} text-left font-bold!`}>
-              {first}
-            </th>
-            {rest.map((text) => (
-              <td key={text} className={CELL}>
-                {text}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
   );
 }
 
@@ -272,7 +241,7 @@ function Roundest({ view: { stage } }: { view: DaeboreumView }): JSX.Element {
         {stage === "before" ? `${nights.advice} ` : ""}
         {nights.note}
       </p>
-      <SmallTable uxKey="nights" columns={nights.columns} rows={nights.rows} />
+      <KrTable uxKey={key("nights")} columns={nights.columns} rows={nights.rows} />
     </KrPiece>
   );
 }

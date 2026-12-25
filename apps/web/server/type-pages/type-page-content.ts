@@ -1,6 +1,6 @@
 import { TYPE_KEYS } from "@crossfate/axes";
 import type { DomainId, TypeKey } from "@crossfate/axes";
-import { domainCopy, isNarrateLocale, typeNames, typePageSentences, type Locale, type TypePageSection } from "@crossfate/narrate";
+import { domainCopy, isNarrateLocale, typeNames, typePageSentences, type Locale, type TypeName, type TypePageSection } from "@crossfate/narrate";
 
 import type { TypePageLocale } from "@/content/type-pages/locales";
 import type { TypePageCopy } from "@/content/type-pages/type-pages.ko";
@@ -51,6 +51,22 @@ export function typePagePath(typeKey: TypeKey, locale: TypePageLocale = "ko"): s
 
 export function typeIndexPath(locale: TypePageLocale = "ko"): string {
   return publicPath(locale, "/type");
+}
+
+const OTHER_TYPE_COUNT = 8;
+/** 키 순서에서 이웃한 유형은 성격이 비슷하다. 다섯 칸씩 건너 골라 여러 성격이 섞이게 한다. 32 와 서로소라 겹치지 않는다. */
+const OTHER_TYPE_STRIDE = 5;
+
+/**
+ * 유형 쪽 아래에 거는 다른 유형이다. 쪽마다 다르게 골라 서른두 쪽이 저마다 여덟 번씩 걸린다.
+ * 어느 쪽에서나 같은 여덟을 걸면 나머지는 목록에서만 닿는다.
+ */
+export function otherTypes(typeKey: TypeKey, locale: Locale): readonly TypeName[] {
+  const names = typeNames(locale);
+  const at = TYPE_KEYS.indexOf(typeKey);
+  return Array.from({ length: OTHER_TYPE_COUNT }, (_, n) => TYPE_KEYS[(at + (n + 1) * OTHER_TYPE_STRIDE) % TYPE_KEYS.length])
+    .map((key) => (key === undefined ? undefined : names[key]))
+    .filter((type) => type !== undefined);
 }
 
 export interface TypeDomainBody {

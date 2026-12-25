@@ -33,6 +33,7 @@ describe("바닥글 링크", () => {
           "가족 띠와 삼재 한눈에 보기 /newyear/family",
           "2027년 삼재띠 /samjae",
           "2027년은 붉은 양의 해 /year/2027",
+          "설날 날짜와 연휴 /seollal",
           "연말·새해 인사말 /newyear/greetings",
           "연하장 만들기 /newyear/card",
           "이어 치는 제야의 종 /bell",
@@ -60,6 +61,7 @@ describe("바닥글 링크", () => {
           "만 나이 계산기와 나이표 /age",
           "환갑·칠순·팔순 나이 /hwangap",
           "띠 순서 /zodiac",
+          "육십갑자 표 /ganji",
           "택일 /taekil",
           "2027년 손 없는 날 달력 /taekil/sonnal",
         ],
@@ -73,8 +75,8 @@ describe("바닥글 링크", () => {
     const known = new Set(listPublicPages().flatMap((page) => page.paths.get(locale) ?? []));
     const groups = footerGroups(locale);
     const links = groups.flatMap((group) => group.links);
-    // 나이표와 환갑과 정월대보름과 삼재와 신살과 절기와 제사 쪽 셋은 한국어에만 있다. 지방 쓰는 법은 세 언어에 있다. 한국 이름은 영어와 일본어에만 있다.
-    expect(links).toHaveLength(locale === "ko" ? 32 : locale === "en" || locale === "ja" ? 24 : 11);
+    // 나이표와 환갑과 정월대보름과 설날과 삼재와 신살과 절기와 육십갑자와 제사 쪽 셋은 한국어에만 있다. 지방 쓰는 법은 세 언어에 있다. 한국 이름은 영어와 일본어에만 있다.
+    expect(links).toHaveLength(locale === "ko" ? 34 : locale === "en" || locale === "ja" ? 24 : 11);
     // 갈 곳이 없는 묶음은 제목도 그리지 않는다.
     expect(groups.map(({ id }) => id)).toEqual(["ko", "en", "ja"].includes(locale) ? ["newyear", "fortune", "dates", "rites", "reading"] : ["newyear", "fortune", "dates", "reading"]);
     expect(new Set(groups.map(({ title }) => title)).size).toBe(groups.length);
