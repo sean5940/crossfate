@@ -156,8 +156,10 @@ describe("일본어 산통 주소와 그림", () => {
     for (const line of Object.values(OMIKUJI_EXPRESSIONS_JA.lines).flatMap((byItem) => Object.values(byItem).flat())) {
       const units = lineBreakUnits(line, "ja");
       expect(units.join("")).toBe(line);
-      expect(units.length).toBeGreaterThan(1);
+      // 저장 이미지의 한 줄에는 38px 글자가 19자까지 든다. 조각이 그보다 길면 낱말 가운데에서 끊긴다.
+      expect(Math.max(...units.map((unit) => unit.length)), line).toBeLessThanOrEqual(19);
       expect(units.filter((unit) => /^[\u3001\u3002\u30fc\u300d\uff09]/.test(unit) || /[\u300c\uff08]$/.test(unit))).toEqual([]);
     }
+    expect(lineBreakUnits("\u9858\u3044\u306f\u305d\u306e\u307e\u307e\u306b\u3001\u65e5\u53d6\u308a\u3060\u3051\u5909\u3048\u307e\u3057\u3087\u3046\u3002", "ja").at(-1), "말끝은 앞말에 붙는다").toMatch(/^\u5909\u3048/);
   });
 });

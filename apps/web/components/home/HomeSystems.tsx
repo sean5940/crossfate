@@ -22,6 +22,7 @@ export function HomeSystems({ locale, moreLabel }: { locale: AppLocale; moreLabe
   // 체계 이름은 해설 화면과 같은 자료에서 읽는다.
   const names = new Map(systemGuides(locale).map(({ slug, name }) => [slug, name]));
   const copy = homeJogakboCopy(locale).systems;
+  // 태국어처럼 낱말 사이를 띄지 않는 이름이 「…/끝말」 로 갈리지 않게 두 줄을 고르게 나눈다.
   return (
     <ul
       data-ux-key={`${KEY}s`}
@@ -32,13 +33,13 @@ export function HomeSystems({ locale, moreLabel }: { locale: AppLocale; moreLabe
         return (
           <li key={slug} className="grid min-w-0">
             <Patch tone={tone} href={publicPath(locale, `/system/${slug}`)} uxKey={`${KEY}_${slug}`} weave>
-              <h3 data-ux-key={`${KEY}_${slug}_name`} className={`${locale === "ko" ? KR_BRAND : KR_BRAND_HALF} wrap-break-word`}>
+              <h3 data-ux-key={`${KEY}_${slug}_name`} className={`${locale === "ko" ? KR_BRAND : `${KR_BRAND_HALF} text-balance`} wrap-break-word`}>
                 {name}
               </h3>
               <p data-ux-key={`${KEY}_${slug}_desc`} className={`${KR_BODY} mt-1`}>
                 {copy[slug]}
               </p>
-              <span className={`${KR_LABEL} mt-2 block underline underline-offset-4`}>{fmt(moreLabel, { name })}</span>
+              <span className={`${KR_LABEL} mt-2 block ${locale === "ko" ? "" : "text-balance "}underline underline-offset-4`}>{fmt(moreLabel, { name })}</span>
             </Patch>
           </li>
         );

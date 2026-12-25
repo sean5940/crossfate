@@ -38,6 +38,9 @@
  *
  * 골든 대체(feat/type-cell-names): 태어난 날 별명을 다섯 언어로 넓혔다. en·ja·zh-hant·th·vi 결과 골든에 별명·글·근거 문장이,
  * 같은 다섯 언어의 궁합 골든에 계절 별명 두 줄과 근거 한 줄이 더해졌다. 별명 글이 없는 zh-hans·id·ar 은 그대로다.
+ *
+ * 골든 대체(feat/santong-locales): 일본어 메뉴에 산통이 들어가 ja 두 골든에 메뉴 항목 하나가 더해졌다. ja 결과 골든에는 먼저 열린
+ * 일본어 신년 운세(#1137)의 이어 보기 구획도 담겼다. 그 밖의 언어는 그대로다.
  */
 
 import { existsSync } from "node:fs";

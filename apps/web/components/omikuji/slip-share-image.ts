@@ -35,18 +35,24 @@ function familyOf(doc: Document, variable: string, fallback: string): string {
 /** 앞 글자에서 떨어져 줄 머리에 오면 안 되는 부호와, 줄 끝에 홀로 남으면 안 되는 여는 부호다. */
 const CLOSING = /^[\u3001\u3002\u30fb\u30fc\uff01\uff0c\uff1a\uff1b\uff1f\u300d\u300f\uff09\u2026,.!?:;)"'\u201d\u2019]+$/u;
 const OPENING = /^[\u300c\u300e\uff08("\u201c\u2018]+$/u;
+const HIRAGANA = /^\p{Script=Hiragana}+$/u;
+/** 쉼표나 마침표로 끝난 조각이다. 그 뒤는 끊기 좋은 자리다. */
+const SENTENCE_BREAK = /[\u3001\u3002]$/u;
 
 /**
  * 줄을 끊어도 되는 조각으로 나눈다. 조각을 이으면 원래 글이 된다.
  * 한국어와 영어는 띄어쓰기에서, 낱말 사이를 띄지 않는 언어는 `Intl.Segmenter` 가 찾은 낱말에서 끊는다. 부호는 이웃한 낱말에 붙인다.
+ * 일본어의 조사와 말끝은 히라가나로만 된 조각이라 앞말에 붙여 문절 가까이에서 끊는다.
  */
 export function lineBreakUnits(text: string, locale: OmikujiLocale): string[] {
   if (locale === "ko" || locale === "en" || typeof Intl.Segmenter !== "function") return text.match(/\S+\s*/g) ?? [];
   const units: string[] = [];
+  const joinsPrevious = (segment: string): boolean =>
+    CLOSING.test(segment) || segment.trim() === "" || (locale === "ja" && HIRAGANA.test(segment) && !SENTENCE_BREAK.test(units.at(-1) ?? ""));
   let opening = "";
   for (const { segment } of new Intl.Segmenter(locale, { granularity: "word" }).segment(text)) {
     if (OPENING.test(segment)) opening += segment;
-    else if (units.length > 0 && opening === "" && (CLOSING.test(segment) || segment.trim() === "")) units[units.length - 1] += segment;
+    else if (units.length > 0 && opening === "" && joinsPrevious(segment)) units[units.length - 1] += segment;
     else {
       units.push(opening + segment);
       opening = "";
@@ -183,5 +189,8 @@ export function drawSlipShareImage(
   patch("kr-hongwha", width - brandW, footerY, brandW, 116);
   text(slip.address, PAD, footerY + 60, `500 36px ${fonts.sans}`);
   ctx.textAlign = "center";
-  text(slip.brand, width - brandW / 2, footerY + 60, `700 42px ${fonts.serif}`, "kr-saemosi");
+  // 글자 수가 많은 이름은 칸 양쪽에 24 씩 남게 줄인다.
+  ctx.font = `700 42px ${fonts.serif}`;
+  const brandSize = Math.min(42, Math.floor((42 * (brandW - 48)) / Math.max(ctx.measureText(slip.brand).width, 1)));
+  text(slip.brand, width - brandW / 2, footerY + 60, `700 ${brandSize}px ${fonts.serif}`, "kr-saemosi", brandW - 48);
 }
