@@ -30,7 +30,7 @@ const EN: NewyearSeoCopy = {
   familyTitle: "Family Zodiac Signs and Samjae in {year} | Crossfate",
   familyDescription:
     "Enter the birth years of two to eight people to see each Korean zodiac sign, whether {year} is a samjae year for it, and one line about the year. Free.",
-  ddiTitle: "{year} {name} New Year Fortune and Samjae | Crossfate",
+  ddiTitle: "{year} {name} Fortune by Birth Year, {from} to {to} | Crossfate",
   ddiDescription:
     "Free {year} Korean New Year fortune for the {name}: the year ahead, whether it is a samjae year, and how old everyone born in this sign turns.",
   ddiHeading: "{year} {name} Fortune",

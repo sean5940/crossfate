@@ -94,8 +94,8 @@ describe("사이트맵", () => {
 
     const expectedLastmod = new Map<string, string | null>(locs.map((loc) => [loc, null]));
     for (const article of articles) expectedLastmod.set(PROD_ORIGIN + pp(article.lang, `/guides/${article.slug}`), article.dateModified);
-    // 띠별 운세도 화면에 고친 날을 적는다. 긴 글이 있는 한국어 띠 쪽과 두 언어의 모음 쪽이다. 날짜는 손으로 적은 값이다.
-    for (const slug of NEWYEAR_DDI_SLUGS) expectedLastmod.set(PROD_ORIGIN + pp("ko", `/newyear/ddi/${slug}`), "2026-12-25");
+    // 띠별 운세도 화면에 고친 날을 적는다. 두 언어의 띠 쪽과 모음 쪽이다. 날짜는 손으로 적은 값이다.
+    for (const l of ["ko", "en"]) for (const slug of NEWYEAR_DDI_SLUGS) expectedLastmod.set(PROD_ORIGIN + pp(l, `/newyear/ddi/${slug}`), "2026-12-25");
     for (const l of ["ko", "en"]) expectedLastmod.set(PROD_ORIGIN + pp(l, "/newyear/ddi"), "2026-12-25");
     expect(Object.fromEntries(lastmodOf(xml)), "lastmod 는 해설 글과 띠별 운세 항목에만 있고 dateModified 와 같다").toEqual(Object.fromEntries(expectedLastmod));
   });
