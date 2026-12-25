@@ -6,6 +6,7 @@ import { BIRTH_YEAR_LOCALES, YEAR_INFO_LOCALES, yearInfoLocales } from "@/i18n/b
 import { enabledLocales, isAppLocale, isSupportedLocale } from "@/i18n/config";
 import { KOREAN_NAME_INDEXED_LOCALES } from "@/i18n/korean-name-locales";
 import { getMessages } from "@/i18n/messages";
+import { NEWYEAR_CARD_LOCALES } from "@/i18n/newyear-card-locales";
 import { NEWYEAR_LOCALES } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { SANTONG_LOCALES } from "@/i18n/santong-locales";
@@ -40,6 +41,7 @@ export type PublicPageKind =
   | "newyear"
   | "newyear_family"
   | "newyear_ddi_index"
+  | "newyear_card"
   | "newyear_ddi"
   | "date_tool"
   | "sonnal"
@@ -79,6 +81,7 @@ export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | read
   newyear: NEWYEAR_LOCALES,
   newyear_family: NEWYEAR_LOCALES,
   newyear_ddi_index: NEWYEAR_LOCALES,
+  newyear_card: NEWYEAR_CARD_LOCALES,
   newyear_ddi: NEWYEAR_LOCALES,
   date_tool: "enabled",
   sonnal: "enabled",
@@ -168,6 +171,9 @@ export function listPublicPages(env?: Env): readonly PublicPage[] {
 
   const ddiIndexPaths = new Map(localesOf("newyear_ddi_index").map((l) => [l, publicPath(l, "/newyear/ddi")]));
   if (ddiIndexPaths.size > 0) pages.push(entry("newyear_ddi_index", "newyear_ddi_index", null, ddiIndexPaths));
+
+  const cardPaths = new Map(localesOf("newyear_card").map((l) => [l, publicPath(l, "/newyear/card")]));
+  if (cardPaths.size > 0) pages.push(entry("newyear_card", "newyear_card", null, cardPaths));
 
   const familyPaths = new Map(localesOf("newyear_family").map((l) => [l, publicPath(l, "/newyear/family")]));
   if (familyPaths.size > 0) pages.push(entry("newyear_family", "newyear_family", null, familyPaths));

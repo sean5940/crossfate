@@ -1,0 +1,40 @@
+{
+  "en": {
+    "rat": { "child": "In an old Korean story, a mouse family searches for the strongest creature in the world and finds another mouse. I could have told them it was you, little one." },
+    "tiger": { "parent": "Korean stories begin with \"back when tigers smoked pipes,\" and I still want to hear all of yours. May I come by soon for a long one?" },
+    "dragon": {
+      "parent": "Koreans say a dragon brings the rain when the fields need it most, and that has always sounded like you to me. Please let me do the watering this time.",
+      "friend": "You're the only animal in the zodiac nobody has ever managed to photograph. Come down from your cloud and eat noodles with me.",
+      "child": "In Korean stories every dragon carries a magic pearl, and I'm pretty sure yours is that giggle, little dragon!"
+    },
+    "snake": {
+      "friend": "Snakes don't have shoulders, so stop carrying everyone's problems on yours. Put them down, come over and eat.",
+      "child": "When a snake gets too big for its skin, it wriggles out with a brand new one underneath. Show me how big you've gotten!"
+    },
+    "horse": {
+      "parent": "Travelers lost in the snow used to let the horse lead, because it always knew the way home. Thank you for always knowing the way.",
+      "friend": "Horses can nap standing up, and I've seen you do it on a train. This year, please sit down somewhere and I'll bring snacks.",
+      "child": "A baby horse wobbles, flops and gets right back up, all on its very first day. Let's go run on the grass, my little foal!"
+    },
+    "goat": {
+      "friend": "Saehae bok mani badeuseyo! That's how you say it in Korean, and it's the most polite thing I'll say to a goat all year.",
+      "child": "Little goats jump straight up in the air just because they're happy. Let's see how high you can hop this year!"
+    },
+    "monkey": {
+      "friend": "Monkeys pick bugs off the friends they like best. I promise to tell you when there's spinach in your teeth.",
+      "child": "Korean kids sing a silly song that starts with a monkey's red bottom and ends on a mountaintop. Let's make up our own verses in the car this year!"
+    },
+    "rooster": {
+      "friend": "A rooster crows before sunrise and thinks the whole street asked for it. This year, please don't text me before eight.",
+      "child": "In Korean stories, goblins drop everything and run home when the rooster crows. Let me hear your biggest cock-a-doodle-doo, sunshine!"
+    },
+    "dog": {
+      "friend": "A dog greets you like a hero when you've only been out to get the mail. You're the one person who's that glad to see me.",
+      "child": "Dogs turn around and around before they lie down, just to get the bed right. Let's spin three times tonight and make a wish, pup."
+    },
+    "pig": { "child": "Piglets each pick their own spot at dinner and go back to it every time. The spot next to me is always yours, sweet pea." }
+  },
+  "ja": {
+    "monkey": { "friend": "猿も木から落ちるというし、今年は先に落ちたほうがラーメンをおごること。" }
+  }
+}

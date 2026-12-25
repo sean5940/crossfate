@@ -4,14 +4,14 @@
  */
 import { jieEntry, JIE_TERM_ORDER, yearGanji } from "@crossfate/engines";
 
+import { GREETING_KINDS, type GreetingKind } from "@/lib/newyear/card-link";
 import { hreflangOf } from "@/server/seo/locales";
 import copyByLocale from "@/i18n/newyear-ddi-story.json";
 import type { NewyearLocale } from "@/i18n/newyear-locales";
 
 import { DDI_SLUGS, NEWYEAR_TARGET_YEAR, type DdiSlug } from "./constants";
 
-export const GREETING_KINDS = ["parent", "friend", "child"] as const;
-export type GreetingKind = (typeof GREETING_KINDS)[number];
+export { GREETING_KINDS, type GreetingKind };
 
 export interface DdiStory {
   /** 첫 화면의 답 두 문장이다. */

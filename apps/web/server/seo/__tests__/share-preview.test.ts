@@ -37,6 +37,7 @@ const HEAD_FILES: Readonly<Record<PublicPageKind, string>> = {
   newyear: "app/[locale]/newyear/page.tsx",
   newyear_family: "app/[locale]/newyear/family/page.tsx",
   newyear_ddi_index: "app/[locale]/newyear/ddi/page.tsx",
+  newyear_card: "app/[locale]/newyear/card/page.tsx",
   newyear_ddi: "app/[locale]/newyear/ddi/[slug]/page.tsx",
   date_tool: "server/seo/date-tool-head.ts",
   sonnal: "server/seo/sonnal-head.ts",

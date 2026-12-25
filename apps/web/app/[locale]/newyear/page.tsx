@@ -8,6 +8,7 @@ import { privacyPolicyHref } from "@/components/forms/PrivacySummary";
 import { newyearDdiCopy } from "@/components/newyear/newyear-copy";
 import { newyearPageLocale } from "@/components/newyear/newyear-page";
 import { KR_BRAND, KR_SECONDARY_BUTTON, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
+import { NewyearCardLink } from "@/components/newyear/NewyearCardLink";
 import { DdiGrid } from "@/components/newyear/NewyearDdiSheet";
 import { NewyearFamilyLink } from "@/components/newyear/NewyearFamilyLink";
 import { NewyearForm } from "@/components/newyear/NewyearForm";
@@ -59,6 +60,7 @@ export default async function NewyearInputPage({ params }: { params: Params }) {
         uxKey="ux.newyear_screens.01.family"
         className="mt-0.5 min-[1100px]:max-w-[936px]"
       />
+      <NewyearCardLink locale={locale} uxKey="ux.newyear_screens.01.card" className="mt-0.5 min-[1100px]:max-w-[936px]" />
       <BellEntry locale={locale} now={new Date()} className="mt-0.5 min-[1100px]:max-w-[936px]" />
       <KrPiece className="mt-0.5 min-[1100px]:max-w-[936px]">
         <h2 className={KR_BRAND}>{newyearDdiCopy(locale).crumbList}</h2>
