@@ -102,7 +102,7 @@ describe("undivided results follow type page sentences", () => {
     expect(followTypePageSentences(reading, reading.typeKey)).toBe(reading);
 
     const undivided = fixturesOf(false)[0]!;
-    const other = { ...(await buildResultReading(undivided.input, "ko", REGRESSION_REFERENCE_TIME)), locale: "th" } as unknown as ResultReading;
+    const other = { ...(await buildResultReading(undivided.input, "ko", REGRESSION_REFERENCE_TIME)), locale: "id" } as unknown as ResultReading;
     expect(followTypePageSentences(other, other.typeKey)).toBe(other);
   });
 });

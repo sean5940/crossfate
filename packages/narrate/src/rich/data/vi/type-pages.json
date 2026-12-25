@@ -1,0 +1,1414 @@
+{
+  "발산-순환-속전-확장-조기": {
+    "personality": {
+      "0": "Họp nhóm buổi sáng hay đi nhậu buổi tối, cứ có mặt là cả bàn rôm rả hẳn lên.",
+      "1": "Đến chỗ hẹn trước tiên rồi bắt chuyện với từng người tới sau. Ngồi lâu trong phòng chờ mà ai cũng cắm mặt vào điện thoại là vai xụi xuống.",
+      "2": "Đi chung thang máy với người lạ cũng kiếm chuyện thời tiết ra nói.",
+      "3": "Kế hoạch chưa đâu vào đâu đã nghe câu “cứ đi đi đã”.",
+      "4": "Cuối tuần trống lịch quá hai ngày là nằm dài ra đó.",
+      "5": "Có tin vui thì chưa kịp nói mặt đã sáng bừng.",
+      "6": "Lỡ nhận hai cuộc hẹn trùng giờ nên cuối tuần nào cũng phải gọi điện xin lỗi."
+    },
+    "love": {
+      "0": "Yêu kiểu thích ai là chốt lịch hẹn trước, chuyện khác tính sau.",
+      "1": "Ưng ai thì ngay tối đó đã hẹn xong buổi kế tiếp. Chừng hai ba tháng sau, người bắt đầu trả lời tin nhắn chậm lại là mình.",
+      "2": "Mới gặp lần thứ hai đã dắt đi chơi cùng hội bạn.",
+      "3": "Lúc còn tìm hiểu sáng nào cũng nhắn trước, thành đôi rồi thì lời chào buổi sáng ấy mất tăm.",
+      "4": "Hợp với kiểu yêu bắt chuyến tàu sớm đi ngắm biển rồi về ngay trong ngày.",
+      "5": "Tưởng đã nguội mà có một cuộc hẹn cuối tuần là lại háo hức ngay.",
+      "6": "Mỗi ngày bị hỏi “đang ở đâu” mấy lần là thấy ngộp thở."
+    },
+    "career": {
+      "0": "Mới tuần đầu đi làm đã thuộc hết tên người ở phòng bên cạnh.",
+      "1": "Phụ việc cho ba phòng cùng lúc thì mới gặp được việc đáng chú ý. Ôm mãi một việc quá nửa năm là ngáp trước đã.",
+      "2": "Chuyển công ty nhiều lần nhưng người phỏng vấn đọc phần kinh nghiệm vẫn thấy thú vị.",
+      "3": "Vị trí thường nhảy một phát thật xa, kiểu hai mươi lăm tuổi đã tạm quyền trưởng nhóm.",
+      "4": "Giao cho một sự kiện lần đầu tổ chức là trong ngày đã liên hệ xong ba nơi.",
+      "5": "Ngồi chỗ ngày nào cũng điền đúng một mẫu giấy thì đến sớm mấy cũng chẳng ai hay.",
+      "6": "Ở vị trí tin nhắn qua lại tứ phía thì lời mời đáng giá sẽ đến tay trước tiên."
+    },
+    "wealth": {
+      "0": "Có tháng tin nhắn báo tiền về liên tục, có tháng im ru, cứ thế luân phiên.",
+      "1": "Tháng chạy khắp nơi thì tài khoản rủng rỉnh, tháng nghỉ là thấy đáy ngay. Đi đủ ba cuộc hẹn thì hóa đơn thẻ đã tới trước rồi.",
+      "2": "Chỉ trông vào lương cố định thì hơi bí bách.",
+      "3": "Kiếm khá từ việc thời vụ sáng sớm hoặc việc chạy giúp người khác.",
+      "4": "Tuần nhận thưởng thì mua giày mới, đặt luôn chuyến du lịch, rồi từ tháng sau sống qua ngày bằng cơm hộp.",
+      "5": "Chỉ cần đổi gói cước điện thoại và hủy vài dịch vụ đăng ký không xem là đã nhẹ cả người.",
+      "6": "Sáng ngày lĩnh lương chia tiền sang từng tài khoản theo mục đích thì cuối tháng đỡ trống trải."
+    }
+  },
+  "발산-순환-속전-심화-만기": {
+    "personality": {
+      "0": "Đã thấy mến nhóm nào thì chẳng mấy chốc thành tâm điểm của nhóm đó.",
+      "1": "Gặp đề tài mình quan tâm thì giơ tay đầu tiên và bám tới cùng. Còn hội thảo chỉ ngồi nghe người khác trình bày thì xem đồng hồ không biết bao nhiêu lần.",
+      "2": "Không chịu nổi năm phút im lặng đầu buổi xem mắt nên lên tiếng trước.",
+      "3": "Chưa kịp cân nhắc trong đầu thì câu “để tôi làm” đã bật ra.",
+      "4": "Nghỉ lễ mà ở nhà một mình thì khoảng ngày thứ ba là mặt mày ỉu xìu.",
+      "5": "Bị giao việc không thích thì mặt đanh lại, chẳng giấu được.",
+      "6": "Hay mất trọn ngày nghỉ để dọn dẹp mấy việc lỡ hứng lên mà bắt đầu."
+    },
+    "love": {
+      "0": "Lòng đã quyết thì ngay hôm đó tiến thẳng tới.",
+      "1": "Đã mê thì đêm nào cũng gọi điện, kể nhau nghe hết chuyện ngày xưa. Qua một mùa là các cuộc gọi từ phía mình ngắn lại trước.",
+      "2": "Chưa chính thức yêu đã dẫn tới quán ruột và giới thiệu hết bạn cũ.",
+      "3": "Dồn hết sức cho đến lúc tỏ tình nên yêu rồi thì tin nhắn nào cũng trả lời trễ một ngày.",
+      "4": "Hợp với kiểu yêu chọn một khu phố rồi hai đứa lùng sục từng ngóc ngách.",
+      "5": "Đang nhạt đi mà quay lại chỗ chỉ hai người biết là tim lại đập rộn.",
+      "6": "Gặp người cứ gặng hỏi “đi với ai” là lòng khép lại rất nhanh."
+    },
+    "wealth": {
+      "0": "Im ắng mấy tháng rồi có một tháng thu về một khoản lớn.",
+      "1": "Tháng xong được việc nhắm từ lâu thì tài khoản đầy ắp. Mấy tháng sau đó tay chân rảnh rang, tiền vơi dần đúng bằng phần đã đầy.",
+      "2": "Lương tháng nào cũng như tháng nào thì không thấy đã.",
+      "3": "Mua đi bán lại đồ nghề cũ trong lĩnh vực đã theo dõi lâu thì còn dư ra được chút.",
+      "4": "Tháng xong vụ lớn thì rước ngay ống kính máy ảnh ao ước, rồi ba tháng liền không ăn hàng.",
+      "5": "Chỉ cần giảm được tiền thuê chỗ làm việc là những tháng trống đỡ đáng sợ.",
+      "6": "Ngày khoản lớn về mà tách trước tiền đồ nghề với tiền sinh hoạt thì đủ sức chờ đến vụ sau."
+    },
+    "flow": {
+      "0": "Tầm ba mươi tuổi cứ có cảm giác mình chỉ đi phát biểu ở đám cưới bạn bè.",
+      "1": "Người ta đổi xe, lên trưởng nhóm, còn mình cứ ôm mãi một việc nên sốt ruột. Đến khoảng bốn mươi, số người tự tìm đến vì đúng một việc đó đã đông lên.",
+      "2": "Chức danh in lên danh thiếp muộn.",
+      "3": "Đầu ba mươi mà vì bức bối bỏ luôn chuyên môn thì mất sạch những gì đã gom góp.",
+      "4": "Sẽ có năm thứ âm thầm mài giũa bao lâu bỗng được mọi người biết đến một lượt.",
+      "5": "Khoảng bốn mươi tuổi, chọn theo cái gì tới cùng sẽ định đoạt đoạn đường sau.",
+      "6": "Nghề học sau tuổi ba mươi lại thấy quen tay hơn."
+    }
+  },
+  "발산-순환-속전-심화-조기": {
+    "personality": {
+      "0": "Nhóm chat mà im là người này lên tiếng trước tiên.",
+      "1": "Tự chốt ngày gặp lần tới rồi tự gửi luôn địa điểm lên. Thấy cả nhóm chỉ xem mà không ai trả lời là bứt rứt trong bụng.",
+      "2": "Ngày đầu vào nhóm mới thì xung phong giới thiệu bản thân trước.",
+      "3": "Chưa có ngày giờ gì đã quăng ra câu “gặp nhau cái đã”.",
+      "4": "Nhóm chat vắng tiếng cả ngày là tự nhiên thấy buồn buồn.",
+      "5": "Kèo bị hủy thì nét hụt hẫng hiện nguyên trên mặt.",
+      "6": "Rủ cho đông vào đã, tới tối thứ Sáu mới cuống cuồng đi đặt chỗ."
+    },
+    "love": {
+      "0": "Thích ai thì câu đầu tiên là hỏi “khi nào gặp được”.",
+      "1": "Vừa bắt đầu tìm hiểu một ngày đã nắm hết lịch sinh hoạt của nhau. Khoảng hai tháng sau, người từng hỏi “khi nào gặp” lại là người im trước.",
+      "2": "Quen được mấy hôm đã cho biết luôn mật khẩu cửa nhà.",
+      "3": "Lúc còn thả thính thì gửi nhãn dán tới tấp, yêu rồi thì toàn trả lời cụt lủn.",
+      "4": "Hợp với kiểu yêu cùng lập nhóm thể thao rồi tuần nào cũng đi tập.",
+      "5": "Đang hờ hững mà người kia chọc cho cười là đổ lại liền.",
+      "6": "Với người cứ kiểm tra mấy giờ về nhà thì không đi đường dài được."
+    },
+    "career": {
+      "0": "Càng bám chắc một việc được giao thì phần việc đó trong nhóm càng thành của riêng mình.",
+      "1": "Thời gian ngày nào cũng làm một việc ấy còn nguyên trên đầu ngón tay. Chọc ngoáy lung tung thì chẳng đọng lại mấy, giữ yên một chỗ mới có thêm người tìm tới.",
+      "2": "Vào làm chừng ba năm là nhóm khác cũng gọi đích danh để hỏi.",
+      "3": "Lúc nói chuyện lương, chứng chỉ đã lấy và kết quả nộp đều tay có sức nặng hơn lời nói.",
+      "4": "Cứ theo không khí mà đổi chỗ hoài thì những gì đã gom được sẽ rơi vãi.",
+      "5": "Vào nhóm nào nhìn kết quả đúng hạn chứ không nhìn câu chữ trong nhóm chat thì được công nhận nhanh.",
+      "6": "Tài liệu thức đêm làm xong bị đứng tên trưởng nhóm cũng cười cho qua."
+    },
+    "wealth": {
+      "0": "Cứ tới tháng thu quỹ nhóm là ví lúc dày lúc mỏng.",
+      "1": "Tháng nào lên kèo thì sao kê thẻ dài ngoằng. Tháng nhóm chat yên ắng thì có dư, nhưng tới buổi gặp sau lại tiêu hết.",
+      "2": "Chỉ ngồi chờ ngày lĩnh lương thì thấy một tháng dài quá thể.",
+      "3": "Mấy việc tiền qua tay nhanh như đứng ra đặt chỗ hay gom đơn mua chung thì để ra được kha khá.",
+      "4": "Có thưởng Tết là khao cả nhóm một bữa trước, rồi tháng sau tự nấu cơm mang đi làm.",
+      "5": "Rà một lượt các khoản quỹ và phí đăng ký tự động trừ tiền là thấy dễ chịu hẳn.",
+      "6": "Ngày lương về tách trước tiền gặp gỡ sang tài khoản riêng thì cuối tháng đỡ sợ mở nhóm chat."
+    },
+    "flow": {
+      "0": "Hai mươi tư tuổi đã cầm trịch nhóm chat của cả đội.",
+      "1": "Ngoài hai mươi đã chọn được việc rồi lao vào làm luôn. Đi trước người ta tới tầm ba mươi thì có một quãng nghỉ dài.",
+      "2": "Bạn cùng khóa còn ngồi viết đơn xin việc thì người này đã chấm công đi làm.",
+      "3": "Cái hay là việc nhận hồi hai mươi tuổi, ngoài ba mươi vẫn chưa buông.",
+      "4": "Đang năm nghỉ mà đi đâu cũng than “hỏng hết rồi” thì khó đứng dậy lại.",
+      "5": "Chỗ có được nhanh thì cũng có khi trống nhanh.",
+      "6": "Khoảng ba mươi tám tuổi chỉnh lại việc đang làm một lần thì về sau nhẹ gánh."
+    }
+  },
+  "발산-순환-만전-확장-만기": {
+    "personality": {
+      "0": "Nhập hội trễ mà đến lúc tan ai cũng nhắc tới người này.",
+      "1": "Ban đầu chỉ im lặng nghe, đến khi chuyện trò cởi mở thì chủ động kết nối mọi người với nhau. Bữa tối nào trôi qua không nói câu gì thì về nhà vẫn thấy trống trải.",
+      "2": "Lần đầu gặp còn ngượng thì tìm một người quen chung để nói tiếp.",
+      "3": "Trong đầu chưa sắp xếp xong đã đem ý tưởng ra kể.",
+      "4": "Làm việc ở nhà suốt một tuần là giọng nói xìu đi trước tiên.",
+      "5": "Hôm nào buồn thì không nói ra mọi người cũng nhận thấy.",
+      "6": "Chỗ nào cũng nhận lời nên phải dồn lại làm, thế là mất toi ngày thứ Bảy."
+    },
+    "career": {
+      "0": "Sang phòng lạ thì trong vòng một tháng cũng nắm được ai làm việc gì.",
+      "1": "Chỗ nào cũng có người quen nên khi được nhờ việc này việc kia là đường mở ra. Làm mãi một việc vài năm thì bắt đầu ngó nghiêng chỗ khác.",
+      "2": "Đã qua mấy công ty nhưng chính lý lịch đó lại thành chuyện để nói.",
+      "3": "Đến giữa ba mươi vẫn như giậm chân tại chỗ, rồi có năm bỗng lên liền hai bậc.",
+      "4": "Giao cho chuẩn bị chi nhánh mới mở thì ít lời nhưng tay chân luôn bận rộn.",
+      "5": "Ở chỗ chỉ lặp lại mẫu báo cáo thì tỉ mỉ đến đâu cũng chẳng ai nhớ tên.",
+      "6": "Khi làm cầu nối giữa nhiều nhóm, người quen lâu năm sẽ là người ngỏ lời trước."
+    },
+    "wealth": {
+      "0": "Tháng được giới thiệu việc dồn dập và tháng trống khác nhau thấy rõ.",
+      "1": "Tháng nào người quen nhờ vả liên tiếp thì thu nhập dồn lại khá nhiều. Đi vài đám cưới đám giỗ là hết lúc nào không hay.",
+      "2": "Chỉ một dòng lương công ty thì lúc nào cũng thấy eo hẹp.",
+      "3": "Sang lại món đồ cho người quen hay làm mối một công việc là có được phần kha khá.",
+      "4": "Được hoàn thuế cuối năm thì mời người quen ăn trước, rồi tới tận mùa xuân bớt đi ăn ngoài.",
+      "5": "Đặt mức trần mỗi tháng cho tiền mừng cưới, thăm hỏi thì tháng trống cũng đỡ bị dí.",
+      "6": "Ngày tiền về ghi riêng phần hiếu hỉ và phần sinh hoạt thì cuối năm đỡ giật mình."
+    },
+    "flow": {
+      "0": "Tầm ba mươi đi gặp bạn bè, nghe như ai cũng đang kể chuyện đã ổn định.",
+      "1": "Quen thì nhiều mà chỗ của mình vẫn chưa chọn được nên trong lòng sốt sắng. Khoảng bốn mươi, từng mối quen ấy lần lượt dẫn tới công việc.",
+      "2": "Quen biết rộng nhưng yên vị muộn.",
+      "3": "Ba mươi tuổi mà vì so với người khác rồi nhảy sang ngành khác thì các mối quen gây dựng bấy lâu sẽ tản mát.",
+      "4": "Hay có một năm mà những người quen lâu cùng lúc mang việc tới giao.",
+      "5": "Ở tuổi bốn mươi, bắt tay với ai sẽ làm khác đi cả mười năm sau đó.",
+      "6": "Chính trong nhóm vào muộn lại gặp được đồng nghiệp gắn bó dài lâu."
+    }
+  },
+  "발산-순환-만전-확장-조기": {
+    "personality": {
+      "0": "Một tối ghé qua chỗ nào là chỗ đó cười to thêm.",
+      "1": "Thấy gương mặt mới là tới chào trước rồi xin số luôn. Phải ngồi một chỗ hai tiếng với đúng từng ấy người thì đầu cứ nghĩ tới cuộc hẹn kế tiếp.",
+      "2": "Dự tiệc lần đầu cũng chìa ly ra với người bên cạnh trước.",
+      "3": "Nghe xong nghĩ gì là nói luôn, không lọc lại.",
+      "4": "Tối nào các cuộc hẹn lần lượt bị hủy là xị mặt ra thấy rõ.",
+      "5": "Ngồi chỗ chán thì vẻ mặt đã tố cáo trước cả lời nói.",
+      "6": "Hứng lên mua vé xem diễn nên phải xếp lại cả lịch cuối tuần cho khớp ngày."
+    },
+    "love": {
+      "0": "Ở chỗ đông thì hòa nhập giỏi, nhưng để thành người yêu lại mất nhiều thời gian.",
+      "1": "Hay bị nói là đi đông thì ngọt ngào mà ở riêng hai người lại nhạt nhạt. Vài tháng sau thì lo cả bữa ăn lẫn đường về của người ta.",
+      "2": "Người hay gặp trong hội bạn bỗng thành người yêu lúc nào không biết.",
+      "3": "Chuyện tỏ tình cứ khất sang buổi gặp lần sau.",
+      "4": "Bỏ qua mấy lần chạnh lòng rồi một hôm trút ra hết.",
+      "5": "Bày tỏ bằng cách tan tiệc thì đưa về tận nhà hơn là bằng quà cáp.",
+      "6": "Lòng mềm ra khi ở cạnh người hay chủ động nói câu “nhớ quá”."
+    },
+    "career": {
+      "0": "Sang nhóm mới tháng đầu mà việc đã quen tay.",
+      "1": "Chạy qua chạy lại giữa hai ba dự án là lúc làm nhanh tay hơn cả. Bị đóng đinh một chỗ thì chẳng mấy chốc đã ngứa ngáy chân tay.",
+      "2": "Kinh nghiệm qua nhiều nơi, mỗi nơi một ít, vào phỏng vấn lại thành điểm cộng.",
+      "3": "Lên rất nhanh, kiểu mới hai mươi mấy tuổi đã đổi chức danh hai lần.",
+      "4": "Bảo gom một đội mới thì chỉ cần một bữa tối là đủ người.",
+      "5": "Việc ngồi sửa mãi một cái bảng thì ngày dài lê thê mà cũng chẳng được khen.",
+      "6": "Việc càng gặp nhiều người trong ngày thì tin về chỗ làm tốt càng đến tai sớm."
+    },
+    "wealth": {
+      "0": "Mùa nhiều sự kiện và mùa vắng việc, tiền kiếm được khác nhau một trời một vực.",
+      "1": "Vào mùa sự kiện, tiền công từng ngày về liên tiếp. Nhưng một tối chạy ba cuộc vui thì chưa tới cuối năm số tiền ấy đã bay hết.",
+      "2": "Chỉ nhìn vào một khoản lương cứng thì thấy tù túng.",
+      "3": "Việc trả tiền ngay trong ngày như phụ sự kiện hay bán hàng ở hội chợ cuối tuần cho phần cầm về lớn.",
+      "4": "Tháng xong một sự kiện lớn thì sắm đầy tủ quần áo, ba tháng kế tiếp chỉ ăn cơm nhà.",
+      "5": "Gom tiền đi lại với tiền điện thoại mà giảm thôi cũng bớt lo cho mùa vắng.",
+      "6": "Ngày nhận tiền công mà định trước ngân sách cho cuộc vui sau thì tài khoản cuối năm đỡ rỗng."
+    },
+    "flow": {
+      "0": "Hai mươi lăm tuổi, hộp danh thiếp đã chật danh thiếp của người khác.",
+      "1": "Ngoài hai mươi đi khắp nơi nên tìm được việc sớm. Ổn định trước người ta, rồi tầm giữa ba mươi có một lần dừng chân.",
+      "2": "Bạn bè đang đi phỏng vấn thì người này đã chạy gặp khách hàng.",
+      "3": "Những mối quen từ sớm giữ được bao nhiêu năm mới là chuyện quan trọng.",
+      "4": "Quãng nghỉ tụ tập mà coi là mình tụt lại thì càng mất thêm.",
+      "5": "Duyên kết sớm cũng có khi tan sớm.",
+      "6": "Cuối ba mươi lọc lại danh bạ một lần thì đoạn sau đi nhẹ hơn."
+    }
+  },
+  "발산-순환-만전-심화-만기": {
+    "personality": {
+      "0": "Câu lạc bộ nào sinh hoạt càng lâu thì hôm người này đến càng đông vui.",
+      "1": "Trong buổi họp câu lạc bộ, người nêu ý kiến trước luôn là người này. Gặp kỳ tổng kết không ai mở miệng thì tan họp xong thấy người nặng trịch.",
+      "2": "Thành viên mới còn rụt rè là tới bắt chuyện và nhường chỗ cho ngồi.",
+      "3": "Chưa đọc hết nội dung cần bàn đã nói ý kiến rồi.",
+      "4": "Tháng câu lạc bộ tạm nghỉ thì cuối tuần nào cũng ngồi thẫn thờ.",
+      "5": "Nghe khen thì có giấu khóe miệng cũng cứ cong lên.",
+      "6": "Nhận bừa việc chuẩn bị sự kiện cho câu lạc bộ rồi mất trọn cả ngày Chủ nhật."
+    },
+    "love": {
+      "0": "Phải cùng sinh hoạt câu lạc bộ mấy năm trời mới thành người yêu.",
+      "1": "Hồi đầu hay bị trách là ở cạnh nhau mà như người dưng. Đến lúc sang năm mới thì đã thành người hỏi thăm cả bố mẹ người ta.",
+      "2": "Quen lâu trong câu lạc bộ, rồi một ngày tự nhiên nắm tay nhau.",
+      "3": "Lời tỏ tình để dành hết năm này sang năm khác.",
+      "4": "Chuyện tủi thân ủ thật lâu rồi khẽ khàng nói ra một lượt.",
+      "5": "Thương bằng cách nhớ món người ta thích ăn hơn là tặng bó hoa.",
+      "6": "Ở lại lâu bên người không tiếc lời cảm ơn."
+    },
+    "career": {
+      "0": "Giữ một chỗ càng lâu thì việc đó càng không thể thiếu người này.",
+      "1": "Việc theo suốt mười năm dồn lại nguyên vẹn thành tay nghề. Ngó việc này việc kia thì trong tay chẳng còn gì, chính nơi ở lâu mới trả đúng giá.",
+      "2": "Qua chừng ba năm thì ở buổi gặp trong nghề đã có người nhận ra trước.",
+      "3": "Tờ xác nhận thâm niên dài là chỗ dựa vững khi bàn chuyện lương.",
+      "4": "Cứ làm ngắn ngày rồi đổi thì dễ lỡ luôn cả sự công nhận vốn đến muộn.",
+      "5": "Nơi nào nhìn việc làm tới cùng hơn là tài ăn nói thì muộn mấy cũng được công nhận.",
+      "6": "Trưởng nhóm đem phần việc mình thức đêm sắp xếp đi báo cáo như của họ thì vẫn lẳng lặng làm việc tiếp theo."
+    },
+    "wealth": {
+      "0": "Số tiền cầm về mỗi năm lên xuống rất mạnh.",
+      "1": "Tháng xong vụ lớn thì tiền cả năm đổ về một lúc. Rồi liên hoan câu lạc bộ, thay đồ nghề, đến cuối năm lại chật vật.",
+      "2": "Chỉ nhận lương từ một nơi thì lúc nào cũng còn thấy tiếc tiếc.",
+      "3": "Mua bán lại đồ nghề dùng lâu giữa các thành viên trong câu lạc bộ thì túi cũng còn lại chút ít.",
+      "4": "Tháng nhận khoản lớn thì tặng cả câu lạc bộ áo đồng phục, ba tháng sau đó từ chối mọi chầu nhậu.",
+      "5": "Xem lại một lần hội phí với tiền bảo hiểm đóng hằng năm là yên lòng.",
+      "6": "Ngày có tiền lớn mà gói trước hội phí và tiền sinh hoạt cả năm thì cuối năm thong thả."
+    },
+    "flow": {
+      "0": "Ba mươi tuổi, giữa đám bạn cùng khóa thấy mỗi mình giậm chân tại chỗ.",
+      "1": "Mười năm vẫn câu lạc bộ ấy, công việc ấy, nên nghe người ta đổi chỗ làm thì ghen tị. Qua bốn mươi nhìn lại, người còn giữ chỗ đó chỉ có mình nên ai cũng tìm tới.",
+      "2": "Thời điểm được công nhận muộn hơn người khác.",
+      "3": "Giữa ba mươi mệt quá mà dẹp hết thì uổng cả mười năm.",
+      "4": "Ở chỗ đã giữ lâu, có năm bỗng được nhờ đứng ra làm người đại diện.",
+      "5": "Bốn mươi mấy tuổi chọn ở lại với hội nào sẽ rẽ đôi chuyện mai sau.",
+      "6": "Môn học bắt đầu sau tuổi bốn mươi lại càng say mê sâu hơn."
+    }
+  },
+  "발산-순환-만전-심화-조기": {
+    "personality": {
+      "0": "Có mặt ở nhóm sở thích là câu hỏi dồn hết về phía mình.",
+      "1": "Nói tới lĩnh vực mình thích thì tự giảng giải trước và cũng là người được hỏi đầu tiên. Ngồi im thật lâu với đề tài không quan tâm thì đúng là cực hình.",
+      "2": "Buổi học đầu không khí gượng gạo thì tung câu đùa trước.",
+      "3": "Chưa tính nên giảng theo thứ tự nào đã tuôn hết những gì mình biết.",
+      "4": "Tuần nào chỉ làm một mình kéo dài là tay chẳng buồn động vào việc.",
+      "5": "Mọi người bảo cứ nói tới chuyện mình thích là ánh mắt khác liền.",
+      "6": "Mua đồ mới về trước rồi mất cả cuối tuần để tập cách dùng."
+    },
+    "love": {
+      "0": "Chung sở thích, gặp nhau lâu rồi mới từ từ thành người yêu.",
+      "1": "Lúc tìm hiểu thì bình thản quá nên từng bị bảo “tưởng không để ý gì”. Quyết lòng rồi thì lo cả bữa ăn lẫn đường về của người kia.",
+      "2": "Hay thành đôi với người bạn đã gặp mấy năm trong nhóm sở thích.",
+      "3": "Phải qua mấy mùa mới chịu tỏ tình.",
+      "4": "Chuyện đã nhịn thì ghi chú lại, rồi lấy ra nói một lần cho hết.",
+      "5": "Không đợi dịp đặc biệt, biết trước người ta thích gì là lo sẵn.",
+      "6": "Phải gặp người hay nói lòng mình ra thành lời thì mới yên tâm."
+    },
+    "career": {
+      "0": "Đào sâu một lĩnh vực càng sớm thì càng có người tìm tới hỏi.",
+      "1": "Thời gian bỏ vào lĩnh vực theo từ năm hai mươi tuổi thành tay nghề thật. Nếm mỗi thứ một chút thì chẳng còn lại gì, ở yên một chỗ thì nơi mời gọi mới nhiều dần.",
+      "2": "Hơn ba năm một chút là trong công ty câu hỏi nào về mảng đó cũng quay về đây.",
+      "3": "Một tấm chứng chỉ lấy từ sớm là cái đệm chắc khi nói chuyện lương.",
+      "4": "Nay công ty này mai công ty khác thì độ sâu đang gây dựng bị đứt đoạn.",
+      "5": "Chỗ đo người bằng sản phẩm đưa ra thì còn trẻ đã được công nhận.",
+      "6": "Bản kế hoạch sửa tới rạng sáng bị trưởng nhóm cầm đi cũng không buồn đôi co."
+    },
+    "wealth": {
+      "0": "Tháng lớp dạy sở thích kín chỗ và tháng vắng tanh cho thu nhập khác nhau.",
+      "1": "Tháng người ta đăng ký học cuối tuần dồn dập thì tài khoản dư dả. Cứ để yên đó thì vài món đồ mới ra lò là nuốt sạch.",
+      "2": "Chỉ lương việc chính thì lúc nào cũng hụt một gang tay.",
+      "3": "Chọn mua đồ đúng lĩnh vực mình rành rồi bán lại, hoặc mở lớp học một ngày, thì kiếm được khá.",
+      "4": "Tháng học phí về nhiều thì tậu món đồ đời mới, rồi ba tháng liền cà phê cũng tự pha ở nhà.",
+      "5": "Chỉ bớt phí thuê bao đồ nghề và tiền thuê phòng tập là nỗi lo tháng trống giảm một nửa.",
+      "6": "Ngày nhận học phí mà chốt luôn phần dành cho đồ nghề thì số tiền còn lại trong tài khoản sẽ khác."
+    },
+    "flow": {
+      "0": "Hai mươi lăm tuổi thì sở thích đã thành công việc.",
+      "1": "Mê một thứ từ năm hai mươi và chốt đường đi ngay trong tuổi đôi mươi. Tầm ba mươi thì có người tìm tới hỏi, sau đó là một lần nghỉ thật sâu.",
+      "2": "Lúc bạn cùng lứa còn phân vân chọn nghề thì người này đã được trả tiền vì việc ấy.",
+      "3": "Quan trọng là theo được món mê từ thời trẻ cho tới tuổi bốn mươi.",
+      "4": "Năm buông tay mà kết luận là hết rồi thì phí những gì đã gom góp.",
+      "5": "Tên tuổi có sớm thì cũng có khi bị quên sớm.",
+      "6": "Cuối ba mươi xem lại đồ nghề và học thêm một lượt thì sau này đỡ vất vả."
+    }
+  },
+  "발산-축적-속전-확장-만기": {
+    "personality": {
+      "0": "Trả tiền ăn trước cho cả bàn xong là bàn đó ồn ào vui vẻ.",
+      "1": "Đi liên hoan thì nâng ly trước mà ra quầy tính tiền cũng trước. Mọi người cứ im lặng nhìn nhau kéo dài là thấy khổ sở vô cùng.",
+      "2": "Đến cả buổi hai nhà gặp mặt cũng là người cười và mở lời trước.",
+      "3": "Chưa xem hết bảng báo giá đã buột miệng “làm luôn đi”.",
+      "4": "Kỳ nghỉ một mình thì từ ngày thứ ba đã chán không chịu nổi.",
+      "5": "Nhìn hóa đơn mà không giấu được vẻ giật mình.",
+      "6": "Rủ người ta “cùng làm đi” rồi mất cả Chủ nhật ngồi xếp lại đống hóa đơn."
+    },
+    "love": {
+      "0": "Thích ai là hào sảng trả tiền ăn trước.",
+      "1": "Đã có tình ý thì ngay tuần đầu trút hết nỗi lo của mình, còn mời ăn mấy bữa. Lúc trời sắp sang mùa, người liên lạc thưa đi trước lại là mình.",
+      "2": "Gặp có mấy lần mà đã xách quà đắt tiền tới.",
+      "3": "Lúc tìm hiểu thì dồn công vào quà, yêu rồi thì tiếc cả cuộc gọi.",
+      "4": "Hợp với kiểu yêu hai đứa góp tiền rồi lên kế hoạch một chuyến đi lớn.",
+      "5": "Đang chán mà có kế hoạch mới là lại hăng ngay.",
+      "6": "Với người cầm từng tờ hóa đơn hỏi “tiêu vào đâu” thì không ở lâu được."
+    },
+    "career": {
+      "0": "Nhận nhóm mới là từ buổi họp đầu đã giơ tay trước và vẽ ra cách làm.",
+      "1": "Cầm nhiều dự án cùng lúc thì khả năng canh ngân sách lại càng nhạy. Quay mãi một việc thì nhanh chán.",
+      "2": "Đổi chỗ làm nhiều nhưng con số để lại ở từng nơi vẫn ghi rành rành trong hồ sơ.",
+      "3": "Tầm bốn mươi leo một lúc mấy bậc làm bạn cùng khóa ngỡ ngàng.",
+      "4": "Giao bản dự trù kinh phí đầu tiên của mảng mới là hào hứng ngồi tính tới khuya.",
+      "5": "Ở chỗ chỉ lật chứng từ thì chính xác đến mấy cũng không lọt vào mắt ai.",
+      "6": "Làm việc có nhiều đối tác và tin tức ra vào thì điều kiện tốt sẽ tới trước."
+    },
+    "flow": {
+      "0": "Tầm ba mươi đi mừng tân gia bạn học cũ, cứ tự hỏi hay là chỉ mình chậm.",
+      "1": "Bạn bè mua nhà, thăng chức trước, còn mình dán mắt vào sổ chi tiêu mà nóng ruột. Qua bốn mươi gặp lại, những con số ghi đều tay hồi ấy đã thành cái nền chắc chắn.",
+      "2": "Có nhà riêng chậm hơn bạn cùng lứa vài năm.",
+      "3": "Đầu ba mươi vì sốt ruột mà nhảy công ty cái rụp thì đó là vết đau lâu lành.",
+      "4": "Những việc đứng ra gánh mấy năm trời, có một năm được biết đến dồn dập.",
+      "5": "Ngoài bốn mươi, chọn đứng đầu ở đâu sẽ đổi khác quãng sau.",
+      "6": "Chính trong ngành nhảy vào muộn thì tiếng nói lại lớn dần."
+    }
+  },
+  "발산-축적-속전-확장-조기": {
+    "personality": {
+      "0": "Mới ngày đầu đi làm đã đứng giữa đám tám chuyện ở góc pha nước.",
+      "1": "Vào phòng họp trước tiên và cũng là người đưa ý kiến đầu tiên. Buổi tập huấn chỉ ngồi nghe suốt cả chiều thì rã rời chân tay.",
+      "2": "Bữa trưa đầu với đồng nghiệp vào cùng đợt, mở chuyện bằng cách hỏi ăn món gì.",
+      "3": "Chưa nghe hết điều kiện đã nói “để tôi làm cho”.",
+      "4": "Ăn cơm một mình nhiều ngày liền thì bước chân đi làm cũng nặng.",
+      "5": "Sáng nào vui là người trong văn phòng nhận ra ngay.",
+      "6": "Đăng ký khóa học cái đã, rồi cuối tuần tối mặt làm dồn bài tập."
+    },
+    "love": {
+      "0": "Bị ai cuốn hút là chạy tới trước, không lưỡng lự.",
+      "1": "Thích rồi thì mới ba ngày đã kể hết chuyện hồi nhỏ. Hơn hai tháng sau, tin nhắn từ phía mình rút còn mỗi ngày một tin.",
+      "2": "Quen vài tuần đã rủ mở sổ tiết kiệm chung của hai đứa.",
+      "3": "Lúc tìm hiểu thì tan làm hôm nào cũng gọi, yêu rồi thì chỉ cuối tuần mới liên lạc.",
+      "4": "Hợp với kiểu yêu cuối tuần nào cũng cùng nhau chạy bộ qua một khu mới.",
+      "5": "Lòng nguội rồi mà cười với nhau một trận là lại chạy như thuở đầu.",
+      "6": "Người bắt báo cáo cả ngày đi những đâu thì chẳng mấy chốc sẽ xa."
+    },
+    "career": {
+      "0": "Tháng đầu vào làm đã tự lập sẵn danh sách việc của mình.",
+      "1": "Phụ việc cho phòng này phòng kia thì mới gặp cơ hội có phần cho mình. Làm y một việc hơn một năm là lục tin tuyển dụng khác ra xem.",
+      "2": "Cuối hai mươi đã đổi công ty hai ba lần mà kinh nghiệm trông vẫn đầy đặn.",
+      "3": "Tuổi đôi mươi nhảy cấp hai lần, rồi đứng yên ở đó một thời gian.",
+      "4": "Được giao việc bắt đầu từ con số không là hăm hở vẽ ngay kế hoạch tuần đầu.",
+      "5": "Việc chỉ khớp đi khớp lại một cuốn sổ thì xong sớm cũng chẳng ai tính công thêm.",
+      "6": "Ở phòng tin tức chạy nhanh thì nghe được chỗ tốt trước người khác."
+    },
+    "wealth": {
+      "0": "Ngày lĩnh lương đầu tiên là đi mở sổ tiết kiệm trước đã.",
+      "1": "Tốc độ để dành nhanh hơn tốc độ kiếm. Lúc bạn vào làm cùng đợt đổi xe thì người này lần lượt đáo hạn từng sổ, tới giữa ba mươi khoảng cách hiện ra rành mạch.",
+      "2": "Phải có lương về đúng một ngày mỗi tháng thì mới lên kế hoạch để dành được.",
+      "3": "Nhìn cuốn sổ tiết kiệm kỳ hạn dài là thấy vững bụng.",
+      "4": "Bạn bè bàn chuyện sinh lời thì chậm một nhịp mới dỏng tai nghe.",
+      "5": "Bất ngờ phải chuyển nhà cũng có sẵn tài khoản tiền cọc để riêng.",
+      "6": "Qua ba mươi tuổi thì số dư đã bỏ xa bạn vào làm cùng đợt."
+    },
+    "flow": {
+      "0": "Hai mươi tư tuổi, tiền tiết kiệm từ tháng lương đầu đã dày dần lên.",
+      "1": "Ngoài hai mươi là đi làm và lo cất phần của mình trước. Yên chỗ sớm hơn bạn cùng lứa, đến giữa ba mươi thì dừng lại lấy hơi một lần.",
+      "2": "Bạn bè còn đi thi chứng chỉ tiếng Anh thì người này đã cầm lương tháng đầu.",
+      "3": "Việc khởi hành từ năm hai mươi tuổi, đi tiếp mà không đuối sức mới là quan trọng.",
+      "4": "Năm dừng lấy hơi mà tính là thất bại thì thiệt nhiều hơn.",
+      "5": "Thứ nắm được sớm cũng có khi rò đi sớm.",
+      "6": "Cuối ba mươi sắp xếp lại tài khoản và công việc một lần thì về sau dễ thở."
+    }
+  },
+  "발산-축적-속전-심화-만기": {
+    "personality": {
+      "0": "Quần áo đã bắt mắt nên vừa bước vào là mọi ánh nhìn đổ về.",
+      "1": "Đi chơi nhóm thì rủ chụp ảnh trước rồi tạo dáng cũng trước. Gặp bữa ai nấy lẳng lặng ăn cơm thì lại nhanh mệt.",
+      "2": "Giữa người lạ cũng bắt chuyện bằng cách khen áo hay túi của người ta.",
+      "3": "Ý tưởng còn chưa chín đã đem ra khoe.",
+      "4": "Tối Chủ nhật mà cả ngày không gặp ai thì tâm trạng tụt xuống tận đáy.",
+      "5": "Thấy thành phẩm không vừa ý là mặt nhăn lại trước.",
+      "6": "Hứng lên bắt tay làm rồi thức trắng đêm cuối tuần để gọt giũa."
+    },
+    "love": {
+      "0": "Phải lòng ai thì giấu không nổi, tiến tới ngay.",
+      "1": "Gặp người cuốn hút thì ngay buổi hẹn đầu đã khoe hết những thứ mình làm. Khoảng ba tháng sau, tay lại cầm việc trước khi cầm điện thoại nhắn cho người ta.",
+      "2": "Chưa gặp được mấy lần đã đưa luôn món đồ mình quý.",
+      "3": "Lúc tìm hiểu thì lần nào cũng chọn đồ kỹ càng, yêu rồi thì nhắn lại chậm dần.",
+      "4": "Hợp với kiểu yêu cùng đi xem triển lãm và cùng tự tay làm món gì đó.",
+      "5": "Có dạo thờ ơ, vậy mà người kia diện đẹp bước ra là tim rung lại.",
+      "6": "Người cứ đòi kiểm tra từng mục trong lịch của mình thì làm mình mệt rất nhanh."
+    },
+    "career": {
+      "0": "Càng gọt giũa lâu một thứ thì nhắc tới việc đó người ta không nghĩ ra tên nào khác.",
+      "1": "Những giờ sửa đi sửa lại một món thành ra tay nghề. Chỉ hào nhoáng bên ngoài rồi đụng mỗi chỗ một tí thì chẳng còn gì, cầm lâu một món mới được trả giá.",
+      "2": "Trau chuốt cùng một loại việc khoảng ba năm thì trong nghề nhận ra tác phẩm trước cả người.",
+      "3": "Bộ sản phẩm mẫu dày công gom lại sẽ âm thầm góp sức lúc bàn lương.",
+      "4": "Cứ chỗ nào bắt mắt là chuyển tới thì rốt cuộc chỉ còn phần thiệt.",
+      "5": "Nơi chấm bằng bản hoàn chỉnh hơn là buổi thuyết trình thì lọt vào mắt xanh rất nhanh.",
+      "6": "Mẫu thiết kế gọt cả đêm bị đưa vào báo cáo của trưởng nhóm thì cũng lặng lẽ mở mẫu tiếp theo."
+    },
+    "wealth": {
+      "0": "Bên ngoài lộng lẫy thế thôi chứ ví ít khi mở.",
+      "1": "Chăm chút việc không tiêu còn kỹ hơn việc tiêu cho đẹp mặt. Lúc bạn bè mua hàng hiệu thì sửa áo cũ mặc lại, tiền để ra tới khoảng bốn mươi đã thành cái nền khá vững.",
+      "2": "Ngày tiền về có đều đặn thì mới trích sẵn được tiền vật liệu.",
+      "3": "Phải có khoản gửi ngân hàng để yên mấy năm thì mới ngủ ngon.",
+      "4": "App đầu tư đang rộ thì đợi mọi người cài hết rồi mới tải về.",
+      "5": "Đồ nghề có hỏng thì khoản tiền sửa cũng đã được để riêng từ trước.",
+      "6": "Càng qua nhiều năm, tài khoản càng nặng hơn của mấy người bạn hào nhoáng."
+    },
+    "flow": {
+      "0": "Ba mươi tuổi trông rực rỡ vậy mà trong lòng thấy mình trễ.",
+      "1": "Bề ngoài có vẻ sống ổn nhưng nghe bạn bè nói lương là đêm về lại mở đồ đang làm ra. Tầm bốn mươi, đúng một món được sửa hoài như thế đã chắc chắn hơn của người ta.",
+      "2": "Tác phẩm phải thêm vài năm nữa mới được biết tới.",
+      "3": "Thời đầu không ai phản hồi mà bỏ tay thì thứ đang trau chuốt bị chôn hết.",
+      "4": "Món sửa suốt mấy năm bỗng lọt vào mắt mọi người cùng một năm.",
+      "5": "Quãng bốn mươi, chọn đưa cái gì ra mắt sẽ chi phối chuyện mai này.",
+      "6": "Chất liệu bắt tay vào muộn lại cho ra món hoàn thiện hơn."
+    }
+  },
+  "발산-축적-속전-심화-조기": {
+    "personality": {
+      "0": "Tiệc đón người mới là được đẩy ra hô câu cụng ly.",
+      "1": "Nhắc tới việc của mình là giơ tay trước, bảo để mình lo. Họp mà không có gì để nói, chỉ ngồi giữ ghế thì một tiếng dài bằng nửa ngày.",
+      "2": "Buổi họp đầu với nhóm mới nhận, buông một câu đùa cho mấy gương mặt căng cứng giãn ra.",
+      "3": "Chưa nghe hết việc được giao đã nói luôn cách làm.",
+      "4": "Tuần nào chỉ ôm phần việc một mình là nét mặt tối đi.",
+      "5": "Việc rối lên thì không cần nói, người trong nhóm đã nhìn sắc mặt mà đoán.",
+      "6": "Xung phong nhận việc rồi phải đi làm cả cuối tuần để khép lại cho xong."
+    },
+    "love": {
+      "0": "Thấy thích thì người bắt chuyện trước lúc nào cũng là mình.",
+      "1": "Có tình cảm thì ngay tuần gặp đầu đã kể hết chuyện đang lo. Từ khoảng tháng thứ ba, câu “dạo này bận” lại từ phía mình nói ra trước.",
+      "2": "Quen chưa bao lâu đã dành trọn cả một ngày của mình cho người ta.",
+      "3": "Lúc tìm hiểu thì soạn sẵn cả lộ trình hẹn hò, yêu rồi thì ít liên lạc dần.",
+      "4": "Hợp với kiểu yêu hai đứa cùng ôn thi chứng chỉ hoặc cùng đi thi đấu.",
+      "5": "Đang nguội mà có mục tiêu mới là chuyện hai đứa cũng nóng lại.",
+      "6": "Người vừa tan làm đã hỏi “đang ở đâu đấy” thì chịu không được lâu."
+    },
+    "career": {
+      "0": "Đào một mảng việc càng sâu thì trong nhóm việc đó luôn về tay đúng một người.",
+      "1": "Thời gian đổ vào một mảng từ hồi mới vào nghề còn lại nguyên thành tay nghề. Nhận lắt nhắt nhiều việc thì chẳng nắm được gì, giữ một chỗ lâu thì được đối đãi khác hẳn.",
+      "2": "Vào làm năm thứ ba là phòng khác cũng bảo mảng đó cứ hỏi người này.",
+      "3": "Bằng cấp lấy sớm và thành tích ghi bằng con số là cột chống lúc bàn lương.",
+      "4": "Hễ thấy cơ hội là chuyển thì dễ mất chỗ đứng đã giữ được từ sớm.",
+      "5": "Công ty nào nhìn người qua bảng thành tích chứ không qua lời nói thì từ lúc còn là lính mới đã được để ý.",
+      "6": "Bản phân tích làm xong trong đêm bị trưởng nhóm nộp dưới tên họ cũng bỏ qua, không nói một câu."
+    },
+    "wealth": {
+      "0": "Từ hồi mới đi làm đã có sẵn con số để dành mỗi tháng.",
+      "1": "Lương nhận từ việc được giao sớm thì để yên không đụng tới. Lúc bạn cùng lứa mua chiếc xe đầu tiên trả góp, sổ tiết kiệm góp đều kia tới tuổi ba mươi đã thành vạch xuất phát khác.",
+      "2": "Ngày lĩnh lương phải cố định thì bảng chi tiêu cả tháng mới nằm trong tay.",
+      "3": "Có một tài khoản tuyệt đối không đụng tới thì mới tập trung làm việc được.",
+      "4": "Trào lưu kiếm lời làm cả công ty xôn xao thì lúc nào cũng leo lên sau chót.",
+      "5": "Công ty có chao đảo thì vẫn cất riêng khoản tiền đủ trụ vài tháng.",
+      "6": "Bước vào tuổi ba mươi thì thuộc nhóm có của để dành khá hơn bạn cùng lứa."
+    },
+    "flow": {
+      "0": "Hai mươi lăm tuổi là đã có mảng việc đứng tên mình.",
+      "1": "Từ lúc còn là người mới đã có mảng riêng và cứ thế đi thẳng. Được công nhận sớm hơn bạn cùng lứa, rồi giữa ba mươi có một lần đứng khựng lại.",
+      "2": "Người vào cùng đợt còn đang tập huấn thì người này đã tự gánh việc một mình.",
+      "3": "Mảng nhận từ hồi mới vào nghề giữ được bao lâu mới đáng kể.",
+      "4": "Coi năm đứng khựng lại là một năm hỏng thì cái thiệt càng phình ra.",
+      "5": "Lời công nhận tới nhanh thì cũng có khi nguội nhanh.",
+      "6": "Tầm ba mươi tám tuổi sắp lại phần việc đang giữ một lần thì sau đó làm gì cũng thuận tay."
+    }
+  },
+  "발산-축적-만전-확장-만기": {
+    "personality": {
+      "0": "Lập nhóm chat đi du lịch là từ hôm đó tin nhắn không dứt.",
+      "1": "Đưa lịch trình ra trước rồi hỏi luôn ai đi được. Ai cũng không có ý kiến, chỉ nói “đi đâu cũng được” thì cụt hứng.",
+      "2": "Với bạn đồng hành mới gặp thì chia đồ ăn vặt cho cả đoàn để làm quen.",
+      "3": "Chưa xếp lịch trình gì đã rủ “mình đi chỗ này đi”.",
+      "4": "Tháng nào chỉ ở nhà, không có chuyến đi nào để tính thì ít nói hẳn.",
+      "5": "Lịch bị lệch là vẻ tiếc nuối hiện ngay lên mặt.",
+      "6": "Đặt chỗ cái rụp rồi dùng cả cuối tuần để ghép lịch cho chuyến đi đó."
+    },
+    "love": {
+      "0": "Xếp lịch thì đi đầu mà chuyện chọn người thương lại chậm.",
+      "1": "Chuyến đi nào cũng một tay lo liệu mà lời tỏ tình thì cứ hoãn, nên bị trách là làm người ta sốt ruột. Quyết lòng rồi thì lo cả việc nhà bên đó như việc của mình.",
+      "2": "Người bạn đi chơi xa cùng mấy chuyến, thoắt cái đã thành người yêu.",
+      "3": "Câu “anh thích em” hay “em thích anh” giữ lại tới phút cuối.",
+      "4": "Có buồn cũng nhịn trước mặt cả đoàn, đợi còn hai người mới nói hết một lượt.",
+      "5": "Dọn sẵn mâm cơm lúc người ta về muộn hơn là mua quà kỷ niệm.",
+      "6": "Phải là người mở lời ngọt ngào trước thì mới thấy bõ công chờ."
+    },
+    "career": {
+      "0": "Nhận việc mới là trong tháng đầu xếp xong lịch cho cả nhóm.",
+      "1": "Dẫn dắt nhiều nhóm một lúc thì cơ hội tốt đi theo. Làm vài năm chỉ một việc thì dần dần thấy ngột ngạt.",
+      "2": "Hay đổi công ty nhưng chuyện về những nhóm từng dẫn đã lấp đầy hồ sơ.",
+      "3": "Ở mãi một vị trí rồi qua bốn mươi nhảy một phát mấy bậc.",
+      "4": "Giao cho mở chi nhánh ở nơi mới thì háo hức xếp lịch từng ngày thật kỹ.",
+      "5": "Việc chép lại giấy tờ người khác soạn thì có ở lại tới khuya cũng chẳng ai thấy công.",
+      "6": "Đứng ở chỗ tin của nhiều nhóm đổ về thì lời mời dùng được sẽ tự tìm đến."
+    },
+    "wealth": {
+      "0": "Tiền đi chơi cũng gom đủ rồi mới lên đường.",
+      "1": "Bịt chỗ rò thì thấy thoải mái hơn là lo kiếm cho nhiều. Lúc cả đoàn chất đầy giỏ ở cửa hàng miễn thuế thì đi ra tay không, những ngày như vậy dồn lại đến tầm năm mươi thành khoản dư dả.",
+      "2": "Phải có tiền về đúng một ngày mỗi tháng thì mới vẽ ra được lịch cả năm.",
+      "3": "Tiền càng không rút ra ngay được thì lại càng thấy dễ chịu.",
+      "4": "Kênh sinh lời người ta đổ xô vào thì đứng xem thật lâu rồi mới ghé chân.",
+      "5": "Đang đi chơi mà lịch trình đổ bể thì vẫn mang theo khoản dự phòng để lấy ra dùng.",
+      "6": "Tầm năm mươi tuổi đã đủ thong thả để cầm hóa đơn trước trong buổi gặp mặt."
+    },
+    "flow": {
+      "0": "Tầm ba mươi cứ như người chỉ đứng tiễn người khác lên đường.",
+      "1": "Lịch của hội thì một tay lo mà việc của mình cứ bị đẩy ra sau nên bồn chồn. Qua bốn mươi ngoảnh lại, những người đã được mình chờ vẫn còn nguyên ở bên cạnh.",
+      "2": "Đi đầu đấy nhưng ổn định thì chậm.",
+      "3": "Ba mươi tuổi vội quá mà đi trước một mình thì mất những người đang theo sau.",
+      "4": "Hội dẫn dắt đã lâu, có một năm bỗng cùng lúc được nhiều người gọi tên.",
+      "5": "Bốn mươi mấy tuổi chọn dẫn nhóm nào thì tuổi năm mươi sẽ khác.",
+      "6": "Đội lập ra muộn lại phối hợp ăn ý hơn."
+    }
+  },
+  "발산-축적-만전-확장-조기": {
+    "personality": {
+      "0": "Tới hội nhóm ở thành phố lạ, một tháng là đã có người quen mặt.",
+      "1": "Chuyển tới khu mới là người ló mặt trước ở buổi họp tổ dân phố. Ở giữa những hàng xóm đi ngang không chào một câu thì héo đi rất nhanh.",
+      "2": "Ngày đầu dọn đến đã gõ cửa nhà bên cạnh để chào.",
+      "3": "Chưa quyết có làm hay không đã nói trước là sẽ thử.",
+      "4": "Tháng đầu ở nơi xa không quen ai, đã có một dạo khá ủ rũ.",
+      "5": "Hôm nào nhận điện thoại từ quê là nỗi mừng hiện hết ra mặt.",
+      "6": "Dọn nhà cái rụp rồi mấy tuần liền cuối tuần nào cũng ngồi gỡ thùng đồ."
+    },
+    "love": {
+      "0": "Ở thành phố mới thì nhanh nhẹn, riêng chuyện yêu lại đi từ từ.",
+      "1": "Người gặp ở nơi xa quê lúc đầu hay bảo sao mà vô tâm. Vài tháng sau thì chất đầy cả tủ lạnh ở phòng trọ cho người ta.",
+      "2": "Hay thành đôi với người bạn cũng vừa chuyển tới cùng khu.",
+      "3": "Trước khi tỏ tình thì chần chừ không biết mấy lần.",
+      "4": "Chuyện buồn không nói qua điện thoại được, dồn lại đợi gặp mặt mới kể hết.",
+      "5": "Nấu một bữa cơm nóng cho người lặn lội đường xa tới, thay vì đợi ngày kỷ niệm.",
+      "6": "Người kia phải hay nhắn “nhớ lắm” thì mới yên lòng."
+    },
+    "career": {
+      "0": "Chỗ làm mới ở thành phố lớn mà ngay tháng đầu đã xử lý việc đâu ra đấy.",
+      "1": "Ra sân rộng nhận nhiều việc thì cơ hội bám theo hơn là ở nơi nhỏ. Bị buộc vào một việc lâu quá là ngồi tra xem thành phố khác thế nào.",
+      "2": "Mấy chỗ làm đã đổi hồi hai mươi, trên hồ sơ được đọc thành vốn sống.",
+      "3": "Mỗi lần chuyển là chuyển thật xa, kiểu từ chi nhánh ở quê lên thẳng trụ sở chính.",
+      "4": "Được giao mở địa bàn mới là trải bản đồ ra trước mà lòng rộn ràng.",
+      "5": "Văn phòng nhỏ quanh năm một mẫu giấy thì đi làm sớm cũng chẳng có ai biết cho.",
+      "6": "Ở chỗ lớn nhiều người ra vào thì lời mời về vị trí tốt tới trước."
+    },
+    "wealth": {
+      "0": "Trừ tiền thuê phòng trọ ra thì gần như không tiêu gì.",
+      "1": "Học cách bám trụ ở thành phố lớn bằng việc tằn tiện. Lúc bạn cùng khóa cuối tuần nào cũng đi chơi thì mang cơm theo và góp tiết kiệm, tới tầm ba mươi đã thành tiền cọc thuê nhà.",
+      "2": "Ngày lương phải đều thì mới canh được ngày trả tiền nhà và ngày gửi tiết kiệm.",
+      "3": "Hợp với sổ mua nhà hoặc sổ tiết kiệm khóa lại vài năm.",
+      "4": "Tin làm ăn sinh lời truyền trong đám bạn cùng khóa thì lần nào cũng biết trễ nửa nhịp.",
+      "5": "Ở quê có việc gấp phải về thì tiền xe và chi phí lúc nào cũng có sẵn.",
+      "6": "So với bạn bè ở quê thì qua ba mươi, phần cầm trong tay nhiều hơn trông thấy."
+    },
+    "flow": {
+      "0": "Hai mươi lăm tuổi đã rời quê và có chỗ đứng.",
+      "1": "Ngoài hai mươi ra thành phố lớn rồi chọn hướng đi ở đó. Bén rễ nhanh hơn bạn cùng lứa, đến khoảng giữa ba mươi thì nghỉ một quãng dài.",
+      "2": "Bạn bè ở quê còn đang tìm việc thì người này đã đi làm trên thành phố.",
+      "3": "Đi sớm mà có chỗ rồi, giữ chỗ đó được lâu mới quan trọng.",
+      "4": "Năm về quê nghỉ mà coi là thua cuộc thì khó lòng trở lên lại.",
+      "5": "Chỗ có được sớm cũng có khi buông ra sớm.",
+      "6": "Cuối ba mươi chọn lại nơi mình sống một lần thì về sau nhẹ lòng."
+    }
+  },
+  "발산-축적-만전-심화-만기": {
+    "personality": {
+      "0": "Chỗ ngồi quen mà vắng người này là khách quen khác hỏi thăm ngay.",
+      "1": "Ở quán ruột hay bắt chuyện với khách trước cả chủ quán. Ngồi lâu trong quán ăn im phăng phắc không ai nói với ai thì bí quá phải đứng dậy.",
+      "2": "Chạm mắt với khách mới vào là hỏi trước “gọi món gì đấy”.",
+      "3": "Chưa nghĩ xong đã gật gù hùa theo.",
+      "4": "Tuần nào quán ruột đóng cửa là đường đi làm về trống vắng lạ.",
+      "5": "Có chuyện buồn thì chủ quán quen là người hỏi “sao thế” trước.",
+      "6": "Bày ra buổi họp mặt trong xóm rồi lo chuẩn bị nên ngày nghỉ cứ ngắn lại."
+    },
+    "love": {
+      "0": "Phải lui tới lâu như với quán quen thì mới mở lòng.",
+      "1": "Nửa năm đầu hay nghe nói là tử tế mà cứ giữ khoảng cách. Qua quãng đó thì thành người khuân đồ giúp cả hôm người ta chuyển nhà.",
+      "2": "Thành người yêu với gương mặt thấy hoài trong xóm là chuyện thường.",
+      "3": "Có khi mất cả năm mới tỏ tình.",
+      "4": "Lời đã nhịn gom suốt mùa đông, sang xuân mới lấy ra một lượt.",
+      "5": "Nhớ món người ta hay gọi rồi mua mang tới, chứ ít để ý ngày tháng.",
+      "6": "Phải ở cùng người không tiếc câu “thích lắm” thì bụng mới yên."
+    },
+    "career": {
+      "0": "Giữ một nơi càng lâu thì ai cần gì cũng tìm người này trước.",
+      "1": "Năm tháng ở lại với một lĩnh vực như với quán quen đều thành tay nghề. Đi nhiều chỗ mà hời hợt thì chẳng đọng gì, ngồi một chỗ càng lâu người ta càng biết giá.",
+      "2": "Trụ được chừng ba năm thì người trong nghề nhớ tên, mỗi lúc thêm vài người.",
+      "3": "Thâm niên dài và giấy phép hành nghề đã lấy đỡ rất chắc tay khi nói chuyện lương.",
+      "4": "Đổi chỗ hoài thì cái tên gây dựng bấy lâu sẽ loãng đi.",
+      "5": "Ở nơi nhìn kết quả còn lại lâu dài thay vì lời hoa mỹ thì rốt cuộc cũng được công nhận.",
+      "6": "Việc thức trắng đêm mà trưởng nhóm nộp thành báo cáo của họ thì vẫn lầm lũi giữ chỗ mình."
+    },
+    "wealth": {
+      "0": "Người ta đổi hết rồi thì vẫn dùng tiếp món đang dùng.",
+      "1": "Khéo ở chỗ dùng cho bền hơn là ở chỗ kiếm. Người ta năm nào cũng thay điện thoại còn mình dùng mãi một cái, qua bốn mươi nhìn vào tài khoản là thấy khác.",
+      "2": "Phải có tiền vào đúng ngày đã định thì mới yên tâm tính chuyện cả năm.",
+      "3": "Cuốn sổ tiết kiệm để lâu chưa từng rút là niềm an ủi lớn.",
+      "4": "Kiểu kiếm lời ai cũng háo hức thì đợi nguội bớt mới tìm hiểu.",
+      "5": "Bình nóng lạnh hỏng giữa mùa rét cũng có quỹ phòng thân lấy ra sửa.",
+      "6": "Bước sang tuổi năm mươi thì trong đám bạn học cũ chẳng ai có tài khoản vững hơn."
+    },
+    "flow": {
+      "0": "Ba mươi tuổi, ở yên một chỗ nên thấy mình như bị bỏ lại.",
+      "1": "Ai cũng nhảy chỗ để lương cao thêm, còn mình giữ một nơi trông thật khờ. Qua bốn mươi nhìn lại, hễ biết chỗ đó là người ta nghĩ tới mình trước.",
+      "2": "Mất khoảng mười năm mới được biết đến.",
+      "3": "Hồi đầu vắng khách mà đổi biển hiệu thì tiếc đứt ruột.",
+      "4": "Việc giữ gìn lâu nay, có năm bỗng dưng người ta kéo tới đông.",
+      "5": "Quãng bốn mươi, cắm rễ ở đâu sẽ đổi khác những ngày sau.",
+      "6": "Việc mở cửa muộn lại sống được lâu."
+    }
+  },
+  "발산-축적-만전-심화-조기": {
+    "personality": {
+      "0": "Nhóm học đang im lìm, từ tuần có thêm người này là nhiều tiếng nói hẳn.",
+      "1": "Trong nhóm học thì hỏi trước rồi chốt luôn phần bài cho buổi sau. Cứ im lặng ai giải bài nấy quá lâu thì đầu óc lại tản đi đâu mất.",
+      "2": "Buổi đầu ai cũng ngại ngùng thì kể chuyện mình học hành ra trước.",
+      "3": "Bài chưa giải xong đã kêu “hình như biết rồi”.",
+      "4": "Học một mình nhiều ngày thì ngồi trước bàn mà mặt đờ ra.",
+      "5": "Hôm nào làm bài thi thử hỏng thì bạn bè chưa hỏi đã biết.",
+      "6": "Lo gỡ mấy việc lỡ bắt đầu trước nên sáng thứ Bảy đã tất bật."
+    },
+    "love": {
+      "0": "Tình cảm cũng gom từng chút, vài tháng sau mới đem ra.",
+      "1": "Hồi đầu đi hẹn hò mà tính tiền rạch ròi quá nên bị nói là xa cách. Được mấy tháng thì yêu tới mức gói cả cơm trưa cho người ta.",
+      "2": "Bạn học chung nhóm rồi thành người yêu là chuyện hay xảy ra.",
+      "3": "Phải chắc dạ từng lớp một thì mới tỏ tình.",
+      "4": "Những lần tủi nho nhỏ cứ nhặt cất từng cái, tới một hôm nói ra bằng hết.",
+      "5": "Để ý bằng cách chừa sẵn phần thức ăn cho người ta chứ ít tặng quà.",
+      "6": "Gặp được người hay khen mình thì mới thấy thoải mái."
+    },
+    "career": {
+      "0": "Giếng đào càng sớm thì tới tuổi ba mươi càng không thấy ai thay được.",
+      "1": "Mỗi ngày góp một ít vào một lĩnh vực từ lúc còn trẻ, lâu dần thành tay nghề dày dặn. Vắt chân mỗi nơi một chút thì chẳng được gì, đào mãi một chỗ mới có nơi tìm tới.",
+      "2": "Góp nhặt đều đặn khoảng ba năm thì trong giới bắt đầu truyền nhau cái tên.",
+      "3": "Mấy tấm chứng chỉ gom từng cái một thành lá bài để rút ra khi bàn lương.",
+      "4": "Chuyển chỗ thường xuyên thì phần kinh nghiệm đã gom cứ hổng từng ô.",
+      "5": "Nơi nào nhìn kết quả đã dày lên chứ không nhìn tài nói năng thì được công nhận từ sớm.",
+      "6": "Số liệu khớp tới gần sáng bị trưởng nhóm dùng làm báo cáo của họ cũng không cằn nhằn, lại góp tiếp việc sau."
+    },
+    "wealth": {
+      "0": "Một đồng tiền lẻ cũng không để rơi uổng.",
+      "1": "Giỏi chuyện không làm rơi vãi hơn là chuyện kiếm nhiều. Thói quen bỏ tiền lẻ vào ống heo từ năm hai mươi, tới tầm ba mươi còn lại thành mấy cuốn sổ dày cộm.",
+      "2": "Ngày tiền về phải cố định thì ngày bỏ ống heo cũng mới định được.",
+      "3": "Đem con heo đất đã đầy ra ngân hàng gửi để đó là thấy hãnh diện trong lòng.",
+      "4": "Cách sinh lời đang thịnh hành thì chờ mọi người thử hết mới rón rén theo sau.",
+      "5": "Nhà có việc gấp cần chi thì ngoài ống heo còn có chỗ khác để dành riêng.",
+      "6": "Càng thêm tuổi, tài khoản khởi đầu bằng tiền lẻ càng nặng hơn của bạn cùng lứa."
+    },
+    "flow": {
+      "0": "Hai mươi lăm tuổi thì nhát xẻng đầu tiên xuống giếng đã là chuyện mấy năm trước.",
+      "1": "Ngoài hai mươi chọn xong việc rồi vun lên từng chút. Khoảng ba mươi đã khá dày, sau đó có một lần nghỉ lâu.",
+      "2": "Người ta còn rong chơi thì người này đã đi học nghề.",
+      "3": "Một việc bắt đầu sớm mà theo được mấy năm mới là chuyện đáng nói.",
+      "4": "Năm nghỉ lấy tiền dành dụm ra tiêu rồi tự trách mình thì thiệt lớn.",
+      "5": "Tháp xây sớm cũng có lúc nghiêng sớm.",
+      "6": "Cuối ba mươi ngó lại những gì đã gom một lần thì đoạn kế tiếp dễ đi."
+    }
+  },
+  "축적-순환-속전-확장-만기": {
+    "love": {
+      "0": "Yêu kiểu đứng nhìn đã, lòng quyết rồi thì tiến lại một mạch.",
+      "1": "Trong bụng đo đếm rất lâu, nhưng quyết xong là nội tuần đó nói ra hết. Chừng ba tháng sau, tin trả lời của mình cứ trễ từng nhịp trước.",
+      "2": "Tỏ tình được vài ngày đã kể cả chuyện chưa từng nói với ai.",
+      "3": "Lúc tìm hiểu thì chọn từng chữ để gửi, yêu rồi thì tin nhắn thưa thớt.",
+      "4": "Hợp với kiểu yêu cùng lang thang khắp nơi và thử những thứ mới.",
+      "5": "Tưởng hết thích rồi, bỗng dưng lại bị hút về, tự mình cũng ngạc nhiên.",
+      "6": "Người hỏi cặn kẽ lịch trình cả ngày thì lặng lẽ giữ khoảng cách."
+    },
+    "career": {
+      "0": "Nhận việc mới thì tháng đầu im lặng quan sát, đến cuối mới gom mọi thứ lại cho gọn.",
+      "1": "Liếc sang việc của nhiều phòng thì thấy được cơ hội người khác bỏ sót. Ôm mãi một việc thì chẳng có gì để quan sát nên buồn tẻ.",
+      "2": "Chuyển công ty nhiều lần nhưng lần nào nhìn vào cũng thấy lý do rõ ràng.",
+      "3": "Mấy năm im tiếng, rồi sau một cuộc họp nào đó bỗng sang hẳn vị trí khác.",
+      "4": "Giao kế hoạch mới thì lẳng lặng gom tài liệu rồi nộp bản đầu trong một lần.",
+      "5": "Việc ngày nào cũng chép một mẫu báo cáo thì công bỏ ra không được ghi nhận tương xứng.",
+      "6": "Ở chỗ nhiều người trao đổi thì chỉ ngồi nghe cũng bắt được lời mời hay trước."
+    },
+    "wealth": {
+      "0": "Kiếm tiền lặng lẽ, rồi có tháng bất ngờ nhận một khoản to.",
+      "1": "Việc dồn công mấy tháng khép lại là tiền về một cục. Cứ lẳng lặng để đó thì các khoản thanh toán lặt vặt gặm mòn không một tiếng động.",
+      "2": "Chỉ có lương về đúng ngày mỗi tháng thì tính kiểu gì cũng không đủ.",
+      "3": "Âm thầm chộp món đồ cũ người ta bỏ lỡ rồi bán lại thì lời khá ngon.",
+      "4": "Tháng nhận tiền quyết toán dự án thì đổi máy tính xách tay, rồi ba tháng tự mang cơm trưa.",
+      "5": "Nửa đêm kẻ bảng các khoản cố định bị rò rồi gạch bớt thì đỡ lo đi nhiều.",
+      "6": "Ngày tiền dự án về mà ghi sẵn chỗ cần tiêu vào ghi chú thì số dư cuối năm sẽ khác đi."
+    },
+    "flow": {
+      "0": "Tầm ba mươi chỉ biết im lặng nhìn người khác vượt lên.",
+      "1": "Đi họp hay họp lớp cũng chỉ ngồi nghe nên cứ lo mình đang tụt lại. Đến khoảng bốn mươi, một nước đi chọn sau bao lâu quan sát giúp mình đứng vững hơn bạn cùng lứa.",
+      "2": "Lúc bước ra trước mọi người muộn hơn bạn cùng lứa.",
+      "3": "Đầu ba mươi vì nóng ruột mà động đậy bừa thì công quan sát thành công cốc.",
+      "4": "Việc nhìn ngắm bấy lâu, có năm chỉ một lần là ngã ngũ.",
+      "5": "Một lần chuyển động ở tuổi bốn mươi sẽ xoay hẳn quãng sau.",
+      "6": "Việc chen vào muộn thì lại đọc thế cục giỏi hơn."
+    }
+  },
+  "축적-순환-속전-확장-조기": {
+    "personality": {
+      "0": "Đọc xong không khí cả phòng rồi mới nói câu đầu tiên.",
+      "1": "Trong nhóm chat công ty chỉ thả một nhãn dán cho qua, còn với đồng nghiệp thân thì gửi tin thật dài. Chuyện nghe được cũng phải tự kiểm lại rồi mới kể tiếp.",
+      "2": "Hôm nào gặp nhiều người mới thì về tới nhà là nằm vật ra.",
+      "3": "Chưa hiểu hết tình thế thì chưa đứng về phe nào.",
+      "4": "Tan làm phải đi bộ một mình một tiếng thì hôm sau mới gặp người khác nổi.",
+      "5": "Đi đâu cũng hòa nhập tốt mà vẫn bị bảo là chẳng biết trong lòng nghĩ gì.",
+      "6": "Đường đã chọn thì ai can cũng đi thử tới cuối."
+    },
+    "love": {
+      "0": "Đoán ra người ta có ý là rút ngắn khoảng cách ngay.",
+      "1": "Nhận ra lòng người ta trước và chỉ một tuần đã thân. Khoảng hai tháng sau, tin trả lời từ phía mình lại giãn ra trước.",
+      "2": "Mới gặp mấy lần mà cuối tuần nào cũng xếp theo lịch của người ta.",
+      "3": "Lúc tìm hiểu thì chiều đúng mọi sở thích, yêu rồi thì liên lạc lơi dần.",
+      "4": "Hợp với kiểu yêu rủ nhau đi tìm mấy quán vừa khai trương.",
+      "5": "Ngỡ đã chán mà thấy một nét mới của người ta là lại mê tít.",
+      "6": "Người hễ không thấy tin nhắn là vặn “làm gì mà im thế” thì không bền được."
+    },
+    "career": {
+      "0": "Sang công ty mới một tháng là nắm hết guồng việc chạy ra sao.",
+      "1": "Nhận việc rải rác ở nhiều nhóm thì bắt nhịp nhanh nên cơ hội tự bám vào. Làm y hệt mấy năm liền, không còn gì phải để ý thì thấy nhạt.",
+      "2": "Đến công ty nào cũng mau có chỗ đứng nên hồ sơ nhìn gọn gàng.",
+      "3": "Còn trẻ đã đổi nhóm đôi ba lần rồi bước thẳng sang vị trí cao.",
+      "4": "Nhận việc lạ là mắt sáng lên, tìm ngay xem nên hỏi ai.",
+      "5": "Chỗ chỉ lật mãi một chồng giấy tờ thì có nhanh ý cũng chẳng để làm gì.",
+      "6": "Phòng nào lời qua tiếng lại càng bận rộn thì càng đánh hơi được lời mời tốt trước."
+    },
+    "wealth": {
+      "0": "Mỗi lần đổi việc là số tiền kiếm được lại khác.",
+      "1": "Quen việc mới rất mau nên mấy tháng đầu kiếm khá. Nhưng lại đem chi cho bước chuyển tiếp theo nên tài khoản lâu đầy.",
+      "2": "Chỉ lĩnh lương của một công ty thì thấy thiếu thiếu đâu đó.",
+      "3": "Nhanh mắt đọc giá rồi mua bán đồ điện tử cũ thì còn lại một khoản ngon lành.",
+      "4": "Lương đầu ở chỗ mới về là mua bộ đồ công sở trước, rồi ba tháng thử việc cầm cự bằng cà phê gói.",
+      "5": "Cắt một lượt mấy gói đăng ký và thẻ thành viên cứ dày lên sau mỗi lần chuyển là thấy thảnh thơi.",
+      "6": "Ngày lương về mà chuyển trước sang tài khoản chi cố định thì tới lần đổi việc sau cũng ít chao đảo."
+    },
+    "flow": {
+      "0": "Hai mươi lăm tuổi đã tường tận chuyện trong công ty.",
+      "1": "Tuổi đôi mươi vào đâu cũng quen nhanh nên thấy đường sớm. Có chỗ đứng trước bạn cùng lứa, rồi giữa ba mươi có một lần rút chân ra.",
+      "2": "Bạn bè đang viết hồ sơ thì người này đã ở công ty thứ hai.",
+      "3": "Cái nhanh ý tập được từ sớm phải nối được sang một nghề dùng nó lâu dài.",
+      "4": "Năm rút chân ra mà tính là thua thì bước kế tiếp nặng như đeo đá.",
+      "5": "Chỗ bám vào nhanh thì lung lay cũng nhanh.",
+      "6": "Khoảng ba mươi bảy tuổi chọn kỹ nơi sẽ gắn bó một lần thì về sau đi nhẹ tênh."
+    }
+  },
+  "축적-순환-속전-심화-만기": {
+    "personality": {
+      "0": "Chỉ những ý đã tự lật qua lật lại suốt đêm thì hôm sau mới nói ra miệng.",
+      "1": "Trong phòng chat đông người thì chỉ đọc, tới gần sáng mới viết câu trả lời dài cho một người. Chuyện chưa có tài liệu xác nhận thì nhất định giữ lời tới cùng.",
+      "2": "Ngày nào phải trụ giữa đám đông thì tối về ngồi thừ ra một lúc lâu.",
+      "3": "Chưa tự mình xét hết thì trong cuộc họp cứ ngậm chặt miệng.",
+      "4": "Ban đêm phải có vài tiếng ở một mình thì hôm sau mới đứng trước mọi người được.",
+      "5": "Quen mấy năm rồi mà người ta vẫn bảo không biết đang nghĩ gì.",
+      "6": "Kết luận chốt trong đêm thì sáng ra ai nói gì cũng vẫn y nguyên."
+    },
+    "love": {
+      "0": "Đã say một người thì tình cảm sâu lên rất mau.",
+      "1": "Có tình ý thì trò chuyện tới gần sáng, bao nhiêu nỗi lòng lấy ra hết. Mấy tháng sau, vì mải ôm việc riêng nên tin trả lời của mình bị dồn lại trước.",
+      "2": "Quen chưa đầy một tháng đã cho xem hết thú vui chỉ mình mình biết.",
+      "3": "Lúc tìm hiểu thì nhắn qua nhắn lại suốt đêm, yêu rồi thì mình là người lặng tiếng trước.",
+      "4": "Hợp với kiểu yêu cùng chìm vào một thứ rồi đào tới nơi tới chốn.",
+      "5": "Có lúc dửng dưng, nhưng chỉ một lần nói chuyện dài lúc khuya là gần lại.",
+      "6": "Người mà cả lúc mình ở một mình cũng hỏi “làm gì đấy” thì chịu chẳng được bao lâu."
+    },
+    "career": {
+      "0": "Thời gian một mình đào sâu càng dài thì việc đó càng không ai khác nhận nổi.",
+      "1": "Những gì học lúc người ta ngủ đều thành tay nghề của mình. Lướt nông mỗi thứ một ít thì chẳng giữ lại được gì, đào một đề tài càng lâu càng nhiều nơi tìm.",
+      "2": "Đêm nào cũng bám suốt ba năm thì trên diễn đàn của nghề bắt đầu có người biết biệt danh.",
+      "3": "Vài tấm chứng chỉ tự ôn tự thi là vũ khí thầm lặng lúc ngồi bàn lương.",
+      "4": "Đổi chỗ liên tục thì mạch học hằng đêm bị cắt ngang, thiệt cho mình.",
+      "5": "Nhóm nào nhìn sản phẩm chạy được chứ không nghe nói suông thì công nhận người này rất mau.",
+      "6": "Đoạn mã viết suốt đêm bị trưởng nhóm báo cáo thành công của họ thì cũng để cho trôi."
+    },
+    "wealth": {
+      "0": "Chỉ tháng nào món làm thâu đêm bán được thì ví mới dày.",
+      "1": "Tháng bán được món tự làm một mình thì có khoản lớn. Trong lúc vùi đầu vào món kế tiếp, tiền đó rỉ dần qua đồ ăn khuya và đồ nghề.",
+      "2": "Chỉ lương công ty thì không làm hết được những thứ mình muốn.",
+      "3": "Nhận việc ngoài bằng cái nghề mày mò ban đêm thì được khoản to hơn mình tưởng.",
+      "4": "Tháng tiền việc ngoài về một lượt thì đổi màn hình, ba tháng kế tiếp cắt hẳn chuyện gọi đồ ăn.",
+      "5": "Phần mềm làm việc chỉ giữ lại đúng gói thật sự dùng là thấy nhẹ lòng.",
+      "6": "Ngày nhận tiền việc ngoài mà trích ngay ba tháng sinh hoạt phí thì món sau đỡ bị thúc."
+    },
+    "flow": {
+      "0": "Ba mươi tuổi, việc ôm suốt đêm cứ như chẳng một ai hay biết.",
+      "1": "Bạn bè thăng chức giữa ban ngày, còn mình đêm nào cũng đào đúng một thứ nên thấy bất an. Qua bốn mươi gặp lại, những đêm đó đã dồn thành tay nghề người khác không theo kịp.",
+      "2": "Tài nghề lộ ra muộn mất vài năm.",
+      "3": "Hồi đầu không ai biết tới mà gấp sách lại thì đó mới là cái thiệt lớn.",
+      "4": "Đề tài một mình đào mấy năm, có năm bỗng đâu cũng cần đến.",
+      "5": "Ngoài bốn mươi, giữ câu hỏi nào trong tay sẽ định ra đoạn sau.",
+      "6": "Lĩnh vực đào muộn lại đi được tới chỗ sâu."
+    }
+  },
+  "축적-순환-속전-심화-조기": {
+    "personality": {
+      "0": "Ngồi đúng chỗ quen, lựa ý xong xuôi rồi mới bắt đầu nói.",
+      "1": "Hiếm khi chen vào chuyện của cả nhóm, còn tin nhắn riêng thì trả lời tách từng đoạn đàng hoàng. Mấy chuyện kiểu “nghe đâu người ta bảo” thì ít khi hùa theo.",
+      "2": "Hôm quán cà phê quen đông nghẹt thì về nhà im lặng một hồi lâu.",
+      "3": "Chưa có câu trả lời thì không nói đúng cũng chẳng nói sai.",
+      "4": "Phải uống cà phê một mình ở chỗ quen thì mới muốn gặp người khác trở lại.",
+      "5": "Hay nghe nói lúc nào cũng một vẻ mặt nên không đoán được vui buồn.",
+      "6": "Quán ruột đã chọn thì có quán mới mở cũng không đổi."
+    },
+    "love": {
+      "0": "Ưng ý ai là nhường luôn một góc của mình cho người đó.",
+      "1": "Thích rồi thì dắt ngay tới quán cà phê quen, đúng cái bàn hay ngồi. Hai ba tháng sau, những hôm ngồi bàn đó một mình lại nhiều lên.",
+      "2": "Mới gặp mấy bận đã chỉ cho cả con đường đi dạo gần nhà mình rất quý.",
+      "3": "Lúc tìm hiểu thì ngày nào cũng nhắn đúng một giờ, yêu rồi thì giờ giấc ấy lung tung cả.",
+      "4": "Hợp với kiểu yêu cùng thêm dần quán ruột và có lối đi riêng của hai đứa.",
+      "5": "Đang nhạt mà hai đứa ngồi lại chỗ cũ là lòng lại xốn xang.",
+      "6": "Ngồi cạnh người hỏi từng khung giờ trong ngày của mình thì không ngồi lâu nổi."
+    },
+    "career": {
+      "0": "Ngồi một chỗ đào đúng một việc nên phần đó tay khác không chạm vào được.",
+      "1": "Thời gian dành cho một lĩnh vực chọn từ sớm hóa thành sự khéo tay. Ngó đông ngó tây thì chẳng còn gì, ở chỗ quen thật lâu thì mới có người tìm đến.",
+      "2": "Khoảng ba năm ở cùng một chỗ thì việc đó được gọi bằng tên của người này.",
+      "3": "Bằng cấp có sớm và thâm niên ở một công ty làm mình vững dạ khi bàn lương.",
+      "4": "Rời chỗ quen để chuyển tới chuyển lui thì thường mất nhiều hơn được.",
+      "5": "Nhóm nào chấm bằng việc đã xong chứ không bằng phát biểu trong cuộc họp thì sớm nhận ra người này.",
+      "6": "Việc xong lúc khuya bị trưởng nhóm đưa lên thành báo cáo của họ thì vẫn ngồi chỗ cũ, mở việc kế tiếp ra."
+    },
+    "wealth": {
+      "0": "Tháng số dư thoải mái và tháng eo hẹp chênh nhau khá xa.",
+      "1": "Tháng có thưởng thì dễ thở. Rồi trôi hết lúc nào không hay vào mấy khoản lặt vặt như thẻ tích điểm quán cà phê quen.",
+      "2": "Tháng nào chỉ có lương cơ bản thì trông cứ thiếu thiếu.",
+      "3": "Kiếm được kha khá từ việc phụ nho nhỏ do chủ quán quen nhờ.",
+      "4": "Tháng nhận thưởng thì thay chiếc ghế hằng ao ước, rồi ba tháng bớt ghé quán ruột.",
+      "5": "Chỉ giảm món hay gọi giao tận nhà với mấy khoản trừ tiền định kỳ là tháng eo hẹp đỡ bất an.",
+      "6": "Ngày lĩnh lương mà đặt sẵn hạn mức cho quán ruột thì số dư cuối tháng sẽ khác."
+    },
+    "flow": {
+      "0": "Hai mươi lăm tuổi đã có cái bàn cố định để ngồi.",
+      "1": "Ngoài hai mươi chọn xong chỗ của mình rồi ít khi dời đi. Yên vị nhanh hơn bạn cùng lứa, đến giữa ba mươi thì có một lần đóng cửa cài then.",
+      "2": "Lúc bạn cùng lứa còn đi học thêm thì người này đã ngồi vào chỗ mà làm việc.",
+      "3": "Chỗ chọn từ sớm, trụ được bao lâu mới là điều quan trọng.",
+      "4": "Xem năm đóng cửa là dấu chấm hết thì cái mất chỉ thêm lớn.",
+      "5": "Chỗ chọn vội thì cũng chóng chán.",
+      "6": "Cuối ba mươi thử đổi chỗ ngồi một lần thì đoạn sau thoải mái."
+    }
+  },
+  "축적-순환-만전-확장-만기": {
+    "personality": {
+      "0": "Điều muốn nói phải gọt đi gọt lại vài lần rồi mới mở lời.",
+      "1": "Trong nhóm chat thì im thin thít, đi bộ hai người lại kể chuyện khu này khu kia thật dài. Nơi chưa tự mình tới thì hiếm khi nhắc đến.",
+      "2": "Hôm nào đi chào hỏi khắp nơi thì tối về tắt hết liên lạc.",
+      "3": "Chưa đi xem đủ nhiều nơi thì không nói chỗ nào hay.",
+      "4": "Thỉnh thoảng phải một mình đi bộ ở khu lạ về thì mới có sức ra gặp mọi người.",
+      "5": "Thân rồi mà vẫn đôi lần bị nói “vẫn chưa hiểu hết được”.",
+      "6": "Nơi đã định đến thì trời xấu cũng đi cho bằng được."
+    },
+    "love": {
+      "0": "Để thân đã lâu mà để yêu cũng lâu.",
+      "1": "Đi chơi cùng nhau khắp nơi mà không cho thấy lòng mình nên bị bảo lạnh lùng. Mấy tháng sau thì thuộc luôn quán ngon ở khu nhà người ta để đưa đi ăn.",
+      "2": "Hay nên duyên với bạn quen trong hội mê du lịch.",
+      "3": "Tiếng “thích” mắc ở cổ họng mấy tháng trời.",
+      "4": "Ôm nỗi buồn trong lòng không nói, rồi một lúc bày hết ra.",
+      "5": "Nhớ nơi người ta từng muốn tới rồi dẫn đi, hơn là chờ ngày kỷ niệm.",
+      "6": "Phải là người không ngại thể hiện tình cảm thì lòng mới cởi ra."
+    },
+    "career": {
+      "0": "Việc lạ thì trong tháng đầu cũng tự vẽ xong bản đồ rồi mới chạy.",
+      "1": "Đi vòng các khu gặp khách hàng thì cơ hội không ngờ tới sẽ đến. Ngồi một văn phòng làm mãi một việc thì chẳng mấy chốc chỉ nhìn ra cửa sổ.",
+      "2": "Đổi chỗ làm nhiều lần nhưng những gì trải qua lại giúp sức khi phỏng vấn.",
+      "3": "Lặng lẽ tới cuối ba mươi rồi trong một năm đã ở trên cao hơn chừng hai bậc.",
+      "4": "Giao đi công tác vùng chưa từng tới thì ít nói vậy mà mặt tươi lên.",
+      "5": "Việc ngồi bàn nhập mãi một loại số liệu thì trụ lâu cũng chẳng có ai nhớ đến.",
+      "6": "Làm việc đi nhiều nơi gặp nhiều người thì lời ngỏ hay sẽ vào tay trước."
+    },
+    "wealth": {
+      "0": "Mùa việc dồn và mùa đứt việc, thu nhập cứ như của hai người khác nhau.",
+      "1": "Tháng đi công tác liên tiếp thì phụ cấp dày dặn. Đem đi khám phá mấy khu chưa tới thì loáng cái cạn sạch.",
+      "2": "Chỉ tin vào một khoản lương thì bụng dạ lúc nào cũng thấp thỏm.",
+      "3": "Gom mua đặc sản vùng vừa ghé rồi chia lại cho người quen thì tiền lẻ dư ra cũng khá.",
+      "4": "Tháng phụ cấp về dồn thì mua vé tàu đi một mạch, ba tháng sau đó chỉ quanh quẩn gần nhà.",
+      "5": "Chỉ cần hủy vé tháng đi lại với thẻ thành viên bỏ không là nhẹ lo thấy rõ.",
+      "6": "Ngày có phụ cấp mà để riêng phần đi chơi thì tiền còn lại khác đi trông thấy."
+    },
+    "flow": {
+      "0": "Tầm ba mươi vẫn đi hết nơi này tới nơi kia mà chưa dừng ở đâu.",
+      "1": "Khu nào cũng từng qua mà nơi để ở lại thì chưa chọn xong, nghe chuyện bạn bè là sốt ruột. Đến khoảng bốn mươi, chỗ được chọn ra từ bao nơi đã đi sẽ trụ được lâu.",
+      "2": "Dừng chân một nơi muộn mất vài năm.",
+      "3": "Ba mươi tuổi mà vì so sánh rồi ngồi đại xuống đâu đó thì phí công đã đi xem.",
+      "4": "Từ những nơi lui tới mấy năm, có một năm lời mời làm việc đổ về.",
+      "5": "Chọn khu để ở lại lúc ngoài bốn mươi sẽ làm tuổi năm mươi khác đi.",
+      "6": "Nơi chuyển tới muộn lại dễ bén rễ hơn."
+    }
+  },
+  "축적-순환-만전-확장-조기": {
+    "personality": {
+      "0": "Chuyện định nói phải chia thành mấy nhánh cho gọn rồi mới lấy ra.",
+      "1": "Trong nhóm chat trả lời ngắn, điều tò mò thì nhắn riêng hỏi từng cái thật dài. Tin không rõ nguồn thì không chuyển cho người khác.",
+      "2": "Hôm đi liền hai cuộc hẹn thì về là nằm luôn.",
+      "3": "Chưa bày hết các lựa chọn ra thì chưa nói chuyện chọn.",
+      "4": "Giữa các cuộc hẹn nhất định chèn vào một ô để nghỉ một mình.",
+      "5": "Với ai cũng chỉ hé ra một chút nên không có người nào biết thật lòng ra sao.",
+      "6": "Phần đã định chia ra thì ai rủ cũng không dồn vào một chỗ."
+    },
+    "love": {
+      "0": "Không đặt cả trái tim vào một lần mà quen từ từ.",
+      "1": "Giai đoạn tìm hiểu kéo dài nên dễ bị hỏi “có thích người ta không đấy”. Qua được khúc đó thì yêu kiểu lo từng góc nhỏ trong ngày của người kia.",
+      "2": "Hay yêu người bạn quen lâu ở mấy hội khác nhau.",
+      "3": "Tỏ tình thì phải cân tới cân lui mấy bận.",
+      "4": "Có điều phật ý thì không nói ngay mà để chồng lên, rồi kể dồn một thể.",
+      "5": "Ngày thường chia đồ ăn vặt cho nhau là cách bày tỏ, không cần đợi dịp gì lớn.",
+      "6": "Yêu mà được nghe câu “thích” thường xuyên thì mới thoải mái."
+    },
+    "career": {
+      "0": "Việc mới thì trong tháng đầu cũng chia gọn vào từng ngăn kéo.",
+      "1": "Cầm việc theo nhiều nhánh thì cơ hội nảy ra. Dồn hết việc vào một giỏ thì chóng mất hứng.",
+      "2": "Đổi chỗ làm vài lần nhưng nhìn hồ sơ là thấy lý do chọn từng nơi.",
+      "3": "Giữa hai mươi đổi hẳn việc đang làm một lần, rồi từ đó lại nhảy tiếp.",
+      "4": "Giao cho việc mới mở thì chia đầu việc vào từng ô, vừa ghi vừa thích thú.",
+      "5": "Việc giấy tờ ngày nào cũng điền mấy ô y nhau thì siêng năng cũng không được tính vào đâu.",
+      "6": "Nhờ đặt mỗi hội một chân nên nghe được lời mời hay trước."
+    },
+    "wealth": {
+      "0": "Mấy tài khoản, mỗi tháng số dư cứ lên lên xuống xuống.",
+      "1": "Tiền việc phụ về trùng một tháng thì khá lớn. Vì rải ra từng tài khoản nên hụt đi mà chẳng biết hụt từ đâu.",
+      "2": "Chỉ một tài khoản lương thì lúc nào cũng có một bên trống.",
+      "3": "Hợp với kiểu kiếm mỗi nơi một ít, như làm nhiệm vụ trên app hay bán chút tài lẻ.",
+      "4": "Tháng tiền việc phụ dồn về thì thay đồ điện trong nhà, ba tháng tiếp theo giỏ đi chợ giảm một nửa.",
+      "5": "Gom hết lệnh trừ tiền tự động của các tài khoản vào một tờ giấy là thấy chỗ bớt được, nhẹ cả lòng.",
+      "6": "Ngày tiền vào mà đặt tên từng phần cho từng tài khoản thì cuối năm phần còn trong tay sẽ khác."
+    },
+    "flow": {
+      "0": "Hai mươi lăm tuổi mà việc lẫn tài khoản đều có mấy cái.",
+      "1": "Từ tuổi đôi mươi đã rải việc ra nhiều nơi nên tìm thấy đường sớm. Ổn định trước bạn cùng lứa, rồi giữa ba mươi có một lần dừng tất cả.",
+      "2": "Lúc bạn bè đi tìm chỗ làm đầu tiên thì người này đã làm hai ba việc.",
+      "3": "Mấy việc bày ra từ sớm mà duy trì được lâu mới là quan trọng.",
+      "4": "Nhìn năm dừng tất cả như một thất bại thì mất mát sẽ lớn.",
+      "5": "Của chia ra sớm thì cũng tản đi sớm.",
+      "6": "Cuối ba mươi bớt lại những việc đã bày một lần thì sau này thư thả."
+    }
+  },
+  "축적-순환-만전-심화-만기": {
+    "personality": {
+      "0": "Nghiền ngẫm trong bụng mấy tháng, đâu vào đấy hết rồi mới nói.",
+      "1": "Chỗ đông người chuyện trò thì chỉ nghe, chia tay rồi mới gửi một tin nhắn dài. Chuyện phải kiểm tra mấy lần mới dè dặt nói ra.",
+      "2": "Sau hôm liên hoan kéo dài thì cả ngày hôm sau sống lặng lẽ.",
+      "3": "Trong lòng quyết xong xuôi, lúc ấy mới thổ lộ suy nghĩ.",
+      "4": "Phải cắt liên lạc ở một mình một dạo thì mới quay về bên mọi người.",
+      "5": "Bạn cũ lâu ngày gặp lại vẫn bảo đây là người khó hiểu.",
+      "6": "Việc đã định trong bụng thì mất mấy năm cũng không buông."
+    },
+    "love": {
+      "0": "Im lặng dõi theo thật lâu rồi mới ngỏ lời quen nhau.",
+      "1": "Mấy tháng đầu nhắn tin thưa quá nên bị bảo “cứ tưởng không có tình cảm gì”. Qua thời gian đó thì chăm chút từng ngày cho người ta.",
+      "2": "Bạn cũ nhắn tin qua lại mấy năm, một ngày kia thành đôi.",
+      "3": "Có khi sang cả năm khác mới tỏ tình.",
+      "4": "Nỗi tủi nuốt vào mấy tháng, một ngày nào đó mới trút sạch.",
+      "5": "Ngày kỷ niệm có thể quên, chứ người ta đã ăn cơm chưa thì nhất định hỏi.",
+      "6": "Ở với người hay nói tình cảm thành lời thì mới thấy bình yên."
+    },
+    "career": {
+      "0": "Mấy năm lặng lẽ đào đúng một cái giếng thì chẳng ai lấp được chỗ ấy.",
+      "1": "Quãng bặt tin vùi mình trong một lĩnh vực đều thành tay nghề. Chạm hời hợt nhiều nơi thì không còn lại gì, phải ở lâu một chỗ thì mới có giá.",
+      "2": "Lầm lũi đào khoảng ba năm là trong nghề có người hỏi tên.",
+      "3": "Kinh nghiệm ủ lâu và tấm chứng chỉ lấy muộn nói thay mình khi bàn lương.",
+      "4": "Cứ nay đây mai đó thì cái nghề cần ủ lâu sẽ không kịp chín.",
+      "5": "Nơi chỉ xét một món thành phẩm chứ không xét lời nói thì muộn nhưng được công nhận rất lớn.",
+      "6": "Trưởng nhóm lấy việc mình làm xong trong đêm đi báo cáo thì cũng không để lộ chút gì."
+    },
+    "wealth": {
+      "0": "Thuộc kiểu im ắng vài năm rồi dồn vào một năm mà kiếm.",
+      "1": "Năm việc chuẩn bị lâu đã đâu vào đấy thì tài khoản phình ra. Trong lúc ngẫm nghĩ việc khác, khoản đó bị gặm dần từng tí.",
+      "2": "Chỉ có lương đều đều từng tháng thì chưa thấy thỏa.",
+      "3": "Sang lĩnh vực mới thì rất hợp tay với việc gom hàng tồn rồi bán lại.",
+      "4": "Tháng quyết toán thành quả cả năm thì đổi xe, ba tháng tiếp theo gần như không đi gặp gỡ ai.",
+      "5": "Gỡ bớt một lần các khoản cố định bị buộc lâu như bảo hiểm, trả góp thì quãng không có việc đỡ sợ.",
+      "6": "Ngày quyết toán mà định trước tiền sinh hoạt cho quãng trống sắp tới thì năm nghỉ đỡ mịt mờ."
+    },
+    "flow": {
+      "0": "Ba mươi tuổi là quãng cắt liên lạc, một mình làm cái gì đó.",
+      "1": "Càng nghe tin bạn học cũ, càng thấy kẻ bặt tăm mấy năm như mình bị rớt lại. Qua bốn mươi xuất hiện trở lại, việc làm trong lặng lẽ đã sâu hơn của bạn cùng lứa.",
+      "2": "Lộ diện muộn.",
+      "3": "Ba mươi tuổi mà ngại ánh mắt người ta rồi vội bước ra thì thứ đang chuẩn bị đứt ngang nửa chừng.",
+      "4": "Việc lẳng lặng làm mấy năm, tới một năm nào đó cả loạt người cùng biết.",
+      "5": "Ngoài bốn mươi vẫn còn một lần phải chọn hướng thật lớn.",
+      "6": "Đổi việc muộn mà lại làm tròn phần mình."
+    }
+  },
+  "축적-순환-만전-심화-조기": {
+    "personality": {
+      "0": "Nghĩ xong rồi mà không để lộ, sau đó mới khẽ nói một câu.",
+      "1": "Trong nhóm chat bạn học thì im ắng, nhưng ai hỏi thăm riêng thì trả lời dài. Việc chưa đâu vào đâu thì với người nhà cũng ít khi nói.",
+      "2": "Tối hôm nào tiếp khách lâu thì một lời cũng tiết kiệm.",
+      "3": "Trong cuộc họp chỉ gật đầu cho tới khi thật chắc bụng.",
+      "4": "Phải có khoảng thời gian một mình lúc tờ mờ sáng thì mới trụ được cả ngày.",
+      "5": "Không để lộ gì nên có chuyện thì người xung quanh cũng biết sau.",
+      "6": "Nếp sinh hoạt đã định từ sớm thì ai nói gì cũng giữ."
+    },
+    "love": {
+      "0": "Để ý lâu mà không lộ ra, rồi chầm chậm quen nhau.",
+      "1": "Ban đầu trầm quá nên dễ bị chê là chán. Vài tháng trôi qua thì yêu rất đáng tin, lo từ bữa sáng cho người ta trở đi.",
+      "2": "Hay thành người yêu với bạn biết nhau từ hồi đi học.",
+      "3": "Lỡ mất thời điểm tỏ tình không biết bao nhiêu lần.",
+      "4": "Có tủi cũng không để lộ mà cất đi, sau đó dốc ra hết một lần.",
+      "5": "Cho thấy tấm lòng bằng tin hỏi thăm mỗi sáng, hơn là bằng ngày kỷ niệm.",
+      "6": "Lòng nhẹ đi khi ở cạnh người hay nói “cảm ơn” với “thích lắm”."
+    },
+    "career": {
+      "0": "Càng đào lĩnh vực đã có chỗ đứng từ sớm thì càng ít người thay được.",
+      "1": "Thời gian đều đặn trong lĩnh vực chọn từ tuổi đôi mươi gom lại thành tay nghề. Nhúng chân hời hợt nhiều nơi thì chẳng để lại gì, ở yên một chỗ thì cuộc sống mới ổn.",
+      "2": "Khoảng năm thứ ba thì sống lặng lẽ vẫn có người trong nghề liên hệ trước.",
+      "3": "Chứng chỉ và kinh nghiệm gom góp mà không ai hay sẽ lẳng lặng phát huy lúc bàn lương.",
+      "4": "Chuyển chỗ nhiều thì sự ổn định có từ sớm bị lung lay.",
+      "5": "Nơi nhìn kết quả tích lại hơn là lời ồn ào thì công nhận người này từ sớm.",
+      "6": "Bảng quyết toán làm xong trong đêm bị trưởng nhóm nộp như của họ thì cũng cho qua mà không lộ vẻ gì."
+    },
+    "wealth": {
+      "0": "Tháng yên ắng và tháng bận rộn kiếm được chênh nhau nhiều.",
+      "1": "Chỗ làm giữ từ sớm cho thưởng cuối năm về một cục. Cứ im im để đó thì lặng lẽ rút ra để bù tiền sinh hoạt.",
+      "2": "Chỉ một khoản lương cơ bản thì lúc nào cũng thấy hụt chút đỉnh.",
+      "3": "Dạy kèm cuối tuần hay dịch thuật chẳng ai biết, vậy mà đều đều có tiền cầm tay.",
+      "4": "Tháng có thưởng cuối năm thì thay đồ điện cho bố mẹ, rồi siết chặt chi tiêu tới mùa xuân.",
+      "5": "Mỗi năm so giá phí quản lý nhà và cước điện thoại một lần rồi đổi gói thì bớt lo đi nhiều.",
+      "6": "Ngày nhận thưởng mà ghi chỗ cần tiêu vào dòng đầu sổ chi tiêu thì số tiền giữ được sẽ khác."
+    },
+    "flow": {
+      "0": "Hai mươi lăm tuổi đã lặng lẽ giữ chắc một chỗ.",
+      "1": "Ngoài hai mươi chọn đường đi mà chẳng nói với ai. Họp lớp thì trông ổn định hơn cả, vậy mà giữa ba mươi có một lần nghỉ dài.",
+      "2": "Lúc người ta còn ôn thi thì người này đã lẳng lặng đi làm.",
+      "3": "Việc có từ sớm, giữ lâu mà không khoe ra mới là quan trọng.",
+      "4": "Đem năm nghỉ ra so với người khác rồi gọi là thất bại thì thiệt thòi lớn.",
+      "5": "Của gom trong im lặng cũng rò đi rất nhanh.",
+      "6": "Khoảng ba mươi tám tuổi sửa sang lại việc vẫn làm một lần thì đoạn sau dễ chịu hơn."
+    }
+  },
+  "축적-축적-속전-확장-만기": {
+    "personality": {
+      "0": "Chỉ chọn những việc đã xong hẳn, sau này mới bình thản báo tin.",
+      "1": "Trong nhóm đông thì như không có mặt, hỏi riêng lại nhận được câu trả lời rất kỹ. Chưa chốt xong thì đang đi xem nhà cũng không nói.",
+      "2": "Đêm sau buổi họp mặt gia đình thì lên giường ngủ sớm.",
+      "3": "Chưa có kết quả thì không cho ai biết kế hoạch.",
+      "4": "Cuối tuần phải có một ngày ở một mình thì thứ Hai mới gặp mọi người được.",
+      "5": "Vừa lo xong việc lớn mà mặt cứ như không nên mãi sau ai cũng ngạc nhiên.",
+      "6": "Kế hoạch đã lập thì người ta có can cũng âm thầm làm tới."
+    },
+    "love": {
+      "0": "Ít lời đấy, nhưng đã quyết thì tiến tới rất nhanh.",
+      "1": "Ngày thường kiệm lời mà thích rồi thì một tuần đã kể hết chuyện đời mình. Khoảng ba tháng sau, mình liên lạc thưa đi trước làm người ta bất ngờ.",
+      "2": "Kế hoạch vẫn giữ riêng trong lòng lại đem kể hết cho người mới gặp vài lần.",
+      "3": "Lúc tìm hiểu nói dồn một hơi, yêu rồi thì trở lại lầm lì như cũ.",
+      "4": "Hợp với kiểu yêu cùng góp vốn rồi thử mở một việc mới.",
+      "5": "Có vẻ đã nguội mà kế hoạch vạch chung lại nhóm lửa lên.",
+      "6": "Người không chịu được lúc im lặng mà cứ tra hỏi thì chẳng đi xa cùng nhau được."
+    },
+    "career": {
+      "0": "Việc mới nhận thì tháng đầu lẳng lặng làm trước được cả đống.",
+      "1": "Âm thầm kiêm việc này việc kia thì nắm cơ hội mà chẳng ai biết. Mấy năm chỉ một việc y nguyên thì trong bụng thấy tẻ ngắt.",
+      "2": "Qua nhiều công ty mà hồ sơ nhìn vẫn chắc nịch.",
+      "3": "Không tin tức gì, bỗng một ngày chức danh đã đổi sang hẳn bậc khác.",
+      "4": "Nhận việc chưa làm bao giờ thì không nói gì, mê mải ôm tới đêm.",
+      "5": "Việc chỉ chuyển mãi một loại giấy trình ký thì cặm cụi mấy cũng không ai biết đến.",
+      "6": "Nhận việc phải liên lạc với nhiều đối tác thì lời mời béo bở tới trước."
+    },
+    "wealth": {
+      "0": "Có chỗ cần tiêu thì lẳng lặng hoãn lại.",
+      "1": "Mạnh ở khoản nhịn tiêu hơn là khoản kiếm thêm. Lúc đồng nghiệp đi nước ngoài chơi thì cặm cụi góp sổ mua nhà, tới khoảng bốn mươi cuốn sổ ấy giúp sức trước tờ hợp đồng nhà.",
+      "2": "Ngày lương không xê dịch thì mới lập được kế hoạch dài mấy năm.",
+      "3": "Tài khoản dài hạn rút ra lằng nhằng thì lại thấy tiện.",
+      "4": "Chuyện sinh lời ai cũng bàn tán thì tới lúc sắp tàn mới để mắt tới.",
+      "5": "Lặng lẽ cất sẵn tiền đủ sống nửa năm, phòng khi hợp đồng đột ngột bị cắt.",
+      "6": "Tầm bốn mươi, số dư dồn lại không tiếng động làm người xung quanh bất ngờ."
+    },
+    "flow": {
+      "0": "Ba mươi tuổi nghe bạn bè cưới xin, dọn nhà, chỉ mình vẫn y như cũ.",
+      "1": "Cứ cặm cụi làm mà chẳng nói với ai nên tin bạn bè đi trước cứ vướng trong lòng. Quãng bốn mươi, tài khoản chắt chiu bấy lâu đã dày hơn của bạn cùng lứa.",
+      "2": "Cuộc sống khấm khá lên muộn mất mấy năm.",
+      "3": "Thời đầu nôn nóng mà đổi việc đang làm thì của để dành tản hết.",
+      "4": "Việc làm trong im lặng được đền đáp dồn vào một năm.",
+      "5": "Bốn mươi mấy tuổi, đem của dành dụm dùng vào đâu sẽ làm đoạn sau đổi khác.",
+      "6": "Nghề tay trái bắt đầu muộn lại ở với mình lâu."
+    }
+  },
+  "축적-축적-속전-확장-조기": {
+    "personality": {
+      "0": "Phải cân nhắc như so tờ khuyến mãi rồi mới nêu ý kiến.",
+      "1": "Nhóm chat gia đình thì chỉ gửi ảnh, còn em mình thì được nhắn riêng cả danh sách đi chợ dài. Tin giảm giá chưa kiểm tra giá thì không truyền đi.",
+      "2": "Hôm đi siêu thị đông người về thì nấu bữa tối cũng thấy quá sức.",
+      "3": "Chưa so hết giá thì không nói mua hay đừng mua.",
+      "4": "Phải có buổi tối một mình đi chợ nấu ăn thì mới thấy vui với cuộc hẹn sau.",
+      "5": "Đang cười mà người ta vẫn bảo khó biết là vui thật hay không.",
+      "6": "Danh sách đi chợ đã chốt thì thấy chữ giảm giá cũng không sửa."
+    },
+    "love": {
+      "0": "Lựa thật kỹ, nhưng chọn xong là nhảy vào liền.",
+      "1": "Có người vừa ý thì mới mười ngày đã biết cả thói quen đi chợ của nhau. Hơn hai tháng sau, tin trả lời của mình cụt đi trước.",
+      "2": "Mới gặp đôi ba lần đã chỉ hết mẹo vun vén nhà cửa của mình.",
+      "3": "Lúc tìm hiểu thì mỗi buổi hẹn so tận ba địa điểm, yêu rồi thì nhắn ít hẳn.",
+      "4": "Hợp với kiểu yêu cùng đi chợ và cùng sắm sửa một góc nhà mới.",
+      "5": "Đang lạnh nhạt mà cùng dạo chợ ở khu mới là phấn chấn lại.",
+      "6": "Người hỏi tới cả chuyện mua gì ở đâu thì không gắn bó lâu được."
+    },
+    "career": {
+      "0": "Nhận việc mới thì tháng đầu mổ xẻ bảng chi phí trước.",
+      "1": "Nhận việc phải so nhiều báo giá một lúc thì nhìn ra cơ hội. Năm nào cũng chỉ một kiểu quyết toán thì ngán rất nhanh.",
+      "2": "Ở mỗi công ty đã qua, chỗ chi phí cắt giảm được vẫn còn ghi trong hồ sơ.",
+      "3": "Tuổi đôi mươi lên một bước lớn, rồi đợi bậc thang kế tiếp.",
+      "4": "Giao đi mở mối giao hàng mới thì lục tìm hăng say như so tờ khuyến mãi.",
+      "5": "Việc chỉ dán mãi một loại hóa đơn thì có tiết kiệm được tiền cũng không ai ghi công.",
+      "6": "Làm việc có nhiều thông tin giá cả qua lại thì nghe được điều kiện ổn trước."
+    },
+    "wealth": {
+      "0": "Chưa đi chợ đã so giá trước.",
+      "1": "Tài bớt đồ trong giỏ còn hơn tài kiếm tiền. Bạn bè mở app gọi đồ ăn thì mình cầm tờ khuyến mãi đi chợ, càng qua năm tháng khoảng cách càng hiện lên ở số dư.",
+      "2": "Lấy ngày lương làm mốc thì ngày đi chợ và ngân sách khớp răm rắp.",
+      "3": "Thú vui lớn là ngắm số dư tiết kiệm dày lên nhờ lệnh chuyển tự động.",
+      "4": "Nhóm chat truyền tin kiếm lời thì đợi ai nấy làm xong mới bắt đầu tìm hiểu.",
+      "5": "Đồ điện trong nhà có hỏng cùng lúc thì vẫn có khoản dành dụm đủ thay ngay.",
+      "6": "Càng nhiều năm trôi qua, bớt giỏ hàng được bao nhiêu thì số dư dày hơn bạn cùng lứa bấy nhiêu."
+    },
+    "flow": {
+      "0": "Hai mươi lăm tuổi mà sổ chi tiêu trong nhà đã sang cuốn thứ hai.",
+      "1": "Ngoài hai mươi có việc làm và lo chi tiêu gọn ghẽ trước. Vào guồng sớm hơn bạn cùng lứa, tới giữa ba mươi thì nghỉ chân một lần.",
+      "2": "Bạn bè còn nhận tiền tiêu vặt thì người này đã đi chợ bằng lương của mình.",
+      "3": "Việc có được từ sớm, vun vén mà theo lâu dài mới là quan trọng.",
+      "4": "Năm nghỉ chân mà chỉ ngồi đếm những thứ đã mất thì càng nghỉ lâu hơn.",
+      "5": "Phần lo được sớm cũng dễ tuột khỏi tay.",
+      "6": "Cuối ba mươi thu xếp lại chuyện nhà cửa chi tiêu một lần thì sau này đỡ bận lòng."
+    }
+  },
+  "축적-축적-속전-심화-만기": {
+    "personality": {
+      "0": "Nhai đi nhai lại tới cùng rồi mới chịu mở miệng.",
+      "1": "Trong phòng chat ai cũng nói thì lặng im, rồi để lại lời khuyên dài cho riêng một người. Tin đồn chưa được xác nhận tới cùng thì không hé răng.",
+      "2": "Hôm bị gọi đi họp suốt ngày thì trên đường về không nói tiếng nào.",
+      "3": "Chưa xét tới tận cùng thì không tán thành mà cũng chẳng phản đối.",
+      "4": "Phải có lúc một mình lặng lẽ cầm lại việc đang làm thì mới ra trước mọi người được.",
+      "5": "Nét mặt ít thay đổi nên có giận cũng chẳng ai nhận ra.",
+      "6": "Ai cũng bảo bỏ đi, nhưng việc đã quyết giữ thì không buông."
+    },
+    "love": {
+      "0": "Đang trầm lặng mà có tình ý là tiến tới không chùn bước.",
+      "1": "Thích rồi thì trong mấy tuần đầu kể hết cả chuyện giữ kín nhiều năm. Hết mấy tuần đó, phía mình lại liên lạc lơi ra trước.",
+      "2": "Gặp chưa mấy lần đã dành hết khoảng thời gian mình cất giữ bấy lâu.",
+      "3": "Lúc tìm hiểu dốc cạn lòng nên yêu rồi thì mỗi ngày nhắn một lần cũng thấy đuối.",
+      "4": "Hợp với kiểu yêu hai người giữ chung một sở thích thật lâu rồi nuôi nó lớn.",
+      "5": "Trông như nguội một dạo, nhưng có chuyện cùng nhau chịu đựng là lại xích gần.",
+      "6": "Người lần nào gặp cũng hỏi “nãy giờ ở đâu” thì cuối cùng cũng bị quay lưng."
+    },
+    "career": {
+      "0": "Việc ai cũng buông mà càng giữ tới cùng thì càng không còn ai thay mình.",
+      "1": "Khoảng thời gian ở lại với một lĩnh vực sau khi người khác đã nghỉ đều thành tay nghề. Đụng hời hợt chỗ này chỗ kia thì chẳng còn gì, ở lại tới cuối mới nhận về phần mình.",
+      "2": "Trụ qua ba năm thì có tiếng là người ở lại sau cùng của lĩnh vực đó.",
+      "3": "Giấy tờ chứng minh thâm niên dài lặng lẽ chống đỡ lúc nói chuyện lương.",
+      "4": "Giữa chừng cứ đổi chỗ thì lỡ mất phần dành cho người ở lại đến cuối.",
+      "5": "Chỗ nào nhìn kết quả đã khép lại trọn vẹn chứ không nhìn lời nói thì ghi công nhanh.",
+      "6": "Việc ôm suốt đêm bị trưởng nhóm đưa lên làm báo cáo của họ thì vẫn không nao núng, hôm sau lại đi làm."
+    },
+    "wealth": {
+      "0": "Lúc mọi người vung tay thì nhịn được tới cùng.",
+      "1": "Không có tài kiếm lớn một phát, nhưng có cái lì là nhất quyết không tiêu. Người ta ùa vào đợt giảm giá còn mình đi ngang qua, những ngày như thế qua bốn mươi quay về thành số dư vững vàng.",
+      "2": "So với thu nhập lên xuống thất thường thì đồng lương ghi rõ ngày dễ chịu hơn nhiều.",
+      "3": "Có tới mấy cuốn sổ đi hết kỳ hạn mà không rút giữa chừng.",
+      "4": "Kiểu sinh lời mới nổi thì nhìn vài năm rồi mới dè dặt đụng tay.",
+      "5": "Khoản chi lớn ngoài dự tính ập tới thì lấy từ tài khoản xưa nay không đụng đến để lo.",
+      "6": "Có tuổi rồi ngoảnh lại, số tiền kiên quyết không tiêu còn dư dả hơn bạn cùng lứa."
+    },
+    "flow": {
+      "0": "Ba mươi tuổi còn một mình ôm cái việc ai cũng đã bỏ đi.",
+      "1": "Đồng nghiệp lần lượt buông tay chuyển chỗ, ở lại thì sợ người ta thấy mình khờ khạo. Qua bốn mươi nhìn lại, nhờ ở tới cùng mà công của việc đó đã về dưới tên mình.",
+      "2": "Được ghi công muộn.",
+      "3": "Đầu ba mươi mà thấy người ta đi cũng gói ghém đi theo thì thời gian đã trụ mất trắng.",
+      "4": "Việc giữ tới cùng, có năm bỗng được đánh giá trọn một lần.",
+      "5": "Tuổi bốn mươi, giữ cái gì tới cùng sẽ quyết định những ngày sau.",
+      "6": "Việc cầm lại ở tuổi bốn mươi lại càng chắc tay hơn."
+    }
+  },
+  "축적-축적-속전-심화-조기": {
+    "personality": {
+      "0": "Ghi sẵn điều muốn nói vào sổ rồi mới mở lời.",
+      "1": "Nhóm chat của phòng thì chỉ đáp gọn một tiếng “vâng”, còn đồng nghiệp vào cùng đợt thì trả lời thật dài. Nghe tin thay đổi nhân sự mà chưa chắc đúng thì không kể lại cho ai.",
+      "2": "Hôm nào công ty có sự kiện phải gặp người cả ngày, về đến nhà là nằm bẹp.",
+      "3": "Chưa gom đủ căn cứ thì chưa giơ tay trong cuộc họp.",
+      "4": "Phải có hôm được ăn trưa một mình thì mới trụ nổi cuộc họp buổi chiều.",
+      "5": "Đồng nghiệp làm chung mười năm vẫn bảo không rõ trong lòng người này nghĩ gì.",
+      "6": "Chọn xong công ty đầu tiên rồi thì ai rủ sang chỗ khác cũng không lung lay."
+    },
+    "love": {
+      "0": "Lòng đã quyết là chủ động đưa tay ra trước, khỏi đắn đo.",
+      "1": "Thích ai thì chưa đầy nửa tháng đã kể luôn cả chuyện sổ tiết kiệm. Qua chừng ba tháng, tin nhắn từ phía mình lại thưa đi trước.",
+      "2": "Mới quen chưa bao lâu đã dùng hết số ngày phép để dành cho người ấy.",
+      "3": "Lúc còn tìm hiểu thì trưa nào cũng nhắn tin, thành đôi rồi thì những tin nhắn ấy im bặt.",
+      "4": "Hợp với kiểu yêu nhau rồi cùng gửi tiết kiệm, cùng đi tìm căn nhà đầu tiên.",
+      "5": "Đang chán mà được đi chơi xa bằng tiền hai đứa cùng góp là lại thấy rung động ngay.",
+      "6": "Gặp người cứ gặng hỏi từng chút chuyện tiền nong thì khó mà quen lâu."
+    },
+    "career": {
+      "0": "Càng làm lâu một việc ở công ty đầu tiên thì chỗ đó càng thành của người này.",
+      "1": "Thời gian bỏ vào một việc ở công ty đầu tiên biến thẳng thành tay nghề. Nhảy hết việc này sang việc kia thì chẳng còn lại gì, ở yên một nơi lâu thì đãi ngộ mới khá lên.",
+      "2": "Vào làm được ba năm thì ai có câu hỏi về việc đó cũng tìm đến bàn người này.",
+      "3": "Mấy chứng chỉ thi dần từng cái cùng số năm gắn bó giúp nói chuyện lương dễ hơn.",
+      "4": "Đổi chỗ làm liên tục thì phần kinh nghiệm góp từng chút một bị đứt đoạn.",
+      "5": "Vào công ty nhìn người bằng con số trong báo cáo thì được công nhận ngay từ những tháng đầu.",
+      "6": "Thức trắng làm cho kịp hạn mà trưởng nhóm đem báo cáo như của mình, hôm sau vẫn đi làm như thường."
+    },
+    "wealth": {
+      "0": "Sổ tiết kiệm đến hạn thì gửi tiếp, hết lần này đến lần khác.",
+      "1": "Nhận lương là tách tiền tiết kiệm ra trước rồi mới tiêu. Trong lúc bạn vào cùng đợt nhảy việc để tăng lương, khoản gửi góp đều ở một chỗ làm đến khoảng ba mươi lăm tuổi đã tạo ra khoảng cách nhìn là thấy.",
+      "2": "Phải hẹn sẵn lệnh chuyển tiền tiết kiệm vào hôm sau ngày lĩnh lương thì mới yên tâm.",
+      "3": "Chỉ cần biết mình có một khoản gửi từ lâu là lòng đã nhẹ.",
+      "4": "Cả phòng đã thử một cách làm tiền sinh lời rồi thì người này mới làm theo sau cùng.",
+      "5": "Đột nhiên có việc cần khoản lớn thì vẫn có quỹ phòng thân riêng để khỏi phải tất toán sổ sớm.",
+      "6": "Càng ở lâu một công ty thì số tiền để dành càng cách xa bạn cùng lứa."
+    },
+    "flow": {
+      "0": "Hai mươi lăm tuổi thì tấm thẻ nhân viên đầu tiên đã quen tay.",
+      "1": "Chọn luôn một con đường ở nơi vào làm từ hồi ngoài hai mươi. Ổn định sớm hơn bạn cùng lứa, rồi khoảng ba mươi lăm tuổi dừng lại một lần khá lâu.",
+      "2": "Lúc bạn cùng khóa còn đang nộp hồ sơ thì đã đi làm ở công ty đầu tiên.",
+      "3": "Quan trọng là nối tiếp được bao lâu những gì đã gom góp ở chỗ làm đầu tiên.",
+      "4": "Cứ đổ hết cho mình về cái năm phải dừng lại thì càng khó quay lại đi làm.",
+      "5": "Có chỗ đứng sớm nên cũng mệt sớm.",
+      "6": "Gần bốn mươi tuổi ngồi cân nhắc lại chỗ làm một lần thì quãng sau dễ thở hơn."
+    }
+  },
+  "축적-축적-만전-확장-만기": {
+    "personality": {
+      "0": "Ngồi nghe một hồi, sắp xếp xong trong đầu rồi mới góp lời.",
+      "1": "Trong nhóm chat thì chỉ đọc chứ không nói, nhưng gọi riêng thì kể chuyện rất lâu. Việc gì không rành thì không vội xen vào.",
+      "2": "Ngày Tết tiếp họ hàng xong thì sang hôm sau người vẫn nặng trịch.",
+      "3": "Chưa nghe cho đủ thì chưa đưa ý mình ra trước.",
+      "4": "Đi dạo hay ngủ trưa gì cũng được, phải nghỉ một mình đã rồi mới muốn đi gặp mọi người.",
+      "5": "Hay được nhận xét là đáng tin nhưng chẳng biết trong bụng nghĩ gì.",
+      "6": "Việc đã quyết thì mất bao lâu cũng không rẽ hướng."
+    },
+    "love": {
+      "0": "Từ từ thành đôi với người đã ở cạnh mình rất lâu.",
+      "1": "Hay nghe người ta kể lúc đầu thấy lầm lì quá, tưởng bị ghét. Quen lâu rồi thì yêu theo kiểu sang tận nhà người ấy thay cả bóng đèn.",
+      "2": "Hay nên duyên với đồng nghiệp đã biết nhau nhiều năm.",
+      "3": "Lời tỏ tình cứ lăn qua lăn lại trong đầu mà không nói ra.",
+      "4": "Tủi thân thì lặng lẽ chịu, rồi một lần trút ra thật nhiều.",
+      "5": "Không nói lời ngọt mà bày tỏ bằng cách đổ đầy bình xăng xe cho người ấy.",
+      "6": "Phải là người hay nói thích mình thì mới chịu mở lòng."
+    },
+    "career": {
+      "0": "Nhận việc mới thì tháng đầu lo làm nền cho thật chắc.",
+      "1": "Được thử nhiều việc khác nhau thì cơ hội có muộn cũng tới. Cứ làm mãi một việc thì ngoài mặt vẫn lặng lẽ làm mà trong lòng đã mệt.",
+      "2": "Có đổi chỗ làm mấy lần thì nhìn hồ sơ vẫn thấy được lòng tin gây dựng ở từng nơi.",
+      "3": "Gần năm mươi tuổi mới lên một lúc mấy bậc và thành người ai cũng tìm.",
+      "4": "Giao cho một phòng mới lập thì mặt hớn hở mà bắt tay vào rất từ tốn.",
+      "5": "Ở chỗ chỉ chuyền tay mãi một loại giấy tờ thì có cặm cụi bao lâu cũng chẳng ai nhắc tên.",
+      "6": "Làm việc phải ngồi lại bàn bạc với nhiều người thì lời mời tốt tự đến trước."
+    },
+    "wealth": {
+      "0": "Không mở ví chạy theo mốt.",
+      "1": "Thu nhập tăng mà cách tiêu vẫn y như hồi hai mươi tuổi. Trong lúc bạn cùng lứa đổi xe đổi nhà thì giữ chặt khoản chi, để rồi tầm năm mươi tuổi thành người có ví thoải mái nhất nhóm.",
+      "2": "Phải có khoản thu về đều ngày thì mới vạch được kế hoạch xa.",
+      "3": "Cuốn sổ tiết kiệm góp hơn mười năm là người bạn dễ chịu nhất.",
+      "4": "Cách kiếm lời mà ai cũng đổ xô vào thì chừng một năm sau mới ngó thử.",
+      "5": "Bạn bè cưới hỏi dồn hết vào một tháng thì phần tiền mừng cũng đã để riêng từ trước.",
+      "6": "Tóc càng bạc thì con số trong sổ cũng chầm chậm vượt lên trước bạn cùng lứa."
+    },
+    "flow": {
+      "0": "Ba mươi tuổi đi họp mặt mà có mặt hay không cũng ít ai để ý.",
+      "1": "Nhìn mấy người bạn nói to vượt lên trước mà buồn vì thấy mình cứ đứng yên một chỗ. Đến gần năm mươi thì đã thành người mà ai có việc lớn cũng gọi đầu tiên.",
+      "2": "Phải muộn hơn người khác mới được để ý đến.",
+      "3": "Ba mươi tuổi mà sốt ruột đòi thay cả tính mình thì đó mới là thiệt nhất.",
+      "4": "Những việc âm thầm lo cho người khác bao năm được cảm ơn dồn vào một năm.",
+      "5": "Ngoài bốn mươi tuổi chọn đứng cạnh ai sẽ làm đổi khác hai mươi năm sau đó.",
+      "6": "Nhận lo việc nhà hay hội nhóm muộn mà trông lại càng vững."
+    }
+  },
+  "축적-축적-만전-확장-조기": {
+    "personality": {
+      "0": "Việc nhà cũng phải xếp xong thứ tự trong đầu rồi mới nói với cả nhà.",
+      "1": "Nhóm chat họ hàng thì trả lời ngắn, còn với bố mẹ thì gọi riêng kể rõ đầu đuôi. Chuyện chưa chắc chắn thì không đem ra nói trong nhà.",
+      "2": "Nhà có việc lớn phải tiếp khách cả ngày thì tối đến chỉ ngồi thừ ra vì kiệt sức.",
+      "3": "Chưa tính hết hoàn cảnh từng người thì chưa góp ý vào chuyện gia đình.",
+      "4": "Đêm cả nhà ngủ rồi, phải được ngồi một mình một lúc thì mới đón nổi ngày mai.",
+      "5": "Có chuyện khó khăn thì người nhà lại là người biết sau cùng.",
+      "6": "Việc nhà đã nhận thì có ai đòi làm thay cũng không buông tay."
+    },
+    "love": {
+      "0": "Từ quen đến yêu phải mất tròn một mùa.",
+      "1": "Lúc đầu trông như chỉ biết lo việc nên hay bị trách là vô tâm. Vài tháng sau thì yêu theo kiểu cùng lo cả giỗ chạp, cưới hỏi bên nhà người ấy.",
+      "2": "Hay thành đôi với người bạn từng cùng gánh chung một việc.",
+      "3": "Làm xong xuôi mọi việc rồi mới tỏ tình.",
+      "4": "Ấm ức thì nén xuống, để rồi một đêm nào đó nói ra hết một lượt.",
+      "5": "Thay vì nhớ ngày kỷ niệm thì tỏ lòng bằng cách xách đồ giúp người ấy trước.",
+      "6": "Phải là người hay nói câu “vất vả rồi” thì lòng mới được nghỉ."
+    },
+    "career": {
+      "0": "Nhận việc mới thì tháng đầu đã xắn vào khiêng phần nặng trước mọi người.",
+      "1": "Ôm nhiều việc cùng lúc thì đường lại mở ra. Lặp đi lặp lại một việc quá lâu thì lòng bỏ đi trước.",
+      "2": "Có sang công ty khác thì những việc đã làm đến cùng vẫn đỡ cho bộ hồ sơ.",
+      "3": "Mới ngoài hai mươi đã gánh một việc lớn rồi leo liền mấy bậc.",
+      "4": "Giao cho việc chưa ai đụng tới thì vui vẻ xắn tay áo bắt đầu.",
+      "5": "Ngồi ở chỗ ngày nào cũng chép lại một cuốn sổ thì công sức lặng lẽ bị vùi mất.",
+      "6": "Ở vị trí trông nom việc của nhiều người thì được mời chỗ tốt trước."
+    },
+    "wealth": {
+      "0": "Để riêng phần cho gia đình trước rồi mới tới phần mình.",
+      "1": "Quen tằn tiện để đỡ đần cả nhà nên tay giữ tiền rất chắc. Thói tiết kiệm từ hồi góp học phí cho em, đến tầm bốn mươi tuổi thành khoản phòng thân đủ để dựa vào.",
+      "2": "Ngày lĩnh lương phải cố định thì mới chia được tiền gửi về nhà và phần của mình.",
+      "3": "Ngoài tiền lo việc nhà, phải có một cuốn sổ cất riêng thì mới thấy thoải mái.",
+      "4": "Bạn cùng lứa đã tính chuyện sinh lời, còn người này lo xong hết việc nhà rồi mới ngó tới.",
+      "5": "Trong tay luôn có một cuốn sổ để đưa ra trước khi nhà cần tiền gấp.",
+      "6": "Đến lúc đặt gánh nặng gia đình xuống thì trong tay đã dư dả hơn bạn cùng lứa."
+    },
+    "flow": {
+      "0": "Hai mươi lăm tuổi đã đứng ra lo cả việc nhà.",
+      "1": "Từ hồi ngoài hai mươi đã gánh việc lớn trong nhà nên định hướng sớm. Vững chân trước bạn cùng lứa, rồi khoảng ba mươi lăm tuổi đặt gánh xuống một lần.",
+      "2": "Bạn bè còn đang tìm việc thì đã đưa tiền sinh hoạt về cho nhà.",
+      "3": "Gánh sớm rồi nên phải biết dành sức để còn đi đường dài.",
+      "4": "Coi năm đặt gánh xuống là thất bại thì lại càng thiệt thêm.",
+      "5": "Gánh nhận sớm thì cũng nặng vai sớm.",
+      "6": "Gần bốn mươi tuổi chia bớt việc đang ôm một lần thì về sau nhẹ người."
+    }
+  },
+  "축적-축적-만전-심화-만기": {
+    "personality": {
+      "0": "Là người chỉ nói ra những câu trả lời đã tự ghép xong trong đầu.",
+      "1": "Mấy tháng liền im lìm trong nhóm chat, nhưng hỏi riêng thì trả lời dài đến giật mình. Điều gì chưa tự mình kiểm tra thì không làm ra vẻ biết.",
+      "2": "Hôm nào ngồi họp lớp đến khuya thì hôm sau để tin nhắn đó đã.",
+      "3": "Chưa có kết luận thì điều mình biết cũng giả như không biết.",
+      "4": "Phải có cuối tuần ở lì một mình thì mới lại nghe máy bạn bè.",
+      "5": "Người quen lâu năm vẫn hay ngạc nhiên hỏi “ủa, có cả mặt này nữa hả”.",
+      "6": "Câu trả lời đã định trong lòng thì bao nhiêu người phản đối cũng không rút lại."
+    },
+    "love": {
+      "0": "Phải qua hết một mùa mới chịu nói thật lòng mình.",
+      "1": "Mấy tháng đầu hay bị nói là chẳng đoán được đang nghĩ gì. Mở lòng rồi thì yêu đến mức trời trở lạnh là lo luôn áo ấm cho người ấy.",
+      "2": "Hay muộn màng thành đôi với người bạn đã chơi mười năm.",
+      "3": "Tỏ tình thì cứ hoãn cho đến phút chót.",
+      "4": "Chuyện buồn lòng giấu rất lâu, đến một ngày mới lấy ra nói một lần.",
+      "5": "Chăm chút câu người ấy lỡ miệng nói ra còn hơn cả ngày kỷ niệm, nhớ để đó rồi lo cho bằng được.",
+      "6": "Phải là người hay nói thích trước thì cánh cửa trong lòng mới hé."
+    },
+    "career": {
+      "0": "Càng âm thầm mài giũa lâu thì càng không ai làm thay được việc đó.",
+      "1": "Thời gian lặng lẽ dồn vào một lĩnh vực trở thành tay nghề thật. Cái gì cũng chỉ chạm qua thì chẳng đọng lại gì, càng ủ lâu thì giá trị càng lộ ra.",
+      "2": "Chừng ba năm sau, người ta tự tìm đến vì cái việc vẫn làm trong im lặng.",
+      "3": "Tấm chứng chỉ chẳng ai hay biết lại có ích muộn màng trong buổi nói chuyện lương.",
+      "4": "Đổi chỗ liên tục thì tay nghề đang dày lên bên trong bị vùi mất trước khi ai kịp thấy.",
+      "5": "Ở nơi nhìn vào kết quả bày ra chứ không nhìn tài ăn nói thì được công nhận đến bất ngờ.",
+      "6": "Thức cả đêm làm xong mà trưởng nhóm nhận là của mình thì cũng chỉ nuốt vào trong."
+    },
+    "wealth": {
+      "0": "Để dành được bao nhiêu thì không nói với ai hết.",
+      "1": "Kiếm được tiền thì quen lặng lẽ cất đi hơn là khoe ra. Khoản gửi có kỳ hạn bỏ vào không một lời lúc bạn bè khoe xe mới, đến tầm năm mươi tuổi thành khoảng cách khiến ai cũng ngạc nhiên.",
+      "2": "Có khoản thu về đúng ngày thì kế hoạch vạch thầm trong đầu mới chạy được.",
+      "3": "Yên lòng nhờ khoản tiền nằm lâu trong một tài khoản không ai biết.",
+      "4": "Cách sinh lời ai cũng đã biết thì vẫn phải tự ngồi tính một hồi lâu rồi mới tham gia.",
+      "5": "Có việc phải chi khoản lớn thì lặng lẽ lấy từ chỗ để dành riêng mà lo xong.",
+      "6": "Qua năm mươi tuổi, mọi người bàn chuyện tiết kiệm thì ngồi cười thầm một mình."
+    },
+    "flow": {
+      "0": "Ba mươi tuổi mà chưa ai biết mình giỏi cái gì.",
+      "1": "Không để lộ tài nên nghe tin bạn bè lên chức thì thấy mình nhỏ lại. Ngoài bốn mươi mới đem ra cho xem thì bạn chơi mười năm cũng phải kêu lên là có tài này từ bao giờ.",
+      "2": "Cái tài được biết đến trễ mất mấy năm.",
+      "3": "Ba mươi tuổi sốt ruột đem khoe thứ còn chưa chín thì tiếc lắm.",
+      "4": "Tay nghề ấp ủ bên trong đến một năm nào đó lộ ra cùng lúc.",
+      "5": "Ngoài bốn mươi tuổi đem điều gì ra cho người ta thấy sẽ làm đổi khác quãng sau.",
+      "6": "Tài khoe muộn lại được người ta nhắc đến lâu hơn."
+    }
+  },
+  "축적-축적-만전-심화-조기": {
+    "personality": {
+      "0": "Chỉ nói với khách những câu đã cân nhắc vài lần trong đầu.",
+      "1": "Gần như không viết gì trong nhóm chat của các chủ quán, nhưng khách quen hỏi thì trả lời cặn kẽ. Việc chưa tự mình trải qua thì ít khi dám chắc.",
+      "2": "Hôm nào đông khách thì kéo cửa cuốn xuống rồi ngồi một mình thật lâu.",
+      "3": "Chưa kiểm tra xong thì không dễ dãi trả lời câu hỏi của khách.",
+      "4": "Phải có một tiếng ở một mình trước giờ mở cửa thì mới tiếp được khách.",
+      "5": "Khách ruột cũng cười bảo chịu, không đoán nổi chủ quán nghĩ gì.",
+      "6": "Thực đơn chọn từ ngày đầu thì mốt có đổi vẫn giữ nguyên."
+    },
+    "love": {
+      "0": "Quen dần rồi yêu người vẫn gặp mãi ở cùng một chỗ.",
+      "1": "Thời gian đầu phản ứng cứ nhàn nhạt nên dễ bị trách là làm người ta buồn. Qua được khúc đó thì yêu theo kiểu lo cho người ấy từng bữa tối.",
+      "2": "Hay thành đôi với bạn cùng xóm từ hồi nhỏ.",
+      "3": "Ôm trong lòng mấy năm rồi mới tỏ tình.",
+      "4": "Chuyện giận hờn cũng ghi lại như ghi sổ bán hàng, rồi nói ra một thể.",
+      "5": "Không tặng quà mà đóng cửa quán rồi nấu một bữa tối nóng hổi để tỏ lòng.",
+      "6": "Ở cạnh người hay nói ra tình cảm thì thấy dễ chịu được lâu."
+    },
+    "career": {
+      "0": "Việc mở ra nho nhỏ mà làm mãi ở một chỗ thì càng lâu càng không ai thế được tay này.",
+      "1": "Giống như giữ một tiệm nhỏ, năm tháng ở yên một chỗ biến thành tay nghề. Bày ra đủ thứ việc thì chẳng còn lại gì, càng giữ lâu thì người tìm đến càng đông.",
+      "2": "Giữ một chỗ chừng ba năm thì mối làm ăn nhớ tên trước tiên.",
+      "3": "Chứng chỉ lấy từ sớm và số năm đi làm là thứ để đưa ra khi bàn chuyện lương.",
+      "4": "Cứ chuyển hết chỗ này sang chỗ khác thì những gì gom góp nho nhỏ bị rơi vãi.",
+      "5": "Ở nơi không nghe lời nói mà nhìn vào thứ đã giữ được lâu thì sớm được công nhận.",
+      "6": "Làm thâu đêm mà trưởng nhóm đứng tên báo cáo thì vẫn lẳng lặng bật đèn làm việc tiếp theo."
+    },
+    "wealth": {
+      "0": "Tiêu một khoản nhỏ xíu cũng ghi vào sổ đàng hoàng.",
+      "1": "Giỏi bớt những khoản chi nhỏ hơn là kiếm món tiền to. Từ hồi hai mươi mấy tuổi đã ghi sổ chi tiêu nhà đặt cạnh sổ quán, đến khoảng bốn mươi thì số dư nhìn vào là thấy khác.",
+      "2": "Doanh thu lúc lên lúc xuống thì vẫn phải định riêng một ngày trả lương cho chính mình mới yên.",
+      "3": "Vững dạ vì có cuốn sổ để lâu năm, tách hẳn với tiền quán.",
+      "4": "Khách bàn chuyện làm tiền sinh lời thì cứ ngồi nghe mãi, rất lâu sau mới bắt đầu.",
+      "5": "Luôn có khoản để riêng, tủ lạnh của quán hỏng là thay được ngay.",
+      "6": "Giữ quán bao nhiêu năm thì sổ tiết kiệm cũng dày hơn bạn cùng lứa bấy nhiêu."
+    },
+    "flow": {
+      "0": "Hai mươi lăm tuổi đã mở cửa một tiệm, dù chỉ là tiệm nhỏ.",
+      "1": "Mới ngoài hai mươi đã bắt đầu nho nhỏ và chọn xong một chỗ. Ổn định sớm, rồi tầm ba mươi lăm tuổi tạm đóng cửa quán một thời gian.",
+      "2": "Bạn bè còn đi thi tuyển thì đã đứng tiếp khách.",
+      "3": "Mở quán sớm rồi thì chuyện quan trọng là giữ được hai mươi năm.",
+      "4": "Coi mấy tháng đóng cửa là sập tiệm thì càng bớt sức để mở lại.",
+      "5": "Khách quen có sớm thì cũng rời đi sớm.",
+      "6": "Gần bốn mươi tuổi sửa sang lại quán một lần thì về sau đỡ vất vả."
+    }
+  }
+}

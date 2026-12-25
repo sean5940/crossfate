@@ -13,6 +13,10 @@ export const OTHER_ORIGIN = "https://preview.crossfate-staging.example";
 
 export const ENV_OPS = { ENABLED_LOCALES: "ko,en" } as const;
 export const ENV_JA = { ENABLED_LOCALES: "ko,en,ja" } as const;
+/** 해설 글이 있어야 하는 언어다. 글 출처의 차례와 같고 언어마다 열 편이다. */
+export const GUIDE_LANGS = ["ko", "en", "ja", "zh-hant", "th", "vi"] as const;
+/** 해설 글이 있는 언어를 모두 켠 설정이다. */
+export const ENV_GUIDES = { ENABLED_LOCALES: GUIDE_LANGS.join(",") } as const;
 export const ENV_KO = {} as const;
 
 /** 지원 언어 9개에서 ko·en 을 뺀 7개. */
