@@ -11,6 +11,7 @@ import { koreanNameCopy, koreanNameHowCopy } from "@/content/korean-name";
 import { methodCopy } from "@/content/method";
 import { lunarCopy } from "@/content/lunar";
 import { isTypePageLocale } from "@/content/type-pages/locales";
+import { zodiacCopy } from "@/content/zodiac";
 import { isBellLocale } from "@/i18n/bell-locales";
 import { isAbroadYearLocale, isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
@@ -20,6 +21,7 @@ import { getMessages } from "@/i18n/messages";
 import { isMethodLocale } from "@/i18n/method-locales";
 import { fmt } from "@/i18n/format";
 import { isSinsalLocale } from "@/i18n/sinsal-locales";
+import { isZodiacLocale } from "@/i18n/zodiac-locales";
 import { compareHeading, compareMetaTitle, findCompare } from "@/lib/compareGuide";
 import { DATE_TOOL_ENTRIES, type DateTool } from "@/lib/date-tools/entries";
 import { sonnalMonthOf } from "@/lib/date-tools/sonnal";
@@ -193,6 +195,9 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "newyear_ddi_index":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiHubPageTitle(locale);
+    case "zodiac":
+      if (!isZodiacLocale(locale)) throw missing(page, locale);
+      return withBrand(zodiacCopy(locale).seo.title, locale);
     case "korean_name":
       if (!isKoreanNameIndexedLocale(locale)) throw missing(page, locale);
       return withBrand(koreanNameCopy(locale).seo.title, locale);
@@ -335,6 +340,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "newyear_ddi_index":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return ddiStoryCopy(locale).hub.title;
+    case "zodiac":
+      if (!isZodiacLocale(locale)) throw missing(page, locale);
+      return zodiacCopy(locale).order.title;
     case "korean_name":
       if (!isKoreanNameIndexedLocale(locale)) throw missing(page, locale);
       return koreanNameCopy(locale).page.title;

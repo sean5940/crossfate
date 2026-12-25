@@ -388,6 +388,7 @@ describe("ADR-0076 상수의 값", () => {
       korean_name_how: ["en", "ja"],
       method: ["ko", "en", "ja"],
       lunar: ["ko", "en", "ja"],
+      zodiac: ["ko", "en", "ja"],
     });
   });
 

@@ -24,6 +24,7 @@ import { methodCopy } from "@/content/method";
 import { lunarCopy } from "@/content/lunar";
 import type { TypePageLocale } from "@/content/type-pages/locales";
 import { abroadYearCopy } from "@/content/year-abroad";
+import { zodiacCopy } from "@/content/zodiac";
 import { isAbroadYearLocale, isBirthYearLocale, type BirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
@@ -31,6 +32,7 @@ import { isKoreanNameIndexedLocale, type KoreanNameIndexedLocale } from "@/i18n/
 import { isLunarLocale } from "@/i18n/lunar-locales";
 import { getMessages } from "@/i18n/messages";
 import { isMethodLocale } from "@/i18n/method-locales";
+import { isZodiacLocale } from "@/i18n/zodiac-locales";
 import { compareNames, findCompare } from "@/lib/compareGuide";
 import { DATE_TOOL_ENTRIES, type DateTool } from "@/lib/date-tools/entries";
 import { EXAMPLE_BIRTH } from "@/lib/date-tools/manse-example";
@@ -187,6 +189,10 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
     if (!isBirthYearLocale(locale)) return { ...base, title: heading };
     const { yearName, yearLine } = BIRTH_YEAR_CARDS[locale];
     return { ...base, title: brokenAround(heading, fmt(yearName, { year: slugOf(page) })), line: yearLine };
+  },
+  zodiac: (page, locale) => {
+    if (!isZodiacLocale(locale)) throw new Error(`${locale} 의 띠 순서 글이 없습니다`);
+    return { file: fileOf(page), ...zodiacCopy(locale).share, art: { kind: "ddi", slugs: ["rat", "ox", "tiger"] } };
   },
   samjae: (page, locale) => ({
     file: fileOf(page),

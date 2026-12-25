@@ -7,9 +7,11 @@ import { NewyearHeadPanel } from "@/components/newyear/NewyearHead";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { calendarCopy } from "@/content/calendar";
 import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
+import { zodiacCopy } from "@/content/zodiac";
 import type { AbroadYear, AbroadYearLocale } from "@/i18n/birth-year-locales";
 import { isKoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { yearInfoPath } from "@/lib/birth-year/years";
+import { ZODIAC_PATH } from "@/lib/zodiac/paths";
 import { CALENDAR_PATH } from "@/lib/calendar/paths";
 import { KOREAN_NAME_PATH } from "@/lib/korean-name/paths";
 import { abroadYearView } from "@/server/birth-year/abroad-view";
@@ -175,6 +177,7 @@ export function AbroadYearSheet({ locale, year, now }: { locale: AbroadYearLocal
           { key: "ddi", href: `/newyear/ddi/${ddiSlugOf(view.branch)}`, label: copy.nav.ddi },
           { key: "ddi_before", href: `/newyear/ddi/${ddiSlugOf(view.previousBranch)}`, label: copy.nav.horse },
           { key: "ddi_index", href: "/newyear/ddi", label: ddiStoryCopy(locale).hub.title },
+          { key: "zodiac", href: ZODIAC_PATH, label: zodiacCopy(locale).entry },
           { key: "birth", href: "/birth", label: copy.nav.birth },
           ...(isKoreanNameIndexedLocale(locale) ? [{ key: "korean_name", href: KOREAN_NAME_PATH, label: KOREAN_NAME_ENTRY[locale].name }] : []),
           { key: "bell", href: "/bell", label: copy.nav.bell },

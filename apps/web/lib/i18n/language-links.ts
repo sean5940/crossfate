@@ -15,9 +15,11 @@ import { isNewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { isSantongLocale } from "@/i18n/santong-locales";
 import { isSinsalLocale } from "@/i18n/sinsal-locales";
+import { isZodiacLocale } from "@/i18n/zodiac-locales";
 import { KOREAN_NAME_HOW_PATH, KOREAN_NAME_PATH } from "@/lib/korean-name/paths";
 import { METHOD_PATH } from "@/lib/method/paths";
 import { LUNAR_PATH } from "@/lib/lunar/paths";
+import { ZODIAC_PATH } from "@/lib/zodiac/paths";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { isGuideLang } from "@/server/guides/guide-types";
 import { SITE_LOCALES, type SiteLocale } from "@/server/seo/locales";
@@ -162,6 +164,7 @@ function translatedRoutes(locale: OperatorLocale): readonly string[] {
     ...koreanNameRoutes(locale),
     ...methodRoutes(locale),
     ...lunarRoutes(locale),
+    ...(isZodiacLocale(locale) ? [ZODIAC_PATH] : []),
     ...(isAbroadYearLocale(locale) ? ABROAD_YEAR_ROUTES : []),
     ...(isGuideLang(locale) ? ["/guides", "/guides/[slug]"] : []),
     ...(isTypePageLocale(locale) ? ["/type"] : []),
@@ -185,10 +188,11 @@ export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string
     ...koreanNameRoutes("ko"),
     ...methodRoutes("ko"),
     ...lunarRoutes("ko"),
+    ZODIAC_PATH,
     ...GROUP_ROUTES,
     "/group/[id]/checkout",
   ],
-  en: [...SHARED_ROUTES, ...SANTONG_ROUTES, ...BELL_ROUTES, ...NEWYEAR_ROUTES, ...NEWYEAR_CARD_ROUTES, ...ABROAD_YEAR_ROUTES, ...koreanNameRoutes("en"), ...methodRoutes("en"), ...lunarRoutes("en"), ...GROUP_ROUTES],
+  en: [...SHARED_ROUTES, ...SANTONG_ROUTES, ...BELL_ROUTES, ...NEWYEAR_ROUTES, ...NEWYEAR_CARD_ROUTES, ...ABROAD_YEAR_ROUTES, ...koreanNameRoutes("en"), ...methodRoutes("en"), ...lunarRoutes("en"), ZODIAC_PATH, ...GROUP_ROUTES],
   ja: translatedRoutes("ja"),
   "zh-hant": translatedRoutes("zh-hant"),
   th: translatedRoutes("th"),
