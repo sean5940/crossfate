@@ -67,11 +67,11 @@ describe("만세력·오늘의 일진·택일 페이지 제목", () => {
   const dateTool = (tool: string): PublicPage => ({ key: `date_tool:${tool}`, kind: "date_tool", slug: tool, paths: new Map(), lastModified: null });
 
   it.each([
-    ["manse", "만세력"],
-    ["iljin", "오늘의 일진"],
-    ["taekil", "택일"],
-  ])("%s 의 제목에는 서비스 이름 꼬리가 붙고 h1 은 이름만 낸다", (tool, name) => {
-    expect(publicPageTitle(dateTool(tool), "ko")).toBe(`${name} · 교차운세`);
+    ["manse", "만세력", "무료 만세력, 사주팔자와 오행·대운표 보기"],
+    ["iljin", "오늘의 일진", "오늘의 일진, 오늘 간지와 음력 날짜"],
+    ["taekil", "택일", "이사·결혼·개업 택일, 내 사주에 맞는 날 고르기"],
+  ])("%s 의 제목은 검색에서 뜻이 통하는 글에 서비스 이름 꼬리가 붙고 h1 은 이름만 낸다", (tool, name, title) => {
+    expect(publicPageTitle(dateTool(tool), "ko")).toBe(`${title} · 교차운세`);
     expect(publicPageHeading(dateTool(tool), "ko")).toBe(name);
   });
 

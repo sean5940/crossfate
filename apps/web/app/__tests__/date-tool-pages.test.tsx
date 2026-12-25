@@ -30,16 +30,15 @@ afterEach(() => {
 });
 
 describe.each([
-  ["/manse", "만세력", "생년월일로 사주 네 기둥과 십신, 지장간, 오행 분포, 대운표를 쉬운 풀이와 함께 무료로 봐요.", MansePage, manseMetadata],
-  ["/iljin", "오늘의 일진", "오늘의 일진과 음력 날짜를 보고, 내 일간과 어떤 관계인지 짧은 하루 글로 읽어요. 무료예요.", IljinPage, iljinMetadata],
-  ["/taekil", "택일", "이사·혼인·개업·계약에 맞는 날을 내 생년월일로 고르고, 날마다 고른 까닭을 읽어요. 무료예요.", TaekilPage, taekilMetadata],
+  ["/manse", "무료 만세력, 사주팔자와 오행·대운표 보기", "생년월일로 사주 네 기둥과 십신, 지장간, 오행 분포, 대운표를 쉬운 풀이와 함께 무료로 봐요.", MansePage, manseMetadata],
+  ["/iljin", "오늘의 일진, 오늘 간지와 음력 날짜", "오늘의 일진과 음력 날짜를 보고, 내 일간과 어떤 관계인지 짧은 하루 글로 읽어요. 무료예요.", IljinPage, iljinMetadata],
+  ["/taekil", "이사·결혼·개업 택일, 내 사주에 맞는 날 고르기", "이사·혼인·개업·계약에 맞는 날을 내 생년월일로 고르고, 날마다 고른 까닭을 읽어요. 무료예요.", TaekilPage, taekilMetadata],
 ] as const)("%s 라우트", (path, name, description, Page, generateMetadata) => {
   it("한국어로 열면 화면을 내고 검색 제목과 설명을 단다", async () => {
     await expect(Page(paramsOf("ko"))).resolves.toBeTruthy();
     const title = `${name} · 교차운세`;
-    const { entry } = dateToolCopy("ko").tools[path.slice(1) as DateTool];
-    // 대화방에서 보이는 제목은 이름 뒤에 무엇을 하는 화면인지 잇는다.
-    expect(await generateMetadata(paramsOf("ko"))).toMatchObject({ title, description, openGraph: { title: `${name}: ${entry}`, description, url: path } });
+    // 대화방에서 보이는 제목에는 서비스 이름을 잇지 않는다. 이름은 `og:site_name` 이 알린다.
+    expect(await generateMetadata(paramsOf("ko"))).toMatchObject({ title, description, openGraph: { title: name, description, url: path } });
   });
 
   it("색인을 열면 접두어 없는 대표 주소와 여섯 언어의 대체 주소를 낸다", async () => {
