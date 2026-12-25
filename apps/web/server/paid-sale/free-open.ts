@@ -7,6 +7,7 @@
  *
  * 「모두 무료」라고 적은 글은 이 값을 읽지 않는다. 다시 유료로 바꾸려면 먼저 약관을 개정해 알리고(`i18n/legal/free-open-revision.json`)
  * 첫 화면 문답(`i18n/{ko,en}/faq.json`)과 궁합 소개·초대 안내(`i18n/{ko,en}/ui.json` 의 `home.match`·`invite.lead`)를 함께 고친다.
+ * 산 궁합의 공유 안내(언어마다 `ui.json` 의 `share.match.note`)에서 「두 사람 각자의 결과」 도 뺀다. 궁합 화면이 상대의 결과로 가는 링크를 걷어 이제 맞지 않는다.
  */
 
 export const FREE_OPEN: boolean = true;

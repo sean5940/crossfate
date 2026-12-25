@@ -24,6 +24,7 @@ import { DeleteMatch, DeleteReading } from "@/components/DeleteReading";
 import { AREA_CLASS } from "@/components/fortune-calendar/area-style";
 import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
+import { ScrollToHash } from "@/components/fortune-calendar/ScrollToHash";
 import { WeekArea, WeekNotices } from "@/components/fortune-calendar/WeekArea";
 import { YearMatchLine } from "@/components/fortune-calendar/YearMatchLine";
 import { periodDeepMessages, weekAreaMessages, yearMatchTitle } from "@/components/fortune-calendar/messages";
@@ -73,6 +74,7 @@ import { periodCheckoutPath } from "@/server/fortune-calendar/products";
 import { isPhaseReleased } from "@/server/fortune-calendar/release";
 import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
 import { matchHasPurchase, matchOwnership } from "@/server/invite/match-owner";
+import { isMyTest } from "@/server/invite/same-person";
 import { matchPageMode } from "@/server/open-step/legacy-body-gate";
 import { getReportView } from "@/server/open-step/report-view";
 import { isFreeOpen } from "@/server/paid-sale/free-open";
@@ -82,8 +84,8 @@ import { FreeOpenReport } from "@/components/paid-sale/FreeOpenReport";
 /** 이름이 길면 두 버튼이 같은 폭 안에서 줄을 바꾼다. */
 const RESULT_LINK_CLASS = "min-w-0 flex-1 [overflow-wrap:anywhere]";
 
-/** 이번 주 자리의 뒤 조각이다. 지난 주를 고르면 화면이 새로 열리므로 이 자리로 바로 간다. */
-const WEEK_MORE_ID = "week-more";
+/** 고른 지난 주의 자리다. 지난 주를 고르면 화면이 새로 열리므로 이 자리로 바로 간다. */
+const WEEK_PICKED_ID = "week-picked";
 
 type Params = {
   params: Promise<{ locale: string; id: string }>;
@@ -176,7 +178,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
     const paidWeek = weekView.paid?.kind === "week" ? weekView.paid.week : null;
     // pastItem 은 함수라 클라이언트 컴포넌트로 넘기지 못한다. 목록 라벨은 여기서 만든다.
     const { pastItem, ...currentMessages } = periodDeepMessages(calendarCopy, "week-deep", weekView.current.periodKey, true);
-    const items = weekView.pastWeeks.map((key) => ({ periodKey: key, label: pastItem(key), href: `${matchPath}?week=${key}${freeOpen ? `#${WEEK_MORE_ID}` : ""}` }));
+    const items = weekView.pastWeeks.map((key) => ({ periodKey: key, label: pastItem(key), href: `${matchPath}?week=${key}${freeOpen ? `#${WEEK_PICKED_ID}` : ""}` }));
     const selected = weekView.selected;
     const { pastItem: _unusedPastItem, ...selectedMessages } = periodDeepMessages(
       calendarCopy,
@@ -201,13 +203,19 @@ export default async function MatchPage({ params, searchParams }: Params) {
           selected={selected?.periodKey}
         />
         {selected !== null && (
-          <PeriodDeepArea
-            key={selected.periodKey}
-            view={selected}
-            messages={selectedMessages}
-            buyHref={buyHref}
-            showPaidNotice={paidWeek === selected.periodKey}
-          />
+          <>
+            {/* 영역을 감싸면 그 안의 첫 영역이 되어 솔기 선을 잃는다. 그래서 바로 앞에 자리 표지만 둔다. */}
+            <div id={WEEK_PICKED_ID}>
+              <ScrollToHash id={WEEK_PICKED_ID} />
+            </div>
+            <PeriodDeepArea
+              key={selected.periodKey}
+              view={selected}
+              messages={selectedMessages}
+              buyHref={buyHref}
+              showPaidNotice={paidWeek === selected.periodKey}
+            />
+          </>
         )}
       </>
     );
@@ -222,7 +230,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
     if (freeOpen) {
       weekMoreBlock = (
         <Patch tone="kr-saemosi" weave>
-          <section id={WEEK_MORE_ID} className={`${AREA_CLASS} scroll-mt-6 *:first:mt-0!`}>
+          <section className={`${AREA_CLASS} *:first:mt-0!`}>
             <WeekNotices view={weekView} messages={weekMessages} />
           </section>
           {periods}
@@ -269,6 +277,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
     ...(ownsA ? [{ id: match.a, name: nameA }] : []),
     ...(ownsB ? [{ id: match.b, name: nameB }] : []),
   ];
+  const boardCopy = friendBoardCopy(locale);
   const ownArea = (
     <>
       {ownResults.length > 0 && (
@@ -284,11 +293,12 @@ export default async function MatchPage({ params, searchParams }: Params) {
         <DeleteMatch
           matchId={id}
           locale={locale}
-          t={{ ...ui.deleteReading, ...friendBoardCopy(locale).deleteMatch }}
+          t={{ ...ui.deleteReading, ...boardCopy.deleteMatch }}
           summaryUxKey={friendBoardUxKey("02", "delete_match")}
         />
       )}
-      {ownId && <DeleteReading readingId={ownId} locale={locale} t={ui.deleteReading} />}
+      {/* 바로 위 칸과 헷갈리지 않게 누구의 결과인지 적는다. */}
+      {ownId && <DeleteReading readingId={ownId} locale={locale} t={{ ...ui.deleteReading, ...boardCopy.deleteMine }} />}
     </>
   );
 
@@ -392,7 +402,9 @@ export default async function MatchPage({ params, searchParams }: Params) {
   // 무료 열기에서는 점수 바로 뒤가 다음 사람을 부르는 자리다. 초대받은 사람은 자기 링크를 보내고 링크만 받은 사람은 자기 궁합을 보러 간다.
   // 두 경우 모두 공유 상자를 끝으로 내린다. 산 궁합은 공유 상자가 다시 여는 유일한 길이라 자리를 바꾸지 않는다.
   const visitorFirst = freeOpen && boardId === null;
-  const nextFirst = !freeOpen || ownsA ? null : ownsB ? (
+  // 카카오톡 안에서 자기 링크를 시험한 사람은 초대한 사람이기도 하다. 만든 사람과 같은 차례로 보인다.
+  const testedMyself = ownsB && isMyTest(b, a, new Set([match.b]));
+  const nextFirst = !freeOpen || ownsA || testedMyself ? null : ownsB ? (
     <GuestLinkPatch
       locale={locale}
       myId={match.b}
