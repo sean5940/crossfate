@@ -478,3 +478,27 @@ html:lang(vi) {
     animation: none;
   }
 }
+
+/*
+ * 사주 계산 방법 쪽의 해시계다. 그림이 화면에 들어오면 그림자가 시계의 시각에서 고친 시각으로 옮겨 간다.
+ * 옮겨 갈 거리는 `components/method/figures.tsx` 가 넘긴다. 스크롤에 붙는 움직임을 모르는 브라우저와 움직임을 줄인 사람은 끝 장면을 본다.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .method-dial {
+      view-timeline-name: --method-dial;
+    }
+
+    .method-shade-to {
+      animation: method-shade linear both;
+      animation-timeline: --method-dial;
+      animation-range: entry 45% entry 100%;
+    }
+  }
+}
+
+@keyframes method-shade {
+  from {
+    transform: translate(var(--shade-x), var(--shade-y));
+  }
+}
