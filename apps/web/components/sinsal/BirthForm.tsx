@@ -7,7 +7,7 @@
 import type { JSX } from "react";
 
 import { KR_CAPTION, KR_LABEL, KR_PRIMARY_BUTTON, KrIcon } from "@/components/newyear/kr-ui";
-import { FIELD_CLASS, FIELD_ERROR_CLASS } from "@/components/ui/Field";
+import { FIELD_COMPACT_CLASS, FIELD_ERROR_CLASS } from "@/components/ui/Field";
 import type { SinsalBirthDraft, SinsalCalendar } from "@/lib/sinsal/birth";
 
 import { useSinsal } from "./SinsalProvider";
@@ -36,8 +36,9 @@ const ERRORS = {
 
 const ERROR_ID = "sinsal-birth-error";
 
-export function BirthForm({ button, uxKey }: { button: string; uxKey: (name: string) => string }): JSX.Element {
+export function BirthForm({ button, ux }: { button: string; ux: string }): JSX.Element {
   const { draft, change, error, pending, submit } = useSinsal();
+  const uxKey = (name: string) => `${ux}.${name}`;
   const wrong = (part: keyof SinsalBirthDraft) => error !== null && error !== "load" && (error !== "empty" || draft[part].trim() === "");
   return (
     <form
@@ -64,7 +65,7 @@ export function BirthForm({ button, uxKey }: { button: string; uxKey: (name: str
                 onChange={(event) => change({ [part]: event.target.value.replace(/\D/g, "") })}
                 aria-invalid={wrong(part) || undefined}
                 aria-describedby={error === null ? undefined : ERROR_ID}
-                className={`${FIELD_CLASS} px-3!`}
+                className={`${FIELD_COMPACT_CLASS} px-3!`}
               />
               <span className={KR_LABEL}>{word}</span>
             </label>
@@ -79,7 +80,7 @@ export function BirthForm({ button, uxKey }: { button: string; uxKey: (name: str
             data-ux-key={uxKey("calendar")}
             value={draft.calendar}
             onChange={(event) => change({ calendar: event.target.value as SinsalCalendar })}
-            className={`${FIELD_CLASS} px-3!`}
+            className={`${FIELD_COMPACT_CLASS} px-3!`}
           >
             {CALENDARS.map(({ value, name }) => (
               <option key={value} value={value}>
@@ -96,7 +97,7 @@ export function BirthForm({ button, uxKey }: { button: string; uxKey: (name: str
             data-ux-key={uxKey("time")}
             value={draft.time}
             onChange={(event) => change({ time: event.target.value })}
-            className={`${FIELD_CLASS} px-3!`}
+            className={`${FIELD_COMPACT_CLASS} px-3!`}
           />
         </label>
       </div>

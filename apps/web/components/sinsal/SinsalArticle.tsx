@@ -21,7 +21,8 @@ import { SinsalFrame } from "./SinsalFrame";
 import { SinsalProvider } from "./SinsalProvider";
 import { WonjinSigns } from "./WonjinSigns";
 
-const key = (name: string) => `ux.sinsal.02.${name}`;
+const UX = "ux.sinsal.02";
+const key = (name: string) => `${UX}.${name}`;
 
 function Section({ title, texts, children }: { title: string; texts: readonly string[]; children?: ReactNode }): JSX.Element {
   return (
@@ -69,13 +70,13 @@ export function SinsalArticle({ locale, slug }: { locale: SinsalLocale; slug: Ca
             </Patch>
             <Patch tone="kr-saemosi">
               <h2 className={`${KR_HEADLINE} mb-3`}>내 사주에 있을까</h2>
-              <BirthForm button={`${josa(name, "이")} 있는지 보기`} uxKey={key} />
+              <BirthForm button={`${josa(name, "이")} 있는지 보기`} ux={UX} />
             </Patch>
           </PatchGrid>
 
-          <MeaningResult slug={slug} uxKey={key} />
+          <MeaningResult slug={slug} ux={UX} />
 
-          {slug === "wonjinsal" ? <WonjinSigns uxKey={key} /> : null}
+          {slug === "wonjinsal" ? <WonjinSigns ux={UX} /> : null}
 
           <Section title={`${name} 뜻`} texts={page.meaning} />
           <Section title={`${name} 찾는 법`} texts={page.find}>

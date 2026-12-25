@@ -11,9 +11,10 @@ import { animalOf, josa } from "@/lib/sinsal/words";
 
 const partnerOf = (branch: Branch): Branch => BRANCHES.find((other) => isWonjinPair(branch, other))!;
 
-export function WonjinSigns({ uxKey }: { uxKey: (name: string) => string }): JSX.Element {
+export function WonjinSigns({ ux }: { ux: string }): JSX.Element {
   const [signs, setSigns] = useState<readonly [Branch | "", Branch | ""]>(["", ""]);
   const [one, two] = signs;
+  const uxKey = (name: string) => `${ux}.${name}`;
   const pick = (index: 0 | 1, value: Branch) => setSigns(index === 0 ? [value, two] : [one, value]);
   return (
     <div>

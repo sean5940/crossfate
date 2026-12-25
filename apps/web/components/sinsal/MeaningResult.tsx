@@ -12,12 +12,14 @@ import { josa } from "@/lib/sinsal/words";
 
 import { CardLines } from "./CardLines";
 import { ChartNotes } from "./ChartNotes";
+import { Pillars } from "./Pillars";
 import { useSinsal } from "./SinsalProvider";
 
 const OTHERS = 3;
 
-export function MeaningResult({ slug, uxKey }: { slug: CardSlug; uxKey: (name: string) => string }): JSX.Element | null {
+export function MeaningResult({ slug, ux }: { slug: CardSlug; ux: string }): JSX.Element | null {
   const { outcome, asked } = useSinsal();
+  const uxKey = (name: string) => `${ux}.${name}`;
   const top = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (asked === 0) return;
@@ -42,6 +44,9 @@ export function MeaningResult({ slug, uxKey }: { slug: CardSlug; uxKey: (name: s
             {verdictWords(result)}
           </p>
           {note === null ? null : <p className={`${KR_BODY} mt-1`}>{note}</p>}
+          <div className="mt-4">
+            <Pillars pillars={chart.pillars} lit={result.spots} uxKey={uxKey("pillars")} />
+          </div>
           <ul data-ux-key={uxKey("ways")} className={`mt-4 grid gap-3 ${lines.length > 1 ? "min-[560px]:grid-cols-2" : ""}`}>
             {lines.map(({ key, name: way, found, text }) => (
               <li key={key} className={`border-l-4 pl-3 ${found ? "border-(--kr-jagae)" : "border-(--kr-ink-muted)"}`}>
@@ -56,7 +61,7 @@ export function MeaningResult({ slug, uxKey }: { slug: CardSlug; uxKey: (name: s
         </Patch>
         {others.length === 0 ? null : (
           <Patch tone="kr-saemosi">
-            <h2 className={`${KR_BRAND} mb-2`}>{isHeld(result) ? "함께 든 다른 패" : "대신 이런 패가 들었어요"}</h2>
+            <h2 className={`${KR_BRAND} mb-2`}>{isHeld(result) ? "함께 든 다른 패" : "내 사주에는 이런 패가 들었어요"}</h2>
             <CardLines
               uxKey={uxKey("other")}
               cards={others.map((other) => ({
