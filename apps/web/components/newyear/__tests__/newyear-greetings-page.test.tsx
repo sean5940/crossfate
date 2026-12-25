@@ -3,7 +3,7 @@
 import { JSDOM } from "jsdom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { greetingsCopy, type GreetingLine } from "@/content/newyear-greetings";
+import { KO_GREETINGS, type GreetingLine } from "@/content/newyear-greetings";
 import cardGreetingsByLocale from "@/content/newyear/card-greetings.json";
 import { koreanEnglishPage, koreanOnlyPage } from "@/i18n/korean-only";
 import { NEWYEAR_GREETINGS_LOCALES } from "@/i18n/newyear-greetings-locales";
@@ -57,7 +57,7 @@ async function open(path = PATH): Promise<Document> {
   return new JSDOM(html).window.document as Document;
 }
 
-const ko = greetingsCopy("ko");
+const ko = KO_GREETINGS;
 const groupLines = ko.groups.flatMap(({ lines }) => lines);
 const all: readonly GreetingLine[] = [...ko.hero, ...groupLines, ...ko.seollal.lines, ...ko.care.lines];
 const textIn = (document: Document, id: string) => document.getElementById(id)?.textContent ?? null;

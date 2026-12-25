@@ -66,6 +66,13 @@ function jsonLdOf(locale: NewyearCardLocale): readonly string[] {
   ].filter((block) => block !== null);
 }
 
+/** 인사말 쪽으로 가는 링크다. 그 쪽의 글을 카드에 싣지 못하는 언어에서는 null 이다. */
+function moreLines(locale: NewyearCardLocale): { href: string; label: string } | null {
+  if (!isNewyearGreetingsLocale(locale)) return null;
+  const label = greetingsCopy(locale).cardEntry;
+  return label === null ? null : { href: newyearGreetingsPath(locale), label };
+}
+
 export default async function NewyearCardPage({ params }: { params: Params }): Promise<JSX.Element> {
   const locale = await cardLocale(params);
   const stories = await loadDdiStories(locale);
@@ -98,7 +105,7 @@ export default async function NewyearCardPage({ params }: { params: Params }): P
         animals={animals}
         lines={cardGreetings(locale)}
         hubPath={newyearDdiHubPath(locale)}
-        more={isNewyearGreetingsLocale(locale) ? { href: newyearGreetingsPath(locale), label: greetingsCopy(locale).cardEntry } : null}
+        more={moreLines(locale)}
         address={`${address.host}${address.pathname}`}
         limits={CARD_LIMITS[locale]}
       />

@@ -1,15 +1,16 @@
-/** 연말·새해 인사말 모음이다. 글을 마친 언어(`NEWYEAR_GREETINGS_LOCALES`)에만 있고 다른 언어는 404 다. */
+/** 연말·새해 인사말 모음이다. 해외 언어에서는 한국말 새해 인사를 알려 준다. 글을 마친 언어(`NEWYEAR_GREETINGS_LOCALES`)에만 있고 다른 언어는 404 다. */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import type { JSX } from "react";
 
+import { GreetingAbroad } from "@/components/newyear/GreetingAbroad";
 import { GreetingSheet } from "@/components/newyear/GreetingSheet";
 import { newyearPageLocale } from "@/components/newyear/newyear-page";
 import { NewyearFrame } from "@/components/newyear/NewyearFrame";
 import { NewyearBar } from "@/components/newyear/NewyearHead";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
-import { greetingsCopy } from "@/content/newyear-greetings";
+import { abroadGreetings, KO_GREETINGS } from "@/content/newyear-greetings";
 import { isNewyearGreetingsLocale, type NewyearGreetingsLocale } from "@/i18n/newyear-greetings-locales";
 import { greetingTime } from "@/server/newyear/greeting-season";
 import { NEWYEAR_GREETINGS_PATH, newyearInputPath } from "@/server/newyear/paths";
@@ -31,13 +32,18 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function NewyearGreetingsPage({ params }: { params: Params }): Promise<JSX.Element> {
   const locale = await greetingsLocale(params);
+  const time = greetingTime(new Date());
   return (
     <NewyearFrame locale={locale} path={NEWYEAR_GREETINGS_PATH}>
       {newyearGreetingsJsonLd(locale).map((json) => (
         <JsonLdScript key={json} json={json} />
       ))}
       <NewyearBar locale={locale} backHref={newyearInputPath(locale)} backUxKey="ux.newyear_greetings.01.back" />
-      <GreetingSheet locale={locale} copy={greetingsCopy(locale)} time={greetingTime(new Date())} />
+      {locale === "ko" ? (
+        <GreetingSheet locale={locale} copy={KO_GREETINGS} time={time} />
+      ) : (
+        <GreetingAbroad locale={locale} copy={abroadGreetings(locale)} time={time} />
+      )}
     </NewyearFrame>
   );
 }

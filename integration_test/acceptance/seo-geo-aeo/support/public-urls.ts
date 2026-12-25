@@ -81,9 +81,9 @@ export function newyearCardCount(l: string): number {
   return l === "ko" || l === "en" ? 1 : 0;
 }
 
-/** 연말·새해 인사말(`/newyear/greetings`)의 수다. 한국어만 1이다. */
+/** 연말·새해 인사말(`/newyear/greetings`)의 수다. 이 시험이 보는 언어 가운데 한국어와 영어가 1이다. */
 export function newyearGreetingsCount(l: string): number {
-  return l === "ko" ? 1 : 0;
+  return l === "ko" || l === "en" ? 1 : 0;
 }
 
 /** 토정비결 조견표(`/newyear/tojeong`)의 수다. 이 시험이 보는 언어 가운데 한국어와 영어가 1이다. */
