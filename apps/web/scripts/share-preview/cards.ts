@@ -4,6 +4,9 @@ import { listPublicPages } from "@/server/seo/public-pages";
 import { defaultShareCard, shareCardHash, shareCardPath, type ShareCard } from "@/server/seo/share-card";
 import { birthShareCard, shareCardOf } from "@/server/seo/share-cards";
 
+/** 그림 한 장의 크기 한도다. */
+export const SHARE_PREVIEW_MAX_BYTES = 60_000;
+
 export interface ShareCardFile {
   locale: SiteLocale;
   card: ShareCard;

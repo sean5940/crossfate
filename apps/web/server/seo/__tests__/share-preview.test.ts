@@ -10,7 +10,7 @@ import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getMessages } from "@/i18n/messages";
-import { listShareCards, type ShareManifest } from "@/scripts/share-preview/cards";
+import { listShareCards, SHARE_PREVIEW_MAX_BYTES, type ShareManifest } from "@/scripts/share-preview/cards";
 
 import { SITE_LOCALES } from "../locales";
 import { listPublicPages, type PublicPageKind } from "../public-pages";
@@ -81,14 +81,14 @@ describe("공유 미리보기", () => {
     }
   });
 
-  it("저장소의 그림이 지금 내용으로 그린 1200×630 JPEG 이고 150KB 를 넘지 않는다", async () => {
+  it("저장소의 그림이 지금 내용으로 그린 1200×630 JPEG 이고 60KB 를 넘지 않는다", async () => {
     const cards = listShareCards();
     expect(manifest.images).toEqual(Object.fromEntries(cards.map((card) => [card.path, card.hash])));
     for (const { path: at } of cards) {
       const bytes = readPublic(at);
       const { format, width, height } = await sharp(bytes).metadata();
       expect({ format, width, height }, at).toEqual({ format: "jpeg", ...SHARE_PREVIEW_SIZE });
-      expect(bytes.length, at).toBeLessThanOrEqual(150_000);
+      expect(bytes.length, at).toBeLessThanOrEqual(SHARE_PREVIEW_MAX_BYTES);
     }
   });
 
@@ -118,7 +118,8 @@ describe("공유 미리보기", () => {
   });
 
   it("그 언어판이 없는 페이지는 기본 그림을 단다", () => {
-    const koreanOnly = allPages().find((page) => page.kind === "date_tool");
+    const koreanOnly = listPublicPages({ ENABLED_LOCALES: "ko" }).find((page) => page.kind === "date_tool");
+    expect(koreanOnly?.paths.has("en")).toBe(false);
     expect(imageOf(sharePreview(koreanOnly ?? null, "en", { title: "t", description: "d" })).url).toMatch(/^\/og\/en\/home\.jpg\?v=[0-9a-f]{8}$/);
     expect(imageOf(sharePreview(null, "ko", { title: "t", description: "d" })).url).toMatch(/^\/og\/ko\/home\.jpg\?v=/);
   });

@@ -27,7 +27,7 @@ import { runAsEntry } from "../ops/ops-cli.ts";
 import type { OpsResult } from "../ops/ops-cli.ts";
 import { ART_HEIGHT, ART_WIDTH, box, COLOR, drawArt, SEAM } from "./art.mts";
 import type { Box } from "./art.mts";
-import { listShareCards } from "./cards.ts";
+import { listShareCards, SHARE_PREVIEW_MAX_BYTES } from "./cards.ts";
 import type { ShareCardFile, ShareManifest } from "./cards.ts";
 
 const PUBLIC_DIR = fileURLToPath(new URL("../../public/", import.meta.url));
@@ -65,12 +65,12 @@ function wordsOf(text: string, locale: SiteLocale): string[] {
   return words;
 }
 
-/** 태국어 사주, 수비학, 생명수, 서양이다. 점성술 두 이름은 길어서 「점성술」 뒤에서 나눌 수 있게 둔다. */
-const THAI_NAMES = ["ปาจื้อ", "เลขศาสตร์", "เลขชีวิต", "ตะวันตก"];
+/** 태국어 사주, 수비학, 생명수, 서양, 개업이다. 점성술 두 이름은 길어서 「점성술」 뒤에서 나눌 수 있게 둔다. */
+const THAI_NAMES = ["ปาจื้อ", "เลขศาสตร์", "เลขชีวิต", "ตะวันตก", "เปิดร้าน"];
 
-/** 사전에 없어 갈리는 이름(체계 이름, 삼재, 음력설)은 통째로 한 조각이다. */
+/** 사전에 없어 갈리는 이름(체계 이름, 삼재, 음력설, 일간)은 통째로 한 조각이다. */
 function segmentsOf(text: string, locale: SiteLocale): { segment: string; isWordLike: boolean }[] {
-  const names = locale === "th" ? THAI_NAMES : [...SYSTEM_SLUGS.flatMap((slug) => findGuide(locale, slug)?.name ?? []), "\u4e09\u707d", "\u65e7\u6b63\u6708"];
+  const names = locale === "th" ? THAI_NAMES : [...SYSTEM_SLUGS.flatMap((slug) => findGuide(locale, slug)?.name ?? []), "\u4e09\u707d", "\u65e7\u6b63\u6708", "\u65e5\u5e72"];
   const dictionary = new Intl.Segmenter(locale === "zh-hant" ? "zh-Hant" : locale, { granularity: "word" });
   const parts = text.split(new RegExp(`(${names.join("|")})`, "u"));
   return parts.flatMap((part) =>
@@ -89,11 +89,14 @@ function sticksTo(before: string, segment: string, locale: SiteLocale): boolean 
 /** 붙는 공백은 줄을 나눈 뒤에는 보통 공백이다. */
 const plain = (word: string): string => word.replaceAll("\u00a0", " ");
 
+/** 태국어와 베트남어는 글자 위아래에 부호가 붙어 줄 사이를 넓힌다. */
+const lineHeightOf = (locale: SiteLocale): number => (locale === "th" || locale === "vi" ? 1.34 : 1.24);
+
 /** 낱말 묶음을 폭 안에서 흐르게 놓는다. */
 function flowBox(words: readonly string[], locale: SiteLocale, size: number, width: number): Box {
   const spaced = locale === "ko" || locale === "en" || locale === "vi";
   return box(
-    { flexWrap: "wrap", width, columnGap: spaced ? Math.round(size * 0.26) : 0, fontSize: size, lineHeight: locale === "th" || locale === "vi" ? 1.34 : 1.24 },
+    { flexWrap: "wrap", width, columnGap: spaced ? Math.round(size * 0.26) : 0, fontSize: size, lineHeight: lineHeightOf(locale) },
     words.map((word) => box({ whiteSpace: "pre", flexShrink: 0 }, plain(word))),
   );
 }
@@ -115,15 +118,22 @@ async function balance(words: readonly string[], locale: SiteLocale, size: numbe
   return flowBox(words, locale, size, high);
 }
 
-/** 칸에 들어가는 가장 큰 글자를 고른다. 한 낱말이 칸보다 넓으면 흐르게 놓아도 넘치므로 낱말 폭도 잰다. */
+/**
+ * 두 줄에 들어가는 가장 큰 글자를 고른다. 두 줄로는 너무 작아지는 긴 제목만 세 줄까지 쓴다.
+ * 한 낱말이 칸보다 넓으면 흐르게 놓아도 넘치므로 낱말 폭도 잰다.
+ */
 async function fitTitle(text: string, locale: SiteLocale, fonts: Fonts): Promise<Box> {
   const lines = text.split("\n").map((line) => wordsOf(line, locale));
   const stack = (children: readonly Box[]): Box => box({ flexDirection: "column", width: TITLE.width }, children);
-  for (const size of TITLE.sizes) {
-    const widest = Math.max(...(await Promise.all(lines.flat().map((word) => widthAt(plain(word), size, fonts)))));
-    if (widest > TITLE.width) continue;
-    const height = await heightOf(stack(lines.map((words) => flowBox(words, locale, size, TITLE.width))), TITLE.width, fonts);
-    if (height <= TITLE.height) return stack(await Promise.all(lines.map((words) => balance(words, locale, size, widest, fonts))));
+  for (const most of [2, 3]) {
+    for (const size of TITLE.sizes) {
+      const widest = Math.max(...(await Promise.all(lines.flat().map((word) => widthAt(plain(word), size, fonts)))));
+      if (widest > TITLE.width) continue;
+      const height = await heightOf(stack(lines.map((words) => flowBox(words, locale, size, TITLE.width))), TITLE.width, fonts);
+      if (height > TITLE.height || height > size * lineHeightOf(locale) * (most + 0.5)) continue;
+      if (most > 2) console.warn(`${locale} 세 줄: ${text.replaceAll("\n", " / ")}`);
+      return stack(await Promise.all(lines.map((words) => balance(words, locale, size, widest, fonts))));
+    }
   }
   throw new Error(`제목이 칸에 들어가지 않는다: ${text}`);
 }
@@ -147,7 +157,7 @@ async function sheetOf({ card, locale }: ShareCardFile, fonts: Fonts): Promise<B
         patch("kr-saemosi", { flex: 1, alignItems: "center", padding: "0 48px" }, await fitTitle(card.title, locale, fonts)),
         box({ height: 100, gap: SEAM }, [
           patch("kr-hongwha", { alignItems: "center", padding: "0 34px", flexShrink: 0, color: COLOR["kr-saemosi"], fontSize: 36, whiteSpace: "nowrap" }, getMessages(locale).ui.meta.brand),
-          patch("kr-yeonchija", { flex: 1, alignItems: "center", padding: "0 30px", fontSize: await lineSize(line, locale, fonts), whiteSpace: "nowrap" }, line),
+          patch("kr-yeonchija", { flex: 1, alignItems: "center", padding: `0 ${LINE_PADDING}px` }, await sideLine(line, locale, fonts)),
         ]),
         box({ height: 48, gap: SEAM }, [patch("kr-yeonssuk", { width: 160 }), patch("kr-yeonchija", { width: 300 }), patch("kr-yeonjjok", { flex: 1 })]),
       ]),
@@ -160,11 +170,18 @@ async function widthAt(text: string, size: number, fonts: Fonts): Promise<number
   return Number(/width="([\d.]+)"/.exec(svg)?.[1] ?? Number.POSITIVE_INFINITY);
 }
 
-/** 서비스 이름 조각을 뺀 나머지 폭에 한 줄로 들어가는 크기다. */
-async function lineSize(line: string, locale: SiteLocale, fonts: Fonts): Promise<number> {
-  const room = SHARE_PREVIEW_SIZE.width - ART_WIDTH - SEAM * 2 - 68 - 60 - (await widthAt(getMessages(locale).ui.meta.brand, 36, fonts));
-  const width = await widthAt(line, 32, fonts);
-  return Math.min(32, Math.floor((32 * room) / width));
+const LINE_PADDING = 24;
+
+/** 서비스 이름 조각을 뺀 나머지 폭에 놓는 옆 글이다. 한 줄로는 너무 작아지면 두 줄로 놓는다. */
+async function sideLine(line: string, locale: SiteLocale, fonts: Fonts): Promise<Box> {
+  const room = Math.floor(SHARE_PREVIEW_SIZE.width - ART_WIDTH - SEAM * 2 - 68 - LINE_PADDING * 2 - (await widthAt(getMessages(locale).ui.meta.brand, 36, fonts)));
+  const single = Math.min(32, Math.floor((32 * room) / (await widthAt(line, 32, fonts))));
+  if (single >= 26) return box({ fontSize: single, whiteSpace: "nowrap" }, line);
+  const words = wordsOf(line, locale);
+  for (let size = 30; size > single; size -= 2) {
+    if ((await heightOf(flowBox(words, locale, size, room), room, fonts)) < size * lineHeightOf(locale) * 2.5) return flowBox(words, locale, size, room);
+  }
+  return box({ fontSize: single, whiteSpace: "nowrap" }, line);
 }
 
 /** 그림에 나올 수 있는 글자다. 숫자는 달력과 수 조각이 쓴다. */
@@ -175,7 +192,7 @@ function glyphsOf(cards: readonly ShareCardFile[], locale: SiteLocale): string {
 }
 
 function labelOf({ art }: ShareCard): string {
-  return art.kind === "month" || art.kind === "day" ? art.label : "";
+  return art.kind === "month" ? art.label : "";
 }
 
 /** 글자가 모두 든 부분집합이 있으면 그대로 쓰고 없으면 새로 받는다. */
@@ -195,6 +212,15 @@ async function loadFont(locale: SiteLocale, glyphs: string, manifest: ShareManif
   return [{ name: FAMILY[locale], data: await readFile(file), weight: 700, style: "normal" }];
 }
 
+/** 저장소가 커지지 않게 한 장을 60KB 안쪽으로 맞춘다. 무늬가 촘촘한 유형 그림만 품질을 더 낮춘다. */
+async function compressed(png: Buffer): Promise<Buffer> {
+  for (const quality of [78, 72, 66, 60, 54]) {
+    const bytes = await sharp(png).flatten().jpeg({ quality, mozjpeg: true }).toBuffer();
+    if (bytes.length <= SHARE_PREVIEW_MAX_BYTES) return bytes;
+  }
+  throw new Error(`품질 54 로도 ${SHARE_PREVIEW_MAX_BYTES} 바이트를 넘는 그림이 있다`);
+}
+
 async function readManifest(): Promise<ShareManifest> {
   return existsSync(MANIFEST) ? (JSON.parse(await readFile(MANIFEST, "utf8")) as ShareManifest) : { fonts: {}, images: {} };
 }
@@ -211,7 +237,7 @@ export async function main(args: readonly string[] = process.argv.slice(2)): Pro
     for (const file of stale.filter((each) => each.locale === locale)) {
       const svg = await satori((await sheetOf(file, fonts)) as unknown as ReactNode, { ...SHARE_PREVIEW_SIZE, fonts });
       const png = new Resvg(svg).render().asPng();
-      await writeFile(path.join(PUBLIC_DIR, file.path), await sharp(png).flatten().jpeg({ quality: 78, mozjpeg: true }).toBuffer());
+      await writeFile(path.join(PUBLIC_DIR, file.path), await compressed(png));
     }
   }
 

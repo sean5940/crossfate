@@ -177,10 +177,14 @@ function yearSheet(year: number): Box {
   return sheet(String(year), box({ flexWrap: "wrap", width: 84 * 4 + 24, gap: 8 }, months));
 }
 
-function daySheet(label: string): Box {
+/** 해와 달을 그린 일력 한 장이다. 글이 없어 모든 언어가 함께 쓴다. */
+function daySheet(): Box {
+  const rays = Array.from({ length: 12 }, (_, i) => `<path d="M${at(200, 134, i / 12)}L${at(200, 172, i / 12)}" stroke="${COLOR["kr-chija-mid"]}" stroke-width="14" stroke-linecap="round"/>`);
+  const sun = `<circle cx="200" cy="200" r="108" fill="${COLOR["kr-chija-mid"]}"/>`;
+  const moon = `<path d="M232 132a76 76 0 1 0 50 130a62 62 0 1 1 -50 -130Z" fill="${COLOR["kr-jjok"]}"/>`;
   return box({ flexDirection: "column", width: 340, height: 408, background: COLOR["kr-saemosi"] }, [
     box({ ...CENTER, height: 74, gap: 150, background: COLOR["kr-hongwha"] }, [0, 1].map(() => box({ width: 24, height: 24, borderRadius: 9999, background: COLOR["kr-chija"] }))),
-    box({ ...CENTER, flex: 1, fontSize: 132, lineHeight: 1 }, label),
+    box({ ...CENTER, flex: 1 }, svg(260, 400, `${rays.join("")}${sun}${moon}`)),
     box({ height: 10, margin: "0 40px 36px", background: COLOR["kr-seam"] }),
   ]);
 }
@@ -236,6 +240,6 @@ export async function drawArt(art: ShareArt): Promise<Box> {
     case "month":
       return hero(monthSheet(art));
     case "day":
-      return hero(daySheet(art.label));
+      return hero(daySheet());
   }
 }
