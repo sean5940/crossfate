@@ -46,7 +46,7 @@ import {
   type Sourced,
 } from "../../content/expressions/types";
 import { OMIKUJI_FORTUNE_ITEMS_V2 } from "../../content/omikuji/slips-v2.ko";
-import { OMIKUJI_FORTUNE_ITEMS, OMIKUJI_SLIP_GRADES, type OmikujiSlipPool } from "../../content/omikuji/slips.ko";
+import { OMIKUJI_SLIP_GRADES, type OmikujiSlipPool } from "../../content/omikuji/slips.ko";
 import {
   LOCALE_PREF_COOKIE,
   LOCALE_PREF_MAX_AGE_S,
@@ -344,8 +344,8 @@ describe("ADR-0074 상수의 값", () => {
       const pack = omikujiExpressions(locale);
       expect(pack.locale).toBe(locale);
       expect(Object.keys(pack.grades)).toEqual([...OMIKUJI_SLIP_GRADES]);
-      // 영어는 화면이 쓰는 문구 2판의 열 항목이고 화면이 없는 일본어는 1판 여덟 항목이다.
-      expect(Object.keys(pack.items)).toEqual([...(locale === "en" ? OMIKUJI_FORTUNE_ITEMS_V2 : OMIKUJI_FORTUNE_ITEMS)]);
+      // 두 언어 모두 화면이 쓰는 문구 2판의 열 항목이다.
+      expect(Object.keys(pack.items)).toEqual([...OMIKUJI_FORTUNE_ITEMS_V2]);
       expect(Object.keys(featureExpressions(locale))).toEqual([...FEATURE_EXPRESSION_KEYS]);
     }
   });

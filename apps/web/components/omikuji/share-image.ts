@@ -5,10 +5,11 @@
  * 캔버스(1080x1350)에 단계 이름·시조 세 줄·수묵화·풀이 첫 문장·오늘 해 볼 일·표기만 그린다.
  */
 
+import { omikujiPath, type OmikujiLocale } from "../../server/omikuji/paths";
 import type { OmikujiResultView, OmikujiSlipContent } from "../../server/omikuji/result-view";
 
 import { OMIKUJI_RESULT_COPY_KO, type OmikujiResultCopy } from "./copy";
-import { OMIKUJI_SHARE_IMAGE_COPY_EN } from "./copy.en";
+import { omikujiForeignCopy } from "./copy-by-locale";
 import { gradeFigureSrc } from "./grade-figure";
 import { drawSlipShareImage, loadSlipFonts, type SlipShareImage } from "./slip-share-image";
 
@@ -31,8 +32,8 @@ function brushFamily(doc: Document): string {
 }
 
 export const SHARE_IMAGE_FILE_NAME = "crossfate-omikuji.png";
-/** 받는 사람의 사진첩과 대화방에 보이는 이름이라 영어 화면은 산통 이름을 쓴다. */
-export const SHARE_IMAGE_FILE_NAME_EN = "crossfate-santong.png";
+/** 받는 사람의 사진첩과 대화방에 보이는 이름이라 한국어 밖 화면은 산통 이름을 쓴다. */
+export const SHARE_IMAGE_FILE_NAME_FOREIGN = "crossfate-santong.png";
 
 export interface ShareImageSpec {
   gradeName: string;
@@ -69,16 +70,23 @@ export function buildShareImageSpec(
 
 const SLIP_IMAGE_COPY_KO = { heading: "산통을 흔들어 뽑은 운세", address: "crossfate.app/santong", brand: "교차운세" } as const;
 
+function slipImageCopy(locale: OmikujiLocale): Pick<SlipShareImage, "heading" | "address" | "brand"> {
+  if (locale === "ko") return SLIP_IMAGE_COPY_KO;
+  const { heading, brand } = omikujiForeignCopy(locale).image;
+  return { heading, address: `crossfate.app${omikujiPath(locale)}`, brand };
+}
+
 /**
  * 쪽지 판 이미지 명세다. 등급 이름에 한자 라벨을 붙이고 풀이 자리에는 첫 항목 줄을 쓴다.
- * 영어 보기에는 한자가 없어 이름만 쓴다. 할 일 줄이 없어 그 자리는 비워 둔다. 막대 번호·토큰·뽑기 ID 는 담지 않는다.
+ * 다른 언어 보기에는 한자가 없어 이름만 쓴다. 할 일 줄이 없어 그 자리는 비워 둔다. 막대 번호·토큰·뽑기 ID 는 담지 않는다.
  */
 export function buildSlipShareImageSpec(
-  view: Pick<OmikujiSlipContent, "grade" | "gradeName" | "gradeHanja" | "poem" | "items" | "english">,
+  view: Pick<OmikujiSlipContent, "grade" | "gradeName" | "gradeHanja" | "poem" | "items">,
   copy: OmikujiResultCopy = OMIKUJI_RESULT_COPY_KO,
+  locale: OmikujiLocale = "ko",
 ): ShareImageSpec {
   const first = view.items[0];
-  const { heading, address, brand } = view.english === undefined ? SLIP_IMAGE_COPY_KO : OMIKUJI_SHARE_IMAGE_COPY_EN;
+  const { heading, address, brand } = slipImageCopy(locale);
   return {
     gradeName: `${view.gradeName} ${view.gradeHanja}`.trimEnd(),
     sijo: [view.poem[0], view.poem[1], view.poem[2]],
@@ -95,6 +103,7 @@ export function buildSlipShareImageSpec(
       itemLine: first?.line ?? "",
       address,
       brand,
+      locale,
     },
   };
 }
@@ -147,6 +156,8 @@ async function loadArt(src: string, doc: Document): Promise<HTMLImageElement | n
 async function renderSlipImage(spec: ShareImageSpec, slip: SlipShareImage, doc: Document): Promise<Blob> {
   const [fonts, figure] = await Promise.all([loadSlipFonts(slip, doc), loadArt(spec.artSrc, doc)]);
   const canvas = doc.createElement("canvas");
+  // 화면 밖 캔버스도 화면 언어의 글자꼴로 그리게 한다. 같은 한자도 언어마다 꼴이 다르다.
+  canvas.lang = doc.documentElement.lang;
   canvas.width = SHARE_IMAGE_SIZE.width;
   canvas.height = SHARE_IMAGE_SIZE.height;
   const ctx = canvas.getContext("2d");

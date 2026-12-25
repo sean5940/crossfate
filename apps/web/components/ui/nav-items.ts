@@ -11,7 +11,7 @@ export type NavKey = "home" | "birth" | "omikuji" | "guide" | "types";
 
 export type NavItem = { key: NavKey; href: string };
 
-/** 열린 쪽으로 가는 항목만 남긴다. 산통 뽑기는 한국어와 영어만 열려 있고 유형 목록과 해설 글은 글이 있는 언어에만 있다. */
+/** 열린 쪽으로 가는 항목만 남긴다. 산통 뽑기와 유형 목록과 해설 글은 글이 있는 언어에만 있다. */
 export function navItems(locale: AppLocale): NavItem[] {
   const guideOpen = isIndexingReleased() && guideIndexLinkLang(locale, getGuideArticles()) !== null;
   const items: (NavItem | false)[] = [

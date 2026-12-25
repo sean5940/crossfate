@@ -20,7 +20,7 @@ import type { SlipOutcome } from "../../../server/omikuji/draw";
 import { drawLocalizedSlip, localizeSlip } from "../../../server/omikuji/localized-draw";
 import { seedOfRequestKey } from "../../../test-support/request-key-seed";
 import { createSeededRandom } from "../../../test-support/seeded-random";
-import { EXPRESSION_OMIKUJI_ITEMS, collectExpressionSources, expressionPackViolations, packViolations } from "../check";
+import { SANTONG_TEXT_ITEMS, collectExpressionSources, expressionPackViolations, packViolations } from "../check";
 import { featureExpressions, omikujiExpressions } from "../index";
 import {
   EXPRESSION_LOCALES,
@@ -155,6 +155,24 @@ describe("표현 자료 검사 함수", () => {
     expect(broken("en", (omikuji) => void delete (omikuji.items as Record<string, unknown>).move)).toEqual(["missing omikuji.items.move.name"]);
   });
 
+  it("일본어 자료에서 일본 뽑기로 읽힐 말과 이사·구설에 쓰지 않는 말을 알린다", () => {
+    expect(
+      broken("ja", (omikuji) => {
+        // 차례로 「신사」, 「북」, 「재판」이다.
+        omikuji.grades.kichi.description = "\u795e\u793e";
+        const lines = omikuji.lines.kichi as Record<string, string[]>;
+        lines.move![0] = "\u5317";
+        lines.gossip![1] = "\u88c1\u5224";
+        omikuji.lines.kichi.wish[0] = "Omikuji";
+      }),
+    ).toEqual([
+      "foreign-draw omikuji.grades.kichi.description",
+      "foreign-draw omikuji.lines.kichi.wish.0",
+      "forbidden-item omikuji.lines.kichi.move.0",
+      "forbidden-item omikuji.lines.kichi.gossip.1",
+    ]);
+  });
+
   it("기능 소개의 길이와 나라 이름, 남의 풍습 이름을 알린다", () => {
     expect(
       broken("en", (_, features) => {
@@ -169,7 +187,7 @@ describe("표현 자료 검사 함수", () => {
     const entries = collectExpressionSources();
     const paths = new Set(entries.map(({ locale, path }) => `${locale} ${path}`));
     expect(paths.size).toBe(
-      EXPRESSION_LOCALES.reduce((sum, locale) => sum + 1 + OMIKUJI_SLIP_GRADES.length + EXPRESSION_OMIKUJI_ITEMS[locale].length + 5, 0),
+      EXPRESSION_LOCALES.length * (1 + OMIKUJI_SLIP_GRADES.length + SANTONG_TEXT_ITEMS.length + 5),
     );
     for (const path of ["en omikuji.name", "ja omikuji.grades.daikichi.name", "ja omikuji.items.wish.name", "en features.iljin.name"]) {
       expect(paths).toContain(path);

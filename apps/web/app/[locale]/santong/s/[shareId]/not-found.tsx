@@ -7,6 +7,7 @@ import type { JSX } from "react";
 import { omikujiCopy } from "@/components/omikuji/copy-by-locale";
 import { OmikujiLocalePick } from "@/components/omikuji/OmikujiLocalePick";
 import { OmikujiShareNotFound } from "@/components/omikuji/OmikujiShareNotFound";
+import { screensByLocale } from "@/components/omikuji/screens-by-locale";
 import { ScreenFrame } from "@/components/ui/ScreenFrame";
 import { openLocales } from "@/i18n/locale-route";
 import { omikujiPath, type OmikujiLocale } from "@/server/omikuji/paths";
@@ -24,5 +25,5 @@ function Screen({ locale }: { locale: OmikujiLocale }): JSX.Element {
 }
 
 export default function NotFound(): JSX.Element {
-  return <OmikujiLocalePick ko={<Screen locale="ko" />} en={<Screen locale="en" />} />;
+  return <OmikujiLocalePick screens={screensByLocale((locale) => <Screen locale={locale} />)} />;
 }

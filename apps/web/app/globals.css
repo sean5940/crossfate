@@ -418,3 +418,7 @@ html:lang(vi) {
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+/* 짧은 일본어 글의 끝 줄에 「す。」 한두 글자만 남지 않게 한다. 줄임말로 한 줄에 둔 글을 풀지 않게 줄바꿈 방식만 정한다. */
+:lang(ja) :is(p, dd) {
+  text-wrap-style: pretty;
+}

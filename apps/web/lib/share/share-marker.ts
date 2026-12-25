@@ -48,7 +48,7 @@ export function stripShareMarker(url: string): string {
   return found ? stripped : url;
 }
 
-/** 영어 산통의 공유 주소가 쓰는 표지 값이다. 주소는 대화방에 글자로 보여 산통 이름으로 적고 읽을 때는 뽑기 화면으로 센다. */
+/** 한국어 밖 산통의 공유 주소가 쓰는 표지 값이다. 주소는 대화방에 글자로 보여 산통 이름으로 적고 읽을 때는 뽑기 화면으로 센다. */
 const SANTONG_MARKER = "santong";
 
 /** `location.search` 꼴에서 값이 위 화면 목록에 든 첫 표지를 낸다. 없으면 null 이다. */

@@ -5,21 +5,8 @@
  * 항목은 한국어 문구 2판과 같은 열 개이고 화면에 나오는 차례로 적었다. 1판 쪽지는 이 가운데 여덟 항목만 쓴다.
  * 이름은 한국 산통만 가리킨다. 다른 나라의 뽑기 이름이나 장소 이름을 쓰지 않는다(`check.ts` 가 본다).
  */
-import type { OmikujiExpressionPackV2, Sourced } from "./types";
-
-/** 산통과 산가지로 길흉을 보는 풍습을 설명한 글이다(한국민족문화대백과사전 「산통점」, 2026-12-24 확인). */
-const SANTONG_SOURCES = ["https://encykorea.aks.ac.kr/Article/E0026384"] as const;
-/**
- * 한국의 점이 무엇을 물었는지 적은 글이다(2026-12-24 확인). 차례로 「내학」과 「토정비결」 항목이다.
- * 앞의 글은 재물·혼인·시험·먼 길·이사·잃은 것·질병을, 뒤의 글은 구설을 든다. 영어 이름은 이 사이트가 지었다.
- */
-const TOPIC_SOURCES = [
-  "https://encykorea.aks.ac.kr/Article/E0012583",
-  "https://encykorea.aks.ac.kr/Article/E0059207",
-] as const;
-
-const named = (value: string): Sourced<string> => ({ value, sources: SANTONG_SOURCES });
-const topic = (value: string): Sourced<string> => ({ value, sources: TOPIC_SOURCES });
+import { santongName as named, santongTopic as topic } from "./santong-pack";
+import type { OmikujiExpressionPackV2 } from "./types";
 
 export const OMIKUJI_EXPRESSIONS_EN: OmikujiExpressionPackV2 = {
   locale: "en",

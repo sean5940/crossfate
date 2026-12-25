@@ -13,7 +13,7 @@ import {
 } from "@/content/expressions/check";
 import { omikujiExpressions } from "@/content/expressions/index";
 import { OMIKUJI_FORTUNE_ITEMS_V2 } from "@/content/omikuji/slips-v2.ko";
-import { OMIKUJI_FORTUNE_ITEMS, OMIKUJI_SLIP_GRADES } from "@/content/omikuji/slips.ko";
+import { OMIKUJI_SLIP_GRADES } from "@/content/omikuji/slips.ko";
 
 import { FORBIDDEN, HANGUL, JA_GRADE_NAMES, forbiddenHits, stringsOf } from "./support/expression-tables";
 
@@ -21,8 +21,8 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 
 const LOCALES = ["en", "ja"] as const;
-/** 영어 화면은 문구 2판의 열 항목을 쓰고 화면이 없는 일본어 자료는 1판 여덟 항목이다. */
-const ITEMS_BY_LOCALE: Readonly<Record<(typeof LOCALES)[number], readonly string[]>> = { en: OMIKUJI_FORTUNE_ITEMS_V2, ja: OMIKUJI_FORTUNE_ITEMS };
+/** 두 언어 화면이 쓰는 문구 2판의 열 항목이다. */
+const ITEMS: readonly string[] = OMIKUJI_FORTUNE_ITEMS_V2;
 const MISFORTUNE_GRADES = ["shokyo", "kyo", "daikyo"] as const;
 const FORBIDDEN_CONSTANTS = { en: EXPRESSION_FORBIDDEN_TERMS_EN, ja: EXPRESSION_FORBIDDEN_TERMS_JA };
 
@@ -33,9 +33,8 @@ describe("TC-local-expressions-005 영어·일본어 뽑기 자료", () => {
     it(`TC-local-expressions-005 ${locale} 자료가 등급·항목 키를 모두 덮고 칸마다 줄 셋과 등급마다 세 줄 시 셋이 있다`, () => {
       const pack = omikujiExpressions(locale);
       const items: Readonly<Record<string, { name: { value: string } } | undefined>> = pack.items;
-      const ITEMS = ITEMS_BY_LOCALE[locale];
       expect(OMIKUJI_SLIP_GRADES, "한국어 등급 수").toHaveLength(10);
-      expect(ITEMS, "항목 수").toHaveLength(locale === "en" ? 10 : 8);
+      expect(ITEMS, "항목 수").toHaveLength(10);
 
       for (const [label, keys] of [["grades", pack.grades], ["lines", pack.lines], ["poems", pack.poems]] as const) {
         expect(Object.keys(keys).sort(), `${label} 등급 키`).toEqual([...OMIKUJI_SLIP_GRADES].sort());
