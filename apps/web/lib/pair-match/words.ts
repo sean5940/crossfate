@@ -1,7 +1,7 @@
 /** 셈한 값을 화면에 적는 글로 바꾼다. 서버가 그리는 보기와 브라우저의 답이 같은 글을 내야 해 순수 모듈로 둔다. */
 import type { ZodiacTie, ZodiacVerdict } from "@crossfate/engines/zodiac-match";
 
-import { ELEMENTS, STEM_ELEMENT, type SajuElement } from "@/content/date-tools/codes";
+import { BRANCHES, ELEMENTS, STEM_ELEMENT, type SajuElement } from "@/content/date-tools/codes";
 import type { PairToolCopy } from "@/content/pair-match/types";
 import { fmt } from "@/i18n/format";
 
@@ -11,10 +11,10 @@ import type { PairAxis, PairPerson, PairReading } from "./read";
 const HIGH_FROM = 72;
 const MIDDLE_FROM = 58;
 
-/** 「쉬는 날과 속마음과 돈」 */
-export function joinNames(copy: Pick<PairToolCopy, "listAnd">, names: readonly string[]): string {
+/** 「쉬는 날과 속마음과 돈」. 마지막 이름만 `listAnd` 로 잇는다. */
+export function joinNames(copy: Pick<PairToolCopy, "listAnd" | "listMore">, names: readonly string[]): string {
   const [first = "", ...rest] = names;
-  return rest.reduce((list, last) => fmt(copy.listAnd, { list, last }), first);
+  return rest.reduce((list, last, index) => fmt(index === rest.length - 1 ? copy.listAnd : copy.listMore, { list, last }), first);
 }
 
 export function dayName(copy: PairToolCopy, { day }: PairPerson): string {
@@ -37,9 +37,11 @@ function alsoText(copy: PairToolCopy, verdict: ZodiacVerdict, ties: readonly Zod
 /** 태어난 날 글자의 한 줄과 까닭이다. 위 글자의 합과 아래 글자의 사이를 따로 말한다. */
 export function dayText(copy: PairToolCopy, { people: [one, two], day }: PairReading): { title: string; body: readonly string[] } {
   const words = copy.day;
-  const stems = { a: copy.stems[one.day.stem], b: copy.stems[two.day.stem] };
-  const branches = { a: copy.branches[one.day.branch], b: copy.branches[two.day.branch] };
+  const signOf = ({ day: { branch } }: PairPerson) => copy.signNames[BRANCHES.indexOf(branch)] ?? "";
   const elements = { elementA: copy.elements[STEM_ELEMENT[one.day.stem]], elementB: copy.elements[STEM_ELEMENT[two.day.stem]] };
+  // 소리만으로 뜻을 모르는 영어 글은 다섯 기운과 띠 이름을 곁에 적는다.
+  const stems = { a: copy.stems[one.day.stem], b: copy.stems[two.day.stem], ...elements };
+  const branches = { a: copy.branches[one.day.branch], b: copy.branches[two.day.branch], signA: signOf(one), signB: signOf(two) };
   const also = alsoText(copy, day.verdict, day.ties);
   if (!day.stemUnion) {
     return { title: fmt(words.title[day.verdict], elements), body: [fmt(words.body[day.verdict], branches), ...also] };
@@ -97,17 +99,11 @@ export function signText(copy: PairToolCopy, { people: [one, two], sign }: PairR
   if (verdict !== undefined) lines.push(verdict);
   lines.push(...alsoText(copy, sign.verdict, sign.ties));
 
-  const moved = [
-    { who: copy.me, person: one },
-    { who: copy.other, person: two },
-  ].filter(({ person }) => person.sign !== person.sajuSign);
-  const nameOf = ({ sajuSign }: PairPerson) => signNames[sajuSign] ?? "";
-  const [first, second] = moved;
-  if (first !== undefined && second !== undefined) {
-    lines.push(fmt(saju.ipchunBoth, { a: first.who, signA: nameOf(first.person), b: second.who, signB: nameOf(second.person) }));
-  } else if (first !== undefined) {
-    lines.push(fmt(saju.ipchunOne, { who: first.who, sign: nameOf(first.person) }));
-  }
+  const moved = (person: PairPerson) => person.sign !== person.sajuSign;
+  const [signA, signB] = [signNames[one.sajuSign] ?? "", signNames[two.sajuSign] ?? ""];
+  if (moved(one) && moved(two)) lines.push(fmt(saju.ipchunBoth, { signA, signB }));
+  else if (moved(one)) lines.push(fmt(saju.ipchunOne.me, { sign: signA }));
+  else if (moved(two)) lines.push(fmt(saju.ipchunOne.other, { sign: signB }));
   return lines;
 }
 
@@ -117,12 +113,12 @@ export function elementsText(copy: PairToolCopy, { people: [one, two] }: Pick<Pa
   const list = (match: (element: SajuElement) => boolean) => joinNames(copy, ELEMENTS.filter(match).map((element) => copy.elements[element]));
   const has = ({ elements }: PairPerson, element: SajuElement) => elements[element] > 0;
   const groups = [
-    [saju.elementsOnly, list((e) => has(one, e) && !has(two, e)), copy.me],
-    [saju.elementsOnly, list((e) => !has(one, e) && has(two, e)), copy.other],
-    [saju.elementsBoth, list((e) => has(one, e) && has(two, e)), ""],
-    [saju.elementsNone, list((e) => !has(one, e) && !has(two, e)), ""],
+    [saju.elementsOnly.me, list((e) => has(one, e) && !has(two, e))],
+    [saju.elementsOnly.other, list((e) => !has(one, e) && has(two, e))],
+    [saju.elementsBoth, list((e) => has(one, e) && has(two, e))],
+    [saju.elementsNone, list((e) => !has(one, e) && !has(two, e))],
   ] as const;
-  return groups.flatMap(([template, names, who]) => (names === "" ? [] : [fmt(template, { list: names, who })]));
+  return groups.flatMap(([template, names]) => (names === "" ? [] : [fmt(template, { list: names })]));
 }
 
 /** 몇 글자로 셌는지다. 시각을 비우면 시 기둥의 두 글자가 빠진다. */

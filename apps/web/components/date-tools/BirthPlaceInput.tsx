@@ -11,8 +11,8 @@ import { searchCities, type City } from "@/lib/geo/search";
 
 import { placeName } from "./messages";
 
-const INPUT_ID = "date-tool-place";
-const OPTIONS_ID = "date-tool-place-options";
+/** 화면에 도시 칸이 하나뿐일 때의 아이디다. */
+const ONLY_ID = "date-tool-place";
 
 /** 고른 도시를 탭 저장소와 계산이 읽는 한 줄로 잇는다. */
 export function placeValue(country: string, city: City): string {
@@ -31,15 +31,19 @@ export function BirthPlaceInput({
   clearable,
   onChange,
   uxKey,
+  id = ONLY_ID,
 }: {
-  copy: DateToolScreenCopy["birth"];
+  copy: Pick<DateToolScreenCopy["birth"], "place" | "placeExample" | "cityEmpty" | "cityLoading" | "cityError">;
   list: CityList;
   country: string;
   value: string;
   clearable: boolean;
   onChange: (place: string) => void;
   uxKey: string;
+  /** 한 화면에 도시 칸이 둘이면 서로 다른 값을 준다. */
+  id?: string;
 }): JSX.Element {
+  const optionsId = `${id}-options`;
   /** 찾는 중인 글이다. null 이면 고른 도시 이름을 보인다. */
   const [query, setQuery] = useState<string | null>(null);
   const [active, setActive] = useState(0);
@@ -76,19 +80,19 @@ export function BirthPlaceInput({
   const noticeOpen = list.status !== "ready" && (clearable ? Boolean(query) : Boolean(query) || value === "");
   return (
     <div className="min-w-0">
-      <label htmlFor={INPUT_ID} className={`${KR_LABEL} mb-1 block`}>
+      <label htmlFor={id} className={`${KR_LABEL} mb-1 block`}>
         {copy.place}
       </label>
       <div className="relative">
         <input
-          id={INPUT_ID}
+          id={id}
           data-ux-key={uxKey}
           type="text"
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={open}
-          aria-controls={OPTIONS_ID}
-          aria-activedescendant={activeCity ? `${OPTIONS_ID}-${activeCity.id}` : undefined}
+          aria-controls={optionsId}
+          aria-activedescendant={activeCity ? `${optionsId}-${activeCity.id}` : undefined}
           autoComplete="off"
           placeholder={copy.placeExample}
           value={query ?? placeName(value)}
@@ -104,7 +108,7 @@ export function BirthPlaceInput({
         />
         {open ? (
           <CityOptions
-            id={OPTIONS_ID}
+            id={optionsId}
             matches={matches}
             active={active}
             emptyLabel={copy.cityEmpty}

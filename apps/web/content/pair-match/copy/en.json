@@ -1,0 +1,318 @@
+{
+  "seo": {
+    "title": "Free Korean Compatibility Test by Birth Date (Saju Gunghap)",
+    "description": "Enter two birth dates and see your Korean compatibility, or gunghap, right away. No birth time or sign-up needed. Day pillars, zodiac signs, five elements and where you clash, all free."
+  },
+  "share": { "title": "Korean\ncompatibility", "line": "Two birthdays, one answer" },
+  "heading": "Korean compatibility",
+  "home": "Home",
+  "here": "You are here",
+  "born": {
+    "bornIn": "Born in: {country}",
+    "change": "Change",
+    "country": {
+      "me": "Country you were born in",
+      "other": "Country they were born in"
+    },
+    "city": {
+      "me": "City you were born in",
+      "other": "City they were born in"
+    },
+    "cityError": "We couldn’t load the city list. Please try again in a moment."
+  },
+  "tool": {
+    "noscript": "Your browser does the math for this page. Turn on JavaScript to enter two birthdays. The examples and notes below work without it.",
+    "lead": ["Just two birthdays.", "They never leave this browser."],
+    "me": "You",
+    "other": "Them",
+    "form": {
+      "birth": "{who}, date of birth",
+      "example": { "me": "e.g. 19900207", "other": "e.g. 19911025" },
+      "calendar": "{who}, calendar",
+      "solar": "Solar",
+      "lunar": "Lunar",
+      "leap": "Leap month",
+      "time": { "me": "Time you were born", "other": "Time they were born" },
+      "timeExample": "e.g. 0930",
+      "openTimes": "Add birth times",
+      "closeTimes": "Leave out the times",
+      "timesNote": "One of the two is fine. Leave it blank if you don’t know.",
+      "submit": "See our match",
+      "retry": "Try again",
+      "edit": "Edit",
+      "lunarDate": "lunar {date}",
+      "leapDate": "lunar leap month {date}",
+      "errors": {
+        "shape": "Enter eight digits: year, month, day. February 7, 1990 is 19900207.",
+        "emptyOther": "Enter their birthday too.",
+        "noDay": "That date isn’t on the calendar. Check it again.",
+        "future": "That day hasn’t come yet. Check the year.",
+        "tooEarly": "Start with the year, from 1900 on. February 7, 1990 is 19900207.",
+        "noLunar": "That date isn’t on the lunar calendar. Check whether the month ended on day 29.",
+        "noLeap": "That year had no such leap month or day. Clear the leap month and try again.",
+        "time": "Enter the time as four digits. Half past nine in the morning is 0930. Leave it blank if you don’t know.",
+        "load": "The data for the calculation didn’t load. The birthdays you entered are still here."
+      }
+    },
+    "elements": { "목": "Wood", "화": "Fire", "토": "Earth", "금": "Metal", "수": "Water" },
+    "listMore": "{list}, {last}",
+    "listAnd": "{list} and {last}",
+    "dayName": "{stem}-{branch} day",
+    "points": "pts",
+    "spoken": "{a}: {dayA}. {b}: {dayB}. Compatibility score {score}",
+    "day": {
+      "title": {
+        "yukhap": "The bottom characters are a pair.",
+        "yukhap_mixed": "The bottom characters are a pair.",
+        "samhap": "The bottom characters are on one side.",
+        "banghap": "The bottom characters are neighbors.",
+        "banghap_hae": "The bottom characters are guarded neighbors.",
+        "chung": "The bottom characters face each other head-on.",
+        "wonjin": "The bottom characters are wary of each other.",
+        "hyeong": "The bottom characters try to correct each other.",
+        "pa": "The bottom characters tend to slip.",
+        "hae": "The bottom characters keep their distance.",
+        "same": "The bottom characters are the same.",
+        "same_hyeong": "The bottom characters are the same.",
+        "none": "{elementA} meets {elementB}."
+      },
+      "unionTitle": {
+        "yukhap": "Both characters of your days pair up.",
+        "yukhap_mixed": "Both characters of your days pair up.",
+        "banghap": "The top characters pair up. The bottom ones are neighbors.",
+        "banghap_hae": "The top characters pair up. The bottom ones are guarded neighbors.",
+        "wonjin": "The top characters pair up. The bottom ones are wary.",
+        "hyeong": "The top characters pair up. The bottom ones try to correct each other.",
+        "pa": "The top characters pair up. The bottom ones tend to slip.",
+        "hae": "The top characters pair up. The bottom ones keep their distance.",
+        "none": "The top characters of your days pair up."
+      },
+      "union": "On top, {a} ({elementA}) and {b} ({elementB}) make one of the pairs old books call a hap, a joining.",
+      "body": {
+        "yukhap": "Below, {a} ({signA}) and {b} ({signB}) are one of the six pairs, called yukhap.",
+        "yukhap_mixed": "Below, {a} ({signA}) and {b} ({signB}) are one of the six pairs, called yukhap.",
+        "samhap": "Below, {a} ({signA}) and {b} ({signB}) are two of a set of three that old books call samhap.",
+        "banghap": "Below, {a} ({signA}) and {b} ({signB}) share one season. That is called banghap.",
+        "banghap_hae": "Below, {a} ({signA}) and {b} ({signB}) sit side by side, but old books also call them hae, two who keep a careful distance.",
+        "chung": "Below, {a} ({signA}) and {b} ({signB}) sit straight across the circle. Old books call that chung.",
+        "wonjin": "Below, {a} ({signA}) and {b} ({signB}) are a wonjin, two said to be wary of each other.",
+        "hyeong": "Below, {a} ({signA}) and {b} ({signB}) are a hyeong, two said to correct each other.",
+        "pa": "Below, {a} ({signA}) and {b} ({signB}) are a pa. Plans between them were said to slip.",
+        "hae": "Below, {a} ({signA}) and {b} ({signB}) are a hae, two said to keep a careful distance.",
+        "same": "You were both born on a day with {a} ({signA}) below.",
+        "same_hyeong": "You were both born on a day with {a} ({signA}) below.",
+        "none": "The old tables have no name for these two days. The five elements and zodiac signs further down say more."
+      },
+      "unionOnly": "Below, {a} ({signA}) and {b} ({signB}) have no name in the old tables."
+    },
+    "tieNames": {
+      "yukhap": "yukhap (pair)",
+      "samhap": "samhap (trio)",
+      "banghap": "banghap (same season)",
+      "chung": "chung (face to face)",
+      "wonjin": "wonjin (wary)",
+      "hae": "hae (careful distance)",
+      "hyeong": "hyeong (correcting)",
+      "pa": "pa (slipping)"
+    },
+    "alsoTies": "They are also called {names}.",
+    "short": { "M1": "taking the lead", "M2": "days off", "M3": "opening up", "M4": "texting", "M5": "money" },
+    "sum": {
+      "both": "You match well on {fits}, and clash on {clashes}.",
+      "fits": "You match well on {fits}, with no big clash.",
+      "clashes": [
+        "You clash on {clashes}. Start with that row.",
+        "You clash on {clashes}. Start with those two rows.",
+        "You clash on {clashes}. Start with those three rows.",
+        "You clash on {clashes}. Start with those four rows.",
+        "You clash on {clashes}. Start with those five rows."
+      ],
+      "none": "All five land in the middle. No big match and no big clash."
+    },
+    "send": {
+      "both": "I checked our Korean compatibility by birth date. We match well on {fits}, and clash on {clashes}.",
+      "fits": "I checked our Korean compatibility by birth date. We match well on {fits}, with no big clash.",
+      "clashes": "I checked our Korean compatibility by birth date. We clash on {clashes}.",
+      "none": "I checked our Korean compatibility by birth date. All five parts land in the middle."
+    },
+    "share": {
+      "share": "Send as text",
+      "note": "Birthdays, the score and the day characters are left out.",
+      "copied": "Text and link copied. Paste them into your chat.",
+      "copyFailed": "Copying didn’t work. Press and hold the text below to copy it."
+    },
+    "score": {
+      "high": "A high score. About three pairs in 100 get one.",
+      "middle": "Out of 100 pairs, 95 land between 58 and 71. Which rows clash tells you more than the number does.",
+      "lowClash": "On the low side. You clash on {clashes}. Start with that part.",
+      "lowEven": "On the low side. No single row clashes hard. All five are a little off.",
+      "times": "Adding birth times can change the score."
+    },
+    "axes": {
+      "title": "Five parts of living together",
+      "tiers": { "high": "Good match", "mid": "In between", "low": "Clash" },
+      "advice": "Try this."
+    },
+    "saju": {
+      "title": "The two of you in saju",
+      "signTitle": "Zodiac signs",
+      "signs": "{a} and {b}.",
+      "sameSigns": "Both {a}.",
+      "sign": {
+        "yukhap": "One of the six pairs, called yukhap.",
+        "yukhap_mixed": "One of the six pairs, called yukhap.",
+        "samhap": "Two of a trio that takes one side, called samhap.",
+        "banghap": "Neighbors who share a season, called banghap.",
+        "banghap_hae": "Neighbors, but old books also call them hae, two who keep a careful distance.",
+        "chung": "They sit straight across the circle. Old books call that chung.",
+        "wonjin": "Two said to be wary of each other, called wonjin.",
+        "hyeong": "Two said to correct each other, called hyeong.",
+        "pa": "Plans between them were said to slip. The name is pa.",
+        "hae": "Two said to keep a careful distance, called hae.",
+        "none": "The old tables have no name for these two signs."
+      },
+      "ipchunOne": {
+        "me": "Saju starts its year in early February, so there you count as {sign}.",
+        "other": "Saju starts its year in early February, so there they count as {sign}."
+      },
+      "ipchunBoth": "Saju starts its year in early February, so there you count as {signA} and they count as {signB}.",
+      "elementsTitle": "Five elements",
+      "elementsOnly": { "me": "Only you have {list}.", "other": "Only they have {list}." },
+      "elementsBoth": "You both have {list}.",
+      "elementsNone": "Neither of you has {list}.",
+      "elementsHead": "Element",
+      "elementsTable": "How many of each element the two of you have",
+      "of6": "Without birth times, this counts six characters for each of you.",
+      "of8": "This counts eight characters for each of you.",
+      "ofMixed": "This counts eight characters for the one with a birth time and six for the other.",
+      "elementsOld": "One old way of matching looks for a partner who has the element you lack.",
+      "wonjinTitle": "Wonjin, the wary pair",
+      "wonjin": {
+        "none": "There is no wonjin in your signs or in your days.",
+        "sign": "There is a wonjin in your signs, but not in your days.",
+        "day": "There is a wonjin in your days, but not in your signs.",
+        "both": "There is a wonjin in your signs and in your days."
+      },
+      "wonjinMeaning": "Wonjin is a Korean name for two signs said to be wary of each other.",
+      "wonjinDay": "Old books looked for it in birth years. We tried the same table on birth days.",
+      "apart": "The day characters, signs and elements are not part of the score. They can give a different answer."
+    },
+    "next": {
+      "another": "Check with someone else",
+      "invite": "Make an invite link",
+      "inviteNote": "You enter your birthday once more to make the link. When they add theirs, you can both open the result. That result is stored for three years.",
+      "kept": "This answer isn’t saved. Close or reload the page and it’s gone, along with both birthdays."
+    }
+  },
+  "examples": {
+    "title": "Two pairs as examples",
+    "intro": "The names and birthdays are made up. Birth times are left blank and both were born in Seoul.",
+    "born": "{a}: {dateA}. {b}: {dateB}.",
+    "pairs": [
+      {
+        "title": "A pair in the old books, and a score of 50",
+        "a": "Gaon",
+        "b": "Nuri",
+        "body": [
+          "Gaon was born on a Gyeong-jin day and Nuri on an Eul-yu day. Old books call both the top and the bottom characters a pair. The score is still 50, which is rare and low.",
+          "The score looks at five parts of living together. Gaon and Nuri clash on taking the lead and on days off. Marking the days they’ll spend together on a calendar would save them some weekend fights."
+        ],
+        "sum": "Their five parts came out as taking the lead −0.5, days off −1, opening up −0.25, texting 0.5 and money −0.25. Added up and divided by five, that is −0.3. Start at 55, add −0.3 times 18, and you get 49.6, which rounds to 50. Crossfate chose the numbers 55 and 18."
+      },
+      {
+        "title": "Opposite birth days, and a score of 78",
+        "a": "Maru",
+        "b": "Haesol",
+        "body": [
+          "Maru was born on a Gap-ja day and Haesol on a Gyeong-o day. Ja (Rat) and o (Horse) sit straight across the circle, which old books call chung. The score is 78, about as high as it goes.",
+          "They match well on days off, opening up, texting and money. Only taking the lead clashes. Both step up or both hang back, so picking one place to travel takes them a while."
+        ],
+        "sum": ""
+      }
+    ],
+    "sumTitle": "How the 50 adds up"
+  },
+  "sections": [
+    {
+      "id": "how",
+      "title": "How this test works",
+      "body": [
+        "First we work out each person’s tendencies from the year, month and day of birth. Then we compare five things: who takes the lead, how you spend days off, how you open up, how much contact you want, and how you spend money.",
+        "Taking the lead scores higher when you differ. The other four score higher when you are alike. Two people who both want to lead bump into each other, and two sets of spending rules bring the same argument back.",
+        "Saju, Thai astrology, Western astrology and numerology count equally in the score. Crossfate made this method. The score doesn’t come from an old book."
+      ]
+    },
+    {
+      "id": "letters",
+      "title": "The two characters of a birth day",
+      "body": [
+        "In saju, every day has a name made of two characters. February 7, 1990 is a Gye-myo day, with Gye on top and myo below. There are ten top characters and twelve bottom ones, so the same name comes back every 60 days.",
+        "Top characters pair with top ones: Gap with Gi, Eul with Gyeong, Byeong with Sin, Jeong with Im, and Mu with Gye. The old Chinese book Sanming Tonghui lists them. The bottom twelve are the zodiac animals, so they use the same names as zodiac compatibility."
+      ]
+    },
+    {
+      "id": "middle",
+      "title": "Most scores land in the middle",
+      "body": [
+        "We ran 100,000 made-up pairs. Out of every 100, about 95 scored between 58 and 71, and about three scored 72 or more. The highest was 78. Averaging five parts over four methods keeps the score away from either end.",
+        "Taking the lead clashes for about half of all pairs and almost never comes out as a good match. Two people with the same birthday always get 77. Their lead scores the lowest it can, and the other four score the highest.",
+        "A 60 isn’t a failing grade. Look first at which rows clash."
+      ]
+    },
+    {
+      "id": "paper",
+      "title": "The paper that carried a birth date",
+      "body": [
+        "In Korea, once a marriage was agreed, the groom’s family wrote his year, month, day and hour of birth on paper and sent it to the bride’s family. The paper is called saju danja. It was folded five or seven times with the writing in the center, put in an envelope, held in a split bush clover stick and wound with blue and red thread at the ends.",
+        "The paper on this page borrows that shape. The old one carried only the groom’s birth date. Putting two people on one sheet is our change."
+      ]
+    },
+    {
+      "id": "unknown",
+      "title": "What this test doesn’t know",
+      "body": [
+        "We have never checked this score against real couples. It doesn’t know how you met or how you treat each other. Please don’t decide whether to be together by this number."
+      ]
+    }
+  ],
+  "faq": {
+    "title": "Questions people ask",
+    "items": [
+      { "q": "What is gunghap?", "a": "Gunghap is the Korean word for how well two people match. Families used to compare the birth dates of a couple before a wedding. Here it works for friends as well as couples." },
+      { "q": "What counts as a high score?", "a": "72 and up. About three pairs in 100 get there. 95 land between 58 and 71, and about two score 57 or less." },
+      { "q": "Another site gave us a different score. Why?", "a": "There is no shared formula for a gunghap score. Each site chooses what to look at and how many points to give. We wrote down how ours works, and the same two birthdays always give the same score." },
+      { "q": "Our score came out low. Now what?", "a": "Start with the rows that clash. Each one has something the two of you can try. If nothing clashes, read “Try this” in the rows marked “In between”." },
+      { "q": "Do we need our birth times?", "a": "No, birthdays are enough. A birth time can change the score. If you know only one of the two, enter just that one." },
+      { "q": "Why do you ask where we were born?", "a": "The date and hour in saju follow the clock of the place you were born. If you don’t choose a city, we use the largest city in the country shown." },
+      { "q": "Should I enter my lunar birthday?", "a": "Enter the solar date, the one on your passport. The page works out the lunar date it needs from that." },
+      { "q": "Can I check with a friend or a relative?", "a": "Yes. We don’t ask how you know each other or what gender you are. The parts about money and texting were written with two people who live together in mind." },
+      { "q": "Does it matter who goes first?", "a": "No. Swap the two and the score and all five parts stay the same." },
+      { "q": "What are “outer” and “inner” gunghap?", "a": "A Korean encyclopedia calls a match by zodiac sign the outer one and a match by the five elements the inner one. Some writers use “inner” for a match by birth day. The words have no single meaning, so we don’t use either for our score." },
+      { "q": "Do you store the birthdays?", "a": "No. The math happens in this browser, and neither birthday is sent to our server. Only an invite link stores the birthday you enter on that page." },
+      { "q": "Does it cost anything?", "a": "No. The score, the five parts and the saju notes are all free, with no sign-up." }
+    ]
+  },
+  "more": {
+    "title": "Where to go next",
+    "zodiac": "Zodiac compatibility",
+    "zodiacNote": "Know only the birth year? Match by sign",
+    "wonjin": "Wonjin",
+    "wonjinNote": "The six wary pairs and what they mean",
+    "method": "How we calculate",
+    "methodNote": "Time zones, solar terms and the rules we follow",
+    "manse": "Four Pillars calculator",
+    "manseNote": "One person’s full saju chart in a table",
+    "guide": "How saju compatibility works",
+    "guideNote": "The steps for comparing two charts the old way"
+  },
+  "sources": {
+    "title": "What we read",
+    "updated": "Updated {date}",
+    "sammyeong2": "Sanming Tonghui, volume 2 (in Chinese)",
+    "gunghap": "Encyclopedia of Korean Culture on matching couples (in Korean)",
+    "sajudanja": "Encyclopedia of Korean Culture on saju danja (in Korean)",
+    "napchae": "Encyclopedia of Korean Culture on napchae, a wedding step (in Korean)",
+    "wonjin": "Encyclopedia of Korean Culture on wonjin (in Korean)",
+    "kim2025": "Kim Man-tae on the Korean custom of matching couples, 2025 (in Korean)"
+  }
+}
