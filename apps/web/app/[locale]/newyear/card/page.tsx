@@ -76,6 +76,7 @@ export default async function NewyearCardPage({ params }: { params: Params }): P
     return {
       slug,
       name: fillCopy(ddiName, { name: texts.ddiName(branch) }),
+      tile: texts.ddiName(branch),
       asset,
       alt: kitAlt(locale, "grid", asset),
       path: newyearDdiPagePath(locale, slug),

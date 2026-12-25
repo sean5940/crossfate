@@ -103,6 +103,15 @@ describe("연하장 쪽", () => {
     for (const field of document.querySelectorAll('textarea, input[type="text"]')) expect(field.hasAttribute("name")).toBe(false);
   });
 
+  it("한국어에서 띠를 고르는 칸은 세 글자를 넘지 않는다", async () => {
+    const { html } = await fetchNewyearPageForTest("/newyear/card");
+    const document = new JSDOM(html).window.document as Document;
+    const tiles = [...document.querySelectorAll('input[type="radio"][name$="-ddi"]')].map((input) => input.closest("label")?.lastChild?.textContent ?? "");
+    expect(tiles).toHaveLength(12);
+    expect(tiles).toContain("호랑이");
+    expect(tiles.filter((name) => name.length > 3)).toEqual([]);
+  });
+
   it("영어와 일본어 카드에는 그 언어의 새해 인사가 한 번만 있다", async () => {
     vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,vi");
     for (const [path, hello] of [["/en/newyear/card", "Happy New Year"], ["/ja/newyear/card", "おめでとう"]] as const) {
