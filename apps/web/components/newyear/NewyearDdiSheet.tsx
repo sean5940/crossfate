@@ -90,7 +90,7 @@ export function NewyearDdiSheet({ locale, slug, story = null }: { locale: Newyea
       <NewyearCrumbs locale={locale} current={fillCopy(copy.result.ddiName, { name })} />
 
       <div className="grid gap-0.5 min-[1100px]:max-w-[936px] min-[1100px]:grid-cols-[minmax(0,576fr)_minmax(0,336fr)] min-[1100px]:gap-x-6">
-        <div className="grid min-w-0 content-start gap-0.5">
+        <div className="grid min-w-0 content-start gap-0.5 min-[1100px]:grid-rows-[auto_auto_1fr]">
           <NewyearHeadPanel
             title={newyearDdiPageHeading(slug, locale)}
             subtitle={copy.subtitle}
