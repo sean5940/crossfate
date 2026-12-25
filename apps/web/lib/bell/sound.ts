@@ -9,6 +9,8 @@ const SOUND_KEY = "bell:sound";
 /** 겹쳐 울리는 종소리의 수. 넘으면 가장 오래된 소리를 서서히 줄인다. */
 const MAX_VOICES = 6;
 const FADE_OLD_SECONDS = 1.2;
+/** 소리 장치가 깨어나는 동안 친 소리를 기다려 주는 시간(ms)이다. 이보다 늦으면 화면과 어긋나 내지 않는다. */
+const WAKE_WAIT_MS = 400;
 
 export function readBellSound(): boolean {
   try {
@@ -80,6 +82,54 @@ export function createBellSound(initiallyOn: boolean): BellSound {
     return audio;
   };
 
+  const play = (power: number) => {
+    if (audio === null || !on) return;
+    try {
+      // 아직 다 못 만들었으면 남은 만큼을 지금 만든다.
+      while (!advance());
+      const { context, master } = audio;
+      if (samples === null) return;
+      if (audio.buffer === null) {
+        audio.buffer = context.createBuffer(1, samples.length, RATE);
+        audio.buffer.getChannelData(0).set(samples);
+      }
+      const source = context.createBufferSource();
+      source.buffer = audio.buffer;
+      // 살살 치면 높은 소리가 덜 난다.
+      const tone = context.createBiquadFilter();
+      tone.type = "lowpass";
+      tone.frequency.value = 900 + 5200 * Math.min(1, power) ** 2;
+      tone.Q.value = 0.3;
+      const gain = context.createGain();
+      gain.gain.value = 0.35 + 0.55 * power;
+      source.connect(tone).connect(gain).connect(master);
+      source.start();
+      const voice = { source, gain };
+      voices.push(voice);
+      source.onended = () => {
+        const at = voices.indexOf(voice);
+        if (at >= 0) voices.splice(at, 1);
+        gain.disconnect();
+      };
+      const oldest = voices.length > MAX_VOICES ? voices.shift() : undefined;
+      if (oldest) {
+        const now = context.currentTime;
+        oldest.gain.gain.setTargetAtTime(0, now, FADE_OLD_SECONDS / 4);
+        oldest.source.stop(now + FADE_OLD_SECONDS);
+      }
+    } catch {
+      // 소리가 나지 않아도 치기는 이어진다.
+    }
+  };
+
+  /** 다른 앱에 갔다 오거나 전화를 받으면 소리 장치가 멈춰 있다. */
+  const onVisible = () => {
+    if (document.visibilityState !== "visible" || audio === null || audio.context.state === "running") return;
+    void audio.context.resume().catch(() => {});
+  };
+  document.addEventListener("visibilitychange", onVisible);
+  let waiting: { power: number; at: number } | null = null;
+
   return {
     prepare,
     unlock() {
@@ -92,42 +142,19 @@ export function createBellSound(initiallyOn: boolean): BellSound {
     },
     strike(power) {
       if (audio === null || !on) return;
-      try {
-        // 아직 다 못 만들었으면 남은 만큼을 지금 만든다.
-        while (!advance());
-        const { context, master } = audio;
-        if (samples === null) return;
-        if (audio.buffer === null) {
-          audio.buffer = context.createBuffer(1, samples.length, RATE);
-          audio.buffer.getChannelData(0).set(samples);
-        }
-        const source = context.createBufferSource();
-        source.buffer = audio.buffer;
-        // 살살 치면 높은 소리가 덜 난다.
-        const tone = context.createBiquadFilter();
-        tone.type = "lowpass";
-        tone.frequency.value = 900 + 5200 * Math.min(1, power) ** 2;
-        tone.Q.value = 0.3;
-        const gain = context.createGain();
-        gain.gain.value = 0.35 + 0.55 * power;
-        source.connect(tone).connect(gain).connect(master);
-        source.start();
-        const voice = { source, gain };
-        voices.push(voice);
-        source.onended = () => {
-          const at = voices.indexOf(voice);
-          if (at >= 0) voices.splice(at, 1);
-          gain.disconnect();
-        };
-        const oldest = voices.length > MAX_VOICES ? voices.shift() : undefined;
-        if (oldest) {
-          const now = context.currentTime;
-          oldest.gain.gain.setTargetAtTime(0, now, FADE_OLD_SECONDS / 4);
-          oldest.source.stop(now + FADE_OLD_SECONDS);
-        }
-      } catch {
-        // 소리가 나지 않아도 치기는 이어진다.
+      if (audio.context.state === "running") {
+        play(power);
+        return;
       }
+      // 멈춘 장치에 소리를 쌓으면 다음에 손댈 때 한꺼번에 난다. 마지막 하나만 잠깐 기다린다.
+      const mine = { power, at: performance.now() };
+      waiting = mine;
+      void audio.context
+        .resume()
+        .then(() => {
+          if (waiting === mine && performance.now() - mine.at < WAKE_WAIT_MS) play(power);
+        })
+        .catch(() => {});
     },
     setOn(next) {
       on = next;
@@ -136,6 +163,7 @@ export function createBellSound(initiallyOn: boolean): BellSound {
     close() {
       if (timer !== null) clearTimeout(timer);
       timer = null;
+      document.removeEventListener("visibilitychange", onVisible);
       void audio?.context.close().catch(() => {});
       audio = null;
     },
