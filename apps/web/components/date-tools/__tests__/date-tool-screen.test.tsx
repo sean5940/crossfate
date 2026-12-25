@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DateToolScreen } from "@/components/date-tools/DateToolScreen";
+import { dateToolScreenCopy } from "@/content/date-tools";
 import type { DateTool } from "@/lib/date-tools/entries";
 import { loadDateTools } from "@/lib/date-tools/load";
 
@@ -34,7 +35,7 @@ afterEach(() => {
 });
 
 function open(tool: DateTool) {
-  const { container } = render(<DateToolScreen tool={tool} />);
+  const { container } = render(<DateToolScreen tool={tool} copy={dateToolScreenCopy("ko")} />);
   const input = (part: string) => container.querySelector<HTMLInputElement>(`#date-tool-${part}`)!;
   for (const [part, value] of [["year", "1990"], ["month", "5"], ["day", "17"]] as const) {
     fireEvent.change(input(part), { target: { value } });

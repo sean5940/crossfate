@@ -3,10 +3,14 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
+import { taekilRuleLines } from "@crossfate/engines/date-tools";
+
+import { dateToolCopy } from "@/content/date-tools";
 import { SONNAL_MONTHS, sonnalMonthOf, type SonnalMonth } from "@/lib/date-tools/sonnal";
 
-import { SON_RULE_TEXT, sonnalCalendar, sonnalFacts, sonnalLead, sonnalNeighbors } from "../sonnal";
+import { sonnalCalendar, sonnalFacts, sonnalLead, sonnalNeighbors } from "../sonnal";
 
+const KO = dateToolCopy("ko");
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 
 /**
@@ -69,8 +73,8 @@ describe("손 없는 날 표", () => {
 describe("달마다의 글", () => {
   it("2027년 1월은 주말과 겹치는 날과 음력 달이 바뀌는 날을 적는다", () => {
     const calendar = sonnalCalendar("2027-01");
-    expect(sonnalLead(calendar)).toBe("6일, 7일, 16일, 17일, 26일, 27일이에요. 모두 여섯 날이에요.");
-    expect(sonnalFacts(calendar)).toEqual([
+    expect(sonnalLead(KO, calendar)).toBe("6일, 7일, 16일, 17일, 26일, 27일이에요. 모두 여섯 날이에요.");
+    expect(sonnalFacts(KO, calendar)).toEqual([
       "주말과 겹치는 날은 16일 토요일과 17일 일요일이에요.",
       "음력으로는 11월 24일부터 12월 24일까지예요. 음력 12월 1일은 이달 8일이에요.",
       "음력 11월은 30일까지 있어 29일과 30일이 이틀 이어서 손 없는 날이에요.",
@@ -78,7 +82,7 @@ describe("달마다의 글", () => {
   });
 
   it("음력 달이 29일까지면 30일이 없다고 적는다", () => {
-    expect(sonnalFacts(sonnalCalendar("2027-03"))).toContain(
+    expect(sonnalFacts(KO, sonnalCalendar("2027-03"))).toContain(
       "음력 1월은 29일까지라 30일이 없어요. 그래서 그달 끝에는 손 없는 날이 하루뿐이에요.",
     );
   });
@@ -86,15 +90,36 @@ describe("달마다의 글", () => {
   it("어느 두 달도 글이 같지 않고 빈 값이 섞이지 않는다", () => {
     const texts = SONNAL_MONTHS.map((month) => {
       const calendar = sonnalCalendar(month);
-      return [sonnalLead(calendar), ...sonnalFacts(calendar)].join("\n");
+      return [sonnalLead(KO, calendar), ...sonnalFacts(KO, calendar)].join("\n");
     });
     expect(new Set(texts).size).toBe(SONNAL_MONTHS.length);
     for (const text of texts) expect(text).not.toMatch(/undefined|NaN|null/);
   });
 
   it("규칙 글은 택일 화면의 것을 그대로 쓴다", () => {
-    expect(SON_RULE_TEXT).toBe("손 없는 날은 음력 날짜의 끝자리가 9나 0인 날이에요.");
+    const rule = taekilRuleLines("move").find(({ key }) => key === "son")?.text;
+    expect(KO.sonnal.rule).toBe(rule);
+    expect(rule).toBe("손 없는 날은 음력 날짜의 끝자리가 9나 0인 날이에요.");
   });
+});
+
+describe.each(["en", "ja", "zh-hant", "th", "vi"] as const)("%s 의 달마다의 글", (locale) => {
+  const copy = dateToolCopy(locale);
+
+  it("채우지 못한 자리와 한글이 없고 달마다 다르다", () => {
+    const texts = SONNAL_MONTHS.map((month) => {
+      const calendar = sonnalCalendar(month);
+      return [sonnalLead(copy, calendar), ...sonnalFacts(copy, calendar)].join("\n");
+    });
+    expect(new Set(texts).size).toBe(SONNAL_MONTHS.length);
+    for (const text of texts) expect(text).not.toMatch(/undefined|NaN|null|[{}]|[가-힣]/);
+  });
+});
+
+it("영어 날짜에는 서수를 붙인다", () => {
+  const facts = sonnalFacts(dateToolCopy("en"), sonnalCalendar("2027-01"));
+  expect(facts[0]).toBe("On a weekend: Saturday the 16th and Sunday the 17th.");
+  expect(sonnalFacts(dateToolCopy("en"), sonnalCalendar("2027-08"))[0]).toContain("Sunday the 1st");
 });
 
 describe("달 목록", () => {

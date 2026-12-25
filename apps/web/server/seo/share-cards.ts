@@ -9,14 +9,17 @@ import type { Metadata } from "next";
 
 import { typeNames } from "@crossfate/narrate";
 
+import { dateWords } from "@/components/date-tools/messages";
 import { omikujiForeignCopy } from "@/components/omikuji/copy-by-locale";
+import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import type { TypePageLocale } from "@/content/type-pages/locales";
+import { isAppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
 import { compareNames, findCompare } from "@/lib/compareGuide";
-import { DATE_TOOL_ENTRIES } from "@/lib/date-tools/entries";
-import { sonnalMonthOf } from "@/lib/date-tools/sonnal";
-import { sonnalCalendar } from "@/server/date-tools/sonnal";
+import { DATE_TOOL_ENTRIES, type DateTool } from "@/lib/date-tools/entries";
+import { sonnalMonthOf, type SonnalMonth } from "@/lib/date-tools/sonnal";
+import { sonnalCalendar, sonnalMonthName } from "@/server/date-tools/sonnal";
 import { DDI_SLUGS, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
 import { isOmikujiLocale } from "@/server/omikuji/paths";
 
@@ -50,8 +53,10 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
     const pair = fmt(titlePair, compareNames(locale, guide));
     return {
       file: fileOf(page),
-      // 「태국 점성술」 이 두 줄로 갈리지 않게 붙는 공백으로 바꾼다.
-      title: `${locale === "ko" ? pair.replaceAll(" 점성술", "\u00a0점성술") : pair}\n${titleQuestion}`,
+      // 두 이름만으로도 두 줄이 차서 물음은 옆 글로 뺀다. 「태국 점성술」 이 갈리지 않게 붙는 공백으로 바꾼다.
+      // 베트남어 두 점성술은 세 줄이 되므로 이름 사이에서 줄을 바꾼다.
+      title: pair.trim().replace(/[,，、:]$/, "").replaceAll(" 점성술", "\u00a0점성술").replace(/^(.{15} và) (?=.{21}$)/, "$1\n"),
+      line: titleQuestion.trim(),
       art: { kind: "system", slugs: [guide.left, guide.right] },
     };
   },
@@ -77,25 +82,59 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   newyear: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: [ddiOfYear(NEWYEAR_TARGET_YEAR)] } }),
   newyear_family: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: ["tiger", "rabbit", "goat"] } }),
   newyear_ddi: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: DDI_SLUGS.filter((slug) => slug === page.slug) } }),
-  date_tool: (page, locale) => ({ ...headed(page, locale), line: dateToolLine(page), art: dateToolArt(page) }),
-  sonnal: (page, locale) => ({
-    file: fileOf(page),
-    title: publicPageHeading(page, locale).replace(" 손 없는 날", "\n손 없는 날"),
-    art: page.slug === null ? { kind: "year", year: NEWYEAR_TARGET_YEAR } : sonnalArt(page.slug),
-  }),
+  date_tool: (page, locale) => {
+    const tool = DATE_TOOL_ENTRIES.find((entry) => entry.tool === page.slug)?.tool;
+    if (tool === undefined) throw new Error(`${page.key} 의 날짜 도구를 찾지 못했습니다`);
+    const copy = dateCopyOf(locale);
+    return { ...headed(page, locale), line: copy.tools[tool].entry, art: dateToolArt(tool, copy) };
+  },
+  sonnal: (page, locale) => {
+    const copy = dateCopyOf(locale);
+    // 생년월일을 넣지 않는 화면이라 서비스 소개 대신 입구 글을 옆에 둔다.
+    const base = { file: fileOf(page), line: copy.sonnal.entryNote };
+    if (page.slug === null) {
+      const { entryTitle, year } = copy.sonnal;
+      const yearName = fmt(year, { year: NEWYEAR_TARGET_YEAR });
+      return { ...base, title: entryTitle.startsWith(yearName) ? brokenAround(entryTitle, yearName) : entryTitle, art: { kind: "year", year: NEWYEAR_TARGET_YEAR } };
+    }
+    const month = monthOf(page.slug);
+    return { ...base, title: brokenAround(publicPageHeading(page, locale), sonnalMonthName(copy, month)), art: sonnalArt(month, copy) };
+  },
   guide_index: (page, locale) => ({ file: fileOf(page), title: publicPageTitle(page, locale), art: { kind: "book" } }),
-  guide: (page, locale) => ({ file: fileOf(page), title: inTwoLines(publicPageTitle(page, locale)), art: { kind: "book" } }),
+  guide: (page, locale) => ({ file: fileOf(page), title: guideCardTitle(publicPageTitle(page, locale), locale), art: { kind: "book" } }),
 };
 
-/** 「무엇인가, 어떻게 읽나」 처럼 두 토막인 제목은 토막 사이에서 줄을 바꾼다. 낱말을 쉼표로 늘어놓은 제목은 그대로 흐르게 둔다. */
-function inTwoLines(title: string): string {
-  const parts = title.split(/(?<=[,、？?]) ?(?=.)/);
-  return parts.length === 2 ? parts.join("\n") : title;
+/**
+ * 해설 글 제목은 길어서 그림에는 앞의 물음만 쓴다. 「사주란? 네 기둥으로…」 면 「사주란?」 이다. 전체 제목은 `og:title` 에 있다.
+ * 물음표가 가운데 없으면 쌍점이나 쉼표 앞까지만 쓴다. 쌍점 앞이 「수비학:」 처럼 짧으면 뜻이 모자라 다 쓴다.
+ * 태국어는 띄어쓰기가 구절을 가른다. 한국어 두 토막은 두 줄에 다 들어가 토막 사이에서 줄만 바꾼다.
+ */
+function guideCardTitle(title: string, locale: SiteLocale): string {
+  if (locale === "ko") return title.replace(/, (?=[^,]+$)/, ",\n");
+  if (locale === "th") return title.split(" ")[0] ?? title;
+  const heads = [/^.+?[?？](?=.)/, /^.{15,}?(?=: )/, /^[^:]+?(?=は?、|, )/];
+  return heads.map((form) => form.exec(title)?.[0]).find((found) => found !== undefined) ?? title;
 }
 
-function dateToolArt(page: PublicPage): ShareArt {
-  if (page.slug === "manse") return { kind: "system", slugs: ["saju"] };
-  return page.slug === "iljin" ? { kind: "day", label: "오늘" } : sonnalArt("2027-01");
+function dateToolArt(tool: DateTool, copy: DateToolCopy): ShareArt {
+  if (tool === "manse") return { kind: "system", slugs: ["saju"] };
+  return tool === "iljin" ? { kind: "day" } : sonnalArt(monthOf("2027-01"), copy);
+}
+
+function dateCopyOf(locale: SiteLocale): DateToolCopy {
+  if (!isAppLocale(locale)) throw new Error(`${locale} 의 날짜 도구 글이 없습니다`);
+  return dateToolCopy(locale);
+}
+
+function monthOf(slug: string): SonnalMonth {
+  const month = sonnalMonthOf(slug);
+  if (month === null) throw new Error(`${slug} 달력을 찾지 못했습니다`);
+  return month;
+}
+
+/** 달 이름을 한 줄에 모은다. 달 이름은 언어에 따라 제목 앞이나 뒤에 온다. */
+function brokenAround(title: string, name: string): string {
+  return title.split(name).map((part) => part.trim()).map((part, i) => (i === 0 ? part : `${name}\n${part}`)).join("\n").trim();
 }
 
 /** 파일 이름이다. 등록표 열쇠의 `:` 만 바꾼다. */
@@ -116,23 +155,17 @@ function headed(page: PublicPage, locale: SiteLocale): Pick<ShareCard, "file" | 
   return { file: fileOf(page), title: heading.replace(locale === "ja" || locale === "zh-hant" ? " " : " (", (space) => `\n${space.trim()}`) };
 }
 
-function dateToolLine(page: PublicPage): string | undefined {
-  return DATE_TOOL_ENTRIES.find(({ tool }) => tool === page.slug)?.description;
-}
-
 /** 서기 4년이 쥐띠 해다. */
 function ddiOfYear(year: number): DdiSlug {
   return DDI_SLUGS[(year - 4) % 12] ?? "rat";
 }
 
 /** 그달의 손 없는 날을 칠한 달력이다. */
-function sonnalArt(slug: string): ShareArt {
-  const month = sonnalMonthOf(slug);
-  if (month === null) throw new Error(`${slug} 달력을 찾지 못했습니다`);
+function sonnalArt(month: SonnalMonth, { date }: DateToolCopy): ShareArt {
   const { days, sonFreeDays } = sonnalCalendar(month);
   return {
     kind: "month",
-    label: `${Number(slug.slice(5))}월`,
+    label: dateWords(date, month).month,
     firstWeekday: days[0]?.weekday ?? 0,
     length: days.length,
     marked: sonFreeDays.map(({ day }) => day),

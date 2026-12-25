@@ -1,12 +1,13 @@
 /** 조각보 첫 화면의 문구를 언어로 고른다. */
 import { newyearCopy } from "@/components/newyear/newyear-copy";
+import { dateToolCopy } from "@/content/date-tools";
 import { featureExpressions } from "@/content/expressions";
 import type { AppLocale } from "@/i18n/config";
 import en from "@/i18n/en/home-jogakbo.json";
 import ko from "@/i18n/ko/home-jogakbo.json";
 import { LOCALE_SCREENS } from "@/i18n/locale-screens";
 import { isNewyearLocale } from "@/i18n/newyear-locales";
-import { DATE_TOOL_ENTRIES, type DateTool } from "@/lib/date-tools/entries";
+import type { DateTool } from "@/lib/date-tools/entries";
 import type { FeatureEntry, FeatureEntryKey } from "@/lib/home/feature-entries";
 import { screenMessages } from "@/lib/i18n/stretch";
 // 이 모듈이 서버 쪽 `newyear-copy` 에 한국어·영어 밖 언어의 문구를 채운다.
@@ -32,22 +33,25 @@ interface FeatureCopy {
   desc: string;
 }
 
-/** 결과 화면 입구와 글이 갈리지 않게 입구 표의 글을 쓴다. */
-function dateToolCopy(tool: DateTool): FeatureCopy | undefined {
-  const entry = DATE_TOOL_ENTRIES.find((candidate) => candidate.tool === tool);
-  return entry && { name: entry.name, desc: entry.description };
-}
-
-/** 한국어 기능 입구 글이다. 새 기능 화면을 내는 에픽이 자기 줄을 더한다. */
-export const HOME_FEATURE_COPY_KO: Readonly<Partial<Record<FeatureEntryKey, FeatureCopy>>> = {
-  newyear: { name: "2027 신년 운세", desc: "토정비결과 띠·삼재로 올해를 봐요" },
-  manseryeok: dateToolCopy("manse"),
-  iljin: dateToolCopy("iljin"),
-  taekil: dateToolCopy("taekil"),
+/** 결과 화면 입구와 글이 갈리지 않게 날짜 도구의 입구 글을 함께 쓴다. */
+const DATE_TOOL_OF: Readonly<Partial<Record<FeatureEntryKey, DateTool>>> = {
+  manseryeok: "manse",
+  iljin: "iljin",
+  taekil: "taekil",
 };
 
-/** 입구 하나의 이름과 설명이다. 영어는 표현 자료의 이름을 잇고 첫 기능의 소개를 쓴다. 글이 없으면 null 이다. */
+/** 한국어에만 따로 적는 기능 입구 글이다. */
+export const HOME_FEATURE_COPY_KO: Readonly<Partial<Record<FeatureEntryKey, FeatureCopy>>> = {
+  newyear: { name: "2027 신년 운세", desc: "토정비결과 띠·삼재로 올해를 봐요" },
+};
+
+/** 입구 하나의 이름과 설명이다. 날짜 도구 셋은 모든 언어가 도구의 글을 쓴다. 나머지 영어는 표현 자료의 이름을 잇고 첫 기능의 소개를 쓴다. 글이 없으면 null 이다. */
 export function homeFeatureCopy(locale: AppLocale, entry: FeatureEntry): FeatureCopy | null {
+  const tool = DATE_TOOL_OF[entry.key];
+  if (tool !== undefined) {
+    const { name, entry: desc } = dateToolCopy(locale).tools[tool];
+    return screenMessages({ name, desc });
+  }
   if (locale === "ko") return screenMessages(HOME_FEATURE_COPY_KO[entry.key] ?? null);
   // 신년 화면은 번역을 마친 언어마다 입구 글을 함께 갖는다.
   if (entry.key === "newyear" && locale !== "en" && isNewyearLocale(locale)) {

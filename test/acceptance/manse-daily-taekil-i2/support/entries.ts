@@ -13,13 +13,12 @@ export interface EntryView {
   target: string | null;
 }
 
-export const EXPECTED_ENTRIES: readonly EntryView[] = TOOLS.map((tool) => ({
-  tool,
-  tag: "A",
-  path: `/${tool}`,
-  extra: "",
-  target: null,
-}));
+/** `prefix` 는 언어 접두어다. 한국어는 빈 글이다. */
+export function expectedEntries(prefix: "" | "/en"): readonly EntryView[] {
+  return TOOLS.map((tool) => ({ tool, tag: "A", path: `${prefix}/${tool}`, extra: "", target: null }));
+}
+
+export const EXPECTED_ENTRIES: readonly EntryView[] = expectedEntries("");
 
 export function entryOf(page: Page, tool: Tool): Locator {
   return page.locator(`[data-date-tool-entry="${tool}"]`);
@@ -44,16 +43,6 @@ export async function visibleEntries(page: Page): Promise<EntryView[]> {
         }),
     )
     .catch((): EntryView[] => []);
-}
-
-/** 숨은 것까지 센 입구의 수와, 언어 접두어가 있든 없든 세 화면으로 가는 링크의 주소다. */
-export async function tracesOfTools(page: Page): Promise<{ entries: number; links: string[] }> {
-  return page.evaluate(() => ({
-    entries: document.querySelectorAll("[data-date-tool-entry]").length,
-    links: [...document.querySelectorAll("a[href]")]
-      .map((node) => new URL(node.getAttribute("href") ?? "", location.href).pathname)
-      .filter((path) => /^(\/(ko|en))?\/(manse|iljin|taekil)\/?$/.test(path)),
-  }));
 }
 
 /** 입구를 누르고 그 화면의 주소가 될 때까지 기다린 뒤 지금 경로와 질의를 낸다. */

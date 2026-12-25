@@ -1,6 +1,7 @@
-// 손 없는 날 쪽의 메타와 구조화 데이터. 한국어판만 있다. `slug` 가 null 이면 달 목록이다.
+// 손 없는 날 쪽의 메타와 구조화 데이터. `slug` 가 null 이면 달 목록이다.
 import type { Metadata } from "next";
 
+import type { AppLocale } from "@/i18n/config";
 import type { SonnalMonth } from "@/lib/date-tools/sonnal";
 
 import { alternatesMetadata } from "./alternates";
@@ -16,22 +17,22 @@ function pageOf(slug: SonnalMonth | null): PublicPage {
   return page;
 }
 
-export function sonnalTitle(slug: SonnalMonth | null): string {
-  return publicPageHeading(pageOf(slug), "ko");
+export function sonnalTitle(slug: SonnalMonth | null, locale: AppLocale): string {
+  return publicPageHeading(pageOf(slug), locale);
 }
 
-export function sonnalMetadata(slug: SonnalMonth | null): Metadata {
+export function sonnalMetadata(slug: SonnalMonth | null, locale: AppLocale): Metadata {
   const page = pageOf(slug);
-  const title = publicPageTitle(page, "ko");
-  const description = sonnalPageDescription(slug);
+  const title = publicPageTitle(page, locale);
+  const description = sonnalPageDescription(slug, locale);
   return {
     title,
     description,
-    alternates: alternatesMetadata(page, "ko"),
-    ...sharePreview(page, "ko", { title, description }),
+    alternates: alternatesMetadata(page, locale),
+    ...sharePreview(page, locale, { title, description }),
   };
 }
 
-export function sonnalJsonLd(slug: SonnalMonth | null): ReturnType<typeof webPageJsonLdBlock> {
-  return webPageJsonLdBlock(pageOf(slug), "ko", sonnalPageDescription(slug));
+export function sonnalJsonLd(slug: SonnalMonth | null, locale: AppLocale): ReturnType<typeof webPageJsonLdBlock> {
+  return webPageJsonLdBlock(pageOf(slug), locale, sonnalPageDescription(slug, locale));
 }

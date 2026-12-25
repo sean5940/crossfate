@@ -24,7 +24,7 @@ export type ShareArt =
   | { kind: "year"; year: number }
   /** `marked` 는 홍화 조각으로 칠할 날이다. */
   | { kind: "month"; label: string; firstWeekday: number; length: number; marked: readonly number[] }
-  | { kind: "day"; label: string };
+  | { kind: "day" };
 
 export interface ShareCard {
   /** 언어 폴더 아래의 파일 이름이다. 여러 쪽이 같은 그림을 쓰면 같은 이름을 준다. */

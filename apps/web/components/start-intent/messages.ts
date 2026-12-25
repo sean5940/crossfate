@@ -37,9 +37,9 @@ export const START_INTENT_MESSAGES: Readonly<
     },
   },
   ja: { group: fortuneScreens("ja")?.start, match: LOCALE_SCREENS.ja.startMatch },
-  "zh-hant": { match: LOCALE_SCREENS["zh-hant"].startMatch },
-  th: { match: LOCALE_SCREENS.th.startMatch },
-  vi: { match: LOCALE_SCREENS.vi.startMatch },
+  "zh-hant": { group: fortuneScreens("zh-hant")?.start, match: LOCALE_SCREENS["zh-hant"].startMatch },
+  th: { group: fortuneScreens("th")?.start, match: LOCALE_SCREENS.th.startMatch },
+  vi: { group: fortuneScreens("vi")?.start, match: LOCALE_SCREENS.vi.startMatch },
 };
 
 export function getStartIntentMessages(

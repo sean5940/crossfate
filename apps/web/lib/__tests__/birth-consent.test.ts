@@ -134,9 +134,12 @@ describe("서버 거절", () => {
     expect(await submitMatch(form({ locale, inviterId, ...BIRTH }))).toMatchObject({ ok: true });
   });
 
-  it.each(CONSENT_LOCALES)("%s 그룹 참여는 동의 값과 상관없이 한국어가 아니라서 거절한다", async (locale) => {
-    const input = { groupId: "g1", requestId: "q1", form: form({ locale, ...BIRTH, ...ticked(locale) }), locale };
-    expect(await joinGroup(input)).toEqual({ status: "error", code: "not_korean" });
+  it.each(partial)("%s 에서 %j 만 동의하면 그룹 참여도 그룹을 찾기 전에 거절하고 저장하지 않는다", async (locale, consents) => {
+    const join = (given: Record<string, string>) =>
+      joinGroup({ groupId: "g1", requestId: "q1", form: form({ locale, ...BIRTH, ...given }), locale });
+    expect(await join(consents)).toEqual({ status: "error", code: "invalid_input" });
+    // 동의를 다 하면 다음 단계로 넘어가 없는 그룹이라고 답한다.
+    expect(await join(ticked(locale))).toEqual({ status: "no_group" });
     expect(await savedRows()).toBe(0);
   });
 

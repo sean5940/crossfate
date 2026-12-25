@@ -6,7 +6,7 @@ import { DESKTOP, PHONE } from "../crossfate-s3-design-md/support/browser";
 import { seedRecords, type Seed } from "../crossfate-s3-design-md/support/seed";
 import { sleep, visit } from "../epic-20261220/support/kit";
 import { expectNothingSent, openWithConsent, sent, settledSent } from "./support/analytics";
-import { enter, entryOf, EXPECTED_ENTRIES, tracesOfTools, visibleEntries } from "./support/entries";
+import { enter, entryOf, EXPECTED_ENTRIES, expectedEntries, visibleEntries } from "./support/entries";
 import { openContext, readForm, settle, statusOf, TOOLS, waitStatus } from "./support/screen";
 import { useBrowser, useWeb } from "./support/suite";
 
@@ -22,7 +22,7 @@ beforeAll(() => {
 
 const BLANK_FORM = { year: "", month: "", day: "", time: "", place: "", gender: "" };
 
-it("TC-manse-daily-taekil-i2-001 한국어 첫 화면의 입구 셋이 각각 맞는 화면을 열고 영어 첫 화면에는 입구가 없다", async () => {
+it("TC-manse-daily-taekil-i2-001 한국어 첫 화면의 입구 셋이 각각 맞는 화면을 열고 영어 첫 화면의 입구는 영어 주소를 연다", async () => {
   const { baseUrl } = server.web;
   for (const viewport of [PHONE, DESKTOP]) {
     const { context, page, close } = await openContext(chrome.browser, { viewport });
@@ -37,14 +37,14 @@ it("TC-manse-daily-taekil-i2-001 한국어 첫 화면의 입구 셋이 각각 �
         expect(context.pages(), `${label}: 같은 탭에서 열린다`).toHaveLength(1);
       }
       expect(await visit(page, `${baseUrl}/en`), `${label}: 영어 첫 화면`).toBe(200);
-      expect(await tracesOfTools(page), `${label}: 영어 첫 화면의 입구와 링크`).toEqual({ entries: 0, links: [] });
+      expect(await settle(() => visibleEntries(page), [...expectedEntries("/en")]), `${label}: 영어 첫 화면의 입구`).toEqual(expectedEntries("/en"));
     } finally {
       await close();
     }
   }
 });
 
-it("TC-manse-daily-taekil-i2-009 한국어 개인 결과 화면의 입구 셋이 각각 맞는 화면을 열고 영어 개인 결과에는 입구가 없다", async () => {
+it("TC-manse-daily-taekil-i2-009 한국어 개인 결과 화면의 입구 셋이 각각 맞는 화면을 열고 영어 개인 결과의 입구는 영어 주소를 연다", async () => {
   const { baseUrl } = server.web;
   for (const viewport of [PHONE, DESKTOP]) {
     const { context, page, close } = await openContext(chrome.browser, { viewport });
@@ -64,7 +64,7 @@ it("TC-manse-daily-taekil-i2-009 한국어 개인 결과 화면의 입구 셋이
       expect(await visit(page, `${baseUrl}/en/result/${seed.resultId}`), `${label}: 영어 개인 결과`).toBe(200);
       const body = await page.locator("main").first().innerText().catch(() => "");
       expect(body.length, `${label}: 영어 결과 본문의 길이`).toBeGreaterThan(200);
-      expect(await tracesOfTools(page), `${label}: 영어 개인 결과의 입구와 링크`).toEqual({ entries: 0, links: [] });
+      expect(await settle(() => visibleEntries(page), [...expectedEntries("/en")]), `${label}: 영어 개인 결과의 입구`).toEqual(expectedEntries("/en"));
     } finally {
       await close();
     }

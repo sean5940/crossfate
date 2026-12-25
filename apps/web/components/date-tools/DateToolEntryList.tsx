@@ -1,6 +1,7 @@
-// 만세력·오늘의 일진·택일로 가는 입구 목록(ADR-0081 6절). 세 화면이 한국어에만 있어 다른 언어에는 그리지 않는다.
+// 만세력·오늘의 일진·택일로 가는 입구 목록(ADR-0081 6절).
 import type { JSX } from "react";
 
+import { dateToolCopy } from "@/content/date-tools";
 import type { AppLocale } from "@/i18n/config";
 import { DATE_TOOL_ENTRIES, dateToolHref, type DateTool, type DateToolPlace } from "@/lib/date-tools/entries";
 
@@ -19,20 +20,19 @@ const UX_KEYS: Readonly<Record<DateToolPlace, Readonly<Record<DateTool, string>>
   },
 };
 
-export function DateToolEntryList(props: { locale: AppLocale; place: DateToolPlace }): JSX.Element | null {
-  const { locale, place } = props;
-  if (locale !== "ko") return null;
+export function DateToolEntryList({ locale, place }: { locale: AppLocale; place: DateToolPlace }): JSX.Element {
+  const { tools } = dateToolCopy(locale);
   return (
     <ul className="grid grid-cols-1 gap-[2px] bg-(--kr-seam-line) p-[2px]">
-      {DATE_TOOL_ENTRIES.map(({ tool, name, description }) => (
+      {DATE_TOOL_ENTRIES.map(({ tool }) => (
         <li key={tool} className="grid min-w-0">
           <DateToolEntryLink
             tool={tool}
             place={place}
-            href={dateToolHref(tool)}
+            href={dateToolHref(tool, locale)}
             uxKey={UX_KEYS[place][tool]}
-            name={name}
-            description={description}
+            name={tools[tool].name}
+            description={tools[tool].entry}
           />
         </li>
       ))}

@@ -69,8 +69,15 @@ it("서버가 되돌려 보내면 담지 않는다", async () => {
   expect(stored()).toBeNull();
 });
 
-it.each([{ inviterId: "abc" }, { locale: "en" as const }])("초대받은 폼과 영어 폼(%j)은 담지 않는다", async (options) => {
-  const view = submit(redirecting, options);
+it("영어 폼도 생년월일을 이 탭에 담는다", async () => {
+  const view = submit(redirecting, { locale: "en" });
+  await view.findByText("넘어감");
+  await waitFor(() => expect(stored()).not.toBeNull());
+  expect(JSON.parse(stored() ?? "null")).toMatchObject({ year: "1991", month: "4", day: "17" });
+});
+
+it("초대받은 폼은 담지 않는다", async () => {
+  const view = submit(redirecting, { inviterId: "abc" });
   await view.findByText("넘어감");
   await settle();
   expect(stored()).toBeNull();

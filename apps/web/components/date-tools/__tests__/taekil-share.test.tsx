@@ -8,11 +8,14 @@ import { pickTaekil, type TaekilPurpose } from "@crossfate/engines/date-tools";
 import { installGtagProbe } from "@/lib/analytics/__tests__/gtag-probe";
 import { resetAnalyticsForTest } from "@/lib/analytics/client";
 import { resetConsentForTest } from "@/lib/analytics/consent-client";
+import { dateToolScreenCopy } from "@/content/date-tools";
 import { checkBirthDraft } from "@/lib/date-tools/birth";
 import { monthOptions } from "@/lib/date-tools/today";
 
 import { taekilShareText } from "../share-text";
 import { TaekilShare } from "../TaekilShare";
+
+const KO = dateToolScreenCopy("ko");
 
 /** 지어낸 생년월일이다. */
 const DRAFT = { year: "1991", month: "4", day: "17", time: "09:30", place: "KR|1838524|부산|35.1|129.04|Asia/Seoul", gender: "female" } as const;
@@ -35,7 +38,7 @@ const URL_WITH_MARKER = `${window.location.origin}/taekil?share=taekil`;
 
 describe("보내는 글", () => {
   it("목적과 고른 날의 양력·요일·음력·손 없는 날만 적는다", () => {
-    expect(taekilShareText("move", picksOf("move", "2027-01"))).toEqual({ title: "이사 날 후보", text: EXPECTED });
+    expect(taekilShareText(KO, "move", picksOf("move", "2027-01"))).toEqual({ title: "이사 날 후보", text: EXPECTED });
   });
 
   it("모든 목적과 달에서 태어난 날·곳·사주 글자·까닭이 들어가지 않는다", () => {
@@ -45,7 +48,7 @@ describe("보내는 글", () => {
     for (const purpose of ["move", "marriage", "opening", "contract"] as const) {
       for (const month of monthOptions("2026-12-24")) {
         const picks = picksOf(purpose, month);
-        const { title, text } = taekilShareText(purpose, picks);
+        const { title, text } = taekilShareText(KO, purpose, picks);
         const [head, ...lines] = text.split("\n");
         expect(`${title} ${head}`).toMatch(/^(이사|혼인|개업|계약) 날 후보 \1 날로 골라 본 날이에요\.$/);
         expect(lines).toHaveLength(picks.length);
@@ -82,7 +85,7 @@ describe("보내기 버튼", () => {
   const clicks = () => probe.calls.filter(({ name }) => name === "share_click").map(({ params }) => params);
 
   function press() {
-    const view = render(<TaekilShare purpose="move" picks={picksOf("move", "2027-01")} />);
+    const view = render(<TaekilShare copy={KO} purpose="move" picks={picksOf("move", "2027-01")} />);
     fireEvent.click(view.getByRole("button", { name: "가족에게 보내기" }));
     return view;
   }

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// 손 없는 날 쪽이 한국어에서만, 정한 달에서만 열리는지와 머리말·사이트맵을 본다.
+// 손 없는 날 쪽이 켜진 언어에서, 정한 달에서만 열리는지와 머리말·사이트맵을 본다.
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -25,7 +25,6 @@ function documentOf(html: string): Document {
 }
 
 beforeEach(() => {
-  // 영어를 켜야 「꺼진 언어라서 404」 가 아니라 「한국어 전용이라서 404」 를 본다.
   vi.stubEnv("ENABLED_LOCALES", "ko,en");
   vi.stubEnv("GLOBAL_LAUNCH", "on");
   vi.stubEnv("SEO_GEO_AEO_INDEXING", "on");
@@ -42,9 +41,23 @@ describe("한 달 쪽", () => {
     await expect(monthMetadata(monthParams("ko", month))).rejects.toMatchObject(NOT_FOUND);
   });
 
-  it("영어로 열면 404 다", async () => {
-    await expect(SonnalMonthPage(monthParams("en", "2027-01"))).rejects.toMatchObject(NOT_FOUND);
-    await expect(SonnalIndexPage(indexParams("en"))).rejects.toMatchObject(NOT_FOUND);
+  it("꺼진 언어로 열면 404 다", async () => {
+    await expect(SonnalMonthPage(monthParams("ja", "2027-01"))).rejects.toMatchObject(NOT_FOUND);
+    await expect(SonnalIndexPage(indexParams("ja"))).rejects.toMatchObject(NOT_FOUND);
+  });
+
+  it("영어로 열면 영어 글과 영어 주소만 나온다", async () => {
+    const html = renderToStaticMarkup(await SonnalMonthPage(monthParams("en", "2027-01")));
+    const root = documentOf(html);
+    expect(root.querySelector("h1")?.textContent).toBe("Son eomneun nal in January 2027");
+    const listed = [...root.querySelectorAll("[data-ux-key$='.sonnal_day'] h3")].map((day) => day.textContent);
+    expect(listed[0]).toBe("Wednesday, January 6");
+    const hrefs = [...root.querySelectorAll("main a")].map((link) => link.getAttribute("href"));
+    expect(hrefs).toEqual(["/en/taekil/sonnal/2026-12", "/en/taekil/sonnal/2027-02", "/en/taekil/sonnal", "/en/taekil"]);
+    expect(html.replaceAll("한국어", "")).not.toMatch(/[가-힣]/);
+    const meta = await monthMetadata(monthParams("en", "2027-01"));
+    expect(meta.title).toBe("Son eomneun nal in January 2027 · Crossfate");
+    expect(meta.description).toContain("6, 7, 16, 17, 26, 27");
   });
 
   it("미리 만들 달은 목록의 열셋이다", () => {
@@ -56,7 +69,7 @@ describe("한 달 쪽", () => {
     expect(meta.title).toBe("2027년 1월 손 없는 날 · 교차운세");
     expect(meta.description).toContain("6일, 7일, 16일, 17일, 26일, 27일");
     expect(meta.alternates?.canonical).toBe(`${ORIGIN}/taekil/sonnal/2027-01`);
-    expect(Object.keys(meta.alternates?.languages ?? {})).not.toContain("en");
+    expect(meta.alternates?.languages).toMatchObject({ en: `${ORIGIN}/en/taekil/sonnal/2027-01` });
     expect(meta.robots).toBeUndefined();
   });
 
@@ -94,8 +107,10 @@ describe("달 목록 쪽과 입구", () => {
     expect(root.querySelectorAll("a[href='/taekil/sonnal']")).toHaveLength(1);
   });
 
-  it("사이트맵에 달 목록과 열세 달이 한국어 주소로만 들어간다", () => {
+  it("사이트맵에 달 목록과 열세 달이 켜진 언어마다 들어간다", () => {
     const urls = buildSitemap().map(({ url }) => url).filter((url) => url.includes("sonnal"));
-    expect(urls).toEqual(["", ...SONNAL_MONTHS.map((month) => `/${month}`)].map((tail) => `${ORIGIN}/taekil/sonnal${tail}`));
+    const tails = ["", ...SONNAL_MONTHS.map((month) => `/${month}`)];
+    const expected = tails.flatMap((tail) => [`${ORIGIN}/taekil/sonnal${tail}`, `${ORIGIN}/en/taekil/sonnal${tail}`]);
+    expect([...urls].sort()).toEqual(expected.sort());
   });
 });

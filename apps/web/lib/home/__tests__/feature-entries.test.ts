@@ -28,15 +28,17 @@ describe("FEATURE_ENTRIES", () => {
 });
 
 describe("openFeatureEntries", () => {
-  it("한국어에는 입구 넷이 열리고 영어에는 신년만 열린다", () => {
-    const summary = (locale: "ko" | "en") => openFeatureEntries(locale, OPEN).map(({ key, href }) => [key, href]);
-    expect(summary("ko")).toEqual([
-      ["newyear", "/newyear"],
-      ["manseryeok", "/manse"],
-      ["iljin", "/iljin"],
-      ["taekil", "/taekil"],
-    ]);
-    expect(summary("en")).toEqual([["newyear", "/en/newyear"]]);
+  it("열린 언어마다 입구 넷이 그 언어 주소로 열린다", () => {
+    const all: readonly OperatorLocale[] = ["ko", "en", "ja", "zh-hant", "th", "vi"];
+    for (const locale of all) {
+      const prefix = locale === "ko" ? "" : `/${locale}`;
+      expect(openFeatureEntries(locale, all).map(({ key, href }) => [key, href]), locale).toEqual([
+        ["newyear", `${prefix}/newyear`],
+        ["manseryeok", `${prefix}/manse`],
+        ["iljin", `${prefix}/iljin`],
+        ["taekil", `${prefix}/taekil`],
+      ]);
+    }
   });
 
   it("닫힌 언어에는 입구가 없다", () => {
