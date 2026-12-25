@@ -11,7 +11,15 @@
     "how": [
       {
         "step": "Lập bốn trụ",
-        "detail": "Đổi năm, tháng, ngày, giờ thành hai chữ Can Chi như Giáp Tý, Ất Sửu. Năm mới không tính từ ngày 1 tháng 1 mà từ Lập Xuân. Tháng mới cũng tính theo tiết khí."
+        "detail": "Năm sinh là trụ năm, tháng sinh là trụ tháng, ngày sinh là trụ ngày và giờ sinh là trụ giờ. Mỗi trụ có hai chữ: Thiên Can chỉ trời ở trên và Địa Chi chỉ đất ở dưới."
+      },
+      {
+        "step": "Lấy chữ từ vòng sáu mươi Can Chi",
+        "detail": "Thiên Can có mười chữ, bắt đầu bằng Giáp, Ất, Bính, Đinh. Địa Chi có mười hai chữ, bắt đầu bằng Tý, Sửu, Dần, Mão. Ghép lần lượt từng chữ của hai hàng sẽ được sáu mươi cặp, từ Giáp Tý đến Quý Hợi. Năm, tháng, ngày và giờ đều lần lượt nhận tên trong vòng này."
+      },
+      {
+        "step": "Xem năm và tháng đổi vào ngày nào",
+        "detail": "Trong Tứ Trụ, năm không đổi vào ngày 1 tháng 1 hay Tết Nguyên Đán mà đổi vào Lập Xuân, khoảng ngày 4 tháng 2. Người sinh ngày 3 tháng 2 năm 1990 vẫn thuộc năm Kỷ Tỵ trước đó, còn người sinh ngày 5 tháng 2 năm 1990 thuộc năm Canh Ngọ. Tháng cũng không đổi vào ngày 1 mà đổi theo tiết khí."
       },
       {
         "step": "Xác định bản thân",
@@ -34,8 +42,17 @@
     "limits": [
       "Người sinh đúng vào ngày giao tiết phải biết cả giờ sinh mới xác định được tháng. Khi bạn nhập giờ sinh, CROSSFATE so với thời điểm giao tiết đến từng phút. Nếu không biết giờ, chúng tôi chỉ chia theo ngày, nên có thể bị tính sang một tháng khác với thực tế.",
       "Không nhập giới tính thì không tính được Đại Vận.",
-      "Người sinh cùng một thời điểm có tám chữ giống nhau."
+      "Người sinh cùng một thời điểm có tám chữ giống nhau.",
+      "Cùng tám chữ đó, mỗi người xem vẫn có thể diễn giải hơi khác nhau."
     ],
+    "metaTitle": "Tứ Trụ là gì? Cách đọc bốn trụ và tám chữ - CROSSFATE",
+    "heading": "Tứ Trụ là gì? Cách đọc bốn trụ và tám chữ",
+    "description": "Tứ Trụ, còn gọi là Bát Tự, đổi năm, tháng, ngày, giờ sinh thành tám chữ để đọc. Bài này nói về tên bốn trụ, vòng sáu mươi Can Chi và ví dụ năm đổi vào Lập Xuân.",
+    "shortAnswer": "Tứ Trụ là cách xem của phương Đông, chuyển năm, tháng, ngày, giờ sinh thành từng cặp hai chữ Can Chi, dựng thành bốn trụ rồi đọc tám chữ đó.",
+    "calculator": {
+      "lead": "Muốn biết tám chữ của mình? Nhập ngày sinh là xem được ngay bốn trụ của bạn.",
+      "cta": "Lập lá số Tứ Trụ của tôi"
+    },
     "usage": "Trong CROSSFATE, Tứ Trụ được dùng cho mọi phần: tính cách, tình duyên, công việc, tiền bạc và thời vận. Riêng phần thời vận, Tứ Trụ bù vào chỗ các hệ khác không nói được."
   },
   {

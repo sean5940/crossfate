@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 import { defaultLocaleRewrites, enabledLocalesBuildEnv } from "./i18n/config";
+import { calendarRedirects } from "./lib/calendar/redirects";
 import { TEXT_STRETCH_ENV } from "./lib/i18n/stretch";
 import { guideRedirectsForConfig } from "./server/guides/guide-redirects";
 import { santongRedirects } from "./server/omikuji/santong-redirects";
@@ -75,7 +76,7 @@ const nextConfig: NextConfig = {
         },
       ];
     });
-    return [...hostRules, ...santongRedirects(), ...guideRedirectsForConfig()];
+    return [...hostRules, ...santongRedirects(), ...calendarRedirects(), ...guideRedirectsForConfig()];
   },
 
   /**

@@ -3,18 +3,23 @@ import { typeNames } from "@crossfate/narrate";
 import { omikujiCopy } from "@/components/omikuji/copy-by-locale";
 import { frameCopy } from "@/components/ui/frame-copy";
 import { bellCopy } from "@/content/bell";
+import { calendarCopy } from "@/content/calendar";
 import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
+import { SINSAL_INDEX } from "@/content/sinsal/index-page";
+import { SINSAL_PAGES } from "@/content/sinsal/pages";
 import { isTypePageLocale } from "@/content/type-pages/locales";
 import { isBellLocale } from "@/i18n/bell-locales";
 import { isAbroadYearLocale, isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { fmt } from "@/i18n/format";
-import { findCompare, compareNames } from "@/lib/compareGuide";
+import { isSinsalLocale } from "@/i18n/sinsal-locales";
+import { compareHeading, compareMetaTitle, findCompare } from "@/lib/compareGuide";
 import { DATE_TOOL_ENTRIES, type DateTool } from "@/lib/date-tools/entries";
 import { sonnalMonthOf } from "@/lib/date-tools/sonnal";
 import { findLegal } from "@/lib/legal";
-import { findGuide } from "@/lib/systemGuide";
+import { isCardSlug } from "@/lib/sinsal/cards";
+import { findGuide, systemHeading, systemMetaTitle } from "@/lib/systemGuide";
 import { sonnalCalendar, sonnalDates, sonnalMonthName } from "@/server/date-tools/sonnal";
 import { abroadYearSeo } from "@/server/birth-year/abroad-view";
 import { birthYearPack } from "@/server/birth-year/packs";
@@ -25,10 +30,10 @@ import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
 import { fillCopy, newyearCopy, newyearFamilyCopy } from "@/components/newyear/newyear-copy";
 import { isNewyearLocale, type NewyearLocale } from "@/i18n/newyear-locales";
 import { DDI_SLUGS, ddiBirthYears, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
-import { newyearDdiName } from "\@/server/newyear/ddi-names";
+import { newyearDdiName } from "@/server/newyear/ddi-names";
 import { ddiStoryCopy } from "@/server/newyear/ddi-story";
-import { newyearSeoCopy, type NewyearSeoCopy } from "\@/server/newyear/seo-copy";
-import { isOmikujiLocale } from "\@/server/omikuji/paths";
+import { newyearSeoCopy, type NewyearSeoCopy } from "@/server/newyear/seo-copy";
+import { isOmikujiLocale } from "@/server/omikuji/paths";
 import { typePageTitle } from "@/server/type-pages/type-page-content";
 import { TYPE_PAGE_PACKS } from "@/server/type-pages/type-page-packs";
 
@@ -93,6 +98,13 @@ function birthYearSeoOf(page: PublicPage, locale: SiteLocale, now: Date): Return
   return birthYearSeo(locale, { kind: page.kind === "age" ? "age" : "samjae" }, now);
 }
 
+/** 신살 찾기와 뜻 쪽의 글이다. */
+function sinsalText(page: PublicPage, locale: SiteLocale): { name: string; title: string } {
+  const slug = page.slug ?? "";
+  if (!isSinsalLocale(locale)) throw missing(page, locale);
+  return isCardSlug(slug) ? SINSAL_PAGES[slug] : SINSAL_INDEX;
+}
+
 /** 빌드 때 한 번 만드는 목록(llms.txt)에 쓰는 이름이다. 새해가 되면 틀리는 해를 넣지 않는다. */
 export function publicPageListName(page: PublicPage, locale: SiteLocale): string {
   if (isBirthYearLocale(locale)) {
@@ -113,12 +125,12 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "system": {
       const guide = findGuide(locale, page.slug ?? "");
       if (!guide) throw missing(page, locale);
-      return fmt(ui.systemPage.metaTitle, { name: guide.name });
+      return systemMetaTitle(locale, guide);
     }
     case "compare": {
       const guide = findCompare(locale, page.slug ?? "");
       if (!guide) throw missing(page, locale);
-      return fmt(ui.comparePage.metaTitle, compareNames(locale, guide));
+      return compareMetaTitle(locale, guide);
     }
     case "type": {
       const type = typeNames(locale)[typeKeyOf(page)];
@@ -159,6 +171,9 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "bell":
       if (!isBellLocale(locale)) throw missing(page, locale);
       return withBrand(bellCopy(locale).seo.title, locale);
+    case "calendar":
+      if (!isAppLocale(locale)) throw missing(page, locale);
+      return withBrand(calendarCopy(locale).seo.title, locale);
     case "age":
     case "year_info":
     case "samjae":
@@ -167,6 +182,9 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "newyear_ddi_index":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiHubPageTitle(locale);
+    case "sinsal_index":
+    case "sinsal":
+      return withBrand(sinsalText(page, locale).title, locale);
     case "newyear_ddi":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiPageTitle(ddiSlugOfPage(page, locale), locale);
@@ -244,12 +262,12 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "system": {
       const guide = findGuide(locale, page.slug ?? "");
       if (!guide) throw missing(page, locale);
-      return fmt(ui.systemPage.title, { name: guide.name });
+      return systemHeading(locale, guide);
     }
     case "compare": {
       const guide = findCompare(locale, page.slug ?? "");
       if (!guide) throw missing(page, locale);
-      return `${fmt(ui.comparePage.titlePair, compareNames(locale, guide))}${ui.comparePage.titleQuestion}`;
+      return Object.values(compareHeading(locale, guide)).join("");
     }
     case "type": {
       const type = typeNames(locale)[typeKeyOf(page)];
@@ -280,6 +298,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "bell":
       if (!isBellLocale(locale)) throw missing(page, locale);
       return bellCopy(locale).play.heading;
+    case "calendar":
+      if (!isAppLocale(locale)) throw missing(page, locale);
+      return calendarCopy(locale).heading;
     case "age":
     case "year_info":
     case "samjae":
@@ -288,6 +309,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "newyear_ddi_index":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return ddiStoryCopy(locale).hub.title;
+    case "sinsal_index":
+    case "sinsal":
+      return sinsalText(page, locale).name;
     case "newyear_ddi":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiPageHeading(ddiSlugOfPage(page, locale), locale);

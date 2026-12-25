@@ -55,7 +55,7 @@ describe("해설 글 목록과 홈 링크", () => {
     expect(copy.ok, copy.ok ? "" : errorText(copy.error)).toBe(true);
     expect(routing.ok, routing.ok ? "" : errorText(routing.error)).toBe(true);
     const articles = getGuideArticles();
-    expect(articles.length, "글 출처 글 수").toBe(GUIDE_LANGS.length * 10);
+    expect(articles.length, "글 출처 글 수").toBe(GUIDE_LANGS.length * 8);
 
     stubEnvs({ ...ENV_GUIDES });
     for (const lang of GUIDE_LANGS) {
@@ -65,11 +65,19 @@ describe("해설 글 목록과 홈 링크", () => {
       const doc = parse(listed.html);
       expect(doc.querySelector(`[data-ux-key="${KEY("02.page_title")}"]`)?.textContent?.trim(), `${lang} 목록 제목`).toBe(uiCopy?.indexTitle);
 
-      const own = routing.ok ? routing.value.guidesOf(articles, lang) : [];
+      const own = (routing.ok ? routing.value.guidesOf(articles, lang) : []).map((a) => ({ href: pp(lang, `/guides/${a.slug}`), title: a.title }));
+      // 같은 물음에 답하던 두 글의 자리에는 합친 페이지로 가는 링크가 있다.
+      for (const [index, path] of ["/system/saju", "/compare/saju-vs-western"].entries()) {
+        const merged = await renderOutcome(PROD_ORIGIN + pp(lang, path));
+        const h1 = parse(merged.html).querySelector("h1")?.textContent ?? "";
+        own.splice(index + 1, 0, { href: pp(lang, path), title: h1 });
+      }
       const links = [...doc.querySelectorAll(`[data-ux-key="${KEY("02.article_list")}"] [data-ux-key="${KEY("02.article_link")}"]`)];
       expect(links.length, `${lang} 목록 링크 수`).toBe(10);
-      expect(links.map((a) => a.getAttribute("href")), `${lang} 링크 href 차례`).toEqual(own.map((a) => pp(lang, `/guides/${a.slug}`)));
-      expect(links.map((a) => a.textContent?.trim()), `${lang} 링크 글`).toEqual(own.map((a) => a.title));
+      expect(links.map((a) => a.getAttribute("href")), `${lang} 링크 href 차례`).toEqual(own.map((a) => a.href));
+      // h1 은 두 줄로 나뉘어 빈칸이 다를 수 있다.
+      const bare = (text: string | null) => (text ?? "").replace(/\s/g, "");
+      expect(links.map((a) => bare(a.textContent)), `${lang} 링크 글`).toEqual(own.map((a) => bare(a.title)));
 
       const home = await renderOutcome(PROD_ORIGIN + pp(lang, ""));
       expect(home.state, `${lang} 홈 렌더 ${home.error}`).toBe("ok");
