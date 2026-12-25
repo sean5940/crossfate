@@ -14,6 +14,7 @@ import { readConsentFromRequest } from "@/lib/analytics/consent-server";
 import { measurementIdFromEnv } from "@/lib/analytics/measurement-id";
 import { ROOT_THEME_CSS } from "@/lib/design/theme-css";
 import { beaconLoaderScript } from "@/lib/webAnalytics";
+import { defaultShareCard, shareCardMetadata } from "@/server/seo/share-card";
 
 import "../globals.css";
 
@@ -44,11 +45,13 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
-  const { ui } = await pageContext(params);
+  const { locale, ui } = await pageContext(params);
   return {
     metadataBase: new URL(siteUrl),
     title: ui.meta.siteTitle,
     description: ui.meta.siteDescription,
+    // 그림을 따로 정하지 않은 화면(궁합 초대 등)이 물려받는다. `opengraph-image` 가 있는 화면은 그 그림이 덮는다.
+    ...shareCardMetadata(defaultShareCard(locale), locale),
   };
 }
 

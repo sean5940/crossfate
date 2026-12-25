@@ -62,6 +62,7 @@ import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
 import { LEGAL_AGE_CLAUSE_EN } from "@/server/legal/age-clause";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { findPublicPage } from "@/server/seo/public-pages";
+import { sharePreview } from "@/server/seo/share-cards";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
 
@@ -89,10 +90,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!doc) return { title: ui.meta.notFoundTitle };
 
   const page = findPublicPage(`legal:${doc.slug}`);
+  const text = { title: `${doc.title}${ui.meta.titleSuffix}`, description: doc.description };
   return {
-    title: `${doc.title}${ui.meta.titleSuffix}`,
-    description: doc.description,
+    ...text,
     alternates: page ? alternatesMetadata(page, locale) : undefined,
+    ...sharePreview(page, locale, text),
   };
 }
 
