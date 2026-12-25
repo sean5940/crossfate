@@ -32,6 +32,12 @@ const EMPTY_KEYS = { year: "emptyYear", month: "emptyMonth", day: "emptyDay" } a
 
 type FieldName = (typeof FIELD_ORDER)[number];
 
+/**
+ * 낮은 휴대폰에서 줄일 만큼이다. 화면이 760 보다 낮은 만큼, 많아도 72 까지다. 머리 그림과 여백이 이 값에서 제 몫을 뺀다.
+ * 쿠키 안내가 뜬 첫 방문에도 생년월일 칸이 보이게 하려는 것이다. 주소창이 접힐 때 화면이 출렁이지 않게 `svh` 로 잰다.
+ */
+const SQUEEZE = "max-[1100px]:supports-[height:1svh]:[--newyear-squeeze:clamp(0px,calc(760px-100svh),72px)]";
+
 function errorText(copy: NewyearCopy, field: FieldName, error: NewyearInputError): string {
   return error === "empty" ? copy.form.errors[EMPTY_KEYS[field]] : copy.form.errors[error];
 }
@@ -71,6 +77,7 @@ export function NewyearForm({
   const id = useId();
   const errorId = `${id}-error`;
   const noteId = `${id}-note`;
+  const calendarId = `${id}-calendar-label`;
 
   const [mode, setMode] = useState<"date" | "year">("date");
   const [calendar, setCalendar] = useState<"solar" | "lunar">("solar");
@@ -173,7 +180,7 @@ export function NewyearForm({
       <TrackOnMount event="newyear_form_view" params={{ lang: locale }} />
       <TrackOnMount event="tojeong_form_view" params={{}} />
       <NewyearBar locale={locale} backHref={backHref ?? publicPath(locale, "")} backUxKey={uxKey("back")} />
-      <div className="grid gap-0.5 min-[1100px]:max-w-[920px] min-[1100px]:grid-cols-[minmax(0,560fr)_minmax(0,336fr)] min-[1100px]:items-start min-[1100px]:gap-x-6">
+      <div className={`${SQUEEZE} grid gap-0.5 min-[1100px]:max-w-[920px] min-[1100px]:grid-cols-[minmax(0,560fr)_minmax(0,336fr)] min-[1100px]:items-start min-[1100px]:gap-x-6`}>
         <div className="grid min-w-0 gap-0.5">
           {head ?? <NewyearHead locale={locale} kind="form" />}
           {firstField !== undefined || failed ? (
@@ -185,8 +192,8 @@ export function NewyearForm({
               {failed ? form.errors.failed : form.errorTitle}
             </div>
           ) : null}
-          <KrPiece className="pt-7" as="div">
-            <form onSubmit={onSubmit} noValidate className="grid gap-4">
+          <KrPiece className="pt-[calc(28px-var(--newyear-squeeze,0px)*.11)]" as="div">
+            <form onSubmit={onSubmit} noValidate className="grid gap-[calc(16px-var(--newyear-squeeze,0px)*.055)]">
               {lead === null ? null : <p>{lead ?? form.lead}</p>}
               {dateOnly ? null : (
                 <fieldset>
@@ -209,27 +216,6 @@ export function NewyearForm({
                   </div>
                 </fieldset>
               )}
-              {mode === "date" ? (
-                <fieldset>
-                  <legend className={`${KR_LABEL} mb-1.5 font-bold`}>{form.calendarLegend}</legend>
-                  <div className="grid grid-cols-2 gap-2">
-                    <Choice
-                      name={`${id}-calendar`}
-                      label={form.solar}
-                      checked={calendar === "solar"}
-                      onChoose={() => setCalendar("solar")}
-                      uxName="calendar_solar"
-                    />
-                    <Choice
-                      name={`${id}-calendar`}
-                      label={form.lunar}
-                      checked={calendar === "lunar"}
-                      onChoose={() => setCalendar("lunar")}
-                      uxName="calendar_lunar"
-                    />
-                  </div>
-                </fieldset>
-              ) : null}
               <div>
                 {mode === "date" ? (
                   <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] gap-2">
@@ -251,19 +237,40 @@ export function NewyearForm({
                   </p>
                 ) : null}
                 {mode === "date" ? (
-                  <label
-                    className={`${KR_LABEL} mt-1 inline-flex min-h-11 items-center gap-2 has-disabled:text-(--kr-text-muted)`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={calendar === "lunar" && leap}
-                      disabled={calendar !== "lunar"}
-                      onChange={(event) => setLeap(event.target.checked)}
-                      data-ux-key={uxKey("leap_month")}
-                      className="size-5 accent-(--kr-hongwha)"
-                    />
-                    {form.leap}
-                  </label>
+                  <div className="mt-2 flex flex-wrap items-center gap-x-3">
+                    <div role="group" aria-labelledby={calendarId} className="flex min-h-11 items-center gap-1">
+                      <span id={calendarId} className={`${KR_LABEL} mr-1 font-bold`}>
+                        {form.calendarLegend}
+                      </span>
+                      <Choice
+                        small
+                        name={`${id}-calendar`}
+                        label={form.solar}
+                        checked={calendar === "solar"}
+                        onChoose={() => setCalendar("solar")}
+                        uxName="calendar_solar"
+                      />
+                      <Choice
+                        small
+                        name={`${id}-calendar`}
+                        label={form.lunar}
+                        checked={calendar === "lunar"}
+                        onChoose={() => setCalendar("lunar")}
+                        uxName="calendar_lunar"
+                      />
+                    </div>
+                    <label className={`${KR_LABEL} inline-flex min-h-11 items-center gap-2 has-disabled:text-(--kr-text-muted)`}>
+                      <input
+                        type="checkbox"
+                        checked={calendar === "lunar" && leap}
+                        disabled={calendar !== "lunar"}
+                        onChange={(event) => setLeap(event.target.checked)}
+                        data-ux-key={uxKey("leap_month")}
+                        className="size-5 accent-(--kr-hongwha)"
+                      />
+                      {form.leap}
+                    </label>
+                  </div>
                 ) : null}
               </div>
               {consent ? (
@@ -306,18 +313,22 @@ function Choice({
   checked,
   onChoose,
   uxName,
+  small = false,
 }: {
   name: string;
   label: string;
   checked: boolean;
   onChoose: () => void;
   uxName: string;
+  /** 이름표 옆에 붙는 작은 칸이다. 자리가 좁아 표시 그림을 빼고 테두리와 굵기로 고른 것을 알린다. */
+  small?: boolean;
 }) {
   return (
     <label
       data-ux-key={uxKey(uxName)}
       className={
-        `${KR_LABEL} relative flex min-h-12 cursor-pointer items-center justify-center gap-1 rounded-[4px] px-1 py-2 text-center ` +
+        `${KR_LABEL} relative flex cursor-pointer items-center justify-center gap-1 rounded-[4px] text-center ` +
+        `${small ? "min-h-11 px-2.5" : "min-h-12 px-1 py-2"} ` +
         "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--kr-ottchil) " +
         "dark:has-focus-visible:outline-(--kr-jagae) " +
         (checked
@@ -326,7 +337,7 @@ function Choice({
       }
     >
       <input type="radio" name={name} checked={checked} onChange={onChoose} className="sr-only" />
-      {checked ? <KrIcon name="check" size={20} /> : null}
+      {checked && !small ? <KrIcon name="check" size={20} /> : null}
       {label}
     </label>
   );

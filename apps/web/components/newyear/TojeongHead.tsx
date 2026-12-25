@@ -16,7 +16,7 @@ export function TojeongHead({ copy, view }: { copy: TojeongCopy; view: TojeongPa
       <JogakHeroDay width={960} height={0} sidePiece={44} className="absolute inset-0 min-[1100px]:grid-cols-[64px_minmax(0,1fr)_64px]!">
         {null}
       </JogakHeroDay>
-      <div className="relative flex flex-col items-center gap-3 px-[52px] py-4 text-center max-[379px]:gap-2 max-[379px]:py-2 min-[1100px]:gap-5 min-[1100px]:px-[84px] min-[1100px]:py-7">
+      <div className="relative flex flex-col items-center gap-[calc(12px-var(--newyear-squeeze,0px)*.055)] px-[52px] py-[calc(16px-var(--newyear-squeeze,0px)*.085)] text-center max-[379px]:gap-2 max-[379px]:py-2 min-[1100px]:gap-5 min-[1100px]:px-[84px] min-[1100px]:py-7">
         <div className="min-w-0">
           <h1 className={`${KR_DISPLAY} kr-hero-title text-balance`}>{copy.heading}</h1>
           <p className={`${KR_BODY} mt-1`}>{copy.lead}</p>

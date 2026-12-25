@@ -49,6 +49,23 @@ function open(submit = submitNewyearInput, props: Partial<ComponentProps<typeof 
 
 const stored = () => JSON.parse(window.sessionStorage.getItem(NEWYEAR_INPUT_STORAGE_KEY) ?? "null") as unknown;
 
+describe("칸의 차례", () => {
+  // 달력 고르기가 앞에 있으면 처음 온 휴대폰에서 생년월일 칸이 쿠키 안내에 가린다.
+  it.each([
+    ["신년 운세", false],
+    ["토정비결", true],
+  ] as const)("%s: 생년월일 칸이 먼저 오고 달력과 윤달이 그 아래 온다", (_name, dateOnly) => {
+    const { ux, input, container } = open(submitNewyearInput, { dateOnly });
+    const order = [input("year"), input("month"), input("day"), ux("calendar_solar")!, ux("calendar_lunar")!, ux("leap_month")!, ux("submit")!];
+    for (const [i, element] of order.slice(1).entries()) {
+      expect(order[i]!.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+    const group = ux("calendar_solar")!.closest('[role="group"]')!;
+    expect(container.querySelector(`[id="${group.getAttribute("aria-labelledby")}"]`)?.textContent).toBe(form.calendarLegend);
+    expect(group.querySelectorAll('input[type="radio"]')).toHaveLength(2);
+  });
+});
+
 describe("입력 오류", () => {
   it.each([
     ["빈칸", { year: "1990", month: "", day: "" }, "month", form.errors.emptyMonth],
