@@ -9,6 +9,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CalendarSheet } from "@/components/calendar/CalendarSheet";
+import { JeolgiPage } from "@/components/jeolgi/JeolgiPage";
+import { jeolgiKey } from "@/components/jeolgi/parts";
 import { PLACE_GROUPS } from "@/content/daeboreum";
 import { I18nProvider } from "@/i18n/client";
 import type { AppLocale } from "@/i18n/config";
@@ -143,6 +145,13 @@ describe("검색", () => {
 
   it("다른 언어로 온 방문자를 없는 주소로 보내지 않는다", () => {
     for (const locale of ["en", "ja", "zh-hant", "th", "vi"] as const) expect(koreanOnlyPage("/daeboreum", locale), locale).toBe(true);
+  });
+
+  it("절기 쪽과 서로 잇는다", () => {
+    const link = (element: JSX.Element, name: string) => documentOf(wrap(element)).querySelector(`[data-ux-key="${name}"]`);
+    expect(link(<DaeboreumPage locale="ko" now={NOW} />, "ux.daeboreum.01.to_jeolgi")?.getAttribute("href")).toBe("/jeolgi");
+    const back = link(<JeolgiPage locale="ko" now={NOW} />, jeolgiKey("to_daeboreum"));
+    expect([back?.textContent, back?.getAttribute("href")]).toEqual(["정월대보름 달 뜨는 시각", "/daeboreum"]);
   });
 
   it("한국어 달력의 2월 정월대보름 이름에서만 이 쪽으로 온다", () => {

@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
 import { dateWords, standalone } from "@/components/date-tools/messages";
+import { JeolgiLink } from "@/components/jeolgi/JeolgiLink";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KR_PRIMARY_BUTTON, KR_SECONDARY_BUTTON, KrIcon } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { frameCopy } from "@/components/ui/frame-copy";
@@ -259,6 +260,7 @@ export function CalendarSheet({ locale, now }: { locale: AppLocale; now: Date })
         <Section id="terms" title={copy.terms.title}>
           <p className={`${KR_BODY} mb-4 max-w-[640px]`}>{copy.terms.lead}</p>
           <TermTable copy={copy} date={date} />
+          <JeolgiLink locale={locale} uxKey={key("to_jeolgi")} />
         </Section>
 
         <Section id="sonnal" title={copy.sonnal.title}>

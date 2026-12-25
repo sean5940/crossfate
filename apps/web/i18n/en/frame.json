@@ -11,7 +11,10 @@
       "types": "Types"
     },
     "footer": {
-      "tools": "Readings and tools",
+      "newyear": "New Year",
+      "fortune": "Readings and compatibility",
+      "dates": "Dates and signs",
+      "rites": "Ancestral rites",
       "reading": "To read",
       "types": "32 types"
     }

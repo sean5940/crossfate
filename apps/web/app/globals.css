@@ -482,6 +482,15 @@ body {
 [data-print-page="lunar"] {
   page: lunar-sheet;
 }
+
+/* 지방 한 장이다. 자리와 크기는 밀리미터로 적고 A4 와 레터 어느 쪽에도 든다. */
+@page jibang-sheet {
+  size: portrait;
+  margin: 10mm;
+}
+[data-print-page="jibang"] {
+  page: jibang-sheet;
+}
 @media print {
   /* 서랍이 빠진 자리와 본문 폭 제한이 종이에 남지 않게 푼다. */
   :is(div, main):has([data-print-page="lunar"]) {

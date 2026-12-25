@@ -19,6 +19,7 @@ import { calendarCopy } from "@/content/calendar";
 import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import { STEM_ELEMENT, stemIdOf, type Stem } from "@/content/date-tools/codes";
 import { manseDayCopy } from "@/content/date-tools/manse/day";
+import { jeolgiTexts } from "@/content/jeolgi/seo";
 import { jesaTexts, type JesaPageKind } from "@/content/jesa/seo";
 import { koreanNameCopy, koreanNameHowCopy, koreanNameTexts } from "@/content/korean-name";
 import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
@@ -36,6 +37,7 @@ import { isAbroadYearLocale, isBirthYearLocale, type BirthYearLocale } from "@/i
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { isKoreanNameIndexedLocale, type KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
+import { isJeolgiLocale } from "@/i18n/jeolgi-locales";
 import { isJesaLocale } from "@/i18n/jesa-locales";
 import { isLunarLocale } from "@/i18n/lunar-locales";
 import { isMatchPageLocale } from "@/i18n/match-page-locales";
@@ -266,7 +268,13 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   daeboreum: () => ({ file: `daeboreum-${DAEBOREUM_DATE.slice(0, 4)}`, ...DAEBOREUM_COPY.share, art: { kind: "kite" } }),
   jesa_sang: (page, locale) => jesaCard("jesa_sang", page, locale),
   jesa: (page, locale) => jesaCard("jesa", page, locale),
+  jesa_jibang: (page, locale) => jesaCard("jesa_jibang", page, locale),
   jesa_49jae: (page, locale) => jesaCard("jesa_49jae", page, locale),
+  jeolgi: (page, locale) => {
+    if (!isJeolgiLocale(locale)) throw new Error(`${locale} 의 절기 글이 없습니다`);
+    const { shareTitle, shareLine } = jeolgiTexts(locale);
+    return { file: fileOf(page), title: shareTitle, line: shareLine, art: { kind: "year", year: NEWYEAR_TARGET_YEAR } };
+  },
   method: (page, locale) => {
     if (!isMethodLocale(locale)) throw new Error(`${locale} 의 사주 계산 방법 글이 없습니다`);
     const { pillars } = methodExample("seoul");
@@ -280,18 +288,19 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   guide: (page, locale) => ({ file: fileOf(page), title: guideCardTitle(publicPageTitle(page, locale), locale), art: { kind: "book" } }),
 };
 
-/** 제사 쪽마다 그림에 놓는 상이다. 이름을 적지 않아도 갈리는 음식만 놓는다. */
-const JESA_TABLES: Readonly<Record<JesaPageKind, Extract<ShareCard["art"], { kind: "table" }>["rows"]>> = {
-  jesa_sang: [["rice", "cup", "soup"], ["jeon", "fish"], ["jujube", "pear", "persimmon"]],
-  jesa: [["rice", "soup"], ["cup", "spoon"]],
+/** 제사 쪽마다의 그림이다. 상에는 이름을 적지 않아도 갈리는 음식만 놓는다. */
+const JESA_ART: Readonly<Record<JesaPageKind, ShareCard["art"]>> = {
+  jesa_sang: { kind: "table", rows: [["rice", "cup", "soup"], ["jeon", "fish"], ["jujube", "pear", "persimmon"]] },
+  jesa: { kind: "table", rows: [["rice", "soup"], ["cup", "spoon"]] },
+  jesa_jibang: { kind: "jibang" },
   // 집에서 49재를 지낼 때의 상이다. 밥과 국, 나물 셋, 과일 셋이다.
-  jesa_49jae: [["rice", "soup"], ["namul", "namul", "namul"], ["apple", "pear", "persimmon"]],
+  jesa_49jae: { kind: "table", rows: [["rice", "soup"], ["namul", "namul", "namul"], ["apple", "pear", "persimmon"]] },
 };
 
 function jesaCard(kind: JesaPageKind, page: PublicPage, locale: SiteLocale): ShareCard {
   if (!isJesaLocale(locale)) throw new Error(`${locale} 의 제사 글이 없습니다`);
   const { heading, shareLine } = jesaTexts(kind, locale);
-  return { file: fileOf(page), title: heading, line: shareLine, art: { kind: "table", rows: JESA_TABLES[kind] } };
+  return { file: fileOf(page), title: heading, line: shareLine, art: JESA_ART[kind] };
 }
 
 /** 이름 궁합 그림에 놓는 획수다. 좁은 칸이 없어 숫자가 크게 보인다. */

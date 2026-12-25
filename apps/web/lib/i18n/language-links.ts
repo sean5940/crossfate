@@ -9,6 +9,7 @@ import { isDaeboreumLocale } from "@/i18n/daeboreum-locales";
 import { isFortuneCalendarLocale } from "@/i18n/fortune-calendar-locales";
 import { isHwangapLocale } from "@/i18n/hwangap-locales";
 import type { OperatorLocale } from "@/i18n/locale-route";
+import { isJeolgiLocale } from "@/i18n/jeolgi-locales";
 import { isJesaLocale } from "@/i18n/jesa-locales";
 import { isKoreanNameIndexedLocale, isKoreanNameLocale } from "@/i18n/korean-name-locales";
 import { isMatchPageLocale } from "@/i18n/match-page-locales";
@@ -24,7 +25,8 @@ import { isSinsalLocale } from "@/i18n/sinsal-locales";
 import { isZodiacMatchLocale } from "@/i18n/zodiac-match-locales";
 import { isZodiacLocale } from "@/i18n/zodiac-locales";
 import { isTojeongLocale } from "@/i18n/tojeong-locales";
-import { JESA_49JAE_PATH, JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
+import { JEOLGI_PATH } from "@/lib/jeolgi/paths";
+import { JESA_49JAE_PATH, JESA_JIBANG_PATH, JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
 import { KOREAN_NAME_HOW_PATH, KOREAN_NAME_PATH } from "@/lib/korean-name/paths";
 import { METHOD_PATH } from "@/lib/method/paths";
 import { LUNAR_PATH } from "@/lib/lunar/paths";
@@ -170,8 +172,10 @@ const nameMatchRoutes = (locale: OperatorLocale): readonly string[] => (isNameMa
 const hwangapRoutes = (locale: OperatorLocale): readonly string[] => (isHwangapLocale(locale) ? [HWANGAP_PATH] : []);
 /** 정월대보름의 달 뜨는 시각이다. 한국어에만 있다(i18n/daeboreum-locales.ts). */
 const daeboreumRoutes = (locale: OperatorLocale): readonly string[] => (isDaeboreumLocale(locale) ? [DAEBOREUM_PATH] : []);
-/** 제사상 차림, 제사 순서, 49재와 삼우제 날짜다. 한국어에만 있다(i18n/jesa-locales.ts). */
-const jesaRoutes = (locale: OperatorLocale): readonly string[] => (isJesaLocale(locale) ? [JESA_SANG_PATH, JESA_PATH, JESA_49JAE_PATH] : []);
+/** 제사상 차림, 제사 순서, 지방 쓰는 법, 49재와 삼우제 날짜다. 한국어에만 있다(i18n/jesa-locales.ts). */
+const jesaRoutes = (locale: OperatorLocale): readonly string[] => (isJesaLocale(locale) ? [JESA_SANG_PATH, JESA_PATH, JESA_JIBANG_PATH, JESA_49JAE_PATH] : []);
+/** 24절기 쪽이다. 한국어에만 있다(i18n/jeolgi-locales.ts). */
+const jeolgiRoutes = (locale: OperatorLocale): readonly string[] => (isJeolgiLocale(locale) ? [JEOLGI_PATH] : []);
 /** 사주 계산 방법 쪽이다. 글을 마친 언어에만 있다(i18n/method-locales.ts). */
 const methodRoutes = (locale: OperatorLocale): readonly string[] => (isMethodLocale(locale) ? [METHOD_PATH] : []);
 /** 음력 변환과 우리 집 음력 날짜 화면이다. 글을 마친 언어에만 있다(i18n/lunar-locales.ts). */
@@ -202,6 +206,7 @@ function translatedRoutes(locale: OperatorLocale): readonly string[] {
     ...hwangapRoutes(locale),
     ...daeboreumRoutes(locale),
     ...jesaRoutes(locale),
+    ...jeolgiRoutes(locale),
     ...methodRoutes(locale),
     ...lunarRoutes(locale),
     ...pairMatchRoutes(locale),
@@ -234,6 +239,7 @@ export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string
     ...hwangapRoutes("ko"),
     ...daeboreumRoutes("ko"),
     ...jesaRoutes("ko"),
+    ...jeolgiRoutes("ko"),
     ...methodRoutes("ko"),
     ...lunarRoutes("ko"),
     ...pairMatchRoutes("ko"),
@@ -241,7 +247,7 @@ export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string
     ...GROUP_ROUTES,
     "/group/[id]/checkout",
   ],
-  en: [...SHARED_ROUTES, ...SANTONG_ROUTES, ...BELL_ROUTES, ...NEWYEAR_ROUTES, ...NEWYEAR_CARD_ROUTES, ...newyearGreetingsRoutes("en"), ...TOJEONG_ROUTES, ...ABROAD_YEAR_ROUTES, ...koreanNameRoutes("en"), ...zodiacMatchRoutes("en"), ...nameMatchRoutes("en"), ...hwangapRoutes("en"), ...daeboreumRoutes("en"), ...jesaRoutes("en"), ...methodRoutes("en"), ...lunarRoutes("en"), ...pairMatchRoutes("en"), ZODIAC_PATH, ...GROUP_ROUTES],
+  en: [...SHARED_ROUTES, ...SANTONG_ROUTES, ...BELL_ROUTES, ...NEWYEAR_ROUTES, ...NEWYEAR_CARD_ROUTES, ...newyearGreetingsRoutes("en"), ...TOJEONG_ROUTES, ...ABROAD_YEAR_ROUTES, ...koreanNameRoutes("en"), ...zodiacMatchRoutes("en"), ...nameMatchRoutes("en"), ...hwangapRoutes("en"), ...jesaRoutes("en"), ...jeolgiRoutes("en"), ...methodRoutes("en"), ...lunarRoutes("en"), ...pairMatchRoutes("en"), ZODIAC_PATH, ...GROUP_ROUTES],
   ja: translatedRoutes("ja"),
   "zh-hant": translatedRoutes("zh-hant"),
   th: translatedRoutes("th"),

@@ -1,0 +1,43 @@
+{
+  "source": "https://astro.kasi.re.kr/life/post/calendarData",
+  "years": [
+    {
+      "year": 2026,
+      "official": true,
+      "terms": [
+        { "key": "daeseol", "at": "2026-12-07T11:53" },
+        { "key": "dongji", "at": "2026-12-22T05:50" }
+      ]
+    },
+    {
+      "year": 2028,
+      "official": false,
+      "terms": [
+        { "key": "sohan", "at": "2028-01-06T04:55" },
+        { "key": "daehan", "at": "2028-01-20T22:22" },
+        { "key": "ipchun", "at": "2028-02-04T16:31" },
+        { "key": "usu", "at": "2028-02-19T12:26" },
+        { "key": "gyeongchip", "at": "2028-03-05T10:25" },
+        { "key": "chunbun", "at": "2028-03-20T11:17" },
+        { "key": "cheongmyeong", "at": "2028-04-04T15:03" },
+        { "key": "gogu", "at": "2028-04-19T22:09" },
+        { "key": "ipha", "at": "2028-05-05T08:12" },
+        { "key": "soman", "at": "2028-05-20T21:10" },
+        { "key": "mangjong", "at": "2028-06-05T12:16" },
+        { "key": "haji", "at": "2028-06-21T05:02" },
+        { "key": "soseo", "at": "2028-07-06T22:30" },
+        { "key": "daeseo", "at": "2028-07-22T15:54" },
+        { "key": "ipchu", "at": "2028-08-07T08:21" },
+        { "key": "cheoseo", "at": "2028-08-22T23:01" },
+        { "key": "baengno", "at": "2028-09-07T11:22" },
+        { "key": "chubun", "at": "2028-09-22T20:45" },
+        { "key": "hallo", "at": "2028-10-08T03:09" },
+        { "key": "sanggang", "at": "2028-10-23T06:13" },
+        { "key": "ipdong", "at": "2028-11-07T06:27" },
+        { "key": "soseol", "at": "2028-11-22T03:54" },
+        { "key": "daeseol", "at": "2028-12-06T23:25" },
+        { "key": "dongji", "at": "2028-12-21T17:20" }
+      ]
+    }
+  ]
+}

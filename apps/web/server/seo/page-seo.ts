@@ -11,6 +11,7 @@ import { tojeongCopy } from "@/content/tojeong";
 import { DAEBOREUM_COPY } from "@/content/daeboreum";
 import { DAEBOREUM_ENTRY } from "@/content/daeboreum/entry";
 import { HWANGAP_COPY } from "@/content/hwangap";
+import { jeolgiTexts } from "@/content/jeolgi/seo";
 import { jesaTexts } from "@/content/jesa/seo";
 import { koreanNameCopy, koreanNameHowCopy } from "@/content/korean-name";
 import { greetingsCopy } from "@/content/newyear-greetings";
@@ -26,6 +27,7 @@ import { isAbroadYearLocale, isBirthYearLocale } from "@/i18n/birth-year-locales
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { isDaeboreumLocale } from "@/i18n/daeboreum-locales";
 import { isHwangapLocale } from "@/i18n/hwangap-locales";
+import { isJeolgiLocale } from "@/i18n/jeolgi-locales";
 import { isJesaLocale } from "@/i18n/jesa-locales";
 import { isKoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { isLunarLocale } from "@/i18n/lunar-locales";
@@ -57,6 +59,7 @@ import { isNewyearCardLocale } from "@/i18n/newyear-card-locales";
 import { isNewyearGreetingsLocale } from "@/i18n/newyear-greetings-locales";
 import { isNewyearLocale, type NewyearLocale } from "@/i18n/newyear-locales";
 import { DDI_SLUGS, ddiBirthYears, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
+import { jeolgiSeo } from "@/server/jeolgi/seo";
 import { newyearDdiName } from "@/server/newyear/ddi-names";
 import { ddiStoryCopy } from "@/server/newyear/ddi-story";
 import { greetingTime } from "@/server/newyear/greeting-season";
@@ -146,6 +149,7 @@ function zodiacMatchText(page: PublicPage, locale: SiteLocale): { title: string;
 /** 빌드 때 한 번 만드는 목록(llms.txt)에 쓰는 이름이다. 새해가 되면 틀리는 해를 넣지 않는다. */
 export function publicPageListName(page: PublicPage, locale: SiteLocale): string {
   if (page.kind === "newyear_greetings" || page.kind === "hwangap" || page.kind === "daeboreum") return publicPageHeading(page, locale);
+  if (page.kind === "jeolgi" && isJeolgiLocale(locale)) return jeolgiTexts(locale).listName;
   if (isBirthYearLocale(locale)) {
     const { age, samjae } = birthYearPack(locale).copy;
     if (page.kind === "age") return age.title;
@@ -267,10 +271,14 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
       if (!isDaeboreumLocale(locale)) throw missing(page, locale);
       return withBrand(DAEBOREUM_COPY.seo.title, locale);
     case "jesa_sang":
+    case "jesa_jibang":
     case "jesa":
     case "jesa_49jae":
       if (!isJesaLocale(locale)) throw missing(page, locale);
       return withBrand(jesaTexts(page.kind, locale).title, locale);
+    case "jeolgi":
+      if (!isJeolgiLocale(locale)) throw missing(page, locale);
+      return withBrand(jeolgiSeo(locale, now).title, locale);
     case "newyear_ddi":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiPageTitle(ddiSlugOfPage(page, locale), locale);
@@ -438,10 +446,14 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
       if (!isDaeboreumLocale(locale)) throw missing(page, locale);
       return DAEBOREUM_ENTRY.name;
     case "jesa_sang":
+    case "jesa_jibang":
     case "jesa":
     case "jesa_49jae":
       if (!isJesaLocale(locale)) throw missing(page, locale);
       return jesaTexts(page.kind, locale).heading;
+    case "jeolgi":
+      if (!isJeolgiLocale(locale)) throw missing(page, locale);
+      return jeolgiTexts(locale).name;
     case "newyear_ddi":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiPageHeading(ddiSlugOfPage(page, locale), locale);

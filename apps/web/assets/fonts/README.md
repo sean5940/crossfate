@@ -10,6 +10,7 @@
 | `noto-serif-kr-700-ganji.ttf` | Noto Serif KR 굵기 700. 천간 열 자와 지지 열두 자만 담았다. 2026-12-25 에 Google Fonts CSS API 의 `text=` 로 받았다 | 만세력 활자와 일간 카드 공유 그림 |
 | `hahmlet-700-names.ttf`·`noto-serif-kr-700-names.ttf` | Hahmlet 700, Noto Serif KR 700. 이름 143개에 쓴 한글과 한자(뒤의 것은 부수 표의 글자까지)만 담았다. `names:glyphs` 가 Google Fonts CSS API 의 `text=` 로 받는다 | 한국 이름 화면(`/korean-name`)의 한글과 한자 |
 | `hahmlet-700-kana.ttf` | Hahmlet 700. 가나를 옮기면 나올 수 있는 한글만 담았다. `name-match:font` 가 Google Fonts CSS API 의 `text=` 로 받는다 | 일본어 이름 궁합 화면의 한글 |
+| `noto-serif-kr-500-jibang.ttf` | Noto Serif KR 500. 지방 글귀 표에 나오는 한자만 담았다. `jibang:glyphs` 가 Google Fonts CSS API 의 `text=` 로 받는다 | 지방 쓰는 법(`/jesa/jibang`)의 글귀 표 |
 | `hahmlet-400-greetings.ttf` | `hahmlet-var.woff2` 의 굵기 400. `content/newyear-greetings/ja.json` 에 나오는 한글과 빈칸·`!`·`,`·`.` 만 담았다 | 일본어 인사말 쪽(`/ja/newyear/greetings`)의 한글 |
 | `hahmlet-700-og-title.ttf` | Hahmlet 굵기 700 | 공유 이미지에 나오는 정해진 한국어 글(유형 이름과 앞말, 자기 칸 이름, 궁합 등급, 뽑기 등급, 요일 줄, 고정 문구)과 ASCII |
 
@@ -38,6 +39,8 @@ woff2 는 `pyftsubset` 으로 완성형 한글 2,350자, 자모, 라틴·라틴 
 | `hahmlet-700-santong-vi.ttf` | Hahmlet | `OFL-hahmlet.txt` |
 
 공개 페이지 공유 그림(`public/og/`)의 글꼴은 `scripts/share-preview/fonts/<언어>.ttf` 다. 한국어·영어·베트남어는 Hahmlet, 일본어는 Noto Serif JP, 번체는 Noto Serif TC, 태국어는 Noto Serif Thai 이고 모두 굵기 700, SIL OFL 1.1 이다. 그림에 쓰는 글자만 담았고 새 글자가 나오면 `share:previews` 가 다시 받는다.
+
+지방 종이의 글자는 글꼴 대신 윤곽선(`content/jesa/jibang-glyphs.json`, 본관은 `jibang-clan-glyphs.json`)으로 그린다. 같은 명령이 한글은 Hahmlet 500, 한자는 Noto Serif KR 500 에서 뽑는다. 본관 표를 바꾸면 다시 돌린다. 빠진 글자는 `lib/jibang/__tests__/paper.test.ts` 가 알려 준다.
 
 달력 인쇄본(`public/calendar/2027/*.pdf`·`*.png`)의 글꼴은 저장소에 두지 않는다. `calendar:files` 가 만들 때만 Google Fonts 에서 받고 PDF 에는 쓰인 글자만 실린다. 제목·본문 차례로 한국어·영어는 Hahmlet·Gothic A1, 일본어는 Noto Serif JP·Noto Sans JP, 번체는 Noto Serif TC·Noto Sans TC, 태국어는 Noto Serif Thai·Noto Sans Thai, 베트남어는 Hahmlet·Noto Sans 다. 모두 SIL OFL 1.1 이라 문서에 넣어 나눠 줄 수 있다(2026-12-25 확인).
 
