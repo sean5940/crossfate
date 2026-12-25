@@ -274,7 +274,8 @@ function readWord(word: Word): Read[] {
   if (alone !== undefined) return [...alone];
   const alones = readAlone(text).map(({ hangul }) => hangul);
   // `Yeun` 처럼 성이면서 흔한 이름으로도 읽히면 둘 다 낸다.
-  const single = [...alones, ...readSurname(text), ...(alones.length === 0 && korean.known ? korean.names : [])].map(as("korean"));
+  const surnames = readSurname(text);
+  const single = [...alones, ...surnames, ...(surnames.length > 0 && alones.length === 0 && korean.known ? korean.names : [])].map(as("korean"));
   if (listed.length > 0) return unique([...listed, ...single, ...(korean.known ? korean.names.map(as("korean")) : [])]);
   if (single.length > 0) return unique(single);
   const names = korean.names.map(as("korean"));

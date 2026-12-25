@@ -48,6 +48,11 @@ describe("한국 이름의 로마자", () => {
     expect(options(typed)[0]).toBe(hangul);
   });
 
+  it("다른 나라 이름으로도 보이는 적기에는 소리대로 적은 것을 둘째로 둔다", () => {
+    expect(hangulOfEnglish("Minjun")).toEqual({ options: ["민준", "민전"], by: ["korean", "sound"] });
+    expect(hangulOfEnglish("Hansol")).toEqual({ options: ["한솔", "핸솔"], by: ["korean", "sound"] });
+  });
+
   it("이름 끝의 young 은 소리대로 풀지 않는다", () => {
     expect(hangulOfEnglish("Miyoung")).toEqual({ options: ["미영"], by: ["korean"] });
   });
