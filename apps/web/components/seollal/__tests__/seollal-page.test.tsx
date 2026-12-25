@@ -108,6 +108,13 @@ describe("때", () => {
     expect(keyed(documentAt(), "to_daeboreum")).toBeNull();
   });
 
+  it("입춘이 지나면 입춘 줄만 거둔다", () => {
+    expect(keyed(documentAt(at("2027-02-04")), "to_ipchun")?.getAttribute("href")).toBe("/jeolgi/ipchun");
+    const after = documentAt(at("2027-02-05"));
+    expect(keyed(after, "to_ipchun")).toBeNull();
+    expect(keyed(after, "to_sang")).not.toBeNull();
+  });
+
   it("예매 구획이 없으면 그 출처도 없다", () => {
     expect(keyed(documentAt(), "sources")?.textContent).toContain("세계일보");
     expect(keyed(documentAt(at("2027-02-06")), "sources")?.textContent).not.toContain("세계일보");
