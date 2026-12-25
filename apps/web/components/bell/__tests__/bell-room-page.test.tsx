@@ -19,7 +19,10 @@ vi.mock("next/navigation", async (importOriginal) => ({
 }));
 vi.setConfig({ testTimeout: 60_000 });
 
-const props = (locale: string, id = ID) => ({ params: Promise.resolve({ locale, id }) });
+const props = (locale: string, id = ID, w?: string) => ({
+  params: Promise.resolve({ locale, id }),
+  searchParams: Promise.resolve(w === undefined ? {} : { w }),
+});
 
 function hang(goal: number, strikes: number): void {
   const bell: BellRecord = { id: ID, goal, strikes, createdAt: "2026-12-30T00:00:00.000Z", lastStruckAt: null, completedAt: null };
@@ -57,6 +60,15 @@ describe("여럿이 치는 종 쪽", () => {
     expect(html).toContain("/bell-art/v1/step/12.webp");
     expect(html).toContain("12번 울렸어요. 21번 남았어요.");
     expect(html).toContain("한 사람이 3번까지 쳐요. 나는 3번 남았어요.");
+  });
+
+  it("같은 소원줄이 있고 친구의 소원이 종 아래에 먼저 보인다", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-29T12:00:00+09:00") });
+    hang(33, 12);
+    const html = renderToStaticMarkup(await BellRoomPage(props("ko", ID, "2")));
+    vi.useRealTimers();
+    expect(html).toContain('id="wish-line"');
+    expect(html.indexOf("미뤄 둔 말을 올해는 꺼내기를")).toBeLessThan(html.indexOf('id="wish-line"'));
   });
 
   it("횟수가 다른 언어로 오면 그 언어의 혼자 치는 종으로 보낸다", async () => {

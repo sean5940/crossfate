@@ -8,6 +8,7 @@ import { cache, type JSX } from "react";
 
 import { BellPlay } from "@/components/bell/BellPlay";
 import { BellReading } from "@/components/bell/BellReading";
+import { WishLine } from "@/components/bell/WishLine";
 import { ScreenFrame } from "@/components/ui/ScreenFrame";
 import { CEREMONY_READING_ID, bellCopy, bellLines, bellReading } from "@/content/bell";
 import { isBellLocale } from "@/i18n/bell-locales";
@@ -21,12 +22,14 @@ import { BELL_GOAL, BELL_TURN, piecesOf } from "@/lib/bell/pieces";
 import { screenMessages } from "@/lib/i18n/stretch";
 import { loadBell } from "@/server/bell/bell-room";
 import { isCeremonyAhead, lunarNewYearsFor } from "@/server/bell/season";
+import { wishViewFor } from "@/server/bell/wish-view";
 import { kakaoJsKey } from "@/server/kakao-key";
 import { sharePreview } from "@/server/seo/share-cards";
 import { absoluteUrl } from "@/server/seo/site-origin";
 
 interface PageProps {
   params: Promise<{ locale: string; id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 /** 메타데이터와 화면이 같은 요청에서 함께 부르므로 한 번만 읽는다. */
@@ -47,7 +50,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return { ...text, robots, openGraph: { ...openGraph, url: publicPath(locale, `/bell/${id}`) }, twitter };
 }
 
-export default async function BellRoomPage({ params }: PageProps): Promise<JSX.Element> {
+export default async function BellRoomPage({ params, searchParams }: PageProps): Promise<JSX.Element> {
   const { locale } = await pageContext(params);
   const { id } = await params;
   if (!isBellLocale(locale)) notFound();
@@ -58,6 +61,8 @@ export default async function BellRoomPage({ params }: PageProps): Promise<JSX.E
   const now = new Date();
   const copy = screenMessages(bellCopy(locale));
   const path = publicPath(locale, `/bell/${id}`);
+  const kakaoKey = locale === "ko" ? kakaoJsKey() : null;
+  const wish = wishViewFor(locale, (await searchParams).w, now);
   const reading = bellReading(locale).filter(({ id: item }) => item !== CEREMONY_READING_ID || isCeremonyAhead(now));
 
   return (
@@ -71,10 +76,12 @@ export default async function BellRoomPage({ params }: PageProps): Promise<JSX.E
         limit={BELL_TURN[locale]}
         pageUrl={absoluteUrl(publicPath(locale, "/bell"))}
         room={{ id, url: absoluteUrl(path) }}
-        kakaoKey={locale === "ko" ? kakaoJsKey() : null}
+        kakaoKey={kakaoKey}
         fortuneHref={isNewyearLocale(locale) ? publicPath(locale, "/newyear") : null}
         lunarNewYears={lunarNewYearsFor(locale, now)}
+        wishDoor={wish?.door}
       />
+      {wish === null ? null : <WishLine copy={wish.copy} shareCopy={copy.share} locale={locale} pageUrl={absoluteUrl(path)} kakaoKey={kakaoKey} sent={wish.sent} />}
       <BellReading items={reading} copy={copy.reading} />
     </ScreenFrame>
   );

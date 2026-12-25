@@ -22,6 +22,8 @@ function clockText(clock: Clock, copy: BellPlayCopy["clock"]): string {
       return fillBell(copy.lunar, { days: String(clock.days) });
     case "lunarToday":
       return copy.lunarToday;
+    case "wishes":
+      return clock.days === 0 ? copy.wishesToday : fillBell(copy.wishes, { days: String(clock.days) });
     case "nextEve":
       return fillBell(copy.nextEve, { days: String(clock.days) });
   }
@@ -30,11 +32,13 @@ function clockText(clock: Clock, copy: BellPlayCopy["clock"]): string {
 export function BellClock({
   copy,
   lunarNewYears,
+  wishesUntil,
   onNewYear,
   onFinal,
 }: {
   copy: BellPlayCopy["clock"];
   lunarNewYears: readonly CalendarDay[];
+  wishesUntil: CalendarDay | null;
   onNewYear(): void;
   /** 마지막 10초의 숫자다. 그 밖의 때는 null 이다. */
   onFinal(seconds: number | null): void;
@@ -50,7 +54,7 @@ export function BellClock({
       const now = new Date();
       if (crossedNewYear(previous, now)) crossed();
       previous = now;
-      const next = bellClock(now, lunarNewYears);
+      const next = bellClock(now, lunarNewYears, wishesUntil);
       setClock(next);
       counted(next.kind === "final" ? next.seconds : null);
       // 초가 바뀌는 때에 맞춰 다시 본다.
@@ -58,7 +62,7 @@ export function BellClock({
     };
     timer = setTimeout(update, 0);
     return () => clearTimeout(timer);
-  }, [lunarNewYears]);
+  }, [lunarNewYears, wishesUntil]);
 
   return (
     <p className={`${KR_LABEL} min-h-[22px] tabular-nums text-(--kr-text-muted)`}>

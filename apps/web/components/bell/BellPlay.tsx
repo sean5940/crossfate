@@ -2,7 +2,6 @@
 
 /**
  * 종 치는 화면이다. 단추나 종을 누르고 있으면 당목이 물러나고 놓으면 친다.
- * 판이 밝아도 이 구획만은 밤이다. 구획 안에서 글자·테두리 변수를 밤 색으로 바꿔 공통 단추를 그대로 쓴다.
  * 혼자 치는 종은 울린 횟수를 브라우저 저장소에만 남긴다. 주소의 `n` 으로 넘겨받은 종이 있으면 그것이 먼저다.
  * 여럿이 치는 종(`room`)은 서버가 횟수를 세고 브라우저에는 내가 친 횟수만 남긴다.
  */
@@ -14,6 +13,7 @@ import { vibrate } from "@/components/omikuji/sound";
 import { usePrefersReducedMotion } from "@/components/omikuji/use-reduced-motion";
 import { Button } from "@/components/ui/Button";
 import type { BellLine, BellPlayCopy, BellShareCopy } from "@/content/bell";
+import { onBellSignal, sendBellSignal } from "@/lib/bell/bell-signal";
 import { fillBell } from "@/lib/bell/fill";
 import { createBellPainter } from "@/lib/bell/painter";
 import { downloadBlob, drawBellPicture } from "@/lib/bell/picture";
@@ -21,8 +21,10 @@ import { piecesOf } from "@/lib/bell/pieces";
 import { createRoom, readNumber, writeMine, writeNumber } from "@/lib/bell/room";
 import { createBellSound, readBellSound, writeBellSound, type BellSound } from "@/lib/bell/sound";
 import type { CalendarDay } from "@/lib/bell/when";
+import { WISH_LAST_DAY } from "@/lib/bell/wish";
 
 import { createBellEngine, type BellEngine } from "./bell-engine";
+import { BELL_NIGHT } from "./bell-night";
 import { BellClock } from "./BellClock";
 import { BellShare } from "./BellShare";
 import { BellStage } from "./BellStage";
@@ -34,10 +36,13 @@ const isStrikeKey = (key: string) => key === " " || key === "Enter";
 /** 남이 친 종은 조금 작게 울린다. */
 const OTHERS_POWER = 0.6;
 
-const NIGHT =
-  "relative -mx-4 overflow-hidden bg-(--kr-ottchil) text-(--kr-mosi) min-[840px]:mx-0 " +
-  "[--kr-seam-line:var(--kr-seam-night)] [--kr-text-muted:var(--kr-mosi-muted)] [--kr-text:var(--kr-mosi)] " +
-  "[&_:focus-visible]:outline-(--kr-jagae)!";
+/** 아래 소원줄로 잇는 글이다. 친구가 보낸 소원이 있으면 `sent` 에 그 글이 온다. */
+export interface BellWishDoor {
+  open: string;
+  join: string;
+  sentLabel: string;
+  sent: string | null;
+}
 
 export function BellPlay({
   copy,
@@ -51,6 +56,7 @@ export function BellPlay({
   kakaoKey,
   fortuneHref,
   lunarNewYears,
+  wishDoor = null,
 }: {
   copy: BellPlayCopy;
   shareCopy: BellShareCopy;
@@ -67,6 +73,8 @@ export function BellPlay({
   kakaoKey: string | null;
   fortuneHref: string | null;
   lunarNewYears: readonly CalendarDay[];
+  /** 소원줄이 닫혀 있으면 null */
+  wishDoor?: BellWishDoor | null;
 }): JSX.Element {
   const [count, setCount] = useState(passed);
   const [struck, setStruck] = useState(false);
@@ -75,10 +83,14 @@ export function BellPlay({
   const [soundOn, setSoundOn] = useState(true);
   const [finalSeconds, setFinalSeconds] = useState<number | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
+  /** 오늘 소원지를 걸었다. */
+  const [wished, setWished] = useState(false);
   const reduced = usePrefersReducedMotion();
   const router = useRouter();
 
   const countRef = useRef(passed);
+  /** 다음 타종이 새해 0시에 저절로 울리는 것이다. */
+  const newYearRef = useRef(false);
   const engineRef = useRef<BellEngine | null>(null);
   const soundRef = useRef<BellSound | null>(null);
   const bellRef = useRef<HTMLDivElement>(null);
@@ -98,6 +110,8 @@ export function BellPlay({
       soundRef.current?.strike(strength);
       engineRef.current?.show(piecesOf(next, goal), strength);
       if (completes) engineRef.current?.shine();
+      sendBellSignal({ kind: "ring", power: strength, newYear: newYearRef.current });
+      newYearRef.current = false;
       countRef.current = next;
       setCount(next);
       setViewing(null);
@@ -187,6 +201,14 @@ export function BellPlay({
   }, [goal, roomId, onImpact]);
 
   useEffect(() => engineRef.current?.setReduced(reduced), [reduced]);
+
+  useEffect(
+    () =>
+      onBellSignal((signal) => {
+        if (signal.kind === "hung") setWished(true);
+      }),
+    [],
+  );
 
   useEffect(() => {
     const log = logRef.current;
@@ -286,21 +308,28 @@ export function BellPlay({
   const shownAt = viewing ?? (joined || count > passed || (count > 0 && passed === 0) ? count : null);
   const line = shownAt === null ? undefined : lines[shownAt - 1];
   const left = goal - count;
-  const share = (quiet: boolean) => (
-    <BellShare copy={shareCopy} pageUrl={room?.url ?? pageUrl} strikes={count} goal={goal} kakaoKey={kakaoKey} quiet={quiet} together={room !== null} />
-  );
+  const sentWish = wishDoor?.sent ?? null;
+  /** 다 찬 종에서는 소원지 걸기가 주인공이다. 오늘 이미 걸었으면 그림 저장이 주인공이다. */
+  const wishFirst = wishDoor !== null && !wished;
+  /** 소원 링크가 곧 종 링크라서 소원지를 건 뒤에는 이쪽 단추를 내린다. 여럿이 치는 종은 다음 사람을 불러야 하므로 작게 남긴다. */
+  const share = (quiet: boolean) =>
+    wished && room === null ? null : (
+      <BellShare copy={shareCopy} pageUrl={room?.url ?? pageUrl} strikes={count} goal={goal} kakaoKey={kakaoKey} quiet={quiet || wished} together={room !== null} />
+    );
 
   return (
-    <section className={NIGHT} aria-label={copy.heading}>
+    <section className={BELL_NIGHT} aria-label={copy.heading}>
       <div className="relative z-10 flex items-start justify-between gap-3 px-5 pt-4">
         <div className="min-w-0">
           <h1 className={KR_BRAND}>{copy.heading}</h1>
           <BellClock
             copy={copy.clock}
             lunarNewYears={lunarNewYears}
+            wishesUntil={wishDoor === null ? null : WISH_LAST_DAY}
             onNewYear={() => {
               // 가려진 탭에서는 움직임이 멈춰 있어 나중에 돌아왔을 때 뒤늦게 울린다.
               if (document.visibilityState !== "visible") return;
+              newYearRef.current = true;
               // 여럿이 치는 종은 켜 둔 탭 수만큼 늘지 않게 소리와 빛만 낸다.
               if (roomId === null) engineRef.current?.tap();
               else engineRef.current?.echo(() => ring(countRef.current, 1));
@@ -362,7 +391,15 @@ export function BellPlay({
         )}
 
         <div role="status" className="flex min-h-[112px] flex-col justify-center">
-          {line === undefined ? (
+          {sentWish !== null && !wished && !struck && viewing === null ? (
+            <div className="flex flex-col items-center text-center">
+              <p className={`${KR_LABEL} text-(--kr-jagae)`}>{wishDoor?.sentLabel}</p>
+              <p className={`${KR_BRAND} text-balance`}>{sentWish}</p>
+              <Button variant="link" onClick={() => sendBellSignal({ kind: "go", pick: false })} uxKey="ux.bell.01.wish_join">
+                {wishDoor?.join}
+              </Button>
+            </div>
+          ) : line === undefined ? (
             <div className="text-center">
               <p className={KR_BODY}>{passed > 0 && !full ? fillBell(copy.received, { n: String(count), next: String(count + 1) }) : copy.intro}</p>
               <p className={`${KR_LABEL} mt-1 text-(--kr-text-muted)`}>{copy.hint}</p>
@@ -374,7 +411,12 @@ export function BellPlay({
 
         {full ? (
           <>
-            <Button onClick={() => void save()} uxKey="ux.bell.01.save">
+            {wishFirst ? (
+              <Button onClick={() => sendBellSignal({ kind: "go", pick: sentWish === null })} uxKey="ux.bell.01.wish">
+                {sentWish === null ? wishDoor?.open : wishDoor?.join}
+              </Button>
+            ) : null}
+            <Button variant={wishFirst ? "secondary" : "primary"} onClick={() => void save()} uxKey="ux.bell.01.save">
               {copy.save}
             </Button>
             {saveFailed ? <p className={`${KR_LABEL} text-center`}>{copy.saveFailed}</p> : null}
