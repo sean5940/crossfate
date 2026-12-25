@@ -4,8 +4,9 @@ import { BELL_BOX, BELL_LAYERS } from "./art";
 const WIDTH = 1080;
 const HEIGHT = 1350;
 /** 세상 좌표 1 의 픽셀 */
-const UNIT = 285;
-const FLOOR_Y = 1130;
+const UNIT = 275;
+/** 종의 아래 끝은 여기서 46px 쯤 더 내려간다. 제목과 50px 쯤 띄운 자리다. */
+const FLOOR_Y = 1090;
 
 function cssColor(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
