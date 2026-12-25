@@ -26,6 +26,20 @@ export const JIBANG_WHO = {
 type AnyKin = JibangKin | HangulKin;
 export type JibangWho = keyof typeof JIBANG_WHO;
 
+/**
+ * 고르는 칸의 줄이다. 그 언어에 이름이 없는 줄은 그리지 않는다.
+ * 형과 형수는 한국어에만 이름이 있다. 「older brother」 로 옮기면 누이가 오빠에게도 쓰게 되는데 그 글귀는 근거를 찾지 못했다.
+ */
+export const WHO_ROWS: readonly (readonly JibangWho[])[] = [
+  ["father", "mother", "parents"],
+  ["grandfather", "grandmother", "grandparents"],
+  ["maternal_grandfather", "maternal_grandmother", "maternal_grandparents"],
+  ["great_grandfather", "great_grandmother", "great_grandparents"],
+  ["great_great_grandfather", "great_great_grandmother", "great_great_grandparents"],
+  ["husband", "wife"],
+  ["brother", "brother_wife"],
+];
+
 export type Script = "hangul" | "hanja";
 export type JibangLines = readonly (readonly JibangCell[])[];
 

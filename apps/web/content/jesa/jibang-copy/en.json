@@ -1,0 +1,297 @@
+{
+  "seo": {
+    "heading": "How to write a jibang",
+    "title": "How to write a jibang for jesa, in Hangul or Hanja",
+    "description": "Choose who the rite is for and see the jibang, the paper that marks a family member's place at a Korean jesa. Print it at full size or copy it by hand. Every word has its sound and meaning.",
+    "shareTitle": "How to write a jibang for jesa",
+    "shareLine": "Choose who it is for, in Hangul or Hanja"
+  },
+  "entry": "How to write a jibang, the paper for jesa",
+  "common": {
+    "crumbs": "Where you are",
+    "home": "Home",
+    "basis": "Based on",
+    "more": "More for your family",
+    "toLunar": "Find the date of a jesa each year",
+    "sources": "Sources",
+    "checked": "We checked these on December 25 and 26, 2026. Most are in Korean.",
+    "send": {
+      "title": "Send this page to your family",
+      "send": "Send",
+      "copy": "Copy link",
+      "copied": "Copied. Paste it into your chat.",
+      "copyFailed": "Couldn't copy. Press and hold the text below to copy it."
+    }
+  },
+  "tool": {
+    "question": "Who is the jibang for?",
+    "whose": "Go by the person leading the rite. If your husband leads the rite for his mother, choose Mother.",
+    "labels": {
+      "father": "Father",
+      "mother": "Mother",
+      "parents": "Both parents",
+      "grandfather": "Grandfather",
+      "grandmother": "Grandmother",
+      "grandparents": "Both",
+      "maternal_grandfather": "Grandfather",
+      "maternal_grandmother": "Grandmother",
+      "maternal_grandparents": "Both",
+      "great_grandfather": "Great-grandfather",
+      "great_grandmother": "Great-grandmother",
+      "great_grandparents": "Both great-grandparents",
+      "great_great_grandfather": "Great-great-grandfather",
+      "great_great_grandmother": "Great-great-grandmother",
+      "great_great_grandparents": "Both great-great-grandparents",
+      "husband": "Husband",
+      "wife": "Wife"
+    },
+    "names": {
+      "father": "Father",
+      "mother": "Mother",
+      "parents": "Father and mother",
+      "grandfather": "Grandfather on your father's side",
+      "grandmother": "Grandmother on your father's side",
+      "grandparents": "Grandparents on your father's side",
+      "maternal_grandfather": "Grandfather on your mother's side",
+      "maternal_grandmother": "Grandmother on your mother's side",
+      "maternal_grandparents": "Grandparents on your mother's side",
+      "great_grandfather": "Great-grandfather",
+      "great_grandmother": "Great-grandmother",
+      "great_grandparents": "Great-grandparents",
+      "great_great_grandfather": "Great-great-grandfather",
+      "great_great_grandmother": "Great-great-grandmother",
+      "great_great_grandparents": "Great-great-grandparents",
+      "husband": "Husband",
+      "wife": "Wife"
+    },
+    "sides": { "father": "Your father's side", "mother": "Your mother's side" },
+    "meanings": {
+      "father": "The place of my late father",
+      "mother": "The place of my late mother",
+      "parents": "The places of my late father and mother",
+      "grandfather": "The place of my late grandfather",
+      "grandmother": "The place of my late grandmother",
+      "grandparents": "The places of my late grandfather and grandmother",
+      "maternal_grandfather": "The place of my mother's father",
+      "maternal_grandmother": "The place of my mother's mother",
+      "maternal_grandparents": "The places of my mother's father and mother",
+      "great_grandfather": "The place of my late great-grandfather",
+      "great_grandmother": "The place of my late great-grandmother",
+      "great_grandparents": "The places of my late great-grandfather and great-grandmother",
+      "great_great_grandfather": "The place of my late great-great-grandfather",
+      "great_great_grandmother": "The place of my late great-great-grandmother",
+      "great_great_grandparents": "The places of my late great-great-grandfather and great-great-grandmother",
+      "husband": "The place of my late husband",
+      "wife": "The place of my late wife"
+    },
+    "elder": "These words are for a rite led by a grandchild. If a son or daughter leads, choose Father or Mother.",
+    "empty": "Choose someone and you will see two versions, one in Hangul and one in Hanja (Chinese characters). Either is fine.",
+    "hangulOnly": "For your mother's parents there is only a Hangul version. The Korean encyclopedias we used give no Hanja wording for them.",
+    "office": "There is no given name on this paper. Nothing is missing. Some families write a government post in place of haksaeng (\u5b78\u751f), and this tool can't make that version.",
+    "scripts": { "hangul": "Hangul", "hanja": "Hanja" },
+    "reading": { "words": null, "clan": "{place} {family}-ssi", "gap": "(clan and family name)-ssi" },
+    "readingNote": null,
+    "clan": {
+      "title": "Her Korean family name and clan",
+      "lead": "Only the Hanja version needs this. If you use Hangul, leave it blank.",
+      "surname": "Her family name",
+      "surnameHint": "Kim, Lee, Park",
+      "own": "A Korean woman keeps her own family name and clan when she marries. Use hers, not her husband's.",
+      "privacy": "The name and clan stay on this screen. We don't send or save them.",
+      "pick": "Which clan is hers? Check with someone in the family if you can.",
+      "not": "I don't know, or it isn't here"
+    },
+    "byHangul": null,
+    "byList": {
+      "place": "Clan place, if you know it",
+      "placeHint": "Gimhae or Kimhae",
+      "row": "{place} {family}",
+      "old": "also written {old}",
+      "count": "{n} clans share this name. Scroll to see them all.",
+      "unknown": "We couldn't match that name. Try another spelling or type it in Hangul. If it still doesn't show, use the Hangul version."
+    },
+    "gap": "Her clan and family name go in the shaded space.",
+    "gapLocked": "You can print once you choose a clan.",
+    "noHanja": "Use the Hangul version. It is complete without a clan.",
+    "left": "Left",
+    "right": "Right",
+    "copy": "Copy by hand",
+    "copyLabel": "Copy by hand, {script}",
+    "print": "Print",
+    "printLabel": "Print, {script}",
+    "scale": "In the print window, set the scale to 100%. A little smaller is fine too.",
+    "loading": "Loading the characters.",
+    "failed": "The characters didn't load. Check your connection and try again.",
+    "retry": "Load the characters again",
+    "inApp": {
+      "note": "Printing may not work inside this app.",
+      "kakao": "Open this page in your browser first. A name and clan you enter here won't carry over.",
+      "other": "Open this page in Safari or Chrome first. A name and clan you enter here won't carry over.",
+      "open": "Open in browser"
+    },
+    "sheet": {
+      "whose": "Jibang: {name}",
+      "sides": "As you face the paper, the man is on the left and the woman is on the right.",
+      "cut": "Cut along the line. 6 × 22 cm, about 2⅜ × 8⅝ in.",
+      "ruler": "This line is 5 cm when printed at full size."
+    },
+    "writing": {
+      "title": "Copy by hand",
+      "at": "{at} of {all}",
+      "line": "{side} line",
+      "height": "On a 22 cm paper, its center is {cm} cm from the top.",
+      "before": "Previous",
+      "after": "Next",
+      "close": "Close"
+    }
+  },
+  "page": {
+    "lead": "A jibang (\uc9c0\ubc29) is the strip of paper that marks someone's place at jesa, the Korean rite for family who have died.",
+    "jumps": { "make": "Make one", "phrases": "All wordings", "faq": "Questions" },
+    "mixup": {
+      "title": "Two characters that are easy to mix up",
+      "basis": "the wording in two Korean encyclopedias",
+      "items": ["Both are on a mother's jibang. If you copied hers from a website, check these two."],
+      "use": "Use this",
+      "avoid": "Not this",
+      "pairs": [
+        { "right": "\u59a3", "rightNote": "bi: a mother, after her death", "wrong": "\u5983", "wrongNote": "bi: the wife of a king or crown prince" },
+        { "right": "\u5b7a", "rightNote": "yu: the first half of the title yuin", "wrong": "\u5112", "wrongNote": "yu: Confucian" }
+      ]
+    },
+    "phrases": {
+      "title": "The wording for each person",
+      "intro": "The words depend on how the person leading the rite is related to the one who died. If your family already has its own wording, keep it.",
+      "head": { "who": "For", "phrase": "In Hanja and in Hangul" },
+      "hangul": "Hangul",
+      "basis": "two Korean encyclopedias for the Hanja. The Hangul for parents, grandparents and a husband comes from newspaper reports. The rest follows the same pattern and is our suggestion.",
+      "clanSlot": "clan and name",
+      "nameSlot": "name",
+      "names": {
+        "father": "Father",
+        "mother": "Mother",
+        "grandfather": "Father's father",
+        "grandmother": "Father's mother",
+        "great_grandfather": "Great-grandfather",
+        "great_grandmother": "Great-grandmother",
+        "great_great_grandfather": "Great-great-grandfather",
+        "great_great_grandmother": "Great-great-grandmother",
+        "husband": "Husband",
+        "wife": "Wife",
+        "brother": "Older brother, led by a younger brother",
+        "brother_wife": "His wife, led by a younger brother"
+      },
+      "named": [],
+      "notes": [
+        "For a younger brother or a son, the Hanja wording includes his given name, so this page doesn't make it.",
+        "For an aunt, an uncle, a sister or a daughter, we found no wording that the sources agree on. In Hangul you can write what you called them, then \uc2e0\uc704 (sinwi). That is our suggestion."
+      ],
+      "missing": null
+    },
+    "meanings": {
+      "title": "What each word means",
+      "basis": "four articles in two Korean encyclopedias, in our words",
+      "rows": [
+        ["\u986f", "hyeon", "A word of respect for someone older than the person leading"],
+        ["\u8003", "go", "A father, after his death"],
+        ["\u59a3", "bi", "A mother, after her death"],
+        ["\u7956", "jo", "One generation above a father"],
+        ["\u66fe\u7956", "jeungjo", "Two generations above a father"],
+        ["\u9ad8\u7956", "gojo", "Three generations above a father"],
+        ["\u8f9f", "byeok", "A wife's word for her husband"],
+        ["\u4ea1\u5ba4", "mangsil", "A wife who has died"],
+        ["\u5b78\u751f", "haksaeng", "Literally \"student.\" On a jibang it means a man who held no government post. It says nothing about his age or schooling."],
+        ["\u5b7a\u4eba", "yuin", "Once a title for wives of the lowest-ranked officials. Ordinary families came to use it too."],
+        ["\u5e9c\u541b", "bugun", "A word of respect for a man who has died"],
+        ["\u795e\u4f4d", "sinwi", "The place of the one who has died"]
+      ]
+    },
+    "first": {
+      "title": "If this is your first jesa",
+      "basis": "what Seonggyungwan, Korea's main Confucian institution, advised in 2023",
+      "items": [
+        "You can start with a bowl of rice, a bowl of soup and a cup of wine. Seonggyungwan said even one bowl each of rice and soup is fine.",
+        "Food the person loved is welcome on the table.",
+        "If you can't find an ingredient where you live, leave it out. (Our suggestion)"
+      ],
+      "steps": {
+        "title": "A short order",
+        "basis": "Seonggyungwan's guide of November 2023",
+        "items": [
+          "Light incense and pour out wine in three small pours.",
+          "Everyone bows twice.",
+          "Offer one cup of wine.",
+          "Read a short message, then stay silent for a moment.",
+          "Everyone bows twice again.",
+          "Clear the table and burn the written message."
+        ],
+        "note": "The message can be in English, and you can do all of this alone. (Our suggestion)"
+      }
+    },
+    "write": {
+      "title": "Writing it",
+      "basis": "a Korean encyclopedia. The size is custom.",
+      "items": [
+        "Plain white paper is enough. Today it is often cut to 6 × 22 cm.",
+        "Write from top to bottom, down the middle.",
+        "A brush pen or a felt-tip pen is fine. (Our suggestion)"
+      ]
+    },
+    "place": {
+      "title": "Where it goes, and afterwards",
+      "basis": "a Korean encyclopedia",
+      "items": [
+        "Families put it on a folding screen or in a small frame behind the food. If you have neither, stand it at the back of the table. (The last part is our suggestion)",
+        "A couple can share one paper. As you face it, the man is on the left and the woman is on the right.",
+        "After the rite, families burn it. Have a dish and water ready.",
+        "If you can't burn it safely at home, fold it and put it away. (Our suggestion. We found no Korean guidance for this)"
+      ]
+    },
+    "photo": {
+      "title": "Using a photo instead",
+      "basis": "newspaper reports of Seonggyungwan's advice",
+      "items": ["If you have a photo, you can use it and skip the paper."]
+    },
+    "faq": {
+      "title": "Questions",
+      "basis": "the sources below, in our words",
+      "items": [
+        {
+          "q": "I don't know my mother's clan. What do I write?",
+          "a": "Use the Hangul version, \uc5b4\uba38\ub2c8\uc2e0\uc704 (eomeoni sinwi). It means \"the place of my mother\" and needs no clan. If you want to look it up, a Korean family relation certificate lists each parent's clan under bon (\ubcf8)."
+        },
+        {
+          "q": "I was adopted from Korea. Can I use the clan on my papers?",
+          "a": "Please don't rely on it. Social workers assigned clans on many orphan registries, and officials later told them to write Hanyang, the old name for Seoul. It may not be your birth family's. The Hangul version needs no clan."
+        },
+        {
+          "q": "My mother wasn't Korean. What do I write?",
+          "a": "The Hanja wording asks for a Korean clan, so it doesn't fit her. We suggest the Hangul version or a photo. We found no Korean guidance for this."
+        },
+        {
+          "q": "Can a daughter lead the rite?",
+          "a": "Yes. The words for a father or mother are the same whoever leads. Old Korean books of rites also describe a married daughter writing a jibang for a rite."
+        },
+        {
+          "q": "Which day do we hold it?",
+          "a": "Many families follow the lunar date of the death, so the calendar date changes each year. Our lunar page gives it for the next ten years. If you live outside Korea, we suggest using that date where you live, or a day your family agrees on."
+        }
+      ]
+    },
+    "sourceNames": {
+      "folk_jibang": "Encyclopedia of Korean Folk Culture, \"Jibang\"",
+      "ency_jibang": "Encyclopedia of Korean Culture, \"Jibang\"",
+      "ency_haksaeng": "Encyclopedia of Korean Culture, \"Haksaeng\"",
+      "ency_yuin": "Encyclopedia of Korean Culture, \"Yuin\"",
+      "folk_gije": "Encyclopedia of Korean Folk Culture, \"Gijesa\"",
+      "jibang_2024": "Cheonji Ilbo, February 9, 2024: the jibang and table Seonggyungwan's Confucian association showed",
+      "jibang_2020": "Polinews, January 25, 2020: Hangul wording for a jibang",
+      "sgk_2023_11": "Seoul Shinmun, November 2, 2023: Seonggyungwan's advice on jesa",
+      "sgk_2023_11_table": "Hankook Ilbo, November 2, 2023: Seonggyungwan's jesa table",
+      "easylaw_family": "Easy to Find, Practical Law: the family relation register",
+      "jsh_adoption": "Journal of Social History 59(2): adoption policy in South Korea, 1953–1976 (in English)",
+      "ency_people": "Encyclopedia of Korean Culture, entries on people: clan names in Hanja",
+      "wiki_clans": "Korean Wikipedia, entries on clans: clan names in Hanja"
+    }
+  }
+}
