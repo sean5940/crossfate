@@ -3,10 +3,16 @@
     "ddi": {
       "crumbLabel": "현재 위치",
       "crumbList": "2027 띠별 운세",
-      "readingTitle": "올해 {name}띠는",
+      "readingTitle": "2027년 {name}띠는",
       "samjaeTitle": "삼재",
       "samjaeNote": "2027 삼재띠는 토끼·양·돼지띠(날삼재)예요. 삼재는 민속으로 전해 오는 이야기예요.",
-      "birthTitle": "{name}띠에 드는 해",
+      "ageTitle": "2027년 {name}띠 나이",
+      "ageBorn": "태어난 해",
+      "ageFull": "만 나이",
+      "ageCounted": "세는나이",
+      "ageRow": "{year}년생",
+      "ageValue": "{age}세",
+      "ageNote": "만 나이는 2027년 생일이 지난 뒤의 나이예요. 생일 전이면 한 살 적어요.",
       "birthNote": "1~2월 초에 태어났다면 입춘·설 기준에 따라 앞 해 띠일 수 있어요.",
       "myReading": "내 신년 운세 보기",
       "gridTitle": "다른 띠 보기"

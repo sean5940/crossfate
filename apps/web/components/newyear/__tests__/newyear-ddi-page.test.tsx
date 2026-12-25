@@ -70,7 +70,7 @@ describe("띠별 공개 쪽", () => {
 
   it("영어 소제목은 괄호 없는 띠 이름을 쓴다", async () => {
     const html = await htmlOf(newyearDdiPagePath("en", "rat"));
-    for (const title of ["The Rat in 2027", "Rat years"]) expect(html).toContain(`>${title}</h2>`);
+    for (const title of ["The Rat in 2027", "Rat ages in 2027"]) expect(html).toContain(`>${title}</h2>`);
   });
 });
 
