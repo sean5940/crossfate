@@ -109,6 +109,8 @@
 - `NEXT_PUBLIC_SITE_URL` 은 빌드 때 코드에 박힌다. 바꾸면 다시 배포한다.
 - `GLOBAL_LAUNCH`·`ENABLED_LOCALES`·`SEO_GEO_AEO_INDEXING` 도 빌드 때 박힌다. 하네스 배포(`release:build`)는 `scripts/release/build-env.mjs` 가 빈 값일 때만 `on`·`ko,en`·`on` 으로 채운다. 이 채움이 없던 때 2026-11-27 배포가 영어판 404·빈 사이트맵으로 나갔다(2026-11-29 운영 확인). 손으로 `cf:deploy` 할 때는 세 값을 직접 넘긴다. `GLOBAL_SALES` 는 사업 결정이라 채우지 않는다.
 - 서버 묶음은 `corepack pnpm cf:build`(apps/web)로만 만든다. `opennextjs-cloudflare build` 를 바로 부르면 글을 한 벌로 모으는 단계(`scripts/release/hoist-server-texts.ts`)가 빠져 크기가 크게 는다(한도 64MiB. 2026-12-25 에 이 단계와 아래 줄의 규칙으로 압축 전 55MiB 가 24MiB 로 줄었다).
+- 배포할 폴더의 `.next` 를 지울 때 `apps/web/.next/cache/.rscinfo` 는 남긴다. 서버 액션의 제출 주소가 이 파일의 열쇠로 정해진다. 함께 지우면 배포 전에 열어 둔 화면에서 폼을 낼 수 없다(2026-12-26 까지 배포마다 그랬다). 열쇠라서 저장소에 올리지 않는다.
+- 한국어·영어 화면 글을 많이 더한 뒤에는 글꼴 핵심 벌을 다시 뽑는다(`apps/web/assets/fonts/README.md` 의 `fonts:core`). 빠뜨리면 새 글자가 있는 쪽이 글꼴을 더 받아 느려진다.
 - 브라우저에서만 쓰는 무거운 모듈(three·Rapier·lottie)을 `import()` 하는 자리에는 `typeof window` 확인을 앞에 둔다. 없으면 Next 가 서버 묶음에도 싣는다.
 - Workers Paid 요금제를 전제로 `wrangler.jsonc` 에 `limits.cpu_ms: 30000` 을 둔다. 무료 한도(요청당 10ms)로는 페이지와 공유 이미지가 503 으로 떨어진다. 무료 계정에서는 이 설정 때문에 배포가 거절된다.
 - 표를 바꾸면 `apps/web/migrations/NNNN_이름.sql` 에 다음 번호 파일을 더한다. 적용된 파일은 고치지 않는다. `alter table` 도 적용 기록으로 한 번만 돌아 괜찮다. `d1 execute` 로 같은 변경을 손으로 먼저 하지 않는다(이관이 "열이 이미 있다"로 실패한다). 로컬은 `corepack pnpm d1:local`(apps/web)로 적용한다. 번호는 `origin/main` 의 최신 번호 다음으로 잡는다(에픽 가지가 낡으면 같은 번호가 겹친다). 이관을 더하면 「N번까지 적용한 DB 와의 칸 차이」를 고정한 시험(`apps/web/lib/__tests__/sqliteD1UpTo.test.ts`·`apps/web/server/purchases/__tests__/consent-record.test.ts`)이 새 번호 기준에 맞는지 함께 고친다.
