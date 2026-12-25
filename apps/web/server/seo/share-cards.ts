@@ -134,6 +134,7 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   newyear: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: [ddiOfYear(NEWYEAR_TARGET_YEAR)] } }),
   newyear_family: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: ["tiger", "rabbit", "goat"] } }),
   newyear_ddi_index: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: ["horse", "goat", "ox"] } }),
+  newyear_card: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: ["goat"] } }),
   newyear_ddi: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: DDI_SLUGS.filter((slug) => slug === page.slug) } }),
   date_tool: (page, locale) => {
     const tool = DATE_TOOL_ENTRIES.find((entry) => entry.tool === page.slug)?.tool;

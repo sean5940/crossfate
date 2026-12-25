@@ -7,6 +7,7 @@ import { ABROAD_YEARS, isAbroadYearLocale, isBirthYearLocale } from "@/i18n/birt
 import { DEFAULT_LOCALE, enabledLocales, isSupportedLocale, type AppLocale, type SupportedLocale } from "@/i18n/config";
 import { isFortuneCalendarLocale } from "@/i18n/fortune-calendar-locales";
 import type { OperatorLocale } from "@/i18n/locale-route";
+import { isNewyearCardLocale } from "@/i18n/newyear-card-locales";
 import { isNewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { isSantongLocale } from "@/i18n/santong-locales";
@@ -113,6 +114,9 @@ const NEWYEAR_ROUTES = [
   "/newyear/r/[token]",
 ] as const;
 
+/** 새해 연하장이다. 문구를 마친 언어에만 있다(i18n/newyear-card-locales.ts). */
+const NEWYEAR_CARD_ROUTES = ["/newyear/card"] as const;
+
 /** 그룹 화면이다. 문구를 마친 언어에만 있다(i18n/fortune-calendar-locales.ts). 그룹 결제는 한국어에만 있다. */
 const GROUP_ROUTES = ["/group/[id]", "/group/[id]/join"] as const;
 
@@ -129,6 +133,7 @@ function translatedRoutes(locale: OperatorLocale): readonly string[] {
     ...(isSantongLocale(locale) ? SANTONG_ROUTES : []),
     ...(isBellLocale(locale) ? BELL_ROUTES : []),
     ...(isNewyearLocale(locale) ? NEWYEAR_ROUTES : []),
+    ...(isNewyearCardLocale(locale) ? NEWYEAR_CARD_ROUTES : []),
     ...(isFortuneCalendarLocale(locale) ? GROUP_ROUTES : []),
     ...(isBirthYearLocale(locale) ? BIRTH_YEAR_ROUTES : []),
     ...(isAbroadYearLocale(locale) ? ABROAD_YEAR_ROUTES : []),
@@ -148,6 +153,7 @@ export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string
     ...SANTONG_ROUTES,
     ...BELL_ROUTES,
     ...NEWYEAR_ROUTES,
+    ...NEWYEAR_CARD_ROUTES,
     ...BIRTH_YEAR_ROUTES,
     ...GROUP_ROUTES,
     "/group/[id]/checkout",

@@ -123,7 +123,7 @@ export function NewyearDdiSheet({ locale, slug, story = null }: { locale: Newyea
             <DdiBornPieces locale={locale} born={story.born} />
             <DdiWhyPiece locale={locale} branch={branch} why={story.why} />
             <DdiMonthLeaves locale={locale} months={story.months} />
-            <DdiGreetings locale={locale} name={shortName} greetings={story.greetings} path={newyearDdiPagePath(locale, slug)} />
+            <DdiGreetings locale={locale} name={shortName} greetings={story.greetings} slug={slug} />
           </div>
         )}
 

@@ -1,0 +1,250 @@
+"use client";
+
+/**
+ * 새해 연하장이다. 고른 띠와 적은 글이 카드에 바로 나타난다.
+ * 적은 글과 이름은 이 기기 밖으로 보내지 않는다. 주소에도 분석 이벤트에도 싣지 않는다.
+ */
+import { useEffect, useId, useState, useSyncExternalStore, type JSX, type ReactNode } from "react";
+
+import { CardArt } from "@/components/newyear/CardArt";
+import { KitFigure } from "@/components/newyear/KitFigure";
+import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_LABEL, KR_PRIMARY_BUTTON, KR_SECONDARY_BUTTON, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
+import { canNativeShare, copyShareUrl, nativeShare, shareImageFile } from "@/components/omikuji/share-actions";
+import type copyByLocale from "@/i18n/newyear-card.json";
+import { downloadBlob } from "@/lib/bell/picture";
+import { GREETING_KINDS, readCardHash, type CardPick, type GreetingKind } from "@/lib/newyear/card-link";
+import { drawCardPicture } from "@/lib/newyear/card-picture";
+import { CARD_NAME_MAX, CARD_STYLES, CARD_TEXT_MAX, cardScene, type CardStyle } from "@/lib/newyear/card-scene";
+import type { DdiSlug } from "@/server/newyear/constants";
+import { kitImageSrc, type KitAsset } from "@/server/newyear/kit-names";
+
+export type CardCopy = (typeof copyByLocale)["ko"];
+
+export interface CardAnimal {
+  slug: DdiSlug;
+  /** 「양띠」 */
+  name: string;
+  asset: KitAsset;
+  alt: string;
+  /** 그 띠의 2027년 쪽 주소다. */
+  path: string;
+  greetings: Readonly<Record<GreetingKind, string>>;
+}
+
+type Notice = "none" | "saved" | "copied" | "copy_failed" | "failed";
+
+const FILE_NAME = "crossfate-newyear-card.png";
+const uxKey = (name: string) => `ux.newyear_card.01.${name}`;
+
+const onHash = (listener: () => void) => {
+  window.addEventListener("hashchange", listener);
+  return () => window.removeEventListener("hashchange", listener);
+};
+
+export function NewyearCard({
+  copy,
+  toNames,
+  animals,
+  address,
+}: {
+  copy: CardCopy;
+  toNames: Readonly<Record<GreetingKind, string>>;
+  animals: readonly CardAnimal[];
+  /** 카드 아래에 적는 주소다. */
+  address: string;
+}): JSX.Element {
+  const id = useId();
+  const linked = readCardHash(useSyncExternalStore(onHash, () => window.location.hash, () => ""));
+  const [picked, setPicked] = useState<Partial<CardPick>>({});
+  const [draft, setDraft] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [style, setStyle] = useState<CardStyle>("jogak");
+  const [notice, setNotice] = useState<Notice>("none");
+  const [saved, setSaved] = useState<string | null>(null);
+
+  const slug = picked.slug ?? linked.slug;
+  const to = picked.to ?? linked.to;
+  const animal = animals.find((one) => one.slug === slug) ?? animals[0]!;
+  const text = draft ?? animal.greetings[to];
+  const scene = cardScene(style, { text, name, seal: [copy.seal[0] ?? "", copy.seal[1] ?? ""], address });
+  const dollSrc = kitImageSrc(animal.asset, 720);
+
+  useEffect(() => () => {
+    if (saved !== null) URL.revokeObjectURL(saved);
+  }, [saved]);
+
+  const pageUrl = () => new URL(animal.path, window.location.origin).toString();
+  const words = () => [text.trim(), name.trim()].filter(Boolean).join("\n");
+  const draw = () => drawCardPicture(scene, dollSrc, getComputedStyle(document.documentElement).getPropertyValue("--kr-font-serif") || "serif");
+
+  /** 앱 안 브라우저는 내려받기를 조용히 막는다. 만든 그림을 화면에도 두어 길게 눌러 저장할 수 있게 한다. */
+  const keep = (blob: Blob) => {
+    downloadBlob(blob, FILE_NAME);
+    setSaved(URL.createObjectURL(blob));
+    setNotice("saved");
+  };
+
+  const save = async () => {
+    const blob = await draw();
+    if (blob === null) setNotice("failed");
+    else keep(blob);
+  };
+
+  const sendImage = async () => {
+    setNotice("none");
+    const blob = await draw();
+    if (blob === null) return setNotice("failed");
+    const file = shareImageFile(blob, FILE_NAME);
+    // 파일을 못 받는 공유 창에 주소만 보내지 않는다. 그림을 저장해 손으로 고르게 한다.
+    const takesFile = canNativeShare() && navigator.canShare?.({ files: [file] }) === true;
+    if (!takesFile || (await nativeShare({ url: pageUrl(), file, text: words() })) === "failed") keep(blob);
+  };
+
+  const sendText = async () => {
+    setNotice("none");
+    if (canNativeShare() && (await nativeShare({ url: pageUrl(), file: null, text: words() })) !== "failed") return;
+    setNotice((await copyShareUrl(`${words()}\n${pageUrl()}`)) === "copied" ? "copied" : "copy_failed");
+  };
+
+  return (
+    <div className="grid gap-0.5 min-[1100px]:max-w-[936px] min-[1100px]:grid-cols-[minmax(0,456fr)_minmax(0,456fr)] min-[1100px]:gap-x-6">
+      <div className="min-w-0">
+        <div className="min-[1100px]:sticky min-[1100px]:top-6">
+          <h1 className={`${KR_DISPLAY} pt-3 pb-3 text-center`}>{copy.title}</h1>
+          <div className="outline-2 outline-(--kr-seam-line)" data-newyear-card={style}>
+            <CardArt scene={scene} dollSrc={dollSrc} label={copy.art.replace("{name}", animal.name).replace("{text}", text)} />
+          </div>
+        </div>
+      </div>
+
+      <div className="grid min-w-0 content-start gap-0.5">
+        <KrPiece as="div">
+          <Choices legend={copy.form.ddi} className="grid-cols-6 gap-1">
+            {animals.map((one) => (
+              <label
+                key={one.slug}
+                className={
+                  `${KR_CAPTION} relative flex min-w-0 cursor-pointer flex-col items-center gap-0.5 border-2 py-1 text-center ${FOCUS} ` +
+                  (one.slug === slug ? "border-(--kr-ottchil) bg-(--kr-yeonchija) font-bold dark:border-(--kr-jagae) dark:bg-(--kr-jagae) dark:text-(--kr-ottchil)" : "border-transparent")
+                }
+              >
+                <input type="radio" name={`${id}-ddi`} checked={one.slug === slug} onChange={() => setPicked({ to, slug: one.slug })} className="sr-only" />
+                <span aria-hidden="true">
+                  <KitFigure asset={one.asset} size={160} box={42} alt={one.alt} className="min-[1100px]:size-14!" />
+                </span>
+                {one.name}
+              </label>
+            ))}
+          </Choices>
+          <Choices legend={copy.form.to} className="grid-cols-3 gap-2">
+            {GREETING_KINDS.map((kind) => (
+              <Choice key={kind} name={`${id}-to`} label={toNames[kind]} checked={kind === to} onChoose={() => setPicked({ slug, to: kind })} />
+            ))}
+          </Choices>
+          <Choices legend={copy.form.style} className="grid-cols-2 gap-2">
+            {CARD_STYLES.map((one) => (
+              <Choice key={one} name={`${id}-style`} label={copy.form.styles[one]} checked={one === style} onChoose={() => setStyle(one)} />
+            ))}
+          </Choices>
+        </KrPiece>
+
+        <KrPiece as="div">
+          <div className="flex items-baseline justify-between gap-3">
+            <label htmlFor={`${id}-text`} className={KR_BRAND}>
+              {copy.form.text}
+            </label>
+            <span className={`${KR_CAPTION} text-(--kr-text-muted) tabular-nums`}>
+              {text.length}/{CARD_TEXT_MAX}
+            </span>
+          </div>
+          <textarea
+            id={`${id}-text`}
+            rows={4}
+            maxLength={CARD_TEXT_MAX}
+            autoComplete="off"
+            value={text}
+            onChange={(event) => setDraft(event.target.value)}
+            className={`${FIELD} mt-2 block resize-none py-3`}
+          />
+          {draft === null ? null : (
+            <button type="button" onClick={() => setDraft(null)} data-ux-key={uxKey("reset")} className={`${KR_LABEL} min-h-11 underline underline-offset-4`}>
+              {copy.form.reset}
+            </button>
+          )}
+          <label htmlFor={`${id}-name`} className="mt-4 flex items-baseline justify-between gap-3">
+            <span className={KR_BRAND}>{copy.form.name}</span>
+            <span className={`${KR_CAPTION} text-(--kr-text-muted)`}>{copy.form.nameHint}</span>
+          </label>
+          <input
+            id={`${id}-name`}
+            type="text"
+            maxLength={CARD_NAME_MAX}
+            autoComplete="off"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            className={`${FIELD} mt-2 h-14`}
+          />
+          <p className={`${KR_CAPTION} mt-2 text-(--kr-text-muted)`}>{copy.form.privacy}</p>
+        </KrPiece>
+
+        <KrPiece as="div" tone="ssuk">
+          <button type="button" onClick={() => void sendImage()} data-ux-key={uxKey("send_image")} className={KR_PRIMARY_BUTTON}>
+            <KrIcon name="send" size={20} />
+            {copy.send.image}
+          </button>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => void save()} data-ux-key={uxKey("save")} className={KR_SECONDARY_BUTTON}>
+              <KrIcon name="down" size={20} />
+              {copy.send.save}
+            </button>
+            <button type="button" onClick={() => void sendText()} data-ux-key={uxKey("send_text")} className={KR_SECONDARY_BUTTON}>
+              <KrIcon name="link" size={20} />
+              {copy.send.text}
+            </button>
+          </div>
+          <p className={`${KR_LABEL} mt-3`}>{copy.send.address.replace("{name}", animal.name)}</p>
+          <div role="status" className={KR_LABEL}>
+            {notice === "none" ? null : (
+              <p className="mt-3 font-bold">{{ saved: copy.send.saved, copied: copy.send.copied, copy_failed: copy.send.copyFailed, failed: copy.send.failed }[notice]}</p>
+            )}
+            {notice === "copy_failed" ? <p className={`${KR_BODY} mt-1 break-all whitespace-pre-wrap select-all`}>{`${words()}\n${pageUrl()}`}</p> : null}
+            {notice === "saved" && saved !== null ? (
+              // eslint-disable-next-line @next/next/no-img-element -- 브라우저가 방금 만든 그림이라 최적화할 주소가 없다
+              <img src={saved} alt={copy.send.savedAlt} width={1080} height={1350} className="mt-3 h-auto w-full max-w-60" />
+            ) : null}
+          </div>
+        </KrPiece>
+      </div>
+    </div>
+  );
+}
+
+const FOCUS =
+  "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--kr-ottchil) dark:has-focus-visible:outline-(--kr-jagae)";
+const FIELD = `${KR_BODY} w-full rounded-[4px] border border-(--kr-text-muted) bg-(--kr-bg) px-4`;
+
+function Choices({ legend, className, children }: { legend: string; className: string; children: ReactNode }): JSX.Element {
+  return (
+    <fieldset className="min-w-0 [fieldset+&]:mt-5">
+      <legend className={KR_BRAND}>{legend}</legend>
+      <div className={`mt-2 grid ${className}`}>{children}</div>
+    </fieldset>
+  );
+}
+
+function Choice({ name, label, checked, onChoose }: { name: string; label: string; checked: boolean; onChoose: () => void }): JSX.Element {
+  return (
+    <label
+      className={
+        `${KR_LABEL} relative flex min-h-12 cursor-pointer items-center justify-center gap-1 rounded-[4px] px-1 py-2 text-center ${FOCUS} ` +
+        (checked
+          ? "border-2 border-(--kr-ottchil) bg-(--kr-yeonchija) font-bold dark:border-(--kr-jagae) dark:bg-(--kr-jagae) dark:text-(--kr-ottchil)"
+          : "border border-(--kr-text-muted) bg-(--kr-bg)")
+      }
+    >
+      <input type="radio" name={name} checked={checked} onChange={onChoose} className="sr-only" />
+      {checked ? <KrIcon name="check" size={20} /> : null}
+      {label}
+    </label>
+  );
+}

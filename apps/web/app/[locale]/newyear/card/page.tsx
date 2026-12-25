@@ -1,0 +1,99 @@
+/** 새해 연하장이다. 문구가 있는 언어(`NEWYEAR_CARD_LOCALES`)에만 있고 다른 언어는 404 다. */
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { JSX } from "react";
+
+import { KR_BODY, KR_BRAND, KR_HEADLINE, KR_SECONDARY_BUTTON, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
+import { fillCopy, kitAlt, newyearCopy } from "@/components/newyear/newyear-copy";
+import { newyearPageLocale } from "@/components/newyear/newyear-page";
+import { NewyearCard, type CardAnimal } from "@/components/newyear/NewyearCard";
+import { DdiGrid } from "@/components/newyear/NewyearDdiSheet";
+import { NewyearFrame } from "@/components/newyear/NewyearFrame";
+import { NewyearBar } from "@/components/newyear/NewyearHead";
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import cardCopy from "@/i18n/newyear-card.json";
+import { isNewyearCardLocale, type NewyearCardLocale } from "@/i18n/newyear-card-locales";
+import { DDI_SLUGS } from "@/server/newyear/constants";
+import { ddiStoryCopy, loadDdiStories } from "@/server/newyear/ddi-story";
+import { kitAssetOfBranch } from "@/server/newyear/kit-names";
+import { newyearCardPath, newyearDdiHubPath, newyearDdiPagePath, newyearInputPath } from "@/server/newyear/paths";
+import { newyearTexts } from "@/server/newyear/texts";
+import { alternatesMetadata } from "@/server/seo/alternates";
+import { breadcrumbJsonLdBlock, webPageJsonLdBlock } from "@/server/seo/page-json-ld";
+import { publicPageTitle } from "@/server/seo/page-seo";
+import { findPublicPage } from "@/server/seo/public-pages";
+import { sharePreview } from "@/server/seo/share-cards";
+import { absoluteUrl } from "@/server/seo/site-origin";
+
+type Params = Promise<{ locale: string }>;
+
+const KEY = "newyear_card";
+
+async function cardLocale(params: Params): Promise<NewyearCardLocale> {
+  const locale = await newyearPageLocale(params);
+  if (!isNewyearCardLocale(locale)) notFound();
+  return locale;
+}
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const locale = await cardLocale(params);
+  const page = findPublicPage(KEY);
+  const { seoTitle, seoDescription: description } = cardCopy[locale];
+  const title = page ? publicPageTitle(page, locale) : seoTitle;
+  return {
+    title,
+    description,
+    alternates: page ? alternatesMetadata(page, locale) : undefined,
+    ...sharePreview(page, locale, { title, description }),
+  };
+}
+
+function jsonLdOf(locale: NewyearCardLocale): readonly string[] {
+  const page = findPublicPage(KEY);
+  if (page === null) return [];
+  return [
+    webPageJsonLdBlock(page, locale, cardCopy[locale].seoDescription),
+    breadcrumbJsonLdBlock(page, locale, newyearCopy(locale).nav.home, cardCopy[locale].title),
+  ].filter((block) => block !== null);
+}
+
+export default async function NewyearCardPage({ params }: { params: Params }): Promise<JSX.Element> {
+  const locale = await cardLocale(params);
+  const stories = await loadDdiStories(locale);
+  if (stories === null) notFound();
+  const copy = cardCopy[locale];
+  const { ddiName } = newyearCopy(locale).result;
+  const texts = newyearTexts(locale);
+  const address = new URL(absoluteUrl(newyearCardPath(locale)));
+  const animals = DDI_SLUGS.map((slug, branch): CardAnimal => {
+    const asset = kitAssetOfBranch(branch);
+    return {
+      slug,
+      name: fillCopy(ddiName, { name: texts.ddiName(branch) }),
+      asset,
+      alt: kitAlt(locale, "grid", asset),
+      path: newyearDdiPagePath(locale, slug),
+      greetings: stories[slug].greetings,
+    };
+  });
+  return (
+    <NewyearFrame locale={locale} path="/newyear/card">
+      {jsonLdOf(locale).map((json) => (
+        <JsonLdScript key={json} json={json} />
+      ))}
+      <NewyearBar locale={locale} backHref={newyearInputPath(locale)} backUxKey="ux.newyear_card.01.back" />
+      <NewyearCard copy={copy} toNames={ddiStoryCopy(locale).story.greetTo} animals={animals} address={`${address.host}${address.pathname}`} />
+      <KrPiece className="mt-0.5 min-[1100px]:max-w-[936px]">
+        <h2 className={KR_HEADLINE}>{copy.about.title}</h2>
+        <p className={`${KR_BODY} mt-2`}>{copy.about.sentences.join(" ")}</p>
+        <h3 className={`${KR_BRAND} mt-6`}>{copy.about.readTitle}</h3>
+        <DdiGrid locale={locale} current={null} />
+        <Link href={newyearDdiHubPath(locale)} prefetch={false} data-ux-key="ux.newyear_card.01.ddi_hub" className={`${KR_SECONDARY_BUTTON} mt-3`}>
+          {ddiStoryCopy(locale).hub.title}
+          <KrIcon name="next" size={20} />
+        </Link>
+      </KrPiece>
+    </NewyearFrame>
+  );
+}

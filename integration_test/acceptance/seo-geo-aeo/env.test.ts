@@ -80,7 +80,7 @@ describe("env: 공개 경로 도우미", () => {
 
   it("env: 해설 글을 뺀 기대 주소는 띠별 신년 쪽 12개를 담아 한국어와 영어 모두 허브와 뽑기 화면과 날짜 화면 셋, 손 없는 날 쪽 열넷, 신년 입구와 띠별 모음, 가족 띠 화면, 제야의 종, 2027년 소개를 더해 82개이고 한국어는 나이표 묶음 열다섯이 더 있다", () => {
     const withoutGuides = (urls: string[]) => urls.filter((u) => !u.includes("/guides"));
-    expect(withoutGuides(expectedPublicUrls(["ko"], []))).toHaveLength(97);
+    expect(withoutGuides(expectedPublicUrls(["ko"], []))).toHaveLength(98);
     expect(withoutGuides(expectedPublicUrls(["en"], []))).toHaveLength(82);
   });
 

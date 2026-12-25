@@ -73,6 +73,11 @@ export function newyearDdiIndexCount(l: string): number {
   return l === "ko" || l === "en" ? 1 : 0;
 }
 
+/** 새해 연하장(`/newyear/card`)의 수다. 한국어만 1이다. */
+export function newyearCardCount(l: string): number {
+  return l === "ko" ? 1 : 0;
+}
+
 /** 가족 띠·삼재 화면(`/newyear/family`)의 수다. 한국어와 영어만 1이다. */
 export function newyearFamilyCount(l: string): number {
   return l === "ko" || l === "en" ? 1 : 0;
@@ -100,7 +105,7 @@ export function birthYearPaths(l: string): readonly string[] {
 
 /** 언어 l 의 공개 페이지 수다. 글 출처의 그 언어 글 수만 구현에서 읽는다. */
 export function expectedCount(l: string, articles: readonly GuideArticle[] = getGuideArticles()): number {
-  const base = 1 + N_SYS + N_CMP + hubCount(l) + 32 + omikujiCount(l) + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + newyearDdiCount(l) + newyearEntryCount(l) + newyearDdiIndexCount(l) + newyearFamilyCount(l) + bellCount(l) + birthYearPaths(l).length +(LEGAL_PATHS[l] ?? []).length;
+  const base = 1 + N_SYS + N_CMP + hubCount(l) + 32 + omikujiCount(l) + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + newyearDdiCount(l) + newyearEntryCount(l) + newyearDdiIndexCount(l) + newyearCardCount(l) + newyearFamilyCount(l) + bellCount(l) + birthYearPaths(l).length +(LEGAL_PATHS[l] ?? []).length;
   if (l !== "ko" && l !== "en") return base;
   return base + 1 + articles.filter((a) => a.lang === l).length;
 }
@@ -124,6 +129,7 @@ export function expectedPublicUrls(
     if (newyearDdiCount(l) > 0) for (const slug of NEWYEAR_DDI_SLUGS) paths.push(pp(l, `/newyear/ddi/${slug}`));
     if (newyearEntryCount(l) === 1) paths.push(pp(l, "/newyear"));
     if (newyearDdiIndexCount(l) === 1) paths.push(pp(l, "/newyear/ddi"));
+    if (newyearCardCount(l) === 1) paths.push(pp(l, "/newyear/card"));
     if (newyearFamilyCount(l) === 1) paths.push(pp(l, "/newyear/family"));
     if (bellCount(l) === 1) paths.push(pp(l, "/bell"));
     for (const path of birthYearPaths(l)) paths.push(pp(l, path));
