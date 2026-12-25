@@ -48,7 +48,7 @@ describe("전에 넣은 생년월일로 바로 보기", () => {
 
   it("누른 사람의 결과를 보내고 폼처럼 이벤트 뒤에 궁합으로 가며 그동안 이름은 그대로고 다시 눌러도 보내지 않는다", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    const submit = vi.fn(async (_data: FormData): Promise<MatchSubmitResult> => ({ ok: true, matchPath: "/match/m1" }));
+    const submit = vi.fn<(data: FormData) => Promise<MatchSubmitResult>>(async () => ({ ok: true, matchPath: "/match/m1" }));
     const buttons = show(submit);
     await act(async () => void fireEvent.click(buttons[1]!));
 
