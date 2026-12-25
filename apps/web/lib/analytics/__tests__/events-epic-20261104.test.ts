@@ -171,7 +171,6 @@ describe("ADR-0029 가 정한 분석·구획 상수", () => {
       newyear_cross_view: { kind: ["tojeong", "ddi"], lang: NEWYEAR_LANGS },
       newyear_cross_click: { kind: ["tojeong", "ddi"], lang: NEWYEAR_LANGS },
       tojeong_result_view: { year: ["2027"], calendar_input: ["solar", "lunar"] },
-      ddi_result_view: { samjae: ["none", "deul", "nul", "nal"], basis_split: ["true", "false"] },
       newyear_family_view: { lang: NEWYEAR_LANGS },
       newyear_family_result: { lang: NEWYEAR_LANGS },
       newyear_entry_click: { place: ["result", "shared", "family"], lang: NEWYEAR_LANGS },

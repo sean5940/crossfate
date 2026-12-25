@@ -7,7 +7,9 @@ import type { TypeKey } from "@crossfate/axes";
 
 import { SUPPORTED_LOCALES } from "@/i18n/config";
 
-export const TYPE_SEEN_STORAGE_KEY = "cf.resultTypeSeen";
+import { ANALYTICS_STORAGE_KEYS } from "./storage-keys";
+
+export const TYPE_SEEN_STORAGE_KEY = ANALYTICS_STORAGE_KEYS.typeSeen;
 export const TYPE_SEEN_MAX_ENTRIES = 200;
 
 export interface TypeSeenRecord {

@@ -73,7 +73,7 @@ export default async function OgImage({
             <div style={{ display: "flex", height: 150, gap: OG_SEAM }}>
               <OgPatch tone="kr-yeonjjok" style={{ flex: 1, alignItems: "center", padding: "0 44px", fontSize: 30, lineHeight: 1.35 }}>
                 {/* Satori 는 자식이 여럿인 상자에 display 를 요구한다. 글과 값을 섞지 말고 한 문자열로 만들어 넘긴다. */}
-                {fmt(t.dayLine, { day: lucky.dayLabel, keyword: lucky.keyword })}
+                {fmt(t.dayLine, { day: weekdayOnly(lucky.dayLabel), keyword: lucky.keyword })}
               </OgPatch>
               <OgPatch tone="kr-yeonssuk" style={{ width: 48 }} />
             </div>
@@ -84,6 +84,14 @@ export default async function OgImage({
     ),
     { ...size, fonts },
   );
+}
+
+/**
+ * 요일 이름에서 괄호를 뗀다. 태국식 요일은 수요일만 「수요일(밤)」 처럼 태어난 때의 낮밤을 붙인다.
+ * 이 그림은 링크를 받은 누구나 보므로 태어난 시각을 짐작할 말을 싣지 않는다.
+ */
+function weekdayOnly(dayLabel: string): string {
+  return dayLabel.replace(/\s*[(（].*$/u, "");
 }
 
 /** 그림이 없을 때 쓰는 문양. 갈래를 회전한 막대로 흉내 낸다. */

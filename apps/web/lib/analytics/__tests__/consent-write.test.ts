@@ -98,6 +98,49 @@ describe("setConsent 거부로 거두기", () => {
   });
 });
 
+describe("거부를 고르면 분석이 저장소에 남긴 값 지우기", () => {
+  function seedStorage(): void {
+    window.localStorage.setItem("cf.resultTypeSeen", '{"/result/abc":{}}');
+    window.localStorage.setItem("cf.other", "그대로");
+    window.sessionStorage.setItem("cf_entry_view", "1");
+    window.sessionStorage.setItem("cf.other", "그대로");
+  }
+  const left = () => [Object.keys(window.localStorage), Object.keys(window.sessionStorage)];
+
+  afterEach(() => {
+    window.localStorage.clear();
+    window.sessionStorage.clear();
+  });
+
+  it("허용 뒤 거부하면 결과 목록과 들어온 길 표시만 사라진다", () => {
+    setConsent("granted");
+    seedStorage();
+    setConsent("denied");
+    expect(left()).toEqual([["cf.other"], ["cf.other"]]);
+  });
+
+  it("동의 쿠키가 만료된 뒤 거부해도 앞서 남긴 값이 사라진다", () => {
+    seedStorage();
+    setConsent("denied");
+    expect(left()).toEqual([["cf.other"], ["cf.other"]]);
+  });
+
+  it("허용하면 지우지 않는다", () => {
+    seedStorage();
+    setConsent("granted");
+    expect(window.localStorage.getItem("cf.resultTypeSeen")).not.toBeNull();
+    expect(window.sessionStorage.getItem("cf_entry_view")).toBe("1");
+  });
+
+  it("저장소 접근이 막혀도 던지지 않고 거부를 저장한다", () => {
+    vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
+      throw new Error("막힘");
+    });
+    expect(setConsent("denied")).toEqual({ persisted: true });
+    expect(getConsent()).toBe("denied");
+  });
+});
+
 describe("cookieDomainCandidates", () => {
   it("서브도메인 호스트는 자신과 라벨이 둘 이상인 상위 도메인을 모두 돌려준다", () => {
     expect(cookieDomainCandidates("a.b.crossfate.app")).toEqual([

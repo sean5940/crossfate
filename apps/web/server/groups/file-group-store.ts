@@ -6,6 +6,7 @@
  * 로컬 `next dev` 전용이다. 운영 서버 코드는 D1 바인딩이 없을 때만 이 구현을 고른다.
  */
 
+import { forgetLocalWeeklyViews } from "../metrics/weekly-views";
 import {
   dropGroupIfEmpty,
   putPanels,
@@ -82,6 +83,7 @@ export function createFileGroupStore(dir: string): GroupStore {
       removePeerRows(db, resultId, groupId);
       const groupDeleted = dropGroupIfEmpty(db, groupId);
       writeDatabase(dir, db);
+      if (groupDeleted) forgetLocalWeeklyViews("group", [groupId]);
       return { removed: true, groupDeleted };
     },
     deleteGroup: async (groupId, kept) => {
@@ -90,6 +92,7 @@ export function createFileGroupStore(dir: string): GroupStore {
       db.members = db.members.filter((member) => member.groupId !== groupId);
       db.groups = db.groups.filter((group) => group.id !== groupId);
       writeDatabase(dir, db);
+      forgetLocalWeeklyViews("group", [groupId]);
     },
     removeResultEverywhere: async (resultId) => {
       const db = readDatabase(dir);
@@ -107,6 +110,7 @@ export function createFileGroupStore(dir: string): GroupStore {
       db.peers = db.peers.filter((peer) => !ownPurchaseIds.has(peer.purchaseId));
       removePeerRows(db, resultId);
       writeDatabase(dir, db);
+      forgetLocalWeeklyViews("group", deletedGroupIds);
       return { groupIds, deletedGroupIds };
     },
     findKeptPanel: async (purchaseId) => {

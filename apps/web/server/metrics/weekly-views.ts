@@ -86,7 +86,11 @@ export function createD1WeeklyViewStore(db: D1Database): WeeklyViewStore {
 
 export function createMemoryWeeklyViewStore(
   seed?: readonly WeeklyViewRow[],
-): WeeklyViewStore & { failNext(error?: Error): void; rows(): WeeklyViewRow[] } {
+): WeeklyViewStore & {
+  failNext(error?: Error): void;
+  rows(): WeeklyViewRow[];
+  forget(kind: ViewKind, targetIds: readonly string[]): void;
+} {
   const byKey = new Map<string, WeeklyViewRow>();
   const keyOf = (row: WeeklyViewRow) => `${row.kind}|${row.targetId}|${row.week}`;
   for (const row of seed ?? []) {
@@ -112,10 +116,23 @@ export function createMemoryWeeklyViewStore(
       pendingFailure = error ?? new Error("메모리 저장소 쓰기 실패");
     },
     rows: () => [...byKey.values()].map((row) => ({ ...row })),
+    forget(kind, targetIds) {
+      for (const [key, row] of byKey) {
+        if (row.kind === kind && targetIds.includes(row.targetId)) byKey.delete(key);
+      }
+    },
   };
 }
 
 const memoryFallback = createMemoryWeeklyViewStore();
+
+/**
+ * 로컬 파일 저장소가 결과·궁합·그룹을 지울 때 그 열람 줄도 지운다.
+ * D1 은 지우는 batch 안에서 `weekly-view-statements.ts` 의 문장이 같은 일을 한다.
+ */
+export function forgetLocalWeeklyViews(kind: ViewKind, targetIds: readonly string[]): void {
+  memoryFallback.forget(kind, targetIds);
+}
 
 /** 메서드를 부를 때마다 D1 바인딩을 읽는다. 만드는 줄에서는 던지지 않는다. */
 export function getWeeklyViewStore(): WeeklyViewStore {

@@ -56,7 +56,7 @@ function countingD1(inner: D1Database): { db: D1Database; batches: number[] } {
 }
 
 describe("멤버 열 명에 그룹 상세 구매가 있는 그룹 지우기", () => {
-  it("한 batch 로 성공하고 판 열 개와 동료 행 아흔 개를 남기며 문장은 112개다", async () => {
+  it("한 batch 로 성공하고 판 열 개와 동료 행 아흔 개를 남기며 문장은 113개다", async () => {
     const { db, batches } = countingD1(sqliteD1());
     const groups = createD1GroupStore(db);
     await groups.createGroup({ id: "g1", creatorResultId: "r1", requestId: "c1", now: CREATED });
@@ -90,7 +90,7 @@ describe("멤버 열 명에 그룹 상세 구매가 있는 그룹 지우기", ()
     const statements = batches.slice(batchesBefore);
     console.info("[V4] group delete batch statements=", statements.reduce((a, b) => a + b, 0), "elapsedMs=", elapsedMs);
     expect(result).toEqual({ status: "deleted" });
-    expect(statements).toEqual([112]);
+    expect(statements).toEqual([113]);
     expect(await groups.findGroup("g1")).toBeNull();
     expect(await groups.listMembers("g1")).toEqual([]);
     let panelCount = 0;
