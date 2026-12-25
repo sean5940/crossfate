@@ -30,7 +30,7 @@ import {
   targetYearStage,
   type DdiSlug,
 } from "@/server/newyear/constants";
-import { DDI_STORY_UPDATED, ddiStoryCopy, updatedText, type DdiStory } from "@/server/newyear/ddi-story";
+import { DDI_STORY_UPDATED, ddiStoryCopy, joinSentences, updatedText, type DdiStory } from "@/server/newyear/ddi-story";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
 import { newyearDdiPagePath } from "@/server/newyear/paths";
 import { newyearTexts, type NewyearLocale } from "@/server/newyear/texts";
@@ -102,7 +102,7 @@ export function NewyearDdiSheet({ locale, slug, story = null }: { locale: Newyea
           <KrPiece className="max-[1099px]:pt-8">
             {story === null ? null : (
               <p data-ux-key="ux.newyear_ddi.01.lead" className={`${KR_READING} mb-5 font-medium!`}>
-                {story.lead.join(" ")}
+                {joinSentences(locale, story.lead)}
               </p>
             )}
             <h2 className={story === null ? KR_HEADLINE : KR_BRAND}>{fillCopy(ddi.readingTitle, { name: shortName })}</h2>
@@ -137,11 +137,11 @@ export function NewyearDdiSheet({ locale, slug, story = null }: { locale: Newyea
             <DdiGrid locale={locale} current={branch} />
           </KrPiece>
           <NewyearBirthYearLinks locale={locale} />
+          <NewyearExplain locale={locale} />
         </div>
       </div>
 
       <footer className="mt-0.5 min-[1100px]:max-w-[936px]">
-        <NewyearExplain locale={locale} />
         <p className={`${KR_CAPTION} px-5 pt-5`}>{reading.disclaimer}</p>
       </footer>
     </div>

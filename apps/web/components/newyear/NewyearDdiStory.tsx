@@ -21,12 +21,19 @@ import {
   birthGanjiName,
   ddiStoryCopy,
   GREETING_KINDS,
+  joinSentences,
   solarMonthText,
   STORY_CHILD_FROM,
   type DdiStory,
 } from "@/server/newyear/ddi-story";
 
 const uxKey = (name: string) => `ux.newyear_ddi.01.${name}`;
+
+/** 낱장 달력의 달 이름이다. 절기로 나눈 달이라 영어는 「Month 3」 대신 양력 달 이름을 적는다. */
+const leafMonthName = (locale: NewyearLocale, month: number): string =>
+  locale === "en"
+    ? new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" }).format(Date.UTC(2027, month - 1, 1))
+    : newyearMonthLabel(locale, month);
 
 /** 솔기 하나를 이웃과 나눠 쓰는 조각이다. */
 const SEAM = "relative isolate min-w-0 outline-2 outline-(--kr-seam-line)";
@@ -68,7 +75,7 @@ export function DdiBornPieces({ locale, born }: { locale: NewyearLocale; born: D
               {ganji === null ? null : ` · ${fillCopy(story.bornGanji, { name: ganji })}`}
             </p>
             {child ? <p className={`${KR_LABEL} mt-3 font-bold!`}>{story.bornChild}</p> : null}
-            <p className={`${KR_BODY} ${child ? "mt-1" : "mt-3"}`}>{sentences.join(" ")}</p>
+            <p className={`${KR_BODY} ${child ? "mt-1" : "mt-3"}`}>{joinSentences(locale, sentences)}</p>
           </article>
         );
       })}
@@ -84,7 +91,7 @@ export function DdiWhyPiece({ locale, branch, why }: { locale: NewyearLocale; br
         {why.title}
       </h2>
       <DdiTieScene locale={locale} branch={branch} className="mt-4 min-[1100px]:col-start-1 min-[1100px]:row-span-2 min-[1100px]:row-start-1 min-[1100px]:mt-0" />
-      <p className={`${KR_BODY} mt-4 min-[1100px]:col-start-2 min-[1100px]:mt-3 min-[1100px]:self-start`}>{why.sentences.join(" ")}</p>
+      <p className={`${KR_BODY} mt-4 min-[1100px]:col-start-2 min-[1100px]:mt-3 min-[1100px]:self-start`}>{joinSentences(locale, why.sentences)}</p>
     </KrPiece>
   );
 }
@@ -117,10 +124,10 @@ export function DdiMonthLeaves({ locale, months }: { locale: NewyearLocale; mont
                 <span className="size-2 rounded-full bg-(--kr-text)" />
                 <span className="size-2 rounded-full bg-(--kr-text)" />
               </span>
-              <h3 className={`${KR_DISPLAY} tabular-nums`}>{newyearMonthLabel(locale, month)}</h3>
+              <h3 className={`${KR_DISPLAY} tabular-nums`}>{leafMonthName(locale, month)}</h3>
               <p className={`${KR_CAPTION} mt-1`}>{solarMonthText(locale, year, month)}</p>
             </div>
-            <p className={`${KR_BODY} grow px-4 py-4`}>{sentences.join(" ")}</p>
+            <p className={`${KR_BODY} grow px-4 py-4`}>{joinSentences(locale, sentences)}</p>
           </li>
         ))}
       </ol>
