@@ -17,7 +17,9 @@ vi.mock("../OmikujiShareBox", () => ({
   OmikujiShareBox: ({ copy }: { copy: OmikujiResultCopy }) => <p>{copy.shareBoxLabel}</p>,
 }));
 vi.mock("../share-image-context", () => ({
-  OmikujiShareImageProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  OmikujiShareImageProvider: ({ children, fileName }: { children: React.ReactNode; fileName?: string }) => (
+    <div data-file-name={fileName}>{children}</div>
+  ),
 }));
 
 afterEach(cleanup);
@@ -35,5 +37,14 @@ describe("결과 화면의 저장·공유 안내 문구", () => {
 
   it("옛 결과는 옛 문구를 그대로 쓴다", () => {
     expect(textsOf()).toEqual([OMIKUJI_RESULT_COPY_KO.saveNote, OMIKUJI_RESULT_COPY_KO.shareBoxLabel]);
+  });
+
+  it("영어 화면이 저장하고 보내는 그림 파일은 산통 이름이다", () => {
+    const fileNameOf = (locale: "ko" | "en") =>
+      render(<OmikujiResultActions spec={SPEC} url="https://crossfate.example/santong/s/a" grade="kyo" isSlip locale={locale} />)
+        .container.querySelector("[data-file-name]")
+        ?.getAttribute("data-file-name");
+    expect(fileNameOf("en")).toBe("crossfate-santong.png");
+    expect(fileNameOf("ko")).toBeUndefined();
   });
 });

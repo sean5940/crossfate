@@ -98,7 +98,7 @@ describe("TC-local-expressions-004 언어 경로의 고정과 대체 언어 링�
     "/ko/system/western", "/en/system/western", "/ko/system/saju", "/en/system/saju", "/ko/legal/terms",
   ];
   /** 영어판이 없는 화면이다. 이 에픽 전에도 en 링크를 싣지 않으므로 en 링크는 보지 않는다. */
-  const KO_ONLY = ["/ko/santong", "/ko/type"];
+  const KO_ONLY = ["/ko/type"];
   const COOKIES = ["cf_locale=ko", "cf_locale=en", null];
   const ACCEPT_LANGUAGES = ["ko", "en", "ja"];
   const CLOSED = ["ja", "zh-hant", "th", "vi"];

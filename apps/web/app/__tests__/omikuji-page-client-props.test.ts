@@ -5,9 +5,9 @@
  * 인수 시험은 페이지가 돌려준 요소를 jsdom 에 바로 그려서 이 실패를 못 본다.
  */
 import { isValidElement, type ReactElement, type ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { OmikujiDrawPanel, OmikujiDrawPanelKo } from "@/components/omikuji/OmikujiDrawPanel";
+import { OmikujiDrawPanel, OmikujiDrawPanelByLocale } from "@/components/omikuji/OmikujiDrawPanel";
 
 import OmikujiPage from "../[locale]/santong/page";
 
@@ -17,7 +17,7 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => undefined }),
 }));
 
-const CLIENT_COMPONENTS: readonly unknown[] = [OmikujiDrawPanel, OmikujiDrawPanelKo];
+const CLIENT_COMPONENTS: readonly unknown[] = [OmikujiDrawPanel, OmikujiDrawPanelByLocale];
 
 function clientElements(node: ReactNode, out: ReactElement[] = []): ReactElement[] {
   if (Array.isArray(node)) {
@@ -44,9 +44,14 @@ function functionPaths(props: Record<string, unknown>): string[] {
   return paths;
 }
 
+afterEach(() => vi.unstubAllEnvs());
+
 describe("뽑기 페이지의 클라이언트 경계", () => {
-  it("뽑기 판에 넘기는 props 에 함수가 하나도 없다", async () => {
-    const page = await OmikujiPage({ params: Promise.resolve({ locale: "ko" }) });
+  it.each(["ko", "en"])("%s 뽑기 판에 넘기는 props 에 함수가 하나도 없다", async (locale) => {
+    vi.stubEnv("ENABLED_LOCALES", "ko,en");
+    vi.stubEnv("GLOBAL_LAUNCH", "on");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://crossfate.app");
+    const page = await OmikujiPage({ params: Promise.resolve({ locale }) });
     const panels = clientElements(page);
 
     expect(panels).toHaveLength(1);

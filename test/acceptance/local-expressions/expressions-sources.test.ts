@@ -12,6 +12,7 @@ import { describe, expect, it, vi } from "vitest";
 import { collectExpressionSources } from "@/content/expressions/check";
 import { featureExpressions, omikujiExpressions } from "@/content/expressions/index";
 import { EXPRESSION_LOCALES } from "@/content/expressions/types";
+import { OMIKUJI_FORTUNE_ITEMS_V2 } from "@/content/omikuji/slips-v2.ko";
 import { OMIKUJI_FORTUNE_ITEMS } from "@/content/omikuji/slips.ko";
 
 import { SOURCE_URLS } from "./support/expression-tables";
@@ -38,7 +39,7 @@ describe("TC-local-expressions-008 이름의 출처", () => {
         })),
       ];
     });
-    expect(names, "이름 항목 수").toHaveLength((1 + 10 + OMIKUJI_FORTUNE_ITEMS.length + 5) * EXPRESSION_LOCALES.length);
+    expect(names, "이름 항목 수").toHaveLength((1 + 10 + 5) * EXPRESSION_LOCALES.length + OMIKUJI_FORTUNE_ITEMS_V2.length + OMIKUJI_FORTUNE_ITEMS.length);
     expect(
       names.filter(({ sources }) => sources.length === 0 || !sources.every((url) => url.startsWith("https://"))).map(({ path }) => path),
       "출처가 없거나 https 가 아닌 이름",

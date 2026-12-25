@@ -7,7 +7,10 @@
  */
 
 import { stickNumberLabel } from "@/components/omikuji/copy";
+import { OMIKUJI_GRADE_ROMAN, stickNumberLabelEn } from "@/components/omikuji/copy.en";
+import { gradeFigureAlt } from "@/components/omikuji/grade-figure";
 import { uxKeyE20261220I2Result, uxKeyE20261220Result } from "@/components/omikuji/ux-key";
+import { OMIKUJI_EXPRESSIONS_EN } from "@/content/expressions/omikuji.en";
 import {
   OMIKUJI_EXTRA_ITEMS_V2,
   OMIKUJI_FORTUNE_ITEMS_V2,
@@ -27,6 +30,7 @@ import {
 } from "@/content/omikuji/slips.ko";
 
 import type { SlipRecord } from "./draw-store";
+import type { OmikujiLocale } from "./paths";
 
 export interface SlipItemView {
   item: OmikujiFortuneItemV2;
@@ -44,6 +48,20 @@ export interface SlipContentView {
   poem: readonly [string, string, string];
   art: OmikujiArt;
   items: readonly SlipItemView[];
+}
+
+/** 영어 화면이 등급 이름 곁에 더 보이는 글이다. */
+export interface SlipEnglishView {
+  /** 낙관에 새기는 한국어 등급 이름이다. */
+  gradeKo: string;
+  /** 한국어 등급 이름의 로마자다. */
+  gradeRoman: string;
+  description: string;
+}
+
+/** 영어 보기에만 `english` 가 있다. 영어에는 한자 낙관이 없어 `gradeHanja` 가 빈 글이다. */
+export interface LocalizedSlipContentView extends SlipContentView {
+  english?: SlipEnglishView;
 }
 
 /** 행이 가리키는 문구가 그 판의 풀에 없을 때 던진다. */
@@ -67,6 +85,15 @@ function numbered<T extends { no: number }>(list: readonly T[] | undefined, no: 
 function requireLength(numbers: readonly number[] | undefined, length: number, what: string, record: SlipRecord): readonly number[] {
   if (numbers?.length !== length) throw new SlipContentError(`${record.copyEdition ?? 1}판 ${record.grade} 행의 ${what} 이 ${length}개가 아닙니다`);
   return numbers;
+}
+
+/** 저장 차례(1판 키 차례와 더한 항목)는 보이는 차례와 다르다. 항목 이름으로 번호를 찾는다. 1판 행에는 더한 항목이 없다. */
+function lineNumbers(record: SlipRecord): ReadonlyMap<OmikujiFortuneItemV2, number | undefined> {
+  const extra = record.copyEdition === undefined ? [] : OMIKUJI_EXTRA_ITEMS_V2;
+  return new Map<OmikujiFortuneItemV2, number | undefined>([
+    ...OMIKUJI_FORTUNE_ITEMS.map((item, index) => [item, record.itemLines[index]] as const),
+    ...extra.map((item, index) => [item, record.extraItemLines?.[index]] as const),
+  ]);
 }
 
 const poemLines = (poem: OmikujiPoem): [string, string, string] => [poem.chojang, poem.jungjang, poem.jongjang];
@@ -96,12 +123,8 @@ export function slipContent(record: SlipRecord): SlipContentView {
     };
   }
 
-  const extraItemLines = requireLength(record.extraItemLines, OMIKUJI_EXTRA_ITEMS_V2.length, "더한 항목 줄 번호", record);
-  // 저장 차례(1판 키 차례와 더한 항목)는 보이는 차례와 다르다. 항목 이름으로 번호를 찾는다.
-  const lineNos = new Map<OmikujiFortuneItemV2, number | undefined>([
-    ...OMIKUJI_FORTUNE_ITEMS.map((item, index) => [item, itemLines[index]] as const),
-    ...OMIKUJI_EXTRA_ITEMS_V2.map((item, index) => [item, extraItemLines[index]] as const),
-  ]);
+  requireLength(record.extraItemLines, OMIKUJI_EXTRA_ITEMS_V2.length, "더한 항목 줄 번호", record);
+  const lineNos = lineNumbers(record);
   const labels = found(OMIKUJI_SLIP_GRADE_LABELS_V2[grade], "등급 이름", record);
   return {
     edition: 2,
@@ -116,6 +139,34 @@ export function slipContent(record: SlipRecord): SlipContentView {
       line: found(OMIKUJI_SLIP_POOL_KO_V2.lines[grade][item][(lineNos.get(item) ?? 0) - 1], `${item} 줄`, record),
       uxKey: slipItemUxKey(item),
     })),
+  };
+}
+
+/**
+ * 언어에 맞는 글을 낸다. 행에는 번호만 있어 같은 행을 두 언어로 읽을 수 있다. 등급·막대·항목 수는 언어와 상관없이 같다.
+ * 영어 자료는 두 문구 판을 함께 덮으므로 판을 가르지 않는다. 낙관의 한국어 이름도 늘 2판 이름이다.
+ */
+export function localizedSlipContent(record: SlipRecord, locale: OmikujiLocale): LocalizedSlipContentView {
+  const ko = slipContent(record);
+  if (locale === "ko") return ko;
+  const { grade } = record;
+  const pack = OMIKUJI_EXPRESSIONS_EN;
+  const lineNos = lineNumbers(record);
+  const { name, description } = pack.grades[grade];
+  return {
+    ...ko,
+    gradeName: name.value,
+    gradeHanja: "",
+    stickLine: stickNumberLabelEn(record.stickNo),
+    poem: numbered(pack.poems[grade], record.poemNo, "영어 시", record).lines,
+    art: { ...ko.art, alt: gradeFigureAlt(grade, name.value, "en") },
+    items: ko.items.map(({ item, uxKey }) => ({
+      item,
+      label: pack.items[item].name.value,
+      line: found(pack.lines[grade][item][(lineNos.get(item) ?? 0) - 1], `${item} 영어 줄`, record),
+      uxKey,
+    })),
+    english: { gradeKo: OMIKUJI_SLIP_GRADE_LABELS_V2[grade].ko, gradeRoman: OMIKUJI_GRADE_ROMAN[grade], description },
   };
 }
 

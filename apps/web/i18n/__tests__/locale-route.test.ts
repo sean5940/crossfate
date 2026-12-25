@@ -112,7 +112,7 @@ describe("resolveLocaleRoute", () => {
 
   // 영어판이 없는 화면이라 옮기면 404 다(ADR-0081).
   it("한국어에만 있는 화면은 영어 쿠키와 영어 브라우저에서도 이동하지 않는다", () => {
-    for (const path of ["/manse", "/iljin", "/taekil?a=1", "/santong", "/omikuji", "/type", "/group/a1"]) {
+    for (const path of ["/manse", "/iljin", "/taekil?a=1", "/omikuji", "/type", "/group/a1"]) {
       expect(decide(path, { acceptLanguage: "en-US" }), path).toEqual({ kind: "pass", setCookie: null, signal: null });
       expect(decide(path, { cookieHeader: "cf_locale=en" }), path).toEqual({
         kind: "pass",
@@ -159,7 +159,7 @@ describe("한국어와 영어에만 있는 화면", () => {
   const JA = { open: SIX, cookieHeader: "cf_locale=ja" };
 
   it("일본어를 고른 방문자를 영어 화면으로 보낸다", () => {
-    for (const path of ["/legal/privacy", "/newyear", "/guides", "/result/a/checkout"]) {
+    for (const path of ["/legal/privacy", "/newyear", "/guides", "/result/a/checkout", "/santong", "/santong/s/abc?utm_source=omikuji_share"]) {
       expect(decide(path, JA), path).toMatchObject({ kind: "redirect", location: `/en${path}` });
     }
     expect(decide("/birth", JA)).toMatchObject({ kind: "redirect", location: "/ja/birth" });
@@ -167,6 +167,7 @@ describe("한국어와 영어에만 있는 화면", () => {
 
   it("영어로 대신 보는 동안 고른 언어를 바꾸지 않는다", () => {
     expect(decide("/en/legal/privacy", JA)).toEqual({ kind: "pass", setCookie: null, signal: null });
+    expect(decide("/en/santong", JA)).toEqual({ kind: "pass", setCookie: null, signal: null });
     // 일본어에도 있는 화면을 영어로 열면 언어를 바꾼 것이다.
     expect(decide("/en/birth", JA)).toMatchObject({ setCookie: expect.stringContaining("cf_locale=en") });
     expect(decide("/en/legal/privacy", { open: SIX, cookieHeader: "cf_locale=ko" })).toMatchObject({

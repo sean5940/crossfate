@@ -62,7 +62,7 @@ describe("사이트맵 주소의 색인 조건", () => {
       )
       .toEqual([]);
 
-    expect.soft(urls.filter((url) => url === `${ORIGIN}/en/santong` || url.startsWith(`${ORIGIN}/en/omikuji/`)), "영어 뽑기 주소").toEqual([]);
+    expect.soft(urls.filter((url) => url.startsWith(`${ORIGIN}/en/santong`) || url.startsWith(`${ORIGIN}/en/omikuji`)), "영어 뽑기 주소").toEqual([`${ORIGIN}/en/santong`]);
 
     expect.soft(views.flatMap((view) => checkSitemapUrl(view)), "checkSitemapUrl 문제 줄").toEqual([]);
     expect.soft(await runIndexCheck({ sitemapUrls: urls, fetcher: responseOf }), "runIndexCheck 문제 줄").toEqual([]);
@@ -96,15 +96,15 @@ describe("한국어 전용 종류", () => {
     const { enabledLocales } = await import("@/i18n/config");
     const pages = await publicPages();
 
-    expect.soft(PAGE_KIND_LOCALES.omikuji, "뽑기 종류의 언어").toEqual(["ko"]);
+    expect.soft(PAGE_KIND_LOCALES.omikuji, "뽑기 종류의 언어").toEqual(["ko", "en"]);
     expect.soft(PAGE_KIND_LOCALES.type_index, "유형 허브 종류의 언어").toEqual(["ko"]);
 
     const koreanOnly = (kind: PublicPageKind): boolean => {
       const rule = PAGE_KIND_LOCALES[kind];
-      return kind === "omikuji" || kind === "type_index" || (rule !== "enabled" && rule.length === 1 && rule[0] === "ko");
+      return kind === "type_index" || (rule !== "enabled" && rule.length === 1 && rule[0] === "ko");
     };
     const gathered = pages.filter((page) => koreanOnly(page.kind));
-    expect(gathered.map((page) => page.kind), "모은 종류").toEqual(expect.arrayContaining(["omikuji", "type_index"]));
+    expect(gathered.map((page) => page.kind), "모은 종류").toEqual(expect.arrayContaining(["type_index"]));
     expect.soft(gathered.filter((page) => page.paths.has("en")).map((page) => page.key), "영어 경로가 있는 항목").toEqual([]);
 
     const urls = (await sitemapUrls()).map(sameForm);
