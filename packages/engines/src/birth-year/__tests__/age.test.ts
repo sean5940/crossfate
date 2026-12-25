@@ -9,6 +9,7 @@ import {
   isCivilDate,
   koreanAdulthood,
   koreanFeasts,
+  koreanPensionAge,
   koreanSchoolEntry,
   nextBirthday,
   weekdayOf,
@@ -106,9 +107,19 @@ describe("한국에서 지나는 해", () => {
   });
 
   it("환갑은 태어난 해의 간지가 돌아오는 해이고 칠순·팔순·백 살은 세는나이다", () => {
-    expect(koreanFeasts(1967)).toEqual({ hwangap: 2027, chilsun: 2036, palsun: 2046, hundred: 2066 });
+    expect(koreanFeasts(1967)).toEqual({ hwangap: 2027, chilsun: 2036, palsun: 2046, misu: 2054, hundred: 2066 });
+    expect(countingAge(1941, koreanFeasts(1941).misu)).toBe(88);
     expect(countingAge(1958, koreanFeasts(1958).chilsun)).toBe(70);
     expect(countingAge(1948, koreanFeasts(1948).palsun)).toBe(80);
     expect(countingAge(1928, koreanFeasts(1928).hundred)).toBe(100);
+  });
+
+  it("국민연금을 받기 시작하는 나이는 국민연금공단 표의 구간과 같다", () => {
+    const bands: readonly (readonly [number, number, number])[] = [
+      [1941, 1952, 60], [1953, 1956, 61], [1957, 1960, 62], [1961, 1964, 63], [1965, 1968, 64], [1969, 2020, 65],
+    ];
+    for (const [from, to, age] of bands) {
+      for (let year = from; year <= to; year += 1) expect(koreanPensionAge(year), String(year)).toBe(age);
+    }
   });
 });

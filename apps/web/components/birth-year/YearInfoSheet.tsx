@@ -11,7 +11,7 @@ import type { BirthYearLocale } from "@/i18n/birth-year-locales";
 import { fmt } from "@/i18n/format";
 import { publicPath } from "@/i18n/public-path";
 import { clockText, dateText } from "@/lib/birth-year/text";
-import { AGE_PATH, SAMJAE_PATH, yearInfoPath } from "@/lib/birth-year/years";
+import { AGE_PATH, SAMJAE_PATH, YEAR_INFO_YEARS, yearInfoPath } from "@/lib/birth-year/years";
 import { birthYearPack } from "@/server/birth-year/packs";
 import { yearInfoView, type YearInfoView } from "@/server/birth-year/view";
 import { DDI_HANJA, NEWYEAR_TARGET_YEAR, ddiSlugOf } from "@/server/newyear/constants";
@@ -125,7 +125,7 @@ export function YearInfoSheet({ locale, year, now }: { locale: BirthYearLocale; 
             uxKey={key("ribbon")}
           />
         </div>
-        <p data-ux-key={key("basis")} className={`${KR_BODY} max-w-[640px]`}>
+        <p data-ux-key={key("basis")} data-cf-template="" className={`${KR_BODY} max-w-[640px]`}>
           {copy.year.basisNote}
         </p>
         {turn.note === null ? null : <p className={`${KR_LABEL} mt-2 text-(--kr-text-muted)`}>{turn.note}</p>}
@@ -186,7 +186,9 @@ export function YearInfoSheet({ locale, year, now }: { locale: BirthYearLocale; 
           <h2 id="year-milestones" className={KR_HEADLINE}>
             {milestones.title}
           </h2>
-          <p className={`${KR_BODY} mt-2 mb-3`}>{copy.year.milestonesNote}</p>
+          <p data-cf-template="" className={`${KR_BODY} mt-2 mb-3`}>
+            {copy.year.milestonesNote}
+          </p>
           <dl data-ux-key={key("milestones")} className="border-t-2 border-(--kr-text)">
             {milestones.items.map(({ key: name, name: label, note, born }) => (
               <div key={name} className="flex items-baseline justify-between gap-4 border-b border-(--kr-seam-line) py-2.5">
@@ -211,6 +213,12 @@ export function YearInfoSheet({ locale, year, now }: { locale: BirthYearLocale; 
         }
         rest={[
           ...(year === NEWYEAR_TARGET_YEAR ? [ddi] : []),
+          // 맨 위에서 이미 보내는 해는 빼고 다른 해의 소개로 잇는다.
+          ...YEAR_INFO_YEARS.filter((other) => other !== year && other !== view.newer?.year).map((other) => ({
+            key: "year",
+            href: yearInfoPath(other),
+            label: fmt(copy.nav.year, { year: other }),
+          })),
           { key: "samjae", href: SAMJAE_PATH, label: fmt(copy.nav.samjae, { year: view.clock.titleYear }) },
           { key: "age", href: AGE_PATH, label: copy.nav.age },
           { key: "match", href: "/birth?start=match", label: copy.nav.match },

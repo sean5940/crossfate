@@ -115,8 +115,8 @@ const NEWYEAR_ROUTES = [
 /** 그룹 화면이다. 문구를 마친 언어에만 있다(i18n/fortune-calendar-locales.ts). 그룹 결제는 한국어에만 있다. */
 const GROUP_ROUTES = ["/group/[id]", "/group/[id]/join"] as const;
 
-/** 나이표·해 소개·삼재 화면이다. 글을 마친 언어에만 있다(i18n/birth-year-locales.ts). */
-const BIRTH_YEAR_ROUTES = ["/age", "/samjae", "/year/[year]"] as const;
+/** 나이표·해별 나이·해 소개·삼재 화면이다. 글을 마친 언어에만 있다(i18n/birth-year-locales.ts). */
+const BIRTH_YEAR_ROUTES = ["/age", "/age/[year]", "/samjae", "/year/[year]"] as const;
 
 /** 공통 화면에 그 언어가 가진 산통·신년·그룹·나이표 화면, 해설 글, 유형 목록을 더한다. */
 function translatedRoutes(locale: OperatorLocale): readonly string[] {

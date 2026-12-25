@@ -28,12 +28,26 @@ export function koreanAdulthood(birthYear: number): { year: number; age: 19 | 20
   return { year: birthYear + age, age };
 }
 
-/** 환갑은 만 60세, 칠순·팔순·백 살은 세는나이로 치르는 해다. */
+/** 환갑은 만 60세, 칠순·팔순·미수(여든여덟)·백 살은 세는나이로 치르는 해다. */
 export function koreanFeasts(birthYear: number): {
   hwangap: number;
   chilsun: number;
   palsun: number;
+  misu: number;
   hundred: number;
 } {
-  return { hwangap: birthYear + 60, chilsun: birthYear + 69, palsun: birthYear + 79, hundred: birthYear + 99 };
+  return {
+    hwangap: birthYear + 60,
+    chilsun: birthYear + 69,
+    palsun: birthYear + 79,
+    misu: birthYear + 87,
+    hundred: birthYear + 99,
+  };
+}
+
+/** 국민연금(노령연금)을 받기 시작하는 만 나이다(법률 제8541호 부칙 제8조). 가입 기간 10년을 채웠을 때다. */
+export function koreanPensionAge(birthYear: number): number {
+  if (birthYear <= 1952) return 60;
+  if (birthYear >= 1969) return 65;
+  return 61 + Math.floor((birthYear - 1953) / 4);
 }

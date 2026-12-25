@@ -41,6 +41,7 @@ const HEAD_FILES: Readonly<Record<PublicPageKind, string>> = {
   age: "server/seo/birth-year-head.ts",
   year_info: "server/seo/birth-year-head.ts",
   samjae: "server/seo/birth-year-head.ts",
+  age_year: "server/seo/birth-year-head.ts",
   guide_index: "app/[locale]/guides/page.tsx",
   guide: "app/[locale]/guides/[slug]/page.tsx",
 };

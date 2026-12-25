@@ -4,17 +4,38 @@
 export const BIRTH_YEAR_MIN = 1930;
 
 /** `/year/<해>` 쪽이 있는 해다. 새해를 앞두고 다음 해를 더한다. */
-export const YEAR_INFO_YEARS: readonly number[] = [2027];
+export const YEAR_INFO_YEARS: readonly number[] = [2027, 2028];
+
+/** `/age/<해>` 쪽이 있는 첫 해와 끝 해다. */
+export const AGE_YEAR_MIN = 1941;
+export const AGE_YEAR_MAX = 2020;
+
+/**
+ * 검색에 여는 해별 쪽이다. 사이트맵·대체 언어·구조화 데이터·robots·공유 그림이 모두 이 목록을 본다.
+ * 한꺼번에 열지 않고 검색에 잡히는 것을 보며 늘린다. 목록 밖의 해도 열리지만 색인은 막는다.
+ */
+export const INDEXED_AGE_YEARS: readonly number[] = [1988, 1989, 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999];
 
 export const AGE_PATH = "/age";
 export const SAMJAE_PATH = "/samjae";
 
 export const yearInfoPath = (year: number): string => `/year/${year}`;
+export const ageYearPath = (year: number): string => `${AGE_PATH}/${year}`;
 
-/** 네 자리 숫자만 읽는다. `02027` 같은 주소와 목록에 없는 해는 null 이다. */
+/** 네 자리 숫자만 읽는다. `02027` 같은 주소는 null 이다. */
+const yearOfSlug = (slug: string): number | null => (/^\d{4}$/.test(slug) ? Number(slug) : null);
+
+/** 쪽이 없는 해는 null 이다. */
 export function yearInfoOf(slug: string): number | null {
-  const year = /^\d{4}$/.test(slug) ? Number(slug) : null;
+  const year = yearOfSlug(slug);
   return year !== null && YEAR_INFO_YEARS.includes(year) ? year : null;
+}
+
+export const hasAgeYear = (year: number): boolean => year >= AGE_YEAR_MIN && year <= AGE_YEAR_MAX;
+
+export function ageYearOf(slug: string): number | null {
+  const year = yearOfSlug(slug);
+  return year !== null && hasAgeYear(year) ? year : null;
 }
 
 /** 찾는 해의 쪽이 아직 없으면 가장 가까운 해의 쪽을 준다. */

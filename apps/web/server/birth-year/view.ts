@@ -28,8 +28,10 @@ export function clockOf(locale: BirthYearLocale, now: Date): YearClock {
   return yearClock(now, birthYearPack(locale).rules.offsetMinutes);
 }
 
-function turnRowOf(pack: BirthYearPack, year: number): TurnRow {
-  const { newYear, ipchun } = yearTurn(year, pack.rules.calendar, pack.rules.offsetMinutes);
+/** 한 해의 설날과 입춘을 브라우저에 넘기는 짧은 꼴로 낸다. */
+export function turnRow(locale: BirthYearLocale, year: number): TurnRow {
+  const { rules } = birthYearPack(locale);
+  const { newYear, ipchun } = yearTurn(year, rules.calendar, rules.offsetMinutes);
   return [year, newYear.month, newYear.day, ipchun.date.month, ipchun.date.day, ipchun.hour, ipchun.minute];
 }
 
@@ -38,10 +40,9 @@ const turnRows = new Map<string, TurnRow>();
 
 /** `BIRTH_YEAR_MIN` 부터 올해까지의 설날과 입춘이다. */
 export function turnTable(locale: BirthYearLocale, thisYear: number): readonly TurnRow[] {
-  const pack = birthYearPack(locale);
   return yearsBetween(BIRTH_YEAR_MIN, thisYear).map((year) => {
     const key = `${locale}:${year}`;
-    const row = turnRows.get(key) ?? turnRowOf(pack, year);
+    const row = turnRows.get(key) ?? turnRow(locale, year);
     turnRows.set(key, row);
     return row;
   });
@@ -55,7 +56,7 @@ export interface SignSamjae {
   stage: StageKey | null;
 }
 
-function samjaeOf(branch: number, year: number): SignSamjae {
+export function samjaeOf(branch: number, year: number): SignSamjae {
   const spans = samjaeSpans(branch, year);
   const at = spans.current?.indexOf(year) ?? -1;
   return { ...spans, stage: (["deul", "nul", "nal"] as const)[at] ?? null };
@@ -129,14 +130,24 @@ export function ageIndexView(locale: BirthYearLocale, now: Date) {
 
 export type AgeIndexView = ReturnType<typeof ageIndexView>;
 
-function turnText(locale: BirthYearLocale, pack: BirthYearPack, turn: YearTurn): string {
-  const { copy } = pack;
+/** 설날 하루 전, 곧 앞 해의 띠로 태어나는 마지막 날이다. */
+export function newYearEve({ year, month, day }: CivilDate): CivilDate {
+  const eve = new Date(Date.UTC(year, month - 1, day - 1));
+  return { year: eve.getUTCFullYear(), month: eve.getUTCMonth() + 1, day: eve.getUTCDate() };
+}
+
+/** 띠가 바뀌는 날을 말하는 글이다. 해 소개와 해별 쪽이 시제가 다른 틀을 준다. */
+export function turnText(
+  locale: BirthYearLocale,
+  pack: BirthYearPack,
+  turn: YearTurn,
+  templates: BirthYearPack["copy"]["year"]["turn"],
+): string {
   const { newYear, ipchun, ganji, previousGanji } = turn;
   const order = compareDates(newYear, ipchun.date);
-  const template = order === 0 ? copy.year.turn.sameDay : order < 0 ? copy.year.turn.newYearFirst : copy.year.turn.ipchunFirst;
-  const eve = new Date(Date.UTC(newYear.year, newYear.month - 1, newYear.day - 1));
+  const template = order === 0 ? templates.sameDay : order < 0 ? templates.newYearFirst : templates.ipchunFirst;
   return fmt(template, {
-    lastDay: dateText(locale, { month: eve.getUTCMonth() + 1, day: eve.getUTCDate() }),
+    lastDay: dateText(locale, newYearEve(newYear)),
     newYear: dateText(locale, newYear),
     ipchun: `${dateText(locale, ipchun.date)} ${clockText(locale, ipchun)}`,
     before: signName(pack, previousGanji.branch),
@@ -147,7 +158,7 @@ function turnText(locale: BirthYearLocale, pack: BirthYearPack, turn: YearTurn):
 /** 천간 둘이 오행 하나를 이룬다. 갑·을이 나무, 병·정이 불이다. */
 const elementOf = (stem: number) => Math.floor(stem / 2);
 
-function yearNames(pack: BirthYearPack, year: number) {
+export function yearNames(pack: BirthYearPack, year: number) {
   const { copy } = pack;
   const ganji = yearGanji(year);
   return {
@@ -192,7 +203,7 @@ export function yearInfoView(locale: BirthYearLocale, year: number, now: Date) {
         : null,
     turn: {
       title: fmt(toNewYear > 0 ? copy.year.turnTitle.future : copy.year.turnTitle.past, { year }),
-      text: turnText(locale, pack, turn),
+      text: turnText(locale, pack, turn, copy.year.turn),
       dates: { year, newYear: turn.newYear, ipchun: turn.ipchun } satisfies TurnDates,
       before: { branch: turn.previousGanji.branch, name: signName(pack, turn.previousGanji.branch) },
       after: { branch: turn.ganji.branch, name: signName(pack, turn.ganji.branch) },
@@ -316,7 +327,7 @@ export function samjaeView(locale: BirthYearLocale, now: Date) {
 
 export type SamjaeView = ReturnType<typeof samjaeView>;
 
-export type BirthYearPage = { kind: "age" } | { kind: "samjae" } | { kind: "year"; year: number };
+export type BirthYearPage = { kind: "age" } | { kind: "samjae" } | { kind: "year"; year: number } | { kind: "age_year"; year: number };
 
 /** 검색 제목과 설명이다. */
 export function birthYearSeo(locale: BirthYearLocale, page: BirthYearPage, now: Date) {
@@ -336,7 +347,24 @@ export function birthYearSeo(locale: BirthYearLocale, page: BirthYearPage, now: 
       description: fmt(copy.samjae.metaDescription, vars),
     };
   }
-  const { newYear, ipchun } = yearTurn(page.year, rules.calendar, rules.offsetMinutes);
+  const { newYear, ipchun, ganji, previousGanji } = yearTurn(page.year, rules.calendar, rules.offsetMinutes);
+  if (page.kind === "age_year") {
+    const vars = {
+      year: page.year,
+      at: titleYear,
+      age: fullAgesIn(page.year, titleYear).after,
+      counting: countingAge(page.year, titleYear),
+      ganji: ganji.label,
+      sign: signName(pack, ganji.branch),
+      before: signName(pack, previousGanji.branch),
+      lastDay: dateText(locale, newYearEve(newYear)),
+    };
+    return {
+      heading: fmt(copy.ageYear.title, vars),
+      title: fmt(copy.ageYear.metaTitle, vars),
+      description: fmt(copy.ageYear.metaDescription, vars),
+    };
+  }
   const vars = {
     ...yearNames(pack, page.year),
     newYear: dateText(locale, newYear),
