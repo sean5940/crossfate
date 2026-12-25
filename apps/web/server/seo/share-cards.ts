@@ -1,0 +1,210 @@
+/**
+ * 공개 페이지 종류마다 어떤 공유 그림을 쓰는지 정한 표와, 페이지가 부르는 메타데이터 함수다.
+ *
+ * 등록표에 종류를 더하면 `CARD_OF_KIND` 의 빠진 줄을 타입 검사가 짚는다. 줄을 더한 뒤
+ * `corepack pnpm --filter @crossfate/web share:previews` 로 그림을 그린다. 새로 생겼거나 내용이 바뀐 그림만 그린다.
+ * 그림이 없거나 옛 내용이면 `__tests__/share-preview.test.ts` 가 실패한다.
+ */
+import type { Metadata } from "next";
+
+import { typeNames } from "@crossfate/narrate";
+
+import { dateWords } from "@/components/date-tools/messages";
+import { omikujiForeignCopy } from "@/components/omikuji/copy-by-locale";
+import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
+import type { TypePageLocale } from "@/content/type-pages/locales";
+import { isAppLocale } from "@/i18n/config";
+import { fmt } from "@/i18n/format";
+import { getMessages } from "@/i18n/messages";
+import { compareNames, findCompare } from "@/lib/compareGuide";
+import { DATE_TOOL_ENTRIES, type DateTool } from "@/lib/date-tools/entries";
+import { sonnalMonthOf, type SonnalMonth } from "@/lib/date-tools/sonnal";
+import { sonnalCalendar, sonnalMonthName } from "@/server/date-tools/sonnal";
+import { DDI_SLUGS, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
+import { isOmikujiLocale } from "@/server/omikuji/paths";
+
+import type { SiteLocale } from "./locales";
+import { publicPageHeading, publicPageTitle } from "./page-seo";
+import type { PublicPage, PublicPageKind } from "./public-pages";
+import { defaultShareCard, shareCardMetadata, shareTitle, type ShareArt, type ShareCard } from "./share-card";
+
+type CardOf = (page: PublicPage, locale: SiteLocale) => ShareCard;
+
+const TYPE_INDEX_TITLES: Readonly<Record<TypePageLocale, string>> = {
+  ko: "32가지 유형,\n나는 무엇일까",
+  en: "32 types:\nwhich one are you?",
+  ja: "32タイプ、\nあなたはどれ？",
+  "zh-hant": "32\u7a2e\u985e\u578b\uff0c\n\u4f60\u662f\u54ea\u4e00\u7a2e\uff1f",
+  th: "32 แบบ\nคุณเป็นแบบไหน",
+  vi: "32 kiểu người,\nbạn là kiểu nào?",
+};
+
+/** 유형 목록 그림에 놓는 유형 넷이다. 하늘·물·들·밤의 동물을 하나씩 골랐다. */
+const TYPE_INDEX_ART = ["cloud-marten", "river-carp", "golden-lion", "night-owl"] as const;
+
+const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
+  home: (_, locale) => defaultShareCard(locale),
+  legal: (_, locale) => defaultShareCard(locale),
+  system: (page, locale) => ({ ...headed(page, locale), art: { kind: "system", slugs: [slugOf(page)] } }),
+  compare: (page, locale) => {
+    const guide = findCompare(locale, slugOf(page));
+    if (!guide) throw new Error(`${page.key} 의 ${locale} 판을 찾지 못했습니다`);
+    const { titlePair, titleQuestion } = getMessages(locale).ui.comparePage;
+    const pair = fmt(titlePair, compareNames(locale, guide));
+    return {
+      file: fileOf(page),
+      // 두 이름만으로도 두 줄이 차서 물음은 옆 글로 뺀다. 「태국 점성술」 이 갈리지 않게 붙는 공백으로 바꾼다.
+      // 베트남어 두 점성술은 세 줄이 되므로 이름 사이에서 줄을 바꾼다.
+      title: pair.trim().replace(/[,，、:]$/, "").replaceAll(" 점성술", "\u00a0점성술").replace(/^(.{15} và) (?=.{21}$)/, "$1\n"),
+      line: titleQuestion.trim(),
+      art: { kind: "system", slugs: [guide.left, guide.right] },
+    };
+  },
+  type_index: (page, locale) => ({
+    file: fileOf(page),
+    title: TYPE_INDEX_TITLES[locale as TypePageLocale] ?? publicPageHeading(page, locale),
+    art: { kind: "type", names: TYPE_INDEX_ART },
+  }),
+  type: (page, locale) => {
+    const art = typeNames("ko")[page.key.slice("type:".length)]?.art.replace(/\.webp$/, "");
+    if (art === undefined) throw new Error(`${page.key} 의 유형 그림을 찾지 못했습니다`);
+    return { file: `type-${art}`, title: publicPageHeading(page, locale), art: { kind: "type", names: [art] } };
+  },
+  omikuji: (page, locale) => {
+    const copy = locale === "ko" || !isOmikujiLocale(locale) ? null : omikujiForeignCopy(locale).image;
+    return {
+      file: fileOf(page),
+      title: copy === null ? "산통을 흔들어\n뽑는 오늘의 운세" : copy.invite.join("\n"),
+      line: copy === null ? "하루 세 번 무료로 뽑아요" : copy.cta,
+      art: { kind: "santong" },
+    };
+  },
+  newyear: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: [ddiOfYear(NEWYEAR_TARGET_YEAR)] } }),
+  newyear_family: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: ["tiger", "rabbit", "goat"] } }),
+  newyear_ddi: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: DDI_SLUGS.filter((slug) => slug === page.slug) } }),
+  date_tool: (page, locale) => {
+    const tool = DATE_TOOL_ENTRIES.find((entry) => entry.tool === page.slug)?.tool;
+    if (tool === undefined) throw new Error(`${page.key} 의 날짜 도구를 찾지 못했습니다`);
+    const copy = dateCopyOf(locale);
+    return { ...headed(page, locale), line: copy.tools[tool].entry, art: dateToolArt(tool, copy) };
+  },
+  sonnal: (page, locale) => {
+    const copy = dateCopyOf(locale);
+    // 생년월일을 넣지 않는 화면이라 서비스 소개 대신 입구 글을 옆에 둔다.
+    const base = { file: fileOf(page), line: copy.sonnal.entryNote };
+    if (page.slug === null) {
+      const { entryTitle, year } = copy.sonnal;
+      const yearName = fmt(year, { year: NEWYEAR_TARGET_YEAR });
+      return { ...base, title: entryTitle.startsWith(yearName) ? brokenAround(entryTitle, yearName) : entryTitle, art: { kind: "year", year: NEWYEAR_TARGET_YEAR } };
+    }
+    const month = monthOf(page.slug);
+    return { ...base, title: brokenAround(publicPageHeading(page, locale), sonnalMonthName(copy, month)), art: sonnalArt(month, copy) };
+  },
+  guide_index: (page, locale) => ({ file: fileOf(page), title: publicPageTitle(page, locale), art: { kind: "book" } }),
+  guide: (page, locale) => ({ file: fileOf(page), title: guideCardTitle(publicPageTitle(page, locale), locale), art: { kind: "book" } }),
+};
+
+/**
+ * 해설 글 제목은 길어서 그림에는 앞의 물음만 쓴다. 「사주란? 네 기둥으로…」 면 「사주란?」 이다. 전체 제목은 `og:title` 에 있다.
+ * 물음표가 가운데 없으면 쌍점이나 쉼표 앞까지만 쓴다. 쌍점 앞이 「수비학:」 처럼 짧으면 뜻이 모자라 다 쓴다.
+ * 태국어는 띄어쓰기가 구절을 가른다. 한국어 두 토막은 두 줄에 다 들어가 토막 사이에서 줄만 바꾼다.
+ */
+function guideCardTitle(title: string, locale: SiteLocale): string {
+  if (locale === "ko") return title.replace(/, (?=[^,]+$)/, ",\n");
+  if (locale === "th") return title.split(" ")[0] ?? title;
+  const heads = [/^.+?[?？](?=.)/, /^.{15,}?(?=: )/, /^[^:]+?(?=は?、|, )/];
+  return heads.map((form) => form.exec(title)?.[0]).find((found) => found !== undefined) ?? title;
+}
+
+function dateToolArt(tool: DateTool, copy: DateToolCopy): ShareArt {
+  if (tool === "manse") return { kind: "system", slugs: ["saju"] };
+  return tool === "iljin" ? { kind: "day" } : sonnalArt(monthOf("2027-01"), copy);
+}
+
+function dateCopyOf(locale: SiteLocale): DateToolCopy {
+  if (!isAppLocale(locale)) throw new Error(`${locale} 의 날짜 도구 글이 없습니다`);
+  return dateToolCopy(locale);
+}
+
+function monthOf(slug: string): SonnalMonth {
+  const month = sonnalMonthOf(slug);
+  if (month === null) throw new Error(`${slug} 달력을 찾지 못했습니다`);
+  return month;
+}
+
+/** 달 이름을 한 줄에 모은다. 달 이름은 언어에 따라 제목 앞이나 뒤에 온다. */
+function brokenAround(title: string, name: string): string {
+  return title.split(name).map((part) => part.trim()).map((part, i) => (i === 0 ? part : `${name}\n${part}`)).join("\n").trim();
+}
+
+/** 파일 이름이다. 등록표 열쇠의 `:` 만 바꾼다. */
+function fileOf(page: PublicPage): string {
+  return page.key.replace(":", "-");
+}
+
+function slugOf(page: PublicPage): string {
+  return page.slug ?? "";
+}
+
+/**
+ * 화면 h1 을 그림 제목으로 쓰는 카드다. 일본어·번체의 띄어쓰기는 뜻이 갈리는 자리라 줄을 바꾸고,
+ * 영어 띠 이름은 「2027 Rat / (Jwi) Fortune」 처럼 괄호 앞에서 바꾼다.
+ */
+function headed(page: PublicPage, locale: SiteLocale): Pick<ShareCard, "file" | "title"> {
+  const heading = publicPageHeading(page, locale);
+  return { file: fileOf(page), title: heading.replace(locale === "ja" || locale === "zh-hant" ? " " : " (", (space) => `\n${space.trim()}`) };
+}
+
+/** 서기 4년이 쥐띠 해다. */
+function ddiOfYear(year: number): DdiSlug {
+  return DDI_SLUGS[(year - 4) % 12] ?? "rat";
+}
+
+/** 그달의 손 없는 날을 칠한 달력이다. */
+function sonnalArt(month: SonnalMonth, { date }: DateToolCopy): ShareArt {
+  const { days, sonFreeDays } = sonnalCalendar(month);
+  return {
+    kind: "month",
+    label: dateWords(date, month).month,
+    firstWeekday: days[0]?.weekday ?? 0,
+    length: days.length,
+    marked: sonFreeDays.map(({ day }) => day),
+  };
+}
+
+/** 그 페이지의 공유 그림 내용이다. 그림을 그리는 스크립트와 시험도 이 함수를 읽는다. */
+export function shareCardOf(page: PublicPage, locale: SiteLocale): ShareCard {
+  return CARD_OF_KIND[page.kind](page, locale);
+}
+
+/** 등록표 밖의 생년월일 입력 화면이다. 색인하지 않아도 링크로 주고받는다. */
+export function birthShareCard(locale: SiteLocale): ShareCard {
+  return { ...defaultShareCard(locale), file: "birth", title: getMessages(locale).ui.birth.submit };
+}
+
+export interface SharePreviewText {
+  /** 탭 제목을 그대로 넘긴다. 끝의 서비스 이름은 여기서 뗀다. */
+  title: string;
+  description: string;
+}
+
+/**
+ * 공개 페이지의 `openGraph`·`twitter` 메타데이터다. `generateMetadata` 가 펼쳐 넣는다.
+ * 주소는 루트 레이아웃의 `metadataBase` 가 절대 주소로 바꾼다. 등록표에 그 언어판이 없으면 기본 그림을 단다.
+ */
+export function sharePreview(page: PublicPage | null, locale: SiteLocale, text: SharePreviewText): Pick<Metadata, "openGraph" | "twitter"> {
+  const path = page?.paths.get(locale);
+  const card = page && path !== undefined ? shareCardOf(page, locale) : defaultShareCard(locale);
+  return withText(card, locale, text, path);
+}
+
+/** 탭 제목 「생년월일 입력」 은 대화방에서 열어 볼 까닭이 되지 않아 그림의 글을 제목으로 쓴다. */
+export function birthSharePreview(locale: SiteLocale, description: string, path: string): Pick<Metadata, "openGraph" | "twitter"> {
+  const card = birthShareCard(locale);
+  return withText(card, locale, { title: card.title, description }, path);
+}
+
+function withText(card: ShareCard, locale: SiteLocale, { title, description }: SharePreviewText, url: string | undefined): Pick<Metadata, "openGraph" | "twitter"> {
+  const { openGraph, twitter } = shareCardMetadata(card, locale);
+  return { openGraph: { ...openGraph, title: shareTitle(title, locale), description, url }, twitter };
+}

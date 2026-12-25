@@ -8,6 +8,7 @@ import { dateToolCopy } from "@/content/date-tools";
 import IljinPage, { generateMetadata as iljinMetadata } from "@/app/[locale]/iljin/page";
 import MansePage, { generateMetadata as manseMetadata } from "@/app/[locale]/manse/page";
 import TaekilPage, { generateMetadata as taekilMetadata } from "@/app/[locale]/taekil/page";
+import type { DateTool } from "@/lib/date-tools/entries";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
@@ -36,7 +37,9 @@ describe.each([
   it("한국어로 열면 화면을 내고 검색 제목과 설명을 단다", async () => {
     await expect(Page(paramsOf("ko"))).resolves.toBeTruthy();
     const title = `${name} · 교차운세`;
-    expect(await generateMetadata(paramsOf("ko"))).toMatchObject({ title, description, openGraph: { title, description } });
+    const { entry } = dateToolCopy("ko").tools[path.slice(1) as DateTool];
+    // 대화방에서 보이는 제목은 이름 뒤에 무엇을 하는 화면인지 잇는다.
+    expect(await generateMetadata(paramsOf("ko"))).toMatchObject({ title, description, openGraph: { title: `${name}: ${entry}`, description, url: path } });
   });
 
   it("색인을 열면 접두어 없는 대표 주소와 여섯 언어의 대체 주소를 낸다", async () => {
@@ -60,10 +63,11 @@ describe.each([
   });
 
   it.each(["en", "ja", "zh-hant", "th", "vi"] as const)("%s 로 열면 그 언어의 제목과 설명을 달고 한글이 없다", async (locale: AppLocale) => {
-    const { description: expected, name: heading } = dateToolCopy(locale).tools[path.slice(1) as "manse" | "iljin" | "taekil"];
+    const { description: expected, name: heading, documentTitle } = dateToolCopy(locale).tools[path.slice(1) as DateTool];
     const meta = await generateMetadata(paramsOf(locale));
     expect(meta.description).toBe(expected);
-    expect(meta.openGraph).toMatchObject({ title: meta.title, description: expected });
+    // 서비스 이름은 `og:site_name` 이 알리므로 공유 제목에는 붙이지 않는다.
+    expect(meta.openGraph).toMatchObject({ title: documentTitle, description: expected, url: `/${locale}${path}` });
     const html = renderToStaticMarkup(await Page(paramsOf(locale)));
     expect(html).toContain(heading.replace("'", "&#x27;"));
     // 언어 고르기의 「한국어」 는 어느 언어에서나 한글이다.

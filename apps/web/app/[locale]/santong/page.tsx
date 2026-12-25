@@ -24,19 +24,12 @@ import { pageContext } from "@/i18n/server";
 import { kstDateKey } from "@/server/fortune-calendar/kst-period";
 import { getDrawStore, remainingFor } from "@/server/omikuji/draw-store";
 import { OMIKUJI_DAILY_LIMIT } from "@/server/omikuji/grades";
-import {
-  OMIKUJI_GRADE_PREVIEW_SIZE,
-  isOmikujiLocale,
-  omikujiInvitePreviewPath,
-  omikujiPath,
-  omikujiResultPath,
-  type OmikujiLocale,
-} from "@/server/omikuji/paths";
+import { isOmikujiLocale, omikujiPath, omikujiResultPath, type OmikujiLocale } from "@/server/omikuji/paths";
 import { DRAW_TOKEN_COOKIE, readDrawToken } from "@/server/omikuji/token";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { findPublicPage } from "@/server/seo/public-pages";
-import { absoluteUrl } from "@/server/seo/site-origin";
+import { sharePreview } from "@/server/seo/share-cards";
 
 export const dynamic = "force-dynamic";
 
@@ -56,17 +49,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const locale = await resolveLocale(params);
   const { documentTitle: title, intro: description } = omikujiCopy(locale).draw;
   const page = findPublicPage("omikuji");
-  const metadata: Metadata = { title, description, alternates: page ? alternatesMetadata(page, locale) : undefined };
-  if (locale === "ko") return metadata;
   return {
-    ...metadata,
-    openGraph: {
-      url: absoluteUrl(omikujiPath(locale)),
-      title,
-      description,
-      images: [{ url: absoluteUrl(omikujiInvitePreviewPath(locale)), ...OMIKUJI_GRADE_PREVIEW_SIZE }],
-    },
-    twitter: { card: "summary_large_image" },
+    title,
+    description,
+    alternates: page ? alternatesMetadata(page, locale) : undefined,
+    ...sharePreview(page, locale, { title, description }),
   };
 }
 
