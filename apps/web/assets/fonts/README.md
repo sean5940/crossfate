@@ -22,4 +22,6 @@ woff2 는 `pyftsubset` 으로 완성형 한글 2,350자, 자모, 라틴·라틴 
 | `noto-serif-thai-700-santong.ttf` | Noto Serif Thai | `OFL-noto-serif-thai.txt` |
 | `hahmlet-700-santong-vi.ttf` | Hahmlet | `OFL-hahmlet.txt` |
 
-뒤의 세 글꼴은 2026-12-25 에 Google Fonts CSS API 의 `text=` 로 받았다. 등급 이름이나 공유 그림 문구를 바꿔 글자가 빠지면 `components/omikuji/__tests__/` 의 언어별 문구 시험이 알려 준다.
+공개 페이지 공유 그림(`public/og/`)의 글꼴은 `scripts/share-preview/fonts/<언어>.ttf` 다. 한국어·영어·베트남어는 Hahmlet, 일본어는 Noto Serif JP, 번체는 Noto Serif TC, 태국어는 Noto Serif Thai 이고 모두 굵기 700, SIL OFL 1.1 이다. 그림에 쓰는 글자만 담았고 새 글자가 나오면 `share:previews` 가 다시 받는다.
+
+산통 그림의 뒤 세 글꼴은 2026-12-25 에 Google Fonts CSS API 의 `text=` 로 받았다. 등급 이름이나 공유 그림 문구를 바꿔 글자가 빠지면 `components/omikuji/__tests__/` 의 언어별 문구 시험이 알려 준다.

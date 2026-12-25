@@ -1,0 +1,241 @@
+/**
+ * 공유 그림 왼쪽 칸에 놓는 물건이다. 이미 있는 그림(유형·띠 동물·책·산통)은 그대로 쓰고, 달력과 네 체계의 표식만 여기서 그린다.
+ * 색은 한국 판 토큰만 쓴다(DESIGN.md 「한국 판」).
+ */
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import sharp from "sharp";
+
+import { KR_TOKENS } from "../../lib/design/kr-tokens.ts";
+import type { KrColorToken } from "../../lib/design/kr-tokens.ts";
+import type { DdiSlug } from "../../server/newyear/constants.ts";
+import type { ShareArt } from "../../server/seo/share-card.ts";
+
+export const COLOR = KR_TOKENS.light;
+export const SEAM = 2;
+/** 왼쪽 칸의 폭과 물건 칸의 높이다. */
+export const ART_WIDTH = 470;
+export const ART_HEIGHT = 480;
+
+const WEB_ROOT = fileURLToPath(new URL("../../", import.meta.url));
+
+export interface Box {
+  type: string;
+  props: Record<string, unknown>;
+}
+
+export function box(style: Record<string, string | number>, children?: Box | string | readonly Box[]): Box {
+  return { type: "div", props: { style: { display: "flex", ...style }, children } };
+}
+
+const CENTER = { alignItems: "center", justifyContent: "center" } as const;
+
+function patch(tone: KrColorToken, width: number, height: number, children: Box | readonly Box[]): Box {
+  return box({ ...CENTER, width, height, flexShrink: 0, background: COLOR[tone], overflow: "hidden" }, children);
+}
+
+const loaded = new Map<string, Promise<string>>();
+
+/** 유형 그림(400×400)은 둘레에 흰 여백이 있다. 둥근 창 가장자리에 여백이 비치지 않게 가운데만 쓴다. */
+const TYPE_ART_CROP = { left: 26, top: 26, width: 348, height: 348 };
+
+/** satori 가 웹피를 읽지 못해 PNG 로 바꾼다. */
+function dataUri(file: string): Promise<string> {
+  const found = loaded.get(file);
+  if (found) return found;
+  const made = readFile(path.join(WEB_ROOT, file))
+    .then((bytes) => (file.startsWith("public/types/") ? sharp(bytes).extract(TYPE_ART_CROP) : sharp(bytes)).png().toBuffer())
+    .then((png) => `data:image/png;base64,${png.toString("base64")}`);
+  loaded.set(file, made);
+  return made;
+}
+
+async function image(file: string, width: number, height: number, style: Record<string, string | number> = {}): Promise<Box> {
+  return { type: "img", props: { src: await dataUri(file), width, height, style: { width, height, flexShrink: 0, ...style } } };
+}
+
+const book = (size: number): Promise<Box> => image("public/newyear/kit/book-tojeong-384.webp", size, size);
+const santong = (height: number): Promise<Box> => image("scripts/omikuji-grade-preview/santong.png", Math.round((height * 523) / 640), height);
+/** 양띠만 그림 이름이 sheep 이다(`server/newyear/kit-names.ts`). */
+const ddi = (slug: DdiSlug, size: number): Promise<Box> => image(`public/newyear/kit/zodiac-${slug === "goat" ? "sheep" : slug}-384.webp`, size, size);
+
+/** 유형 그림은 둥근 창에 담는다. 둘레 띠는 결과 공유 이미지와 같은 생모시 색이다. */
+async function typeArt(name: string, diameter: number): Promise<Box> {
+  const band = Math.round(diameter * 0.036);
+  const art = await image(`public/types/${name}.jpg`, diameter, diameter, { borderRadius: 9999, objectFit: "cover" });
+  return box({ ...CENTER, width: diameter + band * 2, height: diameter + band * 2, borderRadius: 9999, background: COLOR["kr-saemosi"] }, art);
+}
+
+/** 크기가 다른 조각 넷이다. 첫 화면에서 볼 수 있는 것을 하나씩 놓는다. */
+async function serviceQuilt(): Promise<Box> {
+  const wide = 262;
+  const narrow = ART_WIDTH - wide - SEAM;
+  const tall = 266;
+  const short = ART_HEIGHT - tall - SEAM;
+  const row = (left: Box, right: Box): Box => box({ gap: SEAM }, [left, right]);
+  return box({ flexDirection: "column", gap: SEAM }, [
+    row(patch("kr-chija", wide, tall, await typeArt("cloud-marten", 208)), patch("kr-yeonjjok", narrow, tall, await santong(224))),
+    row(patch("kr-yeonssuk", narrow, short, await ddi("goat", 190)), patch("kr-yeonchija", wide, short, await book(196))),
+  ]);
+}
+
+function svg(size: number, viewBox: number, body: string): Box {
+  const source = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${viewBox} ${viewBox}">${body}</svg>`;
+  return { type: "img", props: { src: `data:image/svg+xml;base64,${Buffer.from(source).toString("base64")}`, width: size, height: size } };
+}
+
+function at(center: number, radius: number, turn: number): string {
+  const angle = (turn - 0.25) * 2 * Math.PI;
+  return `${(center + radius * Math.cos(angle)).toFixed(2)} ${(center + radius * Math.sin(angle)).toFixed(2)}`;
+}
+
+/** 여덟 글자를 네 기둥으로 세운 조각이다. 색은 오행 다섯을 천연 염료 색으로 옮겼다. */
+function pillars(size: number): Box {
+  const tones: readonly KrColorToken[] = ["kr-ssuk", "kr-hongwha", "kr-saemosi", "kr-jjok", "kr-yeonchija", "kr-ssuk", "kr-ottchil", "kr-hongwha"];
+  const tiles = tones.map((tone, i) => {
+    const x = 8 + (i % 4) * 97;
+    const y = i < 4 ? 30 : 208;
+    return `<rect x="${x}" y="${y}" width="89" height="168" fill="${COLOR[tone]}" stroke="${COLOR["kr-saemosi"]}" stroke-width="6"/>`;
+  });
+  return svg(size, 400, tiles.join(""));
+}
+
+/** 태국의 여덟 요일(수요일은 낮과 밤)을 둥글게 이은 조각이다. */
+function weekRing(size: number): Box {
+  const tones: readonly KrColorToken[] = ["kr-somok", "kr-chija-mid", "kr-jagae-pink", "kr-ssuk", "kr-ottchil", "kr-chija", "kr-jjok", "kr-jagae-violet"];
+  const wedges = tones.map((tone, i) => {
+    const [from, to] = [i / 8, (i + 1) / 8];
+    return `<path d="M${at(200, 84, from)}L${at(200, 176, from)}A176 176 0 0 1 ${at(200, 176, to)}L${at(200, 84, to)}A84 84 0 0 0 ${at(200, 84, from)}Z" fill="${COLOR[tone]}" stroke="${COLOR["kr-saemosi"]}" stroke-width="6"/>`;
+  });
+  return svg(size, 400, `<circle cx="200" cy="200" r="190" fill="${COLOR["kr-saemosi"]}"/>${wedges.join("")}<circle cx="200" cy="200" r="52" fill="${COLOR["kr-hongwha"]}"/>`);
+}
+
+/** 열두 자리로 나눈 하늘과 해·달·동쪽 지평선이다. */
+function skyWheel(size: number): Box {
+  const line = COLOR["kr-seam-day"];
+  const spokes = Array.from({ length: 12 }, (_, i) => `<path d="M${at(200, 128, i / 12)}L${at(200, 184, i / 12)}" stroke="${line}" stroke-width="4"/>`);
+  const sky = [
+    `<circle cx="200" cy="200" r="192" fill="${COLOR["kr-saemosi"]}"/>`,
+    `<circle cx="200" cy="200" r="184" fill="${COLOR["kr-yeonjjok"]}" stroke="${COLOR["kr-jjok"]}" stroke-width="6"/>`,
+    ...spokes,
+    `<circle cx="200" cy="200" r="128" fill="${COLOR["kr-jjok"]}"/>`,
+    `<path d="M72 200H328" stroke="${COLOR["kr-yeonchija"]}" stroke-width="5"/>`,
+    `<circle cx="166" cy="150" r="34" fill="${COLOR["kr-chija-mid"]}"/>`,
+    `<path d="M262 222a34 34 0 1 0 22 58a28 28 0 1 1 -22 -58Z" fill="${COLOR["kr-saemosi"]}"/>`,
+    ...[[250, 128], [122, 246], [186, 288], [280, 170]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="${COLOR["kr-saemosi"]}"/>`),
+  ];
+  return svg(size, 400, sky.join(""));
+}
+
+/** 1부터 9까지의 숫자 조각이다. */
+function digits(size: number): Box {
+  const cell = Math.floor((size - SEAM * 2) / 3);
+  const tones: readonly KrColorToken[] = ["kr-saemosi", "kr-yeonjjok", "kr-saemosi", "kr-yeonssuk", "kr-hongwha", "kr-yeonchija", "kr-saemosi", "kr-yeonjjok", "kr-saemosi"];
+  return box(
+    { flexWrap: "wrap", width: cell * 3 + SEAM * 2, gap: SEAM, background: COLOR["kr-seam-day"] },
+    tones.map((tone, i) =>
+      box({ ...CENTER, width: cell, height: cell, background: COLOR[tone], color: COLOR[tone === "kr-hongwha" ? "kr-saemosi" : "kr-ottchil"], fontSize: Math.round(cell * 0.6), lineHeight: 1 }, String(i + 1)),
+    ),
+  );
+}
+
+const SYSTEM_ART: Readonly<Record<string, (size: number) => Box>> = { saju: pillars, thai: weekRing, western: skyWheel, numerology: digits };
+
+function systemArt(slug: string, size: number): Box {
+  const draw = SYSTEM_ART[slug];
+  if (!draw) throw new Error(`${slug} 체계의 그림이 없다`);
+  return draw(size);
+}
+
+/** 달력 종이다. 머리는 쪽빛 띠, 표시한 날은 홍화 조각이다. */
+function sheet(label: string, children: Box): Box {
+  return box({ flexDirection: "column", width: 390, height: 408, background: COLOR["kr-saemosi"] }, [
+    box({ ...CENTER, height: 78, background: COLOR["kr-jjok"], color: COLOR["kr-saemosi"], fontSize: 46, lineHeight: 1 }, label),
+    box({ ...CENTER, flex: 1 }, children),
+  ]);
+}
+
+function monthSheet({ label, firstWeekday, length, marked }: Extract<ShareArt, { kind: "month" }>): Box {
+  const cell = 51;
+  const blanks = Array.from({ length: firstWeekday }, () => box({ width: cell, height: cell }));
+  const days = Array.from({ length }, (_, i) => {
+    const on = marked.includes(i + 1);
+    return box(
+      { ...CENTER, width: cell, height: cell, fontSize: 26, lineHeight: 1, ...(on ? { background: COLOR["kr-hongwha"], color: COLOR["kr-saemosi"] } : {}) },
+      String(i + 1),
+    );
+  });
+  return sheet(label, box({ flexWrap: "wrap", width: cell * 7 }, [...blanks, ...days]));
+}
+
+function yearSheet(year: number): Box {
+  const months = Array.from({ length: 12 }, (_, i) =>
+    box({ ...CENTER, width: 84, height: 92, background: COLOR[i % 5 === 0 ? "kr-yeonjjok" : i % 5 === 3 ? "kr-yeonssuk" : "kr-yeonchija"], fontSize: 38, lineHeight: 1 }, String(i + 1)),
+  );
+  return sheet(String(year), box({ flexWrap: "wrap", width: 84 * 4 + 24, gap: 8 }, months));
+}
+
+function daySheet(label: string): Box {
+  return box({ flexDirection: "column", width: 340, height: 408, background: COLOR["kr-saemosi"] }, [
+    box({ ...CENTER, height: 74, gap: 150, background: COLOR["kr-hongwha"] }, [0, 1].map(() => box({ width: 24, height: 24, borderRadius: 9999, background: COLOR["kr-chija"] }))),
+    box({ ...CENTER, flex: 1, fontSize: 132, lineHeight: 1 }, label),
+    box({ height: 10, margin: "0 40px 36px", background: COLOR["kr-seam"] }),
+  ]);
+}
+
+const hero = (children: Box): Box => patch("kr-chija", ART_WIDTH, ART_HEIGHT, children);
+
+/** 두 줄이나 세 칸처럼 여럿을 놓을 때는 칸마다 색이 다른 조각으로 나눈다. */
+function rows(cells: readonly Box[], tones: readonly KrColorToken[], columns: number): Box {
+  const lines = Math.ceil(cells.length / columns);
+  const height = (ART_HEIGHT - SEAM * (lines - 1)) / lines;
+  return box(
+    { flexDirection: "column", gap: SEAM },
+    Array.from({ length: lines }, (_, line) => {
+      const row = cells.slice(line * columns, (line + 1) * columns);
+      const width = (ART_WIDTH - SEAM * (row.length - 1)) / row.length;
+      return box({ gap: SEAM }, row.map((cell, i) => patch(tones[(line * columns + i) % tones.length] ?? "kr-chija", width, height, cell)));
+    }),
+  );
+}
+
+const QUILT: readonly KrColorToken[] = ["kr-chija", "kr-yeonjjok", "kr-yeonssuk", "kr-chija-mid"];
+
+export async function drawArt(art: ShareArt): Promise<Box> {
+  switch (art.kind) {
+    case "service":
+      return serviceQuilt();
+    case "santong":
+      return hero(await santong(440));
+    case "book":
+      return hero(await book(400));
+    case "ddi": {
+      const [only, ...others] = art.slugs;
+      if (only !== undefined && others.length === 0) return hero(await ddi(only, 420));
+      const small = await Promise.all(others.map((slug) => ddi(slug, 200)));
+      const height = 252;
+      return box({ flexDirection: "column", gap: SEAM }, [
+        patch("kr-chija", ART_WIDTH, height, only === undefined ? [] : await ddi(only, 250)),
+        box({ gap: SEAM }, small.map((cell, i) => patch(i === 0 ? "kr-yeonjjok" : "kr-yeonssuk", (ART_WIDTH - SEAM * (small.length - 1)) / small.length, ART_HEIGHT - height - SEAM, cell))),
+      ]);
+    }
+    case "type": {
+      const [only, ...others] = art.names;
+      if (only !== undefined && others.length === 0) return hero(await typeArt(only, 400));
+      return rows(await Promise.all(art.names.map((name) => typeArt(name, 186))), QUILT, 2);
+    }
+    case "system": {
+      const [only, other] = art.slugs;
+      if (only !== undefined && other === undefined) return hero(systemArt(only, 390));
+      return rows(art.slugs.map((slug) => systemArt(slug, 216)), ["kr-chija", "kr-yeonssuk"], 1);
+    }
+    case "year":
+      return hero(yearSheet(art.year));
+    case "month":
+      return hero(monthSheet(art));
+    case "day":
+      return hero(daySheet(art.label));
+  }
+}
