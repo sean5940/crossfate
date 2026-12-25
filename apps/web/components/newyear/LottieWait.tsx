@@ -30,7 +30,8 @@ export function LottieWait({ startAfterMs = 1000 }: { startAfterMs?: number }) {
   const stage = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (reduced) return;
+    // `window` 확인이 있어야 Next 가 재생기를 서버 묶음에 싣지 않는다.
+    if (typeof window === "undefined" || reduced) return;
     let live = true;
     let limit: number | undefined;
     let destroy: (() => void) | undefined;
