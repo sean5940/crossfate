@@ -13,8 +13,10 @@ import { sonnalCalendar, sonnalDates, sonnalMonthName } from "@/server/date-tool
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { isGuideLang } from "@/server/guides/guide-types";
 import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
-import { newyearCopy, newyearFamilyCopy } from "@/components/newyear/newyear-copy";
+import { fillCopy, newyearCopy, newyearFamilyCopy } from "@/components/newyear/newyear-copy";
+import { isNewyearLocale } from "@/i18n/newyear-locales";
 import { DDI_SLUGS, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
+import { newyearSeoCopy, type NewyearSeoCopy } from "@/server/newyear/seo-copy";
 import { newyearTexts, type NewyearLocale } from "@/server/newyear/texts";
 import { typePageTitle } from "@/server/type-pages/type-page-content";
 
@@ -112,15 +114,15 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
     case "date_tool":
       return `${dateToolName(page, locale)} · 교차운세`;
     case "newyear":
-      if (locale !== "ko" && locale !== "en") throw missing(page, locale);
+      if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearEntryPageTitle(locale);
     case "newyear_family":
-      if (locale !== "ko" && locale !== "en") throw missing(page, locale);
+      if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearFamilyPageTitle(locale);
     case "sonnal":
       return `${sonnalHeading(page, locale)} · 교차운세`;
     case "newyear_ddi":
-      if (locale !== "ko" && locale !== "en") throw missing(page, locale);
+      if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiPageTitle(ddiSlugOfPage(page, locale), locale);
     default:
       throw new Error(`${page.kind} 의 제목은 해설 글 문구 파일 몫입니다`);
@@ -133,56 +135,44 @@ function ddiSlugOfPage(page: PublicPage, locale: SiteLocale): DdiSlug {
   return slug;
 }
 
-/** 한국어는 「쥐띠」, 영어는 「Rat (Jwi)」 꼴이다. */
-function ddiLabel(slug: DdiSlug, locale: NewyearLocale): string {
-  const name = newyearTexts(locale).ddiName(DDI_SLUGS.indexOf(slug));
-  return locale === "ko" ? `${name}띠` : name;
+/** 신년 화면 검색 글의 틀을 채운다. 띠 이름은 한국어 「쥐띠」, 영어 「Rat (Jwi)」 처럼 화면과 같은 꼴이다. */
+function newyearSeo(key: keyof NewyearSeoCopy, locale: NewyearLocale, slug?: DdiSlug): string {
+  const values: Record<string, string> = { year: String(NEWYEAR_TARGET_YEAR) };
+  if (slug !== undefined) {
+    values.name = fillCopy(newyearCopy(locale).result.ddiName, { name: newyearTexts(locale).ddiName(DDI_SLUGS.indexOf(slug)) });
+  }
+  return fillCopy(newyearSeoCopy(locale)[key], values);
 }
 
 /** 신년 운세 입구의 title 이다(ADR-0085). */
 export function newyearEntryPageTitle(locale: NewyearLocale): string {
-  return locale === "ko"
-    ? `${NEWYEAR_TARGET_YEAR} 신년 운세 무료 · 토정비결과 띠별 삼재 · 교차운세`
-    : `Free ${NEWYEAR_TARGET_YEAR} Korean New Year Fortune | Crossfate`;
+  return newyearSeo("entryTitle", locale);
 }
 
 export function newyearEntryPageDescription(locale: NewyearLocale): string {
-  return locale === "ko"
-    ? `생년월일이나 태어난 해만 넣으면 ${NEWYEAR_TARGET_YEAR} 정미년 토정비결 총평과 열두 달 운세, 내 띠와 삼재를 무료로 봐요.`
-    : `Enter a birth date or just a birth year for a free ${NEWYEAR_TARGET_YEAR} Korean New Year fortune: the year ahead, all twelve months, your zodiac sign and samjae.`;
+  return newyearSeo("entryDescription", locale);
 }
 
 /** 가족 띠·삼재 화면의 title 이다. */
 export function newyearFamilyPageTitle(locale: NewyearLocale): string {
-  return locale === "ko"
-    ? `${NEWYEAR_TARGET_YEAR} 가족 띠와 삼재 한눈에 보기 · 교차운세`
-    : `Family Zodiac Signs and Samjae in ${NEWYEAR_TARGET_YEAR} | Crossfate`;
+  return newyearSeo("familyTitle", locale);
 }
 
 export function newyearFamilyPageDescription(locale: NewyearLocale): string {
-  return locale === "ko"
-    ? `가족이 태어난 해만 넣으면 사람마다 띠와 ${NEWYEAR_TARGET_YEAR} 삼재 여부, 한 줄 띠 운세를 표 하나로 봐요. 여덟 명까지 무료예요.`
-    : `Enter the birth years of two to eight people to see each Korean zodiac sign, whether ${NEWYEAR_TARGET_YEAR} is a samjae year for it, and one line about the year. Free.`;
+  return newyearSeo("familyDescription", locale);
 }
 
 /** 띠 공개 쪽의 title 이다(ADR-0077 6절). */
 export function newyearDdiPageTitle(slug: DdiSlug, locale: NewyearLocale): string {
-  const label = ddiLabel(slug, locale);
-  return locale === "ko"
-    ? `${NEWYEAR_TARGET_YEAR} ${label} 운세와 삼재 · 교차운세`
-    : `${NEWYEAR_TARGET_YEAR} ${label} New Year Fortune and Samjae | Crossfate`;
+  return newyearSeo("ddiTitle", locale, slug);
 }
 
 export function newyearDdiPageDescription(slug: DdiSlug, locale: NewyearLocale): string {
-  const label = ddiLabel(slug, locale);
-  return locale === "ko"
-    ? `${NEWYEAR_TARGET_YEAR} 정미년 ${label}의 한 해 운세와 삼재 여부, ${label}에 드는 해를 무료로 확인하세요.`
-    : `Free ${NEWYEAR_TARGET_YEAR} Korean New Year fortune for the ${label}: the year ahead, whether it is a samjae year, and the birth years of this sign.`;
+  return newyearSeo("ddiDescription", locale, slug);
 }
 
 export function newyearDdiPageHeading(slug: DdiSlug, locale: NewyearLocale): string {
-  const label = ddiLabel(slug, locale);
-  return locale === "ko" ? `${NEWYEAR_TARGET_YEAR} ${label} 운세` : `${NEWYEAR_TARGET_YEAR} ${label} Fortune`;
+  return newyearSeo("ddiHeading", locale, slug);
 }
 
 /** 각 페이지 h1 의 글. */
@@ -220,15 +210,15 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale): string 
     case "date_tool":
       return dateToolName(page, locale);
     case "newyear":
-      if (locale !== "ko" && locale !== "en") throw missing(page, locale);
+      if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearCopy(locale).title;
     case "newyear_family":
-      if (locale !== "ko" && locale !== "en") throw missing(page, locale);
+      if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearFamilyCopy(locale).title;
     case "sonnal":
       return sonnalHeading(page, locale);
     case "newyear_ddi":
-      if (locale !== "ko" && locale !== "en") throw missing(page, locale);
+      if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiPageHeading(ddiSlugOfPage(page, locale), locale);
     default:
       throw new Error(`${page.kind} 의 제목은 해설 글 문구 파일 몫입니다`);

@@ -2,6 +2,7 @@ import { computeDdi, DDI_NAMES, yearGanji } from "@crossfate/engines";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { KR_SEAL_GLYPHS } from "@/components/newyear/fonts";
+import { NEWYEAR_LOCALES } from "@/i18n/newyear-locales";
 
 import {
   branchOfSlug,
@@ -24,7 +25,7 @@ import {
   parseShareToken,
   shareTokenOf,
 } from "../share";
-import { newyearTexts, ONE_LINE_SUMMARY_MAX, oneLineSummary } from "../texts";
+import { loadNewyearReadings, newyearTexts, ONE_LINE_SUMMARY_MAX, oneLineSummary } from "../texts";
 import { buildNewyearView, buildSharedNewyearView } from "../view";
 
 // Next 변환이 없는 vitest 에서는 글꼴 함수가 서지 않는다.
@@ -183,13 +184,14 @@ describe("한 줄 총평", () => {
     expect(oneLineSummary(`${"가".repeat(33)}.`, 34)).toBe(`${"가".repeat(33)}.`);
   });
 
-  it("모르는 괘·띠·해에는 글 대신 오류를 낸다", () => {
-    for (const locale of ["ko", "en"] as const) {
+  it("모르는 괘·띠·해에는 글 대신 오류를 낸다", async () => {
+    for (const locale of NEWYEAR_LOCALES) {
+      await loadNewyearReadings(locale);
       const texts = newyearTexts(locale);
       expect(texts.tojeongReading("toString")).toEqual({ ok: false, error: "unknown_gua" });
       expect(texts.ddiYearReading(0, 2026, "none", false)).toEqual({ ok: false, error: "no_text_for_year" });
     }
-    expect(ONE_LINE_SUMMARY_MAX).toEqual({ ko: 34, en: 60 });
+    expect(ONE_LINE_SUMMARY_MAX).toEqual({ ko: 34, en: 60, ja: 34 });
   });
 });
 

@@ -2,6 +2,7 @@ import { typeNames } from "@crossfate/narrate";
 
 import { enabledLocales, isSupportedLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
+import { NEWYEAR_LOCALES } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { findCompare } from "@/lib/compareGuide";
 import { DATE_TOOL_ENTRIES, dateToolHref } from "@/lib/date-tools/entries";
@@ -54,9 +55,9 @@ export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | read
   guide: "enabled",
   type_index: ["ko"],
   omikuji: ["ko"],
-  newyear: ["ko", "en"],
-  newyear_family: ["ko", "en"],
-  newyear_ddi: ["ko", "en"],
+  newyear: NEWYEAR_LOCALES,
+  newyear_family: NEWYEAR_LOCALES,
+  newyear_ddi: NEWYEAR_LOCALES,
   date_tool: ["ko"],
   sonnal: ["ko"],
 };

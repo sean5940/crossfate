@@ -50,7 +50,7 @@ export default async function NewyearDdiPage({ params }: { params: Params }) {
     newyearDdiPageDescription(slug, locale),
   );
   return (
-    <NewyearFrame locale={locale}>
+    <NewyearFrame locale={locale} path={`/newyear/ddi/${slug}`}>
       {/* 다른 띠 쪽으로 옮기면 새로 본 쪽으로 센다. 그래서 띠마다 key 를 준다. 띠 이름은 보내지 않는다. */}
       <TrackOnMount key={`page:${slug}`} event="ddi_page_view" params={{ lang: locale }} />
       <TrackOnMount

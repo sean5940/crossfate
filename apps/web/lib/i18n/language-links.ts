@@ -3,6 +3,7 @@
  */
 import { DEFAULT_LOCALE, enabledLocales, isSupportedLocale, type AppLocale, type SupportedLocale } from "@/i18n/config";
 import type { OperatorLocale } from "@/i18n/locale-route";
+import { isNewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { SITE_LOCALES, type SiteLocale } from "@/server/seo/locales";
@@ -73,7 +74,7 @@ const COMMON_ROUTES = [
   "/type/[slug]",
 ] as const;
 
-/** 한국어와 영어에 다 있는 화면이다. 결제·약관·신년 운세·해설 글은 두 언어에만 있다. */
+/** 한국어와 영어에 다 있는 화면이다. 결제·약관·해설 글은 두 언어에만 있다. */
 const SHARED_ROUTES = [
   ...COMMON_ROUTES,
   "/guides",
@@ -81,13 +82,22 @@ const SHARED_ROUTES = [
   "/legal/[slug]",
   "/legal/[slug]/editions/[date]",
   "/match/[id]/checkout",
+  "/result/[id]/checkout",
+] as const;
+
+/** 신년 운세 화면이다. 번역을 마친 언어에만 있다(i18n/newyear-locales.ts). */
+const NEWYEAR_ROUTES = [
   "/newyear",
   "/newyear/ddi/[slug]",
   "/newyear/family",
   "/newyear/me",
   "/newyear/r/[token]",
-  "/result/[id]/checkout",
 ] as const;
+
+/** 공통 화면에 그 언어가 가진 신년 화면을 더한다. */
+function translatedRoutes(locale: OperatorLocale): readonly string[] {
+  return isNewyearLocale(locale) ? [...COMMON_ROUTES, ...NEWYEAR_ROUTES] : COMMON_ROUTES;
+}
 
 /**
  * 언어마다 화면이 있는 라우트다(ADR-0078 6절). `[이름]` 은 아무 글자나 받는 한 마디다.
@@ -97,6 +107,7 @@ const SHARED_ROUTES = [
 export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string[]>> = {
   ko: [
     ...SHARED_ROUTES,
+    ...NEWYEAR_ROUTES,
     "/group/[id]",
     "/group/[id]/checkout",
     "/group/[id]/join",
@@ -110,11 +121,11 @@ export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string
     "/taekil/sonnal/[month]",
     "/type",
   ],
-  en: SHARED_ROUTES,
-  ja: COMMON_ROUTES,
-  "zh-hant": COMMON_ROUTES,
-  th: COMMON_ROUTES,
-  vi: COMMON_ROUTES,
+  en: [...SHARED_ROUTES, ...NEWYEAR_ROUTES],
+  ja: translatedRoutes("ja"),
+  "zh-hant": translatedRoutes("zh-hant"),
+  th: translatedRoutes("th"),
+  vi: translatedRoutes("vi"),
 };
 
 /** `pathname` 은 언어 접두가 없는 경로다. */

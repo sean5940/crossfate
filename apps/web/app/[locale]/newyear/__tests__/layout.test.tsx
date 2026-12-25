@@ -42,8 +42,9 @@ function topLevelRules(source: string) {
 const rulesWith = (needle: string) => topLevelRules(css).filter(({ body }) => body.includes(needle));
 
 describe("신년 레이아웃", () => {
-  it("바깥 칸에 세 글꼴과 색 변수가 있고 본문을 감싼다", () => {
-    expect(root).toContain('class="font--kr-font-serif font--kr-font-sans font--kr-font-seal"');
+  it("바깥 칸에 낙관 글꼴과 색 변수가 있고 본문을 감싼다", () => {
+    // 제목·본문 글꼴은 루트 레이아웃이 언어에 맞춰 단다. 여기서 다시 달면 일본어 글꼴 설정을 덮는다.
+    expect(root).toContain(`class="font--kr-font-seal"`);
     for (const [name, value] of Object.entries(krCssVariables())) expect(root).toContain(`${name}:${value}`);
     expect(root).toContain('data-kr-theme=""');
     expect(html).toMatch(/<main>본문<\/main><\/div>$/);

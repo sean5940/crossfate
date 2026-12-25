@@ -870,7 +870,7 @@ describe("신년 결과 화면", () => {
       }
     }
 
-    expect(ONE_LINE_SUMMARY_MAX).toEqual({ ko: 34, en: 60 });
+    expect(ONE_LINE_SUMMARY_MAX).toEqual({ ko: 34, en: 60, ja: 34 });
     const noStop = "가".repeat(70);
     const forty = `${"나".repeat(39)}.`;
     for (const max of [34, 60]) {

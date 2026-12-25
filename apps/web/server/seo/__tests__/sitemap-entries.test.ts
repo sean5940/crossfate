@@ -72,8 +72,8 @@ describe("사이트맵 항목", () => {
         .filter((e) => e.url.startsWith(`${ORIGIN}/ja`))
         .map((e) => new URL(e.url).pathname.split("/")[2] ?? ""),
     );
-    // 약관·해설 글·신년 운세는 한국어와 영어에만 있다.
-    expect([...heads].sort()).toEqual(["", "compare", "system", "type"]);
+    // 약관과 해설 글은 한국어와 영어에만 있다.
+    expect([...heads].sort()).toEqual(["", "compare", "newyear", "system", "type"]);
   });
 
   it("일본어가 꺼져 있으면 일본어 홈 주소가 없다", () => {
