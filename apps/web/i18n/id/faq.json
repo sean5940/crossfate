@@ -17,7 +17,7 @@
   },
   {
     "q": "Bisa memasukkan tanggal lahir menurut kalender Imlek?",
-    "a": "Bisa. Pilih Imlek di layar input. Kalau kamu lahir di bulan kabisat, centang juga pilihan bulan kabisat. Tanggal Imlek yang kamu masukkan kami ubah ke kalender Masehi untuk dihitung. Karena kami menghitung sendiri saat pergantian bulan dan periode musim (jieqi), rentang waktu yang bisa ditangani lebih luas daripada cara yang memakai tabel konversi."
+    "a": "Bisa. Pilih Imlek di layar input. Kalau kamu lahir di bulan kabisat, centang juga pilihan bulan kabisat. Tanggal Imlek yang kamu masukkan kami ubah ke kalender Masehi untuk dihitung. Hari pertama tiap bulan Imlek kami hitung sendiri. Untuk periode musim (jieqi) tahun 1920 sampai 2027, kami memakai waktu yang diterbitkan Korea Astronomy and Space Science Institute. Tahun lainnya kami hitung sendiri."
   },
   {
     "q": "Boleh mengirim tautan hasil ke orang lain?",
@@ -25,6 +25,6 @@
   },
   {
     "q": "Seberapa akurat?",
-    "a": "Ini konten hiburan. Kami sendiri tidak bisa membuktikan ramalan itu benar. Sebagai gantinya, kami menunjukkan di layar dari tafsir tradisional mana setiap bacaan berasal. Buka 'Bagaimana penilaian ini muncul?' di tiap hasil untuk melihat dasarnya."
+    "a": "Ini konten hiburan. Kami sendiri tidak bisa membuktikan ramalan itu benar. Kalau aturan sebuah bacaan tidak kami temukan di naskah lama, kami menuliskan bahwa itu tafsir kami sendiri. Buka 'Bagaimana penilaian ini muncul?' di tiap hasil untuk melihat dasarnya."
   }
 ]
