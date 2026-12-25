@@ -25,7 +25,8 @@ import { loadManseView, type ManseView } from "@/lib/date-tools/manse-view";
 import { loadDateToolTexts } from "@/lib/date-tools/texts";
 import { monthOptions, pickableMonth, todayFor, todayInKorea } from "@/lib/date-tools/today";
 
-import { BirthFields, birthProblem, datePartId, type BirthProblem } from "./BirthFields";
+import { birthProblem, datePartId, type BirthProblem } from "./BirthDateField";
+import { BirthFields } from "./BirthFields";
 import { computeDateTool, type DateToolResult } from "./compute";
 import { FailPanel } from "./FailPanel";
 import { DayLeaf, IljinResult } from "./IljinResult";

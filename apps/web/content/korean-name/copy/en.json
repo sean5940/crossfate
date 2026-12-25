@@ -1,0 +1,82 @@
+{
+  "seo": {
+    "title": "Korean Name Generator by Birthday: 3 Real Names",
+    "description": "Enter your birthday and get three real Korean names, chosen for the element your birth chart is short of. See what each one means and save it as a card."
+  },
+  "page": {
+    "title": "Korean name by birthday",
+    "lead": "Enter yours and get three real names.",
+    "sampleAlt": "Three sample name cards: Ha-rin on patchwork cloth, Ji-ho in mother-of-pearl, and Seo-a with a red seal"
+  },
+  "form": {
+    "wish": "What kind of name?",
+    "wishes": { "f": "Girl's name", "m": "Boy's name", "any": "Either" },
+    "submit": "Get my names",
+    "again": "Change birthday",
+    "note": "We count the six letters of your birth year, month and day, so we don't ask for the hour. Your birthday stays in this browser.",
+    "waiting": "Picking your names",
+    "failTitle": "We couldn't pick your names"
+  },
+  "result": {
+    "missing": "{element} is missing. These names carry it.",
+    "scarce": "{element} is your scarcest element. These names carry it.",
+    "quilt": "Your six birth letters, sorted by element",
+    "empty": "none",
+    "tags": "Three names for you",
+    "feel": { "f": "Girl's name", "m": "Boy's name", "u": "For girls and boys" },
+    "make": "Make this card",
+    "made": "Card below",
+    "more": "Show three more"
+  },
+  "era": {
+    "span": "Most common among people born from the {from}s to the {to}s",
+    "one": "Most common among people born in the {from}s",
+    "spanRough": "Most common among people born from roughly the {from}s to the {to}s",
+    "oneRough": "Most common among people born in roughly the {from}s",
+    "rising": "{era}, and still climbing",
+    "fading": "{era}, less common for babies now",
+    "steady": "{era}"
+  },
+  "card": {
+    "title": "{name}, on a card",
+    "alt": "Name card for {name}: {hangul}, {meaning}",
+    "shape": "Pick a card",
+    "shapes": { "jogak": "Patchwork cloth", "najeon": "Mother-of-pearl", "dojang": "Red seal" },
+    "hear": "Hear it",
+    "letters": "The two characters behind it",
+    "seal": "The red seal is decoration. It isn't a registered seal.",
+    "save": "Save card",
+    "saving": "Saving",
+    "saveFailed": "We couldn't make the picture. Take a screenshot of the card instead.",
+    "share": "Send it",
+    "shareNote": "The link carries the name and the card style. Your birthday isn't in it.",
+    "copied": "Copied. Paste it into a chat.",
+    "copyFailed": "Copying didn't work. Select the text below.",
+    "shareTitle": "My Korean name is {name}",
+    "shareText": "My Korean name is {name} ({hangul}), {meaning}. What would yours be?",
+    "chart": "Read your full birth chart",
+    "invite": "What would yours be?"
+  },
+  "received": {
+    "title": "{name} got this name. What would yours be?",
+    "description": "{hangul}, {meaning}. Enter your birthday and get three Korean names of your own."
+  },
+  "reading": [
+    {
+      "id": "real",
+      "title": "Do people really use these names?",
+      "body": "Yes. Each one belongs to real people in Korea, and the tag tells you which decades they were mostly born in. The characters are our choice. Korean parents pick their own, so two people called Ji-ho often write it with different ones."
+    },
+    {
+      "id": "element",
+      "title": "Why the missing element?",
+      "body": "Your birth year, month and day are written with two letters each, six in all, and every letter belongs to wood, fire, earth, metal or water. Some Korean name-givers count them and add a character that supplies the one you're short of. It's one school among several. We use it to choose a name for you. It doesn't say how your life will go."
+    },
+    {
+      "id": "use",
+      "title": "Where can you use it?",
+      "body": "In a Korean class, at a café that calls out names, in a game, or when a Korean friend asks what to call you. It isn't a legal name, so keep it off your passport and official forms."
+    }
+  ],
+  "how": "How Korean names are made"
+}
