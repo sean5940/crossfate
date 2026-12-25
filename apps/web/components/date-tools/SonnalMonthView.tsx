@@ -14,79 +14,16 @@ import {
   sonnalLead,
   sonnalMonthName,
   sonnalNeighbors,
-  type SonnalCalendar,
   type SonnalDay,
 } from "@/server/date-tools/sonnal";
 
 import { dateToolKey, dateWords, lunarText, standalone } from "./messages";
+import { MonthCalendar } from "./MonthCalendar";
 import { SonnalFrame, SonnalGuide } from "./SonnalFrame";
 
 const key = (name: string) => dateToolKey("taekil", name);
 
 const PAPER = "bg-(--kr-saemosi) dark:bg-(--kr-ottchil-raised)";
-/** 색을 가려 보지 못해도 알 수 있게 굵은 테두리를 함께 두른다. */
-const SON_FREE = "bg-(--kr-yeonssuk) inset-ring-2 inset-ring-(--kr-text) dark:bg-(--kr-ssuk-night)";
-
-/** 일요일부터 이레씩 끊는다. 앞뒤 빈칸은 null 이다. */
-function weeksOf(days: readonly SonnalDay[]): (SonnalDay | null)[][] {
-  const cells: (SonnalDay | null)[] = [...Array.from({ length: days[0]?.weekday ?? 0 }, () => null), ...days];
-  while (cells.length % 7 !== 0) cells.push(null);
-  return Array.from({ length: cells.length / 7 }, (_, week) => cells.slice(week * 7, week * 7 + 7));
-}
-
-function MonthTable({ copy, calendar }: { copy: DateToolCopy; calendar: SonnalCalendar }) {
-  const { date, screen, sonnal } = copy;
-  return (
-    <div>
-      <table
-        data-ux-key={key("sonnal_calendar")}
-        className="w-full table-fixed border-separate border-spacing-[2px] bg-(--kr-seam-line) text-center"
-      >
-        <caption className="sr-only">{fmt(sonnal.caption, { yearMonth: sonnalMonthName(copy, calendar.month) })}</caption>
-        <thead>
-          <tr>
-            {date.weekdays.map((name, weekday) => (
-              <th key={name} scope="col" className={`${KR_LABEL} ${PAPER} h-10`}>
-                <span aria-hidden="true">{date.weekdaysShort[weekday]}</span>
-                <span className="sr-only">{name}</span>
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {weeksOf(calendar.days).map((week, index) => (
-            <tr key={index}>
-              {week.map((cell, weekday) =>
-                cell === null ? (
-                  <td key={weekday} className="h-16 bg-(--kr-bg)" />
-                ) : (
-                  <td
-                    key={weekday}
-                    data-son-free={cell.sonFree || undefined}
-                    className={`h-16 align-middle ${cell.sonFree ? SON_FREE : PAPER}`}
-                  >
-                    <span className={`${KR_BODY} block ${cell.sonFree ? "font-bold" : ""}`}>{cell.day}</span>
-                    <span aria-hidden="true" className={`${KR_CAPTION} block`}>
-                      {cell.lunar.month}.{cell.lunar.day}
-                    </span>
-                    <span className="sr-only">
-                      {lunarText(date, cell.lunar)}
-                      {cell.sonFree ? `, ${screen.sonFree}` : ""}
-                    </span>
-                  </td>
-                ),
-              )}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className={`${KR_CAPTION} mt-2 flex items-start gap-x-2 text-(--kr-text-muted)`}>
-        <span aria-hidden="true" className={`mt-0.5 size-4 shrink-0 ${SON_FREE}`} />
-        {sonnal.legend}
-      </p>
-    </div>
-  );
-}
 
 function DayRow({ copy, day }: { copy: DateToolCopy; day: SonnalDay }) {
   return (
@@ -146,7 +83,13 @@ export function SonnalMonthView({
   return (
     <SonnalFrame locale={locale} pathname={sonnalHref(locale, month)} title={title} lead={sonnalLead(copy, calendar)}>
       <div className="space-y-6">
-        <MonthTable copy={copy} calendar={calendar} />
+        <MonthCalendar
+          copy={copy}
+          days={calendar.days}
+          caption={fmt(copy.sonnal.caption, { yearMonth: sonnalMonthName(copy, month) })}
+          legend={copy.sonnal.legend}
+          uxKey={key("sonnal_calendar")}
+        />
         <MonthNav locale={locale} copy={copy} month={month} />
         <PatchGrid columns={1}>
           <Patch tone="kr-saemosi" weave>
