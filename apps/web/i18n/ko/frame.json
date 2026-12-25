@@ -11,7 +11,10 @@
       "types": "유형"
     },
     "footer": {
-      "tools": "운세와 도구",
+      "newyear": "새해",
+      "fortune": "운세와 궁합",
+      "dates": "날짜와 나이",
+      "rites": "제사",
       "reading": "읽을거리",
       "types": "32가지 유형"
     }

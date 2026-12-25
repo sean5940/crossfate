@@ -3,7 +3,10 @@
     "brand": "CROSSFATE",
     "languages": "Chọn ngôn ngữ",
     "footer": {
-      "tools": "Xem vận và công cụ",
+      "newyear": "Năm mới",
+      "fortune": "Xem vận",
+      "dates": "Lịch và ngày tốt",
+      "rites": "Cúng giỗ",
       "reading": "Bài đọc",
       "types": "32 kiểu người"
     },

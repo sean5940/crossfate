@@ -3,7 +3,10 @@
     "brand": "CROSSFATE",
     "languages": "เลือกภาษา",
     "footer": {
-      "tools": "ดูดวงและเครื่องมือ",
+      "newyear": "ปีใหม่",
+      "fortune": "ดูดวง",
+      "dates": "ปฏิทินและฤกษ์",
+      "rites": "ไหว้บรรพบุรุษ",
       "reading": "บทความน่าอ่าน",
       "types": "32 แบบ"
     },
