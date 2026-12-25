@@ -15,7 +15,7 @@ const GOAT_BRANCH = 7;
 
 /** 화면마다 그림과 그 자리의 크기가 다르다. 넓은 폭 값은 1100 부터 쓴다. */
 const SIZES = {
-  // 입력 화면은 낮은 휴대폰에서 그림과 여백을 줄인다. 줄일 만큼은 폼이 `--newyear-squeeze` 로 정한다.
+  // 입력 화면은 낮은 휴대폰에서 그림과 여백을 줄인다. 줄일 만큼은 `squeeze.ts` 의 `NEWYEAR_SQUEEZE` 가 정한다.
   form: {
     box: 120,
     zone: 140,

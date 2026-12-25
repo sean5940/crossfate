@@ -15,6 +15,7 @@ import {
 } from "@/components/newyear/kr-ui";
 import { newyearCopy, type NewyearCopy } from "@/components/newyear/newyear-copy";
 import { NewyearBar, NewyearHead } from "@/components/newyear/NewyearHead";
+import { NEWYEAR_SQUEEZE, SQUEEZED_FORM } from "@/components/newyear/squeeze";
 import { publicPath } from "@/i18n/public-path";
 import { missingBirthConsents, requiredBirthConsents, type BirthConsentField } from "@/lib/birth-consent";
 import { NEWYEAR_INPUT_STORAGE_KEY } from "@/server/newyear/constants";
@@ -31,12 +32,6 @@ const FIELD_ORDER = ["year", "month", "day"] as const satisfies readonly Newyear
 const EMPTY_KEYS = { year: "emptyYear", month: "emptyMonth", day: "emptyDay" } as const;
 
 type FieldName = (typeof FIELD_ORDER)[number];
-
-/**
- * 낮은 휴대폰에서 줄일 만큼이다. 화면이 760 보다 낮은 만큼, 많아도 72 까지다. 머리 그림과 여백이 이 값에서 제 몫을 뺀다.
- * 쿠키 안내가 뜬 첫 방문에도 생년월일 칸이 보이게 하려는 것이다. 주소창이 접힐 때 화면이 출렁이지 않게 `svh` 로 잰다.
- */
-const SQUEEZE = "max-[1100px]:supports-[height:1svh]:[--newyear-squeeze:clamp(0px,calc(760px-100svh),72px)]";
 
 function errorText(copy: NewyearCopy, field: FieldName, error: NewyearInputError): string {
   return error === "empty" ? copy.form.errors[EMPTY_KEYS[field]] : copy.form.errors[error];
@@ -180,7 +175,7 @@ export function NewyearForm({
       <TrackOnMount event="newyear_form_view" params={{ lang: locale }} />
       <TrackOnMount event="tojeong_form_view" params={{}} />
       <NewyearBar locale={locale} backHref={backHref ?? publicPath(locale, "")} backUxKey={uxKey("back")} />
-      <div className={`${SQUEEZE} grid gap-0.5 min-[1100px]:max-w-[920px] min-[1100px]:grid-cols-[minmax(0,560fr)_minmax(0,336fr)] min-[1100px]:items-start min-[1100px]:gap-x-6`}>
+      <div className={`${NEWYEAR_SQUEEZE} grid gap-0.5 min-[1100px]:max-w-[920px] min-[1100px]:grid-cols-[minmax(0,560fr)_minmax(0,336fr)] min-[1100px]:items-start min-[1100px]:gap-x-6`}>
         <div className="grid min-w-0 gap-0.5">
           {head ?? <NewyearHead locale={locale} kind="form" />}
           {firstField !== undefined || failed ? (
@@ -192,8 +187,8 @@ export function NewyearForm({
               {failed ? form.errors.failed : form.errorTitle}
             </div>
           ) : null}
-          <KrPiece className="pt-[calc(28px-var(--newyear-squeeze,0px)*.11)]" as="div">
-            <form onSubmit={onSubmit} noValidate className="grid gap-[calc(16px-var(--newyear-squeeze,0px)*.055)]">
+          <KrPiece className={SQUEEZED_FORM.piece} as="div">
+            <form onSubmit={onSubmit} noValidate className={`grid ${SQUEEZED_FORM.form}`}>
               {lead === null ? null : <p>{lead ?? form.lead}</p>}
               {dateOnly ? null : (
                 <fieldset>
