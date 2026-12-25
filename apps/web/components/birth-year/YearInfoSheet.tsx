@@ -9,6 +9,7 @@ import { NewyearHeadPanel } from "@/components/newyear/NewyearHead";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { calendarCopy } from "@/content/calendar";
 import { zodiacCopy } from "@/content/zodiac";
+import { tojeongCopy } from "@/content/tojeong";
 import type { BirthYearLocale } from "@/i18n/birth-year-locales";
 import { fmt } from "@/i18n/format";
 import { publicPath } from "@/i18n/public-path";
@@ -22,6 +23,7 @@ import { CALENDAR_YEAR } from "@/server/calendar/year-calendar";
 import { DDI_HANJA, NEWYEAR_TARGET_YEAR, ddiSlugOf } from "@/server/newyear/constants";
 import { ddiStoryCopy } from "@/server/newyear/ddi-story";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
+import { TOJEONG_PATH } from "@/server/newyear/paths";
 
 import { BODY_CELL, HEAD_CELL, TABLE_CLASS } from "./AgeIndex";
 import { BirthYearFrame, MoreLinks, type MoreLink } from "./BirthYearFrame";
@@ -203,7 +205,13 @@ export function YearInfoSheet({ locale, year, now }: { locale: BirthYearLocale; 
             : { key: "birth", href: "/birth", label: copy.nav.birth }
         }
         rest={[
-          ...(year === NEWYEAR_TARGET_YEAR ? [ddi, { key: "ddi_index", href: "/newyear/ddi", label: ddiStoryCopy(locale).hub.title }] : []),
+          ...(year === NEWYEAR_TARGET_YEAR
+            ? [
+                ddi,
+                { key: "ddi_index", href: "/newyear/ddi", label: ddiStoryCopy(locale).hub.title },
+                { key: "tojeong", href: TOJEONG_PATH, label: tojeongCopy(locale).entry },
+              ]
+            : []),
           ...(year === CALENDAR_YEAR ? [{ key: "calendar", href: CALENDAR_PATH, label: calendarCopy(locale).entry }] : []),
           // 맨 위에서 이미 보내는 해는 빼고 다른 해의 소개로 잇는다.
           ...YEAR_INFO_YEARS.filter((other) => other !== year && other !== view.newer?.year).map((other) => ({

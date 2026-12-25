@@ -10,6 +10,7 @@ import type { Metadata } from "next";
 import { samjaeSignsIn } from "@crossfate/engines/birth-year";
 import { computeManseTable } from "@crossfate/engines/date-tools";
 import { KOREAN_NAMES, type KoreanName } from "@crossfate/engines/korean-name/names";
+import { verdictOf } from "@crossfate/engines/zodiac-match";
 import { typeNames } from "@crossfate/narrate";
 
 import { dateWords } from "@/components/date-tools/messages";
@@ -24,6 +25,7 @@ import { methodCopy } from "@/content/method";
 import { lunarCopy } from "@/content/lunar";
 import type { TypePageLocale } from "@/content/type-pages/locales";
 import { abroadYearCopy } from "@/content/year-abroad";
+import { zodiacMatchUi } from "@/content/zodiac-match";
 import { zodiacCopy } from "@/content/zodiac";
 import { isAbroadYearLocale, isBirthYearLocale, type BirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
@@ -31,6 +33,7 @@ import { fmt } from "@/i18n/format";
 import { isKoreanNameIndexedLocale, type KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { isLunarLocale } from "@/i18n/lunar-locales";
 import { getMessages } from "@/i18n/messages";
+import type { ZodiacMatchLocale } from "@/i18n/zodiac-match-locales";
 import { isMethodLocale } from "@/i18n/method-locales";
 import { isZodiacLocale } from "@/i18n/zodiac-locales";
 import { compareNames, findCompare } from "@/lib/compareGuide";
@@ -42,6 +45,8 @@ import { koreanNameHref } from "@/lib/korean-name/address";
 import { nameWords } from "@/lib/korean-name/card-name";
 import { CARD_SLUGS } from "@/lib/sinsal/cards";
 import { findGuide as findSystem } from "@/lib/systemGuide";
+import { FIRST_PAIR, type ZodiacPair } from "@/lib/zodiac-match/address";
+import { pairVars } from "@/lib/zodiac-match/words";
 import { birthYearPack } from "@/server/birth-year/packs";
 import { yearNames } from "@/server/birth-year/view";
 import { CALENDAR_MONTHS, isRestDay } from "@/server/calendar/year-calendar";
@@ -49,6 +54,7 @@ import { sonnalCalendar, sonnalMonthName } from "@/server/date-tools/sonnal";
 import { methodExample, PILLAR_ORDER } from "@/server/method/example";
 import { DDI_SLUGS, ddiSlugOf, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
 import { isOmikujiLocale } from "@/server/omikuji/paths";
+import { signNames } from "@/server/zodiac-match/names";
 
 import type { SiteLocale } from "./locales";
 import { publicPageHeading, publicPageTitle } from "./page-seo";
@@ -155,6 +161,7 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
     };
   },
   newyear: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: [ddiOfYear(NEWYEAR_TARGET_YEAR)] } }),
+  newyear_tojeong: (page, locale) => ({ ...headed(page, locale), art: { kind: "book" } }),
   newyear_family: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: ["tiger", "rabbit", "goat"] } }),
   newyear_ddi_index: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: ["horse", "goat", "ox"] } }),
   newyear_card: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: ["goat"] } }),
@@ -228,6 +235,8 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
     const lang = nameLocaleOf(locale);
     return { file: fileOf(page), title: koreanNameHowCopy(lang).title, art: nameArt(koreanNameOf(HOW_CARD_NAME), lang) };
   },
+  zodiac_match_index: (page, locale) => ({ ...headed(page, locale), art: { kind: "pair", ...FIRST_PAIR } }),
+  zodiac_match: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: DDI_SLUGS.filter((slug) => slug === page.slug) } }),
   method: (page, locale) => {
     if (!isMethodLocale(locale)) throw new Error(`${locale} 의 사주 계산 방법 글이 없습니다`);
     const { pillars } = methodExample("seoul");
@@ -282,6 +291,23 @@ export function nameShareCard(name: KoreanName, locale: KoreanNameIndexedLocale)
 /** `url` 을 적지 않아 받은 주소 그대로 다시 전해진다. */
 export function nameCardPreview(name: KoreanName, locale: KoreanNameIndexedLocale, text: SharePreviewText): Pick<Metadata, "openGraph" | "twitter"> {
   return withText(nameShareCard(name, locale), locale, text, undefined);
+}
+
+/** 받은 띠 궁합 주소의 그림이다. 나와 상대가 바뀐 두 주소가 한 장을 함께 쓴다. */
+export function pairShareCard({ a, b }: ZodiacPair, locale: ZodiacMatchLocale): ShareCard {
+  const [low, high] = [Math.min(a, b), Math.max(a, b)];
+  const { pair, said } = zodiacMatchUi(locale);
+  return {
+    file: `zodiac-pair-${low + 1}-${high + 1}`,
+    title: fmt(pair, pairVars(signNames(locale), low, high)),
+    line: said[verdictOf(low, high)],
+    art: { kind: "pair", a: low, b: high },
+  };
+}
+
+/** `url` 을 적지 않아 받은 주소 그대로 다시 전해진다. */
+export function pairCardPreview(pair: ZodiacPair, locale: ZodiacMatchLocale, text: SharePreviewText): Pick<Metadata, "openGraph" | "twitter"> {
+  return withText(pairShareCard(pair, locale), locale, text, undefined);
 }
 
 function dateToolArt(tool: DateTool, copy: DateToolCopy): ShareArt {

@@ -24,7 +24,9 @@ import { CARD, drawCard } from "../../lib/korean-name/card/index.ts";
 import { cardNameOf } from "../../lib/korean-name/card-name.ts";
 import type { KrColorToken } from "../../lib/design/kr-tokens.ts";
 import { cardArtPath, type CardSlug } from "../../lib/sinsal/cards.ts";
+import { SCENE_FLOOR, SCENE_HEIGHT, SCENE_WIDTH, sceneFigures, threadPaths } from "../../lib/zodiac-match/scene.ts";
 import type { DdiSlug } from "../../server/newyear/constants.ts";
+import { kitAssetOfBranch, kitImageSrc } from "../../server/newyear/kit-names.ts";
 import type { ShareArt } from "../../server/seo/share-card.ts";
 
 export const COLOR = KR_TOKENS.light;
@@ -311,6 +313,35 @@ async function nameCard({ id, locale }: Extract<ShareArt, { kind: "name" }>, fon
   return { type: "img", props: { src: `data:image/png;base64,${png.toString("base64")}`, width, height } };
 }
 
+/** 두 띠와 그 사이의 실이다. 화면의 장면과 같은 목록을 읽어 눌렀을 때 같은 그림이 보인다. */
+async function pairArt({ a, b }: Extract<ShareArt, { kind: "pair" }>): Promise<Box> {
+  const height = Math.round((ART_WIDTH * SCENE_HEIGHT) / SCENE_WIDTH);
+  const strip = (ART_HEIGHT - height) / 2 - SEAM;
+  const dolls = await Promise.all(
+    sceneFigures(a, b).map(async ({ branch, x, y, size, turn }) => {
+      const href = await dataUri(`public${kitImageSrc(kitAssetOfBranch(branch), 384).replace(/\?.*$/, "")}`);
+      return `<image href="${href}" width="${size}" height="${size}" transform="translate(${turn ? x + size : x} ${y})${turn ? " scale(-1 1)" : ""}"/>`;
+    }),
+  );
+  const paint = (token: KrColorToken | undefined) => (token === undefined ? "none" : COLOR[token]);
+  const threads = threadPaths(a, b).map(
+    ({ d, fill, stroke, width, dash }) => `<path d="${d}" fill="${paint(fill)}" stroke="${paint(stroke)}" stroke-width="${width ?? 0}" stroke-dasharray="${dash?.join(" ") ?? "none"}"/>`,
+  );
+  const source = [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SCENE_WIDTH} ${SCENE_HEIGHT}" stroke-linecap="round" stroke-linejoin="round">`,
+    `<path d="M0 0H${SCENE_WIDTH}V${SCENE_HEIGHT}H0Z" fill="${COLOR["kr-yeonchija"]}"/>`,
+    `<path d="M0 ${SCENE_FLOOR}H${SCENE_WIDTH}V${SCENE_HEIGHT}H0Z" fill="${COLOR["kr-chija"]}"/>`,
+    `<path d="M0 ${SCENE_FLOOR}H${SCENE_WIDTH}" stroke="${COLOR["kr-seam-day"]}" stroke-width="2"/>`,
+    ...dolls,
+    ...threads,
+    "</svg>",
+  ].join("");
+  const large = new Resvg(source, { fitTo: { mode: "width", value: ART_WIDTH * 2 } }).render().asPng();
+  const png = await sharp(large).resize(ART_WIDTH, height).png().toBuffer();
+  const scene: Box = { type: "img", props: { src: `data:image/png;base64,${png.toString("base64")}`, width: ART_WIDTH, height } };
+  return box({ flexDirection: "column", gap: SEAM }, [patch("kr-yeonjjok", ART_WIDTH, strip, []), scene, patch("kr-yeonssuk", ART_WIDTH, strip, [])]);
+}
+
 export async function drawArt(art: ShareArt, fontFile: string, family: string): Promise<Box> {
   switch (art.kind) {
     case "service":
@@ -345,6 +376,8 @@ export async function drawArt(art: ShareArt, fontFile: string, family: string): 
       return hero(monthSheet(art));
     case "day":
       return hero(daySheet());
+    case "pair":
+      return pairArt(art);
     case "name":
       return hero(await nameCard(art, fontFile, family));
     case "sinsal":

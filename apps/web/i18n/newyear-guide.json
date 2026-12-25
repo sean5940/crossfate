@@ -1,0 +1,275 @@
+{
+  "ko": {
+    "sample": {
+      "title": "이렇게 보여요",
+      "note": "지어낸 생일인 양력 {date}로 셈한 {target}년 결과예요. 열두 달 가운데 두 달만 보여 드려요."
+    },
+    "basis": {
+      "title": "무엇을 보고 셈하나요?",
+      "tojeong": {
+        "name": "토정비결",
+        "text": "태어난 해와 달, 날을 음력으로 바꿔 세 자리 번호를 찾아요. 그 번호에 붙은 글이 총평과 열두 달 운세예요.",
+        "link": "토정비결 번호 찾기"
+      },
+      "ddi": {
+        "name": "띠",
+        "text": "입춘에 띠가 바뀐다고 보고 셈해요. 1월이나 2월 초에 태어났으면 앞 해의 띠일 수 있어요.",
+        "link": "2027년 띠별 운세"
+      },
+      "samjae": {
+        "name": "삼재",
+        "text": "띠만 알면 볼 수 있어요. 2027년에 드는 띠는 {signs}예요.",
+        "link": "2027년 삼재띠 보기",
+        "sign": "{name}띠"
+      }
+    },
+    "faq": {
+      "title": "자주 묻는 것",
+      "items": [
+        {
+          "q": "신년 운세는 언제부터 보나요?",
+          "a": "사람마다 달라요. 양력 1월 1일부터 보기도 하고 입춘인 {ipchun}이나 설날인 {seol}부터 보기도 해요. 여기서는 언제 열어도 {target}년 글이 나와요."
+        },
+        {
+          "q": "무료인가요?",
+          "a": "네. 한 해 총평과 열두 달 운세, 띠와 삼재까지 모두 무료예요. 가입하지 않아도 돼요."
+        },
+        {
+          "q": "넣은 생년월일은 어떻게 되나요?",
+          "a": "운세를 셈할 때만 쓰고 서버에 저장하지 않아요. 결과를 보내는 주소에도 생년월일은 들어가지 않아요."
+        },
+        {
+          "q": "아이나 부모님 것도 볼 수 있나요?",
+          "a": "네. {from}년부터 {to}년 사이에 태어난 사람이면 볼 수 있어요. 가족은 태어난 해만 모아서 띠와 삼재를 한 번에 볼 수도 있어요."
+        }
+      ]
+    }
+  },
+  "en": {
+    "sample": {
+      "title": "Here's what you'll see",
+      "note": "A {target} result for a made-up birthday, {date}. We show two of the twelve months here."
+    },
+    "basis": {
+      "title": "What does the reading use?",
+      "tojeong": {
+        "name": "Tojeong Bigyeol",
+        "text": "Your birth date is converted to the Korean lunar calendar and turned into a three-digit number. The summary and the twelve months are the text for that number.",
+        "link": "Find your Tojeong number"
+      },
+      "ddi": {
+        "name": "Zodiac sign",
+        "text": "Here the sign changes at Ipchun, the first day of spring, in early February. If you were born before it, you may have the sign of the year before.",
+        "link": "2027 fortunes by sign"
+      },
+      "samjae": {
+        "name": "Samjae",
+        "text": "This one needs only your sign. In 2027 it falls on the {signs}.",
+        "link": "Check a family's signs and samjae",
+        "sign": "{name}"
+      }
+    },
+    "faq": {
+      "title": "Common questions",
+      "items": [
+        {
+          "q": "When does the 2027 fortune start?",
+          "a": "People go by different dates: January 1, Ipchun on {ipchun}, or Seollal on {seol}. This page shows the {target} reading whenever you open it."
+        },
+        {
+          "q": "Is it free?",
+          "a": "Yes. The summary, all twelve months, your sign and samjae are free, and you don't need an account."
+        },
+        {
+          "q": "What happens to the birth date I enter?",
+          "a": "We use it only to work out the reading and don't store it on our servers. The link you share doesn't contain it either."
+        },
+        {
+          "q": "Can I look up my children or parents?",
+          "a": "Yes, for anyone born from {from} to {to}. You can also enter just the birth years of your family and see every sign at once."
+        }
+      ]
+    }
+  },
+  "ja": {
+    "sample": {
+      "title": "こんなふうに見えます",
+      "note": "架空の誕生日、{date}生まれで計算した{target}年の結果です。十二か月のうち二か月だけを載せています。"
+    },
+    "basis": {
+      "title": "何をもとに計算しますか？",
+      "tojeong": {
+        "name": "土亭秘訣（トジョンビギョル）",
+        "text": "生年月日を韓国の旧暦に直して、三桁の番号を出します。その番号の文章が、一年のまとめと十二か月の運勢です。",
+        "link": "土亭秘訣の番号を探す"
+      },
+      "ddi": {
+        "name": "干支",
+        "text": "この結果では、立春で年が変わるものとして干支を決めます。1月から2月初めの生まれなら、前の年の干支になることがあります。",
+        "link": "2027年の干支別の運勢"
+      },
+      "samjae": {
+        "name": "三災（サムジェ）",
+        "text": "干支だけでわかります。2027年にあたるのは{signs}です。",
+        "link": "家族の干支と三災を見る",
+        "sign": "{name}年"
+      }
+    },
+    "faq": {
+      "title": "よくある質問",
+      "items": [
+        {
+          "q": "新年の運勢はいつから見ますか？",
+          "a": "人によって違います。1月1日から見る人も、立春の{ipchun}やソルラル（韓国の旧正月）の{seol}から見る人もいます。ここではいつ開いても{target}年の文章が出ます。"
+        },
+        {
+          "q": "無料ですか？",
+          "a": "はい。一年のまとめと十二か月の運勢、干支と三災まで無料です。会員登録もいりません。"
+        },
+        {
+          "q": "入れた生年月日はどうなりますか？",
+          "a": "運勢を計算するときだけ使い、サーバーには保存しません。結果を送るリンクにも生年月日は入りません。"
+        },
+        {
+          "q": "子どもや親の運勢も見られますか？",
+          "a": "はい。{from}年から{to}年までに生まれた方なら見られます。家族の生まれた年だけを入れて、干支と三災をまとめて見ることもできます。"
+        }
+      ]
+    }
+  },
+  "zh-hant": {
+    "sample": {
+      "title": "結果會像這樣",
+      "note": "這是用虛構的生日{date}算出的{target}年結果。十二個月裡只放兩個月。"
+    },
+    "basis": {
+      "title": "用什麼來算？",
+      "tojeong": {
+        "name": "土亭秘訣",
+        "text": "把出生日期換成韓國農曆，算出一個三位數的號碼。整年總評和十二個月的運勢，就是那個號碼的內容。"
+      },
+      "ddi": {
+        "name": "生肖",
+        "text": "這裡的生肖以立春為界。1月到2月初出生的人，可能要算前一年的生肖。",
+        "link": "2027年生肖運勢"
+      },
+      "samjae": {
+        "name": "三災",
+        "text": "只要知道生肖就能看。2027年輪到的是{signs}。",
+        "link": "看全家的生肖和三災",
+        "sign": "屬{name}"
+      }
+    },
+    "faq": {
+      "title": "常見問題",
+      "items": [
+        {
+          "q": "新年運勢從什麼時候開始看？",
+          "a": "每個人的習慣不同。有人從國曆1月1日看，有人從立春{ipchun}看，也有人從韓國農曆新年{seol}看。在這裡不管哪天打開，都是{target}年的內容。"
+        },
+        {
+          "q": "要付費嗎？",
+          "a": "不用。整年總評、十二個月的運勢、生肖和三災都免費，也不用註冊。"
+        },
+        {
+          "q": "我輸入的出生日期會怎麼處理？",
+          "a": "只在計算運勢時使用，不會存到伺服器。分享結果的連結裡也沒有出生日期。"
+        },
+        {
+          "q": "可以幫小孩或爸媽看嗎？",
+          "a": "可以。{from}年到{to}年之間出生的人都能看。也可以只輸入家人的出生年份，一次看完所有人的生肖和三災。"
+        }
+      ]
+    }
+  },
+  "th": {
+    "sample": {
+      "title": "ผลจะออกมาแบบนี้",
+      "note": "ผลของปี {target} จากวันเกิดสมมติ {date} ตรงนี้แสดงแค่สองเดือนจากสิบสองเดือน"
+    },
+    "basis": {
+      "title": "คำนวณจากอะไร",
+      "tojeong": {
+        "name": "โทจองบีกยอล",
+        "text": "เปลี่ยนวันเกิดเป็นวันจันทรคติเกาหลี แล้วหาเลขสามหลัก ภาพรวมทั้งปีและดวงสิบสองเดือนคือข้อความของเลขนั้น"
+      },
+      "ddi": {
+        "name": "ปีนักษัตร",
+        "text": "หน้านี้เปลี่ยนปีนักษัตรที่วันอิบชุน (วันเริ่มฤดูใบไม้ผลิของเกาหลี) ถ้าเกิดเดือนมกราคมถึงต้นเดือนกุมภาพันธ์ อาจเป็นนักษัตรของปีก่อนหน้า",
+        "link": "ดวงปี 2027 ตามปีนักษัตร"
+      },
+      "samjae": {
+        "name": "ซัมแจ",
+        "text": "รู้แค่ปีนักษัตรก็ดูได้ ปี 2027 ตรงกับ{signs}",
+        "link": "ดูปีนักษัตรและซัมแจของทั้งครอบครัว",
+        "sign": "ปี{name}"
+      }
+    },
+    "faq": {
+      "title": "คำถามที่พบบ่อย",
+      "items": [
+        {
+          "q": "ดวงปีใหม่เริ่มดูตั้งแต่เมื่อไร",
+          "a": "แต่ละคนไม่เหมือนกัน บางคนเริ่มวันที่ 1 มกราคม บางคนเริ่มวันอิบชุน {ipchun} หรือวันซอลลัล {seol} หน้านี้เปิดเมื่อไรก็เห็นดวงของปี {target}"
+        },
+        {
+          "q": "ดูฟรีไหม",
+          "a": "ฟรี ทั้งภาพรวมทั้งปี ดวงสิบสองเดือน ปีนักษัตร และซัมแจ ไม่ต้องสมัครสมาชิก"
+        },
+        {
+          "q": "วันเกิดที่ใส่ไปอยู่ที่ไหน",
+          "a": "ใช้เฉพาะตอนคำนวณดวงและไม่เก็บไว้บนเซิร์ฟเวอร์ ลิงก์ที่ส่งให้คนอื่นก็ไม่มีวันเกิด"
+        },
+        {
+          "q": "ดูให้ลูกหรือพ่อแม่ได้ไหม",
+          "a": "ได้ ถ้าเกิดระหว่างปี {from} ถึง {to} หรือจะใส่แค่ปีเกิดของคนในครอบครัว แล้วดูปีนักษัตรและซัมแจพร้อมกันก็ได้"
+        }
+      ]
+    }
+  },
+  "vi": {
+    "sample": {
+      "title": "Kết quả sẽ như thế này",
+      "note": "Kết quả năm {target} của một ngày sinh giả định, {date}. Ở đây chỉ hiện hai trong mười hai tháng."
+    },
+    "basis": {
+      "title": "Kết quả được tính từ đâu?",
+      "tojeong": {
+        "name": "Tojeong Bigyeol (Thổ Đình Bí Quyết)",
+        "text": "Ngày sinh được đổi sang âm lịch Hàn Quốc rồi tính ra một số có ba chữ số. Tổng quan cả năm và vận mười hai tháng là lời của số đó."
+      },
+      "ddi": {
+        "name": "Con giáp",
+        "text": "Ở đây con giáp đổi vào ngày Lập xuân. Nếu sinh từ tháng 1 đến đầu tháng 2, bạn có thể thuộc con giáp của năm trước.",
+        "link": "Vận năm 2027 theo con giáp"
+      },
+      "samjae": {
+        "name": "Tam tai",
+        "text": "Chỉ cần biết con giáp là xem được. Năm 2027 ứng với tuổi {signs}.",
+        "link": "Xem con giáp và tam tai của cả nhà",
+        "sign": "{name}"
+      }
+    },
+    "faq": {
+      "title": "Câu hỏi thường gặp",
+      "items": [
+        {
+          "q": "Vận năm mới xem từ khi nào?",
+          "a": "Mỗi người một khác. Có người xem từ ngày 1 tháng 1, có người xem từ Lập xuân {ipchun} hoặc từ Seollal (Tết Hàn Quốc) {seol}. Trang này mở lúc nào cũng hiện lời của năm {target}."
+        },
+        {
+          "q": "Có mất phí không?",
+          "a": "Không. Tổng quan cả năm, vận mười hai tháng, con giáp và tam tai đều miễn phí, cũng không cần đăng ký."
+        },
+        {
+          "q": "Ngày sinh tôi nhập sẽ đi đâu?",
+          "a": "Chúng tôi chỉ dùng để tính kết quả và không lưu trên máy chủ. Link chia sẻ cũng không chứa ngày sinh."
+        },
+        {
+          "q": "Có xem được cho con hoặc bố mẹ không?",
+          "a": "Được, với người sinh từ năm {from} đến năm {to}. Bạn cũng có thể chỉ nhập năm sinh của cả nhà để xem con giáp và tam tai cùng lúc."
+        }
+      ]
+    }
+  }
+}

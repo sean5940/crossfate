@@ -96,13 +96,21 @@ export const ILJIN_NUMBER: Readonly<Record<string, number>> = {
   갑인: 17, 을묘: 16, 병진: 18, 정사: 13, 무오: 12, 기미: 20, 경신: 18, 신유: 17, 임술: 17, 계해: 14,
 };
 
+/**
+ * 두 출처가 (가)와 갈린 일진수 다섯의 (가) 쪽 값이다. 셈에는 쓰지 않고 조견표에서 다른 책의 수로만 보인다.
+ * 출처: 김혁제 『송정 토정비결』 전재 https://www.theqi.com/fs/kim/intro.html (2026-12-22 에 읽음)
+ */
+export const ILJIN_NUMBER_OTHER_BOOK: Readonly<Record<string, number>> = {
+  정유: 15, 정미: 16, 무신: 13, 정사: 17, 무오: 14,
+};
+
 /** 괘 키 144개. 「111」 부터 「863」 까지 차례로 든다. */
 export const ALL_GUA_KEYS: readonly string[] = [1, 2, 3, 4, 5, 6, 7, 8].flatMap((upper) =>
   [1, 2, 3, 4, 5, 6].flatMap((middle) => [1, 2, 3].map((lower) => `${upper}${middle}${lower}`)),
 );
 
 /** 나머지가 0 이면 나누는 수를 쓴다. */
-const remainder = (sum: number, divisor: number) => sum % divisor || divisor;
+export const guaRemainder = (sum: number, divisor: number) => sum % divisor || divisor;
 
 /**
  * 출생일과 보려는 해로 괘를 낸다. 던지지 않는다.
@@ -137,9 +145,9 @@ export function computeTojeongGua(input: TojeongInput): TojeongResult {
   const wolgeon = { ganji: wolgeonGanji, number: WOLGEON_NUMBER[wolgeonGanji.label]! };
   const iljin = { ganji: iljinGanji, number: ILJIN_NUMBER[iljinGanji.label]!, solarDate };
 
-  const upper = remainder(koreanAge + taese.number, 8) as GuaNumber["upper"];
-  const middle = remainder(birthMonthDays + wolgeon.number, 6) as GuaNumber["middle"];
-  const lower = remainder(birthDay + iljin.number, 3) as GuaNumber["lower"];
+  const upper = guaRemainder(koreanAge + taese.number, 8) as GuaNumber["upper"];
+  const middle = guaRemainder(birthMonthDays + wolgeon.number, 6) as GuaNumber["middle"];
+  const lower = guaRemainder(birthDay + iljin.number, 3) as GuaNumber["lower"];
 
   return {
     ok: true,
