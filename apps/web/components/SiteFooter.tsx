@@ -1,20 +1,51 @@
 import Link from "next/link";
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 
 import type { Locale } from "@crossfate/narrate";
 
 import { CookieSettingsButton } from "@/components/analytics/CookieSettingsButton";
 import { getConsentMessages } from "@/components/analytics/messages";
+import { frameCopy } from "@/components/ui/frame-copy";
 import { appLocaleOf, localePath } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { legalPath } from "@/i18n/public-path";
 import { BUSINESS, BUSINESS_EN, CONTACT_EMAIL, businessFooterFields, businessReady, ftcBusinessLookupUrl, ftcLookupReady } from "@/lib/legal";
+import { footerLinks } from "@/server/seo/footer-links";
+
+/** 링크 하나의 높이는 32px 이다. 휴대폰에서 이웃 링크를 잘못 누르지 않게 한다. */
+const LINK = "inline-flex min-h-8 items-center hover:text-[var(--color-gold)]";
+
+/** 바닥글 링크 한 묶음이다. 좁은 폭은 한 줄로 흐르고 폭 600 부터 세로로 늘어놓는다. */
+function FooterGroup({ id, title, children }: { id: string; title: string; children: ReactNode }): JSX.Element {
+  return (
+    <nav aria-labelledby={id}>
+      <span id={id} className="block text-xs font-bold text-[var(--color-text)]">
+        {title}
+      </span>
+      <ul className="mt-1 flex flex-wrap gap-x-4 text-[13px] text-[var(--color-muted)] min-[600px]:flex-col">{children}</ul>
+    </nav>
+  );
+}
+
+function FooterItem({ href, strong = false, children }: { href: string; strong?: boolean; children: ReactNode }): JSX.Element {
+  return (
+    <li>
+      {/* 모든 화면에 열 개 넘게 있어 미리 받지 않는다. 화면마다 서버를 열 번 더 부르게 된다. */}
+      <Link href={href} prefetch={false} className={strong ? `${LINK} font-bold text-[var(--color-text)]` : LINK}>
+        {children}
+      </Link>
+    </li>
+  );
+}
 
 /**
  * 모든 페이지 본문 아래에 그리는 사이트 바닥이다. `[locale]/layout.tsx` 와 시험 진입점 `renderSiteChrome` 이 함께 쓴다.
  */
 export function SiteFooter({ locale }: { locale: Locale }): JSX.Element {
   const { ui } = getMessages(locale);
+  const appLocale = appLocaleOf(locale);
+  const { brand, footer } = frameCopy(appLocale);
+  const { tools, reading } = footerLinks(appLocale);
   const href = (path: string) => localePath(locale, path);
   // 전자상거래법 사업자 표시. 영어 화면에서도 한국 접속자에게 판매가 일어나므로 영문 값으로 같은 자리에 보인다.
   const footerBusiness = locale === "ko" ? BUSINESS : BUSINESS_EN;
@@ -22,24 +53,35 @@ export function SiteFooter({ locale }: { locale: Locale }): JSX.Element {
   return (
     <footer data-frame-chrome="" className="mx-auto mt-16 max-w-2xl px-6 pb-12">
       <div className="thin-rule mb-6" />
-      <nav className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-[var(--color-muted)]">
-        <Link href={href("/")} className="hover:text-[var(--color-gold)]">
-          {ui.footer.home}
-        </Link>
-        <Link href={href("/birth")} className="hover:text-[var(--color-gold)]">
-          {ui.footer.birth}
-        </Link>
-        <Link href={legalPath(locale, "terms")} className="hover:text-[var(--color-gold)]">
-          {ui.footer.terms}
-        </Link>
-        <Link href={legalPath(locale, "privacy")} className="hover:text-[var(--color-gold)]">
-          {ui.footer.privacy}
-        </Link>
-        <Link href={legalPath(locale, "refund")} className="hover:text-[var(--color-gold)]">
-          {ui.footer.refund}
-        </Link>
-      </nav>
-      <p className="mt-4 text-center text-[11px] leading-relaxed text-[var(--color-muted)]">
+      <div className="space-y-4 min-[600px]:grid min-[600px]:grid-cols-3 min-[600px]:gap-6 min-[600px]:space-y-0">
+        <FooterGroup id="footer-tools" title={footer.tools}>
+          <FooterItem href={href("/birth")}>{ui.footer.birth}</FooterItem>
+          {tools.map((link) => (
+            <FooterItem key={link.key} href={link.href}>
+              {link.label}
+            </FooterItem>
+          ))}
+        </FooterGroup>
+        {reading.length === 0 ? null : (
+          <FooterGroup id="footer-reading" title={footer.reading}>
+            {reading.map((link) => (
+              <FooterItem key={link.key} href={link.href}>
+                {link.label}
+              </FooterItem>
+            ))}
+          </FooterGroup>
+        )}
+        <FooterGroup id="footer-site" title={brand}>
+          <FooterItem href={href("/")}>{ui.footer.home}</FooterItem>
+          <FooterItem href={legalPath(locale, "terms")}>{ui.footer.terms}</FooterItem>
+          {/* 개인정보처리방침은 다른 안내와 구분되게 보여야 한다. */}
+          <FooterItem href={legalPath(locale, "privacy")} strong>
+            {ui.footer.privacy}
+          </FooterItem>
+          <FooterItem href={legalPath(locale, "refund")}>{ui.footer.refund}</FooterItem>
+        </FooterGroup>
+      </div>
+      <p className="mt-6 text-center text-[11px] leading-relaxed text-[var(--color-muted)]">
         {ui.footer.disclaimerLine1}
         <br />
         {ui.footer.disclaimerLine2}
@@ -72,7 +114,7 @@ export function SiteFooter({ locale }: { locale: Locale }): JSX.Element {
         </p>
       )}
       <p className="mt-2 text-center text-[11px] text-[var(--color-muted)]">
-        <CookieSettingsButton label={getConsentMessages(appLocaleOf(locale)).cookieSettings} />
+        <CookieSettingsButton label={getConsentMessages(appLocale).cookieSettings} />
       </p>
     </footer>
   );

@@ -2,6 +2,11 @@
   "frame": {
     "brand": "CROSSFATE",
     "languages": "เลือกภาษา",
+    "footer": {
+      "tools": "ดูดวงและเครื่องมือ",
+      "reading": "บทความน่าอ่าน",
+      "types": "32 แบบ"
+    },
     "nav": {
       "label": "เมนูหลัก",
       "home": "หน้าแรก",

@@ -15,9 +15,9 @@ const server = useWeb();
 
 const SITE = WEB_ENV.NEXT_PUBLIC_SITE_URL;
 const TITLES: Readonly<Record<Tool, string>> = {
-  manse: "만세력 · 교차운세",
-  iljin: "오늘의 일진 · 교차운세",
-  taekil: "택일 · 교차운세",
+  manse: "무료 만세력, 사주팔자와 오행·대운표 보기 · 교차운세",
+  iljin: "오늘의 일진, 오늘 간지와 음력 날짜 · 교차운세",
+  taekil: "이사·결혼·개업 택일, 내 사주에 맞는 날 고르기 · 교차운세",
 };
 const SMOKE_TEXT: Readonly<Record<Tool, string>> = { manse: "만세력", iljin: "오늘의 일진", taekil: "택일" };
 const KEYS: Readonly<Record<Tool, { prefix: string; guides: readonly string[] }>> = {
