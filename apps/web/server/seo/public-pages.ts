@@ -2,7 +2,7 @@ import { typeNames } from "@crossfate/narrate";
 
 import { TYPE_PAGE_LOCALES } from "@/content/type-pages/locales";
 import { BELL_LOCALES } from "@/i18n/bell-locales";
-import { BIRTH_YEAR_LOCALES } from "@/i18n/birth-year-locales";
+import { BIRTH_YEAR_LOCALES, YEAR_INFO_LOCALES, yearInfoLocales } from "@/i18n/birth-year-locales";
 import { enabledLocales, isAppLocale, isSupportedLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { NEWYEAR_LOCALES } from "@/i18n/newyear-locales";
@@ -73,7 +73,8 @@ export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | read
   sonnal: "enabled",
   bell: BELL_LOCALES,
   age: BIRTH_YEAR_LOCALES,
-  year_info: BIRTH_YEAR_LOCALES,
+  // 해마다 언어가 다르다. 등록할 때 `yearInfoLocales` 로 한 번 더 거른다.
+  year_info: YEAR_INFO_LOCALES,
   samjae: BIRTH_YEAR_LOCALES,
   age_year: BIRTH_YEAR_LOCALES,
 };
@@ -177,7 +178,8 @@ export function listPublicPages(env?: Env): readonly PublicPage[] {
     ...INDEXED_AGE_YEARS.map((year) => ({ key: `age_year:${year}`, kind: "age_year", slug: String(year), path: ageYearPath(year) }) as const),
   ] as const;
   for (const { key, kind, slug, path } of birthYearPages) {
-    const paths = new Map(localesOf(kind).map((l) => [l, publicPath(l, path)]));
+    const written: readonly SiteLocale[] = kind === "year_info" ? yearInfoLocales(Number(slug)) : BIRTH_YEAR_LOCALES;
+    const paths = new Map(localesOf(kind).filter((l) => written.includes(l)).map((l) => [l, publicPath(l, path)]));
     if (paths.size > 0) pages.push(entry(key, kind, slug, paths));
   }
 

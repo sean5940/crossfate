@@ -17,7 +17,7 @@ import {
   type TaekilResult,
   type YearMonth,
 } from "@crossfate/engines/date-tools";
-import { createElement, type JSX } from "react";
+import { createElement, type JSX, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
@@ -164,7 +164,7 @@ describe("시그니처", () => {
     >();
     expectTypeOf(loadDateTools).toEqualTypeOf<() => Promise<typeof import("@crossfate/engines/date-tools")>>();
     expectTypeOf(DateToolScreen).toEqualTypeOf<
-      (props: { tool: DateTool; copy: DateToolScreenCopy; defaultCountry?: string }) => JSX.Element
+      (props: { tool: DateTool; copy: DateToolScreenCopy; defaultCountry?: string; example?: ReactNode; guide?: ReactNode }) => JSX.Element
     >();
     expectTypeOf(DateToolEntryList).toEqualTypeOf<
       (props: { locale: AppLocale; place: DateToolPlace }) => JSX.Element

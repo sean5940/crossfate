@@ -6,7 +6,7 @@ import { bellCopy } from "@/content/bell";
 import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import { isTypePageLocale } from "@/content/type-pages/locales";
 import { isBellLocale } from "@/i18n/bell-locales";
-import { isBirthYearLocale } from "@/i18n/birth-year-locales";
+import { isAbroadYearLocale, isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { fmt } from "@/i18n/format";
@@ -16,6 +16,7 @@ import { sonnalMonthOf } from "@/lib/date-tools/sonnal";
 import { findLegal } from "@/lib/legal";
 import { findGuide } from "@/lib/systemGuide";
 import { sonnalCalendar, sonnalDates, sonnalMonthName } from "@/server/date-tools/sonnal";
+import { abroadYearSeo } from "@/server/birth-year/abroad-view";
 import { birthYearPack } from "@/server/birth-year/packs";
 import { birthYearSeo } from "@/server/birth-year/view";
 import { getGuideArticles } from "@/server/guides/guide-source";
@@ -85,6 +86,7 @@ export function sonnalPageDescription(slug: string | null, locale: AppLocale): s
 
 /** 나이표·해 소개·삼재·해별 나이 쪽의 글이다. 제목의 해가 지금 때를 따라간다. */
 function birthYearSeoOf(page: PublicPage, locale: SiteLocale, now: Date): ReturnType<typeof birthYearSeo> {
+  if (page.kind === "year_info" && isAbroadYearLocale(locale) && page.paths.has(locale)) return abroadYearSeo(locale);
   if (!isBirthYearLocale(locale)) throw missing(page, locale);
   if (page.kind === "year_info") return birthYearSeo(locale, { kind: "year", year: Number(page.slug) }, now);
   if (page.kind === "age_year") return birthYearSeo(locale, { kind: "age_year", year: Number(page.slug) }, now);

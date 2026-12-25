@@ -129,7 +129,10 @@ describe("쪽마다의 글", () => {
 
 describe("주소와 색인", () => {
   it("한국어 밖의 언어와 목록에 없는 해는 404 다", async () => {
-    for (const page of Object.values(PAGES)) await expect(page("en")).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+    // 2027년 소개만 영어 판이 있다. 그 쪽은 abroad-year.test.tsx 가 본다.
+    for (const [path, page] of Object.entries(PAGES)) {
+      if (path !== "/year/2027") await expect(page("en"), path).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+    }
     for (const year of ["2026", "2029", "02027", "2027a", "%32027"]) {
       await expect(YearInfoPage({ params: Promise.resolve({ locale: "ko", year }) }), year).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
     }

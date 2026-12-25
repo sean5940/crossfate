@@ -1,0 +1,85 @@
+{
+  "example": {
+    "title": "What your chart looks like",
+    "note": "This sample uses a made-up birth: {date} at {time}, a day that hasn't come yet.",
+    "caption": "The stem in the Day column stands for you. It is printed in a different color from the rest."
+  },
+  "steps": {
+    "title": "How to read the Four Pillars",
+    "items": [
+      {
+        "name": "Find your Day Master",
+        "text": "The stem in the Day column is you. You read the other seven signs against it."
+      },
+      {
+        "name": "Count the elements",
+        "text": "Sort the eight signs into Wood, Fire, Earth, Metal and Water. Many charts are missing one or two."
+      },
+      {
+        "name": "Look at the Ten Gods",
+        "text": "A Ten God is a name for how each sign relates to you. If one name shows up several times, start there."
+      },
+      {
+        "name": "Check your Luck Pillar",
+        "text": "Find your current age in the Luck Pillars. Read the stem in that box against your Day Master too."
+      }
+    ]
+  },
+  "stems": {
+    "title": "The ten Day Masters",
+    "lead": "Your Day Master is the first sign of the day you were born, and the same one comes back every ten days. The last column shows how it works for people born in January 2000. Many English books use the Chinese name in parentheses.",
+    "letter": "Sign",
+    "element": "Element",
+    "thing": "Compared to",
+    "days": "January 2000",
+    "yang": "Yang",
+    "yin": "Yin",
+    "daySep": ", ",
+    "dayList": "{days}",
+    "books": "The comparisons come from three old books on the Four Pillars: Yuanhai Ziping, Di Tian Sui and San Ming Tong Hui."
+  },
+  "tenGods": {
+    "title": "The Ten Gods",
+    "name": "Name",
+    "meaning": "What it means"
+  },
+  "cases": {
+    "title": "Three cases where saju calculators disagree",
+    "lead": "Calculators follow different rules. Here are the rules we use, with charts worked out by them.",
+    "when": "Time of birth",
+    "term": {
+      "title": "Born on the day a solar term begins",
+      "rule": "The year changes at the start of spring (Ipchun) and the month at each solar term. We compare down to the minute, not just the date."
+    },
+    "midnight": {
+      "title": "Born between 11 p.m. and midnight",
+      "rule": "The day pillar changes at midnight. From 11 p.m. only the hour pillar moves on to the next day's first hour."
+    },
+    "place": {
+      "title": "Born outside Seoul, abroad, or under an old clock rule",
+      "rule": "We take daylight saving off the clock and correct for old standard times. If you pick a city, we also shift the time by four minutes per degree of longitude."
+    },
+    "labels": {
+      "plain": "{when}",
+      "dst": "{when}, daylight saving",
+      "none": "{when}, no city chosen",
+      "seoul": "{when}, Seoul",
+      "newyork": "{when}, New York"
+    },
+    "sources": "Solar-term times follow the Korea Astronomy and Space Science Institute. Korean standard time follows the law and time zone records.",
+    "sourceNames": {
+      "kasi": "KASI solar-term data (Korean)",
+      "law": "Korea's Standard Time Act (Korean)",
+      "tz": "IANA time zone records"
+    }
+  },
+  "next": {
+    "title": "Where to go next",
+    "newyear": "New Year reading",
+    "newyearNote": "Read the year ahead by zodiac sign and Tojeong Bigyeol",
+    "saju": "What is saju?",
+    "sajuNote": "Read what each of the four pillars stands for",
+    "result": "Get your full reading",
+    "resultNote": "Saju, astrology and numerology in one place"
+  }
+}

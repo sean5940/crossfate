@@ -4,7 +4,7 @@
       "name": "Saju Calculator",
       "entry": "See your Four Pillars and luck cycles in one chart",
       "documentTitle": "Saju Calculator: Free Korean Four Pillars Chart",
-      "description": "Free saju calculator. Enter a birth date to see your Korean Four Pillars chart: Ten Gods, hidden stems, the balance of the five elements and ten-year Luck Pillars, each with a plain note.",
+      "description": "Free saju calculator. Enter a birth date to see your Korean Four Pillars chart, Ten Gods and Luck Pillars. Comes with a sample chart, a reading guide and the ten Day Masters.",
       "lead": "Saju is the Korean birth chart, the Four Pillars. See yours with plain notes beside it",
       "guides": {
         "guide_pillars": "See the pillars for the year, month, day and hour you were born, with the Ten Gods and hidden stems of each one.",
@@ -84,7 +84,7 @@
     "lunarLeap": "Lunar leap month {m}, day {day}"
   },
   "screen": {
-    "pillar": "{stem}{branch}",
+    "pillar": "{stem}-{branch}",
     "stemElement": "{stem} {element}",
     "sonFree": "Son eomneun nal",
     "submit": "See the result",

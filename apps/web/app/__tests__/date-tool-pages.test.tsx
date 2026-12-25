@@ -30,7 +30,7 @@ afterEach(() => {
 });
 
 describe.each([
-  ["/manse", "무료 만세력, 사주팔자와 오행·대운표 보기", "생년월일로 사주 네 기둥과 십신, 지장간, 오행 분포, 대운표를 쉬운 풀이와 함께 무료로 봐요.", MansePage, manseMetadata],
+  ["/manse", "무료 만세력, 사주팔자와 오행·대운표 보기", "생년월일을 넣으면 사주 네 기둥과 십신, 지장간, 오행 분포, 대운표를 무료로 볼 수 있어요. 보기 표와 읽는 순서, 일간과 십신 열 가지 뜻도 한 쪽에 모았어요.", MansePage, manseMetadata],
   ["/iljin", "오늘의 일진, 오늘 간지와 음력 날짜", "오늘의 일진과 음력 날짜를 보고, 내 일간과 어떤 관계인지 짧은 하루 글로 읽어요. 무료예요.", IljinPage, iljinMetadata],
   ["/taekil", "이사·결혼·개업 택일, 내 사주에 맞는 날 고르기", "이사·혼인·개업·계약에 맞는 날을 내 생년월일로 고르고, 날마다 고른 까닭을 읽어요. 무료예요.", TaekilPage, taekilMetadata],
 ] as const)("%s 라우트", (path, name, description, Page, generateMetadata) => {

@@ -3,7 +3,7 @@
  */
 import { isTypePageLocale } from "@/content/type-pages/locales";
 import { isBellLocale } from "@/i18n/bell-locales";
-import { isBirthYearLocale } from "@/i18n/birth-year-locales";
+import { ABROAD_YEARS, isAbroadYearLocale, isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { DEFAULT_LOCALE, enabledLocales, isSupportedLocale, type AppLocale, type SupportedLocale } from "@/i18n/config";
 import { isFortuneCalendarLocale } from "@/i18n/fortune-calendar-locales";
 import type { OperatorLocale } from "@/i18n/locale-route";
@@ -119,6 +119,9 @@ const GROUP_ROUTES = ["/group/[id]", "/group/[id]/join"] as const;
 /** 나이표·해별 나이·해 소개·삼재 화면이다. 글을 마친 언어에만 있다(i18n/birth-year-locales.ts). */
 const BIRTH_YEAR_ROUTES = ["/age", "/age/[year]", "/samjae", "/year/[year]"] as const;
 
+/** 한국 설날을 소개하는 해 쪽이다. 해외 언어에는 글을 쓴 해만 있어 해를 그대로 적는다. */
+const ABROAD_YEAR_ROUTES = ABROAD_YEARS.map((year) => `/year/${year}`);
+
 /** 공통 화면에 그 언어가 가진 산통·신년·그룹·나이표 화면, 해설 글, 유형 목록을 더한다. */
 function translatedRoutes(locale: OperatorLocale): readonly string[] {
   return [
@@ -128,6 +131,7 @@ function translatedRoutes(locale: OperatorLocale): readonly string[] {
     ...(isNewyearLocale(locale) ? NEWYEAR_ROUTES : []),
     ...(isFortuneCalendarLocale(locale) ? GROUP_ROUTES : []),
     ...(isBirthYearLocale(locale) ? BIRTH_YEAR_ROUTES : []),
+    ...(isAbroadYearLocale(locale) ? ABROAD_YEAR_ROUTES : []),
     ...(isGuideLang(locale) ? ["/guides", "/guides/[slug]"] : []),
     ...(isTypePageLocale(locale) ? ["/type"] : []),
   ];
@@ -148,7 +152,7 @@ export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string
     ...GROUP_ROUTES,
     "/group/[id]/checkout",
   ],
-  en: [...SHARED_ROUTES, ...SANTONG_ROUTES, ...BELL_ROUTES, ...NEWYEAR_ROUTES, ...GROUP_ROUTES],
+  en: [...SHARED_ROUTES, ...SANTONG_ROUTES, ...BELL_ROUTES, ...NEWYEAR_ROUTES, ...ABROAD_YEAR_ROUTES, ...GROUP_ROUTES],
   ja: translatedRoutes("ja"),
   "zh-hant": translatedRoutes("zh-hant"),
   th: translatedRoutes("th"),
