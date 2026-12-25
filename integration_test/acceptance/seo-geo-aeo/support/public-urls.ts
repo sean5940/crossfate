@@ -73,12 +73,18 @@ export function newyearFamilyCount(l: string): number {
   return l === "ko" || l === "en" ? 1 : 0;
 }
 
-/** 나이표, 2027년 소개, 삼재 쪽이다. 한국어에만 있다. 손으로 적은 값이다. */
-export const BIRTH_YEAR_PATHS: readonly string[] = ["/age", "/year/2027", "/samjae"];
+/** 검색에 여는 해별 나이 쪽이다. 여든 해 가운데 열둘만 연다. 손으로 적은 값이다. */
+export const AGE_YEAR_PATHS: readonly string[] = [
+  "/age/1988", "/age/1989", "/age/1990", "/age/1991", "/age/1992", "/age/1993",
+  "/age/1994", "/age/1995", "/age/1996", "/age/1997", "/age/1998", "/age/1999",
+];
 
-/** 언어 l 의 나이표 묶음 쪽 수다. 한국어만 3이다. */
+/** 나이표, 2027년과 2028년 소개, 삼재, 해별 나이 쪽이다. 한국어에만 있다. 손으로 적은 값이다. */
+export const BIRTH_YEAR_PATHS: readonly string[] = ["/age", "/year/2027", "/year/2028", "/samjae", ...AGE_YEAR_PATHS];
+
+/** 언어 l 의 나이표 묶음 쪽 수다. 한국어만 16이다. */
 export function birthYearCount(l: string): number {
-  return l === "ko" ? 3 : 0;
+  return l === "ko" ? 16 : 0;
 }
 
 /** 언어 l 의 공개 페이지 수다. 글 출처의 그 언어 글 수만 구현에서 읽는다. */

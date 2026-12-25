@@ -49,9 +49,9 @@ describe("등록표 구성", () => {
     console.info(
       `listPublicPages ko,en: ${Object.entries(counts).map(([k, n]) => `${k} ${n}`).join(", ")}, guide_index 0, guide 0, 합 ${pages.length}, paths 합 ${pathTotal}`,
     );
-    expect(counts).toEqual({ home: 1, system: 4, compare: 6, type_index: 1, type: 32, omikuji: 1, newyear_ddi: 12, legal: 3, newyear: 1, newyear_family: 1, date_tool: 3, sonnal: 14, age: 1, year_info: 1, samjae: 1 });
-    expect(pages).toHaveLength(82);
-    expect(pathTotal).toBe(161);
+    expect(counts).toEqual({ home: 1, system: 4, compare: 6, type_index: 1, type: 32, omikuji: 1, newyear_ddi: 12, legal: 3, newyear: 1, newyear_family: 1, date_tool: 3, sonnal: 14, age: 1, year_info: 2, samjae: 1, age_year: 12 });
+    expect(pages).toHaveLength(95);
+    expect(pathTotal).toBe(174);
   });
 
   it("만세력, 오늘의 일진, 택일은 가족 띠·삼재 화면 바로 뒤에 켜진 언어마다 주소 하나씩 둔다", () => {
@@ -80,14 +80,16 @@ describe("등록표 구성", () => {
     ]);
   });
 
-  it("나이표, 해 소개, 삼재 쪽은 손 없는 날 뒤에 한국어 주소로만 둔다", () => {
+  it("나이표, 해 소개, 삼재, 색인하는 해별 쪽은 손 없는 날 뒤에 한국어 주소로만 둔다", () => {
     const pages = listPublicPages(KO_EN);
     const at = pages.findIndex((p) => p.kind === "age");
     expect(pages[at - 1]?.key).toBe("sonnal:2027-12");
     expect(pages.slice(at).map((p) => [p.key, p.kind, p.slug, [...p.paths]])).toEqual([
       ["age", "age", null, [["ko", "/age"]]],
       ["year_info:2027", "year_info", "2027", [["ko", "/year/2027"]]],
+      ["year_info:2028", "year_info", "2028", [["ko", "/year/2028"]]],
       ["samjae", "samjae", null, [["ko", "/samjae"]]],
+      ...Array.from({ length: 12 }, (_, i) => String(1988 + i)).map((year) => [`age_year:${year}`, "age_year", year, [["ko", `/age/${year}`]]]),
     ]);
   });
 
@@ -181,8 +183,8 @@ describe("등록표 구성", () => {
 
 describe("공개 페이지 수", () => {
   it("그 언어 경로가 있는 항목만 세고 영어를 끄면 영어는 0이다", () => {
-    // 위 등록표 구성 시험의 경로 합 161 = 한국어 82 + 영어 79 (약관 3개도 공통 영어 판이 있고 나이표 묶음 셋은 한국어만 있다)
-    expect(countPublicPages("ko", KO_EN)).toBe(82);
+    // 위 등록표 구성 시험의 경로 합 174 = 한국어 95 + 영어 79 (약관 3개도 공통 영어 판이 있고 나이표 묶음 열여섯은 한국어만 있다)
+    expect(countPublicPages("ko", KO_EN)).toBe(95);
     expect(countPublicPages("en", KO_EN)).toBe(79);
     expect(countPublicPages("en", { ENABLED_LOCALES: "ko" })).toBe(0);
   });

@@ -80,10 +80,11 @@ export function sonnalPageDescription(slug: string | null, locale: AppLocale): s
   });
 }
 
-/** 나이표·해 소개·삼재 쪽의 글이다. 제목의 해가 지금 때를 따라간다. */
+/** 나이표·해 소개·삼재·해별 나이 쪽의 글이다. 제목의 해가 지금 때를 따라간다. */
 function birthYearSeoOf(page: PublicPage, locale: SiteLocale, now: Date): ReturnType<typeof birthYearSeo> {
   if (!isBirthYearLocale(locale)) throw missing(page, locale);
   if (page.kind === "year_info") return birthYearSeo(locale, { kind: "year", year: Number(page.slug) }, now);
+  if (page.kind === "age_year") return birthYearSeo(locale, { kind: "age_year", year: Number(page.slug) }, now);
   return birthYearSeo(locale, { kind: page.kind === "age" ? "age" : "samjae" }, now);
 }
 
@@ -93,6 +94,7 @@ export function publicPageListName(page: PublicPage, locale: SiteLocale): string
     const { age, samjae } = birthYearPack(locale).copy;
     if (page.kind === "age") return age.title;
     if (page.kind === "samjae") return samjae.name;
+    if (page.kind === "age_year") return publicPageHeading(page, locale);
   }
   return publicPageTitle(page, locale);
 }
@@ -152,6 +154,7 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "age":
     case "year_info":
     case "samjae":
+    case "age_year":
       return birthYearSeoOf(page, locale, now).title;
     case "newyear_ddi":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
@@ -254,6 +257,7 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "age":
     case "year_info":
     case "samjae":
+    case "age_year":
       return birthYearSeoOf(page, locale, now).heading;
     case "newyear_ddi":
       if (!isNewyearLocale(locale)) throw missing(page, locale);

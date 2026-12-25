@@ -377,6 +377,7 @@ describe("ADR-0076 상수의 값", () => {
       age: ["ko"],
       year_info: ["ko"],
       samjae: ["ko"],
+      age_year: ["ko"],
     });
   });
 
