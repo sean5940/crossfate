@@ -89,7 +89,8 @@ export function ageIndexView(locale: BirthYearLocale, now: Date) {
       counting: countingAge(year, titleYear),
       branch: branchOfYear(year),
       sign: signName(pack, branchOfYear(year)),
-      newYear: dateText(locale, { month, day }),
+      // 표는 휴대폰에서 여섯 칸이라 날짜가 한 줄에 들도록 짧게 적는다.
+      newYear: fmt(copy.age.newYearCell, { month, day }),
     }))
     .reverse();
   const decades = [...new Set(rows.map(({ year }) => Math.floor(year / 10) * 10))].map((decade) => ({

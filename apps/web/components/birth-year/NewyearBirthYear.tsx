@@ -2,7 +2,7 @@
 import Link from "next/link";
 import type { JSX } from "react";
 
-import { KR_BODY, KR_BRAND, KR_LABEL, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
+import { KR_BODY, KR_BRAND, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { fmt } from "@/i18n/format";
 import type { NewyearLocale } from "@/i18n/newyear-locales";

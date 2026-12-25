@@ -138,6 +138,7 @@ export function AgeIndex({ locale, now }: { locale: BirthYearLocale; now: Date }
               </div>
             ))}
           </dl>
+          <p className={`${KR_BODY} mt-4 border-t border-(--kr-seam-line) pt-3`}>{copy.age.signBasis}</p>
         </Patch>
       </PatchGrid>
 

@@ -125,7 +125,10 @@ export function YearInfoSheet({ locale, year, now }: { locale: BirthYearLocale; 
             uxKey={key("ribbon")}
           />
         </div>
-        {turn.note === null ? null : <p className={`${KR_LABEL} text-(--kr-text-muted)`}>{turn.note}</p>}
+        <p data-ux-key={key("basis")} className={`${KR_BODY} max-w-[640px]`}>
+          {copy.year.basisNote}
+        </p>
+        {turn.note === null ? null : <p className={`${KR_LABEL} mt-2 text-(--kr-text-muted)`}>{turn.note}</p>}
       </section>
 
       <PatchGrid columns={1}>

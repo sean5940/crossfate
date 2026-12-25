@@ -1,4 +1,4 @@
-/** 나라마다 다른 셈법과 날짜 적는 법이다. 언어마다 이 꼴의 파일 하나를 둔다. */
+/** 나라마다 다른 셈법이다. 언어마다 이 꼴의 파일 하나를 둔다. */
 import type { CivilDate, LunarCalendar } from "@crossfate/engines/birth-year";
 
 export type MilestoneKey = "school" | "adult" | "hwangap" | "chilsun" | "palsun" | "hundred";

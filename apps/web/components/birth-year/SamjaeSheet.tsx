@@ -1,7 +1,6 @@
 /** 삼재띠와 삼재 해를 찾는 쪽이다(`/samjae`). 표만으로 답이 보여 스크립트가 없어도 된다. */
 import type { JSX } from "react";
 
-import { JagaeHero } from "@/components/newyear/JagaeHero";
 import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { kitAlt } from "@/components/newyear/newyear-copy";
@@ -36,10 +35,7 @@ export function SamjaeSheet({ locale, now }: { locale: BirthYearLocale; now: Dat
             {view.lead}
           </p>
           {view.thisYearLead === null ? null : <p className={KR_BODY}>{view.thisYearLead}</p>}
-          <div className="relative mt-4 flex justify-center gap-3 min-[1100px]:justify-start min-[1100px]:gap-8">
-            <span className="absolute inset-0 min-[1100px]:max-w-[420px]">
-              <JagaeHero width={318} height={104} className="h-full w-full" />
-            </span>
+          <div className="mt-4 flex justify-center gap-3 min-[1100px]:justify-start min-[1100px]:gap-8">
             {view.branches.map((branch) => (
               <KitFigure
                 key={branch}
@@ -49,7 +45,7 @@ export function SamjaeSheet({ locale, now }: { locale: BirthYearLocale; now: Dat
                 alt={kitAlt(locale, "ddi", kitAssetOfBranch(branch))}
                 surface="head"
                 eager
-                className="relative min-[1100px]:size-[120px]!"
+                className="min-[1100px]:size-[120px]!"
               />
             ))}
           </div>

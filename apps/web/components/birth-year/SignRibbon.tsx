@@ -33,16 +33,33 @@ function Row({
   cut,
   before,
   after,
+  pin,
 }: {
   title: string;
   at: number;
   cut: string;
   before: string;
   after: string;
+  pin: { at: number; label: string } | null;
 }) {
   return (
     <div>
       <p className={`${KR_LABEL} mb-1.5`}>{title}</p>
+      {/* 침은 막대 위쪽에만 살짝 박는다. 막대 안의 띠 이름을 가리지 않는다. */}
+      {pin === null ? null : (
+        <div data-birthday-pin="" className="relative h-9">
+          <span
+            className={`${KR_CAPTION} absolute top-0 bg-(--kr-text) px-2 py-0.5 font-bold whitespace-nowrap text-(--kr-bg)`}
+            style={anchored(pin.at)}
+          >
+            {pin.label}
+          </span>
+          <span
+            className={`absolute top-0 z-10 h-[50px] w-[3px] bg-(--kr-text) ${pin.at <= 50 ? "" : "-translate-x-full"}`}
+            style={{ left: `${pin.at}%` }}
+          />
+        </div>
+      )}
       <div className="flex h-14 border-2 border-(--kr-text)">
         <span
           className={`${KR_BODY} ${BEFORE} flex min-w-0 shrink-0 items-center justify-center border-r-2 border-(--kr-text) px-1 text-center font-bold`}
@@ -88,7 +105,11 @@ export function SignRibbon({
   const newYear = dateText(locale, turn.newYear);
   const ipchun = dateText(locale, turn.ipchun.date);
   const clock = clockText(locale, turn.ipchun);
-  const pin = birthday === null ? null : ribbon.placeOf({ year: turn.year, ...birthday });
+  const place = birthday === null ? null : ribbon.placeOf({ year: turn.year, ...birthday });
+  const pin =
+    birthday === null || place === null
+      ? null
+      : { at: place, label: fillTemplate(copy.pin, { date: dateText(locale, birthday) }) };
   return (
     <figure data-ux-key={uxKey} className="m-0">
       <figcaption className="sr-only">
@@ -101,13 +122,14 @@ export function SignRibbon({
           after,
         })}
       </figcaption>
-      <div aria-hidden="true" className={`relative ${pin === null ? "" : "pt-9"}`}>
+      <div aria-hidden="true">
         <Row
           title={copy.newYearRow}
           at={ribbon.newYearAt}
           cut={fillTemplate(copy.newYearCut, { date: newYear })}
           before={before}
           after={after}
+          pin={pin}
         />
         <div className="mt-3">
           <Row
@@ -116,6 +138,7 @@ export function SignRibbon({
             cut={fillTemplate(copy.ipchunCut, { date: ipchun, clock })}
             before={before}
             after={after}
+            pin={pin}
           />
         </div>
         <div className="relative mt-2 h-8 border-t border-(--kr-text-muted)">
@@ -129,15 +152,6 @@ export function SignRibbon({
             </span>
           ))}
         </div>
-        {pin === null || birthday === null ? null : (
-          <span data-birthday-pin="" className="absolute top-0 bottom-8 w-[3px] bg-(--kr-text)" style={{ left: `${pin}%` }}>
-            <span
-              className={`${KR_CAPTION} absolute top-0 bg-(--kr-text) px-2 py-0.5 font-bold whitespace-nowrap text-(--kr-bg) ${pin <= 50 ? "left-0" : "right-0"}`}
-            >
-              {fillTemplate(copy.pin, { date: dateText(locale, birthday) })}
-            </span>
-          </span>
-        )}
       </div>
     </figure>
   );
