@@ -46,7 +46,7 @@ export function OmikujiForeignGrade(props: {
           </p>
           <p className={`mt-2 ${KR_CAPTION} text-(--kr-text-muted)`}>
             {readingLabel}
-            <span lang={readingLang}>{foreign.gradeReading}</span>
+            <span lang={readingLang} className="inline-block">{foreign.gradeReading}</span>
           </p>
         </div>
       </div>

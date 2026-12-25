@@ -42,7 +42,7 @@ export function HomeDashboard({ locale, messages, groupOpen = true }: HomeDashbo
 
   return (
     <div className="min-w-0">
-      <HomeHero title={messages.introTitle} lead={messages.introLead} />
+      <HomeHero title={messages.introTitle} lead={messages.introLead} locale={locale} />
       <ul
         data-ux-key={`${KEY}.card_list`}
         className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[2px] bg-(--kr-seam-line) p-[2px]"

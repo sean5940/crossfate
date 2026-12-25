@@ -151,6 +151,11 @@ describe("일본어 산통 주소와 그림", () => {
     expect(shown.filter((text) => text === "" || !JAPANESE.test(text))).toEqual([]);
   });
 
+  it("시 한 줄은 폭 360 화면에서 한 줄에 드는 열네 글자 안이다", () => {
+    const long = Object.values(OMIKUJI_EXPRESSIONS_JA.poems).flat(2).filter((line) => [...line].length > 14);
+    expect(long).toEqual([]);
+  });
+
   it("저장 이미지의 줄을 낱말에서 끊고 닫는 부호를 줄 머리에 두지 않는다", () => {
     expect(lineBreakUnits("Say it aloud.", "en")).toEqual(["Say ", "it ", "aloud."]);
     for (const line of Object.values(OMIKUJI_EXPRESSIONS_JA.lines).flatMap((byItem) => Object.values(byItem).flat())) {
