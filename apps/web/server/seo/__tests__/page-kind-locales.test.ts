@@ -24,9 +24,10 @@ describe("페이지 종류별 언어", () => {
     for (const page of pages) {
       const allowed = PAGE_KIND_LOCALES[page.kind];
       if (allowed === "enabled") continue;
-      expect([...page.paths.keys()], page.key).toEqual([...allowed]);
+      // 켜지 않은 언어는 화면이 있어도 등록표에 나오지 않는다. 여기서는 한국어와 영어만 켰다.
+      expect([...page.paths.keys()], page.key).toEqual(allowed.filter((locale) => locale === "ko" || locale === "en"));
     }
-    expect(PAGE_KIND_LOCALES.omikuji).toEqual(["ko", "en"]);
+    expect(PAGE_KIND_LOCALES.omikuji).toEqual(["ko", "en", "ja"]);
     expect(PAGE_KIND_LOCALES.type_index).toEqual(["ko"]);
 
     const sitemapUrls = buildSitemap().map((e) => e.url);

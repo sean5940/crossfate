@@ -17,8 +17,7 @@ import type { OmikujiLocale } from "@/server/omikuji/paths";
 import type { OmikujiSharedView } from "@/server/omikuji/result-view";
 
 import type { OmikujiSharedCopy } from "./copy";
-import { omikujiCopy } from "./copy-by-locale";
-import { OMIKUJI_LEGACY_NOTE_EN } from "./copy.en";
+import { omikujiCopy, omikujiForeignCopy } from "./copy-by-locale";
 import { INK_ART_GROUND_CLASS, LEGACY_PAPER_CLASS, LEGACY_SEAL_ON_ART_CLASS } from "./legacy-paper";
 import { uxKeyE20261119I2, uxKeyI2 } from "./ux-key";
 
@@ -31,7 +30,7 @@ export function OmikujiShared(props: {
   locale?: OmikujiLocale;
 }): JSX.Element {
   const { view, copy, drawHref, locale = "ko" } = props;
-  // 옛 판의 시조와 풀이는 한국어뿐이다. 영어 화면에서는 원문임을 밝히고 언어를 표시한다.
+  // 옛 판의 시조와 풀이는 한국어뿐이다. 다른 언어 화면에서는 원문임을 밝히고 언어를 표시한다.
   const original = locale === "ko" ? undefined : "ko";
   const [chojang, jungjang, jongjang] = view.sijo;
   return (
@@ -60,7 +59,7 @@ export function OmikujiShared(props: {
           {OMIKUJI_GRADE_NAMES_KO[view.grade]}
         </span>
       </figure>
-      {original !== undefined && <p className={`mt-4 ${KR_CAPTION} text-(--kr-text-muted)`}>{OMIKUJI_LEGACY_NOTE_EN}</p>}
+      {locale !== "ko" && <p className={`mt-4 ${KR_CAPTION} text-(--kr-text-muted)`}>{omikujiForeignCopy(locale).legacyNote}</p>}
       <p lang={original} data-ux-key={uxKeyE20261119I2("03", "reading_summary")} className={`mt-4 ${KR_BODY}`}>
         {view.readingSummary}
       </p>

@@ -167,7 +167,7 @@ export function resolveLocaleRoute(input: LocaleRouteInput): LocaleRouteDecision
     if (!isDocument || locale === null || !open.includes(locale)) return PASS;
     // 자기 언어에 없는 화면을 영어로 대신 보는 방문자다. 영어를 고른 것이 아니라서 고른 언어를 바꾸지 않는다.
     const standIn = locale === "en" && cookiePref !== null && cookiePref !== "ko" && cookiePref !== "en";
-    if (standIn && koreanEnglishPage(`/${segments.slice(2).join("/")}`)) return PASS;
+    if (standIn && koreanEnglishPage(`/${segments.slice(2).join("/")}`, cookiePref)) return PASS;
     return {
       kind: "pass",
       setCookie: localePrefCookieString(locale, input.secure),
@@ -189,7 +189,7 @@ export function resolveLocaleRoute(input: LocaleRouteInput): LocaleRouteDecision
     } else if (pref !== null) {
       // 한국어 화면의 대표 주소는 접두어가 없어 이동하지 않는다(ADR-0022).
       if (pref !== "ko") {
-        const target = koreanEnglishPage(url.pathname) && open.includes("en") ? "en" : pref;
+        const target = koreanEnglishPage(url.pathname, pref) && open.includes("en") ? "en" : pref;
         return redirectTo(`/${target}${url.pathname}${url.search}`);
       }
     } else {

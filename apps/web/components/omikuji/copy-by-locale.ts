@@ -4,9 +4,8 @@
  * 문구 묶음에는 함수 칸이 있어 서버 컴포넌트가 클라이언트 컴포넌트에 넘기면 운영 렌더가 실패한다.
  * 클라이언트 경계에는 언어 이름만 넘기고 그 안에서 이 함수를 부른다.
  */
-import type { DateKey } from "../../server/fortune-calendar/kst-period";
-import type { OmikujiDrawIndex } from "../../server/omikuji/grades";
-import { formatDrawDateKo, type OmikujiLocale } from "../../server/omikuji/paths";
+import jaTexts from "../../i18n/ja/santong.json";
+import { formatDrawDateKo, type OmikujiForeignLocale, type OmikujiLocale } from "../../server/omikuji/paths";
 
 import {
   OMIKUJI_BOX_LOADING_KO,
@@ -19,70 +18,37 @@ import {
   formatPastRoundLine,
   formatPastSlipLine,
   stickNumberLabel,
-  type OmikujiDrawCopy,
-  type OmikujiHeadCopy,
-  type OmikujiResultCopy,
-  type OmikujiSharedCopy,
-  type OmikujiSlipResultCopy,
+  type OmikujiCopySet,
+  type OmikujiForeignCopy,
+  type OmikujiForeignCopySet,
 } from "./copy";
-import {
-  OMIKUJI_BOX_LOADING_EN,
-  OMIKUJI_DRAW_COPY_EN,
-  OMIKUJI_HEAD_COPY_EN,
-  OMIKUJI_RESULT_COPY_EN,
-  OMIKUJI_SHARED_COPY_EN,
-  OMIKUJI_SLIP_FRAME_COPY_EN,
-  OMIKUJI_SLIP_RESULT_COPY_EN,
-  formatDrawDateEn,
-  formatPastRoundLineEn,
-  formatPastSlipLineEn,
-  stickNumberLabelEn,
-} from "./copy.en";
+import { OMIKUJI_COPY_EN } from "./copy.en";
+import { santongCopyFrom } from "./copy-from-texts";
 
-export interface OmikujiCopySet {
-  draw: OmikujiDrawCopy;
-  head: OmikujiHeadCopy;
-  boxLoading: string;
-  /** 옛 일곱 단계 결과의 틀 글이다. */
-  result: OmikujiResultCopy;
-  slipFrame: OmikujiResultCopy;
-  slipResult: OmikujiSlipResultCopy;
-  shared: OmikujiSharedCopy;
-  stickNumber(stickNo: number): string;
-  pastSlipLine(kstDay: DateKey): string;
-  pastRoundLine(kstDay: DateKey, drawIndex: OmikujiDrawIndex): string;
-  drawDate(kstDay: DateKey): string;
-}
+const COPY_KO: OmikujiCopySet = {
+  draw: OMIKUJI_DRAW_COPY_KO,
+  head: OMIKUJI_HEAD_COPY_KO,
+  boxLoading: OMIKUJI_BOX_LOADING_KO,
+  result: OMIKUJI_RESULT_COPY_KO,
+  slipFrame: OMIKUJI_SLIP_FRAME_COPY_KO,
+  slipResult: OMIKUJI_SLIP_RESULT_COPY_KO,
+  shared: OMIKUJI_SHARED_COPY_KO,
+  stickNumber: stickNumberLabel,
+  pastSlipLine: formatPastSlipLine,
+  pastRoundLine: formatPastRoundLine,
+  drawDate: formatDrawDateKo,
+};
 
-const COPY: Readonly<Record<OmikujiLocale, OmikujiCopySet>> = {
-  ko: {
-    draw: OMIKUJI_DRAW_COPY_KO,
-    head: OMIKUJI_HEAD_COPY_KO,
-    boxLoading: OMIKUJI_BOX_LOADING_KO,
-    result: OMIKUJI_RESULT_COPY_KO,
-    slipFrame: OMIKUJI_SLIP_FRAME_COPY_KO,
-    slipResult: OMIKUJI_SLIP_RESULT_COPY_KO,
-    shared: OMIKUJI_SHARED_COPY_KO,
-    stickNumber: stickNumberLabel,
-    pastSlipLine: formatPastSlipLine,
-    pastRoundLine: formatPastRoundLine,
-    drawDate: formatDrawDateKo,
-  },
-  en: {
-    draw: OMIKUJI_DRAW_COPY_EN,
-    head: OMIKUJI_HEAD_COPY_EN,
-    boxLoading: OMIKUJI_BOX_LOADING_EN,
-    result: OMIKUJI_RESULT_COPY_EN,
-    slipFrame: OMIKUJI_SLIP_FRAME_COPY_EN,
-    slipResult: OMIKUJI_SLIP_RESULT_COPY_EN,
-    shared: OMIKUJI_SHARED_COPY_EN,
-    stickNumber: stickNumberLabelEn,
-    pastSlipLine: formatPastSlipLineEn,
-    pastRoundLine: formatPastRoundLineEn,
-    drawDate: formatDrawDateEn,
-  },
+/** `SANTONG_LOCALES` 에 언어를 더하면 여기에도 그 언어 자료를 이어야 타입이 맞는다. */
+const FOREIGN_COPY: Readonly<Record<OmikujiForeignLocale, OmikujiForeignCopySet>> = {
+  en: OMIKUJI_COPY_EN,
+  ja: santongCopyFrom(jaTexts),
 };
 
 export function omikujiCopy(locale: OmikujiLocale): OmikujiCopySet {
-  return COPY[locale];
+  return locale === "ko" ? COPY_KO : FOREIGN_COPY[locale];
+}
+
+export function omikujiForeignCopy(locale: OmikujiForeignLocale): OmikujiForeignCopy {
+  return FOREIGN_COPY[locale].foreign;
 }

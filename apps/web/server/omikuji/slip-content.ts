@@ -7,10 +7,10 @@
  */
 
 import { stickNumberLabel } from "@/components/omikuji/copy";
-import { OMIKUJI_GRADE_ROMAN, stickNumberLabelEn } from "@/components/omikuji/copy.en";
+import { omikujiCopy, omikujiForeignCopy } from "@/components/omikuji/copy-by-locale";
 import { gradeFigureAlt } from "@/components/omikuji/grade-figure";
 import { uxKeyE20261220I2Result, uxKeyE20261220Result } from "@/components/omikuji/ux-key";
-import { OMIKUJI_EXPRESSIONS_EN } from "@/content/expressions/omikuji.en";
+import { santongExpressions } from "@/content/expressions";
 import {
   OMIKUJI_EXTRA_ITEMS_V2,
   OMIKUJI_FORTUNE_ITEMS_V2,
@@ -50,18 +50,18 @@ export interface SlipContentView {
   items: readonly SlipItemView[];
 }
 
-/** 영어 화면이 등급 이름 곁에 더 보이는 글이다. */
-export interface SlipEnglishView {
+/** 한국어 밖 화면이 등급 이름 곁에 더 보이는 글이다. */
+export interface SlipForeignView {
   /** 낙관에 새기는 한국어 등급 이름이다. */
   gradeKo: string;
-  /** 한국어 등급 이름의 로마자다. */
-  gradeRoman: string;
+  /** 한국어 등급 이름을 읽는 법이다. */
+  gradeReading: string;
   description: string;
 }
 
-/** 영어 보기에만 `english` 가 있다. 영어에는 한자 낙관이 없어 `gradeHanja` 가 빈 글이다. */
+/** 한국어 밖 보기에만 `foreign` 이 있다. 낙관을 한글로 새겨 한자 낙관이 없으므로 `gradeHanja` 가 빈 글이다. */
 export interface LocalizedSlipContentView extends SlipContentView {
-  english?: SlipEnglishView;
+  foreign?: SlipForeignView;
 }
 
 /** 행이 가리키는 문구가 그 판의 풀에 없을 때 던진다. */
@@ -143,30 +143,31 @@ export function slipContent(record: SlipRecord): SlipContentView {
 }
 
 /**
- * 언어에 맞는 글을 낸다. 행에는 번호만 있어 같은 행을 두 언어로 읽을 수 있다. 등급·막대·항목 수는 언어와 상관없이 같다.
- * 영어 자료는 두 문구 판을 함께 덮으므로 판을 가르지 않는다. 낙관의 한국어 이름도 늘 2판 이름이다.
+ * 언어에 맞는 글을 낸다. 행에는 번호만 있어 같은 행을 여러 언어로 읽을 수 있다. 등급·막대·항목 수는 언어와 상관없이 같다.
+ * 다른 언어 자료는 두 문구 판을 함께 덮으므로 판을 가르지 않는다. 낙관의 한국어 이름도 늘 2판 이름이다.
  */
 export function localizedSlipContent(record: SlipRecord, locale: OmikujiLocale): LocalizedSlipContentView {
   const ko = slipContent(record);
   if (locale === "ko") return ko;
   const { grade } = record;
-  const pack = OMIKUJI_EXPRESSIONS_EN;
+  const pack = santongExpressions(locale);
+  const copy = omikujiForeignCopy(locale);
   const lineNos = lineNumbers(record);
   const { name, description } = pack.grades[grade];
   return {
     ...ko,
     gradeName: name.value,
     gradeHanja: "",
-    stickLine: stickNumberLabelEn(record.stickNo),
-    poem: numbered(pack.poems[grade], record.poemNo, "영어 시", record).lines,
-    art: { ...ko.art, alt: gradeFigureAlt(grade, name.value, "en") },
+    stickLine: omikujiCopy(locale).stickNumber(record.stickNo),
+    poem: numbered(pack.poems[grade], record.poemNo, `${locale} 시`, record).lines,
+    art: { ...ko.art, alt: gradeFigureAlt(grade, name.value, locale) },
     items: ko.items.map(({ item, uxKey }) => ({
       item,
       label: pack.items[item].name.value,
-      line: found(pack.lines[grade][item][(lineNos.get(item) ?? 0) - 1], `${item} 영어 줄`, record),
+      line: found(pack.lines[grade][item][(lineNos.get(item) ?? 0) - 1], `${locale} ${item} 줄`, record),
       uxKey,
     })),
-    english: { gradeKo: OMIKUJI_SLIP_GRADE_LABELS_V2[grade].ko, gradeRoman: OMIKUJI_GRADE_ROMAN[grade], description },
+    foreign: { gradeKo: OMIKUJI_SLIP_GRADE_LABELS_V2[grade].ko, gradeReading: copy.gradeReading[grade], description },
   };
 }
 

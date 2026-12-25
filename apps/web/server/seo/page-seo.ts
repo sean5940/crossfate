@@ -16,6 +16,7 @@ import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
 import { newyearCopy, newyearFamilyCopy } from "@/components/newyear/newyear-copy";
 import { DDI_SLUGS, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
 import { newyearTexts, type NewyearLocale } from "@/server/newyear/texts";
+import { isOmikujiLocale } from "@/server/omikuji/paths";
 import { typePageTitle } from "@/server/type-pages/type-page-content";
 
 import type { SiteLocale } from "./locales";
@@ -107,7 +108,7 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
       if (locale !== "ko") throw missing(page, locale);
       return TYPE_PAGE_UI_COPY_KO.hubTitle;
     case "omikuji":
-      if (locale !== "ko" && locale !== "en") throw missing(page, locale);
+      if (!isOmikujiLocale(locale)) throw missing(page, locale);
       return omikujiCopy(locale).draw.documentTitle;
     case "date_tool":
       return `${dateToolName(page, locale)} · 교차운세`;
@@ -215,7 +216,7 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale): string 
       if (locale !== "ko") throw missing(page, locale);
       return TYPE_PAGE_UI_COPY_KO.hubTitle;
     case "omikuji":
-      if (locale !== "ko" && locale !== "en") throw missing(page, locale);
+      if (!isOmikujiLocale(locale)) throw missing(page, locale);
       return omikujiCopy(locale).draw.title;
     case "date_tool":
       return dateToolName(page, locale);

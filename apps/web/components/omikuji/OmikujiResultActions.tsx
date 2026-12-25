@@ -15,11 +15,10 @@ import type { JSX } from "react";
 import type { OmikujiAnyGrade } from "@/server/omikuji/grades";
 import type { OmikujiLocale } from "@/server/omikuji/paths";
 
-import { omikujiCopy } from "./copy-by-locale";
-import { shareTextEn } from "./copy.en";
+import { omikujiCopy, omikujiForeignCopy } from "./copy-by-locale";
 import { OmikujiSaveButton, type OmikujiSaveVariant } from "./OmikujiSaveButton";
 import { OmikujiShareBox } from "./OmikujiShareBox";
-import { SHARE_IMAGE_FILE_NAME_EN, type ShareImageSpec } from "./share-image";
+import { SHARE_IMAGE_FILE_NAME_FOREIGN, type ShareImageSpec } from "./share-image";
 import { OmikujiShareImageProvider } from "./share-image-context";
 
 export function OmikujiResultActions(props: {
@@ -33,13 +32,13 @@ export function OmikujiResultActions(props: {
   const { spec, url, grade, saveVariant, isSlip = false, locale = "ko" } = props;
   const { slipFrame, result } = omikujiCopy(locale);
   const copy = isSlip ? slipFrame : result;
-  // 영어로 받는 사람은 산통을 모르므로 주소 앞에 무엇인지 한 줄을 붙인다. 한국어는 주소와 그림만 보낸다.
-  const shareText = locale === "en" ? shareTextEn(spec.gradeName) : undefined;
+  // 다른 언어로 받는 사람은 산통을 모르므로 주소 앞에 무엇인지 한 줄을 붙인다. 한국어는 주소와 그림만 보낸다.
+  const shareText = locale === "ko" ? undefined : omikujiForeignCopy(locale).shareText(spec.gradeName);
   return (
-    <OmikujiShareImageProvider spec={spec} fileName={locale === "en" ? SHARE_IMAGE_FILE_NAME_EN : undefined}>
+    <OmikujiShareImageProvider spec={spec} fileName={locale === "ko" ? undefined : SHARE_IMAGE_FILE_NAME_FOREIGN}>
       <div className="mt-8 flex flex-col gap-6 empty:hidden">
         <OmikujiSaveButton grade={grade} copy={copy} variant={saveVariant} />
-        <OmikujiShareBox url={url} grade={grade} copy={copy} surface="omikuji" isMarked={locale === "en"} shareText={shareText} />
+        <OmikujiShareBox url={url} grade={grade} copy={copy} surface="omikuji" isMarked={locale !== "ko"} shareText={shareText} />
       </div>
     </OmikujiShareImageProvider>
   );

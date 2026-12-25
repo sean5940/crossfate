@@ -3,6 +3,7 @@
  */
 import type { AppLocale } from "@/i18n/config";
 import enEntry from "@/i18n/en/home-omikuji-entry.json";
+import jaEntry from "@/i18n/ja/home-omikuji-entry.json";
 import koEntry from "@/i18n/ko/home-omikuji-entry.json";
 import { screenMessages } from "@/lib/i18n/stretch";
 import { OMIKUJI_LOCALES, isOmikujiLocale, omikujiPath, type OmikujiLocale } from "@/server/omikuji/paths";
@@ -34,11 +35,15 @@ export const HOME_OMIKUJI_ENTRY_COPY_KO: HomeOmikujiEntryCopy = screenMessages({
   link: koEntry.homeOmikujiEntry.link,
 });
 
-/** 같은 두 키의 영어 문구다(`apps/web/i18n/en/home-omikuji-entry.json`). */
-const HOME_OMIKUJI_ENTRY_COPY_EN: HomeOmikujiEntryCopy = screenMessages(enEntry.homeOmikujiEntry);
+/** `SANTONG_LOCALES` 에 언어를 더하면 여기에도 그 언어 파일(`i18n/<언어>/home-omikuji-entry.json`)을 이어야 타입이 맞는다. */
+const COPY: Readonly<Record<OmikujiLocale, HomeOmikujiEntryCopy>> = {
+  ko: HOME_OMIKUJI_ENTRY_COPY_KO,
+  en: screenMessages(enEntry.homeOmikujiEntry),
+  ja: screenMessages(jaEntry.homeOmikujiEntry),
+};
 
 export function homeOmikujiEntryCopy(locale: OmikujiLocale): HomeOmikujiEntryCopy {
-  return locale === "en" ? HOME_OMIKUJI_ENTRY_COPY_EN : HOME_OMIKUJI_ENTRY_COPY_KO;
+  return COPY[locale];
 }
 
 /** 입구가 가리킬 주소. 산통 뽑기 화면이 없는 언어면 null 이다. */
