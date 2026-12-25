@@ -31,7 +31,7 @@ function sentencesOf({ lead, why, born, months, greetings }: DdiStory): string[]
 }
 
 describe("띠 글 파일", () => {
-  it("폴더의 파일이 모두 신년 언어이고 실제로 불리며 고친 날이 있다", () => {
+  it("고친 날 표의 언어와 글 파일의 언어가 같고 파일이 실제로 불린다", () => {
     expect(FILES).toContain("ko");
     for (const [locale, all] of stories) {
       expect(NEWYEAR_LOCALES).toContain(locale);
@@ -41,8 +41,8 @@ describe("띠 글 파일", () => {
     for (const date of Object.values(DDI_STORY_UPDATED)) expect(date).toMatch(/^202\d-\d\d-\d\d$/);
   });
 
-  it("파일이 없는 언어는 던지지 않고 null 이다", async () => {
-    for (const locale of NEWYEAR_LOCALES.filter((one) => !FILES.includes(one))) {
+  it("고친 날 표에 없는 언어는 파일을 부르지 않고 null 이다", async () => {
+    for (const locale of NEWYEAR_LOCALES.filter((one) => DDI_STORY_UPDATED[one] === undefined)) {
       expect(await loadDdiStory(locale, "rat"), locale).toBeNull();
     }
   });

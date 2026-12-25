@@ -1,6 +1,6 @@
 /**
  * 띠 열두 쪽에 붙는 긴 글이다. 언어마다 `content/newyear/ddi/<언어>.json` 한 파일이고 서버에서만 읽는다.
- * 파일이 없는 언어의 띠 쪽은 이 글의 구획 없이 그대로다. 파일을 더하면 켜지고 `DDI_STORY_UPDATED` 에 날짜를 적으면 검색에도 고친 날이 나간다.
+ * 글을 더하는 언어는 파일을 넣고 `DDI_STORY_UPDATED` 에 고친 날을 적는다. 표에 없는 언어의 띠 쪽은 이 글의 구획 없이 그대로다.
  */
 import { jieEntry, JIE_TERM_ORDER, yearGanji } from "@crossfate/engines";
 
@@ -64,18 +64,11 @@ export function ddiStoryCopy(locale: NewyearLocale): DdiStoryCopy {
   return copyByLocale[locale];
 }
 
-/** 묶음 도구마다 없는 파일을 알리는 말이 다르다. */
-const MISSING_FILE = /Cannot find module|Unknown variable dynamic import|Failed to load/;
-
-/** 그 언어의 글 파일이다. 파일이 없는 언어는 null 이고 다른 오류는 그대로 던진다. */
+/** 그 언어의 글 파일이다. 글이 있는 언어는 `DDI_STORY_UPDATED` 가 정한다. 표에 없는 언어는 파일을 부르지 않고 null 이다. */
 export async function loadDdiStories(locale: NewyearLocale): Promise<Readonly<Record<DdiSlug, DdiStory>> | null> {
-  try {
-    const file = (await import(`../../content/newyear/ddi/${locale}.json`)) as { default: Record<DdiSlug, DdiStory> };
-    return file.default;
-  } catch (error) {
-    if (error instanceof Error && MISSING_FILE.test(error.message)) return null;
-    throw error;
-  }
+  if (DDI_STORY_UPDATED[locale] === undefined) return null;
+  const file = (await import(`../../content/newyear/ddi/${locale}.json`)) as { default: Record<DdiSlug, DdiStory> };
+  return file.default;
 }
 
 /** 띠 하나의 글만 낸다. 다른 띠의 글을 그 쪽에 싣지 않는다. */
