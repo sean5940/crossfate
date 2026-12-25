@@ -5,5 +5,12 @@
     "consentProcessing": "Tôi đồng ý cho CROSSFATE xử lý thông tin tôi nhập để tạo và lưu kết quả.",
     "consentTransfer": "Tôi đồng ý cho chuyển thông tin này ra ngoài Việt Nam, tới đơn vị vận hành tại Hàn Quốc và Cloudflare, Inc. (Hoa Kỳ), lưu trên máy chủ ở khu vực châu Á - Thái Bình Dương."
   },
-  "error": "Hãy đánh dấu cả hai ô đồng ý thì mới tạo được kết quả."
+  "error": "Hãy đánh dấu cả hai ô đồng ý thì mới tạo được kết quả.",
+  "newyear": {
+    "notice": "Mục đích: tính và hiển thị vận năm mới. Thông tin dùng: ngày sinh, hoặc chỉ năm sinh. Chúng tôi không lưu thông tin này trên máy chủ.",
+    "labels": {
+      "consentProcessing": "Tôi đồng ý cho CROSSFATE xử lý thông tin tôi nhập để tính vận năm mới.",
+      "consentTransfer": "Tôi đồng ý cho chuyển thông tin này ra ngoài Việt Nam, tới đơn vị vận hành tại Hàn Quốc và Cloudflare, Inc. (Hoa Kỳ), để tính kết quả."
+    }
+  }
 }

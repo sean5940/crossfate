@@ -191,7 +191,7 @@ describe("한 줄 총평", () => {
       expect(texts.tojeongReading("toString")).toEqual({ ok: false, error: "unknown_gua" });
       expect(texts.ddiYearReading(0, 2026, "none", false)).toEqual({ ok: false, error: "no_text_for_year" });
     }
-    expect(ONE_LINE_SUMMARY_MAX).toEqual({ ko: 34, en: 60, ja: 34 });
+    expect(ONE_LINE_SUMMARY_MAX).toEqual({ ko: 34, en: 60, ja: 34, "zh-hant": 34, th: 60, vi: 60 });
   });
 });
 

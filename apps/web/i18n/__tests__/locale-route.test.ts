@@ -216,10 +216,11 @@ describe("한국어와 영어에만 있는 화면", () => {
     }
   });
 
-  it("번역이 없는 언어로 신년 영어 화면을 보는 동안 고른 언어를 바꾸지 않는다", () => {
-    expect(decide("/en/newyear", { open: SIX, cookieHeader: "cf_locale=th" })).toEqual({ kind: "pass", setCookie: null, signal: null });
-    // 일본어에는 자기 화면이 있으니 영어로 열면 언어를 바꾼 것이다.
-    expect(decide("/en/newyear", JA)).toMatchObject({ setCookie: expect.stringContaining("cf_locale=en") });
+  it("신년 화면은 여섯 언어에 모두 있어 영어로 열면 언어를 바꾼 것이다", () => {
+    for (const locale of SIX.slice(2)) {
+      const decision = decide("/en/newyear", { open: SIX, cookieHeader: `cf_locale=${locale}` });
+      expect(decision, locale).toMatchObject({ setCookie: expect.stringContaining("cf_locale=en") });
+    }
   });
 
   it("영어로 대신 보는 동안 고른 언어를 바꾸지 않는다", () => {

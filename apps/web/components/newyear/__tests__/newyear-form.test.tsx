@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 /** 신년 입력 화면이 틀린 값을 어떻게 알리고 맞는 값을 어디에 두는지 본다. 판정은 실제 서버 액션이 한다. */
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { submitNewyearInput } from "@/app/[locale]/newyear/actions";
 import { NewyearForm } from "@/components/newyear/NewyearForm";
 import { newyearCopy } from "@/components/newyear/newyear-copy";
 import { NewyearMyResult } from "@/components/newyear/NewyearMyResult";
+import { birthConsentCopy } from "@/i18n/birth-consent";
 import { NEWYEAR_INPUT_STORAGE_KEY } from "@/server/newyear/constants";
 
 const push = vi.hoisted(() => vi.fn());
@@ -23,10 +25,13 @@ beforeEach(() => {
   push.mockClear();
   window.sessionStorage.clear();
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+});
 
-function open(submit = submitNewyearInput) {
-  const { container } = render(<NewyearForm locale="ko" submit={submit} />);
+function open(submit = submitNewyearInput, props: Partial<ComponentProps<typeof NewyearForm>> = {}) {
+  const { container } = render(<NewyearForm locale="ko" submit={submit} {...props} />);
   const ux = (name: string) => container.querySelector<HTMLElement>(`[data-ux-key="ux.newyear_screens.01.${name}"]`);
   const input = (name: string) => ux(`${name}_field`) as HTMLInputElement;
   const fill = (values: Record<string, string>) => {
@@ -137,5 +142,49 @@ describe("맞는 입력", () => {
     screen.fill({ year: "1990", month: "5", day: "17" });
     await screen.send();
     expect(stored()).toEqual({ mode: "date", calendar: "solar", year: "1990", month: "5", day: "17", leap: false });
+  });
+});
+
+describe("동의를 받는 언어", () => {
+  const consent = { copy: birthConsentCopy("vi", "newyear")!, policyHref: "/en/legal/privacy" };
+  const box = (container: HTMLElement, name: string) => container.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+
+  it("칸을 다 체크하기 전에는 생년월일을 보내지 않고 빈 칸으로 옮긴다", async () => {
+    const submit = vi.fn(submitNewyearInput);
+    const screen = open(submit, { locale: "vi", consent });
+    screen.fill({ year: "1990", month: "5", day: "17" });
+    fireEvent.click(box(screen.container, "consentProcessing"));
+    await screen.send();
+    expect(submit).not.toHaveBeenCalled();
+    expect(stored()).toBeNull();
+    expect(screen.alert()).toBe(consent.copy.error);
+    expect(document.activeElement).toBe(box(screen.container, "consentTransfer"));
+
+    fireEvent.click(box(screen.container, "consentTransfer"));
+    expect(screen.alert()).toBeNull();
+    await screen.send();
+    // 베트남어 괘 글을 처음 불러오는 동안 기다린다.
+    await vi.waitFor(() => expect(push).toHaveBeenCalledExactlyOnceWith("/vi/newyear/me"));
+    expect(submit).toHaveBeenCalledOnce();
+    expect(stored()).toMatchObject({ mode: "date", year: "1990", consents: ["consentProcessing", "consentTransfer"] });
+  });
+
+  it("동의 없이 넣은 다른 언어의 입력을 들고 결과 화면에 와도 보내지 않는다", async () => {
+    window.sessionStorage.setItem(NEWYEAR_INPUT_STORAGE_KEY, JSON.stringify({ mode: "year", year: "1984" }));
+    const submit = vi.fn(submitNewyearInput);
+    const { container } = render(<NewyearMyResult locale="vi" kakaoKey={null} submit={submit} />);
+    await act(async () => undefined);
+    expect(submit).not.toHaveBeenCalled();
+    expect(container.querySelector("[data-newyear-state]")?.getAttribute("data-newyear-state")).toBe("error");
+  });
+
+  it("체크하고 넣은 입력은 결과 화면이 동의와 함께 다시 보낸다", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://crossfate.test");
+    const input = { mode: "year", year: "1984", consents: ["consentProcessing", "consentTransfer"] };
+    window.sessionStorage.setItem(NEWYEAR_INPUT_STORAGE_KEY, JSON.stringify(input));
+    const submit = vi.fn(submitNewyearInput);
+    render(<NewyearMyResult locale="vi" kakaoKey={null} submit={submit} />);
+    await act(async () => undefined);
+    expect(submit).toHaveBeenCalledExactlyOnceWith("vi", input);
   });
 });
