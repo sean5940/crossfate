@@ -51,9 +51,9 @@
     "right": "western",
     "tagline": "Both look at the moment you were born, but with different raw material",
     "difference": [
-      "Saju doesn't look at the sky directly. It turns the year, month, day and hour into symbols called stems and branches, then weighs how those symbols relate. The positions of the stars never enter the calculation.",
+      "Is Saju astrology? Loosely, yes, since both read the moment you were born. But Saju doesn't look at the sky directly. It turns the year, month, day and hour into symbols called stems and branches, then weighs how those symbols relate. The positions of the stars never enter the calculation.",
       "Western astrology looks at the actual sky. It calculates, in degrees, where the Sun and Moon were at that moment and what was rising over the eastern horizon.",
-      "That's why Western astrology needs your place of birth and Saju doesn't. The horizon differs from place to place, but the stems and branches are the same wherever you're born."
+      "That's why your place of birth matters in different ways. In Western astrology, the sign rising in the east changes from place to place, even at the same moment. Saju uses the place to shift the clock time to the local longitude before setting the hour pillar. You still get four pillars without it."
     ],
     "table": [
       {
@@ -84,7 +84,39 @@
     ],
     "whenLeft": "When you want to look at each area of life separately. It can tell things apart, like money going well while relationships get stuck.",
     "whenRight": "When you want to separate how you come across from how you feel inside. The Sun, Moon and rising sign each cover a different layer.",
-    "together": "Saju divides you by area of life, and Western astrology divides you into layers. Since they slice in different directions, looking at both scans a person both across and down."
+    "together": "Saju divides you by area of life, and Western astrology divides you into layers. Since they slice in different directions, looking at both scans a person both across and down. They start from different material, so neither one can grade the other.",
+    "metaTitle": "Saju vs Western astrology: What's the Difference? - Crossfate",
+    "heading": {
+      "pair": "Saju vs Western astrology:",
+      "question": "What's the difference?"
+    },
+    "description": "Is Saju astrology? Loosely, yes, but Saju reads the calendar and Western astrology reads the sky. See both next to Thai astrology and Numerology in one table.",
+    "shortAnswer": "Saju turns your birth date into eight characters and reads those. Western astrology reads where the Sun, Moon and planets stood when you were born.",
+    "systems": {
+      "lead": "Add Thai astrology and Numerology, and you have four different starting points.",
+      "rows": [
+        {
+          "system": "Saju",
+          "basedOn": "Eight characters converted from the birth year, month, day and hour",
+          "looksAt": "The element of each character and how the characters relate"
+        },
+        {
+          "system": "Western astrology",
+          "basedOn": "Positions of the Sun, Moon and planets at the birth moment",
+          "looksAt": "Sun sign, Moon, rising sign and other placements"
+        },
+        {
+          "system": "Thai astrology",
+          "basedOn": "Weekday of birth",
+          "looksAt": "Eight places filled in order, starting from the birth weekday"
+        },
+        {
+          "system": "Numerology",
+          "basedOn": "Digits of the birth date",
+          "looksAt": "The life path number you get by adding the digits down"
+        }
+      ]
+    }
   },
   {
     "slug": "thai-vs-western",

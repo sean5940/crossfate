@@ -10,11 +10,11 @@ import { isAbroadYearLocale, isBirthYearLocale } from "@/i18n/birth-year-locales
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { fmt } from "@/i18n/format";
-import { findCompare, compareNames } from "@/lib/compareGuide";
+import { compareHeading, compareMetaTitle, findCompare } from "@/lib/compareGuide";
 import { DATE_TOOL_ENTRIES, type DateTool } from "@/lib/date-tools/entries";
 import { sonnalMonthOf } from "@/lib/date-tools/sonnal";
 import { findLegal } from "@/lib/legal";
-import { findGuide } from "@/lib/systemGuide";
+import { findGuide, systemHeading, systemMetaTitle } from "@/lib/systemGuide";
 import { sonnalCalendar, sonnalDates, sonnalMonthName } from "@/server/date-tools/sonnal";
 import { abroadYearSeo } from "@/server/birth-year/abroad-view";
 import { birthYearPack } from "@/server/birth-year/packs";
@@ -112,12 +112,12 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "system": {
       const guide = findGuide(locale, page.slug ?? "");
       if (!guide) throw missing(page, locale);
-      return fmt(ui.systemPage.metaTitle, { name: guide.name });
+      return systemMetaTitle(locale, guide);
     }
     case "compare": {
       const guide = findCompare(locale, page.slug ?? "");
       if (!guide) throw missing(page, locale);
-      return fmt(ui.comparePage.metaTitle, compareNames(locale, guide));
+      return compareMetaTitle(locale, guide);
     }
     case "type": {
       const type = typeNames(locale)[typeKeyOf(page)];
@@ -228,12 +228,12 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "system": {
       const guide = findGuide(locale, page.slug ?? "");
       if (!guide) throw missing(page, locale);
-      return fmt(ui.systemPage.title, { name: guide.name });
+      return systemHeading(locale, guide);
     }
     case "compare": {
       const guide = findCompare(locale, page.slug ?? "");
       if (!guide) throw missing(page, locale);
-      return `${fmt(ui.comparePage.titlePair, compareNames(locale, guide))}${ui.comparePage.titleQuestion}`;
+      return Object.values(compareHeading(locale, guide)).join("");
     }
     case "type": {
       const type = typeNames(locale)[typeKeyOf(page)];

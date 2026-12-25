@@ -32,7 +32,7 @@ describe("이어서 읽기 표", () => {
     expect(validateClusterRelated()).toEqual([]);
     for (const locale of ["ko", "en"] as const) {
       const keys = listClusterPages(locale, ENV).map(clusterRefKey);
-      expect(keys).toHaveLength(20);
+      expect(keys).toHaveLength(18);
       expect(Object.keys(CLUSTER_RELATED[locale]).sort()).toEqual([...keys].sort());
     }
   });

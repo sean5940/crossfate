@@ -81,8 +81,9 @@ describe("next.config 의 redirects()", () => {
     vi.stubEnv("ENABLED_LOCALES", "ko,en,ja");
     const all = await nextConfig.redirects?.();
     const guide = guideRedirectsForConfig(ENV_KO_EN_JA);
-    expect(guide.length).toBe(6);
-    expect(all?.length).toBe(4 + 6 + 6);
+    // 합친 글 규칙 8개(한국어는 접두어 있는 주소까지 넷, 영어·일본어 둘씩)와 언어판 규칙 6개다.
+    expect(guide.length).toBe(8 + 6);
+    expect(all?.length).toBe(4 + 6 + 14);
     expect(all?.slice(0, 4).every((r) => "has" in r && r.destination.startsWith("https://crossfate.app/"))).toBe(true);
     expect(all?.slice(4, 10)).toEqual(santongRedirects());
     expect(all?.slice(10)).toEqual(guide);

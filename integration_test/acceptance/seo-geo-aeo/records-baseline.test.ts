@@ -9,6 +9,8 @@ import { readFileSync } from "node:fs";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { MERGED_GUIDES } from "@/server/guides/merged-guides";
+
 import { absoluteModulePath } from "../open-to-unlock/support/page-env";
 import { BASELINE_WEEKS, METRIC_PAIRS, PHASE_AFTER, PHASE_BASELINE, RECORDS_BASELINE, RECORDS_OK } from "./fixtures/records";
 import { attempt, errorText, mutate, problemsOf, recordMisses } from "./support/tc-helpers";
@@ -31,7 +33,7 @@ type Pair = { metric: string; instrument: string };
 const isPair = (row: Pair, pair: Pair) => row.metric === pair.metric && row.instrument === pair.instrument;
 
 describe("검색어 조사 기록", () => {
-  it("TC-seo-geo-aeo-021 검색어 조사 기록 20행이 한국어·영어 해설 글 20편과 하나씩 맞고 제목이 대상 검색어를 담는다", async () => {
+  it("TC-seo-geo-aeo-021 검색어 조사 기록 20행이 한국어·영어 해설 글과 합쳐진 글에 하나씩 맞고 제목이 대상 검색어를 담는다", async () => {
     const read = await attempt(() => readFileSync(absoluteModulePath(".planning/epics/seo-geo-aeo/query-research.md"), "utf8"));
     expect(read.ok, `query-research.md 읽기 ${read.ok ? "" : errorText(read.error)}`).toBe(true);
     const parsed = await attempt(async () => (await import("@/server/seo-ops/records")).parseQueryResearch(read.ok ? read.value : ""));
@@ -43,15 +45,18 @@ describe("검색어 조사 기록", () => {
     expect(source.ok, `getGuideArticles ${source.ok ? "" : errorText(source.error)}`).toBe(true);
     // 검색어 조사는 한국어와 영어 글만 했다. 그 밖의 언어 글은 한국어 글을 옮긴 것이라 조사 기록이 없다.
     const articles = (source.ok ? source.value : []).filter((a) => a.lang === "ko" || a.lang === "en");
-    expect(articles.length, "한국어·영어 글 수").toBe(20);
+    expect(articles.length, "한국어·영어 글 수").toBe(16);
     const keyOf = (x: { slug: string; lang: string }) => `${x.slug}|${x.lang}`;
-    expect(rows.map(keyOf).sort(), "(slug, lang) 집합").toEqual(articles.map(keyOf).sort());
+    // 조사 기록은 글 스무 편을 쓰던 때의 것이다. 그 뒤 체계 해설·비교 페이지에 합쳐진 두 글은 기록에만 남는다.
+    const merged = MERGED_GUIDES.flatMap(({ slug }) => [{ slug, lang: "ko" }, { slug, lang: "en" }]);
+    expect(rows.map(keyOf).sort(), "(slug, lang) 집합").toEqual([...articles, ...merged].map(keyOf).sort());
 
     for (const row of rows) {
       const label = keyOf(row);
       expect(row.targetQuery.trim().length, `${label} targetQuery`).toBeGreaterThan(0);
       expect(row.source.trim().length, `${label} source`).toBeGreaterThan(0);
       expect(row.researchedOn, `${label} researchedOn 꼴`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      if (merged.some((m) => keyOf(m) === label)) continue;
       const article = articles.find((a) => a.slug === row.slug && a.lang === row.lang);
       expect(row.targetQuery, `${label} targetQuery 가 글과 같다`).toBe(article?.targetQuery);
       expect(article?.title ?? "", `${label} 제목이 targetQuery 를 담는다`).toContain(row.targetQuery);

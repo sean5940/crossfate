@@ -34,7 +34,7 @@ describe("주소 줄이기", () => {
     expect(crawlPathOf("/", "ko")).toBe("/");
     expect(crawlPathOf("/en", "en")).toBe("/en");
     expect(crawlPathOf("/newyear/ddi/rat", "ko")).toBe("/newyear/ddi/rat");
-    expect(crawlPathOf("/ja/guides/what-is-saju", "ja")).toBe("/ja/guides/what-is-saju");
+    expect(crawlPathOf("/ja/guides/day-master", "ja")).toBe("/ja/guides/day-master");
     expect(crawlPathOf("/sitemap.xml", "ko")).toBe("/sitemap.xml");
   });
 

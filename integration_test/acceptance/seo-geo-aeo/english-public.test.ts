@@ -69,7 +69,7 @@ async function htmlLangOfLayout(locale: string): Promise<string> {
 describe("영어 공개 페이지", () => {
   it("TC-seo-geo-aeo-057 운영 언어 설정에서 영어 공개 페이지가 영어로 열린다", async () => {
     const englishGuides = getGuideArticles().filter((a) => a.lang === "en");
-    expect(englishGuides.length, "영어 해설 글 수").toBe(10);
+    expect(englishGuides.length, "영어 해설 글 수").toBe(8);
 
     const seo = await attempt(() => import("@/server/seo/page-seo"));
     const pub = await attempt(() => import("@/server/seo/public-pages"));

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { GuideIndexList } from "@/components/guides/GuideIndexList";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { enabledLocales, isEnabledLocale } from "@/i18n/config";
+import { guideIndexItems } from "@/server/guides/guide-index";
 import { guidesOf } from "@/server/guides/guide-routing";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { GUIDE_LANGS, isGuideLang, type GuideLang } from "@/server/guides/guide-types";
@@ -54,7 +55,7 @@ export default async function GuideIndexPage({ params }: Params) {
   return (
     <PageFrame locale={lang} pathname="/guides">
       <div className="max-w-2xl pt-4">
-        <GuideIndexList lang={lang} articles={guidesOf(getGuideArticles(), lang)} copy={GUIDE_UI_COPY[lang]} />
+        <GuideIndexList lang={lang} articles={guideIndexItems(lang)} copy={GUIDE_UI_COPY[lang]} />
       </div>
     </PageFrame>
   );
