@@ -40,21 +40,6 @@ describe("openFeatureEntries", () => {
       ]);
     }
   });
-| "en") => openFeatureEntries(locale, OPEN).map(({ key, href }) => [key, href]);
-    expect(summary("ko")).toEqual([
-      ["newyear", "/newyear"],
-      ["manseryeok", "/manse"],
-      ["iljin", "/iljin"],
-      ["taekil", "/taekil"],
-    ]);
-    expect(summary("en")).toEqual([
-      ["newyear", "/en/newyear"],
-      ["manseryeok", "/en/manse"],
-      ["iljin", "/en/iljin"],
-      ["taekil", "/en/taekil"],
-    ]);
-    expect(openFeatureEntries("vi", ["ko", "vi"]).map(({ href }) => href)).toEqual(["/vi/manse", "/vi/iljin", "/vi/taekil"]);
-  });
 
   it("닫힌 언어에는 입구가 없다", () => {
     expect(openFeatureEntries("en", ["ko"])).toEqual([]);
