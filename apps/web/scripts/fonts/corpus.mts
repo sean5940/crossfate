@@ -24,6 +24,9 @@ interface WholeText {
 
 /** 자기 칸 이름(「봇짐을 꾸리는」 「새벽지기」)이다. 태어난 날마다 달라 결과를 다 열어 볼 수 없다. */
 const CELL_NAMES: WholeText = { from: "packages/narrate/src/birth-cell", only: /(?:prefix|suffix): "([^"]+)"/g };
+/** 환갑·희수 같은 잔치 이름이다. 태어난 해를 넣어야 나온다. */
+const FEAST_NAMES: WholeText = { from: "apps/web/content/hwangap/ko.json", only: /"name": "([^"]+)"/g };
+/** 결과의 축 이름과 두 끝의 이름이다. */
 const AXIS_NAMES: WholeText = { from: "packages/axes/src/definitions.ts", only: /(?:label|negative|positive): "([^"]+)"/g };
 /** 종을 칠 때 바뀌는 글이다. 서른세 번을 다 쳐야 나오는 글도 있다. */
 const BELL_COPY: WholeText = { from: "apps/web/content/bell/copy" };
@@ -39,7 +42,7 @@ const WHOLE_TEXTS: Partial<Record<Face["name"], readonly WholeText[]>> = {
   "serif-500": [NAME_PICTURE, { from: "apps/web/content/zodiac-match/ui/ko.json", only: /"eye": "([^"]+)"/g }],
   "serif-700": [NAME_PICTURE, BELL_COPY, { from: "apps/web/content/bell/wish/ko.json" }],
   "sans-500": [CELL_NAMES, AXIS_NAMES],
-  "sans-700": [CELL_NAMES, AXIS_NAMES, BELL_COPY],
+  "sans-700": [CELL_NAMES, AXIS_NAMES, FEAST_NAMES, BELL_COPY],
 };
 /** 숫자와 이름 뒤에 붙는 조사다. 자료에는 자리 이름으로만 적혀 있다. */
 const JOSA = "은는이가을를과와";
