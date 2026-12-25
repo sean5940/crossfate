@@ -2,10 +2,10 @@
 
 const JSON_POST = { method: "POST", headers: { "content-type": "application/json" } } as const;
 
-/** 다시 물을 때까지의 시간(ms)이다. 1분 동안 변화가 없으면 뜸하게 묻고 5분이면 멈춘다(null). */
-export function roomPollDelay(idleMs: number): number | null {
+/** 다시 물을 때까지의 시간(ms)이다. 변화가 없을수록 뜸하게 묻되 멈추지는 않는다. 켜 둔 채 0시를 기다리는 사람이 있다. */
+export function roomPollDelay(idleMs: number): number {
   if (idleMs < 60_000) return 5_000;
-  return idleMs < 300_000 ? 20_000 : null;
+  return idleMs < 300_000 ? 20_000 : 60_000;
 }
 
 async function ask(url: string, init?: RequestInit): Promise<Record<string, unknown> | null> {

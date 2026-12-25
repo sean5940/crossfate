@@ -84,7 +84,7 @@ describe("주소와 묻는 때", () => {
     expect(sanitizePageUrl(`${origin}/bell`, origin)).toBe(`${origin}/bell`);
   });
 
-  it("1분까지 5초, 5분까지 20초마다 묻고 그 뒤에는 멈춘다", () => {
-    expect([0, 59_999, 60_000, 299_999, 300_000].map(roomPollDelay)).toEqual([5_000, 5_000, 20_000, 20_000, null]);
+  it("1분까지 5초, 5분까지 20초마다 묻고 그 뒤에는 1분마다 묻는다", () => {
+    expect([0, 59_999, 60_000, 299_999, 300_000].map(roomPollDelay)).toEqual([5_000, 5_000, 20_000, 20_000, 60_000]);
   });
 });

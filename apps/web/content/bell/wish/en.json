@@ -38,6 +38,10 @@
     "first": "Yours is the first slip with this wish",
     "none": "No one has tied this wish yet",
     "again": "You can tie another one tomorrow",
+    "already": "You’ve already tied today’s wish. You can tie another one tomorrow.",
+    "mine": "Back to my wish",
+    "this": "Tie this wish",
+    "retry": "Try tying it again",
     "join": "Tie this wish too",
     "sent": "Your friend’s wish",
     "joinSent": "Wish it together",
@@ -50,6 +54,8 @@
     "preview": "A friend sent you this wish. Ring the bell and tie the same one.",
     "secretText": "I made a wish I can’t put into words. Make one with me.",
     "save": "Save as a picture",
+    "saved": "Picture saved. If it didn’t save, press and hold the picture below.",
+    "savedAlt": "Your wish",
     "saveFailed": "We couldn’t make the picture. Please try again in a moment."
   },
   "about": {

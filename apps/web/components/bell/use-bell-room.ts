@@ -14,7 +14,12 @@ export interface BellRoom {
   /** 마지막으로 친 것이 서버에 닿지 않았는가 */
   failed: boolean;
   strike(): void;
+  /** 몇 초 안에 한 번 묻고 다시 자주 묻는다. 새해 0시처럼 모두가 함께 깨는 때에 부른다. */
+  askSoon(): void;
 }
+
+/** 모두가 함께 깨는 때에 요청이 한꺼번에 몰리지 않게 흩는 폭(ms)이다. */
+const SCATTER_MS = 4_000;
 
 export function useBellRoom({
   roomId,
@@ -38,6 +43,7 @@ export function useBellRoom({
   const mineRef = useRef(0);
   const confirmed = useRef(initial);
   const wakeRef = useRef<() => void>(() => {});
+  const askSoonRef = useRef<() => void>(() => {});
 
   const count = useCallback(
     (step: number) => {
@@ -70,8 +76,7 @@ export function useBellRoom({
     const schedule = () => {
       clearTimeout(timer);
       if (!live || document.visibilityState !== "visible" || confirmed.current >= goal) return;
-      const delay = roomPollDelay(Date.now() - changedAt);
-      if (delay !== null) timer = setTimeout(() => void poll(), delay);
+      timer = setTimeout(() => void poll(), roomPollDelay(Date.now() - changedAt));
     };
     const poll = async () => {
       const strikes = await readRoom(roomId);
@@ -94,6 +99,12 @@ export function useBellRoom({
       void poll();
     };
     wakeRef.current = wake;
+    askSoonRef.current = () => {
+      wake();
+      if (!live || confirmed.current >= goal) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => void poll(), Math.random() * SCATTER_MS);
+    };
     const start = setTimeout(() => {
       mineRef.current = readMine(roomId);
       setMine(mineRef.current);
@@ -108,5 +119,7 @@ export function useBellRoom({
     };
   }, [roomId, goal, onOthers]);
 
-  return { mine, failed, strike };
+  const askSoon = useCallback(() => askSoonRef.current(), []);
+
+  return { mine, failed, strike, askSoon };
 }

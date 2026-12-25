@@ -91,8 +91,6 @@ export function BellPlay({
   const router = useRouter();
 
   const countRef = useRef(passed);
-  /** 다음 타종이 새해 0시에 저절로 울리는 것이다. */
-  const newYearRef = useRef(false);
   const engineRef = useRef<BellEngine | null>(null);
   const soundRef = useRef<BellSound | null>(null);
   const bellRef = useRef<HTMLDivElement>(null);
@@ -102,7 +100,9 @@ export function BellPlay({
   const logRef = useRef<HTMLOListElement>(null);
 
   const roomId = room?.id ?? null;
-  const [opening, setOpening] = useState<"idle" | "busy" | "off">("idle");
+  const [opening, setOpening] = useState(false);
+  /** 여럿이 치는 종을 열지 못했다. 다시 누르는 동안에도 넘기는 단추를 남긴다. */
+  const [roomOff, setRoomOff] = useState(false);
 
   /** 종을 울리고 횟수를 `next` 로 맞춘다. 마지막 번째면 크게 울리고 빛이 돈다. */
   const ring = useCallback(
@@ -112,8 +112,7 @@ export function BellPlay({
       soundRef.current?.strike(strength);
       engineRef.current?.show(piecesOf(next, goal), strength);
       if (completes) engineRef.current?.shine();
-      sendBellSignal({ kind: "ring", power: strength, newYear: newYearRef.current });
-      newYearRef.current = false;
+      sendBellSignal({ kind: "ring", power: strength, newYear: false });
       countRef.current = next;
       setCount(next);
       setViewing(null);
@@ -141,7 +140,7 @@ export function BellPlay({
     },
     [goal],
   );
-  const { mine, failed, strike: strikeTogether } = useBellRoom({ roomId, goal, initial: passed, onOthers, onSettle });
+  const { mine, failed, strike: strikeTogether, askSoon } = useBellRoom({ roomId, goal, initial: passed, onOthers, onSettle });
 
   const onImpact = useCallback(
     (power: number) => {
@@ -151,12 +150,31 @@ export function BellPlay({
       vibrate(completes ? [90, 60, 180] : Math.round(30 + 50 * power));
       if (roomId === null) writeNumber(soloKey(goal), next);
       else if (before < goal) strikeTogether();
-      // 넘겨받은 횟수를 주소에서 뗀다. 남겨 두면 새로 고칠 때 방금 친 것이 사라진다.
-      if (window.location.search !== "") window.history.replaceState(null, "", window.location.pathname);
+      // 넘겨받은 횟수만 주소에서 뗀다. 남겨 두면 새로 고칠 때 방금 친 것이 사라진다. 친구의 소원 번호는 남긴다.
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("n")) {
+        url.searchParams.delete("n");
+        window.history.replaceState(null, "", url.pathname + url.search);
+      }
       setStruck(true);
     },
     [goal, ring, roomId, strikeTogether],
   );
+
+  /**
+   * 새해 0시의 타종이다. 소리와 빛만 내고 횟수와 아래쪽 글은 그대로 둔다. 소원을 고르던 사람의 칸이 밀리지 않고
+   * 여럿이 치는 종이 켜 둔 탭 수만큼 늘지 않는다.
+   */
+  const ringNewYear = () => {
+    // 가려진 탭에서는 움직임이 멈춰 있어 나중에 돌아왔을 때 뒤늦게 울린다.
+    if (document.visibilityState !== "visible") return;
+    askSoon();
+    engineRef.current?.echo(() => {
+      soundRef.current?.strike(1);
+      engineRef.current?.show(piecesOf(countRef.current, goal), 1);
+      sendBellSignal({ kind: "ring", power: 1, newYear: true });
+    });
+  };
 
   useEffect(() => {
     const striker = strikerRef.current, bell = bellRef.current, halo = haloRef.current, canvas = canvasRef.current;
@@ -227,6 +245,10 @@ export function BellPlay({
   const full = count >= goal;
   /** 여럿이 치는 종에서 내 몫을 다 쳤다. 다 찬 종은 몫과 상관없이 울려 볼 수 있다. */
   const turnOver = roomId !== null && !full && mine >= limit;
+  // 누르고 있는 동안 남이 마지막을 채우면 단추가 사라져 손을 뗀 것을 모른다. 당겨 둔 당목을 놓아준다.
+  useEffect(() => {
+    if (full || turnOver) engineRef.current?.cancel();
+  }, [full, turnOver]);
 
   /** 누르는 손짓 셋을 단추와 종이 함께 쓴다. */
   const press = {
@@ -295,15 +317,17 @@ export function BellPlay({
 
   /** 치던 횟수를 이어받은 종을 서버에 건다. 내가 친 만큼은 내 몫에서 뺀다. */
   const openRoom = async () => {
-    setOpening("busy");
+    setOpening(true);
     const strikes = countRef.current;
     const id = await createRoom(goal, strikes);
     if (id === null) {
-      setOpening("off");
+      setOpening(false);
+      setRoomOff(true);
       return;
     }
     writeMine(id, Math.min(limit, strikes));
-    router.push(`${new URL(pageUrl).pathname}/${id}`);
+    const wish = new URLSearchParams(window.location.search).get("w");
+    router.push(`${new URL(pageUrl).pathname}/${id}${wish === null ? "" : `?${new URLSearchParams({ w: wish })}`}`);
   };
 
   const draw = () => {
@@ -319,9 +343,12 @@ export function BellPlay({
   const sentWish = wishDoor?.sent ?? null;
   /** 다 찬 종에서는 소원지 걸기가 주인공이다. 오늘 이미 걸었으면 그림 저장이 주인공이다. */
   const wishFirst = wishDoor !== null && !wished;
-  /** 소원 링크가 곧 종 링크라서 소원지를 건 뒤에는 이쪽 단추를 내린다. 여럿이 치는 종은 다음 사람을 불러야 하므로 작게 남긴다. */
+  /**
+   * 소원 링크가 곧 종 링크라서 소원지를 건 뒤에는 이쪽 단추를 내린다. 여럿이 치는 종은 다음 사람을 불러야 하고
+   * 그 종을 열지 못했으면 주소로 넘기라고 알리므로 작게 남긴다.
+   */
   const share = (quiet: boolean) =>
-    wished && room === null ? null : (
+    wished && room === null && !roomOff ? null : (
       <BellShare copy={shareCopy} pageUrl={room?.url ?? pageUrl} strikes={count} goal={goal} kakaoKey={kakaoKey} quiet={quiet || wished} together={room !== null} />
     );
 
@@ -334,14 +361,7 @@ export function BellPlay({
             copy={copy.clock}
             lunarNewYears={lunarNewYears}
             wishesUntil={wishDoor === null ? null : WISH_LAST_DAY}
-            onNewYear={() => {
-              // 가려진 탭에서는 움직임이 멈춰 있어 나중에 돌아왔을 때 뒤늦게 울린다.
-              if (document.visibilityState !== "visible") return;
-              newYearRef.current = true;
-              // 여럿이 치는 종은 켜 둔 탭 수만큼 늘지 않게 소리와 빛만 낸다.
-              if (roomId === null) engineRef.current?.tap();
-              else engineRef.current?.echo(() => ring(countRef.current, 1));
-            }}
+            onNewYear={ringNewYear}
             onFinal={setFinalSeconds}
           />
         </div>
@@ -403,9 +423,12 @@ export function BellPlay({
             <div className="flex flex-col items-center text-center">
               <p className={`${KR_LABEL} text-(--kr-jagae)`}>{wishDoor?.sentLabel}</p>
               <p className={`${KR_BRAND} text-balance`}>{sentWish}</p>
-              <Button variant="link" onClick={() => sendBellSignal({ kind: "go", pick: false })} uxKey="ux.bell.01.wish_join">
-                {wishDoor?.join}
-              </Button>
+              {/* 다 찬 종에는 바로 아래에 같은 단추가 있다. */}
+              {full ? null : (
+                <Button variant="link" onClick={() => sendBellSignal({ kind: "go", pick: false })} uxKey="ux.bell.01.wish_join">
+                  {wishDoor?.join}
+                </Button>
+              )}
             </div>
           ) : line === undefined ? (
             <div className="text-center">
@@ -437,17 +460,20 @@ export function BellPlay({
           </>
         ) : !joined ? null : roomId !== null ? (
           share(false)
-        ) : opening === "off" ? (
-          <>
-            {share(false)}
-            <p role="status" className={`${KR_LABEL} text-center`}>
-              {copy.together.off}
-            </p>
-          </>
         ) : (
-          <Button onClick={() => void openRoom()} disabled={opening === "busy"} uxKey="ux.bell.01.together">
-            {copy.together.start}
-          </Button>
+          <>
+            {roomOff ? (
+              <>
+                {share(false)}
+                <p role="status" className={`${KR_LABEL} text-center`}>
+                  {copy.together.off}
+                </p>
+              </>
+            ) : null}
+            <Button variant={roomOff ? "secondary" : "primary"} onClick={() => void openRoom()} disabled={opening} uxKey="ux.bell.01.together">
+              {copy.together.start}
+            </Button>
+          </>
         )}
         {failed ? (
           <p role="alert" className={`${KR_LABEL} text-center`}>

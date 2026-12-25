@@ -5,7 +5,7 @@
  * 글을 받지 않고 고른 번호만 보낸다. 내가 건 것은 이 브라우저에만 남는다.
  * 줄을 불러오지 못하면 줄과 장수를 감추고 고르기·그림 저장·보내기만 남긴다. 종은 이 부품과 상관없이 늘 친다.
  */
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type JSX } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type JSX, type RefObject } from "react";
 
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { usePrefersReducedMotion } from "@/components/omikuji/use-reduced-motion";
@@ -14,18 +14,24 @@ import type { BellShareCopy, BellWishCopy } from "@/content/bell";
 import { bellWishPreviewSrc } from "@/lib/bell/art";
 import { onBellSignal, sendBellSignal } from "@/lib/bell/bell-signal";
 import { fillBell } from "@/lib/bell/fill";
-import { downloadBlob } from "@/lib/bell/picture";
-import { SECRET_WISH, currentRow, wishLayout, wishPaper, wishPlace, type WishLayout } from "@/lib/bell/wish";
+import { SECRET_WISH, WISH_LAST_DAY, currentRow, wishLayout, wishPaper, wishPlace, type WishLayout } from "@/lib/bell/wish";
 import { drawWishPicture } from "@/lib/bell/wish-picture";
 import { hangWish, localDay, readMyWish, readWishes, writeMyWish, type MyWish, type WishBoard } from "@/lib/bell/wish-room";
 import { nthWord, rowWord } from "@/lib/bell/wish-words";
 
 import { BELL_NIGHT } from "./bell-night";
 import { ShareLink, bellWishUrl } from "./BellShare";
+import { SavePicture } from "./SavePicture";
 import { createWishEngine, type WishEngine } from "./wish-engine";
 
 /** 보이는 탭에서만 이만큼마다 다시 묻는다. */
 const POLL_MS = 60_000;
+const LAST_DAY = localDay(new Date(WISH_LAST_DAY.year, WISH_LAST_DAY.month - 1, WISH_LAST_DAY.day));
+
+/** 누른 단추가 사라져도 초점이 갈 곳을 잃지 않게 옮긴다. 화면은 따로 움직이므로 여기서는 움직이지 않는다. */
+function focusSoon(target: RefObject<HTMLElement | null>): void {
+  requestAnimationFrame(() => target.current?.focus({ preventScroll: true }));
+}
 
 export function WishLine({
   copy,
@@ -54,30 +60,43 @@ export function WishLine({
   const [sending, setSending] = useState(false);
   /** 줄에서 눌러 본 소원. 친구가 보낸 소원도 여기서 펼친다. */
   const [reading, setReading] = useState<number | null>(sent);
-  /** 줄에 걸지 못할 때 고른 소원 */
+  /** 골랐지만 걸지 못한 소원. 줄이 살아나면 여기서 바로 건다. */
   const [kept, setKept] = useState<number | null>(null);
-  const [saveFailed, setSaveFailed] = useState(false);
   const [layout, setLayout] = useState<WishLayout>(() => wishLayout(390));
   const reduced = usePrefersReducedMotion();
 
   /** 지금 화면이 아는 날짜와 내 소원지다. 켜 둔 탭에서 날이 바뀌었는지 여기와 견준다. */
   const dayRef = useRef("");
   const mineRef = useRef<MyWish | null>(null);
+  /** 지금까지 들은 가장 큰 장수다. 장수는 줄지 않으므로 이보다 작은 답은 늦게 온 옛 답이다. */
+  const totalRef = useRef(0);
+  const pickingRef = useRef(false);
   const engineRef = useRef<WishEngine | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const holderRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const pickerRef = useRef<HTMLDivElement>(null);
+  const chooseRef = useRef<HTMLParagraphElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
 
   const off = trouble === "off";
   const row = board === null ? null : currentRow(board.total, board.recent);
   const doneToday = mine !== null && mine.day === today;
+  /** 화면에 내 것으로 보일 소원지다. 보내는 사이 날이 바뀌었으면 오늘 몫이 남아 있어도 방금 건 것을 보인다. */
+  const hungWish = doneToday || justHung ? mine : null;
   const mineAt = mine === null ? null : wishPlace(mine.ordinal);
   const wishText = (wish: number) => wishes[wish - 1] ?? "";
   const countOf = (wish: number) => board?.counts[wish - 1] ?? 0;
   const smooth = reduced ? "auto" : "smooth";
 
+  const choosePicking = useCallback((next: boolean) => {
+    pickingRef.current = next;
+    setPicking(next);
+  }, []);
+
   const show = useCallback((next: WishBoard, hungOrdinal?: number) => {
+    if (next.total < totalRef.current) return;
+    totalRef.current = next.total;
     const { row: number, wishes: papers } = currentRow(next.total, next.recent);
     engineRef.current?.setRow(number, papers, hungOrdinal === undefined ? undefined : wishPlace(hungOrdinal).nth - 1);
     setBoard(next);
@@ -95,6 +114,15 @@ export function WishLine({
     sendBellSignal({ kind: "today", hung: mineRef.current?.day === day });
   }, []);
 
+  /** 종 쪽 단추를 눌러 내려온다. 친구와 같이 걸러 왔으면 그사이 다른 종이를 읽었어도 친구의 소원을 다시 펼친다. */
+  const onGo = useEffectEvent((pick: boolean) => {
+    choosePicking(pick);
+    setReading(pick ? null : sent);
+    setKept(null);
+    sectionRef.current?.scrollIntoView({ block: "start", behavior: smooth });
+    focusSoon(pick ? chooseRef : resultRef);
+  });
+
   useEffect(() => {
     const canvas = canvasRef.current, holder = holderRef.current;
     if (canvas === null || holder === null) return;
@@ -107,9 +135,7 @@ export function WishLine({
     watcher.observe(holder);
     const unlisten = onBellSignal((signal) => {
       if (signal.kind === "go") {
-        setPicking(signal.pick);
-        if (signal.pick) setReading(null);
-        sectionRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+        onGo(signal.pick);
       } else if (signal.kind === "ring") {
         if (signal.newYear) {
           engine.brighten();
@@ -129,9 +155,12 @@ export function WishLine({
       if (!live) return;
       if (typeof next === "object") {
         known = true;
-        show(next);
-        setTrouble("none");
-      } else if (!known) setTrouble("off");
+        // 고르는 동안에는 위쪽 글과 줄을 그대로 둔다. 높이가 바뀌면 칸이 밀려 옆 소원이 눌린다.
+        if (!pickingRef.current) {
+          show(next);
+          setTrouble("none");
+        }
+      } else if (!known && !pickingRef.current) setTrouble("off");
       clearTimeout(timer);
       if (document.visibilityState === "visible") timer = setTimeout(() => void poll(), POLL_MS);
     };
@@ -158,60 +187,57 @@ export function WishLine({
   useEffect(() => engineRef.current?.setMine(mineSlot), [mineSlot]);
 
   const openPicker = () => {
-    setPicking(true);
+    choosePicking(true);
     setReading(null);
     setKept(null);
     requestAnimationFrame(() => pickerRef.current?.scrollIntoView({ block: "start", behavior: smooth }));
+    focusSoon(chooseRef);
   };
 
   const pick = async (wish: number) => {
     if (sending) return;
     setSending(true);
+    // 누른 때의 날짜로 남긴다. 답을 기다리는 사이 0시가 지나도 새해 첫날 몫은 그대로 있어야 한다.
+    const day = localDay(new Date());
     const next = await hangWish(wish);
     setSending(false);
-    setPicking(false);
+    choosePicking(false);
     sectionRef.current?.scrollIntoView({ block: "start", behavior: smooth });
-    if (next === "busy") {
-      setTrouble("busy");
-      setReading(wish);
-      return;
-    }
+    focusSoon(resultRef);
     setReading(null);
-    if (next === "off") {
+    if (typeof next === "string") {
       setKept(wish);
-      setTrouble("off");
+      setTrouble(next);
       return;
     }
-    const hungNow: MyWish = { wish, ordinal: next.total, day: localDay(new Date()) };
+    setKept(null);
+    const hungNow: MyWish = { wish, ordinal: next.total, day };
     writeMyWish(hungNow);
     mineRef.current = hungNow;
-    dayRef.current = hungNow.day;
+    countDay();
     setMine(hungNow);
-    setToday(hungNow.day);
     setJustHung(true);
     setTrouble("none");
     show(next, next.total);
-    sendBellSignal({ kind: "today", hung: true });
+    sendBellSignal({ kind: "today", hung: day === dayRef.current });
   };
 
   const placeText = (ordinal: number) => {
     const at = wishPlace(ordinal);
     return fillBell(hang.hung, { row: rowWord(locale, at.row), nth: nthWord(locale, at.nth) });
   };
-  const save = async (wish: number, ordinal: number | null) => {
+  const draw = (wish: number, ordinal: number | null) => {
     const fontFamily = getComputedStyle(document.documentElement).getPropertyValue("--kr-font-serif") || "serif";
     const { host, pathname } = new URL(pageUrl);
-    const blob = await drawWishPicture({
+    return drawWishPicture({
       wish,
       letter: { text: wishText(wish), rows: copy.rows?.[wish - 1] },
       place: ordinal === null ? line.heading : placeText(ordinal),
       address: host + pathname,
       fontFamily,
     });
-    setSaveFailed(blob === null);
-    if (blob !== null) downloadBlob(blob, "crossfate-wish.png");
   };
-  const keepOrSend = (wish: number, ordinal: number | null) => (
+  const keepOrSend = (wish: number, ordinal: number | null, quiet: boolean) => (
     <>
       <ShareLink
         copy={shareCopy}
@@ -220,13 +246,10 @@ export function WishLine({
         text={wish === SECRET_WISH ? share.secretText : fillBell(share.text, { wish: wishText(wish) })}
         image={bellWishPreviewSrc(locale, wish)}
         kakaoKey={kakaoKey}
-        quiet={false}
+        quiet={quiet}
         uxKeys={{ pass: "ux.bell.02.send", copy: "ux.bell.02.copy" }}
       />
-      <Button variant="secondary" onClick={() => void save(wish, ordinal)} uxKey="ux.bell.02.save">
-        {share.save}
-      </Button>
-      {saveFailed ? <p className={`${KR_LABEL} text-center`}>{share.saveFailed}</p> : null}
+      <SavePicture key={`${wish}-${ordinal}`} copy={share} draw={() => draw(wish, ordinal)} fileName="crossfate-wish.png" variant="secondary" uxKey="ux.bell.02.save" />
     </>
   );
   const sameText = (n: number) => fillBell(hang.same, { n });
@@ -245,7 +268,8 @@ export function WishLine({
         </>
       );
     }
-    if (doneToday && mine !== null) {
+    if (hungWish !== null) {
+      const mine = hungWish;
       return (
         <>
           <p className={`${KR_LABEL} text-(--kr-jagae)`}>{placeText(mine.ordinal)}</p>
@@ -297,7 +321,8 @@ export function WishLine({
                   aria-label={fillBell(line.paper, { nth: nthWord(locale, i + 1), wish: wishText(wish) })}
                   aria-pressed={reading === wish}
                   onClick={() => {
-                    setPicking(false);
+                    choosePicking(false);
+                    setKept(null);
                     setReading(reading === wish ? null : wish);
                   }}
                   className="absolute touch-manipulation [-webkit-tap-highlight-color:transparent]"
@@ -311,19 +336,50 @@ export function WishLine({
       </div>
 
       <div className="relative mx-auto grid max-w-[560px] grid-cols-[minmax(0,1fr)] gap-3 px-5" style={{ marginTop: spare }}>
-        <div role="status" className="flex min-h-[88px] flex-col items-center justify-center gap-1 text-center">
+        <div ref={resultRef} role="status" tabIndex={-1} className="flex min-h-[88px] flex-col items-center justify-center gap-1 text-center">
           {message()}
         </div>
         {kept === null || picking ? null : (
           <>
-            {keepOrSend(kept, null)}
+            {/* 줄이 살아나도 단추 자리는 그대로다. 누르려던 단추가 거는 단추로 바뀌지 않는다. */}
+            <Button variant={off ? "secondary" : "primary"} onClick={() => void pick(kept)} disabled={sending} uxKey="ux.bell.02.retry">
+              {trouble === "none" ? hang.this : hang.retry}
+            </Button>
+            {keepOrSend(kept, null, !off)}
             <Button variant="secondary" onClick={openPicker} uxKey="ux.bell.02.other">
               {hang.other}
             </Button>
+            {privacy}
+          </>
+        )}
+        {hungWish === null || picking || kept !== null ? null : (
+          <>
+            {reading === null ? null : (
+              <>
+                {doneToday && today < LAST_DAY ? <p className={`${KR_LABEL} text-center text-balance text-(--kr-text-muted)`}>{hang.already}</p> : null}
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setReading(null);
+                    focusSoon(resultRef);
+                  }}
+                  uxKey="ux.bell.02.mine"
+                >
+                  {hang.mine}
+                </Button>
+                <p className={`${KR_LABEL} mt-2 text-center text-balance`}>
+                  <span className="text-(--kr-jagae)">{placeText(hungWish.ordinal)}</span>
+                  <br />
+                  {wishText(hungWish.wish)}
+                </p>
+              </>
+            )}
+            {keepOrSend(hungWish.wish, hungWish.ordinal, false)}
+            {doneToday && reading === null && today < LAST_DAY ? <p className={`${KR_LABEL} text-center text-(--kr-text-muted)`}>{hang.again}</p> : null}
           </>
         )}
         {!canPick || picking || kept !== null ? null : reading === null ? (
-          <Button onClick={openPicker} uxKey="ux.bell.02.open">
+          <Button variant={hungWish === null ? "primary" : "secondary"} onClick={openPicker} uxKey="ux.bell.02.open">
             {off ? hang.choosing : hang.open}
           </Button>
         ) : (
@@ -337,17 +393,13 @@ export function WishLine({
             {privacy}
           </>
         )}
-        {doneToday && mine !== null && reading === null && kept === null ? (
-          <>
-            {keepOrSend(mine.wish, mine.ordinal)}
-            <p className={`${KR_LABEL} text-center text-(--kr-text-muted)`}>{hang.again}</p>
-          </>
-        ) : null}
       </div>
 
       {picking && canPick ? (
         <div ref={pickerRef} className="mx-auto max-w-[640px] scroll-mt-4 px-5">
-          <p className={`${KR_BRAND} mb-3 text-center`}>{hang.choose}</p>
+          <p ref={chooseRef} tabIndex={-1} className={`${KR_BRAND} mb-3 text-center`}>
+            {hang.choose}
+          </p>
           <ul className="grid grid-cols-[repeat(5,minmax(0,1fr))] gap-[2px] bg-(--kr-seam-line) p-[2px]">
             {wishes.map((text, i) => (
               <li key={text} className={i % 4 === 0 || i % 4 === 3 ? "col-span-3" : "col-span-2"}>
