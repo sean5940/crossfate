@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { computeDateTool } from "@/components/date-tools/compute";
 import { STEM_IDS, STEMS } from "@/content/date-tools/codes";
 import { loadDateTools } from "@/lib/date-tools/load";
-import { dayCardImage, parseSharedDay, sharedDayHref } from "@/lib/date-tools/shared-day";
+import { DAY_CARD_VERSION, dayCardImage, parseSharedDay, sharedDayHref } from "@/lib/date-tools/shared-day";
 
 async function manse(todayKst: string, birth: { date: string; time?: string; gender?: "male" | "female" }) {
   const computed = computeDateTool(await loadDateTools(), {
@@ -60,7 +60,7 @@ describe("일간 카드 주소", () => {
     for (const [index, id] of STEM_IDS.entries()) {
       expect(sharedDayHref("ko", id)).toBe(`/manse?day=${id}`);
       expect(sharedDayHref("en", id)).toBe(`/en/manse?day=${id}`);
-      expect(dayCardImage("ja", id)).toBe(`/og/ja/manse-${id}.jpg`);
+      expect(dayCardImage("ja", id)).toBe(`/og/ja/manse-${id}.jpg?v=${DAY_CARD_VERSION}`);
       expect(parseSharedDay(id)).toBe(STEMS[index]);
     }
   });
