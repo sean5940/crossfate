@@ -26,7 +26,8 @@ export interface OneTapPerson {
 /**
  * 한 사람에 결과 하나씩, 먼저 만든 사람부터 낸다. 처음 만든 결과가 자기 것일 때가 많다.
  *
- * 생일과 닉네임이 같으면 한 사람이고 고쳐 넣은 쪽이 맞으므로 가장 나중 결과를 쓴다.
+ * 단추에 적는 글이 같으면 한 사람이다. 닉네임이 있으면 닉네임이고 없으면 태어난 달과 날이다. 같은 글의 단추가 둘이면 고를 수 없다.
+ * 고쳐 넣은 쪽이 맞으므로 가장 나중 결과를 쓴다.
  * 이름을 비운 결과는 생일이 같은 이름 있는 사람의 것으로 본다. 차례에만 쓰고 단추에는 이름 있는 결과를 낸다.
  */
 export function pickOneTapReadings(inviter: StoredReading, mine: readonly StoredReading[]): StoredReading[] {
@@ -40,7 +41,8 @@ export function pickOneTapReadings(inviter: StoredReading, mine: readonly Stored
   const people = new Map<string, StoredReading[]>();
   for (const reading of oldestFirst) {
     const { date } = reading.input;
-    const person = JSON.stringify([date, cleanNickname(reading.nickname) ?? nameOn.get(date) ?? null]);
+    const name = cleanNickname(reading.nickname) ?? nameOn.get(date);
+    const person = name === undefined ? `date:${date.slice(5)}` : `name:${name}`;
     people.set(person, [...(people.get(person) ?? []), reading]);
   }
 

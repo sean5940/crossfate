@@ -35,6 +35,17 @@ describe("바로 보기에 낼 사람 고르기", () => {
     expect(idsOf([made("blank", 2, "1990-07-07"), made("named", 3, "1990-07-07", "나래")])).toEqual(["named"]);
   });
 
+  it("이름이 같고 생일만 고쳐 넣었으면 가장 나중 결과 하나만 낸다", () => {
+    expect(idsOf([made("typo", 2, "1990-07-08", "나래"), made("fixed", 3, "1990-07-07", "나래"), made("mom", 4, "1965-05-05", "엄마")])).toEqual([
+      "fixed",
+      "mom",
+    ]);
+  });
+
+  it("이름이 없고 태어난 해만 고쳐 넣었으면 가장 나중 결과 하나만 낸다", () => {
+    expect(idsOf([made("typo", 2, "1991-07-07"), made("fixed", 3, "1990-07-07")])).toEqual(["fixed"]);
+  });
+
   it("생일이 같아도 이름이 다르면 다른 사람이다", () => {
     expect(idsOf([made("one", 2, "1990-07-07", "나래"), made("two", 3, "1990-07-07", "다솜")])).toEqual(["one", "two"]);
   });
