@@ -10,11 +10,10 @@ import {
   KR_READING,
   KrPiece,
 } from "@/components/newyear/kr-ui";
-import { fillCopy, kitAlt, newyearCopy, newyearExplain } from "@/components/newyear/newyear-copy";
+import { fillCopy, kitAlt, newyearCopy, newyearDdiCopy } from "@/components/newyear/newyear-copy";
 import { NewyearDdiCta } from "@/components/newyear/NewyearDdiCta";
+import { NewyearExplain } from "@/components/newyear/NewyearExplain";
 import { NewyearBar, NewyearHeadPanel } from "@/components/newyear/NewyearHead";
-import en from "@/i18n/en/newyear-ddi.json";
-import ko from "@/i18n/ko/newyear-ddi.json";
 import { publicPath } from "@/i18n/public-path";
 import {
   DDI_HANJA,
@@ -38,8 +37,7 @@ const uxKey = (name: string) => `ux.newyear_screens.03.${name}`;
 export function NewyearDdiSheet({ locale, slug }: { locale: NewyearLocale; slug: DdiSlug }) {
   const branch = DDI_SLUGS.indexOf(slug);
   const copy = newyearCopy(locale);
-  const ddi = (locale === "en" ? en : ko).newyear.ddi;
-  const explain = newyearExplain(locale);
+  const ddi = newyearDdiCopy(locale);
   const texts = newyearTexts(locale);
   const stage = targetYearStage(branch);
   const reading = texts.ddiYearReading(branch, NEWYEAR_TARGET_YEAR, stage, false);
@@ -54,8 +52,8 @@ export function NewyearDdiSheet({ locale, slug }: { locale: NewyearLocale; slug:
   return (
     <div className="relative">
       <NewyearBar locale={locale} backHref={home} backUxKey={uxKey("back")} />
-      {/* 넓은 폭은 머리줄 오른쪽 빈 자리로 올려 열두 띠와 출생 해가 첫 화면 안에 들어오게 한다. */}
-      <nav aria-label={ddi.crumbLabel} className="min-[1100px]:absolute min-[1100px]:top-1.5 min-[1100px]:right-0">
+      {/* 넓은 폭은 머리줄의 뒤로 가기 옆으로 올려 열두 띠와 출생 해가 첫 화면 안에 들어오게 한다. */}
+      <nav aria-label={ddi.crumbLabel} className="min-[1100px]:absolute min-[1100px]:top-1.5 min-[1100px]:left-28">
         <ol className={`${KR_CAPTION} flex flex-wrap items-center gap-x-2 text-(--kr-text-muted)`}>
           <li>
             <Link href={home} prefetch={false} className="inline-flex min-h-11 min-w-11 items-center underline underline-offset-4">
@@ -125,16 +123,7 @@ export function NewyearDdiSheet({ locale, slug }: { locale: NewyearLocale; slug:
       </div>
 
       <footer className="mt-0.5 min-[1100px]:max-w-[936px]">
-        {explain === null ? null : (
-          <KrPiece tone="ssuk">
-            <h2 className={KR_BRAND}>{explain.title}</h2>
-            <ul className={`${KR_LABEL} mt-2 grid gap-2`}>
-              <li>{explain.tojeong}</li>
-              <li>{explain.samjae}</li>
-              <li>{explain.seol}</li>
-            </ul>
-          </KrPiece>
-        )}
+        <NewyearExplain locale={locale} />
         <p className={`${KR_CAPTION} px-5 pt-5`}>{reading.disclaimer}</p>
       </footer>
     </div>

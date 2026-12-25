@@ -2,7 +2,9 @@ import { KR_BODY, KR_CAPTION, KrWeave } from "@/components/newyear/kr-ui";
 import { NewyearEntryLink } from "@/components/newyear/NewyearEntryLink";
 import { newyearCopy } from "@/components/newyear/newyear-copy";
 import { patchClass } from "@/components/ui/Patch";
-import type { NewyearLocale } from "@/server/newyear/texts";
+import type { NewyearLocale } from "@/i18n/newyear-locales";
+// 이 모듈이 서버 쪽 `newyear-copy` 에 한국어·영어 밖 언어의 문구를 채운다.
+import "@/server/newyear/locale-packs";
 
 const UX_KEY = "ux.result_expectation_gap_2.01.next_newyear";
 

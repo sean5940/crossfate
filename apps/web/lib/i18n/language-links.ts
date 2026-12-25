@@ -3,6 +3,7 @@
  */
 import { DEFAULT_LOCALE, enabledLocales, isSupportedLocale, type AppLocale, type SupportedLocale } from "@/i18n/config";
 import type { OperatorLocale } from "@/i18n/locale-route";
+import { isNewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { isSantongLocale } from "@/i18n/santong-locales";
 import { getGuideArticles } from "@/server/guides/guide-source";
@@ -74,7 +75,7 @@ const COMMON_ROUTES = [
   "/type/[slug]",
 ] as const;
 
-/** 한국어와 영어에 다 있는 화면이다. 결제·약관·신년 운세·해설 글은 두 언어에만 있다. */
+/** 한국어와 영어에 다 있는 화면이다. 결제·약관·해설 글은 두 언어에만 있다. */
 const SHARED_ROUTES = [
   ...COMMON_ROUTES,
   "/guides",
@@ -82,20 +83,24 @@ const SHARED_ROUTES = [
   "/legal/[slug]",
   "/legal/[slug]/editions/[date]",
   "/match/[id]/checkout",
-  "/newyear",
-  "/newyear/ddi/[slug]",
-  "/newyear/family",
-  "/newyear/me",
-  "/newyear/r/[token]",
   "/result/[id]/checkout",
 ] as const;
 
 /** 산통 뽑기 화면이다. 번역을 마친 언어에만 있다(i18n/santong-locales.ts). */
 const SANTONG_ROUTES = ["/santong", "/santong/result/[day]/[n]", "/santong/s/[shareId]"] as const;
 
-/** 공통 화면에 그 언어가 가진 산통 화면을 더한다. */
+/** 신년 운세 화면이다. 번역을 마친 언어에만 있다(i18n/newyear-locales.ts). */
+const NEWYEAR_ROUTES = [
+  "/newyear",
+  "/newyear/ddi/[slug]",
+  "/newyear/family",
+  "/newyear/me",
+  "/newyear/r/[token]",
+] as const;
+
+/** 공통 화면에 그 언어가 가진 산통·신년 화면을 더한다. */
 function translatedRoutes(locale: OperatorLocale): readonly string[] {
-  return isSantongLocale(locale) ? [...COMMON_ROUTES, ...SANTONG_ROUTES] : COMMON_ROUTES;
+  return [...COMMON_ROUTES, ...(isSantongLocale(locale) ? SANTONG_ROUTES : []), ...(isNewyearLocale(locale) ? NEWYEAR_ROUTES : [])];
 }
 
 /**
@@ -107,6 +112,7 @@ export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string
   ko: [
     ...SHARED_ROUTES,
     ...SANTONG_ROUTES,
+    ...NEWYEAR_ROUTES,
     "/group/[id]",
     "/group/[id]/checkout",
     "/group/[id]/join",
@@ -117,7 +123,7 @@ export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string
     "/taekil/sonnal/[month]",
     "/type",
   ],
-  en: [...SHARED_ROUTES, ...SANTONG_ROUTES],
+  en: [...SHARED_ROUTES, ...SANTONG_ROUTES, ...NEWYEAR_ROUTES],
   ja: translatedRoutes("ja"),
   "zh-hant": translatedRoutes("zh-hant"),
   th: translatedRoutes("th"),

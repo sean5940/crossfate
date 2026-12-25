@@ -70,6 +70,7 @@
     },
     "share": {
       "title": "Share your result",
+      "resultTitle": "{year} New Year fortune · {name}",
       "kakao": "Send on KakaoTalk",
       "webShare": "Share my result",
       "copyPrimary": "Copy result link",
