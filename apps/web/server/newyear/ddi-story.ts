@@ -24,7 +24,11 @@ export interface DdiStory {
 }
 
 /** 띠 쪽의 긴 글을 마지막으로 고친 날이다. 화면·구조화 데이터·사이트맵이 함께 읽는다. 글이 없는 언어는 날짜도 없다. */
-export const DDI_STORY_UPDATED: Readonly<Partial<Record<NewyearLocale, string>>> = { ko: "2026-12-25" };
+export const DDI_STORY_UPDATED: Readonly<Partial<Record<NewyearLocale, string>>> = {
+  ko: "2026-12-25",
+  en: "2026-12-25",
+  ja: "2026-12-25",
+};
 
 /** 모음 쪽을 마지막으로 고친 날이다. */
 export const DDI_HUB_UPDATED = "2026-12-25";
@@ -104,6 +108,10 @@ export function solarMonthText(locale: NewyearLocale, year: number, month: numbe
   const { monthRange } = ddiStoryCopy(locale).story;
   return monthRange.replace("{from}", first).replace("{to}", dateFormat(locale, day).format(to));
 }
+
+/** 문장을 한 문단으로 잇는다. 일본어와 중국어는 문장 사이를 띄지 않는다. */
+export const joinSentences = (locale: NewyearLocale, sentences: readonly string[]): string =>
+  sentences.join(locale === "ja" || locale === "zh-hant" ? "" : " ");
 
 /** 「2026년 12월 25일 고침」 */
 export function updatedText(locale: NewyearLocale, date: string): string {
