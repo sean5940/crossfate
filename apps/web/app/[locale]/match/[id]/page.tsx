@@ -512,7 +512,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
         {visitorFirst && (
           <VisitorMatchButton
             locale={locale}
-            variant="primary"
+            variant="secondary"
             uxKey={recipientUxKey("02", "visitor_button_end")}
             className="mt-6"
           />

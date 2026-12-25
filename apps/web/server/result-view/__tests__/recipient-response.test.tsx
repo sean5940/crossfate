@@ -407,6 +407,8 @@ describe("받은 사람에게 맞춘 화면", () => {
       expect(part(visitor.html, key)?.getAttribute("href"), key).toBe(`${prefix}/birth?start=match`);
     }
     expect(visitor.order).toEqual([...front(visitor.week), visitorMatch, people, report, ...back(visitor.week), share, visitorEnd]);
+    expect(visitor.filled, "채운 단추는 위쪽 하나다").toHaveLength(1);
+    expect(part(visitor.html, "02.visitor_button_end")?.getAttribute("data-ui")).toBe("button-secondary");
 
     const invited = await open("r-b");
     expect(invited.order).toEqual([...front(invited.week), guest, people, report, ...back(invited.week), share, link("r-b"), remove]);
