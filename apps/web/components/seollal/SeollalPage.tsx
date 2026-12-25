@@ -42,7 +42,7 @@ export function SeollalPage({ locale, now }: { locale: SeollalLocale; now: Date 
           </Section>
         )}
         {view.train ? <Train /> : null}
-        <Prepare locale={locale} shows={view.prepare} />
+        <Prepare locale={locale} shows={view.prepare} ipchun={view.ipchun} />
         <Section id="ahead" title={copy.ahead.title}>
           <KrTable uxKey={key("ahead")} columns={copy.ahead.columns} rows={view.aheadRows} />
           <p className={`${KR_CAPTION} mt-2`}>{copy.ahead.note}</p>
@@ -137,14 +137,14 @@ function Train(): JSX.Element {
   );
 }
 
-function Prepare({ locale, shows }: { locale: SeollalLocale; shows: SeollalView["prepare"] }): JSX.Element | null {
+function Prepare({ locale, shows, ipchun }: { locale: SeollalLocale; shows: SeollalView["prepare"]; ipchun: boolean }): JSX.Element | null {
   const { title, items, after } = SEOLLAL_COPY.prepare;
   if (shows === null) return null;
   if (shows === "daeboreum") return <Task locale={locale} item={after} />;
   return (
     <Section id="prepare" title={title}>
       <ul className="mt-3 border-t border-(--kr-seam-line)">
-        {items.map((item) => (
+        {items.filter(({ id }) => ipchun || id !== "ipchun").map((item) => (
           <li key={item.id} className="border-b border-(--kr-seam-line) pt-3">
             <Task locale={locale} item={item} />
           </li>

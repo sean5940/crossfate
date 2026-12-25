@@ -8,6 +8,7 @@ import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KR_RE
 import { KrFaq } from "@/components/newyear/KrFaq";
 import { KrTable, TABLE_CELL, TABLE_HEAD } from "@/components/newyear/KrTable";
 import { DAEBOREUM_COPY, type Place } from "@/content/daeboreum";
+import { IPCHUN_TEXTS } from "@/content/ipchun/seo";
 import { jeolgiTexts } from "@/content/jeolgi/seo";
 import type { DaeboreumLocale } from "@/i18n/daeboreum-locales";
 import { fmt } from "@/i18n/format";
@@ -294,6 +295,7 @@ function More({ locale, now }: { locale: DaeboreumLocale; now: Date }): JSX.Elem
     ...(isBellSeason(now) ? [{ name: "bell", page: "bell", label: more.bell }] : []),
     { name: "calendar", page: "calendar:2027", label: more.calendar },
     { name: "jeolgi", page: "jeolgi", label: jeolgiTexts(locale).listName },
+    { name: "ipchun", page: "ipchun", label: IPCHUN_TEXTS.entry },
     { name: "lunar", page: "lunar", label: more.lunar },
   ].flatMap(({ name, page, label }) => {
     const href = findPublicPage(page)?.paths.get(locale);

@@ -35,6 +35,7 @@ import { SONNAL_MONTHS, sonnalHref } from "@/lib/date-tools/sonnal";
 import { GANJI_PATH } from "@/lib/ganji/paths";
 import { HWANGAP_PATH } from "@/lib/hwangap/paths";
 import { LEGAL_SLUGS, legalDocs } from "@/lib/legal";
+import { IPCHUN_PATH } from "@/lib/ipchun/paths";
 import { JEOLGI_PATH } from "@/lib/jeolgi/paths";
 import { JESA_49JAE_PATH, JESA_JIBANG_PATH, JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
 import { KOREAN_NAME_HOW_PATH, KOREAN_NAME_PATH } from "@/lib/korean-name/paths";
@@ -99,6 +100,7 @@ export type PublicPageKind =
   | "jesa_jibang"
   | "jesa_49jae"
   | "jeolgi"
+  | "ipchun"
   | "ganji";
 
 export interface PublicPage {
@@ -158,6 +160,7 @@ export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | read
   jesa: JESA_LOCALES,
   jesa_49jae: JESA_LOCALES,
   jeolgi: JEOLGI_LOCALES,
+  ipchun: JEOLGI_LOCALES,
   ganji: GANJI_LOCALES,
 };
 
@@ -316,7 +319,7 @@ export function listPublicPages(env?: Env): readonly PublicPage[] {
   const seollalPaths = new Map(localesOf("seollal").map((l) => [l, publicPath(l, SEOLLAL_PATH)]));
   if (seollalPaths.size > 0) pages.push(entry("seollal", "seollal", null, seollalPaths));
 
-  for (const [kind, path] of [["jesa_sang", JESA_SANG_PATH], ["jesa", JESA_PATH], ["jesa_jibang", JESA_JIBANG_PATH], ["jesa_49jae", JESA_49JAE_PATH], ["jeolgi", JEOLGI_PATH], ["ganji", GANJI_PATH]] as const) {
+  for (const [kind, path] of [["jesa_sang", JESA_SANG_PATH], ["jesa", JESA_PATH], ["jesa_jibang", JESA_JIBANG_PATH], ["jesa_49jae", JESA_49JAE_PATH], ["jeolgi", JEOLGI_PATH], ["ipchun", IPCHUN_PATH], ["ganji", GANJI_PATH]] as const) {
     const paths = new Map(localesOf(kind).map((l) => [l, publicPath(l, path)]));
     if (paths.size > 0) pages.push(entry(kind, kind, null, paths));
   }

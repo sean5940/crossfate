@@ -19,6 +19,7 @@ import { calendarCopy } from "@/content/calendar";
 import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import { STEM_ELEMENT, stemIdOf, type Stem } from "@/content/date-tools/codes";
 import { manseDayCopy } from "@/content/date-tools/manse/day";
+import { IPCHUN_TEXTS } from "@/content/ipchun/seo";
 import { jeolgiTexts } from "@/content/jeolgi/seo";
 import { jesaPageTexts } from "@/content/jesa/page-texts";
 import type { JesaPageKind } from "@/content/jesa/seo";
@@ -43,6 +44,7 @@ import { fmt } from "@/i18n/format";
 import { isKoreanNameIndexedLocale, type KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { isGanjiLocale } from "@/i18n/ganji-locales";
 import { isJeolgiLocale } from "@/i18n/jeolgi-locales";
+import { IPCHUN_SHEETS } from "@/lib/ipchun/sheets";
 import { isLunarLocale } from "@/i18n/lunar-locales";
 import { isMatchPageLocale } from "@/i18n/match-page-locales";
 import { getMessages } from "@/i18n/messages";
@@ -280,6 +282,12 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
     if (!isJeolgiLocale(locale)) throw new Error(`${locale} 의 절기 글이 없습니다`);
     const { shareTitle, shareLine } = jeolgiTexts(locale);
     return { file: fileOf(page), title: shareTitle, line: shareLine, art: { kind: "year", year: NEWYEAR_TARGET_YEAR } };
+  },
+  // 입춘첩은 해가 바뀌어도 같다. 제목과 옆 글에 날짜를 넣지 않는다.
+  ipchun: (page) => {
+    const [phrase] = IPCHUN_SHEETS;
+    if (phrase === undefined) throw new Error("글자의 윤곽선이 갖춰진 입춘첩이 없습니다");
+    return { file: fileOf(page), title: IPCHUN_TEXTS.shareTitle, line: IPCHUN_TEXTS.shareLine, art: { kind: "ipchun", phrase: phrase.id } };
   },
   ganji: (page, locale) => {
     if (!isGanjiLocale(locale)) throw new Error(`${locale} 의 육십갑자 글이 없습니다`);

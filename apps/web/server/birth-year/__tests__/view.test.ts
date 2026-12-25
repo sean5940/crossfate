@@ -108,6 +108,10 @@ describe("2028년 소개", () => {
     expect(view.turn.note).toBe("2028년 입춘 시각은 한국천문연구원 값이에요. 공식 달력이 나오면 조금 바뀔 수 있어요.");
   });
 
+  it("검색에 나가는 설명도 같은 시각을 말한다", () => {
+    expect(birthYearSeo("ko", { kind: "year", year: 2028 }, CHRISTMAS).description).toContain("오후 4시 31분");
+  });
+
   it("소개 쪽이 있는 해마다 절기 쪽에 값이 있으면 두 시각이 같다", () => {
     const both = YEAR_INFO_YEARS.flatMap((year) => {
       const term = termIn(year, "ipchun");

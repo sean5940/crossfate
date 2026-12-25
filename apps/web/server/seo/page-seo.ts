@@ -14,6 +14,7 @@ import { DAEBOREUM_ENTRY } from "@/content/daeboreum/entry";
 import { ganjiTexts } from "@/content/ganji/seo";
 import { SEOLLAL_ENTRY } from "@/content/seollal/entry";
 import { HWANGAP_COPY } from "@/content/hwangap";
+import { IPCHUN_TEXTS } from "@/content/ipchun/seo";
 import { jeolgiTexts } from "@/content/jeolgi/seo";
 import { jesaPageTexts } from "@/content/jesa/page-texts";
 import type { JesaPageKind, JesaTexts } from "@/content/jesa/seo";
@@ -64,6 +65,7 @@ import { isNewyearCardLocale } from "@/i18n/newyear-card-locales";
 import { isNewyearGreetingsLocale } from "@/i18n/newyear-greetings-locales";
 import { isNewyearLocale, type NewyearLocale } from "@/i18n/newyear-locales";
 import { DDI_SLUGS, ddiBirthYears, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
+import { ipchunSeo } from "@/server/ipchun/seo";
 import { jeolgiSeo } from "@/server/jeolgi/seo";
 import { newyearDdiName } from "@/server/newyear/ddi-names";
 import { ddiStoryCopy } from "@/server/newyear/ddi-story";
@@ -161,6 +163,7 @@ function zodiacMatchText(page: PublicPage, locale: SiteLocale): { title: string;
 export function publicPageListName(page: PublicPage, locale: SiteLocale): string {
   if (page.kind === "newyear_greetings" || page.kind === "hwangap" || page.kind === "daeboreum" || page.kind === "seollal") return publicPageHeading(page, locale);
   if (page.kind === "jeolgi" && isJeolgiLocale(locale)) return jeolgiTexts(locale).listName;
+  if (page.kind === "ipchun") return IPCHUN_TEXTS.listName;
   if (isBirthYearLocale(locale)) {
     const { age, samjae } = birthYearPack(locale).copy;
     if (page.kind === "age") return age.title;
@@ -292,6 +295,9 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "jeolgi":
       if (!isJeolgiLocale(locale)) throw missing(page, locale);
       return withBrand(jeolgiSeo(locale, now).title, locale);
+    case "ipchun":
+      if (!isJeolgiLocale(locale)) throw missing(page, locale);
+      return withBrand(ipchunSeo(now).title, locale);
     case "ganji":
       if (!isGanjiLocale(locale)) throw missing(page, locale);
       return withBrand(ganjiTexts(locale).title, locale);
@@ -472,6 +478,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "jeolgi":
       if (!isJeolgiLocale(locale)) throw missing(page, locale);
       return jeolgiTexts(locale).name;
+    case "ipchun":
+      if (!isJeolgiLocale(locale)) throw missing(page, locale);
+      return IPCHUN_TEXTS.name;
     case "ganji":
       if (!isGanjiLocale(locale)) throw missing(page, locale);
       return ganjiTexts(locale).heading;
