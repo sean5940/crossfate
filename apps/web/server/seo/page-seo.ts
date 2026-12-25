@@ -10,7 +10,8 @@ import { SINSAL_PAGES } from "@/content/sinsal/pages";
 import { tojeongCopy } from "@/content/tojeong";
 import { HWANGAP_COPY } from "@/content/hwangap";
 import { jeolgiTexts } from "@/content/jeolgi/seo";
-import { jesaTexts } from "@/content/jesa/seo";
+import { jesaPageTexts } from "@/content/jesa/page-texts";
+import type { JesaPageKind, JesaTexts } from "@/content/jesa/seo";
 import { koreanNameCopy, koreanNameHowCopy } from "@/content/korean-name";
 import { greetingsCopy } from "@/content/newyear-greetings";
 import { methodCopy } from "@/content/method";
@@ -25,7 +26,6 @@ import { isAbroadYearLocale, isBirthYearLocale } from "@/i18n/birth-year-locales
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { isHwangapLocale } from "@/i18n/hwangap-locales";
 import { isJeolgiLocale } from "@/i18n/jeolgi-locales";
-import { isJesaLocale } from "@/i18n/jesa-locales";
 import { isKoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { isLunarLocale } from "@/i18n/lunar-locales";
 import { isMatchPageLocale } from "@/i18n/match-page-locales";
@@ -80,6 +80,12 @@ function typeKeyOf(page: PublicPage): string {
 
 function missing(page: PublicPage, locale: SiteLocale): Error {
   return new Error(`${page.key} 의 ${locale} 판을 찾지 못했습니다`);
+}
+
+function jesaTextsOf(kind: JesaPageKind, page: PublicPage, locale: SiteLocale): JesaTexts {
+  const texts = jesaPageTexts(kind, locale);
+  if (!texts) throw missing(page, locale);
+  return texts;
 }
 
 /** 만세력·오늘의 일진·택일의 글이다. h1 은 이름만, 탭 제목은 검색에서 뜻이 통하는 `documentTitle` 에 서비스 이름을 붙인다. */
@@ -268,8 +274,7 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "jesa_jibang":
     case "jesa":
     case "jesa_49jae":
-      if (!isJesaLocale(locale)) throw missing(page, locale);
-      return withBrand(jesaTexts(page.kind, locale).title, locale);
+      return withBrand(jesaTextsOf(page.kind, page, locale).title, locale);
     case "jeolgi":
       if (!isJeolgiLocale(locale)) throw missing(page, locale);
       return withBrand(jeolgiSeo(locale, now).title, locale);
@@ -440,8 +445,7 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "jesa_jibang":
     case "jesa":
     case "jesa_49jae":
-      if (!isJesaLocale(locale)) throw missing(page, locale);
-      return jesaTexts(page.kind, locale).heading;
+      return jesaTextsOf(page.kind, page, locale).heading;
     case "jeolgi":
       if (!isJeolgiLocale(locale)) throw missing(page, locale);
       return jeolgiTexts(locale).name;

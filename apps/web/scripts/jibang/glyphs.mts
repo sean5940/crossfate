@@ -20,8 +20,10 @@ const phrases = Object.values(JIBANG_PHRASES);
 const hanja = unique(phrases.flatMap((phrase) => [...phrase.hanja]));
 const clans = unique(CLANS.flatMap((clan) => [clan.seatHanja, clan.surnameHanja])).filter((char) => !hanja.includes(char));
 const hangul = unique([...phrases.map((phrase) => phrase.hangul), ...Object.values(HANGUL_ONLY)]);
+/** 영어판과 일본어판이 헷갈리기 쉬운 글자로 나란히 보이는 두 자다. 지방에는 쓰지 않는다. */
+const MISTAKEN = "\u5983\u5112";
 /** 표와 글자의 뜻에 글로 적는 한자다. */
-const written = unique([...phrases, ...PHRASES.named].flatMap((phrase) => [...phrase.hanja]).concat(MEANINGS.rows.map(([chars]) => chars)));
+const written = unique([...phrases, ...PHRASES.named].flatMap((phrase) => [...phrase.hanja]).concat(MEANINGS.rows.map(([chars]) => chars), MISTAKEN));
 
 const serif = openFont(await fetchFont("Noto Serif KR", WEIGHT, [...hanja, ...clans].join("")));
 await writeGlyphs("content/jesa/jibang-glyphs.json", {

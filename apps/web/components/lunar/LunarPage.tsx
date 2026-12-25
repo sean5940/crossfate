@@ -16,12 +16,13 @@ import { dateToolCopy } from "@/content/date-tools";
 import { HWANGAP_ENTRY } from "@/content/hwangap/entry";
 import { jeolgiTexts } from "@/content/jeolgi/seo";
 import { JESA_ENTRY } from "@/content/jesa/entry";
+import { jibangCopy } from "@/content/jesa/jibang-copy";
 import { lunarCopy, lunarFaq, type LunarCopy } from "@/content/lunar";
 import { isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { fmt } from "@/i18n/format";
 import { isHwangapLocale } from "@/i18n/hwangap-locales";
 import { isJeolgiLocale } from "@/i18n/jeolgi-locales";
-import { isJesaLocale } from "@/i18n/jesa-locales";
+import { isJesaLocale, isJibangLocale } from "@/i18n/jesa-locales";
 import type { LunarLocale } from "@/i18n/lunar-locales";
 import { publicPath } from "@/i18n/public-path";
 import { AGE_PATH } from "@/lib/birth-year/years";
@@ -104,10 +105,10 @@ function More({ locale, copy }: { locale: LunarLocale; copy: LunarCopy }): JSX.E
       ? [
           { key: "jesa_sang", href: publicPath(locale, JESA_SANG_PATH), label: JESA_ENTRY[locale].seeSang },
           { key: "jesa", href: publicPath(locale, JESA_PATH), label: JESA_ENTRY[locale].seeOrder },
-          { key: "jesa_jibang", href: publicPath(locale, JESA_JIBANG_PATH), label: JESA_ENTRY[locale].seeJibang },
           { key: "jesa_49jae", href: publicPath(locale, JESA_49JAE_PATH), label: JESA_ENTRY[locale].see49jae },
         ]
       : []),
+    ...(isJibangLocale(locale) ? [{ key: "jesa_jibang", href: publicPath(locale, JESA_JIBANG_PATH), label: jibangCopy(locale).entry }] : []),
     ...(isJeolgiLocale(locale) ? [{ key: "jeolgi", href: publicPath(locale, JEOLGI_PATH), label: jeolgiTexts(locale).entry }] : []),
     { key: "calendar", href: publicPath(locale, CALENDAR_PATH), label: more.calendar },
     { key: "iljin", href: dateToolHref("iljin", locale), label: more.iljin },

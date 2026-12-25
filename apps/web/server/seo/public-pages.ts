@@ -6,7 +6,7 @@ import { BIRTH_YEAR_LOCALES, YEAR_INFO_LOCALES, yearInfoLocales } from "@/i18n/b
 import { enabledLocales, isAppLocale, isSupportedLocale } from "@/i18n/config";
 import { HWANGAP_LOCALES } from "@/i18n/hwangap-locales";
 import { JEOLGI_LOCALES } from "@/i18n/jeolgi-locales";
-import { JESA_LOCALES } from "@/i18n/jesa-locales";
+import { JESA_LOCALES, JIBANG_LOCALES } from "@/i18n/jesa-locales";
 import { KOREAN_NAME_INDEXED_LOCALES } from "@/i18n/korean-name-locales";
 import { LUNAR_LOCALES } from "@/i18n/lunar-locales";
 import { MATCH_PAGE_LOCALES } from "@/i18n/match-page-locales";
@@ -143,7 +143,7 @@ export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | read
   name_match: NAME_MATCH_LOCALES,
   hwangap: HWANGAP_LOCALES,
   jesa_sang: JESA_LOCALES,
-  jesa_jibang: JESA_LOCALES,
+  jesa_jibang: JIBANG_LOCALES,
   jesa: JESA_LOCALES,
   jesa_49jae: JESA_LOCALES,
   jeolgi: JEOLGI_LOCALES,

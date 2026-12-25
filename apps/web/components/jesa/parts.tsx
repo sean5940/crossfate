@@ -10,9 +10,10 @@ import { PageFrame } from "@/components/ui/PageFrame";
 import { dateToolCopy } from "@/content/date-tools";
 import { JESA_COMMON } from "@/content/jesa/common";
 import { JESA_ENTRY } from "@/content/jesa/entry";
+import type { JesaFrameCopy } from "@/content/jesa/jibang-copy/types";
 import { JESA_CHECKED, JESA_SOURCES, type JesaSourceKey } from "@/content/jesa/sources";
 import { fmt } from "@/i18n/format";
-import type { JesaLocale } from "@/i18n/jesa-locales";
+import type { JesaLocale, JibangLocale } from "@/i18n/jesa-locales";
 import { publicPath } from "@/i18n/public-path";
 import { JESA_JIBANG_PATH } from "@/lib/jesa/paths";
 
@@ -28,7 +29,20 @@ export interface Jump {
   label: string;
 }
 
-export function JesaFrame({ page, locale, path, title, jumps, children }: { page: JesaPage; locale: JesaLocale; path: string; title: string; jumps?: readonly Jump[]; children: ReactNode }): JSX.Element {
+interface FrameProps {
+  page: JesaPage;
+  locale: JibangLocale;
+  path: string;
+  title: string;
+  /** 제목 아래 한 줄이다. */
+  lead?: string | null;
+  jumps?: readonly Jump[];
+  copy?: JesaFrameCopy;
+  children: ReactNode;
+}
+
+/** `copy` 는 한국어가 아닌 판이 넘긴다. 아래 부품들도 같다. */
+export function JesaFrame({ page, locale, path, title, lead = null, jumps, copy = JESA_COMMON, children }: FrameProps): JSX.Element {
   const homeHref = publicPath(locale, "");
   return (
     <PageFrame
@@ -41,11 +55,11 @@ export function JesaFrame({ page, locale, path, title, jumps, children }: { page
         </Link>
       }
     >
-      <nav aria-label={JESA_COMMON.crumbs} data-print-hide="" data-ux-key={jesaKey(page, "crumbs")}>
+      <nav aria-label={copy.crumbs}data-print-hide="" data-ux-key={jesaKey(page, "crumbs")}>
         <ol className={`${KR_CAPTION} -mt-4 flex flex-wrap items-center gap-x-2`}>
           <li>
             <Link href={homeHref} prefetch={false} className="inline-flex min-h-9 items-center underline underline-offset-4">
-              {JESA_COMMON.home}
+              {copy.home}
             </Link>
           </li>
           <li aria-hidden="true">/</li>
@@ -53,6 +67,7 @@ export function JesaFrame({ page, locale, path, title, jumps, children }: { page
         </ol>
       </nav>
       <h1 className={KR_DISPLAY}>{title}</h1>
+      {lead === null ? null : <p className={`${KR_BODY} ${READ} mt-1`}>{lead}</p>}
       {jumps === undefined ? null : (
         <nav aria-label={title} data-print-hide="" data-ux-key={jesaKey(page, "jumps")} className="mt-2">
           <ul className="flex gap-0.5">
@@ -72,10 +87,10 @@ export function JesaFrame({ page, locale, path, title, jumps, children }: { page
 }
 
 /** 근거 표지다. 색이 아니라 글로 밝히고 묶음마다 한 번만 붙인다. */
-export function Basis({ children }: { children: string }): JSX.Element {
+export function Basis({ copy = JESA_COMMON, children }: { copy?: JesaFrameCopy; children: string }): JSX.Element {
   return (
     <p data-basis="" className={`${KR_CAPTION} mt-1 text-(--kr-text-muted)`}>
-      {JESA_COMMON.basis} · {children}
+      {copy.basis} {children}
     </p>
   );
 }
@@ -94,8 +109,8 @@ export function Items({ items, className = "mt-4" }: { items: readonly string[];
 }
 
 /** 이 쪽을 가족에게 보낸다. 넣은 값이 없어 주소만 나간다. */
-export function SendPiece({ page, path, text }: { page: JesaPage; path: string; text: string }): JSX.Element {
-  const { title, ...words } = JESA_COMMON.send;
+export function SendPiece({ page, path, text, copy = JESA_COMMON }: { page: JesaPage; path: string; text: string; copy?: JesaFrameCopy }): JSX.Element {
+  const { title, ...words } = copy.send;
   return (
     <div data-print-hide="">
       <KrPiece>
@@ -106,11 +121,11 @@ export function SendPiece({ page, path, text }: { page: JesaPage; path: string; 
   );
 }
 
-export function More({ page, links }: { page: JesaPage; links: readonly { key: string; label: string; href: string | undefined }[] }): JSX.Element {
+export function More({ page, links, copy = JESA_COMMON }: { page: JesaPage; links: readonly { key: string; label: string; href: string | undefined }[]; copy?: JesaFrameCopy }): JSX.Element {
   return (
     <div data-print-hide="">
       <KrPiece tone="ssuk">
-        <h2 className={KR_HEADLINE}>{JESA_COMMON.more}</h2>
+        <h2 className={KR_HEADLINE}>{copy.more}</h2>
         <ul className="mt-2">
           {links.map(({ key, label, href }) =>
             href === undefined ? null : (
@@ -128,17 +143,26 @@ export function More({ page, links }: { page: JesaPage; links: readonly { key: s
   );
 }
 
-export function Sources({ page, locale, keys }: { page: JesaPage; locale: JesaLocale; keys: readonly JesaSourceKey[] }): JSX.Element {
+interface SourcesProps {
+  page: JesaPage;
+  locale: JibangLocale;
+  keys: readonly JesaSourceKey[];
+  /** 그 언어로 적은 출처 이름이다. 없으면 한국어 이름을 쓴다. */
+  names?: Readonly<Partial<Record<JesaSourceKey, string>>>;
+  copy?: JesaFrameCopy;
+}
+
+export function Sources({ page, locale, keys, names = {}, copy = JESA_COMMON }: SourcesProps): JSX.Element {
   const date = dateWords(dateToolCopy(locale).date, JESA_CHECKED).fullWeekday;
   return (
     <KrPiece>
-      <h2 className={KR_HEADLINE}>{JESA_COMMON.sources}</h2>
-      <p className={`${KR_LABEL} mt-1`}>{fmt(JESA_COMMON.checked, { date })}</p>
+      <h2 className={KR_HEADLINE}>{copy.sources}</h2>
+      <p className={`${KR_LABEL} mt-1`}>{fmt(copy.checked, { date })}</p>
       <ul data-ux-key={jesaKey(page, "sources")} className="mt-3 grid gap-x-8 min-[1100px]:grid-cols-2">
         {keys.map((key) => (
           <li key={key}>
             <a href={JESA_SOURCES[key].url} rel="noopener" target="_blank" className={`${KR_LABEL} flex min-h-11 items-center py-1 underline underline-offset-4`}>
-              {JESA_SOURCES[key].name}
+              {names[key] ?? JESA_SOURCES[key].name}
             </a>
           </li>
         ))}

@@ -6,10 +6,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { JibangDesk } from "@/components/jesa/JibangDesk";
 import { JibangPage } from "@/components/jesa/JibangPage";
 import { SeeJibang } from "@/components/jesa/parts";
-import { HUSBANDS, WHO_NAMES, WHO_ROWS } from "@/content/jesa/jibang-tool";
+import { jibangCopy } from "@/content/jesa/jibang-copy";
+import { HUSBANDS, WHO_NAMES } from "@/content/jesa/jibang-tool";
 import { I18nProvider } from "@/i18n/client";
 import { getMessages, pickClientMessages } from "@/i18n/messages";
-import { clanKin, JIBANG_WHO } from "@/lib/jibang/who";
+import { clanKin, JIBANG_WHO, WHO_ROWS } from "@/lib/jibang/who";
 
 const load = vi.hoisted(() => vi.fn());
 const loadClans = vi.hoisted(() => vi.fn());
@@ -28,6 +29,7 @@ vi.mock("@/lib/jibang/glyphs", async (original) => {
 });
 
 const URL_HERE = "https://crossfate.app/jesa/jibang";
+const KO = jibangCopy("ko").tool;
 const choose = (name: string) => fireEvent.click(screen.getByRole("radio", { name }));
 const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const printed = () => document.querySelector("[data-print-area]");
@@ -47,7 +49,7 @@ beforeEach(() => {
     this.open = false;
     this.dispatchEvent(new Event("close"));
   };
-  render(<JibangDesk id="make" className="" pageUrl={URL_HERE} />);
+  render(<JibangDesk id="make" className="" pageUrl={URL_HERE} copy={KO} />);
 });
 afterEach(cleanup);
 
@@ -220,7 +222,7 @@ describe("앱 안 브라우저", () => {
   it("카카오톡에서는 인쇄 단추 대신 브라우저로 여는 길을 보이고 넣은 값은 주소에 싣지 않는다", async () => {
     cleanup();
     vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Linux; Android 14) KAKAOTALK 11.0");
-    render(<JibangDesk id="make" className="" pageUrl={URL_HERE} />);
+    render(<JibangDesk id="make" className="" pageUrl={URL_HERE} copy={KO} />);
     choose("아버지");
     expect(buttons(await paper("hanja"))).toEqual(["한자 지방 보고 쓰기"]);
     expect(screen.getByRole("link", { name: "브라우저로 열기" }).getAttribute("href")).toBe(`kakaotalk://web/openExternal?url=${encodeURIComponent(URL_HERE)}`);

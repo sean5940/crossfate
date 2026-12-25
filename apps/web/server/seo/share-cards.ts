@@ -20,7 +20,8 @@ import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import { STEM_ELEMENT, stemIdOf, type Stem } from "@/content/date-tools/codes";
 import { manseDayCopy } from "@/content/date-tools/manse/day";
 import { jeolgiTexts } from "@/content/jeolgi/seo";
-import { jesaTexts, type JesaPageKind } from "@/content/jesa/seo";
+import { jesaPageTexts } from "@/content/jesa/page-texts";
+import type { JesaPageKind } from "@/content/jesa/seo";
 import { koreanNameCopy, koreanNameHowCopy, koreanNameTexts } from "@/content/korean-name";
 import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
 import { methodCopy } from "@/content/method";
@@ -37,7 +38,6 @@ import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { isKoreanNameIndexedLocale, type KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { isJeolgiLocale } from "@/i18n/jeolgi-locales";
-import { isJesaLocale } from "@/i18n/jesa-locales";
 import { isLunarLocale } from "@/i18n/lunar-locales";
 import { isMatchPageLocale } from "@/i18n/match-page-locales";
 import { getMessages } from "@/i18n/messages";
@@ -295,9 +295,9 @@ const JESA_ART: Readonly<Record<JesaPageKind, ShareCard["art"]>> = {
 };
 
 function jesaCard(kind: JesaPageKind, page: PublicPage, locale: SiteLocale): ShareCard {
-  if (!isJesaLocale(locale)) throw new Error(`${locale} 의 제사 글이 없습니다`);
-  const { heading, shareLine } = jesaTexts(kind, locale);
-  return { file: fileOf(page), title: heading, line: shareLine, art: JESA_ART[kind] };
+  const texts = jesaPageTexts(kind, locale);
+  if (!texts) throw new Error(`${locale} 의 제사 글이 없습니다`);
+  return { file: fileOf(page), title: texts.heading, line: texts.shareLine, art: JESA_ART[kind] };
 }
 
 /** 이름 궁합 그림에 놓는 획수다. 좁은 칸이 없어 숫자가 크게 보인다. */
