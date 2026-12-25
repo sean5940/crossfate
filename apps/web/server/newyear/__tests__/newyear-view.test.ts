@@ -5,6 +5,7 @@ import { KR_SEAL_GLYPHS } from "@/components/newyear/fonts";
 import { NEWYEAR_LOCALES } from "@/i18n/newyear-locales";
 
 import {
+  ageInTargetYear,
   branchOfSlug,
   DDI_HANJA,
   DDI_NAMES_EN,
@@ -71,6 +72,11 @@ describe("띠 상수", () => {
     });
     expect(all.sort((a, b) => a - b)).toEqual(Array.from({ length: 78 }, (_, i) => 1950 + i));
     expect(ddiBirthYears(7)).toEqual([1955, 1967, 1979, 1991, 2003, 2015, 2027]);
+  });
+
+  it("2027년의 나이는 생일 뒤의 만 나이와 태어난 해를 한 살로 세는 나이다", () => {
+    expect(ageInTargetYear(1987)).toEqual({ full: 40, counted: 41 });
+    expect(ageInTargetYear(2027)).toEqual({ full: 0, counted: 1 });
   });
 
   it("2027년의 삼재는 돼지·토끼·양띠만 나가는 해다", () => {

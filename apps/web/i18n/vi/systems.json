@@ -32,7 +32,7 @@
       "Nhập giờ sinh thì chi tiết hơn nhiều."
     ],
     "limits": [
-      "Cần biết chính xác thời điểm chuyển tiết khí, nhưng CROSSFATE chỉ tính đến ngày giao tiết. Người sinh đúng vào ngày giao tiết có thể bị tính sang một tháng khác với thực tế.",
+      "Người sinh đúng vào ngày giao tiết phải biết cả giờ sinh mới xác định được tháng. Khi bạn nhập giờ sinh, CROSSFATE so với thời điểm giao tiết đến từng phút. Nếu không biết giờ, chúng tôi chỉ chia theo ngày, nên có thể bị tính sang một tháng khác với thực tế.",
       "Không nhập giới tính thì không tính được Đại Vận.",
       "Người sinh cùng một thời điểm có tám chữ giống nhau."
     ],

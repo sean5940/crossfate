@@ -102,7 +102,7 @@ describe("첫 화면", () => {
     expect(text(`${FIRST}.system_western_desc`)).toBe("태어난 날 해가 지나던 별자리로 봐요");
     expect(text(`${FIRST}.system_numerology_desc`)).toBe("생년월일 숫자를 더해 나온 수로 봐요");
     expect(text(`${FIRST}.system_thai_desc`)).toBe("태어난 요일과 그날의 색으로 봐요");
-    expect(text(`${FIRST}.agree_notice`)).toBe("넷이 같은 말을 하면 확실한 성향이에요");
+    expect(text(`${FIRST}.agree_notice`)).toBe("넷이 같은 말을 하면 뚜렷한 성향으로 읽어요");
     expect(page.body.textContent).toContain("둘이 어디서 잘 맞고 어디서 부딪히는지 함께 볼 수 있어요.");
   });
 
