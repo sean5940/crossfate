@@ -1,14 +1,17 @@
 import type { JSX } from "react";
 
-import type { CopyLocale } from "@/i18n/config";
+import type { Locale } from "@crossfate/narrate";
+
+import { copyLocaleOf } from "@/i18n/config";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
+import { localeScreens } from "@/i18n/locale-screens";
 import type { SourceNoteModel } from "@/server/result-view/source-notes";
 
 import { AUDIT_SYSTEM_ATTR, sourceNoteUxKey } from "./ux-key";
 
 export interface SourceNoteProps {
   note: SourceNoteModel;
-  locale: CopyLocale;
+  locale: Locale;
 }
 
 /**
@@ -16,7 +19,7 @@ export interface SourceNoteProps {
  * 문헌 줄은 판정 이름·라벨·문헌 이름·규칙 요지이고 자체 해석 줄은 판정 이름·자체 해석 문장뿐이다. 위 선 하나만 두고 상자·색 구분은 두지 않는다.
  */
 export function SourceNote({ note, locale }: SourceNoteProps): JSX.Element {
-  const messages = resultDictionary[locale].sourceNote;
+  const messages = localeScreens(locale)?.sourceNote ?? resultDictionary[copyLocaleOf(locale)].sourceNote;
   return (
     <div
       data-ux-key={sourceNoteUxKey("source_note")}

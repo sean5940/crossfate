@@ -19,6 +19,8 @@ import {
 
 import { copyBook } from "./copy";
 import { domainCopy, domainNuance } from "./domainCopy";
+import { RICH_LOCALES, type RichLocale } from "./rich/locales";
+import { RICH_TIMING } from "./rich/timing-packs";
 import { E2_E3_TRAIT_SENTENCES, TIMING_SENTENCES, type NarrateLocale } from "./timing";
 
 export type TimingSentenceDirection = TimingDirection | "neutral";
@@ -64,10 +66,10 @@ export const TIMING_SENTENCE_DIRECTION: Readonly<Record<string, TimingSentenceDi
 const opposes = (direction: TimingSentenceDirection, title: TimingDirection): boolean =>
   direction !== "neutral" && direction !== title;
 
+type NeutralSentences = Readonly<Record<TimingSubAxisId, { code: string; text: string }>>;
+
 /** 제목과 반대인 문장 자리에 넣는 중립 문장. */
-export const TIMING_NEUTRAL_SENTENCES: Readonly<
-  Record<NarrateLocale, Readonly<Record<TimingSubAxisId, { code: string; text: string }>>>
-> = {
+export const TIMING_NEUTRAL_SENTENCES: Readonly<Record<NarrateLocale, NeutralSentences>> = {
   ko: {
     E1: { code: "neutral.E1", text: "일이 잘 풀린 때가 어느 한 나이에 몰려 있지 않아요." },
     E2: { code: "neutral.E2", text: E2_E3_TRAIT_SENTENCES.ko.e2.mid[3]! },
@@ -78,6 +80,16 @@ export const TIMING_NEUTRAL_SENTENCES: Readonly<
     E2: { code: "neutral.E2", text: E2_E3_TRAIT_SENTENCES.en.e2.mid[3]! },
     E3: { code: "neutral.E3", text: "You keep your work at about the same size from year to year." },
   },
+  ...(Object.fromEntries(
+    RICH_LOCALES.map((locale) => [
+      locale,
+      {
+        E1: { code: "neutral.E1", text: RICH_TIMING[locale].neutral.E1 },
+        E2: { code: "neutral.E2", text: E2_E3_TRAIT_SENTENCES[locale].e2.mid[3]! },
+        E3: { code: "neutral.E3", text: RICH_TIMING[locale].neutral.E3 },
+      },
+    ]),
+  ) as Record<RichLocale, NeutralSentences>),
 };
 
 export interface TimingSentenceEntry {

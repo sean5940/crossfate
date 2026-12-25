@@ -3,6 +3,6 @@
  * 칸은 `typePageFixTargets("en")` 가 낸 위치와 정확히 같아야 한다. 지금은 비어 있고 문장을 쓰는 task 가 채운다.
  */
 
-import type { TypePageFixes } from "./type-page-fixes";
+import type { TypePageFixTable } from "./type-page-fixes";
 
-export const TYPE_PAGE_FIXES_EN: TypePageFixes["en"] = {};
+export const TYPE_PAGE_FIXES_EN: TypePageFixTable = {};

@@ -10,6 +10,8 @@ export const FORTUNE_SENTENCE_CLOSERS = ['"', "'", "”", "’", ")", "」", "�
 
 const END_CHARS: readonly string[] = FORTUNE_SENTENCE_END;
 const CLOSER_CHARS: readonly string[] = FORTUNE_SENTENCE_CLOSERS;
+/** 전각 끝 부호 뒤에는 띄어쓰기가 없다. 일본어·번체 글은 이 부호에서 바로 나눈다. 닫는 따옴표가 이어지면 따옴표 뒤 글까지 한 문장으로 본다. */
+const FULL_WIDTH_END = /[\u3002\uff1f\uff01]/;
 
 function splitLine(line: string): string[] {
   const parts: string[] = [];
@@ -23,7 +25,7 @@ function splitLine(line: string): string[] {
     let j = i;
     while (j < line.length && END_CHARS.includes(line.charAt(j))) j += 1;
     while (j < line.length && CLOSER_CHARS.includes(line.charAt(j))) j += 1;
-    if (j >= line.length || /\s/.test(line.charAt(j))) {
+    if (j >= line.length || /\s/.test(line.charAt(j)) || FULL_WIDTH_END.test(line.charAt(j - 1))) {
       parts.push(line.slice(start, j));
       start = j;
     }

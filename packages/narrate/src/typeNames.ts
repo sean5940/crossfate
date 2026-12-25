@@ -24,7 +24,7 @@ import { TYPE_KEYS as AXES_TYPE_KEYS, type TypeKey } from "@crossfate/axes";
 import { fmt } from "./format";
 import type { Locale } from "./locale";
 import { pack } from "./packs";
-import type { NarrateLocale } from "./timing";
+import { NARRATE_LOCALES, type NarrateLocale } from "./rich/locales";
 
 export interface TypeName {
   name: string;
@@ -102,10 +102,9 @@ export const TYPE_NAME_PREFIX_MIN_SPLITS = 5;
  * 로캘마다 쓰는 앞말 글 전체(ADR-0026 2.11). 언어 묶음 `types.mixedPrefixes` 그대로다.
  * 현재 국면 낱말 검사가 이 목록을 본다. 앞말 글을 읽는 곳은 이 파일 하나다.
  */
-export const TYPE_NAME_PREFIXES: Readonly<Record<NarrateLocale, readonly string[]>> = {
-  ko: pack("ko").types.mixedPrefixes,
-  en: pack("en").types.mixedPrefixes,
-};
+export const TYPE_NAME_PREFIXES = Object.fromEntries(
+  NARRATE_LOCALES.map((locale) => [locale, pack(locale).types.mixedPrefixes]),
+) as unknown as Readonly<Record<NarrateLocale, readonly string[]>>;
 
 /** 갈림 수로 앞말을 고른다. `mixedPrefixes[갈림 수 % 앞말 개수]` 다. */
 function prefixOf(splitCount: number, locale: Locale): string | null {

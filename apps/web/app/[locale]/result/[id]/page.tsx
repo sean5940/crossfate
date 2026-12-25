@@ -394,8 +394,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
             <span className={`${KR_BODY} min-w-0`}>{s.summary}</span>
           </div>
         ))}
-        {isEpicDictionaryLocale(locale) &&
-          sourceNotes.map((note) => <SourceNote key={note.system} note={note} locale={locale} />)}
+        {sourceNotes.map((note) => <SourceNote key={note.system} note={note} locale={locale} />)}
       </div>
     ),
   };

@@ -1,4 +1,5 @@
 import type { TimingBand } from "@crossfate/axes";
+import { isNarrateLocale } from "@crossfate/narrate";
 
 import type { LuckDeepSaleSpot } from "@/components/result-layout/luck-deep-checkout-href";
 import type { ResultLayoutMessages } from "@/components/result-layout/messages";
@@ -7,7 +8,6 @@ import type { AppLocale, SupportedLocale } from "@/i18n/config";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
 import { localeScreens } from "@/i18n/locale-screens";
 import { publicPath } from "@/i18n/public-path";
-import { isEpicDictionaryLocale } from "@/i18n/result-screen";
 import type { MonetizationSlot } from "../ad-unlock/slot";
 import { isLocaleClosedOffer, paidEntryOpenForLocale, type SaleContext, type SaleOffer } from "../global-launch/sale-offer";
 import type { ReportView } from "../open-step/report-view";
@@ -199,10 +199,10 @@ export function assembleResultBody(input: {
     personalityFeatureCount: reading.personality.features.filter((f) => !itemKeys.has(itemKeyOf(f.source))).length,
   });
   const personalitySubtypeRuns = subtypeRunsOf(personalitySentences, "subtype_personality", runEdgesOf(personalityRuns));
-  // 나눌 수 없는 대유형의 ko·en 결과만 공용 문장을 유형 페이지 문장으로 따르므로(`followTypePageSentences`) 그때만 묶음을 둔다.
+  // 나눌 수 없는 대유형의 문장 자료가 있는 언어 결과만 공용 문장을 유형 페이지 문장으로 따르므로(`followTypePageSentences`) 그때만 묶음을 둔다.
   // 세부형 칸이 생기기 전 꼴로 만든 읽기(시험 픽스처)에는 `subtype` 이 없어 나눌 수 있는 대유형처럼 묶음 없이 둔다.
   const subtype = reading.subtype as ResultReading["subtype"] | undefined;
-  const undivided = subtype?.axis === null && (reading.locale === "ko" || reading.locale === "en");
+  const undivided = subtype?.axis === null && isNarrateLocale(reading.locale);
   const sharedRunsOf = (sectionId: string, sentences: readonly ReadingSentence[]): readonly SentenceRun[] =>
     RESULT_SECTION_TYPE_PAGE_SECTION[sectionId] === undefined ? [] : sharedSentenceRuns(sentences, undivided);
   const personalitySharedRuns = sharedRunsOf(PERSONALITY_SECTION_ID, personalitySentences);
@@ -222,9 +222,9 @@ export function assembleResultBody(input: {
       : [];
 
   // 근거 보기 출처 줄은 성격 설명 전체 → 직업 → 재물 문장 순으로 판정마다 한 번 낸다. 반응 항목으로 옮긴 특징도
-  // 넣어야 만든 브라우저와 다른 브라우저의 출처 줄이 같다. 라벨·자체 해석 문구가 ko·en 뿐이라 그 밖 로캘은 내지 않는다.
+  // 넣어야 만든 브라우저와 다른 브라우저의 출처 줄이 같다. 판정 이름이 없는 로캘은 내지 않는다.
   // 세부형 출처 문장은 바꾸기 전 판정 출처로 되돌려 읽는다. 그러지 않으면 `domain:A`·`domain:B` 줄이 사라진다.
-  const sourceNotes = isEpicDictionaryLocale(reading.locale)
+  const sourceNotes = isNarrateLocale(reading.locale)
     ? sourceNotesFor(
         [
           ...typeJudgmentSentencesOf(reading.personality.features, "A"),

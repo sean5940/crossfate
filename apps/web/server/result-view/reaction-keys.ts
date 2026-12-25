@@ -24,7 +24,7 @@ export async function reactionKeysOfResult(
 
 /**
  * 화면에 그릴 반응 항목이다. 항목과 키는 정본 읽기(`canonical`)로 고르고 글은 화면 언어 읽기(`localized`)에서
- * 같은 키의 문장을 쓴다. 화면 언어 읽기에 같은 키가 없으면(세부형 문장은 한국어·영어에만 있다) 그 항목을 뺀다.
+ * 같은 키의 문장을 쓴다. 화면 언어 읽기에 같은 키가 없으면(세부형 문장은 자료가 있는 언어에만 있다) 그 항목을 뺀다.
  * 정본 글을 대신 쓰면 다른 언어 화면에 한국어가 섞인다.
  */
 export function reactionItemsForLocale(
