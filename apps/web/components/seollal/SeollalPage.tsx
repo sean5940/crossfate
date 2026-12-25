@@ -80,7 +80,7 @@ function Hero({ locale, view: { heading, answer, daysLeft, sleeve, plans, pickab
       </p>
       {daysLeft === null ? null : <p className={`${KR_CAPTION} mt-0.5`}>{daysLeft}</p>}
       {sleeve === null ? null : (
-        <div className="mt-3">
+        <div className="mt-2">
           {pickable ? (
             <LeaveTool
               cells={sleeve}

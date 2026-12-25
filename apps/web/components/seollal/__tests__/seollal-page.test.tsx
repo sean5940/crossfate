@@ -166,13 +166,14 @@ describe("검색과 링크", () => {
 describe("휴가 고르기", () => {
   it("고른 만큼 칸이 물들고 화면 읽기 기능이 읽는 자리에 결과가 있다", () => {
     render(page());
+    expect(byKey("result").getAttribute("role")).toBe("status");
     const group = screen.getByRole("group", { name: "휴가 낼 날" });
     expect([...group.querySelectorAll("input")].map(({ type }) => type)).toEqual(["radio", "radio", "radio", "radio"]);
     expect((screen.getByLabelText("휴가 없이") as HTMLInputElement).checked).toBe(true);
     for (const [label, count, word] of [["5일 하루", 5, "닷새를"], ["10~12일", 9, "아흐레를"], ["나흘 다", 10, "열흘을"], ["휴가 없이", 4, "나흘을"]] as const) {
       fireEvent.click(screen.getByLabelText(label));
       expect(filled(), label).toBe(count);
-      expect(screen.getByRole("status").textContent, label).toContain(`${word} 쉬어요.`);
+      expect(byKey("result").textContent, label).toContain(`${word} 쉬어요.`);
     }
   });
 

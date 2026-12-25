@@ -40,7 +40,7 @@ const CHINA_AT = (1.5 * CELL * 100) / VIEW_WIDTH;
 
 export function Sleeve({ cells, names, china }: { cells: readonly SleeveCell[]; names: readonly (string | null)[]; china: string }): JSX.Element {
   return (
-    <div aria-hidden="true" data-ux-key="ux.seollal.01.sleeve" className="relative h-[170px] max-w-[640px] print:hidden">
+    <div aria-hidden="true" data-ux-key="ux.seollal.01.sleeve" className="relative h-[164px] max-w-[640px] print:hidden">
       <svg viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`} preserveAspectRatio="none" className="absolute inset-x-0 top-0 h-[164px] w-full">
         <clipPath id={CLIP}>
           <path d={SHAPE} />

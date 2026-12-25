@@ -4,7 +4,7 @@
 import { Fragment, useEffect, useRef, useState, type JSX } from "react";
 
 import { ShareLink } from "@/components/bell/BellShare";
-import { KR_BRAND, KR_LABEL } from "@/components/newyear/kr-ui";
+import { KR_LABEL } from "@/components/newyear/kr-ui";
 import type { SeollalCopy } from "@/content/seollal";
 import { seollalKey as key } from "@/lib/seollal/paths";
 import type { LeavePlan, SleeveCell } from "@/server/seollal/view";
@@ -48,7 +48,7 @@ export function LeaveTool({
   }, []);
 
   return (
-    <div className="grid gap-2.5">
+    <div className="grid gap-1.5">
       <Sleeve cells={cells} names={plan.names} china={china} />
       <fieldset ref={field} data-ux-key={key("leave")} className="min-w-0 max-w-[640px] print:hidden">
         <legend className={`${KR_LABEL} mb-1`}>{legend}</legend>
@@ -61,11 +61,11 @@ export function LeaveTool({
           ))}
         </div>
       </fieldset>
-      <p role="status" data-ux-key={key("result")} className={`${KR_BRAND} text-pretty print:hidden`}>
+      <p role="status" data-ux-key={key("result")} className={`${KR_LABEL} font-bold! print:hidden`}>
         {plan.result.split(/(?<=\.) /).map((sentence, index) => (
           <Fragment key={sentence}>
             {index === 0 ? null : " "}
-            <span className="inline-block">{sentence}</span>
+            <span className="inline-block max-sm:block">{sentence}</span>
           </Fragment>
         ))}
       </p>
