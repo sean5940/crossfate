@@ -368,7 +368,7 @@ describe("ADR-0076 상수의 값", () => {
       guide_index: "enabled",
       guide: "enabled",
       type_index: ["ko", "en", "ja"],
-      omikuji: ["ko", "en"],
+      omikuji: ["ko", "en", "ja"],
       newyear: ["ko", "en", "ja"],
       newyear_family: ["ko", "en", "ja"],
       newyear_ddi: ["ko", "en", "ja"],

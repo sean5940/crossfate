@@ -350,7 +350,7 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i3-005 기록에 없는 뽑기의 결�
     await seedOldAndNew(world);
 
     const otherBrowser = await callDefaultExport(world, TOKEN_B, { locale: "ko", day: DAY0, n: "1" });
-    const otherLocale = await callDefaultExport(world, TOKEN_A, { locale: "ja", day: DAY0, n: "1" });
+    const otherLocale = await callDefaultExport(world, TOKEN_A, { locale: "th", day: DAY0, n: "1" });
     expect([otherBrowser.kind, otherLocale.kind], "(바) 두 호출의 결과 종류").toEqual(["not_found", "not_found"]);
     const notFound = await import("@/app/[locale]/santong/result/[day]/[n]/not-found");
     const element = await expectOk(() => React.createElement(notFound.default), "(바) not-found 요소");

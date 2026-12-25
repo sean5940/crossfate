@@ -5,6 +5,7 @@
  * 색은 한국 판 토큰에서만 읽는다. 이미지는 화면 밝기와 상관없이 늘 밝은 판이다.
  */
 import { KR_TOKENS, type KrColorToken } from "@/lib/design/kr-tokens";
+import type { OmikujiLocale } from "@/server/omikuji/paths";
 
 const COLOR = KR_TOKENS.light;
 const SEAM = 4;
@@ -20,6 +21,8 @@ export interface SlipShareImage {
   itemLine: string;
   address: string;
   brand: string;
+  /** 줄을 나눌 때 보는 글의 언어다. */
+  locale: OmikujiLocale;
 }
 
 /** 루트 레이아웃이 단 글꼴 변수에서 실제 family 를 읽는다. next/font 가 이름을 빌드마다 만들어 상수로 적을 수 없다. */
@@ -29,33 +32,63 @@ function familyOf(doc: Document, variable: string, fallback: string): string {
   return value === "" ? fallback : value;
 }
 
-/** 낱말 단위로 줄을 나눈다. 한 낱말이 칸보다 길 때만 글자에서 끊는다. `max` 줄을 넘으면 말줄임표를 붙인다. */
-function wrapWords(ctx: CanvasRenderingContext2D, text: string, width: number, max: number): string[] {
+/** 앞 글자에서 떨어져 줄 머리에 오면 안 되는 부호와, 줄 끝에 홀로 남으면 안 되는 여는 부호다. */
+const CLOSING = /^[\u3001\u3002\u30fb\u30fc\uff01\uff0c\uff1a\uff1b\uff1f\u300d\u300f\uff09\u2026,.!?:;)"'\u201d\u2019]+$/u;
+const OPENING = /^[\u300c\u300e\uff08("\u201c\u2018]+$/u;
+const HIRAGANA = /^\p{Script=Hiragana}+$/u;
+/** 쉼표나 마침표로 끝난 조각이다. 그 뒤는 끊기 좋은 자리다. */
+const SENTENCE_BREAK = /[\u3001\u3002]$/u;
+
+/**
+ * 줄을 끊어도 되는 조각으로 나눈다. 조각을 이으면 원래 글이 된다.
+ * 한국어와 영어는 띄어쓰기에서, 낱말 사이를 띄지 않는 언어는 `Intl.Segmenter` 가 찾은 낱말에서 끊는다. 부호는 이웃한 낱말에 붙인다.
+ * 일본어의 조사와 말끝은 히라가나로만 된 조각이라 앞말에 붙여 문절 가까이에서 끊는다.
+ */
+export function lineBreakUnits(text: string, locale: OmikujiLocale): string[] {
+  if (locale === "ko" || locale === "en" || typeof Intl.Segmenter !== "function") return text.match(/\S+\s*/g) ?? [];
+  const units: string[] = [];
+  const joinsPrevious = (segment: string): boolean =>
+    CLOSING.test(segment) || segment.trim() === "" || (locale === "ja" && HIRAGANA.test(segment) && !SENTENCE_BREAK.test(units.at(-1) ?? ""));
+  let opening = "";
+  for (const { segment } of new Intl.Segmenter(locale, { granularity: "word" }).segment(text)) {
+    if (OPENING.test(segment)) opening += segment;
+    else if (units.length > 0 && opening === "" && joinsPrevious(segment)) units[units.length - 1] += segment;
+    else {
+      units.push(opening + segment);
+      opening = "";
+    }
+  }
+  if (opening !== "") units.push(opening);
+  return units;
+}
+
+/** 조각 단위로 줄을 나눈다. 한 조각이 칸보다 길 때만 글자에서 끊는다. `max` 줄을 넘으면 말줄임표를 붙인다. */
+function wrapText(ctx: CanvasRenderingContext2D, text: string, width: number, max: number, locale: OmikujiLocale): string[] {
+  const fits = (candidate: string) => ctx.measureText(candidate.trimEnd()).width <= width;
   const lines: string[] = [];
   let line = "";
-  for (const word of text.split(" ")) {
-    const joined = line === "" ? word : `${line} ${word}`;
-    if (ctx.measureText(joined).width <= width) {
-      line = joined;
+  const flush = () => {
+    if (line.trimEnd() !== "") lines.push(line.trimEnd());
+    line = "";
+  };
+  for (const unit of lineBreakUnits(text, locale)) {
+    if (fits(line + unit)) {
+      line += unit;
       continue;
     }
-    if (line !== "") lines.push(line);
-    line = "";
-    for (const char of word) {
-      if (line !== "" && ctx.measureText(line + char).width > width) {
-        lines.push(line);
-        line = "";
-      }
+    flush();
+    for (const char of unit) {
+      if (line !== "" && !fits(line + char)) flush();
       line += char;
     }
   }
-  if (line !== "") lines.push(line);
+  flush();
   return lines.length <= max ? lines : [...lines.slice(0, max - 1), `${lines[max - 1] ?? ""}…`];
 }
 
 /**
  * 등급 이름을 그린다. 한자 낙관이 있는 한국어 이름은 한 줄이다.
- * 낙관이 없는 영어 이름은 낱말마다 한 줄씩 칸 가운데에 두고 긴 낱말이 칸에 들게 글자를 줄인다.
+ * 낙관이 없는 다른 언어 이름은 낱말마다 한 줄씩 칸 가운데에 두고 긴 낱말이 칸에 들게 글자를 줄인다.
  */
 function drawGradeName(ctx: CanvasRenderingContext2D, slip: SlipShareImage, serif: string, centerX: number, width: number, bottom: number): void {
   ctx.fillStyle = COLOR["kr-ottchil"];
@@ -65,9 +98,10 @@ function drawGradeName(ctx: CanvasRenderingContext2D, slip: SlipShareImage, seri
     return;
   }
   const words = slip.gradeName.split(" ");
-  ctx.font = `700 100px ${serif}`;
+  const largest = words.length === 1 ? 148 : 100;
+  ctx.font = `700 ${largest}px ${serif}`;
   const widest = Math.max(...words.map((word) => ctx.measureText(word).width));
-  const size = Math.min(100, Math.floor((100 * width) / Math.max(widest, 1)));
+  const size = Math.min(largest, Math.floor((largest * width) / Math.max(widest, 1)));
   ctx.font = `700 ${size}px ${serif}`;
   const middle = (116 + SEAM + bottom) / 2;
   words.forEach((word, index) => ctx.fillText(word, centerX, middle + (index - (words.length - 1) / 2) * size * 1.2, width));
@@ -144,7 +178,7 @@ export function drawSlipShareImage(
   ctx.textAlign = "left";
   const itemFont = `500 38px ${fonts.sans}`;
   ctx.font = itemFont;
-  const lines = wrapWords(ctx, slip.itemLine, width - 250 - SEAM - 100, 4);
+  const lines = wrapText(ctx, slip.itemLine, width - 250 - SEAM - 100, 4, slip.locale);
   lines.forEach((line, index) => {
     text(line, 250 + SEAM + 50, itemY + itemH / 2 + (index - (lines.length - 1) / 2) * 58, itemFont);
   });
@@ -155,5 +189,8 @@ export function drawSlipShareImage(
   patch("kr-hongwha", width - brandW, footerY, brandW, 116);
   text(slip.address, PAD, footerY + 60, `500 36px ${fonts.sans}`);
   ctx.textAlign = "center";
-  text(slip.brand, width - brandW / 2, footerY + 60, `700 42px ${fonts.serif}`, "kr-saemosi");
+  // 글자 수가 많은 이름은 칸 양쪽에 24 씩 남게 줄인다.
+  ctx.font = `700 42px ${fonts.serif}`;
+  const brandSize = Math.min(42, Math.floor((42 * (brandW - 48)) / Math.max(ctx.measureText(slip.brand).width, 1)));
+  text(slip.brand, width - brandW / 2, footerY + 60, `700 ${brandSize}px ${fonts.serif}`, "kr-saemosi", brandW - 48);
 }

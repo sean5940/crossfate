@@ -20,8 +20,7 @@ import { omikujiResultPath, type OmikujiLocale } from "@/server/omikuji/paths";
 import type { OmikujiResultView } from "@/server/omikuji/result-view";
 
 import type { OmikujiResultCopy } from "./copy";
-import { omikujiCopy } from "./copy-by-locale";
-import { OMIKUJI_LEGACY_NOTE_EN } from "./copy.en";
+import { omikujiCopy, omikujiForeignCopy } from "./copy-by-locale";
 import { OmikujiDrawTracker } from "./OmikujiDrawTracker";
 import { OmikujiResultActions } from "./OmikujiResultActions";
 import { OmikujiPaperFigure, OmikujiRevealGroup, OmikujiRevealProvider } from "./OmikujiReveal";
@@ -53,7 +52,7 @@ export function OmikujiResult(props: {
   const { view, shareUrl, sajuHref, redrawHref, locale = "ko" } = props;
   const localeCopy = omikujiCopy(locale);
   const { copy = localeCopy.result } = props;
-  // 옛 판의 시조와 풀이는 한국어뿐이다. 영어 화면에서는 원문임을 밝히고 저장·공유를 두지 않는다. 한국어 글만 든 그림이 나가기 때문이다.
+  // 옛 판의 시조와 풀이는 한국어뿐이다. 다른 언어 화면에서는 원문임을 밝히고 저장·공유를 두지 않는다. 한국어 글만 든 그림이 나가기 때문이다.
   const original = locale === "ko" ? undefined : "ko";
   const { verse } = view;
   const redraw = redrawCount(view.remainingToday);
@@ -91,7 +90,7 @@ export function OmikujiResult(props: {
           </div>
         </OmikujiPaperFigure>
         <OmikujiRevealGroup>
-          {original !== undefined && <p className={`mt-4 ${KR_CAPTION} text-(--kr-text-muted)`}>{OMIKUJI_LEGACY_NOTE_EN}</p>}
+          {locale !== "ko" && <p className={`mt-4 ${KR_CAPTION} text-(--kr-text-muted)`}>{omikujiForeignCopy(locale).legacyNote}</p>}
           <p lang={original} data-ux-key={keyE("reading")} className={`mt-6 ${KR_READING}`}>
             {verse.reading}
           </p>

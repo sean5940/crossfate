@@ -2,10 +2,11 @@
  * 첫 화면 주인공 조각이다. 제목과 한 문장은 한 벌만 두고 양옆 장식만 판에 따라 바꾼다.
  * 글자는 가운데 칸에만 놓여 어두운 판에서도 자개 위에 겹치지 않는다.
  */
-import type { JSX } from "react";
+import { Fragment, type JSX } from "react";
 
 import { JAGAE_PIECE, jagaeTone } from "@/components/newyear/JagaeHero";
 import { KR_BODY, KR_DISPLAY } from "@/components/newyear/kr-ui";
+import type { SupportedLocale } from "@/i18n/config";
 
 /** 밝은 판의 옆 조각이다. 왼쪽과 오른쪽의 솔기 높이가 서로 엇갈린다. */
 const DAY_SIDES = {
@@ -57,13 +58,24 @@ function HeroSide({ side }: { side: "left" | "right" }) {
   );
 }
 
-export function HomeHero({ title, lead }: { title: string; lead: string }): JSX.Element {
+/** 태국어는 띄어쓰기가 구절 사이에만 있다. 구절마다 묶어 「ความ/รัก」 처럼 낱말 가운데에서 줄이 갈리지 않게 한다. */
+function titlePhrases(title: string, locale: SupportedLocale): JSX.Element[] | string {
+  if (locale !== "th") return title;
+  return title.split(" ").map((phrase, index) => (
+    <Fragment key={phrase}>
+      {index > 0 && " "}
+      <span className="inline-block">{phrase}</span>
+    </Fragment>
+  ));
+}
+
+export function HomeHero({ title, lead, locale }: { title: string; lead: string; locale: SupportedLocale }): JSX.Element {
   return (
     <div className="grid grid-cols-[44px_minmax(0,1fr)_44px] gap-[2px] bg-(--kr-seam-line) px-[2px] pt-[2px] min-[1100px]:grid-cols-[64px_minmax(0,1fr)_64px]">
       <HeroSide side="left" />
       <div className="bg-(--kr-chija) px-4 py-5 dark:bg-(--kr-ottchil)">
         <h1 data-ux-key="ux.epic_20261102.01.intro_title" className={`${KR_DISPLAY} text-balance`}>
-          {title}
+          {titlePhrases(title, locale)}
         </h1>
         <p data-ux-key="ux.crossfate_s3_design_md.01.lead" className={`${KR_BODY} mt-2`}>
           {lead}

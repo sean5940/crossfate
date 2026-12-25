@@ -1,11 +1,12 @@
 /**
  * 뽑기 화면과 결과 화면의 고정 문구다 (ADR-0035 2.5·6절). 값은 두 화면 명세 3절 표와 글자까지 같다.
  *
- * 영어 짝은 `copy.en.ts` 이고 언어로 고르는 일은 `copy-by-locale.ts` 가 한다. 메시지 사전에는 두지 않는다. `scripts/qa/haeyo-check.ts` 가 평 node 로도 읽으므로
+ * 다른 언어의 짝은 `copy.<언어>.ts` 이고 언어로 고르는 일은 `copy-by-locale.ts` 가 한다. 메시지 사전에는 두지 않는다. `scripts/qa/haeyo-check.ts` 가 평 node 로도 읽으므로
  * 타입만 `import type` 으로 가져온다.
  */
 
 import type { DateKey } from "../../server/fortune-calendar/kst-period";
+import type { OmikujiSlipGrade } from "../../content/omikuji/slips.ko";
 import type { OmikujiDrawIndex, OmikujiGrade } from "../../server/omikuji/grades";
 
 export interface OmikujiDrawCopy {
@@ -336,3 +337,40 @@ export const OMIKUJI_SHARED_COPY_KO: OmikujiSharedCopy = {
   slipDescription: (gradeName) => `산통을 흔들어 뽑은 오늘의 운세는 ${gradeName}이에요. 나도 하나 뽑아 보세요.`,
   previewFooter: "교차운세 crossfate.app",
 };
+
+/** 한 언어의 화면 문구 묶음이다. 언어마다 한 벌씩 두고 `copy-by-locale.ts` 가 고른다. */
+export interface OmikujiCopySet {
+  draw: OmikujiDrawCopy;
+  head: OmikujiHeadCopy;
+  boxLoading: string;
+  /** 옛 일곱 단계 결과의 틀 글이다. */
+  result: OmikujiResultCopy;
+  slipFrame: OmikujiResultCopy;
+  slipResult: OmikujiSlipResultCopy;
+  shared: OmikujiSharedCopy;
+  stickNumber(stickNo: number): string;
+  pastSlipLine(kstDay: DateKey): string;
+  pastRoundLine(kstDay: DateKey, drawIndex: OmikujiDrawIndex): string;
+  drawDate(kstDay: DateKey): string;
+}
+
+/** 산통을 모르는 사람에게 보이는 한국어 밖 화면이 더 쓰는 글이다. */
+export interface OmikujiForeignCopy {
+  /** 한글 낙관 아래에 적는 읽는 법이다. `readingLang` 은 화면 언어와 다른 표기일 때만 준다. */
+  readingLabel: string;
+  gradeReading: Readonly<Record<OmikujiSlipGrade, string>>;
+  readingLang?: string;
+  /** 등급 그림에 실제로 그려진 것을 말한다. 한국어 짝은 `grade-figure.ts` 에 있다. */
+  gradeScene: Readonly<Record<OmikujiSlipGrade, string>>;
+  /** 옛 일곱 단계의 이름과, 그 글이 한국어뿐임을 밝히는 한 줄이다. */
+  legacyGradeNames: Readonly<Record<OmikujiGrade, string>>;
+  legacyNote: string;
+  /** 기기 공유 시트에 주소와 함께 넣는 글이다. */
+  shareText(gradeName: string): string;
+  /** 저장 그림과 공유 그림에 찍는 글이다. `invite` 는 뽑기 화면을 알리는 그림의 제목이고 칸마다 한 줄이다. */
+  image: { heading: string; brand: string; invite: readonly string[]; cta: string };
+}
+
+export interface OmikujiForeignCopySet extends OmikujiCopySet {
+  foreign: OmikujiForeignCopy;
+}

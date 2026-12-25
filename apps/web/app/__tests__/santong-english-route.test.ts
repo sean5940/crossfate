@@ -1,13 +1,15 @@
 // @vitest-environment node
 /**
- * 영어 산통 화면(`/en/santong/...`)이 한국어와 같은 기록을 영어 글로 그리는지 본다.
- * 기록에는 언어가 없어 한국어로 뽑은 결과와 공유를 영어 주소로 열어도, 그 반대로 열어도 같은 등급과 번호가 나와야 한다.
+ * 영어·일본어 산통 화면(`/en/santong/...`, `/ja/santong/...`)이 한국어와 같은 기록을 그 언어 글로 그리는지 본다.
+ * 기록에는 언어가 없어 한국어로 뽑은 결과와 공유를 다른 언어 주소로 열어도, 그 반대로 열어도 같은 등급과 번호가 나와야 한다.
  */
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { EXPRESSION_FOREIGN_DRAW_TERMS_EN } from "@/content/expressions/check";
+import { omikujiCopy, omikujiForeignCopy } from "@/components/omikuji/copy-by-locale";
+import { EXPRESSION_FOREIGN_DRAW_TERMS_EN, EXPRESSION_FOREIGN_DRAW_TERMS_JA } from "@/content/expressions/check";
 import { OMIKUJI_EXPRESSIONS_EN } from "@/content/expressions/omikuji.en";
+import { OMIKUJI_EXPRESSIONS_JA } from "@/content/expressions/omikuji.ja";
 import { OMIKUJI_FORTUNE_ITEMS_V2, OMIKUJI_SLIP_POOL_KO_V2 } from "@/content/omikuji/slips-v2.ko";
 import { OMIKUJI_FORTUNE_ITEMS, OMIKUJI_SLIP_GRADES } from "@/content/omikuji/slips.ko";
 import type { SlipOutcomeV2 } from "@/server/omikuji/draw";
@@ -73,6 +75,66 @@ async function resultHtml(deps: Awaited<ReturnType<typeof slipWorld>>, locale: O
 async function sharedHtml(deps: Awaited<ReturnType<typeof slipWorld>>, locale: OmikujiLocale) {
   return decoded(mainOf(renderToStaticMarkup(await renderOmikujiSharedPage({ locale, shareId: SHARE_ID }, deps))));
 }
+
+describe("일본어 산통 결과", () => {
+  it("모든 등급과 번호에서 같은 기록을 일본어 글로 열고 한국어와 영어, 일본 뽑기 이름이 남지 않는다", async () => {
+    for (const grade of OMIKUJI_SLIP_GRADES) {
+      for (const no of [1, 2, 3] as const) {
+        const where = `${grade} ${no}`;
+        const deps = await slipWorld(outcomeOf(grade, no));
+        const ja = await resultHtml(deps, "ja");
+        expect(ja.kind, where).toBe("found");
+        const { name, description } = OMIKUJI_EXPRESSIONS_JA.grades[grade];
+        const poem = OMIKUJI_EXPRESSIONS_JA.poems[grade].find((candidate) => candidate.no === no);
+        const texts = [name.value, description, omikujiCopy("ja").stickNumber(17), ...(poem?.lines ?? ["시 없음"])];
+        for (const item of OMIKUJI_FORTUNE_ITEMS_V2) {
+          texts.push(OMIKUJI_EXPRESSIONS_JA.items[item].name.value, OMIKUJI_EXPRESSIONS_JA.lines[grade][item][no - 1] ?? "줄 없음");
+        }
+        expect(texts.filter((text) => !ja.main.includes(text)), where).toEqual([]);
+        expect(ja.main.match(/<dt/g), where).toHaveLength(OMIKUJI_FORTUNE_ITEMS_V2.length);
+        const shared = await sharedHtml(deps, "ja");
+        for (const [screen, html] of [["결과", ja.main], ["공유", shared]] as const) {
+          expect(HANGUL.exec(withoutKorean(html))?.[0], `${where} ${screen}`).toBeUndefined();
+          const visible = visibleText(withoutKorean(html)).replace(/crossfate\.app\S*/g, "");
+          expect(/[A-Za-z]{2,}/.exec(visible)?.[0], `${where} ${screen}`).toBeUndefined();
+        }
+        expect(EXPRESSION_FOREIGN_DRAW_TERMS_JA.filter((term) => visibleText(shared).includes(term)), where).toEqual([]);
+      }
+    }
+  });
+
+  it("링크와 공유 주소, 공유 메타데이터가 모두 일본어 주소와 일본어 그림이다", async () => {
+    const deps = await slipWorld(outcomeOf("daikichi", 1));
+    const { main } = await resultHtml(deps, "ja");
+    const hrefs = [...main.matchAll(/href="([^"]+)"/g)].map((match) => match[1] ?? "");
+    expect(hrefs.length).toBeGreaterThan(0);
+    expect(hrefs.filter((href) => !href.startsWith("/ja"))).toEqual([]);
+    expect(main).toContain(`crossfate.app/ja/santong/s/${SHARE_ID}?utm_source=santong_share&utm_medium=share&utm_campaign=santong-ja&share=santong`);
+
+    const metadata = await sharedMetadata({ params: Promise.resolve({ locale: "ja", shareId: SHARE_ID }) });
+    expect(HANGUL.test(JSON.stringify(metadata))).toBe(false);
+    expect(metadata.title).toBe(omikujiCopy("ja").shared.pageTitle(OMIKUJI_EXPRESSIONS_JA.grades.daikichi.name.value));
+    expect(metadata.alternates).toEqual({ canonical: `https://crossfate.app/ja/santong/s/${SHARE_ID}` });
+    expect(metadata.openGraph?.images).toEqual([{ url: "https://crossfate.app/omikuji/og/ja-v2/daikichi.png", width: 1200, height: 630 }]);
+  });
+
+  it("글이 한국어뿐인 옛 일곱 단계 기록은 원문임을 밝히고 한국어 그림을 내보내지 않는다", async () => {
+    const world = createOmikujiTestWorld({ db: "memory" });
+    const record = await seedOmikujiDraw(world, { token: TOKEN, kstDay: DAY, drawIndex: 1, grade: "jungun" });
+    const shareId = await world.store.ensureShareId(record.drawId);
+    held.store = world.store;
+    const deps = omikujiPageDeps(world, { token: TOKEN, siteOrigin: "https://crossfate.app" });
+    const { legacyNote, legacyGradeNames } = omikujiForeignCopy("ja");
+
+    const { kind, main } = await resultHtml(deps, "ja");
+    expect(kind).toBe("found");
+    for (const text of [legacyNote, legacyGradeNames.jungun, 'lang="ko"']) expect(main).toContain(text);
+    expect(main).not.toContain("save_image");
+    expect(decoded(renderToStaticMarkup(await renderOmikujiSharedPage({ locale: "ja", shareId }, deps)))).toContain(legacyNote);
+    const metadata = await sharedMetadata({ params: Promise.resolve({ locale: "ja", shareId }) });
+    expect(JSON.stringify(metadata.openGraph)).toContain("/omikuji/og/ja-v2/santong.png");
+  });
+});
 
 describe("영어 산통 결과", () => {
   it("모든 등급과 번호에서 같은 기록을 두 언어로 열고 영어 화면에는 한국어와 다른 나라 뽑기 이름이 남지 않는다", async () => {
@@ -175,6 +237,6 @@ describe("영어 공유 메타데이터", () => {
       title: "We couldn't find this stick",
       robots: { index: false },
     });
-    expect((await sharedMetadata({ params: Promise.resolve({ locale: "ja", shareId: SHARE_ID }) })).robots).toEqual({ index: false });
+    expect((await sharedMetadata({ params: Promise.resolve({ locale: "th", shareId: SHARE_ID }) })).robots).toEqual({ index: false });
   });
 });

@@ -12,6 +12,8 @@ const SANS = "font-[family-name:var(--kr-font-sans)]";
 export const KR_DISPLAY = `${SERIF} text-[32px] leading-[40px] font-bold`;
 export const KR_HEADLINE = `${SERIF} text-[24px] leading-[32px] font-bold`;
 export const KR_BRAND = `${SERIF} text-[20px] leading-[28px] font-bold`;
+/** 반 줄 조각에 드는 다른 언어 이름이다. `Compatibility`·`Numerology` 처럼 긴 낱말이 좁은 휴대폰에서도 한 줄에 들게 화면 폭을 따라 줄인다. */
+export const KR_BRAND_HALF = `${KR_BRAND} max-[430px]:text-[clamp(15px,4.5vw,20px)]`;
 export const KR_READING = `${SERIF} text-[19px] leading-[32px] font-normal`;
 export const KR_BODY = `${SANS} text-[16px] leading-[26px]`;
 export const KR_LABEL = `${SANS} text-[15px] leading-[22px] font-medium`;
