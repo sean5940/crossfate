@@ -8,8 +8,9 @@
 import { createRequire } from "node:module";
 import type { ReactElement } from "react";
 
+import { crossRead } from "@crossfate/axes";
 import { computeAll, type BirthInput } from "@crossfate/engines";
-import { buildLuckReport, honor, luckyItems, systemSummaries, thaiDayTable } from "@crossfate/narrate";
+import { buildLuckReport, buildProfile, honor, luckyItems, systemSummaries, thaiDayTable } from "@crossfate/narrate";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AppLocale } from "@/i18n/config";
@@ -91,7 +92,9 @@ import { friendBoardCopy } from "@/i18n/friend-board";
 import { getMessages, pickClientMessages } from "@/i18n/messages";
 import { ownerCookieHeader } from "@/lib/ownership";
 import { createMemoryGroupStore } from "@/server/groups/memory-group-store";
+import { inviteShareImage } from "@/server/invite/invite-send";
 import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
+import { defaultShareCard, shareCardMetadata } from "@/server/seo/share-card";
 
 vi.setConfig({ testTimeout: 180_000 });
 
@@ -679,12 +682,27 @@ describe("메신저 미리보기 카드의 제목과 설명", () => {
       expect(String(head.description).length, name).toBeGreaterThan(8);
       if (locale !== "ko") expect(`${JSON.stringify(head.title)} ${head.description}`, name).not.toMatch(/[가-힣{}]/);
       expect(head.robots, name).toEqual({ index: false, follow: false });
-      // 직접 적으면 `opengraph-image` 파일이 붙이는 그림이 빠질 수 있다.
-      expect(head.openGraph, name).toBeUndefined();
+      // 직접 적으면 `opengraph-image` 파일이 붙이는 그림이 빠질 수 있다. 초대 화면에는 그 파일이 없어 정해진 그림을 적는다.
+      if (name !== "invite") expect(head.openGraph, name).toBeUndefined();
       const text = JSON.stringify(head);
       expect(text, name).not.toContain("Zebulon");
       expect(found(text, rawTraces("r-a")), name).toEqual([]);
     }
+  });
+
+  it.each(LOCALES)("%s: 초대 카드의 그림은 누가 보내도 같은 한 장이고 카카오톡 말풍선과 같다", async (locale) => {
+    const head = await headOf("invite", locale);
+    const { openGraph } = head as { openGraph: { images: { url: string }[] } };
+    const [image] = openGraph.images;
+    // 닫힌 언어는 카드에 쓸 글이 없어 서비스 기본 그림이다.
+    const file = ["ko", "en", "ja"].includes(locale) ? "invite" : "home";
+    expect(image?.url).toMatch(new RegExp(`^/og/${locale}/${file}\\.jpg\\?v=[0-9a-f]{8}$`));
+    expect(inviteShareImage(locale)).toBe(image?.url);
+    // 루트 레이아웃이 다는 값에서 그림만 바꾼다. 제목을 적으면 화면의 제목 대신 그 글이 나간다.
+    expect(openGraph).toEqual({ ...shareCardMetadata(defaultShareCard(locale), locale).openGraph, images: openGraph.images });
+
+    const { typeName, typeArt } = buildProfile(crossRead(computeAll(personOf("r-a").input, FIXED_READING_REFERENCE_TIME)), undefined, locale);
+    expect(found(JSON.stringify(head), [typeName, typeArt.replace(/\.webp$/, "")])).toEqual([]);
   });
 });
 

@@ -40,6 +40,7 @@ import { zodiacCopy } from "@/content/zodiac";
 import { isAbroadYear, isAbroadYearLocale, isBirthYearLocale, type BirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
+import { friendBoardCopy, isFriendBoardLocale } from "@/i18n/friend-board";
 import { isKoreanNameIndexedLocale, type KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { isGanjiLocale } from "@/i18n/ganji-locales";
 import { isJeolgiLocale } from "@/i18n/jeolgi-locales";
@@ -476,6 +477,16 @@ export function shareCardOf(page: PublicPage, locale: SiteLocale): ShareCard {
 /** 등록표 밖의 생년월일 입력 화면이다. 색인하지 않아도 링크로 주고받는다. */
 export function birthShareCard(locale: SiteLocale): ShareCard {
   return { ...defaultShareCard(locale), file: "birth", title: getMessages(locale).ui.birth.submit };
+}
+
+/**
+ * 궁합 초대 링크의 그림이다. 언어마다 한 장을 모든 초대 링크가 함께 써서 초대한 사람의 이름과 유형이 실리지 않는다.
+ * 궁합판 글이 없는 언어는 기본 그림이다. 그런 언어는 아직 열지 않았다.
+ */
+export function inviteShareCard(locale: SiteLocale): ShareCard {
+  const base = defaultShareCard(locale);
+  if (!isFriendBoardLocale(locale)) return base;
+  return { ...base, file: "invite", title: friendBoardCopy(locale).cardTitle, art: { kind: "friends", names: ["mist-fox", "first-tiger", "jade-peacock"] } };
 }
 
 /** 만세력 결과에서 저장하고 보내는 일간 카드다. 생년월일은 받지 않는다. */
