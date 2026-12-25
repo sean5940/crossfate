@@ -214,6 +214,53 @@ it("화면 읽기 프로그램이 읽는 한 문장", () => {
   expect(spokenText(copy, reading({ days: [GYEMYO, MUJIN] }), { a: "나", b: "그 사람" })).toBe("나는 계묘일, 그 사람은 무진일, 궁합 64점");
 });
 
+describe.each(["en", "ja"] as const)("%s 의 모든 짝", (locale) => {
+  const words = pairToolCopy(locale);
+  const LEAK = /[{}]|undefined|\s{2}|[가-힣]/;
+
+  it("육십갑자 두 날의 모든 짝에서 틀과 한글이 새지 않고 원진을 있는 때만 말한다", () => {
+    for (const one of DAYS) {
+      for (const two of DAYS) {
+        const pair = reading({ days: [one, two] });
+        const { title, body } = dayText(words, pair);
+        const said = [title, ...body].join(" ");
+        const at = `${one.stem}${one.branch} ${two.stem}${two.branch}: ${said}`;
+        expect(said, at).not.toMatch(LEAK);
+        expect(/wonjin|\u6028\u55d4/.test(said), at).toBe(pair.day.ties.includes("wonjin"));
+      }
+    }
+  });
+
+  it("다섯 가지의 243가지에서 부딪히는 이름을 하나도 빼지 않는다", () => {
+    for (let index = 0; index < 243; index += 1) {
+      const tiers = PAIR_AXES.map((_, at) => TIERS[Math.floor(index / 3 ** at) % 3] ?? "mid");
+      const pair = reading({ tiers });
+      for (const text of [sumText(words, pair), sendText(words, pair)]) {
+        expect(text).not.toMatch(LEAK);
+        PAIR_AXES.forEach((id, at) => {
+          if (tiers[at] === "low") expect(text).toContain(words.short[id]);
+          if (tiers[at] === "mid") expect(text).not.toContain(words.short[id]);
+        });
+      }
+    }
+  });
+
+  it("띠와 다섯 기운과 입춘 이야기에도 틀과 한글이 새지 않는다", () => {
+    for (let a = 0; a < 12; a += 1) {
+      for (let b = 0; b < 12; b += 1) {
+        const pair = reading({ signs: [a, b], saju: [(a + 11) % 12, (b + 11) % 12] });
+        const said = [...signText(words, pair), ...elementsText(words, pair), ...wonjinText(words, pair), scoreText(words, pair), lettersText(words, pair)];
+        expect(said.join(" ")).not.toMatch(LEAK);
+      }
+    }
+  });
+});
+
+it("영어는 쉼표와 and 로, 일본어는 가운데점 없이 잇는다", () => {
+  expect(sumText(pairToolCopy("en"), reading({ tiers: ["low", "low", "low", "mid", "mid"] }))).toBe("You clash on taking the lead, days off and opening up. Start with those three rows.");
+  expect(sumText(pairToolCopy("ja"), reading({ tiers: ["low", "low", "low", "mid", "mid"] }))).not.toContain("\u30fb");
+});
+
 describe.each(MATCH_PAGE_LOCALES)("%s 글", (locale) => {
   const all = JSON.stringify([pairCopy(locale), pairToolCopy(locale)]);
 

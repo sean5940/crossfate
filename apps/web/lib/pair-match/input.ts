@@ -18,7 +18,8 @@ export interface PairBirthDraft {
   date: string;
   calendar: PairCalendar;
   time: string;
-  /** `나라|도시 아이디|이름|위도|경도|시간대` 다. */
+  country: string;
+  /** `나라|도시 아이디|이름|위도|경도|시간대` 다. 비어 있으면 그 나라에서 가장 큰 도시로 셈한다. */
   place: string;
 }
 
@@ -29,10 +30,13 @@ export interface PairErrors {
   time?: true;
 }
 
-/** `/birth` 의 한국어 화면이 골라 두는 도시다. 같은 도시로 셈해야 저장된 궁합과 점수가 같다. */
-export const SEOUL_PLACE = "KR|1835848|서울|37.5665|126.978|Asia/Seoul";
-
-export const EMPTY_PAIR_BIRTH: PairBirthDraft = { date: "", calendar: "solar", time: "", place: SEOUL_PLACE };
+export const emptyPairBirth = ({ country, place }: Pick<PairBirthDraft, "country" | "place">): PairBirthDraft => ({
+  date: "",
+  calendar: "solar",
+  time: "",
+  country,
+  place,
+});
 
 /** 서버의 `/birth` 가 받는 첫해다. */
 const FIRST_YEAR = 1900;

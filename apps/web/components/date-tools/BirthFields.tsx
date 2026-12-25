@@ -1,54 +1,18 @@
 import type { JSX } from "react";
 
 import { KR_LABEL, KrIcon } from "@/components/newyear/kr-ui";
-import { useCountryNames } from "@/components/place/BirthPlaceField";
 import { choiceClass, FIELD_COMPACT_CLASS, FIELD_ERROR_CLASS } from "@/components/ui/Field";
 import type { DateToolScreenCopy } from "@/content/date-tools";
-import type { AppLocale } from "@/i18n/config";
 import type { DateToolBirthDraft } from "@/lib/date-tools/birth";
 import type { DateTool } from "@/lib/date-tools/entries";
 
 import { BirthDateField, type BirthProblem } from "./BirthDateField";
 import { BirthPlaceInput } from "./BirthPlaceInput";
+import { CountrySelect } from "./CountrySelect";
 import { dateToolKey, GENDERS } from "./messages";
 import type { BirthPlaceState } from "./useBirthPlace";
 
 const LABEL = `${KR_LABEL} mb-1 block`;
-
-/** 나라 고르기다. 한국어 화면에는 그리지 않는다. */
-function CountrySelect({
-  locale,
-  label,
-  country,
-  onCountry,
-}: {
-  locale: AppLocale;
-  label: string;
-  country: string;
-  onCountry: (country: string) => void;
-}) {
-  const countries = useCountryNames(locale, country);
-  return (
-    <div className="min-w-0">
-      <label htmlFor="date-tool-country" className={LABEL}>
-        {label}
-      </label>
-      <select
-        id="date-tool-country"
-        autoComplete="off"
-        value={country}
-        onChange={(event) => onCountry(event.target.value)}
-        className={FIELD_COMPACT_CLASS}
-      >
-        {countries.map(({ code, name }) => (
-          <option key={code} value={code} suppressHydrationWarning>
-            {name}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
 
 /**
  * 세 화면이 같이 쓰는 출생 입력 칸이다.

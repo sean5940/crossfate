@@ -17,7 +17,8 @@ import { birthConsentCopy } from "@/i18n/birth-consent";
 import { isGlobalLaunchEnabled, localePath } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
 import { visitorCountry } from "@/lib/geo/visitor";
-import { asAppLocale, parseStartIntent, START_INTENT_PARAM, birthMatchLinkHref } from "@/lib/start-intent";
+import { birthMatchHref } from "@/lib/pair-match/href";
+import { asAppLocale, parseStartIntent, START_INTENT_PARAM } from "@/lib/start-intent";
 import { minAgeFor } from "@/server/age-gate/age-gate-config";
 import { getAgeGateConfig } from "@/server/age-gate/age-gate-source";
 import { underAgeNoticeText } from "@/server/age-gate/notice";
@@ -43,7 +44,8 @@ export default async function BirthPage({ params, searchParams }: PageProps) {
   const query = await searchParams;
   const app = asAppLocale(locale);
   const intent = app === null ? null : parseStartIntent(query?.[START_INTENT_PARAM], app);
-  const matchLink = birthMatchLinkHref(localePath(locale, "/birth"), app, intent);
+  // 이미 궁합으로 시작한 사람에게는 그리지 않는다.
+  const matchLink = app === null || intent === "match" ? null : birthMatchHref(app);
   const privacy = getFormPrivacyMessages(app ?? "en");
   const consentCopy = birthConsentCopy(locale);
   // 기준 나이는 요청마다 읽는다. 위 `visitorCountry` 가 요청 헤더를 읽어 이 페이지는 요청 때 그린다.

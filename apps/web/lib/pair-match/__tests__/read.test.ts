@@ -9,6 +9,7 @@ import { SEOUL } from "@/lib/birth-value";
 import { parseBirthFields } from "@/lib/parse";
 import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 
+import { checkPairBirth } from "../input";
 import { readPair, type PairReading } from "../read";
 
 vi.setConfig({ testTimeout: 60_000 });
@@ -88,6 +89,31 @@ describe("저장된 궁합과 같은 점수", () => {
       const reading = readPair(one, two);
       expect(reading.people.every(({ hasTime }) => hasTime)).toBe(true);
       expect(reading.score, `${a} ${b}`).toBe(savedScore(one, two));
+    });
+  });
+
+  it.each([
+    ["뉴욕", { country: "US", city: "5128581", name: "New York City", lat: "40.714", lon: "-74.006", tz: "America/New_York" }],
+    ["런던", { country: "GB", city: "2643743", name: "London", lat: "51.509", lon: "-0.126", tz: "Europe/London" }],
+    ["도쿄", { country: "JP", city: "1850147", name: "Tokyo", lat: "35.69", lon: "139.692", tz: "Asia/Tokyo" }],
+  ])("%s 에서 태어난 스무 짝은 시각이 있어도 없어도 `/birth` 와 같다", (_, place) => {
+    const { country, city, name, lat, lon, tz } = place;
+    const line = [country, city, name, lat, lon, tz].join("|");
+    const rules = { today: "2026-12-25", now: new Date("2026-12-25T03:00:00Z"), minAge: null } as const;
+    const here = (date: string, time: string): BirthInput => {
+      const checked = checkPairBirth({ date, time, calendar: "solar", country, place: line }, rules, null);
+      if (!checked.ok) throw new Error(JSON.stringify(checked.errors));
+      return checked.input;
+    };
+    const saved = (date: string, time: string): BirthInput => {
+      const parsed = parseBirthFields({ date, time, unknownTime: time === "", place, locale: "en" });
+      if (!parsed.ok) throw new Error(parsed.error);
+      return parsed.input;
+    };
+    PAIRS.forEach(([a, b], index) => {
+      for (const [mine, theirs] of [["", ""], [TIMES[index % 5] ?? "", TIMES[(index + 2) % 5] ?? ""]] as const) {
+        expect(readPair(here(a, mine), here(b, theirs)).score, `${a} ${b} ${mine}`).toBe(savedScore(saved(a, mine), saved(b, theirs)));
+      }
     });
   });
 

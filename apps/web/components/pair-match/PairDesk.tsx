@@ -11,12 +11,15 @@ import { Button } from "@/components/ui/Button";
 import { FIELD_ERROR_CLASS } from "@/components/ui/Field";
 import type { PairToolCopy } from "@/content/pair-match/types";
 import { fmt } from "@/i18n/format";
+import type { MatchPageLocale } from "@/i18n/match-page-locales";
 import { todayInKorea } from "@/lib/date-tools/today";
 import { formatBirthDate } from "@/lib/inputFormat";
-import { checkPairBirth, EMPTY_PAIR_BIRTH, isCompleteBirthDate, type PairBirthDraft, type PairErrors } from "@/lib/pair-match/input";
+import { asksPlace, type BornDefault } from "@/lib/pair-match/born";
+import { checkPairBirth, emptyPairBirth, isCompleteBirthDate, type PairBirthDraft, type PairErrors } from "@/lib/pair-match/input";
 import { loadPairReader } from "@/lib/pair-match/load";
 import type { PairReading } from "@/lib/pair-match/read";
 
+import { filledPlace } from "./born-place";
 import { pairKey } from "./keys";
 import { PairAnswer } from "./PairAnswer";
 import { PairPaper } from "./PairPaper";
@@ -27,22 +30,33 @@ type Drafts = Readonly<Record<Seat, PairBirthDraft>>;
 interface Desk {
   drafts: Drafts;
   times: boolean;
+  /** 나라 한 줄을 펼쳐 사람마다 고르는 중이다. */
+  places: boolean;
   /** 답이 서 있으면 그 값이다. 고치는 동안에는 null 이다. */
   reading: PairReading | null;
 }
 
-const EMPTY: Desk = { drafts: { me: EMPTY_PAIR_BIRTH, other: EMPTY_PAIR_BIRTH }, times: false, reading: null };
+function emptyDesk(born: BornDefault): Desk {
+  const blank = emptyPairBirth(born);
+  return { drafts: { me: blank, other: blank }, times: false, places: false, reading: null };
+}
+
 const NO_ERRORS: Readonly<Record<Seat, PairErrors>> = { me: {}, other: {} };
 const SEATS = ["me", "other"] as const;
+const TEXT_BUTTON = `${KR_LABEL} inline-flex min-h-11 cursor-pointer items-center underline underline-offset-4`;
 
 /**
  * 다른 쪽에 다녀와도 답이 남게 이 탭의 메모리에만 두는 값이다. 새로 고치면 사라진다.
  * 서버에서는 아무도 쓰지 않아 늘 비어 있고, 그래서 첫 그림이 서버와 어긋나지 않는다.
+ * 언어마다 묻는 칸이 달라 언어를 바꾸면 비운 채로 연다.
  */
-let kept: Desk | null = null;
+let kept: { locale: MatchPageLocale; desk: Desk } | null = null;
 
 export function PairDesk({
+  locale,
   copy,
+  born,
+  bornCountry,
   pageTitle,
   lunar,
   minAge,
@@ -50,7 +64,11 @@ export function PairDesk({
   shareUrl,
   inviteHref,
 }: {
+  locale: MatchPageLocale;
   copy: PairToolCopy;
+  born: BornDefault;
+  /** 처음 골라 둔 나라의 이름이다. 서버와 브라우저의 이름표가 다를 수 있어 서버가 정한다. */
+  bornCountry: string;
   pageTitle: string;
   lunar: boolean;
   minAge: number | null;
@@ -59,7 +77,7 @@ export function PairDesk({
   shareUrl: string;
   inviteHref: string;
 }): JSX.Element {
-  const [desk, setDesk] = useState<Desk>(() => kept ?? EMPTY);
+  const [desk, setDesk] = useState<Desk>(() => (kept?.locale === locale ? kept.desk : emptyDesk(born)));
   const [errors, setErrors] = useState(NO_ERRORS);
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
   /** 화면이 바뀐 뒤에 초점을 둘 자리다. */
@@ -70,11 +88,11 @@ export function PairDesk({
   const dateRefs = { me: myDate, other: otherDate };
   const timeRefs = { me: myTime, other: otherTime };
   const { form } = copy;
-  const { drafts, times, reading } = desk;
+  const { drafts, times, places, reading } = desk;
 
   useEffect(() => {
-    kept = desk;
-  }, [desk]);
+    kept = { locale, desk };
+  }, [locale, desk]);
 
   // 한 칸을 떠나며 다듬는 일과 다음 칸의 입력이 겹칠 수 있어 늘 앞의 값에서 잇는다.
   function change(seat: Seat, part: Partial<PairBirthDraft>) {
@@ -96,6 +114,20 @@ export function PairDesk({
     setDesk({ ...desk, times: !times, drafts: times ? { me: cleared(drafts.me), other: cleared(drafts.other) } : drafts });
   }
 
+  /** 보이지 않는 칸의 나라와 도시로는 셈하지 않는다. */
+  const bornOf = (draft: PairBirthDraft) => (asksPlace(born.ask, places, draft) ? draft : born);
+
+  function togglePlaces() {
+    const { country, place } = born;
+    const back = (draft: PairBirthDraft) => ({ ...draft, country, place });
+    setDesk({ ...desk, places: !places, drafts: places ? { me: back(drafts.me), other: back(drafts.other) } : drafts });
+  }
+
+  /** 칸에 손이 가면 미리 받는다. 실패하면 누를 때 다시 받는다. */
+  function prepare(seat: Seat) {
+    void Promise.all([loadPairReader(), filledPlace(bornOf(drafts[seat]))]).catch(() => undefined);
+  }
+
   async function read() {
     if (state === "busy") return;
     setState("busy");
@@ -104,7 +136,8 @@ export function PairDesk({
       const rules = { today: todayInKorea(now.getTime()), now, minAge };
       // 음력은 계산 묶음이 있어야 검사할 수 있다. 양력만 있으면 묶음을 받기 전에 틀린 칸을 알린다.
       const engine = SEATS.some((seat) => drafts[seat].calendar !== "solar") ? await loadPairReader() : null;
-      const [me, other] = [checkPairBirth(drafts.me, rules, engine), checkPairBirth(drafts.other, rules, engine)];
+      const check = (seat: Seat, place: string) => checkPairBirth({ ...drafts[seat], place }, rules, engine);
+      const [me, other] = [check("me", ""), check("other", "")];
       if (!me.ok || !other.ok) {
         const found = { me: me.ok ? {} : me.errors, other: other.ok ? {} : other.errors };
         setErrors(found);
@@ -114,10 +147,14 @@ export function PairDesk({
         return;
       }
       const { readPair } = engine ?? (await loadPairReader());
+      // 날짜와 시각이 맞은 뒤에 태어난 곳을 채워 그곳의 시각으로 다시 읽는다.
+      const [mine, theirs] = await Promise.all([filledPlace(bornOf(drafts.me)), filledPlace(bornOf(drafts.other))]);
+      const [one, two] = [check("me", mine), check("other", theirs)];
+      if (!one.ok || !two.ok) throw new Error("태어난 곳을 읽지 못했다");
       setErrors(NO_ERRORS);
       setState("idle");
       aim.current = "answer";
-      setDesk({ ...desk, reading: readPair(me.input, other.input) });
+      setDesk({ ...desk, reading: readPair(one.input, two.input) });
     } catch {
       setState("failed");
     }
@@ -167,7 +204,7 @@ export function PairDesk({
           pageTitle={pageTitle}
           shareUrl={shareUrl}
           inviteHref={inviteHref}
-          onAnother={() => reopen("other", { ...drafts, other: EMPTY_PAIR_BIRTH })}
+          onAnother={() => reopen("other", { ...drafts, other: emptyPairBirth(born) })}
         />
       </>
     );
@@ -187,8 +224,10 @@ export function PairDesk({
           {SEATS.map((seat) => (
             <PersonFields
               key={seat}
+              locale={locale}
               seat={seat}
               copy={copy}
+              asksBorn={asksPlace(born.ask, places, drafts[seat])}
               draft={drafts[seat]}
               errors={errors[seat]}
               dateError={errorText(seat)}
@@ -198,17 +237,24 @@ export function PairDesk({
               timeRef={timeRefs[seat]}
               onChange={(part) => change(seat, part)}
               onDate={(value) => typeDate(seat, value)}
-              // 미리 받다 실패하면 누를 때 다시 받는다.
-              onFocus={() => void loadPairReader().catch(() => undefined)}
+              onFocus={() => prepare(seat)}
               onEnter={() => void read()}
             />
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-x-3">
-          <button type="button" aria-expanded={times} data-ux-key={pairKey("times")} onClick={toggleTimes} className={`${KR_LABEL} inline-flex min-h-11 cursor-pointer items-center underline underline-offset-4`}>
+          {born.ask === "line" && copy.born !== null ? (
+            <p className={`${KR_LABEL} mr-3 flex flex-wrap items-center gap-x-2`}>
+              {places ? null : <span data-ux-key={pairKey("born")}>{fmt(copy.born.bornIn, { country: bornCountry })}</span>}
+              <button type="button" aria-expanded={places} data-ux-key={pairKey("places")} onClick={togglePlaces} className={TEXT_BUTTON}>
+                {places ? fmt(copy.born.reset, { country: bornCountry }) : copy.born.change}
+              </button>
+            </p>
+          ) : null}
+          <button type="button" aria-expanded={times} data-ux-key={pairKey("times")} onClick={toggleTimes} className={TEXT_BUTTON}>
             {times ? form.closeTimes : form.openTimes}
           </button>
-          {times ? <p className={`${KR_CAPTION} pb-3 text-(--kr-text-muted)`}>{form.timesNote}</p> : null}
+          {times ? <p className={`${KR_CAPTION} pb-3 text-(--kr-text-muted) min-[600px]:pb-0`}>{form.timesNote}</p> : null}
         </div>
         <div role="status">{state === "failed" ? <p className={`${FIELD_ERROR_CLASS} mb-2`}>{form.errors.load}</p> : null}</div>
         <Button uxKey={pairKey("submit")} aria-busy={state === "busy" || undefined} onClick={() => void read()} className="min-[840px]:max-w-[calc(50%-1rem)]">
