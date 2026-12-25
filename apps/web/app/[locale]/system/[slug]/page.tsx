@@ -11,6 +11,7 @@ import { SinsalEntry } from "@/components/sinsal/SinsalEntry";
 import { Button } from "@/components/ui/Button";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid, patchClass } from "@/components/ui/Patch";
+import { GanjiLink } from "@/components/ganji/GanjiLink";
 import { ZodiacEntry } from "@/components/zodiac/ZodiacEntry";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
@@ -190,6 +191,7 @@ export default async function SystemPage({ params }: Params) {
 
         {slug === "saju" ? <SinsalEntry locale={locale} uxKey="ux.sinsal.system_saju.entry" className="mt-10" /> : null}
         {slug === "saju" ? <ZodiacEntry locale={locale} uxKey="ux.zodiac.system_saju.entry" className="mt-10" /> : null}
+        {slug === "saju" ? <GanjiLink locale={locale} uxKey="ux.ganji.system_saju.entry" /> : null}
 
         <section data-cf-template="" className="mt-10 min-w-0">
           <h2 className={KR_BRAND}>{t.othersTitle}</h2>

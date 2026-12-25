@@ -4,11 +4,15 @@ import type { JSX, ReactNode } from "react";
 import { BODY_CELL, HEAD_CELL, TABLE_CLASS } from "@/components/birth-year/AgeIndex";
 import { BirthYearFrame, MoreLinks, type MoreLink } from "@/components/birth-year/BirthYearFrame";
 import { krGanji } from "@/components/date-tools/ganji-font";
+import { GanjiLink } from "@/components/ganji/GanjiLink";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
 import { Patch } from "@/components/ui/Patch";
 import { zodiacCopy, type ZodiacCopy } from "@/content/zodiac";
+import { isGanjiLocale } from "@/i18n/ganji-locales";
+import { publicPath } from "@/i18n/public-path";
 import type { ZodiacLocale } from "@/i18n/zodiac-locales";
 import { AGE_PATH, SAMJAE_PATH, yearInfoPath } from "@/lib/birth-year/years";
+import { GANJI_PATH, GANJI_YEARS_ID } from "@/lib/ganji/paths";
 import { posterPdfPath, posterPngPath, POSTER_SIZE, ZODIAC_PATH } from "@/lib/zodiac/paths";
 import { NEWYEAR_TARGET_YEAR } from "@/server/newyear/constants";
 import { glyphsOf, RANGE_MARK, zodiacView, type ZodiacView } from "@/server/zodiac/view";
@@ -91,14 +95,15 @@ function Order({ locale, copy, view }: Part): JSX.Element {
   );
 }
 
-function Finder({ copy, view }: Part): JSX.Element {
+function Finder({ locale, copy, view }: Part): JSX.Element {
+  const tableHref = isGanjiLocale(locale) ? `${publicPath(locale, GANJI_PATH)}#${GANJI_YEARS_ID}` : "#zodiac-sixty";
   return (
     <section aria-labelledby="zodiac-finder">
       <Patch tone="kr-saemosi" weave className="outline-2 outline-(--kr-seam-line)">
         <h2 id="zodiac-finder" className={`${KR_HEADLINE} mb-4`}>
           {copy.finder.title}
         </h2>
-        <YearFinder years={view.finder} names={copy.signs.map(({ name }) => name)} copy={copy.finder} />
+        <YearFinder years={view.finder} names={copy.signs.map(({ name }) => name)} copy={copy.finder} tableHref={tableHref} />
       </Patch>
     </section>
   );
@@ -215,9 +220,18 @@ const COLOR_BAND = [
 
 const bandOf = (stem: number): string => COLOR_BAND[Math.floor(stem / 2)] ?? "";
 
-/** 한 줄은 천간이 같은 여섯이다. 위에서 아래로 읽으면 1번부터 60번까지다. */
-function Sixty({ locale, copy, view }: Part): JSX.Element {
+/** 한 줄은 천간이 같은 여섯이다. 위에서 아래로 읽으면 1번부터 60번까지다. 육십갑자 쪽이 따로 있는 언어는 그리로 보낸다. */
+function Sixty({ locale, copy, view }: Part): JSX.Element | null {
+  if (copy.toGanji !== undefined) {
+    return (
+      <Section id="sixty" title={copy.toGanji.title} text={[copy.toGanji.text]}>
+        <GanjiLink locale={locale} uxKey={key("to_ganji")} />
+      </Section>
+    );
+  }
+  if (copy.sixty === undefined || view.sixty === null) return null;
   const { caption, columns, rows } = view.sixty;
+  const { thisYear, nextYear } = copy.sixty;
   return (
     <Section id="sixty" title={copy.sixty.title} text={copy.sixty.text}>
       <table data-ux-key={key("sixty")} className="w-full table-fixed border-separate border-spacing-[2px] bg-(--kr-seam-line) text-center tabular-nums">
@@ -246,19 +260,19 @@ function Sixty({ locale, copy, view }: Part): JSX.Element {
               </th>
               {cells.map(({ order, ganji, years, sign }) => (
                 <td key={order} className="bg-(--kr-saemosi) px-0 py-2 align-top dark:bg-(--kr-ottchil-raised)">
-                  {locale === "ja" ? null : <span className={locale === "ko" ? `${KR_BRAND} block text-[18px]!` : `${KR_CAPTION} block font-bold max-[430px]:text-[12px] max-[430px]:tracking-[-0.03em]`}>{locale === "ko" ? ganji.label : sign.name}</span>}
+                  {locale === "ja" ? null : <span className={`${KR_CAPTION} block font-bold max-[430px]:text-[12px] max-[430px]:tracking-[-0.03em]`}>{sign.name}</span>}
                   {locale === "en" ? (
                     <span lang="ko" className={`${KR_CAPTION} block`}>
                       {ganji.label}
                     </span>
                   ) : (
-                    <span lang="zh-Hant" className={`${GANJI_FONT} block ${locale === "ja" ? "text-[18px] leading-[24px]" : "text-[13px] leading-[20px]"}`}>
+                    <span lang="zh-Hant" className={`${GANJI_FONT} block text-[18px] leading-[24px]`}>
                       {glyphsOf(ganji)}
                     </span>
                   )}
                   {locale === "ja" ? <span className={`${KR_CAPTION} block`}>{sign.sound}</span> : null}
                   {years.map((year) => {
-                    const mark = year === view.thisYear ? copy.sixty.thisYear : year === view.nextYear ? copy.sixty.nextYear : null;
+                    const mark = year === view.thisYear ? thisYear : year === view.nextYear ? nextYear : null;
                     return mark === null ? (
                       <span key={year} className={`${KR_CAPTION} block`}>
                         {year}

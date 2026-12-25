@@ -8,6 +8,7 @@ import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import { SINSAL_INDEX } from "@/content/sinsal/index-page";
 import { SINSAL_PAGES } from "@/content/sinsal/pages";
 import { tojeongCopy } from "@/content/tojeong";
+import { ganjiTexts } from "@/content/ganji/seo";
 import { HWANGAP_COPY } from "@/content/hwangap";
 import { jeolgiTexts } from "@/content/jeolgi/seo";
 import { jesaTexts } from "@/content/jesa/seo";
@@ -23,6 +24,7 @@ import { zodiacCopy } from "@/content/zodiac";
 import { isBellLocale } from "@/i18n/bell-locales";
 import { isAbroadYearLocale, isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
+import { isGanjiLocale } from "@/i18n/ganji-locales";
 import { isHwangapLocale } from "@/i18n/hwangap-locales";
 import { isJeolgiLocale } from "@/i18n/jeolgi-locales";
 import { isJesaLocale } from "@/i18n/jesa-locales";
@@ -273,6 +275,9 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "jeolgi":
       if (!isJeolgiLocale(locale)) throw missing(page, locale);
       return withBrand(jeolgiSeo(locale, now).title, locale);
+    case "ganji":
+      if (!isGanjiLocale(locale)) throw missing(page, locale);
+      return withBrand(ganjiTexts(locale).title, locale);
     case "newyear_ddi":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiPageTitle(ddiSlugOfPage(page, locale), locale);
@@ -445,6 +450,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "jeolgi":
       if (!isJeolgiLocale(locale)) throw missing(page, locale);
       return jeolgiTexts(locale).name;
+    case "ganji":
+      if (!isGanjiLocale(locale)) throw missing(page, locale);
+      return ganjiTexts(locale).heading;
     case "newyear_ddi":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiPageHeading(ddiSlugOfPage(page, locale), locale);

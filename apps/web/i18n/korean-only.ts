@@ -7,6 +7,7 @@ import { isGuideLang } from "../server/guides/guide-types";
 import { isBellLocale } from "./bell-locales";
 import { BIRTH_YEAR_SECTIONS, isBirthYearLocale, yearInfoLocales } from "./birth-year-locales";
 import { isFortuneCalendarLocale } from "./fortune-calendar-locales";
+import { GANJI_LOCALES, isGanjiLocale } from "./ganji-locales";
 import { HWANGAP_LOCALES, isHwangapLocale } from "./hwangap-locales";
 import { isJeolgiLocale, JEOLGI_LOCALES } from "./jeolgi-locales";
 import { isJesaLocale, JESA_LOCALES } from "./jesa-locales";
@@ -43,6 +44,7 @@ export function koreanOnlyPage(pathname: string, locale = "en"): boolean {
   if (segments[0] === "hwangap") return !HWANGAP_LOCALES.some((has: string) => has === locale || has === "en");
   if (segments[0] === "jesa") return !JESA_LOCALES.some((has: string) => has === locale || has === "en");
   if (segments[0] === "jeolgi") return !JEOLGI_LOCALES.some((has: string) => has === locale || has === "en");
+  if (segments[0] === "ganji") return !GANJI_LOCALES.some((has: string) => has === locale || has === "en");
   // 해 소개는 해마다 언어가 다르다. 영어판이 있는 해는 다른 언어로 온 방문자에게 영어 화면을 보인다.
   if (segments[0] === "year") return !yearInfoLocales(Number(segments[1])).some((has) => has === locale || has === "en");
   return KOREAN_ONLY_SECTIONS.has(segments[0] ?? "");
@@ -75,6 +77,7 @@ export function koreanEnglishPage(pathname: string, locale: string): boolean {
   if (segments[0] === "hwangap") return !koreanOnlyPage(pathname, locale) && !isHwangapLocale(locale);
   if (segments[0] === "jesa") return !koreanOnlyPage(pathname, locale) && !isJesaLocale(locale);
   if (segments[0] === "jeolgi") return !koreanOnlyPage(pathname, locale) && !isJeolgiLocale(locale);
+  if (segments[0] === "ganji") return !koreanOnlyPage(pathname, locale) && !isGanjiLocale(locale);
   if (segments[0] === "method") return !isMethodLocale(locale);
   if (segments[0] === "year") return !koreanOnlyPage(pathname, locale) && !yearInfoLocales(Number(segments[1])).some((has) => has === locale);
   return KOREAN_ENGLISH_SECTIONS.has(segments[0] ?? "") || segments.at(-1) === "checkout";

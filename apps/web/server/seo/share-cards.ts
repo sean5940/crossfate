@@ -26,6 +26,7 @@ import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
 import { methodCopy } from "@/content/method";
 import { lunarCopy } from "@/content/lunar";
 import { pairCopy } from "@/content/pair-match";
+import { ganjiTexts } from "@/content/ganji/seo";
 import { HWANGAP_COPY } from "@/content/hwangap";
 import { nameMatchCopy } from "@/content/name-match";
 import type { TypePageLocale } from "@/content/type-pages/locales";
@@ -36,6 +37,7 @@ import { isAbroadYearLocale, isBirthYearLocale, type BirthYearLocale } from "@/i
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { isKoreanNameIndexedLocale, type KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
+import { isGanjiLocale } from "@/i18n/ganji-locales";
 import { isJeolgiLocale } from "@/i18n/jeolgi-locales";
 import { isJesaLocale } from "@/i18n/jesa-locales";
 import { isLunarLocale } from "@/i18n/lunar-locales";
@@ -54,6 +56,7 @@ import { koreanNameHref } from "@/lib/korean-name/address";
 import { nameWords } from "@/lib/korean-name/card-name";
 import { CARD_SLUGS } from "@/lib/sinsal/cards";
 import { findGuide as findSystem } from "@/lib/systemGuide";
+import { ganjiIndex, ganjiName, SIXTY } from "@/lib/ganji/year";
 import { FIRST_PAIR, type ZodiacPair } from "@/lib/zodiac-match/address";
 import { pairVars } from "@/lib/zodiac-match/words";
 import { birthYearPack } from "@/server/birth-year/packs";
@@ -271,6 +274,12 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
     if (!isJeolgiLocale(locale)) throw new Error(`${locale} 의 절기 글이 없습니다`);
     const { shareTitle, shareLine } = jeolgiTexts(locale);
     return { file: fileOf(page), title: shareTitle, line: shareLine, art: { kind: "year", year: NEWYEAR_TARGET_YEAR } };
+  },
+  ganji: (page, locale) => {
+    if (!isGanjiLocale(locale)) throw new Error(`${locale} 의 육십갑자 글이 없습니다`);
+    const { heading, shareLine } = ganjiTexts(locale);
+    // 옆 글에 적은 1592년의 이름만 뒤집는다.
+    return { file: fileOf(page), title: heading, line: shareLine, art: { kind: "sixty", names: SIXTY.map(ganjiName), marked: ganjiIndex(1592) } };
   },
   method: (page, locale) => {
     if (!isMethodLocale(locale)) throw new Error(`${locale} 의 사주 계산 방법 글이 없습니다`);

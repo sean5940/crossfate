@@ -43,6 +43,8 @@ export type ShareArt =
   | { kind: "day" }
   /** 신살 자개 패다. 하나면 크게, 셋이면 부채로 펼친다. */
   | { kind: "sinsal"; slugs: readonly CardSlug[] }
+  /** 해 이름 예순 개를 열씩 여섯 장에 적은 표다. `marked` 번째 칸만 뒤집는다. */
+  | { kind: "sixty"; names: readonly string[]; marked: number }
   /** 나무 활자 여덟 개다. 기둥 넷을 화면과 같은 차례로 담는다. */
   | { kind: "types"; pillars: readonly { stem: Stem; branch: Branch }[] }
   /** 접은 금이 있는 종이 한 장의 양 끝에 두 사람이 태어난 날의 활자를 세운다. */
