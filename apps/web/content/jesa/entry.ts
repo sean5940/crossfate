@@ -1,0 +1,20 @@
+/** 다른 쪽이 두 쪽을 부르는 링크 글이다. 긴 글은 `sang.ts` 와 `order.ts` 에 있다. */
+import type { JesaLocale } from "@/i18n/jesa-locales";
+
+/** 글을 고친 날이다. 구조화 데이터의 `dateModified` 가 이 값이다. */
+export const JESA_UPDATED = "2026-12-25";
+
+export interface JesaEntry {
+  seeSang: string;
+  seeOrder: string;
+  /** 설날과 추석 날짜를 보는 쪽에서 부르는 말이다. */
+  seeCharye: string;
+}
+
+export const JESA_ENTRY: Readonly<Record<JesaLocale, JesaEntry>> = {
+  ko: {
+    seeSang: "제사상에 무엇을 어디에 놓는지 보기",
+    seeOrder: "제사 지내는 순서 보기",
+    seeCharye: "설과 추석 차례상 차림 보기",
+  },
+};
