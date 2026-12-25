@@ -21,10 +21,11 @@ afterEach(() => {
 });
 
 describe("바닥글 링크", () => {
-  it("한국어 바닥글은 도구 아홉과 읽을거리 셋을 짧은 이름으로 낸다", () => {
+  it("한국어 바닥글은 도구 열과 읽을거리 셋을 짧은 이름으로 낸다", () => {
     const { tools, reading } = footerLinks("ko");
     expect(tools.map(({ label, href }) => `${label} ${href}`)).toEqual([
       "2027 신년 운세 /newyear",
+      "2027년 띠별 운세 /newyear/ddi",
       "2027년 달력 /calendar/2027",
       "산통 뽑기 /santong",
       "만세력 /manse",
@@ -45,7 +46,7 @@ describe("바닥글 링크", () => {
     const known = new Set(listPublicPages().flatMap((page) => page.paths.get(locale) ?? []));
     const links = Object.values(footerLinks(locale)).flat();
     // 나이표와 삼재는 한국어에만 있다. 2027년 소개는 영어와 일본어에도 있다.
-    expect(links).toHaveLength(locale === "ko" ? 12 : locale === "en" || locale === "ja" ? 10 : 9);
+    expect(links).toHaveLength(locale === "ko" ? 13 : locale === "en" || locale === "ja" ? 11 : 10);
     for (const { href, label } of links) {
       expect(known.has(href), `${label} ${href}`).toBe(true);
       expect(label.trim()).not.toBe("");

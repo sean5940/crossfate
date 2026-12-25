@@ -11,6 +11,7 @@ import { AGE_PATH, nearestYearInfo, SAMJAE_PATH, yearInfoPath } from "@/lib/birt
 import { birthYearPack } from "@/server/birth-year/packs";
 import { samjaeView, signFacts, turnTable } from "@/server/birth-year/view";
 import { NEWYEAR_TARGET_YEAR } from "@/server/newyear/constants";
+import { ddiStoryCopy } from "@/server/newyear/ddi-story";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
 
 import { BODY_CELL, HEAD_CELL, TABLE_CLASS } from "./AgeIndex";
@@ -168,6 +169,7 @@ export function SamjaeSheet({ locale, now }: { locale: BirthYearLocale; now: Dat
         uxKey={key}
         first={{ key: "newyear", href: "/newyear", label: fmt(copy.nav.newyear, { year: NEWYEAR_TARGET_YEAR }) }}
         rest={[
+          { key: "ddi_index", href: "/newyear/ddi", label: ddiStoryCopy(locale).hub.title },
           { key: "year", href: yearInfoPath(yearInfo), label: fmt(copy.nav.year, { year: yearInfo }) },
           { key: "age", href: AGE_PATH, label: copy.nav.age },
           { key: "birth", href: "/birth", label: copy.nav.birth },

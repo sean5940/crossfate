@@ -85,6 +85,9 @@ export function pageCall(url: string): PageTarget {
     return { module: `${APP}/newyear/ddi/[slug]/page.tsx`, params: { locale, slug: ddiSlug } };
   }
 
+  if (head === "newyear" && tail === "ddi" && more.length === 0) {
+    return { module: `${APP}/newyear/ddi/page.tsx`, params: { locale } };
+  }
   if (head === "newyear" && tail === "family" && more.length === 0) {
     return { module: `${APP}/newyear/family/page.tsx`, params: { locale } };
   }

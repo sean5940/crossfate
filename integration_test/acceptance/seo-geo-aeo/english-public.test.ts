@@ -12,7 +12,7 @@ import { getGuideArticles } from "@/server/guides/guide-source";
 import { absoluteModulePath } from "../open-to-unlock/support/page-env";
 import { COMPARE_PATHS, EN_HEADING_KEYS, ENV_OPS, LEGAL_PATHS, N_CMP, N_SYS, PROD_ORIGIN, SYSTEM_PATHS, TYPE_SLUGS } from "./support/constants";
 import { renderLocaleLayout, htmlLangOf } from "./support/page-call";
-import { CALENDAR_PATHS, DATE_TOOL_PATHS, NEWYEAR_DDI_SLUGS, SONNAL_PATHS, bellCount, birthYearPaths,hubCount, newyearDdiCount, newyearEntryCount, newyearFamilyCount, omikujiCount, pp } from "./support/public-urls";
+import { CALENDAR_PATHS, DATE_TOOL_PATHS, NEWYEAR_DDI_SLUGS, SONNAL_PATHS, bellCount, birthYearPaths,hubCount, newyearDdiCount, newyearDdiIndexCount, newyearEntryCount, newyearFamilyCount, omikujiCount, pp } from "./support/public-urls";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
 import { attempt, errorText, firstH1Text, renderOutcome, stubEnvs } from "./support/tc-helpers";
 
@@ -83,8 +83,8 @@ describe("영어 공개 페이지", () => {
     const ui = await attempt(() => JSON.parse(readFileSync(absoluteModulePath("apps/web/i18n/en/ui.json"), "utf8")) as unknown);
     expect(ui.ok, `영어 문구 파일 읽기 ${ui.ok ? "" : errorText(ui.error)}`).toBe(true);
 
-    // 홈 + 유형 목록 + 유형 32 + 띠별 신년 쪽 12 + 신년 입구 + 가족 띠 화면 + 산통 + 제야의 종 + 2027년 소개 + 2027년 달력 + 날짜 도구 셋 + 손 없는 날 14 + 체계 해설 + 비교 + 해설 글 목록 + 영어 해설 글. 영어판 약관은 렌더 대상이 아니다.
-    const expectedRenders = 1 + hubCount("en") + 32 + newyearDdiCount("en") + newyearEntryCount("en") + newyearFamilyCount("en") + omikujiCount("en") + bellCount("en") + birthYearPaths("en").length + CALENDAR_PATHS.length + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + N_SYS + N_CMP + 1 + englishGuides.length;
+    // 홈 + 유형 목록 + 유형 32 + 띠별 신년 쪽 12 + 신년 입구 + 띠별 모음 + 가족 띠 화면 + 산통 + 제야의 종 + 2027년 소개 + 2027년 달력 + 날짜 도구 셋 + 손 없는 날 14 + 체계 해설 + 비교 + 해설 글 목록 + 영어 해설 글. 영어판 약관은 렌더 대상이 아니다.
+    const expectedRenders = 1 + hubCount("en") + 32 + newyearDdiCount("en") + newyearEntryCount("en") + newyearDdiIndexCount("en") + newyearFamilyCount("en") + omikujiCount("en") + bellCount("en") + birthYearPaths("en").length + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + N_SYS + N_CMP + 1 + englishGuides.length;
     const counted = await attempt(() => (pub.ok ? pub.value.countPublicPages("en", ENV_OPS) : -1));
     expect(counted.ok, `countPublicPages 호출 ${counted.ok ? "" : errorText(counted.error)}`).toBe(true);
     expect((counted.ok ? counted.value : -1) - (LEGAL_PATHS.en ?? []).length, "countPublicPages('en') 에서 약관 몫을 뺀 수(스텁이면 0)").toBe(expectedRenders);
@@ -95,6 +95,7 @@ describe("영어 공개 페이지", () => {
       ...TYPE_SLUGS.en.map((s) => pp("en", `/type/${s}`)),
       ...NEWYEAR_DDI_SLUGS.map((s) => pp("en", `/newyear/ddi/${s}`)),
       pp("en", "/newyear"),
+      pp("en", "/newyear/ddi"),
       pp("en", "/newyear/family"),
       pp("en", "/santong"),
       pp("en", "/bell"),
