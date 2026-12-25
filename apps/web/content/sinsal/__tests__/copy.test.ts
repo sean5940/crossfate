@@ -68,6 +68,24 @@ describe("글", () => {
   });
 });
 
+describe("겹침", () => {
+  /** 이어진 다섯 어절의 묶음이다. */
+  const runs = (page: SinsalPage): Set<string> => {
+    const words = bodyOf(page).join(" ").split(/\s+/);
+    return new Set(words.slice(4).map((_, i) => words.slice(i, i + 5).join(" ")));
+  };
+
+  it("어느 두 쪽의 본문도 이어진 다섯 어절이 겹치지 않는다", () => {
+    for (const [index, { slug, page }] of pages.entries()) {
+      for (const other of pages.slice(index + 1)) {
+        const theirs = runs(other.page);
+        const same = [...runs(page)].filter((run) => theirs.has(run));
+        expect(same, `${slug}, ${other.slug}`).toEqual([]);
+      }
+    }
+  });
+});
+
 describe("이름표", () => {
   it("서른두 이름이 모두 있고 뜻 쪽이 있는 열둘만 규칙 줄이 없다", () => {
     expect(Object.keys(SINSAL_KINDS).sort()).toEqual([...SINSAL_IDS].sort());

@@ -13,6 +13,7 @@ import { josa } from "@/lib/sinsal/words";
 import { CardLines } from "./CardLines";
 import { ChartNotes } from "./ChartNotes";
 import { Pillars } from "./Pillars";
+import { Sentences } from "./Sentences";
 import { useSinsal } from "./SinsalProvider";
 
 const OTHERS = 3;
@@ -43,7 +44,7 @@ export function MeaningResult({ slug, ux }: { slug: CardSlug; ux: string }): JSX
           <p data-ux-key={uxKey("verdict")} data-verdict={result.verdict} className={KR_DISPLAY}>
             {verdictWords(result)}
           </p>
-          {note === null ? null : <p className={`${KR_BODY} mt-1`}>{note}</p>}
+          {note === null ? null : <p className={`${KR_BODY} mt-1`}><Sentences text={note} /></p>}
           <div className="mt-4">
             <Pillars pillars={chart.pillars} lit={result.spots} uxKey={uxKey("pillars")} />
           </div>
@@ -53,7 +54,7 @@ export function MeaningResult({ slug, ux }: { slug: CardSlug; ux: string }): JSX
                 <p className={`${KR_LABEL} font-bold!`}>
                   {way} {found ? "있어요" : "없어요"}
                 </p>
-                <p className={KR_LABEL}>{text}</p>
+                <p className={KR_LABEL}><Sentences text={text} /></p>
               </li>
             ))}
           </ul>

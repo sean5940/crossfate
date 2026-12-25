@@ -203,10 +203,13 @@ async function sinsalCards(slugs: readonly CardSlug[]): Promise<Box> {
   const [front, ...others] = slugs;
   if (front === undefined) throw new Error("신살 패가 비었다");
   if (others.length === 0) return patch("kr-ottchil-raised", ART_WIDTH, ART_HEIGHT, await card(front, 430));
-  const sides = others.map((slug, i) =>
-    card(slug, 300, { position: "absolute", top: 92, [i === 0 ? "left" : "right"]: 26, transform: `rotate(${i === 0 ? -9 : 9}deg)` }),
-  );
-  return patch("kr-ottchil-raised", ART_WIDTH, ART_HEIGHT, [...(await Promise.all(sides)), await card(front, 370)]);
+  // 겹친 순서는 그린 순서를 따른다. 앞 패도 자리를 못 박아야 양옆 패 위에 그려진다.
+  const at = (x: number, y: number, degree: number) => ({ position: "absolute", left: x, top: y, transform: `rotate(${degree}deg)` });
+  const sides = others.map((slug, i) => card(slug, 280, i === 0 ? at(14, 100, -8) : at(246, 100, 8)));
+  return box({ position: "relative", width: ART_WIDTH, height: ART_HEIGHT, flexShrink: 0, background: COLOR["kr-ottchil-raised"], overflow: "hidden" }, [
+    ...(await Promise.all(sides)),
+    await card(front, 340, at(107, 70, 0)),
+  ]);
 }
 
 /** 간지 스물두 글자만 담은 글꼴이다. 만세력 화면과 같은 파일을 쓴다. */

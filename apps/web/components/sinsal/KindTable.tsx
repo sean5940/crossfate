@@ -17,6 +17,8 @@ import { useSinsal } from "./SinsalProvider";
 
 const CARD_OF = new Map<SinsalId, CardSlug>(CARD_SLUGS.map((slug) => [CARD_ID[slug], slug]));
 const IDS = Object.keys(SINSAL_KINDS) as SinsalId[];
+/** 「지지 신」 이 줄 끝에서 갈리면 다른 글자로 읽힌다. */
+const keepTogether = (text: string): string => text.replace(/(천간|지지) 신/g, "$1\u00a0신");
 const HEAD = `${KR_CAPTION} border-b-2 border-(--kr-text) px-1.5 py-2 text-left align-bottom font-bold`;
 const CELL = `${KR_LABEL} px-1.5 pt-2.5 pb-2 text-left align-top`;
 
@@ -69,7 +71,7 @@ export function KindTable({ ux }: { ux: string }): JSX.Element {
                         </th>
                         {(sign ? signRow(id) : [letterLine(id)]).map((cell, index) => (
                           <td key={index} className={CELL}>
-                            {cell}
+                            {keepTogether(cell)}
                           </td>
                         ))}
                       </tr>

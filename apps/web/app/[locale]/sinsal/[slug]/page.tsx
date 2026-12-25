@@ -5,10 +5,13 @@ import type { JSX } from "react";
 
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { SinsalArticle } from "@/components/sinsal/SinsalArticle";
+import { publicPath } from "@/i18n/public-path";
 import { pageContext } from "@/i18n/server";
 import { isSinsalLocale, type SinsalLocale } from "@/i18n/sinsal-locales";
 import { CARD_SLUGS, isCardSlug, type CardSlug } from "@/lib/sinsal/cards";
+import { sinsalPath } from "@/lib/sinsal/paths";
 import { sinsalJsonLd, sinsalMetadata } from "@/server/seo/sinsal-head";
+import { absoluteUrl } from "@/server/seo/site-origin";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
 
@@ -35,7 +38,7 @@ export default async function SinsalMeaningPage({ params }: Params): Promise<JSX
       {sinsalJsonLd(slug, locale).map((json) => (
         <JsonLdScript key={json} json={json} />
       ))}
-      <SinsalArticle locale={locale} slug={slug} />
+      <SinsalArticle locale={locale} slug={slug} pageUrl={absoluteUrl(publicPath(locale, sinsalPath(slug)))} />
     </>
   );
 }

@@ -79,6 +79,11 @@ export function pageCall(url: string): PageTarget {
     return { module: `${APP}/age/[year]/page.tsx`, params: { locale, year: tail } };
   }
 
+  if (head === "sinsal" && more.length === 0) {
+    if (tail === undefined) return { module: `${APP}/sinsal/page.tsx`, params: { locale } };
+    return { module: `${APP}/sinsal/[slug]/page.tsx`, params: { locale, slug: tail } };
+  }
+
   // 띠별 신년 공개 쪽만 이름 조각이 셋째 자리에 온다.
   const [ddiSlug, ...afterDdi] = more;
   if (head === "newyear" && tail === "ddi" && ddiSlug !== undefined && afterDdi.length === 0) {

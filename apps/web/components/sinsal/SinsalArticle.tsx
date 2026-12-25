@@ -17,6 +17,7 @@ import { CardArt } from "./CardArt";
 import { CardLines } from "./CardLines";
 import { MeaningResult } from "./MeaningResult";
 import { RuleTable } from "./RuleTable";
+import { ShareMeaning } from "./ShareMeaning";
 import { SinsalFrame } from "./SinsalFrame";
 import { SinsalProvider } from "./SinsalProvider";
 import { WonjinSigns } from "./WonjinSigns";
@@ -40,7 +41,7 @@ function Section({ title, texts, children }: { title: string; texts: readonly st
   );
 }
 
-export function SinsalArticle({ locale, slug }: { locale: SinsalLocale; slug: CardSlug }): JSX.Element {
+export function SinsalArticle({ locale, slug, pageUrl }: { locale: SinsalLocale; slug: CardSlug; pageUrl: string }): JSX.Element {
   const page = SINSAL_PAGES[slug];
   const { name } = page;
   return (
@@ -94,6 +95,7 @@ export function SinsalArticle({ locale, slug }: { locale: SinsalLocale; slug: Ca
             <Button href={SINSAL_PATH} variant="secondary" uxKey={key("to_index")} className="mt-5 max-w-[480px]">
               서른두 가지 신살 한꺼번에 찾기
             </Button>
+            <ShareMeaning name={name} url={pageUrl} ux={UX} />
           </section>
 
           <section>
