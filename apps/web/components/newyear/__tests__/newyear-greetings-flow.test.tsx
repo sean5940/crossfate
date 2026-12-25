@@ -168,7 +168,7 @@ describe("연하장 보내기", () => {
   });
 
   it("그리는 동안 거듭 눌러도 한 번만 나가고 공유 창이 떠 있는 동안에는 풀려 있다", async () => {
-    let drawn = (_: Blob) => {};
+    let drawn: (picture: Blob) => void = () => {};
     vi.mocked(drawCardPicture).mockImplementationOnce(() => new Promise((done) => (drawn = done)));
     share.mockReturnValue(new Promise(() => {}));
     withShareSheet();
