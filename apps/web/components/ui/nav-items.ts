@@ -4,19 +4,20 @@ import type { AppLocale } from "@/i18n/config";
 import { publicPath } from "@/i18n/public-path";
 import { guideIndexLinkLang } from "@/server/guides/guide-routing";
 import { getGuideArticles } from "@/server/guides/guide-source";
+import { isOmikujiLocale, omikujiPath } from "@/server/omikuji/paths";
 import { isIndexingReleased } from "@/server/seo/release";
 
 export type NavKey = "home" | "birth" | "omikuji" | "guide" | "types";
 
 export type NavItem = { key: NavKey; href: string };
 
-/** 열린 쪽으로 가는 항목만 남긴다. 뽑기는 한국어만 열려 있고 유형 목록과 해설 글은 글이 있는 언어에만 있다. */
+/** 열린 쪽으로 가는 항목만 남긴다. 산통 뽑기는 한국어와 영어만 열려 있고 유형 목록과 해설 글은 글이 있는 언어에만 있다. */
 export function navItems(locale: AppLocale): NavItem[] {
   const guideOpen = isIndexingReleased() && guideIndexLinkLang(locale, getGuideArticles()) !== null;
   const items: (NavItem | false)[] = [
     { key: "home", href: publicPath(locale, "") },
     { key: "birth", href: publicPath(locale, "/birth") },
-    locale === "ko" && { key: "omikuji", href: publicPath(locale, "/santong") },
+    isOmikujiLocale(locale) && { key: "omikuji", href: omikujiPath(locale) },
     guideOpen && { key: "guide", href: publicPath(locale, "/guides") },
     isTypePageLocale(locale) && { key: "types", href: publicPath(locale, "/type") },
   ];

@@ -8,6 +8,7 @@ import type { TypeKey } from "@crossfate/axes";
 import type { HomeCardId } from "@/components/home/messages";
 import { SUPPORTED_LOCALES } from "@/i18n/config";
 import { OPERATOR_LOCALES, type OperatorLocale } from "@/i18n/locale-route";
+import { NEWYEAR_LOCALES, type NewyearLocale } from "@/i18n/newyear-locales";
 import type { HomeLayout } from "@/lib/home/layout";
 import { TRAIT_AXES } from "@/server/result-view/timing-item";
 import type { TraitAxis } from "@/server/result-view/timing-item";
@@ -84,7 +85,7 @@ export interface AnalyticsEventParamMap {
   omikuji_saju_cta_view: { grade: OmikujiAnyGrade };
   omikuji_saju_cta_click: { grade: OmikujiAnyGrade };
   omikuji_shared_view: { grade: OmikujiAnyGrade };
-  // 한국어 첫 화면의 뽑기 입구를 눌렀다(ADR-0055 2.2). 자리 값은 home 하나뿐이다.
+  // 첫 화면의 뽑기 입구를 눌렀다(ADR-0055 2.2). 자리 값은 home 하나뿐이다.
   omikuji_entry_click: { placement: "home" };
   // 출생 정보 입력을 시작한 사실만 보낸다. 매개변수는 없다. 보내는 코드는 뒤 task 가 둔다.
   calc_start: Record<never, never>;
@@ -99,25 +100,25 @@ export interface AnalyticsEventParamMap {
   locale_switch: { from: OperatorLocale; to: OperatorLocale };
   locale_pref_ignored: { pref: OperatorLocale; served: OperatorLocale };
   // 신년 화면이 보내는 이벤트다(ADR-0077 6절). 생년월일과 괘 키는 담지 않는다.
-  newyear_content_view: { surface: "result" | "ddi_page"; lang: "ko" | "en" };
-  newyear_form_view: { lang: "ko" | "en" };
-  newyear_result_view: { lang: "ko" | "en"; input: "birth_date" | "birth_year" };
-  ddi_page_view: { lang: "ko" | "en" };
-  ddi_page_cta_click: { lang: "ko" | "en" };
-  newyear_share_view: { kind: "tojeong" | "ddi"; lang: "ko" | "en" };
-  newyear_share: { kind: "tojeong" | "ddi"; method: "kakao" | "web_share" | "copy"; lang: "ko" | "en" };
-  newyear_shared_open: { lang: "ko" | "en" };
-  newyear_cross_view: { kind: "tojeong" | "ddi"; lang: "ko" | "en" };
-  newyear_cross_click: { kind: "tojeong" | "ddi"; lang: "ko" | "en" };
+  newyear_content_view: { surface: "result" | "ddi_page"; lang: NewyearLocale };
+  newyear_form_view: { lang: NewyearLocale };
+  newyear_result_view: { lang: NewyearLocale; input: "birth_date" | "birth_year" };
+  ddi_page_view: { lang: NewyearLocale };
+  ddi_page_cta_click: { lang: NewyearLocale };
+  newyear_share_view: { kind: "tojeong" | "ddi"; lang: NewyearLocale };
+  newyear_share: { kind: "tojeong" | "ddi"; method: "kakao" | "web_share" | "copy"; lang: NewyearLocale };
+  newyear_shared_open: { lang: NewyearLocale };
+  newyear_cross_view: { kind: "tojeong" | "ddi"; lang: NewyearLocale };
+  newyear_cross_click: { kind: "tojeong" | "ddi"; lang: NewyearLocale };
   tojeong_form_view: Record<string, never>;
   // 거르기가 글자 값만 받아 해를 글자로 둔다.
   tojeong_result_view: { year: "2027"; calendar_input: "solar" | "lunar" };
   tojeong_month_view: Record<string, never>;
   ddi_result_view: { samjae: "none" | "deul" | "nul" | "nal"; basis_split: "true" | "false" };
   // 가족 띠·삼재 화면과 신년 입력 화면으로 가는 입구다. 이름표·태어난 해·띠·사람 수는 담지 않는다.
-  newyear_family_view: { lang: "ko" | "en" };
-  newyear_family_result: { lang: "ko" | "en" };
-  newyear_entry_click: { place: NewyearEntryPlace; lang: "ko" | "en" };
+  newyear_family_view: { lang: NewyearLocale };
+  newyear_family_result: { lang: NewyearLocale };
+  newyear_entry_click: { place: NewyearEntryPlace; lang: NewyearLocale };
   // 세션 첫 화면의 유입 길과 공유 묶음의 노출·누름을 알린다(ADR-0076 6절). `EntryViewBeacon`·`ShareViewTracker`·공유 상자들이 보낸다.
   entry_view: EntryViewParams;
   share_view: { surface: ShareSurface };
@@ -234,21 +235,21 @@ export const ANALYTICS_EVENT_PARAM_VALUES: Readonly<
   locale_auto_route: { locale: OPERATOR_LOCALES },
   locale_switch: { from: OPERATOR_LOCALES, to: OPERATOR_LOCALES },
   locale_pref_ignored: { pref: OPERATOR_LOCALES, served: OPERATOR_LOCALES },
-  newyear_content_view: { surface: ["result", "ddi_page"], lang: ["ko", "en"] },
-  newyear_form_view: { lang: ["ko", "en"] },
-  newyear_result_view: { lang: ["ko", "en"], input: ["birth_date", "birth_year"] },
-  ddi_page_view: { lang: ["ko", "en"] },
-  ddi_page_cta_click: { lang: ["ko", "en"] },
-  newyear_share_view: { kind: ["tojeong", "ddi"], lang: ["ko", "en"] },
-  newyear_share: { kind: ["tojeong", "ddi"], method: ["kakao", "web_share", "copy"], lang: ["ko", "en"] },
-  newyear_shared_open: { lang: ["ko", "en"] },
-  newyear_cross_view: { kind: ["tojeong", "ddi"], lang: ["ko", "en"] },
-  newyear_cross_click: { kind: ["tojeong", "ddi"], lang: ["ko", "en"] },
+  newyear_content_view: { surface: ["result", "ddi_page"], lang: NEWYEAR_LOCALES },
+  newyear_form_view: { lang: NEWYEAR_LOCALES },
+  newyear_result_view: { lang: NEWYEAR_LOCALES, input: ["birth_date", "birth_year"] },
+  ddi_page_view: { lang: NEWYEAR_LOCALES },
+  ddi_page_cta_click: { lang: NEWYEAR_LOCALES },
+  newyear_share_view: { kind: ["tojeong", "ddi"], lang: NEWYEAR_LOCALES },
+  newyear_share: { kind: ["tojeong", "ddi"], method: ["kakao", "web_share", "copy"], lang: NEWYEAR_LOCALES },
+  newyear_shared_open: { lang: NEWYEAR_LOCALES },
+  newyear_cross_view: { kind: ["tojeong", "ddi"], lang: NEWYEAR_LOCALES },
+  newyear_cross_click: { kind: ["tojeong", "ddi"], lang: NEWYEAR_LOCALES },
   tojeong_result_view: { year: ["2027"], calendar_input: ["solar", "lunar"] },
   ddi_result_view: { samjae: ["none", "deul", "nul", "nal"], basis_split: ["true", "false"] },
-  newyear_family_view: { lang: ["ko", "en"] },
-  newyear_family_result: { lang: ["ko", "en"] },
-  newyear_entry_click: { place: NEWYEAR_ENTRY_PLACES, lang: ["ko", "en"] },
+  newyear_family_view: { lang: NEWYEAR_LOCALES },
+  newyear_family_result: { lang: NEWYEAR_LOCALES },
+  newyear_entry_click: { place: NEWYEAR_ENTRY_PLACES, lang: NEWYEAR_LOCALES },
   entry_view: { entry: ENTRY_SOURCES, lang: ENTRY_LANGS, page_type: ENTRY_PAGE_TYPES },
   share_view: { surface: SHARE_SURFACES },
   share_click: { surface: SHARE_SURFACES, method: SHARE_CLICK_METHODS },

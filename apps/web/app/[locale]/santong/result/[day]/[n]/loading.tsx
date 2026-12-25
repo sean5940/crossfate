@@ -5,32 +5,32 @@
  */
 import type { JSX } from "react";
 
-import { OMIKUJI_HEAD_COPY_KO, OMIKUJI_SLIP_RESULT_COPY_KO } from "@/components/omikuji/copy";
+import { omikujiCopy } from "@/components/omikuji/copy-by-locale";
 import { OmikujiFrameTitle } from "@/components/omikuji/OmikujiFrameTitle";
+import { OmikujiLocalePick } from "@/components/omikuji/OmikujiLocalePick";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { ScreenFrame } from "@/components/ui/ScreenFrame";
-import { omikujiPath } from "@/server/omikuji/paths";
+import { omikujiPath, type OmikujiLocale } from "@/server/omikuji/paths";
 
 const BAR = "block bg-(--kr-skeleton) dark:bg-(--kr-ink-muted)";
 const POEM_BARS = ["w-full", "w-11/12", "w-10/12"];
 const ITEM_BARS = ["w-full", "w-10/12", "w-11/12", "w-9/12", "w-full"];
 
 export default function Loading(): JSX.Element {
+  return <OmikujiLocalePick ko={<Screen locale="ko" />} en={<Screen locale="en" />} />;
+}
+
+function Screen({ locale }: { locale: OmikujiLocale }): JSX.Element {
+  const { head, slipResult } = omikujiCopy(locale);
   return (
     <ScreenFrame
-      locale="ko"
-      pathname="/santong/result/0/0"
+      locale={locale}
+      pathname={`${omikujiPath(locale)}/result/0/0`}
       open={[]}
-      title={
-        <OmikujiFrameTitle
-          title={OMIKUJI_HEAD_COPY_KO.resultTitle}
-          backHref={omikujiPath()}
-          backLabel={OMIKUJI_HEAD_COPY_KO.resultBack}
-        />
-      }
+      title={<OmikujiFrameTitle title={head.resultTitle} backHref={omikujiPath(locale)} backLabel={head.resultBack} />}
     >
       <p role="status" className="sr-only">
-        {OMIKUJI_SLIP_RESULT_COPY_KO.opening}
+        {slipResult.opening}
       </p>
       <div aria-hidden="true" className="max-w-140">
         <PatchGrid columns={1}>

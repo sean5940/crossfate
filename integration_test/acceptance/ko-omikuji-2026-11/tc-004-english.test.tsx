@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 // @vitest-environment-options {"url": "https://crossfate.app/"}
 /**
- * 영어 첫 화면에 뽑기 입구가 없고 변경 전 기준의 링크 대상이 남아 있는지 보는 인수 시험이다. TC-ko-omikuji-2026-11-004 를 본다(oracle: widget; baseline: green).
+ * 영어 첫 화면에 영어 산통 입구가 하나 있고 변경 전 기준의 링크 대상이 남아 있는지 보는 인수 시험이다. TC-ko-omikuji-2026-11-004 를 본다(oracle: widget; baseline: green).
  *
  * 영어는 `@/i18n/config` 대체와 `ENABLED_LOCALES`·`GLOBAL_LAUNCH` 를 `vi.stubEnv` 로 함께 켠다(global-launch `switch.ts`).
  * 머리 단언은 기준 파일 성질만 본다.
+ * 처음 계획은 영어 입구가 없는 것을 보았다. 영어 산통 화면(`/en/santong`)을 연 뒤로는 입구가 그 화면으로 가는지 본다.
  */
 
 import { cleanup, render } from "@testing-library/react";
@@ -60,7 +61,7 @@ function assertBaselineHead(): void {
 }
 
 describe("TC-ko-omikuji-2026-11-004 영어 첫 화면", () => {
-  it("TC-ko-omikuji-2026-11-004 영어 첫 화면에는 뽑기 입구와 뽑기로 가는 링크가 없고 변경 전 기준의 링크 대상이 하나도 없어지지 않는다", async () => {
+  it("TC-ko-omikuji-2026-11-004 영어 첫 화면에는 영어 산통으로 가는 입구가 하나 있고 한국어 입구 글이 없으며 변경 전 기준의 링크 대상이 하나도 없어지지 않는다", async () => {
     assertBaselineHead();
     const now = await dumpHomeBaseline("en");
     const base = readHomeBaseline().locales.en;
@@ -72,13 +73,13 @@ describe("TC-ko-omikuji-2026-11-004 영어 첫 화면", () => {
     const { container } = render(await homePageElement("en"));
     expect(container.querySelector("main"), "렌더한 문서에 main 이 있다(빈 문서 거짓 통과 막기)").not.toBeNull();
     // (2)
-    expect(allByKey(container, ENTRY), "ENTRY 0개").toHaveLength(0);
-    expect(allByKey(container, LEAD), "LEAD 0개").toHaveLength(0);
+    expect(allByKey(container, ENTRY), "ENTRY 1개").toHaveLength(1);
+    expect(allByKey(container, LEAD), "LEAD 1개").toHaveLength(1);
     // (3)
     const omikujiLinks = Array.from(container.querySelectorAll("a[href]"))
       .map((a) => a.getAttribute("href") ?? "")
-      .filter((href) => href.includes("omikuji"));
-    expect(omikujiLinks, "href 에 omikuji 를 담은 링크").toEqual([]);
+      .filter((href) => /omikuji|santong/.test(href));
+    expect([...new Set(omikujiLinks)], "뽑기로 가는 링크의 대상").toEqual(["/en/santong"]);
     // (4)
     const text = fold(container.textContent);
     expect(text.includes(LINK_TEXT), "문서 글자에 LINK_TEXT 없음").toBe(false);

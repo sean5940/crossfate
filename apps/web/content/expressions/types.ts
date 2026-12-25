@@ -2,6 +2,7 @@
  * 영어·일본어 표현 자료의 타입이다(ADR-0074 6절).
  * 뽑힐 확률과 뽑는 차례는 한국어 자료와 뽑기 모듈이 정한다. 여기에는 그런 칸을 두지 않는다.
  */
+import type { OmikujiFortuneItemV2 } from "../omikuji/slips-v2.ko";
 import type { OmikujiFortuneItem, OmikujiSlipGrade } from "../omikuji/slips.ko";
 
 export const EXPRESSION_LOCALES = ["en", "ja"] as const;
@@ -30,6 +31,12 @@ export interface OmikujiExpressionPack {
   poemForm: string;
   /** 등급마다 세 편 이상이다. */
   poems: Readonly<Record<OmikujiSlipGrade, readonly ExpressionPoem[]>>;
+}
+
+/** 한국어 문구 2판의 열 항목을 모두 갖춘 자료다. 화면을 연 언어는 이 꼴이어야 한다. */
+export interface OmikujiExpressionPackV2 extends OmikujiExpressionPack {
+  items: Readonly<Record<OmikujiFortuneItemV2, { name: Sourced<string> }>>;
+  lines: Readonly<Record<OmikujiSlipGrade, Readonly<Record<OmikujiFortuneItemV2, readonly string[]>>>>;
 }
 
 export const FEATURE_EXPRESSION_KEYS = ["tojeong", "ddi_samjae", "manseryeok", "iljin", "taekil"] as const;

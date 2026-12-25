@@ -65,7 +65,7 @@ export function OmikujiSaveButton(props: {
     setState("busy");
     try {
       const blob = await image.ensure();
-      const outcome = await save(blob);
+      const outcome = await (image.fileName === undefined ? save(blob) : save(blob, { fileName: image.fileName }));
       if (outcome === "saved") {
         setState("done");
         trackEvent("omikuji_share", { grade, method: "image" });

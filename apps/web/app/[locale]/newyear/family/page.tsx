@@ -2,15 +2,13 @@ import type { Metadata } from "next";
 
 import { newyearPageLocale } from "@/components/newyear/newyear-page";
 import { KR_BRAND, KR_CAPTION, KR_LABEL, KR_SECONDARY_BUTTON, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
-import { kitAlt, newyearCopy, newyearFamilyCopy } from "@/components/newyear/newyear-copy";
+import { kitAlt, newyearCopy, newyearDdiCopy, newyearFamilyCopy } from "@/components/newyear/newyear-copy";
 import { DdiGrid } from "@/components/newyear/NewyearDdiSheet";
 import { NewyearEntryLink } from "@/components/newyear/NewyearEntryLink";
 import { NewyearFamily } from "@/components/newyear/NewyearFamily";
 import { NewyearFrame } from "@/components/newyear/NewyearFrame";
 import { NewyearBar, NewyearHeadPanel } from "@/components/newyear/NewyearHead";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
-import en from "@/i18n/en/newyear-ddi.json";
-import ko from "@/i18n/ko/newyear-ddi.json";
 import { DDI_HANJA, NEWYEAR_TARGET_YEAR } from "@/server/newyear/constants";
 import { familyBranchOf } from "@/server/newyear/family";
 import { familySigns } from "@/server/newyear/family-signs";
@@ -44,10 +42,10 @@ export default async function NewyearFamilyPage({ params }: { params: Params }) 
   const locale = await newyearPageLocale(params);
   const copy = newyearFamilyCopy(locale);
   const { result, disclaimer } = newyearCopy(locale);
-  const { ddi } = (locale === "en" ? en : ko).newyear;
+  const ddi = newyearDdiCopy(locale);
   const jsonLd = webPageJsonLdBlock(findPublicPage("newyear_family"), locale, newyearFamilyPageDescription(locale));
   return (
-    <NewyearFrame locale={locale}>
+    <NewyearFrame locale={locale} path="/newyear/family">
       {jsonLd === null ? null : <JsonLdScript json={jsonLd} />}
       <NewyearBar locale={locale} backHref={newyearInputPath(locale)} backUxKey={uxKey("back")} />
       <div className="grid gap-0.5 min-[1100px]:max-w-[936px] min-[1100px]:grid-cols-[minmax(0,576fr)_minmax(0,336fr)] min-[1100px]:items-start min-[1100px]:gap-x-6">

@@ -260,14 +260,14 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i2-007 결과별 공유 페이지 (%s)"
     }
   });
 
-  it(`TC-omikuji-draw-i2-007 꼴이 틀리거나 기록이 없거나 한국어가 아닌 공유 주소는 404 로 응답한다 (${db})`, async () => {
+  it(`TC-omikuji-draw-i2-007 꼴이 틀리거나 기록이 없거나 산통 화면이 없는 언어의 공유 주소는 404 로 응답한다 (${db})`, async () => {
     expectSharedHead();
     const world = makeWorld(db);
     const { sa } = await seedFour(world);
     const cases = [
       { label: "기록 없음", shareId: MISSING_ID, locale: "ko" },
       { label: "꼴이 틀림", shareId: "bad", locale: "ko" },
-      { label: "한국어가 아님", shareId: sa, locale: "en" },
+      { label: "산통 화면이 없는 언어", shareId: sa, locale: "ja" },
     ];
 
     for (const { label, shareId, locale } of cases) {

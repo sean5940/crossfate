@@ -9,7 +9,8 @@
  */
 import "server-only";
 
-import { OMIKUJI_RESULT_COPY_KO } from "@/components/omikuji/copy";
+import { omikujiCopy } from "@/components/omikuji/copy-by-locale";
+import { OMIKUJI_LEGACY_GRADE_NAMES_EN } from "@/components/omikuji/copy.en";
 import type { OmikujiSlipGrade } from "@/content/omikuji/slips.ko";
 import type { OmikujiVerse } from "@/content/omikuji/verses.ko";
 import { kstDateKey, type DateKey } from "@/server/fortune-calendar/kst-period";
@@ -25,8 +26,8 @@ import {
   type SlipRecord,
 } from "./draw-store";
 import { OMIKUJI_GRADE_NAMES_KO, type OmikujiDrawIndex, type OmikujiGrade } from "./grades";
-import { omikujiGradePreviewPath, omikujiPreviewPath } from "./paths";
-import { slipContent, type SlipItemView } from "./slip-content";
+import { OMIKUJI_INVITE_PREVIEW_PATH_EN, omikujiGradePreviewPath, omikujiPreviewPath, type OmikujiLocale } from "./paths";
+import { localizedSlipContent, type SlipEnglishView, type SlipItemView } from "./slip-content";
 import { readingSummary, verseFor } from "./verses";
 
 /** 결과 화면이 그릴 한 장이다(ADR-0069 6절). 새 쪽지 행이면 slip, 옛 원통 행이면 legacy 다. */
@@ -56,6 +57,8 @@ export interface OmikujiSlipContent {
   art: { src: string; alt: string };
   poem: readonly [string, string, string];
   items: readonly SlipItemView[];
+  /** 영어 화면에만 있다. */
+  english?: SlipEnglishView;
 }
 
 export interface OmikujiSlipResultView extends OmikujiSlipContent {
@@ -72,6 +75,13 @@ export interface OmikujiPageDeps {
   clock: Clock;
   cookieHeader: string | null;
   siteOrigin: string;
+  /** 글을 고를 언어다. 없으면 한국어다. 어느 기록을 여는지는 바꾸지 않는다. */
+  locale?: OmikujiLocale;
+}
+
+/** 옛 일곱 단계의 이름이다. 시조와 풀이는 한국어뿐이라 영어 화면도 원문을 보인다. */
+function legacyGradeName(grade: OmikujiGrade, locale: OmikujiLocale): string {
+  return locale === "en" ? OMIKUJI_LEGACY_GRADE_NAMES_EN[grade] : OMIKUJI_GRADE_NAMES_KO[grade];
 }
 
 /** ADR 꼴: 쪽지 표를 먼저, 없으면 옛 표를 읽는다. 쓰지 않는다. */
@@ -109,6 +119,7 @@ async function loadLegacyResultView(
   deps?: Partial<OmikujiPageDeps>,
 ): Promise<OmikujiResultView | null> {
   if (token === null) return null;
+  const locale = deps?.locale ?? "ko";
   const store = deps?.store ?? getDrawStore();
   const record = await store.findDraw(token, kstDay, drawIndex);
   if (record === null) return null;
@@ -118,10 +129,10 @@ async function loadLegacyResultView(
     kstDay: record.kstDay,
     drawIndex: record.drawIndex,
     grade: record.grade,
-    gradeName: OMIKUJI_GRADE_NAMES_KO[record.grade],
+    gradeName: legacyGradeName(record.grade, locale),
     verse,
     inkSrc: inkArtSrc(record.grade),
-    inkAlt: OMIKUJI_RESULT_COPY_KO.inkAlt[record.grade],
+    inkAlt: omikujiCopy(locale).result.inkAlt[record.grade],
     remainingToday: await remainingFor(store, token, record.kstDay),
     shareId: await store.ensureShareId(record.drawId),
     isPast: kstDateKey((deps?.clock ?? systemClock).now()) > record.kstDay,
@@ -129,8 +140,8 @@ async function loadLegacyResultView(
 }
 
 /** 행의 문구 판으로 읽은 글에 화면이 더 쓰는 칸을 붙인다. 번호가 풀에 없으면 `SlipContentError` 가 그대로 나간다. */
-function slipScreenContent(record: SlipRecord): OmikujiSlipContent {
-  const { gradeName, gradeHanja, stickLine, art, poem, items } = slipContent(record);
+function slipScreenContent(record: SlipRecord, locale: OmikujiLocale = "ko"): OmikujiSlipContent {
+  const { gradeName, gradeHanja, stickLine, art, poem, items, english } = localizedSlipContent(record, locale);
   return {
     grade: record.grade,
     stickNo: record.stickNo,
@@ -140,6 +151,7 @@ function slipScreenContent(record: SlipRecord): OmikujiSlipContent {
     art: { src: art.src, alt: art.alt },
     poem,
     items,
+    ...(english === undefined ? {} : { english }),
   };
 }
 
@@ -157,7 +169,7 @@ export async function loadSlipResultView(
   const store = deps?.store ?? getDrawStore();
   const record = await store.findSlipByDay(token, kstDay, drawIndex);
   if (record === null) return null;
-  const content = slipScreenContent(record);
+  const content = slipScreenContent(record, deps?.locale);
   return {
     ...content,
     kstDay: record.kstDay,
@@ -200,6 +212,7 @@ export async function loadSharedView(
   shareId: string,
   deps: Partial<OmikujiPageDeps> = {},
 ): Promise<OmikujiSharedView | null> {
+  const locale = deps.locale ?? "ko";
   const record = await readShared(shareId, deps);
   if (record === null || isSlipRecord(record)) return null;
   const verse = verseFor(record.grade, record.verseNo);
@@ -207,12 +220,12 @@ export async function loadSharedView(
   return {
     kstDay: record.kstDay,
     grade: record.grade,
-    gradeName: OMIKUJI_GRADE_NAMES_KO[record.grade],
+    gradeName: legacyGradeName(record.grade, locale),
     sijo: [verse.chojang, verse.jungjang, verse.jongjang],
     readingSummary: readingSummary(verse.reading),
     inkSrc: inkArtSrc(record.grade),
-    inkAlt: OMIKUJI_RESULT_COPY_KO.inkAlt[record.grade],
-    previewPath: omikujiPreviewPath(record.grade, record.verseNo),
+    inkAlt: omikujiCopy(locale).result.inkAlt[record.grade],
+    previewPath: locale === "en" ? OMIKUJI_INVITE_PREVIEW_PATH_EN : omikujiPreviewPath(record.grade, record.verseNo),
   };
 }
 
@@ -223,5 +236,9 @@ export async function loadSlipSharedView(
 ): Promise<OmikujiSlipSharedView | null> {
   const record = await readShared(shareId, deps);
   if (record === null || !isSlipRecord(record)) return null;
-  return { ...slipScreenContent(record), kstDay: record.kstDay, previewPath: omikujiGradePreviewPath(record.grade) };
+  return {
+    ...slipScreenContent(record, deps.locale),
+    kstDay: record.kstDay,
+    previewPath: omikujiGradePreviewPath(record.grade, deps.locale),
+  };
 }

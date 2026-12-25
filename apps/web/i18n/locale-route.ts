@@ -194,7 +194,12 @@ export function resolveLocaleRoute(input: LocaleRouteInput): LocaleRouteDecision
       }
     } else {
       const location = entryRedirectLocation(url, acceptLanguage, true, { ENABLED_LOCALES: open.join(",") });
-      if (location !== null) return redirectTo(location);
+      if (location !== null) {
+        // 첫 화면과 같은 규칙으로 열린 언어를 고른다. 그 언어에 없는 화면이면 영어다.
+        const picked = pickOpenLocale(acceptLanguage ?? "", open);
+        const own = picked !== "ko" && picked !== "en" && !koreanEnglishPage(url.pathname, picked);
+        return redirectTo(own ? `/${picked}${url.pathname}${url.search}` : location);
+      }
     }
   }
 

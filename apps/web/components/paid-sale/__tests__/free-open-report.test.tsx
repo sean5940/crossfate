@@ -91,11 +91,13 @@ describe("무료 열기 리포트 자리", () => {
     );
   });
 
-  it("한국어 밖 화면에는 뽑기 링크를 두지 않는다", () => {
-    const { container } = render(
-      <FreeOpenReport locale="en" title="Reading" sections={SECTIONS} reloadHref="/en/result/r-1" />,
-    );
+  it("뽑기 링크는 산통 화면이 있는 언어에만 두고 그 언어 주소로 보낸다", () => {
+    const draw = (locale: "en" | "ja") =>
+      render(<FreeOpenReport locale={locale} title="Reading" sections={SECTIONS} reloadHref={`/${locale}/result/r-1`} />).container;
 
-    expect(keysOf(container)).not.toContain("ux.epic_20261220.03.omikuji_link");
+    const en = draw("en").querySelector('[data-ux-key="ux.epic_20261220.03.omikuji_link"]');
+    expect(en?.getAttribute("href")).toBe("/en/santong");
+    expect(en?.textContent).toBe("Shake a Korean fortune stick");
+    expect(keysOf(draw("ja"))).not.toContain("ux.epic_20261220.03.omikuji_link");
   });
 });

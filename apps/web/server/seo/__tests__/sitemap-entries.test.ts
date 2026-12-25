@@ -51,12 +51,12 @@ describe("사이트맵 항목", () => {
     expect(entries.some((e) => e.url === `${ORIGIN}/en/type`)).toBe(false);
   });
 
-  it("뽑기 화면은 한국어 주소 하나로 들어가고 대체 주소는 한국어와 x-default 둘이다", () => {
-    const entries = buildSitemap();
-    const draw = entries.filter((e) => e.url === `${ORIGIN}/santong`);
-    expect(draw).toHaveLength(1);
-    expect(draw[0]?.alternates?.languages).toEqual({ ko: `${ORIGIN}/santong`, "x-default": `${ORIGIN}/santong` });
-    expect(entries.some((e) => e.url === `${ORIGIN}/en/santong`)).toBe(false);
+  it("뽑기 화면은 한국어와 영어 주소로 들어가고 두 항목의 대체 주소가 같다", () => {
+    const draw = buildSitemap().filter((e) => /\/santong$/.test(e.url));
+    expect(draw.map((e) => e.url)).toEqual([`${ORIGIN}/santong`, `${ORIGIN}/en/santong`]);
+    for (const entry of draw) {
+      expect(entry.alternates?.languages).toEqual({ ko: `${ORIGIN}/santong`, en: `${ORIGIN}/en/santong`, "x-default": `${ORIGIN}/santong` });
+    }
   });
 
   it.each(["manse", "iljin", "taekil"])("%s 화면은 한국어 주소 하나로 들어가고 대체 주소가 없다", (tool) => {
@@ -72,8 +72,8 @@ describe("사이트맵 항목", () => {
         .filter((e) => e.url.startsWith(`${ORIGIN}/ja`))
         .map((e) => new URL(e.url).pathname.split("/")[2] ?? ""),
     );
-    // 약관·신년 운세는 한국어와 영어에만 있다.
-    expect([...heads].sort()).toEqual(["", "compare", "guides", "system", "type"]);
+    // 약관은 한국어와 영어에만 있다.
+    expect([...heads].sort()).toEqual(["", "compare", "guides", "newyear", "system", "type"]);
     const hub = buildSitemap().find((e) => e.url === `${ORIGIN}/ja/type`);
     expect(hub?.alternates?.languages).toEqual({ ko: `${ORIGIN}/type`, ja: `${ORIGIN}/ja/type`, "x-default": `${ORIGIN}/type` });
   });

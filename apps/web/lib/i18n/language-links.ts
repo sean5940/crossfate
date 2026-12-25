@@ -4,6 +4,7 @@
 import { isTypePageLocale } from "@/content/type-pages/locales";
 import { DEFAULT_LOCALE, enabledLocales, isSupportedLocale, type AppLocale, type SupportedLocale } from "@/i18n/config";
 import type { OperatorLocale } from "@/i18n/locale-route";
+import { isNewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { isGuideLang } from "@/server/guides/guide-types";
@@ -75,16 +76,7 @@ const COMMON_ROUTES = [
   "/type/[slug]",
 ] as const;
 
-/** 해설 글과 유형 목록은 글이 있는 언어에만 있다. */
-function translatedRoutes(locale: OperatorLocale): readonly string[] {
-  return [
-    ...COMMON_ROUTES,
-    ...(isGuideLang(locale) ? ["/guides", "/guides/[slug]"] : []),
-    ...(isTypePageLocale(locale) ? ["/type"] : []),
-  ];
-}
-
-/** 한국어와 영어에 다 있는 화면이다. 결제·약관·신년 운세는 두 언어에만 있다. */
+/** 한국어와 영어에 다 있는 화면이다. 결제·약관·산통 뽑기는 두 언어에만 있다. */
 const SHARED_ROUTES = [
   ...COMMON_ROUTES,
   "/guides",
@@ -92,13 +84,30 @@ const SHARED_ROUTES = [
   "/legal/[slug]",
   "/legal/[slug]/editions/[date]",
   "/match/[id]/checkout",
+  "/result/[id]/checkout",
+  "/santong",
+  "/santong/result/[day]/[n]",
+  "/santong/s/[shareId]",
+] as const;
+
+/** 신년 운세 화면이다. 번역을 마친 언어에만 있다(i18n/newyear-locales.ts). */
+const NEWYEAR_ROUTES = [
   "/newyear",
   "/newyear/ddi/[slug]",
   "/newyear/family",
   "/newyear/me",
   "/newyear/r/[token]",
-  "/result/[id]/checkout",
 ] as const;
+
+/** 공통 화면에 그 언어가 가진 신년 화면, 해설 글, 유형 목록을 더한다. */
+function translatedRoutes(locale: OperatorLocale): readonly string[] {
+  return [
+    ...COMMON_ROUTES,
+    ...(isNewyearLocale(locale) ? NEWYEAR_ROUTES : []),
+    ...(isGuideLang(locale) ? ["/guides", "/guides/[slug]"] : []),
+    ...(isTypePageLocale(locale) ? ["/type"] : []),
+  ];
+}
 
 /**
  * 언어마다 화면이 있는 라우트다(ADR-0078 6절). `[이름]` 은 아무 글자나 받는 한 마디다.
@@ -108,20 +117,18 @@ const SHARED_ROUTES = [
 export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string[]>> = {
   ko: [
     ...SHARED_ROUTES,
+    ...NEWYEAR_ROUTES,
     "/group/[id]",
     "/group/[id]/checkout",
     "/group/[id]/join",
     "/iljin",
     "/manse",
-    "/santong",
-    "/santong/result/[day]/[n]",
-    "/santong/s/[shareId]",
     "/taekil",
     "/taekil/sonnal",
     "/taekil/sonnal/[month]",
     "/type",
   ],
-  en: SHARED_ROUTES,
+  en: [...SHARED_ROUTES, ...NEWYEAR_ROUTES],
   ja: translatedRoutes("ja"),
   "zh-hant": translatedRoutes("zh-hant"),
   th: translatedRoutes("th"),

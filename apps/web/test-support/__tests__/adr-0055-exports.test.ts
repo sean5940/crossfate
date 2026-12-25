@@ -99,8 +99,8 @@ describe("ADR-0055 6절 공개 이름", () => {
 });
 
 describe("ADR-0055 실제 심볼의 값", () => {
-  it("입구를 그리는 언어는 한국어 하나다", () => {
-    expect(HOME_OMIKUJI_ENTRY_LOCALES).toEqual(["ko"]);
+  it("입구를 그리는 언어는 산통 화면을 연 한국어와 영어다", () => {
+    expect(HOME_OMIKUJI_ENTRY_LOCALES).toEqual(["ko", "en"]);
   });
 
   it("입구 Key 둘이 레지스트리 값과 같다", () => {

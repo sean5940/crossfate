@@ -53,9 +53,14 @@ describe("산통 뽑기 페이지 제목", () => {
     expect(publicPageHeading(OMIKUJI, "ko")).toBe(DRAW_TITLE);
   });
 
-  it("영어 판은 없어서 제목과 h1 을 구하면 던진다", () => {
-    expect(() => publicPageTitle(OMIKUJI, "en")).toThrow();
-    expect(() => publicPageHeading(OMIKUJI, "en")).toThrow();
+  it("영어 페이지 제목에는 Santong 과 서비스 이름이 있고 h1 은 화면 제목이다", () => {
+    expect(publicPageTitle(OMIKUJI, "en")).toBe("Santong: Shake a Korean Fortune Stick, Free | Crossfate");
+    expect(publicPageHeading(OMIKUJI, "en")).toBe("Shake a Korean fortune stick");
+  });
+
+  it("산통 화면이 없는 언어는 제목과 h1 을 구하면 던진다", () => {
+    expect(() => publicPageTitle(OMIKUJI, "ja")).toThrow();
+    expect(() => publicPageHeading(OMIKUJI, "ja")).toThrow();
   });
 });
 
@@ -122,9 +127,21 @@ describe("가족 띠·삼재 화면 제목", () => {
     expect(newyearFamilyPageDescription("en")).not.toMatch(/[가-힣]/);
   });
 
+  it("일본어 신년 화면의 제목·h1·설명은 저마다 다르고 한글이 없다", () => {
+    const texts = [page, ...DDI_SLUGS.map((slug): PublicPage => ({ ...page, key: `newyear_ddi:${slug}`, kind: "newyear_ddi", slug }))].flatMap(
+      (each) => [publicPageTitle(each, "ja"), publicPageHeading(each, "ja")],
+    );
+    const descriptions = [newyearFamilyPageDescription("ja"), ...DDI_SLUGS.map((slug) => newyearDdiPageDescription(slug, "ja"))];
+    expect(new Set([...texts, ...descriptions]).size).toBe(39);
+    for (const text of [...texts, ...descriptions]) {
+      expect(text).not.toMatch(/[가-힣]/);
+      expect(text).not.toMatch(/\{\w+\}/);
+    }
+  });
+
   it("화면이 없는 언어면 던진다", () => {
-    expect(() => publicPageTitle(page, "ja")).toThrow();
-    expect(() => publicPageHeading(page, "ja")).toThrow();
+    expect(() => publicPageTitle(page, "th")).toThrow();
+    expect(() => publicPageHeading(page, "th")).toThrow();
   });
 });
 

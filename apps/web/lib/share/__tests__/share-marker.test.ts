@@ -26,6 +26,8 @@ describe("공유 표지", () => {
   it("값이 네 화면 안인 첫 표지를 읽는다", () => {
     expect(shareMarkerOf("?utm_source=copy&share=group")).toBe("group");
     expect(shareMarkerOf("?share=zzz&share=match&share=group")).toBe("match");
+    // 영어 산통 주소의 표지는 뽑기 화면으로 센다.
+    expect(shareMarkerOf("?utm_source=santong_share&share=santong")).toBe("omikuji");
     expect(shareMarkerOf("?share=invite")).toBeNull();
     expect(shareMarkerOf("?share=")).toBeNull();
     expect(shareMarkerOf("")).toBeNull();

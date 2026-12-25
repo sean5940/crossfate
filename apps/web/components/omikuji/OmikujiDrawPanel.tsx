@@ -27,8 +27,11 @@ import { flushSync } from "react-dom";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_LABEL, KR_PRIMARY_BUTTON, KrIcon } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
+import { publicPath } from "@/i18n/public-path";
+import type { OmikujiLocale } from "@/server/omikuji/paths";
 
-import { OMIKUJI_DRAW_COPY_KO, stickNumberLabel, type OmikujiBoxState, type OmikujiDrawCopy } from "./copy";
+import type { OmikujiBoxState, OmikujiDrawCopy } from "./copy";
+import { omikujiCopy } from "./copy-by-locale";
 import { postDraw, rememberFreshDraw } from "./draw-client";
 import { STAGE_MOTION, drawStageReducer, initialDrawStage, pullDurationMs, resultEffectsDue, shakeEndDelayMs, type DrawStageState } from "./draw-stage";
 import {
@@ -66,6 +69,8 @@ export interface OmikujiDrawPanelProps {
   remaining: number;
   lastResultPath: string | null;
   copy: OmikujiDrawCopy;
+  /** 산통 대체 글·막대 번호 글과 옮겨 갈 결과 주소의 언어다. 주지 않으면 한국어다. */
+  locale?: OmikujiLocale;
   endpoint?: string;
   /** 주지 않으면 마운트 뒤 `createSoundPlayer()` 로 만든다. */
   sound?: SoundPlayer;
@@ -143,7 +148,7 @@ const BOX_STATE: Readonly<Record<DrawPhase, OmikujiBoxState>> = {
 };
 
 export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
-  const { copy, endpoint, sound, storage, nav, children } = props;
+  const { copy, locale = "ko", endpoint, sound, storage, nav, children } = props;
   const router = useRouter();
   const [state, dispatch] = useReducer(panelReducer, undefined, () => initialDrawPageState(props.remaining, props.lastResultPath));
   // 응답을 기다리는 요청이 있으면 다시 그려져도 두 번 보내지 않는다(개발 모드의 효과 두 번 실행 포함).
@@ -342,7 +347,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
     void postDraw(requestKey, undefined, endpoint).then((result) => {
       if (result.kind === "issued") {
         const { kstDay, drawIndex, remaining, resultPath, visit, stickNo: no } = result.body;
-        const issue = { requestKey, entry: { kstDay, drawIndex, input, visit }, resultPath, remaining, stickNo: no ?? null };
+        const issue = { requestKey, entry: { kstDay, drawIndex, input, visit }, resultPath: publicPath(locale, resultPath), remaining, stickNo: no ?? null };
         pendingIssue.current = issue;
         if (boxModeRef.current && playBoxFlip(issue)) return;
         // SVG 판: 소리·진동·남은 횟수와 이동은 연출이 결과 단계에 닿은 뒤에 한다(아래 done 효과, ADR-0050 2.2).
@@ -355,10 +360,10 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
       }
       sending.current = false;
       stageDispatch({ type: "response_failed" });
-      if (result.kind === "exhausted") dispatch({ event: { type: "exhausted", lastResultPath: result.body.lastResultPath } });
+      if (result.kind === "exhausted") dispatch({ event: { type: "exhausted", lastResultPath: publicPath(locale, result.body.lastResultPath) } });
       else dispatch({ event: { type: result.kind } });
     });
-  }, [state.phase, state.requestKey, state.input, endpoint, reducedMotion, playBoxFlip, tiltHistory]);
+  }, [state.phase, state.requestKey, state.input, endpoint, locale, reducedMotion, playBoxFlip, tiltHistory]);
 
   // 응답이 오면 흔들림은 오가던 한 번을 마저 오간 끝에서 멈춘다. 막대 단계는 올라와 머문 시간이 지나면 끝난다.
   // 마운트를 떠나면 타이머를 지운다.
@@ -503,6 +508,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
               motion={reducedMotion ? "reduced" : "full"}
               shakeAngleDeg={shakeAngleDeg}
               boxState={BOX_STATE[phase]}
+              locale={locale}
             />
           )}
         </SceneFrame>
@@ -513,7 +519,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
             role="status"
             className={`${KR_BRAND} justify-self-center border-[1.5px] border-(--kr-jjok) px-4 py-1 tabular-nums dark:border-(--kr-jagae)`}
           >
-            {stickNumberLabel(stickNo)}
+            {omikujiCopy(locale).stickNumber(stickNo)}
           </p>
         )}
       </div>
@@ -641,10 +647,10 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
 }
 
 /**
- * 서버 페이지가 쓰는 한국어 판이다. 문구 객체에는 `remaining` 같은 함수 칸이 있어
+ * 서버 페이지가 쓰는 판이다. 문구 객체에는 `remaining` 같은 함수 칸이 있어
  * 서버 컴포넌트가 클라이언트 컴포넌트에 props 로 넘기면 직렬화에서 렌더가 실패한다.
- * 그래서 문구는 클라이언트 쪽에서 붙인다.
+ * 그래서 서버는 언어만 넘기고 문구는 클라이언트 쪽에서 붙인다.
  */
-export function OmikujiDrawPanelKo(props: Omit<OmikujiDrawPanelProps, "copy">): JSX.Element {
-  return <OmikujiDrawPanel {...props} copy={OMIKUJI_DRAW_COPY_KO} />;
+export function OmikujiDrawPanelByLocale(props: Omit<OmikujiDrawPanelProps, "copy">): JSX.Element {
+  return <OmikujiDrawPanel {...props} copy={omikujiCopy(props.locale ?? "ko").draw} />;
 }

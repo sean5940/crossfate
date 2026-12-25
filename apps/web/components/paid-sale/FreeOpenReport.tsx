@@ -17,7 +17,7 @@ import { KR_BODY, KR_BRAND, KR_CAPTION, KR_LABEL, KR_SECONDARY_BUTTON } from "@/
 import { patchClass } from "@/components/ui/Patch";
 import type { AppLocale } from "@/i18n/config";
 import { localeScreens } from "@/i18n/locale-screens";
-import { omikujiPath } from "@/server/omikuji/paths";
+import { isOmikujiLocale, omikujiPath } from "@/server/omikuji/paths";
 
 export interface FreeOpenSection {
   title: string;
@@ -45,12 +45,12 @@ export const FREE_OPEN_REPORT_COPY_EN: FreeOpenReportCopy = {
   freeNote: "Every reading is open to you at no cost.",
   loadError: "We couldn't load the detailed reading.",
   reloadButton: "Try again",
-  omikujiLink: "Shake for today's fortune",
+  omikujiLink: "Shake a Korean fortune stick",
 };
 
 export function freeOpenReportCopy(locale: AppLocale): FreeOpenReportCopy {
   if (locale === "ko") return FREE_OPEN_REPORT_COPY_KO;
-  // 뽑기 링크는 한국어 화면에만 그려 번역 파일에 두지 않는다.
+  // 뽑기 링크는 산통 화면이 있는 한국어와 영어에만 그려 번역 파일에 두지 않는다.
   return { ...FREE_OPEN_REPORT_COPY_EN, ...localeScreens(locale)?.freeOpen };
 }
 
@@ -143,10 +143,10 @@ export function FreeOpenReport(props: FreeOpenReportProps): JSX.Element {
           </a>
         </div>
       )}
-      {props.locale === "ko" ? (
+      {isOmikujiLocale(props.locale) ? (
         <p className="mt-4">
           <Link
-            href={omikujiPath()}
+            href={omikujiPath(props.locale)}
             className={`${KR_LABEL} inline-flex min-h-12 items-center font-bold! underline underline-offset-4`}
             {...FREE_KEY("omikuji_link")}
           >

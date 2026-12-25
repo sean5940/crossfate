@@ -344,13 +344,13 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i3-005 기록에 없는 뽑기의 결�
     }
   });
 
-  it(`${T005} — (바) 기본 export 는 다른 토큰·다른 언어에서 404 로 끝나고 404 화면이 같은 문구를 그린다 (${db})`, async () => {
+  it(`${T005} — (바) 기본 export 는 다른 토큰·산통 화면이 없는 언어에서 404 로 끝나고 404 화면이 같은 문구를 그린다 (${db})`, async () => {
     expectHead005();
     const world = makeWorld(db);
     await seedOldAndNew(world);
 
     const otherBrowser = await callDefaultExport(world, TOKEN_B, { locale: "ko", day: DAY0, n: "1" });
-    const otherLocale = await callDefaultExport(world, TOKEN_A, { locale: "en", day: DAY0, n: "1" });
+    const otherLocale = await callDefaultExport(world, TOKEN_A, { locale: "ja", day: DAY0, n: "1" });
     expect([otherBrowser.kind, otherLocale.kind], "(바) 두 호출의 결과 종류").toEqual(["not_found", "not_found"]);
     const notFound = await import("@/app/[locale]/santong/result/[day]/[n]/not-found");
     const element = await expectOk(() => React.createElement(notFound.default), "(바) not-found 요소");
