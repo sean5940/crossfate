@@ -74,6 +74,7 @@
   "prepare": {
     "title": "설 앞에 챙길 것",
     "items": [
+      { "id": "ipchun", "text": "2월 4일은 입춘이에요. 대문이나 현관문에 입춘첩을 붙여요.", "link": "입춘첩 뽑아서 붙이기", "path": "/jeolgi/ipchun" },
       { "id": "sang", "text": "차례를 지내는 집은 7일 일요일 아침에 상을 차려요.", "link": "설 차례상 그림 보기", "path": "/jesa/sang#seol" },
       { "id": "jibang", "text": "지방을 쓰는 집이면 6일까지 만들어 두세요.", "link": "지방 만들어 인쇄하기", "path": "/jesa/jibang" },
       { "id": "greetings", "text": "만나지 못하는 분께는 글로 인사해요.", "link": "설 인사말 고르기", "path": "/newyear/greetings#seollal" },

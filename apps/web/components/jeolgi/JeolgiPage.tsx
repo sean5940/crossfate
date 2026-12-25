@@ -4,11 +4,13 @@ import type { JSX } from "react";
 
 import { BODY_CELL, HEAD_CELL, TABLE_CLASS } from "@/components/birth-year/AgeIndex";
 import { FeedLinks } from "@/components/calendar/PhoneCalendar";
+import { IpchunLink } from "@/components/ipchun/IpchunLink";
 import { KrFaq } from "@/components/newyear/KrFaq";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { frameCopy } from "@/components/ui/frame-copy";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { DAEBOREUM_ENTRY } from "@/content/daeboreum/entry";
+import { IPCHUN_TEXTS } from "@/content/ipchun/seo";
 import { COLD, COUNTED, DONGJI_NAMES, FAQ, MORE, NEXT_YEAR, NOTES, NOTES_TITLE, PHONE, SOURCE, TABLE, YEAR_NOTES } from "@/content/jeolgi/ko";
 import { TERM_SOURCE } from "@/content/jeolgi/terms";
 import { fmt } from "@/i18n/format";
@@ -18,6 +20,7 @@ import { YEAR_INFO_YEARS, yearInfoPath } from "@/lib/birth-year/years";
 import { CALENDAR_PATH } from "@/lib/calendar/paths";
 import { DAEBOREUM_PATH } from "@/lib/daeboreum/paths";
 import { dateToolHref } from "@/lib/date-tools/entries";
+import { IPCHUN_PATH } from "@/lib/ipchun/paths";
 import { JEOLGI_PATH } from "@/lib/jeolgi/paths";
 import { LUNAR_PATH } from "@/lib/lunar/paths";
 import { CALENDAR_YEAR } from "@/server/calendar/year-calendar";
@@ -54,7 +57,7 @@ export function JeolgiPage({ locale, now }: { locale: JeolgiLocale; now: Date })
         </div>
         <TermTable locale={locale} shown={shown} />
         <Cold />
-        <Notes shown={shown} />
+        <Notes locale={locale} shown={shown} />
         <Counted shown={shown} />
         {next === null ? null : <NextYear next={next} />}
         <KrFaq title={FAQ.title} items={faqItems(shown)} uxKey={jeolgiKey("faq")} />
@@ -118,7 +121,7 @@ function Cold(): JSX.Element {
   );
 }
 
-function Notes({ shown }: { shown: YearTerms }): JSX.Element {
+function Notes({ locale, shown }: { locale: JeolgiLocale; shown: YearTerms }): JSX.Element {
   const { year, terms } = shown;
   const { singugan } = countedDays(shown);
   const lunar = dongjiLunar(shown);
@@ -153,6 +156,7 @@ function Notes({ shown }: { shown: YearTerms }): JSX.Element {
               <a href={source} rel="noopener" target="_blank" className={`${KR_LABEL} ${LINK}`}>
                 민속사전 「{name}」
               </a>
+              {term.key === "ipchun" ? <IpchunLink locale={locale} uxKey={jeolgiKey("notes_ipchun")} className="ml-4" /> : null}
             </li>
           );
         })}
@@ -224,6 +228,7 @@ function faqItems(shown: YearTerms): readonly { q: string; a: string; links: rea
 function More({ locale, year }: { locale: JeolgiLocale; year: number }): JSX.Element {
   const links = [
     ...(year === CALENDAR_YEAR ? [{ key: "calendar", href: publicPath(locale, CALENDAR_PATH), label: fmt(MORE.calendar, { year }) }] : []),
+    { key: "ipchun", href: publicPath(locale, IPCHUN_PATH), label: IPCHUN_TEXTS.entry },
     { key: "daeboreum", href: publicPath(locale, DAEBOREUM_PATH), label: DAEBOREUM_ENTRY.name },
     { key: "manse", href: dateToolHref("manse", locale), label: MORE.manse },
     { key: "lunar", href: publicPath(locale, LUNAR_PATH), label: MORE.lunar },
