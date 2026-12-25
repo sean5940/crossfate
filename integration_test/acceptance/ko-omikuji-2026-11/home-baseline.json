@@ -15,7 +15,7 @@
         },
         {
           "key": "ux.epic_20261102.01.card_match",
-          "text": "궁합둘이서 봐요. 상대는 링크로 생년월일만 넣어요›",
+          "text": "궁합링크 하나로 누구랑 잘 맞는지 봐요›",
           "href": "/birth?start=match"
         }
       ],
@@ -41,7 +41,7 @@
         },
         {
           "key": "ux.epic_20261102.01.card_match",
-          "text": "CompatibilityFor two. Your partner only adds a birth date from your link›",
+          "text": "CompatibilitySend one link and see which friends match you›",
           "href": "/en/birth?start=match"
         }
       ],
