@@ -28,7 +28,7 @@ describe("페이지 종류별 언어", () => {
       expect([...page.paths.keys()], page.key).toEqual(allowed.filter((locale) => locale === "ko" || locale === "en"));
     }
     expect(PAGE_KIND_LOCALES.omikuji).toEqual(["ko", "en", "ja", "zh-hant", "th", "vi"]);
-    expect(PAGE_KIND_LOCALES.type_index).toEqual(["ko", "en", "ja"]);
+    expect(PAGE_KIND_LOCALES.type_index).toEqual(["ko", "en", "ja", "zh-hant", "th", "vi"]);
 
     const sitemapUrls = buildSitemap().map((e) => e.url);
     expect(sitemapUrls.filter((u) => /\/en\/manse$/.test(u))).toHaveLength(1);

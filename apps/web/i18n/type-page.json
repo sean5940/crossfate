@@ -10,5 +10,17 @@
   "ja": {
     "shownAs": "結果画面では{names}と表示されることもあります。",
     "nameFrame": "「{name}」"
+  },
+  "zh-hant": {
+    "shownAs": "結果畫面上也可能顯示為{names}。",
+    "nameFrame": "「{name}」"
+  },
+  "th": {
+    "shownAs": "ในหน้าผลลัพธ์ แบบนี้อาจแสดงชื่อเป็น {names}",
+    "nameFrame": "“{name}”"
+  },
+  "vi": {
+    "shownAs": "Ở trang kết quả, kiểu này cũng có thể hiện với tên {names}.",
+    "nameFrame": "“{name}”"
   }
 }

@@ -38,8 +38,8 @@ describe("유형 허브 페이지 제목", () => {
   });
 
   it("자료가 없는 언어는 제목과 h1 을 구하면 던진다", () => {
-    expect(() => publicPageTitle(TYPE_INDEX, "th")).toThrow();
-    expect(() => publicPageHeading(TYPE_INDEX, "th")).toThrow();
+    expect(() => publicPageTitle(TYPE_INDEX, "zh-hans" as AppLocale)).toThrow();
+    expect(() => publicPageHeading(TYPE_INDEX, "zh-hans" as AppLocale)).toThrow();
   });
 });
 

@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getGuideArticles } from "@/server/guides/guide-source";
 
-import { COMPARE_PATHS, ENV_JA, ENV_OPS, N_CMP, N_SYS, PROD_ORIGIN, SYSTEM_PATHS, TYPE_SLUGS } from "./support/constants";
+import { COMPARE_PATHS, ENV_GUIDES, GUIDE_LANGS, ENV_OPS, N_CMP, N_SYS, PROD_ORIGIN, SYSTEM_PATHS, TYPE_SLUGS } from "./support/constants";
 import { renderUrl } from "./support/page-call";
 import { pp } from "./support/public-urls";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
@@ -233,11 +233,11 @@ describe("FAQ JSON-LD", () => {
 });
 
 describe("해설 글 JSON-LD", () => {
-  it("TC-seo-geo-aeo-013 해설 글 30편의 Article JSON-LD 가 화면 제목·대표 주소·글 데이터와 같다", async () => {
-    // 일본어 글까지 보려고 일본어를 켠다.
-    stubEnvs({ ...ENV_JA });
+  it("TC-seo-geo-aeo-013 해설 글 전부의 Article JSON-LD 가 화면 제목·대표 주소·글 데이터와 같다", async () => {
+    // 모든 언어의 글을 보려고 글이 있는 언어를 다 켠다.
+    stubEnvs({ ...ENV_GUIDES });
     const articles = getGuideArticles();
-    expect(articles.length, "해설 글 수").toBe(30);
+    expect(articles.length, "해설 글 수").toBe(GUIDE_LANGS.length * 10);
     const locales = await attempt(() => import("@/server/seo/locales"));
     expect(locales.ok, locales.ok ? "" : errorText(locales.error)).toBe(true);
 

@@ -56,11 +56,14 @@ export interface PageTarget {
   params: Record<string, string | string[]>;
 }
 
+/** 주소 앞에 언어가 붙는 언어다. */
+const PREFIXED: ReadonlySet<string> = new Set(["en", "ja", "zh-hant", "zh-hans", "th", "vi", "id", "ar"]);
+
 /** 주소의 경로만 보고 맡는 페이지 모듈(저장소 루트 기준)과 매개변수를 낸다. 호스트는 보지 않는다. */
 export function pageCall(url: string): PageTarget {
   const segments = new URL(url).pathname.split("/").filter((s) => s !== "");
   const first = segments[0];
-  const locale = first === "en" || first === "ja" || first === "th" ? first : "ko";
+  const locale = first !== undefined && PREFIXED.has(first) ? first : "ko";
   const rest = locale === first ? segments.slice(1) : segments;
   const [head, tail, ...more] = rest;
 
