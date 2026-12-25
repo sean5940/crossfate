@@ -169,7 +169,9 @@ main:last-child{break-after:auto}
 .months h2{font-size:14pt;line-height:1}
 .months th{font-size:6.5pt;font-weight:500;height:3.8mm}
 .months td{height:6.7mm;text-align:center;vertical-align:top;position:relative;line-height:1}
-.months td b{display:block;width:4.5mm;margin:.3mm auto 0;font-size:9.5pt;font-weight:500;line-height:3.6mm}
+.months td b{display:block;width:4.5mm;margin:.3mm auto 0;font-size:9.5pt;font-weight:500;line-height:2.8mm;padding-top:.8mm}
+/* 이 글꼴들은 숫자가 줄 아래쪽에 앉아 덜 내린다. */
+:is(:lang(ja),:lang(zh),:lang(vi)) .months td b{line-height:3.2mm;padding-top:.4mm}
 .months .six td{height:6.1mm}
 .months td.sunday b{font-weight:700}
 .months td.holiday b{font-weight:700;outline:.3mm solid currentColor}
