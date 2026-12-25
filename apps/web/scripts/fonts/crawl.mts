@@ -61,7 +61,7 @@ export async function crawl(server: string, log: (line: string) => void): Promis
     };
     await Promise.all(Array.from({ length: WORKERS }, worker));
     log(`연 쪽 ${paths.length}개`);
-    if (isLocal) for (const prefix of ["", "/en"]) log(`비공개 화면 ${await walkPrivate(await open(), origin, prefix, used)}개 (${prefix || "/ko"})`);
+    if (isLocal) for (const prefix of ["", "/en"]) log(`비공개 화면 ${await walkPrivate(await open(), await open(), origin, prefix, used)}개 (${prefix || "/ko"})`);
   } finally {
     await browser.close();
   }
@@ -103,8 +103,11 @@ async function collect(page: Page, used: Used): Promise<void> {
   }
 }
 
-/** 개인 결과·초대·궁합·그룹·신년·산통을 지어낸 사람으로 만들어 연다. 연 화면의 수를 돌려준다. */
-async function walkPrivate(context: BrowserContext, origin: string, prefix: string, used: Used): Promise<number> {
+/**
+ * 개인 결과·초대·궁합·그룹·산통을 지어낸 사람으로 만들어 연다. 연 화면의 수를 돌려준다.
+ * 결과와 궁합은 만든 사람과 링크를 받은 사람(`stranger`)의 화면이 달라 두 번 연다.
+ */
+async function walkPrivate(context: BrowserContext, stranger: BrowserContext, origin: string, prefix: string, used: Used): Promise<number> {
   const page = await context.newPage();
   let seen = 0;
   const look = async () => {
@@ -125,12 +128,14 @@ async function walkPrivate(context: BrowserContext, origin: string, prefix: stri
     await page.locator('main form button[type="submit"]').first().click();
   };
 
+  const shared: string[] = [];
   const results: string[] = [];
   for (const person of PEOPLE) {
     await go("/birth");
     await fill(person);
     await page.waitForURL("**/result/**");
     await look();
+    shared.push(page.url());
     results.push(new URL(page.url()).pathname.split("/").pop()!);
   }
   for (const [index, id] of results.entries()) {
@@ -138,6 +143,13 @@ async function walkPrivate(context: BrowserContext, origin: string, prefix: stri
     await fill(PEOPLE[(index + 1) % PEOPLE.length]!);
     await page.waitForURL("**/match/**");
     await look();
+    shared.push(page.url());
+  }
+  const visitor = await stranger.newPage();
+  for (const url of shared) {
+    await visitor.goto(url, { waitUntil: "networkidle" });
+    await collect(visitor, used);
+    seen += 1;
   }
   // 그룹과 산통은 화면의 단추 대신 단추가 부르는 요청을 바로 보낸다. 산통은 흔드는 몸짓을 흉내 내야 해서 단추로는 더디다.
   const locale = prefix === "" ? "ko" : "en";
