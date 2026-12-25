@@ -1,8 +1,10 @@
 /**
  * 가나로 적은 이름을 한글로 옮긴다. 국립국어원 「외래어 표기법」 표 4(일본어의 가나와 한글 대조표)를 따른다.
+ * 한국 이름을 가나로 친 것은 목록에서 찾아 한국 이름으로 읽는다.
  * 낱말 첫머리의 か·た 줄은 예사소리로, 가운데는 거센소리로 적는다. 긴소리는 따로 적지 않는다. 순수 함수다.
  */
 import { withTail } from "./compose";
+import { givenOfKana, KOREAN_SYLLABLES, looksKoreanKana, surnameOfKana } from "./korean-kana";
 
 /** 첫머리와 가운데의 소리가 다른 글자다. */
 const HEAD: Readonly<Record<string, string>> = {
@@ -60,9 +62,12 @@ function isLong(kana: string, before: string | undefined, first: boolean): boole
 
 const toHiragana = (text: string): string => text.replace(/[\u30a1-\u30f6]/g, (kana) => String.fromCharCode(kana.charCodeAt(0) - 0x60));
 
-/** 가나가 아닌 글자가 있으면 null 이다. 띄어 쓴 성과 이름은 따로 옮겨 붙인다. */
+/** 띄어 쓴 낱말로 가르고 히라가나로 맞춘다. */
+const wordsOf = (typed: string): string[] => toHiragana(typed.normalize("NFKC")).split(/[\s・=-]+/).filter(Boolean);
+
+/** 표대로만 옮긴다. 가나가 아닌 글자가 있으면 null 이다. 띄어 쓴 성과 이름은 따로 옮겨 붙인다. */
 export function hangulOfKana(typed: string): string | null {
-  const words = toHiragana(typed.normalize("NFKC")).split(/[\s・=-]+/).filter(Boolean);
+  const words = wordsOf(typed);
   if (words.length === 0) return null;
   let all = "";
   for (const word of words) {
@@ -93,5 +98,67 @@ export function hangulOfKana(typed: string): string | null {
   return all;
 }
 
-/** 가나를 옮기면 나올 수 있는 한글 글자다. 화면이 이 글자만 담은 글꼴을 쓴다. */
-export const KANA_SYLLABLES: readonly string[] = [...new Set([...Object.values(HEAD), ...Object.values(REST)])].flatMap((one) => [one, withTail(one, "ㄴ")!, withTail(one, "ㅅ")!]);
+/** 후보를 어떻게 얻었는지다. 가나표로 옮긴 것과 한국 이름으로 읽은 것 둘뿐이다. */
+export interface KanaGuess {
+  options: readonly string[];
+  by: readonly ("list" | "korean")[];
+}
+
+const MAX_OPTIONS = 3;
+
+/** 소리가 한국 이름과 겹치지만 일본에서 흔한 이름이다. 일본 이름으로 옮긴 것을 먼저 낸다. */
+const JAPANESE_FIRST = new Set("じゅん けん しん じん りん れん えん あん ゆな みな はな そら りな さな まり ゆり ゆみ じゅり じゅな せな せら みら るい るり のあ だん".split(" "));
+
+/** 다른 나라 이름 뒤에 와도 한국 성으로 볼 만큼 성에만 쓰는 가나다. */
+const PLAIN_SURNAMES = new Set("きむ ぱく ちぇ ちょん ゆん くぉん ふぁん ぺく いむ なむ ほん りゅ".split(" "));
+
+type Kana = { hangul: string; by: "list" | "korean" };
+
+/** 붙여 적은 성과 이름이다(`キムミンジ`). 이름이 두 글자로 읽힐 때만 그렇게 본다. */
+function joinedFull(word: string): string[] {
+  for (let at = 1; at <= Math.min(3, word.length - 2); at += 1) {
+    const [surname] = PLAIN_SURNAMES.has(word.slice(0, at)) ? surnameOfKana(word.slice(0, at)) : [];
+    const given = givenOfKana(word.slice(at)).filter((one) => one.length === 2);
+    if (surname !== undefined && given.length > 0) return given.slice(0, 2).map((one) => surname + one);
+  }
+  return [];
+}
+
+function readWord(word: string): Kana[] {
+  const moved = hangulOfKana(word);
+  const plain: Kana[] = moved === null ? [] : [{ hangul: moved, by: "list" }];
+  const asKorean = (hangul: string): Kana => ({ hangul, by: "korean" });
+  const given = givenOfKana(word).slice(0, 2);
+  const names = [...(PLAIN_SURNAMES.has(word) || given.length === 0 ? surnameOfKana(word).slice(0, 2) : []), ...given, ...joinedFull(word)].map(asKorean);
+  if (names.length === 0) return plain;
+  if (JAPANESE_FIRST.has(word)) return [...plain, ...names];
+  if (looksKoreanKana(word)) return names;
+  return /ん/.test(word) ? [names[0]!, ...plain, ...names.slice(1)] : [...plain, ...names];
+}
+
+/** 성과 이름을 띄어 적었다. 한국 성이면 앞에 세운다. */
+function fullName([first, last]: readonly [string, string]): Kana[] {
+  const straight = surnameOfKana(first).length > 0 ? givenOfKana(last).slice(0, 2).map((given) => surnameOfKana(first)[0]! + given) : [];
+  const turned = surnameOfKana(last).length > 0 ? givenOfKana(first).slice(0, 2).map((given) => surnameOfKana(last)[0]! + given) : [];
+  const names = turned.length > 0 && (straight.length === 0 || (PLAIN_SURNAMES.has(last) && !PLAIN_SURNAMES.has(first))) ? turned : straight;
+  if (names.length > 0) return names.map((hangul) => ({ hangul, by: "korean" }));
+  if (!PLAIN_SURNAMES.has(last)) return [];
+  const [given, surname] = [hangulOfKana(first), surnameOfKana(last)[0]];
+  return given === null || surname === undefined ? [] : [{ hangul: given + surname, by: "list" }, { hangul: surname + given, by: "list" }];
+}
+
+/** 가나 이름의 후보다. 일본 이름과 한국 이름이 겹치면 일본 이름이 먼저다. 가나가 아닌 글자가 있으면 null 이다. */
+export function readKana(typed: string): KanaGuess | null {
+  const words = wordsOf(typed);
+  if (words.length === 0 || words.some((word) => !/^[\u3041-\u3096ー]+$/.test(word))) return null;
+  const whole = words.length === 1 ? readWord(words[0]!) : words.length === 2 ? fullName([words[0]!, words[1]!]) : [];
+  const moved = hangulOfKana(typed);
+  const all: Kana[] = whole.length > 0 || moved === null ? whole : [{ hangul: moved, by: "list" }];
+  const kept = all.filter(({ hangul }, at) => all.findIndex((one) => one.hangul === hangul) === at).slice(0, MAX_OPTIONS);
+  return kept.length === 0 ? null : { options: kept.map(({ hangul }) => hangul), by: kept.map(({ by }) => by) };
+}
+
+/** 이름을 옮기면 나올 수 있는 한글 글자다. 화면이 이 글자만 담은 글꼴을 쓴다. */
+export const KANA_SYLLABLES: readonly string[] = [
+  ...new Set([...[...Object.values(HEAD), ...Object.values(REST)].flatMap((one) => [one, withTail(one, "ㄴ")!, withTail(one, "ㅅ")!]), ...KOREAN_SYLLABLES]),
+];

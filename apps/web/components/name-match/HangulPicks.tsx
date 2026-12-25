@@ -21,6 +21,9 @@ export function HangulPicks({
   onPick: (at: number) => void;
   uxKey: string;
 }): JSX.Element {
+  // 고른 후보를 어떻게 읽었는지 밝힌다. 목록에서 찾은 것은 밝힐 말이 없다.
+  const how = guess?.ok ? (guess.by[picked] ?? guess.by[0]) : undefined;
+  const note = how === "sound" ? copy.abroad?.sounded : how === "korean" ? copy.abroad?.korean : undefined;
   return (
     // 치는 동안 아래 단추가 밀리지 않게 자리를 비워 둔다.
     <div role="status" className="mt-1.5 min-h-11">
@@ -51,7 +54,7 @@ export function HangulPicks({
               ))}
             </div>
           )}
-          {guess.sounded ? <p className={`${KR_CAPTION} mt-0.5 text-center text-(--kr-text-muted)`}>{copy.abroad?.sounded}</p> : null}
+          {note === undefined ? null : <p className={`${KR_CAPTION} mt-0.5 text-center text-(--kr-text-muted)`}>{note}</p>}
         </>
       )}
     </div>

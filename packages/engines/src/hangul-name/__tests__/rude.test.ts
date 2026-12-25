@@ -4,10 +4,11 @@ import { describe, expect, it } from "vitest";
 import { hangulOfEnglish, soundOut } from "../en";
 import { ENGLISH_NAMES } from "../en-names";
 import { hangulOfKana } from "../ja";
+import { STANDARD_SPELLINGS } from "../korean-roman";
 import { readsRude } from "../rude";
 
 describe("욕으로 읽히는 한글", () => {
-  it.each(["Boji", "Bo Jee", "Bozi", "Jaji", "Shibal", "Byung Shin", "Ben Sival", "Mi Chin", "Bobo Ji"])("%s 를 옮긴 한글은 욕으로 읽힌다", (name) => {
+  it.each(["Boji", "Bo Jee", "Bozi", "Jaji", "Shibal", "Byung Shin", "Ben Sival", "Bobo Ji"])("%s 를 옮긴 한글은 욕으로 읽힌다", (name) => {
     expect(readsRude(hangulOfEnglish(name)!.options[0]!)).toBe(true);
   });
 
@@ -33,6 +34,14 @@ describe("욕으로 읽히는 한글", () => {
 
   it("목록의 이름은 하나도 욕으로 읽히지 않는다", () => {
     for (const [name, hangul] of ENGLISH_NAMES) for (const one of hangul) expect(readsRude(one), `${name} ${one}`).toBe(false);
+  });
+
+  it("한국 이름 글자를 둘씩 모두 짝지어도 욕이 되는 후보는 걸러 낼 말뿐이다", { timeout: 60_000 }, () => {
+    const rude = new Set<string>();
+    for (const head of STANDARD_SPELLINGS) for (const tail of STANDARD_SPELLINGS) {
+      for (const typed of [head + tail, `${head}-${tail}`]) for (const one of hangulOfEnglish(typed)?.options ?? []) if (readsRude(one)) rude.add(one);
+    }
+    expect([...rude].sort()).toEqual(["병신", "보지", "자지", "호모"]);
   });
 
   it("로마자 세 글자를 어떻게 넣어도 욕이 되는 글자를 짓지 않는다", () => {

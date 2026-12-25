@@ -2,6 +2,7 @@
  * 친 이름을 한글로 읽는다. 다른 글자를 한글로 옮기는 자료는 그 언어 화면이 열린 뒤에만 받는다.
  * 옮기는 일은 모두 브라우저 안에서 하고 이름을 바깥으로 보내지 않는다.
  */
+import type { HangulBy } from "@crossfate/engines/hangul-name/en";
 import { readsRude } from "@crossfate/engines/hangul-name/rude";
 import { isSyllable, readHangulName, type NameFault } from "@crossfate/engines/name-match";
 
@@ -9,8 +10,8 @@ import type { NameMatchLocale } from "@/i18n/name-match-locales";
 
 interface Guess {
   options: readonly string[];
-  /** 목록에 없어 소리대로 지은 것이면 참이다. */
-  sounded: boolean;
+  /** `options` 와 차례가 같다. 소리대로 지었는지(`sound`), 한국 이름으로 읽었는지(`korean`), 목록이나 표에서 찾았는지(`list`)다. */
+  by: readonly HangulBy[];
 }
 
 export type ToHangul = (typed: string) => Guess | null;
@@ -18,11 +19,7 @@ export type ToHangul = (typed: string) => Guess | null;
 export const HANGUL_LOADERS: Readonly<Record<NameMatchLocale, (() => Promise<ToHangul>) | null>> = {
   ko: null,
   en: () => import("@crossfate/engines/hangul-name/en").then(({ hangulOfEnglish }) => hangulOfEnglish),
-  ja: () =>
-    import("@crossfate/engines/hangul-name/ja").then(({ hangulOfKana }) => (typed) => {
-      const hangul = hangulOfKana(typed);
-      return hangul === null ? null : { options: [hangul], sounded: false };
-    }),
+  ja: () => import("@crossfate/engines/hangul-name/ja").then(({ readKana }) => readKana),
 };
 
 /** `rude` 는 한글로 적으면 욕으로 읽히는 이름이다. */
@@ -36,14 +33,15 @@ export type NameGuess = ({ ok: true } & Guess) | { ok: false; fault: GuessFault 
  */
 export function guessName(typed: string, toHangul: ToHangul | null): NameGuess {
   const plain = readHangulName(typed);
-  if (plain.ok) return readsRude(plain.name, true) ? { ok: false, fault: "rude" } : { ok: true, options: [plain.name], sounded: false };
+  if (plain.ok) return readsRude(plain.name, true) ? { ok: false, fault: "rude" } : { ok: true, options: [plain.name], by: ["list"] };
   if (toHangul === null || plain.fault !== "letters" || [...typed.normalize("NFC")].some(isSyllable)) return plain;
   const guess = toHangul(typed);
   if (guess === null) return plain;
-  const countable = guess.options.filter((name) => readHangulName(name).ok);
+  const read = guess.options.map((name, at) => ({ name, by: guess.by[at]! }));
+  const countable = read.filter(({ name }) => readHangulName(name).ok);
   if (countable.length === 0) return { ok: false, fault: "long" };
-  const options = countable.filter((name) => !readsRude(name));
-  return options.length === 0 ? { ok: false, fault: "rude" } : { ok: true, options, sounded: guess.sounded };
+  const kept = countable.filter(({ name }) => !readsRude(name));
+  return kept.length === 0 ? { ok: false, fault: "rude" } : { ok: true, options: kept.map(({ name }) => name), by: kept.map(({ by }) => by) };
 }
 
 /** 화면에 적는 이름이다. 한글로 쳤으면 한글 그대로다. */

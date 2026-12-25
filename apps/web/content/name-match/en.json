@@ -31,6 +31,7 @@
     "abroad": {
       "pick": "Hangul spelling",
       "sounded": "Spelled the way it sounds",
+      "korean": "Read as a Korean name",
       "load": "That didn’t load. Try again.",
       "sumBelow": true
     }
@@ -139,7 +140,7 @@
       "items": [
         { "q": "What counts as a good score?", "a": "There’s no line to cross. Scores spread fairly evenly from 0 to 99, so about one pair in ten goes over 90%." },
         { "q": "Can friends play?", "a": "Yes. It only counts strokes, so friends, family and even your dog’s name all work." },
-        { "q": "How do you turn my name into Hangul?", "a": "We look it up in a list of common English names first. If it isn’t there, we spell it the way it’s likely to sound and tell you so. If you already know your Hangul name, type that instead." },
+        { "q": "How do you turn my name into Hangul?", "a": "If it looks like a Korean name, such as Jiwoo or Minjun, we read it as Korean. Otherwise we look it up in a list of common names, and if it isn’t there, we spell it the way it’s likely to sound and tell you so. If you already know your Hangul name, type that instead." },
         { "q": "Whose name goes first?", "a": "Nobody has settled that. We put your name first and show the swapped score next to it." },
         { "q": "Do two people with the same name get 100%?", "a": "No. Emma and Emma get 6%. When the names are the same, swapping them changes nothing." },
         { "q": "Where do the names go?", "a": "They’re used only on this screen. When you send your half, the link carries only the stroke counts of your name. If you save the picture, the names are on it unless you hide them." },

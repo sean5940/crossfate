@@ -15,14 +15,14 @@ describe("친 이름 읽기", () => {
   it("한국어 화면은 한글만 받고 옮기는 자료를 받지 않는다", () => {
     expect(HANGUL_LOADERS.ko).toBeNull();
     expect(guessName("Emma", null)).toEqual({ ok: false, fault: "letters" });
-    expect(guessName("김하늘", null)).toEqual({ ok: true, options: ["김하늘"], sounded: false });
+    expect(guessName("김하늘", null)).toEqual({ ok: true, options: ["김하늘"], by: ["list"] });
   });
 
   it("영어 화면은 후보를 내고 한글을 바로 쳐도 받는다", async () => {
     const en = await HANGUL_LOADERS.en!();
-    expect(guessName("Charlotte", en)).toEqual({ ok: true, options: ["샬럿", "샬롯"], sounded: false });
-    expect(guessName("Marlow", en)).toEqual({ ok: true, options: ["말로"], sounded: true });
-    expect(guessName("샬롯", en)).toEqual({ ok: true, options: ["샬롯"], sounded: false });
+    expect(guessName("Charlotte", en)).toEqual({ ok: true, options: ["샬럿", "샬롯"], by: ["list", "list"] });
+    expect(guessName("Marlow", en)).toEqual({ ok: true, options: ["말로"], by: ["sound"] });
+    expect(guessName("샬롯", en)).toEqual({ ok: true, options: ["샬롯"], by: ["list"] });
     expect(guessName("Christopher Alexander", en)).toEqual({ ok: false, fault: "long" });
     expect(guessName("김 Emma", en)).toEqual({ ok: false, fault: "letters" });
     expect(guessName("  ", en)).toEqual({ ok: false, fault: "empty" });
@@ -30,16 +30,25 @@ describe("친 이름 읽기", () => {
 
   it("일본어 화면은 가나를 옮기고 한자는 읽는 소리를 묻는다", async () => {
     const ja = await HANGUL_LOADERS.ja!();
-    expect(guessName("さくら", ja)).toEqual({ ok: true, options: ["사쿠라"], sounded: false });
+    expect(guessName("さくら", ja)).toEqual({ ok: true, options: ["사쿠라"], by: ["list"] });
     expect(guessName("\u592a\u90ce", ja)).toEqual({ ok: false, fault: "letters" });
+  });
+
+  it("한국 이름으로 친 것은 한국 이름으로 읽었다는 표지를 붙인다", async () => {
+    const [en, ja] = [await HANGUL_LOADERS.en!(), await HANGUL_LOADERS.ja!()];
+    expect(guessName("Jungkook", en)).toEqual({ ok: true, options: ["정국"], by: ["korean"] });
+    expect(guessName("Kim Minji", en)).toEqual(guessName("Minji Kim", en));
+    expect(guessName("Kim", en)).toEqual({ ok: true, options: ["김", "킴"], by: ["korean", "list"] });
+    expect(guessName("ジョングク", ja)).toMatchObject({ ok: true, options: ["정국", "종국"], by: ["korean", "korean"] });
   });
 
   it("한글로 적으면 욕으로 읽히는 이름은 후보로 내밀지 않고 까닭을 알린다", async () => {
     const [en, ja] = [await HANGUL_LOADERS.en!(), await HANGUL_LOADERS.ja!()];
     expect(guessName("Boji", en)).toEqual({ ok: false, fault: "rude" });
+    for (const typed of ["Bo-ji", "Ja ji", "ByeongSin", "Ho-mo"]) expect(guessName(typed, en), typed).toEqual({ ok: false, fault: "rude" });
     expect(guessName("ぼじ", ja)).toEqual({ ok: false, fault: "rude" });
     expect(guessName("시발", null)).toEqual({ ok: false, fault: "rude" });
-    expect(guessName("Jot", en)).toEqual({ ok: true, options: ["조트"], sounded: true });
+    expect(guessName("Jot", en)).toEqual({ ok: true, options: ["조트"], by: ["sound"] });
     for (const locale of ["ko", "en", "ja"] as const) expect(nameMatchCopy(locale).desk.faults.rude, locale).not.toBe("");
   });
 

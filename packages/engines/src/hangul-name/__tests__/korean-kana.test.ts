@@ -1,0 +1,46 @@
+/** 가나로 적은 한국 이름을 읽는지, 일본 이름이 그대로인지 본다. */
+import { describe, expect, it } from "vitest";
+
+import { KOREAN_NAMES } from "../../korean-name/names";
+import { hangulOfKana, KANA_SYLLABLES, readKana } from "../ja";
+
+const options = (typed: string): readonly string[] => readKana(typed)?.options ?? [];
+
+/** 흔한 일본 이름이다. */
+const JAPANESE =
+  "さくら はると ゆい ひなた かな たろう こうた ゆうき ようこ けいこ けいいち けんいち けんじ けん ゆういち じゅんいち じゅんこ しょうた りょう きょうこ ちなつ まちこ つばさ てつや いっぺい あおい にいな れお りん しずか りく りお みお まお みう ゆな ゆうな みな はな そら しおん はる ゆり ゆみ りな さな まり あみ みゆ ひろ ひろし まさと しん じん れん えん かれん まりん しゅん だん さとし たかし なおき なおこ のりこ あきら えり えみ みき みく るい せな かんな あんな";
+
+describe("가나로 적은 한국 이름", () => {
+  it.each([
+    ["ジョングク", "정국"], ["テヒョン", "태형"], ["ジミン", "지민"], ["ソクジン", "석진"], ["ナヨン", "나연"], ["チェヨン", "채영"], ["ウォニョン", "원영"], ["じょんぐく", "정국"],
+    ["キム ミンジ", "김민지"], ["ミンジ キム", "김민지"], ["キムミンジ", "김민지"], ["パク・ジミン", "박지민"], ["キム", "김"], ["パク", "박"], ["チェ", "최"],
+  ])("%s 는 %s", (typed, hangul) => {
+    expect(options(typed)[0]).toBe(hangul);
+    expect(readKana(typed)?.by[0]).toBe("korean");
+  });
+
+  it("이름 화면의 143개를 가나로 적으면 후보 안에 있다", () => {
+    const missed = KOREAN_NAMES.filter(({ kana, hangul }) => !options(kana).includes(hangul)).map(({ kana, hangul }) => `${kana} ${hangul}`);
+    expect(missed).toEqual([]);
+  });
+
+  it("일본 이름과 겹치면 일본 이름이 먼저고 같은 한글은 하나만 낸다", () => {
+    expect(options("ジュン")).toEqual(["준"]);
+    expect(options("ユナ")[0]).toBe("유나");
+    expect(options("ミナ")[0]).toBe("미나");
+    expect(options("エマ キム")).toEqual(["에마김", "김에마"]);
+  });
+
+  it("흔한 일본 이름의 첫 후보는 대조표 그대로다", () => {
+    for (const name of JAPANESE.split(" ")) expect(options(name)[0], name).toBe(hangulOfKana(name));
+  });
+
+  it("가나가 아니면 읽지 않는다", () => {
+    for (const text of ["", " ", "\u592a\u90ce", "Taro", "っか", "김", "キム1"]) expect(readKana(text), text).toBeNull();
+  });
+
+  it("글꼴에 담을 글자가 한국 이름의 글자를 모두 담는다", () => {
+    const has = new Set(KANA_SYLLABLES);
+    for (const typed of ["ジョングク", "テヒョン", "キム ミンジ", "ナムグン ミン", "ハヌル", "クォン ウンビ"]) for (const one of options(typed).join("")) expect(has.has(one), one).toBe(true);
+  });
+});
