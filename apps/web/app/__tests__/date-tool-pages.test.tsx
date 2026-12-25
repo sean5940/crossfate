@@ -37,9 +37,8 @@ describe.each([
   it("한국어로 열면 화면을 내고 검색 제목과 설명을 단다", async () => {
     await expect(Page(paramsOf("ko"))).resolves.toBeTruthy();
     const title = `${name} · 교차운세`;
-    const { entry } = dateToolCopy("ko").tools[path.slice(1) as DateTool];
-    // 대화방에서 보이는 제목은 이름 뒤에 무엇을 하는 화면인지 잇는다.
-    expect(await generateMetadata(paramsOf("ko"))).toMatchObject({ title, description, openGraph: { title: `${name}: ${entry}`, description, url: path } });
+    // 대화방에서 보이는 제목에는 서비스 이름을 잇지 않는다. 이름은 `og:site_name` 이 알린다.
+    expect(await generateMetadata(paramsOf("ko"))).toMatchObject({ title, description, openGraph: { title: name, description, url: path } });
   });
 
   it("색인을 열면 접두어 없는 대표 주소와 여섯 언어의 대체 주소를 낸다", async () => {
