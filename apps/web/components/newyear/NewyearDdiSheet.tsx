@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { NewyearBirthYearLinks } from "@/components/birth-year/NewyearBirthYear";
 import { KitFigure } from "@/components/newyear/KitFigure";
 import {
   KR_BODY,
@@ -111,6 +112,7 @@ export function NewyearDdiSheet({ locale, slug }: { locale: NewyearLocale; slug:
             <h2 className={KR_BRAND}>{ddi.gridTitle}</h2>
             <DdiGrid locale={locale} current={branch} />
           </KrPiece>
+          <NewyearBirthYearLinks locale={locale} />
         </div>
       </div>
 

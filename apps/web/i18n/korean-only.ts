@@ -5,6 +5,7 @@
 import { isTypePageLocale } from "../content/type-pages/locales";
 import { isGuideLang } from "../server/guides/guide-types";
 import { isBellLocale } from "./bell-locales";
+import { BIRTH_YEAR_SECTIONS, isBirthYearLocale } from "./birth-year-locales";
 import { isFortuneCalendarLocale } from "./fortune-calendar-locales";
 import { isNewyearLocale } from "./newyear-locales";
 import { isSantongLocale } from "./santong-locales";
@@ -17,6 +18,7 @@ export function koreanOnlyPage(pathname: string, locale = "en"): boolean {
   const segments = pathname.split("/").filter(Boolean);
   // 그룹과 들어오기는 문구가 있는 언어에 있고 결제(`/group/<id>/checkout`)는 한국어에만 있다.
   if (segments[0] === "group") return segments.at(-1) === "checkout" || !isFortuneCalendarLocale(locale);
+  if (BIRTH_YEAR_SECTIONS.has(segments[0] ?? "")) return !isBirthYearLocale(locale);
   return KOREAN_ONLY_SECTIONS.has(segments[0] ?? "");
 }
 

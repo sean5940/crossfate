@@ -50,6 +50,9 @@ const SEGMENT_PAGES: Record<string, { dir: string; param?: string }> = {
   manse: { dir: "manse" },
   iljin: { dir: "iljin" },
   taekil: { dir: "taekil" },
+  age: { dir: "age" },
+  samjae: { dir: "samjae" },
+  year: { dir: "year/[year]", param: "year" },
 };
 
 export interface PageTarget {

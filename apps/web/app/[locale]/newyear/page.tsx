@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { submitNewyearInput } from "@/app/[locale]/newyear/actions";
 import { BellEntry } from "@/components/bell/BellEntry";
+import { NewyearBirthYearLinks } from "@/components/birth-year/NewyearBirthYear";
 import { privacyPolicyHref } from "@/components/forms/PrivacySummary";
 import { newyearDdiCopy } from "@/components/newyear/newyear-copy";
 import { newyearPageLocale } from "@/components/newyear/newyear-page";
@@ -60,6 +61,7 @@ export default async function NewyearInputPage({ params }: { params: Params }) {
         <h2 className={KR_BRAND}>{newyearDdiCopy(locale).crumbList}</h2>
         <DdiGrid locale={locale} current={null} />
       </KrPiece>
+      <NewyearBirthYearLinks locale={locale} className="mt-0.5 min-[1100px]:max-w-[936px]" />
     </NewyearFrame>
   );
 }

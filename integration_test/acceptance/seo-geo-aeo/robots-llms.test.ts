@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { requireFromWeb } from "../open-to-unlock/support/web-modules";
 import { ENV_JA, ENV_KO, ENV_OPS, PROD_ORIGIN, ROBOTS_UAS, LEGAL_PATHS } from "./support/constants";
 import { pathOf, privateLike, restOf, underPath } from "./support/paths";
-import { DATE_TOOL_PATHS, OMIKUJI_URL_EN, OMIKUJI_URL_KO, SONNAL_PATHS, TYPE_HUB_URL_EN, TYPE_HUB_URL_KO, expectedCount, expectedPublicUrls, hubCount, omikujiCount } from "./support/public-urls";
+import { BIRTH_YEAR_PATHS, DATE_TOOL_PATHS, OMIKUJI_URL_EN, OMIKUJI_URL_KO, SONNAL_PATHS, TYPE_HUB_URL_EN, TYPE_HUB_URL_KO, expectedCount, expectedPublicUrls, hubCount, omikujiCount } from "./support/public-urls";
 import { robotsAllows, robotsSitemaps } from "./support/robots";
 import { robotsText } from "./support/serialize";
 import { attempt, errorText, mdLinks, setDiff, stubEnvs } from "./support/tc-helpers";
@@ -24,7 +24,10 @@ vi.mock("@/node_modules/next/cache.js", async () => (await import("../open-to-un
 vi.mock("@/node_modules/next/og.js", async () => (await import("../open-to-unlock/support/page-env")).nextOgModule);
 vi.mock("@/server/seo/release", () => ({ isIndexingReleased: () => true, SEO_INDEXING_ENV: "SEO_GEO_AEO_INDEXING" }));
 
-const THREE_PATHS = ["/sitemap.xml", "/robots.txt", "/llms.txt"] as const;
+/** 제목의 해가 해마다 바뀌는 쪽이다. llms.txt 는 빌드 때 굳으므로 해가 없는 이름을 싣는다. */
+const YEARLESS_NAMES: Readonly<Record<string, string>> = { "/age": "만 나이 계산기와 나이표", "/samjae": "올해와 내년의 삼재띠" };
+
+const THREE_PATHS =["/sitemap.xml", "/robots.txt", "/llms.txt"] as const;
 
 beforeEach(() => {
   stubEnvs({ ...ENV_OPS, NEXT_PUBLIC_SITE_URL: PROD_ORIGIN });
@@ -203,15 +206,15 @@ describe("llms.txt", () => {
       );
       expect(links.filter((l) => pathOf(l.url) === "/type"), `${heading} 절의 /type 링크 수`).toHaveLength(0);
       expect(setDiff(links.map((l) => pathOf(l.url)), expected.map(pathOf)), `${heading} 절 링크 경로 집합의 차이`).toBe("");
-      // 날짜 화면 셋이 목록의 어디에 오는지는 명세가 정하지 않아 나머지 주소의 차례만 본다. 셋이 있는지는 위 집합 단언이 본다.
-      const ranks = links.filter((l) => ![...DATE_TOOL_PATHS, ...SONNAL_PATHS].includes(restOf(pathOf(l.url)))).map((l) => rankOf(l.url));
+      // 날짜 화면 셋과 나이표 묶음 셋이 목록의 어디에 오는지는 명세가 정하지 않아 나머지 주소의 차례만 본다. 있는지는 위 집합 단언이 본다.
+      const ranks = links.filter((l) => ![...DATE_TOOL_PATHS, ...SONNAL_PATHS, ...BIRTH_YEAR_PATHS].includes(restOf(pathOf(l.url)))).map((l) => rankOf(l.url));
       expect(ranks, `${heading} 절 링크 차례`).toEqual([...ranks].sort((a, b) => a - b));
       if (lang === "ko") expect(links[0]?.url).toBe(`${PROD_ORIGIN}/`);
 
       for (const link of links) {
         const page = pages.find((p) => pathOf(PROD_ORIGIN + (p.paths.get(lang) ?? "/\0")) === pathOf(link.url));
         const title = seo.ok && page !== undefined ? seo.value.publicPageTitle(page, lang) : "(등록표에 없는 주소)";
-        expect(link.title, `${link.url} 의 링크 글`).toBe(title);
+        expect(link.title, `${link.url} 의 링크 글`).toBe(YEARLESS_NAMES[pathOf(link.url)] ?? title);
       }
     }
 

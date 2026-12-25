@@ -6,6 +6,7 @@ import { bellCopy } from "@/content/bell";
 import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import { isTypePageLocale } from "@/content/type-pages/locales";
 import { isBellLocale } from "@/i18n/bell-locales";
+import { isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { fmt } from "@/i18n/format";
@@ -15,6 +16,8 @@ import { sonnalMonthOf } from "@/lib/date-tools/sonnal";
 import { findLegal } from "@/lib/legal";
 import { findGuide } from "@/lib/systemGuide";
 import { sonnalCalendar, sonnalDates, sonnalMonthName } from "@/server/date-tools/sonnal";
+import { birthYearPack } from "@/server/birth-year/packs";
+import { birthYearSeo } from "@/server/birth-year/view";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { isGuideLang } from "@/server/guides/guide-types";
 import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
@@ -79,8 +82,25 @@ export function sonnalPageDescription(slug: string | null, locale: AppLocale): s
   });
 }
 
+/** 나이표·해 소개·삼재 쪽의 글이다. 제목의 해가 지금 때를 따라간다. */
+function birthYearSeoOf(page: PublicPage, locale: SiteLocale, now: Date): ReturnType<typeof birthYearSeo> {
+  if (!isBirthYearLocale(locale)) throw missing(page, locale);
+  if (page.kind === "year_info") return birthYearSeo(locale, { kind: "year", year: Number(page.slug) }, now);
+  return birthYearSeo(locale, { kind: page.kind === "age" ? "age" : "samjae" }, now);
+}
+
+/** 빌드 때 한 번 만드는 목록(llms.txt)에 쓰는 이름이다. 새해가 되면 틀리는 해를 넣지 않는다. */
+export function publicPageListName(page: PublicPage, locale: SiteLocale): string {
+  if (isBirthYearLocale(locale)) {
+    const { age, samjae } = birthYearPack(locale).copy;
+    if (page.kind === "age") return age.title;
+    if (page.kind === "samjae") return samjae.name;
+  }
+  return publicPageTitle(page, locale);
+}
+
 /** 각 페이지의 generateMetadata 가 내는 title 과 같은 값. */
-export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
+export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date = new Date()): string {
   const { ui } = getMessages(locale);
   switch (page.kind) {
     case "home":
@@ -134,6 +154,10 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
     case "bell":
       if (!isBellLocale(locale)) throw missing(page, locale);
       return withBrand(bellCopy(locale).seo.title, locale);
+    case "age":
+    case "year_info":
+    case "samjae":
+      return birthYearSeoOf(page, locale, now).title;
     case "newyear_ddi":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiPageTitle(ddiSlugOfPage(page, locale), locale);
@@ -191,7 +215,7 @@ export function newyearDdiPageHeading(slug: DdiSlug, locale: NewyearLocale): str
 }
 
 /** 각 페이지 h1 의 글. */
-export function publicPageHeading(page: PublicPage, locale: SiteLocale): string {
+export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Date = new Date()): string {
   const { ui } = getMessages(locale);
   switch (page.kind) {
     case "home":
@@ -235,6 +259,10 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale): string 
     case "bell":
       if (!isBellLocale(locale)) throw missing(page, locale);
       return bellCopy(locale).play.heading;
+    case "age":
+    case "year_info":
+    case "samjae":
+      return birthYearSeoOf(page, locale, now).heading;
     case "newyear_ddi":
       if (!isNewyearLocale(locale)) throw missing(page, locale);
       return newyearDdiPageHeading(ddiSlugOfPage(page, locale), locale);

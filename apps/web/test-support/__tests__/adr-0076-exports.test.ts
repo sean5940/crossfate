@@ -375,6 +375,9 @@ describe("ADR-0076 상수의 값", () => {
       date_tool: "enabled",
       sonnal: "enabled",
       bell: ["ko", "en", "ja"],
+      age: ["ko"],
+      year_info: ["ko"],
+      samjae: ["ko"],
     });
   });
 

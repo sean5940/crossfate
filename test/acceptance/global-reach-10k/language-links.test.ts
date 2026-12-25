@@ -68,8 +68,8 @@ describe("언어 고르기 줄의 링크", () => {
       }
     }
     expect.soft(wrong, "어긋난 링크").toEqual([]);
-    // 공개 쪽은 모두 두 언어에 있다. 짝이 없는 주소는 위의 `/ko/birth`·`/ko/result/abc` 로 본다.
-    expect.soft(all.filter((link) => link.hreflang === null).length, "짝이 없는 링크 수").toBe(0);
+    // 한국어에만 있는 공개 쪽은 나이표·2027년 소개·삼재 셋이다. 셋 다 영어 첫 화면으로 간다.
+    expect.soft(all.filter((link) => link.hreflang === null).map((link) => link.href), "짝이 없는 링크").toEqual(["/en", "/en", "/en"]);
     expect.soft(all.filter((link) => link.hreflang !== null).length, "짝이 있는 링크 수").toBeGreaterThan(0);
   });
 });

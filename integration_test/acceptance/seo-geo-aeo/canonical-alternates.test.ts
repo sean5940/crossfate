@@ -19,6 +19,8 @@ vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ...(await import("../open-to-unlock/support/page-env")).navigationHooks,
 }));
+// 나이표 묶음은 제목의 해를 요청 받은 때로 정해 generateMetadata 가 connection() 을 부른다. 요청 범위 밖에서는 던지므로 바꾼다.
+vi.mock("@/node_modules/next/server.js", async (importOriginal) => ({ ...(await importOriginal<object>()), connection: async () => undefined }));
 vi.mock("@/node_modules/next/cache.js", async () => (await import("../open-to-unlock/support/page-env")).nextCacheModule);
 vi.mock("@/node_modules/next/og.js", async () => (await import("../open-to-unlock/support/page-env")).nextOgModule);
 vi.mock("@/server/seo/release", () => ({ isIndexingReleased: () => true, SEO_INDEXING_ENV: "SEO_GEO_AEO_INDEXING" }));

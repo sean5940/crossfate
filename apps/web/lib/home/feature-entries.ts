@@ -5,7 +5,7 @@ import type { OperatorLocale } from "@/i18n/locale-route";
 import { publicPath } from "@/i18n/public-path";
 import { hasLocaleRoute } from "@/lib/i18n/language-links";
 
-export type FeatureEntryKey = "newyear" | "manseryeok" | "iljin" | "taekil";
+export type FeatureEntryKey = "newyear" | "manseryeok" | "iljin" | "taekil" | "age";
 
 export interface FeatureEntry {
   key: FeatureEntryKey;
@@ -31,6 +31,7 @@ export const FEATURE_ENTRIES: readonly FeatureEntry[] = [
   },
   { key: "iljin", covers: ["iljin"], path: "/iljin", uxKey: "ux.crossfate_s3_design_md.01.feature_iljin" },
   { key: "taekil", covers: ["taekil"], path: "/taekil", uxKey: "ux.crossfate_s3_design_md.01.feature_taekil" },
+  { key: "age", covers: [], path: "/age", uxKey: "ux.birth_year.01.home_entry" },
 ];
 
 /** 화면이 있고 그 언어가 열린 입구만 주소를 붙여 낸다. */
