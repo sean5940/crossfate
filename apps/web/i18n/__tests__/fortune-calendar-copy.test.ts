@@ -1,6 +1,8 @@
 // @vitest-environment node
 /** 이번 주·올해·그룹 운세의 한국어 밖 글이 한국어와 같은 칸을 갖고 다른 언어 글을 담지 않는지 본다. 새 언어를 더하면 `SCRIPTS` 에 글자 범위를 적는다. */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/node_modules/server-only/index.js", () => ({}));
 
 import {
   groupAreaMessages,
@@ -54,11 +56,11 @@ function copyOf(locale: FortuneCalendarForeignLocale): { screens: FortuneScreens
   return { screens, lines };
 }
 
-/** 함수 칸은 넣을 수 있는 값으로 불러 화면에 나오는 글로 바꾼다. */
-function called(messages: object): TextAt[] {
+/** 함수 칸은 넣을 수 있는 값으로 불러 화면에 나오는 글로 바꾼다. 날짜를 받는 칸이면 `period` 에 기간 값을 준다. */
+function called(messages: object, period: number | string = 2027): TextAt[] {
   return Object.entries(messages).flatMap(([key, value]) => {
     if (typeof value !== "function") return textsOf(value, key);
-    const args = /linkLabel|groupLine/.test(key) ? [AT, "left"] : /axisLine/.test(key) ? ["label", 70] : /yearLine/.test(key) ? [2027, "line"] : [2027];
+    const args = /linkLabel|groupLine/.test(key) ? [AT, "left"] : /axisLine/.test(key) ? ["label", 70] : /yearLine/.test(key) ? [2027, "line"] : [period];
     return textsOf((value as (...input: unknown[]) => unknown)(...args), key);
   });
 }
@@ -88,7 +90,8 @@ describe.each(FOREIGN)("%s 이번 주·올해·그룹 운세 글", (locale) => {
   });
 
   it("빈 글과 다른 언어 글자와 그림 문자가 없다", () => {
-    const allowed = new RegExp(`^[${SCRIPTS[locale]}\\p{N}\\p{P}\\p{Sm}\\p{Zs}]+$`, "u");
+    // 해만 적는 줄처럼 채울 자리뿐인 글은 자리를 뺀 나머지가 비어도 된다.
+    const allowed = new RegExp(`^[${SCRIPTS[locale]}\\p{N}\\p{P}\\p{Sm}\\p{Zs}]*$`, "u");
     const bad = texts.filter(({ path, text }) => path !== "lines.join" && (text.trim() === "" || !allowed.test(text.replace(/\{\w+\}/g, ""))));
     expect(bad).toEqual([]);
   });
@@ -125,7 +128,7 @@ describe.each(FOREIGN)("%s 이번 주·올해·그룹 운세 글", (locale) => {
 
   it("화면 문구 함수가 모든 자리를 채운다", () => {
     const shown = [
-      ...called(weekAreaMessages(screens)),
+      ...called(weekAreaMessages(screens), "2027-03-01"),
       ...called(yearAreaMessages(screens)),
       ...called(groupAreaMessages(screens)),
       ...called(linkActionMessages(screens)),
@@ -133,9 +136,10 @@ describe.each(FOREIGN)("%s 이번 주·올해·그룹 운세 글", (locale) => {
       // 새로 사라는 안내(tipsIntro)는 결제를 받지 않는 언어에 없다.
       ...called({ ...groupPageMessages(screens), tipsIntro: [] }),
       ...called(keptPanelMessages(screens)),
-      ...(["week-deep", "year-deep", "group-deep"] as const).flatMap((product) =>
-        [true, false].flatMap((isCurrent) => called(periodDeepMessages(screens, product, product === "week-deep" ? "2027-03-01" : "2027", isCurrent))),
-      ),
+      ...(["week-deep", "year-deep", "group-deep"] as const).flatMap((product) => {
+        const period = product === "week-deep" ? "2027-03-01" : "2027";
+        return [true, false].flatMap((isCurrent) => called(periodDeepMessages(screens, product, period, isCurrent), period));
+      }),
       { path: "match", text: yearMatchTitle(screens, 2027) },
       { path: "visibility", text: joinVisibilityNotice(screens) },
       { path: "range", text: formatWeekRange(screens.dates, "2027-03-01") },

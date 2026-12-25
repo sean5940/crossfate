@@ -23,11 +23,9 @@ const EPIC = "ux.epic_20261102.01";
 const FIRST = "ux.home_first_screen_ac.01";
 const DRAW = "ux.ko_omikuji_2026_11.01";
 
-const CARD_KEYS = ["personal", "match"].flatMap((card) =>
+const CARD_KEYS = ["personal", "match", "group"].flatMap((card) =>
   ["", "_name", "_desc"].map((part) => `${EPIC}.card_${card}${part}`),
 );
-/** 그룹 화면은 한국어에만 있다. */
-const GROUP_CARD_KEYS = ["", "_name", "_desc"].map((part) => `${EPIC}.card_group${part}`);
 const SYSTEM_KEYS = ["saju", "western", "numerology", "thai"].flatMap((slug) =>
   ["", "_name", "_desc"].map((part) => `${FIRST}.system_${slug}${part}`),
 );
@@ -56,7 +54,6 @@ const KO_KEYS = [
   `${S3}.lang_en`,
   `${S3}.types_link`,
   ...DATE_TOOL_KEYS,
-  ...GROUP_CARD_KEYS,
 ];
 
 const PAYMENT_WORDS = /결제|환불|payment|refund|checkout|[0-9][0-9,]*\s*원|[₩$€£¥]\s*[0-9]/i;
@@ -89,9 +86,7 @@ describe("첫 화면", () => {
     const page = await firstScreen(locale);
     const expected = locale === "ko" ? [...COMMON_KEYS, ...KO_KEYS] : COMMON_KEYS;
     expect(expected.filter((key) => byKey(page, key).length !== 1)).toEqual([]);
-    if (locale === "en") {
-      for (const key of [`${S3}.types_link`, ...GROUP_CARD_KEYS]) expect(byKey(page, key), key).toEqual([]);
-    }
+    if (locale === "en") expect(byKey(page, `${S3}.types_link`)).toEqual([]);
   });
 
   it("한국어 문구가 화면 명세와 같다", async () => {

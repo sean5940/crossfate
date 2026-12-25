@@ -123,11 +123,18 @@ function findAll(node: unknown, type: unknown, found: ReactElement[] = []): Reac
 }
 
 describe("궁합 페이지 이번 주 자리 게이트", () => {
-  it("한국어가 아닌 로캘에서 단계가 열려 있으면 이번 주 뷰는 부르지 않고 기준 시각만 한 번 읽는다", async () => {
+  it("한국어가 아닌 로캘에서도 단계가 열려 있으면 기준 시각을 한 번 읽고 그 언어로 이번 주 뷰를 한 번 부른다", async () => {
     await prepareStores({});
     await renderPage("en");
-    expect(weekViewSpy).toHaveBeenCalledTimes(0);
+    expect(weekViewSpy).toHaveBeenCalledTimes(1);
+    expect(weekViewSpy).toHaveBeenCalledWith(MATCH_ID, NOW, { week: undefined, paid: undefined }, undefined, "en");
     expect(nowSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("한국어가 아닌 로캘에서 이번 주 단계가 닫혀 있으면 이번 주 뷰를 부르지 않는다", async () => {
+    await prepareStores({ released: false });
+    await renderPage("en");
+    expect(weekViewSpy).toHaveBeenCalledTimes(0);
   });
 
   it("한국어가 아닌 로캘에서도 단계가 열려 있으면 이번 주 열람이 한 행 남는다", async () => {
@@ -156,20 +163,20 @@ describe("궁합 페이지 이번 주 자리 게이트", () => {
     await renderPage("ko", { week: PAST_WEEK, paid: "week:2026-10-12" });
     expect(nowSpy).toHaveBeenCalledTimes(1);
     expect(weekViewSpy).toHaveBeenCalledTimes(1);
-    expect(weekViewSpy).toHaveBeenCalledWith(MATCH_ID, NOW, { week: PAST_WEEK, paid: "week:2026-10-12" });
+    expect(weekViewSpy).toHaveBeenCalledWith(MATCH_ID, NOW, { week: PAST_WEEK, paid: "week:2026-10-12" }, undefined, "ko");
   });
 
   it("searchParams 없이 부르면 쿼리 값 없이 이번 주 뷰를 부르고 페이지를 그린다", async () => {
     await prepareStores({});
     await renderPage("ko");
     expect(weekViewSpy).toHaveBeenCalledTimes(1);
-    expect(weekViewSpy).toHaveBeenCalledWith(MATCH_ID, NOW, { week: undefined, paid: undefined });
+    expect(weekViewSpy).toHaveBeenCalledWith(MATCH_ID, NOW, { week: undefined, paid: undefined }, undefined, "ko");
   });
 
   it("쿼리 값이 배열이면 없는 것으로 보고 이번 주 뷰를 부른다", async () => {
     await prepareStores({});
     await renderPage("ko", { week: [PAST_WEEK, "2026-09-28"], paid: ["a", "b"] });
-    expect(weekViewSpy).toHaveBeenCalledWith(MATCH_ID, NOW, { week: undefined, paid: undefined });
+    expect(weekViewSpy).toHaveBeenCalledWith(MATCH_ID, NOW, { week: undefined, paid: undefined }, undefined, "ko");
   });
 
   it("산 지난 주를 고르면 클라이언트 상세 자리 두 곳 모두 props 에 함수 값이 없다", async () => {
