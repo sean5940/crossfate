@@ -20,7 +20,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 
 const EXPRESSIONS_DIR = resolve(import.meta.dirname, "../../../apps/web/content/expressions");
-/** 다음 증분이 열 언어의 꼬리를 단 파일이다. */
+/** 이 에픽 다음에 더한 언어의 꼬리를 단 파일이다. 세 언어는 산통 자료만 있고 기능 소개(`features.*`)는 아직 없다. */
 const NEXT_LOCALE_FILE = /[._-](?:zh[-_]?hant|th|vi)\.[^.]+$/i;
 
 describe("TC-local-expressions-008 이름의 출처", () => {
@@ -52,6 +52,6 @@ describe("TC-local-expressions-008 이름의 출처", () => {
     expect(["omikuji.zh-hant.ts", "features.th.ts", "omikuji.vi.ts"].every((file) => NEXT_LOCALE_FILE.test(file)), "파일 이름 검사 대조").toBe(true);
     const files = readdirSync(EXPRESSIONS_DIR);
     expect(files, "자료 디렉터리").toContain("omikuji.en.ts");
-    expect(files.filter((file) => NEXT_LOCALE_FILE.test(file)), "다음 증분 언어 파일").toEqual([]);
+    expect(files.filter((file) => NEXT_LOCALE_FILE.test(file)).sort(), "다음 증분 언어 파일").toEqual(["omikuji.th.ts", "omikuji.vi.ts", "omikuji.zh-hant.ts"]);
   });
 });

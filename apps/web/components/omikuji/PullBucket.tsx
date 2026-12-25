@@ -12,10 +12,6 @@
 
 import { forwardRef, useLayoutEffect, useRef, type CSSProperties } from "react";
 
-import type { OmikujiLocale } from "@/server/omikuji/paths";
-
-import type { OmikujiBoxState } from "./copy";
-import { omikujiCopy } from "./copy-by-locale";
 import { STAGE_MOTION, STICK_PULL_KEYFRAMES, STICK_PULL_TIMING, STICK_STAND_TRANSFORM, type DrawStage, type StageMotion } from "./draw-stage";
 import { TILT_MOTION } from "./shake-tilt";
 import { uxKeyE20261119I2 } from "./ux-key";
@@ -27,17 +23,14 @@ export interface PullBucketProps {
   stage: DrawStage;
   motion: StageMotion;
   shakeAngleDeg: number;
-  /** 대체 글을 고르는 화면 상태다. 주지 않으면 기본 상태다. */
-  boxState?: OmikujiBoxState;
-  /** 대체 글의 언어다. 주지 않으면 한국어다. */
-  locale?: OmikujiLocale;
+  /** 화면 상태에 맞는 대체 글이다. */
+  alt: string;
 }
 
-export const PullBucket = forwardRef<HTMLDivElement, PullBucketProps>(function PullBucket({ stage, motion, shakeAngleDeg, boxState = "idle", locale = "ko" }, ref) {
+export const PullBucket = forwardRef<HTMLDivElement, PullBucketProps>(function PullBucket({ stage, motion, shakeAngleDeg, alt }, ref) {
   const pulled = stage === "pull" || stage === "done";
   const pulling = stage === "pull";
   const stickRef = useRef<HTMLSpanElement>(null);
-  const alt = omikujiCopy(locale).draw.boxAlt[boxState];
 
   // 막대 단계가 된 커밋 뒤 첫 칠하기 전에 한 번 올린다. 끝난 뒤에는 fill forwards 로 선 자리에 남는다.
   useLayoutEffect(() => {

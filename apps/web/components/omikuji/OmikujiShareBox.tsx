@@ -22,7 +22,7 @@ import { trackEvent } from "@/lib/analytics/client";
 import type { OmikujiAnyGrade } from "@/server/omikuji/grades";
 import { displayShareUrl } from "@/server/omikuji/paths";
 
-import type { OmikujiResultCopy } from "./copy";
+import type { OmikujiActionCopy } from "./client-texts";
 import { canNativeShare, copyShareUrl, nativeShare, shareImageFile } from "./share-actions";
 import { useShareImage } from "./share-image-context";
 import { uxKeyE20261119I2, uxKeyI3 } from "./ux-key";
@@ -35,7 +35,7 @@ const COPY_DONE_MS = 2000;
 export interface OmikujiShareBoxProps {
   url: string;
   grade: OmikujiAnyGrade;
-  copy: OmikujiResultCopy;
+  copy: OmikujiActionCopy;
   nav?: Navigator;
   /** 공유 링크에 붙일 화면 표지(ADR-0076 6절). */
   surface?: "omikuji";

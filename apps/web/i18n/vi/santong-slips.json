@@ -1,0 +1,202 @@
+{
+  "name": "Santong",
+  "grades": {
+    "daikichi": { "name": "Đại cát", "description": "Que sáng nhất trong ống. Việc bạn cứ hẹn mãi, hôm nay bắt đầu đi." },
+    "kichi": { "name": "Cát", "description": "Như một ngày trời đẹp, việc thường ngày cũng trôi chảy." },
+    "chukichi": { "name": "Trung cát", "description": "Tin vui đang đi bộ tới, không chạy. Cứ giữ nhịp như bây giờ." },
+    "shokichi": { "name": "Tiểu cát", "description": "Có một niềm vui nho nhỏ ở ngay gần bạn." },
+    "hankichi": { "name": "Nửa cát nửa hung", "description": "Que có cát và hung bằng nhau. Bước tiếp theo do bạn chọn." },
+    "suekichi": { "name": "Trước hung sau cát", "description": "Lúc đầu hơi chậm, về sau sẽ nhẹ dần." },
+    "sueshokichi": { "name": "Bình", "description": "Không tốt cũng không xấu, một ngày bằng phẳng. Cứ sống như mọi ngày." },
+    "shokyo": { "name": "Tiểu hung", "description": "Hôm nay có thể vấp vài chỗ nhỏ. Làm gì cũng chậm lại một chút." },
+    "kyo": { "name": "Hung", "description": "Hôm nay việc khó tiến. Bỏ bớt một việc rồi nghỉ." },
+    "daikyo": { "name": "Đại hung", "description": "Que lặng nhất trong ống. Ở nhà dọn phòng và chờ ngày mai." }
+  },
+  "items": {
+    "wish": "Điều ước",
+    "business": "Việc và tiền",
+    "love": "Tình cảm",
+    "waiting": "Người giúp",
+    "study": "Học hành",
+    "travel": "Đi lại",
+    "move": "Chuyển nhà",
+    "lost": "Đồ thất lạc",
+    "gossip": "Lời đồn",
+    "health": "Sức khỏe"
+  },
+  "lines": {
+    "daikichi": {
+      "wish": ["Cứ nói điều ước ra thành lời, sẽ có người giúp một tay.", "Điều bạn từng ghi trong sổ đang thành hình.", "Thử nhờ thêm lần nữa. Lần này người ta sẽ gật đầu."],
+      "business": ["Muốn bàn chuyện thì chọn buổi sáng. Bên kia cũng đang đợi.", "Khách quen sẽ dắt khách mới tới.", "Việc bạn làm kỹ tháng trước đã có người để ý."],
+      "love": ["Hai người cầm điện thoại lên cùng một lúc.", "Rủ người ấy đi dạo đi. Chưa nói hết câu đã có câu trả lời.", "Chuyện bạn kể bâng quơ, người ấy vẫn nhớ."],
+      "waiting": ["Sẽ có người ghé qua, mang đúng thứ bạn đang cần.", "Ăn trưa với một người bạn lớn tuổi, bạn sẽ nghe được lời khuyên hay.", "Có người rủ thì cứ đi. Bạn sẽ gặp người đứng về phía mình."],
+      "study": ["Trang hôm qua đọc không hiểu, hôm nay đọc trôi chảy.", "Thử giảng cho bạn bè, bạn sẽ thấy mình đã hiểu.", "Bài bạn luyện nhiều lần sẽ thấy quen trong phòng thi."],
+      "travel": ["Chọn ghế cạnh cửa sổ. Cảnh bên ngoài rất đáng xem.", "Rẽ nhầm một con đường, lại gặp quán ngon.", "Đi với người bạn hay cười, về tới nhà vẫn chưa hết chuyện."],
+      "move": ["Phòng mới sẽ hợp với bạn như chiếc áo mặc quen.", "Đến xem một lần buổi trưa, một lần buổi chiều. Lần nào cũng ưng.", "Chưa kịp mở thùng, hàng xóm đã sang chào."],
+      "lost": ["Tìm trong túi áo khoác bạn mặc lần trước. Nó ở đó.", "Một người tốt bụng đã nhặt được và đang giữ giúp bạn.", "Nó nằm ngang tầm mắt, trên chiếc kệ bạn đi qua mỗi ngày."],
+      "gossip": ["Lúc bạn không có mặt, có người đang khen bạn.", "Uống chưa hết chén trà, hiểu lầm cũ đã gỡ xong.", "Hãy cảm ơn người đã nói đỡ cho bạn."],
+      "health": ["Bạn dậy trước cả chuông báo thức, người nhẹ nhõm.", "Chiều nay đi bộ về nhà, vòng xa hơn một chút.", "Uống một cốc nước rồi đi ngủ sớm. Hôm nay hợp như vậy."]
+    },
+    "kichi": {
+      "wish": ["Bắt đầu từ chỗ nhỏ nhất. Chỗ đó sẽ chuyển động trước.", "Chọn một người bạn tin và kể cho họ nghe.", "Một lá thư, một cuộc gọi là việc bắt đầu chạy."],
+      "business": ["Giá rõ ràng, giải thích dễ hiểu thì khách thích.", "Gọi lại cuộc gọi nhỡ đi. Chuyện vui đấy.", "Chăm hai đơn nhỏ còn hơn chờ một lời hứa lớn."],
+      "love": ["Một tiếng “cảm ơn” chạm tới người ấy hơn lời hoa mỹ.", "Cùng nhau nấu một món đơn giản.", "Bạn biết lắng nghe, và người ấy thích điều đó."],
+      "waiting": ["Hỏi người từng trải qua rồi. Họ sẽ vui vẻ chỉ cho bạn.", "Gần nhà có người quen biết người giúp được bạn.", "Trả lại sự tử tế từng nhận, bạn sẽ gặp thêm người tốt."],
+      "study": ["Bốn mươi phút yên tĩnh buổi sáng là tiến được nhiều.", "Chỗ khó thì chép tay một lần, sẽ nhớ.", "Ngồi bàn đầu và là người hỏi đầu tiên."],
+      "travel": ["Hôm nay hợp với chuyến đi ngắn, gần nhà.", "Ra khỏi nhà sớm mười phút, cả ngày thong thả.", "Thử đi bộ trên con phố có nhiều xe đạp."],
+      "move": ["Chỉ ghi ba điều kiện không thể bỏ, rồi giữ đúng.", "Trước khi quyết, đi dạo con phố đó. Bạn sẽ thấy tiệm bánh mình thích.", "Có hai người bạn và ít nhạc, đóng đồ xong rất nhanh."],
+      "lost": ["Xem lại đáy túi một lần nữa.", "Hỏi thử quán cuối cùng bạn ghé.", "Nó sẽ hiện ra khi bạn đang tìm thứ khác."],
+      "gossip": ["Tự mình kể đúng như chuyện đã xảy ra, lời đồn sẽ tan.", "Trả lời ngắn thôi, kèm một nụ cười.", "Hôm nay người ta hiểu đúng ý bạn nói."],
+      "health": ["Mở cửa sổ trước bữa sáng rồi vươn vai một cái.", "Bữa trưa nên rời bàn làm việc mà ăn.", "Đi chậm lên một đoạn cầu thang, lòng sẽ thoáng hơn."]
+    },
+    "chukichi": {
+      "wish": ["Việc vẫn đang tiến ở chỗ bạn chưa nhìn thấy.", "Gom điều ước thành một câu, bạn sẽ thấy lối đi.", "Bạn đang ở giữa dốc. Nghỉ một hơi và ngắm cảnh."],
+      "business": ["Quý khách quen hơn là mong một ngày đông nghịt.", "Đọc giấy tờ hai lần rồi hãy bắt tay.", "Tuần này sắp xong sổ sách, tuần sau nhẹ đầu."],
+      "love": ["Cứ nói lan man một chút. Chuyện hay nằm ở nửa sau.", "Khoan kể chuyện mình, nghe xem hôm nay người ấy thế nào.", "Câu đùa chỉ hai người hiểu thay được cả lá thư dài."],
+      "waiting": ["Sẽ có vài người, mỗi người giúp một ít.", "Người giúp được đang bận. Quá trưa hỏi lại nhé.", "Người đồng nghiệp ít nói chuyện với bạn lại biết câu trả lời."],
+      "study": ["Lật lại một chương. Có chỗ bạn bỏ sót.", "Học cùng người khác thì cả hai cùng tiến.", "Đọc xong một trang rồi hãy lật trang sau."],
+      "travel": ["Cứ đi thôi, và chừa một buổi chiều trống.", "Đi chuyến sau, bạn sẽ có chỗ ngồi thoải mái.", "Mang theo ô, phố mưa cũng vui."],
+      "move": ["Chỗ thứ hai sẽ hợp ý hơn chỗ đầu.", "Đo cửa trước, rồi hãy chọn ghế sofa.", "Không cần vội. Căn phòng hợp với bạn còn đang được dọn."],
+      "lost": ["Đi ngược lại đúng đường cũ, bạn sẽ thấy.", "Nó ở trong nhà, dưới một món đồ phẳng.", "Hàng xóm hoặc trẻ con quanh đó đã thấy nó."],
+      "gossip": ["Chuyện mới truyền đi một nửa. Bình tĩnh kể nốt phần còn lại.", "Để người kia nói trước, đến lượt bạn sẽ dễ nói hơn.", "Gọi một cuộc còn hơn nhắn mười tin."],
+      "health": ["Tắt màn hình một tiếng trước khi ngủ.", "Ăn tối xong đi bộ một lát, bạn sẽ ngủ ngon.", "Buổi chiều đặt một tách trà ấm trong tầm tay."]
+    },
+    "shokichi": {
+      "wish": ["Điều ước thành từng chút một. Cứ vui với phần nhỏ đó.", "Đừng ước cho cả năm, ước cho tuần này thôi.", "Món bạn đã thôi mong sẽ đến qua bưu điện."],
+      "business": ["Tiễn cả người mua món nhỏ cho chu đáo, họ sẽ quay lại.", "Khoan lo biển hiệu, sửa cánh cửa kêu cọt kẹt trước.", "Trả lời các tin ngắn trước cho có đà."],
+      "love": ["Nụ cười lúc đi ngang qua nhau là điểm bắt đầu.", "Miếng cuối cùng, hai người chia đôi.", "Gửi cho người ấy tấm ảnh làm bạn nhớ tới họ."],
+      "waiting": ["Người lạ giữ cửa giúp bạn, và ngày hôm nay dễ chịu hơn.", "Nhờ một việc nhỏ thôi, người ta cũng dễ nhận lời.", "Người ngồi cạnh sẽ cho bạn mượn bút."],
+      "study": ["Học năm từ mới và dùng thử một từ.", "Chỗ ngồi sát tường trong thư viện giúp bạn tập trung.", "Đánh dấu chỗ chưa hiểu. Nó ít hơn bạn tưởng."],
+      "travel": ["Sang thị trấn bên cạnh là đủ vui rồi.", "Mang ít đồ ăn vặt theo. Ghế đá bờ sông đang trống.", "Thử đi một tuyến xe buýt bạn chưa từng đi."],
+      "move": ["Chỉ dời một chiếc ghế, căn phòng đã trông khác.", "Bắt đầu từ một ngăn kéo. Thùng lớn để sau.", "Con phố gần đây hợp với bạn hơn nơi xa."],
+      "lost": ["Đổ hết đồ trong túi ra bàn xem.", "Nó ở cạnh chỗ bạn để chìa khóa.", "Hôm nay thấy cái nắp, ngày mai thấy phần còn lại."],
+      "gossip": ["Người ta trêu vì thân. Cười cùng họ thôi.", "Chỉ cần sửa một câu ở chỗ sai là đủ.", "Hôm nay hãy kể tiếp tin vui của ai đó."],
+      "health": ["Vừa dậy là kéo rèm ra ngay.", "Nhìn cây xanh ngoài cửa sổ một phút cho mắt nghỉ.", "Ngâm mình trong nước ấm rồi khép lại một ngày."]
+    },
+    "hankichi": {
+      "wish": ["Bạn đã đi được nửa đường. Bước tiếp theo tự chọn nhé.", "Cửa không khóa đâu, thử đẩy xem.", "Chỉ nhờ người khác phần bạn không quen tay."],
+      "business": ["Bên kia đã quan tâm. Giờ cho họ xem con số.", "Chia việc với người bạn tin.", "Xong việc trong tay rồi hãy nhận đơn mới."],
+      "love": ["Người ấy đang tò mò về bạn. Trò chuyện thêm chút nữa.", "Lần này bạn là người chọn quán.", "Lời dịu dàng vừa nghĩ ra, cứ nói ra đi."],
+      "waiting": ["Một nửa có người giúp, nửa còn lại đến lượt bạn.", "Nói rõ mình cần gì thì người ta sẽ đến.", "Giúp người ta trước, rồi hãy nhờ."],
+      "study": ["Nửa đầu đã tốt. Bắt đầu từ nửa sau nhé.", "Gấp sách lại và nói lại bằng lời của mình.", "Đổi vở ghi với người ngồi cạnh xem sao."],
+      "travel": ["Chỉ định trước đường đi, đường về cứ để trống.", "Chọn sẵn người xem bản đồ thì không lạc.", "Trời chỉ đẹp đến trưa. Đi sớm một chút."],
+      "move": ["Ánh sáng thì ưng, cầu thang thì ngại. Xem thêm một chỗ nữa.", "Thống nhất chuyện bếp trước, phần còn lại sẽ dễ.", "Lòng chưa quyết thì mới đóng một nửa số thùng thôi."],
+      "lost": ["Một chiếc sẽ thấy. Chiếc kia tìm tiếp nhé.", "Có người đã thấy nó. Hỏi lại lần thứ hai xem.", "Nó vẫn ở căn phòng bạn tìm dở."],
+      "gossip": ["Cả hai bên đều có chỗ đúng. Cứ nói với họ như vậy.", "Trước khi trả lời, nghe thêm một người nữa.", "Câu hôm nay bạn không nói ra cũng giúp được việc."],
+      "health": ["Ăn no tám phần thì đặt đũa xuống.", "Buổi chiều đừng ngồi lâu, nghe điện thoại thì đứng dậy.", "Buồn ngủ thì đi ngủ luôn."]
+    },
+    "suekichi": {
+      "wish": ["Giờ là lúc gieo hạt. Sang mùa hãy xem lại.", "Họ trả lời chậm vì đang nghĩ kỹ.", "Giữ nguyên điều ước, chỉ đổi ngày thôi."],
+      "business": ["Giờ còn vắng, lát nữa sẽ bận. Chuẩn bị sẵn đi.", "Khách hôm nay chỉ xem, hôm khác sẽ quay lại.", "Viết xong kế hoạch thì để qua một đêm."],
+      "love": ["Làm bạn trước, rồi sẽ thân dần.", "Lần gặp thứ hai nói chuyện vui hơn lần đầu.", "Thư nhận được cứ giữ lại. Sang xuân đọc sẽ thấy khác."],
+      "waiting": ["Qua đợt bận này, đúng người sẽ xuất hiện.", "Thử viết thư cho thầy cô cũ.", "Giữ lại số điện thoại đó. Sau này sẽ cần."],
+      "study": ["Bạn thấy chậm vì đang xây nền.", "Phần ôn tối nay, tháng sau sẽ dùng tới.", "Ngày nào cũng ngồi vào bàn đúng một giờ."],
+      "travel": ["Tháng này đọc sách tìm hiểu, tháng sau hãy đi.", "Chuyến đi bị dời sẽ thành chuyến đi hay hơn.", "Nơi xa để dành cho lúc nghỉ được ba ngày."],
+      "move": ["Giờ chỉ xem thôi, quyết định để sau.", "Món nào không mang theo thì bắt đầu cho dần.", "Sang mùa, căn phòng bạn muốn sẽ trống."],
+      "lost": ["Nó sẽ lòi ra khi bạn dọn tủ quần áo.", "Nghỉ tìm một ngày, tự nhiên bạn lại nhớ ra.", "Nó vẫn nằm yên ở đó. Rồi bạn sẽ lại đi ngang qua."],
+      "gossip": ["Tuần này ồn ào, tuần sau chẳng ai nhớ.", "Thời gian đứng về phía bạn. Để việc làm lên tiếng.", "Sau này người ta sẽ hiểu. Hôm nay chưa cần vội giải thích."],
+      "health": ["Bắt đầu bằng mười phút đi bộ rồi tăng dần.", "Soạn sẵn quần áo ngày mai rồi nghỉ sớm.", "Bắt đầu bằng việc đặt một bình nước lên bàn."]
+    },
+    "sueshokichi": {
+      "wish": ["Hôm nay mới thấy một góc. Phần còn lại sẽ đến sau.", "Thử ước điều gì nhỏ vừa túi áo.", "Cửa sau sẽ mở trước cửa trước."],
+      "business": ["Quét trước cửa tiệm đi, sẽ có người dừng chân.", "Lãi không nhiều, nhưng đến thu bạn có thêm khách quen.", "Thử bày một bàn trước đã."],
+      "love": ["Nhớ xem người ấy thích trà đậm hay nhạt.", "Một mẩu giấy ngắn ở lại lâu hơn lời tỏ tình dài.", "Đừng ngồi đối diện, thử ngồi bên cạnh."],
+      "waiting": ["Một câu chào hằng ngày có thể dẫn tới ai đó.", "Người giúp ở gần đây thôi, trông như đang tán gẫu.", "Cho mượn chiếc ô, bạn có thêm một người bạn."],
+      "study": ["Tối nay giải được một bài là tốt rồi.", "Gọt bút chì, mở sách, đọc đúng một trang.", "Chương bạn thấy chán sau này sẽ có ích."],
+      "travel": ["Thử đi bộ thêm một trạm so với mọi khi.", "Chọn chỗ ngồi trước, nơi đến tính sau.", "Đi về trong ngày là đủ. Về kịp bữa tối nhé."],
+      "move": ["Thay rèm trước, xem căn phòng đổi khác ra sao.", "Nhà bạn đang ở vẫn còn góc đẹp. Tìm thử xem.", "Đi dạo khu khác, coi như đi chơi thôi."],
+      "lost": ["Ghi tên lên thùng, bạn sẽ biết thiếu món gì.", "Chỉ là bạn cất kỹ quá thôi.", "Người mượn sẽ cười, xin lỗi rồi mang trả."],
+      "gossip": ["Chẳng ai nói gì cả. Thế là tốt nhất.", "Gật đầu rồi quay về với ngày của mình.", "Giữ bí mật cho bạn, bạn cũng giữ bí mật cho mình."],
+      "health": ["Mỗi lần đun nước thì xoay vai vài vòng.", "Tuần này chọn một tối đi ngủ sớm.", "Ra ngoài vài phút cho nắng chiếu vào người."]
+    },
+    "shokyo": {
+      "wish": ["Tuần này chưa nhúc nhích. Gấp điều ước lại, cất cho kỹ.", "Bớt mong một chút, nhìn thứ đang có trong tay.", "Gác điều ước lớn, làm xong một việc nhỏ."],
+      "business": ["Ý tưởng mới chờ đã, làm xong việc đang có.", "Đếm hai lần, mai hãy ký.", "Ngày vắng khách hợp để sắp lại kệ."],
+      "love": ["Hôm nay lời nói dễ rối. Nghe nhiều hơn nói.", "Tối nay thử mỗi người một nơi.", "Chuyện nhỏ thì xin lỗi trước, rồi dừng ở đó."],
+      "waiting": ["Hôm nay ai cũng bận. Phần đầu cứ tự làm trước.", "Lời khuyên vừa nghe có vẻ không hợp. Cảm ơn rồi để qua một bên.", "Để mai hãy nhờ. Lúc đó người ta cũng ngủ đủ rồi."],
+      "study": ["Hôm nay dễ xao nhãng. Chia ra học từng đoạn ngắn.", "Khoan mở chương mới, ôn lại chỗ đã biết.", "Để bài khó đó, ngủ một giấc."],
+      "travel": ["Xe dễ trễ. Mang theo một cuốn sách hay.", "Xem giờ xe hai lần trước khi ra khỏi nhà.", "Đừng đi xa, đi con đường bạn quen."],
+      "move": ["Đọc lại tờ điều kiện trước khi xem chỗ tiếp theo.", "Có một điểm làm bạn băn khoăn. Ghi nó lại.", "Khoan dựng thùng, sắp lại một ngăn kệ thôi."],
+      "lost": ["Càng vội càng khó thấy. Ngồi xuống nhớ lại xem.", "Dốc hết một ngăn kéo ra rồi xếp lại.", "Tạm thôi tìm, dùng món khác thay."],
+      "gossip": ["Hôm nay lời nói dễ bị hiểu lệch. Nhắn ít lại, cười nhiều hơn.", "Còn đang giận thì khoan trả lời tin nhắn.", "Đứng dậy trước khi câu chuyện căng lên."],
+      "health": ["Bớt một việc trong lịch rồi nằm nghỉ.", "Ăn chậm và ngủ đúng giờ thường ngày.", "Chiều tối trời lạnh hơn. Mang theo áo khoác."]
+    },
+    "kyo": {
+      "wish": ["Đường này giờ chưa đi được. Nghỉ đã, rồi tìm đường khác.", "Đặt điều ước lên kệ cao, tháng sau lấy xuống.", "Đẩy cũng không nhanh hơn. Chờ một chút."],
+      "business": ["Hôm nay đừng hứa gì, cứ nghe rồi ghi lại.", "Cất kế hoạch vào ngăn kéo một tuần.", "Đóng cửa tiệm sớm và dọn lại bàn."],
+      "love": ["Đang cãi nhau thì dừng giữa chừng, đi ngủ trước.", "Đừng nghĩ nhiều về câu trả lời ngắn. Chờ một ngày.", "Tối nay ở bên người bạn cũ."],
+      "waiting": ["Hôm nay khó nhờ ai. Nghỉ rồi thử lại.", "Lời hứa nói vội thì khoan dựa vào.", "Trước khi hỏi ai, ngồi một lát với suy nghĩ của mình."],
+      "study": ["Tối nay chữ không vào đầu. Gấp sách lại và nghỉ.", "Xếp vở cho gọn, mai hãy đọc.", "Đừng trách mình, quay về trang đầu."],
+      "travel": ["Dời ngày đi đến khi trời yên hơn.", "Nếu phải đi, mang ít đồ và về trước khi tối.", "Dỡ hành lý ra và ngủ trên giường của mình."],
+      "move": ["Lùi quyết định lại một tuần.", "Đọc giấy tờ đến dòng cuối rồi hãy nhận chìa khóa.", "Tối nay làm cho căn phòng hiện tại dễ chịu hơn."],
+      "lost": ["Hôm nay thôi tìm, dọn phòng đi.", "Ghi lại chỗ thấy nó lần cuối rồi nghỉ.", "Tuần này không có nó cũng ổn. Dùng thứ đang có."],
+      "gossip": ["Hôm nay đừng nói gì, chờ nó qua đi.", "Tắt thông báo nhóm đến chiều tối.", "Kế hoạch tuần này cứ giữ trong lòng."],
+      "health": ["Làm một nửa lịch thôi, phần còn lại để nghỉ.", "Vặn nhỏ đèn và lên giường sớm.", "Uống chút gì ấm, ngồi bên cửa sổ."]
+    },
+    "daikyo": {
+      "wish": ["Để hôm khác hãy ước. Hôm nay lau một ô cửa sổ.", "Cho điều ước này nghỉ hết mùa đông.", "Khoan kể với ai, cứ lặng lẽ giữ lấy."],
+      "business": ["Đừng bắt đầu việc mới. Cất giấy tờ rồi về nhà.", "Trả lời “để tôi nghĩ đã”, rồi nghĩ thật.", "Đóng cửa sớm và sửa lại dụng cụ đã hỏng."],
+      "love": ["Thư thì cứ viết, nhưng cất vào ngăn kéo đã.", "Chăm mình trước. Chuyện khác để sau.", "Chúc ngủ ngon sớm, qua tuần này hãy nói chuyện."],
+      "waiting": ["Hôm nay đi một mình thôi. Bạn đồng hành sắp quay lại.", "Lòng tốt kèm điều kiện thì lịch sự từ chối.", "Tối nay tự chăm mình. Tuần sau hãy nhờ người khác."],
+      "study": ["Rời bàn đi quét nhà, mai lại ngồi vào.", "Đọc một cuốn sách dễ, chỉ để cho vui.", "Bài tập hôm nay là nghỉ cho thật đã."],
+      "travel": ["Ở nhà và nghĩ lộ trình cho tháng khác.", "Lấy bản đồ và cái chăn, đi du lịch trong phòng.", "Để một chuyến xe đi qua, rồi thong thả về nhà."],
+      "move": ["Sửa cái kệ lung lay ở nhà trước. Tìm nhà để sau.", "Tìm một chiếc thùng chưa từng mở và mở nó ra.", "Bỏ qua căn này. Sẽ còn căn khác."],
+      "lost": ["Nói lời cảm ơn rồi buông, cho kệ thêm chỗ trống.", "Hôm nay không thấy đâu. Hôm thay ga giường hãy xem lại.", "Thôi tìm, sắp lại những món còn đây."],
+      "gossip": ["Cất điện thoại vào ngăn kéo, để người ta nói.", "Hôm nay khoan giải thích. Mai chuyện sẽ nhỏ đi.", "Rút lại một lời nặng, rồi khép ngày trong yên tĩnh."],
+      "health": ["Để trống buổi tối và ngủ bao lâu tùy thích.", "Đi chậm một vòng quanh nhà, hôm nay thế là đủ.", "Ngồi xuống thở ra một hơi. Bát đĩa để sáng mai rửa."]
+    }
+  },
+  "poemForm": "Ba dòng thơ, theo lối thơ ngắn sijo của Hàn Quốc",
+  "poems": {
+    "daikichi": [
+      ["Gió xuân qua bàn tay lắc ống", "Con số đỏ đầu que mỉm cười", "Điều ước cứ nói to lên"],
+      ["Sớm nay chim khách đầy sân", "Tuyết sót tan trong nắng", "Cổng lớn, mở rộng ra thôi"],
+      ["Đồng lúa vàng cúi đầu", "Nước giếng giữ một vầng trăng", "Chia bao nhiêu, cười bấy nhiêu"]
+    ],
+    "kichi": [
+      ["Rễ già bên tường nhú lá non", "Băng dưới mái đã thành nước", "Xuân tới thì mở cửa sổ"],
+      ["Sông lững lờ một chuyến đò", "Câu hát người lái trôi theo sóng", "Bờ bên kia bạn vẫy tay"],
+      ["Nước múc từ sớm đem pha trà", "Ngồi hiên lật một trang sách", "Một dòng thôi, ngày đã sáng"]
+    ],
+    "chukichi": [
+      ["Lưng chừng dốc gió mát", "Đường đã qua mảnh như sợi chỉ", "Còn nửa nữa, cứ thong thả"],
+      ["Luống gieo mầm mọc thẳng hàng", "Mưa đêm qua làm đất sẫm", "Nhổ một ngọn cỏ, thế là giỏi"],
+      ["Trăng chưa tròn, đường vẫn sáng", "Sáo thổi vụng, bạn vẫn khen hay", "Thiếu một chút, ta đi cạnh nhau"]
+    ],
+    "shokichi": [
+      ["Kẽ đá có bông hoa bằng cúc áo", "Cúi xuống xem màu của nó", "Mình cũng làm xong việc nhỏ"],
+      ["Giọt mưa làm đầy chum nước", "Sẻ ngậm một hạt gạo bay đi", "Từng chút, rồi cũng thành nhiều"],
+      ["Đèn nhỏ không sáng hết phòng", "Nhưng mặt bàn thì sáng", "Bắt đầu từ đây là được"]
+    ],
+    "hankichi": [
+      ["Núi trước nắng, núi sau râm", "Áo đã khô, chum còn lạnh", "Xem cả hai rồi chọn việc"],
+      ["Nước lên, thuyền cập bến", "Nước xuống, hiện đường ra đảo", "Hiểu con nước thì khỏi vội"],
+      ["Tay phải ô, tay trái quạt", "Nắng hay mưa, trời không nói", "Sao cũng được, ta đi thôi"]
+    ],
+    "suekichi": [
+      ["Trước tiếng gà, trời tối nhất", "Đang leo dốc thì hửng sáng", "Ngoảnh lại, đã xa thế rồi"],
+      ["Chỉ rối, thở dài một cái", "Tìm được đầu, kéo nhẹ thôi", "Chiều về thành nút thắt xinh"],
+      ["Rau rừng miếng đầu thì đắng", "Nhai một lúc lại thấy ngọt", "Đừng chỉ tin vị ban đầu"]
+    ],
+    "sueshokichi": [
+      ["Ao lặng gió in bóng mây", "Con nhện nước thong thả qua", "Ngày không có gì, đẹp thế này"],
+      ["Vẫn hiên nhà như hôm qua", "Vẫn nắng ấy, cây hồng ấy", "Hôm nay đặt tên cho chim"],
+      ["Guồng sợi quay như mọi bữa", "Suối vẫn chảy lối quen", "Mình cũng làm việc của mình"]
+    ],
+    "shokyo": [
+      ["Sỏi trong giày, ngồi bên đường", "Cởi ra lắc là rơi mất", "Trời còn sớm, lại đi thôi"],
+      ["Ra đường chẳng biết có mưa bay", "Lau cổ áo dưới hiên nhà ai", "Chờ tạnh, ta nói chuyện nhé"],
+      ["Dầu vơi, tay kim hơi tối", "Đặt kim xuống, khêu lại bấc", "Phần còn lại, mai vẫn kịp"]
+    ],
+    "kyo": [
+      ["Mây còn đậu trên đèo", "Đừng vội, hít một hơi", "Gió nhường đường rồi hãy đi"],
+      ["Đá lội suối đã chìm", "Đặt gánh xuống, nghe tiếng nước", "Nước rút rồi hãy qua"],
+      ["Cành trụi lá trong gió lạnh", "Dưới đất rễ sửa soạn xuân", "Trông im mà vẫn đang làm"]
+    ],
+    "daikyo": [
+      ["Đèo tuyết chưa một dấu chân", "Hơ tay bên bếp quán trọ", "Đêm nay nghỉ, mai còn đường"],
+      ["Tường đá đổ, đứng nhìn một lát", "Xếp lại từ hòn đá lớn", "Đứng thẳng hơn cả lúc trước"],
+      ["Đêm không trăng, sao càng rõ", "Trải chiếu nằm đếm từng ngôi", "Quá hai trăm thì quên mất"]
+    ]
+  }
+}

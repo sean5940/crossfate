@@ -22,7 +22,7 @@ const ENTERTAINMENT_NOTE_EN = "For fun only. Make important decisions on your ow
 
 const OMIKUJI_BOX_LOADING_EN = "Bringing out the santong";
 
-function stickNumberLabelEn(stickNo: number): string {
+function stickNumberLabelEn(stickNo: number | string): string {
   return `Stick no. ${stickNo}`;
 }
 

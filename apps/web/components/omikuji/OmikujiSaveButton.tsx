@@ -21,7 +21,7 @@ import { KR_CAPTION, KR_LABEL, KR_PRIMARY_BUTTON, KR_SECONDARY_BUTTON } from "@/
 import { trackEvent } from "@/lib/analytics/client";
 import type { OmikujiAnyGrade } from "@/server/omikuji/grades";
 
-import type { OmikujiResultCopy } from "./copy";
+import type { OmikujiActionCopy } from "./client-texts";
 import { SAVE_NOTE_MARGIN_CLASS, saveStatusMarginClass } from "./save-gap";
 import { saveShareImage } from "./share-image";
 import { useShareImage } from "./share-image-context";
@@ -39,7 +39,7 @@ const SAVE_BUTTON_CLASS: Readonly<Record<OmikujiSaveVariant, string>> = {
 
 export function OmikujiSaveButton(props: {
   grade: OmikujiAnyGrade;
-  copy: OmikujiResultCopy;
+  copy: OmikujiActionCopy;
   save?: typeof saveShareImage;
   variant?: OmikujiSaveVariant;
 }): JSX.Element {
