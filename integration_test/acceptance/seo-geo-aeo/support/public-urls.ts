@@ -167,6 +167,13 @@ export function hwangapPaths(l: string): readonly string[] {
   return l === "ko" ? HWANGAP_PATHS : [];
 }
 
+/** 정월대보름의 달 뜨는 시각이다. 한국어에만 있다. 손으로 적은 값이다. */
+export const DAEBOREUM_PATHS: readonly string[] = ["/daeboreum"];
+
+export function daeboreumPaths(l: string): readonly string[] {
+  return l === "ko" ? DAEBOREUM_PATHS : [];
+}
+
 /** 제사상 차림, 제사 순서, 49재와 삼우제 날짜다. 한국어에만 있다. 손으로 적은 값이다. */
 export const JESA_PATHS: readonly string[] = ["/jesa/sang", "/jesa", "/jesa/49jae"];
 
@@ -190,7 +197,7 @@ export function zodiacPaths(l: string): readonly string[] {
 
 /** 언어 l 의 공개 페이지 수다. 글 출처의 그 언어 글 수만 구현에서 읽는다. */
 export function expectedCount(l: string, articles: readonly GuideArticle[] = getGuideArticles()): number {
-  const base = 1 + N_SYS + N_CMP + hubCount(l) + 32 + omikujiCount(l) + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + newyearDdiCount(l) + newyearEntryCount(l) + newyearDdiIndexCount(l) + newyearCardCount(l) + newyearGreetingsCount(l) + newyearTojeongCount(l) + newyearFamilyCount(l) + bellCount(l) + birthYearPaths(l).length + sinsalPaths(l).length + koreanNamePaths(l).length + METHOD_PATHS.length + lunarPaths(l).length + zodiacPaths(l).length + zodiacMatchPaths(l).length + pairMatchPaths(l).length + nameMatchPaths(l).length + hwangapPaths(l).length + jesaPaths(l).length +(LEGAL_PATHS[l] ?? []).length;
+  const base = 1 + N_SYS + N_CMP + hubCount(l) + 32 + omikujiCount(l) + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + newyearDdiCount(l) + newyearEntryCount(l) + newyearDdiIndexCount(l) + newyearCardCount(l) + newyearGreetingsCount(l) + newyearTojeongCount(l) + newyearFamilyCount(l) + bellCount(l) + birthYearPaths(l).length + sinsalPaths(l).length + koreanNamePaths(l).length + METHOD_PATHS.length + lunarPaths(l).length + zodiacPaths(l).length + zodiacMatchPaths(l).length + pairMatchPaths(l).length + nameMatchPaths(l).length + hwangapPaths(l).length + daeboreumPaths(l).length + jesaPaths(l).length +(LEGAL_PATHS[l] ?? []).length;
   if (l !== "ko" && l !== "en") return base;
   return base + 1 + articles.filter((a) => a.lang === l).length;
 }
@@ -227,6 +234,7 @@ export function expectedPublicUrls(
     for (const path of pairMatchPaths(l)) paths.push(pp(l, path));
     for (const path of nameMatchPaths(l)) paths.push(pp(l, path));
     for (const path of hwangapPaths(l)) paths.push(pp(l, path));
+    for (const path of daeboreumPaths(l)) paths.push(pp(l, path));
     for (const path of jesaPaths(l)) paths.push(pp(l, path));
     for (const path of METHOD_PATHS) paths.push(pp(l, path));
     for (const path of lunarPaths(l)) paths.push(pp(l, path));

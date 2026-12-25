@@ -14,6 +14,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import sharp from "sharp";
 
 import { WOOD } from "../../components/jesa/dish-parts.tsx";
+import { MoonKite } from "../../components/daeboreum/MoonKite.tsx";
 import { Dish, DISH_HEIGHT, dishWidth } from "../../components/jesa/Dish.tsx";
 import { FIGURE_TOKENS, stemFigureShapes } from "../../components/date-tools/stem-figures.tsx";
 import { BRANCH_ELEMENT, BRANCH_GLYPHS, BRANCHES, STEM_ELEMENT, STEM_GLYPHS, STEMS } from "../../content/date-tools/codes.ts";
@@ -461,6 +462,16 @@ function tableArt({ rows }: Extract<ShareArt, { kind: "table" }>): Box {
   return { type: "img", props: { src: `data:image/png;base64,${Buffer.from(png).toString("base64")}`, width: ART_WIDTH, height } };
 }
 
+/** 밤하늘에 뜬 방패연이다. 화면의 연과 같은 그림이고 구멍에 보름달이 찬다. */
+function kiteArt(): Box {
+  const [width, height] = [330, 400];
+  const tones = { paper: "var(--kr-jjok)", brow: "var(--kr-mosi-muted)", skirt: "var(--kr-jjok-night)", bamboo: "var(--kr-mosi-muted)", sky: "var(--kr-jjok-night)" };
+  const kite = renderToStaticMarkup(createElement(MoonKite, { tones })).replace("<svg ", `<svg x="${(ART_WIDTH - width) / 2}" y="${(ART_HEIGHT - height) / 2}" width="${width}" height="${height}" `);
+  const source = solid(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ART_WIDTH} ${ART_HEIGHT}"><rect width="${ART_WIDTH}" height="${ART_HEIGHT}" fill="${COLOR["kr-jjok-night"]}"/>${kite}</svg>`);
+  const png = new Resvg(source, { fitTo: { mode: "width", value: ART_WIDTH } }).render().asPng();
+  return { type: "img", props: { src: `data:image/png;base64,${Buffer.from(png).toString("base64")}`, width: ART_WIDTH, height: ART_HEIGHT } };
+}
+
 export async function drawArt(art: ShareArt, fontFile: string, family: string): Promise<Box> {
   switch (art.kind) {
     case "service":
@@ -503,6 +514,8 @@ export async function drawArt(art: ShareArt, fontFile: string, family: string): 
       return feastArt(art, fontFile, family);
     case "table":
       return tableArt(art);
+    case "kite":
+      return kiteArt();
     case "name":
       return hero(await nameCard(art, fontFile, family));
     case "sinsal":

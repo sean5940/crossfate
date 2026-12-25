@@ -32,6 +32,7 @@ const TOOL_KEYS = [
   "sonnal:index",
   "age",
   "hwangap",
+  "daeboreum",
   "samjae",
   "zodiac",
   "sinsal_index",

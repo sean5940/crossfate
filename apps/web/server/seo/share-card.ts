@@ -32,6 +32,8 @@ export type ShareArt =
   | { kind: "feast"; tiers: readonly { name: string; age: string }[]; basis: string }
   /** 나무 상에 놓은 그릇이다. 화면의 상과 같은 그림을 쓴다. */
   | { kind: "table"; rows: readonly (readonly DishKind[])[] }
+  /** 한가운데 구멍에 보름달이 찬 방패연이다. */
+  | { kind: "kite" }
   /** `public/types` 의 그림 이름이다. 하나면 크게, 넷이면 두 줄로 놓는다. */
   | { kind: "type"; names: readonly string[] }
   | { kind: "system"; slugs: readonly string[] }

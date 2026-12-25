@@ -321,6 +321,11 @@ body {
   }
 }
 
+/* 달 뜨는 시각을 받은 사람에게 서울 시각이 먼저 비치지 않게 한다. 표시는 화면 코드가 붙으면 떼어 낸다(components/daeboreum/MoonRegion.tsx). */
+[data-moon-sent] [data-moon-wait] {
+  visibility: hidden;
+}
+
 /* 빈 칸 링크로 온 사람에게 보통 첫 화면이 먼저 비치지 않게 한다. 표시는 화면 코드가 붙으면 떼어 낸다(components/name-match/NameMatchDesk.tsx). */
 [data-name-sent] [data-name-two] {
   display: none;

@@ -8,6 +8,8 @@ import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import { SINSAL_INDEX } from "@/content/sinsal/index-page";
 import { SINSAL_PAGES } from "@/content/sinsal/pages";
 import { tojeongCopy } from "@/content/tojeong";
+import { DAEBOREUM_COPY } from "@/content/daeboreum";
+import { DAEBOREUM_ENTRY } from "@/content/daeboreum/entry";
 import { HWANGAP_COPY } from "@/content/hwangap";
 import { jesaTexts } from "@/content/jesa/seo";
 import { koreanNameCopy, koreanNameHowCopy } from "@/content/korean-name";
@@ -22,6 +24,7 @@ import { zodiacCopy } from "@/content/zodiac";
 import { isBellLocale } from "@/i18n/bell-locales";
 import { isAbroadYearLocale, isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
+import { isDaeboreumLocale } from "@/i18n/daeboreum-locales";
 import { isHwangapLocale } from "@/i18n/hwangap-locales";
 import { isJesaLocale } from "@/i18n/jesa-locales";
 import { isKoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
@@ -142,7 +145,7 @@ function zodiacMatchText(page: PublicPage, locale: SiteLocale): { title: string;
 
 /** 빌드 때 한 번 만드는 목록(llms.txt)에 쓰는 이름이다. 새해가 되면 틀리는 해를 넣지 않는다. */
 export function publicPageListName(page: PublicPage, locale: SiteLocale): string {
-  if (page.kind === "newyear_greetings" || page.kind === "hwangap") return publicPageHeading(page, locale);
+  if (page.kind === "newyear_greetings" || page.kind === "hwangap" || page.kind === "daeboreum") return publicPageHeading(page, locale);
   if (isBirthYearLocale(locale)) {
     const { age, samjae } = birthYearPack(locale).copy;
     if (page.kind === "age") return age.title;
@@ -260,6 +263,9 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "hwangap":
       if (!isHwangapLocale(locale)) throw missing(page, locale);
       return withBrand(fmt(HWANGAP_COPY.seo.title, { year: hwangapClock(now).titleYear }), locale);
+    case "daeboreum":
+      if (!isDaeboreumLocale(locale)) throw missing(page, locale);
+      return withBrand(DAEBOREUM_COPY.seo.title, locale);
     case "jesa_sang":
     case "jesa":
     case "jesa_49jae":
@@ -428,6 +434,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "hwangap":
       if (!isHwangapLocale(locale)) throw missing(page, locale);
       return HWANGAP_COPY.heading;
+    case "daeboreum":
+      if (!isDaeboreumLocale(locale)) throw missing(page, locale);
+      return DAEBOREUM_ENTRY.name;
     case "jesa_sang":
     case "jesa":
     case "jesa_49jae":
