@@ -1,0 +1,151 @@
+{
+  "title": "The sign you were born under",
+  "heading": "{name}, {thing}",
+  "stems": {
+    "gap": {
+      "name": "Gap Wood",
+      "label": "Gap Wood (Jia)",
+      "thing": "a tall tree",
+      "book": "The Di Tian Sui describes this sign as a tree that reaches the sky.",
+      "text": "When nobody has picked a place to meet, you are the one who says “let's go here.” Ask you to change a route you already settled on and your answer comes a beat late."
+    },
+    "eul": {
+      "name": "Eul Wood",
+      "label": "Eul Wood (Yi)",
+      "thing": "grass and vines",
+      "book": "The Di Tian Sui describes this sign as a vine that climbs a big tree.",
+      "text": "At a party full of strangers, you find one person to talk to and take the seat beside them. You soften a no so much that some days the other person misses it."
+    },
+    "byeong": {
+      "name": "Byeong Fire",
+      "label": "Byeong Fire (Bing)",
+      "thing": "the sun",
+      "book": "The Yuanhai Ziping describes this sign as one bright sun.",
+      "text": "Good news can't wait until tomorrow, so you call people that same evening. A bad day shows on your face too, and your family spots it first."
+    },
+    "jeong": {
+      "name": "Jeong Fire",
+      "label": "Jeong Fire (Ding)",
+      "thing": "lamplight",
+      "book": "The Yuanhai Ziping describes this sign as the light of a single candle or lamp.",
+      "text": "You stay longer over one quiet talk than at a loud table. You bring up something a friend mentioned days ago and ask how it went."
+    },
+    "mu": {
+      "name": "Mu Earth",
+      "label": "Mu Earth (Wu)",
+      "thing": "a great mountain",
+      "book": "The San Ming Tong Hui says this sign is a mountain when seen on the ground.",
+      "text": "When two friends fall out, both of them call you. You listen and leave out your own side, and later someone says they wish you had told them."
+    },
+    "gi": {
+      "name": "Gi Earth",
+      "label": "Gi Earth (Ji)",
+      "thing": "a field",
+      "book": "The Yuanhai Ziping describes this sign as fields and gardens.",
+      "text": "You pack up the leftovers while everyone else is still at the table. You see to other people's errands first and open your own work late at night."
+    },
+    "gyeong": {
+      "name": "Gyeong Metal",
+      "label": "Gyeong Metal (Geng)",
+      "thing": "raw iron",
+      "book": "The Yuanhai Ziping describes this sign as blunt, hard metal.",
+      "text": "If the wrong dish comes, you say so on the spot. You make your point in a few words, and now and then it stings."
+    },
+    "sin": {
+      "name": "Sin Metal",
+      "label": "Sin Metal (Xin)",
+      "thing": "pearls and jade",
+      "book": "The Yuanhai Ziping describes this sign as pearls and jade.",
+      "text": "You rewrite even a short text two or three times. A stain that other people walk past keeps catching your eye."
+    },
+    "im": {
+      "name": "Im Water",
+      "label": "Im Water (Ren)",
+      "thing": "wide water",
+      "book": "The Yuanhai Ziping describes this sign as wide water fed by a hundred streams.",
+      "text": "Take a wrong turn and you say, “we're here, so let's look around.” You have several new projects going, and last month's is still where you left it."
+    },
+    "gye": {
+      "name": "Gye Water",
+      "label": "Gye Water (Gui)",
+      "thing": "rain and dew",
+      "book": "The San Ming Tong Hui says this sign is rain and dew when seen in the sky.",
+      "text": "You notice when the voice next to you drops a little. It takes you a long time to say a worry out loud, so you turn it over alone at night."
+    }
+  },
+  "year": {
+    "title": "{year}, the year of {pillar}",
+    "text": "In your chart, the {pillar} year is the {god}. {old} {scene}",
+    "from": "The year pillar changes to {pillar} on {date}, the first day of spring in the solar calendar (Korean time). Until the day before, it is still {before}."
+  },
+  "luckNow": "Now",
+  "luckNowNote": "You are in the {pillar} Luck Pillar, which began at age {age}. Ages are counted the Korean way, from 1 at birth.",
+  "tenGods": {
+    "비견": {
+      "relation": "Same element as you, same yin or yang.",
+      "old": "Old books read it as siblings and friends who stand shoulder to shoulder.",
+      "scene": "Think of friends splitting a dinner bill evenly."
+    },
+    "겁재": {
+      "relation": "Same element as you, opposite yin or yang.",
+      "old": "Old books read it as someone who shares what is yours.",
+      "scene": "Think of two forks reaching for the last dumpling."
+    },
+    "식신": {
+      "relation": "The element you produce, same yin or yang.",
+      "old": "Old books read it as eating well and enjoying yourself.",
+      "scene": "Think of a big pot of soup you share with the neighbors on a weekend."
+    },
+    "상관": {
+      "relation": "The element you produce, opposite yin or yang.",
+      "old": "Old books read it as bold words and talent.",
+      "scene": "Think of the one person in a meeting who asks about the point everyone else let go."
+    },
+    "편재": {
+      "relation": "The element you control, same yin or yang.",
+      "old": "Old books read it as wealth that passes through many hands.",
+      "scene": "Think of goods changing hands all day at a street market."
+    },
+    "정재": {
+      "relation": "The element you control, opposite yin or yang.",
+      "old": "Old books read it as household savings built up bit by bit.",
+      "scene": "Think of writing down what you spent today before bed."
+    },
+    "편관": {
+      "relation": "The element that controls you, same yin or yang.",
+      "old": "Old books read it as hard work that lands on you suddenly.",
+      "scene": "Think of an urgent request that comes in just as you are leaving the office."
+    },
+    "정관": {
+      "relation": "The element that controls you, opposite yin or yang.",
+      "old": "Old books read it as public office and rules to keep.",
+      "scene": "Think of clocking in at the same time every morning."
+    },
+    "편인": {
+      "relation": "The element that produces you, same yin or yang.",
+      "old": "Old books read it as a skill few people learn.",
+      "scene": "Think of practicing an unusual instrument alone in your room."
+    },
+    "정인": {
+      "relation": "The element that produces you, opposite yin or yang.",
+      "old": "Old books read it as a mother's care and book learning.",
+      "scene": "Think of someone leaving fruit on your desk the night before an exam."
+    }
+  },
+  "card": {
+    "save": "Save card",
+    "share": "Send card",
+    "note": "The card shows only your Day Master. Your birth date is not on it.",
+    "shareTitle": "I'm {name}, {thing}",
+    "shareText": "My Day Master is {name}. Old books on the Four Pillars compare it to {thing}. Enter a birthday to find yours.",
+    "copied": "The card link is copied. Paste it into your chat.",
+    "copyFailed": "We couldn't copy it. Press and hold the text below to copy it.",
+    "match": "Match two birth charts",
+    "matchNote": "Make your own reading first, then send the other person an invite link.",
+    "imageTitle": "{name},\n{thing}"
+  },
+  "received": {
+    "title": "A card for you",
+    "note": "Enter your birthday below to find your own sign."
+  }
+}

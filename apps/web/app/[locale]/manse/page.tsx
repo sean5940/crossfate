@@ -6,24 +6,39 @@ import { DateToolPage } from "@/components/date-tools/DateToolPage";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { appLocaleOf } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
+import { parseSharedDay, SHARED_DAY_PARAM } from "@/lib/date-tools/shared-day";
 import { visitorCountry } from "@/lib/geo/visitor";
-import { dateToolJsonLd, dateToolMetadata } from "@/server/seo/date-tool-head";
+import { dateToolBreadcrumb, dateToolJsonLd, dateToolMetadata, sharedDayMetadata } from "@/server/seo/date-tool-head";
 
-type Params = { params: Promise<{ locale: string }> };
+type PageProps = {
+  params: Promise<{ locale: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+};
 
-export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const { locale } = await pageContext(params);
-  return dateToolMetadata("manse", appLocaleOf(locale));
+async function receivedDay(searchParams: PageProps["searchParams"]) {
+  return parseSharedDay((await searchParams)?.[SHARED_DAY_PARAM]);
 }
 
-export default async function MansePage({ params }: Params): Promise<JSX.Element> {
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+  const { locale } = await pageContext(params);
+  const received = await receivedDay(searchParams);
+  const app = appLocaleOf(locale);
+  return received === null ? dateToolMetadata("manse", app) : sharedDayMetadata(received, app);
+}
+
+export default async function MansePage({ params, searchParams }: PageProps): Promise<JSX.Element> {
   const { locale } = await pageContext(params);
   const appLocale = appLocaleOf(locale);
-  const ld = dateToolJsonLd("manse", appLocale);
+  const blocks = [dateToolJsonLd("manse", appLocale), dateToolBreadcrumb("manse", appLocale)];
   return (
     <>
-      {ld && <JsonLdScript json={ld} />}
-      <DateToolPage tool="manse" locale={appLocale} defaultCountry={await visitorCountry(appLocale)} />
+      {blocks.map((json) => (json ? <JsonLdScript key={json} json={json} /> : null))}
+      <DateToolPage
+        tool="manse"
+        locale={appLocale}
+        defaultCountry={await visitorCountry(appLocale)}
+        received={await receivedDay(searchParams)}
+      />
     </>
   );
 }

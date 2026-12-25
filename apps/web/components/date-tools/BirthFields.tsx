@@ -2,7 +2,7 @@ import type { JSX } from "react";
 
 import { KR_CAPTION, KR_LABEL, KrIcon } from "@/components/newyear/kr-ui";
 import { useCountryNames } from "@/components/place/BirthPlaceField";
-import { choiceClass, FIELD_CLASS, FIELD_ERROR_CLASS } from "@/components/ui/Field";
+import { choiceClass, FIELD_COMPACT_CLASS, FIELD_ERROR_CLASS } from "@/components/ui/Field";
 import type { DateToolScreenCopy } from "@/content/date-tools";
 import type { AppLocale } from "@/i18n/config";
 import type { BirthDraftError, DateToolBirthDraft } from "@/lib/date-tools/birth";
@@ -25,7 +25,7 @@ const DATE_PARTS = [
 ] as const;
 
 const ERROR_ID = "date-tool-birth-error";
-const LABEL = `${KR_LABEL} mb-1.5 block`;
+const LABEL = `${KR_LABEL} mb-1 block`;
 
 export interface BirthProblem {
   error: BirthDraftError;
@@ -63,7 +63,7 @@ function CountrySelect({
         autoComplete="off"
         value={country}
         onChange={(event) => onCountry(event.target.value)}
-        className={FIELD_CLASS}
+        className={FIELD_COMPACT_CLASS}
       >
         {countries.map(({ code, name }) => (
           <option key={code} value={code} suppressHydrationWarning>
@@ -98,7 +98,7 @@ export function BirthFields({
   const korean = copy.locale === "ko";
   const { country, cities, place, chooseCountry } = birthPlace;
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
       {problem === null ? null : (
         <p
           role="alert"
@@ -129,9 +129,9 @@ export function BirthFields({
                   onChange={(event) => onChange({ [part]: event.target.value })}
                   aria-invalid={invalid || undefined}
                   aria-describedby={invalid ? ERROR_ID : undefined}
-                  className={FIELD_CLASS}
+                  className={FIELD_COMPACT_CLASS}
                 />
-                <label htmlFor={datePartId(part)} className={`${KR_CAPTION} mt-1 block text-(--kr-text-muted)`}>
+                <label htmlFor={datePartId(part)} className={`${KR_CAPTION} mt-0.5 block text-(--kr-text-muted)`}>
                   {words[part]}
                 </label>
               </div>
@@ -145,8 +145,7 @@ export function BirthFields({
         )}
       </fieldset>
 
-      {/* 다른 언어는 이름표가 길고 나라 칸이 하나 더 있어 시각을 한 줄에 따로 둔다. */}
-      <div className={korean ? "grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2" : "space-y-5"}>
+      <div className="grid grid-cols-2 items-end gap-2">
         <div className="min-w-0">
           <label htmlFor="date-tool-time" className={LABEL}>
             {words.time}
@@ -158,57 +157,53 @@ export function BirthFields({
             autoComplete="off"
             value={draft.time}
             onChange={(event) => onChange({ time: event.target.value })}
-            className={FIELD_CLASS}
+            className={FIELD_COMPACT_CLASS}
           />
         </div>
-        <div className={korean ? "contents" : "grid items-start gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-2"}>
-          {korean ? null : (
-            <CountrySelect
-              locale={copy.locale}
-              label={words.country}
-              country={country}
-              onCountry={(next) => {
-                chooseCountry(next);
-                onChange({ place: "" });
-              }}
-            />
-          )}
-          <BirthPlaceInput
-            copy={words}
-            list={cities}
-            country={country}
-            value={place}
-            clearable={korean}
-            onChange={(next) => onChange({ place: next })}
-            uxKey={dateToolKey(tool, "place_field")}
-          />
-        </div>
+        <fieldset className="min-w-0">
+          <legend className={LABEL}>{words.gender}</legend>
+          <div className="flex gap-2">
+            {GENDERS.map((value) => {
+              const chosen = draft.gender === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  data-ux-key={dateToolKey(tool, `gender_${value}`)}
+                  aria-pressed={chosen}
+                  onClick={() => onChange({ gender: chosen ? "" : value })}
+                  className={choiceClass(chosen)}
+                >
+                  {words[value]}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
       </div>
 
-      <fieldset className="min-w-0">
-        <legend className={LABEL}>{words.gender}</legend>
-        <div className="flex gap-2">
-          {GENDERS.map((value) => {
-            const chosen = draft.gender === value;
-            return (
-              <button
-                key={value}
-                type="button"
-                data-ux-key={dateToolKey(tool, `gender_${value}`)}
-                aria-pressed={chosen}
-                onClick={() => onChange({ gender: chosen ? "" : value })}
-                className={choiceClass(chosen)}
-              >
-                {words[value]}
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
-
-      <p data-ux-key={dateToolKey(tool, "optional_note")} className={`${KR_CAPTION} text-(--kr-text-muted)`}>
-        {words.optional}
-      </p>
+      <div className={korean ? "" : "grid grid-cols-2 items-start gap-2"}>
+        {korean ? null : (
+          <CountrySelect
+            locale={copy.locale}
+            label={words.country}
+            country={country}
+            onCountry={(next) => {
+              chooseCountry(next);
+              onChange({ place: "" });
+            }}
+          />
+        )}
+        <BirthPlaceInput
+          copy={words}
+          list={cities}
+          country={country}
+          value={place}
+          clearable={korean}
+          onChange={(next) => onChange({ place: next })}
+          uxKey={dateToolKey(tool, "place_field")}
+        />
+      </div>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { useMemo, useState, type JSX, type KeyboardEvent } from "react";
 import { KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
 import { CityOptions } from "@/components/place/CityOptions";
 import type { CityList } from "@/components/place/useCities";
-import { FIELD_CLASS } from "@/components/ui/Field";
+import { FIELD_COMPACT_CLASS } from "@/components/ui/Field";
 import type { DateToolScreenCopy } from "@/content/date-tools";
 import { searchCities, type City } from "@/lib/geo/search";
 
@@ -76,7 +76,7 @@ export function BirthPlaceInput({
   const noticeOpen = list.status !== "ready" && (clearable ? Boolean(query) : Boolean(query) || value === "");
   return (
     <div className="min-w-0">
-      <label htmlFor={INPUT_ID} className={`${KR_LABEL} mb-1.5 block`}>
+      <label htmlFor={INPUT_ID} className={`${KR_LABEL} mb-1 block`}>
         {copy.place}
       </label>
       <div className="relative">
@@ -100,7 +100,7 @@ export function BirthPlaceInput({
           // 고르지 않고 떠나면 찾던 글을 지운다. 남겨 두면 곳을 고른 것처럼 보인다.
           onBlur={() => setQuery(null)}
           onKeyDown={onKeyDown}
-          className={FIELD_CLASS}
+          className={FIELD_COMPACT_CLASS}
         />
         {open ? (
           <CityOptions

@@ -8,19 +8,24 @@
 import type { Metadata } from "next";
 
 import { samjaeSignsIn } from "@crossfate/engines/birth-year";
+import { computeManseTable } from "@crossfate/engines/date-tools";
 import { typeNames } from "@crossfate/narrate";
 
 import { dateWords } from "@/components/date-tools/messages";
 import { omikujiForeignCopy } from "@/components/omikuji/copy-by-locale";
 import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
+import { STEM_ELEMENT, stemIdOf, type Stem } from "@/content/date-tools/codes";
+import { manseDayCopy } from "@/content/date-tools/manse/day";
 import type { TypePageLocale } from "@/content/type-pages/locales";
 import { abroadYearCopy } from "@/content/year-abroad";
 import { isAbroadYearLocale, isBirthYearLocale, type BirthYearLocale } from "@/i18n/birth-year-locales";
-import { isAppLocale } from "@/i18n/config";
+import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
 import { compareNames, findCompare } from "@/lib/compareGuide";
 import { DATE_TOOL_ENTRIES, type DateTool } from "@/lib/date-tools/entries";
+import { EXAMPLE_BIRTH } from "@/lib/date-tools/manse-example";
+import { dayCardFile } from "@/lib/date-tools/shared-day";
 import { sonnalMonthOf, type SonnalMonth } from "@/lib/date-tools/sonnal";
 import { birthYearPack } from "@/server/birth-year/packs";
 import { yearNames } from "@/server/birth-year/view";
@@ -192,8 +197,15 @@ function guideCardTitle(title: string, locale: SiteLocale): string {
 }
 
 function dateToolArt(tool: DateTool, copy: DateToolCopy): ShareArt {
-  if (tool === "manse") return { kind: "system", slugs: ["saju"] };
+  if (tool === "manse") return exampleTypes();
   return tool === "iljin" ? { kind: "day" } : sonnalArt(monthOf("2027-01"), copy);
+}
+
+/** 화면의 보기 표와 같은 여덟 글자다. 화면처럼 시·일·월·연 차례로 놓는다. */
+function exampleTypes(): ShareArt {
+  const table = computeManseTable(EXAMPLE_BIRTH);
+  if (!table.ok || table.hour === null) throw new Error("보기 날짜의 네 기둥을 얻지 못했습니다");
+  return { kind: "types", pillars: [table.hour, table.day, table.month, table.year].map(({ pillar }) => pillar) };
 }
 
 function dateCopyOf(locale: SiteLocale): DateToolCopy {
@@ -255,6 +267,20 @@ export function shareCardOf(page: PublicPage, locale: SiteLocale): ShareCard {
 /** 등록표 밖의 생년월일 입력 화면이다. 색인하지 않아도 링크로 주고받는다. */
 export function birthShareCard(locale: SiteLocale): ShareCard {
   return { ...defaultShareCard(locale), file: "birth", title: getMessages(locale).ui.birth.submit };
+}
+
+/** 만세력 결과에서 저장하고 보내는 일간 카드다. 생년월일은 받지 않는다. */
+export function dayShareCard(stem: Stem, locale: AppLocale): ShareCard {
+  const day = manseDayCopy(locale);
+  const id = stemIdOf(stem);
+  const { name, thing } = day.stems[id];
+  return { file: dayCardFile(id), title: fmt(day.card.imageTitle, { name, thing }), line: day.title, art: { kind: "stem", stem, id, element: STEM_ELEMENT[stem] } };
+}
+
+/** 일간 카드 주소의 미리보기다. `url` 을 적지 않아 받은 주소 그대로 다시 전해진다. */
+export function dayCardPreview(stem: Stem, locale: AppLocale, description: string): Pick<Metadata, "openGraph" | "twitter"> {
+  const { card, stems } = manseDayCopy(locale);
+  return withText(dayShareCard(stem, locale), locale, { title: fmt(card.shareTitle, stems[stemIdOf(stem)]), description }, undefined);
 }
 
 export interface SharePreviewText {

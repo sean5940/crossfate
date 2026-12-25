@@ -1,0 +1,151 @@
+{
+  "title": "Chữ của ngày bạn sinh ra",
+  "heading": "{name}, {thing}",
+  "stems": {
+    "gap": {
+      "name": "Giáp Mộc",
+      "label": "Giáp Mộc",
+      "thing": "cây lớn",
+      "book": "Sách Trích Thiên Tủy tả Giáp Mộc là cây cao chạm trời.",
+      "text": "Chưa ai chọn chỗ hẹn thì bạn là người nói trước “mình tới đây đi”. Đường đã chọn rồi mà có người muốn đổi, bạn trả lời chậm mất một nhịp."
+    },
+    "eul": {
+      "name": "Ất Mộc",
+      "label": "Ất Mộc",
+      "thing": "cỏ và dây leo",
+      "book": "Sách Trích Thiên Tủy tả Ất Mộc là dây leo bám lên cây lớn.",
+      "text": "Đến chỗ lạ, bạn tìm một người nói chuyện được rồi ngồi cạnh họ. Bạn từ chối khéo quá nên có hôm người ta không nhận ra."
+    },
+    "byeong": {
+      "name": "Bính Hỏa",
+      "label": "Bính Hỏa",
+      "thing": "mặt trời",
+      "book": "Sách Uyên Hải Tử Bình tả Bính Hỏa là một mặt trời sáng.",
+      "text": "Có tin vui là bạn gọi điện ngay tối hôm đó, không đợi được tới mai. Chuyện buồn cũng hiện lên mặt nên người nhà thấy liền."
+    },
+    "jeong": {
+      "name": "Đinh Hỏa",
+      "label": "Đinh Hỏa",
+      "thing": "ánh đèn",
+      "book": "Sách Uyên Hải Tử Bình tả Đinh Hỏa là một ngọn đèn, ngọn nến.",
+      "text": "So với bàn tiệc ồn ào, bạn ngồi lâu hơn khi chỉ nói chuyện với một người. Chuyện bạn bè lỡ kể, vài hôm sau bạn hỏi lại xem tới đâu rồi."
+    },
+    "mu": {
+      "name": "Mậu Thổ",
+      "label": "Mậu Thổ",
+      "thing": "núi lớn",
+      "book": "Sách Tam Mệnh Thông Hội viết rằng Mậu Thổ ở dưới đất là núi.",
+      "text": "Hai người bạn giận nhau thì cả hai đều gọi cho bạn. Bạn chỉ nghe mà không nói ý mình, để sau này có người trách sao không nói sớm."
+    },
+    "gi": {
+      "name": "Kỷ Thổ",
+      "label": "Kỷ Thổ",
+      "thing": "ruộng vườn",
+      "book": "Sách Uyên Hải Tử Bình tả Kỷ Thổ là ruộng vườn.",
+      "text": "Mọi người còn ngồi chuyện trò thì bạn đã chia đồ ăn thừa vào hộp. Bạn lo việc của người khác trước, việc mình tới khuya mới mở ra."
+    },
+    "gyeong": {
+      "name": "Canh Kim",
+      "label": "Canh Kim",
+      "thing": "sắt thô",
+      "book": "Sách Uyên Hải Tử Bình tả Canh Kim là kim loại cùn và cứng.",
+      "text": "Món mang ra không đúng món đã gọi thì bạn nói ngay tại chỗ. Bạn nói đúng và nói ngắn, nên đôi khi người nghe thấy hơi đau."
+    },
+    "sin": {
+      "name": "Tân Kim",
+      "label": "Tân Kim",
+      "thing": "châu ngọc",
+      "book": "Sách Uyên Hải Tử Bình tả Tân Kim là châu ngọc.",
+      "text": "Tin nhắn ngắn bạn cũng sửa hai ba lần rồi mới gửi. Vết bẩn người khác đi ngang không thấy, mắt bạn cứ nhìn lại mãi."
+    },
+    "im": {
+      "name": "Nhâm Thủy",
+      "label": "Nhâm Thủy",
+      "thing": "nước lớn",
+      "book": "Sách Uyên Hải Tử Bình tả Nhâm Thủy là vùng nước rộng gom trăm dòng.",
+      "text": "Đi nhầm đường thì bạn bảo “đã tới đây rồi, dạo một vòng đi”. Bạn mở ra mấy việc mới, việc của tháng trước vẫn còn nằm đó."
+    },
+    "gye": {
+      "name": "Quý Thủy",
+      "label": "Quý Thủy",
+      "thing": "mưa và sương",
+      "book": "Sách Tam Mệnh Thông Hội viết rằng Quý Thủy ở trên trời là mưa và sương.",
+      "text": "Người bên cạnh chỉ hạ giọng một chút là bạn nhận ra. Chuyện lo lắng phải lâu bạn mới nói thành lời, nên hay một mình nghĩ tới khuya."
+    }
+  },
+  "year": {
+    "title": "Năm {year} {pillar}",
+    "text": "Với bạn, năm {pillar} là {god}. {old} {scene}",
+    "from": "Trụ năm đổi sang {pillar} từ {date}, ngày Lập xuân theo giờ Hàn Quốc. Trước ngày đó vẫn là năm {before}."
+  },
+  "luckNow": "Hiện tại",
+  "luckNowNote": "Bạn đang ở Đại Vận {pillar}, bắt đầu từ năm {age} tuổi. Tuổi ở đây là tuổi mụ.",
+  "tenGods": {
+    "비견": {
+      "relation": "Cùng hành với bạn, cùng âm dương.",
+      "old": "Sách xưa xem đây là anh em, bạn bè kề vai.",
+      "scene": "Giống như mấy người bạn ăn xong rồi chia đều hóa đơn."
+    },
+    "겁재": {
+      "relation": "Cùng hành với bạn, khác âm dương.",
+      "old": "Sách xưa xem đây là người chia phần của mình.",
+      "scene": "Giống như còn một cái bánh cuối mà có hai đôi đũa cùng đưa tới."
+    },
+    "식신": {
+      "relation": "Hành do bạn sinh ra, cùng âm dương.",
+      "old": "Sách xưa xem đây là chuyện ăn uống, vui hưởng.",
+      "scene": "Giống như cuối tuần nấu một nồi canh lớn rồi chia cho nhà bên."
+    },
+    "상관": {
+      "relation": "Hành do bạn sinh ra, khác âm dương.",
+      "old": "Sách xưa xem đây là lời nói thẳng và tài năng.",
+      "scene": "Giống như người duy nhất trong cuộc họp hỏi lại điều ai cũng bỏ qua."
+    },
+    "편재": {
+      "relation": "Hành bị bạn khắc, cùng âm dương.",
+      "old": "Sách xưa xem đây là của cải qua tay nhiều người.",
+      "scene": "Giống như hàng hóa chuyền từ tay này sang tay khác giữa phiên chợ."
+    },
+    "정재": {
+      "relation": "Hành bị bạn khắc, khác âm dương.",
+      "old": "Sách xưa xem đây là của để dành trong nhà, góp từng chút.",
+      "scene": "Giống như trước khi ngủ ghi lại số tiền đã tiêu hôm nay."
+    },
+    "편관": {
+      "relation": "Hành khắc bạn, cùng âm dương.",
+      "old": "Sách xưa xem đây là việc nặng bất ngờ giao tới.",
+      "scene": "Giống như sắp tan làm thì có người nhờ việc gấp."
+    },
+    "정관": {
+      "relation": "Hành khắc bạn, khác âm dương.",
+      "old": "Sách xưa xem đây là chức quan và phép tắc phải giữ.",
+      "scene": "Giống như sáng nào cũng chấm công đúng một giờ."
+    },
+    "편인": {
+      "relation": "Hành sinh ra bạn, cùng âm dương.",
+      "old": "Sách xưa xem đây là nghề ít người học.",
+      "scene": "Giống như một mình trong phòng tập một nhạc cụ lạ."
+    },
+    "정인": {
+      "relation": "Hành sinh ra bạn, khác âm dương.",
+      "old": "Sách xưa xem đây là sự chăm sóc của mẹ và việc học.",
+      "scene": "Giống như đêm trước ngày thi có ai đặt đĩa trái cây lên bàn."
+    }
+  },
+  "card": {
+    "save": "Lưu thẻ",
+    "share": "Gửi thẻ",
+    "note": "Thẻ chỉ có chữ Nhật Chủ, không có ngày sinh của bạn.",
+    "shareTitle": "Mình là {name}, {thing}",
+    "shareText": "Nhật Chủ của mình là {name}. Sách xưa ví chữ này với {thing}. Nhập ngày sinh để biết chữ của bạn.",
+    "copied": "Đã sao chép liên kết của thẻ. Hãy dán vào khung trò chuyện.",
+    "copyFailed": "Chưa sao chép được. Hãy nhấn giữ đoạn chữ bên dưới để sao chép.",
+    "match": "Xem Tứ Trụ của hai người",
+    "matchNote": "Bạn lập kết quả của mình trước, rồi gửi liên kết mời cho người kia.",
+    "imageTitle": "{name},\n{thing}"
+  },
+  "received": {
+    "title": "Thẻ gửi cho bạn",
+    "note": "Nhập ngày sinh bên dưới để biết chữ của mình."
+  }
+}

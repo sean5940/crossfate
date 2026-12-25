@@ -37,13 +37,50 @@ export type DateToolScreenCopy = DateToolCopy["screen"] & {
   locale: AppLocale;
   date: DateCopy;
   names: DateToolNames;
+  /** 한자를 어떻게 읽는지다. 한자 이름이 곧 읽는 이름인 언어는 칸이 null 이다. */
+  sounds: { stems: Readonly<Record<Stem, string | null>>; branches: Readonly<Record<Branch, string | null>> };
 };
 
 function named<K extends string>(codes: readonly K[], name: (code: K) => string): Record<K, string> {
   return Object.fromEntries(codes.map((code) => [code, name(code)])) as Record<K, string>;
 }
 
-/** 브라우저 화면 하나가 쓰는 글이다. 사주 이름은 개인 결과와 같은 이름표를 쓴다. */
+/**
+ * 영어 화면의 간지 이름이다. 한국 사주를 찾아온 사람은 Gap, Eul 처럼 국어 로마자로 적은 이름을 본다.
+ * 개인 결과는 중국식 이름(Jia)을 써서, 만세력의 일간 표가 두 이름을 나란히 적어 이어 준다.
+ */
+const KOREAN_ROMAN = {
+  stems: ["Gap", "Eul", "Byeong", "Jeong", "Mu", "Gi", "Gyeong", "Sin", "Im", "Gye"],
+  branches: ["ja", "chuk", "in", "myo", "jin", "sa", "o", "mi", "sin", "yu", "sul", "hae"],
+} as const;
+
+/** 일본어 음독이다. */
+const JAPANESE_ON = {
+  stems: ["コウ", "オツ", "ヘイ", "テイ", "ボ", "キ", "コウ", "シン", "ジン", "キ"],
+  branches: ["シ", "チュウ", "イン", "ボウ", "シン", "シ", "ゴ", "ビ", "シン", "ユウ", "ジュツ", "ガイ"],
+} as const;
+
+function ganjiNames(locale: AppLocale): Pick<DateToolScreenCopy["names"], "stems" | "branches"> {
+  if (locale === "en") {
+    return {
+      stems: named(STEMS, (code) => KOREAN_ROMAN.stems[STEMS.indexOf(code)] ?? ""),
+      branches: named(BRANCHES, (code) => KOREAN_ROMAN.branches[BRANCHES.indexOf(code)] ?? ""),
+    };
+  }
+  return {
+    stems: named(STEMS, (code) => stemName(code, locale)),
+    branches: named(BRANCHES, (code) => branchName(code, locale)),
+  };
+}
+
+function ganjiSounds(locale: AppLocale): DateToolScreenCopy["sounds"] {
+  if (locale !== "ja" && locale !== "zh-hant") return ganjiNames(locale);
+  const read = <K extends string>(codes: readonly K[], sounds: readonly string[]) =>
+    Object.fromEntries(codes.map((code, at) => [code, locale === "ja" ? (sounds[at] ?? null) : null])) as Record<K, string | null>;
+  return { stems: read(STEMS, JAPANESE_ON.stems), branches: read(BRANCHES, JAPANESE_ON.branches) };
+}
+
+/** 브라우저 화면 하나가 쓰는 글이다. 오행과 십신 이름은 개인 결과와 같은 이름표를 쓴다. */
 export function dateToolScreenCopy(locale: AppLocale): DateToolScreenCopy {
   const { screen, date } = COPY[locale];
   return {
@@ -51,10 +88,10 @@ export function dateToolScreenCopy(locale: AppLocale): DateToolScreenCopy {
     locale,
     date,
     names: {
-      stems: named(STEMS, (code) => stemName(code, locale)),
-      branches: named(BRANCHES, (code) => branchName(code, locale)),
+      ...ganjiNames(locale),
       elements: named(ELEMENTS, (code) => sajuElementName(code, locale)),
       tenGods: named(TEN_GODS, (code) => tenGodName(code, locale)),
     },
+    sounds: ganjiSounds(locale),
   };
 }
