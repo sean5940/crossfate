@@ -7,9 +7,11 @@ import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_HEADLINE, KR_LABEL, KrIcon } from "@/components/newyear/kr-ui";
 import { kitAlt } from "@/components/newyear/newyear-copy";
 import { NewyearHeadPanel } from "@/components/newyear/NewyearHead";
+import { SeollalLink } from "@/components/seollal/SeollalLink";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { calendarCopy } from "@/content/calendar";
 import { HWANGAP_ENTRY } from "@/content/hwangap/entry";
+import { SEOLLAL_YEAR } from "@/content/seollal/year-2027";
 import { zodiacCopy } from "@/content/zodiac";
 import { tojeongCopy } from "@/content/tojeong";
 import type { BirthYearLocale } from "@/i18n/birth-year-locales";
@@ -85,6 +87,7 @@ export function YearInfoSheet({ locale, year, now }: { locale: BirthYearLocale; 
                       {note}
                     </span>
                   ))}
+                  {name === "newYear" && year === SEOLLAL_YEAR ? <SeollalLink locale={locale} uxKey={key("to_seollal")} /> : null}
                 </dd>
               </div>
             ))}
