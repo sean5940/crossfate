@@ -1,0 +1,218 @@
+/** 한 해를 소개하는 쪽이다(`/year/2027`). 해가 지나면 글이 지난해를 말하는 꼴로 바뀐다. */
+import Link from "next/link";
+import type { JSX } from "react";
+
+import { KitFigure } from "@/components/newyear/KitFigure";
+import { KR_BODY, KR_BRAND, KR_HEADLINE, KR_LABEL, KrIcon } from "@/components/newyear/kr-ui";
+import { kitAlt } from "@/components/newyear/newyear-copy";
+import { NewyearHeadPanel } from "@/components/newyear/NewyearHead";
+import { Patch, PatchGrid } from "@/components/ui/Patch";
+import type { BirthYearLocale } from "@/i18n/birth-year-locales";
+import { fmt } from "@/i18n/format";
+import { publicPath } from "@/i18n/public-path";
+import { clockText, dateText } from "@/lib/birth-year/text";
+import { AGE_PATH, SAMJAE_PATH, yearInfoPath } from "@/lib/birth-year/years";
+import { birthYearPack } from "@/server/birth-year/packs";
+import { yearInfoView, type YearInfoView } from "@/server/birth-year/view";
+import { DDI_HANJA, NEWYEAR_TARGET_YEAR, ddiSlugOf } from "@/server/newyear/constants";
+import { kitAssetOfBranch } from "@/server/newyear/kit-names";
+
+import { BODY_CELL, HEAD_CELL, TABLE_CLASS } from "./AgeIndex";
+import { BirthYearFrame, MoreLinks, type MoreLink } from "./BirthYearFrame";
+import { SignRibbon } from "./SignRibbon";
+
+const key = (name: string) => `ux.birth_year.02.${name}`;
+
+/** 바뀌기 앞의 띠와 뒤의 띠다. 바뀐 띠의 그림이 더 크다. */
+function TwoSigns({ locale, turn }: { locale: BirthYearLocale; turn: YearInfoView["turn"] }) {
+  const { copy } = birthYearPack(locale);
+  const eve = new Date(Date.UTC(turn.dates.year, turn.dates.newYear.month - 1, turn.dates.newYear.day - 1));
+  const sides = [
+    { ...turn.before, box: 88, when: fmt(copy.year.until, { date: dateText(locale, { month: eve.getUTCMonth() + 1, day: eve.getUTCDate() }) }) },
+    { ...turn.after, box: 136, when: fmt(copy.year.from, { date: dateText(locale, turn.dates.newYear) }) },
+  ];
+  return (
+    <div className="flex items-end justify-around gap-4 min-[1100px]:justify-start min-[1100px]:gap-16">
+      {sides.map(({ branch, name, box, when }) => (
+        <div key={branch} className="flex flex-col items-center text-center">
+          <KitFigure asset={kitAssetOfBranch(branch)} size={384} box={box} alt={kitAlt(locale, "grid", kitAssetOfBranch(branch))} />
+          <p className={`${KR_BRAND} mt-2`}>{name}</p>
+          <p className={KR_LABEL}>{when}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function YearInfoSheet({ locale, year, now }: { locale: BirthYearLocale; year: number; now: Date }): JSX.Element {
+  const view = yearInfoView(locale, year, now);
+  const { copy } = birthYearPack(locale);
+  const { turn, dates, samjae, people, milestones } = view;
+  const asset = kitAssetOfBranch(view.branch);
+  const { ipchun } = turn.dates;
+  const ddi: MoreLink = {
+    key: "ddi",
+    href: `/newyear/ddi/${ddiSlugOf(view.branch)}`,
+    label: fmt(copy.nav.ddi, { year, name: view.ddi }),
+  };
+  return (
+    <BirthYearFrame locale={locale} path={yearInfoPath(year)}>
+      <div className="grid gap-[2px]">
+        {view.newer === null ? null : (
+          <Link
+            href={publicPath(locale, yearInfoPath(view.newer.year))}
+            prefetch={false}
+            data-ux-key={key("newer")}
+            className={`${KR_BODY} mb-3 flex min-h-12 items-center justify-between gap-3 border-y border-(--kr-text) py-2 font-bold`}
+          >
+            {view.newer.label}
+            <KrIcon name="next" size={20} />
+          </Link>
+        )}
+        <NewyearHeadPanel
+          title={view.title}
+          subtitle={view.lead}
+          asset={asset}
+          alt={kitAlt(locale, "ddi", asset)}
+          hanja={DDI_HANJA[view.branch] ?? ""}
+          kind="result"
+        />
+        <Patch tone="kr-saemosi" weave className="pt-8! outline-2 outline-(--kr-seam-line)">
+          <h2 className={KR_HEADLINE}>{dates.title}</h2>
+          <p className={`${KR_BODY} mt-1`}>{view.countdown}</p>
+          <dl data-ux-key={key("dates")} className="mt-4 grid gap-4 min-[1100px]:grid-cols-3">
+            {dates.items.map(({ key: name, name: label, date, weekday, notes }) => (
+              <div key={name} className="border-t border-(--kr-seam-line) pt-3">
+                <dt className={`${KR_LABEL} text-(--kr-text-muted)`}>{label}</dt>
+                <dd>
+                  <span className={`${KR_HEADLINE} block`}>
+                    {date} {weekday}
+                  </span>
+                  {notes.map((note) => (
+                    <span key={note} className={`${KR_BODY} mt-1 block`}>
+                      {note}
+                    </span>
+                  ))}
+                </dd>
+              </div>
+            ))}
+            <div className="border-t border-(--kr-seam-line) pt-3">
+              <dt className={`${KR_LABEL} text-(--kr-text-muted)`}>{copy.year.ipchun}</dt>
+              <dd>
+                <span className={`${KR_HEADLINE} block`}>{dateText(locale, ipchun.date)}</span>
+                <span className={`${KR_BODY} mt-1 block`}>{fmt(copy.year.ipchunNote, { clock: clockText(locale, ipchun) })}</span>
+              </dd>
+            </div>
+          </dl>
+        </Patch>
+      </div>
+
+      <section aria-labelledby="year-turn">
+        <h2 id="year-turn" className={KR_HEADLINE}>
+          {turn.title}
+        </h2>
+        <p data-ux-key={key("turn_text")} className={`${KR_BODY} mt-2 mb-6 max-w-[640px]`}>
+          {turn.text}
+        </p>
+        <TwoSigns locale={locale} turn={turn} />
+        <div className="mt-6">
+          <SignRibbon
+            locale={locale}
+            turn={turn.dates}
+            before={turn.before.name}
+            after={turn.after.name}
+            copy={copy.ribbon}
+            uxKey={key("ribbon")}
+          />
+        </div>
+        {turn.note === null ? null : <p className={`${KR_LABEL} text-(--kr-text-muted)`}>{turn.note}</p>}
+      </section>
+
+      <PatchGrid columns={1}>
+        <Patch tone="kr-yeonjjok" weave>
+          <h2 className={KR_HEADLINE}>{samjae.title}</h2>
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <span className="flex gap-2">
+              {samjae.branches.map((branch) => (
+                <KitFigure
+                  key={branch}
+                  asset={kitAssetOfBranch(branch)}
+                  size={160}
+                  box={72}
+                  alt={kitAlt(locale, "grid", kitAssetOfBranch(branch))}
+                />
+              ))}
+            </span>
+            <p data-ux-key={key("samjae_text")} className={`${KR_BODY} min-w-[240px] flex-1`}>
+              {samjae.text}
+            </p>
+          </div>
+        </Patch>
+      </PatchGrid>
+
+      <div className="grid gap-10 min-[1100px]:grid-cols-2 min-[1100px]:gap-6">
+        <section aria-labelledby="year-people">
+          <h2 id="year-people" className={KR_HEADLINE}>
+            {people.title}
+          </h2>
+          <p className={`${KR_BODY} mt-2 mb-3`}>{people.note}</p>
+          <table data-ux-key={key("people")} className={TABLE_CLASS}>
+            <thead>
+              <tr>
+                {[copy.year.peopleColumns.year, copy.year.peopleColumns.full, copy.year.peopleColumns.counting].map((name) => (
+                  <th key={name} scope="col" className={HEAD_CELL}>
+                    {name}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {people.rows.map((row) => (
+                <tr key={row.year} className={row.same ? "bg-(--kr-yeonchija) dark:bg-(--kr-ssuk-night)" : ""}>
+                  <th scope="row" className={`${BODY_CELL} font-bold!`}>
+                    {row.year}
+                  </th>
+                  <td className={BODY_CELL}>{row.full}</td>
+                  <td className={BODY_CELL}>{row.counting}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+        <section aria-labelledby="year-milestones">
+          <h2 id="year-milestones" className={KR_HEADLINE}>
+            {milestones.title}
+          </h2>
+          <p className={`${KR_BODY} mt-2 mb-3`}>{copy.year.milestonesNote}</p>
+          <dl data-ux-key={key("milestones")} className="border-t-2 border-(--kr-text)">
+            {milestones.items.map(({ key: name, name: label, note, born }) => (
+              <div key={name} className="flex items-baseline justify-between gap-4 border-b border-(--kr-seam-line) py-2.5">
+                <dt className="min-w-0">
+                  <span className={`${KR_BODY} block font-bold`}>{label}</span>
+                  <span className={`${KR_LABEL} block text-(--kr-text-muted)`}>{note}</span>
+                </dt>
+                <dd className={`${KR_BRAND} whitespace-nowrap`}>{born}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </div>
+
+      <MoreLinks
+        locale={locale}
+        uxKey={key}
+        first={
+          year === NEWYEAR_TARGET_YEAR
+            ? { key: "newyear", href: "/newyear", label: fmt(copy.nav.newyear, { year }) }
+            : { key: "birth", href: "/birth", label: copy.nav.birth }
+        }
+        rest={[
+          ...(year === NEWYEAR_TARGET_YEAR ? [ddi] : []),
+          { key: "samjae", href: SAMJAE_PATH, label: fmt(copy.nav.samjae, { year: view.clock.titleYear }) },
+          { key: "age", href: AGE_PATH, label: copy.nav.age },
+          { key: "match", href: "/birth?start=match", label: copy.nav.match },
+        ]}
+      />
+    </BirthYearFrame>
+  );
+}
