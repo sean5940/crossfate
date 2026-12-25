@@ -187,7 +187,7 @@ describe("표현 자료 검사 함수", () => {
     const entries = collectExpressionSources();
     const paths = new Set(entries.map(({ locale, path }) => `${locale} ${path}`));
     expect(paths.size).toBe(
-      EXPRESSION_LOCALES.reduce((sum, locale) => sum + 1 + OMIKUJI_SLIP_GRADES.length + SANTONG_TEXT_ITEMS.length + 5, 0),
+      EXPRESSION_LOCALES.length * (1 + OMIKUJI_SLIP_GRADES.length + SANTONG_TEXT_ITEMS.length + 5),
     );
     for (const path of ["en omikuji.name", "ja omikuji.grades.daikichi.name", "ja omikuji.items.wish.name", "en features.iljin.name"]) {
       expect(paths).toContain(path);
