@@ -7,7 +7,7 @@ import { enabledLocales, isEnabledLocale } from "@/i18n/config";
 import { guidesOf } from "@/server/guides/guide-routing";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { GUIDE_LANGS, isGuideLang, type GuideLang } from "@/server/guides/guide-types";
-import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
+import { GUIDE_INDEX_DESCRIPTION, GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { findPublicPage } from "@/server/seo/public-pages";
 import { isIndexingReleased } from "@/server/seo/release";
@@ -39,7 +39,8 @@ async function resolveLang(params: Params["params"]): Promise<GuideLang> {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const lang = await resolveLang(params);
   const page = findPublicPage("guide_index");
-  const { indexTitle: title, indexDescription: description } = GUIDE_UI_COPY[lang];
+  const title = GUIDE_UI_COPY[lang].indexTitle;
+  const description = GUIDE_INDEX_DESCRIPTION[lang];
   return {
     title,
     description,

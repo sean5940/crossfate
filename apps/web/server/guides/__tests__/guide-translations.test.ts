@@ -31,5 +31,6 @@ describe.each(translated)("%s 해설 글", (lang) => {
   it("고정 문구의 칸이 한국어와 같다", () => {
     expect(Object.keys(GUIDE_UI_COPY[lang]).sort()).toEqual(Object.keys(GUIDE_UI_COPY.ko).sort());
     expect(GUIDE_TRANSLATIONS[lang].relatedTitle).not.toBe("");
+    expect(GUIDE_TRANSLATIONS[lang].indexDescription).toMatch(/^[^가-힣]+$/);
   });
 });
