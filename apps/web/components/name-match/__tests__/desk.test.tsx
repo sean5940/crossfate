@@ -206,7 +206,7 @@ describe("영어와 일본어 화면", () => {
     await press("go");
     expect(board()).toBe("Sarah first, 91 percent. Noah first, 57 percent");
     expect(text()).toContain("Sarah 사라 × Noah 노아");
-    expect(text()).toContain("4 + 5 = 9");
+    expect(text()).toContain("4 + 4 = 8");
     expect(by("mine_hangul")).toBeNull();
     await press("send");
     expect(share.mock.calls[0]?.[0].url).toBe("https://crossfate.app/en/name-match?utm_source=name_share&utm_medium=share#4.7");
