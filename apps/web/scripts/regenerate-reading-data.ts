@@ -380,8 +380,8 @@ export function formatBranchLine(impact: ReadingRegenImpact): string {
   const { sampleSize, total, branches } = impact;
   const ratios = ({ resultChanged, typeKeyChanged }: BranchImpact) =>
     `${resultChanged.toFixed(4)}/${typeKeyChanged.toFixed(4)}`;
-  const { thai_source, lunar_ut, clock_history, longitude, late_zi_rule, term_table } = branches;
-  const ordered = { all: total, thai_source, lunar_ut, clock_history, longitude, late_zi_rule, term_table };
+  const { thai_source, lunar_ut, clock_history, longitude, late_zi_rule, term_table, lunar_year_seam } = branches;
+  const ordered = { all: total, thai_source, lunar_ut, clock_history, longitude, late_zi_rule, term_table, lunar_year_seam };
   const parts = Object.entries(ordered).map(([id, branch]) => `${id}=${ratios(branch)}`);
   return `READING_REGEN_BRANCHES sample=${sampleSize} ${parts.join(" ")}`;
 }

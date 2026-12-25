@@ -11,7 +11,8 @@ export type CalcCorrection =
   | "clock_history"
   | "longitude"
   | "late_zi_rule"
-  | "term_table";
+  | "term_table"
+  | "lunar_year_seam";
 
 export type Corrections = ReadonlySet<CalcCorrection>;
 
@@ -22,6 +23,7 @@ export const CALC_CORRECTIONS: readonly CalcCorrection[] = [
   "longitude",
   "late_zi_rule",
   "term_table",
+  "lunar_year_seam",
 ];
 
 export const ALL_CORRECTIONS: Corrections = new Set(CALC_CORRECTIONS);

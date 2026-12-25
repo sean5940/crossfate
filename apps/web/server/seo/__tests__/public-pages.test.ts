@@ -49,7 +49,7 @@ describe("등록표 구성", () => {
     console.info(
       `listPublicPages ko,en: ${Object.entries(counts).map(([k, n]) => `${k} ${n}`).join(", ")}, guide_index 0, guide 0, 합 ${pages.length}, paths 합 ${pathTotal}`,
     );
-    expect(counts).toEqual({ home: 1, system: 4, compare: 6, type_index: 1, type: 32, omikuji: 1, newyear_ddi: 12, legal: 3, bell: 1, newyear: 1, newyear_ddi_index: 1, newyear_card: 1, newyear_family: 1, date_tool: 3, sonnal: 14, age: 1, year_info: 2, samjae: 1, age_year: 12, calendar: 1, sinsal_index: 1, sinsal: 12, korean_name: 1, korean_name_how: 1, method: 1 });
+    expect(counts).toEqual({ home: 1, system: 4, compare: 6, type_index: 1, type: 32, omikuji: 1, newyear_ddi: 12, legal: 3, bell: 1, newyear: 1, newyear_ddi_index: 1, newyear_card: 1, newyear_family: 1, date_tool: 3, sonnal: 14, age: 1, year_info: 2, samjae: 1, age_year: 12, calendar: 1, sinsal_index: 1, sinsal: 12, korean_name: 1, korean_name_how: 1, method: 1, lunar: 1 });
     expect(pages).toHaveLength(115);
     expect(pathTotal).toBe(200);
   });
@@ -87,7 +87,7 @@ describe("등록표 구성", () => {
     ]);
   });
 
-  it("나이표, 해 소개, 삼재, 색인하는 해별 쪽, 2027년 달력, 신살 열세 쪽, 한국 이름 두 쪽, 계산 방법을 손 없는 날 뒤에 차례로 둔다", () => {
+  it("나이표, 해 소개, 삼재, 색인하는 해별 쪽, 2027년 달력, 신살 열세 쪽, 한국 이름 두 쪽, 계산 방법과 음력 변환을 손 없는 날 뒤에 차례로 둔다", () => {
     const pages = listPublicPages(KO_EN);
     const at = pages.findIndex((p) => p.kind === "age");
     expect(pages[at - 1]?.key).toBe("sonnal:2027-12");
@@ -103,6 +103,7 @@ describe("등록표 구성", () => {
       ["korean_name", "korean_name", null, [["en", "/en/korean-name"]]],
       ["korean_name_how", "korean_name_how", null, [["en", "/en/korean-name/how"]]],
       ["method", "method", null, [["ko", "/method"], ["en", "/en/method"]]],
+      ["lunar", "lunar", null, [["ko", "/lunar"], ["en", "/en/lunar"]]],
     ]);
   });
 

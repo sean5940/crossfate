@@ -21,12 +21,14 @@ import { manseDayCopy } from "@/content/date-tools/manse/day";
 import { koreanNameCopy, koreanNameHowCopy, koreanNameTexts } from "@/content/korean-name";
 import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
 import { methodCopy } from "@/content/method";
+import { lunarCopy } from "@/content/lunar";
 import type { TypePageLocale } from "@/content/type-pages/locales";
 import { abroadYearCopy } from "@/content/year-abroad";
 import { isAbroadYearLocale, isBirthYearLocale, type BirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { isKoreanNameIndexedLocale, type KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
+import { isLunarLocale } from "@/i18n/lunar-locales";
 import { getMessages } from "@/i18n/messages";
 import { isMethodLocale } from "@/i18n/method-locales";
 import { compareNames, findCompare } from "@/lib/compareGuide";
@@ -225,6 +227,10 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
     const { pillars } = methodExample("seoul");
     return { file: fileOf(page), ...methodCopy(locale).share, art: { kind: "types", pillars: PILLAR_ORDER.map((name) => pillars[name]) } };
   },
+  lunar: (page, locale) => {
+    if (!isLunarLocale(locale)) throw new Error(`${locale} 의 음력 글이 없습니다`);
+    return { file: fileOf(page), ...lunarCopy(locale).share, art: chuseokMonthArt(dateToolCopy(locale)) };
+  },
   guide_index: (page, locale) => ({ file: fileOf(page), title: publicPageTitle(page, locale), art: { kind: "book" } }),
   guide: (page, locale) => ({ file: fileOf(page), title: guideCardTitle(publicPageTitle(page, locale), locale), art: { kind: "book" } }),
 };
@@ -345,6 +351,12 @@ function seollalMonthArt({ date }: DateToolCopy): ShareArt {
     length: days.length,
     marked: days.filter(isRestDay).map(({ day }) => day),
   };
+}
+
+/** 2027년 추석(음력 8월 15일)을 칠한 9월 달력이다. */
+function chuseokMonthArt({ date }: DateToolCopy): ShareArt {
+  const days = CALENDAR_MONTHS[8]?.days ?? [];
+  return { kind: "month", label: dateWords(date, "2027-09").month, firstWeekday: days[0]?.weekday ?? 0, length: days.length, marked: [15] };
 }
 
 /** 그 페이지의 공유 그림 내용이다. 그림을 그리는 스크립트와 시험도 이 함수를 읽는다. */

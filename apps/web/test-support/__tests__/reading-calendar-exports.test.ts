@@ -355,10 +355,10 @@ describe("재생성 스크립트의 갈래 줄", () => {
       axisFlippedRatio: {} as regenerate.ReadingRegenImpact["axisFlippedRatio"],
       typePagePathsUnchanged: true,
       total: impact,
-      branches: { thai_source: zero, lunar_ut: zero, clock_history: impact, longitude: zero, late_zi_rule: zero, term_table: zero },
+      branches: { thai_source: zero, lunar_ut: zero, clock_history: impact, longitude: zero, late_zi_rule: zero, term_table: zero, lunar_year_seam: zero },
     });
     expect(line).toBe(
-      "READING_REGEN_BRANCHES sample=1200 all=0.5000/0.1250 thai_source=0.0000/0.0000 lunar_ut=0.0000/0.0000 clock_history=0.5000/0.1250 longitude=0.0000/0.0000 late_zi_rule=0.0000/0.0000 term_table=0.0000/0.0000",
+      "READING_REGEN_BRANCHES sample=1200 all=0.5000/0.1250 thai_source=0.0000/0.0000 lunar_ut=0.0000/0.0000 clock_history=0.5000/0.1250 longitude=0.0000/0.0000 late_zi_rule=0.0000/0.0000 term_table=0.0000/0.0000 lunar_year_seam=0.0000/0.0000",
     );
   });
 });

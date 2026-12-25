@@ -1,0 +1,64 @@
+/** 넣은 년·월·일을 음력으로도 양력으로도 읽는다. 넣는 도중의 값은 틀렸다고 하지 않는다. */
+import { CONVERT_RANGE, readBothWays, type LunarDate, type LunarDay } from "@crossfate/engines/anniversary";
+
+import { lunarDayError, type LunarDayError } from "./family";
+import { CHUSEOK } from "./years";
+
+export interface DateInput {
+  year: string;
+  month: string;
+  day: string;
+  /** 해를 비웠을 때만 묻는다. */
+  leap: boolean;
+}
+
+export const EMPTY_INPUT: DateInput = { year: "", month: "", day: "", leap: false };
+
+export type Way = "lunar" | "leap" | "solar";
+
+/** `day` 는 그 줄을 골랐을 때 10년치로 볼 음력 날짜다. */
+export type Answer = { way: "lunar" | "leap"; solar: string; day: LunarDay } | { way: "solar"; lunar: LunarDate; day: LunarDay };
+
+export type InputError = LunarDayError | "early" | "late" | "length";
+
+export type Reading =
+  /** 비었거나 넣는 중이다. */
+  | { kind: "waiting" }
+  | { kind: "error"; error: InputError; length: number }
+  /** 해를 비웠다. 음력으로 본다. */
+  | { kind: "yearly"; day: LunarDay }
+  /** `length` 는 음력 그달에 없는 날이라 양력으로만 답할 때의 그달 날수다. */
+  | { kind: "answers"; answers: readonly Answer[]; length: number | null };
+
+export function readInput({ year, month, day, leap }: DateInput): Reading {
+  const [m, d] = [Number(month), Number(day)];
+  if (m === 0 || d === 0 || (year !== "" && year.length < 4)) return { kind: "waiting" };
+  const fail = (error: InputError, length = 0): Reading => ({ kind: "error", error, length });
+  if (year === "") {
+    const error = lunarDayError({ month: m, day: d, leap });
+    return error === null ? { kind: "yearly", day: { month: m, day: d, leap } } : fail(error);
+  }
+  if (m > 12 || d > 31) return fail("parts");
+  const y = Number(year);
+  if (y < CONVERT_RANGE.firstYear) return fail("early");
+  if (y > CONVERT_RANGE.lastYear) return fail("late");
+
+  const { fromLunar, fromLeap, fromSolar, lunarLength } = readBothWays({ year: y, month: m, day: d });
+  const answers: Answer[] = [
+    ...(fromLunar === null ? [] : [{ way: "lunar" as const, solar: fromLunar, day: { month: m, day: d, leap: false } }]),
+    ...(fromLeap === null ? [] : [{ way: "leap" as const, solar: fromLeap, day: { month: m, day: d, leap: true } }]),
+    ...(fromSolar === null ? [] : [{ way: "solar" as const, lunar: fromSolar, day: { month: fromSolar.month, day: fromSolar.day, leap: fromSolar.leap } }]),
+  ];
+  const missing = lunarLength !== null && d > lunarLength ? lunarLength : null;
+  if (answers.length > 0) return { kind: "answers", answers, length: d === 30 ? missing : null };
+  if (missing !== null) return d > 30 ? fail("day31") : fail("length", missing);
+  return fail(y === CONVERT_RANGE.firstYear ? "early" : "late");
+}
+
+/** 10년치로 볼 음력 날짜다. 고른 줄이 없으면 맨 위 줄이고 답이 없으면 추석이다. */
+export function shownDay(reading: Reading, way: Way): { day: LunarDay; chosen: boolean } {
+  if (reading.kind === "yearly") return { day: reading.day, chosen: true };
+  if (reading.kind !== "answers") return { day: CHUSEOK, chosen: false };
+  const answer = reading.answers.find((one) => one.way === way) ?? reading.answers[0];
+  return answer === undefined ? { day: CHUSEOK, chosen: false } : { day: answer.day, chosen: true };
+}

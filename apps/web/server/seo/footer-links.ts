@@ -28,6 +28,7 @@ const TOOL_KEYS = [
   "age",
   "samjae",
   "sinsal_index",
+  "lunar",
   "korean_name",
 ];
 const READING_KEYS = [`year_info:${NEWYEAR_TARGET_YEAR}`, "method", "guide_index", "type_index"];

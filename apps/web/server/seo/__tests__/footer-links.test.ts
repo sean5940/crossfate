@@ -35,6 +35,7 @@ describe("바닥글 링크", () => {
       "만 나이 계산기와 나이표 /age",
       "2027년 삼재띠 /samjae",
       "신살 찾기 /sinsal",
+      "음력 양력 변환 /lunar",
     ]);
     expect(reading.map(({ label, href }) => `${label} ${href}`)).toEqual([
       "2027년은 붉은 양의 해 /year/2027",
@@ -47,7 +48,7 @@ describe("바닥글 링크", () => {
   it.each(SUPPORTED_LOCALES.filter(isAppLocale))("%s 바닥글은 등록표에 있는 그 언어 주소만 내고 이름이 겹치지 않는다", (locale) => {
     const known = new Set(listPublicPages().flatMap((page) => page.paths.get(locale) ?? []));
     const links = Object.values(footerLinks(locale)).flat();
-    // 나이표와 삼재와 신살은 한국어에만 있다. 2027년 소개는 영어와 일본어에도 있고 한국 이름은 영어와 일본어에만 있다. 계산 방법은 셋에 모두 있다.
+    // 나이표와 삼재와 신살은 한국어에만 있다. 2027년 소개는 영어와 일본어에도 있고 한국 이름은 영어와 일본어에만 있다. 계산 방법과 음력 변환은 셋에 모두 있다.
     expect(links).toHaveLength(locale === "ko" ? 15 : locale === "en" || locale === "ja" ? 13 : 10);
     for (const { href, label } of links) {
       expect(known.has(href), `${label} ${href}`).toBe(true);

@@ -18,7 +18,7 @@ vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.setConfig({ testTimeout: 900_000, hookTimeout: 60_000 });
 
 const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
-const BRANCHES = ["thai_source", "lunar_ut", "clock_history", "longitude", "late_zi_rule", "term_table"] as const;
+const BRANCHES = ["thai_source", "lunar_ut", "clock_history", "longitude", "late_zi_rule", "term_table", "lunar_year_seam"] as const;
 const RATIO = String.raw`[01](?:\.\d{1,4})?`;
 const BRANCH_LINE = new RegExp(
   `^READING_REGEN_BRANCHES sample=(\\d+) ${["all", ...BRANCHES].map((name) => `${name}=(${RATIO})/(${RATIO})`).join(" ")}$`,

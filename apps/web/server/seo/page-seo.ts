@@ -9,11 +9,13 @@ import { SINSAL_INDEX } from "@/content/sinsal/index-page";
 import { SINSAL_PAGES } from "@/content/sinsal/pages";
 import { koreanNameCopy, koreanNameHowCopy } from "@/content/korean-name";
 import { methodCopy } from "@/content/method";
+import { lunarCopy } from "@/content/lunar";
 import { isTypePageLocale } from "@/content/type-pages/locales";
 import { isBellLocale } from "@/i18n/bell-locales";
 import { isAbroadYearLocale, isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { isKoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
+import { isLunarLocale } from "@/i18n/lunar-locales";
 import { getMessages } from "@/i18n/messages";
 import { isMethodLocale } from "@/i18n/method-locales";
 import { fmt } from "@/i18n/format";
@@ -200,6 +202,9 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "method":
       if (!isMethodLocale(locale)) throw missing(page, locale);
       return withBrand(methodCopy(locale).seo.title, locale);
+    case "lunar":
+      if (!isLunarLocale(locale)) throw missing(page, locale);
+      return withBrand(lunarCopy(locale).seo.title, locale);
     case "sinsal_index":
     case "sinsal":
       return withBrand(sinsalText(page, locale).title, locale);
@@ -339,6 +344,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "method":
       if (!isMethodLocale(locale)) throw missing(page, locale);
       return methodCopy(locale).heading;
+    case "lunar":
+      if (!isLunarLocale(locale)) throw missing(page, locale);
+      return lunarCopy(locale).heading;
     case "sinsal_index":
     case "sinsal":
       return sinsalText(page, locale).name;

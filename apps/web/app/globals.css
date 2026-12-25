@@ -382,6 +382,23 @@ body {
   }
 }
 
+/* 우리 집 음력 날짜 한 장만 가로로 뽑는다. 이름을 붙여 영수증 인쇄의 방향은 그대로 둔다. */
+@page lunar-sheet {
+  size: A4 landscape;
+  margin: 10mm;
+}
+[data-print-page="lunar"] {
+  page: lunar-sheet;
+}
+@media print {
+  /* 서랍이 빠진 자리와 본문 폭 제한이 종이에 남지 않게 푼다. */
+  :is(div, main):has([data-print-page="lunar"]) {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+}
+
 /*
  * 자체 호스팅 글꼴에는 한국어와 라틴 글자만 있다. 네 언어는 글자마다 글꼴이 섞이지 않게 기기 글꼴로 그린다.
  * 제목은 한국 판의 명조 인상을 잇는 세리프를 앞에 둔다.
