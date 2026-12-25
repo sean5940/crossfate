@@ -1,21 +1,36 @@
 import type { MetadataRoute } from "next";
 
 import { enabledLocales } from "@/i18n/config";
+import { isNewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { getGuideArticles } from "@/server/guides/guide-source";
+import { DDI_HUB_UPDATED, DDI_STORY_UPDATED } from "@/server/newyear/ddi-story";
 
 import { pageAlternates } from "./alternates";
-import { SITE_LOCALES } from "./locales";
-import { listPublicPages } from "./public-pages";
+import { SITE_LOCALES, type SiteLocale } from "./locales";
+import { listPublicPages, type PublicPage } from "./public-pages";
 import { absoluteUrl } from "./site-origin";
 
+/** 화면에 고친 날을 적는 쪽(해설 글, 띠별 운세)만 수정일이 있다. */
+function lastModifiedOf(page: PublicPage, lang: SiteLocale): string | undefined {
+  switch (page.kind) {
+    case "guide":
+      return getGuideArticles().find((a) => a.slug === page.slug && a.lang === lang)?.dateModified;
+    case "newyear_ddi_index":
+      return DDI_HUB_UPDATED;
+    case "newyear_ddi":
+      return isNewyearLocale(lang) ? DDI_STORY_UPDATED[lang] : undefined;
+    default:
+      return undefined;
+  }
+}
+
 /**
- * 공개 페이지 등록표의 켜진 언어판 주소를 운영 주소로 낸다. 해설 글만 수정일을 단다.
+ * 공개 페이지 등록표의 켜진 언어판 주소를 운영 주소로 낸다.
  * 항목마다 그 페이지 head 와 같은 언어별 대체 주소를 단다. head 에 대체 주소가 없는 페이지는 주소만 낸다.
  * 등록표는 한국어·영어만 다루므로 그 밖에 켜진 언어(일본어 등)는 홈 주소만 따로 더한다.
  */
 export function buildSitemap(): MetadataRoute.Sitemap {
-  const articles = getGuideArticles();
   const entries: MetadataRoute.Sitemap = [];
   for (const page of listPublicPages()) {
     for (const [lang, path] of page.paths) {
@@ -26,8 +41,8 @@ export function buildSitemap(): MetadataRoute.Sitemap {
         continue;
       }
       const alternates = { languages };
-      const article = page.kind === "guide" ? articles.find((a) => a.slug === page.slug && a.lang === lang) : undefined;
-      entries.push(article === undefined ? { url, alternates } : { url, lastModified: article.dateModified, alternates });
+      const lastModified = lastModifiedOf(page, lang);
+      entries.push(lastModified === undefined ? { url, alternates } : { url, lastModified, alternates });
     }
   }
   for (const locale of enabledLocales()) {

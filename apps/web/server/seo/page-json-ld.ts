@@ -40,6 +40,8 @@ export function webPageJsonLdBlock(
   description: string,
   /** 제목이 지금 때를 따라가는 쪽은 자기 제목을 준다. */
   name?: string,
+  /** 화면에 적은 고친 날(`YYYY-MM-DD`)이다. */
+  dateModified?: string,
 ): string | null {
   if (!isIndexingReleased()) return null;
   if (page === null || page.paths.get(locale) === undefined) return null;
@@ -48,15 +50,24 @@ export function webPageJsonLdBlock(
     name: name ?? publicPageHeading(page, locale),
     canonical: pageAlternates(page, locale).canonical,
     description,
+    dateModified,
   });
 }
 
-/** 첫 화면에서 그 쪽으로 오는 두 칸짜리 길이다. 가드는 다른 블록과 같다. */
-export function breadcrumbJsonLdBlock(page: PublicPage, locale: SiteLocale, homeName: string, name: string): string | null {
+/** 첫 화면에서 그 쪽으로 오는 길이다. `via` 는 사이에 거치는 목록 쪽이다. 가드는 다른 블록과 같다. */
+export function breadcrumbJsonLdBlock(
+  page: PublicPage,
+  locale: SiteLocale,
+  homeName: string,
+  name: string,
+  via?: { page: PublicPage | null; name: string },
+): string | null {
   const home = findPublicPage("home")?.paths.get(locale);
   if (!isIndexingReleased() || home === undefined || page.paths.get(locale) === undefined) return null;
+  const viaPath = via?.page?.paths.get(locale);
   return breadcrumbJsonLd([
     { name: homeName, url: absoluteUrl(home) },
+    ...(viaPath === undefined ? [] : [{ name: via?.name ?? "", url: absoluteUrl(viaPath) }]),
     { name, url: pageAlternates(page, locale).canonical },
   ]);
 }

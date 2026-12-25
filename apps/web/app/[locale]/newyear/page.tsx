@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { submitNewyearInput } from "@/app/[locale]/newyear/actions";
 import { BellEntry } from "@/components/bell/BellEntry";
@@ -6,13 +7,15 @@ import { NewyearBirthYearLinks } from "@/components/birth-year/NewyearBirthYear"
 import { privacyPolicyHref } from "@/components/forms/PrivacySummary";
 import { newyearDdiCopy } from "@/components/newyear/newyear-copy";
 import { newyearPageLocale } from "@/components/newyear/newyear-page";
-import { KR_BRAND, KrPiece } from "@/components/newyear/kr-ui";
+import { KR_BRAND, KR_SECONDARY_BUTTON, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { DdiGrid } from "@/components/newyear/NewyearDdiSheet";
 import { NewyearFamilyLink } from "@/components/newyear/NewyearFamilyLink";
 import { NewyearForm } from "@/components/newyear/NewyearForm";
 import { NewyearFrame } from "@/components/newyear/NewyearFrame";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { birthConsentCopy } from "@/i18n/birth-consent";
+import { ddiStoryCopy } from "@/server/newyear/ddi-story";
+import { newyearDdiHubPath } from "@/server/newyear/paths";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { newyearEntryPageDescription, newyearEntryPageTitle } from "@/server/seo/page-seo";
@@ -60,6 +63,10 @@ export default async function NewyearInputPage({ params }: { params: Params }) {
       <KrPiece className="mt-0.5 min-[1100px]:max-w-[936px]">
         <h2 className={KR_BRAND}>{newyearDdiCopy(locale).crumbList}</h2>
         <DdiGrid locale={locale} current={null} />
+        <Link href={newyearDdiHubPath(locale)} prefetch={false} data-ux-key="ux.newyear_screens.01.ddi_hub" className={`${KR_SECONDARY_BUTTON} mt-3`}>
+          {ddiStoryCopy(locale).hub.title}
+          <KrIcon name="next" size={20} />
+        </Link>
       </KrPiece>
       <NewyearBirthYearLinks locale={locale} className="mt-0.5 min-[1100px]:max-w-[936px]" />
     </NewyearFrame>
