@@ -9,6 +9,7 @@ import { LUNAR_LOCALES } from "@/i18n/lunar-locales";
 import { MATCH_PAGE_LOCALES } from "@/i18n/match-page-locales";
 import { getMessages } from "@/i18n/messages";
 import { METHOD_LOCALES } from "@/i18n/method-locales";
+import { NAME_MATCH_LOCALES } from "@/i18n/name-match-locales";
 import { NEWYEAR_CARD_LOCALES } from "@/i18n/newyear-card-locales";
 import { NEWYEAR_LOCALES } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
@@ -27,6 +28,7 @@ import { KOREAN_NAME_HOW_PATH, KOREAN_NAME_PATH } from "@/lib/korean-name/paths"
 import { METHOD_PATH } from "@/lib/method/paths";
 import { LUNAR_PATH } from "@/lib/lunar/paths";
 import { PAIR_MATCH_PATH } from "@/lib/pair-match/paths";
+import { NAME_MATCH_PATH } from "@/lib/name-match/paths";
 import { CARD_SLUGS } from "@/lib/sinsal/cards";
 import { SINSAL_PATH, sinsalPath } from "@/lib/sinsal/paths";
 import { findGuide, SYSTEM_SLUGS } from "@/lib/systemGuide";
@@ -73,7 +75,8 @@ export type PublicPageKind =
   | "zodiac"
   | "zodiac_match_index"
   | "zodiac_match"
-  | "pair_match";
+  | "pair_match"
+  | "name_match";
 
 export interface PublicPage {
   key: string;
@@ -122,6 +125,7 @@ export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | read
   zodiac_match_index: ZODIAC_MATCH_LOCALES,
   zodiac_match: ZODIAC_MATCH_LOCALES,
   pair_match: MATCH_PAGE_LOCALES,
+  name_match: NAME_MATCH_LOCALES,
 };
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -138,7 +142,7 @@ function entry(
 /**
  * 공개 페이지 등록표. 켜진 언어 가운데 `PAGE_KIND_LOCALES` 가 그 종류에 허락한 언어마다 경로를 둔다.
  * 사이트맵·대체 언어·llms.txt 가 모두 이 경로를 읽는다.
- * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 띠별 신년 운세, 약관, 제야의 종, 신년 운세 입구, 토정비결 조견표, 띠별 운세 모음, 가족 띠·삼재, 만세력·오늘의 일진·택일, 손 없는 날, 나이표·해 소개·삼재, 해별 나이, 달력, 신살 찾기, 한국 이름, 사주 계산 방법, 음력 변환, 띠 순서, 띠 궁합, 두 생일 궁합, 해설 글 목록, 해설 글이다.
+ * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 띠별 신년 운세, 약관, 제야의 종, 신년 운세 입구, 토정비결 조견표, 띠별 운세 모음, 가족 띠·삼재, 만세력·오늘의 일진·택일, 손 없는 날, 나이표·해 소개·삼재, 해별 나이, 달력, 신살 찾기, 한국 이름, 사주 계산 방법, 음력 변환, 띠 순서, 띠 궁합, 두 생일 궁합, 이름 궁합, 해설 글 목록, 해설 글이다.
  * 해설 글 갈래는 표지가 켜졌을 때만 만든다.
  */
 export function listPublicPages(env?: Env): readonly PublicPage[] {
@@ -267,6 +271,8 @@ export function listPublicPages(env?: Env): readonly PublicPage[] {
 
   const pairMatchPaths = new Map(localesOf("pair_match").map((l) => [l, publicPath(l, PAIR_MATCH_PATH)]));
   if (pairMatchPaths.size > 0) pages.push(entry("pair_match", "pair_match", null, pairMatchPaths));
+  const nameMatchPaths = new Map(localesOf("name_match").map((l) => [l, publicPath(l, NAME_MATCH_PATH)]));
+  if (nameMatchPaths.size > 0) pages.push(entry("name_match", "name_match", null, nameMatchPaths));
 
   if (isIndexingReleased()) {
     const guideLocales = localesOf("guide");

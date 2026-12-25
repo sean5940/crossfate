@@ -23,6 +23,7 @@
     "test:share-image:linux": "node scripts/dump-share-image-baseline.ts --test",
     "paid-slot:golden": "node scripts/dump-paid-slot-golden.ts",
     "bell:bake": "node --experimental-strip-types --no-warnings scripts/bell-art/bake.mjs",
+    "bell:bake-wishes": "node --experimental-strip-types --no-warnings scripts/bell-art/bake-wishes.mjs",
     "bell:measure-sound": "node --experimental-strip-types --no-warnings scripts/bell-art/measure-sound.ts",
     "omikuji:previews": "node --import \"data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('./scripts/ops/alias-hook.mjs', pathToFileURL('./'));\" scripts/omikuji-preview/render.mts",
     "omikuji:ink": "node --import \"data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('./scripts/ops/alias-hook.mjs', pathToFileURL('./'));\" scripts/omikuji-ink/render.mts",

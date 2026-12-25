@@ -87,7 +87,8 @@ describe("세 화면의 그림 자리와 파스텔 토큰", () => {
     expect(read.ok, read.ok ? "" : `그림 자리 크기를 못 읽었다: ${describeError(read.error)}`).toBe(true);
     if (!read.ok) return;
 
-    expect(read.value.result, "결과 화면 그림 자리").toEqual(goldenBoxes.result);
+    // 기준 화면은 링크를 받은 브라우저로 그린다. 2026-12-25 부터 그 화면 맨 위에 유형 그림 자리 하나가 더 있다.
+    expect(read.value.result, "결과 화면 그림 자리").toEqual([{ width: "96", height: "96" }, ...goldenBoxes.result]);
     expect(read.value.typePage, "유형 해설 페이지 그림 자리").toEqual(goldenBoxes.typePage);
     expect(read.value.match, "궁합 화면 그림 자리").toEqual(goldenBoxes.match);
   });

@@ -180,13 +180,25 @@ crossfate/
   - 결과·궁합·그룹을 지우는 문장은 그 아이디의 주간 열람 줄(`weekly_views`)도 함께 지운다. D1 은 같은 `db.batch` 안에서 지우고(`apps/web/server/metrics/weekly-view-statements.ts`) 로컬은 메모리에 둔 줄을 지운다(`forgetLocalWeeklyViews`).
   - 결과를 지우는 새 경로는 이 목록을 모두 거쳐야 한다.
 - 매일 도는 정리: Worker 의 예약 작업이 `apps/web/lib/db/daily-cleanup.ts` 의 `runDailyCleanup` 을 부른다. 보관 기간이 지난 결과·구매 기록과 130일이 지난 뽑기 기록을 따로 지운다. 하나가 실패해도 다른 하나는 돌고 실패는 예약 작업의 실패로 남는다.
-- 받은 사람에게 싣지 않는 것: 네 기둥·별자리·생명수 같은 계산값과 태어난 곳은 결과를 만든 브라우저의 응답에만 싣는다. 접힌 본문도 응답에 들어가므로 가리지 않고 아예 만들지 않는다. 공유 미리보기 그림의 요일에는 태어난 때의 낮밤을 붙이지 않는다. `apps/web/server/result-view/__tests__/recipient-response.test.tsx` 가 결과·궁합·초대·그룹·공유 그림을 여섯 언어로 본다.
+- 받은 사람에게 싣지 않는 것: 네 기둥·별자리·생명수 같은 계산값과 태어난 곳은 결과를 만든 브라우저의 응답에만 싣는다. 접힌 본문도 응답에 들어가므로 가리지 않고 아예 만들지 않는다. 날짜 별명이 태어난 월일과 띠를 말하므로 나이·태어난 해·요일 가운데 하나만 더 보여도 생년월일이 하나로 정해진다. 그래서 무료 열기의 열 해 흐름(나이 구간과 「지금」 표시)과 행운 구획(태국 달력의 해, 요일과 짝인 색·방향, 생명수와 짝인 숫자)도 받은 사람에게는 만들지 않는다. 공유 미리보기 그림에도 요일과 요일에서 나온 강점을 싣지 않는다. `apps/web/server/result-view/__tests__/recipient-response.test.tsx` 가 결과·궁합·초대·그룹·공유 그림을 여섯 언어로 본다.
 - 구매 기록 계약: `recordPurchase` 와 `markPurchaseRefunded` 의 약속은 `apps/web/lib/db/types.ts` 주석이 정하고 `apps/web/lib/db/d1.ts` 와 `apps/web/lib/db/file.ts` 가 함께 지킨다.
   - `recordPurchase` 는 저장된 실제 행을 돌려준다. 새 행이면 그 행이다. 이미 결제 아이디가 붙은 행은 덮지 않고 원래 행을 돌려주므로 같은 결제를 다시 불러도 결과가 같다. 부르는 쪽이 돌려받은 `paymentId` 가 내 것인지 본다.
   - 결제 아이디가 비어 있던 무료 기간 행만 결제 기록으로 올라가며 이때 `paidAt` 도 새로 쓴다. 같은 결제 아이디가 다른 대상에 이미 붙어 있으면 null 이다. `consentedAt` 은 새로 쓰는 행에만 실리고 덮지 않는 행의 값은 바뀌지 않는다.
   - 저장소는 `duplicate_payment` 를 내지 않는다. 이 결과 코드는 `settlePayment`(`apps/web/lib/payment/settle.ts`)의 것이다. 같은 결제 아이디가 이미 기록돼 있으면 `already` 로 끝낸다. 무료 기간 행(`settled` 거짓에 결제 아이디 없음)이 아닌 기존 행이 있으면 `duplicate_payment` 로 거절한다. `recordPurchase` 가 null 을 돌려주거나 돌려준 행의 `paymentId` 가 내 것이 아니어도 같다. 이때 서버 로그에 `[payment] 중복 결제 기록 거절 paymentId=… productId=… targetId=…` 한 줄을 남긴다.
   - `markPurchaseRefunded(paymentId, at)` 는 그 결제 아이디의 구매에서 `refundedAt` 하나만 바꾸고 저장된 행을 돌려준다. 이미 환불 시각이 있으면 덮어쓰지 않고 처음 시각이 든 원래 행을 돌려준다. 부르는 쪽은 돌려받은 `refundedAt` 이 넘긴 `at` 과 같은지 보고 내가 처음 기록했는지 안다. 그 결제 아이디의 행이 없으면 null 이다.
   - 환불한 행: `apps/web/lib/purchase.ts` 의 `findUnlockedPurchase` 와 `isUnlocked` 는 환불 시각이 있는 행을 닫힌 것으로 본다. 무료 기간 기록(`settled` 거짓)은 환불하지 않았으면 열린 채다. 환불한 행은 결제 아이디를 그대로 갖고 있어 새 결제가 기록되지 않는다. 그래서 `prepare` 는 환불한 대상이면 결제창을 열지 않고 거절한다. 부분 취소 웹훅도 환불로 기록해 대상을 닫는다. 모두 지금 코드의 동작이다.
+- 새해 소원지 「내 줄」(`/bell`, 2027년 2월 21일 밤까지): 표가 필요 없는 판이고 아래 스위치 둘이 꺼진 동안 화면에 나오는 것이다. 걸린 종이는 브라우저 저장소 `bell:paper:2027` 에만 남고(내 것 33장, 친구 것 3장) 서버를 부르지 않는다. 규칙은 `apps/web/lib/bell/wish-paper.ts`, 화면은 `apps/web/components/bell/WishPaper.tsx` 다.
+- 종의 스위치 둘(`apps/web/server/bell/switches.ts`): `BELL_WISH_LINE`(모두의 소원줄)과 `BELL_TOGETHER`(여럿이 이어 치는 종)는 Worker 값이 `on` 일 때만 켜진다. 꺼져 있으면 `/api/bell/*` 와 `/bell/<아이디>` 가 DB 를 건드리지 않고 404 다.
+  - 표는 아직 운영에 적용하지 않았다. 만드는 문장은 `apps/web/server/bell/schema/` 에 있다. 배포 도구가 `migrations/` 의 파일을 모두 운영 D1 에 적용하므로 승인 전에는 거기 두지 않는다. `apps/web/server/bell/__tests__/guard.test.ts` 가 지킨다.
+  - 켜는 차례: (1) 승인을 받아 두 파일을 다음 번호로 `migrations/` 에 옮기고 `wrangler.jsonc` 의 최상위·`env.dev`·`env.preview` 에 `ratelimits` `{ name: "BELL_GUARD", namespace_id: "3301", simple: { limit: 30, period: 60 } }` 를 넣는다. (2) 배포해 표가 생긴 것을 본다. (3) Worker 값 둘을 `on` 으로 넣는다.
+- 모두의 소원줄(스위치 `BELL_WISH_LINE`): `apps/web/server/bell/wish-store.ts` 의 약속을 메모리·파일·D1 세 구현이 함께 지킨다.
+  - 표는 `server/bell/schema/bell_wishes.sql` 의 셋이다. 줄 전체의 장수와 최근 소원 번호(`bell_wish_lines`), 소원마다의 장수(`bell_wish_counts`), 시간대마다의 장수(`bell_wish_hours`)만 남는다. 누가 언제 걸었는지는 남기지 않는다.
+  - 접속 주소마다 1분에 30번까지 받는다(`apps/web/server/bell/guard.ts`, 바인딩 `BELL_GUARD`). 새 종 만들기도 같다. 접속 주소는 세는 열쇠로만 쓰고 남기지 않는다. Cloudflare 가 지역마다 따로 세는 어림값이다.
+  - 사이트 전체로는 한 시간에 소원지 20,000장과 새 종 10,000개가 안전띠다. 어느 쪽이든 넘으면 429 다.
+  - 철이 끝났으면 503 `closed` 이고 표가 없으면 503 `no_table` 이다. 이때 화면은 고르기·그림 저장·보내기만 남긴다.
+  - 켠 뒤에 줄만 내리려면 Worker 에 `BELL_WISH_LINE=off` 를 넣는다(`wrangler secret put BELL_WISH_LINE`). 화면은 「내 줄」 로 돌아가고 종은 그대로 돈다. 되돌린 뒤처럼 마지막에 올린 버전이 운영에 나가 있지 않으면 이 명령이 10215 로 거절된다. 그때는 `wrangler versions secret put BELL_WISH_LINE` 뒤 `wrangler versions deploy` 로 낸다.
+  - 다음 철(2028년)에 함께 바꿀 것: `apps/web/lib/bell/wish.ts` 의 `WISH_SEASON`·`WISH_END`·`WISH_LAST_DAY`, `apps/web/server/bell/wish-room.ts` 의 `EVE`·`EVE_OVER`, `apps/web/server/bell/season.ts` 의 `CEREMONY_END`, `apps/web/content/bell/wish/*.json`·`paper/*.json` 의 `line.until`·`about.body` 날짜와 `paper/*.json` 의 `picture`, `apps/web/content/bell/reading/*.json` 의 올해 타종 글.
+  - 소원 글을 고치면 `corepack pnpm --filter @crossfate/web bell:bake-wishes` 로 공유 그림을 다시 굽는다.
 - 이관 적용 상태(어느 D1 에 무엇이 들어갔는지)는 쓰는 순간 낡으므로 적지 않는다. 확인은 `wrangler d1 migrations list <DB 이름> --remote` 로 한다. 운영 D1 은 `crossfate-db` 이고 개발 서버 D1 은 `crossfate-dev-db` 에 `--env dev` 를 더 붙인다. 이관 순서와 승인 규칙은 `AGENTS.md` 배포 절에 있다.
 - Supabase: `28c9258` 에서 어댑터·스키마·스크립트·의존성을 걷어냈다. `supabase/.temp/` 두 파일만 git 에 남아 있었고 이것도 repo-hygiene TASK-3 에서 지웠다.
 - 캐시: OpenNext 증분 캐시(R2·KV)는 붙이지 않았다(`open-next.config.ts`).

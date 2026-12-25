@@ -1,0 +1,38 @@
+/** 이름 궁합의 언어별 글이다. 모든 언어의 글이 딸려 오므로 서버에서만 부르고 브라우저에는 고른 언어의 글만 넘긴다. */
+import type { NameMatchLocale } from "@/i18n/name-match-locales";
+
+import ko from "./ko.json";
+
+interface Faq {
+  q: string;
+  a: string;
+  /** 아래 `NAME_MATCH_MEMOIRS` 의 차례대로 붙이는 링크 글이다. */
+  links?: readonly string[];
+}
+
+type Guide = (typeof ko)["guide"];
+
+/** 한국어 글이 기준이다. 다른 언어에 빠진 글은 타입 오류로 드러난다. */
+export interface NameMatchCopy extends Omit<typeof ko, "guide"> {
+  guide: Omit<Guide, "why" | "faq"> & {
+    why: Omit<Guide["why"], "items"> & { items: readonly { name: string; text: string; link?: string }[] };
+    faq: { title: string; items: readonly Faq[] };
+  };
+}
+
+/** 화면이 브라우저에 넘기는 글이다. 설명 글은 서버만 그린다. */
+export type NameMatchDeskCopy = Omit<NameMatchCopy, "seo" | "guide" | "home" | "here">;
+
+const COPY: Readonly<Record<NameMatchLocale, NameMatchCopy>> = { ko };
+
+export const nameMatchCopy = (locale: NameMatchLocale): NameMatchCopy => COPY[locale];
+
+/** 글을 마지막으로 고친 날이다. */
+export const NAME_MATCH_UPDATED = "2026-12-25";
+
+/** 자음의 획수를 묻는 말에 국립국어원이 답한 쪽이다. */
+export const STROKE_ANSWER_URL =
+  "https://korean.go.kr/front/onlineQna/onlineQnaView.do?mn_id=&pageIndex=1&qna_seq=319090&searchCondition=&searchKeyword=";
+
+/** 어릴 때 이 놀이를 했다고 적은 글이다. 차례는 자주 묻는 것의 `links` 와 같다. */
+export const NAME_MATCH_MEMOIRS = ["https://bluewings.github.io/name-compatibility/", "https://brunch.co.kr/@bluerain079/179"] as const;

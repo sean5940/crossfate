@@ -60,6 +60,16 @@ describe("남은 시간", () => {
     expect(bellClock(new Date(2027, 0, 1, 0, 0, 5), [])).toEqual({ kind: "nextEve", days: 364 });
   });
 
+  it("소원지가 걸려 있는 동안에는 설 뒤에 정월대보름까지 센다", () => {
+    const last = { year: 2027, month: 2, day: 21 };
+    expect(bellClock(new Date(2027, 1, 6, 9), korea, last)).toEqual({ kind: "lunar", days: 1 });
+    expect(bellClock(new Date(2027, 1, 8, 9), korea, last)).toEqual({ kind: "wishes", days: 13 });
+    expect(bellClock(new Date(2027, 1, 21, 23), korea, last)).toEqual({ kind: "wishes", days: 0 });
+    expect(bellClock(new Date(2027, 1, 22), korea, last)).toEqual({ kind: "nextEve", days: 312 });
+    expect(bellClock(new Date(2027, 0, 1, 0, 0, 5), [], last)).toEqual({ kind: "wishes", days: 51 });
+    expect(bellClock(new Date(2026, 11, 26, 21), [], last).kind).toBe("newYear");
+  });
+
   it("해가 바뀐 직후에만 저절로 울리고 늦게 깨어난 탭에서는 울리지 않는다", () => {
     const eve = new Date(2026, 11, 31, 23, 59, 59);
     expect(crossedNewYear(eve, new Date(2027, 0, 1, 0, 0, 0, 20))).toBe(true);
@@ -67,13 +77,13 @@ describe("남은 시간", () => {
     expect(crossedNewYear(new Date(2027, 0, 1, 0, 0, 1), new Date(2027, 0, 1, 0, 0, 2))).toBe(false);
   });
 
-  it("첫 화면 입구는 한국 날짜로 12월 25일부터 설날까지다", () => {
+  it("첫 화면 입구는 한국 날짜로 12월 25일부터 정월대보름까지다", () => {
     const at = (iso: string) => isBellSeason(new Date(iso));
     expect(at("2026-12-24T23:59:59+09:00")).toBe(false);
     expect(at("2026-12-25T00:00:00+09:00")).toBe(true);
     expect(at("2027-01-15T12:00:00+09:00")).toBe(true);
-    expect(at("2027-02-07T23:59:59+09:00")).toBe(true);
-    expect(at("2027-02-08T00:00:00+09:00")).toBe(false);
+    expect(at("2027-02-21T23:59:59+09:00")).toBe(true);
+    expect(at("2027-02-22T00:00:00+09:00")).toBe(false);
   });
 
   it("올해 타종 안내는 행사가 끝나면 감춘다", () => {
@@ -130,7 +140,7 @@ describe.each(BELL_LOCALES)("%s 글", (locale) => {
 
   it("틀을 채우면 빈자리가 남지 않는다", () => {
     const { play, share, seo } = bellCopy(locale);
-    const values = { n: 12, next: 13, left: 21, days: 5, hours: 3, time: "01:02:03" };
+    const values = { n: 12, next: 13, left: 21, limit: 3, days: 5, hours: 3, time: "01:02:03" };
     expect(strings([play, share, seo]).map((text) => fillBell(text, values)).filter((text) => /[{}]/.test(text))).toEqual([]);
   });
 });

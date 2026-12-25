@@ -22,6 +22,7 @@ const TOOL_KEYS = [
   "newyear_ddi_index",
   "pair_match",
   "zodiac_match_index",
+  "name_match",
   `calendar:${NEWYEAR_TARGET_YEAR}`,
   "omikuji",
   "date_tool:manse",

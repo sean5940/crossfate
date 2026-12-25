@@ -41,6 +41,8 @@ import { getGuideCardMessages, PurchaseGuideCard } from "@/components/premium/Pu
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
 import { MatchReportView } from "@/components/PremiumReports";
 import { KR_BRAND, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { MatchNextPatch, VisitorMatchButton } from "@/components/recipient/MatchNextPatch";
+import { recipientUxKey } from "@/components/recipient/ux-key";
 import { Button } from "@/components/ui/Button";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, patchClass, PatchGrid } from "@/components/ui/Patch";
@@ -324,7 +326,14 @@ export default async function MatchPage({ params, searchParams }: Params) {
               yearLine={yearMatchBlock}
               paidSlot={paidSlot}
               shareBox={<MatchShareBox state="locked" url={sharePath} title={matchMessages.shareTitle} surface="match" />}
-              tail={resultLinks}
+              tail={
+                <>
+                  <PatchGrid columns={1} className="mt-8">
+                    <MatchNextPatch locale={locale} ownId={ownId} />
+                  </PatchGrid>
+                  {resultLinks}
+                </>
+              }
             />
           </div>
         </div>
@@ -335,6 +344,19 @@ export default async function MatchPage({ params, searchParams }: Params) {
   // paid 가 참인 구획(강점 카드·부딪힘 카드)과 아래 조언은 궁합 유료 항목이다.
   // 열어보기 단계를 지나는 구매는 이 항목을 ReportArea 가 연 뒤에만 그린다.
   const legacy = mode === "legacy" || mode === "free_open";
+  // 무료 열기에서 링크만 받은 사람에게는 공유보다 자기 궁합이 먼저다. 공유 상자를 끝으로 내리고 그 자리에 「나도 궁합 보기」 를 둔다.
+  // 산 궁합은 공유 상자가 다시 여는 유일한 길이라 자리를 바꾸지 않는다.
+  const visitorFirst = freeOpen && ownId === null;
+  const shareBox = (
+    <MatchShareBox
+      state="unlocked"
+      url={sharePath}
+      title={ui.share.match.title}
+      note={ui.share.match.note}
+      surface="match"
+      quiet={visitorFirst}
+    />
+  );
   const freeReport = freeOpen ? await loadFreeOpenReport("match-deep", id, now ?? getNow(), appLocaleOf(locale)) : null;
   const sections = [
     { items: profile.strengths, title: t.strengthsTitle, intro: t.strengthsIntro, paid: true },
@@ -353,13 +375,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
             <MatchHero profile={profile} t={t} scoreVisible={legacy} />
             <PeopleStrip profile={profile} cells={seasonCells} />
             {/* 산 궁합을 다시 여는 길은 이 주소뿐이다. 맨 아래에 두면 놓치므로 상단 소개 바로 밑에 둔다. */}
-            <MatchShareBox
-              state="unlocked"
-              url={sharePath}
-              title={ui.share.match.title}
-              note={ui.share.match.note}
-              surface="match"
-            />
+            {visitorFirst ? <MatchNextPatch locale={locale} ownId={null} variant="primary" /> : shareBox}
 
             {sections.map(
               (s) =>
@@ -414,9 +430,18 @@ export default async function MatchPage({ params, searchParams }: Params) {
               />
             )
           )}
+          {visitorFirst ? shareBox : <MatchNextPatch locale={locale} ownId={ownId} />}
         </PatchGrid>
 
         {resultLinks}
+        {visitorFirst && (
+          <VisitorMatchButton
+            locale={locale}
+            variant="primary"
+            uxKey={recipientUxKey("02", "visitor_button_end")}
+            className="mt-6"
+          />
+        )}
       </div>
     </PageFrame>
   );
