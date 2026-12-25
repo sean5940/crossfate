@@ -14,6 +14,7 @@ import type { BirthInput } from "@crossfate/engines";
 import type { ProductId } from "@crossfate/narrate";
 
 import { createFileGroupStore } from "../../server/groups/file-group-store";
+import { forgetLocalWeeklyViews } from "../../server/metrics/weekly-views";
 import type { SmokeMarker } from "../../server/smoke-marker/marker";
 
 import type { Purchase, Store, StoredMatch, StoredReading } from "./types";
@@ -147,11 +148,12 @@ export function fileStore(): Store {
 
         delete db.readings[id];
         // 그 결과를 쓴 궁합도 함께 지운다. 한쪽이 없으면 열리지 않는다.
-        for (const [key, m] of Object.entries(db.matches)) {
-          if (m.a === id || m.b === id) delete db.matches[key];
-        }
+        const matchIds = Object.values(db.matches).filter((m) => m.a === id || m.b === id).map((m) => m.id);
+        for (const matchId of matchIds) delete db.matches[matchId];
         db.reactions = db.reactions.filter((r) => r.resultId !== id);
         await save(db);
+        forgetLocalWeeklyViews("result", [id]);
+        forgetLocalWeeklyViews("match", matchIds);
         return true;
       });
     },
@@ -250,9 +252,8 @@ export function fileStore(): Store {
             .map((r) => r.id),
         );
         for (const id of expired) delete db.readings[id];
-        for (const [key, m] of Object.entries(db.matches)) {
-          if (expired.has(m.a) || expired.has(m.b)) delete db.matches[key];
-        }
+        const matchIds = Object.values(db.matches).filter((m) => expired.has(m.a) || expired.has(m.b)).map((m) => m.id);
+        for (const matchId of matchIds) delete db.matches[matchId];
         db.reactions = db.reactions.filter((r) => !expired.has(r.resultId));
         let purchases = 0;
         for (const [key, p] of Object.entries(db.purchases)) {
@@ -262,6 +263,8 @@ export function fileStore(): Store {
           }
         }
         await save(db);
+        forgetLocalWeeklyViews("result", [...expired]);
+        forgetLocalWeeklyViews("match", matchIds);
         // 결과를 지울 때와 같은 그룹 정리(멤버 자리·남은 그룹 상세·빈 그룹)를 지운 결과마다 친다.
         // 그룹은 같은 폴더의 `groups.json` 에 따로 있다. 폴더는 위 save 가 만든다.
         const groups = createFileGroupStore(DATA_DIR);

@@ -7,8 +7,12 @@ import { Patch, PatchGrid } from "@/components/ui/Patch";
 import type { DateToolScreenCopy } from "@/content/date-tools";
 import type { SajuElement } from "@/content/date-tools/codes";
 import type { ManseDayCopy } from "@/content/date-tools/manse/day";
+import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
 import { fmt } from "@/i18n/format";
+import { isKoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
+import { publicPath } from "@/i18n/public-path";
 import { dateToolHref } from "@/lib/date-tools/entries";
+import { KOREAN_NAME_PATH } from "@/lib/korean-name/paths";
 
 import type { DateToolResult, ManseTable } from "./compute";
 import { DayCardShare } from "./DayCardShare";
@@ -172,6 +176,11 @@ export function ManseResult({
       <PatchGrid columns={1} className="min-[1100px]:col-start-2 min-[1100px]:row-start-2 min-[1100px]:self-start">
         <Patch tone="kr-saemosi" weave>
           <ElementCounts copy={copy} table={table} />
+          {isKoreanNameIndexedLocale(copy.locale) ? (
+            <Button variant="link" href={publicPath(copy.locale, KOREAN_NAME_PATH)} uxKey={key("link_korean_name")} className="mt-3">
+              {KOREAN_NAME_ENTRY[copy.locale].fromChart}
+            </Button>
+          ) : null}
         </Patch>
       </PatchGrid>
       <div className="space-y-3 min-[1100px]:col-start-1 min-[1100px]:row-start-4">

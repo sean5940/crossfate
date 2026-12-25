@@ -2,8 +2,12 @@
 import type { NewyearCardLocale } from "@/i18n/newyear-card-locales";
 import type { NewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
+import type { TojeongLocale } from "@/i18n/tojeong-locales";
 
 import type { DdiSlug } from "./constants";
+
+/** 토정비결 조견표 쪽의 언어 접두어 없는 주소다. */
+export const TOJEONG_PATH = "/newyear/tojeong";
 
 /** `/newyear` */
 export function newyearInputPath(locale: NewyearLocale): string {
@@ -33,6 +37,11 @@ export function newyearDdiPagePath(locale: NewyearLocale, slug: DdiSlug): string
 /** `/birth` */
 export function birthPagePath(locale: NewyearLocale): string {
   return publicPath(locale, "/birth");
+}
+
+/** `/newyear/tojeong` */
+export function tojeongPath(locale: TojeongLocale): string {
+  return publicPath(locale, TOJEONG_PATH);
 }
 
 /** `/newyear/card` */

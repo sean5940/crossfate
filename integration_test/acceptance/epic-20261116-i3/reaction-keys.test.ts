@@ -7,7 +7,10 @@
  * 기록하는 결과 읽기 원천으로 `reactionKeysOfResult` 가 읽은 언어를 보는 거짓 통과 방지는 스텁이 원천을 부르지 않아 머리가 아니라 본문에 둔다.
  * 본문은 단언 묶음마다 독립 `it` 로 나눠 한 곳에서만 멈추지 않게 한다. 결과마다 어긋난 곳은 모아 개수와 앞 셋을 메시지에 싣는다.
  * 표본 604 결과를 시험 D1 에 한 번 넣고 문맥별 키 표를 한 번 만들어 모든 `it` 가 함께 쓴다.
- * 문맥 셋(ko·en·zz)은 화면 읽기의 locale 인자와 요청의 `Accept-Language`·언어 쿠키로 만든다.
+ * 문맥은 화면이 있는 여섯 언어와 화면이 없는 `zz` 다. 화면 읽기의 locale 인자와 요청의 `Accept-Language`·언어 쿠키로 만든다.
+ *
+ * 2026-12-25 켜지지 않은 언어 문맥을 `zz` 하나에서 실제로 준비된 언어 넷으로 넓혔다. 번역이 없는 언어의 항목은 한국어로 채우지 않고
+ * 빼게 되어(커밋 bd21d3c4) 세부형 문장이 없는 `zz` 로는 화면 키를 견줄 수 없다. `zz` 는 저장 요청에만 남긴다.
  */
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -105,7 +108,7 @@ describe("반응 항목 키의 언어 독립", () => {
       }
     }
     expect(rows, "결과 표가 604개").toHaveLength(604);
-    expect(problems.length, summarize("(가)(나) 세 문맥 화면 키·반응 API 키", problems)).toBe(0);
+    expect(problems.length, summarize("(가)(나) 문맥별 화면 키·반응 API 키", problems)).toBe(0);
   });
 
   it("TC-epic-20261116-i3-007 반응 API 가 키를 읽을 때 쓴 언어가 늘 ko 이고 켜진 언어 목록을 셋으로 바꿔도 키 목록과 읽은 언어가 같다", async () => {
@@ -141,7 +144,7 @@ describe("반응 항목 키의 언어 독립", () => {
     expect(problems.length, summarize("읽은 언어·켜진 언어 되풀이", problems)).toBe(0);
   });
 
-  it("TC-epic-20261116-i3-007 (다) 화면이 고른 키로 맞다를 보내면 세 문맥 모두 저장되고 결과마다 행 수가 화면 항목 수와 같다", async () => {
+  it("TC-epic-20261116-i3-007 (다) 화면이 고른 키로 맞다를 보내면 모든 언어 문맥에서 저장되고 결과마다 행 수가 화면 항목 수와 같다", async () => {
     const { rows } = await world();
     const { handleReactionRequest } = await import("@/server/reactions/handle-reaction");
     const { store, deps } = await reactionDeps();
@@ -161,7 +164,7 @@ describe("반응 항목 키의 언어 독립", () => {
       }
     }
 
-    // 같은 (결과, 키)를 세 문맥이 다시 보내도 행이 늘지 않는다.
+    // 같은 (결과, 키)를 여러 문맥이 다시 보내도 행이 늘지 않는다.
     const saved = new Map<string, { itemKey: string; value: string }[]>();
     for (const stored of await store.listReactionRows()) saved.set(stored.resultId, [...(saved.get(stored.resultId) ?? []), { itemKey: stored.itemKey, value: stored.value }]);
     for (const row of rows) {
@@ -174,7 +177,7 @@ describe("반응 항목 키의 언어 독립", () => {
     expect(problems.length, summarize("(다) 화면 키 저장", problems)).toBe(0);
   });
 
-  it("TC-epic-20261116-i3-007 (라) 고르지 않은 키는 세 문맥 모두 400 unknown_item 이고 행이 늘지 않으며 없는 결과는 404 not_found 다", async () => {
+  it("TC-epic-20261116-i3-007 (라) 고르지 않은 키는 모든 언어 문맥에서 400 unknown_item 이고 행이 늘지 않으며 없는 결과는 404 not_found 다", async () => {
     const { rows } = await world();
     const { handleReactionRequest, httpStatusOfReaction } = await import("@/server/reactions/handle-reaction");
     const { ITEM_KEY_PATTERN } = await import("@/server/result-view/reaction-items");

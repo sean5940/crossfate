@@ -6,14 +6,21 @@ import { kitAlt } from "@/components/newyear/newyear-copy";
 import { NewyearHeadPanel } from "@/components/newyear/NewyearHead";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { calendarCopy } from "@/content/calendar";
+import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
+import { zodiacCopy } from "@/content/zodiac";
+import { tojeongCopy } from "@/content/tojeong";
 import type { AbroadYear, AbroadYearLocale } from "@/i18n/birth-year-locales";
+import { isKoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { yearInfoPath } from "@/lib/birth-year/years";
+import { ZODIAC_PATH } from "@/lib/zodiac/paths";
 import { CALENDAR_PATH } from "@/lib/calendar/paths";
+import { KOREAN_NAME_PATH } from "@/lib/korean-name/paths";
 import { abroadYearView } from "@/server/birth-year/abroad-view";
 import { CALENDAR_YEAR } from "@/server/calendar/year-calendar";
 import { DDI_HANJA, ddiSlugOf } from "@/server/newyear/constants";
 import { ddiStoryCopy } from "@/server/newyear/ddi-story";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
+import { TOJEONG_PATH } from "@/server/newyear/paths";
 // 일본어 그림 설명은 이 모듈이 불릴 때 채워진다.
 import "@/server/newyear/locale-packs";
 
@@ -172,7 +179,10 @@ export function AbroadYearSheet({ locale, year, now }: { locale: AbroadYearLocal
           { key: "ddi", href: `/newyear/ddi/${ddiSlugOf(view.branch)}`, label: copy.nav.ddi },
           { key: "ddi_before", href: `/newyear/ddi/${ddiSlugOf(view.previousBranch)}`, label: copy.nav.horse },
           { key: "ddi_index", href: "/newyear/ddi", label: ddiStoryCopy(locale).hub.title },
+          { key: "zodiac", href: ZODIAC_PATH, label: zodiacCopy(locale).entry },
+          { key: "tojeong", href: TOJEONG_PATH, label: tojeongCopy(locale).entry },
           { key: "birth", href: "/birth", label: copy.nav.birth },
+          ...(isKoreanNameIndexedLocale(locale) ? [{ key: "korean_name", href: KOREAN_NAME_PATH, label: KOREAN_NAME_ENTRY[locale].name }] : []),
           { key: "bell", href: "/bell", label: copy.nav.bell },
         ]}
       />

@@ -6,8 +6,10 @@ import { useState, type JSX } from "react";
 import { BRANCHES, isWonjinPair, type Branch } from "@crossfate/engines/sinsal";
 
 import { KR_BODY, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { Button } from "@/components/ui/Button";
 import { FIELD_CLASS } from "@/components/ui/Field";
 import { animalOf, josa } from "@/lib/sinsal/words";
+import { zodiacPairHref } from "@/lib/zodiac-match/address";
 
 const partnerOf = (branch: Branch): Branch => BRANCHES.find((other) => isWonjinPair(branch, other))!;
 
@@ -44,6 +46,9 @@ export function WonjinSigns({ ux }: { ux: string }): JSX.Element {
               {animalOf(one)}띠의 원진 짝은 {josa(`${animalOf(partnerOf(one))}띠`, "이에요")}.
               {isWonjinPair(one, two) ? " 짝이라고 해서 사이가 나쁘다는 뜻은 아니에요." : null}
             </p>
+            <Button variant="link" href={zodiacPairHref("ko", { a: BRANCHES.indexOf(one), b: BRANCHES.indexOf(two) })} uxKey={uxKey("to_match")} className="mt-2">
+              {animalOf(one)}띠와 {animalOf(two)}띠의 궁합
+            </Button>
           </>
         )}
       </div>

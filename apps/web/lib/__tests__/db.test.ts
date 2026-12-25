@@ -497,7 +497,7 @@ describe.each([
 });
 
 describe("D1 결과 지우기 묶음", () => {
-  it("결과를 지우는 요청은 반응과 궁합과 결과를 db.batch 한 번에 담는다", async () => {
+  it("결과를 지우는 요청은 열람 줄과 반응과 궁합과 결과를 db.batch 한 번에 담는다", async () => {
     const db = sqliteD1();
     const batch = vi.spyOn(db, "batch");
     const s = d1Store(db);
@@ -506,7 +506,8 @@ describe("D1 결과 지우기 묶음", () => {
     await s.deleteReading(a.id);
 
     expect(batch).toHaveBeenCalledTimes(1);
-    expect(batch.mock.calls[0]?.[0]).toHaveLength(3);
+    // 궁합 열람 줄, 결과 열람 줄, 반응, 궁합, 결과 순서다.
+    expect(batch.mock.calls[0]?.[0]).toHaveLength(5);
   });
 });
 

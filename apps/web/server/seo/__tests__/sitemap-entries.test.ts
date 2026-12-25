@@ -82,7 +82,7 @@ describe("사이트맵 항목", () => {
         .map((e) => new URL(e.url).pathname.split("/")[2] ?? ""),
     );
     // 약관은 한국어와 영어에만 있다.
-    expect([...heads].sort()).toEqual(["", "bell", "calendar", "compare", "guides", "iljin", "manse", "newyear", "santong", "system", "taekil", "type", "year"]);
+    expect([...heads].sort()).toEqual(["", "bell", "calendar", "compare", "guides", "iljin", "korean-name", "lunar", "manse", "method", "newyear", "santong", "system", "taekil", "type", "year", "zodiac", "zodiac-match"]);
     const hub = buildSitemap().find((e) => e.url === `${ORIGIN}/ja/type`);
     expect(hub?.alternates?.languages).toEqual({ ko: `${ORIGIN}/type`, en: `${ORIGIN}/en/type`, ja: `${ORIGIN}/ja/type`, "x-default": `${ORIGIN}/type` });
   });

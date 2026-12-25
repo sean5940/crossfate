@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import type { SamjaeStage, SolarDate } from "@crossfate/engines";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 import { submitNewyearInput } from "@/app/[locale]/newyear/actions";
@@ -272,10 +272,17 @@ describe("시그니처", () => {
   it("부품이 6절의 props 를 받는다", () => {
     type Submit = typeof submitNewyearInput;
     // `consent` 는 번체와 베트남어에서만 넘기는 동의 칸이다. ADR 뒤에 더했고 넘기지 않으면 6절의 화면 그대로다.
+    // 나머지 선택 칸은 토정비결 조견표 쪽(`/newyear/tojeong`)과 신년 첫 쪽의 예시 결과가 쓴다.
     expectTypeOf(NewyearForm).parameter(0).toEqualTypeOf<{
       locale: NewyearLocale;
       submit: Submit;
       consent?: Omit<BirthConsentProps, "missing" | "onCheck">;
+      dateOnly?: boolean;
+      backHref?: string;
+      head?: ReactNode;
+      lead?: string | null;
+      note?: string | null;
+      aside?: ReactNode;
     }>();
     expectTypeOf(NewyearMyResult).parameter(0).toEqualTypeOf<{ locale: NewyearLocale; kakaoKey: string | null; submit: Submit }>();
     expectTypeOf(NewyearResultSheet).parameter(0).toEqualTypeOf<{ view: NewyearView; kakaoKey: string | null; shared: boolean }>();
@@ -342,7 +349,8 @@ describe("이벤트 표 열네 줄", () => {
     tojeong_form_view: {},
     tojeong_result_view: { year: ["2027"], calendar_input: ["solar", "lunar"] },
     tojeong_month_view: {},
-    ddi_result_view: { samjae: ["none", "deul", "nul", "nal"], basis_split: ["true", "false"] },
+    // 2026-12-25 처리방침에 맞춰 삼재 단계와 입춘 갈림을 뺐다. 태어난 해를 좁히는 값이다.
+    ddi_result_view: {},
   } as const;
 
   it.each(Object.entries(EVENTS))("%s 의 매개변수와 허용 값이 표와 같다", (name, values) => {

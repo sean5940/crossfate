@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
+import { julianDayNumber } from "../julian";
 import { jdnToSolar } from "../lunar";
-import { daysToTerm, sajuYearAt, solarTermIndexAt, termJdn } from "../solarTerms";
+import { computePillars } from "../pillars";
+import { SOLAR_TERM_TABLE } from "../solar-term-table.generated";
+import { JIE_TERM_ORDER, TERM_NAMES, daysToTerm, sajuYearAt, solarTermIndexAt, termJdn } from "../solarTerms";
 
 function termDate(year: number, idx: number): string {
   const d = jdnToSolar(termJdn(year, idx));
@@ -91,5 +94,60 @@ describe("절입일까지의 날수", () => {
   it("절입일 당일이면 역행 날수가 0이다", () => {
     const d = jdnToSolar(termJdn(2024, 0));
     expect(daysToTerm(d.year, d.month, d.day, -1)).toBe(0);
+  });
+});
+
+/** 직접 계산한 절기 날짜가 천문연구원 표와 하루 어긋나던 여섯 날이다. */
+describe("태어난 시각을 모를 때 쓰는 절입 날짜", () => {
+  it("표에 있는 절기 1,296개는 모두 표에 적힌 날부터 바뀐다", () => {
+    const wrong = SOLAR_TERM_TABLE.entries.filter(({ year, term, kst }) => {
+      const [y, m, d] = kst.slice(0, 10).split("-").map(Number) as [number, number, number];
+      const index = JIE_TERM_ORDER.indexOf(term);
+      const eve = jdnToSolar(julianDayNumber(y, m, d) - 1);
+      return (
+        solarTermIndexAt(y, m, d) !== index ||
+        solarTermIndexAt(eve.year, eve.month, eve.day) !== (index + 11) % 12 ||
+        sajuYearAt(y, m, d) !== year ||
+        daysToTerm(y, m, d, -1) !== 0 ||
+        daysToTerm(eve.year, eve.month, eve.day, 1) !== 1
+      );
+    });
+    expect(SOLAR_TERM_TABLE.entries).toHaveLength(1296);
+    expect(wrong).toEqual([]);
+  });
+
+  it("표를 쓰기 전과 월이 달라지는 날은 여섯뿐이다", () => {
+    const changed = SOLAR_TERM_TABLE.entries.flatMap(({ kst }) => {
+      const [y, m, d] = kst.slice(0, 10).split("-").map(Number) as [number, number, number];
+      return [-1, 0, 1].flatMap((shift) => {
+        const day = jdnToSolar(julianDayNumber(y, m, d) + shift);
+        const [before, after] = [false, true].map((useTable) => solarTermIndexAt(day.year, day.month, day.day, 540, useTable));
+        return before === after ? [] : [`${day.year}-${day.month}-${day.day} ${TERM_NAMES[before!]}→${TERM_NAMES[after!]}`];
+      });
+    });
+    expect(changed).toEqual([
+      "1939-6-6 입하→망종",
+      "1965-11-7 입동→한로",
+      "1982-10-8 한로→백로",
+      "1991-12-7 입동→대설",
+      "2013-4-4 청명→경칩",
+      "2023-1-5 소한→대설",
+    ]);
+  });
+
+  it("그 여섯 날은 시각 없이 넣어도 그날 마지막 분을 넣은 것과 연주·월주가 같다", () => {
+    for (const date of ["1939-06-06", "1965-11-07", "1982-10-08", "1991-12-07", "2013-04-04", "2023-01-05"]) {
+      // 절기가 든 날은 날짜로 가르면 하루가 모두 바뀐 뒤다. 그래서 23시 59분과 견준다.
+      const { year, month } = computePillars({ date, time: "23:59" });
+      expect(computePillars({ date }), date).toMatchObject({ year, month });
+    }
+    expect(computePillars({ date: "2023-01-05" }).month).toBe("임자");
+  });
+
+  it("태어난 곳의 시차로 날짜를 내린다", () => {
+    // 표의 2008년 경칩은 한국 3월 5일 13시 59분이고 뉴욕 표준시로 3월 4일 23시 59분이다.
+    expect(SOLAR_TERM_TABLE.entries.find((e) => e.year === 2008 && e.term === "gyeongchip")?.kst).toBe("2008-03-05T13:59");
+    expect(solarTermIndexAt(2008, 3, 4, -300)).toBe(1);
+    expect(solarTermIndexAt(2008, 3, 4)).toBe(0);
   });
 });

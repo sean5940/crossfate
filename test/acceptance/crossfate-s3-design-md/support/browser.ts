@@ -5,6 +5,7 @@
 import type { Browser, BrowserContext, Page } from "playwright";
 
 import { DRAW_TOKEN_COOKIE, sleep, type GtagCall } from "../../epic-20261220/support/kit";
+import { SLOW_CLOCK_SCRIPT } from "../../epic-20261220/support/slow-clock";
 import type { ThemeName } from "./expected";
 
 /** gtag 호출 인자를 사본으로 남긴다. 화면이 바뀌어도 탭의 sessionStorage 에 남는다. */
@@ -55,6 +56,8 @@ export interface OpenOptions {
   theme?: ThemeName;
   reducedMotion?: boolean;
   noWebgl?: boolean;
+  /** 산통 장면이 떠야 하는 시험이 켠다. 까닭은 `epic-20261220/support/slow-clock.ts` 머리에 있다. */
+  slowClock?: boolean;
   /** 뽑기 기록의 주인 토큰이다. */
   token?: string;
   cookies?: readonly { name: string; value: string }[];
@@ -84,6 +87,7 @@ export async function open(browser: Browser, baseUrl: string, opts: OpenOptions)
   const requests: { method: string; url: string }[] = [];
   context.on("request", (request) => requests.push({ method: request.method(), url: request.url() }));
   await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
+  if (opts.slowClock === true) await context.addInitScript(SLOW_CLOCK_SCRIPT);
   await context.addInitScript(GTAG_PROBE);
   await context.addInitScript(webglProbe(opts.noWebgl === true));
   const cookies = [...(opts.cookies ?? [])];

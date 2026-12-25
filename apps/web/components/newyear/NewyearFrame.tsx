@@ -27,7 +27,7 @@ export function NewyearFrame({ locale, path, children }: { locale: NewyearLocale
         "[&_:focus-visible]:outline-(--kr-ottchil) dark:[&_:focus-visible]:outline-(--kr-jagae)"
       }
     >
-      <main className="relative mx-auto min-h-dvh w-full max-w-[640px] min-w-0 px-4 pb-10 min-[1100px]:mx-0 min-[1100px]:max-w-[960px] min-[1100px]:pr-6 min-[1100px]:pl-0">
+      <main className="relative mx-auto min-h-dvh w-full max-w-[640px] min-w-0 px-4 pb-10 min-[1100px]:mx-0 min-[1100px]:max-w-[960px] min-[1100px]:pr-6 min-[1100px]:pl-0 print:min-h-0 print:max-w-none print:p-0">
         {open.length > 1 && (
           <div className="absolute top-1 right-2 z-30 min-[1100px]:right-6">
             <LanguageLinks locale={locale} pathname={path} open={open} uxKeyPrefix="ux.crossfate_s3_design_md.frame" />

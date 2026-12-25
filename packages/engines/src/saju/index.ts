@@ -166,6 +166,7 @@ export function computeSajuBirthWith(
       { year, month },
       8,
       offset,
+      corrections.has("term_table"),
     );
     luck = periods.map((p) => ({
       ...p,

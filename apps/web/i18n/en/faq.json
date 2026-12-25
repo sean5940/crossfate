@@ -17,7 +17,7 @@
   },
   {
     "q": "Can I enter a lunar calendar birthday?",
-    "a": "Yes. Just choose Lunar on the input screen. If you were born in a leap month (an extra month the lunar calendar adds every few years), check the leap month box too. We convert your lunar date to the solar calendar behind the scenes. Because we calculate new moons and solar terms directly instead of relying on a conversion table, we can handle a wider range of years."
+    "a": "Yes. Just choose Lunar on the input screen. If you were born in a leap month (an extra month the lunar calendar adds every few years), check the leap month box too. We convert your lunar date to the solar calendar behind the scenes. We calculate the first day of each lunar month ourselves. For solar terms from 1920 to 2027, we use the times published by the Korea Astronomy and Space Science Institute. For other years, we calculate those ourselves too."
   },
   {
     "q": "Is it OK to send my results link to other people?",
@@ -25,6 +25,6 @@
   },
   {
     "q": "How accurate is it?",
-    "a": "It's meant for fun. We can't prove that fortune-telling works, either. What we do instead is show, right on the page, which traditional interpretation each reading comes from. Open “How did we get here?” under any result to see the reasoning."
+    "a": "It's meant for fun. We can't prove that fortune-telling works, either. When we couldn't find a rule for a reading in the traditional texts, we label it as Crossfate's own interpretation. Open “How did we get here?” under any result to see the reasoning."
   }
 ]

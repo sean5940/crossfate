@@ -29,6 +29,19 @@
  *
  * 2026-12-24 열 해 흐름·영역 덧붙임·애정과 직업 첫 두 문장을 사람마다 나눈 뒤(PR #1120) 결과 골든을 다시 뽑았다.
  * 바뀐 것은 그 글뿐이고 태그·Key·class 는 그대로다. 궁합·초대 골든도 그대로다.
+ *
+ * 2026-12-25 그 뒤에 쌓인 뜻한 변경 다섯을 확인하고 골든 셋을 모두 다시 뽑았다.
+ * - 결과·궁합: 상세 풀이를 구간마다 접고 「관계:」 같은 이름표를 굵게 나눴다(eae20fab, ADR-0084). 풀이 글은 그대로다.
+ * - 결과: 계산 기준 안내의 출생 시각·경도·서머타임 문장이 해외 출생 규칙을 따라 바뀌었다(52203cd5, ADR-0083).
+ *   「해외에서 태어났으면 시도 그날 것으로 봐요」 는 틀린 말이 되어 빠졌다.
+ * - 결과: 신년 운세 입구가 붙었다(e0812b35).
+ * - 궁합: 태어난 계절 별명과 별명 안내 한 줄이 붙었다(bd26ed4d).
+ * - 초대: 입력칸 class 의 순서만 바뀌었다(28002010).
+ *
+ * 2026-12-25 처리방침 3절에 맞춰 결과 골든을 다시 뽑았다. 이 골든은 쿠키 없는 브라우저, 곧 링크를 받은 사람의 화면이다.
+ * 받은 사람에게는 네 기둥·별자리·생명수·태어난 곳을 싣지 않으므로 접힌 구획 안 체계별 요약 네 줄이 안내 한 줄로 바뀌었다.
+ * 그 밖의 태그와 글은 그대로다. 체계별 요약이 접힘 안에 있다는 단언(AC-seo-geo-aeo-018)은 결과를 만든 브라우저의 화면으로 본다.
+ * 같은 날 결과의 비교 접힘 끝에 「사주 계산 방법」 링크 하나를 더하고 결과 골든을 다시 뽑았다. 그 한 줄만 늘었다.
  */
 
 import { JSDOM } from "jsdom";
@@ -36,7 +49,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PROD_ORIGIN } from "../../../integration_test/acceptance/seo-geo-aeo/support/constants";
 import { renderUrl } from "../../../integration_test/acceptance/seo-geo-aeo/support/page-call";
-import { resetRequestHost, setRequestHost } from "../../../integration_test/acceptance/seo-geo-aeo/support/request-host";
+import { resetRequestHost, setRequestCookie, setRequestHost } from "../../../integration_test/acceptance/seo-geo-aeo/support/request-host";
 import { attempt, errorText, stubEnvs } from "../../../integration_test/acceptance/seo-geo-aeo/support/tc-helpers";
 import {
   SEED_INVITE_ID,
@@ -151,14 +164,23 @@ describe("비공개 페이지 골든", () => {
       await expect(withoutShareTagKeys(stripFaqAttrs(htmls[kind] ?? "")), `${kind} 골든`).toMatchFileSnapshot(goldenPath(`private-${kind}.ko.html`));
     }
 
-    // 체계 비교는 접힘 안에만 있다. 결과에는 체계 요약이 반드시 있다. 궁합(이 픽스처는 열기 전이라 체계 이야기가 없다)과
-    // 초대(입력 화면)는 체계 요약이 있다면 모두 접힘 안이어야 한다. 세 페이지 모두 접힘 밖 글에 체계별 비교 문장이 없다.
-    for (const { kind } of KINDS) {
+    // 결과를 만든 브라우저의 화면이다. 체계 요약은 이 화면에만 있다.
+    stubEnvs({ OWNER_SECRET: "golden-private-test" });
+    const { ownerCookieHeader } = await import("@/lib/ownership");
+    setRequestCookie(await ownerCookieHeader([SEED_RESULT_ID]));
+    const owned = await renderUrl(`${PROD_ORIGIN}/result/${SEED_RESULT_ID}`);
+    htmls.owned_result = owned.html ?? "";
+
+    // 체계 비교는 접힘 안에만 있다. 만든 사람의 결과에는 체계 요약이 반드시 있고 받은 사람의 결과에는 없다.
+    // 궁합(이 픽스처는 열기 전이라 체계 이야기가 없다)과 초대(입력 화면)는 체계 요약이 있다면 모두 접힘 안이어야 한다.
+    // 네 화면 모두 접힘 밖 글에 체계별 비교 문장이 없다.
+    for (const kind of [...KINDS.map((page) => page.kind), "owned_result"]) {
       const html = htmls[kind] ?? "";
       const dom = new JSDOM(html);
       const { document } = dom.window;
       const labels = systemLabelElements(document);
-      if (kind === "result") expect(labels.length, "result 체계 요약 요소 수").toBeGreaterThanOrEqual(1);
+      if (kind === "owned_result") expect(labels.length, "만든 사람의 결과 체계 요약 요소 수").toBe(SYSTEM_NAMES.length);
+      if (kind === "result") expect(labels, "받은 사람의 결과 체계 요약").toEqual([]);
       const regions = closedFoldRegions(document);
       for (const el of labels) {
         expect(insideClosedFold(el, regions), `${kind} 체계 요약 "${(el.textContent ?? "").trim()}" 이 닫힌 접힘 안에 있다`).toBe(true);

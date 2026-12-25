@@ -1,0 +1,198 @@
+{
+  "seo": {
+    "title": "Korean Lunar Birthday Calculator: Dates for the Next 10 Years",
+    "description": "Korean lunar birthday converter. See which calendar date a lunar birthday or jesa falls on each year for the next 10 years, and add your family's dates to your phone calendar."
+  },
+  "share": { "title": "Korean lunar birthdays\nand jesa dates", "line": "Ten years of dates for your phone calendar" },
+  "heading": "Korean lunar birthday converter",
+  "today": "Today is lunar month {m}, day {d}",
+  "todayLeap": "Today is leap month {m}, day {d}",
+  "todayNote": "{date} in Korea",
+  "month": {
+    "title": "Korean lunar calendar, {yearMonth}",
+    "legend": "The filled square is today in Korea. The small numbers are lunar dates.",
+    "today": "today",
+    "link": "See all twelve months of 2027"
+  },
+  "faq": {
+    "title": "Common questions",
+    "source": "Source:",
+    "items": [
+      {
+        "q": "Why does a Korean lunar birthday move every year?",
+        "a": "Some Korean families keep a parent's birthday by the lunar calendar. Twelve lunar months are about 11 days shorter than a calendar year, so the date shifts. Enter the lunar month and day once to see ten years of dates."
+      },
+      {
+        "q": "What is jesa?",
+        "a": "Jesa is a memorial rite, with food, held each year on the lunar date a family member died."
+      },
+      {
+        "q": "Is jesa on the day of the death or the night before?",
+        "a": "A Korean encyclopedia says the rite is held at the earliest hour of the day of the death. To do that around midnight, a family gathers the night before. Families who moved it to the evening may gather on the evening of the day itself. Choose what your family does.",
+        "source": { "title": "Encyclopedia of Korean Folk Culture, \"Gijesa\" (in Korean)", "url": "https://folkency.nfm.go.kr/topic/detail/72" }
+      },
+      {
+        "q": "What if the lunar month has no 30th day?",
+        "a": "A lunar month has 29 or 30 days. Between {first} and {last}, day 30 of lunar month 8 exists only in {clampYears}. In the other years this page uses day 29."
+      },
+      {
+        "q": "What if the birthday is in a leap month?",
+        "a": "The same leap month comes back only after many years. After {leapPrev}, leap month 6 comes next in {leapNext}. In between, this page uses the same day of the regular month 6. On Jeju Island there is a custom of marking both months when the leap month returns.",
+        "source": { "title": "Encyclopedia of Korean Culture, \"Yundal\" (in Korean)", "url": "https://encykorea.aks.ac.kr/Article/E0042264" }
+      },
+      {
+        "q": "Why does the date appear twice in one year, or not at all?",
+        "a": "Lunar months 11 and 12 run across the new year. In {twiceYear}, day 3 of lunar month 12 falls on both {twiceA} and {twiceB}. In {noneYear} it does not fall at all."
+      },
+      {
+        "q": "Why is a Chinese lunar calendar one day off?",
+        "a": "A lunar month starts on the day of the new moon. Korea is one hour ahead of China, so the two calendars sometimes start a month on different days. Day 7 of lunar month 9 in 2026 is October 17 in Korea and October 16 in China."
+      }
+    ],
+    "basis": "We checked every lunar month from 1920 to 2030 against the calendar of the Korea Astronomy and Space Science Institute. Later dates are calculated the same way."
+  },
+  "more": {
+    "title": "Keep reading",
+    "calendar": "Korean calendar 2027",
+    "iljin": "Today's Iljin",
+    "age": "Korean age",
+    "taekil": "Find a good day with Taekil"
+  },
+  "entry": { "title": "Korean lunar birthdays and jesa", "note": "Add ten years of dates to your phone calendar" },
+  "tool": {
+    "convert": {
+      "legend": "Date to convert",
+      "lead": "Not sure if it is lunar? You will see both.",
+      "year": "Year",
+      "month": "Month",
+      "day": "Day",
+      "answers": "Choose the date to follow for ten years",
+      "ifLunar": "If lunar",
+      "ifLeap": "If leap",
+      "ifSolar": "If solar",
+      "toSolar": "{date}",
+      "toLunar": "lunar {year}, month {m}, day {d}",
+      "toLunarLeap": "lunar {year}, leap month {m}, day {d}",
+      "leap": "It is in a leap month",
+      "errors": {
+        "parts": "Enter a month from 1 to 12 and a day from 1 to 31.",
+        "early": "Years start at 1912. For an earlier year, enter only the lunar month and day.",
+        "late": "Years go up to 2050. For a date that repeats every year, enter only the lunar month and day.",
+        "length": "Lunar month {m} of {year} has only {n} days.",
+        "day31": "A lunar month has 30 days at most.",
+        "leapMonth": "There is no leap month {m} between 1900 and 2100. Please check the date."
+      }
+    },
+    "ten": {
+      "chuseok": "Chuseok falls on these dates",
+      "title": "{lunar}: ten years of dates",
+      "columns": { "year": "Year", "date": "Calendar date" },
+      "none": "None",
+      "clamped": "Day 29",
+      "leap": "Leap",
+      "year": "{year}",
+      "short": "{mon} {d}",
+      "leftover": "Still to come this year: {date}.",
+      "clampedNote": "\"Day 29\" marks a year when that lunar month has only 29 days, so we used the last day. If your family has its own rule, follow that.",
+      "comma": ", ",
+      "missing": "No date falls in {years}, because it slips into January of the next year.",
+      "chinese": "By the Chinese lunar calendar it is {dates}. Calendars that use Chinese lunar dates may show that day.",
+      "nextLeap": "The next leap month {m} is in {year}.",
+      "noLeap": "Leap month {m} does not come again through 2100.",
+      "leapRule": {
+        "legend": "When the leap month returns, use",
+        "note": "In years without the leap month, we use the same day of the regular month.",
+        "plain": "Regular month",
+        "leap": "Leap month",
+        "both": "Both"
+      }
+    },
+    "phone": {
+      "button": "Add to phone calendar",
+      "countOne": "Adds {n} dates for {lunar}.",
+      "countFamily": "Adds {n} dates for {people}.",
+      "people": ["1 person", "2 people", "3 people", "4 people", "5 people", "6 people", "7 people", "8 people", "9 people", "10 people", "11 people", "12 people"],
+      "hints": {
+        "ios": "When a window opens, tap Add All.",
+        "ios_chrome": "Open this page in Safari to add the dates straight to your calendar.",
+        "android": "Open the downloaded file and choose your calendar app.",
+        "desktop": "In Google Calendar, open Settings, then Import, and choose this file."
+      },
+      "done": "Your calendar file with {n} dates is ready.",
+      "again": "If you added these dates before, they may show twice. Delete the old ones first.",
+      "calendarName": "Korean family dates"
+    },
+    "inApp": {
+      "note": "To add dates to your phone calendar, open this page in Safari or Chrome. Dates you enter here will not carry over.",
+      "open": "Open in browser",
+      "kakao": "If nothing opens, use the menu at the bottom to open this page in another browser.",
+      "other": "Use the menu to open this page in another browser."
+    },
+    "family": {
+      "heading": "Your family's birthdays and jesa",
+      "empty": "Add your parents' lunar birthdays and any jesa, then put them all in your calendar together.",
+      "open": "Add to family dates",
+      "formTitle": "Date to add",
+      "name": "Who is it for?",
+      "namePlaceholder": "Mom",
+      "nameNote": "Mom or Halmoni is enough. No real name needed.",
+      "kind": "What is it?",
+      "kinds": { "birthday": "Birthday", "jesa": "Jesa" },
+      "month": "Lunar month",
+      "day": "Lunar day",
+      "solarNote": "If you only know the solar date, convert it at the top first.",
+      "jesaNote": "Enter the lunar date of the death. If you entered the date your family already calls the jesa day, leave this on \"Evening of the day\".",
+      "eve": { "legend": "When do you gather?", "same": "Evening of the day", "eve": "Night before" },
+      "add": "Add this date",
+      "missingDate": "Enter the lunar month and day.",
+      "full": "You can add up to twelve dates. Remove one to add another.",
+      "added": "Added: {title}.",
+      "removed": "Removed: {title}.",
+      "remove": "Remove {title}",
+      "next": "Next: {date}",
+      "rules": { "eve": "gather the night before", "leap": "leap month when there is one", "both": "both months when there is a leap month", "plain": "always the regular month" },
+      "yearTitle": "{year} ({n})",
+      "none": "No date falls in this year.",
+      "notes": { "clamped": "The month has only 29 days, so this is the last day", "eve": "The day of the death is the next day", "plain": "No leap month this year, so this is the regular month" },
+      "solarDates": "For birthdays kept by the solar calendar, use the yearly repeat in your phone calendar.",
+      "keep": "Keep these on this browser",
+      "keepNote": "Names and dates are never sent to our server. If you turn this on, they stay only in this browser. Browsers can clear old data, so add the dates to your calendar or print them.",
+      "clear": "Delete everything",
+      "cleared": "All names and dates are deleted."
+    },
+    "event": {
+      "birthday": "{name}'s birthday",
+      "elderBirthday": "{name}'s birthday",
+      "jesa": "Jesa for {name}",
+      "birthdayOnly": "Birthday",
+      "jesaOnly": "Jesa",
+      "elders": [],
+      "line": "{date}: {title} ({lunar})",
+      "summary": "{title} ({lunar})",
+      "lunar": "lunar month {m}, day {d}",
+      "lunarLeap": "lunar leap month {m}, day {d}",
+      "shortLunar": "lunar {m}.{d}",
+      "shortLunarLeap": "lunar leap {m}.{d}"
+    },
+    "send": {
+      "title": "Send one year to your family",
+      "year": "Year to send",
+      "head": "Our family's Korean lunar dates in {year}",
+      "line": "{date}: {title} ({lunar})",
+      "note": "The message includes the names and dates.",
+      "words": {
+        "send": "Send",
+        "copy": "Copy",
+        "copied": "Copied. Paste it into your chat.",
+        "copyFailed": "Could not copy. Press and hold the text below to copy it."
+      }
+    },
+    "print": {
+      "button": "Print on one page",
+      "title": "Our family's Korean lunar dates, {first} to {last}",
+      "person": "Who",
+      "cell": "{mon} {d} {weekday}",
+      "footer": "crossfate.app/en/lunar"
+    }
+  }
+}

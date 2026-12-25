@@ -469,7 +469,8 @@ const EVENT_KEYS: Readonly<Record<string, readonly string[]>> = {
   tojeong_form_view: [],
   tojeong_result_view: ["calendar_input", "year"],
   tojeong_month_view: [],
-  ddi_result_view: ["basis_split", "samjae"],
+  // 2026-12-25 처리방침에 맞춰 삼재 단계와 입춘 갈림을 뺐다. 태어난 해를 좁히는 값이다.
+  ddi_result_view: [],
 };
 
 const OWN_EVENT = /^(newyear|tojeong|ddi)_/;
@@ -516,7 +517,7 @@ describe("신년 화면 이벤트", () => {
           const input = isYearOnly(sample) ? "birth_year" : "birth_date";
           expect(named(probe, "newyear_result_view"), where).toEqual(times({ lang: locale, input }));
           expect(named(probe, "newyear_content_view"), where).toEqual(times({ surface: "result", lang: locale }));
-          expect(named(probe, "ddi_result_view"), where).toEqual(times({ samjae: stageOf(sample.ipchun), basis_split: "false" }));
+          expect(named(probe, "ddi_result_view"), where).toEqual(times({}));
           // 이벤트 타입이 `year` 를 글자로 정해 숫자 2027 이 아니라 "2027" 로 견준다.
           const tojeong = isYearOnly(sample) ? [] : times({ year: "2027", calendar_input: "lunar" });
           expect(named(probe, "tojeong_result_view"), where).toEqual(tojeong);

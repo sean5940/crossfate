@@ -7,10 +7,14 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
+    "./anniversary": "./src/anniversary/index.ts",
     "./birth-year": "./src/birth-year/index.ts",
     "./birth-year/age": "./src/birth-year/age.ts",
     "./date-tools": "./src/date-tools.ts",
+    "./korean-name": "./src/korean-name/index.ts",
+    "./korean-name/names": "./src/korean-name/names.ts",
     "./sinsal": "./src/sinsal/index.ts",
+    "./zodiac-match": "./src/zodiac-match/index.ts",
     "./internal/corrections": "./src/internal/corrections.ts",
     ".": "./src/index.ts"
   },

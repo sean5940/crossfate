@@ -114,7 +114,8 @@ export interface AnalyticsEventParamMap {
   // 거르기가 글자 값만 받아 해를 글자로 둔다.
   tojeong_result_view: { year: "2027"; calendar_input: "solar" | "lunar" };
   tojeong_month_view: Record<string, never>;
-  ddi_result_view: { samjae: "none" | "deul" | "nul" | "nal"; basis_split: "true" | "false" };
+  // 삼재 단계와 입춘 갈림은 태어난 해를 좁히므로 싣지 않는다. 이벤트 수만 센다.
+  ddi_result_view: Record<string, never>;
   // 가족 띠·삼재 화면과 신년 입력 화면으로 가는 입구다. 이름표·태어난 해·띠·사람 수는 담지 않는다.
   newyear_family_view: { lang: NewyearLocale };
   newyear_family_result: { lang: NewyearLocale };
@@ -181,7 +182,7 @@ export const ANALYTICS_EVENT_PARAMS = {
   tojeong_form_view: [],
   tojeong_result_view: ["year", "calendar_input"],
   tojeong_month_view: [],
-  ddi_result_view: ["samjae", "basis_split"],
+  ddi_result_view: [],
   newyear_family_view: ["lang"],
   newyear_family_result: ["lang"],
   newyear_entry_click: ["place", "lang"],
@@ -246,7 +247,6 @@ export const ANALYTICS_EVENT_PARAM_VALUES: Readonly<
   newyear_cross_view: { kind: ["tojeong", "ddi"], lang: NEWYEAR_LOCALES },
   newyear_cross_click: { kind: ["tojeong", "ddi"], lang: NEWYEAR_LOCALES },
   tojeong_result_view: { year: ["2027"], calendar_input: ["solar", "lunar"] },
-  ddi_result_view: { samjae: ["none", "deul", "nul", "nal"], basis_split: ["true", "false"] },
   newyear_family_view: { lang: NEWYEAR_LOCALES },
   newyear_family_result: { lang: NEWYEAR_LOCALES },
   newyear_entry_click: { place: NEWYEAR_ENTRY_PLACES, lang: NEWYEAR_LOCALES },
@@ -318,8 +318,11 @@ export function sanitizeEventParams<E extends AnalyticsEventName>(
   return sanitized;
 }
 
-/** 아이디가 따라붙는 경로 키워드. 이 목록 밖 경로의 아이디는 지우지 못하므로 새 이벤트 자리가 생기면 함께 고친다. */
-const ID_FOLLOWS = new Set(["result", "match", "group", "report", "checkout", "payment", "invite", "r", "bell"]);
+/**
+ * 아이디가 따라붙는 경로 키워드다. `r` 은 신년 공유, `s` 는 뽑기 공유다.
+ * 이 목록 밖 경로의 아이디는 지우지 못한다. 새 쪽을 만들면 `page-url-ids.test.ts` 가 떨어져 알려 준다.
+ */
+const ID_FOLLOWS = new Set(["result", "match", "group", "report", "checkout", "payment", "invite", "r", "s", "bell"]);
 
 export function sanitizePageUrl(href: string, siteOrigin: string): string {
   if (href === "") return "";

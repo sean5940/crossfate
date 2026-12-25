@@ -17,19 +17,21 @@ describe("FEATURE_ENTRIES", () => {
     expect(FEATURE_ENTRIES.flatMap(({ covers }) => covers).sort()).toEqual([...FEATURE_EXPRESSION_KEYS].sort());
   });
 
-  it("입구 다섯이 정한 순서로 주소와 Key 를 갖는다", () => {
+  it("입구 일곱이 정한 순서로 주소와 Key 를 갖는다", () => {
     expect(FEATURE_ENTRIES.map(({ key, path, uxKey }) => [key, path, uxKey])).toEqual([
       ["newyear", "/newyear", "ux.crossfate_s3_design_md.01.feature_newyear"],
       ["manseryeok", "/manse", "ux.crossfate_s3_design_md.01.feature_manseryeok"],
       ["iljin", "/iljin", "ux.crossfate_s3_design_md.01.feature_iljin"],
       ["taekil", "/taekil", "ux.crossfate_s3_design_md.01.feature_taekil"],
       ["age", "/age", "ux.birth_year.01.home_entry"],
+      ["zodiac_match", "/zodiac-match", "ux.zodiac_match.01.home_entry"],
+      ["korean_name", "/korean-name", "ux.korean_name.01.home_entry"],
     ]);
   });
 });
 
 describe("openFeatureEntries", () => {
-  it("열린 언어마다 입구 넷이 그 언어 주소로 열리고 나이 계산기는 한국어에만 열린다", () => {
+  it("열린 언어마다 입구 넷이 그 언어 주소로 열리고 나이 계산기는 한국어에만, 띠 궁합은 한국어와 영어와 일본어에, 한국 이름은 영어와 일본어에만 열린다", () => {
     const all: readonly OperatorLocale[] = ["ko", "en", "ja", "zh-hant", "th", "vi"];
     for (const locale of all) {
       const prefix = locale === "ko" ? "" : `/${locale}`;
@@ -39,6 +41,8 @@ describe("openFeatureEntries", () => {
         ["iljin", `${prefix}/iljin`],
         ["taekil", `${prefix}/taekil`],
         ...(locale === "ko" ? [["age", "/age"]] : []),
+        ...(["ko", "en", "ja"].includes(locale) ? [["zodiac_match", `${prefix}/zodiac-match`]] : []),
+        ...(["en", "ja"].includes(locale) ? [["korean_name", `${prefix}/korean-name`]] : []),
       ]);
     }
   });

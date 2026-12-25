@@ -18,11 +18,12 @@ import {
   KrWeave,
 } from "@/components/newyear/kr-ui";
 import { fillCopy, newyearDdiCopy, newyearMonthLabel } from "@/components/newyear/newyear-copy";
+import { MatchEntry } from "@/components/zodiac-match/MatchEntry";
 import cardCopy from "@/i18n/newyear-card.json";
 import { isNewyearCardLocale } from "@/i18n/newyear-card-locales";
 import type { NewyearLocale } from "@/i18n/newyear-locales";
 import { cardHash } from "@/lib/newyear/card-link";
-import { ageInTargetYear, type DdiSlug } from "@/server/newyear/constants";
+import { ageInTargetYear, ddiSlugOf, type DdiSlug } from "@/server/newyear/constants";
 import {
   birthGanjiName,
   ddiStoryCopy,
@@ -98,7 +99,10 @@ export function DdiWhyPiece({ locale, branch, why }: { locale: NewyearLocale; br
         {why.title}
       </h2>
       <DdiTieScene locale={locale} branch={branch} className="mt-4 min-[1100px]:col-start-1 min-[1100px]:row-span-2 min-[1100px]:row-start-1 min-[1100px]:mt-0" />
-      <p className={`${KR_BODY} mt-4 min-[1100px]:col-start-2 min-[1100px]:mt-3 min-[1100px]:self-start`}>{joinSentences(locale, why.sentences)}</p>
+      <div className="mt-4 min-[1100px]:col-start-2 min-[1100px]:mt-3 min-[1100px]:self-start">
+        <p className={KR_BODY}>{joinSentences(locale, why.sentences)}</p>
+        <MatchEntry locale={locale} slug={ddiSlugOf(branch)} uxKey={uxKey("to_match")} className="mt-2" />
+      </div>
     </KrPiece>
   );
 }

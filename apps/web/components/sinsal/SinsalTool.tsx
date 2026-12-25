@@ -1,6 +1,7 @@
 /** 신살 찾기 도구 쪽이다(`/sinsal`). 패와 서른두 이름의 표는 서버가 그려서 스크립트가 없어도 읽힌다. */
 import type { JSX } from "react";
 
+import { MethodLink } from "@/components/method/MethodLink";
 import { KR_BODY, KR_DISPLAY, KR_HEADLINE } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
@@ -74,9 +75,14 @@ export function SinsalTool({ locale, shared, pageUrl, kakaoKey }: { locale: Sins
             <KindTable ux={UX} />
           </section>
 
-          <Button href="/manse" variant="secondary" uxKey={key("to_manse")} className="max-w-[480px]">
-            만세력에서 여덟 글자 자세히 보기
-          </Button>
+          <div>
+            <Button href="/manse" variant="secondary" uxKey={key("to_manse")} className="max-w-[480px]">
+              만세력에서 여덟 글자 자세히 보기
+            </Button>
+            <p className="mt-2">
+              <MethodLink locale="ko" hours uxKey={key("to_hours")} />
+            </p>
+          </div>
         </div>
       </SinsalProvider>
     </SinsalFrame>

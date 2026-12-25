@@ -9,6 +9,8 @@ import type { Metadata } from "next";
 
 import { samjaeSignsIn } from "@crossfate/engines/birth-year";
 import { computeManseTable } from "@crossfate/engines/date-tools";
+import { KOREAN_NAMES, type KoreanName } from "@crossfate/engines/korean-name/names";
+import { verdictOf } from "@crossfate/engines/zodiac-match";
 import { typeNames } from "@crossfate/narrate";
 
 import { dateWords } from "@/components/date-tools/messages";
@@ -17,25 +19,42 @@ import { calendarCopy } from "@/content/calendar";
 import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import { STEM_ELEMENT, stemIdOf, type Stem } from "@/content/date-tools/codes";
 import { manseDayCopy } from "@/content/date-tools/manse/day";
+import { koreanNameCopy, koreanNameHowCopy, koreanNameTexts } from "@/content/korean-name";
+import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
+import { methodCopy } from "@/content/method";
+import { lunarCopy } from "@/content/lunar";
 import type { TypePageLocale } from "@/content/type-pages/locales";
 import { abroadYearCopy } from "@/content/year-abroad";
+import { zodiacMatchUi } from "@/content/zodiac-match";
+import { zodiacCopy } from "@/content/zodiac";
 import { isAbroadYearLocale, isBirthYearLocale, type BirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
+import { isKoreanNameIndexedLocale, type KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
+import { isLunarLocale } from "@/i18n/lunar-locales";
 import { getMessages } from "@/i18n/messages";
+import type { ZodiacMatchLocale } from "@/i18n/zodiac-match-locales";
+import { isMethodLocale } from "@/i18n/method-locales";
+import { isZodiacLocale } from "@/i18n/zodiac-locales";
 import { compareNames, findCompare } from "@/lib/compareGuide";
 import { DATE_TOOL_ENTRIES, type DateTool } from "@/lib/date-tools/entries";
 import { EXAMPLE_BIRTH } from "@/lib/date-tools/manse-example";
 import { dayCardFile } from "@/lib/date-tools/shared-day";
 import { sonnalMonthOf, type SonnalMonth } from "@/lib/date-tools/sonnal";
+import { koreanNameHref } from "@/lib/korean-name/address";
+import { nameWords } from "@/lib/korean-name/card-name";
 import { CARD_SLUGS } from "@/lib/sinsal/cards";
 import { findGuide as findSystem } from "@/lib/systemGuide";
+import { FIRST_PAIR, type ZodiacPair } from "@/lib/zodiac-match/address";
+import { pairVars } from "@/lib/zodiac-match/words";
 import { birthYearPack } from "@/server/birth-year/packs";
 import { yearNames } from "@/server/birth-year/view";
 import { CALENDAR_MONTHS, isRestDay } from "@/server/calendar/year-calendar";
 import { sonnalCalendar, sonnalMonthName } from "@/server/date-tools/sonnal";
+import { methodExample, PILLAR_ORDER } from "@/server/method/example";
 import { DDI_SLUGS, ddiSlugOf, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
 import { isOmikujiLocale } from "@/server/omikuji/paths";
+import { signNames } from "@/server/zodiac-match/names";
 
 import type { SiteLocale } from "./locales";
 import { publicPageHeading, publicPageTitle } from "./page-seo";
@@ -142,6 +161,7 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
     };
   },
   newyear: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: [ddiOfYear(NEWYEAR_TARGET_YEAR)] } }),
+  newyear_tojeong: (page, locale) => ({ ...headed(page, locale), art: { kind: "book" } }),
   newyear_family: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: ["tiger", "rabbit", "goat"] } }),
   newyear_ddi_index: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: ["horse", "goat", "ox"] } }),
   newyear_card: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: ["goat"] } }),
@@ -177,6 +197,10 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
     const { yearName, yearLine } = BIRTH_YEAR_CARDS[locale];
     return { ...base, title: brokenAround(heading, fmt(yearName, { year: slugOf(page) })), line: yearLine };
   },
+  zodiac: (page, locale) => {
+    if (!isZodiacLocale(locale)) throw new Error(`${locale} 의 띠 순서 글이 없습니다`);
+    return { file: fileOf(page), ...zodiacCopy(locale).share, art: { kind: "ddi", slugs: ["rat", "ox", "tiger"] } };
+  },
   samjae: (page, locale) => ({
     file: fileOf(page),
     ...(isBirthYearLocale(locale) ? BIRTH_YEAR_CARDS[locale].samjae : { title: publicPageHeading(page, locale) }),
@@ -203,6 +227,25 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
     line: "생년월일만 넣으면 찾아 드려요",
     art: { kind: "sinsal", slugs: CARD_SLUGS.filter((slug) => slug === page.slug) },
   }),
+  korean_name: (page, locale) => {
+    const lang = nameLocaleOf(locale);
+    return { file: fileOf(page), title: koreanNameCopy(lang).page.title, line: KOREAN_NAME_ENTRY[lang].desc, art: nameArt(koreanNameOf(TOOL_CARD_NAME), lang) };
+  },
+  korean_name_how: (page, locale) => {
+    const lang = nameLocaleOf(locale);
+    return { file: fileOf(page), title: koreanNameHowCopy(lang).title, art: nameArt(koreanNameOf(HOW_CARD_NAME), lang) };
+  },
+  zodiac_match_index: (page, locale) => ({ ...headed(page, locale), art: { kind: "pair", ...FIRST_PAIR } }),
+  zodiac_match: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: DDI_SLUGS.filter((slug) => slug === page.slug) } }),
+  method: (page, locale) => {
+    if (!isMethodLocale(locale)) throw new Error(`${locale} 의 사주 계산 방법 글이 없습니다`);
+    const { pillars } = methodExample("seoul");
+    return { file: fileOf(page), ...methodCopy(locale).share, art: { kind: "types", pillars: PILLAR_ORDER.map((name) => pillars[name]) } };
+  },
+  lunar: (page, locale) => {
+    if (!isLunarLocale(locale)) throw new Error(`${locale} 의 음력 글이 없습니다`);
+    return { file: fileOf(page), ...lunarCopy(locale).share, art: chuseokMonthArt(dateToolCopy(locale)) };
+  },
   guide_index: (page, locale) => ({ file: fileOf(page), title: publicPageTitle(page, locale), art: { kind: "book" } }),
   guide: (page, locale) => ({ file: fileOf(page), title: guideCardTitle(publicPageTitle(page, locale), locale), art: { kind: "book" } }),
 };
@@ -217,6 +260,54 @@ function guideCardTitle(title: string, locale: SiteLocale): string {
   if (locale === "th") return title.split(" ")[0] ?? title;
   const heads = [/^.+?[?？](?=.)/, /^.{15,}?(?=: )/, /^[^:]+?(?=は?、|, )/];
   return heads.map((form) => form.exec(title)?.[0]).find((found) => found !== undefined) ?? title;
+}
+
+/** 도구 쪽과 짓는 법 쪽의 그림에 놓는 이름이다. 도구 쪽은 첫 화면 가운데의 보기 카드와 같다. */
+const TOOL_CARD_NAME = 123;
+const HOW_CARD_NAME = 42;
+
+function koreanNameOf(id: number): KoreanName {
+  const name = KOREAN_NAMES.find((one) => one.id === id);
+  if (name === undefined) throw new Error(`${id}번 이름이 없습니다`);
+  return name;
+}
+
+function nameLocaleOf(locale: SiteLocale): KoreanNameIndexedLocale {
+  if (!isKoreanNameIndexedLocale(locale)) throw new Error(`${locale} 의 한국 이름 글이 없습니다`);
+  return locale;
+}
+
+function nameArt(name: KoreanName, locale: KoreanNameIndexedLocale): ShareArt {
+  const { reading, sound, meaning } = nameWords(name, locale, koreanNameTexts(locale));
+  return { kind: "name", id: name.id, locale, words: [reading, sound, meaning, koreanNameCopy(locale).card.invite, `crossfate.app${koreanNameHref(locale)}`] };
+}
+
+/** 받은 이름 카드 주소의 그림이다. 카드 모양 셋이 한 장을 함께 쓴다. */
+export function nameShareCard(name: KoreanName, locale: KoreanNameIndexedLocale): ShareCard {
+  const { reading, meaning } = nameWords(name, locale, koreanNameTexts(locale));
+  return { file: `name-${name.id}`, title: fmt(koreanNameCopy(locale).received.image, { name: reading }), line: meaning, art: nameArt(name, locale) };
+}
+
+/** `url` 을 적지 않아 받은 주소 그대로 다시 전해진다. */
+export function nameCardPreview(name: KoreanName, locale: KoreanNameIndexedLocale, text: SharePreviewText): Pick<Metadata, "openGraph" | "twitter"> {
+  return withText(nameShareCard(name, locale), locale, text, undefined);
+}
+
+/** 받은 띠 궁합 주소의 그림이다. 나와 상대가 바뀐 두 주소가 한 장을 함께 쓴다. */
+export function pairShareCard({ a, b }: ZodiacPair, locale: ZodiacMatchLocale): ShareCard {
+  const [low, high] = [Math.min(a, b), Math.max(a, b)];
+  const { pair, said } = zodiacMatchUi(locale);
+  return {
+    file: `zodiac-pair-${low + 1}-${high + 1}`,
+    title: fmt(pair, pairVars(signNames(locale), low, high)),
+    line: said[verdictOf(low, high)],
+    art: { kind: "pair", a: low, b: high },
+  };
+}
+
+/** `url` 을 적지 않아 받은 주소 그대로 다시 전해진다. */
+export function pairCardPreview(pair: ZodiacPair, locale: ZodiacMatchLocale, text: SharePreviewText): Pick<Metadata, "openGraph" | "twitter"> {
+  return withText(pairShareCard(pair, locale), locale, text, undefined);
 }
 
 function dateToolArt(tool: DateTool, copy: DateToolCopy): ShareArt {
@@ -292,6 +383,12 @@ function seollalMonthArt({ date }: DateToolCopy): ShareArt {
     length: days.length,
     marked: days.filter(isRestDay).map(({ day }) => day),
   };
+}
+
+/** 2027년 추석(음력 8월 15일)을 칠한 9월 달력이다. */
+function chuseokMonthArt({ date }: DateToolCopy): ShareArt {
+  const days = CALENDAR_MONTHS[8]?.days ?? [];
+  return { kind: "month", label: dateWords(date, "2027-09").month, firstWeekday: days[0]?.weekday ?? 0, length: days.length, marked: [15] };
 }
 
 /** 그 페이지의 공유 그림 내용이다. 그림을 그리는 스크립트와 시험도 이 함수를 읽는다. */

@@ -52,6 +52,7 @@ const SEGMENT_PAGES: Record<string, { dir: string; param?: string }> = {
   taekil: { dir: "taekil" },
   age: { dir: "age" },
   samjae: { dir: "samjae" },
+  zodiac: { dir: "zodiac" },
   year: { dir: "year/[year]", param: "year" },
 };
 
@@ -79,6 +80,15 @@ export function pageCall(url: string): PageTarget {
     return { module: `${APP}/age/[year]/page.tsx`, params: { locale, year: tail } };
   }
 
+  if (head === "method" && tail === undefined) return { module: `${APP}/method/page.tsx`, params: { locale } };
+  if (head === "korean-name" && more.length === 0) {
+    return { module: tail === "how" ? `${APP}/korean-name/how/page.tsx` : `${APP}/korean-name/page.tsx`, params: { locale } };
+  }
+  if (head === "zodiac-match" && more.length === 0) {
+    if (tail === undefined) return { module: `${APP}/zodiac-match/page.tsx`, params: { locale } };
+    return { module: `${APP}/zodiac-match/[slug]/page.tsx`, params: { locale, slug: tail } };
+  }
+  if (head === "lunar" && tail === undefined) return { module: `${APP}/lunar/page.tsx`, params: { locale } };
   if (head === "sinsal" && more.length === 0) {
     if (tail === undefined) return { module: `${APP}/sinsal/page.tsx`, params: { locale } };
     return { module: `${APP}/sinsal/[slug]/page.tsx`, params: { locale, slug: tail } };
@@ -95,6 +105,9 @@ export function pageCall(url: string): PageTarget {
   }
   if (head === "newyear" && tail === "card" && more.length === 0) {
     return { module: `${APP}/newyear/card/page.tsx`, params: { locale } };
+  }
+  if (head === "newyear" && tail === "tojeong" && more.length === 0) {
+    return { module: `${APP}/newyear/tojeong/page.tsx`, params: { locale } };
   }
   if (head === "newyear" && tail === "family" && more.length === 0) {
     return { module: `${APP}/newyear/family/page.tsx`, params: { locale } };

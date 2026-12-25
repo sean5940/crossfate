@@ -6,10 +6,16 @@ import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { kitAlt } from "@/components/newyear/newyear-copy";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
+import { ZODIAC_MATCH_ENTRY } from "@/content/zodiac-match/entry";
+import { lunarCopy } from "@/content/lunar";
+import { zodiacCopy } from "@/content/zodiac";
 import type { BirthYearLocale } from "@/i18n/birth-year-locales";
 import { fmt } from "@/i18n/format";
 import { publicPath } from "@/i18n/public-path";
 import { AGE_PATH, ageYearPath, hasAgeYear, SAMJAE_PATH, yearInfoPath } from "@/lib/birth-year/years";
+import { ZODIAC_MATCH_PATH } from "@/lib/zodiac-match/paths";
+import { LUNAR_PATH } from "@/lib/lunar/paths";
+import { ZODIAC_PATH } from "@/lib/zodiac/paths";
 import { birthYearPack } from "@/server/birth-year/packs";
 import { ageIndexView, signFacts, turnTable, type AgeIndexView } from "@/server/birth-year/view";
 import { NEWYEAR_TARGET_YEAR } from "@/server/newyear/constants";
@@ -169,8 +175,11 @@ export function AgeIndex({ locale, now }: { locale: BirthYearLocale; now: Date }
         uxKey={key}
         first={{ key: "newyear", href: "/newyear", label: fmt(copy.nav.newyear, { year: NEWYEAR_TARGET_YEAR }) }}
         rest={[
+          { key: "lunar", href: LUNAR_PATH, label: lunarCopy(locale).entry.title },
           { key: "samjae", href: SAMJAE_PATH, label: view.links.samjae },
+          { key: "zodiac", href: ZODIAC_PATH, label: zodiacCopy(locale).entry },
           { key: "year", href: yearInfoPath(view.links.yearInfo.year), label: view.links.yearInfo.label },
+          { key: "zodiac_match", href: ZODIAC_MATCH_PATH, label: ZODIAC_MATCH_ENTRY[locale].name },
           { key: "birth", href: "/birth", label: copy.nav.birth },
           { key: "match", href: "/birth?start=match", label: copy.nav.match },
         ]}

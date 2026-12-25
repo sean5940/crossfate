@@ -2,13 +2,16 @@
 /**
  * 시드 난수 생성기 0곳 인수 시험(TC-011).
  *
- * - 운영 소스: `apps/web` 전체에서 찾는다. 그림·소리 만드는 스크립트(`apps/web/scripts`)·단위 시험·시험 지원은 대상 밖이다.
+ * - 운영 소스: `apps/web` 전체에서 이름을 찾는다. 그림·소리 만드는 스크립트(`apps/web/scripts`)·단위 시험·시험 지원은 대상 밖이다.
  * - 번들: 시험용 운영 빌드(`support/web.ts`)의 `.next/static`(클라이언트 청크)과 `.next/server`(발급 경로 포함)를 읽는다.
  *   `.open-next` 는 Workers 배포 때만 만들어 `.next/server` 로 대신한다(impl 문서 판정 요약).
+ * - 이름은 번들 전체에서 찾는다. 상수는 테스트 계획대로 뽑기 화면이 받는 청크(늦게 받는 장면 청크 포함)와 발급 경로에서 찾는다.
+ *   빌드 전체에서 상수를 찾던 때는 뽑기와 상관없는 이름 카드 그림의 무늬(`lib/korean-name/card/paint.ts`, 0d927bd5)가 걸렸다.
+ *   같은 카드를 늘 같은 그림으로 그리려고 씨앗을 쓰는 코드이고 약속(AC-epic-20261220-004)의 범위 밖이다.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -61,30 +64,63 @@ function sourceHits(): string[] {
   }
 }
 
-function bundleHits(files: readonly string[]): string[] {
+function nameHits(files: readonly string[]): string[] {
   return files.flatMap((file) => {
     const text = readFileSync(file, "utf8");
-    const names = SEEDED_NAMES.filter((name) => text.includes(name));
-    // three 의 MathUtils.seededRandom 이 같은 상수를 쓴다. three 청크에서는 상수를 세지 않고 이름만 본다.
-    const isThree = THREE_MARKERS.some((marker) => text.includes(marker));
-    const constantHit = !isThree && SEEDED_CONSTANT.test(text);
-    return [...names, ...(constantHit ? ["0x6D2B79F5"] : [])].map((hit) => `${file}: ${hit}`);
+    return SEEDED_NAMES.filter((name) => text.includes(name)).map((name) => `${file}: ${name}`);
   });
+}
+
+const isThree = (text: string) => THREE_MARKERS.some((marker) => text.includes(marker));
+
+function constantHits(files: readonly string[]): string[] {
+  return files.filter((file) => {
+    const text = readFileSync(file, "utf8");
+    // three 의 MathUtils.seededRandom 이 같은 상수를 쓴다. three 청크에서는 상수를 세지 않는다.
+    return !isThree(text) && SEEDED_CONSTANT.test(text);
+  });
+}
+
+/** `entries` 가 이름을 적은 청크를 끝까지 따라가 모은다. 늦게 받는 청크도 부르는 쪽 청크에 이름이 적혀 있다. */
+function chunksFrom(entries: readonly string[], chunks: readonly string[]): string[] {
+  const reached = new Set<string>();
+  const queue = [...entries];
+  for (let file = queue.pop(); file !== undefined; file = queue.pop()) {
+    const text = readFileSync(file, "utf8");
+    for (const chunk of chunks) {
+      if (reached.has(chunk) || !text.includes(basename(chunk))) continue;
+      reached.add(chunk);
+      queue.push(chunk);
+    }
+  }
+  return [...reached];
 }
 
 describe("epic-20261220 시드 난수 생성기", () => {
   it("TC-epic-20261220-011 발급 코드와 뽑기 화면 번들에 시드 난수 생성기를 부르는 곳이 0곳이다", () => {
     expect(sourceHits()).toEqual([]);
 
-    // 계획 관측은 세 곳 모두 0곳뿐이다. 장면 청크(Rapier)가 빌드에 들어오는 것은 상자 장면 task 몫이라 여기서 전제로 두지 않는다.
-    // 장면이 들어온 뒤에도 같은 검사가 그 청크까지 훑는다.
-    const clientChunks = filesUnder(join(web.webRoot, ".next", "static"), ".js");
+    const build = join(web.webRoot, ".next");
+    const clientChunks = filesUnder(join(build, "static"), ".js");
+    const serverFiles = filesUnder(join(build, "server"), ".js");
     expect(clientChunks.length).toBeGreaterThanOrEqual(1);
-    expect(bundleHits(clientChunks)).toEqual([]);
+    expect(nameHits([...clientChunks, ...serverFiles])).toEqual([]);
 
-    const serverFiles = filesUnder(join(web.webRoot, ".next", "server"), ".js");
+    // 뽑기 화면·결과·공유 화면이 받는 청크다. 모든 화면이 함께 받는 바탕 청크는 build-manifest 에 있다.
+    const drawPages = serverFiles.filter((file) => file.includes(join("[locale]", "santong")));
+    const manifests = drawPages.filter((file) => file.endsWith("page_client-reference-manifest.js"));
+    expect(manifests.length).toBeGreaterThanOrEqual(1);
+    const drawChunks = chunksFrom([...manifests, join(build, "build-manifest.json")], clientChunks);
+    // 늦게 받는 장면 청크까지 닿아야 아래 단언이 헛돌지 않는다.
+    expect(drawChunks.filter((file) => isThree(readFileSync(file, "utf8"))).length).toBeGreaterThanOrEqual(1);
+    expect(constantHits(drawChunks)).toEqual([]);
+
+    // 발급 경로와 뽑기 화면을 그리는 서버 코드다.
     const drawRoute = serverFiles.filter((file) => file.includes(join("api", "omikuji", "draws")));
     expect(drawRoute.length).toBeGreaterThanOrEqual(1);
-    expect(bundleHits(serverFiles)).toEqual([]);
+    const serverEntries = [...drawRoute, ...drawPages];
+    const serverChunks = chunksFrom(serverEntries, filesUnder(join(build, "server", "chunks"), ".js"));
+    expect(serverChunks.length).toBeGreaterThanOrEqual(1);
+    expect(constantHits([...serverEntries, ...serverChunks])).toEqual([]);
   });
 });

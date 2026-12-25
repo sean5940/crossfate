@@ -1,0 +1,76 @@
+{
+  "seo": {
+    "title": "Tojeong Bigyeol 2027: Free Reading and Number Table",
+    "description": "Enter your birth date for a free Tojeong Bigyeol reading for 2027: your three-digit number, the year ahead and twelve months. Or find the number by hand in a one-page table."
+  },
+  "entry": "Tojeong Bigyeol 2027 number table",
+  "heading": "Tojeong Bigyeol 2027",
+  "lead": "Enter your birth date for your Korean New Year number.",
+  "places": { "upper": "Year", "middle": "Month", "lower": "Day" },
+  "digitsLabel": "Number {key}. The first digit comes from the birth year, the second from the birth month and the third from the birth day.",
+  "guide": {
+    "title": "Your number has three digits",
+    "text": "Your birth year gives the first digit, your lunar birth month the second and your lunar birth day the third. Read together, they are your number for the year.",
+    "jump": "Find it by hand in the table"
+  },
+  "source": "The numbers follow the traditional arithmetic. The readings are our own writing, not a translation of the old book.",
+  "table": {
+    "title": "Find your 2027 number by hand",
+    "lead": "If you know your birthday in the Korean lunar calendar, these three tables give your number. We'll follow a made-up birthday: day {day} of lunar month {month}, {year}.",
+    "formula": "{a} + {b} = {sum}, and dividing by {divisor} leaves {rest}",
+    "formulaZero": "{a} + {b} = {sum}, which {divisor} divides evenly, so the digit is {divisor}",
+    "upper": {
+      "title": "First digit: your birth year",
+      "text": "Take your Korean counting age in 2027, add {number} (the number for this year) and divide by 8. The remainder is the digit. Counting age starts at one at birth and goes up every New Year, so someone born in {year} is {age}.",
+      "caption": "First digit by birth year",
+      "columns": { "digit": "First digit", "years": "Lunar birth year" },
+      "note": "If you were born in January or February, your lunar birth year may be the year before."
+    },
+    "middle": {
+      "title": "Second digit: your lunar birth month",
+      "text": "Take the length of that lunar month in 2027, add the number set for the month and divide by 6. Month {month} has {length} days and its number is {number}.",
+      "caption": "Second digit by lunar month",
+      "columns": { "month": "Lunar month", "length": "Days", "number": "Set number", "digit": "Second digit" }
+    },
+    "lower": {
+      "title": "Third digit: your lunar birth day",
+      "text": "Take the day, add the number set for that day in 2027 and divide by 3. For day {day} of month {month}, the set number is {number}.",
+      "caption": "Third digit by lunar month and day",
+      "monthCaption": "Third digit in lunar month {month}",
+      "corner": "Month",
+      "month": "Month {month}",
+      "monthNote": "{length} days",
+      "noDay": "No such day"
+    },
+    "result": "Put the three digits together and you get {key}.",
+    "split": "A digit in brackets is what another edition gives. Editions disagree slightly on the numbers set for each day, which changes the third digit on {days} days of 2027.",
+    "splitForm": "The form above uses the digit before the brackets.",
+    "printNote": "Enter a birth date at {url} to read the full year ahead.",
+    "other": "another edition gives {digit}",
+    "print": "Print the table",
+    "absentTitle": "Numbers nobody gets in 2027",
+    "absent": "No lunar month in 2027 gives a second digit of {digit}. That leaves {count} of the {total} numbers out for everyone this year."
+  },
+  "book": {
+    "title": "What is Tojeong Bigyeol?",
+    "paragraphs": [
+      "Tojeong Bigyeol is a Korean book for looking at the year ahead, opened around New Year. It turns your lunar birth year, month and day into one of {total} numbers, and each number has its own text. A Saju reading also needs your birth hour. This one leaves it out.",
+      "It is said to be the work of Yi Ji-ham (1517–1578). People called Yi Tojeong after the mud-walled hut by the Han River at Mapo where Yi lived.",
+      "Whether Yi really wrote it is not certain. The collected writings that Yi's descendants put together do not include the book."
+    ],
+    "sourcesTitle": "Sources",
+    "sources": ["Encyclopedia of Korean Culture, Tojeong Bigyeol (in Korean)", "Encyclopedia of Korean Culture, Yi Ji-ham (in Korean)"]
+  },
+  "faq": {
+    "title": "Common questions",
+    "items": [
+      { "q": "I only know my birthday in the Western calendar. Is that enough?", "a": "Yes. Enter it in the form and we convert it to the Korean lunar calendar. You need the lunar date only to use the tables by hand." },
+      { "q": "Do I need my birth time?", "a": "No. Tojeong Bigyeol uses only the year, month and day." },
+      { "q": "What if I was born in a leap month or on day 30?", "a": "A leap month counts as the regular month with the same number. If you were born on day 30 and that month has only 29 days in 2027, we use day 29." },
+      { "q": "Why do other sites give me a different number?", "a": "Editions differ slightly on the number set for each day, and some sites use numbers of their own. If your lunar birthday has brackets in the table, the third digit depends on the edition." },
+      { "q": "Why did my number change from last year?", "a": "Your counting age goes up by one, and the month lengths and daily numbers change too. Someone born on day 1 of lunar month 1, 1990 gets {beforeKey} in {before} and {afterKey} in {after}." },
+      { "q": "When do Koreans read it?", "a": "At the start of the new year. Seollal, the Korean Lunar New Year, falls on February {day}, 2027. The number is the same if you look earlier." }
+    ]
+  },
+  "more": "Keep reading"
+}

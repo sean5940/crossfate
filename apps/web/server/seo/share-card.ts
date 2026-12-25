@@ -8,6 +8,7 @@ import type { Metadata } from "next";
 
 import type { Branch, SajuElement, Stem, StemId } from "@/content/date-tools/codes";
 import type { SupportedLocale } from "@/i18n/config";
+import type { KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { getMessages } from "@/i18n/messages";
 import type { CardSlug } from "@/lib/sinsal/cards";
 import type { DdiSlug } from "@/server/newyear/constants";
@@ -16,10 +17,14 @@ export const SHARE_PREVIEW_SIZE = { width: 1200, height: 630 } as const;
 
 /** 왼쪽 칸에 놓는 물건이다. 그리는 일은 `scripts/share-preview/art.mts` 가 맡는다. */
 export type ShareArt =
+  /** 이름 카드 한 장이다. `words` 는 카드에 적히는 글이고 그림 지문과 글꼴 부분집합이 이 글을 본다. */
+  | { kind: "name"; id: number; locale: KoreanNameIndexedLocale; words: readonly string[] }
   | { kind: "service" }
   | { kind: "santong" }
   | { kind: "book" }
   | { kind: "ddi"; slugs: readonly DdiSlug[] }
+  /** 두 띠와 그 사이의 실이다. 번호는 0 이 쥐다. */
+  | { kind: "pair"; a: number; b: number }
   /** `public/types` 의 그림 이름이다. 하나면 크게, 넷이면 두 줄로 놓는다. */
   | { kind: "type"; names: readonly string[] }
   | { kind: "system"; slugs: readonly string[] }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { JSX } from "react";
 
 import { CalendarEntry } from "@/components/calendar/CalendarEntry";
+import { LunarEntry } from "@/components/lunar/LunarEntry";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { manseDayCopy } from "@/content/date-tools/manse/day";
 import type { Stem } from "@/content/date-tools/codes";
@@ -217,8 +218,10 @@ export function DateToolPage({
           <div className="mt-4 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-10 min-[1100px]:col-span-2">
             <IljinWeek locale={locale} today={today} />
             <Guide tool={tool} copy={copy} />
+            <LunarEntry locale={locale} uxKey={dateToolKey("iljin", "link_lunar")} />
           </div>
         ) : null}
+        {tool === "manse" ? <LunarEntry locale={locale} uxKey={dateToolKey("manse", "link_lunar")} /> : null}
       </div>
     </PageFrame>
   );
