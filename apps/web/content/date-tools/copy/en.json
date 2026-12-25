@@ -1,11 +1,11 @@
 {
   "tools": {
     "manse": {
-      "name": "Manseryeok",
+      "name": "Saju Calculator",
       "entry": "See your Four Pillars and luck cycles in one chart",
-      "documentTitle": "Manseryeok: Free Korean Four Pillars Chart",
-      "description": "Enter a birth date to see your Korean Four Pillars chart: Ten Gods, hidden stems, the balance of the five elements and ten-year Luck Pillars, each with a plain note. Free.",
-      "lead": "Your Korean birth chart, the Four Pillars, with plain notes beside it",
+      "documentTitle": "Saju Calculator: Free Korean Four Pillars Chart",
+      "description": "Free saju calculator. Enter a birth date to see your Korean Four Pillars chart: Ten Gods, hidden stems, the balance of the five elements and ten-year Luck Pillars, each with a plain note.",
+      "lead": "Saju is the Korean birth chart, the Four Pillars. See yours with plain notes beside it",
       "guides": {
         "guide_pillars": "See the pillars for the year, month, day and hour you were born, with the Ten Gods and hidden stems of each one.",
         "guide_luck": "See how the five elements are spread and how your Luck Pillars change every ten years.",
@@ -172,7 +172,7 @@
       "backToToday": "Back to today",
       "watching": "Showing the iljin for {date}.",
       "toTaekil": "Pick a day with taekil",
-      "toManse": "See the manseryeok"
+      "toManse": "See your saju chart"
     },
     "taekil": {
       "purposeTitle": "What is the day for?",
@@ -200,7 +200,7 @@
       "hideReasonOf": "Hide why {date} was picked",
       "rules": "How we picked",
       "lunarNote": "Today follows the date on your device. Lunar dates follow the Korean calendar and can differ by a day from other lunar calendars.",
-      "manseName": "Manseryeok",
+      "manseName": "Saju Calculator",
       "manseNote": "See your whole birth chart",
       "iljinName": "Today's Iljin",
       "iljinNote": "Read how today relates to you",

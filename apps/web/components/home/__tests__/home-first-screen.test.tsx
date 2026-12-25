@@ -156,7 +156,7 @@ describe("첫 화면", () => {
   it("영어 화면의 날짜 도구 입구 셋은 영어 글로 영어 주소를 연다", async () => {
     const links = [...(await firstScreen("en")).querySelectorAll("[data-date-tool-entry]")];
     expect(links.map((a) => [a.getAttribute("href"), a.querySelector("[data-ux-key$='_name']")?.textContent])).toEqual([
-      ["/en/manse", "Manseryeok"],
+      ["/en/manse", "Saju Calculator"],
       ["/en/iljin", "Today's Iljin"],
       ["/en/taekil", "Taekil"],
     ]);

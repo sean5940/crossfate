@@ -59,7 +59,7 @@ describe("llms.txt 본문", () => {
     const en = text.indexOf("## English");
     const lines = { ko: text.slice(0, en).split("\n"), en: text.slice(en).split("\n") };
     for (const [tool, ko, english] of [
-      ["manse", "만세력 · 교차운세", "Manseryeok: Free Korean Four Pillars Chart · Crossfate"],
+      ["manse", "만세력 · 교차운세", "Saju Calculator: Free Korean Four Pillars Chart · Crossfate"],
       ["iljin", "오늘의 일진 · 교차운세", "Today's Iljin: The Korean Sign of the Day · Crossfate"],
       ["taekil", "택일 · 교차운세", "Taekil: Pick a Date the Korean Way · Crossfate"],
     ]) {

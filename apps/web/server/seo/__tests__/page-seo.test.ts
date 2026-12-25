@@ -76,8 +76,8 @@ describe("만세력·오늘의 일진·택일 페이지 제목", () => {
   });
 
   it("영어 제목은 검색에서 뜻이 통하는 글이고 화면이 없는 언어로 구하면 던진다", () => {
-    expect(publicPageTitle(dateTool("manse"), "en")).toBe("Manseryeok: Free Korean Four Pillars Chart · Crossfate");
-    expect(publicPageHeading(dateTool("manse"), "en")).toBe("Manseryeok");
+    expect(publicPageTitle(dateTool("manse"), "en")).toBe("Saju Calculator: Free Korean Four Pillars Chart · Crossfate");
+    expect(publicPageHeading(dateTool("manse"), "en")).toBe("Saju Calculator");
     expect(() => publicPageTitle(dateTool("manse"), "ar")).toThrow();
   });
 
