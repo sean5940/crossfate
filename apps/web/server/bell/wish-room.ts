@@ -31,9 +31,9 @@ const closed = () => json(503, { code: "closed" });
 const tooManyWishes = () => json(429, { code: "too_many_wishes" });
 
 function failed(error: unknown): Response {
-  // 표(`schema/bell_wishes.sql`)가 아직 없는 DB 다. 화면은 줄을 감추고 고르기·그림·보내기만 남긴다.
+  // 표(`0016_bell_wishes.sql`)가 아직 없는 DB 다. 화면은 줄을 감추고 고르기·그림·보내기만 남긴다.
   if (error instanceof Error && /no such table/i.test(error.message)) {
-    console.warn("[bell] 소원줄 표가 없습니다. schema/bell_wishes.sql 을 이관으로 적용해야 걸 수 있습니다");
+    console.warn("[bell] 소원줄 표가 없습니다. 0016_bell_wishes.sql 이관을 적용해야 걸 수 있습니다");
     return json(503, { code: "no_table" });
   }
   console.error("[bell] 소원줄 저장소가 실패했습니다", error);

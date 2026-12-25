@@ -31,6 +31,7 @@ import { LAST_WISH_DAY, localDay } from "@/lib/bell/wish-room";
 
 import { BELL_NIGHT } from "./bell-night";
 import { ShareLink, bellWishUrl } from "./BellShare";
+import { dayText } from "./day-text";
 import { SavePicture } from "./SavePicture";
 import { createWishEngine, type WishEngine } from "./wish-engine";
 import { WishPicker, focusSoon } from "./WishPicker";
@@ -39,12 +40,6 @@ import { WishWords } from "./WishWords";
 /** 켜 둔 탭에서 날이 바뀌었는지 이만큼마다 본다. */
 const DAY_CHECK_MS = 30_000;
 const NONE: readonly HungPaper[] = [];
-
-/** 걸린 날을 그 언어의 말로 적는다. */
-function dayText(locale: string, day: string): string {
-  const [year = 0, month = 1, date = 1] = day.split("-").map(Number);
-  return new Intl.DateTimeFormat(locale, { month: "long", day: "numeric" }).format(new Date(year, month - 1, date));
-}
 
 export function WishPaper({
   copy,

@@ -2,7 +2,7 @@
 
 /**
  * 모두의 소원줄이다. 종 아래 새끼줄 하나에 누구나 미리 써 둔 소원 하나를 골라 건다.
- * 글을 받지 않고 고른 번호만 보낸다. 내가 건 것은 이 브라우저에만 남는다.
+ * 글을 받지 않고 고른 번호만 보낸다. 내가 건 것은 이 브라우저에만 남고 줄 아래에 따로 모아 보인다.
  * 줄을 불러오지 못하면 줄과 장수를 감추고 고르기·그림 저장·보내기만 남긴다. 종은 이 부품과 상관없이 늘 친다.
  */
 import { useCallback, useEffect, useEffectEvent, useRef, useState, type JSX } from "react";
@@ -15,12 +15,14 @@ import { bellWishPreviewSrc } from "@/lib/bell/art";
 import { onBellSignal, sendBellSignal } from "@/lib/bell/bell-signal";
 import { fillBell } from "@/lib/bell/fill";
 import { SECRET_WISH, currentRow, slotBox, wishLayout, wishPlace, type WishLayout } from "@/lib/bell/wish";
+import { keepShared, myPapers, readPapers, writePapers, type HungPaper } from "@/lib/bell/wish-paper";
 import { drawWishPicture } from "@/lib/bell/wish-picture";
 import { LAST_WISH_DAY, hangWish, localDay, readMyWish, readWishes, writeMyWish, type MyWish, type WishBoard } from "@/lib/bell/wish-room";
 import { nthWord, rowWord } from "@/lib/bell/wish-words";
 
 import { BELL_NIGHT } from "./bell-night";
 import { ShareLink, bellWishUrl } from "./BellShare";
+import { MyPapers } from "./MyPapers";
 import { SavePicture } from "./SavePicture";
 import { WishPicker, focusSoon } from "./WishPicker";
 import { WishWords } from "./WishWords";
@@ -50,6 +52,8 @@ export function WishLine({
   const [board, setBoard] = useState<WishBoard | null>(null);
   const [trouble, setTrouble] = useState<"none" | "busy" | "off">("none");
   const [mine, setMine] = useState<MyWish | null>(null);
+  /** 이 브라우저에 남은 내 종이들. 내 줄에 걸었던 것도 있다. */
+  const [papers, setPapers] = useState<readonly HungPaper[]>([]);
   const [today, setToday] = useState("");
   const [justHung, setJustHung] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -64,6 +68,7 @@ export function WishLine({
   /** 지금 화면이 아는 날짜와 내 소원지다. 켜 둔 탭에서 날이 바뀌었는지 여기와 견준다. */
   const dayRef = useRef("");
   const mineRef = useRef<MyWish | null>(null);
+  const papersRef = useRef<readonly HungPaper[]>([]);
   /** 지금까지 들은 가장 큰 장수다. 장수는 줄지 않으므로 이보다 작은 답은 늦게 온 옛 답이다. */
   const totalRef = useRef(0);
   const pickingRef = useRef(false);
@@ -104,6 +109,8 @@ export function WishLine({
     if (day === dayRef.current) return;
     dayRef.current = day;
     mineRef.current = readMyWish() ?? mineRef.current;
+    papersRef.current = readPapers() ?? papersRef.current;
+    setPapers(papersRef.current);
     setMine(mineRef.current);
     setToday(day);
     setJustHung(false);
@@ -209,6 +216,9 @@ export function WishLine({
     setKept(null);
     const hungNow: MyWish = { wish, ordinal: next.total, day };
     writeMyWish(hungNow);
+    papersRef.current = keepShared(readPapers() ?? papersRef.current, wish, day);
+    writePapers(papersRef.current);
+    setPapers(papersRef.current);
     mineRef.current = hungNow;
     countDay();
     setMine(hungNow);
@@ -395,6 +405,8 @@ export function WishLine({
           {privacy}
         </WishPicker>
       ) : null}
+
+      <MyPapers title={line.tied} papers={myPapers(papers)} wishes={wishes} rows={copy.rows} locale={locale} />
 
       <div className={`${KR_CAPTION} mx-auto mt-4 max-w-[560px] px-5 text-center text-balance text-(--kr-text-muted)`}>
         {off ? null : <p>{line.until}</p>}

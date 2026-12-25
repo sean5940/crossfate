@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -56,12 +56,12 @@ describe("막기", () => {
   });
 });
 
-/** 두 스위치가 꺼져 있는 동안의 약속이다. 배포 도구가 migrations 의 파일을 모두 운영 DB 에 적용하므로 표를 거기 두면 안 된다. 켜는 PR 이 이 시험을 바꾼다. */
-it("승인 전에는 종의 표와 요청 수 바인딩이 배포에 실리지 않는다", () => {
-  const web = new URL("../../../", import.meta.url);
-  expect(readFileSync(new URL("wrangler.jsonc", web), "utf8")).not.toMatch(/BELL_GUARD|BELL_WISH_LINE|BELL_TOGETHER/);
-  const migrations = new URL("migrations/", web);
-  const files = readdirSync(migrations);
-  expect(files.length).toBeGreaterThan(0);
-  expect(files.filter((file) => /bell/i.test(file + readFileSync(new URL(file, migrations), "utf8")))).toEqual([]);
+it("운영·개발·미리보기 Worker 가 같은 한도를 서로 다른 통에 센다", () => {
+  // wrangler.jsonc 는 줄 머리 주석만 쓴다.
+  const text = readFileSync(new URL("../../../wrangler.jsonc", import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, "");
+  const { ratelimits, env, ...rest } = JSON.parse(text) as { ratelimits: unknown; env: Record<string, { ratelimits?: unknown }> };
+  const guard = (namespace_id: string) => [{ name: "BELL_GUARD", namespace_id, simple: { limit: 30, period: 60 } }];
+  expect([ratelimits, env.dev?.ratelimits, env.preview?.ratelimits]).toEqual([guard("3301"), guard("3302"), guard("3303")]);
+  // 두 스위치를 여기 적으면 배포할 때마다 비밀값과 부딪힌다. 켜고 끄는 일은 비밀값으로만 한다.
+  expect(JSON.stringify([rest, env])).not.toMatch(/BELL_WISH_LINE|BELL_TOGETHER/);
 });

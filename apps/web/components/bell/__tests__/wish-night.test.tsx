@@ -256,6 +256,42 @@ describe("줄이 닫혔을 때", () => {
   });
 });
 
+describe("내 줄에서 건너온 사람", () => {
+  const PAPERS = "bell:paper:2027";
+  const tied = () => [...document.querySelectorAll("[aria-labelledby=my-papers] li")].map((e) => e.textContent);
+
+  it("내 줄에 걸었던 종이가 모두의 줄 아래에 그대로 있고 오늘 한 장을 더 걸 수 있다", async () => {
+    const before = [{ wish: 2, day: "2026-12-27", from: "friend" }, { wish: 1, day: "2026-12-27" }, { wish: 7, day: "2026-12-31" }];
+    localStorage.setItem(PAPERS, JSON.stringify(before));
+    await open({ time: eve(21, 0) });
+    expect(tied()).toEqual([`${copy.wishes[6]}12월 31일`, `${copy.wishes[0]}12월 27일`]);
+    await click("ux.bell.02.open");
+    await pick(3);
+    expect(tied()).toHaveLength(3);
+    // 스위치를 다시 끄면 내 줄이 이 자리를 읽는다. 모두의 줄에 건 장도 거기 있어야 한다.
+    expect(JSON.parse(localStorage.getItem(PAPERS) ?? "null")).toEqual([...before, { wish: 3, day: "2026-12-31" }]);
+  });
+
+  it("줄을 불러오지 못해도 내 종이는 보인다. 건 적이 없으면 띠가 없다", async () => {
+    server.down = true;
+    await open({ time: eve(21, 0) });
+    expect(document.querySelector("#my-papers")).toBeNull();
+    cleanup();
+    localStorage.setItem(PAPERS, JSON.stringify([{ wish: 7, day: "2026-12-30" }]));
+    await open({ time: eve(21, 0) });
+    expect(lineText()).toContain(hang.off);
+    expect(tied()).toHaveLength(1);
+  });
+
+  it("내 줄이 만든 소원 링크로 와도 친구의 소원을 먼저 본다", async () => {
+    localStorage.setItem(PAPERS, JSON.stringify([{ wish: 7, day: "2026-12-30" }]));
+    await open({ time: eve(21, 0), sent: 3 });
+    expect(document.querySelector("#wish-line")?.closest("section")?.querySelector("[role=status]")?.textContent).toContain(`${hang.sent}${copy.wishes[2]}`);
+    await click("ux.bell.02.join");
+    expect(server.posts).toEqual([3]);
+  });
+});
+
 describe("줄과 손", () => {
   it("늦게 온 옛 답은 방금 건 종이를 지우지 않는다", async () => {
     await open({ time: eve(21, 0) });

@@ -22,7 +22,7 @@ export function newBellId(): string {
   return newShareId().slice(0, 10);
 }
 
-/** 표(`schema/bells.sql`)가 아직 없는 DB 다. 이때도 혼자 치는 종은 그대로 된다. */
+/** 표(`0015_bells.sql`)가 아직 없는 DB 다. 이때도 혼자 치는 종은 그대로 된다. */
 function isMissingTable(error: unknown): boolean {
   return error instanceof Error && /no such table/i.test(error.message);
 }
@@ -36,7 +36,7 @@ const off = () => json(404, { code: "not_found" });
 
 function failed(error: unknown): Response {
   if (isMissingTable(error)) {
-    console.warn("[bell] 종 표가 없습니다. schema/bells.sql 을 이관으로 적용해야 여럿이 칠 수 있습니다");
+    console.warn("[bell] 종 표가 없습니다. 0015_bells.sql 이관을 적용해야 여럿이 칠 수 있습니다");
     return json(503, { code: "solo_only" });
   }
   console.error("[bell] 종 저장소가 실패했습니다", error);

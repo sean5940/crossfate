@@ -1,4 +1,3 @@
--- 운영에 적용하지 않은 표다. 승인이 나면 migrations 로 옮긴다(번호는 그때 main 의 다음 번호를 쓴다).
 -- 여럿이 이어 치는 제야의 종이다. 누가 쳤는지는 적지 않는다. 이름·IP·쿠키 값 칸이 없다.
 create table bells (
   id text primary key,

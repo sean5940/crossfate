@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { sqliteD1, sqliteD1WithBells, tableColumns } from "@/lib/__tests__/sqliteD1";
+import { sqliteD1, sqliteD1UpTo, tableColumns } from "@/lib/__tests__/sqliteD1";
 
 import { createD1WishStore } from "../d1-wish-store";
 import { createFileWishStore } from "../file-wish-store";
@@ -32,7 +32,7 @@ afterEach(async () => {
 });
 
 const stores: [string, () => Promise<WishStore>][] = [
-  ["D1", async () => createD1WishStore(sqliteD1WithBells())],
+  ["D1", async () => createD1WishStore(sqliteD1())],
   [
     "파일",
     async () => {
@@ -156,7 +156,7 @@ describe("요청 처리", () => {
 
   it("이관 전 DB 는 표가 없다고 답하고 로그에 남긴다", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const old = createD1WishStore(sqliteD1());
+    const old = createD1WishStore(sqliteD1UpTo(14));
     expect(await answer(await handleReadWishes(old, NOW))).toEqual([503, { code: "no_table" }]);
     expect(await answer(await handleHangWish(post({ wish: 2 }), old, NOW))).toEqual([503, { code: "no_table" }]);
     expect(warn).toHaveBeenCalledTimes(2);
@@ -180,7 +180,7 @@ describe("요청 처리", () => {
 
 describe("남기는 것", () => {
   it("표에는 철·소원·장수·시간대·차례 칸만 있다", async () => {
-    const columns = await tableColumns(sqliteD1WithBells());
+    const columns = await tableColumns(sqliteD1());
     expect(columns.bell_wish_lines).toEqual(["season", "hung", "recent"]);
     expect(columns.bell_wish_counts).toEqual(["season", "wish", "hung"]);
     expect(columns.bell_wish_hours).toEqual(["season", "hour", "wish", "hung"]);
