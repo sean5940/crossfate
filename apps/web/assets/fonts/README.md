@@ -13,4 +13,13 @@ woff2 는 `pyftsubset` 으로 완성형 한글 2,350자, 자모, 라틴·라틴 
 
 `hahmlet-700-og-title.ttf` 에 없는 글자는 그 글자만 기본 글꼴로 그려진다. 유형 이름이나 공유 이미지 문구를 바꾸면 `components/og/__tests__/og-title-font.test.ts` 가 빠진 글자를 알려 준다. 그 글자를 더해 `pyftsubset` 으로 다시 뽑는다.
 
-일본어 산통 공유 그림의 글꼴 `noto-serif-jp-700-santong.ttf`(Noto Serif JP 굵기 700)는 그림을 만드는 `scripts/omikuji-grade-preview/` 에 있다. 만들 때만 읽고 화면에는 싣지 않는다. 라이선스 글은 `OFL-noto-serif-jp.txt` 다. 등급 이름이나 공유 그림 문구를 바꿔 글자가 빠지면 `components/omikuji/__tests__/copy-ja.test.ts` 가 알려 준다.
+다른 언어의 산통 공유 그림 글꼴은 그림을 만드는 `scripts/omikuji-grade-preview/` 에 있다. 모두 굵기 700 이고 카드에 쓰는 글자만 남겼다. 만들 때만 읽고 화면에는 싣지 않는다.
+
+| 파일 | 원본 | 라이선스 |
+|---|---|---|
+| `noto-serif-jp-700-santong.ttf` | Noto Serif JP | `OFL-noto-serif-jp.txt` |
+| `noto-serif-tc-700-santong.ttf` | Noto Serif TC | `OFL-noto-serif-tc.txt` |
+| `noto-serif-thai-700-santong.ttf` | Noto Serif Thai | `OFL-noto-serif-thai.txt` |
+| `hahmlet-700-santong-vi.ttf` | Hahmlet | `OFL-hahmlet.txt` |
+
+뒤의 세 글꼴은 2026-12-25 에 Google Fonts CSS API 의 `text=` 로 받았다. 등급 이름이나 공유 그림 문구를 바꿔 글자가 빠지면 `components/omikuji/__tests__/` 의 언어별 문구 시험이 알려 준다.

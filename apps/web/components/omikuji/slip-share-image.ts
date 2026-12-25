@@ -7,6 +7,8 @@
 import { KR_TOKENS, type KrColorToken } from "@/lib/design/kr-tokens";
 import type { OmikujiLocale } from "@/server/omikuji/paths";
 
+import { gradeNameLines } from "./grade-name-lines";
+
 const COLOR = KR_TOKENS.light;
 const SEAM = 4;
 const FIGURE = 540;
@@ -32,8 +34,8 @@ function familyOf(doc: Document, variable: string, fallback: string): string {
   return value === "" ? fallback : value;
 }
 
-/** 앞 글자에서 떨어져 줄 머리에 오면 안 되는 부호와, 줄 끝에 홀로 남으면 안 되는 여는 부호다. */
-const CLOSING = /^[\u3001\u3002\u30fb\u30fc\uff01\uff0c\uff1a\uff1b\uff1f\u300d\u300f\uff09\u2026,.!?:;)"'\u201d\u2019]+$/u;
+/** 앞 글자에서 떨어져 줄 머리에 오면 안 되는 부호(태국어 반복 부호까지)와, 줄 끝에 홀로 남으면 안 되는 여는 부호다. */
+const CLOSING = /^[\u3001\u3002\u30fb\u30fc\uff01\uff0c\uff1a\uff1b\uff1f\u300d\u300f\uff09\u2026\u0e46,.!?:;)"'\u201d\u2019]+$/u;
 const OPENING = /^[\u300c\u300e\uff08("\u201c\u2018]+$/u;
 const HIRAGANA = /^\p{Script=Hiragana}+$/u;
 /** 쉼표나 마침표로 끝난 조각이다. 그 뒤는 끊기 좋은 자리다. */
@@ -41,11 +43,11 @@ const SENTENCE_BREAK = /[\u3001\u3002]$/u;
 
 /**
  * 줄을 끊어도 되는 조각으로 나눈다. 조각을 이으면 원래 글이 된다.
- * 한국어와 영어는 띄어쓰기에서, 낱말 사이를 띄지 않는 언어는 `Intl.Segmenter` 가 찾은 낱말에서 끊는다. 부호는 이웃한 낱말에 붙인다.
+ * 한국어·영어·베트남어는 띄어쓰기에서, 낱말 사이를 띄지 않는 언어는 `Intl.Segmenter` 가 찾은 낱말에서 끊는다. 부호는 이웃한 낱말에 붙인다.
  * 일본어의 조사와 말끝은 히라가나로만 된 조각이라 앞말에 붙여 문절 가까이에서 끊는다.
  */
 export function lineBreakUnits(text: string, locale: OmikujiLocale): string[] {
-  if (locale === "ko" || locale === "en" || typeof Intl.Segmenter !== "function") return text.match(/\S+\s*/g) ?? [];
+  if (locale === "ko" || locale === "en" || locale === "vi" || typeof Intl.Segmenter !== "function") return text.match(/\S+\s*/g) ?? [];
   const units: string[] = [];
   const joinsPrevious = (segment: string): boolean =>
     CLOSING.test(segment) || segment.trim() === "" || (locale === "ja" && HIRAGANA.test(segment) && !SENTENCE_BREAK.test(units.at(-1) ?? ""));
@@ -88,7 +90,7 @@ function wrapText(ctx: CanvasRenderingContext2D, text: string, width: number, ma
 
 /**
  * 등급 이름을 그린다. 한자 낙관이 있는 한국어 이름은 한 줄이다.
- * 낙관이 없는 다른 언어 이름은 낱말마다 한 줄씩 칸 가운데에 두고 긴 낱말이 칸에 들게 글자를 줄인다.
+ * 낙관이 없는 다른 언어 이름은 `gradeNameLines` 가 나눈 줄을 칸 가운데에 두고 긴 낱말이 칸에 들게 글자를 줄인다.
  */
 function drawGradeName(ctx: CanvasRenderingContext2D, slip: SlipShareImage, serif: string, centerX: number, width: number, bottom: number): void {
   ctx.fillStyle = COLOR["kr-ottchil"];
@@ -97,7 +99,7 @@ function drawGradeName(ctx: CanvasRenderingContext2D, slip: SlipShareImage, seri
     ctx.fillText(slip.gradeName, centerX, 246, width);
     return;
   }
-  const words = slip.gradeName.split(" ");
+  const words = gradeNameLines(slip.gradeName, slip.locale);
   const largest = words.length === 1 ? 148 : 100;
   ctx.font = `700 ${largest}px ${serif}`;
   const widest = Math.max(...words.map((word) => ctx.measureText(word).width));
