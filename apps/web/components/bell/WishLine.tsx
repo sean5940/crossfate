@@ -60,6 +60,9 @@ export function WishLine({
   const [layout, setLayout] = useState<WishLayout>(() => wishLayout(390));
   const reduced = usePrefersReducedMotion();
 
+  /** 지금 화면이 아는 날짜와 내 소원지다. 켜 둔 탭에서 날이 바뀌었는지 여기와 견준다. */
+  const dayRef = useRef("");
+  const mineRef = useRef<MyWish | null>(null);
   const engineRef = useRef<WishEngine | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const holderRef = useRef<HTMLDivElement>(null);
@@ -80,6 +83,18 @@ export function WishLine({
     setBoard(next);
   }, []);
 
+  /** 날짜를 다시 센다. 날이 바뀌었으면 또 걸 수 있게 하고 종 쪽에도 알린다. */
+  const countDay = useCallback(() => {
+    const day = localDay(new Date());
+    if (day === dayRef.current) return;
+    dayRef.current = day;
+    mineRef.current = readMyWish() ?? mineRef.current;
+    setMine(mineRef.current);
+    setToday(day);
+    setJustHung(false);
+    sendBellSignal({ kind: "today", hung: mineRef.current?.day === day });
+  }, []);
+
   useEffect(() => {
     const canvas = canvasRef.current, holder = holderRef.current;
     if (canvas === null || holder === null) return;
@@ -96,7 +111,10 @@ export function WishLine({
         if (signal.pick) setReading(null);
         sectionRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
       } else if (signal.kind === "ring") {
-        if (signal.newYear) engine.brighten();
+        if (signal.newYear) {
+          engine.brighten();
+          countDay();
+        }
         engine.strike(signal.power);
       }
     });
@@ -106,6 +124,7 @@ export function WishLine({
     let timer: ReturnType<typeof setTimeout> | undefined;
     const poll = async () => {
       clearTimeout(timer);
+      countDay();
       const next = await readWishes();
       if (!live) return;
       if (typeof next === "object") {
@@ -120,13 +139,7 @@ export function WishLine({
       clearTimeout(timer);
       if (document.visibilityState === "visible") void poll();
     };
-    const start = setTimeout(() => {
-      const saved = readMyWish(), day = localDay(new Date());
-      setMine(saved);
-      setToday(day);
-      if (saved?.day === day) sendBellSignal({ kind: "hung" });
-      void poll();
-    }, 0);
+    const start = setTimeout(() => void poll(), 0);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       live = false;
@@ -137,7 +150,7 @@ export function WishLine({
       watcher.disconnect();
       engine.stop();
     };
-  }, [show]);
+  }, [show, countDay]);
 
   useEffect(() => engineRef.current?.setReduced(reduced), [reduced]);
   useEffect(() => engineRef.current?.highlight(reading), [reading]);
@@ -171,12 +184,14 @@ export function WishLine({
     }
     const hungNow: MyWish = { wish, ordinal: next.total, day: localDay(new Date()) };
     writeMyWish(hungNow);
+    mineRef.current = hungNow;
+    dayRef.current = hungNow.day;
     setMine(hungNow);
     setToday(hungNow.day);
     setJustHung(true);
     setTrouble("none");
     show(next, next.total);
-    sendBellSignal({ kind: "hung" });
+    sendBellSignal({ kind: "today", hung: true });
   };
 
   const placeText = (ordinal: number) => {
@@ -250,6 +265,8 @@ export function WishLine({
     );
   };
   const canPick = !doneToday;
+  /** 무엇이 남는지는 거는 단추가 있는 곳마다 함께 보인다. */
+  const privacy = <p className={`${KR_CAPTION} text-center text-balance text-(--kr-text-muted)`}>{hang.privacy}</p>;
   /** 마지막 단이 비어 있으면 종이가 걸릴 자리만큼 글을 올린다. 작은 휴대폰에서도 줄과 단추가 함께 보인다. */
   const lastTier = layout.tiers.length - 1;
   const lastTierEmpty = lastTier > 0 && (row === null || (layout.slots[row.wishes.length - 1]?.tier ?? 0) < lastTier);
@@ -317,6 +334,7 @@ export function WishLine({
             <Button variant="secondary" onClick={openPicker} uxKey="ux.bell.02.other">
               {hang.other}
             </Button>
+            {privacy}
           </>
         )}
         {doneToday && mine !== null && reading === null && kept === null ? (
@@ -346,7 +364,7 @@ export function WishLine({
               </li>
             ))}
           </ul>
-          <p className={`${KR_CAPTION} mt-3 text-center text-balance text-(--kr-text-muted)`}>{hang.privacy}</p>
+          <div className="mt-3">{privacy}</div>
         </div>
       ) : null}
 

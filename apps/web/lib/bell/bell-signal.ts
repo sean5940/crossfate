@@ -4,8 +4,8 @@ export type BellSignal =
   | { kind: "ring"; power: number; newYear: boolean }
   /** 종 쪽의 단추로 소원지를 걸러 간다. `pick` 이면 고르는 칸을 펼친다. */
   | { kind: "go"; pick: boolean }
-  /** 오늘 소원지를 걸었다. 보내기는 소원줄 쪽 하나만 남긴다. */
-  | { kind: "hung" };
+  /** 오늘 소원지를 걸었는지가 바뀌었다. 걸었으면 보내기를 소원줄 쪽 하나만 남긴다. 날이 바뀌면 다시 거짓이 된다. */
+  | { kind: "today"; hung: boolean };
 
 const listeners = new Set<(signal: BellSignal) => void>();
 

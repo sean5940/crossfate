@@ -205,7 +205,7 @@ export function BellPlay({
   useEffect(
     () =>
       onBellSignal((signal) => {
-        if (signal.kind === "hung") setWished(true);
+        if (signal.kind === "today") setWished(signal.hung);
       }),
     [],
   );

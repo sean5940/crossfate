@@ -6,18 +6,18 @@ import { drawPaperGlow, drawRope, drawStrawTail, drawWishPaper } from "./wish-pa
 
 const COLORS = KR_TOKENS.dark;
 
-/** 글을 폭에 맞춰 낱말 사이에서 나눈다. */
+/** 글을 폭에 맞춰 낱말 사이에서 나눈다. 뒤돌아보는 정규식은 iOS 16.4 보다 낮은 Safari 가 읽지 못해 쓰지 않는다. */
 function wrap(g: CanvasRenderingContext2D, text: string, width: number): string[] {
   const rows: string[] = [];
   let row = "";
-  for (const part of text.split(/(?<= )/)) {
-    if (row !== "" && g.measureText((row + part).trimEnd()).width > width) {
-      rows.push(row.trimEnd());
-      row = "";
-    }
-    row += part;
+  for (const word of text.split(" ")) {
+    const next = row === "" ? word : `${row} ${word}`;
+    if (row !== "" && g.measureText(next).width > width) {
+      rows.push(row);
+      row = word;
+    } else row = next;
   }
-  return [...rows, row.trimEnd()];
+  return [...rows, row];
 }
 
 /** 줄 수는 늘리지 않으면서 폭을 줄여 줄마다 길이를 고르게 한다. 마지막 줄에 한 낱말만 남지 않는다. */

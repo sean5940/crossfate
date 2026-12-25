@@ -1,14 +1,14 @@
 /**
- * 소원줄의 요청 처리다. 소원 번호 하나만 받는다. 이름·글·쿠키·IP 를 받지도 남기지도 않는다.
- * 하루 한 장은 브라우저가 세므로 여기서는 사이트 전체의 한 시간 상한만 지킨다.
+ * 소원줄의 요청 처리다. 소원 번호 하나만 받는다. 이름·글·쿠키를 받지 않고 접속 주소를 남기지 않는다.
+ * 하루 한 장은 브라우저가 센다. 여기서는 한 사람이 쏟아 내는 것(`guard.ts`)과 사이트 전체의 한 시간 상한만 막는다.
  */
 import { WISH_SEASON, isWish } from "@/lib/bell/wish";
 
-import { isWishLineOpen } from "./wish-switch";
+import { tooMany } from "./guard";import { isWishLineOpen } from "./wish-switch";
 import { getWishStore, type WishStore, type WishTally } from "./wish-store";
 
-/** 한 시간에 걸 수 있는 소원지의 수다. 누가 거는지 가리지 않고 사이트 전체로 센다. */
-export const WISHES_PER_HOUR = 2_000;
+/** 한 시간에 걸 수 있는 소원지의 수다. 접속 주소마다 막는 것이 뚫렸을 때 DB 를 지키는 안전띠라 사이트 전체로 센다. */
+export const WISHES_PER_HOUR = 20_000;
 const KST_MS = 9 * 3_600_000;
 /** 제야 하루에 걸린 장수는 해가 바뀐 뒤에 보인다. 한국 시각이다. */
 const EVE = "2026-12-31";
@@ -23,17 +23,30 @@ function json(status: number, body: object): Response {
   return Response.json(body, { status, headers: { "cache-control": "no-store" } });
 }
 
+/** 스위치로 껐거나 철이 끝났다. */
 const closed = () => json(503, { code: "closed" });
+const tooManyWishes = () => json(429, { code: "too_many_wishes" });
 
 function failed(error: unknown): Response {
   // 이관 0016 을 아직 적용하지 않은 DB 다. 화면은 줄을 감추고 고르기·그림·보내기만 남긴다.
-  if (error instanceof Error && /no such table/i.test(error.message)) return closed();
+  if (error instanceof Error && /no such table/i.test(error.message)) {
+    console.warn("[bell] 소원줄 표가 없습니다. 이관 0016 을 적용해야 걸 수 있습니다");
+    return json(503, { code: "no_table" });
+  }
   console.error("[bell] 소원줄 저장소가 실패했습니다", error);
   return json(500, { code: "store_failed" });
 }
 
+/** 제야의 장수는 곁들이는 값이다. 읽지 못해도 이미 걸린 장을 실패로 답하지 않는다. */
 async function board(tally: WishTally, store: WishStore, now: Date): Promise<Response> {
-  const eve = now.getTime() >= EVE_OVER ? await store.countOn(WISH_SEASON, EVE) : null;
+  let eve: number | null = null;
+  if (now.getTime() >= EVE_OVER) {
+    try {
+      eve = await store.countOn(WISH_SEASON, EVE);
+    } catch (error) {
+      console.error("[bell] 제야에 걸린 장수를 읽지 못했습니다", error);
+    }
+  }
   return json(200, { ...tally, eve });
 }
 
@@ -61,11 +74,12 @@ export async function handleHangWish(request: Request, store: WishStore = getWis
   const body: unknown = await request.json().catch(() => null);
   const wish = typeof body === "object" && body !== null ? (body as Record<string, unknown>).wish : undefined;
   if (!isWish(wish)) return json(400, { code: "invalid_input" });
+  if (await tooMany(request, "wish")) return tooManyWishes();
   try {
     const tally = await store.hang({ season: WISH_SEASON, wish, hour: wishHour(now), limit: WISHES_PER_HOUR });
     if (tally === null) {
       console.warn("[bell] 한 시간에 걸 수 있는 소원지를 다 걸었습니다");
-      return json(429, { code: "too_many_wishes" });
+      return tooManyWishes();
     }
     return await board(tally, store, now);
   } catch (error) {

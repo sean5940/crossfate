@@ -15,6 +15,8 @@ import type { WishStore } from "../wish-store";
 
 // 시험은 저장소를 직접 넘기므로 `@opennextjs/cloudflare` 를 끌어오는 바인딩 모듈을 대체한다.
 vi.mock("@/lib/db", () => ({ d1Binding: () => null }));
+const guard = vi.hoisted(() => ({ limit: vi.fn(async () => ({ success: true })) }));
+vi.mock("@opennextjs/cloudflare", () => ({ getCloudflareContext: () => ({ env: { BELL_GUARD: guard } }) }));
 
 const NOW = new Date("2026-12-31T23:12:34+09:00");
 const SEASON = "2027";
@@ -123,20 +125,43 @@ describe("요청 처리", () => {
     expect(await status({ "sec-fetch-site": "same-origin" })).toBe(200);
   });
 
-  it("한 시간 상한은 2,000장이고 넘으면 429 다", async () => {
+  it("새해에 제야의 장수를 읽지 못해도 걸린 장은 200 으로 답한다", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const store = { ...createMemoryWishStore(), countOn: async () => Promise.reject(new Error("D1_ERROR: overloaded")) };
+    const newYear = new Date("2027-01-01T00:00:00+09:00");
+    const [status, board] = await answer(await handleHangWish(post({ wish: 2 }), store, newYear));
+    expect([status, board]).toMatchObject([200, { total: 1, eve: null }]);
+    expect((await handleReadWishes(store, newYear)).status).toBe(200);
+    expect(log).toHaveBeenCalledTimes(2);
+  });
+
+  it("한 접속 주소가 너무 많이 걸면 저장소에 닿기 전에 429 로 답한다", async () => {
+    guard.limit.mockResolvedValueOnce({ success: false });
+    const store = createMemoryWishStore();
+    const response = await handleHangWish(post({ wish: 2 }, { "cf-connecting-ip": "2001:db8:1:2:3:4:5:6" }), store, NOW);
+    expect(await answer(response)).toEqual([429, { code: "too_many_wishes" }]);
+    expect(guard.limit).toHaveBeenCalledWith({ key: "wish:2001:db8:1:2" });
+    expect((await store.read(SEASON)).total).toBe(0);
+  });
+
+  it("한 시간 상한은 20,000장이고 넘으면 429 다", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const hang = vi.fn<WishStore["hang"]>(async () => null);
     expect((await handleHangWish(post({ wish: 2 }), { ...createMemoryWishStore(), hang }, NOW)).status).toBe(429);
-    expect(hang).toHaveBeenCalledWith({ season: SEASON, wish: 2, hour: HOUR, limit: 2_000 });
-    expect(WISHES_PER_HOUR).toBe(2_000);
+    expect(hang).toHaveBeenCalledWith({ season: SEASON, wish: 2, hour: HOUR, limit: 20_000 });
+    expect(WISHES_PER_HOUR).toBe(20_000);
   });
 
-  it("이관 전 DB, 끈 스위치, 정월대보름 뒤에는 닫혔다고 답한다", async () => {
-    const closed = [503, { code: "closed" }];
+  it("이관 전 DB 는 표가 없다고 답하고 로그에 남긴다", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const old = createD1WishStore(sqliteD1UpTo(15));
-    expect(await answer(await handleReadWishes(old, NOW))).toEqual(closed);
-    expect(await answer(await handleHangWish(post({ wish: 2 }), old, NOW))).toEqual(closed);
+    expect(await answer(await handleReadWishes(old, NOW))).toEqual([503, { code: "no_table" }]);
+    expect(await answer(await handleHangWish(post({ wish: 2 }), old, NOW))).toEqual([503, { code: "no_table" }]);
+    expect(warn).toHaveBeenCalledTimes(2);
+  });
 
+  it("끈 스위치와 정월대보름 뒤에는 닫혔다고 답한다", async () => {
+    const closed = [503, { code: "closed" }];
     const store = createMemoryWishStore();
     expect(await answer(await handleHangWish(post({ wish: 2 }), store, new Date("2027-02-22T00:00:00+09:00")))).toEqual(closed);
     vi.stubEnv("BELL_WISH_LINE", "off");

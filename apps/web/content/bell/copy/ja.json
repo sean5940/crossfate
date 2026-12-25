@@ -42,8 +42,8 @@
       "eve": "新年まで {time}",
       "lunar": "旧正月まで{days}日",
       "lunarToday": "今日は旧正月です",
-      "wishes": "願いの紙はあと{days}日",
-      "wishesToday": "願いの紙は今夜までです",
+      "wishes": "願いを結べるのはあと{days}日",
+      "wishesToday": "願いを結べるのは今夜までです",
       "nextEve": "次の大みそかまで{days}日"
     }
   },

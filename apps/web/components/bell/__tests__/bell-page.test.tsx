@@ -101,7 +101,7 @@ describe("소원줄", () => {
     };
     const plain = await screen("ko"), sent = await screen("ko", undefined, "2");
     expect(above(sent)).toEqual(above(plain));
-    expect(text(sent, `${strike} + [role="status"] p`)).toEqual(["친구가 건 소원", "미뤄 둔 말을 올해는 꺼내기를"]);
+    expect(text(sent, `${strike} + [role="status"] p`)).toEqual(["친구가 보낸 소원", "미뤄 둔 말을 올해는 꺼내기를"]);
     expect(text(sent, '[data-ux-key="ux.bell.01.wish_join"]')).toEqual(["같이 걸기"]);
   });
 
