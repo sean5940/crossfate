@@ -13,6 +13,7 @@
     "./korean-name": "./src/korean-name/index.ts",
     "./korean-name/names": "./src/korean-name/names.ts",
     "./sinsal": "./src/sinsal/index.ts",
+    "./zodiac-match": "./src/zodiac-match/index.ts",
     "./internal/corrections": "./src/internal/corrections.ts",
     ".": "./src/index.ts"
   },
