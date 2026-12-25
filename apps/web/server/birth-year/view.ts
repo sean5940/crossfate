@@ -11,6 +11,7 @@ import { fmt } from "@/i18n/format";
 import { clockText, dateText } from "@/lib/birth-year/text";
 import { branchOfYear, type TurnDates, type TurnRow } from "@/lib/birth-year/turns";
 import { BIRTH_YEAR_MIN, nearestYearInfo, yearsBetween } from "@/lib/birth-year/years";
+import { termIn } from "@/server/jeolgi/terms";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
 
 import { yearClock, type YearClock } from "./clock";
@@ -171,12 +172,24 @@ export function yearNames(pack: BirthYearPack, year: number) {
   };
 }
 
+/**
+ * 엔진 표에 없는 해의 입춘을 절기 쪽(`/jeolgi`)이 싣는 한국천문연구원 값으로 바꾼다. 두 쪽이 같은 시각을 말하게 한다.
+ * 엔진 표는 태어난 사람의 기둥을 가르므로 여기서 넣지 않는다.
+ */
+function withPublishedIpchun(turn: YearTurn, year: number): { turn: YearTurn; published: boolean } {
+  const term = turn.ipchun.basis === "computed" ? termIn(year, "ipchun") : null;
+  if (term === null) return { turn, published: false };
+  const { hour, minute } = term;
+  const date = { year, month: Number(term.date.slice(5, 7)), day: Number(term.date.slice(8)) };
+  return { turn: { ...turn, ipchun: { ...turn.ipchun, date, hour, minute } }, published: true };
+}
+
 export function yearInfoView(locale: BirthYearLocale, year: number, now: Date) {
   const pack = birthYearPack(locale);
   const { copy, rules } = pack;
   const clock = clockOf(locale, now);
   const { thisYear, titleYear, today } = clock;
-  const turn = yearTurn(year, rules.calendar, rules.offsetMinutes);
+  const { turn, published } = withPublishedIpchun(yearTurn(year, rules.calendar, rules.offsetMinutes), year);
   const names = yearNames(pack, year);
   const tense = year > thisYear ? "future" : year === thisYear ? "current" : "past";
   const toNewYear = dayNumberOf(turn.newYear) - dayNumberOf(today);
@@ -207,7 +220,7 @@ export function yearInfoView(locale: BirthYearLocale, year: number, now: Date) {
       dates: { year, newYear: turn.newYear, ipchun: turn.ipchun } satisfies TurnDates,
       before: { branch: turn.previousGanji.branch, name: signName(pack, turn.previousGanji.branch) },
       after: { branch: turn.ganji.branch, name: signName(pack, turn.ganji.branch) },
-      note: turn.ipchun.basis === "computed" ? fmt(copy.year.computedNote, { year }) : null,
+      note: turn.ipchun.basis === "computed" ? fmt(published ? copy.year.draftNote : copy.year.computedNote, { year }) : null,
     },
     dates: {
       title: fmt(copy.year.datesTitle, { year }),
