@@ -25,6 +25,8 @@ interface WholeText {
 /** 자기 칸 이름(「봇짐을 꾸리는」 「새벽지기」)이다. 태어난 날마다 달라 결과를 다 열어 볼 수 없다. */
 const CELL_NAMES: WholeText = { from: "packages/narrate/src/birth-cell", only: /(?:prefix|suffix): "([^"]+)"/g };
 const AXIS_NAMES: WholeText = { from: "packages/axes/src/definitions.ts", only: /(?:label|negative|positive): "([^"]+)"/g };
+/** 종을 칠 때 바뀌는 글이다. 서른세 번을 다 쳐야 나오는 글도 있다. */
+const BELL_COPY: WholeText = { from: "apps/web/content/bell/copy" };
 /** 이름 궁합 그림의 글이다. */
 const NAME_PICTURE: WholeText = { from: "apps/web/content/name-match/ko.json", only: /"picture": \{([^}]+)\}/g };
 
@@ -35,9 +37,9 @@ const NAME_PICTURE: WholeText = { from: "apps/web/content/name-match/ko.json", o
 const WHOLE_TEXTS: Partial<Record<Face["name"], readonly WholeText[]>> = {
   "serif-400": [{ from: "apps/web/content/omikuji" }],
   "serif-500": [NAME_PICTURE, { from: "apps/web/content/zodiac-match/ui/ko.json", only: /"eye": "([^"]+)"/g }],
-  "serif-700": [NAME_PICTURE, { from: "apps/web/content/bell/wish/ko.json" }],
+  "serif-700": [NAME_PICTURE, BELL_COPY, { from: "apps/web/content/bell/wish/ko.json" }],
   "sans-500": [CELL_NAMES, AXIS_NAMES],
-  "sans-700": [CELL_NAMES, AXIS_NAMES],
+  "sans-700": [CELL_NAMES, AXIS_NAMES, BELL_COPY],
 };
 /** 숫자와 이름 뒤에 붙는 조사다. 자료에는 자리 이름으로만 적혀 있다. */
 const JOSA = "은는이가을를과와";
