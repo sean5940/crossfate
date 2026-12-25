@@ -13,6 +13,7 @@ import { DdiGrid } from "@/components/newyear/NewyearDdiSheet";
 import { NewyearFamilyLink } from "@/components/newyear/NewyearFamilyLink";
 import { NewyearForm } from "@/components/newyear/NewyearForm";
 import { NewyearFrame } from "@/components/newyear/NewyearFrame";
+import { NewyearGuide, NewyearSampleResult } from "@/components/newyear/NewyearGuide";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { birthConsentCopy } from "@/i18n/birth-consent";
 import { ddiStoryCopy } from "@/server/newyear/ddi-story";
@@ -54,6 +55,7 @@ export default async function NewyearInputPage({ params }: { params: Params }) {
         locale={locale}
         submit={submitNewyearInput}
         consent={consentCopy && { copy: consentCopy, policyHref: privacyPolicyHref(locale) }}
+        aside={<NewyearSampleResult locale={locale} />}
       />
       <NewyearFamilyLink
         locale={locale}
@@ -70,6 +72,7 @@ export default async function NewyearInputPage({ params }: { params: Params }) {
           <KrIcon name="next" size={20} />
         </Link>
       </KrPiece>
+      <NewyearGuide locale={locale} className="mt-0.5 min-[1100px]:max-w-[936px]" />
       <NewyearBirthYearLinks locale={locale} className="mt-0.5 min-[1100px]:max-w-[936px]" />
     </NewyearFrame>
   );

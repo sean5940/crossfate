@@ -1,27 +1,23 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 import { BirthConsent, type BirthConsentProps } from "@/components/forms/BirthConsent";
-import { KitFigure } from "@/components/newyear/KitFigure";
 import {
   KR_BODY,
   KR_CAPTION,
-  KR_HEADLINE,
   KR_LABEL,
   KR_PRIMARY_BUTTON,
-  KR_READING,
   KrIcon,
   KrPiece,
-  KrSeal,
 } from "@/components/newyear/kr-ui";
-import { kitAlt, newyearCopy, type NewyearCopy } from "@/components/newyear/newyear-copy";
+import { newyearCopy, type NewyearCopy } from "@/components/newyear/newyear-copy";
 import { NewyearBar, NewyearHead } from "@/components/newyear/NewyearHead";
 import { publicPath } from "@/i18n/public-path";
 import { missingBirthConsents, requiredBirthConsents, type BirthConsentField } from "@/lib/birth-consent";
-import { DDI_HANJA, NEWYEAR_INPUT_STORAGE_KEY } from "@/server/newyear/constants";
+import { NEWYEAR_INPUT_STORAGE_KEY } from "@/server/newyear/constants";
 import type { NewyearField, NewyearFieldErrors, NewyearFormInput, NewyearInputError } from "@/server/newyear/input";
 import { newyearMyResultPath } from "@/server/newyear/paths";
 import type { NewyearLocale } from "@/server/newyear/texts";
@@ -40,16 +36,34 @@ function errorText(copy: NewyearCopy, field: FieldName, error: NewyearInputError
   return error === "empty" ? copy.form.errors[EMPTY_KEYS[field]] : copy.form.errors[error];
 }
 
-/** 생년월일이나 태어난 해를 받는다. 값은 이 탭에만 두고 결과 화면이 다시 셈한다. */
+/** 생년월일이나 태어난 해를 받는다. 값은 이 탭에만 두고 결과 화면이 다시 셈한다. 토정비결 쪽은 `dateOnly` 로 생년월일만 받는다. */
 export function NewyearForm({
   locale,
   submit,
   consent,
+  dateOnly = false,
+  backHref,
+  head,
+  lead,
+  note,
+  aside,
 }: {
   locale: NewyearLocale;
   submit: (locale: NewyearLocale, input: NewyearFormInput) => Promise<NewyearSubmitResult>;
   /** 보내기 전에 받을 동의다. 받지 않는 언어면 넘기지 않는다. */
   consent?: Omit<BirthConsentProps, "missing" | "onCheck">;
+  /** 태어난 해만 넣는 길을 숨긴다. */
+  dateOnly?: boolean;
+  /** 뒤로 가기가 갈 곳이다. 없으면 첫 화면이다. */
+  backHref?: string;
+  /** 제목 조각이다. 없으면 신년 운세 제목을 그린다. */
+  head?: ReactNode;
+  /** 폼 첫 줄이다. `null` 이면 그리지 않는다. */
+  lead?: string | null;
+  /** 폼 아래 설명이다. `null` 이면 오락 안내만 남긴다. */
+  note?: string | null;
+  /** 넓은 폭에서 폼 옆에 놓이는 조각이다. 좁은 폭에서는 폼 바로 아래다. */
+  aside?: ReactNode;
 }) {
   const copy = newyearCopy(locale);
   const { form } = copy;
@@ -158,10 +172,10 @@ export function NewyearForm({
     <>
       <TrackOnMount event="newyear_form_view" params={{ lang: locale }} />
       <TrackOnMount event="tojeong_form_view" params={{}} />
-      <NewyearBar locale={locale} backHref={publicPath(locale, "")} backUxKey={uxKey("back")} />
+      <NewyearBar locale={locale} backHref={backHref ?? publicPath(locale, "")} backUxKey={uxKey("back")} />
       <div className="grid gap-0.5 min-[1100px]:max-w-[920px] min-[1100px]:grid-cols-[minmax(0,560fr)_minmax(0,336fr)] min-[1100px]:items-start min-[1100px]:gap-x-6">
         <div className="grid min-w-0 gap-0.5">
-          <NewyearHead locale={locale} kind="form" />
+          {head ?? <NewyearHead locale={locale} kind="form" />}
           {firstField !== undefined || failed ? (
             <div
               role="alert"
@@ -173,26 +187,28 @@ export function NewyearForm({
           ) : null}
           <KrPiece className="pt-7" as="div">
             <form onSubmit={onSubmit} noValidate className="grid gap-4">
-              <p>{form.lead}</p>
-              <fieldset>
-                <legend className={`${KR_LABEL} mb-1.5 font-bold`}>{form.modeLegend}</legend>
-                <div className="grid grid-cols-2 gap-2">
-                  <Choice
-                    name={`${id}-mode`}
-                    label={form.modeDate}
-                    checked={mode === "date"}
-                    onChoose={() => changeMode("date")}
-                    uxName="mode_date"
-                  />
-                  <Choice
-                    name={`${id}-mode`}
-                    label={form.modeYear}
-                    checked={mode === "year"}
-                    onChoose={() => changeMode("year")}
-                    uxName="mode_year"
-                  />
-                </div>
-              </fieldset>
+              {lead === null ? null : <p>{lead ?? form.lead}</p>}
+              {dateOnly ? null : (
+                <fieldset>
+                  <legend className={`${KR_LABEL} mb-1.5 font-bold`}>{form.modeLegend}</legend>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Choice
+                      name={`${id}-mode`}
+                      label={form.modeDate}
+                      checked={mode === "date"}
+                      onChoose={() => changeMode("date")}
+                      uxName="mode_date"
+                    />
+                    <Choice
+                      name={`${id}-mode`}
+                      label={form.modeYear}
+                      checked={mode === "year"}
+                      onChoose={() => changeMode("year")}
+                      uxName="mode_year"
+                    />
+                  </div>
+                </fieldset>
+              )}
               {mode === "date" ? (
                 <fieldset>
                   <legend className={`${KR_LABEL} mb-1.5 font-bold`}>{form.calendarLegend}</legend>
@@ -274,11 +290,11 @@ export function NewyearForm({
             </form>
           </KrPiece>
           <KrPiece tone="jjok" as="div">
-            <p className={KR_LABEL}>{form.note}</p>
-            <p className={`${KR_CAPTION} mt-3`}>{copy.disclaimer}</p>
+            {note === null ? null : <p className={`${KR_LABEL} mb-3`}>{note ?? form.note}</p>}
+            <p className={KR_CAPTION}>{copy.disclaimer}</p>
           </KrPiece>
         </div>
-        <SampleResult locale={locale} copy={copy} />
+        {aside}
       </div>
     </>
   );
@@ -313,27 +329,5 @@ function Choice({
       {checked ? <KrIcon name="check" size={20} /> : null}
       {label}
     </label>
-  );
-}
-
-/** 넓은 폭에서만 오른쪽에 두는 예시 결과다. */
-function SampleResult({ locale, copy }: { locale: NewyearLocale; copy: NewyearCopy }) {
-  const { sample } = copy;
-  return (
-    <KrPiece tone="ssuk" as="aside" className="hidden min-[1100px]:block">
-      <h2 className={KR_HEADLINE}>{sample.title}</h2>
-      <p className={`${KR_READING} mt-3`}>{sample.summary}</p>
-      <div className="mt-4 flex items-center gap-4">
-        <KitFigure asset="zodiac-rat" size={160} box={88} alt={kitAlt(locale, "ddi", "zodiac-rat")} />
-        <div>
-          <p className="flex items-center gap-2 font-bold">
-            {sample.ddi}
-            <KrSeal hanja={DDI_HANJA[0] ?? ""} />
-          </p>
-          <p className={`${KR_LABEL} mt-2`}>{sample.samjae}</p>
-        </div>
-      </div>
-      <p className={`${KR_CAPTION} mt-4`}>{sample.note}</p>
-    </KrPiece>
   );
 }
