@@ -58,6 +58,7 @@ import { newyearCopy } from "@/components/newyear/newyear-copy";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { appLocaleOf, copyLocaleOf, localePath } from "@/i18n/config";
+import { isNewyearLocale } from "@/i18n/newyear-locales";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
 import { isEpicDictionaryLocale } from "@/i18n/result-screen";
 import { pageContext } from "@/i18n/server";
@@ -520,8 +521,8 @@ export default async function ResultPage({ params, searchParams }: Params) {
               nextActions
             )}
 
-            {/* 신년 화면은 한국어·영어에, 날짜 화면 셋은 한국어에만 있다. 갈 곳이 없는 언어에는 제목까지 두지 않는다. */}
-            {(appLocale === "ko" || appLocale === "en") && (
+            {/* 신년 화면은 번역을 마친 언어에, 날짜 화면 셋은 한국어에만 있다. 갈 곳이 없는 언어에는 제목까지 두지 않는다. */}
+            {isNewyearLocale(appLocale) && (
               <section aria-labelledby="next-entries-title" className="mt-10">
                 <h2 id="next-entries-title" className={`${KR_BRAND} mb-4 break-keep`}>
                   {newyearCopy(appLocale).entry.title}

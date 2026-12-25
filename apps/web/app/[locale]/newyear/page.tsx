@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { submitNewyearInput } from "@/app/[locale]/newyear/actions";
+import { newyearDdiCopy } from "@/components/newyear/newyear-copy";
 import { newyearPageLocale } from "@/components/newyear/newyear-page";
 import { KR_BRAND, KrPiece } from "@/components/newyear/kr-ui";
 import { DdiGrid } from "@/components/newyear/NewyearDdiSheet";
@@ -8,8 +9,6 @@ import { NewyearFamilyLink } from "@/components/newyear/NewyearFamilyLink";
 import { NewyearForm } from "@/components/newyear/NewyearForm";
 import { NewyearFrame } from "@/components/newyear/NewyearFrame";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
-import en from "@/i18n/en/newyear-ddi.json";
-import ko from "@/i18n/ko/newyear-ddi.json";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { newyearEntryPageDescription, newyearEntryPageTitle } from "@/server/seo/page-seo";
@@ -36,7 +35,7 @@ export default async function NewyearInputPage({ params }: { params: Params }) {
   const locale = await newyearPageLocale(params);
   const jsonLd = webPageJsonLdBlock(findPublicPage("newyear"), locale, newyearEntryPageDescription(locale));
   return (
-    <NewyearFrame locale={locale}>
+    <NewyearFrame locale={locale} path="/newyear">
       {jsonLd === null ? null : <JsonLdScript json={jsonLd} />}
       <NewyearForm locale={locale} submit={submitNewyearInput} />
       <NewyearFamilyLink
@@ -45,7 +44,7 @@ export default async function NewyearInputPage({ params }: { params: Params }) {
         className="mt-0.5 min-[1100px]:max-w-[936px]"
       />
       <KrPiece className="mt-0.5 min-[1100px]:max-w-[936px]">
-        <h2 className={KR_BRAND}>{(locale === "en" ? en : ko).newyear.ddi.crumbList}</h2>
+        <h2 className={KR_BRAND}>{newyearDdiCopy(locale).crumbList}</h2>
         <DdiGrid locale={locale} current={null} />
       </KrPiece>
     </NewyearFrame>

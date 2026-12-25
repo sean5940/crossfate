@@ -1,11 +1,12 @@
 /** 공유 토큰과 공유 주소다(ADR-0077 6절). 토큰에는 괘 키와 띠만 담고 생년월일을 담지 않는다. */
 import { ALL_GUA_KEYS } from "@crossfate/engines";
 
+import { fillCopy, newyearCopy } from "@/components/newyear/newyear-copy";
+import type { NewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { getSiteOrigin } from "@/server/seo/site-origin";
 
 import { DDI_SLUGS, ddiSlugOf, NEWYEAR_TARGET_YEAR, type DdiSlug } from "./constants";
-import type { NewyearLocale } from "./texts";
 
 export type ShareToken = { guaKey: string | null; slug: DdiSlug };
 
@@ -38,7 +39,5 @@ export function newyearOgImageUrl(locale: NewyearLocale, token: string): string 
 }
 
 export function newyearShareTitle(locale: NewyearLocale, ddiName: string): string {
-  return locale === "en"
-    ? `${NEWYEAR_TARGET_YEAR} New Year fortune · ${ddiName}`
-    : `${NEWYEAR_TARGET_YEAR} 신년 운세 · ${ddiName}띠`;
+  return fillCopy(newyearCopy(locale).share.resultTitle, { year: String(NEWYEAR_TARGET_YEAR), name: ddiName });
 }

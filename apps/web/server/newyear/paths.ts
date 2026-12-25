@@ -1,8 +1,8 @@
 /** 신년 화면의 주소를 만드는 곳이다(ADR-0077 6절). */
+import type { NewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 
 import type { DdiSlug } from "./constants";
-import type { NewyearLocale } from "./texts";
 
 /** `/newyear` */
 export function newyearInputPath(locale: NewyearLocale): string {

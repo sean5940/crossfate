@@ -13,6 +13,7 @@ import {
   type LocaleRouteInput,
   type OperatorLocale,
 } from "../locale-route";
+import { isNewyearLocale } from "../newyear-locales";
 
 // `locale-screens.tsx` 가 페이지와 결제 폼을 함께 불러오므로 요청 문맥이 필요한 모듈을 대체한다.
 vi.mock("server-only", () => ({}));
@@ -134,6 +135,23 @@ describe("resolveLocaleRoute", () => {
     }
   });
 
+  it("고른 언어가 없으면 뿌리 밖 주소도 브라우저 언어 가운데 열린 언어로 보낸다", () => {
+    const open: readonly OperatorLocale[] = ["ko", "en", "ja"];
+    const go = (path: string, acceptLanguage: string) => {
+      const route = decide(path, { open, acceptLanguage });
+      return route.kind === "redirect" ? route.location : route.kind;
+    };
+    expect(go("/result/abc?a=1", "ja-JP,ja;q=0.9,en;q=0.8")).toBe("/ja/result/abc?a=1");
+    expect(go("/guides", "ja")).toBe("/en/guides");
+    expect(go("/birth", "en-US,ja;q=0.5")).toBe("/en/birth");
+    expect(go("/birth", "th,ja;q=0.5")).toBe("/ja/birth");
+    expect(go("/birth", "th")).toBe("/en/birth");
+    expect(go("/birth", "fr,ko;q=0.5")).toBe("/en/birth");
+    expect(go("/birth", "ko,ja;q=0.5")).toBe("pass");
+    // 일본어를 닫으면 전처럼 영어로 보낸다.
+    expect(decide("/birth", { acceptLanguage: "ja" })).toMatchObject({ location: "/en/birth" });
+  });
+
   it("닫힌 언어 주소는 이동하지 않고 쿠키를 건드리지 않는다", () => {
     for (const path of ["/ja", "/ja/santong", "/zh-hans/birth"]) {
       expect(decide(path, { cookieHeader: "cf_locale=en", acceptLanguage: "en" }), path).toEqual({
@@ -159,10 +177,26 @@ describe("한국어와 영어에만 있는 화면", () => {
   const JA = { open: SIX, cookieHeader: "cf_locale=ja" };
 
   it("일본어를 고른 방문자를 영어 화면으로 보낸다", () => {
-    for (const path of ["/legal/privacy", "/newyear", "/guides", "/result/a/checkout", "/santong", "/santong/s/abc?utm_source=omikuji_share"]) {
+    for (const path of ["/legal/privacy", "/guides", "/result/a/checkout", "/santong", "/santong/s/abc?utm_source=omikuji_share"]) {
       expect(decide(path, JA), path).toMatchObject({ kind: "redirect", location: `/en${path}` });
     }
     expect(decide("/birth", JA)).toMatchObject({ kind: "redirect", location: "/ja/birth" });
+  });
+
+  it("신년 운세는 번역이 있는 언어면 그 언어로, 없으면 영어로 보낸다", () => {
+    for (const locale of SIX.slice(1)) {
+      const served = isNewyearLocale(locale) ? locale : "en";
+      for (const path of ["/newyear", "/newyear/ddi/goat", "/newyear/family"]) {
+        const decision = decide(path, { open: SIX, cookieHeader: `cf_locale=${locale}` });
+        expect(decision, `${locale} ${path}`).toMatchObject({ kind: "redirect", location: `/${served}${path}` });
+      }
+    }
+  });
+
+  it("번역이 없는 언어로 신년 영어 화면을 보는 동안 고른 언어를 바꾸지 않는다", () => {
+    expect(decide("/en/newyear", { open: SIX, cookieHeader: "cf_locale=th" })).toEqual({ kind: "pass", setCookie: null, signal: null });
+    // 일본어에는 자기 화면이 있으니 영어로 열면 언어를 바꾼 것이다.
+    expect(decide("/en/newyear", JA)).toMatchObject({ setCookie: expect.stringContaining("cf_locale=en") });
   });
 
   it("영어로 대신 보는 동안 고른 언어를 바꾸지 않는다", () => {
