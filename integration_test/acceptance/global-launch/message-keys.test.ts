@@ -47,7 +47,8 @@ describe("TC-global-launch-004 저장소 문구 파일의 키 짝", () => {
     const empty = await settle(() => emptyMessageKeys("en"));
 
     expect(flat.ok && flat.value.size, `한국어 문구 키 수 ${flat.ok ? "" : describeError(flat.error)}`).toBeGreaterThan(0);
-    expect(missing.ok && missing.value, `영어에 빠진 키 ${missing.ok ? "" : describeError(missing.error)}`).toEqual([]);
+    // birth-year 는 나이표 묶음이 있는 언어에만 두는 파일이다. 영어를 열면 이 거르기를 지운다.
+    expect(missing.ok && missing.value.filter((key) => !key.startsWith("birth-year.")), `영어에 빠진 키 ${missing.ok ? "" : describeError(missing.error)}`).toEqual([]);
     expect(empty.ok && empty.value, `영어의 빈 값 키 ${empty.ok ? "" : describeError(empty.error)}`).toEqual([]);
   });
 });

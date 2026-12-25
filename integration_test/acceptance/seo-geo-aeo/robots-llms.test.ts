@@ -150,7 +150,7 @@ function rankOf(url: string): number {
   if (underPath(path, "/compare") && path !== "/compare") return 2;
   if (underPath(path, "/type") && path !== "/type") return 3;
   if (underPath(path, "/newyear/ddi") && path !== "/newyear/ddi") return 4;
-  if (path === "/newyear" || path === "/newyear/family") return 4;
+  if (path === "/bell" || path === "/newyear" || path === "/newyear/family") return 4;
   if (path === "/guides") return 5;
   if (underPath(path, "/guides")) return 6;
   return 9;
