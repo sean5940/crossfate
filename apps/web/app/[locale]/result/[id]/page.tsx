@@ -256,7 +256,10 @@ export default async function ResultPage({ params, searchParams }: Params) {
   // 판정 순서는 무료 열기 → 확정 구매 → 광고 열기 → 광고 모드 제안 → 지금 그대로다(ADR-0069 2.8).
   // 무료 열기면 산 결과와 같은 리포트 자리로 두고 안내 카드·광고·구매 진입을 만들지 않는다.
   const freeOpen = isFreeOpen();
-  const freeReport = freeOpen ? await loadFreeOpenReport("luck-deep", id, now, appLocaleOf(locale)) : null;
+  // 열 해 흐름의 나이 구간은 태어난 해를 드러낸다. 날짜 별명의 월일과 띠를 더하면 생년월일이 정해지므로 받은 사람에게는 만들지 않는다.
+  const freeReportHidden = freeOpen && !isCreator;
+  const freeReport =
+    freeOpen && !freeReportHidden ? await loadFreeOpenReport("luck-deep", id, now, appLocaleOf(locale)) : null;
   // 유료 안내 자리에 무엇을 그릴지는 조립의 판정 하나로 정한다. 산 결과 → 닫힌 언어 판 → 판매 열림 → 판매 불가 순서다.
   const slotInput = freeOpen
     ? { purchased: true, saleOpen: false, salesOffSlot: "notice" as const }
@@ -444,12 +447,13 @@ export default async function ResultPage({ params, searchParams }: Params) {
       />
     ) : null;
   // 산 결과는 리포트 자리다. 결제 확인 뒤 구매는 getReportView 가 그리고 이 에픽 전에 연 본문은 열 해 흐름을 그대로 보인다.
-  // 무료 열기는 구매 여부와 상관없이 같은 리포트를 모두 보인다. 계약 내용 줄도 두지 않는다(구매 여부 표시 없음).
+  // 무료 열기는 구매 여부와 상관없이 만든 브라우저에 같은 리포트를 모두 보인다. 계약 내용 줄도 두지 않는다(구매 여부 표시 없음).
+  // 받은 사람에게는 자리째 없고 한 단이 된다.
   // 성별 없이 만든 결과를 만든 브라우저에는 가격 없는 성별 고르기를 그 아래 둔다. 고르면 열 해 흐름 리포트가 된다.
   // 성별 없이 만든 결과에 펼칠 풀이가 없으면 고장이 아니라 아직 없는 풀이다. 만든 사람에게는 성별 고르기를, 남에게는 아무것도 보이지 않는다.
   const freeReportMissing = freeReport !== null && freeReport.sections.length === 0 && stored.input.gender === undefined;
   const reportArea =
-    model.paidSlotContent !== "report_area" || (freeReportMissing && view !== "pick") ? null : freeReport !== null ? (
+    model.paidSlotContent !== "report_area" || freeReportHidden || (freeReportMissing && view !== "pick") ? null : freeReport !== null ? (
       <PatchGrid columns={1}>
         {!freeReportMissing && (
           <FreeOpenReport

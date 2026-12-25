@@ -198,8 +198,10 @@ describe("결과 본문 모델 조립", () => {
         { id: "lucky_items", title: "행운", kind: "custom" },
       ],
     });
-    const model = assemble(reading);
-    expect(model.sections.map((s) => s.id)).toEqual([PERSONALITY_SECTION_ID, "life_flow", "lucky_items"]);
+    const ids = (isCreator: boolean) => assemble(reading, { isCreator }).sections.map((s) => s.id);
+    expect(ids(true).slice(-2)).toEqual(["life_flow", "lucky_items"]);
+    // 행운 구획은 태어난 해와 요일을 드러내 받은 사람에게는 제목째 뺀다.
+    expect(ids(false)).toEqual([PERSONALITY_SECTION_ID, "life_flow"]);
   });
 
   it("저장된 반응 가운데 지금 항목 키에 없는 값은 버린다", () => {
@@ -281,7 +283,7 @@ describe("근거 보기 구획의 출처 줄 칸", () => {
   }
 
   it("근거 보기 구획에만 성격 설명·직업·재물 문장 순으로 판정마다 출처 줄 하나가 붙는다", () => {
-    const model = assemble(readingWithEvidence());
+    const model = assemble(readingWithEvidence(), { isCreator: true });
     expect(notedSystems(model)).toEqual(["axis:A1", "axis:A2", "domain:A", "axis:D1", "axis:B1"]);
     expect(sectionOf(model, "lucky_items")).not.toHaveProperty("sourceNotes");
   });
@@ -625,14 +627,14 @@ describe("구획 묶음 조립", () => {
       sections: [
         { id: "domain_c", title: "애정", kind: "sentences", sentences: sentences("애정", 1) },
         { id: "life_flow", title: "삶", kind: "sentences", sentences: sentences("삶", 1) },
-        { id: "lucky_items", title: "행운", kind: "custom" },
+        { id: "cross_compare", title: "근거 보기", kind: "custom" },
       ],
     });
     const groups = assemble(reading).sectionGroups;
     expect(groups.map((g) => [g.id, g.heading, g.sections.map((s) => s.id)])).toEqual([
       ["self", "나는 어떤 사람", [PERSONALITY_SECTION_ID, "domain_c"]],
       ["timing", "시기", ["life_flow"]],
-      ["more", "더 보기", ["lucky_items"]],
+      ["more", "더 보기", ["cross_compare"]],
     ]);
   });
 });

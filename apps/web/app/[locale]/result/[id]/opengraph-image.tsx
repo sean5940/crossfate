@@ -2,9 +2,8 @@ import { ImageResponse } from "next/og";
 
 import { crossRead, typeKeyOf } from "@crossfate/axes";
 import { computeAll } from "@crossfate/engines";
-import { birthCellView, buildProfile, luckyItems } from "@crossfate/narrate";
+import { birthCellView, buildProfile } from "@crossfate/narrate";
 
-import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
 import { pageLocale } from "@/i18n/server";
 import { OG_SEAM, OgBrandCard, OgFooter, OgPatch, OgSheet } from "@/components/og/kr-og";
@@ -43,10 +42,8 @@ export default async function OgImage({
 
   if (!stored) return new ImageResponse(<OgBrandCard locale={locale} brand={ui.meta.brand} />, { ...size, fonts });
 
-  const readings = computeAll(stored.input, FIXED_READING_REFERENCE_TIME);
-  const cross = crossRead(readings);
+  const cross = crossRead(computeAll(stored.input, FIXED_READING_REFERENCE_TIME));
   const profile = buildProfile(cross, stored.nickname, locale);
-  const lucky = luckyItems(readings, locale);
   const cell = locale === "ko" ? birthCellView(stored.input, locale) : null;
   const { rays, outward } = profile.emblem;
   // 그림을 못 얻어도 응답이 500 이 되지 않게 문양으로 물러선다.
@@ -61,7 +58,7 @@ export default async function OgImage({
           </OgPatch>
           <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: OG_SEAM }}>
             <OgPatch tone="kr-saemosi" style={{ flex: 1, flexDirection: "column", justifyContent: "center", padding: "0 52px" }}>
-              <div style={{ display: "flex", fontSize: profile.typeName.length > 16 ? 60 : 82, lineHeight: 1.2 }}>
+              <div style={{ display: "flex", fontSize: profile.typeName.length > 16 ? 60 : 82, lineHeight: 1.2, textWrap: "balance" }}>
                 {profile.typeName}
               </div>
               {cell === null ? null : (
@@ -70,12 +67,10 @@ export default async function OgImage({
                 </div>
               )}
             </OgPatch>
-            <div style={{ display: "flex", height: 150, gap: OG_SEAM }}>
-              <OgPatch tone="kr-yeonjjok" style={{ flex: 1, alignItems: "center", padding: "0 44px", fontSize: 30, lineHeight: 1.35 }}>
-                {/* Satori 는 자식이 여럿인 상자에 display 를 요구한다. 글과 값을 섞지 말고 한 문자열로 만들어 넘긴다. */}
-                {fmt(t.dayLine, { day: weekdayOnly(lucky.dayLabel), keyword: lucky.keyword })}
-              </OgPatch>
-              <OgPatch tone="kr-yeonssuk" style={{ width: 48 }} />
+            {/* 글 없는 조각이다. 태어난 요일이나 요일과 짝인 강점을 적으면 자기 칸 이름의 월일·띠와 함께 태어난 해가 정해진다. */}
+            <div style={{ display: "flex", height: 92, gap: OG_SEAM }}>
+              <OgPatch tone="kr-yeonjjok" style={{ flex: 1 }} />
+              <OgPatch tone="kr-yeonssuk" style={{ width: 160 }} />
             </div>
           </div>
         </div>
@@ -84,14 +79,6 @@ export default async function OgImage({
     ),
     { ...size, fonts },
   );
-}
-
-/**
- * 요일 이름에서 괄호를 뗀다. 태국식 요일은 수요일만 「수요일(밤)」 처럼 태어난 때의 낮밤을 붙인다.
- * 이 그림은 링크를 받은 누구나 보므로 태어난 시각을 짐작할 말을 싣지 않는다.
- */
-function weekdayOnly(dayLabel: string): string {
-  return dayLabel.replace(/\s*[(（].*$/u, "");
 }
 
 /** 그림이 없을 때 쓰는 문양. 갈래를 회전한 막대로 흉내 낸다. */
