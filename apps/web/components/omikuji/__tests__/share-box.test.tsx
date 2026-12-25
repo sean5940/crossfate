@@ -22,8 +22,8 @@ it.each(["ko", "en"] as const)("%s: 파일을 받는 기기에서도 공유 창�
   const save = vi.fn(async () => "saved" as const);
   const { container } = render(
     <OmikujiShareImageProvider spec={{} as ShareImageSpec} render={async () => new Blob(["그림"], { type: "image/png" })}>
-      <OmikujiSaveButton grade="daekichi" copy={copy} save={save} />
-      <OmikujiShareBox url={URL_TEXT} grade="daekichi" copy={copy} nav={nav} isMarked={isMarked} shareText={shareText} />
+      <OmikujiSaveButton grade="daikichi" copy={copy} save={save} />
+      <OmikujiShareBox url={URL_TEXT} grade="daikichi" copy={copy} nav={nav} isMarked={isMarked} shareText={shareText} />
     </OmikujiShareImageProvider>,
   );
   const press = (key: string) => act(async () => container.querySelector<HTMLElement>(`[data-ux-key$=".02.${key}"]`)?.click());
