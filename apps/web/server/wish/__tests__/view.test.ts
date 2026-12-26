@@ -15,7 +15,8 @@ import { NOW, OWN, READY, WISH, depsOf, minutes, startWish } from "./support";
 
 vi.mock("server-only", () => ({}));
 const guard = vi.hoisted(() => ({ limit: vi.fn(async () => ({ success: true })) }));
-vi.mock("@opennextjs/cloudflare", () => ({ getCloudflareContext: () => ({ env: { BELL_GUARD: guard } }) }));
+const prayGuard = vi.hoisted(() => ({ limit: vi.fn(async (_: { key: string }) => ({ success: true })) }));
+vi.mock("@opennextjs/cloudflare", () => ({ getCloudflareContext: () => ({ env: { BELL_GUARD: guard, PRAY_GUARD: prayGuard } }) }));
 
 const OVER = new Date("2027-02-22T00:00:00+09:00");
 let db: D1Database;
@@ -32,6 +33,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
   guard.limit.mockReset().mockResolvedValue({ success: true });
+  prayGuard.limit.mockReset().mockResolvedValue({ success: true });
 });
 
 async function hang(body: string, openWanted: boolean) {
@@ -161,6 +163,16 @@ describe("같이 빌기와 신고와 내리기", () => {
     expect((await answer(handlePray(post({ id: "0".repeat(12) }), { store, now })))[0]).toBe(404);
     expect((await answer(handlePray(post({ id: WISH.id }), { store, now: OVER })))[0]).toBe(404);
     expect((await store.findById(WISH.id))?.prayed).toBe(2);
+  });
+
+  it("한 장에 너무 자주 빌면 받지 않고 신고는 그 수에 들지 않는다", async () => {
+    await hang(READY, true);
+    prayGuard.limit.mockResolvedValue({ success: false });
+    expect((await handlePray(post({ id: WISH.id }), { store, now })).status).toBe(429);
+    expect((await handlePray(post({ key: WISH.key }), { store, now })).status).toBe(429);
+    expect((await handleReport(post({ id: WISH.id }), { store, now })).status).toBe(200);
+    expect(prayGuard.limit.mock.calls).toEqual([[{ key: `pray:203.0.113.7:${WISH.id}` }], [{ key: `pray:203.0.113.7:${WISH.key}` }]]);
+    expect((await store.findById(WISH.id))?.prayed).toBe(0);
   });
 
   it("줄에서 신고하면 줄에서만, 링크에서 신고하면 링크에서도 가린다", async () => {

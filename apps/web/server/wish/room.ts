@@ -5,7 +5,7 @@
  */
 import { ownsWish } from "@/lib/ownership";
 import { WISH_LINE_END } from "@/lib/wish/product";
-import { tooMany } from "@/server/bell/guard";
+import { praysTooOften, tooMany } from "@/server/bell/guard";
 import { json, refusal } from "@/server/bell/request";
 
 import { getPaidWishStore } from "./get-wish-store";
@@ -87,6 +87,7 @@ async function onTarget(
   if (await tooMany(request, action)) return busy();
   const target = targetOf(await readBody(request));
   if (target === null) return json(400, { code: "invalid_input" });
+  if (action === "pray" && (await praysTooOften(request, "id" in target ? target.id : target.key))) return busy();
   if (now >= WISH_LINE_END) return notFound();
   try {
     const done = await act(target, now);
