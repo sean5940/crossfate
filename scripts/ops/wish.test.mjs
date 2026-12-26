@@ -5,7 +5,7 @@ import { sqliteD1 } from "../../apps/web/lib/__tests__/sqliteD1";
 import * as product from "../../apps/web/lib/wish/product";
 import { createD1PaidWishStore } from "../../apps/web/server/wish/d1-wish-store";
 import { takeWishDownSql } from "./refund-adapters.mjs";
-import { WISH_ERASE_AT, WISH_PRODUCT, main, parseWishArgs } from "./wish.mjs";
+import { WISH_ERASE_AT, WISH_LINE_END, WISH_PRODUCT, main, parseWishArgs, showSql } from "./wish.mjs";
 
 const NOW = new Date("2027-01-20T03:00:00.000Z");
 const DAY = 86_400_000;
@@ -55,6 +55,7 @@ const section = (lines, n) => lines.slice(lines.findIndex((line) => line.startsW
 it("상품 이름과 지우는 날이 웹 코드와 같다", () => {
   expect(WISH_PRODUCT).toBe(product.WISH_PRODUCT);
   expect(new Date(WISH_ERASE_AT)).toEqual(product.WISH_ERASE_AT);
+  expect(new Date(WISH_LINE_END)).toEqual(product.WISH_LINE_END);
 });
 
 describe("인자", () => {
@@ -65,6 +66,8 @@ describe("인자", () => {
     [["show", "--local"], "인자 수"],
     [["show", "' or 1=1 --", "--local"], "12자"],
     [["no", id(1), "--local"], "인자 수"],
+    ...["open", "clear", "hide"].map((command) => [[command, "k".repeat(24), "--local"], "show 만"]),
+    [["down", "k".repeat(24), "1", "--local"], "show 만"],
     [["down", id(1), "9", "--local"], "1~8"],
     [["down", id(1), "toString", "--local"], "1~8"],
     [["open", id(1), "--notify", "--local"], "list 에만"],
@@ -78,6 +81,12 @@ describe("인자", () => {
     expect((await run("list", { env: {} })).exitCode).toBe(1);
     await hang(1);
     expect((await run(`show ${id(1)}`, { env: {} })).exitCode).toBe(0);
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it("비밀이 없어 끝나도 알림을 띄운다", async () => {
+    expect((await run("list --notify", { env: {} })).exitCode).toBe(1);
+    expect(notify.mock.calls).toEqual([[expect.stringContaining("비밀값")]]);
   });
 });
 
@@ -100,6 +109,40 @@ describe("list", () => {
     expect(money).not.toMatch(new RegExp(`${OWN}|key-|pay-[456]`));
   });
 
+  it("구매 행이 없는 결제는 이 서버의 채널에서 온 것만 보이고 채널을 찍는다", async () => {
+    payments["pay-1"] = paid(1, { channel: { type: "LIVE" } });
+    payments["pay-2"] = paid(2, { channel: { type: "TEST" } });
+    payments["pay-3"] = paid(3);
+    const lines = async (command) => section((await run(command)).lines, 1).slice(1);
+    expect(await lines("list")).toEqual([expect.stringMatching(/pay-1 .*채널 LIVE$/), expect.stringMatching(/pay-3 .*채널 모름$/)]);
+    expect(await lines("list --env dev")).toEqual([expect.stringMatching(/pay-2 .*채널 TEST$/), expect.stringMatching(/pay-3 /)]);
+    // 우리 줄이 있는 결제는 채널이 달라도 보인다.
+    await start(2);
+    expect((await lines("list")).join("\n")).toMatch(/pay-2 .*통과하지 못함 \/ 채널 TEST/);
+  });
+
+  it("소원줄을 걷은 뒤에 환불이 남았으면 목록이 지워지는 날을 알린다", async () => {
+    const warned = async (now) => section((await run("list", { now, listed: { kind: "ok", payments: [] } })).lines, 2).join("\n").includes("2월 28일 새벽에 이 목록이 지워진다");
+    expect(await warned(product.WISH_LINE_END)).toBe(false);
+    await hang(1);
+    await run(`down ${id(1)} 4 --execute`);
+    expect([await warned(new Date(product.WISH_LINE_END.getTime() - 1)), await warned(product.WISH_LINE_END)]).toEqual([false, true]);
+  });
+
+  it("신고된 글은 확인한 적 없는 것부터 신고된 날과 함께 보인다", async () => {
+    await hang(1, { review: "ok" });
+    await store.report({ id: id(1) }, ago(3 * DAY));
+    await run(`clear ${id(1)} --execute`);
+    await store.report({ id: id(1) }, ago(2 * DAY));
+    await hang(2, { review: "ok" });
+    await store.report({ id: id(2) }, ago(DAY));
+    const reported = section((await run("list")).lines, 3).filter((line) => line.includes("신고 /"));
+    expect(reported).toEqual([
+      `   ${id(2)} / 2027-01-19T12:00:00+09:00 줄에서 신고 / 펴서 건 글`,
+      `   ${id(1)} / 2027-01-18T12:00:00+09:00 줄에서 신고 / 펴서 건 글 / 확인한 적 있음`,
+    ]);
+  });
+
   it("방금 시작한 줄은 묻지 않는다", async () => {
     await start(1, { at: ago(9 * 60_000) });
     payments["pay-1"] = paid(1, { paidAt: ago(60_000).toISOString() });
@@ -117,13 +160,22 @@ describe("list", () => {
     expect(section(lines, 2).join("\n")).toMatch(/환불하지 않은 것 1건\n.*헐뜯는 말\n.*refund\.mjs pay-1/);
     expect(section(lines, 3).join("\n")).toMatch(/신고된 글 1건\n.*링크에서 신고 \/ 접어서 건 글\n\s+접은 글/);
     expect(section(lines, 4).join("\n")).toMatch(/기다리는 글 1건\n.*\n\s+기다리는 글/);
-    expect(section(lines, 5)).toEqual(["5. 걸린 소원지 3장"]);
+    expect(section(lines, 5)).toEqual(["5. 걸린 소원지 3장", "   안 걸린 줄 0개"]);
     expect(text).not.toContain("아무 일 없는 접은 글");
   });
 
   it("150장을 넘으면 줄을 나눌 때라고 적는다", async () => {
-    const d1 = { query: async (sql) => (sql.includes("count(*)") ? [{ n: 151 }] : []) };
-    expect((await run("list", { d1 })).lines.at(-1)).toBe("5. 걸린 소원지 151장. 줄을 나눠 받게 고칠 때");
+    const d1 = { query: async (sql) => (sql.includes("count(") ? [{ hung: 151, drafts: 0 }] : []) };
+    expect((await run("list", { d1 })).lines).toContain("5. 걸린 소원지 151장. 줄을 나눠 받게 고칠 때");
+  });
+
+  it("안 걸린 줄을 세고 200개를 넘으면 알림에도 적는다", async () => {
+    const d1 = (drafts) => ({ query: async (sql) => (sql.includes("count(") ? [{ hung: 3, drafts }] : []) });
+    expect((await run("list --notify", { d1: d1(200) })).lines.at(-1)).toBe("   안 걸린 줄 200개");
+    await run("list --notify", { d1: d1(201) });
+    expect(notify.mock.calls).toEqual([["이상 없음, 걸린 것 3장"], ["안 걸린 돈 0, 환불 남음 0, 신고 0, 기다리는 글 0, 안 걸린 줄 201"]]);
+    await start(1);
+    expect((await run("list")).lines.at(-1)).toBe("   안 걸린 줄 1개");
   });
 
   it("줄을 모두 지운 뒤에는 멀쩡한 구매를 안 걸렸다고 하지 않는다", async () => {
@@ -136,14 +188,15 @@ describe("list", () => {
     expect(section(lines, 1)[1]).toContain(id(2));
   });
 
-  it("알림에는 건수만 적고 볼 것이 없으면 띄우지 않는다", async () => {
+  it("알림에는 건수만 적고 화면에는 글 없이 번호만 찍는다. 볼 것이 없어도 알린다", async () => {
     await run("list --notify");
-    expect(notify).not.toHaveBeenCalled();
     await hang(1);
-    await run("list");
-    expect(notify).not.toHaveBeenCalled();
-    await run("list --notify");
-    expect(notify.mock.calls).toEqual([["안 걸린 돈 0, 환불 남음 0, 신고 0, 기다리는 글 1"]]);
+    await hang(2, { review: "ok" });
+    await store.report({ id: id(2) }, NOW);
+    expect((await run("list")).text).toContain(OWN);
+    const { text } = await run("list --notify");
+    expect([text.includes(OWN), text.includes(id(1)), text.includes(id(2))]).toEqual([false, true, true]);
+    expect(notify.mock.calls).toEqual([["이상 없음, 걸린 것 0장"], ["안 걸린 돈 0, 환불 남음 0, 신고 1, 기다리는 글 1"]]);
   });
 
   it("포트원이나 D1 을 못 읽으면 실패로 끝나고 알림을 띄운다", async () => {
@@ -174,6 +227,22 @@ describe("글 하나를 다루는 명령", () => {
     await hang(1);
     expect((await run(`show ${id(1)}`)).text).toContain(`글: ${OWN}`);
     expect((await run(`show ${id(9)}`)).exitCode).toBe(2);
+  });
+
+  it("show 는 링크의 열쇠로도 찾고 열쇠를 읽어 오거나 찍지 않는다", async () => {
+    const key = "k".repeat(24);
+    await store.start({ id: id(1), key, paymentId: "pay-1", whom: 2, body: OWN, openWanted: true, now: ago(DAY), since: NOW, limit: 200 });
+    const { exitCode, text } = await run(`show ${key}`);
+    expect([exitCode, text.includes(`번호: ${id(1)}`), text.includes(key)]).toEqual([0, true, false]);
+    expect((await query(showSql(key)))[0]).not.toHaveProperty("read_key");
+    expect((await run(`show ${"x".repeat(24)}`)).exitCode).toBe(2);
+  });
+
+  it("no 를 친 줄에 신고가 남아 있으면 clear 를 이어서 치라고 알린다", async () => {
+    await hang(1);
+    expect((await run(`no ${id(1)} 3 --execute`)).text).not.toContain("wish.mjs clear");
+    await store.report({ key: "key-1" }, NOW);
+    expect((await run(`no ${id(1)} 3 --execute`)).text).toContain(`wish.mjs clear ${id(1)} --local --execute`);
   });
 
   it("open 은 기다리는 글을 펴고 새 신고에도 펴져 있다. 접어서 건 글은 펴지 못한다", async () => {
