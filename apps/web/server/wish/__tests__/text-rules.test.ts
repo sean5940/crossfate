@@ -97,3 +97,8 @@ describe("걸 수 없는 글", () => {
 
   it("「암」 한 글자로는 막지 않는다", () => expect(codeOf("암벽 등반에 성공하기를")).toBe("ok"));
 });
+
+it("화면도 부르는 파일이라 뒤돌아보는 정규식이 없다", async () => {
+  const { readFile } = await import("node:fs/promises");
+  expect(await readFile(new URL("../text-rules.ts", import.meta.url), "utf8")).not.toMatch(/\(\?<[=!]/);
+});
