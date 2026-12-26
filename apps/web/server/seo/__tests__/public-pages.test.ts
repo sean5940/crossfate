@@ -54,11 +54,11 @@ describe("등록표 구성", () => {
     expect(pathTotal).toBe(249);
   });
 
-  it("제야의 종은 약관 바로 뒤에 글이 있는 언어(한국어·영어·일본어)마다 주소 하나를 둔다", () => {
+  it("제야의 종은 약관 바로 뒤에 글이 있는 언어(베트남어만 뺀 다섯)마다 주소 하나를 둔다", () => {
     const pages = listPublicPages({ ENABLED_LOCALES: "ko,en,ja,zh-hant,th,vi" });
     const at = pages.findIndex((p) => p.kind === "bell");
     expect(pages[at - 1]?.kind).toBe("legal");
-    expect([...(pages[at]?.paths ?? [])]).toEqual([["ko", "/bell"], ["en", "/en/bell"], ["ja", "/ja/bell"]]);
+    expect([...(pages[at]?.paths ?? [])]).toEqual([["ko", "/bell"], ["en", "/en/bell"], ["ja", "/ja/bell"], ["zh-hant", "/zh-hant/bell"], ["th", "/th/bell"]]);
   });
 
   it("만세력, 오늘의 일진, 택일은 가족 띠·삼재 화면 바로 뒤에 켜진 언어마다 주소 하나씩 둔다", () => {

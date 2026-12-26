@@ -5,6 +5,8 @@ import fs from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { big5Chars } from "@/test-support/big5";
+
 import { fillCopy, kitAlt, newyearCopy, newyearDdiCopy, newyearExplain, newyearFamilyCopy, newyearMonthLabel } from "@/components/newyear/newyear-copy";
 import { NEWYEAR_LOCALES, type NewyearPackLocale } from "@/i18n/newyear-locales";
 
@@ -133,13 +135,7 @@ describe.each(PACK_LOCALES)("신년 글 묶음 %s", (locale) => {
 
 describe("번체 글", () => {
   it("대만에서 쓰는 글자만 쓴다", async () => {
-    // Big5 의 상용·차상용 자리에 없는 한자는 간체나 일본식 글자다.
-    const decoder = new TextDecoder("big5");
-    const big5 = new Set<string>();
-    for (let lead = 0xa4; lead <= 0xf9; lead += 1) {
-      if (lead > 0xc6 && lead < 0xc9) continue;
-      for (let trail = 0x40; trail <= 0xfe; trail += 1) big5.add(decoder.decode(Uint8Array.of(lead, trail)));
-    }
+    const big5 = big5Chars();
     await loadNewyearReadings("zh-hant");
     const texts = newyearTexts("zh-hant");
     const all = [newyearPack("zh-hant"), ALL_GUA_KEYS.map((key) => texts.tojeongReading(key))];

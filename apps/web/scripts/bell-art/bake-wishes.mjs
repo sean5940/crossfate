@@ -4,11 +4,14 @@
  * 언어마다 열두 장(1200x630 JPEG)을 `public/bell-art/v1/wish/<언어>/` 에 쓴다. 화면의 저장 그림과 같은 붓(`lib/bell/wish-picture.ts`)을 쓴다.
  * 소원 글을 고치면 다시 굽는다. 운영에 나간 뒤에 고쳤으면 `lib/bell/art.ts` 의 판 번호도 올린다(1년 캐시라 주소가 바뀌어야 한다).
  * 일본어 글꼴(Noto Serif JP, OFL)은 구울 때 Google Fonts 에서 받는다. 그림 안에 글자로만 남고 저장소에 두지 않는다.
+ * 태국어는 공유 카드의 글꼴(`scripts/share-preview/fonts/th.ttf`)로 굽는다. 번체는 Noto Sans TC(OFL) 굵은 파일을 `--tc=<파일>` 로 건넨다. 없으면 번체를 건너뛴다.
+ * 몇 언어만 구울 때는 `--only=th,zh-hant` 처럼 고른다. 일본어를 고르지 않으면 아무것도 내려받지 않는다.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { stripTypeScriptTypes } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 
 import { chromium } from "playwright";
 
@@ -26,15 +29,25 @@ const SCENE = {
 };
 /** 접힌 종이는 가늘어서 매듭을 키운다. */
 const FOLDED = { ...SCENE, paper: { width: 300, length: 480, knot: 260 } };
-const FONTS = { ko: "Hahmlet", en: "Hahmlet", ja: "'Noto Serif JP'" };
+const TC_FONT = "/tc.ttf";
+const ALL_FONTS = { ko: "Hahmlet", en: "Hahmlet", ja: "'Noto Serif JP'", "zh-hant": "BakeTC", th: "BakeThai" };
+
+const { values: options } = parseArgs({ args: process.argv.slice(2).filter((arg) => arg !== "--"), options: { tc: { type: "string" }, only: { type: "string" } } });
+const only = options.only?.split(",") ?? Object.keys(ALL_FONTS);
+const unknown = only.filter((locale) => !(locale in ALL_FONTS));
+if (unknown.length > 0) throw new Error(`모르는 언어입니다: ${unknown.join(", ")}`);
+if (only.includes("zh-hant") && options.tc === undefined) console.warn("번체 글꼴(--tc=<파일>)이 없어 번체 그림은 굽지 않습니다.");
+const FONTS = Object.fromEntries(Object.entries(ALL_FONTS).filter(([locale]) => only.includes(locale) && (locale !== "zh-hant" || options.tc !== undefined)));
 
 const texts = Object.fromEntries(
   await Promise.all(Object.keys(FONTS).map(async (locale) => [locale, JSON.parse(await readFile(path.join(WEB, `content/bell/wish/${locale}.json`), "utf8"))])),
 );
-const japanese = encodeURIComponent([...new Set(texts.ja.wishes.join(""))].join(""));
+const japanese = texts.ja === undefined ? "" : `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700&text=${encodeURIComponent([...new Set(texts.ja.wishes.join(""))].join(""))}">`;
 const PAGE = `<!doctype html><meta charset="utf-8">
-<style>@font-face{font-family:Hahmlet;src:url(/assets/fonts/hahmlet-var.woff2);font-weight:100 900}</style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700&text=${japanese}">
+<style>@font-face{font-family:Hahmlet;src:url(/assets/fonts/hahmlet-var.woff2);font-weight:100 900}
+@font-face{font-family:BakeThai;src:url(/scripts/share-preview/fonts/th.ttf);font-weight:700}
+@font-face{font-family:BakeTC;src:url(${TC_FONT});font-weight:700}</style>
+${japanese}
 <script type="importmap">{"imports":{"@/":"/"}}</script>
 <script type="module">import { paintWishScene } from "/lib/bell/wish-picture"; window.paintWishScene = paintWishScene;</script>`;
 
@@ -45,6 +58,7 @@ page.on("pageerror", (error) => console.error(error));
 await page.route(`${ORIGIN}/**`, async (route) => {
   const { pathname } = new URL(route.request().url());
   if (pathname === "/") return route.fulfill({ contentType: "text/html", body: PAGE });
+  if (pathname === TC_FONT) return route.fulfill({ body: await readFile(options.tc) });
   if (path.extname(pathname) !== "") return route.fulfill({ body: await readFile(path.join(WEB, pathname)) });
   return route.fulfill({ contentType: "text/javascript", body: stripTypeScriptTypes(await readFile(path.join(WEB, `${pathname}.ts`), "utf8")) });
 });

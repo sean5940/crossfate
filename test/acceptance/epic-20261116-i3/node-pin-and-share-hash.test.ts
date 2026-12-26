@@ -18,6 +18,8 @@ import { LOCALES, REPO_ROOT } from "../../../integration_test/acceptance/epic-20
 import { enableBaseRenderEnv, regressionRenderer } from "../../../integration_test/acceptance/epic-20261116-i3/support/regression-after";
 import { baselineShareHashes, currentShareHashesFor, diffShareHashes } from "../../../integration_test/acceptance/epic-20261116-i4/support/acceptance-share-hash";
 
+// 기준 해시는 무료 열기(ADR-0069 2.8)를 끈 갈래에서 뽑는다(`subtype-render-hook.mjs`). 켠 갈래의 궁합 카드는 `match-og-card.test.ts` 가 본다.
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: false, isFreeOpen: () => false }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/lib/db", async () => (await import("@/test-support/epic-20261104/fixtures")).fixtureDbModule);

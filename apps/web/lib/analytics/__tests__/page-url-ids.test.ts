@@ -86,4 +86,9 @@ describe("분석으로 나가는 주소의 아이디", () => {
       expect(cleaned).not.toContain(SECRET);
     }
   });
+
+  // 화면보다 가림을 먼저 낸다. `wish/[key]` 폴더가 생기면 ID_SEGMENTS 에 적는다.
+  it.each(["", "/en", "/zh-hant"])("%s/wish/<열쇠> 의 열쇠를 가린다", (prefix) => {
+    expect(sanitizePageUrl(`${ORIGIN}${prefix}/wish/${SECRET}?pay=checking#${SECRET}`, ORIGIN)).toBe(`${ORIGIN}${prefix}/wish/_`);
+  });
 });

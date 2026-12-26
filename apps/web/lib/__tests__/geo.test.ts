@@ -1,10 +1,16 @@
+import { readdirSync, readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
+import { big5Chars } from "@/test-support/big5";
+import taiwan from "../../public/geo/base/TW.json";
+import taiwanZhHant from "../../public/geo/zh-hant/TW.json";
 import {
   defaultCountry,
   lunarCalendarFor,
   offersLunar,
   parsePlace,
+  type CityBase,
   type PlaceFields,
 } from "../geo/place";
 import { citiesOf, fold, searchCities } from "../geo/search";
@@ -187,4 +193,33 @@ describe("출생지를 넣은 입력", () => {
     const r = parseBirthFields({ date: "19850101", time: "", unknownTime: true, calendar: "lunar", place: vn });
     expect(r.ok && r.input.date).toBe("1985-01-21");
   });
+});
+
+it("번체 화면은 타이베이와 신베이의 도시에 지금 쓰지 않는 성 이름이나 다른 시 이름을 붙이지 않는다", () => {
+  const cities = citiesOf(taiwan as unknown as CityBase, taiwanZhHant);
+  expect(cities.filter(({ keys }) => /^(?:taipei|new taipei city|banqiao district)\b/.test(keys[1] ?? "")).map(({ admin }) => admin)).toEqual(["", "", ""]);
+});
+
+// 차례대로 타이베이, 타이중, 타이난, 타이둥이다. 대만 사람은 첫 글자를 두 가지로 적는다.
+it.each([["\u5317", "Taipei"], ["\u4e2d", "Taichung"], ["\u5357", "Tainan"], ["\u6771", "Taitung"]])("번체로 친 대만 큰 도시는 첫 글자를 어느 꼴로 적어도 찾는다: %s", (rest, english) => {
+  const cities = citiesOf(taiwan as unknown as CityBase, taiwanZhHant);
+  for (const first of ["\u53f0", "\u81fa"]) {
+    expect(searchCities(cities, first + rest)[0]?.keys[1], first + rest).toMatch(new RegExp(`^${english}`, "i"));
+  }
+});
+
+/** Big5 에 없지만 일본·홍콩·마카오·베트남·중국의 땅 이름에 그대로 쓰는 글자다. 앞에서부터 일본 아홉, 홍콩 넷, 마카오 하나, 베트남 하나, 중국 넷, 음역 하나다. */
+const PLACE_CHARS = new Set("\u5742\u6803\u583a\u5d8b\u7ac8\u8107\u97ee\u7560\u96eb\u9c3a\u90a8\u57d7\u9c02\u53a6\u6c39\u{23d13}\u52d0\u5c9e\u85c1\u5034\u5421");
+/** Big5 에 있어도 땅 이름에서는 간체인 글자다. */
+const SIMPLIFIED_IN_BIG5 = /[\u5723\u5b81\u4e07\u4e30\u6770\u5e84\u6000\u5cad\u80dc]/u;
+
+it("번체 도시 이름에 간체 글자가 없다", () => {
+  const big5 = big5Chars();
+  const dir = new URL("../../public/geo/zh-hant/", import.meta.url);
+  const strange = readdirSync(dir).flatMap((file) => {
+    const { names, admin } = JSON.parse(readFileSync(new URL(file, dir), "utf8")) as { names: Record<string, string>; admin: Record<string, string> };
+    const all = [...Object.values(names), ...Object.values(admin)];
+    return all.filter((name) => SIMPLIFIED_IN_BIG5.test(name) || (name.match(/\p{Script=Han}/gu) ?? []).some((char) => !big5.has(char) && !PLACE_CHARS.has(char))).map((name) => `${file} ${name}`);
+  });
+  expect(strange).toEqual([]);
 });

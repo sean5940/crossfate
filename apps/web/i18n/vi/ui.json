@@ -23,7 +23,7 @@
     "title": "CROSSFATE",
     "subtitle": "Xem vận miễn phí theo ngày sinh",
     "lead": "Chỉ xem Tứ Trụ thì sẽ bỏ sót vài điều.",
-    "leadBody": "Tứ Trụ giỏi xem khi nào có chuyện, cung hoàng đạo giỏi xem tính cách lộ ra ngoài. CROSSFATE tính cùng lúc Tứ Trụ kiểu Hàn Quốc, chiêm tinh Thái, chiêm tinh phương Tây và Thần số học rồi đối chiếu với nhau.",
+    "leadBody": "Tứ Trụ giỏi xem thời điểm sự việc xảy ra, cung hoàng đạo giỏi xem tính cách lộ ra ngoài. CROSSFATE tính cùng lúc Tứ Trụ kiểu Hàn Quốc, chiêm tinh Thái, chiêm tinh phương Tây và Thần số học rồi đối chiếu với nhau.",
     "whatTitle": "Bạn sẽ biết được gì",
     "what": [
       { "title": "Tính cách", "detail": "Trước đám đông và khi ở một mình bạn ra sao" },
@@ -110,7 +110,7 @@
       ],
       "match": [
         "Đang lập Tứ Trụ cho hai người",
-        "Đang đối chiếu thứ ngày sinh của hai người",
+        "Đang đối chiếu thứ trong tuần lúc sinh của hai người",
         "Đang đối chiếu cung hoàng đạo của hai người",
         "Đang xem các con số ngày sinh có hợp nhau không",
         "Đang tính điểm hợp đôi"
@@ -118,7 +118,7 @@
       "luck": [
         "Đang tính dòng vận bằng Tứ Trụ",
         "Đang chia thành từng chặng mười năm",
-        "Đang xem con người, công việc và tiền bạc ở mỗi chặng",
+        "Đang xem quan hệ, công việc và tiền bạc ở mỗi chặng",
         "Đang tìm chặng bạn đang đi qua",
         "Đang mở báo cáo"
       ],
@@ -135,7 +135,7 @@
     "metaTitle": "Kết quả của tôi - CROSSFATE",
     "title": "Vận của tôi theo ngày sinh",
     "noTime": "Bạn chưa nhập giờ sinh nên một số phần luận giải chỉ ở mức ước lượng. Biết giờ sinh thì sẽ chi tiết hơn.",
-    "thisYear": "Dòng vận năm nay",
+    "thisYear": "Vận năm nay",
     "cautionsTitle": "Khi nào cần để ý",
     "cautionsIntro": "Vẫn là bạn, nhưng tùy tình huống lại hành động ngược hẳn nhau.",
     "howSummary": "Kết quả này được tính thế nào?",
@@ -150,7 +150,7 @@
   },
   "fortune": {
     "heroEyebrow": "Kiểu người bẩm sinh",
-    "birthDay": "Ngày sinh trong tuần",
+    "birthDay": "Thứ trong tuần lúc sinh",
     "planet": "Sao bảo hộ",
     "keyword": "Điểm mạnh bẩm sinh",
     "statsTitle": "Mỗi lĩnh vực rõ nét đến đâu",
@@ -207,7 +207,7 @@
     "metaDescription": "Chỉ cần nhập ngày sinh là có kết quả ngay. Không cần đăng ký.",
     "eyebrow": "Hợp đôi",
     "whoNamed": "{name}",
-    "whoDefault": "người ấy",
+    "whoDefault": "người mời bạn",
     "title": "Xem độ hợp đôi với {who}",
     "lead": "Nhập ngày sinh là có kết quả hợp đôi của hai người. Người mời bạn cũng xem được kết quả này. Miễn phí, không cần đăng ký.",
     "howTitle": "Chúng tôi xem hợp đôi như thế này",
@@ -216,9 +216,9 @@
       "<b>Cách tiêu tiền và nhịp sống thì giống nhau mới thoải mái.</b> Lệch nhau thì lần nào cũng cãi."
     ],
     "howNote": "Câu “trái ngược nên hợp nhau” chỉ đúng với chuyện ai dẫn dắt. Mỗi mục được xem theo tiêu chí nào, kết quả đều ghi rõ.",
-    "partnerTitle": "Ngày sinh của người được mời",
+    "partnerTitle": "Ngày sinh của người kia",
     "submit": "Xem hợp đôi",
-    "partnerNickname": "Biệt danh người được mời"
+    "partnerNickname": "Biệt danh của người kia"
   },
   "inviteLink": {
     "title": "Link gửi cho bạn bè",
@@ -232,7 +232,7 @@
     "strengthsTitle": "Chỗ hợp nhau",
     "strengthsIntro": "Những phần không cần cố gắng mà vẫn trôi chảy.",
     "frictionsTitle": "Chỗ dễ va chạm",
-    "frictionsIntro": "Những phần hai bạn sẽ hay cãi nhau.",
+    "frictionsIntro": "Những phần hai bạn thống nhất trước thì dễ hơn. Càng nhiều phần ở đây, điểm càng thấp.",
     "ordinaryTitle": "Chỗ không vướng nhiều",
     "ordinaryIntro": "Trước mắt chưa có vấn đề, nhưng không để ý thì chuyện buồn lòng sẽ tích dần.",
     "neutralTitle": "Chỗ không có tốt hay xấu",
@@ -243,6 +243,7 @@
     "lockedNote": "Mở phần hợp đôi để xem điểm và nhận xét tổng quát",
     "adviceTitle": "Để đi cùng nhau lâu dài",
     "adviceIntro": "Không cần đổi tính nhau, chỉ cần hai người thống nhất vài điều.",
+    "timeNote": "Nếu thêm giờ sinh, điểm có thể thay đổi.",
     "kind": {
       "convergent": "Càng giống càng tốt",
       "complementary": "Càng khác càng tốt",
@@ -262,12 +263,12 @@
     "refundLink": "Chính sách hủy và hoàn tiền",
     "paying": "Đang xác nhận thanh toán",
     "nameLabel": "Tên người thanh toán (dùng biệt danh cũng được)",
-    "nameInvalid": "Hãy nhập họ tên (tối đa 30 ký tự).",
+    "nameInvalid": "Hãy nhập tên (tối đa 30 ký tự).",
     "phoneLabel": "Số điện thoại di động",
     "phoneInvalid": "Hãy kiểm tra lại số điện thoại. Ví dụ: 010-1234-5678",
     "emailLabel": "Email",
     "emailInvalid": "Hãy kiểm tra lại địa chỉ email. Ví dụ: name@example.com",
-    "customerHelp": "Tên ở trên sẽ hiển thị trong lịch sử thanh toán và biên lai. Họ tên, số điện thoại và email chỉ được chuyển cho đơn vị cổng thanh toán và dịch vụ này không lưu lại.",
+    "customerHelp": "Tên ở trên sẽ hiển thị trong lịch sử thanh toán và biên lai. Tên, số điện thoại và email chỉ được chuyển cho đơn vị trung gian thanh toán, dịch vụ này không lưu lại.",
     "payFailedNote": "Thanh toán chưa hoàn tất. Nếu bạn đã đóng hoặc hủy cửa sổ thanh toán, hãy bấm lại. Nếu đã bị trừ tiền mà báo cáo không mở, hãy báo cho chúng tôi qua email liên hệ.",
     "stickyPrice": "₩{price}"
   },
@@ -366,22 +367,20 @@
     "resultFooter": "Vận của mình, xem từ ngày sinh",
     "points": "điểm",
     "matchLocked": "Đã có kết quả hợp đôi",
-    "strengths": "Chỗ hợp nhau: {count}",
-    "frictions": "Chỗ dễ va chạm: {count}",
     "matchLockedChip": "Mở ra để xem điểm và nhận xét",
     "matchFooter": "Độ hợp đôi của tụi mình, xem từ ngày sinh"
   },
   "errors": {
-    "badDate": "Hãy nhập đúng ngày sinh gồm 8 chữ số.",
+    "badDate": "Hãy kiểm tra lại ngày sinh. Nhập một ngày có trên lịch bằng 8 chữ số, ví dụ 19940315.",
     "noLeapMonth": "Năm đó không có tháng nhuận ở tháng này. Hãy bỏ chọn tháng nhuận rồi thử lại.",
     "badLunarDate": "Ngày này không có trong âm lịch. Hãy kiểm tra lại ngày.",
     "badTime": "Hãy nhập giờ sinh gồm 4 chữ số theo giờ 24 tiếng.",
     "badProduct": "Thông tin sản phẩm không hợp lệ.",
     "badInvite": "Link mời không hợp lệ. Hãy kiểm tra lại link.",
     "badPlace": "Hãy chọn lại nơi sinh từ danh sách.",
-    "underAge": "Người dưới 14 tuổi tròn không thể sử dụng dịch vụ. Chúng tôi không nhận thông tin của người dưới 14 tuổi khi chưa có quy trình xác nhận sự đồng ý của người giám hộ.",
+    "underAge": "Người dưới 14 tuổi tròn không thể sử dụng dịch vụ. Vì không có cách xác nhận sự đồng ý của người giám hộ, chúng tôi không nhận thông tin của người dưới 14 tuổi.",
     "underAgeMin": "Chỉ người từ {minAge} tuổi trở lên mới xem được kết quả. Hãy kiểm tra lại ngày sinh.",
-    "needConsent": "Hãy đánh dấu xác nhận rằng bạn đã xem phần xem trước và hiểu việc không thể hủy đơn.",
+    "needConsent": "Hãy đánh dấu xác nhận rằng bạn đã xem phần xem trước và phần hướng dẫn hủy, hoàn tiền.",
     "notOwner": "Kết quả này không được tạo trên trình duyệt này nên không thể xóa tại đây. Hãy gửi yêu cầu qua email liên hệ ghi trong Chính sách quyền riêng tư.",
     "deleteConfirm": "Hãy đánh dấu xác nhận rằng bạn hiểu đã xóa thì không khôi phục được.",
     "payFailed": "Chúng tôi chưa xác nhận được thanh toán của bạn. Nếu đã bị trừ tiền mà báo cáo không mở, hãy báo cho chúng tôi qua email liên hệ.",

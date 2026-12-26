@@ -50,7 +50,7 @@ describe("ADR-0080 6절 export 이름", () => {
       "koreanBirthplaceOf", "birthplaceClassOf", "birthInstant",
       "PILLAR_CLOCK_MINUTES_PER_DEGREE", "LATE_ZI_HOUR_STEM", "pillarClock",
       "deltaTSeconds", "newMoonUtMs", "LUNAR_DAY_OFFSET_HISTORY", "lunarDayOffsetMinutes",
-      "THAI_DAY_SOURCE_TABLE", "thaiSourceGaps",
+      "THAI_DAY_SOURCES",
     ]);
     expectExports(narrate, ["CALCULATION_BASIS_ITEM_IDS", "calculationBasisNotice"]);
   });
@@ -214,19 +214,13 @@ describe("고치기 전후의 계산", () => {
     expect(engines.koreanBirthplaceOf(tokyo)).toBeNull();
   });
 
-  it("태국 세 요일의 피할 색에는 출처가 있고 행운 방향은 출처 없이 이전 값이다", () => {
-    const days = ["tue", "wed", "wedNight"] as const;
-    expect(engines.thaiSourceGaps()).toEqual(days.map((day) => ({ day, field: "direction" })));
-    for (const day of days) {
-      const { direction, avoidColor } = engines.THAI_DAY_SOURCE_TABLE[day];
-      expect(direction).toEqual({ value: engines.THAI_DAYS[day].direction, source: "none" });
-      expect(avoidColor.source).toMatchObject({ url: expect.stringMatching(/^https:/) });
-    }
-    expect(days.map((day) => engines.THAI_DAY_SOURCE_TABLE[day].avoidColor.value)).toEqual([
-      "흰색·크림",
-      "분홍·주황",
-      "금색·주황",
-    ]);
+  it("태국 요일의 행운 방향과 피할 색에 모두 출처가 있다", () => {
+    const source = {
+      name: expect.stringMatching(/./),
+      url: expect.stringMatching(/^https:/),
+      checkedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+    };
+    expect(engines.THAI_DAY_SOURCES).toEqual({ direction: source, avoidColor: source });
   });
 });
 
@@ -295,8 +289,8 @@ describe("계산 기준 안내", () => {
     expect(html).toMatch(/^<section[^>]* data-calc-basis/);
     expect([...html.matchAll(/<dd[^>]* data-basis-item="([^"]+)"/g)].map((match) => match[1])).toEqual(ids);
     // 출처 이름은 새 탭으로 여는 링크다.
-    const { url } = engines.THAI_DAY_SOURCE_TABLE.tue.avoidColor.source as { url: string };
-    expect(html).toMatch(new RegExp(`<a[^>]* href="${url}"[^>]*>Wongnai</a>`));
+    const { url } = engines.THAI_DAY_SOURCES.avoidColor;
+    expect(html).toMatch(new RegExp(`<a[^>]* href="${url}"[^>]*>Thairath</a>`));
   });
 });
 

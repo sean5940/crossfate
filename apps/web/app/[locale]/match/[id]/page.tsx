@@ -43,7 +43,7 @@ import { premiumCheckoutPath } from "@/components/premium/checkout-path";
 import { getGuideCardMessages, PurchaseGuideCard } from "@/components/premium/PurchaseGuideCard";
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
 import { MatchReportView } from "@/components/PremiumReports";
-import { KR_BRAND, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { GuestLinkPatch } from "@/components/recipient/GuestLinkPatch";
 import { MatchNextPatch, VisitorMatchButton } from "@/components/recipient/MatchNextPatch";
 import { recipientUxKey } from "@/components/recipient/ux-key";
@@ -221,7 +221,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
       </>
     );
     weekBlock = (
-      <PatchGrid columns={1} className="mb-8">
+      <PatchGrid columns={1} className="mb-4">
         <Patch tone="kr-saemosi" weave>
           <WeekArea view={weekView} messages={weekMessages} notices={!freeOpen} />
           {!freeOpen && periods}
@@ -251,7 +251,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
     ) : null;
 
   const header = (
-    <h1 className={`${KR_HEADLINE} mb-4 break-keep [overflow-wrap:anywhere]`}>
+    <h1 className={`${KR_HEADLINE} mb-2 break-keep [overflow-wrap:anywhere]`}>
       {nameA} <span className="text-(--kr-text-muted)">x</span> {nameB}
     </h1>
   );
@@ -455,6 +455,13 @@ export default async function MatchPage({ params, searchParams }: Params) {
               (s) =>
                 (legacy || !s.paid) &&
                 s.items.length > 0 && <MatchSection key={s.title} title={s.title} intro={s.intro} items={s.items} t={ui} />,
+            )}
+
+            {/* 태어난 시각을 넣으면 점수가 달라질 수 있다. 누가 비웠는지는 말하지 않는다. */}
+            {legacy && (a.input.time === undefined || b.input.time === undefined) && (
+              <p data-ui="patch" className={`${patchClass("kr-saemosi")} ${KR_CAPTION} break-keep text-(--kr-text-muted)`}>
+                {t.timeNote}
+              </p>
             )}
 
             {legacy && <AdvicePanel items={profile.advice} t={t} />}

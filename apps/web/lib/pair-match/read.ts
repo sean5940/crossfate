@@ -20,7 +20,8 @@ export type PairAxisId = (typeof PAIR_AXES)[number];
 export interface PairAxis {
   id: PairAxisId;
   tier: MatchTier;
-  average: number;
+  /** 두 사람이 이 칸에서 얼마나 맞는지다. 0 이 보통이고 클수록 잘 맞는다. */
+  fit: number;
 }
 
 export interface PairPerson {
@@ -73,7 +74,7 @@ export function readPair(a: BirthInput, b: BirthInput): PairReading {
   const axes = PAIR_AXES.map((id): PairAxis => {
     const item = verdicts.find(({ def }) => def.id === id);
     if (item === undefined) throw new Error(`궁합 칸 ${id} 가 없습니다`);
-    return { id, tier: matchTier(item), average: item.verdict.average };
+    return { id, tier: matchTier(item), fit: item.fit };
   });
   const [one, two] = [first.person, second.person];
   const [left, right] = [BRANCHES.indexOf(one.day.branch), BRANCHES.indexOf(two.day.branch)];

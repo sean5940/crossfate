@@ -17,7 +17,7 @@ const t = getMessages("ko").ui.match;
 const profile = {
   title: "서로 결이 닮은 두 사람",
   score: 87,
-  grade: "더없이 잘 맞는 사이",
+  grade: "손발이 척척 맞는 사이",
   summary: "함께 있으면 편한 사이예요.",
 } as unknown as MatchProfile;
 
@@ -35,7 +35,7 @@ const SCORED_MARKUP =
   `<span class="${KR_DISPLAY} tabular-nums">87</span>` +
   `<span class="${KR_LABEL}">점</span>` +
   "</div>" +
-  `<p class="${KR_BODY} mt-1 font-bold">더없이 잘 맞는 사이</p>` +
+  `<p class="${KR_BODY} mt-1 font-bold break-keep [overflow-wrap:anywhere]">손발이 척척 맞는 사이</p>` +
   '<div class="mt-3 h-2 overflow-hidden bg-(--kr-seam-line)">' +
   '<div class="h-full bg-(--kr-text)" style="width:87%"></div>' +
   "</div>" +

@@ -128,13 +128,13 @@
         "You clash on {clashes}. Start with those four rows.",
         "You clash on {clashes}. Start with those five rows."
       ],
-      "none": "All five land in the middle. No big match and no big clash."
+      "none": "No big clash. You’re closest on {near} and furthest apart on {far}."
     },
     "send": {
       "both": "I checked our Korean compatibility by birth date. We match well on {fits}, and clash on {clashes}.",
       "fits": "I checked our Korean compatibility by birth date. We match well on {fits}, with no big clash.",
       "clashes": "I checked our Korean compatibility by birth date. We clash on {clashes}.",
-      "none": "I checked our Korean compatibility by birth date. All five parts land in the middle."
+      "none": "I checked our Korean compatibility by birth date. We’re closest on {near} and furthest apart on {far}."
     },
     "share": {
       "share": "Send as text",
@@ -143,14 +143,14 @@
       "copyFailed": "Copying didn’t work. Press and hold the text below to copy it."
     },
     "score": {
-      "high": "A high score. About three pairs in 100 get one.",
-      "middle": "Out of 100 pairs, 95 land between 58 and 71. Which rows clash tells you more than the number does.",
-      "lowClash": "On the low side. You clash on {clashes}. Start with that part.",
-      "lowEven": "On the low side. No single row clashes hard. All five are a little off.",
+      "high": "A high score. With made-up birthdays, six or seven pairs in 100 get 85 or more.",
+      "middle": "About 70 is the middle. With made-up birthdays, nine pairs in ten land between 50 and 84.",
+      "lowClash": "You clash on {clashes}, and that brought the score down. Start there, one at a time.",
+      "lowEven": "All five are a little off, and that adds up to a low score. Start with “Try this” in the rows marked “In between”.",
       "times": "Adding birth times can change the score."
     },
     "axes": {
-      "title": "Five parts of living together",
+      "title": "Five parts of the two of you",
       "tiers": { "high": "Good match", "mid": "In between", "low": "Clash" },
       "advice": "Try this."
     },
@@ -207,31 +207,31 @@
   },
   "examples": {
     "title": "Two pairs as examples",
-    "intro": "The names and birthdays are made up. Birth times are left blank and both were born in Seoul.",
+    "intro": "The names and birthdays are made up. Birth times are left blank and both were born in Seoul. Pick another birthplace and the score can change.",
     "born": "{a}: {dateA}. {b}: {dateB}.",
     "pairs": [
       {
-        "title": "A pair in the old books, and a score of 50",
+        "title": "A pair in the old books, and a score of 46",
         "a": "Gaon",
         "b": "Nuri",
         "body": [
-          "Gaon was born on a Gyeong-jin day and Nuri on an Eul-yu day. Old books call both the top and the bottom characters a pair. The score is still 50, which is rare and low.",
-          "The score looks at five parts of living together. Gaon and Nuri clash on taking the lead and on days off. Marking the days they’ll spend together on a calendar would save them some weekend fights."
+          "Gaon was born on a Gyeong-jin day and Nuri on an Eul-yu day. Old books call both the top and the bottom characters a pair. The score is still 46.",
+          "The score looks at five parts of how two people get along. Gaon and Nuri match well only on taking the lead. They clash on days off, opening up, texting and money. If they travel together, they should settle the budget first."
         ],
-        "sum": "Their five parts came out as taking the lead −0.5, days off −1, opening up −0.25, texting 0.5 and money −0.25. Added up and divided by five, that is −0.3. Start at 55, add −0.3 times 18, and you get 49.6, which rounds to 50. Crossfate chose the numbers 55 and 18."
+        "sum": "Their five parts came out as taking the lead 0.625, days off −0.875, opening up −0.375, texting −0.25 and money −1.125. Added up and divided by five, that is −0.4. Start at 70, add −0.4 times 60, and you get 46. Crossfate chose the numbers 70 and 60."
       },
       {
-        "title": "Opposite birth days, and a score of 78",
+        "title": "Opposite birth days, and a score of 87",
         "a": "Maru",
         "b": "Haesol",
         "body": [
-          "Maru was born on a Gap-ja day and Haesol on a Gyeong-o day. Ja (Rat) and o (Horse) sit straight across the circle, which old books call chung. The score is 78, about as high as it goes.",
-          "They match well on days off, opening up, texting and money. Only taking the lead clashes. Both step up or both hang back, so picking one place to travel takes them a while."
+          "Maru was born on a Gap-ja day and Haesol on a Gyeong-o day. Ja (Rat) and o (Horse) sit straight across the circle, which old books call chung. The score is 87, on the high side.",
+          "They match well on days off, opening up, texting and money. Only taking the lead clashes. Both like to move first, so picking one place to travel takes them a while."
         ],
         "sum": ""
       }
     ],
-    "sumTitle": "How the 50 adds up"
+    "sumTitle": "How the 46 adds up"
   },
   "sections": [
     {
@@ -239,7 +239,7 @@
       "title": "How this test works",
       "body": [
         "First we work out each person’s tendencies from the year, month and day of birth. Then we compare five things: who takes the lead, how you spend days off, how you open up, how much contact you want, and how you spend money.",
-        "Taking the lead scores higher when you differ. The other four score higher when you are alike. Two people who both want to lead bump into each other, and two sets of spending rules bring the same argument back.",
+        "Taking the lead scores higher when you differ. The other four score higher when you are alike. For each of the five, we compare two or three traits. For money, whether you tend to spend or save counts the most.",
         "Saju, Thai astrology, Western astrology and numerology count equally in the score. Crossfate made this method. The score doesn’t come from an old book."
       ]
     },
@@ -253,10 +253,10 @@
     },
     {
       "id": "middle",
-      "title": "Most scores land in the middle",
+      "title": "How the scores spread out",
       "body": [
-        "We ran 100,000 made-up pairs. Out of every 100, about 95 scored between 58 and 71, and about three scored 72 or more. The highest was 78. Averaging five parts over four methods keeps the score away from either end.",
-        "Taking the lead clashes for about half of all pairs and almost never comes out as a good match. Two people with the same birthday always get 77. Their lead scores the lowest it can, and the other four score the highest.",
+        "About 70 is the middle. For each of the five parts, we measure how far apart you two are. Being alike raises the score, except for taking the lead, where being different does. With made-up birthdays, nine pairs in ten land between 50 and 84. We set the lowest score at 40 and the highest at 99. Except on taking the lead, when you both lean the same way we don’t call it a clash even if the number is a little low.",
+        "Taking the lead is a good match for about one pair in four and a clash for one in seven or eight. Two people born on the same day in the same place get 99 when both birth times are left blank, because the other four parts score the highest they can. Add the times and the score can change.",
         "A 60 isn’t a failing grade. Look first at which rows clash."
       ]
     },
@@ -280,13 +280,14 @@
     "title": "Questions people ask",
     "items": [
       { "q": "What is gunghap?", "a": "Gunghap is the Korean word for how well two people match. Families used to compare the birth dates of a couple before a wedding. Here it works for friends as well as couples." },
-      { "q": "What counts as a high score?", "a": "72 and up. About three pairs in 100 get there. 95 land between 58 and 71, and about two score 57 or less." },
-      { "q": "Another site gave us a different score. Why?", "a": "There is no shared formula for a gunghap score. Each site chooses what to look at and how many points to give. We wrote down how ours works. Enter the same birthdays and the same places of birth, and you always get the same score." },
+      { "q": "What counts as a high score?", "a": "85 and up. With made-up birthdays, six or seven pairs in 100 get there. Nine in ten land between 50 and 84." },
+      { "q": "Another site gave us a different score. Why?", "a": "There is no shared formula for a gunghap score. Each site chooses what to look at and how many points to give. We wrote down how ours works. The same birthdays, birth times and places of birth always give the same score." },
+      { "q": "The score is different from last time. Why?", "a": "We changed how we work out the score in December 2026. Before that, most pairs landed in the 60s, whoever they checked with. Matches you saw before are worked out the new way when you open them, so a score can go up or down." },
       { "q": "Our score came out low. Now what?", "a": "Start with the rows that clash. Each one has something the two of you can try. If nothing clashes, read “Try this” in the rows marked “In between”." },
       { "q": "Do we need our birth times?", "a": "No, birthdays are enough. A birth time can change the score. If you know only one of the two, enter just that one." },
       { "q": "Why do you ask where we were born?", "a": "The date and hour in saju follow the clock of the place you were born, so another country can give another score. If you don’t choose a city, we use the largest city in the country shown." },
       { "q": "Should I enter my lunar birthday?", "a": "Enter the solar date, the one on your passport. The page works out the lunar date it needs from that." },
-      { "q": "Can I check with a friend or a relative?", "a": "Yes. We don’t ask how you know each other or what gender you are. The parts about money and texting were written with two people who live together in mind." },
+      { "q": "Can I check with a friend or a relative?", "a": "Yes. We don’t ask how you know each other or what gender you are." },
       { "q": "Does it matter who goes first?", "a": "No. Swap the two and the score and all five parts stay the same." },
       { "q": "What are “outer” and “inner” gunghap?", "a": "A Korean encyclopedia calls a match by zodiac sign the outer one and a match by the five elements the inner one. Some writers use “inner” for a match by birth day. The words have no single meaning, so we don’t use either for our score." },
       { "q": "Do you store the birthdays?", "a": "No. The math happens in this browser, and neither birthday is sent to our server. Only an invite link stores the birthday you enter on that page." },

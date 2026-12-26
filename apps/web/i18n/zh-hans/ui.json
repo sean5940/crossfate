@@ -232,7 +232,7 @@
     "strengthsTitle": "合得来的地方",
     "strengthsIntro": "不用费力也能顺顺当当的部分。",
     "frictionsTitle": "容易起冲突的地方",
-    "frictionsIntro": "你们俩会经常碰撞的部分。",
+    "frictionsIntro": "两个人先说好会比较轻松的部分。这里越多，分数就越低。",
     "ordinaryTitle": "问题不大的地方",
     "ordinaryIntro": "眼下没什么问题，但不留意的话会一点点累积。",
     "neutralTitle": "不分好坏的地方",
@@ -243,6 +243,7 @@
     "lockedNote": "解锁配对后，就能看到分数和总评",
     "adviceTitle": "想走得长久",
     "adviceIntro": "性格不用改，两个人定下几个约定就好。",
+    "timeNote": "加上出生时间后，分数可能会不一样。",
     "kind": {
       "convergent": "越相同越好",
       "complementary": "越不同越好",
@@ -366,13 +367,11 @@
     "resultFooter": "以八字 · 泰国占星术 · 西洋占星术 · 数字命理一起看",
     "points": "分",
     "matchLocked": "配对结果出来了",
-    "strengths": "合得来的地方 {count}",
-    "frictions": "容易起冲突的地方 {count}",
     "matchLockedChip": "解锁后可看分数和总评",
-    "matchFooter": "用四种传统一起看的配对"
+    "matchFooter": "用两个人的生日看的配对"
   },
   "errors": {
-    "badDate": "请用8位数字准确输入出生日期。",
+    "badDate": "请再确认一次出生日期。请用8位数字输入日历上有的日期，例如 19940315。",
     "noLeapMonth": "那一年的那个月没有闰月。请取消闰月选项后再试一次。",
     "badLunarDate": "农历里没有这个日期。请再确认一下日期。",
     "badTime": "请用24小时制4位数输入出生时间。",

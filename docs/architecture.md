@@ -75,7 +75,7 @@ crossfate/
   packages/
     engines/src/          체계별 계산. saju/ thai/ western/ numerology/ lunar/, julian.ts, solarTerms.ts
     axes/src/             19소축 정의(definitions.ts), 체계별 규칙(rules/), 교차 판정(verdict.ts)
-    match/src/            궁합 6축 결합 규칙(index.ts 한 파일)
+    match/src/            궁합 6축 결합 규칙(index·score·lead·board)
     narrate/src/          축별 서술(copy/), 유형 이름·문양, 프로필, 궁합 서술, 조사, 상품, 유료 리포트(premium/)
                           birth-cell/ 는 자기 칸(태어난 날 × 띠 4,392개)의 이름과 글. 다른 언어 자료는 birth-cell/locales/<언어>.json
   scripts/
@@ -95,7 +95,7 @@ crossfate/
 |---|---|---|---|
 | `@crossfate/engines` | 네 체계(사주·태국 점성술·서양 점성술·수비학) 계산, 음력·절기·율리우스일 | `computeAll(input, now)` → `AllReadings`, `computeSaju` 등 체계별 함수, `BirthInput`, `SystemId`, `SYSTEM_LABELS`, `lunarToSolar` | `saju/`(간지·십신·대운), `thai/`(요일·타크사), `western/`(태양·달·상승궁 근사식), `numerology/`, `lunar/`(삭 시각) |
 | `@crossfate/axes` | 엔진 원시 값을 19소축 점수(-2~+2)로 옮기고 축마다 교차 판정 | `crossRead(readings)` → `CrossReading`, `AXES`, `DOMAINS`, `judge`, `headline` | `rules/{saju,thai,western,numerology}.ts`, `verdict.ts`(none → consensus → split → majority) |
-| `@crossfate/match` | 두 사람의 교차 판정을 궁합 6축으로 결합(수렴형·상보형·맥락형) | `matchRead(crossA, crossB)` → `MatchReading` | `index.ts` 한 파일 |
+| `@crossfate/match` | 두 사람의 교차 판정을 궁합 6축으로 결합(수렴형·상보형·맥락형) | `matchRead(crossA, crossB)` → `MatchReading` | `index.ts` 축 판정, `score.ts` 점수·등급·단계, `lead.ts` 총평이 말할 갈래, `board.ts` 초대 화면의 판 |
 | `@crossfate/narrate` | 판정을 사람이 읽는 문장으로. 유형 이름 32개, 문양, 영역 문단, 궁합 점수·총평, 유료 리포트, 상품 정의, 조사 | `buildProfile`, `buildMatchProfile`, `buildLuckReport`, `buildMatchReport`, `luckyItems`, `lifeChapters`, `luckChapters`, `thisYearLine`, `withJosa`, `honor`, `FALLBACK_NAMES`, `PRODUCTS`, `findProduct`, `COPY_BOOK` | `copy/`(대축별 서술문), `premium/`, `typeNames.ts`, `emblem.ts`, `profile.ts`, `matchCopy.ts`, `matchProfile.ts` |
 | `apps/web` app | 라우트, 서버 액션, 공유 이미지 | `createReading`, `createMatch`, `unlockReport`(app/actions.ts) | 페이지마다 저장소에서 입력을 읽어 패키지 함수로 계산 |
 | `apps/web` lib | 입력 파싱, 저장소, 구매, 해설 자료, 유형 그림 | `parseBirthFields`, `saveReading`·`getReading`·`saveMatch`·`getMatch`·`deleteReading`(store.ts), `isUnlocked`·`recordPurchase`·`paymentAdapter`(purchase.ts), `hasTypeArt`·`requestOrigin`(typeArt.ts), `typeArtSrc`(design/type-art.ts), `typeArtDataUri`(design/type-art-server.ts) | `db/index.ts` 가 D1 바인딩 유무로 `d1Store`·`fileStore` 를 고름 |
@@ -146,7 +146,7 @@ crossfate/
 - 웹훅 `/api/payment/webhook`(`apps/web/app/api/payment/webhook/route.ts`)은 브라우저가 돌아오지 못한 결제도 기록한다. `confirm` 은 거치지 않는다. 서명을 확인하고 결제를 조회한 뒤 같은 `verifyPayment` 와 `settlePayment` 로 `recordPurchase` 에 남긴다. 기대하는 상품·대상이 없어 `customData` 에서 읽는다. 취소·부분 취소 웹훅은 조회한 상태가 맞으면 구매 행에 환불 시각을 남긴다(`apps/web/lib/payment/webhookOutcome.ts`). 응답 코드와 서명 규칙은 4.6 에 있다.
 - 결제가 끝난 기록에는 계약 내용 구획(`apps/web/components/premium/PurchaseReceipt.tsx`)이 보인다. 줄은 `receiptFields`(`apps/web/lib/receipt.ts`)가 만든다. 상호·상품·금액·결제 시각(한국 시각)·거래번호(결제 아이디)·제공 방법·철회 조건·문의처이고 인쇄할 수 있다. `settled` 가 참이고 결제 아이디와 금액이 있고 환불 시각이 없는 기록에만 만든다. 보이는 사람은 결과를 만든 브라우저(소유자)뿐이다. 궁합은 두 결과 가운데 한쪽이라도 만든 브라우저에 보인다. 소유자 판정은 4.6 에 있다.
 
-공유 이미지: `app/{result,match}/[id]/opengraph-image.tsx` 가 `next/og`(Satori)로 그린다. 유형 그림은 `typeArtDataUri` 가 자기 주소의 `/types/<이름>.jpg?v=<해시>` 를 fetch 해 jpg 바이트 그대로 data URL 로 넣는다. 요청 문맥이 없는 시험에서는 `public/types` 파일을 읽는다. 둘 다 못 하면 문양으로 물러선다. 그림은 `OgTypeArt` 가 라일락 띠 16px 를 두른 원으로 그린다. 열지 않은 궁합은 점수 자리를 "??" 로 둔다.
+공유 이미지: `app/{result,match}/[id]/opengraph-image.tsx` 가 `next/og`(Satori)로 그린다. 유형 그림은 `typeArtDataUri` 가 자기 주소의 `/types/<이름>.jpg?v=<해시>` 를 fetch 해 jpg 바이트 그대로 data URL 로 넣는다. 요청 문맥이 없는 시험에서는 `public/types` 파일을 읽는다. 둘 다 못 하면 문양으로 물러선다. 그림은 `OgTypeArt` 가 라일락 띠 16px 를 두른 원으로 그린다. 무료로 여는 동안에는 궁합 그림에 점수·등급·카드 두 줄(`MatchProfile.card`)을 모두 싣는다. 유료일 때 열지 않은 궁합은 점수 자리를 "??" 로 둔다.
 
 공유 이미지 글꼴: `next/og` 는 넘긴 글꼴에 없는 글자를 주소에 실어 구글 글꼴 서버에 묻는다. 별명이 나가지 않게 모든 글을 우리 글꼴로 그린다(`apps/web/server/newyear/og-fonts.ts`). 한국어·라틴 제목 글꼴은 번들에 싣고 나머지는 `public/og-fonts/` 에서 필요할 때 받는다. 별명은 `ogNames` 가 먼저 거른다. 우리 글꼴에 없는 이모지는 빼고 글자가 하나라도 없으면 기본 이름을 쓴다. 글꼴을 받지 못하면 서비스 이름만 있는 그림을 낸다. 경로 넷과 언어 여섯에서 바깥 요청이 0건인지는 `server/newyear/__tests__/og-own-fonts.test.ts` 가 본다.
 

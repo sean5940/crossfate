@@ -92,7 +92,7 @@ function SlotNames({
 }): JSX.Element {
   const shown = people.slice(0, SLOT_NAMES);
   const more = people.length > SLOT_NAMES ? ` ${fmt(copy.slotMore, { count: people.length - SLOT_NAMES })}` : "";
-  const [comma, gap] = locale === "ja" ? ["、", ""] : [",", " "];
+  const [comma, gap] = locale === "ja" || locale === "zh-hant" ? ["、", ""] : [",", " "];
   return (
     <span className="min-w-0">
       {shown.map(({ name }, i) => (

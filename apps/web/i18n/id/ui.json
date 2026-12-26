@@ -232,7 +232,7 @@
     "strengthsTitle": "Bagian yang cocok",
     "strengthsIntro": "Bagian yang berjalan lancar tanpa perlu banyak usaha.",
     "frictionsTitle": "Bagian yang berbenturan",
-    "frictionsIntro": "Bagian yang bakal sering jadi sumber benturan kalian.",
+    "frictionsIntro": "Bagian yang lebih enak kalau kalian sepakati dulu. Makin banyak di sini, makin rendah skornya.",
     "ordinaryTitle": "Bagian yang tidak terlalu mengganjal",
     "ordinaryIntro": "Sekarang belum jadi masalah, tapi kalau dibiarkan, lama-lama bisa menumpuk.",
     "neutralTitle": "Bagian tanpa baik atau buruk",
@@ -243,6 +243,7 @@
     "lockedNote": "Buka analisis kecocokan untuk melihat skor dan ringkasannya",
     "adviceTitle": "Supaya awet",
     "adviceIntro": "Karakter kalian biarkan apa adanya, cukup sepakati beberapa janji berdua.",
+    "timeNote": "Skor bisa berubah kalau jam lahir ikut diisi.",
     "kind": {
       "convergent": "Makin sama makin baik",
       "complementary": "Makin beda makin baik",
@@ -366,13 +367,11 @@
     "resultFooter": "Dibaca bersama lewat Saju · astrologi Thailand · astrologi Barat · numerologi",
     "points": "poin",
     "matchLocked": "Hasil kecocokan sudah keluar",
-    "strengths": "Bagian yang cocok: {count}",
-    "frictions": "Bagian yang berbenturan: {count}",
     "matchLockedChip": "Buka untuk melihat skor dan ringkasan",
-    "matchFooter": "Kecocokan yang dibaca bersama lewat empat tradisi"
+    "matchFooter": "Kecocokan kita, dibaca dari dua tanggal lahir"
   },
   "errors": {
-    "badDate": "Masukkan tanggal lahir dengan tepat dalam 8 angka.",
+    "badDate": "Periksa lagi tanggal lahirmu. Masukkan tanggal yang ada di kalender dalam 8 angka, misalnya 19940315.",
     "noLeapMonth": "Di tahun itu, bulan tersebut tidak punya bulan kabisat. Hapus centang bulan kabisat, lalu coba lagi.",
     "badLunarDate": "Tanggal itu tidak ada di kalender Imlek. Periksa lagi tanggalnya.",
     "badTime": "Masukkan jam lahir dalam 4 angka format 24 jam.",
