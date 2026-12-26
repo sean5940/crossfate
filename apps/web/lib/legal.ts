@@ -141,6 +141,12 @@ export function businessFooterFields(
   ];
 }
 
+/** 판 JSON 에 적는 공지 문구다. */
+export interface LegalNoticeText extends NoticeText {
+  /** 첫 화면 띠에 쓸 글. 바꾸는 까닭까지 첫 화면에 알릴 이용약관 판만 갖는다. */
+  homeMessage?: string;
+}
+
 export interface LegalSection {
   heading: string;
   paragraphs: string[];
@@ -163,7 +169,7 @@ export interface LegalVersion {
    * 그 판의 개정 공지 문구. 적용 전에 맨 위에 있다가 더 새 판이 생겨 이전 판으로 내려간 판만 갖는다.
    * 지난 시각으로 그릴 때 `legalDocAt` 이 그 판의 예고 공지를 다시 낸다.
    */
-  notice?: NoticeText;
+  notice?: LegalNoticeText;
   /** 그 판이 본문일 때 첫머리에 보일 바뀐 점 요약. */
   changeSummary?: LegalChangeSummary;
 }
@@ -183,7 +189,7 @@ export interface LegalDocument {
    * 개정 공지 문구. 이용약관의 문구는 첫 화면 띠가 쓴다(`termsNotice`).
    * 다른 문서의 문구는 적용일 전 그 문서 화면 맨 위에 뜬다(`legalDocAt`).
    */
-  notice?: NoticeText;
+  notice?: LegalNoticeText;
   /** 적용일 전 새 판을 여는 접힘 문구. 적용일 전에 새 판을 미리 보여 줄 문서만 갖는다. */
   upcomingLabel?: string;
   /** 적용일 전 새 판의 제목. {date} 는 적용일로 채운다. */
@@ -283,7 +289,7 @@ interface RevisionPatch {
   previousLabel?: string;
   upcomingLabel: string;
   upcomingTitle: string;
-  notice: NoticeText;
+  notice: LegalNoticeText;
   /** 새 판 첫머리의 바뀐 점 요약. */
   changeSummary?: LegalChangeSummary;
   /** 소개 문단을 바꿀 때만 적는다. */
@@ -456,9 +462,22 @@ export const TERMS_EFFECTIVE_DATE = "2026-10-23";
 export const TERMS_NOTICE_LEAD_DAYS = 7;
 
 /**
- * 첫 화면에 띄울 약관 개정 공지. 운영 판(영어는 공통 영어 판)의 이용약관에 notice 문구가 있고 지금이
- * 공지 기간 안일 때만 값을 낸다. 문구의 링크는 이 언어의 이용약관 화면을 가리킨다.
- * 적용일은 맨 위 판의 updatedAt 이다. 지금은 무료 공개 개정 판이 맨 위라 FREE_OPEN_TERMS_EFFECTIVE_DATE 가 그 날이다.
+ * 알릴 판을 고른다. 적용일이 오늘이거나 아직 오지 않은 판 가운데 가장 가까운 판이다. 없으면 null 이다.
+ * 적용 전인 판이 둘일 때 맨 위 판만 보면 먼저 적용할 판의 알림이 사라진다.
+ */
+export function nearestEditionToNotify(
+  doc: Pick<LegalDocument, "updatedAt" | "notice" | "previous">,
+  now: Date,
+): { updatedAt: string; notice?: LegalNoticeText } | null {
+  const today = kstDate(now);
+  if (today === null) return null;
+  // 판은 최신순이라 뒤로 갈수록 적용일이 이르다.
+  return [doc, ...(doc.previous ?? [])].filter((edition) => edition.updatedAt >= today).at(-1) ?? null;
+}
+
+/**
+ * 첫 화면에 띄울 약관 개정 공지. 운영 판(영어는 공통 영어 판)의 이용약관에서 `nearestEditionToNotify` 가 고른 판에
+ * notice 문구가 있고 지금이 공지 기간 안일 때만 값을 낸다. 문구의 링크는 이 언어의 이용약관 화면을 가리킨다.
  * effectiveDate·revisionDate·freeOpenDate 는 테스트가 날짜를 넣는 용도라 화면은 기본값을 쓴다.
  */
 export function termsNotice(
@@ -469,12 +488,14 @@ export function termsNotice(
   freeOpenDate: string | null = FREE_OPEN_TERMS_EFFECTIVE_DATE,
 ): Notice | null {
   const terms = rawLegalDocs(locale, undefined, revisionDate, freeOpenDate, null).find((d) => d.slug === "terms");
-  if (!terms?.notice) return null;
-  return termsNoticeWith(locale, now, terms.notice, effectiveDate ?? terms.updatedAt);
+  const edition = terms && nearestEditionToNotify(terms, now);
+  if (!edition?.notice) return null;
+  return termsNoticeWith(locale, now, edition.notice, effectiveDate ?? edition.updatedAt);
 }
 
 /**
- * 첫 화면에 띄울 약관 개정 공지다. 뜨는 기간·날짜·링크는 `termsNotice` 와 같고 글만 받은 한 줄로 바꾼다.
+ * 첫 화면에 띄울 약관 개정 공지다. 뜨는 기간·날짜·링크는 `termsNotice` 와 같고 글만 한 줄로 바꾼다.
+ * 알릴 판에 첫 화면용 글(homeMessage)이 있으면 그 글을 쓰고 없으면 받은 message 를 쓴다.
  * 첫 화면에는 결제 이야기를 두지 않으므로 바뀌는 내용은 링크 끝의 전문이 알린다(ADR-0078 2.6).
  */
 export function homeTermsNotice(locale: Locale, now: Date, message: string): Notice | null {
@@ -485,14 +506,16 @@ export function homeTermsNotice(locale: Locale, now: Date, message: string): Not
     FREE_OPEN_TERMS_EFFECTIVE_DATE,
     null,
   ).find((d) => d.slug === "terms");
-  if (!terms?.notice) return null;
-  return termsNoticeWith(locale, now, { ...terms.notice, message }, terms.updatedAt);
+  const edition = terms && nearestEditionToNotify(terms, now);
+  if (!edition?.notice) return null;
+  const { linkLabel, homeMessage } = edition.notice;
+  return termsNoticeWith(locale, now, { linkLabel, message: homeMessage ?? message }, edition.updatedAt);
 }
 
 function termsNoticeWith(
   locale: Locale,
   now: Date,
-  text: NonNullable<LegalDocument["notice"]>,
+  text: NoticeText,
   effectiveDate: string,
 ): Notice | null {
   return buildNotice(now, {
