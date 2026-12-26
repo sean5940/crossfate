@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import { splitNoticeSentences } from "@/components/forms/PrivacySummary";
 
-import { SUPPORTED_LOCALES } from "../config";
+import { isAppLocale, SUPPORTED_LOCALES } from "../config";
 import { fmt } from "../format";
 import { friendBoardCopy, sendCopyOf } from "../friend-board";
 import dictionary from "../friend-board.json";
 import { getMessages } from "../messages";
 
-const LOCALES = ["ko", "en", "ja"] as const;
+const LOCALES = ["ko", "en", "ja", "zh-hant", "th", "vi"] as const;
 
 function texts(value: unknown, path = ""): [string, string][] {
   if (typeof value === "string") return [[path, value]];
@@ -26,9 +26,9 @@ describe("친구 궁합판의 글", () => {
     }
   });
 
-  it("일본어는 일본어로, 글이 없는 언어는 영어로 읽는다", () => {
+  it("화면이 있는 언어는 그 언어로, 글이 없는 언어는 영어로 읽는다", () => {
     for (const locale of SUPPORTED_LOCALES) {
-      const expected = locale === "ko" || locale === "ja" ? dictionary[locale] : dictionary.en;
+      const expected = isAppLocale(locale) ? dictionary[locale] : dictionary.en;
       expect(friendBoardCopy(locale), locale).toBe(expected);
     }
   });

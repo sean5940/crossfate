@@ -741,6 +741,7 @@ describe("초대를 만든 사람의 화면", () => {
     const full = "친구0님, 친구1님, 친구2님 외 1명";
     for (const names of slotRows(doc)) expect([full, "아직 비어 있어요"]).toContain(names);
     expect(slotRows(doc)).toContain(full);
+    expect(slotRows((await ownerDoc("zh-hant")).doc)).toContain("친구0、친구1、친구2 \u9084\u67091\u4eba");
   });
 
   it.each(LOCALES)("%s: 상대의 결과 아이디와 생일과 태어난 계절 별명이 응답에 없다", async (locale) => {
@@ -874,9 +875,7 @@ describe("메신저 미리보기 카드의 제목과 설명", () => {
     const head = await headOf("invite", locale);
     const { openGraph } = head as { openGraph: { images: { url: string }[] } };
     const [image] = openGraph.images;
-    // 닫힌 언어는 카드에 쓸 글이 없어 서비스 기본 그림이다.
-    const file = ["ko", "en", "ja"].includes(locale) ? "invite" : "home";
-    expect(image?.url).toMatch(new RegExp(`^/og/${locale}/${file}\\.jpg\\?v=[0-9a-f]{8}$`));
+    expect(image?.url).toMatch(new RegExp(`^/og/${locale}/invite\\.jpg\\?v=[0-9a-f]{8}$`));
     expect(inviteShareImage(locale)).toBe(image?.url);
     // 루트 레이아웃이 다는 값에서 그림만 바꾼다. 제목을 적으면 화면의 제목 대신 그 글이 나간다.
     expect(openGraph).toEqual({ ...shareCardMetadata(defaultShareCard(locale), locale).openGraph, images: openGraph.images });
