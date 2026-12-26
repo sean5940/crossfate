@@ -59,7 +59,7 @@ export type UiMessages = Messages["ui"];
 /** 클라이언트 컴포넌트가 쓰는 문구만 골라 보낸다. 페이지마다 실려 가므로 작게 둔다. */
 export type ClientMessages = Pick<
   UiMessages,
-  "birthForm" | "loading" | "share" | "inviteLink" | "paywall" | "art" | "notFound"
+  "birthForm" | "loading" | "share" | "inviteLink" | "paywall" | "art" | "notFound" | "errorScreen"
 >;
 
 export function pickClientMessages(ui: UiMessages): ClientMessages {
@@ -71,6 +71,7 @@ export function pickClientMessages(ui: UiMessages): ClientMessages {
     paywall: ui.paywall,
     art: ui.art,
     notFound: ui.notFound,
+    errorScreen: ui.errorScreen,
   };
 }
 

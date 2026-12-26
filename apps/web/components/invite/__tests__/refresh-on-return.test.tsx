@@ -49,7 +49,7 @@ it("연결은 저장해 둔 답을 쓰지 않고 실제로 있는 정적 파일�
   render(<RefreshOnReturn />);
   await show("visible");
   const [path, init] = check.mock.calls[0]!;
-  expect(init).toEqual({ method: "HEAD", cache: "no-store" });
+  expect(init).toEqual({ method: "HEAD", cache: "no-store", signal: expect.any(AbortSignal) });
   expect(existsSync(resolve(__dirname, `../../../public${path}`))).toBe(true);
 });
 

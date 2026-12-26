@@ -409,6 +409,12 @@
     "home": "Trang chủ",
     "birth": "Xem vận của tôi miễn phí"
   },
+  "errorScreen": {
+    "title": "Không mở được trang này",
+    "body": "Có thể mạng đã bị ngắt hoặc phía chúng tôi gặp sự cố. Bạn chờ một chút rồi mở lại nhé.",
+    "retry": "Mở lại",
+    "home": "Trang chủ"
+  },
   "deleted": {
     "metaTitle": "Đã xóa kết quả - CROSSFATE",
     "title": "Đã xóa kết quả",

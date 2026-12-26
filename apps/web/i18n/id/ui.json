@@ -409,6 +409,12 @@
     "home": "Beranda",
     "birth": "Lihat hasilku"
   },
+  "errorScreen": {
+    "title": "Halaman ini tidak bisa dibuka",
+    "body": "Koneksi internetmu mungkin terputus, atau ada masalah di pihak kami. Tunggu sebentar, lalu coba lagi.",
+    "retry": "Coba lagi",
+    "home": "Beranda"
+  },
   "deleted": {
     "metaTitle": "Hasil sudah dihapus - CROSSFATE",
     "title": "Hasil sudah dihapus",

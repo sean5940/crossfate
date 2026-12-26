@@ -12,6 +12,12 @@ const WEB_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 /** 버튼 조합을 정의하는 곳이다. */
 const BUTTON_SOURCE = "components/newyear/kr-ui.tsx";
 
+/**
+ * 모든 쪽의 묶음에 실려 공통 부품을 부르지 않는 오류 화면이다. 이 파일만 조합을 직접 적는다.
+ * 공통 부품과 클래스가 같은지는 `components/error-screen/__tests__/error-screens.test.tsx` 가 본다.
+ */
+const INLINE_BUTTON_SCREEN = "app/[locale]/error.tsx";
+
 const SKIPPED_DIRS = new Set(["__tests__", "node_modules"]);
 
 /** 화면과 부품 소스 전부다. 시험은 뺀다. */
@@ -63,7 +69,7 @@ describe("공통 부품 하나로 그리는 화면", () => {
 
   it("화면 소스가 공통 버튼 조합을 직접 적지 않는다", () => {
     const repeats = screenSources().flatMap(({ path, text }) =>
-      path === BUTTON_SOURCE
+      path === BUTTON_SOURCE || path === INLINE_BUTTON_SCREEN
         ? []
         : Object.entries(SHARED_BUTTONS)
             .filter(([, combo]) => text.includes(combo))
