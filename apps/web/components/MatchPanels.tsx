@@ -78,7 +78,7 @@ export function MatchHero({
 
         {scoreVisible && faces ? (
           // 그림은 줄이지 않는다. 등급은 길어서 점수 옆이 아니라 아래에 한 줄을 다 쓴다.
-          <div className="flex items-end justify-between gap-3">
+          <div className="mt-2 flex items-end justify-between gap-3">
             {score}
             <div className="flex flex-none">
               {faces.map((face, i) => (
