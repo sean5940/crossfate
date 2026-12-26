@@ -64,6 +64,12 @@ export function releaseRefundClaimSql(paymentId) {
   return `update purchases set refund_claimed_at = null where payment_id = '${paymentId}' returning *;`;
 }
 
+/** 환불한 1,000원 소원지를 내리고 글을 지운다. apps/web/server/wish/d1-wish-store.ts 의 refund 와 같은 문장이다. */
+export function takeWishDownSql(paymentId) {
+  assertPaymentId(paymentId);
+  return `update bell_paid_wishes set down_by = coalesce(down_by, 'refund'), body = null where payment_id = '${paymentId}' returning id;`;
+}
+
 /** 오류 메시지에는 상태 코드와 일반 설명만 담고 비밀은 담지 않는다. */
 export function createPortoneClient({ apiSecret, fetchImpl = fetch }) {
   const headers = { Authorization: `PortOne ${apiSecret}` };
@@ -187,8 +193,12 @@ export function createWranglerD1({ target, wranglerEnv = null, exec = defaultExe
     async releaseRefundClaim(id) {
       await query(releaseRefundClaimSql(id));
     },
+    async takeWishDown(id) {
+      await query(takeWishDownSql(id));
+    },
     markRefundedSql,
     completeRefundSql,
     releaseRefundClaimSql,
+    takeWishDownSql,
   };
 }

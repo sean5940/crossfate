@@ -14,6 +14,10 @@ const EXIT_FAILURE = EXIT.USAGE;
 // 거절 코드 가운데 이 둘은 판정이 아니라 입력 오류다 (ADR-0002 2절 판정 1: 없는 결제와 이미 환불은 1).
 const INPUT_ERROR_CODES = new Set(["nothing_found", "already_refunded"]);
 
+// apps/web/lib/wish/product.ts 의 WISH_PRODUCT 와 같다.
+const WISH_PRODUCT = "bell-wish";
+const isWish = (row) => row?.product_id === WISH_PRODUCT;
+
 const reasonOf = (error) => (error instanceof Error ? error.message : String(error));
 
 function describeD1(args) {
@@ -128,6 +132,7 @@ async function runRefundFlow(args, deps) {
     if (verdict.code === "already_cancelled" && row) {
       lines.push("D1 에는 환불 기록이 없다. 필요하면 아래 SQL 을 같은 D1 에 직접 실행한다.");
       lines.push(d1.markRefundedSql(args.paymentId, at));
+      if (isWish(row)) lines.push(d1.takeWishDownSql(args.paymentId));
     }
     return { exitCode: INPUT_ERROR_CODES.has(verdict.code) ? EXIT_FAILURE : EXIT.REFUSED, lines };
   }
@@ -186,6 +191,7 @@ async function runRefundFlow(args, deps) {
     lines.push(`포트원이 취소를 접수만 했다. ${row ? "환불 시각은 기록하지 않았고 처리 중 표시는 남겼다." : "D1 은 바꾸지 않았다."}`);
     lines.push("포트원 콘솔에서 취소 완료를 확인한 뒤 웹훅이나 아래 SQL 로 기록한다.");
     if (row) lines.push(d1.completeRefundSql(args.paymentId, now, args.inquiryAt));
+    if (isWish(row)) lines.push(d1.takeWishDownSql(args.paymentId));
     return { exitCode: EXIT_FAILURE, lines };
   }
 
@@ -201,13 +207,26 @@ async function runRefundFlow(args, deps) {
   if (!recorded) {
     lines.push(`구매 ${row.id}: 취소 요청 성공, 기록 실패. 처리 중 표시는 남아 있다. 아래 SQL 을 같은 D1 에 직접 실행한다.`);
     lines.push(d1.completeRefundSql(args.paymentId, now, args.inquiryAt));
+    if (isWish(row)) lines.push(d1.takeWishDownSql(args.paymentId));
     return { exitCode: EXIT_FAILURE, lines };
   }
-  lines.push("D1 에 환불 시각을 남겼다. 결과 페이지에서 리포트가 잠겼는지 확인한다.");
+  let exitCode = EXIT.OK;
+  if (isWish(row)) {
+    try {
+      await d1.takeWishDown(args.paymentId);
+      lines.push("D1 에 환불 시각을 남기고 소원지를 내렸다. 글도 지웠다. 줄에서 사라졌는지 확인한다.");
+    } catch (error) {
+      lines.push(`환불은 끝났는데 소원지의 글을 지우지 못했다: ${reasonOf(error)}. 아래 SQL 을 같은 D1 에 직접 실행한다.`);
+      lines.push(d1.takeWishDownSql(args.paymentId));
+      exitCode = EXIT_FAILURE;
+    }
+  } else {
+    lines.push("D1 에 환불 시각을 남겼다. 결과 페이지에서 리포트가 잠겼는지 확인한다.");
+  }
   const refunded = { outcome: "refunded", purchaseId: row.id, amount: payment.amount.total, currency: payment.currency, refundedAt: now, inquiryAt: args.inquiryAt, ranAt: now };
   // 결과 블록의 첫 줄은 실행 시각이다. 그 줄은 runRefund 가 출력 맨 앞에 두므로 여기서는 뺀다.
   lines.push(...formatRefundOutcome(refunded).slice(1));
-  return { exitCode: EXIT.OK, lines };
+  return { exitCode, lines };
 }
 
 /**
