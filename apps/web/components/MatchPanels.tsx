@@ -73,13 +73,14 @@ export function MatchHero({
 
         {scoreVisible && faces ? (
           // 그림은 줄이지 않는다. 등급은 길어서 점수 옆이 아니라 아래에 한 줄을 다 쓴다.
-          <div className="mt-2 flex items-end justify-between gap-3">
-            {score}
-            <div className="flex flex-none">
+          // 읽는 차례는 그림, 점수, 등급이다. 점수 바로 다음에 등급을 읽게 그림을 앞에 두고 오른쪽으로 보낸다.
+          <div className="flex items-end justify-between gap-3">
+            <div className="order-last flex flex-none">
               {faces.map((face, i) => (
                 <TypeFace key={i} art={face.art} alt={face.alt} size={80} />
               ))}
             </div>
+            {score}
           </div>
         ) : (
           scoreVisible && score

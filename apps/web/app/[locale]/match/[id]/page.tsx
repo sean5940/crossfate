@@ -221,7 +221,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
       </>
     );
     weekBlock = (
-      <PatchGrid columns={1} className="mb-8">
+      <PatchGrid columns={1} className="mb-4">
         <Patch tone="kr-saemosi" weave>
           <WeekArea view={weekView} messages={weekMessages} notices={!freeOpen} />
           {!freeOpen && periods}
@@ -251,7 +251,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
     ) : null;
 
   const header = (
-    <h1 className={`${KR_HEADLINE} mb-4 break-keep [overflow-wrap:anywhere]`}>
+    <h1 className={`${KR_HEADLINE} mb-2 break-keep [overflow-wrap:anywhere]`}>
       {nameA} <span className="text-(--kr-text-muted)">x</span> {nameB}
     </h1>
   );

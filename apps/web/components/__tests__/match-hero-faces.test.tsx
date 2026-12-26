@@ -39,6 +39,12 @@ describe("궁합 점수 옆의 두 사람 그림", () => {
     expect(container.querySelector<HTMLElement>("[style]")?.style.width).toBe("87%");
   });
 
+  it("화면 낭독기가 점수 바로 다음에 등급을 읽게 그림을 점수보다 앞에 둔다", () => {
+    const { container } = render(<MatchHero profile={profile} t={t} faces={FACES} />);
+    const read = [...container.querySelectorAll("img, .tabular-nums, p")].map((node) => node.getAttribute("alt") ?? node.textContent);
+    expect(read.slice(1, 5)).toEqual(["여우 그림", "표범 그림", "87", "손발이 척척 맞는 사이"]);
+  });
+
   it("점수를 보이지 않는 판에는 그림을 넘겨도 그리지 않는다", () => {
     render(<MatchHero profile={profile} t={t} scoreVisible={false} faces={FACES} />);
     expect(screen.queryAllByRole("img")).toEqual([]);
