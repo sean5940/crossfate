@@ -28,10 +28,12 @@ export const DDI_STORY_UPDATED: Readonly<Partial<Record<NewyearLocale, string>>>
   ko: "2026-12-25",
   en: "2026-12-25",
   ja: "2026-12-25",
+  "zh-hant": "2026-12-26",
+  th: "2026-12-26",
 };
 
-/** 모음 쪽을 마지막으로 고친 날이다. */
-export const DDI_HUB_UPDATED = "2026-12-25";
+/** 모음 쪽을 마지막으로 고친 날이다. 화면·구조화 데이터·사이트맵이 함께 읽는다. */
+export const ddiHubUpdated = (locale: NewyearLocale): string => (locale === "zh-hant" || locale === "th" ? "2026-12-26" : "2026-12-25");
 
 /** 이 해부터 태어난 아이의 글은 부모에게 하는 말이다. */
 export const STORY_CHILD_FROM = 2014;
@@ -96,9 +98,9 @@ export function solarMonthRange(year: number, month: number): { from: Date; to: 
   return { from: new Date(termDay(base, index)), to: new Date(termDay(base, index + 1) - DAY_MS) };
 }
 
-/** 태국어는 달력을 정하지 않으면 불기로 적는다. */
-const dateFormat = (locale: NewyearLocale, options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat(`${hreflangOf(locale)}-u-ca-gregory`, { ...options, timeZone: "UTC" });
+/** 신년 화면의 날짜다. 태국어는 해를 불기로 적는다. */
+export const dateFormat = (locale: NewyearLocale, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(`${hreflangOf(locale)}-u-ca-${locale === "th" ? "buddhist" : "gregory"}`, { ...options, timeZone: "UTC" });
 
 /** 「4월 5일부터 5월 5일까지」. 2027년이 아닌 해의 달은 첫날에 해를 적는다. */
 export function solarMonthText(locale: NewyearLocale, year: number, month: number): string {

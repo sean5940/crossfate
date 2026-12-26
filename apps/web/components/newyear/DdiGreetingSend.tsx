@@ -11,8 +11,8 @@ export interface GreetingSendWords {
   copyFailed: string;
 }
 
-/** 새해 인사 한 편과 그 띠 쪽 주소를 보낸다. 기기의 공유 창을 먼저 쓰고 없으면 복사한다. 누가 무엇을 보냈는지 세지 않는다. */
-export function DdiGreetingSend({ text, path, words, uxKey }: { text: string; path: string; words: GreetingSendWords; uxKey: string }): JSX.Element {
+/** 새해 인사 한 편과 그 띠 쪽 주소를 보낸다. 기기의 공유 창을 먼저 쓰고 없으면 복사한다. 누가 무엇을 보냈는지 세지 않는다. `longWords` 는 단추 글이 긴 언어다. 자리가 좁으면 두 단추를 위아래로 놓아 낱말이 끊기지 않게 한다. */
+export function DdiGreetingSend({ text, path, words, uxKey, longWords = false }: { text: string; path: string; words: GreetingSendWords; uxKey: string; longWords?: boolean }): JSX.Element {
   const [notice, setNotice] = useState<"none" | "copied" | "copy_failed">("none");
   const pageUrl = () => new URL(path, window.location.origin).toString();
   const message = () => `${text}\n${pageUrl()}`;
@@ -40,7 +40,7 @@ export function DdiGreetingSend({ text, path, words, uxKey }: { text: string; pa
 
   return (
     <div className="mt-4">
-      <div className="grid grid-cols-2 gap-2">
+      <div className={longWords ? "grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2" : "grid grid-cols-2 gap-2"}>
         <button type="button" data-ux-key={`${uxKey}.send`} onClick={() => void send()} className={KR_SECONDARY_BUTTON}>
           <KrIcon name="send" size={20} />
           {words.send}

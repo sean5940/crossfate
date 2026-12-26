@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/Button";
 import { FIELD_CLASS, FIELD_ERROR_CLASS } from "@/components/ui/Field";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { missingBirthConsents, type BirthConsentField } from "@/lib/birth-consent";
-import { formatBirthDate, withFullYear } from "@/lib/inputFormat";
+import { birthDateExample, formatBirthDate, toWesternBirthDate } from "@/lib/inputFormat";
 import { isUnderMinAge } from "@/server/age-gate/age";
 
 import { useGroupAction } from "./group-action-state";
@@ -63,7 +63,7 @@ export function JoinForm(props: JoinFormProps): JSX.Element {
     }
     // 요청 id 는 숨은 칸에 그리지 않는다. 서버 렌더와 브라우저가 각자 만든 값이 달라 하이드레이션이 어긋난다.
     form.set("requestId", requestId);
-    form.set("date", withFullYear(String(form.get("date")), props.locale, new Date()));
+    form.set("date", toWesternBirthDate(String(form.get("date")), props.locale, new Date()));
     setDateError(undefined);
     const result = await start({ type: "press", action: "join" }, () =>
       fetch(props.endpoint ?? `/api/groups/${props.groupId}/join`, { method: "POST", body: form }),
@@ -130,7 +130,7 @@ export function JoinForm(props: JoinFormProps): JSX.Element {
                   required
                   maxLength={14}
                   autoComplete="off"
-                  placeholder="19940315"
+                  placeholder={birthDateExample(props.locale)}
                   readOnly={busy}
                   aria-invalid={dateError !== undefined || undefined}
                   aria-describedby={dateError === undefined ? undefined : "join-date-error"}

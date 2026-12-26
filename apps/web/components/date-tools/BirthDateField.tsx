@@ -4,6 +4,7 @@ import { KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
 import { FIELD_COMPACT_CLASS, FIELD_ERROR_CLASS } from "@/components/ui/Field";
 import type { DateToolScreenCopy } from "@/content/date-tools";
 import type { BirthDraftError, DateToolBirthDraft } from "@/lib/date-tools/birth";
+import { westernYear } from "@/lib/inputFormat";
 
 export type DatePart = "year" | "month" | "day";
 
@@ -34,9 +35,11 @@ export function birthProblem(error: BirthDraftError, draft: DateToolBirthDraft):
 
 /**
  * 태어난 해·달·날 칸이다. 만세력·일진·택일과 한국 이름이 함께 쓴다.
+ * 불기와 민국 해는 다 친 순간 서기로 바뀌어 보인다.
  * 칸에 `name` 을 두지 않는다. 스크립트가 붙기 전에 폼이 나가도 생년월일이 주소나 본문에 실리지 않는다.
  */
 export function BirthDateField({
+  locale,
   words,
   errors,
   draft,
@@ -44,6 +47,7 @@ export function BirthDateField({
   onChange,
   uxKey,
 }: {
+  locale: string;
   words: Pick<DateToolScreenCopy["birth"], "date" | DatePart | `${DatePart}Example`>;
   errors: DateToolScreenCopy["errors"];
   draft: Pick<DateToolBirthDraft, DatePart>;
@@ -68,7 +72,7 @@ export function BirthDateField({
                 maxLength={length}
                 placeholder={words[`${part}Example`]}
                 value={draft[part]}
-                onChange={(event) => onChange({ [part]: event.target.value })}
+                onChange={(event) => onChange({ [part]: part === "year" ? westernYear(event.target.value, locale) : event.target.value })}
                 aria-invalid={invalid || undefined}
                 aria-describedby={invalid ? ERROR_ID : undefined}
                 className={FIELD_COMPACT_CLASS}

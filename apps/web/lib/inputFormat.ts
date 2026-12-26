@@ -40,14 +40,14 @@ export function formatBirthDate(raw: string): string {
 const CHILD_YEARS = 14;
 
 /**
- * 해를 두 자리로 적은 생년월일(`940315`, `94. 3. 15`)의 해를 네 자리로 바꾼다. 한국어 화면에서만 바꾼다.
+ * 해를 두 자리로 적은 생년월일(`940315`, `94. 3. 15`)의 해를 네 자리로 바꾼다. 한국어 화면에서만 부른다.
  *
  * 일본은 연호 해를, 대만은 민국 해를 같은 꼴로 적는다. 다른 언어에서 풀면 틀린 해가 된다.
  * 올해보다 큰 두 자리는 1900년대다. 열네 살이 안 되는 해가 나오면 그대로 둔다. `200312` 처럼 여덟 자리를 치다 만 값이다.
  */
-export function withFullYear(raw: string, locale: string, now: Date): string {
+function withFullYear(raw: string, now: Date): string {
   const text = raw.trim();
-  if (locale !== "ko" || !DATE_CHARS.test(text)) return raw;
+  if (!DATE_CHARS.test(text)) return raw;
 
   const parts = /^\d{6}$/.test(text) ? [text.slice(0, 2), text.slice(2, 4), text.slice(4)] : text.split(/\D+/).filter(Boolean);
   const [y, m, d] = parts;
@@ -56,6 +56,64 @@ export function withFullYear(raw: string, locale: string, now: Date): string {
   const thisYear = now.getFullYear() % 100;
   if (Number(y) > thisYear) return `19${y}.${m}.${d}`;
   return Number(y) <= thisYear - CHILD_YEARS ? `20${y}.${m}.${d}` : raw;
+}
+
+const BUDDHIST_OFFSET = 543;
+const MINGUO_OFFSET = 1911;
+
+/**
+ * 태국의 불기와 대만의 민국 해를 서기로 바꾼다. 그 밖의 값은 받은 그대로 돌려준다.
+ *
+ * 받는 범위는 서기 1900~2100년이다. 불기로는 2443~2643 이라 서기 해와 겹치지 않는다.
+ * 민국 해는 세 자리(`083`)만 바꾼다. 서기 해의 앞 세 자리는 190 부터라 치는 도중에 바뀌지 않는다.
+ * 두 자리(`83`)는 홍콩에서 서기를 줄인 꼴로도 읽혀 바꾸지 않는다.
+ */
+export function westernYear(raw: string, locale: string): string {
+  const text = raw.trim();
+  const year = Number(text);
+  if (locale === "th" && /^\d{4}$/.test(text) && year >= 1900 + BUDDHIST_OFFSET && year <= 2100 + BUDDHIST_OFFSET) {
+    return String(year - BUDDHIST_OFFSET);
+  }
+  if (locale === "zh-hant" && /^\d{3}$/.test(text) && year >= 1 && year <= 188) return String(year + MINGUO_OFFSET);
+  return raw;
+}
+
+/** 해가 앞에 오는 꼴이다. 숫자만 적은 꼴과 구분자로 나눈 꼴이 있다. 태국어의 세 자리 해는 아래의 범위 검사에서 걸러진다. */
+const YEAR_FIRST = [/^(\d{3,4})(\d\d)(\d\d)$/, /^(\d{3,4}) (\d\d?) (\d\d?)$/];
+/** 날이 앞에 오는 꼴이다. */
+const DAY_FIRST = [/^(\d\d)(\d\d)(\d{4})$/, /^(\d\d?) (\d\d?) (\d{4})$/];
+
+/** 태국어·번체 화면에 적은 생년월일을 서기 `YYYY.MM.DD` 로 바꾼다. 어느 꼴로도 읽히지 않으면 받은 그대로다. */
+function withWesternYear(raw: string, locale: string): string {
+  const text = raw.trim();
+  if (!DATE_CHARS.test(text)) return raw;
+  const parts = text.split(/\D+/).filter(Boolean).join(" ");
+  const read = (patterns: readonly RegExp[]) => patterns.map((pattern) => pattern.exec(parts)?.slice(1)).find(Boolean) ?? [];
+  // 해가 앞에 오는 꼴을 먼저 본다.
+  for (const [y = "", m = "", d = ""] of [read(YEAR_FIRST), read(DAY_FIRST).reverse()]) {
+    const year = westernYear(y, locale);
+    const inRange = Number(year) >= 1900 && Number(year) <= 2100;
+    if (inRange && Number(m) >= 1 && Number(m) <= 12 && Number(d) >= 1 && Number(d) <= 31) {
+      return `${year}.${m.padStart(2, "0")}.${d.padStart(2, "0")}`;
+    }
+  }
+  return raw;
+}
+
+/**
+ * 그 언어 사람이 적는 꼴의 생년월일을 서기 네 자리 해로 바꾼다. 화면에 보일 때와 보내기 전에 부른다.
+ *
+ * 한국어는 두 자리 해를 채우고, 태국어는 불기를, 번체는 민국 해를 서기로 바꾼다. 태국어와 번체는 날이 앞에 오는 꼴도 받는다.
+ * 다른 언어의 값은 건드리지 않는다.
+ */
+export function toWesternBirthDate(raw: string, locale: string, now: Date): string {
+  if (locale === "ko") return withFullYear(raw, now);
+  return locale === "th" || locale === "zh-hant" ? withWesternYear(raw, locale) : raw;
+}
+
+/** 생년월일 칸의 보기 글자다. 태국어 칸은 불기로 보인다. */
+export function birthDateExample(locale: string): string {
+  return locale === "th" ? "25370315" : "19940315";
 }
 
 /** 숫자 네 자리를 `HH:MM` 으로 바꾼다. `parseTime` 이 세 자리를 받지 않으므로 세 자리는 건드리지 않는다. */

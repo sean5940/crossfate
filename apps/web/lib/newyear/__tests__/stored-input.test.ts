@@ -26,6 +26,13 @@ describe("생년월일 폼에 옮길 값", () => {
     expect(readCarriedBirth("ko")?.leap).toBe(false);
   });
 
+  it("음력 2월 30일은 옮기고 같은 해의 양력 2월 30일은 옮기지 않는다", () => {
+    store({ ...SOLAR, calendar: "lunar", year: "1987", month: "2", day: "30" });
+    expect(readCarriedBirth("ko")).toEqual({ date: "1987.02.30", calendar: "lunar", leap: false });
+    store({ ...SOLAR, year: "1987", month: "2", day: "30" });
+    expect(readCarriedBirth("ko")).toBeNull();
+  });
+
   it("태어난 해만 넣었으면 옮기지 않는다", () => {
     store({ mode: "year", year: "1991" });
     expect(readStoredNewyearInput("ko")).toEqual({ mode: "year", year: "1991" });
@@ -34,7 +41,7 @@ describe("생년월일 폼에 옮길 값", () => {
 
   it.each([
     ["없는 날", { ...SOLAR, month: "2", day: "30" }],
-    ["폼이 받지 않는 음력 날", { ...SOLAR, calendar: "lunar", month: "2", day: "30" }],
+    ["음력에 없는 31일", { ...SOLAR, calendar: "lunar", month: "2", day: "31" }],
     ["범위 밖의 달", { ...SOLAR, month: "13" }],
     ["숫자가 아닌 해", { ...SOLAR, year: "abcd" }],
     ["받지 않는 해", { ...SOLAR, year: "1800" }],

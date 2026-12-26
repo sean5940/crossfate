@@ -177,6 +177,7 @@ export function NameMaker({ locale, copy, birth }: { locale: KoreanNameLocale; c
                   </p>
                 )}
                 <BirthDateField
+                  locale={locale}
                   words={birth.birth}
                   errors={birth.errors}
                   draft={draft}

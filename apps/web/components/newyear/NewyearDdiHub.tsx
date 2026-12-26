@@ -10,21 +10,24 @@ import { fillCopy, kitAlt, newyearCopy } from "@/components/newyear/newyear-copy
 import { NewyearCardLink } from "@/components/newyear/NewyearCardLink";
 import { NewyearCrumbs } from "@/components/newyear/NewyearCrumbs";
 import { NewyearExplain } from "@/components/newyear/NewyearExplain";
+import { LocalClashHub } from "@/components/newyear/LocalClash";
 import { NewyearBar } from "@/components/newyear/NewyearHead";
 import { MatchEntry } from "@/components/zodiac-match/MatchEntry";
 import { ZodiacEntry } from "@/components/zodiac/ZodiacEntry";
 import { TojeongLink } from "@/components/newyear/TojeongLink";
 import type { NewyearLocale } from "@/i18n/newyear-locales";
 import { DDI_SLUGS, ddiBirthYears, NEWYEAR_TARGET_YEAR, targetYearStage, type DdiSlug } from "@/server/newyear/constants";
-import { DDI_HUB_UPDATED, ddiStoryCopy, joinSentences, updatedText, type DdiStory } from "@/server/newyear/ddi-story";
+import { ddiHubUpdated, ddiStoryCopy, joinSentences, updatedText, type DdiStory } from "@/server/newyear/ddi-story";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
 import { newyearDdiPagePath, newyearInputPath } from "@/server/newyear/paths";
+import { shownYear } from "@/server/newyear/shown-year";
 import { newyearTexts } from "@/server/newyear/texts";
 
 export function NewyearDdiHub({ locale, stories, now }: { locale: NewyearLocale; stories: Readonly<Record<DdiSlug, DdiStory>> | null; now: Date }): JSX.Element {
   const { hub } = ddiStoryCopy(locale);
   const { result } = newyearCopy(locale);
   const texts = newyearTexts(locale);
+  const updated = ddiHubUpdated(locale);
   const note = texts.ddiYearReading(0, NEWYEAR_TARGET_YEAR, targetYearStage(0), false);
   return (
     <div className="relative">
@@ -58,13 +61,15 @@ export function NewyearDdiHub({ locale, stories, now }: { locale: NewyearLocale;
           </KrPiece>
         </div>
 
+        <LocalClashHub locale={locale} className="min-[1100px]:col-span-2" />
+
         <section aria-labelledby="ddi-list" className="grid min-w-0 gap-0.5 min-[1100px]:col-span-2 min-[1100px]:grid-cols-2">
           <KrPiece as="div" className="min-[1100px]:col-span-2">
             <h2 id="ddi-list" className={KR_HEADLINE}>
               {hub.listTitle}
             </h2>
             <p className={`${KR_CAPTION} mt-1 text-(--kr-text-muted)`}>
-              <time dateTime={DDI_HUB_UPDATED}>{updatedText(locale, DDI_HUB_UPDATED)}</time>
+              <time dateTime={updated}>{updatedText(locale, updated)}</time>
             </p>
           </KrPiece>
           {DDI_SLUGS.map((slug, branch) => {
@@ -83,7 +88,7 @@ export function NewyearDdiHub({ locale, stories, now }: { locale: NewyearLocale;
                   {stories === null ? null : <p className={`${KR_BODY} mt-1`}>{stories[slug].lead[0]}</p>}
                   <p className={`${KR_CAPTION} mt-2 flex flex-wrap gap-x-2.5 text-(--kr-text-muted) tabular-nums`}>
                     {ddiBirthYears(branch).map((year) => (
-                      <span key={year}>{year} </span>
+                      <span key={year}>{shownYear(locale, year)} </span>
                     ))}
                   </p>
                   {samjae ? <p className={`${KR_LABEL} mt-1 font-bold!`}>{result.samjaeOut}</p> : null}

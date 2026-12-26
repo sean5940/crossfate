@@ -7,6 +7,7 @@ import { publicPath } from "@/i18n/public-path";
 import { getSiteOrigin } from "@/server/seo/site-origin";
 
 import { DDI_SLUGS, ddiSlugOf, NEWYEAR_TARGET_YEAR, type DdiSlug } from "./constants";
+import { shownYear } from "./shown-year";
 import type { NewyearView } from "./view";
 
 export type ShareToken = { guaKey: string | null; slug: DdiSlug };
@@ -40,7 +41,7 @@ export function newyearOgImageUrl(locale: NewyearLocale, token: string): string 
 }
 
 export function newyearShareTitle(locale: NewyearLocale, ddiName: string): string {
-  return fillCopy(newyearCopy(locale).share.resultTitle, { year: String(NEWYEAR_TARGET_YEAR), name: ddiName });
+  return fillCopy(newyearCopy(locale).share.resultTitle, { year: String(shownYear(locale, NEWYEAR_TARGET_YEAR)), name: ddiName });
 }
 
 /**
@@ -49,10 +50,10 @@ export function newyearShareTitle(locale: NewyearLocale, ddiName: string): strin
  */
 export function newyearResultTitle({ locale, tojeong, ddi }: NewyearView): string {
   if (tojeong === null) return newyearShareTitle(locale, ddi.ipchun.name);
-  return fillCopy(newyearCopy(locale).share.tojeongTitle, { year: String(NEWYEAR_TARGET_YEAR), name: ddi.ipchun.name });
+  return fillCopy(newyearCopy(locale).share.tojeongTitle, { year: String(shownYear(locale, NEWYEAR_TARGET_YEAR)), name: ddi.ipchun.name });
 }
 
 /** 공유로 연 화면의 첫 글이다. 같은 글을 미리보기 카드의 설명으로도 쓴다. */
 export function newyearSharedNote({ locale, ddi }: NewyearView): string {
-  return fillCopy(newyearCopy(locale).entry.sharedNote, { year: String(NEWYEAR_TARGET_YEAR), name: ddi.ipchun.name });
+  return fillCopy(newyearCopy(locale).entry.sharedNote, { year: String(shownYear(locale, NEWYEAR_TARGET_YEAR)), name: ddi.ipchun.name });
 }
