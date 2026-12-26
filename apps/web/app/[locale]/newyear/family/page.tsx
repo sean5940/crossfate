@@ -10,6 +10,7 @@ import { NewyearFrame } from "@/components/newyear/NewyearFrame";
 import { NewyearBar, NewyearHeadPanel } from "@/components/newyear/NewyearHead";
 import { NEWYEAR_SQUEEZE } from "@/components/newyear/squeeze";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { headingText } from "@/lib/i18n/heading";
 import { DDI_HANJA, NEWYEAR_TARGET_YEAR } from "@/server/newyear/constants";
 import { familyBranchOf } from "@/server/newyear/family";
 import { familySigns } from "@/server/newyear/family-signs";
@@ -53,7 +54,7 @@ export default async function NewyearFamilyPage({ params }: { params: Params }) 
       <div className={`${NEWYEAR_SQUEEZE} grid gap-0.5 min-[1100px]:max-w-[936px] min-[1100px]:grid-cols-[minmax(0,576fr)_minmax(0,336fr)] min-[1100px]:items-start min-[1100px]:gap-x-6`}>
         <div className="grid min-w-0 gap-0.5">
           <NewyearHeadPanel
-            title={copy.title}
+            title={headingText(copy.title, locale)}
             subtitle={copy.subtitle}
             asset={KIT_HEAD_ASSET}
             alt={kitAlt(locale, "head", KIT_HEAD_ASSET)}

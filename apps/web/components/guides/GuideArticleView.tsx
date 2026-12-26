@@ -5,6 +5,7 @@ import { MethodLink } from "@/components/method/MethodLink";
 import { KR_BODY, KR_BRAND, KR_HEADLINE, KR_READING } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { Patch, patchClass } from "@/components/ui/Patch";
+import { headingText } from "@/lib/i18n/heading";
 import type { RelatedReadingItem } from "@/server/guides/cluster-related";
 import { birthInputPath } from "@/server/guides/guide-routing";
 import type { GuideArticle, GuideLang } from "@/server/guides/guide-types";
@@ -56,7 +57,7 @@ export function GuideArticleView(props: {
     <article className={GUIDE_COLUMNS}>
       <Patch tone="kr-saemosi" weave className="self-start">
         <h1 data-ux-key="ux.seo_geo_aeo.01.page_title" className={`${KR_HEADLINE} break-keep wrap-break-word`}>
-          {article.title}
+          {headingText(article.title, article.lang)}
         </h1>
         <p
           data-ux-key="ux.seo_geo_aeo.01.short_answer"
