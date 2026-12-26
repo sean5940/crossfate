@@ -55,10 +55,15 @@ async function fillAndPay() {
   await press(copy.pay.button);
 }
 
+const heading = () => screen.getByRole("heading", { level: 1 });
+/** 뒤로·앞으로 가기로 그 걸음에 온다. */
+const popTo = (wishStep?: number) => act(async () => { fireEvent(window, new PopStateEvent("popstate", { state: wishStep === undefined ? null : { wishStep } })); });
+
 beforeEach(() => {
   noCanvas();
   vi.useFakeTimers();
   sessionStorage.clear();
+  window.history.replaceState(null, "", "/bell/wish");
   window.scrollTo = () => {};
   Object.assign(moved, { to: [], asked: [], window: async () => ({ kind: "cancelled" }) });
 });
@@ -242,11 +247,89 @@ describe("셋째 걸음", () => {
       expect(bodies).toHaveLength(starts);
       if (starts === 2) expect(bodies[1]?.key).toBeUndefined();
       cleanup();
+      window.history.replaceState(null, "");
     }
   });
 });
 
+describe("뒤로 가기와 새로 고침", () => {
+  it.each([
+    [3, {}, copy.pay.title],
+    [2, {}, copy.order.how],
+    [3, { open: null }, copy.order.how],
+    [3, { whom: null }, copy.order.title],
+    [3, { text: "" }, copy.order.title],
+    [undefined, {}, copy.order.title],
+  ])("걸음 %s 에서 새로 고쳤고 쓰던 것이 %j 이면 「%s」 에서 잇는다", async (wishStep, over, title) => {
+    window.history.replaceState({ wishStep }, "");
+    save(over);
+    await open();
+    expect(heading().textContent).toBe(title);
+  });
+
+  it("걸음이 바뀌면 초점이 그 걸음의 제목으로 간다", async () => {
+    await toPay();
+    for (const [at, title] of [[2, copy.order.how], [undefined, copy.order.title], [3, copy.pay.title]] as const) {
+      await popTo(at);
+      expect([heading().textContent, document.activeElement]).toEqual([title, heading()]);
+    }
+  });
+
+  it("글을 고치고 와도 적은 칸이 남고 확인은 다시 받는다", async () => {
+    fakeServer({ "/": START, "/<열쇠>/confirm": { state: "not_paid" } });
+    await toPay();
+    await fillAndPay();
+    await press(copy.pay.edit);
+    await press(copy.order.next);
+    await press(copy.order.next);
+    const boxes = [...document.querySelectorAll<HTMLInputElement>("input")];
+    expect(boxes.map((box) => (box.type === "checkbox" ? box.checked : box.value.replaceAll("-", "")))).toEqual(["홍길동", "01012345678", "me@example.com", false]);
+    expect(JSON.stringify([{ ...sessionStorage }, { ...localStorage }])).not.toMatch(/홍길동|1234|example/);
+  });
+
+  it.each([null, "stopped"] as const)("결제창을 연 채 뒤로 갔다가 내도 확인하고 소원지로 간다(돌아온 까닭 %s)", async (back) => {
+    fakeServer({ "/": START, "/<열쇠>/confirm": [{ state: "not_paid" }, { state: "hung" }] });
+    let paid: (result: { kind: string }) => void = () => {};
+    moved.window = () => new Promise((resolve) => { paid = resolve; });
+    save();
+    await open({ back });
+    if (back === null) {
+      await press(copy.order.next);
+      await press(copy.order.next);
+    }
+    const again = back === null ? copy.pay.button : copy.pay.again;
+    const boxes = [...document.querySelectorAll<HTMLInputElement>("input")];
+    await act(async () => {
+      ["홍길동", "01012345678", "me@example.com"].forEach((value, i) => fireEvent.change(boxes[i]!, { target: { value } }));
+      fireEvent.click(boxes[3]!);
+    });
+    await press(again);
+    await popTo(2);
+    expect(heading().textContent).toBe(copy.order.how);
+    await act(async () => { paid({ kind: "paid" }); await vi.advanceTimersByTimeAsync(50); });
+    expect(seen()).toBe(copy.pay.checking);
+    expect(document.activeElement?.textContent).toBe(copy.pay.checking);
+    await wait(4_000);
+    expect(moved.to).toEqual([`/wish/${KEY}`]);
+    expect(seen()).not.toContain(copy.pay.notPaid);
+  });
+});
+
 describe("모바일 결제에서 돌아왔을 때", () => {
+  it("그만두었는데 쓰던 글이 없으면 첫 걸음의 제목 아래에 적는다", async () => {
+    await open({ back: "stopped" });
+    expect(seen()).toContain(`${copy.order.title}${copy.pay.notPaid}`);
+  });
+
+  it("확인하다 결제가 없다고 나오면 셋째 걸음으로 돌아오고 초점은 제목에 있다", async () => {
+    fakeServer({ "/<열쇠>/confirm": { state: "not_paid" } });
+    save({ key: KEY });
+    await open({ back: "checking" });
+    await wait(50);
+    expect(seen()).toContain(`${copy.pay.title}${copy.pay.notPaid}`);
+    expect(document.activeElement).toBe(heading());
+  });
+
   it("그만두었으면 셋째 걸음에서 까닭을 제목 아래에 적는다", async () => {
     save({ key: KEY });
     await open({ back: "stopped" });

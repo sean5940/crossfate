@@ -5,10 +5,11 @@
  * 쓰던 글은 이 탭의 `sessionStorage` 에만 두고 주소에 싣지 않는다. 고른 띠는 어디에도 남기지 않는다.
  * 쓰기 칸을 `<form>` 으로 싸지 않는다. 구글 분석의 자동 수집이 폼을 읽을 수 있다. 분석 이벤트도 보내지 않는다.
  */
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type JSX, type ReactNode, type RefObject } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type JSX, type ReactNode, type RefObject } from "react";
 import { flushSync } from "react-dom";
 
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
+import { useSaleBuyerFields } from "@/components/premium/useSaleBuyerFields";
 import { Button } from "@/components/ui/Button";
 import { FIELD_ERROR_CLASS, choiceClass } from "@/components/ui/Field";
 import type wishCopy from "@/content/wish/copy.ko.json";
@@ -36,6 +37,16 @@ const HOME = 9;
 
 const never = () => () => {};
 
+/** 방문 기록에 적힌 걸음이다. 쓰던 글이 그 걸음에 서기에 모자라면 채울 수 있는 걸음으로 물러선다. */
+function stepAt(state: unknown, { whom, open, text }: WishDraft): Step {
+  const at = (state as { wishStep?: unknown } | null)?.wishStep;
+  if ((at !== 2 && at !== 3) || whom === null || tidyOwnWish(text) === "") return 1;
+  return open === null ? 2 : at;
+}
+
+/** 세 걸음을 모두 채운 글이다. */
+const isWhole = ({ whom, open, text }: WishDraft) => whom !== null && open !== null && tidyOwnWish(text) !== "";
+
 export function WishOrder(props: { copy: WishOrderCopy; lines: typeof wishLines; ownOpen: boolean; back: WishPayReturn }): JSX.Element {
   // 쓰던 글은 브라우저에만 있다. 화면이 붙은 뒤에 읽어 서버가 그린 것과 어긋나지 않게 한다.
   const ready = useSyncExternalStore(never, () => true, () => false);
@@ -44,14 +55,18 @@ export function WishOrder(props: { copy: WishOrderCopy; lines: typeof wishLines;
 
 function Steps({ copy, lines, ownOpen, back, saved }: { copy: WishOrderCopy; lines: typeof wishLines; ownOpen: boolean; back: WishPayReturn; saved: boolean }): JSX.Element {
   const [draft, setDraft] = useState<WishDraft>(() => (saved ? readDraft() : EMPTY_DRAFT));
-  const whole = draft.whom !== null && draft.open !== null && tidyOwnWish(draft.text) !== "";
-  const [step, setStep] = useState<Step>(() => (saved && back !== null && whole ? 3 : 1));
-  const [checking, setChecking] = useState(back === "checking");
+  const [step, setStep] = useState<Step>(() => (!saved ? 1 : back !== null && isWhole(draft) ? 3 : stepAt(window.history.state, draft)));
+  /** 결제를 확인하는 동안이다. 결제창을 연 채 뒤로 가도 이어서 확인하게 걸음 밖에 둔다. `paid` 는 결제창이 냈다고 알린 때다. */
+  const [checking, setChecking] = useState<{ key: string | null; paid: boolean } | null>(() => (back === "checking" ? { key: draft.key, paid: false } : null));
+  /** 결제가 없다고 확인된 때다. 결제를 다시 시작하거나 다음 걸음으로 가면 지운다. */
   const [notPaid, setNotPaid] = useState(back === "stopped");
   /** 서버가 거절해서 돌아온 까닭이다. 고치면 사라진다. */
   const [refused, setRefused] = useState<WishOrderRefusal | null>(null);
   const [openClosed, setOpenClosed] = useState(!ownOpen);
   const headRef = useRef<HTMLHeadingElement>(null);
+  const waitRef = useRef<HTMLDivElement>(null);
+  // 글을 고치고 와도 적은 칸이 남게 여기서 든다. 화면을 닫으면 사라진다.
+  const buyer = useSaleBuyerFields("domestic", "");
 
   const change = useCallback((part: Partial<WishDraft>) => {
     setRefused(null);
@@ -69,41 +84,58 @@ function Steps({ copy, lines, ownOpen, back, saved }: { copy: WishOrderCopy; lin
   };
   /** 걸음마다 뒤로 가기가 앞 걸음으로 가게 방문 기록을 하나씩 쌓는다. */
   const go = (next: Step) => {
+    setNotPaid(false);
     window.history.pushState({ ...window.history.state, wishStep: next }, "");
     arrive(next);
   };
   useEffect(() => {
     // 결제에서 돌아온 표지다. 새로 고쳐도 같은 안내가 다시 나오지 않게 떼어 낸다.
-    if (back !== null) window.history.replaceState(window.history.state, "", window.location.pathname);
-  }, [back]);
+    if (back === null || !saved) return;
+    const here = window.history.state as object | null;
+    window.history.replaceState(back === "stopped" && isWhole(readDraft()) ? { ...here, wishStep: 3 } : here, "", window.location.pathname);
+  }, [back, saved]);
+  const onPop = useEffectEvent((event: PopStateEvent) => {
+    // 보던 높이는 브라우저가 되돌린다. 초점만 바뀐 걸음의 제목으로 옮긴다.
+    flushSync(() => setStep(stepAt(event.state, draft)));
+    headRef.current?.focus({ preventScroll: true });
+  });
   useEffect(() => {
-    const onPop = (event: PopStateEvent) => {
-      const at = (event.state as { wishStep?: unknown } | null)?.wishStep;
-      setStep(at === 2 || at === 3 ? at : 1);
-    };
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
+    const listen = (event: PopStateEvent) => onPop(event);
+    window.addEventListener("popstate", listen);
+    return () => window.removeEventListener("popstate", listen);
   }, []);
+  useEffect(() => {
+    // 긴 결제 화면이 짧은 확인 화면으로 바뀐다. 기다리라는 글이 눈앞에 오게 한다.
+    if (checking === null) return;
+    window.scrollTo({ top: 0 });
+    waitRef.current?.focus({ preventScroll: true });
+  }, [checking]);
 
-  if (checking) {
+  if (checking !== null) {
     return (
       <WishPiece>
-        <WishChecking
-          wishKey={draft.key}
-          copy={copy.pay}
-          onHung={() => openPage(`/wish/${draft.key}`)}
-          onNotPaid={() => {
-            setChecking(false);
-            setNotPaid(true);
-          }}
-        />
+        <div ref={waitRef} tabIndex={-1}>
+          <WishChecking
+            wishKey={checking.key}
+            paid={checking.paid}
+            copy={copy.pay}
+            onHung={() => openPage(`/wish/${checking.key}`)}
+            onNotPaid={() => {
+              flushSync(() => {
+                setChecking(null);
+                setNotPaid(true);
+              });
+              headRef.current?.focus({ preventScroll: true });
+            }}
+          />
+        </div>
       </WishPiece>
     );
   }
 
   const text = tidyOwnWish(draft.text);
   if (step === 1 || draft.whom === null) {
-    return <WriteStep {...{ copy, lines, draft, change, headRef }} refused={refused} onNext={() => go(2)} />;
+    return <WriteStep {...{ copy, lines, draft, change, headRef, notPaid }} refused={refused} onNext={() => go(2)} />;
   }
   if (step === 2 || draft.open === null) {
     return <ReadStep {...{ copy: copy.order, text, change, headRef, openClosed }} open={draft.open} onEdit={() => go(1)} onNext={() => go(3)} />;
@@ -114,8 +146,13 @@ function Steps({ copy, lines, ownOpen, back, saved }: { copy: WishOrderCopy; lin
       order={{ whom: draft.whom, open: draft.open, text, key: draft.key }}
       ready={isReadyLine(text)}
       notPaid={notPaid}
+      buyer={buyer}
       headRef={headRef}
-      onKey={(key) => change({ key })}
+      onKey={(key) => {
+        setNotPaid(false);
+        change({ key });
+      }}
+      onChecking={setChecking}
       onEdit={() => go(1)}
       onRefused={(code) => {
         if (code === "own_open_closed") setOpenClosed(true);
@@ -147,6 +184,7 @@ function WriteStep({
   draft,
   change,
   headRef,
+  notPaid,
   refused,
   onNext,
 }: {
@@ -155,6 +193,8 @@ function WriteStep({
   draft: WishDraft;
   change(part: Partial<WishDraft>): void;
   headRef: RefObject<HTMLHeadingElement | null>;
+  /** 모바일 결제를 그만두고 돌아왔는데 쓰던 글이 이 브라우저에 없다. */
+  notPaid: boolean;
   refused: WishOrderRefusal | null;
   onNext(): void;
 }): JSX.Element {
@@ -244,6 +284,7 @@ function WriteStep({
       <h1 ref={headRef} tabIndex={-1} className={KR_HEADLINE}>
         {order.title}
       </h1>
+      {notPaid ? <p role="status" className={`${KR_BODY} mt-1`}>{copy.pay.notPaid}</p> : null}
       <p className={`${KR_LABEL} mt-1 text-(--kr-text-muted)`}>{order.intro}</p>
 
       <div ref={whomRef} tabIndex={-1} role="group" aria-labelledby="wish-whom" aria-describedby={whomMissing ? "wish-whom-error" : undefined} className="mt-4 scroll-mt-3">
