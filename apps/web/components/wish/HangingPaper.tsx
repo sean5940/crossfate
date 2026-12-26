@@ -7,12 +7,13 @@
 import { useEffect, useRef, type CSSProperties, type JSX } from "react";
 
 import { BELL_NIGHT } from "@/components/bell/bell-night";
-import { WishWords } from "@/components/bell/WishWords";
 import { KR_CAPTION } from "@/components/newyear/kr-ui";
 import { visibleLetters } from "@/lib/bell/own-wish";
 import { wishPaper } from "@/lib/bell/wish";
 
+import { PaperWords, paperRows } from "./PaperWords";
 import { PANELS, PAPER_MARGIN, ROPE_WIDTH, ROPE_Y, paintFolded, paintKnot, paintPanel, paintRope, panelBox, paperHeight, paperSize, type Panel, type PaperSize } from "./wish-canvas";
+
 /** 글의 길이와 상관없이 종이 크기가 같다. 글이 늦게 와도 아래 단추가 움직이지 않는다. */
 const BIG = paperSize(264, 226, 22);
 const SMALL = paperSize(160, 180, 16);
@@ -23,6 +24,13 @@ const SEED = 3;
 function fontFor(body: string, small: boolean): string {
   const letters = visibleLetters(body).length;
   if (small) return letters > 24 ? "text-[13px] leading-[20px]" : "text-[15px] leading-[23px]";
+  // 지어 둔 문장은 숨 자리에서 나뉜 줄이 큰 종이 한 줄에 드는 크기를 고른다.
+  const rows = paperRows(body);
+  if (rows !== null) {
+    const longest = Math.max(...rows.map((row) => row.length));
+    if (longest <= 12) return "text-[23px] leading-[33px]";
+    return longest === 13 ? "text-[21px] leading-[30px]" : "text-[19px] leading-[28px]";
+  }
   if (letters > 26) return "text-[19px] leading-[28px]";
   return letters > 14 ? "text-[23px] leading-[33px]" : "text-[26px] leading-[38px]";
 }
@@ -121,7 +129,7 @@ function HangingPaper({ whom, body, open, size, font }: HungSheet & { size: Pape
           style={{ left: PAPER_MARGIN + 14, right: PAPER_MARGIN + 14, top: ROPE_Y + rope * 0.55 + knot * 0.46, height: length * 0.9 - knot * 0.32, transition: "opacity 240ms ease-out 660ms" }}
         >
           <p className={`${font} max-w-full font-[family-name:var(--kr-font-serif)] font-bold text-balance`}>
-            <WishWords text="" row={undefined} own={body} />
+            <PaperWords body={body} />
           </p>
         </div>
       )}

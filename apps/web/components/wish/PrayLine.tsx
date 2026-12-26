@@ -7,7 +7,6 @@
  */
 import { useEffect, useRef, useState, type JSX } from "react";
 
-import { WishWords } from "@/components/bell/WishWords";
 import { KR_BRAND, KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import type wishCopy from "@/content/wish/copy.ko.json";
@@ -17,6 +16,7 @@ import { wishPaper } from "@/lib/bell/wish";
 import { WISH_WHOMS } from "@/lib/wish/product";
 import type { WishOnLine } from "@/server/wish/wish-store";
 
+import { PaperWords } from "./PaperWords";
 import { WishReport } from "./WishReport";
 import { openPage } from "./open-page";
 import { usePray } from "./use-pray";
@@ -88,14 +88,14 @@ export function PrayLine({ copy }: { copy: PrayLineCopy }): JSX.Element | null {
 
 function HungPaper({ paper, copy, pressed, onPress }: { paper: Paper; copy: PrayLineCopy["line"]; pressed: boolean; onPress(): void }): JSX.Element {
   const { id, whom, folded, key } = paper;
-  const small = folded || visibleLetters(paper.body).length > 22;
+  const small = folded || visibleLetters(paper.body).length > 21;
   return (
     <li className="relative shrink-0 snap-start text-center" style={{ width: SIZE.width + PAPER_MARGIN * 2 }}>
       <div className="relative bg-size-[100%_100%]" style={{ height: HEIGHT, backgroundImage: `url(${paperPicture(SIZE, wishPaper(whom), folded)})` }}>
         {folded ? null : (
           <div className="absolute flex items-center justify-center text-(--kr-ottchil)" style={{ left: PAPER_MARGIN + 10, right: PAPER_MARGIN + 10, top: ROPE_Y + 44, height: SIZE.length * 0.9 - 36 }}>
             <p id={`pray-${id}`} className={`${small ? "text-[13px] leading-[19px]" : "text-[15px] leading-[22px]"} max-w-full font-[family-name:var(--kr-font-serif)] font-bold text-balance`}>
-              <WishWords text="" row={undefined} own={paper.body} />
+              <PaperWords body={paper.body} />
             </p>
           </div>
         )}
@@ -122,7 +122,7 @@ function PrayPanel({ paper, copy }: { paper: Paper; copy: PrayLineCopy }): JSX.E
           <p className={`${KR_LABEL} mt-1 text-balance`}>{copy.line.folded}</p>
         ) : (
           <p className={`${KR_BRAND} mt-1 text-balance`}>
-            <WishWords text="" row={undefined} own={paper.body} />
+            <PaperWords body={paper.body} />
           </p>
         )}
         <p className={`${KR_LABEL} mt-1 text-(--kr-text-muted)`}>{count > 0 ? fillBell(copy.pray.count, { n: count.toLocaleString("ko") }) : copy.pray.first}</p>
