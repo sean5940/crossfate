@@ -3,7 +3,7 @@
  *
  * 글은 결제창을 열 때 저장된다. 이름·휴대폰·이메일은 브라우저가 결제창에만 넣으므로 섞여 와도 읽지 않는다.
  */
-import { wishSetCookieValue } from "@/lib/ownership";
+import { ownsWish, wishSetCookieValue } from "@/lib/ownership";
 import type { PaymentConfig } from "@/lib/payment/config";
 import { readPaymentConfig } from "@/lib/payment/env";
 import { WISH_ORDER_NAME, WISH_PRICE, WISH_PRODUCT, isWishWhom } from "@/lib/wish/product";
@@ -70,7 +70,7 @@ function stateOf({ hungAt, downBy }: WishRecord): WishStartState {
 
 export async function handleStartWish(
   request: Request,
-  { store, now = new Date(), config = readPaymentConfig() }: WishApiDeps = {},
+  { store, now = new Date(), config = readPaymentConfig(), fetchImpl }: WishApiDeps = {},
 ): Promise<Response> {
   if (wishSale("ko", now, config) !== "open") return notFound();
   const refused = refusal(request);
@@ -98,10 +98,16 @@ export async function handleStartWish(
     };
 
     if (isWishKey(key)) {
-      const changed = await wishes.rewrite(key, draft, now);
-      const wish = await wishes.findByKey(key);
-      // 걸린 뒤의 열쇠는 링크를 받은 사람도 안다. 글을 바꾸지 못했으면 소유 쿠키를 주지 않는다.
-      if (wish !== null) return changed ? await answer(wish) : json(200, { key, state: stateOf(wish) } satisfies WishStartAnswer);
+      let wish = await wishes.findByKey(key);
+      // 앞선 결제창에서 이미 냈을 수 있다. 쓴 사람의 브라우저이고 포트원이 내지 않았다고 답한 때만 글을 바꾼다.
+      // 걸린 뒤의 열쇠는 링크를 받은 사람도 안다. 그래서 쿠키가 없으면 지금 상태만 준다.
+      if (wish !== null && stateOf(wish) === "checking" && (await ownsWish(wish.id, request.headers.get("cookie")))) {
+        const { kind } = await confirmWish(wish, { store: wishes, config, now, fetchImpl });
+        const changed = kind === "not_paid" && (await wishes.rewrite(key, draft, now));
+        wish = await wishes.findByKey(key);
+        if (wish !== null && changed) return await answer(wish);
+      }
+      if (wish !== null) return json(200, { key, state: stateOf(wish) } satisfies WishStartAnswer);
     }
 
     const wish = { id: newWishId(), key: newWishKey(), paymentId: crypto.randomUUID() };

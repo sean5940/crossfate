@@ -4,9 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sqliteD1, sqliteD1UpTo } from "@/lib/__tests__/sqliteD1";
 import type { D1Database } from "@/lib/db/d1";
 import { ownsWish } from "@/lib/ownership";
+import type { PortonePayment } from "@/lib/payment/verify";
 
 import { createD1PaidWishStore } from "../d1-wish-store";
-import { confirmWish } from "../settle";
+import { confirmWish, wishCustomData } from "../settle";
 import { handleConfirmWish, handleStartWish, type WishApiDeps } from "../start";
 import type { PaidWishStore } from "../wish-store";
 import { CONFIG, NOW, OWN, READY, WISH, depsOf, fakePortone, minutes, paidPayment, startWish } from "./support";
@@ -70,13 +71,45 @@ describe("결제 시작", () => {
     expect(await ownsWish(String(row?.id), cookie)).toBe(true);
   });
 
-  it("다시 시작하면 같은 줄과 같은 결제 번호를 쓰고 글만 바뀐다", async () => {
+  /** 앞서 시작한 결제를 같은 브라우저에서 다시 시작한다. 포트원은 `answer` 로 답한다. */
+  const restart = async (answer: PortonePayment | number, cookie?: string | null) => {
     const first = await start();
-    const second = await start({ key: first.body.key, whom: 9, open: false, text: OWN });
+    const { paymentId } = first.body.checkout;
+    const id = String((await rows())[0]?.id);
+    const payment = typeof answer === "number" ? answer : { ...answer, id: paymentId, customData: wishCustomData(id) };
+    const { fetchImpl, asked } = fakePortone({ [paymentId]: payment });
+    const second = await start({ key: first.body.key, whom: 9, open: false, text: OWN }, { fetchImpl }, cookie === null ? {} : { cookie: cookie ?? first.cookie ?? "" });
+    return { first, second, asked };
+  };
+
+  it("내지 않은 것을 확인하고 다시 시작하면 같은 줄과 같은 결제 번호를 쓰고 글만 바뀐다", async () => {
+    const { first, second, asked } = await restart(404);
+    expect(asked).toEqual([first.body.checkout.paymentId]);
     expect(second.body.key).toBe(first.body.key);
     expect(second.body.checkout.paymentId).toBe(first.body.checkout.paymentId);
     expect(second.cookie).not.toBeNull();
     expect(await rows()).toMatchObject([{ whom: 9, open_wanted: 0, body: OWN }]);
+  });
+
+  it("앞선 결제창에서 이미 냈으면 글을 바꾸지 않고 그 글로 건다", async () => {
+    const { first, second } = await restart(paidPayment());
+    expect(second).toMatchObject({ status: 200, cookie: null, body: { key: first.body.key, state: "hung" } });
+    expect(await rows()).toMatchObject([{ whom: 2, open_wanted: 1, body: READY }]);
+  });
+
+  it("냈는지 모르거나 취소됐으면 글을 바꾸지 않는다", async () => {
+    expect((await restart(500)).second).toMatchObject({ status: 200, cookie: null, body: { state: "checking" } });
+    expect(await rows()).toMatchObject([{ body: READY }]);
+    await db.prepare("delete from bell_paid_wishes").run();
+    expect((await restart(paidPayment({ status: "CANCELLED" }))).second).toMatchObject({ status: 200, cookie: null, body: { state: "down" } });
+  });
+
+  it("소유 쿠키가 없으면 묻지도 바꾸지도 않고 지금 상태만 준다", async () => {
+    const { first, second, asked } = await restart(404, null);
+    expect(second).toMatchObject({ status: 200, cookie: null, body: { key: first.body.key, state: "checking" } });
+    expect(second.body.checkout).toBeUndefined();
+    expect(asked).toEqual([]);
+    expect(await rows()).toMatchObject([{ whom: 2, body: READY }]);
   });
 
   it("모르는 열쇠나 꼴이 틀린 열쇠를 보내면 새 줄을 만든다", async () => {
