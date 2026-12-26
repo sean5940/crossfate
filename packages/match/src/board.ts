@@ -3,10 +3,8 @@
  * 점수와 등수는 내지 않는다. 화면이 순위를 보이지 않게 하려는 것이다.
  */
 import type { MatchReading, MatchVerdict } from "./index";
+import { pickFit, type BoardAxis } from "./lead";
 import { matchTier } from "./score";
-
-/** 좋고 나쁨을 말하는 다섯 갈래다. 맥락만 말하는 M6 은 없다. */
-export type BoardAxis = "M1" | "M2" | "M3" | "M4" | "M5";
 
 export interface BoardReading {
   /** 궁합 아이디 */
@@ -18,7 +16,7 @@ export interface BoardReading {
 
 export interface BoardSlot {
   axis: BoardAxis;
-  /** 가장 잘 맞는 궁합의 아이디다. 같은 값이면 여럿이고 가장 큰 값도 낮으면 비어 있다. */
+  /** 가장 잘 맞는 궁합의 아이디다. 같은 값이면 여럿이고 모두 부딪히면 비어 있다. */
   ids: string[];
 }
 
@@ -36,23 +34,17 @@ export interface BoardPick {
 
 /** 자리를 놓는 차례다. 사람이 늘어도 바뀌지 않는다. */
 const SLOT_ORDER: readonly BoardAxis[] = ["M2", "M5", "M3", "M4", "M1"];
-/** 높게 나오는 일이 드문 갈래부터다. 앞의 것이 그 사람만의 이야기에 가깝다. */
-const RARE_FIRST: readonly BoardAxis[] = ["M1", "M5", "M3", "M2", "M4"];
-/** M1 은 서로 다를수록 높아 「가깝다」 고 말할 수 없다. */
-const CLOSEST_ORDER: readonly BoardAxis[] = ["M5", "M3", "M2", "M4"];
 
 function verdictOf(item: BoardReading, axis: BoardAxis): MatchVerdict {
   return item.reading.verdicts.find((v) => v.def.id === axis)!;
 }
 
-const valueOf = (item: BoardReading, axis: BoardAxis) => verdictOf(item, axis).verdict.average;
+const valueOf = (item: BoardReading, axis: BoardAxis) => verdictOf(item, axis).fit;
 const tierOf = (item: BoardReading, axis: BoardAxis) => matchTier(verdictOf(item, axis));
 
 function lineOf(item: BoardReading): BoardLine {
-  const fit = RARE_FIRST.find((axis) => tierOf(item, axis) === "high");
-  if (fit) return { kind: "fit", axis: fit };
-  const top = Math.max(...CLOSEST_ORDER.map((axis) => valueOf(item, axis)));
-  return { kind: "closest", axis: CLOSEST_ORDER.find((axis) => valueOf(item, axis) === top)! };
+  const { kind, axis } = pickFit(item.reading.verdicts);
+  return { kind: kind === "fit" ? "fit" : "closest", axis };
 }
 
 /** 최근에 본 궁합이 먼저다. 같은 시각이면 저장소와 같이 아이디가 큰 것이 먼저다. */
@@ -76,8 +68,11 @@ export function pickBoard(readings: readonly BoardReading[]): BoardPick {
   }
 
   const firsts = SLOT_ORDER.map((axis) => {
-    const top = Math.max(...readings.map((item) => valueOf(item, axis)));
-    return readings.filter((item) => valueOf(item, axis) === top && tierOf(item, axis) !== "low");
+    // 값이 커도 글이 맞지 않아 가운데인 사람이 있다. 그 사람이 잘 맞는 친구를 제치지 않게 단계부터 본다.
+    const highs = readings.filter((item) => tierOf(item, axis) === "high");
+    const rest = highs.length > 0 ? highs : readings.filter((item) => tierOf(item, axis) !== "low");
+    const top = Math.max(...rest.map((item) => valueOf(item, axis)));
+    return rest.filter((item) => valueOf(item, axis) === top);
   });
   const wins = new Map<string, number>();
   for (const item of firsts.flat()) wins.set(item.id, (wins.get(item.id) ?? 0) + 1);
