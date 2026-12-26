@@ -254,7 +254,7 @@ export function BirthForm({
             placeholder="19940315"
           />
           <p id={carried ? "birth-carried" : undefined} className={HINT}>
-            {fmt(carried ? t.carried : t.dateHint, { calendar: calendar === "lunar" ? t.lunar : t.solar })}
+            {carried ? (calendar === "lunar" ? t.carriedLunar : t.carried) : fmt(t.dateHint, { calendar: calendar === "lunar" ? t.lunar : t.solar })}
           </p>
         </div>
       </div>

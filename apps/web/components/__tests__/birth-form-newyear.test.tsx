@@ -8,7 +8,6 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { FormState } from "@/app/actions";
 import { BirthForm } from "@/components/BirthForm";
 import { I18nProvider } from "@/i18n/client";
-import { fmt } from "@/i18n/format";
 import { getMessages, pickClientMessages } from "@/i18n/messages";
 import { NEWYEAR_INPUT_STORAGE_KEY } from "@/server/newyear/constants";
 
@@ -23,7 +22,7 @@ const store = (value: unknown) => window.sessionStorage.setItem(NEWYEAR_INPUT_ST
 const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 100)));
 const carriedText = (locale: FormLocale = "ko", calendar: "solar" | "lunar" = "solar") => {
   const t = getMessages(locale).ui.birthForm;
-  return fmt(t.carried, { calendar: t[calendar] });
+  return calendar === "lunar" ? t.carriedLunar : t.carried;
 };
 
 const sent = vi.fn<(form: FormData) => void>();
