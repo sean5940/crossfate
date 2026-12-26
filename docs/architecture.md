@@ -75,7 +75,7 @@ crossfate/
   packages/
     engines/src/          체계별 계산. saju/ thai/ western/ numerology/ lunar/, julian.ts, solarTerms.ts
     axes/src/             19소축 정의(definitions.ts), 체계별 규칙(rules/), 교차 판정(verdict.ts)
-    match/src/            궁합 6축 결합 규칙(index.ts 한 파일)
+    match/src/            궁합 6축 결합 규칙(index·score·lead·board)
     narrate/src/          축별 서술(copy/), 유형 이름·문양, 프로필, 궁합 서술, 조사, 상품, 유료 리포트(premium/)
                           birth-cell/ 는 자기 칸(태어난 날 × 띠 4,392개)의 이름과 글. 다른 언어 자료는 birth-cell/locales/<언어>.json
   scripts/
@@ -95,7 +95,7 @@ crossfate/
 |---|---|---|---|
 | `@crossfate/engines` | 네 체계(사주·태국 점성술·서양 점성술·수비학) 계산, 음력·절기·율리우스일 | `computeAll(input, now)` → `AllReadings`, `computeSaju` 등 체계별 함수, `BirthInput`, `SystemId`, `SYSTEM_LABELS`, `lunarToSolar` | `saju/`(간지·십신·대운), `thai/`(요일·타크사), `western/`(태양·달·상승궁 근사식), `numerology/`, `lunar/`(삭 시각) |
 | `@crossfate/axes` | 엔진 원시 값을 19소축 점수(-2~+2)로 옮기고 축마다 교차 판정 | `crossRead(readings)` → `CrossReading`, `AXES`, `DOMAINS`, `judge`, `headline` | `rules/{saju,thai,western,numerology}.ts`, `verdict.ts`(none → consensus → split → majority) |
-| `@crossfate/match` | 두 사람의 교차 판정을 궁합 6축으로 결합(수렴형·상보형·맥락형) | `matchRead(crossA, crossB)` → `MatchReading` | `index.ts` 한 파일 |
+| `@crossfate/match` | 두 사람의 교차 판정을 궁합 6축으로 결합(수렴형·상보형·맥락형) | `matchRead(crossA, crossB)` → `MatchReading` | `index.ts` 축 판정, `score.ts` 점수·등급·단계, `lead.ts` 총평이 말할 갈래, `board.ts` 초대 화면의 판 |
 | `@crossfate/narrate` | 판정을 사람이 읽는 문장으로. 유형 이름 32개, 문양, 영역 문단, 궁합 점수·총평, 유료 리포트, 상품 정의, 조사 | `buildProfile`, `buildMatchProfile`, `buildLuckReport`, `buildMatchReport`, `luckyItems`, `lifeChapters`, `luckChapters`, `thisYearLine`, `withJosa`, `honor`, `FALLBACK_NAMES`, `PRODUCTS`, `findProduct`, `COPY_BOOK` | `copy/`(대축별 서술문), `premium/`, `typeNames.ts`, `emblem.ts`, `profile.ts`, `matchCopy.ts`, `matchProfile.ts` |
 | `apps/web` app | 라우트, 서버 액션, 공유 이미지 | `createReading`, `createMatch`, `unlockReport`(app/actions.ts) | 페이지마다 저장소에서 입력을 읽어 패키지 함수로 계산 |
 | `apps/web` lib | 입력 파싱, 저장소, 구매, 해설 자료, 유형 그림 | `parseBirthFields`, `saveReading`·`getReading`·`saveMatch`·`getMatch`·`deleteReading`(store.ts), `isUnlocked`·`recordPurchase`·`paymentAdapter`(purchase.ts), `hasTypeArt`·`requestOrigin`(typeArt.ts), `typeArtSrc`(design/type-art.ts), `typeArtDataUri`(design/type-art-server.ts) | `db/index.ts` 가 D1 바인딩 유무로 `d1Store`·`fileStore` 를 고름 |
