@@ -8,7 +8,7 @@
  */
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent, type JSX } from "react";
+import { useRef, useState, type FormEvent, type JSX } from "react";
 
 import { KR_BODY, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { BirthConsent, type BirthConsentProps } from "@/components/forms/BirthConsent";
@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/Button";
 import { FIELD_CLASS, FIELD_ERROR_CLASS } from "@/components/ui/Field";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { missingBirthConsents, type BirthConsentField } from "@/lib/birth-consent";
+import { withFullYear } from "@/lib/inputFormat";
 
 import { useGroupAction } from "./group-action-state";
 import { JOIN_VISIBILITY_NOTICE_KO, type JoinMessages } from "./group-messages";
@@ -31,6 +32,8 @@ export interface JoinFormProps {
   visibilityNotice?: string;
   /** 생년월일을 보내기 전에 동의를 받는 언어(`lib/birth-consent.ts`)의 문구다. 결과 입력(`BirthForm`)과 같은 칸을 그린다. */
   consent?: Omit<BirthConsentProps, "missing" | "onCheck">;
+  /** 서버가 생년월일을 읽지 못했을 때 날짜 칸 아래에 알리는 글이다. 없으면 다시 누르라는 글이 나온다. */
+  badDate?: string;
   /** 기본값은 '/api/groups/<groupId>/join' 이다. */
   endpoint?: string;
 }
@@ -41,6 +44,8 @@ export function JoinForm(props: JoinFormProps): JSX.Element {
   const [requestId] = useState(() => crypto.randomUUID());
   const { state, start } = useGroupAction(["joined"]);
   const [missingConsents, setMissingConsents] = useState<readonly BirthConsentField[]>([]);
+  const dateRef = useRef<HTMLInputElement>(null);
+  const [wrongDate, setWrongDate] = useState(false);
   const busy = state.phase === "loading" || state.phase === "done";
 
   async function join(event: FormEvent<HTMLFormElement>) {
@@ -55,9 +60,18 @@ export function JoinForm(props: JoinFormProps): JSX.Element {
     }
     // 요청 id 는 숨은 칸에 그리지 않는다. 서버 렌더와 브라우저가 각자 만든 값이 달라 하이드레이션이 어긋난다.
     form.set("requestId", requestId);
+    form.set("date", withFullYear(String(form.get("date")), props.locale, new Date()));
+    setWrongDate(false);
     const result = await start({ type: "press", action: "join" }, () =>
       fetch(props.endpoint ?? `/api/groups/${props.groupId}/join`, { method: "POST", body: form }),
     );
+    // 동의는 보내기 전에 봤으니 남은 까닭은 날짜뿐이다. 같은 값을 다시 눌러도 들어갈 수 없어 칸을 짚어 준다.
+    if (props.badDate !== undefined && result?.json?.code === "invalid_input") {
+      setWrongDate(true);
+      dateRef.current?.focus();
+      // 자판의 보내기로 냈으면 초점이 이미 이 칸에 있어 저절로 움직이지 않는다.
+      dateRef.current?.scrollIntoView?.({ block: "nearest" });
+    }
     if (result?.event.type !== "succeeded") return;
     const groupPath = result.json?.groupPath;
     if (typeof groupPath === "string") router.replace(groupPath);
@@ -104,6 +118,7 @@ export function JoinForm(props: JoinFormProps): JSX.Element {
                 </label>
                 <input
                   id="join-date"
+                  ref={dateRef}
                   name="date"
                   type="text"
                   inputMode="numeric"
@@ -112,9 +127,16 @@ export function JoinForm(props: JoinFormProps): JSX.Element {
                   autoComplete="off"
                   placeholder="19940315"
                   readOnly={busy}
-                  className={`mt-1.5 ${FIELD_CLASS}`}
+                  aria-invalid={wrongDate || undefined}
+                  aria-describedby={wrongDate ? "join-date-error" : undefined}
+                  className={`mt-1.5 scroll-mb-40 ${FIELD_CLASS}`}
                   {...fcKeyAttr("06", "birth_input")}
                 />
+                {wrongDate ? (
+                  <p id="join-date-error" role="alert" className={`mt-1.5 break-keep ${FIELD_ERROR_CLASS}`} {...fcKeyAttr("06", "join_error")}>
+                    {props.badDate}
+                  </p>
+                ) : null}
                 {props.consent && (
                   <div className="mt-4">
                     <BirthConsent
@@ -143,7 +165,7 @@ export function JoinForm(props: JoinFormProps): JSX.Element {
                     messages.joinButton
                   )}
                 </Button>
-                {state.phase === "error" || state.phase === "offline" ? (
+                {!wrongDate && (state.phase === "error" || state.phase === "offline") ? (
                   <p role="alert" className={`mt-3 break-keep ${FIELD_ERROR_CLASS}`} {...fcKeyAttr("06", "join_error")}>
                     {state.phase === "error" ? messages.errorServer : messages.errorOffline}
                   </p>

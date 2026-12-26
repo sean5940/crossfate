@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string; id: string }> }) {
-  const { locale } = await pageContext(params);
+  const { locale, ui } = await pageContext(params);
   if (!isPhaseReleased("group")) notFound();
   const { id } = await params;
   if (!isFortuneCalendarLocale(locale)) redirect(koreanGroupRedirectPath(id, "join"));
@@ -57,6 +57,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         messages={messages}
         visibilityNotice={joinVisibilityNotice(copy)}
         consent={joinConsent(locale)}
+        badDate={ui.errors.badDate}
       />
     </PageFrame>
   );

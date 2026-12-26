@@ -44,6 +44,37 @@ describe("들어오기 폼의 요청 id", () => {
   });
 });
 
+describe("들어오기 폼의 생년월일", () => {
+  const submitWith = (value: string, locale: string) => {
+    const view = render(createElement(JoinForm, { groupId: "g-1", locale, messages: JOIN_MESSAGES_KO, badDate: "날짜가 틀렸다" }));
+    const input = view.container.querySelector(keyOf("06", "birth_input")) as HTMLInputElement;
+    fireEvent.change(input, { target: { value } });
+    fireEvent.submit(view.container.querySelector(keyOf("06", "join_form")) as HTMLFormElement);
+    return { view, input };
+  };
+
+  it("한국어에서만 여섯 자리를 네 자리 해로 바꿔 보낸다", async () => {
+    const fetchMock = vi.fn(async () => Response.json({ status: "error" }, { status: 500 }));
+    vi.stubGlobal("fetch", fetchMock);
+    submitWith("900517", "ko");
+    submitWith("900517", "ja");
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    const dates = fetchMock.mock.calls.map((call) => ((call as unknown as [string, RequestInit])[1].body as FormData).get("date"));
+    expect(dates).toEqual(["1990.05.17", "900517"]);
+  });
+
+  it("서버가 날짜를 읽지 못하면 까닭을 날짜 칸 아래에 한 번만 알리고 그 칸으로 돌아간다", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ status: "error", code: "invalid_input" }, { status: 400 })));
+    const { view, input } = submitWith("19900230", "ko");
+    await view.findByText("날짜가 틀렸다");
+    expect(input.nextElementSibling?.textContent).toBe("날짜가 틀렸다");
+    expect(input.getAttribute("aria-describedby")).toBe(input.nextElementSibling?.id);
+    expect(view.container.querySelectorAll(keyOf("06", "join_error"))).toHaveLength(1);
+    expect(input.value).toBe("19900230");
+    expect(document.activeElement).toBe(input);
+  });
+});
+
 describe("나가기 실패 뒤 초점", () => {
   it("확인한 나가기가 서버 오류로 끝나면 나가기 버튼에 초점이 돌아온다", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ status: "error" }, { status: 500 })));

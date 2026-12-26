@@ -36,6 +36,28 @@ export function formatBirthDate(raw: string): string {
   return raw;
 }
 
+/** 이 나이가 안 되는 해는 두 자리에서 풀지 않는다. */
+const CHILD_YEARS = 14;
+
+/**
+ * 해를 두 자리로 적은 생년월일(`940315`, `94. 3. 15`)의 해를 네 자리로 바꾼다. 한국어 화면에서만 바꾼다.
+ *
+ * 일본은 연호 해를, 대만은 민국 해를 같은 꼴로 적는다. 다른 언어에서 풀면 틀린 해가 된다.
+ * 올해보다 큰 두 자리는 1900년대다. 열네 살이 안 되는 해가 나오면 그대로 둔다. `200312` 처럼 여덟 자리를 치다 만 값이다.
+ */
+export function withFullYear(raw: string, locale: string, now: Date): string {
+  const text = raw.trim();
+  if (locale !== "ko" || !DATE_CHARS.test(text)) return raw;
+
+  const parts = /^\d{6}$/.test(text) ? [text.slice(0, 2), text.slice(2, 4), text.slice(4)] : text.split(/\D+/).filter(Boolean);
+  const [y, m, d] = parts;
+  if (parts.length !== 3 || y!.length !== 2 || Number(m) < 1 || Number(m) > 12 || Number(d) < 1 || Number(d) > 31) return raw;
+
+  const thisYear = now.getFullYear() % 100;
+  if (Number(y) > thisYear) return `19${y}.${m}.${d}`;
+  return Number(y) <= thisYear - CHILD_YEARS ? `20${y}.${m}.${d}` : raw;
+}
+
 /** 숫자 네 자리를 `HH:MM` 으로 바꾼다. `parseTime` 이 세 자리를 받지 않으므로 세 자리는 건드리지 않는다. */
 export function formatBirthTime(raw: string): string {
   const text = raw.trim();
