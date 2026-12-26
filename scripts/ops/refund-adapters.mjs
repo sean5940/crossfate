@@ -138,9 +138,9 @@ function wranglerFailure(error, stdout, sql) {
   return new Error(`wrangler 가 실패했다: ${why}`);
 }
 
-/** wrangler 는 부른 명령을 기록 파일에 적는다. 그 줄에 SQL 이 들어 있어 기록을 끈다. */
+/** wrangler 와 npx(npm) 는 부른 명령을 저마다 기록 파일에 적는다. 그 줄에 SQL 이 들어 있어 두 기록을 모두 끈다. */
 function defaultExec(file, args, options) {
-  const env = { ...process.env, WRANGLER_WRITE_LOGS: "false" };
+  const env = { ...process.env, WRANGLER_WRITE_LOGS: "false", npm_config_logs_max: "0" };
   return new Promise((resolve, reject) => {
     execFile(file, args, { ...options, env, maxBuffer: 10 * 1024 * 1024 }, (error, stdout) => {
       if (error) reject(wranglerFailure(error, stdout, args[args.indexOf("--command") + 1]));

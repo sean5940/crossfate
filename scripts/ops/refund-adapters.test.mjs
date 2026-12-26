@@ -189,7 +189,7 @@ describe("wrangler 를 실제로 부르는 함수", () => {
   it("기록 파일을 남기지 않게 하고 나머지 환경은 그대로 넘긴다", async () => {
     answerWith(null, JSON.stringify([{ success: true, results: [] }]));
     await createWranglerD1({ target: "local" }).query(SQL);
-    expect(execFile.mock.lastCall[2].env).toEqual({ ...process.env, WRANGLER_WRITE_LOGS: "false" });
+    expect(execFile.mock.lastCall[2].env).toEqual({ ...process.env, WRANGLER_WRITE_LOGS: "false", npm_config_logs_max: "0" });
   });
 
   it("실패하면 wrangler 가 적은 까닭을 옮기고 문장은 싣지 않는다", async () => {
