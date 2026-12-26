@@ -7,7 +7,7 @@
  */
 
 export type ShareMethod = "kakao" | "copy" | "native";
-export type ShareCampaign = "result" | "match" | "group";
+export type ShareCampaign = "result" | "match" | "group" | "wish";
 
 export const SHARE_UTM_MEDIUM = "share";
 export const SHARE_UTM_KEYS: readonly ["utm_source", "utm_medium", "utm_campaign"] = [
@@ -24,6 +24,7 @@ const CAMPAIGN_BY_SEGMENT: Readonly<Record<string, ShareCampaign>> = {
   match: "match",
   invite: "match",
   group: "group",
+  wish: "wish",
 };
 
 interface SplitUrl {
@@ -55,7 +56,7 @@ function joinUrl(base: string, parts: readonly string[], hash: string): string {
   return query.length === 0 ? `${base}${hash}` : `${base}?${query.join("&")}${hash}`;
 }
 
-/** 로캘 접두를 뗀 첫 마디로 캠페인을 고른다. result 는 result, match·invite 는 match, group 은 group, 그 밖은 null 이다. */
+/** 로캘 접두를 뗀 첫 마디로 캠페인을 고른다. result 는 result, match·invite 는 match, group 은 group, wish 는 wish, 그 밖은 null 이다. */
 export function shareCampaignOf(url: string): ShareCampaign | null {
   let pathname: string;
   try {

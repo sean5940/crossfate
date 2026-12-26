@@ -11,6 +11,8 @@
 
 import { OVERSEAS_PRICE_KRW } from "@/server/global-launch/sale-offer";
 import type { PurchaseStore } from "@/server/purchases/purchase-store";
+import { settleWishPayment, wishIdOf, type PortoneConfig } from "@/server/wish/settle";
+import type { PaidWishStore } from "@/server/wish/wish-store";
 
 import type { Store } from "../db/types";
 import type { PaymentConfig } from "./config";
@@ -39,6 +41,8 @@ export interface WebhookInput {
   fetchImpl?: typeof fetch;
   /** 있으면 결제 키로 구매를 찾아 엑심베이 구매를 대조 경로로 보낸다. 없으면 국내 길만 탄다. */
   purchaseStore?: PurchaseStore;
+  /** 1,000원 소원지의 저장소. 없으면 소원지 결제도 옛 길로 가서 모르는 상품으로 거절된다. */
+  wishStore?: PaidWishStore;
 }
 
 /**
@@ -85,6 +89,10 @@ export async function processWebhook(input: WebhookInput): Promise<number> {
   if (!fetched.ok) {
     console.error(`[payment] 웹훅 결제 조회 실패 ${paymentId} retryable=${fetched.retryable}`);
     return fetched.retryable ? 500 : 200;
+  }
+
+  if (input.wishStore && wishIdOf(fetched.payment) !== null) {
+    return settleWish(fetched.payment, { store: input.wishStore, config, paymentId, now: new Date(input.nowSeconds * 1000) });
   }
 
   if (payload.kind !== "paid") {
@@ -135,6 +143,32 @@ export async function processWebhook(input: WebhookInput): Promise<number> {
     console.error(`[payment] 웹훅 결제 기록 거절 ${paymentId}: ${settled.code}`);
   }
   return 200;
+}
+
+/**
+ * 소원지 결제다. 결제와 취소를 웹훅의 종류가 아니라 조회한 상태로 가른다. 모르는 때만 500 을 내서 다시 받는다.
+ * 저장소 오류에는 글과 열쇠가 섞일 수 있어 여기서 잡고 오류 이름만 남긴다.
+ */
+async function settleWish(
+  payment: PortonePayment,
+  { store, config, paymentId, now }: { store: PaidWishStore; config: PortoneConfig; paymentId: string; now: Date },
+): Promise<number> {
+  if (payment.id !== paymentId) {
+    console.error(`[wish] 웹훅 결제 확인 거절 ${paymentId}: payment_id`);
+    return 200;
+  }
+  try {
+    const settled = await settleWishPayment(payment, { store, config, now });
+    if (settled.kind === "unknown") return 500;
+    if (settled.kind === "refused" && settled.code !== "cancelled") {
+      console.error(`[wish] 웹훅 결제 확인 거절 ${paymentId}: ${settled.code}`);
+    }
+    if (settled.kind === "paid_not_hung") console.error(`[wish] 돈은 받았는데 걸지 못함 ${paymentId}`);
+    return 200;
+  } catch (error) {
+    console.error(`[wish] 웹훅 처리 실패 ${paymentId}: ${error instanceof Error ? error.name : "unknown"}`);
+    return 500;
+  }
 }
 
 /**

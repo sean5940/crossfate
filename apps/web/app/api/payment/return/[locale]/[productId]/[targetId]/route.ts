@@ -5,17 +5,20 @@
  * 303 이동한다. 이동 주소는 `/result/<id>` 와 `/match/<id>` 두 모양뿐이라 열린
  * 리다이렉트가 되지 않는다. 결제 실패·취소·개발용 어댑터는 확인하지 않고
  * `?pay=failed` 를 붙여 돌려보낸다. 확인하다 던지면 `?pay` 없이 상품 화면으로 보낸다.
+ * 1,000원 소원지는 `server/wish/return.ts` 가 맡는다.
  */
 
 import { findProduct, type Locale, type ProductId } from "@crossfate/narrate";
 
 import { isEnabledLocale, localePath } from "@/i18n/config";
 import { paymentAdapter } from "@/lib/purchase";
+import { WISH_PRODUCT } from "@/lib/wish/product";
 import { confirmPeriodCheckout } from "@/server/fortune-calendar/period-checkout";
 import { isPeriodProduct, periodConfirmRedirect } from "@/server/fortune-calendar/products";
 import { confirmCheckoutPayment } from "@/server/payment/confirm-checkout";
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
 import { systemClock } from "@/server/time";
+import { handleWishReturn } from "@/server/wish/return";
 
 function redirectTo(path: string): Response {
   return new Response(null, { status: 303, headers: { Location: path } });
@@ -106,6 +109,8 @@ export async function GET(
     const screen = periodScreen(locale, productId, targetId);
     return orScreen(request, { productId, screen }, () => periodReturn(request, { locale, productId, targetId }));
   }
+  // 소원지는 리포트 상품이 아니라 상품 표에 없다. 한국어 화면에서만 판다.
+  if (productId === WISH_PRODUCT && locale === "ko") return handleWishReturn(request, targetId);
   const product = findProduct(productId, locale);
   if (!product) return new Response(null, { status: 404 });
 

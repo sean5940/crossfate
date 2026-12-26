@@ -10,6 +10,7 @@ import { useCallback, useEffect, useEffectEvent, useId, useMemo, useRef, useStat
 import { KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { usePrefersReducedMotion } from "@/components/omikuji/use-reduced-motion";
 import { Button } from "@/components/ui/Button";
+import { WishOffer } from "@/components/wish/WishOffer";
 import type { BellPaperCopy, BellShareCopy } from "@/content/bell";
 import { bellWishPreviewSrc } from "@/lib/bell/art";
 import { onBellSignal, sendBellSignal } from "@/lib/bell/bell-signal";
@@ -35,6 +36,7 @@ import { ShareLink, bellWishUrl } from "./BellShare";
 import { dayText } from "./day-text";
 import { SavePicture } from "./SavePicture";
 import { createWishEngine, type WishEngine } from "./wish-engine";
+import type { PaidWishSlots } from "./WishBoard";
 import { WishCare } from "./WishCare";
 import { WishPicker, focusSoon } from "./WishPicker";
 import { WishWords } from "./WishWords";
@@ -50,7 +52,9 @@ export function WishPaper({
   pageUrl,
   kakaoKey,
   sent,
-}: {
+  offer,
+  prayLine,
+}: PaidWishSlots & {
   copy: BellPaperCopy;
   shareCopy: BellShareCopy;
   locale: string;
@@ -312,6 +316,7 @@ export function WishPaper({
       <>
         {sendAndSave(mine, at, false)}
         {today < LAST_WISH_DAY ? <p className={`${KR_LABEL} text-center text-(--kr-text-muted)`}>{hang.again}</p> : null}
+        {offer === undefined ? null : <WishOffer copy={offer} own={mine.own} />}
       </>
     ) : (
       <>
@@ -387,6 +392,8 @@ export function WishPaper({
           {privacy}
         </WishPicker>
       ) : null}
+
+      {prayLine}
 
       <div className={`${KR_CAPTION} mx-auto mt-4 max-w-[560px] px-5 text-center text-balance text-(--kr-text-muted)`}>
         <p>{line.until}</p>

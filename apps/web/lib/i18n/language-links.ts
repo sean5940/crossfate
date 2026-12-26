@@ -262,6 +262,8 @@ export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string
     ZODIAC_PATH,
     ...GROUP_ROUTES,
     "/group/[id]/checkout",
+    "/bell/wish",
+    "/wish/[key]",
   ],
   en: [...SHARED_ROUTES, ...SANTONG_ROUTES, ...BELL_ROUTES, ...NEWYEAR_ROUTES, ...NEWYEAR_CARD_ROUTES, ...newyearGreetingsRoutes("en"), ...TOJEONG_ROUTES, ...ABROAD_YEAR_ROUTES, ...koreanNameRoutes("en"), ...zodiacMatchRoutes("en"), ...nameMatchRoutes("en"), ...hwangapRoutes("en"), ...jesaRoutes("en"), ...jeolgiRoutes("en"), ...ganjiRoutes("en"),...methodRoutes("en"), ...lunarRoutes("en"), ...pairMatchRoutes("en"), ZODIAC_PATH, ...GROUP_ROUTES],
   ja: translatedRoutes("ja"),

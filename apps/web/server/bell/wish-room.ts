@@ -5,6 +5,7 @@
 import { WISH_SEASON, isWish } from "@/lib/bell/wish";
 
 import { tooMany } from "./guard";
+import { json, refusal } from "./request";
 import { isWishLineOn, isWishSeason } from "./switches";
 import { getWishStore, type WishStore, type WishTally } from "./wish-store";
 
@@ -18,10 +19,6 @@ const EVE_OVER = Date.UTC(2026, 11, 31, 15);
 /** 한국 시각의 시간대다(`2026-12-31T23`). 분과 초는 남기지 않는다. */
 export function wishHour(now: Date): string {
   return new Date(now.getTime() + KST_MS).toISOString().slice(0, 13);
-}
-
-function json(status: number, body: object): Response {
-  return Response.json(body, { status, headers: { "cache-control": "no-store" } });
 }
 
 /** 스위치를 켜지 않은 곳에서는 없는 주소다. DB 에 닿기 전에 답한다. */
@@ -61,14 +58,6 @@ export async function handleReadWishes(store: WishStore = getWishStore(), now: D
   } catch (error) {
     return failed(error);
   }
-}
-
-/** 다른 사이트의 화면이 방문자 대신 걸지 못하게 우리 화면에서 온 JSON 요청만 받는다. */
-function refusal(request: Request): Response | null {
-  const site = request.headers.get("sec-fetch-site");
-  if (site !== null && site !== "same-origin") return json(403, { code: "forbidden" });
-  const type = (request.headers.get("content-type") ?? "").split(";")[0]?.trim().toLowerCase();
-  return type === "application/json" ? null : json(415, { code: "unsupported_media_type" });
 }
 
 export async function handleHangWish(request: Request, store: WishStore = getWishStore(), now: Date = new Date()): Promise<Response> {

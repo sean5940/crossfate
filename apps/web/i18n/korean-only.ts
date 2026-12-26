@@ -27,8 +27,8 @@ import { isZodiacLocale } from "./zodiac-locales";
 import { isSeollalLocale, SEOLLAL_LOCALES } from "./seollal-locales";
 import { isTojeongLocale } from "./tojeong-locales";
 
-/** 아래 주소까지 모두 한국어에만 있는 첫 마디다. `omikuji` 는 `/santong` 으로 넘어가는 옛 한국어 주소라 다른 언어 주소가 없다. */
-const KOREAN_ONLY_SECTIONS: ReadonlySet<string> = new Set(["omikuji"]);
+/** 아래 주소까지 모두 한국어에만 있는 첫 마디다. `omikuji` 는 `/santong` 으로 넘어가는 옛 한국어 주소라 다른 언어 주소가 없다. `wish` 는 1,000원 소원지 한 장이다. */
+const KOREAN_ONLY_SECTIONS: ReadonlySet<string> = new Set(["omikuji", "wish"]);
 
 /** `locale` 은 방문자를 보내려는 언어다. 그룹 화면은 언어마다 있고 없음이 갈린다. */
 export function koreanOnlyPage(pathname: string, locale = "en"): boolean {
@@ -37,6 +37,8 @@ export function koreanOnlyPage(pathname: string, locale = "en"): boolean {
   if (segments[0] === "group") return segments.at(-1) === "checkout" || !isFortuneCalendarLocale(locale);
   if (BIRTH_YEAR_SECTIONS.has(segments[0] ?? "")) return !isBirthYearLocale(locale);
   if (segments[0] === "sinsal") return !isSinsalLocale(locale);
+  // 종은 다섯 언어에 있지만 1,000원 소원지를 쓰는 화면은 한국어에만 있다.
+  if (segments[0] === "bell" && segments[1] === "wish") return locale !== "ko";
   // 영어판이 있으면 글이 없는 언어의 방문자에게 영어 화면을 보인다.
   if (segments[0] === "zodiac-match") return !ZODIAC_MATCH_LOCALES.some((has: string) => has === locale || has === "en");
   if (segments[0] === "newyear" && segments[1] === "greetings") return !NEWYEAR_GREETINGS_LOCALES.some((has: string) => has === locale || has === "en");

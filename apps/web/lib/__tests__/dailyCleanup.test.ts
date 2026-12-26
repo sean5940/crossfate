@@ -104,6 +104,6 @@ describe("매일 도는 정리", () => {
   it("Worker 의 예약 작업이 이 정리를 부른다", () => {
     const worker = readFileSync(fileURLToPath(new URL("../../worker.ts", import.meta.url)), "utf8");
 
-    expect(worker).toMatch(/async scheduled\([^)]*\) \{\s*await runDailyCleanup\(env\.DB\);\s*\}/);
+    expect(worker).toMatch(/async scheduled\([^)]*\) \{\s*await runDailyCleanup\(env\.DB, new Date\(\), env\);\s*\}/);
   });
 });

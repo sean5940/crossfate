@@ -13,6 +13,7 @@ import { store } from "@/lib/db";
 import { readPaymentConfig } from "@/lib/payment/env";
 import { processWebhookRequest } from "@/lib/payment/webhookOutcome";
 import { getPurchaseStore } from "@/server/purchases/purchase-store";
+import { getPaidWishStore } from "@/server/wish/get-wish-store";
 
 export async function POST(request: Request): Promise<Response> {
   const status = await processWebhookRequest(request, {
@@ -20,6 +21,7 @@ export async function POST(request: Request): Promise<Response> {
     nowSeconds: Math.floor(Date.now() / 1000),
     store: store(),
     purchaseStore: getPurchaseStore(),
+    wishStore: getPaidWishStore(),
     priceOf: (id) => findProduct(id, DEFAULT_LOCALE)?.price,
   });
   return new Response(null, { status });

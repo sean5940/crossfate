@@ -197,8 +197,9 @@ describe("첫 화면", () => {
     expect(questions).toEqual(getFaq(locale).map(({ q }) => q));
   });
 
+  // 12월 30일 개정과 1월 8일 개정의 공지 기간 사이다.
   it("공지 기간이 아니면 공지 띠가 없다", async () => {
-    vi.setSystemTime(new Date("2027-01-05T03:00:00Z"));
+    vi.setSystemTime(new Date("2026-12-31T03:00:00Z"));
     expect((await firstScreen("ko")).querySelector('main a[href$="/legal/terms"]')).toBeNull();
   });
 

@@ -221,6 +221,14 @@ crossfate/
   - 철이 끝났으면 503 `closed` 이고 표가 없으면 503 `no_table` 이다. 이때 화면은 고르기·그림 저장·보내기만 남긴다.
   - 다음 철(2028년)에 함께 바꿀 것: `apps/web/lib/bell/wish.ts` 의 `WISH_SEASON`·`WISH_END`·`WISH_LAST_DAY`, `apps/web/server/bell/wish-room.ts` 의 `EVE`·`EVE_OVER`, `apps/web/server/bell/season.ts` 의 `CEREMONY_END`, `apps/web/content/bell/wish/*.json`·`paper/*.json` 의 `line.until`·`about.body` 날짜와 `paper/*.json` 의 `picture`, `apps/web/content/bell/reading/*.json` 의 올해 타종 글.
   - 소원 글을 고치면 `corepack pnpm --filter @crossfate/web bell:bake-wishes` 로 공유 그림을 다시 굽는다.
+- 1,000원 소원지(`/bell/wish` 에서 쓰고 `/wish/<열쇠>` 에서 본다): 한국어에만 있고 2027년 1월 8일부터 2월 14일 밤 11시까지 판다. 상품 값과 날짜는 `apps/web/lib/wish/product.ts`, 화면은 `apps/web/components/wish/`, 서버는 `apps/web/server/wish/` 다.
+  - 스위치는 둘이다(`apps/web/server/wish/switch.ts`). `WISH_SALES` 가 `on` 이고 파는 때여야 판다. `WISH_OWN_OPEN` 은 고쳐 쓴 글을 펴서 거는 일만 켠다. 둘 다 비밀값으로 넣고 요청마다 읽는다. `WISH_SALES` 를 꺼도 이미 걸린 소원지의 보기·같이 빌기·신고·내리기·환불·새벽 청소는 그대로 돈다.
+  - 표는 `0017_bell_paid_wishes.sql` 의 `bell_paid_wishes` 다. 저장소는 메모리·D1 두 구현이 같은 의미를 지킨다. 로컬 `next dev` 는 메모리를 써서 서버를 끄면 사라진다. 누가 빌었고 누가 신고했는지는 남기지 않는다.
+  - 돈은 `apps/web/server/wish/settle.ts` 의 `settleWishPayment` 하나가 확인하고 건다. 웹훅은 바로 부르고 화면·모바일 복귀·새벽 청소는 포트원에 먼저 묻는 `confirmWish` 를 거친다. 구매 행은 상품 id `bell-wish` 로 남고 `ProductId`(리포트 상품)에는 넣지 않는다.
+  - 열쇠가 든 주소를 아는 사람은 글을 읽는다. 그래서 열쇠와 글을 로그·분석·화면 HTML·문서 제목·공유 카드에 싣지 않는다. 줄에는 번호만 나간다. 시험은 `server/wish/__tests__/log-leak.test.ts`·`view.test.ts` 와 `components/wish/__tests__/wish-pages.test.tsx` 다.
+  - 같이 빌기는 접속 주소와 종이 한 장마다 1분에 5번까지 받는다(바인딩 `PRAY_GUARD`).
+  - 운영자는 `scripts/ops/wish.mjs` 로 신고된 글과 기다리는 글을 읽고 내린다. 쓰는 법은 그 파일 머리말에 있다. 아침 알림을 launchd 로 걸 때는 링크가 아닌 실제 경로를 쓰고 `StandardOutPath` 를 두지 않는다.
+  - 소원지 이전 판으로 되돌리기 전에 `WISH_SALES` 를 끄고 되돌린 뒤 `wish.mjs list` 를 한 번 돌린다. 비밀값도 그 판의 값으로 돌아가므로 되돌린 뒤 `WISH_SALES` 와 `WISH_OWN_OPEN` 을 다시 넣고 `/bell/wish` 를 본다. 한 장이라도 팔린 뒤에는 소원지가 든 판 가운데서 골라 되돌린다.
 - 이관 적용 상태(어느 D1 에 무엇이 들어갔는지)는 쓰는 순간 낡으므로 적지 않는다. 확인은 `wrangler d1 migrations list <DB 이름> --remote` 로 한다. 운영 D1 은 `crossfate-db` 이고 개발 서버 D1 은 `crossfate-dev-db` 에 `--env dev` 를 더 붙인다. 이관 순서와 승인 규칙은 `AGENTS.md` 배포 절에 있다.
 - Supabase: `28c9258` 에서 어댑터·스키마·스크립트·의존성을 걷어냈다. `supabase/.temp/` 두 파일만 git 에 남아 있었고 이것도 repo-hygiene TASK-3 에서 지웠다.
 - 캐시: OpenNext 증분 캐시(R2·KV)는 붙이지 않았다(`open-next.config.ts`).
