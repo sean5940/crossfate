@@ -292,6 +292,8 @@ interface RevisionPatch {
   replace?: { from: string; to: string[] }[];
   /** 제목이 from 인 절을 to 절로 갈아 끼운다. */
   replaceSections?: { from: string; to: LegalSection }[];
+  /** 제목이 after 인 절 바로 뒤에 새 절을 끼운다. 적은 차례로 끼우므로 앞에서 끼운 절 뒤에도 이어 끼울 수 있다. */
+  insertAfter?: { after: string; section: LegalSection }[];
   /** 본문 전체를 새로 쓸 때만 적는다. */
   sections?: LegalSection[];
 }
@@ -314,7 +316,7 @@ export function legalDateText(locale: Locale, date: string): string {
 
 /**
  * 지금 맨 위 판에 개정 문장을 갈아 끼워 새 판을 만들고 지금 판을 이전 판 맨 앞으로 내린다.
- * from 문단이나 절을 찾지 못하면 던진다. 바탕 판 문장이 바뀌어 개정이 조용히 빠지는 일을 막는다.
+ * from 문단이나 절, 새 절을 끼울 앞 절을 찾지 못하면 던진다. 바탕 판 문장이 바뀌어 개정이 조용히 빠지는 일을 막는다.
  */
 export function applyRevision(
   doc: LegalDocument,
@@ -349,11 +351,18 @@ export function applyRevision(
     throw new Error(`${doc.slug} 개정 문장의 바탕 문단을 찾지 못했습니다: ${missing[0]!.from.slice(0, 40)}`);
   }
   const sections = patch.sections?.map(datedSection) ?? patched;
+  for (const { after, section } of patch.insertAfter ?? []) {
+    const at = sections.findIndex((s) => s.heading === after);
+    if (at < 0) throw new Error(`${doc.slug} 개정에서 새 절을 끼울 앞 절을 찾지 못했습니다: ${after}`);
+    sections.splice(at + 1, 0, datedSection(section));
+  }
   const before: LegalVersion = {
     title: fmt(patch.previousTitle, { date: legalDateText(locale, doc.updatedAt) }),
     updatedAt: doc.updatedAt,
     intro: doc.intro,
     sections: doc.sections,
+    // 이 판도 아직 적용 전일 수 있다. 그때 이 판을 알리던 글이 사라지지 않게 남긴다(`legalDocAt`).
+    ...(doc.notice && { notice: doc.notice }),
     // 새 판의 적용일 전까지는 이 판이 본문이라 첫머리의 바뀐 점 요약도 남긴다(`legalDocAt`).
     ...(doc.changeSummary && { changeSummary: doc.changeSummary }),
   };
