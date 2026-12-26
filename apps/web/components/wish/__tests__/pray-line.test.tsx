@@ -58,6 +58,28 @@ describe("같이 비는 소원지", () => {
     expect(screen.queryByRole("button", { name: copy.report.open })).not.toBeNull();
   });
 
+  it("빈 뒤 종이를 닫았다 다시 열어도 횟수가 그대로다", async () => {
+    await line([{ ...FOLDED, prayed: 0 }, OPENED]);
+    const paper = /엄마 앞으로 건 소원/;
+    await press(paper);
+    await press(copy.pray.button);
+    expect(seen()).toContain("모두 3번 같이 빌었어요");
+    await press(paper);
+    expect(seen()).not.toContain("모두 3번 같이 빌었어요");
+    await press(paper);
+    expect(seen()).toContain("모두 3번 같이 빌었어요");
+    expect(seen()).not.toContain(copy.pray.first);
+  });
+
+  it("그사이 내려간 종이면 다시 눌러 달라고 하지 않는다", async () => {
+    await line([OPENED]);
+    fakeServer({ "/pray": 404 });
+    await press(/아빠 앞으로 건 소원/);
+    await press(copy.pray.button);
+    expect(seen()).toContain(copy.closed.down);
+    expect(seen()).not.toContain(copy.pray.failed);
+  });
+
   it("접힌 종이에는 글이 없다고 알리고 신고를 두지 않는다", async () => {
     await line([FOLDED]);
     await press("엄마 앞으로 건 소원");
@@ -88,6 +110,20 @@ describe("권하는 자리", () => {
     await press(copy.offer.write);
     expect(moved.to).toEqual(["/bell/wish"]);
     expect(JSON.parse(sessionStorage.getItem("wish:draft") ?? "")).toMatchObject({ text: BODY, carried: true, whom: null, open: null });
+  });
+
+  it("가져간 글을 고친 뒤 같은 글로 다시 와도 덮어쓰지 않는다. 새로 쓴 글이면 바꾼다", async () => {
+    const saved = () => JSON.parse(sessionStorage.getItem("wish:draft") ?? "");
+    render(<WishOffer copy={copy.offer} own={BODY} />);
+    await press(copy.offer.write);
+    const edited = { ...saved(), text: "길게 고친 글", whom: 3, open: true };
+    sessionStorage.setItem("wish:draft", JSON.stringify(edited));
+    await press(copy.offer.write);
+    expect(saved()).toEqual(edited);
+    cleanup();
+    render(<WishOffer copy={copy.offer} own="새로 쓴 글" />);
+    await press(copy.offer.write);
+    expect(saved()).toMatchObject({ text: "새로 쓴 글", whom: null, open: null });
   });
 
   it("고른 소원이면 다른 글로 권하고 아무것도 옮기지 않는다", async () => {

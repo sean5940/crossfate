@@ -23,11 +23,17 @@ export function WishReport({ target, copy }: { target: WishTarget; copy: WishRep
     boxRef.current?.focus({ preventScroll: true });
     boxRef.current?.scrollIntoView?.({ block: "nearest" });
   };
+  /** 고르는 단추가 사라진 자리에서 초점이 길을 잃지 않게 한다. */
+  const finish = (last: "hidden" | "checked" | "care") => {
+    flushSync(() => setStep(last));
+    boxRef.current?.focus({ preventScroll: true });
+  };
   const send = async () => {
     if (step === "sending") return;
     setStep("sending");
     const hidden = await reportWish(target);
-    setStep(hidden === null ? "failed" : hidden ? "hidden" : "checked");
+    if (hidden === null) setStep("failed");
+    else finish(hidden ? "hidden" : "checked");
   };
 
   if (step === "closed") {
@@ -44,7 +50,7 @@ export function WishReport({ target, copy }: { target: WishTarget; copy: WishRep
           <Button variant="secondary" aria-disabled={step === "sending" || undefined} onClick={() => void send()}>
             {copy.bad}
           </Button>
-          <Button variant="secondary" onClick={() => setStep("care")}>
+          <Button variant="secondary" onClick={() => finish("care")}>
             {copy.worried}
           </Button>
         </>

@@ -24,7 +24,7 @@ import { readWishLine } from "./wish-api";
 import { PAPER_MARGIN, ROPE_WIDTH, ROPE_Y, paintRope, paperHeight, paperPicture, paperSize } from "./wish-canvas";
 import { readMine } from "./wish-memory";
 
-export type PrayLineCopy = Pick<typeof wishCopy, "line" | "pray" | "report">;
+export type PrayLineCopy = Pick<typeof wishCopy, "line" | "pray" | "report"> & { closed: Pick<(typeof wishCopy)["closed"], "down"> };
 
 /** 이 브라우저가 건 소원지에는 열쇠가 있다. */
 type Paper = WishOnLine & { key?: string };
@@ -80,7 +80,10 @@ export function PrayLine({ copy }: { copy: PrayLineCopy }): JSX.Element | null {
         </ul>
       </div>
       <div ref={panelRef} className="mx-auto max-w-[560px] scroll-mb-40 px-5">
-        {open === undefined ? null : <PrayPanel key={open.id} paper={open} copy={copy} />}
+        {open === undefined ? null : (
+          // 종이를 닫았다 다시 열어도 방금 더한 횟수가 남게 목록에 적는다. 놓인 차례는 그대로다.
+          <PrayPanel key={open.id} paper={open} copy={copy} onPrayed={(prayed) => setPapers((list) => list.map((paper) => (paper.id === open.id ? { ...paper, prayed } : paper)))} />
+        )}
       </div>
     </section>
   );
@@ -111,9 +114,9 @@ function HungPaper({ paper, copy, pressed, onPress }: { paper: Paper; copy: Pray
 }
 
 /** 줄에서 누른 종이다. */
-function PrayPanel({ paper, copy }: { paper: Paper; copy: PrayLineCopy }): JSX.Element {
+function PrayPanel({ paper, copy, onPrayed }: { paper: Paper; copy: PrayLineCopy; onPrayed(count: number): void }): JSX.Element {
   const { id, whom, folded } = paper;
-  const { count, done, trouble, sending, pray } = usePray({ id, target: { id }, prayed: paper.prayed });
+  const { count, done, trouble, sending, pray } = usePray({ id, target: { id }, prayed: paper.prayed, onPrayed });
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3 pt-3">
       <div role="status" className="text-center">
@@ -127,11 +130,11 @@ function PrayPanel({ paper, copy }: { paper: Paper; copy: PrayLineCopy }): JSX.E
         )}
         <p className={`${KR_LABEL} mt-1 text-(--kr-text-muted)`}>{count > 0 ? fillBell(copy.pray.count, { n: count.toLocaleString("ko") }) : copy.pray.first}</p>
       </div>
-      <Button variant="secondary" aria-disabled={sending || done || undefined} onClick={() => void pray()}>
+      <Button variant="secondary" aria-disabled={sending || done || undefined} className={sending ? "opacity-60" : undefined} onClick={() => void pray()}>
         {done ? copy.pray.done : copy.pray.button}
       </Button>
       <p role="status" className={`${KR_CAPTION} text-center text-balance text-(--kr-text-muted)`}>
-        {trouble !== null ? copy.pray[trouble] : copy.pray.privacy}
+        {trouble === "gone" ? copy.closed.down : trouble !== null ? copy.pray[trouble] : copy.pray.privacy}
       </p>
       {folded ? null : <WishReport target={{ id }} copy={copy.report} />}
     </div>

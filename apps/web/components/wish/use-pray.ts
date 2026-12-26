@@ -4,17 +4,17 @@ import { useState } from "react";
 import { prayWith, type WishTarget } from "./wish-api";
 import { keepPrayed, readPrayed } from "./wish-memory";
 
-export function usePray({ id, target, prayed }: { id: string; target: WishTarget; prayed: number }): {
+export function usePray({ id, target, prayed, onPrayed, onGone }: { id: string; target: WishTarget; prayed: number; /** 더한 뒤의 횟수다. */ onPrayed?(count: number): void; onGone?(): void }): {
   count: number;
   /** 이 브라우저에서 이미 빌었다. */
   done: boolean;
-  trouble: "busy" | "failed" | null;
+  trouble: "busy" | "gone" | "failed" | null;
   sending: boolean;
   pray(): Promise<void>;
 } {
   const [added, setAdded] = useState<number | null>(null);
   const [done, setDone] = useState(() => readPrayed().includes(id));
-  const [trouble, setTrouble] = useState<"busy" | "failed" | null>(null);
+  const [trouble, setTrouble] = useState<"busy" | "gone" | "failed" | null>(null);
   const [sending, setSending] = useState(false);
 
   const pray = async () => {
@@ -25,11 +25,13 @@ export function usePray({ id, target, prayed }: { id: string; target: WishTarget
     setSending(false);
     if (typeof answer !== "number") {
       setTrouble(answer ?? "failed");
+      if (answer === "gone") onGone?.();
       return;
     }
     keepPrayed(id);
     setAdded(answer);
     setDone(true);
+    onPrayed?.(answer);
   };
   return { count: added ?? prayed, done, trouble, sending, pray };
 }

@@ -89,7 +89,7 @@ export default async function BellPage(props: PageProps): Promise<JSX.Element> {
   const ld = webPageJsonLdBlock(findPublicPage("bell"), locale, copy.seo.description);
   const reading = bellReading(locale).filter(({ id }) => id !== CEREMONY_READING_ID || isCeremonyAhead(now));
   const sale = wishSale(locale, now);
-  const { line, pray, report } = paidWish;
+  const { line, pray, report, closed } = paidWish;
 
   return (
     <>
@@ -118,7 +118,7 @@ export default async function BellPage(props: PageProps): Promise<JSX.Element> {
               pageUrl={pageUrl}
               kakaoKey={kakaoKey}
               {...(sale === "open" ? { offer: paidWish.offer } : {})}
-              {...(sale !== "before" && now < WISH_LINE_END ? { prayLine: <PrayLine copy={{ line, pray, report }} /> } : {})}
+              {...(sale !== "before" && now < WISH_LINE_END ? { prayLine: <PrayLine copy={{ line, pray, report, closed: { down: closed.down } }} /> } : {})}
             />
             <WishAbout copy={wish.copy} />
             {sale === "open" ? <WishFaq copy={paidWish.faq} /> : null}

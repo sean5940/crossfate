@@ -56,7 +56,6 @@ describe("쓴 사람", () => {
     [{ state: "opened", opened: true }, copy.states.opened],
     [{ state: "waiting" }, copy.states.waiting],
     [{ state: "declined", reason: 1 }, "접힌 채로 두었어요. 누구인지 알 수 있는 이름이 있어요. 접은 채로"],
-    [{ state: "hidden" }, copy.states.hidden],
   ] as const)("%j 이면 글과 상태와 보내기가 함께 보인다", async (over, text) => {
     await show(mine(over));
     expect(seen()).toContain(BODY);
@@ -75,6 +74,17 @@ describe("쓴 사람", () => {
     expect(seen()).toContain(text);
     expect(button(copy.sheet.send)).toBeNull();
     expect(localStorage.getItem("wish:mine")).toBe("[]");
+  });
+
+  it("신고로 가린 동안에는 보내라고 하지 않는다. 이미 빈 횟수는 보인다", async () => {
+    await show(mine({ state: "hidden" }));
+    expect(seen()).toContain(BODY);
+    expect(seen()).toContain(copy.states.hidden);
+    expect(button(copy.sheet.send)).toBeNull();
+    expect(seen()).not.toContain(copy.sheet.none);
+    cleanup();
+    await show(mine({ state: "hidden", prayed: 2 }));
+    expect(seen()).toContain("모두 2번 같이 빌었어요");
   });
 
   it("운영자가 내린 뒤 환불했으면 내린 까닭을 먼저, 환불 글을 뒤에 적는다", async () => {
@@ -110,6 +120,10 @@ describe("쓴 사람", () => {
     await press(copy.sheet.down.yes);
     expect(seen()).toContain(copy.states.taken_down);
     expect(seen()).not.toContain(BODY);
+    expect(document.activeElement?.textContent).toBe(copy.states.taken_down);
+    cleanup();
+    await show(mine({ state: "taken_down", body: null }));
+    expect(document.activeElement).toBe(document.body);
   });
 
   it("걷은 뒤에는 글을 보이고 보내기와 저장 안내를 뺀다", async () => {
@@ -157,6 +171,28 @@ describe("받은 사람", () => {
     expect(seen()).toContain(copy.pray.first);
   });
 
+  it("「같이 빌기」 를 두 번 두드린 둘째 누름은 종 화면으로 가지 않는다", async () => {
+    fakeServer({ "/<열쇠>": guest(), "/pray": { prayed: 1 } });
+    await open(peekOf(guest()));
+    await press(copy.sheet.unfold);
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: copy.pray.button })); await vi.advanceTimersByTimeAsync(50); });
+    const link = screen.getByRole("link", { name: copy.sheet.wishToo });
+    // fireEvent 는 막힌 누름이면 거짓을 준다.
+    expect(fireEvent.click(link)).toBe(false);
+    await act(async () => vi.advanceTimersByTimeAsync(600));
+    expect(fireEvent.click(link, { detail: 2 })).toBe(false);
+    expect(fireEvent.click(link)).toBe(true);
+  });
+
+  it("보는 사이에 내려갔으면 다시 눌러 달라고 하지 않고 닫힌 화면을 보인다", async () => {
+    fakeServer({ "/<열쇠>": [guest(), guest({ state: "down", body: null })], "/pray": 404 });
+    await open(peekOf(guest()));
+    await press(copy.sheet.unfold);
+    await press(copy.pray.button);
+    expect(seen()).toBe(`${copy.closed.down}${copy.closed.bell}`);
+    expect(document.activeElement?.textContent).toContain(copy.closed.down);
+  });
+
   it("펴서 건 소원지에만 다른 사람에게 보내기가 있다", async () => {
     await show(guest());
     await press(copy.sheet.unfold);
@@ -174,6 +210,7 @@ describe("받은 사람", () => {
     await press(copy.report.worried);
     expect(asked.map(({ path }) => path)).toEqual(["/<열쇠>"]);
     expect(screen.getByRole("link", { name: "109" }).getAttribute("href")).toBe("tel:109");
+    expect(document.activeElement?.textContent).toBe(copy.report.care);
     cleanup();
     const again = await show(guest());
     await press(copy.sheet.unfold);
@@ -181,6 +218,7 @@ describe("받은 사람", () => {
     await press(copy.report.bad);
     expect(again.at(-1)).toEqual({ path: "/report", body: { key: KEY } });
     expect(seen()).toContain(copy.report.hidden);
+    expect(document.activeElement?.textContent).toBe(copy.report.hidden);
   });
 
   it.each([

@@ -5,7 +5,7 @@
  * 글은 화면이 뜬 뒤 저희 API 로 받는다. 서버가 그린 화면에는 글이 없다.
  * 이 화면을 드나드는 단추는 모두 문서를 새로 연다. 분석 이벤트는 보내지 않는다.
  */
-import { useCallback, useEffect, useRef, useState, type JSX, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type JSX, type MouseEvent, type ReactNode, type RefObject } from "react";
 
 import { ShareLink } from "@/components/bell/BellShare";
 import { KR_BODY, KR_CAPTION, KR_HEADLINE, KR_LABEL, KR_PRIMARY_BUTTON, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
@@ -70,6 +70,14 @@ export function WishSheet({
   const [notPaid, setNotPaid] = useState(false);
   /** 이 화면에 오기 바로 전에 걸었다. */
   const [justHung, setJustHung] = useState(false);
+  /** 보던 소원지가 이 화면에서 내려갔다. 종이가 사라져 화면이 짧아지므로 남은 안내로 데려간다. */
+  const [wentDown, setWentDown] = useState(false);
+  const noticeRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!wentDown) return;
+    noticeRef.current?.scrollIntoView?.({ block: "center" });
+    noticeRef.current?.focus({ preventScroll: true });
+  }, [wentDown, view]);
 
   const show = useCallback(
     (sheet: Sheet) => {
@@ -120,7 +128,7 @@ export function WishSheet({
   ) : null;
 
   if (view === null) return <WishPiece>{reload ?? <div className="min-h-40" />}</WishPiece>;
-  if (view === "gone") return <Closed text={lineOver ? copy.closed.over : copy.closed.down} copy={copy} over={lineOver} {...{ bellHref, newyearHref }} />;
+  if (view === "gone") return <Closed text={lineOver ? copy.closed.over : copy.closed.down} copy={copy} over={lineOver} {...{ bellHref, newyearHref, noticeRef }} />;
 
   const { state, sheet, whom } = view;
   const title = WISH_WHOMS.find(({ no }) => no === whom)?.title ?? "";
@@ -145,9 +153,13 @@ export function WishSheet({
 
   if (!view.mine) {
     if (state !== "readable") {
-      return <Closed text={copy.closed[CLOSED_FOR_GUEST[state as keyof typeof CLOSED_FOR_GUEST]]} copy={copy} over={view.over} {...{ bellHref, newyearHref }} />;
+      return <Closed text={copy.closed[CLOSED_FOR_GUEST[state as keyof typeof CLOSED_FOR_GUEST]]} copy={copy} over={view.over} {...{ bellHref, newyearHref, noticeRef }} />;
     }
-    return <Guest {...{ wishKey, title, whom, sheet, pageUrl, image, kakaoKey, bellHref, copy, reload }} />;
+    const onGone = () => {
+      setWentDown(true);
+      void load();
+    };
+    return <Guest {...{ wishKey, title, whom, sheet, pageUrl, image, kakaoKey, bellHref, copy, reload, onGone }} />;
   }
 
   const reason = sheet?.mine === true && sheet.reason !== null ? (copy.reasons[String(sheet.reason) as keyof WishSheetCopy["reasons"]] ?? "") : "";
@@ -156,7 +168,7 @@ export function WishSheet({
     return (
       <WishPiece>
         <div className="grid gap-4">
-          <div role="status" className={`${KR_BODY} grid gap-1 text-balance`}>
+          <div ref={noticeRef} tabIndex={-1} role="status" className={`${KR_BODY} grid gap-1 text-balance`}>
             {/* 운영자가 내린 뒤 환불했으면 내린 까닭을 먼저 알린다. */}
             {state === "refunded" && reason !== "" ? (
               <p>
@@ -175,6 +187,11 @@ export function WishSheet({
     );
   }
 
+  const sendable = !view.over && state !== "hidden";
+  const onDown = (after: Sheet) => {
+    show(after);
+    setWentDown(true);
+  };
   return (
     <>
       <WishStage sheets={[{ whom, body: sheet?.body ?? null, open: sheet !== null }]} />
@@ -187,14 +204,13 @@ export function WishSheet({
             </p>
           </div>
           {reload}
-          {view.over ? null : (
-            <SendWish {...{ pageUrl, image, kakaoKey, copy }} label={copy.sheet.send} note={state === "hidden" ? undefined : copy.sheet.sendNote} quiet={false} />
-          )}
+          {/* 신고로 가린 동안에는 링크로도 못 읽는다. 보내라고 하지 않는다. */}
+          {sendable ? <SendWish {...{ pageUrl, image, kakaoKey, copy }} label={copy.sheet.send} note={copy.sheet.sendNote} quiet={false} /> : null}
           {sheet === null ? null : (
-            <p className={`${KR_BODY} text-center text-balance`}>{sheet.prayed > 0 ? fillBell(copy.pray.count, { n: sheet.prayed.toLocaleString("ko") }) : view.over ? null : copy.sheet.none}</p>
+            <p className={`${KR_BODY} text-center text-balance`}>{sheet.prayed > 0 ? fillBell(copy.pray.count, { n: sheet.prayed.toLocaleString("ko") }) : sendable ? copy.sheet.none : null}</p>
           )}
           {sheet?.mine === true && sheet.receipt !== null ? <WishContract receipt={sheet.receipt} company={company} pay={copy.pay} copy={copy.sheet.contract} /> : null}
-          {sheet === null ? null : <TakeDown wishKey={wishKey} copy={copy.sheet.down} onDown={show} />}
+          {sheet === null ? null : <TakeDown wishKey={wishKey} copy={copy.sheet.down} onDown={onDown} />}
           {view.over ? null : <p className={`${KR_CAPTION} text-center text-balance text-(--kr-text-muted)`}>{copy.sheet.keep}</p>}
         </div>
       </WishPiece>
@@ -202,10 +218,10 @@ export function WishSheet({
   );
 }
 
-function Closed({ text, copy, over, bellHref, newyearHref }: { text: string; copy: WishSheetCopy; over: boolean; bellHref: string; newyearHref: string }): JSX.Element {
+function Closed({ text, copy, over, bellHref, newyearHref, noticeRef }: { text: string; copy: WishSheetCopy; over: boolean; bellHref: string; newyearHref: string; noticeRef: RefObject<HTMLDivElement | null> }): JSX.Element {
   return (
     <WishPiece>
-      <div className="grid gap-5 py-6 text-center">
+      <div ref={noticeRef} tabIndex={-1} className="grid gap-5 py-6 text-center">
         <h1 className={`${KR_HEADLINE} text-balance`}>{text}</h1>
         <a href={over ? newyearHref : bellHref} className={KR_PRIMARY_BUTTON}>
           {over ? copy.closed.newyear : copy.closed.bell}
@@ -231,6 +247,7 @@ function Guest({
   bellHref,
   copy,
   reload,
+  onGone,
 }: {
   wishKey: string;
   title: string;
@@ -242,6 +259,8 @@ function Guest({
   bellHref: string;
   copy: WishSheetCopy;
   reload: ReactNode;
+  /** 보는 사이에 내려갔다. */
+  onGone(): void;
 }): JSX.Element {
   const [pressed, setPressed] = useState(false);
   const open = pressed && sheet !== null;
@@ -256,12 +275,12 @@ function Guest({
           {pressed && reload !== null ? (
             reload
           ) : open ? (
-            <Opened wishKey={wishKey} sheet={sheet} bellHref={bellHref} copy={copy}>
+            <Opened {...{ wishKey, sheet, bellHref, copy, onGone }}>
               {sheet.opened ? <SendWish {...{ pageUrl, image, kakaoKey, copy }} label={copy.sheet.sendOther} quiet /> : null}
             </Opened>
           ) : (
             // 글이 아직 오지 않았으면 오는 대로 펴진다.
-            <Button aria-busy={pressed || undefined} onClick={() => setPressed(true)}>
+            <Button aria-busy={pressed || undefined} className="aria-busy:opacity-60" onClick={() => setPressed(true)}>
               {copy.sheet.unfold}
             </Button>
           )}
@@ -271,13 +290,22 @@ function Guest({
   );
 }
 
-function Opened({ wishKey, sheet, bellHref, copy, children }: { wishKey: string; sheet: Sheet; bellHref: string; copy: WishSheetCopy; children: ReactNode }): JSX.Element {
-  const target = { key: wishKey };
-  const { count, done, trouble, sending, pray } = usePray({ id: sheet.id, target, prayed: sheet.prayed });
-  const countRef = useRef<HTMLParagraphElement>(null);
+/** 단추가 바뀐 뒤 이만큼 안에 온 누름은 두 번 두드린 것으로 본다. */
+const TWICE_MS = 500;
 
-  // 「펴 보기」 단추가 사라진 자리에서 초점이 길을 잃지 않게 한다.
-  useEffect(() => countRef.current?.focus({ preventScroll: true }), []);
+function Opened({ wishKey, sheet, bellHref, copy, onGone, children }: { wishKey: string; sheet: Sheet; bellHref: string; copy: WishSheetCopy; onGone(): void; children: ReactNode }): JSX.Element {
+  const target = { key: wishKey };
+  const { count, done, trouble, sending, pray } = usePray({ id: sheet.id, target, prayed: sheet.prayed, onGone });
+  const countRef = useRef<HTMLParagraphElement>(null);
+  const changedAt = useRef(0);
+
+  // 「펴 보기」, 「같이 빌기」, 종 화면으로 가는 링크가 한자리에서 차례로 바뀐다.
+  // 두 번 두드린 둘째 누름이 다음 것을 누르지 않게 하고 사라진 단추의 초점은 횟수로 옮긴다.
+  useEffect(() => {
+    changedAt.current = Date.now();
+    countRef.current?.focus({ preventScroll: true });
+  }, [done]);
+  const twice = (event: MouseEvent) => event.detail > 1 || Date.now() - changedAt.current < TWICE_MS;
 
   return (
     <>
@@ -285,17 +313,16 @@ function Opened({ wishKey, sheet, bellHref, copy, children }: { wishKey: string;
         {count > 0 ? fillBell(copy.pray.count, { n: count.toLocaleString("ko") }) : copy.pray.first}
       </p>
       {done ? (
-        <a href={`${bellHref}#wish-line`} className={KR_PRIMARY_BUTTON}>
+        <a href={`${bellHref}#wish-line`} className={KR_PRIMARY_BUTTON} onClick={(event) => (twice(event) ? event.preventDefault() : undefined)}>
           {copy.sheet.wishToo}
         </a>
       ) : (
-        // 「펴 보기」 와 같은 자리에 나온다. 두 번 두드린 둘째 누름이 비는 것으로 세지지 않게 한다.
-        <Button aria-disabled={sending || undefined} onClick={(event) => (event.detail > 1 ? undefined : void pray())}>
+        <Button aria-disabled={sending || undefined} className="aria-disabled:opacity-60" onClick={(event) => (twice(event) ? undefined : void pray())}>
           {copy.pray.button}
         </Button>
       )}
       <p role="status" className={`${KR_CAPTION} text-center text-balance text-(--kr-text-muted)`}>
-        {trouble !== null ? copy.pray[trouble] : done ? copy.pray.done : copy.pray.privacy}
+        {trouble === "gone" ? copy.closed.down : trouble !== null ? copy.pray[trouble] : done ? copy.pray.done : copy.pray.privacy}
       </p>
       {children}
       <WishReport target={target} copy={copy.report} />

@@ -42,8 +42,10 @@ export async function confirmWishPayment(key: string): Promise<WishConfirmAnswer
   return (await answerOf<WishConfirmAnswer>(await ask(`/${key}/confirm`, {})))?.state ?? "checking";
 }
 
-export async function prayWith(target: WishTarget): Promise<number | "busy" | null> {
+/** `gone` 은 그사이 내려갔다는 뜻이다. 다시 눌러도 되지 않는다. */
+export async function prayWith(target: WishTarget): Promise<number | "busy" | "gone" | null> {
   const response = await ask("/pray", target);
+  if (response?.status === 404) return "gone";
   return response?.status === 429 ? "busy" : ((await answerOf<WishPrayAnswer>(response))?.prayed ?? null);
 }
 
