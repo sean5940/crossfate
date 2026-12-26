@@ -88,7 +88,7 @@ function sticksTo(before: string, segment: string, locale: SiteLocale): boolean 
   return locale === "th" && before.endsWith("\u0e1b\u0e35");
 }
 
-/** 붙는 공백은 줄을 나눈 뒤에는 보통 공백이다. */
+/** 붙는 공백은 줄을 나눈 뒤에는 보통 공백이다. 글꼴 부분집합에 없어 그대로 그리면 글꼴을 다시 받는다. */
 const plain = (word: string): string => word.replaceAll("\u00a0", " ");
 
 /** 태국어와 베트남어는 글자 위아래에 부호가 붙어 줄 사이를 넓힌다. */
@@ -148,7 +148,7 @@ async function sheetOf({ card, locale }: ShareCardFile, fonts: Fonts): Promise<B
   const patch = (tone: keyof typeof COLOR, style: Record<string, string | number>, children?: Box | string): Box => box({ background: COLOR[tone], ...style }, children);
   const { art } = card;
   const type = { fontFamily: FAMILY[locale], fontWeight: 700 };
-  if (art.kind === "clocks") return box({ width: "100%", height: "100%", ...type }, clocksSheet(art, card.title));
+  if (art.kind === "clocks") return box({ width: "100%", height: "100%", ...type }, clocksSheet(art, plain(card.title)));
   const line = card.line ?? shareTagline(locale);
   return box(
     { width: "100%", height: "100%", gap: SEAM, background: COLOR["kr-seam-day"], color: COLOR["kr-ottchil"], ...type },
@@ -178,7 +178,8 @@ async function widthAt(text: string, size: number, fonts: Fonts): Promise<number
 const LINE_PADDING = 24;
 
 /** 서비스 이름 조각을 뺀 나머지 폭에 놓는 옆 글이다. 한 줄로는 너무 작아지면 두 줄로 놓는다. */
-async function sideLine(line: string, locale: SiteLocale, fonts: Fonts): Promise<Box> {
+async function sideLine(text: string, locale: SiteLocale, fonts: Fonts): Promise<Box> {
+  const line = plain(text);
   const room = Math.floor(SHARE_PREVIEW_SIZE.width - ART_WIDTH - SEAM * 2 - 68 - LINE_PADDING * 2 - (await widthAt(getMessages(locale).ui.meta.brand, 36, fonts)));
   const single = Math.min(32, Math.floor((32 * room) / (await widthAt(line, 32, fonts))));
   if (single >= 26) return box({ fontSize: single, whiteSpace: "nowrap" }, line);
