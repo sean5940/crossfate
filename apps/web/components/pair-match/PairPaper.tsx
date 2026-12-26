@@ -65,12 +65,14 @@ function DayColumn({ copy, name, person }: { copy: PairToolCopy; name: string; p
 /** 종이의 양 끝 칸에 두 날을, 가운데 세 칸에 점수를 적는다. 읽어 주는 글은 곁의 제목이 맡는다. */
 export function PairFace({ copy, names, reading }: { copy: PairToolCopy; names: readonly [string, string]; reading: PairReading }): JSX.Element {
   const [one, two] = reading.people;
+  // 태국어의 「점」 은 길어서 점수 곁에 두면 좁은 폭에서 점수가 두 줄로 꺾인다. 점수 아래에 놓는다.
+  const under = copy.points.length > 4;
   return (
     <span aria-hidden="true" className="grid grid-cols-5 py-3">
       <DayColumn copy={copy} name={names[0]} person={one} />
-      <span className="col-span-3 flex items-center justify-center">
+      <span className={`col-span-3 flex items-center justify-center${under ? " flex-col" : ""}`}>
         <span className="font-[family-name:var(--kr-font-serif)] text-[104px] leading-none font-bold tabular-nums">{reading.score}</span>
-        <span className={`${KR_BRAND} mt-14 ml-1`}>{copy.points}</span>
+        <span className={`${KR_BRAND} ${under ? "mt-1" : "mt-14 ml-1"}`}>{copy.points}</span>
       </span>
       <DayColumn copy={copy} name={names[1]} person={two} />
     </span>

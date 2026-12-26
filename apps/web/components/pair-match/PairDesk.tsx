@@ -100,9 +100,11 @@ export function PairDesk({
   }
 
   function typeDate(seat: Seat, value: string) {
+    // 불기와 민국 해는 서기로 바꾼 뒤에 다 찼는지 본다. 한국어의 여섯 자리는 치는 도중인지 알 수 없어 칸을 떠날 때 푼다.
+    const western = locale === "ko" ? value : toWesternBirthDate(value, locale, new Date());
     // 다 찬 첫 칸에서 한 번만 넘긴다. 고치러 돌아온 사람은 그 칸에 머문다.
-    const jump = seat === "me" && !moved.current && drafts.other.date === "" && value.length > drafts.me.date.length && isCompleteBirthDate(value);
-    change(seat, { date: jump ? formatBirthDate(value) : value });
+    const jump = seat === "me" && !moved.current && drafts.other.date === "" && value.length > drafts.me.date.length && isCompleteBirthDate(western);
+    change(seat, { date: jump ? formatBirthDate(western) : value });
     if (!jump) return;
     moved.current = true;
     otherDate.current?.focus();
@@ -133,13 +135,13 @@ export function PairDesk({
     setState("busy");
     try {
       const now = new Date();
-      const rules = { today: todayInKorea(now.getTime()), now, minAge };
+      const rules = { locale, today: todayInKorea(now.getTime()), now, minAge };
       // 칸을 벗어나지 않고 자판의 보내기를 누르면 해가 아직 적은 그대로다.
       const full = (draft: PairBirthDraft) => ({ ...draft, date: toWesternBirthDate(draft.date, locale, now) });
       const sent = { me: full(drafts.me), other: full(drafts.other) };
       // 음력은 계산 묶음이 있어야 검사할 수 있다. 양력만 있으면 묶음을 받기 전에 틀린 칸을 알린다.
       const engine = SEATS.some((seat) => sent[seat].calendar !== "solar") ? await loadPairReader() : null;
-      const check = (seat: Seat, place: string) => checkPairBirth({ ...sent[seat], place }, rules, engine);
+      const check = (seat: Seat, place: string) => checkPairBirth({ ...sent[seat], country: bornOf(drafts[seat]).country, place }, rules, engine);
       const [me, other] = [check("me", ""), check("other", "")];
       if (!me.ok || !other.ok) {
         const found = { me: me.ok ? {} : me.errors, other: other.ok ? {} : other.errors };
@@ -157,7 +159,7 @@ export function PairDesk({
       setErrors(NO_ERRORS);
       setState("idle");
       aim.current = "answer";
-      setDesk({ ...desk, drafts: sent, reading: readPair(one.input, two.input) });
+      setDesk({ ...desk, drafts: sent, reading: readPair(one.input, two.input, locale) });
     } catch {
       setState("failed");
     }
@@ -201,6 +203,7 @@ export function PairDesk({
           </button>
         </div>
         <PairAnswer
+          locale={locale}
           copy={copy}
           reading={reading}
           heading={heading}

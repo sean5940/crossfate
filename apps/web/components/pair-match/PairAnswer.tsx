@@ -6,11 +6,13 @@ import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/componen
 import { Button } from "@/components/ui/Button";
 import { ELEMENTS } from "@/content/date-tools/codes";
 import type { PairToolCopy } from "@/content/pair-match/types";
+import type { MatchPageLocale } from "@/i18n/match-page-locales";
 import type { PairAxis, PairReading } from "@/lib/pair-match/read";
-import { dayText, elementsText, lettersText, paragraph, scoreText, sendText, signText, spokenText, sumText, wonjinText } from "@/lib/pair-match/words";
+import { dayText, elementsText, gapAfter, lettersText, paragraph, scoreText, sendText, signText, spokenText, sumText, wonjinText } from "@/lib/pair-match/words";
 
 import { pairKey } from "./keys";
 import { PairFace, PairPaper } from "./PairPaper";
+import { PairText } from "./PairText";
 
 const LINE = "border-t border-(--kr-seam-line)";
 
@@ -45,18 +47,24 @@ function AxisRow({ copy, axis: { id, tier }, open }: { copy: PairToolCopy; axis:
       <div className="max-w-[640px] pb-5">
         <p className={KR_BODY}>{body}</p>
         <p className={`${KR_BODY} mt-2`}>
-          <strong className="font-bold">{copy.axes.advice}</strong> {advice}
+          <strong className="font-bold">{copy.axes.advice}</strong>
+          {gapAfter(copy.axes.advice)}
+          {advice}
         </p>
       </div>
     </details>
   );
 }
 
-function SajuLine({ title, lines, children }: { title: string; lines: readonly string[]; children?: ReactNode }): JSX.Element {
+function SajuLine({ locale, title, lines, children }: { locale: MatchPageLocale; title: string; lines: readonly string[]; children?: ReactNode }): JSX.Element {
   return (
     <div className={`${LINE} py-4`}>
-      <h4 className={`${KR_LABEL} font-bold!`}>{title}</h4>
-      <p className={`${KR_BODY} mt-1 max-w-[640px]`}>{paragraph(lines)}</p>
+      <h4 className={`${KR_LABEL} font-bold!`}>
+        <PairText text={title} locale={locale} />
+      </h4>
+      <p className={`${KR_BODY} mt-1 max-w-[640px]`}>
+        <PairText text={paragraph(lines)} locale={locale} />
+      </p>
       {children}
     </div>
   );
@@ -101,6 +109,7 @@ function ElementsTable({ copy, reading: { people } }: { copy: PairToolCopy; read
 }
 
 export function PairAnswer({
+  locale,
   copy,
   reading,
   heading,
@@ -109,6 +118,7 @@ export function PairAnswer({
   inviteHref,
   onAnother,
 }: {
+  locale: MatchPageLocale;
   copy: PairToolCopy;
   reading: PairReading;
   heading: RefObject<HTMLHeadingElement | null>;
@@ -135,14 +145,15 @@ export function PairAnswer({
           <h3 data-ux-key={pairKey("day")} className={KR_HEADLINE}>
             {day.title}
           </h3>
-          <p className={`${KR_BODY} mt-1`}>{paragraph(day.body)}</p>
+          <p className={`${KR_BODY} mt-1`}>
+            <PairText text={paragraph(day.body)} locale={locale} />
+          </p>
           <p data-ux-key={pairKey("sum")} className={`${KR_BRAND} mt-3`}>
             {sumText(copy, reading)}
           </p>
           <ShareMessage title={pageTitle} text={sendText(copy, reading)} url={shareUrl} words={copy.share} uxKey={pairKey} look="primary" />
           <p data-ux-key={pairKey("score_note")} className={`${KR_BODY} mt-4`}>
-            {scoreText(copy, reading)}
-            {noTime ? ` ${copy.score.times}` : ""}
+            {paragraph([scoreText(copy, reading), ...(noTime ? [copy.score.times] : [])])}
           </p>
         </section>
         <section className="min-[1100px]:mt-3">
@@ -153,14 +164,16 @@ export function PairAnswer({
         </section>
       </div>
       <section data-ux-key={pairKey("saju")} className="mt-10">
-        <h3 className={`${KR_HEADLINE} mb-3`}>{copy.saju.title}</h3>
-        <SajuLine title={copy.saju.signTitle} lines={signText(copy, reading)} />
-        <SajuLine title={copy.saju.elementsTitle} lines={elementsText(copy, reading)}>
+        <h3 className={`${KR_HEADLINE} mb-3`}>
+          <PairText text={copy.saju.title} locale={locale} />
+        </h3>
+        <SajuLine locale={locale} title={copy.saju.signTitle} lines={signText(copy, reading)} />
+        <SajuLine locale={locale} title={copy.saju.elementsTitle} lines={elementsText(copy, reading)}>
           <ElementsTable copy={copy} reading={reading} />
           <p className={`${KR_CAPTION} mt-2 text-(--kr-text-muted)`}>{lettersText(copy, reading)}</p>
           <p className={`${KR_BODY} mt-2 max-w-[640px]`}>{copy.saju.elementsOld}</p>
         </SajuLine>
-        <SajuLine title={copy.saju.wonjinTitle} lines={wonjinText(copy, reading)} />
+        <SajuLine locale={locale} title={copy.saju.wonjinTitle} lines={wonjinText(copy, reading)} />
         <p className={`${LINE} ${KR_BODY} pt-4 font-bold`}>{copy.saju.apart}</p>
       </section>
       <div className="mt-8 max-w-[480px]">
