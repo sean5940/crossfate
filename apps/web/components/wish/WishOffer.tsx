@@ -18,8 +18,9 @@ export function WishOffer({ copy, own }: { copy: WishOfferCopy; /** 방금 직�
 
   /** 글은 주소에 싣지 않고 이 탭의 저장소로 옮긴다. 방문 통계가 도는 쪽이라 문서를 새로 연다. */
   const write = () => {
-    // 고른 소원으로 왔으면 앞서 쓰던 글을 그대로 둔다.
-    if (own !== undefined) writeDraft({ ...EMPTY_DRAFT, key: readDraft().key, text: own, carried: true });
+    // 고른 소원으로 왔거나 이미 가져가 고친 글이면 앞서 쓰던 것을 그대로 둔다.
+    const had = readDraft();
+    if (own !== undefined && (had.from !== own || had.text === "")) writeDraft({ ...EMPTY_DRAFT, key: had.key, text: own, carried: true, from: own });
     openPage("/bell/wish");
   };
 

@@ -14,6 +14,8 @@ export interface WishDraft {
   text: string;
   /** 무료 소원지에서 가져온 글이다. */
   carried: boolean;
+  /** 가져온 그대로의 글이다. 고친 뒤 종 화면에서 같은 글로 다시 와도 덮어쓰지 않게 한다. */
+  from: string | null;
   whom: number | null;
   open: boolean | null;
   /** 결제창을 한 번 연 소원지의 열쇠다. 다시 결제할 때 같은 결제 번호를 쓰게 한다. */
@@ -25,7 +27,7 @@ export interface MyWishKey {
   key: string;
 }
 
-export const EMPTY_DRAFT: WishDraft = { text: "", carried: false, whom: null, open: null, key: null };
+export const EMPTY_DRAFT: WishDraft = { text: "", carried: false, from: null, whom: null, open: null, key: null };
 
 type Where = "localStorage" | "sessionStorage";
 
@@ -52,10 +54,11 @@ const listOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []
 export function readDraft(): WishDraft {
   const saved = read("sessionStorage", DRAFT);
   if (!isRecord(saved)) return EMPTY_DRAFT;
-  const { text, carried, whom, open, key } = saved;
+  const { text, carried, from, whom, open, key } = saved;
   return {
     text: typeof text === "string" ? text : "",
     carried: carried === true,
+    from: typeof from === "string" ? from : null,
     whom: isWishWhom(whom) ? whom : null,
     open: typeof open === "boolean" ? open : null,
     key: typeof key === "string" ? key : null,

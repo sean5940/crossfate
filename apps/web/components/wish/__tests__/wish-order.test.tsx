@@ -76,7 +76,7 @@ describe("첫째 걸음", () => {
     expect(seen()).toContain(copy.order.ask["2"]);
     await press("토끼띠");
     expect(seen()).toContain(lines.zodiac[3]![0]);
-    expect(Object.keys(draft())).toEqual(["text", "carried", "whom", "open", "key"]);
+    expect(Object.keys(draft())).toEqual(["text", "carried", "from", "whom", "open", "key"]);
     expect(JSON.stringify(draft())).not.toContain("띠");
   });
 
