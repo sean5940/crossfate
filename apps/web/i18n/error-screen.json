@@ -1,0 +1,56 @@
+{
+  "ko": {
+    "title": "화면을 열지 못했어요",
+    "body": "인터넷이 끊겼거나 저희 쪽에 문제가 생겼어요. 잠시 뒤에 다시 열어 주세요.",
+    "retry": "다시 열기",
+    "home": "처음으로"
+  },
+  "en": {
+    "title": "This page didn't open",
+    "body": "Your connection may have dropped, or something went wrong on our side. Give it a moment and try again.",
+    "retry": "Try again",
+    "home": "Home"
+  },
+  "ja": {
+    "title": "ページを開けませんでした",
+    "body": "通信が切れたか、こちらで問題が起きました。少し待ってから、もう一度開いてください。",
+    "retry": "もう一度開く",
+    "home": "ホームへ"
+  },
+  "zh-hant": {
+    "title": "無法開啟這個頁面",
+    "body": "可能是網路中斷，或是我們這邊出了問題。請稍等一下再試一次。",
+    "retry": "再試一次",
+    "home": "回首頁"
+  },
+  "th": {
+    "title": "เปิดหน้านี้ไม่ได้",
+    "body": "อินเทอร์เน็ตอาจหลุด หรือระบบของเรามีปัญหา รอสักครู่แล้วลองเปิดใหม่อีกครั้ง",
+    "retry": "ลองอีกครั้ง",
+    "home": "หน้าแรก"
+  },
+  "vi": {
+    "title": "Không mở được trang này",
+    "body": "Có thể mạng đã bị ngắt hoặc phía chúng tôi gặp sự cố. Bạn chờ một chút rồi mở lại nhé.",
+    "retry": "Mở lại",
+    "home": "Trang chủ"
+  },
+  "ar": {
+    "title": "تعذّر فتح هذه الصفحة",
+    "body": "ربما انقطع اتصالك بالإنترنت، أو حدثت مشكلة لدينا. انتظر قليلًا ثم حاول مرة أخرى.",
+    "retry": "حاول مرة أخرى",
+    "home": "الرئيسية"
+  },
+  "id": {
+    "title": "Halaman ini tidak bisa dibuka",
+    "body": "Koneksi internetmu mungkin terputus, atau ada masalah di pihak kami. Tunggu sebentar, lalu coba lagi.",
+    "retry": "Coba lagi",
+    "home": "Beranda"
+  },
+  "zh-hans": {
+    "title": "无法打开这个页面",
+    "body": "可能是网络断开了，也可能是我们这边出了问题。请稍等一下再试一次。",
+    "retry": "再试一次",
+    "home": "首页"
+  }
+}
