@@ -40,6 +40,12 @@ describe.each(LOCALES)("%s 총평 문장", (locale) => {
     expect(Object.keys(work).sort()).toEqual([...AXES]);
   });
 
+  it("카드 줄도 셈이 고를 수 있는 갈래마다 있고 비지 않는다", () => {
+    const { fit, best, promise } = pack(locale).match.card;
+    expect([Object.keys(fit), Object.keys(best), Object.keys(promise)]).toEqual([[...AXES], ["M2", "M3", "M4", "M5"], [...AXES]]);
+    for (const line of [fit, best, promise].flatMap((lines) => Object.values(lines))) expect(line).toMatch(/^[^{}]{4,40}$/);
+  });
+
   it("빈 문장과 틀 자리가 없다", () => {
     const { fits, works, allFit } = linesOf(locale);
     for (const text of [...fits, ...works].map((line) => line.text).concat(allFit)) {
@@ -102,6 +108,18 @@ it("낮은 두 등급의 총평은 맞춰 볼 갈래부터, 나머지는 잘 맞
   }
   // 다섯 등급을 모두 지나야 이 검사가 헛돌지 않는다.
   expect(seen.size).toBe(5);
+});
+
+it("카드는 총평과 같은 갈래를 등급과 상관없이 잘 맞는 쪽부터 말한다", () => {
+  const { card } = pack("ko").match;
+  for (const [a, b] of PAIRS) {
+    const reading = matchRead(a, b);
+    const { fit, work } = pickLead(reading.verdicts);
+    const [first, second, ...rest] = profileOf(a, b, "ko", reading).card;
+    expect(first).toBe(fit.kind === "fit" ? card.fit[fit.axis] : card.best[fit.axis]);
+    expect(second).toBe(work.kind === "allFit" ? undefined : card.promise[work.axis]);
+    expect(rest).toEqual([]);
+  }
 });
 
 it("띄어 쓰지 않는 언어는 두 문장을 붙인다", () => {

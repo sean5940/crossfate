@@ -187,6 +187,28 @@
     },
     "allFit": "Cả năm điều đều hợp, nên hãy chốt ngày cho buổi gặp cứ bị hoãn mãi."
   },
+  "card": {
+    "fit": {
+      "M1": "Dễ chọn chỗ đi",
+      "M2": "Hợp nhau ngày nghỉ",
+      "M3": "Dễ nói ra lòng mình",
+      "M4": "Hợp nhịp liên lạc",
+      "M5": "Hợp cách tiêu tiền"
+    },
+    "best": {
+      "M2": "Giống nhất ở ngày nghỉ",
+      "M3": "Giống nhất ở cách mở lời",
+      "M4": "Giống nhất ở nhịp liên lạc",
+      "M5": "Giống nhất ở cách tiêu tiền"
+    },
+    "promise": {
+      "M1": "Thay phiên quyết định",
+      "M2": "Chốt từ hôm trước",
+      "M3": "Hẹn giờ nói chuyện buồn",
+      "M4": "Bận thì nhắn một câu",
+      "M5": "Chốt ngân sách trước"
+    }
+  },
   "combineSame": "Đôi {a}",
   "combinePair": "{a} và {b}",
   "systemLine": "{system} nghiêng {strength} về hướng hai bạn {verdict}.",

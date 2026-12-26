@@ -187,6 +187,28 @@
     },
     "allFit": "All five parts match well, so set a date for the plan you keep putting off."
   },
+  "card": {
+    "fit": {
+      "M1": "Easy to pick a place",
+      "M2": "In sync on days off",
+      "M3": "Easy to open up",
+      "M4": "In sync on texting",
+      "M5": "In sync on spending"
+    },
+    "best": {
+      "M2": "Closest on days off",
+      "M3": "Closest on opening up",
+      "M4": "Closest on texting",
+      "M5": "Closest on spending"
+    },
+    "promise": {
+      "M1": "Take turns deciding",
+      "M2": "Plan the night before",
+      "M3": "Set a time to talk",
+      "M4": "Say so on busy days",
+      "M5": "Set the budget first"
+    }
+  },
   "combineSame": "Twin {a}",
   "combinePair": "{a} and {b}",
   "systemLine": "{system} leans {strength} toward {verdict}.",

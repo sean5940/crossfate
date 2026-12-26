@@ -187,6 +187,28 @@
     },
     "allFit": "Kelima hal cocok semua, jadi tentukan tanggal untuk janji yang terus tertunda."
   },
+  "card": {
+    "fit": {
+      "M1": "Gampang memilih tujuan",
+      "M2": "Hari libur kalian cocok",
+      "M3": "Nyambung soal isi hati",
+      "M4": "Cocok soal berkabar",
+      "M5": "Cocok soal belanja"
+    },
+    "best": {
+      "M2": "Paling mirip soal libur",
+      "M3": "Paling mirip soal isi hati",
+      "M4": "Paling mirip soal kabar",
+      "M5": "Paling mirip soal belanja"
+    },
+    "promise": {
+      "M1": "Bergantian memutuskan",
+      "M2": "Sepakati sehari sebelumnya",
+      "M3": "Tentukan waktu bicara",
+      "M4": "Kalau sibuk, kabari dulu",
+      "M5": "Sepakati anggaran dulu"
+    }
+  },
   "combineSame": "Sepasang {a}",
   "combinePair": "{a} dan {b}",
   "systemLine": "{system} melihat kalian {strength} {verdict}.",

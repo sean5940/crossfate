@@ -17,6 +17,7 @@ import {
   type LeadSide,
   type LeadWork,
   type MatchGrade,
+  type MatchLead,
   type MatchReading,
   type MatchVerdict,
 } from "@crossfate/match";
@@ -58,6 +59,8 @@ export interface MatchProfile {
   title: string;
   /** 총평 두 문장. 잘 맞는 갈래 하나와 맞춰 볼 갈래 하나를 말한다. */
   summary: string;
+  /** 대화방 카드의 한두 줄. 총평과 같은 갈래를 짧게 말한다. 맞춰 볼 갈래가 없으면 한 줄이다. */
+  card: readonly string[];
   /** 잘 맞는 자리. */
   strengths: MatchNarrative[];
   /** 크게 걸리지 않는 자리. */
@@ -128,10 +131,16 @@ const NO_SPACE = new Set<Locale>(["ja", "zh-hant", "zh-hans"]);
  * 점수가 낮은 두 등급은 맞춰 볼 갈래부터 말한다. 등급 이름과 첫 문장이 같은 이야기를 하게 하려는 것이다.
  * 제목은 바로 위에 크게 나오므로 되풀이하지 않는다.
  */
-function summarize({ verdicts }: MatchReading, grade: MatchGrade, locale: Locale): string {
-  const { fit, work } = pickLead(verdicts);
+function summarize({ fit, work }: MatchLead, grade: MatchGrade, locale: Locale): string {
   const parts = grade === "work" || grade === "careful" ? [work, fit] : [fit, work];
   return parts.map((part) => leadLine(part, locale)).join(NO_SPACE.has(locale) ? "" : " ");
+}
+
+/** 카드의 줄이다. 총평과 달리 등급과 상관없이 잘 맞는 갈래부터 말한다. */
+function cardLines({ fit, work }: MatchLead, locale: Locale): string[] {
+  const { card } = pack(locale).match;
+  const first = fit.kind === "fit" ? card.fit[fit.axis] : card.best[fit.axis];
+  return work.kind === "allFit" ? [first] : [first, card.promise[work.axis]];
 }
 
 export function buildMatchProfile(
@@ -158,12 +167,14 @@ export function buildMatchProfile(
   const score = toScore(reading.overall);
   const grade = matchGrade(score);
   const title = combineTitle(a.profile.typeName, b.profile.typeName, locale);
+  const lead = pickLead(reading.verdicts);
 
   return {
     score,
     grade: pack(locale).match.grades[grade],
     title,
-    summary: summarize(reading, grade, locale),
+    summary: summarize(lead, grade, locale),
+    card: cardLines(lead, locale),
     strengths,
     ordinary,
     frictions,
