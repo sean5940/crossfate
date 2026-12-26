@@ -245,7 +245,8 @@ export function BirthForm({
             onChange={(e) => {
               setCarried(false);
               if (carriedBirthRef.current !== null) correctedBirth = carriedBirthRef.current;
-              if (e.currentTarget.value.length <= 1) dropCarriedCalendar();
+              // 해만 남거나 그보다 적게 남으면 다른 날짜를 새로 치는 것으로 본다. 달이나 날만 고칠 때는 음력을 둔다.
+              if (e.currentTarget.value.replace(/\D/g, "").length <= 4) dropCarriedCalendar();
             }}
             aria-invalid={state.errorField === "date"}
             aria-describedby={state.errorField === "date" ? "birth-error" : carried ? "birth-carried" : undefined}
