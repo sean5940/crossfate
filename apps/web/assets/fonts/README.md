@@ -36,7 +36,7 @@ corepack pnpm --filter @crossfate/web fonts:core --server=http://localhost:3000
 corepack pnpm --filter @crossfate/web fonts:core --from-lists
 ```
 
-HarfBuzz 의 `hb-subset` 15.2.0 이 있어야 한다. 크기 한도(핵심 여섯 벌 380KB, 보통 쪽 네 벌 300KB)를 넘으면 명령이 실패로 끝난다. 그때는 `scripts/fonts/core.mts` 의 `FREQUENT` 를 줄인다.
+HarfBuzz 의 `hb-subset` 15.2.0 이 있어야 한다. 크기 한도(핵심 여섯 벌 380KB, 보통 쪽 네 벌 300KB)를 넘으면 명령이 실패로 끝난다. 그때는 화면에 그대로 나오지 않는 자료가 더 있는지 보고 `scripts/fonts/corpus.mts` 의 `SKIP` 에 더한다. 그래도 넘으면 `scripts/fonts/core.mts` 의 `FREQUENT` 를 줄인다. 잦은 글자는 거의 다 화면에 나와서 이 수를 줄여도 1KB 가 채 줄지 않는다.
 서버를 도는 명령은 지어낸 사람으로 결과를 만든다. 그래서 이 기기의 개발 서버가 아닌 주소를 주면 공개 쪽만 연다.
 
 ## 한 화면이나 그림에만 쓰는 조각

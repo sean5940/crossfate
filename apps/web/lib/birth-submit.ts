@@ -5,12 +5,13 @@ import { isEnabledLocale, localePath } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { missingBirthConsents } from "@/lib/birth-consent";
 import { cleanNickname } from "@/lib/nickname";
-import { grantOwnership } from "@/lib/ownership";
+import { grantOwnership, isOwner } from "@/lib/ownership";
 import { errorFieldOf, parseBirthFields, type ErrorField, type ParseResult } from "@/lib/parse";
-import { asAppLocale, parseStartIntent, resultPathAfterBirth, START_INTENT_PARAM } from "@/lib/start-intent";
-import { saveMatch, saveReading } from "@/lib/store";
+import { asAppLocale, parseStartIntent, pathAfterBirth, START_INTENT_PARAM } from "@/lib/start-intent";
+import { findMatchBetween, getReading, listMatchesOf, saveMatch, saveReading, type StoredReading } from "@/lib/store";
 import { checkBirthAge } from "@/server/age-gate/check";
 import { underAgeNoticeText } from "@/server/age-gate/notice";
+import { FRIEND_BOARD_LIMIT, personKey } from "@/server/invite/same-person";
 import { getRequestSmokeMarker } from "@/server/smoke-marker/smoke-marker-source";
 
 /** 틀린 칸이다. 동의 칸은 입력값이 아니라서 `parse.ts` 의 칸 이름에 넣지 않고 여기서 더한다. */
@@ -33,8 +34,13 @@ export type ReadFormResult = ParseResult | { ok: false; error: "underAge"; minAg
 export function readForm(formData: FormData, locale: Locale): ReadFormResult {
   const parsed = parseForm(formData, locale);
   if (!parsed.ok) return parsed;
-  const age = checkBirthAge({ birthDate: parsed.input.date, locale, at: new Date() });
-  if (age.ok) return parsed;
+  return rejectByAge(parsed.input.date, locale) ?? parsed;
+}
+
+/** 이 언어판이 받는 나이면 null 이다. */
+function rejectByAge(birthDate: string, locale: Locale): Extract<ReadFormResult, { ok: false }> | null {
+  const age = checkBirthAge({ birthDate, locale, at: new Date() });
+  if (age.ok) return null;
   // 아직 태어나지 않은 날짜는 꼴이 틀린 날짜와 같은 오류로 돌려준다.
   if (age.reason === "future_date") return { ok: false, error: "badDate" };
   return { ok: false, error: "underAge", minAge: age.minAge };
@@ -96,7 +102,7 @@ export async function submitReading(formData: FormData): Promise<SubmitResult> {
   const intent = app === null ? null : parseStartIntent(formData.get(START_INTENT_PARAM), app);
   const path =
     app !== null && intent !== null
-      ? resultPathAfterBirth(app, reading.id, intent)
+      ? pathAfterBirth(app, reading.id, intent)
       : localePath(locale, `/result/${reading.id}`);
   return { ok: true, id: reading.id, path };
 }
@@ -119,4 +125,46 @@ export async function submitMatch(formData: FormData): Promise<SubmitResult> {
   const match = await saveMatch(inviterId, partner.id);
 
   return { ok: true, id: match.id, path: localePath(locale, `/match/${match.id}`) };
+}
+
+/**
+ * 이 브라우저가 전에 만든 결과로 궁합을 만든다. 결과와 소유 쿠키는 새로 만들지 않는다.
+ *
+ * 서버 액션은 화면 없이 요청을 직접 보내도 실행된다. 결과 아이디는 링크를 받은 사람도 알 수 있어서
+ * 소유 쿠키를 다시 보지 않으면 남의 결과로 궁합을 만들어 그 사람이 본 것처럼 남길 수 있다.
+ * 이미 있는 궁합이면 그리로 보낸다. 누를 때마다 만들면 초대한 사람의 화면에 같은 궁합이 쌓인다.
+ */
+export async function submitMatchWithMine(formData: FormData): Promise<SubmitResult> {
+  const locale = readLocale(formData);
+  const errors = getMessages(locale).ui.errors;
+  const consent = birthConsentCopy(locale);
+  if (consent) return { ok: false, error: consent.error };
+
+  const readingId = String(formData.get("readingId") ?? "").trim();
+  if (!readingId || !(await isOwner(readingId))) return { ok: false, error: errors.readingGone };
+
+  const inviterId = String(formData.get("inviterId") ?? "").trim();
+  const [inviter, mine] = await Promise.all([getReading(inviterId), getReading(readingId)]);
+  if (!inviter || !mine || inviter.id === mine.id) return { ok: false, error: errors.badInvite };
+
+  const refused = rejectByAge(mine.input.date, locale);
+  if (refused) return { ok: false, error: rejectionText(locale, refused) };
+
+  const match =
+    (await findMatchBetween(inviter.id, mine.id)) ?? (await myEarlierMatch(inviter, mine)) ?? (await saveMatch(inviter.id, mine.id));
+  return { ok: true, id: match.id, path: localePath(locale, `/match/${match.id}`) };
+}
+
+/**
+ * 이 브라우저가 이 초대에 같은 값을 폼으로 넣어 만든 궁합이다. 링크마다 폼으로 넣은 사람은 결과 아이디가 여럿이다.
+ * 새로 만들면 한 사람의 궁합이 둘이 되고 하나를 지워도 초대한 사람의 화면에 이름이 남는다.
+ * 남이 같은 값을 넣어 만든 궁합은 그 주소를 알려 주지 않는다.
+ */
+async function myEarlierMatch(inviter: StoredReading, mine: StoredReading): Promise<{ id: string } | null> {
+  const person = personKey(mine);
+  for (const match of await listMatchesOf(inviter.id, FRIEND_BOARD_LIMIT)) {
+    const other = match.a.id === inviter.id ? match.b : match.a;
+    if (personKey(other) === person && (await isOwner(other.id))) return match;
+  }
+  return null;
 }

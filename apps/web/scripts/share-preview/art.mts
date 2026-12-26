@@ -597,6 +597,14 @@ export async function drawArt(art: Exclude<ShareArt, { kind: "clocks" }>, fontFi
       if (only !== undefined && others.length === 0) return hero(await typeArt(only, 400));
       return rows(await Promise.all(art.names.map((name) => typeArt(name, 186))), QUILT, 2);
     }
+    case "friends": {
+      const width = (ART_WIDTH - SEAM) / 2;
+      const height = (ART_HEIGHT - SEAM) / 2;
+      const faces = await Promise.all(art.names.map((name) => image(`public/types/${name}.jpg`, width, height, { objectFit: "cover" })));
+      // 점수를 감춘 궁합 카드의 「??점」 과 같은 글꼴과 색이다.
+      const blank = box({ fontSize: 176, lineHeight: 1, color: COLOR["kr-ink-muted"] }, "?");
+      return rows([...faces, blank], ["kr-saemosi"], 2);
+    }
     case "system": {
       const [only, other] = art.slugs;
       if (only !== undefined && other === undefined) return hero(systemArt(only, 390));

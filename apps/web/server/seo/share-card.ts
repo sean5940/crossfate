@@ -48,6 +48,8 @@ export type ShareArt =
   | { kind: "jibang" }
   /** `public/types` 의 그림 이름이다. 하나면 크게, 넷이면 두 줄로 놓는다. */
   | { kind: "type"; names: readonly string[] }
+  /** 네 조각 가운데 셋에 유형 그림을 놓고 마지막 하나는 물음표로 비워 둔다. */
+  | { kind: "friends"; names: readonly [string, string, string] }
   | { kind: "system"; slugs: readonly string[] }
   | { kind: "year"; year: number }
   /** `marked` 는 홍화 조각으로 칠할 날이다. */

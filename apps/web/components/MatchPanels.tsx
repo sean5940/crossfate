@@ -1,12 +1,40 @@
+import { Fragment, type ReactNode } from "react";
+
 import type { BirthCellSeasonView, MatchProfile } from "@crossfate/narrate";
 
 import type { UiMessages } from "@/i18n/messages";
 
 import { ROW_CLASS } from "./fortune-calendar/area-style";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL } from "./newyear/kr-ui";
+import { TypeFace } from "./TypeFace";
 import { patchClass } from "./ui/Patch";
 
 type T = UiMessages["match"];
+
+/** `art` 는 유형 그림 이름, `alt` 는 대체 글이다. */
+interface MatchFace {
+  art: string;
+  alt: string;
+}
+
+/** 일본어 말마디다. 히라가나 뒤에 한자나 가타카나가 오는 자리와 두 이름을 잇는 「と」 뒤에서 나눈다. */
+const JA_PHRASE = /.*?(?:[\u3041-\u309f](?=[\u30a1-\u30fa\u4e00-\u9fff])|[\u30a1-\u30fc\u4e00-\u9fff]\u3068|.$)/g;
+
+/** 일본어 제목은 띄어 쓰지 않아 낱말 가운데서 줄이 바뀐다. 말마디 사이에서만 바뀌게 한다. 다른 언어의 제목은 그대로 낸다. */
+function heroTitle(title: string): ReactNode {
+  const phrases = title.match(JA_PHRASE) ?? [];
+  if (phrases.length < 2) return title;
+  return (
+    <span className="block text-balance [word-break:keep-all]">
+      {phrases.map((phrase, i) => (
+        <Fragment key={i}>
+          {i > 0 && <wbr />}
+          {phrase}
+        </Fragment>
+      ))}
+    </span>
+  );
+}
 
 /**
  * 궁합 점수와 총평. 궁합에서 사람들이 제일 먼저 보는 것이다.
@@ -18,11 +46,22 @@ export function MatchHero({
   profile,
   t,
   scoreVisible = true,
+  faces,
 }: {
   profile: MatchProfile;
   t: T;
   scoreVisible?: boolean;
+  /** 제목과 같은 차례의 두 사람 그림이다. 점수가 보일 때만 그 옆에 놓는다. */
+  faces?: readonly [MatchFace, MatchFace];
 }) {
+  const score = (
+    <div className="mt-4 flex items-baseline gap-1">
+      <span className={`${KR_DISPLAY} tabular-nums`}>{profile.score}</span>
+      <span className={KR_LABEL}>{t.points}</span>
+    </div>
+  );
+  const grade = <p className={`${KR_BODY} mt-1 font-bold`}>{profile.grade}</p>;
+
   return (
     <section data-ui="patch" className={patchClass("kr-yeonchija")}>
       <div>
@@ -30,18 +69,28 @@ export function MatchHero({
           {t.heroEyebrow}
         </p>
         <h2 className={`${KR_HEADLINE} mt-1 break-keep`}>
-          {profile.title}
+          {heroTitle(profile.title)}
         </h2>
 
-        {scoreVisible && (
-          <div className="mt-4 flex items-baseline gap-1">
-            <span className={`${KR_DISPLAY} tabular-nums`}>
-              {profile.score}
-            </span>
-            <span className={KR_LABEL}>{t.points}</span>
+        {scoreVisible && faces ? (
+          // 그림은 줄이지 않는다. 자리가 좁으면 등급이 두 줄이 된다.
+          <div className="flex items-end justify-between gap-3">
+            <div className="min-w-0">
+              {score}
+              {grade}
+            </div>
+            <div className="flex flex-none">
+              {faces.map((face, i) => (
+                <TypeFace key={i} art={face.art} alt={face.alt} size={80} />
+              ))}
+            </div>
           </div>
+        ) : (
+          <>
+            {scoreVisible && score}
+            {grade}
+          </>
         )}
-        <p className={`${KR_BODY} mt-1 font-bold`}>{profile.grade}</p>
 
         {scoreVisible && (
           <div className="mt-3 h-2 overflow-hidden bg-(--kr-seam-line)">

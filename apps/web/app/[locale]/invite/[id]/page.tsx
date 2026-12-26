@@ -3,13 +3,14 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { createMatch } from "@/app/actions";
+import { createMatch, matchWithMine } from "@/app/actions";
 import { BirthForm } from "@/components/BirthForm";
 import { PrivacyNotice, PrivacySummary, formUxKey, getFormPrivacyMessages, privacyPolicyHref } from "@/components/forms/PrivacySummary";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { BoardPeople, BoardSlots } from "@/components/invite/FriendBoard";
 import { InviteFormClient } from "@/components/invite/InviteFormClient";
 import { INVITE_FORM_PATCH, InvitePageBody, getInviteFormMessages } from "@/components/invite/InvitePageBody";
+import { OneTapMatch } from "@/components/invite/OneTapMatch";
 import { RefreshOnReturn } from "@/components/invite/RefreshOnReturn";
 import { SendLinkBox } from "@/components/invite/SendLinkBox";
 import { friendBoardUxKey } from "@/components/invite/ux-key";
@@ -36,16 +37,27 @@ import { underAgeNoticeText } from "@/server/age-gate/notice";
 import { loadFriendBoard, type FriendBoard } from "@/server/invite/friend-board";
 import { getInviteRoleCheck } from "@/server/invite/invite-role";
 import { inviteShareImage, kakaoKeyFor } from "@/server/invite/invite-send";
+import { loadOneTapPeople } from "@/server/invite/one-tap";
 import { readRequestCookieHeader } from "@/server/result-view/request-cookie";
+import { shareCardMetadata } from "@/server/seo/share-card";
+import { inviteShareCard } from "@/server/seo/share-cards";
 
 const OPEN_OUTSIDE_CLASS = `${KR_LABEL} inline-flex min-h-12 items-center underline underline-offset-4`;
 
 type Params = { params: Promise<{ locale: string; id: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const { ui } = await pageContext(params);
-  // 메신저 미리보기 카드의 글이다. 저장소를 읽지 않아 초대한 사람의 닉네임이 실리지 않는다.
-  return { title: ui.invite.metaTitle, description: ui.invite.metaDescription, robots: { index: false, follow: false } };
+  const { locale, ui } = await pageContext(params);
+  const { id } = await params;
+  // 만든 사람의 화면 제목은 친구를 부르는 글이 아니다. 화면 낭독기는 화면이 바뀔 때 이 제목을 읽는다.
+  const role = await getInviteRoleCheck().roleOf({ inviteId: id, inviterResultId: id }, await readRequestCookieHeader());
+  // 메신저 미리보기 카드의 글과 그림이다. 저장소를 읽지 않아 초대한 사람의 닉네임과 유형이 실리지 않는다.
+  return {
+    title: role === "owner" ? friendBoardCopy(locale).title : ui.invite.metaTitle,
+    description: ui.invite.metaDescription,
+    robots: { index: false, follow: false },
+    ...shareCardMetadata(inviteShareCard(locale), locale),
+  };
 }
 
 /**
@@ -62,7 +74,9 @@ export default async function InvitePage({ params }: Params) {
   const inviter = await getReading(id);
   if (!inviter) notFound();
   // 초대 주소의 아이디가 곧 초대한 사람의 결과 아이디다. 그 결과의 소유 쿠키가 있으면 만든 사람이다.
-  const role = await getInviteRoleCheck().roleOf({ inviteId: id, inviterResultId: id }, await readRequestCookieHeader());
+  const cookieHeader = await readRequestCookieHeader();
+  const role = await getInviteRoleCheck().roleOf({ inviteId: id, inviterResultId: id }, cookieHeader);
+  const oneTapPeople = role === "owner" ? [] : await loadOneTapPeople(inviter, locale, cookieHeader);
 
   const boardCopy = friendBoardCopy(locale);
   // 받은 사람의 화면에서는 읽지 않는다. 누가 몇 명 봤는지는 만든 사람만 안다.
@@ -110,8 +124,8 @@ export default async function InvitePage({ params }: Params) {
       <InviteFormClient role={role} submit={createMatch}>
         <BirthForm
           submitLabel={formMessages.submit}
-          // 만든 사람에게는 보내기가 먼저라 그 단추만 채운다.
-          submitVariant={role === "owner" ? "secondary" : "primary"}
+          // 만든 사람에게는 보내기가, 전에 넣은 사람에게는 바로 보기가 먼저라 그 단추만 채운다.
+          submitVariant={role === "owner" || oneTapPeople.length > 0 ? "secondary" : "primary"}
           defaultCountry={country}
           inviterId={id}
           // 받은 사람은 자기 이름을 넣으므로 생년월일 화면과 같은 「닉네임」 이다.
@@ -162,7 +176,7 @@ export default async function InvitePage({ params }: Params) {
   let leadLink: ReactNode = null;
   if (inKakao && role !== "owner") {
     leadLink = (
-      <p data-ux-key={friendBoardUxKey("01", "own_link")} className={`${KR_LABEL} flex flex-wrap items-center gap-x-2`}>
+      <p data-ux-key={friendBoardUxKey("01", "own_link")} className={`${KR_LABEL} ${oneTapPeople.length > 0 ? "mt-1 " : ""}flex flex-wrap items-center gap-x-2`}>
         {boardCopy.ownLinkAsk}
         {await openOutside(id)}
       </p>
@@ -177,7 +191,20 @@ export default async function InvitePage({ params }: Params) {
         role={role}
         // 닉네임이 없으면 "상대"라 "상대과의"가 되지 않게 틀이 받침을 본다.
         title={role === "owner" ? boardCopy.title : fmt(t.title, { who })}
-        lead={role === "owner" ? ownerLead(boardCopy, board) : t.lead}
+        lead={role === "owner" ? ownerLead(boardCopy, board) : oneTapPeople.length > 0 ? boardCopy.oneTap.notice : t.lead}
+        oneTap={
+          oneTapPeople.length > 0 ? (
+            <>
+              <OneTapMatch inviterId={id} people={oneTapPeople} submit={matchWithMine} />
+              <p
+                data-ux-key={friendBoardUxKey("01", "one_tap_other")}
+                className={`mt-[calc(8px-var(--invite-squeeze,0px)*.08)] ${KR_CAPTION} text-(--kr-text-muted)`}
+              >
+                {boardCopy.oneTap.other}
+              </p>
+            </>
+          ) : null
+        }
         leadLink={leadLink}
         form={form}
         howTo={howTo}
@@ -185,7 +212,7 @@ export default async function InvitePage({ params }: Params) {
         board={
           board && (
             <>
-              <BoardSlots locale={locale} board={board} />
+              <BoardSlots locale={locale} board={board} resultId={id} />
               {board.people.length > 0 && <BoardPeople locale={locale} people={board.people} />}
             </>
           )
@@ -197,10 +224,16 @@ export default async function InvitePage({ params }: Params) {
 }
 
 /** 목록을 읽지 못한 때는 아무도 없는 때와 같은 글이다. */
-function ownerLead(copy: FriendBoardCopy, board: FriendBoard | null): string {
+function ownerLead(copy: FriendBoardCopy, board: FriendBoard | null): ReactNode {
   if (board === null) return copy.leadNone;
   const [latest] = board.people;
   if (latest === undefined) return board.elsewhere === null ? copy.leadNone : copy.elsewhere;
   const { length: count } = board.people;
-  return count === 1 ? fmt(copy.leadOne, { name: latest.name }) : fmt(copy.leadMany, { count, name: latest.name });
+  if (count === 1) return fmt(copy.leadOne, { name: latest.name });
+  return (
+    <>
+      {fmt(copy.leadMany, { count })} {/* 좁은 화면에서 「최근에 본 / 사람」 으로 갈라지지 않게 한 덩어리로 둔다. */}
+      <span className="inline-block">{fmt(copy.latest, { name: latest.name })}</span>
+    </>
+  );
 }

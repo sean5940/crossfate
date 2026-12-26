@@ -713,6 +713,29 @@ describe.each([
     expect(listed).not.toContain(oldest.id);
   });
 
+  it("두 결과의 궁합은 어느 쪽이 초대했든 가장 최근 것 하나를 찾고 다른 사람과의 궁합은 찾지 않는다", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const s = make();
+    vi.setSystemTime(new Date("2026-12-01T00:00:00.000Z"));
+    const [a, b, c] = [
+      await s.saveReading({ date: "1994-03-15" }),
+      await s.saveReading({ date: "1991-08-23" }),
+      await s.saveReading({ date: "1988-01-02" }),
+    ];
+    const first = await s.saveMatch(a.id, b.id);
+    expect(await s.findMatchBetween(a.id, b.id)).toEqual(first);
+    expect(await s.findMatchBetween(b.id, a.id)).toEqual(first);
+    expect(await s.findMatchBetween(a.id, c.id)).toBeNull();
+
+    vi.setSystemTime(new Date("2026-12-02T00:00:00.000Z"));
+    const same = [await s.saveMatch(b.id, a.id), await s.saveMatch(a.id, b.id)].sort((x, y) => (x.id < y.id ? 1 : -1));
+    await s.saveMatch(a.id, c.id);
+    expect(await s.findMatchBetween(a.id, b.id)).toEqual(same[0]);
+
+    for (const match of same) await s.deleteMatch(match.id);
+    expect(await s.findMatchBetween(a.id, b.id)).toEqual(first);
+  });
+
   it("궁합 하나만 지우면 두 결과와 다른 궁합은 남는다", async () => {
     const s = make();
     const me = await s.saveReading({ date: "1994-03-15" });

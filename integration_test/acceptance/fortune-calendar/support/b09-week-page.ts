@@ -56,6 +56,7 @@ export const libDbFortuneModule = {
     deleteReading: async (_id: string) => true,
     saveMatch: async (a: string, b: string) => ({ id: "saved", a, b, createdAt: SAVED_AT }),
     listMatchesOf: async () => [],
+    findMatchBetween: async () => null,
     deleteMatch: async () => undefined,
     getMatch: async (id: string) => ({ id, a: `${id}-a`, b: `${id}-b`, createdAt: SAVED_AT }),
     findPurchase: async (productId: string, targetId: string): Promise<Purchase | null> => {

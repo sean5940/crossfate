@@ -133,6 +133,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
   const profileA = buildProfile(crossA, nicknameA, locale);
   const profileB = buildProfile(crossB, nicknameB, locale);
   const profile = buildMatchProfile(reading, { name: nameA, profile: profileA }, { name: nameB, profile: profileB }, locale);
+  const faceOf = ({ typeArt, typeName }: typeof profileA) => ({ art: typeArt, alt: fmt(ui.art.imageAlt, { name: typeName }) });
 
   // 개인 결과의 자기 칸 이름은 태어난 달과 날이 풀린다. 이 화면은 그대로 남에게 보내는 화면이라 계절과 띠로 지은 이름만 보인다.
   const seasonCells = [birthCellSeasonView(a.input, locale), birthCellSeasonView(b.input, locale)] as const;
@@ -439,7 +440,12 @@ export default async function MatchPage({ params, searchParams }: Params) {
           {header}
           <PatchGrid columns={1}>
             {/* 점수 숫자와 게이지는 궁합 유료 항목이라 무료 기간 기록만 그린다. 제목·등급·총평은 늘 보인다. */}
-            <MatchHero profile={profile} t={t} scoreVisible={legacy} />
+            <MatchHero
+              profile={profile}
+              t={t}
+              scoreVisible={legacy}
+              faces={[faceOf(profileA), faceOf(profileB)]}
+            />
             {nextFirst}
             <PeopleStrip profile={profile} cells={seasonCells} />
             {/* 산 궁합을 다시 여는 길은 이 주소뿐이다. 맨 아래에 두면 놓치므로 상단 소개 바로 밑에 둔다. */}
@@ -506,7 +512,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
         {visitorFirst && (
           <VisitorMatchButton
             locale={locale}
-            variant="primary"
+            variant="secondary"
             uxKey={recipientUxKey("02", "visitor_button_end")}
             className="mt-6"
           />

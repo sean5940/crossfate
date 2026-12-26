@@ -94,7 +94,8 @@
     "cityEmpty": "找不到這個城市。請選擇附近的大城市。",
     "placeNote": "會依出生當天當地的時差和日光節約時間來計算。列表裡沒有的話，請選附近的大城市。",
     "placeSource": "城市列表來源 GeoNames（CC BY 4.0）",
-    "pending": "計算中"
+    "pending": "計算中",
+    "sendFailed": "沒有送出。請確認網路連線，再按一次。"
   },
   "loading": {
     "steps": {

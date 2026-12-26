@@ -1,6 +1,6 @@
 {
-  "baseCommit": "f213a50ce2775c69ba25997a5a3657d63816e9aa",
-  "sourceCommit": "f213a50ce2775c69ba25997a5a3657d63816e9aa",
+  "baseCommit": "fb28a72ff0471ea64baef533bc67033a454cbb51",
+  "sourceCommit": "fb28a72ff0471ea64baef533bc67033a454cbb51",
   "referenceTime": "2026-11-17T00:00:00+09:00",
   "nodeVersion": "22.23.4",
   "platform": "darwin",
@@ -84508,34 +84508,34 @@
   "compat": {
     "p01": {
       "ko": {
-        "bodyText": "초대한 사람 x 초대받은 사람두 사람의 유형초대한 사람구름을 딛는 매봄에 온 앞장꾼초대받은 사람알쏭달쏭한 새벽의 제비봄에 온 잔치꾼별명은 태어난 계절과 띠로만 지었어요.??점궁합을 열면 점수와 총평이 나와요.궁합 풀이두 사람이 어떤 일에서 잘 맞고 어떤 일로 부딪히는지궁합 점수와 한 줄 총평여섯 가지 항목에서 잘 맞는 부분과 부딪히는 부분다툼이 났을 때 할 말지금 두 사람이 각각 일을 벌이는 시기인지 다지는 시기인지(두 사람 모두 성별을 넣었을 때)둘이 같이 쓰면 좋은 색과 방향한 사람만 결제하면 같은 링크로 둘 다 볼 수 있음1,000원 (부가세 포함)미리보기 보고 열기상대에게 이 궁합 보내기/match/p01?share=match링크 복사나도 궁합 보기내 결과를 만들고 링크를 보내면 상대는 생년월일만 넣으면 돼요.내 생년월일 넣기"
+        "bodyText": "초대한 사람 x 초대받은 사람두 사람의 유형초대한 사람구름을 딛는 매봄에 온 앞장꾼초대받은 사람알쏭달쏭한 새벽의 제비봄에 온 잔치꾼별명은 태어난 계절과 띠로만 지었어요.??점궁합을 열면 점수와 총평이 나와요.궁합 풀이두 사람이 어떤 일에서 잘 맞고 어떤 일로 부딪히는지궁합 점수와 한 줄 총평여섯 가지 항목에서 잘 맞는 부분과 부딪히는 부분다툼이 났을 때 할 말지금 두 사람이 각각 일을 벌이는 시기인지 다지는 시기인지(두 사람 모두 성별을 넣었을 때)둘이 같이 쓰면 좋은 색과 방향한 사람만 결제하면 같은 링크로 둘 다 볼 수 있음1,000원 (부가세 포함)미리보기 보고 열기상대에게 이 궁합 보내기/match/p01?share=match링크 복사나도 궁합 보기내 생년월일을 넣으면 보낼 링크가 나와요. 상대도 생년월일만 넣으면 돼요.내 생년월일 넣기"
       },
       "en": {
-        "bodyText": "Person A x Person BYour two typesPerson ACloudstride HawkSpring-Born FrontrunnerPerson BDouble Dawn SwallowSpring-Born RingleaderNicknames here come only from the season you were each born in and your zodiac animals.??ptsUnlock to see your score and summary.Send this match/en/match/p01?share=matchCopy linkSee your own matchMake your reading and send the link. The other person only adds a birth date.Enter my birth date"
+        "bodyText": "Person A x Person BYour two typesPerson ACloudstride HawkSpring-Born FrontrunnerPerson BDouble Dawn SwallowSpring-Born RingleaderNicknames here come only from the season you were each born in and your zodiac animals.??ptsUnlock to see your score and summary.Send this match/en/match/p01?share=matchCopy linkSee your own matchAdd your birth date and you get a link to send. The other person only adds theirs.Enter my birth date"
       }
     },
     "p02": {
       "ko": {
-        "bodyText": "초대한 사람 x 초대받은 사람두 사람의 유형초대한 사람구름을 딛는 매봄에 온 앞장꾼초대받은 사람구름을 딛는 매가을에 온 길잡이별명은 태어난 계절과 띠로만 지었어요.??점궁합을 열면 점수와 총평이 나와요.궁합 풀이두 사람이 어떤 일에서 잘 맞고 어떤 일로 부딪히는지궁합 점수와 한 줄 총평여섯 가지 항목에서 잘 맞는 부분과 부딪히는 부분다툼이 났을 때 할 말지금 두 사람이 각각 일을 벌이는 시기인지 다지는 시기인지(두 사람 모두 성별을 넣었을 때)둘이 같이 쓰면 좋은 색과 방향한 사람만 결제하면 같은 링크로 둘 다 볼 수 있음1,000원 (부가세 포함)미리보기 보고 열기상대에게 이 궁합 보내기/match/p02?share=match링크 복사나도 궁합 보기내 결과를 만들고 링크를 보내면 상대는 생년월일만 넣으면 돼요.내 생년월일 넣기"
+        "bodyText": "초대한 사람 x 초대받은 사람두 사람의 유형초대한 사람구름을 딛는 매봄에 온 앞장꾼초대받은 사람구름을 딛는 매가을에 온 길잡이별명은 태어난 계절과 띠로만 지었어요.??점궁합을 열면 점수와 총평이 나와요.궁합 풀이두 사람이 어떤 일에서 잘 맞고 어떤 일로 부딪히는지궁합 점수와 한 줄 총평여섯 가지 항목에서 잘 맞는 부분과 부딪히는 부분다툼이 났을 때 할 말지금 두 사람이 각각 일을 벌이는 시기인지 다지는 시기인지(두 사람 모두 성별을 넣었을 때)둘이 같이 쓰면 좋은 색과 방향한 사람만 결제하면 같은 링크로 둘 다 볼 수 있음1,000원 (부가세 포함)미리보기 보고 열기상대에게 이 궁합 보내기/match/p02?share=match링크 복사나도 궁합 보기내 생년월일을 넣으면 보낼 링크가 나와요. 상대도 생년월일만 넣으면 돼요.내 생년월일 넣기"
       },
       "en": {
-        "bodyText": "Person A x Person BYour two typesPerson ACloudstride HawkSpring-Born FrontrunnerPerson BCloudstride HawkAutumn-Born PathfinderNicknames here come only from the season you were each born in and your zodiac animals.??ptsUnlock to see your score and summary.Send this match/en/match/p02?share=matchCopy linkSee your own matchMake your reading and send the link. The other person only adds a birth date.Enter my birth date"
+        "bodyText": "Person A x Person BYour two typesPerson ACloudstride HawkSpring-Born FrontrunnerPerson BCloudstride HawkAutumn-Born PathfinderNicknames here come only from the season you were each born in and your zodiac animals.??ptsUnlock to see your score and summary.Send this match/en/match/p02?share=matchCopy linkSee your own matchAdd your birth date and you get a link to send. The other person only adds theirs.Enter my birth date"
       }
     },
     "p03": {
       "ko": {
-        "bodyText": "초대한 사람 x 초대받은 사람두 사람의 유형초대한 사람종잡을 수 없는 봄바람 나비여름에 온 궁리꾼초대받은 사람알쏭달쏭한 노을빛 표범봄에 온 귀밝은이별명은 태어난 계절과 띠로만 지었어요.??점궁합을 열면 점수와 총평이 나와요.궁합 풀이두 사람이 어떤 일에서 잘 맞고 어떤 일로 부딪히는지궁합 점수와 한 줄 총평여섯 가지 항목에서 잘 맞는 부분과 부딪히는 부분다툼이 났을 때 할 말지금 두 사람이 각각 일을 벌이는 시기인지 다지는 시기인지(두 사람 모두 성별을 넣었을 때)둘이 같이 쓰면 좋은 색과 방향한 사람만 결제하면 같은 링크로 둘 다 볼 수 있음1,000원 (부가세 포함)미리보기 보고 열기상대에게 이 궁합 보내기/match/p03?share=match링크 복사나도 궁합 보기내 결과를 만들고 링크를 보내면 상대는 생년월일만 넣으면 돼요.내 생년월일 넣기"
+        "bodyText": "초대한 사람 x 초대받은 사람두 사람의 유형초대한 사람종잡을 수 없는 봄바람 나비여름에 온 궁리꾼초대받은 사람알쏭달쏭한 노을빛 표범봄에 온 귀밝은이별명은 태어난 계절과 띠로만 지었어요.??점궁합을 열면 점수와 총평이 나와요.궁합 풀이두 사람이 어떤 일에서 잘 맞고 어떤 일로 부딪히는지궁합 점수와 한 줄 총평여섯 가지 항목에서 잘 맞는 부분과 부딪히는 부분다툼이 났을 때 할 말지금 두 사람이 각각 일을 벌이는 시기인지 다지는 시기인지(두 사람 모두 성별을 넣었을 때)둘이 같이 쓰면 좋은 색과 방향한 사람만 결제하면 같은 링크로 둘 다 볼 수 있음1,000원 (부가세 포함)미리보기 보고 열기상대에게 이 궁합 보내기/match/p03?share=match링크 복사나도 궁합 보기내 생년월일을 넣으면 보낼 링크가 나와요. 상대도 생년월일만 넣으면 돼요.내 생년월일 넣기"
       },
       "en": {
-        "bodyText": "Person A x Person BYour two typesPerson ABlended Spring Breeze ButterflySummer-Born PondererPerson BDouble Dusk LeopardSpring-Born ListenerNicknames here come only from the season you were each born in and your zodiac animals.??ptsUnlock to see your score and summary.Send this match/en/match/p03?share=matchCopy linkSee your own matchMake your reading and send the link. The other person only adds a birth date.Enter my birth date"
+        "bodyText": "Person A x Person BYour two typesPerson ABlended Spring Breeze ButterflySummer-Born PondererPerson BDouble Dusk LeopardSpring-Born ListenerNicknames here come only from the season you were each born in and your zodiac animals.??ptsUnlock to see your score and summary.Send this match/en/match/p03?share=matchCopy linkSee your own matchAdd your birth date and you get a link to send. The other person only adds theirs.Enter my birth date"
       }
     },
     "p04": {
       "ko": {
-        "bodyText": "초대한 사람 x 초대받은 사람두 사람의 유형초대한 사람알쏭달쏭한 불꽃 수탉가을에 온 귀밝은이초대받은 사람종잡을 수 없는 저녁의 두루미여름에 온 궁리꾼별명은 태어난 계절과 띠로만 지었어요.??점궁합을 열면 점수와 총평이 나와요.궁합 풀이두 사람이 어떤 일에서 잘 맞고 어떤 일로 부딪히는지궁합 점수와 한 줄 총평여섯 가지 항목에서 잘 맞는 부분과 부딪히는 부분다툼이 났을 때 할 말지금 두 사람이 각각 일을 벌이는 시기인지 다지는 시기인지(두 사람 모두 성별을 넣었을 때)둘이 같이 쓰면 좋은 색과 방향한 사람만 결제하면 같은 링크로 둘 다 볼 수 있음1,000원 (부가세 포함)미리보기 보고 열기상대에게 이 궁합 보내기/match/p04?share=match링크 복사나도 궁합 보기내 결과를 만들고 링크를 보내면 상대는 생년월일만 넣으면 돼요.내 생년월일 넣기"
+        "bodyText": "초대한 사람 x 초대받은 사람두 사람의 유형초대한 사람알쏭달쏭한 불꽃 수탉가을에 온 귀밝은이초대받은 사람종잡을 수 없는 저녁의 두루미여름에 온 궁리꾼별명은 태어난 계절과 띠로만 지었어요.??점궁합을 열면 점수와 총평이 나와요.궁합 풀이두 사람이 어떤 일에서 잘 맞고 어떤 일로 부딪히는지궁합 점수와 한 줄 총평여섯 가지 항목에서 잘 맞는 부분과 부딪히는 부분다툼이 났을 때 할 말지금 두 사람이 각각 일을 벌이는 시기인지 다지는 시기인지(두 사람 모두 성별을 넣었을 때)둘이 같이 쓰면 좋은 색과 방향한 사람만 결제하면 같은 링크로 둘 다 볼 수 있음1,000원 (부가세 포함)미리보기 보고 열기상대에게 이 궁합 보내기/match/p04?share=match링크 복사나도 궁합 보기내 생년월일을 넣으면 보낼 링크가 나와요. 상대도 생년월일만 넣으면 돼요.내 생년월일 넣기"
       },
       "en": {
-        "bodyText": "Person A x Person BYour two typesPerson ADouble Flame RoosterAutumn-Born ListenerPerson BBlended Evening CraneSummer-Born PondererNicknames here come only from the season you were each born in and your zodiac animals.??ptsUnlock to see your score and summary.Send this match/en/match/p04?share=matchCopy linkSee your own matchMake your reading and send the link. The other person only adds a birth date.Enter my birth date"
+        "bodyText": "Person A x Person BYour two typesPerson ADouble Flame RoosterAutumn-Born ListenerPerson BBlended Evening CraneSummer-Born PondererNicknames here come only from the season you were each born in and your zodiac animals.??ptsUnlock to see your score and summary.Send this match/en/match/p04?share=matchCopy linkSee your own matchAdd your birth date and you get a link to send. The other person only adds theirs.Enter my birth date"
       }
     }
   },
@@ -90851,7 +90851,7 @@
     "integration_test/acceptance/epic-20261102/privacy-page.test.ts": "b685b5538a8b5e53aebe9df4dedf25325893fd1377f26e0241d1ef0a35cf8df6",
     "integration_test/acceptance/epic-20261102/reading-count-perf.test.ts": "0ba67a8a5d4e5643b7e8a2e3970b29215a6c0ae5f87ef480f91256e870d2ad5c",
     "integration_test/acceptance/epic-20261102/reading-count.test.ts": "83bd7030396e2fd21229e4d0308b505f73203751b5dd74f4d13af42d5066ff1e",
-    "integration_test/acceptance/epic-20261102/start-intent.test.ts": "65b08fe36cae1c2facf2213956dfff3557504ebe81d7f4eca6ae4a8fd2658aa7",
+    "integration_test/acceptance/epic-20261102/start-intent.test.ts": "ff12195e744bd028f5ee13eb038002ce21d499c4aebafc8d229d79810df283b9",
     "integration_test/acceptance/epic-20261104/env.test.ts": "68288359c6b413a94320ed7c4305c21818d086fca18a16ceb172f68f382efca4",
     "integration_test/acceptance/epic-20261104/home-card-lint.test.ts": "0cc38128eab95435a5da2937ad3f6d7e78aac770cf4602838301fecc4873f265",
     "integration_test/acceptance/epic-20261104/task1-checkout.test.ts": "c5e6ea08046cddce6548781310da7ee806607c7e65a06e6fc179162389a86e52",
@@ -91132,10 +91132,10 @@
     "test/acceptance/epic-20261102/golden-unchanged.test.tsx": "f0dbde1f7bc89e19823b28ef83760d3a976c21c402f3848dc19dc8337ecc412d",
     "test/acceptance/epic-20261102/home-dashboard.test.tsx": "65727eb9a84bdb62eb405d7bbd220de6dac289b4fd85f71759627b6adc5e51a5",
     "test/acceptance/epic-20261102/notice-fold.test.tsx": "24a8a4c4ad145de3b7a8b3fa4cb69c55c9d1a37778aa34b836b3747f48121f68",
-    "test/acceptance/epic-20261102/start-slot.test.tsx": "e7dce10f1457622568ca4cb92e53a75fffba775ac9ea87e2fa029e7eb8ee0db9",
+    "test/acceptance/epic-20261102/start-slot.test.tsx": "280f1425ee9faa1d14f15a2362026e67562b861884d1d3fc50ade21e950525b8",
     "test/acceptance/epic-20261104/env.test.tsx": "2d50466d6c9cd605edb03b0d5e5ac7592777b1ee511f29417218ad855a2b55c2",
     "test/acceptance/epic-20261104/task1-checkout-golden.test.tsx": "379873812490d1ba7f803286e6704a63fbbc3deceb3f703ee83c5879b2b2cd72",
-    "test/acceptance/epic-20261104/task2-forms-golden.test.tsx": "0eee27efdadb55f717ff29ce8ab0f7de890e60e82ab183920d65117de8d25793",
+    "test/acceptance/epic-20261104/task2-forms-golden.test.tsx": "3bde401a90bd6ed9d9efa6190a6d1a9428347958801107ca7a0155b990b9fb13",
     "test/acceptance/epic-20261104/task2-invite-events.test.tsx": "f0f52a5ed883cdc8d0abbb7333a1949ac9bce82a1c395118bf7e41ea15e23a67",
     "test/acceptance/epic-20261104/task4-selection-golden.test.ts": "ac09f31f053039283f5c456568541153110d30a50396583567af70e656601141",
     "test/acceptance/epic-20261104/task5-match-share.test.tsx": "338e69925e12f9e2f361f71175edc0aca58ec8e395a0e9975569372938c5edfc",
@@ -91233,8 +91233,8 @@
     "test/acceptance/epic-20261220/sound-sync.test.ts": "6c7c8e9542d0a676403cc4c3424e706007f9ab6f186c61b6ff16a66f13db38bf",
     "test/acceptance/fortune-calendar/checkout-screens.test.tsx": "7c4e6af32c1cb8bd942b8fcfa1096ae327f8e254f1e8de10cbc183a0e5ff8d6d",
     "test/acceptance/fortune-calendar/env.test.tsx": "66c6b69ae701a74f2c100cfd76dea889649fc29d6028a4501aad36fe29b7a028",
-    "test/acceptance/fortune-calendar/golden-closed-phase.test.tsx": "2e863cb6c1c4e9f93ca901cb3a4af68615aa9a5017408e10c45509d9da23c830",
-    "test/acceptance/fortune-calendar/golden-non-korean.test.tsx": "22b653efc5545479de94418ba34c9292b18cd6cb802c658cca52730b73e49b50",
+    "test/acceptance/fortune-calendar/golden-closed-phase.test.tsx": "e000ca1921e9868277a7f016526e31ac11672efd1af93694f421be5fddf13f9c",
+    "test/acceptance/fortune-calendar/golden-non-korean.test.tsx": "cba8685eeca8845e57688b4b60aac507894d25ba267730f4137e27595b605b63",
     "test/acceptance/fortune-calendar/group-action-busy.test.tsx": "298f2bedd4b940c3c63fe91ae2c2b64dda3260d99b90d694663ba39cefab638d",
     "test/acceptance/fortune-calendar/group-action-failure.test.tsx": "6c19806fa1b55b0479577049dcfb151c9ffe8a1a9bbff8606cb1d07f162b3b21",
     "test/acceptance/fortune-calendar/group-confirm-dialog.test.tsx": "eb18a41c8d1f7cd04708f9a2bda0924303f99f4d2b1875cd9baff9c87e2d6371",
@@ -91377,7 +91377,7 @@
     "test/acceptance/scripts-smoke-mjs-db/ga4-baseline.test.tsx": "f0e923dc87c7b5a2af082135c725eaeb9a906e3da1fbeaa07a34261f2c90fb92",
     "test/acceptance/seo-geo-aeo/env.test.tsx": "d12b7ecef4e25d19df6f05f28c73f7bb983da5ae71d8832c084028e8a347c14b",
     "test/acceptance/seo-geo-aeo/golden-body-text.test.ts": "754dfb6cc88bc4219806aa1195f2fbb916344051ab6a88bb8367cd1b3a52ddb6",
-    "test/acceptance/seo-geo-aeo/golden-private.test.ts": "54d640292c3a7926c6378454c8c91390104c13a653d4364c5710e1493b50b8be",
+    "test/acceptance/seo-geo-aeo/golden-private.test.ts": "9b840b341d9a314fe8265f26cd978104731c048cc1247f9f5e23f74f189ea40c",
     "test/acceptance/seo-geo-aeo/guide-components.test.tsx": "f0ae1a450987f0872e6ed952c12ed3290ccc5704ba3b5ca856320990ac85507d",
     "test/acceptance/svg-css-8-280ms/env.test.ts": "a2667fab6a74673b264286d09840029a40d6ddfd5a15ac9de5a3efaa5dcc0cf3",
     "test/acceptance/svg-css-8-280ms/env.test.tsx": "daa77d46e3bf1d2a413d719752d164eff8ef441035d0c4dbeba3599bdc2e4843",

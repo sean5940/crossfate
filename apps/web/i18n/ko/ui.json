@@ -94,7 +94,8 @@
     "cityEmpty": "찾는 도시가 없어요. 가까운 큰 도시를 골라 주세요.",
     "placeNote": "태어난 날 그곳의 시차와 서머타임까지 따져서 계산해요. 목록에 없으면 가까운 큰 도시를 골라 주세요.",
     "placeSource": "도시 목록 출처 GeoNames (CC BY 4.0)",
-    "pending": "계산하는 중"
+    "pending": "계산하는 중",
+    "sendFailed": "보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."
   },
   "loading": {
     "steps": {

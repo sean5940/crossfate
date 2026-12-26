@@ -92,6 +92,10 @@ function toReading(row: ReadingRow): StoredReading {
   };
 }
 
+function toMatch(row: MatchRow): StoredMatch {
+  return { id: row.id, a: row.reading_a, b: row.reading_b, createdAt: row.created_at };
+}
+
 function toPurchase(row: PurchaseRow): Purchase {
   return {
     id: row.id,
@@ -175,9 +179,7 @@ export function d1Store(db: D1Database): Store {
         )
         .bind(id)
         .first<MatchRow>();
-      return row
-        ? { id: row.id, a: row.reading_a, b: row.reading_b, createdAt: row.created_at }
-        : null;
+      return row ? toMatch(row) : null;
     },
 
     async listMatchesOf(readingId: string, limit: number) {
@@ -203,6 +205,19 @@ export function d1Store(db: D1Database): Store {
           b: toReading({ id: row.b_id, nickname: row.b_nickname, input: row.b_input, created_at: row.b_created_at }),
         }),
       );
+    },
+
+    async findMatchBetween(a: string, b: string) {
+      const row = await db
+        .prepare(
+          `select id, reading_a, reading_b, created_at from matches
+           where (reading_a = ? and reading_b = ?) or (reading_a = ? and reading_b = ?)
+           order by created_at desc, id desc
+           limit 1`,
+        )
+        .bind(a, b, b, a)
+        .first<MatchRow>();
+      return row ? toMatch(row) : null;
     },
 
     async deleteMatch(id: string) {

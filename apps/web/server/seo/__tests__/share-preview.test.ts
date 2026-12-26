@@ -15,7 +15,7 @@ import { listShareCards, maxBytesOf, type ShareManifest } from "@/scripts/share-
 import { SITE_LOCALES } from "../locales";
 import { listPublicPages, type PublicPageKind } from "../public-pages";
 import { SHARE_PREVIEW_SIZE, shareTitle } from "../share-card";
-import { birthSharePreview, shareCardOf, sharePreview } from "../share-cards";
+import { birthSharePreview, inviteShareCard, shareCardOf, sharePreview } from "../share-cards";
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -159,6 +159,12 @@ describe("공유 미리보기", () => {
     const preview = birthSharePreview("ko", "설명", "/birth");
     expect(imageOf(preview).url).toMatch(/^\/og\/ko\/birth\.jpg\?v=/);
     expect(preview.openGraph).toMatchObject({ url: "/birth", title: getMessages("ko").ui.birth.submit, description: "설명" });
+  });
+
+  it("궁합 초대 그림은 궁합판 글이 있는 언어에만 있고 나머지는 기본 그림이다", () => {
+    const files = Object.fromEntries(SITE_LOCALES.map((locale) => [locale, inviteShareCard(locale).file]));
+    expect(files).toEqual({ ko: "invite", en: "invite", ja: "invite", "zh-hant": "home", th: "home", vi: "home" });
+    expect(inviteShareCard("ko")).toMatchObject({ title: "나랑 제일 잘\n맞는 사람은?", line: "가입 없이 바로 봐요" });
   });
 
   it("제목 끝의 서비스 이름만 뗀다", () => {

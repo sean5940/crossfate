@@ -94,7 +94,8 @@
     "cityEmpty": "Không có thành phố bạn tìm. Hãy chọn một thành phố lớn ở gần.",
     "placeNote": "Chúng tôi tính theo múi giờ và giờ mùa hè của nơi đó vào ngày bạn sinh. Nếu không có trong danh sách, hãy chọn thành phố lớn ở gần.",
     "placeSource": "Nguồn danh sách thành phố: GeoNames (CC BY 4.0)",
-    "pending": "Đang tính"
+    "pending": "Đang tính",
+    "sendFailed": "Chưa gửi được. Hãy kiểm tra kết nối mạng rồi nhấn lại."
   },
   "loading": {
     "steps": {

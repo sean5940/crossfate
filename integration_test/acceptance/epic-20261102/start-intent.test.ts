@@ -11,6 +11,10 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import InvitePage from "@/app/[locale]/invite/[id]/page";
+import { formUxKey } from "@/components/forms/PrivacySummary";
+import { friendBoardUxKey } from "@/components/invite/ux-key";
+import { withI18nProvider } from "@/components/open-step/refund-policy-page";
 import { birthPageElement, submitBirthForm } from "@/components/start-intent/birth-flow";
 import { getStartIntentMessages } from "@/components/start-intent/messages";
 import { resultPageWithStartElement } from "@/components/start-intent/result-start-element";
@@ -18,7 +22,7 @@ import { homeCardHref } from "@/components/home/home-cards";
 import { isLocaleEnabled } from "@/i18n/config";
 import { d1Store, type D1Database } from "@/lib/db/d1";
 import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
-import { parseStartIntent, resultPathAfterBirth } from "@/lib/start-intent";
+import { parseStartIntent, pathAfterBirth } from "@/lib/start-intent";
 
 import { found, settle } from "../open-to-unlock/support/assert-helpers";
 import { resetContextParts, restoreEnv, stubEnglishEnv, useOwnerOf, useStranger } from "./support/context-parts";
@@ -60,6 +64,7 @@ vi.mock("@/app/actions", () => ({
   deleteMyMatch: async () => undefined,
   deleteMyReading: async () => undefined,
   createMatch: async () => undefined,
+  matchWithMine: async () => undefined,
 }));
 vi.mock("@/server/purchases/purchase-store", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -110,6 +115,13 @@ async function submit(locale: "ko" | "en", start: string): Promise<{ resultId: s
   return submitted.value;
 }
 
+const SEND_LINK = formUxKey("06", "send_link_share");
+const MY_RESULT = friendBoardUxKey("01", "my_result");
+
+async function invitePage(locale: "ko" | "en", id: string) {
+  return withI18nProvider(locale, await InvitePage({ params: Promise.resolve({ locale, id }) }));
+}
+
 /** 시작 자리가 접힌 구획 안에 있으면 그 구획 제목(`aria-controls` 로 가리키는 단추)이 펼쳐져 있어야 한다. */
 function expectSlotNotCollapsed(document: Document, slot: Element): void {
   expect(isInFoldedArea(slot), "시작 자리는 접힌 영역 밖").toBe(false);
@@ -140,7 +152,7 @@ describe("시작 표시", () => {
 
     const submitted = await submit("ko", "group");
     expect(await readingCount(), "제출 뒤 개인 결과 수").toBe(before + 1);
-    expect(submitted.location).toBe(resultPathAfterBirth("ko", submitted.resultId, "group"));
+    expect(submitted.location).toBe(pathAfterBirth("ko", submitted.resultId, "group"));
     expect(submitted.location).toBe(`/result/${submitted.resultId}?start=group`);
 
     // 컨트롤: 소유 쿠키와 시작 인자 없음에서 그룹 만들기 버튼이 있다.
@@ -170,7 +182,8 @@ describe("시작 표시", () => {
     expect(byKey(stranger, epicKey("03.start_heading"))).toBeNull();
   });
 
-  it("TC-epic-20261102-006 궁합 카드로 들어와 생년월일을 내면 결과 1건이 생기고 결과 화면이 궁합 초대 자리를 시작 자리로 감싼다", async () => {
+  // 궁합판이 생긴 뒤(2026-12-26, ADR-0135) 궁합으로 시작한 사람은 결과 화면을 거치지 않고 보낼 링크가 있는 자기 초대 화면으로 간다.
+  it("TC-epic-20261102-006 궁합 카드로 들어와 생년월일을 내면 결과 1건이 생기고 보낼 링크와 내 운세로 가는 길이 있는 초대 화면으로 간다", async () => {
     await assertHead();
 
     for (const locale of ["ko", "en"] as const) {
@@ -182,25 +195,27 @@ describe("시작 표시", () => {
       const intent = found(byKey(birth, epicKey("02.intent_form")), `${locale} 02.intent_form`);
       expect(textOfKey(intent, epicKey("02.intent_title"))).toBe(START_COPY[locale].match.birthTitle);
       expect(intent.querySelectorAll('input[name="start"][value="match"]'), `${locale} 숨은 start 칸`).toHaveLength(1);
+      expect(found(intent.querySelector('button[type="submit"]'), `${locale} 폼 단추`).textContent).toBe(START_COPY[locale].match.submit);
+      // 링크를 받은 친구가 보는 이름이라 닉네임이 어디에 보이는지 알린다.
+      expect(found(intent.querySelector("#nickname-hint"), `${locale} 닉네임 안내`).textContent).toBe(START_COPY[locale].match.nicknameHint);
 
       const submitted = await submit(locale, "match");
       expect(await readingCount(), `${locale} 제출 뒤 개인 결과 수`).toBe(before + 1);
-      expect(submitted.location).toBe(resultPathAfterBirth(locale, submitted.resultId, "match"));
-      expect(submitted.location).toBe(`${base}/result/${submitted.resultId}?start=match`);
+      expect(submitted.location).toBe(`${base}/invite/${submitted.resultId}`);
 
       useOwnerOf(submitted.resultId);
-      // 컨트롤: 시작 인자 없이도 궁합 초대 자리는 있다.
+      // 컨트롤: 개인 운세로 시작한 사람은 전처럼 결과 화면에서 궁합 초대 자리를 만난다.
       const plain = await renderDoc(`${locale} 시작 인자 없는 결과`, () => resultPageWithStartElement(locale, submitted.resultId));
       expect(findMatchInvite(plain, submitted.resultId), `${locale} 컨트롤: 궁합 초대 자리`).not.toBeNull();
 
-      const result = await renderDoc(`${locale} 결과`, () => resultPageWithStartElement(locale, submitted.resultId, "match"));
-      const slots = allByKey(result, epicKey("03.start_slot"));
-      expect(slots, `${locale} 03.start_slot 수`).toHaveLength(1);
-      const slot = found(slots[0], `${locale} 03.start_slot`);
-      expect(textOfKey(result, epicKey("03.start_heading"))).toBe(START_COPY[locale].match.slotHeading);
-      const invite = found(findMatchInvite(slot, submitted.resultId), `${locale} 시작 자리 안 궁합 초대 자리`);
-      expect(isInFoldedArea(invite), `${locale} 궁합 초대 자리는 접힌 영역 밖`).toBe(false);
-      expectSlotNotCollapsed(result, slot);
+      const board = await renderDoc(`${locale} 초대 화면`, () => invitePage(locale, submitted.resultId));
+      expect(byKey(board, SEND_LINK), `${locale} 보내기 단추`).not.toBeNull();
+      expect(found(byKey(board, MY_RESULT), `${locale} 내 운세 보기`).getAttribute("href")).toBe(`${base}/result/${submitted.resultId}`);
+
+      useStranger();
+      const stranger = await renderDoc(`${locale} 다른 브라우저의 초대 화면`, () => invitePage(locale, submitted.resultId));
+      expect(byKey(stranger, SEND_LINK), `${locale} 다른 브라우저의 보내기 단추`).toBeNull();
+      expect(byKey(stranger, MY_RESULT), `${locale} 다른 브라우저의 내 운세 보기`).toBeNull();
     }
   });
 

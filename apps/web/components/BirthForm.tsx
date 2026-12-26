@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useRef, useState, type ReactNode } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { FormState } from "@/app/actions";
 import { useI18n } from "@/i18n/client";
@@ -12,6 +12,7 @@ import { formatBirthDate, formatBirthTime } from "@/lib/inputFormat";
 import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
 
 import { BirthConsent, type BirthConsentProps } from "./forms/BirthConsent";
+import { sendForm } from "./forms/send-form";
 import { useInjectedFormAction } from "./invite/InviteFormClient";
 import { LoadingScreen } from "./LoadingScreen";
 import { KR_CAPTION, KR_LABEL } from "./newyear/kr-ui";
@@ -34,6 +35,8 @@ interface Props {
   nicknameLabel?: string;
   /** 닉네임 칸 아래 안내다. 이 이름이 누구에게 보이는지 적는다. */
   nicknameHint?: string;
+  /** 기다리는 화면의 안내다. 넘기지 않으면 곧 결과나 궁합이 나온다고 말한다. */
+  waitHint?: string;
   /**
    * 인수 시험이 요소를 찾는 data-ux-key 값. 넘기지 않으면 속성을 달지 않는다.
    * `submit` 은 버튼에, `submitText` 는 버튼 안 글자에 단다. 한 요소에 Key 를 둘 달 수 없어 옛 Key 를 글자로 옮길 때 쓴다.
@@ -66,6 +69,7 @@ export function BirthForm({
   inviterId,
   nicknameLabel,
   nicknameHint,
+  waitHint,
   uxKeys,
   extraFields,
   heading,
@@ -82,6 +86,7 @@ export function BirthForm({
   if (!run) throw new Error("BirthForm 은 action 을 받거나 InviteFormClient 안에서 그려야 합니다");
   const dateRef = useRef<HTMLInputElement>(null);
   const timeRef = useRef<HTMLInputElement>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
   // 만세력·오늘의 일진·택일이 있는 언어에서만 옮긴다. 초대받은 사람의 폼은 개인 결과 폼이 아니라 옮기지 않는다.
   const carriesBirth = isAppLocale(locale) && !inviterId;
   const [state, formAction, pending] = useActionState<FormState, FormData>(
@@ -89,7 +94,7 @@ export function BirthForm({
       const carrying = carriesBirth ? import("@/lib/date-tools/carry-birth").catch(() => null) : null;
       let next: FormState;
       try {
-        next = await run(prev, formData);
+        next = await sendForm(run, prev, formData, t.sendFailed);
       } catch (error) {
         // 결과로 넘어갈 때 서버 액션은 이동 신호를 던진다. 되돌아온 폼(오류 문구)은 여기 오지 않아 옮기지 않는다.
         void carrying?.then((carry) => carry?.carryBirth(formData));
@@ -114,6 +119,24 @@ export function BirthForm({
   const [missingConsents, setMissingConsents] = useState<readonly BirthConsentField[]>([]);
   // 한 요소에 Key 를 하나만 달 수 있어 나이 거절일 때는 나이 안내 Key 가 오류 Key 를 대신한다.
   const isUnderAge = minAge != null && underAgeNotice !== undefined && state.error === underAgeNotice;
+
+  // 칸을 짚지 않는 오류는 누른 단추 바로 아래에 알린다. 실패할 때마다 그 글로 옮겨 가 아래 막대에 가리지 않고 다시 읽히게 한다.
+  const failedWhole = state.error !== undefined && state.errorField === undefined;
+  useEffect(() => {
+    if (failedWhole) errorRef.current?.focus();
+  }, [state, failedWhole]);
+  const errorText = state.error && (
+    <p
+      id="birth-error"
+      ref={errorRef}
+      tabIndex={-1}
+      data-ux-key={isUnderAge ? AGE_LIMIT_OFF_UX_KEYS.underAgeNotice : uxKeys?.error}
+      role={isUnderAge || uxKeys?.error || state.errorField === "consent" ? "alert" : undefined}
+      className={FIELD_ERROR_CLASS}
+    >
+      {state.error}
+    </p>
+  );
 
   return (
     <form
@@ -313,16 +336,7 @@ export function BirthForm({
         )}
       </div>
 
-      {state.error && (
-        <p
-          id="birth-error"
-          data-ux-key={isUnderAge ? AGE_LIMIT_OFF_UX_KEYS.underAgeNotice : uxKeys?.error}
-          role={isUnderAge || uxKeys?.error || state.errorField === "consent" ? "alert" : undefined}
-          className={FIELD_ERROR_CLASS}
-        >
-          {state.error}
-        </p>
-      )}
+      {!failedWhole && errorText}
 
       {notice}
 
@@ -339,6 +353,8 @@ export function BirthForm({
         <span data-ux-key={uxKeys?.submitText}>{pending ? t.pending : submitLabel}</span>
       </Button>
 
+      {failedWhole && errorText}
+
       {/* 서버가 오류 문구와 넘어갈 주소를 이 언어로 만든다. */}
       <input type="hidden" name="locale" value={locale} />
       {extraFields}
@@ -346,7 +362,7 @@ export function BirthForm({
 
       {/* 저장하고 결과 페이지로 넘어가 계산이 끝날 때까지 덮어 둔다.
           입력이 잘못돼 되돌아오면 pending 이 풀리며 사라진다. */}
-      {pending && <LoadingScreen variant={inviterId ? "match" : "reading"} />}
+      {pending && <LoadingScreen variant={inviterId ? "match" : "reading"} hint={waitHint} />}
     </form>
   );
 }

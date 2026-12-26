@@ -86,6 +86,7 @@ export const libDbAdModule = {
     deleteReading: async () => true,
     saveMatch: async (a: string, b: string) => ({ id: "saved", a, b, createdAt: SAVED_AT }),
     listMatchesOf: async () => [],
+    findMatchBetween: async () => null,
     deleteMatch: async () => undefined,
     getMatch: async (id: string) => matches.get(id) ?? null,
     findPurchase: async () => null,

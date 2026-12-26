@@ -61,6 +61,7 @@ vi.mock("@/lib/db", async (importOriginal) => ({
       return row;
     },
     listMatchesOf: async () => [],
+    findMatchBetween: async () => null,
     deleteMatch: async () => undefined,
     getMatch: async (id: string) => world.matches.get(id) ?? null,
     deleteReading: async () => true,

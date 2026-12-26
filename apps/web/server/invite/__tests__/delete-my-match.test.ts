@@ -73,7 +73,7 @@ function send(fields: Record<string, string>) {
 /** 가온의 초대 화면에 모인 사람과 자리에 든 이름이다. */
 async function shown() {
   const board = await loadFriendBoard(held.readings.ga, { locale: "ko", someone: "이름을 안 적은 사람", inviter: "초대한 사람" });
-  return { people: board!.people.map((p) => p.name), slots: new Set(board!.slots.flatMap((s) => s.names)) };
+  return { people: board!.people.map((p) => p.name), slots: new Set(board!.slots.flatMap((s) => s.people.map((p) => p.name))) };
 }
 
 beforeEach(() => {

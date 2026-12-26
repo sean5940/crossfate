@@ -75,7 +75,7 @@ import { genderPickView } from "@/lib/genderPick";
 import { findUnlockedPurchase } from "@/lib/purchase";
 import { receiptBusiness, receiptForOwner } from "@/lib/receipt";
 import { isOwner } from "@/lib/ownership";
-import { asAppLocale, parseStartIntent, resolveStartSlot, START_INTENT_PARAM } from "@/lib/start-intent";
+import { asAppLocale, parseStartIntent, START_INTENT_PARAM } from "@/lib/start-intent";
 import { getReading } from "@/lib/store";
 import { toSlug } from "@/lib/typeSlug";
 import { adOfferIncludes, withoutPriceSegments } from "@/server/ad-unlock/offer-copy";
@@ -164,14 +164,10 @@ export default async function ResultPage({ params, searchParams }: Params) {
     yearView = await getResultYearView(id, now, { year: stringOf(query?.year), paid: stringOf(query?.paid) }, undefined, locale);
   }
 
-  // 카드에서 넘어온 시작 표시다. 기존 자리가 있을 때만 그 자리를 시작 자리로 감싼다.
   const appLocale = asAppLocale(locale);
-  const startIntent = appLocale === null ? null : parseStartIntent(query?.[START_INTENT_PARAM], appLocale);
-  const startMessages = appLocale !== null && startIntent !== null ? getStartIntentMessages(appLocale, startIntent) : null;
-  // 궁합 초대 자리(결과 아래 링크)는 늘 그려지므로 시작 표시가 궁합이면 늘 감싼다.
-  const matchSlot =
-    resolveStartSlot({ intent: startIntent, hasGroupSlot: false, hasMatchInviteSlot: true }) === "match" &&
-    startMessages !== null;
+  // 그룹 카드에서 넘어온 시작 표시다. 궁합 카드로 온 사람은 이 화면을 거치지 않는다.
+  const groupStart =
+    appLocale !== null && parseStartIntent(query?.[START_INTENT_PARAM], appLocale) === "group" ? getStartIntentMessages(appLocale, "group") : null;
 
   // 올해 단계가 열렸으면 운세 요약의 글을 fortune-calendar 올해 글로 바꾼다. 조립 모델은 출처(source)를 쓰지 않아
   // 첫 항목의 출처를 그대로 재사용해도 안전하다. 모델이 출처를 쓰게 되면 이 교체를 다시 봐야 한다.
@@ -193,13 +189,10 @@ export default async function ResultPage({ params, searchParams }: Params) {
     const keptPaid = parsePaidMarker(stringOf(query?.paid));
     if (groupArea !== null) {
       const groupAreaView = <GroupArea resultId={id} locale={locale} links={groupArea.links} copy={calendarCopy} />;
-      const groupSlot =
-        resolveStartSlot({ intent: startIntent, hasGroupSlot: true, hasMatchInviteSlot: false }) === "group" &&
-        startMessages !== null;
       // 그룹 자리는 다음 행동 덩어리의 끝에 둔다(ADR-0029 2.1). 그룹 카드로 들어왔으면 시작 자리로 감싸
       // 들어온 목적인 그룹 만들기 버튼을 바로 알아보게 한다(TC-epic-20261102-004).
-      groupBlock = groupSlot ? (
-        <StartSlot intent="group" heading={startMessages.slotHeading}>
+      groupBlock = groupStart ? (
+        <StartSlot heading={groupStart.slotHeading}>
           {groupAreaView}
         </StartSlot>
       ) : (
@@ -563,13 +556,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
           <>
             {/* 읽기 본문이 끝난 자리다. */}
             <CalculationBasisNotice locale={appLocaleOf(locale)} />
-            {matchSlot ? (
-              <StartSlot intent="match" heading={startMessages.slotHeading}>
-                {nextActions}
-              </StartSlot>
-            ) : (
-              nextActions
-            )}
+            {nextActions}
 
             {/* 날짜 화면 셋은 모든 언어에, 신년 화면은 번역을 마친 언어에 있다. */}
             {appLocale !== null && (

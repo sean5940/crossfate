@@ -94,7 +94,8 @@
     "cityEmpty": "找不到这个城市。请选附近的大城市。",
     "placeNote": "我们会按出生当天当地的时差和夏令时来计算。列表里没有的话，请选附近的大城市。",
     "placeSource": "城市列表来源：GeoNames（CC BY 4.0）",
-    "pending": "正在计算"
+    "pending": "正在计算",
+    "sendFailed": "没有发送成功。请检查网络连接，再按一次。"
   },
   "loading": {
     "steps": {

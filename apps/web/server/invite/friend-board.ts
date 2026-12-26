@@ -1,12 +1,13 @@
 /**
  * 초대 링크 하나로 모인 궁합을 만든 사람에게 보일 꼴로 만든다.
- * 상대의 생년월일과 결과 아이디는 밖으로 내보내지 않는다. 이름과 갈래와 궁합 아이디만 나간다.
+ * 상대의 생년월일과 결과 아이디는 밖으로 내보내지 않는다. 이름과 갈래와 궁합 아이디와 유형 그림 이름만 나간다.
+ * 그림은 유형 서른두 가지 가운데 하나를 말할 뿐이다. 태어난 계절과 띠가 담긴 별명은 내보내지 않는다.
  * 예외는 `elsewhere` 하나다. 내가 시험 삼아 넣은 링크의 아이디라 이 브라우저가 이미 아는 값이다.
  */
-import { crossRead } from "@crossfate/axes";
+import { crossRead, typeKeyOf } from "@crossfate/axes";
 import { computeAll } from "@crossfate/engines";
 import { matchRead, pickBoard, type BoardAxis, type BoardLine } from "@crossfate/match";
-import { honor, type Locale } from "@crossfate/narrate";
+import { honor, typeNames, type Locale } from "@crossfate/narrate";
 
 import { cleanNickname } from "@/lib/nickname";
 import { ownedIdsFromCookieHeader } from "@/lib/ownership";
@@ -14,18 +15,20 @@ import { listMatchesOf, type MatchWithReadings, type StoredReading } from "@/lib
 import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 import { readRequestCookieHeader } from "@/server/result-view/request-cookie";
 
-import { FRIEND_BOARD_LIMIT, isMyTest, personKey } from "./same-person";
+import { FRIEND_BOARD_LIMIT, friendsOf, isMyTest } from "./same-person";
 
 export interface FriendBoardPerson {
   matchId: string;
   name: string;
+  /** 유형 그림 이름(`mist-fox.webp` 꼴)이다. */
+  art: string;
   line: BoardLine;
 }
 
 export interface FriendBoard {
   /** 최근에 본 사람부터다. 내 시험은 빼고 두 번 넣은 사람은 한 번만 센다. */
   people: FriendBoardPerson[];
-  slots: { axis: BoardAxis; names: string[] }[];
+  slots: { axis: BoardAxis; people: Pick<FriendBoardPerson, "name" | "art">[] }[];
   /** 읽을 수 있는 만큼 꽉 채워 읽었다. 더 오래된 궁합은 셈에 들지 않는다. */
   capped: boolean;
   /**
@@ -65,21 +68,8 @@ export function buildFriendBoard(
   owned: ReadonlySet<string>,
   names: FriendBoardNames,
 ): FriendBoard {
-  const seen = new Set<string>();
-  const kept: { match: MatchWithReadings; other: StoredReading; invitedMe: boolean }[] = [];
-  let testedAt: string | null = null;
-  for (const match of matches) {
-    const invitedMe = match.a.id !== me.id;
-    const other = invitedMe ? match.a : match.b;
-    if (isMyTest(me, other, owned)) {
-      if (invitedMe) testedAt ??= match.a.id;
-      continue;
-    }
-    const person = personKey(other);
-    if (seen.has(person)) continue;
-    seen.add(person);
-    kept.push({ match, other, invitedMe });
-  }
+  const kept = friendsOf(me, matches, owned);
+  const testedAt = matches.find(({ a }) => a.id !== me.id && isMyTest(me, a, owned))?.a.id ?? null;
 
   const shown = numberSameNames(
     kept.map(({ other, invitedMe }) => {
@@ -88,20 +78,21 @@ export function buildFriendBoard(
       return invitedMe ? names.inviter : names.someone;
     }),
   );
-  const nameOf = new Map(kept.map(({ match }, i) => [match.id, shown[i]!]));
 
   const mine = crossRead(computeAll(me.input, FIXED_READING_REFERENCE_TIME));
+  const theirs = kept.map(({ other }) => crossRead(computeAll(other.input, FIXED_READING_REFERENCE_TIME)));
   const picked = pickBoard(
-    kept.map(({ match, other }) => ({
-      id: match.id,
-      createdAt: match.createdAt,
-      reading: matchRead(mine, crossRead(computeAll(other.input, FIXED_READING_REFERENCE_TIME))),
-    })),
+    kept.map(({ match }, i) => ({ id: match.id, createdAt: match.createdAt, reading: matchRead(mine, theirs[i]!) })),
+  );
+
+  const types = typeNames(names.locale);
+  const faceOf = new Map(
+    kept.map(({ match }, i) => [match.id, { name: shown[i]!, art: types[typeKeyOf(theirs[i]!.verdicts)]!.art }]),
   );
 
   return {
-    people: kept.map(({ match }) => ({ matchId: match.id, name: nameOf.get(match.id)!, line: picked.lines[match.id]! })),
-    slots: picked.slots.map(({ axis, ids }) => ({ axis, names: ids.map((id) => nameOf.get(id)!) })),
+    people: kept.map(({ match }) => ({ matchId: match.id, ...faceOf.get(match.id)!, line: picked.lines[match.id]! })),
+    slots: picked.slots.map(({ axis, ids }) => ({ axis, people: ids.map((id) => faceOf.get(id)!) })),
     capped: matches.length >= FRIEND_BOARD_LIMIT,
     elsewhere: kept.length === 0 ? testedAt : null,
   };

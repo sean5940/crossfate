@@ -9,7 +9,7 @@ import { ZODIAC_MATCH_LOCALES } from "@/i18n/zodiac-match-locales";
 import { SITE_LOCALES, type SiteLocale } from "@/server/seo/locales";
 import { listPublicPages } from "@/server/seo/public-pages";
 import { defaultShareCard, shareCardHash, shareCardPath, type ShareCard } from "@/server/seo/share-card";
-import { birthShareCard, dayShareCard, nameShareCard, pairShareCard, shareCardOf } from "@/server/seo/share-cards";
+import { birthShareCard, dayShareCard, inviteShareCard, nameShareCard, pairShareCard, shareCardOf } from "@/server/seo/share-cards";
 
 /** 그림 한 장의 크기 한도다. */
 export const SHARE_PREVIEW_MAX_BYTES = 60_000;
@@ -49,6 +49,7 @@ export function listShareCards(): readonly ShareCardFile[] {
   for (const locale of SITE_LOCALES) {
     add(defaultShareCard(locale), locale);
     add(birthShareCard(locale), locale);
+    add(inviteShareCard(locale), locale);
     if (isAppLocale(locale)) for (const stem of STEMS) add(dayShareCard(stem, locale), locale);
   }
   for (const locale of KOREAN_NAME_INDEXED_LOCALES) for (const name of KOREAN_NAMES) add(nameShareCard(name, locale), locale);

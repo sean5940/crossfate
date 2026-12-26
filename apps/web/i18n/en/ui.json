@@ -45,7 +45,7 @@
     "systemMore": "More about {name}",
     "matchTitle": "Couple compatibility, too",
     "match": [
-      "Once you've seen your results, send a link, and the other person only has to enter their date of birth. You'll see the compatibility score, where you click and where you clash. It's all free, and you'll both be able to see it.",
+      "Add your birth date and you get a link to send. The other person only has to enter theirs. You'll see the compatibility score, where you click and where you clash. It's all free, and you'll both be able to see it.",
       "Being alike isn't automatically a good thing. Deciding who takes the lead works better when you're different, but how you spend money works better when you're the same. Your compatibility results note, for each area, whether being alike or being different is the better fit."
     ],
     "faqTitle": "Frequently asked questions",
@@ -94,7 +94,8 @@
     "cityEmpty": "We couldn't find that city. Pick the nearest large city.",
     "placeNote": "We account for that place's time zone and daylight saving time on the day you were born. If your city isn't listed, pick the nearest large city.",
     "placeSource": "City list from GeoNames (CC BY 4.0)",
-    "pending": "Calculating"
+    "pending": "Calculating",
+    "sendFailed": "That didn't go through. Check your connection and try again."
   },
   "loading": {
     "steps": {

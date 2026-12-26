@@ -12,6 +12,11 @@ export function friendBoardCopy(locale: string): FriendBoardCopy {
   return COPY[locale === "ja" ? "ja" : copyLocaleOf(locale)];
 }
 
+/** 그 언어로 쓴 글이 있는가. `friendBoardCopy` 는 없는 언어에 영어를 주므로 그 값으로는 알 수 없다. */
+export function hasFriendBoardCopy(locale: string): boolean {
+  return Object.hasOwn(COPY, locale);
+}
+
 export type SendCopy = Pick<FriendBoardCopy, "send" | "copyAria" | "linkCopied" | "textCopied" | "copyFailed">;
 
 /** 보내기 단추가 쓰는 글만 고른다. 통째로 넘기면 다른 화면의 글까지 브라우저로 간다. */

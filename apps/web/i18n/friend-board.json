@@ -3,7 +3,9 @@
     "title": "이럴 땐 누구랑",
     "leadNone": "링크 하나를 여러 친구에게 보내 보세요. 한 명씩 들어올 때마다 이름이 채워져요. 모인 친구는 나만 볼 수 있어요.",
     "leadOne": "{name:과} 궁합을 봤어요. 같은 링크를 다른 친구들에게도 보내 보세요.",
-    "leadMany": "지금까지 {count}명과 궁합을 봤어요. 최근에 본 사람: {name}",
+    "leadMany": "지금까지 {count}명과 궁합을 봤어요.",
+    "latest": "최근에 본 사람: {name}",
+    "myResult": "내 운세 보기",
     "elsewhere": "친구들은 링크를 처음 만든 브라우저에 모여 있어요.",
     "openOutside": "원래 쓰던 브라우저로 열기",
     "ownLinkAsk": "내가 보낸 링크예요?",
@@ -52,20 +54,33 @@
     "guestTellText": "우리 궁합 나왔어요. 같이 봐요.",
     "guestNote": "{name}도 이 궁합을 볼 수 있어요. 내 링크를 받은 사람은 내 닉네임과 유형과 풀이를 볼 수 있어요. 유형 별명은 태어난 날과 띠로 정해지니 보여 줄 사람에게만 보내 주세요.",
     "resultButton": "친구들과 궁합 보기",
+    "cardTitle": "나랑 제일 잘\n맞는 사람은?",
     "deleteMatch": {
       "summary": "이 궁합만 지우기",
-      "body": "두 사람 모두 이 궁합을 더는 볼 수 없어요. 각자의 결과와 다른 궁합은 남아요. 되돌릴 수 없어요.",
+      "body": "이 사람과 본 궁합을 지워요. 두 사람 모두 더는 볼 수 없어요. 각자의 결과와 다른 사람과 본 궁합은 남아요. 되돌릴 수 없어요.",
       "submit": "이 궁합 지우기"
     },
     "deleteMine": {
       "summary": "내 결과 지우기"
+    },
+    "home": {
+      "friends": { "title": "이럴 땐 누구랑", "desc": "지금까지 {count}명과 궁합을 봤어요" },
+      "result": { "title": "전에 본 결과", "desc": "이 브라우저에서 만든 결과를 다시 열어요" }
+    },
+    "oneTap": {
+      "notice": "전에 넣은 생년월일로 바로 볼 수 있어요. 초대한 사람은 내 닉네임과 유형과 둘의 궁합을 다른 친구들 것과 나란히 봐요. 유형과 점수로 생년월일을 짐작할 수도 있어요.",
+      "named": "{name}님으로 바로 보기",
+      "unnamed": "양력 {month}월 {day}일생으로 바로 보기",
+      "other": "다른 사람이 볼 거라면 아래에 생년월일을 넣어 주세요."
     }
   },
   "en": {
     "title": "My go-to person for…",
     "leadNone": "Send one link to all your friends. Each line fills in as they add their birth dates. Only you can see who's here.",
     "leadOne": "{name} is the first one here. Send the same link to more friends.",
-    "leadMany": "{count} people so far. Most recent: {name}",
+    "leadMany": "{count} people so far.",
+    "latest": "Most recent: {name}",
+    "myResult": "See my own reading",
     "elsewhere": "Your friends are in the browser where you first made this link.",
     "openOutside": "Open it in your usual browser",
     "ownLinkAsk": "Is this your own link?",
@@ -114,20 +129,33 @@
     "guestTellText": "Here's our match. Take a look.",
     "guestNote": "{name} can see this match too. Anyone with your link can see your nickname, type and reading. The nickname under your type comes from your birthday and zodiac animal, so only send the link to people you want to see it.",
     "resultButton": "Match with friends",
+    "cardTitle": "Who matches\nme best?",
     "deleteMatch": {
       "summary": "Delete only this match",
-      "body": "Neither of you will be able to see this match. Both results and your other matches stay. This can't be undone.",
+      "body": "This deletes your match with this person. Neither of you will be able to see it. Both results and your matches with other people stay. This can't be undone.",
       "submit": "Delete this match"
     },
     "deleteMine": {
       "summary": "Delete my own results"
+    },
+    "home": {
+      "friends": { "title": "My go-to person for…", "desc": "Matched with {count} so far" },
+      "result": { "title": "Your latest reading", "desc": "Open the reading you made in this browser" }
+    },
+    "oneTap": {
+      "notice": "You can use the birth date you entered before. The person who invited you sees your nickname, type, and match next to their other friends. Your type and score could hint at your birth date.",
+      "named": "Continue as {name}",
+      "unnamed": "Use my {date} birthday",
+      "other": "Someone else? Enter a birth date below."
     }
   },
   "ja": {
     "title": "こんなとき、誰と？",
     "leadNone": "一つのリンクを友だちみんなに送ってみてください。生年月日を入れた人から名前が入ります。集まった友だちは自分だけに見えます。",
     "leadOne": "{name}との相性が出ました。同じリンクをほかの友だちにも送ってみてください。",
-    "leadMany": "これまでに{count}人との相性が出ました。いちばん新しい人：{name}",
+    "leadMany": "これまでに{count}人との相性が出ました。",
+    "latest": "いちばん新しい人：{name}",
+    "myResult": "自分の運勢を見る",
     "elsewhere": "友だちは、リンクを最初に作ったブラウザに集まっています。",
     "openOutside": "いつものブラウザで開く",
     "ownLinkAsk": "自分が送ったリンクですか？",
@@ -167,22 +195,33 @@
     "someone": "名前を入れていない人",
     "inviter": "招待した人",
     "nicknameHint": "招待した人にはこの名前で見えます",
-    "guestNotice": "招待した人は、あなたのニックネームとタイプと二人の相性を、ほかの友だちとの相性と並べて見ます。タイプと点数から逆算すると、生年月日を推測できることもあります。同じリンクを使ったほかの人に、あなたの名前は表示されません。入力した情報は、占いと相性の計算と、結果をあとで開き直せるようにするために使います。結果はCloudflareの海外サーバーに3年間保管します。 消したいときは、今使っているブラウザで相性ページを開き、いちばん下から削除してください。削除すると、招待した人も見られなくなります。ほかの人の生年月日は、その人の許可を得てから入力してください。",
-    "ownerNotice": "相手の生年月日は、先に許可をもらってから入れてください。入力した情報は、占いと相性の計算と、結果をあとで開き直せるようにするために使います。結果はCloudflareの海外サーバーに3年間保管します。 相性のリンクを受け取った人は、二人のニックネームとタイプと相性を見られます。",
-    "guestTitle": "自分といちばん合う人は誰でしょう",
+    "guestNotice": "招待した人は、あなたのニックネームとタイプと二人の相性を、ほかの友だちとの相性と並べて見ます。タイプと点数から逆算すると、生年月日を推測できることもあります。同じリンクを使ったほかの人に、あなたの名前は表示されません。入力した情報は、占いと相性の計算と、結果をあとで開き直せるようにするために使います。結果はCloudflareの海外サーバーに3年間保管します。消したいときは、今使っているブラウザで相性ページを開き、いちばん下から削除してください。削除すると、招待した人も見られなくなります。ほかの人の生年月日は、その人の許可を得てから入力してください。",
+    "ownerNotice": "相手の生年月日は、先に許可をもらってから入れてください。入力した情報は、占いと相性の計算と、結果をあとで開き直せるようにするために使います。結果はCloudflareの海外サーバーに3年間保管します。相性のリンクを受け取った人は、二人のニックネームとタイプと相性を見られます。",
+    "guestTitle": "自分といちばん合うのは誰？",
     "guestBody": "友だちが自分のリンクで生年月日を入れると、旅行、休みの日、本音の話ごとにいちばん合う人が出ます。{name}はもう入っています。",
     "guestTell": "{name}にこの相性を送る",
     "guestTellUnnamed": "招待した人にこの相性を送る",
     "guestTellText": "二人の相性が出ました。見てみてください。",
     "guestNote": "{name}もこの相性を見られます。あなたの招待リンクを受け取った人は、ニックネームとタイプと占いの内容を見られます。タイプの別名は生まれた日と干支で決まるので、見せたい人にだけ送ってください。",
     "resultButton": "友だちとの相性を見る",
+    "cardTitle": "わたしと一番\n合うのは誰？",
     "deleteMatch": {
       "summary": "この相性だけ削除する",
-      "body": "二人ともこの相性を見られなくなります。それぞれの結果とほかの相性は残ります。元には戻せません。",
+      "body": "この人との相性を削除します。二人とも見られなくなります。それぞれの結果とほかの人との相性は残ります。元には戻せません。",
       "submit": "この相性を削除する"
     },
     "deleteMine": {
       "summary": "自分の結果を削除する"
+    },
+    "home": {
+      "friends": { "title": "こんなとき、誰と？", "desc": "これまでに{count}人と相性を見ました" },
+      "result": { "title": "前に見た結果", "desc": "このブラウザで作った結果をもう一度開けます" }
+    },
+    "oneTap": {
+      "notice": "前に入れた生年月日ですぐ見られます。招待した人には、ニックネームとタイプと二人の相性が、ほかの友だちと並んで見えます。タイプと点数から生年月日が推測されることもあります。",
+      "named": "{name}さんとして見る",
+      "unnamed": "{month}月{day}日生まれですぐ見る",
+      "other": "別の人なら、下に生年月日を入れてください。"
     }
   }
 }

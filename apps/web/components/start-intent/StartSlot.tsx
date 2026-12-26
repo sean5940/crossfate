@@ -1,15 +1,13 @@
 /**
  * 결과 화면에서 시작 표시가 가리키는 기존 자리를 감싸는 구획.
- * 첫 자식인 제목이 포커스와 스크롤 대상이다. 안쪽은 기존 자리(그룹 만들기 또는 궁합 초대) 그대로다.
+ * 첫 자식인 제목이 포커스와 스크롤 대상이다. 안쪽은 그룹 만들기 자리 그대로다.
  */
 import type { ReactNode } from "react";
 
 import { KR_BRAND } from "@/components/newyear/kr-ui";
-import type { StartIntent } from "@/lib/start-intent";
 import { StartSlotFocus } from "./StartSlotFocus";
 
 export interface StartSlotProps {
-  intent: StartIntent;
   heading: string;
   children: ReactNode;
 }
