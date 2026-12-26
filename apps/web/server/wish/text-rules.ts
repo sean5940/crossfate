@@ -25,31 +25,55 @@ export function isReadyLine(body: string): boolean {
 const STORED_LETTERS = 400;
 
 const LINK = /https?:|www\.|\S@\S|[\p{L}\p{N}-]\.(?:com|net|org|kr|me|ly|io|co|gg|app|shop|xyz|info|link|page|site|biz|tv|be|gl|to|cc|jp|cn)(?![a-z])/iu;
-const BETWEEN_DIGITS = /(\d)[\s.\p{Pd}\u2212()\u00b7\uff65\u30fb]+(?=\d)/gu;
+const BETWEEN_DIGITS = /(\d)[\s./\p{Pd}\u2212()\u00b7\uff65\u30fb]+(?=\d)/gu;
 /** 해가 네 자리인 날짜다. 수능 날처럼 적는 것이라 연락처로 세지 않는다. 앞뒤에 숫자가 더 이어지면 전화번호일 수 있어 날짜로 보지 않는다. */
 const DATE = /(\d[\s.\p{Pd}/]*)?(?:19|20)\d{2}\s*[.\p{Pd}/]\s*(?:0?[1-9]|1[0-2])\s*[.\p{Pd}/]\s*(?:0?[1-9]|[12]\d|3[01])(?![.\p{Pd}/]?\d|[\s.\p{Pd}/]*\d{3})/gu;
 
+/** 끝이 0 으로 이어지는 큰돈이다. 앞에 다른 숫자가 이어지면 전화번호일 수 있어 돈으로 보지 않는다. */
+const MONEY = /(\d[\s.\p{Pd}/]*)?[1-9]\d{0,3}0{4,}(?=\s?원)/gu;
+
+/** 눈에 보이지 않거나 앞 글자에 겹쳐 붙는 글자다. 막히는 말 사이에 끼워 넣을 수 있어 뺀 뒤에 본다. */
+const HIDDEN = /\p{Cf}|\u034f|\u115f|\u1160|\u3164|\uffa0|[\ufe00-\ufe0f]|\u20e3/gu;
+
+/** 욕이 아닌데 욕과 글자가 겹치는 말이다. 먼저 빼고 본다. */
+const RUDE_FINE = [
+  /[수정입임동즉]시\s?발[표령행매송]/g,
+  /솜씨\s?발휘/g,
+  /(?:우리|내|제|(?:고양|호랑|원숭|거북)이)\s?새끼야?/g,
+  /(?:무지|번|조|베)개같은/g,
+  /건강간|환자위|병신경/g,
+  /(?:성폭행|강간)[이도]?\s?없/g,
+];
 const RUDE = [
   /[씨씌쒸]\d?[발팔벌](?!아)|(?:^|[^\d다역택잠])시\d?발(?!점|역|택시|지)|씹(?:새|할|년|놈|창|덕)|썅|쌍(?:년|놈)|[ㅅㅆ]ㅂ|ㅂㅅ|ㅄ|ㅈㄹ/,
   /병\d?신(?!년)|지랄|좆|존나|니[애에]미|느금마|엠창|뒈[져지]|호로자식|미친(?:년|놈|새끼)/,
   /(?:개|씹|놈의|호로)새끼|[이저그]새끼(?!손|발|줄|고양|강아|오리)|새끼야|개같은|죽여버/,
-  /섹스|야동|포르노|강간|성폭행|창녀|딸딸이|자위(?!대|권)|발기부전|조건만남/,
+  /섹스|야동|포르노|강간|성폭행|창녀|자위(?!대|권)|발기부전|조건만남/,
   /\b(?:fuck\w*|shit\w*|bitch\w*|asshole|cunt|porn\w*|sex)\b/i,
 ];
 
-const SICK = /수술|항암|(?:^|[^가편])입원|퇴원|병원|투병|완치|치매|우울증|검진|암\s*(?:투병|치료|완치|판정)/;
+const SICK = /수술|항암|(?:^|[^가편])입원(?!서)|퇴원|병원|투병|완치|치매|우울증|검진|암\s*(?:투병|치료|완치|판정)/;
+
+function isRude(text: string): boolean {
+  return [text, text.replace(/[\p{P}\p{S}]/gu, "")].some((one) => {
+    const rest = RUDE_FINE.reduce((left, fine) => left.replace(fine, " "), one);
+    return RUDE.some((word) => word.test(rest));
+  });
+}
 
 export function checkWishText(raw: string, openWanted: boolean): WishTextCheck {
   const refuse = (code: WishTextRefusal): WishTextCheck => ({ ok: false, code });
   const body = tidyOwnWish(raw);
   if (body === "") return refuse("empty");
   if ([...body].length > STORED_LETTERS || visibleLetters(body).length > WISH_LETTERS) return refuse("too_long");
-  if (needsCare(body)) return refuse("care");
+  const seen = body.replace(HIDDEN, "");
+  if (needsCare(seen)) return refuse("care");
 
-  const plain = body.normalize("NFKC").replace(/\p{Cf}/gu, "");
-  if (LINK.test(plain) || /\d{7}/.test(plain.replace(DATE, (all: string, before?: string) => (before === undefined ? "날" : all)).replace(BETWEEN_DIGITS, "$1"))) return refuse("contact");
-  const bare = plain.replace(/[\p{P}\p{S}]/gu, "");
-  if (RUDE.some((word) => word.test(plain) || word.test(bare))) return refuse("rude");
+  const plain = seen.normalize("NFKC").replace(HIDDEN, "");
+  const alone = (all: string, before?: string) => (before === undefined ? "수" : all);
+  if (LINK.test(plain) || /\d{7}/.test(plain.replace(DATE, alone).replace(MONEY, alone).replace(BETWEEN_DIGITS, "$1"))) return refuse("contact");
+  // 「ㅅㅂ」 같은 낱자는 NFKC 가 다른 글자로 바꾼다. 바꾸기 전 글도 함께 본다.
+  if ([seen, plain].some(isRude)) return refuse("rude");
   if (openWanted && SICK.test(plain)) return refuse("sick_open");
   return { ok: true, body };
 }
