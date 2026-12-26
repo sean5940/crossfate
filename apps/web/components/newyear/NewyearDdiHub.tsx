@@ -10,6 +10,7 @@ import { fillCopy, kitAlt, newyearCopy } from "@/components/newyear/newyear-copy
 import { NewyearCardLink } from "@/components/newyear/NewyearCardLink";
 import { NewyearCrumbs } from "@/components/newyear/NewyearCrumbs";
 import { NewyearExplain } from "@/components/newyear/NewyearExplain";
+import { LocalClashHub } from "@/components/newyear/LocalClash";
 import { NewyearBar } from "@/components/newyear/NewyearHead";
 import { MatchEntry } from "@/components/zodiac-match/MatchEntry";
 import { ZodiacEntry } from "@/components/zodiac/ZodiacEntry";
@@ -59,6 +60,8 @@ export function NewyearDdiHub({ locale, stories, now }: { locale: NewyearLocale;
             </Link>
           </KrPiece>
         </div>
+
+        <LocalClashHub locale={locale} className="min-[1100px]:col-span-2" />
 
         <section aria-labelledby="ddi-list" className="grid min-w-0 gap-0.5 min-[1100px]:col-span-2 min-[1100px]:grid-cols-2">
           <KrPiece as="div" className="min-[1100px]:col-span-2">

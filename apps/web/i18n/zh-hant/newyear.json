@@ -24,7 +24,7 @@
       "year": "年（西元）",
       "month": "月",
       "day": "日",
-      "birthYear": "出生年份（西元）",
+      "birthYear": "出生年份（西元或民國三位數）",
       "leap": "是閏月",
       "note": "《土亭秘訣》是韓國流傳下來的新年占卜書，用出生日期來算。只輸入出生年份的話，可以看生肖和三災。",
       "submit": "看結果",
@@ -36,7 +36,7 @@
         "emptyDay": "請輸入出生日。",
         "invalid_date": "這個月沒有這一天，請再確認一次日期。",
         "birth_after_target": "只能看2027年以前（含2027年）出生的人。",
-        "year_out_of_range": "只能輸入西元1940年到2027年。民國年請先加上1911。",
+        "year_out_of_range": "只能輸入西元1940年到2027年。民國年請輸入三位數，例如 076。",
         "failed": "暫時出了點問題，請再按一次。"
       }
     },
@@ -131,7 +131,7 @@
       "empty": "請輸入出生年份。",
       "not_a_year": "請用數字輸入出生年份。",
       "birth_after_target": "只能看2027年以前（含2027年）出生的人。",
-      "year_out_of_range": "只能輸入西元1900年到2027年。民國年請先加上1911。"
+      "year_out_of_range": "只能輸入西元1900年到2027年。民國年請輸入三位數，例如 076。"
     },
     "resultTitle": "我們家的2027年",
     "columnPerson": "家人",
@@ -196,9 +196,10 @@
     "entryDescription": "只要輸入出生日期或出生年份，就能免費看韓國新年占卜《土亭秘訣》的{year}年整年總評、十二個月運勢，還有你的生肖和三災。",
     "familyTitle": "{year} 全家生肖和三災一次看完 | 交叉運勢",
     "familyDescription": "只要輸入家人的出生年份，就能用一張表看每個人的生肖、{year}年是不是三災，還有一句生肖運勢。最多八個人，免費。",
-    "ddiTitle": "{year} {name}運勢與三災 | 交叉運勢",
-    "ddiDescription": "免費看{year}丁未年{name}的整年運勢、依韓國算法是不是三災，以及{name}的出生年份。",
-    "ddiHeading": "{year} {name}運勢"
+    "ddiTitle": "{year}{name}運勢（{clash}）｜各出生年的整年運勢與三災 | 交叉運勢",
+    "ddiDescription": "免費看{year}丁未羊年{name}的整年運勢。有沒有犯太歲、是不是韓國說的三災，還有{years}年出生的人各自的一年和值得留意的四個月。",
+    "ddiHeading": "{year} {name}運勢",
+    "ddiClear": "沒有犯太歲"
   },
   "texts": {
     "years": {

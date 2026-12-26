@@ -12,6 +12,7 @@ import {
   KR_READING,
   KrPiece,
 } from "@/components/newyear/kr-ui";
+import { LocalClashPiece, localClashAnswer } from "@/components/newyear/LocalClash";
 import { fillCopy, kitAlt, newyearCopy, newyearDdiCopy, type NewyearDdiCopy } from "@/components/newyear/newyear-copy";
 import { NewyearCrumbs } from "@/components/newyear/NewyearCrumbs";
 import { NewyearDdiCta } from "@/components/newyear/NewyearDdiCta";
@@ -35,6 +36,7 @@ import {
 import { DDI_STORY_UPDATED, ddiStoryCopy, joinSentences, updatedText, type DdiStory } from "@/server/newyear/ddi-story";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
 import { newyearCardPath, newyearDdiPagePath } from "@/server/newyear/paths";
+import { besideYear, shownYear } from "@/server/newyear/shown-year";
 import { newyearTexts, type NewyearLocale } from "@/server/newyear/texts";
 import { newyearDdiPageHeading } from "@/server/seo/page-seo";
 
@@ -96,7 +98,7 @@ export function NewyearDdiSheet({ locale, slug, story = null }: { locale: Newyea
         <div className="relative z-10 grid min-w-0 min-[1100px]:col-start-1 min-[1100px]:row-span-2 min-[1100px]:row-start-1">
           <NewyearHeadPanel
             title={newyearDdiPageHeading(slug, locale)}
-            subtitle={copy.subtitle}
+            subtitle={localClashAnswer(locale, branch) ?? copy.subtitle}
             asset={asset}
             alt={kitAlt(locale, "ddi", asset)}
             hanja={DDI_HANJA[branch] ?? ""}
@@ -132,7 +134,7 @@ export function NewyearDdiSheet({ locale, slug, story = null }: { locale: Newyea
           )}
         </KrPiece>
         <KrPiece className="min-[1100px]:col-start-1 min-[1100px]:row-start-4">
-          <DdiAgeTable ddi={ddi} branch={branch} name={shortName} hint={story === null ? null : ddiStoryCopy(locale).story.agesHint} />
+          <DdiAgeTable locale={locale} ddi={ddi} branch={branch} name={shortName} hint={story === null ? null : ddiStoryCopy(locale).story.agesHint} />
         </KrPiece>
 
         {story === null ? null : (
@@ -145,6 +147,8 @@ export function NewyearDdiSheet({ locale, slug, story = null }: { locale: Newyea
         )}
 
         <div className="flex min-w-0 flex-col gap-0.5 min-[1100px]:col-start-2 min-[1100px]:row-span-3 min-[1100px]:row-start-2">
+          {/* 넓은 폭에서는 삼재 조각과 함께 칸의 끝으로 간다. */}
+          <LocalClashPiece locale={locale} branch={branch} className="min-[1100px]:order-last" />
           {samjae}
           <KrPiece>
             <h2 className={KR_BRAND}>{ddi.gridTitle}</h2>
@@ -166,10 +170,19 @@ export function NewyearDdiSheet({ locale, slug, story = null }: { locale: Newyea
  * 그 띠에 드는 해와 보려는 해의 나이를 함께 보인다. 「토끼띠 나이」 를 찾아온 사람이 셈하지 않고 답을 본다.
  * `hint` 가 있으면 해마다 그해 글로 뛰는 줄이 된다.
  */
-function DdiAgeTable({ ddi, branch, name, hint }: { ddi: NewyearDdiCopy; branch: number; name: string; hint: string | null }) {
+function DdiAgeTable({ locale, ddi, branch, name, hint }: { locale: NewyearLocale; ddi: NewyearDdiCopy; branch: number; name: string; hint: string | null }) {
   const titleId = "ddi-ages";
   const born = (year: number): ReactNode => {
-    const label = fillCopy(ddi.ageRow, { year: String(year) });
+    const beside = besideYear(locale, year);
+    const shown = fillCopy(ddi.ageRow, { year: String(shownYear(locale, year)) });
+    const label =
+      beside === null ? (
+        shown
+      ) : (
+        <span className="flex flex-wrap items-baseline gap-x-2">
+          {shown} <span className={`${KR_CAPTION} font-normal text-(--kr-text-muted)`}>{beside}</span>
+        </span>
+      );
     if (hint === null) return label;
     // 누르는 자리를 첫 칸 전체로 넓힌다. 줄(tr)은 Safari 26 까지 기준 칸이 되지 못해 덮개가 카드 전체로 퍼진다.
     return (

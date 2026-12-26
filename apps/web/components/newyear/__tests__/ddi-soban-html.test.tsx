@@ -1,4 +1,4 @@
-/** 소반을 띠 궁합과 함께 쓰려고 뽑은 뒤에도 2027년 소반의 HTML 이 그대로인지 본다. 값은 뽑기 전 HTML 의 지문이다. */
+/** 소반을 띠 궁합과 함께 쓰려고 뽑은 뒤에도 2027년 소반의 HTML 이 그대로인지 본다. 값은 뽑기 전 HTML 의 지문이고 태국어는 해와 사이 이름을 태국 것으로 바꾼 뒤의 지문이다. */
 import { createHash } from "node:crypto";
 
 import { renderToStaticMarkup } from "react-dom/server";
@@ -32,8 +32,8 @@ it("모든 언어의 소반과 실 뜻풀이가 전과 같은 HTML 을 낸다", 
         "ac5c7cc916cbcf7f",
       ],
       "th": [
-        "b96605a216871e8d",
-        "6e6300d90a836d5e",
+        "e86b7c12e636c96c",
+        "81a7631b892e11d4",
       ],
       "vi": [
         "011398c3a5e8df43",
