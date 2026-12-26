@@ -3,7 +3,7 @@
     "brand": "交叉運勢",
     "back": "返回",
     "title": "2027 新年運勢",
-    "subtitle": "丁未年・羊年",
+    "subtitle": "丁未年·羊年",
     "disclaimer": "僅供娛樂參考，重要的決定請自己判斷。",
     "nav": {
       "label": "主選單",
@@ -67,8 +67,8 @@
     },
     "share": {
       "title": "分享結果",
-      "resultTitle": "{year} 新年運勢・屬{name}",
-      "tojeongTitle": "{year}《土亭秘訣》・屬{name}",
+      "resultTitle": "{year} 新年運勢·屬{name}",
+      "tojeongTitle": "{year}《土亭秘訣》·屬{name}",
       "kakao": "用 KakaoTalk 分享結果",
       "webShare": "分享結果",
       "copyPrimary": "複製結果連結",
