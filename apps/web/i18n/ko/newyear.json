@@ -60,7 +60,10 @@
       "yearOnlyButton": "생년월일로 다시 보기",
       "yearOnlyDdi": "1~2월 초에 태어났다면 앞 해 띠일 수 있어요.",
       "crossTitle": "내 개인 운세도 볼까요?",
-      "crossButton": "개인 운세 보러 가기"
+      "crossButton": "개인 운세 보러 가기",
+      "friendsTitle": "친구 가운데 누구랑 제일 잘 맞을까요?",
+      "friendsBody": "친구가 생일을 넣으면 쉬는 날 놀 때, 여행 가서 돈 쓸 때, 속마음 꺼낼 때 누구랑 제일 잘 맞는지 나와요.",
+      "friendsButton": "친구에게 보낼 링크 만들기"
     },
     "share": {
       "title": "결과 보내기",

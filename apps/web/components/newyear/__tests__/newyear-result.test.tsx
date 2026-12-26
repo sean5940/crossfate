@@ -8,6 +8,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { withI18nProvider } from "@/components/open-step/refund-policy-page";
 import { newyearCopy, newyearExplain } from "@/components/newyear/newyear-copy";
+import { NEWYEAR_LOCALES } from "@/i18n/newyear-locales";
+import { requiredBirthConsents } from "@/lib/birth-consent";
 import type { NewyearFormInput } from "@/server/newyear/input";
 import type { NewyearLocale } from "@/server/newyear/texts";
 import { buildSharedNewyearView, type NewyearView } from "@/server/newyear/view";
@@ -77,6 +79,45 @@ describe("「결과 보내기」 조각의 자리", () => {
         .map(({ name }) => name);
     expect(orderOf(htmlOf(view))).toEqual(["summary", "send", "ddi"]);
     expect(orderOf(htmlOf(view, true))).toEqual(["summary", "ddi", "send"]);
+  });
+});
+
+describe("친구 궁합 링크로 가는 조각", () => {
+  const MARK = 'data-ux-key="ux.newyear_screens.02.friends"';
+  const places = (html: string, marks: readonly string[]) =>
+    marks.map((mark) => {
+      expect(count(html, mark), mark).toBe(1);
+      return html.indexOf(mark);
+    });
+  const inOrder = (at: readonly number[]) => expect(at).toEqual([...at].sort((a, b) => a - b));
+
+  it("열두 달 바로 다음이고 가족 띠 앞이다. 내 결과와 공유로 연 결과가 같다", async () => {
+    const view = await viewOf(SAME);
+    for (const html of [htmlOf(view), htmlOf(view, true)]) {
+      inOrder(places(html, ["02.months_more", MARK, "02.family"]));
+    }
+  });
+
+  it("태어난 해만 넣은 결과에서는 「생년월일로 다시 보기」 다음이다", async () => {
+    inOrder(places(htmlOf(await viewOf(YEAR_ONLY)), [`>${result.yearOnlyButton}<`, MARK, "02.family"]));
+  });
+
+  it.each(NEWYEAR_LOCALES)("%s 결과에서 그 언어의 생년월일 화면을 궁합으로 연다", async (locale) => {
+    vi.stubEnv("ENABLED_LOCALES", NEWYEAR_LOCALES.join(","));
+    const html = decode(htmlOf(await viewOf({ ...YEAR_ONLY, consents: requiredBirthConsents(locale) }, locale)));
+    const link = /<a[^>]*data-ux-key="ux\.newyear_screens\.02\.friends"[^>]*>/.exec(html)?.[0];
+    expect(link).toContain(`href="${locale === "ko" ? "" : `/${locale}`}/birth?start=match"`);
+    const { friendsTitle, friendsBody, friendsButton } = newyearCopy(locale).result;
+    for (const text of [friendsTitle, friendsBody, friendsButton]) expect(html).toContain(text);
+  });
+
+  it("동물 그림 셋은 서로 다르고 대체 글이 없는 장식이다", async () => {
+    const faces = [...htmlOf(await viewOf(SAME)).matchAll(/<img[^>]*src="\/type-faces\/[^"]*"[^>]*>/g)].map(([tag]) => tag);
+    expect(new Set(faces).size).toBe(3);
+    for (const tag of faces) {
+      expect(tag).toContain('alt=""');
+      expect(tag).toContain('loading="lazy"');
+    }
   });
 });
 
