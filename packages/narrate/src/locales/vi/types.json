@@ -32,7 +32,7 @@
     },
     "발산-순환-만전-심화-만기": {
       "name": "Bạch Hạc",
-      "blurb": "Người giữ một chỗ thật lâu rồi muộn mới được công nhận",
+      "blurb": "Người giữ một chỗ thật lâu, mãi về sau mới được công nhận",
       "scene": "Kiểu sinh hoạt ở một câu lạc bộ mười năm, rồi một ngày được giao làm chủ nhiệm."
     },
     "발산-순환-만전-심화-조기": {
@@ -72,7 +72,7 @@
     },
     "발산-축적-만전-심화-만기": {
       "name": "Chim Khách",
-      "blurb": "Người bám trụ một chỗ thật lâu rồi muộn mới được nhiều người biết đến",
+      "blurb": "Người bám trụ một chỗ thật lâu, mãi về sau mới được nhiều người biết đến",
       "scene": "Giống quán quen trong xóm: ở mãi một chỗ, rồi một ngày ai cũng biết tên."
     },
     "발산-축적-만전-심화-조기": {
@@ -86,13 +86,13 @@
       "scene": "Cả buổi họp không nói gì, đến cuối mới chốt một câu kết luận."
     },
     "축적-순환-속전-확장-조기": {
-      "name": "Chú Rái",
+      "name": "Chú Rái Cá",
       "blurb": "Người nhanh ý, đến đâu cũng thích nghi ngay",
       "scene": "Vào công ty mới chỉ một tháng là biết hết ai đang nắm việc gì."
     },
     "축적-순환-속전-심화-만기": {
       "name": "Mắt Cú",
-      "blurb": "Người lặng lẽ đào sâu một mình rồi muộn mới tỏa sáng",
+      "blurb": "Người lặng lẽ đào sâu một mình, mãi về sau mới tỏa sáng",
       "scene": "Việc miệt mài lúc mọi người đã ngủ, vài năm sau thành vũ khí lợi hại nhất."
     },
     "축적-순환-속전-심화-조기": {
@@ -107,12 +107,12 @@
     },
     "축적-순환-만전-확장-조기": {
       "name": "Đuôi Sóc",
-      "blurb": "Người sớm biết chia ra cất ở nhiều nơi",
+      "blurb": "Người từ sớm đã quen chia mọi thứ ra nhiều nơi",
       "scene": "Tài khoản, sở thích hay các mối quan hệ đều không bỏ chung một giỏ."
     },
     "축적-순환-만전-심화-만기": {
       "name": "Vảy Trăn",
-      "blurb": "Người im lặng rất lâu rồi muộn mới chuyển mình thật lớn",
+      "blurb": "Người im lặng rất lâu, mãi về sau mới chuyển mình thật lớn",
       "scene": "Mấy năm bặt tin, rồi một ngày xuất hiện với một công việc hoàn toàn khác."
     },
     "축적-순환-만전-심화-조기": {
@@ -122,13 +122,13 @@
     },
     "축적-축적-속전-확장-만기": {
       "name": "Hang Lửng",
-      "blurb": "Người lặng lẽ làm việc của mình rồi muộn mới được thứ lớn",
+      "blurb": "Người lặng lẽ làm việc của mình, mãi về sau mới có được thành quả lớn",
       "scene": "Chẳng kể mình đang làm gì, rồi tầm bốn mươi tuổi báo tin đã mua nhà."
     },
     "축적-축적-속전-확장-조기": {
       "name": "Linh Miêu",
       "blurb": "Người từ sớm đã quán xuyến chi tiêu đâu ra đấy",
-      "scene": "Trước khi đi chợ đã so giá ở ba tờ khuyến mãi."
+      "scene": "Trước khi đi chợ đã so giá trên tờ khuyến mãi của ba siêu thị."
     },
     "축적-축적-속전-심화-만기": {
       "name": "Cụ Rùa",
@@ -152,8 +152,8 @@
     },
     "축적-축적-만전-심화-만기": {
       "name": "Ngọc Trong Sò",
-      "blurb": "Người kín đáo rất lâu rồi muộn mới để lộ tài năng",
-      "scene": "Bạn thân mười năm cũng phải bất ngờ khi muộn màng mới biết người này giỏi gì."
+      "blurb": "Người kín đáo rất lâu, mãi về sau mới để lộ tài năng",
+      "scene": "Bạn thân mười năm cũng phải bất ngờ khi mãi sau này mới biết người này giỏi gì."
     },
     "축적-축적-만전-심화-조기": {
       "name": "Ánh Đom Đóm",

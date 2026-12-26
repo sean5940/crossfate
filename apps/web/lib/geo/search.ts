@@ -24,9 +24,10 @@ const NO_NAMES: CityNames = { names: {}, admin: {} };
  * 대소문자와 악센트를 무시하려고 글자를 접는다.
  *
  * 한글은 자모로 풀려서 "서우"로도 "서울"을 찾는다.
+ * 대만 사람은 도시 이름의 \u81fa 를 \u53f0 로도 적는다. 둘을 한 글자로 본다.
  */
 export function fold(s: string): string {
-  return s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().trim();
+  return s.normalize("NFKD").replace(/\p{M}/gu, "").replace(/\u81fa/g, "\u53f0").toLowerCase().trim();
 }
 
 /**

@@ -3,17 +3,17 @@ import { describe, expect, it } from "vitest";
 import { RELEASE_BUILD_DEFAULTS, withReleaseDefaults } from "../build-env.mjs";
 
 describe("배포 빌드 환경 기본값", () => {
-  it("값이 없으면 영어·일본어 화면과 색인 스위치를 켠다", () => {
+  it("값이 없으면 영어·일본어·번체·태국어 화면과 색인 스위치를 켠다", () => {
     const env = withReleaseDefaults({});
     expect(env.GLOBAL_LAUNCH).toBe("on");
-    expect(env.ENABLED_LOCALES).toBe("ko,en,ja");
+    expect(env.ENABLED_LOCALES).toBe("ko,en,ja,zh-hant,th");
     expect(env.SEO_GEO_AEO_INDEXING).toBe("on");
   });
 
   it("빈 문자열과 공백도 없는 값으로 본다", () => {
     const env = withReleaseDefaults({ GLOBAL_LAUNCH: "", ENABLED_LOCALES: "  " });
     expect(env.GLOBAL_LAUNCH).toBe("on");
-    expect(env.ENABLED_LOCALES).toBe("ko,en,ja");
+    expect(env.ENABLED_LOCALES).toBe("ko,en,ja,zh-hant,th");
   });
 
   it("이미 넘어온 값은 덮어쓰지 않는다", () => {

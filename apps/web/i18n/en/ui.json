@@ -371,7 +371,7 @@
     "matchFooter": "Your match, read from two birth dates"
   },
   "errors": {
-    "badDate": "Please enter your date of birth as exactly 8 digits.",
+    "badDate": "Please check your date of birth. Enter a real calendar date as 8 digits, like 19940315.",
     "noLeapMonth": "There was no leap month for that month in that year. Uncheck the leap month option and try again.",
     "badLunarDate": "That date doesn't exist on the lunar calendar. Please check it again.",
     "badTime": "Please enter your time of birth as 4 digits on a 24-hour clock.",

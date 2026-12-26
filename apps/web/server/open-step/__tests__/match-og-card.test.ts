@@ -11,6 +11,7 @@ import { buildMatchProfile, buildProfile, pack, type Locale } from "@crossfate/n
 
 import { getMessages } from "@/i18n/messages";
 import { jaPhrases } from "@/lib/copy/ja-phrases";
+import { thaiOgText } from "@/server/newyear/thai-og-text";
 
 const world = vi.hoisted(() => ({ freeOpen: true, view: "unchanged", bought: false, dates: ["1986-06-05", "1994-08-27"] as [string, string], asked: 0 }));
 
@@ -57,9 +58,10 @@ describe("궁합 링크의 미리보기 그림", () => {
     const text = await cardText(locale);
     const { score, grade, card } = profileOf(locale);
     expect(card).toHaveLength(2);
-    for (const line of [String(score), grade, ...card]) expect(text).toContain(line);
+    // 태국어 그림의 글은 부호를 제자리에 놓은 글자로 바뀌어 있다. 다른 언어의 글은 그대로다.
+    for (const line of [String(score), grade, ...card]) expect(text).toContain(thaiOgText(line));
     expect(text).not.toContain("??");
-    expect(text).not.toContain(getMessages(locale).ui.og.matchLockedChip);
+    expect(text).not.toContain(thaiOgText(getMessages(locale).ui.og.matchLockedChip));
     expect(world.asked, "구매 기록을 읽지 않는다").toBe(0);
   });
 

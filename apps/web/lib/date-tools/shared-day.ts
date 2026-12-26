@@ -24,7 +24,7 @@ export function dayCardFile(id: StemId): string {
  * 카드 그림 예순 장의 판이다. `/og/*` 는 1년 동안 캐시하므로 저장 단추의 주소에도 판을 붙인다.
  * 카드의 글이나 그림이 바뀌면 `day-card-version.test.ts` 가 새 값을 알려 준다.
  */
-export const DAY_CARD_VERSION = "5d9bda59";
+export const DAY_CARD_VERSION = "7fb0c531";
 
 export function dayCardImage(locale: AppLocale, id: StemId): string {
   return `/og/${locale}/${dayCardFile(id)}.jpg?v=${DAY_CARD_VERSION}`;

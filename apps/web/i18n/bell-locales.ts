@@ -7,7 +7,7 @@
  *
  * Worker 진입점이 부르므로 다른 모듈을 가져오지 않는다.
  */
-export const BELL_LOCALES = ["ko", "en", "ja"] as const;
+export const BELL_LOCALES = ["ko", "en", "ja", "zh-hant", "th"] as const;
 
 export type BellLocale = (typeof BELL_LOCALES)[number];
 

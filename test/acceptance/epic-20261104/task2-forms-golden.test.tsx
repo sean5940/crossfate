@@ -15,6 +15,7 @@
  *
  * 골든 대체(2026-12-26): `store_fail.client` 두 칸은 원천 커밋의 값이 아니다. 원천에서는 저장소가 실패하거나 연결이 끊기면
  * 화면 전체가 오류 화면으로 바뀌고(`crashed: true`) 넣은 값이 사라졌다. 이제 폼이 누른 단추 바로 아래에 `ui.birthForm.sendFailed` 를 알린다.
+ * `birth.invalid_date.client` 의 바로 앞 Key 도 원천의 값이 아니다. 원천에서는 까닭이 단추 위에 있어 날짜 칸을 보는 사람의 화면 밖이었다. 이제 날짜 칸 바로 아래에 있다.
  */
 
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";

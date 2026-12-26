@@ -10,6 +10,7 @@ import { useEffect } from "react";
 import {
   LOCALE_SIGNAL_HASH_KEY,
   LOCALE_SIGNAL_META_NAME,
+  englishStandIn,
   localeOfPath,
   localePrefCookieString,
   parseLocalePref,
@@ -70,7 +71,7 @@ export interface ClientLocaleTransition {
   signal: Extract<LocaleSignal, { kind: "switch" }> | null;
 }
 
-/** 화면 안 이동에서 쓸 쿠키와 보낼 신호를 정한다. 첫 마디 언어가 같거나 새 언어가 닫혀 있으면 둘 다 null 이다. */
+/** 화면 안 이동에서 쓸 쿠키와 보낼 신호를 정한다. 첫 마디 언어가 같거나 새 언어가 닫혀 있거나 고른 언어에 없는 화면을 영어로 대신 보면 둘 다 null 이다. */
 export function clientLocaleTransition(input: {
   prevPath: string;
   nextPath: string;
@@ -82,6 +83,7 @@ export function clientLocaleTransition(input: {
     return { writeCookie: null, signal: null };
   }
   const from = input.open.find((locale) => locale === input.cookieValue);
+  if (from !== undefined && englishStandIn(input.nextPath, from)) return { writeCookie: null, signal: null };
   return { writeCookie: to, signal: from !== undefined && from !== to ? { kind: "switch", from, to } : null };
 }
 

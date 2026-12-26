@@ -59,5 +59,7 @@ describe("생년월일 예시 줄", () => {
       "1992\u5e742\u670811\u65e5\u751f\u307e\u308c \u5973\u6027",
     );
     expect(formatTypeExampleLine({ date: "1992-02-11", gender: null })).toBe("1992년 2월 11일생");
+    // 태국어도 입력 칸과 같은 서기로 적는다.
+    expect(formatTypeExampleLine({ date: "1985-01-13", gender: null }, "th")).toContain("13 มกราคม ค.ศ. 1985");
   });
 });

@@ -1,39 +1,22 @@
 {
-  "source": "피할 색은 Wongnai 「สีมงคล」 기사(태국점성술협회 표를 옮김) https://www.wongnai.com/articles/lucky-color, 방위는 출처를 찾지 못해 바꾸기 전 덤프의 값",
-  "extractedAt": "2026-12-22",
+  "source": "방향은 태국어 위키백과 「นพเคราะห์」 https://th.wikipedia.org/wiki/นพเคราะห์, 피할 색은 Thairath 「สีกาลกิณี 2568」 https://www.thairath.co.th/horoscope/belief/2826816 가 적은 색 가운데 타크사 원에서 바로 앞 요일의 색. 방향은 https://www.theluckyname.com 의 타크사 글, 깔라끼니에 오는 요일은 https://mutelism.com 의 「กาลกิณี」 표와도 같다",
+  "extractedAt": "2026-12-26",
   "values": [
-    { "day": "tue", "field": "direction", "value": "북서", "source": "none" },
-    {
-      "day": "tue",
-      "field": "avoidColor",
-      "value": "흰색·크림",
-      "source": {
-        "name": "Wongnai 「สีมงคล」 기사(태국점성술협회 표를 옮김)",
-        "url": "https://www.wongnai.com/articles/lucky-color",
-        "checkedAt": "2026-12-22"
-      }
-    },
-    { "day": "wed", "field": "direction", "value": "남서", "source": "none" },
-    {
-      "day": "wed",
-      "field": "avoidColor",
-      "value": "분홍·주황",
-      "source": {
-        "name": "Wongnai 「สีมงคล」 기사(태국점성술협회 표를 옮김)",
-        "url": "https://www.wongnai.com/articles/lucky-color",
-        "checkedAt": "2026-12-22"
-      }
-    },
-    { "day": "wedNight", "field": "direction", "value": "정서", "source": "none" },
-    {
-      "day": "wedNight",
-      "field": "avoidColor",
-      "value": "금색·주황",
-      "source": {
-        "name": "Wongnai 「สีมงคล」 기사(태국점성술협회 표를 옮김)",
-        "url": "https://www.wongnai.com/articles/lucky-color",
-        "checkedAt": "2026-12-22"
-      }
-    }
+    { "day": "sun", "field": "direction", "value": "북동" },
+    { "day": "sun", "field": "avoidColor", "value": "하늘색·파랑" },
+    { "day": "mon", "field": "direction", "value": "동" },
+    { "day": "mon", "field": "avoidColor", "value": "빨강" },
+    { "day": "tue", "field": "direction", "value": "남동" },
+    { "day": "tue", "field": "avoidColor", "value": "노랑·흰색" },
+    { "day": "wed", "field": "direction", "value": "남" },
+    { "day": "wed", "field": "avoidColor", "value": "분홍" },
+    { "day": "wedNight", "field": "direction", "value": "북서" },
+    { "day": "wedNight", "field": "avoidColor", "value": "주황" },
+    { "day": "thu", "field": "direction", "value": "정서" },
+    { "day": "thu", "field": "avoidColor", "value": "보라·검정" },
+    { "day": "fri", "field": "direction", "value": "북" },
+    { "day": "fri", "field": "avoidColor", "value": "회색·검정" },
+    { "day": "sat", "field": "direction", "value": "남서" },
+    { "day": "sat", "field": "avoidColor", "value": "초록" }
   ]
 }

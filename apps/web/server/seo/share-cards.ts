@@ -481,7 +481,7 @@ export function birthShareCard(locale: SiteLocale): ShareCard {
 
 /**
  * 궁합 초대 링크의 그림이다. 언어마다 한 장을 모든 초대 링크가 함께 써서 초대한 사람의 이름과 유형이 실리지 않는다.
- * 궁합판 글이 없는 언어는 기본 그림이다. 그런 언어는 아직 열지 않았다.
+ * 궁합판 글이 없는 언어는 기본 그림이다. 그런 언어에는 화면이 없다.
  */
 export function inviteShareCard(locale: SiteLocale): ShareCard {
   const base = defaultShareCard(locale);

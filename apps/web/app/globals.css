@@ -517,9 +517,19 @@ html:lang(zh-Hant) {
   --kr-font-serif: "Songti TC", "Noto Serif TC", "PMingLiU", serif;
   --kr-font-sans: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
 }
+/*
+ * 아이폰과 맥의 태국 글꼴(Thonburi)은 줄이 바뀌지 않는 빈칸을 보통 빈칸의 두 배로 그린다.
+ * 반복 부호 앞이 벌어져 보이지 않게 그 빈칸만 기기에 있는 다른 글꼴로 그린다. 그 글꼴이 없는 기기는 자기 글꼴을 쓴다.
+ */
+@font-face {
+  font-family: "Thai Gap";
+  src: local("Helvetica Neue"), local("Arial");
+  size-adjust: 120%;
+  unicode-range: U+00A0;
+}
 html:lang(th) {
-  --kr-font-serif: "Noto Serif Thai", "Thonburi", "Leelawadee UI", serif;
-  --kr-font-sans: "Thonburi", "Leelawadee UI", "Noto Sans Thai", sans-serif;
+  --kr-font-serif: "Thai Gap", "Noto Serif Thai", "Thonburi", "Leelawadee UI", serif;
+  --kr-font-sans: "Thai Gap", "Thonburi", "Leelawadee UI", "Noto Sans Thai", sans-serif;
 }
 html:lang(vi) {
   --kr-font-serif: "Noto Serif", Georgia, "Times New Roman", serif;
@@ -565,6 +575,10 @@ html:lang(en) :is(.font-display, [class*="--kr-font-serif"]) {
 /* 제목은 줄 길이를 고르게 나눈다. 일본어 제목은 위에서 문절로 끊는다. */
 :is(:lang(zh-Hant), :lang(th), :lang(vi)) :is(h1, h2, h3) {
   text-wrap-style: balance;
+}
+/* 줄 길이를 고르게 나누면 태국어 큰 제목이 「ปีใหม่」(새해) 가운데서 끊긴다. 앞줄부터 채워 해 앞에서 끊는다. */
+:lang(th) .kr-hero-title {
+  text-wrap-style: auto;
 }
 
 /*

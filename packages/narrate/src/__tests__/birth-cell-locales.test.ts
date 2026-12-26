@@ -106,10 +106,13 @@ describe.each(TRANSLATED)("다른 언어의 자기 칸 글 %s", (locale) => {
     expect(repeated([...pack.ddis.map(({ sentence }) => sentence), ...pack.bridges.flat()])).toEqual([]);
   });
 
-  it("근거 문장이 있고 1월·2월생만 띠 기준 문장을 하나 더 받는다", () => {
+  it("근거 문장이 있고 띠가 바뀌는 날 무렵에 태어난 사람만 띠 기준 문장을 하나 더 받는다", () => {
     expect([pack.basis, pack.yearTurn, pack.shortBasis, ...pack.seasons].flatMap((text) => problemsIn(text, locale))).toEqual([]);
     expect(birthCellView({ date: "2024-02-29" }, locale)).toMatchObject({ index: 712, basis: [pack.basis, pack.yearTurn] });
-    expect(birthCellView({ date: "2024-03-01" }, locale)).toMatchObject({ index: 724, basis: [pack.basis] });
+    expect(birthCellView({ date: "2024-05-01" }, locale)?.basis).toEqual([pack.basis]);
+    // 태국의 공식 달력은 연말에, 태국 점성술은 3월이나 4월에 띠를 바꾼다. 다른 언어는 1월과 2월뿐이다.
+    const turning = Array.from({ length: 12 }, (_, at) => at + 1).filter((month) => birthCellView({ date: `2023-${String(month).padStart(2, "0")}-15` }, locale)?.basis.length === 2);
+    expect(turning).toEqual(locale === "th" ? [1, 2, 3, 4, 11, 12] : [1, 2]);
   });
 });
 
