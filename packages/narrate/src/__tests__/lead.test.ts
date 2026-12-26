@@ -64,7 +64,7 @@ describe("한국어 총평", () => {
 
   it("두 문장이 같은 장면을 두고 다투지 않는다", () => {
     for (const text of pairs) {
-      for (const word of ["갈 곳", "금방"]) expect(text.split(word).length - 1, text).toBeLessThan(2);
+      for (const word of ["갈 곳", "금방", "쉬는 날"]) expect(text.split(word).length - 1, text).toBeLessThan(2);
     }
   });
 
