@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { combineTitle, type Locale, type MatchProfile } from "@crossfate/narrate";
+import { combineTitle, pack, type Locale, type MatchProfile } from "@crossfate/narrate";
 
 import { getMessages } from "@/i18n/messages";
 
@@ -22,16 +22,29 @@ function partsOf(locale: Locale, a: string, b: string): string[] {
 
 describe("궁합 제목의 줄바꿈", () => {
   it("일본어는 말마디 사이와 두 이름 사이에서만 줄이 바뀐다", () => {
-    expect(partsOf("ja", "\u5915べの\u9db4", "\u671dの\u5dddの\u9bc9")).toEqual(["\u5915べの", "\u9db4と", "\u671dの", "\u5dddの", "\u9bc9"]);
-    expect(partsOf("ja", "ちょっと\u4e0d\u601d\u8b70な\u9727にひそむ\u72d0", "つかみどころのない\u591c\u660eけのツバメ")).toEqual([
+    expect(partsOf("ja", "\u5915べの\u9db4", "\u671dの\u5dddの\u9bc9")).toEqual(["\u9db4と", "\u9bc9"]);
+    // 동물이 같고 유형이 다르면 이름을 다 써서 길어진다.
+    expect(partsOf("ja", "\u6625の\u702cのリス", "ちょっと\u4e0d\u601d\u8b70な\u521d\u96eaのリス")).toEqual([
+      "\u6625の",
+      "\u702cの",
+      "リスと",
       "ちょっと",
       "\u4e0d\u601d\u8b70な",
-      "\u9727にひそむ",
-      "\u72d0と",
-      "つかみどころのない",
-      "\u591c\u660eけの",
-      "ツバメ",
+      "\u521d\u96eaの",
+      "リス",
     ]);
+  });
+
+  it("일본어 등급도 말마디 사이에서만 줄이 바뀐다", () => {
+    const breaksOf = (grade: string) => {
+      const profile = { title: "", score: 70, grade, summary: "" } as unknown as MatchProfile;
+      const html = renderToStaticMarkup(createElement(MatchHero, { profile, t: getMessages("ja").ui.match }));
+      return (/font-bold break-keep[^>]*>(.*?)<\/p>/.exec(html)?.[1] ?? "").split("<wbr/>").map((part) => part.replace(/<[^>]+>/g, ""));
+    };
+    const { fair, careful } = pack("ja").match.grades;
+    expect(breaksOf(fair)).toEqual(["\u5c11し", "\u5408わせれば", "うまくいく", "\u4e8c\u4eba"]);
+    expect(breaksOf(careful)).toEqual(["お\u4e92いの", "トリセツがほしい", "\u4e8c\u4eba"]);
+    expect(breaksOf(pack("ko").match.grades.fair)).toEqual([pack("ko").match.grades.fair]);
   });
 
   it("다른 언어의 제목은 나누지 않는다", () => {

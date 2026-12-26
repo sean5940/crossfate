@@ -10,7 +10,7 @@ import { typeFaceSrc } from "@/lib/design/type-face";
 import { MatchHero } from "../MatchPanels";
 
 const t = getMessages("ko").ui.match;
-const profile = { title: "여우와 표범", score: 87, grade: "더없이 잘 맞는 사이", summary: "함께 있으면 편한 사이예요." } as unknown as MatchProfile;
+const profile = { title: "여우와 표범", score: 87, grade: "손발이 척척 맞는 사이", summary: "함께 있으면 편한 사이예요." } as unknown as MatchProfile;
 const FACES = [
   { art: "mist-fox.webp", alt: "여우 그림" },
   { art: "dusk-leopard.webp", alt: "표범 그림" },
@@ -35,8 +35,14 @@ describe("궁합 점수 옆의 두 사람 그림", () => {
 
   it("점수와 등급과 막대는 그림이 있어도 그대로 있다", () => {
     const { container } = render(<MatchHero profile={profile} t={t} faces={FACES} />);
-    for (const text of ["여우와 표범", "87", t.points, "더없이 잘 맞는 사이", "함께 있으면 편한 사이예요."]) expect(screen.getByText(text)).toBeTruthy();
+    for (const text of ["여우와 표범", "87", t.points, "손발이 척척 맞는 사이", "함께 있으면 편한 사이예요."]) expect(screen.getByText(text)).toBeTruthy();
     expect(container.querySelector<HTMLElement>("[style]")?.style.width).toBe("87%");
+  });
+
+  it("화면 낭독기가 점수 바로 다음에 등급을 읽게 그림을 점수보다 앞에 둔다", () => {
+    const { container } = render(<MatchHero profile={profile} t={t} faces={FACES} />);
+    const read = [...container.querySelectorAll("img, .tabular-nums, p")].map((node) => node.getAttribute("alt") ?? node.textContent);
+    expect(read.slice(1, 5)).toEqual(["여우 그림", "표범 그림", "87", "손발이 척척 맞는 사이"]);
   });
 
   it("점수를 보이지 않는 판에는 그림을 넘겨도 그리지 않는다", () => {

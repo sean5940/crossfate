@@ -10,6 +10,7 @@
 
 import type { AxisId, CrossReading } from "@crossfate/axes";
 import type { AllReadings } from "@crossfate/engines";
+import { MATCH_AXES, sideOf, type Side } from "@crossfate/match";
 
 import { copyBook } from "../copy";
 import { fmt } from "../format";
@@ -55,43 +56,22 @@ export interface AxisScene {
 }
 
 /**
- * 궁합 축마다 두 사람의 자리를 보여 줄 근거 축. 언어와 상관없다.
+ * 궁합 축별 상세 장면. 두 사람의 자리를 보여 줄 근거 축(`main`)과 그 언어의 문장을 묶는다.
  *
  * 예전에는 축마다 "두 사람이 갈린다"는 문장 하나만 있었다. 무료 카드에
  * "돈을 보는 눈이 같아요"가 나온 두 사람에게도 리포트에서는 "씀씀이 기준이
  * 다릅니다"가 나왔다. 이제는 두 사람의 자리를 보고 문장을 고른다.
  *
- * 근거 축은 궁합 축의 근거 가운데 카드 제목과 가장 가까운 것을 고른다.
  * 장면 문장은 무료 카드(match.json)와 같은 장면이나 조언을 되풀이하지 않는다.
  * 다를수록 좋은 자리(M1)는 같은 쪽이 아쉬운 쪽이고 반대쪽이 좋은 쪽이다.
  * 무료 카드의 판정과 방향이 어긋나지 않게 쓴다.
  */
-const SCENE_SOURCES: Record<string, AxisId> = {
-  M1: "A2",
-  M2: "A3",
-  M3: "A4",
-  M4: "C4",
-  M5: "B2",
-  M6: "D2",
-};
-
-/** 궁합 축별 상세 장면. 근거 축과 그 언어의 문장을 묶는다. */
 export function matchScenes(locale: Locale): Record<string, AxisScene> {
   const texts = pack(locale).matchReport.scenes as Record<
     string,
     Omit<AxisScene, "source">
   >;
-  return Object.fromEntries(
-    Object.entries(SCENE_SOURCES).map(([id, source]) => [id, { source, ...texts[id]! }]),
-  );
-}
-
-type Side = "positive" | "negative" | "middle";
-
-/** 한 사람이 한 축에서 어느 쪽에 서 있는지 본다. */
-function sideOf(axisId: AxisId, c: CrossReading): Side {
-  const v = c.byAxis[axisId]?.average ?? 0;
-  return v > 0.3 ? "positive" : v < -0.3 ? "negative" : "middle";
+  return Object.fromEntries(MATCH_AXES.map(({ id, main }) => [id, { source: main, ...texts[id]! }]));
 }
 
 function relationOf(a: Side, b: Side): Relation {
@@ -184,8 +164,8 @@ export function buildMatchReport(
     // 상세 문장이 없는 축이면 첫 번째 근거 축과 축 정의의 이름으로 채운다.
     const source = scene?.source ?? n.item.def.sources[0]!;
     const axis = axisNames(source, locale);
-    const sa = sideOf(source, crossA);
-    const sb = sideOf(source, crossB);
+    const sa = sideOf(crossA.byAxis[source].average);
+    const sb = sideOf(crossB.byAxis[source].average);
     const chip = (s: Side) => (s === "middle" ? t.middle : (scene ?? axis)[s]);
     const relation = relationOf(sa, sb);
 

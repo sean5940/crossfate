@@ -4,10 +4,10 @@
  * 포트원이 `redirectUrl` 로 돌려보내면 서버가 결제를 확인한 뒤 결과·궁합 화면으로
  * 303 이동한다. 이동 주소는 `/result/<id>` 와 `/match/<id>` 두 모양뿐이라 열린
  * 리다이렉트가 되지 않는다. 결제 실패·취소·개발용 어댑터는 확인하지 않고
- * `?pay=failed` 를 붙여 돌려보낸다.
+ * `?pay=failed` 를 붙여 돌려보낸다. 확인하다 던지면 `?pay` 없이 상품 화면으로 보낸다.
  */
 
-import { findProduct, type Locale } from "@crossfate/narrate";
+import { findProduct, type Locale, type ProductId } from "@crossfate/narrate";
 
 import { isEnabledLocale, localePath } from "@/i18n/config";
 import { paymentAdapter } from "@/lib/purchase";
@@ -21,6 +21,12 @@ function redirectTo(path: string): Response {
   return new Response(null, { status: 303, headers: { Location: path } });
 }
 
+/** 기간 상품이 열리는 화면이다. 결제 화면은 이 주소 뒤에 `/checkout` 이 붙는다. */
+function periodScreen(locale: Locale, productId: PeriodProduct, targetId: string): string {
+  const screen = productId === "week-deep" ? "match" : productId === "year-deep" ? "result" : "group";
+  return localePath(locale, `/${screen}/${encodeURIComponent(targetId)}`);
+}
+
 /**
  * 기간 상품(week-deep·year-deep) 복귀. 요청의 paymentId 는 구매 행 id 다.
  * 이미 확정된 구매라도 저장된 결제 키가 요청의 paymentId 와 같으면 새로고침으로 보고 성공 주소로 보낸다.
@@ -30,8 +36,7 @@ async function periodReturn(
   request: Request,
   { locale, productId, targetId }: { locale: Locale; productId: PeriodProduct; targetId: string },
 ): Promise<Response> {
-  const screen = productId === "week-deep" ? "match" : productId === "year-deep" ? "result" : "group";
-  const failed = `${localePath(locale, `/${screen}/${encodeURIComponent(targetId)}/checkout`)}?pay=failed`;
+  const failed = `${periodScreen(locale, productId, targetId)}/checkout?pay=failed`;
 
   const query = new URL(request.url).searchParams;
   const paymentId = query.get("paymentId");
@@ -48,18 +53,10 @@ async function periodReturn(
   return redirectTo(await periodConfirmRedirect({ purchase, locale, now: systemClock.now() }));
 }
 
-export async function GET(
+async function reportReturn(
   request: Request,
-  { params }: { params: Promise<{ locale: string; productId: string; targetId: string }> },
+  { base, productId, targetId }: { base: string; productId: ProductId; targetId: string },
 ): Promise<Response> {
-  const { locale, productId, targetId } = await params;
-  if (!isEnabledLocale(locale)) return new Response(null, { status: 404 });
-  if (isPeriodProduct(productId)) return periodReturn(request, { locale, productId, targetId });
-  const product = findProduct(productId, locale);
-  if (!product) return new Response(null, { status: 404 });
-
-  const screen = product.id === "match-deep" ? "match" : "result";
-  const base = localePath(locale, `/${screen}/${encodeURIComponent(targetId)}`);
   const failed = `${base}?pay=failed`;
 
   const query = new URL(request.url).searchParams;
@@ -70,6 +67,50 @@ export async function GET(
   const adapter = paymentAdapter();
   if (!adapter.live) return redirectTo(failed);
 
-  const confirmed = await confirmCheckoutPayment({ productId: product.id, targetId, paymentId });
+  const confirmed = await confirmCheckoutPayment({ productId, targetId, paymentId });
   return redirectTo(confirmed.ok ? base : failed);
+}
+
+/** 로그에 남길 결제 번호다. 주소에서 온 값이라 결제 번호 꼴일 때만 적는다. */
+function loggablePaymentId(request: Request): string {
+  const paymentId = new URL(request.url).searchParams.get("paymentId") ?? "";
+  return /^[A-Za-z0-9_-]{1,64}$/.test(paymentId) ? paymentId : "번호 없음";
+}
+
+/**
+ * 확인하다 던지면 결제가 됐는지 우리도 모른다. 실패라고 말하지 않고 상품 화면으로만 보낸다.
+ * 돈이 나갔으면 웹훅이 이어서 기록한다.
+ * 오류 문장에는 저장소에 있던 글이 섞일 수 있어서 오류 이름만 남긴다.
+ */
+async function orScreen(
+  request: Request,
+  { productId, screen }: { productId: string; screen: string },
+  answer: () => Promise<Response>,
+): Promise<Response> {
+  try {
+    return await answer();
+  } catch (error) {
+    const name = error instanceof Error ? error.name : "unknown";
+    console.error(`[payment] 결제 복귀 처리 실패 ${productId} ${loggablePaymentId(request)}: ${name}`);
+    return redirectTo(screen);
+  }
+}
+
+export async function GET(
+  request: Request,
+  { params }: { params: Promise<{ locale: string; productId: string; targetId: string }> },
+): Promise<Response> {
+  const { locale, productId, targetId } = await params;
+  if (!isEnabledLocale(locale)) return new Response(null, { status: 404 });
+  if (isPeriodProduct(productId)) {
+    const screen = periodScreen(locale, productId, targetId);
+    return orScreen(request, { productId, screen }, () => periodReturn(request, { locale, productId, targetId }));
+  }
+  const product = findProduct(productId, locale);
+  if (!product) return new Response(null, { status: 404 });
+
+  const base = localePath(locale, `/${product.id === "match-deep" ? "match" : "result"}/${encodeURIComponent(targetId)}`);
+  return orScreen(request, { productId: product.id, screen: base }, () =>
+    reportReturn(request, { base, productId: product.id, targetId }),
+  );
 }

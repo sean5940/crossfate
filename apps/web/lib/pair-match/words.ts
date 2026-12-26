@@ -1,15 +1,12 @@
 /** 셈한 값을 화면에 적는 글로 바꾼다. 서버가 그리는 보기와 브라우저의 답이 같은 글을 내야 해 순수 모듈로 둔다. */
 import type { ZodiacTie, ZodiacVerdict } from "@crossfate/engines/zodiac-match";
+import { CLOSEST_ORDER, matchGrade, TIE_ORDER } from "@crossfate/match";
 
 import { BRANCHES, ELEMENTS, STEM_ELEMENT, type SajuElement } from "@/content/date-tools/codes";
 import type { PairToolCopy } from "@/content/pair-match/types";
 import { fmt } from "@/i18n/format";
 
-import type { PairAxis, PairPerson, PairReading } from "./read";
-
-/** 저장된 궁합의 분포에서 정한 두 경계다. 72점 위가 100쌍에 세 쌍쯤, 58점 아래가 두 쌍쯤이다. */
-const HIGH_FROM = 72;
-const MIDDLE_FROM = 58;
+import type { PairAxis, PairAxisId, PairPerson, PairReading } from "./read";
 
 /** 「쉬는 날과 속마음과 돈」. 마지막 이름만 `listAnd` 로 잇는다. */
 export function joinNames(copy: Pick<PairToolCopy, "listAnd" | "listMore">, names: readonly string[]): string {
@@ -62,12 +59,24 @@ function namesOf(copy: PairToolCopy, axes: readonly PairAxis[], tier: PairAxis["
 
 const clashesOf = (copy: PairToolCopy, axes: readonly PairAxis[]) => namesOf(copy, axes, "low");
 
+/**
+ * 다섯이 모두 가운데일 때 말할 가장 비슷한 칸과 가장 다른 칸이다.
+ * 앞장서는 일(M1)은 다를수록 맞는 칸이라 비슷하다거나 다르다고 말하지 않는다.
+ * 값이 같으면 저장된 궁합의 총평과 같은 차례로 고른다.
+ */
+function evenParts(copy: PairToolCopy, axes: readonly PairAxis[]) {
+  const fitOf = (axis: PairAxisId) => axes.find(({ id }) => id === axis)!.fit;
+  const near = [...CLOSEST_ORDER].sort((a, b) => fitOf(b) - fitOf(a))[0]!;
+  const far = TIE_ORDER.filter((id) => id !== "M1" && id !== near).sort((a, b) => fitOf(a) - fitOf(b))[0]!;
+  return { near: copy.short[near], far: copy.short[far] };
+}
+
 /** 굵은 한 줄의 재료다. 잘 맞는 것은 두 개까지, 부딪히는 것은 모두 적는다. */
 function sumParts(copy: PairToolCopy, axes: readonly PairAxis[]) {
   const fits = namesOf(copy, axes, "high").slice(0, 2);
   const clashes = clashesOf(copy, axes);
   const kind = fits.length > 0 ? (clashes.length > 0 ? "both" : "fits") : clashes.length > 0 ? "clashes" : "none";
-  return { kind, count: clashes.length, vars: { fits: joinNames(copy, fits), clashes: joinNames(copy, clashes) } } as const;
+  return { kind, count: clashes.length, vars: { fits: joinNames(copy, fits), clashes: joinNames(copy, clashes), ...evenParts(copy, axes) } } as const;
 }
 
 export function sumText(copy: PairToolCopy, { axes }: Pick<PairReading, "axes">): string {
@@ -82,8 +91,9 @@ export function sendText(copy: PairToolCopy, { axes }: Pick<PairReading, "axes">
 }
 
 export function scoreText(copy: PairToolCopy, { score, axes }: Pick<PairReading, "score" | "axes">): string {
-  if (score >= HIGH_FROM) return copy.score.high;
-  if (score >= MIDDLE_FROM) return copy.score.middle;
+  const grade = matchGrade(score);
+  if (grade === "best") return copy.score.high;
+  if (grade !== "careful") return copy.score.middle;
   const clashes = clashesOf(copy, axes);
   return clashes.length === 0 ? copy.score.lowEven : fmt(copy.score.lowClash, { clashes: joinNames(copy, clashes) });
 }
