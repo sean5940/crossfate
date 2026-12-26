@@ -251,7 +251,8 @@ function Guest({
       <WishStage sheets={[{ whom, body: sheet?.body ?? null, open }]} />
       <WishPiece>
         <div className="grid gap-2.5">
-          <h1 className={`${open ? `${KR_LABEL} -mb-2.5` : KR_HEADLINE} text-center text-balance`}>{title}</h1>
+          {/* 접힌 때의 제목 높이가 편 뒤의 제목과 횟수를 더한 높이와 같다. 그래서 펴도 단추가 제자리에 있다. */}
+          <h1 className={`${open ? `${KR_LABEL} -mb-2.5` : `${KR_HEADLINE} flex min-h-12 items-center justify-center`} text-center text-balance`}>{title}</h1>
           {pressed && reload !== null ? (
             reload
           ) : open ? (
@@ -288,7 +289,8 @@ function Opened({ wishKey, sheet, bellHref, copy, children }: { wishKey: string;
           {copy.sheet.wishToo}
         </a>
       ) : (
-        <Button aria-disabled={sending || undefined} onClick={() => void pray()}>
+        // 「펴 보기」 와 같은 자리에 나온다. 두 번 두드린 둘째 누름이 비는 것으로 세지지 않게 한다.
+        <Button aria-disabled={sending || undefined} onClick={(event) => (event.detail > 1 ? undefined : void pray())}>
           {copy.pray.button}
         </Button>
       )}

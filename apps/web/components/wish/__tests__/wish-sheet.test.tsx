@@ -148,6 +148,15 @@ describe("받은 사람", () => {
     expect(button(copy.pray.button)).toBeNull();
   });
 
+  it("「펴 보기」 를 두 번 두드린 둘째 누름은 비는 것으로 세지 않는다", async () => {
+    const asked = await show(guest());
+    await press(copy.sheet.unfold);
+    const before = asked.length;
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: copy.pray.button }), { detail: 2 }); await vi.advanceTimersByTimeAsync(1_200); });
+    expect(asked).toHaveLength(before);
+    expect(seen()).toContain(copy.pray.first);
+  });
+
   it("펴서 건 소원지에만 다른 사람에게 보내기가 있다", async () => {
     await show(guest());
     await press(copy.sheet.unfold);
