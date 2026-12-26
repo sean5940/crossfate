@@ -82,6 +82,8 @@
     "leapMonthNote": "(đa số không thuộc trường hợp này)",
     "date": "Ngày sinh",
     "dateHint": "8 chữ số theo thứ tự năm, tháng, ngày · ví dụ {calendar} 15/3/1994 thì nhập 19940315",
+    "carried": "Đã điền sẵn ngày sinh bạn nhập ở vận trình năm mới. Nếu không phải ngày sinh của bạn, hãy sửa lại.",
+    "carriedLunar": "Đã điền sẵn ngày sinh âm lịch bạn nhập ở vận trình năm mới. Nếu không phải ngày sinh của bạn, hãy sửa lại.",
     "time": "Giờ sinh",
     "unknownTime": "Không biết giờ",
     "timeHint": "4 chữ số theo giờ 24 tiếng · 9 giờ 30 sáng thì nhập 0930",

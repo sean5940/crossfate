@@ -82,6 +82,8 @@
     "leapMonthNote": "(sebagian besar orang tidak termasuk)",
     "date": "Tanggal lahir",
     "dateHint": "8 angka, urutannya tahun, bulan, tanggal · 15 Maret 1994 ({calendar}) ditulis 19940315",
+    "carried": "Tanggal lahir dari ramalan tahun baru sudah kami isikan. Kalau itu bukan tanggal lahirmu, ubah saja.",
+    "carriedLunar": "Tanggal lahir Imlek dari ramalan tahun baru sudah kami isikan. Kalau itu bukan tanggal lahirmu, ubah saja.",
     "time": "Jam lahir",
     "unknownTime": "Tidak tahu jamnya",
     "timeHint": "4 angka format 24 jam · pukul 09.30 pagi ditulis 0930",

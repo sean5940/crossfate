@@ -60,7 +60,10 @@
       "yearOnlyButton": "Xem lại theo ngày sinh",
       "yearOnlyDdi": "Nếu bạn sinh từ tháng 1 đến đầu tháng 2, con giáp có thể là của năm trước.",
       "crossTitle": "Xem thêm vận cá nhân của bạn?",
-      "crossButton": "Xem vận cá nhân"
+      "crossButton": "Xem vận cá nhân",
+      "friendsTitle": "Trong nhóm bạn, ai hợp với bạn nhất?",
+      "friendsBody": "Khi bạn bè nhập ngày sinh, bạn sẽ thấy ai hợp với mình nhất lúc đi chơi ngày nghỉ, lúc chi tiền khi du lịch và lúc nói chuyện trong lòng.",
+      "friendsButton": "Tạo liên kết gửi cho bạn bè"
     },
     "share": {
       "title": "Gửi kết quả",

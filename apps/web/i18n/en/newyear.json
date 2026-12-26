@@ -60,7 +60,10 @@
       "yearOnlyButton": "Use my birth date",
       "yearOnlyDdi": "If you were born in January or early February, you may belong to the sign of the year before.",
       "crossTitle": "Want your personal reading too?",
-      "crossButton": "See my personal reading"
+      "crossButton": "See my personal reading",
+      "friendsTitle": "Which friend do you get along with best?",
+      "friendsBody": "When friends add their birthdays, you'll see who suits you best for a day off, for spending money on a trip and for opening up.",
+      "friendsButton": "Make a link for friends"
     },
     "share": {
       "title": "Share your result",
