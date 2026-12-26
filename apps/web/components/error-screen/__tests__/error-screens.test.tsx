@@ -22,10 +22,14 @@ import { UnrecognizedActionError } from "next/dist/client/components/unrecognize
 import ErrorScreen from "@/app/[locale]/error";
 import GlobalErrorScreen from "@/app/global-error";
 import { stayWhenOffline } from "@/components/error-screen/reopen";
+import { KR_BODY, KR_HEADLINE, KR_PRIMARY_BUTTON } from "@/components/newyear/kr-ui";
+import { Button } from "@/components/ui/Button";
+import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { I18nProvider } from "@/i18n/client";
-import { SUPPORTED_LOCALES, localePath, type SupportedLocale } from "@/i18n/config";
+import { LOCALE_SETTINGS, SUPPORTED_LOCALES, localePath, type SupportedLocale } from "@/i18n/config";
 import { ERROR_SCREEN_COPY, errorLocaleOf } from "@/i18n/error-screen";
 import { getMessages, pickClientMessages } from "@/i18n/messages";
+import { KR_TOKENS } from "@/lib/design/kr-tokens";
 
 const check = vi.fn<() => Promise<{ ok: boolean }>>();
 const reload = vi.fn();
@@ -64,6 +68,8 @@ describe("글", () => {
   it.each(SUPPORTED_LOCALES)("%s 는 네 칸이 모두 있고 두 화면에 그대로 나온다", (locale) => {
     const t = ERROR_SCREEN_COPY[locale];
     expect(Object.values(t).filter((text) => text.trim() !== "")).toHaveLength(4);
+    // 언어 안의 화면은 `ui.json` 의 글을 받고 레이아웃까지 던진 화면은 아홉 언어를 모은 파일을 쓴다.
+    expect(getMessages(locale).ui.errorScreen).toEqual(t);
 
     const { container } = show(new Error("boom"), locale);
     const page = showGlobal(localePath(locale, "/birth"));
@@ -83,11 +89,63 @@ describe("글", () => {
   it("언어마다 글이 다르다. 한 언어의 글을 다른 언어에 남겨 두지 않았다", () => {
     expect(new Set(SUPPORTED_LOCALES.map((locale) => ERROR_SCREEN_COPY[locale].body)).size).toBe(SUPPORTED_LOCALES.length);
   });
+});
+
+describe("모양", () => {
+  const classes = (element: Element | null | undefined) => new Set(element?.className.split(/\s+/).filter(Boolean));
+
+  it("부품을 부르지 않고 적은 클래스가 공통 부품의 것과 같다", () => {
+    const { container } = show(new Error("boom"));
+    const button = container.querySelector("button");
+    const link = container.querySelector("a");
+    expect(classes(button)).toEqual(new Set(KR_PRIMARY_BUTTON.split(" ")));
+    expect([...classes(container.querySelector("h1"))]).toEqual(expect.arrayContaining(KR_HEADLINE.split(" ")));
+    expect([...classes(container.querySelector("p"))]).toEqual(expect.arrayContaining(KR_BODY.split(" ")));
+    const piece = container.querySelector("main > div > div");
+
+    const { container: shared } = render(
+      <PatchGrid columns={1}>
+        <Patch tone="kr-saemosi">
+          <Button variant="link" href="/">
+            처음으로
+          </Button>
+        </Patch>
+      </PatchGrid>,
+    );
+    // 단추가 아니라서 비활성 모양은 링크에 쓰이지 않는다.
+    const sharedLink = classes(shared.querySelector("a"));
+    sharedLink.delete("disabled:opacity-60");
+    expect(classes(link)).toEqual(sharedLink);
+    const sharedPiece = classes(shared.querySelector('[data-ui="patch"]'));
+    expect([...classes(piece)].filter((name) => !sharedPiece.has(name))).toEqual([]);
+    const sharedSeam = classes(shared.firstElementChild);
+    expect([...classes(piece?.parentElement)].filter((name) => !sharedSeam.has(name))).toEqual([]);
+  });
 
   it("채운 단추는 하나다", () => {
     const { container } = show(new Error("boom"));
     expect(container.querySelectorAll('[data-ui="button-primary"]')).toHaveLength(1);
     expect(container.querySelectorAll('[data-ui="button-secondary"]')).toHaveLength(0);
+  });
+
+  it("레이아웃까지 던진 화면의 색은 색 정본의 값과 같다", () => {
+    const css = showGlobal("/").querySelector("style")?.textContent ?? "";
+    const [day = "", night = ""] = css.split("@media (prefers-color-scheme:dark)");
+    const roles = (text: string) => Object.fromEntries([...text.matchAll(/--(\w+):(#\w+)/g)].map(([, role, hex]) => [role, hex]));
+    const { light, dark } = KR_TOKENS;
+    expect(roles(day)).toEqual({
+      bg: light["kr-changho"],
+      piece: light["kr-saemosi"],
+      seam: light["kr-seam-day"],
+      text: light["kr-ottchil"],
+    });
+    expect(roles(night)).toEqual({
+      bg: dark["kr-ottchil"],
+      piece: dark["kr-ottchil-raised"],
+      seam: dark["kr-seam-night"],
+      text: dark["kr-mosi"],
+    });
+    expect(css).toContain(`background:${light["kr-hongwha"]};color:white`);
   });
 });
 
@@ -164,8 +222,9 @@ describe("언어 레이아웃이 던졌을 때 주소로 언어를 고른다", (
     expect(screens.filter((name) => errorLocaleOf(`/${name}`) !== "ko")).toEqual([]);
   });
 
-  it("문서의 언어와 쓰는 방향을 적는다", () => {
-    expect(showGlobal("/ja/birth").documentElement.lang).toBe("ja");
-    expect(showGlobal("/ar").documentElement.dir).toBe("rtl");
+  // 언어 이름의 대소문자는 `lang` 에서 가리지 않는다.
+  it.each(SUPPORTED_LOCALES)("%s 문서의 언어와 쓰는 방향이 언어 설정과 같다", (locale) => {
+    const { lang, dir } = showGlobal(`/${locale}/birth`).documentElement;
+    expect({ lang, dir }).toEqual({ ...LOCALE_SETTINGS[locale], lang: LOCALE_SETTINGS[locale].lang.toLowerCase() });
   });
 });

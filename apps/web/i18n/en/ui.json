@@ -409,6 +409,12 @@
     "home": "Home",
     "birth": "Get my reading"
   },
+  "errorScreen": {
+    "title": "This page didn't open",
+    "body": "Your connection may have dropped, or something went wrong on our side. Give it a moment and try again.",
+    "retry": "Try again",
+    "home": "Home"
+  },
   "deleted": {
     "metaTitle": "Results deleted - Crossfate",
     "title": "Your results have been deleted",
