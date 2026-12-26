@@ -230,7 +230,7 @@
     "strengthsTitle": "合得来的地方",
     "strengthsIntro": "不用费力也能顺顺当当的部分。",
     "frictionsTitle": "容易起冲突的地方",
-    "frictionsIntro": "你们俩会经常碰撞的部分。",
+    "frictionsIntro": "两个人先说好会比较轻松的部分。这里越多，分数就越低。",
     "ordinaryTitle": "问题不大的地方",
     "ordinaryIntro": "眼下没什么问题，但不留意的话会一点点累积。",
     "neutralTitle": "不分好坏的地方",
@@ -241,6 +241,7 @@
     "lockedNote": "解锁配对后，就能看到分数和总评",
     "adviceTitle": "想走得长久",
     "adviceIntro": "性格不用改，两个人定下几个约定就好。",
+    "timeNote": "加上出生时间后，分数可能会不一样。",
     "kind": {
       "convergent": "越相同越好",
       "complementary": "越不同越好",

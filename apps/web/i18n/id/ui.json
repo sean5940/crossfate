@@ -230,7 +230,7 @@
     "strengthsTitle": "Bagian yang cocok",
     "strengthsIntro": "Bagian yang berjalan lancar tanpa perlu banyak usaha.",
     "frictionsTitle": "Bagian yang berbenturan",
-    "frictionsIntro": "Bagian yang bakal sering jadi sumber benturan kalian.",
+    "frictionsIntro": "Bagian yang lebih enak kalau kalian sepakati dulu. Makin banyak di sini, makin rendah skornya.",
     "ordinaryTitle": "Bagian yang tidak terlalu mengganjal",
     "ordinaryIntro": "Sekarang belum jadi masalah, tapi kalau dibiarkan, lama-lama bisa menumpuk.",
     "neutralTitle": "Bagian tanpa baik atau buruk",
@@ -241,6 +241,7 @@
     "lockedNote": "Buka analisis kecocokan untuk melihat skor dan ringkasannya",
     "adviceTitle": "Supaya awet",
     "adviceIntro": "Karakter kalian biarkan apa adanya, cukup sepakati beberapa janji berdua.",
+    "timeNote": "Skor bisa berubah kalau jam lahir ikut diisi.",
     "kind": {
       "convergent": "Makin sama makin baik",
       "complementary": "Makin beda makin baik",

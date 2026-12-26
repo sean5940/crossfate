@@ -230,7 +230,7 @@
     "strengthsTitle": "よく合うところ",
     "strengthsIntro": "頑張らなくても自然とうまく回る部分です。",
     "frictionsTitle": "ぶつかるところ",
-    "frictionsIntro": "二人がよくけんかになりそうな部分です。",
+    "frictionsIntro": "先に合わせておくと楽な部分です。ここが多いほど点数が下がります。",
     "ordinaryTitle": "まずまずのところ",
     "ordinaryIntro": "今すぐ問題にはなりませんが、気にかけないと不満が少しずつたまっていく部分です。",
     "neutralTitle": "良し悪しのないところ",
@@ -241,6 +241,7 @@
     "lockedNote": "相性を開くと点数と総評が出ます",
     "adviceTitle": "長続きするために",
     "adviceIntro": "性格はそのままで、二人でいくつか約束を決めておけば大丈夫です。",
+    "timeNote": "生まれた時刻まで入れると、点数が変わることがあります。",
     "kind": {
       "convergent": "同じほうがいいこと",
       "complementary": "違うほうがいいこと",

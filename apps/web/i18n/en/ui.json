@@ -225,12 +225,12 @@
   },
   "match": {
     "metaTitle": "Compatibility results - Crossfate",
-    "eyebrow": "Four-way compatibility",
+    "eyebrow": "Compatibility",
     "resultLink": "{name}'s results",
     "strengthsTitle": "Where you click",
     "strengthsIntro": "The parts that run smoothly without any effort.",
     "frictionsTitle": "Where you clash",
-    "frictionsIntro": "The parts where you two will often butt heads.",
+    "frictionsIntro": "The parts worth sorting out first. The more there are, the lower the score.",
     "ordinaryTitle": "No big snags",
     "ordinaryIntro": "Not a problem right now, but they can slowly build up if you let them slide.",
     "neutralTitle": "Neither good nor bad",
@@ -241,6 +241,7 @@
     "lockedNote": "Unlock your compatibility to see the score and summary",
     "adviceTitle": "To make it last",
     "adviceIntro": "No need to change who you are. Just agree on a few things together.",
+    "timeNote": "Adding birth times can change the score.",
     "kind": {
       "convergent": "Better the more alike you are",
       "complementary": "Better the more different you are",
