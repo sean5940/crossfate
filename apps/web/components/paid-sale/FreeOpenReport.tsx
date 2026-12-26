@@ -79,11 +79,17 @@ const LABELED_LINE = /^([^:.!?"\u201c\u3002]{1,30}): (.+)$/;
 function BodyLine({ line, locale }: { line: string; locale: AppLocale }): JSX.Element {
   const [, label, text] = LABELED_LINE.exec(line) ?? [];
   if (label === undefined) return <span className="block">{line}</span>;
+  if (locale === "zh-hant") {
+    return (
+      <span className="mt-2 block">
+        <b>{`${label}\uff1a`}</b>
+        {text}
+      </span>
+    );
+  }
   return (
     <span className="mt-2 block">
-      <b>{locale === "zh-hant" ? `${label}\uff1a` : `${label}:`}</b>
-      {locale === "zh-hant" ? null : " "}
-      {text}
+      <b>{label}:</b> {text}
     </span>
   );
 }
