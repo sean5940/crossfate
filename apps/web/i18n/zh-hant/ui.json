@@ -232,7 +232,7 @@
     "strengthsTitle": "合得來的地方",
     "strengthsIntro": "不用刻意經營也能順順走下去的部分。",
     "frictionsTitle": "容易起衝突的地方",
-    "frictionsIntro": "兩個人會常常吵架的部分。",
+    "frictionsIntro": "兩個人先說好會比較輕鬆的部分。這裡越多，分數就越低。",
     "ordinaryTitle": "不太會卡住的地方",
     "ordinaryIntro": "眼下沒什麼問題，但不留意的話，委屈會一點一點累積。",
     "neutralTitle": "沒有好壞之分的地方",
@@ -243,6 +243,7 @@
     "lockedNote": "打開合盤就能看到分數和總評",
     "adviceTitle": "想走得長久",
     "adviceIntro": "個性不用改，兩個人先約定好幾件事就好。",
+    "timeNote": "加上出生時間後，分數可能會不一樣。",
     "kind": {
       "convergent": "越像越好",
       "complementary": "越不同越好",
@@ -366,8 +367,6 @@
     "resultFooter": "用生日算出來的我的運勢",
     "points": "分",
     "matchLocked": "合盤結果出爐了",
-    "strengths": "合得來的地方 {count}",
-    "frictions": "容易衝突的地方 {count}",
     "matchLockedChip": "打開就能看到分數和總評",
     "matchFooter": "用生日算出來的我們的合盤"
   },

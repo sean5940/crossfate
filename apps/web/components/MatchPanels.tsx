@@ -3,6 +3,7 @@ import { Fragment, type ReactNode } from "react";
 import type { BirthCellSeasonView, MatchProfile } from "@crossfate/narrate";
 
 import type { UiMessages } from "@/i18n/messages";
+import { jaPhrases } from "@/lib/copy/ja-phrases";
 
 import { ROW_CLASS } from "./fortune-calendar/area-style";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL } from "./newyear/kr-ui";
@@ -17,13 +18,10 @@ interface MatchFace {
   alt: string;
 }
 
-/** 일본어 말마디다. 히라가나 뒤에 한자나 가타카나가 오는 자리와 두 이름을 잇는 「と」 뒤에서 나눈다. */
-const JA_PHRASE = /.*?(?:[\u3041-\u309f](?=[\u30a1-\u30fa\u4e00-\u9fff])|[\u30a1-\u30fc\u4e00-\u9fff]\u3068|.$)/g;
-
-/** 일본어 제목은 띄어 쓰지 않아 낱말 가운데서 줄이 바뀐다. 말마디 사이에서만 바뀌게 한다. 다른 언어의 제목은 그대로 낸다. */
-function heroTitle(title: string): ReactNode {
-  const phrases = title.match(JA_PHRASE) ?? [];
-  if (phrases.length < 2) return title;
+/** 일본어 제목과 등급은 띄어 쓰지 않아 낱말 가운데서 줄이 바뀐다. 말마디 사이에서만 바뀌게 한다. 다른 언어의 글은 그대로 낸다. */
+function byPhrase(text: string): ReactNode {
+  const phrases = jaPhrases(text);
+  if (phrases.length < 2) return text;
   return (
     <span className="block text-balance [word-break:keep-all]">
       {phrases.map((phrase, i) => (
@@ -60,7 +58,8 @@ export function MatchHero({
       <span className={KR_LABEL}>{t.points}</span>
     </div>
   );
-  const grade = <p className={`${KR_BODY} mt-1 font-bold`}>{profile.grade}</p>;
+  // 띄어 쓰지 않는 중국어는 자리가 모자랄 때만 글자 사이에서 나뉜다.
+  const grade = <p className={`${KR_BODY} mt-1 font-bold break-keep [overflow-wrap:anywhere]`}>{byPhrase(profile.grade)}</p>;
 
   return (
     <section data-ui="patch" className={patchClass("kr-yeonchija")}>
@@ -69,28 +68,24 @@ export function MatchHero({
           {t.heroEyebrow}
         </p>
         <h2 className={`${KR_HEADLINE} mt-1 break-keep`}>
-          {heroTitle(profile.title)}
+          {byPhrase(profile.title)}
         </h2>
 
         {scoreVisible && faces ? (
-          // 그림은 줄이지 않는다. 자리가 좁으면 등급이 두 줄이 된다.
+          // 그림은 줄이지 않는다. 등급은 길어서 점수 옆이 아니라 아래에 한 줄을 다 쓴다.
+          // 읽는 차례는 그림, 점수, 등급이다. 점수 바로 다음에 등급을 읽게 그림을 앞에 두고 오른쪽으로 보낸다.
           <div className="flex items-end justify-between gap-3">
-            <div className="min-w-0">
-              {score}
-              {grade}
-            </div>
-            <div className="flex flex-none">
+            <div className="order-last flex flex-none">
               {faces.map((face, i) => (
                 <TypeFace key={i} art={face.art} alt={face.alt} size={80} />
               ))}
             </div>
+            {score}
           </div>
         ) : (
-          <>
-            {scoreVisible && score}
-            {grade}
-          </>
+          scoreVisible && score
         )}
+        {grade}
 
         {scoreVisible && (
           <div className="mt-3 h-2 overflow-hidden bg-(--kr-seam-line)">

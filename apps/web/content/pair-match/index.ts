@@ -14,7 +14,7 @@ import type { PairCopy, PairToolCopy } from "./types";
 const COPY: Readonly<Record<MatchPageLocale, PairCopy>> = { ko, en, ja };
 
 /** 글을 마지막으로 고친 날이다. 화면과 구조화 데이터가 함께 읽는다. */
-export const PAIR_MATCH_UPDATED = "2026-12-25";
+export const PAIR_MATCH_UPDATED = "2026-12-26";
 
 export function pairCopy(locale: MatchPageLocale): PairCopy {
   return COPY[locale];

@@ -7,30 +7,22 @@
     "M5": "How you spend money",
     "M6": "Your busy seasons"
   },
-  "topics": {
-    "M1": "who takes the lead",
-    "M2": "how you spend weekends",
-    "M3": "how you bring things up after a fight",
-    "M4": "how often you keep in touch",
-    "M5": "how you spend money",
-    "M6": "your busy seasons"
-  },
   "copy": {
     "M1": {
       "high": {
-        "headline": "You fill in what the other is missing.",
-        "body": "One of you pulls from the front while the other backs things up. Even picking a restaurant is quick: one decides and the other goes along.",
-        "advice": "Don't force the roles to be split evenly. Leaving them different, the way they are now, is what makes it easy."
+        "headline": "Choosing where to go comes easily.",
+        "body": "One of you tends to move first. One picks the trip, the other looks for a place to stay.",
+        "advice": "Let whoever has a place in mind decide. You don't need to keep count."
       },
       "mid": {
         "headline": "Who takes the lead changes from day to day.",
-        "body": "Some days you both want to lead, and some days you both keep deferring to each other.",
+        "body": "Outside a restaurant, “What do you want?” and “Anything's fine” go back and forth a couple of times.",
         "advice": "Before anything big, first agree on who gets to make the call."
       },
       "low": {
-        "headline": "You two are too much alike.",
-        "body": "Either you both step up or you both hang back. It's comfortable, but choosing one travel destination takes an hour.",
-        "advice": "For anything that needs deciding, make it a firm rule that one person handles it."
+        "headline": "You're alike when it's time to decide.",
+        "body": "Either you both step up or you both wait and watch. Choosing one place to travel can take an hour.",
+        "advice": "Take turns deciding. Start by choosing who gets to plan this trip."
       }
     },
     "M2": {
@@ -40,30 +32,30 @@
         "advice": "Nothing to fix here. Put your energy somewhere else."
       },
       "mid": {
-        "headline": "Your rhythms are a little out of step.",
-        "body": "On Saturday morning, one of you wants to sleep in and the other wants brunch.",
+        "headline": "Your tastes for a day off aren't far apart.",
+        "body": "You both enjoy going out, but you don't always agree on when to head home.",
         "advice": "Decide ahead of time which time you'll spend together and which apart, and most of it sorts itself out."
       },
       "low": {
-        "headline": "Your rhythms are way out of step.",
-        "body": "One of you wants to go out and the other wants to stay in. It's a clash that comes up every weekend.",
-        "advice": "Treat it as a battle of tastes and you'll keep fighting. Start by marking on the calendar the days you'll spend together."
+        "headline": "You often want different things from a day off.",
+        "body": "When one of you suggests a new restaurant, the other isn't always in the mood.",
+        "advice": "Split the day in half. Go somewhere new in the afternoon, then have dinner at your usual place."
       }
     },
     "M3": {
       "high": {
         "headline": "You really get each other when you talk.",
-        "body": "You open up in similar ways, so misunderstandings don't get a chance to pile up.",
+        "body": "You open up in similar ways, so you rarely have to guess what the other is thinking.",
         "advice": "Just keep doing what you're doing."
       },
       "mid": {
-        "headline": "You open up at slightly different speeds.",
-        "body": "By the time one of you is ready to talk, the other is still sorting things out inside.",
-        "advice": "Don't demand an answer right away. Give it about a day, and most of it resolves."
+        "headline": "Small talk comes easily.",
+        "body": "When feelings get hurt, one of you needs a little longer to say so.",
+        "advice": "Don't ask for an answer right away. Give it about a day, and the talk goes much better."
       },
       "low": {
-        "headline": "The aftermath of a fight is what drags on longest for you two.",
-        "body": "One of you wants to settle it right then, and the other wants to back off first. It easily turns into one chasing and the other running.",
+        "headline": "You bring up hurt feelings at different times.",
+        "body": "When one of you wants to talk, the other is still thinking. Left alone, one starts pushing and the other slips away.",
         "advice": "Don't try to reach a conclusion in the middle of the fight. Set a time instead, like “Let's talk about it again tomorrow night.”"
       }
     },
@@ -74,31 +66,31 @@
         "advice": "No need to worry about this one."
       },
       "mid": {
-        "headline": "You need slightly different amounts of space.",
-        "body": "One of you wants a bit more contact. It's fine for now, but if it builds up it turns into hurt feelings.",
-        "advice": "Agree out loud, once, that how fast someone replies isn't a measure of how much they care."
+        "headline": "You like to keep in touch at roughly the same pace.",
+        "body": "Most of the time it never comes up. Only in a busy week does one of you end up waiting for a reply.",
+        "advice": "When a busy week starts, send a quick note to say so."
       },
       "low": {
-        "headline": "Keeping in touch is going to be a constant sore spot.",
-        "body": "One of you wants to text all day, and the other wants to be alone after work. It's a clash that comes up every evening.",
-        "advice": "Set alone time in advance, and it won't feel like rejection when it comes."
+        "headline": "One of you likes to text a lot more than the other.",
+        "body": "One of you feels you're in touch plenty, while the other feels it's been a bit quiet.",
+        "advice": "Agree to call when it's urgent. Tell each other that every other reply can wait."
       }
     },
     "M5": {
       "high": {
-        "headline": "You see money the same way.",
-        "body": "Your standards for spending and saving are similar, so big purchases rarely turn into fights.",
-        "advice": "You can safely make long-term plans together, like a home or a car."
+        "headline": "You agree on what counts as expensive.",
+        "body": "You rarely argue over groceries or a place to stay.",
+        "advice": "Put a little aside together and plan one trip."
       },
       "mid": {
         "headline": "Money won't cause big fights between you.",
-        "body": "Your everyday spending habits are mostly alike. When big money is involved, you disagree now and then.",
-        "advice": "Set one rule: anything over a certain amount, you decide together."
+        "body": "Your everyday spending is mostly alike. You only disagree now and then when you buy something expensive together.",
+        "advice": "Before you split a cost, ask how much feels okay."
       },
       "low": {
-        "headline": "The moment money comes up, you two see it very differently.",
-        "body": "One of you wants to put money into savings while the other brings up stocks. This topic can easily turn into a big fight.",
-        "advice": "Don't pool all your money. Just splitting it into a shared account and separate personal accounts heads off most of it."
+        "headline": "You don't agree on what counts as expensive.",
+        "body": "A room one of you calls fine feels expensive to the other.",
+        "advice": "Before a trip, say how much each of you wants to spend. Paying gets easier."
       }
     },
     "M6": {
@@ -108,9 +100,9 @@
         "advice": "Try setting one shared goal."
       },
       "mid": {
-        "headline": "You're busy at different times.",
-        "body": "Your timing is off: one of you is gearing up for a job change while the other wants to rest.",
-        "advice": "Knowing which phase your partner is in right now makes you less impatient."
+        "headline": "Ask each other who's busier these days.",
+        "body": "Someone with an exam or a job change will cancel more often. It stings less when you know why.",
+        "advice": "Next time, let the less busy one work around the other's dates."
       },
       "low": {
         "headline": "Your timing is way off.",
@@ -119,26 +111,106 @@
       }
     }
   },
-  "topicDefault": "how you each live",
   "fallbackNames": {
     "first": "Person A",
     "second": "Person B"
   },
   "honor": "{name}",
   "grades": {
-    "best": "About as good as it gets",
-    "good": "A great match",
-    "fair": "A solid match",
-    "work": "A match that takes some work",
-    "careful": "A match to handle with care"
+    "best": "You two just click",
+    "good": "A good match",
+    "fair": "A little give and take",
+    "work": "Plenty to work out",
+    "careful": "You two need a user manual"
+  },
+  "lead": {
+    "fit": {
+      "M1": {
+        "opposite": "One of you moves first and the other double-checks, so your plans rarely fall apart.",
+        "any": "One of you tends to move first, so you don't stand around choosing a restaurant."
+      },
+      "M2": {
+        "positive": "You both like places you've never been, so days off are good for heading out together.",
+        "negative": "You both like your usual spots, so on a day off you can just meet at your regular place.",
+        "any": "You want similar things from a day off, so nobody has to tag along unwillingly."
+      },
+      "M3": {
+        "positive": "You both speak up when something hurts, so misunderstandings don't last.",
+        "negative": "You both take your time to open up, so nobody gets rushed.",
+        "any": "You open up at about the same pace, so long talks come easily."
+      },
+      "M4": {
+        "positive": "You both need time alone, so a late reply is no big deal.",
+        "negative": "You both like to talk often, so you can text for no reason at all.",
+        "any": "You like about the same amount of texting, so late replies rarely hurt."
+      },
+      "M5": {
+        "positive": "You're both happy to spend when it counts, so ordering on a trip is easy.",
+        "negative": "You both like to save, so nobody pushes for the expensive place.",
+        "any": "You see spending the same way, so splitting a bill is easy."
+      }
+    },
+    "best": {
+      "M2": "You two are closest on days off.",
+      "M3": "You two are closest on opening up.",
+      "M4": "You two are closest on keeping in touch.",
+      "M5": "You two are closest on money."
+    },
+    "clash": {
+      "M1": {
+        "positive": "You both like to decide first, so take turns picking the restaurant.",
+        "negative": "You both wait and watch first, so choose who decides today."
+      },
+      "M2": {
+        "opposite": "One wants somewhere new and one likes the usual spot, so split the day and pick half each.",
+        "any": "You often want different things from a day off, so settle one plan the night before."
+      },
+      "M3": {
+        "opposite": "One says it right away and one needs to think first, so set a time to talk.",
+        "any": "You bring things up at different times, so make “let's talk tomorrow” your signal."
+      },
+      "M4": {
+        "opposite": "One wants to talk often and one needs quiet time, so send a quick “talk later” first.",
+        "any": "One of you likes to text more, so say so when you're having a busy day."
+      },
+      "M5": {
+        "opposite": "One spends and one saves, so agree on a budget before a trip.",
+        "any": "You see spending quite differently, so agree on shared costs first."
+      }
+    },
+    "work": {
+      "M1": "One thing to work out is who decides. Let one of you plan the next meetup from start to finish.",
+      "M2": "One thing to work out is days off. The day before, ask what the other feels like doing.",
+      "M3": "One thing to work out is how you bring up hurt feelings. Sleep on it first.",
+      "M4": "One thing to work out is keeping in touch. Ask whether a call or a text is easier.",
+      "M5": "One thing to work out is spending. Say your price range before you order."
+    },
+    "allFit": "All five parts match well, so set a date for the plan you keep putting off."
+  },
+  "card": {
+    "fit": {
+      "M1": "Easy to pick a place",
+      "M2": "Same idea of a good day off",
+      "M3": "Easy to open up",
+      "M4": "In sync on texting",
+      "M5": "In sync on spending"
+    },
+    "best": {
+      "M2": "Closest on days off",
+      "M3": "Closest on opening up",
+      "M4": "Closest on texting",
+      "M5": "Closest on spending"
+    },
+    "promise": {
+      "M1": "Take turns deciding",
+      "M2": "Plan the night before",
+      "M3": "Set a time to talk",
+      "M4": "Say so on busy days",
+      "M5": "Set the budget first"
+    }
   },
   "combineSame": "Twin {a}",
   "combinePair": "{a} and {b}",
-  "summaryNoFriction": "{title}: there's not much here to fight about. It's so comfortable that your only risk is picking out the anniversary gift the night before.",
-  "summaryNoStrength": "{title}: at first there's a lot to adjust to. Settle {topic} first, one thing at a time, and after that things won't wobble much.",
-  "summaryHigh": "{title}: a good fit overall. The biggest snag is {topic}, but talk that through early and you'll go the distance.",
-  "summaryMid": "{title}: half the time you click, half the time you clash. You'll bump heads over {topic} especially often, so sort that out together first.",
-  "summaryLow": "{title}: you'll have quite a lot to work out together. Expect to argue a lot in the first few months. The biggest sore spot is {topic}, so set some ground rules there first.",
   "systemLine": "{system} leans {strength} toward {verdict}.",
   "verdictGood": "a good fit",
   "verdictBad": "friction"
