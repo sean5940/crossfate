@@ -60,7 +60,7 @@ function refusalOf(payment: PortonePayment, { channelType, channelKey }: WishSet
 /** 지어 둔 문장은 읽지 않고 바로 편다. 고쳐 쓴 글은 펴서 걸 때만 운영자가 읽는다. */
 function hangOf({ body, openWanted }: { body: string; openWanted: boolean }, now: Date): WishSettlement["hang"] {
   const ready = isReadyLine(body);
-  return { body, review: openWanted ? (ready ? "ok" : "wait") : null, checkedAt: ready ? now.toISOString() : null, now };
+  return { body, openWanted, review: openWanted ? (ready ? "ok" : "wait") : null, checkedAt: ready ? now.toISOString() : null, now };
 }
 
 export async function settleWishPayment(payment: PortonePayment, { store, config, now }: WishSettleDeps): Promise<WishSettle> {
@@ -90,14 +90,14 @@ export async function settleWishPayment(payment: PortonePayment, { store, config
   const inTime = paidAt < WISH_PAID_UNTIL && now < WISH_HANG_UNTIL;
   const purchase = { id, paymentId, transactionId: payment.transactionId ?? null, paidAt: paidAt.toISOString() };
 
-  // 읽은 뒤 거는 사이에 글이 바뀌면 걸리지 않는다. 구매 행이 생긴 뒤에는 글이 바뀌지 않으므로 두 번이면 된다.
+  // 읽은 뒤 거는 사이에 글이나 펴기가 바뀌면 걸리지 않는다. 구매 행이 생긴 뒤에는 바뀌지 않으므로 두 번이면 된다.
   for (let turn = 0; turn < 2; turn += 1) {
     const body: string | null = wish?.body ?? null;
     const hang: WishSettlement["hang"] = wish !== null && body !== null && wish.downBy === null && inTime ? hangOf({ body, openWanted: wish.openWanted }, now) : null;
     await store.settle({ ...purchase, hang });
     const after: WishRecord | null = await store.findByPayment(paymentId);
     if (after !== null && after.hungAt !== null) return { kind: "hung", key: after.key };
-    if (hang === null || after === null || after.body === body) break;
+    if (hang === null || after === null || (after.body === hang.body && after.openWanted === hang.openWanted)) break;
     wish = after;
   }
   return { kind: "paid_not_hung" };

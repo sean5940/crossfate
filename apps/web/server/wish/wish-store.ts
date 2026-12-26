@@ -52,8 +52,8 @@ export interface WishSettlement {
   paymentId: string;
   transactionId: string | null;
   paidAt: string;
-  /** null 이면 구매 행만 넣는다. `body` 는 판정할 때 읽은 글이다. 그 사이 글이 바뀌었으면 걸지 않는다. */
-  hang: { body: string; review: "ok" | "wait" | null; checkedAt: string | null; now: Date } | null;
+  /** null 이면 구매 행만 넣는다. `body` 와 `openWanted` 는 판정할 때 읽은 값이다. 그 사이 하나라도 바뀌었으면 걸지 않는다. */
+  hang: { body: string; openWanted: boolean; review: "ok" | "wait" | null; checkedAt: string | null; now: Date } | null;
 }
 
 export interface PaidWishStore {

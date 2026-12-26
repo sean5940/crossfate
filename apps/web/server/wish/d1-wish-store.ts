@@ -122,9 +122,9 @@ export function createD1PaidWishStore(db: D1Database): PaidWishStore {
         db
           .prepare(
             "update bell_paid_wishes set hung_at = ?, review = ?, report_checked_at = ? " +
-              `where id = ? and payment_id = ? and body = ? and hung_at is null and down_by is null and ${PAID}`,
+              `where id = ? and payment_id = ? and body = ? and open_wanted = ? and hung_at is null and down_by is null and ${PAID}`,
           )
-          .bind(hang.now.toISOString(), hang.review, hang.checkedAt, id, paymentId, hang.body),
+          .bind(hang.now.toISOString(), hang.review, hang.checkedAt, id, paymentId, hang.body, hang.openWanted ? 1 : 0),
       ]);
     },
 

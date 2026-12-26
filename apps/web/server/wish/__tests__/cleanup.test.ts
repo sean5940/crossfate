@@ -119,7 +119,7 @@ describe("끝난 철의 소원지", () => {
 
   async function hungAndDraft() {
     await startWish(store, { id: "hung", key: "hung", paymentId: "pay-hung" });
-    await store.settle({ id: "hung", paymentId: "pay-hung", transactionId: null, paidAt: NOW.toISOString(), hang: { body: READY, review: "ok", checkedAt: null, now: NOW } });
+    await store.settle({ id: "hung", paymentId: "pay-hung", transactionId: null, paidAt: NOW.toISOString(), hang: { body: READY, openWanted: true, review: "ok", checkedAt: null, now: NOW } });
     await startWish(store, { now: minutes(-10, ERASE) });
   }
 

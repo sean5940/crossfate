@@ -75,21 +75,25 @@ describe.each<[string, () => PaidWishStore]>([
     expect(await store.findById(WISH.id)).toMatchObject({ downBy: "refund", body: null, purchase: { refundedAt: minutes(3).toISOString() } });
   });
 
-  it("판정과 걸기 사이에 글을 바꾸면 바뀐 글로 다시 판정한다", async () => {
-    await startWish(store, { body: READY });
+  it.each([
+    ["글을 바꾸면 바뀐 글로", { body: READY, openWanted: true }, { body: OWN, openWanted: true }, "wait"],
+    ["접기를 펴기로만 바꾸면 펴기로", { body: OWN, openWanted: false }, { body: OWN, openWanted: true }, "wait"],
+    ["펴기를 접기로만 바꾸면 접기로", { body: OWN, openWanted: true }, { body: OWN, openWanted: false }, null],
+  ])("판정과 걸기 사이에 %s 다시 판정한다", async (_, first, second, review) => {
+    await startWish(store, first);
     let swapped = false;
     const racing: PaidWishStore = {
       ...store,
       async settle(input) {
         if (!swapped) {
           swapped = true;
-          expect(await store.rewrite(WISH.key, { whom: 2, body: OWN, openWanted: true }, minutes(0))).toBe(true);
+          expect(await store.rewrite(WISH.key, { whom: 2, ...second }, minutes(0))).toBe(true);
         }
         await store.settle(input);
       },
     };
     expect(await confirmWish(WISH, depsOf(racing))).toEqual(HUNG);
-    expect(await store.findById(WISH.id)).toMatchObject({ body: OWN, review: "wait", reportCheckedAt: null });
+    expect(await store.findById(WISH.id)).toMatchObject({ ...second, review, reportCheckedAt: null });
   });
 
   it("글이 비워진 줄은 걸지 않고 구매만 남긴다", async () => {

@@ -44,7 +44,7 @@ async function start(n, { body = OWN, openWanted = true, at = ago(60 * 60_000) }
 }
 async function hang(n, { paidAt = ago(DAY), body = OWN, openWanted = true, review = openWanted ? "wait" : null } = {}) {
   await start(n, { body, openWanted, at: paidAt });
-  await store.settle({ id: id(n), paymentId: `pay-${n}`, transactionId: null, paidAt: paidAt.toISOString(), hang: { body, review, checkedAt: null, now: paidAt } });
+  await store.settle({ id: id(n), paymentId: `pay-${n}`, transactionId: null, paidAt: paidAt.toISOString(), hang: { body, openWanted, review, checkedAt: null, now: paidAt } });
 }
 const paid = (n, over = {}) => ({
   kind: "found",

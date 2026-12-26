@@ -31,11 +31,11 @@ describe.each(stores)("%s 저장소", (_name, make) => {
       paymentId: `pay${n}`,
       transactionId: `tx${n}`,
       paidAt: later(minutes).toISOString(),
-      hang: hang === null ? null : { body: BODY, review: "ok", checkedAt: later(minutes).toISOString(), now: later(minutes), ...hang },
+      hang: hang === null ? null : { body: BODY, openWanted: true, review: "ok", checkedAt: later(minutes).toISOString(), now: later(minutes), ...hang },
     });
   const hung = async (n: number, review: "ok" | "wait" | null = "ok", minutes = n) => {
     await start(n, { openWanted: review !== null });
-    await settle(n, { review, checkedAt: null }, minutes);
+    await settle(n, { review, openWanted: review !== null, checkedAt: null }, minutes);
   };
 
   it("결제를 시작한 줄은 걸리지 않은 채로 있고 세 가지 번호로 찾는다", async () => {
@@ -89,13 +89,22 @@ describe.each(stores)("%s 저장소", (_name, make) => {
     expect(await store.findById("id1")).toMatchObject({ hungAt: null, downBy: "refund", body: null, purchase: { settled: true } });
   });
 
+  it("판정한 뒤 펴기만 바뀌어도 걸지 않는다", async () => {
+    await start(1, { openWanted: false });
+    expect(await store.rewrite("key1", { whom: 9, body: BODY, openWanted: true }, later(1))).toBe(true);
+    await settle(1, { openWanted: false, review: null });
+    expect(await store.findById("id1")).toMatchObject({ hungAt: null, openWanted: true, purchase: { settled: true } });
+    await settle(1, { openWanted: true, review: "wait", checkedAt: null }, 2);
+    expect(await store.findById("id1")).toMatchObject({ hungAt: later(2).toISOString(), review: "wait" });
+  });
+
   it("판정한 뒤 글이 바뀌었으면 걸지 않고 바뀐 글로 다시 부르면 걸린다", async () => {
     await start(1);
     expect(await store.rewrite("key1", { whom: 2, body: "새로 쓴 글", openWanted: false }, later(1))).toBe(true);
     await settle(1, {}, 2);
     expect((await store.findById("id1"))?.hungAt).toBeNull();
     expect(await store.rewrite("key1", { whom: 2, body: "또 쓴 글", openWanted: false }, later(3))).toBe(false);
-    await settle(1, { body: "새로 쓴 글", review: null, checkedAt: null }, 4);
+    await settle(1, { body: "새로 쓴 글", openWanted: false, review: null, checkedAt: null }, 4);
     expect(await store.findById("id1")).toMatchObject({ hungAt: later(4).toISOString(), whom: 2, body: "새로 쓴 글", createdAt: later(1).toISOString() });
   });
 
@@ -191,7 +200,7 @@ it("D1: 웹훅을 놓친 환불은 blankRefunded 가 내리고 두 번째에는 
   const db = sqliteD1();
   const store = createD1PaidWishStore(db);
   await store.start({ id: "id1", key: "key1", paymentId: "pay1", whom: 1, body: BODY, openWanted: true, now: T0, since: HOUR_AGO, limit: 200 });
-  await store.settle({ id: "id1", paymentId: "pay1", transactionId: null, paidAt: T0.toISOString(), hang: { body: BODY, review: "ok", checkedAt: null, now: T0 } });
+  await store.settle({ id: "id1", paymentId: "pay1", transactionId: null, paidAt: T0.toISOString(), hang: { body: BODY, openWanted: true, review: "ok", checkedAt: null, now: T0 } });
   expect(await store.blankRefunded()).toBe(0);
   await db.prepare("update purchases set refunded_at = '2027-01-11T00:00:00.000Z'").run();
   expect([await store.blankRefunded(), await store.blankRefunded()]).toEqual([1, 0]);

@@ -58,7 +58,7 @@ export function createMemoryPaidWishStore(): PaidWishStore {
       const wish = find((w) => w.id === id && w.paymentId === paymentId);
       const purchase = wish?.purchase;
       if (!wish || !purchase || purchase.refundedAt !== null) return;
-      if (wish.body !== hang.body || wish.hungAt !== null || wish.downBy !== null) return;
+      if (wish.body !== hang.body || wish.openWanted !== hang.openWanted || wish.hungAt !== null || wish.downBy !== null) return;
       patch(id, { hungAt: hang.now.toISOString(), review: hang.review, reportCheckedAt: hang.checkedAt });
     },
 
