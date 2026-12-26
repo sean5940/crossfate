@@ -33,12 +33,13 @@ vi.mock("@/lib/purchase", () => ({ findUnlockedPurchase: async () => (world.aske
 vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: true, isFreeOpen: () => world.freeOpen }));
 vi.mock("@/server/open-step/report-view", () => ({ getReportView: async () => ({ kind: world.view }) }));
 
-/** 줄을 나누려고 쪼갠 조각까지 이어 붙인 글이다. */
-async function cardText(locale: Locale): Promise<string> {
+async function cardHtml(locale: Locale): Promise<string> {
   const image = (await import("@/app/[locale]/match/[id]/opengraph-image")).default;
-  const html = await (await image({ params: Promise.resolve({ locale, id: "m" }) })).text();
-  return html.replace(/<[^>]+>/g, "");
+  return await (await image({ params: Promise.resolve({ locale, id: "m" }) })).text();
 }
+
+/** 줄을 나누려고 쪼갠 조각까지 이어 붙인 글이다. */
+const cardText = async (locale: Locale) => (await cardHtml(locale)).replace(/<[^>]+>/g, "");
 
 function profileOf(locale: Locale) {
   const [a, b] = world.dates.map((date) => crossRead(computeBirthReadings({ date })));
@@ -46,13 +47,13 @@ function profileOf(locale: Locale) {
 }
 
 beforeEach(() => {
-  vi.stubEnv("ENABLED_LOCALES", "ko,en,ja");
+  vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,zh-hant,th,vi");
   vi.stubEnv("GLOBAL_LAUNCH", "on");
   Object.assign(world, { freeOpen: true, view: "unchanged", bought: false, asked: 0 });
 });
 
 describe("궁합 링크의 미리보기 그림", () => {
-  it.each(["ko", "en", "ja"] as const)("%s: 무료로 여는 동안에는 산 기록이 없어도 점수와 등급과 두 줄을 싣는다", async (locale) => {
+  it.each(["ko", "en", "ja", "zh-hant", "th", "vi"] as const)("%s: 무료로 여는 동안에는 산 기록이 없어도 점수와 등급과 두 줄을 싣는다", async (locale) => {
     const text = await cardText(locale);
     const { score, grade, card } = profileOf(locale);
     expect(card).toHaveLength(2);
@@ -79,6 +80,13 @@ describe("궁합 링크의 미리보기 그림", () => {
     expect(text).toContain("??");
     expect(text).toContain(grade);
     expect(text).not.toContain(card[0]);
+  });
+
+  it("태국어의 줄은 너비를 묶거나 고르게 나누지 않는다", async () => {
+    // 그림 도구가 태국어를 나누지 못해 둘 다 글을 오른쪽으로 밀어낸다.
+    const squeezed = /max-width:440px|text-wrap:balance/;
+    expect(await cardHtml("ko")).toMatch(squeezed);
+    expect(await cardHtml("th")).not.toMatch(squeezed);
   });
 
   it("생년월일을 싣지 않는다", async () => {

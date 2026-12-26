@@ -5,7 +5,7 @@ import { ImageResponse } from "next/og";
 import { crossRead, typeKeyOf } from "@crossfate/axes";
 import { computeBirthReadings } from "@crossfate/engines";
 import { matchRead } from "@crossfate/match";
-import { buildMatchProfile, buildProfile, fallbackNames } from "@crossfate/narrate";
+import { buildMatchProfile, buildProfile, fallbackNames, type Locale } from "@crossfate/narrate";
 
 import { getMessages } from "@/i18n/messages";
 import { pageLocale } from "@/i18n/server";
@@ -114,12 +114,12 @@ export default async function MatchOgImage({
             {reveal === "none" ? (
               <div style={{ display: "flex", marginTop: 26, fontSize: 40 }}>{t.matchLocked}</div>
             ) : (
-              <OgLine text={profile.grade} style={{ marginTop: 26, fontSize: profile.grade.length > 16 ? 34 : 44, lineHeight: 1.25 }} />
+              <OgLine text={profile.grade} locale={locale} style={{ marginTop: 26, fontSize: gradeSize(profile.grade, locale), lineHeight: 1.25 }} />
             )}
             {notes.length > 0 && (
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, marginTop: 28 }}>
                 {notes.map((note) => (
-                  <OgLine key={note} text={note} style={{ fontSize: 28, lineHeight: 1.3, color: KR_COLORS["kr-ink-muted"] }} />
+                  <OgLine key={note} text={note} locale={locale} style={{ fontSize: 28, lineHeight: 1.3, color: KR_COLORS["kr-ink-muted"] }} />
                 ))}
               </div>
             )}
@@ -140,12 +140,23 @@ async function revealOf(id: string): Promise<MatchOgReveal> {
   return matchOgReveal(view, purchase);
 }
 
-/** 가운데 조각의 한 줄이다. 조각보다 길면 낱말이나 말마디 사이에서만 줄을 바꾼다. */
-function OgLine({ text, style }: { text: string; style: CSSProperties }) {
+/** 등급 글자의 크기다. 긴 등급은 줄여 조각 안에 두고, 중국어는 낱말 가운데서 나뉘지 않게 한 줄에 담는다. */
+function gradeSize(grade: string, locale: Locale): number {
+  if (locale === "th" && grade.length > 30) return 30;
+  if (locale.startsWith("zh") && grade.length > 9) return 36;
+  return grade.length > 16 ? 34 : 44;
+}
+
+/**
+ * 가운데 조각의 한 줄이다. 조각보다 길면 낱말이나 말마디 사이에서만 줄을 바꾼다.
+ * 태국어는 한 줄로 둔다. 그림 도구가 태국어를 나누지 못해 너비를 묶거나 고르게 나누면 글이 오른쪽으로 쏠린다.
+ */
+function OgLine({ text, locale, style }: { text: string; locale: Locale; style: CSSProperties }) {
+  const oneLine = locale === "th";
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", maxWidth: 440, textAlign: "center", ...style }}>
+    <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", textAlign: "center", ...(!oneLine && { maxWidth: 440 }), ...style }}>
       {jaPhrases(text).map((phrase, i) => (
-        <div key={i} style={{ display: "flex", textWrap: "balance" }}>
+        <div key={i} style={{ display: "flex", ...(!oneLine && { textWrap: "balance" }) }}>
           {phrase}
         </div>
       ))}
