@@ -161,6 +161,7 @@ const WAITING_SQL = `select id, body, hung_at from bell_paid_wishes where review
 const HUNG_SQL = `select count(*) as n from bell_paid_wishes where ${HANGING};`;
 
 const kst = (iso) => (iso && !Number.isNaN(Date.parse(iso)) ? formatKst(new Date(iso)) : "모름");
+const seen = (iso) => (iso ? kst(iso) : "없음");
 const place = ({ target, wranglerEnv }) => `--${target}${wranglerEnv ? ` --env ${wranglerEnv}` : ""}`;
 
 /** 돌려줄 길이다. 7일이 지나면 환불 도구가 거절하므로 포트원 콘솔에서 취소한다. */
@@ -229,7 +230,7 @@ async function runList(args, deps) {
 const describe = (row) => [
   `번호: ${row.id}`,
   `거는 법: ${row.open_wanted ? "펴서" : "접어서"} / 읽기: ${row.review ?? "없음"} / 내림: ${row.down_by ?? "아님"}`,
-  `신고: 줄 ${kst(row.reported_at)} / 링크 ${kst(row.link_reported_at)} / 확인 ${kst(row.report_checked_at)}`,
+  `신고: 줄 ${seen(row.reported_at)} / 링크 ${seen(row.link_reported_at)} / 확인 ${seen(row.report_checked_at)}`,
   `결제 번호: ${row.payment_id} / 결제 시각 ${kst(row.paid_at)} / 걸린 때 ${kst(row.hung_at)}`,
 ];
 
