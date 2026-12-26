@@ -371,7 +371,7 @@
     "matchFooter": "Độ hợp đôi của tụi mình, xem từ ngày sinh"
   },
   "errors": {
-    "badDate": "Hãy nhập đúng ngày sinh gồm 8 chữ số.",
+    "badDate": "Hãy kiểm tra lại ngày sinh. Nhập một ngày có trên lịch bằng 8 chữ số, ví dụ 19940315.",
     "noLeapMonth": "Năm đó không có tháng nhuận ở tháng này. Hãy bỏ chọn tháng nhuận rồi thử lại.",
     "badLunarDate": "Ngày này không có trong âm lịch. Hãy kiểm tra lại ngày.",
     "badTime": "Hãy nhập giờ sinh gồm 4 chữ số theo giờ 24 tiếng.",

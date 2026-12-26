@@ -371,7 +371,7 @@
     "matchFooter": "Kecocokan kita, dibaca dari dua tanggal lahir"
   },
   "errors": {
-    "badDate": "Masukkan tanggal lahir dengan tepat dalam 8 angka.",
+    "badDate": "Periksa lagi tanggal lahirmu. Masukkan tanggal yang ada di kalender dalam 8 angka, misalnya 19940315.",
     "noLeapMonth": "Di tahun itu, bulan tersebut tidak punya bulan kabisat. Hapus centang bulan kabisat, lalu coba lagi.",
     "badLunarDate": "Tanggal itu tidak ada di kalender Imlek. Periksa lagi tanggalnya.",
     "badTime": "Masukkan jam lahir dalam 4 angka format 24 jam.",

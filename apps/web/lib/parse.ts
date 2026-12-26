@@ -5,7 +5,7 @@
  * 하는데, 여기서 걸러야 할 것은 사용자가 넣는 값이지 프레임워크가 아니다.
  */
 
-import { lunarCalendarOffset, lunarToSolar } from "@crossfate/engines";
+import { lunarCalendarOffset, lunarToSolar, solarToLunar } from "@crossfate/engines";
 import type { BirthInput, LunarCalendar } from "@crossfate/engines";
 import { DEFAULT_LOCALE, type Locale } from "@crossfate/narrate";
 
@@ -41,8 +41,13 @@ function splitDateParts(raw: string): [number, number, number] | null {
   return null;
 }
 
-/** `19940315` 같은 입력을 `1994-03-15`로 바꾼다. */
-export function parseDate(raw: string): string | null {
+/**
+ * `19940315` 같은 입력을 `1994-03-15`로 바꾼다.
+ *
+ * 음력 2월에는 양력에 없는 29일과 30일이 있다. 음력이면 양력 달력으로 거르지 않는다.
+ * 그해에 있는 날인지는 어느 나라 음력인지 아는 `toSolarDate` 가 본다.
+ */
+export function parseDate(raw: string, calendar: "solar" | "lunar" = "solar"): string | null {
   const parts = splitDateParts(raw);
   if (!parts) return null;
 
@@ -52,9 +57,11 @@ export function parseDate(raw: string): string | null {
   if (m < 1 || m > 12) return null;
   if (d < 1 || d > 31) return null;
 
-  // 2월 30일 같은 값을 걸러낸다.
-  const probe = new Date(Date.UTC(y, m - 1, d));
-  if (probe.getUTCMonth() !== m - 1 || probe.getUTCDate() !== d) return null;
+  if (calendar === "solar") {
+    // 2월 30일 같은 값을 걸러낸다.
+    const probe = new Date(Date.UTC(y, m - 1, d));
+    if (probe.getUTCMonth() !== m - 1 || probe.getUTCDate() !== d) return null;
+  }
 
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${y}-${pad(m)}-${pad(d)}`;
@@ -106,24 +113,24 @@ export type ParseResult =
  */
 function toSolarDate(
   date: string,
-  calendar: string,
   leap: boolean,
   lunar: LunarCalendar,
-): string | null {
-  if (calendar !== "lunar") return date;
-
+): { ok: true; date: string } | { ok: false; error: ParseError } {
   const [y, m, d] = date.split("-").map(Number);
+  const offset = lunarCalendarOffset(lunar, y!);
+
+  let solar;
   try {
-    const solar = lunarToSolar(
-      { year: y!, month: m!, day: d!, leap },
-      lunarCalendarOffset(lunar, y!),
-    );
-    const pad = (n: number) => String(n).padStart(2, "0");
-    return `${solar.year}-${pad(solar.month)}-${pad(solar.day)}`;
+    solar = lunarToSolar({ year: y!, month: m!, day: d!, leap }, offset);
   } catch {
-    // 그 해에 없는 음력 날짜다. 윤달이 아닌데 윤달을 골랐거나, 없는 날이다.
-    return null;
+    // 그해에 없는 달이다. 윤달이 없는 달에 윤달을 고른 경우다.
+    return { ok: false, error: leap ? "noLeapMonth" : "badLunarDate" };
   }
+  // 엔진은 29일까지인 달의 30일을 다음 달 1일로 돌려준다. 되돌려 봐서 그날이 아니면 없는 날이다.
+  if (solarToLunar(solar, offset).day !== d) return { ok: false, error: "badLunarDate" };
+
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return { ok: true, date: `${solar.year}-${pad(solar.month)}-${pad(solar.day)}` };
 }
 
 /**
@@ -142,18 +149,20 @@ export function parseBirthFields(fields: {
   place?: PlaceFields;
   locale?: Locale;
 }): ParseResult {
-  const parsed = parseDate(fields.date);
+  const calendar = fields.calendar === "lunar" ? "lunar" : "solar";
+  const parsed = parseDate(fields.date, calendar);
   if (!parsed) return { ok: false, error: "badDate" };
 
   const hasPlace = Boolean(fields.place?.country || fields.place?.city);
   const place = hasPlace ? parsePlace(fields.place!) : null;
   if (hasPlace && !place) return { ok: false, error: "badPlace" };
 
-  const calendar = fields.calendar === "lunar" ? "lunar" : "solar";
-  const lunar = lunarCalendarFor(place?.place.country, fields.locale ?? DEFAULT_LOCALE);
-  const date = toSolarDate(parsed, calendar, Boolean(fields.leapMonth), lunar);
-  if (!date) {
-    return { ok: false, error: fields.leapMonth ? "noLeapMonth" : "badLunarDate" };
+  let date = parsed;
+  if (calendar === "lunar") {
+    const lunar = lunarCalendarFor(place?.place.country, fields.locale ?? DEFAULT_LOCALE);
+    const solar = toSolarDate(parsed, Boolean(fields.leapMonth), lunar);
+    if (!solar.ok) return solar;
+    date = solar.date;
   }
 
   let time: string | undefined;
