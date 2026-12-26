@@ -45,6 +45,22 @@ describe("생년월일 폼에 옮길 값", () => {
   });
 });
 
+describe("아직 오지 않은 날", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it.each(["solar", "lunar"])("%s 날짜가 한국의 오늘보다 뒤면 옮기지 않고 오늘은 옮긴다", (calendar) => {
+    // 한국은 12월 27일 0시 30분이다.
+    vi.useFakeTimers({ now: new Date("2026-12-26T15:30:00Z") });
+    store({ ...SOLAR, calendar, year: "2027", month: "1", day: "5" });
+    expect(readStoredNewyearInput("ko")).not.toBeNull();
+    expect(readCarriedBirth("ko")).toBeNull();
+    store({ ...SOLAR, calendar, year: "2026", month: "12", day: "28" });
+    expect(readCarriedBirth("ko")).toBeNull();
+    store({ ...SOLAR, calendar, year: "2026", month: "12", day: "27" });
+    expect(readCarriedBirth("ko")?.date).toBe("2026.12.27");
+  });
+});
+
 describe("저장된 값의 모양", () => {
   it.each([
     ["빈 값", "null"],

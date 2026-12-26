@@ -5,6 +5,7 @@
 import { consentsNotGiven, requiredBirthConsents } from "@/lib/birth-consent";
 import { formatBirthDate } from "@/lib/inputFormat";
 import { NEWYEAR_INPUT_STORAGE_KEY } from "@/server/newyear/constants";
+import { isFutureBirthDate } from "@/server/age-gate/age";
 import { validateNewyearInput, type NewyearFormInput } from "@/server/newyear/input";
 
 /**
@@ -36,13 +37,16 @@ export interface CarriedBirth {
   leap: boolean;
 }
 
-/** 태어난 해만 넣었거나 생년월일 폼이 받지 않을 날짜면 null 이다. */
+/** 태어난 해만 넣었거나 생년월일 폼이 받지 않을 날짜면 null 이다. 신년 운세는 아직 오지 않은 날도 받지만 그 폼은 받지 않는다. */
 export function readCarriedBirth(locale: string): CarriedBirth | null {
   const input = readStoredNewyearInput(locale);
   if (input === null || input.mode !== "date" || Object.keys(validateNewyearInput(input)).length > 0) return null;
   const { calendar, year, month, day, leap } = input;
   if (!isCalendarDay(Number(year), Number(month), Number(day))) return null;
-  return { date: formatBirthDate(`${year}.${month}.${day}`), calendar, leap: calendar === "lunar" && leap };
+  // 음력 날짜는 늘 같은 날의 양력보다 이르다. 음력으로 적은 날이 오늘보다 뒤면 양력으로도 뒤다.
+  const iso = `${year.trim()}-${month.trim().padStart(2, "0")}-${day.trim().padStart(2, "0")}`;
+  if (isFutureBirthDate(iso, new Date())) return null;
+  return { date: formatBirthDate(iso), calendar, leap: calendar === "lunar" && leap };
 }
 
 /** 생년월일 폼의 서버 검사(`parseDate`)는 음력 날짜도 양력 달력에 있는 날만 받는다. 거절될 값을 채우지 않게 같은 기준으로 본다. */
