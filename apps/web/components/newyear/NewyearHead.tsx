@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { JagaeBand } from "@/components/newyear/JagaeBand";
 import { JagaeHero } from "@/components/newyear/JagaeHero";
@@ -97,7 +98,7 @@ export function NewyearHeadPanel({
   hanja,
   kind,
 }: {
-  title: string;
+  title: ReactNode;
   subtitle: string;
   asset: KitAsset;
   alt: string;
