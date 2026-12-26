@@ -6,7 +6,8 @@ const RETRYABLE_STATUS = [401, 403, 408, 429];
 
 export type FetchPaymentResult =
   | { ok: true; payment: PortonePayment }
-  | { ok: false; retryable: boolean };
+  /** `missing` 은 포트원이 그런 결제가 없다고(404) 답한 때만 참이다. 읽지 못한 답과 가른다. */
+  | { ok: false; retryable: boolean; missing?: true };
 
 export async function fetchPayment(
   paymentId: string,
@@ -27,6 +28,7 @@ export async function fetchPayment(
   if (response.status >= 500 || RETRYABLE_STATUS.includes(response.status)) {
     return { ok: false, retryable: true };
   }
+  if (response.status === 404) return { ok: false, retryable: false, missing: true };
   if (!response.ok) return { ok: false, retryable: false };
   try {
     return { ok: true, payment: (await response.json()) as PortonePayment };
