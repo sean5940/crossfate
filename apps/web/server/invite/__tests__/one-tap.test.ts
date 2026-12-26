@@ -124,6 +124,11 @@ describe("쿠키에서 읽기", () => {
     ]);
   });
 
+  it("태국어 단추의 날짜는 태국어로 적는다", async () => {
+    const cookie = await save(made("r", 2, "1990-03-05"));
+    expect(await labels("th", cookie)).toEqual(["ดูเลยด้วยวันเกิด 5 มีนาคม"]);
+  });
+
   it("동의를 받는 언어에서는 읽지도 내지도 않는다", async () => {
     const cookie = await save(made("r", 2, "1990-03-05", "나래"));
     for (const locale of ["zh-hant", "vi"] as const) expect(await labels(locale, cookie), locale).toEqual([]);

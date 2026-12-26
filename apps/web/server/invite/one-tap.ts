@@ -5,6 +5,7 @@
 import type { Locale } from "@crossfate/narrate";
 
 import { birthConsentCopy } from "@/i18n/birth-consent";
+import { LOCALE_SETTINGS } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { friendBoardCopy } from "@/i18n/friend-board";
 import { cleanNickname } from "@/lib/nickname";
@@ -58,7 +59,7 @@ function labelOf({ nickname, input }: StoredReading, locale: Locale): string {
   const name = cleanNickname(nickname);
   if (name) return fmt(named, { name });
   const [, month, day] = input.date.split("-").map(Number);
-  const date = new Intl.DateTimeFormat("en", { month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${input.date}T00:00:00Z`));
+  const date = new Intl.DateTimeFormat(LOCALE_SETTINGS[locale].lang, { month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${input.date}T00:00:00Z`));
   return fmt(unnamed, { month: month!, day: day!, date });
 }
 
