@@ -9,6 +9,7 @@ import jaAnimals from "../locales/ja/matchAnimals.json";
 import { buildMatchProfile, combineTitle } from "../matchProfile";
 import { pack } from "../packs";
 import { buildProfile } from "../profile";
+import type { NarrateLocale } from "../rich/locales";
 import { shownTypeName, TYPE_KEYS } from "../typeNames";
 
 vi.setConfig({ testTimeout: 60_000 });
@@ -145,8 +146,8 @@ it("잘 맞는 카드와 부딪히는 카드의 맨 앞은 총평이 말한 갈�
 
 describe.each(LOCALES)("%s 제목", (locale) => {
   it("꾸밈말이 달라도 같은 유형은 하나로 묶고 다른 유형은 묶지 않는다", () => {
-    // 갈림 수 0 은 꾸밈말이 없고 5, 6, 7 은 세 꾸밈말을 하나씩 붙인다.
-    const shown = TYPE_KEYS.map((key) => [0, 5, 6, 7].map((splits) => shownTypeName(key, splits, locale)));
+    // 갈림 수 0 은 꾸밈말이 없고 5, 6, 7 은 세 꾸밈말을 하나씩 붙인다. 유형 이름은 닫힌 언어에도 있어 아홉 언어를 모두 본다.
+    const shown = TYPE_KEYS.map((key) => [0, 5, 6, 7].map((splits) => shownTypeName(key, splits, locale as NarrateLocale)));
     expect(new Set(shown.flat()).size).toBe(128);
     const twins = shown.map(([plain]) => combineTitle(plain!, plain!, locale));
     const wrong: string[] = [];
