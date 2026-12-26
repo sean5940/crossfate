@@ -8,7 +8,7 @@ import { isAppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { missingBirthConsents, type BirthConsentField } from "@/lib/birth-consent";
 import { offersLunar } from "@/lib/geo/place";
-import { formatBirthDate, formatBirthTime } from "@/lib/inputFormat";
+import { formatBirthDate, formatBirthTime, withFullYear } from "@/lib/inputFormat";
 import type { CarriedBirth } from "@/lib/newyear/stored-input";
 import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
 
@@ -140,6 +140,8 @@ export function BirthForm({
           dropCarriedCalendar();
         }
         wrong.focus();
+        // 자판의 보내기로 냈으면 초점이 이미 이 칸에 있어 저절로 움직이지 않는다.
+        wrong.scrollIntoView?.({ block: "nearest" });
       }
       return next;
     },
@@ -178,11 +180,15 @@ export function BirthForm({
     };
   }, [carriesNewyear, locale]);
 
+  // 날짜와 시각의 오류는 그 칸 바로 아래에 알린다. 칸은 비워지는데 까닭이 화면 밖에 있으면 무엇이 틀렸는지 모른다.
+  const wrongField = state.errorField === "date" || state.errorField === "time" ? state.errorField : null;
   // 칸을 짚지 않는 오류는 누른 단추 바로 아래에 알린다. 실패할 때마다 그 글로 옮겨 가 아래 막대에 가리지 않고 다시 읽히게 한다.
   const failedWhole = state.error !== undefined && state.errorField === undefined;
   useEffect(() => {
     if (failedWhole) errorRef.current?.focus();
   }, [state, failedWhole]);
+  // 틀린 칸으로 초점을 옮길 때 바로 아래 까닭까지 보이게 띄우는 자리다. 화면 아래 막대의 높이를 더한 값이다.
+  const roomBelow = "scroll-mb-40";
   const errorText = state.error && (
     <p
       id="birth-error"
@@ -190,7 +196,7 @@ export function BirthForm({
       tabIndex={-1}
       data-ux-key={isUnderAge ? AGE_LIMIT_OFF_UX_KEYS.underAgeNotice : uxKeys?.error}
       role={isUnderAge || uxKeys?.error || state.errorField === "consent" ? "alert" : undefined}
-      className={FIELD_ERROR_CLASS}
+      className={wrongField === null ? FIELD_ERROR_CLASS : `mt-1.5 ${FIELD_ERROR_CLASS}`}
     >
       {state.error}
     </p>
@@ -202,6 +208,8 @@ export function BirthForm({
       onSubmit={(e) => {
         // 액션으로 보낸 폼은 끝나면 React 가 비운다. 직접 보내면 성별·달력 같은 선택까지 지워지지 않는다.
         e.preventDefault();
+        // 칸을 벗어나지 않고 자판의 보내기를 누르면 해가 아직 두 자리일 수 있다.
+        if (dateRef.current) dateRef.current.value = withFullYear(dateRef.current.value, locale, new Date());
         const data = new FormData(e.currentTarget);
         // 동의 없이는 생년월일을 보내지 않는다. 서버도 같은 규칙으로 다시 거절한다.
         const missing = consent ? missingBirthConsents(locale, data) : [];
@@ -235,7 +243,7 @@ export function BirthForm({
             autoComplete="off"
             onBlur={(e) => {
               // 칸을 벗어난 뒤에만 다듬는다. 첫 렌더 값은 서버와 같다.
-              e.currentTarget.value = formatBirthDate(e.currentTarget.value);
+              e.currentTarget.value = formatBirthDate(withFullYear(e.currentTarget.value, locale, new Date()));
             }}
             onPaste={(e) => {
               // 모두 골라 붙여 넣으면 칸이 비는 때 없이 다른 날짜가 된다.
@@ -250,9 +258,10 @@ export function BirthForm({
             }}
             aria-invalid={state.errorField === "date"}
             aria-describedby={state.errorField === "date" ? "birth-error" : carried ? "birth-carried" : undefined}
-            className={`mt-1.5 ${FIELD_CLASS}`}
+            className={`mt-1.5 ${roomBelow} ${FIELD_CLASS}`}
             placeholder="19940315"
           />
+          {wrongField === "date" && errorText}
           <p id={carried ? "birth-carried" : undefined} className={HINT}>
             {carried ? (calendar === "lunar" ? t.carriedLunar : t.carried) : fmt(t.dateHint, { calendar: calendar === "lunar" ? t.lunar : t.solar })}
           </p>
@@ -380,9 +389,10 @@ export function BirthForm({
           disabled={unknownTime}
           aria-invalid={state.errorField === "time"}
           aria-describedby={state.errorField === "time" ? "birth-error" : undefined}
-          className={FIELD_CLASS}
+          className={`${roomBelow} ${FIELD_CLASS}`}
           placeholder="0930"
         />
+        {wrongField === "time" && errorText}
         <p className={HINT}>
           {t.timeHint}
           <br />
@@ -392,7 +402,7 @@ export function BirthForm({
 
       <BirthPlaceField defaultCountry={defaultCountry} uxKey={uxKeys?.place} />
 
-      {/* 닉네임은 맨 뒤 칸이다. Key 를 달지 않아 오류 문구 바로 앞 Key 는 출생지 칸으로 남는다. */}
+      {/* 닉네임은 맨 뒤 칸이다. */}
       <div>
         <label htmlFor="nickname" className={`block ${KR_LABEL}`}>
           {nicknameLabel ?? t.nickname}{" "}
@@ -415,7 +425,7 @@ export function BirthForm({
         )}
       </div>
 
-      {!failedWhole && errorText}
+      {!failedWhole && wrongField === null && errorText}
 
       {notice}
 

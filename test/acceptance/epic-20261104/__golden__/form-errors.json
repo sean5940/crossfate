@@ -16,7 +16,7 @@
       "client": {
         "display": {
           "own_key": null,
-          "after_key": "ux.global_launch.01.birth_place_input",
+          "after_key": "ux.epic_20261104.02.privacy_policy_link",
           "role": null,
           "aria_live": null,
           "message_key": "ui.errors.badDate",
