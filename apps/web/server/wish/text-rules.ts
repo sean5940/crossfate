@@ -25,6 +25,8 @@ const STORED_LETTERS = 400;
 
 const LINK = /https?:|www\.|\S@\S|[\p{L}\p{N}-]\.(?:com|net|org|kr|me|ly|io|co|gg|app|shop|xyz|info|link|page|site|biz|tv|be|gl|to|cc|jp|cn)(?![a-z])/iu;
 const BETWEEN_DIGITS = /(?<=\d)[\s.\p{Pd}\u2212()\u00b7\uff65\u30fb]+(?=\d)/gu;
+/** 해가 네 자리인 날짜다. 수능 날처럼 적는 것이라 연락처로 세지 않는다. 앞뒤에 숫자가 더 이어지면 전화번호일 수 있어 날짜로 보지 않는다. */
+const DATE = /(?<!\d[\s.\p{Pd}/]*)(?:19|20)\d{2}\s*[.\p{Pd}/]\s*(?:0?[1-9]|1[0-2])\s*[.\p{Pd}/]\s*(?:0?[1-9]|[12]\d|3[01])(?![.\p{Pd}/]?\d|[\s.\p{Pd}/]*\d{3})/gu;
 
 const RUDE = [
   /[씨씌쒸]\d?[발팔벌](?!아)|(?<![\d다역택잠])시\d?발(?!점|역|택시|지)|씹(?:새|할|년|놈|창|덕)|썅|쌍(?:년|놈)|[ㅅㅆ]ㅂ|ㅂㅅ|ㅄ|ㅈㄹ/,
@@ -44,7 +46,7 @@ export function checkWishText(raw: string, openWanted: boolean): WishTextCheck {
   if (needsCare(body)) return refuse("care");
 
   const plain = body.normalize("NFKC").replace(/\p{Cf}/gu, "");
-  if (LINK.test(plain) || /\d{7}/.test(plain.replace(BETWEEN_DIGITS, ""))) return refuse("contact");
+  if (LINK.test(plain) || /\d{7}/.test(plain.replace(DATE, "날").replace(BETWEEN_DIGITS, ""))) return refuse("contact");
   const bare = plain.replace(/[\p{P}\p{S}]/gu, "");
   if (RUDE.some((word) => word.test(plain) || word.test(bare))) return refuse("rude");
   if (openWanted && SICK.test(plain)) return refuse("sick_open");
