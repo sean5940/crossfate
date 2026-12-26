@@ -207,7 +207,7 @@
   },
   "examples": {
     "title": "Two pairs as examples",
-    "intro": "The names and birthdays are made up. Birth times are left blank and both were born in Seoul.",
+    "intro": "The names and birthdays are made up. Birth times are left blank and both were born in Seoul. Pick another birthplace and the score can change.",
     "born": "{a}: {dateA}. {b}: {dateB}.",
     "pairs": [
       {
