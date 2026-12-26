@@ -75,12 +75,15 @@ const FREE_KEY = (el: string) => ({ "data-ux-key": `ux.epic_20261220.03.${el}` }
 /** 「관계: …」 처럼 이름표로 시작하는 줄이다. 문장 속 쌍점은 이름표로 보지 않는다. */
 const LABELED_LINE = /^([^:.!?"\u201c\u3002]{1,30}): (.+)$/;
 
-function BodyLine({ line }: { line: string }): JSX.Element {
+/** 번체는 이름표 뒤에 빈칸 없는 전각 쌍점을 쓴다. */
+function BodyLine({ line, locale }: { line: string; locale: AppLocale }): JSX.Element {
   const [, label, text] = LABELED_LINE.exec(line) ?? [];
   if (label === undefined) return <span className="block">{line}</span>;
   return (
     <span className="mt-2 block">
-      <b>{label}:</b> {text}
+      <b>{locale === "zh-hant" ? `${label}\uff1a` : `${label}:`}</b>
+      {locale === "zh-hant" ? null : " "}
+      {text}
     </span>
   );
 }
@@ -125,7 +128,7 @@ export function FreeOpenReport(props: FreeOpenReportProps): JSX.Element {
               </summary>
               <p className={`${KR_BODY} pb-2 break-keep`} {...OPEN_KEY("section_body")}>
                 {lines.map((line, at) => (
-                  <BodyLine key={at} line={line} />
+                  <BodyLine key={at} line={line} locale={props.locale} />
                 ))}
               </p>
             </details>
