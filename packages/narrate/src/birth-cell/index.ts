@@ -54,7 +54,10 @@ function cellOfInput({ date, time }: Pick<BirthInput, "date" | "time">): BirthCe
   return birthCellOf({ year, month, day }, time ? { hour, minute } : undefined);
 }
 
-/** `basis` 는 근거 문장이다. 1월·2월생에게는 띠를 가르는 날 문장이 하나 더 붙는다. */
+/** 입춘과 설 사이가 드는 달이다. 띠를 다른 날 바꾸는 나라의 언어는 자료에서 따로 고른다. */
+const YEAR_TURN_MONTHS: readonly number[] = [1, 2];
+
+/** `basis` 는 근거 문장이다. 띠가 바뀌는 날 무렵에 태어났으면 띠를 가르는 날 문장이 하나 더 붙는다. */
 export type BirthCellView = { index: number; name: string; text: string; basis: readonly string[] };
 
 /** 개인 결과에 그릴 자기 칸. 글이 없는 언어이거나 칸을 셀 수 없으면 null 이다. */
@@ -65,7 +68,7 @@ export function birthCellView(input: BirthInput, locale: Locale): BirthCellView 
   return {
     index: cell.index,
     ...birthCellText(cell, locale as BirthCellLocale),
-    basis: cell.month <= 2 ? [pack.basis, pack.yearTurn] : [pack.basis],
+    basis: (pack.yearTurnMonths ?? YEAR_TURN_MONTHS).includes(cell.month) ? [pack.basis, pack.yearTurn] : [pack.basis],
   };
 }
 
