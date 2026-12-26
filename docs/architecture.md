@@ -228,7 +228,7 @@ crossfate/
   - 열쇠가 든 주소를 아는 사람은 글을 읽는다. 그래서 열쇠와 글을 로그·분석·화면 HTML·문서 제목·공유 카드에 싣지 않는다. 줄에는 번호만 나간다. 시험은 `server/wish/__tests__/log-leak.test.ts`·`view.test.ts` 와 `components/wish/__tests__/wish-pages.test.tsx` 다.
   - 같이 빌기는 접속 주소와 종이 한 장마다 1분에 5번까지 받는다(바인딩 `PRAY_GUARD`).
   - 운영자는 `scripts/ops/wish.mjs` 로 신고된 글과 기다리는 글을 읽고 내린다. 쓰는 법은 그 파일 머리말에 있다. 아침 알림을 launchd 로 걸 때는 링크가 아닌 실제 경로를 쓰고 `StandardOutPath` 를 두지 않는다.
-  - 소원지 이전 판으로 되돌리기 전에 `WISH_SALES` 를 끄고 되돌린 뒤 `wish.mjs list` 를 한 번 돌린다.
+  - 소원지 이전 판으로 되돌리기 전에 `WISH_SALES` 를 끄고 되돌린 뒤 `wish.mjs list` 를 한 번 돌린다. 비밀값도 그 판의 값으로 돌아가므로 되돌린 뒤 `WISH_SALES` 와 `WISH_OWN_OPEN` 을 다시 넣고 `/bell/wish` 를 본다. 한 장이라도 팔린 뒤에는 소원지가 든 판 가운데서 골라 되돌린다.
 - 이관 적용 상태(어느 D1 에 무엇이 들어갔는지)는 쓰는 순간 낡으므로 적지 않는다. 확인은 `wrangler d1 migrations list <DB 이름> --remote` 로 한다. 운영 D1 은 `crossfate-db` 이고 개발 서버 D1 은 `crossfate-dev-db` 에 `--env dev` 를 더 붙인다. 이관 순서와 승인 규칙은 `AGENTS.md` 배포 절에 있다.
 - Supabase: `28c9258` 에서 어댑터·스키마·스크립트·의존성을 걷어냈다. `supabase/.temp/` 두 파일만 git 에 남아 있었고 이것도 repo-hygiene TASK-3 에서 지웠다.
 - 캐시: OpenNext 증분 캐시(R2·KV)는 붙이지 않았다(`open-next.config.ts`).
