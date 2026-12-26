@@ -8,7 +8,7 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 /** 쓰는 자리마다 따로 센다. */
-export type GuardedAction = "wish" | "room";
+export type GuardedAction = "wish" | "room" | "wish_order" | "wish_confirm" | "pray" | "report";
 
 export interface RateLimiter {
   limit(input: { key: string }): Promise<{ success: boolean }>;
