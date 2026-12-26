@@ -17,6 +17,9 @@ import { PageFrame } from "@/components/ui/PageFrame";
 import { isFortuneCalendarLocale } from "@/i18n/fortune-calendar-locales";
 import { fortuneScreens } from "@/i18n/fortune-calendar-screens";
 import { pageContext } from "@/i18n/server";
+import { minAgeFor } from "@/server/age-gate/age-gate-config";
+import { getAgeGateConfig } from "@/server/age-gate/age-gate-source";
+import { underAgeNoticeText } from "@/server/age-gate/notice";
 import { getNow } from "@/server/fortune-calendar/now-source";
 import { isPhaseReleased } from "@/server/fortune-calendar/release";
 import { groupPath } from "@/server/groups/group-actions";
@@ -49,6 +52,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       </PageFrame>
     );
   }
+  const minAge = minAgeFor(locale, getAgeGateConfig());
   return (
     <PageFrame locale={locale} pathname={`/group/${id}/join`}>
       <JoinForm
@@ -58,6 +62,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         visibilityNotice={joinVisibilityNotice(copy)}
         consent={joinConsent(locale)}
         badDate={ui.errors.badDate}
+        underAge={minAge === null ? undefined : { minAge, notice: underAgeNoticeText(minAge, ui.errors) }}
       />
     </PageFrame>
   );

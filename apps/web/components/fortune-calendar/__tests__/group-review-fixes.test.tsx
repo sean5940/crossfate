@@ -46,7 +46,7 @@ describe("들어오기 폼의 요청 id", () => {
 
 describe("들어오기 폼의 생년월일", () => {
   const submitWith = (value: string, locale: string) => {
-    const view = render(createElement(JoinForm, { groupId: "g-1", locale, messages: JOIN_MESSAGES_KO, badDate: "날짜가 틀렸다" }));
+    const view = render(createElement(JoinForm, { groupId: "g-1", locale, messages: JOIN_MESSAGES_KO, badDate: "날짜가 틀렸다", underAge: { minAge: 13, notice: "나이가 모자라다" } }));
     const input = view.container.querySelector(keyOf("06", "birth_input")) as HTMLInputElement;
     fireEvent.change(input, { target: { value } });
     fireEvent.submit(view.container.querySelector(keyOf("06", "join_form")) as HTMLFormElement);
@@ -63,14 +63,17 @@ describe("들어오기 폼의 생년월일", () => {
     expect(dates).toEqual(["1990.05.17", "900517"]);
   });
 
-  it("서버가 날짜를 읽지 못하면 까닭을 날짜 칸 아래에 한 번만 알리고 그 칸으로 돌아간다", async () => {
+  it.each([
+    ["19900230", "날짜가 틀렸다"],
+    [`${new Date().getFullYear() - 5}0301`, "나이가 모자라다"],
+  ])("서버가 %s 을 거절하면 까닭을 날짜 칸 아래에 한 번만 알리고 그 칸으로 돌아간다", async (value, why) => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ status: "error", code: "invalid_input" }, { status: 400 })));
-    const { view, input } = submitWith("19900230", "ko");
-    await view.findByText("날짜가 틀렸다");
-    expect(input.nextElementSibling?.textContent).toBe("날짜가 틀렸다");
+    const { view, input } = submitWith(value, "ko");
+    await view.findByText(why);
+    expect(input.nextElementSibling?.textContent).toBe(why);
     expect(input.getAttribute("aria-describedby")).toBe(input.nextElementSibling?.id);
     expect(view.container.querySelectorAll(keyOf("06", "join_error"))).toHaveLength(1);
-    expect(input.value).toBe("19900230");
+    expect(input.value).toBe(value);
     expect(document.activeElement).toBe(input);
   });
 });

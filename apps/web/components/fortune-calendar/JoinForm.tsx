@@ -17,7 +17,8 @@ import { Button } from "@/components/ui/Button";
 import { FIELD_CLASS, FIELD_ERROR_CLASS } from "@/components/ui/Field";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { missingBirthConsents, type BirthConsentField } from "@/lib/birth-consent";
-import { withFullYear } from "@/lib/inputFormat";
+import { formatBirthDate, withFullYear } from "@/lib/inputFormat";
+import { isUnderMinAge } from "@/server/age-gate/age";
 
 import { useGroupAction } from "./group-action-state";
 import { JOIN_VISIBILITY_NOTICE_KO, type JoinMessages } from "./group-messages";
@@ -34,6 +35,8 @@ export interface JoinFormProps {
   consent?: Omit<BirthConsentProps, "missing" | "onCheck">;
   /** 서버가 생년월일을 읽지 못했을 때 날짜 칸 아래에 알리는 글이다. 없으면 다시 누르라는 글이 나온다. */
   badDate?: string;
+  /** 그 언어판의 기준 나이와 못 미쳤을 때의 글이다. 서버는 나이로 거절해도 틀린 날짜와 같은 코드를 준다. */
+  underAge?: { minAge: number; notice: string };
   /** 기본값은 '/api/groups/<groupId>/join' 이다. */
   endpoint?: string;
 }
@@ -45,7 +48,7 @@ export function JoinForm(props: JoinFormProps): JSX.Element {
   const { state, start } = useGroupAction(["joined"]);
   const [missingConsents, setMissingConsents] = useState<readonly BirthConsentField[]>([]);
   const dateRef = useRef<HTMLInputElement>(null);
-  const [wrongDate, setWrongDate] = useState(false);
+  const [dateError, setDateError] = useState<string>();
   const busy = state.phase === "loading" || state.phase === "done";
 
   async function join(event: FormEvent<HTMLFormElement>) {
@@ -61,13 +64,15 @@ export function JoinForm(props: JoinFormProps): JSX.Element {
     // 요청 id 는 숨은 칸에 그리지 않는다. 서버 렌더와 브라우저가 각자 만든 값이 달라 하이드레이션이 어긋난다.
     form.set("requestId", requestId);
     form.set("date", withFullYear(String(form.get("date")), props.locale, new Date()));
-    setWrongDate(false);
+    setDateError(undefined);
     const result = await start({ type: "press", action: "join" }, () =>
       fetch(props.endpoint ?? `/api/groups/${props.groupId}/join`, { method: "POST", body: form }),
     );
     // 동의는 보내기 전에 봤으니 남은 까닭은 날짜뿐이다. 같은 값을 다시 눌러도 들어갈 수 없어 칸을 짚어 준다.
     if (props.badDate !== undefined && result?.json?.code === "invalid_input") {
-      setWrongDate(true);
+      const born = formatBirthDate(String(form.get("date"))).replaceAll(".", "-");
+      const young = props.underAge && /^\d{4}-\d\d-\d\d$/.test(born) && isUnderMinAge(born, props.underAge.minAge, new Date());
+      setDateError(young ? props.underAge?.notice : props.badDate);
       dateRef.current?.focus();
       // 자판의 보내기로 냈으면 초점이 이미 이 칸에 있어 저절로 움직이지 않는다.
       dateRef.current?.scrollIntoView?.({ block: "nearest" });
@@ -127,14 +132,14 @@ export function JoinForm(props: JoinFormProps): JSX.Element {
                   autoComplete="off"
                   placeholder="19940315"
                   readOnly={busy}
-                  aria-invalid={wrongDate || undefined}
-                  aria-describedby={wrongDate ? "join-date-error" : undefined}
+                  aria-invalid={dateError !== undefined || undefined}
+                  aria-describedby={dateError === undefined ? undefined : "join-date-error"}
                   className={`mt-1.5 scroll-mb-40 ${FIELD_CLASS}`}
                   {...fcKeyAttr("06", "birth_input")}
                 />
-                {wrongDate ? (
+                {dateError !== undefined ? (
                   <p id="join-date-error" role="alert" className={`mt-1.5 break-keep ${FIELD_ERROR_CLASS}`} {...fcKeyAttr("06", "join_error")}>
-                    {props.badDate}
+                    {dateError}
                   </p>
                 ) : null}
                 {props.consent && (
@@ -165,7 +170,7 @@ export function JoinForm(props: JoinFormProps): JSX.Element {
                     messages.joinButton
                   )}
                 </Button>
-                {!wrongDate && (state.phase === "error" || state.phase === "offline") ? (
+                {dateError === undefined && (state.phase === "error" || state.phase === "offline") ? (
                   <p role="alert" className={`mt-3 break-keep ${FIELD_ERROR_CLASS}`} {...fcKeyAttr("06", "join_error")}>
                     {state.phase === "error" ? messages.errorServer : messages.errorOffline}
                   </p>
