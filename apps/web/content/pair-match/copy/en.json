@@ -145,7 +145,7 @@
     "score": {
       "high": "A high score. With made-up birthdays, six or seven pairs in 100 get 85 or more.",
       "middle": "About 70 is the middle. With made-up birthdays, nine pairs in ten land between 50 and 84.",
-      "lowClash": "You clash on {clashes}, and that brought the score down. Start with that part.",
+      "lowClash": "You clash on {clashes}, and that brought the score down. Start there, one at a time.",
       "lowEven": "All five are a little off, and that adds up to a low score. Start with “Try this” in the rows marked “In between”.",
       "times": "Adding birth times can change the score."
     },
@@ -255,7 +255,7 @@
       "id": "middle",
       "title": "How the scores spread out",
       "body": [
-        "About 70 is the middle. For each of the five parts, we measure how far apart you two are. Being alike raises the score, except for taking the lead, where being different does. With made-up birthdays, nine pairs in ten land between 50 and 84. We set the lowest score at 40 and the highest at 99. When you both lean the same way, we don’t call it a clash even if the number is a little low.",
+        "About 70 is the middle. For each of the five parts, we measure how far apart you two are. Being alike raises the score, except for taking the lead, where being different does. With made-up birthdays, nine pairs in ten land between 50 and 84. We set the lowest score at 40 and the highest at 99. Except on taking the lead, when you both lean the same way we don’t call it a clash even if the number is a little low.",
         "Taking the lead is a good match for about one pair in four and a clash for one in seven or eight. Two people born on the same day in the same place get 99 when both birth times are left blank, because the other four parts score the highest they can. Add the times and the score can change.",
         "A 60 isn’t a failing grade. Look first at which rows clash."
       ]
