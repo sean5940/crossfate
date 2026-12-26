@@ -1,3 +1,5 @@
+import { Fragment, type ReactNode } from "react";
+
 import type { BirthCellSeasonView, MatchProfile } from "@crossfate/narrate";
 
 import type { UiMessages } from "@/i18n/messages";
@@ -13,6 +15,25 @@ type T = UiMessages["match"];
 interface MatchFace {
   art: string;
   alt: string;
+}
+
+/** 일본어 말마디다. 히라가나 뒤에 한자나 가타카나가 오는 자리와 두 이름을 잇는 「と」 뒤에서 나눈다. */
+const JA_PHRASE = /.*?(?:[\u3041-\u309f](?=[\u30a1-\u30fa\u4e00-\u9fff])|[\u30a1-\u30fc\u4e00-\u9fff]\u3068|.$)/g;
+
+/** 일본어 제목은 띄어 쓰지 않아 낱말 가운데서 줄이 바뀐다. 말마디 사이에서만 바뀌게 한다. 다른 언어의 제목은 그대로 낸다. */
+function heroTitle(title: string): ReactNode {
+  const phrases = title.match(JA_PHRASE) ?? [];
+  if (phrases.length < 2) return title;
+  return (
+    <span className="block text-balance [word-break:keep-all]">
+      {phrases.map((phrase, i) => (
+        <Fragment key={i}>
+          {i > 0 && <wbr />}
+          {phrase}
+        </Fragment>
+      ))}
+    </span>
+  );
 }
 
 /**
@@ -48,7 +69,7 @@ export function MatchHero({
           {t.heroEyebrow}
         </p>
         <h2 className={`${KR_HEADLINE} mt-1 break-keep`}>
-          {profile.title}
+          {heroTitle(profile.title)}
         </h2>
 
         {scoreVisible && faces ? (

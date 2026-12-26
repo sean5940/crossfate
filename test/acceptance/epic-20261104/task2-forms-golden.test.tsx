@@ -14,7 +14,7 @@
  * 폼 요소가 Key 로 잡히면 `form` 요소여야 한다.
  *
  * 골든 대체(2026-12-26): `store_fail.client` 두 칸은 원천 커밋의 값이 아니다. 원천에서는 저장소가 실패하거나 연결이 끊기면
- * 화면 전체가 오류 화면으로 바뀌고(`crashed: true`) 넣은 값이 사라졌다. 이제 폼이 그 자리에 `ui.birthForm.sendFailed` 를 알린다.
+ * 화면 전체가 오류 화면으로 바뀌고(`crashed: true`) 넣은 값이 사라졌다. 이제 폼이 누른 단추 바로 아래에 `ui.birthForm.sendFailed` 를 알린다.
  */
 
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -266,7 +266,7 @@ describe("제출 실패 뒤 오류 표시", () => {
       expect(shown).toEqual(goldenOf().invalid_date.client);
     });
 
-    it(`TC-epic-20261104-027 ${label}에 저장소 쓰기가 실패하는 채로 브라우저에서 제출하면 화면이 남고 그 자리에 실패를 알린다`, async () => {
+    it(`TC-epic-20261104-027 ${label}에 저장소 쓰기가 실패하는 채로 브라우저에서 제출하면 화면이 남고 누른 단추 아래에 실패를 알린다`, async () => {
       const world = await formWorld(kind);
 
       const shown = await submitInBrowser(world, formKey, world.values, "fail");

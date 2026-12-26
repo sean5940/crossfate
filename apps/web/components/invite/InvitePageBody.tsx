@@ -47,7 +47,7 @@ export function InvitePageBody({ role, title, lead, oneTap, leadLink, form, howT
       <TrackOnMount event="invite_view" params={{ role }} />
       <PatchGrid columns={1}>
         <Patch tone="kr-saemosi" weave className="py-[calc(20px-var(--invite-squeeze,0px)*.15)]">
-          <h1 className={KR_HEADLINE}>{title}</h1>
+          <h1 className={`${KR_HEADLINE} [overflow-wrap:anywhere]`}>{title}</h1>
           <p className={`mt-2 ${KR_BODY} text-(--kr-text-muted)`}>{lead}</p>
           {oneTap}
           {leadLink}

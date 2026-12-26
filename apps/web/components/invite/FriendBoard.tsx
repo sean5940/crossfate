@@ -1,6 +1,6 @@
 /** 초대 링크 하나로 모인 궁합을 만든 사람에게 보이는 조각 둘이다. 서버 컴포넌트다. 이름과 갈래와 궁합 아이디와 유형 그림 이름만 받는다. */
 import Link from "next/link";
-import type { JSX } from "react";
+import { Fragment, type JSX } from "react";
 
 import type { BoardAxis } from "@crossfate/match";
 import type { Locale } from "@crossfate/narrate";
@@ -57,7 +57,7 @@ export function BoardSlots({
                     <TypeFace key={i} art={art} size={32} />
                   ))}
                 </span>
-                <span className="min-w-0">{slotNames(locale, copy, people)}</span>
+                <SlotNames locale={locale} copy={copy} people={people} />
               </dd>
             ) : (
               <dd className={`${KR_LABEL} text-(--kr-text-muted)`}>{empty ? null : copy.slotEmpty}</dd>
@@ -80,13 +80,29 @@ export function BoardSlots({
 
 const slotLabel = (copy: FriendBoardCopy, axis: BoardAxis) => copy.slots[axis];
 
-function slotNames(locale: Locale, copy: FriendBoardCopy, people: FriendBoard["slots"][number]["people"]): string {
-  // 이름과 그 뒤의 번호나 「외 N명」 이 두 줄로 갈라지지 않게 줄이 바뀌지 않는 빈칸으로 잇는다.
-  const shown = people
-    .slice(0, SLOT_NAMES)
-    .map(({ name }) => name.replace(/ (?=\d+$)/, "\u00a0"))
-    .join(locale === "ja" ? "、" : ", ");
-  return people.length > SLOT_NAMES ? `${shown}\u00a0${fmt(copy.slotMore, { count: people.length - SLOT_NAMES })}` : shown;
+/** 이름마다 한 덩어리다. 이름과 그 뒤의 번호나 쉼표나 「외 N명」 이 두 줄로 갈라지지 않는다. 한 줄보다 긴 이름만 그 안에서 줄이 바뀐다. */
+function SlotNames({
+  locale,
+  copy,
+  people,
+}: {
+  locale: Locale;
+  copy: FriendBoardCopy;
+  people: FriendBoard["slots"][number]["people"];
+}): JSX.Element {
+  const shown = people.slice(0, SLOT_NAMES);
+  const more = people.length > SLOT_NAMES ? ` ${fmt(copy.slotMore, { count: people.length - SLOT_NAMES })}` : "";
+  const [comma, gap] = locale === "ja" ? ["、", ""] : [",", " "];
+  return (
+    <span className="min-w-0">
+      {shown.map(({ name }, i) => (
+        <Fragment key={i}>
+          {i === 0 ? "" : gap}
+          <span className="inline-block max-w-full">{`${name}${i === shown.length - 1 ? more : comma}`}</span>
+        </Fragment>
+      ))}
+    </span>
+  );
 }
 
 export function BoardPeople({ locale, people }: { locale: Locale; people: readonly FriendBoardPerson[] }): JSX.Element {

@@ -35,6 +35,7 @@ export const START_COPY = {
       birthTitle: START_INTENT_MESSAGES.ko.match!.birthTitle,
       birthLead: "먼저 내 생년월일을 넣어요. 친구들에게 보낼 링크가 바로 나와요.",
       submit: "내 링크 만들기",
+      nicknameHint: "친구들에게 이 이름으로 보여요",
     },
   },
   en: {
@@ -42,6 +43,7 @@ export const START_COPY = {
       birthTitle: "Start a compatibility reading",
       birthLead: "First, add your birth date. You'll get a link to send to your friends.",
       submit: "Get my link",
+      nicknameHint: "Your friends will see this name",
     },
   },
 } as const;

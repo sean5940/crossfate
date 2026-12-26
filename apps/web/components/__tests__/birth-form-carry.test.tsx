@@ -79,6 +79,22 @@ it("연결이 끊기면 화면을 바꾸지 않고 그 자리에 알리며 넣�
   expect(stored()).toBeNull();
 });
 
+it("보내지 못할 때마다 단추 바로 아래의 글로 옮겨 가고 칸이 틀렸을 때는 그 칸으로 간다", async () => {
+  const answers: FormState[] = [{ error: "보내지 못했다" }, { error: "보내지 못했다" }, { error: "날짜가 틀렸다", errorField: "date" }];
+  const view = submit(async () => answers.shift()!);
+  const button = view.container.querySelector<HTMLButtonElement>('[type="submit"]')!;
+  await waitFor(() => expect(document.activeElement?.id).toBe("birth-error"));
+  expect(button.nextElementSibling).toBe(document.activeElement);
+
+  button.focus();
+  fireEvent.submit(view.container.querySelector("form")!);
+  await waitFor(() => expect(document.activeElement?.id).toBe("birth-error"));
+
+  fireEvent.submit(view.container.querySelector("form")!);
+  await waitFor(() => expect(document.activeElement?.id).toBe("date"));
+  expect(button.nextElementSibling?.id).not.toBe("birth-error");
+});
+
 it("영어 폼도 생년월일을 이 탭에 담는다", async () => {
   const view = submit(redirecting, { locale: "en" });
   await view.findByText("넘어감");

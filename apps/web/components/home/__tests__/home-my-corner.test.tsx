@@ -134,9 +134,9 @@ describe("내 것으로 돌아가는 줄", () => {
   });
 
   it.each([
-    ["ko", "/result/r-new", "전에 본 내 결과", "이 브라우저에서 만든 결과를 다시 열어요"],
-    ["en", "/en/result/r-new", "My last reading", "Open the reading you made in this browser"],
-    ["ja", "/ja/result/r-new", "前に見た自分の結果", "このブラウザで作った結果をもう一度開けます"],
+    ["ko", "/result/r-new", "전에 본 결과", "이 브라우저에서 만든 결과를 다시 열어요"],
+    ["en", "/en/result/r-new", "Your latest reading", "Open the reading you made in this browser"],
+    ["ja", "/ja/result/r-new", "前に見た結果", "このブラウザで作った結果をもう一度開けます"],
   ])("%s: 모인 사람이 없으면 가장 최근에 만든 결과로 간다", async (locale, href, title, desc) => {
     const old = reading("r-old", "1994-03-15", "지민", "2026-11-01T00:00:00.000Z");
     const recent = reading("r-new", "1994-03-15", "지민", "2026-12-24T00:00:00.000Z");
@@ -159,6 +159,33 @@ describe("내 것으로 돌아가는 줄", () => {
     ];
     await own("r-1", "r-2");
     expect((await home("ko")).corner?.getAttribute("href")).toBe("/invite/r-1");
+  });
+
+  it("상대의 생일을 직접 넣어도 상대 쪽이 아니라 친구들이 모인 내 화면으로 간다", async () => {
+    const me = reading("r-me", "1994-03-15", "지민");
+    const entered = reading("r-entered", "1960-01-05", "어머니", "2026-12-25T00:00:00.000Z");
+    readings = [me, entered];
+    matches = [
+      met(me, reading("r-f1", "1991-08-23", "현우"), "2026-12-24T00:00:00.000Z"),
+      met(me, entered, "2026-12-25T00:00:00.000Z"),
+    ];
+    await own("r-me", "r-entered");
+    const { corner } = await home("ko");
+    expect(corner?.getAttribute("href")).toBe("/invite/r-me");
+    expect(corner?.textContent).toContain("지금까지 2명과");
+  });
+
+  it.each([1, 7])("상대 %i명을 직접 넣기만 한 사람도 내 화면으로 간다", async (count) => {
+    const me = reading("r-me", "1994-03-15", "지민");
+    const entered = Array.from({ length: count }, (_, i) =>
+      reading(`r-e${i}`, `196${i}-01-05`, `가족${i}`, `2026-12-2${i}T00:00:00.000Z`),
+    );
+    readings = [me, ...entered];
+    matches = entered.map((other) => met(me, other, other.createdAt));
+    await own("r-me", ...entered.map(({ id }) => id));
+    const { corner } = await home("ko");
+    expect(corner?.getAttribute("href")).toBe("/invite/r-me");
+    expect(corner?.textContent).toContain(`지금까지 ${count}명과`);
   });
 
   it("쿠키가 많으면 뒤의 여섯만 읽는다", async () => {
