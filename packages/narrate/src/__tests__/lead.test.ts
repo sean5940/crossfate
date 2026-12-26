@@ -9,6 +9,7 @@ import jaAnimals from "../locales/ja/matchAnimals.json";
 import { buildMatchProfile, combineTitle } from "../matchProfile";
 import { pack } from "../packs";
 import { buildProfile } from "../profile";
+import { shownTypeName, TYPE_KEYS } from "../typeNames";
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -142,6 +143,23 @@ it("잘 맞는 카드와 부딪히는 카드의 맨 앞은 총평이 말한 갈�
   }
 });
 
+describe.each(LOCALES)("%s 제목", (locale) => {
+  it("꾸밈말이 달라도 같은 유형은 하나로 묶고 다른 유형은 묶지 않는다", () => {
+    // 갈림 수 0 은 꾸밈말이 없고 5, 6, 7 은 세 꾸밈말을 하나씩 붙인다.
+    const shown = TYPE_KEYS.map((key) => [0, 5, 6, 7].map((splits) => shownTypeName(key, splits, locale)));
+    expect(new Set(shown.flat()).size).toBe(128);
+    const twins = shown.map(([plain]) => combineTitle(plain!, plain!, locale));
+    const wrong: string[] = [];
+    shown.forEach((as, i) => shown.forEach((bs, j) => {
+      for (const a of as) for (const b of bs) {
+        const title = combineTitle(a, b, locale);
+        if (i === j ? title !== twins[i] : twins.includes(title)) wrong.push(`${a} | ${b} | ${title}`);
+      }
+    }));
+    expect(wrong).toEqual([]);
+  });
+});
+
 describe("일본어 제목", () => {
   const names = Object.values(pack("ja").types.names).map(({ name }) => name);
 
@@ -156,8 +174,6 @@ describe("일본어 제목", () => {
     const [stream, snow] = nameOf("リス");
     expect(combineTitle(hawk, lion, "ja")).toBe("\u9df9と\u7345\u5b50");
     expect(combineTitle(hawk, hawk, "ja")).toBe("\u9df9\u540c\u58eb");
-    // 섞인 유형은 앞에 꾸밈말만 붙는다.
-    expect(combineTitle(`ちょっと${hawk}`, hawk, "ja")).toBe("\u9df9\u540c\u58eb");
     expect(combineTitle(stream!, snow!, "ja")).toBe(`${stream}と${snow}`);
   });
 

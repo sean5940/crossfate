@@ -28,6 +28,7 @@ import jaAnimals from "./locales/ja/matchAnimals.json";
 import { narrateMatch, type MatchNarrative } from "./matchCopy";
 import { pack } from "./packs";
 import type { Profile } from "./profile";
+import { withoutPrefix } from "./typeNames";
 
 /**
  * 닉네임을 비워 둔 사람에게 쓰는 이름.
@@ -102,13 +103,12 @@ function animalOf(typeName: string, locale: Locale): string {
 
 export function combineTitle(a: string, b: string, locale: Locale): string {
   const t = pack(locale).match;
+  // 섞인 유형은 이름에 앞말만 붙으므로 앞말을 뗀 이름이 같으면 같은 유형이다.
+  const [typeA, typeB] = [withoutPrefix(a, locale), withoutPrefix(b, locale)];
+  if (typeA === typeB) return fmt(t.combineSame, { a: animalOf(typeA, locale) });
   const [animalA, animalB] = [animalOf(a, locale), animalOf(b, locale)];
-  if (animalA !== animalB) return fmt(t.combinePair, { a: animalA, b: animalB });
   // 동물이 같아도 유형이 다르면 "닮은 다람쥐"는 틀린 말이라 이름을 다 쓴다.
-  // 섞인 유형은 이름 앞에 꾸밈말만 붙으므로 한쪽이 다른 쪽으로 끝나면 같은 유형이다.
-  const gap = locale === "ja" ? "" : " ";
-  const sameType = a === b || a.endsWith(gap + b) || b.endsWith(gap + a);
-  return sameType ? fmt(t.combineSame, { a: animalA }) : fmt(t.combinePair, { a, b });
+  return fmt(t.combinePair, animalA === animalB ? { a, b } : { a: animalA, b: animalB });
 }
 
 /** 갈래 하나를 말하는 문장이다. 두 사람이 선 쪽마다 장면이 다르다. */
