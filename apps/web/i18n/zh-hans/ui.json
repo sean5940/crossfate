@@ -366,7 +366,7 @@
     "points": "分",
     "matchLocked": "配对结果出来了",
     "matchLockedChip": "解锁后可看分数和总评",
-    "matchFooter": "用四种传统一起看的配对"
+    "matchFooter": "用两个人的生日看的配对"
   },
   "errors": {
     "badDate": "请用8位数字准确输入出生日期。",

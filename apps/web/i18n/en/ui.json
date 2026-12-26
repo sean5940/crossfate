@@ -203,7 +203,7 @@
   "invite": {
     "metaTitle": "Want to see how we match?",
     "metaDescription": "Just enter your birth date. No sign-up needed.",
-    "eyebrow": "Four-way compatibility",
+    "eyebrow": "Compatibility",
     "whoNamed": "{name}",
     "whoDefault": "the person who invited you",
     "title": "See how you match with {who}",
@@ -366,7 +366,7 @@
     "points": "pts",
     "matchLocked": "Your compatibility is ready",
     "matchLockedChip": "Unlock to see the score and summary",
-    "matchFooter": "Compatibility read through four traditions"
+    "matchFooter": "Your match, read from two birth dates"
   },
   "errors": {
     "badDate": "Please enter your date of birth as exactly 8 digits.",

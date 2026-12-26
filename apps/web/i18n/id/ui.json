@@ -366,7 +366,7 @@
     "points": "poin",
     "matchLocked": "Hasil kecocokan sudah keluar",
     "matchLockedChip": "Buka untuk melihat skor dan ringkasan",
-    "matchFooter": "Kecocokan yang dibaca bersama lewat empat tradisi"
+    "matchFooter": "Kecocokan kita, dibaca dari dua tanggal lahir"
   },
   "errors": {
     "badDate": "Masukkan tanggal lahir dengan tepat dalam 8 angka.",
