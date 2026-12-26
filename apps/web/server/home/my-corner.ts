@@ -7,7 +7,7 @@ import "server-only";
 import { hasFriendBoardCopy } from "@/i18n/friend-board";
 import { mayHoldOwnership, ownedIdsFromCookieHeader } from "@/lib/ownership";
 import { getReading, listMatchesOf } from "@/lib/store";
-import { FRIEND_BOARD_LIMIT, friendsOf } from "@/server/invite/same-person";
+import { FRIEND_BOARD_LIMIT, friendsOf, type Friend } from "@/server/invite/same-person";
 
 export type MyCorner = { kind: "friends"; id: string; count: number } | { kind: "result"; id: string };
 
@@ -37,18 +37,27 @@ export async function loadMyCorner(locale: string, readCookieHeader: () => Promi
 }
 
 async function pickCorner(cookieHeader: string | null): Promise<MyCorner | null> {
-  const ids = await ownedIdsFromCookieHeader(cookieHeader);
-  const owned = new Set(ids);
-  const loaded = await Promise.all(
-    [...owned].slice(-RECENT_RESULTS).map(async (id) => {
-      const [me, matches] = await Promise.all([getReading(id), listMatchesOf(id, FRIEND_BOARD_LIMIT)]);
-      return me === null ? null : { me, friends: friendsOf(me, matches, owned) };
-    }),
-  );
-  const results = loaded.filter((result) => result !== null);
+  const owned = new Set(await ownedIdsFromCookieHeader(cookieHeader));
+  const read = async (ids: readonly string[]) => {
+    const loaded = await Promise.all(
+      ids.map(async (id) => {
+        const [me, matches] = await Promise.all([getReading(id), listMatchesOf(id, FRIEND_BOARD_LIMIT)]);
+        return me === null ? null : { me, friends: friendsOf(me, matches, owned) };
+      }),
+    );
+    return loaded.filter((result) => result !== null);
+  };
 
-  // `friendsOf` 는 최근 것부터 내므로 첫 사람이 마지막으로 궁합을 본 때다.
-  const gathered = latest(results, ({ friends }) => friends[0]?.match.createdAt);
+  const recent = [...owned].slice(-RECENT_RESULTS);
+  const results = await read(recent);
+  // 상대의 생일을 내가 직접 넣은 궁합은 두 결과가 모두 이 브라우저 것이다. 링크는 내 결과의 것이라 상대 쪽에서는 세지 않는다.
+  const enteredByMe = ({ invitedMe, other }: Friend) => invitedMe && owned.has(other.id);
+  // 직접 넣은 상대가 많으면 내 결과가 최근 여섯에서 밀려난다. 그 궁합을 따라가 내 결과를 마저 읽는다.
+  const mine = new Set(results.flatMap(({ friends }) => friends.filter(enteredByMe).map(({ other }) => other.id)));
+  results.push(...(await read([...mine].filter((id) => !recent.includes(id)).slice(0, RECENT_RESULTS))));
+
+  // `friendsOf` 는 최근 것부터 내므로 처음 걸리는 사람이 마지막으로 궁합을 본 때다.
+  const gathered = latest(results, ({ friends }) => friends.find((friend) => !enteredByMe(friend))?.match.createdAt);
   if (gathered) return { kind: "friends", id: gathered.me.id, count: gathered.friends.length };
   const newest = latest(results, ({ me }) => me.createdAt);
   return newest ? { kind: "result", id: newest.me.id } : null;

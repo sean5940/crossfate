@@ -42,7 +42,9 @@
   "startMatch": {
     "birthTitle": "เริ่มดูดวงสมพงษ์",
     "birthLead": "ใส่วันเดือนปีเกิดของคุณก่อน แล้วจะได้ลิงก์สำหรับส่งให้เพื่อนทันที",
-    "submit": "สร้างลิงก์ของฉัน"
+    "submit": "สร้างลิงก์ของฉัน",
+    "nicknameHint": "เพื่อนของคุณจะเห็นชื่อนี้",
+    "waitHint": "ลิงก์ใกล้เสร็จแล้ว"
   },
   "resultHeader": { "titleWithName": "ดวงของคุณ {nickname}" },
   "formPrivacy": {

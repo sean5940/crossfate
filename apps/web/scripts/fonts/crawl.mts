@@ -13,8 +13,6 @@ import type { Face, Family } from "./faces.mts";
 
 export type Used = Record<Face["name"], Set<string>>;
 
-/** 개발 서버는 여러 화면을 한꺼번에 처음 지으면 자기 목록 파일을 깨뜨려 500 을 낸다. */
-const WORKERS = 2;
 const TIMEOUT = 90_000;
 /** 한국어 주소에는 언어 이름이 없다. 여기 든 언어의 화면은 기기 글꼴로 그린다. */
 const DEVICE_FONT_LOCALE = /^\/(ja|zh-hant|th|vi)(\/|$)/;
@@ -44,22 +42,15 @@ export async function crawl(server: string, log: (line: string) => void): Promis
     const paths = await sitemapPaths(origin);
     const isLocal = ["localhost", "127.0.0.1"].includes(new URL(origin).hostname);
     if (isLocal) paths.push(...ALL_GUA_KEYS.flatMap((key) => [`/newyear/r/${key}-goat`, `/en/newyear/r/${key}-goat`]), "/deleted", "/en/deleted");
-    let next = 0;
-    const worker = async () => {
-      const context = await open();
-      const page = await context.newPage();
-      while (next < paths.length) {
-        const path = paths[next++]!;
-        const visit = () => page.goto(origin + path, { waitUntil: "domcontentloaded", timeout: TIMEOUT });
-        // 처음 짓는 화면은 그래도 가끔 500 이다. 한 번 더 연다.
-        const first = await visit();
-        const response = first?.ok() === true ? first : await visit();
-        if (response?.ok() !== true) throw new Error(`${path} 가 ${response?.status()} 로 답했다`);
-        await collect(page, used);
-      }
-      await context.close();
-    };
-    await Promise.all(Array.from({ length: WORKERS }, worker));
+    // 한 쪽씩 연다. 개발 서버는 두 화면을 한꺼번에 처음 지으면 자기 목록 파일을 깨뜨려 그 뒤로 계속 500 을 낸다.
+    const context = await open();
+    const page = await context.newPage();
+    for (const path of paths) {
+      const response = await page.goto(origin + path, { waitUntil: "domcontentloaded", timeout: TIMEOUT });
+      if (response?.ok() !== true) throw new Error(`${path} 가 ${response?.status()} 로 답했다`);
+      await collect(page, used);
+    }
+    await context.close();
     log(`연 쪽 ${paths.length}개`);
     if (isLocal) for (const prefix of ["", "/en"]) log(`비공개 화면 ${await walkPrivate(open, origin, prefix, used)}개 (${prefix || "/ko"})`);
   } finally {
@@ -129,6 +120,8 @@ async function walkPrivate(open: () => Promise<BrowserContext>, origin: string, 
     await page.locator('main form button[type="submit"]').first().click();
   };
 
+  // 첫 화면의 그룹·궁합 카드로 들어온 입력 화면은 제목과 단추 글이 다르다.
+  for (const start of ["group", "match"]) await go(maker, `/birth?start=${start}`);
   const results: string[] = [];
   for (const person of PEOPLE) {
     await go(maker, "/birth");

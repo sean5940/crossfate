@@ -40,7 +40,7 @@ import { zodiacCopy } from "@/content/zodiac";
 import { isAbroadYear, isAbroadYearLocale, isBirthYearLocale, type BirthYearLocale } from "@/i18n/birth-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
-import { friendBoardCopy, isFriendBoardLocale } from "@/i18n/friend-board";
+import { friendBoardCopy, hasFriendBoardCopy } from "@/i18n/friend-board";
 import { isKoreanNameIndexedLocale, type KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { isGanjiLocale } from "@/i18n/ganji-locales";
 import { isJeolgiLocale } from "@/i18n/jeolgi-locales";
@@ -485,7 +485,7 @@ export function birthShareCard(locale: SiteLocale): ShareCard {
  */
 export function inviteShareCard(locale: SiteLocale): ShareCard {
   const base = defaultShareCard(locale);
-  if (!isFriendBoardLocale(locale)) return base;
+  if (!hasFriendBoardCopy(locale)) return base;
   return { ...base, file: "invite", title: friendBoardCopy(locale).cardTitle, art: { kind: "friends", names: ["mist-fox", "first-tiger", "jade-peacock"] } };
 }
 

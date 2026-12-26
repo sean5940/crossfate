@@ -39,7 +39,7 @@
       "client": {
         "display": {
           "own_key": null,
-          "after_key": "ux.global_launch.01.birth_place_input",
+          "after_key": "ux.global_launch.01.submit_button",
           "role": null,
           "aria_live": null,
           "message_key": "ui.birthForm.sendFailed",

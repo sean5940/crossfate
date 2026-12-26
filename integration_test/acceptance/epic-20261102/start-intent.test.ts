@@ -196,6 +196,8 @@ describe("시작 표시", () => {
       expect(textOfKey(intent, epicKey("02.intent_title"))).toBe(START_COPY[locale].match.birthTitle);
       expect(intent.querySelectorAll('input[name="start"][value="match"]'), `${locale} 숨은 start 칸`).toHaveLength(1);
       expect(found(intent.querySelector('button[type="submit"]'), `${locale} 폼 단추`).textContent).toBe(START_COPY[locale].match.submit);
+      // 링크를 받은 친구가 보는 이름이라 닉네임이 어디에 보이는지 알린다.
+      expect(found(intent.querySelector("#nickname-hint"), `${locale} 닉네임 안내`).textContent).toBe(START_COPY[locale].match.nicknameHint);
 
       const submitted = await submit(locale, "match");
       expect(await readingCount(), `${locale} 제출 뒤 개인 결과 수`).toBe(before + 1);

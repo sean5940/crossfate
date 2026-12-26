@@ -16,8 +16,8 @@ export interface StartIntentMessages {
 interface StartMessagesOf {
   /** 결과 화면에서 그룹 만들기 자리를 감싸는 제목이 함께 있다. */
   group: StartIntentMessages & { slotHeading: string };
-  /** 생년월일 폼의 단추 글이 함께 있다. 누르면 보낼 링크가 나온다. */
-  match: StartIntentMessages & { submit: string };
+  /** 생년월일 폼의 글이 함께 있다. 단추를 누르면 `waitHint` 로 기다린 뒤 보낼 링크가 나오고 친구들은 닉네임을 본다. */
+  match: StartIntentMessages & { submit: string; nicknameHint: string; waitHint: string };
 }
 
 export const START_INTENT_MESSAGES: Readonly<Record<AppLocale, Readonly<Partial<StartMessagesOf>>>> = {
@@ -31,6 +31,8 @@ export const START_INTENT_MESSAGES: Readonly<Record<AppLocale, Readonly<Partial<
       birthTitle: "궁합 보기를 시작해요",
       birthLead: "먼저 내 생년월일을 넣어요. 친구들에게 보낼 링크가 바로 나와요.",
       submit: "내 링크 만들기",
+      nicknameHint: "친구들에게 이 이름으로 보여요",
+      waitHint: "곧 링크가 나와요",
     },
   },
   en: {
@@ -39,6 +41,8 @@ export const START_INTENT_MESSAGES: Readonly<Record<AppLocale, Readonly<Partial<
       birthTitle: "Start a compatibility reading",
       birthLead: "First, add your birth date. You'll get a link to send to your friends.",
       submit: "Get my link",
+      nicknameHint: "Your friends will see this name",
+      waitHint: "Your link is almost ready",
     },
   },
   ja: { group: fortuneScreens("ja")?.start, match: LOCALE_SCREENS.ja.startMatch },

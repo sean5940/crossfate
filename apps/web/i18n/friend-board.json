@@ -65,7 +65,7 @@
     },
     "home": {
       "friends": { "title": "이럴 땐 누구랑", "desc": "지금까지 {count}명과 궁합을 봤어요" },
-      "result": { "title": "전에 본 내 결과", "desc": "이 브라우저에서 만든 결과를 다시 열어요" }
+      "result": { "title": "전에 본 결과", "desc": "이 브라우저에서 만든 결과를 다시 열어요" }
     },
     "oneTap": {
       "notice": "전에 넣은 생년월일로 바로 볼 수 있어요. 초대한 사람은 내 닉네임과 유형과 둘의 궁합을 다른 친구들 것과 나란히 봐요. 유형과 점수로 생년월일을 짐작할 수도 있어요.",
@@ -140,11 +140,11 @@
     },
     "home": {
       "friends": { "title": "My go-to person for…", "desc": "Matched with {count} so far" },
-      "result": { "title": "My last reading", "desc": "Open the reading you made in this browser" }
+      "result": { "title": "Your latest reading", "desc": "Open the reading you made in this browser" }
     },
     "oneTap": {
       "notice": "You can use the birth date you entered before. The person who invited you sees your nickname, type, and match next to their other friends. Your type and score could hint at your birth date.",
-      "named": "See it as {name}",
+      "named": "Continue as {name}",
       "unnamed": "Use my {date} birthday",
       "other": "Someone else? Enter a birth date below."
     }
@@ -197,7 +197,7 @@
     "nicknameHint": "招待した人にはこの名前で見えます",
     "guestNotice": "招待した人は、あなたのニックネームとタイプと二人の相性を、ほかの友だちとの相性と並べて見ます。タイプと点数から逆算すると、生年月日を推測できることもあります。同じリンクを使ったほかの人に、あなたの名前は表示されません。入力した情報は、占いと相性の計算と、結果をあとで開き直せるようにするために使います。結果はCloudflareの海外サーバーに3年間保管します。消したいときは、今使っているブラウザで相性ページを開き、いちばん下から削除してください。削除すると、招待した人も見られなくなります。ほかの人の生年月日は、その人の許可を得てから入力してください。",
     "ownerNotice": "相手の生年月日は、先に許可をもらってから入れてください。入力した情報は、占いと相性の計算と、結果をあとで開き直せるようにするために使います。結果はCloudflareの海外サーバーに3年間保管します。相性のリンクを受け取った人は、二人のニックネームとタイプと相性を見られます。",
-    "guestTitle": "自分といちばん合う人は誰でしょう",
+    "guestTitle": "自分といちばん合うのは誰？",
     "guestBody": "友だちが自分のリンクで生年月日を入れると、旅行、休みの日、本音の話ごとにいちばん合う人が出ます。{name}はもう入っています。",
     "guestTell": "{name}にこの相性を送る",
     "guestTellUnnamed": "招待した人にこの相性を送る",
@@ -215,11 +215,11 @@
     },
     "home": {
       "friends": { "title": "こんなとき、誰と？", "desc": "これまでに{count}人と相性を見ました" },
-      "result": { "title": "前に見た自分の結果", "desc": "このブラウザで作った結果をもう一度開けます" }
+      "result": { "title": "前に見た結果", "desc": "このブラウザで作った結果をもう一度開けます" }
     },
     "oneTap": {
       "notice": "前に入れた生年月日ですぐ見られます。招待した人には、ニックネームとタイプと二人の相性が、ほかの友だちと並んで見えます。タイプと点数から生年月日が推測されることもあります。",
-      "named": "{name}ですぐ見る",
+      "named": "{name}さんとして見る",
       "unnamed": "{month}月{day}日生まれですぐ見る",
       "other": "別の人なら、下に生年月日を入れてください。"
     }

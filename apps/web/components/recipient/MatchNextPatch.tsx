@@ -54,7 +54,7 @@ export function MatchNextPatch({
   );
 }
 
-/** 궁합을 보러 왔다는 시작 표시를 달고 생년월일 화면으로 간다. 결과가 나오면 초대 링크 자리부터 보인다. */
+/** 궁합을 보러 왔다는 시작 표시를 달고 생년월일 화면으로 간다. 생년월일을 내면 보낼 링크가 있는 화면이 열린다. */
 export function VisitorMatchButton({
   locale,
   variant,

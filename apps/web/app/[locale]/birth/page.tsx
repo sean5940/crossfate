@@ -47,6 +47,8 @@ export default async function BirthPage({ params, searchParams }: PageProps) {
   // 이미 궁합으로 시작한 사람에게는 그리지 않는다.
   const matchLink = app === null || intent === "match" ? null : birthMatchHref(app);
   const start = app === null || intent === null ? null : getStartIntentMessages(app, intent);
+  // 궁합으로 시작한 사람은 결과가 아니라 보낼 링크를 받으러 간다.
+  const matchStart = start && "submit" in start ? start : null;
   const privacy = getFormPrivacyMessages(app ?? "en");
   const consentCopy = birthConsentCopy(locale);
   // 기준 나이는 요청마다 읽는다. 위 `visitorCountry` 가 요청 헤더를 읽어 이 페이지는 요청 때 그린다.
@@ -67,8 +69,9 @@ export default async function BirthPage({ params, searchParams }: PageProps) {
             <div data-ux-key={uxKeyGL("01", "birth_form")}>
               <BirthForm
                 action={createReading}
-                // 궁합으로 시작한 사람은 결과가 아니라 보낼 링크를 받으러 간다.
-                submitLabel={start && "submit" in start ? start.submit : t.submit}
+                submitLabel={matchStart?.submit ?? t.submit}
+                nicknameHint={matchStart?.nicknameHint}
+                waitHint={matchStart?.waitHint}
                 defaultCountry={country}
                 uxKeys={{
                   form: formUxKey("02", "birth_form"),
@@ -97,8 +100,7 @@ export default async function BirthPage({ params, searchParams }: PageProps) {
           </div>
         </Patch>
 
-        {/* 궁합은 내 결과를 먼저 만든 뒤 초대로 이어진다. 그래서 같은 입력 화면을 궁합 시작 표시(start=match)를
-            붙여 다시 연다. 표시 없이 같은 주소로 보내면 누른 사람에게는 아무 일도 안 일어난 것처럼 보인다.
+        {/* 두 생일 궁합 화면으로 간다. 그 화면이 없는 언어는 이 화면을 궁합 시작 표시(start=match)와 함께 다시 연다.
             이미 궁합으로 시작했거나 시작 표시를 받지 않는 로캘이면 갈 곳이 없어 그리지 않는다.
             스위치를 끈 화면은 global-launch 에픽 전과 같아야 해서 켰을 때만 그린다. */}
         {isGlobalLaunchEnabled() && matchLink !== null && (

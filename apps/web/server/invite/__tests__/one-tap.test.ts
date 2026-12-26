@@ -110,8 +110,8 @@ describe("쿠키에서 읽기", () => {
     const cookie = await save(made("r", 2, "1990-03-05", nickname));
     expect([await labels("ko", cookie), await labels("en", cookie), await labels("ja", cookie)]).toEqual([
       [`${nickname}님으로 바로 보기`],
-      [`See it as ${nickname}`],
-      [`${nickname}ですぐ\u898bる`],
+      [`Continue as ${nickname}`],
+      [`${nickname}さんとして\u898bる`],
     ]);
   });
 

@@ -738,7 +738,7 @@ describe("초대를 만든 사람의 화면", () => {
       return { id: `m-same-${i}`, a: "r-a", b: id };
     });
     const { doc } = await ownerDoc("ko");
-    const full = "친구0님, 친구1님, 친구2님\u00a0외 1명";
+    const full = "친구0님, 친구1님, 친구2님 외 1명";
     for (const names of slotRows(doc)) expect([full, "아직 비어 있어요"]).toContain(names);
     expect(slotRows(doc)).toContain(full);
   });
@@ -844,6 +844,14 @@ describe("메신저 미리보기 카드의 제목과 설명", () => {
     expect(await headOf("match", "ko")).toMatchObject({ description: "생년월일로 본 우리 둘 궁합이에요." });
     expect(await headOf("group", "ko")).toMatchObject(group);
     expect(await headOf("join", "ko")).toMatchObject(group);
+  });
+
+  it("초대를 만든 브라우저에서만 화면 제목이 만든 사람의 것이고 카드의 나머지는 같다", async () => {
+    const guest = await headOf("invite", "ko");
+    held.cookie = await ownerCookieHeader(["r-b"]);
+    expect(await headOf("invite", "ko")).toEqual(guest);
+    held.cookie = await ownerCookieHeader(["r-a"]);
+    expect(await headOf("invite", "ko")).toEqual({ ...guest, title: friendBoardCopy("ko").title });
   });
 
   it.each(LOCALES)("%s: 설명이 있고 색인을 막고 닉네임과 생년월일을 싣지 않고 그림을 가리지 않는다", async (locale) => {

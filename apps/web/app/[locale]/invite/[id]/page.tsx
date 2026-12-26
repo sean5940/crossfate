@@ -48,9 +48,12 @@ type Params = { params: Promise<{ locale: string; id: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale, ui } = await pageContext(params);
+  const { id } = await params;
+  // 만든 사람의 화면 제목은 친구를 부르는 글이 아니다. 화면 낭독기는 화면이 바뀔 때 이 제목을 읽는다.
+  const role = await getInviteRoleCheck().roleOf({ inviteId: id, inviterResultId: id }, await readRequestCookieHeader());
   // 메신저 미리보기 카드의 글과 그림이다. 저장소를 읽지 않아 초대한 사람의 닉네임과 유형이 실리지 않는다.
   return {
-    title: ui.invite.metaTitle,
+    title: role === "owner" ? friendBoardCopy(locale).title : ui.invite.metaTitle,
     description: ui.invite.metaDescription,
     robots: { index: false, follow: false },
     ...shareCardMetadata(inviteShareCard(locale), locale),
