@@ -1,5 +1,5 @@
 {
-  "baseCommit": "10161f5cdfa7f57de68a85ea67a08330d9fd21d6",
+  "baseCommit": "e9006546f166ee305afe087402059500dfce1215",
   "compat": {
     "p01": {
       "en": {
@@ -81,7 +81,7 @@
           },
           {
             "id": "M2",
-            "text": "You often want different things from a day off.\nWhen one of you wants to try a new restaurant, the other is thinking of the usual one.\nSplit the day in half. Go somewhere new in the afternoon, then have dinner at your usual place.",
+            "text": "You often want different things from a day off.\nWhen one of you suggests a new restaurant, the other isn't always in the mood.\nSplit the day in half. Go somewhere new in the afternoon, then have dinner at your usual place.",
             "value": "split:0:-1"
           },
           {
@@ -115,7 +115,7 @@
           },
           {
             "id": "M2",
-            "text": "쉬는 날 하고 싶은 게 자주 엇갈려요.\n한 사람이 새로 생긴 식당에 가자고 할 때 한 사람은 늘 먹던 집이 생각나요.\n하루를 반으로 나눠 보세요. 낮에는 새로 가 볼 곳에 가고 저녁은 늘 가던 집에서 먹어요.",
+            "text": "쉬는 날 하고 싶은 게 자주 엇갈려요.\n한 사람이 새로 생긴 식당에 가자고 해도 한 사람은 시큰둥한 날이 있어요.\n하루를 반으로 나눠 보세요. 낮에는 새로 가 볼 곳에 가고 저녁은 늘 가던 집에서 먹어요.",
             "value": "split:0:-1"
           },
           {
@@ -161,7 +161,7 @@
           },
           {
             "id": "M4",
-            "text": "One of you likes to text a lot more than the other.\nOn an evening when one of you wants to keep talking, the other often wants some quiet.\nAgree to call when it's urgent. Tell each other that every other reply can wait.",
+            "text": "One of you likes to text a lot more than the other.\nOne of you feels you're in touch plenty, while the other feels it's been a bit quiet.\nAgree to call when it's urgent. Tell each other that every other reply can wait.",
             "value": "majority:-1:-1"
           },
           {
@@ -195,7 +195,7 @@
           },
           {
             "id": "M4",
-            "text": "편하게 느끼는 연락 횟수가 꽤 달라요.\n한 사람이 얘기를 더 하고 싶은 저녁에 한 사람은 혼자 쉬고 싶을 때가 많아요.\n급한 일은 전화로 하기로 하세요. 나머지 답장은 늦어도 괜찮다고 서로 말해 두면 편해요.",
+            "text": "편하게 느끼는 연락 횟수가 꽤 달라요.\n한 사람은 이만하면 자주 연락했다고 느끼는데 한 사람은 뜸하다고 느껴요.\n급한 일은 전화로 하기로 하세요. 나머지 답장은 늦어도 괜찮다고 서로 말해 두면 편해요.",
             "value": "majority:-1:-1"
           },
           {
