@@ -1,7 +1,5 @@
 # 한 번만 쓰는 workflow 다. main·에픽 브랜치에 합치지 않는다.
-# 공유 그림 기준 파일은 고정 arm64 Docker 이미지 안에서만 뽑힌다(ADR-0053 2.4). 로컬에 docker 가 없어 GitHub 의 arm64 러너에서
-# 저장소 스크립트 dump-share-image-baseline.ts 를 그대로 돌리고 결과 파일을 기록에 찍는다.
-# before 는 지금 main 이고 after 는 받은 사람 화면 PR 의 머리다. 지금 기준 파일이 바이트까지 같게 나오는지 보아 이 러너의 결과를 믿을 수 있는지 확인한다.
+# 궁합 카드 여덟 장의 해시가 arm64 와 x64 에서 갈리는지, 갈린다면 어느 점이 다른지 본다.
 name: tmp-share-image-dump
 on:
   push:
@@ -10,36 +8,44 @@ permissions:
   contents: read
 jobs:
   dump:
-    runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: before
-            ref: ac71b7ec1a0797f13357c6447f2f496c0c2ea890
-          - name: after
-            ref: 31817662ed0a0f76b1da0b3667b137ce896934cf
+          - name: x64
+            runner: ubuntu-latest
+          - name: arm64
+            runner: ubuntu-24.04-arm
     name: dump-${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    container: node:22.23.4-bookworm
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ matrix.ref }}
-          fetch-depth: 0
+          ref: 31817662ed0a0f76b1da0b3667b137ce896934cf
           persist-credentials: false
-      - uses: actions/setup-node@v5
-        with:
-          node-version-file: .nvmrc
-          package-manager-cache: false
-      # 스크립트의 호스트 길도 저장소 모듈을 import 하므로 설치가 필요하다
       - run: corepack enable && corepack pnpm install --frozen-lockfile --prefer-offline
         env:
           COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
-      - run: node apps/web/scripts/dump-share-image-baseline.ts
-      - run: git diff --stat
-      - name: 기준 파일 찍기
+      - name: 그림 바이트를 파일로도 남기게 고친다
         run: |
-          sha256sum apps/web/test-support/__fixtures__/share-image-baseline.json
+          mkdir -p /out/png
+          F=apps/web/scripts/ops/subtype-plain-renderer.ts
+          sed -i 's|^import { createHash } from "node:crypto";|import { createHash } from "node:crypto"; import { writeFileSync as putPng } from "node:fs"; let pngNo = 0;|' $F
+          sed -i 's|^  return createHash("sha256").update(Buffer.from(await response.arrayBuffer())).digest("hex");|  const bytes = Buffer.from(await response.arrayBuffer()); putPng(`/out/png/${String(pngNo++).padStart(3, "0")}.png`, bytes); return createHash("sha256").update(bytes).digest("hex");|' $F
+          grep -n 'putPng' $F | cut -c 1-120
+      - run: node apps/web/scripts/dump-share-image-baseline.ts --in-container
+        env:
+          SHARE_IMAGE_BASELINE_IMAGE: node@sha256:0000000000000000000000000000000000000000000000000000000000000000
+      - name: 결과 찍기
+        run: |
           echo "BASELINE-BEGIN"
-          cat apps/web/test-support/__fixtures__/share-image-baseline.json
+          cat /out/share-image-baseline.json
           echo "BASELINE-END"
+          ls /out/png | wc -l
+          for f in $(ls /out/png | tail -8 | head -4); do
+            echo "PNG-BEGIN $f $(sha256sum /out/png/$f | cut -d' ' -f1)"
+            base64 -w 3000 /out/png/$f
+            echo "PNG-END $f"
+          done
