@@ -169,11 +169,21 @@ describe.each(stores)("%s 저장소", (_name, make) => {
       { id: "id2", paymentId: "pay2", createdAt: later(2).toISOString() },
     ]);
     expect(await store.drafts(1)).toHaveLength(1);
-    await store.dropDrafts(["id1", "id3"]);
-    await store.blankDrafts(["id2", "id3"]);
+    expect(await store.dropDrafts(["id1", "id3"], later(1))).toBe(1);
+    expect(await store.blankDrafts(["id2", "id3"], later(2))).toBe(1);
     expect(await store.findById("id1")).toBeNull();
     expect((await store.findById("id2"))?.body).toBeNull();
     expect((await store.findById("id3"))?.body).toBe(BODY);
+  });
+
+  it("기준보다 뒤에 다시 시작한 줄은 지우거나 비우지 않고 내려간 줄은 바로 지운다", async () => {
+    await start(1, { now: later(1) });
+    await store.rewrite("key1", { whom: 1, body: BODY, openWanted: true }, later(5));
+    expect([await store.dropDrafts(["id1"], later(4)), await store.blankDrafts(["id1"], later(4))]).toEqual([0, 0]);
+    expect((await store.findById("id1"))?.body).toBe(BODY);
+    await store.refund("pay1", later(6));
+    expect(await store.dropDrafts(["id1"], later(4))).toBe(1);
+    expect(await store.findById("id1")).toBeNull();
   });
 
   it("모두 지우면 걸렸던 줄은 사라지고 안 걸린 줄은 글만 빈다", async () => {

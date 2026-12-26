@@ -14,6 +14,8 @@ const ASK_LIMIT = 500;
 const ASK_TOGETHER = 5;
 const MS_PER_DAY = 86_400_000;
 
+type Fate = "keep" | "drop" | "blank";
+
 export interface WishCleanupDeps {
   store: PaidWishStore;
   config: PaymentConfig;
@@ -22,7 +24,7 @@ export interface WishCleanupDeps {
 }
 
 /** 답을 보고 줄을 어떻게 할지 정한다. */
-function fateOf(settled: WishSettle, { old, over }: { old: boolean; over: boolean }): "keep" | "drop" | "blank" {
+function fateOf(settled: WishSettle, { old, over }: { old: boolean; over: boolean }): Fate {
   if (settled.kind === "refused" && settled.code === "cancelled") return "drop";
   if (settled.kind === "not_paid") return old || over ? "drop" : "keep";
   // 돈을 받은 줄은 환불이 끝날 때까지 둔다. 글은 쓸 일이 없어 비운다.
@@ -37,6 +39,8 @@ async function askDrafts({ store, config, now, fetchImpl }: WishCleanupDeps, ove
     return `안 걸린 소원지 ${left}건을 묻지 못함`;
   }
   const deps = { store, config, now, fetchImpl };
+  // 묻는 사이에 결제를 다시 시작하면 만든 때가 새로 적힌다. 이때보다 뒤에 만든 줄은 지우거나 비우지 않는다.
+  const before = new Date(over ? now.getTime() : now.getTime() - MS_PER_DAY);
   const drafts = await store.drafts(ASK_LIMIT);
   const done = { hung: 0, drop: 0, blank: 0, unknown: 0 };
 
@@ -53,15 +57,13 @@ async function askDrafts({ store, config, now, fetchImpl }: WishCleanupDeps, ove
         if (settled.kind === "paid_not_hung" || (settled.kind === "refused" && settled.code !== "cancelled")) {
           console.error(`[wish] 돈은 받았는데 걸리지 않은 소원지 ${paymentId}: ${settled.kind === "refused" ? settled.code : settled.kind}`);
         }
-        const old = now.getTime() - Date.parse(createdAt) >= MS_PER_DAY;
-        return { id, fate: fateOf(settled, { old, over }) };
+        return { id, fate: fateOf(settled, { old: Date.parse(createdAt) <= before.getTime(), over }) };
       }),
     );
     for (const fate of ["drop", "blank"] as const) {
       const ids = fates.filter((one) => one.fate === fate).map(({ id }) => id);
       if (ids.length === 0) continue;
-      await (fate === "drop" ? store.dropDrafts(ids) : store.blankDrafts(ids));
-      done[fate] += ids.length;
+      done[fate] += await (fate === "drop" ? store.dropDrafts(ids, before) : store.blankDrafts(ids, before));
     }
   }
   return `물은 ${drafts.length}건 가운데 건 것 ${done.hung}, 지운 것 ${done.drop}, 글만 비운 것 ${done.blank}, 모르는 것 ${done.unknown}. 안 걸린 채 남은 것 ${await store.countDrafts()}건`;

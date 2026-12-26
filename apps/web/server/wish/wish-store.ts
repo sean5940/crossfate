@@ -88,10 +88,10 @@ export interface PaidWishStore {
   /** 안 걸린 줄을 오래된 것부터 낸다. */
   drafts(limit: number): Promise<{ id: string; paymentId: string; createdAt: string }[]>;
   countDrafts(): Promise<number>;
-  /** 안 걸린 줄을 지운다. 그 사이 걸린 것은 그대로 둔다. */
-  dropDrafts(ids: readonly string[]): Promise<void>;
-  /** 안 걸린 줄의 글만 비운다. 그 사이 걸린 것은 그대로 둔다. */
-  blankDrafts(ids: readonly string[]): Promise<void>;
+  /** 안 걸린 줄 가운데 `before` 까지 만들었거나 내려간 것을 지운다. 그 사이 걸렸거나 다시 시작한 것은 그대로 둔다. 지운 장수다. */
+  dropDrafts(ids: readonly string[], before: Date): Promise<number>;
+  /** `dropDrafts` 와 같은 줄의 글만 비운다. */
+  blankDrafts(ids: readonly string[], before: Date): Promise<number>;
   /** 환불된 구매의 소원지를 내리고 글을 비운다. 바꾼 장수다. */
   blankRefunded(): Promise<number>;
   /** 걸렸던 줄을 모두 지우고 안 걸린 줄은 글만 비운다. */

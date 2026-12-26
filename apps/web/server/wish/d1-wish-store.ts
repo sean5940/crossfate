@@ -36,6 +36,8 @@ const ALIVE = `hung_at is not null and down_by is null and ${PAID}`;
 const READ = `select bell_paid_wishes.*, p.paid_at, p.settled, p.refunded_at from bell_paid_wishes left join purchases p on ${PURCHASE_OF}`;
 /** 번호 여럿을 JSON 한 값으로 받는다. 새벽 청소가 요청 하나에 쓸 수 있는 질의 수를 아낀다. */
 const AMONG = "id in (select value from json_each(?))";
+/** 새벽 청소가 지우거나 비워도 되는 줄이다. */
+const STALE = "hung_at is null and (created_at <= ? or down_by is not null)";
 
 function toRecord(row: Row): WishRecord {
   return {
@@ -177,13 +179,8 @@ export function createD1PaidWishStore(db: D1Database): PaidWishStore {
 
     countDrafts: () => count("hung_at is null"),
 
-    async dropDrafts(ids) {
-      await change(`delete from bell_paid_wishes where hung_at is null and ${AMONG}`, JSON.stringify(ids));
-    },
-
-    async blankDrafts(ids) {
-      await change(`update bell_paid_wishes set body = null where hung_at is null and ${AMONG}`, JSON.stringify(ids));
-    },
+    dropDrafts: (ids, before) => change(`delete from bell_paid_wishes where ${STALE} and ${AMONG}`, before.toISOString(), JSON.stringify(ids)),
+    blankDrafts: (ids, before) => change(`update bell_paid_wishes set body = null where ${STALE} and ${AMONG}`, before.toISOString(), JSON.stringify(ids)),
 
     blankRefunded: () =>
       change(

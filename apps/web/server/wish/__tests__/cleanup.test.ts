@@ -63,6 +63,20 @@ describe("안 걸린 소원지를 다시 묻기", () => {
     expect(logs.join("\n")).not.toMatch(new RegExp(`${READY}|${WISH.key}`));
   });
 
+  it.each<[string, PortonePayment | number]>([
+    ["결제가 없다", 404],
+    ["금액이 다르다", wrong],
+  ])("%s는 답이 오기 전에 결제를 다시 시작한 줄은 글까지 그대로 남는다", async (_, answer) => {
+    await startWish(store, { now: minutes(-DAY - 1) });
+    const { fetchImpl } = fakePortone({ [WISH.paymentId]: answer });
+    const slow = (async (...args: Parameters<typeof fetch>) => {
+      expect(await store.rewrite(WISH.key, { whom: 3, body: OWN, openWanted: false }, NOW)).toBe(true);
+      return fetchImpl(...args);
+    }) as typeof fetch;
+    await cleanWishes({ store, config: CONFIG, now: NOW, fetchImpl: slow });
+    expect(await store.findById(WISH.id)).toMatchObject({ body: OWN, whom: 3, hungAt: null });
+  });
+
   it("이미 걸린 소원지는 묻지 않는다", async () => {
     await startWish(store);
     await clean(paidPayment());

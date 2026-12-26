@@ -30,6 +30,10 @@ export function createMemoryPaidWishStore(): PaidWishStore {
     const wish = find((w) => ("id" in target ? w.id === target.id : w.key === target.key));
     return wish !== null && isAlive(wish) ? wish : null;
   };
+  const isStale = (id: string, before: Date) => {
+    const wish = wishes.get(id);
+    return wish !== undefined && wish.hungAt === null && (wish.createdAt <= before.toISOString() || wish.downBy !== null);
+  };
   const byAge = (a: Kept, b: Kept) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id);
 
   return {
@@ -114,11 +118,15 @@ export function createMemoryPaidWishStore(): PaidWishStore {
         .map(({ id, paymentId, createdAt }) => ({ id, paymentId, createdAt })),
     countDrafts: async () => all().filter((w) => w.hungAt === null).length,
 
-    async dropDrafts(ids) {
-      for (const id of ids) if (wishes.get(id)?.hungAt === null) wishes.delete(id);
+    async dropDrafts(ids, before) {
+      const stale = ids.filter((id) => isStale(id, before));
+      for (const id of stale) wishes.delete(id);
+      return stale.length;
     },
-    async blankDrafts(ids) {
-      for (const id of ids) if (wishes.get(id)?.hungAt === null) patch(id, { body: null });
+    async blankDrafts(ids, before) {
+      const stale = ids.filter((id) => isStale(id, before));
+      for (const id of stale) patch(id, { body: null });
+      return stale.length;
     },
 
     async blankRefunded() {
