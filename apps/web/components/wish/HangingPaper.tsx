@@ -123,16 +123,17 @@ function HangingPaper({ whom, body, open, size, font }: HungSheet & { size: Pape
       ))}
       <canvas ref={foldedRef} aria-hidden="true" className={`absolute top-0 ${open ? "opacity-0" : ""} ${FADE}`} style={{ ...layer(full, height), transition: "opacity 160ms ease-out" }} />
       <canvas ref={knotRef} aria-hidden="true" className="absolute top-0" style={layer(full, height)} />
-      {body === null ? null : (
-        <div
-          className={`absolute flex items-center justify-center text-center text-(--kr-ottchil) ${open ? "" : "invisible opacity-0"} ${FADE}`}
-          style={{ left: PAPER_MARGIN + 14, right: PAPER_MARGIN + 14, top: ROPE_Y + rope * 0.55 + knot * 0.46, height: length * 0.9 - knot * 0.32, transition: "opacity 240ms ease-out 660ms" }}
-        >
+      {/* 글 칸은 글이 오기 전부터 둔다. 글과 함께 생기면 종이가 펴지는 동안 글이 먼저 보인다. */}
+      <div
+        className={`absolute flex items-center justify-center text-center text-(--kr-ottchil) ${open ? "" : "invisible opacity-0"} ${FADE}`}
+        style={{ left: PAPER_MARGIN + 14, right: PAPER_MARGIN + 14, top: ROPE_Y + rope * 0.55 + knot * 0.46, height: length * 0.9 - knot * 0.32, transition: "opacity 240ms ease-out 660ms" }}
+      >
+        {body === null ? null : (
           <p className={`${font} max-w-full font-[family-name:var(--kr-font-serif)] font-bold text-balance`}>
             <PaperWords body={body} />
           </p>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

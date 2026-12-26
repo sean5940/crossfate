@@ -11,7 +11,7 @@ import { BODY, ID, KEY, copy, fakeServer, guest, mine, noCanvas } from "./suppor
 
 const peekOf = ({ whom, mine: own, state, over }: Sheet): WishPeek => ({ whom, mine: own, state, over });
 
-async function open(peek: WishPeek | "gone" | null, lineOver = false) {
+const mount = (peek: WishPeek | "gone" | null, lineOver = false) =>
   render(
     <WishSheet
       wishKey={KEY}
@@ -27,6 +27,8 @@ async function open(peek: WishPeek | "gone" | null, lineOver = false) {
       copy={copy}
     />,
   );
+async function open(peek: WishPeek | "gone" | null, lineOver = false) {
+  mount(peek, lineOver);
   await act(async () => vi.advanceTimersByTimeAsync(1_200));
 }
 const show = async (sheet: Sheet) => {
@@ -62,6 +64,18 @@ describe("쓴 사람", () => {
     expect(seen()).toContain(text);
     expect(button(copy.sheet.send)).not.toBeNull();
     expect(seen()).toContain(copy.sheet.none);
+  });
+
+  it("글 칸은 글이 오기 전부터 있어 종이가 펴진 뒤에 글이 나온다", async () => {
+    const sheet = mine({ state: "folded" });
+    fakeServer({ "/<열쇠>": sheet });
+    mount(peekOf(sheet));
+    const before = [...document.querySelectorAll("div")];
+    expect(seen()).not.toContain(BODY);
+    await act(async () => vi.advanceTimersByTimeAsync(1_200));
+    const words = [...document.querySelectorAll("p")].find((p) => p.textContent?.includes(BODY));
+    // 글과 함께 새로 생긴 칸이면 서서히 나타나지 못하고 접힌 종이 위에 바로 뜬다.
+    expect(before).toContain(words?.parentElement);
   });
 
   it.each([
