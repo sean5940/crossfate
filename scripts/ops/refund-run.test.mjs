@@ -121,6 +121,17 @@ describe("환불 실행 흐름", () => {
     expect(d1.markRefunded).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["bell-wish", true],
+    ["match-deep", false],
+  ])("기한이 지난 %s 구매를 거절할 때 걸린 날을 보라는 줄이 있는지: %s", async (product_id, told) => {
+    const { deps } = setup({ row: { ...ROW, product_id, paid_at: "2026-10-01T00:00:00.000Z" } });
+    const { exitCode, lines } = await runRefund({ ...ARGS, inquiryAt: new Date("2026-10-08T15:00:00.000Z") }, deps);
+    expect(exitCode).toBe(2);
+    expect(lines.join("\n").includes("걸린 날부터 센다")).toBe(told);
+    expect(JSON.parse(lines.at(-1)).reason).toBe("window_expired");
+  });
+
   it("D1 에 없는 PAID 결제는 --orphan 없이 --execute 를 줘도 취소하지 않는다", async () => {
     const { deps, portone } = setup({ row: null });
     const { exitCode } = await runRefund({ ...ARGS, execute: true }, deps);

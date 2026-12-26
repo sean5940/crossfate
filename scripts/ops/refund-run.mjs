@@ -38,6 +38,10 @@ function describeTarget(row, payment) {
   return "읽을 수 없음";
 }
 
+/** 소원지의 환불 기한은 낸 날과 걸린 날 가운데 늦은 날부터 센다. 이 도구는 낸 날만 알아서 사람이 한 번 더 본다. */
+const WISH_WINDOW_NOTE =
+  "소원지는 자정을 넘겨 걸렸으면 걸린 날부터 센다. wish.mjs show 로 걸린 때를 보고 기한 안이면 포트원 콘솔에서 전액 취소한다.";
+
 /**
  * 연결 결제를 문의 접수 시각으로 판정한다. 입력 오류가 거절보다 먼저다.
  * 쓰기 없이 끝내야 하면 종료 코드와 줄을 돌려주고, 환불해도 되면 null 이다.
@@ -66,7 +70,10 @@ function stopBeforeWrite(row, inquiryAt, now) {
     return fail("inquiry_in_future", `구매 ${row.id}: 문의 접수 시각 ${formatKst(inquiryAt)} 이 지금 ${formatKst(now)} 보다 늦다`);
   }
   if (decision.kind === "reject") {
-    return { exitCode: EXIT.REFUSED, lines: formatRefundOutcome({ outcome: "rejected", purchaseId: row.id, decision, ranAt: now }) };
+    const lines = formatRefundOutcome({ outcome: "rejected", purchaseId: row.id, decision, ranAt: now });
+    // 마지막 줄은 JSON 이라 그 앞에 둔다.
+    if (decision.reason === "window_expired" && row.product_id === "bell-wish") lines.splice(-1, 0, WISH_WINDOW_NOTE);
+    return { exitCode: EXIT.REFUSED, lines };
   }
   if (record.refundClaimedAt !== null) {
     return fail(
