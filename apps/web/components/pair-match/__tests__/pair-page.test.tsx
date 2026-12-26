@@ -31,7 +31,7 @@ vi.mock("@/lib/pair-match/load", async (original) => {
 vi.setConfig({ testTimeout: 60_000 });
 
 const COPY = pairCopy("ko").tool;
-/** 64점이 나오는 두 생일이다. */
+/** 73점이 나오는 두 생일이다. */
 const [MINE, OTHER] = ["19900207", "19911025"];
 const NOW = Date.UTC(2026, 11, 25, 3);
 
@@ -105,15 +105,15 @@ describe("생일은 브라우저를 떠나지 않는다", () => {
     type("other_date", OTHER);
     await submit();
     await answered();
-    expect(byKey("answer").textContent).toContain("64점");
+    expect(byKey("answer").textContent).toContain("73점");
     await act(async () => void fireEvent.click(byKey("share")));
 
     const out = [sent.mock.calls, layer, pushed.mock.calls.map(([, , url]) => url), replaced.mock.calls.map(([, , url]) => url), Object.entries(localStorage), Object.entries(sessionStorage), document.cookie, location.href];
     const said = JSON.stringify(out);
-    for (const secret of [/1990\D?0?2\D?0?7/, /1991\D?10\D?25/, /계묘|무진/, /64점/]) expect(said).not.toMatch(secret);
+    for (const secret of [/1990\D?0?2\D?0?7/, /1991\D?10\D?25/, /계묘|무진/, /73점/]) expect(said).not.toMatch(secret);
 
     const message = copied.mock.calls[0]?.[0] ?? "";
-    expect(message).toContain("쉬는 날과 속마음은 잘 맞고 앞장서는 일에서 부딪힌대요.");
+    expect(message).toContain("쉬는 날과 돈이 잘 맞고 크게 부딪히는 데는 없대요.");
     expect(message).toContain("https://crossfate.app/match?utm_source=pair_share&utm_medium=share");
     expect(message.replace(/https\S+/, "")).not.toMatch(/\d|계묘|무진/);
   });
@@ -144,7 +144,7 @@ describe("답", () => {
     type("other_date", OTHER);
     await act(async () => void fireEvent.keyDown(byKey("other_date"), { key: "Enter" }));
     await answered();
-    expect(document.activeElement?.textContent).toBe("나는 계묘일, 그 사람은 무진일, 궁합 64점");
+    expect(document.activeElement?.textContent).toBe("나는 계묘일, 그 사람은 무진일, 궁합 73점");
     expect(byKey("day").textContent).toBe("위 글자는 짝이고 아래 글자는 서먹한 이웃이에요.");
   });
 
@@ -157,7 +157,7 @@ describe("답", () => {
     await answered();
     cleanup();
     render(page());
-    expect(byKey("answer").textContent).toContain("64점");
+    expect(byKey("answer").textContent).toContain("73점");
     fireEvent.click(byKey("edit"));
     expect([byKey("me_date").value, byKey("other_date").value].map((date) => date.replaceAll(".", ""))).toEqual([MINE, OTHER]);
   });
@@ -178,12 +178,12 @@ describe("답", () => {
   it("부딪히는 줄은 펼쳐 두고 나머지는 접는다", async () => {
     render(page());
     reset();
-    type("me_date", MINE);
-    type("other_date", OTHER);
+    type("me_date", "19860605");
+    type("other_date", "19940827");
     await submit();
     await answered();
     const open = ["m1", "m2", "m3", "m4", "m5"].map((id) => byKey(`axis_${id}`).hasAttribute("open"));
-    expect(open).toEqual([true, false, false, false, false]);
+    expect(open).toEqual([false, true, true, true, true]);
   });
 
   it("음력과 윤달을 양력으로 바꿔 셈하고 답 위에 음력이라고 적는다", async () => {
@@ -195,7 +195,7 @@ describe("답", () => {
     await submit();
     await answered();
     expect(byKey("births").textContent).toContain("음력 1990.01.12");
-    expect(byKey("answer").textContent).toContain("64점");
+    expect(byKey("answer").textContent).toContain("73점");
   });
 });
 
@@ -346,8 +346,8 @@ describe("영어와 일본어 화면", () => {
     for (const code of main?.querySelectorAll("script, style") ?? []) code.remove();
     expect(main?.textContent).not.toMatch(/[가-힣]/);
     const score = (name: string) => doc.querySelector(`[data-ux-key="ux.pair_match.01.${name}"]`)?.textContent ?? "";
-    expect(score("example_1")).toContain("50");
-    expect(score("example_2")).toContain("78");
+    expect(score("example_1")).toContain("46");
+    expect(score("example_2")).toContain("87");
   });
 });
 
@@ -357,8 +357,8 @@ describe("서버가 그리는 글", () => {
   it("보기 두 쌍의 점수와 날이 글과 같고 이어서 볼 곳 다섯 줄이 모두 있다", () => {
     const doc = html();
     const [first, second] = ["example_1", "example_2"].map((name) => doc.querySelector(`[data-ux-key="ux.pair_match.01.${name}"]`)?.textContent ?? "");
-    expect(first).toContain("가온은 경진일, 누리는 을유일, 궁합 50점");
-    expect(second).toContain("마루는 갑자일, 해솔은 경오일, 궁합 78점");
+    expect(first).toContain("가온은 경진일, 누리는 을유일, 궁합 46점");
+    expect(second).toContain("마루는 갑자일, 해솔은 경오일, 궁합 87점");
     const hrefs = ["zodiac", "wonjin", "method", "manse", "guide"].map((name) => doc.querySelector(`[data-ux-key="ux.pair_match.01.to_${name}"]`)?.getAttribute("href"));
     expect(hrefs).toEqual(["/zodiac-match", "/sinsal/wonjinsal", "/method", "/manse", "/guides/compatibility"]);
   });
