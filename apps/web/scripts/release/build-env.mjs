@@ -10,7 +10,7 @@
 /** 운영 빌드에서 기본으로 켜 두는 스위치. 비밀이 아니다. */
 export const RELEASE_BUILD_DEFAULTS = Object.freeze({
   GLOBAL_LAUNCH: "on",
-  ENABLED_LOCALES: "ko,en,ja",
+  ENABLED_LOCALES: "ko,en,ja,zh-hant,th",
   SEO_GEO_AEO_INDEXING: "on",
 });
 
