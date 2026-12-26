@@ -3,6 +3,7 @@ import { Fragment, type ReactNode } from "react";
 import type { BirthCellSeasonView, MatchProfile } from "@crossfate/narrate";
 
 import type { UiMessages } from "@/i18n/messages";
+import { jaPhrases } from "@/lib/copy/ja-phrases";
 
 import { ROW_CLASS } from "./fortune-calendar/area-style";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL } from "./newyear/kr-ui";
@@ -17,15 +18,9 @@ interface MatchFace {
   alt: string;
 }
 
-/**
- * 일본어 말마디다. 히라가나 뒤에 한자나 가타카나가 오는 자리, 두 이름을 잇는 「と」 뒤, 조건을 말하는 「れば」 뒤에서 나눈다.
- * 한자 앞에 붙은 「お」 는 떼지 않는다.
- */
-const JA_PHRASE = /(?:\u304a(?=[\u4e00-\u9fff]))?.*?(?:[\u3041-\u309f](?=[\u30a1-\u30fa\u4e00-\u9fff])|[\u30a1-\u30fc\u4e00-\u9fff]\u3068|\u308c\u3070|.$)/g;
-
 /** 일본어 제목과 등급은 띄어 쓰지 않아 낱말 가운데서 줄이 바뀐다. 말마디 사이에서만 바뀌게 한다. 다른 언어의 글은 그대로 낸다. */
 function byPhrase(text: string): ReactNode {
-  const phrases = text.match(JA_PHRASE) ?? [];
+  const phrases = jaPhrases(text);
   if (phrases.length < 2) return text;
   return (
     <span className="block text-balance [word-break:keep-all]">
