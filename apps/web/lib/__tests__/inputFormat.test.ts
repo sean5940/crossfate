@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatBirthDate, formatBirthTime, withFullYear } from "../inputFormat";
+import { birthDateExample, formatBirthDate, formatBirthTime, toWesternBirthDate, westernYear } from "../inputFormat";
 import { parseDate, parseTime } from "../parse";
 
 describe("생년월일 칸을 벗어날 때 보여 주는 모양", () => {
@@ -65,7 +65,7 @@ describe("생년월일 칸을 벗어날 때 보여 주는 모양", () => {
 
 describe("해를 두 자리로 적은 생년월일", () => {
   const NOW = new Date("2026-12-26T12:00:00+09:00");
-  const shown = (raw: string, locale = "ko") => formatBirthDate(withFullYear(raw, locale, NOW));
+  const shown = (raw: string, locale = "ko") => formatBirthDate(toWesternBirthDate(raw, locale, NOW));
 
   it("여섯 자리와 구분자를 넣은 두 자리 해를 네 자리 해로 바꾼다", () => {
     expect(shown("940315")).toBe("1994.03.15");
@@ -78,7 +78,7 @@ describe("해를 두 자리로 적은 생년월일", () => {
 
   it("여덟 자리를 치다 만 값과 없는 달과 날은 그대로 둔다", () => {
     for (const raw of ["200312", "199403", "130101", "260101", "941315", "940332", "94031", "", "19940315"]) {
-      expect(withFullYear(raw, "ko", NOW), raw).toBe(raw);
+      expect(toWesternBirthDate(raw, "ko", NOW), raw).toBe(raw);
     }
   });
 
@@ -88,8 +88,131 @@ describe("해를 두 자리로 적은 생년월일", () => {
 
   it("해가 바뀌면 풀 수 있는 해도 하나 늘어난다", () => {
     const next = new Date("2027-01-01T12:00:00+09:00");
-    expect(withFullYear("130101", "ko", next)).toBe("2013.01.01");
-    expect(withFullYear("270101", "ko", next)).toBe("270101");
+    expect(toWesternBirthDate("130101", "ko", next)).toBe("2013.01.01");
+    expect(toWesternBirthDate("270101", "ko", next)).toBe("270101");
+  });
+});
+
+/** 1900~2100년의 모든 날이다. */
+const EVERY_DAY = Array.from({ length: (Date.UTC(2101, 0, 1) - Date.UTC(1900, 0, 1)) / 86_400_000 }, (_, i) => {
+  const at = new Date(Date.UTC(1900, 0, 1 + i));
+  return { y: at.getUTCFullYear(), m: at.getUTCMonth() + 1, d: at.getUTCDate() };
+});
+const two = (n: number) => String(n).padStart(2, "0");
+
+/** 서기로 적는 꼴이다. 두 언어가 함께 받는다. */
+const WESTERN_FORMS = [
+  (y: number, m: number, d: number) => `${y}${two(m)}${two(d)}`,
+  (y: number, m: number, d: number) => `${y}.${m}.${d}`,
+  (y: number, m: number, d: number) => `${two(d)}${two(m)}${y}`,
+  (y: number, m: number, d: number) => `${d}/${m}/${y}`,
+];
+const roc = (y: number) => String(y - 1911).padStart(3, "0");
+
+describe("불기와 민국 해로 적은 생년월일", () => {
+  const NOW = new Date("2026-12-26T12:00:00+09:00");
+  const read = (raw: string, locale: string) => toWesternBirthDate(raw, locale, NOW);
+
+  it("넣은 글마다 정한 대로 바꾸거나 그대로 둔다", () => {
+    const born = "1994.03.15";
+    const table: readonly [string, string | null, string | null][] = [
+      ["25370315", born, null],
+      ["2537.3.15", born, null],
+      ["0830315", null, born],
+      ["083/3/15", null, born],
+      ["15032537", born, null],
+      ["15/3/2537", born, null],
+      ["15031994", born, born],
+      ["15/3/1994", born, born],
+      ["19940315", born, born],
+      ["830315", null, null],
+      ["83/3/15", null, null],
+    ];
+    for (const [raw, th, zh] of table) {
+      expect(read(raw, "th"), `th ${raw}`).toBe(th ?? raw);
+      expect(read(raw, "zh-hant"), `zh-hant ${raw}`).toBe(zh ?? raw);
+    }
+  });
+
+  it("1900~2100년의 모든 날을 어느 꼴로 넣어도 그날로 돌아온다", () => {
+    const wrong: string[] = [];
+    for (const { y, m, d } of EVERY_DAY) {
+      const day = `${y}.${two(m)}.${two(d)}`;
+      const check = (locale: string, raw: string) => {
+        if (read(raw, locale) !== day) wrong.push(`${locale} ${raw}`);
+      };
+      for (const form of WESTERN_FORMS) {
+        check("th", form(y, m, d));
+        check("zh-hant", form(y, m, d));
+        check("th", form(y + 543, m, d));
+      }
+      if (y < 1912 || y > 2099) continue;
+      check("zh-hant", `${roc(y)}${two(m)}${two(d)}`);
+      check("zh-hant", `${roc(y)}/${m}/${d}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it("날이 앞에 오는 여덟 자리는 해가 앞에 오는 꼴로 읽히지 않는다", () => {
+    const readsYearFirst = (text: string, min: number, max: number) => {
+      const [y, m, d] = [Number(text.slice(0, 4)), Number(text.slice(4, 6)), Number(text.slice(6))];
+      return y >= min && y <= max && m >= 1 && m <= 12 && d >= 1 && d <= 31;
+    };
+    for (const { y, m, d } of EVERY_DAY) {
+      for (const year of [y, y + 543]) {
+        const text = `${two(d)}${two(m)}${year}`;
+        if (readsYearFirst(text, 1900, 2100) || readsYearFirst(text, 2443, 2643)) expect.fail(text);
+      }
+    }
+  });
+
+  it("한국어·영어·일본어에서는 불기도 민국 해도 바꾸지 않는다", () => {
+    for (const locale of ["ko", "en", "ja"]) {
+      for (const raw of ["25370315", "2537.3.15", "0830315", "083/3/15", "15032537", "15/3/2537", "15031994", "15/3/1994", "19940315"]) {
+        expect(read(raw, locale), `${locale} ${raw}`).toBe(raw);
+      }
+      for (let year = 0; year <= 2700; year += 1) expect(westernYear(String(year), locale)).toBe(String(year));
+    }
+  });
+
+  it("범위 밖의 해와 없는 달과 날은 그대로 둔다", () => {
+    for (const raw of ["24420315", "26440315", "25371301", "25370332", "2537031", "2537", "", "abc", "15/3/37"]) expect(read(raw, "th"), raw).toBe(raw);
+    for (const raw of ["0000315", "1890315", "0831301", "1994031", "2003121", "083", ""]) expect(read(raw, "zh-hant"), raw).toBe(raw);
+  });
+
+  it("칸의 보기 글자를 그대로 넣어도 읽힌다", () => {
+    for (const locale of ["ko", "en", "ja", "zh-hant", "th"]) {
+      expect(parseDate(read(birthDateExample(locale), locale)), locale).toBe("1994-03-15");
+    }
+    expect(birthDateExample("th")).toBe("25370315");
+  });
+});
+
+describe("해만 넣는 칸", () => {
+  it("태국어는 네 자리 불기만 바꾼다", () => {
+    for (let year = 0; year <= 9999; year += 1) {
+      const be = year >= 2443 && year <= 2643;
+      expect(westernYear(String(year), "th")).toBe(String(be ? year - 543 : year));
+    }
+    expect(westernYear(" 2537 ", "th")).toBe("1994");
+  });
+
+  it("번체는 세 자리 민국 해만 바꾼다", () => {
+    for (let year = 0; year <= 999; year += 1) {
+      const text = String(year).padStart(3, "0");
+      expect(westernYear(text, "zh-hant")).toBe(year >= 1 && year <= 188 ? String(year + 1911) : text);
+    }
+    for (const raw of ["83", "8", "", "1994", "2537"]) expect(westernYear(raw, "zh-hant")).toBe(raw);
+  });
+
+  it("서기 해를 한 자씩 쳐도 도중에 바뀌지 않는다", () => {
+    for (let year = 1900; year <= 2100; year += 1) {
+      for (const locale of ["th", "zh-hant"]) {
+        let shown = "";
+        for (const char of String(year)) shown = westernYear(shown + char, locale);
+        expect(shown).toBe(String(year));
+      }
+    }
   });
 });
 

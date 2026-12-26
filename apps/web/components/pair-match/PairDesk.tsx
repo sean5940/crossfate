@@ -13,7 +13,7 @@ import type { PairToolCopy } from "@/content/pair-match/types";
 import { fmt } from "@/i18n/format";
 import type { MatchPageLocale } from "@/i18n/match-page-locales";
 import { todayInKorea } from "@/lib/date-tools/today";
-import { formatBirthDate, withFullYear } from "@/lib/inputFormat";
+import { formatBirthDate, toWesternBirthDate } from "@/lib/inputFormat";
 import { asksPlace, type BornDefault } from "@/lib/pair-match/born";
 import { checkPairBirth, emptyPairBirth, isCompleteBirthDate, type PairBirthDraft, type PairErrors } from "@/lib/pair-match/input";
 import { loadPairReader } from "@/lib/pair-match/load";
@@ -134,8 +134,8 @@ export function PairDesk({
     try {
       const now = new Date();
       const rules = { today: todayInKorea(now.getTime()), now, minAge };
-      // 칸을 벗어나지 않고 자판의 보내기를 누르면 해가 아직 두 자리일 수 있다.
-      const full = (draft: PairBirthDraft) => ({ ...draft, date: withFullYear(draft.date, locale, now) });
+      // 칸을 벗어나지 않고 자판의 보내기를 누르면 해가 아직 적은 그대로다.
+      const full = (draft: PairBirthDraft) => ({ ...draft, date: toWesternBirthDate(draft.date, locale, now) });
       const sent = { me: full(drafts.me), other: full(drafts.other) };
       // 음력은 계산 묶음이 있어야 검사할 수 있다. 양력만 있으면 묶음을 받기 전에 틀린 칸을 알린다.
       const engine = SEATS.some((seat) => sent[seat].calendar !== "solar") ? await loadPairReader() : null;

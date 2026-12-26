@@ -49,7 +49,7 @@ export function BirthFields({
         </p>
       )}
 
-      <BirthDateField words={words} errors={copy.errors} draft={draft} problem={problem} onChange={onChange} uxKey={(name) => dateToolKey(tool, name)} />
+      <BirthDateField locale={copy.locale} words={words} errors={copy.errors} draft={draft} problem={problem} onChange={onChange} uxKey={(name) => dateToolKey(tool, name)} />
 
       <div className="grid grid-cols-2 items-end gap-2">
         <div className="min-w-0">

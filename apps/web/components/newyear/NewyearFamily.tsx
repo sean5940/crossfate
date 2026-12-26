@@ -17,6 +17,7 @@ import {
 import { fillCopy, kitAlt, newyearCopy, newyearFamilyCopy } from "@/components/newyear/newyear-copy";
 import { SQUEEZED_FORM } from "@/components/newyear/squeeze";
 import { trackEvent } from "@/lib/analytics/client";
+import { westernYear } from "@/lib/inputFormat";
 import {
   FAMILY_SIZE,
   familyBranchOf,
@@ -175,7 +176,7 @@ export function NewyearFamily({
                       autoComplete="off"
                       maxLength={4}
                       value={person.year}
-                      onChange={(event) => change(person.id, "year", event.target.value)}
+                      onChange={(event) => change(person.id, "year", westernYear(event.target.value, locale))}
                       aria-invalid={error ? true : undefined}
                       aria-describedby={error ? errorId(person.id) : undefined}
                       data-ux-key={uxKey("year_field")}
