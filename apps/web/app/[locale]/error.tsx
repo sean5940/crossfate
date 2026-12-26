@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 import { stayWhenOffline, useReopen, type ErrorScreenProps } from "@/components/error-screen/reopen";
 import { useI18n } from "@/i18n/client";
 import { localePath } from "@/i18n/config";
@@ -18,7 +16,7 @@ const SANS = "font-[family-name:var(--kr-font-sans)]";
 export default function ErrorScreen(props: ErrorScreenProps) {
   const { locale, t: messages } = useI18n();
   const t = messages.errorScreen;
-  const [opening, reopen] = useReopen(props);
+  const [opening, reopen, heading] =useReopen(props);
 
   return (
     <main className="mx-auto w-full max-w-[640px] px-4 pt-14 pb-10 text-(--kr-text)">
@@ -26,7 +24,13 @@ export default function ErrorScreen(props: ErrorScreenProps) {
         <div data-ui="patch" className="bg-(--kr-saemosi) p-5 dark:bg-(--kr-ottchil-raised)">
           {/* 주소가 그대로인 채 화면만 바뀌므로 화면 낭독기에 알린다. */}
           <div role="alert">
-            <h1 className="font-[family-name:var(--kr-font-serif)] text-[24px] leading-[32px] font-bold text-balance">{t.title}</h1>
+            <h1
+              ref={heading}
+              tabIndex={-1}
+              className="font-[family-name:var(--kr-font-serif)] text-[24px] leading-[32px] font-bold text-balance outline-none"
+            >
+              {t.title}
+            </h1>
             <p className={`${SANS} text-[16px] leading-[26px] mt-4 ${locale === "ko" ? "break-keep" : ""}`}>{t.body}</p>
           </div>
           <div className="mt-6 flex flex-col items-center gap-2">
@@ -34,20 +38,20 @@ export default function ErrorScreen(props: ErrorScreenProps) {
               type="button"
               data-ui="button-primary"
               onClick={reopen}
-              disabled={opening}
-              className={`${SANS} flex min-h-14 w-full items-center justify-center gap-2 rounded-[4px] bg-(--kr-hongwha) px-5 py-3 text-center text-[16px] leading-[26px] font-bold text-white disabled:opacity-60`}
+              aria-disabled={opening || undefined}
+              className={`${SANS} flex min-h-14 w-full items-center justify-center gap-2 rounded-[4px] bg-(--kr-hongwha) px-5 py-3 text-center text-[16px] leading-[26px] font-bold text-white aria-disabled:opacity-60`}
             >
               {t.retry}
             </button>
-            <Link
+            {/* 첫 화면에서 난 오류는 라우터로 같은 주소에 가도 남는다. 문서를 새로 연다. */}
+            <a
               href={localePath(locale, "/")}
-              prefetch={false}
               data-ui="button-link"
               onClick={stayWhenOffline}
               className={`${SANS} text-[15px] leading-[22px] font-medium inline-flex min-h-12 items-center rounded-[4px] text-(--kr-text) underline decoration-1 underline-offset-4`}
             >
               {t.home}
-            </Link>
+            </a>
           </div>
         </div>
       </div>

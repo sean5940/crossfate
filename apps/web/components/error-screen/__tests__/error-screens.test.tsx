@@ -2,7 +2,7 @@
 
 /**
  * 화면을 열지 못했을 때의 두 화면이다. 언어마다 자기 글이 나오고 「다시 열기」 가 까닭에 맞는 일을 하는지 본다.
- * `global-error` 는 `<html>` 을 스스로 그려서 서버 그리기로 마크업만 본다. 단추는 두 화면이 같은 훅을 쓴다.
+ * `global-error` 는 `<html>` 을 스스로 그려서 마크업은 서버 그리기로 보고 단추는 따로 만든 문서에 그려서 누른다.
  */
 import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -31,7 +31,7 @@ import { ERROR_SCREEN_COPY, errorLocaleOf } from "@/i18n/error-screen";
 import { getMessages, pickClientMessages } from "@/i18n/messages";
 import { KR_TOKENS } from "@/lib/design/kr-tokens";
 
-const check = vi.fn<() => Promise<{ ok: boolean }>>();
+const check = vi.fn<(url: string, init: RequestInit) => Promise<{ ok: boolean }>>();
 const reload = vi.fn();
 const retry = vi.fn();
 
@@ -40,7 +40,7 @@ beforeEach(() => {
   reload.mockReset();
   retry.mockReset();
   vi.stubGlobal("fetch", check);
-  vi.stubGlobal("location", { reload });
+  vi.stubGlobal("location", { reload, hash: "" });
 });
 afterEach(() => {
   cleanup();
@@ -63,6 +63,8 @@ function showGlobal(pathname: string): Document {
 }
 
 const press = () => act(async () => void fireEvent.click(screen.getByRole("button")));
+/** 포커스를 잃지 않게 `disabled` 대신 `aria-disabled` 로 잠근다. */
+const locked = () => screen.getByRole("button").getAttribute("aria-disabled") === "true";
 
 describe("글", () => {
   it.each(SUPPORTED_LOCALES)("%s 는 네 칸이 모두 있고 두 화면에 그대로 나온다", (locale) => {
@@ -89,6 +91,16 @@ describe("글", () => {
   it("언어마다 글이 다르다. 한 언어의 글을 다른 언어에 남겨 두지 않았다", () => {
     expect(new Set(SUPPORTED_LOCALES.map((locale) => ERROR_SCREEN_COPY[locale].body)).size).toBe(SUPPORTED_LOCALES.length);
   });
+
+  it("제목과 본문을 화면 낭독기에 알린다", () => {
+    show(new Error("boom"));
+    expect(screen.getByRole("alert").querySelector("h1 + p")).not.toBeNull();
+  });
+
+  it("레이아웃까지 던진 화면도 휴대폰 폭에 맞춘다", () => {
+    const viewport = showGlobal("/").querySelector('meta[name="viewport"]');
+    expect(viewport?.getAttribute("content")).toContain("width=device-width");
+  });
 });
 
 describe("모양", () => {
@@ -98,9 +110,14 @@ describe("모양", () => {
     const { container } = show(new Error("boom"));
     const button = container.querySelector("button");
     const link = container.querySelector("a");
-    expect(classes(button)).toEqual(new Set(KR_PRIMARY_BUTTON.split(" ")));
-    expect([...classes(container.querySelector("h1"))]).toEqual(expect.arrayContaining(KR_HEADLINE.split(" ")));
-    expect([...classes(container.querySelector("p"))]).toEqual(expect.arrayContaining(KR_BODY.split(" ")));
+    // 여는 동안 `aria-disabled` 로 잠그므로 흐리게 하는 조건만 다르다.
+    const primary = KR_PRIMARY_BUTTON.replace("disabled:opacity-60", "aria-disabled:opacity-60");
+    expect(classes(button)).toEqual(new Set(primary.split(" ")));
+    /** 이 화면이 더한 것을 뺀 클래스다. */
+    const without = (selector: string, added: string[]) =>
+      new Set([...classes(container.querySelector(selector))].filter((name) => !added.includes(name)));
+    expect(without("h1", ["text-balance", "outline-none"])).toEqual(new Set(KR_HEADLINE.split(" ")));
+    expect(without("p", ["mt-4", "break-keep"])).toEqual(new Set(KR_BODY.split(" ")));
     const piece = container.querySelector("main > div > div");
 
     const { container: shared } = render(
@@ -134,22 +151,64 @@ describe("모양", () => {
     const roles = (text: string) => Object.fromEntries([...text.matchAll(/--(\w+):(#\w+)/g)].map(([, role, hex]) => [role, hex]));
     const { light, dark } = KR_TOKENS;
     expect(roles(day)).toEqual({
-      bg: light["kr-changho"],
-      piece: light["kr-saemosi"],
-      seam: light["kr-seam-day"],
-      text: light["kr-ottchil"],
+      b: light["kr-changho"],
+      p: light["kr-saemosi"],
+      s: light["kr-seam-day"],
+      t: light["kr-ottchil"],
     });
     expect(roles(night)).toEqual({
-      bg: dark["kr-ottchil"],
-      piece: dark["kr-ottchil-raised"],
-      seam: dark["kr-seam-night"],
-      text: dark["kr-mosi"],
+      b: dark["kr-ottchil"],
+      p: dark["kr-ottchil-raised"],
+      s: dark["kr-seam-night"],
+      t: dark["kr-mosi"],
     });
     expect(css).toContain(`background:${light["kr-hongwha"]};color:white`);
   });
 });
 
+it("뜰 때 제목에 포커스를 두고 누른 뒤에는 단추에 남긴다", async () => {
+  show(new Error("boom"));
+  expect(document.activeElement).toBe(screen.getByRole("heading"));
+  screen.getByRole("button").focus();
+  await press();
+  expect(document.activeElement).toBe(screen.getByRole("button"));
+});
+
 describe("다시 열기", () => {
+  it("레이아웃까지 던진 화면에서도 다시 받는다", async () => {
+    path.now = "/";
+    const page = document.implementation.createHTMLDocument();
+    const container = page as unknown as HTMLElement;
+    render(<GlobalErrorScreen error={new Error("boom")} retry={retry} />, { container, baseElement: container });
+    await act(async () => page.querySelector("button")?.click());
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it("주소에 # 가 있으면 문서를 새로 연다", async () => {
+    vi.stubGlobal("location", { reload, hash: "#today" });
+    show(new Error("boom"));
+    await press();
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(retry).not.toHaveBeenCalled();
+  });
+
+  it("답이 끝내 오지 않으면 5초 뒤에 단추가 풀린다", async () => {
+    const limit = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(limit.signal);
+    check.mockImplementationOnce(
+      (_url, { signal }) => new Promise((_done, fail) => signal?.addEventListener("abort", () => fail(signal.reason))),
+    );
+    show(new Error("boom"));
+    await press();
+    expect(timeout).toHaveBeenCalledWith(5000);
+    expect(locked()).toBe(true);
+    await act(async () => limit.abort());
+    expect(locked()).toBe(false);
+    expect(retry).not.toHaveBeenCalled();
+    await press();
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+
   it("한 번 누르면 다시 받기를 한 번 부르고 문서는 새로 열지 않는다", async () => {
     show(new Error("boom"));
     await press();
@@ -173,7 +232,7 @@ describe("다시 열기", () => {
     await press();
     expect(retry).not.toHaveBeenCalled();
     expect(reload).not.toHaveBeenCalled();
-    expect(screen.getByRole<HTMLButtonElement>("button").disabled).toBe(false);
+    expect(locked()).toBe(false);
     await press();
     expect(retry).toHaveBeenCalledTimes(1);
   });
@@ -183,8 +242,9 @@ describe("다시 열기", () => {
     check.mockReturnValueOnce(new Promise((done) => (answer = done)));
     show(new Error("boom"));
     await press();
-    expect(screen.getByRole<HTMLButtonElement>("button").disabled).toBe(true);
+    expect(locked()).toBe(true);
     await press();
+    expect(check).toHaveBeenCalledTimes(1);
     await act(async () => answer({ ok: true }));
     expect(retry).toHaveBeenCalledTimes(1);
   });
@@ -198,6 +258,12 @@ it.each([
   const preventDefault = vi.fn();
   stayWhenOffline({ preventDefault });
   expect(preventDefault).toHaveBeenCalledTimes(times);
+});
+
+it("끊긴 채 「처음으로」 링크를 누르면 이동하지 않는다", () => {
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  show(new Error("boom"));
+  expect(fireEvent.click(screen.getByRole("link"))).toBe(false);
 });
 
 describe("언어 레이아웃이 던졌을 때 주소로 언어를 고른다", () => {
