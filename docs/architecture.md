@@ -146,7 +146,7 @@ crossfate/
 - 웹훅 `/api/payment/webhook`(`apps/web/app/api/payment/webhook/route.ts`)은 브라우저가 돌아오지 못한 결제도 기록한다. `confirm` 은 거치지 않는다. 서명을 확인하고 결제를 조회한 뒤 같은 `verifyPayment` 와 `settlePayment` 로 `recordPurchase` 에 남긴다. 기대하는 상품·대상이 없어 `customData` 에서 읽는다. 취소·부분 취소 웹훅은 조회한 상태가 맞으면 구매 행에 환불 시각을 남긴다(`apps/web/lib/payment/webhookOutcome.ts`). 응답 코드와 서명 규칙은 4.6 에 있다.
 - 결제가 끝난 기록에는 계약 내용 구획(`apps/web/components/premium/PurchaseReceipt.tsx`)이 보인다. 줄은 `receiptFields`(`apps/web/lib/receipt.ts`)가 만든다. 상호·상품·금액·결제 시각(한국 시각)·거래번호(결제 아이디)·제공 방법·철회 조건·문의처이고 인쇄할 수 있다. `settled` 가 참이고 결제 아이디와 금액이 있고 환불 시각이 없는 기록에만 만든다. 보이는 사람은 결과를 만든 브라우저(소유자)뿐이다. 궁합은 두 결과 가운데 한쪽이라도 만든 브라우저에 보인다. 소유자 판정은 4.6 에 있다.
 
-공유 이미지: `app/{result,match}/[id]/opengraph-image.tsx` 가 `next/og`(Satori)로 그린다. 유형 그림은 `typeArtDataUri` 가 자기 주소의 `/types/<이름>.jpg?v=<해시>` 를 fetch 해 jpg 바이트 그대로 data URL 로 넣는다. 요청 문맥이 없는 시험에서는 `public/types` 파일을 읽는다. 둘 다 못 하면 문양으로 물러선다. 그림은 `OgTypeArt` 가 라일락 띠 16px 를 두른 원으로 그린다. 열지 않은 궁합은 점수 자리를 "??" 로 둔다.
+공유 이미지: `app/{result,match}/[id]/opengraph-image.tsx` 가 `next/og`(Satori)로 그린다. 유형 그림은 `typeArtDataUri` 가 자기 주소의 `/types/<이름>.jpg?v=<해시>` 를 fetch 해 jpg 바이트 그대로 data URL 로 넣는다. 요청 문맥이 없는 시험에서는 `public/types` 파일을 읽는다. 둘 다 못 하면 문양으로 물러선다. 그림은 `OgTypeArt` 가 라일락 띠 16px 를 두른 원으로 그린다. 무료로 여는 동안에는 궁합 그림에 점수·등급·카드 두 줄(`MatchProfile.card`)을 모두 싣는다. 유료일 때 열지 않은 궁합은 점수 자리를 "??" 로 둔다.
 
 공유 이미지 글꼴: `next/og` 는 넘긴 글꼴에 없는 글자를 주소에 실어 구글 글꼴 서버에 묻는다. 별명이 나가지 않게 모든 글을 우리 글꼴로 그린다(`apps/web/server/newyear/og-fonts.ts`). 한국어·라틴 제목 글꼴은 번들에 싣고 나머지는 `public/og-fonts/` 에서 필요할 때 받는다. 별명은 `ogNames` 가 먼저 거른다. 우리 글꼴에 없는 이모지는 빼고 글자가 하나라도 없으면 기본 이름을 쓴다. 글꼴을 받지 못하면 서비스 이름만 있는 그림을 낸다. 경로 넷과 언어 여섯에서 바깥 요청이 0건인지는 `server/newyear/__tests__/og-own-fonts.test.ts` 가 본다.
 

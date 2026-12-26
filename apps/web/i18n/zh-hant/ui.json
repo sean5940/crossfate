@@ -365,8 +365,6 @@
     "resultFooter": "用生日算出來的我的運勢",
     "points": "分",
     "matchLocked": "合盤結果出爐了",
-    "strengths": "合得來的地方 {count}",
-    "frictions": "容易衝突的地方 {count}",
     "matchLockedChip": "打開就能看到分數和總評",
     "matchFooter": "用生日算出來的我們的合盤"
   },

@@ -365,8 +365,6 @@
     "resultFooter": "以八字 · 泰国占星术 · 西洋占星术 · 数字命理一起看",
     "points": "分",
     "matchLocked": "配对结果出来了",
-    "strengths": "合得来的地方 {count}",
-    "frictions": "容易起冲突的地方 {count}",
     "matchLockedChip": "解锁后可看分数和总评",
     "matchFooter": "用四种传统一起看的配对"
   },

@@ -365,8 +365,6 @@
     "resultFooter": "生年月日で見た私の運勢です",
     "points": "点",
     "matchLocked": "相性が出ました",
-    "strengths": "よく合うところ {count}",
-    "frictions": "ぶつかるところ {count}",
     "matchLockedChip": "開くと点数と総評が見られます",
     "matchFooter": "生年月日で見た二人の相性です"
   },

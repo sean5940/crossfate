@@ -26,13 +26,13 @@ import thTypes from "../../../../packages/narrate/src/locales/th/types.json";
 import viTypes from "../../../../packages/narrate/src/locales/vi/types.json";
 import zhHantTypes from "../../../../packages/narrate/src/locales/zh-hant/types.json";
 
-const GRADES: Readonly<Record<NewyearLocale, object>> = {
-  ko: koMatch.grades,
-  en: enMatch.grades,
-  ja: jaMatch.grades,
-  "zh-hant": zhHantMatch.grades,
-  th: thMatch.grades,
-  vi: viMatch.grades,
+const MATCH: Readonly<Record<NewyearLocale, Pick<typeof koMatch, "grades" | "card">>> = {
+  ko: koMatch,
+  en: enMatch,
+  ja: jaMatch,
+  "zh-hant": zhHantMatch,
+  th: thMatch,
+  vi: viMatch,
 };
 
 const MIXED_PREFIXES: Readonly<Record<NewyearLocale, readonly string[]>> = {
@@ -61,7 +61,8 @@ export function sheetTexts(locale: NewyearLocale): string[] {
     ...Object.values(ui.og),
     ...Object.values(typeNames(locale)).map(({ name }) => name),
     ...MIXED_PREFIXES[locale],
-    ...Object.values(GRADES[locale]),
+    ...Object.values(MATCH[locale].grades),
+    ...Object.values(MATCH[locale].card).flatMap((lines) => Object.values(lines)),
     ...cellNames(locale),
     fortuneScreens(locale)?.ogLine ?? "친구, 동료와 함께 보는 그룹 운세예요",
   ];

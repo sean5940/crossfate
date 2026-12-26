@@ -365,8 +365,6 @@
     "resultFooter": "생년월일로 본 내 운세예요",
     "points": "점",
     "matchLocked": "궁합이 나왔어요",
-    "strengths": "잘 맞는 부분 {count}",
-    "frictions": "부딪히는 부분 {count}",
     "matchLockedChip": "열면 점수와 총평이 보여요",
     "matchFooter": "생년월일로 본 우리 둘의 궁합이에요"
   },
