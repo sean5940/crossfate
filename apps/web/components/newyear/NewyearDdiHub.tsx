@@ -19,6 +19,7 @@ import { DDI_SLUGS, ddiBirthYears, NEWYEAR_TARGET_YEAR, targetYearStage, type Dd
 import { ddiHubUpdated, ddiStoryCopy, joinSentences, updatedText, type DdiStory } from "@/server/newyear/ddi-story";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
 import { newyearDdiPagePath, newyearInputPath } from "@/server/newyear/paths";
+import { shownYear } from "@/server/newyear/shown-year";
 import { newyearTexts } from "@/server/newyear/texts";
 
 export function NewyearDdiHub({ locale, stories, now }: { locale: NewyearLocale; stories: Readonly<Record<DdiSlug, DdiStory>> | null; now: Date }): JSX.Element {
@@ -84,7 +85,7 @@ export function NewyearDdiHub({ locale, stories, now }: { locale: NewyearLocale;
                   {stories === null ? null : <p className={`${KR_BODY} mt-1`}>{stories[slug].lead[0]}</p>}
                   <p className={`${KR_CAPTION} mt-2 flex flex-wrap gap-x-2.5 text-(--kr-text-muted) tabular-nums`}>
                     {ddiBirthYears(branch).map((year) => (
-                      <span key={year}>{year} </span>
+                      <span key={year}>{shownYear(locale, year)} </span>
                     ))}
                   </p>
                   {samjae ? <p className={`${KR_LABEL} mt-1 font-bold!`}>{result.samjaeOut}</p> : null}
