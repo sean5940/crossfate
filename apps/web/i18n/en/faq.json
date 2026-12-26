@@ -17,7 +17,7 @@
   },
   {
     "q": "Can I enter a lunar calendar birthday?",
-    "a": "Yes. Just choose Lunar on the input screen. If you were born in a leap month (an extra month the lunar calendar adds every few years), check the leap month box too. We convert your lunar date to the solar calendar behind the scenes. We calculate the first day of each lunar month ourselves. For solar terms from 1920 to 2027, we use the times published by the Korea Astronomy and Space Science Institute. For other years, we calculate those ourselves too."
+    "a": "No, the form takes solar (Gregorian) dates only. If you only know the lunar date, convert it first on our Korean lunar birthday page (crossfate.app/en/lunar), then enter the solar date you get. For solar terms from 1920 to 2027, we use the times published by the Korea Astronomy and Space Science Institute. For other years, we calculate those ourselves."
   },
   {
     "q": "Is it OK to send my results link to other people?",

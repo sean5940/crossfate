@@ -208,7 +208,7 @@ describe("내 것으로 돌아가는 줄", () => {
   it("글이 없는 언어에는 저장소를 부르지 않고 줄도 없다", async () => {
     readings = [reading("r-1", "1994-03-15")];
     await own("r-1");
-    for (const locale of ["zh-hant", "th", "vi"]) expect(await loadMyCorner(locale, readRequestCookieHeader), locale).toBeNull();
+    for (const locale of ["zh-hans", "id", "ar"]) expect(await loadMyCorner(locale, readRequestCookieHeader), locale).toBeNull();
     expect(held.getReading).not.toHaveBeenCalled();
   });
 });

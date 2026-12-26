@@ -1,6 +1,6 @@
 /** 개인 결과 화면에서 어떤 기준으로 계산했는지 알리는 글. 사람마다 다르지 않은 규칙만 적는다. */
 
-import { LATE_ZI_HOUR_STEM, THAI_DAY_SOURCE_TABLE, thaiSourceGaps } from "@crossfate/engines";
+import { LATE_ZI_HOUR_STEM, THAI_DAY_SOURCES } from "@crossfate/engines";
 
 import type { Locale } from "./locale";
 import jaCopy from "./locales/ja/calculationBasis.json";
@@ -55,12 +55,11 @@ interface NoticeCopy {
   texts: Record<Exclude<CalculationBasisItemId, "late_zi_hour" | "thai_source">, string>;
   lateZiHour: Record<"next_day" | "same_day", string>;
   thaiSource: string;
-  /** 출처를 찾지 못한 칸이 있을 때 태국 줄 끝에 붙인다. */
-  thaiSourceGap: string;
 }
 
-/** 태국 줄에 이름을 적는 출처다. 이름과 주소의 원본은 엔진의 출처 표다. */
-const THAI_SOURCE_NAME = "Wongnai";
+/** 태국 줄에 이름을 적는 출처다. 태국어 글은 태국 사람이 부르는 이름으로 적는다. 주소는 엔진의 출처에 있다. */
+const THAI_SOURCE_NAME = "Thairath";
+const THAI_SOURCE_NAME_TH = "ไทยรัฐ";
 
 // 시각을 모르는 결과에도 같은 글을 보이므로 그때 하지 않는 계산을 규칙으로 함께 적는다.
 const COPY: Record<NoticeLocale, NoticeCopy> = {
@@ -88,8 +87,7 @@ const COPY: Record<NoticeLocale, NoticeCopy> = {
         "아래 기준으로 옮긴 시각이 23시대면 사주의 날은 그날로 보고 태어난 시는 다음 날의 첫 시로 봐요.",
       same_day: "아래 기준으로 옮긴 시각이 23시대면 사주의 날도 태어난 시도 그날 것으로 봐요.",
     },
-    thaiSource: `화요일과 수요일에 태어난 사람의 피할 색은 태국 매체 ${THAI_SOURCE_NAME} 기사를 따라요.`,
-    thaiSourceGap: "행운 방향 일부는 출처를 찾지 못해 이전 값을 두었어요.",
+    thaiSource: `피할 색은 태국 신문 ${THAI_SOURCE_NAME} 기사를 따라요. 행운의 방향은 태국 점성술에서 여덟 요일이 저마다 맡은 방향이에요.`,
   },
   en: {
     title: "How this was calculated",
@@ -117,8 +115,7 @@ const COPY: Record<NoticeLocale, NoticeCopy> = {
       same_day:
         "If the adjusted birth time falls between 23:00 and midnight, both your Saju day and your birth hour stay with the same day.",
     },
-    thaiSource: `Colors to avoid for people born on Tuesday or Wednesday follow an article from the Thai site ${THAI_SOURCE_NAME}.`,
-    thaiSourceGap: "We found no source for some lucky directions, so those keep their earlier values.",
+    thaiSource: `Colors to avoid follow an article from the Thai newspaper ${THAI_SOURCE_NAME}. Each lucky direction is the one Thai astrology gives to that day of the week.`,
   },
   ja: jaCopy,
   "zh-hant": zhHantCopy,
@@ -126,21 +123,17 @@ const COPY: Record<NoticeLocale, NoticeCopy> = {
   vi: viCopy,
 };
 
-function thaiSourceLink(): CalculationBasisLink | undefined {
-  const { source } = THAI_DAY_SOURCE_TABLE.tue.avoidColor;
-  return source === "none" ? undefined : { text: THAI_SOURCE_NAME, href: source.url };
-}
-
 export function calculationBasisNotice(locale: NoticeLocale): CalculationBasisNoticeData {
-  const { title, intro, labels, texts, lateZiHour, thaiSource, thaiSourceGap } = COPY[locale];
-  // 일본어·중국어 문장 끝 부호 뒤에는 띄지 않는다.
-  const gapBefore = thaiSource.endsWith("\u3002") ? "" : " ";
+  const { title, intro, labels, texts, lateZiHour, thaiSource } = COPY[locale];
   const allTexts: Record<CalculationBasisItemId, string> = {
     ...texts,
     late_zi_hour: lateZiHour[LATE_ZI_HOUR_STEM],
-    thai_source: thaiSourceGaps().length > 0 ? `${thaiSource}${gapBefore}${thaiSourceGap}` : thaiSource,
+    thai_source: thaiSource,
   };
-  const link = thaiSourceLink();
+  const link: CalculationBasisLink = {
+    text: locale === "th" ? THAI_SOURCE_NAME_TH : THAI_SOURCE_NAME,
+    href: THAI_DAY_SOURCES.avoidColor.url,
+  };
   return {
     title,
     intro,
@@ -148,7 +141,7 @@ export function calculationBasisNotice(locale: NoticeLocale): CalculationBasisNo
       id,
       label: labels[id],
       text: allTexts[id],
-      ...(id === "thai_source" && link !== undefined ? { link } : {}),
+      ...(id === "thai_source" ? { link } : {}),
     })),
   };
 }

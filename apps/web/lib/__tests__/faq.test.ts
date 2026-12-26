@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { localePath, SUPPORTED_LOCALES } from "@/i18n/config";
+import { isLunarLocale } from "@/i18n/lunar-locales";
+import { offersLunar } from "@/lib/geo/place";
+
 import { faqJsonLd, getFaq } from "../faq";
 
 const FAQ = getFaq("ko");
@@ -23,6 +27,10 @@ describe("자주 묻는 질문", () => {
     expect(lunar).toBeDefined();
     expect(lunar!.a).not.toContain("준비 중");
     expect(lunar!.a).toContain("윤달");
+  });
+
+  it.each(SUPPORTED_LOCALES.filter((locale) => isLunarLocale(locale) && !offersLunar(locale)))("%s: 폼에 음력 칸이 없으므로 음력 변환 쪽에서 먼저 바꾸라고 답한다", (locale) => {
+    expect(getFaq(locale)[4]!.a).toContain(`crossfate.app${localePath(locale, "/lunar")}`);
   });
 
   it("구조화 데이터가 화면과 같은 출처에서 나온다", () => {

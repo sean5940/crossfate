@@ -120,7 +120,7 @@
       "name": "日曜日",
       "planet": "太陽",
       "color": "赤",
-      "avoidColor": "青",
+      "avoidColor": "水色・青",
       "direction": "北東",
       "keyword": "存在感"
     },
@@ -136,31 +136,31 @@
       "name": "火曜日",
       "planet": "火星",
       "color": "ピンク",
-      "avoidColor": "白・クリーム色",
-      "direction": "北西",
+      "avoidColor": "黄色・白",
+      "direction": "南東",
       "keyword": "推進力"
     },
     "wed": {
       "name": "水曜日(昼)",
       "planet": "水星",
       "color": "緑",
-      "avoidColor": "ピンク・オレンジ",
-      "direction": "南西",
+      "avoidColor": "ピンク",
+      "direction": "南",
       "keyword": "話術"
     },
     "wedNight": {
       "name": "水曜日(夜)",
       "planet": "ラーフ",
-      "color": "深緑",
-      "avoidColor": "金色・オレンジ",
-      "direction": "西",
+      "color": "グレー",
+      "avoidColor": "オレンジ",
+      "direction": "北西",
       "keyword": "意外性"
     },
     "thu": {
       "name": "木曜日",
       "planet": "木星",
       "color": "オレンジ",
-      "avoidColor": "黒",
+      "avoidColor": "紫・黒",
       "direction": "西",
       "keyword": "信頼"
     },
@@ -168,7 +168,7 @@
       "name": "金曜日",
       "planet": "金星",
       "color": "水色",
-      "avoidColor": "深緑",
+      "avoidColor": "グレー・黒",
       "direction": "北",
       "keyword": "魅力"
     },
@@ -176,7 +176,7 @@
       "name": "土曜日",
       "planet": "土星",
       "color": "紫",
-      "avoidColor": "水色",
+      "avoidColor": "緑",
       "direction": "南西",
       "keyword": "粘り強さ"
     }

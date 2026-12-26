@@ -161,9 +161,9 @@ describe("공유 미리보기", () => {
     expect(preview.openGraph).toMatchObject({ url: "/birth", title: getMessages("ko").ui.birth.submit, description: "설명" });
   });
 
-  it("궁합 초대 그림은 궁합판 글이 있는 언어에만 있고 나머지는 기본 그림이다", () => {
+  it("궁합 초대 그림은 화면이 있는 여섯 언어에 모두 있다", () => {
     const files = Object.fromEntries(SITE_LOCALES.map((locale) => [locale, inviteShareCard(locale).file]));
-    expect(files).toEqual({ ko: "invite", en: "invite", ja: "invite", "zh-hant": "home", th: "home", vi: "home" });
+    expect(files).toEqual({ ko: "invite", en: "invite", ja: "invite", "zh-hant": "invite", th: "invite", vi: "invite" });
     expect(inviteShareCard("ko")).toMatchObject({ title: "나랑 제일 잘\n맞는 사람은?", line: "가입 없이 바로 봐요" });
   });
 

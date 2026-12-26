@@ -11,10 +11,10 @@ import { fetchHtml, sitemapPaths, startBeforeWeb, startWeb, type Web } from "./s
 vi.setConfig({ testTimeout: 600_000, hookTimeout: 2_400_000 });
 
 /**
- * 체계·해설 글을 견주는 기준 판이다. 에픽 전 판(ded7a42a) 뒤로 해설 글 둘을 체계 해설과 비교 페이지에 합쳤고 사주 해설에 신살 찾기와 띠 순서와 육십갑자 표 입구를, 태어난 시각을 모를 때 글에 사주 시간표 링크를, 띠가 바뀌는 날의 글에 띠 순서와 띠 궁합 입구를 넣었다.
+ * 체계·해설 글을 견주는 기준 판이다. 에픽 전 판(ded7a42a) 뒤로 해설 글 둘을 체계 해설과 비교 페이지에 합쳤고 사주 해설에 신살 찾기와 띠 순서와 육십갑자 표 입구를, 태어난 시각을 모를 때 글에 사주 시간표 링크를, 띠가 바뀌는 날의 글에 띠 순서와 띠 궁합 입구를 넣었다. 태국 점성술 해설의 요일별 방향과 피할 색도 바로잡았다.
  * 체계나 해설 글을 다시 일부러 고치면 그 글이 든 커밋으로 올린다.
  */
-const TEXT_BASE_COMMIT = "27c54acd";
+const TEXT_BASE_COMMIT = "ec516257";
 
 let now: Web;
 let before: Web;

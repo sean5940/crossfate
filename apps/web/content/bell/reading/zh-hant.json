@@ -1,0 +1,67 @@
+[
+  {
+    "id": "why33",
+    "title": "為什麼要敲33下？",
+    "body": "從前的首爾，大約晚上10點會敲28下鐘，關上城門；大約凌晨4點再敲33下，重新打開城門。33代表佛教所說的三十三個天界，當時的人向這些天界祈求一天平安。新年一到就敲33下，正是從這清晨的鐘聲來的。每年12月31日在普信閣敲鐘，則是從1953年開始。現在掛在那裡的鐘，是1985年用民眾的捐款重新鑄造的。",
+    "sources": [
+      {
+        "title": "韓國民族文化大百科事典，宵禁",
+        "url": "https://encykorea.aks.ac.kr/Article/E0059560"
+      },
+      {
+        "title": "韓國學中央研究院，朝鮮王朝實錄事典，罷漏",
+        "url": "https://dh.aks.ac.kr/sillokwiki/index.php/%ED%8C%8C%EB%A3%A8(%E7%BD%B7%E6%BC%8F)"
+      },
+      {
+        "title": "《首爾新聞》，普信閣鐘的報導（2024-01-18）",
+        "url": "https://m.seoul.co.kr/news/culture/20240118500068"
+      },
+      {
+        "title": "首爾市官方新聞，親手敲普信閣的鐘",
+        "url": "https://mediahub.seoul.go.kr/archives/1088292"
+      },
+      {
+        "title": "首爾市官方新聞，普信閣與它的鐘",
+        "url": "https://mediahub.seoul.go.kr/archives/2013491"
+      }
+    ]
+  },
+  {
+    "id": "why_hum",
+    "title": "鐘聲為什麼像在呼吸？",
+    "body": "鐘看起來是正圓的，其實每個地方的厚度和花紋都有一點不同。所以敲一下，會同時響起兩個高低幾乎一樣的聲音。兩個聲音疊在一起，就會一下變大、一下變小，這叫做「拍音」，韓語是 maengnori。771年鑄造的聖德大王神鐘，會同時發出64.07赫茲和64.42赫茲的聲音。低沉的鐘聲大約每3秒起伏一次，像在呼吸，餘音超過一分鐘。",
+    "sources": [
+      {
+        "title": "Kim S.H. 等，聖德大王神鐘的振動與聲學特性，韓國噪音振動工程學會論文集 12(7)，2002",
+        "url": "https://koreascience.kr/article/JAKO200211921047990.pdf"
+      },
+      {
+        "title": "Kim Y.M.（國立慶州博物館）、Lee S.（國立中央博物館），聖德大王神鐘的聲學分析，ISPRS Archives，2025",
+        "url": "https://isprs-archives.copernicus.org/articles/XLVIII-M-9-2025/735/2025/isprs-archives-XLVIII-M-9-2025-735-2025.pdf"
+      },
+      {
+        "title": "Kwon Y.I.，Emille 鐘的拍音地圖，《科學與技術》雜誌，2005年4月號",
+        "url": "https://koreascience.kr/article/JAKO200556605515110.pdf"
+      }
+    ]
+  },
+  {
+    "id": "when_where",
+    "title": "今年什麼時候、在哪裡敲鐘？",
+    "body": "活動從2026年12月31日（星期四）晚上11點15分到1月1日凌晨0點25分，在首爾鐘路的普信閣一帶舉行。倒數之後會敲33下鐘。從晚上11點到活動結束，地鐵不停靠鐘閣站，請改搭到安國站、鐘路3街站、乙支路入口站或光化門站。首爾地鐵會行駛到凌晨2點。以上是我們12月25日在首爾市公告上確認的內容，出發前請再看一次。",
+    "sources": [
+      {
+        "title": "首爾特別市，2026年跨年敲鐘活動官方公告",
+        "url": "https://www.seoul.go.kr/story/bell/pc.html"
+      },
+      {
+        "title": "首爾慶典網站，2026年跨年敲鐘活動",
+        "url": "https://festival.seoul.go.kr/festival/main/festivalView.do?festacode=389"
+      },
+      {
+        "title": "Gukje News，2026年敲鐘活動的報導（2026年12月）",
+        "url": "https://www.gukjenews.com/news/articleView.html?idxno=3782918"
+      }
+    ]
+  }
+]

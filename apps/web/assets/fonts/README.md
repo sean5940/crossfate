@@ -52,7 +52,9 @@ HarfBuzz 의 `hb-subset` 15.2.0 이 있어야 한다. 크기 한도(핵심 여�
 | `gothic-a1-700.ttf` | `gothic-a1-700.woff2` 를 그대로 푼 것 | 별명, 신년 그림의 한국어 본문 | `OFL-gothic-a1.txt` |
 | `noto-sans-jp-700.ttf` | Noto Sans JP. 가나, 상용한자와 인명용 한자(Unicode Unihan), 라틴·베트남어 글자, 별·하트 기호 | 일본어 그림의 글, 가나·한자·베트남어 별명 | `OFL-noto-sans-jp.txt` |
 | `noto-sans-tc-700.ttf` | Noto Sans TC. 번체 그림에 나오는 글자만 | 번체 그림의 글 | `OFL-noto-sans-tc.txt` |
-| `noto-sans-thai-700.ttf` | Noto Sans Thai. 태국 글자 전체와 ASCII | 태국어 그림의 글, 태국어 별명 | `OFL-noto-sans-thai.txt` |
+| `noto-sans-thai-700.ttf` | Noto Sans Thai. 태국 글자 전체와 ASCII, 부호를 제자리에 놓은 글리프(개인 영역) | 태국어 그림의 글, 태국어 별명 | `OFL-noto-sans-thai.txt` |
+
+`next/og` 는 태국어 성조 부호를 제자리로 올리지 않아 윗모음에 파묻는다. 그래서 자리를 옮긴 글리프를 태국어 글꼴의 개인 영역에 넣고 그리기 직전에 글을 바꾼다(`components/og/og-element.ts`). 새 공유 이미지를 만들 때도 요소를 `ogElement` 에 거쳐 `ImageResponse` 에 넘긴다. 글꼴과 표(`server/newyear/thai-og-marks.json`)는 `corepack pnpm --filter @crossfate/web og:fonts --thai-marks` 가 함께 만든다. 아무것도 받지 않고 `hb-shape` 만 쓴다.
 
 `hahmlet-400-greetings.ttf` 에 빠진 글자는 `components/newyear/__tests__/newyear-greetings-abroad.test.tsx` 가 알려 준다. 글자를 파일(`hangul.txt`)에 모아 HarfBuzz 로 다시 뽑는다. 밖에서 받지 않는다: `hb-subset --face-loader=ft --no-hinting hahmlet-var.woff2 --text-file=hangul.txt --variations="wght=400" -o hahmlet-400-greetings.ttf`
 

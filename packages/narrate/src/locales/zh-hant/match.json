@@ -212,6 +212,6 @@
   "combineSame": "一對{a}",
   "combinePair": "{a}與{b}",
   "systemLine": "{system}的看法：{strength}{verdict}。",
-  "verdictGood": "合拍",
-  "verdictBad": "容易起衝突"
+  "verdictGood": "偏向合拍",
+  "verdictBad": "偏向起衝突"
 }

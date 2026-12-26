@@ -21,7 +21,7 @@
       "numerology": "Xem theo con số cộng từ ngày sinh",
       "thai": "Xem theo thứ trong tuần lúc sinh và màu của ngày đó"
     },
-    "agree": "Cả bốn cùng nói một điều thì chúng tôi đọc là nét tính cách rõ nét."
+    "agree": "Cả bốn cùng nói một điều thì chúng tôi đọc là khuynh hướng rõ nét."
   },
   "home": {
     "introTitle": "Tính cách, chuyện yêu, chuyện tiền của bạn qua ngày sinh",
@@ -29,15 +29,15 @@
     "cards": {
       "personal": { "name": "Vận cá nhân", "desc": "Xem miễn phí từ tính cách đến tình duyên, công việc, tiền bạc" },
       "group": { "name": "Vận cả nhóm", "desc": "Cùng xem với đồng nghiệp chỉ bằng một link mời" },
-      "match": { "name": "Hợp đôi", "desc": "Dành cho hai người. Người kia mở link và chỉ cần nhập ngày sinh" }
+      "match": { "name": "Hợp đôi", "desc": "Chỉ một link là biết bạn hợp với ai" }
     }
   },
   "startMatch": {
     "birthTitle": "Bắt đầu xem hợp đôi",
-    "birthLead": "Trước tiên, hãy nhập ngày sinh của bạn. Bạn sẽ có ngay một liên kết để gửi cho bạn bè.",
-    "submit": "Tạo liên kết của tôi",
+    "birthLead": "Trước tiên, hãy nhập ngày sinh của bạn. Bạn sẽ có ngay một link để gửi cho bạn bè.",
+    "submit": "Tạo link của tôi",
     "nicknameHint": "Bạn bè sẽ thấy tên này",
-    "waitHint": "Sắp có liên kết rồi"
+    "waitHint": "Sắp có link rồi"
   },
   "resultHeader": { "titleWithName": "Vận của {nickname}" },
   "formPrivacy": {
@@ -46,9 +46,9 @@
   },
   "invite": { "formTitleGuest": "Ngày sinh của bạn", "formTitleOwner": "Ngày sinh của người kia" },
   "timing": {
-    "early": "Bạn thuộc kiểu nở sớm. Việc bắt đầu từ sớm sẽ còn nâng đỡ bạn rất lâu.",
-    "mid": "Bạn thuộc kiểu nở vào lúc sung sức nhất. Kinh nghiệm tích đủ rồi thì đường mới mở ra.",
-    "late": "Bạn thuộc kiểu nở muộn. Những gì gây dựng chậm rãi, càng về sau càng tỏa sáng."
+    "early": "Bạn như hoa nở sớm. Những việc bắt đầu từ sớm sẽ còn nâng đỡ bạn rất lâu.",
+    "mid": "Bạn như hoa nở vào lúc sung sức nhất. Kinh nghiệm tích đủ rồi thì đường mới mở ra.",
+    "late": "Bạn như hoa nở muộn. Những gì gây dựng chậm rãi, càng về sau càng tỏa sáng."
   },
   "freeOpen": {
     "defaultTitle": "Luận giải chi tiết",

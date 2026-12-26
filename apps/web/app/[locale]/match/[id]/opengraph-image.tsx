@@ -10,6 +10,7 @@ import { buildMatchProfile, buildProfile, fallbackNames, type Locale } from "@cr
 import { getMessages } from "@/i18n/messages";
 import { pageLocale } from "@/i18n/server";
 import { OG_SEAM, OgBrandCard, OgFooter, OgNameText, OgPatch, OgSheet } from "@/components/og/kr-og";
+import { ogElement } from "@/components/og/og-element";
 import { ogPlainImage } from "@/components/og/og-plain-image";
 import { OgTypeArt } from "@/components/og/og-type-art";
 import { jaPhrases } from "@/lib/copy/ja-phrases";
@@ -58,7 +59,7 @@ export default async function MatchOgImage({
     ? await Promise.all([getReading(match.a), getReading(match.b)])
     : [null, null];
 
-  if (!match || !a || !b) return new ImageResponse(<OgBrandCard locale={locale} brand={ui.meta.brand} />, { ...size, fonts: titleFonts });
+  if (!match || !a || !b) return new ImageResponse(ogElement(<OgBrandCard locale={locale} brand={ui.meta.brand} />, titleFonts), { ...size, fonts: titleFonts });
 
   const fallback = fallbackNames(locale);
   const nameA = a.nickname ?? fallback.first;
@@ -90,8 +91,10 @@ export default async function MatchOgImage({
   // 열기 전(grade)에는 카드 줄도, 총평이 이미 보이는 페이지와 어긋나는 잠금 줄도 그리지 않는다.
   const notes = reveal === "full" ? profile.card : reveal === "none" ? [t.matchLockedChip] : [];
 
+  const fonts = [...titleFonts, ...drawn.fonts];
+
   return new ImageResponse(
-    (
+    ogElement(
       <OgSheet locale={locale}>
         <div style={{ display: "flex", flex: 1, gap: OG_SEAM }}>
           <Person tone="kr-yeonchija" name={drawn.names[0]!} typeName={profileA.typeName} src={artA} />
@@ -127,9 +130,10 @@ export default async function MatchOgImage({
           <Person tone="kr-yeonjjok" name={drawn.names[1]!} typeName={profileB.typeName} src={artB} />
         </div>
         <OgFooter line={t.matchFooter} brand={ui.meta.brand} />
-      </OgSheet>
+      </OgSheet>,
+      fonts,
     ),
-    { ...size, fonts: [...titleFonts, ...drawn.fonts] },
+    { ...size, fonts },
   );
 }
 
