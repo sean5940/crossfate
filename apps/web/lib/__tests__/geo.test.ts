@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 
+import taiwan from "../../public/geo/base/TW.json";
+import taiwanZhHant from "../../public/geo/zh-hant/TW.json";
 import {
   defaultCountry,
   lunarCalendarFor,
   offersLunar,
   parsePlace,
+  type CityBase,
   type PlaceFields,
 } from "../geo/place";
 import { citiesOf, fold, searchCities } from "../geo/search";
@@ -187,4 +190,9 @@ describe("출생지를 넣은 입력", () => {
     const r = parseBirthFields({ date: "19850101", time: "", unknownTime: true, calendar: "lunar", place: vn });
     expect(r.ok && r.input.date).toBe("1985-01-21");
   });
+});
+
+it("번체 화면은 타이베이와 신베이의 도시에 지금 쓰지 않는 성 이름이나 다른 시 이름을 붙이지 않는다", () => {
+  const cities = citiesOf(taiwan as unknown as CityBase, taiwanZhHant);
+  expect(cities.filter(({ keys }) => /^(?:taipei|new taipei city|banqiao district)\b/.test(keys[1] ?? "")).map(({ admin }) => admin)).toEqual(["", "", ""]);
 });
