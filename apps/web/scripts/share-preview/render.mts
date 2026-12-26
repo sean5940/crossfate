@@ -200,7 +200,8 @@ function labelOf({ art }: ShareCard): string {
   if (art.kind === "name") return art.words.join("");
   if (art.kind === "feast") return [...art.tiers.flatMap(({ name, age }) => [name, age]), art.basis].join("");
   if (art.kind === "sixty") return art.names.join("");
-  if (art.kind === "friends") return "?";
+  // 「?」 는 그 언어 글꼴에 없으면 영어 글꼴로 그린다(`loadFont`). 이 한 글자 때문에 글꼴을 새로 받지 않는다.
+  if (art.kind === "friends") return "";
   if (art.kind === "clocks") return art.clocks.map(({ city, date }) => city + date).join("");
   return art.kind === "month" ? art.label : "";
 }
@@ -222,6 +223,8 @@ async function loadFont(locale: SiteLocale, glyphs: string, manifest: ShareManif
   return [
     { name: FAMILY[locale], data: await readFile(file), weight: 700, style: "normal" },
     { name: GANJI_FAMILY, data: await readFile(GANJI_FONT), weight: 700, style: "normal" },
+    // 앞의 글꼴에 없는 글자만 여기서 찾는다.
+    { name: FAMILY.en, data: await readFile(path.join(FONT_DIR, "en.ttf")), weight: 700, style: "normal" },
   ];
 }
 
