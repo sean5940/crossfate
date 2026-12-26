@@ -15,7 +15,7 @@ import { NOW, OWN, READY, WISH, depsOf, minutes, startWish } from "./support";
 
 vi.mock("server-only", () => ({}));
 const guard = vi.hoisted(() => ({ limit: vi.fn(async () => ({ success: true })) }));
-const prayGuard = vi.hoisted(() => ({ limit: vi.fn(async (_: { key: string }) => ({ success: true })) }));
+const prayGuard = vi.hoisted(() => ({ limit: vi.fn<(input: { key: string }) => Promise<{ success: boolean }>>(async () => ({ success: true })) }));
 vi.mock("@opennextjs/cloudflare", () => ({ getCloudflareContext: () => ({ env: { BELL_GUARD: guard, PRAY_GUARD: prayGuard } }) }));
 
 const OVER = new Date("2027-02-22T00:00:00+09:00");
