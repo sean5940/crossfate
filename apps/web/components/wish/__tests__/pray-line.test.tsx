@@ -1,0 +1,112 @@
+// @vitest-environment jsdom
+/** 종 화면에 끼우는 두 자리를 본다. 「같이 비는 소원지」 줄과 1,000원 소원지를 권하는 자리다. */
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { PrayLine } from "@/components/wish/PrayLine";
+import { WishOffer } from "@/components/wish/WishOffer";
+
+import { BODY, ID, KEY, copy, fakeServer, noCanvas } from "./support";
+
+const moved = vi.hoisted(() => ({ to: [] as string[] }));
+vi.mock("../open-page", () => ({ openPage: (path: string) => moved.to.push(path) }));
+vi.mock("../wish-canvas", async (original) => ({ ...(await original<typeof import("../wish-canvas")>()), paperPicture: () => "data:," }));
+
+const OPENED = { id: "open00000001", whom: 3, prayed: 2, folded: false, body: "펴진 소원 한 줄" };
+const FOLDED = { id: ID, whom: 2, prayed: 0, folded: true };
+const seen = () => document.body.textContent ?? "";
+const press = (name: string | RegExp) => act(async () => { fireEvent.click(screen.getByRole("button", { name })); await vi.advanceTimersByTimeAsync(10); });
+
+async function line(wishes: object[]) {
+  const asked = fakeServer({ "/line": { wishes }, "/pray": { prayed: 3 } });
+  render(<PrayLine copy={copy} />);
+  await act(async () => vi.advanceTimersByTimeAsync(10));
+  return asked;
+}
+
+beforeEach(() => {
+  noCanvas();
+  vi.useFakeTimers();
+  localStorage.clear();
+  sessionStorage.clear();
+  moved.to = [];
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe("같이 비는 소원지", () => {
+  it("걸린 것이 없거나 불러오지 못하면 제목도 그리지 않는다", async () => {
+    await line([]);
+    expect(seen()).toBe("");
+    cleanup();
+    fakeServer({ "/line": 500 });
+    render(<PrayLine copy={copy} />);
+    await act(async () => vi.advanceTimersByTimeAsync(10));
+    expect(seen()).toBe("");
+  });
+
+  it("펴진 종이를 누르면 글과 신고가 보이고 번호로 같이 빈다", async () => {
+    const asked = await line([FOLDED, OPENED]);
+    await press(/아빠 앞으로 건 소원/);
+    expect(seen()).toContain("모두 2번 같이 빌었어요");
+    await press(copy.pray.button);
+    expect(asked.at(-1)).toEqual({ path: "/pray", body: { id: OPENED.id } });
+    expect(seen()).toContain("모두 3번 같이 빌었어요");
+    expect(screen.queryByRole("button", { name: copy.report.open })).not.toBeNull();
+  });
+
+  it("접힌 종이에는 글이 없다고 알리고 신고를 두지 않는다", async () => {
+    await line([FOLDED]);
+    await press("엄마 앞으로 건 소원");
+    expect(seen()).toContain(copy.line.folded);
+    expect(screen.queryByRole("button", { name: copy.report.open })).toBeNull();
+  });
+
+  it("내가 건 소원지가 맨 앞에 서고 누르면 그 소원지로 간다. 열쇠는 화면에 적지 않는다", async () => {
+    localStorage.setItem("wish:mine", JSON.stringify([{ id: ID, key: KEY }]));
+    await line([OPENED, FOLDED]);
+    const first = document.querySelector("li")!;
+    expect(first.textContent).toContain(copy.line.mine);
+    expect(document.body.innerHTML).not.toContain(KEY);
+    fireEvent.click(first.querySelector("button")!);
+    expect(moved.to).toEqual([`/wish/${KEY}`]);
+  });
+
+  it("쓴 글을 단추 안과 속성에 두지 않는다", async () => {
+    await line([OPENED]);
+    for (const button of document.querySelectorAll("button")) expect(button.outerHTML).not.toContain("펴진 소원");
+  });
+});
+
+describe("권하는 자리", () => {
+  it("직접 쓴 글은 주소가 아니라 이 탭의 저장소로 옮긴다", async () => {
+    render(<WishOffer copy={copy.offer} own={BODY} />);
+    expect(seen()).toContain(copy.offer.own);
+    await press(copy.offer.write);
+    expect(moved.to).toEqual(["/bell/wish"]);
+    expect(JSON.parse(sessionStorage.getItem("wish:draft") ?? "")).toMatchObject({ text: BODY, carried: true, whom: null, open: null });
+  });
+
+  it("고른 소원이면 다른 글로 권하고 아무것도 옮기지 않는다", async () => {
+    render(<WishOffer copy={copy.offer} own={undefined} />);
+    expect(seen()).toContain(copy.offer.picked);
+    await press(copy.offer.write);
+    expect(sessionStorage.getItem("wish:draft")).toBeNull();
+  });
+
+  it("상담 창구가 떠 있는 글에는 권하지 않는다", () => {
+    render(<WishOffer copy={copy.offer} own="이제 그만 죽고 싶다" />);
+    expect(seen()).toBe("");
+  });
+
+  it("이미 건 브라우저에는 내 소원지로 가는 단추만 둔다", async () => {
+    localStorage.setItem("wish:mine", JSON.stringify([{ id: ID, key: KEY }]));
+    render(<WishOffer copy={copy.offer} own={BODY} />);
+    expect(seen()).toBe(copy.offer.mine);
+    await press(copy.offer.mine);
+    expect(moved.to).toEqual([`/wish/${KEY}`]);
+  });
+});

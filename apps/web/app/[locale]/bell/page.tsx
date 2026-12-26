@@ -15,7 +15,10 @@ import { WishAbout } from "@/components/bell/WishAbout";
 import { WishBoard } from "@/components/bell/WishBoard";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { ScreenFrame } from "@/components/ui/ScreenFrame";
+import { PrayLine } from "@/components/wish/PrayLine";
+import { WishFaq } from "@/components/wish/WishFaq";
 import { CEREMONY_READING_ID, bellCopy, bellLines, bellReading } from "@/content/bell";
+import paidWish from "@/content/wish/copy.ko.json";
 import { isBellLocale, type BellLocale } from "@/i18n/bell-locales";
 import { fmt } from "@/i18n/format";
 import { openLocales } from "@/i18n/locale-route";
@@ -26,6 +29,7 @@ import { bellPreviewSrc, bellWishPreviewSrc } from "@/lib/bell/art";
 import { BELL_GOAL, BELL_PIECES, BELL_TURN, piecesOf, readPassedStrikes } from "@/lib/bell/pieces";
 import { receivedBellPath } from "@/lib/bell/received";
 import { screenMessages } from "@/lib/i18n/stretch";
+import { WISH_LINE_END } from "@/lib/wish/product";
 import { isCeremonyAhead, lunarNewYearsFor } from "@/server/bell/season";
 import { isTogetherOn } from "@/server/bell/switches";
 import { wishViewFor, type WishView } from "@/server/bell/wish-view";
@@ -36,6 +40,7 @@ import { publicPageTitle } from "@/server/seo/page-seo";
 import { findPublicPage } from "@/server/seo/public-pages";
 import { sharePreview } from "@/server/seo/share-cards";
 import { absoluteUrl } from "@/server/seo/site-origin";
+import { wishSale } from "@/server/wish/switch";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -83,6 +88,8 @@ export default async function BellPage(props: PageProps): Promise<JSX.Element> {
   const copy = screenMessages(bellCopy(locale));
   const ld = webPageJsonLdBlock(findPublicPage("bell"), locale, copy.seo.description);
   const reading = bellReading(locale).filter(({ id }) => id !== CEREMONY_READING_ID || isCeremonyAhead(now));
+  const sale = wishSale(locale, now);
+  const { line, pray, report } = paidWish;
 
   return (
     <>
@@ -104,8 +111,17 @@ export default async function BellPage(props: PageProps): Promise<JSX.Element> {
         />
         {wish === null ? null : (
           <>
-            <WishBoard view={wish} shareCopy={copy.share} locale={locale} pageUrl={pageUrl} kakaoKey={kakaoKey} />
+            <WishBoard
+              view={wish}
+              shareCopy={copy.share}
+              locale={locale}
+              pageUrl={pageUrl}
+              kakaoKey={kakaoKey}
+              {...(sale === "open" ? { offer: paidWish.offer } : {})}
+              {...(sale !== "before" && now < WISH_LINE_END ? { prayLine: <PrayLine copy={{ line, pray, report }} /> } : {})}
+            />
             <WishAbout copy={wish.copy} />
+            {sale === "open" ? <WishFaq copy={paidWish.faq} /> : null}
           </>
         )}
         <BellReading items={reading} copy={copy.reading} />

@@ -1,5 +1,5 @@
 // @vitest-environment node
-/** 1,000원 소원지를 팔지 않는 동안 종 화면과 사이트맵과 검색용 글에 그 말이 새지 않는지 본다. */
+/** 1,000원 소원지를 팔지 않는 동안 종 화면과 사이트맵과 검색용 글에 그 말이 새지 않는지, 파는 동안에는 한국어에만 나오는지 본다. */
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
@@ -47,5 +47,14 @@ it.each([
     const shown = renderToStaticMarkup(await BellPage(props())) + JSON.stringify(await generateMetadata(props()));
     expect(shown).not.toMatch(/1,000원|같이 비는 소원지|\/bell\/wish|\/wish\//);
   }
+  expect(JSON.stringify(await sitemap())).not.toMatch(/\/bell\/wish|\/wish\//);
+});
+
+it("파는 동안에는 한국어 종 화면에만 물음과 답이 있고 사이트맵에는 없다", async () => {
+  vi.setSystemTime(new Date("2027-01-20T12:00:00+09:00"));
+  vi.stubEnv("WISH_SALES", "on");
+  const shown = async (locale: string) => renderToStaticMarkup(await BellPage({ params: Promise.resolve({ locale }), searchParams: Promise.resolve({}) }));
+  expect(await shown("ko")).toContain("1,000원 소원지는 무엇이 다른가요?");
+  for (const locale of ["en", "ja"]) expect(await shown(locale)).not.toMatch(/1,000원|\/bell\/wish/);
   expect(JSON.stringify(await sitemap())).not.toMatch(/\/bell\/wish|\/wish\//);
 });
