@@ -31,7 +31,7 @@ a{display:block;width:fit-content;margin:8px auto 0;padding:11px 0;color:inherit
 export default function GlobalErrorScreen(props: ErrorScreenProps) {
   const locale = errorLocaleOf(usePathname() ?? "/");
   const t = ERROR_SCREEN_COPY[locale];
-  const [opening, reopen, heading] =useReopen(props);
+  const [opening, reopen, heading] = useReopen(props);
 
   return (
     <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>

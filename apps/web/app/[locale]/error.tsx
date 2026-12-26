@@ -16,7 +16,7 @@ const SANS = "font-[family-name:var(--kr-font-sans)]";
 export default function ErrorScreen(props: ErrorScreenProps) {
   const { locale, t: messages } = useI18n();
   const t = messages.errorScreen;
-  const [opening, reopen, heading] =useReopen(props);
+  const [opening, reopen, heading] = useReopen(props);
 
   return (
     <main className="mx-auto w-full max-w-[640px] px-4 pt-14 pb-10 text-(--kr-text)">
