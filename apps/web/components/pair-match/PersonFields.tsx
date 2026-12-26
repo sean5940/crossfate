@@ -6,7 +6,7 @@ import { FIELD_COMPACT_CLASS, FIELD_ERROR_CLASS } from "@/components/ui/Field";
 import type { PairToolCopy } from "@/content/pair-match/types";
 import { fmt } from "@/i18n/format";
 import type { MatchPageLocale } from "@/i18n/match-page-locales";
-import { formatBirthDate, formatBirthTime } from "@/lib/inputFormat";
+import { formatBirthDate, formatBirthTime, withFullYear } from "@/lib/inputFormat";
 import type { PairBirthDraft, PairCalendar, PairErrors } from "@/lib/pair-match/input";
 
 import { BornFields } from "./BornFields";
@@ -98,7 +98,7 @@ export function PersonFields({
         placeholder={form.example[seat]}
         value={draft.date}
         onChange={(event) => onDate(event.target.value)}
-        onBlur={(event) => onChange({ date: formatBirthDate(event.target.value) })}
+        onBlur={(event) => onChange({ date: formatBirthDate(withFullYear(event.target.value, locale, new Date())) })}
         onFocus={onFocus}
         onKeyDown={enter}
         data-ux-key={key("date")}

@@ -108,3 +108,36 @@ it("초대받은 폼은 담지 않는다", async () => {
   await settle();
   expect(stored()).toBeNull();
 });
+
+it("날짜가 틀리면 까닭이 날짜 칸 바로 아래에 있고 시각이 틀리면 시각 칸 바로 아래에 있다", async () => {
+  for (const [field, message] of [["date", "날짜가 틀렸다"], ["time", "시각이 틀렸다"]] as const) {
+    const view = submit(async () => ({ error: message, errorField: field }));
+    await view.findByText(message);
+    const input = view.container.querySelector(`[name="${field}"]`)!;
+    expect(input.nextElementSibling?.id).toBe("birth-error");
+    expect(input.getAttribute("aria-describedby")).toBe("birth-error");
+    expect(view.container.querySelectorAll("#birth-error")).toHaveLength(1);
+    cleanup();
+  }
+});
+
+it("한국어 폼은 여섯 자리로 적은 생년월일을 네 자리 해로 바꿔 보낸다", async () => {
+  const sent: (FormDataEntryValue | null)[] = [];
+  const action = async (_: FormState, data: FormData): Promise<FormState> => {
+    sent.push(data.get("date"));
+    return { error: "그만", errorField: "time" };
+  };
+  for (const locale of ["ko", "en"] as const) {
+    const view = render(
+      <I18nProvider locale={locale} messages={pickClientMessages(getMessages(locale).ui)}>
+        <BirthForm action={action} submitLabel="보기" defaultCountry="KR" />
+      </I18nProvider>,
+    );
+    fireEvent.change(view.container.querySelector('[name="date"]')!, { target: { value: "910417" } });
+    // 칸을 벗어나지 않고 바로 낸다.
+    fireEvent.submit(view.container.querySelector("form")!);
+    await view.findByText("그만");
+    cleanup();
+  }
+  expect(sent).toEqual(["1991.04.17", "910417"]);
+});

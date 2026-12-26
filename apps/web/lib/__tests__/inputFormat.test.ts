@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatBirthDate, formatBirthTime } from "../inputFormat";
+import { formatBirthDate, formatBirthTime, withFullYear } from "../inputFormat";
 import { parseDate, parseTime } from "../parse";
 
 describe("생년월일 칸을 벗어날 때 보여 주는 모양", () => {
@@ -60,6 +60,36 @@ describe("생년월일 칸을 벗어날 때 보여 주는 모양", () => {
     for (const input of inputs) {
       expect(parseDate(formatBirthDate(input))).toBe(parseDate(input));
     }
+  });
+});
+
+describe("해를 두 자리로 적은 생년월일", () => {
+  const NOW = new Date("2026-12-26T12:00:00+09:00");
+  const shown = (raw: string, locale = "ko") => formatBirthDate(withFullYear(raw, locale, NOW));
+
+  it("여섯 자리와 구분자를 넣은 두 자리 해를 네 자리 해로 바꾼다", () => {
+    expect(shown("940315")).toBe("1994.03.15");
+    expect(shown(" 94. 3. 15. ")).toBe("1994.03.15");
+    expect(shown("94년 3월 15일")).toBe("1994.03.15");
+    expect(shown("001231")).toBe("2000.12.31");
+    expect(shown("120105")).toBe("2012.01.05");
+    expect(shown("270101")).toBe("1927.01.01");
+  });
+
+  it("여덟 자리를 치다 만 값과 없는 달과 날은 그대로 둔다", () => {
+    for (const raw of ["200312", "199403", "130101", "260101", "941315", "940332", "94031", "", "19940315"]) {
+      expect(withFullYear(raw, "ko", NOW), raw).toBe(raw);
+    }
+  });
+
+  it("연호와 민국 해를 쓰는 언어에서는 바꾸지 않는다", () => {
+    for (const locale of ["en", "ja", "zh-hant", "th", "vi"]) expect(shown("940315", locale), locale).toBe("940315");
+  });
+
+  it("해가 바뀌면 풀 수 있는 해도 하나 늘어난다", () => {
+    const next = new Date("2027-01-01T12:00:00+09:00");
+    expect(withFullYear("130101", "ko", next)).toBe("2013.01.01");
+    expect(withFullYear("270101", "ko", next)).toBe("270101");
   });
 });
 

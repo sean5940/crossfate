@@ -175,6 +175,27 @@ describe("답", () => {
     expect(document.activeElement).toBe(byKey("other_date"));
   });
 
+  it("한국어 화면은 여섯 자리로 넣은 두 생일을 네 자리 해로 바꿔 셈한다", async () => {
+    render(page());
+    reset();
+    type("me_date", "900207");
+    type("other_date", "911025");
+    await submit();
+    await answered();
+    expect(byKey("births").textContent).toContain("1990.02.07");
+    expect(byKey("births").textContent).toContain("1991.10.25");
+  });
+
+  it("영어 화면은 여섯 자리를 바꾸지 않고 틀렸다고 알린다", async () => {
+    render(page("en"));
+    // 영어 화면에는 음력을 고르는 단추가 없다. 앞 시험의 값은 언어가 바뀌면 이어지지 않는다.
+    type("me_date", "900207");
+    type("other_date", OTHER);
+    await submit();
+    expect(byKey("me_date_error").textContent).not.toBe("");
+    expect(byKey("me_date").value).toBe("900207");
+  });
+
   it("부딪히는 줄은 펼쳐 두고 나머지는 접는다", async () => {
     render(page());
     reset();
@@ -202,7 +223,7 @@ describe("답", () => {
 describe("틀린 입력", () => {
   it.each([
     ["빈 칸", "", COPY.form.errors.shape],
-    ["여섯 자리", "900207", COPY.form.errors.shape],
+    ["일곱 자리", "1990207", COPY.form.errors.shape],
     ["없는 날", "20010229", COPY.form.errors.noDay],
     ["앞으로 올 날", "20270101", COPY.form.errors.future],
     ["1900년 앞", "18991231", COPY.form.errors.tooEarly],
