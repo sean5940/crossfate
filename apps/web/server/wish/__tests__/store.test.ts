@@ -160,10 +160,8 @@ describe.each(stores)("%s 저장소", (_name, make) => {
       { id: "id2", paymentId: "pay2", createdAt: later(2).toISOString() },
     ]);
     expect(await store.drafts(1)).toHaveLength(1);
-    await store.dropDraft("id1");
-    await store.blankDraft("id2");
-    await store.dropDraft("id3");
-    await store.blankDraft("id3");
+    await store.dropDrafts(["id1", "id3"]);
+    await store.blankDrafts(["id2", "id3"]);
     expect(await store.findById("id1")).toBeNull();
     expect((await store.findById("id2"))?.body).toBeNull();
     expect((await store.findById("id3"))?.body).toBe(BODY);

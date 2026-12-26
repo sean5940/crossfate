@@ -34,6 +34,8 @@ const PURCHASE_OF = `p.product_id = '${WISH_PRODUCT}' and p.target_id = bell_pai
 const PAID = `exists (select 1 from purchases p where ${PURCHASE_OF} and p.settled = 1 and p.refunded_at is null)`;
 const ALIVE = `hung_at is not null and down_by is null and ${PAID}`;
 const READ = `select bell_paid_wishes.*, p.paid_at, p.settled, p.refunded_at from bell_paid_wishes left join purchases p on ${PURCHASE_OF}`;
+/** 번호 여럿을 JSON 한 값으로 받는다. 새벽 청소가 요청 하나에 쓸 수 있는 질의 수를 아낀다. */
+const AMONG = "id in (select value from json_each(?))";
 
 function toRecord(row: Row): WishRecord {
   return {
@@ -175,12 +177,12 @@ export function createD1PaidWishStore(db: D1Database): PaidWishStore {
 
     countDrafts: () => count("hung_at is null"),
 
-    async dropDraft(id) {
-      await change("delete from bell_paid_wishes where id = ? and hung_at is null", id);
+    async dropDrafts(ids) {
+      await change(`delete from bell_paid_wishes where hung_at is null and ${AMONG}`, JSON.stringify(ids));
     },
 
-    async blankDraft(id) {
-      await change("update bell_paid_wishes set body = null where id = ? and hung_at is null", id);
+    async blankDrafts(ids) {
+      await change(`update bell_paid_wishes set body = null where hung_at is null and ${AMONG}`, JSON.stringify(ids));
     },
 
     blankRefunded: () =>

@@ -114,11 +114,11 @@ export function createMemoryPaidWishStore(): PaidWishStore {
         .map(({ id, paymentId, createdAt }) => ({ id, paymentId, createdAt })),
     countDrafts: async () => all().filter((w) => w.hungAt === null).length,
 
-    async dropDraft(id) {
-      if (wishes.get(id)?.hungAt === null) wishes.delete(id);
+    async dropDrafts(ids) {
+      for (const id of ids) if (wishes.get(id)?.hungAt === null) wishes.delete(id);
     },
-    async blankDraft(id) {
-      if (wishes.get(id)?.hungAt === null) patch(id, { body: null });
+    async blankDrafts(ids) {
+      for (const id of ids) if (wishes.get(id)?.hungAt === null) patch(id, { body: null });
     },
 
     async blankRefunded() {

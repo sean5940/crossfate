@@ -94,7 +94,7 @@ describe.each<[string, () => PaidWishStore]>([
 
   it("글이 비워진 줄은 걸지 않고 구매만 남긴다", async () => {
     await startWish(store);
-    await store.blankDraft(WISH.id);
+    await store.blankDrafts([WISH.id]);
     expect(await confirmWish(WISH, depsOf(store))).toEqual({ kind: "paid_not_hung" });
     expect(await store.findById(WISH.id)).toMatchObject({ hungAt: null, purchase: { settled: true } });
   });
