@@ -6,10 +6,12 @@ import { matchRead } from "@crossfate/match";
 import { buildMatchProfile, buildProfile } from "@crossfate/narrate";
 
 import { pairCopy } from "@/content/pair-match";
+import { MATCH_PAGE_LOCALES } from "@/i18n/match-page-locales";
 import { SEOUL } from "@/lib/birth-value";
 import { parseBirthFields } from "@/lib/parse";
 import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 
+import { EXAMPLE_PAIRS, exampleBirth } from "../examples";
 import { checkPairBirth } from "../input";
 import { readPair, type PairReading } from "../read";
 
@@ -21,19 +23,19 @@ const dayOf = ({ day: { stem, branch } }: PairReading["people"][number]) => stem
 
 /** 만들기 전에 따로 셈해 맞춘 값이다. 시각은 없고 서울이다. */
 const FIXED = [
-  ["1988-07-24", "1989-09-22", 50, [-0.5, -1, -0.25, 0.5, -0.25], "경진·을유", "00510·11121"],
-  ["1989-10-31", "1991-04-30", 78, [-1, 2, 1.75, 1.5, 2], "갑자·경오", "21201·01221"],
-  ["1990-02-07", "1991-10-25", 64, [-0.75, 1.25, 1, 0.5, 0.5], "계묘·무진", "21111·00510"],
-  ["1977-06-01", "1975-07-04", 56, [0, 0.5, 0, 0, -0.25], "기축·신해", "13200·21012"],
-  ["1990-01-28", "1996-02-10", 69, [-0.25, 1.25, 1.25, 0.75, 1], "계사·정축", "03201·12111"],
-  ["1995-05-05", "1995-05-05", 77, [-2, 2, 2, 2, 2], "병신·병신", "11121·11121"],
+  ["1988-07-24", "1989-09-22", 40, [-0.3125, -1.3125, -0.5, -0.25, -0.5], "경진·을유", "00510·11121"],
+  ["1989-10-31", "1991-04-30", 99, [-0.25, 0.9375, 0.8125, 0.3125, 0.75], "갑자·경오", "21201·01221"],
+  ["1990-02-07", "1991-10-25", 73, [-0.4375, 0.375, 0.1875, -0.125, 0.25], "계묘·무진", "21111·00510"],
+  ["1977-06-01", "1975-07-04", 59, [0.3125, 0.0625, -0.125, -0.4375, -34 / 48], "기축·신해", "13200·21012"],
+  ["1990-01-28", "1996-02-10", 80, [0.25, 0.375, 0, -0.0625, 14 / 48], "계사·정축", "03201·12111"],
+  ["1995-05-05", "1995-05-05", 99, [-1, 1, 1, 1, 1], "병신·병신", "11121·11121"],
 ] as const;
 
 describe("두 생일의 궁합 셈", () => {
-  it.each(FIXED)("%s 와 %s 는 %i점이다", (a, b, score, axes, days, elements) => {
+  it.each(FIXED)("%s 와 %s 는 %i점이다", (a, b, score, fits, days, elements) => {
     const reading = readPair(born(a), born(b));
     expect(reading.score).toBe(score);
-    expect(reading.axes.map(({ average }) => average)).toEqual(axes);
+    reading.axes.forEach(({ id, fit }, index) => expect(fit, id).toBeCloseTo(fits[index]!, 10));
     expect(reading.people.map(dayOf).join("·")).toBe(days);
     expect(reading.people.map(elementsOf).join("·")).toBe(elements);
   });
@@ -47,10 +49,10 @@ describe("두 생일의 궁합 셈", () => {
     expect(back.people).toEqual([...forth.people].reverse());
   });
 
-  it("생일이 같은 두 사람은 언제나 77점이다", () => {
+  it("생일이 같고 시각을 둘 다 비우면 99점이다", () => {
     for (let index = 0; index < 60; index += 1) {
       const date = dateAt(index * 211);
-      expect(readPair(born(date), born(date)).score, date).toBe(77);
+      expect(readPair(born(date), born(date)).score, date).toBe(99);
     }
   });
 });
@@ -77,6 +79,30 @@ function savedScore(a: BirthInput, b: BirthInput): number {
 /** 서로 다른 해와 달에 흩어진 스무 짝이다. 첫 짝은 서머타임이 있던 1987년 여름에 태어났다. */
 const PAIRS = [["1987-07-15", "1990-02-07"], ...Array.from({ length: 19 }, (_, index) => [dateAt(-10_000 + index * 911), dateAt(-6_000 + index * 733)])] as [string, string][];
 const TIMES = ["0930", "2345", "0010", "1200", "0459"];
+
+describe("화면이 보기로 드는 두 쌍", () => {
+  const [first, second] = EXAMPLE_PAIRS.map(([a, b]) => readPair(exampleBirth(a), exampleBirth(b)));
+
+  // `content/pair-match` 의 `examples` 글이 이 숫자를 적는다.
+  it("글에 적은 점수와 다섯 값이 셈과 같다", () => {
+    expect(first!.axes.map(({ fit }) => fit)).toEqual([0.625, -0.875, -0.375, -0.25, -1.125]);
+    expect([first!.score, second!.score]).toEqual([46, 87]);
+    for (const locale of MATCH_PAGE_LOCALES) {
+      const { pairs } = pairCopy(locale).examples;
+      const sum = pairs[0]!.sum.replaceAll("\u2212", "-");
+      for (const { fit } of first!.axes) expect(sum, locale).toContain(String(fit));
+      expect(pairs.map(({ title }) => /\d+/.exec(title)?.[0]), locale).toEqual(["46", "87"]);
+    }
+  });
+
+  it("부딪히는 줄의 값이 가운데 줄보다 늘 낮다", () => {
+    for (const { axes } of [first!, second!]) {
+      const valuesOf = (tier: string) => axes.filter((axis) => axis.tier === tier).map(({ fit }) => fit);
+      expect(valuesOf("low").length).toBeGreaterThan(0);
+      expect(Math.max(...valuesOf("low"))).toBeLessThan(Math.min(...valuesOf("mid"), 0));
+    }
+  });
+});
 
 describe("저장된 궁합과 같은 점수", () => {
   it.each(PAIRS)("시각이 없는 %s 와 %s", (a, b) => {
@@ -124,7 +150,7 @@ describe("저장된 궁합과 같은 점수", () => {
     expect(moved.length).toBeGreaterThan(0);
 
     const answers = pairCopy("en").faq.items.map(({ a }) => a).join("\n");
-    expect(answers).toContain("the same birthdays and the same places of birth");
+    expect(answers).toContain("same birthdays, birth times and places of birth always give the same score");
     expect(answers).toContain("another country can give another score");
   });
 

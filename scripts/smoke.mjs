@@ -653,10 +653,11 @@ try {
       matchBody.includes("지민") && matchBody.includes("현우"));
     check("궁합 점수와 등급이 나온다",
       /\d{2}\s*점/.test(matchBody) && /사이/.test(matchBody));
-    // 총평은 "매와 사자는 ~ 사이예요."로 시작한다. 예전의 "~의 만남입니다"는
+    // 총평은 두 사람이 잘 맞는 데와 맞춰 볼 데를 두 문장으로 말한다. 예전의 "~의 만남입니다"는
     // 모든 궁합에 똑같이 붙어 찍어낸 티가 나서 걷어냈다.
+    const summary = (await page.locator("main section").filter({ hasText: koUi.match.heroEyebrow }).first().locator("p").last().innerText()).trim();
     check("총평이 나온다",
-      /사이예요\./.test(matchBody) && !matchBody.includes("만남입니다"));
+      summary.length > 20 && !matchBody.includes("만남입니다"));
     // 유형 이름이 조합식에서 고유 이름으로 바뀌어 낱말로는 찾을 수 없다.
     // 두 사람 카드가 실제로 그려졌는지로 확인한다.
     check("두 사람 각각의 결이 나온다",

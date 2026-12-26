@@ -211,15 +211,16 @@ describe("궁합 종합", () => {
 
   it("점수와 등급이 나온다", () => {
     const p = matchProfileOf(SAMPLES[0]!, SAMPLES[1]!);
-    expect(p.score).toBeGreaterThanOrEqual(12);
-    expect(p.score).toBeLessThanOrEqual(96);
+    expect(p.score).toBeGreaterThanOrEqual(40);
+    expect(p.score).toBeLessThanOrEqual(99);
     expect(p.grade.length).toBeGreaterThan(2);
   });
 
-  it("두 사람의 결을 묶은 이름이 나온다", () => {
+  it("두 사람의 결을 묶은 이름이 나오고 총평은 그 이름을 되풀이하지 않는다", () => {
     const p = matchProfileOf(SAMPLES[0]!, SAMPLES[1]!);
     expect(p.title.length).toBeGreaterThan(2);
-    expect(p.summary).toContain(p.title);
+    // 제목은 총평 바로 위에 크게 나온다.
+    expect(p.summary).not.toContain(p.title);
   });
 
   it("여섯 축이 빠짐없이 어느 한 묶음에 들어간다", () => {

@@ -205,7 +205,7 @@
   "invite": {
     "metaTitle": "Want to see how we match?",
     "metaDescription": "Just enter your birth date. No sign-up needed.",
-    "eyebrow": "Four-way compatibility",
+    "eyebrow": "Compatibility",
     "whoNamed": "{name}",
     "whoDefault": "the person who invited you",
     "title": "See how you match with {who}",
@@ -227,12 +227,12 @@
   },
   "match": {
     "metaTitle": "Compatibility results - Crossfate",
-    "eyebrow": "Four-way compatibility",
+    "eyebrow": "Compatibility",
     "resultLink": "{name}'s results",
     "strengthsTitle": "Where you click",
     "strengthsIntro": "The parts that run smoothly without any effort.",
     "frictionsTitle": "Where you clash",
-    "frictionsIntro": "The parts where you two will often butt heads.",
+    "frictionsIntro": "The parts worth sorting out first. The more there are, the lower the score.",
     "ordinaryTitle": "No big snags",
     "ordinaryIntro": "Not a problem right now, but they can slowly build up if you let them slide.",
     "neutralTitle": "Neither good nor bad",
@@ -243,6 +243,7 @@
     "lockedNote": "Unlock your compatibility to see the score and summary",
     "adviceTitle": "To make it last",
     "adviceIntro": "No need to change who you are. Just agree on a few things together.",
+    "timeNote": "Adding birth times can change the score.",
     "kind": {
       "convergent": "Better the more alike you are",
       "complementary": "Better the more different you are",
@@ -366,10 +367,8 @@
     "resultFooter": "Read through Saju · Thai astrology · Western astrology · Numerology",
     "points": "pts",
     "matchLocked": "Your compatibility is ready",
-    "strengths": "Where you click: {count}",
-    "frictions": "Where you clash: {count}",
     "matchLockedChip": "Unlock to see the score and summary",
-    "matchFooter": "Compatibility read through four traditions"
+    "matchFooter": "Your match, read from two birth dates"
   },
   "errors": {
     "badDate": "Please enter your date of birth as exactly 8 digits.",

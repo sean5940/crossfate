@@ -232,7 +232,7 @@
     "strengthsTitle": "잘 맞는 부분",
     "strengthsIntro": "애쓰지 않아도 잘 굴러가는 부분이에요.",
     "frictionsTitle": "부딪히는 부분",
-    "frictionsIntro": "둘이 자주 다투게 될 부분이에요.",
+    "frictionsIntro": "둘이 먼저 맞춰 두면 편한 부분이에요. 여기가 많을수록 점수가 내려가요.",
     "ordinaryTitle": "무난한 부분",
     "ordinaryIntro": "당장 문제는 없지만 신경 쓰지 않으면 서운한 일이 조금씩 쌓이는 부분이에요.",
     "neutralTitle": "좋고 나쁨을 따지지 않는 부분",
@@ -243,6 +243,7 @@
     "lockedNote": "궁합을 열면 점수와 총평이 나와요",
     "adviceTitle": "오래 가려면",
     "adviceIntro": "성격은 그대로 두고 둘이 약속 몇 개만 정해 두면 돼요.",
+    "timeNote": "태어난 시각까지 넣으면 점수가 달라질 수 있어요.",
     "kind": {
       "convergent": "같을수록 좋은 것",
       "complementary": "다를수록 좋은 것",
@@ -366,8 +367,6 @@
     "resultFooter": "생년월일로 본 내 운세예요",
     "points": "점",
     "matchLocked": "궁합이 나왔어요",
-    "strengths": "잘 맞는 부분 {count}",
-    "frictions": "부딪히는 부분 {count}",
     "matchLockedChip": "열면 점수와 총평이 보여요",
     "matchFooter": "생년월일로 본 우리 둘의 궁합이에요"
   },

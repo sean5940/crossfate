@@ -232,7 +232,7 @@
     "strengthsTitle": "Chỗ hợp nhau",
     "strengthsIntro": "Những phần không cần cố gắng mà vẫn trôi chảy.",
     "frictionsTitle": "Chỗ dễ va chạm",
-    "frictionsIntro": "Những phần hai bạn sẽ hay cãi nhau.",
+    "frictionsIntro": "Những phần hai bạn thống nhất trước thì dễ hơn. Càng nhiều phần ở đây, điểm càng thấp.",
     "ordinaryTitle": "Chỗ không vướng nhiều",
     "ordinaryIntro": "Trước mắt chưa có vấn đề, nhưng không để ý thì chuyện buồn lòng sẽ tích dần.",
     "neutralTitle": "Chỗ không có tốt hay xấu",
@@ -243,6 +243,7 @@
     "lockedNote": "Mở phần hợp đôi để xem điểm và nhận xét tổng quát",
     "adviceTitle": "Để đi cùng nhau lâu dài",
     "adviceIntro": "Không cần đổi tính nhau, chỉ cần hai người thống nhất vài điều.",
+    "timeNote": "Nếu thêm giờ sinh, điểm có thể thay đổi.",
     "kind": {
       "convergent": "Càng giống càng tốt",
       "complementary": "Càng khác càng tốt",
@@ -366,8 +367,6 @@
     "resultFooter": "Vận của mình, xem từ ngày sinh",
     "points": "điểm",
     "matchLocked": "Đã có kết quả hợp đôi",
-    "strengths": "Chỗ hợp nhau: {count}",
-    "frictions": "Chỗ dễ va chạm: {count}",
     "matchLockedChip": "Mở ra để xem điểm và nhận xét",
     "matchFooter": "Độ hợp đôi của tụi mình, xem từ ngày sinh"
   },

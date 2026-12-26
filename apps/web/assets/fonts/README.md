@@ -43,6 +43,8 @@ HarfBuzz 의 `hb-subset` 15.2.0 이 있어야 한다. 크기 한도(핵심 여�
 
 유형 이름이나 공유 이미지 문구를 바꿔 `hahmlet-700-og-title.ttf` 에 글자가 빠지면 `components/og/__tests__/og-title-font.test.ts` 가 알려 준다. 그 글자를 더해 `pyftsubset` 으로 다시 뽑는다. 빠진 채로 두면 `next/og` 가 그 글자를 구글 글꼴 서버에 묻는다.
 
+`hahmlet-700-og-title.ttf` 는 `hahmlet-var.woff2` 에서 통째로 다시 뽑지 않는다. 그 원본에는 베트남어 글자가 없어 다시 뽑으면 베트남어 그림의 글자가 빠진다. 2026-12-26 에 궁합 등급과 카드 줄에 쓰는 열한 글자(격·끼·돈·락·명·볼·설·슷·엔·정·척)를 더할 때는 새 글자만 옮겨 넣었다. 먼저 `hb-subset --face-loader=ft --no-hinting hahmlet-var.woff2 --unicodes=<새 글자> --variations="wght=700" -o new.ttf` 로 새 글자만 뽑는다. 그다음 fontTools 4.60.1 로 새 글자의 윤곽선과 너비와 글자표(cmap)를 옛 파일에 옮긴다. 옛 글자와 글자 사이 간격은 건드리지 않는다. fontTools 는 저장소에 없으니 쓰기 전에 설치 허락을 받는다. 글을 고칠 수 있으면 이미 있는 글자로 된 낱말을 먼저 고른다.
+
 공유 이미지가 그릴 때 자기 주소에서 받는 글꼴은 `public/og-fonts/` 에 있다. 모두 굵기 700 이고 `og:fonts`(`scripts/og-fonts/build.mts`)가 만든다. 원본 전체를 Google Fonts 에서 받아 이 기기에서 `hb-subset` 으로 자른다. 공유 이미지 글에 새 글자가 나오면 `server/newyear/__tests__/og-own-fonts.test.ts` 가 알려 준다.
 
 | 파일 | 원본과 담은 글자 | 쓰는 곳 | 라이선스 |

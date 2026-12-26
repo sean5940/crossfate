@@ -1,38 +1,38 @@
 {
-  "baseCommit": "4adcec02053aab180cf09aca627b124fd3a21f17",
+  "baseCommit": "e9006546f166ee305afe087402059500dfce1215",
   "compat": {
     "p01": {
       "en": {
         "axes": [
           {
             "id": "M1",
-            "text": "You two are too much alike.\nEither you both step up or you both hang back. It's comfortable, but choosing one travel destination takes an hour.\nFor anything that needs deciding, make it a firm rule that one person handles it.",
-            "value": "consensus:-1:-1"
+            "text": "You're alike when it's time to decide.\nEither you both step up or you both wait and watch. Choosing one place to travel can take an hour.\nTake turns deciding. Start by choosing who gets to plan this trip.",
+            "value": "split:0:-0.5"
           },
           {
             "id": "M2",
             "text": "Your rhythms line up well.\nYou want to rest and go out at about the same times, so you rarely fight over weekend plans.\nNothing to fix here. Put your energy somewhere else.",
-            "value": "consensus:1:1.5"
+            "value": "majority:1:0.5"
           },
           {
             "id": "M3",
-            "text": "You really get each other when you talk.\nYou open up in similar ways, so misunderstandings don't get a chance to pile up.\nJust keep doing what you're doing.",
-            "value": "consensus:1:1"
+            "text": "You really get each other when you talk.\nYou open up in similar ways, so you rarely have to guess what the other is thinking.\nJust keep doing what you're doing.",
+            "value": "split:0:0"
           },
           {
             "id": "M4",
-            "text": "You want about the same amount of space.\nYou like being close to the same degree, so texting rarely leaves either of you feeling hurt.\nNo need to worry about this one.",
-            "value": "consensus:1:1.25"
+            "text": "You like to keep in touch at roughly the same pace.\nMost of the time it never comes up. Only in a busy week does one of you end up waiting for a reply.\nWhen a busy week starts, send a quick note to say so.",
+            "value": "majority:1:0"
           },
           {
             "id": "M5",
-            "text": "Money won't cause big fights between you.\nYour everyday spending habits are mostly alike. When big money is involved, you disagree now and then.\nSet one rule: anything over a certain amount, you decide together.",
-            "value": "consensus:1:0.75"
+            "text": "You agree on what counts as expensive.\nYou rarely argue over groceries or a place to stay.\nPut a little aside together and plan one trip.",
+            "value": "majority:-1:-0.25"
           },
           {
             "id": "M6",
-            "text": "You're busy at different times.\nYour timing is off: one of you is gearing up for a job change while the other wants to rest.\nKnowing which phase your partner is in right now makes you less impatient.",
-            "value": "consensus:1:1"
+            "text": "Ask each other who's busier these days.\nSomeone with an exam or a job change will cancel more often. It stings less when you know why.\nNext time, let the less busy one work around the other's dates.",
+            "value": "split:0:0.25"
           }
         ]
       },
@@ -40,33 +40,33 @@
         "axes": [
           {
             "id": "M1",
-            "text": "둘이 너무 닮았어요.\n둘 다 앞에 나서거나 둘 다 뒤로 빠지는 사이예요. 그래서 여행지 하나 정하는 데 한 시간이 걸려요.\n정해야 하는 일은 한 사람이 맡기로 아예 못 박아 두세요.",
-            "value": "consensus:-1:-1"
+            "text": "정할 때 움직이는 모습이 닮았어요.\n둘 다 앞에 나서거나 둘 다 지켜보는 편이에요. 여행지 하나 정하는 데 한 시간이 걸리기도 해요.\n정하는 일은 번갈아 맡으세요. 이번 여행을 누가 정할지부터 고르면 돼요.",
+            "value": "split:0:-0.5"
           },
           {
             "id": "M2",
             "text": "사는 리듬이 잘 맞아요.\n쉬고 싶은 때와 나가고 싶은 때가 비슷해서 주말 계획으로 싸울 일이 드물어요.\n여기는 손댈 게 없어요. 다른 부분에 힘을 쓰세요.",
-            "value": "consensus:1:1.5"
+            "value": "majority:1:0.5"
           },
           {
             "id": "M3",
-            "text": "말이 통하는 사이예요.\n속마음을 꺼내는 방식이 비슷해서 오해가 쌓일 틈이 없어요.\n지금처럼 하면 돼요.",
-            "value": "consensus:1:1"
+            "text": "말이 통하는 사이예요.\n속마음을 꺼내는 방식이 비슷해서 서로 눈치 보는 날이 적어요.\n지금처럼 하면 돼요.",
+            "value": "split:0:0"
           },
           {
             "id": "M4",
-            "text": "원하는 거리가 비슷해요.\n같이 있고 싶은 정도가 비슷해서 연락 때문에 서운할 일이 별로 없어요.\n여기는 걱정 안 해도 돼요.",
-            "value": "consensus:1:1.25"
+            "text": "연락하는 간격이 얼추 맞아요.\n평소에는 신경 쓰이지 않다가 한쪽이 바쁜 주에만 답장을 기다리게 돼요.\n바쁜 주에는 바쁘다고 한마디만 먼저 보내 두세요.",
+            "value": "majority:1:0"
           },
           {
             "id": "M5",
-            "text": "돈 문제로 크게 부딪히진 않아요.\n평소 쓰는 기준은 대체로 비슷해요. 큰돈이 걸리면 한 번씩 의견이 갈려요.\n얼마 이상은 둘이 같이 정한다는 기준을 하나 세워 두세요.",
-            "value": "consensus:1:0.75"
+            "text": "비싸다고 느끼는 값이 비슷해요.\n같이 장을 보거나 숙소를 고를 때 다툴 일이 적어요.\n같이 쓸 돈을 조금씩 모아 여행 하나를 잡아 보세요.",
+            "value": "majority:-1:-0.25"
           },
           {
             "id": "M6",
-            "text": "각자 바쁜 때가 달라요.\n한 사람이 이직을 준비할 때 다른 사람은 쉬고 싶어 하는 식으로 엇갈려요.\n상대가 지금 바쁜 시기인지 쉬어 가는 시기인지 알고 있으면 덜 조급해져요.",
-            "value": "consensus:1:1"
+            "text": "요즘 누가 더 바쁜지 물어보세요.\n시험이나 이직을 준비하는 사람은 약속을 자주 미뤄요. 까닭을 알면 덜 서운해요.\n다음 약속은 덜 바쁜 사람이 날짜를 맞춰 주세요.",
+            "value": "split:0:0.25"
           }
         ]
       }
@@ -76,33 +76,33 @@
         "axes": [
           {
             "id": "M1",
-            "text": "Who takes the lead changes from day to day.\nSome days you both want to lead, and some days you both keep deferring to each other.\nBefore anything big, first agree on who gets to make the call.",
-            "value": "majority:1:0.5"
+            "text": "Choosing where to go comes easily.\nOne of you tends to move first. One picks the trip, the other looks for a place to stay.\nLet whoever has a place in mind decide. You don't need to keep count.",
+            "value": "majority:1:1.25"
           },
           {
             "id": "M2",
-            "text": "Your rhythms are a little out of step.\nOn Saturday morning, one of you wants to sleep in and the other wants brunch.\nDecide ahead of time which time you'll spend together and which apart, and most of it sorts itself out.",
-            "value": "consensus:1:0.5"
+            "text": "You often want different things from a day off.\nWhen one of you suggests a new restaurant, the other isn't always in the mood.\nSplit the day in half. Go somewhere new in the afternoon, then have dinner at your usual place.",
+            "value": "split:0:-1"
           },
           {
             "id": "M3",
-            "text": "You open up at slightly different speeds.\nBy the time one of you is ready to talk, the other is still sorting things out inside.\nDon't demand an answer right away. Give it about a day, and most of it resolves.",
-            "value": "majority:-1:-0.25"
+            "text": "You bring up hurt feelings at different times.\nWhen one of you wants to talk, the other is still thinking. Left alone, one starts pushing and the other slips away.\nDon't try to reach a conclusion in the middle of the fight. Set a time instead, like “Let's talk about it again tomorrow night.”",
+            "value": "consensus:-1:-1.75"
           },
           {
             "id": "M4",
-            "text": "You need slightly different amounts of space.\nOne of you wants a bit more contact. It's fine for now, but if it builds up it turns into hurt feelings.\nAgree out loud, once, that how fast someone replies isn't a measure of how much they care.",
-            "value": "split:0:0.25"
+            "text": "You like to keep in touch at roughly the same pace.\nMost of the time it never comes up. Only in a busy week does one of you end up waiting for a reply.\nWhen a busy week starts, send a quick note to say so.",
+            "value": "split:0:-1"
           },
           {
             "id": "M5",
-            "text": "Money won't cause big fights between you.\nYour everyday spending habits are mostly alike. When big money is involved, you disagree now and then.\nSet one rule: anything over a certain amount, you decide together.",
-            "value": "consensus:-1:-0.25"
+            "text": "You don't agree on what counts as expensive.\nA room one of you calls fine feels expensive to the other.\nBefore a trip, say how much each of you wants to spend. Paying gets easier.",
+            "value": "consensus:-1:-1.5"
           },
           {
             "id": "M6",
-            "text": "You're busy at different times.\nYour timing is off: one of you is gearing up for a job change while the other wants to rest.\nKnowing which phase your partner is in right now makes you less impatient.",
-            "value": "consensus:1:1.25"
+            "text": "Ask each other who's busier these days.\nSomeone with an exam or a job change will cancel more often. It stings less when you know why.\nNext time, let the less busy one work around the other's dates.",
+            "value": "split:0:0.5"
           }
         ]
       },
@@ -110,33 +110,33 @@
         "axes": [
           {
             "id": "M1",
-            "text": "누가 앞장설지가 그때그때 달라요.\n어떤 날은 둘 다 앞장서려 하고 어떤 날은 서로 미뤄요.\n큰일을 앞두고는 누가 결정할지부터 정해 두세요.",
-            "value": "majority:1:0.5"
+            "text": "갈 곳을 정하는 일이 수월해요.\n한 사람이 조금 더 먼저 나서는 편이에요. 한 사람이 여행지를 고르면 한 사람이 숙소를 찾아보는 식이에요.\n가고 싶은 곳이 있는 사람이 정하세요. 횟수를 똑같이 맞추려고 애쓰지 않아도 돼요.",
+            "value": "majority:1:1.25"
           },
           {
             "id": "M2",
-            "text": "리듬이 조금 엇갈려요.\n토요일 아침에 한 사람은 늦잠을, 한 사람은 브런치를 원하는 식이에요.\n같이 보낼 시간과 따로 보낼 시간을 미리 나눠 두면 대부분 풀려요.",
-            "value": "consensus:1:0.5"
+            "text": "쉬는 날 하고 싶은 게 자주 엇갈려요.\n한 사람이 새로 생긴 식당에 가자고 해도 한 사람은 시큰둥한 날이 있어요.\n하루를 반으로 나눠 보세요. 낮에는 새로 가 볼 곳에 가고 저녁은 늘 가던 집에서 먹어요.",
+            "value": "split:0:-1"
           },
           {
             "id": "M3",
-            "text": "말 꺼내는 속도가 조금 달라요.\n한 사람이 얘기할 준비가 됐을 때 다른 사람은 아직 속으로 정리하는 중이에요.\n바로 답을 달라고 하지 말고 하루쯤 기다려 주면 얘기가 훨씬 잘 풀려요.",
-            "value": "majority:-1:-0.25"
+            "text": "서운한 말을 꺼내는 때가 달라요.\n한 사람이 얘기하자고 할 때 한 사람은 아직 생각하는 중이에요. 그대로 두면 한쪽은 재촉하고 한쪽은 자리를 피하게 돼요.\n다툰 자리에서 결론을 내려 하지 마세요. '내일 저녁에 다시 얘기하자'처럼 시간을 정해 두세요.",
+            "value": "consensus:-1:-1.75"
           },
           {
             "id": "M4",
-            "text": "필요한 거리가 조금 달라요.\n한쪽이 연락을 조금 더 원해요. 당장은 괜찮아도 그 차이가 쌓이면 서운함이 돼요.\n답장 속도를 애정의 크기로 읽지 않기로 둘이 한 번 말해 두세요.",
-            "value": "split:0:0.25"
+            "text": "연락하는 간격이 얼추 맞아요.\n평소에는 신경 쓰이지 않다가 한쪽이 바쁜 주에만 답장을 기다리게 돼요.\n바쁜 주에는 바쁘다고 한마디만 먼저 보내 두세요.",
+            "value": "split:0:-1"
           },
           {
             "id": "M5",
-            "text": "돈 문제로 크게 부딪히진 않아요.\n평소 쓰는 기준은 대체로 비슷해요. 큰돈이 걸리면 한 번씩 의견이 갈려요.\n얼마 이상은 둘이 같이 정한다는 기준을 하나 세워 두세요.",
-            "value": "consensus:-1:-0.25"
+            "text": "비싸다고 느끼는 값이 꽤 달라요.\n한 사람이 이 정도면 괜찮다고 하는 숙소를 한 사람은 비싸다고 느껴요.\n여행 전에 둘이 얼마까지 쓸지 말해 두세요. 계산할 때 편해요.",
+            "value": "consensus:-1:-1.5"
           },
           {
             "id": "M6",
-            "text": "각자 바쁜 때가 달라요.\n한 사람이 이직을 준비할 때 다른 사람은 쉬고 싶어 하는 식으로 엇갈려요.\n상대가 지금 바쁜 시기인지 쉬어 가는 시기인지 알고 있으면 덜 조급해져요.",
-            "value": "consensus:1:1.25"
+            "text": "요즘 누가 더 바쁜지 물어보세요.\n시험이나 이직을 준비하는 사람은 약속을 자주 미뤄요. 까닭을 알면 덜 서운해요.\n다음 약속은 덜 바쁜 사람이 날짜를 맞춰 주세요.",
+            "value": "split:0:0.5"
           }
         ]
       }
@@ -146,33 +146,33 @@
         "axes": [
           {
             "id": "M1",
-            "text": "Who takes the lead changes from day to day.\nSome days you both want to lead, and some days you both keep deferring to each other.\nBefore anything big, first agree on who gets to make the call.",
-            "value": "consensus:-1:-0.25"
+            "text": "Choosing where to go comes easily.\nOne of you tends to move first. One picks the trip, the other looks for a place to stay.\nLet whoever has a place in mind decide. You don't need to keep count.",
+            "value": "consensus:1:1"
           },
           {
             "id": "M2",
             "text": "Your rhythms line up well.\nYou want to rest and go out at about the same times, so you rarely fight over weekend plans.\nNothing to fix here. Put your energy somewhere else.",
-            "value": "consensus:1:1.5"
+            "value": "majority:1:0.75"
           },
           {
             "id": "M3",
-            "text": "You really get each other when you talk.\nYou open up in similar ways, so misunderstandings don't get a chance to pile up.\nJust keep doing what you're doing.",
-            "value": "consensus:1:1"
+            "text": "You really get each other when you talk.\nYou open up in similar ways, so you rarely have to guess what the other is thinking.\nJust keep doing what you're doing.",
+            "value": "split:0:-0.25"
           },
           {
             "id": "M4",
-            "text": "You need slightly different amounts of space.\nOne of you wants a bit more contact. It's fine for now, but if it builds up it turns into hurt feelings.\nAgree out loud, once, that how fast someone replies isn't a measure of how much they care.",
-            "value": "consensus:1:0.75"
+            "text": "One of you likes to text a lot more than the other.\nOne of you feels you're in touch plenty, while the other feels it's been a bit quiet.\nAgree to call when it's urgent. Tell each other that every other reply can wait.",
+            "value": "majority:-1:-1"
           },
           {
             "id": "M5",
-            "text": "You see money the same way.\nYour standards for spending and saving are similar, so big purchases rarely turn into fights.\nYou can safely make long-term plans together, like a home or a car.",
-            "value": "consensus:1:1.25"
+            "text": "You agree on what counts as expensive.\nYou rarely argue over groceries or a place to stay.\nPut a little aside together and plan one trip.",
+            "value": "majority:1:0.5"
           },
           {
             "id": "M6",
-            "text": "You're busy at different times.\nYour timing is off: one of you is gearing up for a job change while the other wants to rest.\nKnowing which phase your partner is in right now makes you less impatient.",
-            "value": "consensus:1:1.5"
+            "text": "Ask each other who's busier these days.\nSomeone with an exam or a job change will cancel more often. It stings less when you know why.\nNext time, let the less busy one work around the other's dates.",
+            "value": "majority:1:0.75"
           }
         ]
       },
@@ -180,33 +180,33 @@
         "axes": [
           {
             "id": "M1",
-            "text": "누가 앞장설지가 그때그때 달라요.\n어떤 날은 둘 다 앞장서려 하고 어떤 날은 서로 미뤄요.\n큰일을 앞두고는 누가 결정할지부터 정해 두세요.",
-            "value": "consensus:-1:-0.25"
+            "text": "갈 곳을 정하는 일이 수월해요.\n한 사람이 조금 더 먼저 나서는 편이에요. 한 사람이 여행지를 고르면 한 사람이 숙소를 찾아보는 식이에요.\n가고 싶은 곳이 있는 사람이 정하세요. 횟수를 똑같이 맞추려고 애쓰지 않아도 돼요.",
+            "value": "consensus:1:1"
           },
           {
             "id": "M2",
             "text": "사는 리듬이 잘 맞아요.\n쉬고 싶은 때와 나가고 싶은 때가 비슷해서 주말 계획으로 싸울 일이 드물어요.\n여기는 손댈 게 없어요. 다른 부분에 힘을 쓰세요.",
-            "value": "consensus:1:1.5"
+            "value": "majority:1:0.75"
           },
           {
             "id": "M3",
-            "text": "말이 통하는 사이예요.\n속마음을 꺼내는 방식이 비슷해서 오해가 쌓일 틈이 없어요.\n지금처럼 하면 돼요.",
-            "value": "consensus:1:1"
+            "text": "말이 통하는 사이예요.\n속마음을 꺼내는 방식이 비슷해서 서로 눈치 보는 날이 적어요.\n지금처럼 하면 돼요.",
+            "value": "split:0:-0.25"
           },
           {
             "id": "M4",
-            "text": "필요한 거리가 조금 달라요.\n한쪽이 연락을 조금 더 원해요. 당장은 괜찮아도 그 차이가 쌓이면 서운함이 돼요.\n답장 속도를 애정의 크기로 읽지 않기로 둘이 한 번 말해 두세요.",
-            "value": "consensus:1:0.75"
+            "text": "편하게 느끼는 연락 횟수가 꽤 달라요.\n한 사람은 이만하면 자주 연락했다고 느끼는데 한 사람은 뜸하다고 느껴요.\n급한 일은 전화로 하기로 하세요. 나머지 답장은 늦어도 괜찮다고 서로 말해 두면 편해요.",
+            "value": "majority:-1:-1"
           },
           {
             "id": "M5",
-            "text": "돈을 보는 눈이 같아요.\n쓰는 기준과 모으는 기준이 비슷해서 큰돈 쓸 때 싸울 일이 적어요.\n집이나 차처럼 긴 계획을 같이 세워도 되는 사이예요.",
-            "value": "consensus:1:1.25"
+            "text": "비싸다고 느끼는 값이 비슷해요.\n같이 장을 보거나 숙소를 고를 때 다툴 일이 적어요.\n같이 쓸 돈을 조금씩 모아 여행 하나를 잡아 보세요.",
+            "value": "majority:1:0.5"
           },
           {
             "id": "M6",
-            "text": "각자 바쁜 때가 달라요.\n한 사람이 이직을 준비할 때 다른 사람은 쉬고 싶어 하는 식으로 엇갈려요.\n상대가 지금 바쁜 시기인지 쉬어 가는 시기인지 알고 있으면 덜 조급해져요.",
-            "value": "consensus:1:1.5"
+            "text": "요즘 누가 더 바쁜지 물어보세요.\n시험이나 이직을 준비하는 사람은 약속을 자주 미뤄요. 까닭을 알면 덜 서운해요.\n다음 약속은 덜 바쁜 사람이 날짜를 맞춰 주세요.",
+            "value": "majority:1:0.75"
           }
         ]
       }
@@ -216,33 +216,33 @@
         "axes": [
           {
             "id": "M1",
-            "text": "You two are too much alike.\nEither you both step up or you both hang back. It's comfortable, but choosing one travel destination takes an hour.\nFor anything that needs deciding, make it a firm rule that one person handles it.",
-            "value": "majority:-1:-0.5"
-          },
-          {
-            "id": "M2",
-            "text": "Your rhythms line up well.\nYou want to rest and go out at about the same times, so you rarely fight over weekend plans.\nNothing to fix here. Put your energy somewhere else.",
-            "value": "consensus:1:1.25"
-          },
-          {
-            "id": "M3",
-            "text": "You open up at slightly different speeds.\nBy the time one of you is ready to talk, the other is still sorting things out inside.\nDon't demand an answer right away. Give it about a day, and most of it resolves.",
+            "text": "Who takes the lead changes from day to day.\nOutside a restaurant, “What do you want?” and “Anything's fine” go back and forth a couple of times.\nBefore anything big, first agree on who gets to make the call.",
             "value": "split:0:0.25"
           },
           {
+            "id": "M2",
+            "text": "Your tastes for a day off aren't far apart.\nYou both enjoy going out, but you don't always agree on when to head home.\nDecide ahead of time which time you'll spend together and which apart, and most of it sorts itself out.",
+            "value": "majority:-1:-0.25"
+          },
+          {
+            "id": "M3",
+            "text": "You bring up hurt feelings at different times.\nWhen one of you wants to talk, the other is still thinking. Left alone, one starts pushing and the other slips away.\nDon't try to reach a conclusion in the middle of the fight. Set a time instead, like “Let's talk about it again tomorrow night.”",
+            "value": "split:0:-0.75"
+          },
+          {
             "id": "M4",
-            "text": "You want about the same amount of space.\nYou like being close to the same degree, so texting rarely leaves either of you feeling hurt.\nNo need to worry about this one.",
-            "value": "consensus:1:1.5"
+            "text": "You like to keep in touch at roughly the same pace.\nMost of the time it never comes up. Only in a busy week does one of you end up waiting for a reply.\nWhen a busy week starts, send a quick note to say so.",
+            "value": "majority:1:0.25"
           },
           {
             "id": "M5",
-            "text": "Money won't cause big fights between you.\nYour everyday spending habits are mostly alike. When big money is involved, you disagree now and then.\nSet one rule: anything over a certain amount, you decide together.",
-            "value": "consensus:1:0.5"
+            "text": "You agree on what counts as expensive.\nYou rarely argue over groceries or a place to stay.\nPut a little aside together and plan one trip.",
+            "value": "consensus:-1:-1"
           },
           {
             "id": "M6",
-            "text": "You're busy at different times.\nYour timing is off: one of you is gearing up for a job change while the other wants to rest.\nKnowing which phase your partner is in right now makes you less impatient.",
-            "value": "split:0:0"
+            "text": "Ask each other who's busier these days.\nSomeone with an exam or a job change will cancel more often. It stings less when you know why.\nNext time, let the less busy one work around the other's dates.",
+            "value": "consensus:-1:-1.5"
           }
         ]
       },
@@ -250,33 +250,33 @@
         "axes": [
           {
             "id": "M1",
-            "text": "둘이 너무 닮았어요.\n둘 다 앞에 나서거나 둘 다 뒤로 빠지는 사이예요. 그래서 여행지 하나 정하는 데 한 시간이 걸려요.\n정해야 하는 일은 한 사람이 맡기로 아예 못 박아 두세요.",
-            "value": "majority:-1:-0.5"
-          },
-          {
-            "id": "M2",
-            "text": "사는 리듬이 잘 맞아요.\n쉬고 싶은 때와 나가고 싶은 때가 비슷해서 주말 계획으로 싸울 일이 드물어요.\n여기는 손댈 게 없어요. 다른 부분에 힘을 쓰세요.",
-            "value": "consensus:1:1.25"
-          },
-          {
-            "id": "M3",
-            "text": "말 꺼내는 속도가 조금 달라요.\n한 사람이 얘기할 준비가 됐을 때 다른 사람은 아직 속으로 정리하는 중이에요.\n바로 답을 달라고 하지 말고 하루쯤 기다려 주면 얘기가 훨씬 잘 풀려요.",
+            "text": "누가 앞장설지가 그때그때 달라요.\n식당 앞에서 “뭐 먹을래”와 “아무거나”가 한두 번 오가는 사이예요.\n큰일을 앞두고는 누가 결정할지부터 정해 두세요.",
             "value": "split:0:0.25"
           },
           {
+            "id": "M2",
+            "text": "쉬는 날 취향이 크게 다르지는 않아요.\n같이 나가는 건 좋은데 몇 시까지 놀지에서 한 번씩 말이 갈려요.\n같이 보낼 시간과 따로 보낼 시간을 미리 나눠 두면 대부분 풀려요.",
+            "value": "majority:-1:-0.25"
+          },
+          {
+            "id": "M3",
+            "text": "서운한 말을 꺼내는 때가 달라요.\n한 사람이 얘기하자고 할 때 한 사람은 아직 생각하는 중이에요. 그대로 두면 한쪽은 재촉하고 한쪽은 자리를 피하게 돼요.\n다툰 자리에서 결론을 내려 하지 마세요. '내일 저녁에 다시 얘기하자'처럼 시간을 정해 두세요.",
+            "value": "split:0:-0.75"
+          },
+          {
             "id": "M4",
-            "text": "원하는 거리가 비슷해요.\n같이 있고 싶은 정도가 비슷해서 연락 때문에 서운할 일이 별로 없어요.\n여기는 걱정 안 해도 돼요.",
-            "value": "consensus:1:1.5"
+            "text": "연락하는 간격이 얼추 맞아요.\n평소에는 신경 쓰이지 않다가 한쪽이 바쁜 주에만 답장을 기다리게 돼요.\n바쁜 주에는 바쁘다고 한마디만 먼저 보내 두세요.",
+            "value": "majority:1:0.25"
           },
           {
             "id": "M5",
-            "text": "돈 문제로 크게 부딪히진 않아요.\n평소 쓰는 기준은 대체로 비슷해요. 큰돈이 걸리면 한 번씩 의견이 갈려요.\n얼마 이상은 둘이 같이 정한다는 기준을 하나 세워 두세요.",
-            "value": "consensus:1:0.5"
+            "text": "비싸다고 느끼는 값이 비슷해요.\n같이 장을 보거나 숙소를 고를 때 다툴 일이 적어요.\n같이 쓸 돈을 조금씩 모아 여행 하나를 잡아 보세요.",
+            "value": "consensus:-1:-1"
           },
           {
             "id": "M6",
-            "text": "각자 바쁜 때가 달라요.\n한 사람이 이직을 준비할 때 다른 사람은 쉬고 싶어 하는 식으로 엇갈려요.\n상대가 지금 바쁜 시기인지 쉬어 가는 시기인지 알고 있으면 덜 조급해져요.",
-            "value": "split:0:0"
+            "text": "요즘 누가 더 바쁜지 물어보세요.\n시험이나 이직을 준비하는 사람은 약속을 자주 미뤄요. 까닭을 알면 덜 서운해요.\n다음 약속은 덜 바쁜 사람이 날짜를 맞춰 주세요.",
+            "value": "consensus:-1:-1.5"
           }
         ]
       }
