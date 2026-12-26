@@ -58,7 +58,6 @@ export async function handleTakeDown(request: Request, key: string, { store, now
   const refused = refusal(request);
   if (refused) return refused;
   if (!isWishKey(key)) return notFound();
-  if (await tooMany(request, "wish_confirm")) return busy();
   try {
     const wishes = store ?? getPaidWishStore();
     const wish = await wishes.findByKey(key);

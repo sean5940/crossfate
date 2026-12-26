@@ -201,7 +201,8 @@ describe("같이 빌기와 신고와 내리기", () => {
     guard.limit.mockResolvedValue({ success: false });
     expect((await handlePray(post({ id: WISH.id }), { store, now })).status).toBe(429);
     expect((await handleReport(post({ id: WISH.id }), { store, now })).status).toBe(429);
-    expect((await handleTakeDown(post({}, { cookie }), WISH.key, { store, now })).status).toBe(429);
     expect((await store.findById(WISH.id))?.prayed).toBe(0);
+    // 내리기는 쓴 사람의 권리라 세지 않는다. 쿠키가 있어야 해서 남이 잦게 부를 수도 없다.
+    expect((await handleTakeDown(post({}, { cookie }), WISH.key, { store, now })).status).toBe(200);
   });
 });
