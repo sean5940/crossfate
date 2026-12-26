@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 
 import { newyearOgElement } from "@/components/newyear/newyear-og";
+import { ogElement } from "@/components/og/og-element";
 import { ogPlainImage } from "@/components/og/og-plain-image";
 import { isNewyearLocale } from "@/i18n/newyear-locales";
 import { pageLocale } from "@/i18n/server";
@@ -23,5 +24,5 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
     newyearOgElement({ locale, ddi: view.ddi.ipchun, summary: view.summary }),
     newyearOgFonts(locale),
   ]);
-  return fonts === null ? ogPlainImage(size) : new ImageResponse(element, { ...size, fonts });
+  return fonts === null ? ogPlainImage(size) : new ImageResponse(ogElement(element, fonts),{ ...size, fonts });
 }

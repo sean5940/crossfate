@@ -6,18 +6,23 @@
  * 원본 글꼴을 통째로 받아 이 기기에서 자른다. 별명은 어디에도 보내지 않는다.
  * 일본어 글꼴은 별명에도 쓰므로 일본에서 이름에 쓸 수 있는 한자(상용한자와 인명용 한자, Unicode Unihan)를 모두 담는다.
  * 번체 글꼴은 정해진 글의 글자만 담는다. 번체 판을 열 때 별명의 한자까지 넣으려면 여기 `TC` 의 글자를 늘린다.
+ *
+ * 태국어 글꼴에는 부호를 제자리에 놓은 글리프를 더한다(`thai-marks.ts`, `hb-shape` 가 있어야 한다).
+ * 이 단계만 돌릴 때는 `og:fonts --thai-marks` 다. 아무것도 받지 않고 지금 있는 글꼴을 고친다.
  */
 import { execFileSync } from "node:child_process";
-import { mkdtemp, rm, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import type { NewyearLocale } from "../../i18n/newyear-locales.ts";
 import { fallbackTexts, newyearOgTexts, sheetTexts } from "./texts.ts";
+import { placeThaiMarks, tableFile } from "./thai-marks.ts";
 
 const WEB_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const OUT_DIR = path.join(WEB_ROOT, "public", "og-fonts");
+const THAI = "noto-sans-thai-700.ttf";
 const UNIHAN = "https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip";
 
 const ASCII = "20-7E,A0";
@@ -62,11 +67,23 @@ async function subset(source: string, name: string, unicodes: string, options: r
   console.log(`${name}: ${(await stat(out)).size}바이트`);
 }
 
+/** 태국어 글꼴에 부호 글리프를 더하고 글자를 바꾸는 표를 쓴다. 이미 더한 글꼴에 다시 돌려도 같은 파일이 나온다. */
+async function addThaiMarks(): Promise<void> {
+  const file = path.join(OUT_DIR, THAI);
+  const { font, table } = placeThaiMarks(await readFile(file));
+  await writeFile(file, font);
+  await writeFile(path.join(WEB_ROOT, "server", "newyear", "thai-og-marks.json"), tableFile(table));
+  console.log(`${THAI}: 부호를 더해 ${font.length}바이트`);
+}
+
 /** 합자와 자간 표를 뺀다. 그림에 쓰지 않는데 크기만 는다. */
 const NO_LAYOUT = ["--layout-features="];
 
-await subset(path.join(WEB_ROOT, "assets/fonts/gothic-a1-700.woff2"), "gothic-a1-700.ttf", "*");
-await subset(await googleFont("Noto Sans JP"), "noto-sans-jp-700.ttf", [JP_RANGES, await japaneseNameKanji(), await textsOf("ja")].join(","), NO_LAYOUT);
-await subset(await googleFont("Noto Sans TC"), "noto-sans-tc-700.ttf", [ASCII, await textsOf("zh-hant")].join(","), NO_LAYOUT);
-await subset(await googleFont("Noto Sans Thai"), "noto-sans-thai-700.ttf", [THAI_RANGES, await textsOf("th")].join(","));
+if (!process.argv.includes("--thai-marks")) {
+  await subset(path.join(WEB_ROOT, "assets/fonts/gothic-a1-700.woff2"), "gothic-a1-700.ttf", "*");
+  await subset(await googleFont("Noto Sans JP"), "noto-sans-jp-700.ttf", [JP_RANGES, await japaneseNameKanji(), await textsOf("ja")].join(","), NO_LAYOUT);
+  await subset(await googleFont("Noto Sans TC"), "noto-sans-tc-700.ttf", [ASCII, await textsOf("zh-hant")].join(","), NO_LAYOUT);
+  await subset(await googleFont("Noto Sans Thai"), THAI, [THAI_RANGES, await textsOf("th")].join(","));
+}
+await addThaiMarks();
 await rm(work, { recursive: true });
