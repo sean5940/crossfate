@@ -181,7 +181,11 @@ function refundLines(row, args, now) {
   if (now < refundWindowEndsAt(new Date(row.paid_at))) {
     return [`환불: node scripts/ops/refund.mjs ${row.payment_id} --reason "소원지" --inquiry-at ${formatKst(now)} ${place(args)}`];
   }
-  return [`결제한 지 7일이 지나 환불 도구가 거절한다. 포트원 콘솔에서 결제 번호 ${row.payment_id} 를 전액 취소한다. 웹훅이 환불 시각을 쓰고 글을 지운다.`];
+  return [
+    `결제한 지 7일이 지나 환불 도구가 거절한다. 포트원 콘솔에서 결제 번호 ${row.payment_id} 를 전액 취소한다. 웹훅이 환불 시각을 쓰고 글을 지운다.`,
+    // 이미 취소된 결제면 환불 도구가 기한을 보기 전에 D1 을 고치는 SQL 을 찍는다.
+    `취소한 뒤 show 로 내려갔는지 본다. 그대로면 이렇게 돌려 찍히는 SQL 을 실행한다: node scripts/ops/refund.mjs ${row.payment_id} --reason "소원지" --inquiry-at ${formatKst(now)} ${place(args)}`,
+  ];
 }
 
 async function readMoneyTrouble({ d1, portone, lister, now }, { wranglerEnv }) {

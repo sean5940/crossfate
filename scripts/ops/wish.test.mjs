@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { sqliteD1 } from "../../apps/web/lib/__tests__/sqliteD1";
 import * as product from "../../apps/web/lib/wish/product";
+import { READY, WISH, depsOf, startWish } from "../../apps/web/server/wish/__tests__/support";
 import { createD1PaidWishStore } from "../../apps/web/server/wish/d1-wish-store";
+import { confirmWish } from "../../apps/web/server/wish/settle";
+import { sheetOf } from "../../apps/web/server/wish/view";
 import { takeWishDownSql } from "./refund-adapters.mjs";
 import { WISH_ERASE_AT, WISH_LINE_END, WISH_PRODUCT, main, parseWishArgs, showSql } from "./wish.mjs";
 
@@ -288,7 +291,33 @@ describe("글 하나를 다루는 명령", () => {
     await hang(1, { paidAt: ago(8 * DAY) });
     const { text } = await run(`down ${id(1)} 1 --execute`);
     expect(text).toContain("포트원 콘솔에서 결제 번호 pay-1 를 전액 취소한다");
-    expect(text).not.toContain("refund.mjs");
+    expect(text).toContain("취소한 뒤 show 로");
+    expect(text).toContain("refund.mjs pay-1");
+  });
+
+  it("쓴 사람에게 가렸다고 알리는 때는 늘 링크로도 글을 못 읽는다", async () => {
+    const acts = {
+      "줄 신고": () => store.report({ id: id(1) }, NOW),
+      "링크 신고": () => store.report({ key: WISH.key }, NOW),
+      ...Object.fromEntries(["open", "no", "clear", "hide"].map((command) => [command, () => run(`${command} ${id(1)}${command === "no" ? " 1" : ""} --execute`)])),
+    };
+    const seen = new Set();
+    for (const [body, openWanted] of [[READY, true], [READY, false], [OWN, true], [OWN, false]]) {
+      for (const first of Object.keys(acts)) for (const second of Object.keys(acts)) for (const third of ["줄 신고", "링크 신고"]) {
+        await db.prepare("delete from bell_paid_wishes").run();
+        await db.prepare("delete from purchases").run();
+        await startWish(store, { body, openWanted });
+        await confirmWish(WISH, depsOf(store));
+        for (const act of [first, second, third]) {
+          await acts[act]();
+          const wish = await read(1);
+          const [owner, guest] = [true, false].map((mine) => sheetOf(wish, mine, NOW));
+          expect([first, second, third, owner.state === "hidden"]).toEqual([first, second, third, guest.state === "hidden"]);
+          seen.add(owner.state);
+        }
+      }
+    }
+    expect([...seen].sort()).toEqual(["declined", "folded", "hidden", "opened", "waiting"]);
   });
 
   it("환불 도구의 문장은 저장소의 환불과 같은 결과를 낸다", async () => {
