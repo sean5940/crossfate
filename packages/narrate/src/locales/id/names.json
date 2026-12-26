@@ -120,7 +120,7 @@
       "name": "Minggu",
       "planet": "Matahari",
       "color": "Merah",
-      "avoidColor": "Biru",
+      "avoidColor": "Biru muda, biru",
       "direction": "Timur laut",
       "keyword": "Karisma"
     },
@@ -136,31 +136,31 @@
       "name": "Selasa",
       "planet": "Mars",
       "color": "Merah muda",
-      "avoidColor": "Putih, krem",
-      "direction": "Barat laut",
+      "avoidColor": "Kuning, putih",
+      "direction": "Tenggara",
       "keyword": "Daya dorong"
     },
     "wed": {
       "name": "Rabu (siang)",
       "planet": "Merkurius",
       "color": "Hijau",
-      "avoidColor": "Merah muda, oranye",
-      "direction": "Barat daya",
+      "avoidColor": "Merah muda",
+      "direction": "Selatan",
       "keyword": "Pandai bicara"
     },
     "wedNight": {
       "name": "Rabu (malam)",
       "planet": "Rahu",
-      "color": "Hijau tua",
-      "avoidColor": "Emas, oranye",
-      "direction": "Barat",
+      "color": "Abu-abu",
+      "avoidColor": "Oranye",
+      "direction": "Barat laut",
       "keyword": "Kejutan"
     },
     "thu": {
       "name": "Kamis",
       "planet": "Jupiter",
       "color": "Oranye",
-      "avoidColor": "Hitam",
+      "avoidColor": "Ungu, hitam",
       "direction": "Barat",
       "keyword": "Keandalan"
     },
@@ -168,7 +168,7 @@
       "name": "Jumat",
       "planet": "Venus",
       "color": "Biru muda",
-      "avoidColor": "Hijau tua",
+      "avoidColor": "Abu-abu, hitam",
       "direction": "Utara",
       "keyword": "Pesona"
     },
@@ -176,7 +176,7 @@
       "name": "Sabtu",
       "planet": "Saturnus",
       "color": "Ungu",
-      "avoidColor": "Biru muda",
+      "avoidColor": "Hijau",
       "direction": "Barat daya",
       "keyword": "Ketahanan"
     }

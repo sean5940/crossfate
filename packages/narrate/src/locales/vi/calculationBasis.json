@@ -19,6 +19,5 @@
     "next_day": "Nếu giờ sinh sau khi chỉnh nằm trong khoảng 23 giờ đến nửa đêm, ngày trong Tứ Trụ vẫn là ngày hôm đó, còn giờ sinh được tính là giờ đầu tiên của ngày hôm sau.",
     "same_day": "Nếu giờ sinh sau khi chỉnh nằm trong khoảng 23 giờ đến nửa đêm, cả ngày lẫn giờ sinh trong Tứ Trụ đều được tính theo ngày hôm đó."
   },
-  "thaiSource": "Màu nên tránh của người sinh thứ Ba và thứ Tư lấy theo một bài viết trên trang Wongnai của Thái Lan.",
-  "thaiSourceGap": "Một số hướng may mắn chưa tìm được nguồn nên chúng tôi giữ giá trị cũ."
+  "thaiSource": "Màu nên tránh lấy theo một bài viết trên báo Thairath của Thái Lan. Hướng may mắn là hướng ứng với từng thứ trong chiêm tinh Thái."
 }
