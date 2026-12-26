@@ -319,10 +319,10 @@ export function sanitizeEventParams<E extends AnalyticsEventName>(
 }
 
 /**
- * 아이디가 따라붙는 경로 키워드다. `r` 은 신년 공유, `s` 는 뽑기 공유다.
+ * 아이디가 따라붙는 경로 키워드다. `r` 은 신년 공유, `s` 는 뽑기 공유, `wish` 는 소원지의 열쇠다.
  * 이 목록 밖 경로의 아이디는 지우지 못한다. 새 쪽을 만들면 `page-url-ids.test.ts` 가 떨어져 알려 준다.
  */
-const ID_FOLLOWS = new Set(["result", "match", "group", "report", "checkout", "payment", "invite", "r", "s", "bell"]);
+const ID_FOLLOWS = new Set(["result", "match", "group", "report", "checkout", "payment", "invite", "r", "s", "bell", "wish"]);
 
 export function sanitizePageUrl(href: string, siteOrigin: string): string {
   if (href === "") return "";

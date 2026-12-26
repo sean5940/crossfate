@@ -18,6 +18,13 @@
 
 const BEACON_SRC = "https://static.cloudflareinsights.com/beacon.min.js";
 
+/**
+ * 비컨을 붙이지 않는 쪽이다. 소원지 한 장(`/wish/<열쇠>`)과 소원지 쓰기(`/bell/wish`)이고 언어 접두어가 붙어도 같다.
+ * 비컨은 쪽 주소와 바로 앞 쪽 주소를 그대로 보낸다. 열쇠를 아는 사람은 접어서 건 글까지 읽으므로 앞 주소도 본다.
+ */
+const WISH_PAGE = /\/wish(\/|$)/;
+const WISH_KEY = /\/wish\/./;
+
 /** 문자열을 스크립트 안의 JS 문자열로 넣는다. `<` 를 막아 `</script>` 로 끊기지 않게 한다. */
 function jsString(value: string): string {
   return JSON.stringify(value).replace(/</g, "\\u003c");
@@ -37,7 +44,7 @@ export function beaconLoaderScript(
   }
   const config = JSON.stringify({ token });
   return (
-    `if(location.hostname===${jsString(siteHost)}){` +
+    `if(location.hostname===${jsString(siteHost)}&&!${WISH_PAGE}.test(location.pathname)&&!${WISH_KEY}.test(document.referrer)){` +
     `var s=document.createElement("script");s.defer=true;s.src=${jsString(BEACON_SRC)};` +
     `s.setAttribute("data-cf-beacon",${jsString(config)});document.head.appendChild(s)}`
   );
