@@ -185,7 +185,7 @@ export function DdiGreetings({
             >
               {greetings[kind]}
             </p>
-            <DdiGreetingSend text={greetings[kind]} path={path} words={{ send, copy, copied, copyFailed }} uxKey={uxKey(`greeting_${kind}`)} />
+            <DdiGreetingSend text={greetings[kind]} path={path} words={{ send, copy, copied, copyFailed }} uxKey={uxKey(`greeting_${kind}`)} longWords={locale === "th" || locale === "zh-hant"} />
             {card === null ? null : (
               <Link
                 href={`${card.path}${cardHash({ slug, to: kind })}`}
