@@ -4,11 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
 import type { D1Database } from "@/lib/db/d1";
 import { wishSetCookieValue } from "@/lib/ownership";
+import { refundWindowLastSecond } from "@/server/refund/decide-refund";
 
 import { createD1PaidWishStore } from "../d1-wish-store";
 import { handlePray, handleReadLine, handleReadWish, handleReport, handleTakeDown } from "../room";
 import { confirmWish } from "../settle";
 import type { PaidWishStore } from "../wish-store";
+import { refundUntil } from "../view";
 import { NOW, OWN, READY, WISH, depsOf, minutes, startWish } from "./support";
 
 vi.mock("server-only", () => ({}));
@@ -111,7 +113,22 @@ describe("보이는 규칙", () => {
     await set("down_by = 'operator', down_reason = 6, body = null");
     expect((await read("mine")).reason).toBe(6);
     await store.refund(WISH.paymentId, minutes(9));
-    expect(await read("mine")).toMatchObject({ state: "refunded", reason: null, receipt: null });
+    expect(await read("mine")).toMatchObject({ state: "refunded", reason: 6, receipt: null });
+  });
+
+  it("쓴 사람이 메일로 환불받으면 까닭이 없다", async () => {
+    await hang(OWN, true);
+    await store.refund(WISH.paymentId, minutes(9));
+    expect(await read("mine")).toMatchObject({ state: "refunded", reason: null });
+  });
+
+  it("환불 기한은 낸 날과 걸린 날 가운데 늦은 날부터 센다", () => {
+    const until = (paidAt: string, hungAt: string | null) => refundUntil(new Date(paidAt).toISOString(), hungAt === null ? null : new Date(hungAt).toISOString());
+    const same = until("2027-01-20T23:59:30+09:00", "2027-01-20T23:59:50+09:00");
+    expect(same).toBe(new Date("2027-01-27T23:59:59+09:00").toISOString());
+    expect(same).toBe(refundWindowLastSecond(new Date("2027-01-20T23:59:30+09:00")).toISOString());
+    expect(until("2027-01-20T23:59:30+09:00", "2027-01-21T00:00:10+09:00")).toBe(new Date("2027-01-28T23:59:59+09:00").toISOString());
+    expect(until("2027-01-20T00:00:00+09:00", null)).toBe(new Date("2027-01-27T23:59:59+09:00").toISOString());
   });
 
   it("웹훅이 환불 시각만 적었어도 내려간 것으로 본다", async () => {

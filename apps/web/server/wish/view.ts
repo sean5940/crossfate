@@ -52,10 +52,10 @@ export type WishSheet =
   | (WishSheetCommon & {
       mine: true;
       state: WishOwnerState;
-      /** 펴지 않았거나 내린 까닭의 번호다. */
+      /** 펴지 않았거나 내린 까닭의 번호다. 운영자가 내린 뒤 환불했어도 남는다. */
       reason: number | null;
       /** 계약 내용에 쓴다. 결제가 확인되지 않았거나 환불했으면 null 이다. */
-      receipt: { paymentId: string; paidAt: string } | null;
+      receipt: { paymentId: string; paidAt: string; refundUntil: string } | null;
     })
   | (WishSheetCommon & { mine: false; state: WishGuestState });
 
@@ -75,6 +75,20 @@ function guestState(wish: WishRecord, over: boolean): WishGuestState {
   return isLinkHidden(wish) ? "hidden" : "readable";
 }
 
+const KST_MS = 9 * 3_600_000;
+const DAY_MS = 24 * 3_600_000;
+
+/** 까닭을 묻지 않고 돌려주는 끝이다. 낸 날과 걸린 날 가운데 늦은 날의 다음 날부터 이레째 밤 11시 59분 59초(한국)다. */
+export function refundUntil(paidAt: string, hungAt: string | null): string {
+  const later = Math.max(Date.parse(paidAt), hungAt === null ? 0 : Date.parse(hungAt));
+  return new Date((Math.floor((later + KST_MS) / DAY_MS) + 8) * DAY_MS - KST_MS - 1000).toISOString();
+}
+
+function reasonOf(state: WishOwnerState, { reviewReason, downBy, downReason }: WishRecord): number | null {
+  if (state === "declined") return reviewReason;
+  return state === "removed" || (state === "refunded" && downBy === "operator") ? downReason : null;
+}
+
 /** 소원지 한 장의 응답이다. 열쇠는 싣지 않는다. 결제 번호는 쓴 사람에게만 준다. */
 export function sheetOf(wish: WishRecord, mine: boolean, now: Date): WishSheet {
   const over = now >= WISH_LINE_END;
@@ -90,7 +104,7 @@ export function sheetOf(wish: WishRecord, mine: boolean, now: Date): WishSheet {
     mine,
     state,
     body: wish.body,
-    reason: state === "declined" ? wish.reviewReason : state === "removed" ? wish.downReason : null,
-    receipt: purchase === null || purchase.refundedAt !== null ? null : { paymentId: wish.paymentId, paidAt: purchase.paidAt },
+    reason: reasonOf(state, wish),
+    receipt: purchase === null || purchase.refundedAt !== null ? null : { paymentId: wish.paymentId, paidAt: purchase.paidAt, refundUntil: refundUntil(purchase.paidAt, wish.hungAt) },
   };
 }
