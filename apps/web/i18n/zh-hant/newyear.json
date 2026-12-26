@@ -60,7 +60,10 @@
       "yearOnlyButton": "改用出生日期看",
       "yearOnlyDdi": "如果是1月到2月初出生，生肖可能要算前一年的。",
       "crossTitle": "也想看看個人運勢嗎？",
-      "crossButton": "去看個人運勢"
+      "crossButton": "去看個人運勢",
+      "friendsTitle": "朋友裡，誰跟你最合得來？",
+      "friendsBody": "朋友們填上生日後，你會看到休假出去玩、旅行花錢、說心裡話的時候，誰跟你最合。",
+      "friendsButton": "建立給朋友的連結"
     },
     "share": {
       "title": "分享結果",

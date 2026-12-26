@@ -18,6 +18,7 @@ import { NewyearCrossLink } from "@/components/newyear/NewyearCrossLink";
 import { NewyearEntryLink } from "@/components/newyear/NewyearEntryLink";
 import { NewyearExplain } from "@/components/newyear/NewyearExplain";
 import { NewyearFamilyLink } from "@/components/newyear/NewyearFamilyLink";
+import { NewyearFriendsLink } from "@/components/newyear/NewyearFriendsLink";
 import { NewyearBar, NewyearHead } from "@/components/newyear/NewyearHead";
 import { NewyearMonths } from "@/components/newyear/NewyearMonths";
 import { NewyearShareActions } from "@/components/newyear/NewyearShareActions";
@@ -135,6 +136,7 @@ export function NewyearResultSheet({
           ) : (
             <NewyearMonths locale={locale} months={tojeong.months} tracked={!shared} />
           )}
+          <NewyearFriendsLink locale={locale} uxKey={uxKey("friends")} className="mt-0.5" />
           <NewyearFamilyLink locale={locale} uxKey={uxKey("family")} className="mt-0.5" />
         </div>
       </div>

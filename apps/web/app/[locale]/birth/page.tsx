@@ -84,6 +84,7 @@ export default async function BirthPage({ params, searchParams }: PageProps) {
                 minAge={minAge}
                 underAgeNotice={minAge === null ? undefined : underAgeNoticeText(minAge, ui.errors)}
                 extraFields={<StartIntentField intent={intent} />}
+                carriesNewyear
                 // 받는 항목과 목적과 보관 기간과 해외 보관 사실을 넣기 전에 알린다.
                 summary={
                   <PrivacySummary

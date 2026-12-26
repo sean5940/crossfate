@@ -82,6 +82,8 @@
     "leapMonthNote": "(this doesn't apply to most people)",
     "date": "Date of birth",
     "dateHint": "8 digits ({calendar}) · March 15, 1994 → 19940315",
+    "carried": "We filled in the birthday from your new year reading. If it isn't yours, change it.",
+    "carriedLunar": "We filled in the lunar birthday from your new year reading. If it isn't yours, change it.",
     "time": "Time of birth",
     "unknownTime": "I don't know",
     "timeHint": "4 digits, 24-hour clock · 9:30 AM → 0930",

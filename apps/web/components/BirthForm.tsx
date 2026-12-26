@@ -9,6 +9,7 @@ import { fmt } from "@/i18n/format";
 import { missingBirthConsents, type BirthConsentField } from "@/lib/birth-consent";
 import { offersLunar } from "@/lib/geo/place";
 import { formatBirthDate, formatBirthTime } from "@/lib/inputFormat";
+import type { CarriedBirth } from "@/lib/newyear/stored-input";
 import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
 
 import { BirthConsent, type BirthConsentProps } from "./forms/BirthConsent";
@@ -21,6 +22,16 @@ import { Button } from "./ui/Button";
 import { FIELD_CLASS, FIELD_ERROR_CLASS, choiceClass } from "./ui/Field";
 
 const HINT = `mt-1.5 ${KR_CAPTION} text-(--kr-text-muted)`;
+
+/**
+ * 사람이 고쳐 버린 옮겨 온 값이다. 뒤로 돌아와 폼이 새로 그려져도 같은 값을 다시 채우지 않는다.
+ * 사람이 칸을 고칠 때만 바뀌므로 서버에서는 늘 null 이다. 새로 고치면 잊는다.
+ */
+let correctedBirth: CarriedBirth | null = null;
+
+function isSameBirth(a: CarriedBirth, b: CarriedBirth | null): boolean {
+  return b !== null && a.date === b.date && a.calendar === b.calendar && a.leap === b.leap;
+}
 
 interface Props {
   /** 넘기지 않으면 감싼 `InviteFormClient` 가 건넨 제출 동작을 쓴다. */
@@ -42,6 +53,8 @@ interface Props {
    * `submit` 은 버튼에, `submitText` 는 버튼 안 글자에 단다. 한 요소에 Key 를 둘 달 수 없어 옛 Key 를 글자로 옮길 때 쓴다.
    */
   uxKeys?: { form?: string; field?: string; date?: string; place?: string; submit?: string; submitText?: string; error?: string };
+  /** 이 탭에서 신년 운세에 넣은 생년월일을 날짜 칸에 옮겨 둔다. 자기 결과를 만드는 화면에서만 켠다. */
+  carriesNewyear?: boolean;
   /** 폼 안에 더 실을 칸(시작 표시 숨은 칸). 넘기지 않으면 그리지 않는다. */
   extraFields?: ReactNode;
   /** 폼의 첫 자식으로 둘 폼 제목. 넘기지 않으면 그리지 않는다. */
@@ -71,6 +84,7 @@ export function BirthForm({
   nicknameHint,
   waitHint,
   uxKeys,
+  carriesNewyear = false,
   extraFields,
   heading,
   summary,
@@ -89,6 +103,20 @@ export function BirthForm({
   const errorRef = useRef<HTMLParagraphElement>(null);
   // 만세력·오늘의 일진·택일이 있는 언어에서만 옮긴다. 초대받은 사람의 폼은 개인 결과 폼이 아니라 옮기지 않는다.
   const carriesBirth = isAppLocale(locale) && !inviterId;
+  // 날짜 칸의 값이 신년 운세에서 옮겨 온 그대로인지다.
+  const [carried, setCarried] = useState(false);
+  const [calendar, setCalendar] = useState("solar");
+  const [leapMonth, setLeapMonth] = useState(false);
+  // 신년 운세에서 옮겨 온 값이다. 달력까지 옮겨 온 그대로인 동안 `calendarCarriedRef` 가 켜져 있다.
+  const carriedBirthRef = useRef<CarriedBirth | null>(null);
+  const calendarCarriedRef = useRef(false);
+  /** 옮겨 온 날짜를 버리면 달력도 버린다. 남겨 두면 새로 친 양력 날짜가 음력으로 저장된다. */
+  const dropCarriedCalendar = () => {
+    if (!calendarCarriedRef.current) return;
+    calendarCarriedRef.current = false;
+    setCalendar("solar");
+    setLeapMonth(false);
+  };
   const [state, formAction, pending] = useActionState<FormState, FormData>(
     async (prev, formData) => {
       const carrying = carriesBirth ? import("@/lib/date-tools/carry-birth").catch(() => null) : null;
@@ -107,6 +135,10 @@ export function BirthForm({
         : null;
       if (wrong) {
         wrong.value = "";
+        if (wrong === dateRef.current) {
+          setCarried(false);
+          dropCarriedCalendar();
+        }
         wrong.focus();
       }
       return next;
@@ -115,10 +147,36 @@ export function BirthForm({
   );
   const [unknownTime, setUnknownTime] = useState(false);
   const [gender, setGender] = useState("");
-  const [calendar, setCalendar] = useState("solar");
   const [missingConsents, setMissingConsents] = useState<readonly BirthConsentField[]>([]);
   // 한 요소에 Key 를 하나만 달 수 있어 나이 거절일 때는 나이 안내 Key 가 오류 Key 를 대신한다.
   const isUnderAge = minAge != null && underAgeNotice !== undefined && state.error === underAgeNotice;
+
+  // 첫 그림은 서버와 같아야 해서 화면이 열린 뒤에 채운다. 사람이 먼저 적은 값은 덮지 않는다.
+  useEffect(() => {
+    if (!carriesNewyear) return;
+    let live = true;
+    void import("@/lib/newyear/stored-input")
+      .then(({ readCarriedBirth }) => {
+        const field = dateRef.current;
+        const birth = readCarriedBirth(locale);
+        if (!live || field === null || field.value !== "" || birth === null) return;
+        // 사람이 칸에 들어와 있으면 치던 글에 끼어들지 않는다.
+        if (document.activeElement === field || isSameBirth(birth, correctedBirth)) return;
+        // 달력을 고르지 못하는 언어에서는 음력 날짜를 고칠 길이 없다.
+        if (birth.calendar === "lunar" && !offersLunar(locale)) return;
+        field.value = birth.date;
+        setCalendar(birth.calendar);
+        setLeapMonth(birth.leap);
+        setCarried(true);
+        carriedBirthRef.current = birth;
+        calendarCarriedRef.current = true;
+      })
+      // 이 파일을 받지 못하면 빈 폼으로 둔다.
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [carriesNewyear, locale]);
 
   // 칸을 짚지 않는 오류는 누른 단추 바로 아래에 알린다. 실패할 때마다 그 글로 옮겨 가 아래 막대에 가리지 않고 다시 읽히게 한다.
   const failedWhole = state.error !== undefined && state.errorField === undefined;
@@ -179,13 +237,24 @@ export function BirthForm({
               // 칸을 벗어난 뒤에만 다듬는다. 첫 렌더 값은 서버와 같다.
               e.currentTarget.value = formatBirthDate(e.currentTarget.value);
             }}
+            onPaste={(e) => {
+              // 모두 골라 붙여 넣으면 칸이 비는 때 없이 다른 날짜가 된다.
+              const { selectionStart, selectionEnd, value } = e.currentTarget;
+              if (selectionStart === 0 && selectionEnd === value.length) dropCarriedCalendar();
+            }}
+            onChange={(e) => {
+              setCarried(false);
+              if (carriedBirthRef.current !== null) correctedBirth = carriedBirthRef.current;
+              // 해만 남거나 그보다 적게 남으면 다른 날짜를 새로 치는 것으로 본다. 달이나 날만 고칠 때는 음력을 둔다.
+              if (e.currentTarget.value.replace(/\D/g, "").length <= 4) dropCarriedCalendar();
+            }}
             aria-invalid={state.errorField === "date"}
-            aria-describedby={state.errorField === "date" ? "birth-error" : undefined}
+            aria-describedby={state.errorField === "date" ? "birth-error" : carried ? "birth-carried" : undefined}
             className={`mt-1.5 ${FIELD_CLASS}`}
             placeholder="19940315"
           />
-          <p className={HINT}>
-            {fmt(t.dateHint, { calendar: calendar === "lunar" ? t.lunar : t.solar })}
+          <p id={carried ? "birth-carried" : undefined} className={HINT}>
+            {carried ? (calendar === "lunar" ? t.carriedLunar : t.carried) : fmt(t.dateHint, { calendar: calendar === "lunar" ? t.lunar : t.solar })}
           </p>
         </div>
       </div>
@@ -246,7 +315,12 @@ export function BirthForm({
                 name="calendar"
                 value={opt.value}
                 checked={calendar === opt.value}
-                onChange={() => setCalendar(opt.value)}
+                onChange={() => {
+                  calendarCarriedRef.current = false;
+                  setCarried(false);
+                  setCalendar(opt.value);
+                  setLeapMonth(false);
+                }}
                 className="sr-only"
               />
               {opt.label}
@@ -259,6 +333,11 @@ export function BirthForm({
             <input
               type="checkbox"
               name="leapMonth"
+              checked={leapMonth}
+              onChange={(e) => {
+                calendarCarriedRef.current = false;
+                setLeapMonth(e.target.checked);
+              }}
               className="size-5 shrink-0 accent-(--kr-text)"
             />
             <span>
