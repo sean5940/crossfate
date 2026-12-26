@@ -196,3 +196,11 @@ it("번체 화면은 타이베이와 신베이의 도시에 지금 쓰지 않는
   const cities = citiesOf(taiwan as unknown as CityBase, taiwanZhHant);
   expect(cities.filter(({ keys }) => /^(?:taipei|new taipei city|banqiao district)\b/.test(keys[1] ?? "")).map(({ admin }) => admin)).toEqual(["", "", ""]);
 });
+
+// 차례대로 타이베이, 타이중, 타이난, 타이둥이다. 대만 사람은 첫 글자를 두 가지로 적는다.
+it.each([["\u5317", "Taipei"], ["\u4e2d", "Taichung"], ["\u5357", "Tainan"], ["\u6771", "Taitung"]])("번체로 친 대만 큰 도시는 첫 글자를 어느 꼴로 적어도 찾는다: %s", (rest, english) => {
+  const cities = citiesOf(taiwan as unknown as CityBase, taiwanZhHant);
+  for (const first of ["\u53f0", "\u81fa"]) {
+    expect(searchCities(cities, first + rest)[0]?.keys[1], first + rest).toMatch(new RegExp(`^${english}`, "i"));
+  }
+});
