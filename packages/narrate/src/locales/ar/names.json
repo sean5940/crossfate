@@ -120,7 +120,7 @@
       "name": "الأحد",
       "planet": "الشمس",
       "color": "الأحمر",
-      "avoidColor": "الأزرق",
+      "avoidColor": "الأزرق السماوي والأزرق",
       "direction": "الشمال الشرقي",
       "keyword": "الحضور"
     },
@@ -136,31 +136,31 @@
       "name": "الثلاثاء",
       "planet": "المريخ",
       "color": "الوردي",
-      "avoidColor": "الأبيض والكريمي",
-      "direction": "الشمال الغربي",
+      "avoidColor": "الأصفر والأبيض",
+      "direction": "الجنوب الشرقي",
       "keyword": "الاندفاع"
     },
     "wed": {
       "name": "الأربعاء (نهارًا)",
       "planet": "عطارد",
       "color": "الأخضر",
-      "avoidColor": "الوردي والبرتقالي",
-      "direction": "الجنوب الغربي",
+      "avoidColor": "الوردي",
+      "direction": "الجنوب",
       "keyword": "الفصاحة"
     },
     "wedNight": {
       "name": "الأربعاء (ليلًا)",
       "planet": "راهو",
-      "color": "الأخضر الداكن",
-      "avoidColor": "الذهبي والبرتقالي",
-      "direction": "الغرب",
+      "color": "الرمادي",
+      "avoidColor": "البرتقالي",
+      "direction": "الشمال الغربي",
       "keyword": "المفاجأة"
     },
     "thu": {
       "name": "الخميس",
       "planet": "المشتري",
       "color": "البرتقالي",
-      "avoidColor": "الأسود",
+      "avoidColor": "البنفسجي والأسود",
       "direction": "الغرب",
       "keyword": "الثقة"
     },
@@ -168,7 +168,7 @@
       "name": "الجمعة",
       "planet": "الزهرة",
       "color": "الأزرق السماوي",
-      "avoidColor": "الأخضر الداكن",
+      "avoidColor": "الرمادي والأسود",
       "direction": "الشمال",
       "keyword": "الجاذبية"
     },
@@ -176,7 +176,7 @@
       "name": "السبت",
       "planet": "زحل",
       "color": "البنفسجي",
-      "avoidColor": "الأزرق السماوي",
+      "avoidColor": "الأخضر",
       "direction": "الجنوب الغربي",
       "keyword": "الصمود"
     }

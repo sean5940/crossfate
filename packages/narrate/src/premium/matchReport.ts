@@ -121,7 +121,7 @@ function sharedItems(
   const nb = thaiDayNames(db.key, locale);
 
   // 한쪽이 피해야 할 색이 다른 쪽의 행운 색이면 그건 함께 쓸 수 없다.
-  // 피할 색이 둘인 요일은 "분홍·주황"처럼 가운뎃점으로 묶여 있다.
+  // 피할 색이 둘인 요일은 "하늘색·파랑"처럼 가운뎃점으로 묶여 있다.
   const aBlocked = db.avoidColor.split("·").includes(da.color);
   const bBlocked = da.avoidColor.split("·").includes(db.color);
   const conflict = aBlocked || bBlocked;
