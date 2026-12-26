@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import sitemap from "../../../app/sitemap";
 import { getGuideArticles } from "../../guides/guide-source";
-import { DDI_HUB_UPDATED, DDI_STORY_UPDATED } from "../../newyear/ddi-story";
+import { ddiHubUpdated, DDI_STORY_UPDATED } from "../../newyear/ddi-story";
 import { buildSitemap } from "../sitemap-entries";
 
 const ORIGIN = "https://crossfate.app";
@@ -38,7 +38,7 @@ describe("사이트맵 항목", () => {
     const ddi = entries.filter((e) => /\/newyear\/ddi(\/|$)/.test(e.url));
     const dated = ddi.filter((e) => "lastModified" in e);
     expect(dated.map((e) => e.url)).toHaveLength(2 * (12 + 1));
-    for (const e of dated) expect(e.lastModified, e.url).toBe(e.url.endsWith("/newyear/ddi") ? DDI_HUB_UPDATED : DDI_STORY_UPDATED.ko);
+    for (const e of dated) expect(e.lastModified, e.url).toBe(e.url.endsWith("/newyear/ddi") ? ddiHubUpdated("ko") : DDI_STORY_UPDATED.ko);
     const others = entries.filter((e) => !guideEntries.includes(e) && !dated.includes(e));
     expect(others.length).toBeGreaterThan(0);
     for (const e of others) expect("lastModified" in e, e.url).toBe(false);

@@ -16,7 +16,7 @@ import { ZodiacEntry } from "@/components/zodiac/ZodiacEntry";
 import { TojeongLink } from "@/components/newyear/TojeongLink";
 import type { NewyearLocale } from "@/i18n/newyear-locales";
 import { DDI_SLUGS, ddiBirthYears, NEWYEAR_TARGET_YEAR, targetYearStage, type DdiSlug } from "@/server/newyear/constants";
-import { DDI_HUB_UPDATED, ddiStoryCopy, joinSentences, updatedText, type DdiStory } from "@/server/newyear/ddi-story";
+import { ddiHubUpdated, ddiStoryCopy, joinSentences, updatedText, type DdiStory } from "@/server/newyear/ddi-story";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
 import { newyearDdiPagePath, newyearInputPath } from "@/server/newyear/paths";
 import { newyearTexts } from "@/server/newyear/texts";
@@ -25,6 +25,7 @@ export function NewyearDdiHub({ locale, stories, now }: { locale: NewyearLocale;
   const { hub } = ddiStoryCopy(locale);
   const { result } = newyearCopy(locale);
   const texts = newyearTexts(locale);
+  const updated = ddiHubUpdated(locale);
   const note = texts.ddiYearReading(0, NEWYEAR_TARGET_YEAR, targetYearStage(0), false);
   return (
     <div className="relative">
@@ -64,7 +65,7 @@ export function NewyearDdiHub({ locale, stories, now }: { locale: NewyearLocale;
               {hub.listTitle}
             </h2>
             <p className={`${KR_CAPTION} mt-1 text-(--kr-text-muted)`}>
-              <time dateTime={DDI_HUB_UPDATED}>{updatedText(locale, DDI_HUB_UPDATED)}</time>
+              <time dateTime={updated}>{updatedText(locale, updated)}</time>
             </p>
           </KrPiece>
           {DDI_SLUGS.map((slug, branch) => {
