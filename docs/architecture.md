@@ -224,7 +224,7 @@ crossfate/
 - 1,000원 소원지(`/bell/wish` 에서 쓰고 `/wish/<열쇠>` 에서 본다): 한국어에만 있고 2027년 1월 8일부터 2월 14일 밤 11시까지 판다. 상품 값과 날짜는 `apps/web/lib/wish/product.ts`, 화면은 `apps/web/components/wish/`, 서버는 `apps/web/server/wish/` 다.
   - 스위치는 둘이다(`apps/web/server/wish/switch.ts`). `WISH_SALES` 가 `on` 이고 파는 때여야 판다. `WISH_OWN_OPEN` 은 고쳐 쓴 글을 펴서 거는 일만 켠다. 둘 다 비밀값으로 넣고 요청마다 읽는다. `WISH_SALES` 를 꺼도 이미 걸린 소원지의 보기·같이 빌기·신고·내리기·환불·새벽 청소는 그대로 돈다.
   - 표는 `0017_bell_paid_wishes.sql` 의 `bell_paid_wishes` 다. 저장소는 메모리·D1 두 구현이 같은 의미를 지킨다. 로컬 `next dev` 는 메모리를 써서 서버를 끄면 사라진다. 누가 빌었고 누가 신고했는지는 남기지 않는다.
-  - 돈은 `apps/web/server/wish/settle.ts` 의 `confirmWish` 하나가 확인하고 건다. 화면·모바일 복귀·웹훅·새벽 청소가 모두 이 함수를 부른다. 구매 행은 상품 id `bell-wish` 로 남고 `ProductId`(리포트 상품)에는 넣지 않는다.
+  - 돈은 `apps/web/server/wish/settle.ts` 의 `settleWishPayment` 하나가 확인하고 건다. 웹훅은 바로 부르고 화면·모바일 복귀·새벽 청소는 포트원에 먼저 묻는 `confirmWish` 를 거친다. 구매 행은 상품 id `bell-wish` 로 남고 `ProductId`(리포트 상품)에는 넣지 않는다.
   - 열쇠가 든 주소를 아는 사람은 글을 읽는다. 그래서 열쇠와 글을 로그·분석·화면 HTML·문서 제목·공유 카드에 싣지 않는다. 줄에는 번호만 나간다. 시험은 `server/wish/__tests__/log-leak.test.ts`·`view.test.ts` 와 `components/wish/__tests__/wish-pages.test.tsx` 다.
   - 같이 빌기는 접속 주소와 종이 한 장마다 1분에 5번까지 받는다(바인딩 `PRAY_GUARD`).
   - 운영자는 `scripts/ops/wish.mjs` 로 신고된 글과 기다리는 글을 읽고 내린다. 쓰는 법은 그 파일 머리말에 있다. 아침 알림을 launchd 로 걸 때는 링크가 아닌 실제 경로를 쓰고 `StandardOutPath` 를 두지 않는다.
