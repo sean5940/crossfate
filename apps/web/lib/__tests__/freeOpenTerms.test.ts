@@ -25,6 +25,7 @@ import {
   FREE_OPEN_TERMS_EFFECTIVE_DATE,
   TERMS_EFFECTIVE_DATE,
   TERMS_NOTICE_LEAD_DAYS,
+  WISH_SLIP_TERMS_EFFECTIVE_DATE,
   legalDateText,
   legalDocs,
 } from "../legal";
@@ -58,7 +59,8 @@ const BEFORE_NOTICE = at(-TERMS_NOTICE_LEAD_DAYS - 1, "23:59:59");
 const NOTICE_FIRST = at(-TERMS_NOTICE_LEAD_DAYS, "00:00:00");
 const NOTICE_LAST = at(-1, "23:59:59");
 const EFFECTIVE = at(0, "00:00:00");
-const LONG_AFTER = at(90, "12:00:00");
+/** 다음 개정(1,000원 소원지)을 알리기 직전이다. 그 뒤는 `wishSlipTerms.test.ts` 가 본다. */
+const BEFORE_NEXT_NOTICE = `${shiftDate(WISH_SLIP_TERMS_EFFECTIVE_DATE, -TERMS_NOTICE_LEAD_DAYS - 1)}T23:59:59+09:00`;
 
 const UPCOMING_ID = 'id="upcoming-version"';
 const NOTICE_START: Record<Lang, string> = {
@@ -156,7 +158,7 @@ describe("적용일 앞뒤의 약관 화면", () => {
   it.each(
     PAGES.flatMap(([locale, slug]) => [
       [locale, slug, "적용일 0시", EFFECTIVE] as const,
-      [locale, slug, "석 달 뒤", LONG_AFTER] as const,
+      [locale, slug, "다음 개정을 알리기 직전", BEFORE_NEXT_NOTICE] as const,
     ]),
   )("%s %s: %s에는 새 판이 본문이고 지금 판은 이전 판에 남는다", async (locale, slug, _, now) => {
     const html = await legal(locale, slug, now);
@@ -168,7 +170,8 @@ describe("적용일 앞뒤의 약관 화면", () => {
     expect(body).not.toMatch(PRICE_TALK[locale]);
     expect(body).not.toMatch(/[{}]/);
     expect(plain(html)).not.toContain(NOTICE_START[locale]);
-    expect(html).not.toContain(UPCOMING_ID);
+    // 미리 보기 접힘에는 다음 개정 판만 남는다.
+    expect(upcomingOf(html)).toContain(legalDateText(locale, WISH_SLIP_TERMS_EFFECTIVE_DATE));
     expect(previousOf(html)).toContain(headings.old);
     expect(previousOf(html)).toContain(legalDateText(locale, TERMS_EFFECTIVE_DATE));
   });

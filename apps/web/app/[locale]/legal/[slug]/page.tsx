@@ -136,7 +136,8 @@ export default async function LegalPage({ params }: Params) {
   const reactionItem = isPrivacy ? (
     <ReactionPrivacyItem messages={reactionPrivacyMessagesAt(locale, doc.updatedAt)} clauseNumberPrefix={`${reactionAt + 1}. `} />
   ) : null;
-  const asApplied = (version: LegalVersion) => (editionKey ? versionAsApplied(editionKey, doc.slug, version) : version);
+  const asApplied = (version: LegalVersion, options?: { upcoming: boolean }) =>
+    editionKey ? versionAsApplied(editionKey, doc.slug, version, options) : version;
   const clauseNumber = (i: number) => i + 1 + (reactionAt >= 0 && i >= reactionAt ? 1 : 0);
   const Body = common ? LegalBody : PlainBody;
 
@@ -228,14 +229,14 @@ export default async function LegalPage({ params }: Params) {
 
       {upcoming && doc.upcomingLabel && (
         <div id={UPCOMING_VERSION_ANCHOR}>
-          <PreviousVersions label={doc.upcomingLabel} versions={[asApplied(upcoming)]} />
+          <PreviousVersions label={doc.upcomingLabel} versions={[asApplied(upcoming, { upcoming: true })]} />
         </div>
       )}
 
       {doc.previousLabel && doc.previous && doc.previous.length > 0 && (
         <PreviousVersions
           label={doc.previousLabel}
-          versions={doc.previous.map(asApplied)}
+          versions={doc.previous.map((version) => asApplied(version))}
           openStepKeys={openStep && (doc.slug === REFUND_SLUG || doc.slug === TERMS_SLUG)}
         />
       )}
