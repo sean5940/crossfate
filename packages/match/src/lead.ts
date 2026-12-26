@@ -11,9 +11,9 @@ export type BoardAxis = "M1" | "M2" | "M3" | "M4" | "M5";
 export type ClosestAxis = Exclude<BoardAxis, "M1">;
 
 /** 값이 같을 때만 쓰는 차례다. 잘 맞는 일이 드문 갈래부터다. */
-const TIE_ORDER: readonly BoardAxis[] = ["M5", "M1", "M4", "M3", "M2"];
+export const TIE_ORDER: readonly BoardAxis[] = ["M5", "M1", "M4", "M3", "M2"];
 /** 잘 맞는 갈래가 없을 때 견주는 갈래다. 값이 같으면 앞의 것을 고른다. */
-const CLOSEST_ORDER: readonly ClosestAxis[] = ["M5", "M3", "M2", "M4"];
+export const CLOSEST_ORDER: readonly ClosestAxis[] = ["M5", "M3", "M2", "M4"];
 
 /** 둘이 함께 선 쪽이거나 서로 정반대다. 한 사람이라도 가운데면 `any` 다. */
 export type LeadSide = "positive" | "negative" | "opposite" | "any";

@@ -150,6 +150,9 @@ describe("다섯 가지", () => {
     expect(sumText(copy, even)).toBe("크게 부딪히는 데는 없어요. 연락에서 제일 비슷하고 돈에서 제일 달라요.");
     expect(sendText(copy, even)).toBe("두 사람 생일로 사주 궁합을 봤어요. 연락에서 제일 비슷하고 돈에서 제일 다르대요.");
     expect(sumText(copy, reading({ fits: [-0.2, 0.1, 0, 0.1, 0.05] }))).not.toContain(copy.short.M1);
+    // 값이 같으면 저장된 궁합의 총평과 같은 차례로 고른다.
+    expect(sumText(copy, reading({ fits: [0, 0, 0, 0.1, 0.1] }))).toContain("돈에서 제일 비슷하고 속마음에서 제일 달라요");
+    expect(sumText(copy, reading({}))).toContain("돈에서 제일 비슷하고 연락에서 제일 달라요");
   });
 });
 

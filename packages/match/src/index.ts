@@ -232,5 +232,5 @@ export function matchRead(a: CrossReading, b: CrossReading): MatchReading {
 
 export { sortByInterest };
 export { matchGrade, matchTier, toScore, type MatchGrade, type MatchTier } from "./score";
-export { pickLead, type BoardAxis, type ClosestAxis, type LeadFit, type LeadSide, type LeadWork, type MatchLead } from "./lead";
+export { CLOSEST_ORDER, pickLead, TIE_ORDER, type BoardAxis, type ClosestAxis, type LeadFit, type LeadSide, type LeadWork, type MatchLead } from "./lead";
 export { pickBoard, type BoardLine, type BoardPick, type BoardReading, type BoardSlot } from "./board";

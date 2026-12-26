@@ -1,12 +1,12 @@
 /** 셈한 값을 화면에 적는 글로 바꾼다. 서버가 그리는 보기와 브라우저의 답이 같은 글을 내야 해 순수 모듈로 둔다. */
 import type { ZodiacTie, ZodiacVerdict } from "@crossfate/engines/zodiac-match";
-import { matchGrade } from "@crossfate/match";
+import { CLOSEST_ORDER, matchGrade, TIE_ORDER } from "@crossfate/match";
 
 import { BRANCHES, ELEMENTS, STEM_ELEMENT, type SajuElement } from "@/content/date-tools/codes";
 import type { PairToolCopy } from "@/content/pair-match/types";
 import { fmt } from "@/i18n/format";
 
-import type { PairAxis, PairPerson, PairReading } from "./read";
+import type { PairAxis, PairAxisId, PairPerson, PairReading } from "./read";
 
 /** 「쉬는 날과 속마음과 돈」. 마지막 이름만 `listAnd` 로 잇는다. */
 export function joinNames(copy: Pick<PairToolCopy, "listAnd" | "listMore">, names: readonly string[]): string {
@@ -62,11 +62,13 @@ const clashesOf = (copy: PairToolCopy, axes: readonly PairAxis[]) => namesOf(cop
 /**
  * 다섯이 모두 가운데일 때 말할 가장 비슷한 칸과 가장 다른 칸이다.
  * 앞장서는 일(M1)은 다를수록 맞는 칸이라 비슷하다거나 다르다고 말하지 않는다.
+ * 값이 같으면 저장된 궁합의 총평과 같은 차례로 고른다.
  */
 function evenParts(copy: PairToolCopy, axes: readonly PairAxis[]) {
-  const alike = axes.filter(({ id }) => id !== "M1").sort((a, b) => b.fit - a.fit);
-  const nameAt = (index: number) => copy.short[alike.at(index)!.id];
-  return { near: nameAt(0), far: nameAt(-1) };
+  const fitOf = (axis: PairAxisId) => axes.find(({ id }) => id === axis)!.fit;
+  const near = [...CLOSEST_ORDER].sort((a, b) => fitOf(b) - fitOf(a))[0]!;
+  const far = TIE_ORDER.filter((id) => id !== "M1" && id !== near).sort((a, b) => fitOf(a) - fitOf(b))[0]!;
+  return { near: copy.short[near], far: copy.short[far] };
 }
 
 /** 굵은 한 줄의 재료다. 잘 맞는 것은 두 개까지, 부딪히는 것은 모두 적는다. */
