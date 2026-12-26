@@ -1,11 +1,11 @@
 {
   "titles": {
     "M1": "Ai là người dẫn dắt",
-    "M2": "Cách nghỉ ngơi",
+    "M2": "Cách trải qua ngày nghỉ",
     "M3": "Cách nói ra lòng mình",
     "M4": "Liên lạc và khoảng cách",
-    "M5": "Tiêu chuẩn chi tiêu",
-    "M6": "Mùa bận rộn của mỗi người"
+    "M5": "Cách tiêu tiền",
+    "M6": "Giai đoạn bận rộn của mỗi người"
   },
   "copy": {
     "M1": {
@@ -62,7 +62,7 @@
     "M4": {
       "high": {
         "headline": "Khoảng cách mong muốn giống nhau.",
-        "body": "Muốn gần nhau đến mức nào cũng khớp, nên hiếm khi buồn lòng vì chuyện liên lạc.",
+        "body": "Hai bạn muốn ở bên nhau nhiều như nhau, nên hiếm khi buồn lòng vì chuyện liên lạc.",
         "advice": "Chỗ này không cần lo."
       },
       "mid": {
@@ -78,7 +78,7 @@
     },
     "M5": {
       "high": {
-        "headline": "Hai bạn thấy đắt ở mức giá gần nhau.",
+        "headline": "Mức giá mà hai bạn thấy đắt gần như giống nhau.",
         "body": "Khi đi chợ hay chọn chỗ ở, hai bạn ít khi cãi nhau.",
         "advice": "Hãy cùng để dành từng chút và lên kế hoạch cho một chuyến đi."
       },
@@ -88,14 +88,14 @@
         "advice": "Khoản nào góp chung, hãy hỏi trước xem đến mức nào thì ổn."
       },
       "low": {
-        "headline": "Hai bạn thấy đắt ở mức giá khá khác nhau.",
-        "body": "Chỗ ở một người thấy ổn thì người kia lại thấy đắt.",
+        "headline": "Mức giá mà hai bạn thấy đắt khá khác nhau.",
+        "body": "Cùng một chỗ ở, người này thấy ổn mà người kia lại thấy đắt.",
         "advice": "Trước chuyến đi, hãy nói với nhau cả hai sẽ tiêu tối đa bao nhiêu. Lúc trả tiền sẽ dễ hơn."
       }
     },
     "M6": {
       "high": {
-        "headline": "Mùa bận của hai bạn trùng nhau.",
+        "headline": "Giai đoạn bận rộn của hai bạn trùng nhau.",
         "body": "Lúc bày việc mới và lúc nghỉ ngơi của hai bạn giống nhau. Rất hợp để cùng chuẩn bị điều gì đó.",
         "advice": "Hãy thử đặt chung một mục tiêu."
       },
@@ -190,14 +190,14 @@
   "card": {
     "fit": {
       "M1": "Dễ chọn chỗ đi",
-      "M2": "Hợp cách tận hưởng ngày nghỉ",
+      "M2": "Hợp cách trải qua ngày nghỉ",
       "M3": "Dễ nói ra lòng mình",
       "M4": "Hợp nhịp liên lạc",
       "M5": "Hợp cách tiêu tiền"
     },
     "best": {
       "M2": "Giống nhất ở ngày nghỉ",
-      "M3": "Giống nhất ở cách mở lời",
+      "M3": "Giống nhất ở cách tâm sự",
       "M4": "Giống nhất ở nhịp liên lạc",
       "M5": "Giống nhất ở cách tiêu tiền"
     },

@@ -4,7 +4,7 @@
     "weekdays": ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"],
     "monthDay": "{day} {month}",
     "monthDayWeekday": "{weekday}, {day} {month}",
-    "yearMonthDay": "{day} {month}, {year}",
+    "yearMonthDay": "{day} {month} năm {year}",
     "weekRange": "{start} đến {end}"
   },
   "homeScreen": "Hãy thêm trang này vào màn hình chính hoặc dấu trang để quay lại xem sau.",
@@ -20,7 +20,7 @@
   },
   "year": {
     "title": "Vận năm {year}",
-    "nextChange": "Vận năm sẽ đổi vào ngày 1 tháng 1, {year}, lúc 0 giờ theo giờ Hàn Quốc, tức 22 giờ tối hôm trước theo giờ Việt Nam.",
+    "nextChange": "Vận năm sẽ đổi vào ngày 1 tháng 1 năm {year}, lúc 0 giờ theo giờ Hàn Quốc, tức 22 giờ tối hôm trước theo giờ Việt Nam.",
     "deepTitle": "Luận giải chi tiết năm {year}",
     "pastHeading": "Những năm trước",
     "pastItem": "Năm {year}",
@@ -60,7 +60,7 @@
     "errorOffline": "Bạn đang không có mạng nên chưa vào được nhóm. Hãy kiểm tra kết nối rồi bấm “Vào nhóm” lần nữa.",
     "full": "Nhóm này đã đủ 10 người nên không thể vào thêm.",
     "noGroup": "Không tìm thấy nhóm này. Nhóm có thể đã bị xóa hoặc địa chỉ không đúng.",
-    "visibility": "Khi bạn vào nhóm, đồng nghiệp sẽ thấy điểm tổng giữa họ với bạn và một câu về năm nay. Họ cũng xem được điểm và lời giải về cách làm việc, cùng mẹo làm việc với nhau."
+    "visibility": "Khi bạn vào nhóm, đồng nghiệp sẽ thấy điểm tổng giữa họ với bạn và một câu về độ hợp nhau của hai người trong năm nay. Họ cũng xem được điểm và phần luận giải về cách hai người làm việc với nhau, cùng mẹo làm việc chung."
   },
   "groupPage": {
     "title": "Nhóm đồng nghiệp của chúng ta",
