@@ -7,6 +7,7 @@ import { birthCellView, buildProfile } from "@crossfate/narrate";
 import { getMessages } from "@/i18n/messages";
 import { pageLocale } from "@/i18n/server";
 import { OG_SEAM, OgBrandCard, OgFooter, OgPatch, OgSheet } from "@/components/og/kr-og";
+import { ogElement } from "@/components/og/og-element";
 import { ogPlainImage } from "@/components/og/og-plain-image";
 import { OgTypeArt } from "@/components/og/og-type-art";
 import { OG_TYPE_ART } from "@/lib/design/type-art";
@@ -42,7 +43,7 @@ export default async function OgImage({
   const [stored, fonts] = await Promise.all([getReading(id), ogTitleFonts(locale)]);
   if (fonts === null) return ogPlainImage(size);
 
-  if (!stored) return new ImageResponse(<OgBrandCard locale={locale} brand={ui.meta.brand} />, { ...size, fonts });
+  if (!stored) return new ImageResponse(ogElement(<OgBrandCard locale={locale} brand={ui.meta.brand} />, fonts), { ...size, fonts });
 
   const cross = crossRead(computeAll(stored.input, FIXED_READING_REFERENCE_TIME));
   const profile = buildProfile(cross, stored.nickname, locale);
@@ -52,7 +53,7 @@ export default async function OgImage({
   const artSrc = await typeArtDataUri(typeKeyOf(cross.verdicts)).catch(() => null);
 
   return new ImageResponse(
-    (
+    ogElement(
       <OgSheet locale={locale}>
         <div style={{ display: "flex", flex: 1, gap: OG_SEAM }}>
           <OgPatch tone="kr-chija" style={{ width: 460, alignItems: "center", justifyContent: "center" }}>
@@ -77,7 +78,8 @@ export default async function OgImage({
           </div>
         </div>
         <OgFooter line={t.resultFooter} brand={ui.meta.brand} />
-      </OgSheet>
+      </OgSheet>,
+      fonts,
     ),
     { ...size, fonts },
   );
