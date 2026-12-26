@@ -36,7 +36,7 @@ async function screen(locale: string, n?: string, w?: string): Promise<Document>
 const text = (page: Document, selector: string) => [...page.querySelectorAll(selector)].map((e) => e.textContent?.trim());
 
 beforeEach(() => {
-  vi.stubEnv("ENABLED_LOCALES", "ko,en,ja");
+  vi.stubEnv("ENABLED_LOCALES", BELL_LOCALES.join(","));
   vi.stubEnv("GLOBAL_LAUNCH", "on");
   vi.stubEnv("SEO_GEO_AEO_INDEXING", "on");
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://crossfate.app");

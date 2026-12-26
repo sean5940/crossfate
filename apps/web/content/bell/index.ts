@@ -1,5 +1,5 @@
 /**
- * 제야의 종 화면의 언어별 글이다. 세 언어 글이 다 딸려 오므로 서버에서만 부르고 브라우저에는 한 언어의 것만 넘긴다.
+ * 제야의 종 화면의 언어별 글이다. 다섯 언어 글이 다 딸려 오므로 서버에서만 부르고 브라우저에는 한 언어의 것만 넘긴다.
  * `lines` 는 번째마다 정해진 글이고 `reading` 은 출처가 있는 읽을거리다. 둘은 확인을 마친 글이라 화면에서 고쳐 쓰지 않는다.
  */
 import type { BellLocale } from "@/i18n/bell-locales";
@@ -7,18 +7,28 @@ import type { BellLocale } from "@/i18n/bell-locales";
 import copyEn from "./copy/en.json";
 import copyJa from "./copy/ja.json";
 import copyKo from "./copy/ko.json";
+import copyTh from "./copy/th.json";
+import copyZhHant from "./copy/zh-hant.json";
 import linesEn from "./lines/en.json";
 import linesJa from "./lines/ja.json";
 import linesKo from "./lines/ko.json";
+import linesTh from "./lines/th.json";
+import linesZhHant from "./lines/zh-hant.json";
 import readingEn from "./reading/en.json";
 import readingJa from "./reading/ja.json";
 import readingKo from "./reading/ko.json";
+import readingTh from "./reading/th.json";
+import readingZhHant from "./reading/zh-hant.json";
 import paperEn from "./paper/en.json";
 import paperJa from "./paper/ja.json";
 import paperKo from "./paper/ko.json";
+import paperTh from "./paper/th.json";
+import paperZhHant from "./paper/zh-hant.json";
 import wishEn from "./wish/en.json";
 import wishJa from "./wish/ja.json";
 import wishKo from "./wish/ko.json";
+import wishTh from "./wish/th.json";
+import wishZhHant from "./wish/zh-hant.json";
 
 export type BellCopy = typeof copyKo;
 /** 소원줄의 글이다. `wishes` 의 차례가 저장하는 소원 번호라서 순서를 바꾸지 않는다. */
@@ -68,6 +78,8 @@ const TEXTS: Readonly<Record<BellLocale, BellTexts>> = {
   ko: { copy: copyKo, lines: linesKo, reading: readingKo, wish: wishKo, paper: paperKo },
   en: { copy: copyEn, lines: linesEn, reading: readingEn, wish: wishEn, paper: paperEn },
   ja: { copy: copyJa, lines: linesJa, reading: readingJa, wish: wishJa, paper: paperJa },
+  "zh-hant": { copy: copyZhHant, lines: linesZhHant, reading: readingZhHant, wish: wishZhHant, paper: paperZhHant },
+  th: { copy: copyTh, lines: linesTh, reading: readingTh, wish: wishTh, paper: paperTh },
 };
 
 export function bellWishCopy(locale: BellLocale): BellWishCopy {

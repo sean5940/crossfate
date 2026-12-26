@@ -97,6 +97,8 @@ const BANNED = {
   ko: ["체계", "갈림", "일치", "축 가운데", "수비학", "뜻입니다", "로 봅니다", "형태예요", "최대의 적", "관건", "번아웃", "능력치", "다만", "에너지", "여정"],
   en: ["unlock your potential", "embark on a journey", "delve into", "rich tapestry", "elevate your", "the stars align", "harness the power"],
   ja: [],
+  "zh-hant": [],
+  th: [],
 } as const;
 
 const EMOJI = /\p{Extended_Pictographic}/u;

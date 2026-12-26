@@ -8,6 +8,8 @@ import { readMyWish, writeMyWish } from "@/lib/bell/wish-room";
 
 const FAMILY = "\u{1F468}\u200D\u{1F469}\u200D\u{1F467}\u200D\u{1F466}";
 const OWN = "올해는 엄마랑 바다 보러 가기를";
+/** 올해는 엄마와 바다에 자주자주 놀러 가기를 */
+const THAI = "ขอให้ปีนี้ได้ไปเที่ยวทะเลกับแม่บ่อยๆ";
 
 afterEach(() => {
   localStorage.clear();
@@ -15,8 +17,8 @@ afterEach(() => {
 });
 
 describe("쓴 글 다듬기", () => {
-  it("한국어와 일본어는 서른 자, 영어는 예순 자까지다", () => {
-    expect(["ko", "ja", "en"].map(ownWishLimit)).toEqual([30, 30, 60]);
+  it("한국어와 일본어와 번체는 서른 자, 영어와 태국어는 예순 자까지다", () => {
+    expect(["ko", "ja", "zh-hant", "en", "th"].map(ownWishLimit)).toEqual([30, 30, 30, 60, 60]);
   });
 
   it("눈에 보이는 글자로 센다", () => {
@@ -86,6 +88,7 @@ describe("그림에 적는 글", () => {
     ["이모지 서른 개", FAMILY.repeat(30)],
     ["이모지가 섞인 글", `우리 ${FAMILY} 모두 \u{1F1F0}\u{1F1F7} 여행 가기`],
     ["한 글자가 폭보다 넓은 글", "\ufdfd".repeat(30)],
+    ["빈칸 없는 태국어", THAI],
   ])("%s 도 네 줄 안에 들고 종이 폭을 넘지 않는다", (_, text) => {
     const { g, drawn } = brush();
     drawLetter(g, { text, own: true }, { x: 540, y: 710, width: 470, size: 50, line: 74 }, "serif");
@@ -101,6 +104,16 @@ describe("그림에 적는 글", () => {
     expect(lines(words).join(" ")).toBe(words);
     expect(lines(words).length).toBeGreaterThan(1);
     expect(lines(`꼭 ${"가".repeat(20)}`).join("")).toBe(`꼭${"가".repeat(20)}`);
+  });
+
+  it("태국어는 긴 구절도 낱말에서 나누고 되풀이표가 줄 첫머리에 오지 않는다", () => {
+    const words = new Set(["ขอ", "ให้", "ปี", "นี้", "ได้", "ไป", "เที่ยว", "ทะเล", "กับ", "แม่", "บ่อย", "ๆ"]);
+    const rows = lines(THAI);
+    expect(rows.length).toBeGreaterThan(1);
+    expect(rows.join("")).toBe(THAI);
+    for (const row of rows) expect(words.has([...words].find((word) => row.startsWith(word)) ?? "")).toBe(true);
+    const starts = [...Array(12).keys()].flatMap((n) => lines(`${"แม่".repeat(n)}บ่อยๆ${THAI}`)).map((row) => row[0]);
+    expect(starts).not.toContain("ๆ");
   });
 
   it("줄 첫머리에 닫는 부호나 작은 가나가 오지 않는다", () => {
