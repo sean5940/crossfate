@@ -73,9 +73,10 @@ export async function cleanWishes(deps: WishCleanupDeps): Promise<void> {
   const { store, now } = deps;
   const over = now >= WISH_ERASE_AT;
   try {
-    const asked = await askDrafts(deps, over);
+    // 지우기로 약속한 글부터 지운다. 포트원에 묻다가 실패해도 약속은 지켜진다.
     const refunded = await store.blankRefunded();
     if (over) await store.eraseAll();
+    const asked = await askDrafts(deps, over);
     console.log(`소원지 정리: ${asked}, 환불로 내린 것 ${refunded}건${over ? ", 끝난 철의 소원지를 모두 지움" : ""}`);
   } catch (error) {
     // 0017 이관을 아직 적용하지 않은 DB 다. 지울 것이 없다.

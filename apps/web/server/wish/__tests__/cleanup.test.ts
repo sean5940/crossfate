@@ -143,6 +143,13 @@ describe("끝난 철의 소원지", () => {
     expect([(await store.findById("hung"))?.body, (await store.findById(WISH.id))?.body]).toEqual([READY, READY]);
   });
 
+  it("포트원에 묻다가 실패해도 지울 글은 이미 지웠다", async () => {
+    await hungAndDraft();
+    const stuck: PaidWishStore = { ...store, drafts: async () => Promise.reject(new TypeError("막힘")) };
+    await expect(clean(404, { now: ERASE, use: stuck })).rejects.toThrow("TypeError");
+    expect([await store.findById("hung"), (await store.findById(WISH.id))?.body]).toEqual([null, null]);
+  });
+
   it.each<[string, PortonePayment | number, boolean]>([
     ["결제가 없는 줄", 404, false],
     ["금액이 다른 줄", wrong, true],
