@@ -32,6 +32,7 @@ import sgEn from "@/i18n/legal/SG.en.json";
 import thTh from "@/i18n/legal/TH.th.json";
 import twZhHant from "@/i18n/legal/TW.zh-hant.json";
 import vnVi from "@/i18n/legal/VN.vi.json";
+import wishSlipRevision from "@/i18n/legal/wish-slip-revision.json";
 
 import { buildNotice, englishDate, koreanDate, kstDate, type Notice, type NoticeText } from "./notice";
 
@@ -274,6 +275,15 @@ export const PAYMENT_PROVIDERS_EFFECTIVE_DATE: string | null = null;
 export const FREE_OPEN_TERMS_EFFECTIVE_DATE = "2026-12-30";
 
 /**
+ * 1,000원 소원지 개정(소원지의 값·글·환불 기준을 더함) 판의 적용일(한국 날짜 "YYYY-MM-DD").
+ *
+ * 문장은 `wish-slip-revision.json` 에 있고 한국어 판과 공통 영어 판의 이용약관·환불 정책에 얹는다. 무료 공개 개정 판의
+ * 문장을 바탕으로 썼으므로 그 판이 있을 때만 그 위에 쌓는다. 12월 30일 판은 이미 알린 글이라 고치지 않는다.
+ * 처리방침의 소원지 문장은 2027년 1월 판에 들어 있어 세 문서의 적용일이 같아야 한다. 소원지는 이 날보다 먼저 팔 수 없다.
+ */
+export const WISH_SLIP_TERMS_EFFECTIVE_DATE = "2027-01-08";
+
+/**
  * 처리방침 2027년 1월 판(실제로 다루는 정보에 맞춰 문장을 고침)의 적용일(한국 날짜 "YYYY-MM-DD").
  *
  * 본문 문장은 `privacy-2027-revision.json` 에 있고 한국어 판과 공통 영어 판의 처리방침에 얹는다. 본문 밖에서 끼우는
@@ -307,6 +317,7 @@ interface RevisionPatch {
 const PAYMENT_PROVIDERS_REVISION: Record<string, Record<string, RevisionPatch>> = paymentProvidersRevision;
 const FREE_OPEN_REVISION: Record<string, Record<string, RevisionPatch>> = freeOpenRevision;
 const PRIVACY_2027_REVISION: Record<string, Record<string, RevisionPatch>> = privacy2027Revision;
+const WISH_SLIP_REVISION: Record<string, Record<string, RevisionPatch>> = wishSlipRevision;
 
 /** 판 이름. 영어는 공통 영어 판이고 나머지는 '나라.언어' 다(editions.ts 의 pickLegalEdition 과 같은 꼴). */
 function editionKey(locale: Locale, visitorCountry?: string | null): string | null {
@@ -387,7 +398,8 @@ export function applyRevision(
 }
 
 /**
- * 자리 표시를 채우기 전의 판 문서. 적용일이 정해진 개정을 바탕 판 위에 차례로 쌓는다. 처리방침 2027년 1월 판이 맨 위다.
+ * 자리 표시를 채우기 전의 판 문서. 적용일이 정해진 개정을 바탕 판 위에 차례로 쌓는다. 이용약관과 환불 정책은 소원지 개정 판이,
+ * 처리방침은 2027년 1월 판이 맨 위다.
  * 이용약관만 읽는 곳은 privacyDate 에 null 을 넘긴다.
  */
 function rawLegalDocs(
@@ -396,6 +408,7 @@ function rawLegalDocs(
   revisionDate: string | null,
   freeOpenDate: string | null,
   privacyDate: string | null,
+  wishSlipDate: string | null = WISH_SLIP_TERMS_EFFECTIVE_DATE,
 ): LegalDocument[] {
   // 영어 화면은 접속 나라와 무관하게 공통 영어 판 하나를 쓴다(ADR-0014). editions.ts 가 이 파일을 가져오므로 여기서 직접 가른다
   const base: LegalDocument[] = locale === "en" ? globalEn : (editionFor(locale, visitorCountry)?.docs ?? []);
@@ -411,13 +424,16 @@ function rawLegalDocs(
     });
   };
   const paid = stack(base, PAYMENT_PROVIDERS_REVISION, revisionDate);
-  return stack(stack(paid, FREE_OPEN_REVISION, freeOpenDate), PRIVACY_2027_REVISION, privacyDate);
+  const free = stack(paid, FREE_OPEN_REVISION, freeOpenDate);
+  // 소원지 개정은 무료 공개 개정 판의 문장을 바탕으로 쓴다. 그 판을 빼고 보는 시험에서는 함께 뺀다.
+  const wish = stack(free, WISH_SLIP_REVISION, freeOpenDate && wishSlipDate);
+  return stack(wish, PRIVACY_2027_REVISION, privacyDate);
 }
 
 /**
  * 화면에 보여 줄 약관 문서. 유료 상품 목록과 문의 메일을 본문의 {prices}, {email}
  * 자리에 넣는다. 한 언어를 여러 나라가 쓰면 접속한 나라의 판을 고른다.
- * revisionDate·freeOpenDate·privacyDate 는 시험이 날짜를 넣는 용도라 화면은 기본값을 쓴다.
+ * revisionDate·freeOpenDate·privacyDate·wishSlipDate 는 시험이 날짜를 넣는 용도라 화면은 기본값을 쓴다.
  */
 export function legalDocs(
   locale: Locale,
@@ -425,6 +441,7 @@ export function legalDocs(
   revisionDate: string | null = PAYMENT_PROVIDERS_EFFECTIVE_DATE,
   freeOpenDate: string | null = FREE_OPEN_TERMS_EFFECTIVE_DATE,
   privacyDate: string | null = PRIVACY_2027_EFFECTIVE_DATE,
+  wishSlipDate: string | null = WISH_SLIP_TERMS_EFFECTIVE_DATE,
 ): LegalDocument[] {
   const prices = productList(locale).map((p) => `${p.name} ${p.priceLabel}`).join(", ");
   const fill = (sections: LegalSection[]) =>
@@ -432,7 +449,7 @@ export function legalDocs(
       ...s,
       paragraphs: s.paragraphs.map((p) => fmt(p, { prices, email: CONTACT_EMAIL })),
     }));
-  return rawLegalDocs(locale, visitorCountry, revisionDate, freeOpenDate, privacyDate).map((doc) => ({
+  return rawLegalDocs(locale, visitorCountry, revisionDate, freeOpenDate, privacyDate, wishSlipDate).map((doc) => ({
     ...doc,
     sections: fill(doc.sections),
     // 이전 판 본문에도 같은 자리 표시가 있다. 이전 판이 없는 문서에는 previous 를 만들지 않는다
@@ -454,7 +471,7 @@ export function findLegal(
  * 결제를 켜며 개정한 약관·처리방침·환불 정책을 적용한 날(한국 날짜). 이용약관 판 JSON 맨 위 판의 updatedAt 과 같다.
  * 처리방침은 2026-11-06 판(직장 그룹)이 따로 있다. 그 적용일은 판 JSON 의 updatedAt 이고 `legalDocAt` 이 읽는다.
  * 결제대행사 개정 판의 적용일은 PAYMENT_PROVIDERS_EFFECTIVE_DATE, 무료 공개 개정 판의 적용일은
- * FREE_OPEN_TERMS_EFFECTIVE_DATE 다.
+ * FREE_OPEN_TERMS_EFFECTIVE_DATE, 소원지 개정 판의 적용일은 WISH_SLIP_TERMS_EFFECTIVE_DATE 다.
  */
 export const TERMS_EFFECTIVE_DATE = "2026-10-23";
 
