@@ -20,6 +20,7 @@ afterEach(() => {
   probe = null;
   resetAnalyticsForTest();
   resetConsentForTest();
+  window.history.replaceState(null, "", "/");
   vi.useRealTimers();
 });
 
@@ -61,6 +62,40 @@ describe("trackEvent", () => {
     expect(calls).toHaveLength(0);
     grantConsent();
     expect(calls).toHaveLength(1);
+  });
+
+  it("동의를 고르기 전의 줄은 앱 안에서 화면을 옮기면 버린다", () => {
+    const { calls, grantConsent } = install({});
+    window.history.replaceState(null, "", "/ko");
+    trackEvent("home_view", { layout: "dashboard" });
+    trackEvent("home_card_click", { card: "group" });
+    window.history.pushState(null, "", "/birth");
+    grantConsent();
+    expect(calls).toHaveLength(0);
+  });
+
+  it("옮긴 화면에서 쌓인 것은 허용하면 그 화면의 주소로 나간다", () => {
+    const { calls, grantConsent } = install({});
+    window.history.replaceState(null, "", "/ko");
+    trackEvent("home_card_click", { card: "group" });
+    window.history.pushState(null, "", "/birth");
+    trackEvent("home_card_click", { card: "match" });
+    grantConsent();
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.params).toMatchObject({ card: "match", page_location: `${window.location.origin}/birth`, page_title: "birth" });
+  });
+
+  it("허용한 뒤 gtag 를 기다리던 것은 화면을 옮겨도 버리지 않고 난 화면의 주소로 보낸다", () => {
+    const { calls } = install({ consent: "granted" });
+    const gtag = (window as unknown as { gtag: unknown }).gtag;
+    delete (window as unknown as { gtag?: unknown }).gtag;
+    window.history.replaceState(null, "", "/ko");
+    trackEvent("home_card_click", { card: "personal" });
+    window.history.pushState(null, "", "/birth");
+    (window as unknown as { gtag: unknown }).gtag = gtag;
+    flushQueuedEvents();
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.params).toMatchObject({ page_location: `${window.location.origin}/ko`, page_title: "home" });
   });
 
   it("동의 여부가 없는 채로 거부 알림이 오면 줄을 비워 이후 허용에도 보내지 않는다", () => {
