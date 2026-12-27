@@ -342,7 +342,8 @@ function HoursSection({ locale, copy, screen, mine }: { locale: MethodLocale; co
           return (
             <tr key={branch} data-ux-key={key("hour_row")}>
               <RowHead className={here}>
-                <b>{fmt(hours.hour, { branch: screen.names.branches[branch] })}</b>{" "}
+                <b>{fmt(hours.hour, { branch: screen.names.branches[branch] })}</b>
+                {wordGap(locale)}
                 <span className={`${KR_CAPTION} inline-block font-normal`}>{hours.animals[index]}</span>
                 {here ? <span className={`${KR_CAPTION} block font-normal`}>{hours.mine}</span> : null}
               </RowHead>

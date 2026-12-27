@@ -4,7 +4,7 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { methodCopy } from "@/content/method";
-import { METHOD_LOCALES } from "@/i18n/method-locales";
+import { isMethodLocale, METHOD_LOCALES } from "@/i18n/method-locales";
 import { hasLocaleRoute } from "@/lib/i18n/language-links";
 import { METHOD_HOURS_ID, METHOD_PATH } from "@/lib/method/paths";
 import { hourTable, HOUR_CITIES } from "@/server/method/example";
@@ -43,10 +43,12 @@ describe.each(METHOD_LOCALES)("계산 방법 쪽 %s", (locale) => {
         continue;
       }
       if (href.startsWith("https://")) continue;
-      // 일본어 처리방침은 없어 영어 판으로 보낸다.
-      if (locale === "ja" && href === "/en/legal/privacy") continue;
-      const route = (locale === "ko" ? href : href.slice(locale.length + 1)).replace(/#.*$/, "");
-      expect(hasLocaleRoute(locale, route), href).toBe(true);
+      const first = href.split("/")[1] ?? "";
+      const to = isMethodLocale(first) ? first : "ko";
+      const route = (to === first ? href.slice(first.length + 1) : href).replace(/#.*$/, "");
+      // 다른 언어로 가는 길은 이 쪽의 다른 언어 판과 번역이 없는 처리방침의 영어 판뿐이다.
+      if (to !== locale) expect([METHOD_PATH, ...(locale === "ko" ? [] : ["/legal/privacy"])], href).toContain(route);
+      expect(hasLocaleRoute(to, route), href).toBe(true);
     }
   });
 
@@ -59,7 +61,7 @@ describe.each(METHOD_LOCALES)("계산 방법 쪽 %s", (locale) => {
   });
 });
 
-it("쪽 주소는 세 언어에만 있다", () => {
+it("글이 없는 언어에는 쪽 주소가 없다", () => {
   for (const locale of METHOD_LOCALES) expect(hasLocaleRoute(locale, METHOD_PATH)).toBe(true);
-  expect(hasLocaleRoute("th", METHOD_PATH)).toBe(false);
+  expect(hasLocaleRoute("vi", METHOD_PATH)).toBe(false);
 });
