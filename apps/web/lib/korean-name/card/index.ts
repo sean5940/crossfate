@@ -128,7 +128,7 @@ function nameTexts(name: CardName, { x, y, room, anchor, ink, soft, reading }: B
   const size = fit(name.reading, reading, room);
   const lines = wrap(name.meaning, 40, room, name.meaningPieces);
   return [
-    { x, y, size, family: name.readingFamily,weight: 700, color: ink, anchor, text: name.reading },
+    { x, y, size, family: name.readingFamily, weight: 700, color: ink, anchor, text: name.reading },
     { x, y: y + 56, size: 33, family: "sans", weight: 500, color: soft, anchor, text: name.sound },
     ...lines.map((text, i): CardText => ({ x, y: y + 128 + i * 52, size: 40, family: "serif", weight: 400, color: ink, anchor, text })),
   ];
