@@ -24,6 +24,7 @@ const ID_SEGMENTS: readonly string[] = [
   "newyear/r/[token]",
   "result/[id]",
   "santong/s/[shareId]",
+  "wish/[key]",
 ];
 
 /** 누구나 여는 공개 쪽의 이름·날짜 칸이다. */
@@ -85,5 +86,9 @@ describe("분석으로 나가는 주소의 아이디", () => {
       expect(cleaned).toBe(`${ORIGIN}${prefix}/${page.replace(/\[[^\]]+\]/g, "_")}`);
       expect(cleaned).not.toContain(SECRET);
     }
+  });
+
+  it("결제에서 돌아온 소원지 주소도 열쇠와 표지를 가린다", () => {
+    expect(sanitizePageUrl(`${ORIGIN}/wish/${SECRET}?pay=checking#${SECRET}`, ORIGIN)).toBe(`${ORIGIN}/wish/_`);
   });
 });

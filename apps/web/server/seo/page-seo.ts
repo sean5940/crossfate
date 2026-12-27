@@ -16,8 +16,10 @@ import { ganjiTexts } from "@/content/ganji/seo";
 import { SEOLLAL_ENTRY } from "@/content/seollal/entry";
 import { YUT_ENTRY } from "@/content/yut/entry";
 import { HWANGAP_COPY } from "@/content/hwangap";
+import { IPCHUN_TEXTS } from "@/content/ipchun/seo";
 import { jeolgiTexts } from "@/content/jeolgi/seo";
-import { jesaTexts } from "@/content/jesa/seo";
+import { jesaPageTexts } from "@/content/jesa/page-texts";
+import type { JesaPageKind, JesaTexts } from "@/content/jesa/seo";
 import { koreanNameCopy, koreanNameHowCopy } from "@/content/korean-name";
 import { greetingsCopy } from "@/content/newyear-greetings";
 import { methodCopy } from "@/content/method";
@@ -36,7 +38,6 @@ import { isSeollalLocale } from "@/i18n/seollal-locales";
 import { isYutLocale } from "@/i18n/yut-locales";
 import { isHwangapLocale } from "@/i18n/hwangap-locales";
 import { isJeolgiLocale } from "@/i18n/jeolgi-locales";
-import { isJesaLocale } from "@/i18n/jesa-locales";
 import { isKoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { isLunarLocale } from "@/i18n/lunar-locales";
 import { isMatchPageLocale } from "@/i18n/match-page-locales";
@@ -67,11 +68,14 @@ import { isNewyearCardLocale } from "@/i18n/newyear-card-locales";
 import { isNewyearGreetingsLocale } from "@/i18n/newyear-greetings-locales";
 import { isNewyearLocale, type NewyearLocale } from "@/i18n/newyear-locales";
 import { DDI_SLUGS, ddiBirthYears, NEWYEAR_TARGET_YEAR, type DdiSlug } from "@/server/newyear/constants";
+import { ipchunSeo } from "@/server/ipchun/seo";
 import { jeolgiSeo } from "@/server/jeolgi/seo";
 import { newyearDdiName } from "@/server/newyear/ddi-names";
 import { ddiStoryCopy } from "@/server/newyear/ddi-story";
 import { greetingTime } from "@/server/newyear/greeting-season";
+import { localClash } from "@/server/newyear/local-clash";
 import { newyearSeoCopy, type NewyearSeoCopy } from "@/server/newyear/seo-copy";
+import { shownYear } from "@/server/newyear/shown-year";
 import { isOmikujiLocale } from "@/server/omikuji/paths";
 import { typePageTitle } from "@/server/type-pages/type-page-content";
 import { TYPE_PAGE_PACKS } from "@/server/type-pages/type-page-packs";
@@ -91,6 +95,12 @@ function typeKeyOf(page: PublicPage): string {
 
 function missing(page: PublicPage, locale: SiteLocale): Error {
   return new Error(`${page.key} 의 ${locale} 판을 찾지 못했습니다`);
+}
+
+function jesaTextsOf(kind: JesaPageKind, page: PublicPage, locale: SiteLocale): JesaTexts {
+  const texts = jesaPageTexts(kind, locale);
+  if (!texts) throw missing(page, locale);
+  return texts;
 }
 
 /** 만세력·오늘의 일진·택일의 글이다. h1 은 이름만, 탭 제목은 검색에서 뜻이 통하는 `documentTitle` 에 서비스 이름을 붙인다. */
@@ -158,6 +168,7 @@ function zodiacMatchText(page: PublicPage, locale: SiteLocale): { title: string;
 export function publicPageListName(page: PublicPage, locale: SiteLocale): string {
   if (page.kind === "newyear_greetings" || page.kind === "hwangap" || page.kind === "daeboreum" || page.kind === "seollal" || page.kind === "yut") return publicPageHeading(page, locale);
   if (page.kind === "jeolgi" && isJeolgiLocale(locale)) return jeolgiTexts(locale).listName;
+  if (page.kind === "ipchun") return IPCHUN_TEXTS.listName;
   if (isBirthYearLocale(locale)) {
     const { age, samjae } = birthYearPack(locale).copy;
     if (page.kind === "age") return age.title;
@@ -288,11 +299,13 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "jesa_jibang":
     case "jesa":
     case "jesa_49jae":
-      if (!isJesaLocale(locale)) throw missing(page, locale);
-      return withBrand(jesaTexts(page.kind, locale).title, locale);
+      return withBrand(jesaTextsOf(page.kind, page, locale).title, locale);
     case "jeolgi":
       if (!isJeolgiLocale(locale)) throw missing(page, locale);
       return withBrand(jeolgiSeo(locale, now).title, locale);
+    case "ipchun":
+      if (!isJeolgiLocale(locale)) throw missing(page, locale);
+      return withBrand(ipchunSeo(now).title, locale);
     case "ganji":
       if (!isGanjiLocale(locale)) throw missing(page, locale);
       return withBrand(ganjiTexts(locale).title, locale);
@@ -310,18 +323,23 @@ function ddiSlugOfPage(page: PublicPage, locale: SiteLocale): DdiSlug {
   return slug;
 }
 
+/** 태어난 해들을 잇는 글자다. 적지 않은 언어는 가운뎃점이다. */
+const YEAR_JOINERS: Readonly<Partial<Record<NewyearLocale, string>>> = { th: ", ", "zh-hant": "\u3001" };
+
 /** 신년 화면 검색 글의 틀을 채운다. 띠 이름은 한국어 「쥐띠」, 영어 「Rat (Jwi)」 처럼 화면과 같은 꼴이다. */
-function newyearSeo(key: keyof NewyearSeoCopy, locale: NewyearLocale, slug?: DdiSlug): string {
-  const values: Record<string, string> = { year: String(NEWYEAR_TARGET_YEAR) };
+function newyearSeo(key: Exclude<keyof NewyearSeoCopy, "ddiClear">, locale: NewyearLocale, slug?: DdiSlug): string {
+  const seo = newyearSeoCopy(locale);
+  const values: Record<string, string> = { year: String(shownYear(locale, NEWYEAR_TARGET_YEAR)), ce: String(NEWYEAR_TARGET_YEAR) };
   if (slug !== undefined) {
     const branch = DDI_SLUGS.indexOf(slug);
     values.name = fillCopy(newyearCopy(locale).result.ddiName, { name: newyearDdiName(locale, branch) });
-    const years = ddiBirthYears(branch);
-    values.years = years.join("·");
+    const years = ddiBirthYears(branch).map((year) => shownYear(locale, year));
+    values.years = years.join(YEAR_JOINERS[locale] ?? "·");
     values.from = String(years[0]);
     values.to = String(years.at(-1));
+    values.clash = localClash(locale)?.signs.find((sign) => sign.slug === slug)?.name ?? seo.ddiClear ?? "";
   }
-  return fillCopy(newyearSeoCopy(locale)[key], values);
+  return fillCopy(seo[key], values);
 }
 
 /** 신년 운세 입구의 title 이다(ADR-0085). */
@@ -472,11 +490,13 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "jesa_jibang":
     case "jesa":
     case "jesa_49jae":
-      if (!isJesaLocale(locale)) throw missing(page, locale);
-      return jesaTexts(page.kind, locale).heading;
+      return jesaTextsOf(page.kind, page, locale).heading;
     case "jeolgi":
       if (!isJeolgiLocale(locale)) throw missing(page, locale);
       return jeolgiTexts(locale).name;
+    case "ipchun":
+      if (!isJeolgiLocale(locale)) throw missing(page, locale);
+      return IPCHUN_TEXTS.name;
     case "ganji":
       if (!isGanjiLocale(locale)) throw missing(page, locale);
       return ganjiTexts(locale).heading;

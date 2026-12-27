@@ -20,6 +20,8 @@ interface AbroadCopy {
   pick: string;
   /** 목록에 없어 소리대로 지은 후보라는 표시다. */
   sounded: string;
+  /** 한국 이름이나 한국 성으로 읽은 후보라는 표시다. */
+  korean: string;
   load: string;
   /** 첫 두 칸을 더하는 셈을 판 아래에 늘 보인다. */
   sumBelow: boolean;
@@ -42,7 +44,7 @@ const COPY: Readonly<Record<NameMatchLocale, NameMatchCopy>> = { ko, en, ja };
 export const nameMatchCopy = (locale: NameMatchLocale): NameMatchCopy => COPY[locale];
 
 /** 글을 마지막으로 고친 날이다. */
-export const NAME_MATCH_UPDATED = "2026-12-25";
+export const NAME_MATCH_UPDATED = "2026-12-26";
 
 /** 자음의 획수를 묻는 말에 국립국어원이 답한 쪽이다. */
 export const STROKE_ANSWER_URL =

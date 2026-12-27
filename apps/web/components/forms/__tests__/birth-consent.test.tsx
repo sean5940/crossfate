@@ -49,7 +49,8 @@ it.each(["zh-hant", "vi"] as const)("%s 에서 동의 없이 누르면 보내지
     expect(box.getAttribute("aria-describedby")?.split(" ")).toContain("birth-consent-error");
   }
   expect(action).not.toHaveBeenCalled();
-  expect(query<HTMLInputElement>("[name=date]")?.value).toBe("19940315");
+  // 번체 칸은 보내기 전에 1994.03.15 로 다듬으므로 숫자만 본다.
+  expect(query<HTMLInputElement>("[name=date]")?.value.replace(/\D/g, "")).toBe("19940315");
 });
 
 it("베트남어에서 하나만 동의하면 남은 칸만 틀린 칸이고 보내지 않는다", () => {

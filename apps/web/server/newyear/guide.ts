@@ -12,7 +12,9 @@ import { hreflangOf } from "@/server/seo/locales";
 
 import { NEWYEAR_INPUT_YEAR_RANGE, NEWYEAR_TARGET_YEAR } from "./constants";
 import { newyearDdiName } from "./ddi-names";
+import { dateFormat } from "./ddi-story";
 import { newyearDdiHubPath, newyearFamilyPath, tojeongPath } from "./paths";
+import { shownYear } from "./shown-year";
 import { loadNewyearReadings } from "./texts";
 import { buildNewyearView, type NewyearView } from "./view";
 
@@ -41,13 +43,11 @@ export const SAMPLE_BIRTH = { year: 1992, month: 10, day: 5 } as const;
 /** 예시에 싣는 달 수다. */
 const SAMPLE_MONTHS = 2;
 
-/** 태국어는 달력을 정하지 않으면 불기로 적는다. */
 function dateText(locale: NewyearLocale, { year, month, day }: { year: number; month: number; day: number }, withYear: boolean): string {
-  return new Intl.DateTimeFormat(`${hreflangOf(locale)}-u-ca-gregory`, {
+  return dateFormat(locale, {
     ...(withYear ? { year: "numeric" } : {}),
     month: "long",
     day: "numeric",
-    timeZone: "UTC",
   }).format(new Date(Date.UTC(year, month - 1, day)));
 }
 
@@ -82,7 +82,7 @@ export async function newyearSample(locale: NewyearLocale): Promise<NewyearSampl
   const { title, note } = COPY[locale].sample;
   return {
     title,
-    note: fillCopy(note, { date: dateText(locale, SAMPLE_BIRTH, true), target: String(NEWYEAR_TARGET_YEAR) }),
+    note: fillCopy(note, { date: dateText(locale, SAMPLE_BIRTH, true), target: String(shownYear(locale, NEWYEAR_TARGET_YEAR)) }),
     overview: firstSentences(overview, 2),
     months: months.slice(0, SAMPLE_MONTHS),
     view: result.view,
@@ -110,9 +110,9 @@ export function newyearGuide(locale: NewyearLocale): NewyearGuide {
     signs: signList(locale, basis.samjae.sign),
     ipchun: dateText(locale, ipchun.date, false),
     seol: dateText(locale, newYear, false),
-    target: String(NEWYEAR_TARGET_YEAR),
-    from: String(NEWYEAR_INPUT_YEAR_RANGE.min),
-    to: String(NEWYEAR_INPUT_YEAR_RANGE.max),
+    target: String(shownYear(locale, NEWYEAR_TARGET_YEAR)),
+    from: String(shownYear(locale, NEWYEAR_INPUT_YEAR_RANGE.min)),
+    to: String(shownYear(locale, NEWYEAR_INPUT_YEAR_RANGE.max)),
   };
   const hrefs = {
     tojeong: isTojeongLocale(locale) ? tojeongPath(locale) : null,

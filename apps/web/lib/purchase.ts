@@ -12,6 +12,8 @@
  * 구매 기록을 어디에 두는지는 `lib/db` 가 정한다.
  */
 
+import { cache } from "react";
+
 import type { ProductId } from "@crossfate/narrate";
 
 import { store } from "./db";
@@ -23,9 +25,8 @@ import { encodeCustomData } from "./payment/verify";
 
 export type { Purchase } from "./db";
 
-export async function findPurchase(productId: ProductId, targetId: string) {
-  return store().findPurchase(productId, targetId);
-}
+/** 화면 하나를 그리는 동안에는 한 번만 읽는다(`lib/store.ts` 의 `getReading` 과 같다). */
+export const findPurchase = cache(async (productId: ProductId, targetId: string) => store().findPurchase(productId, targetId));
 
 /**
  * 열려 있는 구매의 행. 환불한 구매는 닫혀 있어서 null 이다.

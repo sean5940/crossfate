@@ -120,7 +120,7 @@
       "name": "일요일",
       "planet": "태양",
       "color": "빨강",
-      "avoidColor": "파랑",
+      "avoidColor": "하늘색·파랑",
       "direction": "북동",
       "keyword": "존재감"
     },
@@ -136,31 +136,31 @@
       "name": "화요일",
       "planet": "화성",
       "color": "분홍",
-      "avoidColor": "흰색·크림",
-      "direction": "북서",
+      "avoidColor": "노랑·흰색",
+      "direction": "남동",
       "keyword": "추진력"
     },
     "wed": {
       "name": "수요일(낮)",
       "planet": "수성",
       "color": "초록",
-      "avoidColor": "분홍·주황",
-      "direction": "남서",
+      "avoidColor": "분홍",
+      "direction": "남",
       "keyword": "말솜씨"
     },
     "wedNight": {
       "name": "수요일(밤)",
       "planet": "라후",
-      "color": "짙은 초록",
-      "avoidColor": "금색·주황",
-      "direction": "서",
+      "color": "회색",
+      "avoidColor": "주황",
+      "direction": "북서",
       "keyword": "의외성"
     },
     "thu": {
       "name": "목요일",
       "planet": "목성",
       "color": "주황",
-      "avoidColor": "검정",
+      "avoidColor": "보라·검정",
       "direction": "서",
       "keyword": "믿음직함"
     },
@@ -168,7 +168,7 @@
       "name": "금요일",
       "planet": "금성",
       "color": "하늘색",
-      "avoidColor": "짙은 초록",
+      "avoidColor": "회색·검정",
       "direction": "북",
       "keyword": "매력"
     },
@@ -176,7 +176,7 @@
       "name": "토요일",
       "planet": "토성",
       "color": "보라",
-      "avoidColor": "하늘색",
+      "avoidColor": "초록",
       "direction": "남서",
       "keyword": "버티는 힘"
     }

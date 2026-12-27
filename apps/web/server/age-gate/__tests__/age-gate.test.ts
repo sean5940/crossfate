@@ -245,6 +245,9 @@ describe("미래 생년월일 판정", () => {
   it("오늘 날짜는 미래가 아니고 내일 날짜는 미래다", () => {
     expect(isFutureBirthDate("2026-11-20", T0)).toBe(false);
     expect(isFutureBirthDate("2026-11-21", T0)).toBe(true);
+    // 양력에 없는 음력 날짜도 해·달·날의 차례로만 견준다.
+    expect(isFutureBirthDate("1990-02-30", T0)).toBe(false);
+    expect(isFutureBirthDate("2027-02-30", T0)).toBe(true);
   });
 
   it("KST 새벽 00:30 에는 UTC 로는 전날이어도 KST 오늘 날짜를 미래로 보지 않는다", () => {

@@ -4,8 +4,8 @@ import type { BirthInput } from "@crossfate/engines";
 import { SEOUL } from "@/lib/birth-value";
 
 export const EXAMPLE_PAIRS = [
-  ["1988-07-24", "1989-09-22"],
-  ["1989-10-31", "1991-04-30"],
+  ["1986-06-05", "1994-08-27"],
+  ["1988-09-06", "1992-06-23"],
 ] as const;
 
 export const exampleBirth = (date: string): BirthInput => ({ date, ...SEOUL });

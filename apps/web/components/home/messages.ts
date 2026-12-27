@@ -19,7 +19,7 @@ export const HOME_MESSAGES_KO: HomeMessages = {
   cards: {
     personal: { name: "개인 운세", desc: "성격부터 연애·일·돈까지 무료로 봐요" },
     group: { name: "그룹 운세", desc: "동료와 초대 링크 하나로 함께 봐요" },
-    match: { name: "궁합", desc: "둘이서 봐요. 상대는 링크로 생년월일만 넣어요" },
+    match: { name: "궁합", desc: "링크 하나로 누구랑 잘 맞는지 봐요" },
   },
 };
 
@@ -29,7 +29,7 @@ export const HOME_MESSAGES_EN: HomeMessages = {
   cards: {
     personal: { name: "Personal fortune", desc: "Your fortune from four readings, side by side" },
     group: { name: "Group fortune", desc: "Look together with coworkers from one invite link" },
-    match: { name: "Compatibility", desc: "For two. Your partner only adds a birth date from your link" },
+    match: { name: "Compatibility", desc: "Send one link and see which friends match you" },
   },
 };
 

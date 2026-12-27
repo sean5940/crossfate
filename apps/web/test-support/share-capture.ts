@@ -26,7 +26,7 @@ function collectKakaoUrls(value: unknown, urls: string[]): string[] {
 /**
  * `win.navigator.share`·`win.navigator.clipboard`·`win.Kakao` 를 대역으로 바꿔 나간 링크를 모은다.
  *
- * - `share({ url })` 은 native, `clipboard.writeText(글)` 은 copy, `Kakao.Share.sendScrap`·`sendDefault` 는 kakao 로 센다.
+ * - `share({ url })` 은 native, `clipboard.writeText(글)` 은 글 속의 주소만 copy, `Kakao.Share.sendScrap`·`sendDefault` 는 kakao 로 센다.
  * - 대역을 달기 전 자기 속성 설명자를 저장해 두고 `restore()` 가 되돌린다. 없던 속성은 지운다.
  * - 카카오 대역이 있어야 궁합 상자의 카카오 버튼이 그려지므로 컴포넌트를 그리기 전에 부른다.
  * - `opts.kakao` 가 false 면 `win.Kakao` 를 건드리지 않는다. 카카오가 없는 브라우저를 볼 때 쓴다.
@@ -53,7 +53,7 @@ export function captureOutgoingShares(
   });
   override(win.navigator, "clipboard", {
     writeText: (text: string) => {
-      sent.push({ method: "copy", urls: [text] });
+      sent.push({ method: "copy", urls: text.match(/https?:\/\/\S+/g) ?? [] });
       return Promise.resolve();
     },
   });

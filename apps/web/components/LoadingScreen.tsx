@@ -89,9 +89,12 @@ export function LoadingOrbit({ size = 148 }: { size?: number }) {
 
 export function LoadingScreen({
   variant = "reading",
+  hint,
   uxKey,
 }: {
   variant?: LoadingVariant;
+  /** 넘기지 않으면 `variant` 의 안내를 쓴다. */
+  hint?: string;
   /** 인수 시험이 요소를 찾는 data-ux-key 값. 넘기지 않으면 속성을 달지 않는다. */
   uxKey?: string;
 }) {
@@ -132,7 +135,7 @@ export function LoadingScreen({
         {steps[step]}
       </p>
       <p className={`mt-2 text-center ${KR_CAPTION} text-(--kr-text-muted)`}>
-        {t.loading.hint[variant]}
+        {hint ?? t.loading.hint[variant]}
       </p>
 
       {steps.length > 1 && (

@@ -20,10 +20,12 @@ import { getAdUnlockMessages } from "@/components/ad-unlock/messages";
 import { RewardCard } from "@/components/ad-unlock/RewardCard";
 import { MatchCard } from "@/components/MatchCard";
 import { AdvicePanel, MatchHero, PeopleStrip } from "@/components/MatchPanels";
-import { DeleteReading } from "@/components/DeleteReading";
+import { DeleteMatch, DeleteReading } from "@/components/DeleteReading";
+import { AREA_CLASS } from "@/components/fortune-calendar/area-style";
 import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
-import { WeekArea } from "@/components/fortune-calendar/WeekArea";
+import { ScrollToHash } from "@/components/fortune-calendar/ScrollToHash";
+import { WeekArea, WeekNotices } from "@/components/fortune-calendar/WeekArea";
 import { YearMatchLine } from "@/components/fortune-calendar/YearMatchLine";
 import { periodDeepMessages, weekAreaMessages, yearMatchTitle } from "@/components/fortune-calendar/messages";
 import { getMatchPaidItemsLabels, getOpenStepMessages } from "@/components/open-step/messages";
@@ -31,6 +33,7 @@ import { getUnconfirmedMessages } from "@/components/global-launch/unconfirmed-m
 import { OfferArea } from "@/components/global-launch/OfferArea";
 import { getSaleMessages } from "@/components/global-launch/sale-messages";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
+import { friendBoardUxKey } from "@/components/invite/ux-key";
 import { LockedMatchBody, LockedMatchTypeCards, LockedScoreCard } from "@/components/match/LockedMatchBody";
 import { getSaleContext } from "@/server/global-launch/access-country-source";
 import { formatPriceLine, isLocaleClosedOffer, resolveSaleOffer } from "@/server/global-launch/sale-offer";
@@ -40,7 +43,8 @@ import { premiumCheckoutPath } from "@/components/premium/checkout-path";
 import { getGuideCardMessages, PurchaseGuideCard } from "@/components/premium/PurchaseGuideCard";
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
 import { MatchReportView } from "@/components/PremiumReports";
-import { KR_BRAND, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { GuestLinkPatch } from "@/components/recipient/GuestLinkPatch";
 import { MatchNextPatch, VisitorMatchButton } from "@/components/recipient/MatchNextPatch";
 import { recipientUxKey } from "@/components/recipient/ux-key";
 import { Button } from "@/components/ui/Button";
@@ -53,21 +57,24 @@ import { fortuneScreens } from "@/i18n/fortune-calendar-screens";
 import { publicPath } from "@/i18n/public-path";
 import { getResultScreenMessages, isEpicDictionaryLocale } from "@/i18n/result-screen";
 import { fmt } from "@/i18n/format";
+import { friendBoardCopy } from "@/i18n/friend-board";
 import { pageContext } from "@/i18n/server";
+import { finishAfterResponse } from "@/lib/after-response";
 import { typeArtSrcForArt } from "@/lib/design/type-art-path";
-import { isOwner } from "@/lib/ownership";
+import { cleanNickname } from "@/lib/nickname";
 import { findUnlockedPurchase } from "@/lib/purchase";
 import { receiptBusiness, receiptForOwner } from "@/lib/receipt";
 import { getMatch, getReading } from "@/lib/store";
 import { adOfferIncludes } from "@/server/ad-unlock/offer-copy";
 import { loadMonetizationSlot } from "@/server/ad-unlock/page-state";
 import { getMatchWeekView } from "@/server/fortune-calendar/match-week-view";
-import type { MatchWeekView } from "@/server/fortune-calendar/match-week-view";
 import { getNow } from "@/server/fortune-calendar/now-source";
 import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 import { periodCheckoutPath } from "@/server/fortune-calendar/products";
 import { isPhaseReleased } from "@/server/fortune-calendar/release";
 import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
+import { matchHasPurchase, matchOwnership } from "@/server/invite/match-owner";
+import { isMyTest } from "@/server/invite/same-person";
 import { matchPageMode } from "@/server/open-step/legacy-body-gate";
 import { getReportView } from "@/server/open-step/report-view";
 import { isFreeOpen } from "@/server/paid-sale/free-open";
@@ -77,6 +84,9 @@ import { FreeOpenReport } from "@/components/paid-sale/FreeOpenReport";
 /** 이름이 길면 두 버튼이 같은 폭 안에서 줄을 바꾼다. */
 const RESULT_LINK_CLASS = "min-w-0 flex-1 [overflow-wrap:anywhere]";
 
+/** 고른 지난 주의 자리다. 지난 주를 고르면 화면이 새로 열리므로 이 자리로 바로 간다. */
+const WEEK_PICKED_ID = "week-picked";
+
 type Params = {
   params: Promise<{ locale: string; id: string }>;
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
@@ -84,32 +94,65 @@ type Params = {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { ui } = await pageContext(params);
-  return { title: ui.match.metaTitle, robots: { index: false, follow: false } };
+  // 제목과 설명만 적는다. `openGraph` 를 직접 적으면 `opengraph-image` 그림이 카드에서 빠질 수 있다.
+  return { title: ui.match.metaTitle, description: ui.share.match.shareText, robots: { index: false, follow: false } };
+}
+
+/** 궁합과 두 사람의 결과, 이 브라우저가 만든 쪽을 함께 읽는다. 궁합이나 한쪽 결과가 없으면 null 이다. */
+async function readMatch(id: string) {
+  const match = await getMatch(id);
+  if (!match) return null;
+  const ownership = await matchOwnership(match);
+  const [a, b, bought] = await Promise.all([
+    getReading(match.a),
+    getReading(match.b),
+    ownership.boardId === null ? false : matchHasPurchase(id),
+  ]);
+  return a && b ? { ...ownership, match, a, b, bought } : null;
 }
 
 export default async function MatchPage({ params, searchParams }: Params) {
   const { locale, ui } = await pageContext(params);
   const t = ui.match;
   const { id } = await params;
-  const match = await getMatch(id);
-  if (!match) notFound();
-
-  const [a, b] = await Promise.all([getReading(match.a), getReading(match.b)]);
-  if (!a || !b) notFound();
-
+  const query = await searchParams;
+  const stringOf = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
   // 이번 주 단계가 열렸으면 기준 시각을 요청마다 한 번만 읽어 열람 기록과 이번 주 뷰가 같이 쓴다.
-  // 열람 기록은 로캘과 상관없고 실패해도 던지지 않는다.
   const now = isPhaseReleased("week") ? getNow() : null;
+  // 문구가 있는 언어(`FORTUNE_CALENDAR_LOCALES`)이고 이번 주 단계가 열렸을 때만 이번 주 자리를 만든다.
+  const calendarCopy = isFortuneCalendarLocale(locale) ? fortuneScreens(locale) : undefined;
+  // 결제 미확인 갈래의 제목과 안내는 영어와 한국어만 있어 그 밖의 언어는 영어로 읽는다.
+  const reportLocale = copyLocaleOf(locale);
+  // 판정 순서는 무료 열기 → 확정 구매 → 광고 열기 → 광고 모드 제안 → 지금 그대로다(ADR-0069 2.8).
+  // 무료 열기면 잠금 갈래를 건너뛰고 점수·유료 항목·리포트를 모두 펼친다. 구매 여부와 상관없이 같은 화면이다.
+  const freeOpen = isFreeOpen();
+
+  // 서로의 답을 기다리지 않는 읽기는 한꺼번에 시작한다. 하나씩 기다리면 데이터베이스를 열 번 넘게 오가 화면이 2초 늦게 뜬다.
+  const [found, purchase, reportView, weekView] = await Promise.all([
+    readMatch(id),
+    // 궁합은 점수부터 유료다(products.ts). 한 사람이 열면 같은 링크로 둘 다 본다.
+    findUnlockedPurchase("match-deep", id),
+    // 열기 전인지 연 뒤인지는 이 한 곳에서 정한다. 무료 열기는 그 구분 없이 펼치므로 읽지 않는다.
+    freeOpen ? { kind: "unchanged" as const } : getReportView("match-deep", id, undefined, reportLocale),
+    isFortuneCalendarLocale(locale) && now !== null
+      ? getMatchWeekView(id, now, { week: stringOf(query?.week), paid: stringOf(query?.paid) }, undefined, locale)
+      : null,
+  ]);
+  if (!found) notFound();
+  const { match, a, b, ownsA, ownsB, boardId, bought } = found;
+
+  // 열람 기록은 로캘과 상관없이 남긴다. 실패해도 던지지 않는다.
   if (now !== null) {
-    await recordWeeklyView(
-      { kind: "match", targetId: id, now, headers: await headers() },
-      { store: getWeeklyViewStore() },
+    await finishAfterResponse(
+      recordWeeklyView({ kind: "match", targetId: id, now, headers: await headers() }, { store: getWeeklyViewStore() }),
     );
   }
 
   const fallback = fallbackNames(locale);
-  const nameA = a.nickname ?? fallback.first;
-  const nameB = b.nickname ?? fallback.second;
+  const nicknameA = cleanNickname(a.nickname);
+  const nicknameB = cleanNickname(b.nickname);
+  const nameA = nicknameA ?? fallback.first;
+  const nameB = nicknameB ?? fallback.second;
 
   const readingsA = computeAll(a.input, FIXED_READING_REFERENCE_TIME);
   const readingsB = computeAll(b.input, FIXED_READING_REFERENCE_TIME);
@@ -117,22 +160,14 @@ export default async function MatchPage({ params, searchParams }: Params) {
   const crossB = crossRead(readingsB);
   const reading = matchRead(crossA, crossB);
 
-  const profileA = buildProfile(crossA, a.nickname, locale);
-  const profileB = buildProfile(crossB, b.nickname, locale);
+  const profileA = buildProfile(crossA, nicknameA, locale);
+  const profileB = buildProfile(crossB, nicknameB, locale);
   const profile = buildMatchProfile(reading, { name: nameA, profile: profileA }, { name: nameB, profile: profileB }, locale);
+  const faceOf = ({ typeArt, typeName }: typeof profileA) => ({ art: typeArt, alt: fmt(ui.art.imageAlt, { name: typeName }) });
 
   // 개인 결과의 자기 칸 이름은 태어난 달과 날이 풀린다. 이 화면은 그대로 남에게 보내는 화면이라 계절과 띠로 지은 이름만 보인다.
   const seasonCells = [birthCellSeasonView(a.input, locale), birthCellSeasonView(b.input, locale)] as const;
 
-  // 궁합은 점수부터 유료다(products.ts). 한 사람이 열면 같은 링크로 둘 다 본다.
-  const purchase = await findUnlockedPurchase("match-deep", id);
-  // 열기 전인지 연 뒤인지는 이 한 곳에서 정한다.
-  // 결제 미확인 갈래의 제목과 안내는 영어와 한국어만 있어 그 밖의 언어는 영어로 읽는다.
-  const reportLocale = copyLocaleOf(locale);
-  const reportView = await getReportView("match-deep", id, undefined, reportLocale);
-  // 판정 순서는 무료 열기 → 확정 구매 → 광고 열기 → 광고 모드 제안 → 지금 그대로다(ADR-0069 2.8).
-  // 무료 열기면 잠금 갈래를 건너뛰고 점수·유료 항목·리포트를 모두 펼친다. 구매 여부와 상관없이 같은 화면이다.
-  const freeOpen = isFreeOpen();
   const mode = freeOpen ? "free_open" : matchPageMode(reportView, purchase);
   // 요청마다 접속 나라로 판매 제안을 정한다. 판매 불가(EU·영국)면 안내 카드 대신 판매 안내 문장을 낸다.
   const saleContext = await getSaleContext(reportLocale);
@@ -147,23 +182,16 @@ export default async function MatchPage({ params, searchParams }: Params) {
   const guideCardShown = adSlot === null && !omitPaidOffer && offer.kind === "sell";
   const salesOffShown = adSlot === null && !omitPaidOffer && offer.kind === "unavailable";
 
-  // 문구가 있는 언어(`FORTUNE_CALENDAR_LOCALES`)이고 이번 주 단계가 열렸을 때만 이번 주 자리를 만든다.
-  const calendarCopy = isFortuneCalendarLocale(locale) ? fortuneScreens(locale) : undefined;
-  let weekView: MatchWeekView | null = null;
-  if (isFortuneCalendarLocale(locale) && now !== null) {
-    const query = await searchParams;
-    const stringOf = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
-    weekView = await getMatchWeekView(id, now, { week: stringOf(query?.week), paid: stringOf(query?.paid) }, undefined, locale);
-  }
-
+  // 무료 열기에서는 점수가 첫 화면에 들어오게 한 줄 운세까지만 맨 앞에 두고 나머지는 리포트 뒤로 보낸다.
   let weekBlock: ReactNode = null;
+  let weekMoreBlock: ReactNode = null;
   if (weekView !== null) {
     const matchPath = publicPath(locale, `/match/${id}`);
     const buyHref = periodCheckoutPath({ product: "week-deep", subjectId: id, locale });
     const paidWeek = weekView.paid?.kind === "week" ? weekView.paid.week : null;
     // pastItem 은 함수라 클라이언트 컴포넌트로 넘기지 못한다. 목록 라벨은 여기서 만든다.
     const { pastItem, ...currentMessages } = periodDeepMessages(calendarCopy, "week-deep", weekView.current.periodKey, true);
-    const items = weekView.pastWeeks.map((key) => ({ periodKey: key, label: pastItem(key), href: `${matchPath}?week=${key}` }));
+    const items = weekView.pastWeeks.map((key) => ({ periodKey: key, label: pastItem(key), href: `${matchPath}?week=${key}${freeOpen ? `#${WEEK_PICKED_ID}` : ""}` }));
     const selected = weekView.selected;
     const { pastItem: _unusedPastItem, ...selectedMessages } = periodDeepMessages(
       calendarCopy,
@@ -171,24 +199,28 @@ export default async function MatchPage({ params, searchParams }: Params) {
       selected?.periodKey ?? weekView.current.periodKey,
       false,
     );
-    weekBlock = (
-      <PatchGrid columns={1} className="mb-8">
-        <Patch tone="kr-saemosi" weave>
-          <WeekArea view={weekView} messages={weekAreaMessages(calendarCopy)} />
-          <PeriodDeepArea
-            key={weekView.current.periodKey}
-            view={weekView.current}
-            messages={currentMessages}
-            buyHref={buyHref}
-            showPaidNotice={paidWeek === weekView.current.periodKey}
-          />
-          <PastPeriodList
-            screen="01"
-            heading={currentMessages.pastHeading}
-            items={items}
-            selected={selected?.periodKey}
-          />
-          {selected !== null && (
+    const weekMessages = weekAreaMessages(calendarCopy);
+    const periods = (
+      <>
+        <PeriodDeepArea
+          key={weekView.current.periodKey}
+          view={weekView.current}
+          messages={currentMessages}
+          buyHref={buyHref}
+          showPaidNotice={paidWeek === weekView.current.periodKey}
+        />
+        <PastPeriodList
+          screen="01"
+          heading={currentMessages.pastHeading}
+          items={items}
+          selected={selected?.periodKey}
+        />
+        {selected !== null && (
+          <>
+            {/* 영역을 감싸면 그 안의 첫 영역이 되어 솔기 선을 잃는다. 그래서 바로 앞에 자리 표지만 둔다. */}
+            <div id={WEEK_PICKED_ID}>
+              <ScrollToHash id={WEEK_PICKED_ID} />
+            </div>
             <PeriodDeepArea
               key={selected.periodKey}
               view={selected}
@@ -196,10 +228,28 @@ export default async function MatchPage({ params, searchParams }: Params) {
               buyHref={buyHref}
               showPaidNotice={paidWeek === selected.periodKey}
             />
-          )}
+          </>
+        )}
+      </>
+    );
+    weekBlock = (
+      <PatchGrid columns={1} className="mb-4">
+        <Patch tone="kr-saemosi" weave>
+          <WeekArea view={weekView} messages={weekMessages} notices={!freeOpen} />
+          {!freeOpen && periods}
         </Patch>
       </PatchGrid>
     );
+    if (freeOpen) {
+      weekMoreBlock = (
+        <Patch tone="kr-saemosi" weave>
+          <section className={`${AREA_CLASS} *:first:mt-0!`}>
+            <WeekNotices view={weekView} messages={weekMessages} />
+          </section>
+          {periods}
+        </Patch>
+      );
+    }
   }
 
   // 그해 궁합 문장은 6축 점수가 그려지는(또는 들어올) 구획 바로 앞 형제다. 결제와 상관없이 단계가 열리면 늘 그린다.
@@ -213,7 +263,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
     ) : null;
 
   const header = (
-    <h1 className={`${KR_HEADLINE} mb-4 break-keep [overflow-wrap:anywhere]`}>
+    <h1 className={`${KR_HEADLINE} mb-2 break-keep [overflow-wrap:anywhere]`}>
       {nameA} <span className="text-(--kr-text-muted)">x</span> {nameB}
     </h1>
   );
@@ -224,7 +274,8 @@ export default async function MatchPage({ params, searchParams }: Params) {
   // 두 결과 가운데 이 브라우저가 만든 쪽. 초대받아 생일을 넣은 사람은 보통 b 다.
   // 그 사람은 자기 결과 화면을 거치지 않고 여기로 오므로 여기서도 지울 수 있게 한다.
   // 계약 내용 줄도 둘 중 한 쪽이라도 만든 브라우저에만 보인다. 링크만 받은 사람에게는 가린다.
-  const ownId = (await isOwner(match.b)) ? match.b : (await isOwner(match.a)) ? match.a : null;
+  const ownId = ownsB ? match.b : ownsA ? match.a : null;
+  const deletable = boardId !== null && !bought;
   const receipt = receiptForOwner(
     ownId !== null,
     purchase,
@@ -233,17 +284,33 @@ export default async function MatchPage({ params, searchParams }: Params) {
     locale,
   );
 
-  const resultLinks = (
+  // 결과 화면의 유형 별명에서 태어난 달과 날이 풀린다. 그래서 그 결과를 만든 브라우저에만 링크를 둔다.
+  const ownResults = [
+    ...(ownsA ? [{ id: match.a, name: nameA }] : []),
+    ...(ownsB ? [{ id: match.b, name: nameB }] : []),
+  ];
+  const boardCopy = friendBoardCopy(locale);
+  const ownArea = (
     <>
-      <div className="mt-8 flex gap-2">
-        <Button variant="secondary" href={localePath(locale, `/result/${match.a}`)} className={RESULT_LINK_CLASS}>
-          {fmt(t.resultLink, { name: honor(nameA, locale) })}
-        </Button>
-        <Button variant="secondary" href={localePath(locale, `/result/${match.b}`)} className={RESULT_LINK_CLASS}>
-          {fmt(t.resultLink, { name: honor(nameB, locale) })}
-        </Button>
-      </div>
-      {ownId && <DeleteReading readingId={ownId} locale={locale} t={ui.deleteReading} />}
+      {ownResults.length > 0 && (
+        <div className="mt-8 flex gap-2">
+          {ownResults.map((result) => (
+            <Button key={result.id} variant="secondary" href={localePath(locale, `/result/${result.id}`)} className={RESULT_LINK_CLASS}>
+              {fmt(t.resultLink, { name: honor(result.name, locale) })}
+            </Button>
+          ))}
+        </div>
+      )}
+      {deletable && (
+        <DeleteMatch
+          matchId={id}
+          locale={locale}
+          t={{ ...ui.deleteReading, ...boardCopy.deleteMatch }}
+          summaryUxKey={friendBoardUxKey("02", "delete_match")}
+        />
+      )}
+      {/* 바로 위 칸과 헷갈리지 않게 누구의 결과인지 적는다. */}
+      {ownId && <DeleteReading readingId={ownId} locale={locale} t={{ ...ui.deleteReading, ...boardCopy.deleteMine }} />}
     </>
   );
 
@@ -329,9 +396,9 @@ export default async function MatchPage({ params, searchParams }: Params) {
               tail={
                 <>
                   <PatchGrid columns={1} className="mt-8">
-                    <MatchNextPatch locale={locale} ownId={ownId} />
+                    <MatchNextPatch locale={locale} boardId={boardId} />
                   </PatchGrid>
-                  {resultLinks}
+                  {ownArea}
                 </>
               }
             />
@@ -344,9 +411,21 @@ export default async function MatchPage({ params, searchParams }: Params) {
   // paid 가 참인 구획(강점 카드·부딪힘 카드)과 아래 조언은 궁합 유료 항목이다.
   // 열어보기 단계를 지나는 구매는 이 항목을 ReportArea 가 연 뒤에만 그린다.
   const legacy = mode === "legacy" || mode === "free_open";
-  // 무료 열기에서 링크만 받은 사람에게는 공유보다 자기 궁합이 먼저다. 공유 상자를 끝으로 내리고 그 자리에 「나도 궁합 보기」 를 둔다.
-  // 산 궁합은 공유 상자가 다시 여는 유일한 길이라 자리를 바꾸지 않는다.
-  const visitorFirst = freeOpen && ownId === null;
+  // 무료 열기에서는 점수 바로 뒤가 다음 사람을 부르는 자리다. 초대받은 사람은 자기 링크를 보내고 링크만 받은 사람은 자기 궁합을 보러 간다.
+  // 두 경우 모두 공유 상자를 끝으로 내린다. 산 궁합은 공유 상자가 다시 여는 유일한 길이라 자리를 바꾸지 않는다.
+  const visitorFirst = freeOpen && boardId === null;
+  // 카카오톡 안에서 자기 링크를 시험한 사람은 초대한 사람이기도 하다. 만든 사람과 같은 차례로 보인다.
+  const testedMyself = ownsB && isMyTest(b, a, new Set([match.b]));
+  const nextFirst = !freeOpen || ownsA || testedMyself ? null : ownsB ? (
+    <GuestLinkPatch
+      locale={locale}
+      myId={match.b}
+      matchId={id}
+      inviterName={nicknameA === undefined ? null : honor(nicknameA, locale)}
+    />
+  ) : (
+    <MatchNextPatch locale={locale} boardId={null} variant="primary" />
+  );
   const shareBox = (
     <MatchShareBox
       state="unlocked"
@@ -354,7 +433,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
       title={ui.share.match.title}
       note={ui.share.match.note}
       surface="match"
-      quiet={visitorFirst}
+      quiet={nextFirst !== null}
     />
   );
   const freeReport = freeOpen ? await loadFreeOpenReport("match-deep", id, now ?? getNow(), appLocaleOf(locale)) : null;
@@ -372,15 +451,28 @@ export default async function MatchPage({ params, searchParams }: Params) {
           {header}
           <PatchGrid columns={1}>
             {/* 점수 숫자와 게이지는 궁합 유료 항목이라 무료 기간 기록만 그린다. 제목·등급·총평은 늘 보인다. */}
-            <MatchHero profile={profile} t={t} scoreVisible={legacy} />
+            <MatchHero
+              profile={profile}
+              t={t}
+              scoreVisible={legacy}
+              faces={[faceOf(profileA), faceOf(profileB)]}
+            />
+            {nextFirst}
             <PeopleStrip profile={profile} cells={seasonCells} />
             {/* 산 궁합을 다시 여는 길은 이 주소뿐이다. 맨 아래에 두면 놓치므로 상단 소개 바로 밑에 둔다. */}
-            {visitorFirst ? <MatchNextPatch locale={locale} ownId={null} variant="primary" /> : shareBox}
+            {nextFirst === null && shareBox}
 
             {sections.map(
               (s) =>
                 (legacy || !s.paid) &&
                 s.items.length > 0 && <MatchSection key={s.title} title={s.title} intro={s.intro} items={s.items} t={ui} />,
+            )}
+
+            {/* 태어난 시각을 넣으면 점수가 달라질 수 있다. 누가 비웠는지는 말하지 않는다. */}
+            {legacy && (a.input.time === undefined || b.input.time === undefined) && (
+              <p data-ui="patch" className={`${patchClass("kr-saemosi")} ${KR_CAPTION} break-keep text-(--kr-text-muted)`}>
+                {t.timeNote}
+              </p>
             )}
 
             {legacy && <AdvicePanel items={profile.advice} t={t} />}
@@ -430,14 +522,15 @@ export default async function MatchPage({ params, searchParams }: Params) {
               />
             )
           )}
-          {visitorFirst ? shareBox : <MatchNextPatch locale={locale} ownId={ownId} />}
+          {weekMoreBlock}
+          {nextFirst === null ? <MatchNextPatch locale={locale} boardId={boardId} /> : shareBox}
         </PatchGrid>
 
-        {resultLinks}
+        {ownArea}
         {visitorFirst && (
           <VisitorMatchButton
             locale={locale}
-            variant="primary"
+            variant="secondary"
             uxKey={recipientUxKey("02", "visitor_button_end")}
             className="mt-6"
           />

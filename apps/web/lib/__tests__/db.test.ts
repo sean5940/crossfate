@@ -5,9 +5,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createD1ReactionStore } from "@/server/reactions/d1-reaction-store";
 import { createFileReactionStore } from "@/server/reactions/file-reaction-store";
+import { countingD1 } from "@/test-support/smoke-marker";
 
 import { d1Store } from "../db/d1";
-import { fileStore } from "../db/file";
+import { fileStore, loadFileDb } from "../db/file";
 import { createD1GroupStore } from "../../server/groups/d1-group-store";
 import { createFileGroupStore } from "../../server/groups/file-group-store";
 import type { KeptPanelInput } from "../../server/groups/group-store";
@@ -651,5 +652,145 @@ describe.each([
     await s.recordPurchase("luck-deep", "abc", "tx-1", true, pay("pay-1"));
 
     expect((await s.findPurchase("luck-deep", "abc"))?.consentedAt).toBeNull();
+  });
+});
+
+describe.each([
+  ["파일 저장소", () => ({ s: fileStore(), readingIds: async () => Object.keys((await loadFileDb()).readings) })],
+  [
+    "D1 저장소",
+    () => {
+      // 운영 D1 처럼 묶음이 실패하면 앞 문장도 되돌리는 대역이다.
+      const db = countingD1(sqliteD1());
+      const readingIds = async () => (await db.prepare("select id from readings").run<{ id: string }>()).results.map((row) => row.id);
+      return { s: d1Store(db), readingIds };
+    },
+  ],
+] as const)("초대받은 사람의 결과와 궁합을 함께 쓰기: %s", (_name, make) => {
+  afterEach(async () => {
+    await rm(path.join(DATA, "store.json"), { force: true });
+  });
+
+  it("결과와 궁합이 함께 남고 초대한 쪽이 궁합의 첫째다", async () => {
+    const { s } = make();
+    const inviter = await s.saveReading({ date: "1994-03-15", time: "07:20" }, "지민");
+
+    const { reading, match } = await s.saveReadingAndMatch(inviter.id, { date: "1991-08-23" }, "현우");
+
+    expect(reading).toMatchObject({ nickname: "현우", input: { date: "1991-08-23" } });
+    expect(await s.getReading(reading.id)).toEqual(reading);
+    expect(match).toMatchObject({ a: inviter.id, b: reading.id });
+    expect(await s.getMatch(match.id)).toEqual(match);
+  });
+
+  it("그사이 초대한 쪽이 결과를 지웠으면 던지고 초대받은 사람의 결과도 남기지 않는다", async () => {
+    const { s, readingIds } = make();
+    const inviter = await s.saveReading({ date: "1994-03-15" });
+    await s.deleteReading(inviter.id);
+    const before = await readingIds();
+
+    await expect(s.saveReadingAndMatch(inviter.id, { date: "1991-08-23" })).rejects.toThrow();
+
+    expect(await readingIds()).toEqual(before);
+  });
+});
+
+/** 초대한 사람의 화면이 읽는 목록이다. 두 구현이 같은 차례로 내야 1등이 여럿일 때 이름 차례도 같다. */
+describe.each([
+  ["파일 저장소", () => fileStore()],
+  ["D1 저장소", () => d1Store(sqliteD1())],
+] as const)("한 결과에 모인 궁합: %s", (_name, make) => {
+  afterEach(async () => {
+    vi.useRealTimers();
+    await rm(path.join(DATA, "store.json"), { force: true });
+  });
+
+  it("초대한 쪽과 초대받은 쪽을 모두 최근 것부터 두 결과와 함께 내고 남의 궁합은 내지 않는다", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const s = make();
+    vi.setSystemTime(new Date("2026-12-01T00:00:00.000Z"));
+    const me = await s.saveReading({ date: "1994-03-15", time: "07:20" }, "지민");
+    const b = await s.saveReading({ date: "1991-08-23" }, "현우");
+    const c = await s.saveReading({ date: "1988-01-02" });
+    const invited = await s.saveMatch(me.id, b.id);
+    vi.setSystemTime(new Date("2026-12-02T00:00:00.000Z"));
+    const joined = await s.saveMatch(c.id, me.id);
+    await s.saveMatch(b.id, c.id);
+
+    expect(await s.listMatchesOf(me.id, 200)).toEqual([
+      { id: joined.id, createdAt: "2026-12-02T00:00:00.000Z", a: await s.getReading(c.id), b: await s.getReading(me.id) },
+      { id: invited.id, createdAt: "2026-12-01T00:00:00.000Z", a: await s.getReading(me.id), b: await s.getReading(b.id) },
+    ]);
+    expect(await s.listMatchesOf("없는아이디", 200)).toEqual([]);
+  });
+
+  it("상대가 결과를 지우면 목록에서 빠진다", async () => {
+    const s = make();
+    const me = await s.saveReading({ date: "1994-03-15" });
+    const gone = await s.saveReading({ date: "1991-08-23" });
+    const stays = await s.saveReading({ date: "1988-01-02" });
+    await s.saveMatch(me.id, gone.id);
+    const kept = await s.saveMatch(me.id, stays.id);
+
+    await s.deleteReading(gone.id);
+
+    expect((await s.listMatchesOf(me.id, 200)).map((m) => m.id)).toEqual([kept.id]);
+  });
+
+  it("201건이면 최근 200건만 내고 같은 시각에 본 것은 아이디가 큰 것부터다", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const s = make();
+    vi.setSystemTime(new Date("2026-12-01T00:00:00.000Z"));
+    const me = await s.saveReading({ date: "1994-03-15" });
+    const other = await s.saveReading({ date: "1991-08-23" });
+    const oldest = await s.saveMatch(me.id, other.id);
+    vi.setSystemTime(new Date("2026-12-02T00:00:00.000Z"));
+    const same: string[] = [];
+    for (let i = 0; i < 200; i += 1) same.push((await s.saveMatch(me.id, other.id)).id);
+
+    const listed = (await s.listMatchesOf(me.id, 200)).map((m) => m.id);
+
+    expect(listed).toEqual(same.sort((a, b) => (a < b ? 1 : -1)));
+    expect(listed).not.toContain(oldest.id);
+  });
+
+  it("두 결과의 궁합은 어느 쪽이 초대했든 가장 최근 것 하나를 찾고 다른 사람과의 궁합은 찾지 않는다", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const s = make();
+    vi.setSystemTime(new Date("2026-12-01T00:00:00.000Z"));
+    const [a, b, c] = [
+      await s.saveReading({ date: "1994-03-15" }),
+      await s.saveReading({ date: "1991-08-23" }),
+      await s.saveReading({ date: "1988-01-02" }),
+    ];
+    const first = await s.saveMatch(a.id, b.id);
+    expect(await s.findMatchBetween(a.id, b.id)).toEqual(first);
+    expect(await s.findMatchBetween(b.id, a.id)).toEqual(first);
+    expect(await s.findMatchBetween(a.id, c.id)).toBeNull();
+
+    vi.setSystemTime(new Date("2026-12-02T00:00:00.000Z"));
+    const same = [await s.saveMatch(b.id, a.id), await s.saveMatch(a.id, b.id)].sort((x, y) => (x.id < y.id ? 1 : -1));
+    await s.saveMatch(a.id, c.id);
+    expect(await s.findMatchBetween(a.id, b.id)).toEqual(same[0]);
+
+    for (const match of same) await s.deleteMatch(match.id);
+    expect(await s.findMatchBetween(a.id, b.id)).toEqual(first);
+  });
+
+  it("궁합 하나만 지우면 두 결과와 다른 궁합은 남는다", async () => {
+    const s = make();
+    const me = await s.saveReading({ date: "1994-03-15" });
+    const b = await s.saveReading({ date: "1991-08-23" });
+    const c = await s.saveReading({ date: "1988-01-02" });
+    const gone = await s.saveMatch(me.id, b.id);
+    const kept = await s.saveMatch(me.id, c.id);
+
+    await s.deleteMatch(gone.id);
+    await s.deleteMatch("없는아이디");
+
+    expect(await s.getMatch(gone.id)).toBeNull();
+    expect((await s.listMatchesOf(me.id, 200)).map((m) => m.id)).toEqual([kept.id]);
+    expect(await s.getReading(me.id)).not.toBeNull();
+    expect(await s.getReading(b.id)).not.toBeNull();
   });
 });

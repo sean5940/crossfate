@@ -31,7 +31,7 @@ vi.mock("@/lib/pair-match/load", async (original) => {
 vi.setConfig({ testTimeout: 60_000 });
 
 const COPY = pairCopy("ko").tool;
-/** 64점이 나오는 두 생일이다. */
+/** 73점이 나오는 두 생일이다. */
 const [MINE, OTHER] = ["19900207", "19911025"];
 const NOW = Date.UTC(2026, 11, 25, 3);
 
@@ -83,6 +83,16 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
+/** 정적 자산을 디스크에서 읽어 주고 나간 주소를 적는다. */
+function geo(): string[] {
+  const asked: string[] = [];
+  vi.stubGlobal("fetch", async (url: string) => {
+    asked.push(url);
+    return new Response(await readFile(join(import.meta.dirname, "../../../public", url), "utf8"));
+  });
+  return asked;
+}
+
 describe("생일은 브라우저를 떠나지 않는다", () => {
   it("넣고 보고 보내는 동안 나간 요청과 저장소와 주소와 분석 이벤트에 생일이 없다", async () => {
     const sent = vi.fn();
@@ -96,7 +106,9 @@ describe("생일은 브라우저를 떠나지 않는다", () => {
     vi.stubGlobal("dataLayer", layer);
     vi.stubGlobal("XMLHttpRequest", class { open = heard("xhr"); send = heard("xhr"); });
     const copied = vi.fn<(text: string) => Promise<void>>(async () => undefined);
-    vi.stubGlobal("navigator", Object.assign(Object.create(navigator) as Navigator, { sendBeacon: heard("beacon"), clipboard: { writeText: copied }, share: undefined }));
+    // 진짜 `userAgent` 는 진짜 `navigator` 에서만 읽힌다.
+    const fake = Object.create(navigator, { userAgent: { value: navigator.userAgent } }) as Navigator;
+    vi.stubGlobal("navigator", Object.assign(fake, { sendBeacon: heard("beacon"), clipboard: { writeText: copied }, share: undefined }));
     const [pushed, replaced] = [vi.spyOn(history, "pushState"), vi.spyOn(history, "replaceState")];
 
     render(page());
@@ -105,15 +117,15 @@ describe("생일은 브라우저를 떠나지 않는다", () => {
     type("other_date", OTHER);
     await submit();
     await answered();
-    expect(byKey("answer").textContent).toContain("64점");
+    expect(byKey("answer").textContent).toContain("73점");
     await act(async () => void fireEvent.click(byKey("share")));
 
     const out = [sent.mock.calls, layer, pushed.mock.calls.map(([, , url]) => url), replaced.mock.calls.map(([, , url]) => url), Object.entries(localStorage), Object.entries(sessionStorage), document.cookie, location.href];
     const said = JSON.stringify(out);
-    for (const secret of [/1990\D?0?2\D?0?7/, /1991\D?10\D?25/, /계묘|무진/, /64점/]) expect(said).not.toMatch(secret);
+    for (const secret of [/1990\D?0?2\D?0?7/, /1991\D?10\D?25/, /계묘|무진/, /73점/]) expect(said).not.toMatch(secret);
 
     const message = copied.mock.calls[0]?.[0] ?? "";
-    expect(message).toContain("쉬는 날과 속마음은 잘 맞고 앞장서는 일에서 부딪힌대요.");
+    expect(message).toContain("쉬는 날과 돈이 잘 맞고 크게 부딪히는 데는 없대요.");
     expect(message).toContain("https://crossfate.app/match?utm_source=pair_share&utm_medium=share");
     expect(message.replace(/https\S+/, "")).not.toMatch(/\d|계묘|무진/);
   });
@@ -144,7 +156,7 @@ describe("답", () => {
     type("other_date", OTHER);
     await act(async () => void fireEvent.keyDown(byKey("other_date"), { key: "Enter" }));
     await answered();
-    expect(document.activeElement?.textContent).toBe("나는 계묘일, 그 사람은 무진일, 궁합 64점");
+    expect(document.activeElement?.textContent).toBe("나는 계묘일, 그 사람은 무진일, 궁합 73점");
     expect(byKey("day").textContent).toBe("위 글자는 짝이고 아래 글자는 서먹한 이웃이에요.");
   });
 
@@ -157,7 +169,7 @@ describe("답", () => {
     await answered();
     cleanup();
     render(page());
-    expect(byKey("answer").textContent).toContain("64점");
+    expect(byKey("answer").textContent).toContain("73점");
     fireEvent.click(byKey("edit"));
     expect([byKey("me_date").value, byKey("other_date").value].map((date) => date.replaceAll(".", ""))).toEqual([MINE, OTHER]);
   });
@@ -175,15 +187,36 @@ describe("답", () => {
     expect(document.activeElement).toBe(byKey("other_date"));
   });
 
+  it("한국어 화면은 여섯 자리로 넣은 두 생일을 네 자리 해로 바꿔 셈한다", async () => {
+    render(page());
+    reset();
+    type("me_date", "900207");
+    type("other_date", "911025");
+    await submit();
+    await answered();
+    expect(byKey("births").textContent).toContain("1990.02.07");
+    expect(byKey("births").textContent).toContain("1991.10.25");
+  });
+
+  it("영어 화면은 여섯 자리를 바꾸지 않고 틀렸다고 알린다", async () => {
+    render(page("en"));
+    // 영어 화면에는 음력을 고르는 단추가 없다. 앞 시험의 값은 언어가 바뀌면 이어지지 않는다.
+    type("me_date", "900207");
+    type("other_date", OTHER);
+    await submit();
+    expect(byKey("me_date_error").textContent).not.toBe("");
+    expect(byKey("me_date").value).toBe("900207");
+  });
+
   it("부딪히는 줄은 펼쳐 두고 나머지는 접는다", async () => {
     render(page());
     reset();
-    type("me_date", MINE);
-    type("other_date", OTHER);
+    type("me_date", "19860605");
+    type("other_date", "19940827");
     await submit();
     await answered();
     const open = ["m1", "m2", "m3", "m4", "m5"].map((id) => byKey(`axis_${id}`).hasAttribute("open"));
-    expect(open).toEqual([true, false, false, false, false]);
+    expect(open).toEqual([false, true, true, true, true]);
   });
 
   it("음력과 윤달을 양력으로 바꿔 셈하고 답 위에 음력이라고 적는다", async () => {
@@ -195,14 +228,14 @@ describe("답", () => {
     await submit();
     await answered();
     expect(byKey("births").textContent).toContain("음력 1990.01.12");
-    expect(byKey("answer").textContent).toContain("64점");
+    expect(byKey("answer").textContent).toContain("73점");
   });
 });
 
 describe("틀린 입력", () => {
   it.each([
     ["빈 칸", "", COPY.form.errors.shape],
-    ["여섯 자리", "900207", COPY.form.errors.shape],
+    ["일곱 자리", "1990207", COPY.form.errors.shape],
     ["없는 날", "20010229", COPY.form.errors.noDay],
     ["앞으로 올 날", "20270101", COPY.form.errors.future],
     ["1900년 앞", "18991231", COPY.form.errors.tooEarly],
@@ -252,15 +285,6 @@ describe("틀린 입력", () => {
 });
 
 describe("태어난 곳", () => {
-  /** 정적 자산을 디스크에서 읽어 주고 나간 주소를 적는다. */
-  function geo(): string[] {
-    const asked: string[] = [];
-    vi.stubGlobal("fetch", async (url: string) => {
-      asked.push(url);
-      return new Response(await readFile(join(import.meta.dirname, "../../../public", url), "utf8"));
-    });
-    return asked;
-  }
   const fill = async () => {
     type("me_date", MINE);
     type("other_date", OTHER);
@@ -339,6 +363,101 @@ describe("태어난 곳", () => {
   });
 });
 
+describe("번체와 태국어 화면", () => {
+  /** 두 생일을 넣은 답이다. */
+  const read = async (locale: "zh-hant" | "th", country: string, mine: string, theirs: string) => {
+    render(page(locale, country));
+    if (find("edit") !== null) fireEvent.click(byKey("edit"));
+    type("other_date", theirs);
+    type("me_date", mine);
+    await submit();
+    await answered();
+    return { births: byKey("births").textContent, answer: byKey("answer").textContent };
+  };
+
+  it.each([
+    ["태국어는 불기", "th", "TH", "25330207", "25341025"],
+    ["번체는 민국 해", "zh-hant", "TW", "0790207", "0801025"],
+  ] as const)("%s로 넣은 두 생일을 서기로 넣은 것과 같게 셈한다", async (_, locale, country, mine, theirs) => {
+    geo();
+    const own = await read(locale, country, mine, theirs);
+    cleanup();
+    expect(await read(locale, country, MINE, OTHER)).toEqual(own);
+    expect(own.births).toContain("1990.02.07");
+    expect(own.births).toContain("1991.10.25");
+  });
+
+  it.each([
+    ["th", "25330207", "1990.02.07"],
+    ["zh-hant", "0790207", "1990.02.07"],
+    ["zh-hant", "19900207", "1990.02.07"],
+    // 일곱째 글자까지는 민국 80년 12월 1일로도 읽힌다.
+    ["zh-hant", "08012010", "2010.01.08"],
+    // 날의 첫 글자까지는 1일로도 읽힌다.
+    ["ko", "1990/2/15", "1990.02.15"],
+  ] as const)("%s 에서 %s 를 다 치면 서기로 보이고 다음 칸으로 넘어간다", (locale, value, shown) => {
+    render(page(locale, "TW"));
+    if (find("edit") !== null) fireEvent.click(byKey("edit"));
+    type("me_date", "");
+    type("other_date", "");
+    cleanup();
+    render(page(locale, "TW"));
+    byKey("me_date").focus();
+    for (let end = 1; end < value.length; end += 1) {
+      type("me_date", value.slice(0, end));
+      expect(document.activeElement, value.slice(0, end)).toBe(byKey("me_date"));
+    }
+    type("me_date", value);
+    expect(document.activeElement).toBe(byKey("other_date"));
+    expect(byKey("me_date").value).toBe(shown);
+  });
+
+  it("태국어 낱말 사전이 가운데를 끊는 말은 본문 어디서나 한 줄에 붙든다", async () => {
+    geo();
+    await read("th", "TH", MINE, OTHER);
+    const split = /บันทึก|กาอน|นูรี|มารู|แฮโซล/;
+    const loose = [...document.querySelectorAll("main p")].flatMap((line) => {
+      const rest = line.cloneNode(true) as HTMLElement;
+      for (const held of rest.querySelectorAll(".whitespace-nowrap, .sr-only")) held.remove();
+      return !line.classList.contains("sr-only") && split.test(rest.textContent ?? "") ? [rest.textContent] : [];
+    });
+    expect(loose).toEqual([]);
+  });
+
+  it("번체는 음력을 태어난 나라의 달력으로 읽고 태국어에는 음력 칸이 없다", async () => {
+    geo();
+    render(page("zh-hant", "TW"));
+    if (find("edit") !== null) fireEvent.click(byKey("edit"));
+    fireEvent.click(byKey("me_lunar"));
+    // 대만의 1997년 정월 초하루는 2월 7일이고 한국은 2월 8일이다.
+    type("me_date", "0860101");
+    type("other_date", "19970207");
+    await submit();
+    await answered();
+    expect(byKey("births").textContent).toContain("\u8fb2\u66c61997.01.01");
+    // 같은 날이라 99점이고 띠도 같다.
+    expect(byKey("answer").textContent).toContain("99\u5206");
+    expect(byKey("saju").textContent).toContain("\u5169\u500b\u4eba\u90fd\u5c6c\u725b");
+    fireEvent.click(byKey("edit"));
+    fireEvent.click(byKey("me_solar"));
+    cleanup();
+    render(page("th", "TH"));
+    expect(find("me_lunar")).toBeNull();
+  });
+
+  it.each(["zh-hant", "th"] as const)("%s 본문의 한글은 언어를 단 자리에만 있고 보기 두 쌍의 점수가 한국어와 같다", async (locale) => {
+    const doc = new DOMParser().parseFromString(renderToStaticMarkup(page(locale)), "text/html");
+    expect(doc.querySelector(`[data-ux-key="ux.pair_match.01.example_1"]`)?.textContent).toContain("46");
+    expect(doc.querySelector(`[data-ux-key="ux.pair_match.01.example_2"]`)?.textContent).toContain("87");
+    geo();
+    await read(locale, locale === "th" ? "TH" : "TW", MINE, "19850214");
+    const main = document.querySelector("main")?.cloneNode(true) as HTMLElement;
+    expect(main.querySelectorAll('[lang="ko"]').length).toBeGreaterThan(0);
+    for (const code of main.querySelectorAll('script, style, [lang="ko"]')) code.remove();
+    expect(main.textContent).not.toMatch(/[가-힣]/);
+  });
+});
+
 describe("영어와 일본어 화면", () => {
   it.each(["en", "ja"] as const)("%s 본문에 한글이 없고 보기 두 쌍의 점수가 한국어와 같다", (locale) => {
     const doc = new DOMParser().parseFromString(renderToStaticMarkup(page(locale)), "text/html");
@@ -346,8 +465,8 @@ describe("영어와 일본어 화면", () => {
     for (const code of main?.querySelectorAll("script, style") ?? []) code.remove();
     expect(main?.textContent).not.toMatch(/[가-힣]/);
     const score = (name: string) => doc.querySelector(`[data-ux-key="ux.pair_match.01.${name}"]`)?.textContent ?? "";
-    expect(score("example_1")).toContain("50");
-    expect(score("example_2")).toContain("78");
+    expect(score("example_1")).toContain("46");
+    expect(score("example_2")).toContain("87");
   });
 });
 
@@ -357,8 +476,8 @@ describe("서버가 그리는 글", () => {
   it("보기 두 쌍의 점수와 날이 글과 같고 이어서 볼 곳 다섯 줄이 모두 있다", () => {
     const doc = html();
     const [first, second] = ["example_1", "example_2"].map((name) => doc.querySelector(`[data-ux-key="ux.pair_match.01.${name}"]`)?.textContent ?? "");
-    expect(first).toContain("가온은 경진일, 누리는 을유일, 궁합 50점");
-    expect(second).toContain("마루는 갑자일, 해솔은 경오일, 궁합 78점");
+    expect(first).toContain("가온은 경진일, 누리는 을유일, 궁합 46점");
+    expect(second).toContain("마루는 갑자일, 해솔은 경오일, 궁합 87점");
     const hrefs = ["zodiac", "wonjin", "method", "manse", "guide"].map((name) => doc.querySelector(`[data-ux-key="ux.pair_match.01.to_${name}"]`)?.getAttribute("href"));
     expect(hrefs).toEqual(["/zodiac-match", "/sinsal/wonjinsal", "/method", "/manse", "/guides/compatibility"]);
   });

@@ -67,8 +67,8 @@ export const READING_REGEN_OUTPUTS: readonly string[] = [
 /** 뒤 단계의 셈이 상수로 읽는 파일이다. 이 가운데 하나라도 바뀌면 뒤 산출물은 옛 상수로 셈한 값이다. */
 const UPSTREAM_OUTPUTS: readonly string[] = [TIMING_CALIBRATION, TYPE_CUTS, SUBTYPE_TABLE];
 
-/** 골든의 `baseCommit` 칸에 적는 커밋. git 에서 읽지 않으려고 상수로 둔다. 골든을 다시 뽑기 직전의 에픽 커밋이다. */
-export const READING_REGEN_GOLDEN_BASE: string = "4adcec02053aab180cf09aca627b124fd3a21f17";
+/** 골든의 `baseCommit` 칸에 적는 커밋. git 에서 읽지 않으려고 상수로 둔다. 골든을 다시 뽑기 직전의 에픽 커밋이다. 지금 값은 궁합의 등급·카드 글과 화면 여백을 다듬은 커밋이다(2026-12-26). */
+export const READING_REGEN_GOLDEN_BASE: string = "e9006546f166ee305afe087402059500dfce1215";
 
 /** 시기 보정이 유형 32개를 모두 내는 척도를 찾지 못했다. */
 class TimingCalibrationError extends Error {}

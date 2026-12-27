@@ -8,6 +8,14 @@ const FRAME_KEY = "ux.crossfate_s3_design_md.02.scene_frame";
 export const SCENE_CANVAS_SIZE = { narrow: [294, 330], wide: [464, 476] } as const;
 
 /**
+ * 장면 칸의 높이다. 산통 자리(`OmikujiBucketSlot`)도 같은 값을 쓴다.
+ * 낮은 휴대폰에서는 장면을 40 까지 줄인다. 제목이 두 줄인 언어에서도 바닥에 얹은 「흔들기 시작」 이 첫 화면에 들게 하려는 것이다.
+ * 주소창이 접힐 때 장면이 출렁이지 않게 `svh` 로 잰다.
+ */
+export const SCENE_HEIGHT =
+  "h-[330px] max-[1100px]:supports-[height:1svh]:h-[clamp(290px,calc(100svh-350px),330px)] min-[1100px]:h-[476px]";
+
+/**
  * 산통 장면을 감싸는 조각보 묶음이다(ADR-0078 6절, brief 「산통 장면 조각」).
  * 가운데 칸이 장면이고 양옆에 크기가 다른 조각을 둘씩 둔다. 칸 아래 32% 는 산통이 서는 바닥 조각이다. 산통 그림의 밑이 칸 높이의 73% 에 있어 바닥이 그보다 위에서 시작해야 떠 보이지 않는다.
  * 가운데 칸 요소를 `children` 에 넘긴다. 첫 렌더에서는 아직 붙기 전이라 null 이다.
@@ -29,7 +37,7 @@ export function SceneFrame({
         <span data-scene-side="" className="bg-(--kr-yeonjjok) dark:bg-(--kr-jjok-night)" />
         <span data-scene-side="" className="bg-(--kr-yeonchija) dark:bg-(--kr-ssuk-night)" />
       </div>
-      <div ref={setHost} className="relative h-[330px] min-w-0 bg-(--kr-saemosi) min-[1100px]:h-[476px] dark:bg-(--kr-mosi-muted)">
+      <div ref={setHost} className={`relative ${SCENE_HEIGHT} min-w-0 bg-(--kr-saemosi) dark:bg-(--kr-mosi-muted)`}>
         <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[32%] border-t-2 border-(--kr-seam-line) bg-(--kr-changho)" />
         {children(host)}
       </div>

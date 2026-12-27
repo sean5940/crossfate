@@ -3,7 +3,7 @@
 doc-type: project-architecture
 template-version: project-architecture/v1.0
 created: 2026-09-25
-last-reviewed: 2026-11-05
+last-reviewed: 2026-12-27
 status: active
 project: crossfate
 stack: nextjs
@@ -66,6 +66,7 @@ crossfate/
         db/               저장소 인터페이스와 두 구현(file.ts, d1.ts)
         __tests__/        web 단위 테스트
       public/types/       유형 그림 32종(.webp 화면용, .jpg 공유 이미지용)
+      public/type-faces/   궁합 화면과 친구 궁합판에 놓는 192px 정사각 그림 32장. 원본을 바꾸면 `type-faces` 스크립트로 다시 만들고 폴더 판(v1)을 올린다
       public/_headers     Cloudflare 정적 자산 캐시 헤더
       migrations/         D1 표 정의(이관 파일 NNNN_이름.sql, 번호순 적용)
       wrangler.jsonc      Worker·D1·자산 바인딩
@@ -74,7 +75,7 @@ crossfate/
   packages/
     engines/src/          체계별 계산. saju/ thai/ western/ numerology/ lunar/, julian.ts, solarTerms.ts
     axes/src/             19소축 정의(definitions.ts), 체계별 규칙(rules/), 교차 판정(verdict.ts)
-    match/src/            궁합 6축 결합 규칙(index.ts 한 파일)
+    match/src/            궁합 6축 결합 규칙(index·score·lead·board)
     narrate/src/          축별 서술(copy/), 유형 이름·문양, 프로필, 궁합 서술, 조사, 상품, 유료 리포트(premium/)
                           birth-cell/ 는 자기 칸(태어난 날 × 띠 4,392개)의 이름과 글. 다른 언어 자료는 birth-cell/locales/<언어>.json
   scripts/
@@ -94,10 +95,10 @@ crossfate/
 |---|---|---|---|
 | `@crossfate/engines` | 네 체계(사주·태국 점성술·서양 점성술·수비학) 계산, 음력·절기·율리우스일 | `computeAll(input, now)` → `AllReadings`, `computeSaju` 등 체계별 함수, `BirthInput`, `SystemId`, `SYSTEM_LABELS`, `lunarToSolar` | `saju/`(간지·십신·대운), `thai/`(요일·타크사), `western/`(태양·달·상승궁 근사식), `numerology/`, `lunar/`(삭 시각) |
 | `@crossfate/axes` | 엔진 원시 값을 19소축 점수(-2~+2)로 옮기고 축마다 교차 판정 | `crossRead(readings)` → `CrossReading`, `AXES`, `DOMAINS`, `judge`, `headline` | `rules/{saju,thai,western,numerology}.ts`, `verdict.ts`(none → consensus → split → majority) |
-| `@crossfate/match` | 두 사람의 교차 판정을 궁합 6축으로 결합(수렴형·상보형·맥락형) | `matchRead(crossA, crossB)` → `MatchReading` | `index.ts` 한 파일 |
+| `@crossfate/match` | 두 사람의 교차 판정을 궁합 6축으로 결합(수렴형·상보형·맥락형) | `matchRead(crossA, crossB)` → `MatchReading` | `index.ts` 축 판정, `score.ts` 점수·등급·단계, `lead.ts` 총평이 말할 갈래, `board.ts` 초대 화면의 판 |
 | `@crossfate/narrate` | 판정을 사람이 읽는 문장으로. 유형 이름 32개, 문양, 영역 문단, 궁합 점수·총평, 유료 리포트, 상품 정의, 조사 | `buildProfile`, `buildMatchProfile`, `buildLuckReport`, `buildMatchReport`, `luckyItems`, `lifeChapters`, `luckChapters`, `thisYearLine`, `withJosa`, `honor`, `FALLBACK_NAMES`, `PRODUCTS`, `findProduct`, `COPY_BOOK` | `copy/`(대축별 서술문), `premium/`, `typeNames.ts`, `emblem.ts`, `profile.ts`, `matchCopy.ts`, `matchProfile.ts` |
 | `apps/web` app | 라우트, 서버 액션, 공유 이미지 | `createReading`, `createMatch`, `unlockReport`(app/actions.ts) | 페이지마다 저장소에서 입력을 읽어 패키지 함수로 계산 |
-| `apps/web` lib | 입력 파싱, 저장소, 구매, 해설 자료, 유형 그림 | `parseBirthFields`, `saveReading`·`getReading`·`saveMatch`·`getMatch`·`deleteReading`(store.ts), `isUnlocked`·`recordPurchase`·`paymentAdapter`(purchase.ts), `hasTypeArt`·`requestOrigin`(typeArt.ts), `typeArtSrc`(design/type-art.ts), `typeArtDataUri`(design/type-art-server.ts) | `db/index.ts` 가 D1 바인딩 유무로 `d1Store`·`fileStore` 를 고름 |
+| `apps/web` lib | 입력 파싱, 저장소, 구매, 해설 자료, 유형 그림 | `parseBirthFields`, `saveReading`·`getReading`·`saveMatch`·`saveReadingAndMatch`·`getMatch`·`deleteReading`(store.ts), `isUnlocked`·`recordPurchase`·`paymentAdapter`(purchase.ts), `hasTypeArt`·`requestOrigin`(typeArt.ts), `typeArtSrc`(design/type-art.ts), `typeArtDataUri`(design/type-art-server.ts) | `db/index.ts` 가 D1 바인딩 유무로 `d1Store`·`fileStore` 를 고름 |
 | `apps/web` components | 화면 조각 | `BirthForm`, `FortunePanels`, `DomainSection`, `MatchPanels`, `MatchCard`, `CheckoutScreen`, `PurchaseGuideCard`, `PremiumReports`, `ShareBar`, `LoadingScreen`, `TypeArt` 등 | 계산하지 않고 받은 값을 그린다 |
 | `scripts` | 연기 테스트, 그림 넣기 | `node scripts/smoke.mjs [URL]`, `node scripts/import-type-art.mjs <원본 폴더>` | Playwright(시스템 Chrome 우선), sharp |
 
@@ -145,7 +146,7 @@ crossfate/
 - 웹훅 `/api/payment/webhook`(`apps/web/app/api/payment/webhook/route.ts`)은 브라우저가 돌아오지 못한 결제도 기록한다. `confirm` 은 거치지 않는다. 서명을 확인하고 결제를 조회한 뒤 같은 `verifyPayment` 와 `settlePayment` 로 `recordPurchase` 에 남긴다. 기대하는 상품·대상이 없어 `customData` 에서 읽는다. 취소·부분 취소 웹훅은 조회한 상태가 맞으면 구매 행에 환불 시각을 남긴다(`apps/web/lib/payment/webhookOutcome.ts`). 응답 코드와 서명 규칙은 4.6 에 있다.
 - 결제가 끝난 기록에는 계약 내용 구획(`apps/web/components/premium/PurchaseReceipt.tsx`)이 보인다. 줄은 `receiptFields`(`apps/web/lib/receipt.ts`)가 만든다. 상호·상품·금액·결제 시각(한국 시각)·거래번호(결제 아이디)·제공 방법·철회 조건·문의처이고 인쇄할 수 있다. `settled` 가 참이고 결제 아이디와 금액이 있고 환불 시각이 없는 기록에만 만든다. 보이는 사람은 결과를 만든 브라우저(소유자)뿐이다. 궁합은 두 결과 가운데 한쪽이라도 만든 브라우저에 보인다. 소유자 판정은 4.6 에 있다.
 
-공유 이미지: `app/{result,match}/[id]/opengraph-image.tsx` 가 `next/og`(Satori)로 그린다. 유형 그림은 `typeArtDataUri` 가 자기 주소의 `/types/<이름>.jpg?v=<해시>` 를 fetch 해 jpg 바이트 그대로 data URL 로 넣는다. 요청 문맥이 없는 시험에서는 `public/types` 파일을 읽는다. 둘 다 못 하면 문양으로 물러선다. 그림은 `OgTypeArt` 가 라일락 띠 16px 를 두른 원으로 그린다. 열지 않은 궁합은 점수 자리를 "??" 로 둔다.
+공유 이미지: `app/{result,match}/[id]/opengraph-image.tsx` 가 `next/og`(Satori)로 그린다. 유형 그림은 `typeArtDataUri` 가 자기 주소의 `/types/<이름>.jpg?v=<해시>` 를 fetch 해 jpg 바이트 그대로 data URL 로 넣는다. 요청 문맥이 없는 시험에서는 `public/types` 파일을 읽는다. 둘 다 못 하면 문양으로 물러선다. 그림은 `OgTypeArt` 가 라일락 띠 16px 를 두른 원으로 그린다. 무료로 여는 동안에는 궁합 그림에 점수·등급·카드 두 줄(`MatchProfile.card`)을 모두 싣는다. 유료일 때 열지 않은 궁합은 점수 자리를 "??" 로 둔다.
 
 공유 이미지 글꼴: `next/og` 는 넘긴 글꼴에 없는 글자를 주소에 실어 구글 글꼴 서버에 묻는다. 별명이 나가지 않게 모든 글을 우리 글꼴로 그린다(`apps/web/server/newyear/og-fonts.ts`). 한국어·라틴 제목 글꼴은 번들에 싣고 나머지는 `public/og-fonts/` 에서 필요할 때 받는다. 별명은 `ogNames` 가 먼저 거른다. 우리 글꼴에 없는 이모지는 빼고 글자가 하나라도 없으면 기본 이름을 쓴다. 글꼴을 받지 못하면 서비스 이름만 있는 그림을 낸다. 경로 넷과 언어 여섯에서 바깥 요청이 0건인지는 `server/newyear/__tests__/og-own-fonts.test.ts` 가 본다.
 
@@ -156,7 +157,7 @@ crossfate/
 ### 4.3 저장소
 
 - 고르기: `apps/web/lib/db/index.ts` 가 `getCloudflareContext().env.DB` 가 있으면 `d1Store`, 없으면(로컬 `next dev`) `fileStore` 를 쓴다. 한 번 고르면 모듈 안에 캐시한다.
-- 인터페이스: `apps/web/lib/db/types.ts` 의 `Store` — `saveReading`·`getReading`·`deleteReading`·`saveMatch`·`getMatch`·`findPurchase`·`recordPurchase`·`markPurchaseRefunded`, `kind: "file" | "d1"`.
+- 인터페이스: `apps/web/lib/db/types.ts` 의 `Store` — `saveReading`·`getReading`·`deleteReading`·`saveMatch`·`saveReadingAndMatch`(초대받은 사람의 결과와 궁합을 한 묶음으로 저장)·`getMatch`·`listMatchesOf`·`findMatchBetween`·`deleteMatch`·`findPurchase`·`recordPurchase`·`markPurchaseRefunded`, `kind: "file" | "d1"`.
 - D1(운영·개발 서버): 이관은 `apps/web/migrations/` 의 번호 순서 파일 여덟이다.
   - `apps/web/migrations/0001_init.sql` — 표 정의
   - `apps/web/migrations/0002_purchase_payment.sql` — 결제 열 `amount`·`payment_id`·`refunded_at` 추가
@@ -173,7 +174,13 @@ crossfate/
   - 브라우저가 D1 에 닿을 길이 없어 공개 열쇠·행 수준 보안이 없다. 모든 읽기·쓰기는 서버가 중개한다.
   - 바인딩 `DB`, 운영 이름 `crossfate-db`, APAC 지역. 개발 서버는 `apps/web/wrangler.jsonc` 의 `env.dev` 가 같은 바인딩 `DB` 에 이름 `crossfate-dev-db` 를 건다. 이관 폴더는 운영과 같은 `migrations` 다.
 - 파일(로컬 개발 전용): `apps/web/.data/store.json`(예전 `readings.json` 도 읽는다). 동시 쓰기에 맞지 않는다. 계정 없이 받아서 바로 돌려볼 수 있게 남겨 둔 길이다.
-- 시험 대역 D1: `apps/web/lib/__tests__/sqliteD1.ts` 의 `sqliteD1` 은 Node 내장 SQLite 에 이관 파일을 적용한 것이다. 이 대역의 `batch` 는 문장을 차례로 돌릴 뿐 실제 D1 의 batch 원자성도 요청당 문장 수·바인딩 수 한도도 흉내 내지 않는다. 그래서 대역 위 시험이 통과해도 운영 한도 안이라는 뜻은 아니다. 멤버 열 명 그룹 지우기 batch 가 문장 113개로 재지만(`apps/web/server/groups/__tests__/group-delete-batch.test.ts`) 운영 한도 안인지는 알 수 없다.
+- 시험 대역 D1: `apps/web/lib/__tests__/sqliteD1.ts` 의 `sqliteD1` 은 Node 내장 SQLite 에 이관 파일을 적용한 것이다. 이 대역의 `batch` 는 문장을 차례로 돌릴 뿐 실제 D1 의 batch 원자성도 요청당 문장 수·바인딩 수 한도도 흉내 내지 않는다. 되돌리는 것까지 보려면 `countingD1(sqliteD1())`(`apps/web/test-support/smoke-marker.ts`)로 감싼다. batch 를 한 트랜잭션으로 묶고 호출 수도 센다. 그래서 대역 위 시험이 통과해도 운영 한도 안이라는 뜻은 아니다. 멤버 열 명 그룹 지우기 batch 가 문장 113개로 재지만(`apps/web/server/groups/__tests__/group-delete-batch.test.ts`) 운영 한도 안인지는 알 수 없다.
+- 데이터베이스를 오가는 횟수: 운영 D1 은 싱가포르에 있고 한국 방문을 받는 Worker 는 미국 서부에서 돈다(2026-12-27 확인). 한 번 오가는 데 약 0.2초가 든다. 결과 화면이 열두 번을 차례로 오가 3초 넘게 걸린 적이 있다.
+  - 서로 기다릴 까닭이 없는 읽기는 `Promise.all` 로 함께 시작한다. 요청 하나가 여는 연결은 여섯까지다.
+  - 화면을 그리는 동안의 `getReading`·`getMatch`(`apps/web/lib/store.ts`)는 React 의 `cache` 가 한 번으로 묶는다. 서버 액션과 주소 처리기에서는 묶이지 않는다.
+  - 이어서 쓰는 것은 `db.batch` 한 번으로 보낸다. 초대받은 사람의 결과와 궁합(`saveReadingAndMatch`)이 그렇다.
+  - 화면에 영향이 없는 기록은 `finishAfterResponse`(`apps/web/lib/after-response.ts`)에 맡긴다. 던지지 않는 일만 넘긴다.
+  - 화면마다의 횟수는 `apps/web/app/__tests__/page-round-trips.test.ts` 가 지킨다.
 - 결과 삭제 연쇄: 서버 액션 `deleteMyReading`(`apps/web/app/actions.ts`)이 `deleteReading` 을 부른 뒤 `onResultDeleted`(`apps/web/server/groups/on-result-deleted.ts`)를 부른다.
   - `deleteReading` 은 그 결과의 반응(`result_reactions`)과 그 결과를 쓴 궁합(`matches`)과 결과 행을 한 쓰기 묶음으로 지운다. D1 은 `db.batch` 한 번이고 파일 저장소는 `save` 한 번이다.
   - `onResultDeleted` 는 `removeResultEverywhere` 로 그 결과의 그룹 멤버 행(`work_group_members`)과 남긴 판(`group_deep_kept_panels`·`group_deep_kept_peers`)을 지우고 비게 된 그룹(`work_groups`)도 지운다.
@@ -181,6 +188,11 @@ crossfate/
   - 보관 기간이 지나 `purgeExpired` 가 지울 때는 `onResultDeleted` 를 거치지 않고 저장소 안에서 같은 정리를 한다. 구매 기록은 결과 삭제로 지우지 않고 보관 기간(`apps/web/lib/db/retention.ts`)에 따로 지운다.
   - 결과·궁합·그룹을 지우는 문장은 그 아이디의 주간 열람 줄(`weekly_views`)도 함께 지운다. D1 은 같은 `db.batch` 안에서 지우고(`apps/web/server/metrics/weekly-view-statements.ts`) 로컬은 메모리에 둔 줄을 지운다(`forgetLocalWeeklyViews`).
   - 결과를 지우는 새 경로는 이 목록을 모두 거쳐야 한다.
+  - 궁합 하나만 지우는 `deleteMyMatch` 는 `deleteMatch` 로 그 궁합과 주간 열람 줄만 지운다. 같은 사람이 두 번 넣은 궁합은 함께 지운다(받은 사람이 지우면 그 브라우저가 만든 결과의 것만). 두 결과 가운데 하나를 만든 브라우저만 지울 수 있고 구매 기록이 있는 궁합은 지우지 않는다(`apps/web/server/invite/match-owner.ts`).
+- 초대 화면에 모인 궁합: `apps/web/server/invite/friend-board.ts` 의 `loadFriendBoard` 가 그 결과가 든 최근 궁합 200건을 읽어 장면마다 잘 맞는 사람을 고른다. 결과를 만든 브라우저의 응답에서만 읽는다. 상대의 닉네임과 궁합 아이디만 화면으로 넘기고 상대의 생년월일과 결과 아이디는 넘기지 않는다. 궁합 화면의 결과 링크도 그 결과를 만든 브라우저에만 둔다. 궁합으로 시작한 사람(`/birth?start=match`)은 생년월일을 내면 결과 화면을 거치지 않고 이 화면으로 온다(`apps/web/lib/start-intent.ts` 의 `pathAfterBirth`).
+- 첫 화면에서 내 것으로 돌아가는 줄: `apps/web/server/home/my-corner.ts` 의 `loadMyCorner` 가 소유 쿠키(`own_`)로 최근 결과 여섯을 읽어 모인 궁합이나 전에 본 결과로 가는 한 줄을 고른다. 쿠키가 없으면 저장소를 부르지 않는다. 0.7초를 넘기거나 실패하면 줄 없이 화면을 낸다. 첫 화면의 응답은 이 쿠키에 따라 다르다. 첫 화면을 캐시에 담아 돌려쓰려면 `own_` 쿠키가 있는 요청은 빼야 한다.
+- 전에 넣은 생년월일로 바로 보기: 초대받은 브라우저에 소유 쿠키가 있으면 `apps/web/server/invite/one-tap.ts` 가 그 결과를 여섯 개까지 읽어 세 사람까지 단추로 낸다. 서버 액션 `matchWithMine` 은 소유 쿠키를 다시 확인하고 두 결과의 궁합이 이미 있으면(`findMatchBetween`) 새로 만들지 않는다. 같은 사람이 이 브라우저에서 앞서 넣은 다른 결과의 궁합도 찾아 그리로 보낸다. 결과와 소유 쿠키는 만들지 않는다. 동의를 받는 언어에서는 폼으로만 넣는다.
+- 생년월일 폼과 바로 보기 단추의 실패: 연결이 끊기거나 저장소가 실패하면 `apps/web/components/forms/send-form.ts` 의 `sendForm` 이 받아 그 자리에 알리고 넣은 값을 남긴다. 다른 화면으로 넘어가라는 Next 의 신호는 다시 던진다. 새 판을 배포해 제출 주소가 없어진 화면은 새로 연다.
 - 매일 도는 정리: Worker 의 예약 작업이 `apps/web/lib/db/daily-cleanup.ts` 의 `runDailyCleanup` 을 부른다. 보관 기간이 지난 결과·구매 기록과 130일이 지난 뽑기 기록을 따로 지운다. 하나가 실패해도 다른 하나는 돌고 실패는 예약 작업의 실패로 남는다.
 - 받은 사람에게 싣지 않는 것: 네 기둥·별자리·생명수 같은 계산값과 태어난 곳은 결과를 만든 브라우저의 응답에만 싣는다. 접힌 본문도 응답에 들어가므로 가리지 않고 아예 만들지 않는다. 날짜 별명이 태어난 월일과 띠를 말하므로 나이·태어난 해·요일 가운데 하나만 더 보여도 생년월일이 하나로 정해진다. 그래서 무료 열기의 열 해 흐름(나이 구간과 「지금」 표시)과 행운 구획(태국 달력의 해, 요일과 짝인 색·방향, 생명수와 짝인 숫자)도 받은 사람에게는 만들지 않는다. 공유 미리보기 그림에도 요일과 요일에서 나온 강점을 싣지 않는다. `apps/web/server/result-view/__tests__/recipient-response.test.tsx` 가 결과·궁합·초대·그룹·공유 그림을 여섯 언어로 본다.
 - 구매 기록 계약: `recordPurchase` 와 `markPurchaseRefunded` 의 약속은 `apps/web/lib/db/types.ts` 주석이 정하고 `apps/web/lib/db/d1.ts` 와 `apps/web/lib/db/file.ts` 가 함께 지킨다.
@@ -215,6 +227,14 @@ crossfate/
   - 철이 끝났으면 503 `closed` 이고 표가 없으면 503 `no_table` 이다. 이때 화면은 고르기·그림 저장·보내기만 남긴다.
   - 다음 철(2028년)에 함께 바꿀 것: `apps/web/lib/bell/wish.ts` 의 `WISH_SEASON`·`WISH_END`·`WISH_LAST_DAY`, `apps/web/server/bell/wish-room.ts` 의 `EVE`·`EVE_OVER`, `apps/web/server/bell/season.ts` 의 `CEREMONY_END`, `apps/web/content/bell/wish/*.json`·`paper/*.json` 의 `line.until`·`about.body` 날짜와 `paper/*.json` 의 `picture`, `apps/web/content/bell/reading/*.json` 의 올해 타종 글.
   - 소원 글을 고치면 `corepack pnpm --filter @crossfate/web bell:bake-wishes` 로 공유 그림을 다시 굽는다.
+- 1,000원 소원지(`/bell/wish` 에서 쓰고 `/wish/<열쇠>` 에서 본다): 한국어에만 있고 2027년 1월 8일부터 2월 14일 밤 11시까지 판다. 상품 값과 날짜는 `apps/web/lib/wish/product.ts`, 화면은 `apps/web/components/wish/`, 서버는 `apps/web/server/wish/` 다.
+  - 스위치는 둘이다(`apps/web/server/wish/switch.ts`). `WISH_SALES` 가 `on` 이고 파는 때여야 판다. `WISH_OWN_OPEN` 은 고쳐 쓴 글을 펴서 거는 일만 켠다. 둘 다 비밀값으로 넣고 요청마다 읽는다. `WISH_SALES` 를 꺼도 이미 걸린 소원지의 보기·같이 빌기·신고·내리기·환불·새벽 청소는 그대로 돈다.
+  - 표는 `0017_bell_paid_wishes.sql` 의 `bell_paid_wishes` 다. 저장소는 메모리·D1 두 구현이 같은 의미를 지킨다. 로컬 `next dev` 는 메모리를 써서 서버를 끄면 사라진다. 누가 빌었고 누가 신고했는지는 남기지 않는다.
+  - 돈은 `apps/web/server/wish/settle.ts` 의 `settleWishPayment` 하나가 확인하고 건다. 웹훅은 바로 부르고 화면·모바일 복귀·새벽 청소는 포트원에 먼저 묻는 `confirmWish` 를 거친다. 구매 행은 상품 id `bell-wish` 로 남고 `ProductId`(리포트 상품)에는 넣지 않는다.
+  - 열쇠가 든 주소를 아는 사람은 글을 읽는다. 그래서 열쇠와 글을 로그·분석·화면 HTML·문서 제목·공유 카드에 싣지 않는다. 줄에는 번호만 나간다. 시험은 `server/wish/__tests__/log-leak.test.ts`·`view.test.ts` 와 `components/wish/__tests__/wish-pages.test.tsx` 다.
+  - 같이 빌기는 접속 주소와 종이 한 장마다 1분에 5번까지 받는다(바인딩 `PRAY_GUARD`).
+  - 운영자는 `scripts/ops/wish.mjs` 로 신고된 글과 기다리는 글을 읽고 내린다. 쓰는 법은 그 파일 머리말에 있다. 아침 알림을 launchd 로 걸 때는 링크가 아닌 실제 경로를 쓰고 `StandardOutPath` 를 두지 않는다.
+  - 소원지 이전 판으로 되돌리기 전에 `WISH_SALES` 를 끄고 되돌린 뒤 `wish.mjs list` 를 한 번 돌린다. 비밀값도 그 판의 값으로 돌아가므로 되돌린 뒤 `WISH_SALES` 와 `WISH_OWN_OPEN` 을 다시 넣고 `/bell/wish` 를 본다. 한 장이라도 팔린 뒤에는 소원지가 든 판 가운데서 골라 되돌린다.
 - 이관 적용 상태(어느 D1 에 무엇이 들어갔는지)는 쓰는 순간 낡으므로 적지 않는다. 확인은 `wrangler d1 migrations list <DB 이름> --remote` 로 한다. 운영 D1 은 `crossfate-db` 이고 개발 서버 D1 은 `crossfate-dev-db` 에 `--env dev` 를 더 붙인다. 이관 순서와 승인 규칙은 `AGENTS.md` 배포 절에 있다.
 - Supabase: `28c9258` 에서 어댑터·스키마·스크립트·의존성을 걷어냈다. `supabase/.temp/` 두 파일만 git 에 남아 있었고 이것도 repo-hygiene TASK-3 에서 지웠다.
 - 캐시: OpenNext 증분 캐시(R2·KV)는 붙이지 않았다(`open-next.config.ts`).
@@ -226,18 +246,26 @@ crossfate/
 | `/` | 랜딩. 무엇을 받는지, 네 체계 소개, 자주 묻는 질문(JSON-LD 같은 출처) | 색인 |
 | `/birth` | 생년월일 입력. 양력·음력(윤달), 시간·성별은 선택 | 색인 |
 | `/result/{id}` | 개인 결과 + 인생 흐름 상세(유료) | noindex |
-| `/invite/{id}` | 궁합 초대. 보낼 사람은 링크를 복사하고 받은 사람은 자기 생일을 넣는다 | noindex |
+| `/invite/{id}` | 궁합 초대. 만든 사람은 링크를 보내고 모인 궁합을 보고 받은 사람은 자기 생일을 넣는다 | noindex |
 | `/match/{id}` | 궁합(점수부터 유료) | noindex |
-| `/match` | 두 생일로 바로 보는 무료 사주 궁합. 셈은 브라우저가 하고 생일을 저장하거나 보내지 않는다. 한국어·영어·일본어에 있다(`apps/web/i18n/match-page-locales.ts`) | 색인 |
+| `/match` | 두 생일로 바로 보는 무료 사주 궁합. 셈은 브라우저가 하고 생일을 저장하거나 보내지 않는다. 여는 언어는 `apps/web/i18n/match-page-locales.ts` 에 있다 | 색인 |
 | `/system/{체계}` | 체계 해설 넷 | 색인 |
 | `/compare/{a}-vs-{b}` | 체계 비교 여섯 쌍 | 색인 |
 | `/type/{유형}` | 유형 서른두 개 | 색인 |
 | `/legal/{문서}` | 이용약관, 개인정보처리방침, 취소·환불 정책 | 색인 |
 
+앱 안에서 옮기는 링크는 `apps/web/components/ui/Link.tsx` 를 쓴다. 새 화면을 기다리는 동안 눌린 모양을 보이고 다시 눌러도 처음부터 다시 받지 않게 붙든다. `next/link` 를 바로 가져오면 린트가 막는다.
+
+- 미리 받기: 화면을 모두 요청 때 그리므로 링크는 누른 뒤에야 본문을 받는다. `prefetch` 를 `true` 로 주면 본문까지 미리 받아 5분 동안 쓴다. 메뉴(`NavLink`)와 첫 화면 카드(`HomeCardLink`)만 이렇게 둔다. 링크가 많은 자리에 켜면 화면 하나를 열 때마다 서버 요청이 그만큼 는다.
+- 받아 둔 것이 비워지는 때: 서버 액션이 쿠키를 바꾸거나 `revalidatePath` 를 부를 때, `router.refresh()` 를 부를 때다.
+- 서버 액션 뒤에 옮길 때: 액션이 쿠키를 바꿨으면 한 박자(`setTimeout`) 뒤에 `router.push` 를 부른다. 바로 부르면 새 화면을 두 번 받는다. 부른 뒤에는 폼 동작을 바로 끝낸다. React 가 끝나지 않은 폼 동작과 이동을 함께 그려 이동이 그만큼 늦는다. 본보기는 `apps/web/components/invite/InviteFormClient.tsx` 의 `useInviteAction` 이다.
+- 라우터의 요청에는 시간 한도가 없다. 연결이 멎으면 기다림 화면이 남으므로 초대 폼은 8초 뒤에 문서를 새로 연다.
+- 미리 받기와 앱 안 이동은 개발 서버에서 다르게 돈다. `cf:preview` 로 본다.
+
 자기 칸 이름은 화면마다 다르게 보인다. 앞말이 날짜마다 하나라 이름만으로 태어난 달과 날이 풀리기 때문이다.
 
 - 개인 결과: 이름과 글 전부(`birthCellView`). 한국어·영어·일본어·중국어 번체·태국어·베트남어에 나오고 나머지 세 언어에는 나오지 않는다.
-- 궁합: 두 사람의 태어난 계절과 띠로 지은 이름만(`birthCellSeasonView`). 이 화면은 남에게 보내는 화면이라 달과 날을 드러내지 않는다.
+- 궁합: 두 사람의 태어난 계절과 띠로 지은 이름만(`birthCellSeasonView`). 이 화면은 남에게 보내는 화면이라 달과 날을 드러내지 않는다. 그래도 점수와 유형을 거꾸로 셈하면 날짜가 좁혀진다. 이 점은 초대받은 사람의 폼 안내(`apps/web/i18n/friend-board.json` 의 `guestNotice`)가 알린다.
 - 그룹: 내 계절 이름만 보인다. 동료의 계절 이름은 `apps/web/lib/group-season-name-switch.ts` 로 꺼 두었다. 개인정보처리방침이 멤버에게 보이는 것을 동료 번호·점수·그해 한 줄로 적고 있어 방침을 고치고 알린 뒤에 켠다.
 
 이번 주·올해·그룹 운세는 `apps/web/i18n/fortune-calendar-locales.ts` 목록에 든 언어에만 있다. 언어를 더하는 차례도 그 파일 머리에 있다.

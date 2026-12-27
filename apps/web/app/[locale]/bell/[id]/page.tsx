@@ -18,8 +18,9 @@ import { openLocales } from "@/i18n/locale-route";
 import { isNewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { pageContext } from "@/i18n/server";
-import { bellPreviewSrc } from "@/lib/bell/art";
+import { bellPreviewSrc, bellWishPreviewSrc } from "@/lib/bell/art";
 import { BELL_GOAL, BELL_TURN, piecesOf } from "@/lib/bell/pieces";
+import { receivedBellPath } from "@/lib/bell/received";
 import { readSentWish } from "@/lib/bell/wish";
 import { screenMessages } from "@/lib/i18n/stretch";
 import { loadBell } from "@/server/bell/bell-room";
@@ -45,23 +46,30 @@ const findRoom = cache((id: string) =>
 
 /** 혼자 치는 종으로 보낸다. 친구가 보낸 소원 번호는 함께 넘긴다. */
 function toSoloBell(locale: BellLocale, w: string | string[] | undefined): never {
-  const wish = readSentWish(w);
-  redirect(`${publicPath(locale, "/bell")}${wish === null ? "" : `?w=${wish}`}`);
+  redirect(receivedBellPath(publicPath(locale, "/bell"), { w: readSentWish(w) }));
 }
 
 const robots = { index: false, follow: false } as const;
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
   const { locale } = await pageContext(params);
   const { id } = await params;
   if (!isBellLocale(locale)) return { robots };
-  const { seo, share } = screenMessages(bellCopy(locale));
+  const { seo } = screenMessages(bellCopy(locale));
   const bell = await findRoom(id);
   if (bell === null || bell === "failed") return { title: seo.title, robots };
   const { strikes, goal } = bell;
-  const text = strikes >= goal ? { title: share.doneText, description: seo.description } : { title: fmt(seo.roomTitle, { n: String(strikes) }), description: seo.passedDescription };
-  const { openGraph, twitter } = sharePreview(null, locale, text, bellPreviewSrc(piecesOf(strikes, goal)));
-  return { ...text, robots, openGraph: { ...openGraph, url: publicPath(locale, `/bell/${id}`) }, twitter };
+  // 소원을 보낸 주소면 혼자 치는 종의 소원 카드와 같은 글과 그림을 보인다.
+  const wish = wishViewFor(locale, (await searchParams).w, new Date());
+  const sent = wish?.door.sent ?? null;
+  const text =
+    wish !== null && sent !== null
+      ? { title: sent, description: wish.copy.share.preview }
+      : strikes >= goal
+        ? { title: seo.doneTitle, description: seo.doneDescription }
+        : { title: fmt(seo.roomTitle, { n: String(strikes) }), description: seo.passedDescription };
+  const image = wish?.sent ? bellWishPreviewSrc(locale, wish.sent) : bellPreviewSrc(piecesOf(strikes, goal));
+  return { ...text, robots, ...sharePreview(null, locale, text, image, receivedBellPath(publicPath(locale, `/bell/${id}`), { w: wish?.sent })) };
 }
 
 export default async function BellRoomPage({ params, searchParams }: PageProps): Promise<JSX.Element> {

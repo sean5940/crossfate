@@ -8,13 +8,27 @@
  * 문장 틀은 언어별 locales/<언어>/match.json 에 있다.
  */
 
-import { matchTier, toScore, type MatchReading, type MatchVerdict } from "@crossfate/match";
+import {
+  matchGrade,
+  matchTier,
+  pickLead,
+  toScore,
+  type LeadFit,
+  type LeadSide,
+  type LeadWork,
+  type MatchGrade,
+  type MatchLead,
+  type MatchReading,
+  type MatchVerdict,
+} from "@crossfate/match";
 
 import { fmt } from "./format";
 import type { Locale } from "./locale";
+import jaAnimals from "./locales/ja/matchAnimals.json";
 import { narrateMatch, type MatchNarrative } from "./matchCopy";
 import { pack } from "./packs";
 import type { Profile } from "./profile";
+import { withoutPrefix } from "./typeNames";
 
 /**
  * 닉네임을 비워 둔 사람에게 쓰는 이름.
@@ -39,13 +53,15 @@ export function honor(name: string, locale: Locale): string {
 }
 
 export interface MatchProfile {
-  /** 0에서 100. 화면 맨 위에 크게 놓는다. */
+  /** 40에서 99. 화면 맨 위에 크게 놓는다. */
   score: number;
   grade: string;
   /** 두 사람의 결을 묶은 이름. */
   title: string;
-  /** 총평 한 문단. */
+  /** 총평 두 문장. 잘 맞는 갈래 하나와 맞춰 볼 갈래 하나를 말한다. */
   summary: string;
+  /** 대화방 카드의 한두 줄. 총평과 같은 갈래를 짧게 말한다. 맞춰 볼 갈래가 없으면 한 줄이다. */
+  card: readonly string[];
   /** 잘 맞는 자리. */
   strengths: MatchNarrative[];
   /** 크게 걸리지 않는 자리. */
@@ -60,15 +76,6 @@ export interface MatchProfile {
   people: Array<{ name: string; typeName: string; line: string }>;
 }
 
-function gradeOf(score: number, locale: Locale): string {
-  const g = pack(locale).match.grades;
-  if (score >= 85) return g.best;
-  if (score >= 72) return g.good;
-  if (score >= 58) return g.fair;
-  if (score >= 44) return g.work;
-  return g.careful;
-}
-
 /**
  * 두 사람의 유형 이름에서 동물을 뽑아 묶는다.
  *
@@ -77,56 +84,63 @@ function gradeOf(score: number, locale: Locale): string {
  * 없이 끝나서 "과"로 고정하면 "매과 사자"가 흔하게 나온다. 같은 동물이면
  * "매 둘"은 말이 되지 않아 "닮은 매"로 쓴다.
  *
- * 동물 이름이 이름 맨 끝 낱말이라는 가정은 한국어 이름 짓기에서 나온다.
- * 다른 언어 이름은 어순이 달라서 그 언어의 이름을 지을 때 함께 맞춘다.
- */
-/**
- * 궁합 제목에 유형 이름의 어디를 쓰는지. 한국어·영어·아랍어는 마지막 낱말이
- * 동물이라 '매와 사자'가 된다(아랍어 이름은 'عين الصقر'처럼 동물이 끝에 오게 지었다).
+ * 한국어·영어·아랍어는 마지막 낱말이 동물이다(아랍어 이름은 'عين الصقر'처럼 동물이
+ * 끝에 오게 지었다). 일본어는 띄어 쓰지 않아 동물 이름 목록에서 찾는다.
  * 인도네시아어·베트남어는 명사가 앞에 와서 마지막 낱말이 꾸밈말이거나('Elang Awan')
  * 동물 이름의 한 음절이다('Chim Khách'). 그래서 이름 전체를 쓴다. 띄어 쓰지 않는
- * 일본어·중국어·태국어는 어느 쪽이든 이름 전체가 된다.
+ * 중국어·태국어도 이름 전체가 된다.
  */
 const WHOLE_NAME_TITLE = new Set<Locale>(["id", "vi"]);
 
-export function combineTitle(a: string, b: string, locale: Locale): string {
-  const t = pack(locale).match;
-  const whole = WHOLE_NAME_TITLE.has(locale);
-  const nounA = whole ? a : (a.split(/\s+/).at(-1) ?? a);
-  const nounB = whole ? b : (b.split(/\s+/).at(-1) ?? b);
-  if (nounA !== nounB) return fmt(t.combinePair, { a: nounA, b: nounB });
-  // 동물이 같아도 유형이 다르면 "닮은 다람쥐"는 틀린 말이라 이름을 다 쓴다.
-  // 섞인 유형은 이름 앞에 꾸밈말만 붙으므로 한쪽이 다른 쪽으로 끝나면 같은 유형이다.
-  const sameType = a === b || a.endsWith(` ${b}`) || b.endsWith(` ${a}`);
-  return sameType ? fmt(t.combineSame, { a: nounA }) : fmt(t.combinePair, { a, b });
+/** 유형 이름에서 제목에 쓸 동물을 뽑는다. */
+function animalOf(typeName: string, locale: Locale): string {
+  if (WHOLE_NAME_TITLE.has(locale)) return typeName;
+  if (locale !== "ja") return typeName.split(/\s+/).at(-1) ?? typeName;
+  // 다른 동물 이름으로 끝나는 동물이 있어도 그 이름을 온전히 쓰도록 가장 긴 것을 고른다.
+  const [longest] = jaAnimals.filter((animal) => typeName.endsWith(animal)).sort((x, y) => y.length - x.length);
+  return longest ?? typeName;
 }
 
-/**
- * 점수와 부딪히는 자리에 맞춰 총평을 짓는다.
- *
- * 예전 총평은 모두 "~의 만남입니다"로 시작해 "다만", "~에 달렸습니다"로
- * 끝났다. 궁합을 보러 온 사람에게 답을 주지 않는 말투였다. 이제는 두 사람이
- * 어떤 사이인지 한 줄로 말한다. 그리고 가장 크게 부딪히는 자리를 짚어
- * 무엇부터 하면 되는지 적는다.
- */
-function summarize(
-  score: number,
-  strengths: number,
-  frictions: number,
-  title: string,
-  topFriction: string | undefined,
-  locale: Locale,
-): string {
+export function combineTitle(a: string, b: string, locale: Locale): string {
   const t = pack(locale).match;
-  const topics = t.topics as Record<string, string>;
-  const topic = (topFriction && topics[topFriction]) || t.topicDefault;
-  const vars = { title, topic, frictions };
+  // 섞인 유형은 이름에 앞말만 붙으므로 앞말을 뗀 이름이 같으면 같은 유형이다.
+  const [typeA, typeB] = [withoutPrefix(a, locale), withoutPrefix(b, locale)];
+  if (typeA === typeB) return fmt(t.combineSame, { a: animalOf(typeA, locale) });
+  const [animalA, animalB] = [animalOf(a, locale), animalOf(b, locale)];
+  // 동물이 같아도 유형이 다르면 "닮은 다람쥐"는 틀린 말이라 이름을 다 쓴다.
+  return fmt(t.combinePair, animalA === animalB ? { a, b } : { a: animalA, b: animalB });
+}
 
-  if (frictions === 0) return fmt(t.summaryNoFriction, vars);
-  if (strengths === 0) return fmt(t.summaryNoStrength, vars);
-  if (score >= 72) return fmt(t.summaryHigh, vars);
-  if (score >= 58) return fmt(t.summaryMid, vars);
-  return fmt(t.summaryLow, vars);
+/** 갈래 하나를 말하는 문장이다. 두 사람이 선 쪽마다 장면이 다르다. */
+function leadLine(part: LeadFit | LeadWork, locale: Locale): string {
+  const { lead } = pack(locale).match;
+  if (part.kind === "allFit") return lead.allFit;
+  if (part.kind === "best") return lead.best[part.axis];
+  if (part.kind === "work") return lead.work[part.axis];
+  const lines: Partial<Record<LeadSide, string>> = lead[part.kind][part.axis];
+  const line = lines[part.side];
+  if (line === undefined) throw new Error(`${part.axis} ${part.kind} 의 ${part.side} 문장이 없습니다`);
+  return line;
+}
+
+/** 문장 사이를 띄우지 않는 언어다. */
+const NO_SPACE = new Set<Locale>(["ja", "zh-hant", "zh-hans"]);
+
+/**
+ * 총평 두 문장을 짓는다. 제일 잘 맞는 갈래 하나와 맞춰 볼 갈래 하나다.
+ * 점수가 낮은 두 등급은 맞춰 볼 갈래부터 말한다. 등급 이름과 첫 문장이 같은 이야기를 하게 하려는 것이다.
+ * 제목은 바로 위에 크게 나오므로 되풀이하지 않는다.
+ */
+function summarize({ fit, work }: MatchLead, grade: MatchGrade, locale: Locale): string {
+  const parts = grade === "work" || grade === "careful" ? [work, fit] : [fit, work];
+  return parts.map((part) => leadLine(part, locale)).join(NO_SPACE.has(locale) ? "" : " ");
+}
+
+/** 카드의 줄이다. 총평과 달리 등급과 상관없이 잘 맞는 갈래부터 말한다. */
+function cardLines({ fit, work }: MatchLead, locale: Locale): string[] {
+  const { card } = pack(locale).match;
+  const first = fit.kind === "fit" ? card.fit[fit.axis] : card.best[fit.axis];
+  return work.kind === "allFit" ? [first] : [first, card.promise[work.axis]];
 }
 
 export function buildMatchProfile(
@@ -141,31 +155,26 @@ export function buildMatchProfile(
   // 자리" 안에 "조금 어긋납니다" 같은 문장이 들어간다.
   const strengths = narratives
     .filter((n) => n.item.scored && matchTier(n.item) === "high")
-    .sort((x, y) => y.item.verdict.average - x.item.verdict.average);
+    .sort((x, y) => y.item.fit - x.item.fit);
   const frictions = narratives
     .filter((n) => n.item.scored && matchTier(n.item) === "low")
-    .sort((x, y) => x.item.verdict.average - y.item.verdict.average);
+    .sort((x, y) => x.item.fit - y.item.fit);
   const ordinary = narratives.filter(
     (n) => n.item.scored && matchTier(n.item) === "mid",
   );
   const neutral = narratives.filter((n) => !n.item.scored);
 
   const score = toScore(reading.overall);
+  const grade = matchGrade(score);
   const title = combineTitle(a.profile.typeName, b.profile.typeName, locale);
+  const lead = pickLead(reading.verdicts);
 
   return {
     score,
-    grade: gradeOf(score, locale),
+    grade: pack(locale).match.grades[grade],
     title,
-    // frictions 는 가장 크게 부딪히는 것부터 늘어서 있다.
-    summary: summarize(
-      score,
-      strengths.length,
-      frictions.length,
-      title,
-      frictions[0]?.item.def.id,
-      locale,
-    ),
+    summary: summarize(lead, grade, locale),
+    card: cardLines(lead, locale),
     strengths,
     ordinary,
     frictions,

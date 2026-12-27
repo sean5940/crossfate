@@ -1,8 +1,8 @@
 /** 다른 쪽에서 육십갑자 표로 가는 글 링크다. 글이 없는 언어에서는 아무것도 그리지 않는다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { KR_LABEL } from "@/components/newyear/kr-ui";
+import { Link } from "@/components/ui/Link";
 import { ganjiTexts } from "@/content/ganji/seo";
 import { isGanjiLocale } from "@/i18n/ganji-locales";
 import { publicPath } from "@/i18n/public-path";

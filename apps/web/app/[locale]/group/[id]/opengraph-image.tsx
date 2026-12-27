@@ -1,6 +1,8 @@
 import { ImageResponse } from "next/og";
 
+import { groupOgLine } from "@/components/fortune-calendar/group-messages";
 import { OgBrandCard } from "@/components/og/kr-og";
+import { ogElement } from "@/components/og/og-element";
 import { ogPlainImage } from "@/components/og/og-plain-image";
 import { isFortuneCalendarLocale } from "@/i18n/fortune-calendar-locales";
 import { fortuneScreens } from "@/i18n/fortune-calendar-screens";
@@ -19,8 +21,8 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
   const { locale: raw } = await params;
   const locale = isFortuneCalendarLocale(raw) ? raw : "ko";
   const { ui } = getMessages(locale);
-  const line = fortuneScreens(locale)?.ogLine ?? "친구, 동료와 함께 보는 그룹 운세예요";
+  const line = groupOgLine(fortuneScreens(locale));
   const fonts = await ogTitleFonts(locale);
   if (fonts === null) return ogPlainImage(size);
-  return new ImageResponse(<OgBrandCard locale={locale} brand={ui.meta.brand} line={line} />, { ...size, fonts });
+  return new ImageResponse(ogElement(<OgBrandCard locale={locale} brand={ui.meta.brand} line={line} />, fonts), { ...size, fonts });
 }

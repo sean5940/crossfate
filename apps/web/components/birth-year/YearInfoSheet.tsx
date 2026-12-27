@@ -1,13 +1,14 @@
 /** 한 해를 소개하는 쪽이다(`/year/2027`). 해가 지나면 글이 지난해를 말하는 꼴로 바뀐다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
+import { IpchunLink } from "@/components/ipchun/IpchunLink";
 import { JeolgiLink } from "@/components/jeolgi/JeolgiLink";
 import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_HEADLINE, KR_LABEL, KrIcon } from "@/components/newyear/kr-ui";
 import { kitAlt } from "@/components/newyear/newyear-copy";
 import { NewyearHeadPanel } from "@/components/newyear/NewyearHead";
 import { SeollalLink } from "@/components/seollal/SeollalLink";
+import { Link } from "@/components/ui/Link";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { calendarCopy } from "@/content/calendar";
 import { HWANGAP_ENTRY } from "@/content/hwangap/entry";
@@ -98,7 +99,10 @@ export function YearInfoSheet({ locale, year, now }: { locale: BirthYearLocale; 
               <dd>
                 <span className={`${KR_HEADLINE} block`}>{dateText(locale, ipchun.date)}</span>
                 <span className={`${KR_BODY} mt-1 block`}>{fmt(copy.year.ipchunNote, { clock: clockText(locale, ipchun) })}</span>
-                <JeolgiLink locale={locale} uxKey={key("to_jeolgi")} />
+                <div className="flex flex-wrap gap-x-4">
+                  <JeolgiLink locale={locale} uxKey={key("to_jeolgi")} />
+                  <IpchunLink locale={locale} uxKey={key("to_ipchun")} />
+                </div>
               </dd>
             </div>
           </dl>

@@ -8,7 +8,7 @@ import { clanKin, JIBANG_WHO, linesOf, type JibangWho } from "@/lib/jibang/who";
 
 const WHO = Object.keys(JIBANG_WHO) as JibangWho[];
 const every = (visit: (name: string, cells: ReturnType<typeof placeCells>) => void, clans: readonly (Clan | null)[] = [CLANS[0] ?? null, null]) => {
-  for (const who of WHO) for (const script of ["hangul", "hanja"] as const) for (const clan of clans) visit(`${who} ${script}`, placeCells(linesOf(who, script, clan)));
+  for (const who of WHO) for (const script of ["hangul", "hanja"] as const) for (const clan of clans) visit(`${who} ${script}`, placeCells(linesOf(who, script, clan) ?? []));
 };
 
 describe("종이 위 글자 자리", () => {
@@ -28,7 +28,7 @@ describe("종이 위 글자 자리", () => {
   });
 
   it("두 분이면 왼쪽이 남자분이고 두 줄의 글자 크기와 첫 글자·끝 글자 높이가 같다", () => {
-    const cells = placeCells(linesOf("parents", "hanja", CLANS[0] ?? null));
+    const cells = placeCells(linesOf("parents", "hanja", CLANS[0] ?? null) ?? []);
     const [left, right] = [0, 1].map((line) => cells.filter((cell) => cell.line === line));
     expect(left?.[0]?.x).toBeLessThan(right?.[0]?.x ?? 0);
     expect(left?.map((cell) => ("char" in cell ? cell.sound : "")).join("")).toBe("현고학생부군신위");
@@ -37,8 +37,23 @@ describe("종이 위 글자 자리", () => {
   });
 
   it("본관은 여자분이 있을 때만 묻고 두 분이면 여자분의 본관이다", () => {
-    expect(WHO.filter((who) => clanKin(who) === null)).toEqual(["father", "grandfather", "great_grandfather", "great_great_grandfather", "husband", "brother"]);
+    expect(WHO.filter((who) => clanKin(who) === null)).toEqual([
+      "father",
+      "grandfather",
+      "maternal_grandfather",
+      "maternal_grandmother",
+      "maternal_grandparents",
+      "great_grandfather",
+      "great_great_grandfather",
+      "husband",
+      "brother",
+    ]);
     expect(clanKin("grandparents")).toBe("grandmother");
+  });
+
+  it("한자 종이가 없는 분은 외조부모님뿐이고 한글 종이는 모두 있다", () => {
+    expect(WHO.filter((who) => linesOf(who, "hanja", null) === null)).toEqual(["maternal_grandfather", "maternal_grandmother", "maternal_grandparents"]);
+    expect(WHO.every((who) => linesOf(who, "hangul", null) !== null)).toBe(true);
   });
 
   it("종이에 나올 수 있는 모든 글자의 윤곽선이 있다", () => {

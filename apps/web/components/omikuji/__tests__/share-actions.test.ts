@@ -37,10 +37,12 @@ describe("nativeShare", () => {
     expect(share).toHaveBeenCalledWith({ files: [file], url: URL_TEXT });
   });
 
-  it("시트를 닫으면 cancelled, 다른 오류는 failed, 공유가 없으면 failed 다", async () => {
+  it("시트를 닫거나 이미 열려 있으면 cancelled, 다른 오류는 failed, 공유가 없으면 failed 다", async () => {
     const abort = nav({ share: async () => Promise.reject(new DOMException("", "AbortError")) });
+    const twice = nav({ share: async () => Promise.reject(new DOMException("", "InvalidStateError")) });
     const broken = nav({ share: async () => Promise.reject(new Error("x")) });
     expect(await nativeShare({ url: URL_TEXT, file: null }, abort)).toBe("cancelled");
+    expect(await nativeShare({ url: URL_TEXT, file: null }, twice)).toBe("cancelled");
     expect(await nativeShare({ url: URL_TEXT, file: null }, broken)).toBe("failed");
     expect(await nativeShare({ url: URL_TEXT, file: null }, nav({}))).toBe("failed");
     expect(canNativeShare(nav({}))).toBe(false);

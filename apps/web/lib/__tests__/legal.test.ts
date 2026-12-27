@@ -8,6 +8,7 @@ import {
   LEGAL_SLUGS,
   TERMS_EFFECTIVE_DATE,
   TERMS_NOTICE_LEAD_DAYS,
+  WISH_SLIP_TERMS_EFFECTIVE_DATE,
   UPCOMING_VERSION_ANCHOR,
   businessFooterFields,
   businessReady,
@@ -129,12 +130,13 @@ describe("실결제 기준 개정", () => {
   });
 
   // 처리방침은 결제 개정 판 뒤에 2026-11-06 판(직장 그룹)과 2026-11-25 판(흔들어 뽑는 운세)이 있어
-  // 결제 개정 판은 11월 6일 판 바로 앞 판이다. 이용약관과 환불 정책은 무료 공개 개정 판 바로 앞 판이다.
+  // 결제 개정 판은 11월 6일 판 바로 앞 판이다. 이용약관과 환불 정책은 맨 위가 소원지 개정 판이고 그 아래 무료 공개 개정 판 바로 앞 판이다.
   const paymentRevision = (slug: string) => {
     const doc = legalDocs("ko").find((d) => d.slug === slug)!;
     if (slug !== "privacy") {
-      expect(doc.updatedAt).toBe(FREE_OPEN_TERMS_EFFECTIVE_DATE);
-      return doc.previous![0]!;
+      expect(doc.updatedAt).toBe(WISH_SLIP_TERMS_EFFECTIVE_DATE);
+      expect(doc.previous![0]!.updatedAt).toBe(FREE_OPEN_TERMS_EFFECTIVE_DATE);
+      return doc.previous![1]!;
     }
     const groupEdition = doc.previous!.findIndex((v) => v.updatedAt === "2026-11-06");
     expect(groupEdition).toBeGreaterThan(-1);
@@ -201,9 +203,9 @@ describe("바뀌기 전 약관", () => {
     expect(text).not.toMatch(/[{}]/);
   });
 
-  it.each(["terms", "refund"])("%s 의 이전 판은 최신순으로 10월 23일 판과 9월 25일 판 둘이다", (slug) => {
+  it.each(["terms", "refund"])("%s 의 이전 판은 최신순으로 12월 30일 판과 10월 23일 판과 9월 25일 판 셋이다", (slug) => {
     const previous = legalDocs("ko").find((d) => d.slug === slug)!.previous!;
-    expect(previous.map((v) => v.updatedAt)).toEqual([TERMS_EFFECTIVE_DATE, "2026-09-25"]);
+    expect(previous.map((v) => v.updatedAt)).toEqual([FREE_OPEN_TERMS_EFFECTIVE_DATE, TERMS_EFFECTIVE_DATE, "2026-09-25"]);
   });
 
   it("이용약관의 가장 오래된 이전 판은 결제 수단이 연결되기 전 2026년 9월 25일 본문이다", () => {

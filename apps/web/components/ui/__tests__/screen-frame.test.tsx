@@ -95,6 +95,18 @@ describe("ScreenFrame", () => {
     expect(icon.className).toContain("min-[840px]:contents");
   });
 
+  // 처음 온 휴대폰에서 메뉴와 쿠키 안내가 함께 쌓여 첫 단추를 가린 적이 있다.
+  it.each([
+    ["공통 틀", () => open("ko", "/").querySelector("nav[data-frame-chrome]")!],
+    ["신년 틀", () => render(<NewyearNav locale="ko" />).container.querySelector("nav")!],
+  ])("%s: 막대는 바닥에 붙어 쿠키 안내 뒤에 있고 초점이 들어올 때만 안내 위로 올라온다", (_name, draw) => {
+    const classes = draw().className.split(/\s+/);
+    expect(classes).toEqual(expect.arrayContaining(["sticky", "bottom-0", "z-20", "min-[840px]:bottom-auto"]));
+    expect(classes.filter((name) => name.includes("--consent-banner-h"))).toEqual([
+      "max-[840px]:focus-within:bottom-(--consent-banner-h,0px)",
+    ]);
+  });
+
   it("영어 내비에는 한국어에만 있는 화면이 없다", () => {
     const hrefs = [...open("en", "/en").querySelectorAll("nav[data-frame-chrome] a")].map((a) => a.getAttribute("href"));
     expect(hrefs).toContain("/en/birth");

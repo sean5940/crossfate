@@ -38,6 +38,7 @@ const SPARQL = "https://query.wikidata.org/sparql";
 const USER_AGENT = "crossfate-geo-build/1.0 (https://crossfate.app)";
 
 // 화면 언어마다 Wikidata 라벨을 찾는 순서. 없으면 영어 이름으로 물러선다.
+// 번체는 `zh` 까지 물러서면 간체 이름이 섞인다. 2026-12-26 에 번체로 바꿔 두었으니 다시 만들면 geo.test.ts 의 간체 시험부터 본다.
 const LOCALES = {
   ko: ["ko"],
   en: ["en"],

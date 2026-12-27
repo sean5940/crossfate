@@ -72,7 +72,7 @@ async function openDraw(opts: OpenOptions): Promise<Opened> {
 async function holdUntilFull(page: Page): Promise<boolean> {
   const hold = page.locator(sel(KEYS.holdButton)).first();
   if (!(await visible(hold, 15_000))) return false;
-  await hold.scrollIntoViewIfNeeded().catch(() => undefined);
+  await hold.evaluate((node) => node.scrollIntoView({ block: "center" })).catch(() => undefined);
   const box = await hold.boundingBox().catch(() => null);
   if (box === null) return false;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

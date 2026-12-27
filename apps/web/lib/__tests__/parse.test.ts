@@ -1,3 +1,4 @@
+import { lunarMonthLength } from "@crossfate/engines/anniversary";
 import { describe, expect, it } from "vitest";
 
 import { checkAge, errorFieldOf, parseBirthFields, parseDate, parseTime } from "../parse";
@@ -200,6 +201,37 @@ describe("폼 전체 파싱", () => {
     });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error).toBe("noLeapMonth");
+  });
+
+  // 양력에는 2월 30일이 없지만 음력에는 있다. 양력 달력으로 거르면 음력 생일 이백 개에 하나가 막힌다.
+  it.each([
+    ["19940230", "1994-04-10"],
+    ["19930229", "1993-03-21"],
+  ])("음력 2월의 끝 날 %s 도 받는다", (date, solar) => {
+    const r = parseBirthFields({ date, time: "", unknownTime: true, calendar: "lunar" });
+    expect(r.ok && r.input.date).toBe(solar);
+  });
+
+  it("음력에 없는 날이면 다음 달로 넘기지 않고 없는 날짜라고 알린다", () => {
+    const read = (date: string, leapMonth = false) => {
+      const r = parseBirthFields({ date, time: "", unknownTime: true, calendar: "lunar", leapMonth });
+      return r.ok ? r.input.date : r.error;
+    };
+    const wrong: string[] = [];
+    for (let year = 1930; year <= 2012; year += 1) {
+      for (let month = 1; month <= 12; month += 1) {
+        for (const leap of [false, true]) {
+          const length = lunarMonthLength(year, month, leap);
+          if (length === null) continue;
+          const day = (d: number) => read(`${year}${String(month).padStart(2, "0")}${d}`, leap);
+          const thirtieth = day(30);
+          if (!/^\d{4}-/.test(day(29))) wrong.push(`${year}-${month} 29일`);
+          if (length === 30 ? !/^\d{4}-/.test(thirtieth) : thirtieth !== "badLunarDate") wrong.push(`${year}-${month} 30일`);
+          if (day(31) !== "badLunarDate") wrong.push(`${year}-${month} 31일`);
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
   });
 
   it("양력을 고르면 그대로 둔다", () => {

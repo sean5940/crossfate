@@ -40,7 +40,7 @@ export type PairToolCopy = PairCopy["tool"] & {
   branches: Readonly<Record<Branch, string>>;
   /** 활자 아래에 적는 소리다. */
   sounds: DateToolScreenCopy["sounds"];
-  /** 소리를 로마자로 적는 언어다. 활자 아래를 두 줄로 나눈다. */
+  /** 소리를 로마자나 태국 글자로 적는 언어다. 활자 아래를 두 줄로 나눈다. */
   romanized: boolean;
   /** 띠 번호 차례의 이름이다. */
   signNames: readonly string[];

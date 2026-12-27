@@ -45,7 +45,7 @@
     "systemMore": "Selengkapnya tentang {name}",
     "matchTitle": "Bisa cek kecocokan dengan pasangan juga",
     "match": [
-      "Setelah melihat hasilmu, kirim tautan ke pasanganmu, dan dia cukup memasukkan tanggal lahir. Skor kecocokan sampai bagian yang cocok dan yang berbenturan hanya ₩1.000. Cukup satu orang yang membuka, kalian berdua bisa melihatnya lewat tautan yang sama.",
+      "Setelah melihat hasilmu, kirim tautan ke pasanganmu, dan dia cukup memasukkan tanggal lahir. Skor kecocokan sampai bagian yang cocok dan yang berbenturan semuanya gratis, dan kalian berdua bisa melihatnya.",
       "Kecocokan bukan soal makin mirip makin baik. Soal siapa yang memimpin, lebih nyaman kalau berbeda. Soal standar belanja, lebih nyaman kalau sama. Di hasil kecocokan, setiap bagian juga dijelaskan apakah makin sama makin baik atau makin beda makin baik."
     ],
     "faqTitle": "Pertanyaan yang sering diajukan",
@@ -82,6 +82,8 @@
     "leapMonthNote": "(sebagian besar orang tidak termasuk)",
     "date": "Tanggal lahir",
     "dateHint": "8 angka, urutannya tahun, bulan, tanggal · 15 Maret 1994 ({calendar}) ditulis 19940315",
+    "carried": "Tanggal lahir dari ramalan tahun baru sudah kami isikan. Kalau itu bukan tanggal lahirmu, ubah saja.",
+    "carriedLunar": "Tanggal lahir Imlek dari ramalan tahun baru sudah kami isikan. Kalau itu bukan tanggal lahirmu, ubah saja.",
     "time": "Jam lahir",
     "unknownTime": "Tidak tahu jamnya",
     "timeHint": "4 angka format 24 jam · pukul 09.30 pagi ditulis 0930",
@@ -94,7 +96,8 @@
     "cityEmpty": "Kota yang kamu cari tidak ada. Pilih kota besar terdekat.",
     "placeNote": "Kami memperhitungkan selisih waktu dan waktu musim panas (DST) di tempat itu pada hari kamu lahir. Kalau tidak ada di daftar, pilih kota besar terdekat.",
     "placeSource": "Sumber daftar kota: GeoNames (CC BY 4.0)",
-    "pending": "Sedang menghitung"
+    "pending": "Sedang menghitung",
+    "sendFailed": "Belum terkirim. Periksa koneksi internetmu, lalu ketuk lagi."
   },
   "loading": {
     "steps": {
@@ -200,12 +203,13 @@
     }
   },
   "invite": {
-    "metaTitle": "Cek kecocokan - CROSSFATE",
+    "metaTitle": "Mau lihat seberapa cocok kita?",
+    "metaDescription": "Cukup masukkan tanggal lahir, hasilnya langsung keluar. Tidak perlu daftar akun.",
     "eyebrow": "Kecocokan silang",
     "whoNamed": "{name}",
     "whoDefault": "dia",
     "title": "Cek kecocokanmu dengan {who}",
-    "lead": "Cukup masukkan tanggal lahir, hasil kecocokan langsung keluar. Skor dan analisisnya ₩1.000, dan cukup satu orang yang membuka, kalian berdua bisa melihatnya. Tidak perlu daftar akun.",
+    "lead": "Masukkan tanggal lahir untuk melihat kecocokan kalian berdua. Orang yang mengundangmu juga akan melihat hasil ini. Gratis, tidak perlu daftar akun.",
     "howTitle": "Begini cara kami membaca kecocokan",
     "howItems": [
       "<b>Soal watak, lebih baik berbeda.</b> Kalau dua-duanya maju, kalian berbenturan. Kalau dua-duanya mundur, tidak ada yang jalan.",
@@ -213,15 +217,13 @@
     ],
     "howNote": "Ungkapan “cocok karena berlawanan” hanya berlaku untuk watak. Setiap bagian di hasil juga menjelaskan patokan mana yang dipakai.",
     "partnerTitle": "Tanggal lahir pasangan",
-    "partnerLead": "Kalau kamu menerima undangan, masukkan tanggal lahirmu sendiri di sini. Setelah diisi, orang yang mengundangmu juga bisa melihat hasil kecocokan kalian berdua.",
     "submit": "Cek kecocokan",
     "partnerNickname": "Nama panggilan pasangan"
   },
   "inviteLink": {
-    "title": "Tautan untuk pasanganmu",
-    "body": "Kalau orang yang menerima tautan ini mengisi tanggal lahirnya, hasil kalian berdua akan tampil berdampingan di satu layar.",
-    "copied": "Tersalin",
-    "copy": "Salin tautan undangan"
+    "title": "Tautan untuk teman-temanmu",
+    "shareText": "Kalau liburan bareng aku, siapa yang paling cocok? Cukup isi tanggal lahir, hasil kecocokannya langsung keluar.",
+    "copy": "Salin tautan"
   },
   "match": {
     "metaTitle": "Hasil kecocokan - CROSSFATE",
@@ -230,7 +232,7 @@
     "strengthsTitle": "Bagian yang cocok",
     "strengthsIntro": "Bagian yang berjalan lancar tanpa perlu banyak usaha.",
     "frictionsTitle": "Bagian yang berbenturan",
-    "frictionsIntro": "Bagian yang bakal sering jadi sumber benturan kalian.",
+    "frictionsIntro": "Bagian yang lebih enak kalau kalian sepakati dulu. Makin banyak di sini, makin rendah skornya.",
     "ordinaryTitle": "Bagian yang tidak terlalu mengganjal",
     "ordinaryIntro": "Sekarang belum jadi masalah, tapi kalau dibiarkan, lama-lama bisa menumpuk.",
     "neutralTitle": "Bagian tanpa baik atau buruk",
@@ -241,6 +243,7 @@
     "lockedNote": "Buka analisis kecocokan untuk melihat skor dan ringkasannya",
     "adviceTitle": "Supaya awet",
     "adviceIntro": "Karakter kalian biarkan apa adanya, cukup sepakati beberapa janji berdua.",
+    "timeNote": "Skor bisa berubah kalau jam lahir ikut diisi.",
     "kind": {
       "convergent": "Makin sama makin baik",
       "complementary": "Makin beda makin baik",
@@ -364,13 +367,11 @@
     "resultFooter": "Dibaca bersama lewat Saju · astrologi Thailand · astrologi Barat · numerologi",
     "points": "poin",
     "matchLocked": "Hasil kecocokan sudah keluar",
-    "strengths": "Bagian yang cocok: {count}",
-    "frictions": "Bagian yang berbenturan: {count}",
     "matchLockedChip": "Buka untuk melihat skor dan ringkasan",
-    "matchFooter": "Kecocokan yang dibaca bersama lewat empat tradisi"
+    "matchFooter": "Kecocokan kita, dibaca dari dua tanggal lahir"
   },
   "errors": {
-    "badDate": "Masukkan tanggal lahir dengan tepat dalam 8 angka.",
+    "badDate": "Periksa lagi tanggal lahirmu. Masukkan tanggal yang ada di kalender dalam 8 angka, misalnya 19940315.",
     "noLeapMonth": "Di tahun itu, bulan tersebut tidak punya bulan kabisat. Hapus centang bulan kabisat, lalu coba lagi.",
     "badLunarDate": "Tanggal itu tidak ada di kalender Imlek. Periksa lagi tanggalnya.",
     "badTime": "Masukkan jam lahir dalam 4 angka format 24 jam.",
@@ -408,6 +409,12 @@
     "body": "Alamatnya mungkin salah, atau hasilnya sudah dihapus. Hasil dihapus setelah 3 tahun sejak dibuat.",
     "home": "Beranda",
     "birth": "Lihat hasilku"
+  },
+  "errorScreen": {
+    "title": "Halaman ini tidak bisa dibuka",
+    "body": "Koneksi internetmu mungkin terputus, atau ada masalah di pihak kami. Tunggu sebentar, lalu coba lagi.",
+    "retry": "Coba lagi",
+    "home": "Beranda"
   },
   "deleted": {
     "metaTitle": "Hasil sudah dihapus - CROSSFATE",

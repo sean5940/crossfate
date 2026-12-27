@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { NewyearShareActions } from "@/components/newyear/NewyearShareActions";
 import { newyearCopy } from "@/components/newyear/newyear-copy";
 import { trackEvent } from "@/lib/analytics/client";
-import { KAKAO_TEST_JS_KEY } from "@/test-support/kakao";
+import { fakeKakao, KAKAO_TEST_JS_KEY } from "@/test-support/kakao";
 
 vi.mock("next/font/local", () => ({ default: () => ({ className: "", variable: "", style: {} }) }));
 vi.mock("@/lib/analytics/client", async (original) => ({
@@ -34,12 +34,7 @@ function clipboard(answer: () => Promise<void> = async () => undefined) {
   return writeText;
 }
 
-function kakao(sendDefault: (args: unknown) => void) {
-  let ready = false;
-  Object.assign(window, {
-    Kakao: { init: () => (ready = true), isInitialized: () => ready, Share: { sendDefault } },
-  });
-}
+const kakao = (sendDefault: (args: unknown) => void) => Object.assign(window, { Kakao: fakeKakao(sendDefault) });
 
 const actions = (kakaoKey: string | null) => (
   <NewyearShareActions
@@ -91,7 +86,7 @@ describe("주 버튼의 길", () => {
 
   it("카카오가 던지면 공유 창으로 가고 그것도 막히면 주소를 복사한다", async () => {
     kakao(() => {
-      throw new Error("등록되지 않은 도메인");
+      throw new Error("보내지 못함");
     });
     const open_ = vi.fn().mockRejectedValue(new DOMException("막힘", "NotAllowedError"));
     device("share", open_);
@@ -123,13 +118,21 @@ describe("주소 복사", () => {
     expect((await open()).buttons()).toEqual([share.copyPrimary]);
   });
 
-  it("카카오톡을 받는 동안에는 둘 다 두고 받지 못하면 하나로 줄인다", async () => {
+  it("카카오톡은 누를 때 받고 받지 못하면 주소를 복사하고 버튼을 하나로 줄인다", async () => {
+    const writeText = clipboard();
+    const script = () => document.head.querySelector('script[src*="kakao"]');
     const screen = await open(KAKAO_TEST_JS_KEY);
-    expect(screen.buttons()).toEqual([share.copyPrimary, share.copy]);
+    expect(screen.buttons()).toEqual([share.kakao, share.copy]);
+    expect(script()).toBeNull();
+    await screen.press("share_kakao");
+    expect(screen.main().getAttribute("aria-disabled")).toBe("true");
     await act(async () => {
-      document.head.querySelector('script[src*="kakao"]')!.dispatchEvent(new Event("error"));
+      script()!.dispatchEvent(new Event("error"));
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
-    expect(screen.buttons()).toEqual([share.copyPrimary]);
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(URL_TO_SHARE);
+    expect([screen.buttons(), screen.status()]).toEqual([[share.copyPrimary], share.copied]);
+    expect(shared()).toEqual([{ kind: "tojeong", method: "copy", lang: "ko" }]);
   });
 
   it.each(["share_kakao", "share_copy"])("공유 창이 막힌 기기에서 %s 이 주소를 한 번 복사하고 알린다", async (name) => {

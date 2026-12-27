@@ -1,5 +1,4 @@
 /** 띠별 운세 모음이다. 첫 화면은 소반 그림이고 그 아래에 열두 띠가 한 줄씩 온다. 모두 서버에서 그린다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { DdiSoban, DdiTieLegend } from "@/components/newyear/DdiSoban";
@@ -10,21 +9,25 @@ import { fillCopy, kitAlt, newyearCopy } from "@/components/newyear/newyear-copy
 import { NewyearCardLink } from "@/components/newyear/NewyearCardLink";
 import { NewyearCrumbs } from "@/components/newyear/NewyearCrumbs";
 import { NewyearExplain } from "@/components/newyear/NewyearExplain";
+import { LocalClashHub } from "@/components/newyear/LocalClash";
 import { NewyearBar } from "@/components/newyear/NewyearHead";
+import { Link } from "@/components/ui/Link";
 import { MatchEntry } from "@/components/zodiac-match/MatchEntry";
 import { ZodiacEntry } from "@/components/zodiac/ZodiacEntry";
 import { TojeongLink } from "@/components/newyear/TojeongLink";
 import type { NewyearLocale } from "@/i18n/newyear-locales";
 import { DDI_SLUGS, ddiBirthYears, NEWYEAR_TARGET_YEAR, targetYearStage, type DdiSlug } from "@/server/newyear/constants";
-import { DDI_HUB_UPDATED, ddiStoryCopy, updatedText, type DdiStory } from "@/server/newyear/ddi-story";
+import { ddiHubUpdated, ddiStoryCopy, joinSentences, updatedText, type DdiStory } from "@/server/newyear/ddi-story";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
 import { newyearDdiPagePath, newyearInputPath } from "@/server/newyear/paths";
+import { shownYear } from "@/server/newyear/shown-year";
 import { newyearTexts } from "@/server/newyear/texts";
 
 export function NewyearDdiHub({ locale, stories, now }: { locale: NewyearLocale; stories: Readonly<Record<DdiSlug, DdiStory>> | null; now: Date }): JSX.Element {
   const { hub } = ddiStoryCopy(locale);
   const { result } = newyearCopy(locale);
   const texts = newyearTexts(locale);
+  const updated = ddiHubUpdated(locale);
   const note = texts.ddiYearReading(0, NEWYEAR_TARGET_YEAR, targetYearStage(0), false);
   return (
     <div className="relative">
@@ -32,15 +35,17 @@ export function NewyearDdiHub({ locale, stories, now }: { locale: NewyearLocale;
       <NewyearCrumbs locale={locale} />
 
       <div className="grid gap-0.5 min-[1100px]:max-w-[936px] min-[1100px]:grid-cols-[minmax(0,576fr)_minmax(0,336fr)] min-[1100px]:gap-x-6">
-        <KrPiece className="flex flex-col px-0! pt-4!">
+        <KrPiece className="flex flex-col px-0! pt-3!">
           <div className="px-5 text-center">
             <h1 className={`${KR_DISPLAY} text-balance`}>{hub.title}</h1>
-            <p className={`${KR_BODY} mt-2 text-left min-[600px]:text-center`}>{hub.lead}</p>
+            {/* 띠를 고르지 않은 연하장이 이 쪽으로 온다. 무엇을 누를지 그림보다 먼저 말하고, 늘어난 줄만큼 여백을 줄인다. */}
+            <p className={`${KR_BODY} mt-1 text-left min-[600px]:text-center`}>
+              {joinSentences(locale, [hub.lead, hub.hint])}
+            </p>
           </div>
-          <div className="my-auto pt-3">
+          <div className="my-auto">
             <DdiSoban locale={locale} />
           </div>
-          <p className={`${KR_LABEL} mt-2 px-5 text-center`}>{hub.hint}</p>
         </KrPiece>
 
         <div className="grid min-w-0 gap-0.5 min-[1100px]:grid-rows-[1fr_auto]">
@@ -49,12 +54,14 @@ export function NewyearDdiHub({ locale, stories, now }: { locale: NewyearLocale;
             <DdiTieLegend locale={locale} />
             <MatchEntry locale={locale} uxKey="ux.newyear_ddi.02.to_match" className="mt-3" />
           </KrPiece>
-          <KrPiece as="div" tone="ssuk">
+          <KrPiece as="div" tone="chija">
             <Link href={newyearInputPath(locale)} prefetch={false} data-ux-key="ux.newyear_ddi.02.my_reading" className={KR_PRIMARY_BUTTON}>
               {hub.myReading}
             </Link>
           </KrPiece>
         </div>
+
+        <LocalClashHub locale={locale} className="min-[1100px]:col-span-2" />
 
         <section aria-labelledby="ddi-list" className="grid min-w-0 gap-0.5 min-[1100px]:col-span-2 min-[1100px]:grid-cols-2">
           <KrPiece as="div" className="min-[1100px]:col-span-2">
@@ -62,7 +69,7 @@ export function NewyearDdiHub({ locale, stories, now }: { locale: NewyearLocale;
               {hub.listTitle}
             </h2>
             <p className={`${KR_CAPTION} mt-1 text-(--kr-text-muted)`}>
-              <time dateTime={DDI_HUB_UPDATED}>{updatedText(locale, DDI_HUB_UPDATED)}</time>
+              <time dateTime={updated}>{updatedText(locale, updated)}</time>
             </p>
           </KrPiece>
           {DDI_SLUGS.map((slug, branch) => {
@@ -81,7 +88,7 @@ export function NewyearDdiHub({ locale, stories, now }: { locale: NewyearLocale;
                   {stories === null ? null : <p className={`${KR_BODY} mt-1`}>{stories[slug].lead[0]}</p>}
                   <p className={`${KR_CAPTION} mt-2 flex flex-wrap gap-x-2.5 text-(--kr-text-muted) tabular-nums`}>
                     {ddiBirthYears(branch).map((year) => (
-                      <span key={year}>{year} </span>
+                      <span key={year}>{shownYear(locale, year)} </span>
                     ))}
                   </p>
                   {samjae ? <p className={`${KR_LABEL} mt-1 font-bold!`}>{result.samjaeOut}</p> : null}

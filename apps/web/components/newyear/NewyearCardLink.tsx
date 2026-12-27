@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { KR_BRAND, KR_SECONDARY_BUTTON, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
+import { Link } from "@/components/ui/Link";
 import cardCopy from "@/i18n/newyear-card.json";
 import { isNewyearCardLocale } from "@/i18n/newyear-card-locales";
 import type { NewyearLocale } from "@/i18n/newyear-locales";

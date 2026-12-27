@@ -94,7 +94,7 @@
     },
     {
       "spot": "invite_owner",
-      "button_name": "공유",
+      "button_name": "친구들에게 보내기",
       "navigator_share": true,
       "method": "native",
       "urls": [
@@ -103,7 +103,7 @@
     },
     {
       "spot": "invite_owner",
-      "button_name": "초대 링크 복사",
+      "button_name": "링크 복사",
       "navigator_share": true,
       "method": "copy",
       "urls": [
@@ -112,7 +112,7 @@
     },
     {
       "spot": "invite_owner",
-      "button_name": "공유",
+      "button_name": "친구들에게 보내기",
       "navigator_share": false,
       "method": "copy",
       "urls": [
@@ -121,7 +121,7 @@
     },
     {
       "spot": "invite_owner",
-      "button_name": "초대 링크 복사",
+      "button_name": "링크 복사",
       "navigator_share": false,
       "method": "copy",
       "urls": [

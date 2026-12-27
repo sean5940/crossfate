@@ -96,6 +96,18 @@ describe.each([
     expect(await left()).toEqual(names(["result", b.id], ["match", other.id], ["group", "g-1"]));
   });
 
+  it("궁합 하나를 지우면 그 궁합의 줄만 사라진다", async () => {
+    const a = await s.store.saveReading({ date: "1994-03-15" });
+    const b = await s.store.saveReading({ date: "1991-08-23" });
+    const gone = await s.store.saveMatch(a.id, b.id);
+    const kept = await s.store.saveMatch(b.id, a.id);
+    await view(["result", a.id], ["match", gone.id], ["match", kept.id]);
+
+    await s.store.deleteMatch(gone.id);
+
+    expect(await left()).toEqual(names(["result", a.id], ["match", kept.id]));
+  });
+
   it("보관 기간이 지난 결과를 지우면 그 결과·궁합·비게 된 그룹의 줄만 사라진다", async () => {
     const old = await s.store.saveReading({ date: "1994-03-15" });
     await new Promise((resolve) => setTimeout(resolve, 5));

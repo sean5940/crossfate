@@ -1,7 +1,7 @@
 "use client";
 
 /** 휴가 낼 날을 고르면 이어 쉬는 칸이 물드는 도구와 그 날을 보내는 단추다. 고른 것은 보내는 글에만 들고 어디에도 저장하지 않는다. */
-import { Fragment, useEffect, useRef, useState, type JSX } from "react";
+import { useEffect, useRef, useState, type JSX } from "react";
 
 import { ShareLink } from "@/components/bell/BellShare";
 import { KR_LABEL } from "@/components/newyear/kr-ui";
@@ -62,12 +62,7 @@ export function LeaveTool({
         </div>
       </fieldset>
       <p role="status" data-ux-key={key("result")} className={`${KR_LABEL} font-bold! print:hidden`}>
-        {plan.result.split(/(?<=\.) /).map((sentence, index) => (
-          <Fragment key={sentence}>
-            {index === 0 ? null : " "}
-            <span className="inline-block max-sm:block">{sentence}</span>
-          </Fragment>
-        ))}
+        {plan.result}
       </p>
       <div className="max-w-[420px] print:hidden">
         <ShareLink copy={send} label={send.label} url={url} text={plan.shareText} image={image} kakaoKey={kakaoKey} quiet uxKeys={{ pass: key("send"), copy: key("copy") }} />

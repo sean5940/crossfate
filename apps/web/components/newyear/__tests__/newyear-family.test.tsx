@@ -51,6 +51,17 @@ describe("입력", () => {
     expect(screen.queryByRole("button", { name: "1번째 사람 지우기" })).toBeNull();
   });
 
+  it.each([
+    ["th", "2530", "เกิดปี 2530"],
+    ["zh-hant", "076", "1987\u5e74\u751f"],
+  ] as const)("%s 는 그 나라의 해를 서기로 바꿔 보이고 표에는 그 나라가 앞에 적는 해를 적는다", (locale, typed, born) => {
+    open(locale);
+    for (const input of years(locale)) type(input, typed);
+    expect(years(locale).map((input) => input.value)).toEqual(["1987", "1987"]);
+    press(newyearFamilyCopy(locale).submit);
+    expect(screen.getAllByText(born)).toHaveLength(2);
+  });
+
   it("지운 줄만 빠지고 남은 값은 그대로다", () => {
     open();
     press(copy.add);

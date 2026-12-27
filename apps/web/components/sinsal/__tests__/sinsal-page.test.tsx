@@ -98,6 +98,9 @@ describe("도구 쪽", () => {
     expect(meta.robots).toEqual({ index: false, follow: true });
     expect(String(meta.alternates?.canonical)).toBe("https://crossfate.app/sinsal");
     expect(meta.openGraph?.title).toBe("내 사주에 든 패 둘, 너는?");
+    // 카드의 자기 주소는 읽은 번호로 다시 만든다. 모르는 번호는 빠진다.
+    expect(String(meta.openGraph?.url)).toBe("https://crossfate.app/sinsal?p=1-5");
+    expect(String((await toolMetadata(tool("ko"))).openGraph?.url)).toBe("/sinsal");
     expect((await toolMetadata(tool("ko", "77"))).robots).toBeUndefined();
   });
 });

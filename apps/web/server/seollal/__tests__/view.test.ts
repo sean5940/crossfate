@@ -47,6 +47,13 @@ describe("때", () => {
     expect(viewOn("2027-02-22").prepare).toBeNull();
   });
 
+  it.each([
+    ["2027-02-04", true],
+    ["2027-02-05", false],
+  ])("%s 의 챙길 것에 입춘 줄이 있는지는 %s 다", (day, ipchun) => {
+    expect(viewOn(day)).toMatchObject({ prepare: "list", ipchun });
+  });
+
   it("해가 바뀌어도 지난 설날을 다음이라고 하지 않는다", () => {
     expect(viewOn("2028-01-26").answer).toContain("2028년 1월 27일");
     expect(viewOn("2028-01-27").answer).toBe("다음 설날은 2029년 2월 13일 화요일이에요. 중국 춘절도 같은 날이에요.");
@@ -59,10 +66,10 @@ describe("이어 쉬는 날", () => {
     const { plans } = viewOn("2026-12-29");
     expect(plans.map(({ names }) => names.filter((name) => name !== null).length)).toEqual([4, 5, 9, 10]);
     expect(plans.map(({ result }) => result)).toEqual([
-      "나흘을 쉬어요. 6일 토요일부터 9일 화요일까지예요.",
-      "닷새를 쉬어요. 5일 금요일부터 9일 화요일까지예요.",
-      "아흐레를 쉬어요. 6일 토요일부터 14일 일요일까지예요.",
-      "열흘을 쉬어요. 5일 금요일부터 14일 일요일까지예요.",
+      "6일 토요일부터 9일 화요일까지 나흘 쉬어요.",
+      "5일 금요일부터 9일 화요일까지 닷새 쉬어요.",
+      "6일 토요일부터 14일 일요일까지 아흐레 쉬어요.",
+      "5일 금요일부터 14일 일요일까지 열흘 쉬어요.",
     ]);
     expect(plans[3]?.names).toEqual(["휴가", "연휴", "설날", "연휴", "대체", "휴가", "휴가", "휴가", "주말", "주말"]);
     expect(plans[2]?.shareText).toBe("저는 설에 2월 6일 토요일부터 14일 일요일까지 쉬어요. 언제 쉬세요?");

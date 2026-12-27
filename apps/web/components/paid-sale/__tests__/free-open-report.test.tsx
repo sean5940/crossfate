@@ -106,4 +106,13 @@ describe("무료 열기 리포트 자리", () => {
       expect(link?.textContent).toBe(homeOmikujiEntryCopy(locale).link);
     }
   });
+
+  it("번체만 이름표 뒤에 빈칸 없는 전각 쌍점을 쓴다", () => {
+    const body = (locale: "ko" | "ja" | "zh-hant" | "th") =>
+      render(<FreeOpenReport locale={locale} title="Reading" sections={[{ title: "A", body: "Work: slow" }]} reloadHref="/" />).container
+        .querySelector(`[data-ux-key="ux.open_to_unlock.01.section_body"]`)?.textContent;
+
+    expect(body("zh-hant")).toBe("Work\uff1aslow");
+    for (const locale of ["ko", "ja", "th"] as const) expect(body(locale), locale).toBe("Work: slow");
+  });
 });

@@ -1,11 +1,11 @@
 /** 윷놀이 쪽의 본문이다(`/yut`). 표와 규칙과 윷판은 모두 서버가 그려 스크립트 없이도 읽힌다. 던지기와 보내기만 브라우저가 맡는다. */
-import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
 import { ShareLink } from "@/components/bell/BellShare";
 import { BirthYearFrame } from "@/components/birth-year/BirthYearFrame";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { TABLE_CELL, TABLE_HEAD } from "@/components/newyear/KrTable";
+import { Link } from "@/components/ui/Link";
 import { YUT_COPY } from "@/content/yut";
 import { fmt } from "@/i18n/format";
 import { publicPath } from "@/i18n/public-path";

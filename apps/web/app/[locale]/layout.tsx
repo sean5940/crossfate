@@ -53,6 +53,8 @@ export async function generateMetadata({
     description: ui.meta.siteDescription,
     // 그림을 따로 정하지 않은 화면(궁합 초대 등)이 물려받는다. `opengraph-image` 가 있는 화면은 그 그림이 덮는다.
     ...shareCardMetadata(defaultShareCard(locale), locale),
+    // 검색 결과와 구글 디스커버가 공유 그림을 큰 카드로 보여도 된다는 표지다. 색인을 막는 화면은 자기 robots 가 이 값을 통째로 덮는다.
+    robots: { "max-image-preview": "large" },
   };
 }
 

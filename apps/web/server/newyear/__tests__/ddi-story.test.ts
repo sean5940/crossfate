@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { NEWYEAR_LOCALES, type NewyearLocale } from "@/i18n/newyear-locales";
+import { big5Chars } from "@/test-support/big5";
 
 import { ageInTargetYear, DDI_SLUGS, ddiBirthYears, NEWYEAR_TARGET_YEAR, type DdiSlug } from "../constants";
 import {
@@ -127,6 +128,53 @@ it("영어 글에 적은 나이가 나이표와 맞는다", async () => {
     }
   }
   expect(checked).toBeGreaterThan(30);
+});
+
+describe("번체와 태국어 띠 글", () => {
+  const bornOf = (locale: NewyearLocale) => {
+    const all = stories.find(([one]) => one === locale)![1];
+    return DDI_SLUGS.flatMap((slug) => all[slug].born.map(({ year, sentences }) => ({ year, text: sentences.join(" ") })));
+  };
+
+  it.each([
+    ["zh-hant", /\u6eff(\d+)/g, 9],
+    ["th", /ครบ (\d+)/g, 6],
+  ] as const)("%s 글에 적은 나이가 나이표와 맞는다", (locale, pattern, atLeast) => {
+    let checked = 0;
+    for (const { year, text } of bornOf(locale)) {
+      // 2027년에 태어난 양띠의 글은 그해 예순이 되는 어른을 함께 부른다.
+      const expected = year === NEWYEAR_TARGET_YEAR ? 60 : ageInTargetYear(year).full;
+      for (const [, age] of text.matchAll(pattern)) {
+        checked += 1;
+        expect(Number(age), `${year}`).toBe(expected);
+      }
+    }
+    expect(checked).toBeGreaterThan(atLeast);
+  });
+
+  it("태국어 글은 태어난 해를 불기로 적고 번체는 서기로 적는다", () => {
+    for (const { year, text } of bornOf("th")) {
+      const shown = (text.match(/\d{4}/g) ?? []).map(Number);
+      expect(shown, String(year)).toContain(year + 543);
+      expect(shown.filter((one) => one !== year + 543 && one !== NEWYEAR_TARGET_YEAR + 543), String(year)).toEqual([]);
+    }
+    for (const { year, text } of bornOf("zh-hant")) {
+      const shown = (text.match(/\d{4}/g) ?? []).map(Number);
+      expect(shown, String(year)).toContain(year);
+      expect(shown.filter((one) => one !== year && one !== NEWYEAR_TARGET_YEAR), String(year)).toEqual([]);
+    }
+  });
+
+  it("다른 나라 글자가 섞이지 않는다", () => {
+    const textOf = (locale: NewyearLocale) => {
+      const all = stories.find(([one]) => one === locale)![1];
+      return DDI_SLUGS.flatMap((slug) => sentencesOf(all[slug])).join("");
+    };
+    const big5 = big5Chars();
+    expect((textOf("zh-hant").match(/\p{Script=Han}/gu) ?? []).filter((char) => !big5.has(char))).toEqual([]);
+    expect(textOf("zh-hant")).not.toMatch(/[가-힣\u0e00-\u0e7f\u3040-\u30fa]/);
+    expect(textOf("th")).not.toMatch(/[가-힣\u3040-\u30ff]|\p{Script=Han}/u);
+  });
 });
 
 describe("절기로 나눈 달", () => {

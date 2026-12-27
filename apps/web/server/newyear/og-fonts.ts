@@ -20,6 +20,8 @@ import { fontCodes } from "./font-codes";
 
 export const OG_TITLE_FONT = "Hahmlet";
 export const OG_SEAL_FONT = "Noto Serif KR Seal";
+/** 개인 영역에 부호를 제자리에 놓은 글리프가 있다(`thai-og-text.ts`). */
+export const OG_THAI_FONT = "Noto Sans Thai";
 
 /**
  * 제목 글꼴에 다는 언어 표식이다. Satori 는 글의 `lang` 과 표식이 다른 글꼴을 쓰지 않는다.
@@ -56,7 +58,7 @@ const SEAL: FontFile = { name: OG_SEAL_FONT, file: "noto-serif-kr-700-branches.t
 const GOTHIC: FontFile = { name: "Gothic A1", file: "gothic-a1-700.ttf" };
 const SANS_JP: FontFile = { name: "Noto Sans JP", file: "noto-sans-jp-700.ttf" };
 const SANS_TC: FontFile = { name: "Noto Sans TC", file: "noto-sans-tc-700.ttf" };
-const SANS_THAI: FontFile = { name: "Noto Sans Thai", file: "noto-sans-thai-700.ttf" };
+const SANS_THAI: FontFile = { name: OG_THAI_FONT, file: "noto-sans-thai-700.ttf" };
 
 /** 정해진 글을 그리는 글꼴이다. 여기 없는 언어는 화면이 없다. */
 const TITLE_FONTS: Partial<Record<SupportedLocale, FontFile>> = {
@@ -201,6 +203,8 @@ function drawableName(name: string, fonts: readonly LoadedFont[]): string | null
 
 /** Satori 가 바깥에 묻는 조건을 그대로 옮겼다. 첫 글자가 있는 첫 글꼴로만 그리고 그 글꼴에 뒤따르는 부호가 없으면 묻는다. */
 function canDraw(letter: string, fonts: readonly LoadedFont[]): boolean {
+  // 개인 영역은 우리가 태국어 부호 글리프에 쓴다. 사람이 넣은 이름에 있으면 그릴 수 없는 글자다.
+  if (/\p{Co}/u.test(letter)) return false;
   const codes = [...letter].map((char) => char.codePointAt(0) ?? 0);
   const font = fonts.find((each) => each.codes.has(codes[0] ?? 0));
   return font !== undefined && codes.every((code) => font.codes.has(code));

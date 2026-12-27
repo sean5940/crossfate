@@ -120,7 +120,7 @@
       "name": "Sunday",
       "planet": "Sun",
       "color": "Red",
-      "avoidColor": "Blue",
+      "avoidColor": "Sky blue, blue",
       "direction": "Northeast",
       "keyword": "Presence"
     },
@@ -136,31 +136,31 @@
       "name": "Tuesday",
       "planet": "Mars",
       "color": "Pink",
-      "avoidColor": "White, cream",
-      "direction": "Northwest",
+      "avoidColor": "Yellow, white",
+      "direction": "Southeast",
       "keyword": "Drive"
     },
     "wed": {
       "name": "Wednesday (day)",
       "planet": "Mercury",
       "color": "Green",
-      "avoidColor": "Pink, orange",
-      "direction": "Southwest",
+      "avoidColor": "Pink",
+      "direction": "South",
       "keyword": "A way with words"
     },
     "wedNight": {
       "name": "Wednesday (night)",
       "planet": "Rahu",
-      "color": "Deep green",
-      "avoidColor": "Gold, orange",
-      "direction": "West",
+      "color": "Gray",
+      "avoidColor": "Orange",
+      "direction": "Northwest",
       "keyword": "Surprise twists"
     },
     "thu": {
       "name": "Thursday",
       "planet": "Jupiter",
       "color": "Orange",
-      "avoidColor": "Black",
+      "avoidColor": "Purple, black",
       "direction": "West",
       "keyword": "Trust"
     },
@@ -168,7 +168,7 @@
       "name": "Friday",
       "planet": "Venus",
       "color": "Sky blue",
-      "avoidColor": "Deep green",
+      "avoidColor": "Gray, black",
       "direction": "North",
       "keyword": "Charm"
     },
@@ -176,7 +176,7 @@
       "name": "Saturday",
       "planet": "Saturn",
       "color": "Purple",
-      "avoidColor": "Sky blue",
+      "avoidColor": "Green",
       "direction": "Southwest",
       "keyword": "Staying power"
     }

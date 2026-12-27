@@ -156,7 +156,7 @@ describe("결제대행사 개정 판의 모양", () => {
     const before = doc(locale, slug, null);
     const after = doc(locale, slug);
     expect(after.updatedAt).toBe(DATE);
-    expect(after.previous![0]).toEqual({ title, updatedAt: base, intro: before.intro, sections: before.sections });
+    expect(after.previous![0]).toEqual({ title, updatedAt: base, intro: before.intro, sections: before.sections, notice: before.notice });
     expect(after.previous!.slice(1)).toEqual(before.previous ?? []);
     expect(after.previousLabel).toBeTruthy();
     expect(after.upcomingLabel).toBeTruthy();
@@ -184,6 +184,32 @@ describe("결제대행사 개정 판의 모양", () => {
       replace: [{ from: "없는 문단", to: ["새 문단"] }],
     };
     expect(() => applyRevision(base, patch, DATE, "ko")).toThrow(/바탕 문단/);
+  });
+
+  it("새 절은 이름을 댄 절 바로 뒤에 적은 차례로 끼우고 앞 절을 찾지 못하면 던진다", () => {
+    const base = doc("ko", "terms", null);
+    const patch = {
+      previousTitle: "{date}",
+      upcomingLabel: "",
+      upcomingTitle: "",
+      notice: { message: "", linkLabel: "" },
+      insertAfter: [
+        { after: "유료 콘텐츠", section: { heading: "새 절", paragraphs: ["{effectiveDate}부터 합니다."] } },
+        { after: "새 절", section: { heading: "그다음 절", paragraphs: ["글"] } },
+      ],
+    };
+    const at = base.sections.findIndex((s) => s.heading === "유료 콘텐츠");
+    const after = applyRevision(base, patch, DATE, "ko");
+    expect(after.sections).toEqual([
+      ...base.sections.slice(0, at + 1),
+      { heading: "새 절", paragraphs: ["2026년 12월 2일부터 합니다."] },
+      { heading: "그다음 절", paragraphs: ["글"] },
+      ...base.sections.slice(at + 1),
+    ]);
+    expect(after.previous![0]!.sections).toEqual(base.sections);
+
+    const lost = { ...patch, insertAfter: [{ after: "없는 절", section: { heading: "새 절", paragraphs: ["글"] } }] };
+    expect(() => applyRevision(base, lost, DATE, "ko")).toThrow(/없는 절/);
   });
 
   it("무료 공개 개정과 함께 켜면 두 개정이 같은 문장을 바꾸므로 던진다", () => {

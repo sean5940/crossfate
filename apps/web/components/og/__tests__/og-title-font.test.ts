@@ -41,6 +41,7 @@ it("공유 이미지에 나오는 정해진 한국어 글자와 영어 자기 �
     ...Object.values(types.names).map((type) => type.name),
     ...types.mixedPrefixes,
     ...Object.values(match.grades),
+    ...Object.values(match.card).flatMap((lines) => Object.values(lines)),
     ...Object.values(names.thaiDays).flatMap((day) => [day.name, day.keyword]),
     ...Object.values(ui.og),
     ...Object.values(OMIKUJI_SLIP_GRADE_LABELS).map((label) => label.ko),
@@ -57,6 +58,7 @@ it("공유 이미지에 나오는 베트남어 글자가 제목 글꼴에 모두
     ...Object.values(viTypes.names).map((type) => type.name),
     ...viTypes.mixedPrefixes,
     ...Object.values(viMatch.grades),
+    ...Object.values(viMatch.card).flatMap((lines) => Object.values(lines)),
     ...Object.values(viNames.thaiDays).flatMap((day) => [day.name, day.keyword]),
     ...Object.values(viUi.og),
   ].join("");

@@ -26,7 +26,7 @@ type Notice = "none" | "ready" | "copied" | "copy_failed";
 
 /**
  * 공유 버튼이다(ADR-0077 6절). 첫 그리기는 서버와 같은 「주소 복사」 이고 그린 뒤에 기기 기능을 본다.
- * 보내는 길이 주소 복사뿐이면 버튼 하나만 남긴다. 카카오톡을 받는 동안에는 자리가 흔들리지 않게 둘 다 둔다.
+ * 보내는 길이 주소 복사뿐이면 버튼 하나만 남긴다. 카카오톡은 누른 뒤에 받으니 받지 못하면 그때 다음 길로 넘어간다.
  */
 export function NewyearShareActions({
   locale,
@@ -53,6 +53,7 @@ export function NewyearShareActions({
   const method = pickShareMethod(kakaoStatus, hasWebShare);
   const copyOnly = onDevice && method === "copy" && kakaoStatus === "unavailable";
   const [notice, setNotice] = useState<Notice>("none");
+  const [opening, setOpening] = useState(false);
 
   const track = (used: NewyearShareMethod) => trackEvent("newyear_share", { kind, method: used, lang: locale });
 
@@ -82,14 +83,20 @@ export function NewyearShareActions({
     track("web_share");
   };
 
-  const onPrimary = () => {
+  const onPrimary = async () => {
+    if (opening) return;
     setNotice("none");
-    if (method === "kakao" && sendKakaoShare(kakaoShareArgs({ url: shareUrl, title, imageUrl }))) {
-      setNotice("ready");
-      track("kakao");
-      return;
+    if (method === "kakao") {
+      setOpening(true);
+      const sent = await sendKakaoShare(kakaoKey, kakaoShareArgs({ url: shareUrl, title, imageUrl }));
+      setOpening(false);
+      if (sent) {
+        setNotice("ready");
+        track("kakao");
+        return;
+      }
     }
-    void (method === "copy" ? copyUrl() : shareOnDevice());
+    return method === "copy" ? copyUrl() : shareOnDevice();
   };
 
   return (
@@ -97,10 +104,11 @@ export function NewyearShareActions({
       <div className="grid gap-2">
         <button
           type="button"
-          onClick={onPrimary}
+          aria-disabled={opening || undefined}
+          onClick={() => void onPrimary()}
           data-ux-key="ux.newyear_screens.02.share_kakao"
           data-share-method={method}
-          className={quiet ? KR_SECONDARY_BUTTON : KR_PRIMARY_BUTTON}
+          className={`${quiet ? KR_SECONDARY_BUTTON : KR_PRIMARY_BUTTON} aria-disabled:opacity-60`}
         >
           <KrIcon name={method === "copy" ? "link" : "send"} size={20} />
           {share[LABEL_KEYS[method]]}

@@ -32,6 +32,7 @@ import sgEn from "@/i18n/legal/SG.en.json";
 import thTh from "@/i18n/legal/TH.th.json";
 import twZhHant from "@/i18n/legal/TW.zh-hant.json";
 import vnVi from "@/i18n/legal/VN.vi.json";
+import wishSlipRevision from "@/i18n/legal/wish-slip-revision.json";
 
 import { buildNotice, englishDate, koreanDate, kstDate, type Notice, type NoticeText } from "./notice";
 
@@ -141,6 +142,12 @@ export function businessFooterFields(
   ];
 }
 
+/** 판 JSON 에 적는 공지 문구다. */
+export interface LegalNoticeText extends NoticeText {
+  /** 첫 화면 띠에 쓸 글. 바꾸는 까닭까지 첫 화면에 알릴 이용약관 판만 갖는다. */
+  homeMessage?: string;
+}
+
 export interface LegalSection {
   heading: string;
   paragraphs: string[];
@@ -163,7 +170,7 @@ export interface LegalVersion {
    * 그 판의 개정 공지 문구. 적용 전에 맨 위에 있다가 더 새 판이 생겨 이전 판으로 내려간 판만 갖는다.
    * 지난 시각으로 그릴 때 `legalDocAt` 이 그 판의 예고 공지를 다시 낸다.
    */
-  notice?: NoticeText;
+  notice?: LegalNoticeText;
   /** 그 판이 본문일 때 첫머리에 보일 바뀐 점 요약. */
   changeSummary?: LegalChangeSummary;
 }
@@ -183,7 +190,7 @@ export interface LegalDocument {
    * 개정 공지 문구. 이용약관의 문구는 첫 화면 띠가 쓴다(`termsNotice`).
    * 다른 문서의 문구는 적용일 전 그 문서 화면 맨 위에 뜬다(`legalDocAt`).
    */
-  notice?: NoticeText;
+  notice?: LegalNoticeText;
   /** 적용일 전 새 판을 여는 접힘 문구. 적용일 전에 새 판을 미리 보여 줄 문서만 갖는다. */
   upcomingLabel?: string;
   /** 적용일 전 새 판의 제목. {date} 는 적용일로 채운다. */
@@ -268,6 +275,15 @@ export const PAYMENT_PROVIDERS_EFFECTIVE_DATE: string | null = null;
 export const FREE_OPEN_TERMS_EFFECTIVE_DATE = "2026-12-30";
 
 /**
+ * 1,000원 소원지 개정(소원지의 값·글·환불 기준을 더함) 판의 적용일(한국 날짜 "YYYY-MM-DD").
+ *
+ * 문장은 `wish-slip-revision.json` 에 있고 한국어 판과 공통 영어 판의 이용약관·환불 정책에 얹는다. 무료 공개 개정 판의
+ * 문장을 바탕으로 썼으므로 그 판이 있을 때만 그 위에 쌓는다. 12월 30일 판은 이미 알린 글이라 고치지 않는다.
+ * 처리방침의 소원지 문장은 2027년 1월 판에 들어 있어 세 문서의 적용일이 같아야 한다. 소원지는 이 날보다 먼저 팔 수 없다.
+ */
+export const WISH_SLIP_TERMS_EFFECTIVE_DATE = "2027-01-08";
+
+/**
  * 처리방침 2027년 1월 판(실제로 다루는 정보에 맞춰 문장을 고침)의 적용일(한국 날짜 "YYYY-MM-DD").
  *
  * 본문 문장은 `privacy-2027-revision.json` 에 있고 한국어 판과 공통 영어 판의 처리방침에 얹는다. 본문 밖에서 끼우는
@@ -283,7 +299,7 @@ interface RevisionPatch {
   previousLabel?: string;
   upcomingLabel: string;
   upcomingTitle: string;
-  notice: NoticeText;
+  notice: LegalNoticeText;
   /** 새 판 첫머리의 바뀐 점 요약. */
   changeSummary?: LegalChangeSummary;
   /** 소개 문단을 바꿀 때만 적는다. */
@@ -292,6 +308,8 @@ interface RevisionPatch {
   replace?: { from: string; to: string[] }[];
   /** 제목이 from 인 절을 to 절로 갈아 끼운다. */
   replaceSections?: { from: string; to: LegalSection }[];
+  /** 제목이 after 인 절 바로 뒤에 새 절을 끼운다. 적은 차례로 끼우므로 앞에서 끼운 절 뒤에도 이어 끼울 수 있다. */
+  insertAfter?: { after: string; section: LegalSection }[];
   /** 본문 전체를 새로 쓸 때만 적는다. */
   sections?: LegalSection[];
 }
@@ -299,6 +317,7 @@ interface RevisionPatch {
 const PAYMENT_PROVIDERS_REVISION: Record<string, Record<string, RevisionPatch>> = paymentProvidersRevision;
 const FREE_OPEN_REVISION: Record<string, Record<string, RevisionPatch>> = freeOpenRevision;
 const PRIVACY_2027_REVISION: Record<string, Record<string, RevisionPatch>> = privacy2027Revision;
+const WISH_SLIP_REVISION: Record<string, Record<string, RevisionPatch>> = wishSlipRevision;
 
 /** 판 이름. 영어는 공통 영어 판이고 나머지는 '나라.언어' 다(editions.ts 의 pickLegalEdition 과 같은 꼴). */
 function editionKey(locale: Locale, visitorCountry?: string | null): string | null {
@@ -314,7 +333,7 @@ export function legalDateText(locale: Locale, date: string): string {
 
 /**
  * 지금 맨 위 판에 개정 문장을 갈아 끼워 새 판을 만들고 지금 판을 이전 판 맨 앞으로 내린다.
- * from 문단이나 절을 찾지 못하면 던진다. 바탕 판 문장이 바뀌어 개정이 조용히 빠지는 일을 막는다.
+ * from 문단이나 절, 새 절을 끼울 앞 절을 찾지 못하면 던진다. 바탕 판 문장이 바뀌어 개정이 조용히 빠지는 일을 막는다.
  */
 export function applyRevision(
   doc: LegalDocument,
@@ -349,11 +368,18 @@ export function applyRevision(
     throw new Error(`${doc.slug} 개정 문장의 바탕 문단을 찾지 못했습니다: ${missing[0]!.from.slice(0, 40)}`);
   }
   const sections = patch.sections?.map(datedSection) ?? patched;
+  for (const { after, section } of patch.insertAfter ?? []) {
+    const at = sections.findIndex((s) => s.heading === after);
+    if (at < 0) throw new Error(`${doc.slug} 개정에서 새 절을 끼울 앞 절을 찾지 못했습니다: ${after}`);
+    sections.splice(at + 1, 0, datedSection(section));
+  }
   const before: LegalVersion = {
     title: fmt(patch.previousTitle, { date: legalDateText(locale, doc.updatedAt) }),
     updatedAt: doc.updatedAt,
     intro: doc.intro,
     sections: doc.sections,
+    // 이 판도 아직 적용 전일 수 있다. 그때 이 판을 알리던 글이 사라지지 않게 남긴다(`legalDocAt`).
+    ...(doc.notice && { notice: doc.notice }),
     // 새 판의 적용일 전까지는 이 판이 본문이라 첫머리의 바뀐 점 요약도 남긴다(`legalDocAt`).
     ...(doc.changeSummary && { changeSummary: doc.changeSummary }),
   };
@@ -372,7 +398,8 @@ export function applyRevision(
 }
 
 /**
- * 자리 표시를 채우기 전의 판 문서. 적용일이 정해진 개정을 바탕 판 위에 차례로 쌓는다. 처리방침 2027년 1월 판이 맨 위다.
+ * 자리 표시를 채우기 전의 판 문서. 적용일이 정해진 개정을 바탕 판 위에 차례로 쌓는다. 이용약관과 환불 정책은 소원지 개정 판이,
+ * 처리방침은 2027년 1월 판이 맨 위다.
  * 이용약관만 읽는 곳은 privacyDate 에 null 을 넘긴다.
  */
 function rawLegalDocs(
@@ -381,6 +408,7 @@ function rawLegalDocs(
   revisionDate: string | null,
   freeOpenDate: string | null,
   privacyDate: string | null,
+  wishSlipDate: string | null = WISH_SLIP_TERMS_EFFECTIVE_DATE,
 ): LegalDocument[] {
   // 영어 화면은 접속 나라와 무관하게 공통 영어 판 하나를 쓴다(ADR-0014). editions.ts 가 이 파일을 가져오므로 여기서 직접 가른다
   const base: LegalDocument[] = locale === "en" ? globalEn : (editionFor(locale, visitorCountry)?.docs ?? []);
@@ -396,13 +424,16 @@ function rawLegalDocs(
     });
   };
   const paid = stack(base, PAYMENT_PROVIDERS_REVISION, revisionDate);
-  return stack(stack(paid, FREE_OPEN_REVISION, freeOpenDate), PRIVACY_2027_REVISION, privacyDate);
+  const free = stack(paid, FREE_OPEN_REVISION, freeOpenDate);
+  // 소원지 개정은 무료 공개 개정 판의 문장을 바탕으로 쓴다. 그 판을 빼고 보는 시험에서는 함께 뺀다.
+  const wish = stack(free, WISH_SLIP_REVISION, freeOpenDate && wishSlipDate);
+  return stack(wish, PRIVACY_2027_REVISION, privacyDate);
 }
 
 /**
  * 화면에 보여 줄 약관 문서. 유료 상품 목록과 문의 메일을 본문의 {prices}, {email}
  * 자리에 넣는다. 한 언어를 여러 나라가 쓰면 접속한 나라의 판을 고른다.
- * revisionDate·freeOpenDate·privacyDate 는 시험이 날짜를 넣는 용도라 화면은 기본값을 쓴다.
+ * revisionDate·freeOpenDate·privacyDate·wishSlipDate 는 시험이 날짜를 넣는 용도라 화면은 기본값을 쓴다.
  */
 export function legalDocs(
   locale: Locale,
@@ -410,6 +441,7 @@ export function legalDocs(
   revisionDate: string | null = PAYMENT_PROVIDERS_EFFECTIVE_DATE,
   freeOpenDate: string | null = FREE_OPEN_TERMS_EFFECTIVE_DATE,
   privacyDate: string | null = PRIVACY_2027_EFFECTIVE_DATE,
+  wishSlipDate: string | null = WISH_SLIP_TERMS_EFFECTIVE_DATE,
 ): LegalDocument[] {
   const prices = productList(locale).map((p) => `${p.name} ${p.priceLabel}`).join(", ");
   const fill = (sections: LegalSection[]) =>
@@ -417,7 +449,7 @@ export function legalDocs(
       ...s,
       paragraphs: s.paragraphs.map((p) => fmt(p, { prices, email: CONTACT_EMAIL })),
     }));
-  return rawLegalDocs(locale, visitorCountry, revisionDate, freeOpenDate, privacyDate).map((doc) => ({
+  return rawLegalDocs(locale, visitorCountry, revisionDate, freeOpenDate, privacyDate, wishSlipDate).map((doc) => ({
     ...doc,
     sections: fill(doc.sections),
     // 이전 판 본문에도 같은 자리 표시가 있다. 이전 판이 없는 문서에는 previous 를 만들지 않는다
@@ -439,7 +471,7 @@ export function findLegal(
  * 결제를 켜며 개정한 약관·처리방침·환불 정책을 적용한 날(한국 날짜). 이용약관 판 JSON 맨 위 판의 updatedAt 과 같다.
  * 처리방침은 2026-11-06 판(직장 그룹)이 따로 있다. 그 적용일은 판 JSON 의 updatedAt 이고 `legalDocAt` 이 읽는다.
  * 결제대행사 개정 판의 적용일은 PAYMENT_PROVIDERS_EFFECTIVE_DATE, 무료 공개 개정 판의 적용일은
- * FREE_OPEN_TERMS_EFFECTIVE_DATE 다.
+ * FREE_OPEN_TERMS_EFFECTIVE_DATE, 소원지 개정 판의 적용일은 WISH_SLIP_TERMS_EFFECTIVE_DATE 다.
  */
 export const TERMS_EFFECTIVE_DATE = "2026-10-23";
 
@@ -447,9 +479,22 @@ export const TERMS_EFFECTIVE_DATE = "2026-10-23";
 export const TERMS_NOTICE_LEAD_DAYS = 7;
 
 /**
- * 첫 화면에 띄울 약관 개정 공지. 운영 판(영어는 공통 영어 판)의 이용약관에 notice 문구가 있고 지금이
- * 공지 기간 안일 때만 값을 낸다. 문구의 링크는 이 언어의 이용약관 화면을 가리킨다.
- * 적용일은 맨 위 판의 updatedAt 이다. 지금은 무료 공개 개정 판이 맨 위라 FREE_OPEN_TERMS_EFFECTIVE_DATE 가 그 날이다.
+ * 알릴 판을 고른다. 적용일이 오늘이거나 아직 오지 않은 판 가운데 가장 가까운 판이다. 없으면 null 이다.
+ * 적용 전인 판이 둘일 때 맨 위 판만 보면 먼저 적용할 판의 알림이 사라진다.
+ */
+export function nearestEditionToNotify(
+  doc: Pick<LegalDocument, "updatedAt" | "notice" | "previous">,
+  now: Date,
+): { updatedAt: string; notice?: LegalNoticeText } | null {
+  const today = kstDate(now);
+  if (today === null) return null;
+  // 판은 최신순이라 뒤로 갈수록 적용일이 이르다.
+  return [doc, ...(doc.previous ?? [])].filter((edition) => edition.updatedAt >= today).at(-1) ?? null;
+}
+
+/**
+ * 첫 화면에 띄울 약관 개정 공지. 운영 판(영어는 공통 영어 판)의 이용약관에서 `nearestEditionToNotify` 가 고른 판에
+ * notice 문구가 있고 지금이 공지 기간 안일 때만 값을 낸다. 문구의 링크는 이 언어의 이용약관 화면을 가리킨다.
  * effectiveDate·revisionDate·freeOpenDate 는 테스트가 날짜를 넣는 용도라 화면은 기본값을 쓴다.
  */
 export function termsNotice(
@@ -460,12 +505,14 @@ export function termsNotice(
   freeOpenDate: string | null = FREE_OPEN_TERMS_EFFECTIVE_DATE,
 ): Notice | null {
   const terms = rawLegalDocs(locale, undefined, revisionDate, freeOpenDate, null).find((d) => d.slug === "terms");
-  if (!terms?.notice) return null;
-  return termsNoticeWith(locale, now, terms.notice, effectiveDate ?? terms.updatedAt);
+  const edition = terms && nearestEditionToNotify(terms, now);
+  if (!edition?.notice) return null;
+  return termsNoticeWith(locale, now, edition.notice, effectiveDate ?? edition.updatedAt);
 }
 
 /**
- * 첫 화면에 띄울 약관 개정 공지다. 뜨는 기간·날짜·링크는 `termsNotice` 와 같고 글만 받은 한 줄로 바꾼다.
+ * 첫 화면에 띄울 약관 개정 공지다. 뜨는 기간·날짜·링크는 `termsNotice` 와 같고 글만 한 줄로 바꾼다.
+ * 알릴 판에 첫 화면용 글(homeMessage)이 있으면 그 글을 쓰고 없으면 받은 message 를 쓴다.
  * 첫 화면에는 결제 이야기를 두지 않으므로 바뀌는 내용은 링크 끝의 전문이 알린다(ADR-0078 2.6).
  */
 export function homeTermsNotice(locale: Locale, now: Date, message: string): Notice | null {
@@ -476,14 +523,16 @@ export function homeTermsNotice(locale: Locale, now: Date, message: string): Not
     FREE_OPEN_TERMS_EFFECTIVE_DATE,
     null,
   ).find((d) => d.slug === "terms");
-  if (!terms?.notice) return null;
-  return termsNoticeWith(locale, now, { ...terms.notice, message }, terms.updatedAt);
+  const edition = terms && nearestEditionToNotify(terms, now);
+  if (!edition?.notice) return null;
+  const { linkLabel, homeMessage } = edition.notice;
+  return termsNoticeWith(locale, now, { linkLabel, message: homeMessage ?? message }, edition.updatedAt);
 }
 
 function termsNoticeWith(
   locale: Locale,
   now: Date,
-  text: NonNullable<LegalDocument["notice"]>,
+  text: NoticeText,
   effectiveDate: string,
 ): Notice | null {
   return buildNotice(now, {

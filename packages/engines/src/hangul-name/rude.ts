@@ -12,12 +12,15 @@ const WORDS = ["보지", "자지", "시발", "씨발", "병신", "지랄", "부�
 /** 홀로 설 때만 욕으로 읽히는 말이다. */
 const ALONE = ["미친", "호모"] as const;
 
+/** 욕은 아니지만 뜻을 모르고 보내면 곤란한 말이다. 옮긴 이름 전체가 이 말일 때만 거른다. 한글로 직접 친 사람은 뜻을 안다. */
+const AWKWARD = "항문 음경 변태 변기 음란 성교 자위 조루 유두 후장 육봉 바보 백치 천치 노예 임신 시팔".split(" ");
+
 /** 이보다 긴 이름 속에 든 것은 이름으로 읽힌다. 세르비아 이름 「보지다르」 가 그렇다. */
 const SHORT = 3;
 
-/** `whole` 이면 이름 전체가 그 말일 때만 본다. 한글로 직접 친 이름에 쓴다. */
+/** `whole` 이면 이름 전체가 그 말일 때만 본다. 한글로 직접 친 이름과 띄어 친 낱말 하나에 쓴다. */
 export function readsRude(hangul: string, whole = false): boolean {
   if (SYLLABLES.some((one) => hangul.includes(one))) return true;
   if ([...WORDS, ...ALONE].some((word) => hangul === word)) return true;
-  return !whole && hangul.length <= SHORT && WORDS.some((word) => hangul.includes(word));
+  return !whole && (AWKWARD.includes(hangul) || (hangul.length <= SHORT && WORDS.some((word) => hangul.includes(word))));
 }

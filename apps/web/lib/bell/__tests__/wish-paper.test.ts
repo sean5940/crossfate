@@ -101,6 +101,10 @@ describe("글", () => {
     ko: /이루어집니다|이루어져요|빌어 드립니다|빌어 드려요|부적|시주|기부|합격|대박|모두의/,
     en: /come true|guarantee|we(?:'|’)ll pray|talisman|charm|donat|offering|jackpot|everyone/i,
     ja: /必ず|叶います|かないます|お守り|護符|お布施|寄付|寄附|合格|みんなの/,
+    // 꼭 이루어진다, 보장한다, 영험하다, 대신 빌어 준다, 부적, 시주, 기부, 합격, 당첨, 모두의 이다.
+    "zh-hant": /\u4e00\u5b9a(?:\u6703|\u80fd)|(?<!\u4e0d)\u4fdd\u8b49|\u9748\u9a57|(?:\u5e6b|\u66ff)\u4f60\u7948|\u5fc3\u60f3\u4e8b\u6210|\u8b77\u8eab\u7b26|\u9999\u6cb9\u9322|\u6350\u6b3e|\u8003\u4e0a|\u4e2d\u734e|\u5927\u5bb6\u7684/,
+    // 꼭 이루어진다, 보장한다, 신통하다, 대신 빌어 준다, 부적, 기부, 공덕, 합격, 복권, 모두의 이다.
+    th: /สมหวังแน่นอน|เป็นจริงแน่|รับประกัน|รับรองว่า|ศักดิ์สิทธิ์|ขอพรแทน|เครื่องราง|บริจาค|ทำบุญ|สอบติด|ถูกหวย|ของทุกคน/,
   };
   const leaves = (value: unknown): string[] => (typeof value === "string" ? [value] : typeof value === "object" && value !== null ? Object.values(value).flatMap(leaves) : []);
 

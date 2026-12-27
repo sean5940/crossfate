@@ -1,8 +1,7 @@
-import Link from "next/link";
-
 import { KR_PRIMARY_BUTTON } from "@/components/newyear/kr-ui";
 import { newyearCopy } from "@/components/newyear/newyear-copy";
 import { NewyearNotice } from "@/components/newyear/NewyearNotice";
+import { Link } from "@/components/ui/Link";
 import { newyearInputPath } from "@/server/newyear/paths";
 import type { NewyearLocale } from "@/server/newyear/texts";
 

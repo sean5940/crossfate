@@ -184,6 +184,7 @@ export function NameMatchDesk({
           ref={ref}
           type="text"
           defaultValue={typed[seat]}
+          maxLength={60}
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="off"

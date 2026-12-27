@@ -141,7 +141,7 @@ describe("결제 조회 클라이언트", () => {
   it("404 와 그 밖의 다시 보내도 소용없는 4xx 는 다시 시도하지 않는다", async () => {
     for (const status of [404, 400, 422]) {
       const { impl } = fakeFetch(() => new Response("{}", { status }));
-      expect(await fetchPayment("p", "s", impl)).toEqual({ ok: false, retryable: false });
+      expect(await fetchPayment("p", "s", impl)).toEqual({ ok: false, retryable: false, ...(status === 404 ? { missing: true } : {}) });
     }
   });
 

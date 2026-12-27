@@ -7,7 +7,7 @@ import { pairCopy, pairToolCopy } from "@/content/pair-match";
 import { MATCH_PAGE_LOCALES } from "@/i18n/match-page-locales";
 
 import { PAIR_AXES, type PairAxis, type PairPerson, type PairReading } from "../read";
-import { dayText, elementsText, lettersText, scoreText, sendText, signText, spokenText, sumText, wonjinText } from "../words";
+import { dayText, elementsText, gapAfter, lettersText, paragraph, scoreText, sendText, signText, spokenText, sumText, wonjinText } from "../words";
 
 const copy = pairToolCopy("ko");
 const TIERS = ["low", "mid", "high"] as const;
@@ -24,12 +24,14 @@ const GAPJA: Pillar = { stem: "갑", branch: "자" };
 function reading({
   days = [GAPJA, GAPJA],
   tiers = [],
+  fits = [],
   score = 64,
   signs = [0, 0],
   saju = signs,
 }: {
   days?: readonly [Pillar, Pillar];
   tiers?: readonly PairAxis["tier"][];
+  fits?: readonly number[];
   score?: number;
   signs?: readonly [number, number];
   saju?: readonly [number, number];
@@ -39,7 +41,7 @@ function reading({
   const person = (day: Pillar, at: 0 | 1): PairPerson => ({ day, elements: EVEN, sign: signs[at], sajuSign: saju[at], hasTime: false });
   return {
     score,
-    axes: PAIR_AXES.map((id, index) => ({ id, tier: tiers[index] ?? "mid", average: 0 })),
+    axes: PAIR_AXES.map((id, index) => ({ id, tier: tiers[index] ?? "mid", fit: fits[index] ?? 0 })),
     people: [person(one, 0), person(two, 1)],
     day: { stemUnion: isStemUnion(one.stem, two.stem), verdict: verdictOf(left, right), ties: tiesOf(left, right) },
     sign: { verdict: verdictOf(...signs), ties: tiesOf(...signs) },
@@ -115,6 +117,7 @@ describe("태어난 날 글자", () => {
 describe("다섯 가지", () => {
   const all = TIERS.flatMap((a) => TIERS.flatMap((b) => TIERS.flatMap((c) => TIERS.flatMap((d) => TIERS.map((e) => [a, b, c, d, e] as const)))));
 
+  // 다섯이 모두 가운데면 「쉬는 날에서 제일 비슷하고 돈에서 제일 달라요」 처럼 가운데 이름을 말한다.
   it("243가지 모두 굵은 한 줄과 보내는 글이 있고 부딪히는 이름을 하나도 빼지 않는다", () => {
     expect(all).toHaveLength(243);
     for (const tiers of all) {
@@ -126,7 +129,7 @@ describe("다섯 가지", () => {
         const rest = text.replace("사주 궁합을 봤어요", "");
         PAIR_AXES.forEach((id, index) => {
           if (tiers[index] === "low") expect(rest).toContain(copy.short[id]);
-          if (tiers[index] === "mid") expect(rest).not.toContain(copy.short[id]);
+          if (tiers[index] === "mid" && tiers.some((tier) => tier !== "mid")) expect(rest).not.toContain(copy.short[id]);
         });
         expect(/에서 부딪/.test(rest)).toBe(tiers.includes("low"));
       }
@@ -141,22 +144,34 @@ describe("다섯 가지", () => {
   ] as const)("조사가 받침에 맞는다 %#", (tiers, text) => {
     expect(sumText(copy, reading({ tiers }))).toBe(text);
   });
+
+  it("다섯이 모두 가운데면 가장 비슷한 칸과 가장 다른 칸을 말하고 앞장서는 일은 말하지 않는다", () => {
+    const even = reading({ fits: [0.2, 0.1, -0.1, 0.15, -0.2] });
+    expect(sumText(copy, even)).toBe("크게 부딪히는 데는 없어요. 연락에서 제일 비슷하고 돈에서 제일 달라요.");
+    expect(sendText(copy, even)).toBe("두 사람 생일로 사주 궁합을 봤어요. 연락에서 제일 비슷하고 돈에서 제일 다르대요.");
+    expect(sumText(copy, reading({ fits: [-0.2, 0.1, 0, 0.1, 0.05] }))).not.toContain(copy.short.M1);
+    // 값이 같으면 저장된 궁합의 총평과 같은 차례로 고른다.
+    expect(sumText(copy, reading({ fits: [0, 0, 0, 0.1, 0.1] }))).toContain("돈에서 제일 비슷하고 속마음에서 제일 달라요");
+    expect(sumText(copy, reading({}))).toContain("돈에서 제일 비슷하고 연락에서 제일 달라요");
+  });
 });
 
 describe("점수 아래 글", () => {
   it.each([
-    [78, [], copy.score.high],
-    [72, [], copy.score.high],
-    [71, [], copy.score.middle],
-    [58, [], copy.score.middle],
-    [57, ["mid", "low"], "점수가 낮은 편이에요. 쉬는 날에서 부딪혔어요. 그 줄부터 보세요."],
-    [56, [], copy.score.lowEven],
+    [99, [], copy.score.high],
+    [85, [], copy.score.high],
+    [84, [], copy.score.middle],
+    [50, [], copy.score.middle],
+    [49, ["mid", "low"], "쉬는 날에서 부딪혀서 점수가 내려갔어요. 그 줄부터 하나씩 맞춰 보세요."],
+    [49, [], copy.score.lowEven],
   ] as const)("%i점", (score, tiers, text) => {
     expect(scoreText(copy, reading({ score, tiers }))).toBe(text);
   });
 
-  it("부딪히는 줄이 없는 56점에 부딪혔다고 말하지 않는다", () => {
-    expect(scoreText(copy, reading({ score: 56 }))).not.toContain("부딪혔어요");
+  it.each([49, 60, 90])("부딪히는 줄이 없으면 %i점에서도 부딪힌다는 말을 하지 않는다", (score) => {
+    expect(scoreText(copy, reading({ score }))).not.toContain("부딪");
+    expect(scoreText(pairToolCopy("en"), reading({ score }))).not.toMatch(/clash/i);
+    expect(scoreText(pairToolCopy("ja"), reading({ score }))).not.toContain("ぶつか");
   });
 });
 
@@ -214,9 +229,10 @@ it("화면 읽기 프로그램이 읽는 한 문장", () => {
   expect(spokenText(copy, reading({ days: [GYEMYO, MUJIN] }), { a: "나", b: "그 사람" })).toBe("나는 계묘일, 그 사람은 무진일, 궁합 64점");
 });
 
-describe.each(["en", "ja"] as const)("%s 의 모든 짝", (locale) => {
+describe.each(["en", "ja", "zh-hant", "th"] as const)("%s 의 모든 짝", (locale) => {
   const words = pairToolCopy(locale);
-  const LEAK = /[{}]|undefined|\s{2}|[가-힣]/;
+  // 번체와 태국어는 원진의 한국 이름을 괄호에 한 번 적는다.
+  const LEAK = locale === "en" || locale === "ja" ? /[{}]|undefined|\s{2}|[가-힣]/ : /[{}]|undefined|\s{2}|[가-힣](?<!\u6028\u55d4\uff08원|\u6028\u55d4\uff08원진|วอนจิน \(원|วอนจิน \(원진)/;
 
   it("육십갑자 두 날의 모든 짝에서 틀과 한글이 새지 않고 원진을 있는 때만 말한다", () => {
     for (const one of DAYS) {
@@ -226,7 +242,7 @@ describe.each(["en", "ja"] as const)("%s 의 모든 짝", (locale) => {
         const said = [title, ...body].join(" ");
         const at = `${one.stem}${one.branch} ${two.stem}${two.branch}: ${said}`;
         expect(said, at).not.toMatch(LEAK);
-        expect(/wonjin|\u6028\u55d4/.test(said), at).toBe(pair.day.ties.includes("wonjin"));
+        expect(/wonjin|\u6028\u55d4|วอนจิน/.test(said), at).toBe(pair.day.ties.includes("wonjin"));
       }
     }
   });
@@ -239,7 +255,7 @@ describe.each(["en", "ja"] as const)("%s 의 모든 짝", (locale) => {
         expect(text).not.toMatch(LEAK);
         PAIR_AXES.forEach((id, at) => {
           if (tiers[at] === "low") expect(text).toContain(words.short[id]);
-          if (tiers[at] === "mid") expect(text).not.toContain(words.short[id]);
+          if (tiers[at] === "mid" && tiers.some((tier) => tier !== "mid")) expect(text).not.toContain(words.short[id]);
         });
       }
     }
@@ -253,6 +269,26 @@ describe.each(["en", "ja"] as const)("%s 의 모든 짝", (locale) => {
         expect(said.join(" ")).not.toMatch(LEAK);
       }
     }
+  });
+});
+
+describe("번체와 태국어를 잇는 법", () => {
+  const clash = reading({ tiers: ["low", "low", "low", "mid", "mid"], signs: [6, 0], saju: [5, 11] });
+
+  it("번체는 문장과 이름 사이에 반각 빈칸을 두지 않고 띠 이름을 「속」 한 번으로 부른다", () => {
+    const words = pairToolCopy("zh-hant");
+    const said = [sumText(words, clash), ...["day", "sign"].map(() => paragraph(signText(words, clash))), paragraph([scoreText(words, clash), words.score.times]), paragraph(wonjinText(words, clash))];
+    for (const text of said) expect(text).not.toMatch(/[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef] | [\u4e00-\u9fff]|\u5c6c\u5c6c/);
+    expect(gapAfter(words.axes.advice)).toBe("");
+    expect(paragraph(signText(words, clash))).toMatch(/^\u5c6c\u99ac\u548c\u5c6c\u9f20\u3002/);
+  });
+
+  it("태국어는 문장 사이를 한 칸 띄우고 띠 이름을 「ปี」 한 번으로 부른다", () => {
+    const words = pairToolCopy("th");
+    const said = paragraph(signText(words, clash));
+    expect(said).toMatch(/^ปีมะเมียกับปีชวด \S/);
+    expect(said).not.toContain("ปีปี");
+    expect(gapAfter(words.axes.advice)).toBe(" ");
   });
 });
 
@@ -271,5 +307,10 @@ describe.each(MATCH_PAGE_LOCALES)("%s 글", (locale) => {
   it("한자와 이모지가 없다", () => {
     expect(all).not.toMatch(/\p{Extended_Pictographic}/u);
     if (locale === "ko") expect(all).not.toMatch(/\p{Script=Han}/u);
+  });
+
+  it("띠 이름 열둘이 모두 있고 겹치지 않는다", () => {
+    const { signNames } = pairToolCopy(locale);
+    expect(new Set(signNames.filter((name) => name !== "")).size).toBe(12);
   });
 });

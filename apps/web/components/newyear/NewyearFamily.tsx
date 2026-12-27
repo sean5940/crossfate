@@ -15,7 +15,9 @@ import {
   KrPiece,
 } from "@/components/newyear/kr-ui";
 import { fillCopy, kitAlt, newyearCopy, newyearFamilyCopy } from "@/components/newyear/newyear-copy";
+import { SQUEEZED_FORM } from "@/components/newyear/squeeze";
 import { trackEvent } from "@/lib/analytics/client";
+import { westernYear } from "@/lib/inputFormat";
 import {
   FAMILY_SIZE,
   familyBranchOf,
@@ -24,6 +26,7 @@ import {
   type FamilyYearError,
 } from "@/server/newyear/family";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
+import { shownYear } from "@/server/newyear/shown-year";
 import type { NewyearLocale } from "@/server/newyear/texts";
 
 const uxKey = (name: string) => `ux.newyear_screens.04.${name}`;
@@ -130,9 +133,9 @@ export function NewyearFamily({
   return (
     <>
       <TrackOnMount event="newyear_family_view" params={{ lang: locale }} />
-      <KrPiece className="pt-7" as="div">
+      <KrPiece className={SQUEEZED_FORM.piece} as="div">
         {/* 입력 칸에 name 을 달지 않는다. 스크립트가 붙기 전에 누르면 브라우저가 폼을 GET 으로 보내 태어난 해가 주소에 실린다. */}
-        <form onSubmit={onSubmit} noValidate className="grid gap-4">
+        <form onSubmit={onSubmit} noValidate className={`grid ${SQUEEZED_FORM.form}`}>
           <p>{copy.lead}</p>
           {people.map((person, index) => {
             const error = errors[person.id];
@@ -174,7 +177,7 @@ export function NewyearFamily({
                       autoComplete="off"
                       maxLength={4}
                       value={person.year}
-                      onChange={(event) => change(person.id, "year", event.target.value)}
+                      onChange={(event) => change(person.id, "year", westernYear(event.target.value, locale))}
                       aria-invalid={error ? true : undefined}
                       aria-describedby={error ? errorId(person.id) : undefined}
                       data-ux-key={uxKey("year_field")}
@@ -275,7 +278,7 @@ function FamilyTable({
         const sign = signs[row.branch];
         if (sign === undefined) return null;
         const asset = kitAssetOfBranch(row.branch);
-        const born = fillCopy(copy.born, { year: String(row.year) });
+        const born = fillCopy(copy.born, { year: String(shownYear(locale, row.year)) });
         return (
           <tbody key={row.id} data-ux-key={uxKey("table_person")} className="border-t border-(--kr-seam-line)">
             <tr className="align-middle">

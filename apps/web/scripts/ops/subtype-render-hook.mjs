@@ -87,6 +87,9 @@ export default function Link({ href, children, prefetch, scroll, replace, shallo
   const target = typeof href === "string" ? href : (href?.pathname ?? "");
   return createElement("a", { href: target, ...rest }, children);
 }
+export function useLinkStatus() {
+  return { pending: false };
+}
 `,
   "next/image": `
 const { createElement } = globalThis.__subtypeRender;

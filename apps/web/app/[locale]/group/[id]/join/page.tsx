@@ -17,19 +17,23 @@ import { PageFrame } from "@/components/ui/PageFrame";
 import { isFortuneCalendarLocale } from "@/i18n/fortune-calendar-locales";
 import { fortuneScreens } from "@/i18n/fortune-calendar-screens";
 import { pageContext } from "@/i18n/server";
+import { minAgeFor } from "@/server/age-gate/age-gate-config";
+import { getAgeGateConfig } from "@/server/age-gate/age-gate-source";
+import { underAgeNoticeText } from "@/server/age-gate/notice";
 import { getNow } from "@/server/fortune-calendar/now-source";
 import { isPhaseReleased } from "@/server/fortune-calendar/release";
 import { groupPath } from "@/server/groups/group-actions";
+import { groupHead } from "@/server/groups/group-head";
 import { koreanGroupRedirectPath } from "@/server/groups/group-redirect";
 import { getGroupView } from "@/server/groups/group-view";
 import { joinConsent } from "@/server/groups/join-consent";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return { robots: { index: false, follow: false } };
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  return groupHead((await params).locale);
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string; id: string }> }) {
-  const { locale } = await pageContext(params);
+  const { locale, ui } = await pageContext(params);
   if (!isPhaseReleased("group")) notFound();
   const { id } = await params;
   if (!isFortuneCalendarLocale(locale)) redirect(koreanGroupRedirectPath(id, "join"));
@@ -48,6 +52,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       </PageFrame>
     );
   }
+  const minAge = minAgeFor(locale, getAgeGateConfig());
   return (
     <PageFrame locale={locale} pathname={`/group/${id}/join`}>
       <JoinForm
@@ -56,6 +61,8 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         messages={messages}
         visibilityNotice={joinVisibilityNotice(copy)}
         consent={joinConsent(locale)}
+        badDate={ui.errors.badDate}
+        underAge={minAge === null ? undefined : { minAge, notice: underAgeNoticeText(minAge, ui.errors) }}
       />
     </PageFrame>
   );

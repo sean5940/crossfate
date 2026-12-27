@@ -5,17 +5,18 @@ import { useEffect, useId, useRef, useState, type JSX } from "react";
 
 import { KR_BODY, KR_BRAND, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
-import { JIBANG_TOOL } from "@/content/jesa/jibang-tool";
+import type { JibangToolCopy } from "@/content/jesa/jibang-copy/types";
 import { fmt } from "@/i18n/format";
 import { GLYPH_BOX, type JibangGlyphs } from "@/lib/jibang/glyphs";
 import { placeCells } from "@/lib/jibang/paper";
+import { readChar } from "@/lib/jibang/reading";
 import type { JibangLines } from "@/lib/jibang/who";
 
 import { JibangGlyph, JibangSheet } from "./JibangSheet";
 import { jesaKey } from "./keys";
 
-export function CopyDesk({ lines, glyphs, onClose }: { lines: JibangLines; glyphs: JibangGlyphs; onClose: () => void }): JSX.Element | null {
-  const { writing, left, right } = JIBANG_TOOL;
+export function CopyDesk({ lines, glyphs, copy, onClose }: { lines: JibangLines; glyphs: JibangGlyphs; copy: JibangToolCopy; onClose: () => void }): JSX.Element | null {
+  const { writing, left, right, reading } = copy;
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [at, setAt] = useState(0);
@@ -53,7 +54,7 @@ export function CopyDesk({ lines, glyphs, onClose }: { lines: JibangLines; glyph
         </div>
         <div aria-live="polite" aria-atomic="true" className="text-center">
           <p className={`${KR_BRAND} tabular-nums`}>
-            {fmt(writing.at, { at: at + 1, all: cells.length })} · {cell.sound}
+            {fmt(writing.at, { at: at + 1, all: cells.length })} · {readChar(cell.sound, reading)}
             {lines.length > 1 ? <span className={KR_LABEL}> ({fmt(writing.line, { side: cell.line === 0 ? left : right })})</span> : null}
           </p>
           <p className={KR_BODY}>{fmt(writing.height, { cm: (cell.y / 10).toFixed(1) })}</p>

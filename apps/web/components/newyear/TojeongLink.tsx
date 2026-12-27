@@ -1,7 +1,7 @@
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { KR_SECONDARY_BUTTON, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
+import { Link } from "@/components/ui/Link";
 import { tojeongCopy } from "@/content/tojeong";
 import type { NewyearLocale } from "@/i18n/newyear-locales";
 import { isTojeongLocale } from "@/i18n/tojeong-locales";

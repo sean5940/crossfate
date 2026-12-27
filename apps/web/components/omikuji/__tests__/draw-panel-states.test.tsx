@@ -111,6 +111,18 @@ describe("뽑기 화면 상태", () => {
     expect(permission.ask).toHaveBeenCalledTimes(1);
   });
 
+  it("한 단 폭에서는 「흔들기 시작」 과 흔드는 동안의 안내가 장면 바닥에 얹힌다", async () => {
+    const docked = ["max-[1100px]:absolute", "max-[1100px]:bottom-full"];
+    const { q } = await mount();
+    const start = q(E("shake_start"))!;
+    expect(start.className.split(/\s+/)).toEqual(expect.arrayContaining(docked));
+    // 얹히는 기준은 장면 바로 아래 조각이다. 사이에 다른 기준이 끼면 자리가 어긋난다.
+    expect(start.closest(".relative")?.textContent).toContain(COPY.gaugeLabel);
+    fireEvent.click(start);
+    await advance(0);
+    expect(q("ux.omikuji_draw.01.shake_prompt")?.className.split(/\s+/)).toEqual(expect.arrayContaining(docked));
+  });
+
   it("마우스로 보는 화면에도 「흔들기 시작」 을 두고 누르면 권한을 묻지 않고 센서 안내로 바꾼다", async () => {
     motion.support = "unavailable";
     vi.stubGlobal("DeviceMotionEvent", class {});

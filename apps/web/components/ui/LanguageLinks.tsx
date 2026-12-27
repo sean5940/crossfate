@@ -16,7 +16,8 @@ const LANGUAGE_NAMES: Readonly<Record<OperatorLocale, string>> = {
   vi: "Tiếng Việt",
 };
 
-const ITEM = "inline-flex min-h-12 min-w-12 items-center justify-center px-2";
+/** 아주 좁은 폭에서는 옆 여백을 조금 줄인다. 폭 360 에서 일본어 서비스 이름과 언어 셋이 한 줄에 든다. */
+const ITEM = "inline-flex min-h-12 min-w-12 items-center justify-center px-2 max-[379px]:px-1.5";
 
 /** 이보다 많이 열리면 줄로 늘어놓지 않고 접는다. 폭 375 머리줄에 여섯 언어를 늘어놓으면 세 줄을 차지한다. */
 const INLINE_LIMIT = 3;

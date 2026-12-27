@@ -8,6 +8,7 @@ import { guideIndexLinkLang } from "@/server/guides/guide-routing";
 import { getGuideArticles } from "@/server/guides/guide-source";
 
 vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 // 요청 시각으로 그리라는 표시는 이 시험이 보는 자리와 상관없어 바로 끝나게 둔다.
 vi.mock("next/server", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/server")>()),

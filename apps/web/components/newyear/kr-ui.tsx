@@ -35,6 +35,8 @@ const PIECE_TONES = {
   read: "bg-(--kr-piece-1)",
   jjok: "bg-(--kr-piece-2)",
   ssuk: "bg-(--kr-piece-3)",
+  /** 채운 단추는 이 조각이나 `read` 에만 올린다. */
+  chija: "bg-(--kr-piece-4)",
 } as const;
 
 export type KrPieceTone = keyof typeof PIECE_TONES;

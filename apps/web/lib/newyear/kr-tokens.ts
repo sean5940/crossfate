@@ -22,6 +22,7 @@ export type KrRoleVar =
   | "--kr-piece-1"
   | "--kr-piece-2"
   | "--kr-piece-3"
+  | "--kr-piece-4"
   | "--kr-piece-hero"
   | "--kr-seam-line"
   | "--kr-text"
@@ -37,8 +38,9 @@ type KrRoleTable = Readonly<Record<KrRoleVar, KrColorToken | "transparent">>;
 /**
  * 값은 색이 아니라 토큰 이름이다. 두 판의 키가 같다.
  *
- * `piece-1` 은 읽기 조각이고 `piece-2`·`piece-3` 은 물러나는 조각이다. 어두운 판의 머리 그림 바탕은
- * 뒤에 깔린 `JagaeHero` 가 비치도록 비운다.
+ * `piece-1` 은 읽기 조각이고 `piece-2`·`piece-3` 은 물러나는 조각이다. `piece-4` 는 채운 단추를 올리는 조각이다.
+ * 어두운 판의 `piece-2`·`piece-3` 위에서는 채운 단추와 바탕의 대비가 3 에 못 미친다(2.87·2.76).
+ * 어두운 판의 머리 그림 바탕은 뒤에 깔린 `JagaeHero` 가 비치도록 비운다.
  */
 export const KR_THEMES: Readonly<Record<KrTheme, KrRoleTable>> = {
   day: {
@@ -46,6 +48,7 @@ export const KR_THEMES: Readonly<Record<KrTheme, KrRoleTable>> = {
     "--kr-piece-1": "kr-saemosi",
     "--kr-piece-2": "kr-yeonjjok",
     "--kr-piece-3": "kr-yeonssuk",
+    "--kr-piece-4": "kr-yeonchija",
     "--kr-piece-hero": "kr-chija",
     "--kr-seam-line": "kr-seam-day",
     "--kr-text": "kr-ottchil",
@@ -61,6 +64,7 @@ export const KR_THEMES: Readonly<Record<KrTheme, KrRoleTable>> = {
     "--kr-piece-1": "kr-ottchil-raised",
     "--kr-piece-2": "kr-jjok-night",
     "--kr-piece-3": "kr-ssuk-night",
+    "--kr-piece-4": "kr-ottchil-raised",
     "--kr-piece-hero": "kr-ottchil",
     "--kr-seam-line": "kr-seam-night",
     "--kr-text": "kr-mosi",

@@ -3,6 +3,7 @@
  *
  * - `installAssignSpy()`: 전역 `location` 을 `assign` 만 `vi.fn()` 으로 바꾼 대리 객체로 갈아 끼운다. 나머지는 실제 `location` 에 맡긴다.
  *   jsdom 의 `location.assign` 은 바꿀 수 없는 속성이라 대리 객체를 쓴다(epic-20261102 `installLocationRecorder` 와 같은 길).
+ *   화면이 막지 않은 링크 누름도 같은 자리에 적는다. 앱 안에서 옮기는 링크는 `location.assign` 을 부르지 않는다.
  * - `eventsOf(probe)`: GA4 대역 호출 가운데 이벤트만이다(테스트 계획 1절 「GA4 대역」 의 `events()`).
  * - `sentValues(call)`: 이벤트 매개변수에서 gtag 제어 키와 GA4 페이지 기본 칸을 뺀 「실은 값」 이다(constants.ts `GA4_PAGE_KEYS` 주석).
  * - `installBrowserStubs()`: 뽑기 화면 패널이 읽는 `matchMedia`·`IntersectionObserver` 대역이다.
@@ -14,6 +15,7 @@
 import { vi, type Mock } from "vitest";
 
 import type { GtagCall } from "@/lib/analytics/__tests__/gtag-probe";
+import { recordLinkMoves } from "@/test-support/link-moves";
 
 import { ENTRY, GA4_PAGE_KEYS, GTAG_CONTROL_KEYS, LEAD, allByKey, commonAncestor } from "./constants";
 
@@ -38,12 +40,14 @@ export function installAssignSpy(): AssignSpy {
     },
   });
   Object.defineProperty(host, "location", { configurable: true, writable: true, value: proxy });
+  const stopLinks = recordLinkMoves(assign);
   let restored = false;
   return {
     assign,
     restore() {
       if (restored) return;
       restored = true;
+      stopLinks();
       if (original) Object.defineProperty(host, "location", original);
       else delete (host as { location?: unknown }).location;
     },

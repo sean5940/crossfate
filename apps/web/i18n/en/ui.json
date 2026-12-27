@@ -45,7 +45,7 @@
     "systemMore": "More about {name}",
     "matchTitle": "Couple compatibility, too",
     "match": [
-      "Once you've seen your results, send a link, and the other person only has to enter their date of birth. The compatibility score, where you click and where you clash: it's all free, and you can both see it at the same link.",
+      "Add your birth date and you get a link to send. The other person only has to enter theirs. You'll see the compatibility score, where you click and where you clash. It's all free, and you'll both be able to see it.",
       "Being alike isn't automatically a good thing. Deciding who takes the lead works better when you're different, but how you spend money works better when you're the same. Your compatibility results note, for each area, whether being alike or being different is the better fit."
     ],
     "faqTitle": "Frequently asked questions",
@@ -82,6 +82,8 @@
     "leapMonthNote": "(this doesn't apply to most people)",
     "date": "Date of birth",
     "dateHint": "8 digits ({calendar}) · March 15, 1994 → 19940315",
+    "carried": "We filled in the birthday from your new year reading. If it isn't yours, change it.",
+    "carriedLunar": "We filled in the lunar birthday from your new year reading. If it isn't yours, change it.",
     "time": "Time of birth",
     "unknownTime": "I don't know",
     "timeHint": "4 digits, 24-hour clock · 9:30 AM → 0930",
@@ -94,7 +96,8 @@
     "cityEmpty": "We couldn't find that city. Pick the nearest large city.",
     "placeNote": "We account for that place's time zone and daylight saving time on the day you were born. If your city isn't listed, pick the nearest large city.",
     "placeSource": "City list from GeoNames (CC BY 4.0)",
-    "pending": "Calculating"
+    "pending": "Calculating",
+    "sendFailed": "That didn't go through. Check your connection and try again."
   },
   "loading": {
     "steps": {
@@ -200,12 +203,13 @@
     }
   },
   "invite": {
-    "metaTitle": "Check compatibility - Crossfate",
-    "eyebrow": "Four-way compatibility",
+    "metaTitle": "Want to see how we match?",
+    "metaDescription": "Just enter your birth date. No sign-up needed.",
+    "eyebrow": "Compatibility",
     "whoNamed": "{name}",
     "whoDefault": "the person who invited you",
     "title": "See how you match with {who}",
-    "lead": "Just enter your date of birth to see your compatibility. The score and full reading are free, and you can both see them at the same link. No sign-up needed.",
+    "lead": "Add your birth date to see how you two match. The person who invited you will see it too. It's free, no sign-up.",
     "howTitle": "How we read compatibility",
     "howItems": [
       "<b>Temperaments work best when they differ.</b> If you both push to the front, you clash; if you both hang back, nothing gets going.",
@@ -213,24 +217,22 @@
     ],
     "howNote": "“Opposites attract” only really holds for temperament. Your results note which standard we used for each area.",
     "partnerTitle": "Partner's date of birth",
-    "partnerLead": "If you've been invited, enter your own date of birth here. Once you do, the person who invited you will see your compatibility results too.",
     "submit": "See our compatibility",
     "partnerNickname": "Partner's nickname"
   },
   "inviteLink": {
-    "title": "Link to send your partner",
-    "body": "When the person who gets this link enters their birthday, both of your results appear side by side on one page.",
-    "copied": "Copied",
-    "copy": "Copy invite link"
+    "title": "Link for your friends",
+    "shareText": "Who'd be my best match for a trip? Add your birth date and see how we match.",
+    "copy": "Copy link"
   },
   "match": {
     "metaTitle": "Compatibility results - Crossfate",
-    "eyebrow": "Four-way compatibility",
+    "eyebrow": "Compatibility",
     "resultLink": "{name}'s results",
     "strengthsTitle": "Where you click",
     "strengthsIntro": "The parts that run smoothly without any effort.",
     "frictionsTitle": "Where you clash",
-    "frictionsIntro": "The parts where you two will often butt heads.",
+    "frictionsIntro": "The parts worth sorting out first. The more there are, the lower the score.",
     "ordinaryTitle": "No big snags",
     "ordinaryIntro": "Not a problem right now, but they can slowly build up if you let them slide.",
     "neutralTitle": "Neither good nor bad",
@@ -241,6 +243,7 @@
     "lockedNote": "Unlock your compatibility to see the score and summary",
     "adviceTitle": "To make it last",
     "adviceIntro": "No need to change who you are. Just agree on a few things together.",
+    "timeNote": "Adding birth times can change the score.",
     "kind": {
       "convergent": "Better the more alike you are",
       "complementary": "Better the more different you are",
@@ -364,13 +367,11 @@
     "resultFooter": "Read through Saju · Thai astrology · Western astrology · Numerology",
     "points": "pts",
     "matchLocked": "Your compatibility is ready",
-    "strengths": "Where you click: {count}",
-    "frictions": "Where you clash: {count}",
     "matchLockedChip": "Unlock to see the score and summary",
-    "matchFooter": "Compatibility read through four traditions"
+    "matchFooter": "Your match, read from two birth dates"
   },
   "errors": {
-    "badDate": "Please enter your date of birth as exactly 8 digits.",
+    "badDate": "Please check your date of birth. Enter a real calendar date as 8 digits, like 19940315.",
     "noLeapMonth": "There was no leap month for that month in that year. Uncheck the leap month option and try again.",
     "badLunarDate": "That date doesn't exist on the lunar calendar. Please check it again.",
     "badTime": "Please enter your time of birth as 4 digits on a 24-hour clock.",
@@ -408,6 +409,12 @@
     "body": "The address may be wrong, or the results may have been deleted. Results are deleted three years after they're created.",
     "home": "Home",
     "birth": "Get my reading"
+  },
+  "errorScreen": {
+    "title": "This page didn't open",
+    "body": "Your connection may have dropped, or something went wrong on our side. Give it a moment and try again.",
+    "retry": "Try again",
+    "home": "Home"
   },
   "deleted": {
     "metaTitle": "Results deleted - Crossfate",

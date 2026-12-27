@@ -8,7 +8,8 @@
  * 기능 줄 셋을 다 그리려고 그룹 단계를 연다(`FORTUNE_CALENDAR_PHASES`). 이 값도 부르는 쪽이 `vi.stubEnv` 로 둔다.
  *
  * `readHomeBaseline()` 은 같은 디렉터리의 `home-baseline.json` 이다. 그 파일은 이 증분 변경 직전 Source 기본 가지 커밋(B)에서
- * 한 번 뽑아 커밋했고 다시 뽑지 않는다.
+ * 한 번 뽑아 커밋했고 다시 뽑지 않는다. 궁합 카드의 글만 2026-12-26 에 손으로 고쳤다. 링크 하나로 여러 친구와 보게 되어
+ * 「둘이서 봐요」 라는 설명을 바꿨다. 카드의 자리와 이름과 주소는 뽑은 그대로다.
  */
 
 import type { AppLocale } from "@/i18n/config";

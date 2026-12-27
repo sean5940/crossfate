@@ -20,6 +20,7 @@ describe("shareCampaignOf", () => {
     ["/group/g1", "group"],
     ["/group/g1/join", "group"],
     ["/en/group/g1/join", "group"],
+    ["/wish/k1", "wish"],
     ["/type/x", null],
     ["/", null],
     ["/en", null],

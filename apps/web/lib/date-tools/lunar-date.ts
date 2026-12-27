@@ -1,4 +1,4 @@
-/** 음력으로 넣은 생일을 양력으로 바꾼다. 신살 찾기와 사주 궁합이 함께 쓴다. */
+/** 한국 음력으로 넣은 생일을 양력으로 바꾼다. 신살 찾기가 쓴다. */
 import type { loadDateTools } from "./load";
 
 type Engine = Pick<Awaited<ReturnType<typeof loadDateTools>>, "solarToLunar">;

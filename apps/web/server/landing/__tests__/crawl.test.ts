@@ -50,6 +50,10 @@ describe("주소 줄이기", () => {
     ["/omikuji/s/abc123", "ko", "/omikuji/s/*"],
     ["/en/omikuji/result/2026-12-25/3", "en", "/en/omikuji/result/*"],
     ["/bell/abc123", "ko", "/bell/*"],
+    ["/bell/wish", "ko", "/bell/*"],
+    ["/wish/Zx81Random_Key-9", "ko", "/wish/*"],
+    ["/en/wish/Zx81Random_Key-9", "en", "/en/wish/*"],
+    ["/zh-hant/wish/Zx81Random_Key-9", "zh-hant", "/zh-hant/wish/*"],
   ])("아이디나 결과가 드는 %s 는 앞부분만 남긴다", (path, locale, expected) => {
     expect(crawlPathOf(path, locale)).toBe(expected);
   });

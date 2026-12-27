@@ -29,13 +29,15 @@
     "cards": {
       "personal": { "name": "個人の運勢", "desc": "性格から恋愛・仕事・お金まで無料で見られます" },
       "group": { "name": "グループの運勢", "desc": "招待リンクひとつで、職場の仲間と一緒に見られます" },
-      "match": { "name": "相性", "desc": "二人で見ます。相手はリンクから生年月日を入れるだけです" }
+      "match": { "name": "相性", "desc": "リンクひとつで、誰と合うか見られます" }
     }
   },
   "startMatch": {
     "birthTitle": "相性占いを始めます",
-    "birthLead": "まず自分の生年月日を入れてください。結果が出たら、そのまま相性の招待に進みます。",
-    "slotHeading": "ここから相性占いを始めます"
+    "birthLead": "まず自分の生年月日を入れてください。友だちに送るリンクがすぐに出ます。",
+    "submit": "リンクを作る",
+    "nicknameHint": "友だちにはこの名前で表示されます",
+    "waitHint": "まもなくリンクが出ます"
   },
   "resultHeader": { "titleWithName": "{nickname}さんの運勢" },
   "formPrivacy": {

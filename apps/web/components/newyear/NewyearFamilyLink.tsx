@@ -1,7 +1,6 @@
-import Link from "next/link";
-
 import { KR_BRAND, KR_SECONDARY_BUTTON, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { newyearFamilyCopy } from "@/components/newyear/newyear-copy";
+import { Link } from "@/components/ui/Link";
 import { newyearFamilyPath } from "@/server/newyear/paths";
 import type { NewyearLocale } from "@/server/newyear/texts";
 

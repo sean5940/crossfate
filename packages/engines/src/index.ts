@@ -28,7 +28,7 @@ export * from "./time/korea-clock";
 export * from "./time/birthplace";
 export * from "./time/birth-instant";
 export * from "./time/pillar-clock";
-export * from "./thai/source-table";
+export * from "./thai/sources";
 
 export {
   computeSaju,

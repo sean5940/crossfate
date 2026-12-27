@@ -49,13 +49,14 @@ const BIRTH_TRACES = ["19900517", "1990-05-17", "900517", "19881102", "1988-11-0
 const ROBOTS = { index: false, follow: false };
 
 interface MetadataModule {
-  generateMetadata: () => Promise<{ robots?: unknown }> | { robots?: unknown };
+  generateMetadata: (props: { params: Promise<{ locale: string; id: string }> }) => Promise<{ robots?: unknown }>;
 }
 
 async function robotsOf(path: string): Promise<unknown> {
   const loaded = await settle(async () => {
     const pageModule = (await import(/* @vite-ignore */ absoluteModulePath(path))) as MetadataModule;
-    return (await pageModule.generateMetadata()).robots;
+    // 미리보기 카드의 글을 언어에 맞춰 내느라 Next 처럼 `params` 를 넘겨 부른다.
+    return (await pageModule.generateMetadata({ params: Promise.resolve({ locale: "ko", id: "g-1" }) })).robots;
   });
   return loaded.ok ? loaded.value : { thrown: describeThrown(loaded.thrown) };
 }

@@ -286,7 +286,7 @@ describe("줄이 닫혔을 때", () => {
     expect(saved()?.wish).toBe(5);
   });
 
-  it("「여럿이 이어 치기」 가 실패하면 소원지를 건 사람에게도 넘기는 단추가 있고 다시 누를 수 있다", async () => {
+  it("「친구와 이어 치기」 가 실패하면 소원지를 건 사람에게도 넘기는 단추가 있고 다시 누를 수 있다", async () => {
     hungOn("2026-12-31");
     await open({ time: eve(21, 0) });
     await act(async () => night.hit(1));
@@ -295,6 +295,45 @@ describe("줄이 닫혔을 때", () => {
     expect(document.body.textContent).toContain(play.together.off);
     expect(has("ux.bell.01.pass")).toBe(true);
     expect((at("ux.bell.01.together") as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("종을 열지 못하면 누르던 단추 자리에 까닭 글이 오고 넘기는 단추가 그 뒤에 온다", async () => {
+    await open({ time: eve(21, 0) });
+    await act(async () => night.hit(1));
+    expect(at("ux.bell.01.strike")?.nextElementSibling).toBe(at("ux.bell.01.together"));
+    await click("ux.bell.01.together");
+    const why = at("ux.bell.01.strike")?.nextElementSibling;
+    expect(why?.textContent).toBe(play.together.off);
+    // 단추의 높이(56)만큼은 글이 덮어야 같은 자리를 다시 눌러도 공유 창이 열리지 않는다.
+    expect(why?.className).toContain("min-h-14");
+    expect(why?.nextElementSibling?.contains(at("ux.bell.01.pass"))).toBe(true);
+  });
+});
+
+describe("다 찬 종의 단추 차례", () => {
+  const FULL = ["new_bell", "wish", "save", "pass"];
+  const order = () => [...document.querySelectorAll("[data-ux-key]")].map((e) => e.getAttribute("data-ux-key")!.replace("ux.bell.01.", "")).filter((key) => FULL.includes(key));
+
+  it.each([null, "r1"])("다 찬 종을 받으면 새 종 만들기가 먼저이고 울려 봐도 차례가 그대로다 (여럿이 치는 종 %s)", async (room) => {
+    server.room = 33;
+    await open({ time: eve(21, 0), passed: 33, room });
+    expect(order()).toEqual(FULL);
+    const before = FULL.map((key) => at(`ux.bell.01.${key}`));
+    await act(async () => night.hit(1));
+    await wait(5_000);
+    expect(order()).toEqual(FULL);
+    expect(FULL.map((key) => at(`ux.bell.01.${key}`))).toEqual(before);
+  });
+
+  it("직접 마지막을 치거나 친구의 소원으로 왔으면 소원지가 먼저다", async () => {
+    const wishFirst = ["wish", "save", "pass", "new_bell"];
+    await open({ time: eve(21, 0), passed: 32 });
+    await act(async () => night.hit(1));
+    expect(order()).toEqual(wishFirst);
+    cleanup();
+    localStorage.clear();
+    await open({ time: eve(21, 0), passed: 33, sent: 3 });
+    expect(order()).toEqual(wishFirst);
   });
 });
 
@@ -496,6 +535,16 @@ describe("여럿이 치는 종", () => {
     await act(async () => night.hit(1));
     expect(at("ux.bell.01.strike")?.nextElementSibling?.textContent).toBe(play.together.failed);
     expect(at("ux.bell.01.strike")?.nextElementSibling?.getAttribute("role")).toBe("alert");
+  });
+
+  it("내 몫을 다 쳐도 넘기는 단추가 몇 번째인지 알리는 글보다 먼저 있다", async () => {
+    await open({ time: eve(21, 0), passed: 7, room: "r1" });
+    const says = (word: string) => [...document.querySelectorAll('[role="status"], p')].find((e) => e.textContent?.startsWith(word));
+    for (const nth of ["8번째", "9번째", "10번째"]) {
+      await act(async () => night.hit(1));
+      expect(at("ux.bell.01.pass")?.compareDocumentPosition(says(nth) as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    }
+    expect(at("ux.bell.01.pass")?.compareDocumentPosition(says(play.together.next) as Node)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
   });
 
   it("내 몫을 다 치면 치는 단추에 있던 초점이 그 자리의 글로 간다", async () => {

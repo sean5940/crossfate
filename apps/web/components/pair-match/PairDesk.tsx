@@ -13,7 +13,7 @@ import type { PairToolCopy } from "@/content/pair-match/types";
 import { fmt } from "@/i18n/format";
 import type { MatchPageLocale } from "@/i18n/match-page-locales";
 import { todayInKorea } from "@/lib/date-tools/today";
-import { formatBirthDate } from "@/lib/inputFormat";
+import { formatBirthDate, toWesternBirthDate } from "@/lib/inputFormat";
 import { asksPlace, type BornDefault } from "@/lib/pair-match/born";
 import { checkPairBirth, emptyPairBirth, isCompleteBirthDate, type PairBirthDraft, type PairErrors } from "@/lib/pair-match/input";
 import { loadPairReader } from "@/lib/pair-match/load";
@@ -43,6 +43,12 @@ function emptyDesk(born: BornDefault): Desk {
 
 const NO_ERRORS: Readonly<Record<Seat, PairErrors>> = { me: {}, other: {} };
 const SEATS = ["me", "other"] as const;
+
+/** 다 친 날짜로 읽히지만 한 글자가 더 올 수 있다. 구분자 뒤의 날 한 자리와, 번체에서 날부터 친 2010년대 생일(`0801201`)이 민국 해로 읽히는 때다. */
+function mayGrow(value: string, locale: MatchPageLocale): boolean {
+  return /\D\d$/.test(value) || (locale === "zh-hant" && /^(?:0[1-9]|[12]\d|3[01])(?:0[1-9]|1[0-2])20[12]$/.test(value));
+}
+
 const TEXT_BUTTON = `${KR_LABEL} inline-flex min-h-11 cursor-pointer items-center underline underline-offset-4`;
 
 /**
@@ -100,9 +106,11 @@ export function PairDesk({
   }
 
   function typeDate(seat: Seat, value: string) {
+    // 불기와 민국 해는 서기로 바꾼 뒤에 다 찼는지 본다. 한국어의 여섯 자리는 치는 도중인지 알 수 없어 칸을 떠날 때 푼다.
+    const western = locale === "ko" ? value : toWesternBirthDate(value, locale, new Date());
     // 다 찬 첫 칸에서 한 번만 넘긴다. 고치러 돌아온 사람은 그 칸에 머문다.
-    const jump = seat === "me" && !moved.current && drafts.other.date === "" && value.length > drafts.me.date.length && isCompleteBirthDate(value);
-    change(seat, { date: jump ? formatBirthDate(value) : value });
+    const jump = seat === "me" && !moved.current && drafts.other.date === "" && value.length > drafts.me.date.length && isCompleteBirthDate(western) && !mayGrow(value, locale);
+    change(seat, { date: jump ? formatBirthDate(western) : value });
     if (!jump) return;
     moved.current = true;
     otherDate.current?.focus();
@@ -133,10 +141,13 @@ export function PairDesk({
     setState("busy");
     try {
       const now = new Date();
-      const rules = { today: todayInKorea(now.getTime()), now, minAge };
+      const rules = { locale, today: todayInKorea(now.getTime()), now, minAge };
+      // 칸을 벗어나지 않고 자판의 보내기를 누르면 해가 아직 적은 그대로다.
+      const full = (draft: PairBirthDraft) => ({ ...draft, date: toWesternBirthDate(draft.date, locale, now) });
+      const sent = { me: full(drafts.me), other: full(drafts.other) };
       // 음력은 계산 묶음이 있어야 검사할 수 있다. 양력만 있으면 묶음을 받기 전에 틀린 칸을 알린다.
-      const engine = SEATS.some((seat) => drafts[seat].calendar !== "solar") ? await loadPairReader() : null;
-      const check = (seat: Seat, place: string) => checkPairBirth({ ...drafts[seat], place }, rules, engine);
+      const engine = SEATS.some((seat) => sent[seat].calendar !== "solar") ? await loadPairReader() : null;
+      const check = (seat: Seat, place: string) => checkPairBirth({ ...sent[seat], country: bornOf(drafts[seat]).country, place }, rules, engine);
       const [me, other] = [check("me", ""), check("other", "")];
       if (!me.ok || !other.ok) {
         const found = { me: me.ok ? {} : me.errors, other: other.ok ? {} : other.errors };
@@ -148,13 +159,13 @@ export function PairDesk({
       }
       const { readPair } = engine ?? (await loadPairReader());
       // 날짜와 시각이 맞은 뒤에 태어난 곳을 채워 그곳의 시각으로 다시 읽는다.
-      const [mine, theirs] = await Promise.all([filledPlace(bornOf(drafts.me)), filledPlace(bornOf(drafts.other))]);
+      const [mine, theirs] = await Promise.all([filledPlace(bornOf(sent.me)), filledPlace(bornOf(sent.other))]);
       const [one, two] = [check("me", mine), check("other", theirs)];
       if (!one.ok || !two.ok) throw new Error("태어난 곳을 읽지 못했다");
       setErrors(NO_ERRORS);
       setState("idle");
       aim.current = "answer";
-      setDesk({ ...desk, reading: readPair(one.input, two.input) });
+      setDesk({ ...desk, drafts: sent, reading: readPair(one.input, two.input, locale) });
     } catch {
       setState("failed");
     }
@@ -198,6 +209,7 @@ export function PairDesk({
           </button>
         </div>
         <PairAnswer
+          locale={locale}
           copy={copy}
           reading={reading}
           heading={heading}

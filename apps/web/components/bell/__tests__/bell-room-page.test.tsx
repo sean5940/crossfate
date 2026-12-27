@@ -56,6 +56,29 @@ describe("여럿이 치는 종 쪽", () => {
     expect(meta.openGraph).toMatchObject({ url: `/bell/${ID}`, title: "우리 종, 12번 울렸어요", images: [{ url: "/bell-art/v1/og/12.jpg" }] });
   });
 
+  it("친구가 소원을 보냈으면 카드가 그 소원을 보이고 철이 지나면 울린 횟수로 돌아간다", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-31T21:00:00+09:00") });
+    hang(33, 12);
+    const sent = await generateMetadata(props("ko", ID, "02"));
+    expect(sent.openGraph).toMatchObject({
+      url: `/bell/${ID}?w=2`,
+      title: "미뤄 둔 말을 올해는 꺼내기를",
+      description: "친구가 보낸 소원이에요. 종을 치고 같은 소원지를 걸어 보세요.",
+      images: [{ url: "/bell-art/v1/wish/ko/02.jpg" }],
+    });
+    expect(sent.robots).toEqual({ index: false, follow: false });
+    const plain = { url: `/bell/${ID}`, title: "우리 종, 12번 울렸어요" };
+    expect((await generateMetadata(props("ko", ID, "99"))).openGraph).toMatchObject(plain);
+    vi.setSystemTime(new Date("2027-02-22T00:00:00+09:00"));
+    expect((await generateMetadata(props("ko", ID, "2"))).openGraph).toMatchObject(plain);
+    vi.useRealTimers();
+  });
+
+  it("다 찬 종은 다 찼다고 말한다", async () => {
+    hang(108, 108);
+    expect((await generateMetadata(props("ja"))).openGraph).toMatchObject({ url: `/ja/bell/${ID}`, title: "108回つき終わった鐘が届きました", description: "新しい鐘を始めて、つないでみてください。" });
+  });
+
   it("없는 종도 색인을 막고 화면은 404 다", async () => {
     expect((await generateMetadata(props("ko"))).robots).toEqual({ index: false, follow: false });
     await expect(BellRoomPage(props("ko"))).rejects.toThrow(/404|NOT_FOUND/);

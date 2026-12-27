@@ -84,7 +84,7 @@ describe("전역 CSS 의 바탕 규칙", () => {
     expect(area).toMatch(/background: #fff;\s*color: #000;/);
     // 구획을 감싼 조각도 종이 색이어야 흰 종이에 어두운 상자가 찍히지 않는다.
     const paper = /\n {2}body \{([^}]*--kr-[^}]*)\}/.exec(print)?.[1] ?? "";
-    for (const name of ["bg", "piece-1", "piece-2", "piece-3", "piece-hero"]) expect(paper).toContain(`--kr-${name}: #fff;`);
+    for (const name of ["bg", "piece-1", "piece-2", "piece-3", "piece-4", "piece-hero"]) expect(paper).toContain(`--kr-${name}: #fff;`);
     expect(paper).toContain("--kr-text: #000;");
     // 판이 바뀌어도 값이 같은 물감 이름이라 어두운 판에서 뽑아도 흐린 글자가 짙게 남는다.
     expect(paper).toContain("--kr-text-muted: var(--kr-ink-muted);");

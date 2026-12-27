@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Fragment, type ReactNode } from "react";
 
@@ -37,6 +36,7 @@ import {
 } from "@/components/reactions/privacy-placement";
 import { ReactionPrivacyItem } from "@/components/reactions/ReactionPrivacyItem";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid, patchClass } from "@/components/ui/Patch";
 import { copyLocaleOf, localePath } from "@/i18n/config";
@@ -136,7 +136,8 @@ export default async function LegalPage({ params }: Params) {
   const reactionItem = isPrivacy ? (
     <ReactionPrivacyItem messages={reactionPrivacyMessagesAt(locale, doc.updatedAt)} clauseNumberPrefix={`${reactionAt + 1}. `} />
   ) : null;
-  const asApplied = (version: LegalVersion) => (editionKey ? versionAsApplied(editionKey, doc.slug, version) : version);
+  const asApplied = (version: LegalVersion, options?: { upcoming: boolean }) =>
+    editionKey ? versionAsApplied(editionKey, doc.slug, version, options) : version;
   const clauseNumber = (i: number) => i + 1 + (reactionAt >= 0 && i >= reactionAt ? 1 : 0);
   const Body = common ? LegalBody : PlainBody;
 
@@ -228,14 +229,14 @@ export default async function LegalPage({ params }: Params) {
 
       {upcoming && doc.upcomingLabel && (
         <div id={UPCOMING_VERSION_ANCHOR}>
-          <PreviousVersions label={doc.upcomingLabel} versions={[asApplied(upcoming)]} />
+          <PreviousVersions label={doc.upcomingLabel} versions={[asApplied(upcoming, { upcoming: true })]} />
         </div>
       )}
 
       {doc.previousLabel && doc.previous && doc.previous.length > 0 && (
         <PreviousVersions
           label={doc.previousLabel}
-          versions={doc.previous.map(asApplied)}
+          versions={doc.previous.map((version) => asApplied(version))}
           openStepKeys={openStep && (doc.slug === REFUND_SLUG || doc.slug === TERMS_SLUG)}
         />
       )}

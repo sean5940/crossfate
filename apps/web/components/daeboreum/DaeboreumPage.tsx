@@ -1,5 +1,4 @@
 /** 정월대보름 쪽의 본문이다(`/daeboreum`). 답과 표와 글은 모두 서버가 그려 스크립트 없이도 읽힌다. 지역 고르기와 보내기만 브라우저가 맡는다. */
-import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
 import { TABLE_CLASS } from "@/components/birth-year/AgeIndex";
@@ -7,7 +6,9 @@ import { BirthYearFrame } from "@/components/birth-year/BirthYearFrame";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KR_READING, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { KrFaq } from "@/components/newyear/KrFaq";
 import { KrTable, TABLE_CELL, TABLE_HEAD } from "@/components/newyear/KrTable";
+import { Link } from "@/components/ui/Link";
 import { DAEBOREUM_COPY, type Place } from "@/content/daeboreum";
+import { IPCHUN_TEXTS } from "@/content/ipchun/seo";
 import { jeolgiTexts } from "@/content/jeolgi/seo";
 import { YUT_ENTRY } from "@/content/yut/entry";
 import type { DaeboreumLocale } from "@/i18n/daeboreum-locales";
@@ -296,6 +297,7 @@ function More({ locale, now }: { locale: DaeboreumLocale; now: Date }): JSX.Elem
     { name: "yut", page: "yut", label: YUT_ENTRY.link },
     { name: "calendar", page: "calendar:2027", label: more.calendar },
     { name: "jeolgi", page: "jeolgi", label: jeolgiTexts(locale).listName },
+    { name: "ipchun", page: "ipchun", label: IPCHUN_TEXTS.entry },
     { name: "lunar", page: "lunar", label: more.lunar },
   ].flatMap(({ name, page, label }) => {
     const href = findPublicPage(page)?.paths.get(locale);

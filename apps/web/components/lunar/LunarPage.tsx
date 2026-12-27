@@ -1,5 +1,4 @@
 /** 음력 변환과 우리 집 음력 날짜 쪽이다. 오늘의 음력, 추석 10년치, 이번 달 달력, 묻고 답하기는 서버가 그려 스크립트 없이도 보인다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { lunarOf } from "@crossfate/engines/anniversary";
@@ -10,18 +9,20 @@ import { krSeal } from "@/components/newyear/fonts";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL, KrIcon } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { frameCopy } from "@/components/ui/frame-copy";
+import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch } from "@/components/ui/Patch";
 import { dateToolCopy } from "@/content/date-tools";
 import { HWANGAP_ENTRY } from "@/content/hwangap/entry";
 import { jeolgiTexts } from "@/content/jeolgi/seo";
 import { JESA_ENTRY } from "@/content/jesa/entry";
+import { jibangCopy } from "@/content/jesa/jibang-copy";
 import { lunarCopy, lunarFaq, type LunarCopy } from "@/content/lunar";
 import { isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { fmt } from "@/i18n/format";
 import { isHwangapLocale } from "@/i18n/hwangap-locales";
 import { isJeolgiLocale } from "@/i18n/jeolgi-locales";
-import { isJesaLocale } from "@/i18n/jesa-locales";
+import { isJesaLocale, isJibangLocale } from "@/i18n/jesa-locales";
 import type { LunarLocale } from "@/i18n/lunar-locales";
 import { publicPath } from "@/i18n/public-path";
 import { AGE_PATH } from "@/lib/birth-year/years";
@@ -104,10 +105,10 @@ function More({ locale, copy }: { locale: LunarLocale; copy: LunarCopy }): JSX.E
       ? [
           { key: "jesa_sang", href: publicPath(locale, JESA_SANG_PATH), label: JESA_ENTRY[locale].seeSang },
           { key: "jesa", href: publicPath(locale, JESA_PATH), label: JESA_ENTRY[locale].seeOrder },
-          { key: "jesa_jibang", href: publicPath(locale, JESA_JIBANG_PATH), label: JESA_ENTRY[locale].seeJibang },
           { key: "jesa_49jae", href: publicPath(locale, JESA_49JAE_PATH), label: JESA_ENTRY[locale].see49jae },
         ]
       : []),
+    ...(isJibangLocale(locale) ? [{ key: "jesa_jibang", href: publicPath(locale, JESA_JIBANG_PATH), label: jibangCopy(locale).entry }] : []),
     ...(isJeolgiLocale(locale) ? [{ key: "jeolgi", href: publicPath(locale, JEOLGI_PATH), label: jeolgiTexts(locale).entry }] : []),
     { key: "calendar", href: publicPath(locale, CALENDAR_PATH), label: more.calendar },
     { key: "iljin", href: dateToolHref("iljin", locale), label: more.iljin },

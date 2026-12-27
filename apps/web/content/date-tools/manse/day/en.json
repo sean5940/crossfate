@@ -141,7 +141,7 @@
     "copied": "The card link is copied. Paste it into your chat.",
     "copyFailed": "We couldn't copy it. Press and hold the text below to copy it.",
     "match": "Match two birth charts",
-    "matchNote": "Make your own reading first, then send the other person an invite link.",
+    "matchNote": "Enter both birth dates and see the match right away.",
     "imageTitle": "{name},\n{thing}"
   },
   "received": {

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** 영어와 일본어로 한국 설날을 소개하는 쪽(`/en/year/2027`, `/ja/year/2027`)이다. 날짜는 바깥 자료의 값과 견준다. */
-import { cleanup, render } from "@testing-library/react";
+import { act, cleanup, render } from "@testing-library/react";
 import type { JSX } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -16,7 +16,7 @@ import { I18nProvider } from "@/i18n/client";
 import { koreanEnglishPage, koreanOnlyPage } from "@/i18n/korean-only";
 import { getMessages, pickClientMessages } from "@/i18n/messages";
 import { hasLocaleRoute, languageAlternateHref } from "@/lib/i18n/language-links";
-import { abroadYearView, SPLIT_YEARS } from "@/server/birth-year/abroad-view";
+import { abroadYearCard, abroadYearView, SPLIT_YEARS } from "@/server/birth-year/abroad-view";
 import { footerGroups } from "@/server/seo/footer-links";
 import { findPublicPage } from "@/server/seo/public-pages";
 
@@ -128,7 +128,7 @@ describe("화면의 글", () => {
     expect(new Set(paragraphs).size).toBe(paragraphs.length);
     const heads = [...main.querySelectorAll("h1, h2")].map((node) => node.textContent);
     const { copy } = abroadYearView(locale, 2027, NOW);
-    expect(heads.slice(0, 3)).toEqual([copy.seo.heading, copy.dates.title, copy.why.title]);
+    expect(heads.slice(0, 4)).toEqual([copy.seo.heading, copy.dates.title, copy.who.title, copy.why.title]);
   });
 
   it("영어는 Goat 로 부르고 Sheep 과 Ram 은 다른 이름으로 한 번만 알린다", async () => {
@@ -138,12 +138,70 @@ describe("화면의 글", () => {
     expect(text.match(/\bSheep\b/g)).toHaveLength(1);
   });
 
-  it("채운 단추는 하나이고 이어지는 길은 모두 그 언어에 있는 화면이다", async () => {
+  // 한국은 뒤의 때에 2월 8일 0시다. 보내기가 사라지고 신년 운세가 채운 단추가 된다.
+  it.each([
+    ["2027-02-07T14:59:59Z", "보내기"],
+    ["2027-02-07T15:00:00Z", "신년 운세"],
+  ])("채운 단추는 하나이고 %s 에는 %s 다", async (now, name) => {
+    vi.setSystemTime(new Date(now));
+    for (const locale of ABROAD_YEAR_LOCALES) {
+      const { copy } = abroadYearView(locale, 2027, new Date(now));
+      const filled = [...(await mainOf(locale)).querySelectorAll("button, a")].filter(({ className }) => className.split(" ").includes("bg-(--kr-hongwha)"));
+      expect(filled.map(({ textContent }) => textContent)).toEqual([name === "보내기" ? copy.share.label : copy.nav.newyear]);
+    }
+  });
+
+  it("단추는 그 언어의 글과 이 쪽의 주소를 함께 복사한다", async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>(async () => undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
     for (const locale of ABROAD_YEAR_LOCALES) {
       const { container } = render(wrap(locale, await YearInfoPage(props(locale))));
-      expect(container.querySelectorAll('main [data-ui="button-primary"]')).toHaveLength(1);
+      await act(async () => container.querySelector<HTMLButtonElement>('[data-ux-key="ux.birth_year.06.send"]')?.click());
+      cleanup();
+    }
+    vi.unstubAllGlobals();
+    const url = (locale: string) => `https://birth-year.example/${locale}/year/2027?utm_source=year_share&utm_medium=share`;
+    expect(writeText.mock.calls.map(([text]) => text)).toEqual([
+      `Korean New Year 2027 is Sunday, February 7. That’s one day after Chinese New Year.\n${url("en")}`,
+      `${abroadYearView("ja", 2027, NOW).shareText}\n${url("ja")}`,
+    ]);
+  });
+
+  it("나라마다의 날짜는 두 줄이고 베트남 시각으로도 2월 6일이다", () => {
+    const { who, why } = abroadYearView("en", 2027, NOW);
+    expect(who.rows).toEqual([
+      { date: "Saturday, February 6", places: "China, Hong Kong, Malaysia, Singapore, Taiwan, Vietnam" },
+      { date: "Sunday, February 7", places: "South Korea" },
+    ]);
+    expect(why.vietnam).toContain("10:56 PM there, so the date is February 6");
+  });
+
+  it.each(ABROAD_YEAR_LOCALES)("%s 표의 나라 이름은 번역 글 그대로 읽힌다", async (locale) => {
+    const cells = [...(await mainOf(locale)).querySelectorAll('[data-ux-key="ux.birth_year.06.who"] td')];
+    expect(cells.map(({ textContent }) => textContent)).toEqual(abroadYearView(locale, 2027, NOW).who.rows.map(({ places }) => places));
+  });
+
+  it("머리와 검색 설명에 박은 날짜가 엔진 값과 같고 설명은 150자 안이다", () => {
+    for (const locale of ABROAD_YEAR_LOCALES) {
+      const { copy, dates } = abroadYearView(locale, 2027, NOW);
+      for (const text of [copy.lead, copy.seo.description]) expect(text, locale).toContain(dates[0]?.value);
+      expect(copy.seo.description.length, locale).toBeLessThanOrEqual(150);
+    }
+  });
+
+  it("공유 그림의 두 시계는 같은 순간의 베이징과 서울이다", () => {
+    expect(abroadYearCard("en", 2027).art.clocks).toEqual([
+      { city: "Beijing", date: "February 6", hour: 23, minute: 56 },
+      { city: "Seoul", date: "February 7", hour: 0, minute: 56 },
+    ]);
+  });
+
+  it("이어지는 길은 모두 그 언어에 있는 화면이다", async () => {
+    for (const locale of ABROAD_YEAR_LOCALES) {
+      const { container } = render(wrap(locale, await YearInfoPage(props(locale))));
       const hrefs = [...container.querySelectorAll('main nav[aria-labelledby="birth-year-more"] a')].map((a) => a.getAttribute("href") ?? "");
-      expect(hrefs).toHaveLength(10);
+      expect(hrefs).toHaveLength(11);
+      expect(hrefs[1]).toBe(`/${locale}/newyear/greetings`);
       for (const href of hrefs) expect(hasLocaleRoute(locale, href.replace(`/${locale}`, "")), href).toBe(true);
       cleanup();
     }

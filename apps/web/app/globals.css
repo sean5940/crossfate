@@ -418,6 +418,73 @@ body {
   }
 }
 
+/*
+ * 메뉴를 누르면 새 화면이 오기 전에 고른 조각이 누른 자리로 옮겨 간다(components/ui/NavLink.tsx 의 NavMark).
+ * 고른 모양은 클래스가 그리므로 여기서는 먼저 있던 조각을 거두고 글자와 아이콘을 맞춘다.
+ */
+ul:has([data-nav-pending]) > li > a:not(:has([data-nav-pending])),
+ul:has([data-nav-pending]) > li > a:not(:has([data-nav-pending])) > span:first-child {
+  background: none;
+  border-color: transparent;
+  color: inherit;
+  font-weight: inherit;
+}
+
+ul:has([data-nav-pending]) > li > a:not(:has([data-nav-pending])) svg {
+  fill: none;
+}
+
+a:has(> [data-nav-pending]) {
+  font-weight: 700;
+}
+
+[data-nav-pending] svg {
+  fill: currentColor;
+}
+
+/* 0.4초가 지나도 안 오면 조각 아래로 실이 오간다. */
+[data-nav-pending] {
+  position: relative;
+  overflow: hidden;
+}
+
+/* 메뉴 밖의 링크는 누른 조각을 바로 옅게 해 눌린 것을 알린다(`LinkWait`). 실은 메뉴와 같다. */
+@layer base {
+  a:has([data-link-wait]) {
+    opacity: 0.7;
+  }
+  /* 누르는 자리를 조각 전체로 넓힌 링크는 그 조각을 기준으로 삼는다. 링크를 기준으로 바꾸면 누르는 자리가 글자만큼으로 줄어든다. */
+  a:has([data-link-wait]):not([class~="after:inset-0"]) {
+    position: relative;
+  }
+}
+
+[data-link-wait] {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  overflow: hidden;
+}
+
+[data-link-wait]::after,
+[data-nav-pending]::after {
+  content: "";
+  position: absolute;
+  inset: auto 60% 0 0;
+  height: 2px;
+  background: currentColor;
+  animation:
+    santong-loading-in 0.2s 0.4s both,
+    santong-loading-slide 1.1s 0.4s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-link-wait]::after,
+  [data-nav-pending]::after {
+    display: none;
+  }
+}
+
 /* 인쇄할 때는 계약 내용 구획만 나오게 한다. 구획과 그 조상·자손을 뺀 나머지는
    자리까지 없애 빈 쪽이 따라 나오지 않게 한다. 인쇄 버튼도 숨긴다. */
 @media print {
@@ -436,6 +503,7 @@ body {
     --kr-piece-1: #fff;
     --kr-piece-2: #fff;
     --kr-piece-3: #fff;
+    --kr-piece-4: #fff;
     --kr-piece-hero: #fff;
     --kr-text: #000;
     --kr-text-muted: var(--kr-ink-muted);
@@ -516,9 +584,19 @@ html:lang(zh-Hant) {
   --kr-font-serif: "Songti TC", "Noto Serif TC", "PMingLiU", serif;
   --kr-font-sans: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
 }
+/*
+ * 아이폰과 맥의 태국 글꼴(Thonburi)은 줄이 바뀌지 않는 빈칸을 보통 빈칸의 두 배로 그린다.
+ * 반복 부호 앞이 벌어져 보이지 않게 그 빈칸만 기기에 있는 다른 글꼴로 그린다. 그 글꼴이 없는 기기는 자기 글꼴을 쓴다.
+ */
+@font-face {
+  font-family: "Thai Gap";
+  src: local("Helvetica Neue"), local("Arial");
+  size-adjust: 120%;
+  unicode-range: U+00A0;
+}
 html:lang(th) {
-  --kr-font-serif: "Noto Serif Thai", "Thonburi", "Leelawadee UI", serif;
-  --kr-font-sans: "Thonburi", "Leelawadee UI", "Noto Sans Thai", sans-serif;
+  --kr-font-serif: "Thai Gap", "Noto Serif Thai", "Thonburi", "Leelawadee UI", serif;
+  --kr-font-sans: "Thai Gap", "Thonburi", "Leelawadee UI", "Noto Sans Thai", sans-serif;
 }
 html:lang(vi) {
   --kr-font-serif: "Noto Serif", Georgia, "Times New Roman", serif;
@@ -534,6 +612,12 @@ html:lang(en) {
 }
 html:lang(en) :is(.font-display, [class*="--kr-font-serif"]) {
   font-kerning: auto;
+}
+
+/* 한국말을 알려 주는 번체·태국어 화면에서 한글이 낱말 가운데서 끊기지 않게 한다. */
+:is(:lang(zh-Hant), :lang(th)) :lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 /* 작은 「ょ」 「っ」 와 긴소리표가 줄 첫머리에 오지 않게 한다. 기본값은 그 앞에서도 줄을 끊는다. */
@@ -552,8 +636,8 @@ html:lang(en) :is(.font-display, [class*="--kr-font-serif"]) {
 :lang(ja) .name-match-example {
   word-break: auto-phrase;
 }
-/* 짧은 신년 큰 제목은 빈칸과 부호에서 끊고 칸보다 긴 말만 글자에서 끊는다. 번체에는 문절 줄바꿈이 없고, 일본어 문절 줄바꿈은 「いぬ年」 을 「い / ぬ年」 으로 끊는다. */
-:is(:lang(ja), :lang(zh-Hant)) .kr-hero-title {
+/* 짧은 신년 큰 제목은 빈칸과 부호에서 끊고 칸보다 긴 말만 글자에서 끊는다. 번체에는 문절 줄바꿈이 없고, 일본어 문절 줄바꿈은 「いぬ年」 을 「い / ぬ年」 으로 끊는다. 띄어 쓴 가나 읽기(`kr-by-word`)도 낱말 가운데서 끊지 않는다. */
+:is(:lang(ja), :lang(zh-Hant)) :is(.kr-hero-title, .kr-by-word) {
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
@@ -564,6 +648,10 @@ html:lang(en) :is(.font-display, [class*="--kr-font-serif"]) {
 /* 제목은 줄 길이를 고르게 나눈다. 일본어 제목은 위에서 문절로 끊는다. */
 :is(:lang(zh-Hant), :lang(th), :lang(vi)) :is(h1, h2, h3) {
   text-wrap-style: balance;
+}
+/* 줄 길이를 고르게 나누면 태국어 큰 제목이 「ปีใหม่」(새해) 가운데서 끊긴다. 앞줄부터 채워 해 앞에서 끊는다. */
+:lang(th) .kr-hero-title {
+  text-wrap-style: auto;
 }
 
 /*

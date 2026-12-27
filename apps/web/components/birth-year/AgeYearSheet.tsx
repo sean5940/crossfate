@@ -2,7 +2,6 @@
  * 태어난 해 하나의 나이와 띠를 보는 쪽이다(`/age/<해>`). 답은 스크립트 없이 읽힌다.
  * 어느 해나 같은 문장에는 `data-cf-template` 을 단다. 시험이 나머지 문단이 여든 쪽에서 겹치지 않는지 본다.
  */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { LinkActions } from "@/components/fortune-calendar/LinkActions";
@@ -10,6 +9,7 @@ import { LINK_ACTION_MESSAGES_KO } from "@/components/fortune-calendar/group-mes
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { kitAlt } from "@/components/newyear/newyear-copy";
 import { NewyearHeadPanel } from "@/components/newyear/NewyearHead";
+import { Link } from "@/components/ui/Link";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { HWANGAP_ENTRY } from "@/content/hwangap/entry";
 import type { BirthYearLocale } from "@/i18n/birth-year-locales";

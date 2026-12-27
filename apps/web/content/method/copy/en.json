@@ -177,7 +177,7 @@
       "Without a birth time, we leave out the hour pillar and the rising sign. We tried this on 20,000 made-up birthdays, and about six in ten got a different type once the time was removed. If you know your birth time, please enter it.",
       "Without a birth time, we place the moon where it was at noon. On about four days in ten, the moon changes signs partway through the day. If you were born on one of those days, your moon sign may be wrong.",
       "Luck Pillars, the phases that change every ten years, run in opposite directions for men and women. If you don't choose a gender, we leave them out. That means your type can change with the gender you choose.",
-      "For Thai astrology, we count the day as starting at 6 AM. We haven't been able to confirm this rule in a Thai source."
+      "For Thai astrology, we count the day as starting at 6 AM. We follow two Thai fortune sites that give Wednesday night as 6 PM to 5:59 AM. We haven't confirmed it in an older Thai text yet."
     ]
   },
   "contact": {

@@ -26,6 +26,20 @@ describe("clientLocaleTransition", () => {
       expect(move("/en", "/ko", cookieValue), String(cookieValue)).toEqual({ writeCookie: "ko", signal: null });
     }
   });
+
+  it("고른 언어에 없는 화면을 영어로 대신 보면 고른 언어를 바꾸지 않는다", () => {
+    const move = (prevPath: string, nextPath: string, cookieValue: string) =>
+      clientLocaleTransition({ prevPath, nextPath, cookieValue, open: ["ko", "en", "ja", "zh-hant", "th"] });
+
+    for (const locale of ["ja", "zh-hant", "th"]) {
+      expect(move(`/${locale}/birth`, "/en/legal/privacy", locale), locale).toEqual(NOTHING);
+      // 자기 언어에도 있는 화면을 영어로 옮기면 언어 고르기로 영어를 고른 것이다.
+      for (const path of ["", "/newyear"]) {
+        expect(move(`/${locale}${path}`, `/en${path}`, locale), locale).toEqual({ writeCookie: "en", signal: { kind: "switch", from: locale, to: "en" } });
+      }
+    }
+    expect(move("/ko/lunar", "/en/lunar", "ko")).toEqual({ writeCookie: "en", signal: { kind: "switch", from: "ko", to: "en" } });
+  });
 });
 
 describe("signalToEvent", () => {

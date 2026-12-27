@@ -1,9 +1,9 @@
 /** 이름 궁합 쪽이다. 넣는 칸과 판은 브라우저가 맡고 처음 보기와 설명 글은 서버가 다 그린다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { KR_CAPTION } from "@/components/newyear/kr-ui";
 import { frameCopy } from "@/components/ui/frame-copy";
+import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { nameMatchCopy } from "@/content/name-match";
 import type { NameMatchLocale } from "@/i18n/name-match-locales";

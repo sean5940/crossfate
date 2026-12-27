@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { julianDayNumber } from "../julian";
 import { computeSaju, dayPillar, sajuYear, hourPillar, luckDirection } from "../saju/index";
-import { computeThai, taksaChart, thaiBirthDay } from "../thai/index";
+import { THAI_DAYS, computeThai, taksaChart, thaiBirthDay } from "../thai/index";
 import { BRANCHES, BRANCH_MAIN_STEM, STEMS, branchTenGod, stemElement, stemPolarity } from "../saju/ganzhi";
 import { tenGod } from "../saju/tenGods";
 import { moonLongitude } from "../western/astro";
@@ -174,6 +174,37 @@ describe("태국 점성술", () => {
     expect(chart[0]!.day.key).toBe("sun");
     // 여덟 궁에 여덟 요일이 겹치지 않고 하나씩 들어간다.
     expect(new Set(chart.map((c) => c.day.key)).size).toBe(8);
+  });
+
+  // 태국어 위키백과 「นพเคราะห์」 가 행성신마다 적은 방향과 힘의 수다.
+  it.each([
+    ["sun", "북동", 6],
+    ["mon", "동", 15],
+    ["tue", "남동", 8],
+    ["wed", "남", 17],
+    ["sat", "남서", 10],
+    ["thu", "정서", 19],
+    ["wedNight", "북서", 12],
+    ["fri", "북", 21],
+  ] as const)("%s 의 방향은 %s 이고 행운의 수는 %i 이다", (key, direction, luckyNumber) => {
+    expect(THAI_DAYS[key]).toMatchObject({ direction, luckyNumber });
+  });
+
+  // 요일마다 깔라끼니에 오는 요일은 mutelism.com 「กาลกิณี」 표에서, 피할 색은 Thairath 기사에서 옮겼다.
+  it.each([
+    ["sun", "fri", "하늘색·파랑"],
+    ["mon", "sun", "빨강"],
+    ["tue", "mon", "노랑·흰색"],
+    ["wed", "tue", "분홍"],
+    ["wedNight", "thu", "주황"],
+    ["thu", "sat", "보라·검정"],
+    ["fri", "wedNight", "회색·검정"],
+    ["sat", "wed", "초록"],
+  ] as const)("%s 의 깔라끼니에는 %s 이 오고 피할 색은 %s 이다", (key, kalakini, avoidColor) => {
+    const last = taksaChart(key).at(-1)!;
+    expect([last.house, last.day.key]).toEqual(["kalakini", kalakini]);
+    expect(THAI_DAYS[key].avoidColor).toBe(avoidColor);
+    expect(avoidColor.split("·")).toContain(last.day.color);
   });
 
   it("태국 12지는 2020년이 쥐해다", () => {

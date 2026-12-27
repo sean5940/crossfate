@@ -1,20 +1,18 @@
 "use client";
 
 /**
- * 종과 소원지를 보내는 단추다. 카카오톡, 기기 공유 창, 주소 복사 차례로 되는 길을 쓴다.
+ * 종과 소원지를 보내는 단추다. 카카오톡, 기기 공유 창, 글과 주소 복사 차례로 되는 길을 쓴다.
  * 넘기는 주소에는 울린 횟수(`n`)나 소원 번호(`w`)만 싣는다. 분석 이벤트는 보내지 않는다.
  */
-import { useState, useSyncExternalStore, type JSX } from "react";
+import type { JSX } from "react";
 
 import { KR_CAPTION, KR_LABEL, KR_PRIMARY_BUTTON, KR_SECONDARY_BUTTON, KrIcon } from "@/components/newyear/kr-ui";
-import { canNativeShare, copyShareUrl, nativeShare } from "@/components/omikuji/share-actions";
+import { CopyNoticeLine, useSendLink } from "@/components/share/send-link";
 import type { BellShareCopy } from "@/content/bell";
 import { bellPreviewSrc } from "@/lib/bell/art";
 import { fillBell } from "@/lib/bell/fill";
 import { piecesOf } from "@/lib/bell/pieces";
-import { kakaoShareArgs, sendKakaoShare, useKakaoShare } from "@/lib/share/kakao";
-
-const never = () => () => {};
+import { tagShareUrl } from "@/lib/traffic/share-tag";
 
 /** 넘기는 주소다. 표지는 착지 기록이 이미 받는 두 가지만 붙인다. */
 function shareUrl(pageUrl: string, name: "n" | "w", value: number): string {
@@ -78,6 +76,7 @@ export function ShareLink({
   quiet,
   uxKeys,
   note,
+  tagged = false,
 }: {
   copy: Pick<BellShareCopy, "copy" | "copied" | "copyFailed">;
   label: string;
@@ -90,45 +89,26 @@ export function ShareLink({
   uxKeys: { pass: string; copy: string };
   /** 보내는 단추 바로 아래에 작게 적는 글 */
   note?: string;
+  /** 나가는 주소에 보낸 수단의 표지를 붙인다. 주소에 표지를 미리 붙여 둔 화면은 쓰지 않는다. */
+  tagged?: boolean;
 }): JSX.Element {
-  const kakao = useKakaoShare(kakaoKey);
-  const canShare = useSyncExternalStore(never, () => canNativeShare(), () => false);
-  const [notice, setNotice] = useState<"none" | "copied" | "failed">("none");
-
-  const copyUrl = async () => setNotice((await copyShareUrl(url)) === "copied" ? "copied" : "failed");
-
-  const pass = async () => {
-    setNotice("none");
-    if (kakao === "ready") {
-      const imageUrl = new URL(image, url).toString();
-      if (sendKakaoShare(kakaoShareArgs({ url, title: text, imageUrl }))) return;
-    }
-    if (canShare && (await nativeShare({ url, file: null, text })) !== "failed") return;
-    await copyUrl();
-  };
+  const { canSend, opening, send, copyLink, notice } = useSendLink({ url, text, image, kakaoKey, tag: tagged ? tagShareUrl : undefined });
 
   return (
     <div className="grid gap-2">
-      <button type="button" onClick={() => void pass()} data-ux-key={uxKeys.pass} className={quiet ? KR_SECONDARY_BUTTON : KR_PRIMARY_BUTTON}>
+      {/* disabled 로 잠그면 누른 순간 초점이 사라진다. */}
+      <button type="button" aria-disabled={opening || undefined} onClick={() => void send()} data-ux-key={uxKeys.pass} className={`${quiet ? KR_SECONDARY_BUTTON : KR_PRIMARY_BUTTON} aria-disabled:opacity-60`}>
         <KrIcon name="send" size={20} />
         {label}
       </button>
       {note === undefined ? null : <p className={`${KR_CAPTION} text-center text-balance text-(--kr-text-muted)`}>{note}</p>}
-      {kakao === "ready" || canShare ? (
-        <button type="button" onClick={() => void copyUrl()} data-ux-key={uxKeys.copy} className={`${KR_LABEL} mx-auto inline-flex min-h-12 items-center gap-1.5 px-4 underline underline-offset-4`}>
+      {canSend ? (
+        <button type="button" onClick={() => void copyLink()} data-ux-key={uxKeys.copy} className={`${KR_LABEL} mx-auto inline-flex min-h-12 items-center gap-1.5 px-4 underline underline-offset-4`}>
           <KrIcon name="link" size={20} />
           {copy.copy}
         </button>
       ) : null}
-      <div role="status" className={`${KR_LABEL} text-center`}>
-        {notice === "copied" ? <p>{copy.copied}</p> : null}
-        {notice === "failed" ? (
-          <>
-            <p>{copy.copyFailed}</p>
-            <p className="mt-1 break-all select-all">{url}</p>
-          </>
-        ) : null}
-      </div>
+      <CopyNoticeLine notice={notice} copied={{ text: copy.copied, link: copy.copied }} copyFailed={copy.copyFailed} />
     </div>
   );
 }

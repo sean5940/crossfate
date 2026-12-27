@@ -64,6 +64,12 @@ export function releaseRefundClaimSql(paymentId) {
   return `update purchases set refund_claimed_at = null where payment_id = '${paymentId}' returning *;`;
 }
 
+/** 환불한 1,000원 소원지를 내리고 글을 지운다. apps/web/server/wish/d1-wish-store.ts 의 refund 와 같은 문장이다. */
+export function takeWishDownSql(paymentId) {
+  assertPaymentId(paymentId);
+  return `update bell_paid_wishes set down_by = coalesce(down_by, 'refund'), body = null where payment_id = '${paymentId}' returning id;`;
+}
+
 /** 오류 메시지에는 상태 코드와 일반 설명만 담고 비밀은 담지 않는다. */
 export function createPortoneClient({ apiSecret, fetchImpl = fetch }) {
   const headers = { Authorization: `PortOne ${apiSecret}` };
@@ -117,10 +123,27 @@ export function createPortoneClient({ apiSecret, fetchImpl = fetch }) {
   };
 }
 
+/**
+ * 실패한 wrangler 의 오류를 다시 만든다. execFile 의 메시지에는 명령 전체가 들어 있어 소원 글이나 SQL 이 화면에 남는다.
+ * wrangler 는 `--json` 일 때 까닭을 표준 출력에 `{ "error": { "text": … } }` 로 적는다.
+ */
+function wranglerFailure(error, stdout, sql) {
+  let text;
+  try {
+    text = JSON.parse(stdout).error.text;
+  } catch {
+    // JSON 이 아니면 종료 코드만 알린다. 표준 출력을 그대로 옮기지 않는다.
+  }
+  const why = typeof text === "string" && text !== "" ? text.split(sql).join("(문장 생략)") : `종료 코드 ${error.code ?? error.signal ?? "모름"}`;
+  return new Error(`wrangler 가 실패했다: ${why}`);
+}
+
+/** wrangler 와 npx(npm) 는 부른 명령을 저마다 기록 파일에 적는다. 그 줄에 SQL 이 들어 있어 두 기록을 모두 끈다. */
 function defaultExec(file, args, options) {
+  const env = { ...process.env, WRANGLER_WRITE_LOGS: "false", npm_config_logs_max: "0" };
   return new Promise((resolve, reject) => {
-    execFile(file, args, { ...options, maxBuffer: 10 * 1024 * 1024 }, (error, stdout) => {
-      if (error) reject(error);
+    execFile(file, args, { ...options, env, maxBuffer: 10 * 1024 * 1024 }, (error, stdout) => {
+      if (error) reject(wranglerFailure(error, stdout, args[args.indexOf("--command") + 1]));
       else resolve(stdout);
     });
   });
@@ -187,8 +210,12 @@ export function createWranglerD1({ target, wranglerEnv = null, exec = defaultExe
     async releaseRefundClaim(id) {
       await query(releaseRefundClaimSql(id));
     },
+    async takeWishDown(id) {
+      await query(takeWishDownSql(id));
+    },
     markRefundedSql,
     completeRefundSql,
     releaseRefundClaimSql,
+    takeWishDownSql,
   };
 }

@@ -36,57 +36,6 @@ export interface ThaiDay {
   traits: PlanetTraits;
 }
 
-export const THAI_DAYS: Record<ThaiDayKey, ThaiDay> = {
-  sun: {
-    key: "sun", ko: "일요일", planet: "Sun", planetKo: "태양",
-    color: "빨강", colorHex: "#C8102E", avoidColor: "파랑",
-    direction: "북동", luckyNumber: 6, keyword: "존재감",
-    traits: { outward: 2, initiative: 2, mobility: 0, expressive: 2, endurance: 1 },
-  },
-  mon: {
-    key: "mon", ko: "월요일", planet: "Moon", planetKo: "달",
-    color: "노랑", colorHex: "#E8B93B", avoidColor: "빨강",
-    direction: "동", luckyNumber: 15, keyword: "촉",
-    traits: { outward: -1, initiative: -1, mobility: 1, expressive: -1, endurance: 0 },
-  },
-  tue: {
-    key: "tue", ko: "화요일", planet: "Mars", planetKo: "화성",
-    color: "분홍", colorHex: "#E8618C", avoidColor: "노랑",
-    direction: "북서", luckyNumber: 8, keyword: "추진력",
-    traits: { outward: 2, initiative: 2, mobility: 1, expressive: 2, endurance: 1 },
-  },
-  wed: {
-    key: "wed", ko: "수요일(낮)", planet: "Mercury", planetKo: "수성",
-    color: "초록", colorHex: "#2E9E6B", avoidColor: "분홍",
-    direction: "남서", luckyNumber: 17, keyword: "말솜씨",
-    traits: { outward: 1, initiative: 1, mobility: 2, expressive: 2, endurance: -1 },
-  },
-  wedNight: {
-    key: "wedNight", ko: "수요일(밤)", planet: "Rahu", planetKo: "라후",
-    color: "먹빛 초록", colorHex: "#3B4A44", avoidColor: "밝은 초록",
-    direction: "정서", luckyNumber: 12, keyword: "반전",
-    traits: { outward: -1, initiative: 1, mobility: 2, expressive: -2, endurance: 2 },
-  },
-  thu: {
-    key: "thu", ko: "목요일", planet: "Jupiter", planetKo: "목성",
-    color: "주황", colorHex: "#E5852B", avoidColor: "먹빛",
-    direction: "정서", luckyNumber: 19, keyword: "신뢰",
-    traits: { outward: 1, initiative: 0, mobility: 0, expressive: 1, endurance: 1 },
-  },
-  fri: {
-    key: "fri", ko: "금요일", planet: "Venus", planetKo: "금성",
-    color: "하늘색", colorHex: "#3C8FD1", avoidColor: "먹빛 초록",
-    direction: "북", luckyNumber: 21, keyword: "매력",
-    traits: { outward: 1, initiative: -1, mobility: 1, expressive: 1, endurance: -1 },
-  },
-  sat: {
-    key: "sat", ko: "토요일", planet: "Saturn", planetKo: "토성",
-    color: "보라", colorHex: "#7B54A8", avoidColor: "하늘색",
-    direction: "남서", luckyNumber: 10, keyword: "버티는 힘",
-    traits: { outward: -2, initiative: -2, mobility: -2, expressive: -2, endurance: 2 },
-  },
-};
-
 /**
  * 타크사 배치에 쓰는 요일 순환 순서.
  *
@@ -97,6 +46,79 @@ export const THAI_DAYS: Record<ThaiDayKey, ThaiDay> = {
 export const TAKSA_CYCLE: ThaiDayKey[] = [
   "sun", "mon", "tue", "wed", "sat", "thu", "wedNight", "fri",
 ];
+
+/** 타크사 원의 여덟 자리. `TAKSA_CYCLE` 과 같은 차례로 북동에서 시계 방향으로 돈다. */
+const TAKSA_DIRECTIONS = ["북동", "동", "남동", "남", "남서", "정서", "북서", "북"] as const;
+
+/** 요일에 딸린 색. 첫 색이 그 요일의 색이고 나머지는 같은 행성의 색으로 함께 치는 색이다. */
+const DAY_COLORS: Record<ThaiDayKey, readonly [string, ...string[]]> = {
+  sun: ["빨강"],
+  mon: ["노랑", "흰색"],
+  tue: ["분홍"],
+  wed: ["초록"],
+  sat: ["보라", "검정"],
+  thu: ["주황"],
+  wedNight: ["회색", "검정"],
+  fri: ["하늘색", "파랑"],
+};
+
+/**
+ * 요일의 색·피할 색·방향. 방향은 타크사 원에서 그 요일이 앉은 자리다.
+ * 피할 색은 원에서 바로 앞에 앉은 요일의 색이다. 여덟째 궁 깔라끼니에 그 요일이 온다.
+ */
+function onTaksaCircle(key: ThaiDayKey): Pick<ThaiDay, "color" | "avoidColor" | "direction"> {
+  const seat = TAKSA_CYCLE.indexOf(key);
+  const kalakini = TAKSA_CYCLE.at(seat - 1)!;
+  return {
+    color: DAY_COLORS[key][0],
+    avoidColor: DAY_COLORS[kalakini].join("·"),
+    direction: TAKSA_DIRECTIONS[seat]!,
+  };
+}
+
+/** 출처는 `sources.ts` 에 있다. 행운의 수는 태국에서 행성의 힘으로 치는 수다. */
+export const THAI_DAYS: Record<ThaiDayKey, ThaiDay> = {
+  sun: {
+    key: "sun", ko: "일요일", planet: "Sun", planetKo: "태양",
+    ...onTaksaCircle("sun"), colorHex: "#C8102E", luckyNumber: 6, keyword: "존재감",
+    traits: { outward: 2, initiative: 2, mobility: 0, expressive: 2, endurance: 1 },
+  },
+  mon: {
+    key: "mon", ko: "월요일", planet: "Moon", planetKo: "달",
+    ...onTaksaCircle("mon"), colorHex: "#E8B93B", luckyNumber: 15, keyword: "촉",
+    traits: { outward: -1, initiative: -1, mobility: 1, expressive: -1, endurance: 0 },
+  },
+  tue: {
+    key: "tue", ko: "화요일", planet: "Mars", planetKo: "화성",
+    ...onTaksaCircle("tue"), colorHex: "#E8618C", luckyNumber: 8, keyword: "추진력",
+    traits: { outward: 2, initiative: 2, mobility: 1, expressive: 2, endurance: 1 },
+  },
+  wed: {
+    key: "wed", ko: "수요일(낮)", planet: "Mercury", planetKo: "수성",
+    ...onTaksaCircle("wed"), colorHex: "#2E9E6B", luckyNumber: 17, keyword: "말솜씨",
+    traits: { outward: 1, initiative: 1, mobility: 2, expressive: 2, endurance: -1 },
+  },
+  wedNight: {
+    key: "wedNight", ko: "수요일(밤)", planet: "Rahu", planetKo: "라후",
+    ...onTaksaCircle("wedNight"), colorHex: "#5F6368", luckyNumber: 12, keyword: "반전",
+    traits: { outward: -1, initiative: 1, mobility: 2, expressive: -2, endurance: 2 },
+  },
+  thu: {
+    key: "thu", ko: "목요일", planet: "Jupiter", planetKo: "목성",
+    ...onTaksaCircle("thu"), colorHex: "#E5852B", luckyNumber: 19, keyword: "신뢰",
+    traits: { outward: 1, initiative: 0, mobility: 0, expressive: 1, endurance: 1 },
+  },
+  fri: {
+    key: "fri", ko: "금요일", planet: "Venus", planetKo: "금성",
+    ...onTaksaCircle("fri"), colorHex: "#3C8FD1", luckyNumber: 21, keyword: "매력",
+    traits: { outward: 1, initiative: -1, mobility: 1, expressive: 1, endurance: -1 },
+  },
+  sat: {
+    key: "sat", ko: "토요일", planet: "Saturn", planetKo: "토성",
+    ...onTaksaCircle("sat"), colorHex: "#7B54A8", luckyNumber: 10, keyword: "버티는 힘",
+    traits: { outward: -2, initiative: -2, mobility: -2, expressive: -2, endurance: 2 },
+  },
+};
 
 export type TaksaHouseKey =
   | "boriwan" | "ayu" | "deja" | "sri"

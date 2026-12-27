@@ -12,8 +12,10 @@ export type BirthCellPack = {
   join: string;
   /** 태어난 날과 띠만으로 정했다는 문장. */
   basis: string;
-  /** 1월·2월생에게만 붙는 띠 기준 문장. */
+  /** 띠가 바뀌는 날 무렵에 태어난 사람에게만 붙는 띠 기준 문장. */
   yearTurn: string;
+  /** `yearTurn` 을 붙이는 태어난 달. 없으면 1월·2월이다. */
+  yearTurnMonths?: readonly number[];
   /** 달마다 하나(1월부터). 날짜 앞말 대신 들어가는 계절 말이다. 한 값이 세 달 이상을 맡는다. */
   seasons: readonly string[];
   /** 계절 이름은 태어난 계절과 띠로만 지었다는 문장. */

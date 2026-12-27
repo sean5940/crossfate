@@ -192,11 +192,11 @@ export function exampleBirthInput(example: TypeExample): BirthInput {
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/** `1992-02-11` 과 여성은 한국어로 `1992년 2월 11일생 여성` 이 된다. 월·일에 0 을 채우지 않는다. */
+/** `1992-02-11` 과 여성은 한국어로 `1992년 2월 11일생 여성` 이 된다. 월·일에 0 을 채우지 않는다. 태국어는 달력을 정하지 않으면 불기로 나온다. */
 export function formatTypeExampleLine(example: TypeExample, locale: TypePageLocale = "ko"): string {
   if (!ISO_DATE.test(example.date)) throw new Error(`날짜 꼴이 아니다: ${example.date}`);
   const { ui, exampleTemplate } = TYPE_PAGE_PACKS[locale];
-  const format = new Intl.DateTimeFormat(LOCALE_SETTINGS[locale].lang, { dateStyle: "long", timeZone: "UTC" });
+  const format = new Intl.DateTimeFormat(LOCALE_SETTINGS[locale].lang, { calendar: "gregory", dateStyle: "long", timeZone: "UTC" });
   const line = fmt(exampleTemplate, { date: format.format(new Date(`${example.date}T00:00:00Z`)) });
   if (example.gender === null) return line;
   return `${line} ${example.gender === "female" ? ui.genderFemale : ui.genderMale}`;

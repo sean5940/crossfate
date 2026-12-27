@@ -34,10 +34,11 @@ describe("시작 표시가 담긴 생년월일 제출", () => {
     expect(result).toEqual({ ok: true, id: "r1", path: "/result/r1?start=group" });
   });
 
-  it("영어 궁합 시작은 /en 결과 주소에 start 를 붙인다", async () => {
+  it("궁합 시작은 결과를 거치지 않고 그 언어의 내 초대 화면으로 간다", async () => {
     const result = await submitReading(form({ locale: "en", date: "1990-05-17", time: "08:30", start: "match" }));
 
-    expect(result).toEqual({ ok: true, id: "r1", path: "/en/result/r1?start=match" });
+    expect(result).toEqual({ ok: true, id: "r1", path: "/en/invite/r1" });
+    expect(await submitReading(form({ locale: "ko", date: "1990-05-17", time: "08:30", start: "match" }))).toMatchObject({ path: "/invite/r1" });
   });
 
   it("영어 그룹 시작은 /en 결과 주소에 start 를 붙인다", async () => {

@@ -58,7 +58,7 @@ const ITEM_WORDS: Readonly<Record<string, Readonly<Record<AppLocale, readonly st
   longitude: { ko: ["경도"], en: ["longitude"] },
   clock_history: { ko: ["서머타임"], en: ["daylight saving"] },
   lunar: { ko: ["한국천문연구원"], en: ["Korea Astronomy and Space Science Institute"] },
-  thai_source: { ko: ["Wongnai", "출처를 찾지 못해"], en: ["Wongnai", "no source"] },
+  thai_source: { ko: ["Thairath", "방향"], en: ["Thairath", "direction"] },
 };
 const ITEM_IDS = Object.keys(ITEM_WORDS);
 

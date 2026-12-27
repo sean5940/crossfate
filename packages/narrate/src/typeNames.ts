@@ -118,6 +118,15 @@ function joinPrefix(prefix: string, name: string, locale: Locale): string {
   return fmt(pack(locale).types.mixedName, { prefix, name });
 }
 
+/** `joinPrefix` 를 되돌린다. 앞말이 붙지 않은 이름은 그대로 준다. 앞말이 이름 뒤에 붙는 언어도 있다. */
+export function withoutPrefix(shown: string, locale: Locale): string {
+  for (const prefix of pack(locale).types.mixedPrefixes) {
+    const [head = "", tail = ""] = joinPrefix(prefix, "\n", locale).split("\n");
+    if (shown.startsWith(head) && shown.endsWith(tail)) return shown.slice(head.length, shown.length - tail.length);
+  }
+  return shown;
+}
+
 /** 갈림 수에 맞는 앞말. 갈림 수가 `TYPE_NAME_PREFIX_MIN_SPLITS` 보다 적으면 `null` 이다. */
 export function typeNamePrefix(splitCount: number, locale: NarrateLocale): string | null {
   return prefixOf(splitCount, locale);

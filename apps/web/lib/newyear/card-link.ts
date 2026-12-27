@@ -32,13 +32,22 @@ export function lineHash(to: GreetingKind, line: string): string {
   return `#${ANYONE}-${to}-${line}`;
 }
 
-/** 모르는 글자가 오면 첫 카드로 연다. */
+/** 모르는 글자가 오거나 비어 있으면 첫 카드로 열고 띠는 고르지 않은 것으로 둔다. */
 export function readCardHash(hash: string): CardLink {
   const [slug, to, line] = hash.replace(/^#/, "").split("-");
+  const animal = DDI_SLUGS.find((known) => known === slug);
   return {
-    slug: DDI_SLUGS.find((known) => known === slug) ?? FIRST_CARD.slug,
+    slug: animal ?? FIRST_CARD.slug,
     to: GREETING_KINDS.find((known) => known === to) ?? FIRST_CARD.to,
     ...(line === undefined ? {} : { line }),
-    ...(slug === ANYONE ? { anyone: true } : {}),
+    ...(animal === undefined ? { anyone: true } : {}),
   };
+}
+
+/** 카드와 함께 보내는 주소다. 표지는 착지 기록이 이미 받는 두 가지만 붙이고 적은 글과 이름은 싣지 않는다. */
+export function cardShareUrl(path: string, origin: string): string {
+  const url = new URL(path, origin);
+  url.searchParams.set("utm_source", "card_share");
+  url.searchParams.set("utm_medium", "share");
+  return url.toString();
 }

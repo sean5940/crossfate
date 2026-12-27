@@ -176,13 +176,15 @@ describe("두 이름을 넣으면", () => {
     expect(by("go")).toBeNull();
   });
 
-  it("공유 창이 없으면 주소를 복사하고 복사도 막히면 주소를 보인다", async () => {
+  it("공유 창이 없으면 글과 주소를 복사하고 이름을 바꾸기 전까지 복사했다고 알린다", async () => {
     Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
     await open();
     await write("mine", "김하늘");
     await press("blank");
-    expect(written).toHaveBeenCalledWith(`${PAGE}?utm_source=name_share&utm_medium=share#7.5.8`);
+    expect(written).toHaveBeenCalledWith(`${copy.result.shareText}\n${PAGE}?utm_source=name_share&utm_medium=share#7.5.8`);
     expect(text()).toContain(copy.result.copied);
+    await write("mine", "박도윤");
+    expect(text(), "이름을 바꾸면 앞 이름의 안내를 내린다").not.toContain(copy.result.copied);
   });
 });
 
@@ -223,6 +225,26 @@ describe("영어와 일본어 화면", () => {
     expect(text()).toContain(nameMatchCopy("en").desk.abroad!.sounded);
     await write("mine", "Emma");
     expect(text()).not.toContain(nameMatchCopy("en").desk.abroad!.sounded);
+  });
+
+  it("한국 이름으로 읽은 후보를 고르면 그렇게 밝힌다", async () => {
+    await abroad("en");
+    const { korean } = nameMatchCopy("en").desk.abroad!;
+    await write("mine", "Kim");
+    expect(by("mine_hangul")!.querySelector("[aria-pressed=true]")?.textContent).toBe("김");
+    expect(text()).toContain(korean);
+    await act(async () => by("mine_hangul")!.querySelectorAll("button")[1]!.click());
+    expect(text()).not.toContain(korean);
+    await write("mine", "Minji Kim");
+    expect(by("mine_hangul")?.textContent).toBe("김민지");
+    expect(text()).toContain(korean);
+  });
+
+  it("일본어 화면도 겹치는 이름은 고르게 하고 한국 이름이면 밝힌다", async () => {
+    await abroad("ja");
+    await write("mine", "ジョングク");
+    expect(by("mine_hangul")!.querySelector("[aria-pressed=true]")?.textContent).toBe("정국");
+    expect(text()).toContain(nameMatchCopy("ja").desk.abroad!.korean);
   });
 
   it("일본어 화면은 한자를 넣으면 읽는 소리를 묻는다", async () => {

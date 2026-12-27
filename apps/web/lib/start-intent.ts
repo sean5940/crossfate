@@ -44,20 +44,8 @@ export function stripStartIntent(url: string): string {
   return `${path}${kept.length > 0 ? `?${kept.join("&")}` : ""}${hash}`;
 }
 
-export function resultPathAfterBirth(
-  locale: AppLocale,
-  resultId: string,
-  intent: StartIntent | null,
-): string {
+/** 시작 표시를 달고 생년월일을 낸 사람이 갈 주소다. 궁합으로 시작한 사람은 결과를 거치지 않고 보낼 링크가 있는 자기 초대 화면으로 간다. */
+export function pathAfterBirth(locale: AppLocale, resultId: string, intent: StartIntent): string {
+  if (intent === "match") return publicPath(locale, `/invite/${resultId}`);
   return withStartIntent(publicPath(locale, `/result/${resultId}`), intent);
-}
-
-export function resolveStartSlot(input: {
-  intent: StartIntent | null;
-  hasGroupSlot: boolean;
-  hasMatchInviteSlot: boolean;
-}): StartIntent | null {
-  if (input.intent === "group" && input.hasGroupSlot) return "group";
-  if (input.intent === "match" && input.hasMatchInviteSlot) return "match";
-  return null;
 }

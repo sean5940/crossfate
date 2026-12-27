@@ -53,26 +53,30 @@ import { luckDeepCheckoutTarget } from "@/components/result-layout/luck-deep-che
 import { getResultLayoutMessages, getResultServiceName } from "@/components/result-layout/messages";
 import { RESULT_LAYOUT_UX_KEY, RESULT_SERVICE_NAME_LINE_UX_KEY } from "@/components/result-layout/ux-key-2";
 import { luckDeepEntryLabel, luckDeepEntryPriceLabel } from "@/components/result-layout/timing-messages";
+import { friendBoardUxKey } from "@/components/invite/ux-key";
 import { matchWithLabel, recipientCopy, recipientMatchNote, recipientTitle } from "@/components/recipient/copy";
 import { RecipientResultEntry } from "@/components/recipient/RecipientResultEntry";
 import { SendResultButton } from "@/components/recipient/SendResultButton";
+import { Button } from "@/components/ui/Button";
 import { dateToolCopy } from "@/content/date-tools";
 import { KR_BODY, KR_BRAND, KR_CAPTION } from "@/components/newyear/kr-ui";
 import { NewyearResultEntry } from "@/components/newyear/NewyearResultEntry";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { appLocaleOf, copyLocaleOf, localePath } from "@/i18n/config";
+import { friendBoardCopy } from "@/i18n/friend-board";
 import { isFortuneCalendarLocale } from "@/i18n/fortune-calendar-locales";
 import { fortuneScreens } from "@/i18n/fortune-calendar-screens";
 import { isNewyearLocale } from "@/i18n/newyear-locales";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
 import { isEpicDictionaryLocale } from "@/i18n/result-screen";
 import { pageContext } from "@/i18n/server";
+import { finishAfterResponse } from "@/lib/after-response";
 import { genderPickView } from "@/lib/genderPick";
 import { findUnlockedPurchase } from "@/lib/purchase";
 import { receiptBusiness, receiptForOwner } from "@/lib/receipt";
 import { isOwner } from "@/lib/ownership";
-import { asAppLocale, parseStartIntent, resolveStartSlot, START_INTENT_PARAM } from "@/lib/start-intent";
+import { asAppLocale, parseStartIntent, START_INTENT_PARAM } from "@/lib/start-intent";
 import { getReading } from "@/lib/store";
 import { toSlug } from "@/lib/typeSlug";
 import { adOfferIncludes, withoutPriceSegments } from "@/server/ad-unlock/offer-copy";
@@ -84,7 +88,6 @@ import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 import { parsePaidMarker, periodCheckoutPath } from "@/server/fortune-calendar/products";
 import { isPhaseReleased } from "@/server/fortune-calendar/release";
 import { getResultYearView } from "@/server/fortune-calendar/result-year-view";
-import type { ResultYearView } from "@/server/fortune-calendar/result-year-view";
 import { getKeptDeepPanels } from "@/server/groups/kept-view";
 import { getResultGroupArea } from "@/server/groups/result-group-area";
 import { getReportView } from "@/server/open-step/report-view";
@@ -107,67 +110,73 @@ type Params = {
 
 /** 개인 결과는 검색에 잡히면 안 된다. 남의 결과가 색인되는 건 사고다. */
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const { ui } = await pageContext(params);
-  return { title: ui.result.metaTitle, robots: { index: false, follow: false } };
+  const { locale, ui } = await pageContext(params);
+  // 제목과 설명만 적는다. `openGraph` 를 직접 적으면 `opengraph-image` 의 유형 그림이 카드에서 빠질 수 있다.
+  return { title: ui.result.metaTitle, description: recipientCopy(locale).cardBody, robots: { index: false, follow: false } };
+}
+
+/** 저장된 반응을 읽지 못해도 화면은 빈 값으로 그린다. */
+async function savedReactionsOf(id: string): Promise<Readonly<Record<string, ReactionValue>>> {
+  try {
+    return await getReactionStore().listReactions(id);
+  } catch (error) {
+    console.error("result-view: 저장된 반응을 읽지 못해 빈 값으로 그린다", id, error);
+    return {};
+  }
 }
 
 export default async function ResultPage({ params, searchParams }: Params) {
   const { locale, ui } = await pageContext(params);
   const t = ui.result;
   const { id } = await params;
-  const stored = await getReading(id);
-  if (!stored) notFound();
+  const query = await searchParams;
+  const stringOf = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
   // 기준 시각은 요청마다 한 번만 읽어 올해 운세 요약·열람 기록·올해 뷰가 같이 쓴다.
   // 요약 한 줄과 올해 영역이 같은 시각·같은 한국 시간 해 판정으로 그해를 정한다.
   const now = getNow();
-  const baseReading = await getResultReadingSource().reading(id, locale, now);
-  if (!baseReading) notFound();
-
   // 요청 쿠키로 결과를 만든 브라우저인지 정한다. 반응 저장소는 창작자일 때만 읽는다.
-  const isCreator = await getCreatorCheck().isCreator(id, await readRequestCookieHeader());
-  // 반응 항목 키는 정본(`ko`) 읽기로 정한다(ADR-0049). 창작자이고 화면 언어가 `ko` 가 아닐 때만 한 번 더 읽는다.
-  const canonicalReading =
-    isCreator && locale !== REACTION_KEY_LOCALE
-      ? await getResultReadingSource().reading(id, REACTION_KEY_LOCALE, now)
-      : null;
-  let savedReactions: Readonly<Record<string, ReactionValue>> = {};
-  if (isCreator) {
-    try {
-      savedReactions = await getReactionStore().listReactions(id);
-    } catch (error) {
-      console.error("result-view: 저장된 반응을 읽지 못해 빈 값으로 그린다", id, error);
-    }
-  }
-
-  // 열람 기록은 이번 주 단계가 열렸을 때 로캘과 상관없이 남기고 실패해도 던지지 않는다.
-  const weekOpen = isPhaseReleased("week");
+  const cookieHeader = await readRequestCookieHeader();
+  const isCreator = await getCreatorCheck().isCreator(id, cookieHeader);
   // 올해·그룹 자리는 문구를 마친 언어(`FORTUNE_CALENDAR_LOCALES`)에만 있다.
   const calendarLocale = isFortuneCalendarLocale(locale);
   const calendarCopy = calendarLocale ? fortuneScreens(locale) : undefined;
+  // 문구가 있는 언어이고 올해 단계가 열렸을 때만 올해 자리를 만든다.
   const yearOpen = calendarLocale && isPhaseReleased("year");
-  if (weekOpen) {
-    await recordWeeklyView(
-      { kind: "result", targetId: id, now, headers: await headers() },
-      { store: getWeeklyViewStore() },
+  // 문구가 있는 언어이고 그룹 단계가 열렸을 때만 쿠키를 읽어 그룹 자리와 남은 판을 만든다.
+  const groupOpen = calendarLocale && isPhaseReleased("group");
+  // 결제 미확인 갈래의 제목과 안내는 영어와 한국어만 있어 그 밖의 언어는 영어로 읽는다.
+  const reportLocale = copyLocaleOf(locale);
+  // 판정 순서는 무료 열기 → 확정 구매 → 광고 열기 → 광고 모드 제안 → 지금 그대로다(ADR-0069 2.8).
+  // 무료 열기면 산 결과와 같은 리포트 자리로 두고 안내 카드·광고·구매 진입을 만들지 않는다.
+  const freeOpen = isFreeOpen();
+
+  // 서로의 답을 기다리지 않는 읽기는 한꺼번에 시작한다. 하나씩 기다리면 데이터베이스를 열 번 넘게 오가 화면이 2초 늦게 뜬다.
+  const [stored, baseReading, canonicalReading, savedReactions, yearView, groupArea, keptPanels, purchase, reportView] = await Promise.all([
+    getReading(id),
+    getResultReadingSource().reading(id, locale, now),
+    // 반응 항목 키는 정본(`ko`) 읽기로 정한다(ADR-0049). 창작자이고 화면 언어가 `ko` 가 아닐 때만 한 번 더 만든다.
+    isCreator && locale !== REACTION_KEY_LOCALE ? getResultReadingSource().reading(id, REACTION_KEY_LOCALE, now) : null,
+    isCreator ? savedReactionsOf(id) : {},
+    yearOpen ? getResultYearView(id, now, { year: stringOf(query?.year), paid: stringOf(query?.paid) }, undefined, locale) : null,
+    groupOpen ? getResultGroupArea(id, locale, cookieHeader) : null,
+    groupOpen ? getKeptDeepPanels(id, cookieHeader, undefined, locale) : [],
+    findUnlockedPurchase("luck-deep", id),
+    // 열기 전인지 연 뒤인지는 이 한 곳에서 정한다. 무료 열기는 그 구분 없이 펼치므로 읽지 않는다.
+    freeOpen ? { kind: "unchanged" as const } : getReportView("luck-deep", id, undefined, reportLocale),
+  ]);
+  if (!stored || !baseReading) notFound();
+
+  // 열람 기록은 이번 주 단계가 열렸을 때 로캘과 상관없이 남긴다. 실패해도 던지지 않는다.
+  if (isPhaseReleased("week")) {
+    await finishAfterResponse(
+      recordWeeklyView({ kind: "result", targetId: id, now, headers: await headers() }, { store: getWeeklyViewStore() }),
     );
   }
 
-  // 문구가 있는 언어이고 올해 단계가 열렸을 때만 올해 자리를 만든다.
-  const query = await searchParams;
-  const stringOf = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
-  let yearView: ResultYearView | null = null;
-  if (yearOpen) {
-    yearView = await getResultYearView(id, now, { year: stringOf(query?.year), paid: stringOf(query?.paid) }, undefined, locale);
-  }
-
-  // 카드에서 넘어온 시작 표시다. 기존 자리가 있을 때만 그 자리를 시작 자리로 감싼다.
   const appLocale = asAppLocale(locale);
-  const startIntent = appLocale === null ? null : parseStartIntent(query?.[START_INTENT_PARAM], appLocale);
-  const startMessages = appLocale !== null && startIntent !== null ? getStartIntentMessages(appLocale, startIntent) : null;
-  // 궁합 초대 자리(결과 아래 링크)는 늘 그려지므로 시작 표시가 궁합이면 늘 감싼다.
-  const matchSlot =
-    resolveStartSlot({ intent: startIntent, hasGroupSlot: false, hasMatchInviteSlot: true }) === "match" &&
-    startMessages !== null;
+  // 그룹 카드에서 넘어온 시작 표시다. 궁합 카드로 온 사람은 이 화면을 거치지 않는다.
+  const groupStart =
+    appLocale !== null && parseStartIntent(query?.[START_INTENT_PARAM], appLocale) === "group" ? getStartIntentMessages(appLocale, "group") : null;
 
   // 올해 단계가 열렸으면 운세 요약의 글을 fortune-calendar 올해 글로 바꾼다. 조립 모델은 출처(source)를 쓰지 않아
   // 첫 항목의 출처를 그대로 재사용해도 안전하다. 모델이 출처를 쓰게 되면 이 교체를 다시 봐야 한다.
@@ -177,25 +186,17 @@ export default async function ResultPage({ params, searchParams }: Params) {
       ? { ...baseReading, yearFortune: [{ text: yearView.fortune, source: firstYearSentence.source }] }
       : baseReading;
 
-  // 문구가 있는 언어이고 그룹 단계가 열렸을 때만 쿠키를 읽어 그룹 자리와 남은 판을 만든다.
-  const groupOpen = calendarLocale && isPhaseReleased("group");
   let groupBlock: JSX.Element | null = null;
   let keptBlock: ReactNode = null;
   let keptTitle = "";
   if (groupOpen) {
-    const cookieHeader = (await headers()).get("cookie");
-    const groupArea = await getResultGroupArea(id, locale, cookieHeader);
-    const keptPanels = await getKeptDeepPanels(id, cookieHeader, undefined, locale);
     const keptPaid = parsePaidMarker(stringOf(query?.paid));
     if (groupArea !== null) {
       const groupAreaView = <GroupArea resultId={id} locale={locale} links={groupArea.links} copy={calendarCopy} />;
-      const groupSlot =
-        resolveStartSlot({ intent: startIntent, hasGroupSlot: true, hasMatchInviteSlot: false }) === "group" &&
-        startMessages !== null;
       // 그룹 자리는 다음 행동 덩어리의 끝에 둔다(ADR-0029 2.1). 그룹 카드로 들어왔으면 시작 자리로 감싸
       // 들어온 목적인 그룹 만들기 버튼을 바로 알아보게 한다(TC-epic-20261102-004).
-      groupBlock = groupSlot ? (
-        <StartSlot intent="group" heading={startMessages.slotHeading}>
+      groupBlock = groupStart ? (
+        <StartSlot heading={groupStart.slotHeading}>
           {groupAreaView}
         </StartSlot>
       ) : (
@@ -231,11 +232,6 @@ export default async function ResultPage({ params, searchParams }: Params) {
 
   // 유료 리포트는 성별을 받아 열 해 흐름을 계산할 수 있을 때만 존재한다.
   const luckReport = buildLuckReport(readings, locale);
-  const purchase = await findUnlockedPurchase("luck-deep", id);
-  // 열기 전인지 연 뒤인지는 이 한 곳에서 정한다.
-  // 결제 미확인 갈래의 제목과 안내는 영어와 한국어만 있어 그 밖의 언어는 영어로 읽는다.
-  const reportLocale = copyLocaleOf(locale);
-  const reportView = await getReportView("luck-deep", id, undefined, reportLocale);
   // 요청마다 접속 나라로 판매 제안을 정한다. 판매 불가(EU·영국)면 안내 카드 대신 판매 안내 문장을 낸다.
   const saleContext = await getSaleContext(reportLocale);
   const offer = resolveSaleOffer(saleContext, "luck-deep");
@@ -256,9 +252,6 @@ export default async function ResultPage({ params, searchParams }: Params) {
     hasGender: stored.input.gender !== undefined,
     owner,
   });
-  // 판정 순서는 무료 열기 → 확정 구매 → 광고 열기 → 광고 모드 제안 → 지금 그대로다(ADR-0069 2.8).
-  // 무료 열기면 산 결과와 같은 리포트 자리로 두고 안내 카드·광고·구매 진입을 만들지 않는다.
-  const freeOpen = isFreeOpen();
   // 열 해 흐름의 나이 구간은 태어난 해를 드러낸다. 날짜 별명의 월일과 띠를 더하면 생년월일이 정해지므로 받은 사람에게는 만들지 않는다.
   const freeReportHidden = freeOpen && !isCreator;
   const freeReport =
@@ -559,13 +552,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
           <>
             {/* 읽기 본문이 끝난 자리다. */}
             <CalculationBasisNotice locale={appLocaleOf(locale)} />
-            {matchSlot ? (
-              <StartSlot intent="match" heading={startMessages.slotHeading}>
-                {nextActions}
-              </StartSlot>
-            ) : (
-              nextActions
-            )}
+            {nextActions}
 
             {/* 날짜 화면 셋은 모든 언어에, 신년 화면은 번역을 마친 언어에 있다. */}
             {appLocale !== null && (
@@ -608,7 +595,21 @@ export default async function ResultPage({ params, searchParams }: Params) {
             afterSections={null}
             layout={layout}
             birthCell={birthCell}
-            typeAction={isCreator ? <SendResultButton resultId={id} label={recipientCopy(locale).send} /> : null}
+            typeAction={
+              isCreator ? (
+                <>
+                  <SendResultButton resultId={id} label={recipientCopy(locale).send} />
+                  <Button
+                    variant="secondary"
+                    href={localePath(locale, `/invite/${id}`)}
+                    uxKey={friendBoardUxKey("03", "match_button")}
+                    className="w-auto!"
+                  >
+                    {friendBoardCopy(locale).resultButton}
+                  </Button>
+                </>
+              ) : null
+            }
           />
         </div>
       </ResultPageFrame>

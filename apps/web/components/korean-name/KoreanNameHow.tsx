@@ -1,5 +1,4 @@
 /** 한국 이름을 어떻게 짓는지 보이는 쪽이다. 서버가 그리고 브라우저 코드는 없다. */
-import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
 import { KOREAN_NAMES, type KoreanName } from "@crossfate/engines/korean-name";
@@ -8,6 +7,7 @@ import { ELEMENT_BAND } from "@/components/date-tools/WoodType";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { frameCopy } from "@/components/ui/frame-copy";
+import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { dateToolScreenCopy } from "@/content/date-tools";
@@ -17,12 +17,14 @@ import { fmt } from "@/i18n/format";
 import type { KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { publicPath } from "@/i18n/public-path";
 import { koreanNameHref, nameCardHref } from "@/lib/korean-name/address";
-import { meaningOf, readingOf } from "@/lib/korean-name/card-name";
+import { meaningOf, soundOf } from "@/lib/korean-name/card-name";
 import { CALLED_NAMES, GENERATIONS, NAME_RADICALS, SAME_SOUND_NAMES } from "@/lib/korean-name/how";
+import { nameJoins } from "@/lib/korean-name/joins";
 import { KOREAN_NAME_HOW_PATH } from "@/lib/korean-name/paths";
 
 import { HANGUL_FONT, HANJA_FONT } from "./fonts";
 import { nameKey } from "./keys";
+import { NameText } from "./NameText";
 import { StrawRope } from "./StrawRope";
 
 const key = (name: string) => nameKey(name, "02");
@@ -33,14 +35,14 @@ function nameOf(id: number): KoreanName {
   return name;
 }
 
-function Section({ id, title, body, children }: { id: string; title: string; body: string; children: ReactNode }): JSX.Element {
+function Section({ id, locale, title, body, children }: { id: string; locale: KoreanNameIndexedLocale; title: string; body: string; children: ReactNode }): JSX.Element {
   return (
     <section aria-labelledby={`name-${id}`}>
       <h2 id={`name-${id}`} className={KR_HEADLINE}>
         {title}
       </h2>
       <p data-ux-key={key(id)} className={`${KR_BODY} mt-2 mb-4 max-w-[640px]`}>
-        {body}
+        <NameText text={body} locale={locale} />
       </p>
       {children}
     </section>
@@ -52,6 +54,7 @@ export function KoreanNameHow({ locale }: { locale: KoreanNameIndexedLocale }): 
   const texts = koreanNameTexts(locale);
   const { elements } = dateToolScreenCopy(locale).names;
   const { calling, same, radicals, generations, pick } = copy;
+  const { label } = nameJoins(locale);
   return (
     <PageFrame
       locale={locale}
@@ -73,7 +76,7 @@ export function KoreanNameHow({ locale }: { locale: KoreanNameIndexedLocale }): 
           </Button>
         </header>
 
-        <Section id="same" title={same.title} body={same.body}>
+        <Section id="same" locale={locale} title={same.title} body={same.body}>
           <ul className="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-[2px] bg-(--kr-seam-line) p-[2px]">
             {SAME_SOUND_NAMES.map(nameOf).map((name) => (
               <li key={name.id} className="flex min-w-0 flex-col bg-(--kr-saemosi) dark:bg-(--kr-ottchil-raised)">
@@ -94,7 +97,7 @@ export function KoreanNameHow({ locale }: { locale: KoreanNameIndexedLocale }): 
                   prefetch={false}
                   rel="nofollow"
                   data-ux-key={key("same_card")}
-                  aria-label={`${same.open}: ${meaningOf(name, texts)}`}
+                  aria-label={`${same.open}${label}${meaningOf(name, texts)}`}
                   className={`${KR_CAPTION} flex min-h-12 items-center justify-center px-1 pb-1 text-center font-bold underline underline-offset-4`}
                 >
                   {same.open}
@@ -104,12 +107,12 @@ export function KoreanNameHow({ locale }: { locale: KoreanNameIndexedLocale }): 
           </ul>
         </Section>
 
-        <Section id="calling" title={calling.title} body={calling.body}>
+        <Section id="calling" locale={locale} title={calling.title} body={calling.body}>
           <PatchGrid columns={1}>
             <Patch tone="kr-saemosi" weave>
               <p className={KR_BODY}>{calling.rule}</p>
               <ul className="mt-3 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-4 gap-y-4 min-[840px]:grid-cols-[repeat(4,minmax(0,1fr))]">
-                {CALLED_NAMES.map(({ id, call, roman, kana }) => {
+                {CALLED_NAMES.map(({ id, call, roman, kana, thai }) => {
                   const name = nameOf(id);
                   return (
                     <li key={id} className="min-w-0 border-t border-(--kr-seam-line) pt-3">
@@ -117,7 +120,7 @@ export function KoreanNameHow({ locale }: { locale: KoreanNameIndexedLocale }): 
                         {name.hangul}
                         <span className="text-(--kr-text-muted)">{call}</span>
                       </span>
-                      <span className={`${KR_LABEL} block`}>{fmt(calling.sound, { name: readingOf(name, locale), call: locale === "ja" ? kana : roman })}</span>
+                      <span className={`${KR_LABEL} block`}>{fmt(calling.sound, { name: soundOf(name, locale), call: locale === "ja" ? kana : locale === "th" ? thai : roman })}</span>
                     </li>
                   );
                 })}
@@ -126,7 +129,7 @@ export function KoreanNameHow({ locale }: { locale: KoreanNameIndexedLocale }): 
           </PatchGrid>
         </Section>
 
-        <Section id="radicals" title={radicals.title} body={radicals.body}>
+        <Section id="radicals" locale={locale} title={radicals.title} body={radicals.body}>
           <div className="grid grid-cols-[minmax(0,1fr)] gap-[2px] bg-(--kr-seam-line) p-[2px]">
             {ELEMENTS.map((element) => (
               <div key={element} className="min-w-0 bg-(--kr-saemosi) dark:bg-(--kr-ottchil-raised)">
@@ -159,7 +162,7 @@ export function KoreanNameHow({ locale }: { locale: KoreanNameIndexedLocale }): 
           </div>
         </Section>
 
-        <Section id="generations" title={generations.title} body={generations.body}>
+        <Section id="generations" locale={locale} title={generations.title} body={generations.body}>
           <PatchGrid columns={2}>
             {GENERATIONS.map(({ id, names, source }) => (
               <Patch key={id} tone={id === "then" ? "kr-yeonchija" : "kr-yeonssuk"} weave className="max-[599px]:p-4">
@@ -170,13 +173,13 @@ export function KoreanNameHow({ locale }: { locale: KoreanNameIndexedLocale }): 
                       <span lang="ko" className={`${HANGUL_FONT} block text-[32px] leading-[40px]`}>
                         {name.hangul}
                       </span>
-                      <span className={KR_LABEL}>{readingOf(name, locale)}</span>
+                      <span className={KR_LABEL}>{soundOf(name, locale)}</span>
                     </li>
                   ))}
                 </ul>
                 <p className={`${KR_CAPTION} mt-3`}>
                   {generations.source}
-                  {": "}
+                  {label}
                   <a href={source.url} rel="noopener" target="_blank" className="inline-flex min-h-11 items-center underline underline-offset-4">
                     {source.name}
                   </a>
@@ -186,9 +189,11 @@ export function KoreanNameHow({ locale }: { locale: KoreanNameIndexedLocale }): 
           </PatchGrid>
         </Section>
 
-        <Section id="pick" title={pick.title} body={pick.body}>
+        <Section id="pick" locale={locale} title={pick.title} body={pick.body}>
           <StrawRope width={360} pieces={7} className="max-w-[640px]" />
-          <p className={`${KR_BODY} mt-3 max-w-[640px]`}>{pick.rope}</p>
+          <p className={`${KR_BODY} mt-3 max-w-[640px]`}>
+            <NameText text={pick.rope} locale={locale} />
+          </p>
         </Section>
       </div>
     </PageFrame>

@@ -85,7 +85,7 @@
     "deleteErrorServer": "沒能刪除群組。請再按一次「刪除群組」。",
     "deleteErrorOffline": "目前沒有連上網路，沒能刪除群組。請確認連線後，再按一次「刪除群組」。",
     "confirmLeaveTitle": "要離開群組嗎？",
-    "confirmLeaveMessage": "離開後，你和大家的結果會從每個人的畫面上消失。",
+    "confirmLeaveMessage": "離開後，每位同事的畫面上都不會再顯示你和對方的結果。",
     "confirmDeleteTitle": "要刪除群組嗎？",
     "confirmDeleteMessage": "刪除後，這個群組會從每個人的畫面上消失，而且無法復原。",
     "confirmCreatorNotice": "你離開後，群組會留給其他同事，但之後就沒有人能刪除它了。",

@@ -1,8 +1,9 @@
 /**
  * 자주 쓰는 영어 이름의 한글 적기다. 첫 자리는 「외래어 표기법」 에 맞춘 꼴이고 둘째 자리는 널리 쓰는 꼴이다.
  * 한 줄에 이름 하나씩 `이름 첫째 둘째` 로 적는다.
+ * 국립국어원 용례와 우리말샘에서 낱말을 찾아보고, 없으면 그 언어의 표기 규정으로 옮긴다.
  */
-const TEXT = `
+const GIVEN = `
 aaliyah 알리야
 aaron 에런 아론
 abby 애비
@@ -467,9 +468,1076 @@ zoe 조이
 zoey 조이
 `;
 
+/** 소리 규칙이 어긋나는 흔한 이름과 일본 이름의 로마자 적기다. */
+const MORE_GIVEN = `
+abraham 에이브러햄
+adelaide 애들레이드
+aidan 에이든
+aiko 아이코
+aileen 에일린
+akira 아키라
+alba 알바
+alessandra 알레산드라
+alexandria 알렉산드리아
+alistair 앨리스터
+allan 앨런
+ami 아미
+andre 앙드레 안드레
+angelo 앤절로 안젤로
+angus 앵거스
+anita 애니타 아니타
+annabel 애너벨
+annabelle 애너벨
+antoinette 앙투아네트
+antony 앤터니
+ari 아리
+ariadne 아리아드네
+armand 아먼드 아르망
+arnold 아널드 아놀드
+ashton 애슈턴
+averie 에이버리
+axel 액설
+ayumi 아유미
+barrett 배럿
+beatriz 베아트리스
+beau 보
+beckham 베컴
+bernadette 버너뎃
+bertrand 버트런드
+bianca 비앵카 비앙카
+blythe 블라이드
+bo 보
+boris 보리스
+bradford 브래드퍼드
+brendan 브렌던
+bridget 브리짓
+bush 부시
+cairo 카이로
+caitlyn 케이틀린
+calliope 칼리오페
+calvin 캘빈
+camilla 커밀라 카밀라
+candace 캔디스
+carole 캐럴 캐롤
+carolyn 캐럴린 캐롤린
+cary 케리
+cassandra 커샌드라 카산드라
+charlene 샬린
+cheryl 셰릴
+clare 클레어
+claude 클로드
+claudia 클로디아 클라우디아
+clementine 클레먼타인
+clifford 클리퍼드
+cohen 코언 코헨
+constance 콘스턴스
+corinne 커린 코린
+cornelius 코닐리어스
+cruise 크루즈
+dallas 댈러스
+dalton 돌턴
+damien 데이미언
+dana 데이나 다나
+daphne 대프니
+darius 데리어스 다리우스
+darrell 대럴
+darryl 대릴
+daryl 대릴
+debra 데브라
+delaney 딜레이니
+denise 데니즈 드니스
+desiree 데지레
+desmond 데즈먼드
+diamond 다이아몬드
+dianne 다이앤
+donal 도널
+donovan 도너번 도노반
+doug 더그
+drew 드루
+duane 두에인 드웨인
+duke 듀크
+dulce 둘세
+eden 이든
+edgar 에드거
+edie 이디
+edith 이디스 에디스
+edwin 에드윈
+eileen 아일린
+eliot 엘리엇
+eliott 엘리엇
+elisabeth 엘리자베스
+elise 엘리스
+elliott 엘리엇
+emanuel 이매뉴얼 엠마누엘
+emery 에머리
+emmanuel 이매뉴얼 엠마누엘
+enzo 엔초 엔조
+ernest 어니스트
+eula 율라
+evangeline 이밴절린 에반젤린
+everett 에버렛
+ezekiel 이지키얼 에제키엘
+farrah 파라
+faye 페이
+felicity 펄리시티 펠리시티
+francois 프랑수아
+frederic 프레더릭
+frederick 프레더릭
+gabrielle 개브리엘 가브리엘
+gareth 개러스
+garrett 개릿
+genevieve 제너비브 제네비브
+geoff 제프
+georgina 조지나
+geraldine 제럴딘
+gerard 제라드
+gertrude 거트루드
+gina 지나
+giovanni 조반니
+hadley 해들리
+hana 하나
+harriet 해리엇
+haruka 하루카
+haruki 하루키
+haruto 하루토
+heinrich 하인리히
+heinz 하인츠
+hilary 힐러리
+hillary 힐러리
+himari 히마리
+hinata 히나타
+hiro 히로
+hiroshi 히로시
+hiroto 히로토
+horace 호러스
+hubert 휴버트
+imogen 이머전
+ira 아이라
+isabelle 이저벨 이사벨
+israel 이즈리얼 이스라엘
+ivor 아이버
+jaclyn 재클린
+jacqueline 재클린
+jacques 자크
+jakob 제이컵 야코프
+jameson 제이미슨
+jamieson 제이미슨
+janelle 저넬 자넬
+janice 재니스
+jared 재러드
+jay 제이
+jean 진 장
+jeanette 저넷 자넷
+jeannette 지넷
+jeffery 제프리
+jensen 젠슨
+jeremiah 제러마이아 예레미야
+jericho 제리코
+joanne 조앤
+jocelyn 조슬린
+johan 요한
+jon 존
+jonas 조너스 요나스
+josephine 조지핀
+juanita 후아니타
+jude 주드
+julianne 줄리앤
+juliet 줄리엣
+juliette 줄리엣
+julius 줄리어스
+junko 준코
+kairo 카이로
+kaito 가이토
+kaleb 케일럽
+kaori 가오리
+katelyn 케이틀린
+kazuki 가즈키
+keegan 키건
+keiko 게이코
+keira 키라
+kendall 켄들
+kenichi 겐이치
+kenji 겐지
+kenta 겐타
+keon 키온
+kieran 키런
+kirsten 커스틴
+klaus 클라우스
+koa 코아
+koji 고지
+kristen 크리스틴
+kumiko 구미코
+kyoko 교코
+laurel 로럴
+laurence 로런스 로렌스
+laurent 로랑
+lawrence 로런스 로렌스
+leandro 레안드로
+leann 리앤
+leigh 리
+leland 릴런드
+lena 리나 레나
+leona 리오나 레오나
+leonardo 레오나르도 리어나도
+leroy 리로이
+lila 라일라
+lilah 라일라
+lindsay 린지
+lindsey 린지
+lionel 라이어널 리오넬
+london 런던
+lorenzo 로렌초 로렌조
+lou 루
+louie 루이
+lyla 라일라
+madelyn 매들린
+madilyn 매들린
+maeve 메이브
+malcolm 맬컴 말콤
+marc 마크
+marcia 마샤
+marco 마르코 마코
+marcos 마르코스
+margot 마고
+mariah 머라이어
+marian 메리언
+marianne 메리앤
+mariko 마리코
+marion 매리언
+marisa 머리사 마리사
+marjorie 마저리
+marsha 마샤
+masato 마사토
+matteo 마테오
+matthias 마티아스
+mckenna 매케나
+mckenzie 매켄지
+mckinley 매킨리
+megumi 메구미
+melinda 멀린다 멜린다
+meredith 메러디스
+micah 마이카
+michel 미셸
+michiko 미치코
+miley 마일리
+minami 미나미
+miriam 미리엄
+moran 모런
+moses 모지스 모세
+nadine 네이딘
+naoki 나오키
+naoko 나오코
+natasha 너태샤 나타샤
+neal 닐
+neil 닐
+nicolas 니컬러스 니콜라스
+nina 니나
+noa 노아
+noam 노엄
+nolan 놀런 놀란
+norah 노라
+noriko 노리코
+ophelia 오필리아
+oswald 오즈월드
+otto 오토
+paisley 페이즐리
+pascal 파스칼
+philippe 필리프
+phoenix 피닉스
+piper 파이퍼
+quentin 퀜틴
+raelynn 레일린
+ramsey 램지
+randal 랜들
+randall 랜들
+randolph 랜돌프
+raphael 래피얼 라파엘
+raquel 라켈
+reagan 레이건
+reggie 레지
+regina 리자이나 레지나
+reid 리드
+ren 렌
+rene 르네 러네이
+renee 러네이 르네
+reuben 루번
+rhys 리스
+riku 리쿠
+rin 린
+rob 롭
+rochelle 로셸
+roderick 로더릭
+roland 롤런드
+ronan 로넌
+rosa 로사
+rosemarie 로즈메리
+rosie 로지
+rowan 로언
+ruben 루빈 루벤
+rudolph 루돌프
+ryo 료
+sakura 사쿠라
+satoshi 사토시
+saul 솔
+scarlet 스칼릿 스칼렛
+selena 설리나 셀레나
+seymour 시모어
+sheryl 셰릴
+shota 쇼타
+silvia 실비아
+sloan 슬론
+solomon 솔로몬
+sonia 소냐
+sonya 소냐
+soren 쇠렌 소렌
+sota 소타
+sue 수
+susanna 수재나
+susie 수지
+suzanne 수잰 수잔
+tai 타이
+takashi 다카시
+takeshi 다케시
+tamara 태머라 타마라
+taro 다로
+tatum 테이텀
+teo 테오
+terence 테런스
+teri 테리
+terrance 테런스
+terrence 테런스
+theresa 터리사 테레사
+tobias 터바이어스 토비아스
+tomoko 도모코
+travis 트래비스
+trey 트레이
+tyrone 타이론
+una 우나
+valentine 밸런타인
+valerie 밸러리 발레리
+vaughn 본
+virgil 버질
+vivian 비비언 비비안
+vivien 비비언
+wendell 웬들
+werner 베르너
+whitney 휘트니
+wilder 와일더
+wolf 울프
+wolfgang 볼프강
+yasmin 야스민
+yoko 요코
+yoshiko 요시코
+yui 유이
+yuki 유키
+yuko 유코
+yumi 유미
+yumiko 유미코
+yuta 유타
+yuto 유토
+yvette 이베트
+yvonne 이본
+zahra 자라
+zander 잰더
+zeus 제우스
+`;
+
+/** 미국 인구조사(2010)에서 흔한 성 200위 안의 성이다. 위에 이름으로 이미 있는 것과 한국 성과 겹치는 것은 뺐다. */
+const US_SURNAMES = `
+adams 애덤스 아담스
+aguilar 아길라르
+allen 앨런
+alvarez 알바레스
+anderson 앤더슨
+bailey 베일리
+baker 베이커
+barnes 반스
+bell 벨
+bennett 베넷
+black 블랙
+boyd 보이드
+brooks 브룩스
+brown 브라운
+bryant 브라이언트
+burns 번스
+butler 버틀러
+campbell 캠벨
+castillo 카스티요
+castro 카스트로
+chavez 차베스
+chen 천 첸
+clark 클라크
+cole 콜
+coleman 콜먼
+collins 콜린스
+cook 쿡
+cox 콕스
+crawford 크로퍼드
+cruz 크루스 크루즈
+daniels 대니얼스
+davis 데이비스
+diaz 디아스 디아즈
+dixon 딕슨
+dunn 던
+edwards 에드워즈
+ellis 엘리스
+evans 에번스 에반스
+ferguson 퍼거슨
+fernandez 페르난데스
+fisher 피셔
+flores 플로레스
+ford 포드
+foster 포스터
+fox 폭스
+freeman 프리먼
+garcia 가르시아
+gardner 가드너
+garza 가르사
+gibson 깁슨
+gomez 고메스 고메즈
+gonzales 곤살레스 곤잘레스
+gonzalez 곤살레스 곤잘레스
+gray 그레이
+green 그린
+griffin 그리핀
+gutierrez 구티에레스
+guzman 구스만
+hall 홀
+hamilton 해밀턴
+harris 해리스
+hawkins 호킨스
+hayes 헤이스
+henderson 헨더슨
+hernandez 에르난데스
+herrera 에레라
+hicks 힉스
+hill 힐
+holmes 홈스
+hughes 휴스
+hunt 헌트
+jenkins 젱킨스
+jimenez 히메네스
+johnson 존슨
+jones 존스
+kelley 켈리
+kennedy 케네디
+king 킹
+long 롱
+lopez 로페스 로페즈
+marshall 마셜
+martinez 마르티네스
+mcdonald 맥도널드
+medina 메디나
+mendez 멘데스
+mendoza 멘도사
+meyer 마이어
+miller 밀러
+mills 밀스
+mitchell 미첼
+moore 무어
+morales 모랄레스
+moreno 모레노
+morgan 모건
+morris 모리스
+munoz 무뇨스
+murphy 머피
+murray 머리 머레이
+myers 마이어스
+nelson 넬슨
+nguyen 응우옌
+nichols 니컬스
+olson 올슨
+ortiz 오르티스
+owens 오언스
+palmer 파머
+parker 파커
+patel 파텔
+patterson 패터슨
+payne 페인
+perez 페레스
+perry 페리
+peterson 피터슨
+phillips 필립스
+porter 포터
+powell 파월
+price 프라이스
+ramirez 라미레스
+ramos 라모스
+reed 리드
+reyes 레예스
+reynolds 레이놀즈
+rice 라이스
+richardson 리처드슨
+rivera 리베라
+roberts 로버츠
+robertson 로버트슨
+robinson 로빈슨
+rodriguez 로드리게스
+rogers 로저스
+romero 로메로
+ross 로스
+ruiz 루이스
+salazar 살라사르
+sanchez 산체스
+sanders 샌더스
+schmidt 슈밋 슈미트
+shaw 쇼
+silva 실바
+simmons 시먼스 시몬스
+simpson 심프슨 심슨
+smith 스미스
+snyder 스나이더
+soto 소토
+spencer 스펜서
+stephens 스티븐스
+stevens 스티븐스
+stewart 스튜어트
+stone 스톤
+sullivan 설리번
+thompson 톰프슨 톰슨
+torres 토레스
+tran 쩐
+tucker 터커
+turner 터너
+vargas 바르가스
+vasquez 바스케스
+wagner 와그너
+walker 워커
+wallace 월리스
+ward 워드
+warren 워런
+washington 워싱턴
+watson 왓슨
+weaver 위버
+webb 웨브 웹
+wells 웰스
+west 웨스트
+white 화이트
+williams 윌리엄스
+wilson 윌슨
+wood 우드
+woods 우즈
+wright 라이트
+young 영
+`;
+
+/** 에스파냐어, 필리핀, 베트남, 중국 병음, 인도, 아랍어, 인도네시아와 말레이시아의 흔한 성과 이름이다. */
+const WORLD = `
+abbas 아바스
+abdul 압둘
+abdulaziz 압둘아지즈
+abdullah 압둘라
+acosta 아코스타
+adi 아디
+adil 아딜
+aditya 아디티야
+adnan 아드난
+agarwal 아가르왈
+agung 아궁
+agus 아구스
+ahmad 아흐마드 아마드
+ahmed 아메드 아흐메드
+aishwarya 아이슈와리야
+ajay 아자이
+ali 알리
+ambani 암바니
+amin 아민
+amir 아미르
+amrita 암리타
+andres 안드레스
+anh 아인 안
+anjali 안잘리
+ankit 앙킷 안킷
+ansari 안사리
+anurag 아누라그
+anushka 아누슈카
+anwar 안와르
+aquino 아키노
+archana 아르차나
+arifin 아리핀
+arroyo 아로요
+arun 아룬
+ashok 아쇼크
+ayala 아얄라
+ayman 아이만
+ayu 아유
+aziz 아지즈
+azizah 아지자
+azlan 아즐란
+bachchan 바찬
+bai 바이
+bambang 밤방
+banerjee 바네르지
+bashar 바샤르
+basu 바수
+bautista 바우티스타
+beyonce 비욘세
+bhattacharya 바타차리아
+bose 보스
+budi 부디
+budiono 부디오노
+bui 부이
+cabrera 카브레라
+cai 차이
+camille 카미유 카밀
+campos 캄포스
+cao 차오
+cardenas 카르데나스
+cervantes 세르반테스
+chandra 찬드라
+chatterjee 차터지
+chau 쩌우
+chawla 차울라
+cheng 청
+chi 치 찌
+chiara 키아라
+chopra 초프라
+ciaran 키어런
+contreras 콘트레라스
+corazon 코라손
+cortes 코르테스
+cortez 코르테스
+cui 추이
+cuong 끄엉
+dai 다이
+dang 당
+dat 닷
+deepika 디피카
+dela 델라
+delacruz 델라크루스
+delgado 델가도
+deng 덩
+desai 데사이
+devi 데비
+dewi 데위
+dilip 딜립
+dinesh 디네시
+ding 딩
+dinh 딘
+domingo 도밍고
+dominguez 도밍게스
+don 돈
+dong 둥 동
+du 두
+duc 득
+dung 중
+duong 즈엉
+eduardo 에두아르도
+emilio 에밀리오
+enrique 엔리케
+enriquez 엔리케스
+ernesto 에르네스토
+esha 에샤
+esperanza 에스페란사
+espinosa 에스피노사
+espinoza 에스피노사
+estrada 에스트라다
+fahd 파드
+faisal 파이살
+fajar 파자르
+fang 팡
+farouk 파루크
+faruk 파루크
+felipe 펠리페
+feng 펑
+fernando 페르난도
+figueroa 피게로아
+francesca 프란체스카
+francesco 프란체스코
+fu 푸
+fuad 푸아드
+fuentes 푸엔테스
+gandhi 간디
+ganga 강가
+gao 가오
+ghassan 갓산
+gil 길
+gita 기타
+giulia 줄리아
+giuseppe 주세페
+gowda 고다
+guadalupe 과달루페
+guerrero 게레로
+gunawan 구나완
+guo 궈
+gupta 굽타
+halim 할림
+hamzah 함자
+hanan 하난
+hang 항
+hanh 하인 한
+haoyu 하오위
+harish 하리시
+hartono 하르토노
+hasan 하산
+hassan 하산
+he 허
+hema 헤마
+hien 히엔
+hieu 히에우
+hisham 히샴
+ho 호
+hoa 호아
+hoang 호앙
+hu 후
+huang 황
+hui 후이
+hung 훙 흥
+huong 흐엉
+husain 후사인
+hussain 후사인
+hussein 후세인
+huynh 후인
+ibrahim 이브라힘
+idris 이드리스
+indah 인다
+indra 인드라
+intan 인탄
+irfan 이르판
+isha 이샤
+ismail 이스마일
+jai 자이
+jaime 하이메
+jain 자인
+jalal 잘랄
+jamal 자말
+jaya 자야
+jesus 헤수스
+jiahao 자하오
+jiahui 자후이
+jiang 장
+jianguo 젠궈
+jianhua 젠화
+jiaqi 자치
+jiayi 자이
+jie 제
+jingwen 징원
+jingyi 징이
+jo 조
+joaquin 호아킨
+joko 조코
+joshi 조시
+juana 후아나
+juarez 후아레스
+junjie 쥔제
+jyoti 조티
+ka 카
+kalpana 칼파나
+kamal 카말
+kapoor 카푸르 커푸어
+karan 카란
+karim 카림
+kartini 카르티니
+kavita 카비타
+kee 키 기
+khalid 칼리드
+khalil 칼릴
+khan 칸
+khanh 카인 칸
+khanna 칸나 카나
+khoa 코아
+kiran 키란
+krishna 크리슈나
+krishnan 크리슈난
+kumar 쿠마르
+lakshmi 락슈미
+lan 란
+le 레
+lestari 레스타리
+li 리
+liang 량
+lihua 리화
+lin 린
+liu 류
+lozano 로사노
+lu 루
+luo 뤄
+luong 르엉
+lupita 루피타
+ly 리
+mahathir 마하티르
+mahmoud 마무드
+mahmud 마흐무드
+malik 말릭 말리크
+manish 마니시
+manmohan 만모한
+manoj 마노지
+manuel 마누엘
+marquez 마르케스
+mazin 마진
+meera 미라
+megawati 메가와티
+meiling 메이링
+mejia 메히아
+menon 메논
+mercado 메르카도
+mira 미라
+miranda 미란다
+mirza 미르자
+misra 미스라
+mittal 미탈
+modi 모디
+mohamed 모하메드
+mohammad 모하마드
+mohammed 모하메드
+mohan 모한
+molina 몰리나
+muhammad 무함마드 무하마드
+mukesh 무케시
+mukherjee 무케르지
+mulyani 물랴니
+murad 무라드
+mustafa 무스타파
+my 미
+nabil 나빌
+nadia 나디아
+naidu 나이두
+najib 나집
+nan 낸 난
+narendra 나렌드라
+nasreen 나스린
+navarro 나바로
+naveen 나빈
+nawal 나왈
+neha 네하
+nehru 네루
+nga 응아
+ngan 응언
+ngo 응오
+ngoc 응옥
+nhi 니
+nikhil 니킬
+nirmala 니르말라
+nisha 니샤
+nitin 니틴
+nugroho 누그로호
+nunez 누녜스
+nurul 누룰
+obrien 오브라이언
+ocampo 오캄포
+omar 오마르
+ortega 오르테가
+osama 오사마
+pablo 파블로
+pacheco 파체코
+padilla 파디야
+padma 파드마
+pandit 판디트
+patil 파틸
+pedro 페드로
+pena 페냐
+peng 펑
+perea 페레아
+pham 팜
+phan 판
+phil 필
+phuc 푹
+phuong 프엉
+pooja 푸자
+prabowo 프라보워
+pradeep 프라디프
+prasad 프라사드
+preeti 프리티
+priya 프리야
+priyanka 프리양카
+puja 푸자
+putra 푸트라
+putri 푸트리
+qi 치
+qian 첸
+qiang 창
+qin 친
+qing 칭
+quang 꽝
+quynh 꾸인
+rae 레이 래
+rafael 라파엘
+rahim 라힘
+rahman 라만
+rahmat 라맛
+raj 라지
+rajan 라잔
+rajeev 라지브
+rajendra 라젠드라
+rajesh 라제시
+rajiv 라지브
+raman 라만
+ramesh 라메시
+rami 라미
+ramon 라몬
+rao 라오
+raul 라울
+ravi 라비
+razak 라작
+reddy 레디
+rendra 렌드라
+retno 레트노
+ricardo 리카르도
+rios 리오스
+rizal 리살
+roberto 로베르토
+robles 로블레스
+rodrigo 로드리고
+rohan 로한
+rojas 로하스
+rosales 로살레스
+rosario 로사리오
+ruoxi 뤄시
+saad 사드
+said 사이드
+salah 살라흐
+salim 살림
+salinas 살리나스
+salman 살만
+salvador 살바도르
+sana 사나
+sandhu 산두
+sandoval 산도발
+sania 사니아
+santiago 산티아고
+santos 산토스
+saoirse 시어셔 시얼샤
+satish 사티시
+selim 셀림
+selin 셀린
+sergio 세르히오
+serrano 세라노
+setiawan 스티아완
+shankar 샹카르
+sharma 샤르마
+shashi 샤시
+shen 선
+shetty 셰티
+shilpa 실파
+shruti 슈루티
+shweta 슈웨타
+sibal 시밸
+sina 시나
+sinead 시네이드
+singh 싱
+sinha 신하
+siobhan 시본
+siti 시티
+solis 솔리스
+sonali 소날리
+sri 스리
+su 수 쑤
+suarez 수아레스
+suharto 수하르토
+sukarno 수카르노
+sulaiman 술라이만
+sultan 술탄
+suman 수만
+sundar 순다르
+sunil 수닐
+sunita 수니타
+suresh 수레시
+sushma 수슈마
+susi 수시
+susilo 수실로
+tan 탄
+tang 탕
+tanjung 탄중
+tariq 타리끄 타리크
+tata 타타
+taufiq 타우픽
+thanh 타인 탄
+thao 타오
+thi 티
+thu 투
+thuy 투이
+tian 톈
+tolentino 톨렌티노
+tong 퉁 통
+trang 짱
+trevino 트레비뇨
+trinh 찐
+trisha 트리샤
+truong 쯔엉
+tuan 뚜언 뚜안
+tuyet 뚜옛
+uday 우다이
+umar 우마르
+usama 우사마
+usha 우샤
+valdez 발데스
+valencia 발렌시아
+van 반 밴
+vega 베가
+velasquez 벨라스케스
+velazquez 벨라스케스
+vijay 비자이 비제이
+vikram 비크람
+villanueva 비야누에바
+vinod 비노드
+vivek 비벡
+vo 보
+vu 부
+vy 비
+wahid 와힛
+walid 왈리드
+wang 왕
+wei 웨이
+widodo 위도도
+wijaya 위자야
+wiranto 위란토
+wulan 울란
+xia 샤
+xiao 샤오
+xiaofeng 샤오펑
+xiaohong 샤오훙
+xiaoli 샤오리
+xiaolong 샤오룽
+xiaoming 샤오밍
+xiaotong 샤오퉁
+xiaowei 샤오웨이
+xiaoyan 샤오옌
+xiaoyu 샤오위
+xie 셰
+xin 신
+xinyi 신이
+xinyu 신위
+xiuying 슈잉
+xu 쉬
+xuan 쉬안 쑤언
+xue 쉐
+xuemei 쉐메이
+xueying 쉐잉
+yao 야오
+yasir 야시르
+yasser 야세르
+yifan 이판
+yingying 잉잉
+youssef 유수프
+yuan 위안
+yuhan 위한
+yunus 유누스
+yuqi 위치
+yuting 위팅
+yutong 위퉁
+yuxin 위신
+zahid 자힛
+zainal 자이날
+zainuddin 자이누딘
+zamora 사모라
+zeng 쩡
+zhang 장
+zhao 자오
+zhen 전
+zheng 정
+zhihao 즈하오
+zhiwei 즈웨이
+zhiyuan 즈위안
+zhong 중
+zhou 저우
+zhu 주
+zihan 쯔한
+zixuan 쯔쉬안
+`;
+
 export const ENGLISH_NAMES: ReadonlyMap<string, readonly string[]> = new Map(
-  TEXT.trim()
-    .split("\n")
+  [GIVEN, MORE_GIVEN, US_SURNAMES, WORLD]
+    .flatMap((text) => text.trim().split("\n"))
     .map((line) => {
       const [name, ...hangul] = line.split(" ");
       return [name!, hangul] as const;

@@ -6,7 +6,7 @@ import { NewyearDdiHub } from "@/components/newyear/NewyearDdiHub";
 import { NewyearFrame } from "@/components/newyear/NewyearFrame";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import type { NewyearLocale } from "@/i18n/newyear-locales";
-import { DDI_HUB_UPDATED, loadDdiStories } from "@/server/newyear/ddi-story";
+import { ddiHubUpdated, loadDdiStories } from "@/server/newyear/ddi-story";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { breadcrumbJsonLdBlock, webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { newyearDdiHubPageDescription, newyearDdiHubPageTitle } from "@/server/seo/page-seo";
@@ -37,7 +37,7 @@ function jsonLdOf(locale: NewyearLocale): readonly string[] {
   const page = findPublicPage(KEY);
   if (page === null) return [];
   return [
-    webPageJsonLdBlock(page, locale, newyearDdiHubPageDescription(locale), undefined, DDI_HUB_UPDATED),
+    webPageJsonLdBlock(page, locale, newyearDdiHubPageDescription(locale), undefined, ddiHubUpdated(locale)),
     breadcrumbJsonLdBlock(page, locale, newyearCopy(locale).nav.home, newyearDdiCopy(locale).crumbList),
   ].filter((block) => block !== null);
 }

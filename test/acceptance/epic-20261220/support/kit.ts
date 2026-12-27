@@ -478,7 +478,8 @@ export async function answerConsent(page: Page, choice: "accept" | "reject"): Pr
 export async function holdDraw(page: Page, holdMs = 5000): Promise<boolean> {
   const hold = page.locator(sel(KEYS.holdButton)).first();
   if (!(await visible(hold, 15_000))) return false;
-  await hold.scrollIntoViewIfNeeded().catch(() => undefined);
+  // `scrollIntoViewIfNeeded` 는 아래 메뉴에 가린 단추를 보인다고 여겨 옮기지 않는다.
+  await hold.evaluate((node) => node.scrollIntoView({ block: "center" })).catch(() => undefined);
   const box = await hold.boundingBox().catch(() => null);
   if (box === null) return false;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

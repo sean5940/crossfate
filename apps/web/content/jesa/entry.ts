@@ -3,6 +3,8 @@ import type { JesaLocale } from "@/i18n/jesa-locales";
 
 /** 글을 고친 날이다. 구조화 데이터의 `dateModified` 가 이 값이다. */
 export const JESA_UPDATED = "2026-12-25";
+/** 지방 쓰는 법은 외조부모님과 두 언어를 더한 날이다. */
+export const JIBANG_UPDATED = "2026-12-26";
 
 export interface JesaEntry {
   seeSang: string;

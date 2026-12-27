@@ -10,6 +10,7 @@
 import { ALL_CORRECTIONS, type Corrections } from "../corrections";
 import { julianDayNumber, parseBirth } from "../julian";
 import type { BirthInput, SystemReading } from "../types";
+import { THAI_DAYS_BEFORE_SOURCE } from "./before-source";
 import {
   TAKSA_CYCLE,
   TAKSA_HOUSES,
@@ -20,7 +21,6 @@ import {
   type ThaiDayKey,
   type TaksaHouseKey,
 } from "./data";
-import { THAI_DAY_SOURCE_TABLE, type ThaiSourcedDay } from "./source-table";
 
 /** 요일 계산용. 율리우스일을 7로 나눈 나머지가 일요일부터 시작하도록 맞춘다. */
 const WEEKDAY_ORDER: ThaiDayKey[] = [
@@ -59,14 +59,10 @@ export interface TaksaPlacement {
   day: ThaiDay;
 }
 
-const isSourcedDay = (key: ThaiDayKey): key is ThaiSourcedDay => key in THAI_DAY_SOURCE_TABLE;
-
-/** 요일 값. 화요일·수요일·수요일 밤의 방향과 피할 색은 출처 표에서 읽는다. */
+/** 요일 값. `thai_source` 갈래를 끄면 출처를 확인하기 전 값을 낸다. */
 function thaiDayWith(key: ThaiDayKey, corrections: Corrections): ThaiDay {
   const day = THAI_DAYS[key];
-  if (!corrections.has("thai_source") || !isSourcedDay(key)) return day;
-  const { direction, avoidColor } = THAI_DAY_SOURCE_TABLE[key];
-  return { ...day, direction: direction.value, avoidColor: avoidColor.value };
+  return corrections.has("thai_source") ? day : { ...day, ...THAI_DAYS_BEFORE_SOURCE[key] };
 }
 
 /** 태어난 요일을 보리완 자리에 두고 여덟 궁을 순서대로 채운다. */

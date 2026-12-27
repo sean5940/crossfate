@@ -1,9 +1,10 @@
 /** 스물네 절기의 날짜와 시각이다. 사주의 달은 달을 여는 절에 한 번만 적고 다음 줄까지 덮는다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { BODY_CELL, HEAD_CELL, TABLE_CLASS } from "@/components/birth-year/AgeIndex";
+import { IpchunLink } from "@/components/ipchun/IpchunLink";
 import { KR_BODY, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { Link } from "@/components/ui/Link";
 import { TABLE } from "@/content/jeolgi/ko";
 import { fmt } from "@/i18n/format";
 import type { JeolgiLocale } from "@/i18n/jeolgi-locales";
@@ -39,7 +40,7 @@ export function TermTable({ locale, shown }: { locale: JeolgiLocale; shown: Year
             return (
               <tr key={term.key}>
                 <th scope="row" className={`${BODY_CELL} font-bold!`}>
-                  {termName(term.key)}
+                  {term.key === "ipchun" ? <IpchunLink locale={locale} uxKey={jeolgiKey("table_ipchun")} label={termName(term.key)} className="font-bold!" /> : termName(term.key)}
                 </th>
                 <td className={BODY_CELL}>
                   <span className="whitespace-nowrap">{monthDay(term.date)}</span>{" "}

@@ -1,5 +1,4 @@
 /** 육십갑자 표(`/ganji`)다. 답과 예순 칸이 먼저 나오고 종이와 글이 뒤따른다. 해를 넣는 칸 말고는 모두 서버가 그린다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { BODY_CELL, HEAD_CELL, TABLE_CLASS } from "@/components/birth-year/AgeIndex";
@@ -7,10 +6,12 @@ import { BirthYearFrame, MoreLinks } from "@/components/birth-year/BirthYearFram
 import { krGanji } from "@/components/date-tools/ganji-font";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
 import { KrFaq } from "@/components/newyear/KrFaq";
+import { Link } from "@/components/ui/Link";
 import { BRANCHES, BRANCH_GLYPHS, STEM_GLYPHS, STEMS } from "@/content/date-tools/codes";
 import { BOARD, DIGITS, FAQ, LETTERS, MORE, PRINT, SOURCES, YEARS } from "@/content/ganji/ko";
 import { ganjiTexts } from "@/content/ganji/seo";
 import { HWANGAP_ENTRY } from "@/content/hwangap/entry";
+import { IPCHUN_TEXTS } from "@/content/ipchun/seo";
 import { zodiacCopy } from "@/content/zodiac";
 import type { GanjiLocale } from "@/i18n/ganji-locales";
 import { publicPath } from "@/i18n/public-path";
@@ -19,6 +20,7 @@ import { fillTemplate } from "@/lib/fill-template";
 import { GANJI_BOARD_ID, GANJI_PATH, GANJI_POSTER_PDF, GANJI_POSTER_PNG, GANJI_POSTER_SIZE, GANJI_YEARS_ID } from "@/lib/ganji/paths";
 import { ganjiGlyphs, ganjiName, ganjiRowId } from "@/lib/ganji/year";
 import { HWANGAP_PATH } from "@/lib/hwangap/paths";
+import { IPCHUN_PATH } from "@/lib/ipchun/paths";
 import { ZODIAC_PATH } from "@/lib/zodiac/paths";
 import { ganjiView, SEOLLAL_DAYS, type GanjiRow } from "@/server/ganji/view";
 
@@ -57,6 +59,7 @@ export function GanjiPage({ locale, now }: { locale: GanjiLocale; now: Date }): 
           rest={[
             { key: "zodiac", href: ZODIAC_PATH, label: zodiacCopy(locale).entry },
             { key: "manse", href: "/manse", label: MORE.manse },
+            { key: "ipchun", href: IPCHUN_PATH, label: IPCHUN_TEXTS.entry },
             { key: "hwangap", href: HWANGAP_PATH, label: HWANGAP_ENTRY.fromYear },
           ]}
         />

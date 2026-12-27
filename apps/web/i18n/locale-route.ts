@@ -93,6 +93,15 @@ export function localeOfPath(pathname: string): OperatorLocale | null {
   return isOperatorLocale(first) ? first : null;
 }
 
+/**
+ * 자기 언어에 없는 화면을 영어로 대신 보는 방문자인지 본다. 영어를 고른 것이 아니라서 고른 언어 쿠키를 바꾸지 않는다.
+ * Worker 와 화면 안 이동의 비콘이 같은 규칙을 쓴다. `visitor` 는 방문자의 언어다.
+ */
+export function englishStandIn(pathname: string, visitor: OperatorLocale): boolean {
+  if (localeOfPath(pathname) !== "en" || visitor === "ko" || visitor === "en") return false;
+  return koreanEnglishPage(`/${pathname.split("/").slice(2).join("/")}`, visitor);
+}
+
 export type RequestKind = "document" | "rsc" | "prefetch";
 
 /** 화면을 여는 요청인지, Next 의 화면 안 이동인지, 미리 받기인지 가른다. 미리 받기 표지를 먼저 본다. */
@@ -165,9 +174,8 @@ export function resolveLocaleRoute(input: LocaleRouteInput): LocaleRouteDecision
   if (isSupportedLocale(first)) {
     const locale = localeOfPath(url.pathname);
     if (!isDocument || locale === null || !open.includes(locale)) return PASS;
-    // 자기 언어에 없는 화면을 영어로 대신 보는 방문자다. 영어를 고른 것이 아니라서 고른 언어를 바꾸지 않는다.
-    const standIn = locale === "en" && cookiePref !== null && cookiePref !== "ko" && cookiePref !== "en";
-    if (standIn && koreanEnglishPage(`/${segments.slice(2).join("/")}`, cookiePref)) return PASS;
+    // 고른 언어가 없는 첫 방문은 브라우저 언어로 본다. 여기서 en 을 심으면 다음에 여는 첫 화면까지 영어로 굳는다.
+    if (englishStandIn(url.pathname, cookiePref ?? pickOpenLocale(acceptLanguage ?? "", open))) return PASS;
     return {
       kind: "pass",
       setCookie: localePrefCookieString(locale, input.secure),

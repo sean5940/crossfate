@@ -21,7 +21,7 @@ import { deleteWeeklyViewsStatement } from "../../server/metrics/weekly-view-sta
 import type { SmokeMarker } from "../../server/smoke-marker/marker";
 import { smokeMarkerInsertStatement } from "../../server/smoke-marker/smoke-marker-store";
 
-import type { Purchase, Store, StoredMatch, StoredReading } from "./types";
+import type { MatchWithReadings, Purchase, Store, StoredMatch, StoredReading } from "./types";
 import { newId } from "./types";
 
 /** D1 바인딩에서 우리가 쓰는 부분만 추린 모양. 타입 의존성을 줄인다. */
@@ -51,6 +51,19 @@ interface MatchRow {
   reading_b: string;
   created_at: string;
 }
+/** 궁합 한 줄에 두 결과를 붙여 읽은 행이다. */
+interface MatchWithReadingsRow {
+  id: string;
+  created_at: string;
+  a_id: string;
+  a_nickname: string | null;
+  a_input: string;
+  a_created_at: string;
+  b_id: string;
+  b_nickname: string | null;
+  b_input: string;
+  b_created_at: string;
+}
 interface PurchaseRow {
   id: string;
   product_id: string;
@@ -79,6 +92,10 @@ function toReading(row: ReadingRow): StoredReading {
   };
 }
 
+function toMatch(row: MatchRow): StoredMatch {
+  return { id: row.id, a: row.reading_a, b: row.reading_b, createdAt: row.created_at };
+}
+
 function toPurchase(row: PurchaseRow): Purchase {
   return {
     id: row.id,
@@ -96,25 +113,49 @@ function toPurchase(row: PurchaseRow): Purchase {
 }
 
 export function d1Store(db: D1Database): Store {
+  /** 결과 하나를 쓰는 문장이다. 표지가 있으면 표지 줄도 같은 묶음에 든다. 표지가 실패하면 결과 행도 남지 않는다. */
+  function readingWrite(input: BirthInput, nickname?: string, marker?: SmokeMarker | null) {
+    const now = new Date();
+    const reading: StoredReading = {
+      id: freshId(),
+      ...(nickname ? { nickname } : {}),
+      input,
+      createdAt: now.toISOString(),
+    };
+    const insert = db
+      .prepare(
+        "insert into readings (id, nickname, input, created_at) values (?, ?, ?, ?)",
+      )
+      .bind(reading.id, nickname ?? null, JSON.stringify(input), reading.createdAt);
+    return { reading, insert, marks: marker ? [smokeMarkerInsertStatement(db, reading.id, marker, now)] : [] };
+  }
+
+  function matchWrite(a: string, b: string) {
+    const match: StoredMatch = { id: freshId(), a, b, createdAt: new Date().toISOString() };
+    const write = db
+      .prepare(
+        "insert into matches (id, reading_a, reading_b, created_at) values (?, ?, ?, ?)",
+      )
+      .bind(match.id, a, b, match.createdAt);
+    return { match, write };
+  }
+
   return {
     kind: "d1",
 
     async saveReading(input: BirthInput, nickname?: string, marker?: SmokeMarker | null) {
-      const id = freshId();
-      const now = new Date();
-      const createdAt = now.toISOString();
-      const insert = db
-        .prepare(
-          "insert into readings (id, nickname, input, created_at) values (?, ?, ?, ?)",
-        )
-        .bind(id, nickname ?? null, JSON.stringify(input), createdAt);
-      if (marker) {
-        // 표지가 실패하면 결과 행도 남지 않게 한 묶음(D1 batch 는 한 트랜잭션)으로 쓴다.
-        await db.batch([insert, smokeMarkerInsertStatement(db, id, marker, now)]);
-      } else {
-        await insert.run();
-      }
-      return { id, ...(nickname ? { nickname } : {}), input, createdAt };
+      const { reading, insert, marks } = readingWrite(input, nickname, marker);
+      if (marks.length > 0) await db.batch([insert, ...marks]);
+      else await insert.run();
+      return reading;
+    },
+
+    async saveReadingAndMatch(inviterId: string, input: BirthInput, nickname?: string, marker?: SmokeMarker | null) {
+      const { reading, insert, marks } = readingWrite(input, nickname, marker);
+      const { match, write } = matchWrite(inviterId, reading.id);
+      // 궁합 행의 외래키가 결과 행을 가리키므로 결과를 먼저 쓴다. D1 의 묶음은 한 트랜잭션이라 초대한 쪽 결과가 없으면 모두 없던 일이 된다.
+      await db.batch([insert, ...marks, write]);
+      return { reading, match };
     },
 
     async getReading(id: string) {
@@ -144,15 +185,9 @@ export function d1Store(db: D1Database): Store {
     },
 
     async saveMatch(a: string, b: string) {
-      const id = freshId();
-      const createdAt = new Date().toISOString();
-      await db
-        .prepare(
-          "insert into matches (id, reading_a, reading_b, created_at) values (?, ?, ?, ?)",
-        )
-        .bind(id, a, b, createdAt)
-        .run();
-      return { id, a, b, createdAt } satisfies StoredMatch;
+      const { match, write } = matchWrite(a, b);
+      await write.run();
+      return match;
     },
 
     async getMatch(id: string) {
@@ -162,9 +197,53 @@ export function d1Store(db: D1Database): Store {
         )
         .bind(id)
         .first<MatchRow>();
-      return row
-        ? { id: row.id, a: row.reading_a, b: row.reading_b, createdAt: row.created_at }
-        : null;
+      return row ? toMatch(row) : null;
+    },
+
+    async listMatchesOf(readingId: string, limit: number) {
+      const { results } = await db
+        .prepare(
+          `select m.id as id, m.created_at as created_at,
+             a.id as a_id, a.nickname as a_nickname, a.input as a_input, a.created_at as a_created_at,
+             b.id as b_id, b.nickname as b_nickname, b.input as b_input, b.created_at as b_created_at
+           from matches m
+           join readings a on a.id = m.reading_a
+           join readings b on b.id = m.reading_b
+           where m.reading_a = ? or m.reading_b = ?
+           order by m.created_at desc, m.id desc
+           limit ?`,
+        )
+        .bind(readingId, readingId, limit)
+        .run<MatchWithReadingsRow>();
+      return results.map(
+        (row): MatchWithReadings => ({
+          id: row.id,
+          createdAt: row.created_at,
+          a: toReading({ id: row.a_id, nickname: row.a_nickname, input: row.a_input, created_at: row.a_created_at }),
+          b: toReading({ id: row.b_id, nickname: row.b_nickname, input: row.b_input, created_at: row.b_created_at }),
+        }),
+      );
+    },
+
+    async findMatchBetween(a: string, b: string) {
+      const row = await db
+        .prepare(
+          `select id, reading_a, reading_b, created_at from matches
+           where (reading_a = ? and reading_b = ?) or (reading_a = ? and reading_b = ?)
+           order by created_at desc, id desc
+           limit 1`,
+        )
+        .bind(a, b, b, a)
+        .first<MatchRow>();
+      return row ? toMatch(row) : null;
+    },
+
+    async deleteMatch(id: string) {
+      // 결과를 지울 때처럼 열람 줄을 궁합 행보다 먼저 친다.
+      await db.batch([
+        deleteWeeklyViewsStatement(db, "match", "?", [id]),
+        db.prepare("delete from matches where id = ?").bind(id),
+      ]);
     },
 
     async findPurchase(productId: ProductId, targetId: string) {

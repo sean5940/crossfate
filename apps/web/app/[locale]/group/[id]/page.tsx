@@ -36,17 +36,19 @@ import { localePath } from "@/i18n/config";
 import { isFortuneCalendarLocale } from "@/i18n/fortune-calendar-locales";
 import { fortuneScreens } from "@/i18n/fortune-calendar-screens";
 import { pageContext } from "@/i18n/server";
+import { finishAfterResponse } from "@/lib/after-response";
 import { kstYear } from "@/server/fortune-calendar/kst-period";
 import { getNow } from "@/server/fortune-calendar/now-source";
 import { periodCheckoutPath } from "@/server/fortune-calendar/products";
 import { isPhaseReleased } from "@/server/fortune-calendar/release";
+import { groupHead } from "@/server/groups/group-head";
 import { koreanGroupRedirectPath } from "@/server/groups/group-redirect";
 import { getGroupView } from "@/server/groups/group-view";
 import { joinConsent } from "@/server/groups/join-consent";
 import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return { robots: { index: false, follow: false } };
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  return groupHead((await params).locale);
 }
 
 export default async function Page({
@@ -81,7 +83,9 @@ export default async function Page({
 
   // 열람 기록은 화면보다 덜 중요하다. 저장소를 얻는 줄에서 던져도 그룹 화면은 그린다.
   try {
-    await recordWeeklyView({ kind: "group", targetId: id, now, headers: requestHeaders }, { store: getWeeklyViewStore() });
+    await finishAfterResponse(
+      recordWeeklyView({ kind: "group", targetId: id, now, headers: requestHeaders }, { store: getWeeklyViewStore() }),
+    );
   } catch (error) {
     console.error(`[weekly-view] 저장소를 얻지 못함: ${error instanceof Error ? error.message : String(error)}`);
   }

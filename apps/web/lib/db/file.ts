@@ -17,7 +17,7 @@ import { createFileGroupStore } from "../../server/groups/file-group-store";
 import { forgetLocalWeeklyViews } from "../../server/metrics/weekly-views";
 import type { SmokeMarker } from "../../server/smoke-marker/marker";
 
-import type { Purchase, Store, StoredMatch, StoredReading } from "./types";
+import type { MatchWithReadings, Purchase, Store, StoredMatch, StoredReading } from "./types";
 import { newId } from "./types";
 
 // 폴더 경로도 빌드가 참조로 보고 폴더를 통째로 결과물에 넣는다. 여기도 막는다.
@@ -109,6 +109,36 @@ function purchaseKey(productId: ProductId, targetId: string): string {
   return `${productId}:${targetId}`;
 }
 
+/** D1 의 `order by created_at desc, id desc` 와 같은 차례다. */
+function newestFirst(x: { id: string; createdAt: string }, y: { id: string; createdAt: string }): number {
+  if (x.createdAt === y.createdAt) return x.id < y.id ? 1 : -1;
+  return x.createdAt < y.createdAt ? 1 : -1;
+}
+
+function addReading(db: Database, input: BirthInput, nickname?: string, marker?: SmokeMarker | null): StoredReading {
+  const reading: StoredReading = {
+    id: newId(randomBytes(6)),
+    ...(nickname ? { nickname } : {}),
+    input,
+    createdAt: new Date().toISOString(),
+  };
+  db.readings[reading.id] = reading;
+  // 결과와 표지를 한 번의 저장으로 쓴다. 표지가 없으면 smokeMarkers 칸을 건드리지 않는다.
+  if (marker) {
+    db.smokeMarkers = {
+      ...db.smokeMarkers,
+      [reading.id]: { markedAt: reading.createdAt, runId: marker.runId },
+    };
+  }
+  return reading;
+}
+
+function addMatch(db: Database, a: string, b: string): StoredMatch {
+  const match: StoredMatch = { id: newId(randomBytes(6)), a, b, createdAt: new Date().toISOString() };
+  db.matches[match.id] = match;
+  return match;
+}
+
 export function fileStore(): Store {
   return {
     kind: "file",
@@ -117,22 +147,21 @@ export function fileStore(): Store {
       // 반응 저장·지우기와 같은 파일을 쓰므로 한 번에 하나씩 돈다. 끼면 옛 사본이 방금 쓴 반응을 덮는다.
       return exclusive(async () => {
         const db = await load();
-        const reading: StoredReading = {
-          id: newId(randomBytes(6)),
-          ...(nickname ? { nickname } : {}),
-          input,
-          createdAt: new Date().toISOString(),
-        };
-        db.readings[reading.id] = reading;
-        // 결과와 표지를 한 번의 저장으로 쓴다. 표지가 없으면 smokeMarkers 칸을 건드리지 않는다.
-        if (marker) {
-          db.smokeMarkers = {
-            ...db.smokeMarkers,
-            [reading.id]: { markedAt: reading.createdAt, runId: marker.runId },
-          };
-        }
+        const reading = addReading(db, input, nickname, marker);
         await save(db);
         return reading;
+      });
+    },
+
+    saveReadingAndMatch(inviterId: string, input: BirthInput, nickname?: string, marker?: SmokeMarker | null) {
+      return exclusive(async () => {
+        const db = await load();
+        // D1 은 외래키가 막는다.
+        if (!db.readings[inviterId]) throw new Error("초대한 쪽 결과가 없습니다");
+        const reading = addReading(db, input, nickname, marker);
+        const match = addMatch(db, inviterId, reading.id);
+        await save(db);
+        return { reading, match };
       });
     },
 
@@ -162,13 +191,7 @@ export function fileStore(): Store {
       // saveReading 과 같은 까닭으로 한 번에 하나씩 돈다.
       return exclusive(async () => {
         const db = await load();
-        const match: StoredMatch = {
-          id: newId(randomBytes(6)),
-          a,
-          b,
-          createdAt: new Date().toISOString(),
-        };
-        db.matches[match.id] = match;
+        const match = addMatch(db, a, b);
         await save(db);
         return match;
       });
@@ -176,6 +199,33 @@ export function fileStore(): Store {
 
     async getMatch(id: string) {
       return (await load()).matches[id] ?? null;
+    },
+
+    async listMatchesOf(readingId: string, limit: number) {
+      const db = await load();
+      return Object.values(db.matches)
+        .filter((m) => m.a === readingId || m.b === readingId)
+        .flatMap((m): MatchWithReadings[] => {
+          const a = db.readings[m.a];
+          const b = db.readings[m.b];
+          return a && b ? [{ id: m.id, createdAt: m.createdAt, a, b }] : [];
+        })
+        .sort(newestFirst)
+        .slice(0, limit);
+    },
+
+    async findMatchBetween(a: string, b: string) {
+      const between = Object.values((await load()).matches).filter((m) => (m.a === a && m.b === b) || (m.a === b && m.b === a));
+      return between.sort(newestFirst)[0] ?? null;
+    },
+
+    deleteMatch(id: string) {
+      return exclusive(async () => {
+        const db = await load();
+        delete db.matches[id];
+        await save(db);
+        forgetLocalWeeklyViews("match", [id]);
+      });
     },
 
     async findPurchase(productId: ProductId, targetId: string) {

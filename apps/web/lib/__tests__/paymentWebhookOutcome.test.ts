@@ -4,6 +4,9 @@ import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-st
 import { eximbayPendingRecord } from "@/server/purchases/__tests__/eximbay-fixtures";
 import { purchaseRecord } from "@/server/purchases/__tests__/support/store-fixtures";
 import type { PurchaseStore } from "@/server/purchases/purchase-store";
+import { createMemoryPaidWishStore } from "@/server/wish/memory-wish-store";
+import { wishCustomData } from "@/server/wish/settle";
+import type { PaidWishStore } from "@/server/wish/wish-store";
 
 import { d1Store } from "../db/d1";
 import type { PaymentConfig } from "../payment/config";
@@ -89,6 +92,7 @@ async function run(over: {
   headers?: Awaited<ReturnType<typeof signedHeaders>>;
   nowSeconds?: number;
   purchaseStore?: PurchaseStore;
+  wishStore?: PaidWishStore;
 }) {
   const rawBody = over.rawBody ?? BODY;
   return processWebhook({
@@ -100,6 +104,7 @@ async function run(over: {
     priceOf: () => 1000,
     fetchImpl: over.fetchImpl ?? fakeFetch(200, paidBody()),
     purchaseStore: over.purchaseStore,
+    wishStore: over.wishStore,
   });
 }
 
@@ -438,5 +443,66 @@ describe("웹훅의 엑심베이 결제 확인", () => {
     expect(await run({ store: legacy.store, purchaseStore })).toBe(200);
 
     expect(legacy.rows).toEqual([{ paymentId: "pay-1", settled: true }]);
+  });
+});
+
+describe("1,000원 소원지 웹훅", () => {
+  const READY_LINE = "저녁마다 부엌 불이 켜져 있기를";
+  const at = new Date(NOW * 1000).toISOString();
+  const wishPaid = (over: Record<string, unknown> = {}) => paidBody({ customData: wishCustomData("wish-1"), paidAt: at, ...over });
+  const cancelBody = JSON.stringify({ type: "Transaction.Cancelled", data: { paymentId: "pay-1" } });
+
+  async function wishSetup() {
+    const wishStore = createMemoryPaidWishStore();
+    const now = new Date(NOW * 1000);
+    await wishStore.start({ id: "wish-1", key: "key-1", paymentId: "pay-1", whom: 1, body: READY_LINE, openWanted: true, now, since: now, limit: 200 });
+    return { wishStore, legacy: fakeStore(), error: vi.spyOn(console, "error").mockImplementation(() => {}) };
+  }
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it("결제되면 걸고 200 이며 옛 기록 길은 타지 않는다", async () => {
+    const { wishStore, legacy } = await wishSetup();
+    for (let turn = 0; turn < 2; turn += 1) {
+      expect(await run({ fetchImpl: fakeFetch(200, wishPaid()), store: legacy.store, wishStore })).toBe(200);
+    }
+    expect(await wishStore.findById("wish-1")).toMatchObject({ hungAt: at, review: "ok" });
+    expect(legacy.store.recordPurchase).not.toHaveBeenCalled();
+  });
+
+  it("취소되면 내리고 글을 비운다. 구매가 아직 없어도 내린다", async () => {
+    const { wishStore, legacy } = await wishSetup();
+    const status = await run({ rawBody: cancelBody, fetchImpl: fakeFetch(200, wishPaid({ status: "CANCELLED" })), store: legacy.store, wishStore });
+    expect(status).toBe(200);
+    expect(await wishStore.findById("wish-1")).toMatchObject({ downBy: "refund", body: null, purchase: null });
+    expect(legacy.store.markPurchaseRefunded).not.toHaveBeenCalled();
+  });
+
+  it("취소 웹훅이어도 조회한 상태가 취소가 아니면 내리지 않는다", async () => {
+    const { wishStore } = await wishSetup();
+    await run({ rawBody: cancelBody, fetchImpl: fakeFetch(200, wishPaid()), wishStore });
+    expect((await wishStore.findById("wish-1"))?.downBy).toBeNull();
+  });
+
+  it("모르는 상태와 저장 실패만 500 이고 로그에 글과 열쇠가 없다", async () => {
+    const { wishStore, error } = await wishSetup();
+    expect(await run({ fetchImpl: fakeFetch(200, wishPaid({ status: "PAY_PENDING" })), wishStore })).toBe(500);
+    const broken = { ...wishStore, settle: async () => Promise.reject(new Error(`key-1 ${READY_LINE}`)) };
+    expect(await run({ fetchImpl: fakeFetch(200, wishPaid()), wishStore: broken })).toBe(500);
+    expect(error.mock.calls.flat()).toEqual(["[wish] 웹훅 처리 실패 pay-1: Error"]);
+  });
+
+  it("금액이 다르거나 걸 수 없으면 200 이고 결제 번호를 남긴다", async () => {
+    const { wishStore, error } = await wishSetup();
+    expect(await run({ fetchImpl: fakeFetch(200, wishPaid({ amount: { total: 999, paid: 999, cancelled: 0 } })), wishStore })).toBe(200);
+    expect(await run({ fetchImpl: fakeFetch(200, wishPaid({ paidAt: "2027-02-15T00:30:00+09:00" })), wishStore })).toBe(200);
+    expect(error.mock.calls.flat()).toEqual(["[wish] 웹훅 결제 확인 거절 pay-1: amount", "[wish] 돈은 받았는데 걸지 못함 pay-1"]);
+  });
+
+  it("리포트 결제는 소원지 저장소를 넘겨도 옛 길로 기록된다", async () => {
+    const { wishStore, legacy } = await wishSetup();
+    expect(await run({ store: legacy.store, wishStore })).toBe(200);
+    expect(legacy.rows).toEqual([{ paymentId: "pay-1", settled: true }]);
+    expect((await wishStore.findById("wish-1"))?.purchase).toBeNull();
   });
 });

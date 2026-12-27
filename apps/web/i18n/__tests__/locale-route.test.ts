@@ -235,4 +235,20 @@ describe("한국어와 영어에만 있는 화면", () => {
       setCookie: expect.stringContaining("cf_locale=en"),
     });
   });
+
+  it("고른 언어가 없는 첫 방문은 브라우저 언어로 대신 보기를 가르고 en 을 심지 않는다", () => {
+    const first = (path: string, acceptLanguage: string | null) => decide(path, { open: SIX, acceptLanguage });
+    const nothing = { kind: "pass", setCookie: null, signal: null };
+    for (const lang of ["th-TH,th;q=0.9,en;q=0.8", "zh-TW", "zh-HK"]) {
+      for (const path of ["/en/lunar", "/en/zodiac", "/en/legal/privacy"]) expect(first(path, lang), `${lang} ${path}`).toEqual(nothing);
+    }
+    expect(first("/en/legal/privacy", "ja-JP")).toEqual(nothing);
+    // 자기 언어에 있는 화면을 영어로 열었거나, 영어·한국어 브라우저거나, 열린 언어가 없는 브라우저면 전처럼 en 이다.
+    const cases: [string, string | null][] = [["/en/lunar", "ja-JP"], ["/en/newyear", "th-TH"], ["/en/lunar", "en-US"], ["/en/lunar", "ko-KR"], ["/en/lunar", "fr-FR"], ["/en/lunar", null]];
+    for (const [path, lang] of cases) {
+      expect(first(path, lang), `${lang} ${path}`).toMatchObject({ setCookie: expect.stringContaining("cf_locale=en"), signal: null });
+    }
+    // 닫힌 언어의 브라우저도 전처럼 en 이다.
+    expect(decide("/en/lunar", { acceptLanguage: "th-TH" })).toMatchObject({ setCookie: expect.stringContaining("cf_locale=en") });
+  });
 });

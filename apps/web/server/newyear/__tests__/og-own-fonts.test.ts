@@ -18,6 +18,7 @@ const world = vi.hoisted(() => ({
   nickname: undefined as string | undefined,
   matchFound: true,
   view: "opened" as "opened" | "ready" | "unconfirmed",
+  freeOpen: true,
 }));
 
 vi.mock("next/headers", () => ({
@@ -30,6 +31,8 @@ vi.mock("@/lib/store", () => ({
   getMatch: async (id: string) => (world.matchFound ? { id, a: "a", b: "b", createdAt: "" } : null),
 }));
 vi.mock("@/lib/purchase", () => ({ findUnlockedPurchase: async () => null }));
+// 무료로 여는 동안에는 구매 기록을 보지 않는다. 유료 갈래의 글은 끄고 그린다.
+vi.mock("@/server/paid-sale/free-open", () => ({ FREE_OPEN: true, isFreeOpen: () => world.freeOpen }));
 vi.mock("@/server/open-step/report-view", () => ({ getReportView: async () => ({ kind: world.view }) }));
 
 const LOCALES = ["ko", "en", "ja", "zh-hant", "th", "vi"] as const;
@@ -80,7 +83,7 @@ async function outsideRequests(name: (typeof ROUTES)[number], locale: string): P
 beforeEach(() => {
   vi.stubEnv("ENABLED_LOCALES", LOCALES.join(","));
   vi.stubEnv("GLOBAL_LAUNCH", "on");
-  Object.assign(world, { nickname: undefined, matchFound: true, view: "opened" });
+  Object.assign(world, { nickname: undefined, matchFound: true, view: "opened", freeOpen: true });
   const real = globalThis.fetch;
   vi.stubGlobal("fetch", async (target: Parameters<typeof fetch>[0], init?: RequestInit) => {
     const url = String(target instanceof Request ? target.url : target);
@@ -102,7 +105,8 @@ describe("공유 이미지의 바깥 요청", () => {
   it.each(LOCALES)("%s 그림은 어느 경로에서도 바깥에 묻지 않는다", async (locale) => {
     const outside: string[] = [];
     for (const name of ROUTES) outside.push(...(await outsideRequests(name, locale)));
-    for (const view of ["ready", "unconfirmed"] as const) {
+    world.freeOpen = false;
+    for (const view of ["opened", "ready", "unconfirmed"] as const) {
       world.view = view;
       outside.push(...(await outsideRequests("match", locale)));
     }

@@ -1,11 +1,11 @@
 /** 설날 쪽의 본문이다(`/seollal`). 답과 표와 글은 모두 서버가 그려 스크립트 없이도 읽힌다. 휴가 고르기와 보내기만 브라우저가 맡는다. */
-import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
 import { BirthYearFrame } from "@/components/birth-year/BirthYearFrame";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { KrFaq } from "@/components/newyear/KrFaq";
 import { KrTable } from "@/components/newyear/KrTable";
+import { Link } from "@/components/ui/Link";
 import { YutLink } from "@/components/yut/YutLink";
 import { SEOLLAL_COPY } from "@/content/seollal";
 import { publicPath } from "@/i18n/public-path";
@@ -44,7 +44,7 @@ export function SeollalPage({ locale, now }: { locale: SeollalLocale; now: Date 
           </Section>
         )}
         {view.train ? <Train /> : null}
-        <Prepare locale={locale} shows={view.prepare} />
+        <Prepare locale={locale} shows={view.prepare} ipchun={view.ipchun} />
         <Section id="ahead" title={copy.ahead.title}>
           <KrTable uxKey={key("ahead")} columns={copy.ahead.columns} rows={view.aheadRows} />
           <p className={`${KR_CAPTION} mt-2`}>{copy.ahead.note}</p>
@@ -139,14 +139,14 @@ function Train(): JSX.Element {
   );
 }
 
-function Prepare({ locale, shows }: { locale: SeollalLocale; shows: SeollalView["prepare"] }): JSX.Element | null {
+function Prepare({ locale, shows, ipchun }: { locale: SeollalLocale; shows: SeollalView["prepare"]; ipchun: boolean }): JSX.Element | null {
   const { title, items, after } = SEOLLAL_COPY.prepare;
   if (shows === null) return null;
   if (shows === "daeboreum") return <Task locale={locale} item={after} />;
   return (
     <Section id="prepare" title={title}>
       <ul className="mt-3 border-t border-(--kr-seam-line)">
-        {items.map((item) => (
+        {items.filter(({ id }) => ipchun || id !== "ipchun").map((item) => (
           <li key={item.id} className="border-b border-(--kr-seam-line) pt-3">
             <Task locale={locale} item={item} />
           </li>

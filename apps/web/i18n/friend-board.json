@@ -1,0 +1,452 @@
+{
+  "ko": {
+    "title": "이럴 땐 누구랑",
+    "leadNone": "링크 하나를 여러 친구에게 보내 보세요. 한 명씩 들어올 때마다 이름이 채워져요. 모인 친구는 나만 볼 수 있어요.",
+    "leadOne": "{name:과} 궁합을 봤어요. 같은 링크를 다른 친구들에게도 보내 보세요.",
+    "leadMany": "지금까지 {count}명과 궁합을 봤어요.",
+    "latest": "최근에 본 사람: {name}",
+    "myResult": "내 운세 보기",
+    "elsewhere": "친구들은 링크를 처음 만든 브라우저에 모여 있어요.",
+    "openOutside": "원래 쓰던 브라우저로 열기",
+    "ownLinkAsk": "내가 보낸 링크예요?",
+    "send": "친구들에게 보내기",
+    "copyAria": "링크 복사",
+    "linkCopied": "링크를 복사했어요.",
+    "textCopied": "글과 링크를 복사했어요. 대화방에 붙여 넣어 주세요.",
+    "copyFailed": "복사하지 못했어요. 아래 글을 길게 눌러 복사해 주세요.",
+    "sendNote": "친구들에게는 누가 봤는지 나오지 않아요. 모인 사람은 지금 쓰는 브라우저에서만 보여요.",
+    "slots": {
+      "M2": "쉬는 날 놀 때",
+      "M5": "여행 가서 돈 쓸 때",
+      "M3": "속마음 꺼낼 때",
+      "M4": "연락 주고받을 때",
+      "M1": "어디 갈지 정할 때"
+    },
+    "slotEmpty": "아직 비어 있어요",
+    "slotMore": "외 {count}명",
+    "slotNoteOne": "친구가 더 모이면 자리마다 나와 가장 잘 맞는 사람이 나와요.",
+    "slotNote": "궁합을 본 사람 가운데 자리마다 나와 가장 잘 맞는 사람이에요. 아래에는 한 사람씩 잘 맞는 부분이 있어요.",
+    "slotNoteCapped": "최근에 본 200건 가운데 자리마다 나와 가장 잘 맞는 사람이에요. 아래에는 한 사람씩 잘 맞는 부분이 있어요.",
+    "peopleTitle": "나와 궁합을 본 사람",
+    "fit": {
+      "M2": "쉬는 날 보내는 법이 잘 맞아요",
+      "M5": "돈 쓰는 기준이 잘 맞아요",
+      "M3": "속마음 꺼내는 법이 잘 맞아요",
+      "M4": "연락하는 간격이 잘 맞아요",
+      "M1": "앞장서는 역할이 잘 나뉘어요"
+    },
+    "closest": {
+      "M2": "둘 사이에서는 쉬는 날 보내는 법이 제일 가까워요",
+      "M5": "둘 사이에서는 돈 쓰는 기준이 제일 가까워요",
+      "M3": "둘 사이에서는 속마음 꺼내는 법이 제일 가까워요",
+      "M4": "둘 사이에서는 연락하는 간격이 제일 가까워요"
+    },
+    "more": "{count}명 더 보기",
+    "someone": "이름을 안 적은 사람",
+    "inviter": "초대한 사람",
+    "nicknameHint": "초대한 사람에게 이 이름으로 보여요",
+    "guestNotice": "초대한 사람은 내 닉네임과 유형과 둘의 궁합을 다른 친구들 것과 나란히 봐요. 유형과 점수를 거꾸로 맞춰 보면 생년월일을 짐작할 수도 있어요. 같은 링크로 들어온 다른 사람에게는 내 이름이 나오지 않아요. 넣은 정보는 풀이와 궁합을 계산하고 결과를 다시 열 수 있게 하는 데 써요. 결과는 Cloudflare 해외 서버에 3년 동안 보관해요. 지우고 싶으면 지금 쓰는 브라우저로 궁합 화면을 열고 맨 아래에서 지워 주세요. 지우면 초대한 사람도 더는 볼 수 없어요. 다른 사람의 생년월일을 넣을 때는 그 사람에게 먼저 허락을 받아 주세요.",
+    "ownerNotice": "상대의 생년월일은 먼저 허락을 받고 넣어 주세요. 넣은 정보는 풀이와 궁합을 계산하고 결과를 다시 열 수 있게 하는 데 써요. 결과는 Cloudflare 해외 서버에 3년 동안 보관해요. 궁합 링크를 받은 사람은 두 사람의 닉네임과 유형과 궁합을 봐요.",
+    "guestTitle": "나는 누구랑 제일 잘 맞을까요?",
+    "guestBody": "친구들이 내 링크에 생년월일을 넣으면 여행, 쉬는 날, 속마음마다 제일 잘 맞는 사람이 나와요. {name:은} 벌써 들어 있어요.",
+    "guestTell": "{name}에게 이 궁합 보내기",
+    "guestTellUnnamed": "초대한 사람에게 이 궁합 보내기",
+    "guestTellText": "우리 궁합 나왔어요. 같이 봐요.",
+    "guestNote": "{name}도 이 궁합을 볼 수 있어요. 내 링크를 받은 사람은 내 닉네임과 유형과 풀이를 볼 수 있어요. 유형 별명은 태어난 날과 띠로 정해지니 보여 줄 사람에게만 보내 주세요.",
+    "resultButton": "친구들과 궁합 보기",
+    "cardTitle": "나랑 제일 잘\n맞는 사람은?",
+    "deleteMatch": {
+      "summary": "이 궁합만 지우기",
+      "body": "이 사람과 본 궁합을 지워요. 두 사람 모두 더는 볼 수 없어요. 각자의 결과와 다른 사람과 본 궁합은 남아요. 되돌릴 수 없어요.",
+      "submit": "이 궁합 지우기"
+    },
+    "deleteMine": {
+      "summary": "내 결과 지우기"
+    },
+    "home": {
+      "friends": { "title": "이럴 땐 누구랑", "desc": "지금까지 {count}명과 궁합을 봤어요" },
+      "result": { "title": "전에 본 결과", "desc": "이 브라우저에서 만든 결과를 다시 열어요" }
+    },
+    "oneTap": {
+      "notice": "전에 넣은 생년월일로 바로 볼 수 있어요. 초대한 사람은 내 닉네임과 유형과 둘의 궁합을 다른 친구들 것과 나란히 봐요. 유형과 점수로 생년월일을 짐작할 수도 있어요.",
+      "named": "{name}님으로 바로 보기",
+      "unnamed": "양력 {month}월 {day}일생으로 바로 보기",
+      "other": "다른 사람이 볼 거라면 아래에 생년월일을 넣어 주세요."
+    }
+  },
+  "en": {
+    "title": "My go-to person for…",
+    "leadNone": "Send one link to all your friends. Each line fills in as they add their birth dates. Only you can see who's here.",
+    "leadOne": "{name} is the first one here. Send the same link to more friends.",
+    "leadMany": "{count} people so far.",
+    "latest": "Most recent: {name}",
+    "myResult": "See my own reading",
+    "elsewhere": "Your friends are in the browser where you first made this link.",
+    "openOutside": "Open it in your usual browser",
+    "ownLinkAsk": "Is this your own link?",
+    "send": "Send to friends",
+    "copyAria": "Copy link",
+    "linkCopied": "Link copied.",
+    "textCopied": "Text and link copied. Paste them into your chat.",
+    "copyFailed": "Couldn't copy. Press and hold the text below to copy it.",
+    "sendNote": "Friends won't see who else joined. You can see this list only in the browser you're using now.",
+    "slots": {
+      "M2": "a day off",
+      "M5": "spending on a trip",
+      "M3": "opening up",
+      "M4": "keeping in touch",
+      "M1": "deciding where to go"
+    },
+    "slotEmpty": "No one yet",
+    "slotMore": "and {count} more",
+    "slotNoteOne": "As more friends join, you'll see your best match for each.",
+    "slotNote": "Your best match for each, among everyone so far. Below, see what works with each person.",
+    "slotNoteCapped": "Your best match for each, among the latest 200. Below, see what works with each person.",
+    "peopleTitle": "Everyone so far",
+    "fit": {
+      "M2": "You'd spend a day off the same way",
+      "M5": "You see eye to eye on money",
+      "M3": "You open up in the same way",
+      "M4": "You like to keep in touch at the same pace",
+      "M1": "You rarely fight over who leads"
+    },
+    "closest": {
+      "M2": "Between you two, closest on days off",
+      "M5": "Between you two, closest on money",
+      "M3": "Between you two, closest on opening up",
+      "M4": "Between you two, closest on keeping in touch"
+    },
+    "more": "Show {count} more",
+    "someone": "Someone who left no name",
+    "inviter": "The person who invited you",
+    "nicknameHint": "The person who invited you sees this name",
+    "guestNotice": "The person who invited you sees your nickname, your type and this match next to their matches with other friends. Someone could work backward from your type and score to guess your date of birth. Other people who use this link won't see your name. We use what you enter to work out your reading and this match, and to let you reopen them. Results are stored for three years on Cloudflare servers outside Korea. To delete it, open the match page in this same browser and delete it at the bottom. After that, the person who invited you can't see it either. If you enter someone else's date of birth, please get their permission first.",
+    "ownerNotice": "Ask the other person before you enter their birth date. We use what you enter to work out the reading and this match, and to let you reopen them. Results are stored for three years on Cloudflare servers outside Korea. Anyone with the match link can see both nicknames, both types and the match.",
+    "guestTitle": "Who matches you best?",
+    "guestBody": "When friends add their birth dates to your link, you'll see your best match for a trip, a day off and a heart-to-heart. {name} is already in.",
+    "guestTell": "Send this match to {name}",
+    "guestTellUnnamed": "Send this match to the person who invited you",
+    "guestTellText": "Here's our match. Take a look.",
+    "guestNote": "{name} can see this match too. Anyone with your link can see your nickname, type and reading. The nickname under your type comes from your birthday and zodiac animal, so only send the link to people you want to see it.",
+    "resultButton": "Match with friends",
+    "cardTitle": "Who matches\nme best?",
+    "deleteMatch": {
+      "summary": "Delete only this match",
+      "body": "This deletes your match with this person. Neither of you will be able to see it. Both results and your matches with other people stay. This can't be undone.",
+      "submit": "Delete this match"
+    },
+    "deleteMine": {
+      "summary": "Delete my own results"
+    },
+    "home": {
+      "friends": { "title": "My go-to person for…", "desc": "Matched with {count} so far" },
+      "result": { "title": "Your latest reading", "desc": "Open the reading you made in this browser" }
+    },
+    "oneTap": {
+      "notice": "You can use the birth date you entered before. The person who invited you sees your nickname, type, and match next to their other friends. Your type and score could hint at your birth date.",
+      "named": "Continue as {name}",
+      "unnamed": "Use my {date} birthday",
+      "other": "Someone else? Enter a birth date below."
+    }
+  },
+  "ja": {
+    "title": "こんなとき、誰と？",
+    "leadNone": "一つのリンクを友だちみんなに送ってみてください。生年月日を入れた人から名前が入ります。集まった友だちは自分だけに見えます。",
+    "leadOne": "{name}との相性が出ました。同じリンクをほかの友だちにも送ってみてください。",
+    "leadMany": "これまでに{count}人との相性が出ました。",
+    "latest": "いちばん新しい人：{name}",
+    "myResult": "自分の運勢を見る",
+    "elsewhere": "友だちは、リンクを最初に作ったブラウザに集まっています。",
+    "openOutside": "いつものブラウザで開く",
+    "ownLinkAsk": "自分が送ったリンクですか？",
+    "send": "友だちに送る",
+    "copyAria": "リンクをコピー",
+    "linkCopied": "リンクをコピーしました。",
+    "textCopied": "文とリンクをコピーしました。トークに貼り付けてください。",
+    "copyFailed": "コピーできませんでした。下の文を長押ししてコピーしてください。",
+    "sendNote": "友だちには、ほかに誰が見たかは表示されません。集まった人は、今使っているブラウザでだけ見られます。",
+    "slots": {
+      "M2": "休みの日に遊ぶとき",
+      "M5": "旅先でお金を使うとき",
+      "M3": "本音を話すとき",
+      "M4": "連絡を取り合うとき",
+      "M1": "行き先を決めるとき"
+    },
+    "slotEmpty": "まだ空いています",
+    "slotMore": "ほか{count}人",
+    "slotNoteOne": "友だちが増えると、場面ごとにいちばん合う人が出ます。",
+    "slotNote": "相性を見た人の中で、場面ごとにいちばん合う人です。下には、一人ずつ合うところが出ています。",
+    "slotNoteCapped": "最近の200件の中で、場面ごとにいちばん合う人です。下には、一人ずつ合うところが出ています。",
+    "peopleTitle": "相性を見た人",
+    "fit": {
+      "M2": "休みの日の過ごし方が合います",
+      "M5": "お金の使い方が合います",
+      "M3": "本音の出し方が合います",
+      "M4": "連絡のペースが合います",
+      "M1": "引っぱる役がうまく分かれます"
+    },
+    "closest": {
+      "M2": "二人の間では、休みの日の過ごし方がいちばん近いです",
+      "M5": "二人の間では、お金の使い方がいちばん近いです",
+      "M3": "二人の間では、本音の出し方がいちばん近いです",
+      "M4": "二人の間では、連絡のペースがいちばん近いです"
+    },
+    "more": "あと{count}人を見る",
+    "someone": "名前を入れていない人",
+    "inviter": "招待した人",
+    "nicknameHint": "招待した人にはこの名前で見えます",
+    "guestNotice": "招待した人は、あなたのニックネームとタイプと二人の相性を、ほかの友だちとの相性と並べて見ます。タイプと点数から逆算すると、生年月日を推測できることもあります。同じリンクを使ったほかの人に、あなたの名前は表示されません。入力した情報は、占いと相性の計算と、結果をあとで開き直せるようにするために使います。結果はCloudflareの海外サーバーに3年間保管します。消したいときは、今使っているブラウザで相性ページを開き、いちばん下から削除してください。削除すると、招待した人も見られなくなります。ほかの人の生年月日は、その人の許可を得てから入力してください。",
+    "ownerNotice": "相手の生年月日は、先に許可をもらってから入れてください。入力した情報は、占いと相性の計算と、結果をあとで開き直せるようにするために使います。結果はCloudflareの海外サーバーに3年間保管します。相性のリンクを受け取った人は、二人のニックネームとタイプと相性を見られます。",
+    "guestTitle": "自分といちばん合うのは誰？",
+    "guestBody": "友だちが自分のリンクで生年月日を入れると、旅行、休みの日、本音の話ごとにいちばん合う人が出ます。{name}はもう入っています。",
+    "guestTell": "{name}にこの相性を送る",
+    "guestTellUnnamed": "招待した人にこの相性を送る",
+    "guestTellText": "二人の相性が出ました。見てみてください。",
+    "guestNote": "{name}もこの相性を見られます。あなたの招待リンクを受け取った人は、ニックネームとタイプと占いの内容を見られます。タイプの別名は生まれた日と干支で決まるので、見せたい人にだけ送ってください。",
+    "resultButton": "友だちとの相性を見る",
+    "cardTitle": "わたしと一番\n合うのは誰？",
+    "deleteMatch": {
+      "summary": "この相性だけ削除する",
+      "body": "この人との相性を削除します。二人とも見られなくなります。それぞれの結果とほかの人との相性は残ります。元には戻せません。",
+      "submit": "この相性を削除する"
+    },
+    "deleteMine": {
+      "summary": "自分の結果を削除する"
+    },
+    "home": {
+      "friends": { "title": "こんなとき、誰と？", "desc": "これまでに{count}人と相性を見ました" },
+      "result": { "title": "前に見た結果", "desc": "このブラウザで作った結果をもう一度開けます" }
+    },
+    "oneTap": {
+      "notice": "前に入れた生年月日ですぐ見られます。招待した人には、ニックネームとタイプと二人の相性が、ほかの友だちと並んで見えます。タイプと点数から生年月日が推測されることもあります。",
+      "named": "{name}さんとして見る",
+      "unnamed": "{month}月{day}日生まれですぐ見る",
+      "other": "別の人なら、下に生年月日を入れてください。"
+    }
+  },
+  "zh-hant": {
+    "title": "這種時候，跟誰最合？",
+    "leadNone": "把一個連結傳給朋友們吧。每有一個人輸入出生日期，下面就會多一個名字。有哪些朋友看過，只有你看得到。",
+    "leadOne": "你和{name}的合盤出來了。把同一個連結也傳給其他朋友吧。",
+    "leadMany": "到目前為止，你和{count}個人看過合盤。",
+    "latest": "最近一位：{name}",
+    "myResult": "看我的運勢",
+    "elsewhere": "朋友們的合盤，都在你最初建立連結的那個瀏覽器裡。",
+    "openOutside": "用平常的瀏覽器打開",
+    "ownLinkAsk": "這是你自己傳的連結嗎？",
+    "send": "傳給朋友",
+    "copyAria": "複製連結",
+    "linkCopied": "已複製連結。",
+    "textCopied": "已複製文字和連結。請貼到聊天室。",
+    "copyFailed": "無法複製。請長按下面的文字來複製。",
+    "sendNote": "朋友們不會看到還有誰看過。這份名單只會顯示在你現在用的這個瀏覽器。",
+    "slots": {
+      "M2": "放假一起玩",
+      "M5": "旅行時花錢",
+      "M3": "說心裡話",
+      "M4": "平常聯絡",
+      "M1": "決定去哪裡"
+    },
+    "slotEmpty": "還沒有人",
+    "slotMore": "還有{count}人",
+    "slotNoteOne": "等更多朋友加入，每一項都會顯示和你最合的人。",
+    "slotNote": "這是看過合盤的人裡，每一項和你最合的人。下面可以看到你和每個人合得來的地方。",
+    "slotNoteCapped": "這是最近200份合盤裡，每一項和你最合的人。下面可以看到你和每個人合得來的地方。",
+    "peopleTitle": "和你看過合盤的人",
+    "fit": {
+      "M2": "放假的過法很合",
+      "M5": "花錢的標準很合",
+      "M3": "說心裡話的方式很合",
+      "M4": "聯絡的頻率很合",
+      "M1": "一個帶頭，一個配合，剛剛好"
+    },
+    "closest": {
+      "M2": "兩個人最接近的，是放假的過法",
+      "M5": "兩個人最接近的，是花錢的標準",
+      "M3": "兩個人最接近的，是說心裡話的方式",
+      "M4": "兩個人最接近的，是聯絡的頻率"
+    },
+    "more": "再看{count}人",
+    "someone": "沒留名字的人",
+    "inviter": "邀請你的人",
+    "nicknameHint": "邀請你的人會看到這個名字",
+    "guestNotice": "邀請你的人會看到你的暱稱、類型，以及你們兩個人的合盤，而且會和其他朋友的合盤排在一起看。從類型和分數反推，有可能猜出你的出生日期。用同一個連結進來的其他人，不會看到你的名字。你輸入的資料會用來計算解讀和合盤，以及讓你之後能再次打開結果。結果會存放在 Cloudflare 位於韓國境外的伺服器，保存 3 年。想刪除的話，請用現在這個瀏覽器打開合盤頁面，在最下面刪除。刪除後，邀請你的人也無法再看到。輸入別人的出生日期前，請先取得對方同意。",
+    "ownerNotice": "輸入對方的出生日期前，請先取得對方同意。你輸入的資料會用來計算解讀和合盤，以及讓你之後能再次打開結果。結果會存放在 Cloudflare 位於韓國境外的伺服器，保存 3 年。收到合盤連結的人，會看到兩個人的暱稱、類型和合盤。",
+    "guestTitle": "你跟誰最合？",
+    "guestBody": "朋友用你的連結輸入出生日期後，你就能看到旅行、放假、說心裡話時，分別是誰和你最合。{name}已經在裡面了。",
+    "guestTell": "把這份合盤傳給{name}",
+    "guestTellUnnamed": "把這份合盤傳給邀請你的人",
+    "guestTellText": "我們的合盤出來了，一起看吧。",
+    "guestNote": "{name}也看得到這份合盤。收到你的連結的人，會看到你的暱稱、類型和解讀。類型的別名是依出生日期和生肖決定的，請只傳給你願意讓他看的人。",
+    "resultButton": "和朋友看合盤",
+    "cardTitle": "我和你\n合不合？",
+    "deleteMatch": {
+      "summary": "只刪除這份合盤",
+      "body": "這會刪除你和這個人的合盤，兩個人都再也看不到。你們各自的結果，以及和其他人的合盤都會留著。刪除後無法復原。",
+      "submit": "刪除這份合盤"
+    },
+    "deleteMine": {
+      "summary": "刪除我的結果"
+    },
+    "home": {
+      "friends": { "title": "這種時候，跟誰最合？", "desc": "到目前為止，和{count}個人看過合盤" },
+      "result": { "title": "之前看過的結果", "desc": "再次打開在這個瀏覽器建立的結果" }
+    },
+    "oneTap": {
+      "notice": "可以用之前輸入的出生日期直接看。邀請你的人會看到你的暱稱、類型，以及你們兩個人的合盤，而且會和其他朋友的合盤排在一起看。從類型和分數，也有可能猜出你的出生日期。",
+      "named": "用{name}的資料直接看",
+      "unnamed": "用國曆{date}的生日直接看",
+      "other": "如果是別人要看，請在下面輸入出生日期。"
+    }
+  },
+  "th": {
+    "title": "เรื่องนี้ต้องใคร",
+    "leadNone": "ส่งลิงก์เดียวนี้ให้เพื่อนหลาย ๆ คน พอเพื่อนใส่วันเกิด ชื่อก็จะขึ้นทีละคน มีแค่คุณที่เห็นว่ามีใครบ้าง",
+    "leadOne": "ดูดวงสมพงษ์กับ{name}แล้ว ส่งลิงก์เดียวกันให้เพื่อนคนอื่นด้วยนะ",
+    "leadMany": "ตอนนี้ดูดวงสมพงษ์กับ {count} คนแล้ว",
+    "latest": "คนล่าสุด: {name}",
+    "myResult": "ดูดวงของฉัน",
+    "elsewhere": "รายชื่อเพื่อนอยู่ในเบราว์เซอร์ที่คุณใช้สร้างลิงก์ครั้งแรก",
+    "openOutside": "เปิดในเบราว์เซอร์ที่ใช้ประจำ",
+    "ownLinkAsk": "นี่คือลิงก์ที่คุณส่งเองหรือเปล่า",
+    "send": "ส่งให้เพื่อน",
+    "copyAria": "คัดลอกลิงก์",
+    "linkCopied": "คัดลอกลิงก์แล้ว",
+    "textCopied": "คัดลอกข้อความและลิงก์แล้ว เอาไปวางในแชตได้เลย",
+    "copyFailed": "คัดลอกไม่สำเร็จ กดค้างที่ข้อความด้านล่างเพื่อคัดลอก",
+    "sendNote": "เพื่อน ๆ จะไม่เห็นว่ามีใครดูบ้าง รายชื่อนี้เห็นได้เฉพาะในเบราว์เซอร์ที่คุณใช้อยู่ตอนนี้",
+    "slots": {
+      "M2": "เที่ยวเล่นวันหยุด",
+      "M5": "ใช้เงินตอนไปเที่ยว",
+      "M3": "คุยเรื่องในใจ",
+      "M4": "ทักหากัน",
+      "M1": "เลือกว่าจะไปไหน"
+    },
+    "slotEmpty": "ยังไม่มีใคร",
+    "slotMore": "และอีก {count} คน",
+    "slotNoteOne": "พอมีเพื่อนเข้ามาเพิ่ม แต่ละเรื่องจะขึ้นชื่อคนที่เข้ากับคุณที่สุด",
+    "slotNote": "ชื่อที่ขึ้นคือคนที่เข้ากับคุณที่สุดในแต่ละเรื่อง จากทุกคนที่ดูดวงสมพงษ์กับคุณ ด้านล่างมีบอกว่าแต่ละคนเข้ากับคุณตรงไหน",
+    "slotNoteCapped": "ชื่อที่ขึ้นคือคนที่เข้ากับคุณที่สุดในแต่ละเรื่อง จากผล 200 รายการล่าสุด ด้านล่างมีบอกว่าแต่ละคนเข้ากับคุณตรงไหน",
+    "peopleTitle": "คนที่ดูดวงสมพงษ์กับคุณ",
+    "fit": {
+      "M2": "วิธีใช้วันหยุดเข้ากันดี",
+      "M5": "วิธีใช้เงินเข้ากันดี",
+      "M3": "วิธีพูดเรื่องในใจเข้ากันดี",
+      "M4": "ติดต่อกันถี่พอ ๆ กัน",
+      "M1": "คนหนึ่งนำ อีกคนตาม ลงตัวพอดี"
+    },
+    "closest": {
+      "M2": "เรื่องที่คุณสองคนใกล้เคียงกันที่สุดคือวิธีใช้วันหยุด",
+      "M5": "เรื่องที่คุณสองคนใกล้เคียงกันที่สุดคือวิธีใช้เงิน",
+      "M3": "เรื่องที่คุณสองคนใกล้เคียงกันที่สุดคือวิธีพูดเรื่องในใจ",
+      "M4": "เรื่องที่คุณสองคนใกล้เคียงกันที่สุดคือความถี่ในการติดต่อ"
+    },
+    "more": "ดูอีก {count} คน",
+    "someone": "คนที่ไม่ได้ใส่ชื่อ",
+    "inviter": "คนที่ชวนคุณ",
+    "nicknameHint": "คนที่ชวนคุณจะเห็นชื่อนี้",
+    "guestNotice": "คนที่ชวนคุณจะเห็นชื่อเล่นและประเภทของคุณ รวมถึงผลดวงสมพงษ์ของทั้งสองคน เรียงเทียบกับของเพื่อนคนอื่น ๆ\nถ้าไล่ย้อนจากประเภทและคะแนน ก็อาจเดาวันเดือนปีเกิดของคุณได้\nคนอื่นที่เข้ามาจากลิงก์เดียวกันจะไม่เห็นชื่อของคุณ\nข้อมูลที่กรอกใช้เพื่อคำนวณคำทำนายและดวงสมพงษ์ และเพื่อให้เปิดผลดูอีกครั้งได้\nผลลัพธ์จะเก็บไว้บนเซิร์ฟเวอร์ของ Cloudflare นอกประเทศเกาหลีเป็นเวลา 3 ปี\nถ้าอยากลบ ให้เปิดหน้าดวงสมพงษ์ด้วยเบราว์เซอร์ที่ใช้อยู่ตอนนี้ แล้วลบที่ด้านล่างสุดของหน้า\nเมื่อลบแล้ว คนที่ชวนคุณก็จะดูไม่ได้อีก\nถ้าจะกรอกวันเกิดของคนอื่น โปรดขออนุญาตเจ้าตัวก่อน",
+    "ownerNotice": "โปรดขออนุญาตอีกฝ่ายก่อนกรอกวันเดือนปีเกิดของเขา\nข้อมูลที่กรอกใช้เพื่อคำนวณคำทำนายและดวงสมพงษ์ และเพื่อให้เปิดผลดูอีกครั้งได้\nผลลัพธ์จะเก็บไว้บนเซิร์ฟเวอร์ของ Cloudflare นอกประเทศเกาหลีเป็นเวลา 3 ปี\nคนที่ได้รับลิงก์ดวงสมพงษ์จะเห็นชื่อเล่นและประเภทของทั้งสองคน พร้อมผลดวงสมพงษ์",
+    "guestTitle": "ใครเข้ากับคุณที่สุด",
+    "guestBody": "เมื่อเพื่อนใส่วันเดือนปีเกิดในลิงก์ของคุณ คุณจะเห็นว่าใครเข้ากับคุณที่สุด ทั้งเรื่องไปเที่ยว วันหยุด และเรื่องในใจ ตอนนี้มี{name}อยู่ในนั้นแล้ว",
+    "guestTell": "ส่งดวงสมพงษ์นี้ให้{name}",
+    "guestTellUnnamed": "ส่งดวงสมพงษ์นี้ให้คนที่ชวนคุณ",
+    "guestTellText": "ดวงสมพงษ์ของเราออกแล้ว มาดูด้วยกันนะ",
+    "guestNote": "{name}ก็ดูดวงสมพงษ์นี้ได้ด้วย คนที่ได้รับลิงก์ของคุณจะเห็นชื่อเล่น ประเภท และคำทำนายของคุณ ฉายาของประเภทตั้งจากวันเกิดและปีนักษัตร จึงควรส่งให้เฉพาะคนที่อยากให้ดู",
+    "resultButton": "ดูดวงสมพงษ์กับเพื่อน",
+    "cardTitle": "เพื่อนคนไหน\nเข้ากับฉันที่สุด",
+    "deleteMatch": {
+      "summary": "ลบเฉพาะดวงสมพงษ์นี้",
+      "body": "จะลบผลดวงสมพงษ์ที่คุณดูกับคนนี้ ทั้งสองคนจะดูผลนี้ไม่ได้อีก ผลของแต่ละคนและดวงสมพงษ์ที่ดูกับคนอื่นยังอยู่ ลบแล้วกู้คืนไม่ได้",
+      "submit": "ลบดวงสมพงษ์นี้"
+    },
+    "deleteMine": {
+      "summary": "ลบผลของฉัน"
+    },
+    "home": {
+      "friends": { "title": "เรื่องนี้ต้องใคร", "desc": "ดูดวงสมพงษ์กับ {count} คนแล้ว" },
+      "result": { "title": "ผลที่เคยดู", "desc": "เปิดผลที่สร้างในเบราว์เซอร์นี้ดูอีกครั้ง" }
+    },
+    "oneTap": {
+      "notice": "ดูได้ทันทีด้วยวันเดือนปีเกิดที่เคยใส่ไว้ คนที่ชวนคุณจะเห็นชื่อเล่นและประเภทของคุณ รวมถึงผลดวงสมพงษ์ของทั้งสองคน เรียงเทียบกับของเพื่อนคนอื่น ๆ ประเภทและคะแนนอาจทำให้เดาวันเดือนปีเกิดของคุณได้",
+      "named": "ดูเลยในชื่อ {name}",
+      "unnamed": "ดูเลยด้วยวันเกิด {date}",
+      "other": "ถ้าคนอื่นจะเป็นคนดู ใส่วันเดือนปีเกิดด้านล่างได้เลย"
+    }
+  },
+  "vi": {
+    "title": "Lúc nào thì hợp với ai?",
+    "leadNone": "Gửi cùng một link cho nhiều bạn bè nhé. Mỗi khi có người nhập ngày sinh, tên người đó sẽ hiện ở đây. Chỉ mình bạn thấy danh sách này.",
+    "leadOne": "{name} đã xem hợp đôi với bạn rồi. Gửi link này cho các bạn khác nữa nhé.",
+    "leadMany": "Đến giờ đã có {count} người xem hợp đôi với bạn.",
+    "latest": "Mới nhất: {name}",
+    "myResult": "Xem vận của tôi",
+    "elsewhere": "Danh sách bạn bè nằm ở trình duyệt bạn dùng để tạo link lần đầu.",
+    "openOutside": "Mở bằng trình duyệt bạn hay dùng",
+    "ownLinkAsk": "Đây là link bạn gửi à?",
+    "send": "Gửi cho bạn bè",
+    "copyAria": "Sao chép link",
+    "linkCopied": "Đã sao chép link.",
+    "textCopied": "Đã sao chép lời nhắn và link. Dán vào khung chat nhé.",
+    "copyFailed": "Chưa sao chép được. Hãy nhấn giữ đoạn chữ bên dưới để sao chép.",
+    "sendNote": "Bạn bè sẽ không thấy những ai đã xem. Danh sách này chỉ hiện trên trình duyệt bạn đang dùng.",
+    "slots": {
+      "M2": "Đi chơi ngày nghỉ",
+      "M5": "Tiêu tiền khi du lịch",
+      "M3": "Nói ra lòng mình",
+      "M4": "Nhắn tin qua lại",
+      "M1": "Quyết định đi đâu"
+    },
+    "slotEmpty": "Chưa có ai",
+    "slotMore": "và {count} người nữa",
+    "slotNoteOne": "Khi có thêm bạn bè, bạn sẽ thấy ai hợp với mình nhất ở từng mục.",
+    "slotNote": "Trong những người đã xem hợp đôi với bạn, đây là người hợp với bạn nhất ở từng mục. Bên dưới là chỗ hợp nhau giữa bạn và từng người.",
+    "slotNoteCapped": "Trong 200 kết quả gần nhất, đây là người hợp với bạn nhất ở từng mục. Bên dưới là chỗ hợp nhau giữa bạn và từng người.",
+    "peopleTitle": "Những người đã xem hợp đôi với bạn",
+    "fit": {
+      "M2": "Hợp nhau ở cách trải qua ngày nghỉ",
+      "M5": "Hợp nhau ở cách tiêu tiền",
+      "M3": "Hợp nhau ở cách nói ra lòng mình",
+      "M4": "Hợp nhau ở nhịp liên lạc",
+      "M1": "Một người thích dẫn dắt, một người thoải mái đi theo"
+    },
+    "closest": {
+      "M2": "Hai bạn gần nhau nhất ở cách trải qua ngày nghỉ",
+      "M5": "Hai bạn gần nhau nhất ở cách tiêu tiền",
+      "M3": "Hai bạn gần nhau nhất ở cách nói ra lòng mình",
+      "M4": "Hai bạn gần nhau nhất ở nhịp liên lạc"
+    },
+    "more": "Xem thêm {count} người",
+    "someone": "Người không để lại tên",
+    "inviter": "Người mời bạn",
+    "nicknameHint": "Người mời bạn sẽ thấy tên này",
+    "guestNotice": "Người mời bạn sẽ thấy biệt danh, kiểu người của bạn và kết quả hợp đôi của hai người, đặt cạnh kết quả của họ với những bạn bè khác. Nếu suy ngược từ kiểu người và điểm số, người khác cũng có thể đoán ra ngày sinh của bạn. Những người khác vào bằng cùng link này sẽ không thấy tên bạn. Thông tin bạn nhập được dùng để tính luận giải và kết quả hợp đôi, và để mở lại kết quả. Kết quả được lưu 3 năm trên máy chủ Cloudflare ngoài Hàn Quốc. Nếu muốn xóa, hãy mở trang kết quả hợp đôi bằng chính trình duyệt bạn đang dùng rồi xóa ở cuối trang. Sau khi bạn xóa, người mời bạn cũng không xem được nữa. Nếu nhập ngày sinh của người khác, hãy xin phép họ trước.",
+    "ownerNotice": "Hãy xin phép người kia trước khi nhập ngày sinh của họ. Thông tin bạn nhập được dùng để tính luận giải và kết quả hợp đôi, và để mở lại kết quả. Kết quả được lưu 3 năm trên máy chủ Cloudflare ngoài Hàn Quốc. Người nhận link kết quả hợp đôi sẽ thấy biệt danh, kiểu người của cả hai và kết quả hợp đôi.",
+    "guestTitle": "Ai hợp với mình nhất nhỉ?",
+    "guestBody": "Khi bạn bè nhập ngày sinh qua link của bạn, bạn sẽ thấy ai hợp với mình nhất lúc đi du lịch, vào ngày nghỉ hay khi nói ra lòng mình. {name} đã có sẵn trong đó rồi.",
+    "guestTell": "Gửi kết quả này cho {name}",
+    "guestTellUnnamed": "Gửi kết quả này cho người mời bạn",
+    "guestTellText": "Có kết quả hợp đôi của tụi mình rồi. Cùng xem nhé.",
+    "guestNote": "{name} cũng xem được kết quả hợp đôi này. Người nhận link của bạn sẽ thấy biệt danh, kiểu người và phần luận giải của bạn. Tên riêng của kiểu người được đặt từ ngày sinh và con giáp, nên chỉ gửi link cho người bạn muốn cho xem.",
+    "resultButton": "Xem hợp đôi với bạn bè",
+    "cardTitle": "Ai hợp với\nmình nhất?",
+    "deleteMatch": {
+      "summary": "Chỉ xóa kết quả hợp đôi này",
+      "body": "Kết quả hợp đôi giữa bạn và người này sẽ bị xóa. Cả hai đều không xem được nữa. Kết quả riêng của mỗi người và kết quả hợp đôi với những người khác vẫn còn. Đã xóa thì không khôi phục được.",
+      "submit": "Xóa kết quả hợp đôi này"
+    },
+    "deleteMine": {
+      "summary": "Xóa kết quả của tôi"
+    },
+    "home": {
+      "friends": { "title": "Lúc nào thì hợp với ai?", "desc": "Đến giờ đã xem hợp đôi với {count} người" },
+      "result": { "title": "Kết quả đã xem trước đây", "desc": "Mở lại kết quả bạn đã tạo trên trình duyệt này" }
+    },
+    "oneTap": {
+      "notice": "Bạn có thể xem ngay bằng ngày sinh đã nhập trước đây. Người mời bạn sẽ thấy biệt danh, kiểu người của bạn và kết quả hợp đôi của hai người, đặt cạnh kết quả của họ với những bạn bè khác. Từ kiểu người và điểm số, người khác cũng có thể đoán ra ngày sinh của bạn.",
+      "named": "Xem ngay với tên {name}",
+      "unnamed": "Xem ngay với ngày sinh {date}",
+      "other": "Nếu người xem là người khác, hãy nhập ngày sinh bên dưới."
+    }
+  }
+}

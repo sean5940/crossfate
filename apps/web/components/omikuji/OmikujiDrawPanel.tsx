@@ -28,11 +28,12 @@ import { KR_BODY, KR_BRAND, KR_CAPTION, KR_LABEL, KR_PRIMARY_BUTTON, KrIcon } fr
 import { Button } from "@/components/ui/Button";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { publicPath } from "@/i18n/public-path";
+import { kstDateKey, type DateKey } from "@/server/fortune-calendar/kst-period";
 import type { OmikujiLocale } from "@/server/omikuji/paths";
 
 import { STICK_NUMBER_SLOT, drawCopyFrom, type OmikujiDrawTexts } from "./client-texts";
 import { OMIKUJI_BOX_LOADING_KO, stickNumberLabel, type OmikujiBoxState, type OmikujiDrawCopy } from "./copy";
-import { postDraw, rememberFreshDraw } from "./draw-client";
+import { latestRemaining, postDraw, rememberFreshDraw, rememberRemaining } from "./draw-client";
 import { STAGE_MOTION, drawStageReducer, initialDrawStage, pullDurationMs, resultEffectsDue, shakeEndDelayMs, type DrawStageState } from "./draw-stage";
 import {
   drawPageReducer,
@@ -68,6 +69,8 @@ import { uxKeyE20261119I2 } from "./ux-key";
 export interface OmikujiDrawPanelProps {
   remaining: number;
   lastResultPath: string | null;
+  /** 서버가 이 화면을 그린 날이다. 오늘이 아니면 미리 받아 둔 어제 화면이라 다시 받는다. */
+  kstDay?: DateKey;
   copy: OmikujiDrawCopy;
   /** 산통을 받는 동안의 글과 `{n}` 자리를 둔 막대 번호 틀 글이다. 주지 않으면 한국어다. */
   boxLoading?: string;
@@ -106,6 +109,12 @@ export const AUDIO_CLOSE_DELAY_MS = 1000;
 
 /** 장면 아래와 조절 조각에 놓는 보조 글이다. */
 const mutedNote = `${KR_LABEL} text-(--kr-text-muted)`;
+
+/**
+ * 「흔들기 시작」 과 흔드는 동안의 안내가 놓이는 자리다. 한 단 폭에서는 조절 조각에서 떠올라 장면 칸의 바닥, 산통 밑의 빈자리에 얹힌다.
+ * 그래야 처음 온 휴대폰의 첫 화면에 들어온다. 읽는 차례는 그대로다. `mb-8` 은 조각 솔기 2, 두 묶음 사이 16, 장면 솔기 2, 칸 안 여백 12 다.
+ */
+const SCENE_DOCK = "max-[1100px]:absolute max-[1100px]:bottom-full max-[1100px]:left-1/2 max-[1100px]:mb-8 max-[1100px]:w-[min(270px,100%-28px)] max-[1100px]:-translate-x-1/2";
 
 /** 경고 한 줄이다. 어두운 판에서는 글을 밝게 두고 테두리로 가른다. */
 const alertNote = `${KR_LABEL} flex gap-2 border-[1.5px] border-(--kr-somok) p-3 text-(--kr-somok) dark:border-(--kr-hongwha) dark:text-(--kr-mosi)`;
@@ -151,10 +160,17 @@ const BOX_STATE: Readonly<Record<DrawPhase, OmikujiBoxState>> = {
 };
 
 export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
-  const { copy, locale = "ko", endpoint, sound, storage, nav, children } = props;
+  const { copy, locale = "ko", kstDay, endpoint, sound, storage, nav, children } = props;
   const { boxLoading = OMIKUJI_BOX_LOADING_KO, stickNumber = stickNumberLabel(STICK_NUMBER_SLOT) } = props;
   const router = useRouter();
-  const [state, dispatch] = useReducer(panelReducer, undefined, () => initialDrawPageState(props.remaining, props.lastResultPath));
+  const [state, dispatch] = useReducer(panelReducer, undefined, () => {
+    const { remaining, lastResultPath } = latestRemaining(props, kstDay ?? kstDateKey(new Date()), locale);
+    return initialDrawPageState(remaining, lastResultPath);
+  });
+  // 메뉴가 자정 전에 미리 받아 둔 화면이면 오늘 것을 다시 받는다. 화면이 판에 날짜를 `key` 로 달아 새로 시작한다.
+  useEffect(() => {
+    if (kstDay !== undefined && kstDay !== kstDateKey(new Date())) router.refresh();
+  }, [kstDay, router]);
   // 응답을 기다리는 요청이 있으면 다시 그려져도 두 번 보내지 않는다(개발 모드의 효과 두 번 실행 포함).
   const sending = useRef(false);
   const [soundOn, setSoundOn] = useState(false);
@@ -353,6 +369,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
         const { kstDay, drawIndex, remaining, resultPath, visit, stickNo: no } = result.body;
         const issue = { requestKey, entry: { kstDay, drawIndex, input, visit }, resultPath: publicPath(locale, resultPath), remaining, stickNo: no ?? null };
         pendingIssue.current = issue;
+        rememberRemaining({ kstDay, remaining, lastResultPath: remaining === 0 ? resultPath : null });
         if (boxModeRef.current && playBoxFlip(issue)) return;
         // SVG 판: 소리·진동·남은 횟수와 이동은 연출이 결과 단계에 닿은 뒤에 한다(아래 done 효과, ADR-0050 2.2).
         if (boxModeRef.current) {
@@ -364,8 +381,11 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
       }
       sending.current = false;
       stageDispatch({ type: "response_failed" });
-      if (result.kind === "exhausted") dispatch({ event: { type: "exhausted", lastResultPath: publicPath(locale, result.body.lastResultPath) } });
-      else dispatch({ event: { type: result.kind } });
+      if (result.kind === "exhausted") {
+        const { kstDay, lastResultPath } = result.body;
+        rememberRemaining({ kstDay, remaining: 0, lastResultPath });
+        dispatch({ event: { type: "exhausted", lastResultPath: publicPath(locale, lastResultPath) } });
+      } else dispatch({ event: { type: result.kind } });
     });
   }, [state.phase, state.requestKey, state.input, endpoint, locale, reducedMotion, playBoxFlip, tiltHistory]);
 
@@ -497,8 +517,8 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
     >
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
         {children}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p data-ux-key={uxKeyE20261119I2("01", "remaining")} className={`${KR_LABEL} bg-(--kr-piece-2) px-3 py-2`}>
+        <div className="flex items-center justify-between gap-2">
+          <p data-ux-key={uxKeyE20261119I2("01", "remaining")} className={`${KR_LABEL} flex min-h-9.5 items-center bg-(--kr-piece-2) px-3 py-0.5`}>
             {copy.remaining(state.remaining as 0 | 1 | 2 | 3)}
           </p>
           {phase !== "exhausted" && <SoundToggle label={copy.soundToggle} on={soundOn} onChange={onSoundChange} />}
@@ -571,7 +591,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
                   </div>
 
                   {phase === "shaking" && (
-                    <p data-ux-key={`${UX}shake_prompt`} aria-live="polite" className={`${KR_BODY} font-bold`}>
+                    <p data-ux-key={`${UX}shake_prompt`} aria-live="polite" className={`${KR_BODY} ${SCENE_DOCK} text-center font-bold max-[1100px]:text-(--kr-ottchil) min-[1100px]:text-left`}>
                       {copy.shakePrompt}
                     </p>
                   )}
@@ -584,7 +604,13 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
 
                   {canShake && (
                     <div className="grid gap-2">
-                      <Button uxKey={uxKeyE20261119I2("01", "shake_start")} disabled={phase === "loading"} onClick={startShaking}>
+                      <Button
+                        uxKey={uxKeyE20261119I2("01", "shake_start")}
+                        disabled={phase === "loading"}
+                        onClick={startShaking}
+                        // 번호가 나오면 아래 조각이 밀려 단추가 번호를 덮는다. 곧 결과로 넘어가므로 숨긴다.
+                        className={`${SCENE_DOCK} ${stickNo !== null ? "max-[1100px]:invisible" : ""}`}
+                      >
                         {copy.shakeStart}
                       </Button>
                       <p data-ux-key={`${UX}permission_note`} className={mutedNote}>

@@ -23,7 +23,7 @@
   "numPersonalYearOf": "เลขปีส่วนตัวของปี {year}: {n} {name}",
   "matchPair": "{axis} {a} เทียบกับ {b}",
   "matchSep": " · ",
-  "summarySaju": "{pillars} · เจ้าชะตา {stem} (ธาตุ{element})",
+  "summarySaju": "{pillars} · ดิถี {stem} (ธาตุ{element})",
   "summaryThai": "เกิด{day} · {planet} · {keyword}",
   "summaryWestern": "ดวงอาทิตย์ {sun} · ดวงจันทร์ {moon}{asc}",
   "summaryWesternAsc": " · ลัคนา {sign}",

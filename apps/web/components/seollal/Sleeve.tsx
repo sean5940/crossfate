@@ -16,7 +16,7 @@ const CELLS = 10;
 const CUFF = CELL * CELLS;
 const LINING = 970;
 /** 위는 곧고 아래는 배래처럼 부르다 소맷부리로 좁아진다. */
-const SHAPE = "M2 2H998V74H940C880 76 850 104 770 130C640 172 290 178 2 100Z";
+const SHAPE = "M2 2H998V83H940C880 85 850 110 770 132C640 172 290 178 2 100Z";
 const CLIP = "seollal-sleeve";
 
 /** 이웃한 칸끼리 색이 겹치지 않는 차례다. 셋째 칸이 설날이다. */
@@ -37,11 +37,13 @@ const SEAM = "stroke-(--kr-seam-day) dark:stroke-(--kr-ink-muted)";
 const SEOLLAL_CELL = 2;
 /** 춘절인 6일 칸의 가운데다. 폭에 대한 백분율이다. */
 const CHINA_AT = (1.5 * CELL * 100) / VIEW_WIDTH;
+/** 낮은 휴대폰에서는 소매를 낮춰 첫 화면에 보내기 단추까지 보인다. 이보다 낮추면 끝 칸의 셋째 줄이 배래에 닿는다. */
+const HEIGHT = "h-[164px] max-[1100px]:supports-[height:1svh]:h-[clamp(140px,calc(100svh-524px),164px)]";
 
 export function Sleeve({ cells, names, china }: { cells: readonly SleeveCell[]; names: readonly (string | null)[]; china: string }): JSX.Element {
   return (
-    <div aria-hidden="true" data-ux-key="ux.seollal.01.sleeve" className="relative h-[164px] max-w-[640px] print:hidden">
-      <svg viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`} preserveAspectRatio="none" className="absolute inset-x-0 top-0 h-[164px] w-full">
+    <div aria-hidden="true" data-ux-key="ux.seollal.01.sleeve" className={`relative ${HEIGHT} max-w-[640px] print:hidden`}>
+      <svg viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`} preserveAspectRatio="none" className="absolute inset-0 size-full">
         <clipPath id={CLIP}>
           <path d={SHAPE} />
         </clipPath>
@@ -70,8 +72,8 @@ export function Sleeve({ cells, names, china }: { cells: readonly SleeveCell[]; 
           );
         })}
       </div>
-      <span className="absolute top-[122px] h-4 w-0.5 -translate-x-1/2 bg-(--kr-text)" style={{ left: `${CHINA_AT}%` }} />
-      <p className={`${KR_CAPTION} absolute top-[142px] whitespace-nowrap`} style={{ left: `max(0px, calc(${CHINA_AT}% - 54px))` }}>
+      <span className="absolute top-[74.4%] h-4 w-0.5 -translate-x-1/2 bg-(--kr-text)" style={{ left: `${CHINA_AT}%` }} />
+      <p className={`${KR_CAPTION} absolute top-[86.6%] whitespace-nowrap`} style={{ left: `max(0px, calc(${CHINA_AT}% - 54px))` }}>
         {china}
       </p>
     </div>

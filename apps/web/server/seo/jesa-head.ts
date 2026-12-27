@@ -2,9 +2,10 @@
 import type { Metadata } from "next";
 
 import { frameCopy } from "@/components/ui/frame-copy";
-import { JESA_UPDATED } from "@/content/jesa/entry";
-import { jesaTexts, type JesaPageKind } from "@/content/jesa/seo";
-import type { JesaLocale } from "@/i18n/jesa-locales";
+import { JESA_UPDATED, JIBANG_UPDATED } from "@/content/jesa/entry";
+import { jesaPageTexts } from "@/content/jesa/page-texts";
+import type { JesaPageKind, JesaTexts } from "@/content/jesa/seo";
+import type { JibangLocale } from "@/i18n/jesa-locales";
 
 import { alternatesMetadata } from "./alternates";
 import { breadcrumbJsonLdBlock, webPageJsonLdBlock } from "./page-json-ld";
@@ -12,15 +13,16 @@ import { publicPageTitle } from "./page-seo";
 import { findPublicPage, type PublicPage } from "./public-pages";
 import { sharePreview } from "./share-cards";
 
-function pageOf(kind: JesaPageKind): PublicPage {
+function pageOf(kind: JesaPageKind, locale: JibangLocale): { page: PublicPage; texts: JesaTexts } {
   const page = findPublicPage(kind);
-  if (!page) throw new Error(`${kind} 가 공개 페이지 등록표에 없습니다`);
-  return page;
+  const texts = jesaPageTexts(kind, locale);
+  if (!page || !texts) throw new Error(`${kind} 의 ${locale} 판이 공개 페이지 등록표에 없습니다`);
+  return { page, texts };
 }
 
-export function jesaMetadata(kind: JesaPageKind, locale: JesaLocale): Metadata {
-  const page = pageOf(kind);
-  const { description, shareTitle } = jesaTexts(kind, locale);
+export function jesaMetadata(kind: JesaPageKind, locale: JibangLocale): Metadata {
+  const { page, texts } = pageOf(kind, locale);
+  const { description, shareTitle } = texts;
   return {
     title: publicPageTitle(page, locale),
     description,
@@ -29,11 +31,11 @@ export function jesaMetadata(kind: JesaPageKind, locale: JesaLocale): Metadata {
   };
 }
 
-export function jesaJsonLd(kind: JesaPageKind, locale: JesaLocale): readonly string[] {
-  const page = pageOf(kind);
-  const { heading, description } = jesaTexts(kind, locale);
+export function jesaJsonLd(kind: JesaPageKind, locale: JibangLocale): readonly string[] {
+  const { page, texts } = pageOf(kind, locale);
+  const { heading, description } = texts;
   return [
-    webPageJsonLdBlock(page, locale, description, heading, JESA_UPDATED),
+    webPageJsonLdBlock(page, locale, description, heading, kind === "jesa_jibang" ? JIBANG_UPDATED : JESA_UPDATED),
     breadcrumbJsonLdBlock(page, locale, frameCopy(locale).brand, heading),
   ].filter((block) => block !== null);
 }

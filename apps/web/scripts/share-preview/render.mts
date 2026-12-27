@@ -18,6 +18,7 @@ import satori from "satori";
 import type { SatoriOptions } from "satori";
 import sharp from "sharp";
 
+import { koreanNameTexts } from "../../content/korean-name/index.ts";
 import { getMessages } from "../../i18n/messages.ts";
 import { findGuide, SYSTEM_SLUGS } from "../../lib/systemGuide.ts";
 import type { SiteLocale } from "../../server/seo/locales.ts";
@@ -25,7 +26,7 @@ import { SHARE_PREVIEW_SIZE, shareTagline } from "../../server/seo/share-card.ts
 import type { ShareCard } from "../../server/seo/share-card.ts";
 import { runAsEntry } from "../ops/ops-cli.ts";
 import type { OpsResult } from "../ops/ops-cli.ts";
-import { ART_WIDTH, box, COLOR, drawArt, GANJI_FAMILY, SEAM } from "./art.mts";
+import { ART_WIDTH, box, clocksSheet, COLOR, drawArt, GANJI_FAMILY, SEAM } from "./art.mts";
 import type { Box } from "./art.mts";
 import { listShareCards, maxBytesOf } from "./cards.ts";
 import type { ShareCardFile, ShareManifest } from "./cards.ts";
@@ -49,12 +50,12 @@ const TITLE = { width: 628, height: 336, sizes: [124, 112, 100, 92, 84, 76, 70, 
 
 type Fonts = SatoriOptions["fonts"];
 
-/** 줄이 낱말 가운데서 끊기지 않게 나눈 조각이다. 띄어쓰기가 없는 언어는 사전으로 낱말을 찾는다. */
-function wordsOf(text: string, locale: SiteLocale): string[] {
+/** 줄이 낱말 가운데서 끊기지 않게 나눈 조각이다. 띄어쓰기가 없는 언어는 사전으로 낱말을 찾는다. `kept` 는 사전에 없어도 떼지 않을 말이다. */
+function wordsOf(text: string, locale: SiteLocale, kept: readonly string[] = []): string[] {
   if (locale === "ko" || locale === "en" || locale === "vi") return text.split(" ");
   const words: string[] = [];
   let open = "";
-  for (const { segment, isWordLike } of segmentsOf(text, locale)) {
+  for (const { segment, isWordLike } of segmentsOf(text, locale, kept)) {
     const last = words.length - 1;
     if (/^[\p{Ps}\p{Pi}]$/u.test(segment)) open = segment;
     // 여는 괄호 뒤의 조각은 앞말에 붙이지 않는다. 붙이면 괄호가 그 뒤로 밀린다.
@@ -71,8 +72,8 @@ function wordsOf(text: string, locale: SiteLocale): string[] {
 const THAI_NAMES = ["ปาจื้อ", "เลขศาสตร์", "เลขชีวิต", "ตะวันตก", "เปิดร้าน"];
 
 /** 사전에 없어 갈리는 말(체계 이름, 삼재, 음력설, 일간, 일본어 새해 인사의 첫 낱말)은 통째로 한 조각이다. */
-function segmentsOf(text: string, locale: SiteLocale): { segment: string; isWordLike: boolean }[] {
-  const names = locale === "th" ? THAI_NAMES : [...SYSTEM_SLUGS.flatMap((slug) => findGuide(locale, slug)?.name ?? []), "\u4e09\u707d", "\u65e7\u6b63\u6708", "\u65e5\u5e72", "あけまして"];
+function segmentsOf(text: string, locale: SiteLocale, kept: readonly string[]): { segment: string; isWordLike: boolean }[] {
+  const names = locale === "th" ? [...THAI_NAMES, ...kept] : [...SYSTEM_SLUGS.flatMap((slug) => findGuide(locale, slug)?.name ?? []), "\u4e09\u707d", "\u65e7\u6b63\u6708", "\u65e5\u5e72", "あけまして"];
   const dictionary = new Intl.Segmenter(locale === "zh-hant" ? "zh-Hant" : locale, { granularity: "word" });
   const parts = text.split(new RegExp(`(${names.join("|")})`, "u"));
   return parts.flatMap((part) =>
@@ -88,7 +89,7 @@ function sticksTo(before: string, segment: string, locale: SiteLocale): boolean 
   return locale === "th" && before.endsWith("\u0e1b\u0e35");
 }
 
-/** 붙는 공백은 줄을 나눈 뒤에는 보통 공백이다. */
+/** 붙는 공백은 줄을 나눈 뒤에는 보통 공백이다. 글꼴 부분집합에 없어 그대로 그리면 글꼴을 다시 받는다. */
 const plain = (word: string): string => word.replaceAll("\u00a0", " ");
 
 /** 태국어와 베트남어는 글자 위아래에 부호가 붙어 줄 사이를 넓힌다. */
@@ -124,8 +125,8 @@ async function balance(words: readonly string[], locale: SiteLocale, size: numbe
  * 두 줄에 들어가는 가장 큰 글자를 고른다. 두 줄로는 너무 작아지는 긴 제목만 세 줄까지 쓴다.
  * 한 낱말이 칸보다 넓으면 흐르게 놓아도 넘치므로 낱말 폭도 잰다.
  */
-async function fitTitle(text: string, locale: SiteLocale, fonts: Fonts): Promise<Box> {
-  const lines = text.split("\n").map((line) => wordsOf(line, locale));
+async function fitTitle(text: string, locale: SiteLocale, fonts: Fonts, kept: readonly string[] = []): Promise<Box> {
+  const lines = text.split("\n").map((line) => wordsOf(line, locale, kept));
   const stack = (children: readonly Box[]): Box => box({ flexDirection: "column", width: TITLE.width }, children);
   for (const most of [2, 3]) {
     for (const size of TITLE.sizes) {
@@ -146,20 +147,26 @@ async function fitTitle(text: string, locale: SiteLocale, fonts: Fonts): Promise
  */
 async function sheetOf({ card, locale }: ShareCardFile, fonts: Fonts): Promise<Box> {
   const patch = (tone: keyof typeof COLOR, style: Record<string, string | number>, children?: Box | string): Box => box({ background: COLOR[tone], ...style }, children);
+  const { art } = card;
+  const type = { fontFamily: FAMILY[locale], fontWeight: 700 };
+  if (art.kind === "clocks") return box({ width: "100%", height: "100%", ...type }, clocksSheet(art, plain(card.title)));
   const line = card.line ?? shareTagline(locale);
+  // 태국어 사전에는 한국 이름이 없다. 이름은 통째로 붙들고 뜻은 카드와 같은 자리에서 나눈다.
+  const thaiName = locale === "th" && art.kind === "name" ? art.words.slice(0, 1) : [];
+  const breaks = locale === "th" && art.kind === "name" && line === art.words[2] ? koreanNameTexts("th").breaks?.[art.id] : undefined;
   return box(
-    { width: "100%", height: "100%", gap: SEAM, background: COLOR["kr-seam-day"], color: COLOR["kr-ottchil"], fontFamily: FAMILY[locale], fontWeight: 700 },
+    { width: "100%", height: "100%", gap: SEAM, background: COLOR["kr-seam-day"], color: COLOR["kr-ottchil"], ...type },
     [
       box({ flexDirection: "column", width: ART_WIDTH, flexShrink: 0, gap: SEAM }, [
-        await drawArt(card.art, path.join(FONT_DIR, `${locale}.ttf`), FAMILY[locale]),
+        await drawArt(art, path.join(FONT_DIR, `${locale}.ttf`), FAMILY[locale]),
         box({ flex: 1, gap: SEAM }, [patch("kr-yeonssuk", { width: 296 }), patch("kr-yeonjjok", { flex: 1 })]),
       ]),
       box({ flexDirection: "column", flex: 1, gap: SEAM }, [
         box({ height: 64, gap: SEAM }, [patch("kr-yeonjjok", { flex: 1 }), patch("kr-chija-mid", { width: 212 })]),
-        patch("kr-saemosi", { flex: 1, alignItems: "center", padding: "0 48px" }, await fitTitle(card.title, locale, fonts)),
+        patch("kr-saemosi", { flex: 1, alignItems: "center", padding: "0 48px" }, await fitTitle(card.title, locale, fonts, thaiName)),
         box({ height: 100, gap: SEAM }, [
           patch("kr-hongwha", { alignItems: "center", padding: "0 34px", flexShrink: 0, color: COLOR["kr-saemosi"], fontSize: 36, whiteSpace: "nowrap" }, getMessages(locale).ui.meta.brand),
-          patch("kr-yeonchija", { flex: 1, alignItems: "center", padding: `0 ${LINE_PADDING}px` }, await sideLine(line, locale, fonts)),
+          patch("kr-yeonchija", { flex: 1, alignItems: "center", padding: `0 ${LINE_PADDING}px` }, await sideLine(line, locale, fonts, breaks)),
         ]),
         box({ height: 48, gap: SEAM }, [patch("kr-yeonssuk", { width: 160 }), patch("kr-yeonchija", { width: 300 }), patch("kr-yeonjjok", { flex: 1 })]),
       ]),
@@ -175,11 +182,12 @@ async function widthAt(text: string, size: number, fonts: Fonts): Promise<number
 const LINE_PADDING = 24;
 
 /** 서비스 이름 조각을 뺀 나머지 폭에 놓는 옆 글이다. 한 줄로는 너무 작아지면 두 줄로 놓는다. */
-async function sideLine(line: string, locale: SiteLocale, fonts: Fonts): Promise<Box> {
+async function sideLine(text: string, locale: SiteLocale, fonts: Fonts, breaks?: string): Promise<Box> {
+  const line = plain(text);
   const room = Math.floor(SHARE_PREVIEW_SIZE.width - ART_WIDTH - SEAM * 2 - 68 - LINE_PADDING * 2 - (await widthAt(getMessages(locale).ui.meta.brand, 36, fonts)));
   const single = Math.min(32, Math.floor((32 * room) / (await widthAt(line, 32, fonts))));
   if (single >= 26) return box({ fontSize: single, whiteSpace: "nowrap" }, line);
-  const words = wordsOf(line, locale);
+  const words = breaks?.split("|") ?? wordsOf(line, locale);
   for (let size = 30; size > single; size -= 2) {
     if ((await heightOf(flowBox(words, locale, size, room), room, fonts)) < size * lineHeightOf(locale) * 2.5) return flowBox(words, locale, size, room);
   }
@@ -194,9 +202,13 @@ function glyphsOf(cards: readonly ShareCardFile[], locale: SiteLocale): string {
 }
 
 function labelOf({ art }: ShareCard): string {
-  if (art.kind === "name") return art.words.join("");
+  // 태국어 이름 카드의 로마자와 주소는 다른 글꼴로 그린다(`art.mts`). 이 글자들 때문에 글꼴을 새로 받지 않는다.
+  if (art.kind === "name") return art.words.join("").replace(art.locale === "th" ? /[!-~]/g : "", "");
   if (art.kind === "feast") return [...art.tiers.flatMap(({ name, age }) => [name, age]), art.basis].join("");
   if (art.kind === "sixty") return art.names.join("");
+  // 「?」 는 그 언어 글꼴에 없으면 영어 글꼴로 그린다(`loadFont`). 이 한 글자 때문에 글꼴을 새로 받지 않는다.
+  if (art.kind === "friends") return "";
+  if (art.kind === "clocks") return art.clocks.map(({ city, date }) => city + date).join("");
   return art.kind === "month" ? art.label : "";
 }
 
@@ -217,6 +229,8 @@ async function loadFont(locale: SiteLocale, glyphs: string, manifest: ShareManif
   return [
     { name: FAMILY[locale], data: await readFile(file), weight: 700, style: "normal" },
     { name: GANJI_FAMILY, data: await readFile(GANJI_FONT), weight: 700, style: "normal" },
+    // 앞의 글꼴에 없는 글자만 여기서 찾는다.
+    { name: FAMILY.en, data: await readFile(path.join(FONT_DIR, "en.ttf")), weight: 700, style: "normal" },
   ];
 }
 

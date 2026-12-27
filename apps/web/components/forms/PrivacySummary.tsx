@@ -4,8 +4,8 @@
  * 요약 문구는 `i18n/epic-20261104-forms.json` 에서 읽는다.
  */
 import type { JSX } from "react";
-import Link from "next/link";
 
+import { Link } from "@/components/ui/Link";
 import { copyLocaleOf, type AppLocale } from "@/i18n/config";
 import formsDictionary from "@/i18n/epic-20261104-forms.json";
 import { PRIVACY_SLUG } from "@/i18n/legal/editions";
@@ -42,10 +42,10 @@ export function PrivacySummary({ screen, text, linkLabel, href }: PrivacySummary
   );
 }
 
-/** 안내 전문을 문장 끝 부호(`.`·`!`·`?`) 뒤 공백에서 나눈다. 일본어·중국어 문장 끝 부호는 뒤에 공백이 없어 바로 나눈다. 빈 조각은 버린다. */
+/** 안내 전문을 문장 끝 부호(`.`·`!`·`?`) 뒤 공백에서 나눈다. 일본어·중국어 문장 끝 부호는 뒤에 공백이 없어 바로 나눈다. 태국어는 문장 끝 부호가 없어 글 안의 줄바꿈에서 나눈다. 빈 조각은 버린다. */
 export function splitNoticeSentences(text: string): string[] {
   return text
-    .split(/(?<=[.!?])\s+|(?<=[\u3002\uff01\uff1f])/)
+    .split(/(?<=[.!?])\s+|(?<=[\u3002\uff01\uff1f])|\n/)
     .map((sentence) => sentence.trim())
     .filter((sentence) => sentence !== "");
 }

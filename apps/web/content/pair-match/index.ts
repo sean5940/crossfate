@@ -3,21 +3,31 @@ import { pack } from "@crossfate/narrate";
 
 import { dateToolScreenCopy } from "@/content/date-tools";
 import type { MatchPageLocale } from "@/i18n/match-page-locales";
+import { isZodiacMatchLocale } from "@/i18n/zodiac-match-locales";
 import type { PairAxisId } from "@/lib/pair-match/read";
+import { DDI_SLUGS } from "@/server/newyear/constants";
+import { newyearDdiName } from "@/server/newyear/ddi-names";
 import { signNames } from "@/server/zodiac-match/names";
 
 import en from "./copy/en.json";
 import ja from "./copy/ja.json";
 import ko from "./copy/ko.json";
+import th from "./copy/th.json";
+import zhHant from "./copy/zh-hant.json";
 import type { PairCopy, PairToolCopy } from "./types";
 
-const COPY: Readonly<Record<MatchPageLocale, PairCopy>> = { ko, en, ja };
+const COPY: Readonly<Record<MatchPageLocale, PairCopy>> = { ko, en, ja, "zh-hant": zhHant, th };
 
 /** 글을 마지막으로 고친 날이다. 화면과 구조화 데이터가 함께 읽는다. */
-export const PAIR_MATCH_UPDATED = "2026-12-25";
+export const PAIR_MATCH_UPDATED = "2026-12-26";
 
 export function pairCopy(locale: MatchPageLocale): PairCopy {
   return COPY[locale];
+}
+
+/** 띠 이름이다. 띠 궁합 글이 없는 언어는 신년 화면의 이름을 그대로 읽는다. 이름 앞뒤에 붙는 말은 궁합 글이 갖는다. */
+function signNamesOf(locale: MatchPageLocale): readonly string[] {
+  return isZodiacMatchLocale(locale) ? signNames(locale).full : DDI_SLUGS.map((_, branch) => newyearDdiName(locale, branch));
 }
 
 /** 화면 하나가 쓰는 글이다. 다섯 칸의 글은 저장된 궁합 화면과 같은 것을 읽는다. */
@@ -34,7 +44,7 @@ export function pairToolCopy(locale: MatchPageLocale): PairToolCopy {
     branches: names.branches,
     sounds,
     romanized: names.stems.갑.length > 1,
-    signNames: signNames(locale).full,
+    signNames: signNamesOf(locale),
     axisTitles: { M1: titles.M1, M2: titles.M2, M3: titles.M3, M4: titles.M4, M5: titles.M5 },
     axisLines: { M1, M2, M3, M4, M5 },
   };

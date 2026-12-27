@@ -323,36 +323,62 @@ function drawKnot(g: Brush, width: number, token: KrColorToken, side: number): v
   g.restore();
 }
 
+interface WishPaperLook extends Sheet {
+  rope: number;
+  folded: boolean;
+  /** 늘어진 자락의 폭이 `width` 의 몇 배인지다. 글을 얹는 큰 그림에서만 넓힌다. */
+  strip?: number;
+  /** 뒷자락이 비어져 나오는 쪽이다(1 은 왼쪽, -1 은 오른쪽). 없으면 씨앗이 정한다. */
+  lean?: 1 | -1;
+  /** 뒷자락을 그리지 않는다. 접혔다 펴지는 종이처럼 앞자락을 잘라 쓸 때다. */
+  single?: boolean;
+}
+
+const dropOf = ({ width, rope }: Pick<WishPaperLook, "width" | "rope">) => rope * 0.55 + width * 0.16;
+const sideOf = ({ seed, lean }: Pick<WishPaperLook, "seed" | "lean">) => lean ?? (seeded(seed + 77)() > 0.5 ? 1 : -1);
+
 /**
  * 소원지 한 장이다. 원점은 새끼줄의 가운데다. 접은 종이는 글이 보이지 않는 소원에 쓴다.
- * `strip` 은 늘어진 자락의 폭이 `width` 의 몇 배인지다. 글을 얹는 큰 그림에서만 넓힌다.
- * `lean` 은 뒷자락이 비어져 나오는 쪽이다(1 은 왼쪽, -1 은 오른쪽). 없으면 씨앗이 정한다.
+ * 자락을 먼저 그리고 그 위에 고리와 매듭을 얹는다.
  */
-export function drawWishPaper(
-  g: Brush,
-  { width, length, rope, token, folded, seed, strip = 0.68, lean }: Sheet & { rope: number; folded: boolean; strip?: number; lean?: 1 | -1 },
-): void {
+export function drawWishPaper(g: Brush, look: WishPaperLook): void {
+  drawWishTails(g, look);
+  drawWishKnot(g, look);
+}
+
+/** 매듭 아래로 늘어진 자락만 그린다. */
+export function drawWishTails(g: Brush, look: WishPaperLook): void {
+  const { width, length, token, folded, seed, strip = 0.68, lean, single = false } = look;
   const random = seeded(seed + 77);
-  const side = lean ?? (random() > 0.5 ? 1 : -1);
-  const drop = rope * 0.55 + width * 0.16, neck = width * 0.27;
+  if (lean === undefined) random();
+  const side = sideOf(look), neck = width * 0.27;
   g.save();
-  g.translate(0, drop);
+  g.translate(0, dropOf(look));
   if (folded) drawFolded(g, { width, length: length * 0.94, token, seed });
   else {
-    g.save();
-    g.rotate(side * (0.17 + random() * 0.08));
-    drawTail(g, { width: width * strip * 0.94, length: length * (0.68 + random() * 0.14), token, seed: seed + 11, neck: neck * 0.9 }, 0.3);
-    g.restore();
+    const turn = 0.17 + random() * 0.08, long = 0.68 + random() * 0.14;
+    if (!single) {
+      g.save();
+      g.rotate(side * turn);
+      drawTail(g, { width: width * strip * 0.94, length: length * long, token, seed: seed + 11, neck: neck * 0.9 }, 0.3);
+      g.restore();
+    }
     g.save();
     g.rotate(-side * (0.05 + random() * 0.05) * (strip > 1 ? 0 : 1));
     drawTail(g, { width: width * strip, length: length * (0.88 + random() * 0.1), token, seed, neck }, 0);
     g.restore();
   }
   g.restore();
+}
+
+/** 새끼줄을 감은 고리와 그 아래 매듭만 그린다. */
+export function drawWishKnot(g: Brush, look: Pick<WishPaperLook, "width" | "rope" | "token" | "seed" | "lean">): void {
+  const { width, rope, token } = look;
+  const drop = dropOf(look);
   drawLoop(g, width, rope, drop, token);
   g.save();
   g.translate(0, drop);
-  drawKnot(g, width, token, side);
+  drawKnot(g, width, token, sideOf(look));
   g.restore();
 }
 

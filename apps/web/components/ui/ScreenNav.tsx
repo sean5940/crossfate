@@ -1,10 +1,11 @@
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { JagaeBand } from "@/components/newyear/JagaeBand";
 import { KR_BRAND, KR_CAPTION, KrIcon } from "@/components/newyear/kr-ui";
 import { frameCopy } from "@/components/ui/frame-copy";
-import { ACTIVE_PATCH, ACTIVE_PATCH_WIDE, navItems, type NavKey } from "@/components/ui/nav-items";
+import { NAV_BAR, navItems, type NavKey } from "@/components/ui/nav-items";
+import { ACTIVE_PATCH_WIDE } from "@/components/ui/nav-patch";
+import { NavLink, NavMark } from "@/components/ui/NavLink";
 import type { AppLocale } from "@/i18n/config";
 
 /** 화면 첫 마디가 내비의 어느 갈래에 드는지다. 없는 화면은 아무 항목도 고르지 않는다. */
@@ -36,11 +37,7 @@ export function ScreenNav({
     <nav
       data-frame-chrome=""
       aria-label={nav.label}
-      className={
-        "sticky bottom-(--consent-banner-h,0px) z-20 border-t border-(--kr-jagae-deep) bg-(--kr-nav-bg) " +
-        "min-[840px]:top-0 min-[840px]:bottom-auto min-[840px]:order-first min-[840px]:h-dvh min-[840px]:self-start " +
-        "min-[840px]:border-t-0 min-[840px]:border-r"
-      }
+      className={NAV_BAR}
     >
       <div className="hidden min-[840px]:block">
         <JagaeBand />
@@ -57,9 +54,8 @@ export function ScreenNav({
             (key !== "birth" || segments[0] === "birth");
           return (
             <li key={key} className="min-w-0 flex-1 min-[840px]:flex-none">
-              <Link
+              <NavLink
                 href={href}
-                prefetch={false}
                 aria-current={here ? "page" : undefined}
                 className={
                   `${KR_CAPTION} flex h-full flex-col items-center justify-center gap-1 text-center ` +
@@ -68,15 +64,11 @@ export function ScreenNav({
                   (active ? `font-bold ${ACTIVE_PATCH_WIDE}` : "")
                 }
               >
-                <span
-                  className={`flex h-8 w-14 items-center justify-center min-[840px]:w-auto ${
-                    active ? `${ACTIVE_PATCH} min-[840px]:contents` : ""
-                  }`}
-                >
+                <NavMark active={active}>
                   <KrIcon name={key} filled={active} />
-                </span>
+                </NavMark>
                 <span className="max-w-full">{nav[key]}</span>
-              </Link>
+              </NavLink>
             </li>
           );
         })}

@@ -27,3 +27,5 @@ export const krHanja = localFont({
 
 export const HANGUL_FONT = "font-[family-name:var(--kr-font-name)] font-bold";
 export const HANJA_FONT = "font-[family-name:var(--kr-font-hanja)] font-bold";
+/** 번체 화면이 크게 쓰는 한자 이름이다. 글자 단계 상수(`KR_*`)와 함께 걸므로 그 글꼴을 덮는다. */
+export const HANJA_READING = "font-[family-name:var(--kr-font-hanja)]!";

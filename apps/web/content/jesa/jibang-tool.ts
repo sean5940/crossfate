@@ -1,5 +1,5 @@
-/** 지방 만드는 도구의 말이다. 이 파일만 브라우저로 간다. */
-import type { ClanReading, JibangKin } from "@crossfate/engines/jibang";
+/** 지방 만드는 도구의 한국어 말이다. `jibang-copy/ko.ts` 가 다른 언어와 같은 모양으로 묶는다. */
+import type { JibangKin } from "@crossfate/engines/jibang";
 
 import type { JibangWho, Script } from "@/lib/jibang/who";
 
@@ -11,6 +11,9 @@ export const WHO_NAMES: Readonly<Record<JibangWho, string>> = {
   grandfather: "할아버지",
   grandmother: "할머니",
   grandparents: "조부모님",
+  maternal_grandfather: "외할아버지",
+  maternal_grandmother: "외할머니",
+  maternal_grandparents: "외조부모님",
   great_grandfather: "증조 할아버지",
   great_grandmother: "증조 할머니",
   great_grandparents: "증조부모님",
@@ -22,15 +25,6 @@ export const WHO_NAMES: Readonly<Record<JibangWho, string>> = {
   brother: "형",
   brother_wife: "형수",
 };
-
-export const WHO_ROWS: readonly (readonly JibangWho[])[] = [
-  ["father", "mother", "parents"],
-  ["grandfather", "grandmother", "grandparents"],
-  ["great_grandfather", "great_grandmother", "great_grandparents"],
-  ["great_great_grandfather", "great_great_grandmother", "great_great_grandparents"],
-  ["husband", "wife"],
-  ["brother", "brother_wife"],
-];
 
 export const SCRIPT_NAMES: Readonly<Record<Script, string>> = { hangul: "한글 지방", hanja: "한자 지방" };
 
@@ -55,11 +49,14 @@ export const JIBANG_TOOL = {
   gap: "색칠한 자리에는 본관과 성이 들어가요. 제적등본이나 족보를 보고 쓰세요.",
   gapLocked: "색칠한 자리가 차면 인쇄할 수 있어요.",
   noHanja: "한자를 모르시면 옆의 한글 지방을 쓰셔도 돼요.",
+  hangulOnly: "외가 어른의 한자 글귀는 두 백과사전에 없고 쓰는 곳마다 글자가 달라요. 그래서 한글 지방만 만들어 드려요.",
   office: "직함을 쓰는 집은 학생(\u5b78\u751f) 자리에 직함을 써요. 이 도구로는 직함이 든 지방을 만들지 못해요.",
   left: "왼쪽",
   right: "오른쪽",
   copy: "보고 쓰기",
+  copyLabel: "{script} 보고 쓰기",
   print: "인쇄",
+  printLabel: "{script} 인쇄",
   scale: "인쇄 창에서 배율을 100%로 두세요. 조금 작게 나와도 지방으로 쓰는 데는 괜찮아요.",
   loading: "글자를 불러오고 있어요.",
   failed: "글자를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.",
@@ -87,20 +84,12 @@ export const JIBANG_TOOL = {
   },
 } as const;
 
-/** 본관을 넣는 동안 칸 아래에 보이는 말이다. */
-export function readingNote(reading: ClanReading): string | null {
-  switch (reading.status) {
-    case "typing":
-    case "found":
-      return null;
-    case "not_hangul":
-      return "한글로 넣어 주세요. 한자는 다음에 골라요.";
-    case "seat_with_surname":
-      return "본관만 넣어 주세요. 예: 김해";
-    case "unknown":
-      return "이 본관의 한자는 저희 표에 없어요. 제적등본이나 족보에서 한자를 찾아 종이에 직접 쓰세요. 한자를 모르시면 한글 지방을 쓰셔도 돼요.";
-  }
-}
+/** 본관을 넣는 동안 칸 아래에 보이는 말이다. 열쇠는 `readClan` 이 돌려준 상태다. */
+export const READING_NOTES = {
+  not_hangul: "한글로 넣어 주세요. 한자는 다음에 골라요.",
+  seat_with_surname: "본관만 넣어 주세요. 예: 김해",
+  unknown: "이 본관의 한자는 저희 표에 없어요. 제적등본이나 족보에서 한자를 찾아 종이에 직접 쓰세요. 한자를 모르시면 한글 지방을 쓰셔도 돼요.",
+} as const;
 
 /** 본관을 헷갈리기 쉬운 쪽이다. 여자분의 지방에는 여자분 본인의 본관을 쓴다. */
 export const HUSBANDS: Readonly<Partial<Record<JibangKin, string>>> = {

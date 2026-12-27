@@ -15,6 +15,7 @@ import type { CheckoutFlowScreenInput } from "@/components/global-launch/__tests
 import type { PaymentWindowOpener, PaymentWindowResult } from "@/components/global-launch/payment-window";
 import { createMemoryPurchaseStore, type MemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 import type { PortOneCheckoutParams } from "@/server/payment/checkout-params";
+import { recordLinkMoves } from "@/test-support/link-moves";
 
 import { createStartCalls, scriptedOpener } from "../../global-launch/support/fixtures";
 
@@ -93,6 +94,7 @@ export function newStore(): MemoryPurchaseStore {
 }
 
 export interface LocationRecorder {
+  /** 옮겨 간 주소다. `location.assign` 으로 옮긴 것과 링크를 따라간 것을 함께 적는다. */
   assign: string[];
   replace: string[];
   /** `location.href = url` 대입으로 받은 주소다. 실제로 이동하지 않는다. */
@@ -111,6 +113,7 @@ export function resetLocationRecorder(): void {
 
 /**
  * 전역 `location` 을 `assign`·`reload`·`replace` 와 `href` 대입만 기록하는 대리 객체로 갈아 끼운다.
+ * 화면이 막지 않은 링크 누름도 `assign` 으로 적는다. 앱 안에서 옮기는 링크는 `location.assign` 을 부르지 않는다.
  * 나머지 읽기·쓰기는 실제 `location` 에 맡긴다. 되돌리는 것은 반환값의 `restore` 나 `resetLocationRecorder` 다.
  * `log` 가 있으면 `location.assign`·`location.reload`·`location.replace`·`location.href` 항목도 쌓는다.
  */
@@ -154,10 +157,12 @@ export function installLocationRecorder(log?: EventLog): LocationRecorder {
   });
 
   Object.defineProperty(host, "location", { configurable: true, writable: true, value: proxy });
+  const stopLinks = recordLinkMoves((href) => recorded.assign?.(href));
   let restored = false;
   recorder.restore = () => {
     if (restored) return;
     restored = true;
+    stopLinks();
     if (original) Object.defineProperty(host, "location", original);
     else delete (host as { location?: unknown }).location;
     const at = activeLocationRecorders.indexOf(recorder);

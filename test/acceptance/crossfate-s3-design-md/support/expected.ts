@@ -140,16 +140,17 @@ export const HOME_CARDS = [
 /**
  * 조각의 이름과 설명이다. 한국어는 화면 명세의 문구 표, 영어는 배포 전 화면의 글이다.
  * 영어 그룹 조각은 배포 전에 없었고 명세도 글을 정하지 않아 비지 않았는지만 본다.
+ * 궁합 설명은 2026-12-26 에 바꿨다. 링크 하나로 여러 친구와 보게 되어 「둘이서 봐요」 가 맞지 않는다.
  */
 export const CARD_COPY: Readonly<Record<LocaleName, Readonly<Record<string, readonly [name: string, desc: string]>>>> = {
   ko: {
     personal: ["개인 운세", "성격부터 연애·일·돈까지 무료로 봐요"],
     group: ["그룹 운세", "동료와 초대 링크 하나로 함께 봐요"],
-    match: ["궁합", "둘이서 봐요. 상대는 링크로 생년월일만 넣어요"],
+    match: ["궁합", "링크 하나로 누구랑 잘 맞는지 봐요"],
   },
   en: {
     personal: ["Personal fortune", "Your fortune from four readings, side by side"],
-    match: ["Compatibility", "For two. Your partner only adds a birth date from your link"],
+    match: ["Compatibility", "Send one link and see which friends match you"],
   },
 };
 

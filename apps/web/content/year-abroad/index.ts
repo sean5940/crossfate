@@ -7,7 +7,8 @@ import type { AbroadYearLocale } from "@/i18n/birth-year-locales";
 import en from "./en.json";
 import ja from "./ja.json";
 
-export type AbroadYearCopy = typeof en;
+/** `who.note` 는 표 아래에 한 줄 더 적을 말이 있는 언어에만 있다. */
+export type AbroadYearCopy = typeof en & { who: { note?: string } };
 
 const COPY: Readonly<Record<AbroadYearLocale, AbroadYearCopy>> = { en, ja };
 

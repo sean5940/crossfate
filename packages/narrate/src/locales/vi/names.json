@@ -120,7 +120,7 @@
       "name": "Chủ nhật",
       "planet": "Mặt Trời",
       "color": "đỏ",
-      "avoidColor": "xanh dương",
+      "avoidColor": "xanh da trời, xanh dương",
       "direction": "Đông Bắc",
       "keyword": "sự hiện diện"
     },
@@ -136,31 +136,31 @@
       "name": "Thứ Ba",
       "planet": "Sao Hỏa",
       "color": "hồng",
-      "avoidColor": "trắng, kem",
-      "direction": "Tây Bắc",
+      "avoidColor": "vàng, trắng",
+      "direction": "Đông Nam",
       "keyword": "sức bứt phá"
     },
     "wed": {
       "name": "Thứ Tư (ban ngày)",
       "planet": "Sao Thủy",
       "color": "xanh lá",
-      "avoidColor": "hồng, cam",
-      "direction": "Tây Nam",
+      "avoidColor": "hồng",
+      "direction": "Nam",
       "keyword": "tài ăn nói"
     },
     "wedNight": {
       "name": "Thứ Tư (ban đêm)",
       "planet": "La Hầu",
-      "color": "xanh lá sẫm",
-      "avoidColor": "vàng kim, cam",
-      "direction": "Chính Tây",
+      "color": "xám",
+      "avoidColor": "cam",
+      "direction": "Tây Bắc",
       "keyword": "sự bất ngờ"
     },
     "thu": {
       "name": "Thứ Năm",
       "planet": "Sao Mộc",
       "color": "cam",
-      "avoidColor": "đen",
+      "avoidColor": "tím, đen",
       "direction": "Chính Tây",
       "keyword": "sự đáng tin"
     },
@@ -168,7 +168,7 @@
       "name": "Thứ Sáu",
       "planet": "Sao Kim",
       "color": "xanh da trời",
-      "avoidColor": "xanh lá sẫm",
+      "avoidColor": "xám, đen",
       "direction": "Bắc",
       "keyword": "sức hút"
     },
@@ -176,7 +176,7 @@
       "name": "Thứ Bảy",
       "planet": "Sao Thổ",
       "color": "tím",
-      "avoidColor": "xanh da trời",
+      "avoidColor": "xanh lá",
       "direction": "Tây Nam",
       "keyword": "sức bền"
     }

@@ -11,3 +11,15 @@ export type JesaLocale = (typeof JESA_LOCALES)[number];
 export function isJesaLocale(locale: string): locale is JesaLocale {
   return (JESA_LOCALES as readonly string[]).includes(locale);
 }
+
+/** 지방 쓰는 법(`/jesa/jibang`)을 가진 언어다. 해외에서 제사를 맡은 집이 쓰는 두 언어를 더했다. */
+export const JIBANG_LOCALES = ["ko", "en", "ja"] as const;
+
+export type JibangLocale = (typeof JIBANG_LOCALES)[number];
+
+export function isJibangLocale(locale: string): locale is JibangLocale {
+  return (JIBANG_LOCALES as readonly string[]).includes(locale);
+}
+
+/** 제사 묶음에서 이 주소를 가진 언어다. `segments` 는 언어를 뗀 주소의 마디다. */
+export const jesaPathLocales = (segments: readonly string[]): readonly string[] => (segments[1] === "jibang" ? JIBANG_LOCALES : JESA_LOCALES);
