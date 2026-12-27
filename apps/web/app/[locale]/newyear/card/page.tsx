@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { JSX } from "react";
 
+import { krHangul } from "@/components/newyear/greeting-font";
 import { KR_BODY, KR_BRAND, KR_HEADLINE, KR_SECONDARY_BUTTON, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { fillCopy, kitAlt, newyearCopy } from "@/components/newyear/newyear-copy";
 import { newyearPageLocale } from "@/components/newyear/newyear-page";
@@ -12,12 +13,15 @@ import { DdiGrid } from "@/components/newyear/NewyearDdiSheet";
 import { NewyearFrame } from "@/components/newyear/NewyearFrame";
 import { NewyearBar } from "@/components/newyear/NewyearHead";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { HeadingText } from "@/components/ui/HeadingText";
+import thaiBreaks from "@/content/newyear/card-breaks/th.json";
+import chineseBreaks from "@/content/newyear/card-breaks/zh-hant.json";
 import cardGreetingsByLocale from "@/content/newyear/card-greetings.json";
 import { greetingsCopy } from "@/content/newyear-greetings";
 import cardCopy from "@/i18n/newyear-card.json";
 import { isNewyearCardLocale, type NewyearCardLocale } from "@/i18n/newyear-card-locales";
 import { isNewyearGreetingsLocale } from "@/i18n/newyear-greetings-locales";
-import { CARD_LIMITS } from "@/lib/newyear/card-scene";
+import { BREAK, CARD_LIMITS } from "@/lib/newyear/card-scene";
 import { DDI_SLUGS, type DdiSlug } from "@/server/newyear/constants";
 import { ddiStoryCopy, joinSentences, loadDdiStories, type DdiStory } from "@/server/newyear/ddi-story";
 import { greetingTime } from "@/server/newyear/greeting-season";
@@ -41,6 +45,17 @@ export const dynamic = "force-dynamic";
 
 /** 카드 머리의 새해 인사와 말이 겹치지 않게 고쳐 쓴 글이다. 없는 띠는 띠 쪽의 인사말을 그대로 쓴다. */
 const animalGreetings: Partial<Record<NewyearCardLocale, Partial<Record<DdiSlug, Partial<DdiStory["greetings"]>>>>> = cardGreetingsByLocale;
+
+/** 낱말 사이를 띄지 않는 언어의 인사말이다. 구절 사이에 `|` 를 적어 카드가 그 자리에서만 줄을 바꾼다. 기기마다 다른 낱말 사전을 쓰지 않아 서버와 브라우저의 첫 카드가 같다. */
+const markedGreetings: Partial<Record<NewyearCardLocale, Record<DdiSlug, DdiStory["greetings"]>>> = { "zh-hant": chineseBreaks, th: thaiBreaks };
+
+const markOf = (text: string) => text.replaceAll("|", BREAK);
+
+function greetingsOf(locale: NewyearCardLocale, slug: DdiSlug, story: DdiStory): DdiStory["greetings"] {
+  const marked = markedGreetings[locale]?.[slug];
+  if (marked === undefined) return { ...story.greetings, ...animalGreetings[locale]?.[slug] };
+  return { parent: markOf(marked.parent), friend: markOf(marked.friend), child: markOf(marked.child) };
+}
 
 async function cardLocale(params: Params): Promise<NewyearCardLocale> {
   const locale = await newyearPageLocale(params);
@@ -94,7 +109,7 @@ export default async function NewyearCardPage({ params }: { params: Params }): P
       asset,
       alt: kitAlt(locale, "grid", asset),
       path: newyearDdiPagePath(locale, slug),
-      greetings: { ...stories[slug].greetings, ...animalGreetings[locale]?.[slug] },
+      greetings: greetingsOf(locale, slug, stories[slug]),
     };
   });
   return (
@@ -104,6 +119,7 @@ export default async function NewyearCardPage({ params }: { params: Params }): P
       ))}
       <NewyearBar locale={locale} backHref={newyearInputPath(locale)} backUxKey="ux.newyear_card.01.back" />
       <NewyearCard
+        locale={locale}
         copy={copy}
         toNames={ddiStoryCopy(locale).story.greetTo}
         animals={animals}
@@ -112,10 +128,13 @@ export default async function NewyearCardPage({ params }: { params: Params }): P
         more={moreLines(locale, new Date())}
         address={`${address.host}${address.pathname}`}
         limits={CARD_LIMITS[locale]}
+        hangulFont={locale === "zh-hant" || locale === "th" ? krHangul.variable : undefined}
       />
       <KrPiece className="mt-0.5 min-[1100px]:max-w-[936px]">
         <h2 className={KR_HEADLINE}>{copy.about.title}</h2>
-        <p className={`${KR_BODY} mt-2`}>{joinSentences(locale, copy.about.sentences)}</p>
+        <p className={`${KR_BODY} mt-2`}>
+          <HeadingText text={joinSentences(locale, copy.about.sentences)} locale={locale} />
+        </p>
         <h3 className={`${KR_BRAND} mt-6`}>{copy.about.readTitle}</h3>
         <DdiGrid locale={locale} current={null} />
         <Link href={newyearDdiHubPath(locale)} prefetch={false} data-ux-key="ux.newyear_card.01.ddi_hub" className={`${KR_SECONDARY_BUTTON} mt-3`}>
