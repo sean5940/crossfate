@@ -27,6 +27,7 @@ import { parseIsoWithOffset, systemClock } from "../../server/time.ts";
 import { createCloudflareReleaseTarget } from "./cloudflare-target.ts";
 import { checkDeployCredentials, formatDoctor } from "./doctor.ts";
 import { runDevStage } from "./dev-stage.ts";
+import { createFrontLane, defaultFrontDir } from "./front-lane.ts";
 import { createFileMigrationJournal, defaultJournalDir } from "./journal.ts";
 import { createBrowserSmokeDriver } from "./preview-smoke.ts";
 import { createProcessRunner } from "./process-runner.ts";
@@ -132,6 +133,7 @@ function realDeps(config: ReleaseConfig, env: Env, log: (line: string) => void):
       if (build.code !== 0) throw new Error("빌드 실패");
     },
     log,
+    front: createFrontLane({ runner, config, env, cwd: WEB_DIR, dir: defaultFrontDir() }),
     journal: createFileMigrationJournal(defaultJournalDir()),
   };
 }
@@ -329,6 +331,7 @@ export async function main(
           if (build.code !== 0) throw new Error("빌드 실패");
         },
         log: out,
+        front: createFrontLane({ runner, config, env, cwd: WEB_DIR, dir: defaultFrontDir() }),
       },
     );
     for (const line of result.report) out(line);

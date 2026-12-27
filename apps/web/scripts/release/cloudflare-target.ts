@@ -25,7 +25,7 @@ export type HttpGet = (
 const MIGRATION_FILE = /\b\d{4}_[A-Za-z0-9_-]+\.sql\b/g;
 const VERSION_ID = /Current Version ID:\s*([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
 /** `wrangler versions upload`(opennext `upload` 이 부른다)가 찍는 줄이다(wrangler 4.139 `versionsUpload`). */
-const UPLOADED_VERSION_ID = /Worker Version ID:\s*([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
+export const UPLOADED_VERSION_ID = /Worker Version ID:\s*([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
 /** 운영 Worker 의 버전 미리보기가 켜져 있을 때만 wrangler 가 찍는 줄이다. */
 const VERSION_PREVIEW_URL = /Version Preview URL:/i;
 /**
@@ -79,7 +79,7 @@ interface ActiveVersion {
 }
 
 /** `wrangler deployments status --json` 에서 트래픽을 가장 많이 받는 버전 id 를 읽는다. */
-function parseActiveVersion(stdout: string): ActiveVersion {
+export function parseActiveVersion(stdout: string): ActiveVersion {
   const parsed = extractJson(stdout);
   if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
     const versions = (parsed as { versions?: unknown }).versions;
@@ -128,7 +128,7 @@ const BORDER_ONLY = /^[\s│┃║╭╮╰╯┌┐└┘─━═]*$/u;
  * 마지막 한 줄만 남기면 wrangler 오류 상자의 닫는 테두리(`│`)가 남아 원인이 사라진다(2026-11-21 코드 되돌림 실패).
  * 되돌림 실패처럼 원인이 꼭 남아야 하는 곳에서만 쓴다. 나머지는 `lastMessage` 가 한 줄로 낸다.
  */
-function tailMessage(result: { stdout: string; stderr: string }, count = 4): string {
+export function tailMessage(result: { stdout: string; stderr: string }, count = 4): string {
   const lines = `${result.stderr}\n${result.stdout}`
     .split("\n")
     .map((line) => line.trim())

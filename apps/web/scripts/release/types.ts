@@ -54,6 +54,14 @@ export interface ReleaseConfig {
   d1: { production: string; preview: string };
   /** 운영이 써야 하는 GA4 측정 ID. 빌드 값과 다르면 배포를 멈춘다. */
   measurementId?: string;
+  /** 앞단(`front/`)을 배포 차례에 넣을지다. 없거나 꺼져 있으면 앞단 일을 모두 건너뛴다. */
+  front?: {
+    enabled: boolean;
+    /** 넘기기만 하는 앞단 판의 id 다. 끌 때 이 판으로 바꾼다. */
+    offVersion: string;
+    /** `front/routes.json` 에서 존에 실제로 붙인 단계다. 켠 뒤에는 이 길만 확인한다. */
+    attachedSteps: string[];
+  };
 }
 
 /** `commit` 은 버전 꼬리표의 병합 커밋 sha 다. 꼬리표가 없으면 null 이다. */

@@ -12,7 +12,7 @@
 import { checkDeployCredentials, formatDoctor } from "./doctor.ts";
 import { onTime, renderReleaseReport, type ReleaseMigrationRecord } from "./records.ts";
 import { redactSecrets } from "./redact.ts";
-import { emptyDeployed, migrateCore } from "./run.ts";
+import { emptyDeployed, finishFront, migrateCore } from "./run.ts";
 import {
   errorText,
   judgeExpectations,
@@ -37,6 +37,7 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
   let migration: ReleaseMigrationRecord | null = null;
   let changed: ChangedLevel = "none";
   let exitCode: PromoteStageResult["exitCode"] = 1;
+  let frontLine: string | null = null;
   let current: ReleaseStep = "doctor";
 
   const stamp = (step: ReleaseStep): string => {
@@ -122,6 +123,10 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
       }
     }
 
+    // 옛 저장본이 새 화면을 가리지 않게 앞단을 먼저 끈다. 끄지 못하면 뒤도 내지 않는다.
+    current = "promote";
+    await deps.front?.turnOff();
+
     // 5 --version 하나를 운영에 낸다. 재실행이면 이미 냈으니 다시 내지 않는다.
     if (!rerun) {
       current = "promote";
@@ -149,6 +154,8 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
     stamp("watch");
     if (!watched.breached) {
       deployed.outcome = "live";
+      // 저장본은 개발 단계가 같은 산출물로 떠 두었다. 없으면 만들다 멈추고 앞단은 꺼진 채 남는다.
+      if (deps.front) frontLine = await finishFront(deps.front, null, watched.frontErrors, input.commit, input.version);
       exitCode = 0;
       return finish();
     }
@@ -181,6 +188,7 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
       `- 운영에 낸 버전: ${versionId ?? "없음"}`,
       `- 되돌릴 판: ${input.expectActive}`,
       `- 운영 변경: ${changed}`,
+      ...(frontLine === null ? [] : [`- 앞단: ${frontLine}`]),
     ];
     const record: PromoteStageRecord = {
       contract: STAGES_CONTRACT,

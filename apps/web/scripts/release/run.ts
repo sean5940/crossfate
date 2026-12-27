@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 
 import type { Clock } from "../../server/time.ts";
 import { checkDeployCredentials, formatDoctor } from "./doctor.ts";
+import type { FrontLane } from "./front-lane.ts";
 import { measurementIdMismatch } from "./measurement-id-check.ts";
 import { evaluateSmoke, SMOKE_CHECK_LABELS_KO, type SmokeDriver } from "./preview-smoke.ts";
 import {
@@ -48,6 +49,21 @@ export interface ReleaseDeps {
   configAccountId: string | null;
   build(): Promise<void>;
   log(line: string): void;
+  /** 앞단을 쓰지 않는 배포에는 없다. */
+  front?: FrontLane | null;
+}
+
+/** 감시가 끝난 뒤 앞단을 켠다. 켜지 못해도 뒤 배포는 성공이다. */
+export async function finishFront(
+  front: FrontLane,
+  captureProblem: string | null,
+  frontErrors: number,
+  commit: string,
+  backVersionId: string | null,
+): Promise<string> {
+  if (frontErrors > 0) return `꺼 둠. 감시에서 앞단이 낸 오류가 ${frontErrors}건 있었다`;
+  if (captureProblem !== null) return `꺼 둠. ${captureProblem}`;
+  return front.turnOn(commit, backVersionId);
 }
 
 export interface ReleaseResult {
@@ -253,6 +269,7 @@ export async function runRelease(input: ReleaseInput, deps: ReleaseDeps): Promis
   deployed.humanApprovals = input.humanApprovals ?? 0;
   let migration: ReleaseMigrationRecord | null = null;
   let exitCode: ReleaseResult["exitCode"] = 1;
+  let frontLine: string | null = null;
 
   const stamp = (step: ReleaseStep): string => {
     const endedAt = clock.now().toISOString();
@@ -347,6 +364,12 @@ export async function runRelease(input: ReleaseInput, deps: ReleaseDeps): Promis
         }
       }
 
+      // 옛 저장본이 새 화면을 가리지 않게 앞단을 먼저 끈다. 끄지 못하면 뒤도 내지 않는다.
+      if (proceed && deps.front) {
+        current = "promote";
+        await deps.front.turnOff();
+      }
+
       // 7 운영 반영
       if (proceed && !alreadyLive) {
         current = "promote";
@@ -360,6 +383,7 @@ export async function runRelease(input: ReleaseInput, deps: ReleaseDeps): Promis
       // 8 운영 감시와 9 스스로 되돌림
       if (proceed) {
         current = "watch";
+        const capturing = deps.front?.capture(input.mergeCommit);
         const watched = await watchProduction({
           probe: deps.probe,
           clock,
@@ -371,6 +395,7 @@ export async function runRelease(input: ReleaseInput, deps: ReleaseDeps): Promis
         stamp("watch");
         if (!watched.breached) {
           deployed.outcome = "live";
+          if (deps.front) frontLine = await finishFront(deps.front, await capturing!, watched.frontErrors, input.mergeCommit, deployed.versionId);
           exitCode = 0;
         } else {
           current = "rollback";
@@ -405,7 +430,7 @@ export async function runRelease(input: ReleaseInput, deps: ReleaseDeps): Promis
   deployed.elapsedSeconds =
     deployed.prodLiveAt === null ? null : (Date.parse(deployed.prodLiveAt) - Date.parse(deployed.mergeCommitAt)) / 1000;
 
-  const report = renderReleaseReport(deployed, migration).map(secure);
+  const report = [...renderReleaseReport(deployed, migration), ...(frontLine === null ? [] : [`- 앞단: ${frontLine}`])].map(secure);
   // 기록 줄은 맨 끝에 한 번이다.
   deps.log(secure(formatRecordLine(deployed)));
   return { exitCode, deployed, migration, report };
