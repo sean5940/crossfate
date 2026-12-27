@@ -3,7 +3,7 @@
 doc-type: project-architecture
 template-version: project-architecture/v1.0
 created: 2026-09-25
-last-reviewed: 2026-11-05
+last-reviewed: 2026-12-27
 status: active
 project: crossfate
 stack: nextjs
@@ -174,7 +174,13 @@ crossfate/
   - 브라우저가 D1 에 닿을 길이 없어 공개 열쇠·행 수준 보안이 없다. 모든 읽기·쓰기는 서버가 중개한다.
   - 바인딩 `DB`, 운영 이름 `crossfate-db`, APAC 지역. 개발 서버는 `apps/web/wrangler.jsonc` 의 `env.dev` 가 같은 바인딩 `DB` 에 이름 `crossfate-dev-db` 를 건다. 이관 폴더는 운영과 같은 `migrations` 다.
 - 파일(로컬 개발 전용): `apps/web/.data/store.json`(예전 `readings.json` 도 읽는다). 동시 쓰기에 맞지 않는다. 계정 없이 받아서 바로 돌려볼 수 있게 남겨 둔 길이다.
-- 시험 대역 D1: `apps/web/lib/__tests__/sqliteD1.ts` 의 `sqliteD1` 은 Node 내장 SQLite 에 이관 파일을 적용한 것이다. 이 대역의 `batch` 는 문장을 차례로 돌릴 뿐 실제 D1 의 batch 원자성도 요청당 문장 수·바인딩 수 한도도 흉내 내지 않는다. 그래서 대역 위 시험이 통과해도 운영 한도 안이라는 뜻은 아니다. 멤버 열 명 그룹 지우기 batch 가 문장 113개로 재지만(`apps/web/server/groups/__tests__/group-delete-batch.test.ts`) 운영 한도 안인지는 알 수 없다.
+- 시험 대역 D1: `apps/web/lib/__tests__/sqliteD1.ts` 의 `sqliteD1` 은 Node 내장 SQLite 에 이관 파일을 적용한 것이다. 이 대역의 `batch` 는 문장을 차례로 돌릴 뿐 실제 D1 의 batch 원자성도 요청당 문장 수·바인딩 수 한도도 흉내 내지 않는다. 되돌리는 것까지 보려면 `countingD1(sqliteD1())`(`apps/web/test-support/smoke-marker.ts`)로 감싼다. batch 를 한 트랜잭션으로 묶고 호출 수도 센다. 그래서 대역 위 시험이 통과해도 운영 한도 안이라는 뜻은 아니다. 멤버 열 명 그룹 지우기 batch 가 문장 113개로 재지만(`apps/web/server/groups/__tests__/group-delete-batch.test.ts`) 운영 한도 안인지는 알 수 없다.
+- 데이터베이스를 오가는 횟수: 운영 D1 은 싱가포르에 있고 한국 방문을 받는 Worker 는 미국 서부에서 돈다(2026-12-27 확인). 한 번 오가는 데 약 0.2초가 든다. 결과 화면이 열두 번을 차례로 오가 3초 넘게 걸린 적이 있다.
+  - 서로 기다릴 까닭이 없는 읽기는 `Promise.all` 로 함께 시작한다. 요청 하나가 여는 연결은 여섯까지다.
+  - 화면을 그리는 동안의 `getReading`·`getMatch`(`apps/web/lib/store.ts`)는 React 의 `cache` 가 한 번으로 묶는다. 서버 액션과 주소 처리기에서는 묶이지 않는다.
+  - 이어서 쓰는 것은 `db.batch` 한 번으로 보낸다. 초대받은 사람의 결과와 궁합(`saveReadingAndMatch`)이 그렇다.
+  - 화면에 영향이 없는 기록은 `finishAfterResponse`(`apps/web/lib/after-response.ts`)에 맡긴다. 던지지 않는 일만 넘긴다.
+  - 화면마다의 횟수는 `apps/web/app/__tests__/page-round-trips.test.ts` 가 지킨다.
 - 결과 삭제 연쇄: 서버 액션 `deleteMyReading`(`apps/web/app/actions.ts`)이 `deleteReading` 을 부른 뒤 `onResultDeleted`(`apps/web/server/groups/on-result-deleted.ts`)를 부른다.
   - `deleteReading` 은 그 결과의 반응(`result_reactions`)과 그 결과를 쓴 궁합(`matches`)과 결과 행을 한 쓰기 묶음으로 지운다. D1 은 `db.batch` 한 번이고 파일 저장소는 `save` 한 번이다.
   - `onResultDeleted` 는 `removeResultEverywhere` 로 그 결과의 그룹 멤버 행(`work_group_members`)과 남긴 판(`group_deep_kept_panels`·`group_deep_kept_peers`)을 지우고 비게 된 그룹(`work_groups`)도 지운다.
@@ -235,11 +241,19 @@ crossfate/
 | `/result/{id}` | 개인 결과 + 인생 흐름 상세(유료) | noindex |
 | `/invite/{id}` | 궁합 초대. 만든 사람은 링크를 보내고 모인 궁합을 보고 받은 사람은 자기 생일을 넣는다 | noindex |
 | `/match/{id}` | 궁합(점수부터 유료) | noindex |
-| `/match` | 두 생일로 바로 보는 무료 사주 궁합. 셈은 브라우저가 하고 생일을 저장하거나 보내지 않는다. 한국어·영어·일본어에 있다(`apps/web/i18n/match-page-locales.ts`) | 색인 |
+| `/match` | 두 생일로 바로 보는 무료 사주 궁합. 셈은 브라우저가 하고 생일을 저장하거나 보내지 않는다. 여는 언어는 `apps/web/i18n/match-page-locales.ts` 에 있다 | 색인 |
 | `/system/{체계}` | 체계 해설 넷 | 색인 |
 | `/compare/{a}-vs-{b}` | 체계 비교 여섯 쌍 | 색인 |
 | `/type/{유형}` | 유형 서른두 개 | 색인 |
 | `/legal/{문서}` | 이용약관, 개인정보처리방침, 취소·환불 정책 | 색인 |
+
+앱 안에서 옮기는 링크는 `apps/web/components/ui/Link.tsx` 를 쓴다. 새 화면을 기다리는 동안 눌린 모양을 보이고 다시 눌러도 처음부터 다시 받지 않게 붙든다. `next/link` 를 바로 가져오면 린트가 막는다.
+
+- 미리 받기: 화면을 모두 요청 때 그리므로 링크는 누른 뒤에야 본문을 받는다. `prefetch` 를 `true` 로 주면 본문까지 미리 받아 5분 동안 쓴다. 메뉴(`NavLink`)와 첫 화면 카드(`HomeCardLink`)만 이렇게 둔다. 링크가 많은 자리에 켜면 화면 하나를 열 때마다 서버 요청이 그만큼 는다.
+- 받아 둔 것이 비워지는 때: 서버 액션이 쿠키를 바꾸거나 `revalidatePath` 를 부를 때, `router.refresh()` 를 부를 때다.
+- 서버 액션 뒤에 옮길 때: 액션이 쿠키를 바꿨으면 한 박자(`setTimeout`) 뒤에 `router.push` 를 부른다. 바로 부르면 새 화면을 두 번 받는다. 부른 뒤에는 폼 동작을 바로 끝낸다. React 가 끝나지 않은 폼 동작과 이동을 함께 그려 이동이 그만큼 늦는다. 본보기는 `apps/web/components/invite/InviteFormClient.tsx` 의 `useInviteAction` 이다.
+- 라우터의 요청에는 시간 한도가 없다. 연결이 멎으면 기다림 화면이 남으므로 초대 폼은 8초 뒤에 문서를 새로 연다.
+- 미리 받기와 앱 안 이동은 개발 서버에서 다르게 돈다. `cf:preview` 로 본다.
 
 자기 칸 이름은 화면마다 다르게 보인다. 앞말이 날짜마다 하나라 이름만으로 태어난 달과 날이 풀리기 때문이다.
 
