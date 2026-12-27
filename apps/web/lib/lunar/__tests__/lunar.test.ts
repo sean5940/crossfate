@@ -270,6 +270,7 @@ describe("묻고 답하기의 날짜", () => {
     }
   });
 });
+
 it("2012년과 2017년은 한국과 대만의 윤달이 다르다", () => {
   const lunarOf = (year: string, month: string, day: string) => {
     const reading = readInput({ year, month, day, leap: false });
@@ -282,7 +283,6 @@ it("2012년과 2017년은 한국과 대만의 윤달이 다르다", () => {
   expect(lunarOf("2017", "7", "1")).toEqual([[5, true], [6, false]]);
   expect(lunarOf("2017", "8", "1")).toEqual([[6, false], [6, true]]);
 });
-
 
 describe("언어마다의 글", () => {
   it.each(LUNAR_LOCALES)("%s: 제목은 찾는 말로 시작하고 이모지가 없다", (locale) => {
@@ -318,6 +318,23 @@ describe("태국어와 번체의 해", () => {
     expect(read("2537", "th")).toEqual(read("1994", "th"));
     expect(read("083", "zh-hant")).toEqual(read("1994", "zh-hant"));
     expect(read("1994", "th").kind).toBe("answers");
+  });
+
+  it("너무 앞선 불기에는 끝나는 해가 아니라 시작하는 해를 답한다", () => {
+    for (const year of ["2101", "2440", "2442", "2443", "2454"]) expect(read(year, "th"), year).toMatchObject({ kind: "error", error: "early" });
+    for (const year of ["2051", "2100", "2594", "2700"]) expect(read(year, "th"), year).toMatchObject({ kind: "error", error: "late" });
+    // 불기를 쓰지 않는 언어의 답은 그대로다.
+    expect(read("2440", "zh-hant")).toMatchObject({ kind: "error", error: "late" });
+  });
+
+  it("번체의 전화 달력 제목에는 한국 음력이라고 적는다", () => {
+    const zh = wordsOf("zh-hant");
+    const [single] = singleFeedDays(zh, { month: 7, day: 26, leap: false }, PLAIN, TODAY);
+    expect(single?.summary).toBe("\u97d3\u570b\u8fb2\u66c67\u670826\u65e5");
+    const family = [home(0, { name: "A", month: 7, day: 26 })];
+    expect(values(feed(zh, family), "SUMMARY:")[0]).toBe("A\u7684\u751f\u65e5\uff08\u97d3\u570b\u8fb2\u66c67/26\uff09");
+    // 번호가 바뀌면 이미 넣은 사람의 달력에 같은 날이 둘이 된다.
+    expect(values(feed(zh, family), "UID:")).toEqual(values(feed(ko, family), "UID:"));
   });
 
   it("전화 달력에 넣는 날짜는 서기 그대로다", () => {
