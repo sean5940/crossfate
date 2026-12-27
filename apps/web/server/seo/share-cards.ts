@@ -259,6 +259,8 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   zodiac_match: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: DDI_SLUGS.filter((slug) => slug === page.slug) } }),
   pair_match: (page, locale) => {
     if (!isMatchPageLocale(locale)) throw new Error(`${locale} 의 두 생일 궁합 글이 없습니다`);
+    // 번체 글꼴 부분집합에 제목과 옆 글의 네 글자(\u76e4\u5169\u500b\u4eba)가 없어 글꼴을 새로 받기 전까지 기본 그림을 쓴다.
+    if (locale === "zh-hant") return defaultShareCard(locale);
     // 위 글자가 서로 짝인 두 날이다. 쇠 활자의 띠는 종이색에 묻혀 쇠가 없는 날로 골랐다.
     return { file: fileOf(page), ...pairCopy(locale).share, art: { kind: "paper", days: [{ stem: "계", branch: "묘" }, { stem: "무", branch: "진" }] } };
   },
