@@ -113,7 +113,8 @@ export const HOME_TEST_FILES = [
 ] as const;
 
 /**
- * 위 여섯 파일의 git blob 해시예요. consent-persist 와 consent-withdraw 는 동의 쿠키 이름을 바꾼 커밋 `2b07dcb6` 이 고친 판이에요.
+ * 위 여섯 파일의 git blob 해시예요. consent-withdraw 는 동의 쿠키 이름을 바꾼 커밋 `2b07dcb6` 이 고친 판이에요.
+ * consent-persist 는 그 판에서 첫 화면 카드가 앱 안에서 옮겨 가 기다림 상한을 뺀 판이에요(#1286).
  * reading-count·reading-count-perf 는 crossfate-s3-design-md 테스트 계획 5절에 따라 커밋 `008629b0` 이 고친 판이에요.
  * home-cards 는 그 판에서 영어 첫 화면에도 그룹 조각이 있다고 고친 판이에요.
  * consent-withdraw 에는 무료 열기(ADR-0069 2.8)를 끈 갈래로 돌게 한 대역 두 줄(#1057)도 들어 있어요.
@@ -121,7 +122,7 @@ export const HOME_TEST_FILES = [
  */
 export const HOME_TEST_BLOBS: Readonly<Record<(typeof HOME_TEST_FILES)[number], string>> = {
   "test/acceptance/epic-20261102/consent-banner.test.tsx": "91e259ad338925e0a42d92d35e3869d21ef3789d",
-  "test/acceptance/epic-20261102/consent-persist.test.tsx": "19c5f66a4231d1db8db9209e66bcc581a18e8506",
+  "test/acceptance/epic-20261102/consent-persist.test.tsx": "952f127d761dccfa73b6b1aa1dd384af6fa0e6a5",
   "test/acceptance/epic-20261102/consent-withdraw.test.tsx": "d39824e42058485cbe45e65b1068d394e4d119af",
   "integration_test/acceptance/epic-20261102/home-cards.test.ts": "b02e8d12cfb72c71786636ae0b07c7ca459bfdff",
   "integration_test/acceptance/epic-20261102/reading-count.test.ts": "2d5166b3355d498f01da618834f5d675b09d1a4a",

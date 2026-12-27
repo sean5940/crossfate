@@ -16,9 +16,17 @@ export const ANALYTICS_HANDOFF_TIMEOUT_MS = 300;
 
 type GtagFn = (...args: unknown[]) => void;
 
+/** 이벤트가 난 화면이다. 줄에 두었다가 다른 화면에서 보내도 난 화면으로 적는다. */
+interface EventPage {
+  href: string;
+  referrer: string;
+  path: string;
+}
+
 interface QueuedEvent {
   name: AnalyticsEventName;
   params: Record<string, string>;
+  page: EventPage;
 }
 
 let queue: QueuedEvent[] = [];
@@ -43,20 +51,30 @@ function currentGtag(): GtagFn | null {
   return typeof gtag === "function" ? (gtag as GtagFn) : null;
 }
 
+function currentPage(): EventPage {
+  return { href: window.location.href, referrer: document.referrer, path: window.location.pathname };
+}
+
 function send(
   gtag: GtagFn,
   name: AnalyticsEventName,
   clean: Record<string, string>,
+  page: EventPage,
   extra?: Record<string, unknown>,
 ): void {
   const origin = siteOrigin ?? window.location.origin;
   gtag("event", name, {
     ...clean,
-    page_location: sanitizePageUrl(window.location.href, origin),
-    page_referrer: sanitizePageUrl(document.referrer, origin),
-    page_title: pageKind(window.location.pathname),
+    page_location: sanitizePageUrl(page.href, origin),
+    page_referrer: sanitizePageUrl(page.referrer, origin),
+    page_title: pageKind(page.path),
     ...extra,
   });
+}
+
+/** 동의를 고르기 전의 줄은 화면을 떠나면 버린다(ADR-0024 2.4). 문서를 새로 열지 않고 옮길 때마다 `ConsentProvider` 가 부른다. */
+export function forgetOtherPages(): void {
+  queue = queue.filter((item) => item.page.path === window.location.pathname);
 }
 
 function ensureConsentSubscription(): void {
@@ -82,14 +100,14 @@ function prepare<E extends AnalyticsEventName>(
     return null;
   }
   if (consent === null) {
-    queue.push({ name, params: clean });
+    queue.push({ name, params: clean, page: currentPage() });
     ensureConsentSubscription();
     return null;
   }
   const gtag = currentGtag();
   if (gtag === null) {
     // 허용했지만 로더가 아직 돌지 않았다. 그 사이 거두면 구독이 줄을 비운다
-    queue.push({ name, params: clean });
+    queue.push({ name, params: clean, page: currentPage() });
     ensureConsentSubscription();
   }
   return { gtag, clean };
@@ -103,7 +121,9 @@ export function trackEvent<E extends AnalyticsEventName>(
 ): void {
   try {
     const ready = prepare(name, params);
-    if (ready?.gtag) send(ready.gtag, name, ready.clean, options?.transport === "beacon" ? { transport_type: "beacon" } : undefined);
+    if (ready?.gtag) {
+      send(ready.gtag, name, ready.clean, currentPage(), options?.transport === "beacon" ? { transport_type: "beacon" } : undefined);
+    }
   } catch {
     // 지표 전송 실패는 화면 동작에 영향을 주지 않는다
   }
@@ -127,7 +147,7 @@ export function trackEventThen<E extends AnalyticsEventName>(
   try {
     const ready = prepare(name, params);
     if (ready?.gtag) {
-      send(ready.gtag, name, ready.clean, {
+      send(ready.gtag, name, ready.clean, currentPage(), {
         event_callback: finish,
         event_timeout: timeoutMs,
         transport_type: "beacon",
@@ -157,7 +177,7 @@ export function flushQueuedEvents(): void {
     const item = queue.shift();
     if (item === undefined) break;
     try {
-      send(gtag, item.name, item.params);
+      send(gtag, item.name, item.params, item.page);
     } catch {
       // 한 건이 실패해도 나머지는 계속 보낸다
     }

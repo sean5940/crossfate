@@ -35,7 +35,7 @@ export function HomeFeatureList({
       {entries.map(({ key, href, uxKey, copy, tool }) => (
         <li key={key} className="grid min-w-0">
           {tool === undefined ? (
-            <Patch tone="kr-yeonssuk" href={href} uxKey={uxKey} weave className="min-h-14">
+            <Patch tone="kr-yeonssuk" href={href} uxKey={uxKey} weave ahead={key === "newyear"} className="min-h-14">
               <span data-ux-key={`${uxKey}_name`} className={`${KR_BODY} block font-bold`}>
                 {copy.name}
               </span>

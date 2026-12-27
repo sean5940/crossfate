@@ -516,8 +516,9 @@ describe("GA4 가 막힌 판", () => {
     const guideHref = await renderResultAndGuideHref(resultId);
     const guide = byKey(document, epicKey("03.guide_button"));
     expect(guide, "03.guide_button").not.toBeNull();
-    const notPrevented = guide === null ? false : fireEvent.click(guide);
-    expect(notPrevented, "안내 카드 누름의 기본 이동을 막지 않는다").toBe(true);
+    const movesBefore = location.assign.length;
+    if (guide !== null) fireEvent.click(guide);
+    expect(location.assign.slice(movesBefore), "안내 카드를 누르면 막히지 않고 그 주소로 간다").toEqual([guideHref]);
     const subjectId = resultIdOfCheckoutHref(guideHref);
     expect(subjectId, `안내 카드 href ${guideHref} 가 결제 화면 주소 꼴이다`).not.toBeNull();
     cleanup();

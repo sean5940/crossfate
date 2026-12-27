@@ -18,7 +18,7 @@ export function BellEntry({ locale, now, className }: { locale: AppLocale; now: 
   const { name, desc } = bellCopy(locale).entry;
   return (
     <PatchGrid columns={1} className={className}>
-      <Patch tone="kr-ottchil-raised" href={publicPath(locale, "/bell")} uxKey="ux.bell.entry" className="overflow-hidden">
+      <Patch tone="kr-ottchil-raised" href={publicPath(locale, "/bell")} uxKey="ux.bell.entry" ahead className="overflow-hidden">
         <span className="flex items-center gap-4">
           <span className="relative block h-28 w-22 shrink-0 overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element -- 이미 구워 둔 작은 그림이라 이미지 최적화를 거치지 않는다 */}

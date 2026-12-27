@@ -68,6 +68,7 @@ export function ConsentBanner({ messages, privacyHref, onChoose }: ConsentBanner
           </p>{" "}
           <Link
             href={privacyHref}
+            prefetch={false}
             data-ux-key={`${KEY}.privacy_link`}
             className="text-[var(--color-gold-soft)] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-gold-soft)]"
           >

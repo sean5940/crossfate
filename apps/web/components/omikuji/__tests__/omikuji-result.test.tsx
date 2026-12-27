@@ -3,7 +3,7 @@
 /**
  * 뽑기 결과 본문이 무엇을 그리고 본편 길을 누르면 어디로 가는지 본다.
  * 붓글씨 글꼴은 Next 빌드 때만 풀리므로 이름만 돌려주는 대역으로 바꾼다.
- * 이동은 `location.assign` 대역으로 센다. 시험 환경에는 gtag 가 없어 `trackEventThen` 이 기다리지 않고 곧바로 이동을 부른다.
+ * 이동은 링크를 따라간 주소로 센다.
  * 분석 이벤트를 보냈는지는 시험하지 않는다(test-conventions 「쓰지 않는 것」).
  * 루트 vitest 설정에 globals 가 없어서 afterEach(cleanup) 을 직접 둔다.
  */
@@ -15,6 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OMIKUJI_VERSES_KO } from "@/content/omikuji/verses.ko";
 import type { OmikujiGrade } from "@/server/omikuji/grades";
 import type { OmikujiResultView } from "@/server/omikuji/result-view";
+import { recordLinkMoves } from "@/test-support/link-moves";
 
 import { OMIKUJI_RESULT_COPY_KO, formatPastRoundLine } from "../copy";
 import { OmikujiDrawTracker } from "../OmikujiDrawTracker";
@@ -46,15 +47,16 @@ const GRADE_NAMES: Readonly<Record<OmikujiGrade, string>> = {
 };
 const GRADES = Object.keys(GRADE_NAMES) as OmikujiGrade[];
 
-const assign = vi.fn();
+const moved = vi.fn();
+let stopMoves: () => void;
 
 beforeEach(() => {
-  vi.stubGlobal("location", { assign });
+  stopMoves = recordLinkMoves(moved);
 });
 
 afterEach(() => {
   cleanup();
-  vi.unstubAllGlobals();
+  stopMoves();
   vi.clearAllMocks();
 });
 
@@ -232,13 +234,12 @@ describe("본편 길", () => {
     expect(byKey(container, "main_path")).toHaveLength(1);
   });
 
-  it("본편 길을 그냥 누르면 브라우저 이동을 막고 생년월일 입력으로 한 번 이동한다", () => {
+  it("본편 길을 그냥 누르면 생년월일 입력으로 한 번 이동한다", () => {
     const { container } = renderResult(viewOf("jungun"));
 
-    const notPrevented = fireEvent.click(byKey(container, "main_path")[0] as Element);
+    fireEvent.click(byKey(container, "main_path")[0] as Element);
 
-    expect(notPrevented).toBe(false);
-    expect(assign.mock.calls).toEqual([[BIRTH_PATH]]);
+    expect(moved.mock.calls).toEqual([[BIRTH_PATH]]);
   });
 
   it("본편 길을 Ctrl 을 누른 채 누르면 직접 이동하지 않고 브라우저 기본 동작에 맡긴다", () => {
@@ -247,7 +248,7 @@ describe("본편 길", () => {
     const notPrevented = fireEvent.click(byKey(container, "main_path")[0] as Element, { ctrlKey: true });
 
     expect(notPrevented).toBe(true);
-    expect(assign).not.toHaveBeenCalled();
+    expect(moved).not.toHaveBeenCalled();
   });
 });
 
