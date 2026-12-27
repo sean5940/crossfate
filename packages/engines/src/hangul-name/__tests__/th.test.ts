@@ -1,6 +1,7 @@
 /**
  * 태국 별명을 옮긴 한글을 손으로 적은 기대와 견준다.
- * 기대는 규칙의 답을 보기 전에 적었다. `ถุงเงิน` 하나만 표기법의 ง 규칙(첫소리에서 소리 없는 ㅇ)을 보고 고쳤다. 원어민이 확인한 것은 아니다.
+ * 기대는 규칙의 답을 보기 전에 적었다. 나중에 `ถุงเงิน` 을 표기법의 표(모음 앞의 ง 은 「응」, 보기 `nga` 응아)에 맞춰 고쳤다.
+ * 원어민이 확인한 것은 아니다.
  */
 import { describe, expect, it } from "vitest";
 
@@ -63,6 +64,23 @@ describe("태국 별명", () => {
       expect(found.options.length > 0 && found.options.length <= 3 && found.options.every((one) => /^[가-힣]+$/.test(one)), word).toBe(true);
     }
     expect(read).toBeGreaterThan(1000);
+  });
+});
+
+describe("소리대로 적히지 않는 태국 말", () => {
+  it.each([
+    ["กาญจน์", "깐"], ["วิกาญจน์", "위깐"], ["กาญจนา", "깐짜나"], ["กาญจน์ชนก", "깐차녹"],
+    ["โชติ", "촛"], ["สมโชติ", "솜촛"], ["อภิโชติ", "아피촛"], ["โชติกา", "초띠까"],
+    ["เจริญ", "짜런"], ["เจริญชัย", "짜런차이"], ["เจริญพร", "짜런폰"], ["เจริญศรี", "짜런시"], ["บุญเจริญ", "분짜런"],
+    ["พรหม", "프롬"], ["สมพรหม", "솜프롬"], ["พรหมินทร์", "프롬민"], ["เสน่ห์", "사네"], ["เสน่หา", "사네하"],
+  ])("%s 는 %s", (thai, hangul) => {
+    expect([options(thai), soundOutThai(thai)]).toEqual([[hangul], hangul]);
+  });
+
+  it("첫소리 ง 은 「응」 을 따로 적고 받침 ง 은 ㅇ 으로 적는다", () => {
+    expect(["งาม", "เงาะ", "เงิน", "สง่า", "ถุงเงิน", "แหงน"].map(soundOutThai)).toEqual(["응암", "응오", "응언", "사응아", "퉁응언", "응앤"]);
+    expect(["แตง", "หงส์"].map(soundOutThai), "받침이다").toEqual(["땡", "홍"]);
+    expect(["Ngam", "Ngoen", "Nga"].map((typed) => hangulOfThai(typed)?.options[0])).toEqual(["응암", "응언", "응아"]);
   });
 });
 
@@ -157,7 +175,7 @@ describe("태국 글자로 적은 한국 이름", () => {
 
 describe("곤란한 한글", () => {
   it("된소리로 적으면 곤란한 별명은 거센소리로 적은 후보를 함께 낸다", () => {
-    for (const [thai, tense, soft] of [["ป้อง", "뽕", "퐁"], ["โต้ง", "똥", "통"], ["ตอง", "똥", "통"]] as const) {
+    for (const [thai, tense, soft] of [["ป้อง", "뽕", "퐁"], ["โต้ง", "똥", "통"], ["ตอง", "똥", "통"], ["จ๊อด", "쫏", "촛"], ["จู๋จู๋", "쭈쭈", "추추"]] as const) {
       expect(options(thai), thai).toEqual([tense, soft]);
       expect([readsRude(tense), readsRude(soft)], thai).toEqual([true, false]);
     }
