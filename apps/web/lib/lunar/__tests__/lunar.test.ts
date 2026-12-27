@@ -236,8 +236,9 @@ describe("묻고 답하기의 날짜", () => {
   it.each(LUNAR_LOCALES)("%s: 글이 셈한 값을 모두 쓰고 해를 손으로 적지 않는다", (locale) => {
     const raw = lunarFaq(locale).map(({ a }) => a).join("\n");
     for (const key of Object.keys(faqVars(wordsOf(locale), TODAY))) expect(raw, key).toContain(`{${key}}`);
-    // 남은 해는 한국과 중국이 갈린 2026년 하나다. 태국어는 불기로 적는다. 아래 시험이 다시 센다.
-    expect([...new Set(raw.match(/(?:19|20|2[45])\d\d/g))]).toEqual([locale === "th" ? "2569" : "2026"]);
+    // 남은 해는 한국과 중국이 갈린 2026년이다. 태국어는 불기로 적고 번체는 윤달이 갈린 두 해도 적는다. 아래 시험이 다시 센다.
+    const years = locale === "th" ? ["2569"] : locale === "zh-hant" ? ["2026", "2012", "2017"] : ["2026"];
+    expect([...new Set(raw.match(/(?:19|20|2[45])\d\d/g))]).toEqual(years);
     expect(answers(locale, TODAY).join("\n")).not.toMatch(/\{\w+\}/);
   });
 
@@ -270,6 +271,19 @@ describe("묻고 답하기의 날짜", () => {
     }
   });
 });
+it("2012년과 2017년은 한국과 대만의 윤달이 다르다", () => {
+  const lunarOf = (year: string, month: string, day: string) => {
+    const reading = readInput({ year, month, day, leap: false });
+    const solar = reading.kind === "answers" ? reading.answers.find((answer) => answer.way === "solar") : undefined;
+    return [solar?.lunar, solar?.chinese].map((found) => found && [found.month, found.leap]);
+  };
+  // 한국은 2012년 윤3월과 2017년 윤5월, 대만은 2012년 윤4월과 2017년 윤6월이다.
+  expect(lunarOf("2012", "5", "1")).toEqual([[3, true], [4, false]]);
+  expect(lunarOf("2012", "6", "1")).toEqual([[4, false], [4, true]]);
+  expect(lunarOf("2017", "7", "1")).toEqual([[5, true], [6, false]]);
+  expect(lunarOf("2017", "8", "1")).toEqual([[6, false], [6, true]]);
+});
+
 
 describe("언어마다의 글", () => {
   it.each(LUNAR_LOCALES)("%s: 제목은 찾는 말로 시작하고 이모지가 없다", (locale) => {
