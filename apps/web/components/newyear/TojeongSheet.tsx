@@ -104,7 +104,9 @@ function Book({ locale, copy: { book }, total }: { locale: TojeongLocale; copy: 
               rel="noreferrer"
               className={`${KR_LABEL} inline-flex min-h-11 items-center underline decoration-1 underline-offset-4`}
             >
-              <HeadingText text={name} locale={locale} />
+              <span>
+                <HeadingText text={name} locale={locale} />
+              </span>
             </a>
           </li>
         ))}

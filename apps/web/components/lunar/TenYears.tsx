@@ -53,8 +53,8 @@ function PanelTop({ mirrored }: { mirrored: boolean }): JSX.Element {
 
 export function TenYears({ words, panels, labelledBy }: { words: LunarWords; panels: readonly YearPanel[]; labelledBy: string }): JSX.Element {
   const { ten } = words.tool;
-  // 「Sep 15」 처럼 달 이름을 적는 언어는 폭 390 에서 글자를 줄인다.
-  const narrow = ten.short.includes("{mon}");
+  // 「Sep 15」 처럼 달 이름을 적는 언어와 숫자 폭이 넓은 태국어는 폭 390 에서 글자를 줄인다.
+  const narrow = ten.short.includes("{mon}") || words.locale === "th";
   return (
     <table role="table" aria-labelledby={labelledBy} data-ux-key={lunarKey("ten_years")} className="block w-full bg-(--kr-ottchil) p-[2px] dark:bg-(--kr-seam-night)">
       <thead role="rowgroup" className="sr-only">

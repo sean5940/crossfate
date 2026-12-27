@@ -7,6 +7,7 @@ import type { LeapRule, LunarDay } from "@crossfate/engines/anniversary";
 
 import { standalone } from "@/components/date-tools/messages";
 import { KR_BRAND, KR_LABEL, KR_SECONDARY_BUTTON, KrIcon } from "@/components/newyear/kr-ui";
+import { HeadingText } from "@/components/ui/HeadingText";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { fmt } from "@/i18n/format";
 import { westernYear } from "@/lib/inputFormat";
@@ -131,7 +132,7 @@ export function LunarTool({
 
         <section aria-labelledby="lunar-ten">
           <h2 id="lunar-ten" className={`${KR_BRAND} mb-2`}>
-            {chosen ? standalone(fmt(ten.title, { lunar: lunarName(words, day) })) : ten.chuseok}
+            <HeadingText text={chosen ? standalone(fmt(ten.title, { lunar: lunarName(words, day) })) : ten.chuseok} locale={words.locale} />
           </h2>
           {years.leftover.map(({ date }) => (
             <p key={date} className={`${KR_LABEL} mb-2`}>

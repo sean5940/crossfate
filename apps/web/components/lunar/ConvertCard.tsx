@@ -157,7 +157,8 @@ export function ConvertCard({
                 <label key={answer.way} data-ux-key={lunarKey(`answer_${answer.way}`)} className={`${ROW} ${on ? "border-(--kr-text) bg-(--kr-piece-2) inset-ring-1 inset-ring-(--kr-text)" : "border-(--kr-text-muted) bg-(--kr-bg)"}`}>
                   <input type="radio" name={`${id}-way`} checked={on} onChange={() => onWay(answer.way)} className="size-4 accent-(--kr-ottchil) dark:accent-(--kr-jagae)" />
                   <span>{lead}</span>
-                  <span className="font-bold">{text}</span>
+                  {/* 번체는 날짜와 요일 사이에서만 줄을 바꾼다. */}
+                  <span className="font-bold [&:lang(zh-Hant)]:[overflow-wrap:anywhere] [&:lang(zh-Hant)]:[word-break:keep-all]">{text}</span>
                   {taiwan === null ? null : <span className={`${KR_CAPTION} col-start-3`}>{taiwan}</span>}
                 </label>
               );
