@@ -1,8 +1,8 @@
 /** 설날을 말하는 다른 쪽에서 설날 쪽으로 가는 글 링크다. 글이 없는 언어에서는 아무것도 그리지 않는다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { KR_LABEL } from "@/components/newyear/kr-ui";
+import { Link } from "@/components/ui/Link";
 import { SEOLLAL_ENTRY } from "@/content/seollal/entry";
 import type { AppLocale } from "@/i18n/config";
 import { publicPath } from "@/i18n/public-path";

@@ -1,10 +1,10 @@
 // 서버가 그리는 제목·안내와 배치다. 상태는 브라우저의 `DateToolScreen` 만 알므로 `data-status` 를 보고 CSS 로 물린다.
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { CalendarEntry } from "@/components/calendar/CalendarEntry";
 import { LunarEntry } from "@/components/lunar/LunarEntry";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { Link } from "@/components/ui/Link";
 import { manseDayCopy } from "@/content/date-tools/manse/day";
 import type { Stem } from "@/content/date-tools/codes";
 import { frameCopy } from "@/components/ui/frame-copy";

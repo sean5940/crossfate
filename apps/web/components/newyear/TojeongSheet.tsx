@@ -1,11 +1,11 @@
 /** 토정비결 조견표 쪽의 본문이다(`/newyear/tojeong`). 폼만 브라우저가 맡고 표와 글은 서버가 그린다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { KR_BODY, KR_CAPTION, KR_HEADLINE, KR_LABEL, KR_SECONDARY_BUTTON, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { KrFaq } from "@/components/newyear/KrFaq";
 import { fillCopy } from "@/components/newyear/newyear-copy";
 import { TojeongTables } from "@/components/newyear/TojeongTables";
+import { Link } from "@/components/ui/Link";
 import type { TojeongCopy } from "@/content/tojeong";
 import type { TojeongLocale } from "@/i18n/tojeong-locales";
 import { tojeongFaqValues, tojeongMoreLinks, tojeongPrintUrl, type TojeongPageView } from "@/server/newyear/tojeong-page";

@@ -1,5 +1,4 @@
 /** 환갑·칠순·팔순 쪽의 본문이다(`/hwangap`). 답과 표와 글은 모두 서버가 그려 스크립트 없이도 읽힌다. 날짜 찾기와 복사만 브라우저가 맡는다. */
-import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
 import type { FeastId } from "@crossfate/engines/birth-year/korean-life";
@@ -9,6 +8,7 @@ import { BirthYearFrame } from "@/components/birth-year/BirthYearFrame";
 import { CopyBoard, CopyFailed, CopyLine } from "@/components/newyear/CopyLine";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL, KR_PRIMARY_BUTTON, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { KrFaq } from "@/components/newyear/KrFaq";
+import { Link } from "@/components/ui/Link";
 import { Patch, patchClass, type PatchTone } from "@/components/ui/Patch";
 import { HWANGAP_COPY, type MessageGroup } from "@/content/hwangap";
 import { fmt } from "@/i18n/format";

@@ -2,7 +2,6 @@
  * 띠 하나의 궁합 쪽이다. 맨 위 답과 소반이 첫 화면에 있고 그 아래로 열두 상대가 쥐부터 돼지까지 이어진다.
  * 그 띠가 보는 글만 싣는다. 상대가 보는 글은 상대의 쪽에 있다.
  */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { tiesOf, type ZodiacTie } from "@crossfate/engines/zodiac-match";
@@ -10,6 +9,7 @@ import { tiesOf, type ZodiacTie } from "@crossfate/engines/zodiac-match";
 import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { SobanRing, type RingLine, type RingThread } from "@/components/newyear/SobanRing";
+import { Link } from "@/components/ui/Link";
 import { Patch, PatchGrid, patchClass } from "@/components/ui/Patch";
 import { loadZodiacHub, zodiacMatchUi } from "@/content/zodiac-match";
 import type { ZodiacEye, ZodiacHubText, ZodiacUi } from "@/content/zodiac-match/types";

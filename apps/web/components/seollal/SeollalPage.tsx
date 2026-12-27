@@ -1,11 +1,11 @@
 /** 설날 쪽의 본문이다(`/seollal`). 답과 표와 글은 모두 서버가 그려 스크립트 없이도 읽힌다. 휴가 고르기와 보내기만 브라우저가 맡는다. */
-import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
 import { BirthYearFrame } from "@/components/birth-year/BirthYearFrame";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { KrFaq } from "@/components/newyear/KrFaq";
 import { KrTable } from "@/components/newyear/KrTable";
+import { Link } from "@/components/ui/Link";
 import { SEOLLAL_COPY } from "@/content/seollal";
 import { publicPath } from "@/i18n/public-path";
 import type { SeollalLocale } from "@/i18n/seollal-locales";

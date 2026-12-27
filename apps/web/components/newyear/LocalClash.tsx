@@ -1,11 +1,11 @@
 /** 대만과 태국이 새해에 따로 세는 네 띠다. 그런 셈이 없는 언어에서는 아무것도 그리지 않는다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL, KrPiece } from "@/components/newyear/kr-ui";
 import { fillCopy, kitAlt, newyearCopy } from "@/components/newyear/newyear-copy";
 import { HeadingText } from "@/components/ui/HeadingText";
+import { Link } from "@/components/ui/Link";
 import type { NewyearLocale } from "@/i18n/newyear-locales";
 import { DDI_SLUGS, ddiBirthYears, ddiSlugOf } from "@/server/newyear/constants";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";

@@ -1,11 +1,11 @@
 /** 입춘 쪽의 본문이다(`/jeolgi/ipchun`). 답과 뜻과 표는 모두 서버가 그려 스크립트 없이도 읽힌다. 글귀 고르기와 보내기만 브라우저가 맡는다. */
-import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
 import { BirthYearFrame } from "@/components/birth-year/BirthYearFrame";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KR_READING, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { KrFaq } from "@/components/newyear/KrFaq";
 import { KrTable } from "@/components/newyear/KrTable";
+import { Link } from "@/components/ui/Link";
 import { DAEBOREUM_ENTRY } from "@/content/daeboreum/entry";
 import { ganjiTexts } from "@/content/ganji/seo";
 import { ANSWER, FAQ, HOW, MEANING, MINUTE, MORE, PAPER, SEND, SOURCE, YEARS } from "@/content/ipchun/ko";

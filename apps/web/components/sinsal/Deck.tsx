@@ -1,10 +1,10 @@
 "use client";
 
 /** 옻칠 상 위의 패 열두 장이다. 답이 나오면 든 패만 뒤집혀 자개가 켜지고 나머지는 어두워진다. */
-import Link from "next/link";
 import type { CSSProperties, JSX } from "react";
 
 import { KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
+import { Link } from "@/components/ui/Link";
 import { SINSAL_KINDS } from "@/content/sinsal/kinds";
 import { CARD_ID, CARD_SLUGS } from "@/lib/sinsal/cards";
 import { cardLine, isHeld } from "@/lib/sinsal/explain";

@@ -15,6 +15,7 @@ vi.mock("next/link", async () => {
   };
 });
 
+const { Link } = await import("../Link");
 const { LinkWait } = await import("../LinkWait");
 const { NavLink, NavMark } = await import("../NavLink");
 
@@ -26,6 +27,19 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   status.pending = false;
+});
+
+it("공통 링크는 새 화면을 기다리는 동안에만 눌린 표지를 단다", () => {
+  const element = () => <Link href="/manse">만세력</Link>;
+  const view = render(element());
+  const mark = () => view.getByRole("link").querySelector("[data-link-wait]");
+  expect(mark()).toBeNull();
+  status.pending = true;
+  view.rerender(element());
+  expect(mark()).not.toBeNull();
+  status.pending = false;
+  view.rerender(element());
+  expect(mark()).toBeNull();
 });
 
 const MARKS: [string, () => ReactNode][] = [

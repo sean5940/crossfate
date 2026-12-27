@@ -1,5 +1,4 @@
 /** 두 생일로 바로 보는 무료 사주 궁합이다. 보기, 설명, 자주 묻는 것은 서버가 그려 스크립트 없이도 읽힌다. */
-import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
 import { krGanji } from "@/components/date-tools/ganji-font";
@@ -7,6 +6,7 @@ import { KrFaq } from "@/components/newyear/KrFaq";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KrIcon } from "@/components/newyear/kr-ui";
 import { frameCopy } from "@/components/ui/frame-copy";
 import { HeadingText } from "@/components/ui/HeadingText";
+import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { PAIR_MATCH_UPDATED, pairCopy, pairToolCopy } from "@/content/pair-match";
 import type { PairCopy, PairToolCopy } from "@/content/pair-match/types";

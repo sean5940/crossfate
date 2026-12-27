@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { NewyearBirthYearLinks } from "@/components/birth-year/NewyearBirthYear";
@@ -19,6 +18,7 @@ import { NewyearDdiCta } from "@/components/newyear/NewyearDdiCta";
 import { bornAnchor, DdiBornPieces, DdiGreetings, DdiMonthLeaves, DdiWhyPiece } from "@/components/newyear/NewyearDdiStory";
 import { NewyearExplain } from "@/components/newyear/NewyearExplain";
 import { NewyearBar, NewyearHeadPanel } from "@/components/newyear/NewyearHead";
+import { Link } from "@/components/ui/Link";
 import { isBirthYearLocale } from "@/i18n/birth-year-locales";
 import cardCopy from "@/i18n/newyear-card.json";
 import { isNewyearCardLocale } from "@/i18n/newyear-card-locales";

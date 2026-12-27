@@ -2,11 +2,11 @@
  * 결과 화면 다음 행동 덩어리 (ADR-0029 6절). 서버 컴포넌트다.
  * 「궁합 보러 가기」(화면의 유일한 주 버튼) → 결과 공유 상자 → 그룹 자리 순서다. 공유와 그룹은 주 버튼 꼴을 쓰지 않는다.
  */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { epicUxKey } from "@/components/checkout/ux-key";
 import { KR_CAPTION, KR_PRIMARY_BUTTON } from "@/components/newyear/kr-ui";
+import { Link } from "@/components/ui/Link";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 
 export interface NextActionsProps {
