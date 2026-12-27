@@ -11,7 +11,7 @@ import { honor, typeNames, type Locale } from "@crossfate/narrate";
 
 import { cleanNickname } from "@/lib/nickname";
 import { ownedIdsFromCookieHeader } from "@/lib/ownership";
-import { listMatchesOf, type MatchWithReadings, type StoredReading } from "@/lib/store";
+import { getReading, listMatchesOf, type MatchWithReadings, type StoredReading } from "@/lib/store";
 import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 import { readRequestCookieHeader } from "@/server/result-view/request-cookie";
 
@@ -99,9 +99,14 @@ export function buildFriendBoard(
 }
 
 /** 읽지 못하면 null 이다. 목록이 없어도 보내기와 폼은 쓸 수 있어 화면을 죽이지 않는다. */
-export async function loadFriendBoard(me: StoredReading, names: FriendBoardNames): Promise<FriendBoard | null> {
+export async function loadFriendBoard(readingId: string, names: FriendBoardNames): Promise<FriendBoard | null> {
   try {
-    const [matches, cookie] = await Promise.all([listMatchesOf(me.id, FRIEND_BOARD_LIMIT), readRequestCookieHeader()]);
+    const [me, matches, cookie] = await Promise.all([
+      getReading(readingId),
+      listMatchesOf(readingId, FRIEND_BOARD_LIMIT),
+      readRequestCookieHeader(),
+    ]);
+    if (!me) return null;
     return buildFriendBoard(me, matches, new Set(await ownedIdsFromCookieHeader(cookie)), names);
   } catch (error) {
     console.error("[friend-board] 모인 궁합을 읽지 못했다.", error);

@@ -71,17 +71,17 @@ export default async function InvitePage({ params }: Params) {
   const t = ui.invite;
   const { id } = await params;
   const country = await visitorCountry(locale);
-  const inviter = await getReading(id);
-  if (!inviter) notFound();
   // 초대 주소의 아이디가 곧 초대한 사람의 결과 아이디다. 그 결과의 소유 쿠키가 있으면 만든 사람이다.
   const cookieHeader = await readRequestCookieHeader();
   const role = await getInviteRoleCheck().roleOf({ inviteId: id, inviterResultId: id }, cookieHeader);
-  const oneTapPeople = role === "owner" ? [] : await loadOneTapPeople(inviter, locale, cookieHeader);
-
   const boardCopy = friendBoardCopy(locale);
-  // 받은 사람의 화면에서는 읽지 않는다. 누가 몇 명 봤는지는 만든 사람만 안다.
-  const board =
-    role === "owner" ? await loadFriendBoard(inviter, { locale, someone: boardCopy.someone, inviter: boardCopy.inviter }) : null;
+  const [inviter, oneTapPeople, board] = await Promise.all([
+    getReading(id),
+    role === "owner" ? [] : loadOneTapPeople(id, locale, cookieHeader),
+    // 받은 사람의 화면에서는 읽지 않는다. 누가 몇 명 봤는지는 만든 사람만 안다.
+    role === "owner" ? loadFriendBoard(id, { locale, someone: boardCopy.someone, inviter: boardCopy.inviter }) : null,
+  ]);
+  if (!inviter) notFound();
   // 카카오톡 안의 브라우저는 소유 쿠키를 따로 쓴다. 만든 사람도 거기서는 받은 사람으로 보여 바깥 브라우저로 가는 길을 둔다.
   const inKakao = lunarDevice((await headers()).get("user-agent") ?? "") === "kakao";
   const inviteUrl = async (readingId: string) => `${await requestOrigin()}${publicPath(locale, `/invite/${readingId}`)}`;
