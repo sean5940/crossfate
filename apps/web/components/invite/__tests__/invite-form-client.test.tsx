@@ -4,11 +4,11 @@
  * 초대 폼 제출 뒤 브라우저가 무엇을 하는지 확인한다.
  * 맞는 제출이면 `invite_submit` 을 넘긴 다음에야 궁합 주소로 옮겨 가고, 틀린 입력이나 저장소 오류면 옮겨 가지 않는다.
  * 폼 대신 시험용 컴포넌트가 `useInjectedFormAction()` 으로 제출 동작을 받아 직접 부른다.
- * 대체한 것은 분석 전송 모듈(`trackEvent`)과 앱 라우터 둘이다. 제출 처리기는 prop 으로 넘기는 입력이다.
+ * 대체한 것은 분석 전송 모듈(`trackEvent`)과 앱 라우터와 `location.assign` 이다. 제출 처리기는 prop 으로 넘기는 입력이다.
  */
 
 import { cleanup, render } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { FormState } from "@/app/actions";
 
@@ -71,6 +71,37 @@ describe("초대 폼 제출", () => {
     await action({}, new FormData());
 
     expect(order).toEqual(["invite_submit:guest", "액션 마침", "push:/ko/match/m1"]);
+  });
+
+  describe("옮기는 동안", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.stubGlobal("location", { assign: (href: string) => order.push(`문서로:${href}`) });
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    });
+
+    it("연결이 멎어 8초가 지나도 화면이 그대로면 궁합을 문서로 연다", async () => {
+      const action = renderInjected("guest", async () => ({ ok: true, matchPath: "/ko/match/m1" }));
+      void action({}, new FormData());
+
+      await vi.advanceTimersByTimeAsync(7_999);
+      expect(order).toEqual(["invite_submit:guest", "push:/ko/match/m1"]);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(order).toEqual(["invite_submit:guest", "push:/ko/match/m1", "문서로:/ko/match/m1"]);
+    });
+
+    it("궁합 화면으로 옮겨 간 뒤에는 8초가 지나도 다시 옮기지 않는다", async () => {
+      const action = renderInjected("guest", async () => ({ ok: true, matchPath: "/ko/match/m1" }));
+      void action({}, new FormData());
+      await vi.advanceTimersByTimeAsync(2_000);
+      cleanup();
+
+      await vi.advanceTimersByTimeAsync(20_000);
+      expect(order).toEqual(["invite_submit:guest", "push:/ko/match/m1"]);
+    });
   });
 
   it("입력이 틀린 제출이면 옮겨 가지 않고 처리기가 준 오류 상태를 폼에 돌려준다", async () => {
