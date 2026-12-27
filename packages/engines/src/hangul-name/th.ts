@@ -11,7 +11,8 @@ import { compose, withTail } from "./compose";
 import { hangulOfEnglish, type HangulBy, type HangulGuess } from "./en";
 import { givenOfThai, SURNAME_SPELLINGS, surnameOfThai } from "./korean-thai";
 import { readsRude } from "./rude";
-import { THAI_NICKNAMES } from "./th-names";
+import { THAI_NICKNAMES, THAI_REAL_NAMES } from "./th-names";
+import { ROMAN_NICKNAMES, speakRomanThai, type Spoken } from "./th-roman";
 
 const MAX_OPTIONS = 3;
 
@@ -77,13 +78,6 @@ const carries = (text: string, at: number): boolean =>
 const starts = (text: string, at: number): boolean =>
   carries(text, at) || ((BLEND.test(text.slice(at, at + 2)) || LED.test(text.slice(at, at + 2))) && carries(text, at + 1));
 
-interface Spoken {
-  /** 둘이면 겹첫소리다. */
-  onset: string;
-  vowels: string;
-  coda: string;
-}
-
 /** 홀소리 글자 없이 닿소리 둘이 이어지면 사이에 「오」 가 난다. 낱말 가운데서는 이 짝과 ง 받침만 믿는다. */
 const CLOSED_PAIRS = ["สม", "ชม", "พร", "มน", "ตน"];
 
@@ -97,7 +91,8 @@ function speak(text: string, native: boolean, at = 0): Spoken[] | null {
   const from = at + pre.length;
   const two = text.slice(from, from + 2);
   // 앞에 놓는 홀소리 뒤의 겹첫소리는 그 뒤에 홀로 남는 글자가 없을 때만 겹첫소리다.
-  const blended = LED.test(two) || (BLEND.test(two) && (two[1] !== "ว" || (pre === "" ? /[\u0e31\u0e32]/ : CONSONANT).test(text[from + 2] ?? "")));
+  // `พรรณ` 의 พร 는 겹첫소리가 아니다. รร 가 홀소리다.
+  const blended = LED.test(two) || (BLEND.test(two) && !text.startsWith("รร", from + 1) && (two[1] !== "ว" || (pre === "" ? /[\u0e31\u0e32]/ : CONSONANT).test(text[from + 2] ?? "")));
   for (const onset of blended ? [two, two[0]!] : [two.slice(0, 1)]) {
     if (!CONSONANT.test(onset)) return null;
     const rest = from + onset.length;
@@ -163,7 +158,7 @@ function write(spoken: readonly Spoken[]): string {
       // 겹첫소리의 앞소리는 「으」 를 붙여 따로 적는다. ล 앞에서는 ㄹ 받침까지 붙는다.
       out += compose(front, "ㅡ", back === "ล" ? "ㄹ" : "");
       lead = "ㄹ";
-    } else if (!led && onset.endsWith("ล") && out !== "") {
+    } else if (!led && /[ลฬ]$/.test(onset) && out !== "") {
       // 홀소리 사이의 ล 은 ㄹ 을 겹쳐 적는다.
       const doubled = withTail(out.at(-1)!, "ㄹ");
       if (doubled !== null) out = out.slice(0, -1) + doubled;
@@ -187,21 +182,32 @@ const LOAN: readonly RegExp[] = [
   /[\u0e35\u0e39]ท$/, /^[เแโ].{1,2}[\u0e49\u0e4a][กคทต]$/, /(?<!^(?:โช|นา|ภา))ค$/,
 ];
 
-/** 태국 말이지만 적은 대로 읽지 않는 꼴이다. 소리 나는 대로 고쳐 적는다. */
+/** 태국 말이지만 적은 대로 읽지 않는 꼴이다. 소리 나는 대로 고쳐 적는다. `.` 은 글자가 끊기는 자리다. */
 const STEMS: readonly (readonly [RegExp, string])[] = [
-  [/^(ชา|ญา)ติ$/, "$1ต"], [/(เด|รา)ช$/, "$1ต"], [/(เด|รา)ช(?=น์$)/, "$1ต"], [/^จริ/, "จิ"], [/ศรี/, "สี"], [/^ทร(?=[าง])/, "ซ"], [/^สร(?=้าง|้อย)/, "ส"],
-  [/^ธน(?=[\u0e01-\u0e2e])/, "ธะนะ"], [/^(ธี|วี)ร(?=[\u0e01-\u0e2e\u0e40-\u0e44])/, "$1ระ"], [/^พัชร(?=[าี])/, "พัชชะร"], [/^ภัทร(?=[าี])/, "พัดทะร"], [/^รัตนา/, "รัดตะนา"], [/^วาสนา/, "วาดสะนา"],
+  // 끝에 붙은 ิ·ุ 는 소리 나지 않는다(`ชาติ` 찻, `ธาตุ` 탓, `วุฒิ` 웃).
+  [/(ชา|ญา|ธา|บั)ต[ิุ]$/, "$1ต"], [/วุฒิ$/, "วุฒ"], [/ทธ$/, "ท"],
+  // 본명의 앞에 붙어 「아」 를 하나 더 내는 말이다. `ณัฐพล` 은 「낫폰」 이 아니라 「낫타폰」 이다.
+  [/^ณัฐ(?=[กนพรวล])/, "นัด.ทะ"], [/^ศุภ(?=[\u0e01-\u0e2e])/, "สุบ.พะ"], [/^นพ(?=[\u0e01-\u0e2e\u0e40-\u0e44])/, "นบ.พะ"], [/^รัช(?=[กดนพวม])/, "รัด.ชะ"],
+  [/^สุร(?=[\u0e01-\u0e2e\u0e40-\u0e44])/, "สุระ"], [/^วร(?=[\u0e01-\u0e22\u0e24-\u0e2e\u0e40-\u0e44])/, "วอระ"], [/^อร(?=[\u0e01-\u0e2c\u0e2e])/, "ออระ"], [/^เ([สย])าว(?=[\u0e01-\u0e2e])/, "เ$1าวะ"],
+  [/^(ศิ|ปิ)([วย])(?=[\u0e01-\u0e2e])/, "$1.$2ะ"], [/^จักร(?=[\u0e01-\u0e2e])/, "จัก.กระ"], [/^ฉัตร(?=[\u0e01-\u0e2e])/, "ฉัด."], [/^เพชร(?=ร)/, "เพด.ชะ"], [/^เพชร(?=[\u0e01-\u0e2e])/, "เพด."], [/นุช$/, "นุต"], [/^ชัช(?=[พวน])/, "ชัด.ชะ"],
+  [/^กนก(?=[\u0e01-\u0e2c\u0e2e])/, "กะนก."], [/^กมล(?=[\u0e01-\u0e2c\u0e2e])/, "กะมน."], [/เกียรติ(?=[\u0e01-\u0e2e])/, "เกียด.ติ."], [/เกียรติ$/, "เกียด"],
+  // รร 뒤의 ณ 은 받침이면서 다음 글자의 첫소리다(`วรรณา` 완나).
+  [/รรณ(?=[\u0e30-\u0e39])/, "ัน.น"], [/ักษณ์$/, "ัก"], [/^เฉลิม/, "ฉะเลิม."], [/^เกษม/, "กะเสม."],
+  [/(เด|รา)ช$/, "$1ต"], [/(เด|รา)ช(?=น์$)/, "$1ต"], [/^จริ/, "จิ"], [/ศรี/, "สี"], [/^ทร(?=[าง])/, "ซ"], [/^สร(?=้าง|้อย)/, "ส"],
+  [/^ธน(?=[\u0e01-\u0e2e])/, "ธะนะ"], [/^(ธี|วี)ร(?=[\u0e01-\u0e2e\u0e40-\u0e44])/, "$1ระ"], [/^พัชร(?=[าี])/, "พัชชะร"], [/^ภัทร(?=[าี])/, "พัดทะร"], [/^ภัทร(?=[\u0e01-\u0e2e])/, "พัด.ทะระ."], [/^รัตนา/, "รัดตะนา"], [/^วาสนา/, "วาดสะนา"],
 ];
 
 /** 소리 나지 않는 글자를 뺀 글이다. 영어에서 온 말이라 규칙으로 읽으면 틀리는 꼴이면 null 이다. */
 function voiced(word: string): string | null {
-  const native = STEMS.reduce((text, [from, to]) => text.replace(from, to), word);
+  const native = STEMS.reduce((text, [from, to]) => text.replace(from, to), word).replace(/\.$/, "");
   if (LOAN.some((shape) => shape.test(native))) return null;
   return native
     .replace(/^เ(.)ย์$/, "เ$1\u0e00")
-    .replace(/(?:[ทตด]ร|[\u0e01-\u0e2e])[\u0e34\u0e38]?\u0e4c/g, "")
+    // 소리를 지운 글자(`ศักดิ์ชัย` 의 ดิ์) 앞의 닿소리는 받침이다. 뒤 글자로 넘어가지 않는다.
+    .replace(/(?:[ทตด]ร|[\u0e01-\u0e2e])[\u0e34\u0e38]?\u0e4c/g, ".")
+    .replace(/\.+$/, "")
     .replace(TONES, "")
-    .replace(/([\u0e31\u0e34\u0e38]|^เ.)([ตทก])ร$/, "$1$2")
+    .replace(/([\u0e31\u0e34\u0e38]|^เ.)([ตท])ร$|(\u0e31)(ก)ร$/, "$1$2$3$4")
     .replaceAll("ำ", "\u0e31ม");
 }
 
@@ -219,17 +225,23 @@ export function soundOutThai(word: string): string | null {
   const native = /[\u0e48-\u0e4b]/.test(word);
   // `เมย์` 는 「메이」 다. 위에서 지운 ย์ 자리에 표지를 남겨 두었다.
   if (text.endsWith("\u0e00")) {
-    const lead = speak(text.slice(0, -1), native);
+    const lead = speak(text.slice(0, -1).replaceAll(".", ""), native);
     return lead === null || lead.length === 0 ? null : `${write(lead)}이`;
   }
-  const spoken = speak(text, native);
-  return spoken === null || spoken.length === 0 ? null : write(spoken);
+  const parts = text.split(/\.+/).map((part) => speak(part, native));
+  return parts.some((part) => part === null || part.length === 0) ? null : write(parts.flatMap((part) => part!));
 }
 
 /** 성조 부호를 빼면 같은 별명이 하나로 모인다. ็ 도 뺀다. */
 export const plainThai = (word: string): string => word.replace(TONES, "");
 
-let nicknames: ReadonlyMap<string, readonly string[]> | undefined;
+let names: ReadonlyMap<string, readonly string[]> | undefined;
+
+/** 별명 목록과 본명 목록에서 찾는다. */
+function listedOf(word: string): readonly string[] {
+  names ??= new Map([...THAI_NICKNAMES, ...THAI_REAL_NAMES].map(([thai, hangul]) => [plainThai(thai), hangul]));
+  return names.get(plainThai(word)) ?? [];
+}
 
 /** 된소리로 적은 한글이 뜻을 모르고 보내면 곤란한 말이 되면 거센소리로 적은 꼴을 함께 낸다. `ป้อง` 은 「뽕」 과 「퐁」 이다. */
 const SOFTER: Readonly<Record<number, number>> = { 1: 15, 4: 16, 8: 17, 13: 14 };
@@ -246,8 +258,7 @@ interface Read {
 }
 
 function readWord(word: string): Read[] {
-  nicknames ??= new Map([...THAI_NICKNAMES].map(([thai, hangul]) => [plainThai(thai), hangul]));
-  const listed = (nicknames.get(plainThai(word)) ?? []).map((hangul): Read => ({ hangul, by: "list" }));
+  const listed = listedOf(word).map((hangul): Read => ({ hangul, by: "list" }));
   const sound = soundOutThai(word);
   // 소리대로 옮긴 것과 같으면 한국 이름이라고 하지 않는다. `มีนา` 는 태국 이름이기도 하다.
   const korean = koreanOf(plainThai(word)).map((hangul): Read => ({ hangul, by: hangul === sound ? "sound" : "korean" }));
@@ -271,14 +282,14 @@ function koreanOf(word: string): string[] {
   return surname === undefined ? [] : [surname];
 }
 
-/** 숫자와 반복 부호와 홀소리를 품은 글자(ฤ, ฦ)는 읽지 않는다. */
+/** 숫자와 반복 부호와 홀소리를 품은 글자(ฤ, ฦ)는 읽지 않는다. ฤ 가 든 이름은 목록에 있을 때만 읽는다. */
 const READABLE = /^[\u0e01-\u0e23\u0e25\u0e27-\u0e2e\u0e30-\u0e39\u0e40-\u0e44\u0e47-\u0e4c]+$/;
 
 /** 태국 글자가 아닌 글자가 있거나 읽지 못하면 null 이다. 띄어 쓴 낱말은 따로 옮겨 붙인다. */
 export function readThai(typed: string): HangulGuess | null {
   // NFKC 는 ำ 를 두 글자로 가른다.
   const words = typed.normalize("NFC").split(/[\s\u200b\u00b7-]+/).filter(Boolean);
-  if (words.length === 0 || words.some((word) => !READABLE.test(word))) return null;
+  if (words.length === 0 || words.some((word) => !READABLE.test(word) && listedOf(word).length === 0)) return null;
   let reads: Read[] = [];
   if (words.length === 2) {
     const [surname] = surnameOfThai(plainThai(words[0]!));
@@ -293,5 +304,27 @@ export function readThai(typed: string): HangulGuess | null {
   return { options: kept.map(({ hangul }) => hangul), by: kept.map(({ by }) => by) };
 }
 
+/**
+ * 로마자로 친 이름이다. 한국 이름과 영어 이름 목록에 있으면 그대로 두고 소리로 지어야 하는 낱말만 태국 이름으로 읽는다.
+ * 짧은 별명은 영어에서 온 것도 많아(`Sun`) 영어 소리도 곁에 둔다. h 를 붙여 적은 것은 태국식이라 영어 소리를 내지 않는다.
+ */
+function readRoman(typed: string): HangulGuess | null {
+  const english = hangulOfEnglish(typed);
+  if (english === null || english.by[0] !== "sound") return english;
+  const listed = ROMAN_NICKNAMES.get(typed.trim().toLowerCase());
+  if (listed !== undefined) return { options: [listed], by: ["list"] };
+  const words = typed.trim().split(/[\s-]+/).map((word) => {
+    const read = hangulOfEnglish(word);
+    if (read === null || read.by[0] !== "sound") return { read: read?.options[0], thai: undefined };
+    const spoken = speakRomanThai(word.toLowerCase());
+    return { read: read.options[0], thai: spoken === null ? undefined : write(spoken) };
+  });
+  if (words.every(({ thai }) => thai === undefined) || words.some(({ read }) => read === undefined)) return english;
+  const thai = words.map((one) => one.thai ?? one.read!).join("");
+  const beside = [...thai].length <= 2 && !/[ptk]h/i.test(typed) ? english.options : [];
+  const options = [...new Set([thai, ...(readsRude(thai) ? [softer(thai)] : []), ...beside])].slice(0, MAX_OPTIONS);
+  return { options, by: options.map((one) => english.by[english.options.indexOf(one)] ?? "sound") };
+}
+
 /** 태국어 화면이 받는 이름이다. 태국 글자가 아니면 로마자로 읽는다. */
-export const hangulOfThai = (typed: string): HangulGuess | null => readThai(typed) ?? hangulOfEnglish(typed);
+export const hangulOfThai = (typed: string): HangulGuess | null => readThai(typed) ?? readRoman(typed);

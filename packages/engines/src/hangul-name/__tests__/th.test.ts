@@ -5,10 +5,13 @@
 import { describe, expect, it } from "vitest";
 
 import { thaiName } from "../../korean-name/thai";
+import { hangulOfEnglish } from "../en";
 import { KOREAN_GIVEN } from "../korean-given";
 import { readsRude } from "../rude";
 import { hangulOfThai, plainThai, readThai, soundOutThai } from "../th";
-import { THAI_NICKNAMES } from "../th-names";
+import { THAI_NICKNAMES, THAI_REAL_NAMES } from "../th-names";
+import { hangulOfChinese } from "../zh";
+import REAL from "./th-real-sample.json";
 import SAMPLE from "./th-sample.json";
 
 const options = (typed: string): readonly string[] | undefined => readThai(typed)?.options;
@@ -31,7 +34,9 @@ describe("태국 별명", () => {
   });
 
   it("규칙으로 가를 수 없는 꼴은 틀린 한글을 내지 않는다", () => {
-    const unsure = ["บุษบา", "กัลยา", "ทัศนีย์", "ณัฐวุฒิ", "ชลธิชา", "สรวิชญ์", "เฉลิม", "ดอกรัก"];
+    const unsure = ["สรวิชญ์", "ดอกรัก", "ปัทมา", "เสมอ"];
+    // 본명 목록에 있어 화면은 읽지만 규칙만으로는 가를 수 없다.
+    for (const thai of ["บุษบา", "กัลยา", "ทัศนีย์", "ชลธิชา", "ศักดา", "วิทยา"]) expect(soundOutThai(thai), thai).toBeNull();
     const loans = ["ออฟฟิศ", "เสิร์ฟ", "เบนซ์", "โพสต์", "คลับ์", "แพร์", "ลีค", "บีท"];
     for (const thai of [...unsure, ...loans]) expect(readThai(thai), thai).toBeNull();
   });
@@ -58,6 +63,58 @@ describe("태국 별명", () => {
       expect(found.options.length > 0 && found.options.length <= 3 && found.options.every((one) => /^[가-힣]+$/.test(one)), word).toBe(true);
     }
     expect(read).toBeGreaterThan(1000);
+  });
+});
+
+describe("태국 본명", () => {
+  it.each(Object.entries(REAL))("%s 는 %s", (thai, hangul) => {
+    expect(options(thai)?.[0]).toBe(hangul);
+  });
+
+  it("끝에 붙은 ิ·ุ 가 소리 나지 않는 말은 규칙이 읽는다", () => {
+    expect(["ชาติ", "ธาตุ", "ญาติ", "สุชาติ", "สมบัติ", "วรวุฒิ"].map(soundOutThai)).toEqual(["찻", "탓", "얏", "수찻", "솜밧", "워라웃"]);
+    expect(["สันติ", "กิตติ"].map(soundOutThai), "소리 나는 것은 그대로다").toEqual(["산띠", "낏띠"]);
+  });
+
+  it("별명 목록과 겹치지 않고 욕으로 읽히지 않는다", () => {
+    const nicknames = new Set([...THAI_NICKNAMES.keys()].map(plainThai));
+    for (const [thai, hangul] of THAI_REAL_NAMES) {
+      expect(nicknames.has(plainThai(thai)), thai).toBe(false);
+      for (const one of hangul) expect(readsRude(one), thai).toBe(false);
+    }
+  });
+});
+
+describe("로마자로 친 태국 이름", () => {
+  it.each([
+    ["Thanawat", "타나왓"], ["Natthawut", "낫타웃"], ["Nattapong", "낫타퐁"], ["Kittipong", "낏띠퐁"], ["Kanya", "깐야"], ["Siriporn", "시리폰"], ["Pornthip", "폰팁"], ["Phatthara", "팟타라"],
+    ["Somchai", "솜차이"], ["Noey", "너이"], ["Aom", "옴"], ["Nok", "녹"], ["Pim", "핌"], ["Orawan", "오라완"], ["Prasert", "쁘라섯"], ["Malee", "말리"], ["Fah", "파"], ["Somchai Jaidee", "솜차이짜이디"],
+  ])("%s 는 %s", (typed, hangul) => {
+    expect(hangulOfThai(typed)?.options[0]).toBe(hangul);
+  });
+
+  it("한국 이름과 영어 이름 목록에 있는 것은 영어 화면과 같다", () => {
+    for (const typed of ["Jimin", "Kim Minji", "Lisa", "Emma", "Jennie", "Jane", "Kim"]) expect(hangulOfThai(typed), typed).toEqual(hangulOfEnglish(typed));
+  });
+
+  it("영어에서 온 별명은 태국식으로 읽지 않는다", () => {
+    for (const typed of ["Mint", "Bank", "Beam", "Best", "Ice", "Kitten", "Butter", "New", "Boss", "Cream", "Art"]) expect(hangulOfThai(typed)?.options[0], typed).toBe(hangulOfEnglish(typed)?.options[0]);
+    expect(["Earth", "Guitar"].map((typed) => hangulOfThai(typed))).toEqual([{ options: ["어스"], by: ["list"] }, { options: ["기타"], by: ["list"] }]);
+  });
+
+  it("영어 화면과 번체 화면의 답은 그대로다", () => {
+    for (const read of [hangulOfEnglish, hangulOfChinese]) expect(["Thanawat", "Noey"].map((typed) => read(typed)?.options[0])).toEqual(["사노앗", "노에이"]);
+  });
+
+  it("어떤 글자를 이어 붙여도 던지지 않고 한글만 낸다", () => {
+    const letters = "aeioutkphngcrlwysmbdj";
+    let seed = 11;
+    const next = (below: number) => (seed = (seed * 48_271) % 2_147_483_647) % below;
+    for (let at = 0; at < 30_000; at += 1) {
+      const word = Array.from({ length: 1 + next(8) }, () => letters[next(letters.length)]).join("");
+      const found = hangulOfThai(word);
+      if (found !== null) expect(found.options.length > 0 && found.options.length <= 3 && found.by.length === found.options.length && found.options.every((one) => /^[가-힣]+$/.test(one)), word).toBe(true);
+    }
   });
 });
 

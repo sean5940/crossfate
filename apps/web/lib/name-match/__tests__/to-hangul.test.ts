@@ -51,7 +51,9 @@ describe("친 이름 읽기", () => {
     expect(guessName("พลอย", th)).toEqual({ ok: true, options: ["플로이"], by: ["sound"] });
     expect(guessName("จีมิน", th)).toMatchObject({ ok: true, options: ["지민", "찌민"], by: ["korean", "sound"] });
     expect(guessName("Ploy", th)).toMatchObject({ ok: true, options: ["플로이"] });
-    expect(guessName("บุษบา", th)).toEqual({ ok: false, fault: "letters" });
+    expect(guessName("บุษบา", th)).toEqual({ ok: true, options: ["붓사바"], by: ["list"] });
+    expect(guessName("Thanawat", th)).toEqual({ ok: true, options: ["타나왓"], by: ["sound"] });
+    expect(guessName("ดอกรัก", th)).toEqual({ ok: false, fault: "letters" });
     expect(guessName("กระต่าย ข้าวโพด", th)).toEqual({ ok: false, fault: "long" });
     expect(guessName("ป้อง", th), "곤란한 한글은 빼고 거센소리로 적은 것만 남는다").toEqual({ ok: true, options: ["퐁"], by: ["sound"] });
   });

@@ -214,10 +214,60 @@ const ROWS = `
 뚝까따 ตุ๊กตา
 `;
 
-/** 별명과 한글이다. 한글이 둘이면 앞이 먼저다. */
-export const THAI_NICKNAMES: ReadonlyMap<string, readonly string[]> = new Map(
-  ROWS.trim().split("\n").flatMap((row) => {
+const tableOf = (rows: string): (readonly [string, readonly string[]])[] =>
+  rows.trim().split("\n").flatMap((row) => {
     const [hangul = "", ...thai] = row.split(" ");
     return thai.map((one) => [one, hangul.split("/")] as const);
-  }),
-);
+  });
+
+/** 별명과 한글이다. 한글이 둘이면 앞이 먼저다. */
+export const THAI_NICKNAMES: ReadonlyMap<string, readonly string[]> = new Map(tableOf(ROWS));
+
+/**
+ * 본명이다. 산스크리트에서 온 말이라 받침이 다음 글자의 첫소리도 되고 적히지 않은 「아」 가 끼어 규칙으로 읽지 못한다.
+ * 규칙이 읽는 본명(`สมชาย`)은 따로 넣지 않는다. 흔한 본명으로 재어 규칙이 못 읽거나 틀린 것을 모았다.
+ */
+const REAL_ROWS = `
+낫타폰 ณัฐพล
+낫타웃 ณัฐวุฒิ
+쁘라섯 ประเสริฐ
+까녹완 กนกวรรณ
+촌티차 ชลธิชา
+끼앗띠삭 เกียรติศักดิ์
+삭차이 ศักดิ์ชัย
+까몬차녹 กมลชนก
+수완나 สุวรรณา
+오라타이 อรทัย
+탁신 ทักษิณ
+깐라야 กัลยา
+붓사바 บุษบา
+탓사니 ทัศนีย์
+찰럼 เฉลิม
+아피찻 อภิชาติ
+푸와돈 ภูวดล
+마놋 มาโนช
+윗타야 วิทยา
+삭다 ศักดา
+아몬랏 อมรรัตน์
+타원 ถาวร
+나르몬 นฤมล
+앗차라 อัจฉรา
+짜런 เจริญ
+닛따야 นิตยา
+반딧 บัณฑิต
+파와나 ภาวนา
+끄릿사나 กฤษณา
+콤산 คมสัน
+차뜨리 ชาตรี
+톳사폰 ทศพล
+누안짠 นวลจันทร์
+팟사꼰 ภาสกร
+몬타 มณฑา
+랑산 รังสรรค์
+왓차라 วัชระ
+섹산 เสกสรร
+아누사라 อนุสรา
+`;
+
+/** 본명과 한글이다. 원어민이 확인한 것이 아니다. */
+export const THAI_REAL_NAMES: ReadonlyMap<string, readonly string[]> = new Map(tableOf(REAL_ROWS));
