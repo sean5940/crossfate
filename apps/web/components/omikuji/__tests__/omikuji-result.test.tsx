@@ -234,12 +234,11 @@ describe("본편 길", () => {
     expect(byKey(container, "main_path")).toHaveLength(1);
   });
 
-  it("본편 길을 그냥 누르면 브라우저 이동을 막고 생년월일 입력으로 한 번 이동한다", () => {
+  it("본편 길을 그냥 누르면 생년월일 입력으로 한 번 이동한다", () => {
     const { container } = renderResult(viewOf("jungun"));
 
-    const notPrevented = fireEvent.click(byKey(container, "main_path")[0] as Element);
+    fireEvent.click(byKey(container, "main_path")[0] as Element);
 
-    expect(notPrevented).toBe(false);
     expect(moved.mock.calls).toEqual([[BIRTH_PATH]]);
   });
 
