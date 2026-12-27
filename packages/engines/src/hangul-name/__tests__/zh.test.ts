@@ -69,6 +69,14 @@ describe("한자 이름", () => {
     expect(options("\u5f35\u7f8e\u9e97"), "이름의 끝 글자는 그대로다").toEqual(["장미려"]);
   });
 
+  it("이름 안의 렬·률은 홀소리나 ㄴ 받침 뒤에서 열·율을 먼저 낸다", () => {
+    expect(options("\u738b\u5fd7\u70c8")).toEqual(["왕지열", "왕지렬"]);
+    expect(options("\u738b\u4fca\u70c8")).toEqual(["왕준열", "왕준렬"]);
+    expect(options("\u9673\u5efa\u5f8b")).toEqual(["진건율", "진건률"]);
+    expect(options("\u9673\u660e\u5f8b"), "ㅇ 받침 뒤에서는 그대로다").toEqual(["진명률"]);
+    expect(options("\u674e\u70c8"), "외자 이름은 적용하지 않은 꼴이 먼저다").toEqual(["이렬", "이열"]);
+  });
+
   it("소리가 둘인 글자는 후보로 내고 되풀이한 글자는 같은 소리로 읽는다", () => {
     expect(options("\u91d1\u9cf3")).toEqual(["김봉", "금봉"]);
     expect(options("\u738b\u6a02\u6a02")).toEqual(["왕낙락", "왕락락", "왕악악"]);

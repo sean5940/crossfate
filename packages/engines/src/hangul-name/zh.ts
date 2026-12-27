@@ -5,6 +5,7 @@
  * 첫소리 법칙은 한글 맞춤법 11항을 따른다. 성에는 늘 적용한다(이, 임, 유, 양, 노).
  * 이름의 첫 글자는 적용한 꼴과 적용하지 않은 꼴이 모두 쓰인다. 배우 이연걸은 적용한 꼴로, 가수 등려군은 적용하지 않은 꼴로 굳었다.
  * 어느 쪽인지 글자만 보고 알 수 없어 둘을 다 낸다. 맞춤법대로 두 글자 이름은 적용한 꼴을, 외자 이름은 적용하지 않은 꼴을 먼저 낸다.
+ * 이름 안에서도 홀소리나 ㄴ 받침 뒤의 렬·률은 열·율로 적는다(왕지열, 진건율). 렬·률을 둘째로 낸다. 다른 받침 뒤에서는 그대로다(진명률).
  */
 import { compose } from "./compose";
 import { hangulOfEnglish, type HangulGuess } from "./en";
@@ -45,6 +46,14 @@ const NICK_HEADS = "\u5c0f\u963f\u5927\u8001";
 
 /** 표는 처음 물을 때 한 번만 푼다. */
 let tables: Tables | undefined;
+
+/** 받침이 없거나 ㄴ 받침인 글자다. */
+const openOrN = (hangul: string | undefined): boolean => hangul !== undefined && ["", "ㄴ"].includes(TAILS[(hangul.charCodeAt(0) - 0xac00) % 28]!);
+
+/** 앞 글자에 따라 렬·률을 열·율로도 적는다. */
+function afterSound(one: Choice, before: string | undefined): Choice[] {
+  return (one.hangul === "렬" || one.hangul === "률") && openOrN(before) ? [{ ...one, hangul: headSound(one.hangul) }, { ...one, cost: one.cost + 1 }] : [one];
+}
 
 /** 한 자리에 올 수 있는 소리다. `sound` 는 첫소리 법칙을 적용하기 전의 소리고 `cost` 가 작을수록 먼저 낸다. */
 interface Choice {
@@ -103,6 +112,7 @@ export function readHanja(typed: string): HangulGuess | null {
     made = made.flatMap(({ hangul, cost, heard }) =>
       slot
         .filter(({ sound }) => at < cut || (heard.get(letters[at]!) ?? sound) === sound)
+        .flatMap((one) => (at > cut ? afterSound(one, hangul.at(-1)) : [one]))
         .map((one) => ({ hangul: hangul + one.hangul, cost: cost + one.cost, heard: at < cut ? heard : new Map(heard).set(letters[at]!, one.sound) })),
     );
     // 긴 글을 붙여 넣어도 가짓수가 불지 않게 한다.
