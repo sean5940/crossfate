@@ -67,11 +67,12 @@ function labelOf({ nickname, input }: StoredReading, locale: Locale): string {
  * 바로 보기를 낼 수 없으면 빈 목록이다. 읽지 못해도 폼으로 넣을 수 있어 화면을 죽이지 않는다.
  * 동의를 받는 언어에서는 폼으로만 넣는다.
  */
-export async function loadOneTapPeople(inviter: StoredReading, locale: Locale, cookieHeader: string | null): Promise<OneTapPerson[]> {
+export async function loadOneTapPeople(inviterId: string, locale: Locale, cookieHeader: string | null): Promise<OneTapPerson[]> {
   try {
     if (birthConsentCopy(locale)) return [];
     const ids = [...new Set(await ownedIdsFromCookieHeader(cookieHeader))].slice(0, READ_LIMIT);
-    const readings = await Promise.all(ids.map((id) => getReading(id)));
+    const [inviter, ...readings] = await Promise.all([inviterId, ...ids].map((id) => getReading(id)));
+    if (!inviter) return [];
     const at = new Date();
     const usable = readings.filter((r): r is StoredReading => r !== null && checkBirthAge({ birthDate: r.input.date, locale, at }).ok);
     return pickOneTapReadings(inviter, usable).map((reading) => ({ readingId: reading.id, label: labelOf(reading, locale) }));

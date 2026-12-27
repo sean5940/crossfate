@@ -127,7 +127,7 @@ describe("내 것으로 돌아가는 줄", () => {
     expect(corner?.getAttribute("href")).toBe(`${prefix}/invite/r-me`);
     expect([...(corner?.querySelectorAll("span > span") ?? [])].map((node) => node.textContent)).toEqual([title, desc]);
 
-    const board = await loadFriendBoard(me, { locale: "ko", someone: "-", inviter: "-" });
+    const board = await loadFriendBoard("r-me", { locale: "ko", someone: "-", inviter: "-" });
     expect(board?.people).toHaveLength(2);
 
     for (const secret of ["지민", "현우", "1994-03-15", "1991-08-23", "1989-05-02", "r-f1", "r-f3"]) expect(html).not.toContain(secret);

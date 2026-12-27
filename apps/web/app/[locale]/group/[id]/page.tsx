@@ -36,6 +36,7 @@ import { localePath } from "@/i18n/config";
 import { isFortuneCalendarLocale } from "@/i18n/fortune-calendar-locales";
 import { fortuneScreens } from "@/i18n/fortune-calendar-screens";
 import { pageContext } from "@/i18n/server";
+import { finishAfterResponse } from "@/lib/after-response";
 import { kstYear } from "@/server/fortune-calendar/kst-period";
 import { getNow } from "@/server/fortune-calendar/now-source";
 import { periodCheckoutPath } from "@/server/fortune-calendar/products";
@@ -82,7 +83,9 @@ export default async function Page({
 
   // 열람 기록은 화면보다 덜 중요하다. 저장소를 얻는 줄에서 던져도 그룹 화면은 그린다.
   try {
-    await recordWeeklyView({ kind: "group", targetId: id, now, headers: requestHeaders }, { store: getWeeklyViewStore() });
+    await finishAfterResponse(
+      recordWeeklyView({ kind: "group", targetId: id, now, headers: requestHeaders }, { store: getWeeklyViewStore() }),
+    );
   } catch (error) {
     console.error(`[weekly-view] 저장소를 얻지 못함: ${error instanceof Error ? error.message : String(error)}`);
   }
