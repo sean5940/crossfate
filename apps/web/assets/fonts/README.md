@@ -71,6 +71,8 @@ HarfBuzz 의 `hb-subset` 15.2.0 이 있어야 한다. 크기 한도(핵심 여�
 
 지방 종이의 글자는 글꼴 대신 윤곽선(`content/jesa/jibang-glyphs.json`, 본관은 `jibang-clan-glyphs.json`)으로 그린다. 같은 명령이 한글은 Hahmlet 500, 한자는 Noto Serif KR 500 에서 뽑는다. 본관 표를 바꾸면 다시 돌린다. 빠진 글자는 `lib/jibang/__tests__/paper.test.ts` 가 알려 준다.
 
+입춘첩(`/jeolgi/ipchun`)의 글자도 윤곽선(`content/ipchun/glyphs/`)으로 그린다. 한글 여덟 자는 Hahmlet 700, 한자 스물두 자는 Yuji Boku 에서 뽑았다. Yuji Boku 는 SIL OFL 1.1 이고 라이선스 글은 `OFL-yuji-boku.txt` 다. 글꼴 파일(8.1MB)은 저장소에 두지 않는다. 2026-12-27 에 `google/fonts` 의 `ofl/yujiboku/YujiBoku-Regular.ttf` 를 받아 `ipchun:glyphs --font=<그 파일의 절대 경로>` 로 뽑았다. 글귀를 더해 새 한자가 나오면 받아서 다시 돌리고 `ipchun:files` 와 `share:previews` 를 이어서 돌린다.
+
 달력 인쇄본(`public/calendar/2027/*.pdf`·`*.png`)의 글꼴은 저장소에 두지 않는다. `calendar:files` 가 만들 때만 Google Fonts 에서 받고 PDF 에는 쓰인 글자만 실린다. 제목·본문 차례로 한국어·영어는 Hahmlet·Gothic A1, 일본어는 Noto Serif JP·Noto Sans JP, 번체는 Noto Serif TC·Noto Sans TC, 태국어는 Noto Serif Thai·Noto Sans Thai, 베트남어는 Hahmlet·Noto Sans 다. 모두 SIL OFL 1.1 이라 문서에 넣어 나눠 줄 수 있다(2026-12-25 확인).
 
 산통 그림의 뒤 세 글꼴은 2026-12-25 에 Google Fonts CSS API 의 `text=` 로 받았다. 등급 이름이나 공유 그림 문구를 바꿔 글자가 빠지면 `components/omikuji/__tests__/` 의 언어별 문구 시험이 알려 준다.
