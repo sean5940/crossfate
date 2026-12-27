@@ -1,5 +1,4 @@
 /** 초대 링크 하나로 모인 궁합을 만든 사람에게 보이는 조각 둘이다. 서버 컴포넌트다. 이름과 갈래와 궁합 아이디와 유형 그림 이름만 받는다. */
-import Link from "next/link";
 import { Fragment, type JSX } from "react";
 
 import type { BoardAxis } from "@crossfate/match";
@@ -8,6 +7,7 @@ import type { Locale } from "@crossfate/narrate";
 import { KR_BODY, KR_BRAND, KR_LABEL } from "@/components/newyear/kr-ui";
 import { TypeFace } from "@/components/TypeFace";
 import { Button } from "@/components/ui/Button";
+import { Link } from "@/components/ui/Link";
 import { Patch } from "@/components/ui/Patch";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";

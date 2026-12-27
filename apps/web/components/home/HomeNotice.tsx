@@ -2,10 +2,10 @@
  * 첫 화면 맨 위의 공지 한 줄이다. 전문은 링크로 보낸다.
  * 두 단 배치에서는 두 단을 가로질러 놓인다.
  */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { KR_CAPTION } from "@/components/newyear/kr-ui";
+import { Link } from "@/components/ui/Link";
 import type { Notice } from "@/lib/notice";
 
 export function HomeNotice({ notice }: { notice: Notice | null }): JSX.Element | null {

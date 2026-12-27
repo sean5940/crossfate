@@ -1,5 +1,4 @@
 /** 음력 변환과 우리 집 음력 날짜 쪽이다. 오늘의 음력, 추석 10년치, 이번 달 달력, 묻고 답하기는 서버가 그려 스크립트 없이도 보인다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { lunarOf } from "@crossfate/engines/anniversary";
@@ -10,6 +9,7 @@ import { krSeal } from "@/components/newyear/fonts";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL, KrIcon } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { frameCopy } from "@/components/ui/frame-copy";
+import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch } from "@/components/ui/Patch";
 import { dateToolCopy } from "@/content/date-tools";

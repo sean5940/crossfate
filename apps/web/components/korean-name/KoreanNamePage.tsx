@@ -1,10 +1,10 @@
 /** 생일로 받는 한국 이름 화면의 틀이다. 제목과 보기 카드, 받은 카드, 읽을거리는 서버가 그려 스크립트 없이도 보인다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { KR_BRAND, KR_HEADLINE, KR_LABEL, KR_READING } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { frameCopy } from "@/components/ui/frame-copy";
+import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { dateToolScreenCopy } from "@/content/date-tools";

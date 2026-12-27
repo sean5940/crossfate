@@ -17,6 +17,13 @@ const eslintConfig = defineConfig([
     ".open-next/**",
     ".wrangler/**",
   ]),
+  {
+    files: ["app/**/*.tsx", "components/**/*.tsx"],
+    ignores: ["**/__tests__/**", "components/ui/{Link,LinkWait,NavLink}.tsx"],
+    rules: {
+      "no-restricted-imports": ["error", { name: "next/link", message: "누른 표시가 있는 @/components/ui/Link 를 쓴다." }],
+    },
+  },
 ]);
 
 export default eslintConfig;

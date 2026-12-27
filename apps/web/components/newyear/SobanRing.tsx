@@ -2,12 +2,12 @@
  * 열두 띠가 소반에 둘러앉은 그림이다. `host` 가 맨 위 주인 자리에 앉고 나머지는 지지 차례로 돌아 앉는다.
  * 어느 띠와 실로 잇고 이름 곁에 무슨 말을 적을지는 부르는 쪽이 정한다. 2027년 소반과 띠 궁합이 함께 쓴다.
  */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_CAPTION } from "@/components/newyear/kr-ui";
 import { kitAlt } from "@/components/newyear/newyear-copy";
+import { Link } from "@/components/ui/Link";
 import type { NewyearLocale } from "@/i18n/newyear-locales";
 import { DDI_SLUGS } from "@/server/newyear/constants";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";

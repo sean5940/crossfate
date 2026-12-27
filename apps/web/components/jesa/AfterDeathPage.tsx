@@ -2,11 +2,11 @@
  * 49재와 삼우제 날짜(`/jesa/49jae`)다. 며칠 전에 가족을 보낸 사람이 여는 쪽이라 고르는 칸과 답이 맨 위에 오고 인사말이 없다.
  * 브라우저가 맡는 것은 날짜 셋뿐이고 뜻풀이와 상차림과 기한은 모두 서버가 그린다.
  */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { dateWords } from "@/components/date-tools/messages";
 import { KR_BODY, KR_BRAND, KR_HEADLINE, KR_LABEL, KrPiece } from "@/components/newyear/kr-ui";
+import { Link } from "@/components/ui/Link";
 import { dateToolCopy } from "@/content/date-tools";
 import { AFTER_SOURCES, ALL_DAYS_PIECE, ASKED, DEADLINES, JAE, OTHER_PIECE, SAMU, TALSANG } from "@/content/jesa/after";
 import { JESA_COMMON } from "@/content/jesa/common";

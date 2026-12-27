@@ -1,7 +1,7 @@
 // 해설 글 목록. 받은 순서 그대로 제목 링크와 한 줄 답을 보인다.
-import Link from "next/link";
 
 import { KR_CAPTION, KR_HEADLINE } from "@/components/newyear/kr-ui";
+import { Link } from "@/components/ui/Link";
 import { Patch } from "@/components/ui/Patch";
 import type { GuideIndexItem } from "@/server/guides/guide-index";
 import { guidePath } from "@/server/guides/guide-routing";

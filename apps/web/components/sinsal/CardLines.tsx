@@ -1,7 +1,7 @@
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
+import { Link } from "@/components/ui/Link";
 import type { CardSlug } from "@/lib/sinsal/cards";
 import { sinsalPath } from "@/lib/sinsal/paths";
 

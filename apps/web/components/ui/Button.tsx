@@ -1,9 +1,8 @@
-import Link from "next/link";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, JSX, ReactNode } from "react";
 
 import { KR_LABEL, KR_PRIMARY_BUTTON, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
 
-import { LinkWait } from "./LinkWait";
+import { Link } from "./Link";
 
 const VARIANT_CLASS = {
   primary: KR_PRIMARY_BUTTON,
@@ -41,7 +40,6 @@ export function Button({
     return (
       <Link href={href} prefetch={false} {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)} {...look}>
         {children}
-        <LinkWait />
       </Link>
     );
   }

@@ -1,5 +1,4 @@
 /** 해외 언어의 인사말 쪽이다(`/en/newyear/greetings`). 한국말 새해 인사를 소리, 뜻, 쓰는 자리와 함께 보인다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { CopyBoard, CopyFailed, CopyLine } from "@/components/newyear/CopyLine";
@@ -8,6 +7,7 @@ import { cardHref, key, More, Section, Sources, TEXT_LINK, WHO_ID, WIDE } from "
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KR_LETTER, KR_PRIMARY_BUTTON, KR_SECONDARY_BUTTON, KrIcon, KrPiece, LETTER_LINES } from "@/components/newyear/kr-ui";
 import { fillCopy } from "@/components/newyear/newyear-copy";
 import { HeadingText } from "@/components/ui/HeadingText";
+import { Link } from "@/components/ui/Link";
 import { patchClass, type PatchTone } from "@/components/ui/Patch";
 import type { AbroadBlock, AbroadCopy, AbroadGreetingsLocale, KoreanLine } from "@/content/newyear-greetings";
 import cardCopy from "@/i18n/newyear-card.json";

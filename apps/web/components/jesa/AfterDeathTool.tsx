@@ -4,13 +4,13 @@
  * 49재와 삼우제 날짜를 세는 도구다. 고르는 칸과 답, 모든 날짜 표, 다르게 센 날 표가 같은 두 날을 읽는다.
  * 고른 날짜는 `AfterDeathDays` 의 상태에만 있다. 폼으로 감싸지 않고 칸에 `name` 을 달지 않으며 저장소와 주소에 쓰지 않는다.
  */
-import Link from "next/link";
 import { createContext, useContext, useId, useMemo, useState, type JSX, type ReactNode } from "react";
 
 import { dateWords } from "@/components/date-tools/messages";
 import { KR_BODY, KR_CAPTION, KR_HEADLINE, KR_LABEL, KR_SECONDARY_BUTTON, KrIcon } from "@/components/newyear/kr-ui";
 import { copyShareUrl } from "@/components/omikuji/share-actions";
 import { FIELD_CLASS, FIELD_ERROR_CLASS } from "@/components/ui/Field";
+import { Link } from "@/components/ui/Link";
 import type { DateCopy } from "@/content/date-tools";
 import { ALL_DAYS, ANSWER, COUNTED, FEAST_NAMES, NOTES, OTHER, PICK, PROBLEMS, ROW_WORDS } from "@/content/jesa/after-tool";
 import { todayInKorea } from "@/lib/date-tools/today";

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
 import type { Locale } from "@crossfate/narrate";
@@ -6,7 +5,7 @@ import type { Locale } from "@crossfate/narrate";
 import { CookieSettingsButton } from "@/components/analytics/CookieSettingsButton";
 import { getConsentMessages } from "@/components/analytics/messages";
 import { frameCopy } from "@/components/ui/frame-copy";
-import { LinkWait } from "@/components/ui/LinkWait";
+import { Link } from "@/components/ui/Link";
 import { appLocaleOf, localePath } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { legalPath } from "@/i18n/public-path";
@@ -34,7 +33,6 @@ function FooterItem({ href, strong = false, children }: { href: string; strong?:
       {/* 모든 화면에 열 개 넘게 있어 미리 받지 않는다. 화면마다 서버를 열 번 더 부르게 된다. */}
       <Link href={href} prefetch={false} className={strong ? `${LINK} font-bold text-[var(--color-text)]` : LINK}>
         {children}
-        <LinkWait />
       </Link>
     </li>
   );

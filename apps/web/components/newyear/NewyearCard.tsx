@@ -4,7 +4,6 @@
  * 새해 연하장이다. 고른 띠와 적은 글이 카드에 바로 나타난다.
  * 적은 글과 이름은 이 기기 밖으로 보내지 않는다. 주소에도 분석 이벤트에도 싣지 않는다.
  */
-import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type JSX, type ReactNode } from "react";
 
 import { CardArt } from "@/components/newyear/CardArt";
@@ -12,6 +11,7 @@ import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_LABEL, KR_PRIMARY_BUTTON, KR_SECONDARY_BUTTON, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { HeadingText } from "@/components/ui/HeadingText";
 import { canNativeShare, copyShareUrl, nativeShare, shareImageFile } from "@/components/omikuji/share-actions";
+import { Link } from "@/components/ui/Link";
 import type copyByLocale from "@/i18n/newyear-card.json";
 import type { NewyearCardLocale } from "@/i18n/newyear-card-locales";
 import { downloadBlob } from "@/lib/bell/picture";

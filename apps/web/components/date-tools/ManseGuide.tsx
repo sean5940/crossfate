@@ -1,5 +1,4 @@
 // 만세력 화면에서 서버가 그리는 읽는 법과 표다. 결과가 나온 뒤에도 남고 자바스크립트 없이 읽힌다.
-import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
 import type { BirthInput } from "@crossfate/engines";
@@ -10,6 +9,7 @@ import { JeolgiLink } from "@/components/jeolgi/JeolgiLink";
 import { MethodLink } from "@/components/method/MethodLink";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { SinsalEntry } from "@/components/sinsal/SinsalEntry";
+import { Link } from "@/components/ui/Link";
 import { Patch, patchClass } from "@/components/ui/Patch";
 import { dateToolCopy, dateToolScreenCopy, type DateToolScreenCopy } from "@/content/date-tools";
 import { STEM_ELEMENT, stemIdOf, STEMS, TEN_GODS, type Stem } from "@/content/date-tools/codes";

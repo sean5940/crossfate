@@ -1,5 +1,4 @@
 /** 한국어 연말·새해 인사말 쪽의 본문이다(`/newyear/greetings`). 복사만 브라우저가 맡고 글은 모두 서버가 그린다. 해외 쪽(`GreetingAbroad`)도 여기의 부품을 쓴다. */
-import Link from "next/link";
 import { Fragment, type JSX, type ReactNode } from "react";
 
 import { CopyBoard, CopyFailed, CopyLine } from "@/components/newyear/CopyLine";
@@ -20,6 +19,7 @@ import {
 import { KrFaq } from "@/components/newyear/KrFaq";
 import { fillCopy } from "@/components/newyear/newyear-copy";
 import { SeollalLink } from "@/components/seollal/SeollalLink";
+import { Link } from "@/components/ui/Link";
 import { patchClass, type PatchTone } from "@/components/ui/Patch";
 import type { GreetingGroup, GreetingLine, GreetingsCopy } from "@/content/newyear-greetings";
 import cardCopy from "@/i18n/newyear-card.json";

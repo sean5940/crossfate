@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { KitFigure } from "@/components/newyear/KitFigure";
 import {
   KR_BODY,
@@ -22,6 +20,7 @@ import { NewyearFriendsLink } from "@/components/newyear/NewyearFriendsLink";
 import { NewyearBar, NewyearHead } from "@/components/newyear/NewyearHead";
 import { NewyearMonths } from "@/components/newyear/NewyearMonths";
 import { NewyearShareActions } from "@/components/newyear/NewyearShareActions";
+import { Link } from "@/components/ui/Link";
 import { KIT_BOOK_ASSET, kitAssetOfBranch } from "@/server/newyear/kit-names";
 import { newyearInputPath } from "@/server/newyear/paths";
 import { newyearOgImageUrl, newyearResultTitle, newyearSharedNote, newyearShareUrl } from "@/server/newyear/share";

@@ -1,5 +1,4 @@
 /** 한국 이름을 어떻게 짓는지 보이는 쪽이다. 서버가 그리고 브라우저 코드는 없다. */
-import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
 import { KOREAN_NAMES, type KoreanName } from "@crossfate/engines/korean-name";
@@ -8,6 +7,7 @@ import { ELEMENT_BAND } from "@/components/date-tools/WoodType";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { frameCopy } from "@/components/ui/frame-copy";
+import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { dateToolScreenCopy } from "@/content/date-tools";
