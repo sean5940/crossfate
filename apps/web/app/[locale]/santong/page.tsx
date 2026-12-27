@@ -78,6 +78,8 @@ export default async function OmikujiPage({ params }: Params): Promise<JSX.Eleme
         title={<OmikujiFrameTitle title={head.drawTitle} backHref={publicPath(locale, "")} backLabel={head.drawBack} />}
       >
         <OmikujiDrawPanelByLocale
+          key={today}
+          kstDay={today}
           locale={locale}
           texts={omikujiDrawTexts(locale)}
           remaining={remaining}

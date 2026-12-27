@@ -79,7 +79,10 @@ export function JoinForm(props: JoinFormProps): JSX.Element {
     }
     if (result?.event.type !== "succeeded") return;
     const groupPath = result.json?.groupPath;
-    if (typeof groupPath === "string") router.replace(groupPath);
+    if (typeof groupPath !== "string") return;
+    router.replace(groupPath);
+    // 들어오면서 결과와 소유 쿠키가 생겼다. 하단 메뉴가 그 전에 받아 둔 첫 화면을 버리고 다시 받는다.
+    router.refresh();
   }
 
   if (state.phase === "no_group") {

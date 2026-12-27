@@ -28,11 +28,12 @@ import { KR_BODY, KR_BRAND, KR_CAPTION, KR_LABEL, KR_PRIMARY_BUTTON, KrIcon } fr
 import { Button } from "@/components/ui/Button";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { publicPath } from "@/i18n/public-path";
+import { kstDateKey, type DateKey } from "@/server/fortune-calendar/kst-period";
 import type { OmikujiLocale } from "@/server/omikuji/paths";
 
 import { STICK_NUMBER_SLOT, drawCopyFrom, type OmikujiDrawTexts } from "./client-texts";
 import { OMIKUJI_BOX_LOADING_KO, stickNumberLabel, type OmikujiBoxState, type OmikujiDrawCopy } from "./copy";
-import { postDraw, rememberFreshDraw } from "./draw-client";
+import { latestRemaining, postDraw, rememberFreshDraw, rememberRemaining } from "./draw-client";
 import { STAGE_MOTION, drawStageReducer, initialDrawStage, pullDurationMs, resultEffectsDue, shakeEndDelayMs, type DrawStageState } from "./draw-stage";
 import {
   drawPageReducer,
@@ -68,6 +69,8 @@ import { uxKeyE20261119I2 } from "./ux-key";
 export interface OmikujiDrawPanelProps {
   remaining: number;
   lastResultPath: string | null;
+  /** 서버가 이 화면을 그린 날이다. 오늘이 아니면 미리 받아 둔 어제 화면이라 다시 받는다. */
+  kstDay?: DateKey;
   copy: OmikujiDrawCopy;
   /** 산통을 받는 동안의 글과 `{n}` 자리를 둔 막대 번호 틀 글이다. 주지 않으면 한국어다. */
   boxLoading?: string;
@@ -157,10 +160,17 @@ const BOX_STATE: Readonly<Record<DrawPhase, OmikujiBoxState>> = {
 };
 
 export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
-  const { copy, locale = "ko", endpoint, sound, storage, nav, children } = props;
+  const { copy, locale = "ko", kstDay, endpoint, sound, storage, nav, children } = props;
   const { boxLoading = OMIKUJI_BOX_LOADING_KO, stickNumber = stickNumberLabel(STICK_NUMBER_SLOT) } = props;
   const router = useRouter();
-  const [state, dispatch] = useReducer(panelReducer, undefined, () => initialDrawPageState(props.remaining, props.lastResultPath));
+  const [state, dispatch] = useReducer(panelReducer, undefined, () => {
+    const { remaining, lastResultPath } = latestRemaining(props, kstDay ?? kstDateKey(new Date()), locale);
+    return initialDrawPageState(remaining, lastResultPath);
+  });
+  // 메뉴가 자정 전에 미리 받아 둔 화면이면 오늘 것을 다시 받는다. 화면이 판에 날짜를 `key` 로 달아 새로 시작한다.
+  useEffect(() => {
+    if (kstDay !== undefined && kstDay !== kstDateKey(new Date())) router.refresh();
+  }, [kstDay, router]);
   // 응답을 기다리는 요청이 있으면 다시 그려져도 두 번 보내지 않는다(개발 모드의 효과 두 번 실행 포함).
   const sending = useRef(false);
   const [soundOn, setSoundOn] = useState(false);
@@ -359,6 +369,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
         const { kstDay, drawIndex, remaining, resultPath, visit, stickNo: no } = result.body;
         const issue = { requestKey, entry: { kstDay, drawIndex, input, visit }, resultPath: publicPath(locale, resultPath), remaining, stickNo: no ?? null };
         pendingIssue.current = issue;
+        rememberRemaining({ kstDay, remaining, lastResultPath: remaining === 0 ? resultPath : null });
         if (boxModeRef.current && playBoxFlip(issue)) return;
         // SVG 판: 소리·진동·남은 횟수와 이동은 연출이 결과 단계에 닿은 뒤에 한다(아래 done 효과, ADR-0050 2.2).
         if (boxModeRef.current) {
@@ -370,8 +381,11 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
       }
       sending.current = false;
       stageDispatch({ type: "response_failed" });
-      if (result.kind === "exhausted") dispatch({ event: { type: "exhausted", lastResultPath: publicPath(locale, result.body.lastResultPath) } });
-      else dispatch({ event: { type: result.kind } });
+      if (result.kind === "exhausted") {
+        const { kstDay, lastResultPath } = result.body;
+        rememberRemaining({ kstDay, remaining: 0, lastResultPath });
+        dispatch({ event: { type: "exhausted", lastResultPath: publicPath(locale, lastResultPath) } });
+      } else dispatch({ event: { type: result.kind } });
     });
   }, [state.phase, state.requestKey, state.input, endpoint, locale, reducedMotion, playBoxFlip, tiltHistory]);
 

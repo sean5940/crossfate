@@ -1,9 +1,9 @@
-import Link from "next/link";
-
 import { JagaeBand } from "@/components/newyear/JagaeBand";
 import { KR_BRAND, KR_CAPTION, KrIcon } from "@/components/newyear/kr-ui";
 import { newyearCopy } from "@/components/newyear/newyear-copy";
-import { ACTIVE_PATCH, ACTIVE_PATCH_WIDE, NAV_BAR, navItems } from "@/components/ui/nav-items";
+import { NAV_BAR, navItems } from "@/components/ui/nav-items";
+import { ACTIVE_PATCH_WIDE } from "@/components/ui/nav-patch";
+import { NavLink, NavMark } from "@/components/ui/NavLink";
 import type { NewyearLocale } from "@/server/newyear/texts";
 
 /**
@@ -28,24 +28,19 @@ export function NewyearNav({ locale }: { locale: NewyearLocale }) {
           const active = key === "home";
           return (
             <li key={key} className="min-w-0 flex-1 min-[840px]:flex-none">
-              <Link
+              <NavLink
                 href={href}
-                prefetch={false}
                 className={
                   `${KR_CAPTION} flex h-full flex-col items-center justify-center gap-1 text-center ` +
                   "min-[840px]:h-12 min-[840px]:flex-row min-[840px]:justify-start min-[840px]:gap-3 min-[840px]:px-4 " +
                   `min-[840px]:text-[15px] min-[840px]:leading-[22px] ${active ? `font-bold ${ACTIVE_PATCH_WIDE}` : ""}`
                 }
               >
-                <span
-                  className={`flex h-8 w-14 items-center justify-center min-[840px]:w-auto ${
-                    active ? `${ACTIVE_PATCH} min-[840px]:contents` : ""
-                  }`}
-                >
+                <NavMark active={active}>
                   <KrIcon name={key} filled={active} />
-                </span>
+                </NavMark>
                 <span className="max-w-full">{nav[key]}</span>
-              </Link>
+              </NavLink>
             </li>
           );
         })}

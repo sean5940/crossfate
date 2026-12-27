@@ -4,6 +4,7 @@
  * 처리기 모듈(`handle-draw.ts`)에서는 타입만 가져온다. 값을 가져오면 문구 풀이 클라이언트 번들에 딸려 온다.
  */
 
+import { publicPath } from "../../i18n/public-path";
 import type { DateKey } from "../../server/fortune-calendar/kst-period";
 import {
   OMIKUJI_GRADES,
@@ -15,6 +16,7 @@ import {
   type OmikujiVisit,
 } from "../../server/omikuji/grades";
 import type { DrawResponse } from "../../server/omikuji/handle-draw";
+import type { OmikujiLocale } from "../../server/omikuji/paths";
 
 import { OMIKUJI_RENDERS, type OmikujiRender } from "./render-variant";
 
@@ -121,4 +123,25 @@ export function takeFreshDraw(
   } catch {
     return null;
   }
+}
+
+/** 이 탭에서 마지막으로 받은 뽑기 응답이다. 문서를 떠나면 사라진다. 경로에는 언어가 없다. */
+let lastAnswer: { kstDay: DateKey; remaining: number; lastResultPath: string | null } | null = null;
+
+export function rememberRemaining(answer: NonNullable<typeof lastAnswer>): void {
+  lastAnswer = answer;
+}
+
+/**
+ * 화면이 받은 남은 횟수가 뽑기 전 것이면 마지막 응답의 값으로 바꾼다. 메뉴가 산통 화면을 미리 받아 두므로
+ * 뽑고 돌아온 사람에게 줄기 전 숫자가 보일 수 있다. 하루 안에서는 줄기만 해서 작은 쪽이 맞다.
+ */
+export function latestRemaining(
+  { remaining, lastResultPath }: { remaining: number; lastResultPath: string | null },
+  today: DateKey,
+  locale: OmikujiLocale,
+): { remaining: number; lastResultPath: string | null } {
+  if (lastAnswer === null || lastAnswer.kstDay !== today || lastAnswer.remaining >= remaining) return { remaining, lastResultPath };
+  const path = lastAnswer.lastResultPath;
+  return { remaining: lastAnswer.remaining, lastResultPath: path === null ? null : publicPath(locale, path) };
 }

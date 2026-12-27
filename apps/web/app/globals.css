@@ -418,6 +418,53 @@ body {
   }
 }
 
+/*
+ * 메뉴를 누르면 새 화면이 오기 전에 고른 조각이 누른 자리로 옮겨 간다(components/ui/NavLink.tsx 의 NavMark).
+ * 고른 모양은 클래스가 그리므로 여기서는 먼저 있던 조각을 거두고 글자와 아이콘을 맞춘다.
+ */
+ul:has([data-nav-pending]) > li > a:not(:has([data-nav-pending])),
+ul:has([data-nav-pending]) > li > a:not(:has([data-nav-pending])) > span:first-child {
+  background: none;
+  border-color: transparent;
+  color: inherit;
+  font-weight: inherit;
+}
+
+ul:has([data-nav-pending]) > li > a:not(:has([data-nav-pending])) svg {
+  fill: none;
+}
+
+a:has(> [data-nav-pending]) {
+  font-weight: 700;
+}
+
+[data-nav-pending] svg {
+  fill: currentColor;
+}
+
+/* 0.4초가 지나도 안 오면 조각 아래로 실이 오간다. */
+[data-nav-pending] {
+  position: relative;
+  overflow: hidden;
+}
+
+[data-nav-pending]::after {
+  content: "";
+  position: absolute;
+  inset: auto 60% 0 0;
+  height: 2px;
+  background: currentColor;
+  animation:
+    santong-loading-in 0.2s 0.4s both,
+    santong-loading-slide 1.1s 0.4s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-nav-pending]::after {
+    display: none;
+  }
+}
+
 /* 인쇄할 때는 계약 내용 구획만 나오게 한다. 구획과 그 조상·자손을 뺀 나머지는
    자리까지 없애 빈 쪽이 따라 나오지 않게 한다. 인쇄 버튼도 숨긴다. */
 @media print {
