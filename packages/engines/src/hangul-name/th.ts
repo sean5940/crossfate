@@ -11,7 +11,7 @@ import { compose, withTail } from "./compose";
 import { hangulOfEnglish, type HangulBy, type HangulGuess } from "./en";
 import { givenOfThai, SURNAME_SPELLINGS, surnameOfThai } from "./korean-thai";
 import { readsRude } from "./rude";
-import { THAI_NICKNAMES, THAI_REAL_NAMES } from "./th-names";
+import { THAI_NICKNAMES, THAI_REAL_NAMES, TONED_NICKNAMES } from "./th-names";
 import { ROMAN_NICKNAMES, speakRomanThai, type Spoken } from "./th-roman";
 
 const MAX_OPTIONS = 3;
@@ -246,6 +246,8 @@ let names: ReadonlyMap<string, readonly string[]> | undefined;
 
 /** 별명 목록과 본명 목록에서 찾는다. */
 function listedOf(word: string): readonly string[] {
+  const toned = TONED_NICKNAMES.get(word);
+  if (toned !== undefined) return toned;
   names ??= new Map([...THAI_NICKNAMES, ...THAI_REAL_NAMES].map(([thai, hangul]) => [plainThai(thai), hangul]));
   return names.get(plainThai(word)) ?? [];
 }

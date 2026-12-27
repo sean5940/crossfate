@@ -1,6 +1,6 @@
 /**
  * 태국 별명을 옮긴 한글을 손으로 적은 기대와 견준다.
- * 기대는 규칙의 답을 보기 전에 적었다. 나중에 `ถุงเงิน` 을 표기법의 표(모음 앞의 ง 은 「응」, 보기 `nga` 응아)에 맞춰 고쳤다.
+ * 기대는 규칙의 답을 보기 전에 적었다. 나중에 둘을 고쳤다. `ถุงเงิน` 은 표기법의 표(모음 앞의 ง 은 「응」, 보기 `nga` 응아)에 맞췄고 `แอล` 은 영어 글자 L 이라 엘로 적었다.
  * 원어민이 확인한 것은 아니다.
  */
 import { describe, expect, it } from "vitest";
@@ -82,6 +82,10 @@ describe("소리대로 적히지 않는 태국 말", () => {
     expect(["แตง", "หงส์"].map(soundOutThai), "받침이다").toEqual(["땡", "홍"]);
     expect(["Ngam", "Ngoen", "Nga"].map((typed) => hangulOfThai(typed)?.options[0])).toEqual(["응암", "응언", "응아"]);
   });
+
+  it("성조 부호로 갈리는 별명은 적은 그대로 찾는다", () => {
+    expect([options("ออย"), options("อ้อย")]).toEqual([["오일", "오이"], ["오이"]]);
+  });
 });
 
 describe("태국 본명", () => {
@@ -123,6 +127,19 @@ describe("로마자로 친 태국 이름", () => {
   it("영어에서 온 별명은 태국식으로 읽지 않는다", () => {
     for (const typed of ["Mint", "Bank", "Beam", "Best", "Ice", "Kitten", "Butter", "New", "Boss", "Cream", "Art"]) expect(hangulOfThai(typed)?.options[0], typed).toBe(hangulOfEnglish(typed)?.options[0]);
     expect(["Earth", "Guitar"].map((typed) => hangulOfThai(typed))).toEqual([{ options: ["어스"], by: ["list"] }, { options: ["기타"], by: ["list"] }]);
+  });
+
+  it.each([
+    ["Gift", "กิ๊ฟ", "기프트"], ["View", "วิว", "뷰"], ["Beer", "เบียร์", "비어"], ["Ball", "บอล", "볼"], ["Fourth", "โฟร์ท", "포스"], ["Porsche", "ปอร์เช่", "포르셰"],
+    ["Oil", "ออย", "오일"], ["Guide", "ไกด์", "가이드"], ["Touch", "ทัช", "터치"], ["Film", "ฟิล์ม", "필름"],
+  ])("%s 와 %s 는 어느 글자로 쳐도 %s 다", (roman, thai, hangul) => {
+    expect(hangulOfThai(roman)).toEqual({ options: [hangul], by: ["list"] });
+    expect(options(thai)?.[0]).toBe(hangul);
+  });
+
+  it("태국어 화면에만 더한 별명이라 영어 화면의 답은 그대로다", () => {
+    const typed = ["Gift", "View", "Beer", "Ball", "Fourth", "Porsche", "Oil", "Guide", "Touch", "Film"];
+    expect(typed.map((one) => hangulOfEnglish(one)?.options)).toEqual([["지프트"], ["비"], ["비"], ["밸"], ["푸스"], ["포스크"], ["오일"], ["구드"], ["투치"], ["필므"]]);
   });
 
   it("영어 화면과 번체 화면의 답은 그대로다", () => {

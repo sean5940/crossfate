@@ -42,8 +42,11 @@ const FOREIGN = /[qxz]|(?:^|[^n])g|c(?!h)|(?:^|[^u])ea|sh|oa|ou|ow|(?:^|[^a])ew|
 
 const isVowel = (letter: string | undefined): boolean => letter !== undefined && "aeiou".includes(letter);
 
-/** 태국 사람이 흔히 쓰는 영어 별명인데 영어 소리 규칙이 다르게 읽는 것이다. */
-export const ROMAN_NICKNAMES: ReadonlyMap<string, string> = new Map([["earth", "어스"], ["guitar", "기타"], ["tiger", "타이거"], ["aof", "오프"]]);
+/** 태국 사람이 흔히 쓰는 영어 별명인데 영어 소리 규칙이 다르게 읽는 것이다. 태국 글자로 친 같은 별명(`th-names.ts`)과 한글이 같다. */
+export const ROMAN_NICKNAMES: ReadonlyMap<string, string> = new Map([
+  ["earth", "어스"], ["guitar", "기타"], ["tiger", "타이거"], ["aof", "오프"], ["gift", "기프트"], ["view", "뷰"], ["beer", "비어"], ["ball", "볼"],
+  ["fourth", "포스"], ["porsche", "포르셰"], ["oil", "오일"], ["guide", "가이드"], ["touch", "터치"], ["film", "필름"],
+]);
 
 /** 태국 이름처럼 끝까지 갈리지 않으면 null 이다. 소문자만 받는다. */
 export function speakRomanThai(word: string): readonly Spoken[] | null {
