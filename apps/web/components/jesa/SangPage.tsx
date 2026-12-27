@@ -8,6 +8,7 @@ import { JESA_COMMON } from "@/content/jesa/common";
 import { JESA_ENTRY } from "@/content/jesa/entry";
 import { AVOID, BOARD_COPY, CHARYE, NEXT_DAY, ROWS, SANG_SOURCES, SAYINGS, SMALL } from "@/content/jesa/sang";
 import { jesaTexts } from "@/content/jesa/seo";
+import { YUT_ENTRY } from "@/content/yut/entry";
 import { fmt } from "@/i18n/format";
 import type { JesaLocale } from "@/i18n/jesa-locales";
 import { publicPath } from "@/i18n/public-path";
@@ -57,6 +58,7 @@ export function SangPage({ locale, now }: { locale: JesaLocale; now: Date }): JS
           links={[
             { key: "order", label: JESA_ENTRY[locale].seeOrder, href: publicPath(locale, JESA_PATH) },
             { key: "49jae", label: JESA_ENTRY[locale].see49jae, href: publicPath(locale, JESA_49JAE_PATH) },
+            { key: "yut", label: YUT_ENTRY.link, href: findPublicPage("yut")?.paths.get(locale) },
             { key: "calendar", label: fmt(JESA_COMMON.toCalendar, { year: CALENDAR_YEAR }), href: findPublicPage(`calendar:${CALENDAR_YEAR}`)?.paths.get(locale) },
             { key: "lunar", label: JESA_COMMON.toLunar, href: findPublicPage("lunar")?.paths.get(locale) },
           ]}

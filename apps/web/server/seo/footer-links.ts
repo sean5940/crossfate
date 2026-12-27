@@ -25,6 +25,7 @@ const GROUP_KEYS = {
     "samjae",
     `year_info:${NEWYEAR_TARGET_YEAR}`,
     "seollal",
+    "yut",
     "newyear_greetings",
     "newyear_card",
     "bell",
