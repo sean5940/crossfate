@@ -4,9 +4,7 @@
 import { thaiName } from "../korean-name/thai";
 
 import { KOREAN_GIVEN, KOREAN_SURNAMES } from "./korean-given";
-
-/** 이 화면의 보기에 나오는 옛이야기 이름이다. 요즘 이름 목록에는 없다. */
-const OLD_STORY = ["몽룡", "춘향", "방자"];
+import { OLD_STORY } from "./old-story";
 
 /** 태국에서 굳은 성의 적기다. 지침대로 적은 것과 다르다. */
 export const SURNAME_SPELLINGS: Readonly<Record<string, string>> = {
