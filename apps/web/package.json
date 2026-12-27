@@ -19,6 +19,8 @@
     "release:migrate": "node --experimental-strip-types scripts/release/cli.ts migrate",
     "release:dev": "node --experimental-strip-types scripts/release/cli.ts dev",
     "release:promote": "node --experimental-strip-types scripts/release/cli.ts promote",
+    "front:capture": "node --experimental-strip-types --no-warnings --import \"data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('./scripts/ops/alias-hook.mjs', pathToFileURL('./'));\" scripts/front/capture.ts",
+    "front:version": "node --experimental-strip-types --no-warnings --import \"data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('./scripts/ops/alias-hook.mjs', pathToFileURL('./'));\" scripts/front/publish.ts",
     "share-image:baseline": "node scripts/dump-share-image-baseline.ts",
     "test:share-image:linux": "node scripts/dump-share-image-baseline.ts --test",
     "paid-slot:golden": "node scripts/dump-paid-slot-golden.ts",
