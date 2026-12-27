@@ -1,4 +1,4 @@
-/** 띠 순서 쪽이 번체와 태국어로 적는 간지·시각·날짜다. 두 언어의 글은 아직 없어 글을 읽지 않는 함수만 본다. */
+/** 띠 순서 쪽이 번체와 태국어로 적는 간지·시각·날짜다. 글을 읽지 않는 함수만 본다. */
 import { describe, expect, it, vi } from "vitest";
 
 import { yearGanji } from "@crossfate/engines/birth-year";
@@ -30,7 +30,7 @@ describe("두 언어의 글자", () => {
 
   it("간지는 번체가 한자만, 태국어가 만세력과 같은 소리를 붙인다", () => {
     expect(writeGanji("zh-hant", ganji, "")).toBe("\u7532\u620c");
-    expect(writeGanji("th", ganji, "")).toBe("\u7532\u620c (กะสุก)");
+    expect(writeGanji("th", ganji, "")).toBe("กะสุก (\u7532\u620c)");
   });
 
   it("시각은 24시간이고 줄을 가르는 글자가 한 번만 있다", () => {

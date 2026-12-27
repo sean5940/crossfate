@@ -45,7 +45,7 @@ export function writeGanji(locale: AppLocale, ganji: Ganji, sound: string): stri
   if (locale === "en") return `${capital(sound)} (${ganji.label})`;
   if (locale === "zh-hant") return glyphsOf(ganji);
   // 태국어의 지지 이름은 띠 이름(ชวด)이다. 간지는 만세력과 계산 방법 화면이 쓰는 소리로 적는다.
-  if (locale === "th") return `${glyphsOf(ganji)} (${stemName(ganji.label.charAt(0), locale)}${branchName(ganji.label.charAt(1), locale)})`;
+  if (locale === "th") return `${stemName(ganji.label.charAt(0), locale)}${branchName(ganji.label.charAt(1), locale)} (${glyphsOf(ganji)})`;
   return `${glyphsOf(ganji)}\uff08${sound}\uff09`;
 }
 

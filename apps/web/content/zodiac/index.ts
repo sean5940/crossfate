@@ -4,6 +4,8 @@ import type { ZodiacLocale } from "@/i18n/zodiac-locales";
 import en from "./en.json";
 import ja from "./ja.json";
 import ko from "./ko.json";
+import th from "./th.json";
+import zhHant from "./zh-hant.json";
 
 export interface ZodiacSignCopy {
   name: string;
@@ -24,7 +26,7 @@ export interface ZodiacCopy extends Omit<typeof ko, "signs" | "chant" | "toGanji
   chant: { title: string; text: string; sounds?: readonly string[] };
 }
 
-const COPY: Readonly<Record<ZodiacLocale, ZodiacCopy>> = { ko, en, ja };
+const COPY: Readonly<Record<ZodiacLocale, ZodiacCopy>> = { ko, en, ja, "zh-hant": zhHant, th };
 
 export function zodiacCopy(locale: ZodiacLocale): ZodiacCopy {
   return COPY[locale];
