@@ -58,7 +58,7 @@ describe("전에 넣은 생년월일로 바로 보기", () => {
     expect(order).toEqual([]);
 
     await act(async () => answer({ ok: true, matchPath: "/match/m1" }));
-    expect(order).toEqual(["invite_submit:guest", "push:/match/m1"]);
+    await vi.waitFor(() => expect(order).toEqual(["invite_submit:guest", "push:/match/m1"]));
   });
 
   it("실패하면 옮겨 가지 않고 까닭을 알린 뒤 다시 누를 수 있다", async () => {
@@ -83,6 +83,6 @@ describe("전에 넣은 생년월일로 바로 보기", () => {
     expect((await screen.findByRole("alert")).textContent).toBe(getMessages("ko").ui.birthForm.sendFailed);
 
     await act(async () => void fireEvent.click(first!));
-    expect(order).toEqual(["invite_submit:guest", "push:/match/m1"]);
+    await vi.waitFor(() => expect(order).toEqual(["invite_submit:guest", "push:/match/m1"]));
   });
 });
