@@ -23,4 +23,57 @@ describe("release run", () => {
     expect(res.migration?.applied).toEqual([]);
     expect(await world.target.listPendingMigrations("production")).toEqual(["0042_add_release_notes_table.sql"]);
   });
+
+  /** 부른 차례만 적는 앞단이다. */
+  function recordingFront(problems: { off?: string; capture?: string } = {}) {
+    const calls: string[] = [];
+    return {
+      calls,
+      async turnOff() {
+        calls.push("off");
+        if (problems.off) throw new Error(problems.off);
+      },
+      async capture() {
+        calls.push("capture");
+        return problems.capture ?? null;
+      },
+      async turnOn(_commit: string, version: string | null) {
+        calls.push(`on ${version}`);
+        return "켬";
+      },
+    };
+  }
+
+  it("앞단을 끄지 못하면 뒤를 내지 않는다", async () => {
+    const world = createReleaseTestWorld();
+    const front = recordingFront({ off: "앞단을 끄지 못했다" });
+    const res = await runRelease(world.input(), { ...world.deps, front });
+    expect(res.exitCode).toBe(1);
+    expect(res.deployed.reason).toContain("앞단을 끄지 못했다");
+    expect(world.target.calls().some((call) => call.method === "promote")).toBe(false);
+    expect(front.calls).toEqual(["off"]);
+  });
+
+  it("뒤가 살아 있으면 그 판으로 앞단을 켜고 못 켜도 배포는 성공이다", async () => {
+    const world = createReleaseTestWorld();
+    const front = recordingFront();
+    const res = await runRelease(world.input(), { ...world.deps, front });
+    expect(front.calls).toEqual(["off", "capture", `on ${res.deployed.versionId}`]);
+    expect(res.report).toContain("- 앞단: 켬");
+
+    const failing = createReleaseTestWorld();
+    const broken = recordingFront({ capture: "저장본을 뜨지 못했다" });
+    const second = await runRelease(failing.input(), { ...failing.deps, front: broken });
+    expect(second.deployed.outcome).toBe("live");
+    expect(second.exitCode).toBe(0);
+    expect(broken.calls).toEqual(["off", "capture"]);
+  });
+
+  it("뒤를 되돌리면 앞단은 꺼 둔다", async () => {
+    const world = createReleaseTestWorld();
+    const front = recordingFront();
+    const res = await runRelease(world.input(), { ...world.deps, front, probe: { get: async () => 503 } });
+    expect(res.exitCode).toBe(3);
+    expect(front.calls).toEqual(["off", "capture"]);
+  });
 });
