@@ -74,6 +74,16 @@ export interface Store {
   deleteReading(id: string): Promise<boolean>;
 
   saveMatch(a: string, b: string): Promise<StoredMatch>;
+  /**
+   * 초대받은 사람의 결과와 두 사람의 궁합을 함께 쓴다. 데이터베이스를 한 번만 다녀온다.
+   * 초대한 쪽 결과가 없으면 던지고 아무것도 남기지 않는다.
+   */
+  saveReadingAndMatch(
+    inviterId: string,
+    input: BirthInput,
+    nickname?: string,
+    marker?: SmokeMarker | null,
+  ): Promise<{ reading: StoredReading; match: StoredMatch }>;
   getMatch(id: string): Promise<StoredMatch | null>;
   /**
    * 이 결과가 든 궁합을 최근 것부터 `limit` 건까지 낸다. 같은 시각이면 아이디가 큰 것이 먼저다.

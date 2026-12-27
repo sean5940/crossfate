@@ -24,7 +24,12 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers({ cookie: held.cookie, "user-agent": "Mozilla/5.0" }),
   cookies: async () => {
     const all = held.cookie.split("; ").filter(Boolean).map((part) => ({ name: part.slice(0, part.indexOf("=")), value: part.slice(part.indexOf("=") + 1) }));
-    return { get: (name: string) => all.find((c) => c.name === name), getAll: () => all, has: (name: string) => all.some((c) => c.name === name) };
+    return {
+      get: (name: string) => all.find((c) => c.name === name),
+      getAll: () => all,
+      has: (name: string) => all.some((c) => c.name === name),
+      set: () => undefined,
+    };
   },
 }));
 vi.mock("next/server", async (importOriginal) => ({ ...(await importOriginal<object>()), connection: async () => undefined }));
@@ -54,23 +59,34 @@ function answer(): void {
   if (waiting.length > 0) setTimeout(answer, GATHER_MS);
 }
 
-/** 읽기도 쓰기도 모았다가 늦게 답한다. 시험 자료를 넣는 동안에는 바로 답한다. */
+/** 읽기도 쓰기도 모았다가 늦게 답한다. 묶음(batch)은 문장이 몇이든 한 번이다. 시험 자료를 넣는 동안에는 바로 답한다. */
 function farAway(real: D1Database): D1Database {
-  const wrap = (sql: string, statement: D1PreparedStatement): D1PreparedStatement => {
-    const travel = async () => {
-      if (!far) return;
-      if (!/^\s*select\b/i.test(sql)) writes.push(sql);
-      await new Promise<void>((go) => {
-        if (waiting.push(go) === 1) setTimeout(answer, GATHER_MS);
-      });
-    };
-    return {
-      bind: (...values) => wrap(sql, statement.bind(...values)),
-      first: async <T,>() => (await travel(), statement.first<T>()),
-      run: async <T,>() => (await travel(), statement.run<T>()),
-    };
+  const inside = new Map<D1PreparedStatement, { sql: string; statement: D1PreparedStatement }>();
+  const travel = async (sqls: readonly string[]) => {
+    if (!far) return;
+    writes.push(...sqls.filter((sql) => !/^\s*select\b/i.test(sql)));
+    await new Promise<void>((go) => {
+      if (waiting.push(go) === 1) setTimeout(answer, GATHER_MS);
+    });
   };
-  return { ...real, prepare: (sql) => wrap(sql, real.prepare(sql)) };
+  const wrap = (sql: string, statement: D1PreparedStatement): D1PreparedStatement => {
+    const wrapped: D1PreparedStatement = {
+      bind: (...values) => wrap(sql, statement.bind(...values)),
+      first: async <T,>() => (await travel([sql]), statement.first<T>()),
+      run: async <T,>() => (await travel([sql]), statement.run<T>()),
+    };
+    inside.set(wrapped, { sql, statement });
+    return wrapped;
+  };
+  return {
+    ...real,
+    prepare: (sql) => wrap(sql, real.prepare(sql)),
+    batch: async <T,>(statements: D1PreparedStatement[]) => {
+      const all = statements.map((one) => inside.get(one)!);
+      await travel(all.map((one) => one.sql));
+      return real.batch<T>(all.map((one) => one.statement));
+    },
+  };
 }
 
 type Page = (props: { params: Promise<{ locale: string; id: string }>; searchParams: Promise<object> }) => Promise<unknown>;
@@ -142,6 +158,21 @@ it("초대 화면은 모인 사람도 전에 만든 결과도 한 번에 읽는�
 
 it("그룹 화면은 사람이 다섯이어도 세 번이다", async () => {
   expect(await open("group", "ko", made.group, [made.me])).toBe(3);
+});
+
+it("초대받은 사람이 생일을 넣으면 결과와 궁합을 한 번에 쓴다", async () => {
+  const { submitMatch } = await import("@/lib/birth-submit");
+  const form = new FormData();
+  for (const [name, value] of Object.entries({ locale: "ko", inviterId: made.me, date: "1993-03-17", time: "10:00" })) form.set(name, value);
+  held.cookie = "";
+  held.request += 1;
+  trips = 0;
+  writes = [];
+
+  expect(await submitMatch(form)).toMatchObject({ ok: true });
+
+  expect(trips).toBe(1);
+  expect(writes).toHaveLength(2);
 });
 
 it("있는 화면만 열람을 적는다. 없는 주소는 찾을 수 없다고만 하고 아무것도 쓰지 않는다", async () => {

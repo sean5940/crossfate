@@ -78,6 +78,11 @@ function buildStore(): Store {
       savedMatch = { id: SAVED_ID, a, b, createdAt: SAVED_AT };
       return savedMatch;
     },
+    saveReadingAndMatch: async (inviterId) => {
+      savedReading = true;
+      savedMatch = { id: SAVED_ID, a: inviterId, b: SAVED_ID, createdAt: SAVED_AT };
+      return { reading: readingOf(SAVED_ID), match: savedMatch };
+    },
     listMatchesOf: async () => [],
     findMatchBetween: async () => null,
     deleteMatch: async () => undefined,

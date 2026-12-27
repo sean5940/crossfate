@@ -4,7 +4,7 @@ import { getMessages } from "../../i18n/messages";
 import { submitMatch, submitReading } from "../birth-submit";
 
 const saveReading = vi.fn();
-const saveMatch = vi.fn();
+const saveReadingAndMatch = vi.fn();
 
 vi.mock("@/server/smoke-marker/smoke-marker-source", () => ({
   getRequestSmokeMarker: async () => null,
@@ -12,7 +12,7 @@ vi.mock("@/server/smoke-marker/smoke-marker-source", () => ({
 vi.mock("../ownership", () => ({ grantOwnership: async () => undefined }));
 vi.mock("../store", () => ({
   saveReading: (...args: unknown[]) => saveReading(...args),
-  saveMatch: (...args: unknown[]) => saveMatch(...args),
+  saveReadingAndMatch: (...args: unknown[]) => saveReadingAndMatch(...args),
 }));
 
 function form(fields: Record<string, string>): FormData {
@@ -37,7 +37,7 @@ beforeEach(() => {
   vi.setSystemTime(new Date("2026-11-20T12:00:00+09:00"));
   let seq = 0;
   saveReading.mockImplementation(async () => ({ id: `r${++seq}` }));
-  saveMatch.mockImplementation(async () => ({ id: "m1" }));
+  saveReadingAndMatch.mockImplementation(async () => ({ reading: { id: `r${++seq}` }, match: { id: "m1" } }));
 });
 
 afterEach(() => {
@@ -72,8 +72,7 @@ describe("기본 설정에서 생년월일 제출", () => {
     const result = await submitMatch(form({ locale: "en", inviterId: "inv", date: BORN_12, time: "10:00" }));
 
     expect(result).toEqual({ ok: false, error: EN_NOTICE_13, errorField: "date" });
-    expect(saveReading).not.toHaveBeenCalled();
-    expect(saveMatch).not.toHaveBeenCalled();
+    expect(saveReadingAndMatch).not.toHaveBeenCalled();
   });
 
   it("ko 폼으로 궁합을 만들 때 만 13세 날짜는 결과가 된다", async () => {
