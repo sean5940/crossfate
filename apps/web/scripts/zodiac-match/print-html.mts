@@ -3,20 +3,23 @@ import { sideOf, tiesOf } from "@crossfate/engines/zodiac-match";
 
 import { loadZodiacHub, zodiacMatchUi } from "@/content/zodiac-match";
 import { LOCALE_SETTINGS } from "@/i18n/config";
-import type { ZodiacMatchLocale } from "@/i18n/zodiac-match-locales";
 import { KR_TOKENS, type KrColorToken } from "@/lib/design/kr-tokens";
-import { ZODIAC_MATCH_PATH } from "@/lib/zodiac-match/paths";
+import { ZODIAC_MATCH_PATH, type ZodiacTableLocale } from "@/lib/zodiac-match/paths";
 import { DDI_SLUGS } from "@/server/newyear/constants";
 import { signNames, tieWordsOf } from "@/server/zodiac-match/names";
 
 const COLOR = KR_TOKENS.light;
 
-/** 제목 글꼴과 본문 글꼴이다. 모두 Google Fonts 의 SIL OFL 1.1 글꼴이고 PDF 에는 쓰인 글자만 실린다. */
-const FONTS: Readonly<Record<ZodiacMatchLocale, readonly [serif: string, sans: string]>> = {
+/** 제목 글꼴과 본문 글꼴이다. 모두 SIL OFL 1.1 글꼴이고 PDF 에는 쓰인 글자만 실린다. 태국어 밖의 언어는 Google Fonts 에서 받는다. */
+const FONTS: Readonly<Record<ZodiacTableLocale, readonly [serif: string, sans: string]>> = {
   ko: ["Hahmlet", "Gothic A1"],
   en: ["Hahmlet", "Gothic A1"],
   ja: ["Noto Serif JP", "Noto Sans JP"],
+  th: ["Noto Sans Thai", "Noto Sans Thai"],
 };
+
+/** 내려받지 않고 저장소의 파일로 그리는 글꼴이다. 자리는 `apps/web` 에서 본 것이고 `files.mts` 가 글 안에 싣는다. 태국 글자와 영문 글자가 함께 들어 있다. */
+export const TABLE_FONT_FILES: Readonly<Partial<Record<ZodiacTableLocale, string>>> = { th: "public/og-fonts/noto-sans-thai-700.ttf" };
 
 const escape = (text: string): string => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
 
@@ -53,13 +56,18 @@ footer{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;f
 footer strong{font-size:10pt;color:${COLOR["kr-ottchil"]};white-space:nowrap}
 `;
 
-export async function printHtml(locale: ZodiacMatchLocale): Promise<string> {
+export async function printHtml(locale: ZodiacTableLocale): Promise<string> {
   const ui = zodiacMatchUi(locale);
   const { hub } = await loadZodiacHub(locale);
   const { tile } = signNames(locale);
   const words = tieWordsOf(hub);
   const [serif, sans] = FONTS[locale];
   const query = [`${serif}:wght@700`, `${sans}:wght@400;700`].map((family) => `family=${family.replaceAll(" ", "+")}`).join("&");
+  const file = TABLE_FONT_FILES[locale];
+  const [link, face] =
+    file === undefined
+      ? [`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${query}&display=block">\n`, ""]
+      : ["", `@font-face{font-family:"${sans}";font-weight:700;src:url("repo:${file}")}:lang(th) :is(.lead,dd,footer span){word-break:normal!important}`];
   const head = `<tr><th></th>${tile.map((name) => `<th>${escape(name)}</th>`).join("")}</tr>`;
   const rows = DDI_SLUGS.map((_, a) => {
     const cells = DDI_SLUGS.map((__, b) => `<td style="background:${backgroundOf(a, b)}">${tiesOf(a, b).map((tie) => escape(words[tie])).join("<br>")}</td>`);
@@ -71,8 +79,7 @@ export async function printHtml(locale: ZodiacMatchLocale): Promise<string> {
 <head>
 <meta charset="utf-8">
 <title>${escape(hub.tableTitle)}</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${query}&display=block">
-<style>:root{--serif:"${serif}",serif;--sans:"${sans}",sans-serif}@page{size:A4 portrait;margin:0}${STYLE}</style>
+${link}<style>${face}:root{--serif:"${serif}",serif;--sans:"${sans}",sans-serif}@page{size:A4 portrait;margin:0}${STYLE}</style>
 </head>
 <body>
 <main>

@@ -2,10 +2,10 @@
  * 띠별 궁합표의 PDF 와 PNG 를 `public/zodiac-match/` 에 만든다. 배포할 때는 돌지 않는다.
  *
  * 글이나 표를 고친 뒤 `corepack pnpm --filter @crossfate/web zodiac-match:tables` 를 돌린다. 내용이 바뀐 것만 다시 만든다.
- * `--all` 을 붙이면 모두 다시 만든다. 글꼴은 만들 때만 Google Fonts 에서 받는다(모두 SIL OFL 1.1).
+ * `--all` 을 붙이면 모두 다시 만든다. 글꼴은 만들 때만 Google Fonts 에서 받고 태국어는 저장소의 글꼴을 쓴다(모두 SIL OFL 1.1).
  * 옛 파일이 남으면 `__tests__/table-files.test.ts` 가 알려 준다.
  */
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
@@ -16,7 +16,8 @@ import { runAsEntry } from "../ops/ops-cli.ts";
 import type { OpsResult } from "../ops/ops-cli.ts";
 import { FILE_MAX_BYTES, listTableFiles } from "./list.mts";
 
-const PUBLIC_DIR = fileURLToPath(new URL("../../public", import.meta.url));
+const WEB_ROOT = fileURLToPath(new URL("../../", import.meta.url));
+const PUBLIC_DIR = `${WEB_ROOT}public`;
 const MANIFEST = fileURLToPath(new URL("./manifest.json", import.meta.url));
 
 async function save(path: string, bytes: Uint8Array): Promise<string> {
@@ -24,6 +25,9 @@ async function save(path: string, bytes: Uint8Array): Promise<string> {
   await writeFile(`${PUBLIC_DIR}${path}`, bytes);
   return `${path} ${Math.round(bytes.length / 1024)}KB`;
 }
+
+const withFonts = (html: string): string =>
+  html.replace(/url\("repo:([^"]+)"\)/g, (_, file: string) => `url("data:font/ttf;base64,${readFileSync(`${WEB_ROOT}${file}`).toString("base64")}")`);
 
 /** 칸 밖으로 잘려 나간 글을 찾는다. 있으면 파일을 만들지 않는다. */
 function overflowing(page: import("playwright").Page): Promise<string[]> {
@@ -46,7 +50,7 @@ export async function main(argv: readonly string[]): Promise<OpsResult> {
     try {
       for (const { pdf, png, html } of stale) {
         const page = await browser.newPage({ viewport: { width: 794, height: 1123 }, deviceScaleFactor: 2 });
-        await page.setContent(html, { waitUntil: "networkidle" });
+        await page.setContent(withFonts(html), { waitUntil: "networkidle" });
         await page.evaluate(() => document.fonts.ready);
         const cut = await overflowing(page);
         if (cut.length > 0) throw new Error(`${pdf} 에서 칸을 넘친 글: ${cut.join(" / ")}`);
