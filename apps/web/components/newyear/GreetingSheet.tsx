@@ -174,7 +174,7 @@ function Who({ copy }: { copy: GreetingsCopy }): JSX.Element {
 }
 
 /** `again` 은 받는 사람을 다시 고르는 링크의 이름이다. 보낼 글이 없는 구획에서는 null 이다. */
-export function Section({ group, lead, again, children }: { group: Pick<GreetingGroup, "id" | "title">; lead?: string; again: string | null; children: ReactNode }): JSX.Element {
+export function Section({ group, lead, again, children }: { group: { id: string; title: ReactNode }; lead?: string; again: string | null; children: ReactNode }): JSX.Element {
   const titleId = `${group.id}-title`;
   return (
     <KrPiece id={group.id} labelledBy={titleId} className={`${WIDE} scroll-mt-2`}>

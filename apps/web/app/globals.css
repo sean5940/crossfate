@@ -547,6 +547,12 @@ html:lang(en) :is(.font-display, [class*="--kr-font-serif"]) {
   font-kerning: auto;
 }
 
+/* 한국말을 알려 주는 번체·태국어 화면에서 한글이 낱말 가운데서 끊기지 않게 한다. */
+:is(:lang(zh-Hant), :lang(th)) :lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
 /* 작은 「ょ」 「っ」 와 긴소리표가 줄 첫머리에 오지 않게 한다. 기본값은 그 앞에서도 줄을 끊는다. */
 :lang(ja) {
   line-break: strict;
