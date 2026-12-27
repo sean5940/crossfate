@@ -42,6 +42,8 @@ export type ShareArt =
   | { kind: "table"; rows: readonly (readonly DishKind[])[] }
   /** 한가운데 구멍에 보름달이 찬 방패연이다. */
   | { kind: "kite" }
+  /** 멍석 위에 「걸」 로 놓인 윷가락 넷이다. */
+  | { kind: "yut" }
   /** 대문에 붙인 입춘첩 두 폭이다. 글귀가 바뀌면 그림도 다시 그린다. */
   | { kind: "ipchun"; phrase: PhraseId }
   /** 지방 종이 두 장이다. 누구의 지방도 아니게 본관 자리를 비우고 끝의 「신위」 만 쓴다. */
