@@ -19,9 +19,9 @@ export function HeadingText({ text, locale }: { text: string; locale: string }) 
   );
 }
 
-/** 묻는 제목이다. 번체는 낱말 사이에 빈칸이 없어 아무 글자에서나 줄이 바뀐다. 쉼표로 나뉜 마디를 먼저 붙들고 한 마디가 칸보다 길 때만 안에서 끊는다. */
+/** 묻는 제목이다. 번체는 낱말 사이에 빈칸이 없어 아무 글자에서나 줄이 바뀐다. 쉼표로 나뉜 마디를 먼저 붙들고 한 마디가 칸보다 길 때만 안에서 끊는다. 뒤돌아보는 정규식은 오래된 아이폰이 읽지 못해 쓰지 않는다. */
 export function QuestionText({ text, locale }: { text: string; locale: string }) {
   if (locale !== "zh-hant") return <HeadingText text={text} locale={locale} />;
-  const clauses = text.split(/(?<=\uff0c)/);
+  const clauses = text.match(/[^\uff0c]*\uff0c|[^\uff0c]+$/g) ?? [text];
   return clauses.length === 1 ? text : clauses.map((clause) => <span key={clause} className="inline-block">{clause}</span>);
 }

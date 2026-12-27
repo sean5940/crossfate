@@ -93,11 +93,11 @@ export interface RingLine {
   to: number;
 }
 
-/** 「이웃·거리」 처럼 사이 말이 둘이면 가운뎃점 뒤에서만 줄을 바꾼다. 태국어는 좁은 칸에서 낱말이 글자마다 끊긴다. */
+/** 「이웃·거리」 처럼 사이 말이 둘이면 가운뎃점 뒤에서만 줄을 바꾼다. 태국어는 좁은 칸에서 낱말이 글자마다 끊긴다. 뒤돌아보는 정규식은 오래된 아이폰이 읽지 못해 쓰지 않는다. */
 function WholeWords({ text }: { text: string }): JSX.Element {
   return (
     <>
-      {text.split(/(?<=\u00b7)/).map((word) => (
+      {(text.match(/[^\u00b7]*\u00b7|[^\u00b7]+$/g) ?? []).map((word) => (
         <span key={word} className="inline-block whitespace-nowrap">
           {word}
         </span>
