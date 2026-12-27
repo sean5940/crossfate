@@ -141,7 +141,7 @@
     "copied": "已複製卡片連結，貼到聊天室就可以了。",
     "copyFailed": "沒有複製成功。請長按下面的文字複製。",
     "match": "兩個人的八字一起看",
-    "matchNote": "先做好自己的結果，再把邀請連結傳給對方。",
+    "matchNote": "輸入兩個人的生日，馬上就能看。",
     "imageTitle": "{name}，\n{thing}"
   },
   "received": {

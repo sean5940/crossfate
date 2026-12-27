@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { STEM_IDS, TEN_GODS } from "@/content/date-tools/codes";
 import type { AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
+import { isMatchPageLocale } from "@/i18n/match-page-locales";
 
 import { manseDayCopy } from "../day";
 import { manseGuideCopy } from "../guide";
@@ -36,6 +37,11 @@ const copyOf = (locale: AppLocale) => leaves({ day: manseDayCopy(locale), guide:
 function slots(text: string): string[] {
   return [...new Set([...text.matchAll(/\{(\w+)(?::[^}]*)?\}/g)].map(([, name]) => name ?? ""))].sort();
 }
+
+it("두 생일 궁합이 열린 언어는 궁합 링크 곁에 초대 링크를 보내라고 적지 않는다", () => {
+  const INVITE = /링크|link|リンク|\u9023\u7d50|ลิงก์|liên kết/i;
+  expect(LOCALES.filter((locale) => INVITE.test(manseDayCopy(locale).card.matchNote))).toEqual(LOCALES.filter((locale) => !isMatchPageLocale(locale)));
+});
 
 describe.each(LOCALES)("%s", (locale) => {
   const copy = copyOf(locale);
