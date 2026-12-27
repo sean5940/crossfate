@@ -16,8 +16,7 @@ interface Guess {
 
 export type ToHangul = (typed: string) => Guess | null;
 
-/** 번체와 태국어는 글이 오면 언어 목록에 든다. 읽는 함수는 먼저 둔다. */
-export const HANGUL_LOADERS: Readonly<Record<NameMatchLocale | "zh-hant" | "th", (() => Promise<ToHangul>) | null>> = {
+export const HANGUL_LOADERS: Readonly<Record<NameMatchLocale, (() => Promise<ToHangul>) | null>> = {
   ko: null,
   en: () => import("@crossfate/engines/hangul-name/en").then(({ hangulOfEnglish }) => hangulOfEnglish),
   ja: () => import("@crossfate/engines/hangul-name/ja").then(({ readKana }) => readKana),

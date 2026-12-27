@@ -188,8 +188,8 @@ describe("두 이름을 넣으면", () => {
   });
 });
 
-describe("영어와 일본어 화면", () => {
-  const abroad = async (locale: "en" | "ja", hash = "") => {
+describe("해외 화면", () => {
+  const abroad = async (locale: "en" | "ja" | "zh-hant" | "th", hash = "") => {
     window.location.hash = hash;
     root = createRoot(host);
     const page = <NameMatchDesk locale={locale} copy={nameMatchCopy(locale)} pageUrl={`https://crossfate.app/${locale}/name-match`} path={`/${locale}/name-match`} birthHref="/birth" example={["이몽룡", "성춘향"]} />;
@@ -255,6 +255,51 @@ describe("영어와 일본어 화면", () => {
     await write("yours", "はると");
     await press("go");
     expect(text()).toContain("さくら 사쿠라 × はると 하루토");
+  });
+
+  it("번체 화면은 한자를 한국 한자음으로 읽었다고 밝히고 소리가 둘이면 고르게 한다", async () => {
+    await abroad("zh-hant");
+    const { hanja, sounded } = nameMatchCopy("zh-hant").desk.abroad!;
+    await write("mine", "\u9673\u6021\u541b");
+    await write("yours", "\u6797\u5fd7\u660e");
+    expect([by("mine_hangul")?.textContent, by("yours_hangul")?.textContent]).toEqual(["진이군", "임지명"]);
+    expect(text()).toContain(hanja);
+    expect(text()).not.toContain(sounded);
+    await press("go");
+    expect(board()).toBe("\u9673\u6021\u541b\u5728\u524d\u662f\u767e\u5206\u4e4b40\uff0c\u6797\u5fd7\u660e\u5728\u524d\u662f\u767e\u5206\u4e4b2");
+    await press("edit");
+    await write("mine", "\u9e97\u541b");
+    expect([...by("mine_hangul")!.querySelectorAll("button")].map((one) => one.textContent)).toEqual(["여군", "려군"]);
+  });
+
+  it("번체 화면은 받은 획수를 모점으로 잇는다", async () => {
+    await abroad("zh-hant", "#7.5.8");
+    expect(board()).toContain("7\u30015\u30018");
+  });
+
+  it("태국어 화면은 별명을 풀고 두 별명이 한 글자씩이면 본명을 권한다", async () => {
+    await abroad("th");
+    await write("mine", "ฝน");
+    await write("yours", "ต้น");
+    await press("go");
+    expect(text()).toContain(nameMatchCopy("th").desk.faults.short);
+    await write("yours", "กอล์ฟ");
+    await press("go");
+    expect(text()).toContain("ฝน 폰 × กอล์ฟ 골프");
+    expect(board()).toContain("เริ่มที่ ฝน ได้ 74 เปอร์เซ็นต์");
+  });
+
+  it.each(["zh-hant", "th"] as const)("%s 쪽의 한글에 한국어라고 달고 한국 판의 글꼴을 쓴다", (locale) => {
+    const page = new DOMParser().parseFromString(renderToString(<NameMatchPage locale={locale} />), "text/html");
+    expect(page.querySelector("[data-cf-body]")?.className).toContain("name-match-hangul");
+    const walker = page.createTreeWalker(page.querySelector("[data-cf-body]")!, NodeFilter.SHOW_TEXT);
+    // 판의 숫자를 읽어 주는 표는 다섯 언어가 같은 부품이라 언어를 달지 않는다.
+    const bare: string[] = [];
+    while (walker.nextNode()) {
+      const { parentElement, textContent } = walker.currentNode;
+      if (parentElement!.tagName !== "SCRIPT" && /[\u3131-\u318e\uac00-\ud7a3]/.test(textContent!) && parentElement!.closest('[lang="ko"], svg, table') === null) bare.push(textContent!);
+    }
+    expect(bare).toEqual([]);
   });
 
   it("빈 칸을 받은 채 언어를 바꾸면 획수를 이어 붙인다", async () => {
