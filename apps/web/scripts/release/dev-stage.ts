@@ -67,6 +67,7 @@ export async function runDevStage(input: DevStageInput, deps: ReleaseDeps): Prom
   let failure: Failure | null = null;
   let exitCode: DevStageResult["exitCode"] = 1;
   let current: ReleaseStep = "doctor";
+  let frontProblem: string | null = null;
 
   try {
     // 1 사전 점검. 자격과 운영 Worker 의 버전 미리보기 주소가 꺼져 있는지 본다(아무것도 올리기 전에).
@@ -120,6 +121,9 @@ export async function runDevStage(input: DevStageInput, deps: ReleaseDeps): Prom
     const active = await target.activeDeployment();
     record.active = { versionId: active.versionId, commit: active.commit };
     record.pendingMigrations = await target.listPendingMigrations("production");
+
+    // 운영 단계는 빌드를 다시 하지 않으므로 같은 산출물로 저장본을 떠 둔다. 못 떠도 이 단계는 성공이다.
+    if (deps.front) frontProblem = await deps.front.capture(input.commit);
     exitCode = 0;
   } catch (error) {
     if (isHalt(error)) {
@@ -132,6 +136,7 @@ export async function runDevStage(input: DevStageInput, deps: ReleaseDeps): Prom
   }
 
   record.report = renderDevReport(record, failure);
+  if (frontProblem !== null) record.report.push(`- 앞단 저장본: ${frontProblem}`);
   const safe = redactRecord(record, secure);
   for (const line of safe.report) deps.log(line);
   return { exitCode, record: safe };

@@ -226,6 +226,27 @@ describe("cloudflare target", () => {
     expect(failure).toContain("3회");
   });
 
+  it("비밀값이 바뀌어 거절되면 되돌릴 때만 wrangler rollback 으로 한 번 더 한다", async () => {
+    const refused = { code: 1, stderr: "Secret changed since this version was deployed [code: 10220]" };
+    const rolled = makeTarget([refused, { code: 0 }]);
+    await rolled.target.activate("v-prev", { rollback: true });
+    expect(rolled.calls.map((call) => call.args.slice(3))).toEqual([
+      ["versions", "deploy", "v-prev@100%", "--yes"],
+      ["rollback", "v-prev", "--message", "release: 감시 실패로 되돌림 (비밀값이 바뀐 뒤)", "--yes"],
+    ]);
+
+    const candidate = makeTarget([refused]);
+    await expect(candidate.target.activate("v-next")).rejects.toThrow("10220");
+    expect(candidate.calls.some((call) => call.args.includes("rollback"))).toBe(false);
+  });
+
+  it("다른 까닭으로 거절되면 되돌릴 때도 wrangler rollback 을 부르지 않는다", async () => {
+    const { target, calls } = makeTarget([{ code: 1, stderr: "fetch failed" }]);
+    await expect(target.activate("v-prev", { rollback: true })).rejects.toThrow("fetch failed");
+    expect(calls).toHaveLength(3);
+    expect(calls.some((call) => call.args.includes("rollback"))).toBe(false);
+  });
+
   it("cloudflare target stops retrying the rollback once it succeeds", async () => {
     const { target, calls } = makeTarget([{ code: 1, stderr: "fetch failed" }, { code: 0 }]);
 

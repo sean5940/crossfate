@@ -12,7 +12,7 @@
 import { checkDeployCredentials, formatDoctor } from "./doctor.ts";
 import { onTime, renderReleaseReport, type ReleaseMigrationRecord } from "./records.ts";
 import { redactSecrets } from "./redact.ts";
-import { emptyDeployed, migrateCore } from "./run.ts";
+import { emptyDeployed, finishFront, migrateCore } from "./run.ts";
 import {
   errorText,
   judgeExpectations,
@@ -37,6 +37,7 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
   let migration: ReleaseMigrationRecord | null = null;
   let changed: ChangedLevel = "none";
   let exitCode: PromoteStageResult["exitCode"] = 1;
+  let frontLine: string | null = null;
   let current: ReleaseStep = "doctor";
 
   const stamp = (step: ReleaseStep): string => {
@@ -122,6 +123,10 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
       }
     }
 
+    // 옛 저장본이 새 화면을 가리지 않게 앞단을 먼저 끈다. 끄지 못하면 뒤도 내지 않는다.
+    current = "promote";
+    await deps.front?.turnOff();
+
     // 5 --version 하나를 운영에 낸다. 재실행이면 이미 냈으니 다시 내지 않는다.
     if (!rerun) {
       current = "promote";
@@ -138,6 +143,8 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
         return finish();
       }
       deployed.prodLiveAt = stamp("promote");
+      // 겹쳐 돈 다른 배포가 그사이 옛 저장본을 켰을 수 있다. 이미 꺼져 있으면 읽기 한 번이다.
+      if (deps.front) frontLine = await deps.front.leaveOff("뒤를 새로 냈다");
     }
     deployed.versionId = input.version;
 
@@ -145,16 +152,19 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
     current = "watch";
     const watched = await watchProduction({ probe: deps.probe, clock, sleep: (ms) => deps.sleep(ms), origin: deps.config.productionOrigin });
     deployed.watch = { requests: watched.requests, serverErrors: watched.serverErrors };
+    if (watched.frontErrors > 0) deps.log(`앞단이 뒤를 부르다 실패한 답 ${watched.frontErrors}건`);
     stamp("watch");
     if (!watched.breached) {
       deployed.outcome = "live";
+      // 저장본은 개발 단계가 같은 산출물로 떠 두었다. 없으면 만들다 멈추고 앞단은 꺼진 채 남는다.
+      if (deps.front) frontLine = await finishFront(deps.front, null, watched.frontErrors, input.commit, input.version);
       exitCode = 0;
       return finish();
     }
     current = "rollback";
     deployed.reason = secure(`감시 5xx 비율 ${watched.ratio.toFixed(2)} 가 상한을 넘었다`);
     try {
-      await target.activate(input.expectActive);
+      await target.activate(input.expectActive, { rollback: true });
       deployed.rolledBackAt = stamp("rollback");
       deployed.outcome = "self_rollback";
       exitCode = 3;
@@ -180,6 +190,7 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
       `- 운영에 낸 버전: ${versionId ?? "없음"}`,
       `- 되돌릴 판: ${input.expectActive}`,
       `- 운영 변경: ${changed}`,
+      ...(frontLine === null ? [] : [`- 앞단: ${frontLine}`]),
     ];
     const record: PromoteStageRecord = {
       contract: STAGES_CONTRACT,
