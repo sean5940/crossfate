@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { signNamesOf } from "@/content/pair-match";
 import { listComma } from "@/lib/i18n/word-gap";
-import { markBreaks } from "@/lib/newyear/card-breaks";
+import { markBreaks, markWords } from "@/lib/newyear/card-breaks";
 import { BREAK } from "@/lib/newyear/card-scene";
 import { newyearDdiName } from "@/server/newyear/ddi-names";
 
@@ -23,7 +23,7 @@ describe("문장과 이름을 잇는 글자", () => {
 
 describe("저장하는 그림의 제목", () => {
   const titled = (locale: "th" | "zh-hant" | "ko", title: string) => {
-    const eye = { label: "", title: markBreaks(locale, title) };
+    const eye = { label: "", title: markWords(locale, title) };
     const { texts } = pairPicture(0, 1, { pair: "", verdict: "", eyes: [eye, eye], address: "" });
     return texts.filter(({ x, y }) => x === 110 && y > 980).map(({ text }) => text);
   };
@@ -36,6 +36,13 @@ describe("저장하는 그림의 제목", () => {
       expect(lines.join(""), locale).toBe(title);
       expect(lines.join("").includes(BREAK), locale).toBe(false);
     }
+  });
+
+  it("번체 제목은 낱말 가운데에서 갈리지 않는다", () => {
+    // 「일찍이 범인을 알고도 말하지 않는 사람」 이다. 「범인」 두 글자가 한 줄에 있다.
+    const lines = titled("zh-hant", "\u65e9\u5c31\u77e5\u9053\u5147\u624b\u537b\u4e0d\u8aaa\u7684\u4eba");
+    expect(lines).toHaveLength(2);
+    expect(lines.some((line) => line.includes("\u5147\u624b"))).toBe(true);
   });
 
   it("한국어 제목은 표시 없이 그대로다", () => {
