@@ -98,7 +98,7 @@
   "odds": {
     "title": "이 화면의 윷",
     "text": "시중에서 파는 윷을 던져 본 1996년 연구에 맞췄어요. 누르는 순간 결과가 정해져요.",
-    "link": { "label": "박진경·박승선, 「윷의 확률 추정에 대하여」", "url": "https://www.koreascience.or.kr/article/JAKO199611920530134.page" },
+    "link": { "label": "「윷의 확률 추정에 대하여」, 응용통계연구 1996년", "url": "https://www.koreascience.or.kr/article/JAKO199611920530134.page" },
     "rows": { "do": "18%", "gae": "36%", "geol": "32%", "yut": "11%", "mo": "3%" }
   },
   "season": {
