@@ -32,7 +32,7 @@ const GIMHAE_KIM_SSI = `${GIMHAE_KIM}\u6c0f`;
 const SURNAME = "Her family name";
 const PLACE = "Clan place, if you know it";
 
-const desk = (locale: (typeof ABROAD)[number]) => render(<JibangDesk id="make" className="" pageUrl={`https://crossfate.app/${locale}/jesa/jibang`} copy={jibangCopy(locale).tool} />);
+const desk = (locale: (typeof ABROAD)[number]) => render(<JibangDesk id="make" className="" pageUrl={`https://crossfate.app/${locale}/jesa/jibang`} copy={jibangCopy(locale).tool} locale={locale} />);
 const choose = (name: string) => fireEvent.click(screen.getByRole("radio", { name }));
 const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const paper = async (script: "hangul" | "hanja") => within(await waitFor(() => {
@@ -94,6 +94,9 @@ describe("한국 밖 언어의 글", () => {
     expect(main.textContent).not.toMatch(/[가-힣](요|다)\.|본관|근거/);
     // 지방 말고 다른 제사 쪽은 한국어에만 있다.
     for (const link of main.querySelectorAll("a")) expect(link.getAttribute("href")).not.toMatch(/\/jesa(\/sang|\/49jae)?$/);
+    // 한자 글귀 안에 든 빈칸 말은 그 화면의 언어로 읽힌다.
+    const slotLangs = [...main.querySelectorAll("table [lang='ko-Hani'] .border-dashed")].map((slot) => slot.getAttribute("lang"));
+    expect(new Set(slotLangs)).toEqual(new Set([{ en: null, ja: null, "zh-hant": "zh-Hant", th: "th" }[locale]]));
     expect(main.querySelector(`a[href="/${locale}/lunar"]`)?.textContent).toContain(jibangCopy(locale).common.toLunar);
   });
 });
@@ -135,6 +138,15 @@ describe("성을 넣고 본관 고르기", () => {
     type(SURNAME, "Rhee");
     fireEvent.click(screen.getByRole("radio", { name: /^Jeonju Rhee/ }));
     expect(hanja.getByText("hyeonbi yuin Jeonju Rhee-ssi sinwi")).toBeTruthy();
+  });
+
+  it.each(["zh-hant", "th"] as const)("%s 는 읽는 소리의 성과 「-ssi」 사이에서 줄을 바꾸지 않는다", async (locale) => {
+    desk(locale);
+    fireEvent.click(document.querySelector('input[value="mother"]') ?? document.body);
+    const hanja = await paper("hanja");
+    type(jibangCopy(locale).tool.clan.surname, "Kim");
+    fireEvent.click(screen.getByRole("radio", { name: /^Gimhae Kim/ }));
+    expect(hanja.getByText("Kim-ssi").className).toBe("whitespace-nowrap");
   });
 
   it("일본어판은 한자로 넣은 성을 찾고 고른 본관을 한자로 읽어 준다", async () => {

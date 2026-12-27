@@ -10,6 +10,7 @@ import { JESA_ENTRY } from "@/content/jesa/entry";
 import { jibangCopy, type JibangCopy } from "@/content/jesa/jibang-copy";
 import type { JesaFrameCopy, JibangBlock, JibangReading } from "@/content/jesa/jibang-copy/types";
 import type { JesaSourceKey } from "@/content/jesa/sources";
+import { LOCALE_SETTINGS } from "@/i18n/config";
 import { isJesaLocale, type JibangLocale } from "@/i18n/jesa-locales";
 import { publicPath } from "@/i18n/public-path";
 import { CALENDAR_ORIGIN } from "@/lib/calendar/paths";
@@ -34,7 +35,7 @@ export function JibangPage({ locale }: { locale: JibangLocale }): JSX.Element {
     <JesaFrame page="jibang" locale={locale} path={path} title={seo.heading} lead={page.lead} jumps={jumps} copy={common}>
       <div className={`${krJibang.variable} mt-4 grid gap-0.5`}>
         <KrPiece>
-          <JibangDesk id="make" className={ANCHOR} pageUrl={`${CALENDAR_ORIGIN}${path}`} copy={tool} />
+          <JibangDesk id="make" className={ANCHOR} pageUrl={`${CALENDAR_ORIGIN}${path}`} copy={tool} locale={locale} />
         </KrPiece>
         {mixup === null ? null : <MixupPiece locale={locale} copy={mixup} frame={common} />}
         {/* 한자를 못 읽는 판은 글자의 뜻을 글귀 표보다 먼저 본다. */}
@@ -61,7 +62,7 @@ export function JibangPage({ locale }: { locale: JibangLocale }): JSX.Element {
             ))}
           </div>
         </KrPiece>
-        <SendPiece page="jibang" path={path} text={seo.shareTitle} copy={common} />
+        <SendPiece page="jibang" path={path} text={seo.shareTitle} copy={common} locale={locale} />
         <More
           page="jibang"
           copy={common}
@@ -153,6 +154,7 @@ function FirstPiece({ locale, copy, frame }: { locale: JibangLocale; copy: NonNu
 
 function PhrasesPiece({ locale, copy, reading, frame }: { locale: JibangLocale; copy: Page["phrases"]; reading: JibangReading; frame: JesaFrameCopy }): JSX.Element {
   const { title, intro, basis, head, names, named, notes, missing, hangul, clanSlot, nameSlot } = copy;
+  const slotLang = locale === "zh-hant" || locale === "th" ? LOCALE_SETTINGS[locale].lang : undefined;
   return (
     <KrPiece tone="ssuk">
       <h2 id="phrases" className={`${KR_HEADLINE} ${ANCHOR}`}>
@@ -171,10 +173,10 @@ function PhrasesPiece({ locale, copy, reading, frame }: { locale: JibangLocale; 
         </thead>
         <tbody>
           {JIBANG_KINS.map((kin) => (
-            <PhraseRow key={kin} who={names[kin]} {...JIBANG_PHRASES[kin]} slot={clanSlot} script={hangul} read={reading.clan === null ? null : readBoth(kin, reading)} />
+            <PhraseRow key={kin} who={names[kin]} {...JIBANG_PHRASES[kin]} slot={clanSlot} slotLang={slotLang} script={hangul} read={reading.clan === null ? null : readBoth(kin, reading)} />
           ))}
           {named.map(({ who, ...phrase }) => (
-            <PhraseRow key={who} who={who} {...phrase} slot={nameSlot} script={hangul} read={null} />
+            <PhraseRow key={who} who={who} {...phrase} slot={nameSlot} slotLang={slotLang} script={hangul} read={null} />
           ))}
         </tbody>
       </table>
@@ -201,13 +203,15 @@ interface PhraseRowProps {
   sound: readonly string[];
   hangul: string;
   slot: string;
+  /** 빈칸 말의 언어다. 한자 글귀 안에 들어 있어 따로 적는다. */
+  slotLang: string | undefined;
   /** 「한글」 이라는 말이다. */
   script: string;
   /** 한글을 못 읽는 판이 적는 소리다. */
   read: { hanja: string; hangul: string } | null;
 }
 
-function PhraseRow({ who, hanja, sound, hangul, slot, script, read }: PhraseRowProps): JSX.Element {
+function PhraseRow({ who, hanja, sound, hangul, slot, slotLang, script, read }: PhraseRowProps): JSX.Element {
   return (
     <tr>
       <th scope="row" className={`${KR_LABEL} ${CELL} break-keep`}>
@@ -217,7 +221,7 @@ function PhraseRow({ who, hanja, sound, hangul, slot, script, read }: PhraseRowP
         <div className="grid gap-x-6 gap-y-1 break-keep min-[700px]:grid-cols-2">
           <div>
             <span lang="ko-Hani" className={`${JIBANG_FONT} block text-[18px] leading-[28px]`}>
-              <Slotted parts={hanja} slot={slot} />
+              <Slotted parts={hanja} slot={slot} lang={slotLang} />
             </span>
             <span className={`${KR_LABEL} block`}>{read === null ? <Slotted parts={sound} slot={slot} /> : <span className="kr-by-word"><GapWord text={read.hanja} /></span>}</span>
           </div>
@@ -265,7 +269,7 @@ function Joined({ text }: { text: string }): JSX.Element {
 }
 
 /** 본관이나 이름이 들 자리는 칸으로 보인다. */
-function Slotted({ parts, slot }: { parts: readonly string[]; slot: string }): JSX.Element {
+function Slotted({ parts, slot, lang }: { parts: readonly string[]; slot: string; lang?: string | undefined }): JSX.Element {
   const [head, tail] = parts;
   if (tail === undefined) return <Joined text={head ?? ""} />;
   return (
@@ -273,7 +277,7 @@ function Slotted({ parts, slot }: { parts: readonly string[]; slot: string }): J
       <Joined text={head ?? ""} />
       <wbr />
       <span className="inline-block whitespace-nowrap">
-        <span className={`${KR_LABEL} mx-1 inline-block border border-dashed border-current px-1 text-[13px]! leading-[18px]!`}>{slot}</span>
+        <span lang={lang} className={`${KR_LABEL} mx-1 inline-block border border-dashed border-current px-1 text-[13px]! leading-[18px]!`}>{slot}</span>
         {tail}
       </span>
     </>

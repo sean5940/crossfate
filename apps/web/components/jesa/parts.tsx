@@ -120,13 +120,13 @@ export function Items({ items, className = "mt-4", locale = "ko" }: { items: rea
 }
 
 /** 이 쪽을 가족에게 보낸다. 넣은 값이 없어 주소만 나간다. */
-export function SendPiece({ page, path, text, copy = JESA_COMMON }: { page: JesaPage; path: string; text: string; copy?: JesaFrameCopy }): JSX.Element {
+export function SendPiece({ page, path, text, copy = JESA_COMMON, locale = "ko" }: { page: JesaPage; path: string; text: string; copy?: JesaFrameCopy; locale?: JibangLocale }): JSX.Element {
   const { title, ...words } = copy.send;
   return (
     <div data-print-hide="">
       <KrPiece>
         <h2 className={KR_HEADLINE}>{title}</h2>
-        <DdiGreetingSend text={text} path={path} words={words} uxKey={jesaKey(page, "send")} />
+        <DdiGreetingSend text={text} path={path} words={words} uxKey={jesaKey(page, "send")} longWords={locale === "th" || locale === "zh-hant"} />
       </KrPiece>
     </div>
   );

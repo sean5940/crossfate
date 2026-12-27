@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { choiceClass } from "@/components/ui/Field";
 import type { JibangToolCopy } from "@/content/jesa/jibang-copy/types";
 import { fmt } from "@/i18n/format";
+import type { JibangLocale } from "@/i18n/jesa-locales";
 import { loadClanGlyphs, loadGlyphs, type JibangGlyphs } from "@/lib/jibang/glyphs";
 import { readAloud } from "@/lib/jibang/reading";
 import { clanKin, linesOf, WHO_ROWS, type JibangLines, type JibangWho, type Script } from "@/lib/jibang/who";
@@ -34,7 +35,7 @@ const useDevice = (): LunarDevice | null =>
     () => null,
   );
 
-export function JibangDesk({ id, className, pageUrl, copy }: { id: string; className: string; pageUrl: string; copy: JibangToolCopy }): JSX.Element {
+export function JibangDesk({ id, className, pageUrl, copy, locale = "ko" }: { id: string; className: string; pageUrl: string; copy: JibangToolCopy; locale?: JibangLocale }): JSX.Element {
   const [who, setWho] = useState<JibangWho | null>(null);
   const [clan, setClan] = useState<PickedClan | null>(null);
   const [copying, setCopying] = useState<Script | null>(null);
@@ -115,7 +116,7 @@ export function JibangDesk({ id, className, pageUrl, copy }: { id: string; class
           <>
             <div className="mt-3 grid grid-cols-2 gap-4">
               {sheets.map(({ script, lines, sounds }) => (
-                <Paper key={script} script={script} lines={lines} sounds={sounds} glyphs={glyphs} inApp={inApp} copy={copy} onCopy={() => setCopying(script)} onPrint={() => print(script)} />
+                <Paper key={script} locale={locale} script={script} lines={lines} sounds={sounds} glyphs={glyphs} inApp={inApp} copy={copy} onCopy={() => setCopying(script)} onPrint={() => print(script)} />
               ))}
               {hangulOnly ? <p className={`${KR_LABEL} self-center break-keep`}>{copy.hangulOnly}</p> : null}
             </div>
@@ -177,7 +178,26 @@ function WhoChoices({ id, className, who, copy, onChoose }: { id: string; classN
   );
 }
 
+/** 로마자로 적은 성과 「-ssi」 다. 번체와 태국어에서 붙임표 뒤에 줄이 바뀌면 성이 잘려 읽힌다. */
+const SURNAME_SSI = /(\S+-ssi)/;
+
+function Sound({ text, locale }: { text: string; locale: JibangLocale }): JSX.Element {
+  if (locale !== "th" && locale !== "zh-hant") return <>{text}</>;
+  return (
+    <>
+      {text.split(SURNAME_SSI).map((part, at) =>
+        at % 2 === 0 ? part : (
+          <span key={at} className="whitespace-nowrap">
+            {part}
+          </span>
+        ),
+      )}
+    </>
+  );
+}
+
 interface PaperProps {
+  locale: JibangLocale;
   script: Script;
   lines: JibangLines;
   sounds: readonly string[];
@@ -188,7 +208,7 @@ interface PaperProps {
   onPrint: () => void;
 }
 
-function Paper({ script, lines, sounds, glyphs, inApp, copy, onCopy, onPrint }: PaperProps): JSX.Element {
+function Paper({ locale, script, lines, sounds, glyphs, inApp, copy, onCopy, onPrint }: PaperProps): JSX.Element {
   const whole = lines.every(isWhole);
   const title = copy.scripts[script];
   return (
@@ -199,7 +219,7 @@ function Paper({ script, lines, sounds, glyphs, inApp, copy, onCopy, onPrint }: 
         {sounds.map((sound, at) => (
           <p key={at}>
             {sounds.length > 1 ? <span className="sr-only">{at === 0 ? copy.left : copy.right} </span> : null}
-            {sound}
+            <Sound text={sound} locale={locale} />
           </p>
         ))}
       </div>
