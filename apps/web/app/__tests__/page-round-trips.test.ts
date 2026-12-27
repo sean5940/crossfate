@@ -144,11 +144,14 @@ it("그룹 화면은 사람이 다섯이어도 세 번이다", async () => {
   expect(await open("group", "ko", made.group, [made.me])).toBe(3);
 });
 
-it("있는 화면만 열람을 적는다. 없는 주소로는 아무것도 쓰지 않는다", async () => {
+it("있는 화면만 열람을 적는다. 없는 주소는 찾을 수 없다고만 하고 아무것도 쓰지 않는다", async () => {
   await open("result", "ko", made.me);
   expect(writes).toHaveLength(1);
-  for (const page of ["result", "match", "invite", "group"] as const) {
-    await open(page, "ko", "no-such-id").catch(() => undefined);
+  for (const page of ["result", "match", "invite"] as const) {
+    await expect(open(page, "ko", "no-such-id"), page).rejects.toMatchObject({ digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
     expect(writes, page).toEqual([]);
   }
+  // 없는 그룹은 404 가 아니라 자기 안내 화면을 그린다.
+  await open("group", "ko", "no-such-id");
+  expect(writes).toEqual([]);
 });
