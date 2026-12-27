@@ -176,7 +176,7 @@ export function withInlineStyles(html: string, readCss: (href: string) => string
   let count = 0;
   const styled = html.replace(STYLESHEET, (tag, href: string) => {
     const css = readCss(href);
-    if (css === null || /<\/style/i.test(css)) {
+    if (css === null || /<\/style|@import/i.test(css)) {
       failed = true;
       return tag;
     }

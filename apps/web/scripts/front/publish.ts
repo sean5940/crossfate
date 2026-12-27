@@ -74,8 +74,8 @@ export async function comparePages(options: {
   const headers: Record<string, string> = { "x-crossfate-smoke": "1", "user-agent": SNAPSHOT_USER_AGENT };
   if (!served) headers["x-crossfate-live"] = "1";
 
-  const problemOf = async (path: string, file: string, expected: FrontTable["headers"][number]): Promise<string | null> => {
-    const response = await get(`${origin}${path}`, headers);
+  const problemOf = async (path: string, file: string, expected: FrontTable["headers"][number], more: Record<string, string> = {}): Promise<string | null> => {
+    const response = await get(`${origin}${path}`, { ...headers, ...more });
     const body = await response.text();
     if (response.status !== 200) return `상태 ${response.status}`;
     const front = response.headers.get("x-crossfate-front");
@@ -99,9 +99,15 @@ export async function comparePages(options: {
           result.absent.push(path);
           continue;
         }
-        const problem = await problemOf(path, part.file, table.headers[part.headers]!).catch(
-          (error: unknown) => `부르지 못함: ${error instanceof Error ? error.message : String(error)}`,
-        );
+        const expected = table.headers[part.headers]!;
+        const look = async () => {
+          const first = await problemOf(path, part.file, expected);
+          if (first !== null || !served || part.styled === null) return first;
+          // 브라우저로 온 사람은 모양을 넣은 사본을 받는다.
+          const second = await problemOf(path, part.styled, expected, { "sec-fetch-dest": "document" });
+          return second === null ? null : `모양을 넣은 사본: ${second}`;
+        };
+        const problem = await look().catch((error: unknown) => `부르지 못함: ${error instanceof Error ? error.message : String(error)}`);
         if (problem === null) result.same.push(path);
         else result.different[path] = problem;
       }

@@ -122,6 +122,7 @@ describe("모양을 글 안에 넣기", () => {
   it("모양을 읽지 못하거나 글을 끊는 모양이면 넣지 않는다", () => {
     expect(withInlineStyles(LINK, () => null)).toBeNull();
     expect(withInlineStyles(LINK, () => "a{content:'</style>'}")).toBeNull();
+    expect(withInlineStyles(LINK, () => '@import "b.css";a{}')).toBeNull();
     expect(withInlineStyles("<p>", () => "")).toBeNull();
   });
 });

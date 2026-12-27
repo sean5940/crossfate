@@ -32,6 +32,20 @@ describe("저장본과 받은 화면 견주기", () => {
     expect((await compare(true, async () => answer())).different["/guides"]).toBe("앞단이 내지 않음: 표지 없음");
   });
 
+  it("켠 뒤에는 브라우저가 받는 모양 넣은 사본도 본다", async () => {
+    const styled = "<html>모양과 글</html>";
+    const table = { ...TABLE, pages: { "/guides": [{ ...part, styled: digest(styled) }] } };
+    const ask = (served: boolean, body: string) =>
+      comparePages({
+        table, readFile: () => styled, origin: "https://crossfate.app", served, nowMs: NOW,
+        get: async (_url, headers) => answer(headers["sec-fetch-dest"] === "document" ? body : HTML, { "x-crossfate-front": "hit" }),
+      });
+    expect((await ask(true, styled)).same).toEqual(["/guides"]);
+    expect((await ask(true, HTML)).different["/guides"]).toContain("모양을 넣은 사본: 글이 다름");
+    // 뒤는 사본을 내지 않으므로 뒤와 견줄 때는 묻지 않는다.
+    expect((await ask(false, HTML)).same).toEqual(["/guides"]);
+  });
+
   it.each<[string, () => Response, string]>([
     ["글", () => answer("<html>다</html>"), "글이 다름"],
     ["상태", () => answer(HTML, {}, 503), "상태 503"],
