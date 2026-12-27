@@ -220,7 +220,7 @@ describe("누르기", () => {
     expect(word()).toBe("윷");
     fireEvent.click(byKey("send"));
     await screen.findByText(YUT_COPY.send.copied);
-    expect(copied.mock.calls).toEqual([["https://crossfate.app/yut?utm_source=yut_share&utm_medium=share"]]);
+    expect(copied.mock.calls).toEqual([[`${YUT_COPY.send.text}\nhttps://crossfate.app/yut?utm_source=yut_share&utm_medium=share`]]);
     expect(sent.mock.calls).toEqual([]);
     expect(document.cookie).toBe("");
     // 엿듣는 길이 살아 있는지 확인한다.
