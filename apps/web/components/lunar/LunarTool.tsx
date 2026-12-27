@@ -10,8 +10,7 @@ import { KR_BRAND, KR_LABEL, KR_SECONDARY_BUTTON, KrIcon } from "@/components/ne
 import { HeadingText } from "@/components/ui/HeadingText";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { fmt } from "@/i18n/format";
-import { westernYear } from "@/lib/inputFormat";
-import { EMPTY_INPUT, readInput, shownDay, type DateInput, type Way } from "@/lib/lunar/convert";
+import { EMPTY_INPUT, lunarInputYear, readInput, shownDay, type DateInput, type Way } from "@/lib/lunar/convert";
 import { isInApp, lunarDevice, type LunarDevice } from "@/lib/lunar/device";
 import { browserStores, readFamily, writeFamily, type HomeDate, type StoredFamily } from "@/lib/lunar/family";
 import { eventsByYear, homeEvents, homeFeedDays, peopleCount, singleFeedDays } from "@/lib/lunar/schedule";
@@ -90,7 +89,7 @@ export function LunarTool({
     writeFamily(browserStores(), next);
   }
 
-  const reading = useMemo(() => readInput({ ...input, year: westernYear(input.year, words.locale) }), [input, words.locale]);
+  const reading = useMemo(() => readInput({ ...input, year: lunarInputYear(input.year, words.locale) }), [input, words.locale]);
   const { day, chosen } = useMemo(() => shownDay(reading, way), [reading, way]);
   const rule = useMemo(() => ({ leapRule: day.leap ? leapRule : "plain", eve: false }) as const, [day, leapRule]);
   const years = useMemo(() => tenYears(day, rule, today), [day, rule, today]);

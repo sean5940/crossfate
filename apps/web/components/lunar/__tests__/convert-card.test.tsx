@@ -1,12 +1,11 @@
 // @vitest-environment jsdom
 // 대만 달력의 답은 번체 글에만 있는 칸이고 한국과 답이 다른 날에만 보인다. 견줄 글자가 짧게 틀은 영어 것을 빌리고 끝에서 번체의 글로 한 번 더 본다.
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { dateToolCopy } from "@/content/date-tools";
 import { lunarCopy } from "@/content/lunar";
-import { westernYear } from "@/lib/inputFormat";
-import { readInput } from "@/lib/lunar/convert";
+import { lunarInputYear, readInput } from "@/lib/lunar/convert";
 import type { LunarWords } from "@/lib/lunar/words";
 
 import { ConvertCard } from "../ConvertCard";
@@ -24,7 +23,7 @@ const wordsOf = (locale: "zh-hant" | "th" | "en", taiwan?: string): LunarWords =
 function draw(words: LunarWords, year: string, month: string, day: string): string[] {
   const input = { year, month, day, leap: false };
   const { container } = render(
-    <ConvertCard words={words} input={input} reading={readInput({ ...input, year: westernYear(year, words.locale) })} way="lunar" onInput={() => undefined} onWay={() => undefined} />,
+    <ConvertCard words={words} input={input} reading={readInput({ ...input, year: lunarInputYear(year, words.locale) })} way="lunar" onInput={() => undefined} onWay={() => undefined} />,
   );
   return [...container.querySelectorAll("[data-ux-key^='ux.lunar.01.answer_'], [id$='-error']")].map((node) => node.textContent ?? "");
 }
@@ -64,4 +63,35 @@ it("범위를 벗어난 해는 화면에 적는 꼴로 되돌려 보인다", () 
   const words = wordsOf("th");
   words.tool.convert.errors = { ...words.tool.convert.errors, late: "late {year}" };
   expect(draw(words, "2099", "1", "1")[0]).toBe("late 2642");
+});
+
+describe("해를 덜 넣었을 때", () => {
+  const { errors } = lunarCopy("zh-hant").tool.convert;
+  const real = (locale: "zh-hant" | "th" | "en"): LunarWords => ({ locale, tool: lunarCopy(locale).tool, date: dateToolCopy(locale).date });
+
+  it("번체와 태국어는 할 일을 적고 해 칸에 묶는다", () => {
+    expect(draw(real("zh-hant"), "83", "3", "15")).toEqual([errors.shortYear]);
+    const year = document.querySelector("input");
+    expect(year?.getAttribute("aria-invalid")).toBe("true");
+    expect(document.getElementById(year?.getAttribute("aria-describedby") ?? "")?.textContent).toBe(errors.shortYear);
+    cleanup();
+    expect(draw(real("th"), "253", "3", "15")).toEqual([lunarCopy("th").tool.convert.errors.shortYear]);
+  });
+
+  it("해 칸에 초점이 있는 동안에는 나오지 않고 벗어나면 나온다", () => {
+    draw(real("zh-hant"), "83", "3", "15");
+    const year = document.querySelector("input") ?? document.body;
+    fireEvent.focus(year);
+    expect(document.querySelector("[id$='-error']")).toBeNull();
+    fireEvent.blur(year);
+    expect(document.querySelector("[id$='-error']")?.textContent).toBe(errors.shortYear);
+  });
+
+  it("달과 날이 비었거나 해가 찼거나 글이 없는 언어에는 나오지 않는다", () => {
+    for (const [locale, year, month, day] of [["zh-hant", "83", "3", ""], ["zh-hant", "083", "3", "15"], ["zh-hant", "", "3", "15"], ["en", "83", "3", "15"]] as const) {
+      draw(real(locale), year, month, day);
+      expect(document.querySelector("[id$='-error']"), `${locale} ${year}-${month}-${day}`).toBeNull();
+      cleanup();
+    }
+  });
 });

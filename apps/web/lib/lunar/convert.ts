@@ -1,6 +1,8 @@
 /** 넣은 년·월·일을 음력으로도 양력으로도 읽는다. 넣는 도중의 값은 틀렸다고 하지 않는다. */
 import { CONVERT_RANGE, readBothWays, type LunarDate, type LunarDay } from "@crossfate/engines/anniversary";
 
+import { BUDDHIST_OFFSET, westernYear } from "@/lib/inputFormat";
+
 import { lunarDayError, type LunarDayError } from "./family";
 import { CHUSEOK } from "./years";
 
@@ -13,6 +15,20 @@ export interface DateInput {
 }
 
 export const EMPTY_INPUT: DateInput = { year: "", month: "", day: "", leap: false };
+
+/** 불기로만 읽히는 해다. 서기로 보면 너무 뒤의 해라 「2593년까지」 라고 거꾸로 답하게 된다. */
+const [BUDDHIST_FIRST, BUDDHIST_LAST] = [2101, 2442];
+
+/** 화면에 넣은 해를 서기로 바꾼다. `westernYear` 는 받는 범위 안의 해만 바꾸므로 태국어에서는 그보다 앞선 불기도 마저 바꾼다. */
+export function lunarInputYear(raw: string, locale: string): string {
+  const year = Number(raw);
+  return locale === "th" && year >= BUDDHIST_FIRST && year <= BUDDHIST_LAST ? String(year - BUDDHIST_OFFSET) : westernYear(raw, locale);
+}
+
+/** 달과 날은 넣었는데 해가 덜 찼다. 치는 도중일 수 있어 틀렸다고 할지는 화면이 초점을 보고 정한다. */
+export function isShortYear({ year, month, day }: DateInput): boolean {
+  return year !== "" && year.length < 4 && Number(month) > 0 && Number(day) > 0;
+}
 
 export type Way = "lunar" | "leap" | "solar";
 

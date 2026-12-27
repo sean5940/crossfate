@@ -9,9 +9,8 @@ import { lunarCopy, lunarFaq } from "@/content/lunar";
 import { fmt } from "@/i18n/format";
 import { LUNAR_LOCALES, type LunarLocale } from "@/i18n/lunar-locales";
 import { todayInKorea } from "@/lib/date-tools/today";
-import { westernYear } from "@/lib/inputFormat";
 
-import { readInput, shownDay } from "../convert";
+import { lunarInputYear, readInput, shownDay } from "../convert";
 import { isInApp, kakaoOpenUrl, lunarDevice } from "../device";
 import { FAMILY_KEY, FAMILY_MAX, parseFamily, readFamily, writeFamily, type HomeDate } from "../family";
 import { faqVars } from "../faq";
@@ -297,7 +296,7 @@ describe("언어마다의 글", () => {
 
 describe("태국어와 번체의 해", () => {
   const th = wordsOf("th");
-  const read = (year: string, locale: string) => readInput({ year: westernYear(year, locale), month: "9", day: "7", leap: false });
+  const read = (year: string, locale: string) => readInput({ year: lunarInputYear(year, locale), month: "9", day: "7", leap: false });
 
   it("태국어 날짜는 불기로 적고 서기를 적는 표시가 남지 않는다", () => {
     for (const shown of [fullDate(th, "2027-02-07"), fullDayName(th, "2027-02-07")]) {

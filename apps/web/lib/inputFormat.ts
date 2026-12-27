@@ -58,7 +58,7 @@ function withFullYear(raw: string, now: Date): string {
   return Number(y) <= thisYear - CHILD_YEARS ? `20${y}.${m}.${d}` : raw;
 }
 
-const BUDDHIST_OFFSET = 543;
+export const BUDDHIST_OFFSET = 543;
 const MINGUO_OFFSET = 1911;
 
 /**

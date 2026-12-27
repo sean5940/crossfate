@@ -10,8 +10,18 @@ import zhHant from "./copy/zh-hant.json";
 
 type KoTool = (typeof ko)["tool"];
 
-/** `taiwan` 은 번체에만 있는 칸이다. 대만 달력의 답이 한국과 다를 때 변환 답 아래에 적는다. */
-export type LunarToolCopy = Omit<KoTool, "convert"> & { convert: KoTool["convert"] & { taiwan?: string } };
+type KoConvert = KoTool["convert"];
+
+/**
+ * 몇 언어에만 있는 칸이다.
+ * `taiwan` 은 번체에 있다. 대만 달력의 답이 한국과 다를 때 변환 답 아래에 적는다.
+ * `shortYear` 는 다른 햇수도 쓰는 번체와 태국어에 있다. 해를 덜 넣고 칸을 벗어났을 때 적는다.
+ * `single` 은 번체에 있다. 전화 달력에서 대만의 음력으로 읽히지 않게 하루짜리 일정의 제목에 한국이라고 적는다.
+ */
+export type LunarToolCopy = Omit<KoTool, "convert" | "event"> & {
+  convert: Omit<KoConvert, "errors"> & { errors: KoConvert["errors"] & { shortYear?: string }; taiwan?: string };
+  event: KoTool["event"] & { single?: string };
+};
 export type LunarCopy = Omit<typeof ko, "tool"> & { tool: LunarToolCopy };
 
 export interface LunarFaqItem {
