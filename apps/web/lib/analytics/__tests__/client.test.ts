@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { flushQueuedEvents, resetAnalyticsForTest, trackEvent, trackEventThen } from "../client";
+import { flushQueuedEvents, forgetOtherPages, resetAnalyticsForTest, trackEvent, trackEventThen } from "../client";
 import { resetConsentForTest } from "../consent-client";
 import { installGtagProbe } from "./gtag-probe";
 
@@ -64,22 +64,13 @@ describe("trackEvent", () => {
     expect(calls).toHaveLength(1);
   });
 
-  it("동의를 고르기 전의 줄은 앱 안에서 화면을 옮기면 버린다", () => {
-    const { calls, grantConsent } = install({});
-    window.history.replaceState(null, "", "/ko");
-    trackEvent("home_view", { layout: "dashboard" });
-    trackEvent("home_card_click", { card: "group" });
-    window.history.pushState(null, "", "/birth");
-    grantConsent();
-    expect(calls).toHaveLength(0);
-  });
-
-  it("옮긴 화면에서 쌓인 것은 허용하면 그 화면의 주소로 나간다", () => {
+  it("forgetOtherPages 는 앞 화면의 줄만 버리고 옮긴 화면의 줄은 허용하면 그 주소로 나간다", () => {
     const { calls, grantConsent } = install({});
     window.history.replaceState(null, "", "/ko");
     trackEvent("home_card_click", { card: "group" });
     window.history.pushState(null, "", "/birth");
     trackEvent("home_card_click", { card: "match" });
+    forgetOtherPages();
     grantConsent();
     expect(calls).toHaveLength(1);
     expect(calls[0]?.params).toMatchObject({ card: "match", page_location: `${window.location.origin}/birth`, page_title: "birth" });

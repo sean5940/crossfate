@@ -72,8 +72,8 @@ function send(
   });
 }
 
-/** 동의를 고르기 전의 줄은 화면을 떠나면 버린다(ADR-0024 2.4). 문서를 새로 열지 않고 옮겨도 같다. */
-function dropOtherPages(): void {
+/** 동의를 고르기 전의 줄은 화면을 떠나면 버린다(ADR-0024 2.4). 문서를 새로 열지 않고 옮길 때마다 `ConsentProvider` 가 부른다. */
+export function forgetOtherPages(): void {
   queue = queue.filter((item) => item.page.path === window.location.pathname);
 }
 
@@ -81,10 +81,7 @@ function ensureConsentSubscription(): void {
   if (unsubscribe !== null) return;
   unsubscribe = subscribeConsent((value) => {
     if (value === "denied") queue.length = 0;
-    else if (value === "granted") {
-      dropOtherPages();
-      flushQueuedEvents();
-    }
+    else if (value === "granted") flushQueuedEvents();
   });
 }
 
@@ -103,7 +100,6 @@ function prepare<E extends AnalyticsEventName>(
     return null;
   }
   if (consent === null) {
-    dropOtherPages();
     queue.push({ name, params: clean, page: currentPage() });
     ensureConsentSubscription();
     return null;
