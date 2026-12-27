@@ -14,7 +14,9 @@ export type HangulBy =
   /** 소리 규칙으로 지었다. */
   | "sound"
   /** 한국 이름이나 한국 성으로 읽었다. */
-  | "korean";
+  | "korean"
+  /** 한자를 한국 한자음으로 읽었다. 번체 화면에만 있다. */
+  | "hanja";
 
 export interface HangulGuess {
   /** 첫째가 기본이다. 많아야 셋이다. */
