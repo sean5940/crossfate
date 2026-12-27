@@ -11,7 +11,7 @@ import { DDI_SLUGS, type DdiSlug } from "@/server/newyear/constants";
 import { signNames } from "@/server/zodiac-match/names";
 
 const dateText = (locale: ZodiacMatchLocale): string =>
-  new Intl.DateTimeFormat(locale, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${ZODIAC_MATCH_UPDATED}T00:00:00Z`));
+  new Intl.DateTimeFormat(locale, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${ZODIAC_MATCH_UPDATED[locale]}T00:00:00Z`));
 
 /** `slug` 를 주면 그 띠의 백과사전 항목을 함께 적는다. */
 export function MatchSources({ locale, slug, uxKey }: { locale: ZodiacMatchLocale; slug?: DdiSlug; uxKey: string }): JSX.Element {
@@ -38,7 +38,7 @@ export function MatchSources({ locale, slug, uxKey }: { locale: ZodiacMatchLocal
         ))}
       </ul>
       <p className={`${KR_CAPTION} mt-2 text-(--kr-text-muted)`}>
-        <time dateTime={ZODIAC_MATCH_UPDATED}>{fmt(ui.updated, { date: dateText(locale) })}</time>
+        <time dateTime={ZODIAC_MATCH_UPDATED[locale]}>{fmt(ui.updated, { date: dateText(locale) })}</time>
       </p>
     </section>
   );

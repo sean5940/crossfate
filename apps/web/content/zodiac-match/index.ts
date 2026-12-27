@@ -57,7 +57,13 @@ const HUB: Readonly<Record<ZodiacMatchLocale, () => Promise<{ default: unknown }
 };
 
 /** 글을 마지막으로 고친 날이다. 화면과 구조화 데이터가 함께 읽는다. */
-export const ZODIAC_MATCH_UPDATED = "2026-12-25";
+export const ZODIAC_MATCH_UPDATED: Readonly<Record<ZodiacMatchLocale, string>> = {
+  ko: "2026-12-25",
+  en: "2026-12-25",
+  ja: "2026-12-25",
+  "zh-hant": "2026-12-28",
+  th: "2026-12-28",
+};
 
 export function zodiacMatchUi(locale: ZodiacMatchLocale): ZodiacUi {
   return UI[locale];
