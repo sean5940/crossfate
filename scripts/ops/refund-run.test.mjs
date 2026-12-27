@@ -29,7 +29,7 @@ const settle = (calls, name, outcome) => async () => {
 };
 
 // reread 는 첫 조회 뒤의 조회 결과다. 선점이 열람함으로 실패한 뒤 다시 읽는 행을 만든다.
-function setup({ row = ROW, reread = row, lookup = PAID, cancel = { kind: "ok", status: "SUCCEEDED" }, claim = "claimed", complete = { ...ROW, refunded_at: AT }, release } = {}) {
+function setup({ row = ROW, reread = row, lookup = PAID, cancel = { kind: "ok", status: "SUCCEEDED" }, claim = "claimed", complete = { ...ROW, refunded_at: AT }, release, wishDown } = {}) {
   const calls = [];
   const portone = {
     getPayment: vi.fn(async () => lookup),
@@ -47,6 +47,8 @@ function setup({ row = ROW, reread = row, lookup = PAID, cancel = { kind: "ok", 
     claimRefund: vi.fn(settle(calls, "claim", claim)),
     completeRefund: vi.fn(settle(calls, "complete", complete)),
     releaseRefundClaim: vi.fn(settle(calls, "release", release)),
+    takeWishDown: vi.fn(settle(calls, "wishDown", wishDown)),
+    takeWishDownSql: vi.fn((id) => `update bell_paid_wishes set body = null where payment_id = '${id}';`),
   };
   return { portone, d1, calls, deps: { portone, d1, now: NOW } };
 }
@@ -117,6 +119,17 @@ describe("환불 실행 흐름", () => {
     expect(lines.join("\n")).toContain("update purchases set refunded_at");
     expect(portone.cancelPayment).not.toHaveBeenCalled();
     expect(d1.markRefunded).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["bell-wish", true],
+    ["match-deep", false],
+  ])("기한이 지난 %s 구매를 거절할 때 걸린 날을 보라는 줄이 있는지: %s", async (product_id, told) => {
+    const { deps } = setup({ row: { ...ROW, product_id, paid_at: "2026-10-01T00:00:00.000Z" } });
+    const { exitCode, lines } = await runRefund({ ...ARGS, inquiryAt: new Date("2026-10-08T15:00:00.000Z") }, deps);
+    expect(exitCode).toBe(2);
+    expect(lines.join("\n").includes("걸린 날부터 센다")).toBe(told);
+    expect(JSON.parse(lines.at(-1)).reason).toBe("window_expired");
   });
 
   it("D1 에 없는 PAID 결제는 --orphan 없이 --execute 를 줘도 취소하지 않는다", async () => {
@@ -262,5 +275,49 @@ describe("환불 실행 흐름의 출력 첫 줄", () => {
     const { deps } = setup({ row: null });
     const { lines } = await runRefund({ ...ARGS, orphan: true, ...argsPatch }, deps);
     expect(lines.filter(isRanAtLine)).toEqual([]);
+  });
+});
+
+describe("1,000원 소원지 환불", () => {
+  const WISH_ROW = { ...ROW, product_id: "bell-wish", target_id: "wishid000001" };
+  const WISH_SQL = "update bell_paid_wishes set body = null where payment_id = 'pay-1';";
+  const EXECUTE = { ...ARGS, execute: true };
+
+  it("환불을 기록한 뒤 소원지를 내리고 글을 지운다", async () => {
+    const { deps, d1, calls } = setup({ row: WISH_ROW });
+    const { exitCode, lines } = await runRefund(EXECUTE, deps);
+    expect(exitCode).toBe(0);
+    expect(calls).toEqual(["claim", "cancel", "complete", "wishDown"]);
+    expect(d1.takeWishDown).toHaveBeenCalledWith("pay-1");
+    expect(lines.join("\n")).toContain("소원지를 내렸다");
+  });
+
+  it("dry-run 과 취소 실패에는 글을 지우지 않는다", async () => {
+    for (const [args, over] of [[ARGS, {}], [EXECUTE, { cancel: { kind: "error", message: "HTTP 500" } }]]) {
+      const { deps, d1 } = setup({ row: WISH_ROW, ...over });
+      await runRefund(args, deps);
+      expect(d1.takeWishDown).not.toHaveBeenCalled();
+    }
+  });
+
+  it("글을 지우지 못하면 실패로 끝나고 직접 돌릴 SQL 을 찍는다", async () => {
+    const { deps } = setup({ row: WISH_ROW, wishDown: new Error("wrangler 실패") });
+    const { exitCode, lines } = await runRefund(EXECUTE, deps);
+    expect(exitCode).toBe(1);
+    expect(lines).toContain(WISH_SQL);
+    expect(JSON.parse(lines.at(-1))).toMatchObject({ outcome: "refunded" });
+  });
+
+  it("취소가 접수만 됐거나 기록에 실패하면 글을 지울 SQL 도 함께 찍는다", async () => {
+    for (const over of [{ cancel: { kind: "ok", status: "REQUESTED" } }, { complete: null }]) {
+      const { deps } = setup({ row: WISH_ROW, ...over });
+      expect((await runRefund(EXECUTE, deps)).lines).toContain(WISH_SQL);
+    }
+  });
+
+  it("리포트 환불에는 소원지 문장을 돌리지 않는다", async () => {
+    const { deps, d1 } = setup();
+    await runRefund(EXECUTE, deps);
+    expect(d1.takeWishDown).not.toHaveBeenCalled();
   });
 });

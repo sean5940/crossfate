@@ -70,12 +70,13 @@
 ### 개인정보 · 저장소
 
 - 결과·궁합 주소에 생년월일을 넣지 않는다. 무작위 아이디만 쓴다.
-- `/result/*`, `/match/*`, `/invite/*` 는 `robots: { index: false, follow: false }` 를 유지한다. 남의 결과·궁합이 검색에 잡히면 사고다.
+- `/result/*`, `/match/*`, `/invite/*`, `/wish/*` 는 `robots: { index: false, follow: false }` 를 유지한다. 남의 결과·궁합·소원이 검색에 잡히면 사고다.
+- `/wish/<열쇠>` 의 열쇠를 아는 사람은 소원지 글을 읽는다. 열쇠와 글을 로그·분석·화면 HTML·문서 제목에 싣지 않는다. 새벽 청소가 부르는 `apps/web/server/wish/` 파일은 `@/` 별칭 없이 상대 경로로 가져온다(`docs/architecture.md` 4절의 1,000원 소원지).
 - 저장소 인터페이스 `apps/web/lib/db/types.ts` 는 파일·D1 두 구현이 함께 지킨다. 한쪽만 바꾸지 않는다. 구매(`apps/web/server/purchases/purchase-store.ts`)·그룹(`apps/web/server/groups/group-store.ts`)·반응(`apps/web/server/reactions/reaction-store.ts`) 저장소는 메모리·파일·D1 세 구현이 같은 의미를 지킨다(예: `findByPaymentKey` 의 빈 키는 `null`).
 - 결과를 지우는 모든 경로는 그 결과를 쓰는 것을 함께 지운다. 궁합과 반응은 `deleteReading` 이 한 쓰기 묶음(D1 은 `db.batch`)에서 지우고 그룹 멤버 행과 남긴 판은 `onResultDeleted` 가 이어서 지운다. 그룹 정리가 실패하면 로그만 남기고 지우기는 성공으로 둔다. 범위와 근거는 `docs/architecture.md` 4.3.
 - 같은 `store.json` 에 새 데이터를 얹으면 기존 쓰기(`saveReading`·`saveMatch`·`deleteReading`)도 `exclusive` 로 감싼다. 반응 조회(`listReactions`)는 결과 페이지의 만든 사람 분기 한 곳에만 둬 다른 브라우저 응답에 반응이 실리지 않게 한다. 분석 이벤트 주소는 `sanitizePageUrl` 이 `/invite/<id>` 의 아이디를 가리고 동의를 거두면 쌓인 이벤트 줄을 비운다(`apps/web/lib/analytics/`).
 - `.data/` 에는 테스트로 넣은 생년월일이 있다. 커밋하지 않고 빌드 결과물에도 싣지 않는다.
-- 상품 id `match-deep` 은 내용이 바뀌었어도 이름을 바꾸지 않는다. 구매 기록이 이 값으로 저장돼 있다.
+- 상품 id `match-deep`·`bell-wish` 는 내용이 바뀌었어도 이름을 바꾸지 않는다. 구매 기록이 이 값으로 저장돼 있다.
 - 개발용 결제 어댑터는 결제한 척하지 않는다(`settled` 거짓, 화면에 밝힘). 실제 결제는 `apps/web/lib/purchase.ts` 의 어댑터만 갈아끼운다.
 
 ### 사용자 노출 문구 (한국어 서비스)
