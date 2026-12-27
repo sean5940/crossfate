@@ -370,7 +370,7 @@ describe("ADR-0076 상수의 값", () => {
       type_index: ["ko", "en", "ja", "zh-hant", "th", "vi"],
       omikuji: ["ko", "en", "ja", "zh-hant", "th", "vi"],
       newyear: ["ko", "en", "ja", "zh-hant", "th", "vi"],
-      newyear_tojeong: ["ko", "en", "ja"],
+      newyear_tojeong: ["ko", "en", "ja", "zh-hant", "th"],
       newyear_family: ["ko", "en", "ja", "zh-hant", "th", "vi"],
       newyear_ddi_index: ["ko", "en", "ja", "zh-hant", "th", "vi"],
       newyear_card: ["ko", "en", "ja", "zh-hant", "th"],
@@ -398,14 +398,14 @@ describe("ADR-0076 상수의 값", () => {
       yut: ["ko"],
       jesa_sang: ["ko"],
       jesa: ["ko"],
-      jesa_jibang: ["ko", "en", "ja"],
+      jesa_jibang: ["ko", "en", "ja", "zh-hant", "th"],
       jesa_49jae: ["ko"],
       jeolgi: ["ko"],
       ipchun: ["ko"],
       ganji: ["ko"],
-      method: ["ko", "en", "ja"],
-      lunar: ["ko", "en", "ja"],
-      zodiac: ["ko", "en", "ja"],
+      method: ["ko", "en", "ja", "zh-hant", "th"],
+      lunar: ["ko", "en", "ja", "zh-hant", "th"],
+      zodiac: ["ko", "en", "ja", "zh-hant", "th"],
     });
   });
 
