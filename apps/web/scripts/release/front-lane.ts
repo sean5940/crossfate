@@ -101,7 +101,9 @@ export function createFrontLane(options: {
           .sort((a, b) => b.at - a.at)
           .slice(KEPT_CAPTURES - 1);
         for (const { path } of old) rmSync(path, { recursive: true, force: true });
-        await must("저장본을 뜨지 못했다", ["front:capture", "--out", folder(commit)]);
+        const run = () => must("저장본을 뜨지 못했다", ["front:capture", "--out", folder(commit)]);
+        // 뜨는 서버가 한 번 500 을 낸 적이 있다. 감시와 나란히 돌아 한 번 더 떠도 배포가 늦어지지 않는다.
+        await run().catch(run);
         return null;
       } catch (error) {
         return errorText(error);

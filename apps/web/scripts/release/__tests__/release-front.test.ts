@@ -17,12 +17,13 @@ beforeEach(() => void (dir = mkdtempSync(join(tmpdir(), "front-lane-"))));
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 /** 앞단과 뒤의 활성 판을 기억하는 대역이다. `fail` 에 적은 글이 든 명령은 실패한다. */
-function world(options: { active?: string; back?: string; backAfterShow?: string; fail?: string[]; steps?: string[]; offVersion?: string } = {}) {
+function world(options: { active?: string; back?: string; backAfterShow?: string; fail?: string[]; failOnce?: string; steps?: string[]; offVersion?: string } = {}) {
   const state = { front: options.active ?? ON, back: options.back ?? BACK, calls: [] as string[] };
   const runner = {
     async run(_command: string, args: readonly string[]) {
       const line = args.join(" ");
       state.calls.push(line);
+      if (options.failOnce && line.includes(options.failOnce) && state.calls.filter((call) => call.includes(options.failOnce!)).length === 1) return { code: 1, stdout: "", stderr: "한 번 안 됨" };
       if (options.fail?.some((text) => line.includes(text))) return { code: 1, stdout: "", stderr: "안 됨" };
       if (line.includes("deployments status")) {
         const id = line.includes("--config") ? state.front : state.back;
@@ -98,6 +99,13 @@ describe("앞단 켜기", () => {
     const { state, lane } = world({ active: OFF, ...options });
     expect(await lane.turnOn("abc", BACK)).toMatch(/^꺼 둠\./);
     expect(state.front).toBe(OFF);
+  });
+
+  it("저장본은 한 번 실패하면 한 번 더 뜨고 또 실패하면 까닭을 돌려준다", async () => {
+    const once = world({ failOnce: "front:capture" });
+    expect(await once.lane.capture("abc")).toBeNull();
+    expect(once.state.calls).toHaveLength(2);
+    expect(await world({ fail: ["front:capture"] }).lane.capture("abc")).toContain("안 됨");
   });
 
   it("켠 답이 저장본과 다르면 바로 끈다", async () => {
