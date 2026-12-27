@@ -5,7 +5,7 @@
  * 머리 단언은 TASK-0a 가 채운 `CHILD_AGE_LIMIT`·`PAYMENT_START_ROW_PRODUCTS`·`PAYMENT_START_MEASURABLE` 만 견준다.
  * 픽스처는 기존 저장 경로로 넣는다. 만든 시각은 시계를 그 시각으로 옮긴 뒤 저장해 정한다.
  * - 결과: `parseBirthFields` → `saveReading(input, nickname)`(개인 결과 저장 메서드)
- * - 궁합 상대: `saveReading` → `saveMatch(a1, 상대)`(궁합 초대 상대 처리기 `submitMatch` 가 지나는 저장 순서)
+ * - 궁합 상대: `saveReading` → `saveMatch(a1, 상대)`(`submitMatch` 는 같은 두 줄을 `saveReadingAndMatch` 로 한 번에 쓴다)
  * - luck-deep 결제 시작: 운영 서버 액션 `unlockReport` 를 결제창 방식(`prepare: "window"`) 대역으로 두 번 부른다(결제 확인 전에서 멈춘다)
  * - luck-deep 결제 확인: 기존 결제 확인 저장 경로 `recordPurchase(..., settled true)`
  * - year-deep 결제 시작: `startPeriodPurchase(..., null, deps)`

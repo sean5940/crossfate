@@ -98,7 +98,7 @@ crossfate/
 | `@crossfate/match` | 두 사람의 교차 판정을 궁합 6축으로 결합(수렴형·상보형·맥락형) | `matchRead(crossA, crossB)` → `MatchReading` | `index.ts` 축 판정, `score.ts` 점수·등급·단계, `lead.ts` 총평이 말할 갈래, `board.ts` 초대 화면의 판 |
 | `@crossfate/narrate` | 판정을 사람이 읽는 문장으로. 유형 이름 32개, 문양, 영역 문단, 궁합 점수·총평, 유료 리포트, 상품 정의, 조사 | `buildProfile`, `buildMatchProfile`, `buildLuckReport`, `buildMatchReport`, `luckyItems`, `lifeChapters`, `luckChapters`, `thisYearLine`, `withJosa`, `honor`, `FALLBACK_NAMES`, `PRODUCTS`, `findProduct`, `COPY_BOOK` | `copy/`(대축별 서술문), `premium/`, `typeNames.ts`, `emblem.ts`, `profile.ts`, `matchCopy.ts`, `matchProfile.ts` |
 | `apps/web` app | 라우트, 서버 액션, 공유 이미지 | `createReading`, `createMatch`, `unlockReport`(app/actions.ts) | 페이지마다 저장소에서 입력을 읽어 패키지 함수로 계산 |
-| `apps/web` lib | 입력 파싱, 저장소, 구매, 해설 자료, 유형 그림 | `parseBirthFields`, `saveReading`·`getReading`·`saveMatch`·`getMatch`·`deleteReading`(store.ts), `isUnlocked`·`recordPurchase`·`paymentAdapter`(purchase.ts), `hasTypeArt`·`requestOrigin`(typeArt.ts), `typeArtSrc`(design/type-art.ts), `typeArtDataUri`(design/type-art-server.ts) | `db/index.ts` 가 D1 바인딩 유무로 `d1Store`·`fileStore` 를 고름 |
+| `apps/web` lib | 입력 파싱, 저장소, 구매, 해설 자료, 유형 그림 | `parseBirthFields`, `saveReading`·`getReading`·`saveMatch`·`saveReadingAndMatch`·`getMatch`·`deleteReading`(store.ts), `isUnlocked`·`recordPurchase`·`paymentAdapter`(purchase.ts), `hasTypeArt`·`requestOrigin`(typeArt.ts), `typeArtSrc`(design/type-art.ts), `typeArtDataUri`(design/type-art-server.ts) | `db/index.ts` 가 D1 바인딩 유무로 `d1Store`·`fileStore` 를 고름 |
 | `apps/web` components | 화면 조각 | `BirthForm`, `FortunePanels`, `DomainSection`, `MatchPanels`, `MatchCard`, `CheckoutScreen`, `PurchaseGuideCard`, `PremiumReports`, `ShareBar`, `LoadingScreen`, `TypeArt` 등 | 계산하지 않고 받은 값을 그린다 |
 | `scripts` | 연기 테스트, 그림 넣기 | `node scripts/smoke.mjs [URL]`, `node scripts/import-type-art.mjs <원본 폴더>` | Playwright(시스템 Chrome 우선), sharp |
 
@@ -157,7 +157,7 @@ crossfate/
 ### 4.3 저장소
 
 - 고르기: `apps/web/lib/db/index.ts` 가 `getCloudflareContext().env.DB` 가 있으면 `d1Store`, 없으면(로컬 `next dev`) `fileStore` 를 쓴다. 한 번 고르면 모듈 안에 캐시한다.
-- 인터페이스: `apps/web/lib/db/types.ts` 의 `Store` — `saveReading`·`getReading`·`deleteReading`·`saveMatch`·`getMatch`·`listMatchesOf`·`findMatchBetween`·`deleteMatch`·`findPurchase`·`recordPurchase`·`markPurchaseRefunded`, `kind: "file" | "d1"`.
+- 인터페이스: `apps/web/lib/db/types.ts` 의 `Store` — `saveReading`·`getReading`·`deleteReading`·`saveMatch`·`saveReadingAndMatch`(초대받은 사람의 결과와 궁합을 한 묶음으로 저장)·`getMatch`·`listMatchesOf`·`findMatchBetween`·`deleteMatch`·`findPurchase`·`recordPurchase`·`markPurchaseRefunded`, `kind: "file" | "d1"`.
 - D1(운영·개발 서버): 이관은 `apps/web/migrations/` 의 번호 순서 파일 여덟이다.
   - `apps/web/migrations/0001_init.sql` — 표 정의
   - `apps/web/migrations/0002_purchase_payment.sql` — 결제 열 `amount`·`payment_id`·`refunded_at` 추가

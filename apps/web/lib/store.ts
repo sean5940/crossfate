@@ -29,6 +29,16 @@ export async function saveMatch(a: string, b: string) {
   return store().saveMatch(a, b);
 }
 
+/** 초대받은 사람의 결과와 두 사람의 궁합을 데이터베이스를 한 번만 다녀와 함께 쓴다. */
+export async function saveReadingAndMatch(
+  inviterId: string,
+  input: BirthInput,
+  nickname?: string,
+  marker?: SmokeMarker | null,
+) {
+  return store().saveReadingAndMatch(inviterId, input, nickname, marker);
+}
+
 /** `getReading` 처럼 화면 하나에서 한 번만 읽는다. */
 export const getMatch = cache(async (id: string) => store().getMatch(id));
 

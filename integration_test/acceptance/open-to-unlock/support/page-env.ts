@@ -67,6 +67,12 @@ export const navigationHooks = {
   useRouter: () => ({ push: () => undefined, replace: () => undefined, refresh: () => undefined, prefetch: () => undefined }),
 };
 
+/** 앱 안에서 옮기는 것도 `location.assign` 으로 적는다. `installLocationRecorder` 를 함께 쓰는 시험이 옮겨 간 주소를 본다. */
+export const recordedNavigationHooks = {
+  ...navigationHooks,
+  useRouter: () => ({ ...navigationHooks.useRouter(), push: (href: string) => location.assign(href) }),
+};
+
 /** 캐시 무효화는 아무것도 하지 않는다. */
 export const nextCacheModule = {
   revalidatePath: () => undefined,
@@ -117,6 +123,10 @@ export const libDbModule = {
     getReading: async (id: string) => savedReading(id),
     deleteReading: async (_id: string) => true,
     saveMatch: async (a: string, b: string) => ({ id: "saved", a, b, createdAt: SAVED_AT }),
+    saveReadingAndMatch: async (inviterId: string) => ({
+      reading: savedReading("saved"),
+      match: { id: "saved", a: inviterId, b: "saved", createdAt: SAVED_AT },
+    }),
     listMatchesOf: async () => [],
     findMatchBetween: async () => null,
     deleteMatch: async () => undefined,

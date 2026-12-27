@@ -5,9 +5,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createD1ReactionStore } from "@/server/reactions/d1-reaction-store";
 import { createFileReactionStore } from "@/server/reactions/file-reaction-store";
+import { countingD1 } from "@/test-support/smoke-marker";
 
 import { d1Store } from "../db/d1";
-import { fileStore } from "../db/file";
+import { fileStore, loadFileDb } from "../db/file";
 import { createD1GroupStore } from "../../server/groups/d1-group-store";
 import { createFileGroupStore } from "../../server/groups/file-group-store";
 import type { KeptPanelInput } from "../../server/groups/group-store";
@@ -651,6 +652,46 @@ describe.each([
     await s.recordPurchase("luck-deep", "abc", "tx-1", true, pay("pay-1"));
 
     expect((await s.findPurchase("luck-deep", "abc"))?.consentedAt).toBeNull();
+  });
+});
+
+describe.each([
+  ["파일 저장소", () => ({ s: fileStore(), readingIds: async () => Object.keys((await loadFileDb()).readings) })],
+  [
+    "D1 저장소",
+    () => {
+      // 운영 D1 처럼 묶음이 실패하면 앞 문장도 되돌리는 대역이다.
+      const db = countingD1(sqliteD1());
+      const readingIds = async () => (await db.prepare("select id from readings").run<{ id: string }>()).results.map((row) => row.id);
+      return { s: d1Store(db), readingIds };
+    },
+  ],
+] as const)("초대받은 사람의 결과와 궁합을 함께 쓰기: %s", (_name, make) => {
+  afterEach(async () => {
+    await rm(path.join(DATA, "store.json"), { force: true });
+  });
+
+  it("결과와 궁합이 함께 남고 초대한 쪽이 궁합의 첫째다", async () => {
+    const { s } = make();
+    const inviter = await s.saveReading({ date: "1994-03-15", time: "07:20" }, "지민");
+
+    const { reading, match } = await s.saveReadingAndMatch(inviter.id, { date: "1991-08-23" }, "현우");
+
+    expect(reading).toMatchObject({ nickname: "현우", input: { date: "1991-08-23" } });
+    expect(await s.getReading(reading.id)).toEqual(reading);
+    expect(match).toMatchObject({ a: inviter.id, b: reading.id });
+    expect(await s.getMatch(match.id)).toEqual(match);
+  });
+
+  it("그사이 초대한 쪽이 결과를 지웠으면 던지고 초대받은 사람의 결과도 남기지 않는다", async () => {
+    const { s, readingIds } = make();
+    const inviter = await s.saveReading({ date: "1994-03-15" });
+    await s.deleteReading(inviter.id);
+    const before = await readingIds();
+
+    await expect(s.saveReadingAndMatch(inviter.id, { date: "1991-08-23" })).rejects.toThrow();
+
+    expect(await readingIds()).toEqual(before);
   });
 });
 
