@@ -36,6 +36,7 @@ export const SNAPSHOT_KINDS: Readonly<Record<PublicPageKind, "try" | "never">> =
   sinsal: "try",
   korean_name: "try",
   korean_name_how: "try",
+  what_to_call: "try",
   method: "try",
   lunar: "try",
   zodiac: "try",

@@ -13,14 +13,17 @@ import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { dateToolScreenCopy } from "@/content/date-tools";
 import { ELEMENTS } from "@/content/date-tools/codes";
 import { koreanNameHowCopy, koreanNameTexts } from "@/content/korean-name";
+import { whatToCallCopy } from "@/content/what-to-call";
 import { fmt } from "@/i18n/format";
 import type { KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { publicPath } from "@/i18n/public-path";
+import { isWhatToCallLocale } from "@/i18n/what-to-call-locales";
 import { koreanNameHref, nameCardHref } from "@/lib/korean-name/address";
 import { meaningOf, soundOf } from "@/lib/korean-name/card-name";
 import { CALLED_NAMES, GENERATIONS, NAME_RADICALS, SAME_SOUND_NAMES } from "@/lib/korean-name/how";
 import { nameJoins } from "@/lib/korean-name/joins";
 import { KOREAN_NAME_HOW_PATH } from "@/lib/korean-name/paths";
+import { WHAT_TO_CALL_PATH } from "@/lib/what-to-call/paths";
 
 import { HANGUL_FONT, HANJA_FONT } from "./fonts";
 import { nameKey } from "./keys";
@@ -127,6 +130,11 @@ export function KoreanNameHow({ locale }: { locale: KoreanNameIndexedLocale }): 
               </ul>
             </Patch>
           </PatchGrid>
+          {isWhatToCallLocale(locale) ? (
+            <Link href={publicPath(locale, WHAT_TO_CALL_PATH)} prefetch={false} data-ux-key={key("to_what_to_call")} className={`${KR_LABEL} mt-2 inline-flex min-h-12 items-center underline underline-offset-4`}>
+              {whatToCallCopy(locale).heading}
+            </Link>
+          ) : null}
         </Section>
 
         <Section id="radicals" locale={locale} title={radicals.title} body={radicals.body}>

@@ -1,0 +1,164 @@
+{
+  "seo": {
+    "title": "What Do Koreans Call Someone Younger or Older? Name, Oppa, Unnie",
+    "description": "Close friends, coworkers, people you just met: what you call them in Korean, what they call you, and a line to copy when you aren't sure."
+  },
+  "heading": "What to call each other in Korean",
+  "relation": {
+    "legend": "How do you know each other?",
+    "close": "Close friend",
+    "work": "School or work",
+    "met": "Just met",
+    "youCall": "You call them",
+    "theyCall": "They call you"
+  },
+  "close": {
+    "rows": [
+      { "who": "Younger", "you": "name + 아 / 야 (a / ya)", "they": "언니, 오빠, 누나 or 형" },
+      { "who": "Same age", "both": "first names, both ways" },
+      { "who": "Older", "you": "언니, 오빠, 누나 or 형", "they": "your name, sometimes + 아 / 야" }
+    ],
+    "words": {
+      "caption": "Which of the four? It depends on who's speaking.",
+      "olderWoman": "Older woman",
+      "olderMan": "Older man",
+      "womanSays": "A woman says",
+      "manSays": "A man says",
+      "unnie": "unnie",
+      "oppa": "oppa",
+      "noona": "noona",
+      "hyung": "hyung"
+    },
+    "notes": [
+      "These are for people you're already close to. If 언니 or 오빠 doesn't feel right to either of you, use name + 님 (nim).",
+      "Name + 아 / 야 goes with casual speech, so wait until you've both agreed to drop the 요."
+    ],
+    "koreanName": "Pick a Korean name from your birthday"
+  },
+  "work": {
+    "rows": [
+      { "who": "They have a title", "you": "title + 님: 과장님 (gwajangnim, section chief), 교수님 (gyosunim, professor)", "they": "your title + 님, or your name + 씨 (ssi)" },
+      { "who": "No title, but they started before you", "you": "선배 (seonbae) or, more politely, 선배님 (seonbaenim)", "they": "your name + 씨 at first" },
+      { "who": "Classmate or coworker, no title", "both": "name + 씨 or 님, both ways" }
+    ],
+    "notes": [
+      "If they have a title, use it, whatever their age.",
+      "선배 is also spelled sunbae. It works even if they're younger than you, as long as they started first.",
+      "씨 is for people at your level or below. Don't use it for your boss or your professor. With an older coworker, 선배님 is safer.",
+      "Don't put 씨 after a family name alone. Some people hear it as impolite.",
+      "Some workplaces call everyone name + 님. Do what your team does."
+    ]
+  },
+  "met": {
+    "rows": [
+      { "who": "You don't know their name", "both": "저기요 (jeogiyo), both ways" },
+      { "who": "You know it, and they're around your age or younger", "both": "name + 씨: 지민 씨 (Jimin ssi) or 김지민 씨 (Kim Jimin ssi)" },
+      { "who": "They're clearly older", "you": "선생님 (seonsaengnim), or name + 님", "they": "your name + 씨 or 님" }
+    ],
+    "notes": [
+      "저기요 is how you say “excuse me” to a stranger.",
+      "선생님 means teacher, but it's also a polite way to address an older adult who isn't one.",
+      "언니 and 오빠 can wait until you're friends."
+    ]
+  },
+  "copy": {
+    "title": "Not sure? Send one of these",
+    "button": "Copy",
+    "copied": "Copied",
+    "failed": "Couldn't copy it. Press and hold the Korean to copy.",
+    "lines": [
+      { "ko": "제가 어떻게 불러 드리면 될까요?", "sound": "jega eotteoke bulleo deurimyeon doelkkayo?", "meaning": "What should I call you?", "note": "Fine for most people you've just met." },
+      { "ko": "언니라고 불러도 돼요?", "sound": "unnie-rago bulleodo dwaeyo?", "meaning": "Can I call you unnie?", "note": "Keep the question mark. Without it, the same words say “You can call me unnie.”" },
+      { "ko": "오빠라고 불러도 돼요?", "sound": "oppa-rago bulleodo dwaeyo?", "meaning": "Can I call you oppa?", "note": "Can sound flirty with someone you barely know." },
+      { "ko": "누나라고 불러도 돼요?", "sound": "noona-rago bulleodo dwaeyo?", "meaning": "Can I call you noona?" },
+      { "ko": "형이라고 불러도 돼요?", "sound": "hyung-irago bulleodo dwaeyo?", "meaning": "Can I call you hyung?" },
+      { "ko": "그냥 이름으로 불러도 돼요?", "sound": "geunyang ireumeuro bulleodo dwaeyo?", "meaning": "Can I just use your name?", "note": "For someone your age or younger. To an older person it can sound blunt." },
+      { "ko": "이름을 한글로 어떻게 써요?", "sound": "ireumeul hangeullo eotteoke sseoyo?", "meaning": "How do you write your name in Hangul?", "note": "Then you'll know whether it takes 아 or 야." },
+      { "ko": "그냥 이름으로 불러 주세요.", "sound": "geunyang ireumeuro bulleo juseyo.", "meaning": "Please just call me by my name." }
+    ]
+  },
+  "ahOrYa": {
+    "title": "아 or 야 after a name?",
+    "body": [
+      "Korean friends add 아 or 야 to Korean names. With other names, some do and some just say the name. Use it for friends your age or younger, not for someone older.",
+      "Look at the last block of the Hangul, not the English spelling. If there's a consonant at the bottom, it's 아. If not, it's 야. Leave the family name off: 김지민 is 지민아.",
+      "Say it in one go. 지민아 sounds like ji-mi-na."
+    ],
+    "takesA": "Takes 아",
+    "takesYa": "Takes 야",
+    "korean": "Korean names",
+    "yours": "If they use it with your name",
+    "koreanNames": [
+      { "call": "지민아", "sound": "jimina" },
+      { "call": "서준아", "sound": "seojuna" },
+      { "call": "민지야", "sound": "minjiya" },
+      { "call": "지우야", "sound": "jiuya" }
+    ],
+    "yourNames": [
+      { "name": "Jane", "call": "제인아", "sound": "jeina" },
+      { "name": "Nicole", "call": "니콜아", "sound": "nikora" },
+      { "name": "Daniel", "call": "대니얼아", "sound": "daenieora", "or": { "call": "다니엘아", "sound": "daniera" } },
+      { "name": "Ryan", "call": "라이언아", "sound": "raieona" },
+      { "name": "Ben", "call": "벤아", "sound": "bena" },
+      { "name": "Emily", "call": "에밀리야", "sound": "emilliya" },
+      { "name": "Chris", "call": "크리스야", "sound": "keuriseuya" },
+      { "name": "James", "call": "제임스야", "sound": "jeimseuya" },
+      { "name": "David", "call": "데이비드야", "sound": "deibideuya" },
+      { "name": "Kate", "call": "케이트야", "sound": "keiteuya" }
+    ],
+    "spelling": "Jane and Nicole end in e but take 아. James and David end in a consonant but take 야."
+  },
+  "younger": {
+    "title": "What do I call someone younger?",
+    "body": "Their name. Add 아 or 야 once you're close, and use name + 씨 until then. 동생 (dongsaeng) means a younger sibling or a younger friend. People sometimes say it to the person, but you'll usually hear it as “This is my 동생.”",
+    "partnerTitle": "A younger boyfriend or girlfriend",
+    "partnerBody": "Still the name, with 아 or 야. They might call you 누나, 오빠, 언니 or 형, or just your name. Some couples keep those names after they marry."
+  },
+  "sameYear": {
+    "title": "Born the same year",
+    "body": "People usually go by the year, not the month, so January and December of the same year count as the same age. You both use first names. Before you're close, start with name + 씨."
+  },
+  "earlyBirthday": {
+    "title": "Born in January or February, in 2002 or earlier",
+    "body": "Korean schools start in March, and classes used to run from March birthdays to the following February. Someone born in February 1995 usually started school with people born from March 1994 on. Classmates often use first names even when their birth years differ. The last group was born in January and February 2002. Some parents waited a year, so ask which grade they were in.",
+    "rows": [
+      "Born the year before you, same grade: usually first names, both ways",
+      "Born the same year as you, one grade below: the two of you decide",
+      "You didn't go to school in Korea: people usually go by birth year"
+    ]
+  },
+  "parents": {
+    "title": "Your friend's or partner's parents",
+    "rows": [
+      { "who": "Your friend's parents", "you": "friend's name + 어머님 (eomeonim, mother) or 아버님 (abeonim, father): 지민 어머님 (Jimin eomeonim)" },
+      { "who": "Your partner's parents", "you": "usually 어머님 or 아버님. Ask your partner first." }
+    ],
+    "notes": [
+      "They'll usually call you by your name. Keep 어머님 and 아버님 for the parents of someone you know. A stranger may not like it, so use 선생님 instead.",
+      "오빠 or 언니 can sound odd with someone this much older. Asked about a 40-year gap at a first meeting, the National Institute of Korean Language said 오빠 didn't seem appropriate."
+    ]
+  },
+  "qa": [
+    {
+      "q": "Is there a word that isn't about gender?",
+      "a": "At school or work, 선배 works for anyone who started before you. Outside that, there's no neutral match for 언니 or 오빠. Name + 님 is one polite way around it."
+    },
+    {
+      "q": "Can I say 당신 (dangsin) for “you”?",
+      "a": "Skip it. Couples use it, and it turns up in writing, but said to someone's face it can sound like you're picking a fight. Use their name or title."
+    }
+  ],
+  "sources": {
+    "title": "Where this comes from",
+    "lead": "Korea has no single official rule for this. These are the usual words, checked against the sources below. Families and workplaces differ.",
+    "items": [
+      "Basic Korean Dictionary, National Institute of Korean Language",
+      "Answer on names at work, National Institute of Korean Language, 2026",
+      "Answer on 선배, 2026",
+      "Answer on a friend's parents, 2025",
+      "Answer on 아 and 야 with foreign names, 2025",
+      "Answer on 오빠 at a first meeting, 2026",
+      "School entry dates, Korean government news, 2008"
+    ]
+  }
+}

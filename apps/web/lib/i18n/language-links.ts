@@ -25,6 +25,7 @@ import { isNewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { isSantongLocale } from "@/i18n/santong-locales";
 import { isSinsalLocale } from "@/i18n/sinsal-locales";
+import { isWhatToCallLocale } from "@/i18n/what-to-call-locales";
 import { isZodiacMatchLocale } from "@/i18n/zodiac-match-locales";
 import { isZodiacLocale } from "@/i18n/zodiac-locales";
 import { isTojeongLocale } from "@/i18n/tojeong-locales";
@@ -41,6 +42,7 @@ import { DAEBOREUM_PATH } from "@/lib/daeboreum/paths";
 import { SEOLLAL_PATH } from "@/lib/seollal/paths";
 import { YUT_PATH } from "@/lib/yut/paths";
 import { NAME_MATCH_PATH } from "@/lib/name-match/paths";
+import { WHAT_TO_CALL_PATH } from "@/lib/what-to-call/paths";
 import { ZODIAC_PATH } from "@/lib/zodiac/paths";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { isGuideLang } from "@/server/guides/guide-types";
@@ -171,6 +173,9 @@ const koreanNameRoutes = (locale: OperatorLocale): readonly string[] => [
   ...(isKoreanNameIndexedLocale(locale) ? [KOREAN_NAME_HOW_PATH] : []),
 ];
 
+/** 한국어로 서로 부르는 말이다. 영어와 일본어에만 있다(i18n/what-to-call-locales.ts). */
+const whatToCallRoutes = (locale: OperatorLocale): readonly string[] => (isWhatToCallLocale(locale) ? [WHAT_TO_CALL_PATH] : []);
+
 /** 띠 궁합 허브와 띠마다의 쪽이다. 글을 마친 언어에만 있다(i18n/zodiac-match-locales.ts). */
 const zodiacMatchRoutes = (locale: OperatorLocale): readonly string[] => (isZodiacMatchLocale(locale) ? ["/zodiac-match", "/zodiac-match/[slug]"] : []);
 /** 이름 궁합이다. 글을 마친 언어에만 있다(i18n/name-match-locales.ts). */
@@ -217,6 +222,7 @@ function translatedRoutes(locale: OperatorLocale): readonly string[] {
     ...(isBirthYearLocale(locale) ? BIRTH_YEAR_ROUTES : []),
     ...(isSinsalLocale(locale) ? SINSAL_ROUTES : []),
     ...koreanNameRoutes(locale),
+    ...whatToCallRoutes(locale),
     ...zodiacMatchRoutes(locale),
     ...nameMatchRoutes(locale),
     ...hwangapRoutes(locale),
@@ -271,7 +277,7 @@ export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string
     "/bell/wish",
     "/wish/[key]",
   ],
-  en: [...SHARED_ROUTES, ...SANTONG_ROUTES, ...BELL_ROUTES, ...NEWYEAR_ROUTES, ...NEWYEAR_CARD_ROUTES, ...newyearGreetingsRoutes("en"), ...TOJEONG_ROUTES, ...ABROAD_YEAR_ROUTES, ...koreanNameRoutes("en"), ...zodiacMatchRoutes("en"), ...nameMatchRoutes("en"), ...hwangapRoutes("en"), ...jesaRoutes("en"), ...jeolgiRoutes("en"), ...ganjiRoutes("en"),...methodRoutes("en"), ...lunarRoutes("en"), ...pairMatchRoutes("en"), ZODIAC_PATH, ...GROUP_ROUTES],
+  en: [...SHARED_ROUTES, ...SANTONG_ROUTES, ...BELL_ROUTES, ...NEWYEAR_ROUTES, ...NEWYEAR_CARD_ROUTES, ...newyearGreetingsRoutes("en"), ...TOJEONG_ROUTES, ...ABROAD_YEAR_ROUTES, ...koreanNameRoutes("en"), ...whatToCallRoutes("en"), ...zodiacMatchRoutes("en"), ...nameMatchRoutes("en"), ...hwangapRoutes("en"), ...jesaRoutes("en"), ...jeolgiRoutes("en"), ...ganjiRoutes("en"),...methodRoutes("en"), ...lunarRoutes("en"), ...pairMatchRoutes("en"), ZODIAC_PATH, ...GROUP_ROUTES],
   ja: translatedRoutes("ja"),
   "zh-hant": translatedRoutes("zh-hant"),
   th: translatedRoutes("th"),

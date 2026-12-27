@@ -510,6 +510,29 @@ function yutArt(): Box {
   return { type: "img", props: { src: `data:image/png;base64,${Buffer.from(png).toString("base64")}`, width: ART_WIDTH, height: ART_HEIGHT } };
 }
 
+/** 위에서 본 고무신 한 짝이다. 코를 둥글게 해 남자 신과 여자 신 어느 쪽으로도 보이지 않는다. */
+const SHOE = {
+  body: "M22 3C31 3 37 17 37 33C37 44 34 52 34 64C34 80 29 90 20 90C11 90 6 80 6 64C6 52 3 45 4 34C5 17 13 3 22 3Z",
+  inside: "M20 31C28 31 31 38 30.5 47C30 55 30 58 30 65C30 78 26 85 20 85C14 85 10 78 10 65C10 58 10 55 9.5 47C9 38 12 31 20 31Z",
+  toe: "M22 8C21.6 15 21 22 20.5 27",
+} as const;
+
+/** 댓돌에 나란히 벗어 둔 고무신 두 켤레다. 두 켤레는 모양과 크기와 높이가 같고 안창 색만 다르다. */
+function shoesArt(): Box {
+  const line = `stroke="${COLOR["kr-ottchil"]}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"`;
+  const shoe = (inside: KrColorToken): string =>
+    `<path d="${SHOE.body}" fill="${COLOR["kr-saemosi"]}" ${line}/><path d="${SHOE.inside}" fill="${COLOR[inside]}" ${line}/><path d="${SHOE.toe}" fill="none" ${line}/>`;
+  const pair = (inside: KrColorToken, x: number, turn: number): string =>
+    `<g transform="translate(${x} 122) scale(2.15) rotate(${turn} 41 46)">${shoe(inside)}<g transform="translate(83 0) scale(-1 1)">${shoe(inside)}</g></g>`;
+  // 위에서 내려다본 돌이라 신이 다 올라가게 세로로 늘린다.
+  const stone =
+    `<g transform="translate(19 96) scale(1.205 3.9)"><path d="M5 67L354 66L352 80C260 83 90 82 7 80Z" fill="${COLOR["kr-seam-day"]}"/>` +
+    `<path d="M8 9C60 5 120 8 180 6C240 4 300 8 350 7L354 66L5 67Z" fill="${COLOR["kr-mosi-muted"]}"/></g>`;
+  const source = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ART_WIDTH} ${ART_HEIGHT}">${stone}${pair("kr-chija", 44, 0)}${pair("kr-jjok", 248, 2.5)}</svg>`;
+  const png = new Resvg(source, { fitTo: { mode: "width", value: ART_WIDTH } }).render().asPng();
+  return patch("kr-yeonssuk", ART_WIDTH, ART_HEIGHT, { type: "img", props: { src: `data:image/png;base64,${Buffer.from(png).toString("base64")}`, width: ART_WIDTH, height: ART_HEIGHT } });
+}
+
 /** 닫힌 대문에 붙인 입춘첩이다. 화면과 같은 그림을 쓴다. */
 function ipchunArt({ phrase }: Extract<ShareArt, { kind: "ipchun" }>): Box {
   const height = 436;
@@ -649,6 +672,8 @@ export async function drawArt(art: Exclude<ShareArt, { kind: "clocks" }>, fontFi
       return kiteArt();
     case "yut":
       return yutArt();
+    case "shoes":
+      return shoesArt();
     case "ipchun":
       return ipchunArt(art);
     case "jibang":
