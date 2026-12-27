@@ -24,15 +24,34 @@ export function HeldText({ text, marked = false }: { text: string; marked?: bool
   );
 }
 
-/** 「(이름) 먼저」 한 줄이다. 태국어 이름은 사전에 없어 가운데서 끊기니 빈칸에서만 줄을 바꾸고 칸보다 긴 이름만 안에서 나눈다. */
+/** 안에서 줄이 바뀌지 않는 한 덩어리다. 칸보다 길 때만 안에서 나눈다. */
+const CHUNK = "inline-block max-w-full";
+
+/** 「(이름) 먼저」 한 줄이다. 태국어는 사전에 없는 이름이 가운데서 끊기니 빈칸에서만 줄을 바꾼다. 일본어는 이름을 붙들고 칸보다 길면 가운뎃점 뒤에서 먼저 나눈다. */
 export function HeadText({ text }: { text: string }): JSX.Element {
+  const japanese = /^(.+)(\u304c\u5148)$/.exec(text);
+  if (japanese !== null) {
+    const [, name = "", first] = japanese;
+    return (
+      <>
+        <span className={CHUNK}>
+          {(name.match(/[^\u30fb]*\u30fb|[^\u30fb]+/g) ?? [name]).map((part, at) => (
+            <span key={at} className={CHUNK}>
+              {part}
+            </span>
+          ))}
+        </span>
+        <span className={CHUNK}>{first}</span>
+      </>
+    );
+  }
   if (!/[\u0e01-\u0e5b]/.test(text)) return <>{text}</>;
   return (
     <>
       {text.split(" ").map((word, at) => (
         <Fragment key={at}>
           {at === 0 ? null : " "}
-          <span className="inline-block max-w-full">{word}</span>
+          <span className={CHUNK}>{word}</span>
         </Fragment>
       ))}
     </>

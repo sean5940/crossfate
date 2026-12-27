@@ -302,6 +302,19 @@ describe("해외 화면", () => {
     expect(bare).toEqual([]);
   });
 
+  it("일본어 판과 표의 이름은 한 덩어리이고 칸보다 길면 가운뎃점 뒤에서 먼저 나뉜다", async () => {
+    await abroad("ja");
+    const [mongryong] = nameMatchCopy("ja").desk.exampleNames;
+    const heads = [...host.querySelectorAll('[class*="line-clamp"], [data-ux-key="ux.name_match.01.ways"] th')].filter((one) => one.textContent === `${mongryong}\u304c\u5148`);
+    expect(heads).toHaveLength(2);
+    for (const head of heads) {
+      const [name, first] = [...head.children];
+      expect([name!.textContent, first!.textContent]).toEqual([mongryong, "\u304c\u5148"]);
+      expect([...name!.children].map((one) => one.textContent)).toEqual([mongryong!.slice(0, 2), mongryong!.slice(2)]);
+      for (const one of [name!, first!, ...name!.children]) expect(one.className).toBe("inline-block max-w-full");
+    }
+  });
+
   it("빈 칸을 받은 채 언어를 바꾸면 획수를 이어 붙인다", async () => {
     await abroad("en", "#7.5.8");
     const nav = document.createElement("nav");
