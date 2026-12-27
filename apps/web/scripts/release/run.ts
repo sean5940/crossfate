@@ -367,6 +367,7 @@ export async function runRelease(input: ReleaseInput, deps: ReleaseDeps): Promis
           origin: deps.config.productionOrigin,
         });
         deployed.watch = { requests: watched.requests, serverErrors: watched.serverErrors };
+        if (watched.frontErrors > 0) deps.log(`앞단이 낸 오류 ${watched.frontErrors}건. 뒤는 되돌리지 않는다`);
         stamp("watch");
         if (!watched.breached) {
           deployed.outcome = "live";
@@ -381,7 +382,7 @@ export async function runRelease(input: ReleaseInput, deps: ReleaseDeps): Promis
             exitCode = 4;
           } else {
             try {
-              await target.activate(before.versionId);
+              await target.activate(before.versionId, { rollback: true });
               deployed.rolledBackAt = stamp("rollback");
               deployed.outcome = "self_rollback";
               exitCode = 3;

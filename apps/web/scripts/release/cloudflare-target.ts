@@ -28,6 +28,13 @@ const VERSION_ID = /Current Version ID:\s*([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[
 const UPLOADED_VERSION_ID = /Worker Version ID:\s*([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
 /** 운영 Worker 의 버전 미리보기가 켜져 있을 때만 wrangler 가 찍는 줄이다. */
 const VERSION_PREVIEW_URL = /Version Preview URL:/i;
+/**
+ * 그 판이 나가 있던 뒤로 비밀값이 바뀌었을 때 `versions deploy` 가 거절하는 번호다.
+ * `wrangler rollback` 은 이때도 된다(2026-12-25 미리보기에서 확인).
+ */
+const SECRET_CHANGED = /\b10220\b/;
+/** 까닭을 주지 않으면 wrangler 가 비대화형에서 글을 물을 수 있다. 확인한 꼴이 이 인자를 준 것이다. */
+const ROLLBACK_MESSAGE = "release: 감시 실패로 되돌림 (비밀값이 바뀐 뒤)";
 const CLOUDFLARE_API = "https://api.cloudflare.com/client/v4";
 
 /**
@@ -209,7 +216,7 @@ export function createCloudflareReleaseTarget(options: {
       return activeDeployment();
     },
 
-    async activate(versionId) {
+    async activate(versionId, options) {
       // 되돌림은 한 번 실패하면 운영이 깨진 판에 남으므로 세 번까지 다시 해 본다.
       // 입력이 막힌 비대화형 실행이라 `CI=true` 를 준다(이관 적용과 같다).
       const attempts = 3;
@@ -219,6 +226,11 @@ export function createCloudflareReleaseTarget(options: {
           const result = await wrangler(["versions", "deploy", `${versionId}@100%`, "--yes"], { CI: "true" });
           if (result.code === 0) return;
           failures.push(`${attempt}회 종료 코드 ${result.code}: ${tailMessage(result)}`);
+          if (options?.rollback && SECRET_CHANGED.test(`${result.stdout}\n${result.stderr}`)) {
+            const rolled = await wrangler(["rollback", versionId, "--message", ROLLBACK_MESSAGE, "--yes"], { CI: "true" });
+            if (rolled.code === 0) return;
+            failures.push(`rollback 종료 코드 ${rolled.code}: ${tailMessage(rolled)}`);
+          }
         } catch (error) {
           failures.push(`${attempt}회 ${error instanceof Error ? error.message : String(error)}`);
         }

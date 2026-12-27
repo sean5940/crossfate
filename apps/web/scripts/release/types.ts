@@ -78,8 +78,12 @@ export interface ReleaseTarget {
   activeDeployment(): Promise<DeploymentInfo>;
   /** 빌드 산출물을 운영 Worker 에 올리고 활성으로 한다. */
   promote(commit: string): Promise<DeploymentInfo>;
-  /** 그 버전을 운영 활성으로 한다(코드만). 실패하면 throw 한다. */
-  activate(versionId: string): Promise<void>;
+  /**
+   * 그 버전을 운영 활성으로 한다(코드만). 실패하면 throw 한다.
+   * `rollback` 은 앞 판으로 되돌릴 때만 준다. 비밀값이 바뀌어 거절되면 `wrangler rollback` 으로 한 번 더 한다.
+   * 승인받은 후보를 낼 때는 주지 않는다. 승인 뒤에 비밀값이 바뀌었으면 멈춰야 한다.
+   */
+  activate(versionId: string, options?: { rollback: boolean }): Promise<void>;
   /**
    * 빌드 산출물을 운영 Worker 에 트래픽 없는 버전으로 올린다(꼬리표 커밋). 운영 트래픽·cron·routes 를
    * 바꾸지 않는다. 버전 id 를 읽지 못하면 throw 한다.

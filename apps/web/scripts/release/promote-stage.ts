@@ -145,6 +145,7 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
     current = "watch";
     const watched = await watchProduction({ probe: deps.probe, clock, sleep: (ms) => deps.sleep(ms), origin: deps.config.productionOrigin });
     deployed.watch = { requests: watched.requests, serverErrors: watched.serverErrors };
+    if (watched.frontErrors > 0) deps.log(`앞단이 낸 오류 ${watched.frontErrors}건. 뒤는 되돌리지 않는다`);
     stamp("watch");
     if (!watched.breached) {
       deployed.outcome = "live";
@@ -154,7 +155,7 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
     current = "rollback";
     deployed.reason = secure(`감시 5xx 비율 ${watched.ratio.toFixed(2)} 가 상한을 넘었다`);
     try {
-      await target.activate(input.expectActive);
+      await target.activate(input.expectActive, { rollback: true });
       deployed.rolledBackAt = stamp("rollback");
       deployed.outcome = "self_rollback";
       exitCode = 3;
