@@ -494,7 +494,7 @@ describe.each(MATCH_PAGE_LOCALES)("%s 머리말", (locale) => {
     const { alternates, robots, openGraph } = pairMatchMetadata(locale);
     expect(robots).toBeUndefined();
     expect(String(alternates?.canonical)).toMatch(/\/match$/);
-    expect(JSON.stringify(openGraph)).toContain(locale === "zh-hant" ? "home.jpg" : "pair_match.jpg");
+    expect(JSON.stringify(openGraph)).toContain("pair_match.jpg");
     const types = pairMatchJsonLd(locale).map((block) => (JSON.parse(block) as { "@type": string })["@type"]);
     expect(types).toEqual(["WebPage", "BreadcrumbList"]);
   });

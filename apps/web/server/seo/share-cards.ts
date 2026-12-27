@@ -182,8 +182,8 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   newyear_tojeong: (page, locale) => ({ ...headed(page, locale), art: { kind: "book" } }),
   newyear_family: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: ["tiger", "rabbit", "goat"] } }),
   newyear_ddi_index: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: ["horse", "goat", "ox"] } }),
-  newyear_card: greetingCard,
-  newyear_greetings: greetingCard,
+  newyear_card: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: ["goat"] } }),
+  newyear_greetings: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: ["goat"] } }),
   newyear_ddi: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: DDI_SLUGS.filter((slug) => slug === page.slug) } }),
   date_tool: (page, locale) => {
     const tool = DATE_TOOL_ENTRIES.find((entry) => entry.tool === page.slug)?.tool;
@@ -249,20 +249,16 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   }),
   korean_name: (page, locale) => {
     const lang = nameLocaleOf(locale);
-    if (!NAME_CARD_DRAWN[lang]) return defaultShareCard(lang);
     return { file: fileOf(page), title: koreanNameCopy(lang).page.title, line: KOREAN_NAME_ENTRY[lang].desc, art: nameArt(koreanNameOf(TOOL_CARD_NAME), lang) };
   },
   korean_name_how: (page, locale) => {
     const lang = nameLocaleOf(locale);
-    if (!NAME_CARD_DRAWN[lang]) return defaultShareCard(lang);
     return { file: fileOf(page), title: koreanNameHowCopy(lang).title, art: nameArt(koreanNameOf(HOW_CARD_NAME), lang) };
   },
   zodiac_match_index: (page, locale) => ({ ...headed(page, locale), art: { kind: "pair", ...FIRST_PAIR } }),
   zodiac_match: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: DDI_SLUGS.filter((slug) => slug === page.slug) } }),
   pair_match: (page, locale) => {
     if (!isMatchPageLocale(locale)) throw new Error(`${locale} 의 두 생일 궁합 글이 없습니다`);
-    // 번체 글꼴 부분집합에 제목과 옆 글의 네 글자(\u76e4\u5169\u500b\u4eba)가 없어 글꼴을 새로 받기 전까지 기본 그림을 쓴다.
-    if (locale === "zh-hant") return defaultShareCard(locale);
     // 위 글자가 서로 짝인 두 날이다. 쇠 활자의 띠는 종이색에 묻혀 쇠가 없는 날로 골랐다.
     return { file: fileOf(page), ...pairCopy(locale).share, art: { kind: "paper", days: [{ stem: "계", branch: "묘" }, { stem: "무", branch: "진" }] } };
   },
@@ -314,12 +310,6 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   guide: (page, locale) => ({ file: fileOf(page), title: guideCardTitle(publicPageTitle(page, locale), locale), art: { kind: "book" } }),
 };
 
-/** 연하장과 인사말 쪽의 그림이다. 번체는 저장소의 그림 글꼴에 제목의 글자(\u8cc0\u5361\u88fd\u4f5c\u5feb\u6a02)가 없어 그 언어의 기본 그림을 쓴다. */
-function greetingCard(page: PublicPage, locale: SiteLocale): ShareCard {
-  if (locale === "zh-hant") return defaultShareCard(locale);
-  return { ...headed(page, locale), art: { kind: "ddi", slugs: ["goat"] } };
-}
-
 /** 제사 쪽마다의 그림이다. 상에는 이름을 적지 않아도 갈리는 음식만 놓는다. */
 const JESA_ART: Readonly<Record<JesaPageKind, ShareCard["art"]>> = {
   jesa_sang: { kind: "table", rows: [["rice", "cup", "soup"], ["jeon", "fish"], ["jujube", "pear", "persimmon"]] },
@@ -353,11 +343,6 @@ function guideCardTitle(title: string, locale: SiteLocale): string {
 /** 도구 쪽과 짓는 법 쪽의 그림에 놓는 이름이다. 도구 쪽은 첫 화면 가운데의 보기 카드와 같다. */
 const TOOL_CARD_NAME = 123;
 const HOW_CARD_NAME = 42;
-/**
- * 이름 그림을 그린 언어다. 번체는 공유 그림의 글꼴 부분집합에 글자 366개가 없다(도구 쪽 제목의 \u540d \u500b \u771f \u4eba 부터 모자란다).
- * 글꼴을 새로 받기 전까지 번체의 세 자리(도구, 짓는 법, 받은 이름)는 모두 기본 그림을 쓴다. 글꼴을 채우면 이 값만 켠다.
- */
-const NAME_CARD_DRAWN: Readonly<Record<KoreanNameIndexedLocale, boolean>> = { en: true, ja: true, th: true, "zh-hant": false };
 
 function koreanNameOf(id: number): KoreanName {
   const name = KOREAN_NAMES.find((one) => one.id === id);
@@ -377,7 +362,6 @@ function nameArt(name: KoreanName, locale: KoreanNameIndexedLocale): ShareArt {
 
 /** 받은 이름 카드 주소의 그림이다. 카드 모양 셋이 한 장을 함께 쓴다. */
 export function nameShareCard(name: KoreanName, locale: KoreanNameIndexedLocale): ShareCard {
-  if (!NAME_CARD_DRAWN[locale]) return defaultShareCard(locale);
   const { reading, meaning } = nameWords(name, locale, koreanNameTexts(locale));
   return { file: `name-${name.id}`, title: fmt(koreanNameCopy(locale).received.image, { name: reading }), line: meaning, art: nameArt(name, locale) };
 }
