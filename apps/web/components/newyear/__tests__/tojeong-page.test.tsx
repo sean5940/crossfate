@@ -107,7 +107,7 @@ it("한국 밖 언어는 책 이야기가 표보다 먼저 온다", async () => 
 });
 
 it("글이 없는 언어의 주소는 없고 그 언어로 온 방문자에게는 영어 화면을 보인다", async () => {
-  for (const locale of ["zh-hant", "th", "vi"] as const) {
+  for (const locale of ["vi"] as const) {
     expect((await fetchNewyearPageForTest(`/${locale}/newyear/tojeong`)).status, locale).toBe(404);
     expect(koreanEnglishPage("/newyear/tojeong", locale), locale).toBe(true);
   }

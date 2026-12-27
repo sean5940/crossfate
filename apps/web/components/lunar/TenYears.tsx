@@ -6,8 +6,7 @@ import type { JSX } from "react";
 
 import { JAGAE_PIECE, jagaeTone } from "@/components/newyear/JagaeHero";
 import { KR_BRAND, KR_CAPTION } from "@/components/newyear/kr-ui";
-import { fmt } from "@/i18n/format";
-import { dayName, shortDay, shortWeekday, type LunarWords } from "@/lib/lunar/words";
+import { dayName, shortDay, shortWeekday, yearName, type LunarWords } from "@/lib/lunar/words";
 import type { YearPanel } from "@/lib/lunar/years";
 
 import { lunarKey } from "./keys";
@@ -54,8 +53,8 @@ function PanelTop({ mirrored }: { mirrored: boolean }): JSX.Element {
 
 export function TenYears({ words, panels, labelledBy }: { words: LunarWords; panels: readonly YearPanel[]; labelledBy: string }): JSX.Element {
   const { ten } = words.tool;
-  // 「Sep 15」 처럼 달 이름을 적는 언어는 폭 390 에서 글자를 줄인다.
-  const narrow = ten.short.includes("{mon}");
+  // 「Sep 15」 처럼 달 이름을 적는 언어와 숫자 폭이 넓은 태국어는 폭 390 에서 글자를 줄인다.
+  const narrow = ten.short.includes("{mon}") || words.locale === "th";
   return (
     <table role="table" aria-labelledby={labelledBy} data-ux-key={lunarKey("ten_years")} className="block w-full bg-(--kr-ottchil) p-[2px] dark:bg-(--kr-seam-night)">
       <thead role="rowgroup" className="sr-only">
@@ -78,7 +77,7 @@ export function TenYears({ words, panels, labelledBy }: { words: LunarWords; pan
                 <span aria-hidden="true" className="mb-1 block h-4 overflow-hidden min-[1100px]:mb-5 min-[1100px]:h-14">
                   {side === 0 ? <PanelTop mirrored={index % 4 === 2} /> : null}
                 </span>
-                {fmt(ten.year, { year })}
+                {yearName(words, year)}
               </th>
               <td role="cell" className="block">
                 {days.length === 0 ? <span className={`${KR_CAPTION} block leading-[28px]!`}>{ten.none}</span> : null}

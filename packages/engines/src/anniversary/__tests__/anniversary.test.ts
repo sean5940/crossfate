@@ -129,6 +129,7 @@ describe("음력으로도 양력으로도 읽기", () => {
       fromLeap: null,
       fromSolar: { year: 1965, month: 7, day: 19, leap: false },
       lunarLength: 29,
+      chinese: { fromLunar: null, fromLeap: null, fromSolar: null },
     });
   });
 
@@ -140,6 +141,37 @@ describe("음력으로도 양력으로도 읽기", () => {
     expect(readBothWays({ year: 1965, month: 8, day: 30 })).toMatchObject({ fromLunar: null, lunarLength: 29, fromSolar: { month: 8, day: 4 } });
     expect(readBothWays({ year: 2027, month: 2, day: 30 }).fromSolar).toBeNull();
     expect(readBothWays({ year: 2027, month: 8, day: 31 })).toMatchObject({ fromLunar: null, fromSolar: { month: 7, day: 30 } });
+  });
+
+  it("중국식 음력의 답은 한국과 다를 때만 준다", () => {
+    // 2026년 음력 9월은 한국이 하루 늦게 시작한다.
+    expect(readBothWays({ year: 2026, month: 9, day: 7 })).toMatchObject({ fromLunar: "2026-10-17", chinese: { fromLunar: "2026-10-16", fromSolar: null } });
+    expect(readBothWays({ year: 2026, month: 10, day: 17 })).toMatchObject({
+      fromSolar: { year: 2026, month: 9, day: 7, leap: false },
+      chinese: { fromLunar: null, fromSolar: { year: 2026, month: 9, day: 8, leap: false } },
+    });
+    // 설날이 갈린 해에는 음력 해까지 다르다.
+    expect(readBothWays({ year: 2027, month: 2, day: 6 })).toMatchObject({ fromSolar: { year: 2026, month: 12, day: 30 }, chinese: { fromSolar: { year: 2027, month: 1, day: 1 } } });
+    // 2012년 윤달은 한국이 3월, 중국이 4월이다.
+    expect(readBothWays({ year: 2012, month: 3, day: 5 })).toMatchObject({ fromLeap: "2012-04-25", chinese: { fromLeap: null } });
+    expect(readBothWays({ year: 2012, month: 5, day: 21 })).toMatchObject({ fromSolar: { month: 4, day: 1, leap: false }, chinese: { fromSolar: { month: 4, day: 1, leap: true } } });
+  });
+
+  it("중국 그달에 30일이 없으면 중국 답을 비운다", () => {
+    const clamped: string[] = [];
+    for (let year = 1912; year <= 2050; year += 1) {
+      for (let month = 1; month <= 12; month += 1) {
+        const { fromLunar, chinese } = readBothWays({ year, month, day: 30 });
+        const first = readBothWays({ year, month, day: 1 });
+        // 첫날이 갈리는데 30일의 답이 비면 중국 그달은 스물아홉 날이다.
+        if (fromLunar !== null && first.chinese.fromLunar !== null && chinese.fromLunar === null) clamped.push(`${year}-${month}`);
+      }
+    }
+    expect(clamped.length).toBeGreaterThan(0);
+    for (const at of clamped) {
+      const [year, month] = at.split("-").map(Number) as [number, number];
+      expect(readBothWays({ year, month, day: 29 }).chinese.fromLunar, at).not.toBeNull();
+    }
   });
 
   it("받는 범위의 양 끝", () => {

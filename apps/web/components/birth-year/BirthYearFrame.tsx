@@ -4,10 +4,11 @@ import type { JSX, ReactNode } from "react";
 import { krSeal } from "@/components/newyear/fonts";
 import { KR_BODY, KR_BRAND, KrIcon } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
+import { HeadingText } from "@/components/ui/HeadingText";
 import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { frameCopy } from "@/components/ui/frame-copy";
-import type { YearInfoLocale } from "@/i18n/birth-year-locales";
+import type { AppLocale } from "@/i18n/config";
 import { publicPath } from "@/i18n/public-path";
 
 export function BirthYearFrame({
@@ -15,7 +16,7 @@ export function BirthYearFrame({
   path,
   children,
 }: {
-  locale: YearInfoLocale;
+  locale: AppLocale;
   /** 언어 접두어가 없는 지금 주소다. */
   path: string;
   children: ReactNode;
@@ -57,7 +58,7 @@ export function MoreLinks({
   rest,
   quiet = false,
 }: {
-  locale: YearInfoLocale;
+  locale: AppLocale;
   title: string;
   uxKey: (name: string) => string;
   first: MoreLink;
@@ -68,7 +69,7 @@ export function MoreLinks({
   return (
     <nav aria-labelledby="birth-year-more">
       <h2 id="birth-year-more" className={`${KR_BRAND} mb-3`}>
-        {title}
+        <HeadingText text={title} locale={locale} />
       </h2>
       <Button variant={quiet ? "secondary" : "primary"} href={publicPath(locale, first.href)} uxKey={uxKey(`to_${first.key}`)} className="max-w-[560px]">
         {first.label}

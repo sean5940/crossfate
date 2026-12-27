@@ -1,15 +1,19 @@
 /** `/lunar` 의 글 틀을 채운다. 글은 `content/lunar/copy/<언어>.json` 에 있다. */
-import { nextLeapYear, type LunarDay, type Occurrence } from "@crossfate/engines/anniversary";
+import { nextLeapYear, type LunarDate, type LunarDay, type Occurrence } from "@crossfate/engines/anniversary";
 
-import { dateWords } from "@/components/date-tools/messages";
+import type { DateWords } from "@/components/date-tools/messages";
 import type { DateCopy } from "@/content/date-tools";
 import type { LunarToolCopy } from "@/content/lunar";
+import type { AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
+import { shownDateWords, shownEra } from "@/lib/date-tools/shown-dates";
+import { shownYear } from "@/server/newyear/shown-year";
 
 import type { HomeDate } from "./family";
 
 /** 브라우저에 넘기는 한 언어의 글이다. */
 export interface LunarWords {
+  locale: AppLocale;
   tool: LunarToolCopy;
   date: DateCopy;
 }
@@ -20,12 +24,27 @@ export const lunarName = ({ tool: { event } }: LunarWords, { month, day, leap }:
 export const shortLunarName = ({ tool: { event } }: LunarWords, { month, day, leap }: LunarDay): string =>
   fmt(leap ? event.shortLunarLeap : event.shortLunar, { m: month, d: day });
 
-export const dayName = ({ date }: LunarWords, key: string): string => dateWords(date, key).monthDayWeekday;
-export const fullDayName = ({ date }: LunarWords, key: string): string => dateWords(date, key).fullWeekday;
+/** 이 화면에 적는 날짜 글이다. 해가 든 글은 `dateWords` 를 바로 부르지 않고 여기서 얻는다. */
+export const lunarDateWords = ({ locale, date }: Pick<LunarWords, "locale" | "date">, key: string): DateWords => shownDateWords(locale, date, key);
+
+export const dayName = (words: LunarWords, key: string): string => lunarDateWords(words, key).monthDayWeekday;
+export const fullDayName = (words: LunarWords, key: string): string => lunarDateWords(words, key).fullWeekday;
 
 /** 요일이 없는 「2035년 1월 11일」 이다. */
-export const fullDate = ({ date }: LunarWords, key: string): string =>
-  fmt(date.full, { year: Number(key.slice(0, 4)), month: date.months[Number(key.slice(5, 7)) - 1] ?? "", day: Number(key.slice(8)) });
+export const fullDate = ({ locale, date }: LunarWords, key: string): string =>
+  shownEra(locale, fmt(date.full, { year: Number(key.slice(0, 4)), month: date.months[Number(key.slice(5, 7)) - 1] ?? "", day: Number(key.slice(8)) }));
+
+/** 글 틀의 `{year}` 에 넣는 해다. */
+export const yearOf = ({ locale }: LunarWords, year: number): number => shownYear(locale, year);
+
+/** 「2035년」 이다. */
+export const yearName = (words: LunarWords, year: number): string => fmt(words.tool.ten.year, { year: yearOf(words, year) });
+
+/** 해까지 적는 음력 날짜다. */
+export function fullLunarName(words: LunarWords, { year, month, day, leap }: LunarDate): string {
+  const { toLunar, toLunarLeap } = words.tool.convert;
+  return fmt(leap ? toLunarLeap : toLunar, { year: yearOf(words, year), m: month, d: day });
+}
 
 /** 틀은 `{m}`(9)이나 `{mon}`(Sep) 가운데 그 언어에 맞는 달을 쓴다. */
 function shortVars({ date }: LunarWords, key: string) {

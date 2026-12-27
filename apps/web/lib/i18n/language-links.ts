@@ -183,7 +183,7 @@ const daeboreumRoutes = (locale: OperatorLocale): readonly string[] => (isDaebor
 const seollalRoutes = (locale: OperatorLocale): readonly string[] => (isSeollalLocale(locale) ? [SEOLLAL_PATH] : []);
 /** 윷놀이 규칙과 윷 던지기다. 한국어에만 있다(i18n/yut-locales.ts). */
 const yutRoutes = (locale: OperatorLocale): readonly string[] => (isYutLocale(locale) ? [YUT_PATH] : []);
-/** 제사상 차림, 제사 순서, 49재와 삼우제 날짜는 한국어에만 있고 지방 쓰는 법은 세 언어에 있다(i18n/jesa-locales.ts). */
+/** 제사상 차림, 제사 순서, 49재와 삼우제 날짜는 한국어에만 있고 지방 쓰는 법은 글을 마친 언어에만 있다(i18n/jesa-locales.ts). */
 const jesaRoutes = (locale: OperatorLocale): readonly string[] => [
   ...(isJesaLocale(locale) ? [JESA_SANG_PATH, JESA_PATH, JESA_49JAE_PATH] : []),
   ...(isJibangLocale(locale) ? [JESA_JIBANG_PATH] : []),

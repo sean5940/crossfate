@@ -4,10 +4,12 @@ import type { TojeongLocale } from "@/i18n/tojeong-locales";
 import en from "./en.json";
 import ja from "./ja.json";
 import ko from "./ko.json";
+import th from "./th.json";
+import zhHant from "./zh-hant.json";
 
 export type TojeongCopy = typeof ko;
 
-const COPY: Readonly<Record<TojeongLocale, TojeongCopy>> = { ko, en, ja };
+const COPY: Readonly<Record<TojeongLocale, TojeongCopy>> = { ko, en, ja, "zh-hant": zhHant, th };
 
 export function tojeongCopy(locale: TojeongLocale): TojeongCopy {
   return COPY[locale];

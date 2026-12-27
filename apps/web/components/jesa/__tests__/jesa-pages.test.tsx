@@ -112,8 +112,8 @@ describe("세 쪽의 글", () => {
   });
 
   it("출처를 어느 쪽에서도 쓰지 않는 채로 남기지 않는다", () => {
-    // 지방 쪽은 영어판과 일본어판의 출처가 따로 있다.
-    const abroad = (["en", "ja"] as const).flatMap((locale) => Object.keys(jibangCopy(locale).page.sourceNames));
+    // 지방 쪽은 한국 밖 판의 출처가 따로 있다.
+    const abroad = (["en", "ja", "zh-hant", "th"] as const).flatMap((locale) => Object.keys(jibangCopy(locale).page.sourceNames));
     expect(new Set([...SANG_SOURCES, ...ORDER_SOURCES, ...JIBANG_SOURCES, ...AFTER_SOURCES, ...abroad])).toEqual(new Set(Object.keys(JESA_SOURCES)));
   });
 

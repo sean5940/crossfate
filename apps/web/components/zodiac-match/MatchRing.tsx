@@ -7,8 +7,11 @@ import type { JSX } from "react";
 import { tiesOf, ZODIAC_PAIRS } from "@crossfate/engines/zodiac-match";
 
 import { KR_BODY, KR_LABEL } from "@/components/newyear/kr-ui";
+import { PairText } from "@/components/pair-match/PairText";
 import type { RingKey, ZodiacHubText, ZodiacUi } from "@/content/zodiac-match/types";
 import { fmt } from "@/i18n/format";
+import type { ZodiacMatchLocale } from "@/i18n/zodiac-match-locales";
+import { listComma } from "@/lib/i18n/word-gap";
 import type { SignNames } from "@/lib/zodiac-match/words";
 import { kitAssetOfBranch, kitImageSrc } from "@/server/newyear/kit-names";
 
@@ -51,7 +54,7 @@ const SHOWN_WHEN = [
 
 const pairsOf = (key: RingKey) => ZODIAC_PAIRS.filter(([a, b]) => tiesOf(a, b).includes(key));
 
-export function MatchRing({ ui, ring, names }: { ui: ZodiacUi; ring: ZodiacHubText["ring"]; names: SignNames }): JSX.Element {
+export function MatchRing({ locale, ui, ring, names }: { locale: ZodiacMatchLocale; ui: ZodiacUi; ring: ZodiacHubText["ring"]; names: SignNames }): JSX.Element {
   return (
     <div className="group/ring mt-4 max-w-[640px]" data-ux-key={hubKey("ring")}>
       <fieldset>
@@ -80,7 +83,7 @@ export function MatchRing({ ui, ring, names }: { ui: ZodiacUi; ring: ZodiacHubTe
               key={key}
               viewBox={`0 0 ${SIZE} ${SIZE}`}
               role="img"
-              aria-label={fmt(ui.ringAlt, { label, pairs: pairs.map(([a, b]) => `${names.tile[a]}·${names.tile[b]}`).join(", ") })}
+              aria-label={fmt(ui.ringAlt, { label, pairs: pairs.map(([a, b]) => `${names.tile[a]}·${names.tile[b]}`).join(listComma(locale)) })}
               className={`absolute inset-0 h-full w-full ${SHOWN_WHEN[index]}`}
             >
               {pairs.map(([a, b]) => {
@@ -111,7 +114,7 @@ export function MatchRing({ ui, ring, names }: { ui: ZodiacUi; ring: ZodiacHubTe
       </div>
       {ring.map(({ key, body }, index) => (
         <p key={key} className={`${KR_BODY} mt-4 ${SHOWN_WHEN[index]}`}>
-          {body}
+          <PairText text={body} locale={locale} />
         </p>
       ))}
     </div>

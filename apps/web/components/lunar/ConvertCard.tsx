@@ -1,13 +1,13 @@
 "use client";
 
-import { useId, type JSX, type ReactNode } from "react";
+import { useId, useState, type JSX, type ReactNode } from "react";
 
 import { standalone } from "@/components/date-tools/messages";
 import { KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
 import { FIELD_COMPACT_CLASS, FIELD_ERROR_CLASS } from "@/components/ui/Field";
 import { fmt } from "@/i18n/format";
-import type { Answer, DateInput, Reading, Way } from "@/lib/lunar/convert";
-import { fullDayName, type LunarWords } from "@/lib/lunar/words";
+import { isShortYear, lunarInputYear, type Answer, type DateInput, type Reading, type Way } from "@/lib/lunar/convert";
+import { fullDayName, fullLunarName, yearOf, type LunarWords } from "@/lib/lunar/words";
 
 import { lunarKey } from "./keys";
 
@@ -20,6 +20,7 @@ export function NumberField({
   describedBy,
   invalid = false,
   onChange,
+  onFocusChange,
 }: {
   label: string;
   value: string;
@@ -28,6 +29,7 @@ export function NumberField({
   describedBy?: string;
   invalid?: boolean;
   onChange: (value: string) => void;
+  onFocusChange?: (focused: boolean) => void;
 }): JSX.Element {
   const id = useId();
   return (
@@ -43,6 +45,8 @@ export function NumberField({
         maxLength={digits}
         value={value}
         onChange={(event) => onChange(event.target.value.replace(/\D/g, "").slice(0, digits))}
+        onFocus={() => onFocusChange?.(true)}
+        onBlur={() => onFocusChange?.(false)}
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
         data-ux-key={uxKey}
@@ -71,8 +75,17 @@ function answerText(words: LunarWords, answer: Answer): { lead: string; text: st
     const lead = answer.way === "leap" ? fmt(convert.ifLeap, { m: answer.day.month }) : convert.ifLunar;
     return { lead, text: fmt(convert.toSolar, { date: fullDayName(words, answer.solar) }) };
   }
-  const { year, month, day, leap } = answer.lunar;
-  return { lead: convert.ifSolar, text: standalone(fmt(leap ? convert.toLunarLeap : convert.toLunar, { year, m: month, d: day })) };
+  return { lead: convert.ifSolar, text: standalone(fullLunarName(words, answer.lunar)) };
+}
+
+/** 번체의 음력 날짜 앞에 붙는 「음력」 이라는 말이다. */
+const LUNAR_PREFIX = /^\u8fb2\u66c6/;
+
+/** 대만 달력의 답이 다를 때 답 아래에 적는 한 줄이다. 글(`taiwan`)은 번체에만 있고 「대만의 음력으로는」 이라고 시작해 날짜 앞의 「음력」 은 뗀다. */
+function taiwanText(words: LunarWords, answer: Answer): string | null {
+  const { taiwan } = words.tool.convert;
+  if (taiwan === undefined || answer.chinese === null) return null;
+  return fmt(taiwan, { date: answer.way === "solar" ? fullLunarName(words, answer.chinese).replace(LUNAR_PREFIX, "") : fullDayName(words, answer.chinese) });
 }
 
 /** 넣는 대로 바로 답한다. 답은 숫자 자판에 가리지 않게 칸 바로 아래에 둔다. */
@@ -95,8 +108,14 @@ export function ConvertCard({
 }): JSX.Element {
   const { convert } = words.tool;
   const id = useId();
+  const [typingYear, setTypingYear] = useState(false);
   const month = Number(input.month);
-  const vars = { year: input.year, m: month };
+  const westYear = lunarInputYear(input.year, words.locale);
+  // 넣은 해를 화면의 꼴로 적는다. 태국어에 서기로 넣어도 불기로, 번체에 민국 세 자리로 넣어도 서기로 보인다.
+  const vars = { year: input.year === "" ? "" : yearOf(words, Number(westYear)), m: month };
+  // 해를 치는 동안에는 말하지 않는다. 글이 있는 언어에서만 나온다.
+  const shortYear = !typingYear && isShortYear({ ...input, year: westYear }) ? convert.errors.shortYear : undefined;
+  const error = reading.kind === "error" ? fmt(convert.errors[reading.error], { ...vars, n: reading.length }) : shortYear;
   const askLeap = input.year === "" && month >= 1 && month <= 12 && input.day !== "";
   const picked = reading.kind === "answers" ? (reading.answers.find((one) => one.way === way) ?? reading.answers[0])?.way : undefined;
   const fields = [
@@ -119,9 +138,10 @@ export function ConvertCard({
               value={input[key]}
               digits={digits}
               uxKey={lunarKey(`${key}_field`)}
-              describedBy={reading.kind === "error" ? `${id}-error` : `${id}-lead`}
-              invalid={reading.kind === "error" && (reading.error === "early" || reading.error === "late") === (key === "year")}
+              describedBy={error === undefined ? `${id}-lead` : `${id}-error`}
+              invalid={reading.kind === "error" ? (reading.error === "early" || reading.error === "late") === (key === "year") : shortYear !== undefined && key === "year"}
               onChange={(value) => onInput({ ...input, [key]: value })}
+              onFocusChange={key === "year" ? setTypingYear : undefined}
             />
           ))}
         </div>
@@ -130,22 +150,25 @@ export function ConvertCard({
         ) : null}
       </fieldset>
       <div aria-live="polite">
-        {reading.kind === "error" ? (
+        {error === undefined ? null : (
           <p id={`${id}-error`} className={`${FIELD_ERROR_CLASS} mt-2`}>
-            {fmt(convert.errors[reading.error], { ...vars, n: reading.length })}
+            {error}
           </p>
-        ) : null}
+        )}
         {reading.kind === "answers" ? (
           <fieldset className="mt-2 grid gap-1.5">
             <legend className="sr-only">{convert.answers}</legend>
             {reading.answers.map((answer) => {
               const { lead, text } = answerText(words, answer);
+              const taiwan = taiwanText(words, answer);
               const on = answer.way === picked;
               return (
                 <label key={answer.way} data-ux-key={lunarKey(`answer_${answer.way}`)} className={`${ROW} ${on ? "border-(--kr-text) bg-(--kr-piece-2) inset-ring-1 inset-ring-(--kr-text)" : "border-(--kr-text-muted) bg-(--kr-bg)"}`}>
                   <input type="radio" name={`${id}-way`} checked={on} onChange={() => onWay(answer.way)} className="size-4 accent-(--kr-ottchil) dark:accent-(--kr-jagae)" />
                   <span>{lead}</span>
-                  <span className="font-bold">{text}</span>
+                  {/* 번체는 날짜와 요일 사이에서만 줄을 바꾼다. */}
+                  <span className="font-bold [&:lang(zh-Hant)]:[overflow-wrap:anywhere] [&:lang(zh-Hant)]:[word-break:keep-all]">{text}</span>
+                  {taiwan === null ? null : <span className={`${KR_CAPTION} col-start-3`}>{taiwan}</span>}
                 </label>
               );
             })}

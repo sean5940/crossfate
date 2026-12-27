@@ -59,7 +59,7 @@ beforeEach(() => {
   sessionStorage.clear();
   window.history.replaceState(null, "", "/lunar");
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://crossfate.app");
-  vi.stubEnv("ENABLED_LOCALES", "ko,en,ja");
+  vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,zh-hant,th");
   vi.stubEnv("GLOBAL_LAUNCH", "on");
   vi.stubEnv("SEO_GEO_AEO_INDEXING", "on");
   URL.createObjectURL = (blob) => {

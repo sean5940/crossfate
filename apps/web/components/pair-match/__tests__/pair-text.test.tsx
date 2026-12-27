@@ -21,6 +21,12 @@ describe("PairText", () => {
     expect(html("มารู้", "th")).toBe("มารู้");
   });
 
+  it("띠 궁합 글의 이웃과 수증기와 띠 이름도 갈리지 않는다", () => {
+    for (const word of ["เพื่อนบ้าน", "ไอน้ำ", "ปีมะโรง", "ปีนักษัตร", "จอมอง"]) {
+      expect(html(`กับ${word}แล้ว`, "th"), word).toContain(`<span class="whitespace-nowrap">${word}</span>`);
+    }
+  });
+
   it("한국말에는 언어를 달고 한국어 화면의 글에는 아무것도 두르지 않는다", () => {
     expect(html("วอนจิน (원진)", "th")).toContain('(<span lang="ko">원진</span>)');
     expect(html("원진이 있어요", "ko")).toBe("원진이 있어요");

@@ -12,8 +12,8 @@ export function isJesaLocale(locale: string): locale is JesaLocale {
   return (JESA_LOCALES as readonly string[]).includes(locale);
 }
 
-/** 지방 쓰는 법(`/jesa/jibang`)을 가진 언어다. 해외에서 제사를 맡은 집이 쓰는 두 언어를 더했다. */
-export const JIBANG_LOCALES = ["ko", "en", "ja"] as const;
+/** 지방 쓰는 법(`/jesa/jibang`)을 가진 언어다. 해외에서 제사를 맡은 집이 쓰는 언어를 더했다. */
+export const JIBANG_LOCALES = ["ko", "en", "ja", "zh-hant", "th"] as const;
 
 export type JibangLocale = (typeof JIBANG_LOCALES)[number];
 

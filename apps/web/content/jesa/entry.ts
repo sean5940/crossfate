@@ -1,10 +1,16 @@
 /** 다른 쪽이 제사 세 쪽을 부르는 링크 글이다. 긴 글은 `sang.ts`·`order.ts`·`jibang.ts` 에 있다. */
-import type { JesaLocale } from "@/i18n/jesa-locales";
+import type { JesaLocale, JibangLocale } from "@/i18n/jesa-locales";
 
 /** 글을 고친 날이다. 구조화 데이터의 `dateModified` 가 이 값이다. */
 export const JESA_UPDATED = "2026-12-25";
-/** 지방 쓰는 법은 외조부모님과 두 언어를 더한 날이다. */
-export const JIBANG_UPDATED = "2026-12-26";
+/** 지방 쓰는 법은 언어마다 글을 마친 날이 다르다. */
+export const JIBANG_UPDATED: Readonly<Record<JibangLocale, string>> = {
+  ko: "2026-12-26",
+  en: "2026-12-26",
+  ja: "2026-12-26",
+  "zh-hant": "2026-12-28",
+  th: "2026-12-28",
+};
 
 export interface JesaEntry {
   seeSang: string;

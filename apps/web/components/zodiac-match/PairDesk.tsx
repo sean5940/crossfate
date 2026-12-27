@@ -10,6 +10,7 @@ import { verdictOf, type ZodiacVerdict } from "@crossfate/engines/zodiac-match";
 
 import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { PairText, PairTitle } from "@/components/pair-match/PairText";
 import { Button } from "@/components/ui/Button";
 import { Link } from "@/components/ui/Link";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
@@ -133,8 +134,12 @@ export function PairDesk({
       <PatchGrid columns={1} className="-mt-[2px] min-[1100px]:mt-0">
         <Patch tone="kr-saemosi" className="px-5! py-4!">
           <div role="status" data-ux-key={hubKey("answer")}>
-            <h2 className={KR_HEADLINE}>{verdicts[verdict]}</h2>
-            <p className={`${KR_BODY} mt-1`}>{lines[lineKey(a, b)]}</p>
+            <h2 className={KR_HEADLINE}>
+              <PairText text={verdicts[verdict]} locale={locale} />
+            </h2>
+            <p className={`${KR_BODY} mt-1`}>
+              <PairText text={lines[lineKey(a, b)] ?? ""} locale={locale} />
+            </p>
           </div>
           <p className={`${KR_CAPTION} mt-2 text-(--kr-text-muted)`}>{gapText({ gap: words.gap, same: words.gapSame }, names, a, b)}</p>
           {cutoffHref === null ? (
@@ -154,7 +159,7 @@ export function PairDesk({
           ))}
         </div>
         <Patch tone="kr-saemosi" className="px-5! pt-0! pb-4!">
-          <PairSend key={`${a}-${b}`} pageUrl={pageUrl} words={words} names={names} pair={pair} verdict={verdicts[verdict]} titles={eyes === null ? null : [eyes[0].title, eyes[1].title]} early={sent || loaded.state === "ready"} />
+          <PairSend key={`${a}-${b}`} locale={locale} pageUrl={pageUrl} words={words} names={names} pair={pair} verdict={verdicts[verdict]} titles={eyes === null ? null : [eyes[0].title, eyes[1].title]} early={sent || loaded.state === "ready"} />
           {sent ? (
             <Button uxKey={hubKey("restart")} onClick={restart} className="mt-2">
               {desk.restart}
@@ -191,8 +196,16 @@ function EyeText({ locale, eye, words, state, href, uxKey }: { locale: ZodiacMat
   }
   return (
     <>
-      <p className={`${KR_BRAND} mt-0.5`}>{eye.title}</p>
-      {eye.body.length === 0 ? link : <p className={`${KR_BODY} mt-2`}>{joinText(locale, eye.body)}</p>}
+      <p className={`${KR_BRAND} mt-0.5`}>
+        <PairTitle text={eye.title} locale={locale} />
+      </p>
+      {eye.body.length === 0 ? (
+        link
+      ) : (
+        <p className={`${KR_BODY} mt-2`}>
+          <PairText text={joinText(locale, eye.body)} locale={locale} />
+        </p>
+      )}
     </>
   );
 }
