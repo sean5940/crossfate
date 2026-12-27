@@ -234,7 +234,8 @@ function Hero({ locale, copy, screen, seoul, tokyo }: { locale: MethodLocale; co
             seoul={
               <>
                 <span className={big}>{longTime(locale, minutesOf(METHOD_BIRTH.time))}</span>
-                <span className={`${KR_CAPTION} mt-1 block`}>{fullWeekday}</span>
+                {/* 번체는 날짜와 요일 사이에서만 줄을 바꾼다. */}
+                <span className={`${KR_CAPTION} mt-1 block${locale === "zh-hant" ? " [overflow-wrap:anywhere] [word-break:keep-all]" : ""}`}>{fullWeekday}</span>
               </>
             }
           />
