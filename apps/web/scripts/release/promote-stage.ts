@@ -143,6 +143,8 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
         return finish();
       }
       deployed.prodLiveAt = stamp("promote");
+      // 겹쳐 돈 다른 배포가 그사이 옛 저장본을 켰을 수 있다. 이미 꺼져 있으면 읽기 한 번이다.
+      if (deps.front) frontLine = await deps.front.leaveOff("뒤를 새로 냈다");
     }
     deployed.versionId = input.version;
 
@@ -150,7 +152,7 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
     current = "watch";
     const watched = await watchProduction({ probe: deps.probe, clock, sleep: (ms) => deps.sleep(ms), origin: deps.config.productionOrigin });
     deployed.watch = { requests: watched.requests, serverErrors: watched.serverErrors };
-    if (watched.frontErrors > 0) deps.log(`앞단이 낸 오류 ${watched.frontErrors}건. 뒤는 되돌리지 않는다`);
+    if (watched.frontErrors > 0) deps.log(`앞단이 뒤를 부르다 실패한 답 ${watched.frontErrors}건`);
     stamp("watch");
     if (!watched.breached) {
       deployed.outcome = "live";

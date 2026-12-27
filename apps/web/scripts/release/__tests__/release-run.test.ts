@@ -33,6 +33,10 @@ describe("release run", () => {
         calls.push("off");
         if (problems.off) throw new Error(problems.off);
       },
+      async leaveOff(reason: string) {
+        calls.push("leave off");
+        return `꺼 둠. ${reason}`;
+      },
       async capture() {
         calls.push("capture");
         return problems.capture ?? null;
@@ -58,7 +62,8 @@ describe("release run", () => {
     const world = createReleaseTestWorld();
     const front = recordingFront();
     const res = await runRelease(world.input(), { ...world.deps, front });
-    expect(front.calls).toEqual(["off", "capture", `on ${res.deployed.versionId}`]);
+    // 뒤를 낸 바로 뒤에 한 번 더 본다. 겹쳐 돈 배포가 그사이 켰을 수 있다.
+    expect(front.calls).toEqual(["off", "leave off", "capture", `on ${res.deployed.versionId}`]);
     expect(res.report).toContain("- 앞단: 켬");
 
     const failing = createReleaseTestWorld();
@@ -66,7 +71,8 @@ describe("release run", () => {
     const second = await runRelease(failing.input(), { ...failing.deps, front: broken });
     expect(second.deployed.outcome).toBe("live");
     expect(second.exitCode).toBe(0);
-    expect(broken.calls).toEqual(["off", "capture"]);
+    expect(broken.calls).toEqual(["off", "leave off", "capture", "leave off"]);
+    expect(second.report).toContain("- 앞단: 꺼 둠. 저장본을 뜨지 못했다");
   });
 
   it("뒤를 되돌리면 앞단은 꺼 둔다", async () => {
@@ -74,6 +80,7 @@ describe("release run", () => {
     const front = recordingFront();
     const res = await runRelease(world.input(), { ...world.deps, front, probe: { get: async () => 503 } });
     expect(res.exitCode).toBe(3);
-    expect(front.calls).toEqual(["off", "capture"]);
+    expect(front.calls).toEqual(["off", "leave off", "capture"]);
+    expect(res.report).toContain("- 앞단: 꺼 둠. 뒤를 새로 냈다");
   });
 });

@@ -16,6 +16,8 @@ import type { ReleaseConfig } from "./types.ts";
 export interface FrontLane {
   /** 앞단을 꺼진 판으로 바꾼다. 이미 꺼져 있으면 아무것도 하지 않는다. 끄지 못하면 던진다. */
   turnOff(): Promise<void>;
+  /** 꺼졌는지 보고 켜져 있으면 끈다. 보고에 적을 한 줄을 돌려준다. 던지지 않는다. */
+  leaveOff(reason: string): Promise<string>;
   /** 지금 있는 빌드 산출물로 저장본을 뜬다. 성공하면 null, 못 뜨면 까닭이다. 던지지 않는다. */
   capture(commit: string): Promise<string | null>;
   /** 저장본을 운영과 견준 뒤 켠다. 보고에 적을 한 줄을 돌려준다. 던지지 않는다. */
@@ -55,17 +57,41 @@ export function createFrontLane(options: {
     parseActiveVersion((await wrangler("활성 판을 읽지 못했다", ["deployments", "status", "--json", ...more])).stdout).versionId;
   const show = (versionId: string) =>
     wrangler("앞단 판을 바꾸지 못했다", ["versions", "deploy", `${versionId}@100%`, "--yes", "--config", FRONT_CONFIG]);
+  const upload = async (configPath: string, tag: string): Promise<string> => {
+    const uploaded = await wrangler("앞단 판을 올리지 못했다", ["versions", "upload", "--config", configPath, "--tag", tag]);
+    const versionId = UPLOADED_VERSION_ID.exec(`${uploaded.stdout}\n${uploaded.stderr}`)?.[1];
+    if (versionId === undefined) throw new Error("올린 앞단 판의 id 를 읽지 못했다");
+    return versionId;
+  };
+
+  let offVersion = front.offVersion;
 
   async function turnOff(): Promise<void> {
-    if (!front!.offVersion) throw new Error("앞단을 끄지 못했다: release.config.json 의 front.offVersion 이 비었다");
-    if ((await activeVersion(["--config", FRONT_CONFIG])) === front!.offVersion) return;
-    await show(front!.offVersion);
+    if (!offVersion) throw new Error("앞단을 끄지 못했다: release.config.json 의 front.offVersion 이 비었다");
+    if ((await activeVersion(["--config", FRONT_CONFIG])) === offVersion) return;
+    try {
+      await show(offVersion);
+    } catch {
+      // Cloudflare 는 최근 판 100개만 다시 내준다. 적어 둔 판이 그 밖으로 밀렸으면 같은 설정을 새로 올려 낸다.
+      offVersion = await upload(FRONT_CONFIG, "off");
+      await show(offVersion);
+    }
     const now = await activeVersion(["--config", FRONT_CONFIG]);
-    if (now !== front!.offVersion) throw new Error(`앞단을 끄지 못했다: 활성 판이 ${now} 이다`);
+    if (now !== offVersion) throw new Error(`앞단을 끄지 못했다: 활성 판이 ${now} 이다`);
+  }
+
+  async function leaveOff(reason: string, word = "꺼 둠"): Promise<string> {
+    try {
+      await turnOff();
+      return `${word}. ${reason}`;
+    } catch (offError) {
+      return `끄지 못했다. 손으로 꺼야 한다. ${reason} ; ${errorText(offError)}`;
+    }
   }
 
   return {
     turnOff,
+    leaveOff: (reason) => leaveOff(reason),
 
     async capture(commit) {
       try {
@@ -85,6 +111,10 @@ export function createFrontLane(options: {
     async turnOn(commit, backVersionId) {
       const origin = ["--origin", config.productionOrigin];
       const version = join(folder(commit), "version");
+      const sameBack = async () => {
+        const back = await activeVersion([]);
+        if (back !== backVersionId) throw new Error(`뒤의 활성 판이 ${back} 로 바뀌었다`);
+      };
       let shown = false;
       try {
         if (backVersionId === null) throw new Error("뒤의 활성 판을 모른다");
@@ -92,25 +122,18 @@ export function createFrontLane(options: {
         const compared = await must("저장본이 운영과 다르다", ["front:version", "compare", "--dir", version, "--drop", ...origin]);
         const counted = compared.stdout.split("\n").find((line) => line.startsWith("같음")) ?? "쪽 수를 읽지 못함";
         if (front.attachedSteps.length === 0) throw new Error(`붙인 길이 없다고 적혀 있어 켜지 않았다 (${counted})`);
-        const uploaded = await wrangler("앞단 판을 올리지 못했다", ["versions", "upload", "--config", join(version, "wrangler.json"), "--tag", commit]);
-        const versionId = UPLOADED_VERSION_ID.exec(`${uploaded.stdout}\n${uploaded.stderr}`)?.[1];
-        if (versionId === undefined) throw new Error("올린 앞단 판의 id 를 읽지 못했다");
+        const versionId = await upload(join(version, "wrangler.json"), commit);
         // 견주고 올리는 사이에 뒤가 바뀌었으면 켜지 않는다.
         await must("뒤의 열쇠가 바뀌었다", ["front:version", "key", "--dir", version, ...origin]);
-        const back = await activeVersion([]);
-        if (back !== backVersionId) throw new Error(`뒤의 활성 판이 ${back} 로 바뀌었다`);
+        await sameBack();
         shown = true;
         await show(versionId);
+        // 켜는 사이에 겹쳐 돈 배포가 뒤를 바꿨으면 끈다.
+        await sameBack();
         await must("켠 앞단의 답이 저장본과 다르다", ["front:version", "served", "--dir", version, "--steps", front.attachedSteps.join(","), ...origin]);
         return `켬 ${versionId} (${counted})`;
       } catch (error) {
-        if (!shown) return `꺼 둠. ${errorText(error)}`;
-        try {
-          await turnOff();
-          return `켰다가 끔. ${errorText(error)}`;
-        } catch (offError) {
-          return `켠 뒤 확인이 실패했고 끄지도 못했다. 손으로 꺼야 한다. ${errorText(error)} ; ${errorText(offError)}`;
-        }
+        return leaveOff(errorText(error), shown ? "켰다가 끔" : "꺼 둠");
       }
     },
   };

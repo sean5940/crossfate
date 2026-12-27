@@ -61,8 +61,8 @@ export async function finishFront(
   commit: string,
   backVersionId: string | null,
 ): Promise<string> {
-  if (frontErrors > 0) return `꺼 둠. 감시에서 앞단이 낸 오류가 ${frontErrors}건 있었다`;
-  if (captureProblem !== null) return `꺼 둠. ${captureProblem}`;
+  if (frontErrors > 0) return front.leaveOff(`감시에서 앞단이 뒤를 부르다 실패한 답이 ${frontErrors}건 있었다`);
+  if (captureProblem !== null) return front.leaveOff(captureProblem);
   return front.turnOn(commit, backVersionId);
 }
 
@@ -376,6 +376,8 @@ export async function runRelease(input: ReleaseInput, deps: ReleaseDeps): Promis
         const promoted = await target.promote(input.mergeCommit);
         deployed.versionId = promoted.versionId;
         deployed.prodLiveAt = stamp("promote");
+        // 겹쳐 돈 다른 배포가 그사이 옛 저장본을 켰을 수 있다. 이미 꺼져 있으면 읽기 한 번이다.
+        if (deps.front) frontLine = await deps.front.leaveOff("뒤를 새로 냈다");
       } else if (proceed) {
         deployed.versionId = before.versionId;
       }
@@ -391,7 +393,7 @@ export async function runRelease(input: ReleaseInput, deps: ReleaseDeps): Promis
           origin: deps.config.productionOrigin,
         });
         deployed.watch = { requests: watched.requests, serverErrors: watched.serverErrors };
-        if (watched.frontErrors > 0) deps.log(`앞단이 낸 오류 ${watched.frontErrors}건. 뒤는 되돌리지 않는다`);
+        if (watched.frontErrors > 0) deps.log(`앞단이 뒤를 부르다 실패한 답 ${watched.frontErrors}건`);
         stamp("watch");
         if (!watched.breached) {
           deployed.outcome = "live";

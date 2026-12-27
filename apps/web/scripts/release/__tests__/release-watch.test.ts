@@ -65,28 +65,26 @@ describe("watchProduction transient errors", () => {
     expect(new Set(seen)).toEqual(new Set(["/ true", "/ false", "/guides true", "/guides false", "/api/release-probe true"]));
   });
 
-  it("앞단이 낸 오류로는 넘지 않고 한 번만 알린다", async () => {
-    let told = 0;
+  it("앞단이 뒤를 부르다 실패한 답은 뒤의 오류로 센다", async () => {
+    // 뒤가 화면에서만 던지고 저장소 점검은 200 인 배포다. 앞단이 없을 때와 같은 때에 넘어야 한다.
     const result = await watchProduction({
       ...world(() => 200),
       probe: { get: async (url) => (url.endsWith("/guides") ? { status: 502, frontError: true } : 200) },
-      onFrontError: async () => {
-        told += 1;
-        throw new Error("끄지 못함");
-      },
-    });
-    expect(result.breached).toBe(false);
-    expect(result.serverErrors).toBe(0);
-    expect(result.frontErrors).toBe(40);
-    expect(told).toBe(1);
-  });
-
-  it("앞단 오류가 섞여도 뒤가 죽으면 넘는다", async () => {
-    const result = await watchProduction({
-      ...world(() => 200),
-      probe: { get: async (url) => (url.endsWith("/api/release-probe") ? 503 : { status: 502, frontError: true }) },
     });
     expect(result.breached).toBe(true);
+    expect(result.requests).toBe(2 * WATCH_PATHS.length);
+    expect(result.serverErrors).toBe(4);
+    expect(result.frontErrors).toBe(4);
+  });
+
+  it("앞단이 한 번 실패한 것은 넘지 않고 수만 남긴다", async () => {
+    let calls = 0;
+    const result = await watchProduction({
+      ...world(() => 200),
+      probe: { get: async () => ((calls += 1) === 7 ? { status: 502, frontError: true } : 200) },
+    });
+    expect(result.breached).toBe(false);
+    expect(result.frontErrors).toBe(1);
   });
 
   it("경로 하나가 늘 500 이면 둘째 바퀴 안에 넘는다", async () => {

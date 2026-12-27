@@ -42,7 +42,7 @@ export interface WatchSample {
   status: number | null;
 }
 
-/** 앞단이 스스로 낸 오류까지 알려 주는 답이다. */
+/** 앞단을 지난 답이다. `frontError` 는 앞단이 뒤를 부르다 실패했다는 표지다. */
 export interface WatchReply {
   status: number | null;
   frontError: boolean;
@@ -56,7 +56,7 @@ export interface WatchProbe {
 export interface WatchResult {
   requests: number;
   serverErrors: number;
-  /** 앞단이 낸 오류다. 뒤의 잘못이 아니라서 비율에 넣지 않는다. */
+  /** 앞단이 뒤를 부르다 실패한 답의 수다. 뒤가 던진 것이라 서버 오류에도 들어간다. 하나라도 있으면 저장본을 켜지 않는다. */
   frontErrors: number;
   ratio: number;
   breached: boolean;
@@ -79,8 +79,6 @@ export async function watchProduction(deps: {
   clock: Clock;
   sleep(ms: number): Promise<void>;
   origin: string;
-  /** 앞단 오류를 처음 봤을 때 한 번 부른다. 던져도 감시는 이어 간다. */
-  onFrontError?(): Promise<void>;
 }): Promise<WatchResult> {
   const samples: WatchSample[] = [];
   const startedAt = deps.clock.now().getTime();
@@ -97,11 +95,7 @@ export async function watchProduction(deps: {
       } catch {
         reply = null;
       }
-      if (typeof reply === "object" && reply?.frontError) {
-        frontErrors += 1;
-        if (frontErrors === 1) await deps.onFrontError?.().catch(() => undefined);
-        continue;
-      }
+      if (typeof reply === "object" && reply?.frontError) frontErrors += 1;
       const status = typeof reply === "object" ? (reply?.status ?? null) : reply;
       samples.push({ at: deps.clock.now().toISOString(), path, status });
     }

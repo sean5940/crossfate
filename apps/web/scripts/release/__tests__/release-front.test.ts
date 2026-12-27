@@ -10,26 +10,28 @@ import type { ReleaseConfig } from "../types";
 
 const OFF = "00000000-0000-0000-0000-00000000000f";
 const ON = "00000000-0000-0000-0000-0000000000aa";
+const FRESH_OFF = "00000000-0000-0000-0000-0000000000ff";
 const BACK = "back-1";
 let dir: string;
 beforeEach(() => void (dir = mkdtempSync(join(tmpdir(), "front-lane-"))));
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 /** 앞단과 뒤의 활성 판을 기억하는 대역이다. `fail` 에 적은 글이 든 명령은 실패한다. */
-function world(options: { active?: string; back?: string; fail?: string[]; steps?: string[]; offVersion?: string } = {}) {
-  const state = { front: options.active ?? ON, calls: [] as string[] };
+function world(options: { active?: string; back?: string; backAfterShow?: string; fail?: string[]; steps?: string[]; offVersion?: string } = {}) {
+  const state = { front: options.active ?? ON, back: options.back ?? BACK, calls: [] as string[] };
   const runner = {
     async run(_command: string, args: readonly string[]) {
       const line = args.join(" ");
       state.calls.push(line);
       if (options.fail?.some((text) => line.includes(text))) return { code: 1, stdout: "", stderr: "안 됨" };
       if (line.includes("deployments status")) {
-        const id = line.includes("--config") ? state.front : (options.back ?? BACK);
+        const id = line.includes("--config") ? state.front : state.back;
         return { code: 0, stdout: JSON.stringify({ versions: [{ version_id: id, percentage: 100 }] }), stderr: "" };
       }
       const shown = /versions deploy (\S+)@100%/.exec(line);
       if (shown) state.front = shown[1]!;
-      if (line.includes("versions upload")) return { code: 0, stdout: `Worker Version ID: ${ON}`, stderr: "" };
+      if (shown?.[1] === ON) state.back = options.backAfterShow ?? state.back;
+      if (line.includes("versions upload")) return { code: 0, stdout: `Worker Version ID: ${line.includes("--tag off") ? FRESH_OFF : ON}`, stderr: "" };
       return { code: 0, stdout: line.includes("compare") ? "같음 34, 다름 0, 오늘 낼 것 없음 0" : "", stderr: "" };
     },
   };
@@ -56,6 +58,17 @@ describe("앞단 끄기", () => {
     expect(off.state.calls.some((line) => line.includes("versions deploy"))).toBe(false);
   });
 
+  it("적어 둔 꺼진 판을 다시 낼 수 없으면 새로 올려 끈다", async () => {
+    const { state, lane } = world({ fail: [`versions deploy ${OFF}`] });
+    await lane.turnOff();
+    expect(state.front).toBe(FRESH_OFF);
+    expect(state.calls).toContain("pnpm exec wrangler versions upload --config front/wrangler.jsonc --tag off");
+    // 같은 배포 안에서 다시 볼 때는 새 판을 꺼진 판으로 안다.
+    const before = state.calls.length;
+    await lane.turnOff();
+    expect(state.calls).toHaveLength(before + 1);
+  });
+
   it("끄지 못하거나 꺼진 판을 모르면 던진다", async () => {
     await expect(world({ fail: ["versions deploy"] }).lane.turnOff()).rejects.toThrow("안 됨");
     await expect(world({ offVersion: "" }).lane.turnOff()).rejects.toThrow("offVersion");
@@ -79,6 +92,7 @@ describe("앞단 켜기", () => {
     ["올리기", { fail: ["versions upload"] }],
     ["열쇠", { fail: ["front:version key"] }],
     ["뒤가 바뀜", { back: "back-2" }],
+    ["만들기", { fail: ["front:version build"] }],
     ["붙인 길이 없음", { steps: [] }],
   ])("%s 에서 막히면 켜지 않는다", async (_name, options) => {
     const { state, lane } = world({ active: OFF, ...options });
@@ -92,8 +106,14 @@ describe("앞단 켜기", () => {
     expect(state.front).toBe(OFF);
   });
 
+  it("켜는 사이에 겹쳐 돈 배포가 뒤를 바꿨으면 끈다", async () => {
+    const { state, lane } = world({ active: OFF, backAfterShow: "back-2" });
+    expect(await lane.turnOn("abc", BACK)).toMatch(/^켰다가 끔\. 뒤의 활성 판이 back-2/);
+    expect(state.front).toBe(OFF);
+  });
+
   it("끄지도 못하면 손으로 끄라고 적는다", async () => {
-    const { lane } = world({ active: OFF, fail: ["served", `versions deploy ${OFF}`] });
+    const { lane } = world({ active: OFF, fail: ["served", `versions deploy ${OFF}`, "--tag off"] });
     expect(await lane.turnOn("abc", BACK)).toContain("손으로 꺼야 한다");
   });
 
@@ -105,10 +125,11 @@ describe("앞단 켜기", () => {
     expect(state.calls.filter((line) => /wrangler (?!versions (upload|deploy) |deployments status )/.test(line))).toEqual([]);
   });
 
-  it("감시에서 앞단이 오류를 냈거나 저장본을 못 떴으면 켜지 않는다", async () => {
-    const { state, lane } = world({ active: OFF });
+  it("감시에서 앞단이 실패했거나 저장본을 못 떴으면 켜지 않고 켜져 있던 것도 끈다", async () => {
+    const { state, lane } = world({ active: ON });
     expect(await finishFront(lane, null, 2, "abc", BACK)).toContain("2건");
     expect(await finishFront(lane, "저장본을 뜨지 못했다", 0, "abc", BACK)).toContain("저장본을 뜨지 못했다");
-    expect(state.calls).toEqual([]);
+    expect(state.front).toBe(OFF);
+    expect(state.calls.some((line) => line.includes("versions upload"))).toBe(false);
   });
 });
