@@ -7,7 +7,7 @@ import { NavLink } from "@/components/ui/NavLink";
 import { trackEvent } from "@/lib/analytics/client";
 import type { AnalyticsEventName, AnalyticsEventParamMap } from "@/lib/analytics/events";
 
-/** 이 안에 이어 누른 것은 한 번으로 본다. 그 뒤 새 화면을 기다리는 동안에는 `LinkWait` 가 있는 링크라 눌리지 않는다. */
+/** 이 안에 이어 누른 것은 한 번으로 본다. 그 뒤 새 화면을 기다리는 동안의 누름은 `LinkWait` 가 막는다. */
 const SAME_PRESS_MS = 500;
 
 /**

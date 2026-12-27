@@ -434,10 +434,8 @@ ul:has([data-nav-pending]) > li > a:not(:has([data-nav-pending])) svg {
   fill: none;
 }
 
-/* 기다리는 동안 다시 누르면 처음부터 다시 받는다. 그래서 기다리는 링크는 눌리지 않게 한다. */
 a:has(> [data-nav-pending]) {
   font-weight: 700;
-  pointer-events: none;
 }
 
 [data-nav-pending] svg {
@@ -455,7 +453,6 @@ a:has(> [data-nav-pending]) {
   a:has([data-link-wait]) {
     position: relative;
     opacity: 0.7;
-    pointer-events: none;
   }
 }
 

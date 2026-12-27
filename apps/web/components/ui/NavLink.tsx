@@ -5,6 +5,7 @@ import { useSyncExternalStore, type ComponentProps, type JSX, type ReactNode } f
 
 import { isPageSettled, onPageSettled } from "@/lib/page-settled";
 
+import { useHeldLink } from "./LinkWait";
 import { ACTIVE_PATCH } from "./nav-patch";
 
 /**
@@ -20,9 +21,10 @@ export function NavLink({ ahead = true, ...link }: Omit<ComponentProps<typeof Li
 /** 메뉴 아이콘의 자리다. 다 받기 전에 누르면 새 화면을 기다리는 동안 고른 조각이 먼저 옮겨 온다(`globals.css` 의 `data-nav-pending`). */
 export function NavMark({ active, children }: { active: boolean; children: ReactNode }): JSX.Element {
   const { pending } = useLinkStatus();
+  const mark = useHeldLink(pending);
   const patch = active ? `${ACTIVE_PATCH} min-[840px]:contents` : pending ? ACTIVE_PATCH : "";
   return (
-    <span data-nav-pending={pending ? "" : undefined} className={`flex h-8 w-14 items-center justify-center min-[840px]:w-auto ${patch}`}>
+    <span ref={mark} data-nav-pending={pending ? "" : undefined} className={`flex h-8 w-14 items-center justify-center min-[840px]:w-auto ${patch}`}>
       {children}
     </span>
   );
