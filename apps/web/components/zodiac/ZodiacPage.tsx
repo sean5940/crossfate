@@ -298,6 +298,22 @@ function Sixty({ locale, copy, view }: Part): JSX.Element | null {
   );
 }
 
+/** 태국어 글에 든 한자다. 태국어로 읽히거나 태국어 글꼴로 보이지 않게 언어를 단다. */
+function HanInThai({ text, locale }: { text: string; locale: ZodiacLocale }): JSX.Element {
+  if (locale !== "th") return <>{text}</>;
+  return (
+    <>
+      {text.split(/([\u4e00-\u9fff]+)/).map((part, at) =>
+        at % 2 === 0 ? part : (
+          <span key={at} lang="zh-Hant">
+            {part}
+          </span>
+        ),
+      )}
+    </>
+  );
+}
+
 function Colors({ locale, copy, view }: Part): JSX.Element {
   const { columns, questions } = copy.colorYears;
   return (
@@ -319,7 +335,9 @@ function Colors({ locale, copy, view }: Part): JSX.Element {
                 <th scope="row" className={`${BODY_CELL} font-bold!`}>
                   {shownYear(locale, year)}
                 </th>
-                <td className={BODY_CELL}>{ganji}</td>
+                <td className={BODY_CELL}>
+                  <HanInThai text={ganji} locale={locale} />
+                </td>
                 <td className={BODY_CELL}>
                   <span className={`${bandOf(stem)} inline-block min-w-[112px] border border-(--kr-seam-line) dark:border-(--kr-mosi-muted) px-2 py-0.5 font-bold`}>{name}</span>
                 </td>

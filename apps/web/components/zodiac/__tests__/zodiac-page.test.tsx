@@ -112,6 +112,13 @@ describe("서버가 보내는 화면", () => {
     }
   });
 
+  it("태국어 색 표의 한자에는 한자라고 언어를 단다", async () => {
+    const cells = (await serverPage("th")).querySelectorAll("[data-ux-key='ux.zodiac.01.colors'] tbody td:nth-child(2)");
+    expect(cells).toHaveLength(14);
+    for (const cell of cells) expect(cell.querySelector("[lang='zh-Hant']")?.textContent, cell.textContent ?? "").toMatch(/^[\u4e00-\u9fff]{2}$/);
+    for (const cell of cells) expect(cell.textContent?.replace(cell.querySelector("[lang]")?.textContent ?? "", "")).not.toMatch(/[\u4e00-\u9fff]/);
+  });
+
   it("한국 밖 언어에는 육십갑자 예순 칸이 있고 올해와 내년에만 표시가 있다", async () => {
     for (const locale of ABROAD) {
       const page = await serverPage(locale);
