@@ -293,13 +293,13 @@ export async function monthOptions(page: Page): Promise<string[]> {
   return texts.map(squash);
 }
 
-/** 오류 글을 `aria-describedby` 로 가리키는 칸의 이름이다. 년·월·일 차례다. */
+/** 오류 글을 `aria-describedby` 로 가리키는 칸의 이름이다. 년·월·일 차례다. 바쁜 기계에서는 읽는 데만 1초가 넘게 걸려 첫 칸이 빠진 적이 있어 넉넉히 기다린다. */
 export async function fieldsPointingToError(page: Page, tool: Tool): Promise<string[]> {
-  const errorId = await el(page, tool, "birth_error").first().getAttribute("id", { timeout: 1000 }).catch(() => null);
+  const errorId = await el(page, tool, "birth_error").first().getAttribute("id", { timeout: 5000 }).catch(() => null);
   const found: string[] = [];
   for (const name of ["year", "month", "day"]) {
     const field = await control(page, tool, `${name}_field`);
-    const ids = (await field.getAttribute("aria-describedby", { timeout: 1000 }).catch(() => null)) ?? "";
+    const ids = (await field.getAttribute("aria-describedby", { timeout: 5000 }).catch(() => null)) ?? "";
     if (errorId !== null && ids.split(/\s+/).includes(errorId)) found.push(name);
   }
   return found;
