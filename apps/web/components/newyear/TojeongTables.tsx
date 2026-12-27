@@ -155,12 +155,12 @@ export function TojeongTables({
                     </span>
                     <KrIcon name="down" size={20} className="group-open:rotate-180" />
                   </summary>
-                  <MonthTable copy={copy} month={month} picked={month.month === born.month ? born.day : null} />
+                  <MonthTable locale={locale} copy={copy} month={month} picked={month.month === born.month ? born.day : null} />
                 </details>
               ))}
             </div>
             <div className="hidden min-[1100px]:block print:block">
-              <YearTable copy={copy} months={table.months} picked={born} />
+              <YearTable locale={locale} copy={copy} months={table.months} picked={born} />
             </div>
           </Step>
         </div>
@@ -217,8 +217,8 @@ function Step({
   );
 }
 
-/** 셋째 자리 한 칸이다. 책마다 갈리는 날은 다른 책의 숫자를 괄호로 붙인다. 바탕색은 거들 뿐이다. */
-function LowerCell({ copy, day, picked }: { copy: TojeongCopy["table"]; day: TojeongTableDay; picked: boolean }): JSX.Element {
+/** 셋째 자리 한 칸이다. 책마다 갈리는 날은 다른 책의 숫자를 괄호로 붙인다. 바탕색은 거들 뿐이다. 태국어 글꼴은 숫자가 넓어 옆 칸과 붙어 보이므로 괄호를 더 작게 적는다. */
+function LowerCell({ locale, copy, day, picked }: { locale: NewyearLocale; copy: TojeongCopy["table"]; day: TojeongTableDay; picked: boolean }): JSX.Element {
   const split = day.otherBook !== null;
   return (
     <td
@@ -228,7 +228,7 @@ function LowerCell({ copy, day, picked }: { copy: TojeongCopy["table"]; day: Toj
     >
       {day.lower}
       {day.otherBook === null ? null : (
-        <span className="text-[13px] tracking-tighter print:text-[9px]">
+        <span className={locale === "th" ? "text-[11px] tracking-tighter print:text-[8px]" : "text-[13px] tracking-tighter print:text-[9px]"}>
           <span aria-hidden="true">({day.otherBook})</span>
           <span className="sr-only">{fill(copy.other, { digit: day.otherBook })}</span>
         </span>
@@ -238,7 +238,7 @@ function LowerCell({ copy, day, picked }: { copy: TojeongCopy["table"]; day: Toj
 }
 
 /** 좁은 폭의 달 하나다. 열흘씩 세 줄이다. */
-function MonthTable({ copy, month, picked }: { copy: TojeongCopy["table"]; month: TojeongTableMonth; picked: number | null }): JSX.Element {
+function MonthTable({ locale, copy, month, picked }: { locale: NewyearLocale; copy: TojeongCopy["table"]; month: TojeongTableMonth; picked: number | null }): JSX.Element {
   const rows = Array.from({ length: Math.ceil(month.length / DAYS_PER_ROW) }, (_, row) => month.days.slice(row * DAYS_PER_ROW, (row + 1) * DAYS_PER_ROW));
   return (
     <table className={`${TABLE} mb-4 table-fixed`}>
@@ -254,7 +254,7 @@ function MonthTable({ copy, month, picked }: { copy: TojeongCopy["table"]; month
           </tr>
           <tr>
             {days.map((day) => (
-              <LowerCell key={day.day} copy={copy} day={day} picked={day.day === picked} />
+              <LowerCell key={day.day} locale={locale} copy={copy} day={day} picked={day.day === picked} />
             ))}
           </tr>
         </tbody>
@@ -265,10 +265,12 @@ function MonthTable({ copy, month, picked }: { copy: TojeongCopy["table"]; month
 
 /** 넓은 폭과 종이에 놓는 열두 달 한 표다. */
 function YearTable({
+  locale,
   copy,
   months,
   picked,
 }: {
+  locale: NewyearLocale;
   copy: TojeongCopy["table"];
   months: readonly TojeongTableMonth[];
   picked: { month: number; day: number };
@@ -295,7 +297,7 @@ function YearTable({
               {fill(copy.lower.month, { month: month.month })}
             </th>
             {month.days.map((day) => (
-              <LowerCell key={day.day} copy={copy} day={day} picked={month.month === picked.month && day.day === picked.day} />
+              <LowerCell key={day.day} locale={locale} copy={copy} day={day} picked={month.month === picked.month && day.day === picked.day} />
             ))}
             {month.length < LONGEST ? (
               <td className="border-b border-(--kr-seam-line) print:text-[11px] print:leading-[18px]">
