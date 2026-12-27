@@ -82,6 +82,8 @@ const unbroken = (text: string, locale: NameMatchLocale): JSX.Element[] =>
   ));
 
 const HEAD = `${KR_CAPTION} border-b border-(--kr-seam-line) py-2 text-left font-bold`;
+/** 자음표 머리 칸의 폭이다. 영어의 「Consonants」 는 52px 를 넘어 옆 칸의 ㄱ 과 겹친다. */
+const headWidth = (locale: NameMatchLocale): string => (locale === "en" ? "w-[80px]" : "w-[52px]");
 const CELL = "border-b border-(--kr-seam-line) py-2 text-center tabular-nums";
 /** 자음 열넷을 좁은 폭에서도 읽히게 일곱씩 나눈다. */
 const HALVES = [CONSONANTS.slice(0, 7), CONSONANTS.slice(7)] as const;
@@ -97,7 +99,7 @@ function Chart({ locale, copy, ways }: { locale: NameMatchLocale; copy: NameMatc
             <caption className="sr-only">{copy.consonants}</caption>
             <thead>
               <tr>
-                <th scope="col" className={`${HEAD} w-[52px]`}>
+                <th scope="col" className={`${HEAD} ${headWidth(locale)}`}>
                   {copy.consonants}
                 </th>
                 {half.map((one) => (

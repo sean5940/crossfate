@@ -315,6 +315,15 @@ describe("해외 화면", () => {
     }
   });
 
+  it("자음표의 머리 칸은 영어만 넓다", () => {
+    const width = (locale: "ko" | "en" | "ja" | "zh-hant" | "th") => {
+      const page = new DOMParser().parseFromString(renderToString(<NameMatchPage locale={locale} />), "text/html");
+      return [...page.querySelectorAll('[data-ux-key="ux.name_match.01.chart"] thead th:first-child')].map((one) => /w-\[\d+px\]/.exec(one.className)?.[0]);
+    };
+    expect(width("en")).toEqual(["w-[80px]", "w-[80px]"]);
+    for (const locale of ["ko", "ja", "zh-hant", "th"] as const) expect(width(locale), locale).toEqual(["w-[52px]", "w-[52px]"]);
+  });
+
   it("빈 칸을 받은 채 언어를 바꾸면 획수를 이어 붙인다", async () => {
     await abroad("en", "#7.5.8");
     const nav = document.createElement("nav");
