@@ -388,6 +388,7 @@ describe("ADR-0076 상수의 값", () => {
       sinsal: ["ko"],
       korean_name: ["en", "ja", "zh-hant", "th"],
       korean_name_how: ["en", "ja", "zh-hant", "th"],
+      what_to_call: ["en", "ja"],
       zodiac_match_index: ["ko", "en", "ja", "zh-hant", "th"],
       zodiac_match: ["ko", "en", "ja", "zh-hant", "th"],
       pair_match: ["ko", "en", "ja", "zh-hant", "th"],

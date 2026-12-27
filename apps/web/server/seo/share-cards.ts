@@ -33,6 +33,7 @@ import { HWANGAP_COPY } from "@/content/hwangap";
 import { DAEBOREUM_COPY, DAEBOREUM_DATE } from "@/content/daeboreum";
 import { SEOLLAL_COPY } from "@/content/seollal";
 import { SEOLLAL_YEAR } from "@/content/seollal/year-2027";
+import { WHAT_TO_CALL_SHARE } from "@/content/what-to-call";
 import { YUT_COPY } from "@/content/yut";
 import { nameMatchCopy } from "@/content/name-match";
 import type { TypePageLocale } from "@/content/type-pages/locales";
@@ -43,6 +44,7 @@ import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { friendBoardCopy, hasFriendBoardCopy } from "@/i18n/friend-board";
 import { isKoreanNameIndexedLocale, type KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
+import { isWhatToCallLocale } from "@/i18n/what-to-call-locales";
 import { isGanjiLocale } from "@/i18n/ganji-locales";
 import { isJeolgiLocale } from "@/i18n/jeolgi-locales";
 import { IPCHUN_SHEETS } from "@/lib/ipchun/sheets";
@@ -255,6 +257,10 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   korean_name_how: (page, locale) => {
     const lang = nameLocaleOf(locale);
     return { file: fileOf(page), title: koreanNameHowCopy(lang).title, art: nameArt(koreanNameOf(HOW_CARD_NAME), lang) };
+  },
+  what_to_call: (page, locale) => {
+    if (!isWhatToCallLocale(locale)) throw new Error(`${locale} 의 서로 부르는 말 글이 없습니다`);
+    return { file: fileOf(page), title: WHAT_TO_CALL_SHARE[locale], art: { kind: "shoes" } };
   },
   zodiac_match_index: (page, locale) => ({ ...headed(page, locale), art: { kind: "pair", ...FIRST_PAIR } }),
   zodiac_match: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: DDI_SLUGS.filter((slug) => slug === page.slug) } }),

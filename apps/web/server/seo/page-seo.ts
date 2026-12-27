@@ -27,6 +27,7 @@ import { lunarCopy } from "@/content/lunar";
 import { pairCopy } from "@/content/pair-match";
 import { nameMatchCopy } from "@/content/name-match";
 import { isTypePageLocale } from "@/content/type-pages/locales";
+import { whatToCallCopy } from "@/content/what-to-call";
 import { zodiacMatchUi } from "@/content/zodiac-match";
 import { zodiacCopy } from "@/content/zodiac";
 import { isBellLocale } from "@/i18n/bell-locales";
@@ -39,6 +40,7 @@ import { isYutLocale } from "@/i18n/yut-locales";
 import { isHwangapLocale } from "@/i18n/hwangap-locales";
 import { isJeolgiLocale } from "@/i18n/jeolgi-locales";
 import { isKoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
+import { isWhatToCallLocale } from "@/i18n/what-to-call-locales";
 import { isLunarLocale } from "@/i18n/lunar-locales";
 import { isMatchPageLocale } from "@/i18n/match-page-locales";
 import { getMessages } from "@/i18n/messages";
@@ -265,6 +267,9 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "korean_name_how":
       if (!isKoreanNameIndexedLocale(locale)) throw missing(page, locale);
       return withBrand(koreanNameHowCopy(locale).seo.title, locale);
+    case "what_to_call":
+      if (!isWhatToCallLocale(locale)) throw missing(page, locale);
+      return withBrand(whatToCallCopy(locale).seo.title, locale);
     case "method":
       if (!isMethodLocale(locale)) throw missing(page, locale);
       return withBrand(methodCopy(locale).seo.title, locale);
@@ -456,6 +461,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "korean_name_how":
       if (!isKoreanNameIndexedLocale(locale)) throw missing(page, locale);
       return koreanNameHowCopy(locale).title;
+    case "what_to_call":
+      if (!isWhatToCallLocale(locale)) throw missing(page, locale);
+      return whatToCallCopy(locale).heading;
     case "method":
       if (!isMethodLocale(locale)) throw missing(page, locale);
       return methodCopy(locale).heading;

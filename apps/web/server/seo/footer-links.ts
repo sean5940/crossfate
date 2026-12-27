@@ -30,7 +30,7 @@ const GROUP_KEYS = {
     "newyear_card",
     "bell",
   ],
-  fortune: ["date_tool:manse", "date_tool:iljin", "omikuji", "sinsal_index", "pair_match", "zodiac_match_index", "name_match", "korean_name"],
+  fortune: ["date_tool:manse", "date_tool:iljin", "omikuji", "sinsal_index", "pair_match", "zodiac_match_index", "name_match", "korean_name", "what_to_call"],
   dates: [`calendar:${NEWYEAR_TARGET_YEAR}`, "lunar", "jeolgi", "ipchun", "daeboreum", "age", "hwangap", "zodiac", "ganji", "date_tool:taekil", "sonnal:index"],
   rites: ["jesa", "jesa_sang", "jesa_jibang", "jesa_49jae"],
   reading: ["method", "guide_index", "type_index"],

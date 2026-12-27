@@ -28,7 +28,7 @@ function pageRoutes(): string[] {
 }
 
 /** 한국어 화면이 없는 쪽이다. 한국 이름을 짓는 법은 외국 사람에게 알리는 글이라 한국어로 두지 않는다. */
-const FOREIGN_ONLY = ["/korean-name/how"];
+const FOREIGN_ONLY = ["/korean-name/how", "/what-to-call"];
 
 describe("LOCALE_ROUTE_TABLE", () => {
   it("한국어 표는 외국어에만 있는 쪽을 뺀 실제 화면 파일과 같고 영어 표는 거기에 그 쪽을 더한 것의 부분집합이다", () => {

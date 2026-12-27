@@ -23,6 +23,7 @@ import { NEWYEAR_LOCALES } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { SANTONG_LOCALES } from "@/i18n/santong-locales";
 import { SINSAL_LOCALES } from "@/i18n/sinsal-locales";
+import { WHAT_TO_CALL_LOCALES } from "@/i18n/what-to-call-locales";
 import { ZODIAC_MATCH_LOCALES } from "@/i18n/zodiac-match-locales";
 import { ZODIAC_LOCALES } from "@/i18n/zodiac-locales";
 import { TOJEONG_LOCALES } from "@/i18n/tojeong-locales";
@@ -49,6 +50,7 @@ import { CARD_SLUGS } from "@/lib/sinsal/cards";
 import { SINSAL_PATH, sinsalPath } from "@/lib/sinsal/paths";
 import { findGuide, SYSTEM_SLUGS } from "@/lib/systemGuide";
 import { toSlug } from "@/lib/typeSlug";
+import { WHAT_TO_CALL_PATH } from "@/lib/what-to-call/paths";
 import { ZODIAC_MATCH_PATH, zodiacSignPath } from "@/lib/zodiac-match/paths";
 import { ZODIAC_PATH } from "@/lib/zodiac/paths";
 import { getGuideArticles } from "@/server/guides/guide-source";
@@ -87,6 +89,7 @@ export type PublicPageKind =
   | "sinsal"
   | "korean_name"
   | "korean_name_how"
+  | "what_to_call"
   | "method"
   | "lunar"
   | "zodiac"
@@ -148,6 +151,7 @@ export const PAGE_KIND_LOCALES: Readonly<Record<PublicPageKind, "enabled" | read
   sinsal: SINSAL_LOCALES,
   korean_name: KOREAN_NAME_INDEXED_LOCALES,
   korean_name_how: KOREAN_NAME_INDEXED_LOCALES,
+  what_to_call: WHAT_TO_CALL_LOCALES,
   method: METHOD_LOCALES,
   lunar: LUNAR_LOCALES,
   zodiac: ZODIAC_LOCALES,
@@ -182,7 +186,7 @@ function entry(
 /**
  * 공개 페이지 등록표. 켜진 언어 가운데 `PAGE_KIND_LOCALES` 가 그 종류에 허락한 언어마다 경로를 둔다.
  * 사이트맵·대체 언어·llms.txt 가 모두 이 경로를 읽는다.
- * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 띠별 신년 운세, 약관, 제야의 종, 신년 운세 입구, 토정비결 조견표, 띠별 운세 모음, 새해 연하장, 연말·새해 인사말, 가족 띠·삼재, 만세력·오늘의 일진·택일, 손 없는 날, 나이표·해 소개·삼재, 해별 나이, 달력, 신살 찾기, 한국 이름, 사주 계산 방법, 음력 변환, 띠 순서, 띠 궁합, 두 생일 궁합, 이름 궁합, 환갑·칠순·팔순 나이, 정월대보름 달 뜨는 시각, 설날 날짜와 연휴, 윷놀이, 제사상 차림, 제사 순서, 49재와 삼우제 날짜, 24절기, 육십갑자 표, 해설 글 목록, 해설 글이다.
+ * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 띠별 신년 운세, 약관, 제야의 종, 신년 운세 입구, 토정비결 조견표, 띠별 운세 모음, 새해 연하장, 연말·새해 인사말, 가족 띠·삼재, 만세력·오늘의 일진·택일, 손 없는 날, 나이표·해 소개·삼재, 해별 나이, 달력, 신살 찾기, 한국 이름, 한국어로 서로 부르는 말, 사주 계산 방법, 음력 변환, 띠 순서, 띠 궁합, 두 생일 궁합, 이름 궁합, 환갑·칠순·팔순 나이, 정월대보름 달 뜨는 시각, 설날 날짜와 연휴, 윷놀이, 제사상 차림, 제사 순서, 49재와 삼우제 날짜, 24절기, 육십갑자 표, 해설 글 목록, 해설 글이다.
  * 해설 글 갈래는 표지가 켜졌을 때만 만든다.
  */
 export function listPublicPages(env?: Env): readonly PublicPage[] {
@@ -293,7 +297,7 @@ export function listPublicPages(env?: Env): readonly PublicPage[] {
     if (paths.size > 0) pages.push(entry(key, kind, slug, paths));
   }
 
-  for (const [kind, path] of [["korean_name", KOREAN_NAME_PATH], ["korean_name_how", KOREAN_NAME_HOW_PATH], ["method", METHOD_PATH]] as const) {
+  for (const [kind, path] of [["korean_name", KOREAN_NAME_PATH], ["korean_name_how", KOREAN_NAME_HOW_PATH], ["what_to_call", WHAT_TO_CALL_PATH], ["method", METHOD_PATH]] as const) {
     const paths = new Map(localesOf(kind).map((l) => [l, publicPath(l, path)]));
     if (paths.size > 0) pages.push(entry(kind, kind, null, paths));
   }
