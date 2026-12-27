@@ -37,8 +37,8 @@ const STEMS: readonly (readonly [RegExp, string])[] = [
   [/^pr(?=a[bcdjkmnpstvw][^aeiouy]?[aeiouy]|ee[cdy])/, "Pr"],
 ];
 
-/** 영어에서 온 별명의 꼴이다. 태국 말의 로마자에는 없는 글자, 소리 없는 e, `-er`·`-en` 이 붙은 말이다. */
-const FOREIGN = /[qxzg](?<!ng)|c(?!h)|ea(?<!uea)|sh|oa|ou|ow|ew(?<!aew)|ck|[aeiou][bcdfgklmnprstvz]e$|(?:tt|pp|dd|mm|nn|kk|ll|[aeiou]t)e[nrl]$|.[aeiou].*er$|^[^aeiou]*[aeiou]r[tk]$/;
+/** 영어에서 온 별명의 꼴이다. 태국 말의 로마자에는 없는 글자, 소리 없는 e, `-er`·`-en` 이 붙은 말이다. 뒤돌아보는 정규식은 오래된 아이폰이 묶음째 읽지 못해 쓰지 않는다. */
+const FOREIGN = /[qxz]|(?:^|[^n])g|c(?!h)|(?:^|[^u])ea|sh|oa|ou|ow|(?:^|[^a])ew|ck|[aeiou][bcdfgklmnprstvz]e$|(?:tt|pp|dd|mm|nn|kk|ll|[aeiou]t)e[nrl]$|.[aeiou].*er$|^[^aeiou]*[aeiou]r[tk]$/;
 
 const isVowel = (letter: string | undefined): boolean => letter !== undefined && "aeiou".includes(letter);
 
