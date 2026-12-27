@@ -45,7 +45,8 @@ describe("openFeatureEntries", () => {
         ["taekil", `${prefix}/taekil`],
         ...(locale === "ko" ? [["age", "/age"], ["hwangap", "/hwangap"]] : []),
         ...(locale === "vi" ? [] : [["pair_match", `${prefix}/match`]]),
-        ...(["ko", "en", "ja"].includes(locale) ? [["zodiac_match", `${prefix}/zodiac-match`], ["name_match", `${prefix}/name-match`]] : []),
+        ...(locale === "vi" ? [] : [["zodiac_match", `${prefix}/zodiac-match`]]),
+        ...(["ko", "en", "ja"].includes(locale) ? [["name_match", `${prefix}/name-match`]] : []),
         ...(["en", "ja", "zh-hant", "th"].includes(locale) ? [["korean_name", `${prefix}/korean-name`]] : []),
       ]);
     }

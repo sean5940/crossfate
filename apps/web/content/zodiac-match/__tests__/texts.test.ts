@@ -21,9 +21,12 @@ const OLD_NAMES: Readonly<Record<ZodiacMatchLocale, Partial<Record<ZodiacTie, Re
   ko: { yukhap: /육합/, samhap: /삼합/, banghap: /방합/, chung: /「충」/, wonjin: /원진/, hae: /「해」|육해/, hyeong: /「형」/, pa: /「파」/ },
   en: { yukhap: /yukhap/i, samhap: /samhap/i, banghap: /banghap/i, chung: /\bchung\b/i, wonjin: /wonjin/i, hae: /\b(?:yuk)?hae\b/i, hyeong: /hyeong/i, pa: /\bpa\b/i },
   ja: { yukhap: /\u516d\u5408|\u652f\u5408/, samhap: /\u4e09\u5408/, banghap: /\u65b9\u5408/, chung: /\u51b2/, wonjin: /\u6028\u55d4/, hae: /\u300c\u5bb3\u300d|\u516d\u5bb3/, hyeong: /\u300c\u5211\u300d/, pa: /\u300c\u7834\u300d/ },
+  "zh-hant": { yukhap: /\u516d\u5408/, samhap: /\u4e09\u5408/, banghap: /\u4e09\u6703/, chung: /\u76f8\u6c96/, wonjin: /\u6028\u55d4/, hae: /\u76f8\u5bb3/, hyeong: /\u76f8\u5211/, pa: /\u76f8\u7834/ },
+  // 태국어의 형·해·파는 옛 이름 대신 푼 말로 적는다.
+  th: { yukhap: /หกคู่/, chung: /ชง/, wonjin: /วอนจิน/, hae: /เว้นระยะห่าง|เกรงใจ/, hyeong: /อยากแก้/, pa: /คลาดกัน/ },
 };
 
-const NEGATION: Readonly<Record<ZodiacMatchLocale, RegExp>> = { ko: /않|없/, en: /\b(?:no|not|nor|neither|never|without)\b|n['\u2019]t\b/i, ja: /ない|なく|ず|ません/ };
+const NEGATION: Readonly<Record<ZodiacMatchLocale, RegExp>> = { ko: /않|없/, en: /\b(?:no|not|nor|neither|never|without)\b|n['\u2019]t\b/i, ja: /ない|なく|ず|ません/, "zh-hant": /[\u4e0d\u6c92\u7121\u672a]/, th: /ไม่/ };
 
 describe.each(ZODIAC_MATCH_LOCALES)("%s 글", async (locale) => {
   const eyes = await loadZodiacEyes(locale);

@@ -93,6 +93,19 @@ export interface RingLine {
   to: number;
 }
 
+/** 「이웃·거리」 처럼 사이 말이 둘이면 가운뎃점 뒤에서만 줄을 바꾼다. 태국어는 좁은 칸에서 낱말이 글자마다 끊긴다. */
+function WholeWords({ text }: { text: string }): JSX.Element {
+  return (
+    <>
+      {text.split(/(?<=\u00b7)/).map((word) => (
+        <span key={word} className="inline-block whitespace-nowrap">
+          {word}
+        </span>
+      ))}
+    </>
+  );
+}
+
 export function SobanRing({
   locale,
   host,
@@ -149,7 +162,7 @@ export function SobanRing({
                 className={`rounded-full bg-transparent! dark:bg-(--kr-mosi-muted)! ${isHost ? "min-[600px]:size-[104px]!" : "max-[389px]:size-11! max-[339px]:size-9! min-[600px]:size-20!"}${narrow && !isHost ? " min-[1100px]:size-14!" : ""}`}
               />
               <span className="font-bold">{nameOf(branch)}</span>
-              {word === null ? null : <span className={isHost ? "font-bold" : ""}>{word}</span>}
+              {word === null ? null : <span className={isHost ? "font-bold" : ""}>{narrow && locale === "th" ? <WholeWords text={word} /> : word}</span>}
             </>
           );
           return (

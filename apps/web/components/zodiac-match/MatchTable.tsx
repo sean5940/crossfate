@@ -1,5 +1,5 @@
 /** 열두 줄 열두 칸 궁합표다. 좁은 폭에서는 한 글자만 적고 넓은 폭에서는 이름을 모두 적고 띠 쪽의 글로 잇는다. */
-import type { JSX } from "react";
+import { Fragment, type JSX } from "react";
 
 import { sideOf, tiesOf } from "@crossfate/engines/zodiac-match";
 
@@ -35,8 +35,13 @@ function toneOf(a: number, b: number): string {
   return ROUGH;
 }
 
-/** 짧게 적은 이름도 좁은 폭의 열두 칸에 넘치는 언어다. */
-const smallSigns = (locale: string): string => (locale === "en" || locale === "th" ? "max-[599px]:text-[11px] max-[599px]:tracking-[-0.04em]" : "");
+const SMALL = "max-[599px]:text-[11px] max-[599px]:tracking-[-0.04em]";
+
+/** 짧게 적은 이름도 좁은 폭의 열두 칸에 넘치는 언어다. 태국어의 말띠는 더 줄이면 다른 뜻이 되어 글자를 한 단계 더 줄인다. */
+function smallSigns(locale: string, name: string): string {
+  if (locale === "th" && name.length > 5) return "whitespace-nowrap max-[599px]:text-[10px] max-[599px]:tracking-[-0.06em]";
+  return locale === "en" || locale === "th" ? SMALL : "";
+}
 
 /** 칸을 읽어 주는 글의 앞머리다. 번체는 전각 부호를 쓴다. */
 const readFrame = (locale: string): string => (locale === "zh-hant" ? "{a}\uff0c{b}\uff1a" : "{a}, {b}: ");
@@ -58,7 +63,7 @@ export function MatchTable({ locale, ui, names, words, uxKey }: { locale: Zodiac
           </th>
           {ui.signs.map((short, b) => (
             <th key={b} scope="col" className="h-8">
-              <span aria-hidden="true" className={smallSigns(locale)}>
+              <span aria-hidden="true" className={smallSigns(locale, short)}>
                 {short}
               </span>
               <span className="sr-only">{names.full[b]}</span>
@@ -71,7 +76,7 @@ export function MatchTable({ locale, ui, names, words, uxKey }: { locale: Zodiac
           <tr key={slug}>
             <th scope="row">
               <Link href={zodiacSignHref(locale, slug)} prefetch={false} className="flex h-8 items-center justify-center underline underline-offset-2 min-[840px]:h-12">
-                <span aria-hidden="true" className={smallSigns(locale)}>
+                <span aria-hidden="true" className={smallSigns(locale, ui.signs[a] ?? "")}>
                   {ui.signs[a]}
                 </span>
                 <span className="sr-only">{names.full[a]}</span>
@@ -87,6 +92,20 @@ export function MatchTable({ locale, ui, names, words, uxKey }: { locale: Zodiac
   );
 }
 
+/** 태국어 사이 말은 낱말 가운데서 끊기지 않게 하나씩 붙든다. 칸보다 긴 「같은 띠」 만 안에서 줄을 바꾼다. */
+function ThaiTies({ ties }: { ties: readonly string[] }): JSX.Element {
+  return (
+    <span>
+      {ties.map((word, at) => (
+        <Fragment key={word}>
+          {at === 0 ? "" : " "}
+          <span className={word.length > 12 ? undefined : "whitespace-nowrap"}>{word}</span>
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
 function Cell({ locale, ui, names, words, a, b }: { locale: ZodiacMatchLocale; ui: ZodiacUi["table"]; names: SignNames; words: TieWords; a: number; b: number }): JSX.Element {
   const ties = tiesOf(a, b);
   const [first] = ties;
@@ -94,14 +113,14 @@ function Cell({ locale, ui, names, words, a, b }: { locale: ZodiacMatchLocale; u
   return (
     <td className={toneOf(a, b)}>
       <span className="min-[840px]:hidden">
-        <span aria-hidden="true">
+        <span aria-hidden="true" className={locale === "th" ? `whitespace-nowrap ${SMALL}` : undefined}>
           {first === undefined ? "" : ui.letters[first]}
           {ties.length > 1 ? <sup className="text-[10px]">+</sup> : null}
         </span>
         <span className="sr-only">{read}</span>
       </span>
       <a href={zodiacEyeHref(locale, a, b)} aria-label={read} className="hidden h-full items-center justify-center text-[12px] leading-[15px] hover:underline min-[840px]:flex">
-        {ties.map((tie) => words[tie]).join(" ")}
+        {locale === "th" ? <ThaiTies ties={ties.map((tie) => words[tie])} /> : ties.map((tie) => words[tie]).join(" ")}
       </a>
     </td>
   );

@@ -10,7 +10,7 @@ import { verdictOf, type ZodiacVerdict } from "@crossfate/engines/zodiac-match";
 
 import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
-import { PairText } from "@/components/pair-match/PairText";
+import { PairText, PairTitle } from "@/components/pair-match/PairText";
 import { Button } from "@/components/ui/Button";
 import { Link } from "@/components/ui/Link";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
@@ -197,7 +197,7 @@ function EyeText({ locale, eye, words, state, href, uxKey }: { locale: ZodiacMat
   return (
     <>
       <p className={`${KR_BRAND} mt-0.5`}>
-        <PairText text={eye.title} locale={locale} />
+        <PairTitle text={eye.title} locale={locale} />
       </p>
       {eye.body.length === 0 ? (
         link

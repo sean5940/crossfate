@@ -9,7 +9,7 @@ import { tiesOf, type ZodiacTie } from "@crossfate/engines/zodiac-match";
 import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { SobanRing, type RingLine, type RingThread } from "@/components/newyear/SobanRing";
-import { PairText } from "@/components/pair-match/PairText";
+import { PairText, PairTitle } from "@/components/pair-match/PairText";
 import { Link } from "@/components/ui/Link";
 import { Patch, PatchGrid, patchClass } from "@/components/ui/Patch";
 import { loadZodiacHub, zodiacMatchUi } from "@/content/zodiac-match";
@@ -209,7 +209,7 @@ function OtherSign({
           {tieText(words, ties.length === 0 ? ["none"] : ties)} · {gapShortText({ gap: ui.gapShort, same: ui.gapSameShort }, host, branch)}
         </p>
         <h3 className={`${KR_BRAND} mt-3`}>
-          <PairText text={eye.title} locale={locale} />
+          <PairTitle text={eye.title} locale={locale} />
         </h3>
         <p className={`${KR_BODY} mt-1`}>
           <PairText text={joinText(locale, eye.body)} locale={locale} />

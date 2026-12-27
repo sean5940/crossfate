@@ -20,7 +20,7 @@ vi.mock("next/navigation", async (original) => ({ ...(await original<object>()),
 vi.setConfig({ testTimeout: 60_000 });
 
 beforeEach(() => {
-  vi.stubEnv("ENABLED_LOCALES", "ko,en,ja");
+  vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,zh-hant,th");
   vi.stubEnv("GLOBAL_LAUNCH", "on");
   vi.stubEnv("SEO_GEO_AEO_INDEXING", "on");
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://crossfate.app");
@@ -31,7 +31,7 @@ const escaped = (text: string) => renderToStaticMarkup(<>{text}</>);
 
 describe.each(ZODIAC_MATCH_LOCALES)("%s 띠 궁합", (locale) => {
   it("색인되는 열세 쪽에 같은 문단이 없다", async () => {
-    // 견주는 함수는 한국어와 영어만 안다. 한 언어의 쪽끼리만 넣으므로 일본어는 영어 칸을 빌린다.
+    // 견주는 함수는 한국어와 영어만 안다. 한 언어의 쪽끼리만 넣으므로 다른 언어는 영어 칸을 빌린다.
     const side = locale === "ko" ? "ko" : "en";
     const pages: BodyPage[] = [{ locale: side, url: "hub", paragraphs: bodyParagraphsOf(renderToStaticMarkup(await MatchHub({ locale, sent: null }))) }];
     for (const slug of DDI_SLUGS) pages.push({ locale: side, url: slug, paragraphs: bodyParagraphsOf(renderToStaticMarkup(await SignSheet({ locale, slug }))) });

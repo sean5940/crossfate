@@ -5,7 +5,7 @@ import { tiesOf, ZODIAC_PAIRS } from "@crossfate/engines/zodiac-match";
 
 import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
-import { PairText } from "@/components/pair-match/PairText";
+import { PairText, PairTitle } from "@/components/pair-match/PairText";
 import { Link } from "@/components/ui/Link";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { SOURCE_URLS, WORD_SOURCES } from "@/content/zodiac-match/sources";
@@ -29,7 +29,7 @@ export function HubSection({ locale, id, title, intro, children }: { locale: Zod
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-6">
       <h2 id={`${id}-title`} className={KR_HEADLINE}>
-        <PairText text={title} locale={locale} />
+        <PairTitle text={title} locale={locale} />
       </h2>
       {intro === undefined ? null : (
         <p className={`${KR_BODY} ${READ} mt-2`}>
@@ -60,7 +60,7 @@ export function WhySection({ locale, ui, hub, names }: Shared): JSX.Element {
               <PairScene a={one} b={two} names={names.full} label={sceneLabel(locale, ui.scene, names, one, two)} />
               <div className="p-5">
                 <h3 className={KR_BRAND}>
-                  <PairText text={title} locale={locale} />
+                  <PairTitle text={title} locale={locale} />
                 </h3>
                 <p className={`${KR_BODY} mt-1`}>
                   <PairText text={joinText(locale, body)} locale={locale} />
@@ -89,7 +89,7 @@ export function GapSection({ locale, ui, hub, names, words, ageHref }: Shared & 
           <details key={gap} id={`gap-${gap}`} open={gap === 4} className={`${LINE} group/gap scroll-mt-6`}>
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-2 [&::-webkit-details-marker]:hidden">
               <h3 className={ASKED.includes(gap) ? KR_BRAND : `${KR_LABEL} font-bold!`}>
-                <PairText text={title} locale={locale} />
+                <PairTitle text={title} locale={locale} />
               </h3>
               <svg viewBox="0 0 16 16" width={16} height={16} aria-hidden="true" focusable="false" className="shrink-0 stroke-(--kr-text) group-open/gap:rotate-180">
                 <path d="M3 6L8 11L13 6" fill="none" strokeWidth={2} />
@@ -134,7 +134,7 @@ function Answers({ locale, items }: { locale: ZodiacMatchLocale; items: readonly
       {items.map(({ q, a }, index) => (
         <Patch key={q} tone="kr-saemosi" className={items.length % 2 === 1 && index === items.length - 1 ? "min-[840px]:col-span-2" : ""}>
           <h3 className={KR_BRAND}>
-            <PairText text={q} locale={locale} />
+            <PairTitle text={q} locale={locale} />
           </h3>
           <p className={`${KR_BODY} ${READ} mt-1`}>
             <PairText text={a} locale={locale} />
@@ -235,7 +235,7 @@ export function WordsSection({ locale, ui, hub, names }: Shared): JSX.Element {
                       <span key={id}>
                         {index === 0 ? "" : listComma(locale)}
                         <a href={SOURCE_URLS[id]} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-                          {ui.sources[id]}
+                          <PairText text={ui.sources[id]} locale={locale} />
                         </a>
                       </span>
                     ))}

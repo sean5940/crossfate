@@ -2,6 +2,7 @@
 import type { JSX } from "react";
 
 import { KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
+import { PairText } from "@/components/pair-match/PairText";
 import { ZODIAC_MATCH_UPDATED, zodiacMatchUi } from "@/content/zodiac-match";
 import { HUB_SOURCES, SIGN_PAGE_SOURCES, SIGN_SOURCES, SOURCE_URLS } from "@/content/zodiac-match/sources";
 import { fmt } from "@/i18n/format";
@@ -29,7 +30,9 @@ export function MatchSources({ locale, slug, uxKey }: { locale: ZodiacMatchLocal
         {books.map(({ name, url }) => (
           <li key={url}>
             <a href={url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">
-              {name}
+              <span>
+                <PairText text={name} locale={locale} />
+              </span>
             </a>
           </li>
         ))}
