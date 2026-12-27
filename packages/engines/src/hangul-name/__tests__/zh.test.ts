@@ -92,6 +92,12 @@ describe("한자 이름", () => {
     expect(long.by).toHaveLength(long.options.length);
   });
 
+  it("다른 꼴로 친 글자와 드문 이름 글자를 읽는다", () => {
+    expect(options("\u6e29\u6021\u541b"), "\u6eab 의 다른 꼴이다").toEqual(options("\u6eab\u6021\u541b"));
+    const rare = { "\u5c1a": "상", "\u7fbf": "예", "\u7814": "연", "\u9109": "향", "\u73a8": "각", "\u9ec4": "황", "\u7dd1": "록", "\u6085": "열", "\u5fb3": "덕" };
+    for (const [hanja, sound] of Object.entries(rare)) expect(plain.get(hanja), hanja).toBe(sound);
+  });
+
   it("욕으로 읽히는 이름을 욕 거르기가 알아본다", () => {
     for (const typed of ["\u7d2b\u829d", "\u6797\u7d2b\u829d"]) expect(readsRude(first(typed)!), typed).toBe(true);
   });
