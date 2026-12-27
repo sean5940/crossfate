@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   useActionState,
@@ -12,6 +11,7 @@ import {
 } from "react";
 
 import { confirmPayment, type FormState } from "@/app/actions";
+import { Link } from "@/components/ui/Link";
 import { useI18n } from "@/i18n/client";
 import { localePath } from "@/i18n/config";
 import { publicPath } from "@/i18n/public-path";

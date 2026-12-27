@@ -1,8 +1,8 @@
 /** 신년 화면에서 나이표·해 소개·삼재 쪽으로 잇는 조각이다. 그 글이 없는 언어에서는 아무것도 그리지 않는다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { KR_BODY, KR_BRAND, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
+import { Link } from "@/components/ui/Link";
 import { calendarCopy } from "@/content/calendar";
 import { isBirthYearLocale } from "@/i18n/birth-year-locales";
 import { fmt } from "@/i18n/format";

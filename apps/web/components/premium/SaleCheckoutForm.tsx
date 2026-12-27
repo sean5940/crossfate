@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type ChangeEvent, useEffect, useRef, useState } from "react";
 
 import { confirmPayment, type FormState } from "@/app/actions";
+import { Link } from "@/components/ui/Link";
 import { useI18n } from "@/i18n/client";
 import { publicPath } from "@/i18n/public-path";
 import type { CheckoutProduct } from "@/lib/analytics/events";

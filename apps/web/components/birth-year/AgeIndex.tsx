@@ -1,10 +1,10 @@
 /** 만 나이 계산기와 나이표다(`/age`). 도구 밖의 글과 표는 모두 서버가 그려 스크립트 없이도 읽힌다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { kitAlt } from "@/components/newyear/newyear-copy";
+import { Link } from "@/components/ui/Link";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { ZODIAC_MATCH_ENTRY } from "@/content/zodiac-match/entry";
 import { HWANGAP_ENTRY } from "@/content/hwangap/entry";

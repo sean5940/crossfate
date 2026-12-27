@@ -1,11 +1,11 @@
 /** 신년 첫 쪽에 서버가 그리는 예시 결과와 읽을 글이다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_HEADLINE, KR_LABEL, KR_READING, KrIcon, KrPiece, KrSeal } from "@/components/newyear/kr-ui";
 import { KrFaq } from "@/components/newyear/KrFaq";
 import { fillCopy, kitAlt, newyearCopy, newyearMonthLabel } from "@/components/newyear/newyear-copy";
+import { Link } from "@/components/ui/Link";
 import type { NewyearLocale } from "@/i18n/newyear-locales";
 import { newyearGuide, type NewyearSample } from "@/server/newyear/guide";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";

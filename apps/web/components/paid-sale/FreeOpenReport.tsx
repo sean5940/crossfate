@@ -9,12 +9,12 @@
  * 궁합 상세도 같은 Key `01` 을 쓴다(시험이 화면 셋을 같은 Key 로 센다).
  */
 
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { ROW_TITLE_CLASS } from "@/components/fortune-calendar/area-style";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_LABEL, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
 import { homeOmikujiEntryCopy } from "@/components/home/omikuji-entry";
+import { Link } from "@/components/ui/Link";
 import { patchClass } from "@/components/ui/Patch";
 import type { AppLocale } from "@/i18n/config";
 import { localeScreens } from "@/i18n/locale-screens";

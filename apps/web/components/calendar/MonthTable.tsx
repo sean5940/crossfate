@@ -1,9 +1,9 @@
 /** 한 달 달력과 그달 이름 목록이다. 서버가 다 그린다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { dateWords } from "@/components/date-tools/messages";
 import { KR_BODY, KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
+import { Link } from "@/components/ui/Link";
 import type { CalendarCopy, DayName } from "@/content/calendar";
 import type { DateCopy } from "@/content/date-tools";
 import { fmt } from "@/i18n/format";

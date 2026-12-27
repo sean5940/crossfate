@@ -1,5 +1,4 @@
 /** 띠 쪽에 붙는 긴 글의 구획이다. 글 파일이 있는 언어에서만 그린다. 모두 서버에서 그려 스크립트 없이도 다 읽힌다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { DdiGreetingSend } from "@/components/newyear/DdiGreetingSend";
@@ -19,6 +18,7 @@ import {
   LETTER_LINES,
 } from "@/components/newyear/kr-ui";
 import { fillCopy, newyearDdiCopy, newyearMonthLabel } from "@/components/newyear/newyear-copy";
+import { Link } from "@/components/ui/Link";
 import { MatchEntry } from "@/components/zodiac-match/MatchEntry";
 import cardCopy from "@/i18n/newyear-card.json";
 import { isNewyearCardLocale } from "@/i18n/newyear-card-locales";

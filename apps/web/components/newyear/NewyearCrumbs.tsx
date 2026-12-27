@@ -1,8 +1,8 @@
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { KR_CAPTION } from "@/components/newyear/kr-ui";
 import { newyearCopy, newyearDdiCopy } from "@/components/newyear/newyear-copy";
+import { Link } from "@/components/ui/Link";
 import type { NewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { newyearDdiHubPath } from "@/server/newyear/paths";

@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { Link } from "@/components/ui/Link";
 import type { CopyLocale } from "@/i18n/config";
 import { legalEditionHref } from "@/i18n/legal/editions";
 import type { LegalChangeSummary as ChangeSummary } from "@/lib/legal";

@@ -1,6 +1,5 @@
 /** 새해 연하장이다. 문구가 있는 언어(`NEWYEAR_CARD_LOCALES`)에만 있고 다른 언어는 404 다. */
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { JSX } from "react";
 
@@ -14,6 +13,7 @@ import { NewyearFrame } from "@/components/newyear/NewyearFrame";
 import { NewyearBar } from "@/components/newyear/NewyearHead";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { HeadingText } from "@/components/ui/HeadingText";
+import { Link } from "@/components/ui/Link";
 import thaiBreaks from "@/content/newyear/card-breaks/th.json";
 import chineseBreaks from "@/content/newyear/card-breaks/zh-hant.json";
 import cardGreetingsByLocale from "@/content/newyear/card-greetings.json";

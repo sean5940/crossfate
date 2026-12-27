@@ -1,5 +1,4 @@
 /** 띠별 운세 모음이다. 첫 화면은 소반 그림이고 그 아래에 열두 띠가 한 줄씩 온다. 모두 서버에서 그린다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { DdiSoban, DdiTieLegend } from "@/components/newyear/DdiSoban";
@@ -12,6 +11,7 @@ import { NewyearCrumbs } from "@/components/newyear/NewyearCrumbs";
 import { NewyearExplain } from "@/components/newyear/NewyearExplain";
 import { LocalClashHub } from "@/components/newyear/LocalClash";
 import { NewyearBar } from "@/components/newyear/NewyearHead";
+import { Link } from "@/components/ui/Link";
 import { MatchEntry } from "@/components/zodiac-match/MatchEntry";
 import { ZodiacEntry } from "@/components/zodiac/ZodiacEntry";
 import { TojeongLink } from "@/components/newyear/TojeongLink";

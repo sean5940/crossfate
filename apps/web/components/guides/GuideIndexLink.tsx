@@ -1,6 +1,6 @@
 // 홈의 해설 글 목록 링크. 테두리만 있는 한 줄 칸이고 채움은 없다.
-import Link from "next/link";
 
+import { Link } from "@/components/ui/Link";
 import { guideIndexPath } from "@/server/guides/guide-routing";
 import type { GuideLang } from "@/server/guides/guide-types";
 import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";

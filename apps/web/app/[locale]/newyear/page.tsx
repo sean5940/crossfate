@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { submitNewyearInput } from "@/app/[locale]/newyear/actions";
 import { BellEntry } from "@/components/bell/BellEntry";
@@ -16,6 +15,7 @@ import { NewyearForm } from "@/components/newyear/NewyearForm";
 import { NewyearFrame } from "@/components/newyear/NewyearFrame";
 import { NewyearGuide, NewyearSampleResult } from "@/components/newyear/NewyearGuide";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { Link } from "@/components/ui/Link";
 import { birthConsentCopy } from "@/i18n/birth-consent";
 import { ddiStoryCopy } from "@/server/newyear/ddi-story";
 import { newyearSample } from "@/server/newyear/guide";

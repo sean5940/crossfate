@@ -1,8 +1,8 @@
 /** 다른 놀이 화면의 끝에 놓는 이름 궁합 링크다. 그 언어에 화면이 없으면 그리지 않는다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { KR_BODY, KR_CAPTION, KrIcon } from "@/components/newyear/kr-ui";
+import { Link } from "@/components/ui/Link";
 import { NAME_MATCH_ENTRY } from "@/content/name-match/entry";
 import { isNameMatchLocale } from "@/i18n/name-match-locales";
 import { findPublicPage } from "@/server/seo/public-pages";

@@ -1,10 +1,10 @@
 /** 나이표·해 소개·삼재 쪽이 함께 쓰는 틀과 이어지는 길이다. */
-import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
 import { krSeal } from "@/components/newyear/fonts";
 import { KR_BODY, KR_BRAND, KrIcon } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
+import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { frameCopy } from "@/components/ui/frame-copy";
 import type { YearInfoLocale } from "@/i18n/birth-year-locales";

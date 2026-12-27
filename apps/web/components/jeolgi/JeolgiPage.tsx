@@ -1,5 +1,4 @@
 /** 24절기 날짜와 시간(`/jeolgi`)이다. 답과 조각보가 먼저 나오고 표와 글이 뒤따른다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { BODY_CELL, HEAD_CELL, TABLE_CLASS } from "@/components/birth-year/AgeIndex";
@@ -8,6 +7,7 @@ import { IpchunLink } from "@/components/ipchun/IpchunLink";
 import { KrFaq } from "@/components/newyear/KrFaq";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { frameCopy } from "@/components/ui/frame-copy";
+import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { DAEBOREUM_ENTRY } from "@/content/daeboreum/entry";
 import { IPCHUN_TEXTS } from "@/content/ipchun/seo";

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Fragment, type ReactNode } from "react";
 
@@ -37,6 +36,7 @@ import {
 } from "@/components/reactions/privacy-placement";
 import { ReactionPrivacyItem } from "@/components/reactions/ReactionPrivacyItem";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid, patchClass } from "@/components/ui/Patch";
 import { copyLocaleOf, localePath } from "@/i18n/config";

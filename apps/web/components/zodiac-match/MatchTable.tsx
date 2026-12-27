@@ -1,9 +1,9 @@
 /** 열두 줄 열두 칸 궁합표다. 좁은 폭에서는 한 글자만 적고 넓은 폭에서는 이름을 모두 적고 띠 쪽의 글로 잇는다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { sideOf, tiesOf } from "@crossfate/engines/zodiac-match";
 
+import { Link } from "@/components/ui/Link";
 import type { ZodiacUi } from "@/content/zodiac-match/types";
 import { fmt } from "@/i18n/format";
 import type { ZodiacMatchLocale } from "@/i18n/zodiac-match-locales";

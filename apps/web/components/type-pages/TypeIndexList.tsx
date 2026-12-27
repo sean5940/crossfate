@@ -1,11 +1,11 @@
 // 32가지 유형 목록 페이지의 제목·안내·유형 줄(TASK-2). 줄마다 유형 그림을 앞에 두고 유형 키 순서대로 그린다.
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { TYPE_KEYS } from "@crossfate/axes";
 
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE } from "@/components/newyear/kr-ui";
 import { TYPE_ART_FRAME_CLASS } from "@/components/type-art-frame";
+import { Link } from "@/components/ui/Link";
 import { Patch } from "@/components/ui/Patch";
 import type { TypePageLocale } from "@/content/type-pages/locales";
 import { typeArtSrc } from "@/lib/design/type-art";

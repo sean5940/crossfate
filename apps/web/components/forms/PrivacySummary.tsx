@@ -4,8 +4,8 @@
  * 요약 문구는 `i18n/epic-20261104-forms.json` 에서 읽는다.
  */
 import type { JSX } from "react";
-import Link from "next/link";
 
+import { Link } from "@/components/ui/Link";
 import { copyLocaleOf, type AppLocale } from "@/i18n/config";
 import formsDictionary from "@/i18n/epic-20261104-forms.json";
 import { PRIVACY_SLUG } from "@/i18n/legal/editions";
