@@ -325,7 +325,7 @@ function Opened({ wishKey, sheet, bellHref, copy, onGone, children }: { wishKey:
         {trouble === "gone" ? copy.closed.down : trouble !== null ? copy.pray[trouble] : done ? copy.pray.done : copy.pray.privacy}
       </p>
       {children}
-      <WishReport target={target} copy={copy.report} />
+      <WishReport target={target} copy={copy.report} onGone={onGone} />
       <p className={`${KR_CAPTION} text-center text-balance text-(--kr-text-muted)`}>{copy.sheet.disclaimer}</p>
     </>
   );

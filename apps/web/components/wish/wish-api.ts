@@ -49,9 +49,10 @@ export async function prayWith(target: WishTarget): Promise<number | "busy" | "g
   return response?.status === 429 ? "busy" : ((await answerOf<WishPrayAnswer>(response))?.prayed ?? null);
 }
 
-/** 참이면 가렸고 거짓이면 이미 확인을 마친 글이다. */
-export async function reportWish(target: WishTarget): Promise<boolean | null> {
-  return (await answerOf<WishReportAnswer>(await ask("/report", target)))?.hidden ?? null;
+/** 참이면 가렸고 거짓이면 이미 확인을 마친 글이다. `gone` 은 그사이 내려갔다는 뜻이다. */
+export async function reportWish(target: WishTarget): Promise<boolean | "gone" | null> {
+  const response = await ask("/report", target);
+  return response?.status === 404 ? "gone" : ((await answerOf<WishReportAnswer>(response))?.hidden ?? null);
 }
 
 export interface WishOrderBody {

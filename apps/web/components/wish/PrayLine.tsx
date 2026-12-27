@@ -6,6 +6,7 @@
  * 이 화면에는 방문 통계가 돈다. 그래서 열쇠를 링크 주소로 적지 않고 누를 때만 쓴다.
  */
 import { useEffect, useRef, useState, type JSX } from "react";
+import { flushSync } from "react-dom";
 
 import { KR_BRAND, KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
@@ -26,8 +27,8 @@ import { readMine } from "./wish-memory";
 
 export type PrayLineCopy = Pick<typeof wishCopy, "line" | "pray" | "report"> & { closed: Pick<(typeof wishCopy)["closed"], "down"> };
 
-/** 이 브라우저가 건 소원지에는 열쇠가 있다. */
-type Paper = WishOnLine & { key?: string };
+/** 이 브라우저가 건 소원지에는 열쇠가 있다. 보는 사이에 내려간 종이는 글을 치우고 자리만 남긴다. */
+type Paper = WishOnLine & { key?: string; gone?: true };
 
 const SIZE = paperSize(132, 186, 14);
 const HEIGHT = paperHeight(SIZE);
@@ -64,6 +65,7 @@ export function PrayLine({ copy }: { copy: PrayLineCopy }): JSX.Element | null {
 
   if (!hung) return null;
   const open = papers.find(({ id }) => id === chosen);
+  const change = (id: string, next: (paper: Paper) => Paper) => setPapers((list) => list.map((paper) => (paper.id === id ? next(paper) : paper)));
   return (
     <section className="mt-9" aria-labelledby="pray-line">
       <h2 id="pray-line" className={`${KR_BRAND} px-5`}>
@@ -82,7 +84,7 @@ export function PrayLine({ copy }: { copy: PrayLineCopy }): JSX.Element | null {
       <div ref={panelRef} className="mx-auto max-w-[560px] scroll-mb-40 px-5">
         {open === undefined ? null : (
           // 종이를 닫았다 다시 열어도 방금 더한 횟수가 남게 목록에 적는다. 놓인 차례는 그대로다.
-          <PrayPanel key={open.id} paper={open} copy={copy} onPrayed={(prayed) => setPapers((list) => list.map((paper) => (paper.id === open.id ? { ...paper, prayed } : paper)))} />
+          <PrayPanel key={open.id} paper={open} copy={copy} onPrayed={(prayed) => change(open.id, (paper) => ({ ...paper, prayed }))} onGone={() => change(open.id, ({ id, whom, prayed }) => ({ id, whom, prayed, folded: true, gone: true }))} />
         )}
       </div>
     </section>
@@ -114,9 +116,22 @@ function HungPaper({ paper, copy, pressed, onPress }: { paper: Paper; copy: Pray
 }
 
 /** 줄에서 누른 종이다. */
-function PrayPanel({ paper, copy, onPrayed }: { paper: Paper; copy: PrayLineCopy; onPrayed(count: number): void }): JSX.Element {
+function PrayPanel({ paper, copy, onPrayed, onGone }: { paper: Paper; copy: PrayLineCopy; onPrayed(count: number): void; /** 보는 사이에 내려갔다. */ onGone(): void }): JSX.Element {
   const { id, whom, folded } = paper;
-  const { count, done, trouble, sending, pray } = usePray({ id, target: { id }, prayed: paper.prayed, onPrayed });
+  const goneRef = useRef<HTMLParagraphElement>(null);
+  /** 누른 단추가 사라진 자리에서 초점이 길을 잃지 않게 한다. */
+  const leave = () => {
+    flushSync(onGone);
+    goneRef.current?.focus({ preventScroll: true });
+  };
+  const { count, done, trouble, sending, pray } = usePray({ id, target: { id }, prayed: paper.prayed, onPrayed, onGone: leave });
+  if (paper.gone) {
+    return (
+      <p ref={goneRef} tabIndex={-1} role="status" className={`${KR_LABEL} pt-3 text-center text-balance`}>
+        {copy.closed.down}
+      </p>
+    );
+  }
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3 pt-3">
       <div role="status" className="text-center">
@@ -134,9 +149,9 @@ function PrayPanel({ paper, copy, onPrayed }: { paper: Paper; copy: PrayLineCopy
         {done ? copy.pray.done : copy.pray.button}
       </Button>
       <p role="status" className={`${KR_CAPTION} text-center text-balance text-(--kr-text-muted)`}>
-        {trouble === "gone" ? copy.closed.down : trouble !== null ? copy.pray[trouble] : copy.pray.privacy}
+        {trouble === null || trouble === "gone" ? copy.pray.privacy : copy.pray[trouble]}
       </p>
-      {folded ? null : <WishReport target={{ id }} copy={copy.report} />}
+      {folded ? null : <WishReport target={{ id }} copy={copy.report} onGone={leave} />}
     </div>
   );
 }

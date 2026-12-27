@@ -13,7 +13,7 @@ export type WishReportCopy = (typeof copy)["report"];
 
 type Step = "closed" | "choosing" | "sending" | "hidden" | "checked" | "care" | "failed";
 
-export function WishReport({ target, copy }: { target: WishTarget; copy: WishReportCopy }): JSX.Element {
+export function WishReport({ target, copy, onGone }: { target: WishTarget; copy: WishReportCopy; /** 그사이 내려갔다. */ onGone(): void }): JSX.Element {
   const [step, setStep] = useState<Step>("closed");
   const boxRef = useRef<HTMLDivElement>(null);
   const choosing = step === "choosing" || step === "sending" || step === "failed";
@@ -32,7 +32,8 @@ export function WishReport({ target, copy }: { target: WishTarget; copy: WishRep
     if (step === "sending") return;
     setStep("sending");
     const hidden = await reportWish(target);
-    if (hidden === null) setStep("failed");
+    if (hidden === "gone") onGone();
+    else if (hidden === null) setStep("failed");
     else finish(hidden ? "hidden" : "checked");
   };
 

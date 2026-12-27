@@ -207,6 +207,16 @@ describe("받은 사람", () => {
     expect(document.activeElement?.textContent).toContain(copy.closed.down);
   });
 
+  it("신고하려던 소원지가 그사이 내려갔으면 내려갔다고 알린다", async () => {
+    await show(guest());
+    fakeServer({ "/report": 404 });
+    await press(copy.sheet.unfold);
+    await press(copy.report.open);
+    await press(copy.report.bad);
+    expect(seen()).toBe(`${copy.closed.down}${copy.closed.bell}`);
+    expect(document.activeElement?.textContent).toContain(copy.closed.down);
+  });
+
   it("펴서 건 소원지에만 다른 사람에게 보내기가 있다", async () => {
     await show(guest());
     await press(copy.sheet.unfold);

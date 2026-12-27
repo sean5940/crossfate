@@ -71,13 +71,43 @@ describe("같이 비는 소원지", () => {
     expect(seen()).not.toContain(copy.pray.first);
   });
 
-  it("그사이 내려간 종이면 다시 눌러 달라고 하지 않는다", async () => {
+  it("그사이 내려간 종이면 글과 단추를 치우고 내려갔다고만 알린다", async () => {
+    await line([OPENED, FOLDED]);
+    fakeServer({ "/pray": 404 });
+    const paper = /아빠 앞으로 건 소원/;
+    await press(paper);
+    expect(seen()).toContain(OPENED.body);
+    await press(copy.pray.button);
+    // 닫았다 다시 열어도 같다. 접어 둔 소원지라고 하지도 않는다.
+    for (const again of [false, true]) {
+      if (again) for (let n = 0; n < 2; n++) await press(paper);
+      expect(seen()).toContain(copy.closed.down);
+      expect(seen()).not.toContain(OPENED.body);
+      expect(seen()).not.toContain(copy.pray.failed);
+      expect(seen()).not.toContain(copy.line.folded);
+      for (const name of [copy.pray.button, copy.report.open]) expect(screen.queryByRole("button", { name })).toBeNull();
+    }
+    expect(document.querySelectorAll("li")).toHaveLength(2);
+  });
+
+  it("신고하려던 종이가 그사이 내려갔어도 다시 눌러 달라고 하지 않는다", async () => {
+    await line([OPENED]);
+    fakeServer({ "/report": 404 });
+    await press(/아빠 앞으로 건 소원/);
+    await press(copy.report.open);
+    await press(copy.report.bad);
+    expect(seen()).toContain(copy.closed.down);
+    expect(seen()).not.toContain(copy.report.failed);
+    expect(document.activeElement?.textContent).toBe(copy.closed.down);
+  });
+
+  it("단추가 사라진 자리의 초점은 안내로 옮긴다", async () => {
     await line([OPENED]);
     fakeServer({ "/pray": 404 });
     await press(/아빠 앞으로 건 소원/);
+    screen.getByRole("button", { name: copy.pray.button }).focus();
     await press(copy.pray.button);
-    expect(seen()).toContain(copy.closed.down);
-    expect(seen()).not.toContain(copy.pray.failed);
+    expect(document.activeElement?.textContent).toBe(copy.closed.down);
   });
 
   it("접힌 종이에는 글이 없다고 알리고 신고를 두지 않는다", async () => {
