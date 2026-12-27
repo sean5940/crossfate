@@ -1,3 +1,5 @@
+import { execFile } from "node:child_process";
+
 import { describe, expect, it, vi } from "vitest";
 
 import { d1Store } from "../../apps/web/lib/db/d1";
@@ -13,6 +15,8 @@ import {
   releaseRefundClaimSql,
   selectPurchaseSql,
 } from "./refund-adapters.mjs";
+
+vi.mock("node:child_process", async (original) => ({ ...(await original()), execFile: vi.fn() }));
 
 function jsonResponse(body, status = 200) {
   return new Response(JSON.stringify(body), { status });
@@ -174,6 +178,30 @@ describe("wrangler D1 어댑터", () => {
   it("success 가 거짓이면 던진다", async () => {
     const exec = vi.fn(async () => JSON.stringify([{ success: false, results: [] }]));
     await expect(createWranglerD1({ target: "local", exec }).findByPaymentId("pay-1")).rejects.toThrow();
+  });
+});
+
+describe("wrangler 를 실제로 부르는 함수", () => {
+  const SQL = "select '비밀스러운 소원' as body;";
+  const answerWith = (error, stdout) => execFile.mockImplementationOnce((_file, _args, _options, done) => done(error, stdout));
+  const failed = () => createWranglerD1({ target: "local" }).query(SQL).then(() => null, (error) => error);
+
+  it("기록 파일을 남기지 않게 하고 나머지 환경은 그대로 넘긴다", async () => {
+    answerWith(null, JSON.stringify([{ success: true, results: [] }]));
+    await createWranglerD1({ target: "local" }).query(SQL);
+    expect(execFile.mock.lastCall[2].env).toEqual({ ...process.env, WRANGLER_WRITE_LOGS: "false", npm_config_logs_max: "0" });
+  });
+
+  it("실패하면 wrangler 가 적은 까닭을 옮기고 문장은 싣지 않는다", async () => {
+    const thrown = Object.assign(new Error(`Command failed: npx wrangler --command ${SQL}`), { code: 1 });
+    answerWith(thrown, JSON.stringify({ error: { text: `no such table: bell_paid_wishes in ${SQL}` } }));
+    const told = await failed();
+    expect(told.message).toBe("wrangler 가 실패했다: no such table: bell_paid_wishes in (문장 생략)");
+    expect(told.cause).toBeUndefined();
+    for (const stdout of ["", `깨진 출력 ${SQL}`, "{}"]) {
+      answerWith(thrown, stdout);
+      expect((await failed()).message).toBe("wrangler 가 실패했다: 종료 코드 1");
+    }
   });
 });
 

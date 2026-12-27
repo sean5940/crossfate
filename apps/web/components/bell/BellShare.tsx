@@ -12,6 +12,7 @@ import type { BellShareCopy } from "@/content/bell";
 import { bellPreviewSrc } from "@/lib/bell/art";
 import { fillBell } from "@/lib/bell/fill";
 import { piecesOf } from "@/lib/bell/pieces";
+import { tagShareUrl } from "@/lib/traffic/share-tag";
 
 /** 넘기는 주소다. 표지는 착지 기록이 이미 받는 두 가지만 붙인다. */
 function shareUrl(pageUrl: string, name: "n" | "w", value: number): string {
@@ -75,6 +76,7 @@ export function ShareLink({
   quiet,
   uxKeys,
   note,
+  tagged = false,
 }: {
   copy: Pick<BellShareCopy, "copy" | "copied" | "copyFailed">;
   label: string;
@@ -87,8 +89,10 @@ export function ShareLink({
   uxKeys: { pass: string; copy: string };
   /** 보내는 단추 바로 아래에 작게 적는 글 */
   note?: string;
+  /** 나가는 주소에 보낸 수단의 표지를 붙인다. 주소에 표지를 미리 붙여 둔 화면은 쓰지 않는다. */
+  tagged?: boolean;
 }): JSX.Element {
-  const { canSend, opening, send, copyLink, notice } = useSendLink({ url, text, image, kakaoKey });
+  const { canSend, opening, send, copyLink, notice } = useSendLink({ url, text, image, kakaoKey, tag: tagged ? tagShareUrl : undefined });
 
   return (
     <div className="grid gap-2">

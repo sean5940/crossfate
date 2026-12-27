@@ -14,6 +14,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { cookies } from "next/headers";
 
 import { READING_RETENTION_YEARS } from "./db/retention";
+import { WISH_ERASE_AT } from "./wish/product";
 
 const PREFIX = "own_";
 
@@ -86,13 +87,17 @@ export async function isOwner(id: string): Promise<boolean> {
  * 이름이 정확히 `own_<id>` 인 항목만 보고 같은 이름이 여럿이면 하나라도 맞으면 참이다.
  */
 export async function isOwnerInCookieHeader(id: string, header: string | null): Promise<boolean> {
+  return hasToken(`${PREFIX}${id}`, id, header);
+}
+
+/** 이름이 `name` 인 쿠키 가운데 `subject` 의 서명과 같은 것이 있는가. */
+async function hasToken(name: string, subject: string, header: string | null): Promise<boolean> {
   if (!header) return false;
-  const name = `${PREFIX}${id}`;
   for (const part of header.split(";")) {
     const trimmed = part.trim();
     const eq = trimmed.indexOf("=");
     if (eq < 0 || trimmed.slice(0, eq) !== name) continue;
-    if (await verifyToken(id, trimmed.slice(eq + 1))) return true;
+    if (await verifyToken(subject, trimmed.slice(eq + 1))) return true;
   }
   return false;
 }
@@ -134,4 +139,22 @@ export async function ownershipSetCookieValue(id: string): Promise<string | null
 
 export async function revokeOwnership(id: string): Promise<void> {
   (await cookies()).delete(`${PREFIX}${id}`);
+}
+
+/** 1,000원 소원지를 쓴 브라우저의 쿠키다. `own_` 으로 시작하면 내 자리가 결과 아이디로 읽으므로 앞에 이름을 더 붙인다. */
+const WISH_PREFIX = "wish_own_";
+/** 결과 아이디의 서명과 겹치지 않게 앞에 붙인다. */
+const wishSubject = (id: string) => `wish:${id}`;
+
+/** 소원지의 소유 쿠키를 `Set-Cookie` 헤더 값 한 줄로 만든다. 글을 지우는 날까지 둔다. 열쇠가 없으면 null 이다. */
+export async function wishSetCookieValue(id: string, now: Date): Promise<string | null> {
+  const key = secret();
+  if (!key) return null;
+  const maxAge = Math.max(0, Math.floor((WISH_ERASE_AT.getTime() - now.getTime()) / 1000));
+  return `${WISH_PREFIX}${id}=${await sign(wishSubject(id), key)}; Max-Age=${maxAge}; Path=/; HttpOnly; Secure; SameSite=Lax`;
+}
+
+/** Cookie 헤더에 이 소원지의 맞는 소유 쿠키가 있는가. */
+export async function ownsWish(id: string, header: string | null): Promise<boolean> {
+  return hasToken(`${WISH_PREFIX}${id}`, wishSubject(id), header);
 }

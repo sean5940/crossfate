@@ -55,10 +55,12 @@
     { "binding": "CRAWL", "dataset": "crossfate_crawl" }
   ],
   // 종 만들기와 소원지 걸기를 접속 주소마다 1분에 60번까지만 받는다(server/bell/guard.ts).
+  // PRAY_GUARD 는 같이 빌기를 접속 주소와 종이 한 장마다 1분에 5번까지만 받는다.
   // 이 바인딩은 환경이 물려받지 않아 env.dev·env.preview 에도 적는다.
   // namespace_id 가 같으면 Worker 가 달라도 한 통에 센다. 개발 서버의 시험이 운영의 몫을 쓰지 않게 번호를 나눈다.
   "ratelimits": [
-    { "name": "BELL_GUARD", "namespace_id": "3301", "simple": { "limit": 60, "period": 60 } }
+    { "name": "BELL_GUARD", "namespace_id": "3301", "simple": { "limit": 60, "period": 60 } },
+    { "name": "PRAY_GUARD", "namespace_id": "3304", "simple": { "limit": 5, "period": 60 } }
   ],
   // 배포 뒤 대시보드에서 켠 값을 코드가 다시 덮지 않도록 둔다.
   // ENABLED_LOCALES·GLOBAL_LAUNCH·GLOBAL_SALES 세 값은 여기에 vars 로 박지 않고 대시보드나 배포 때 넣는다.
@@ -88,7 +90,8 @@
         }
       ],
       "ratelimits": [
-        { "name": "BELL_GUARD", "namespace_id": "3302", "simple": { "limit": 60, "period": 60 } }
+        { "name": "BELL_GUARD", "namespace_id": "3302", "simple": { "limit": 60, "period": 60 } },
+        { "name": "PRAY_GUARD", "namespace_id": "3305", "simple": { "limit": 5, "period": 60 } }
       ]
     },
     // 자동 배포(S6)의 미리보기 Worker. 운영 Worker 의 버전 미리보기가 아니라 따로 둔 Worker 다(ADR-0043 2.4).
@@ -110,7 +113,8 @@
         }
       ],
       "ratelimits": [
-        { "name": "BELL_GUARD", "namespace_id": "3303", "simple": { "limit": 60, "period": 60 } }
+        { "name": "BELL_GUARD", "namespace_id": "3303", "simple": { "limit": 60, "period": 60 } },
+        { "name": "PRAY_GUARD", "namespace_id": "3306", "simple": { "limit": 5, "period": 60 } }
       ]
     }
   }

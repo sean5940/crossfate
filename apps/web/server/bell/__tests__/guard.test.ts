@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { tooMany, visitorNetwork, type RateLimiter } from "../guard";
+import { praysTooOften, tooMany, visitorNetwork, type RateLimiter } from "../guard";
 
 vi.mock("@opennextjs/cloudflare", () => ({
   getCloudflareContext: () => {
@@ -35,7 +35,8 @@ describe("접속 주소를 세는 열쇠", () => {
     const limit = vi.fn<RateLimiter["limit"]>(async () => ({ success: true }));
     await tooMany(from("203.0.113.7"), "wish", { limit });
     await tooMany(from("2001:db8:1:2:3:4:5:6"), "room", { limit });
-    expect(limit.mock.calls).toEqual([[{ key: "wish:203.0.113.7" }], [{ key: "room:2001:db8:1:2" }]]);
+    await praysTooOften(from("203.0.113.7"), "wishid000001", { limit });
+    expect(limit.mock.calls).toEqual([[{ key: "wish:203.0.113.7" }], [{ key: "room:2001:db8:1:2" }], [{ key: "pray:203.0.113.7:wishid000001" }]]);
   });
 });
 
@@ -60,8 +61,11 @@ it("운영·개발·미리보기 Worker 가 같은 한도를 서로 다른 통�
   // wrangler.jsonc 는 줄 머리 주석만 쓴다.
   const text = readFileSync(new URL("../../../wrangler.jsonc", import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, "");
   const { ratelimits, env, ...rest } = JSON.parse(text) as { ratelimits: unknown; env: Record<string, { ratelimits?: unknown }> };
-  const guard = (namespace_id: string) => [{ name: "BELL_GUARD", namespace_id, simple: { limit: 60, period: 60 } }];
-  expect([ratelimits, env.dev?.ratelimits, env.preview?.ratelimits]).toEqual([guard("3301"), guard("3302"), guard("3303")]);
+  const guard = (bell: string, pray: string) => [
+    { name: "BELL_GUARD", namespace_id: bell, simple: { limit: 60, period: 60 } },
+    { name: "PRAY_GUARD", namespace_id: pray, simple: { limit: 5, period: 60 } },
+  ];
+  expect([ratelimits, env.dev?.ratelimits, env.preview?.ratelimits]).toEqual([guard("3301", "3304"), guard("3302", "3305"), guard("3303", "3306")]);
   // 두 스위치를 여기 적으면 배포할 때마다 비밀값과 부딪힌다. 켜고 끄는 일은 비밀값으로만 한다.
   expect(JSON.stringify([rest, env])).not.toMatch(/BELL_WISH_LINE|BELL_TOGETHER/);
 });
