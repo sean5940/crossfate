@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// 대만 달력의 답은 번체 글에만 있는 칸이고 한국과 답이 다른 날에만 보인다. 두 언어의 글은 아직 없어 틀은 영어 것을 빌린다.
+// 대만 달력의 답은 번체 글에만 있는 칸이고 한국과 답이 다른 날에만 보인다. 견줄 글자가 짧게 틀은 영어 것을 빌리고 끝에서 번체의 글로 한 번 더 본다.
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -52,6 +52,12 @@ describe("대만 달력의 답 한 줄", () => {
     expect(plain).toContain("17");
     expect(plain).not.toContain("16");
   });
+});
+
+it("번체의 글에서 「음력」 은 줄마다 한 번만 나온다", () => {
+  const { date } = dateToolCopy("zh-hant");
+  const answers = draw({ locale: "zh-hant", tool: lunarCopy("zh-hant").tool, date }, "2026", "10", "17");
+  expect(answers.at(-1)).toContain("\u7167\u53f0\u7063\u7684\u8fb2\u66c6\uff0c\u662f2026\u5e749\u67088\u65e5\u3002");
 });
 
 it("범위를 벗어난 해는 화면에 적는 꼴로 되돌려 보인다", () => {

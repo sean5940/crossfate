@@ -5,6 +5,8 @@ import { screenMessages } from "@/lib/i18n/stretch";
 import en from "./copy/en.json";
 import ja from "./copy/ja.json";
 import ko from "./copy/ko.json";
+import th from "./copy/th.json";
+import zhHant from "./copy/zh-hant.json";
 
 type KoTool = (typeof ko)["tool"];
 
@@ -18,7 +20,7 @@ export interface LunarFaqItem {
   source?: { title: string; url: string };
 }
 
-const COPY: Readonly<Record<LunarLocale, LunarCopy>> = screenMessages({ ko, en, ja });
+const COPY: Readonly<Record<LunarLocale, LunarCopy>> = screenMessages({ ko, en, ja, "zh-hant": zhHant, th });
 
 export function lunarCopy(locale: LunarLocale): LunarCopy {
   return COPY[locale];

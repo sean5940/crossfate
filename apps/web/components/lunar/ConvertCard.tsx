@@ -75,11 +75,14 @@ function answerText(words: LunarWords, answer: Answer): { lead: string; text: st
   return { lead: convert.ifSolar, text: standalone(fullLunarName(words, answer.lunar)) };
 }
 
-/** 대만 달력의 답이 다를 때 답 아래에 적는 한 줄이다. 글(`taiwan`)은 번체에만 있다. */
+/** 번체의 음력 날짜 앞에 붙는 「음력」 이라는 말이다. */
+const LUNAR_PREFIX = /^\u8fb2\u66c6/;
+
+/** 대만 달력의 답이 다를 때 답 아래에 적는 한 줄이다. 글(`taiwan`)은 번체에만 있고 「대만의 음력으로는」 이라고 시작해 날짜 앞의 「음력」 은 뗀다. */
 function taiwanText(words: LunarWords, answer: Answer): string | null {
   const { taiwan } = words.tool.convert;
   if (taiwan === undefined || answer.chinese === null) return null;
-  return fmt(taiwan, { date: answer.way === "solar" ? fullLunarName(words, answer.chinese) : fullDayName(words, answer.chinese) });
+  return fmt(taiwan, { date: answer.way === "solar" ? fullLunarName(words, answer.chinese).replace(LUNAR_PREFIX, "") : fullDayName(words, answer.chinese) });
 }
 
 /** 넣는 대로 바로 답한다. 답은 숫자 자판에 가리지 않게 칸 바로 아래에 둔다. */
