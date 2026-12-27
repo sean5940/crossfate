@@ -182,8 +182,8 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   newyear_tojeong: (page, locale) => ({ ...headed(page, locale), art: { kind: "book" } }),
   newyear_family: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: ["tiger", "rabbit", "goat"] } }),
   newyear_ddi_index: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: ["horse", "goat", "ox"] } }),
-  newyear_card: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: ["goat"] } }),
-  newyear_greetings: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: ["goat"] } }),
+  newyear_card: greetingCard,
+  newyear_greetings: greetingCard,
   newyear_ddi: (page, locale) => ({ ...headed(page, locale), art: { kind: "ddi", slugs: DDI_SLUGS.filter((slug) => slug === page.slug) } }),
   date_tool: (page, locale) => {
     const tool = DATE_TOOL_ENTRIES.find((entry) => entry.tool === page.slug)?.tool;
@@ -309,6 +309,12 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   guide_index: (page, locale) => ({ file: fileOf(page), title: publicPageTitle(page, locale), art: { kind: "book" } }),
   guide: (page, locale) => ({ file: fileOf(page), title: guideCardTitle(publicPageTitle(page, locale), locale), art: { kind: "book" } }),
 };
+
+/** 연하장과 인사말 쪽의 그림이다. 번체는 저장소의 그림 글꼴에 제목의 글자(\u8cc0\u5361\u88fd\u4f5c\u5feb\u6a02)가 없어 그 언어의 기본 그림을 쓴다. */
+function greetingCard(page: PublicPage, locale: SiteLocale): ShareCard {
+  if (locale === "zh-hant") return defaultShareCard(locale);
+  return { ...headed(page, locale), art: { kind: "ddi", slugs: ["goat"] } };
+}
 
 /** 제사 쪽마다의 그림이다. 상에는 이름을 적지 않아도 갈리는 음식만 놓는다. */
 const JESA_ART: Readonly<Record<JesaPageKind, ShareCard["art"]>> = {
