@@ -16,6 +16,7 @@
     "./hangul-name/en": "./src/hangul-name/en.ts",
     "./hangul-name/ja": "./src/hangul-name/ja.ts",
     "./hangul-name/rude": "./src/hangul-name/rude.ts",
+    "./hangul-name/th": "./src/hangul-name/th.ts",
     "./hangul-name/zh": "./src/hangul-name/zh.ts",
     "./jibang": "./src/jibang/index.ts",
     "./korean-name": "./src/korean-name/index.ts",
