@@ -51,7 +51,7 @@ const answer = (id: number): string => `https://www.korean.go.kr/front/onlineQna
 export function sourceUrls(locale: WhatToCallLocale): readonly string[] {
   return [
     `https://krdict.korean.go.kr/${locale === "ja" ? "jpn" : "eng"}/`,
-    answer(328091),
+    answer(339615),
     answer(334872),
     answer(320324),
     answer(324430),
