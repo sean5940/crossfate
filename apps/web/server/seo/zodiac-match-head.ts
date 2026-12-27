@@ -60,7 +60,7 @@ export async function zodiacMatchJsonLd(target: Target, locale: ZodiacMatchLocal
   const name = publicPageHeading(page, locale);
   const parent = target === null ? undefined : { page: pageOf(null), name: zodiacMatchUi(locale).title };
   return [
-    webPageJsonLdBlock(page, locale, await descriptionOf(target, locale), name, ZODIAC_MATCH_UPDATED),
+    webPageJsonLdBlock(page, locale, await descriptionOf(target, locale), name, ZODIAC_MATCH_UPDATED[locale]),
     breadcrumbJsonLdBlock(page, locale, frameCopy(locale).brand, name, parent),
   ].filter((block) => block !== null);
 }

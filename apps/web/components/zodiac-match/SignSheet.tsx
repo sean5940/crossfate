@@ -9,6 +9,7 @@ import { tiesOf, type ZodiacTie } from "@crossfate/engines/zodiac-match";
 import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { SobanRing, type RingLine, type RingThread } from "@/components/newyear/SobanRing";
+import { PairText, PairTitle } from "@/components/pair-match/PairText";
 import { Link } from "@/components/ui/Link";
 import { Patch, PatchGrid, patchClass } from "@/components/ui/Patch";
 import { loadZodiacHub, zodiacMatchUi } from "@/content/zodiac-match";
@@ -70,9 +71,11 @@ export async function SignSheet({ locale, slug }: { locale: ZodiacMatchLocale; s
       <div className="grid grid-cols-[minmax(0,1fr)] gap-10">
         <div className="grid gap-x-8 min-[1100px]:grid-cols-[minmax(0,480fr)_minmax(0,432fr)] min-[1100px]:grid-rows-[auto_1fr]">
           <div>
-            <h1 className={KR_DISPLAY}>{signHeadText(locale, slug).heading}</h1>
+            <h1 className={KR_DISPLAY}>
+              <PairText text={signHeadText(locale, slug).heading} locale={locale} />
+            </h1>
             <p data-ux-key={signKey("lead")} className={`${KR_BODY} mt-2`}>
-              {joinText(locale, lead)}
+              <PairText text={joinText(locale, lead)} locale={locale} />
             </p>
           </div>
           <div data-cf-template="" className="min-[1100px]:col-start-2 min-[1100px]:row-span-2 min-[1100px]:row-start-1">
@@ -92,11 +95,15 @@ export async function SignSheet({ locale, slug }: { locale: ZodiacMatchLocale; s
           <PatchGrid columns={1} className="mt-5 self-start min-[600px]:grid-cols-2 min-[1100px]:grid-cols-1">
             <Patch tone="kr-yeonssuk">
               <h2 className={KR_BRAND}>{page.best}</h2>
-              <p className={`${KR_BODY} mt-1`}>{best}</p>
+              <p className={`${KR_BODY} mt-1`}>
+                <PairText text={best} locale={locale} />
+              </p>
             </Patch>
             <Patch tone="kr-yeonjjok">
               <h2 className={KR_BRAND}>{page.careful}</h2>
-              <p className={`${KR_BODY} mt-1`}>{joinText(locale, careful)}</p>
+              <p className={`${KR_BODY} mt-1`}>
+                <PairText text={joinText(locale, careful)} locale={locale} />
+              </p>
             </Patch>
           </PatchGrid>
         </div>
@@ -196,13 +203,17 @@ function OtherSign({
       <PairScene a={host} b={branch} names={names.full} label={sceneLabel(locale, ui.scene, names, host, branch)} eager={branch < 1} />
       <div className="max-w-[640px] p-5 min-[1100px]:p-0">
         <h2 id={`${slug}-title`} className={KR_HEADLINE}>
-          {fmt(ui.pairHeading, pairVars(names, host, branch))}
+          <PairText text={fmt(ui.pairHeading, pairVars(names, host, branch))} locale={locale} />
         </h2>
         <p data-cf-template="" className={`${KR_LABEL} mt-1 text-(--kr-text-muted)`}>
           {tieText(words, ties.length === 0 ? ["none"] : ties)} · {gapShortText({ gap: ui.gapShort, same: ui.gapSameShort }, host, branch)}
         </p>
-        <h3 className={`${KR_BRAND} mt-3`}>{eye.title}</h3>
-        <p className={`${KR_BODY} mt-1`}>{joinText(locale, eye.body)}</p>
+        <h3 className={`${KR_BRAND} mt-3`}>
+          <PairTitle text={eye.title} locale={locale} />
+        </h3>
+        <p className={`${KR_BODY} mt-1`}>
+          <PairText text={joinText(locale, eye.body)} locale={locale} />
+        </p>
         <p data-cf-template="" className="mt-2 flex flex-wrap gap-x-5">
           {/* 자리까지 가는 주소는 브라우저가 스스로 열어야 닿은 자리에 테두리가 켜진다. */}
           {links.map(({ href, text }) => (

@@ -10,8 +10,10 @@ import type { RingKey, ZodiacHub, ZodiacHubText, ZodiacUi, ZodiacWord, ZodiacWor
 import uiEn from "./ui/en.json";
 import uiJa from "./ui/ja.json";
 import uiKo from "./ui/ko.json";
+import uiTh from "./ui/th.json";
+import uiZhHant from "./ui/zh-hant.json";
 
-const UI: Readonly<Record<ZodiacMatchLocale, ZodiacUi>> = { ko: uiKo, en: uiEn, ja: uiJa };
+const UI: Readonly<Record<ZodiacMatchLocale, ZodiacUi>> = { ko: uiKo, en: uiEn, ja: uiJa, "zh-hant": uiZhHant, th: uiTh };
 
 /** 글 파일이 부르는 이름을 계산이 부르는 이름으로 옮긴다. 글 파일은 신년 띠 화면의 열쇠(`DdiTie`)를 따른다. */
 export const TIE_OF = {
@@ -50,10 +52,18 @@ const HUB: Readonly<Record<ZodiacMatchLocale, () => Promise<{ default: unknown }
   ko: () => import("./hub/ko.json"),
   en: () => import("./hub/en.json"),
   ja: () => import("./hub/ja.json"),
+  "zh-hant": () => import("./hub/zh-hant.json"),
+  th: () => import("./hub/th.json"),
 };
 
 /** 글을 마지막으로 고친 날이다. 화면과 구조화 데이터가 함께 읽는다. */
-export const ZODIAC_MATCH_UPDATED = "2026-12-25";
+export const ZODIAC_MATCH_UPDATED: Readonly<Record<ZodiacMatchLocale, string>> = {
+  ko: "2026-12-25",
+  en: "2026-12-25",
+  ja: "2026-12-25",
+  "zh-hant": "2026-12-28",
+  th: "2026-12-28",
+};
 
 export function zodiacMatchUi(locale: ZodiacMatchLocale): ZodiacUi {
   return UI[locale];

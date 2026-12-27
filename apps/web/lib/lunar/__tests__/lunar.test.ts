@@ -10,12 +10,12 @@ import { fmt } from "@/i18n/format";
 import { LUNAR_LOCALES, type LunarLocale } from "@/i18n/lunar-locales";
 import { todayInKorea } from "@/lib/date-tools/today";
 
-import { readInput, shownDay } from "../convert";
+import { lunarInputYear, readInput, shownDay } from "../convert";
 import { isInApp, kakaoOpenUrl, lunarDevice } from "../device";
 import { FAMILY_KEY, FAMILY_MAX, parseFamily, readFamily, writeFamily, type HomeDate } from "../family";
 import { faqVars } from "../faq";
 import { eventsByYear, homeEvents, homeFeedDays, lunarFeedText, peopleCount, singleFeedDays } from "../schedule";
-import { dayName, eventTitle, fullDate, shortDay, type LunarWords } from "../words";
+import { dayName, eventTitle, fullDate, fullDayName, fullLunarName, shortDay, yearName, type LunarWords } from "../words";
 import { comingLeapYear, hasNoLeap, tenYears, tenYearsOf } from "../years";
 
 // 쉰다섯 해를 네 날씩 다시 세는 시험이 있다.
@@ -23,7 +23,7 @@ vi.setConfig({ testTimeout: 60_000 });
 
 const TODAY = "2026-12-25";
 const PLAIN = { leapRule: "plain", eve: false } as const;
-const wordsOf = (locale: LunarLocale): LunarWords => ({ tool: lunarCopy(locale).tool, date: dateToolCopy(locale).date });
+const wordsOf = (locale: LunarLocale): LunarWords => ({ locale, tool: lunarCopy(locale).tool, date: dateToolCopy(locale).date });
 const ko = wordsOf("ko");
 
 const home = (id: number, over: Partial<HomeDate> = {}): HomeDate => ({
@@ -202,7 +202,7 @@ describe("해마다 묶기와 이름", () => {
   });
 
   it("짧은 날짜는 언어의 꼴로 적는다", () => {
-    expect(LUNAR_LOCALES.map((locale) => shortDay(wordsOf(locale), "2027-09-15"))).toEqual(["9.15", "Sep 15", "9.15"]);
+    expect(LUNAR_LOCALES.map((locale) => shortDay(wordsOf(locale), "2027-09-15"))).toEqual(["9.15", "Sep 15", "9.15", "9/15", "15/9"]);
   });
 });
 
@@ -235,8 +235,9 @@ describe("묻고 답하기의 날짜", () => {
   it.each(LUNAR_LOCALES)("%s: 글이 셈한 값을 모두 쓰고 해를 손으로 적지 않는다", (locale) => {
     const raw = lunarFaq(locale).map(({ a }) => a).join("\n");
     for (const key of Object.keys(faqVars(wordsOf(locale), TODAY))) expect(raw, key).toContain(`{${key}}`);
-    // 남은 해는 한국과 중국이 갈린 2026년 하나다. 아래 시험이 다시 센다.
-    expect([...new Set(raw.match(/(?:19|20)\d\d/g))]).toEqual(["2026"]);
+    // 남은 해는 한국과 중국이 갈린 2026년이다. 태국어는 불기로 적고 번체는 윤달이 갈린 두 해도 적는다. 아래 시험이 다시 센다.
+    const years = locale === "th" ? ["2569"] : locale === "zh-hant" ? ["2026", "2012", "2017"] : ["2026"];
+    expect([...new Set(raw.match(/(?:19|20|2[45])\d\d/g))]).toEqual(years);
     expect(answers(locale, TODAY).join("\n")).not.toMatch(/\{\w+\}/);
   });
 
@@ -262,20 +263,83 @@ describe("묻고 답하기의 날짜", () => {
     const [korea, china] = ["2026-10-17", "2026-10-16"];
     for (const locale of LUNAR_LOCALES) {
       const words = wordsOf(locale);
-      const text = answers(locale, TODAY).find((answer) => answer.includes("2026")) ?? "";
-      const monthDay = (key: string) => fullDate(words, key).replace(/^2026年|^2026년 |, 2026$/, "");
+      const text = answers(locale, TODAY).find((answer) => answer.includes(locale === "th" ? "2569" : "2026")) ?? "";
+      const monthDay = (key: string) => fullDate(words, key).replace(/^2026年|^2026년 |, 2026$| พ\.ศ\. 2569$/, "");
       expect(text.indexOf(monthDay(korea)), locale).toBeGreaterThan(-1);
       expect(text.indexOf(monthDay(china)), locale).toBeGreaterThan(text.indexOf(monthDay(korea)));
     }
   });
 });
 
-describe("세 언어의 글", () => {
+it("2012년과 2017년은 한국과 대만의 윤달이 다르다", () => {
+  const lunarOf = (year: string, month: string, day: string) => {
+    const reading = readInput({ year, month, day, leap: false });
+    const solar = reading.kind === "answers" ? reading.answers.find((answer) => answer.way === "solar") : undefined;
+    return [solar?.lunar, solar?.chinese].map((found) => found && [found.month, found.leap]);
+  };
+  // 한국은 2012년 윤3월과 2017년 윤5월, 대만은 2012년 윤4월과 2017년 윤6월이다.
+  expect(lunarOf("2012", "5", "1")).toEqual([[3, true], [4, false]]);
+  expect(lunarOf("2012", "6", "1")).toEqual([[4, false], [4, true]]);
+  expect(lunarOf("2017", "7", "1")).toEqual([[5, true], [6, false]]);
+  expect(lunarOf("2017", "8", "1")).toEqual([[6, false], [6, true]]);
+});
+
+describe("언어마다의 글", () => {
   it.each(LUNAR_LOCALES)("%s: 제목은 찾는 말로 시작하고 이모지가 없다", (locale) => {
     const copy = lunarCopy(locale);
-    const first = { ko: "음력 양력 변환", en: "Korean Lunar Birthday", ja: "韓国の旧暦" }[locale];
+    const first = { ko: "음력 양력 변환", en: "Korean Lunar Birthday", ja: "韓国の旧暦", "zh-hant": "\u97d3\u570b\u8fb2\u66c6\u751f\u65e5", th: "แปลงวันเกิดจันทรคติเกาหลี" }[locale];
     expect(copy.seo.title.startsWith(first)).toBe(true);
     expect(JSON.stringify(copy)).not.toMatch(/\p{Extended_Pictographic}/u);
     expect(standalone(dayName(wordsOf(locale), "2027-09-15"))).not.toContain("{");
+  });
+});
+
+describe("태국어와 번체의 해", () => {
+  const th = wordsOf("th");
+  const read = (year: string, locale: string) => readInput({ year: lunarInputYear(year, locale), month: "9", day: "7", leap: false });
+
+  it("태국어 날짜는 불기로 적고 서기를 적는 표시가 남지 않는다", () => {
+    for (const shown of [fullDate(th, "2027-02-07"), fullDayName(th, "2027-02-07")]) {
+      expect(shown).toContain("พ.ศ. 2570");
+      expect(shown).not.toMatch(/ค\.ศ\.|2027/);
+    }
+    expect(yearName(th, 2027)).toBe("2570");
+    expect(fullLunarName(th, { year: 2027, month: 1, day: 1, leap: false })).toContain("2570");
+    expect(fullDate(wordsOf("zh-hant"), "2027-02-07")).toContain("2027");
+  });
+
+  it("묻고 답하기의 해도 불기다", () => {
+    const [shown, western] = [faqVars(th, TODAY), faqVars(wordsOf("zh-hant"), TODAY)];
+    for (const name of ["first", "last", "leapPrev", "leapNext", "twiceYear", "noneYear"] as const) expect(shown[name] - western[name], name).toBe(543);
+    expect(shown.clampYears.match(/\d{4}/g)?.map((year) => Number(year) - 543)).toEqual(western.clampYears.match(/\d{4}/g)?.map(Number));
+  });
+
+  it("불기와 민국 해로 넣어도 서기로 넣은 것과 같은 답이다", () => {
+    expect(read("2537", "th")).toEqual(read("1994", "th"));
+    expect(read("083", "zh-hant")).toEqual(read("1994", "zh-hant"));
+    expect(read("1994", "th").kind).toBe("answers");
+  });
+
+  it("너무 앞선 불기에는 끝나는 해가 아니라 시작하는 해를 답한다", () => {
+    for (const year of ["2101", "2440", "2442", "2443", "2454"]) expect(read(year, "th"), year).toMatchObject({ kind: "error", error: "early" });
+    for (const year of ["2051", "2100", "2594", "2700"]) expect(read(year, "th"), year).toMatchObject({ kind: "error", error: "late" });
+    // 불기를 쓰지 않는 언어의 답은 그대로다.
+    expect(read("2440", "zh-hant")).toMatchObject({ kind: "error", error: "late" });
+  });
+
+  it("번체의 전화 달력 제목에는 한국 음력이라고 적는다", () => {
+    const zh = wordsOf("zh-hant");
+    const [single] = singleFeedDays(zh, { month: 7, day: 26, leap: false }, PLAIN, TODAY);
+    expect(single?.summary).toBe("\u97d3\u570b\u8fb2\u66c67\u670826\u65e5");
+    const family = [home(0, { name: "A", month: 7, day: 26 })];
+    expect(values(feed(zh, family), "SUMMARY:")[0]).toBe("A\u7684\u751f\u65e5\uff08\u97d3\u570b\u8fb2\u66c67/26\uff09");
+    // 번호가 바뀌면 이미 넣은 사람의 달력에 같은 날이 둘이 된다.
+    expect(values(feed(zh, family), "UID:")).toEqual(values(feed(ko, family), "UID:"));
+  });
+
+  it("전화 달력에 넣는 날짜는 서기 그대로다", () => {
+    const starts = values(feed(th, [home(1)]), "DTSTART;VALUE=DATE:");
+    expect(starts).toEqual(values(feed(wordsOf("en"), [home(1)]), "DTSTART;VALUE=DATE:"));
+    expect(starts.length).toBeGreaterThan(0);
   });
 });

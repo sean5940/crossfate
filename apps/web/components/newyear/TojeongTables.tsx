@@ -7,7 +7,11 @@ import { DigitType } from "@/components/newyear/GuaDigits";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { fillCopy } from "@/components/newyear/newyear-copy";
 import { PrintButton } from "@/components/newyear/PrintButton";
+import { HeadingText } from "@/components/ui/HeadingText";
 import type { TojeongCopy } from "@/content/tojeong";
+import type { NewyearLocale } from "@/i18n/newyear-locales";
+import { listComma } from "@/lib/i18n/word-gap";
+import { shownYear } from "@/server/newyear/shown-year";
 import type { TojeongPageView, TojeongStep } from "@/server/newyear/tojeong-page";
 
 const key = (name: string) => `ux.newyear_tojeong.01.${name}`;
@@ -27,11 +31,13 @@ const fill = (template: string, values: Readonly<Record<string, string | number>
   fillCopy(template, Object.fromEntries(Object.entries(values).map(([name, value]) => [name, String(value)])));
 
 export function TojeongTables({
+  locale,
   copy: { table: copy },
   view,
   printUrl,
   className,
 }: {
+  locale: NewyearLocale;
   copy: TojeongCopy;
   view: TojeongPageView;
   /** 종이에 적을 이 쪽의 주소다. 앞의 `https://` 는 뺀다. */
@@ -41,16 +47,22 @@ export function TojeongTables({
   const { table, example, total, absentMiddle } = view;
   const { basis, steps, gua } = example;
   const born = { ...basis.lunarBirth };
+  const bornYear = shownYear(locale, born.year);
   return (
     <KrPiece className={`${className ?? ""} print:p-0 print:outline-0`}>
       <div id="tojeong-table" data-print-area="" className="scroll-mt-4">
-        <h2 className={KR_HEADLINE}>{copy.title}</h2>
-        <p className={`${KR_BODY} mt-2 max-w-[640px] print:text-[12px] print:leading-[18px]`}>{fill(copy.lead, { year: born.year, month: born.month, day: born.day })}</p>
+        <h2 className={KR_HEADLINE}>
+          <HeadingText text={copy.title} locale={locale} />
+        </h2>
+        <p className={`${KR_BODY} mt-2 max-w-[640px] print:text-[12px] print:leading-[18px]`}>
+          <HeadingText text={fill(copy.lead, { year: bornYear, month: born.month, day: born.day })} locale={locale} />
+        </p>
 
         <div className="mt-6 grid gap-8 min-[1100px]:grid-cols-2 min-[1100px]:gap-x-10 print:mt-3 print:grid-cols-[minmax(0,8fr)_minmax(0,5fr)] print:gap-x-6 print:gap-y-2">
           <Step
+            locale={locale}
             title={copy.upper.title}
-            text={fill(copy.upper.text, { number: table.taeseNumber, year: born.year, age: basis.koreanAge })}
+            text={fill(copy.upper.text, { number: table.taeseNumber, year: bornYear, age: basis.koreanAge })}
             formula={formulaText(copy, steps.upper)}
             digit={steps.upper.digit}
           >
@@ -76,7 +88,7 @@ export function TojeongTables({
                       <span className="flex flex-wrap gap-x-3 min-[1100px]:px-2 print:gap-x-1">
                         {years.map((year) => (
                           <span key={year} className={year === born.year ? "font-bold underline underline-offset-4" : ""}>
-                            {year}
+                            {shownYear(locale, year)}
                           </span>
                         ))}
                       </span>
@@ -89,6 +101,7 @@ export function TojeongTables({
           </Step>
 
           <Step
+            locale={locale}
             title={copy.middle.title}
             text={fill(copy.middle.text, { month: born.month, length: basis.birthMonthDays, number: basis.wolgeon.number })}
             formula={formulaText(copy, steps.middle)}
@@ -123,6 +136,7 @@ export function TojeongTables({
 
         <div className="mt-8 print:mt-2">
           <Step
+            locale={locale}
             title={copy.lower.title}
             text={fill(copy.lower.text, { month: born.month, day: born.day, number: basis.iljin.number })}
             formula={formulaText(copy, steps.lower)}
@@ -141,12 +155,12 @@ export function TojeongTables({
                     </span>
                     <KrIcon name="down" size={20} className="group-open:rotate-180" />
                   </summary>
-                  <MonthTable copy={copy} month={month} picked={month.month === born.month ? born.day : null} />
+                  <MonthTable locale={locale} copy={copy} month={month} picked={month.month === born.month ? born.day : null} />
                 </details>
               ))}
             </div>
             <div className="hidden min-[1100px]:block print:block">
-              <YearTable copy={copy} months={table.months} picked={born} />
+              <YearTable locale={locale} copy={copy} months={table.months} picked={born} />
             </div>
           </Step>
         </div>
@@ -156,9 +170,11 @@ export function TojeongTables({
         </p>
       </div>
 
-      <h3 className={`${KR_BRAND} mt-8`}>{copy.absentTitle}</h3>
+      <h3 className={`${KR_BRAND} mt-8`}>
+        <HeadingText text={copy.absentTitle} locale={locale} />
+      </h3>
       <p data-ux-key={key("absent")} className={`${KR_BODY} mt-1 mb-5 max-w-[640px]`}>
-        {fill(copy.absent, { digit: absentMiddle.join(", "), total, count: table.absentKeys.length })}
+        {fill(copy.absent, { digit: absentMiddle.join(listComma(locale)), total, count: table.absentKeys.length })}
       </p>
       <PrintButton uxKey={key("print")}>{copy.print}</PrintButton>
     </KrPiece>
@@ -170,12 +186,14 @@ function formulaText(copy: TojeongCopy["table"], { a, b, sum, divisor, rest }: T
 }
 
 function Step({
+  locale,
   title,
   text,
   formula,
   digit,
   children,
 }: {
+  locale: NewyearLocale;
   title: string;
   text: string;
   formula: string;
@@ -184,7 +202,9 @@ function Step({
 }): JSX.Element {
   return (
     <section className="min-w-0">
-      <h3 className={`${KR_BRAND} print:text-[16px] print:leading-[22px]`}>{title}</h3>
+      <h3 className={`${KR_BRAND} print:text-[16px] print:leading-[22px]`}>
+        <HeadingText text={title} locale={locale} />
+      </h3>
       <p className={`${KR_BODY} mt-1 max-w-[640px] print:text-[12px] print:leading-[18px]`}>{text}</p>
       <p className={`${KR_LABEL} my-4 flex items-center gap-3 font-bold! tabular-nums print:my-1 print:text-[12px] print:leading-[18px]`}>
         <span className="print:hidden">
@@ -197,8 +217,8 @@ function Step({
   );
 }
 
-/** 셋째 자리 한 칸이다. 책마다 갈리는 날은 다른 책의 숫자를 괄호로 붙인다. 바탕색은 거들 뿐이다. */
-function LowerCell({ copy, day, picked }: { copy: TojeongCopy["table"]; day: TojeongTableDay; picked: boolean }): JSX.Element {
+/** 셋째 자리 한 칸이다. 책마다 갈리는 날은 다른 책의 숫자를 괄호로 붙인다. 바탕색은 거들 뿐이다. 태국어 글꼴은 숫자가 넓어 옆 칸과 붙어 보이므로 괄호를 더 작게 적는다. */
+function LowerCell({ locale, copy, day, picked }: { locale: NewyearLocale; copy: TojeongCopy["table"]; day: TojeongTableDay; picked: boolean }): JSX.Element {
   const split = day.otherBook !== null;
   return (
     <td
@@ -208,7 +228,7 @@ function LowerCell({ copy, day, picked }: { copy: TojeongCopy["table"]; day: Toj
     >
       {day.lower}
       {day.otherBook === null ? null : (
-        <span className="text-[13px] tracking-tighter print:text-[9px]">
+        <span className={locale === "th" ? "text-[11px] tracking-tighter print:text-[8px]" : "text-[13px] tracking-tighter print:text-[9px]"}>
           <span aria-hidden="true">({day.otherBook})</span>
           <span className="sr-only">{fill(copy.other, { digit: day.otherBook })}</span>
         </span>
@@ -218,7 +238,7 @@ function LowerCell({ copy, day, picked }: { copy: TojeongCopy["table"]; day: Toj
 }
 
 /** 좁은 폭의 달 하나다. 열흘씩 세 줄이다. */
-function MonthTable({ copy, month, picked }: { copy: TojeongCopy["table"]; month: TojeongTableMonth; picked: number | null }): JSX.Element {
+function MonthTable({ locale, copy, month, picked }: { locale: NewyearLocale; copy: TojeongCopy["table"]; month: TojeongTableMonth; picked: number | null }): JSX.Element {
   const rows = Array.from({ length: Math.ceil(month.length / DAYS_PER_ROW) }, (_, row) => month.days.slice(row * DAYS_PER_ROW, (row + 1) * DAYS_PER_ROW));
   return (
     <table className={`${TABLE} mb-4 table-fixed`}>
@@ -234,7 +254,7 @@ function MonthTable({ copy, month, picked }: { copy: TojeongCopy["table"]; month
           </tr>
           <tr>
             {days.map((day) => (
-              <LowerCell key={day.day} copy={copy} day={day} picked={day.day === picked} />
+              <LowerCell key={day.day} locale={locale} copy={copy} day={day} picked={day.day === picked} />
             ))}
           </tr>
         </tbody>
@@ -245,10 +265,12 @@ function MonthTable({ copy, month, picked }: { copy: TojeongCopy["table"]; month
 
 /** 넓은 폭과 종이에 놓는 열두 달 한 표다. */
 function YearTable({
+  locale,
   copy,
   months,
   picked,
 }: {
+  locale: NewyearLocale;
   copy: TojeongCopy["table"];
   months: readonly TojeongTableMonth[];
   picked: { month: number; day: number };
@@ -275,7 +297,7 @@ function YearTable({
               {fill(copy.lower.month, { month: month.month })}
             </th>
             {month.days.map((day) => (
-              <LowerCell key={day.day} copy={copy} day={day} picked={month.month === picked.month && day.day === picked.day} />
+              <LowerCell key={day.day} locale={locale} copy={copy} day={day} picked={month.month === picked.month && day.day === picked.day} />
             ))}
             {month.length < LONGEST ? (
               <td className="border-b border-(--kr-seam-line) print:text-[11px] print:leading-[18px]">

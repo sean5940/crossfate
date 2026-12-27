@@ -6,6 +6,8 @@ import { BirthYearFrame, MoreLinks, type MoreLink } from "@/components/birth-yea
 import { krGanji } from "@/components/date-tools/ganji-font";
 import { GanjiLink } from "@/components/ganji/GanjiLink";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KR_SECONDARY_BUTTON } from "@/components/newyear/kr-ui";
+import { HangulText } from "@/components/ui/HangulText";
+import { HeadingText } from "@/components/ui/HeadingText";
 import { Patch } from "@/components/ui/Patch";
 import { zodiacCopy, type ZodiacCopy } from "@/content/zodiac";
 import { isGanjiLocale } from "@/i18n/ganji-locales";
@@ -15,7 +17,8 @@ import { AGE_PATH, SAMJAE_PATH, yearInfoPath } from "@/lib/birth-year/years";
 import { GANJI_PATH, GANJI_YEARS_ID } from "@/lib/ganji/paths";
 import { posterPdfPath, posterPngPath, POSTER_SIZE, ZODIAC_PATH } from "@/lib/zodiac/paths";
 import { NEWYEAR_TARGET_YEAR } from "@/server/newyear/constants";
-import { glyphsOf, RANGE_MARK, zodiacView, type ZodiacView } from "@/server/zodiac/view";
+import { shownYear } from "@/server/newyear/shown-year";
+import { answerName, glyphsOf, RANGE_MARK, zodiacView, type ZodiacView } from "@/server/zodiac/view";
 
 import { zodiacKey as key } from "./keys";
 import { FIGURE_CLOTH, SignFigure } from "./SignFigure";
@@ -41,15 +44,15 @@ const GROUP_TONE = [
 
 const toneOf = (branch: number): string => GROUP_TONE[Math.floor(branch / 4)] ?? "";
 
-function Section({ id, title, text = [], children }: { id: string; title: string; text?: readonly string[]; children?: ReactNode }): JSX.Element {
+function Section({ locale, id, title, text = [], children }: { locale: ZodiacLocale; id: string; title: string; text?: readonly string[]; children?: ReactNode }): JSX.Element {
   return (
     <section aria-labelledby={`zodiac-${id}`}>
       <h2 id={`zodiac-${id}`} className={`${KR_HEADLINE} scroll-mt-4`}>
-        {title}
+        <HeadingText text={title} locale={locale} />
       </h2>
       {text.map((one) => (
         <p key={one} className={`${TEXT} mt-2`}>
-          {one}
+          <HangulText text={one} locale={locale} />
         </p>
       ))}
       {children === undefined ? null : <div className="mt-4">{children}</div>}
@@ -62,7 +65,7 @@ function Order({ locale, copy, view }: Part): JSX.Element {
   return (
     <header>
       <h1 data-ux-key={key("page_title")} className={`${locale === "ko" ? KR_DISPLAY : `${KR_HEADLINE} min-[600px]:text-[32px] min-[600px]:leading-[40px]`} text-balance`}>
-        {copy.order.title}
+        <HeadingText text={copy.order.title} locale={locale} />
       </h1>
       <ol
         data-ux-key={key("order")}
@@ -90,7 +93,9 @@ function Order({ locale, copy, view }: Part): JSX.Element {
           </li>
         ))}
       </ol>
-      <p className={`${KR_LABEL} mt-2`}>{copy.order.note}</p>
+      <p className={`${KR_LABEL} mt-2`}>
+        <HangulText text={copy.order.note} locale={locale} />
+      </p>
     </header>
   );
 }
@@ -101,18 +106,18 @@ function Finder({ locale, copy, view }: Part): JSX.Element {
     <section aria-labelledby="zodiac-finder">
       <Patch tone="kr-saemosi" weave className="outline-2 outline-(--kr-seam-line)">
         <h2 id="zodiac-finder" className={`${KR_HEADLINE} mb-4`}>
-          {copy.finder.title}
+          <HeadingText text={copy.finder.title} locale={locale} />
         </h2>
-        <YearFinder years={view.finder} names={copy.signs.map(({ name }) => name)} copy={copy.finder} tableHref={tableHref} />
+        <YearFinder locale={locale} years={view.finder} names={copy.signs.map((sign) => answerName(locale, sign))} copy={copy.finder} tableHref={tableHref} />
       </Patch>
     </section>
   );
 }
 
 /** 글자 넷과 띠 넷이 위아래로 마주 보게 놓아 끊는 자리를 함께 외운다. */
-function Chant({ copy, view }: Part): JSX.Element {
+function Chant({ locale, copy, view }: Part): JSX.Element {
   return (
-    <Section id="chant" title={copy.chant.title} text={[copy.chant.text]}>
+    <Section locale={locale} id="chant" title={copy.chant.title} text={[copy.chant.text]}>
       <div data-ux-key={key("chant")} className="grid gap-[2px] bg-(--kr-seam-line) p-[2px] min-[1100px]:grid-cols-3">
         {view.chant.map(({ sounds, names }, group) => (
           <div key={names.join()} className={`${GROUP_TONE[group] ?? ""} grid grid-cols-4 px-2 py-3 text-center`}>
@@ -133,10 +138,10 @@ function Chant({ copy, view }: Part): JSX.Element {
   );
 }
 
-function Wheel({ copy, view }: Part): JSX.Element {
+function Wheel({ locale, copy, view }: Part): JSX.Element {
   const { views } = copy.wheel;
   return (
-    <Section id="wheel" title={copy.wheel.title} text={[copy.wheel.text]}>
+    <Section locale={locale} id="wheel" title={copy.wheel.title} text={[copy.wheel.text]}>
       <ZodiacWheel
         name="zodiac-wheel"
         alt={copy.wheel.alt}
@@ -151,7 +156,7 @@ function Wheel({ copy, view }: Part): JSX.Element {
 function SignTable({ locale, copy, view }: Part): JSX.Element {
   const { columns } = copy.table;
   return (
-    <Section id="table" title={copy.table.title}>
+    <Section locale={locale} id="table" title={copy.table.title}>
       <table data-ux-key={key("table")} className={TABLE_CLASS}>
         <thead>
           <tr>
@@ -172,7 +177,7 @@ function SignTable({ locale, copy, view }: Part): JSX.Element {
                 <span lang="zh-Hant" className={`${GANJI_FONT} block text-[20px]`}>
                   {sign.glyph}
                 </span>
-                <span className={KR_CAPTION}>{sign.sound}</span>
+                {sign.sound === sign.glyph ? null : <span className={KR_CAPTION}>{sign.sound}</span>}
               </td>
               <td className={`${BODY_CELL} ${TIGHT_CELL}`}>
                 <Broken text={sign.hours} mark={RANGE_MARK[locale]} />
@@ -185,7 +190,7 @@ function SignTable({ locale, copy, view }: Part): JSX.Element {
               <td className={`${BODY_CELL} ${TIGHT_CELL}`}>
                 {sign.years.map((year) => (
                   <span key={year} className="block min-[600px]:mx-1 min-[600px]:inline-block">
-                    {year}{" "}
+                    {shownYear(locale, year)}{" "}
                   </span>
                 ))}
               </td>
@@ -224,7 +229,7 @@ const bandOf = (stem: number): string => COLOR_BAND[Math.floor(stem / 2)] ?? "";
 function Sixty({ locale, copy, view }: Part): JSX.Element | null {
   if (copy.toGanji !== undefined) {
     return (
-      <Section id="sixty" title={copy.toGanji.title} text={[copy.toGanji.text]}>
+      <Section locale={locale} id="sixty" title={copy.toGanji.title} text={[copy.toGanji.text]}>
         <GanjiLink locale={locale} uxKey={key("to_ganji")} />
       </Section>
     );
@@ -233,7 +238,7 @@ function Sixty({ locale, copy, view }: Part): JSX.Element | null {
   const { caption, columns, rows } = view.sixty;
   const { thisYear, nextYear } = copy.sixty;
   return (
-    <Section id="sixty" title={copy.sixty.title} text={copy.sixty.text}>
+    <Section locale={locale} id="sixty" title={copy.sixty.title} text={copy.sixty.text}>
       <table data-ux-key={key("sixty")} className="w-full table-fixed border-separate border-spacing-[2px] bg-(--kr-seam-line) text-center tabular-nums">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -255,7 +260,7 @@ function Sixty({ locale, copy, view }: Part): JSX.Element | null {
                 <span lang="zh-Hant" className={`${GANJI_FONT} block text-[20px]`}>
                   {glyph}
                 </span>
-                <span className={`${KR_CAPTION} block font-bold max-[380px]:text-[12px] max-[380px]:tracking-[-0.03em]`}>{sound}</span>
+                {sound === glyph ? null : <span className={`${KR_CAPTION} block font-bold max-[380px]:text-[12px] max-[380px]:tracking-[-0.03em]`}>{sound}</span>}
                 <span className={`${KR_CAPTION} block`}>{color}</span>
               </th>
               {cells.map(({ order, ganji, years, sign }) => (
@@ -275,11 +280,11 @@ function Sixty({ locale, copy, view }: Part): JSX.Element | null {
                     const mark = year === view.thisYear ? thisYear : year === view.nextYear ? nextYear : null;
                     return mark === null ? (
                       <span key={year} className={`${KR_CAPTION} block`}>
-                        {year}
+                        {shownYear(locale, year)}
                       </span>
                     ) : (
                       <span key={year} data-year-mark={year} className={`${KR_CAPTION} block bg-(--kr-text) font-bold text-(--kr-bg)`}>
-                        {year} <span className="block">{mark}</span>
+                        {shownYear(locale, year)} <span className="block">{mark}</span>
                       </span>
                     );
                   })}
@@ -293,10 +298,26 @@ function Sixty({ locale, copy, view }: Part): JSX.Element | null {
   );
 }
 
-function Colors({ copy, view }: Part): JSX.Element {
+/** 태국어 글에 든 한자다. 태국어로 읽히거나 태국어 글꼴로 보이지 않게 언어를 단다. */
+function HanInThai({ text, locale }: { text: string; locale: ZodiacLocale }): JSX.Element {
+  if (locale !== "th") return <>{text}</>;
+  return (
+    <>
+      {text.split(/([\u4e00-\u9fff]+)/).map((part, at) =>
+        at % 2 === 0 ? part : (
+          <span key={at} lang="zh-Hant">
+            {part}
+          </span>
+        ),
+      )}
+    </>
+  );
+}
+
+function Colors({ locale, copy, view }: Part): JSX.Element {
   const { columns, questions } = copy.colorYears;
   return (
-    <Section id="colors" title={copy.colorYears.title} text={[copy.colorYears.text]}>
+    <Section locale={locale} id="colors" title={copy.colorYears.title} text={[copy.colorYears.text]}>
       <div className="grid gap-6 min-[1100px]:grid-cols-2">
         <table data-ux-key={key("colors")} className={TABLE_CLASS}>
           <thead>
@@ -312,9 +333,11 @@ function Colors({ copy, view }: Part): JSX.Element {
             {view.colors.map(({ year, stem, ganji, name }) => (
               <tr key={year}>
                 <th scope="row" className={`${BODY_CELL} font-bold!`}>
-                  {year}
+                  {shownYear(locale, year)}
                 </th>
-                <td className={BODY_CELL}>{ganji}</td>
+                <td className={BODY_CELL}>
+                  <HanInThai text={ganji} locale={locale} />
+                </td>
                 <td className={BODY_CELL}>
                   <span className={`${bandOf(stem)} inline-block min-w-[112px] border border-(--kr-seam-line) dark:border-(--kr-mosi-muted) px-2 py-0.5 font-bold`}>{name}</span>
                 </td>
@@ -325,8 +348,12 @@ function Colors({ copy, view }: Part): JSX.Element {
         <div className="grid content-start gap-5">
           {questions.map(({ title, text }) => (
             <div key={title}>
-              <h3 className={KR_BRAND}>{title}</h3>
-              <p className={`${TEXT} mt-1`}>{text}</p>
+              <h3 className={KR_BRAND}>
+                <HeadingText text={title} locale={locale} />
+              </h3>
+              <p className={`${TEXT} mt-1`}>
+                <HangulText text={text} locale={locale} />
+              </p>
             </div>
           ))}
         </div>
@@ -335,16 +362,16 @@ function Colors({ copy, view }: Part): JSX.Element {
   );
 }
 
-const Word = ({ copy }: Part): JSX.Element => <Section id="word" title={copy.word.title} text={[copy.word.text]} />;
+const Word = ({ locale, copy }: Part): JSX.Element => <Section locale={locale} id="word" title={copy.word.title} text={[copy.word.text]} />;
 
 /** 소 등에 올라탄 쥐다. 쥐 그림을 소의 등 높이에 겹쳐 놓는다. */
-function Tale({ copy }: Part): JSX.Element {
+function Tale({ locale, copy }: Part): JSX.Element {
   return (
     <section aria-labelledby="zodiac-tale">
       <Patch tone="kr-yeonssuk" weave className="outline-2 outline-(--kr-seam-line) min-[1100px]:grid min-[1100px]:grid-cols-[1fr_280px] min-[1100px]:gap-8">
         <div>
           <h2 id="zodiac-tale" className={KR_HEADLINE}>
-            {copy.tale.title}
+            <HeadingText text={copy.tale.title} locale={locale} />
           </h2>
           {copy.tale.text.map((one) => (
             <p key={one} className={`${TEXT} mt-2`}>
@@ -361,9 +388,9 @@ function Tale({ copy }: Part): JSX.Element {
   );
 }
 
-function Stone({ copy }: Part): JSX.Element {
+function Stone({ locale, copy }: Part): JSX.Element {
   return (
-    <Section id="stone" title={copy.stone.title} text={[copy.stone.text]}>
+    <Section locale={locale} id="stone" title={copy.stone.title} text={[copy.stone.text]}>
       <dl className="border-t-2 border-(--kr-text)">
         {copy.stone.places.map(({ name, text }) => (
           <div key={name} className="border-b border-(--kr-seam-line) py-3 min-[600px]:grid min-[600px]:grid-cols-[220px_1fr] min-[600px]:gap-6">
@@ -376,10 +403,10 @@ function Stone({ copy }: Part): JSX.Element {
   );
 }
 
-function Abroad({ copy }: Part): JSX.Element {
+function Abroad({ locale, copy }: Part): JSX.Element {
   const { columns, rows, points } = copy.abroad;
   return (
-    <Section id="abroad" title={copy.abroad.title} text={[copy.abroad.text]}>
+    <Section locale={locale} id="abroad" title={copy.abroad.title} text={[copy.abroad.text]}>
       <div className="grid gap-6 min-[1100px]:grid-cols-2">
         <table data-ux-key={key("abroad")} className={`${TABLE_CLASS} self-start`}>
           <thead>
@@ -410,8 +437,12 @@ function Abroad({ copy }: Part): JSX.Element {
         <div className="grid content-start gap-5">
           {points.map(({ title, text }) => (
             <div key={title}>
-              <h3 className={KR_BRAND}>{title}</h3>
-              <p className={`${TEXT} mt-1`}>{text}</p>
+              <h3 className={KR_BRAND}>
+                <HeadingText text={title} locale={locale} />
+              </h3>
+              <p className={`${TEXT} mt-1`}>
+                <HangulText text={text} locale={locale} />
+              </p>
             </div>
           ))}
         </div>
@@ -423,7 +454,7 @@ function Abroad({ copy }: Part): JSX.Element {
 function Print({ locale, copy }: Part): JSX.Element {
   const png = posterPngPath(locale);
   return (
-    <Section id="print" title={copy.print.title} text={[copy.print.text]}>
+    <Section locale={locale} id="print" title={copy.print.title} text={[copy.print.text]}>
       <div className="grid items-center gap-5 min-[600px]:grid-cols-[240px_minmax(0,320px)]">
         {/* eslint-disable-next-line @next/next/no-img-element -- 미리 만들어 둔 순서표 파일이라 이미지 최적화를 쓰지 않는다 */}
         <img src={png} {...POSTER_SIZE} alt={copy.print.alt} loading="lazy" decoding="async" className="mx-auto h-auto w-[240px] border-2 border-(--kr-seam-line)" />
@@ -463,14 +494,10 @@ function Basis({ copy }: Part): JSX.Element {
 const PARTS = { finder: Finder, chant: Chant, wheel: Wheel, table: SignTable, sixty: Sixty, colors: Colors, word: Word, tale: Tale, stone: Stone, abroad: Abroad, print: Print } as const;
 type PartName = keyof typeof PARTS;
 
+/** 외국어 화면은 한국과 다른 점을 앞에 둔다. */
 const FOREIGN_ORDER: readonly PartName[] = ["finder", "abroad", "chant", "word", "wheel", "table", "sixty", "colors", "tale", "stone", "print"];
 
-/** 외국어 화면은 한국과 다른 점을 앞에 둔다. */
-const PART_ORDER: Readonly<Record<ZodiacLocale, readonly PartName[]>> = {
-  ko: ["finder", "chant", "wheel", "table", "sixty", "colors", "word", "tale", "stone", "abroad", "print"],
-  en: FOREIGN_ORDER,
-  ja: FOREIGN_ORDER,
-};
+const KOREAN_ORDER: readonly PartName[] = ["finder", "chant", "wheel", "table", "sixty", "colors", "word", "tale", "stone", "abroad", "print"];
 
 /** 나이표와 삼재는 한국어에만 있다. 글이 빈 길은 그 언어에 없는 쪽이다. */
 function moreLinks({ more }: ZodiacCopy): readonly MoreLink[] {
@@ -488,7 +515,7 @@ export function ZodiacPage({ locale, now }: { locale: ZodiacLocale; now: Date })
     <BirthYearFrame locale={locale} path={ZODIAC_PATH}>
       <div className={`${krGanji.variable} grid grid-cols-[minmax(0,1fr)] gap-10`}>
         <Order {...part} />
-        {PART_ORDER[locale].map((name) => {
+        {(locale === "ko" ? KOREAN_ORDER : FOREIGN_ORDER).map((name) => {
           const Part = PARTS[name];
           return <Part key={name} {...part} />;
         })}

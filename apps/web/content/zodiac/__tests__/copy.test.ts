@@ -1,4 +1,4 @@
-/** 세 언어 글의 규칙이다. 내부 말과 다른 언어 글자가 섞이지 않게 막는다. */
+/** 언어마다 쓴 글의 규칙이다. 내부 말과 다른 언어 글자가 섞이지 않게 막는다. */
 import { describe, expect, it } from "vitest";
 
 import { ZODIAC_LOCALES } from "@/i18n/zodiac-locales";
@@ -33,7 +33,7 @@ describe("한국어 글", () => {
   });
 });
 
-describe.each(["en", "ja"] as const)("%s 글", (locale) => {
+describe.each(["en", "ja", "zh-hant", "th"] as const)("%s 글", (locale) => {
   it("띠 열둘과 천간 열이 있고 채울 자리가 한국어와 같다", () => {
     const copy = zodiacCopy(locale);
     expect([copy.signs.length, copy.stems.length, copy.colors.length]).toEqual([12, 10, 5]);
@@ -49,7 +49,7 @@ describe.each(["en", "ja"] as const)("%s 글", (locale) => {
   });
 
   it("그 언어에 없는 글자가 없다", () => {
-    const mixed = locale === "en" ? /[\u3040-\u30ff\u3400-\u9fff]/ : /[\u0e00-\u0e7f]/;
+    const mixed = { en: /[\u3040-\u30ff\u3400-\u9fff]/, ja: /[\u0e00-\u0e7f]/, "zh-hant": /[\u3040-\u30ff\u0e00-\u0e7f]/, th: /[\u3040-\u30ff\u3400-\u9fff]/ }[locale];
     expect(leaves(zodiacCopy(locale)).filter((text) => mixed.test(text))).toEqual([]);
   });
 });
@@ -57,5 +57,5 @@ describe.each(["en", "ja"] as const)("%s 글", (locale) => {
 it("제목은 한국어 40자, 영어 60자 안이다", () => {
   expect(zodiacCopy("ko").seo.title.length).toBeLessThanOrEqual(40);
   expect(zodiacCopy("en").seo.title.length).toBeLessThanOrEqual(60);
-  expect(new Set(ZODIAC_LOCALES.map((locale) => zodiacCopy(locale).seo.description)).size).toBe(3);
+  expect(new Set(ZODIAC_LOCALES.map((locale) => zodiacCopy(locale).seo.description)).size).toBe(ZODIAC_LOCALES.length);
 });

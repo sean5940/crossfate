@@ -29,9 +29,11 @@ function textsOf(value: unknown): string[] {
 
 const each = METHOD_LOCALES.map((locale) => ({ locale, copy: methodCopy(locale) }));
 
-/** 문장 속 시각이다. 한국어는 「밤 11시 33분」, 영어는 「11:33 PM」, 일본어는 24시간이다. */
+/** 문장 속 시각이다. 한국어는 「밤 11시 33분」, 영어는 「11:33 PM」, 나머지는 24시간이다. */
 function spoken(locale: MethodLocale, minutes: number): string {
   if (locale === "en") return shortTime(locale, minutes);
+  // 화면은 단위가 줄 앞으로 떨어지지 않게 묶고 글은 보통 빈칸을 쓴다.
+  if (locale === "th") return longTime(locale, minutes).replace("\u00a0", " ");
   if (locale === "ja") return `${Math.floor(minutes / 60)}\u6642${minutes % 60}\u5206`;
   return longTime(locale, minutes).replace(/^오후 (?=11시)/, "밤 ");
 }
@@ -44,7 +46,7 @@ function pillarName(locale: MethodLocale, pillar: GanjiPillar): string {
 }
 
 describe("글의 모양", () => {
-  it("세 언어의 글이 같은 열쇠를 가진다", () => {
+  it("언어마다의 글이 같은 열쇠를 가진다", () => {
     const shape = (value: unknown): unknown => (typeof value === "string" ? "" : Object.fromEntries(Object.entries(value as object).map(([key, inner]) => [key, shape(inner)])));
     const [ko, ...others] = each.map(({ copy }) => shape(copy));
     for (const other of others) expect(other).toEqual(ko);
@@ -52,7 +54,7 @@ describe("글의 모양", () => {
 
   it("비어 있는 글은 한국어에만 있는 신살 링크뿐이다", () => {
     expect(textsOf(methodCopy("ko")).filter((text) => text === "")).toEqual([]);
-    for (const locale of ["en", "ja"] as const) {
+    for (const locale of ["en", "ja", "zh-hant", "th"] as const) {
       expect(methodCopy(locale).differ.toSinsal).toBe("");
       expect(textsOf(methodCopy(locale)).filter((text) => text === "")).toHaveLength(1);
     }
@@ -121,7 +123,7 @@ describe("보기 생일", () => {
 
   it("뉴욕에서 태어나면 고친 시각이 글과 같고 그대로 쓰면 다른 시다", () => {
     const input = { ...METHOD_BIRTH, ...PLACES.newyork };
-    const names = { ko: ["미시", "신시"], en: ["mi hour", "sin hour"], ja: ["\u672a\u306e\u523b", "\u7533\u306e\u523b"] } as const;
+    const names = { ko: ["미시", "신시"], en: ["mi hour", "sin hour"], ja: ["\u672a\u306e\u523b", "\u7533\u306e\u523b"], "zh-hant": ["\u672a\u6642", "\u7533\u6642"], th: ["ยามบี่", "ยามซิม"] } as const;
     expect(pillarsOf(input).hour.branch).toBe("미");
     expect(pillarsOf(METHOD_BIRTH).hour.branch).toBe("신");
     for (const { locale, copy } of each) {
@@ -187,7 +189,7 @@ describe("열두 시 표", () => {
     return found;
   }
 
-  it.each(["seoul", "busan", "tokyo", "newyork"] as const)("%s 시계의 시작 시각이 엔진과 1분도 다르지 않다", (place) => {
+  it.each(["seoul", "busan", "tokyo", "newyork", "taipei", "bangkok"] as const)("%s 시계의 시작 시각이 엔진과 1분도 다르지 않다", (place) => {
     const table = Object.fromEntries(hourTable([place]).map(({ branch, walls }) => [branch, walls[0]]));
     expect(table).toEqual(starts(place));
   });
@@ -206,6 +208,18 @@ describe("열두 시 표", () => {
     expect(hourTable([]).slice(0, 2).map(({ from, to }) => hourSpan("ko", from, to))).toEqual(["오후 11시~오전 1시", "오전 1~3시"]);
     expect(hourTable([]).slice(6, 8).map(({ from, to }) => hourSpan("en", from, to))).toEqual(["11\u00a0AM – 1\u00a0PM", "1–3\u00a0PM"]);
     expect(shortTime("ko", 0)).toBe("오전 12:00");
+  });
+
+  it("번체와 태국어는 24시간으로 적고 태국어는 시와 분을 점으로 가른다", () => {
+    expect([shortTime("zh-hant", 1374), longTime("zh-hant", 920), hourSpan("zh-hant", 1380, 60)]).toEqual(["22:54", "15:20", "23\uff5e1\u6642"]);
+    expect([shortTime("th", 78), longTime("th", 920), hourSpan("th", 1380, 60)]).toEqual(["01.18", "15.20\u00a0น.", "23.00–01.00\u00a0น."]);
+  });
+
+  it("번체는 타이베이, 태국어는 방콕을 서울 앞에 놓는다", () => {
+    const first = (locale: "zh-hant" | "th") => hourTable(HOUR_CITIES[locale])[0]?.walls.map((wall) => shortTime(locale, wall));
+    expect(first("zh-hant")).toEqual(["22:54", "23:33"]);
+    expect(first("th")).toEqual(["23.18", "23.33"]);
+    expect([solarClockOf({ ...METHOD_BIRTH, ...PLACES.taipei }).time, solarClockOf({ ...METHOD_BIRTH, ...PLACES.bangkok }).time]).toEqual(["15:26", "15:02"]);
   });
 });
 

@@ -5,7 +5,7 @@
  * 그다음 `share:previews` 와 `zodiac:files` 로 공유 그림과 순서표를 그린다.
  * Worker 진입점이 부르므로 다른 모듈을 가져오지 않는다.
  */
-export const ZODIAC_LOCALES = ["ko", "en", "ja"] as const;
+export const ZODIAC_LOCALES = ["ko", "en", "ja", "zh-hant", "th"] as const;
 
 export type ZodiacLocale = (typeof ZODIAC_LOCALES)[number];
 

@@ -6,7 +6,7 @@ import { AXES, axesOfReadings, crossRead, DOMAINS, domainValuesOf, TYPE_DOMAIN_C
 import { computeBirthReadings, computePillars, pillarClock, type BirthInput } from "@crossfate/engines";
 
 import { BRANCHES, type Branch, type Stem } from "@/content/date-tools/codes";
-import type { MethodLocale } from "@/i18n/method-locales";
+import type { AppLocale } from "@/i18n/config";
 
 export interface GanjiPillar {
   stem: Stem;
@@ -18,12 +18,14 @@ export type PillarName = (typeof PILLAR_ORDER)[number];
 
 type Place = Pick<BirthInput, "lat" | "lon" | "tzOffsetMinutes" | "dstMinutes" | "place">;
 
-/** 1990년 5월에는 네 도시 가운데 뉴욕만 서머타임이었다. */
+/** 1990년 5월에는 아래 도시 가운데 뉴욕만 서머타임이었다. */
 export const PLACES = {
   seoul: { lat: 37.5665, lon: 126.978, place: { country: "KR", city: 1835848, name: "Seoul", tz: "Asia/Seoul" } },
   busan: { lat: 35.102, lon: 129.03, place: { country: "KR", city: 1838524, name: "Busan", tz: "Asia/Seoul" } },
   tokyo: { lat: 35.69, lon: 139.692, tzOffsetMinutes: 540, dstMinutes: 0, place: { country: "JP", city: 1850147, name: "Tokyo", tz: "Asia/Tokyo" } },
   newyork: { lat: 40.714, lon: -74.006, tzOffsetMinutes: -240, dstMinutes: 60, place: { country: "US", city: 5128581, name: "New York", tz: "America/New_York" } },
+  taipei: { lat: 25.053, lon: 121.526, tzOffsetMinutes: 480, dstMinutes: 0, place: { country: "TW", city: 1668341, name: "Taipei", tz: "Asia/Taipei" } },
+  bangkok: { lat: 13.754, lon: 100.501, tzOffsetMinutes: 420, dstMinutes: 0, place: { country: "TH", city: 1609350, name: "Bangkok", tz: "Asia/Bangkok" } },
 } as const satisfies Record<string, Place>;
 export type PlaceName = keyof typeof PLACES;
 
@@ -85,11 +87,13 @@ export function questionCounts(): { all: number; three: number; apart: number } 
 
 const DAY_MINUTES = 1440;
 
-/** 시간표에 나란히 놓는 두 도시다. 읽는 사람이 태어났을 만한 곳을 언어마다 골랐다. */
-export const HOUR_CITIES: Readonly<Record<MethodLocale, readonly [PlaceName, PlaceName]>> = {
+/** 시간표에 나란히 놓는 두 도시다. 읽는 사람이 태어났을 만한 곳을 언어마다 골랐다. 베트남어에는 이 쪽이 없다. */
+export const HOUR_CITIES: Readonly<Record<Exclude<AppLocale, "vi">, readonly [PlaceName, PlaceName]>> = {
   ko: ["seoul", "busan"],
   en: ["seoul", "newyork"],
   ja: ["tokyo", "seoul"],
+  "zh-hant": ["taipei", "seoul"],
+  th: ["bangkok", "seoul"],
 };
 
 /** 그 도시의 시계로 `solar` 분에 닿는 첫 분이다. 서머타임이 없는 때의 표준시로 센다. */

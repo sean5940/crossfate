@@ -2,6 +2,7 @@
 import type { JSX } from "react";
 
 import { KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
+import { PairText } from "@/components/pair-match/PairText";
 import { ZODIAC_MATCH_UPDATED, zodiacMatchUi } from "@/content/zodiac-match";
 import { HUB_SOURCES, SIGN_PAGE_SOURCES, SIGN_SOURCES, SOURCE_URLS } from "@/content/zodiac-match/sources";
 import { fmt } from "@/i18n/format";
@@ -10,7 +11,7 @@ import { DDI_SLUGS, type DdiSlug } from "@/server/newyear/constants";
 import { signNames } from "@/server/zodiac-match/names";
 
 const dateText = (locale: ZodiacMatchLocale): string =>
-  new Intl.DateTimeFormat(locale, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${ZODIAC_MATCH_UPDATED}T00:00:00Z`));
+  new Intl.DateTimeFormat(locale, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${ZODIAC_MATCH_UPDATED[locale]}T00:00:00Z`));
 
 /** `slug` 를 주면 그 띠의 백과사전 항목을 함께 적는다. */
 export function MatchSources({ locale, slug, uxKey }: { locale: ZodiacMatchLocale; slug?: DdiSlug; uxKey: string }): JSX.Element {
@@ -29,13 +30,15 @@ export function MatchSources({ locale, slug, uxKey }: { locale: ZodiacMatchLocal
         {books.map(({ name, url }) => (
           <li key={url}>
             <a href={url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">
-              {name}
+              <span>
+                <PairText text={name} locale={locale} />
+              </span>
             </a>
           </li>
         ))}
       </ul>
       <p className={`${KR_CAPTION} mt-2 text-(--kr-text-muted)`}>
-        <time dateTime={ZODIAC_MATCH_UPDATED}>{fmt(ui.updated, { date: dateText(locale) })}</time>
+        <time dateTime={ZODIAC_MATCH_UPDATED[locale]}>{fmt(ui.updated, { date: dateText(locale) })}</time>
       </p>
     </section>
   );
