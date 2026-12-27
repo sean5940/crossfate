@@ -11,6 +11,7 @@ const TEXTS: Readonly<Record<KoreanNameLocale, () => Promise<{ default: NameText
   ja: () => import("@/content/korean-name/names/ja.json"),
   "zh-hant": () => import("@/content/korean-name/names/zh-hant.json"),
   th: async () => {
+    // 공유 그림의 지문에는 나눌 자리가 들지 않는다. breaks/th.json 만 고쳤으면 `share:previews` 에 `--all` 을 붙인다.
     const [{ default: texts }, { default: breaks }] = await Promise.all([import("@/content/korean-name/names/th.json"), import("@/content/korean-name/breaks/th.json")]);
     return { default: { ...texts, breaks } };
   },

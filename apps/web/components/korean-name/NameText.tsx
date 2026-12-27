@@ -5,8 +5,8 @@ import type { KoreanNameLocale } from "@/i18n/korean-name-locales";
 
 import { HANJA_READING } from "./fonts";
 
-/** 브라우저 사전에 없어 낱말 가운데서 줄이 바뀌는 태국어 외래어다(지호, 팔자, 금줄). */
-const THAI_LOANWORDS = /(จีโฮ|ปาจื้อ|คึมจุล)/;
+/** 브라우저 사전이 잘못 나눠 낱말 가운데서 줄이 바뀌는 말이다(지호, 팔자, 금줄, 여권, 화분, 꽃, 하나). 「불의 오행」 처럼 오행 이름이 붙은 말은 갈리면 「오행이 없다」 로 읽혀 함께 붙든다. */
+const THAI_HELD = /(จีโฮ|ปาจื้อ|คึมจุล|พาสปอร์ต|หูกระถาง|ดอกไม้|หนึ่ง|ธาตุ(?:ไม้|ไฟ|ดิน|ทอง|น้ำ))/;
 
 const whole = (key: number, children: ReactNode): JSX.Element => (
   <span key={key} className="whitespace-nowrap">
@@ -33,7 +33,7 @@ export function NameText({ text, locale, name = "" }: { text: string; locale: Ko
   return (
     <>
       {text.split(/(\{name\})/).flatMap((part, at) =>
-        at % 2 === 0 ? part.split(THAI_LOANWORDS).map((word, spot) => (spot % 2 === 0 ? word : whole(at * 100 + spot, word))) : [whole(at * 100, name)],
+        at % 2 === 0 ? part.split(THAI_HELD).map((word, spot) => (spot % 2 === 0 ? word : whole(at * 100 + spot, word))) : [whole(at * 100, name)],
       )}
     </>
   );

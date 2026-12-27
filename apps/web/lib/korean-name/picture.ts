@@ -10,7 +10,8 @@ export async function drawCardPicture({ art, texts }: CardDrawing, host: Element
   try {
     const styles = getComputedStyle(host);
     const fontOf = ({ family, weight, size }: CardDrawing["texts"][number]): string => `${weight} ${size}px ${styles.getPropertyValue(FAMILY_VARIABLE[family]).trim()}`;
-    await Promise.all(texts.map((text) => document.fonts.load(fontOf(text), text.text)));
+    // 한 번 못 받은 글꼴은 다시 불러도 계속 거절된다. 그때는 화면의 카드처럼 대체 글꼴로 그린다.
+    await Promise.allSettled(texts.map((text) => document.fonts.load(fontOf(text), text.text)));
 
     const { width, height } = CARD;
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${art}</svg>`;

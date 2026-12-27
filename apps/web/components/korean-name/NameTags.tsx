@@ -11,6 +11,7 @@ import { eraLine } from "@/lib/korean-name/era";
 
 import { HANGUL_FONT, HANJA_READING } from "./fonts";
 import { nameKey } from "./keys";
+import { NameText } from "./NameText";
 import { StrawRope } from "./StrawRope";
 
 const GRAIN =
@@ -99,7 +100,9 @@ export function NameTags({
                         {hanja ? <span className={KR_CAPTION}>{name.roman}</span> : null}
                         <span className={KR_CAPTION}>{copy.result.feel[name.feel]}</span>
                       </span>
-                      <span className={`${KR_BODY} block leading-[22px]!`}>{meaningOf(name, texts)}</span>
+                      <span className={`${KR_BODY} block leading-[22px]!`}>
+                        <NameText text={meaningOf(name, texts)} locale={locale} />
+                      </span>
                     </span>
                   </span>
                   <span className={`${KR_CAPTION} mt-2 block`}>{eraLine(copy.era, name)}</span>
