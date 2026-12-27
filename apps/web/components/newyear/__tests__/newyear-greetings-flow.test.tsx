@@ -41,6 +41,7 @@ describe("연하장", () => {
     window.location.hash = hash;
     render(
       <NewyearCard
+        locale="ko"
         copy={cardCopy.ko}
         toNames={TO_NAMES}
         animals={[animal("tiger", 2, "호랑이"), animal("goat", 7, "양")]}
@@ -106,6 +107,7 @@ describe("연하장 보내기", () => {
   const open = () =>
     render(
       <NewyearCard
+        locale="ko"
         copy={cardCopy.ko}
         toNames={TO_NAMES}
         animals={[animal("tiger", 2, "호랑이"), animal("goat", 7, "양")]}

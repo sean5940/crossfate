@@ -51,8 +51,8 @@ describe("다른 화면에서 사주 궁합으로 가는 주소", () => {
       "/match",
       "/en/match",
       "/ja/match",
-      "/zh-hant/birth?start=match",
-      "/th/birth?start=match",
+      "/zh-hant/match",
+      "/th/match",
       "/vi/birth?start=match",
     ]);
   });

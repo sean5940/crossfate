@@ -22,6 +22,7 @@ import { absoluteUrl } from "@/server/seo/site-origin";
 import { nameKey } from "./keys";
 import { NameCard } from "./NameCard";
 import { NameMaker, type BirthWords } from "./NameMaker";
+import { NameText } from "./NameText";
 import { SampleCards } from "./SampleCards";
 
 const HIDE_ON_RESULT = "group-has-[[data-status=result]]/names:hidden";
@@ -65,7 +66,7 @@ export function KoreanNamePage({ locale, sent }: { locale: KoreanNameLocale; sen
       <div className="group/names grid grid-cols-[minmax(0,1fr)] gap-4 max-[1100px]:supports-[height:1svh]:gap-y-[clamp(12px,calc(100svh-652px),16px)] min-[1100px]:grid-cols-[minmax(0,456fr)_minmax(0,440fr)] min-[1100px]:gap-x-6">
         <header className="min-w-0 min-[1100px]:col-start-2 min-[1100px]:row-start-1 min-[1100px]:self-end min-[1100px]:group-has-[[data-status=result]]/names:col-span-2 min-[1100px]:group-has-[[data-status=result]]/names:col-start-1">
           <h1 data-ux-key={nameKey("page_title")} className={`${KR_HEADLINE} ${sent === null ? "text-balance" : ""} min-[600px]:text-[32px] min-[600px]:leading-[40px]`}>
-            {sent === null ? copy.page.title : fmt(copy.received.title, { name: readingOf(sent.name, locale), hangul: sent.name.hangul })}
+            {sent === null ? copy.page.title : <NameText text={fmt(copy.received.title, { name: "{name}", hangul: sent.name.hangul })} locale={locale} name={readingOf(sent.name, locale)} />}
           </h1>
           {sent === null ? (
             <p data-ux-key={nameKey("page_lead")} className={`${KR_LABEL} text-pretty [&:lang(ja)]:[word-break:auto-phrase] mt-1 ${HIDE_ON_RESULT}`}>
@@ -88,8 +89,12 @@ export function KoreanNamePage({ locale, sent }: { locale: KoreanNameLocale; sen
       <PatchGrid columns={1} className="mt-10">
         {copy.reading.map(({ id, title, body }) => (
           <Patch key={id} tone="kr-saemosi" weave>
-            <h2 className={KR_BRAND}>{title}</h2>
-            <p className={`${KR_READING} mt-2`}>{body}</p>
+            <h2 className={KR_BRAND}>
+              <NameText text={title} locale={locale} />
+            </h2>
+            <p className={`${KR_READING} mt-2`}>
+              <NameText text={body} locale={locale} />
+            </p>
           </Patch>
         ))}
       </PatchGrid>

@@ -11,11 +11,13 @@ export const CARD_HEIGHT = 1350;
 export const CARD_STYLES = ["jogak", "jagae"] as const;
 export type CardStyle = (typeof CARD_STYLES)[number];
 
-/** 고쳐 쓸 수 있는 글자 수다. 영어는 같은 말에 글자가 더 든다. */
+/** 고쳐 쓸 수 있는 글자 수다. 영어와 태국어는 같은 말에 글자가 더 든다. */
 export const CARD_LIMITS: Readonly<Record<NewyearCardLocale, { text: number; name: number }>> = {
   ko: { text: 80, name: 12 },
   en: { text: 200, name: 24 },
   ja: { text: 80, name: 12 },
+  "zh-hant": { text: 80, name: 12 },
+  th: { text: 200, name: 24 },
 };
 
 export interface CardPath {
@@ -56,6 +58,9 @@ export interface CardContent {
   address: string;
 }
 
+/** 본문의 한국말 줄이다. 제목 글꼴에 한글이 없는 언어의 카드는 이 줄만 한글 글꼴로 그린다. */
+export const isHangulLine = ({ weight, text }: CardLine): boolean => weight === 500 && /[\uac00-\ud7a3]/.test(text);
+
 const f = (value: number) => String(Math.round(value * 10) / 10);
 const poly = (points: readonly (readonly [number, number])[]) => `M${points.map(([x, y]) => `${f(x)} ${f(y)}`).join("L")}Z`;
 const rect = (x0: number, y0: number, x1: number, y1: number) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] as const;
@@ -64,13 +69,25 @@ const rect = (x0: number, y0: number, x1: number, y1: number) => [[x0, y0], [x1,
 const LOWER = [0.56, 0.64, 0.54, 0.67, 0.57, 0.4, 0.56, 0.68, 0.35, 0.31, 0.62, 0.32, 1.01, 0.7, 0.63, 0.67, 0.64, 0.46, 0.52, 0.41, 0.68, 0.58, 0.83, 0.59, 0.55, 0.53];
 const UPPER = [0.85, 0.77, 0.82, 0.86, 0.77, 0.72, 0.86, 0.94, 0.43, 0.43, 0.84, 0.72, 1.1, 0.85, 0.94, 0.7, 0.94, 0.8, 0.67, 0.72, 0.9, 0.85, 1.2, 0.86, 0.85, 0.7];
 
+/** 줄을 바꿔도 되는 자리를 나타내는 보이지 않는 글자다. `card-breaks.ts` 가 글에 넣고 여기서 나누면서 없앤다. 그림에는 남지 않는다. */
+export const BREAK = "\u200b";
+
+/** 태국 글자의 너비다. 위아래에 붙는 모음과 부호는 자리를 차지하지 않는다. 기기 글꼴(Thonburi, Noto Serif Thai)을 재어 정했다. */
+function thaiWidth(char: string): number {
+  if (/[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]/.test(char)) return 0;
+  if (/[\u0e0c\u0e0d\u0e12\u0e13]/.test(char)) return 0.85;
+  return /[\u0e30\u0e32\u0e33\u0e40-\u0e44]/.test(char) ? 0.5 : 0.63;
+}
+
 function charWidth(char: string): number {
+  if (char === BREAK) return 0;
   if (/\s/.test(char)) return 0.26;
   if (/[.,'"!:;-]/.test(char)) return 0.38;
   const code = char.codePointAt(0) ?? 0;
   if (code >= 97 && code <= 122) return LOWER[code - 97]!;
   if (code >= 65 && code <= 90) return UPPER[code - 65]!;
   if (code < 0x250) return 0.68;
+  if (code >= 0x0e01 && code <= 0x0e5b) return thaiWidth(char);
   // 한글은 거의 한 칸을 채우고 가나와 그림 글자는 한 칸을 다 쓴다.
   return /[가-힣]/.test(char) ? 0.93 : 1;
 }
@@ -86,13 +103,16 @@ export function widthOf(text: string): number {
 interface Unit {
   text: string;
   spaced: boolean;
+  /** 구절 가운데의 표시한 자리다. 줄 길이가 비슷하면 빈칸이나 부호 뒤에서 먼저 끊는다. */
+  loose?: boolean;
 }
 
 const HAS_KANA = /[\u3040-\u30ff]/;
 const IS_HIRAGANA = /[\u3041-\u3096]/;
 
-/** 띄어 쓰지 않는 일본어는 조사 뒤와 문장 부호 뒤에서만 끊는다. 「お茶」 처럼 앞에 붙는 말은 떼지 않는다. */
+/** 표시한 글은 그 자리에서 나눈다. 띄어 쓰지 않는 일본어는 조사 뒤와 문장 부호 뒤에서만 끊는다. 「お茶」 처럼 앞에 붙는 말은 떼지 않는다. */
 function phrasesOf(word: string): string[] {
+  if (word.includes(BREAK)) return word.split(BREAK).filter(Boolean);
   if (!HAS_KANA.test(word)) return [word];
   const phrases: string[] = [];
   let phrase = "";
@@ -112,13 +132,16 @@ function phrasesOf(word: string): string[] {
 /** 앞말에 기대는 낱말이다. 「하고 싶은 걸」, 「싶은 것부터」 처럼 앞 낱말과 한 줄에 둔다. */
 export const LEANS_BACK = /^(?:[걸것게건수때데줄뿐채적지만][.,!?]?|것.+)$/;
 
+/** 태국어의 되풀이 부호와 끝말(\u0e19\u0e30)이다. 앞말과 빈칸을 두고 쓰지만 줄 첫머리에 오지 않는다. */
+const THAI_LEANS_BACK = /^(?:[\u0e46\u0e2f]|\u0e19\u0e30$)/;
+
 /** 「해 주시는」 처럼 그 밖의 한 글자 낱말은 뒤 낱말과 한 줄에 둔다. */
 function wordsOf(paragraph: string, max: number): string[] {
   const words: string[] = [];
   for (const word of paragraph.split(/\s+/).filter(Boolean)) {
     const last = words.at(-1);
     const joined = LEANS_BACK.test(word) || (last !== undefined && /^[가-힣]$/.test(last) && word.length > 1);
-    if (last !== undefined && joined && widthOf(`${last} ${word}`) <= max) words[words.length - 1] = `${last} ${word}`;
+    if (last !== undefined && (THAI_LEANS_BACK.test(word) || (joined && widthOf(`${last} ${word}`) <= max))) words[words.length - 1] = `${last} ${word}`;
     else words.push(word);
   }
   return words;
@@ -139,11 +162,15 @@ function unitsOf(paragraph: string, max: number): Unit[] {
       }
       parts.push(part);
     }
-    return parts.map((text, index) => ({ text, spaced: index === 0 }));
+    const marked = word.includes(BREAK);
+    return parts.map((text, index) => ({ text, spaced: index === 0, loose: marked && index > 0 && !/[\u3001\u3002\uff01\uff0c\uff1a\uff1b\uff1f]$/.test(parts[index - 1] ?? "") }));
   });
 }
 
 const lineOf = (units: readonly Unit[]): string => units.map(({ text, spaced }, index) => (spaced && index > 0 ? ` ${text}` : text)).join("");
+
+/** 구절 가운데서 끊는 값이다. 줄 끝이 두 글자 남짓 비는 것과 같게 본다. */
+const LOOSE_COST = 6;
 
 /** 가장 적은 줄 수로 나누되 줄 길이가 고르게 되는 자리에서 끊는다. */
 export function balanced(paragraph: string, max: number): string[] {
@@ -157,7 +184,7 @@ export function balanced(paragraph: string, max: number): string[] {
       if (width > max && to > from + 1) break;
       const rest = best[to]!;
       const lines = rest.lines + 1;
-      const cost = rest.cost + (max - width) ** 2;
+      const cost = rest.cost + (max - width) ** 2 + (words[to]?.loose === true ? LOOSE_COST : 0);
       const now = best[from];
       if (now === undefined || lines < now.lines || (lines === now.lines && cost < now.cost)) best[from] = { lines, cost, next: to };
     }
@@ -170,10 +197,10 @@ export function balanced(paragraph: string, max: number): string[] {
 const TEXT_SIZES = [56, 52, 48, 45, 42, 40, 38, 36] as const;
 const LEADING = 1.5;
 
-/** 글을 칸에 맞게 나누고 들어가는 것 가운데 가장 큰 글자를 고른다. 될 수 있으면 문장마다 줄을 바꾼다. */
+/** 글을 칸에 맞게 나누고 들어가는 것 가운데 가장 큰 글자를 고른다. 될 수 있으면 문장마다 줄을 바꾼다. 겹쳐 쓴 부호는 떼지 않는다. */
 export function fitCardText(text: string, width: number, height: number): { size: number; lines: string[] } {
   const written = text.trim();
-  const bySentence = written.replace(/([.!?])\s+|([。！？])(?=[^」』）\s])/g, "$1$2\n");
+  const bySentence = written.replace(/([.!?])\s+|([。！？])(?=[^。！？!?…～」』）\s])/g, "$1$2\n");
   const flat = written.replace(/\s+/g, " ");
   let last = { size: 36, lines: [] as string[] };
   for (const size of TEXT_SIZES) {

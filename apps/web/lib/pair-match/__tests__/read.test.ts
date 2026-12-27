@@ -8,6 +8,7 @@ import { buildMatchProfile, buildProfile } from "@crossfate/narrate";
 import { pairCopy } from "@/content/pair-match";
 import { MATCH_PAGE_LOCALES } from "@/i18n/match-page-locales";
 import { SEOUL } from "@/lib/birth-value";
+import { toSolarDate } from "@/lib/lunar-birth";
 import { parseBirthFields } from "@/lib/parse";
 import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 
@@ -123,10 +124,12 @@ describe("저장된 궁합과 같은 점수", () => {
     ["뉴욕", { country: "US", city: "5128581", name: "New York City", lat: "40.714", lon: "-74.006", tz: "America/New_York" }],
     ["런던", { country: "GB", city: "2643743", name: "London", lat: "51.509", lon: "-0.126", tz: "Europe/London" }],
     ["도쿄", { country: "JP", city: "1850147", name: "Tokyo", lat: "35.69", lon: "139.692", tz: "Asia/Tokyo" }],
+    ["방콕", { country: "TH", city: "1609350", name: "Bangkok", lat: "13.754", lon: "100.501", tz: "Asia/Bangkok" }],
+    ["타이베이", { country: "TW", city: "1668341", name: "Taipei", lat: "25.053", lon: "121.526", tz: "Asia/Taipei" }],
   ])("%s 에서 태어난 스무 짝은 시각이 있어도 없어도 `/birth` 와 같다", (_, place) => {
     const { country, city, name, lat, lon, tz } = place;
     const line = [country, city, name, lat, lon, tz].join("|");
-    const rules = { today: "2026-12-25", now: new Date("2026-12-25T03:00:00Z"), minAge: null } as const;
+    const rules = { locale: "en", today: "2026-12-25", now: new Date("2026-12-25T03:00:00Z"), minAge: null } as const;
     const here = (date: string, time: string): BirthInput => {
       const checked = checkPairBirth({ date, time, calendar: "solar", country, place: line }, rules, null);
       if (!checked.ok) throw new Error(JSON.stringify(checked.errors));
@@ -142,6 +145,25 @@ describe("저장된 궁합과 같은 점수", () => {
         expect(readPair(here(a, mine), here(b, theirs)).score, `${a} ${b} ${mine}`).toBe(savedScore(saved(a, mine), saved(b, theirs)));
       }
     });
+  });
+
+  it("대만에서 태어난 사람이 음력으로 넣은 생일은 두 나라의 음력이 갈리는 날에도 `/birth` 를 지난 점수와 같다", () => {
+    const place = { country: "TW", city: "1668341", name: "Taipei", lat: "25.053", lon: "121.526", tz: "Asia/Taipei" };
+    const rules = { locale: "zh-hant", today: "2026-12-25", now: new Date("2026-12-25T03:00:00Z"), minAge: null } as const;
+    const read = (date: string) => {
+      const checked = checkPairBirth({ date, time: "", calendar: "lunar", country: "TW", place: Object.values(place).join("|") }, rules, { toSolarDate });
+      const parsed = parseBirthFields({ date, time: "", unknownTime: true, calendar: "lunar", place, locale: "zh-hant" });
+      if (!checked.ok || !parsed.ok) throw new Error(date);
+      return { here: checked.input, saved: parsed.input };
+    };
+    const [other, korean] = [read("19911025"), born("1997-02-08")];
+    for (const date of ["19970101", "19970110", "19880101", "19660115"]) {
+      const { here, saved } = read(date);
+      expect(here).toEqual(saved);
+      expect(readPair(here, other.here, "zh-hant").score, date).toBe(savedScore(saved, other.saved));
+    }
+    // 한국 음력으로 잘못 셈하면 하루 뒤의 다른 날이 된다.
+    expect(read("19970101").here.date).not.toBe(korean.date);
   });
 
   it("같은 두 생일도 태어난 나라가 다르면 점수가 달라질 수 있고 영어 화면은 그렇게 말한다", () => {
@@ -176,6 +198,20 @@ describe("띠의 두 기준", () => {
     ["1931-02-10", 6, 7],
   ])("%s 는 설로 %i, 입춘으로 %i 다", (date, seol, ipchun) => {
     expect(signsOf(date)).toEqual([seol, ipchun]);
+  });
+
+  it("번체 화면은 태어난 나라의 설로 띠를 센다", () => {
+    const at = (date: string, country: string): BirthInput => ({ ...born(date), place: { country, city: 1, name: country, tz: "Asia/Taipei" } });
+    const signOf = (date: string, country: string, locale: "ko" | "en" | "zh-hant") => readPair(at(date, country), at(date, country), locale).people[0].sign;
+    // 1997년 2월 7일은 대만의 새해 첫날이고 한국은 다음 날이 설이다. 쥐 0, 소 1.
+    expect(signOf("1997-02-07", "TW", "zh-hant")).toBe(1);
+    expect(signOf("1997-02-07", "KR", "zh-hant")).toBe(0);
+    expect(signOf("1997-02-06", "TW", "zh-hant")).toBe(0);
+    expect(signOf("1900-01-15", "TW", "zh-hant")).toBe(11);
+    // 다른 언어는 전과 같이 한국의 설이다.
+    expect(signOf("1997-02-07", "TW", "en")).toBe(0);
+    const [zh, ko] = (["zh-hant", "ko"] as const).map((locale) => readPair(at("1997-02-07", "TW"), at("1990-02-07", "TW"), locale));
+    expect([zh!.score, zh!.axes]).toEqual([ko!.score, ko!.axes]);
   });
 
   it("띠별 운세가 셈하는 두 띠와 같다", () => {

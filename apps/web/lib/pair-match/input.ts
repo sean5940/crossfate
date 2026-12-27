@@ -3,12 +3,14 @@
  * 생일은 이 브라우저 밖으로 나가지 않아서 서버의 `parseBirthFields` 가 하던 검사를 여기서 마친다.
  */
 import type { BirthInput } from "@crossfate/engines";
-import type { DateKey, solarToLunar } from "@crossfate/engines/date-tools";
+import type { DateKey } from "@crossfate/engines/date-tools";
+import type { Locale } from "@crossfate/narrate";
 
 import { parseTime } from "@/lib/birth-value";
 import { checkBirthDraft } from "@/lib/date-tools/birth";
-import { lunarToSolarDate } from "@/lib/date-tools/lunar-date";
+import { lunarCalendarFor } from "@/lib/geo/place";
 import { formatBirthDate } from "@/lib/inputFormat";
+import type { toSolarDate } from "@/lib/lunar-birth";
 import { isUnderMinAge } from "@/server/age-gate/age";
 
 export type PairCalendar = "solar" | "lunar" | "leap";
@@ -42,6 +44,8 @@ export const emptyPairBirth = ({ country, place }: Pick<PairBirthDraft, "country
 const FIRST_YEAR = 1900;
 
 export interface PairInputRules {
+  /** 태어난 나라가 음력을 쓰지 않으면 이 언어의 음력으로 센다. */
+  locale: Locale;
   /** 오늘 날짜다(`YYYY-MM-DD`, 한국 시각). */
   today: DateKey;
   now: Date;
@@ -49,7 +53,7 @@ export interface PairInputRules {
   minAge: number | null;
 }
 
-type LunarEngine = { solarToLunar: typeof solarToLunar };
+type LunarEngine = { toSolarDate: typeof toSolarDate };
 
 interface DateParts {
   year: string;
@@ -70,22 +74,24 @@ export function isCompleteBirthDate(raw: string): boolean {
 
 const between = (value: string, max: number): boolean => Number(value) >= 1 && Number(value) <= max;
 
-/** 음력 날짜를 양력으로 바꾼다. 못 바꾸면 까닭이 나온다. */
-function solarParts(engine: LunarEngine, { year, month, day }: DateParts, leap: boolean, today: DateKey): DateParts | PairDateError {
+/** 음력 날짜를 태어난 나라의 달력으로 읽어 양력으로 바꾼다. 못 바꾸면 까닭이 나온다. */
+function solarParts(engine: LunarEngine, { year, month, day }: DateParts, { calendar, country }: PairBirthDraft, { today, locale }: PairInputRules): DateParts | PairDateError {
   if (!between(month, 12) || !between(day, 30)) return "noDay";
   if (Number(year) > Number(today.slice(0, 4))) return "future";
-  const solar = lunarToSolarDate(engine, Number(year), Number(month), Number(day), leap);
-  if (solar === null) return leap ? "noLeap" : "noLunar";
-  const [y = "", m = "", d = ""] = solar.split("-");
+  const leap = calendar === "leap";
+  const solar = engine.toSolarDate(`${year}-${month}-${day}`, leap, lunarCalendarFor(country, locale));
+  if (!solar.ok) return leap ? "noLeap" : "noLunar";
+  const [y = "", m = "", d = ""] = solar.date.split("-");
   return { year: y, month: m, day: d };
 }
 
 /** 음력을 고른 사람이 있으면 `engine` 이 있어야 한다. */
 export function checkPairBirth(
   draft: PairBirthDraft,
-  { today, now, minAge }: PairInputRules,
+  rules: PairInputRules,
   engine: LunarEngine | null,
 ): { ok: true; input: BirthInput } | { ok: false; errors: PairErrors } {
+  const { today, now, minAge } = rules;
   const time = draft.time.trim() !== "" && parseTime(draft.time) === null ? ({ time: true } as const) : {};
   const fail = (date: PairDateError) => ({ ok: false, errors: { date, ...time } }) as const;
 
@@ -97,7 +103,7 @@ export function checkPairBirth(
   let solar: DateParts | PairDateError = parts;
   if (draft.calendar !== "solar") {
     if (engine === null) throw new Error("음력을 바꿀 계산 묶음이 없다");
-    solar = solarParts(engine, parts, draft.calendar === "leap", today);
+    solar = solarParts(engine, parts, draft, rules);
   }
   if (typeof solar === "string") return fail(solar);
 

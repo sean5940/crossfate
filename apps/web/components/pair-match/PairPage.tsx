@@ -6,6 +6,7 @@ import { krGanji } from "@/components/date-tools/ganji-font";
 import { KrFaq } from "@/components/newyear/KrFaq";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KrIcon } from "@/components/newyear/kr-ui";
 import { frameCopy } from "@/components/ui/frame-copy";
+import { HeadingText } from "@/components/ui/HeadingText";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { PAIR_MATCH_UPDATED, pairCopy, pairToolCopy } from "@/content/pair-match";
 import type { PairCopy, PairToolCopy } from "@/content/pair-match/types";
@@ -28,6 +29,7 @@ import { absoluteUrl } from "@/server/seo/site-origin";
 import { pairKey } from "./keys";
 import { PairDesk } from "./PairDesk";
 import { PairFace, PairPaper } from "./PairPaper";
+import { PairText } from "./PairText";
 
 const READ = "max-w-[640px]";
 
@@ -84,16 +86,20 @@ function Examples({ locale, copy, tool }: { locale: MatchPageLocale; copy: PairC
               <PairPaper>
                 <PairFace copy={tool} names={[a, b]} reading={reading} />
               </PairPaper>
-              <p className={`${KR_CAPTION} mt-2 text-(--kr-text-muted)`}>{fmt(examples.born, { a, b, dateA: dateText(locale, dateA), dateB: dateText(locale, dateB) })}</p>
+              <p className={`${KR_CAPTION} mt-2 text-(--kr-text-muted)`}>
+                <PairText text={fmt(examples.born, { a, b, dateA: dateText(locale, dateA), dateB: dateText(locale, dateB) })} locale={locale} />
+              </p>
               {body.map((text) => (
                 <p key={text} className={`${KR_BODY} mt-3`}>
-                  {text}
+                  <PairText text={text} locale={locale} />
                 </p>
               ))}
               {sum === "" ? null : (
                 <>
                   <h4 className={`${KR_LABEL} mt-4 font-bold!`}>{examples.sumTitle}</h4>
-                  <p className={`${KR_LABEL} mt-1`}>{sum}</p>
+                  <p className={`${KR_LABEL} mt-1`}>
+                    <PairText text={sum} locale={locale} />
+                  </p>
                 </>
               )}
             </article>
@@ -117,8 +123,12 @@ function More({ locale, copy: { more } }: { locale: MatchPageLocale; copy: PairC
             <li key={name} className="border-b border-(--kr-seam-line)">
               <Link href={href} prefetch={false} data-ux-key={pairKey(`to_${name}`)} className="flex min-h-14 items-center justify-between gap-3 py-2">
                 <span>
-                  <span className={`${KR_BODY} block font-bold`}>{more[name]}</span>
-                  <span className={`${KR_CAPTION} block`}>{more[`${name}Note`]}</span>
+                  <span className={`${KR_BODY} block font-bold`}>
+                    <PairText text={more[name]} locale={locale} />
+                  </span>
+                  <span className={`${KR_CAPTION} block`}>
+                    <PairText text={more[`${name}Note`]} locale={locale} />
+                  </span>
                 </span>
                 <KrIcon name="next" size={20} />
               </Link>
@@ -138,7 +148,9 @@ function Sources({ locale, copy: { sources } }: { locale: MatchPageLocale; copy:
         {SOURCES.map(([name, url]) => (
           <li key={name}>
             <a href={url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">
-              {sources[name]}
+              <span>
+                <PairText text={sources[name]} locale={locale} />
+              </span>
             </a>
           </li>
         ))}
@@ -150,7 +162,7 @@ function Sources({ locale, copy: { sources } }: { locale: MatchPageLocale; copy:
   );
 }
 
-/** `country` 는 방문자가 접속한 나라다. 영어 화면만 태어난 나라의 처음 값으로 쓴다. */
+/** `country` 는 방문자가 접속한 나라다. 한국어와 일본어 밖의 화면이 태어난 나라의 처음 값으로 쓴다. */
 export function PairPage({ locale, minAge, country }: { locale: MatchPageLocale; minAge: number | null; country: string }): JSX.Element {
   const copy = pairCopy(locale);
   const born = bornDefault(locale, country);
@@ -182,7 +194,9 @@ export function PairPage({ locale, minAge, country }: { locale: MatchPageLocale;
           </ol>
         </nav>
         {/* 로마자 제목은 좁은 폭에서 두 줄이 되어 단추를 아래 메뉴 뒤로 민다. */}
-        <h1 className={`${KR_DISPLAY} mb-1 ${tool.romanized ? "max-[389px]:text-[29px]" : ""}`}>{copy.heading}</h1>
+        <h1 className={`${KR_DISPLAY} mb-1 ${tool.romanized ? "max-[389px]:text-[29px]" : ""}`}>
+          <HeadingText text={copy.heading} locale={locale} />
+        </h1>
         <PairDesk
           locale={locale}
           copy={tool}
@@ -201,12 +215,12 @@ export function PairPage({ locale, minAge, country }: { locale: MatchPageLocale;
             <Section key={id} id={id} title={title}>
               {body.map((text) => (
                 <p key={text} className={`${KR_BODY} ${READ} mt-3`}>
-                  {text}
+                  <PairText text={text} locale={locale} />
                 </p>
               ))}
             </Section>
           ))}
-          <KrFaq title={copy.faq.title} items={copy.faq.items} uxKey={pairKey("faq")} />
+          <KrFaq title={copy.faq.title} items={copy.faq.items.map(({ q, a }) => ({ q, a: <PairText text={a} locale={locale} /> }))} uxKey={pairKey("faq")} />
           <More locale={locale} copy={copy} />
           <Sources locale={locale} copy={copy} />
         </div>

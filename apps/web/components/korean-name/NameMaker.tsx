@@ -16,12 +16,14 @@ import { fmt } from "@/i18n/format";
 import type { KoreanNameLocale } from "@/i18n/korean-name-locales";
 import { checkBirthDraft, readStoredBirth, storeBirth, tabStorage, type BirthDraftError, type DateToolBirthDraft } from "@/lib/date-tools/birth";
 import { todayFor } from "@/lib/date-tools/today";
+import { nameJoins } from "@/lib/korean-name/joins";
 import { loadCards, loadNames, type NameCards } from "@/lib/korean-name/load";
 import { CARD_SHAPES, type CardShape } from "@/lib/korean-name/shapes";
 
 import { nameKey } from "./keys";
 import { NameQuilt } from "./NameQuilt";
 import { NameTags } from "./NameTags";
+import { NameText } from "./NameText";
 
 /** 만세력 문구 가운데 이 화면이 쓰는 것만 받는다. */
 export type BirthWords = Pick<DateToolScreenCopy, "errors" | "failReason" | "offlineTitle" | "offlineReason" | "retry" | "edit"> & {
@@ -161,7 +163,7 @@ export function NameMaker({ locale, copy, birth }: { locale: KoreanNameLocale; c
               <div className="flex items-center justify-between gap-4">
                 <p data-ux-key={nameKey("input_summary")} className={`${KR_LABEL} min-w-0`}>
                   {fmt(birth.date.full, { year: Number(draft.year), month: birth.date.months[Number(draft.month) - 1] ?? "", day: Number(draft.day) })}
-                  {", "}
+                  {nameJoins(locale).list}
                   {copy.form.wishes[wish]}
                 </p>
                 <Button variant="link" uxKey={nameKey("edit_input")} className="shrink-0 px-2" onClick={edit}>
@@ -232,7 +234,7 @@ export function NameMaker({ locale, copy, birth }: { locale: KoreanNameLocale; c
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 min-[840px]:gap-8 min-[1100px]:col-span-2">
           <section aria-labelledby={RESULT_TITLE_ID} className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 min-[840px]:grid-cols-[minmax(0,1fr)_minmax(0,460px)] min-[840px]:items-center min-[840px]:gap-8">
             <h2 id={RESULT_TITLE_ID} tabIndex={-1} data-ux-key={nameKey("result_title")} className={`${KR_HEADLINE} scroll-mt-3 min-[840px]:text-[32px] min-[840px]:leading-[40px]`}>
-              {fmt(reading.missing ? copy.result.missing : copy.result.scarce, { element: birth.elements[reading.element] })}
+              <NameText text={fmt(reading.missing ? copy.result.missing : copy.result.scarce, { element: birth.elements[reading.element] })} locale={locale} />
             </h2>
             <NameQuilt reading={reading} words={{ title: copy.result.quilt, empty: copy.result.empty, elements: birth.elements }} />
           </section>

@@ -5,8 +5,7 @@
  * 하는데, 여기서 걸러야 할 것은 사용자가 넣는 값이지 프레임워크가 아니다.
  */
 
-import { lunarCalendarOffset, lunarToSolar, solarToLunar } from "@crossfate/engines";
-import type { BirthInput, LunarCalendar } from "@crossfate/engines";
+import type { BirthInput } from "@crossfate/engines";
 import { DEFAULT_LOCALE, type Locale } from "@crossfate/narrate";
 
 import { LEGACY_MIN_AGE } from "../server/age-gate/age-gate-config";
@@ -14,6 +13,7 @@ import { isUnderMinAge } from "../server/age-gate/age";
 import { SEOUL, parseGender, parseTime } from "./birth-value";
 import { lunarCalendarFor, parsePlace, type PlaceFields } from "./geo/place";
 import { zoneOffsets } from "./geo/zone";
+import { toSolarDate } from "./lunar-birth";
 
 export { SEOUL, parseGender, parseTime };
 
@@ -103,35 +103,6 @@ export function checkAge(date: string, today: Date = new Date()): ParseError | n
 export type ParseResult =
   | { ok: true; input: BirthInput }
   | { ok: false; error: ParseError };
-
-/**
- * 음력으로 들어온 날짜를 양력으로 바꾼다.
- *
- * 엔진은 양력만 다룬다. 달력 변환을 여기서 끝내두면 계산하는 쪽이 달력을
- * 몰라도 된다. 한국·중국·베트남 음력은 날짜를 가르는 시간대가 달라서
- * `lunar` 로 어느 나라 달력인지 받는다.
- */
-function toSolarDate(
-  date: string,
-  leap: boolean,
-  lunar: LunarCalendar,
-): { ok: true; date: string } | { ok: false; error: ParseError } {
-  const [y, m, d] = date.split("-").map(Number);
-  const offset = lunarCalendarOffset(lunar, y!);
-
-  let solar;
-  try {
-    solar = lunarToSolar({ year: y!, month: m!, day: d!, leap }, offset);
-  } catch {
-    // 그해에 없는 달이다. 윤달이 없는 달에 윤달을 고른 경우다.
-    return { ok: false, error: leap ? "noLeapMonth" : "badLunarDate" };
-  }
-  // 엔진은 29일까지인 달의 30일을 다음 달 1일로 돌려준다. 되돌려 봐서 그날이 아니면 없는 날이다.
-  if (solarToLunar(solar, offset).day !== d) return { ok: false, error: "badLunarDate" };
-
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return { ok: true, date: `${solar.year}-${pad(solar.month)}-${pad(solar.day)}` };
-}
 
 /**
  * 폼 값 묶음을 계산 입력으로 바꾼다.

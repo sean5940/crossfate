@@ -4,12 +4,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { KOREAN_NAMES } from "@crossfate/engines/korean-name";
 
+import { dateToolScreenCopy } from "@/content/date-tools";
+import { koreanNameCopy, koreanNameTexts } from "@/content/korean-name";
+import { fmt } from "@/i18n/format";
 import { KOREAN_NAME_INDEXED_LOCALES, KOREAN_NAME_LOCALES } from "@/i18n/korean-name-locales";
 import { readSentCard } from "@/lib/korean-name/address";
+import { meaningOf } from "@/lib/korean-name/card-name";
 import { koreanNameHowMetadata, koreanNameJsonLd, koreanNameMetadata } from "@/server/seo/korean-name-head";
 
 import { KoreanNameHow } from "../KoreanNameHow";
 import { KoreanNamePage } from "../KoreanNamePage";
+import { NameText } from "../NameText";
 
 vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), usePathname: () => "/en/korean-name", useRouter: () => ({}), useSearchParams: () => new URLSearchParams() }));
 
@@ -51,6 +56,47 @@ describe("한국 이름 화면", () => {
   });
 });
 
+describe("태국어와 번체 화면", () => {
+  it("받은 카드의 제목에 번체는 한자 글꼴로 한자를 태국어는 태국 글자를 쓴다", () => {
+    const zh = renderToStaticMarkup(<KoreanNamePage locale="zh-hant" sent={SENT} />);
+    expect(zh).toMatch(/<h1[^>]*>[^<]*<span lang="zh-Hant" class="[^"]*--kr-font-hanja[^"]*">\u667a\u660a<\/span>/);
+    expect(renderToStaticMarkup(<KoreanNamePage locale="th" sent={SENT} />)).toMatch(/<h1[^>]*>.*?\u0e08\u0e35\u0e42\u0e2e.*?<\/h1>/);
+  });
+
+  it("짓는 법 쪽의 부르는 소리와 때마다의 이름은 번체에서 한자가 아니라 로마자다", () => {
+    const zh = renderToStaticMarkup(<KoreanNameHow locale="zh-hant" />);
+    for (const [id, sound] of [["calling", "Ji-ho"], ["generations", "Do-yun"]] as const) {
+      const part = zh.slice(zh.indexOf(`id="name-${id}"`)).split("</section>")[0] ?? "";
+      expect(part, id).toContain(sound);
+      for (const { hanja } of KOREAN_NAMES) expect(part, id).not.toContain(hanja);
+    }
+    expect(zh).not.toContain(": ");
+    expect(zh).toContain("\uff1a");
+    const th = renderToStaticMarkup(<KoreanNameHow locale="th" />);
+    expect(th).toContain("\u0e2d\u0e32");
+    expect(th).toContain("\u0e22\u0e32");
+  });
+
+  it("태국어의 오행 이름과 사전이 잘못 나누는 말은 줄 끝에서 갈리지 않고 다른 언어의 글은 그대로다", () => {
+    const { result } = koreanNameCopy("th");
+    for (const element of Object.values(dateToolScreenCopy("th").names.elements)) {
+      for (const form of [result.missing, result.scarce]) {
+        const text = fmt(form, { element });
+        const html = renderToStaticMarkup(<NameText text={text} locale="th" />);
+        expect(html).toContain(`<span class="whitespace-nowrap">\u0e18\u0e32\u0e15\u0e38${element}</span>`);
+        expect(html.replace(/<[^>]+>/g, "")).toBe(text);
+      }
+    }
+    for (const name of KOREAN_NAMES) {
+      const meaning = meaningOf(name, koreanNameTexts("th"));
+      const html = renderToStaticMarkup(<NameText text={meaning} locale="th" />);
+      expect(html.replace(/<[^>]+>/g, "")).toBe(meaning);
+      for (const word of ["\u0e2b\u0e39\u0e01\u0e23\u0e30\u0e16\u0e32\u0e07", "\u0e14\u0e2d\u0e01\u0e44\u0e21\u0e49"]) if (meaning.includes(word)) expect(html).toContain(`>${word}</span>`);
+    }
+    expect(renderToStaticMarkup(<NameText text={"a \u0e2b\u0e19\u0e36\u0e48\u0e07"} locale="en" />)).toBe("a \u0e2b\u0e19\u0e36\u0e48\u0e07");
+  });
+});
+
 describe("한국 이름 머리말", () => {
   it("카드 주소와 한국어 화면은 색인하지 않고 대표 주소는 도구 쪽이다", () => {
     for (const locale of KOREAN_NAME_INDEXED_LOCALES) {
@@ -67,7 +113,7 @@ describe("한국 이름 머리말", () => {
     expect(koreanNameMetadata("ko", null).robots).toEqual({ index: false, follow: true });
   });
 
-  it("이름마다 다른 공유 그림을 건다", () => {
+  it("언어마다 이름 하나에 공유 그림 한 장을 건다", () => {
     for (const locale of KOREAN_NAME_INDEXED_LOCALES) {
       const images = KOREAN_NAMES.map(({ id }) => JSON.stringify(koreanNameMetadata(locale, readSentCard({ n: String(id), c: "1" })).openGraph?.images));
       expect(new Set(images).size).toBe(KOREAN_NAMES.length);
