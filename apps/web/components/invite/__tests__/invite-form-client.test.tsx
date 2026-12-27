@@ -4,11 +4,11 @@
  * 초대 폼 제출 뒤 브라우저가 무엇을 하는지 확인한다.
  * 맞는 제출이면 `invite_submit` 을 넘긴 다음에야 궁합 주소로 옮겨 가고, 틀린 입력이나 저장소 오류면 옮겨 가지 않는다.
  * 폼 대신 시험용 컴포넌트가 `useInjectedFormAction()` 으로 제출 동작을 받아 직접 부른다.
- * 대체한 것은 분석 전송 모듈(`trackEventThen`)과 전역 `location` 둘이다. 제출 처리기는 prop 으로 넘기는 입력이다.
+ * 대체한 것은 분석 전송 모듈(`trackEvent`)과 앱 라우터 둘이다. 제출 처리기는 prop 으로 넘기는 입력이다.
  */
 
 import { cleanup, render } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { FormState } from "@/app/actions";
 
@@ -17,19 +17,15 @@ import { InviteFormClient, useInjectedFormAction, type InviteFormClientProps } f
 const order = vi.hoisted((): string[] => []);
 
 vi.mock("@/lib/analytics/client", () => ({
-  trackEventThen: (name: string, params: { role: string }, next: () => void) => {
-    order.push(`${name}:${params.role}`);
-    next();
-  },
+  trackEvent: (name: string, params: { role: string }) => order.push(`${name}:${params.role}`),
 }));
-
-beforeEach(() => {
-  vi.stubGlobal("location", { assign: (url: string) => order.push(`assign:${url}`) });
-});
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useRouter: () => ({ push: (href: string) => order.push(`push:${href}`) }),
+}));
 
 afterEach(() => {
   cleanup();
-  vi.unstubAllGlobals();
   order.length = 0;
 });
 
@@ -52,12 +48,29 @@ function renderInjected(role: InviteFormClientProps["role"], submit: InviteFormC
 }
 
 describe("초대 폼 제출", () => {
-  it("맞는 제출이면 invite_submit 을 역할과 함께 넘긴 뒤 돌려받은 궁합 주소로 옮겨 간다", async () => {
+  // 폼 동작을 이동 뒤에도 붙들면 React 가 새 화면을 그만큼 늦게 그린다. 옮긴 뒤에는 바로 끝나야 한다.
+  it("맞는 제출이면 invite_submit 을 역할과 함께 넘긴 뒤 돌려받은 궁합 주소로 앱 안에서 옮겨 가고 바로 끝난다", async () => {
     const action = renderInjected("owner", async () => ({ ok: true, matchPath: "/ko/match/m1" }));
 
-    void action({}, new FormData());
+    const done = await Promise.race([action({}, new FormData()), new Promise((resolve) => setTimeout(resolve, 200, "아직"))]);
 
-    await vi.waitFor(() => expect(order).toEqual(["invite_submit:owner", "assign:/ko/match/m1"]));
+    expect(done).toEqual({});
+    expect(order).toEqual(["invite_submit:owner", "push:/ko/match/m1"]);
+  });
+
+  // 서버 액션이 쿠키를 바꾸면 Next 는 답을 돌려준 뒤 마이크로태스크 몇 번을 더 써서 그 액션을 마친다. 그 전에 옮기면 궁합 화면을 두 번 받는다.
+  it("라우터가 서버 액션을 다 마친 뒤에 옮겨 간다", async () => {
+    const action = renderInjected("guest", async () => {
+      void (async () => {
+        for (let turn = 0; turn < 20; turn += 1) await null;
+        order.push("액션 마침");
+      })();
+      return { ok: true, matchPath: "/ko/match/m1" };
+    });
+
+    await action({}, new FormData());
+
+    expect(order).toEqual(["invite_submit:guest", "액션 마침", "push:/ko/match/m1"]);
   });
 
   it("입력이 틀린 제출이면 옮겨 가지 않고 처리기가 준 오류 상태를 폼에 돌려준다", async () => {

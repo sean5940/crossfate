@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { MatchSubmitResult } from "@/app/actions";
 import { I18nProvider } from "@/i18n/client";
@@ -11,10 +11,11 @@ import { OneTapMatch } from "../OneTapMatch";
 const order = vi.hoisted((): string[] => []);
 
 vi.mock("@/lib/analytics/client", () => ({
-  trackEventThen: (name: string, params: { role: string }, next: () => void) => {
-    order.push(`${name}:${params.role}`);
-    next();
-  },
+  trackEvent: (name: string, params: { role: string }) => order.push(`${name}:${params.role}`),
+}));
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useRouter: () => ({ push: (href: string) => order.push(`push:${href}`) }),
 }));
 
 const PEOPLE = [
@@ -22,13 +23,8 @@ const PEOPLE = [
   { readingId: "da", label: "다솜님으로 바로 보기" },
 ];
 
-beforeEach(() => {
-  vi.stubGlobal("location", { assign: (url: string) => order.push(`assign:${url}`) });
-});
 afterEach(() => {
   cleanup();
-  vi.useRealTimers();
-  vi.unstubAllGlobals();
   order.length = 0;
 });
 
@@ -47,23 +43,22 @@ describe("전에 넣은 생년월일로 바로 보기", () => {
   });
 
   it("누른 사람의 결과를 보내고 폼처럼 이벤트 뒤에 궁합으로 가며 그동안 이름은 그대로고 다시 눌러도 보내지 않는다", async () => {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    const submit = vi.fn<(data: FormData) => Promise<MatchSubmitResult>>(async () => ({ ok: true, matchPath: "/match/m1" }));
+    let answer: (result: MatchSubmitResult) => void = () => undefined;
+    const submit = vi.fn<(data: FormData) => Promise<MatchSubmitResult>>(() => new Promise((resolve) => (answer = resolve)));
     const buttons = show(submit);
     await act(async () => void fireEvent.click(buttons[1]!));
 
     expect(Object.fromEntries(submit.mock.calls[0]![0])).toEqual({ inviterId: "ga", readingId: "da", locale: "ko" });
-    expect(order).toEqual(["invite_submit:guest", "assign:/match/m1"]);
     for (const [i, button] of buttons.entries()) {
       expect(button.getAttribute("aria-disabled")).toBe("true");
       expect(button.textContent).toBe(PEOPLE[i]!.label);
     }
     await act(async () => void fireEvent.click(buttons[0]!));
     expect(submit).toHaveBeenCalledTimes(1);
+    expect(order).toEqual([]);
 
-    // 이동이 막히면 다시 누를 수 있다. 끝내지 않으면 React 가 다음 시험의 누름까지 함께 기다린다.
-    await act(async () => void (await vi.runAllTimersAsync()));
-    expect(buttons[0]!.getAttribute("aria-disabled")).toBeNull();
+    await act(async () => answer({ ok: true, matchPath: "/match/m1" }));
+    expect(order).toEqual(["invite_submit:guest", "push:/match/m1"]);
   });
 
   it("실패하면 옮겨 가지 않고 까닭을 알린 뒤 다시 누를 수 있다", async () => {
@@ -87,9 +82,7 @@ describe("전에 넣은 생년월일로 바로 보기", () => {
     await act(async () => void fireEvent.click(first!));
     expect((await screen.findByRole("alert")).textContent).toBe(getMessages("ko").ui.birthForm.sendFailed);
 
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     await act(async () => void fireEvent.click(first!));
-    expect(order).toEqual(["invite_submit:guest", "assign:/match/m1"]);
-    await act(async () => void (await vi.runAllTimersAsync()));
+    expect(order).toEqual(["invite_submit:guest", "push:/match/m1"]);
   });
 });
