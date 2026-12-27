@@ -155,7 +155,7 @@ describe("뜰 주소", () => {
     expect(routed).toEqual(expect.arrayContaining(["/", "/ko", "/guides", "/santong", "/birth"]));
     expect(routed.every(isRouted)).toBe(true);
     expect(all.length).toBeGreaterThan(routed.length);
-    expect(all.filter((path) => /\/(bell|match)(\/|$)/.test(path))).toEqual([]);
+    expect(all.filter((path) => /\/(bell|match|wish)(\/|$)/.test(path))).toEqual([]);
     expect([SNAPSHOT_KINDS.bell, SNAPSHOT_KINDS.pair_match]).toEqual(["never", "never"]);
   });
 });

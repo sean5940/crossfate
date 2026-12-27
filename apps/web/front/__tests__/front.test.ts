@@ -191,6 +191,11 @@ describe("켜진 앞단이 스스로 답하는 이동과 막기", () => {
     expect(w.landing).toHaveLength(0);
   });
 
+  it.each([["/zodiac", "th", "/th/zodiac"], ["/zodiac", "zh-TW", "/zh-hant/zodiac"], ["/newyear", "th", "/th/newyear"]])("번체와 태국어에도 생긴 %s 를 %s 브라우저에 맞춰 옮긴다", async (path, language, to) => {
+    const { response } = await world().ask(path, { headers: { "accept-language": language, "sec-fetch-dest": "document" } });
+    expect(new URL(response.headers.get("location")!).pathname).toBe(to);
+  });
+
   it("옛 산통 주소를 옮긴다", async () => {
     const { response, front: mark } = await world().ask("/omikuji?utm_source=x");
     expect(response.status).toBe(308);
@@ -223,6 +228,9 @@ describe("켜진 앞단이 넘기는 요청", () => {
     ["/santong/result/2027-01-12/3", {}, "page"],
     ["/santong/s/abc123", {}, "page"],
     ["/omikuji/s/abc123", {}, "page"],
+    ["/bell/wish", {}, "page"],
+    ["/bell/wish?pay=ready", {}, "page"],
+    ["/wish/AbCdEf0123456789", {}, "page"],
     ["/guides", { headers: { "x-crossfate-access-country-relay": "signed"} }, "relay"],
   ] as const)("%s %j 는 %s 때문에 넘긴다", async (path, init, reason) => {
     const w = world();

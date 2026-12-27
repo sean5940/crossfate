@@ -46,6 +46,8 @@ export const SNAPSHOT_KINDS: Readonly<Record<PublicPageKind, "try" | "never">> =
   hwangap: "try",
   daeboreum: "try",
   seollal: "try",
+  // 스위치도 손님마다 다른 값도 없다. 「언제 노나」 의 첫 줄은 한국 날짜로만 바뀌어 날마다 따로 뜨면 맞는다. 지금은 붙인 길에 없다.
+  yut: "try",
   jesa_sang: "try",
   jesa: "try",
   jesa_jibang: "try",
