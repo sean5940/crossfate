@@ -52,10 +52,12 @@ describe.each(ZODIAC_MATCH_LOCALES)("%s 띠 궁합", (locale) => {
   it("띠 쪽은 열두 상대의 자리와 글을 모두 싣는다", async () => {
     const html = renderToStaticMarkup(await SignSheet({ locale, slug: "ox" }));
     const { ox } = await loadZodiacEyes(locale);
+    // 번체와 태국어 제목은 줄바꿈 자리를 span 으로 나눈다.
+    const words = html.replace(/<\/?span[^>]*>/g, "");
     for (const slug of DDI_SLUGS) {
       expect(html).toContain(`id="${slug}"`);
       expect(html).toContain(`href="#${slug}"`);
-      expect(html).toContain(escaped(ox.eyes[slug].title));
+      expect(words).toContain(escaped(ox.eyes[slug].title));
     }
   });
 
