@@ -125,25 +125,45 @@ export interface BothWays {
   fromSolar: LunarDate | null;
   /** 음력 그달의 날수. 없는 날짜라고 알릴 때 쓴다. */
   lunarLength: 29 | 30 | null;
+  /** 같은 값을 중국식 음력(UTC+8, 대만도 쓴다)으로 읽은 답이다. 위의 답과 같거나 그 달력에 없는 날이면 null 이다. */
+  chinese: Pick<BothWays, "fromLunar" | "fromLeap" | "fromSolar">;
 }
+
+const sameLunar = (a: LunarDate, b: LunarDate): boolean => a.year === b.year && a.month === b.month && a.day === b.day && a.leap === b.leap;
 
 const inRange = (date: string): string | null => (date >= CONVERT_RANGE.from && date <= CONVERT_RANGE.to ? date : null);
 
 export function readBothWays({ year, month, day }: { year: number; month: number; day: number }): BothWays {
-  const lunar = (leap: boolean): string | null => {
-    if (leap && !hasLeapMonth(year, month)) return null;
-    const found = dayIn(year, month, day, leap);
-    return found === null || found.clamped || day < 1 ? null : inRange(dateOfJdn(found.jdn));
+  const lunar = (leap: boolean, offset?: number): string | null => {
+    if (leap && !hasLeapMonth(year, month, offset)) return null;
+    const found = dayIn(year, month, day, leap, offset);
+    return found === null || found.clamped || day < 1 ? null : dateOfJdn(found.jdn);
+  };
+  const korean = (leap: boolean): string | null => {
+    const date = lunar(leap);
+    return date === null ? null : inRange(date);
+  };
+  const chinese = (leap: boolean, mine: string | null): string | null => {
+    const date = mine === null ? null : lunar(leap, CHINESE_OFFSET);
+    return date === mine ? null : date;
   };
   const jdn = julianDayNumber(year, month, day);
   const solar = inRange(dateOfJdn(jdn));
   // 2월 30일처럼 없는 양력 날짜는 되돌리면 다른 날이 된다.
   const exists = solar === `${year}-${two(month)}-${two(day)}`;
+  const [fromLunar, fromLeap] = [korean(false), korean(true)];
+  const fromSolar = exists ? solarToLunar({ year, month, day }) : null;
+  const chineseLunar = solarToLunar({ year, month, day }, CHINESE_OFFSET);
   return {
-    fromLunar: lunar(false),
-    fromLeap: lunar(true),
-    fromSolar: exists ? solarToLunar({ year, month, day }) : null,
+    fromLunar,
+    fromLeap,
+    fromSolar,
     lunarLength: lunarMonthLength(year, month, false),
+    chinese: {
+      fromLunar: chinese(false, fromLunar),
+      fromLeap: chinese(true, fromLeap),
+      fromSolar: fromSolar === null || sameLunar(fromSolar, chineseLunar) ? null : chineseLunar,
+    },
   };
 }
 
