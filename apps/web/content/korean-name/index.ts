@@ -4,14 +4,21 @@
  */
 import type { KoreanNameIndexedLocale, KoreanNameLocale } from "@/i18n/korean-name-locales";
 
+import breaksTh from "./breaks/th.json";
 import en from "./copy/en.json";
 import ja from "./copy/ja.json";
 import ko from "./copy/ko.json";
+import th from "./copy/th.json";
+import zhHant from "./copy/zh-hant.json";
 import howEn from "./how/en.json";
 import howJa from "./how/ja.json";
+import howTh from "./how/th.json";
+import howZhHant from "./how/zh-hant.json";
 import namesEn from "./names/en.json";
 import namesJa from "./names/ja.json";
 import namesKo from "./names/ko.json";
+import namesTh from "./names/th.json";
+import namesZhHant from "./names/zh-hant.json";
 
 /** `notes` 는 그 언어에서 한자가 다른 말로 읽히는 이름에 붙이는 한 줄이다. 이름 번호로 찾는다. */
 export type KoreanNameCopy = Omit<typeof en, "notes"> & { notes: Readonly<Record<string, string>> };
@@ -21,11 +28,13 @@ export type KoreanNameHowCopy = typeof howEn;
 export interface NameTexts {
   names: Readonly<Record<string, { meaning: string; say?: string }>>;
   chars: Readonly<Record<string, string>>;
+  /** 카드에서 뜻의 줄을 바꿔도 되는 자리를 `|` 로 적은 글이다. 낱말 사이를 띄지 않는 태국어에만 있다. */
+  breaks?: Readonly<Record<string, string>>;
 }
 
-const COPY: Readonly<Record<KoreanNameLocale, KoreanNameCopy>> = { ko, en, ja };
-const TEXTS: Readonly<Record<KoreanNameLocale, NameTexts>> = { ko: namesKo, en: namesEn, ja: namesJa };
-const HOW: Readonly<Record<KoreanNameIndexedLocale, KoreanNameHowCopy>> = { en: howEn, ja: howJa };
+const COPY: Readonly<Record<KoreanNameLocale, KoreanNameCopy>> = { ko, en, ja, "zh-hant": zhHant, th };
+const TEXTS: Readonly<Record<KoreanNameLocale, NameTexts>> = { ko: namesKo, en: namesEn, ja: namesJa, "zh-hant": namesZhHant, th: { ...namesTh, breaks: breaksTh } };
+const HOW: Readonly<Record<KoreanNameIndexedLocale, KoreanNameHowCopy>> = { en: howEn, ja: howJa, "zh-hant": howZhHant, th: howTh };
 
 export function koreanNameCopy(locale: KoreanNameLocale): KoreanNameCopy {
   return COPY[locale];

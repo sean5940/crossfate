@@ -1,12 +1,12 @@
 "use client";
 
 /** 신살 서른두 가지의 표다. 서버가 다 그려 보내고 답이 나오면 든 줄을 켠다. */
-import Link from "next/link";
 import { Fragment, type JSX } from "react";
 
 import type { SinsalId } from "@crossfate/engines/sinsal";
 
 import { KR_BRAND, KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
+import { Link } from "@/components/ui/Link";
 import { GROUP_LABELS, SINSAL_KINDS, type SinsalGroup } from "@/content/sinsal/kinds";
 import { CARD_ID, CARD_SLUGS, type CardSlug } from "@/lib/sinsal/cards";
 import { cardLine, isHeld } from "@/lib/sinsal/explain";

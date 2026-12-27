@@ -70,7 +70,9 @@ import { jeolgiSeo } from "@/server/jeolgi/seo";
 import { newyearDdiName } from "@/server/newyear/ddi-names";
 import { ddiStoryCopy } from "@/server/newyear/ddi-story";
 import { greetingTime } from "@/server/newyear/greeting-season";
+import { localClash } from "@/server/newyear/local-clash";
 import { newyearSeoCopy, type NewyearSeoCopy } from "@/server/newyear/seo-copy";
+import { shownYear } from "@/server/newyear/shown-year";
 import { isOmikujiLocale } from "@/server/omikuji/paths";
 import { typePageTitle } from "@/server/type-pages/type-page-content";
 import { TYPE_PAGE_PACKS } from "@/server/type-pages/type-page-packs";
@@ -315,18 +317,23 @@ function ddiSlugOfPage(page: PublicPage, locale: SiteLocale): DdiSlug {
   return slug;
 }
 
+/** 태어난 해들을 잇는 글자다. 적지 않은 언어는 가운뎃점이다. */
+const YEAR_JOINERS: Readonly<Partial<Record<NewyearLocale, string>>> = { th: ", ", "zh-hant": "\u3001" };
+
 /** 신년 화면 검색 글의 틀을 채운다. 띠 이름은 한국어 「쥐띠」, 영어 「Rat (Jwi)」 처럼 화면과 같은 꼴이다. */
-function newyearSeo(key: keyof NewyearSeoCopy, locale: NewyearLocale, slug?: DdiSlug): string {
-  const values: Record<string, string> = { year: String(NEWYEAR_TARGET_YEAR) };
+function newyearSeo(key: Exclude<keyof NewyearSeoCopy, "ddiClear">, locale: NewyearLocale, slug?: DdiSlug): string {
+  const seo = newyearSeoCopy(locale);
+  const values: Record<string, string> = { year: String(shownYear(locale, NEWYEAR_TARGET_YEAR)), ce: String(NEWYEAR_TARGET_YEAR) };
   if (slug !== undefined) {
     const branch = DDI_SLUGS.indexOf(slug);
     values.name = fillCopy(newyearCopy(locale).result.ddiName, { name: newyearDdiName(locale, branch) });
-    const years = ddiBirthYears(branch);
-    values.years = years.join("·");
+    const years = ddiBirthYears(branch).map((year) => shownYear(locale, year));
+    values.years = years.join(YEAR_JOINERS[locale] ?? "·");
     values.from = String(years[0]);
     values.to = String(years.at(-1));
+    values.clash = localClash(locale)?.signs.find((sign) => sign.slug === slug)?.name ?? seo.ddiClear ?? "";
   }
-  return fillCopy(newyearSeoCopy(locale)[key], values);
+  return fillCopy(seo[key], values);
 }
 
 /** 신년 운세 입구의 title 이다(ADR-0085). */

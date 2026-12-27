@@ -113,25 +113,49 @@ function toPurchase(row: PurchaseRow): Purchase {
 }
 
 export function d1Store(db: D1Database): Store {
+  /** 결과 하나를 쓰는 문장이다. 표지가 있으면 표지 줄도 같은 묶음에 든다. 표지가 실패하면 결과 행도 남지 않는다. */
+  function readingWrite(input: BirthInput, nickname?: string, marker?: SmokeMarker | null) {
+    const now = new Date();
+    const reading: StoredReading = {
+      id: freshId(),
+      ...(nickname ? { nickname } : {}),
+      input,
+      createdAt: now.toISOString(),
+    };
+    const insert = db
+      .prepare(
+        "insert into readings (id, nickname, input, created_at) values (?, ?, ?, ?)",
+      )
+      .bind(reading.id, nickname ?? null, JSON.stringify(input), reading.createdAt);
+    return { reading, insert, marks: marker ? [smokeMarkerInsertStatement(db, reading.id, marker, now)] : [] };
+  }
+
+  function matchWrite(a: string, b: string) {
+    const match: StoredMatch = { id: freshId(), a, b, createdAt: new Date().toISOString() };
+    const write = db
+      .prepare(
+        "insert into matches (id, reading_a, reading_b, created_at) values (?, ?, ?, ?)",
+      )
+      .bind(match.id, a, b, match.createdAt);
+    return { match, write };
+  }
+
   return {
     kind: "d1",
 
     async saveReading(input: BirthInput, nickname?: string, marker?: SmokeMarker | null) {
-      const id = freshId();
-      const now = new Date();
-      const createdAt = now.toISOString();
-      const insert = db
-        .prepare(
-          "insert into readings (id, nickname, input, created_at) values (?, ?, ?, ?)",
-        )
-        .bind(id, nickname ?? null, JSON.stringify(input), createdAt);
-      if (marker) {
-        // 표지가 실패하면 결과 행도 남지 않게 한 묶음(D1 batch 는 한 트랜잭션)으로 쓴다.
-        await db.batch([insert, smokeMarkerInsertStatement(db, id, marker, now)]);
-      } else {
-        await insert.run();
-      }
-      return { id, ...(nickname ? { nickname } : {}), input, createdAt };
+      const { reading, insert, marks } = readingWrite(input, nickname, marker);
+      if (marks.length > 0) await db.batch([insert, ...marks]);
+      else await insert.run();
+      return reading;
+    },
+
+    async saveReadingAndMatch(inviterId: string, input: BirthInput, nickname?: string, marker?: SmokeMarker | null) {
+      const { reading, insert, marks } = readingWrite(input, nickname, marker);
+      const { match, write } = matchWrite(inviterId, reading.id);
+      // 궁합 행의 외래키가 결과 행을 가리키므로 결과를 먼저 쓴다. D1 의 묶음은 한 트랜잭션이라 초대한 쪽 결과가 없으면 모두 없던 일이 된다.
+      await db.batch([insert, ...marks, write]);
+      return { reading, match };
     },
 
     async getReading(id: string) {
@@ -161,15 +185,9 @@ export function d1Store(db: D1Database): Store {
     },
 
     async saveMatch(a: string, b: string) {
-      const id = freshId();
-      const createdAt = new Date().toISOString();
-      await db
-        .prepare(
-          "insert into matches (id, reading_a, reading_b, created_at) values (?, ?, ?, ?)",
-        )
-        .bind(id, a, b, createdAt)
-        .run();
-      return { id, a, b, createdAt } satisfies StoredMatch;
+      const { match, write } = matchWrite(a, b);
+      await write.run();
+      return match;
     },
 
     async getMatch(id: string) {

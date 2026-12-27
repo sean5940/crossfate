@@ -1,11 +1,11 @@
 /** 세 쪽이 함께 쓰는 틀과 작은 부품이다. */
-import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
 import { DdiGreetingSend } from "@/components/newyear/DdiGreetingSend";
 import { KR_BODY, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { dateWords } from "@/components/date-tools/messages";
 import { frameCopy } from "@/components/ui/frame-copy";
+import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { dateToolCopy } from "@/content/date-tools";
 import { JESA_COMMON } from "@/content/jesa/common";

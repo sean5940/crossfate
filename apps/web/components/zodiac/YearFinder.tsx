@@ -1,11 +1,11 @@
 "use client";
 
 /** 태어난 해를 고르면 띠와 그해 설날·입춘을 말한다. 고른 해는 이 부품의 상태에만 있다. */
-import Link from "next/link";
 import { useId, useState, type JSX } from "react";
 
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { FIELD_CLASS } from "@/components/ui/Field";
+import { Link } from "@/components/ui/Link";
 import type { ZodiacCopy } from "@/content/zodiac";
 import { ageYearPath } from "@/lib/birth-year/years";
 import { fillTemplate } from "@/lib/fill-template";

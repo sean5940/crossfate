@@ -92,18 +92,26 @@ describe("쿠키에서 읽기", () => {
     vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,zh-hant,th,vi");
     vi.stubEnv("GLOBAL_LAUNCH", "on");
     saved.clear();
+    saved.set(INVITER.id, INVITER);
     getReading.mockReset().mockImplementation(async (id: string) => saved.get(id) ?? null);
   });
   afterEach(() => vi.unstubAllEnvs());
 
   const labels = async (locale: Parameters<typeof loadOneTapPeople>[1], cookie: string | null) =>
-    (await loadOneTapPeople(INVITER, locale, cookie)).map(({ label }) => label);
+    (await loadOneTapPeople(INVITER.id, locale, cookie)).map(({ label }) => label);
 
   it("소유 쿠키가 일곱이면 앞의 여섯 결과만 읽는다", async () => {
     const seven = Array.from({ length: 7 }, (_, i) => made(`r${i}`, 10 - i, `199${i}-01-01`, `사람${i}`));
-    const people = await loadOneTapPeople(INVITER, "ko", `theme=dark; ${await save(...seven)}`);
-    expect(getReading.mock.calls.map(([id]) => id)).toEqual(["r0", "r1", "r2", "r3", "r4", "r5"]);
+    const people = await loadOneTapPeople(INVITER.id, "ko", `theme=dark; ${await save(...seven)}`);
+    expect(getReading.mock.calls.map(([id]) => id)).toEqual(["inviter", "r0", "r1", "r2", "r3", "r4", "r5"]);
     expect(people.map(({ readingId }) => readingId)).toEqual(["r5", "r4", "r3"]);
+  });
+
+  it("초대한 사람의 결과가 지워졌으면 빈 목록이다", async () => {
+    const cookie = await save(made("r", 2, "1990-03-05", "나래"));
+    expect(await labels("ko", cookie)).toHaveLength(1);
+    saved.delete(INVITER.id);
+    expect(await labels("ko", cookie)).toEqual([]);
   });
 
   it.each(["나래", "Sam", "민지3"])("단추에 닉네임을 적는다. 영문이나 숫자로 끝나도 조사가 맞다: %s", async (nickname) => {

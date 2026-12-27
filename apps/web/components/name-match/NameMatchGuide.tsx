@@ -5,6 +5,7 @@ import { CONSONANTS, jamoStrokes, STROKE_WAYS, VOWELS_BY_STROKES } from "@crossf
 
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { KrFaq } from "@/components/newyear/KrFaq";
+import { Link } from "@/components/ui/Link";
 import { NAME_MATCH_MEMOIRS, nameMatchCopy, STROKE_ANSWER_URL, type NameMatchCopy } from "@/content/name-match";
 import { fmt } from "@/i18n/format";
 import type { NameMatchLocale } from "@/i18n/name-match-locales";
@@ -150,10 +151,10 @@ function More({ locale, copy }: { locale: NameMatchLocale; copy: NameMatchCopy["
         {links.map(({ key, href }) =>
           href === undefined ? null : (
             <li key={key} className="border-t border-(--kr-seam-line)">
-              <a href={href} data-ux-key={nameKey(`to_${key}`)} className={`${KR_BODY} flex min-h-12 items-center justify-between gap-3 py-2`}>
+              <Link href={href} prefetch={false} data-ux-key={nameKey(`to_${key}`)} className={`${KR_BODY} flex min-h-12 items-center justify-between gap-3 py-2`}>
                 {copy[key]}
                 <KrIcon name="next" size={20} />
-              </a>
+              </Link>
             </li>
           ),
         )}

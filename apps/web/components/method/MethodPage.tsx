@@ -2,7 +2,6 @@
  * 사주 계산 방법 쪽이다(`/method`). 지어낸 생일 하나가 시각, 기둥, 별자리를 거쳐 유형이 되기까지를 보인다.
  * 서버가 모두 그리고 브라우저 코드는 없다. 서울과 도쿄를 바꾸는 단추도 라디오와 CSS 로만 움직여 자바스크립트 없이 쓸 수 있다.
  */
-import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
 import { domainLabel, signName, systemLabel, typeNames } from "@crossfate/narrate";
@@ -14,6 +13,7 @@ import { elementOf, WoodType, type GanjiLetter } from "@/components/date-tools/W
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KrIcon } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { frameCopy } from "@/components/ui/frame-copy";
+import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, patchClass, type PatchTone } from "@/components/ui/Patch";
 import { dateToolScreenCopy, type DateToolScreenCopy } from "@/content/date-tools";

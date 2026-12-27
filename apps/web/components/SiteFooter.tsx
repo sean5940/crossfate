@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
 import type { Locale } from "@crossfate/narrate";
@@ -6,6 +5,7 @@ import type { Locale } from "@crossfate/narrate";
 import { CookieSettingsButton } from "@/components/analytics/CookieSettingsButton";
 import { getConsentMessages } from "@/components/analytics/messages";
 import { frameCopy } from "@/components/ui/frame-copy";
+import { Link } from "@/components/ui/Link";
 import { appLocaleOf, localePath } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { legalPath } from "@/i18n/public-path";

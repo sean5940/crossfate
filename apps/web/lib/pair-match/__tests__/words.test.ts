@@ -7,7 +7,7 @@ import { pairCopy, pairToolCopy } from "@/content/pair-match";
 import { MATCH_PAGE_LOCALES } from "@/i18n/match-page-locales";
 
 import { PAIR_AXES, type PairAxis, type PairPerson, type PairReading } from "../read";
-import { dayText, elementsText, lettersText, scoreText, sendText, signText, spokenText, sumText, wonjinText } from "../words";
+import { dayText, elementsText, gapAfter, lettersText, paragraph, scoreText, sendText, signText, spokenText, sumText, wonjinText } from "../words";
 
 const copy = pairToolCopy("ko");
 const TIERS = ["low", "mid", "high"] as const;
@@ -229,9 +229,10 @@ it("화면 읽기 프로그램이 읽는 한 문장", () => {
   expect(spokenText(copy, reading({ days: [GYEMYO, MUJIN] }), { a: "나", b: "그 사람" })).toBe("나는 계묘일, 그 사람은 무진일, 궁합 64점");
 });
 
-describe.each(["en", "ja"] as const)("%s 의 모든 짝", (locale) => {
+describe.each(["en", "ja", "zh-hant", "th"] as const)("%s 의 모든 짝", (locale) => {
   const words = pairToolCopy(locale);
-  const LEAK = /[{}]|undefined|\s{2}|[가-힣]/;
+  // 번체와 태국어는 원진의 한국 이름을 괄호에 한 번 적는다.
+  const LEAK = locale === "en" || locale === "ja" ? /[{}]|undefined|\s{2}|[가-힣]/ : /[{}]|undefined|\s{2}|[가-힣](?<!\u6028\u55d4\uff08원|\u6028\u55d4\uff08원진|วอนจิน \(원|วอนจิน \(원진)/;
 
   it("육십갑자 두 날의 모든 짝에서 틀과 한글이 새지 않고 원진을 있는 때만 말한다", () => {
     for (const one of DAYS) {
@@ -241,7 +242,7 @@ describe.each(["en", "ja"] as const)("%s 의 모든 짝", (locale) => {
         const said = [title, ...body].join(" ");
         const at = `${one.stem}${one.branch} ${two.stem}${two.branch}: ${said}`;
         expect(said, at).not.toMatch(LEAK);
-        expect(/wonjin|\u6028\u55d4/.test(said), at).toBe(pair.day.ties.includes("wonjin"));
+        expect(/wonjin|\u6028\u55d4|วอนจิน/.test(said), at).toBe(pair.day.ties.includes("wonjin"));
       }
     }
   });
@@ -271,6 +272,26 @@ describe.each(["en", "ja"] as const)("%s 의 모든 짝", (locale) => {
   });
 });
 
+describe("번체와 태국어를 잇는 법", () => {
+  const clash = reading({ tiers: ["low", "low", "low", "mid", "mid"], signs: [6, 0], saju: [5, 11] });
+
+  it("번체는 문장과 이름 사이에 반각 빈칸을 두지 않고 띠 이름을 「속」 한 번으로 부른다", () => {
+    const words = pairToolCopy("zh-hant");
+    const said = [sumText(words, clash), ...["day", "sign"].map(() => paragraph(signText(words, clash))), paragraph([scoreText(words, clash), words.score.times]), paragraph(wonjinText(words, clash))];
+    for (const text of said) expect(text).not.toMatch(/[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef] | [\u4e00-\u9fff]|\u5c6c\u5c6c/);
+    expect(gapAfter(words.axes.advice)).toBe("");
+    expect(paragraph(signText(words, clash))).toMatch(/^\u5c6c\u99ac\u548c\u5c6c\u9f20\u3002/);
+  });
+
+  it("태국어는 문장 사이를 한 칸 띄우고 띠 이름을 「ปี」 한 번으로 부른다", () => {
+    const words = pairToolCopy("th");
+    const said = paragraph(signText(words, clash));
+    expect(said).toMatch(/^ปีมะเมียกับปีชวด \S/);
+    expect(said).not.toContain("ปีปี");
+    expect(gapAfter(words.axes.advice)).toBe(" ");
+  });
+});
+
 it("영어는 쉼표와 and 로, 일본어는 가운데점 없이 잇는다", () => {
   expect(sumText(pairToolCopy("en"), reading({ tiers: ["low", "low", "low", "mid", "mid"] }))).toBe("You clash on taking the lead, days off and opening up. Start with those three rows.");
   expect(sumText(pairToolCopy("ja"), reading({ tiers: ["low", "low", "low", "mid", "mid"] }))).not.toContain("\u30fb");
@@ -286,5 +307,10 @@ describe.each(MATCH_PAGE_LOCALES)("%s 글", (locale) => {
   it("한자와 이모지가 없다", () => {
     expect(all).not.toMatch(/\p{Extended_Pictographic}/u);
     if (locale === "ko") expect(all).not.toMatch(/\p{Script=Han}/u);
+  });
+
+  it("띠 이름 열둘이 모두 있고 겹치지 않는다", () => {
+    const { signNames } = pairToolCopy(locale);
+    expect(new Set(signNames.filter((name) => name !== "")).size).toBe(12);
   });
 });

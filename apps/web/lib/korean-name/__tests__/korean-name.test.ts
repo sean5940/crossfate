@@ -3,13 +3,14 @@ import { describe, expect, it } from "vitest";
 
 import { KOREAN_NAMES, NAME_CHARS } from "@crossfate/engines/korean-name";
 
+import { dateToolScreenCopy } from "@/content/date-tools";
 import { koreanNameCopy, koreanNameHowCopy, koreanNameTexts } from "@/content/korean-name";
 import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
 import glyphs from "@/content/korean-name/glyphs.json";
 import { KOREAN_NAME_INDEXED_LOCALES, KOREAN_NAME_LOCALES } from "@/i18n/korean-name-locales";
 import { nameCardHref, readSentCard } from "@/lib/korean-name/address";
 import { CARD, CARD_SHAPES, drawCard } from "@/lib/korean-name/card";
-import { cardNameOf } from "@/lib/korean-name/card-name";
+import { cardNameOf, meaningOf, nameWords, soundOf } from "@/lib/korean-name/card-name";
 import { eraLine } from "@/lib/korean-name/era";
 import { CALLED_NAMES, GENERATIONS, NAME_RADICALS, SAME_SOUND_NAMES } from "@/lib/korean-name/how";
 
@@ -66,10 +67,31 @@ describe("카드", () => {
       }
     }
   });
+
+  it("태국어와 번체의 뜻은 칸을 넘지 않고 정한 자리에서만 줄이 바뀐다", () => {
+    // 카드에서 뜻이 앉는 너비를 글자 크기 40 으로 나눈 값이다.
+    const ROOM = { jogak: 590 / 40, dojang: 820 / 40, najeon: 450 / 40 };
+    const width = (line: string): number => [...line.replace(/[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]/g, "")].reduce((sum, char) => sum + (/[\u0e00-\u0e7f]/.test(char) ? 0.66 : char === " " ? 0.35 : 1), 0);
+    for (const locale of ["th", "zh-hant"] as const) {
+      const texts = koreanNameTexts(locale);
+      for (const name of KOREAN_NAMES) {
+        const card = cardNameOf(name, locale, texts, glyphs);
+        for (const shape of CARD_SHAPES) {
+          const lines = drawCard(shape, card, { invite: "", address: "" }, "t").texts.filter(({ size, family }) => size === 40 && family === "serif").map(({ text }) => text);
+          const at = `${locale} ${name.id} ${shape}`;
+          expect(lines.join("").replaceAll(" ", ""), at).toBe(card.meaning.replaceAll(" ", ""));
+          for (const line of lines) {
+            expect(width(line), `${at} ${line}`).toBeLessThanOrEqual(ROOM[shape]);
+            expect(line, at).not.toMatch(/^[\uff0c\u3002\u3001\uff1f\u0e30-\u0e3a\u0e45-\u0e4e]|\|/);
+          }
+        }
+      }
+    }
+  });
 });
 
 describe("글", () => {
-  it("이름마다 세 언어의 뜻과 태어난 때 문장이 있고 한자마다 뜻이 있다", () => {
+  it("이름마다 모든 언어의 뜻과 태어난 때 문장이 있고 한자마다 뜻이 있다", () => {
     for (const locale of KOREAN_NAME_LOCALES) {
       const { names, chars } = koreanNameTexts(locale);
       for (const name of KOREAN_NAMES) {
@@ -80,12 +102,34 @@ describe("글", () => {
     }
   });
 
-  it("언어마다 같은 열쇠를 갖고 일본어에만 두 이름의 설명을 붙인다", () => {
+  it("언어마다 같은 열쇠를 갖고 한자가 다른 말로 읽히는 이름에만 설명을 붙인다", () => {
     const shape = (locale: (typeof KOREAN_NAME_LOCALES)[number]) => keys({ ...koreanNameCopy(locale), notes: "" }).sort();
     for (const locale of KOREAN_NAME_LOCALES) expect(shape(locale), locale).toEqual(shape("en"));
-    expect(keys(koreanNameHowCopy("ja")).sort()).toEqual(keys(koreanNameHowCopy("en")).sort());
+    for (const locale of KOREAN_NAME_INDEXED_LOCALES) expect(keys(koreanNameHowCopy(locale)).sort(), locale).toEqual(keys(koreanNameHowCopy("en")).sort());
     expect(Object.keys(koreanNameCopy("ja").notes)).toEqual(["45", "121"]);
-    expect([koreanNameCopy("en").notes, koreanNameCopy("ko").notes]).toEqual([{}, {}]);
+    expect(Object.keys(koreanNameCopy("zh-hant").notes)).toEqual(["1", "2", "18", "66", "103", "104", "105", "130", "140"]);
+    for (const locale of ["en", "ko", "th"] as const) expect(koreanNameCopy(locale).notes, locale).toEqual({});
+  });
+
+  it("태국어 뜻의 나눌 자리는 지금 글과 같고 복사하는 글에는 그 표시가 없다", () => {
+    const texts = koreanNameTexts("th");
+    expect(Object.keys(texts.breaks ?? {})).toHaveLength(KOREAN_NAMES.length);
+    for (const name of KOREAN_NAMES) {
+      expect(texts.breaks?.[name.id]?.replaceAll("|", ""), String(name.id)).toBe(meaningOf(name, texts));
+      expect(Object.values(nameWords(name, "th", texts)).join(""), String(name.id)).not.toContain("|");
+    }
+  });
+
+  it("크게 쓰는 이름은 태국 글자와 한자이고 번체의 소리는 로마자다", () => {
+    const jiho = nameOf(42);
+    if (!jiho) throw new Error("42번 이름이 없다");
+    expect(nameWords(jiho, "th", koreanNameTexts("th"))).toMatchObject({ reading: "\u0e08\u0e35\u0e42\u0e2e", sound: "Ji-ho" });
+    expect(nameWords(jiho, "zh-hant", koreanNameTexts("zh-hant"))).toMatchObject({ reading: jiho.hanja, sound: "Ji-ho" });
+    expect(soundOf(jiho, "zh-hant")).toBe("Ji-ho");
+  });
+
+  it("태국어의 오행 자리에는 앞말 없는 이름이 들어간다", () => {
+    expect(Object.values(dateToolScreenCopy("th").names.elements).sort()).toEqual(["ดิน", "ทอง", "น้ำ", "ไฟ", "ไม้"].sort());
   });
 
   it("받지 않은 검수나 공식 자격이나 운을 말하지 않는다", () => {

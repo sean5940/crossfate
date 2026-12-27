@@ -18,6 +18,7 @@ import { NewyearBar, NewyearHead } from "@/components/newyear/NewyearHead";
 import { NEWYEAR_SQUEEZE, SQUEEZED_FORM } from "@/components/newyear/squeeze";
 import { publicPath } from "@/i18n/public-path";
 import { missingBirthConsents, requiredBirthConsents, type BirthConsentField } from "@/lib/birth-consent";
+import { westernYear } from "@/lib/inputFormat";
 import { NEWYEAR_INPUT_STORAGE_KEY } from "@/server/newyear/constants";
 import type { NewyearField, NewyearFieldErrors, NewyearFormInput, NewyearInputError } from "@/server/newyear/input";
 import { newyearMyResultPath } from "@/server/newyear/paths";
@@ -158,7 +159,11 @@ export function NewyearForm({
           autoComplete="off"
           maxLength={maxLength}
           value={values[name]}
-          onChange={(event) => setValues((current) => ({ ...current, [name]: event.target.value }))}
+          onChange={(event) => {
+            // 불기와 민국 해는 다 친 순간 서기로 바꿔 보인다.
+            const value = name === "year" ? westernYear(event.target.value, locale) : event.target.value;
+            setValues((current) => ({ ...current, [name]: value }));
+          }}
           aria-invalid={invalid || undefined}
           aria-describedby={invalid ? errorId : undefined}
           data-ux-key={uxKey(`${name}_field`)}

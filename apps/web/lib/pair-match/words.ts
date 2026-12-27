@@ -14,7 +14,10 @@ export function joinNames(copy: Pick<PairToolCopy, "listAnd" | "listMore">, name
   return rest.reduce((list, last, index) => fmt(index === rest.length - 1 ? copy.listAnd : copy.listMore, { list, last }), first);
 }
 
-/** 문장들을 한 문단으로 잇는다. 일본어는 마침표 뒤를 띄우지 않는다. */
+/** 뒤에 글을 이을 때 띄울 칸이다. 일본어와 번체의 마침표는 제 자리에 이미 빈칸을 갖는다. */
+export const gapAfter = (text: string): "" | " " => (text.endsWith("\u3002") ? "" : " ");
+
+/** 문장들을 한 문단으로 잇는다. 일본어와 번체는 마침표 뒤를 띄우지 않는다. */
 export const paragraph = (lines: readonly string[]): string => lines.join(" ").replaceAll("\u3002 ", "\u3002");
 
 export function dayName(copy: PairToolCopy, { day }: PairPerson): string {

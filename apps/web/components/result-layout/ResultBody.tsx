@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Fragment } from "react";
 import type { CSSProperties, JSX, ReactNode } from "react";
 import type { BirthCellView, Locale as AppLocale } from "@crossfate/narrate";
@@ -9,6 +8,7 @@ import { ReactionViewTracker } from "@/components/reactions/ReactionViewTracker"
 import type { ReactionMessages } from "@/components/reactions/messages";
 import { KR_BODY, KR_BRAND, KR_CAPTION } from "@/components/newyear/kr-ui";
 import { TYPE_ART_FRAME_CLASS } from "@/components/type-art-frame";
+import { Link } from "@/components/ui/Link";
 import { patchClass } from "@/components/ui/Patch";
 import { getResultScreenMessages } from "@/i18n/result-screen";
 import { RESULT_BODY_CHILD_ORDER, type ResultBodyModel } from "@/server/result-view/assemble";

@@ -42,15 +42,15 @@ export function readCarriedBirth(locale: string): CarriedBirth | null {
   const input = readStoredNewyearInput(locale);
   if (input === null || input.mode !== "date" || Object.keys(validateNewyearInput(input)).length > 0) return null;
   const { calendar, year, month, day, leap } = input;
-  if (!isCalendarDay(Number(year), Number(month), Number(day))) return null;
+  if (calendar === "solar" ? !isSolarDay(Number(year), Number(month), Number(day)) : Number(day) > 30) return null;
   // 음력 날짜는 늘 같은 날의 양력보다 이르다. 음력으로 적은 날이 오늘보다 뒤면 양력으로도 뒤다.
   const iso = `${year.trim()}-${month.trim().padStart(2, "0")}-${day.trim().padStart(2, "0")}`;
   if (isFutureBirthDate(iso, new Date())) return null;
   return { date: formatBirthDate(iso), calendar, leap: calendar === "lunar" && leap };
 }
 
-/** 생년월일 폼의 서버 검사(`parseDate`)는 음력 날짜도 양력 달력에 있는 날만 받는다. 거절될 값을 채우지 않게 같은 기준으로 본다. */
-function isCalendarDay(year: number, month: number, day: number): boolean {
+/** 양력 달력에 있는 날인지 본다. 음력은 2월 30일도 있어 이것으로 거르지 않는다. 그해에 있는 음력 날인지는 폼의 서버 검사(`toSolarDate`)가 본다. */
+function isSolarDay(year: number, month: number, day: number): boolean {
   const probe = new Date(Date.UTC(year, month - 1, day));
   return probe.getUTCMonth() === month - 1 && probe.getUTCDate() === day;
 }

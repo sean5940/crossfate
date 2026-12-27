@@ -60,6 +60,7 @@ vi.mock("@/server/purchases/purchase-store", async (importOriginal) => ({
 import { getMessages } from "@/i18n/messages";
 import { loadFriendBoard } from "../friend-board";
 
+import { revalidatePath } from "next/cache";
 import { deleteMyMatch } from "@/app/actions";
 
 const { errors } = getMessages("ko").ui;
@@ -72,11 +73,12 @@ function send(fields: Record<string, string>) {
 
 /** 가온의 초대 화면에 모인 사람과 자리에 든 이름이다. */
 async function shown() {
-  const board = await loadFriendBoard(held.readings.ga, { locale: "ko", someone: "이름을 안 적은 사람", inviter: "초대한 사람" });
+  const board = await loadFriendBoard("ga", { locale: "ko", someone: "이름을 안 적은 사람", inviter: "초대한 사람" });
   return { people: board!.people.map((p) => p.name), slots: new Set(board!.slots.flatMap((s) => s.people.map((p) => p.name))) };
 }
 
 beforeEach(() => {
+  vi.mocked(revalidatePath).mockClear();
   vi.stubEnv("ENABLED_LOCALES", "ko,en");
   vi.stubEnv("GLOBAL_LAUNCH", "on");
   held.owned = new Set(["ga"]);
@@ -93,6 +95,8 @@ describe("궁합 하나만 지우기", () => {
     expect((await shown()).people).toEqual(["나래님", "다솜님"]);
 
     await expect(send({})).rejects.toThrow(/^NEXT_REDIRECT:\/invite\/ga$/);
+    // 메뉴가 받아 둔 첫 화면의 인원을 브라우저가 버리게 한다.
+    expect(revalidatePath).toHaveBeenCalledWith("/");
 
     const after = await shown();
     expect(after.people).toEqual(["다솜님"]);
@@ -147,6 +151,7 @@ describe("궁합 하나만 지우기", () => {
   ])("지우지 않는다: %s", async (_when, arrange, fields, error) => {
     arrange();
     expect(await send(fields as Record<string, string>)).toEqual({ error });
+    expect(revalidatePath).not.toHaveBeenCalled();
     expect(held.matches).toHaveLength(2);
   });
 });

@@ -4,8 +4,11 @@ import { JSDOM } from "jsdom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DDI_SLUGS, ddiBirthYears } from "@/server/newyear/constants";
+import { newyearDdiName } from "@/server/newyear/ddi-names";
 import { loadDdiStories } from "@/server/newyear/ddi-story";
+import { localClash } from "@/server/newyear/local-clash";
 import { newyearDdiHubPath, newyearDdiPagePath } from "@/server/newyear/paths";
+import { besideYear, shownYear } from "@/server/newyear/shown-year";
 import { fetchNewyearPageForTest } from "@/test-support/newyear-screens";
 
 vi.mock("server-only", () => ({}));
@@ -26,7 +29,7 @@ vi.setConfig({ testTimeout: 60_000 });
 
 beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://newyear.example");
-  vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,th");
+  vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,zh-hant,th,vi");
   vi.stubEnv("GLOBAL_LAUNCH", "on");
   vi.stubEnv("SEO_GEO_AEO_INDEXING", "on");
 });
@@ -97,10 +100,10 @@ describe("긴 글이 있는 띠 쪽", () => {
     const date = ko.document.querySelector("main time")?.getAttribute("datetime");
     expect(date).toMatch(/^\d{4}-\d\d-\d\d$/);
     expect(ko.html).toContain(`"dateModified":"${date}"`);
-    const th = await open(newyearDdiPagePath("th", "rabbit"));
-    expect(th.document.querySelector("main time")).toBeNull();
-    expect(th.html).not.toContain("dateModified");
-    expect(th.document.querySelector('[data-ux-key^="ux.newyear_ddi.01.greeting"], [id^="y19"], a[href^="#y"]')).toBeNull();
+    const vi = await open(newyearDdiPagePath("vi", "rabbit"));
+    expect(vi.document.querySelector("main time")).toBeNull();
+    expect(vi.html).not.toContain("dateModified");
+    expect(vi.document.querySelector('[data-ux-key^="ux.newyear_ddi.01.greeting"], [id^="y19"], a[href^="#y"]')).toBeNull();
   });
 
   it("영어는 달 이름을 적고 일본어는 문장 사이를 띄지 않는다", async () => {
@@ -110,6 +113,67 @@ describe("긴 글이 있는 띠 쪽", () => {
     const ja = await open(newyearDdiPagePath("ja", "pig"));
     expect(textOf(ja.document.querySelector("main"))).not.toMatch(/。 [^\s]*。/);
     expect(ja.document.querySelector('meta[name="description"]')?.getAttribute("content")).toContain("集まります。猪突猛進");
+  });
+});
+
+describe("번체와 태국어의 새해 띠 쪽", () => {
+  const LOCALES = ["zh-hant", "th"] as const;
+
+  it.each(LOCALES)("%s 띠 쪽은 머리와 삼재 앞 조각에 네 띠인지 적는다", async (locale) => {
+    const clash = localClash(locale)!;
+    for (const [branch, slug] of DDI_SLUGS.entries()) {
+      const { document } = await open(newyearDdiPagePath(locale, slug));
+      const sign = clash.signs.find((one) => one.slug === slug);
+      expect(textOf(document.querySelector("main h1 + p")), slug).toBe(sign ? clash.answer.replace("{name}", sign.name) : clash.clear);
+      const tag = document.querySelector('[data-ux-key="ux.newyear_ddi.01.local_clash"]')!;
+      expect(textOf(tag), slug).toBe(sign?.name ?? clash.clear);
+      const piece = textOf(tag.closest("section"));
+      expect(piece).toContain(sign?.text ?? clash.clearText.replace("{name}", newyearDdiName(locale, branch)));
+      expect(piece.includes(clash.note), slug).toBe(sign !== undefined);
+      expect(tag.closest("section")!.nextElementSibling!.querySelector('[data-ux-key="ux.newyear_screens.03.samjae_chip"]')).not.toBeNull();
+    }
+  });
+
+  it.each(LOCALES)("%s 띠 쪽은 그 나라 해와 서기를 함께 적고 자리표는 서기 그대로다", async (locale) => {
+    const { document } = await open(newyearDdiPagePath(locale, "ox"));
+    for (const year of ddiBirthYears(1)) {
+      const row = textOf(document.querySelector(`table a[href="#y${year}"]`));
+      expect(row).toContain(String(shownYear(locale, year)));
+      expect(row).toContain(besideYear(locale, year)!);
+      const piece = document.querySelector(`#y${year}`)!;
+      expect(textOf(piece.querySelector("h3"))).toBe(locale === "th" ? `พ.ศ. ${year + 543}` : `${year}\u5e74`);
+      expect(textOf(piece.querySelector("h3 + p")).startsWith(`${besideYear(locale, year)!} · `)).toBe(true);
+    }
+  });
+
+  it.each(LOCALES)("%s 모음은 단추 뒤, 목록 앞에 네 띠를 자료의 차례로 잇는다", async (locale) => {
+    const clash = localClash(locale)!;
+    const { document } = await open(newyearDdiHubPath(locale));
+    const list = document.querySelector('[data-ux-key="ux.newyear_ddi.02.local_clash"]')!;
+    expect([...list.querySelectorAll("a")].map((link) => link.getAttribute("href"))).toEqual(clash.signs.map(({ slug }) => newyearDdiPagePath(locale, slug)));
+    for (const { name, text } of clash.signs) expect(textOf(list)).toContain(`${name}${text}`);
+    expect(textOf(list.closest("section"))).toContain(clash.note);
+    expect(textOf(list.closest("section"))).toContain(clash.korea);
+    const button = document.querySelector('[data-ux-key="ux.newyear_ddi.02.my_reading"]')!;
+    expect(button.compareDocumentPosition(list) & 4).toBe(4);
+    expect(list.compareDocumentPosition(document.querySelector("#ddi-list")!) & 4).toBe(4);
+    expect(document.querySelector("main time")?.getAttribute("datetime")).toBe("2026-12-26");
+  });
+
+  it("다른 언어에는 이 조각이 없다", async () => {
+    for (const locale of ["ko", "en", "ja", "vi"] as const) {
+      for (const path of [newyearDdiHubPath(locale), newyearDdiPagePath(locale, "ox")]) expect((await open(path)).html, path).not.toContain("local_clash");
+    }
+  });
+
+  it("태국어 신년 화면에 서기 2027 은 괄호와 서기 표기 곁에만 남는다", async () => {
+    for (const path of ["/th/newyear", newyearDdiHubPath("th"), "/th/newyear/family", ...DDI_SLUGS.map((slug) => newyearDdiPagePath("th", slug))]) {
+      const { document } = await open(path);
+      const main = textOf(document.querySelector("main")).replaceAll(/ค\.ศ\. 2027|\(2027\)/g, "");
+      expect(main, path).not.toContain("2027");
+      const head = [document.title, document.querySelector('meta[name="description"]')?.getAttribute("content") ?? ""].join(" ");
+      expect(head.replaceAll("(2027)", ""), path).not.toContain("2027");
+    }
   });
 });
 

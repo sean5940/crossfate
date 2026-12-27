@@ -4,7 +4,7 @@ import { enabledLocales } from "@/i18n/config";
 import { isNewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { getGuideArticles } from "@/server/guides/guide-source";
-import { DDI_HUB_UPDATED, DDI_STORY_UPDATED } from "@/server/newyear/ddi-story";
+import { ddiHubUpdated, DDI_STORY_UPDATED } from "@/server/newyear/ddi-story";
 
 import { pageAlternates } from "./alternates";
 import { SITE_LOCALES, type SiteLocale } from "./locales";
@@ -17,7 +17,7 @@ function lastModifiedOf(page: PublicPage, lang: SiteLocale): string | undefined 
     case "guide":
       return getGuideArticles().find((a) => a.slug === page.slug && a.lang === lang)?.dateModified;
     case "newyear_ddi_index":
-      return DDI_HUB_UPDATED;
+      return isNewyearLocale(lang) ? ddiHubUpdated(lang) : undefined;
     case "newyear_ddi":
       return isNewyearLocale(lang) ? DDI_STORY_UPDATED[lang] : undefined;
     default:

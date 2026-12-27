@@ -8,7 +8,15 @@ import { cleanNickname } from "@/lib/nickname";
 import { grantOwnership, isOwner } from "@/lib/ownership";
 import { errorFieldOf, parseBirthFields, type ErrorField, type ParseResult } from "@/lib/parse";
 import { asAppLocale, parseStartIntent, pathAfterBirth, START_INTENT_PARAM } from "@/lib/start-intent";
-import { findMatchBetween, getReading, listMatchesOf, saveMatch, saveReading, type StoredReading } from "@/lib/store";
+import {
+  findMatchBetween,
+  getReading,
+  listMatchesOf,
+  saveMatch,
+  saveReading,
+  saveReadingAndMatch,
+  type StoredReading,
+} from "@/lib/store";
 import { checkBirthAge } from "@/server/age-gate/check";
 import { underAgeNoticeText } from "@/server/age-gate/notice";
 import { FRIEND_BOARD_LIMIT, personKey } from "@/server/invite/same-person";
@@ -120,9 +128,8 @@ export async function submitMatch(formData: FormData): Promise<SubmitResult> {
   if (!parsed.ok) return { ok: false, error: rejectionText(locale, parsed), errorField: errorFieldOf(parsed.error) };
 
   const marker = await getRequestSmokeMarker();
-  const partner = await saveReading(parsed.input, readNickname(formData), marker);
-  await grantOwnership(partner.id);
-  const match = await saveMatch(inviterId, partner.id);
+  const { reading, match } = await saveReadingAndMatch(inviterId, parsed.input, readNickname(formData), marker);
+  await grantOwnership(reading.id);
 
   return { ok: true, id: match.id, path: localePath(locale, `/match/${match.id}`) };
 }

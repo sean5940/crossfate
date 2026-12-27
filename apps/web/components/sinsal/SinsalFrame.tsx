@@ -1,8 +1,8 @@
-import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
 import { KR_CAPTION } from "@/components/newyear/kr-ui";
 import { frameCopy } from "@/components/ui/frame-copy";
+import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { SINSAL_INDEX } from "@/content/sinsal/index-page";
 import { publicPath } from "@/i18n/public-path";

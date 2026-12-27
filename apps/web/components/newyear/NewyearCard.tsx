@@ -4,15 +4,18 @@
  * 새해 연하장이다. 고른 띠와 적은 글이 카드에 바로 나타난다.
  * 적은 글과 이름은 이 기기 밖으로 보내지 않는다. 주소에도 분석 이벤트에도 싣지 않는다.
  */
-import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type JSX, type ReactNode } from "react";
 
 import { CardArt } from "@/components/newyear/CardArt";
 import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_LABEL, KR_PRIMARY_BUTTON, KR_SECONDARY_BUTTON, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
+import { HeadingText } from "@/components/ui/HeadingText";
 import { canNativeShare, copyShareUrl, nativeShare, shareImageFile } from "@/components/omikuji/share-actions";
+import { Link } from "@/components/ui/Link";
 import type copyByLocale from "@/i18n/newyear-card.json";
+import type { NewyearCardLocale } from "@/i18n/newyear-card-locales";
 import { downloadBlob } from "@/lib/bell/picture";
+import { helloAndText, markBreaks, withoutBreaks } from "@/lib/newyear/card-breaks";
 import { cardShareUrl, GREETING_KINDS, readCardHash, type CardPick, type GreetingKind } from "@/lib/newyear/card-link";
 import { drawCardPicture } from "@/lib/newyear/card-picture";
 import { CARD_STYLES, cardScene, type CardStyle } from "@/lib/newyear/card-scene";
@@ -32,6 +35,7 @@ export interface CardAnimal {
   alt: string;
   /** 그 띠의 2027년 쪽 주소다. */
   path: string;
+  /** 번체와 태국어는 줄을 바꿀 자리를 표시한 글이다(`lib/newyear/card-breaks.ts`). */
   greetings: Readonly<Record<GreetingKind, string>>;
 }
 
@@ -50,6 +54,7 @@ const onHash = (listener: () => void) => {
 };
 
 export function NewyearCard({
+  locale,
   copy,
   toNames,
   animals,
@@ -58,7 +63,9 @@ export function NewyearCard({
   more,
   address,
   limits,
+  hangulFont,
 }: {
+  locale: NewyearCardLocale;
   copy: CardCopy;
   toNames: Readonly<Record<GreetingKind, string>>;
   animals: readonly CardAnimal[];
@@ -71,6 +78,8 @@ export function NewyearCard({
   /** 카드 아래에 적는 주소다. */
   address: string;
   limits: { text: number; name: number };
+  /** 제목 글꼴에 한글이 없는 언어에서 한국말 인사를 그릴 글꼴의 클래스다(`--kr-font-hangul`). */
+  hangulFont?: string;
 }): JSX.Element {
   const id = useId();
   const linked = readCardHash(useSyncExternalStore(onHash, () => window.location.hash, () => ""));
@@ -91,11 +100,12 @@ export function NewyearCard({
   const animal = animals.find((one) => one.slug === slug) ?? animals[0]!;
   // 받는 사람을 바꾸면 말높이가 달라지므로 골라 온 글 대신 띠의 인사말을 쓴다.
   const line = lines.find((one) => one.id === linked.line && one.to === to)?.text;
-  const text = draft ?? line ?? animal.greetings[to];
+  const ready = line ?? animal.greetings[to];
+  const text = draft ?? withoutBreaks(ready);
   const noAnimal = linked.anyone === true && picked.slug === undefined;
   // 띠를 고르지 않았으면 그림만 올해의 양이고 어느 칸도 고른 것으로 보이지 않는다.
   const chosen = noAnimal ? null : slug;
-  const scene = cardScene(style, { hello: copy.hello[to], text, name, seal: [copy.seal[0] ?? "", copy.seal[1] ?? ""], address });
+  const scene = cardScene(style, { hello: copy.hello[to], text: markBreaks(locale, draft === null ? ready : withoutBreaks(draft)), name, seal: [copy.seal[0] ?? "", copy.seal[1] ?? ""], address });
   const dollSrc = kitImageSrc(animal.asset, 720);
 
   useEffect(() => () => {
@@ -132,7 +142,10 @@ export function NewyearCard({
   const shown = notice?.of === card ? notice.kind : null;
   const pictureOnly = shown === "saved" || shown === "uncopied";
   const tell = (kind: Notice) => setNotice({ kind, of: card });
-  const picture = () => drawCardPicture(scene, dollSrc, getComputedStyle(document.documentElement).getPropertyValue("--kr-font-serif") || "serif");
+  const picture = () => {
+    const styles = getComputedStyle(field.current ?? document.documentElement);
+    return drawCardPicture(scene, dollSrc, styles.getPropertyValue("--kr-font-serif") || "serif", styles.getPropertyValue("--kr-font-hangul") || undefined);
+  };
 
   /** 그리는 동안 거듭 누르면 그림이 두 번 나간다. 이미 그리고 있으면 거짓을 낸다. */
   const begin = () => {
@@ -185,16 +198,20 @@ export function NewyearCard({
     tell((await copyShareUrl(message())) === "copied" ? "copied" : "copy_failed");
   };
 
+  // 태국어 글은 반 칸 단추의 기본 여백으로는 두 줄이 된다.
+  const half = locale === "th" ? `${KR_SECONDARY_BUTTON} px-2!` : KR_SECONDARY_BUTTON;
   // disabled 로 잠그면 누른 순간 초점이 사라진다.
   const lock = { "aria-busy": drawing || undefined, "aria-disabled": drawing || undefined };
 
   return (
-    <div className="grid gap-0.5 min-[1100px]:max-w-[936px] min-[1100px]:grid-cols-[minmax(0,456fr)_minmax(0,456fr)] min-[1100px]:gap-x-6">
+    <div className={`grid gap-0.5 min-[1100px]:max-w-[936px] min-[1100px]:grid-cols-[minmax(0,456fr)_minmax(0,456fr)] min-[1100px]:gap-x-6${hangulFont === undefined ? "" : ` ${hangulFont}`}`}>
       <div className="min-w-0">
         <div className="min-[1100px]:sticky min-[1100px]:top-6">
-          <h1 className={`${KR_DISPLAY} pt-3 pb-3 text-center`}>{copy.title}</h1>
+          <h1 className={`${KR_DISPLAY} pt-3 pb-3 text-center`}>
+            <HeadingText text={copy.title} locale={locale} />
+          </h1>
           <div className="outline-2 outline-(--kr-seam-line)" data-newyear-card={style}>
-            <CardArt scene={scene} dollSrc={dollSrc} label={copy.art.replace("{name}", animal.name).replace("{text}", `${copy.hello[to]}. ${text}`)} />
+            <CardArt scene={scene} dollSrc={dollSrc} label={copy.art.replace("{name}", animal.name).replace("{text}", helloAndText(locale, copy.hello[to], text))} hangul={hangulFont !== undefined} />
           </div>
         </div>
       </div>
@@ -237,11 +254,11 @@ export function NewyearCard({
             {copy.send.image}
           </button>
           <div className="mt-2 grid grid-cols-2 gap-2">
-            <button type="button" {...lock} onClick={() => void save()} data-ux-key={uxKey("save")} className={`${KR_SECONDARY_BUTTON} aria-disabled:opacity-60`}>
+            <button type="button" {...lock} onClick={() => void save()} data-ux-key={uxKey("save")} className={`${half} aria-disabled:opacity-60`}>
               <KrIcon name="down" size={20} />
               {copy.send.save}
             </button>
-            <button type="button" onClick={() => void sendText()} data-ux-key={uxKey("send_text")} className={KR_SECONDARY_BUTTON}>
+            <button type="button" onClick={() => void sendText()} data-ux-key={uxKey("send_text")} className={half}>
               <KrIcon name="link" size={20} />
               {copy.send.text}
             </button>

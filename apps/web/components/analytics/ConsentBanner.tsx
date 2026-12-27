@@ -5,8 +5,9 @@
  * 포커스를 옮기거나 가두지 않는다. 스크롤을 막지 않는다. 닫기 단추와 ESC 처리도 없다.
  * 띠 높이는 `--consent-banner-h` 로 알려 본문 끝 여백이 띠에 가리지 않게 한다.
  */
-import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { Link } from "@/components/ui/Link";
+
 import type { ConsentMessages } from "./messages";
 
 export interface ConsentBannerProps {
@@ -68,6 +69,7 @@ export function ConsentBanner({ messages, privacyHref, onChoose }: ConsentBanner
           </p>{" "}
           <Link
             href={privacyHref}
+            prefetch={false}
             data-ux-key={`${KEY}.privacy_link`}
             className="text-[var(--color-gold-soft)] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-gold-soft)]"
           >

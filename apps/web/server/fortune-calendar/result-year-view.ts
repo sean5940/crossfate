@@ -40,13 +40,16 @@ export async function getResultYearView(
   deps?: PeriodDeepViewDeps,
   locale = "ko",
 ): Promise<ResultYearView | null> {
-  const person = await getPersonSource().person(resultId);
+  const resolved = deps ?? { store: getPurchaseStore() };
+  const [person, bought] = await Promise.all([
+    getPersonSource().person(resultId),
+    listBoughtPastPeriods({ product: "year-deep", subjectId: resultId, now }, resolved),
+  ]);
   if (person === null) return null;
 
-  const resolved = deps ?? { store: getPurchaseStore() };
+  const pastYears = bought.map(Number);
   const year = kstYear(now);
   const current = await getPeriodDeepView({ product: "year-deep", subjectId: resultId, periodKey: String(year), locale }, resolved);
-  const pastYears = (await listBoughtPastPeriods({ product: "year-deep", subjectId: resultId, now }, resolved)).map(Number);
 
   const picked = query?.year;
   const selected =

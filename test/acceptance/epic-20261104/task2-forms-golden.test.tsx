@@ -198,6 +198,7 @@ async function submitInBrowser(
       ? [
           vi.spyOn(storeModule, "saveReading").mockRejectedValue(new Error("저장소 쓰기 실패(시험 대역)")),
           vi.spyOn(storeModule, "saveMatch").mockRejectedValue(new Error("저장소 쓰기 실패(시험 대역)")),
+          vi.spyOn(storeModule, "saveReadingAndMatch").mockRejectedValue(new Error("저장소 쓰기 실패(시험 대역)")),
         ]
       : [];
   const errors: unknown[] = [];

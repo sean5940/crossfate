@@ -1,5 +1,4 @@
 /** 2027년 한국 달력 쪽이다(`/calendar/2027`). 이번 달과 인쇄 단추가 먼저 나오고 공휴일, 열두 달, 절기가 뒤를 잇는다. */
-import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
 import { dateWords, standalone } from "@/components/date-tools/messages";
@@ -8,6 +7,7 @@ import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KR_PR
 import { SeollalLink } from "@/components/seollal/SeollalLink";
 import { Button } from "@/components/ui/Button";
 import { frameCopy } from "@/components/ui/frame-copy";
+import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { CALENDAR_2027, calendarCopy, type CalendarCopy } from "@/content/calendar";

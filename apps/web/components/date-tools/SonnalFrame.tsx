@@ -1,10 +1,10 @@
 // 손 없는 날 쪽 둘이 함께 쓰는 틀과 글이다. 서버가 다 그리고 브라우저 코드는 없다.
-import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
 import { KR_BODY, KR_BRAND, KR_DISPLAY } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { frameCopy } from "@/components/ui/frame-copy";
+import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { dateToolCopy } from "@/content/date-tools";

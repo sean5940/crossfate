@@ -8,7 +8,7 @@ import { isAppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { missingBirthConsents, type BirthConsentField } from "@/lib/birth-consent";
 import { offersLunar } from "@/lib/geo/place";
-import { formatBirthDate, formatBirthTime, withFullYear } from "@/lib/inputFormat";
+import { birthDateExample, formatBirthDate, formatBirthTime, toWesternBirthDate } from "@/lib/inputFormat";
 import type { CarriedBirth } from "@/lib/newyear/stored-input";
 import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
 
@@ -208,8 +208,8 @@ export function BirthForm({
       onSubmit={(e) => {
         // 액션으로 보낸 폼은 끝나면 React 가 비운다. 직접 보내면 성별·달력 같은 선택까지 지워지지 않는다.
         e.preventDefault();
-        // 칸을 벗어나지 않고 자판의 보내기를 누르면 해가 아직 두 자리일 수 있다.
-        if (dateRef.current) dateRef.current.value = withFullYear(dateRef.current.value, locale, new Date());
+        // 칸을 벗어나지 않고 자판의 보내기를 누르면 해가 아직 적은 그대로다.
+        if (dateRef.current) dateRef.current.value = toWesternBirthDate(dateRef.current.value, locale, new Date());
         const data = new FormData(e.currentTarget);
         // 동의 없이는 생년월일을 보내지 않는다. 서버도 같은 규칙으로 다시 거절한다.
         const missing = consent ? missingBirthConsents(locale, data) : [];
@@ -243,7 +243,7 @@ export function BirthForm({
             autoComplete="off"
             onBlur={(e) => {
               // 칸을 벗어난 뒤에만 다듬는다. 첫 렌더 값은 서버와 같다.
-              e.currentTarget.value = formatBirthDate(withFullYear(e.currentTarget.value, locale, new Date()));
+              e.currentTarget.value = formatBirthDate(toWesternBirthDate(e.currentTarget.value, locale, new Date()));
             }}
             onPaste={(e) => {
               // 모두 골라 붙여 넣으면 칸이 비는 때 없이 다른 날짜가 된다.
@@ -259,7 +259,7 @@ export function BirthForm({
             aria-invalid={state.errorField === "date"}
             aria-describedby={state.errorField === "date" ? "birth-error" : carried ? "birth-carried" : undefined}
             className={`mt-1.5 ${roomBelow} ${FIELD_CLASS}`}
-            placeholder="19940315"
+            placeholder={birthDateExample(locale)}
           />
           {wrongField === "date" && errorText}
           <p id={carried ? "birth-carried" : undefined} className={HINT}>

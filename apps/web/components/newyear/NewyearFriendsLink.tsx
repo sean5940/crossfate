@@ -1,8 +1,7 @@
-import Link from "next/link";
-
 import { KR_BODY, KR_BRAND, KR_SECONDARY_BUTTON, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { newyearCopy } from "@/components/newyear/newyear-copy";
 import { TypeFace } from "@/components/TypeFace";
+import { Link } from "@/components/ui/Link";
 import { withStartIntent } from "@/lib/start-intent";
 import { birthPagePath } from "@/server/newyear/paths";
 import type { NewyearLocale } from "@/server/newyear/texts";

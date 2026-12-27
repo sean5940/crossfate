@@ -1,5 +1,4 @@
 /** 해외 언어의 인사말 쪽이다(`/en/newyear/greetings`). 한국말 새해 인사를 소리, 뜻, 쓰는 자리와 함께 보인다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { CopyBoard, CopyFailed, CopyLine } from "@/components/newyear/CopyLine";
@@ -7,6 +6,8 @@ import { HANGUL_FONT, krHangul } from "@/components/newyear/greeting-font";
 import { cardHref, key, More, Section, Sources, TEXT_LINK, WHO_ID, WIDE } from "@/components/newyear/GreetingSheet";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KR_LETTER, KR_PRIMARY_BUTTON, KR_SECONDARY_BUTTON, KrIcon, KrPiece, LETTER_LINES } from "@/components/newyear/kr-ui";
 import { fillCopy } from "@/components/newyear/newyear-copy";
+import { HeadingText } from "@/components/ui/HeadingText";
+import { Link } from "@/components/ui/Link";
 import { patchClass, type PatchTone } from "@/components/ui/Patch";
 import type { AbroadBlock, AbroadCopy, AbroadGreetingsLocale, KoreanLine } from "@/content/newyear-greetings";
 import cardCopy from "@/i18n/newyear-card.json";
@@ -14,6 +15,7 @@ import type { CalendarDay } from "@/lib/bell/when";
 import { showsDecember, type GreetingTime } from "@/server/newyear/greeting-season";
 import { linesInSeason, newYearElsewhere } from "@/server/newyear/greetings";
 import { newyearCardPath } from "@/server/newyear/paths";
+import { shownYear } from "@/server/newyear/shown-year";
 
 const TILE_LOOK: readonly { span: string; tone: PatchTone }[] = [
   { span: "col-span-7", tone: "kr-yeonjjok" },
@@ -27,7 +29,7 @@ export function GreetingAbroad({ locale, copy, time }: { locale: AbroadGreetings
   const values = dateValues(locale, copy, time.seollal);
   return (
     <CopyBoard words={{ copied: ui.copied, failed: ui.copyFailed }}>
-      <div className={locale === "ja" ? krHangul.variable : undefined}>
+      <div className={locale !== "en" ? krHangul.variable : undefined}>
         <div className="grid gap-0.5 min-[1100px]:max-w-[936px] min-[1100px]:grid-cols-2">
           <Hero locale={locale} copy={copy} time={time} />
           <Who copy={copy} />
@@ -41,10 +43,10 @@ export function GreetingAbroad({ locale, copy, time }: { locale: AbroadGreetings
             {faq.items.map(({ q, a }) => (
               <div key={q} className="border-t border-(--kr-seam-line) py-4">
                 <h3 className={`${KR_BODY} font-bold`}>
-                  <Mixed text={q} />
+                  <Mixed text={q} locale={locale} />
                 </h3>
                 <p className={`${KR_BODY} mt-1`}>
-                  <Mixed text={a} />
+                  <Mixed text={a} locale={locale} />
                 </p>
               </div>
             ))}
@@ -82,7 +84,7 @@ function dateValues(locale: AbroadGreetingsLocale, copy: AbroadCopy, seollal: Ca
   const dayOfYear = { month: "long", day: "numeric" } as const;
   const other = newYearElsewhere(seollal);
   return {
-    year: String(seollal.year),
+    year: String(shownYear(locale, seollal.year)),
     month: String(seollal.month),
     day: String(seollal.day),
     weekday: show(seollal, { weekday: "long" }),
@@ -92,12 +94,12 @@ function dateValues(locale: AbroadGreetingsLocale, copy: AbroadCopy, seollal: Ca
 }
 
 /** 글 속의 한글에 언어를 달아 화면 읽기 도구가 한국말로 읽게 한다. */
-function Mixed({ text }: { text: string }): JSX.Element {
+function Mixed({ text, locale }: { text: string; locale: AbroadGreetingsLocale }): JSX.Element {
   return (
     <>
       {text.split(/([\u3131-\u318e\uac00-\ud7a3]+(?: [\uac00-\ud7a3]+)*)/).map((part, index) =>
         index % 2 === 0 ? (
-          part
+          <HeadingText key={index} text={part} locale={locale} />
         ) : (
           <span key={index} lang="ko">
             {part}
@@ -127,7 +129,9 @@ function Hero({ locale, copy: { heading, hero, ui }, time }: { locale: AbroadGre
   return (
     <div className="flex min-w-0 flex-col">
       {/* 두 칸으로 나뉘는 폭에서 한 줄이어야 옆의 제목과 조각이 나란히 선다. */}
-      <h1 className={`${KR_DISPLAY} pt-3 pb-3 text-center min-[1100px]:text-left min-[1100px]:text-[28px]!`}>{heading}</h1>
+      <h1 className={`${KR_DISPLAY} pt-3 pb-3 text-center min-[1100px]:text-left min-[1100px]:text-[28px]!`}>
+        <HeadingText text={heading} locale={locale} />
+      </h1>
       <div className={`${patchClass("kr-yeonchija")} grow px-4! pt-4! pb-2! outline-2 outline-(--kr-seam-line)`} data-ux-key={key("hero")}>
         <div className="bg-(--kr-saemosi) px-5 py-4 dark:bg-(--kr-ottchil)">
           <p id={hero.id} lang="ko" className={`${KR_LETTER} ${HANGUL_FONT} text-[26px]!`} style={LETTER_LINES}>
@@ -138,7 +142,9 @@ function Hero({ locale, copy: { heading, hero, ui }, time }: { locale: AbroadGre
         <p className={`${KR_BODY} mt-2`}>{hero.meaning}</p>
         <CopyLine lineId={hero.id} label={ui.heroCopy} uxKey={key("hero.copy")} className={`${KR_PRIMARY_BUTTON} mt-2`} />
         <CopyFailed lineId={hero.id} />
-        <p className={`${KR_LABEL} mt-3 pb-2`}>{hero.who}</p>
+        <p className={`${KR_LABEL} mt-3 pb-2`}>
+          <Mixed text={hero.who ?? ""} locale={locale} />
+        </p>
         {href === null ? null : (
           <Link href={href} prefetch={false} aria-describedby={hero.id} data-ux-key={key("hero.card")} className={TEXT_LINK}>
             {ui.heroCard}
@@ -180,13 +186,13 @@ function Block({ locale, copy: { ui }, block, time, values }: { locale: AbroadGr
   const words = showsDecember(time.season) ? block : (block.january ?? block);
   const lines = linesInSeason(block.lines ?? [], time.season);
   return (
-    <Section group={{ id: block.id, title: words.title }} again={lines.length === 0 ? null : ui.again}>
+    <Section group={{ id: block.id, title: <HeadingText text={words.title} locale={locale} /> }} again={lines.length === 0 ? null : ui.again}>
       {(words.paragraphs ?? [])
         .map((text) => fillCopy(text, values))
         .filter((text) => text !== "")
         .map((text) => (
           <p key={text} className={`${KR_BODY} mt-2`}>
-            <Mixed text={text} />
+            <Mixed text={text} locale={locale} />
           </p>
         ))}
       {lines.length === 0 ? null : (
@@ -207,7 +213,7 @@ function Block({ locale, copy: { ui }, block, time, values }: { locale: AbroadGr
                 <span className={KR_LABEL}>{sound}</span>
               </h3>
               <p className={`${KR_BODY} mt-1`}>
-                <Mixed text={why} />
+                <Mixed text={why} locale={locale} />
               </p>
             </li>
           ))}
@@ -215,7 +221,7 @@ function Block({ locale, copy: { ui }, block, time, values }: { locale: AbroadGr
       )}
       {words.note === undefined ? null : (
         <p className={`${KR_BODY} border-t border-(--kr-seam-line) pt-4 pb-3`}>
-          <Mixed text={words.note} />
+          <Mixed text={words.note} locale={locale} />
         </p>
       )}
     </Section>

@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { resetAnalyticsForTest } from "@/lib/analytics/client";
+import { installGtagProbe } from "@/lib/analytics/__tests__/gtag-probe";
+import { resetAnalyticsForTest, trackEvent } from "@/lib/analytics/client";
 import { resetConsentForTest } from "@/lib/analytics/consent-client";
 import { ConsentProvider } from "../ConsentProvider";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+const route = vi.hoisted(() => ({ path: "/" }));
+
+vi.mock("next/navigation", () => ({ usePathname: () => route.path }));
 
 afterEach(() => {
   cleanup();
@@ -52,6 +55,37 @@ describe("동의 배너가 닫힐 때의 포커스", () => {
 
     expect(banner()).toBeNull();
     expect(document.activeElement).toBe(document.querySelector("main"));
+  });
+});
+
+describe("동의를 고르기 전에 문서를 새로 열지 않고 화면을 옮긴 때", () => {
+  it("앞 화면으로 돌아와 허용해도 앞서 떠난 방문의 기록은 나가지 않는다", () => {
+    const probe = installGtagProbe({});
+    const page = () => (
+      <ConsentProvider initialConsent={null} measurementId="G-TEST0000" siteOrigin="https://crossfate.app" locale="ko">
+        <main />
+      </ConsentProvider>
+    );
+    route.path = "/ko";
+    window.history.replaceState(null, "", "/ko");
+    const view = render(page());
+    const move = (path: string) => {
+      window.history.pushState(null, "", path);
+      route.path = path;
+      view.rerender(page());
+    };
+
+    trackEvent("home_card_click", { card: "personal" });
+    // 이 화면은 허용하기 전에 아무것도 쌓지 않는다.
+    move("/birth");
+    move("/ko");
+    trackEvent("home_view", { layout: "dashboard" });
+    fireEvent.click(button("accept"));
+
+    expect(probe.calls.filter((call) => call.command === "event").map((call) => call.name)).toEqual(["home_view"]);
+    probe.restore();
+    route.path = "/";
+    window.history.replaceState(null, "", "/");
   });
 });
 

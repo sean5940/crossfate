@@ -1,11 +1,11 @@
 /** 허브에서 고르는 판 아래로 이어지는 구획들이다. 모두 서버가 그려 스크립트 없이도 읽힌다. */
-import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
 import { tiesOf, ZODIAC_PAIRS } from "@crossfate/engines/zodiac-match";
 
 import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { Link } from "@/components/ui/Link";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { SOURCE_URLS, WORD_SOURCES } from "@/content/zodiac-match/sources";
 import type { ZodiacEyes, ZodiacHubText, ZodiacUi, ZodiacWordKey } from "@/content/zodiac-match/types";

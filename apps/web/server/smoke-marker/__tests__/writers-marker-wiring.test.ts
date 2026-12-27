@@ -55,13 +55,14 @@ describe("개인 결과를 쓰는 호출부가 표지를 결과 저장에 넘기
     }
   });
 
-  it("항목마다 saveReading 호출이 한 번 이상 있고 모든 호출 줄이 표지를 인자로 넘긴다", async () => {
+  it("항목마다 결과를 저장하는 호출이 한 번 이상 있고 모든 호출 줄이 표지를 인자로 넘긴다", async () => {
     for (const entry of RESULT_ROW_WRITERS) {
       const { file, fn } = CALL_SITE_OF_ENTRY[entry] ?? splitEntry(entry);
       const { body } = await readFunctionBody(file, fn);
 
-      const calls = body.split("\n").filter((line) => /\bsaveReading\(/.test(line));
-      expect(calls.length, `${entry} 의 saveReading 호출 수`).toBeGreaterThanOrEqual(1);
+      // 초대받은 사람의 결과는 궁합과 함께 `saveReadingAndMatch` 가 쓴다.
+      const calls = body.split("\n").filter((line) => /\bsaveReading(AndMatch)?\(/.test(line));
+      expect(calls.length, `${entry} 의 저장 호출 수`).toBeGreaterThanOrEqual(1);
       for (const line of calls) expect(line, `${entry} 의 호출 줄`).toMatch(/\bmarker\b/);
     }
   });

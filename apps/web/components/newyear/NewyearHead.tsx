@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { JagaeBand } from "@/components/newyear/JagaeBand";
@@ -7,6 +6,7 @@ import { JogakHeroDay } from "@/components/newyear/JogakHeroDay";
 import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_DISPLAY, KR_LABEL, KrIcon, KrSeal } from "@/components/newyear/kr-ui";
 import { kitAlt, newyearCopy } from "@/components/newyear/newyear-copy";
+import { Link } from "@/components/ui/Link";
 import { DDI_HANJA } from "@/server/newyear/constants";
 import { KIT_HEAD_ASSET, type KitAsset } from "@/server/newyear/kit-names";
 import type { NewyearLocale } from "@/server/newyear/texts";

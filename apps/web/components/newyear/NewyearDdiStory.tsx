@@ -1,5 +1,4 @@
 /** 띠 쪽에 붙는 긴 글의 구획이다. 글 파일이 있는 언어에서만 그린다. 모두 서버에서 그려 스크립트 없이도 다 읽힌다. */
-import Link from "next/link";
 import type { JSX } from "react";
 
 import { DdiGreetingSend } from "@/components/newyear/DdiGreetingSend";
@@ -19,6 +18,7 @@ import {
   LETTER_LINES,
 } from "@/components/newyear/kr-ui";
 import { fillCopy, newyearDdiCopy, newyearMonthLabel } from "@/components/newyear/newyear-copy";
+import { Link } from "@/components/ui/Link";
 import { MatchEntry } from "@/components/zodiac-match/MatchEntry";
 import cardCopy from "@/i18n/newyear-card.json";
 import { isNewyearCardLocale } from "@/i18n/newyear-card-locales";
@@ -35,6 +35,7 @@ import {
   type DdiStory,
 } from "@/server/newyear/ddi-story";
 import { newyearCardPath, newyearDdiPagePath } from "@/server/newyear/paths";
+import { besideYear, shownYear } from "@/server/newyear/shown-year";
 
 const uxKey = (name: string) => `ux.newyear_ddi.01.${name}`;
 
@@ -50,10 +51,13 @@ const SEAM = "relative isolate min-w-0 outline-2 outline-(--kr-seam-line)";
 /** 나이표의 해에서 뛰어오는 자리다. */
 export const bornAnchor = (year: number): string => `y${year}`;
 
+/** 태국어는 어느 해로 센 것인지 제목에 함께 적는다. */
+const THAI_BORN_HEADING = "พ.ศ. {year}";
+
 /** 태어난 해마다 조각 하나다. 표에서 해를 누르면 그 조각에 테두리가 켜진다. */
 export function DdiBornPieces({ locale, born }: { locale: NewyearLocale; born: DdiStory["born"] }): JSX.Element {
   const { story } = ddiStoryCopy(locale);
-  const { ageRow } = newyearDdiCopy(locale);
+  const heading = locale === "th" ? THAI_BORN_HEADING : newyearDdiCopy(locale).ageRow;
   return (
     <section data-ux-key={uxKey("born")} aria-labelledby="ddi-born" className="grid gap-0.5 min-[1100px]:grid-cols-2">
       <KrPiece as="div" className="min-[1100px]:col-span-2">
@@ -64,6 +68,7 @@ export function DdiBornPieces({ locale, born }: { locale: NewyearLocale; born: D
       {born.map(({ year, sentences }) => {
         const age = ageInTargetYear(year);
         const ganji = birthGanjiName(locale, year);
+        const beside = besideYear(locale, year);
         const child = year >= STORY_CHILD_FROM;
         return (
           <article
@@ -77,9 +82,10 @@ export function DdiBornPieces({ locale, born }: { locale: NewyearLocale; born: D
           >
             <KrWeave faint={!child} />
             <h3 id={`${bornAnchor(year)}-title`} className={`${KR_DISPLAY} tabular-nums`}>
-              {fillCopy(ageRow, { year: String(year) })}
+              {fillCopy(heading, { year: String(shownYear(locale, year)) })}
             </h3>
             <p className={`${KR_LABEL} mt-1`}>
+              {beside === null ? null : `${beside} · `}
               {fillCopy(story.bornAge, { full: String(age.full), counted: String(age.counted) })}
               {ganji === null ? null : ` · ${fillCopy(story.bornGanji, { name: ganji })}`}
             </p>
@@ -179,7 +185,7 @@ export function DdiGreetings({
             >
               {greetings[kind]}
             </p>
-            <DdiGreetingSend text={greetings[kind]} path={path} words={{ send, copy, copied, copyFailed }} uxKey={uxKey(`greeting_${kind}`)} />
+            <DdiGreetingSend text={greetings[kind]} path={path} words={{ send, copy, copied, copyFailed }} uxKey={uxKey(`greeting_${kind}`)} longWords={locale === "th" || locale === "zh-hant"} />
             {card === null ? null : (
               <Link
                 href={`${card.path}${cardHash({ slug, to: kind })}`}

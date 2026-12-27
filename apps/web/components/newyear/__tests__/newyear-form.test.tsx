@@ -6,10 +6,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { submitNewyearInput } from "@/app/[locale]/newyear/actions";
 import { NewyearForm } from "@/components/newyear/NewyearForm";
-import { newyearCopy } from "@/components/newyear/newyear-copy";
+import { newyearCopy, provideNewyearCopy } from "@/components/newyear/newyear-copy";
 import { NewyearMyResult } from "@/components/newyear/NewyearMyResult";
 import { birthConsentCopy } from "@/i18n/birth-consent";
 import { NEWYEAR_INPUT_STORAGE_KEY } from "@/server/newyear/constants";
+import { newyearClientCopy } from "@/server/newyear/locale-packs";
 
 const push = vi.hoisted(() => vi.fn());
 vi.mock("server-only", () => ({}));
@@ -48,6 +49,33 @@ function open(submit = submitNewyearInput, props: Partial<ComponentProps<typeof 
 }
 
 const stored = () => JSON.parse(window.sessionStorage.getItem(NEWYEAR_INPUT_STORAGE_KEY) ?? "null") as unknown;
+
+describe("불기와 민국 해", () => {
+  it.each([
+    ["th", "2537"],
+    ["zh-hant", "083"],
+  ] as const)("%s 해 칸은 다 친 순간 서기로 바뀌고 달과 날은 그대로다", (locale, typed) => {
+    provideNewyearCopy(locale, newyearClientCopy(locale)!);
+    const { input, fill } = open(submitNewyearInput, { locale });
+    fill({ year: typed, month: "3", day: "15" });
+    expect([input("year").value, input("month").value, input("day").value]).toEqual(["1994", "3", "15"]);
+  });
+
+  it("보내는 값도 서기다", async () => {
+    provideNewyearCopy("th", newyearClientCopy("th")!);
+    const submit = vi.fn(async () => ({ ok: false as const, errors: {} }));
+    const { fill, send } = open(submit, { locale: "th" });
+    fill({ year: "2537", month: "3", day: "15" });
+    await send();
+    expect(submit).toHaveBeenCalledWith("th", expect.objectContaining({ year: "1994", month: "3", day: "15" }));
+  });
+
+  it("한국어 칸은 친 그대로다", () => {
+    const { input, fill } = open();
+    fill({ year: "2537" });
+    expect(input("year").value).toBe("2537");
+  });
+});
 
 describe("칸의 차례", () => {
   // 달력 고르기가 앞에 있으면 처음 온 휴대폰에서 생년월일 칸이 쿠키 안내에 가린다.

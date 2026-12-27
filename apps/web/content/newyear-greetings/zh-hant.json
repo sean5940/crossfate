@@ -1,0 +1,384 @@
+{
+  "heading": "新年快樂韓文怎麼說",
+  "seo": {
+    "title": "新年快樂韓文怎麼說？發音、對長輩和朋友的說法、怎麼回",
+    "description": "新年快樂的韓文是새해 복 많이 받으세요。這裡有發音和意思，也整理了對長輩、朋友和偶像怎麼說，收到祝福又該怎麼回。"
+  },
+  "entry": "用韓文說新年快樂",
+  "cardEntry": "挑一句韓文祝福",
+  "ui": {
+    "heroCopy": "複製韓文",
+    "heroCard": "放進賀卡",
+    "copy": "複製",
+    "card": "放進賀卡",
+    "copied": "已複製",
+    "copyFailed": "沒辦法複製，請長按韓文來複製。",
+    "who": "要對誰說？",
+    "again": "改選其他人",
+    "sound": "唸起來像：{sound}",
+    "got": "對方說",
+    "back": "你可以回"
+  },
+  "hero": {
+    "id": "main1",
+    "when": "any",
+    "card": "parent",
+    "text": "새해 복 많이 받으세요",
+    "roman": "saehae bok mani badeuseyo",
+    "sound": "seh-heh bong ma-ni ba-deu-seh-yo",
+    "meaning": "新的一年，請多多收福。",
+    "who": "幾乎對誰都能說。12月底、元旦、韓國農曆新年都用這一句。"
+  },
+  "tiles": [
+    { "id": "polite", "label": "長輩或同事" },
+    { "id": "casual", "label": "好朋友" },
+    { "id": "artist", "label": "喜歡的歌手" },
+    { "id": "reply", "label": "對方先說了" }
+  ],
+  "blocks": [
+    {
+      "id": "polite",
+      "title": "對長輩或同事說",
+      "lines": [
+        {
+          "id": "polite1",
+          "when": "any",
+          "card": "parent",
+          "text": "새해 복 많이 받으세요",
+          "roman": "saehae bok mani badeuseyo",
+          "sound": "seh-heh bong ma-ni ba-deu-seh-yo",
+          "meaning": "新的一年，請多多收福",
+          "who": "有禮貌的說法。同事、老師、鄰居、親戚長輩"
+        },
+        {
+          "id": "formal1",
+          "when": "any",
+          "card": "parent",
+          "text": "새해 복 많이 받으십시오",
+          "roman": "saehae bok mani badeusipsio",
+          "sound": "seh-heh bong ma-ni ba-deu-ship-shi-o",
+          "meaning": "同樣的祝福，語氣更正式",
+          "who": "商務信件、致詞、公告"
+        },
+        {
+          "id": "formal2",
+          "when": "any",
+          "card": "parent",
+          "text": "새해 복 많이 받으시길 바랍니다",
+          "roman": "saehae bok mani badeusigil baramnida",
+          "sound": "seh-heh bong ma-ni ba-deu-shi-gil ba-ram-ni-da",
+          "meaning": "願你在新的一年收到滿滿的福氣",
+          "who": "正式的說法。電子郵件、賀卡、公告"
+        },
+        {
+          "id": "wish1",
+          "when": "any",
+          "card": "parent",
+          "text": "건강하고 행복한 한 해 보내세요",
+          "roman": "geonganghago haengbokan han hae bonaeseyo",
+          "sound": "geon-gang-ha-go hehng-bo-kan han heh bo-neh-seh-yo",
+          "meaning": "祝你這一年健康又幸福",
+          "who": "有禮貌的說法。接在新年祝福後面"
+        }
+      ],
+      "note": "這裡標的是相近的音，不會完全一樣。這一頁沒有語音可以聽。"
+    },
+    {
+      "id": "casual",
+      "title": "對好朋友說",
+      "lines": [
+        {
+          "id": "casual1",
+          "when": "any",
+          "card": "friend",
+          "text": "새해 복 많이 받아",
+          "roman": "saehae bok mani bada",
+          "sound": "seh-heh bong ma-ni ba-da",
+          "meaning": "同樣的祝福，語氣比較隨意",
+          "who": "好朋友、弟弟妹妹、另一半。不要對長輩、老師或主管說。"
+        },
+        {
+          "id": "casual2",
+          "when": "any",
+          "card": "friend",
+          "text": "해피 뉴 이어",
+          "roman": "haepi nyu ieo",
+          "sound": "heh-pi nyu i-eo",
+          "meaning": "用韓文字母寫的「Happy New Year」",
+          "who": "朋友、社群貼文、跨年倒數"
+        }
+      ]
+    },
+    {
+      "id": "reply",
+      "title": "對方先說了，怎麼回",
+      "lines": [
+        {
+          "id": "reply1",
+          "when": "any",
+          "card": null,
+          "got": { "text": "새해 복 많이 받으세요", "meaning": "新年快樂（有禮貌）" },
+          "text": "네, 새해 복 많이 받으세요",
+          "roman": "ne, saehae bok mani badeuseyo",
+          "sound": "neh, seh-heh bong ma-ni ba-deu-seh-yo",
+          "meaning": "也祝你新年快樂"
+        },
+        {
+          "id": "reply2",
+          "when": "any",
+          "card": null,
+          "got": { "text": "새해 복 많이 받아", "meaning": "新年快樂（隨意）" },
+          "text": "너도 새해 복 많이 받아",
+          "roman": "neodo saehae bok mani bada",
+          "sound": "neo-do seh-heh bong ma-ni ba-da",
+          "meaning": "你也新年快樂"
+        },
+        {
+          "id": "reply3",
+          "when": "any",
+          "card": null,
+          "got": { "text": "올해도 잘 부탁드려요", "meaning": "今年也請多多關照" },
+          "text": "저도 잘 부탁드려요",
+          "roman": "jeodo jal butakdeuryeoyo",
+          "sound": "jeo-do jal bu-tak-tteu-ryeo-yo",
+          "meaning": "我也請你多多關照"
+        },
+        {
+          "id": "reply4",
+          "when": "any",
+          "card": null,
+          "got": { "text": "새복많", "meaning": "只留每個詞第一個字的縮寫" },
+          "text": "새복많!",
+          "roman": "saebongman",
+          "sound": "seh-bong-man",
+          "meaning": "用同樣的縮寫回對方"
+        }
+      ],
+      "note": "朋友之間傳訊息，會把這句祝福縮成새복많。平常會互傳流行語的朋友，才適合這樣用。"
+    },
+    {
+      "id": "rich",
+      "title": "恭喜發財的韓文？",
+      "paragraphs": [
+        "韓國沒有和「恭喜發財」完全一樣的新年祝福。最接近的是부자 되세요，直譯是「祝你變成有錢人」。",
+        "2001年12月，韓國BC卡的電視廣告讓這句話紅了起來，成了2002年新年的流行語。",
+        "對第一次見面的人或客戶，還是說새해 복 많이 받으세요比較穩當。"
+      ],
+      "lines": [
+        {
+          "id": "rich1",
+          "when": "any",
+          "card": "friend",
+          "text": "부자 되세요",
+          "roman": "buja doeseyo",
+          "sound": "bu-ja dweh-seh-yo",
+          "meaning": "祝你變成有錢人",
+          "who": "想跟朋友說「恭喜發財」的時候"
+        }
+      ]
+    },
+    {
+      "id": "turn",
+      "title": "跨年前、跨年後",
+      "paragraphs": ["새해 복 많이 받으세요跨年前後都能說，下面這幾句就要看時間了。"],
+      "lines": [
+        {
+          "id": "dec1",
+          "when": "dec",
+          "card": "parent",
+          "text": "올 한 해 도와주셔서 고마워요",
+          "roman": "ol han hae dowajusyeoseo gomawoyo",
+          "sound": "ol han heh do-wa-ju-shyeo-seo go-ma-wo-yo",
+          "meaning": "謝謝你這一年的幫忙",
+          "who": "跨年前"
+        },
+        {
+          "id": "dec2",
+          "when": "dec",
+          "card": "parent",
+          "text": "연말 잘 보내세요",
+          "roman": "yeonmal jal bonaeseyo",
+          "sound": "yeon-mal jal bo-neh-seh-yo",
+          "meaning": "祝你年底過得愉快",
+          "who": "跨年前"
+        },
+        {
+          "id": "dec3",
+          "when": "dec",
+          "card": "parent",
+          "text": "내년에도 잘 부탁드려요",
+          "roman": "naenyeonedo jal butakdeuryeoyo",
+          "sound": "neh-nyeo-neh-do jal bu-tak-tteu-ryeo-yo",
+          "meaning": "明年也請多多關照",
+          "who": "跨年前"
+        },
+        {
+          "id": "jan1",
+          "when": "jan",
+          "card": "parent",
+          "text": "올해도 잘 부탁드려요",
+          "roman": "olhaedo jal butakdeuryeoyo",
+          "sound": "ol-heh-do jal bu-tak-tteu-ryeo-yo",
+          "meaning": "今年也請多多關照",
+          "who": "跨年後"
+        }
+      ],
+      "note": "잘 부탁드려요很接近中文的「請多多關照」，是對一起工作、上課或生活的人說的。",
+      "january": {
+        "title": "新的一年開始了",
+        "paragraphs": ["說完新年祝福，可以接著說這一句。"],
+        "note": "잘 부탁드려요很接近中文的「請多多關照」，是對一起工作、上課或生活的人說的。"
+      }
+    },
+    {
+      "id": "bok",
+      "title": "「福」為什麼從bok變成bong",
+      "paragraphs": [
+        "복（bok）就是中文的「福」。韓國人的新年祝福，說的是請對方多多收福。",
+        "拼成羅馬字是bok mani。一口氣唸下來，k碰到後面的m，就變成了ng。많이的ㅎ也不發音，所以聽起來是bong ma-ni。",
+        "eu的音，很接近唸「思」或「詩」時留在後面的母音。嘴唇往兩旁拉，不要嘟起來。eo也只是一個母音，不要拆成e和o來唸。"
+      ]
+    },
+    {
+      "id": "artist",
+      "title": "寫給喜歡的歌手或演員",
+      "paragraphs": ["就算和偶像同年，也要用요（yo）結尾的禮貌說法。不要寫到一半換成對朋友的語氣。"],
+      "lines": [
+        {
+          "id": "artist1",
+          "when": "any",
+          "card": "parent",
+          "text": "늘 잘 듣고 있어요. 새해 복 많이 받으세요.",
+          "roman": "neul jal deutgo isseoyo. saehae bok mani badeuseyo.",
+          "sound": "neul jal deut-kko i-sseo-yo. seh-heh bong ma-ni ba-deu-seh-yo.",
+          "meaning": "我一直都在聽你的歌。新年快樂。",
+          "who": "什麼時候都可以"
+        },
+        {
+          "id": "artist2",
+          "when": "dec",
+          "card": "parent",
+          "text": "올 한 해 노래 덕분에 즐거웠어요. 연말 잘 보내세요.",
+          "roman": "ol han hae norae deokbune jeulgeowosseoyo. yeonmal jal bonaeseyo.",
+          "sound": "ol han heh no-reh deok-ppu-neh jeul-geo-wo-sseo-yo. yeon-mal jal bo-neh-seh-yo.",
+          "meaning": "今年有你的歌陪著，過得很開心。祝你年底愉快。",
+          "who": "跨年前"
+        },
+        {
+          "id": "artist3",
+          "when": "jan",
+          "card": "parent",
+          "text": "새해 복 많이 받으세요. 올해도 응원할게요.",
+          "roman": "saehae bok mani badeuseyo. olhaedo eungwonhalgeyo.",
+          "sound": "seh-heh bong ma-ni ba-deu-seh-yo. ol-heh-do eung-won-hal-kkeh-yo.",
+          "meaning": "新年快樂。今年我也會繼續支持你。",
+          "who": "跨年後"
+        }
+      ]
+    },
+    {
+      "id": "seollal",
+      "title": "韓國人的新年祝福會說兩次",
+      "paragraphs": [
+        "一次在元旦前後，一次在家人團聚的韓國農曆新年，韓文叫설날（Seollal）。{year}年的Seollal是{date}。",
+        "{elsewhere}"
+      ],
+      "lines": [
+        {
+          "id": "seollal1",
+          "when": "seollal",
+          "card": "parent",
+          "text": "즐거운 설날 보내세요",
+          "roman": "jeulgeoun seollal bonaeseyo",
+          "sound": "jeul-geo-un seol-lal bo-neh-seh-yo",
+          "meaning": "祝你Seollal過得開心",
+          "who": "過年連假前"
+        },
+        {
+          "id": "seollal2",
+          "when": "seollal",
+          "card": "parent",
+          "text": "설 잘 쇠세요",
+          "roman": "seol jal soeseyo",
+          "sound": "seol jal sweh-seh-yo",
+          "meaning": "祝你過個好年",
+          "who": "過年連假前"
+        }
+      ],
+      "note": "這兩句留到韓國農曆新年再說。單獨說설，通常指的是農曆新年。"
+    },
+    {
+      "id": "bow",
+      "title": "過年要行的大禮",
+      "paragraphs": [
+        "Seollal早上，晚輩會向長輩行大禮拜年，韓文叫세배（sebae）。韓國國立國語院說，行禮本身就是問候，所以安靜行禮，等長輩開口就好。",
+        "不過也有不少家庭會一邊行禮，一邊說새해 복 많이 받으세요。跟著那一家的習慣做就可以了。",
+        "孩子行完禮，長輩會給세뱃돈（sebaetdon），就像台灣的壓歲錢。"
+      ]
+    }
+  ],
+  "elsewhere": {
+    "both": "台灣、香港和越南早一天過年，初一是{otherDate}。朔（新月）的那一刻，在台灣是午夜前不久，在首爾已經過了午夜。",
+    "china": "台灣和香港早一天過年，初一是{otherDate}。朔（新月）的那一刻，在台灣是午夜前不久，在首爾已經過了午夜。",
+    "vietnam": "越南早一天過年，初一是{otherDate}。"
+  },
+  "faq": {
+    "title": "常見問題",
+    "items": [
+      {
+        "q": "元旦以前就可以說嗎？",
+        "a": "可以。韓國國立國語院說，12月底提早祝賀，既有禮貌也很自然。"
+      },
+      {
+        "q": "對長輩說받으세요夠禮貌嗎？",
+        "a": "夠。國立國語院說，받으세요和받으십시오都可以對長輩說，받으십시오更正式。"
+      },
+      {
+        "q": "直接用英文說「Happy New Year」可以嗎？",
+        "a": "可以，寫成韓文是해피 뉴 이어。如果對方是長輩，說새해 복 많이 받으세요比較穩當。"
+      },
+      {
+        "q": "賀卡上的근하신년是什麼？",
+        "a": "就是「謹賀新年」這四個漢字，韓文唸geunhasinnyeon。常印在賀卡最上面，平常很少用說的。"
+      }
+    ]
+  },
+  "cardPiece": {
+    "title": "把韓文祝福放進賀卡",
+    "text": "賀卡上方寫著「新年快樂」，你選的韓文會放在下面。再選對方的生肖，加上署名就完成了。"
+  },
+  "more": { "title": "也可以看看" },
+  "sources": {
+    "title": "資料來源（韓文）",
+    "items": [
+      {
+        "label": "韓國國立國語院《標準語言禮節》（2011年）",
+        "url": "https://www.korean.go.kr/front/reportData/reportDataView.do?mn_id=207&report_seq=771"
+      },
+      {
+        "label": "韓國國立國語院線上問答，2026年2月21日",
+        "url": "https://korean.go.kr/front/onlineQna/onlineQnaView.do?mn_id=216&qna_seq=327495"
+      },
+      {
+        "label": "韓文標準發音法第12、13、18條",
+        "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002"
+      },
+      {
+        "label": "韓文羅馬字標記法",
+        "url": "https://korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0004"
+      },
+      {
+        "label": "韓國《Etoday》報導，2015年4月14日",
+        "url": "https://www.etoday.co.kr/news/view/1108224"
+      },
+      {
+        "label": "韓國《京鄉新聞》報導，2002年1月10日",
+        "url": "https://www.khan.co.kr/article/200201101648051"
+      },
+      {
+        "label": "韓國《首爾新聞》報導，2019年2月4日",
+        "url": "https://m.seoul.co.kr/news/newsView.php?id=20190204800004"
+      }
+    ]
+  }
+}

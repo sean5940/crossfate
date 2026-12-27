@@ -4,7 +4,6 @@
  * 띠 둘을 고르면 장면·판정·까닭이 그 자리에서 바뀌는 판이다. 처음 답은 서버가 그려 스크립트 없이도 보인다.
  * 주소에는 띠 번호 둘만 적는다. 고른 것을 저장하거나 기록하지 않는다.
  */
-import Link from "next/link";
 import { useRef, useState, type JSX } from "react";
 
 import { verdictOf, type ZodiacVerdict } from "@crossfate/engines/zodiac-match";
@@ -12,6 +11,7 @@ import { verdictOf, type ZodiacVerdict } from "@crossfate/engines/zodiac-match";
 import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
+import { Link } from "@/components/ui/Link";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import type { ZodiacEye, ZodiacEyes, ZodiacUi } from "@/content/zodiac-match/types";
 import { fmt } from "@/i18n/format";

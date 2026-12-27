@@ -3,10 +3,10 @@ import type { SajuElement } from "@/content/date-tools/codes";
 
 /** 부를 때 「아·야」 가 붙는 모양을 보일 이름이다. 받침이 있는 이름과 없는 이름을 둘씩 놓는다. */
 export const CALLED_NAMES = [
-  { id: 123, call: "\uc544", roman: "a", kana: "\u30a2" },
-  { id: 13, call: "\uc544", roman: "a", kana: "\u30a2" },
-  { id: 6, call: "\uc57c", roman: "ya", kana: "\u30e4" },
-  { id: 42, call: "\uc57c", roman: "ya", kana: "\u30e4" },
+  { id: 123, call: "\uc544", roman: "a", kana: "\u30a2", thai: "\u0e2d\u0e32" },
+  { id: 13, call: "\uc544", roman: "a", kana: "\u30a2", thai: "\u0e2d\u0e32" },
+  { id: 6, call: "\uc57c", roman: "ya", kana: "\u30e4", thai: "\u0e22\u0e32" },
+  { id: 42, call: "\uc57c", roman: "ya", kana: "\u30e4", thai: "\u0e22\u0e32" },
 ] as const;
 
 /** 소리가 같고 한자가 다른 지호 셋이다. */

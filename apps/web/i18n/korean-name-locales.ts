@@ -4,14 +4,14 @@
  * 언어를 더하는 차례
  * 1. `content/korean-name/copy/<언어>.json`(화면 문구)과 `names/<언어>.json`(이름과 한자의 뜻)을 쓴다. 짓는 법 쪽도 열면 `how/<언어>.json` 도 쓴다.
  * 2. 아래 목록과 `content/korean-name/index.ts`, `lib/korean-name/load.ts` 의 표에 한 줄씩 더한다. 빠진 줄은 타입 오류로 드러난다.
- * 3. `share:previews` 로 이름마다의 공유 그림을, `names:samples` 로 첫 화면의 보기 카드를 그린다.
+ * 3. `names:samples <언어>` 로 첫 화면의 보기 카드를, `share:previews` 로 이름마다의 공유 그림을 그린다. 공유 그림 글꼴에 글자가 모자라면 Google Fonts 에서 다시 받는다.
  *
  * Worker 진입점이 부르므로 다른 모듈을 가져오지 않는다.
  */
-export const KOREAN_NAME_LOCALES = ["ko", "en", "ja"] as const;
+export const KOREAN_NAME_LOCALES = ["ko", "en", "ja", "zh-hant", "th"] as const;
 
 /** 색인하고 입구를 두는 언어다. 한국어 쪽은 외국인 친구에게 지어 주는 도구라 찾는 사람만 연다. */
-export const KOREAN_NAME_INDEXED_LOCALES = ["en", "ja"] as const;
+export const KOREAN_NAME_INDEXED_LOCALES = ["en", "ja", "zh-hant", "th"] as const;
 
 export type KoreanNameLocale = (typeof KOREAN_NAME_LOCALES)[number];
 export type KoreanNameIndexedLocale = (typeof KOREAN_NAME_INDEXED_LOCALES)[number];

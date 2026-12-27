@@ -80,7 +80,7 @@ describe("공유로 연 결과의 제목과 첫 글", () => {
       expect(new Set(titles).size, slug).toBe(2);
       for (const text of [...titles, newyearSharedNote(tojeong)]) {
         expect(text, slug).not.toMatch(/[{}]|811/);
-        expect(text, slug).toContain("2027");
+        expect(text, slug).toContain(locale === "th" ? "2570" : "2027");
         expect(text, slug).toContain(tojeong.ddi.ipchun.name.replace(/띠$/u, ""));
         if (locale !== "ko") expect(text, slug).not.toMatch(/[가-힣]/);
       }
