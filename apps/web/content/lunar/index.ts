@@ -6,8 +6,11 @@ import en from "./copy/en.json";
 import ja from "./copy/ja.json";
 import ko from "./copy/ko.json";
 
-export type LunarCopy = typeof ko;
-export type LunarToolCopy = LunarCopy["tool"];
+type KoTool = (typeof ko)["tool"];
+
+/** `taiwan` 은 번체에만 있는 칸이다. 대만 달력의 답이 한국과 다를 때 변환 답 아래에 적는다. */
+export type LunarToolCopy = Omit<KoTool, "convert"> & { convert: KoTool["convert"] & { taiwan?: string } };
+export type LunarCopy = Omit<typeof ko, "tool"> & { tool: LunarToolCopy };
 
 export interface LunarFaqItem {
   q: string;

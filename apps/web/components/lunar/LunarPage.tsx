@@ -3,12 +3,13 @@ import type { JSX } from "react";
 
 import { lunarOf } from "@crossfate/engines/anniversary";
 
-import { dateWords, standalone } from "@/components/date-tools/messages";
+import { standalone } from "@/components/date-tools/messages";
 import { MonthCalendar } from "@/components/date-tools/MonthCalendar";
 import { krSeal } from "@/components/newyear/fonts";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL, KrIcon } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { frameCopy } from "@/components/ui/frame-copy";
+import { HeadingText } from "@/components/ui/HeadingText";
 import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch } from "@/components/ui/Patch";
@@ -32,8 +33,10 @@ import { todayInKorea } from "@/lib/date-tools/today";
 import { HWANGAP_PATH } from "@/lib/hwangap/paths";
 import { JEOLGI_PATH } from "@/lib/jeolgi/paths";
 import { JESA_49JAE_PATH, JESA_JIBANG_PATH, JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
+import { wordGap } from "@/lib/i18n/word-gap";
 import { faqVars } from "@/lib/lunar/faq";
 import { LUNAR_PATH } from "@/lib/lunar/paths";
+import { lunarDateWords } from "@/lib/lunar/words";
 
 import { lunarKey } from "./keys";
 import { LunarTool } from "./LunarTool";
@@ -50,11 +53,11 @@ function monthDays(today: string) {
 
 function MonthSection({ locale, copy, today }: { locale: LunarLocale; copy: LunarCopy; today: string }): JSX.Element {
   const dates = dateToolCopy(locale);
-  const title = fmt(copy.month.title, { yearMonth: dateWords(dates.date, today).yearMonth });
+  const title = fmt(copy.month.title, { yearMonth: lunarDateWords({ locale, date: dates.date }, today).yearMonth });
   return (
     <section aria-labelledby="lunar-month">
       <h2 id="lunar-month" className={`${KR_HEADLINE} mb-3`}>
-        {standalone(title)}
+        <HeadingText text={standalone(title)} locale={locale} />
       </h2>
       <MonthCalendar
         copy={dates}
@@ -75,7 +78,7 @@ function Faq({ locale, copy, vars }: { locale: LunarLocale; copy: LunarCopy; var
   return (
     <section aria-labelledby="lunar-faq">
       <h2 id="lunar-faq" className={`${KR_HEADLINE} mb-3`}>
-        {copy.faq.title}
+        <HeadingText text={copy.faq.title} locale={locale} />
       </h2>
       <div className="border-t border-(--kr-seam-line)">
         {lunarFaq(locale).map(({ q, a, source }) => (
@@ -84,7 +87,8 @@ function Faq({ locale, copy, vars }: { locale: LunarLocale; copy: LunarCopy; var
             <p className={`${KR_BODY} mt-1 max-w-[640px]`}>{fmt(a, vars)}</p>
             {source === undefined ? null : (
               <p className={`${KR_LABEL} mt-1`}>
-                {copy.faq.source}{" "}
+                {copy.faq.source}
+                {wordGap(locale)}
                 <a href={source.url} target="_blank" rel="noopener" className="underline decoration-1 underline-offset-4">
                   {source.title}
                 </a>
@@ -119,7 +123,7 @@ function More({ locale, copy }: { locale: LunarLocale; copy: LunarCopy }): JSX.E
   return (
     <nav aria-labelledby="lunar-more">
       <h2 id="lunar-more" className={`${KR_BRAND} mb-3`}>
-        {more.title}
+        <HeadingText text={more.title} locale={locale} />
       </h2>
       <ul className="border-t border-(--kr-seam-line)">
         {links.map(({ key, href, label }) => (
@@ -140,7 +144,7 @@ export function LunarPage({ locale, now }: { locale: LunarLocale; now: Date }): 
   const { date } = dateToolCopy(locale);
   const today = todayInKorea(now.getTime());
   const { month, day, leap } = lunarOf(today);
-  const words = { tool: copy.tool, date };
+  const words = { locale, tool: copy.tool, date };
   const path = publicPath(locale, LUNAR_PATH);
   return (
     <div className={krSeal.variable}>
@@ -162,9 +166,11 @@ export function LunarPage({ locale, now }: { locale: LunarLocale; now: Date }): 
             pageUrl={`${CALENDAR_ORIGIN}${path}`}
             hero={
               <Patch tone="kr-chija" weave className="max-[599px]:px-3.5 max-[599px]:py-3">
-                <h1 className={KR_LABEL}>{copy.heading}</h1>
+                <h1 className={KR_LABEL}>
+                  <HeadingText text={copy.heading} locale={locale} />
+                </h1>
                 <p className={KR_HEADLINE}>{fmt(leap ? copy.todayLeap : copy.today, { m: month, d: day })}</p>
-                <p className={KR_CAPTION}>{fmt(copy.todayNote, { date: standalone(dateWords(date, today).fullWeekday) })}</p>
+                <p className={KR_CAPTION}>{fmt(copy.todayNote, { date: standalone(lunarDateWords(words, today).fullWeekday) })}</p>
               </Patch>
             }
           />

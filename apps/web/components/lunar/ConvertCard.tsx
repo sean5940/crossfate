@@ -6,8 +6,9 @@ import { standalone } from "@/components/date-tools/messages";
 import { KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
 import { FIELD_COMPACT_CLASS, FIELD_ERROR_CLASS } from "@/components/ui/Field";
 import { fmt } from "@/i18n/format";
+import { westernYear } from "@/lib/inputFormat";
 import type { Answer, DateInput, Reading, Way } from "@/lib/lunar/convert";
-import { fullDayName, type LunarWords } from "@/lib/lunar/words";
+import { fullDayName, fullLunarName, yearOf, type LunarWords } from "@/lib/lunar/words";
 
 import { lunarKey } from "./keys";
 
@@ -71,8 +72,14 @@ function answerText(words: LunarWords, answer: Answer): { lead: string; text: st
     const lead = answer.way === "leap" ? fmt(convert.ifLeap, { m: answer.day.month }) : convert.ifLunar;
     return { lead, text: fmt(convert.toSolar, { date: fullDayName(words, answer.solar) }) };
   }
-  const { year, month, day, leap } = answer.lunar;
-  return { lead: convert.ifSolar, text: standalone(fmt(leap ? convert.toLunarLeap : convert.toLunar, { year, m: month, d: day })) };
+  return { lead: convert.ifSolar, text: standalone(fullLunarName(words, answer.lunar)) };
+}
+
+/** 대만 달력의 답이 다를 때 답 아래에 적는 한 줄이다. 글(`taiwan`)은 번체에만 있다. */
+function taiwanText(words: LunarWords, answer: Answer): string | null {
+  const { taiwan } = words.tool.convert;
+  if (taiwan === undefined || answer.chinese === null) return null;
+  return fmt(taiwan, { date: answer.way === "solar" ? fullLunarName(words, answer.chinese) : fullDayName(words, answer.chinese) });
 }
 
 /** 넣는 대로 바로 답한다. 답은 숫자 자판에 가리지 않게 칸 바로 아래에 둔다. */
@@ -96,7 +103,8 @@ export function ConvertCard({
   const { convert } = words.tool;
   const id = useId();
   const month = Number(input.month);
-  const vars = { year: input.year, m: month };
+  // 넣은 해를 화면의 꼴로 적는다. 태국어에 서기로 넣어도 불기로, 번체에 민국 세 자리로 넣어도 서기로 보인다.
+  const vars = { year: input.year === "" ? "" : yearOf(words, Number(westernYear(input.year, words.locale))), m: month };
   const askLeap = input.year === "" && month >= 1 && month <= 12 && input.day !== "";
   const picked = reading.kind === "answers" ? (reading.answers.find((one) => one.way === way) ?? reading.answers[0])?.way : undefined;
   const fields = [
@@ -140,12 +148,14 @@ export function ConvertCard({
             <legend className="sr-only">{convert.answers}</legend>
             {reading.answers.map((answer) => {
               const { lead, text } = answerText(words, answer);
+              const taiwan = taiwanText(words, answer);
               const on = answer.way === picked;
               return (
                 <label key={answer.way} data-ux-key={lunarKey(`answer_${answer.way}`)} className={`${ROW} ${on ? "border-(--kr-text) bg-(--kr-piece-2) inset-ring-1 inset-ring-(--kr-text)" : "border-(--kr-text-muted) bg-(--kr-bg)"}`}>
                   <input type="radio" name={`${id}-way`} checked={on} onChange={() => onWay(answer.way)} className="size-4 accent-(--kr-ottchil) dark:accent-(--kr-jagae)" />
                   <span>{lead}</span>
                   <span className="font-bold">{text}</span>
+                  {taiwan === null ? null : <span className={`${KR_CAPTION} col-start-3`}>{taiwan}</span>}
                 </label>
               );
             })}

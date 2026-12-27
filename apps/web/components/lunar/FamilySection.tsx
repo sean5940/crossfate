@@ -13,7 +13,7 @@ import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { fmt } from "@/i18n/format";
 import { FAMILY_MAX, type HomeDate } from "@/lib/lunar/family";
 import type { EventYear, HomeEvent } from "@/lib/lunar/schedule";
-import { dayName, eventTitle, fullDayName, lunarName, occurrenceNotes, type LunarWords } from "@/lib/lunar/words";
+import { dayName, eventTitle, fullDayName, lunarName, occurrenceNotes, yearName, yearOf, type LunarWords } from "@/lib/lunar/words";
 
 import { LeapCheck } from "./ConvertCard";
 import { FamilyForm } from "./FamilyForm";
@@ -47,7 +47,7 @@ function YearList({ words, years }: { words: LunarWords; years: readonly EventYe
       {years.map(({ year, events }, index) => (
         <details key={year} open={index === 0} className="group border-b border-(--kr-seam-line)">
           <summary className={`${KR_BODY} flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 font-bold [&::-webkit-details-marker]:hidden`}>
-            {fmt(family.yearTitle, { year, n: events.length })}
+            {fmt(family.yearTitle, { year: yearOf(words, year), n: events.length })}
             <KrIcon name="down" size={20} className="group-open:rotate-180" />
           </summary>
           {events.length === 0 ? <p className={`${KR_LABEL} pb-3`}>{family.none}</p> : null}
@@ -78,7 +78,7 @@ function SendYear({ words, years, path }: { words: LunarWords; years: readonly E
   const [picked, setPicked] = useState<number | null>(null);
   const year = years.find((one) => one.year === picked) ?? years.find(({ events }) => events.length > 0) ?? years[0];
   const lines = (year?.events ?? []).map(({ home, found }) => fmt(send.line, { date: dayName(words, found.date), title: eventTitle(words, home), lunar: lunarName(words, home) }));
-  const text = [fmt(send.head, { year: year?.year ?? "" }), ...lines].join("\n");
+  const text = [fmt(send.head, { year: year === undefined ? "" : yearOf(words, year.year) }), ...lines].join("\n");
   return (
     <section aria-labelledby={`${id}-title`}>
       <h3 id={`${id}-title`} className={KR_BRAND}>
@@ -90,7 +90,7 @@ function SendYear({ words, years, path }: { words: LunarWords; years: readonly E
       <select id={`${id}-year`} value={year?.year} onChange={(event) => setPicked(Number(event.target.value))} data-ux-key={lunarKey("send_year")} className={`${FIELD_COMPACT_CLASS} max-w-[200px]`}>
         {years.map((one) => (
           <option key={one.year} value={one.year}>
-            {fmt(words.tool.ten.year, { year: one.year })}
+            {yearName(words, one.year)}
           </option>
         ))}
       </select>

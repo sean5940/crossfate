@@ -16,8 +16,10 @@ export const EMPTY_INPUT: DateInput = { year: "", month: "", day: "", leap: fals
 
 export type Way = "lunar" | "leap" | "solar";
 
-/** `day` 는 그 줄을 골랐을 때 10년치로 볼 음력 날짜다. */
-export type Answer = { way: "lunar" | "leap"; solar: string; day: LunarDay } | { way: "solar"; lunar: LunarDate; day: LunarDay };
+/** `day` 는 그 줄을 골랐을 때 10년치로 볼 음력 날짜다. `chinese` 는 대만도 쓰는 중국식 음력의 답이고 한국과 같으면 null 이다. */
+export type Answer =
+  | { way: "lunar" | "leap"; solar: string; chinese: string | null; day: LunarDay }
+  | { way: "solar"; lunar: LunarDate; chinese: LunarDate | null; day: LunarDay };
 
 export type InputError = LunarDayError | "early" | "late" | "length";
 
@@ -43,11 +45,13 @@ export function readInput({ year, month, day, leap }: DateInput): Reading {
   if (y < CONVERT_RANGE.firstYear) return fail("early");
   if (y > CONVERT_RANGE.lastYear) return fail("late");
 
-  const { fromLunar, fromLeap, fromSolar, lunarLength } = readBothWays({ year: y, month: m, day: d });
+  const { fromLunar, fromLeap, fromSolar, lunarLength, chinese } = readBothWays({ year: y, month: m, day: d });
   const answers: Answer[] = [
-    ...(fromLunar === null ? [] : [{ way: "lunar" as const, solar: fromLunar, day: { month: m, day: d, leap: false } }]),
-    ...(fromLeap === null ? [] : [{ way: "leap" as const, solar: fromLeap, day: { month: m, day: d, leap: true } }]),
-    ...(fromSolar === null ? [] : [{ way: "solar" as const, lunar: fromSolar, day: { month: fromSolar.month, day: fromSolar.day, leap: fromSolar.leap } }]),
+    ...(fromLunar === null ? [] : [{ way: "lunar" as const, solar: fromLunar, chinese: chinese.fromLunar, day: { month: m, day: d, leap: false } }]),
+    ...(fromLeap === null ? [] : [{ way: "leap" as const, solar: fromLeap, chinese: chinese.fromLeap, day: { month: m, day: d, leap: true } }]),
+    ...(fromSolar === null
+      ? []
+      : [{ way: "solar" as const, lunar: fromSolar, chinese: chinese.fromSolar, day: { month: fromSolar.month, day: fromSolar.day, leap: fromSolar.leap } }]),
   ];
   const missing = lunarLength !== null && d > lunarLength ? lunarLength : null;
   if (answers.length > 0) return { kind: "answers", answers, length: d === 30 ? missing : null };

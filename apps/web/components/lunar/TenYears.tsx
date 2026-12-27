@@ -6,8 +6,7 @@ import type { JSX } from "react";
 
 import { JAGAE_PIECE, jagaeTone } from "@/components/newyear/JagaeHero";
 import { KR_BRAND, KR_CAPTION } from "@/components/newyear/kr-ui";
-import { fmt } from "@/i18n/format";
-import { dayName, shortDay, shortWeekday, type LunarWords } from "@/lib/lunar/words";
+import { dayName, shortDay, shortWeekday, yearName, type LunarWords } from "@/lib/lunar/words";
 import type { YearPanel } from "@/lib/lunar/years";
 
 import { lunarKey } from "./keys";
@@ -78,7 +77,7 @@ export function TenYears({ words, panels, labelledBy }: { words: LunarWords; pan
                 <span aria-hidden="true" className="mb-1 block h-4 overflow-hidden min-[1100px]:mb-5 min-[1100px]:h-14">
                   {side === 0 ? <PanelTop mirrored={index % 4 === 2} /> : null}
                 </span>
-                {fmt(ten.year, { year })}
+                {yearName(words, year)}
               </th>
               <td role="cell" className="block">
                 {days.length === 0 ? <span className={`${KR_CAPTION} block leading-[28px]!`}>{ten.none}</span> : null}
