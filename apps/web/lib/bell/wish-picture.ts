@@ -1,5 +1,6 @@
 /** 소원 글이 적힌 큰 소원지 그림이다. 브라우저에서만 쓴다. 저장하는 그림과 미리 굽는 공유 그림(`scripts/bell-art/bake-wishes.mjs`)이 함께 쓴다. */
 import { KR_TOKENS } from "@/lib/design/kr-tokens";
+import { HAS_THAI, NOT_FIRST, thaiWords } from "@/lib/i18n/line-breaks";
 
 import { visibleLetters } from "./own-wish";
 import { SECRET_WISH, wishPaper } from "./wish";
@@ -35,17 +36,11 @@ function balance(g: CanvasRenderingContext2D, text: string, width: number): stri
 /** 직접 쓴 글을 적는 줄 수와 가장 작은 글자다. 빈칸 없는 예순 글자도 이 안에 든다. */
 const OWN_ROWS = 4;
 const OWN_SMALLEST = 0.4;
-/** 줄 첫머리에 두지 않는 글자다. 닫는 부호와 일본어의 작은 가나·긴소리표다. */
-const NOT_FIRST = /^[\p{Pe}\p{Pf}.,!?:;~\u2026\u3001\u3002\uff01\uff0c\uff0e\uff1a\uff1b\uff1f\u30fc\u3005\u3041\u3043\u3045\u3047\u3049\u3063\u3083\u3085\u3087\u30a1\u30a3\u30a5\u30a7\u30a9\u30c3\u30e3\u30e5\u30e7]/u;
 
-/** 태국어는 구절 사이만 띄어 쓴다. 폭보다 긴 구절은 낱말에서 나누고, 앞말에 붙는 부호(\u0e46, \u0e2f)는 떼지 않는다. 나눌 수 없으면 글자로 나눈다. */
+/** 태국어는 구절 사이만 띄어 쓴다. 폭보다 긴 구절은 낱말에서 나눈다. 나눌 수 없으면 글자로 나눈다. */
 function splitLong(word: string, fits: (text: string) => boolean): string[] {
-  if (!/[\u0e01-\u0e4e]/.test(word) || typeof Intl.Segmenter !== "function") return visibleLetters(word);
-  const parts: string[] = [];
-  for (const { segment } of new Intl.Segmenter("th", { granularity: "word" }).segment(word)) {
-    if (parts.length > 0 && (/^[\u0e46\u0e2f]/.test(segment) || NOT_FIRST.test(segment))) parts.push((parts.pop() ?? "") + segment);
-    else parts.push(segment);
-  }
+  const parts = HAS_THAI.test(word) ? thaiWords(word) : null;
+  if (parts === null) return visibleLetters(word);
   return parts.flatMap((part) => (fits(part) ? [part] : visibleLetters(part)));
 }
 

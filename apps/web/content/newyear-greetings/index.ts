@@ -5,6 +5,8 @@ import type { GreetingKind } from "@/lib/newyear/card-link";
 import en from "./en.json";
 import ja from "./ja.json";
 import ko from "./ko.json";
+import th from "./th.json";
+import zhHant from "./zh-hant.json";
 
 /** 글을 보이는 때다. `dec` 는 12월에만, `jan` 은 1월 1일부터, `seollal` 은 설 인사다. 설 연휴 뒤에는 모두 보인다. */
 export type GreetingWhen = "any" | "dec" | "jan" | "seollal";
@@ -75,7 +77,12 @@ export type AbroadGreetingsLocale = Exclude<NewyearGreetingsLocale, "ko">;
 
 export const KO_GREETINGS = ko as GreetingsCopy;
 
-const ABROAD: Readonly<Record<AbroadGreetingsLocale, AbroadCopy>> = { en: en as AbroadCopy, ja: ja as AbroadCopy };
+const ABROAD: Readonly<Record<AbroadGreetingsLocale, AbroadCopy>> = {
+  en: en as AbroadCopy,
+  ja: ja as AbroadCopy,
+  "zh-hant": zhHant as AbroadCopy,
+  th: th as AbroadCopy,
+};
 
 export function abroadGreetings(locale: AbroadGreetingsLocale): AbroadCopy {
   return ABROAD[locale];

@@ -86,9 +86,8 @@ describe("띠별 공개 쪽", () => {
     const linkOf = async (locale: NewyearLocale) =>
       anchors(await htmlOf(newyearDdiPagePath(locale, "goat"))).filter((tag) => tag.includes('data-ux-key="ux.newyear_ddi.01.card"')).map((tag) => /href="([^"]*)"/.exec(tag)?.[1]);
     expect(await linkOf("ko")).toEqual(["/newyear/card"]);
-    expect(await linkOf("en")).toEqual(["/en/newyear/card"]);
-    expect(await linkOf("ja")).toEqual(["/ja/newyear/card"]);
-    for (const locale of ["zh-hant", "th", "vi"] as const) expect(await linkOf(locale), locale).toEqual([]);
+    for (const locale of ["en", "ja", "zh-hant", "th"] as const) expect(await linkOf(locale), locale).toEqual([`/${locale}/newyear/card`]);
+    expect(await linkOf("vi")).toEqual([]);
   });
 
   it("영어 소제목은 괄호 없는 띠 이름을 쓴다", async () => {
