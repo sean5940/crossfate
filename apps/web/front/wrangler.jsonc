@@ -1,0 +1,27 @@
+{
+  // 공개 화면 앞에 서는 작은 서버의 설정이다. 저장소의 이 파일은 꺼진 판(넘기기만 함)을 만든다.
+  // Route 는 여기에 적지 않는다. 존에 붙이고 떼는 일은 사람이 `routes.json` 을 보고 한다.
+  // 비밀값과 D1 도 두지 않는다. 비밀값이 있으면 판을 되돌릴 때 10215·10220 으로 막힐 수 있다.
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "main": "worker.ts",
+  "name": "crossfate-front",
+  "compatibility_date": "2025-03-01",
+  // 앞단만의 공개 주소를 두지 않는다. crossfate.app 에 붙인 길로만 들어온다.
+  "workers_dev": false,
+  "preview_urls": false,
+  "services": [{ "binding": "BACK", "service": "crossfate" }],
+  // 데이터셋은 이름으로 묶이므로 뒤와 같은 표에 쌓인다.
+  "analytics_engine_datasets": [
+    { "binding": "LANDING", "dataset": "crossfate_landing" },
+    { "binding": "CRAWL", "dataset": "crossfate_crawl" }
+  ],
+  "env": {
+    // 손님이 없는 시험용이다. Route 를 못 거는 자리라 자기 workers.dev 주소를 쓴다.
+    "preview": {
+      "name": "crossfate-front-preview",
+      "workers_dev": true,
+      "services": [{ "binding": "BACK", "service": "crossfate-preview" }],
+      "analytics_engine_datasets": []
+    }
+  }
+}
