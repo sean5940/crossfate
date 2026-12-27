@@ -3,7 +3,7 @@
 doc-type: conventions
 template-version: conventions/v1.0
 created: 2026-09-25
-last-reviewed: 2026-11-05
+last-reviewed: 2026-12-27
 status: active
 project: crossfate
 stack: nextjs
@@ -107,17 +107,39 @@ superseded-by: null
 - 커버리지 목표: TBD — 커버리지 설정이 없다. 목표를 정할지 확인해야 한다.
 - 단위 테스트가 닿지 않는 곳(연기 테스트로만 확인): `apps/web/components/*`, `apps/web/app/**`(페이지·공유 이미지·서버 액션), `apps/web/lib/db/d1.ts`, `apps/web/lib/purchase.ts`, `packages/narrate/src/fortune.ts`, `packages/narrate/src/premium/luckReport.ts`. `db.test.ts` 는 파일 저장소만 검사한다.
 
+### 고치면 함께 깨지는 시험
+
+고친 자리에서 먼 시험이 떨어질 때가 많다. PR 을 올리기 전에 아래에서 해당하는 줄을 먼저 돌린다. 기준을 다시 만들었으면 바뀐 곳을 눈으로 본다. 그 시험 파일의 머리 주석 끝에 「골든 대체」 와 까닭을 적는다.
+
+| 고친 것 | 떨어지는 시험 | 기준을 다시 만드는 법 |
+|---|---|---|
+| 공통 부품, 생년월일 폼, 결과·궁합·초대 화면의 모양과 글 | `test/acceptance/fortune-calendar/golden-closed-phase.test.tsx`, 같은 폴더의 `golden-non-korean.test.tsx`, `integration_test/acceptance/fortune-calendar/non-korean-hidden.test.ts`, `test/acceptance/seo-geo-aeo/golden-private.test.ts` | 그 파일만 `vitest run <파일> -u` 로 돌린다 |
+| 유형·체계·비교·해설 쪽의 본문 | `test/acceptance/seo-geo-aeo/golden-body-text.test.ts` | 위와 같다 |
+| 체계(`/system/`)와 해설(`/guides/`)의 글 | `test/acceptance/crossfate-s3-design-md/indexed-pages.test.ts` | `TEXT_BASE_COMMIT` 을 그 글이 든 커밋으로 올린다 |
+| 한국어 유형 글(`apps/web/content/type-pages/type-pages.ko.ts`, `packages/narrate/src/subtypes/`) | `test/acceptance/epic-20261116`·`-i2`·`-i3` 의 `regression.test.ts`, `apps/web/test-support/__tests__/subtype-fixtures.test.ts` | 글을 먼저 커밋한다. 깨끗한 작업 폴더에서 `apps/web/scripts/dump-subtype-regression.ts` 를 돌리고 시험의 `BASE_COMMIT` 을 그 커밋으로 바꾼다 |
+| 판정과 궁합 점수 | `test/acceptance/epic-20261115-i2/regression.test.ts`, `test/acceptance/type-variety/regeneration.test.ts` | 코드와 글을 먼저 커밋한다. `READING_REGEN_GOLDEN_BASE` 와 `REGENERATED_BASE_COMMIT` 을 그 커밋으로 올리고 `apps/web/scripts/regenerate-reading-data.ts` 를 돌린다 |
+| 결과·궁합의 공유 그림 | `apps/web/test-support/__fixtures__/share-image-baseline.json` 과 견주는 시험 | 이 기기에서 뽑지 않는다. 글자 모양이 기기마다 달라 고정 이미지(linux/arm64) 안에서만 뽑는다 |
+| 2027년 달력에 인쇄되는 글(`apps/web/content/calendar/copy/`) | `apps/web/scripts/calendar/__tests__/calendar-files.test.ts` | `calendar:files` 로 PDF 를 다시 만든다. 구글 글꼴을 내려받으므로 먼저 허락을 받는다. 화면에만 쓰는 `more` 의 글은 상관없다 |
+| 첫 화면 시험 여섯 파일 | `type-intro-pages-32` 의 시험 | `integration_test/acceptance/type-intro-pages-32/support/constants.ts` 의 `HOME_TEST_BLOBS` 를 `git hash-object <파일>` 값으로 바꾸고 까닭을 적는다 |
+| 부품과 함수의 공개 이름과 인자 | `apps/web/test-support/__tests__/` 의 `*-exports.test.ts` | 이름을 정한 결정이 바뀐 것인지 먼저 본다 |
+| 번역 파일(`apps/web/i18n/`) | `scripts/i18n/check-locale.test.mjs` | 아홉 언어의 열쇠와 자리 표시와 태그를 한국어와 맞춘다. 닫아 둔 언어도 채운다 |
+| 저장 함수(`apps/web/lib/store.ts`) | 저장을 흉내 내는 대역을 쓰는 인수 시험 | 대역을 함께 고친다. `integration_test/acceptance/open-to-unlock/support/page-env.ts`, `integration_test/acceptance/seo-geo-aeo/fixtures/private-pages.ts`, `apps/web/test-support/epic-20261104/forms.ts` 에 있다 |
+
+- 기준 커밋을 해시로 가리키는 시험이 있다. 그 커밋이 main 에 남아야 하므로 PR 을 스쿼시하지 않는다.
+- 타입 검사는 루트에서 `corepack pnpm typecheck` 로 돌린다. `apps/web` 만 보는 `tsc` 는 `packages/` 의 시험 파일을 보지 않는다.
+- 인수 시험이 도는 동안 같은 폴더에서 `cf:build` 를 돌리지 않는다. 둘이 같은 `.next` 를 써서 시험이 떨어진다.
+
 ## 6. 커밋·PR 규약
 
 - 커밋 메시지 패턴: `<type>: <한국어 요약>`
-  - type: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`. scope 괄호는 쓰지 않는다(2026-09-25 기준 33개 커밋 모두).
+  - type: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`. 앱을 고친 커밋은 `fix(web):` 처럼 자리를 괄호로 붙인다.
   - 요약은 짧은 명사형으로 끝낸다: "~바꿈", "~고침", "~넣음", "~옮김", "~하게 함", "~추가".
   - 본문: 2026-09-14 부터는 `- ` 목록으로 쓴다. 무엇이 문제였는지(겪은 증상) → 무엇을 바꿨는지(파일 이름을 앞세움) → 어떻게 확인했는지 순서다. 목록 문장은 "~했음", "~함" 으로 끝낸다. 그 전 커밋은 "~다" 체 문단이었다.
   - 본문 끝에 검증 결과를 숫자로 적는다: "단위 N개와 브라우저 흐름 M개가 통과한다", "로컬과 workerd 프리뷰 모두 61개 통과".
   - 운영자 결정이 이유면 그렇다고 적는다("운영자 결정: ...").
   - 모든 커밋 끝에 `Co-Authored-By:` 트레일러가 있다.
 - PR 템플릿 위치: 없음.
-- 머지 정책: `main` 한 브랜치에 바로 커밋한다. 머지 커밋은 0개다. TBD — PR 로 운영할지 확인해야 한다.
+- 머지 정책: 가지에서 PR 을 올리고 `CIC-0001` 이 통과하면 머지 커밋으로 합친다. 스쿼시하지 않는다.
 
 ## 7. 글로벌 컨벤션과의 차이
 
