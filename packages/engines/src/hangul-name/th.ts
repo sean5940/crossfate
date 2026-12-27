@@ -195,6 +195,8 @@ const STEMS: readonly (readonly [RegExp, string])[] = [
   [/รรณ(?=[\u0e30-\u0e39])/, "ัน.น"], [/ักษณ์$/, "ัก"], [/^เฉลิม/, "ฉะเลิม."], [/^เกษม/, "กะเสม."],
   [/(เด|รา)ช$/, "$1ต"], [/(เด|รา)ช(?=น์$)/, "$1ต"], [/^จริ/, "จิ"], [/ศรี/, "สี"], [/^ทร(?=[าง])/, "ซ"], [/^สร(?=้าง|้อย)/, "ส"],
   [/^ธน(?=[\u0e01-\u0e2e])/, "ธะนะ"], [/^(ธี|วี)ร(?=[\u0e01-\u0e2e\u0e40-\u0e44])/, "$1ระ"], [/^พัชร(?=[าี])/, "พัชชะร"], [/^ภัทร(?=[าี])/, "พัดทะร"], [/^ภัทร(?=[\u0e01-\u0e2e])/, "พัด.ทะระ."], [/^รัตนา/, "รัดตะนา"], [/^วาสนา/, "วาดสะนา"],
+  // 이름 끝의 วดี 는 「와디」 다. 앞의 า 와 붙여 `าว`(아오)로 읽지 않는다. 앞의 규칙이 뒤 글자를 보므로 맨 끝에 둔다.
+  [/(?<=.)วดี$/, ".วะดี"],
 ];
 
 /** 소리 나지 않는 글자를 뺀 글이다. 영어에서 온 말이라 규칙으로 읽으면 틀리는 꼴이면 null 이다. */
@@ -259,7 +261,7 @@ interface Read {
 
 function readWord(word: string): Read[] {
   const listed = listedOf(word).map((hangul): Read => ({ hangul, by: "list" }));
-  const sound = soundOutThai(word);
+  const sound = READABLE.test(word) ? soundOutThai(word) : null;
   // 소리대로 옮긴 것과 같으면 한국 이름이라고 하지 않는다. `มีนา` 는 태국 이름이기도 하다.
   const korean = koreanOf(plainThai(word)).map((hangul): Read => ({ hangul, by: hangul === sound ? "sound" : "korean" }));
   if (listed.length > 0) return [...listed, ...korean];
