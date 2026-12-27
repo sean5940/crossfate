@@ -34,6 +34,28 @@ describe("친 이름 읽기", () => {
     expect(guessName("\u592a\u90ce", ja)).toEqual({ ok: false, fault: "letters" });
   });
 
+  it("번체 화면은 한자를 한국 한자음으로 옮기고 로마자와 한글도 받는다", async () => {
+    const zh = await HANGUL_LOADERS["zh-hant"]!();
+    expect(guessName("\u9673\u6021\u541b", zh)).toEqual({ ok: true, options: ["진이군"], by: ["hanja"] });
+    expect(guessName("\u9e97\u541b", zh)).toEqual({ ok: true, options: ["여군", "려군"], by: ["hanja", "hanja"] });
+    expect(guessName("Vivian", zh)).toEqual({ ok: true, options: ["비비언", "비비안"], by: ["list", "list"] });
+    expect(guessName("진이군", zh)).toEqual({ ok: true, options: ["진이군"], by: ["list"] });
+    expect(guessName("\u9673A", zh)).toEqual({ ok: false, fault: "letters" });
+    expect(guessName("\u7f8e".repeat(7), zh)).toEqual({ ok: false, fault: "long" });
+    // 자지로 읽히는 이름이다. 두 글자 성이 붙어 네 글자가 되어도 거른다.
+    for (const typed of ["\u7d2b\u829d", "\u6797\u7d2b\u829d", "\u6b50\u967d\u7d2b\u829d"]) expect(guessName(typed, zh), typed).toEqual({ ok: false, fault: "rude" });
+  });
+
+  it("태국어 화면은 별명을 소리대로 옮기고 읽지 못하는 말은 다른 글자로 묻는다", async () => {
+    const th = await HANGUL_LOADERS.th!();
+    expect(guessName("พลอย", th)).toEqual({ ok: true, options: ["플로이"], by: ["sound"] });
+    expect(guessName("จีมิน", th)).toMatchObject({ ok: true, options: ["지민", "찌민"], by: ["korean", "sound"] });
+    expect(guessName("Ploy", th)).toMatchObject({ ok: true, options: ["플로이"] });
+    expect(guessName("บุษบา", th)).toEqual({ ok: false, fault: "letters" });
+    expect(guessName("กระต่าย ข้าวโพด", th)).toEqual({ ok: false, fault: "long" });
+    expect(guessName("ป้อง", th), "곤란한 한글은 빼고 거센소리로 적은 것만 남는다").toEqual({ ok: true, options: ["퐁"], by: ["sound"] });
+  });
+
   it("한국 이름으로 친 것은 한국 이름으로 읽었다는 표지를 붙인다", async () => {
     const [en, ja] = [await HANGUL_LOADERS.en!(), await HANGUL_LOADERS.ja!()];
     expect(guessName("Jungkook", en)).toEqual({ ok: true, options: ["정국"], by: ["korean"] });

@@ -22,6 +22,8 @@ interface AbroadCopy {
   sounded: string;
   /** 한국 이름이나 한국 성으로 읽은 후보라는 표시다. */
   korean: string;
+  /** 한자를 한국 한자음으로 읽었다는 표시다. 한자를 받는 번체 글에만 있다. */
+  hanja?: string;
   load: string;
   /** 첫 두 칸을 더하는 셈을 판 아래에 늘 보인다. */
   sumBelow: boolean;

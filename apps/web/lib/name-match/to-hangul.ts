@@ -10,16 +10,19 @@ import type { NameMatchLocale } from "@/i18n/name-match-locales";
 
 interface Guess {
   options: readonly string[];
-  /** `options` 와 차례가 같다. 소리대로 지었는지(`sound`), 한국 이름으로 읽었는지(`korean`), 목록이나 표에서 찾았는지(`list`)다. */
+  /** `options` 와 차례가 같다. 소리대로 지었는지(`sound`), 한국 이름으로 읽었는지(`korean`), 한자를 한국 한자음으로 읽었는지(`hanja`), 목록이나 표에서 찾았는지(`list`)다. */
   by: readonly HangulBy[];
 }
 
 export type ToHangul = (typed: string) => Guess | null;
 
-export const HANGUL_LOADERS: Readonly<Record<NameMatchLocale, (() => Promise<ToHangul>) | null>> = {
+/** 번체와 태국어는 글이 오면 언어 목록에 든다. 읽는 함수는 먼저 둔다. */
+export const HANGUL_LOADERS: Readonly<Record<NameMatchLocale | "zh-hant" | "th", (() => Promise<ToHangul>) | null>> = {
   ko: null,
   en: () => import("@crossfate/engines/hangul-name/en").then(({ hangulOfEnglish }) => hangulOfEnglish),
   ja: () => import("@crossfate/engines/hangul-name/ja").then(({ readKana }) => readKana),
+  "zh-hant": () => import("@crossfate/engines/hangul-name/zh").then(({ hangulOfChinese }) => hangulOfChinese),
+  th: () => import("@crossfate/engines/hangul-name/th").then(({ hangulOfThai }) => hangulOfThai),
 };
 
 /** `rude` 는 한글로 적으면 욕으로 읽히는 이름이다. */
@@ -41,7 +44,8 @@ export function guessName(typed: string, toHangul: ToHangul | null): NameGuess {
   const countable = read.filter(({ name }) => readHangulName(name).ok);
   if (countable.length === 0) return { ok: false, fault: "long" };
   // 성을 붙여 길어진 이름은 낱말 하나씩 따로 옮겨 본다. `Sarah Boji` 의 뒤 낱말만 옮기면 욕이다.
-  const words = [/\s+/, /[\s・-]+/].flatMap((gap) => typed.trim().split(gap));
+  // 한자 이름은 성과 이름을 띄지 않으니 끝의 두 글자를 이름으로 보고 따로 옮긴다.
+  const words = [...[/\s+/, /[\s・-]+/].flatMap((gap) => typed.trim().split(gap)), ...(/\p{Script=Han}{2}$/u.exec(typed.trim()) ?? [])];
   const rude = words.flatMap((word) => toHangul(word)?.options ?? []).filter((one) => readsRude(one, true));
   const kept = countable.filter(({ name }) => !readsRude(name) && !rude.some((one) => name.includes(one)));
   return kept.length === 0 ? { ok: false, fault: "rude" } : { ok: true, options: kept.map(({ name }) => name), by: kept.map(({ by }) => by) };
