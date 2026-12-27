@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// 지방 쓰는 법의 영어판과 일본어판이다. 성을 로마자나 한자로 넣고 본관을 목록에서 골라 본다.
+// 지방 쓰는 법의 한국 밖 네 판이다. 성을 로마자나 한자로 넣고 본관을 목록에서 골라 본다.
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -23,7 +23,7 @@ vi.mock("next/navigation", async (original) => ({
   usePathname: () => "/jesa/jibang",
 }));
 
-const ABROAD = ["en", "ja"] as const;
+const ABROAD = ["en", "ja", "zh-hant", "th"] as const;
 /** 김, 김해, 김해김, 김해김씨의 한자다. */
 const KIM = "\u91d1";
 const GIMHAE = "\u91d1\u6d77";
@@ -50,7 +50,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe("두 언어의 글", () => {
+describe("한국 밖 언어의 글", () => {
   it.each(ABROAD)("%s 도구의 칸마다 이름과 뜻이 있고 낭독기가 읽는 이름이 겹치지 않는다", (locale) => {
     const { tool } = jibangCopy(locale);
     const shown = WHO_ROWS.flat().filter((who) => tool.labels[who] !== undefined);
@@ -79,20 +79,20 @@ describe("두 언어의 글", () => {
     expect(readAloud(hanjaLine("mother", null), jibangCopy("en").tool.reading, null)).toBe("hyeonbi yuin (clan and family name)-ssi sinwi");
   });
 
-  it("한 글자의 소리는 영어판에만 로마자를 붙인다", () => {
-    expect(JIBANG_LOCALES.map((locale) => readChar("현", jibangCopy(locale).tool.reading))).toEqual(["현", "현 hyeon", "현"]);
+  it("한 글자의 소리는 한글을 못 읽는 판에만 로마자를 붙인다", () => {
+    expect(JIBANG_LOCALES.map((locale) => readChar("현", jibangCopy(locale).tool.reading))).toEqual(["현", "현 hyeon", "현", "현 hyeon", "현 hyeon"]);
   });
 
   it.each(ABROAD)("%s 쪽은 스크립트가 없어도 글귀 열둘과 글자의 뜻을 보이고 한국어 글이 남지 않는다", (locale) => {
     // 이어 볼 쪽은 켜진 언어의 주소만 낸다.
-    vi.stubEnv("ENABLED_LOCALES", "ko,en,ja");
+    vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,zh-hant,th");
     vi.stubEnv("GLOBAL_LAUNCH", "on");
     render(<I18nProvider locale={locale} messages={pickClientMessages(getMessages(locale).ui)}><JibangPage locale={locale} /></I18nProvider>);
     expect(document.querySelectorAll("table tbody tr")).toHaveLength(12);
     expect(document.querySelectorAll("dl dt")).toHaveLength(12);
     const main = document.querySelector("main") ?? document.body;
     expect(main.textContent).not.toMatch(/[가-힣](요|다)\.|본관|근거/);
-    // 지방 말고 다른 제사 쪽은 두 언어에 없다.
+    // 지방 말고 다른 제사 쪽은 한국어에만 있다.
     for (const link of main.querySelectorAll("a")) expect(link.getAttribute("href")).not.toMatch(/\/jesa(\/sang|\/49jae)?$/);
     expect(main.querySelector(`a[href="/${locale}/lunar"]`)?.textContent).toContain(jibangCopy(locale).common.toLunar);
   });
@@ -179,7 +179,7 @@ describe("성을 넣고 본관 고르기", () => {
     expect(document.querySelectorAll('[data-script="hanja"] [data-gap]')).toHaveLength(1);
   });
 
-  it("외조부모님은 두 언어에서도 한글 종이만 나온다", async () => {
+  it("외조부모님은 영어판에서도 한글 종이만 나온다", async () => {
     desk("en");
     choose("Your mother's side Both");
     const hangul = await paper("hangul");

@@ -4,6 +4,7 @@ import { Fragment, type JSX } from "react";
 import { hangulLine, hanjaLine, JIBANG_KINS, JIBANG_PHRASES, type JibangKin } from "@crossfate/engines/jibang";
 
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL, KR_READING, KrPiece } from "@/components/newyear/kr-ui";
+import { HangulText } from "@/components/ui/HangulText";
 import { JESA_ENTRY } from "@/content/jesa/entry";
 import { jibangCopy, type JibangCopy } from "@/content/jesa/jibang-copy";
 import type { JesaFrameCopy, JibangBlock, JibangReading } from "@/content/jesa/jibang-copy/types";
@@ -26,7 +27,7 @@ export function JibangPage({ locale }: { locale: JibangLocale }): JSX.Element {
   const { seo, common, tool, page } = jibangCopy(locale);
   const { mixup, first, faq } = page;
   const jumps = (["make", "phrases", "faq"] as const).map((id) => ({ id, label: page.jumps[id] }));
-  const phrases = <PhrasesPiece key="phrases" copy={page.phrases} reading={tool.reading} frame={common} />;
+  const phrases = <PhrasesPiece key="phrases" locale={locale} copy={page.phrases} reading={tool.reading} frame={common} />;
   const meanings = <MeaningsPiece key="meanings" copy={page.meanings} frame={common} />;
   return (
     <JesaFrame page="jibang" locale={locale} path={path} title={seo.heading} lead={page.lead} jumps={jumps} copy={common}>
@@ -52,7 +53,9 @@ export function JibangPage({ locale }: { locale: JibangLocale }): JSX.Element {
             {faq.items.map(({ q, a }) => (
               <div key={q} className="border-t border-(--kr-seam-line) pt-4">
                 <h3 className={KR_BRAND}>{q}</h3>
-                <p className={`${KR_BODY} ${READ} mt-1`}>{a}</p>
+                <p className={`${KR_BODY} ${READ} mt-1`}>
+                  <HangulText text={a} locale={locale} />
+                </p>
               </div>
             ))}
           </div>
@@ -147,7 +150,7 @@ function FirstPiece({ copy, frame }: { copy: NonNullable<Page["first"]>; frame: 
   );
 }
 
-function PhrasesPiece({ copy, reading, frame }: { copy: Page["phrases"]; reading: JibangReading; frame: JesaFrameCopy }): JSX.Element {
+function PhrasesPiece({ locale, copy, reading, frame }: { locale: JibangLocale; copy: Page["phrases"]; reading: JibangReading; frame: JesaFrameCopy }): JSX.Element {
   const { title, intro, basis, head, names, named, notes, missing, hangul, clanSlot, nameSlot } = copy;
   return (
     <KrPiece tone="ssuk">
@@ -175,11 +178,11 @@ function PhrasesPiece({ copy, reading, frame }: { copy: Page["phrases"]; reading
         </tbody>
       </table>
       <Basis copy={frame}>{basis}</Basis>
-      <Items items={notes} />
+      <Items items={notes} locale={locale} />
       {missing === null ? null : (
         <>
           <h3 className={`${KR_BRAND} mt-6`}>{missing.title}</h3>
-          <Items items={missing.items} className="mt-2" />
+          <Items items={missing.items} className="mt-2" locale={locale} />
         </>
       )}
     </KrPiece>

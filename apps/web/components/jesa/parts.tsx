@@ -5,6 +5,7 @@ import { DdiGreetingSend } from "@/components/newyear/DdiGreetingSend";
 import { KR_BODY, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { dateWords } from "@/components/date-tools/messages";
 import { frameCopy } from "@/components/ui/frame-copy";
+import { HangulText } from "@/components/ui/HangulText";
 import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { dateToolCopy } from "@/content/date-tools";
@@ -67,7 +68,11 @@ export function JesaFrame({ page, locale, path, title, lead = null, jumps, copy 
         </ol>
       </nav>
       <h1 className={KR_DISPLAY}>{title}</h1>
-      {lead === null ? null : <p className={`${KR_BODY} ${READ} mt-1`}>{lead}</p>}
+      {lead === null ? null : (
+        <p className={`${KR_BODY} ${READ} mt-1`}>
+          <HangulText text={lead} locale={locale} />
+        </p>
+      )}
       {jumps === undefined ? null : (
         <nav aria-label={title} data-print-hide="" data-ux-key={jesaKey(page, "jumps")} className="mt-2">
           <ul className="flex gap-0.5">
@@ -95,13 +100,16 @@ export function Basis({ copy = JESA_COMMON, children }: { copy?: JesaFrameCopy; 
   );
 }
 
-export function Items({ items, className = "mt-4" }: { items: readonly string[]; className?: string }): JSX.Element {
+/** `locale` 은 글에 한국말이 섞일 수 있는 다른 언어 판이 넘긴다. */
+export function Items({ items, className = "mt-4", locale = "ko" }: { items: readonly string[]; className?: string; locale?: JibangLocale }): JSX.Element {
   return (
     <ul className={`${KR_BODY} ${READ} ${className} space-y-2`}>
       {items.map((item) => (
         <li key={item} className="flex gap-2.5">
           <span aria-hidden="true" className="mt-3 h-0.5 w-2 shrink-0 bg-(--kr-text-muted)" />
-          <span className="min-w-0">{item}</span>
+          <span className="min-w-0">
+            <HangulText text={item} locale={locale} />
+          </span>
         </li>
       ))}
     </ul>
