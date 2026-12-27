@@ -35,6 +35,12 @@ function toneOf(a: number, b: number): string {
   return ROUGH;
 }
 
+/** 짧게 적은 이름도 좁은 폭의 열두 칸에 넘치는 언어다. */
+const smallSigns = (locale: string): string => (locale === "en" || locale === "th" ? "max-[599px]:text-[11px] max-[599px]:tracking-[-0.04em]" : "");
+
+/** 칸을 읽어 주는 글의 앞머리다. 번체는 전각 부호를 쓴다. */
+const readFrame = (locale: string): string => (locale === "zh-hant" ? "{a}\uff0c{b}\uff1a" : "{a}, {b}: ");
+
 export function MatchTable({ locale, ui, names, words, uxKey }: { locale: ZodiacMatchLocale; ui: ZodiacUi["table"]; names: SignNames; words: TieWords; uxKey: string }): JSX.Element {
   return (
     <table
@@ -52,7 +58,7 @@ export function MatchTable({ locale, ui, names, words, uxKey }: { locale: Zodiac
           </th>
           {ui.signs.map((short, b) => (
             <th key={b} scope="col" className="h-8">
-              <span aria-hidden="true" className={locale === "en" ? "max-[599px]:text-[11px] max-[599px]:tracking-[-0.04em]" : ""}>
+              <span aria-hidden="true" className={smallSigns(locale)}>
                 {short}
               </span>
               <span className="sr-only">{names.full[b]}</span>
@@ -65,7 +71,7 @@ export function MatchTable({ locale, ui, names, words, uxKey }: { locale: Zodiac
           <tr key={slug}>
             <th scope="row">
               <Link href={zodiacSignHref(locale, slug)} prefetch={false} className="flex h-8 items-center justify-center underline underline-offset-2 min-[840px]:h-12">
-                <span aria-hidden="true" className={locale === "en" ? "max-[599px]:text-[11px] max-[599px]:tracking-[-0.04em]" : ""}>
+                <span aria-hidden="true" className={smallSigns(locale)}>
                   {ui.signs[a]}
                 </span>
                 <span className="sr-only">{names.full[a]}</span>
@@ -84,7 +90,7 @@ export function MatchTable({ locale, ui, names, words, uxKey }: { locale: Zodiac
 function Cell({ locale, ui, names, words, a, b }: { locale: ZodiacMatchLocale; ui: ZodiacUi["table"]; names: SignNames; words: TieWords; a: number; b: number }): JSX.Element {
   const ties = tiesOf(a, b);
   const [first] = ties;
-  const read = `${fmt("{a}, {b}", pairVars(names, a, b))}: ${tieText(words, ties.length === 0 ? ["none"] : ties)}`;
+  const read = `${fmt(readFrame(locale), pairVars(names, a, b))}${tieText(words, ties.length === 0 ? ["none"] : ties)}`;
   return (
     <td className={toneOf(a, b)}>
       <span className="min-[840px]:hidden">

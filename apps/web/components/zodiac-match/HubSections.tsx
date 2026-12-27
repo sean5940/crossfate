@@ -5,11 +5,13 @@ import { tiesOf, ZODIAC_PAIRS } from "@crossfate/engines/zodiac-match";
 
 import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { PairText } from "@/components/pair-match/PairText";
 import { Link } from "@/components/ui/Link";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { SOURCE_URLS, WORD_SOURCES } from "@/content/zodiac-match/sources";
 import type { ZodiacEyes, ZodiacHubText, ZodiacUi, ZodiacWordKey } from "@/content/zodiac-match/types";
 import type { ZodiacMatchLocale } from "@/i18n/zodiac-match-locales";
+import { listComma } from "@/lib/i18n/word-gap";
 import { zodiacSignHref } from "@/lib/zodiac-match/address";
 import { SCENE_HEIGHT, threadPaths } from "@/lib/zodiac-match/scene";
 import { joinText, sceneLabel, tieText, type SignNames, type TieWords } from "@/lib/zodiac-match/words";
@@ -23,13 +25,17 @@ const LINK = `${KR_LABEL} inline-flex min-h-11 items-center underline underline-
 const LINE = "border-t border-(--kr-seam-line)";
 const READ = "max-w-[640px]";
 
-export function HubSection({ id, title, intro, children }: { id: string; title: string; intro?: string; children: ReactNode }): JSX.Element {
+export function HubSection({ locale, id, title, intro, children }: { locale: ZodiacMatchLocale; id: string; title: string; intro?: string; children: ReactNode }): JSX.Element {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-6">
       <h2 id={`${id}-title`} className={KR_HEADLINE}>
-        {title}
+        <PairText text={title} locale={locale} />
       </h2>
-      {intro === undefined ? null : <p className={`${KR_BODY} ${READ} mt-2`}>{intro}</p>}
+      {intro === undefined ? null : (
+        <p className={`${KR_BODY} ${READ} mt-2`}>
+          <PairText text={intro} locale={locale} />
+        </p>
+      )}
       {children}
     </section>
   );
@@ -45,7 +51,7 @@ interface Shared {
 /** 이름을 무엇까지 세느냐에 따라 답이 갈리는 네 짝이다. */
 export function WhySection({ locale, ui, hub, names }: Shared): JSX.Element {
   return (
-    <HubSection id="why" title={hub.whyTitle} intro={hub.whyIntro}>
+    <HubSection locale={locale} id="why" title={hub.whyTitle} intro={hub.whyIntro}>
       <PatchGrid columns={1} className="mt-4 min-[840px]:grid-cols-2">
         {hub.why.map(({ a, b, title, body }) => {
           const [one, two] = [DDI_SLUGS.indexOf(a), DDI_SLUGS.indexOf(b)];
@@ -53,14 +59,20 @@ export function WhySection({ locale, ui, hub, names }: Shared): JSX.Element {
             <Patch key={title} tone="kr-saemosi" className="p-0!">
               <PairScene a={one} b={two} names={names.full} label={sceneLabel(locale, ui.scene, names, one, two)} />
               <div className="p-5">
-                <h3 className={KR_BRAND}>{title}</h3>
-                <p className={`${KR_BODY} mt-1`}>{joinText(locale, body)}</p>
+                <h3 className={KR_BRAND}>
+                  <PairText text={title} locale={locale} />
+                </h3>
+                <p className={`${KR_BODY} mt-1`}>
+                  <PairText text={joinText(locale, body)} locale={locale} />
+                </p>
               </div>
             </Patch>
           );
         })}
       </PatchGrid>
-      <p className={`${KR_BODY} ${READ} mt-4`}>{joinText(locale, hub.whyClosing)}</p>
+      <p className={`${KR_BODY} ${READ} mt-4`}>
+        <PairText text={joinText(locale, hub.whyClosing)} locale={locale} />
+      </p>
     </HubSection>
   );
 }
@@ -71,18 +83,22 @@ const ASKED: readonly number[] = [3, 4, 5, 6];
 /** 나이 차마다 열두 경우를 계산으로 편다. 처음에는 가장 많이 묻는 네 살만 펴 둔다. */
 export function GapSection({ locale, ui, hub, names, words, ageHref }: Shared & { words: TieWords; ageHref: string | undefined }): JSX.Element {
   return (
-    <HubSection id="gap" title={hub.gapsTitle} intro={hub.gapsIntro}>
+    <HubSection locale={locale} id="gap" title={hub.gapsTitle} intro={hub.gapsIntro}>
       <div data-ux-key={hubKey("gaps")} className={`${READ} mt-4`}>
         {hub.gaps.map(({ gap, title, body }) => (
           <details key={gap} id={`gap-${gap}`} open={gap === 4} className={`${LINE} group/gap scroll-mt-6`}>
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-2 [&::-webkit-details-marker]:hidden">
-              <h3 className={ASKED.includes(gap) ? KR_BRAND : `${KR_LABEL} font-bold!`}>{title}</h3>
+              <h3 className={ASKED.includes(gap) ? KR_BRAND : `${KR_LABEL} font-bold!`}>
+                <PairText text={title} locale={locale} />
+              </h3>
               <svg viewBox="0 0 16 16" width={16} height={16} aria-hidden="true" focusable="false" className="shrink-0 stroke-(--kr-text) group-open/gap:rotate-180">
                 <path d="M3 6L8 11L13 6" fill="none" strokeWidth={2} />
               </svg>
             </summary>
             <div className="pb-5">
-              <p className={KR_BODY}>{joinText(locale, body)}</p>
+              <p className={KR_BODY}>
+                <PairText text={joinText(locale, body)} locale={locale} />
+              </p>
               {gap === 0 ? null : <p className={`${KR_CAPTION} mt-3 text-(--kr-text-muted)`}>{ui.gapOrder}</p>}
               <ul className={`${KR_LABEL} mt-1 grid grid-cols-2 gap-x-5 min-[600px]:grid-cols-3`}>
                 {DDI_SLUGS.map((slug, elder) => {
@@ -112,13 +128,17 @@ export function GapSection({ locale, ui, hub, names, words, ageHref }: Shared & 
   );
 }
 
-function Answers({ items }: { items: readonly { q: string; a: string }[] }): JSX.Element {
+function Answers({ locale, items }: { locale: ZodiacMatchLocale; items: readonly { q: string; a: string }[] }): JSX.Element {
   return (
     <PatchGrid columns={1} className="mt-4 min-[840px]:grid-cols-2">
       {items.map(({ q, a }, index) => (
         <Patch key={q} tone="kr-saemosi" className={items.length % 2 === 1 && index === items.length - 1 ? "min-[840px]:col-span-2" : ""}>
-          <h3 className={KR_BRAND}>{q}</h3>
-          <p className={`${KR_BODY} ${READ} mt-1`}>{a}</p>
+          <h3 className={KR_BRAND}>
+            <PairText text={q} locale={locale} />
+          </h3>
+          <p className={`${KR_BODY} ${READ} mt-1`}>
+            <PairText text={a} locale={locale} />
+          </p>
         </Patch>
       ))}
     </PatchGrid>
@@ -127,17 +147,19 @@ function Answers({ items }: { items: readonly { q: string; a: string }[] }): JSX
 
 export function FamilySection({ locale, hub }: Pick<Shared, "locale" | "hub">): JSX.Element {
   return (
-    <HubSection id="family" title={hub.familyTitle}>
-      <p className={`${KR_BODY} ${READ} mt-2`}>{joinText(locale, hub.family)}</p>
-      <Answers items={hub.familyQa} />
+    <HubSection locale={locale} id="family" title={hub.familyTitle}>
+      <p className={`${KR_BODY} ${READ} mt-2`}>
+        <PairText text={joinText(locale, hub.family)} locale={locale} />
+      </p>
+      <Answers locale={locale} items={hub.familyQa} />
     </HubSection>
   );
 }
 
 export function HeardSection({ locale, hub }: Pick<Shared, "locale" | "hub">): JSX.Element {
   return (
-    <HubSection id="heard" title={hub.heardTitle}>
-      <Answers items={hub.heard.map(({ q, a }) => ({ q, a: joinText(locale, a) }))} />
+    <HubSection locale={locale} id="heard" title={hub.heardTitle}>
+      <Answers locale={locale} items={hub.heard.map(({ q, a }) => ({ q, a: joinText(locale, a) }))} />
     </HubSection>
   );
 }
@@ -166,9 +188,9 @@ function membersOf(key: ZodiacWordKey, { tile }: SignNames): readonly string[] {
 }
 
 /** 실 모양과 그 실이 말하는 이름이다. 실은 장면에서 가운데만 오려 보인다. */
-export function WordsSection({ ui, hub, names }: Omit<Shared, "locale">): JSX.Element {
+export function WordsSection({ locale, ui, hub, names }: Shared): JSX.Element {
   return (
-    <HubSection id="words" title={hub.wordsTitle}>
+    <HubSection locale={locale} id="words" title={hub.wordsTitle}>
       <dl data-ux-key={hubKey("words")} className="mt-3 grid min-[840px]:grid-cols-2 min-[840px]:gap-x-8">
         {hub.words.map(({ key, word, old, meaning, thread }) => {
           const members = membersOf(key, names);
@@ -190,10 +212,15 @@ export function WordsSection({ ui, hub, names }: Omit<Shared, "locale">): JSX.El
                 ))}
               </svg>
               <dt className={KR_BRAND}>
-                {word} <span className={`${KR_LABEL} font-normal`}>{old}</span>
+                <PairText text={word} locale={locale} />{" "}
+                <span className={`${KR_LABEL} font-normal`}>
+                  <PairText text={old} locale={locale} />
+                </span>
               </dt>
               <dd className={`${KR_LABEL} col-start-2`}>
-                <p>{meaning}</p>
+                <p>
+                  <PairText text={meaning} locale={locale} />
+                </p>
                 <p className="mt-1">{thread}</p>
                 {members.length === 0 ? null : (
                   <p className={`${KR_CAPTION} mt-2 flex flex-wrap gap-x-3`}>
@@ -206,7 +233,7 @@ export function WordsSection({ ui, hub, names }: Omit<Shared, "locale">): JSX.El
                   <p className={`${KR_CAPTION} mt-1 text-(--kr-text-muted)`}>
                     {books.map((id, index) => (
                       <span key={id}>
-                        {index === 0 ? "" : ", "}
+                        {index === 0 ? "" : listComma(locale)}
                         <a href={SOURCE_URLS[id]} target="_blank" rel="noreferrer" className="underline underline-offset-4">
                           {ui.sources[id]}
                         </a>
@@ -226,7 +253,7 @@ export function WordsSection({ ui, hub, names }: Omit<Shared, "locale">): JSX.El
 
 export function SignsSection({ locale, ui, names, eyes }: Omit<Shared, "hub"> & { eyes: ZodiacEyes }): JSX.Element {
   return (
-    <HubSection id="signs" title={ui.signsTitle}>
+    <HubSection locale={locale} id="signs" title={ui.signsTitle}>
       <PatchGrid columns={1} className="mt-4 min-[840px]:grid-cols-2">
         {DDI_SLUGS.map((slug, branch) => (
           <Patch key={slug} tone="kr-saemosi" className="grid grid-cols-[72px_minmax(0,1fr)] gap-x-4 p-4!">
@@ -240,7 +267,9 @@ export function SignsSection({ locale, ui, names, eyes }: Omit<Shared, "hub"> & 
                   {names.full[branch]}
                 </Link>
               </h3>
-              <p className={`${KR_LABEL} mt-0.5`}>{eyes[slug].lead[0]}</p>
+              <p className={`${KR_LABEL} mt-0.5`}>
+                <PairText text={eyes[slug].lead[0] ?? ""} locale={locale} />
+              </p>
             </div>
           </Patch>
         ))}
