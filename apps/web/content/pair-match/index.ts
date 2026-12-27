@@ -25,9 +25,10 @@ export function pairCopy(locale: MatchPageLocale): PairCopy {
   return COPY[locale];
 }
 
-/** 띠 이름이다. 띠 궁합 글이 없는 언어는 신년 화면의 이름을 그대로 읽는다. 이름 앞뒤에 붙는 말은 궁합 글이 갖는다. */
-function signNamesOf(locale: MatchPageLocale): readonly string[] {
-  return isZodiacMatchLocale(locale) ? signNames(locale).full : DDI_SLUGS.map((_, branch) => newyearDdiName(locale, branch));
+/** 띠 이름이다. 번체와 태국어는 「띠」 를 뜻하는 말이 이 화면의 글에 이미 붙어 있어 신년 화면의 맨 이름을 읽는다. */
+export function signNamesOf(locale: MatchPageLocale): readonly string[] {
+  const bare = locale === "zh-hant" || locale === "th";
+  return !bare && isZodiacMatchLocale(locale) ? signNames(locale).full : DDI_SLUGS.map((_, branch) => newyearDdiName(locale, branch));
 }
 
 /** 화면 하나가 쓰는 글이다. 다섯 칸의 글은 저장된 궁합 화면과 같은 것을 읽는다. */

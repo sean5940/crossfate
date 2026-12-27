@@ -17,8 +17,8 @@
     "hint": "Type it in English or Hangul. First names work well.",
     "go": "See our number",
     "blank": "Leave their side blank and send it",
-    "example": "Mongryong and Chunhyang, the couple from an old Korean love story, get 54%. He gets 92% with his servant, Bangja.",
-    "exampleNames": ["Mongryong", "Chunhyang"],
+    "example": "Yi Mongryong and Seong Chunhyang, the couple from an old Korean love story, get 54%. He gets 92% with his servant, Bangja.",
+    "exampleNames": ["Yi Mongryong", "Seong Chunhyang"],
     "privacy": "The names stay on this screen. We don’t save them or send them to our server.",
     "restart": "Start over with two names",
     "faults": {
@@ -44,9 +44,11 @@
     "label": "{first} first, {percent} percent. {second} first, {back} percent",
     "blankLabel": "A board with only your friend’s stroke counts, {strokes}. The spaces for your name are empty.",
     "table": "The numbers in each row",
-    "row": "Row {number}"
+    "row": "Row {number}",
+    "comma": ", "
   },
   "result": {
+    "read": "{percent}%.",
     "edit": "Edit names",
     "group": "Korean name match result",
     "play": "It’s a game. The number can’t tell you how two people get along.",

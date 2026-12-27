@@ -9,6 +9,8 @@ const EYES: Readonly<Record<ZodiacMatchLocale, () => Promise<{ default: ZodiacEy
   ko: () => import("@/content/zodiac-match/eyes/ko.json"),
   en: () => import("@/content/zodiac-match/eyes/en.json"),
   ja: () => import("@/content/zodiac-match/eyes/ja.json"),
+  "zh-hant": () => import("@/content/zodiac-match/eyes/zh-hant.json"),
+  th: () => import("@/content/zodiac-match/eyes/th.json"),
 };
 
 export async function loadZodiacEyes(locale: ZodiacMatchLocale): Promise<ZodiacEyes> {

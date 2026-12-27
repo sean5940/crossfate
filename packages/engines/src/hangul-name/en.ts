@@ -6,6 +6,7 @@ import { compose, withTail } from "./compose";
 import { ENGLISH_NAMES } from "./en-names";
 import { KOREAN_SURNAMES } from "./korean-given";
 import { byHeart, isPair, looksKorean, onlySurname, readGiven, readPair, readSurname, readSyllable, strongSurname } from "./korean-roman";
+import { storyOfRoman } from "./old-story";
 
 /** 후보를 어떻게 얻었는지다. 화면이 고른 후보에 맞는 글을 보인다. */
 export type HangulBy =
@@ -14,7 +15,9 @@ export type HangulBy =
   /** 소리 규칙으로 지었다. */
   | "sound"
   /** 한국 이름이나 한국 성으로 읽었다. */
-  | "korean";
+  | "korean"
+  /** 한자를 한국 한자음으로 읽었다. 번체 화면에만 있다. */
+  | "hanja";
 
 export interface HangulGuess {
   /** 첫째가 기본이다. 많아야 셋이다. */
@@ -398,6 +401,8 @@ function fullName(words: readonly Word[]): Read[] {
 export function hangulOfEnglish(typed: string): HangulGuess | null {
   const all = wordsOf(typed);
   if (all === null || all.length === 0) return null;
+  const told = storyOfRoman(all.map(({ text }) => text));
+  if (told !== undefined) return { options: [told], by: ["korean"] };
   // 가운데 이름의 머리글자는 옮기지 않는다. `John F. Kennedy` 는 존프케네디가 아니라 존케네디다.
   const words = all.filter(({ text }, at) => at === 0 || at === all.length - 1 || !/^[^aeiouy]$/.test(text));
   let reads: Read[] = [];

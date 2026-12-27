@@ -105,7 +105,7 @@ describe("두 이름을 넣으면", () => {
     await write("yours", " 박 도윤 ");
     await press("go");
     expect(host.querySelector('svg[role="img"]')?.getAttribute("aria-label")).toBe("김하늘 먼저 76퍼센트, 박도윤 먼저 29퍼센트");
-    expect(text()).toContain("공책 귀퉁이를 접어 두게 돼요.");
+    expect(text()).toContain("76%. 공책 귀퉁이를 접어 두게 돼요.");
     expect(by("ways")?.textContent).toMatch(/76%지금 점수29%.*46%66%/);
     expect(filled().map((one) => one.textContent)).toEqual([copy.result.send]);
     expect(document.activeElement?.getAttribute("role")).toBe("group");
@@ -188,8 +188,8 @@ describe("두 이름을 넣으면", () => {
   });
 });
 
-describe("영어와 일본어 화면", () => {
-  const abroad = async (locale: "en" | "ja", hash = "") => {
+describe("해외 화면", () => {
+  const abroad = async (locale: "en" | "ja" | "zh-hant" | "th", hash = "") => {
     window.location.hash = hash;
     root = createRoot(host);
     const page = <NameMatchDesk locale={locale} copy={nameMatchCopy(locale)} pageUrl={`https://crossfate.app/${locale}/name-match`} path={`/${locale}/name-match`} birthHref="/birth" example={["이몽룡", "성춘향"]} />;
@@ -257,6 +257,73 @@ describe("영어와 일본어 화면", () => {
     expect(text()).toContain("さくら 사쿠라 × はると 하루토");
   });
 
+  it("번체 화면은 한자를 한국 한자음으로 읽었다고 밝히고 소리가 둘이면 고르게 한다", async () => {
+    await abroad("zh-hant");
+    const { hanja, sounded } = nameMatchCopy("zh-hant").desk.abroad!;
+    await write("mine", "\u9673\u6021\u541b");
+    await write("yours", "\u6797\u5fd7\u660e");
+    expect([by("mine_hangul")?.textContent, by("yours_hangul")?.textContent]).toEqual(["진이군", "임지명"]);
+    expect(text()).toContain(hanja);
+    expect(text()).not.toContain(sounded);
+    await press("go");
+    expect(board()).toBe("\u9673\u6021\u541b\u5728\u524d\u662f\u767e\u5206\u4e4b40\uff0c\u6797\u5fd7\u660e\u5728\u524d\u662f\u767e\u5206\u4e4b2");
+    await press("edit");
+    await write("mine", "\u9e97\u541b");
+    expect([...by("mine_hangul")!.querySelectorAll("button")].map((one) => one.textContent)).toEqual(["여군", "려군"]);
+  });
+
+  it("번체 화면은 받은 획수를 모점으로 잇는다", async () => {
+    await abroad("zh-hant", "#7.5.8");
+    expect(board()).toContain("7\u30015\u30018");
+  });
+
+  it("태국어 화면은 별명을 풀고 두 별명이 한 글자씩이면 본명을 권한다", async () => {
+    await abroad("th");
+    await write("mine", "ฝน");
+    await write("yours", "ต้น");
+    await press("go");
+    expect(text()).toContain(nameMatchCopy("th").desk.faults.short);
+    await write("yours", "กอล์ฟ");
+    await press("go");
+    expect(text()).toContain("ฝน 폰 × กอล์ฟ 골프");
+    expect(board()).toContain("เริ่มที่ ฝน ได้ 74 เปอร์เซ็นต์");
+  });
+
+  it.each(["zh-hant", "th"] as const)("%s 쪽의 한글에 한국어라고 달고 한국 판의 글꼴을 쓴다", (locale) => {
+    const page = new DOMParser().parseFromString(renderToString(<NameMatchPage locale={locale} />), "text/html");
+    expect(page.querySelector("[data-cf-body]")?.className).toContain("name-match-hangul");
+    const walker = page.createTreeWalker(page.querySelector("[data-cf-body]")!, NodeFilter.SHOW_TEXT);
+    // 판의 숫자를 읽어 주는 표는 다섯 언어가 같은 부품이라 언어를 달지 않는다.
+    const bare: string[] = [];
+    while (walker.nextNode()) {
+      const { parentElement, textContent } = walker.currentNode;
+      if (parentElement!.tagName !== "SCRIPT" && /[\u3131-\u318e\uac00-\ud7a3]/.test(textContent!) && parentElement!.closest('[lang="ko"], svg, table') === null) bare.push(textContent!);
+    }
+    expect(bare).toEqual([]);
+  });
+
+  it("일본어 판과 표의 이름은 한 덩어리이고 칸보다 길면 가운뎃점 뒤에서 먼저 나뉜다", async () => {
+    await abroad("ja");
+    const [mongryong] = nameMatchCopy("ja").desk.exampleNames;
+    const heads = [...host.querySelectorAll('[class*="line-clamp"], [data-ux-key="ux.name_match.01.ways"] th')].filter((one) => one.textContent === `${mongryong}\u304c\u5148`);
+    expect(heads).toHaveLength(2);
+    for (const head of heads) {
+      const [name, first] = [...head.children];
+      expect([name!.textContent, first!.textContent]).toEqual([mongryong, "\u304c\u5148"]);
+      expect([...name!.children].map((one) => one.textContent)).toEqual([mongryong!.slice(0, 2), mongryong!.slice(2)]);
+      for (const one of [name!, first!, ...name!.children]) expect(one.className).toBe("inline-block max-w-full");
+    }
+  });
+
+  it("자음표의 머리 칸은 영어만 넓다", () => {
+    const width = (locale: "ko" | "en" | "ja" | "zh-hant" | "th") => {
+      const page = new DOMParser().parseFromString(renderToString(<NameMatchPage locale={locale} />), "text/html");
+      return [...page.querySelectorAll('[data-ux-key="ux.name_match.01.chart"] thead th:first-child')].map((one) => /w-\[\d+px\]/.exec(one.className)?.[0]);
+    };
+    expect(width("en")).toEqual(["w-[80px]", "w-[80px]"]);
+    for (const locale of ["ko", "ja", "zh-hant", "th"] as const) expect(width(locale), locale).toEqual(["w-[52px]", "w-[52px]"]);
+  });
+
   it("빈 칸을 받은 채 언어를 바꾸면 획수를 이어 붙인다", async () => {
     await abroad("en", "#7.5.8");
     const nav = document.createElement("nav");
@@ -275,6 +342,7 @@ describe("빈 칸을 받으면", () => {
   it("내 이름만 묻고 답장 글과 내 빈 칸을 보낸다", async () => {
     await open("#7.5.8");
     expect(by("yours")).toBeNull();
+    expect(host.querySelector('svg[role="img"]')?.getAttribute("aria-label")).toContain("7, 5, 8");
     expect(filled().map((one) => one.textContent)).toEqual([copy.desk.go]);
     expect(by("restart")?.getAttribute("href")).toBe("/name-match");
     await write("mine", "박도윤");

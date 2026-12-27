@@ -32,13 +32,15 @@ vi.mock("next/navigation", async (original) => ({
 vi.setConfig({ testTimeout: 60_000 });
 
 const NOW = new Date("2026-12-25T03:00:00Z");
+/** 한국어를 뺀 언어다. */
+const ABROAD = ZODIAC_LOCALES.filter((locale) => locale !== "ko");
 const KO_NAMES = ["쥐", "소", "호랑이", "토끼", "용", "뱀", "말", "양", "원숭이", "닭", "개", "돼지"];
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://zodiac.example");
-  vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,th");
+  vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,zh-hant,th,vi");
   vi.stubEnv("GLOBAL_LAUNCH", "on");
   vi.stubEnv("SEO_GEO_AEO_INDEXING", "on");
 });
@@ -110,8 +112,15 @@ describe("서버가 보내는 화면", () => {
     }
   });
 
-  it("영어와 일본어에는 육십갑자 예순 칸이 있고 올해와 내년에만 표시가 있다", async () => {
-    for (const locale of ["en", "ja"] as const) {
+  it("태국어 색 표의 한자에는 한자라고 언어를 단다", async () => {
+    const cells = (await serverPage("th")).querySelectorAll("[data-ux-key='ux.zodiac.01.colors'] tbody td:nth-child(2)");
+    expect(cells).toHaveLength(14);
+    for (const cell of cells) expect(cell.querySelector("[lang='zh-Hant']")?.textContent, cell.textContent ?? "").toMatch(/^[\u4e00-\u9fff]{2}$/);
+    for (const cell of cells) expect(cell.textContent?.replace(cell.querySelector("[lang]")?.textContent ?? "", "")).not.toMatch(/[\u4e00-\u9fff]/);
+  });
+
+  it("한국 밖 언어에는 육십갑자 예순 칸이 있고 올해와 내년에만 표시가 있다", async () => {
+    for (const locale of ABROAD) {
       const page = await serverPage(locale);
       expect(page.querySelectorAll("[data-ux-key='ux.zodiac.01.sixty'] tbody td"), locale).toHaveLength(60);
       expect([...page.querySelectorAll("[data-year-mark]")].map((node) => node.getAttribute("data-year-mark")), locale).toEqual(["2026", "2027"]);
@@ -150,13 +159,13 @@ describe("서버가 보내는 화면", () => {
   it("이어지는 길은 모두 그 언어에 있는 화면이다", async () => {
     for (const locale of ZODIAC_LOCALES) {
       const hrefs = [...(await serverPage(locale)).querySelectorAll('nav[aria-labelledby="birth-year-more"] a')].map((a) => a.getAttribute("href") ?? "");
-      expect(hrefs, locale).toHaveLength(locale === "ko" ? 5 : 3);
+      expect(hrefs, locale).toHaveLength({ ko: 5, en: 3, ja: 3, "zh-hant": 2, th: 2 }[locale]);
       for (const href of hrefs) expect(hasLocaleRoute(locale, locale === "ko" ? href : href.replace(`/${locale}`, "")), href).toBe(true);
     }
   });
 
-  it("영어와 일본어는 나라마다 다른 점을 해 찾기 바로 뒤에 둔다", async () => {
-    for (const locale of ["en", "ja"] as const) {
+  it("한국 밖 언어는 나라마다 다른 점을 해 찾기 바로 뒤에 둔다", async () => {
+    for (const locale of ABROAD) {
       const copy = zodiacCopy(locale);
       expect(textsOf(await serverPage(locale), "main h2").slice(0, 2)).toEqual([copy.finder.title, copy.abroad.title]);
     }
@@ -213,20 +222,20 @@ describe("둥근 판", () => {
 
 describe("주소와 색인", () => {
   it("글이 없는 언어는 404 이고 방문자에게 영어 화면을 보인다", async () => {
-    await expect(ZodiacRoute(props("th"))).rejects.toThrow(/404/);
-    expect([koreanOnlyPage("/zodiac", "th"), koreanEnglishPage("/zodiac", "th"), koreanEnglishPage("/zodiac", "ja")]).toEqual([false, true, false]);
+    await expect(ZodiacRoute(props("vi"))).rejects.toThrow(/404/);
+    expect([koreanOnlyPage("/zodiac", "vi"), koreanEnglishPage("/zodiac", "vi"), koreanEnglishPage("/zodiac", "th")]).toEqual([false, true, false]);
     expect(languageAlternateHref("/zodiac", "ko", "ja")).toBe("/ja/zodiac");
   });
 
-  it("세 언어가 서로를 대체 언어로 알리고 제목이 저마다 다르다", async () => {
+  it("다섯 언어가 서로를 대체 언어로 알리고 제목이 저마다 다르다", async () => {
     const heads = await Promise.all(ZODIAC_LOCALES.map((locale) => generateMetadata(props(locale))));
     for (const { alternates, robots } of heads) {
-      expect(Object.keys(alternates?.languages ?? {}).filter((lang) => lang !== "x-default").sort()).toEqual(["en", "ja", "ko"]);
+      expect(Object.keys(alternates?.languages ?? {}).filter((lang) => lang !== "x-default").sort()).toEqual(["en", "ja", "ko", "th", "zh-Hant"]);
       expect(robots).toBeUndefined();
     }
     expect(String(heads[0]?.title)).toMatch(/^띠 순서와 12간지 표/);
     expect(String(heads[1]?.title)).toMatch(/^Korean Zodiac Animals in Order/);
-    expect(new Set(heads.map(({ title }) => String(title))).size).toBe(3);
+    expect(new Set(heads.map(({ title }) => String(title))).size).toBe(5);
   });
 
   it("구조화 데이터는 WebPage 와 BreadcrumbList 뿐이다", async () => {

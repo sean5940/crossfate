@@ -4,6 +4,8 @@ import type { NameMatchLocale } from "@/i18n/name-match-locales";
 import en from "./en.json";
 import ja from "./ja.json";
 import ko from "./ko.json";
+import th from "./th.json";
+import zhHant from "./zh-hant.json";
 
 interface Faq {
   q: string;
@@ -22,6 +24,8 @@ interface AbroadCopy {
   sounded: string;
   /** 한국 이름이나 한국 성으로 읽은 후보라는 표시다. */
   korean: string;
+  /** 한자를 한국 한자음으로 읽었다는 표시다. 한자를 받는 번체 글에만 있다. */
+  hanja?: string;
   load: string;
   /** 첫 두 칸을 더하는 셈을 판 아래에 늘 보인다. */
   sumBelow: boolean;
@@ -39,7 +43,10 @@ export interface NameMatchCopy extends Omit<typeof ko, "guide" | "desk"> {
 /** 화면이 브라우저에 넘기는 글이다. 설명 글은 서버만 그린다. */
 export type NameMatchDeskCopy = Omit<NameMatchCopy, "seo" | "guide" | "home" | "here">;
 
-const COPY: Readonly<Record<NameMatchLocale, NameMatchCopy>> = { ko, en, ja };
+/** 번체 글에는 한자를 어떻게 읽었는지 밝히는 글이 꼭 있어야 한다. */
+type HanjaCopy = NameMatchCopy & { desk: { abroad: { hanja: string } } };
+
+const COPY: { readonly [L in NameMatchLocale]: L extends "zh-hant" ? HanjaCopy : NameMatchCopy } = { ko, en, ja, "zh-hant": zhHant, th };
 
 export const nameMatchCopy = (locale: NameMatchLocale): NameMatchCopy => COPY[locale];
 

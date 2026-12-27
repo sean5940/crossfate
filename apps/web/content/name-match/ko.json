@@ -37,9 +37,11 @@
     "label": "{first} 먼저 {percent}퍼센트, {second} 먼저 {back}퍼센트",
     "blankLabel": "친구 이름의 획수 {strokes}만 놓인 판. 내 이름 칸은 비어 있어요.",
     "table": "줄마다의 숫자",
-    "row": "{number}번째 줄"
+    "row": "{number}번째 줄",
+    "comma": ", "
   },
   "result": {
+    "read": "{percent}%.",
     "edit": "이름 고치기",
     "group": "이름 궁합 결과",
     "play": "재미로 하는 놀이예요. 숫자가 두 사람 사이를 알려 주지는 않아요.",

@@ -4,15 +4,16 @@ import type { JSX } from "react";
 import { fmt } from "@/i18n/format";
 import type { HomeDate } from "@/lib/lunar/family";
 import type { EventYear } from "@/lib/lunar/schedule";
-import { eventTitle, printDay, shortLunarName, type LunarWords } from "@/lib/lunar/words";
+import { eventTitle, printDay, shortLunarName, yearName, yearOf, type LunarWords } from "@/lib/lunar/words";
 
 const CELL = "border border-(--kr-text-muted) px-1.5 py-1.5 align-top";
 
 export function PrintSheet({ words, family, years, footer }: { words: LunarWords; family: readonly HomeDate[]; years: readonly EventYear[]; footer: string }): JSX.Element {
-  const { print, ten } = words.tool;
+  const { print } = words.tool;
+  const [first, last] = [years[0], years.at(-1)].map((one) => (one === undefined ? "" : yearOf(words, one.year)));
   return (
     <section data-print-area="" data-print-page="lunar" className="hidden print:block">
-      <h2 className="mb-3 text-[20px] leading-[28px] font-bold">{fmt(print.title, { first: years[0]?.year ?? "", last: years.at(-1)?.year ?? "" })}</h2>
+      <h2 className="mb-3 text-[20px] leading-[28px] font-bold">{fmt(print.title, { first: first ?? "", last: last ?? "" })}</h2>
       <table className="w-full table-fixed border-collapse text-left text-[11px] leading-[16px] tabular-nums">
         <thead>
           <tr>
@@ -21,7 +22,7 @@ export function PrintSheet({ words, family, years, footer }: { words: LunarWords
             </th>
             {years.map(({ year }) => (
               <th key={year} scope="col" className={CELL}>
-                {fmt(ten.year, { year })}
+                {yearName(words, year)}
               </th>
             ))}
           </tr>

@@ -45,6 +45,22 @@ export function markBreaks(locale: NewyearCardLocale, text: string): string {
   return locale === "zh-hant" ? markHan(text) : text;
 }
 
+/** 고쳐 쓰지 않는 번체 제목이다. 낱말 가운데의 표시를 지워 낱말 사이에서만 끊는다. 사전이 없는 브라우저에서는 글자마다 끊는다. */
+export function markWords(locale: NewyearCardLocale, text: string): string {
+  const marked = markBreaks(locale, text);
+  if (locale !== "zh-hant" || typeof Intl.Segmenter !== "function") return marked;
+  const starts = new Set([...new Intl.Segmenter("zh-Hant", { granularity: "word" }).segment(text)].map(({ index }) => index));
+  let at = 0;
+  return marked
+    .split(BREAK)
+    .map((piece) => {
+      const joined = starts.has(at) && at > 0 ? BREAK + piece : piece;
+      at += piece.length;
+      return joined;
+    })
+    .join("");
+}
+
 export const withoutBreaks = (text: string): string => text.replaceAll(BREAK, "");
 
 const AFTER_HELLO: Readonly<Record<NewyearCardLocale, string>> = { ko: ". ", en: ". ", ja: ". ", "zh-hant": "\u3002", th: " " };

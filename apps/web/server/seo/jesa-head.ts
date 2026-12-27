@@ -35,7 +35,7 @@ export function jesaJsonLd(kind: JesaPageKind, locale: JibangLocale): readonly s
   const { page, texts } = pageOf(kind, locale);
   const { heading, description } = texts;
   return [
-    webPageJsonLdBlock(page, locale, description, heading, kind === "jesa_jibang" ? JIBANG_UPDATED : JESA_UPDATED),
+    webPageJsonLdBlock(page, locale, description, heading, kind === "jesa_jibang" ? JIBANG_UPDATED[locale] : JESA_UPDATED),
     breadcrumbJsonLdBlock(page, locale, frameCopy(locale).brand, heading),
   ].filter((block) => block !== null);
 }

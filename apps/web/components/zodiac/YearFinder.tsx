@@ -7,19 +7,23 @@ import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/componen
 import { FIELD_CLASS } from "@/components/ui/Field";
 import { Link } from "@/components/ui/Link";
 import type { ZodiacCopy } from "@/content/zodiac";
+import type { ZodiacLocale } from "@/i18n/zodiac-locales";
 import { ageYearPath } from "@/lib/birth-year/years";
 import { fillTemplate } from "@/lib/fill-template";
+import { shownYear } from "@/server/newyear/shown-year";
 import type { FinderYear } from "@/server/zodiac/view";
 
 import { zodiacKey as key } from "./keys";
 import { FIGURE_CLOTH, SignFigure } from "./SignFigure";
 
 export function YearFinder({
+  locale,
   years,
   names,
   copy,
   tableHref,
 }: {
+  locale: ZodiacLocale;
   years: readonly FinderYear[];
   names: readonly string[];
   copy: ZodiacCopy["finder"];
@@ -46,27 +50,27 @@ export function YearFinder({
         </option>
         {[...years].reverse().map(({ year: value }) => (
           <option key={value} value={value}>
-            {fillTemplate(copy.year, { year: value })}
+            {fillTemplate(copy.year, { year: shownYear(locale, value) })}
           </option>
         ))}
       </select>
       <noscript>
         <p className={`${KR_BODY} mt-3`}>
-          <a href={tableHref}className="underline underline-offset-4">
+          <a href={tableHref} className="underline underline-offset-4">
             {copy.noScript}
           </a>
         </p>
       </noscript>
       <div role="status" data-ux-key={key("answer")}>
-        {found === undefined ? null : <Answer found={found} names={names} copy={copy} />}
+        {found === undefined ? null : <Answer locale={locale} found={found} names={names} copy={copy} />}
       </div>
       <p className={`${KR_CAPTION} mt-3 text-(--kr-text-muted)`}>{copy.privacy}</p>
     </div>
   );
 }
 
-function Answer({ found, names, copy }: { found: FinderYear; names: readonly string[]; copy: ZodiacCopy["finder"] }): JSX.Element {
-  const words = { year: found.year, newYear: found.newYear, after: names[found.branch] ?? "", before: names[(found.branch + 11) % 12] ?? "" };
+function Answer({ locale, found, names, copy }: { locale: ZodiacLocale; found: FinderYear; names: readonly string[]; copy: ZodiacCopy["finder"] }): JSX.Element {
+  const words = { year: shownYear(locale, found.year), newYear: found.newYear, after: names[found.branch] ?? "", before: names[(found.branch + 11) % 12] ?? "" };
   return (
     <div className="mt-5">
       <div className="flex items-start gap-4">

@@ -6,7 +6,7 @@ import { ENGLISH_NAMES } from "../en-names";
 import { hangulOfKana } from "../ja";
 import { KOREAN_GIVEN } from "../korean-given";
 import { standardSpellings } from "../korean-roman";
-import { readsRude } from "../rude";
+import { readsBodyPart, readsRude } from "../rude";
 
 describe("욕으로 읽히는 한글", () => {
   it.each(["Boji", "Bo Jee", "Bozi", "Jaji", "Shibal", "Byungshin", "Byung-shin", "Ben Sival", "Michin", "Bobo Ji"])("%s 를 옮긴 한글은 욕으로 읽힌다", (name) => {
@@ -37,6 +37,15 @@ describe("욕으로 읽히는 한글", () => {
     expect(readsRude(hangul)).toBe(true);
     expect(readsRude(`김${hangul}`), "성이 붙으면 이름이다").toBe(false);
     expect(readsRude(hangul, true), "한글로 직접 친 사람은 뜻을 안다").toBe(false);
+  });
+
+  it("태국 별명을 옮긴 쭈쭈와 쫏은 거르고 한글로 직접 친 것과 긴 이름은 두지 않는다", () => {
+    for (const one of ["쭈쭈", "쫏"]) expect([readsRude(one), readsRude(one, true), readsRude(`${one}나`)], one).toEqual([true, false, false]);
+  });
+
+  it("고환은 고 씨 이름이기도 해 따로 가른다", () => {
+    expect(hangulOfEnglish("Go Hwan")?.options).toEqual(["고환"]);
+    expect([readsRude("고환"), readsBodyPart("고환"), readsBodyPart("고환희")]).toEqual([false, true, false]);
   });
 
   it("펀자브 이름 Jot 은 받침으로 적지 않는다", () => {

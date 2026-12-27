@@ -7,13 +7,14 @@ import type { LeapRule, LunarDay } from "@crossfate/engines/anniversary";
 
 import { standalone } from "@/components/date-tools/messages";
 import { KR_BRAND, KR_LABEL, KR_SECONDARY_BUTTON, KrIcon } from "@/components/newyear/kr-ui";
+import { HeadingText } from "@/components/ui/HeadingText";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { fmt } from "@/i18n/format";
-import { EMPTY_INPUT, readInput, shownDay, type DateInput, type Way } from "@/lib/lunar/convert";
+import { EMPTY_INPUT, lunarInputYear, readInput, shownDay, type DateInput, type Way } from "@/lib/lunar/convert";
 import { isInApp, lunarDevice, type LunarDevice } from "@/lib/lunar/device";
 import { browserStores, readFamily, writeFamily, type HomeDate, type StoredFamily } from "@/lib/lunar/family";
 import { eventsByYear, homeEvents, homeFeedDays, peopleCount, singleFeedDays } from "@/lib/lunar/schedule";
-import { dayName, fullDate, lunarName, type LunarWords } from "@/lib/lunar/words";
+import { dayName, fullDate, lunarName, yearName, yearOf, type LunarWords } from "@/lib/lunar/words";
 import { comingLeapYear, tenYears, type TenYears as Years } from "@/lib/lunar/years";
 
 import { ConvertCard } from "./ConvertCard";
@@ -39,11 +40,11 @@ function useDevice(): LunarDevice | null {
 function tableNotes(words: LunarWords, day: LunarDay, { panels }: Years, today: string): readonly string[] {
   const { ten } = words.tool;
   const all = panels.flatMap(({ days }) => days);
-  const missing = panels.filter(({ days }) => days.length === 0).map(({ year }) => fmt(ten.year, { year }));
+  const missing = panels.filter(({ days }) => days.length === 0).map(({ year }) => yearName(words, year));
   const chineseDates = all.flatMap(({ chineseDate }) => (chineseDate === null ? [] : [fullDate(words, chineseDate)]));
   const leapYear = day.leap ? comingLeapYear(day.month, today) : null;
   return [
-    ...(day.leap ? [leapYear === null ? fmt(ten.noLeap, { m: day.month }) : fmt(ten.nextLeap, { m: day.month, year: leapYear })] : []),
+    ...(day.leap ? [leapYear === null ? fmt(ten.noLeap, { m: day.month }) : fmt(ten.nextLeap, { m: day.month, year: yearOf(words, leapYear) })] : []),
     ...(all.some(({ clamped }) => clamped) ? [ten.clampedNote] : []),
     ...(missing.length > 0 ? [fmt(ten.missing, { years: missing.join(ten.comma) })] : []),
     ...(chineseDates.length > 0 ? [fmt(ten.chinese, { dates: chineseDates.join(ten.comma) })] : []),
@@ -88,7 +89,7 @@ export function LunarTool({
     writeFamily(browserStores(), next);
   }
 
-  const reading = useMemo(() => readInput(input), [input]);
+  const reading = useMemo(() => readInput({ ...input, year: lunarInputYear(input.year, words.locale) }), [input, words.locale]);
   const { day, chosen } = useMemo(() => shownDay(reading, way), [reading, way]);
   const rule = useMemo(() => ({ leapRule: day.leap ? leapRule : "plain", eve: false }) as const, [day, leapRule]);
   const years = useMemo(() => tenYears(day, rule, today), [day, rule, today]);
@@ -130,7 +131,7 @@ export function LunarTool({
 
         <section aria-labelledby="lunar-ten">
           <h2 id="lunar-ten" className={`${KR_BRAND} mb-2`}>
-            {chosen ? standalone(fmt(ten.title, { lunar: lunarName(words, day) })) : ten.chuseok}
+            <HeadingText text={chosen ? standalone(fmt(ten.title, { lunar: lunarName(words, day) })) : ten.chuseok} locale={words.locale} />
           </h2>
           {years.leftover.map(({ date }) => (
             <p key={date} className={`${KR_LABEL} mb-2`}>

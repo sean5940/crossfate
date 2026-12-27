@@ -68,12 +68,12 @@ function wordsOf(text: string, locale: SiteLocale, kept: readonly string[] = [])
   return words;
 }
 
-/** 태국어 사주, 수비학, 생명수, 서양, 개업이다. 점성술 두 이름은 길어서 「점성술」 뒤에서 나눌 수 있게 둔다. */
-const THAI_NAMES = ["ปาจื้อ", "เลขศาสตร์", "เลขชีวิต", "ตะวันตก", "เปิดร้าน"];
+/** 태국어 사주, 수비학, 생명수, 서양, 개업, 토정비결이다. 점성술 두 이름은 길어서 「점성술」 뒤에서 나눌 수 있게 둔다. */
+const THAI_NAMES = ["ปาจื้อ", "เลขศาสตร์", "เลขชีวิต", "ตะวันตก", "เปิดร้าน", "โทจองบีกยอล"];
 
-/** 사전에 없어 갈리는 말(체계 이름, 삼재, 음력설, 일간, 일본어 새해 인사의 첫 낱말)은 통째로 한 조각이다. */
+/** 사전에 없어 갈리는 말(체계 이름, 삼재, 음력설, 일간, 번체의 토정비결, 일본어 새해 인사의 첫 낱말)은 통째로 한 조각이다. */
 function segmentsOf(text: string, locale: SiteLocale, kept: readonly string[]): { segment: string; isWordLike: boolean }[] {
-  const names = locale === "th" ? [...THAI_NAMES, ...kept] : [...SYSTEM_SLUGS.flatMap((slug) => findGuide(locale, slug)?.name ?? []), "\u4e09\u707d", "\u65e7\u6b63\u6708", "\u65e5\u5e72", "あけまして"];
+  const names = locale === "th" ? [...THAI_NAMES, ...kept] : [...SYSTEM_SLUGS.flatMap((slug) => findGuide(locale, slug)?.name ?? []), "\u4e09\u707d", "\u65e7\u6b63\u6708", "\u65e5\u5e72", "\u300a\u571f\u4ead\u79d8\u8a23\u300b", "あけまして"];
   const dictionary = new Intl.Segmenter(locale === "zh-hant" ? "zh-Hant" : locale, { granularity: "word" });
   const parts = text.split(new RegExp(`(${names.join("|")})`, "u"));
   return parts.flatMap((part) =>

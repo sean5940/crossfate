@@ -4,7 +4,7 @@
  *
  * Worker 진입점이 부르므로 다른 모듈을 가져오지 않는다.
  */
-export const METHOD_LOCALES = ["ko", "en", "ja"] as const;
+export const METHOD_LOCALES = ["ko", "en", "ja", "zh-hant", "th"] as const;
 
 export type MethodLocale = (typeof METHOD_LOCALES)[number];
 

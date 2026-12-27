@@ -4,6 +4,7 @@ import { gapOf, sideOf, threadOf, tiesOf } from "@crossfate/engines/zodiac-match
 import type { ZodiacUi, ZodiacWordKey } from "@/content/zodiac-match/types";
 import { fmt } from "@/i18n/format";
 import type { ZodiacMatchLocale } from "@/i18n/zodiac-match-locales";
+import { wordGap } from "@/lib/i18n/word-gap";
 import { ddiSlugOf } from "@/server/newyear/constants";
 
 /** 화면에 부르는 이름이다. `full` 은 「뱀띠」, `tile` 은 고르는 칸의 「뱀」 이다. */
@@ -22,8 +23,8 @@ export function pairVars({ full }: SignNames, a: number, b: number): { a: string
   return { a: full[a] ?? "", b: full[b] ?? "" };
 }
 
-/** 문장을 한 문단으로 잇는다. 일본어는 문장 사이를 띄지 않는다. */
-export const joinText = (locale: string, sentences: readonly string[]): string => sentences.join(locale === "ja" ? "" : " ");
+/** 문장을 한 문단으로 잇는다. 일본어와 번체는 문장 사이를 띄지 않는다. */
+export const joinText = (locale: string, sentences: readonly string[]): string => sentences.join(locale === "ja" ? "" : wordGap(locale));
 
 /** 실의 모양을 읽어 주는 글이다. */
 export function sceneLabel(locale: ZodiacMatchLocale, scene: ZodiacUi["scene"], names: SignNames, a: number, b: number): string {

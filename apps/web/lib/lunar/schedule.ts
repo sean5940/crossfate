@@ -82,7 +82,7 @@ export function singleFeedDays(words: LunarWords, day: LunarDay, rule: DayRule, 
     .map((found) => ({
       uid: uidOf("day", day, found, 1),
       date: found.date,
-      summary: standalone(lunarName(words, day)),
+      summary: standalone(fmt(words.tool.event.single ?? "{lunar}", { lunar: lunarName(words, day) })),
       notes: occurrenceNotes(words, day, found),
     }));
 }

@@ -8,6 +8,8 @@ import { KR_LABEL } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import type { ZodiacUi } from "@/content/zodiac-match/types";
 import { fmt } from "@/i18n/format";
+import type { ZodiacMatchLocale } from "@/i18n/zodiac-match-locales";
+import { markWords } from "@/lib/newyear/card-breaks";
 import { savePicture } from "@/lib/share/save-picture";
 import { pairQuery, type ZodiacPair } from "@/lib/zodiac-match/address";
 import { drawPairPicture, PICTURE_HEIGHT, PICTURE_WIDTH, pairPicture } from "@/lib/zodiac-match/picture";
@@ -17,6 +19,7 @@ import { ddiSlugOf } from "@/server/newyear/constants";
 import { hubKey } from "./keys";
 
 export function PairSend({
+  locale,
   words,
   names,
   pair,
@@ -25,6 +28,7 @@ export function PairSend({
   pageUrl,
   early,
 }: {
+  locale: ZodiacMatchLocale;
   words: Pick<ZodiacUi, "pair" | "desk" | "said" | "shareText">;
   names: SignNames;
   pair: ZodiacPair;
@@ -46,7 +50,8 @@ export function PairSend({
   function draw(): Promise<Blob | null> {
     if (titles === null) return Promise.resolve(null);
     const { host, pathname } = new URL(pageUrl);
-    const eye = (from: number, to: number, title: string) => ({ label: fmt(desk.eye, pairVars(names, from, to)), title });
+    // 낱말 사이를 띄지 않는 언어는 줄을 바꿔도 되는 자리를 표시해 넘긴다. 이 그림은 브라우저에서만 그린다.
+    const eye = (from: number, to: number, title: string) => ({ label: fmt(desk.eye, pairVars(names, from, to)), title: markWords(locale, title) });
     const content = { pair: pairName, verdict, eyes: [eye(a, b, titles[0]), eye(b, a, titles[1])] as const, address: `${host}${pathname}` };
     return drawPairPicture(pairPicture(a, b, content), getComputedStyle(document.documentElement).getPropertyValue("--kr-font-serif") || "serif");
   }

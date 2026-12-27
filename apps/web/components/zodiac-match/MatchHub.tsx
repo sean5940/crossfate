@@ -3,12 +3,13 @@ import type { JSX } from "react";
 
 import { NameMatchLink } from "@/components/name-match/NameMatchLink";
 import { KR_CAPTION, KR_DISPLAY, KR_LABEL } from "@/components/newyear/kr-ui";
+import { PairText } from "@/components/pair-match/PairText";
 import { loadZodiacHub, zodiacMatchUi } from "@/content/zodiac-match";
 import type { ZodiacEye } from "@/content/zodiac-match/types";
 import type { ZodiacMatchLocale } from "@/i18n/zodiac-match-locales";
 import { FIRST_PAIR, zodiacMatchHref, type ZodiacPair } from "@/lib/zodiac-match/address";
 import { loadZodiacEyes } from "@/lib/zodiac-match/load";
-import { ZODIAC_MATCH_PATH, zodiacTablePath } from "@/lib/zodiac-match/paths";
+import { hasZodiacTable, ZODIAC_MATCH_PATH, zodiacTablePath } from "@/lib/zodiac-match/paths";
 import { ddiSlugOf } from "@/server/newyear/constants";
 import { findPublicPage } from "@/server/seo/public-pages";
 import { absoluteUrl } from "@/server/seo/site-origin";
@@ -37,7 +38,9 @@ export async function MatchHub({ locale, sent }: { locale: ZodiacMatchLocale; se
   const { pair, scene, gap, gapSame, cutoff, desk, said, shareText } = ui;
   return (
     <MatchFrame locale={locale} path={ZODIAC_MATCH_PATH} uxKey={hubKey("crumbs")}>
-      <h1 className={`${KR_DISPLAY} mb-3`}>{ui.title}</h1>
+      <h1 className={`${KR_DISPLAY} mb-3`}>
+        <PairText text={ui.title} locale={locale} />
+      </h1>
       <PairDesk
         locale={locale}
         words={{ pair, scene, gap, gapSame, cutoff, desk, said, shareText }}
@@ -56,24 +59,26 @@ export async function MatchHub({ locale, sent }: { locale: ZodiacMatchLocale; se
 
       <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-10">
         <WhySection locale={locale} ui={ui} hub={hub} names={names} />
-        <HubSection id="table" title={hub.tableTitle}>
+        <HubSection locale={locale} id="table" title={hub.tableTitle}>
           <MatchTable locale={locale} ui={ui.table} names={names} words={words} uxKey={hubKey("table")} />
           <p className={`${KR_LABEL} mt-3 max-w-[640px]`}>{hub.tableNote}</p>
-          <p className="mt-1 flex flex-wrap gap-x-5">
-            {([["png", ui.table.savePng], ["pdf", ui.table.savePdf]] as const).map(([kind, text]) => (
-              <a key={kind} href={zodiacTablePath(locale, kind)} download data-ux-key={hubKey(`table_${kind}`)} className={`${KR_LABEL} inline-flex min-h-11 items-center underline underline-offset-4`}>
-                {text}
-              </a>
-            ))}
-          </p>
+          {hasZodiacTable(locale) ? (
+            <p className="mt-1 flex flex-wrap gap-x-5">
+              {([["png", ui.table.savePng], ["pdf", ui.table.savePdf]] as const).map(([kind, text]) => (
+                <a key={kind} href={zodiacTablePath(locale, kind)} download data-ux-key={hubKey(`table_${kind}`)} className={`${KR_LABEL} inline-flex min-h-11 items-center underline underline-offset-4`}>
+                  {text}
+                </a>
+              ))}
+            </p>
+          ) : null}
         </HubSection>
-        <HubSection id="ring" title={hub.ringTitle} intro={hub.ringIntro}>
-          <MatchRing ui={ui} ring={hub.ring} names={names} />
+        <HubSection locale={locale} id="ring" title={hub.ringTitle} intro={hub.ringIntro}>
+          <MatchRing locale={locale} ui={ui} ring={hub.ring} names={names} />
         </HubSection>
         <GapSection locale={locale} ui={ui} hub={hub} names={names} words={words} ageHref={findPublicPage("age")?.paths.get(locale)} />
         <FamilySection locale={locale} hub={hub} />
         <HeardSection locale={locale} hub={hub} />
-        <WordsSection ui={ui} hub={hub} names={names} />
+        <WordsSection locale={locale} ui={ui} hub={hub} names={names} />
         <div>
           <SignsSection locale={locale} ui={ui} names={names} eyes={eyes} />
           {/* 받은 짝의 화면에는 주 단추 「내 짝 고르기」 가 이미 있다. */}
