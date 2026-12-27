@@ -10,10 +10,11 @@ import { ACTIVE_PATCH } from "./nav-patch";
 /**
  * 메뉴의 링크다. 보던 화면을 다 그린 뒤 가리키는 화면을 통째로 미리 받아 둔다. 받은 것은 5분 동안 쓴다.
  * 서버까지 다녀오는 데 0.2초, 잠든 서버를 깨우면 1초가 걸려서 누른 뒤에 받으면 멈춘 것처럼 보인다.
+ * `ahead` 가 거짓이면 미리 받지 않는다. 한 화면에 많은 링크는 이렇게 둔다.
  */
-export function NavLink(props: Omit<ComponentProps<typeof Link>, "prefetch">): JSX.Element {
+export function NavLink({ ahead = true, ...link }: Omit<ComponentProps<typeof Link>, "prefetch"> & { ahead?: boolean }): JSX.Element {
   const settled = useSyncExternalStore(onPageSettled, isPageSettled, () => false);
-  return <Link {...props} prefetch={settled} />;
+  return <Link {...link} prefetch={ahead && settled} />;
 }
 
 /** 메뉴 아이콘의 자리다. 다 받기 전에 누르면 새 화면을 기다리는 동안 고른 조각이 먼저 옮겨 온다(`globals.css` 의 `data-nav-pending`). */

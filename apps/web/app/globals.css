@@ -434,8 +434,10 @@ ul:has([data-nav-pending]) > li > a:not(:has([data-nav-pending])) svg {
   fill: none;
 }
 
+/* 기다리는 동안 다시 누르면 처음부터 다시 받는다. 그래서 기다리는 링크는 눌리지 않게 한다. */
 a:has(> [data-nav-pending]) {
   font-weight: 700;
+  pointer-events: none;
 }
 
 [data-nav-pending] svg {
@@ -448,6 +450,23 @@ a:has(> [data-nav-pending]) {
   overflow: hidden;
 }
 
+/* 메뉴 밖의 링크는 누른 조각을 바로 옅게 해 눌린 것을 알린다(`LinkWait`). 실은 메뉴와 같다. */
+@layer base {
+  a:has([data-link-wait]) {
+    position: relative;
+    opacity: 0.7;
+    pointer-events: none;
+  }
+}
+
+[data-link-wait] {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  overflow: hidden;
+}
+
+[data-link-wait]::after,
 [data-nav-pending]::after {
   content: "";
   position: absolute;
@@ -460,6 +479,7 @@ a:has(> [data-nav-pending]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  [data-link-wait]::after,
   [data-nav-pending]::after {
     display: none;
   }

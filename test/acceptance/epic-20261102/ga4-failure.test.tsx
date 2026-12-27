@@ -177,17 +177,15 @@ describe("TC-epic-20261102-027 GA4 가 막힌 경우", () => {
     expect(countUncaught(), "잡히지 않은 오류 수").toBe(0);
   });
 
-  it("TC-epic-20261102-027 GA4 요청이 콜백 없이 막히면 300ms 가 지나서야 카드 이동과 결제창 열기가 한 번씩 이어진다", async () => {
+  it("TC-epic-20261102-027 GA4 요청이 콜백 없이 막혀도 카드는 바로 옮기고 결제창은 300ms 뒤에 한 번 열린다", async () => {
     await assertHeadGa4();
     installBlocking("never-calls-back");
     const recorder = installLocationRecorder();
     vi.useFakeTimers();
 
     pressGroupCard(renderDashboard());
-    await vi.advanceTimersByTimeAsync(0);
-    expect(recorder.assign, "시간을 옮기기 전 location.assign 횟수").toHaveLength(0);
-    await vi.advanceTimersByTimeAsync(ANALYTICS_HANDOFF_TIMEOUT_MS);
-    expect(recorder.assign, "300ms 뒤 location.assign 인자").toEqual([homeCardHref("group", "ko")]);
+    // 카드는 문서를 새로 열지 않아 전송이 끝나기를 기다리지 않는다(ADR-0148).
+    expect(recorder.assign, "시간을 옮기기 전 이동한 주소").toEqual([homeCardHref("group", "ko")]);
     await vi.advanceTimersByTimeAsync(5 * ANALYTICS_HANDOFF_TIMEOUT_MS);
     expect(recorder.assign, "더 옮긴 뒤 location.assign 횟수").toHaveLength(1);
 
