@@ -7,6 +7,7 @@
 import type { Element } from "@crossfate/engines/korean-name";
 
 import type { KrColorToken } from "@/lib/design/kr-tokens";
+import { HAS_THAI, NOT_FIRST, NOT_LAST } from "@/lib/i18n/line-breaks";
 
 import type { CardShape } from "../shapes";
 
@@ -22,7 +23,8 @@ export interface CardText {
   x: number;
   y: number;
   size: number;
-  family: "serif" | "sans";
+  /** `hanja` 는 이름에 쓰는 한자만 담은 글꼴이다. */
+  family: "serif" | "sans" | "hanja";
   weight: 400 | 500 | 700;
   color: KrColorToken;
   anchor: "start" | "middle";
@@ -35,11 +37,14 @@ export interface CardName {
   /** 한글 두 자와 한자 두 자의 윤곽선이다. */
   hangul: readonly string[];
   hanja: readonly string[];
-  /** 크게 쓰는 읽는 이름이다. 영어는 로마자, 일본어는 가나다. */
+  /** 크게 쓰는 이름이다. 영어는 로마자, 일본어는 가나, 태국어는 태국 글자, 번체는 한자다. */
   reading: string;
-  /** 그 아래 작은 글이다. 영어는 소리 나는 대로, 일본어는 로마자다. */
+  readingFamily: "serif" | "hanja";
+  /** 그 아래 작은 글이다. 영어는 소리 나는 대로, 나머지는 로마자다. */
   sound: string;
   meaning: string;
+  /** 줄을 바꿔도 되는 자리에서 나눈 뜻이다. 없으면 글을 보고 나눈다. */
+  meaningPieces?: readonly string[];
 }
 
 export interface CardWords {
@@ -53,22 +58,43 @@ export interface CardDrawing {
 }
 
 const WIDE = /[\u3000-\u9fff\uac00-\ud7af\uff00-\uffef]/;
+/** 앞 글자의 위아래에 붙어 자리를 차지하지 않는 태국어 부호다. */
+const THAI_MARK = /[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]/;
+
+function charWidth(char: string): number {
+  if (WIDE.test(char)) return 1;
+  if (THAI_MARK.test(char)) return 0;
+  // 기기 글꼴 Thonburi 와 Noto Serif Thai 로 이름과 뜻 143개를 재어 가장 넓은 쪽에 맞췄다.
+  if (HAS_THAI.test(char)) return 0.66;
+  return /[A-Z]/.test(char) ? 0.72 : /[ .,'ijltfr-]/.test(char) ? 0.35 : 0.58;
+}
 
 /** 글꼴을 재지 않고 어림한 폭이다. 서버와 브라우저가 같은 자리에서 줄을 바꾸게 한다. */
 function widthOf(text: string, size: number): number {
-  return [...text].reduce((sum, char) => sum + (WIDE.test(char) ? 1 : /[A-Z]/.test(char) ? 0.72 : /[ .,'ijltfr-]/.test(char) ? 0.35 : 0.58), 0) * size;
+  return [...text].reduce((sum, char) => sum + charWidth(char), 0) * size;
+}
+
+/** 번체는 글자마다 나눈다. 닫는 부호는 앞 글자에, 여는 부호는 뒤 글자에 붙인다. */
+function hanPieces(text: string): string[] {
+  const pieces: string[] = [];
+  for (const char of text) {
+    const last = pieces.at(-1);
+    if (last !== undefined && (NOT_FIRST.test(char) || NOT_LAST.test(last))) pieces[pieces.length - 1] = last + char;
+    else pieces.push(char);
+  }
+  return pieces;
 }
 
 /** 일본어는 띄어쓰기가 없어 쉼표 뒤와 히라가나가 끝나는 자리에서만 나눈다. */
-function piecesOf(text: string): string[] {
+function piecesOf(text: string): readonly string[] {
+  if (WIDE.test(text) && !/[\u3041-\u3096]/.test(text)) return hanPieces(text);
   // 뒤돌아보기 정규식은 오래된 아이폰에서 오류가 나 앞에서부터 떼어 낸다.
   const pieces = WIDE.test(text) ? text.match(/[^、\u3041-\u3096]*[\u3041-\u3096]*、?/g) : text.match(/[^ ]+ ?/g);
   return (pieces ?? [text]).filter((piece) => piece !== "");
 }
 
-/** 가장 적은 줄에 넣고 줄 길이를 고르게 맞춘다. */
-export function wrap(text: string, size: number, room: number): string[] {
-  const pieces = piecesOf(text);
+/** 가장 적은 줄에 넣고 줄 길이를 고르게 맞춘다. 나눌 자리를 미리 적어 둔 글은 그 조각(`pieces`)을 쓴다. */
+export function wrap(text: string, size: number, room: number, pieces: readonly string[] = piecesOf(text)): string[] {
   const pack = (limit: number): string[] => {
     const lines: string[] = [];
     for (const piece of pieces) {
@@ -100,9 +126,9 @@ interface Block {
 
 function nameTexts(name: CardName, { x, y, room, anchor, ink, soft, reading }: Block): CardText[] {
   const size = fit(name.reading, reading, room);
-  const lines = wrap(name.meaning, 40, room);
+  const lines = wrap(name.meaning, 40, room, name.meaningPieces);
   return [
-    { x, y, size, family: "serif", weight: 700, color: ink, anchor, text: name.reading },
+    { x, y, size, family: name.readingFamily,weight: 700, color: ink, anchor, text: name.reading },
     { x, y: y + 56, size: 33, family: "sans", weight: 500, color: soft, anchor, text: name.sound },
     ...lines.map((text, i): CardText => ({ x, y: y + 128 + i * 52, size: 40, family: "serif", weight: 400, color: ink, anchor, text })),
   ];

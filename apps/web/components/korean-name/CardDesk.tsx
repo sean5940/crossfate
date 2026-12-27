@@ -24,6 +24,7 @@ import { savePicture } from "@/lib/share/save-picture";
 import { HANGUL_FONT, HANJA_FONT } from "./fonts";
 import { nameKey } from "./keys";
 import { NameCard } from "./NameCard";
+import { NameText } from "./NameText";
 
 export const CARD_TITLE_ID = "korean-name-card";
 
@@ -87,6 +88,7 @@ export function CardDesk({
   const canSpeak = useSyncExternalStore(onVoices, canSpeakKorean, () => false);
   const [saving, setSaving] = useState<"idle" | "busy" | "failed">("idle");
   const picture = useRef<Promise<Blob | null> | null>(null);
+  const desk = useRef<HTMLElement>(null);
 
   const cardLocale = nameCardLocale(locale);
   const reading = readingOf(name, cardLocale);
@@ -97,12 +99,13 @@ export function CardDesk({
   const cardWords = { invite: words.invite, address: `${page.host}${page.pathname}` };
   const draw = (one: CardShape, id: string) => drawCard(one, card, cardWords, id);
   const drawing = draw(shape, "card");
+  const makePicture = () => drawCardPicture(drawing, desk.current ?? document.documentElement);
 
   // 사파리는 누른 뒤 시간이 지나면 공유 창을 열어 주지 않는다. 고른 카드의 그림을 미리 만들어 둔다.
   useEffect(() => {
     picture.current = null;
     const timer = setTimeout(() => {
-      picture.current = drawCardPicture(drawing);
+      picture.current = makePicture();
     }, 400);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 그림은 이름과 모양으로만 정해진다
@@ -110,7 +113,7 @@ export function CardDesk({
 
   async function save() {
     setSaving("busy");
-    const blob = await (picture.current ?? drawCardPicture(drawing));
+    const blob = await (picture.current ?? makePicture());
     if (blob === null) {
       setSaving("failed");
       return;
@@ -120,9 +123,9 @@ export function CardDesk({
   }
 
   return (
-    <section aria-labelledby={CARD_TITLE_ID} className="min-w-0">
+    <section ref={desk} aria-labelledby={CARD_TITLE_ID} className="min-w-0">
       <h2 id={CARD_TITLE_ID} tabIndex={-1} data-ux-key={nameKey("card_title")} className={`${KR_HEADLINE} mb-3 scroll-mt-3`}>
-        {fmt(words.title, vars)}
+        <NameText text={words.title} locale={cardLocale} name={reading} />
       </h2>
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 min-[840px]:grid-cols-[minmax(0,460fr)_minmax(0,436fr)] min-[840px]:gap-6">
         <div className="min-w-0">
@@ -186,7 +189,7 @@ export function CardDesk({
             </Patch>
           </PatchGrid>
           <Button variant="link" href={publicPath(locale, "/birth")} uxKey={nameKey("chart")}>
-            {words.chart}
+            <NameText text={words.chart} locale={locale} />
           </Button>
         </div>
       </div>

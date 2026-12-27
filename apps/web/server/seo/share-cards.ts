@@ -249,10 +249,12 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   }),
   korean_name: (page, locale) => {
     const lang = nameLocaleOf(locale);
+    if (!NAME_CARD_DRAWN[lang]) return defaultShareCard(lang);
     return { file: fileOf(page), title: koreanNameCopy(lang).page.title, line: KOREAN_NAME_ENTRY[lang].desc, art: nameArt(koreanNameOf(TOOL_CARD_NAME), lang) };
   },
   korean_name_how: (page, locale) => {
     const lang = nameLocaleOf(locale);
+    if (!NAME_CARD_DRAWN[lang]) return defaultShareCard(lang);
     return { file: fileOf(page), title: koreanNameHowCopy(lang).title, art: nameArt(koreanNameOf(HOW_CARD_NAME), lang) };
   },
   zodiac_match_index: (page, locale) => ({ ...headed(page, locale), art: { kind: "pair", ...FIRST_PAIR } }),
@@ -343,6 +345,11 @@ function guideCardTitle(title: string, locale: SiteLocale): string {
 /** 도구 쪽과 짓는 법 쪽의 그림에 놓는 이름이다. 도구 쪽은 첫 화면 가운데의 보기 카드와 같다. */
 const TOOL_CARD_NAME = 123;
 const HOW_CARD_NAME = 42;
+/**
+ * 이름 그림을 그린 언어다. 번체는 공유 그림의 글꼴 부분집합에 글자 366개가 없다(도구 쪽 제목의 \u540d \u500b \u771f \u4eba 부터 모자란다).
+ * 글꼴을 새로 받기 전까지 번체의 세 자리(도구, 짓는 법, 받은 이름)는 모두 기본 그림을 쓴다. 글꼴을 채우면 이 값만 켠다.
+ */
+const NAME_CARD_DRAWN: Readonly<Record<KoreanNameIndexedLocale, boolean>> = { en: true, ja: true, th: true, "zh-hant": false };
 
 function koreanNameOf(id: number): KoreanName {
   const name = KOREAN_NAMES.find((one) => one.id === id);
@@ -362,6 +369,7 @@ function nameArt(name: KoreanName, locale: KoreanNameIndexedLocale): ShareArt {
 
 /** 받은 이름 카드 주소의 그림이다. 카드 모양 셋이 한 장을 함께 쓴다. */
 export function nameShareCard(name: KoreanName, locale: KoreanNameIndexedLocale): ShareCard {
+  if (!NAME_CARD_DRAWN[locale]) return defaultShareCard(locale);
   const { reading, meaning } = nameWords(name, locale, koreanNameTexts(locale));
   return { file: `name-${name.id}`, title: fmt(koreanNameCopy(locale).received.image, { name: reading }), line: meaning, art: nameArt(name, locale) };
 }

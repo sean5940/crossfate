@@ -3,12 +3,12 @@ import { KR_TOKENS } from "@/lib/design/kr-tokens";
 
 import { CARD, type CardDrawing } from "./card";
 
-const FAMILY_VARIABLE = { serif: "--kr-font-serif", sans: "--kr-font-sans" } as const;
+const FAMILY_VARIABLE = { serif: "--kr-font-serif", sans: "--kr-font-sans", hanja: "--kr-font-hanja" } as const;
 
-/** `<img>` 로 읽은 SVG 는 화면의 글꼴을 쓰지 못한다. 그림만 SVG 로 얹고 글은 캔버스에 바로 쓴다. */
-export async function drawCardPicture({ art, texts }: CardDrawing): Promise<Blob | null> {
+/** `<img>` 로 읽은 SVG 는 화면의 글꼴을 쓰지 못한다. 그림만 SVG 로 얹고 글은 캔버스에 바로 쓴다. 글꼴 변수는 카드가 놓인 자리(`host`)에서 읽는다. 한자 글꼴은 이 화면들의 틀에만 걸려 있다. */
+export async function drawCardPicture({ art, texts }: CardDrawing, host: Element): Promise<Blob | null> {
   try {
-    const styles = getComputedStyle(document.documentElement);
+    const styles = getComputedStyle(host);
     const fontOf = ({ family, weight, size }: CardDrawing["texts"][number]): string => `${weight} ${size}px ${styles.getPropertyValue(FAMILY_VARIABLE[family]).trim()}`;
     await Promise.all(texts.map((text) => document.fonts.load(fontOf(text), text.text)));
 

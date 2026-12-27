@@ -337,8 +337,10 @@ async function nameCard({ id, locale }: Extract<ShareArt, { kind: "name" }>, fon
   const picture = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CARD.width} ${CARD.height}">${art}${lines.join("")}</svg>`;
   const height = ART_HEIGHT - 28;
   const width = Math.round((height * CARD.width) / CARD.height);
+  // 태국어 글꼴 부분집합에는 로마자와 주소의 글자가 없다. 그 글자만 영어 글꼴에서 찾는다.
+  const fontFiles = locale === "th" ? [fontFile, path.join(path.dirname(fontFile), "en.ttf")] : [fontFile];
   // 두 배로 그려 줄이면 모시 올이 뭉개지지 않고 고르게 옅어진다.
-  const large = new Resvg(picture, { fitTo: { mode: "width", value: width * 2 }, font: { fontFiles: [fontFile], loadSystemFonts: false, defaultFontFamily: family } }).render().asPng();
+  const large = new Resvg(picture, { fitTo: { mode: "width", value: width * 2 }, font: { fontFiles, loadSystemFonts: false, defaultFontFamily: family } }).render().asPng();
   const png = await sharp(large).resize(width, height).png().toBuffer();
   return { type: "img", props: { src: `data:image/png;base64,${png.toString("base64")}`, width, height } };
 }
