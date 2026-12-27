@@ -47,6 +47,15 @@ describe("친 이름 읽기", () => {
     for (const typed of ["\u7d2b\u829d", "\u6797\u7d2b\u829d", "\u6b50\u967d\u7d2b\u829d"]) expect(guessName(typed, zh), typed).toEqual({ ok: false, fault: "rude" });
   });
 
+  it("고환은 나중에 연 번체와 태국어 화면에서만 거른다", async () => {
+    const [en, zh, th] = [await HANGUL_LOADERS.en!(), await HANGUL_LOADERS["zh-hant"]!(), await HANGUL_LOADERS.th!()];
+    expect(guessName("Go Hwan", en, "en")).toEqual({ ok: true, options: ["고환"], by: ["korean"] });
+    expect(guessName("\u9ad8\u6b61", zh, "zh-hant")).toEqual({ ok: false, fault: "rude" });
+    expect(guessName("Go Hwan", th, "th")).toEqual({ ok: false, fault: "rude" });
+    expect(guessName("고환", zh, "zh-hant"), "한글로 직접 친 사람은 뜻을 안다").toMatchObject({ ok: true });
+    for (const [typed, left] of [["จ๊อด", ["촛"]], ["จู๋จู๋", ["추추"]], ["Juju", ["추추", "주주"]]] as const) expect(guessName(typed, th, "th"), typed).toMatchObject({ ok: true, options: left });
+  });
+
   it("태국어 화면은 별명을 소리대로 옮기고 읽지 못하는 말은 다른 글자로 묻는다", async () => {
     const th = await HANGUL_LOADERS.th!();
     expect(guessName("พลอย", th)).toEqual({ ok: true, options: ["플로이"], by: ["sound"] });

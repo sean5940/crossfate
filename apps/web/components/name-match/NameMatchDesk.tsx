@@ -130,7 +130,7 @@ export function NameMatchDesk({
       setToHangul(() => reader);
     }
     const person = (seat: Seat): Person | GuessFault => {
-      const guess = guessName(typed[seat], reader);
+      const guess = guessName(typed[seat], reader, locale);
       if (!guess.ok) return guess.fault;
       const hangul = guess.options[picked[seat]] ?? guess.options[0]!;
       return personOf(hangul, shownName(typed[seat], hangul));
@@ -173,7 +173,7 @@ export function NameMatchDesk({
     );
   }
 
-  const guesses = { mine: guessName(settled.mine, toHangul), yours: guessName(settled.yours, toHangul) };
+  const guesses = { mine: guessName(settled.mine, toHangul, locale), yours: guessName(settled.yours, toHangul, locale) };
   const mineHangul = guesses.mine.ok ? (guesses.mine.options[picked.mine] ?? guesses.mine.options[0]!) : null;
   /** 옮기는 자료를 받는 동안에는 틀렸다고 하지 않는다. */
   const waitingFor = (seat: Seat) => fault?.seat === seat || (load !== null && toHangul === null && !guesses[seat].ok);
