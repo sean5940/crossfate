@@ -44,9 +44,11 @@
     "label": "{first}が先なら{percent}パーセント、{second}が先なら{back}パーセント",
     "blankLabel": "友だちの名前の画数{strokes}だけが並んだ盤。自分の名前のマスは空いています。",
     "table": "段ごとの数字",
-    "row": "{number}段目"
+    "row": "{number}段目",
+    "comma": ", "
   },
   "result": {
+    "read": "{percent}%.",
     "edit": "名前を直す",
     "group": "ハングル相性占いの結果",
     "play": "遊びの占いです。数字で二人の仲が決まるわけではありません。",

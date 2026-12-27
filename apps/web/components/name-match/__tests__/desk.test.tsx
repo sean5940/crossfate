@@ -105,7 +105,7 @@ describe("두 이름을 넣으면", () => {
     await write("yours", " 박 도윤 ");
     await press("go");
     expect(host.querySelector('svg[role="img"]')?.getAttribute("aria-label")).toBe("김하늘 먼저 76퍼센트, 박도윤 먼저 29퍼센트");
-    expect(text()).toContain("공책 귀퉁이를 접어 두게 돼요.");
+    expect(text()).toContain("76%. 공책 귀퉁이를 접어 두게 돼요.");
     expect(by("ways")?.textContent).toMatch(/76%지금 점수29%.*46%66%/);
     expect(filled().map((one) => one.textContent)).toEqual([copy.result.send]);
     expect(document.activeElement?.getAttribute("role")).toBe("group");
@@ -275,6 +275,7 @@ describe("빈 칸을 받으면", () => {
   it("내 이름만 묻고 답장 글과 내 빈 칸을 보낸다", async () => {
     await open("#7.5.8");
     expect(by("yours")).toBeNull();
+    expect(host.querySelector('svg[role="img"]')?.getAttribute("aria-label")).toContain("7, 5, 8");
     expect(filled().map((one) => one.textContent)).toEqual([copy.desk.go]);
     expect(by("restart")?.getAttribute("href")).toBe("/name-match");
     await write("mine", "박도윤");

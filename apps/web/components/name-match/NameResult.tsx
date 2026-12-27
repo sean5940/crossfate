@@ -102,7 +102,7 @@ export function NameResult({
         <div className="min-w-0">
           <div role="status">
             <p className={KR_READING}>
-              <span className="sr-only">{percent}%. </span>
+              <span className="sr-only">{`${fill(result.read, { percent })} `}</span>
               {line}
             </p>
           </div>

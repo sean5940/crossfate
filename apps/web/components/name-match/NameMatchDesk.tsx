@@ -290,5 +290,5 @@ function Blank({ copy, sent, letters, typing }: { copy: NameMatchDeskCopy; sent:
   const theirs = sent.map((strokes) => ({ side: 0 as const, strokes, letter: null }));
   const ours = blankCells(1, letters, count);
   const cells = Array.from({ length: Math.max(theirs.length, ours.length) }, (_, at) => [theirs[at], ours[at]]).flat().filter((cell) => cell !== undefined);
-  return <NameBoard cells={cells} below={null} label={fill(copy.board.blankLabel, { strokes: sent.join(", ") })} />;
+  return <NameBoard cells={cells} below={null} label={fill(copy.board.blankLabel, { strokes: sent.join(copy.board.comma) })} />;
 }
