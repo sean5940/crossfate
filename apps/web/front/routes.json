@@ -1,0 +1,14 @@
+{
+  "note": "사람이 보고 crossfate.app 존에 붙이는 목록이다. 도구는 견주기만 한다. 규칙은 front/routes.ts 와 시험이 지킨다.",
+  "host": "crossfate.app",
+  "worker": "crossfate-front",
+  "steps": [
+    { "step": "probe", "patterns": ["/api/front-probe*"] },
+    { "step": "guides", "patterns": ["/guides*"] },
+    { "step": "tools", "patterns": ["/santong*", "/birth*"] },
+    {
+      "step": "rest",
+      "patterns": ["/manse*", "/taekil*", "/", "/ko", "/en", "/ja", "/zodiac", "/newyear", "/type", "/omikuji"]
+    }
+  ]
+}

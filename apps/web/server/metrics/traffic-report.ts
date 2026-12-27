@@ -133,6 +133,8 @@ export function landingQuery(from: Date, to: Date): string {
     "SELECT toUnixTimestamp(timestamp) AS ts, blob1 AS src_class, blob2 AS utm_source, blob3 AS utm_medium, " +
     "blob4 AS utm_campaign, blob7 AS ref_host, _sample_interval AS sample_interval FROM crossfate_landing " +
     `WHERE timestamp >= toDateTime(${fromSeconds}) AND timestamp < toDateTime(${toSeconds}) ` +
+    // 앞단이 착지를 한 번씩만 적는지 보려고 우리가 연 것이다.
+    "AND blob4 != 'snap-check' " +
     `ORDER BY ts LIMIT ${LANDING_QUERY_ROW_LIMIT} FORMAT JSON`
   );
 }

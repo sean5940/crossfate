@@ -27,6 +27,7 @@ import { parseIsoWithOffset, systemClock } from "../../server/time.ts";
 import { createCloudflareReleaseTarget } from "./cloudflare-target.ts";
 import { checkDeployCredentials, formatDoctor } from "./doctor.ts";
 import { runDevStage } from "./dev-stage.ts";
+import { createFrontLane, defaultFrontDir } from "./front-lane.ts";
 import { createFileMigrationJournal, defaultJournalDir } from "./journal.ts";
 import { createBrowserSmokeDriver } from "./preview-smoke.ts";
 import { createProcessRunner } from "./process-runner.ts";
@@ -35,6 +36,7 @@ import { redactSecrets } from "./redact.ts";
 import { runMigrateStep, runRelease } from "./run.ts";
 import { parseMigrationList, STAGES_CONTRACT, type StageDeps } from "./stages.ts";
 import type { ReleaseConfig } from "./types.ts";
+import type { WatchReply } from "./watch.ts";
 
 const WEB_DIR = fileURLToPath(new URL("../../", import.meta.url));
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
@@ -100,9 +102,13 @@ function writeJson(path: string | undefined, record: unknown, env: Env): void {
 
 /** 감시가 부르는 주소의 상태만 본다. 표지를 달아 우리 점검이 착지 기록에 쌓이지 않게 한다(ADR-0034 2.2). */
 export const statusProbe = {
-  async get(url: string): Promise<number | null> {
+  async get(url: string, options?: { live: boolean }): Promise<number | null | WatchReply> {
     try {
-      const response = await fetch(url, { redirect: "manual", headers: { [LANDING_SKIP_HEADERS[0]]: "1" } });
+      const headers: Record<string, string> = { [LANDING_SKIP_HEADERS[0]]: "1" };
+      // 앞단이 저장본을 내지 않고 뒤로 넘기게 하는 표지다.
+      if (options?.live) headers["x-crossfate-live"] = "1";
+      const response = await fetch(url, { redirect: "manual", headers });
+      if (response.headers.has("x-crossfate-front-error")) return { status: response.status, frontError: true };
       return response.status;
     } catch {
       return null;
@@ -127,6 +133,7 @@ function realDeps(config: ReleaseConfig, env: Env, log: (line: string) => void):
       if (build.code !== 0) throw new Error("빌드 실패");
     },
     log,
+    front: createFrontLane({ runner, config, env, cwd: WEB_DIR, dir: defaultFrontDir() }),
     journal: createFileMigrationJournal(defaultJournalDir()),
   };
 }
@@ -324,6 +331,7 @@ export async function main(
           if (build.code !== 0) throw new Error("빌드 실패");
         },
         log: out,
+        front: createFrontLane({ runner, config, env, cwd: WEB_DIR, dir: defaultFrontDir() }),
       },
     );
     for (const line of result.report) out(line);

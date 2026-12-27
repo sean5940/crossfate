@@ -15,11 +15,26 @@ export const WATCH_MIN_REQUESTS = 6;
  */
 export const WATCH_MIN_ERRORS = 2;
 
+export interface WatchTarget {
+  path: string;
+  /** 참이면 앞단이 저장본을 내지 않고 뒤로 넘긴다. */
+  live: boolean;
+}
+
 /**
- * 감시가 돌아가며 요청하는 공개 경로다. `/result/<없는 아이디>` 는 `getReading`(D1)을 읽은 뒤 404 를 낸다.
- * 감시는 5xx 만 세므로 404 는 정상이고 D1 이 죽으면 5xx 로 드러난다.
+ * 한 바퀴에 부르는 요청이다. 앞단(`front/`)이 받는 화면은 두 번 부른다. 저장본만 보면 뒤가 죽어도 200 이기 때문이다.
+ * `/api/release-probe` 는 D1 을 한 번 읽어 200 이나 503 을 낸다. 앞단을 지나지 않는다.
  */
-export const WATCH_PATHS: readonly string[] = ["/", "/guides", "/result/release-watch-probe"];
+export const WATCH_TARGETS: readonly WatchTarget[] = [
+  { path: "/", live: true },
+  { path: "/", live: false },
+  { path: "/guides", live: true },
+  { path: "/guides", live: false },
+  { path: "/api/release-probe", live: true },
+];
+
+/** 한 바퀴에 부르는 경로다. 두 번 부르는 경로는 두 번 적힌다. */
+export const WATCH_PATHS: readonly string[] = WATCH_TARGETS.map((target) => target.path);
 
 export interface WatchSample {
   at: string;
@@ -27,14 +42,22 @@ export interface WatchSample {
   status: number | null;
 }
 
+/** 앞단을 지난 답이다. `frontError` 는 앞단이 뒤를 부르다 실패했다는 표지다. */
+export interface WatchReply {
+  status: number | null;
+  frontError: boolean;
+}
+
 /** 상태 코드를 돌려준다. 응답 없음은 null 이다. */
 export interface WatchProbe {
-  get(url: string): Promise<number | null>;
+  get(url: string, options?: { live: boolean }): Promise<number | null | WatchReply>;
 }
 
 export interface WatchResult {
   requests: number;
   serverErrors: number;
+  /** 앞단이 뒤를 부르다 실패한 답의 수다. 뒤가 던진 것이라 서버 오류에도 들어간다. 하나라도 있으면 저장본을 켜지 않는다. */
+  frontErrors: number;
   ratio: number;
   breached: boolean;
   breachedAt: string | null;
@@ -60,17 +83,20 @@ export async function watchProduction(deps: {
   const samples: WatchSample[] = [];
   const startedAt = deps.clock.now().getTime();
   let breachedAt: string | null = null;
+  let frontErrors = 0;
 
   // 시계가 sleep 에 따라 가지 않는 대역이어도 끝나도록 바퀴 수에도 상한을 둔다.
   const maxLaps = Math.ceil(WATCH_WINDOW_MS / WATCH_INTERVAL_MS);
   for (let lap = 1; ; lap += 1) {
-    for (const path of WATCH_PATHS) {
-      let status: number | null;
+    for (const { path, live } of WATCH_TARGETS) {
+      let reply: number | null | WatchReply;
       try {
-        status = await deps.probe.get(`${deps.origin}${path}`);
+        reply = await deps.probe.get(`${deps.origin}${path}`, { live });
       } catch {
-        status = null;
+        reply = null;
       }
+      if (typeof reply === "object" && reply?.frontError) frontErrors += 1;
+      const status = typeof reply === "object" ? (reply?.status ?? null) : reply;
       samples.push({ at: deps.clock.now().toISOString(), path, status });
     }
 
@@ -92,6 +118,7 @@ export async function watchProduction(deps: {
   return {
     requests: samples.length,
     serverErrors: samples.filter(isServerError).length,
+    frontErrors,
     ratio: serverErrorRatio(samples),
     breached: breachedAt !== null,
     breachedAt,
