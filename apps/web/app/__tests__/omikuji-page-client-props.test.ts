@@ -44,7 +44,10 @@ function functionPaths(props: Record<string, unknown>): string[] {
   return paths;
 }
 
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.useRealTimers();
+});
 
 describe("뽑기 페이지의 클라이언트 경계", () => {
   it.each(["ko", "en", "ja", "zh-hant", "th", "vi"])("%s 뽑기 판에 넘기는 props 에 함수가 하나도 없다", async (locale) => {
@@ -56,5 +59,14 @@ describe("뽑기 페이지의 클라이언트 경계", () => {
 
     expect(panels).toHaveLength(1);
     expect(functionPaths(panels[0]!.props as Record<string, unknown>)).toEqual([]);
+  });
+
+  it("뽑기 판에 한국 날짜를 넘기고 날이 바뀌면 판을 새로 시작한다", async () => {
+    // 세계시로는 30일이고 한국은 31일이다.
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-31T00:30:00+09:00") });
+    const [panel] = clientElements(await OmikujiPage({ params: Promise.resolve({ locale: "ko" }) }));
+
+    expect(panel?.key).toBe("2026-12-31");
+    expect(panel?.props).toMatchObject({ kstDay: "2026-12-31" });
   });
 });

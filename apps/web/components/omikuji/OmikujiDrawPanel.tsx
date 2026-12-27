@@ -164,7 +164,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
   const { boxLoading = OMIKUJI_BOX_LOADING_KO, stickNumber = stickNumberLabel(STICK_NUMBER_SLOT) } = props;
   const router = useRouter();
   const [state, dispatch] = useReducer(panelReducer, undefined, () => {
-    const { remaining, lastResultPath } = latestRemaining(props, kstDateKey(new Date()), locale);
+    const { remaining, lastResultPath } = latestRemaining(props, kstDay ?? kstDateKey(new Date()), locale);
     return initialDrawPageState(remaining, lastResultPath);
   });
   // 메뉴가 자정 전에 미리 받아 둔 화면이면 오늘 것을 다시 받는다. 화면이 판에 날짜를 `key` 로 달아 새로 시작한다.

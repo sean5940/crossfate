@@ -71,6 +71,17 @@ describe("미리 받아 둔 산통 화면", () => {
     expect(byKey("last_result_link")!.getAttribute("href")).toBe(LAST_PATH);
   });
 
+  it("기기 날짜가 하루 늦어도 뽑고 돌아오면 줄어든 횟수를 보인다", async () => {
+    const serverDay = "2027-01-01";
+    const first = open(serverDay);
+    expect(byKey("remaining")!.textContent).toBe("오늘 남은 뽑기 3번");
+    await draw(200, { status: "issued", kstDay: serverDay, drawIndex: 1, remaining: 2, resultPath: `/santong/result/${serverDay}/1`, replay: false, visit: "first" });
+    first.unmount();
+
+    open(serverDay);
+    expect(byKey("remaining")!.textContent).toBe("오늘 남은 뽑기 2번");
+  });
+
   it("어제 받은 화면이면 오늘 것을 한 번 다시 받고 새 화면이 오면 멈춘다", () => {
     const { rerender } = open("2026-12-30");
     expect(router.refresh).toHaveBeenCalledTimes(1);
