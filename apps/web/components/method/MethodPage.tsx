@@ -13,6 +13,7 @@ import { elementOf, WoodType, type GanjiLetter } from "@/components/date-tools/W
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KrIcon } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { frameCopy } from "@/components/ui/frame-copy";
+import { HangulText } from "@/components/ui/HangulText";
 import { HeadingText } from "@/components/ui/HeadingText";
 import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
@@ -70,12 +71,12 @@ function Section({ locale, id, title, children }: { locale: MethodLocale; id: st
   );
 }
 
-function Paragraphs({ texts, className = "" }: { texts: readonly string[]; className?: string }): JSX.Element {
+function Paragraphs({ locale, texts, className = "" }: { locale: MethodLocale; texts: readonly string[]; className?: string }): JSX.Element {
   return (
     <div className={`mt-3 max-w-[640px] space-y-3 ${className}`}>
       {texts.map((text) => (
         <p key={text} className={KR_BODY}>
-          {text}
+          <HangulText text={text} locale={locale} />
         </p>
       ))}
     </div>
@@ -95,14 +96,14 @@ function Fold({ title, children }: { title: string; children: ReactNode }): JSX.
   );
 }
 
-function DataTable({ labelledBy, label, heads, children }: { labelledBy?: string; label?: string; heads: readonly string[]; children: ReactNode }): JSX.Element {
+function DataTable({ locale, labelledBy, label, heads, children }: { locale: MethodLocale; labelledBy?: string; label?: string; heads: readonly string[]; children: ReactNode }): JSX.Element {
   return (
     <table aria-labelledby={labelledBy} aria-label={label} className={`${TABLE} mt-3 max-w-[640px]`}>
       <thead>
         <tr>
           {heads.map((head) => (
             <th key={head} scope="col" className={`${TABLE_HEAD} text-left`}>
-              {head}
+              <HeadingText text={head} locale={locale} />
             </th>
           ))}
         </tr>
@@ -280,10 +281,10 @@ function ClockSection({ locale, copy, screen, seoul }: { locale: MethodLocale; c
     <Section locale={locale} id="clock" title={title}>
       <div className="grid gap-x-8 gap-y-5 min-[1100px]:grid-cols-[minmax(0,1fr)_minmax(0,400px)]">
         <div className="min-w-0">
-          <Paragraphs texts={body} />
+          <Paragraphs locale={locale} texts={body} />
           <Fold title={history.title}>
             <p className={KR_BODY}>{history.lead}</p>
-            <DataTable label={history.title} heads={[history.year, history.from, history.to]}>
+            <DataTable locale={locale} label={history.title} heads={[history.year, history.from, history.to]}>
               {SUMMER_TIMES.map(({ from, to }) => (
                 <tr key={from}>
                   <RowHead>{shownYear(locale, Number(from.slice(0, 4)))}</RowHead>
@@ -310,8 +311,8 @@ function TermsSection({ locale, copy, text }: { locale: MethodLocale; copy: Meth
   const { title, body, table, after, source } = copy.terms;
   return (
     <Section locale={locale} id="terms" title={title}>
-      <Paragraphs texts={body} />
-      <DataTable label={table.when} heads={[table.when, table.year, table.month]}>
+      <Paragraphs locale={locale} texts={body} />
+      <DataTable locale={locale} label={table.when} heads={[table.when, table.year, table.month]}>
         {IPCHUN_BIRTHS.map((birth) => {
           const { year, month } = pillarsOf(birth);
           return (
@@ -323,7 +324,7 @@ function TermsSection({ locale, copy, text }: { locale: MethodLocale; copy: Meth
           );
         })}
       </DataTable>
-      <Paragraphs texts={after} />
+      <Paragraphs locale={locale} texts={after} />
       <Fold title={source.title}>
         <p className={KR_BODY}>{source.body}</p>
       </Fold>
@@ -335,8 +336,8 @@ function HoursSection({ locale, copy, screen, mine }: { locale: MethodLocale; co
   const { hours } = copy;
   return (
     <Section locale={locale} id={METHOD_HOURS_ID} title={hours.title}>
-      <Paragraphs texts={[hours.lead]} />
-      <DataTable label={hours.label} heads={[hours.name, hours.solar, ...hours.cities]}>
+      <Paragraphs locale={locale} texts={[hours.lead]} />
+      <DataTable locale={locale} label={hours.label} heads={[hours.name, hours.solar, ...hours.cities]}>
         {hourTable(HOUR_CITIES[locale]).map(({ branch, from, to, walls }, index) => {
           const here = branch === mine ? "bg-(--kr-yeonchija)! dark:bg-(--kr-jjok-night)!" : "";
           return (
@@ -372,7 +373,7 @@ function SkySection({ locale, copy, sky }: { locale: MethodLocale; copy: MethodC
   const words = copy.sky;
   return (
     <Section locale={locale} id="sky" title={words.title}>
-      <Paragraphs texts={words.body} />
+      <Paragraphs locale={locale} texts={words.body} />
       <dl className="mt-3 grid max-w-[640px] grid-cols-[repeat(3,minmax(0,1fr))] gap-[2px] bg-(--kr-seam-line) p-[2px]">
         {sky.map(({ body, degree, sign }) => (
           <div key={body} className="min-w-0 bg-(--kr-yeonssuk) px-3 py-3 dark:bg-(--kr-ssuk-night)">
@@ -382,7 +383,7 @@ function SkySection({ locale, copy, sky }: { locale: MethodLocale; copy: MethodC
           </div>
         ))}
       </dl>
-      <Paragraphs texts={words.after} />
+      <Paragraphs locale={locale} texts={words.after} />
     </Section>
   );
 }
@@ -394,10 +395,10 @@ function ResultSection({ locale, copy, seoul }: { locale: MethodLocale; copy: Me
   const { title, body, fold } = copy.result;
   return (
     <Section locale={locale} id="result" title={title}>
-      <Paragraphs texts={body} />
+      <Paragraphs locale={locale} texts={body} />
       <Fold title={fold.title}>
         <p className={KR_BODY}>{fold.question}</p>
-        <DataTable label={fold.title} heads={[fold.way, fold.score]}>
+        <DataTable locale={locale} label={fold.title} heads={[fold.way, fold.score]}>
           {seoul.question.map(({ system, score }) => (
             <tr key={system}>
               <RowHead>{systemLabel(system, locale)}</RowHead>
@@ -407,7 +408,7 @@ function ResultSection({ locale, copy, seoul }: { locale: MethodLocale; copy: Me
         </DataTable>
         <p className={`${KR_BODY} mt-3`}>{fold.split}</p>
         <p className={`${KR_BODY} mt-3`}>{fold.domains}</p>
-        <DataTable label={fold.domains} heads={[fold.domain, fold.average, fold.cut]}>
+        <DataTable locale={locale} label={fold.domains} heads={[fold.domain, fold.average, fold.cut]}>
           {seoul.domains.map(({ id, average, cut }) => (
             <tr key={id}>
               <RowHead>{domainLabel(id, locale)}</RowHead>
@@ -432,8 +433,8 @@ function ComparedSection({ locale, copy }: { locale: MethodLocale; copy: MethodC
   const words = copy.compared;
   return (
     <Section locale={locale} id="compared" title={words.title}>
-      <Paragraphs texts={[words.lead]} />
-      <DataTable labelledBy="compared-title" heads={[words.what, words.amount, words.worst]}>
+      <Paragraphs locale={locale} texts={[words.lead]} />
+      <DataTable locale={locale} labelledBy="compared-title" heads={[words.what, words.amount, words.worst]}>
         {COMPARED.map((id) => {
           const { what, source, amount, worst } = words.rows[id];
           const url = SOURCE_URL[id];
@@ -491,9 +492,13 @@ function DifferSection({ locale, copy, text }: { locale: MethodLocale; copy: Met
           <h3 id="midnight" className={`${KR_BRAND} scroll-mt-4`}>
             <HeadingText text={midnight.title} locale={locale} />
           </h3>
-          <p className={`${KR_BODY} mt-1`}>{midnight.body}</p>
-          <p className={`${KR_BODY} mt-3`}>{midnight.lead}</p>
-          <DataTable labelledBy="midnight" heads={[midnight.rule, copy.pillars.names.day, copy.pillars.names.hour]}>
+          <p className={`${KR_BODY} mt-1`}>
+            <HangulText text={midnight.body} locale={locale} />
+          </p>
+          <p className={`${KR_BODY} mt-3`}>
+            <HangulText text={midnight.lead} locale={locale} />
+          </p>
+          <DataTable locale={locale} labelledBy="midnight" heads={[midnight.rule, copy.pillars.names.day, copy.pillars.names.hour]}>
             {rows.map(({ rule, day, hour }) => (
               <tr key={rule}>
                 <RowHead className="w-[50%]">{rule}</RowHead>
@@ -507,14 +512,20 @@ function DifferSection({ locale, copy, text }: { locale: MethodLocale; copy: Met
           <h3 className={KR_BRAND}>
             <HeadingText text={zodiac.title} locale={locale} />
           </h3>
-          <p className={`${KR_BODY} mt-1`}>{zodiac.body}</p>
+          <p className={`${KR_BODY} mt-1`}>
+            <HangulText text={zodiac.body} locale={locale} />
+          </p>
         </Patch>
         <Patch tone="kr-saemosi" weave className={card}>
           <h3 className={KR_BRAND}>
             <HeadingText text={place.title} locale={locale} />
           </h3>
-          <p className={`${KR_BODY} mt-1`}>{place.body}</p>
-          <p className={`${KR_BODY} mt-3`}>{place.blank}</p>
+          <p className={`${KR_BODY} mt-1`}>
+            <HangulText text={place.body} locale={locale} />
+          </p>
+          <p className={`${KR_BODY} mt-3`}>
+            <HangulText text={place.blank} locale={locale} />
+          </p>
         </Patch>
       </div>
       <p className="mt-2 flex flex-wrap gap-x-5">
@@ -577,8 +588,8 @@ export function MethodPage({ locale }: { locale: MethodLocale }): JSX.Element {
         <ClockSection locale={locale} copy={copy} screen={screen} seoul={seoul} />
         <TermsSection locale={locale} copy={copy} text={text} />
         <Section locale={locale} id="pillars" title={pillars.title}>
-          <Paragraphs texts={pillars.body} />
-          <Paragraphs texts={pillars.after} />
+          <Paragraphs locale={locale} texts={pillars.body} />
+          <Paragraphs locale={locale} texts={pillars.after} />
           <Fold title={pillars.count.title}>
             <p className={KR_BODY}>{pillars.count.body}</p>
           </Fold>
@@ -598,7 +609,7 @@ export function MethodPage({ locale }: { locale: MethodLocale }): JSX.Element {
           </ul>
         </Section>
         <Section locale={locale} id="contact" title={contact.title}>
-          <Paragraphs texts={contact.body} />
+          <Paragraphs locale={locale} texts={contact.body} />
           <p className="mt-1">
             <Link href={legalPath(locale, "privacy")} prefetch={false} data-ux-key={key("to_privacy")} className={LINK}>
               {contact.privacy}

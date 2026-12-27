@@ -6,6 +6,7 @@ import { KR_BODY, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KrIcon, KrPiece
 import { dateWords } from "@/components/date-tools/messages";
 import { frameCopy } from "@/components/ui/frame-copy";
 import { HangulText } from "@/components/ui/HangulText";
+import { HeadingText } from "@/components/ui/HeadingText";
 import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { dateToolCopy } from "@/content/date-tools";
@@ -67,7 +68,9 @@ export function JesaFrame({ page, locale, path, title, lead = null, jumps, copy 
           <li aria-current="page">{title}</li>
         </ol>
       </nav>
-      <h1 className={KR_DISPLAY}>{title}</h1>
+      <h1 className={KR_DISPLAY}>
+        <HeadingText text={title} locale={locale} />
+      </h1>
       {lead === null ? null : (
         <p className={`${KR_BODY} ${READ} mt-1`}>
           <HangulText text={lead} locale={locale} />
@@ -92,10 +95,10 @@ export function JesaFrame({ page, locale, path, title, lead = null, jumps, copy 
 }
 
 /** 근거 표지다. 색이 아니라 글로 밝히고 묶음마다 한 번만 붙인다. */
-export function Basis({ copy = JESA_COMMON, children }: { copy?: JesaFrameCopy; children: string }): JSX.Element {
+export function Basis({ copy = JESA_COMMON, locale = "ko", children }: { copy?: JesaFrameCopy; locale?: JibangLocale; children: string }): JSX.Element {
   return (
     <p data-basis="" className={`${KR_CAPTION} mt-1 text-(--kr-text-muted)`}>
-      {copy.basis} {children}
+      {copy.basis} <HeadingText text={children} locale={locale} />
     </p>
   );
 }

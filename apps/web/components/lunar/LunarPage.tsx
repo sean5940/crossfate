@@ -9,7 +9,8 @@ import { krSeal } from "@/components/newyear/fonts";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL, KrIcon } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { frameCopy } from "@/components/ui/frame-copy";
-import { HeadingText } from "@/components/ui/HeadingText";
+import { HangulText } from "@/components/ui/HangulText";
+import { HeadingText, QuestionText } from "@/components/ui/HeadingText";
 import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch } from "@/components/ui/Patch";
@@ -83,8 +84,12 @@ function Faq({ locale, copy, vars }: { locale: LunarLocale; copy: LunarCopy; var
       <div className="border-t border-(--kr-seam-line)">
         {lunarFaq(locale).map(({ q, a, source }) => (
           <div key={q} className="border-b border-(--kr-seam-line) py-4">
-            <h3 className={`${KR_BODY} font-bold`}>{q}</h3>
-            <p className={`${KR_BODY} mt-1 max-w-[640px]`}>{fmt(a, vars)}</p>
+            <h3 className={`${KR_BODY} font-bold`}>
+              <QuestionText text={q} locale={locale} />
+            </h3>
+            <p className={`${KR_BODY} mt-1 max-w-[640px]`}>
+              <HangulText text={fmt(a, vars)} locale={locale} />
+            </p>
             {source === undefined ? null : (
               <p className={`${KR_LABEL} mt-1`}>
                 {copy.faq.source}
@@ -169,7 +174,9 @@ export function LunarPage({ locale, now }: { locale: LunarLocale; now: Date }): 
                 <h1 className={KR_LABEL}>
                   <HeadingText text={copy.heading} locale={locale} />
                 </h1>
-                <p className={KR_HEADLINE}>{fmt(leap ? copy.todayLeap : copy.today, { m: month, d: day })}</p>
+                <p className={KR_HEADLINE}>
+                  <HeadingText text={fmt(leap ? copy.todayLeap : copy.today, { m: month, d: day })} locale={locale} />
+                </p>
                 <p className={KR_CAPTION}>{fmt(copy.todayNote, { date: standalone(lunarDateWords(words, today).fullWeekday) })}</p>
               </Patch>
             }

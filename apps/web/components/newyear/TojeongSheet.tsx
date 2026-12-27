@@ -5,6 +5,7 @@ import { KR_BODY, KR_CAPTION, KR_HEADLINE, KR_LABEL, KR_SECONDARY_BUTTON, KrIcon
 import { KrFaq } from "@/components/newyear/KrFaq";
 import { fillCopy } from "@/components/newyear/newyear-copy";
 import { TojeongTables } from "@/components/newyear/TojeongTables";
+import { HangulText } from "@/components/ui/HangulText";
 import { HeadingText } from "@/components/ui/HeadingText";
 import { Link } from "@/components/ui/Link";
 import type { TojeongCopy } from "@/content/tojeong";
@@ -26,7 +27,9 @@ export function TojeongGuide({ locale, copy }: { locale: TojeongLocale; copy: To
         <h2 className={KR_HEADLINE}>
           <HeadingText text={copy.guide.title} locale={locale} />
         </h2>
-        <p className={`${KR_BODY} mt-2`}>{copy.guide.text}</p>
+        <p className={`${KR_BODY} mt-2`}>
+          <HangulText text={copy.guide.text} locale={locale} />
+        </p>
         <a href="#tojeong-table" data-ux-key={key("jump")} className={`${KR_SECONDARY_BUTTON} mt-4`}>
           {copy.guide.jump}
           <KrIcon name="down" size={20} />
@@ -52,7 +55,7 @@ export function TojeongSheet({ locale, copy, view }: { locale: TojeongLocale; co
         className={WIDE}
         uxKey={key("faq")}
         title={copy.faq.title}
-        items={copy.faq.items.map(({ q, a }) => ({ q, a: fillCopy(a, values) }))}
+        items={copy.faq.items.map(({ q, a }) => ({ q, a: <HangulText text={fillCopy(a, values)} locale={locale} /> }))}
       />
       <KrPiece className={WIDE}>
         <h2 className={KR_HEADLINE}>
@@ -87,7 +90,7 @@ function Book({ locale, copy: { book }, total }: { locale: TojeongLocale; copy: 
       <div data-ux-key={key("book")} className="mt-2 max-w-[680px] space-y-3">
         {book.paragraphs.map((text) => (
           <p key={text} className={KR_BODY}>
-            {fillCopy(text, { total: String(total) })}
+            <HangulText text={fillCopy(text, { total: String(total) })} locale={locale} />
           </p>
         ))}
       </div>
@@ -101,7 +104,7 @@ function Book({ locale, copy: { book }, total }: { locale: TojeongLocale; copy: 
               rel="noreferrer"
               className={`${KR_LABEL} inline-flex min-h-11 items-center underline decoration-1 underline-offset-4`}
             >
-              {name}
+              <HeadingText text={name} locale={locale} />
             </a>
           </li>
         ))}

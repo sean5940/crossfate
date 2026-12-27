@@ -1,5 +1,8 @@
-/** 태국어에서 떼면 안 되는 말이다. 외래어(삼재, 팔자, 설날, 토정비결)는 브라우저 사전에 없고 「새해」 는 사전이 두 낱말로 본다. */
-const THAI_KEPT_WHOLE = /(โทจองบีกยอล|ซัมแจ|ปาจื้อ|ซอลลัล|ปีใหม่)/;
+/**
+ * 태국어에서 떼면 안 되는 말이다. 외래어(토정비결, 삼재, 팔자, 설날, 지방, 제사, 성균관, 환갑, 천간 병)는 브라우저 사전에 없다.
+ * 「새해」·「날짜」·「절기」·「방콕」·「표」 는 사전이 두 낱말로 보고, 「운세 보기」 와 「저마다 다른」 은 가운데 글자에서 잘못 끊는다. 시각은 뒤의 단위와 붙든다.
+ */
+const THAI_KEPT_WHOLE = /(โทจองบีกยอล|ซัมแจ|ปาจื้อ|ซอลลัล|จีบัง|เจซา|ซองกยุนกวาน|ปีใหม่|วันที่(?: \d{1,2}(?!\d))?|ฤดูลักษณ์|กรุงเทพฯ|เปี้ย|ฮวันกับ|ตาราง|ดูดวง|คนละอย่าง|\d{1,2}\.\d{2} น\.)/;
 
 /**
  * 제목이나 문단에 그릴 글이다. 태국어의 그런 말만 한 줄에 붙들고 글자는 그대로 둔다.
@@ -14,4 +17,11 @@ export function HeadingText({ text, locale }: { text: string; locale: string }) 
       </span>
     ),
   );
+}
+
+/** 묻는 제목이다. 번체는 낱말 사이에 빈칸이 없어 아무 글자에서나 줄이 바뀐다. 쉼표로 나뉜 마디를 먼저 붙들고 한 마디가 칸보다 길 때만 안에서 끊는다. */
+export function QuestionText({ text, locale }: { text: string; locale: string }) {
+  if (locale !== "zh-hant") return <HeadingText text={text} locale={locale} />;
+  const clauses = text.split(/(?<=\uff0c)/);
+  return clauses.length === 1 ? text : clauses.map((clause) => <span key={clause} className="inline-block">{clause}</span>);
 }

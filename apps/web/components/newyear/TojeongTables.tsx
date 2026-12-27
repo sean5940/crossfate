@@ -54,7 +54,9 @@ export function TojeongTables({
         <h2 className={KR_HEADLINE}>
           <HeadingText text={copy.title} locale={locale} />
         </h2>
-        <p className={`${KR_BODY} mt-2 max-w-[640px] print:text-[12px] print:leading-[18px]`}>{fill(copy.lead, { year: bornYear, month: born.month, day: born.day })}</p>
+        <p className={`${KR_BODY} mt-2 max-w-[640px] print:text-[12px] print:leading-[18px]`}>
+          <HeadingText text={fill(copy.lead, { year: bornYear, month: born.month, day: born.day })} locale={locale} />
+        </p>
 
         <div className="mt-6 grid gap-8 min-[1100px]:grid-cols-2 min-[1100px]:gap-x-10 print:mt-3 print:grid-cols-[minmax(0,8fr)_minmax(0,5fr)] print:gap-x-6 print:gap-y-2">
           <Step

@@ -23,7 +23,9 @@ export function TojeongHead({ locale, copy, view }: { locale: NewyearLocale; cop
           <h1 className={`${KR_DISPLAY} kr-hero-title text-balance`}>
             <HeadingText text={copy.heading} locale={locale} />
           </h1>
-          <p className={`${KR_BODY} mt-1`}>{copy.lead}</p>
+          <p className={`${KR_BODY} mt-1`}>
+            <HeadingText text={copy.lead} locale={locale} />
+          </p>
         </div>
         <GuaDigits
           label={fillCopy(copy.digitsLabel, { key: gua.key })}
