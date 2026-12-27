@@ -126,6 +126,20 @@ describe("낱말 사이를 띄지 않는 언어의 줄 나누기", () => {
     }
   });
 
+  it("겹쳐 쓴 느낌표는 앞 문장과 한 줄에 있고 문장 사이에서만 줄을 바꾼다", () => {
+    const linesIn = (locale: "zh-hant" | "ja", text: string) => fitCardText(markBreaks(locale, text), BOX.width, BOX.height).lines;
+    expect(linesIn("zh-hant", "\u65b0\u5e74\u5feb\u6a02！！")).toHaveLength(1);
+    expect(linesIn("zh-hant", "\u4f60\u9084\u597d\u55ce？！")).toHaveLength(1);
+    expect(linesIn("zh-hant", "\u795d\u60a8\u65b0\u5e74\u5feb\u6a02！！\u8eab\u9ad4\u5065\u5eb7！")).toEqual(["\u795d\u60a8\u65b0\u5e74\u5feb\u6a02！！", "\u8eab\u9ad4\u5065\u5eb7！"]);
+    expect(linesIn("ja", "おめでとう！！")).toHaveLength(1);
+  });
+
+  it("태국어의 되풀이 부호를 붙여 써도 앞 낱말이 갈리지 않고 여는 부호는 뒤 낱말에 붙는다", () => {
+    expect(markBreaks("th", "ขอให้มีความสุขมากๆสุขภาพแข็งแรง").split(BREAK)).toEqual(expect.arrayContaining(["สุข", "มากๆ", "สุขภาพ"]));
+    expect(markBreaks("th", "แข็งแรงมากๆๆ").split(BREAK).at(-1)).toBe("มากๆๆ");
+    for (const piece of markBreaks("th", "สุขภาพแข็งแรง(ทุกคน)").split(BREAK)) expect(piece).not.toMatch(NOT_LAST);
+  });
+
   it("낱말 사전이 없는 브라우저에서도 태국어의 모음과 부호를 떼지 않는다", () => {
     vi.stubGlobal("Intl", { ...Intl, Segmenter: undefined });
     try {

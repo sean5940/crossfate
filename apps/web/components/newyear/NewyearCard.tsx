@@ -105,7 +105,7 @@ export function NewyearCard({
   const noAnimal = linked.anyone === true && picked.slug === undefined;
   // 띠를 고르지 않았으면 그림만 올해의 양이고 어느 칸도 고른 것으로 보이지 않는다.
   const chosen = noAnimal ? null : slug;
-  const scene = cardScene(style, { hello: copy.hello[to], text: markBreaks(locale, draft ?? ready), name, seal: [copy.seal[0] ?? "", copy.seal[1] ?? ""], address });
+  const scene = cardScene(style, { hello: copy.hello[to], text: markBreaks(locale, draft === null ? ready : withoutBreaks(draft)), name, seal: [copy.seal[0] ?? "", copy.seal[1] ?? ""], address });
   const dollSrc = kitImageSrc(animal.asset, 720);
 
   useEffect(() => () => {

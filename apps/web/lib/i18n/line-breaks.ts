@@ -7,13 +7,20 @@ export const NOT_LAST = /[\p{Ps}\p{Pi}]$/u;
 
 export const HAS_THAI = /[\u0e01-\u0e4e]/;
 
-/** 태국어를 낱말로 나눈다. 앞말에 붙는 부호(\u0e46, \u0e2f)와 닫는 부호는 떼지 않는다. 사전이 기기마다 달라 서버가 그리는 글에는 쓰지 않는다. 사전이 없는 브라우저에서는 null 이다. */
+/** 태국어를 낱말로 나눈다. 앞말에 붙는 부호(\u0e46, \u0e2f)와 닫는 부호는 앞에, 여는 부호는 뒤에 붙인다. 사전이 기기마다 달라 서버가 그리는 글에는 쓰지 않는다. 사전이 없는 브라우저에서는 null 이다. */
 export function thaiWords(text: string): string[] | null {
   if (typeof Intl.Segmenter !== "function") return null;
+  const dictionary = new Intl.Segmenter("th", { granularity: "word" });
   const words: string[] = [];
-  for (const { segment } of new Intl.Segmenter("th", { granularity: "word" }).segment(text)) {
-    if (words.length > 0 && (/^[\u0e46\u0e2f]/.test(segment) || NOT_FIRST.test(segment))) words.push((words.pop() ?? "") + segment);
-    else words.push(segment);
+  const add = (piece: string) => {
+    const last = words.at(-1);
+    if (last !== undefined && (/^[\u0e46\u0e2f]/.test(piece) || NOT_FIRST.test(piece) || NOT_LAST.test(last))) words[words.length - 1] = last + piece;
+    else words.push(piece);
+  };
+  // 되풀이 부호를 붙여 쓴 글을 통째로 넘기면 사전이 그 앞의 낱말을 엉뚱한 데서 자른다.
+  for (const part of text.split(/(\u0e46+)/)) {
+    if (part.startsWith("\u0e46")) add(part);
+    else for (const { segment } of dictionary.segment(part)) add(segment);
   }
   return words;
 }

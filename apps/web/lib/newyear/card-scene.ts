@@ -197,10 +197,10 @@ export function balanced(paragraph: string, max: number): string[] {
 const TEXT_SIZES = [56, 52, 48, 45, 42, 40, 38, 36] as const;
 const LEADING = 1.5;
 
-/** 글을 칸에 맞게 나누고 들어가는 것 가운데 가장 큰 글자를 고른다. 될 수 있으면 문장마다 줄을 바꾼다. */
+/** 글을 칸에 맞게 나누고 들어가는 것 가운데 가장 큰 글자를 고른다. 될 수 있으면 문장마다 줄을 바꾼다. 겹쳐 쓴 부호는 떼지 않는다. */
 export function fitCardText(text: string, width: number, height: number): { size: number; lines: string[] } {
   const written = text.trim();
-  const bySentence = written.replace(/([.!?])\s+|([。！？])(?=[^」』）\s])/g, "$1$2\n");
+  const bySentence = written.replace(/([.!?])\s+|([。！？])(?=[^。！？!?…～」』）\s])/g, "$1$2\n");
   const flat = written.replace(/\s+/g, " ");
   let last = { size: 36, lines: [] as string[] };
   for (const size of TEXT_SIZES) {
