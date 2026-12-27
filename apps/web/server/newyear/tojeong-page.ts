@@ -1,12 +1,14 @@
 /** 토정비결 조견표 쪽이 그리는 숫자와 이어지는 길이다. 숫자는 모두 엔진이 내고 글에는 자리만 있다. 서버에서만 부른다. */
 import { ALL_GUA_KEYS, computeTojeongGua, tojeongTable, type GuaBasis, type GuaNumber, type TojeongTable } from "@crossfate/engines";
 
+import type { NewyearLocale } from "@/i18n/newyear-locales";
 import type { TojeongLocale } from "@/i18n/tojeong-locales";
 import { publicPageHeading } from "@/server/seo/page-seo";
 import { findPublicPage } from "@/server/seo/public-pages";
 
 import { NEWYEAR_INPUT_YEAR_RANGE, NEWYEAR_TARGET_YEAR } from "./constants";
 import { tojeongPath } from "./paths";
+import { shownYear } from "./shown-year";
 
 /** 표를 따라가며 보여 주는 지어낸 생일이다(음력). */
 export const TOJEONG_EXAMPLE = { year: 1988, month: 3, day: 15 } as const;
@@ -77,13 +79,13 @@ export function tojeongPageView(): TojeongPageView {
 }
 
 /** 「자주 묻는 것」 의 빈 자리를 채우는 값이다. `month`·`day` 는 그해 설날이다. */
-export function tojeongFaqValues({ table, yearly }: TojeongPageView): Record<string, string> {
+export function tojeongFaqValues(locale: NewyearLocale, { table, yearly }: TojeongPageView): Record<string, string> {
   const seollal = table.months[0]?.first;
   if (seollal === undefined) throw new Error("조견표에 음력 1월이 없다");
   return {
-    before: String(yearly.before),
+    before: String(shownYear(locale, yearly.before)),
     beforeKey: yearly.beforeKey,
-    after: String(yearly.after),
+    after: String(shownYear(locale, yearly.after)),
     afterKey: yearly.afterKey,
     month: String(seollal.month),
     day: String(seollal.day),

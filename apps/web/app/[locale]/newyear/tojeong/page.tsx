@@ -46,10 +46,10 @@ export default async function TojeongPage({ params }: { params: Params }): Promi
         consent={consentCopy && { copy: consentCopy, policyHref: privacyPolicyHref(locale) }}
         dateOnly
         backHref={newyearInputPath(locale)}
-        head={<TojeongHead copy={copy} view={view} />}
+        head={<TojeongHead locale={locale} copy={copy} view={view} />}
         lead={null}
         note={null}
-        aside={<TojeongGuide copy={copy} />}
+        aside={<TojeongGuide locale={locale} copy={copy} />}
       />
       <TojeongSheet locale={locale} copy={copy} view={view} />
     </NewyearFrame>

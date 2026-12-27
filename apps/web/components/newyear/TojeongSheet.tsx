@@ -5,6 +5,7 @@ import { KR_BODY, KR_CAPTION, KR_HEADLINE, KR_LABEL, KR_SECONDARY_BUTTON, KrIcon
 import { KrFaq } from "@/components/newyear/KrFaq";
 import { fillCopy } from "@/components/newyear/newyear-copy";
 import { TojeongTables } from "@/components/newyear/TojeongTables";
+import { HeadingText } from "@/components/ui/HeadingText";
 import { Link } from "@/components/ui/Link";
 import type { TojeongCopy } from "@/content/tojeong";
 import type { TojeongLocale } from "@/i18n/tojeong-locales";
@@ -18,11 +19,13 @@ const SOURCE_URLS = ["https://encykorea.aks.ac.kr/Article/E0059207", "https://en
 const WIDE = "mt-0.5 min-[1100px]:max-w-[936px]";
 
 /** 폼 옆 조각이다. 번호가 어떻게 생기는지와 글을 누가 지었는지 말하고 표로 내려보낸다. */
-export function TojeongGuide({ copy }: { copy: TojeongCopy }): JSX.Element {
+export function TojeongGuide({ locale, copy }: { locale: TojeongLocale; copy: TojeongCopy }): JSX.Element {
   return (
     <aside className="grid gap-0.5">
       <KrPiece tone="ssuk" as="div">
-        <h2 className={KR_HEADLINE}>{copy.guide.title}</h2>
+        <h2 className={KR_HEADLINE}>
+          <HeadingText text={copy.guide.title} locale={locale} />
+        </h2>
         <p className={`${KR_BODY} mt-2`}>{copy.guide.text}</p>
         <a href="#tojeong-table" data-ux-key={key("jump")} className={`${KR_SECONDARY_BUTTON} mt-4`}>
           {copy.guide.jump}
@@ -37,9 +40,9 @@ export function TojeongGuide({ copy }: { copy: TojeongCopy }): JSX.Element {
 }
 
 export function TojeongSheet({ locale, copy, view }: { locale: TojeongLocale; copy: TojeongCopy; view: TojeongPageView }): JSX.Element {
-  const book = <Book copy={copy} total={view.total} />;
-  const tables = <TojeongTables copy={copy} view={view} printUrl={tojeongPrintUrl(locale)} className={WIDE} />;
-  const values = tojeongFaqValues(view);
+  const book = <Book locale={locale} copy={copy} total={view.total} />;
+  const tables = <TojeongTables locale={locale} copy={copy} view={view} printUrl={tojeongPrintUrl(locale)} className={WIDE} />;
+  const values = tojeongFaqValues(locale, view);
   return (
     <>
       {/* 한국 밖 독자는 책이 무엇인지부터 알아야 표를 읽는다. */}
@@ -52,7 +55,9 @@ export function TojeongSheet({ locale, copy, view }: { locale: TojeongLocale; co
         items={copy.faq.items.map(({ q, a }) => ({ q, a: fillCopy(a, values) }))}
       />
       <KrPiece className={WIDE}>
-        <h2 className={KR_HEADLINE}>{copy.more}</h2>
+        <h2 className={KR_HEADLINE}>
+          <HeadingText text={copy.more} locale={locale} />
+        </h2>
         <ul className="mt-2">
           {tojeongMoreLinks(locale).map(({ name, href, label }) => (
             <li key={name} className="border-t border-(--kr-seam-line)">
@@ -73,10 +78,12 @@ export function TojeongSheet({ locale, copy, view }: { locale: TojeongLocale; co
   );
 }
 
-function Book({ copy: { book }, total }: { copy: TojeongCopy; total: number }): JSX.Element {
+function Book({ locale, copy: { book }, total }: { locale: TojeongLocale; copy: TojeongCopy; total: number }): JSX.Element {
   return (
     <KrPiece tone="jjok" className={WIDE}>
-      <h2 className={KR_HEADLINE}>{book.title}</h2>
+      <h2 className={KR_HEADLINE}>
+        <HeadingText text={book.title} locale={locale} />
+      </h2>
       <div data-ux-key={key("book")} className="mt-2 max-w-[680px] space-y-3">
         {book.paragraphs.map((text) => (
           <p key={text} className={KR_BODY}>
