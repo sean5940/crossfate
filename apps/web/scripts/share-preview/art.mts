@@ -321,6 +321,9 @@ function rows(cells: readonly Box[], tones: readonly KrColorToken[], columns: nu
 
 const QUILT: readonly KrColorToken[] = ["kr-chija", "kr-yeonjjok", "kr-yeonssuk", "kr-chija-mid"];
 
+/** resvg 는 성조 부호 뒤의 모음 U+0E33 을 풀어 그리면서 앞 글자에 겹친다(\u0e19\u0e49\u0e33). 동그라미, 성조 부호, 막대로 미리 풀어 적으면 모양이 같고 겹치지 않는다. */
+const plainSaraAm = (text: string): string => text.replace(/([\u0e48-\u0e4b]?)\u0e33/g, "\u0e4d$1\u0e32");
+
 /**
  * 이름 카드 한 장을 통째로 놓는다. 글은 그 언어 공유 그림의 글꼴로 쓴다.
  * 도구 화면의 조각보 카드와 같은 그림이라 눌렀을 때 같은 물건이 보인다.
@@ -332,7 +335,7 @@ async function nameCard({ id, locale }: Extract<ShareArt, { kind: "name" }>, fon
   const { art, texts } = drawCard("jogak", cardNameOf(name, locale, koreanNameTexts(locale), glyphs), words, "og");
   const lines = texts.map(
     ({ x, y, size, color, anchor, text }) =>
-      `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" font-family="${family}" fill="${COLOR[color]}" text-anchor="${anchor}">${text.replaceAll("&", "&amp;")}</text>`,
+      `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" font-family="${family}" fill="${COLOR[color]}" text-anchor="${anchor}">${plainSaraAm(text).replaceAll("&", "&amp;")}</text>`,
   );
   const picture = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CARD.width} ${CARD.height}">${art}${lines.join("")}</svg>`;
   const height = ART_HEIGHT - 28;

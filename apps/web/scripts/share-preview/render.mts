@@ -202,7 +202,7 @@ function glyphsOf(cards: readonly ShareCardFile[], locale: SiteLocale): string {
 }
 
 function labelOf({ art }: ShareCard): string {
-  // 태국어 이름 카드의 로마자와 주소는 영어 글꼴로 그린다(`art.mts`). 이 글자들 때문에 글꼴을 새로 받지 않는다.
+  // 태국어 이름 카드의 로마자와 주소는 다른 글꼴로 그린다(`art.mts`). 이 글자들 때문에 글꼴을 새로 받지 않는다.
   if (art.kind === "name") return art.words.join("").replace(art.locale === "th" ? /[!-~]/g : "", "");
   if (art.kind === "feast") return [...art.tiers.flatMap(({ name, age }) => [name, age]), art.basis].join("");
   if (art.kind === "sixty") return art.names.join("");
