@@ -5,7 +5,6 @@ import { CONSONANTS, jamoStrokes, STROKE_WAYS, VOWELS_BY_STROKES } from "@crossf
 
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { KrFaq } from "@/components/newyear/KrFaq";
-import { HangulText } from "@/components/ui/HangulText";
 import { Link } from "@/components/ui/Link";
 import { NAME_MATCH_MEMOIRS, nameMatchCopy, STROKE_ANSWER_URL, type NameMatchCopy } from "@/content/name-match";
 import { fmt } from "@/i18n/format";
@@ -13,6 +12,7 @@ import type { NameMatchLocale } from "@/i18n/name-match-locales";
 import { birthMatchHref } from "@/lib/pair-match/href";
 import { findPublicPage } from "@/server/seo/public-pages";
 
+import { HeldText } from "./HeldText";
 import { nameKey } from "./keys";
 
 const LINK = `${KR_LABEL} inline-flex min-h-11 items-center underline underline-offset-4`;
@@ -21,8 +21,8 @@ const READ = "max-w-[680px]";
 /** 설명 글 속 한글에 한국어라고 다는 언어다. 영어와 일본어 화면은 앞서 연 대로 둔다. */
 const MARKED: readonly string[] = ["zh-hant", "th"];
 
-/** 글 속 한글과 낱자에 `lang="ko"` 를 단다. */
-const Marked = ({ text, locale }: { text: string; locale: NameMatchLocale }): JSX.Element => <HangulText text={text} locale={MARKED.includes(locale) ? locale : "ko"} jamo />;
+/** 설명 글 한 토막이다. 태국어 낱말을 붙들고 글 속 한글과 낱자에 `lang="ko"` 를 단다. */
+const Marked = ({ text, locale }: { text: string; locale: NameMatchLocale }): JSX.Element => <HeldText text={text} marked={MARKED.includes(locale)} />;
 
 export function NameMatchGuide({ locale, copy }: { locale: NameMatchLocale; copy: NameMatchCopy["guide"] }): JSX.Element {
   const { how, why, faq } = copy;

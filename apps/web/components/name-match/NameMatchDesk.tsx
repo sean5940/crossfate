@@ -20,6 +20,7 @@ import { guessName, HANGUL_LOADERS, shownName, type GuessFault, type ToHangul } 
 import { blankCells, cellsOf, fill, personOf, sumLine, type Person } from "@/lib/name-match/words";
 
 import { HangulPicks } from "./HangulPicks";
+import { HeldText } from "./HeldText";
 import { nameKey } from "./keys";
 import { NameBoard } from "./NameBoard";
 import { NameResult } from "./NameResult";
@@ -216,7 +217,7 @@ export function NameMatchDesk({
   return (
     <div ref={root}>
       <div data-name-wait="">
-        <h1 className={KR_DISPLAY}>{sent === null ? copy.title : desk.sentTitle}</h1>
+        <h1 className={KR_DISPLAY}>{sent === null ? copy.title : <HeldText text={desk.sentTitle} />}</h1>
         <p className={`${KR_BODY} mt-1`}>{sent === null ? desk.lead : desk.sentLead}</p>
       </div>
       <div className={`${DESK_COLUMNS} mt-4`}>
@@ -270,7 +271,7 @@ function Example({ copy, names }: { copy: NameMatchDeskCopy; names: readonly [st
   const back = matchStrokes(second.strokes, first.strokes).percent;
   return (
     <figure>
-      <figcaption className={`${KR_LABEL} name-match-example mb-2`}>{desk.example}</figcaption>
+      <figcaption className={`${KR_LABEL} name-match-example mb-2`}><HeldText text={desk.example} /></figcaption>
       <NameBoard
         cells={cellsOf(first, second)}
         below={rows.slice(1)}
