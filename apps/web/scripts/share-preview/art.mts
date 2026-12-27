@@ -322,7 +322,7 @@ function rows(cells: readonly Box[], tones: readonly KrColorToken[], columns: nu
 const QUILT: readonly KrColorToken[] = ["kr-chija", "kr-yeonjjok", "kr-yeonssuk", "kr-chija-mid"];
 
 /** resvg 는 성조 부호 뒤의 모음 U+0E33 을 풀어 그리면서 앞 글자에 겹친다(\u0e19\u0e49\u0e33). 동그라미, 성조 부호, 막대로 미리 풀어 적으면 모양이 같고 겹치지 않는다. */
-const plainSaraAm = (text: string): string => text.replace(/([\u0e48-\u0e4b]?)\u0e33/g, "\u0e4d$1\u0e32");
+export const plainSaraAm = (text: string): string => text.replace(/([\u0e48-\u0e4b]?)\u0e33/g, "\u0e4d$1\u0e32");
 
 /**
  * 이름 카드 한 장을 통째로 놓는다. 글은 그 언어 공유 그림의 글꼴로 쓴다.
