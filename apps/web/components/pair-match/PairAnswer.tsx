@@ -183,9 +183,11 @@ export function PairAnswer({
         <Button variant="secondary" href={inviteHref} uxKey={pairKey("invite")} className="mt-3">
           {copy.next.invite}
         </Button>
-        <p className={`${KR_CAPTION} mt-2 text-(--kr-text-muted)`}>{copy.next.inviteNote}</p>
+        <p className={`${KR_CAPTION} mt-2 text-(--kr-text-muted)`}>
+          <PairText text={copy.next.inviteNote} locale={locale} />
+        </p>
         <p data-ux-key={pairKey("kept")} className={`${KR_LABEL} mt-5`}>
-          {copy.next.kept}
+          <PairText text={copy.next.kept} locale={locale} />
         </p>
       </div>
     </div>

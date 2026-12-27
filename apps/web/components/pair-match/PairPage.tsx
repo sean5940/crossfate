@@ -86,7 +86,9 @@ function Examples({ locale, copy, tool }: { locale: MatchPageLocale; copy: PairC
               <PairPaper>
                 <PairFace copy={tool} names={[a, b]} reading={reading} />
               </PairPaper>
-              <p className={`${KR_CAPTION} mt-2 text-(--kr-text-muted)`}>{fmt(examples.born, { a, b, dateA: dateText(locale, dateA), dateB: dateText(locale, dateB) })}</p>
+              <p className={`${KR_CAPTION} mt-2 text-(--kr-text-muted)`}>
+                <PairText text={fmt(examples.born, { a, b, dateA: dateText(locale, dateA), dateB: dateText(locale, dateB) })} locale={locale} />
+              </p>
               {body.map((text) => (
                 <p key={text} className={`${KR_BODY} mt-3`}>
                   <PairText text={text} locale={locale} />
@@ -95,7 +97,9 @@ function Examples({ locale, copy, tool }: { locale: MatchPageLocale; copy: PairC
               {sum === "" ? null : (
                 <>
                   <h4 className={`${KR_LABEL} mt-4 font-bold!`}>{examples.sumTitle}</h4>
-                  <p className={`${KR_LABEL} mt-1`}>{sum}</p>
+                  <p className={`${KR_LABEL} mt-1`}>
+                    <PairText text={sum} locale={locale} />
+                  </p>
                 </>
               )}
             </article>

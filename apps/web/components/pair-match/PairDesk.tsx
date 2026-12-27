@@ -43,6 +43,12 @@ function emptyDesk(born: BornDefault): Desk {
 
 const NO_ERRORS: Readonly<Record<Seat, PairErrors>> = { me: {}, other: {} };
 const SEATS = ["me", "other"] as const;
+
+/** 다 친 날짜로 읽히지만 한 글자가 더 올 수 있다. 구분자 뒤의 날 한 자리와, 번체에서 날부터 친 2010년대 생일(`0801201`)이 민국 해로 읽히는 때다. */
+function mayGrow(value: string, locale: MatchPageLocale): boolean {
+  return /\D\d$/.test(value) || (locale === "zh-hant" && /^(?:0[1-9]|[12]\d|3[01])(?:0[1-9]|1[0-2])20[12]$/.test(value));
+}
+
 const TEXT_BUTTON = `${KR_LABEL} inline-flex min-h-11 cursor-pointer items-center underline underline-offset-4`;
 
 /**
@@ -103,7 +109,7 @@ export function PairDesk({
     // 불기와 민국 해는 서기로 바꾼 뒤에 다 찼는지 본다. 한국어의 여섯 자리는 치는 도중인지 알 수 없어 칸을 떠날 때 푼다.
     const western = locale === "ko" ? value : toWesternBirthDate(value, locale, new Date());
     // 다 찬 첫 칸에서 한 번만 넘긴다. 고치러 돌아온 사람은 그 칸에 머문다.
-    const jump = seat === "me" && !moved.current && drafts.other.date === "" && value.length > drafts.me.date.length && isCompleteBirthDate(western);
+    const jump = seat === "me" && !moved.current && drafts.other.date === "" && value.length > drafts.me.date.length && isCompleteBirthDate(western) && !mayGrow(value, locale);
     change(seat, { date: jump ? formatBirthDate(western) : value });
     if (!jump) return;
     moved.current = true;

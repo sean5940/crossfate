@@ -386,10 +386,14 @@ describe("번체와 태국어 화면", () => {
   });
 
   it.each([
-    ["th", "25330207"],
-    ["zh-hant", "0790207"],
-    ["zh-hant", "19900207"],
-  ] as const)("%s 에서 %s 를 다 치면 서기로 보이고 다음 칸으로 넘어간다", (locale, value) => {
+    ["th", "25330207", "1990.02.07"],
+    ["zh-hant", "0790207", "1990.02.07"],
+    ["zh-hant", "19900207", "1990.02.07"],
+    // 일곱째 글자까지는 민국 80년 12월 1일로도 읽힌다.
+    ["zh-hant", "08012010", "2010.01.08"],
+    // 날의 첫 글자까지는 1일로도 읽힌다.
+    ["ko", "1990/2/15", "1990.02.15"],
+  ] as const)("%s 에서 %s 를 다 치면 서기로 보이고 다음 칸으로 넘어간다", (locale, value, shown) => {
     render(page(locale, "TW"));
     if (find("edit") !== null) fireEvent.click(byKey("edit"));
     type("me_date", "");
@@ -403,7 +407,19 @@ describe("번체와 태국어 화면", () => {
     }
     type("me_date", value);
     expect(document.activeElement).toBe(byKey("other_date"));
-    expect(byKey("me_date").value).toBe("1990.02.07");
+    expect(byKey("me_date").value).toBe(shown);
+  });
+
+  it("태국어 낱말 사전이 가운데를 끊는 말은 본문 어디서나 한 줄에 붙든다", async () => {
+    geo();
+    await read("th", "TH", MINE, OTHER);
+    const split = /บันทึก|กาอน|นูรี|มารู|แฮโซล/;
+    const loose = [...document.querySelectorAll("main p")].flatMap((line) => {
+      const rest = line.cloneNode(true) as HTMLElement;
+      for (const held of rest.querySelectorAll(".whitespace-nowrap, .sr-only")) held.remove();
+      return !line.classList.contains("sr-only") && split.test(rest.textContent ?? "") ? [rest.textContent] : [];
+    });
+    expect(loose).toEqual([]);
   });
 
   it("번체는 음력을 태어난 나라의 달력으로 읽고 태국어에는 음력 칸이 없다", async () => {
