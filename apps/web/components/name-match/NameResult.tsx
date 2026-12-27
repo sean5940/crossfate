@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import type { NameMatchDeskCopy } from "@/content/name-match";
 import { bandOf, cellsOf, fill, jamoText, nameTag, sumLine, type Person } from "@/lib/name-match/words";
 
+import { HeldText } from "./HeldText";
 import { nameKey } from "./keys";
 import { NameBoard } from "./NameBoard";
 import { DESK_COLUMNS, SideText, SumBelow } from "./parts";
@@ -102,8 +103,8 @@ export function NameResult({
         <div className="min-w-0">
           <div role="status">
             <p className={KR_READING}>
-              <span className="sr-only">{percent}%. </span>
-              {line}
+              <span className="sr-only">{`${fill(result.read, { percent })} `}</span>
+              <HeldText text={line} />
             </p>
           </div>
           <p className={`${KR_CAPTION} mt-1 text-(--kr-text-muted)`}>{result.play}</p>
@@ -128,7 +129,7 @@ export function NameResult({
         </a>
       ) : null}
       <div className="mt-6 max-w-[480px]">
-        <p className={KR_BODY}>{result.birthNote}</p>
+        <p className={KR_BODY}><HeldText text={result.birthNote} /></p>
         <Button variant="secondary" href={birthHref} uxKey={nameKey("birth")} className="mt-3">
           {result.birth}
         </Button>

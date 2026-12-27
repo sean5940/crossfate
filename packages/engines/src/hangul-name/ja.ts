@@ -5,6 +5,7 @@
  */
 import { withTail } from "./compose";
 import { givenOfKana, KOREAN_SYLLABLES, looksKoreanKana, surnameOfKana } from "./korean-kana";
+import { storyOfKana } from "./old-story";
 
 /** 첫머리와 가운데의 소리가 다른 글자다. */
 const HEAD: Readonly<Record<string, string>> = {
@@ -151,6 +152,8 @@ function fullName([first, last]: readonly [string, string]): Kana[] {
 export function readKana(typed: string): KanaGuess | null {
   const words = wordsOf(typed);
   if (words.length === 0 || words.some((word) => !/^[\u3041-\u3096ー]+$/.test(word))) return null;
+  const told = storyOfKana(words);
+  if (told !== undefined) return { options: [told], by: ["korean"] };
   const whole = words.length === 1 ? readWord(words[0]!) : words.length === 2 ? fullName([words[0]!, words[1]!]) : [];
   const moved = hangulOfKana(typed);
   const all: Kana[] = whole.length > 0 || moved === null ? whole : [{ hangul: moved, by: "list" }];

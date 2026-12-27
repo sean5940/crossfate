@@ -6,6 +6,7 @@ import { matchNames, STROKE_WAYS } from "@crossfate/engines/name-match";
 import { KR_BRAND, KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
 import type { NameMatchDeskCopy } from "@/content/name-match";
 
+import { HeadText } from "./HeldText";
 import { nameKey } from "./keys";
 
 export function WaysTable({
@@ -35,7 +36,7 @@ export function WaysTable({
             </th>
             {heads.map((head, at) => (
               <th key={at} scope="col" className={`${KR_CAPTION} border-b-2 border-(--kr-text) px-1 py-2 font-bold break-words`}>
-                {head}
+                <HeadText text={head} />
               </th>
             ))}
           </tr>

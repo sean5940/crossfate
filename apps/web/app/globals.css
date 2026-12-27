@@ -584,6 +584,10 @@ html:lang(zh-Hant) {
   --kr-font-serif: "Songti TC", "Noto Serif TC", "PMingLiU", serif;
   --kr-font-sans: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
 }
+/* 이름 궁합의 한글은 번체와 태국어에서도 한국 판의 글꼴로 그린다. 핵심 벌에 없는 한글은 나머지 벌이 맡는다. */
+html:lang(zh-Hant) .name-match-hangul {
+  --kr-font-serif: var(--kr-font-hangul), krSerifRest, "Songti TC", "Noto Serif TC", "PMingLiU", serif;
+}
 /*
  * 아이폰과 맥의 태국 글꼴(Thonburi)은 줄이 바뀌지 않는 빈칸을 보통 빈칸의 두 배로 그린다.
  * 반복 부호 앞이 벌어져 보이지 않게 그 빈칸만 기기에 있는 다른 글꼴로 그린다. 그 글꼴이 없는 기기는 자기 글꼴을 쓴다.
@@ -597,6 +601,9 @@ html:lang(zh-Hant) {
 html:lang(th) {
   --kr-font-serif: "Thai Gap", "Noto Serif Thai", "Thonburi", "Leelawadee UI", serif;
   --kr-font-sans: "Thai Gap", "Thonburi", "Leelawadee UI", "Noto Sans Thai", sans-serif;
+}
+html:lang(th) .name-match-hangul {
+  --kr-font-serif: "Thai Gap", var(--kr-font-hangul), krSerifRest, "Noto Serif Thai", "Thonburi", "Leelawadee UI", serif;
 }
 html:lang(vi) {
   --kr-font-serif: "Noto Serif", Georgia, "Times New Roman", serif;

@@ -20,6 +20,7 @@ import { guessName, HANGUL_LOADERS, shownName, type GuessFault, type ToHangul } 
 import { blankCells, cellsOf, fill, personOf, sumLine, type Person } from "@/lib/name-match/words";
 
 import { HangulPicks } from "./HangulPicks";
+import { HeldText } from "./HeldText";
 import { nameKey } from "./keys";
 import { NameBoard } from "./NameBoard";
 import { NameResult } from "./NameResult";
@@ -129,7 +130,7 @@ export function NameMatchDesk({
       setToHangul(() => reader);
     }
     const person = (seat: Seat): Person | GuessFault => {
-      const guess = guessName(typed[seat], reader);
+      const guess = guessName(typed[seat], reader, locale);
       if (!guess.ok) return guess.fault;
       const hangul = guess.options[picked[seat]] ?? guess.options[0]!;
       return personOf(hangul, shownName(typed[seat], hangul));
@@ -172,7 +173,7 @@ export function NameMatchDesk({
     );
   }
 
-  const guesses = { mine: guessName(settled.mine, toHangul), yours: guessName(settled.yours, toHangul) };
+  const guesses = { mine: guessName(settled.mine, toHangul, locale), yours: guessName(settled.yours, toHangul, locale) };
   const mineHangul = guesses.mine.ok ? (guesses.mine.options[picked.mine] ?? guesses.mine.options[0]!) : null;
   /** 옮기는 자료를 받는 동안에는 틀렸다고 하지 않는다. */
   const waitingFor = (seat: Seat) => fault?.seat === seat || (load !== null && toHangul === null && !guesses[seat].ok);
@@ -216,7 +217,7 @@ export function NameMatchDesk({
   return (
     <div ref={root}>
       <div data-name-wait="">
-        <h1 className={KR_DISPLAY}>{sent === null ? copy.title : desk.sentTitle}</h1>
+        <h1 className={KR_DISPLAY}>{sent === null ? copy.title : <HeldText text={desk.sentTitle} />}</h1>
         <p className={`${KR_BODY} mt-1`}>{sent === null ? desk.lead : desk.sentLead}</p>
       </div>
       <div className={`${DESK_COLUMNS} mt-4`}>
@@ -270,7 +271,7 @@ function Example({ copy, names }: { copy: NameMatchDeskCopy; names: readonly [st
   const back = matchStrokes(second.strokes, first.strokes).percent;
   return (
     <figure>
-      <figcaption className={`${KR_LABEL} name-match-example mb-2`}>{desk.example}</figcaption>
+      <figcaption className={`${KR_LABEL} name-match-example mb-2`}><HeldText text={desk.example} /></figcaption>
       <NameBoard
         cells={cellsOf(first, second)}
         below={rows.slice(1)}
@@ -290,5 +291,5 @@ function Blank({ copy, sent, letters, typing }: { copy: NameMatchDeskCopy; sent:
   const theirs = sent.map((strokes) => ({ side: 0 as const, strokes, letter: null }));
   const ours = blankCells(1, letters, count);
   const cells = Array.from({ length: Math.max(theirs.length, ours.length) }, (_, at) => [theirs[at], ours[at]]).flat().filter((cell) => cell !== undefined);
-  return <NameBoard cells={cells} below={null} label={fill(copy.board.blankLabel, { strokes: sent.join(", ") })} />;
+  return <NameBoard cells={cells} below={null} label={fill(copy.board.blankLabel, { strokes: sent.join(copy.board.comma) })} />;
 }
