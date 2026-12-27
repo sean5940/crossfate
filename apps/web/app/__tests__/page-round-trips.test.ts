@@ -2,10 +2,10 @@
 /**
  * 화면 하나가 데이터베이스를 차례로 몇 번 오가는지 지킨다.
  *
- * 데이터베이스가 먼 곳에 있어 한 번 오가는 데 약 0.2초가 든다. 결과 화면은 열세 번을 차례로 오가 3초 넘게 걸린 적이 있다(2026-12-27).
- * 한꺼번에 시작한 읽기는 모두 합쳐 한 번으로 센다. Workers 가 요청 하나에 여는 연결은 여섯까지라 일곱째부터는 다음 번으로 넘긴다.
+ * 데이터베이스가 먼 곳에 있어 한 번 오가는 데 약 0.2초가 든다. 결과 화면은 열두 번을 차례로 오가 3초 넘게 걸린 적이 있다(2026-12-27).
+ * 한꺼번에 시작한 일은 모두 합쳐 한 번으로 센다. 열람 기록은 응답 뒤로 미루므로 화면이 기다리면 한 번 늘어 떨어진다. Workers 가 요청 하나에 여는 연결은 여섯까지라 일곱째부터는 다음 번으로 넘긴다.
  */
-import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 
 import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
 import type { D1Database, D1PreparedStatement } from "@/lib/db/d1";
@@ -43,9 +43,10 @@ vi.mock("react", async (importOriginal) => ({
   },
 }));
 
+let far = false;
 let trips = 0;
 let writes: string[] = [];
-let waiting: (() => void)[] = [];
+const waiting: (() => void)[] = [];
 
 function answer(): void {
   trips += 1;
@@ -53,11 +54,12 @@ function answer(): void {
   if (waiting.length > 0) setTimeout(answer, GATHER_MS);
 }
 
-/** 읽기는 차례를 세며 늦게 답하고 쓰기는 바로 답한다. 열람 기록은 응답이 기다리지 않는다. */
+/** 읽기도 쓰기도 모았다가 늦게 답한다. 시험 자료를 넣는 동안에는 바로 답한다. */
 function farAway(real: D1Database): D1Database {
   const wrap = (sql: string, statement: D1PreparedStatement): D1PreparedStatement => {
     const travel = async () => {
-      if (!/^\s*select\b/i.test(sql)) return void writes.push(sql);
+      if (!far) return;
+      if (!/^\s*select\b/i.test(sql)) writes.push(sql);
       await new Promise<void>((go) => {
         if (waiting.push(go) === 1) setTimeout(answer, GATHER_MS);
       });
@@ -86,8 +88,13 @@ async function open(page: "result" | "match" | "invite" | "group", locale: strin
   held.request += 1;
   trips = 0;
   writes = [];
-  await render({ params: Promise.resolve({ locale, id }), searchParams: Promise.resolve({}) });
-  return trips;
+  try {
+    await render({ params: Promise.resolve({ locale, id }), searchParams: Promise.resolve({}) });
+    return trips;
+  } finally {
+    // 응답 뒤에 남은 기록이 다음 화면의 셈에 섞이지 않게 한다.
+    await vi.waitFor(() => expect(waiting).toEqual([]));
+  }
 }
 
 const made = { me: "", friend: "", match: "", group: "round-trips" };
@@ -112,8 +119,8 @@ beforeAll(async () => {
   const now = new Date();
   await groups.createGroup({ id: made.group, creatorResultId: made.me, requestId: "q0", now });
   for (const [i, person] of people.slice(1).entries()) await groups.addMember({ groupId: made.group, resultId: person.id, requestId: `q${i + 1}`, now });
+  far = true;
 });
-beforeEach(() => void (waiting = []));
 afterAll(() => vi.unstubAllEnvs());
 
 it("결과 화면은 만든 사람에게도 받은 사람에게도 한 번에 다 읽는다", async () => {
