@@ -147,6 +147,8 @@ export async function deleteMyMatch(
   // 누른 궁합을 맨 나중에 지운다. 중간에 실패해도 이 화면이 남아 다시 누를 수 있다.
   for (const again of await matchesOfSamePerson(match, ownsA)) await deleteMatch(again);
   await deleteMatch(id);
+  // 하단 메뉴가 미리 받아 둔 첫 화면에 지운 사람이 세어져 있다. 브라우저가 그것을 버리게 한다.
+  revalidatePath("/");
   redirect(localePath(locale, `/invite/${boardId}`));
 }
 
