@@ -1,46 +1,33 @@
-"use client";
+import type { JSX, ReactNode } from "react";
 
-/**
- * 메인 기능 카드 링크. 일반 클릭은 지표 이벤트를 보낸 뒤 이동한다. 수정 키와 가운데 단추 누름은 브라우저에 맡긴다.
- */
-import type { MouseEvent, ReactNode } from "react";
-import { trackEventThen } from "@/lib/analytics/client";
+import { EventLink } from "@/components/analytics/EventLink";
+
 import type { HomeCardId } from "./messages";
 
-export interface HomeCardLinkProps {
+/** 메인 기능 카드 링크다. 첫 화면에서 가장 먼저 누르는 자리라 가리키는 화면을 미리 받아 둔다. 새 탭으로 여는 누름은 세지 않는다. */
+export function HomeCardLink({
+  card,
+  href,
+  className,
+  children,
+}: {
   card: HomeCardId;
   href: string;
   className?: string;
   children: ReactNode;
-}
-
-export function HomeCardLink(props: HomeCardLinkProps) {
-  const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
-      return;
-    }
-    event.preventDefault();
-    trackEventThen("home_card_click", { card: props.card }, () =>
-      window.location.assign(props.href),
-    );
-  };
-
+}): JSX.Element {
   return (
-    <a
-      href={props.href}
-      onClick={onClick}
+    <EventLink
+      event="home_card_click"
+      params={{ card }}
+      newTab={false}
+      ahead
+      href={href}
       data-ui="patch"
-      data-ux-key={`ux.epic_20261102.01.card_${props.card}`}
-      className={props.className}
+      data-ux-key={`ux.epic_20261102.01.card_${card}`}
+      className={className}
     >
-      {props.children}
-    </a>
+      {children}
+    </EventLink>
   );
 }

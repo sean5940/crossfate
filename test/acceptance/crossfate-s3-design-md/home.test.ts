@@ -229,8 +229,10 @@ describe("조각보 첫 화면", () => {
 
       for (const { card, key } of HOME_CARDS) {
         const tab = await openHome(locale);
+        await tab.page.evaluate(() => Object.assign(window, { sameDocument: true }));
         expect.soft(await tap(tab.page.locator(keySelector(key))), `/${locale} ${card} 조각 누르기`).toBe(true);
         await tab.page.waitForURL(/\/birth/, { timeout: 15_000 }).catch(() => undefined);
+        expect.soft(await tab.page.evaluate(() => "sameDocument" in window), `/${locale} ${card} 조각은 문서를 새로 열지 않고 옮긴다`).toBe(true);
         const clicks = (await settledEvents(tab.page, allGtagCalls, "home_card_click")).map(ownParams);
         expect.soft(clicks, `/${locale} ${card} 누름 이벤트`).toEqual([{ card }]);
         expect.soft(JSON.stringify(clicks), "이벤트 값의 날짜 꼴").not.toMatch(/\d{4}[-./]?\d{1,2}[-./]?\d{1,2}|\d{8}/);

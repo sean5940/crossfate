@@ -21,7 +21,7 @@ import { homeCardHref } from "@/components/home/home-cards";
 import { getHomeMessages } from "@/components/home/messages";
 import { isLocaleEnabled, type AppLocale } from "@/i18n/config";
 import { publicPath } from "@/i18n/public-path";
-import { ANALYTICS_HANDOFF_TIMEOUT_MS, resetAnalyticsForTest, trackEvent } from "@/lib/analytics/client";
+import { resetAnalyticsForTest, trackEvent } from "@/lib/analytics/client";
 import { installGtagProbe } from "@/lib/analytics/__tests__/gtag-probe";
 
 import { describeError, settle } from "../../../integration_test/acceptance/open-to-unlock/support/assert-helpers";
@@ -249,7 +249,6 @@ describe("TC-epic-20261102-023 카드를 누르면 이동 전에 home_card_click
         `${card} 이벤트 이름`,
       ).toEqual(["home_card_click"]);
       expect(userParams(events[0]?.params), `${card} 매개변수`).toMatchObject({ card });
-      expect(events[0]?.params?.event_timeout, `${card} event_timeout`).toBe(ANALYTICS_HANDOFF_TIMEOUT_MS);
       expect(events[0]?.params?.transport_type, `${card} transport_type`).toBe("beacon");
       expect(log.isBefore("gtag.event", "location.assign"), `${card} 이벤트가 이동보다 앞`).toBe(true);
       expect(recorder.assign, `${card} location.assign 인자`).toEqual([homeCardHref(card, "ko")]);

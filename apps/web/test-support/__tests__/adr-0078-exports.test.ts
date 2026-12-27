@@ -131,6 +131,8 @@ describe("ADR-0078 6절 타입", () => {
       href?: string;
       uxKey?: string;
       weave?: boolean;
+      /** ADR-0148 이 더했다. */
+      ahead?: boolean;
       children: ReactNode;
       className?: string;
     }>();

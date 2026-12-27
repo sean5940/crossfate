@@ -1,7 +1,9 @@
-import Link from "next/link";
 import type { JSX, ReactNode } from "react";
 
 import { KrWeave } from "@/components/newyear/kr-ui";
+
+import { LinkWait } from "./LinkWait";
+import { NavLink } from "./NavLink";
 
 export type PatchTone =
   | "kr-saemosi"
@@ -43,12 +45,16 @@ export function patchClass(tone: PatchTone): string {
   return `${PATCH_SHAPE} ${TONE_CLASS[tone]} focus-visible:z-10`;
 }
 
-/** 조각 한 장이다(ADR-0078 6절). `href` 를 주면 조각 전체가 링크 하나다. 솔기는 `PatchGrid` 가 맡는다. */
+/**
+ * 조각 한 장이다(ADR-0078 6절). `href` 를 주면 조각 전체가 링크 하나다. 솔기는 `PatchGrid` 가 맡는다.
+ * 첫눈에 보이는 큰 입구만 `ahead` 로 미리 받는다.
+ */
 export function Patch({
   tone,
   href,
   uxKey,
   weave = false,
+  ahead = false,
   children,
   className,
 }: {
@@ -56,6 +62,7 @@ export function Patch({
   href?: string;
   uxKey?: string;
   weave?: boolean;
+  ahead?: boolean;
   children: ReactNode;
   className?: string;
 }): JSX.Element {
@@ -73,9 +80,10 @@ export function Patch({
   if (href === undefined) return <div {...look}>{body}</div>;
   return (
     // 포커스 고리가 이웃 조각에 덮이지 않게 올린다.
-    <Link href={href} prefetch={false} {...look} className={`${look.className} focus-visible:z-10`}>
+    <NavLink href={href} ahead={ahead} {...look} className={`${look.className} focus-visible:z-10`}>
       {body}
-    </Link>
+      <LinkWait />
+    </NavLink>
   );
 }
 

@@ -14,7 +14,7 @@ import { koreanNameHowMetadata, koreanNameJsonLd, koreanNameMetadata } from "@/s
 
 import { KoreanNameHow } from "../KoreanNameHow";
 import { KoreanNamePage } from "../KoreanNamePage";
-import { NameText } from "../NameText";
+import { NameText, ResultTitle } from "../NameText";
 
 vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), usePathname: () => "/en/korean-name", useRouter: () => ({}), useSearchParams: () => new URLSearchParams() }));
 
@@ -82,9 +82,10 @@ describe("태국어와 번체 화면", () => {
     for (const element of Object.values(dateToolScreenCopy("th").names.elements)) {
       for (const form of [result.missing, result.scarce]) {
         const text = fmt(form, { element });
-        const html = renderToStaticMarkup(<NameText text={text} locale="th" />);
+        const html = renderToStaticMarkup(<ResultTitle text={text} locale="th" />);
         expect(html).toContain(`<span class="whitespace-nowrap">\u0e18\u0e32\u0e15\u0e38${element}</span>`);
         expect(html.replace(/<[^>]+>/g, "")).toBe(text);
+        expect(html.split('<span class="inline-block">'), "두 문장이 저마다 한 덩이").toHaveLength(3);
       }
     }
     for (const name of KOREAN_NAMES) {

@@ -18,6 +18,7 @@ import {
   type ReactNode,
 } from "react";
 import type { AppLocale } from "@/i18n/config";
+import { forgetOtherPages } from "@/lib/analytics/client";
 import type { AnalyticsConsent } from "@/lib/analytics/consent";
 import {
   ANALYTICS_CONSENT_OPEN_EVENT,
@@ -128,6 +129,7 @@ export function ConsentProvider({ initialConsent, measurementId, siteOrigin, loc
     if (lastPathname.current === pathname) return;
     lastPathname.current = pathname;
     const next = getConsent();
+    if (next === null) forgetOtherPages();
     if (consent === "granted" && next === null) disableGaCollection(measurementId);
     setConsentState(next);
   }, [pathname, consent, measurementId]);
