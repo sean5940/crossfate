@@ -1,11 +1,12 @@
 /** `/lunar` 의 글 틀을 채운다. 글은 `content/lunar/copy/<언어>.json` 에 있다. */
 import { nextLeapYear, type LunarDate, type LunarDay, type Occurrence } from "@crossfate/engines/anniversary";
 
-import { dateWords, type DateWords } from "@/components/date-tools/messages";
+import type { DateWords } from "@/components/date-tools/messages";
 import type { DateCopy } from "@/content/date-tools";
 import type { LunarToolCopy } from "@/content/lunar";
 import type { AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
+import { shownDateWords, shownEra } from "@/lib/date-tools/shown-dates";
 import { shownYear } from "@/server/newyear/shown-year";
 
 import type { HomeDate } from "./family";
@@ -23,15 +24,8 @@ export const lunarName = ({ tool: { event } }: LunarWords, { month, day, leap }:
 export const shortLunarName = ({ tool: { event } }: LunarWords, { month, day, leap }: LunarDay): string =>
   fmt(leap ? event.shortLunarLeap : event.shortLunar, { m: month, d: day });
 
-/** 다른 날짜 화면과 함께 쓰는 태국어 날짜 틀은 서기(ค.ศ.)다. 해를 불기로 넣고 받는 이 화면에서만 불기(พ.ศ.)로 바꿔 적는다. */
-const shownEra = (locale: AppLocale, text: string): string =>
-  locale === "th" ? text.replace(/ค\.ศ\. (\d{4})/g, (_, year: string) => `พ.ศ. ${shownYear(locale, Number(year))}`) : text;
-
 /** 이 화면에 적는 날짜 글이다. 해가 든 글은 `dateWords` 를 바로 부르지 않고 여기서 얻는다. */
-export function lunarDateWords({ locale, date }: Pick<LunarWords, "locale" | "date">, key: string): DateWords {
-  const words = dateWords(date, key);
-  return { ...words, yearMonth: shownEra(locale, words.yearMonth), fullWeekday: shownEra(locale, words.fullWeekday) };
-}
+export const lunarDateWords = ({ locale, date }: Pick<LunarWords, "locale" | "date">, key: string): DateWords => shownDateWords(locale, date, key);
 
 export const dayName = (words: LunarWords, key: string): string => lunarDateWords(words, key).monthDayWeekday;
 export const fullDayName = (words: LunarWords, key: string): string => lunarDateWords(words, key).fullWeekday;

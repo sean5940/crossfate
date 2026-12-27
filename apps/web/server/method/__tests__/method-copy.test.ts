@@ -187,7 +187,7 @@ describe("열두 시 표", () => {
     return found;
   }
 
-  it.each(["seoul", "busan", "tokyo", "newyork"] as const)("%s 시계의 시작 시각이 엔진과 1분도 다르지 않다", (place) => {
+  it.each(["seoul", "busan", "tokyo", "newyork", "taipei", "bangkok"] as const)("%s 시계의 시작 시각이 엔진과 1분도 다르지 않다", (place) => {
     const table = Object.fromEntries(hourTable([place]).map(({ branch, walls }) => [branch, walls[0]]));
     expect(table).toEqual(starts(place));
   });
@@ -206,6 +206,18 @@ describe("열두 시 표", () => {
     expect(hourTable([]).slice(0, 2).map(({ from, to }) => hourSpan("ko", from, to))).toEqual(["오후 11시~오전 1시", "오전 1~3시"]);
     expect(hourTable([]).slice(6, 8).map(({ from, to }) => hourSpan("en", from, to))).toEqual(["11\u00a0AM – 1\u00a0PM", "1–3\u00a0PM"]);
     expect(shortTime("ko", 0)).toBe("오전 12:00");
+  });
+
+  it("번체와 태국어는 24시간으로 적고 태국어는 시와 분을 점으로 가른다", () => {
+    expect([shortTime("zh-hant", 1374), longTime("zh-hant", 920), hourSpan("zh-hant", 1380, 60)]).toEqual(["22:54", "15:20", "23\uff5e1\u6642"]);
+    expect([shortTime("th", 78), longTime("th", 920), hourSpan("th", 1380, 60)]).toEqual(["01.18", "15.20\u00a0น.", "23.00–01.00\u00a0น."]);
+  });
+
+  it("번체는 타이베이, 태국어는 방콕을 서울 앞에 놓는다", () => {
+    const first = (locale: "zh-hant" | "th") => hourTable(HOUR_CITIES[locale])[0]?.walls.map((wall) => shortTime(locale, wall));
+    expect(first("zh-hant")).toEqual(["22:54", "23:33"]);
+    expect(first("th")).toEqual(["23.18", "23.33"]);
+    expect([solarClockOf({ ...METHOD_BIRTH, ...PLACES.taipei }).time, solarClockOf({ ...METHOD_BIRTH, ...PLACES.bangkok }).time]).toEqual(["15:26", "15:02"]);
   });
 });
 
