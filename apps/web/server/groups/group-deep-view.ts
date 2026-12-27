@@ -73,11 +73,10 @@ export async function getGroupDeepView(
   // 무료 열기(ADR-0069 2.8)면 구매 행을 보지 않고 축 부분과 지금 해 요령을 모두 연다. 혼자면 자리를 그리지 않는다.
   if (isFreeOpen()) {
     if (peerCount === 0) return null;
-    const axes = await groupAxisMembers(
-      { groupId, viewerResultId, locale },
-      deps === undefined ? undefined : { groups: deps.groups, persons: deps.persons },
-    );
-    const body = await loadGroupDeepBody({ groupId, viewerResultId, year, locale });
+    const [axes, body] = await Promise.all([
+      groupAxisMembers({ groupId, viewerResultId, locale }, deps === undefined ? undefined : { groups: deps.groups, persons: deps.persons }),
+      loadGroupDeepBody({ groupId, viewerResultId, year, locale }),
+    ]);
     const tips = body.members.map((member) => ({ memberNo: member.memberNo, workTip: member.workTip }));
     return { kind: "axes_open", axes, current: { kind: "opened", year, tips } };
   }

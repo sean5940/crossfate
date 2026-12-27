@@ -209,15 +209,17 @@ async function readParties(
   viewerResultId: string,
   deps: GroupDeps,
 ): Promise<{ viewer: GroupPartyInput; peers: (GroupPartyInput & { memberNo: number })[] } | null> {
-  const viewer = await readParty(deps.persons, viewerResultId);
+  const [viewer, members] = await Promise.all([readParty(deps.persons, viewerResultId), deps.groups.listMembers(groupId)]);
   if (viewer === null) return null;
-  const peers: (GroupPartyInput & { memberNo: number })[] = [];
-  for (const member of await deps.groups.listMembers(groupId)) {
-    if (member.resultId === viewerResultId) continue;
-    const party = await readParty(deps.persons, member.resultId);
-    if (party !== null) peers.push({ ...party, memberNo: member.memberNo });
-  }
-  return { viewer, peers };
+  const read = await Promise.all(
+    members
+      .filter((member) => member.resultId !== viewerResultId)
+      .map(async ({ resultId, memberNo }) => {
+        const party = await readParty(deps.persons, resultId);
+        return party === null ? null : { ...party, memberNo };
+      }),
+  );
+  return { viewer, peers: read.filter((peer) => peer !== null) };
 }
 
 function defaultDeps(deps?: GroupDeps): GroupDeps {

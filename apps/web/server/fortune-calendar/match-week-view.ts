@@ -51,13 +51,15 @@ export async function getMatchWeekView(
   deps?: PeriodDeepViewDeps,
   locale = "ko",
 ): Promise<MatchWeekView | null> {
-  const pair = await getPersonSource().pair(matchId);
+  const [pair, pastWeeks] = await Promise.all([
+    getPersonSource().pair(matchId),
+    listBoughtPastPeriods({ product: "week-deep", subjectId: matchId, now }, deps),
+  ]);
   if (pair === null) return null;
 
   const week = kstWeekKey(now);
   const year = kstYear(now);
   const current = await getPeriodDeepView({ product: "week-deep", subjectId: matchId, periodKey: week, locale }, deps);
-  const pastWeeks = await listBoughtPastPeriods({ product: "week-deep", subjectId: matchId, now }, deps);
 
   const picked = query?.week;
   const selected =

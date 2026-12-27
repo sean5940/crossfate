@@ -10,8 +10,8 @@ import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 
-const listMatchesOf = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/store", () => ({ listMatchesOf }));
+const { getReading, listMatchesOf } = vi.hoisted(() => ({ getReading: vi.fn(), listMatchesOf: vi.fn() }));
+vi.mock("@/lib/store", () => ({ getReading, listMatchesOf }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers(), cookies: async () => ({ get: () => undefined }) }));
 
 import { buildFriendBoard, loadFriendBoard, type FriendBoardNames } from "../friend-board";
@@ -168,18 +168,26 @@ describe("밖으로 나가는 값", () => {
 });
 
 describe("loadFriendBoard", () => {
-  beforeEach(() => void listMatchesOf.mockReset());
+  beforeEach(() => {
+    listMatchesOf.mockReset();
+    getReading.mockReset().mockImplementation(async (id: string) => (id === "me" ? me() : null));
+  });
 
   it("이 결과 하나에 걸린 궁합만 200건까지 읽는다", async () => {
     listMatchesOf.mockResolvedValue(matchesOf(me(), [reading("x", OTHER, "현우")]));
-    expect((await loadFriendBoard(me(), NAMES))?.people.map((p) => p.name)).toEqual(["현우님"]);
+    expect((await loadFriendBoard("me", NAMES))?.people.map((p) => p.name)).toEqual(["현우님"]);
     expect(listMatchesOf.mock.calls).toEqual([["me", 200]]);
+  });
+
+  it("지운 결과면 null 을 낸다", async () => {
+    listMatchesOf.mockResolvedValue([]);
+    expect(await loadFriendBoard("gone", NAMES)).toBeNull();
   });
 
   it("저장소가 던지면 로그를 남기고 null 을 낸다", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
     listMatchesOf.mockRejectedValue(new Error("읽기 실패"));
-    expect(await loadFriendBoard(me(), NAMES)).toBeNull();
+    expect(await loadFriendBoard("me", NAMES)).toBeNull();
     expect(log).toHaveBeenCalledOnce();
     log.mockRestore();
   });

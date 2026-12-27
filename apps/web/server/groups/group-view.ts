@@ -85,16 +85,25 @@ export async function getGroupView(
   };
   const { groupId, peerSeasonNames = GROUP_PEER_SEASON_NAMES_OPEN } = input;
 
-  const group = await groups.findGroup(groupId);
+  // 서로의 답을 기다리지 않는 읽기는 한꺼번에 시작한다. 하나씩 기다리면 멤버 수만큼 데이터베이스를 차례로 오간다.
+  const [group, members, ownedIds] = await Promise.all([
+    groups.findGroup(groupId),
+    groups.listMembers(groupId),
+    owners.ownedResultIds(cookieHeader),
+  ]);
   if (group === null) return { kind: "no_group" };
 
   // listMembers 는 member_no 오름차순이라 살아 있는 멤버도 그 순서를 지킨다.
-  const owned = new Set(await owners.ownedResultIds(cookieHeader));
+  const owned = new Set(ownedIds);
+  const read = await Promise.all(
+    members.map(async (member) => {
+      const person = await persons.person(member.resultId, input.locale);
+      return { member, person, subAxes: person === null ? null : await persons.subAxes(member.resultId) };
+    }),
+  );
   const alive: { member: GroupMember; person: FortunePerson; subAxes: SubAxisValues }[] = [];
   let unreadableSelf: GroupMember | null = null;
-  for (const member of await groups.listMembers(groupId)) {
-    const person = await persons.person(member.resultId, input.locale);
-    const subAxes = person === null ? null : await persons.subAxes(member.resultId);
+  for (const { member, person, subAxes } of read) {
     if (person !== null && subAxes !== null) alive.push({ member, person, subAxes });
     else if (owned.has(member.resultId)) unreadableSelf = member;
   }
@@ -134,17 +143,16 @@ export async function getGroupView(
       yearLine: workYearLine(self.person, peer.person, year, input.locale),
     }));
 
-  const keepable = (await purchases.listGroupDeepPurchases(groupId)).some(
-    (purchase) => purchase.viewerResultId === self.member.resultId && purchase.refundedAt === null,
-  );
-
   const viewerResultId = self.member.resultId;
   const peerCount = peers.length;
   const deepDeps = { purchases, groups, persons };
-  const deep = await getGroupDeepView({ groupId, viewerResultId, now: input.now, peerCount, locale: input.locale }, deepDeps);
-  const pastYears = (
-    await listBoughtPastPeriods({ product: "group-deep", subjectId: groupId, viewerResultId, now: input.now }, { store: purchases })
-  ).map(Number);
+  const [deepPurchases, deep, boughtYears] = await Promise.all([
+    purchases.listGroupDeepPurchases(groupId),
+    getGroupDeepView({ groupId, viewerResultId, now: input.now, peerCount, locale: input.locale }, deepDeps),
+    listBoughtPastPeriods({ product: "group-deep", subjectId: groupId, viewerResultId, now: input.now }, { store: purchases }),
+  ]);
+  const keepable = deepPurchases.some((purchase) => purchase.viewerResultId === viewerResultId && purchase.refundedAt === null);
+  const pastYears = boughtYears.map(Number);
 
   const picked = input.selectedYear;
   const selectedYear = picked !== undefined && isYearKey(picked) && pastYears.includes(Number(picked)) ? Number(picked) : null;
