@@ -12,4 +12,14 @@ export const KOREAN_NAME_ENTRY: Readonly<Record<KoreanNameIndexedLocale, { name:
     desc: "生年月日から、本当にある名前を三つ",
     fromChart: "少ない五行が入った韓国の名前を見る",
   },
+  "zh-hant": {
+    name: "\u4f60\u7684\u97d3\u6587\u540d\u5b57",
+    desc: "\u7528\u751f\u65e5\u6311\u51fa\u4e09\u500b\u771f\u7684\u6709\u4eba\u7528\u7684\u540d\u5b57",
+    fromChart: "\u6311\u4e00\u500b\u97d3\u6587\u540d\u5b57\uff0c\u5e36\u6709\u4f60\u6700\u5c11\u7684\u90a3\u500b\u4e94\u884c",
+  },
+  th: {
+    name: "ชื่อเกาหลีของคุณ",
+    desc: "สามชื่อที่คนเกาหลีใช้จริง เลือกจากวันเกิดของคุณ",
+    fromChart: "ดูชื่อเกาหลีที่มีธาตุที่คุณมีน้อยที่สุด",
+  },
 };

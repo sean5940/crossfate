@@ -51,6 +51,28 @@ describe("한국 이름 화면", () => {
   });
 });
 
+describe("태국어와 번체 화면", () => {
+  it("받은 카드의 제목에 번체는 한자 글꼴로 한자를 태국어는 태국 글자를 쓴다", () => {
+    const zh = renderToStaticMarkup(<KoreanNamePage locale="zh-hant" sent={SENT} />);
+    expect(zh).toMatch(/<h1[^>]*>[^<]*<span lang="zh-Hant" class="[^"]*--kr-font-hanja[^"]*">\u667a\u660a<\/span>/);
+    expect(renderToStaticMarkup(<KoreanNamePage locale="th" sent={SENT} />)).toMatch(/<h1[^>]*>.*?\u0e08\u0e35\u0e42\u0e2e.*?<\/h1>/);
+  });
+
+  it("짓는 법 쪽의 부르는 소리와 때마다의 이름은 번체에서 한자가 아니라 로마자다", () => {
+    const zh = renderToStaticMarkup(<KoreanNameHow locale="zh-hant" />);
+    for (const [id, sound] of [["calling", "Ji-ho"], ["generations", "Do-yun"]] as const) {
+      const part = zh.slice(zh.indexOf(`id="name-${id}"`)).split("</section>")[0] ?? "";
+      expect(part, id).toContain(sound);
+      for (const { hanja } of KOREAN_NAMES) expect(part, id).not.toContain(hanja);
+    }
+    expect(zh).not.toContain(": ");
+    expect(zh).toContain("\uff1a");
+    const th = renderToStaticMarkup(<KoreanNameHow locale="th" />);
+    expect(th).toContain("\u0e2d\u0e32");
+    expect(th).toContain("\u0e22\u0e32");
+  });
+});
+
 describe("한국 이름 머리말", () => {
   it("카드 주소와 한국어 화면은 색인하지 않고 대표 주소는 도구 쪽이다", () => {
     for (const locale of KOREAN_NAME_INDEXED_LOCALES) {
@@ -67,11 +89,15 @@ describe("한국 이름 머리말", () => {
     expect(koreanNameMetadata("ko", null).robots).toEqual({ index: false, follow: true });
   });
 
-  it("이름마다 다른 공유 그림을 건다", () => {
-    for (const locale of KOREAN_NAME_INDEXED_LOCALES) {
+  it("번체를 뺀 언어는 이름마다 다른 공유 그림을 건다", () => {
+    for (const locale of KOREAN_NAME_INDEXED_LOCALES.filter((one) => one !== "zh-hant")) {
       const images = KOREAN_NAMES.map(({ id }) => JSON.stringify(koreanNameMetadata(locale, readSentCard({ n: String(id), c: "1" })).openGraph?.images));
       expect(new Set(images).size).toBe(KOREAN_NAMES.length);
       expect(images[0]).toContain(`/og/${locale}/name-`);
     }
+    // 번체는 공유 그림의 글꼴에 글자가 모자라 세 자리가 모두 기본 그림을 쓴다.
+    const drawn = [koreanNameMetadata("zh-hant", null), koreanNameMetadata("zh-hant", SENT), koreanNameHowMetadata("zh-hant")];
+    expect(new Set(drawn.map(({ openGraph }) => JSON.stringify(openGraph?.images))).size).toBe(1);
+    expect(JSON.stringify(drawn[0]?.openGraph?.images)).toContain("/og/zh-hant/home.jpg");
   });
 });

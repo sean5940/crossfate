@@ -13,7 +13,7 @@ import { birthShareCard, dayShareCard, inviteShareCard, nameShareCard, pairShare
 
 /** 그림 한 장의 크기 한도다. */
 export const SHARE_PREVIEW_MAX_BYTES = 60_000;
-/** 이름 카드(286장)와 두 띠(언어마다 78장) 그림은 장수가 많아 더 작게 굽는다. */
+/** 이름 카드(언어마다 143장)와 두 띠(언어마다 78장) 그림은 장수가 많아 더 작게 굽는다. */
 const MANY_CARDS_MAX_BYTES = 40_000;
 
 export function maxBytesOf({ art }: ShareCard): number {

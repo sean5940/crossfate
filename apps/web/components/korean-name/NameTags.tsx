@@ -9,7 +9,7 @@ import type { KoreanNameLocale } from "@/i18n/korean-name-locales";
 import { meaningOf, readingOf } from "@/lib/korean-name/card-name";
 import { eraLine } from "@/lib/korean-name/era";
 
-import { HANGUL_FONT } from "./fonts";
+import { HANGUL_FONT, HANJA_READING } from "./fonts";
 import { nameKey } from "./keys";
 import { StrawRope } from "./StrawRope";
 
@@ -60,6 +60,7 @@ export function NameTags({
   busy: boolean;
   onPick: (name: KoreanName) => void;
 }): JSX.Element {
+  const hanja = locale === "zh-hant";
   return (
     <div className="min-w-0">
       <StrawRope width={360} pieces={7} className="min-[840px]:hidden" />
@@ -92,7 +93,10 @@ export function NameTags({
                     </span>
                     <span className="block min-w-0">
                       <span className="flex flex-wrap items-baseline gap-x-2">
-                        <span className={KR_BRAND}>{readingOf(name, locale)}</span>
+                        <span lang={hanja ? "zh-Hant" : undefined} className={`${KR_BRAND}${hanja ? ` ${HANJA_READING}` : ""}`}>
+                          {readingOf(name, locale)}
+                        </span>
+                        {hanja ? <span className={KR_CAPTION}>{name.roman}</span> : null}
                         <span className={KR_CAPTION}>{copy.result.feel[name.feel]}</span>
                       </span>
                       <span className={`${KR_BODY} block leading-[22px]!`}>{meaningOf(name, texts)}</span>

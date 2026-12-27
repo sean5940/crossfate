@@ -16,6 +16,7 @@ import { fmt } from "@/i18n/format";
 import type { KoreanNameLocale } from "@/i18n/korean-name-locales";
 import { checkBirthDraft, readStoredBirth, storeBirth, tabStorage, type BirthDraftError, type DateToolBirthDraft } from "@/lib/date-tools/birth";
 import { todayFor } from "@/lib/date-tools/today";
+import { nameJoins } from "@/lib/korean-name/joins";
 import { loadCards, loadNames, type NameCards } from "@/lib/korean-name/load";
 import { CARD_SHAPES, type CardShape } from "@/lib/korean-name/shapes";
 
@@ -161,7 +162,7 @@ export function NameMaker({ locale, copy, birth }: { locale: KoreanNameLocale; c
               <div className="flex items-center justify-between gap-4">
                 <p data-ux-key={nameKey("input_summary")} className={`${KR_LABEL} min-w-0`}>
                   {fmt(birth.date.full, { year: Number(draft.year), month: birth.date.months[Number(draft.month) - 1] ?? "", day: Number(draft.day) })}
-                  {", "}
+                  {nameJoins(locale).list}
                   {copy.form.wishes[wish]}
                 </p>
                 <Button variant="link" uxKey={nameKey("edit_input")} className="shrink-0 px-2" onClick={edit}>

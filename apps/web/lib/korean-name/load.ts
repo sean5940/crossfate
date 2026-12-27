@@ -9,6 +9,11 @@ const TEXTS: Readonly<Record<KoreanNameLocale, () => Promise<{ default: NameText
   ko: () => import("@/content/korean-name/names/ko.json"),
   en: () => import("@/content/korean-name/names/en.json"),
   ja: () => import("@/content/korean-name/names/ja.json"),
+  "zh-hant": () => import("@/content/korean-name/names/zh-hant.json"),
+  th: async () => {
+    const [{ default: texts }, { default: breaks }] = await Promise.all([import("@/content/korean-name/names/th.json"), import("@/content/korean-name/breaks/th.json")]);
+    return { default: { ...texts, breaks } };
+  },
 };
 
 export type NameEngine = typeof import("@crossfate/engines/korean-name");
