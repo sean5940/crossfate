@@ -13,6 +13,7 @@
 | `hahmlet-700-kana.ttf` | Hahmlet 700. 가나를 옮기면 나올 수 있는 한글과 한국 이름·성에 쓰는 한글만 담았다. `name-match:font` 가 Google Fonts CSS API 의 `text=` 로 받는다 | 일본어 이름 궁합 화면의 한글 |
 | `noto-serif-kr-500-jibang.ttf` | Noto Serif KR 500. 지방 글귀 표에 나오는 한자만 담았다. `jibang:glyphs` 가 Google Fonts CSS API 의 `text=` 로 받는다 | 지방 쓰는 법(`/jesa/jibang`)의 글귀 표 |
 | `hahmlet-400-greetings.ttf` | `hahmlet-var.woff2` 의 굵기 400. `content/newyear-greetings/` 의 `ja`·`zh-hant`·`th` 에 나오는 한글과 빈칸·`!`·`,`·`.` 만 담았다 | 세 언어 인사말 쪽(`/<언어>/newyear/greetings`)의 한글과 번체·태국어 연하장에 적는 한국말 인사 |
+| `hahmlet-700-what-to-call.ttf` | `hahmlet-var.woff2` 의 굵기 700. `content/what-to-call/ja.json` 에 나오는 한글과 빈칸·`!`·`?`·`,`·`.`·`/` 만 담았다 | 일본어의 서로 부르는 말 쪽(`/ja/what-to-call`)의 한글 |
 | `hahmlet-700-og-title.ttf` | Hahmlet 굵기 700 | 공유 이미지에 나오는 정해진 한국어 글(유형 이름과 앞말, 자기 칸 이름, 궁합 등급, 뽑기 등급, 요일 줄, 고정 문구)과 ASCII |
 
 woff2 는 `pyftsubset` 으로 완성형 한글 2,350자, 자모, 라틴·라틴 확장, 문장 부호만 남겼다. 그 밖의 글자는 다음 순위 글꼴로 그린다.
@@ -57,6 +58,8 @@ HarfBuzz 의 `hb-subset` 15.2.0 이 있어야 한다. 크기 한도(핵심 여�
 `next/og` 는 태국어 성조 부호를 제자리로 올리지 않아 윗모음에 파묻는다. 그래서 자리를 옮긴 글리프를 태국어 글꼴의 개인 영역에 넣고 그리기 직전에 글을 바꾼다(`components/og/og-element.ts`). 새 공유 이미지를 만들 때도 요소를 `ogElement` 에 거쳐 `ImageResponse` 에 넘긴다. 글꼴과 표(`server/newyear/thai-og-marks.json`)는 `corepack pnpm --filter @crossfate/web og:fonts --thai-marks` 가 함께 만든다. 아무것도 받지 않고 `hb-shape` 만 쓴다.
 
 `hahmlet-400-greetings.ttf` 에 빠진 글자는 `components/newyear/__tests__/newyear-greetings-abroad.test.tsx` 가 알려 준다. 글자를 파일(`hangul.txt`)에 모아 HarfBuzz 로 다시 뽑는다. 밖에서 받지 않는다: `hb-subset --face-loader=ft --no-hinting hahmlet-var.woff2 --text-file=hangul.txt --variations="wght=400" -o hahmlet-400-greetings.ttf`
+
+`hahmlet-700-what-to-call.ttf` 에 빠진 글자는 `components/what-to-call/__tests__/what-to-call-page.test.tsx` 가 알려 준다. 위와 같은 방법으로 `--variations="wght=700"` 을 주고 다시 뽑는다.
 
 다른 언어의 산통 공유 그림 글꼴은 그림을 만드는 `scripts/omikuji-grade-preview/` 에 있다. 모두 굵기 700 이고 카드에 쓰는 글자만 남겼다. 만들 때만 읽고 화면에는 싣지 않는다.
 
