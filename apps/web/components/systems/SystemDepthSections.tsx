@@ -1,4 +1,4 @@
-/** 체계 해설의 계산한 보기, 자주 헷갈리는 것, 읽은 자료 구획이다. 표와 링크는 해설 글의 부품을 쓴다. 서버 컴포넌트다. */
+/** 체계 해설과 비교 쪽의 계산한 보기, 자주 헷갈리는 것, 읽은 자료 구획이다. 표와 링크는 해설 글의 부품을 쓴다. 서버 컴포넌트다. */
 import type { JSX } from "react";
 
 import { GuideByline, GuidePageLink, GuideSources, GuideTable } from "@/components/guides/GuideBlocks";
@@ -9,7 +9,14 @@ import type { GuideLang } from "@/server/guides/guide-types";
 import type { GuideUiCopy } from "@/server/guides/guide-ui-copy";
 import type { SystemBlock, SystemDepth } from "@/server/systems/system-depth";
 
-import { SYSTEMS_DEPTH_UX_KEYS as KEYS } from "./ux-key";
+import { SYSTEMS_DEPTH_UX_KEYS, type DepthUxKeys } from "./ux-key";
+
+interface SectionProps {
+  depth: SystemDepth;
+  lang: GuideLang;
+  /** 비교 쪽은 자기 Key 를 준다. */
+  keys?: DepthUxKeys;
+}
 
 const TITLE = `${KR_BRAND} break-keep wrap-break-word`;
 
@@ -34,9 +41,9 @@ function Blocks({ blocks, lang }: { blocks: readonly SystemBlock[]; lang: GuideL
   );
 }
 
-export function SystemExample({ depth, lang }: { depth: SystemDepth; lang: GuideLang }): JSX.Element {
+export function SystemExample({ depth, lang, keys = SYSTEMS_DEPTH_UX_KEYS }: SectionProps): JSX.Element {
   return (
-    <section data-ui="patch" data-ux-key={KEYS.example} className={patchClass("kr-saemosi")}>
+    <section data-ui="patch" data-ux-key={keys.example} className={patchClass("kr-saemosi")}>
       <h2 className={TITLE}>
         <HeadingText text={depth.example.title} locale={lang} />
       </h2>
@@ -45,9 +52,9 @@ export function SystemExample({ depth, lang }: { depth: SystemDepth; lang: Guide
   );
 }
 
-export function SystemQuestions({ depth, lang }: { depth: SystemDepth; lang: GuideLang }): JSX.Element {
+export function SystemQuestions({ depth, lang, keys = SYSTEMS_DEPTH_UX_KEYS }: SectionProps): JSX.Element {
   return (
-    <section data-ui="patch" data-ux-key={KEYS.questions} className={patchClass("kr-saemosi")}>
+    <section data-ui="patch" data-ux-key={keys.questions} className={patchClass("kr-saemosi")}>
       <h2 className={TITLE}>
         <HeadingText text={depth.questions.title} locale={lang} />
       </h2>
@@ -65,11 +72,11 @@ export function SystemQuestions({ depth, lang }: { depth: SystemDepth; lang: Gui
   );
 }
 
-/** 읽은 자료와 쓴 날이다. 날짜 줄은 네 쪽에서 글자가 같아 본문 겹침 판정에서 뺀다. */
-export function SystemReferences({ depth, copy, lang }: { depth: SystemDepth; copy: GuideUiCopy; lang: GuideLang }): JSX.Element {
+/** 읽은 자료와 쓴 날이다. 날짜 줄은 쪽마다 글자가 같아 본문 겹침 판정에서 뺀다. */
+export function SystemReferences({ depth, copy, lang, keys = SYSTEMS_DEPTH_UX_KEYS }: SectionProps & { copy: GuideUiCopy }): JSX.Element {
   const { datePublished, dateModified, sources } = depth;
   return (
-    <div data-ui="patch" data-ux-key={KEYS.references} className={patchClass("kr-saemosi")}>
+    <div data-ui="patch" data-ux-key={keys.references} className={patchClass("kr-saemosi")}>
       <GuideSources block={{ kind: "sources", items: sources }} copy={copy} lang={lang} className="" />
       <GuideByline article={{ lang, datePublished, dateModified }} copy={copy} template />
     </div>

@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { thaiDayTable } from "@crossfate/narrate";
-
 import { GUIDE_COLUMNS, GuideEndBlocks } from "@/components/guides/GuideArticleView";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { SinsalEntry } from "@/components/sinsal/SinsalEntry";
 import { SystemExample, SystemQuestions, SystemReferences } from "@/components/systems/SystemDepthSections";
+import { ThaiDayTable } from "@/components/systems/ThaiDayTable";
 import { Button } from "@/components/ui/Button";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid, patchClass } from "@/components/ui/Patch";
@@ -126,41 +125,7 @@ export default async function SystemPage({ params }: Params) {
             <section data-ui="patch" className={patchClass("kr-saemosi")}>
               <h2 className={KR_BRAND}>{t.thaiDaysTitle}</h2>
               <p className={`mt-2 ${KR_CAPTION} text-(--kr-text-muted)`}>{t.thaiDaysIntro}</p>
-              <div className="mt-3 overflow-x-auto">
-                <table className={`w-full border-collapse text-left ${KR_CAPTION}`}>
-                  <thead>
-                    <tr>
-                      {t.thaiDaysHead.map((h) => (
-                        <th key={h} className="px-3 py-3 font-bold first:pl-0">
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {/* 태국 점성술 해설에는 요일 자료를 함께 싣는다. */}
-                    {thaiDayTable(locale).map((d) => {
-                      return (
-                        <tr key={d.key} className="border-t border-(--kr-seam-line)">
-                          <td className="py-3 pr-3 font-medium">{d.name}</td>
-                          <td className="px-3 py-3 text-(--kr-text-muted)">{d.planet}</td>
-                          <td className="px-3 py-3">
-                            <span className="flex items-center gap-2">
-                              <span
-                                className="h-3 w-3 shrink-0 rounded-full border border-(--kr-text-muted)"
-                                style={{ background: d.colorHex }}
-                              />
-                              <span className="text-(--kr-text-muted)">{d.color}</span>
-                            </span>
-                          </td>
-                          <td className="px-3 py-3 text-(--kr-text-muted)">{d.direction}</td>
-                          <td className="px-3 py-3 text-(--kr-text-muted)">{d.keyword}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+              <ThaiDayTable locale={locale} head={t.thaiDaysHead} />
               <p className={`mt-3 ${KR_CAPTION} text-(--kr-text-muted)`}>{t.thaiDaysNote}</p>
             </section>
           )}

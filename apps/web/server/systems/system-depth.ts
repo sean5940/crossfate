@@ -26,15 +26,12 @@ export type SystemDepthLang = (typeof SYSTEM_DEPTH_LANGS)[number];
 
 type DepthBySlug = Readonly<Partial<Record<string, SystemDepth>>>;
 
-// JSON 은 블록 종류(kind)를 string 으로 넓혀 읽어 단언한다. 모양은 `system-depth.test.ts` 가 본다.
-const DEPTHS: Readonly<Record<SystemDepthLang, DepthBySlug>> = {
-  ko: ko as unknown as DepthBySlug,
-  en: en as unknown as DepthBySlug,
-  ja: ja as unknown as DepthBySlug,
-  "zh-hant": zhHant as unknown as DepthBySlug,
-  th: th as unknown as DepthBySlug,
-};
-
-export function systemDepth(locale: string, slug: string): SystemDepth | undefined {
-  return SYSTEM_DEPTH_LANGS.some((lang) => lang === locale) ? DEPTHS[locale as SystemDepthLang][slug] : undefined;
+/** 언어마다 한 파일인 글에서 그 언어, 그 쪽의 글을 찾는 함수를 만든다. 비교 쪽도 함께 쓴다. */
+export function depthReader(files: Readonly<Record<SystemDepthLang, object>>) {
+  // JSON 은 블록 종류(kind)를 string 으로 넓혀 읽어 단언한다. 모양은 시험이 본다.
+  const depths = files as Readonly<Record<SystemDepthLang, DepthBySlug>>;
+  return (locale: string, slug: string): SystemDepth | undefined =>
+    SYSTEM_DEPTH_LANGS.some((lang) => lang === locale) ? depths[locale as SystemDepthLang][slug] : undefined;
 }
+
+export const systemDepth = depthReader({ ko, en, ja, "zh-hant": zhHant, th });

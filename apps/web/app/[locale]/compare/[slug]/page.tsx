@@ -6,6 +6,8 @@ import { GuideCompareBlock } from "@/components/guides/GuideCompareBlock";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { SystemExample, SystemQuestions, SystemReferences } from "@/components/systems/SystemDepthSections";
+import { COMPARE_DEPTH_UX_KEYS } from "@/components/systems/ux-key";
 import { Button } from "@/components/ui/Button";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid, patchClass } from "@/components/ui/Patch";
@@ -21,6 +23,7 @@ import { alternatesMetadata } from "@/server/seo/alternates";
 import { webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { findPublicPage } from "@/server/seo/public-pages";
 import { sharePreview } from "@/server/seo/share-cards";
+import { compareDepth } from "@/server/systems/compare-depth";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
 
@@ -52,13 +55,16 @@ export default async function ComparePage({ params }: Params) {
 
   const { left, right } = compareNames(locale, guide);
   const heading = compareHeading(locale, guide);
+  // 이어 읽기와 결과 안내 문구가 없는 언어는 한 단에 기존 버튼만 둔다.
+  const guideLang = isGuideLang(locale) ? locale : null;
+  const depth = guideLang ? compareDepth(guideLang, guide.slug) : undefined;
   const ld = webPageJsonLdBlock(
     findPublicPage(`compare:${guide.slug}`),
     locale,
     compareDescription(locale, guide),
+    undefined,
+    depth?.dateModified,
   );
-  // 이어 읽기와 결과 안내 문구는 한국어·영어만 있다. 그 밖의 언어는 한 단에 기존 버튼만 둔다.
-  const guideLang = isGuideLang(locale) ? locale : null;
 
   return (
     <PageFrame locale={locale} pathname={`/compare/${guide.slug}`}>
@@ -116,6 +122,8 @@ export default async function ComparePage({ params }: Params) {
             </div>
           )}
 
+          {guideLang && depth && <SystemExample depth={depth} lang={guideLang} keys={COMPARE_DEPTH_UX_KEYS} />}
+
           <section data-ui="patch" className={patchClass("kr-saemosi")}>
             <h2 className={KR_BRAND}>{t.whenTitle}</h2>
             <div className="mt-3">
@@ -138,6 +146,12 @@ export default async function ComparePage({ params }: Params) {
             <h2 className={KR_LABEL}>{t.togetherTitle}</h2>
             <p className={`mt-2 ${KR_BODY}`}>{guide.together}</p>
           </section>
+
+          {guideLang && depth && <SystemQuestions depth={depth} lang={guideLang} keys={COMPARE_DEPTH_UX_KEYS} />}
+
+          {guideLang && depth && (
+            <SystemReferences depth={depth} copy={GUIDE_UI_COPY[guideLang]} lang={guideLang} keys={COMPARE_DEPTH_UX_KEYS} />
+          )}
         </PatchGrid>
 
         <section data-cf-template="" className="mt-10 min-w-0">
