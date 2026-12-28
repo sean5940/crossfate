@@ -3,7 +3,7 @@ import type { BirthInput } from "@crossfate/engines";
 
 import { parseBirthFields } from "@/lib/parse";
 
-import { systemDepth, type SystemBlock, type SystemDepthLang } from "../../system-depth";
+import { systemDepth, type SystemBlock, type SystemDepth, type SystemDepthLang } from "../../system-depth";
 
 export const CITIES = {
   ko: { country: "KR", city: "1835848", name: "Seoul", lat: "37.566", lon: "126.978", tz: "Asia/Seoul" },
@@ -27,9 +27,8 @@ const tablesIn = (blocks: readonly SystemBlock[]) => blocks.flatMap((block) => (
 const textIn = (blocks: readonly SystemBlock[]) => blocks.flatMap((block) => (block.kind === "paragraph" ? [block.text] : [])).join("\n");
 
 /** 보기 구획의 표와 글, 물음마다의 글이다. */
-export function writtenIn(lang: SystemDepthLang, slug: string) {
-  const depth = systemDepth(lang, slug);
-  if (depth === undefined) throw new Error(`${lang}/${slug} 의 글이 없다`);
+export function writtenOf(depth: SystemDepth | undefined) {
+  if (depth === undefined) throw new Error("보기의 글이 없다");
   return {
     tables: tablesIn(depth.example.body),
     text: textIn(depth.example.body),
@@ -37,3 +36,5 @@ export function writtenIn(lang: SystemDepthLang, slug: string) {
     answerTables: depth.questions.items.flatMap(({ body }) => tablesIn(body)),
   };
 }
+
+export const writtenIn = (lang: SystemDepthLang, slug: string) => writtenOf(systemDepth(lang, slug));
