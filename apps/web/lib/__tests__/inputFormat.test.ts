@@ -239,13 +239,20 @@ describe("출생 시각 칸을 벗어날 때 보여 주는 모양", () => {
     expect(formatBirthTime("07시20분")).toBe("07시20분");
   });
 
+  it("오전이나 오후를 적은 값은 서버가 읽을 시각을 24시간제로 보여 준다", () => {
+    expect(formatBirthTime("11:59 PM")).toBe("23:59");
+    expect(formatBirthTime("오후 9:30")).toBe("21:30");
+    expect(formatBirthTime("12:30 am")).toBe("00:30");
+    expect(formatBirthTime("9:75 PM")).toBe("9:75 PM");
+  });
+
   it("범위를 벗어난 시각도 모양만 맞으면 바꾸고 판정은 제출 때 서버가 한다", () => {
     expect(formatBirthTime("2561")).toBe("25:61");
     expect(parseTime(formatBirthTime("2561"))).toBeNull();
   });
 
   it("바꾼 값을 서버가 읽은 결과가 바꾸기 전과 같다", () => {
-    for (const input of ["0720", "07:20", "07 20", "2400", "1260", "720", "07300"]) {
+    for (const input of ["0720", "07:20", "07 20", "2400", "1260", "720", "07300", "11:59 PM", "12:30 AM", "13:30 AM", "밤 11:30"]) {
       expect(parseTime(formatBirthTime(input))).toBe(parseTime(input));
     }
   });

@@ -17,6 +17,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import type { NewyearLocale } from "../../i18n/newyear-locales.ts";
+import { toTtf } from "../fonts/woff2.mts";
 import { fallbackTexts, newyearOgTexts, sheetTexts } from "./texts.ts";
 import { placeThaiMarks, tableFile } from "./thai-marks.ts";
 
@@ -80,7 +81,9 @@ async function addThaiMarks(): Promise<void> {
 const NO_LAYOUT = ["--layout-features="];
 
 if (!process.argv.includes("--thai-marks")) {
-  await subset(path.join(WEB_ROOT, "assets/fonts/gothic-a1-700.woff2"), "gothic-a1-700.ttf", "*");
+  const gothic = path.join(work, "gothic-a1-700.ttf");
+  await writeFile(gothic, toTtf(await readFile(path.join(WEB_ROOT, "assets/fonts/gothic-a1-700.woff2"))));
+  await subset(gothic, "gothic-a1-700.ttf", "*");
   await subset(await googleFont("Noto Sans JP"), "noto-sans-jp-700.ttf", [JP_RANGES, await japaneseNameKanji(), await textsOf("ja")].join(","), NO_LAYOUT);
   await subset(await googleFont("Noto Sans TC"), "noto-sans-tc-700.ttf", [ASCII, await textsOf("zh-hant")].join(","), NO_LAYOUT);
   await subset(await googleFont("Noto Sans Thai"), THAI, [THAI_RANGES, await textsOf("th")].join(","));

@@ -134,7 +134,7 @@ export function PersonFields({
             type="text"
             inputMode="numeric"
             autoComplete="off"
-            maxLength={8}
+            maxLength={12}
             placeholder={form.timeExample}
             value={draft.time}
             onChange={(event) => onChange({ time: event.target.value })}

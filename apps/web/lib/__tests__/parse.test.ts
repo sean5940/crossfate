@@ -99,6 +99,34 @@ describe("시간 파싱", () => {
     expect(parseTime("930")).toBeNull();
     expect(parseTime("09300")).toBeNull();
   });
+
+  it("오전과 오후를 함께 적은 시각을 24시간제로 읽는다", () => {
+    const read = (inputs: string[]) => inputs.map((input) => parseTime(input));
+    expect(read(["11:59 PM", "11:59pm", "11:59 p.m.", "1159P", "오후 11:59", "오후 11시 59분"])).toEqual(Array(6).fill("23:59"));
+    expect(read(["12:30 AM", "12:30 a.m.", "오전 12:30", "\u4e0a\u534812:30"])).toEqual(Array(4).fill("00:30"));
+    expect(read(["12:30 PM", "오후 12:30", "\u4e0b\u534812\u9ede30\u5206", "\u5348\u5f8c0\u664230\u5206"])).toEqual(Array(4).fill("12:30"));
+    expect(read(["9:30 PM", "09:30 PM", "21:30 PM", "\u5348\u5f8c9:30", "\u4e0b\u53489:30"])).toEqual(Array(5).fill("21:30"));
+    expect(read(["9:30 AM", "0930 am", "오전 9시 30분", "\u5348\u524d9:30"])).toEqual(Array(4).fill("09:30"));
+    expect(read(["9 PM", "오후 9시"])).toEqual(["21:00", "21:00"]);
+  });
+
+  it("오전·오후와 맞지 않는 시각과 낮과 밤이 갈리는 일본어의 12시는 받지 않는다", () => {
+    for (const input of ["13:30 AM", "24:00 PM", "9:75 PM", "PM", "\u5348\u5f8c12:30", "\u5348\u524d12:30"]) {
+      expect(parseTime(input), input).toBeNull();
+    }
+  });
+
+  it("뜻을 모르는 말이 섞이면 숫자만 골라 읽지 않는다", () => {
+    for (const input of ["밤 11:30", "저녁 0730", "오후 9시 반", "0730 evening", "1130x", "constructor 0930"]) {
+      expect(parseTime(input), input).toBeNull();
+    }
+  });
+
+  it("단위를 적은 네 자리는 전처럼 읽는다", () => {
+    for (const input of ["09시30분", "09h30", "09\u664230\u5206", "09.30 \u0e19.", "09-30"]) {
+      expect(parseTime(input), input).toBe("09:30");
+    }
+  });
 });
 
 describe("폼 전체 파싱", () => {

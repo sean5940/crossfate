@@ -16,6 +16,7 @@ import {
 import { newyearCopy, type NewyearCopy } from "@/components/newyear/newyear-copy";
 import { NewyearBar, NewyearHead } from "@/components/newyear/NewyearHead";
 import { NEWYEAR_SQUEEZE, SQUEEZED_FORM } from "@/components/newyear/squeeze";
+import { DigitInput } from "@/components/ui/DigitInput";
 import { publicPath } from "@/i18n/public-path";
 import { missingBirthConsents, requiredBirthConsents, type BirthConsentField } from "@/lib/birth-consent";
 import { westernYear } from "@/lib/inputFormat";
@@ -149,19 +150,16 @@ export function NewyearForm({
           {label}
         </label>
         {/* name 을 달지 않는다. 스크립트가 붙기 전에 누르면 브라우저가 폼을 GET 으로 보내 생년월일이 주소에 실린다. */}
-        <input
+        <DigitInput
           ref={(element) => {
             inputs.current[name] = element;
           }}
           id={`${id}-${name}`}
-          type="text"
-          inputMode="numeric"
-          autoComplete="off"
           maxLength={maxLength}
           value={values[name]}
-          onChange={(event) => {
+          onText={(text) => {
             // 불기와 민국 해는 다 친 순간 서기로 바꿔 보인다.
-            const value = name === "year" ? westernYear(event.target.value, locale) : event.target.value;
+            const value = name === "year" ? westernYear(text, locale) : text;
             setValues((current) => ({ ...current, [name]: value }));
           }}
           aria-invalid={invalid || undefined}

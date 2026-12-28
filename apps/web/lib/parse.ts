@@ -14,6 +14,7 @@ import { SEOUL, parseGender, parseTime } from "./birth-value";
 import { lunarCalendarFor, parsePlace, type PlaceFields } from "./geo/place";
 import { zoneOffsets } from "./geo/zone";
 import { toSolarDate } from "./lunar-birth";
+import { plainDigits } from "./plain-digits";
 
 export { SEOUL, parseGender, parseTime };
 
@@ -24,7 +25,8 @@ export { SEOUL, parseGender, parseTime };
  * `1994. 3. 15.`처럼 한 자리 월일에 구분자가 붙은 형태도 받는다.
  */
 function splitDateParts(raw: string): [number, number, number] | null {
-  const digits = raw.replace(/\D/g, "");
+  const text = plainDigits(raw);
+  const digits = text.replace(/\D/g, "");
   if (digits.length === 8) {
     return [
       Number(digits.slice(0, 4)),
@@ -33,7 +35,7 @@ function splitDateParts(raw: string): [number, number, number] | null {
     ];
   }
 
-  const parts = raw.split(/\D+/).filter(Boolean);
+  const parts = text.split(/\D+/).filter(Boolean);
   if (parts.length === 3 && parts[0]!.length === 4) {
     return [Number(parts[0]), Number(parts[1]), Number(parts[2])];
   }

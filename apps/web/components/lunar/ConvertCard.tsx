@@ -4,6 +4,7 @@ import { useId, useState, type JSX, type ReactNode } from "react";
 
 import { standalone } from "@/components/date-tools/messages";
 import { KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
+import { DigitInput } from "@/components/ui/DigitInput";
 import { FIELD_COMPACT_CLASS, FIELD_ERROR_CLASS } from "@/components/ui/Field";
 import { fmt } from "@/i18n/format";
 import { isShortYear, lunarInputYear, type Answer, type DateInput, type Reading, type Way } from "@/lib/lunar/convert";
@@ -37,14 +38,11 @@ export function NumberField({
       <label htmlFor={id} className={`${KR_CAPTION} mb-0.5 block font-medium`}>
         {label}
       </label>
-      <input
+      <DigitInput
         id={id}
-        type="text"
-        inputMode="numeric"
-        autoComplete="off"
         maxLength={digits}
         value={value}
-        onChange={(event) => onChange(event.target.value.replace(/\D/g, "").slice(0, digits))}
+        onText={(text) => onChange(text.replace(/\D/g, "").slice(0, digits))}
         onFocus={() => onFocusChange?.(true)}
         onBlur={() => onFocusChange?.(false)}
         aria-invalid={invalid || undefined}
