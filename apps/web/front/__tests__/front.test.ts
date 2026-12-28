@@ -176,6 +176,15 @@ describe("켜진 앞단이 저장본을 내는 요청", () => {
       expect(w.visit.map(({ blobs }) => blobs?.slice(0, 6))).toEqual([["person", "", "unknown", "guides", "ko", "/guides"]]);
     });
 
+    it("링크를 눌러 통째로 연 요청에도 표시를 두고 띠를 연 횟수는 뒤에 맡긴다", async () => {
+      const click = { headers: { ...opening.headers, "sec-fetch-site": "same-origin", referer: "https://crossfate.app/guides" } };
+      const w = world();
+      expect((await w.ask("/newyear/ddi/dragon", click, "")).front).not.toBe("hit");
+      expect(w.toBack).toHaveLength(1);
+      expect(marks.size).toBe(1);
+      expect(w.visit).toHaveLength(0);
+    });
+
     it("꺼진 앞단은 rsc 를 넘기면서 표시를 두지 않는다", async () => {
       const w = world(OFF_TABLE);
       expect((await w.ask("/type?_rsc=1a2b", following, "")).front).toBe("off");

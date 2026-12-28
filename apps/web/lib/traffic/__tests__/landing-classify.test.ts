@@ -25,6 +25,13 @@ describe("출처 분류 순서", () => {
     expect(srcClassOf("", "https://gemini.google.com/")).toBe("ai");
   });
 
+  it("네이버 검색과 그 「광고 더보기」 화면은 search_naver 이고 블로그는 아니다", () => {
+    for (const host of ["search.naver.com", "m.search.naver.com", "ad.search.naver.com", "m.ad.search.naver.com"]) {
+      expect(srcClassOf("", `https://${host}/`), host).toBe("search_naver");
+    }
+    expect(srcClassOf("", "https://blog.naver.com/")).toBe("referral");
+  });
+
   it("구글 국가 도메인은 search_google 이고 google.evil.com 은 아니다", () => {
     expect(srcClassOf("", "https://www.google.co.kr/")).toBe("search_google");
     expect(srcClassOf("", "https://google.de/")).toBe("search_google");
