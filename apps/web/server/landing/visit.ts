@@ -67,7 +67,7 @@ export function visitPointFor(request: VisitRequest, landing: LandingPoint, why:
   };
 }
 
-/** 한 일 한 줄이다. 까닭 칸에 무엇을 했는지 적고 나머지 칸은 방문과 같다. */
+/** 한 일 한 줄이다. 까닭 칸에 무엇을 했는지 적는다. 우리 화면에서 누른 것이라 들어온 길은 광고 표지로만 안다. */
 export function deedPointFor(request: VisitRequest, landing: LandingPoint, deed: Deed): VisitPoint {
   return { ...visitPointFor(request, landing, null), kind: "deed", why: deed };
 }
