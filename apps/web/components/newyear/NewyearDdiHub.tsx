@@ -17,7 +17,7 @@ import { ZodiacEntry } from "@/components/zodiac/ZodiacEntry";
 import { TojeongLink } from "@/components/newyear/TojeongLink";
 import type { NewyearLocale } from "@/i18n/newyear-locales";
 import { DDI_SLUGS, ddiBirthYears, NEWYEAR_TARGET_YEAR, targetYearStage, type DdiSlug } from "@/server/newyear/constants";
-import { ddiHubUpdated, ddiStoryCopy, joinSentences, updatedText, type DdiStory } from "@/server/newyear/ddi-story";
+import { ddiHubUpdated, ddiStoryCopy, updatedText, type DdiStory } from "@/server/newyear/ddi-story";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
 import { newyearDdiPagePath, newyearInputPath } from "@/server/newyear/paths";
 import { shownYear } from "@/server/newyear/shown-year";
@@ -34,32 +34,29 @@ export function NewyearDdiHub({ locale, stories, now }: { locale: NewyearLocale;
       <NewyearBar locale={locale} backHref={newyearInputPath(locale)} backUxKey="ux.newyear_ddi.02.back" />
       <NewyearCrumbs locale={locale} />
 
-      <div className="grid gap-0.5 min-[1100px]:max-w-[936px] min-[1100px]:grid-cols-[minmax(0,576fr)_minmax(0,336fr)] min-[1100px]:gap-x-6">
-        <KrPiece className="flex flex-col px-0! pt-3!">
+      {/* 휴대폰에서는 그림, 단추, 띠 목록, 실의 뜻 차례로 온다. 넓은 화면에서는 실의 뜻과 단추가 그림 곁에 선다. */}
+      <div className="grid gap-0.5 min-[1100px]:max-w-[936px] min-[1100px]:grid-cols-[minmax(0,576fr)_minmax(0,336fr)] min-[1100px]:grid-rows-[1fr_auto] min-[1100px]:gap-x-6">
+        <KrPiece className="flex flex-col px-0! pt-3! min-[1100px]:row-span-2">
           <div className="px-5 text-center">
             <h1 className={`${KR_DISPLAY} text-balance`}>{hub.title}</h1>
-            {/* 띠를 고르지 않은 연하장이 이 쪽으로 온다. 무엇을 누를지 그림보다 먼저 말하고, 늘어난 줄만큼 여백을 줄인다. */}
-            <p className={`${KR_BODY} mt-1 text-left min-[600px]:text-center`}>
-              {joinSentences(locale, [hub.lead, hub.hint])}
-            </p>
+            {/* 띠를 고르지 않은 연하장과 띠별 운세를 찾은 사람이 이 쪽으로 온다. 무엇을 누를지만 그림보다 먼저 말한다. */}
+            <p className={`${KR_BODY} mt-1 text-balance`}>{hub.hint}</p>
           </div>
-          <div className="my-auto">
+          <div className="my-auto pt-1">
             <DdiSoban locale={locale} />
           </div>
+          <p className="text-center min-[1100px]:hidden">
+            <a href="#ddi-ties" className={`${KR_LABEL} inline-flex min-h-11 items-center underline underline-offset-4`}>
+              {hub.tiesTitle}
+            </a>
+          </p>
         </KrPiece>
 
-        <div className="grid min-w-0 gap-0.5 min-[1100px]:grid-rows-[1fr_auto]">
-          <KrPiece>
-            <h2 className={KR_BRAND}>{hub.tiesTitle}</h2>
-            <DdiTieLegend locale={locale} />
-            <MatchEntry locale={locale} uxKey="ux.newyear_ddi.02.to_match" className="mt-3" />
-          </KrPiece>
-          <KrPiece as="div" tone="chija">
-            <Link href={newyearInputPath(locale)} prefetch={false} data-ux-key="ux.newyear_ddi.02.my_reading" className={KR_PRIMARY_BUTTON}>
-              {hub.myReading}
-            </Link>
-          </KrPiece>
-        </div>
+        <KrPiece as="div" tone="chija" className="min-[1100px]:col-start-2 min-[1100px]:row-start-2">
+          <Link href={newyearInputPath(locale)} prefetch={false} data-ux-key="ux.newyear_ddi.02.my_reading" className={KR_PRIMARY_BUTTON}>
+            {hub.myReading}
+          </Link>
+        </KrPiece>
 
         <LocalClashHub locale={locale} className="min-[1100px]:col-span-2" />
 
@@ -97,6 +94,13 @@ export function NewyearDdiHub({ locale, stories, now }: { locale: NewyearLocale;
             );
           })}
         </section>
+
+        <KrPiece id="ddi-ties" labelledBy="ddi-ties-title" className="scroll-mt-2 min-[1100px]:col-start-2 min-[1100px]:row-start-1">
+          <h2 id="ddi-ties-title" className={KR_BRAND}>{hub.tiesTitle}</h2>
+          <p className={`${KR_BODY} mt-1`}>{hub.lead}</p>
+          <DdiTieLegend locale={locale} />
+          <MatchEntry locale={locale} uxKey="ux.newyear_ddi.02.to_match" className="mt-3" />
+        </KrPiece>
       </div>
 
       <NewyearCardLink locale={locale} uxKey="ux.newyear_ddi.02.card" className="mt-0.5 min-[1100px]:max-w-[936px]" />

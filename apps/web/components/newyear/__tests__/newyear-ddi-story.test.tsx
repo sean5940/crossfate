@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DDI_SLUGS, ddiBirthYears } from "@/server/newyear/constants";
 import { newyearDdiName } from "@/server/newyear/ddi-names";
-import { loadDdiStories } from "@/server/newyear/ddi-story";
+import { ddiStoryCopy, loadDdiStories } from "@/server/newyear/ddi-story";
 import { localClash } from "@/server/newyear/local-clash";
 import { newyearDdiHubPath, newyearDdiPagePath } from "@/server/newyear/paths";
 import { besideYear, shownYear } from "@/server/newyear/shown-year";
@@ -202,6 +202,16 @@ describe("띠별 운세 모음", () => {
     const soban = document.querySelector('[data-ux-key="ux.newyear_ddi.02.soban"]')!;
     // 4 는 뒤에 온다는 뜻이다.
     expect(lead.compareDocumentPosition(soban) & 4).toBe(4);
+  });
+
+  it.each(["ko", "en", "ja", "zh-hant", "th"] as const)("%s 모음은 그림, 신년 운세 단추, 띠 목록, 실의 뜻 차례로 온다", async (locale) => {
+    const { document } = await open(newyearDdiHubPath(locale));
+    const order = ['[data-ux-key="ux.newyear_ddi.02.soban"]', '[data-ux-key="ux.newyear_ddi.02.my_reading"]', "#ddi-list", "#ddi-ties"].map((selector) => document.querySelector(selector)!);
+    for (const [index, next] of order.slice(1).entries()) expect(order[index]!.compareDocumentPosition(next) & 4).toBe(4);
+    // 그림 아래의 링크는 뜻을 적은 조각으로 간다. 양이 왜 맨 위에 있는지도 그 조각이 말한다.
+    const ties = document.querySelector("#ddi-ties")!;
+    expect(textOf(document.querySelector('main a[href="#ddi-ties"]'))).toBe(textOf(ties.querySelector("h2")));
+    expect(textOf(ties)).toContain(ddiStoryCopy(locale).hub.lead);
   });
 
   it("띠 쪽과 신년 첫 화면에서 모음으로 간다", async () => {
