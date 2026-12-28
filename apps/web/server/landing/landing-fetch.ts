@@ -105,19 +105,24 @@ function savesData(request: Request): boolean {
 /**
  * 한 방문에 한 줄만 적는다. 머리글로 봇임이 드러나면 바로 적고 나머지는 뒤따른 요청을 기다려 적는다.
  * 기다린 뒤에는 `request` 를 읽지 않게 두 줄을 미리 만든다.
+ * 새로 고치거나 뒤로 가서 다시 연 화면은 적지 않는다. 브라우저가 처음 들어올 때의 앞 주소를 다시 보내서 여기까지 온다.
  */
 function recordVisit(request: Request, landing: LandingPoint, visits: LandingSink, deps: LandingDeps): void {
   if (isOwnDevice(request.headers.get("cookie"))) return;
+  const store = deps.follow ?? null;
+  const watch = (mark: Promise<string>): void => {
+    if (store !== null) deps.waitUntil(markOpened(store, mark).catch(() => undefined));
+  };
+  if (opensNextPage(request)) return watch(pageMarkOf(request));
   const why = hiddenBotReasonOf(request);
   if (why !== null || savesData(request)) return writeVisit(visitPointFor(request, landing, why), visits);
 
   const person = visitPointFor(request, landing, null);
   const pageOnly = visitPointFor(request, landing, "page_only");
-  const store = deps.follow ?? null;
   if (store === null) return writeVisit(pageOnly, visits);
 
   const mark = pageMarkOf(request);
-  deps.waitUntil(markOpened(store, mark).catch(() => undefined));
+  watch(mark);
   const settle = async (): Promise<void> => {
     let followed = false;
     try {

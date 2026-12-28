@@ -308,6 +308,37 @@ describe("화면과 다른 접속 지점으로 온 뒤따른 요청", () => {
   });
 });
 
+describe("새로 고치거나 뒤로 가서 다시 연 화면", () => {
+  const AD = "/newyear/ddi?utm_source=naver&utm_medium=cpc&utm_campaign=ddi";
+  /** 브라우저는 처음 들어올 때의 앞 주소를 다시 보낸다. */
+  const again = { referer: "https://m.search.naver.com/search.naver?query=x", "sec-fetch-site": "same-origin", "sec-fetch-mode": "navigate", "sec-fetch-dest": "document" };
+
+  it("새로 들어온 방문으로 세지 않는다", async () => {
+    const w = world();
+    w.at(1500, () => w.rsc({ headers: from(AD) }));
+    await w.open({ path: AD, headers: again });
+    await w.run();
+    expect([w.kinds(), w.elsewhere()]).toEqual([[], []]);
+    // 유입 기록은 뜻을 바꾸지 않는다.
+    expect(w.landing()).toHaveLength(1);
+  });
+
+  it("밖에서 누르고 들어온 것은 센다", async () => {
+    const w = world();
+    w.at(1500, () => w.rsc({ headers: from(AD) }));
+    await w.open({ path: AD, headers: { ...again, "sec-fetch-site": "cross-site" } });
+    await w.run();
+    expect(w.kinds()).toEqual([PERSON]);
+  });
+
+  it("머리글로 드러난 봇은 그대로 봇으로 적는다", async () => {
+    const w = world();
+    await w.open({ path: AD, headers: { ...again, "user-agent": "curl/8.7.1" } });
+    await w.run();
+    expect(w.kinds()).toEqual([["hidden_bot", "tool"]]);
+  });
+});
+
 describe("화면에서 폼을 낸 방문", () => {
   it("미리 받기가 없었어도 사람이다", async () => {
     const w = world();

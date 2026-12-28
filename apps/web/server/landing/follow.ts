@@ -77,7 +77,8 @@ function sameHostUrl(value: string | null, url: URL): URL | null {
 }
 
 /**
- * 우리 화면의 링크를 눌러 다음 화면을 통째로 연 요청인지 본다. 스크립트가 붙기 전에 누르면 `rsc` 대신 이렇게 온다.
+ * 우리 화면에 있던 사람이 화면을 통째로 연 요청인지 본다. 스크립트가 붙기 전에 링크를 누르면 `rsc` 대신 이렇게 온다.
+ * 새로 고치거나 뒤로 가서 다시 연 것도 이렇게 온다. 이때는 앞 주소가 우리 화면이 아니라 처음 들어온 곳이다.
  * 머리글로 봇임이 드러나면 아니다.
  */
 export function opensNextPage(request: Request): boolean {
