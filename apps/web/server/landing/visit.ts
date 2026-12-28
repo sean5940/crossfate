@@ -75,6 +75,14 @@ export function deedPointFor(request: VisitRequest, landing: LandingPoint, deed:
   return { ...visitPointFor(request, landing, null), kind: "deed", why: deed };
 }
 
+/**
+ * 화면에서 뒤따른 요청이 그 화면을 내준 곳과 다른 접속 지점으로 왔다는 한 줄이다. 화면을 내준 쪽은 이 요청을 못 봐서 `page_only` 로 적는다.
+ * 대시보드가 화면·언어·광고 표지·나라·기기와 때를 견줘 그 줄을 사람으로 옮긴다. `request.url` 은 떠나온 화면의 주소다.
+ */
+export function elsewherePointFor(request: VisitRequest, landing: LandingPoint): VisitPoint {
+  return { ...visitPointFor(request, landing, null), kind: "followed", why: "elsewhere" };
+}
+
 /** 쓰기가 던지면 그대로 던지므로 부르는 쪽이 잡는다. */
 export function writeVisit(point: VisitPoint, dataset: LandingSink): void {
   dataset.writeDataPoint({ blobs: VISIT_BLOB_FIELDS.map((field) => point[field]), indexes: [point.kind], doubles: [] });

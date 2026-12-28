@@ -6,9 +6,9 @@ import { isProductionHost } from "../../lib/hostPolicy.ts";
 import { type LandingPoint, landingPointFor, toDataPoint } from "../../lib/traffic/landing-classify.ts";
 import { isVerifiedBot, LANDING_SKIP_HEADERS, landingDecision } from "./decide.ts";
 import { openedPointOf } from "./deed-point.ts";
-import { cacheFollowStore, type FollowStore, opensNextPage, pageMarkOf, sourceMarksOf, wasFollowed } from "./follow.ts";
+import { cacheFollowStore, type FollowStore, markFollowed, openedMarkOf, opensNextPage, pageMarkOf, sourcePagesOf, wasFollowed } from "./follow.ts";
 import { hiddenBotReasonOf } from "./hidden-bot.ts";
-import { isOwnDevice, visitPointFor, writeVisit } from "./visit.ts";
+import { elsewherePointFor, isOwnDevice, visitPointFor, writeVisit } from "./visit.ts";
 
 export const LANDING_DATASET_BINDING = "LANDING";
 export const LANDING_DATASET_NAME = "crossfate_landing";
@@ -51,18 +51,32 @@ function logFailure(deps: LandingDeps, line: string): void {
   }
 }
 
+/** 우리 화면이 떠 있어야 나오는 요청이다. 미리 받기와 화면 안 이동, 링크를 눌러 통째로 연 것, 폼 제출이 든다. */
+function comesFromPage(request: Request): boolean {
+  if (request.method === "POST") return request.headers.has("next-action");
+  return request.method === "GET" && (request.headers.has("rsc") || opensNextPage(request));
+}
+
 /**
- * 화면 안에서 나온 `rsc` 요청이나 링크를 눌러 연 요청이면 떠나온 화면에 표시를 둔다. 동기로 돌고 던지지 않는다.
+ * 우리 화면에서 나온 요청이면 떠나온 화면에 표시를 둔다. 그 화면을 내준 지점이 아니면 그 사실도 한 줄 적는다.
+ * 동기로 돌고 던지지 않는다.
  * 앞단도 뒤로 넘기는 요청에 부른다. 두 Worker 가 기본 캐시를 함께 쓰는지 확인하지 못해 저마다 둔다.
  */
 export function noteFollowed(request: Request, deps: LandingDeps): void {
   const store = deps.follow ?? null;
-  if (deps.mode !== "prod" || !deps.visits || store === null) return;
+  const visits = deps.visits ?? null;
+  if (deps.mode !== "prod" || visits === null || store === null) return;
   try {
-    if (request.method !== "GET" || !(request.headers.has("rsc") || opensNextPage(request))) return;
+    if (!comesFromPage(request)) return;
     if (!deps.isLandingHost(new URL(request.url).hostname) || isVerifiedBot(request)) return;
     if (LANDING_SKIP_HEADERS.some((name) => request.headers.has(name)) || isOwnDevice(request.headers.get("cookie"))) return;
-    for (const mark of sourceMarksOf(request)) deps.waitUntil(mark.then((url) => store.put(url)).catch(() => undefined));
+    for (const { url, mark } of sourcePagesOf(request)) {
+      const point = elsewherePointFor({ url, headers: request.headers, cf: (request as { cf?: unknown }).cf }, landingPointFor(new URL(url), null));
+      const note = async (): Promise<void> => {
+        if (await markFollowed(store, mark)) writeVisit(point, visits);
+      };
+      deps.waitUntil(note().catch(() => undefined));
+    }
   } catch {
     // 표시를 못 두면 그 방문을 덜 셀 뿐이다.
   }
@@ -103,6 +117,7 @@ function recordVisit(request: Request, landing: LandingPoint, visits: LandingSin
   if (store === null) return writeVisit(pageOnly, visits);
 
   const mark = pageMarkOf(request);
+  deps.waitUntil(mark.then((url) => store.put(openedMarkOf(url))).catch(() => undefined));
   const settle = async (): Promise<void> => {
     let followed = false;
     try {

@@ -152,6 +152,8 @@ describe("켜진 앞단이 저장본을 내는 요청", () => {
     const opening = { headers: { ...visitor, "sec-fetch-mode": "navigate", "sec-fetch-dest": "document" } };
     const following = { headers: { ...visitor, rsc: "1", referer: "https://crossfate.app/guides", "next-url": "/ko/guides" } };
     const marks = new Set<string>();
+    /** 화면을 내준 표시를 뺀, 뒤따른 요청의 표시다. */
+    const followed = () => [...marks].filter((url) => !url.includes("/opened/"));
 
     beforeEach(() => {
       marks.clear();
@@ -167,8 +169,10 @@ describe("켜진 앞단이 저장본을 내는 요청", () => {
     it("저장본을 낸 뒤 rsc 가 뒤로 넘어가면 사람으로 적는다", async () => {
       const w = world();
       const visit = w.ask("/guides", opening, "");
+      // 브라우저는 화면을 받은 뒤에야 다음 요청을 보낸다.
+      await vi.waitFor(() => expect(marks.size).toBe(1));
       expect((await w.ask("/type?_rsc=1a2b", following, "")).front).toBe("skip:header");
-      expect(marks.size).toBe(1);
+      expect(followed()).toHaveLength(1);
       expect(w.visit).toHaveLength(0);
       await vi.waitFor(() => expect(vi.getTimerCount()).toBe(1));
       await vi.advanceTimersByTimeAsync(3000);
@@ -181,8 +185,9 @@ describe("켜진 앞단이 저장본을 내는 요청", () => {
       const w = world();
       expect((await w.ask("/newyear/ddi/dragon", click, "")).front).not.toBe("hit");
       expect(w.toBack).toHaveLength(1);
-      expect(marks.size).toBe(1);
-      expect(w.visit).toHaveLength(0);
+      expect(followed()).toHaveLength(1);
+      // 앞단이 내준 화면에서 누른 것이 아니라 뒤따랐다는 줄만 남는다. 띠를 연 횟수는 적지 않는다.
+      await vi.waitFor(() => expect(w.visit.map(({ blobs }) => blobs?.slice(0, 2))).toEqual([["followed", "elsewhere"]]));
     });
 
     it("꺼진 앞단은 rsc 를 넘기면서 표시를 두지 않는다", async () => {
