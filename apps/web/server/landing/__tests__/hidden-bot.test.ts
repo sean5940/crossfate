@@ -159,6 +159,8 @@ describe("datacenter: 서버를 빌려주는 회사의 망", () => {
     [64500, "Example Cloud Hosting Ltd"], [47583, "Hostinger International Limited"], [9287, "True Internet Data Center Company Limited"],
     [38700, "SMILESERV"],
     [21859, "Zenlayer Inc"], [54600, "PEG TECH INC"], [53667, "FranTech Solutions"],
+    // 이름은 릴레이 회사지만 서버를 빌려주는 망이다(옛 Linode).
+    [63949, "Akamai Connected Cloud"],
   ])("%i %s", (asn, asOrganization) => {
     expect(reasonOf(visitor, { asn, asOrganization })).toBe("datacenter");
   });

@@ -64,6 +64,7 @@ const SERVER_RENTAL_ASNS: ReadonlySet<number> = new Set([
   21859, // Zenlayer
   54600, // PEG TECH
   53667, // FranTech
+  63949, // Linode
 ]);
 
 /**
@@ -73,7 +74,10 @@ const SERVER_RENTAL_ASNS: ReadonlySet<number> = new Set([
 const SERVER_RENTAL_NAME =
   /cloud|hosting|\bhost|\bvps\b|\bservers?\b|colocation|data ?cent(?:er|re)|amazon\.com|amazon (?:data|technologies)|\baws\b|google llc|microsoft|oracle|digitalocean|\bovh|hetzner|vultr|constant company|contabo|scaleway|alibaba|aliyun|tencent|leaseweb|ionos|godaddy|colocrossing|\bm247|datacamp|psychz|g-?core|selectel|clouvider|namecheap|\bkinx\b|smileserv|gabia|cafe24|sakura internet/i;
 
-/** 아이폰의 비공개 릴레이와 WARP 가 나오는 망이다. 사람이 이 망으로 들어온다. */
+/**
+ * 아이폰의 비공개 릴레이와 WARP 가 나오는 망이다. 사람이 이 망으로 들어온다.
+ * 이름으로만 봐준다. Linode 는 이름이 `Akamai Connected Cloud` 라도 서버를 빌려주므로 번호로 먼저 가른다.
+ */
 const RELAY_NAME = /cloudflare|akamai|fastly|\bapple\b/i;
 
 /** 앱 안에서 여는 브라우저다. 앱에 따라 `sec-ch-ua` 를 보내지 않는다. */
@@ -94,8 +98,9 @@ function fromGooglePrefetchProxy(request: Request, asn: unknown): boolean {
 function fromServerRental(request: Request): boolean {
   const cf = (request as { cf?: NetworkCf }).cf;
   const name = typeof cf?.asOrganization === "string" ? cf.asOrganization : "";
-  if (RELAY_NAME.test(name) || fromGooglePrefetchProxy(request, cf?.asn)) return false;
-  return SERVER_RENTAL_ASNS.has(Number(cf?.asn)) || SERVER_RENTAL_NAME.test(name);
+  if (fromGooglePrefetchProxy(request, cf?.asn)) return false;
+  if (SERVER_RENTAL_ASNS.has(Number(cf?.asn))) return true;
+  return !RELAY_NAME.test(name) && SERVER_RENTAL_NAME.test(name);
 }
 
 /** User-Agent 가 밝힌 판이 `sec-fetch-*` 를 늘 보내는 판인지 본다. 판을 모르면 아니라고 본다. */
