@@ -96,13 +96,14 @@ export function IljinByStem({ locale, today }: { locale: AppLocale; today: DateK
   const copy = dateToolScreenCopy(locale);
   const words = dateToolCopy(locale).iljinNow;
   const { stems } = manseDayCopy(locale);
+  const names = { first: copy.names.tenGods.식신, second: copy.names.tenGods.편인 };
   return (
     <section aria-labelledby="iljin-stems" className={`min-w-0 ${RECEDES}`}>
       <h2 id="iljin-stems" className={KR_HEADLINE}>
         <HeadingText text={words.stemsTitle} locale={locale} />
       </h2>
       <p className={`${KR_LABEL} mt-1 mb-3`}>
-        <HeadingText text={words.stemsLead} locale={locale} />
+        <HeadingText text={fmt(words.stemsLead, names)} locale={locale} />
       </p>
       <ul className="grid grid-cols-[minmax(0,1fr)] gap-[2px] bg-(--kr-seam-line) p-[2px] min-[840px]:grid-cols-2">
         {iljinByStem(locale, today).map(({ stem, text }) => (
@@ -124,7 +125,7 @@ export function IljinByStem({ locale, today }: { locale: AppLocale; today: DateK
         ))}
       </ul>
       <Button variant="link" href={`${dateToolHref("manse", locale)}#manse-ten-gods`} uxKey={key("stems_meaning")} className="mt-2">
-        {fmt(words.stemsMeaning, { first: copy.names.tenGods.식신, second: copy.names.tenGods.편인 })}
+        {fmt(words.stemsMeaning, names)}
       </Button>
     </section>
   );

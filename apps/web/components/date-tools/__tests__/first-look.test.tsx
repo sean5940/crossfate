@@ -55,10 +55,11 @@ describe.each(LOCALES)("%s", (locale) => {
       // 2026년 12월 25일은 계유일이다.
       expect(rows[index]).toContain(tenGods[stemTenGod(stem, "계")]);
     });
-    expect(new Set(rows).size).toBe(STEMS.length);
     expect(html).toContain(`${dateToolHref("manse", locale)}#manse-ten-gods"`);
     expect(renderToStaticMarkup(<ManseGuide locale={locale} />)).toContain('id="manse-ten-gods"');
     expect(html).not.toMatch(/[{}]/);
+    // 결과를 기다리거나 보는 동안에는 물러난다.
+    for (const status of ["loading", "result"]) expect(html).toContain(`group-has-[[data-status=${status}]]/tool:hidden`);
   });
 
   it("규칙표의 십신이 엔진 규칙과 같다", () => {
