@@ -88,7 +88,8 @@ async function open(time: Date, sent: number | null = null, passed = 0): Promise
 const evening = (d = 28) => new Date(2026, 11, d, 21, 0);
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  // 시작 시각을 시험이 쓰는 날보다 앞에 둔다. 기기의 시각에 맡기면 그날이 지난 뒤 다음 프레임이 최대 31ms 뒤로 밀린다.
+  vi.useFakeTimers({ now: new Date(2026, 11, 1) });
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));

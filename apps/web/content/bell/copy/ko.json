@@ -46,6 +46,8 @@
     "clock": {
       "newYear": "새해까지 {days}일 {hours}시간",
       "eve": "새해까지 {time}",
+      "firstDay": "새해 복 많이 받으세요",
+      "firstDayRow": ["새해 복", "많이 받으세요"],
       "lunar": "설까지 {days}일",
       "lunarToday": "오늘은 설날이에요",
       "wishes": "정월대보름까지 {days}일",

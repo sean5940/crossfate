@@ -450,7 +450,11 @@ export function BellPlay({
           haloRef={haloRef}
           canvasRef={canvasRef}
         />
-        {finalSeconds === null ? null : (
+        {finalSeconds === 0 ? (
+          <p aria-hidden="true" className={`${KR_DISPLAY} pointer-events-none absolute inset-x-0 top-1/3 px-4 text-center text-[clamp(28px,8.4cqw,56px)]! leading-tight!`}>
+            <WishWords text={copy.clock.firstDay} row={copy.clock.firstDayRow} />
+          </p>
+        ) : finalSeconds === null ? null : (
           <p aria-hidden="true" className={`${KR_DISPLAY} pointer-events-none absolute inset-x-0 top-1/3 text-center text-[112px] leading-none tabular-nums`}>
             {finalSeconds}
           </p>

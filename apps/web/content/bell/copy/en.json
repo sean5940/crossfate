@@ -46,6 +46,8 @@
     "clock": {
       "newYear": "New Year in {days}d {hours}h",
       "eve": "New Year in {time}",
+      "firstDay": "Happy New Year",
+      "firstDayRow": ["Happy", "New Year"],
       "lunar": "Lunar New Year in {days}d",
       "lunarToday": "It’s Lunar New Year",
       "wishes": "The wish rope closes in {days}d",
