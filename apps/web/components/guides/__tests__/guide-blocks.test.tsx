@@ -9,7 +9,7 @@ import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
 import { validateGuideArticles } from "@/server/guides/guide-validate";
 
 import { GuideArticleView } from "../GuideArticleView";
-import { guideDateText } from "../GuideBlocks";
+import { guideDateText, GuideTable } from "../GuideBlocks";
 import { GUIDES_DEPTH_UX_KEYS as KEYS } from "../ux-key";
 
 vi.mock("server-only", () => ({}));
@@ -77,6 +77,17 @@ describe("해설 글의 새 블록", () => {
     expect(texts(table?.querySelectorAll('thead th[scope="col"]') ?? [])).toEqual(TABLE.head);
     expect(texts(table?.querySelectorAll('tbody th[scope="row"]') ?? [])).toEqual(["연주", "시주"]);
     expect([...(table?.querySelectorAll("tbody tr") ?? [])].map((row) => texts(row.children))).toEqual(TABLE.rows);
+  });
+
+  it("표의 짝 글자와 화살표 셈은 줄이 갈리지 않게 붙들고 글은 그대로다", () => {
+    const rows = [
+      ["10시·11시", "갑·기, 을·경"],
+      ["신·자·진 안의 둘", "7+2+4=13 → 4"],
+    ];
+    const block = { kind: "table", caption: "짝", head: ["때", "글자"], rows } as const;
+    const table = parse(<GuideTable block={block} lang="ko" />);
+    expect([...table.querySelectorAll("tbody tr")].map((row) => texts(row.children))).toEqual(rows);
+    expect(texts(table.querySelectorAll("tbody .whitespace-nowrap"))).toEqual(["10시·11시", "갑·기,", "을·경", "신·자·진", "7+2+4=13 → 4"]);
   });
 
   it("다른 쪽 링크는 그 언어 주소로 가고 쪽이 없으면 그리지 않는다", () => {

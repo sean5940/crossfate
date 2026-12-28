@@ -20,6 +20,27 @@ type BlockOf<Kind extends GuideBlock["kind"]> = Extract<GuideBlock, { kind: Kind
 
 const TEXT_LINK = `${KR_LABEL} inline-flex min-h-11 items-center underline underline-offset-4`;
 
+/** 좁은 칸에서 「갑·기」 나 「20 → 2」 가 가운데서 갈라지지 않게 붙드는 짧은 묶음이다. */
+const HELD_TOGETHER = /([^\s·]{1,4}(?:·[^\s·]{1,4}){1,2}|\S{1,12} → \S{1,4})/;
+
+function CellText({ text, lang }: { text: string; lang: GuideLang }): JSX.Element {
+  const parts = text.split(HELD_TOGETHER);
+  if (parts.length === 1) return <HangulText text={text} locale={lang} />;
+  return (
+    <>
+      {parts.map((part, at) =>
+        at % 2 === 0 ? (
+          <HangulText key={at} text={part} locale={lang} />
+        ) : (
+          <span key={at} className="whitespace-nowrap">
+            <HangulText text={part} locale={lang} />
+          </span>
+        ),
+      )}
+    </>
+  );
+}
+
 /** 칸은 그 안의 가장 긴 낱말까지 줄어든다. 네 열이면 글자와 여백을 한 단 줄여 휴대폰 폭에 넣는다. */
 export function GuideTable({ block, lang }: { block: BlockOf<"table">; lang: GuideLang }): JSX.Element {
   const dense = block.head.length > 3;
@@ -43,11 +64,11 @@ export function GuideTable({ block, lang }: { block: BlockOf<"table">; lang: Gui
           {block.rows.map(([name = "", ...values], row) => (
             <tr key={row}>
               <th scope="row" className={cell}>
-                <HangulText text={name} locale={lang} />
+                <CellText text={name} lang={lang} />
               </th>
               {values.map((text, column) => (
                 <td key={column} className={`${cell} tabular-nums`}>
-                  <HangulText text={text} locale={lang} />
+                  <CellText text={text} lang={lang} />
                 </td>
               ))}
             </tr>
