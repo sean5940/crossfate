@@ -189,6 +189,30 @@ describe("no_browser_marks: 요즘 브라우저인데 sec-fetch 가 없음", () 
   });
 });
 
+describe("link_preview: 앱이 받은 링크를 미리 읽음", () => {
+  const opened = (path: string, headers: Record<string, string>) => hiddenBotReasonOf(landingRequest({ url: `https://crossfate.app${path}`, headers, cf: KT }));
+  const app = bare(`${ANDROID_APP} NAVER(inapp; search; 2000; 13.1.0)`);
+
+  it.each(["/newyear/r/811-goat", "/en/newyear/r/goat", "/invite/abc", "/match/abc", "/result/abc", "/santong/s/abc", "/ja/bell/abc", "/wish/abc"])(
+    "%s 를 브라우저 표시 없이 열면 다른 봇과 가른다",
+    (path) => {
+      expect(opened(path, app)).toBe("link_preview");
+    },
+  );
+
+  it.each(["/", "/newyear", "/newyear/ddi/goat", "/match", "/bell", "/zodiac-match/goat", "/guides/day-master"])(
+    "누구나 찾을 수 있는 %s 는 그대로 봇이다",
+    (path) => {
+      expect(opened(path, app)).toBe("no_browser_marks");
+    },
+  );
+
+  it("사람이 받은 링크를 누른 것은 사람이고 서버 망에서 연 것은 봇이다", () => {
+    expect(opened("/newyear/r/811-goat", { "user-agent": UA.safari27, ...MARKS })).toBeNull();
+    expect(hiddenBotReasonOf(landingRequest({ url: "https://crossfate.app/newyear/r/811-goat", headers: app, cf: AWS }))).toBe("datacenter");
+  });
+});
+
 describe("no_language: 언어를 밝히지 않음", () => {
   it.each<Record<string, string>>([{}, { "accept-language": "" }])("%j", (language) => {
     expect(reasonOf({ "user-agent": UA.chrome, ...without(MARKS, "accept-language"), ...BRANDS, ...language })).toBe("no_language");

@@ -1,5 +1,5 @@
 /**
- * 착지 한 건마다 사람인지 이름을 숨긴 봇인지 Analytics Engine 에 한 줄 적는 모듈이다.
+ * 착지 한 건마다 사람인지 이름을 숨긴 봇인지 Analytics Engine 에 한 줄 적는 모듈이다. 사람이 한 일(deed.ts)도 같은 표에 적는다.
  * IP, 쿠키 값, User-Agent 원문, 망 번호와 망 이름, 아이디는 적지 않는다. 방문자를 구별하지 않는다.
  * Worker 가 번들로 읽으므로 `@/` 별칭을 쓰지 않는다.
  */
@@ -28,6 +28,12 @@ export const VISIT_BLOB_FIELDS = [
 
 export type VisitPoint = Readonly<Record<(typeof VISIT_BLOB_FIELDS)[number], string>>;
 
+/** 줄을 만드는 데 읽는 것만 적은 요청이다. `cf` 는 Cloudflare 가 붙인다. */
+export type VisitRequest = Pick<Request, "url"> & { headers: Pick<Headers, "get" | "has">; cf?: unknown };
+
+/** 사람이 한 일 가운데 D1 에 줄이 남지 않는 것이다. 이름은 기록에 그대로 남으므로 바꾸지 않는다. */
+export type Deed = "newyear_result";
+
 /** 운영자가 자기 기기를 방문 수에서 빼려고 `/api/visit/mine` 에서 받는 쿠키다. 손님에게는 주지 않는다. */
 export const OWN_DEVICE_COOKIE = "visit_mine";
 
@@ -43,8 +49,8 @@ export function deviceOf(userAgent: string): "phone" | "computer" | "" {
 }
 
 /** 까닭이 null 이면 사람이다. 출처·언어·표시는 착지에서 정한 값을 그대로 쓴다. */
-export function visitPointFor(request: Request, landing: LandingPoint, why: HiddenBotReason | null): VisitPoint {
-  const country = (request as { cf?: { country?: unknown } }).cf?.country;
+export function visitPointFor(request: VisitRequest, landing: LandingPoint, why: HiddenBotReason | null): VisitPoint {
+  const country = (request.cf as { country?: unknown } | undefined)?.country;
   return {
     kind: why === null ? "person" : "hidden_bot",
     why: why ?? "",
@@ -59,6 +65,11 @@ export function visitPointFor(request: Request, landing: LandingPoint, why: Hidd
     country: typeof country === "string" && /^[A-Z0-9]{2}$/.test(country) ? country : "",
     device: deviceOf(request.headers.get("user-agent") ?? ""),
   };
+}
+
+/** 한 일 한 줄이다. 까닭 칸에 무엇을 했는지 적는다. 우리 화면에서 누른 것이라 들어온 길은 광고 표지로만 안다. */
+export function deedPointFor(request: VisitRequest, landing: LandingPoint, deed: Deed): VisitPoint {
+  return { ...visitPointFor(request, landing, null), kind: "deed", why: deed };
 }
 
 /** 쓰기가 던지면 그대로 던지므로 부르는 쪽이 잡는다. */

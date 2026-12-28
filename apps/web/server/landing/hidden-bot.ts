@@ -4,10 +4,12 @@
  * Worker 가 번들로 읽으므로 `@/` 별칭을 쓰지 않는다.
  * 한글 주석은 배열과 정규식 안에 두지 않는다. 묶음에 그대로 남아 서버 메모리를 두 배로 쓴다.
  */
+import { pathGroupOf } from "../../lib/traffic/landing-classify.ts";
+import { crawlPathOf } from "./crawl.ts";
 
 /**
  * 위에서부터 먼저 맞는 것을 쓴다. 이름은 기록에 그대로 남으므로 바꾸지 않는다.
- * 마지막의 `page_only` 는 머리글로 정하지 않는다. 화면을 준 뒤 뒤따른 요청이 없을 때 landing-fetch.ts 가 붙인다.
+ * `page_only` 는 머리글로 정하지 않는다. 화면을 준 뒤 뒤따른 요청이 없을 때 landing-fetch.ts 가 붙인다.
  */
 export const HIDDEN_BOT_REASONS = [
   "tool",
@@ -17,6 +19,7 @@ export const HIDDEN_BOT_REASONS = [
   "no_language",
   "fake_chrome",
   "page_only",
+  "link_preview",
 ] as const;
 export type HiddenBotReason = (typeof HIDDEN_BOT_REASONS)[number];
 
@@ -128,6 +131,15 @@ function shouldSendBrands(userAgent: string, hasFetchMarks: boolean): boolean {
   return Number(chrome[1]) >= 89 || !hasFetchMarks;
 }
 
+/**
+ * 아이디가 든 주소를 열었는지 본다. 검색에 나오지 않으므로 보내거나 복사한 사람이 있어야 열린다.
+ * 이런 주소를 브라우저 표시 없이 여는 것은 대개 휴대폰의 앱이 받은 링크를 미리 읽는 것이다. 그래서 다른 봇과 섞지 않는다.
+ */
+function opensSharedLink(request: Request): boolean {
+  const { pathname } = new URL(request.url);
+  return crawlPathOf(pathname, pathGroupOf(pathname).locale).endsWith("/*");
+}
+
 /** 머리글로 봇임이 드러나면 까닭 하나를, 사람의 브라우저로 보이면 null 을 낸다. */
 export function hiddenBotReasonOf(request: Request): HiddenBotReason | null {
   const { headers } = request;
@@ -139,7 +151,7 @@ export function hiddenBotReasonOf(request: Request): HiddenBotReason | null {
   if (!BROWSER_UA_START.test(userAgent) || !ENGINE_UA.test(userAgent) || TOOL_UA.test(userAgent)) return "tool";
   if ((mode !== null && mode !== "navigate") || (dest !== null && dest !== "document")) return "not_page_open";
   if (fromServerRental(request)) return "datacenter";
-  if (!hasFetchMarks && shouldSendFetchMarks(userAgent)) return "no_browser_marks";
+  if (!hasFetchMarks && shouldSendFetchMarks(userAgent)) return opensSharedLink(request) ? "link_preview" : "no_browser_marks";
   if ((headers.get("accept-language") ?? "").trim() === "") return "no_language";
   if (!headers.has("sec-ch-ua") && shouldSendBrands(userAgent, hasFetchMarks)) return "fake_chrome";
   return null;
