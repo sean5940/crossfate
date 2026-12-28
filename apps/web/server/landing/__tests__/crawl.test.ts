@@ -18,6 +18,8 @@ describe("로봇 이름 읽기", () => {
   it("검색·미리보기·AI 로봇의 이름을 알아본다", () => {
     expect(crawlerNameOf(YETI)).toBe("naver");
     expect(crawlerNameOf(GOOGLE)).toBe("google");
+    expect(crawlerNameOf("Mediapartners-Google")).toBe("google-ads");
+    expect(crawlerNameOf("Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) Mobile Safari/537.36 (compatible; AdsBot-Google-Mobile; +http://www.google.com/mobile/adsbot.html)")).toBe("google-ads");
     expect(crawlerNameOf("Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)")).toBe("bing");
     expect(crawlerNameOf("facebookexternalhit/1.1; kakaotalk-scrap/1.0; +https://devtalk.kakao.com/t/scrap/33984")).toBe("kakao");
   });
