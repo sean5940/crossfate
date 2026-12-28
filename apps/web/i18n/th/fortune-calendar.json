@@ -5,6 +5,7 @@
     "monthDay": "{day} {month}",
     "monthDayWeekday": "{weekday}ที่ {day} {month}",
     "yearMonthDay": "{day} {month} {year}",
+    "yearOffset": 543,
     "weekRange": "{start} ถึง {end}"
   },
   "homeScreen": "เพิ่มหน้านี้ไว้ที่หน้าจอหลักหรือบุ๊กมาร์กไว้ แล้วกลับมาดูใหม่ได้ทุกเมื่อ",

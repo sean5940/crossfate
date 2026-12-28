@@ -5,6 +5,7 @@
     "monthDay": "{day} {month}",
     "monthDayWeekday": "{weekday}, {day} {month}",
     "yearMonthDay": "{day} {month} năm {year}",
+    "yearOffset": 0,
     "weekRange": "{start} đến {end}"
   },
   "homeScreen": "Hãy thêm trang này vào màn hình chính hoặc dấu trang để quay lại xem sau.",
