@@ -1,5 +1,5 @@
 /**
- * ttf 를 woff2 로 묶고 woff2 에서 표를 꺼낸다(W3C WOFF2 규격). 새 도구를 받지 않으려고 Node 의 brotli 만 쓴다.
+ * ttf 를 woff2 로 묶고 woff2 를 다시 풀거나 표를 꺼낸다(W3C WOFF2 규격). 새 도구를 받지 않으려고 Node 의 brotli 만 쓴다.
  *
  * glyf 는 규격 5.1 의 변환을 거쳐 작게 담고 loca 는 비운다. 브라우저가 글꼴을 풀 때 되살린다.
  */
@@ -214,8 +214,169 @@ export function toWoff2(ttf: Buffer): Buffer {
   return out;
 }
 
-/** woff2 에서 표 하나를 꺼낸다. 변환을 거친 glyf·loca 는 담긴 그대로 낸다. */
-export function woff2Table(woff2: Buffer, wanted: string): Buffer {
+/** 줄기 하나를 앞에서부터 읽는다. */
+function reader(bytes: Buffer) {
+  let at = 0;
+  const take = (size: number) => {
+    at += size;
+    return bytes.subarray(at - size, at);
+  };
+  const byte = () => take(1)[0]!;
+  /** 규격 4.1 의 255UInt16 */
+  const short = () => {
+    const first = byte();
+    if (first === 253) return take(2).readUInt16BE(0);
+    return first === 255 ? byte() + 253 : first === 254 ? byte() + 506 : first;
+  };
+  return { take, byte, short };
+}
+
+/** `triplet` 이 접은 점 하나를 편다. */
+function unfold(index: number, data: ReturnType<typeof reader>): [dx: number, dy: number] {
+  const x = (value: number) => (index & 1 ? value : -value);
+  const y = (value: number) => (index & 2 ? value : -value);
+  const a = data.byte();
+  if (index < 10) return [0, x(((index & 14) << 7) + a)];
+  if (index < 20) return [x((((index - 10) & 14) << 7) + a), 0];
+  if (index < 84) return [x(1 + ((index - 20) & 0x30) + (a >> 4)), y(1 + (((index - 20) & 0x0c) << 2) + (a & 15))];
+  const b = data.byte();
+  if (index < 120) return [x(1 + (Math.floor((index - 84) / 12) << 8) + a), y(1 + ((((index - 84) % 12) >> 2) << 8) + b)];
+  const c = data.byte();
+  if (index < 124) return [x((a << 4) + (b >> 4)), y(((b & 15) << 8) + c)];
+  return [x((a << 8) + b), y((c << 8) + data.byte())];
+}
+
+/** 좌표 차이 하나를 TrueType 의 가장 짧은 꼴로 담고 점의 표시에 더할 비트를 낸다. */
+function packDelta(delta: number, short: number, same: number, out: number[]): number {
+  if (delta === 0) return same;
+  if (Math.abs(delta) > 255) {
+    out.push(...u16(delta));
+    return 0;
+  }
+  out.push(Math.abs(delta));
+  return delta > 0 ? short | same : short;
+}
+
+/** 이어지는 같은 표시를 한 번만 적는다. */
+function packFlags(flags: readonly number[]): number[] {
+  const out: number[] = [];
+  for (let k = 0, run = 0; k < flags.length; k += run) {
+    for (run = 1; run < 256 && flags[k + run] === flags[k]; ) run += 1;
+    out.push(...(run > 1 ? [flags[k]! | 8, run - 1] : [flags[k]!]));
+  }
+  return out;
+}
+
+/** `transformGlyf` 를 거꾸로 돌려 glyf 와 긴 꼴의 loca 를 낸다. */
+function restoreGlyf(packed: Buffer): { glyf: Buffer; loca: Buffer } {
+  if (packed.readUInt16BE(2) !== 0) throw new Error("겹침 표시가 든 glyf 는 풀지 못한다");
+  const count = packed.readUInt16BE(4);
+  let end = 36;
+  const stream = (index: number) => {
+    const start = end;
+    end += packed.readUInt32BE(8 + index * 4);
+    return reader(packed.subarray(start, end));
+  };
+  const contours = stream(0);
+  const points = stream(1);
+  const flags = stream(2);
+  const data = stream(3);
+  const composites = stream(4);
+  const boxes = stream(5);
+  const instructions = stream(6);
+  const boxBitmap = boxes.take(4 * Math.floor((count + 31) / 32));
+
+  const glyphOf = (i: number): Buffer => {
+    const contourCount = contours.take(2);
+    const contourTotal = contourCount.readInt16BE(0);
+    if (contourTotal === 0) return Buffer.alloc(0);
+    const box = boxBitmap[i >> 3]! & (0x80 >> (i & 7)) ? boxes.take(8) : null;
+
+    if (contourTotal < 0) {
+      if (box === null) throw new Error(`합친 글리프 ${i} 에 테두리가 없다`);
+      const parts = [contourCount, box];
+      let hasInstructions = false;
+      for (let more = true; more; ) {
+        const head = composites.take(4);
+        const flag = head.readUInt16BE(0);
+        parts.push(head, composites.take((flag & 1 ? 4 : 2) + (flag & 8 ? 2 : flag & 0x40 ? 4 : flag & 0x80 ? 8 : 0)));
+        hasInstructions ||= (flag & 0x100) !== 0;
+        more = (flag & 0x20) !== 0;
+      }
+      if (hasInstructions) {
+        const length = data.short();
+        parts.push(u16(length), instructions.take(length));
+      }
+      return Buffer.concat(parts);
+    }
+
+    let last = -1;
+    const ends = Array.from({ length: contourTotal }, () => u16((last += points.short())));
+    const pointFlags: number[] = [];
+    const xs: number[] = [];
+    const ys: number[] = [];
+    const bounds: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity];
+    for (let k = 0, x = 0, y = 0; k <= last; k += 1) {
+      const flag = flags.byte();
+      const [dx, dy] = unfold(flag & 0x7f, data);
+      x += dx;
+      y += dy;
+      bounds[0] = Math.min(bounds[0], x);
+      bounds[1] = Math.min(bounds[1], y);
+      bounds[2] = Math.max(bounds[2], x);
+      bounds[3] = Math.max(bounds[3], y);
+      pointFlags.push((flag & 0x80 ? 0 : 1) | packDelta(dx, 2, 16, xs) | packDelta(dy, 4, 32, ys));
+    }
+    const length = data.short();
+    const outline = Buffer.from([...packFlags(pointFlags), ...xs, ...ys]);
+    return Buffer.concat([contourCount, box ?? Buffer.concat(bounds.map(u16)), ...ends, u16(length), instructions.take(length), outline]);
+  };
+
+  const glyphs = Array.from({ length: count }, (_, i) => padded(glyphOf(i)));
+  let offset = 0;
+  const loca = Buffer.concat([u32(0), ...glyphs.map(({ length }) => u32((offset += length)))]);
+  return { glyf: Buffer.concat(glyphs), loca };
+}
+
+/** 네 바이트에 맞춘다. */
+const padded = (bytes: Buffer) => Buffer.concat([bytes, Buffer.alloc(-bytes.length & 3)]);
+
+/**
+ * woff2 를 ttf 로 푼다. `hb-subset` 에 원본을 줄 때 쓴다.
+ *
+ * `hb-subset` 이 woff2 를 바로 열게 하면 글자가 빠진다. FreeType 은 맨 마지막 글리프를 잃고(Gothic A1 의 「랗」 받침, Hahmlet 의 굵은 「₩」) CoreText 는
+ * 가변 글꼴을 열지 못한다. 검사 합은 0 으로 둔다. `hb-subset` 은 읽을 때 보지 않고 낼 때 새로 적는다.
+ */
+export function toTtf(woff2: Buffer): Buffer {
+  const tables = new Map(tablesIn(woff2).map(({ tag, data, transformed }) => {
+    if (transformed && tag !== "glyf" && tag !== "loca") throw new Error(`변환한 ${tag} 표는 풀지 못한다`);
+    return [tag, data];
+  }));
+  const { glyf, loca } = restoreGlyf(tables.get("glyf")!);
+  const head = Buffer.from(tables.get("head")!);
+  // loca 를 긴 꼴로 적었다.
+  head.writeInt16BE(1, 50);
+  tables.set("glyf", glyf).set("loca", loca).set("head", head);
+
+  const sorted = [...tables].sort(([a], [b]) => (a < b ? -1 : 1));
+  let offset = 12 + 16 * sorted.length;
+  const records = sorted.map(([tag, { length }]) => {
+    const record = Buffer.concat([Buffer.from(tag, "latin1"), u32(0), u32(offset), u32(length)]);
+    offset += (length + 3) & ~3;
+    return record;
+  });
+  return Buffer.concat([woff2.subarray(4, 8), u16(sorted.length), Buffer.alloc(6), ...records, ...sorted.map(([, data]) => padded(data))]);
+}
+
+interface Woff2Table {
+  tag: string;
+  data: Buffer;
+  /** glyf 처럼 규격 5절의 변환을 거친 채로 담겼다. */
+  transformed: boolean;
+}
+
+/** woff2 에 든 표를 담긴 차례와 꼴 그대로 낸다. */
+function tablesIn(woff2: Buffer): Woff2Table[] {
   let at = HEADER_SIZE;
   const readBase128 = () => {
     let value = 0;
@@ -225,24 +386,27 @@ export function woff2Table(woff2: Buffer, wanted: string): Buffer {
       if ((byte & 0x80) === 0) return value;
     }
   };
-  let offset = 0;
-  let found: [number, number] | null = null;
-  for (let i = 0; i < woff2.readUInt16BE(12); i += 1) {
+  const entries = Array.from({ length: woff2.readUInt16BE(12) }, () => {
     const flag = woff2[at++]!;
-    let tag = KNOWN_TAGS[flag & 0x3f];
+    let tag = KNOWN_TAGS[flag & 0x3f]!;
     if ((flag & 0x3f) === 63) {
       tag = woff2.toString("latin1", at, at + 4);
       at += 4;
     }
-    let size = readBase128();
+    const size = readBase128();
     // glyf·loca 는 판 번호 3 이 「변환 없음」 이고 나머지 표는 0 이 「변환 없음」 이다.
-    const version = flag >> 6;
-    if (tag === "glyf" || tag === "loca" ? version !== 3 : version !== 0) size = readBase128();
-    if (tag === wanted) found = [offset, offset + size];
-    offset += size;
-  }
-  if (found === null) throw new Error(`${wanted} 표가 없다`);
-  return brotliDecompressSync(woff2.subarray(at, at + woff2.readUInt32BE(20))).subarray(...found);
+    const transformed = flag >> 6 !== (tag === "glyf" || tag === "loca" ? 3 : 0);
+    return { tag, transformed, size: transformed ? readBase128() : size };
+  });
+  const body = reader(brotliDecompressSync(woff2.subarray(at, at + woff2.readUInt32BE(20))));
+  return entries.map(({ tag, transformed, size }) => ({ tag, transformed, data: body.take(size) }));
+}
+
+/** woff2 에서 표 하나를 꺼낸다. 변환을 거친 glyf·loca 는 담긴 그대로 낸다. */
+export function woff2Table(woff2: Buffer, wanted: string): Buffer {
+  const found = tablesIn(woff2).find(({ tag }) => tag === wanted);
+  if (found === undefined) throw new Error(`${wanted} 표가 없다`);
+  return found.data;
 }
 
 /** 문자표(cmap)에 든 글자의 번호를 작은 차례로 낸다. 형식 4 와 12 를 읽는다. */

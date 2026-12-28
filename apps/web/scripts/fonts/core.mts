@@ -19,7 +19,7 @@ import { hangulByFrequency, wholeTextChars } from "./corpus.mts";
 import { COMMON_FACES, COMMON_TOTAL_MAX, CORE_TOTAL_MAX, FACES } from "./faces.mts";
 import type { Face } from "./faces.mts";
 import { restFontsSource, unicodeRange } from "./rest-fonts.mts";
-import { codePointsOf, toWoff2, woff2Table } from "./woff2.mts";
+import { codePointsOf, toTtf, toWoff2, woff2Table } from "./woff2.mts";
 
 export const FONT_DIR = fileURLToPath(new URL("../../assets/fonts", import.meta.url));
 export const CORE_DIR = path.join(FONT_DIR, "core");
@@ -74,9 +74,10 @@ function subset(face: Face, codes: readonly number[], features: readonly string[
     const list = path.join(dir, "unicodes.txt");
     const out = path.join(dir, "out.ttf");
     writeFileSync(list, codes.map((code) => `U+${code.toString(16)}`).join("\n"));
+    const source = path.join(dir, "source.ttf");
+    writeFileSync(source, toTtf(readFileSync(path.join(FONT_DIR, face.source))));
     execFileSync("hb-subset", [
-      "--face-loader=ft",
-      path.join(FONT_DIR, face.source),
+      source,
       `--unicodes-file=${list}`,
       ...features,
       ...(face.variations === undefined ? [] : [`--variations=${face.variations}`]),
