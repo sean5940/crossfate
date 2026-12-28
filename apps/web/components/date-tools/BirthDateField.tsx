@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 
 import { KR_CAPTION, KR_LABEL } from "@/components/newyear/kr-ui";
+import { DigitInput } from "@/components/ui/DigitInput";
 import { FIELD_COMPACT_CLASS, FIELD_ERROR_CLASS } from "@/components/ui/Field";
 import type { DateToolScreenCopy } from "@/content/date-tools";
 import type { BirthDraftError, DateToolBirthDraft } from "@/lib/date-tools/birth";
@@ -63,16 +64,13 @@ export function BirthDateField({
           const invalid = problem?.parts.includes(part) ?? false;
           return (
             <div key={part} className="min-w-0">
-              <input
+              <DigitInput
                 id={datePartId(part)}
                 data-ux-key={uxKey(`${part}_field`)}
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
                 maxLength={length}
                 placeholder={words[`${part}Example`]}
                 value={draft[part]}
-                onChange={(event) => onChange({ [part]: part === "year" ? westernYear(event.target.value, locale) : event.target.value })}
+                onText={(text) => onChange({ [part]: part === "year" ? westernYear(text, locale) : text })}
                 aria-invalid={invalid || undefined}
                 aria-describedby={invalid ? ERROR_ID : undefined}
                 className={FIELD_COMPACT_CLASS}

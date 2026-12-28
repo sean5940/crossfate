@@ -6,6 +6,7 @@
  * 형식이 맞지 않는 값은 그대로 돌려준다. 틀렸는지는 제출 때 `parse.ts` 가 가른다.
  */
 import { parseTime, writesHalfDay } from "./birth-value";
+import { plainDigits } from "./plain-digits";
 
 /** 날짜 칸에 적을 수 있는 글자. 숫자와 구분자, `1994년 3월 15일` 의 단위 글자다. */
 const DATE_CHARS = /^[\d\s.\-/년월일]+$/;
@@ -20,7 +21,7 @@ const TIME_CHARS = /^[\d\s:.]+$/;
  * `parseDate` 가 읽는 모양과 같아서 바꾸기 전과 뒤의 판정이 달라지지 않는다.
  */
 export function formatBirthDate(raw: string): string {
-  const text = raw.trim();
+  const text = plainDigits(raw).trim();
   if (!DATE_CHARS.test(text)) return raw;
 
   const digits = text.replace(/\D/g, "");
@@ -86,7 +87,7 @@ const DAY_FIRST = [/^(\d\d)(\d\d)(\d{4})$/, /^(\d\d?) (\d\d?) (\d{4})$/];
 
 /** 태국어·번체 화면에 적은 생년월일을 서기 `YYYY.MM.DD` 로 바꾼다. 어느 꼴로도 읽히지 않으면 받은 그대로다. */
 function withWesternYear(raw: string, locale: string): string {
-  const text = raw.trim();
+  const text = plainDigits(raw).trim();
   if (!DATE_CHARS.test(text)) return raw;
   const parts = text.split(/\D+/).filter(Boolean).join(" ");
   const read = (patterns: readonly RegExp[]) => patterns.map((pattern) => pattern.exec(parts)?.slice(1)).find(Boolean) ?? [];
@@ -122,7 +123,7 @@ export function birthDateExample(locale: string): string {
  * 오전이나 오후를 적은 값은 읽은 시각을 24시간제로 보여 준다. 잘못 읽었으면 손님이 그 자리에서 안다.
  */
 export function formatBirthTime(raw: string): string {
-  const text = raw.trim();
+  const text = plainDigits(raw).trim();
   if (writesHalfDay(text)) return parseTime(text) ?? raw;
   if (!TIME_CHARS.test(text)) return raw;
 
