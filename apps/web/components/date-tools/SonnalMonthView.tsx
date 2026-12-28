@@ -1,36 +1,121 @@
-import type { JSX } from "react";
+import { Fragment, type JSX } from "react";
+
+import { TAEKIL_RULES } from "@crossfate/engines/date-tools";
 
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_LABEL, KrIcon } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
+import { frameCopy } from "@/components/ui/frame-copy";
+import { HeadingText } from "@/components/ui/HeadingText";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
-import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
+import { dateToolCopy, dateToolScreenCopy, type DateToolCopy, type DateToolScreenCopy } from "@/content/date-tools";
+import { stemIdOf } from "@/content/date-tools/codes";
+import { manseDayCopy } from "@/content/date-tools/manse/day";
 import type { AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
+import { dateToolHref } from "@/lib/date-tools/entries";
 import { sonnalHref, type SonnalMonth } from "@/lib/date-tools/sonnal";
+import { iljinOf } from "@/server/date-tools/first-look";
 import {
   isWeekend,
   sonnalCalendar,
   sonnalFacts,
   sonnalLead,
   sonnalMonthName,
+  sonnalNearbyFacts,
   sonnalNeighbors,
+  sonnalPickNear,
+  sonnalPicks,
+  type SonnalCalendar,
   type SonnalDay,
 } from "@/server/date-tools/sonnal";
 
-import { dateToolKey, dateWords, lunarText, standalone } from "./messages";
+import { dateToolKey, dateWords, iljinDayText, lunarText, standalone } from "./messages";
 import { MonthCalendar } from "./MonthCalendar";
 import { SonnalFrame, SonnalGuide } from "./SonnalFrame";
+import { TABLE, TABLE_CELL, TABLE_HEAD } from "./table-ui";
 
 const key = (name: string) => dateToolKey("taekil", name);
 
 const PAPER = "bg-(--kr-saemosi) dark:bg-(--kr-ottchil-raised)";
 
-function DayRow({ copy, day }: { copy: DateToolCopy; day: SonnalDay }) {
+/** 「6일(수), 16일(토)」 이다. 날짜 하나가 두 줄로 갈리지 않게 묶는다. */
+function PickDays({ copy: { sonnal, date }, days }: { copy: DateToolCopy; days: readonly SonnalDay[] }) {
+  const comma = sonnal.separator.trimEnd();
+  return days.map(({ day, weekday }, index) => (
+    <Fragment key={day}>
+      <span className="whitespace-nowrap">
+        {fmt(sonnal.pickItem, { day, weekday: date.weekdaysShort[weekday] ?? "" })}
+        {index < days.length - 1 ? comma : null}
+      </span>
+      {index < days.length - 1 ? sonnal.separator.slice(comma.length) : null}
+    </Fragment>
+  ));
+}
+
+/** 일간마다 이달의 손 없는 날 가운데 맞는 날이다. 고르는 규칙은 택일 도구의 이사 날과 같다. */
+function StemPicks({ locale, copy, screen, calendar }: { locale: AppLocale; copy: DateToolCopy; screen: DateToolScreenCopy; calendar: SonnalCalendar }) {
+  const { sonnal } = copy;
+  const { stems } = manseDayCopy(locale);
+  const near = sonnalPickNear(locale, calendar);
+  const gods = TAEKIL_RULES.move.favored.map((god) => screen.names.tenGods[god]).join(sonnal.pickJoin);
+  return (
+    <section aria-labelledby="sonnal-pick">
+      <h2 id="sonnal-pick" className={KR_BRAND}>
+        {sonnal.pickTitle}
+      </h2>
+      <p className={`${KR_BODY} mt-2`}>
+        <HeadingText text={sonnal.pickAbout} locale={locale} />
+      </p>
+      <p className={KR_BODY}>
+        <HeadingText text={fmt(sonnal.pickRule, { brand: frameCopy(locale).brand, gods })} locale={locale} />
+      </p>
+      <table aria-labelledby="sonnal-pick" data-ux-key={key("sonnal_pick")} className={`${TABLE} mt-3`}>
+        <thead>
+          <tr>
+            <th scope="col" className={`${TABLE_HEAD} w-[40%] text-left`}>
+              {sonnal.pickStem}
+            </th>
+            <th scope="col" className={`${TABLE_HEAD} text-left`}>
+              {sonnal.pickDays}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {sonnalPicks(calendar).map(({ stem, days }) => (
+            <tr key={stem} data-ux-key={key("sonnal_pick_row")}>
+              <th scope="row" className={`${TABLE_CELL} ${KR_LABEL} text-left font-bold!`}>
+                <HeadingText text={stems[stemIdOf(stem)].label} locale={locale} />
+              </th>
+              <td className={`${TABLE_CELL} ${KR_LABEL} tabular-nums ${days.length === 0 ? "text-(--kr-text-muted)" : ""}`}>
+                {days.length === 0 ? sonnal.pickNone : <PickDays copy={copy} days={days} />}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {near === null ? null : (
+        <p data-ux-key={key("sonnal_pick_near")} className={`${KR_BODY} mt-3`}>
+          <HeadingText text={near} locale={locale} />
+        </p>
+      )}
+      <Button variant="secondary" href={dateToolHref("manse", locale)} uxKey={key("sonnal_to_manse")} className="mt-3">
+        {sonnal.pickToManse}
+      </Button>
+    </section>
+  );
+}
+
+function DayRow({ copy, screen, day }: { copy: DateToolCopy; screen: DateToolScreenCopy; day: SonnalDay }) {
   return (
     <li data-ux-key={key("sonnal_day")} className={`${PAPER} flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3`}>
       <div className="min-w-0">
         <h3 className={KR_BRAND}>{dateWords(copy.date, day.date).monthDayWeekday}</h3>
-        <p className={KR_LABEL}>{lunarText(copy.date, day.lunar)}</p>
+        <p className={KR_LABEL}>
+          <HeadingText
+            text={[lunarText(copy.date, day.lunar), iljinDayText(screen, iljinOf(day.date).pillar)].join(" · ")}
+            locale={screen.locale}
+          />
+        </p>
       </div>
       {isWeekend(day) ? (
         <p className={`${KR_CAPTION} bg-(--kr-yeonchija) px-2 py-0.5 font-bold dark:bg-(--kr-jjok-night)`}>
@@ -79,6 +164,7 @@ export function SonnalMonthView({
   title: string;
 }): JSX.Element {
   const copy = dateToolCopy(locale);
+  const screen = dateToolScreenCopy(locale);
   const calendar = sonnalCalendar(month);
   return (
     <SonnalFrame locale={locale} pathname={sonnalHref(locale, month)} title={title} lead={sonnalLead(copy, calendar)}>
@@ -95,7 +181,7 @@ export function SonnalMonthView({
           <Patch tone="kr-saemosi" weave>
             <h2 className={KR_BRAND}>{fmt(copy.sonnal.factsTitle, { yearMonth: sonnalMonthName(copy, month) })}</h2>
             <ul className="mt-3 space-y-3 border-t border-(--kr-seam-line) pt-3">
-              {sonnalFacts(copy, calendar).map((fact) => (
+              {[...sonnalFacts(copy, calendar), ...sonnalNearbyFacts(locale, calendar)].map((fact) => (
                 <li key={fact} data-ux-key={key("sonnal_fact")} className={KR_BODY}>
                   {fact}
                 </li>
@@ -103,6 +189,7 @@ export function SonnalMonthView({
             </ul>
           </Patch>
         </PatchGrid>
+        <StemPicks locale={locale} copy={copy} screen={screen} calendar={calendar} />
       </div>
       <div className="space-y-6">
         <section aria-labelledby="sonnal-list">
@@ -111,7 +198,7 @@ export function SonnalMonthView({
           </h2>
           <ul className="grid gap-[2px] bg-(--kr-seam-line) p-[2px]">
             {calendar.sonFreeDays.map((day) => (
-              <DayRow key={day.date} copy={copy} day={day} />
+              <DayRow key={day.date} copy={copy} screen={screen} day={day} />
             ))}
           </ul>
         </section>

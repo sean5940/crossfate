@@ -32,6 +32,11 @@ export const TAEKIL_RULES: Readonly<
   contract: { favored: ["정관", "정인", "정재"], sonFree: "preferred" },
 };
 
+/** 그날의 천간이 일간에게 그 목적으로 좋게 보는 십신인가. 손 없는 날인지는 보지 않는다. */
+export function isFavoredStem(purpose: TaekilPurpose, dayMaster: Stem, dayStem: Stem): boolean {
+  return TAEKIL_RULES[purpose].favored.includes(stemTenGod(dayMaster, dayStem));
+}
+
 export interface TaekilDay {
   date: DateKey;
   lunar: LunarDate;
@@ -104,15 +109,16 @@ export function pickTaekil(
   }
   if (from !== undefined && !readDate(from).ok) return { ok: false, error: "invalid_month" };
 
-  const days = daysOfMonth(sajuBirthPillars(input).day.stem, month);
+  const dayMaster = sajuBirthPillars(input).day.stem;
+  const days = daysOfMonth(dayMaster, month);
   // 1900년 1월은 음력 변환이 31일부터라 한 달을 채울 수 없다.
   if (!days) return { ok: false, error: "out_of_range" };
 
-  const { favored, sonFree } = TAEKIL_RULES[purpose];
+  const { sonFree } = TAEKIL_RULES[purpose];
   const picks = days
     // 다섯으로 자르기 전에 지난 날을 뺀다. 뒤에 빼면 남은 날이 있어도 다섯을 못 채운다. 날짜 글은 글자 차례가 날짜 차례다.
     .filter((day) => from === undefined || day.date >= from)
-    .filter((day) => favored.includes(day.relation) && (sonFree !== "required" || day.sonFree))
+    .filter((day) => isFavoredStem(purpose, dayMaster, day.iljin.stem) && (sonFree !== "required" || day.sonFree))
     // `days` 가 날짜 순이고 정렬이 안정적이라 같은 무리 안에서는 이른 날이 앞에 남는다.
     .sort((a, b) => Number(b.sonFree) - Number(a.sonFree))
     .slice(0, TAEKIL_MAX_PICKS)
