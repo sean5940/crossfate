@@ -8,7 +8,7 @@ import { KR_CAPTION } from "@/components/newyear/kr-ui";
 const MUTED = "px-3 py-3 text-(--kr-text-muted)";
 
 /**
- * 영어는 낱말이 길어 다섯 칸이 휴대폰 폭을 넘는다. 휴대폰에서는 요일 아래에 수호성을, 방향 아래에 강점을 둔다.
+ * 영어와 태국어는 낱말이 길어 다섯 칸이 휴대폰 폭을 넘는다. 휴대폰에서는 요일 아래에 수호성을, 방향 아래에 강점을 둔다.
  * 표의 줄을 격자로 바꾸면 화면 읽기 프로그램이 표로 읽지 않는 브라우저가 있어 역할을 함께 적는다.
  */
 const STACKED_ROW = "max-sm:grid max-sm:grid-cols-[6.25rem_4.75rem_minmax(0,1fr)] max-sm:gap-x-3 max-sm:py-2.5";
@@ -19,9 +19,10 @@ const STACKED_CELLS = [
   "max-sm:col-start-3 max-sm:row-start-1 max-sm:p-0!",
   "max-sm:col-start-3 max-sm:row-start-2 max-sm:p-0!",
 ] as const;
+const FOLDED: readonly Locale[] = ["en", "th"];
 
 export function ThaiDayTable({ locale, head }: { locale: Locale; head: readonly string[] }): JSX.Element {
-  const stacked = locale === "en";
+  const stacked = FOLDED.includes(locale);
   const row = stacked ? STACKED_ROW : "";
   const cell = (column: number) => (stacked ? STACKED_CELLS[column] : "");
   return (

@@ -21,10 +21,10 @@ describe("태국 점성술의 요일 표", () => {
     expect(rows[4]).toEqual(["Wednesday (night)", "Rahu", "Gray", "Northwest", "Surprise twists"]);
   });
 
-  it("영어만 휴대폰에서 줄을 두 단으로 접고 다른 언어는 다섯 칸 그대로다", () => {
+  it("낱말이 긴 영어와 태국어만 휴대폰에서 줄을 두 단으로 접는다", () => {
     const folded = (locale: Locale) => render(locale).querySelectorAll('tr[class*="max-sm:grid"]').length;
-    expect(folded("en")).toBe(9);
-    for (const locale of ["ko", "ja", "th", "zh-hant"] as const) expect(folded(locale)).toBe(0);
+    for (const locale of ["en", "th"] as const) expect(folded(locale)).toBe(9);
+    for (const locale of ["ko", "ja", "zh-hant"] as const) expect(folded(locale)).toBe(0);
   });
 
   it("줄을 격자로 접어도 표로 읽히게 역할을 적는다", () => {
