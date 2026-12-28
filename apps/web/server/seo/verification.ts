@@ -18,3 +18,9 @@ export function siteVerificationMetadata(
     ...(naver ? { other: { "naver-site-verification": naver } } : {}),
   };
 }
+
+/**
+ * 애드센스가 이 사이트의 주인을 확인하는 표지다. 첫 화면에만 넣는다.
+ * 광고를 띄우는 코드가 아니라 글 한 줄이라 쿠키를 만들지 않는다. 번호는 `public/ads.txt` 와 같다.
+ */
+export const ADSENSE_ACCOUNT_META = { "google-adsense-account": "ca-pub-9057219486986078" };

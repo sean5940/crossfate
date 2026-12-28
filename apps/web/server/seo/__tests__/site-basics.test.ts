@@ -1,10 +1,12 @@
+import { readFileSync } from "node:fs";
+
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { SUPPORTED_LOCALES } from "@/i18n/config";
 
 import { hreflangOf, isSiteLocale } from "../locales";
 import { absoluteUrl, getSiteOrigin, SiteOriginError } from "../site-origin";
-import { siteVerificationMetadata } from "../verification";
+import { ADSENSE_ACCOUNT_META, siteVerificationMetadata } from "../verification";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -73,5 +75,11 @@ describe("소유 확인 메타", () => {
 
   it("둘 다 비었거나 없으면 undefined 다", () => {
     expect(siteVerificationMetadata({ GOOGLE_SITE_VERIFICATION: "", NAVER_SITE_VERIFICATION: undefined })).toBeUndefined();
+  });
+
+  it("애드센스 표지의 번호가 ads.txt 의 게시자 번호와 같다", () => {
+    const adsTxt = readFileSync(new URL("../../../public/ads.txt", import.meta.url), "utf8");
+    const publisher = /^google\.com, (pub-\d{16}), DIRECT/.exec(adsTxt)?.[1];
+    expect(ADSENSE_ACCOUNT_META).toEqual({ "google-adsense-account": `ca-${publisher}` });
   });
 });
