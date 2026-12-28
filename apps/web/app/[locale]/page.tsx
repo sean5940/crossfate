@@ -37,7 +37,7 @@ import { homeDescription } from "@/server/seo/page-seo";
 import { findPublicPage } from "@/server/seo/public-pages";
 import { isIndexingReleased } from "@/server/seo/release";
 import { sharePreview } from "@/server/seo/share-cards";
-import { siteVerificationMetadata } from "@/server/seo/verification";
+import { ADSENSE_ACCOUNT_META, siteVerificationMetadata } from "@/server/seo/verification";
 import { typeIndexPath } from "@/server/type-pages/type-page-content";
 import { TYPE_PAGE_PACKS } from "@/server/type-pages/type-page-packs";
 
@@ -56,6 +56,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     description: homeDescription(locale),
     alternates: page ? alternatesMetadata(page, locale) : undefined,
     ...(verification ? { verification } : {}),
+    other: ADSENSE_ACCOUNT_META,
     ...sharePreview(page, locale, { title: ui.home.metaTitle, description: ui.home.ogDescription }),
   };
 }
