@@ -92,7 +92,7 @@ type NetworkCf = { asn?: unknown; asOrganization?: unknown };
 
 /**
  * 안드로이드 크롬은 구글 검색 결과를 구글의 대리 서버로 미리 받는다. 손님이 누르면 이때 받은 글을 쓴다.
- * 그래서 구글 망에서 왔어도 사람으로 남긴다. 누르지 않은 것까지 세지만 서버는 둘을 가르지 못한다.
+ * 그래서 구글 망에서 왔어도 머리글만으로 봇이라 하지 않는다. 다만 뒤따르는 요청은 손님의 망에서 와서 대개 `page_only` 가 된다.
  * 대리 서버는 AS15169 에 있다. 손님에게 빌려주는 구글 클라우드(AS396982)는 봐주지 않는다.
  */
 function fromGooglePrefetchProxy(request: Request, asn: unknown): boolean {
