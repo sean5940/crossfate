@@ -124,6 +124,17 @@ describe("쓴 사람", () => {
     expect(rows).toContain("pay-1");
   });
 
+  it.each([
+    ["2026-12-31T03:00:00.000Z", true],
+    ["2027-01-07T14:59:59.000Z", true],
+    ["2027-01-07T15:00:00.000Z", false],
+  ])("%s 에 낸 소원지의 계약 내용에 먼저 적용한 판이 있는지는 %s 다", async (paidAt, early) => {
+    await show(mine({ receipt: { paymentId: "pay-1", paidAt, refundUntil: "2027-01-27T14:59:59.000Z" } }));
+    const rows = document.querySelector("dl")?.textContent ?? "";
+    expect(rows.includes("적용한 기준2027년 1월 8일 판 약관, 환불 정책, 개인정보처리방침. 결제할 때 동의함")).toBe(early);
+    expect(rows.includes("적용한 기준")).toBe(early);
+  });
+
   it("한 번 더 물은 뒤에만 내린다", async () => {
     const asked = fakeServer({ "/<열쇠>": mine(), "/<열쇠>/down": mine({ state: "taken_down", body: null }) });
     await open(peekOf(mine()));

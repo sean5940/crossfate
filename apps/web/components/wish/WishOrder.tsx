@@ -21,7 +21,7 @@ import { checkWishText, isReadyLine, type WishTextRefusal } from "@/server/wish/
 
 import { LinkedText } from "./LinkedText";
 import { WishChecking } from "./WishChecking";
-import { WishPay } from "./WishPay";
+import { WishPay, type EarlyTermsLinks } from "./WishPay";
 import { WishPiece } from "./WishPiece";
 import { openPage } from "./open-page";
 import type { WishOrderRefusal } from "./wish-api";
@@ -47,13 +47,22 @@ function stepAt(state: unknown, { whom, open, text }: WishDraft): Step {
 /** 세 걸음을 모두 채운 글이다. */
 const isWhole = ({ whom, open, text }: WishDraft) => whom !== null && open !== null && tidyOwnWish(text) !== "";
 
-export function WishOrder(props: { copy: WishOrderCopy; lines: typeof wishLines; ownOpen: boolean; back: WishPayReturn }): JSX.Element {
+interface WishOrderProps {
+  copy: WishOrderCopy;
+  lines: typeof wishLines;
+  ownOpen: boolean;
+  back: WishPayReturn;
+  /** 세 문서의 새 판을 미리 보는 주소다. 새 판이 모두에게 적용된 뒤에는 `null` 이다. */
+  early: EarlyTermsLinks | null;
+}
+
+export function WishOrder(props: WishOrderProps): JSX.Element {
   // 쓰던 글은 브라우저에만 있다. 화면이 붙은 뒤에 읽어 서버가 그린 것과 어긋나지 않게 한다.
   const ready = useSyncExternalStore(never, () => true, () => false);
   return <Steps key={String(ready)} {...props} saved={ready} />;
 }
 
-function Steps({ copy, lines, ownOpen, back, saved }: { copy: WishOrderCopy; lines: typeof wishLines; ownOpen: boolean; back: WishPayReturn; saved: boolean }): JSX.Element {
+function Steps({ copy, lines, ownOpen, back, early, saved }: WishOrderProps & { saved: boolean }): JSX.Element {
   const [draft, setDraft] = useState<WishDraft>(() => (saved ? readDraft() : EMPTY_DRAFT));
   const [step, setStep] = useState<Step>(() => (!saved ? 1 : back !== null && isWhole(draft) ? 3 : stepAt(window.history.state, draft)));
   /** 결제를 확인하는 동안이다. 결제창을 연 채 뒤로 가도 이어서 확인하게 걸음 밖에 둔다. `paid` 는 결제창이 냈다고 알린 때다. */
@@ -146,6 +155,7 @@ function Steps({ copy, lines, ownOpen, back, saved }: { copy: WishOrderCopy; lin
       order={{ whom: draft.whom, open: draft.open, text, key: draft.key }}
       ready={isReadyLine(text)}
       notPaid={notPaid}
+      early={early}
       buyer={buyer}
       headRef={headRef}
       onKey={(key) => {

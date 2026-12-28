@@ -60,6 +60,8 @@ export interface WishOrderBody {
   open: boolean;
   text: string;
   key: string | null;
+  /** 세 문서의 새 판을 먼저 적용하는 데 동의했다. 화면이 그 동의를 받은 때만 넣는다. */
+  early?: true;
 }
 /** `closed` 는 그사이 판매가 닫혔다는 뜻이다. */
 export type WishOrderRefusal = WishStartRefusal | "closed";

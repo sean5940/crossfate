@@ -64,8 +64,8 @@ describe("쓰기 화면의 네 상태", () => {
   };
 
   it.each([
-    ["파는 날 전", "2027-01-07T23:59:59+09:00", "on"],
-    ["운영에 시험 값을 넣었을 때", "2027-01-07T12:00:00+09:00", "test"],
+    ["파는 날 전", "2026-12-29T23:59:59+09:00", "on"],
+    ["운영에 시험 값을 넣었을 때", "2026-12-29T12:00:00+09:00", "test"],
   ])("%s 에는 없는 주소다", async (_, now, sales) => {
     at(now, sales);
     await expect(OrderPage(props())).rejects.toMatchObject(isNotFound);
@@ -77,6 +77,18 @@ describe("쓰기 화면의 네 상태", () => {
     expect(markup(await OrderPage(props()))).toContain(copy.order.whom);
     expect(await orderMetadata(props())).toMatchObject({ robots: { index: false, follow: false } });
     await expect(OrderPage(props("en"))).rejects.toMatchObject(isNotFound);
+  });
+
+  const LINKS = { terms: "/legal/terms#upcoming-version", refund: "/legal/refund#upcoming-version", privacy: "/legal/privacy#upcoming-version" };
+  it.each([
+    ["2026-12-30T00:00:00+09:00", LINKS],
+    ["2027-01-07T23:59:59+09:00", LINKS],
+    ["2027-01-08T00:00:00+09:00", null],
+  ])("%s 에 쓰는 사람에게 넘기는 새 판의 주소가 맞다", async (now, early) => {
+    at(now, "on");
+    const page = await OrderPage(props());
+    expect(page.props.children.props.early).toEqual(early);
+    expect(markup(page)).toContain(copy.order.whom);
   });
 
   it.each([

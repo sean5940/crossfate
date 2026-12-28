@@ -35,7 +35,7 @@ afterEach(() => {
 });
 
 it.each([
-  ["파는 날 전에 켜 두었을 때", "2027-01-07T23:59:59+09:00", "on"],
+  ["파는 날 전에 켜 두었을 때", "2026-12-29T23:59:59+09:00", "on"],
   ["파는 때인데 껐을 때", "2027-01-20T12:00:00+09:00", "off"],
   ["운영에 시험 값을 넣었을 때", "2027-01-20T12:00:00+09:00", "test"],
   ["파는 때가 지났을 때", "2027-02-15T12:00:00+09:00", "on"],
@@ -50,8 +50,8 @@ it.each([
   expect(JSON.stringify(await sitemap())).not.toMatch(/\/bell\/wish|\/wish\//);
 });
 
-it("파는 동안에는 한국어 종 화면에만 물음과 답이 있고 사이트맵에는 없다", async () => {
-  vi.setSystemTime(new Date("2027-01-20T12:00:00+09:00"));
+it.each(["2026-12-30T00:00:00+09:00", "2027-01-20T12:00:00+09:00"])("파는 동안에는 한국어 종 화면에만 물음과 답이 있고 사이트맵에는 없다(%s)", async (now) => {
+  vi.setSystemTime(new Date(now));
   vi.stubEnv("WISH_SALES", "on");
   const shown = async (locale: string) => renderToStaticMarkup(await BellPage({ params: Promise.resolve({ locale }), searchParams: Promise.resolve({}) }));
   expect(await shown("ko")).toContain("1,000원 소원지는 무엇이 다른가요?");

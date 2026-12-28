@@ -6,7 +6,7 @@
 import { ownsWish, wishSetCookieValue } from "@/lib/ownership";
 import type { PaymentConfig } from "@/lib/payment/config";
 import { readPaymentConfig } from "@/lib/payment/env";
-import { WISH_ORDER_NAME, WISH_PRICE, WISH_PRODUCT, isWishWhom } from "@/lib/wish/product";
+import { WISH_ORDER_NAME, WISH_PRICE, WISH_PRODUCT, isWishWhom, needsEarlyTerms } from "@/lib/wish/product";
 import { tooMany } from "@/server/bell/guard";
 import { json, refusal } from "@/server/bell/request";
 import type { PortOneCheckoutParams } from "@/server/payment/checkout-params";
@@ -77,8 +77,9 @@ export async function handleStartWish(
   if (refused) return refused;
   if (await tooMany(request, "wish_order")) return busy();
 
-  const { agreed, whom, open, text, key } = await readBody(request);
-  if (agreed !== true) return refuse(400, "not_agreed");
+  const { agreed, early, whom, open, text, key } = await readBody(request);
+  // 새 판이 모두에게 적용되기 전에는 그 판을 먼저 적용하는 데 동의한 사람에게만 판다.
+  if (agreed !== true || (needsEarlyTerms(now) && early !== true)) return refuse(400, "not_agreed");
   if (!isWishWhom(whom) || typeof open !== "boolean" || typeof text !== "string") return refuse(400, "invalid_input");
   const checked = checkWishText(text, open);
   if (!checked.ok) return refuse(400, checked.code);
