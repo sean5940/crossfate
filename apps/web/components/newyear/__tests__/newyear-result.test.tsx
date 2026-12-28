@@ -2,12 +2,16 @@
  * 결과 한 장이 어느 띠를 어떤 기준으로 말하는지, 쪽의 첫 응답이 토큰과 언어를 어떻게 가르는지 본다.
  * 서버 HTML 을 읽는다. 누르는 동작은 다른 시험이 본다.
  */
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { renderToStaticMarkup } from "react-dom/server";
 
+import NewyearMyResultPage from "@/app/[locale]/newyear/me/page";
+
 import { withI18nProvider } from "@/components/open-step/refund-policy-page";
 import { newyearCopy, newyearExplain } from "@/components/newyear/newyear-copy";
+import { NewyearResultSheet } from "@/components/newyear/NewyearResultSheet";
 import { NEWYEAR_LOCALES } from "@/i18n/newyear-locales";
 import { requiredBirthConsents } from "@/lib/birth-consent";
 import type { NewyearFormInput } from "@/server/newyear/input";
@@ -167,6 +171,46 @@ describe("결과 본문", () => {
     const text = decode(htmlOf(await viewOf(YEAR_ONLY, "en")));
     for (const line of [explain.tojeong, explain.samjae, explain.seol]) expect(text).toContain(line);
     expect(text).not.toMatch(/[\uac00-\ud7a3]/);
+  });
+});
+
+describe("종으로 잇는 조각", () => {
+  const ENTRY = 'data-ux-key="ux.bell.entry"';
+  const at = (iso: string) => {
+    vi.useFakeTimers({ now: new Date(iso), toFake: ["Date"] });
+    vi.setSystemTime(new Date(iso));
+  };
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("철에는 공유로 연 결과의 열두 달과 친구 궁합 사이에 하나 있고 정월대보름이 지나면 없다", async () => {
+    at("2026-12-29T12:00:00+09:00");
+    const { html } = await fetchNewyearPageForTest("/newyear/r/811-goat");
+    expect(count(html, ENTRY)).toBe(1);
+    const order = ["02.months_more", "ux.bell.entry", "02.friends"].map((mark) => html.indexOf(mark));
+    expect(order.every((position) => position >= 0)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+
+    at("2027-02-22T12:00:00+09:00");
+    expect(count((await fetchNewyearPageForTest("/newyear/r/811-goat")).html, ENTRY)).toBe(0);
+  });
+
+  it("내 결과도 쪽이 그날의 조각을 넘기고 결과가 그대로 그린다", async () => {
+    const bellOf = async (iso: string) => {
+      at(iso);
+      const page = await NewyearMyResultPage({ params: Promise.resolve({ locale: "ko" }) });
+      return renderToStaticMarkup(page.props.children.props.bell);
+    };
+    expect(await bellOf("2026-12-29T12:00:00+09:00")).toContain('href="/bell"');
+    expect(await bellOf("2027-02-22T12:00:00+09:00")).toBe("");
+
+    vi.useRealTimers();
+    const view = await viewOf(SAME);
+    const sheet = (bell?: ReactNode) =>
+      renderToStaticMarkup(withI18nProvider("ko", <NewyearResultSheet view={view} kakaoKey={null} shared={false} bell={bell} />));
+    expect(count(sheet(<i data-bell="" />), "data-bell")).toBe(1);
+    expect(sheet()).not.toContain("data-bell");
   });
 });
 

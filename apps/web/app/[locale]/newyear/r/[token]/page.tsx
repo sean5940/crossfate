@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
+import { BellEntry } from "@/components/bell/BellEntry";
 import { newyearCopy } from "@/components/newyear/newyear-copy";
 import { newyearKakaoKey, newyearPageLocale } from "@/components/newyear/newyear-page";
 import { NewyearFrame } from "@/components/newyear/NewyearFrame";
@@ -38,7 +39,12 @@ export default async function NewyearSharedPage({ params }: { params: Params }) 
         <>
           <TrackOnMount event="newyear_shared_open" params={{ lang: locale }} />
           <TrackOnMount event="newyear_content_view" params={{ surface: "result", lang: locale }} />
-          <NewyearResultSheet view={view} kakaoKey={newyearKakaoKey(locale)} shared />
+          <NewyearResultSheet
+            view={view}
+            kakaoKey={newyearKakaoKey(locale)}
+            shared
+            bell={<BellEntry locale={locale} now={new Date()} />}
+          />
         </>
       )}
     </NewyearFrame>

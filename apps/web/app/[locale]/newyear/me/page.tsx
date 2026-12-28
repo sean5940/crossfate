@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { submitNewyearInput } from "@/app/[locale]/newyear/actions";
+import { BellEntry } from "@/components/bell/BellEntry";
 import { newyearKakaoKey, newyearPageLocale } from "@/components/newyear/newyear-page";
 import { NewyearFrame } from "@/components/newyear/NewyearFrame";
 import { NewyearMyResult } from "@/components/newyear/NewyearMyResult";
@@ -13,7 +14,12 @@ export default async function NewyearMyResultPage({ params }: { params: Promise<
   const locale = await newyearPageLocale(params);
   return (
     <NewyearFrame locale={locale} path="/newyear/me">
-      <NewyearMyResult locale={locale} kakaoKey={newyearKakaoKey(locale)} submit={submitNewyearInput} />
+      <NewyearMyResult
+        locale={locale}
+        kakaoKey={newyearKakaoKey(locale)}
+        submit={submitNewyearInput}
+        bell={<BellEntry locale={locale} now={new Date()} />}
+      />
     </NewyearFrame>
   );
 }

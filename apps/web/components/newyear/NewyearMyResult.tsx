@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 import { KR_BODY, KR_HEADLINE, KR_PRIMARY_BUTTON, KrIcon, KrPiece, type KrPieceTone } from "@/components/newyear/kr-ui";
@@ -44,10 +44,12 @@ export function NewyearMyResult({
   locale,
   kakaoKey,
   submit,
+  bell,
 }: {
   locale: NewyearLocale;
   kakaoKey: string | null;
   submit: Submit;
+  bell?: ReactNode;
 }) {
   const [loaded, setLoaded] = useState<Loaded>({ state: "loading" });
   const [attempt, setAttempt] = useState(0);
@@ -96,7 +98,7 @@ export function NewyearMyResult({
       {input.mode === "date" ? (
         <TrackOnMount event="tojeong_result_view" params={{ year: "2027", calendar_input: input.calendar }} />
       ) : null}
-      <NewyearResultSheet view={view} kakaoKey={kakaoKey} shared={false} />
+      <NewyearResultSheet view={view} kakaoKey={kakaoKey} shared={false} bell={bell} />
     </>
   );
 }
@@ -108,7 +110,7 @@ function Loading({ locale }: { locale: NewyearLocale }) {
     <div data-newyear-state="loading">
       <NewyearBar locale={locale} backHref={newyearInputPath(locale)} backUxKey="ux.newyear_screens.02.back" />
       <div className={RESULT_GRID}>
-        <NewyearHead locale={locale} kind="result" />
+        <NewyearHead locale={locale} kind="year" />
         <KrPiece as="div" className="pt-8">
           <LottieWait />
           <p role="status" className={`${KR_BODY} mt-3 text-center`}>

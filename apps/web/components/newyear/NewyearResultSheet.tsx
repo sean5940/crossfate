@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { KitFigure } from "@/components/newyear/KitFigure";
 import {
   KR_BODY,
@@ -20,6 +22,7 @@ import { NewyearFriendsLink } from "@/components/newyear/NewyearFriendsLink";
 import { NewyearBar, NewyearHead } from "@/components/newyear/NewyearHead";
 import { NewyearMonths } from "@/components/newyear/NewyearMonths";
 import { NewyearShareActions } from "@/components/newyear/NewyearShareActions";
+import { NEWYEAR_SQUEEZE } from "@/components/newyear/squeeze";
 import { Link } from "@/components/ui/Link";
 import { KIT_BOOK_ASSET, kitAssetOfBranch } from "@/server/newyear/kit-names";
 import { newyearInputPath } from "@/server/newyear/paths";
@@ -29,9 +32,9 @@ import type { DdiCard, NewyearView } from "@/server/newyear/view";
 
 const uxKey = (name: string) => `ux.newyear_screens.02.${name}`;
 
-/** 좁은 폭은 한 단, 1100 부터 576·336 두 단이다. */
+/** 좁은 폭은 한 단, 1100 부터 576·336 두 단이다. 낮은 휴대폰에서는 머리 그림을 줄여 총평의 첫 줄을 쿠키 안내 위로 올린다. */
 export const RESULT_GRID =
-  "grid gap-0.5 min-[1100px]:max-w-[936px] min-[1100px]:grid-cols-[minmax(0,576fr)_minmax(0,336fr)] " +
+  `${NEWYEAR_SQUEEZE} grid gap-0.5 min-[1100px]:max-w-[936px] min-[1100px]:grid-cols-[minmax(0,576fr)_minmax(0,336fr)] ` +
   "min-[1100px]:grid-rows-[auto_auto_1fr] min-[1100px]:gap-x-6";
 
 /** 옆 단이다. 좁은 폭에서는 묶음을 풀어 조각들이 본문 한 단에 끼어든다. 높은 화면에서만 위에 붙여 둔다. */
@@ -48,10 +51,13 @@ export function NewyearResultSheet({
   view,
   kakaoKey,
   shared,
+  bell = null,
 }: {
   view: NewyearView;
   kakaoKey: string | null;
   shared: boolean;
+  /** 종으로 잇는 조각이다. 철이 지났는지는 서버가 보므로 쪽이 그려서 넘긴다. */
+  bell?: ReactNode;
 }) {
   const { locale, tojeong } = view;
   const copy = newyearCopy(locale);
@@ -76,7 +82,7 @@ export function NewyearResultSheet({
     <div data-newyear-state="default">
       <NewyearBar locale={locale} backHref={newyearInputPath(locale)} backUxKey={uxKey("back")} />
       <div className={RESULT_GRID}>
-        <NewyearHead locale={locale} kind="result" />
+        <NewyearHead locale={locale} kind="year" />
 
         <div className="grid min-w-0 gap-0.5">
           {shared ? <SharedEntry view={view} /> : null}
@@ -87,25 +93,20 @@ export function NewyearResultSheet({
                 {fillCopy(result.guaNumber, { key: tojeong.guaKey })}
               </p>
             )}
-            <div
-              className={
-                tojeong === null
-                  ? "mt-3"
-                  : "mt-3 grid grid-cols-[minmax(0,1fr)_104px] items-start gap-4 min-[1100px]:grid-cols-[minmax(0,1fr)_176px]"
-              }
-            >
-              <p className={KR_READING} data-ux-key={uxKey("summary")}>
-                {tojeong === null ? view.ddiText : tojeong.overview}
-              </p>
+            {/* 총평은 길다. 책을 옆 칸에 두면 좁은 폭에서 한 줄이 여덟 글자로 끝까지 내려가서 글이 책을 돌아 흐르게 한다. */}
+            <div className="mt-3 flow-root">
               {tojeong === null ? null : (
                 <KitFigure
                   asset={KIT_BOOK_ASSET}
                   size={384}
                   box={88}
                   alt={kitAlt(locale, "book", KIT_BOOK_ASSET)}
-                  className="justify-self-end min-[1100px]:size-[152px]!"
+                  className="float-right mb-2 ml-4 min-[1100px]:ml-6 min-[1100px]:size-[152px]!"
                 />
               )}
+              <p className={KR_READING} data-ux-key={uxKey("summary")}>
+                {tojeong === null ? view.ddiText : tojeong.overview}
+              </p>
             </div>
             {tojeong === null ? null : <p className={`${KR_CAPTION} mt-4`}>{tojeong.basisText}</p>}
           </KrPiece>
@@ -135,6 +136,8 @@ export function NewyearResultSheet({
           ) : (
             <NewyearMonths locale={locale} months={tojeong.months} tracked={!shared} />
           )}
+          {/* 종 조각은 이음선을 안쪽에 두고 옆 조각들은 바깥에 둔다. 2 씩 넓혀 두 선을 겹친다. */}
+          <div className="-mx-0.5 -mb-0.5 empty:hidden">{bell}</div>
           <NewyearFriendsLink locale={locale} uxKey={uxKey("friends")} className="mt-0.5" />
           <NewyearFamilyLink locale={locale} uxKey={uxKey("family")} className="mt-0.5" />
         </div>

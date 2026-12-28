@@ -17,11 +17,12 @@ import {
 /** 「설명·설정」 같은 낱말의 일부가 아닌 「설」. 테스트 계획 1절의 규칙이다. */
 const SEOL = /설(?![명정계득치문립])/;
 
+/** 글이 그 단계를 부르는 말이다. */
 const STAGE_NAMES: readonly [SamjaeStage, string][] = [
   ["deul", "들삼재"],
   ["nul", "눌삼재"],
   ["nal", "날삼재"],
-  ["none", "삼재 아님"],
+  ["none", "삼재가 아니에요"],
 ];
 
 // 테스트 계획 TC-newyear-tojeong-ddi-008 의 금지 낱말. 그 시험은 144괘가 모두 모인 뒤에야 통과해 여기서 먼저 건다.
