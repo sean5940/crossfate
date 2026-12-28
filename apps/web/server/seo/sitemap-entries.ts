@@ -5,6 +5,7 @@ import { isNewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { ddiHubUpdated, DDI_STORY_UPDATED } from "@/server/newyear/ddi-story";
+import { compareDepth } from "@/server/systems/compare-depth";
 import { systemDepth } from "@/server/systems/system-depth";
 
 import { pageAlternates } from "./alternates";
@@ -12,13 +13,15 @@ import { SITE_LOCALES, type SiteLocale } from "./locales";
 import { listPublicPages, type PublicPage } from "./public-pages";
 import { absoluteUrl } from "./site-origin";
 
-/** 화면에 고친 날을 적는 쪽(해설 글, 체계 해설, 띠별 운세)만 수정일이 있다. */
+/** 화면에 고친 날을 적는 쪽(해설 글, 체계 해설, 비교, 띠별 운세)만 수정일이 있다. */
 function lastModifiedOf(page: PublicPage, lang: SiteLocale): string | undefined {
   switch (page.kind) {
     case "guide":
       return getGuideArticles().find((a) => a.slug === page.slug && a.lang === lang)?.dateModified;
     case "system":
       return systemDepth(lang, page.slug ?? "")?.dateModified;
+    case "compare":
+      return compareDepth(lang, page.slug ?? "")?.dateModified;
     case "newyear_ddi_index":
       return isNewyearLocale(lang) ? ddiHubUpdated(lang) : undefined;
     case "newyear_ddi":

@@ -5,15 +5,15 @@
     "right": "thai",
     "tagline": "Both are Asian traditions, but they start from different places",
     "difference": [
-      "Saju uses the year, month, day and hour of your birth. Its conclusions come from how the eight characters of the four pillars relate to each other, so even a different hour changes what it reads.",
-      "Thai astrology starts from just one thing: the day of the week you were born. Once the day is set, the other days fall into the eight houses on their own, and each house covers something like wealth, honor or relationships.",
-      "So Saju results split finely from person to person, while in Thai astrology everyone born on the same weekday shares the same broad outline. Saju is detailed; Thai astrology is clear-cut."
+      "Saju uses the year, month, day and hour of your birth. Its conclusions come from how the eight characters of the four pillars relate to each other. The hour pillar changes every two hours, so two people born on the same day can get different readings.",
+      "Thai astrology has methods that chart the sky at your time of birth. Crossfate uses another one, taksa, which starts from the day of the week you were born. Once the day is set, the other days fall into the eight houses on their own, and each house covers something like wealth, honor or relationships.",
+      "So Saju results split finely from person to person, while in taksa everyone born on the same weekday shares the same broad outline. Saju is detailed; Thai astrology is clear-cut."
     ],
     "table": [
       {
         "aspect": "Starting point",
         "left": "Year, month, day and hour of birth",
-        "right": "Day of the week you were born"
+        "right": "Weekday of birth (taksa)"
       },
       {
         "aspect": "Possible outcomes",
@@ -22,13 +22,13 @@
       },
       {
         "aspect": "How much the time matters",
-        "left": "Changes the whole hour pillar",
+        "left": "The hour pillar changes every two hours",
         "right": "Before 6 AM counts as the day before; Wednesday splits in two"
       },
       {
         "aspect": "Timing",
         "left": "Reads ten-year cycles",
-        "right": "Only whether you bloom early or late"
+        "right": "At Crossfate, early or late only"
       },
       {
         "aspect": "Practical advice",
@@ -37,13 +37,13 @@
       },
       {
         "aspect": "Gender",
-        "left": "Needed for the direction of the cycles",
+        "left": "Sets which way the cycles run",
         "right": "Not used"
       }
     ],
-    "whenLeft": "When you want to know what's coming and when. Saju is one of the few methods that can talk in terms of age ranges.",
-    "whenRight": "When you want your inborn temperament in a nutshell, or when you don't know your time of birth. The date alone covers most of it.",
-    "together": "Thai astrology pulls Saju's finely split results together into a broad outline. When both point the same way, we read it as a strong trait; when they disagree, we read it as a side of you that comes out differently depending on the situation."
+    "whenLeft": "When you want to know what's coming and when. Of the four calculations Crossfate runs, Saju is the only one that gives you age ranges. You need to enter your gender to see them.",
+    "whenRight": "When you want your inborn temperament in a nutshell, or when you don't know your time of birth. The date alone gives you a reading. The time only matters if you were born before 6 AM or on a Wednesday evening.",
+    "together": "Crossfate puts the same questions to Saju and Thai astrology and sets the answers side by side. A match isn't proof that either one is right. When they disagree, we read it as a side of you that comes out differently depending on the situation."
   },
   {
     "slug": "saju-vs-western",
@@ -51,9 +51,9 @@
     "right": "western",
     "tagline": "Both look at the moment you were born, but with different raw material",
     "difference": [
-      "Is Saju astrology? Loosely, yes, since both read the moment you were born. But Saju doesn't look at the sky directly. It turns the year, month, day and hour into symbols called stems and branches, then weighs how those symbols relate. The positions of the stars never enter the calculation.",
+      "Is Saju astrology? Loosely, yes, since both read the moment you were born. But Saju works mainly with symbols. It turns the year, month, day and hour into stems and branches, then weighs how those symbols relate. The one thing it takes from the sky is the Sun's position, which sets the solar terms where its years and months turn. The Moon and planets never enter the calculation.",
       "Western astrology looks at the actual sky. It calculates, in degrees, where the Sun and Moon were at that moment and what was rising over the eastern horizon.",
-      "That's why your place of birth matters in different ways. In Western astrology, the sign rising in the east changes from place to place, even at the same moment. Saju uses the place to shift the clock time to the local longitude before setting the hour pillar. You still get four pillars without it."
+      "That's why your place of birth matters in different ways. In Western astrology, the sign rising in the east can differ between two distant places, even at the same moment. Saju uses the place to shift the clock time to the local longitude before setting the hour pillar. You still get four pillars without it."
     ],
     "table": [
       {
@@ -68,13 +68,13 @@
       },
       {
         "aspect": "How it divides things",
-        "left": "Splits money, career and relationships",
-        "right": "Splits temperament and attitude into layers"
+        "left": "Money, career, relationships",
+        "right": "Character, feelings, first impression"
       },
       {
         "aspect": "Saying when",
         "left": "Ten-year cycles",
-        "right": "Hard to do with this calculation alone"
+        "right": "Hard with just three signs"
       },
       {
         "aspect": "Familiarity",
@@ -84,7 +84,7 @@
     ],
     "whenLeft": "When you want to look at each area of life separately. It can tell things apart, like money going well while relationships get stuck.",
     "whenRight": "When you want to separate how you come across from how you feel inside. The Sun, Moon and rising sign each cover a different layer.",
-    "together": "Saju divides you by area of life, and Western astrology divides you into layers. Since they slice in different directions, looking at both scans a person both across and down. They start from different material, so neither one can grade the other.",
+    "together": "Saju divides a chart by area of life. Western astrology can do that too, with its twelve houses, but Crossfate reads only the Sun, Moon and rising sign, which mostly describe character. We still ask both about money, love and work, so you can compare them line by line.",
     "metaTitle": "Saju vs Western astrology: What's the Difference? - Crossfate",
     "heading": {
       "pair": "Saju vs Western astrology:",
@@ -97,23 +97,23 @@
       "rows": [
         {
           "system": "Saju",
-          "basedOn": "Eight characters converted from the birth year, month, day and hour",
-          "looksAt": "The element of each character and how the characters relate"
+          "basedOn": "Eight characters from date and time",
+          "looksAt": "Their elements and how they relate"
         },
         {
           "system": "Western astrology",
-          "basedOn": "Positions of the Sun, Moon and planets at the birth moment",
-          "looksAt": "Sun sign, Moon, rising sign and other placements"
+          "basedOn": "The sky at the moment of birth",
+          "looksAt": "At Crossfate, Sun, Moon and rising sign"
         },
         {
           "system": "Thai astrology",
-          "basedOn": "Weekday of birth",
-          "looksAt": "Eight places filled in order, starting from the birth weekday"
+          "basedOn": "Weekday of birth (the taksa method)",
+          "looksAt": "Eight houses filled from that day"
         },
         {
           "system": "Numerology",
           "basedOn": "Digits of the birth date",
-          "looksAt": "The life path number you get by adding the digits down"
+          "looksAt": "The Life Path number they add up to"
         }
       ]
     }
@@ -124,9 +124,9 @@
     "right": "western",
     "tagline": "Both look to the stars, but in different ways",
     "difference": [
-      "Thai astrology is rooted in star lore that came over from India, which makes it a distant cousin of Western astrology. In Thailand, though, it settled into assigning one planet to each day of the week instead of measuring where the planets actually are.",
-      "Western astrology still calculates actual angles. Even people born on the same day get different rising signs if they were born at different times.",
-      "So Thai astrology reaches its conclusions from the date alone, while Western astrology gets deeper the more you know about your time and place of birth."
+      "Thai astrology is rooted in star lore that came over from India, which makes it a distant cousin of Western astrology. Thailand has methods that calculate planetary positions too. The one Crossfate uses, taksa, assigns one planet to each day of the week instead of measuring where the planets are.",
+      "Western astrology calculates actual angles. Even people born on the same day get different rising signs if they were born a few hours apart.",
+      "So taksa only needs the right weekday, and the time matters only if you were born before 6 AM or on a Wednesday evening. Western astrology gets deeper the more you know about your time and place of birth."
     ],
     "table": [
       {
@@ -136,23 +136,23 @@
       },
       {
         "aspect": "What it needs",
-        "left": "Date",
+        "left": "Date (time too for some births)",
         "right": "Date, time and place"
       },
       {
         "aspect": "Range of results",
-        "left": "Eight, by weekday (Wednesday splits in two)",
-        "right": "Combinations of three factors"
+        "left": "Eight (Wednesday splits in two)",
+        "right": "Mixes of Sun, Moon and rising sign"
       },
       {
         "aspect": "Tips you can use right away",
-        "left": "Lucky colors, directions and numbers",
+        "left": "Lucky colors, directions, numbers",
         "right": "Very few"
       }
     ],
     "whenLeft": "When you want something simple you can use right away.",
     "whenRight": "When you know your exact time of birth and want a detailed look.",
-    "together": "They share roots, so they overlap in places. The Thai side leans practical and the Western side leans psychological. When the two say the same thing, you're someone whose outside matches the inside."
+    "together": "They link the days of the week to the same planets, so Tuesday belongs to Mars in both. The Thai side leans practical and the Western side leans psychological. When the two say the same thing, it may simply be chance."
   },
   {
     "slug": "saju-vs-numerology",
@@ -161,43 +161,43 @@
     "tagline": "The difference between an involved calculation and a simple one",
     "difference": [
       "Saju goes deep, weighing how eight characters relate to one another. That's why results vary so much from person to person, and why it can look at different areas of life separately.",
-      "Numerology adds up digits and reduces them to one number, and that's it. The calculation is simple, and so are the results.",
-      "Numerology has only nine or so outcomes, so lots of people share the same number. It's useful for getting at the big direction of your life, but it has little to go on for finer calls."
+      "Numerology adds up digits and reduces them to a single digit, stopping early only at 11, 22 or 33. The calculation is simple, and so are the results.",
+      "Crossfate's Life Path number has only twelve possible values, 1 to 9 plus 11, 22 and 33, so lots of people share the same one. It's useful for getting at the big direction of your life, but we think it has little to go on for finer calls."
     ],
     "table": [
       {
         "aspect": "Depth of calculation",
-        "left": "Relationships among eight characters",
+        "left": "How eight characters relate",
         "right": "Sum of digits"
       },
       {
         "aspect": "Number of outcomes",
-        "left": "Differs finely from person to person",
-        "right": "Nine or so"
+        "left": "Varies finely between people",
+        "right": "Twelve Life Path numbers"
       },
       {
         "aspect": "Separating areas of life",
-        "left": "Reads money, work and love one by one",
-        "right": "Hard to split"
+        "left": "Money, work and love one by one",
+        "right": "The same two numbers for all"
       },
       {
         "aspect": "What you need to know",
-        "left": "Date and time",
+        "left": "Date, and the time if you have it",
         "right": "Date only"
       }
     ],
     "whenLeft": "When you want specifics on how each area of your life looks.",
     "whenRight": "When you want the big direction of your life in a single word.",
-    "together": "Numerology sets the big direction and Saju fills in the inside. Where Numerology has little to go on, we leave it out."
+    "together": "Crossfate asks Saju and Numerology the same questions and compares the answers. The exceptions are two that only Saju gets, and we explain why below."
   },
   {
     "slug": "thai-vs-numerology",
     "left": "thai",
     "right": "numerology",
-    "tagline": "Both work from the date alone, but they cover different ground",
+    "tagline": "Both start from your birth date, but they cover different ground",
     "difference": [
-      "Both reach a conclusion without your time of birth. Thai astrology starts from the day of the week, and Numerology from the sum of the digits.",
-      "Thai astrology places the days in eight houses and reads wealth, honor and relationships each on their own. In Numerology, a single number speaks for everything.",
+      "Both can reach a conclusion without your time of birth. Taksa, the Thai method Crossfate uses, starts from the day of the week, and Numerology from the sum of the digits.",
+      "Taksa places the days in eight houses and reads wealth, honor and relationships each on their own. In Numerology, your Life Path number, blended with your Birthday number, speaks for almost every area.",
       "So Thai astrology does a better job of looking at areas of life separately."
     ],
     "table": [
@@ -209,31 +209,31 @@
       {
         "aspect": "Looking at money and love separately",
         "left": "Splits into eight houses",
-        "right": "One number covers them all"
+        "right": "The same two numbers cover both"
       },
       {
         "aspect": "Tips for daily life",
-        "left": "A lucky color and direction for your weekday",
+        "left": "A lucky color and direction",
         "right": "Only a few"
       },
       {
         "aspect": "Without a time of birth",
-        "left": "Covers most of it",
-        "right": "Covers all of it"
+        "left": "Can change before 6 AM or Wed. night",
+        "right": "Nothing changes"
       }
     ],
     "whenLeft": "When you only know your date but still want to look at each area of life separately.",
     "whenRight": "When you just want the big direction, as simply as possible.",
-    "together": "Both only need a date, which makes them especially handy if you don't know your time of birth. When there's no time, these two are what hold the results up."
+    "together": "When you don't know your time of birth, Crossfate still reads three Saju pillars and your Sun and Moon signs alongside these two."
   },
   {
     "slug": "western-vs-numerology",
     "left": "western",
     "right": "numerology",
-    "tagline": "Both are Western traditions, but the math couldn't be more different",
+    "tagline": "Both are popular in the West, but the math couldn't be more different",
     "difference": [
-      "Western astrology measures angles in the sky, and Numerology adds up numbers. Both have Western roots, but their calculations have nothing in common.",
-      "Western astrology gets deeper the more you know about your time and place of birth. With Numerology, adding more information doesn't make the result any deeper."
+      "Western astrology measures angles in the sky, and Numerology adds up the digits of a date. The two calculations share nothing but the birth date.",
+      "Western astrology gets deeper the more you know about your time and place of birth. Crossfate's Numerology uses only your date of birth, so adding a time and place changes nothing."
     ],
     "table": [
       {
@@ -248,12 +248,12 @@
       },
       {
         "aspect": "Results you can get",
-        "left": "Every mix of Sun, Moon and rising sign",
-        "right": "About ten"
+        "left": "Any mix of Sun, Moon and rising sign",
+        "right": "Twelve possible Life Paths"
       }
     ],
     "whenLeft": "When you know your time of birth and want to look at yourself in layers.",
     "whenRight": "When you only know your date of birth and just need the big direction.",
-    "together": "They share no raw material, so they make a good cross-check for each other. When two completely different calculations reach the same conclusion, we read it as a strong trait."
+    "together": "Crossfate asks both the same questions about temperament, money, love and work. When the answers clash, we take it that you act differently in different situations."
   }
 ]

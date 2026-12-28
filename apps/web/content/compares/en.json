@@ -1,0 +1,597 @@
+{
+  "saju-vs-thai": {
+    "datePublished": "2026-11-01",
+    "dateModified": "2026-12-28",
+    "example": {
+      "title": "The same five questions, put to both",
+      "body": [
+        {
+          "kind": "paragraph",
+          "text": "Take a made-up person born in New York on Tuesday, February 10, 1998, at 9:50 PM. Saju turns that moment into eight characters, and the one that stands for the person is Mu, yang Earth. Taksa needs only the Tuesday, which belongs to Mars. Crossfate asks both the same things. Here are five of them."
+        },
+        {
+          "kind": "table",
+          "caption": "They agree on the first two rows and disagree on the last three",
+          "head": ["We asked", "Saju", "Thai astrology"],
+          "rows": [
+            ["When does money come?", "Later (Wealth in late pillars)", "Later (Rahu in foundations)"],
+            ["Where do you work best?", "Inside a company (3 Officers)", "Inside a company (Sun in patrons)"],
+            ["What recharges you?", "Time alone (3 Officers)", "Time with people (Mars)"],
+            ["What do you do with money?", "Hold on to it (2 Direct Wealth)", "Keep it moving (Jupiter in wealth)"],
+            ["What if there's a fight?", "Speak up (3 Seven Killings)", "Step back (Moon in obstacles)"]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Look at the third row. Three of the characters around Mu are Officers, the ones that press on you. We count Officers toward turning inward, and only one character in this chart pulls the other way. Thai astrology never sees those characters. It sees Mars, and we give Mars a strong push outward. So one says a night in and the other says a night out."
+        },
+        {
+          "kind": "paragraph",
+          "text": "All three Officers here are the rougher kind, traditionally called Seven Killings. It's an old technical term, not a warning. That kind is also what makes Saju say “speak up” in the last row."
+        },
+        {
+          "kind": "paragraph",
+          "text": "The two agree about money coming later, but for unrelated reasons. In Saju, every Wealth character sits in the day or hour pillar, the half of the chart we read as later life. In taksa, Rahu is in the foundations house, and we count Rahu as a planet that lasts. Over everything we ask both of them, they land on the same side 6 times and on opposite sides 7 times for this person. On another 4, one of the two sits in the middle."
+        }
+      ]
+    },
+    "questions": {
+      "title": "Who's right, shared birthdays and animal signs",
+      "items": [
+        {
+          "question": "If Saju and Thai astrology disagree, which one is right?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "You can't tell from the disagreement, because disagreeing is normal. We took all 14,610 birthdays from 1970 through 2009, set them all in Seoul to keep the comparison even, and ran each one in both systems. On the questions where both picked a side, they picked the same one 49.8% of the time. Two systems with no connection at all would do it 49.7% of the time."
+            },
+            {
+              "kind": "paragraph",
+              "text": "So a mismatch doesn't mean one of them got you wrong. These counts come from Crossfate's own rules, and another reader's rules would give somewhat different numbers."
+            }
+          ]
+        },
+        {
+          "question": "Do people born on the same day get the same answers?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "Not always. We went through February 10, 1998 in New York minute by minute. Saju gave 14 different sets of eight characters, because the hour pillar keeps changing and the day pillar turns over close to midnight. Taksa had two versions of the day: a birth before 6 AM still counts as Monday, and from 6 AM on it's Tuesday. The next day was a Wednesday, and that one had three."
+            }
+          ]
+        },
+        {
+          "question": "Can my animal sign be different in Saju and in Thailand?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "Yes, if you were born early in the year. Saju changes the animal at the start of spring, around February 4. Thailand changes it at Songkran in mid-April or on the first day of the fifth Thai lunar month, depending on what it's for. The person above is a Tiger in Saju and would still be an Ox by either Thai rule. Crossfate changes the Thai animal on January 1, so our Thai result says Tiger too."
+            },
+            {
+              "kind": "paragraph",
+              "text": "The animals are nearly the same twelve in the same order. In Thailand, a great serpent called the naga takes the Dragon's place."
+            },
+            {
+              "kind": "link",
+              "to": "guide:zodiac-year-cutoff",
+              "text": "January and February birthdays that get two animals"
+            }
+          ]
+        }
+      ]
+    },
+    "sources": [
+      {
+        "text": "Wikipedia, Chinese zodiac (when the animal changes in Thailand)",
+        "href": "https://en.wikipedia.org/wiki/Chinese_zodiac"
+      },
+      {
+        "text": "Thailand Foundation, Astrology in Thailand (the Thai animals and the naga)",
+        "href": "https://thailandfoundation.or.th/?p=517126"
+      },
+      {
+        "text": "Encyclopedia of Korean Culture, saju (the year starts at the start of spring, in Korean)",
+        "href": "https://encykorea.aks.ac.kr/Article/E0025957"
+      }
+    ]
+  },
+  "saju-vs-western": {
+    "datePublished": "2026-11-01",
+    "dateModified": "2026-12-28",
+    "example": {
+      "title": "What each one says about one person",
+      "body": [
+        {
+          "kind": "paragraph",
+          "text": "We made up a birthday to try on both: 9:50 PM on Tuesday, February 10, 1998, in New York. Western astrology finds the Sun in Aquarius, the Moon in Leo and Libra rising. Saju finds a yang Earth person with three Wealth characters (money) and three Officers (pressure and rules). Then each one answers the same questions from Crossfate."
+        },
+        {
+          "kind": "table",
+          "caption": "Three answers on the same side, then two on opposite sides",
+          "head": ["Question", "Saju", "Western astrology"],
+          "rows": [
+            ["Stay or move on?", "Stay (2 Direct Wealth)", "Stay (Aquarius and Leo)"],
+            ["Do you fall fast?", "Yes, fast (1 Indirect Wealth)", "Yes, fast (Leo Moon)"],
+            ["When do you focus best?", "Under pressure (3 Officers)", "Under pressure (2 fixed signs)"],
+            ["How does money come in?", "Steady pay (2 Direct Wealth)", "In bursts (Fire and Air signs)"],
+            ["One field or several?", "Several (1 Indirect Wealth)", "One (2 fixed signs)"]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "The money row splits because the two sort money differently. Saju has two kinds of Wealth. Direct Wealth is regular pay, and Indirect Wealth is money that comes and goes. This chart has two of the first and one of the second, so it leans toward a paycheck. On the Western side we go by elements, and we count both Fire and Air toward income that rises and falls. Leo is Fire, Aquarius and Libra are Air, so all three signs say “bursts.”"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The first row matches. Direct Wealth also counts as a settling force in Saju, and Aquarius and Leo are both fixed signs, the ones known for staying put."
+        },
+        {
+          "kind": "paragraph",
+          "text": "This person is an easy case. The two give 10 answers on the same side and 4 on opposite sides, and on one more Saju stays in the middle. We don't ask Western astrology whether things come early or late in life, because three signs can't tell you that."
+        }
+      ]
+    },
+    "questions": {
+      "title": "Opposite answers, the Sun and birth times",
+      "items": [
+        {
+          "question": "My Saju and my star sign say opposite things. Is something off?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "No. How often they match depends heavily on the birthday. Someone born a week after the person above, at the same hour, gets no matches at all. That chart has 5 opposite answers, and on the other 10 at least one system stays in the middle."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Over a lot of birthdays it evens out. We took every day from 1970 through 2009, with Seoul as the birthplace, and kept the questions where both systems leaned one way. They leaned the same way on 49.9% of them. Chance alone would give 50.2%."
+            }
+          ]
+        },
+        {
+          "question": "How does Saju use the Sun's position?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "It measures on the same scale as Western astrology. Both call the Sun's place at the March equinox 0°. Western signs change at 0°, 30°, 60° and so on. Saju months change at 15°, 45°, 75°, right in the middle of each sign."
+            },
+            {
+              "kind": "paragraph",
+              "text": "The Saju year turns at 315°, the start of spring, and that is the exact middle of Aquarius. In New York in 2026, the Sun entered Aquarius on January 19 and the start of spring came on February 3."
+            }
+          ]
+        },
+        {
+          "question": "How exact does my birth time have to be?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "It depends on how close you are to a change. An hour pillar always lasts about two hours. Rising signs are uneven: around February 10, 1998 in New York, the quickest took 71 minutes to come up and the slowest took 153."
+            },
+            {
+              "kind": "paragraph",
+              "text": "For the person above, Libra was rising from 8:33 PM until just before 11:04 PM, and the hour pillar ran from 8:57 PM until just before 10:57 PM. Being half an hour off either way would change nothing."
+            },
+            {
+              "kind": "link",
+              "to": "guide:birth-time-unknown",
+              "text": "What to do when you only know the rough time"
+            }
+          ]
+        }
+      ]
+    },
+    "sources": [
+      {
+        "text": "Hong Kong Observatory, The 24 Solar Terms (the Sun's position at each one)",
+        "href": "https://www.hko.gov.hk/en/gts/time/24solarterms.htm"
+      },
+      {
+        "text": "Wikipedia, Astrological sign (where each sign starts, fixed signs)",
+        "href": "https://en.wikipedia.org/wiki/Astrological_sign"
+      },
+      {
+        "text": "National Astronomical Observatory of Japan, solar terms for 2026 (Japan time, in Japanese)",
+        "href": "https://eco.mtk.nao.ac.jp/koyomi/yoko/2026/rekiyou262.html"
+      },
+      {
+        "text": "Wikipedia, Ascendant (why some signs rise faster than others)",
+        "href": "https://en.wikipedia.org/wiki/Ascendant"
+      },
+      {
+        "text": "Wikipedia, House (astrology) (what the twelve houses cover)",
+        "href": "https://en.wikipedia.org/wiki/House_(astrology)"
+      }
+    ]
+  },
+  "thai-vs-western": {
+    "datePublished": "2026-11-01",
+    "dateModified": "2026-12-28",
+    "example": {
+      "title": "A Tuesday chart next to a sky chart",
+      "body": [
+        {
+          "kind": "paragraph",
+          "text": "Here are both readings for someone we invented, born in New York on Tuesday, February 10, 1998, at 9:50 PM. On the Thai side everything follows from the Tuesday. Mars takes the first of eight houses, and the planets of the other days fill the rest in a set order. On the Western side there are three signs to work with: an Aquarius Sun, a Leo Moon and Libra rising."
+        },
+        {
+          "kind": "table",
+          "caption": "The first three rows match and the last two don't",
+          "head": ["Topic", "Thai astrology", "Western astrology"],
+          "rows": [
+            ["Getting going", "Jumps in (Mars)", "Jumps in (Leo Moon)"],
+            ["Relationships", "Long-lasting (Mars in followers)", "Long-lasting (2 fixed signs)"],
+            ["Getting noticed", "By reputation (Jupiter in wealth)", "By reputation (Libra rising)"],
+            ["Risk", "Plays it safe (Venus in effort)", "Takes chances (Fire and Air)"],
+            ["Conflict", "Backs off (a quiet Moon)", "Says it (Leo Moon, 2 Air signs)"]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "The conflict row is the odd one, because the Moon is behind both answers. In taksa the Moon sits in the obstacles house, which is where we look for how you handle a fight. We read the Moon as quiet, so the answer is to back off. In the Western chart the Moon is in Leo, a Fire sign, and we count Fire as the most outspoken element. One system asks which house the Moon is in, and the other asks which sign."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Getting noticed is simpler. In Western astrology the rising sign answers that one alone, and we read Libra as someone people talk about. Taksa weighs Jupiter in the wealth house against Saturn in the authority house. Jupiter is the more talkative of the two, so reputation wins there as well."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Counting every question we put to both, 8 answers are on the same side and 5 are on opposite sides. On 2 more, Thai astrology stays in the middle."
+        }
+      ]
+    },
+    "questions": {
+      "title": "Shared planets and shared roots",
+      "items": [
+        {
+          "question": "They use the same planets, so are the answers similar?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "No more than you'd get by luck. For every birthday from 1970 through 2009, all placed in Seoul, we looked at the questions both systems took a side on. The side was the same 52.0% of the time, and two unrelated systems would reach 51.8%. Both figures are a little over half because some questions lean one way for a lot of people."
+            },
+            {
+              "kind": "paragraph",
+              "text": "The name is shared, but the meaning isn't. In taksa, Mars stands for Tuesday, and your birth weekday decides which house it lands in. Mars in a Western chart is a spot in the sky, and Crossfate doesn't use it, since we read only the Sun, Moon and rising sign."
+            }
+          ]
+        },
+        {
+          "question": "Is it a coincidence that Tuesday belongs to Mars in both?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "No. The Romans called Tuesday dies Martis, the day of Mars, and Thai names it after the same planet. All seven days match that way. English hides it, because Tuesday is named after Tiw, the Germanic god who stood in for Mars."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Sources disagree about where the planetary week began. The order of the planets behind it seems to go back to Greek astrology in the 2nd century BC, and the earliest evidence for the day names is a graffito in Pompeii about a day in AD 60. India named its days after the planets too, and the Thai names come from there. Ancient writers such as Cassius Dio explained the order of the days: each hour belongs to a planet in turn, and the planet of the first hour gives the day its name."
+            }
+          ]
+        },
+        {
+          "question": "Did Thai astrology come from Western astrology?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "Not directly. Greek birth astrology reached India and was reworked there. One Sanskrit book on it is called the Yavanajataka, which means roughly “birth astrology of the Greeks.” Thai astrology in turn builds on the Indian kind. Thai methods for working out where the Sun, Moon and planets are follow an Indian handbook, the Surya Siddhanta, almost exactly."
+            },
+            {
+              "kind": "paragraph",
+              "text": "That history covers the planets, the twelve signs and the rising sign. We found nothing that traces taksa, the weekday method, back to Greece."
+            }
+          ]
+        }
+      ]
+    },
+    "sources": [
+      {
+        "text": "Wikipedia, Names of the days of the week (Latin, Germanic and Hindu names)",
+        "href": "https://en.wikipedia.org/wiki/Names_of_the_days_of_the_week"
+      },
+      {
+        "text": "Wikipedia, Planetary hours (the order of the days)",
+        "href": "https://en.wikipedia.org/wiki/Planetary_hours"
+      },
+      {
+        "text": "Wikipedia, Thai calendar (weekdays named after the Indian planets)",
+        "href": "https://en.wikipedia.org/wiki/Thai_calendar"
+      },
+      {
+        "text": "Bill M. Mak, Yavanajataka, The Encyclopedia of Ancient History (PDF)",
+        "href": "https://www.billmak.com/wp-content/uploads/2026/06/Mak-2023-Yavanajataka.pdf"
+      },
+      {
+        "text": "Gislén and Eade, The Calendars of Southeast Asia 5, 2019 (abstract, Burmese and Thai planet positions)",
+        "href": "https://lup.lub.lu.se/record/bba0396d-4446-4a5d-a951-8c19b99c2ca7"
+      }
+    ]
+  },
+  "saju-vs-numerology": {
+    "datePublished": "2026-11-01",
+    "dateModified": "2026-12-28",
+    "example": {
+      "title": "Eight characters against two numbers",
+      "body": [
+        {
+          "kind": "paragraph",
+          "text": "Our sample birthday is invented: February 10, 1998, a Tuesday, at 9:50 PM in New York. Numerology adds 2+1+0+1+9+9+8, gets 30 and brings it down to a Life Path of 3. The 10th gives a Birthday number of 1. Saju gets four pillars out of the same moment: Mu-in, Gap-in, Mu-ja and Gye-hae. Three of the characters in them are Seven Killings, an old name for a pushy, driving force and not a warning."
+        },
+        {
+          "kind": "table",
+          "caption": "Rows one and two agree. The other three go opposite ways",
+          "head": ["What we ask about", "Saju", "Numerology"],
+          "rows": [
+            ["Starting something", "Moves first (3 Seven Killings)", "Moves first (3 and 1)"],
+            ["Taking risks", "Willing to (3 Seven Killings)", "Willing to (3 and 1)"],
+            ["Money over a lifetime", "Late (Wealth by day and hour)", "Early (Life Path 3)"],
+            ["Love over the years", "Lasting (2 Direct Wealth)", "Short and bright (Life Path 3)"],
+            ["What gets you credit", "Results (2 Direct Wealth)", "Being talked about (Life Path 3)"]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "See how often 3 turns up on the right. Numerology answers nearly everything from the same two numbers. We describe 3 as the one who lives for words and fun. At work that becomes being talked about, and in love it becomes short and bright. Once you know the 3, you can almost guess the rest."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Saju can pull two ways at once. The three Seven Killings make this person quick to start and open to risk, and Numerology agrees on both. The two Direct Wealth characters are the steady kind. They say that relationships last and that results speak for themselves, and there Numerology disagrees."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Taking all the questions we put to both, they side together 5 times and against each other 8 times. Twice, Saju stays in the middle."
+        }
+      ]
+    },
+    "questions": {
+      "title": "Matching answers, shared birthdays and skipped questions",
+      "items": [
+        {
+          "question": "If they say the same thing, can I trust it more?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "It's tempting, but no. Among all birthdays from 1970 through 2009, run as Seoul births, Saju and Numerology agreed on 52.9% of the questions where neither sat in the middle. If they had nothing to do with each other, you'd still expect 52.4%. Agreement is what luck gives you about half the time, so it isn't proof of anything."
+            }
+          ]
+        },
+        {
+          "question": "Does everyone with my birthday get the same result?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "In Numerology, yes. The hour and the city aren't part of the sum, so everyone born on February 10, 1998 has a 3 and a 1. Saju cuts the day into two-hour periods, each with its own pair of characters, so that single day in New York holds 14 different sets of eight characters."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Numbers also repeat across birthdays. A Life Path of 3 came up on 1,624 of the 14,610 days from 1970 through 2009, or about one day in nine."
+            },
+            {
+              "kind": "link",
+              "to": "guide:life-path-number",
+              "text": "How common each Life Path number is"
+            }
+          ]
+        },
+        {
+          "question": "Why do you skip some questions for Numerology?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "We skip two: whether you face a fight or avoid it, and whether you do better under pressure. We give each number a few traits, such as how outgoing it is or how much it likes change. None of them speaks to an argument or a deadline, so any answer would be made up. That's our call, and other numerologists may see it differently."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Saju does answer both for this person. Three Seven Killings and no Resource, the kind that softens them, come out as speaking up in a fight and working well under a deadline."
+            }
+          ]
+        }
+      ]
+    },
+    "sources": [
+      {
+        "text": "Encyclopedia.com, Numerology (how a birth date is reduced to one number)",
+        "href": "https://www.encyclopedia.com/philosophy-and-religion/other-religious-beliefs-and-general-terms/miscellaneous-religion/numerology"
+      },
+      {
+        "text": "Wikipedia, Four Pillars of Destiny (Seven Killings and Direct Wealth)",
+        "href": "https://en.wikipedia.org/wiki/Four_Pillars_of_Destiny"
+      },
+      {
+        "text": "Hong Kong Observatory, Heavenly Stems and Earthly Branches (twelve hours in a day)",
+        "href": "https://www.hko.gov.hk/en/gts/time/stemsandbranches.htm"
+      }
+    ]
+  },
+  "thai-vs-numerology": {
+    "datePublished": "2026-11-01",
+    "dateModified": "2026-12-28",
+    "example": {
+      "title": "One date read as a weekday and as a sum",
+      "body": [
+        {
+          "kind": "paragraph",
+          "text": "Suppose someone was born on February 10, 1998, in New York, at 9:50 PM. (Nobody real, just an example.) The date does two jobs here. It was a Tuesday, so Thai astrology starts from Mars. Its digits add up to a Life Path of 3, with 1 as the Birthday number, so Numerology starts from those."
+        },
+        {
+          "kind": "table",
+          "caption": "Same side in the top three rows, opposite sides in the bottom two",
+          "head": ["Asked about", "Thai astrology", "Numerology"],
+          "rows": [
+            ["Settled or restless", "Restless (Mars)", "Restless (Life Path 3)"],
+            ["Falling for someone", "Quickly (Mars in followers)", "Quickly (3 and 1)"],
+            ["Your best years", "Early on (Mercury in vitality)", "Early on (Life Path 3)"],
+            ["Kind of income", "Regular (Jupiter in wealth)", "Up and down (Life Path 3)"],
+            ["Depth or range at work", "Depth (Saturn in authority)", "Range (Life Path 3)"]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "The last row shows the difference best. Taksa has a house for authority, and for a Tuesday birth Saturn lands in it. We read Saturn as the planet that stays where it is, so the answer is to dig into one field. Numerology has no such house. It asks the 3 again, and 3 likes variety."
+        },
+        {
+          "kind": "paragraph",
+          "text": "In the love row, Mars is in the followers house, the one for the people around you, and Mars is quick off the mark. Numerology gets to the same place by mixing its two numbers. We rate 3 as a mild starter and 1 as a strong one, and the blend still comes out quick."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Go through every question we give both of them and it's 8 on the same side, 6 on opposite sides and 1 where Thai astrology won't commit."
+        }
+      ]
+    },
+    "questions": {
+      "title": "Same date, missing times and planet numbers",
+      "items": [
+        {
+          "question": "Both go by the date, so why don't they agree?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "Because they read different parts of it, and neither part follows the other. Move the example a week ahead, to February 17, 1998. It's a Tuesday again, so nothing changes in taksa, but the Life Path is now 1."
+            },
+            {
+              "kind": "paragraph",
+              "text": "The totals say the same. We checked every birthday from 1970 through 2009 with Seoul as the birthplace. Whenever both gave a clear answer, it was the same one 51.5% of the time. Two systems answering independently would manage 51.6%."
+            }
+          ]
+        },
+        {
+          "question": "Which one holds up better without a birth time?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "Numerology, since it never asks for one. In taksa the calendar day is the wrong day for 48 of the week's 168 hours: midnight to 6 AM every day, plus 6 PM to midnight on Wednesday. If you leave the time blank and were born in those hours, you get another day's planet and another set of houses. Just knowing you were born in the daytime is enough to rule that out."
+            }
+          ]
+        },
+        {
+          "question": "Thai astrology gives planets numbers too. Are they the same thing?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "No. Thai astrologers write the planets as numbers: 1 is the Sun, 2 the Moon, 3 Mars and so on up to 7 for Saturn, then 8 for Rahu. Those are labels, like the numbers on football jerseys. A Life Path number is what's left after adding up a date."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Our example has Mars, number 3 in Thailand, and a Life Path of 3. That's a coincidence. Someone born one Tuesday earlier, on February 3, has the same Mars and a Life Path of 5."
+            },
+            {
+              "kind": "link",
+              "to": "system:thai",
+              "text": "How the eight houses get filled, step by step"
+            }
+          ]
+        }
+      ]
+    },
+    "sources": [
+      {
+        "text": "Thai Wikipedia, the nine planets (their numbers and weekdays, in Thai)",
+        "href": "https://th.wikipedia.org/wiki/%E0%B8%99%E0%B8%9E%E0%B9%80%E0%B8%84%E0%B8%A3%E0%B8%B2%E0%B8%B0%E0%B8%AB%E0%B9%8C"
+      },
+      {
+        "text": "MGR Online, Wednesday daytime and Wednesday night births (6 AM and 6 PM, in Thai)",
+        "href": "https://mgronline.com/onlinesection/detail/9660000000175"
+      },
+      {
+        "text": "Hong Kong Observatory, calendar table for 1998 (weekdays)",
+        "href": "https://www.hko.gov.hk/en/gts/time/calendar/text/files/T1998e.txt"
+      }
+    ]
+  },
+  "western-vs-numerology": {
+    "datePublished": "2026-11-01",
+    "dateModified": "2026-12-28",
+    "example": {
+      "title": "Three signs and two numbers",
+      "body": [
+        {
+          "kind": "paragraph",
+          "text": "For this comparison we invented someone born at 9:50 PM on February 10, 1998, a Tuesday, in New York. The sky gives three signs: the Sun in Aquarius, the Moon in Leo and Libra rising. The digits give two numbers, a Life Path of 3 and a Birthday number of 1. Both sets then face the same questions at Crossfate."
+        },
+        {
+          "kind": "table",
+          "caption": "The top three rows agree and the bottom two clash",
+          "head": ["The question", "Western astrology", "Numerology"],
+          "rows": [
+            ["Crowd or quiet night?", "A crowd (Fire and Air signs)", "A crowd (Life Path 3)"],
+            ["Do your feelings show?", "Right away (Fire and Air signs)", "Right away (Life Path 3)"],
+            ["How close is too close?", "Needs space (Leo Moon)", "Needs space (3 and 1)"],
+            ["Save it or spend it?", "Saves (2 fixed signs)", "Spends (Life Path 3)"],
+            ["Company job or your own?", "Company (2 fixed signs)", "Your own (3 and 1)"]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "The two clashes have the same cause. Western astrology sorts the signs into three modes, and Aquarius and Leo are both fixed, the mode that holds on. Libra pulls a little the other way, but it's outnumbered. So this chart keeps its money and keeps its job. Numerology has nothing like a mode. We give 3 a taste for money that comes and goes, and 1 a strong wish to run things alone."
+        },
+        {
+          "kind": "paragraph",
+          "text": "The closeness row uses less than you'd think. On the Western side only the Moon answers it. Leo is Fire, and we read Fire as wanting some room. Numerology gets there too, and 1 is the more independent of its two numbers."
+        },
+        {
+          "kind": "paragraph",
+          "text": "The full tally is 8 on the same side and 5 on opposite sides. Another 4 questions never get compared. Western astrology skips the two about early or late in life, and Numerology skips the two about fights and pressure."
+        }
+      ]
+    },
+    "questions": {
+      "title": "Cross-checks, missing times and planets",
+      "items": [
+        {
+          "question": "Can I use one to check the other?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "No. A check only works if the two are more likely to match when they're right, and we see no sign of that. Across the birthdays from 1970 through 2009, set in Seoul, they chose the same side on 53.3% of the questions where both chose one. If you paired each chart with a stranger's numbers, you'd expect 53.3% too."
+            }
+          ]
+        },
+        {
+          "question": "What's left if I don't know my birth time?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "All of your Numerology and most of your Western chart. The rising sign drops out, because it needs a clock. The Sun sign is safe unless you were born on a day it changes. The Moon is less certain, since on about four days in ten it moves into a new sign at some point during the day. When the time is blank, we use noon."
+            },
+            {
+              "kind": "paragraph",
+              "text": "The person above would keep all but Libra. The Moon was in Leo for the whole of February 10, 1998 in New York."
+            }
+          ]
+        },
+        {
+          "question": "Do numerology's numbers have planets?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "In some books, yes. A 1927 manual by C. J. Coffman ties 1 to the Sun, 2 to the Moon and 3 to Jupiter. The pairings differ from book to book, so don't take any one list as the standard."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Linking numbers and planets is an older idea than that. In a book published in 1533, Agrippa gave each planet its own square filled with numbers. Those squares were for talismans and had nothing to do with adding up a birthday. Crossfate doesn't pair numbers with planets at all."
+            },
+            {
+              "kind": "link",
+              "to": "system:numerology",
+              "text": "How we work out the numbers we do use"
+            }
+          ]
+        }
+      ]
+    },
+    "sources": [
+      {
+        "text": "C. J. Coffman, Manual of the Enumeration, 1927, Project Gutenberg (planets for each number)",
+        "href": "https://www.gutenberg.org/ebooks/35998"
+      },
+      {
+        "text": "The Public Domain Review, Marked by Stars: Agrippa's Occult Philosophy (number squares for the planets)",
+        "href": "https://publicdomainreview.org/essay/agrippa-occult-philosophy/"
+      },
+      {
+        "text": "Wikipedia, Astrological sign (Fire, Air and the three modes)",
+        "href": "https://en.wikipedia.org/wiki/Astrological_sign"
+      }
+    ]
+  }
+}

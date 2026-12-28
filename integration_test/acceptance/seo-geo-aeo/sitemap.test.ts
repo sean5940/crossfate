@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getGuideArticles } from "@/server/guides/guide-source";
 
-import { ENV_OPS, N_CMP, N_SYS, OFF_LOCALES, OTHER_ORIGIN, PROD_ORIGIN, SYSTEM_PATHS } from "./support/constants";
+import { COMPARE_PATHS, ENV_OPS, N_CMP, N_SYS, OFF_LOCALES, OTHER_ORIGIN, PROD_ORIGIN, SYSTEM_PATHS } from "./support/constants";
 import { pageCall, renderLocaleLayout, renderUrl } from "./support/page-call";
 import { pathOf, privateLike, restOf, underPath } from "./support/paths";
 import { expectedCount, expectedPublicUrls, NEWYEAR_DDI_SLUGS, pp } from "./support/public-urls";
@@ -97,9 +97,9 @@ describe("사이트맵", () => {
     // 띠별 운세도 화면에 고친 날을 적는다. 두 언어의 띠 쪽과 모음 쪽이다. 날짜는 손으로 적은 값이다.
     for (const l of ["ko", "en"]) for (const slug of NEWYEAR_DDI_SLUGS) expectedLastmod.set(PROD_ORIGIN + pp(l, `/newyear/ddi/${slug}`), "2026-12-25");
     for (const l of ["ko", "en"]) expectedLastmod.set(PROD_ORIGIN + pp(l, "/newyear/ddi"), "2026-12-25");
-    // 체계 해설 네 쪽도 화면에 고친 날을 적는다.
-    for (const l of ["ko", "en"]) for (const path of SYSTEM_PATHS) expectedLastmod.set(PROD_ORIGIN + pp(l, path), "2026-12-28");
-    expect(Object.fromEntries(lastmodOf(xml)), "lastmod 는 해설 글과 체계 해설과 띠별 운세 항목에만 있고 dateModified 와 같다").toEqual(Object.fromEntries(expectedLastmod));
+    // 체계 해설 네 쪽과 비교 여섯 쪽도 화면에 고친 날을 적는다.
+    for (const l of ["ko", "en"]) for (const path of [...SYSTEM_PATHS, ...COMPARE_PATHS]) expectedLastmod.set(PROD_ORIGIN + pp(l, path), "2026-12-28");
+    expect(Object.fromEntries(lastmodOf(xml)), "lastmod 는 해설 글과 체계 해설과 비교와 띠별 운세 항목에만 있고 dateModified 와 같다").toEqual(Object.fromEntries(expectedLastmod));
   });
 
   it("TC-seo-geo-aeo-003 사이트맵에 비공개 주소·꺼진 언어 주소·운영 밖 주소·목록 밖 주소가 없다", async () => {
