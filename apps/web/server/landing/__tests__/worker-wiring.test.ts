@@ -3,13 +3,15 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { VISIT_DATASET_BINDING, VISIT_DATASET_NAME } from "../visit";
+
 const WEB_ROOT = resolve(__dirname, "../../..");
 
 const workerSource = readFileSync(resolve(WEB_ROOT, "worker.ts"), "utf8");
 
 type WranglerConfig = {
   analytics_engine_datasets?: Array<{ binding: string; dataset: string }>;
-  env?: { dev?: Record<string, unknown> };
+  env?: { dev?: Record<string, unknown>; preview?: Record<string, unknown> };
 };
 
 // wrangler.jsonc 는 줄 머리 주석만 쓴다. 그 줄을 빼고 JSON 으로 읽는다.
@@ -46,11 +48,12 @@ describe("wrangler.jsonc 의 LANDING 바인딩", () => {
     expect(wranglerConfig.analytics_engine_datasets).toEqual([
       { binding: "LANDING", dataset: "crossfate_landing" },
       { binding: "CRAWL", dataset: "crossfate_crawl" },
+      { binding: VISIT_DATASET_BINDING, dataset: VISIT_DATASET_NAME },
     ]);
   });
 
-  it("env.dev 에는 바인딩이 없다", () => {
-    expect(wranglerConfig.env?.dev).toBeDefined();
-    expect(wranglerConfig.env?.dev).not.toHaveProperty("analytics_engine_datasets");
+  it.each(["dev", "preview"] as const)("env.%s 에는 바인딩이 없다", (name) => {
+    expect(wranglerConfig.env?.[name]).toBeDefined();
+    expect(wranglerConfig.env?.[name]).not.toHaveProperty("analytics_engine_datasets");
   });
 });
