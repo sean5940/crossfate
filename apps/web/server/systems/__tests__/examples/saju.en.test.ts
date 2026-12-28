@@ -45,8 +45,9 @@ describe("영어 사주 해설의 보기", () => {
     expect(text).toContain("so we take an hour off");
     expect(solar.date).toBe("1995-04-12");
     const added = minutesOf(solar.time) + solar.seconds / 60 - (minutesOf("19:20") - 60);
-    expect(Math.round(added)).toBe(4);
-    expect(text).toContain(`adds about four minutes, which makes it ${clock(minutesOf(solar.time))}.`);
+    expect(added).toBeGreaterThan(3.9);
+    expect(added).toBeLessThan(4);
+    expect(text).toContain(`adds just under four minutes, which makes it ${clock(minutesOf(solar.time))}.`);
   });
 
   it("고친 시각은 yu 시이고 시계 그대로면 sul 시다", () => {
@@ -101,6 +102,7 @@ describe("영어 사주 해설의 보기", () => {
     const tops = (luck: typeof man.luck) => luck.slice(0, 3).map(({ pillar }) => NAMES.elements[stemElement(pillar.stem)]);
     expect(text).toContain(`For the man, ${NAMES.stems[man.luck[2]!.pillar.stem]} is ${tops(man.luck)[2]}`);
     expect(man.luck.slice(0, 3).map(({ tenGod: god }) => isWealth(god))).toEqual([false, false, true]);
+    expect(text).toContain(`first comes into the reading at ages ${man.luck[2]!.fromAge} to ${man.luck[2]!.toAge}.`);
     expect(tops(woman.luck)).toEqual(["Metal", "Water", "Water"]);
   });
 });
@@ -119,8 +121,9 @@ describe("영어 사주 해설의 물음", () => {
       return new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", timeZone: "UTC" }).format(ms + offsetAt(CITIES.en.tz, ms) * 60_000);
     };
     const [man, woman] = [luckOf("male").luck[0]!.fromAge, luckOf("female").luck[0]!.fromAge];
-    expect(answers[1]).toContain(`counts back ${count(-1)} days to Cheongmyeong, on ${dayIn("cheongmyeong")}, and starts at ${man}`);
-    expect(answers[1]).toContain(`counts forward ${count(1)} days to Ipha, which came on ${dayIn("ipha")} in New York, and starts at ${woman}`);
+    expect(answers[1]).toContain(`the month pillar changed at Cheongmyeong (“clear and bright”) on ${dayIn("cheongmyeong")} and changes next at Ipha (“start of summer”), which came on ${dayIn("ipha")} in New York`);
+    expect(answers[1]).toContain(`The man counts back ${count(-1)} days to the first and starts at ${man}.`);
+    expect(answers[1]).toContain(`The woman counts forward ${count(1)} days to the second and starts at ${woman}.`);
     expect([count(-1), count(1)].map((days) => Math.round(days / 3))).toEqual([man, woman]);
   });
 

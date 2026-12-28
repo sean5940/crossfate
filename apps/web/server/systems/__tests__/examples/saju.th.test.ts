@@ -40,7 +40,7 @@ describe("태국어 사주 보기", () => {
 
   it("일간의 이름과 오행과 음양이 엔진과 같다", () => {
     const element = sajuElementName(stemElement(raw.day.stem), "th");
-    expect(page.text).toContain(`“${stemName(raw.day.stem, "th")}” ตัวบนของเสาวัน เป็นธาตุ${element}ฝ่าย${POLARITY[stemPolarity(raw.day.stem)]}`);
+    expect(page.text).toContain(`“${stemName(raw.day.stem, "th")}” ตัวบนของเสาวัน ซึ่งเรียกว่าดิถี เป็นธาตุ${element}ฝ่าย${POLARITY[stemPolarity(raw.day.stem)]}`);
     expect(letters!.caption).toContain(`“${stemName(raw.day.stem, "th")}”`);
   });
 
@@ -64,7 +64,8 @@ describe("태국어 사주 보기", () => {
     expect(page.text).toContain("ฝ่ายเพื่อน อำนาจ และอุปถัมภ์อย่างละสองตัว");
     expect([godOf("병"), godOf("정")]).toEqual(["정재", "편재"]);
     expect(SAJU_RULES.B2!(raw).score).toBeLessThan(0);
-    expect(page.text).toContain("ข้อนี้จึงเอนไปทางเก็บ");
+    expect(raw.groups.인성).toBeGreaterThan(raw.groups.식상);
+    expect(page.text).toContain("ข้อนี้จึงเอนไปทางเก็บ การจับคู่เทียบแบบนี้ CROSSFATE กำหนดเอง");
   });
 
   it("대운 첫 셋과 나아가는 쪽이 엔진과 같다", () => {

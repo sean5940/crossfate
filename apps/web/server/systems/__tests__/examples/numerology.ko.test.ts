@@ -56,7 +56,7 @@ describe("한국어 수비학 해설의 보기", () => {
   });
 
   it("연도를 줄이는 셈과 아홉 해 주기가 엔진과 같다", () => {
-    expect(text).toContain(`2026은 ${digits(2026).join("+")}이 ${sum(digits(2026))}이라 ${reduce(2026)}까지 줄고 2027은 ${reduce(2027)}이라 그대로 둬요.`);
+    expect(text).toContain(`2026은 ${digits(2026).join("+")}이 ${sum(digits(2026))}이라 ${reduce(2026)}까지 줄고 2027은 ${reduce(2027)}이라 더하는 도중에는 그대로 둬요.`);
     // 올해 운세 문장을 고르는 수다. 마지막 답이 11이어도 한 자리까지 줄여 1부터 9까지만 돈다.
     const run = Array.from({ length: 10 }, (_, i) => personalYearNumber({ year, month, day }, 2019 + i));
     expect(run).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 1]);
@@ -68,8 +68,12 @@ describe("한국어 수비학 해설의 보기", () => {
     const [y2026, y2027] = [yearNumber("2026-06-01T12:00:00").number, yearNumber("2027-06-01T12:00:00").number];
     expect(text).toContain(`${lifePath.n}를 ‘${lifePath.keyword}’, ${birthday.n}을 ‘${birthday.keyword}’으로 풀어요.`);
     expect(text).toContain(`${y2026.n}은 ‘${y2026.keyword}’, ${y2027.n}는 ‘${y2027.keyword}’이에요.`);
-    // A1 성격과 D1 일의 점수가 생명수 둘, 재능수 하나의 평균이다.
+    // 생명수와 재능수를 섞지 않는 항목은 재물 시기(B4)와 인생 곡선(E1) 둘뿐이다.
     const verdicts = crossRead(computeBirthReadings(person)).verdicts;
+    const bases = verdicts.flatMap(({ axis, scores }) => scores.filter(({ system }) => system === "numerology").map(({ basis }) => [axis.id, basis.key] as const));
+    expect(bases.filter(([, key]) => key !== "numerology.blend").map(([id]) => id)).toEqual(["B4", "E1"]);
+    expect(text).toContain("거의 모든 항목에서 생명수에 재능수의 두 배 무게를 둬요.");
+    // A1 성격과 D1 일의 점수가 생명수 둘, 재능수 하나의 평균이다.
     for (const [axis, trait] of [["A1", "outward"], ["D1", "independence"]] as const) {
       const score = verdicts.find((v) => v.axis.id === axis)?.scores.find((s) => s.system === "numerology")?.score;
       expect(score).toBeCloseTo(Math.round((lifePath.traits[trait] * 2 + birthday.traits[trait]) / 3));

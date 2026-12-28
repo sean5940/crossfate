@@ -330,7 +330,7 @@
     "thaiDaysTitle": "Những điều định sẵn cho từng thứ trong tuần",
     "thaiDaysIntro": "Ở Thái Lan, mỗi thứ trong tuần có sao bảo hộ, màu và hướng riêng. Còn có tục mặc màu của thứ mình sinh vào những ngày quan trọng.",
     "thaiDaysHead": ["Thứ", "Sao bảo hộ", "Màu may mắn", "Hướng", "Điểm mạnh"],
-    "thaiDaysNote": "Có hai ngày thứ Tư vì ban ngày và ban đêm được xem riêng. Nếu bạn sinh trong khoảng từ 6 giờ tối đến 6 giờ sáng thì được tính là thứ Tư ban đêm.",
+    "thaiDaysNote": "Có hai ngày thứ Tư vì ban ngày và ban đêm được xem riêng. Nếu bạn sinh từ 6 giờ tối thứ Tư đến trước 6 giờ sáng thứ Năm thì được tính là thứ Tư ban đêm. Các thứ khác cũng vậy, sinh trước 6 giờ sáng thì tính là thứ của hôm trước.",
     "strengthsTitle": "Điều hệ này xem giỏi",
     "limitsTitle": "Điều hệ này không xem được",
     "usageTitle": "Trong CROSSFATE",

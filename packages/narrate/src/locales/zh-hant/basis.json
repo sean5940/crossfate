@@ -16,7 +16,7 @@
   "westernPart": "{body}{sign}（{attr}）",
   "westernAsc": "上升{sign}",
   "westernNoAsc": "無上升星座 · 太陽{sign}",
-  "numBlend": "生命靈數 {life}（{name}），天賦數 {gift}",
+  "numBlend": "生命靈數 {life}（{name}），生日數 {gift}",
   "numLife": "生命靈數 {life}",
   "numLifeMaster": "生命靈數 {life}（大師數）",
   "numPersonalYear": "流年數 {n}（{name}）",
@@ -27,5 +27,5 @@
   "summaryThai": "{day}出生 · {planet} · {keyword}",
   "summaryWestern": "太陽{sun} · 月亮{moon}{asc}",
   "summaryWesternAsc": " · 上升{sign}",
-  "summaryNumerology": "生命靈數 {life}（{name}） · 天賦數 {gift}"
+  "summaryNumerology": "生命靈數 {life}（{name}） · 生日數 {gift}"
 }

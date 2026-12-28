@@ -19,9 +19,9 @@ const [year, month, day] = PERSON.date.split("-").map(Number) as [number, number
 const { lifePath, birthday } = computeNumerologyBirth(birthIn("en")).raw;
 const yearNumber = (of: number) => personalYearNumber({ year, month, day }, of);
 
-/** 「4+1+… = 31, then 3+1」 꼴을 앞에서부터 셈한다. 적은 합이 틀리면 던진다. */
+/** 「4+1+… = 31, 3+1」 꼴을 앞에서부터 셈한다. 적은 합이 틀리면 던진다. */
 function solve(written: string): number {
-  const steps = written.split(", then ").map((step) => step.split(" = "));
+  const steps = written.split(", ").map((step) => step.split(" = "));
   return steps.reduce((before, [terms, total], at) => {
     const digits = terms!.split("+").map(Number);
     if (at > 0 && digits.join("") !== String(before)) throw new Error(`앞의 합과 이어지지 않는다: ${written}`);
@@ -30,14 +30,21 @@ function solve(written: string): number {
     return sum;
   }, 0);
 }
-const firstTerms = (written: string) => written.split(" = ")[0]!.replaceAll("+", "");
-const answerOf = (row: readonly string[]) => Number(/(\d+)$/.exec(row[2]!)?.[1]);
+const firstTerms = (written: string) => written.split(" = ")[0]!;
+/** 자릿수를 더해 한 자리로 줄인다. 도중의 11, 22, 33 은 그대로 둔다. */
+function reduced(value: number): number {
+  let n = value;
+  while (n > 9 && ![11, 22, 33].includes(n)) n = [...String(n)].reduce((sum, digit) => sum + Number(digit), 0);
+  return n;
+}
 
 describe("영어 수비학 해설의 보기", () => {
   it("네 줄의 합과 답이 엔진과 같다", () => {
     expect(rows.map(([, sum]) => solve(sum!))).toEqual([lifePath.n, birthday.n, yearNumber(2026), yearNumber(2027)]);
-    expect(rows.map(answerOf)).toEqual([lifePath.n, birthday.n, yearNumber(2026), yearNumber(2027)]);
-    expect(rows.map(([, sum]) => firstTerms(sum!))).toEqual([`${month}${day}${year}`, `${day}`, `${month}${day}2026`, `${month}${day}2027`]);
+    expect(rows.map((row) => Number(row[2]))).toEqual([lifePath.n, birthday.n, yearNumber(2026), yearNumber(2027)]);
+    const perYear = (of: number) => [month, day, of].map(reduced).join("+");
+    expect(rows.map(([, sum]) => firstTerms(sum!))).toEqual([[...`${month}${day}${year}`].join("+"), [...`${day}`].join("+"), perYear(2026), perYear(2027)]);
+    expect(text).toContain(`April is ${reduced(month)}, the ${day}th is ${reduced(day)}, 2026 is ${reduced(2026)} and 2027 is ${reduced(2027)}.`);
     expect(rows.slice(2).map(([name]) => name)).toEqual(["Personal Year for 2026", "Personal Year for 2027"]);
   });
 

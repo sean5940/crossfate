@@ -15,6 +15,8 @@ const [night, dawn, colors] = page.answers;
 const thai = (time: string | null = PERSON.time, date?: string) => computeThai(birthIn("ja", { time, ...(date === undefined ? {} : { date }) })).raw;
 const lucky = (time: string = PERSON.time) => luckyItems(computeAll(birthIn("ja", { time }), NOW), "ja");
 const names = (key: ThaiDayKey) => thaiDayNames(key, "ja");
+/** 표와 글에 적은 요일 이름이다. 이름 자료의 반각 괄호를 이 쪽의 다른 글처럼 전각으로 바꾼다. */
+const dayName = (key: ThaiDayKey) => names(key).name.replace("(", "\uff08").replace(")", "\uff09");
 const verdictOf = (time: string, id: string) =>
   crossRead(computeAll(birthIn("ja", { time }), NOW)).verdicts.find(({ axis }) => axis.id === id)!.scores.find(({ system }) => system === "thai")!.score;
 
@@ -24,16 +26,17 @@ describe("ja 태국 점성술 보기", () => {
     expect(numbersOf(paragraphs[0]!)).toEqual([...PERSON.date.split("-").map(Number), hour! - 12, minute, 6, 6]);
     expect(new Date(PERSON.date).getUTCDay()).toBe(3);
     expect(thai().day.key).toBe("wedNight");
+    expect(paragraphs[0]).toContain(dayName("wedNight"));
   });
 
   it("여덟 궁의 표가 엔진과 같다", () => {
     expect(page.tables[0]!.rows.map(([house, day, planet]) => [house!.split("\uff08")[1]!.replace("\uff09", ""), day, planet])).toEqual(
-      thai().chart.map(({ house, day }) => [thaiHouseName(house, "ja"), names(day.key).name, names(day.key).planet]),
+      thai().chart.map(({ house, day }) => [thaiHouseName(house, "ja"), dayName(day.key), names(day.key).planet]),
     );
   });
 
   it("요일을 채우는 차례가 엔진과 같다", () => {
-    const order = thai("12:00", "1995-04-09").chart.map(({ day }) => names(day.key).name.replace("\u66dc\u65e5", ""));
+    const order = thai("12:00", "1995-04-09").chart.map(({ day }) => dayName(day.key).replace("\u66dc\u65e5", ""));
     expect(paragraphs[1]).toContain(order.join("\u3001"));
     const mine = thai().chart;
     expect([mine[1]!.day.key, mine.at(-1)!.day.key]).toEqual(["fri", "thu"]);

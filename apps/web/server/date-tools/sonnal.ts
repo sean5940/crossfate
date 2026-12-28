@@ -1,10 +1,16 @@
 // 한 달의 손 없는 날 달력과 그 달에만 맞는 글을 만든다. 손 없는 날 판정은 엔진 것을 그대로 쓴다.
-import { isSonFreeDay, solarToLunar } from "@crossfate/engines/date-tools";
+import { isFavoredStem, isSonFreeDay, solarToLunar } from "@crossfate/engines/date-tools";
 
 import { dateWords } from "@/components/date-tools/messages";
-import type { DateToolCopy } from "@/content/date-tools";
+import { CALENDAR_2027, calendarCopy } from "@/content/calendar";
+import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
+import { stemIdOf, STEMS, type Stem } from "@/content/date-tools/codes";
+import { manseDayCopy } from "@/content/date-tools/manse/day";
+import type { AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { SONNAL_MONTHS, type SonnalMonth } from "@/lib/date-tools/sonnal";
+
+import { iljinOf } from "./first-look";
 
 type Lunar = NonNullable<ReturnType<typeof solarToLunar>>;
 
@@ -81,17 +87,24 @@ export function sonnalLead(copy: DateToolCopy, calendar: SonnalCalendar): string
   return fmt(copy.sonnal.lead, { dates: sonnalDates(copy, calendar), count: sonnalCount(copy, calendar) });
 }
 
-function weekendFact({ sonnal, date }: DateToolCopy, { sonFreeDays }: SonnalCalendar): string {
-  const names = sonFreeDays
-    .filter(isWeekend)
-    .map(({ day, weekday }) =>
-      fmt(sonnal.weekendItem, { day, ordinal: ordinal(day), weekday: date.weekdays[weekday] ?? "" }),
-    );
+/** 「16일 토요일과 17일 일요일」 이다. 비어 있으면 null 이다. */
+function listOf({ sonnal }: DateToolCopy, names: readonly string[]): string | null {
   const last = names.at(-1);
-  if (last === undefined) return sonnal.noWeekend;
-  const list =
-    names.length === 1 ? last : fmt(sonnal.lastJoin, { list: names.slice(0, -1).join(sonnal.separator), last });
-  return fmt(sonnal.weekendDays, { list });
+  if (last === undefined) return null;
+  return names.length === 1 ? last : fmt(sonnal.lastJoin, { list: names.slice(0, -1).join(sonnal.separator), last });
+}
+
+function weekendFact(copy: DateToolCopy, { sonFreeDays }: SonnalCalendar): string {
+  const { sonnal, date } = copy;
+  const list = listOf(
+    copy,
+    sonFreeDays
+      .filter(isWeekend)
+      .map(({ day, weekday }) =>
+        fmt(sonnal.weekendItem, { day, ordinal: ordinal(day), weekday: date.weekdays[weekday] ?? "" }),
+      ),
+  );
+  return list === null ? sonnal.noWeekend : fmt(sonnal.weekendDays, { list });
 }
 
 function lunarSpanFact({ sonnal }: DateToolCopy, { days }: SonnalCalendar): string {
@@ -141,4 +154,99 @@ export function sonnalFacts(copy: DateToolCopy, calendar: SonnalCalendar): reado
 export function sonnalNeighbors(month: SonnalMonth): { previous: SonnalMonth | null; next: SonnalMonth | null } {
   const at = SONNAL_MONTHS.indexOf(month);
   return { previous: SONNAL_MONTHS[at - 1] ?? null, next: SONNAL_MONTHS[at + 1] ?? null };
+}
+
+/** `step` 달 떨어진 달이다. 쪽을 열지 않은 달도 낸다. */
+function monthFrom(month: SonnalMonth, step: number): SonnalMonth {
+  const [year = 0, monthNo = 0] = month.split("-").map(Number);
+  return new Date(Date.UTC(year, monthNo - 1 + step, 1)).toISOString().slice(0, 7) as SonnalMonth;
+}
+
+const isSameYear = (date: string, month: SonnalMonth) => date.slice(0, 4) === month.slice(0, 4);
+
+/** 공휴일 자료는 2027년 것뿐이라 다른 해의 달에는 문장이 없다. */
+function holidayFact(locale: AppLocale, { sonFreeDays }: SonnalCalendar): string[] {
+  const copy = dateToolCopy(locale);
+  const { holidayNames } = calendarCopy(locale);
+  const items = sonFreeDays.flatMap(({ date, day }) => {
+    const holiday = CALENDAR_2027.holidays.find((item) => item.date === date);
+    return holiday ? [fmt(copy.sonnal.holidayItem, { day, ordinal: ordinal(day), name: holidayNames[holiday.key].name })] : [];
+  });
+  const list = listOf(copy, items);
+  return list === null ? [] : [fmt(copy.sonnal.holidayDays, { list })];
+}
+
+function neighborFact(locale: AppLocale, { month }: SonnalCalendar): string {
+  const { sonnal, date: dateCopy } = dateToolCopy(locale);
+  const text = ({ date }: SonnalDay) => {
+    const words = dateWords(dateCopy, date);
+    return isSameYear(date, month) ? words.monthDayWeekday : words.fullWeekday;
+  };
+  const previous = sonnalCalendar(monthFrom(month, -1)).sonFreeDays.at(-1);
+  const next = sonnalCalendar(monthFrom(month, 1)).sonFreeDays[0];
+  if (!previous || !next) throw new Error(`${month} 의 앞뒤 달에서 손 없는 날을 찾지 못했습니다`);
+  return fmt(sonnal.neighborDays, { previous: text(previous), next: text(next) });
+}
+
+/** 공휴일과 겹치는 날, 그리고 앞뒤 달에서 가장 가까운 손 없는 날이다. */
+export function sonnalNearbyFacts(locale: AppLocale, calendar: SonnalCalendar): readonly string[] {
+  return [...holidayFact(locale, calendar), neighborFact(locale, calendar)];
+}
+
+export interface SonnalPick {
+  stem: Stem;
+  /** 이달의 손 없는 날 가운데 택일이 이 일간의 이사 날로 고르는 날이다. 비어 있을 수 있다. */
+  days: readonly SonnalDay[];
+}
+
+function fitsStem(stem: Stem, { date }: SonnalDay): boolean {
+  return isFavoredStem("move", stem, iljinOf(date).pillar.stem);
+}
+
+export function sonnalPicks({ sonFreeDays }: SonnalCalendar): readonly SonnalPick[] {
+  return STEMS.map((stem) => ({ stem, days: sonFreeDays.filter((day) => fitsStem(stem, day)) }));
+}
+
+/** 일간마다 `step` 쪽으로 가장 가까운 맞는 날이다. 쪽을 열지 않은 달까지 본다. 어느 일간이든 한 해 안에 맞는 날이 있다. */
+function nearestFits(stems: readonly Stem[], month: SonnalMonth, step: 1 | -1): ReadonlyMap<Stem, SonnalDay> {
+  const found = new Map<Stem, SonnalDay>();
+  for (let away = 1; found.size < stems.length && away <= 12; away += 1) {
+    const { sonFreeDays } = sonnalCalendar(monthFrom(month, away * step));
+    for (const stem of stems) {
+      if (found.has(stem)) continue;
+      const fits = (day: SonnalDay) => fitsStem(stem, day);
+      const near = step === 1 ? sonFreeDays.find(fits) : sonFreeDays.findLast(fits);
+      if (near) found.set(stem, near);
+    }
+  }
+  return found;
+}
+
+/** 이달에 맞는 날이 없는 일간에게 앞뒤로 가장 가까운 날을 알리는 문장이다. 알릴 것이 없으면 null 이다. */
+export function sonnalPickNear(locale: AppLocale, calendar: SonnalCalendar): string | null {
+  const copy = dateToolCopy(locale);
+  const { sonnal, date: dateCopy } = copy;
+  const { month } = calendar;
+  const missing = sonnalPicks(calendar).flatMap(({ stem, days }) => (days.length === 0 ? [stem] : []));
+  if (missing.length === 0) return null;
+
+  const before = nearestFits(missing, month, -1);
+  const after = nearestFits(missing, month, 1);
+  const dayText = ({ date, day }: SonnalDay) => {
+    const words = dateWords(dateCopy, date);
+    const text = isSameYear(date, month) ? words.monthDay : fmt(dateCopy.full, { year: date.slice(0, 4), month: words.month, day });
+    return fmt(sonnal.pickNearDate, { date: text });
+  };
+  /** 가까운 날이 같은 일간끼리 한 마디로 묶는다. */
+  const stemsByDates = new Map<string, string[]>();
+  for (const stem of missing) {
+    const near = [before.get(stem), after.get(stem)];
+    const dates = listOf(copy, near.flatMap((day) => (day ? [dayText(day)] : [])));
+    if (dates === null) continue;
+    stemsByDates.set(dates, [...(stemsByDates.get(dates) ?? []), manseDayCopy(locale).stems[stemIdOf(stem)].name]);
+  }
+  const items = [...stemsByDates].map(([dates, stems]) =>
+    fmt(sonnal.pickNearItem, { dates, stems: stems.join(sonnal.pickNearStems) }),
+  );
+  return fmt(sonnal.pickNear, { items: items.join(sonnal.pickNearJoin) });
 }

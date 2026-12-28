@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { WESTERN_RULES } from "../../../../../../packages/axes/src/rules/western";
 import names from "../../../../../../packages/narrate/src/locales/th/names.json";
+import guides from "../../../../i18n/th/systems.json";
 import { birthIn, PERSON, writtenIn } from "./person";
 
 vi.setConfig({ testTimeout: 60_000 });
@@ -54,8 +55,12 @@ describe("태국어 서양 점성술 보기", () => {
   it("셋의 원소와 움직임, 달만 보는 항목이 엔진과 같다", () => {
     const bodies = [raw.sun, raw.moon, raw.asc!];
     const elements = bodies.map((body) => names.westernElements[body.sign.element].replace("ธาตุ", ""));
-    const modes = bodies.map((body) => names.westernModes[body.sign.mode]);
-    expect(page.text).toContain(`คือ${elements[0]} ${elements[1]} และ${elements[2]} และเป็น${modes[0]} ${modes[1]} และ${modes[2]}ตามลำดับ`);
+    // 괄호 안은 같은 쪽 「잘 보는 것」이 세 갈래를 부르는 말이다.
+    const plain = { 활동: "เริ่มต้น", 고정: "รักษาไว้", 변통: "เปลี่ยนแปลง" } as const;
+    const modes = bodies.map((body) => `${names.westernModes[body.sign.mode]} (${plain[body.sign.mode]})`);
+    expect(page.text).toContain(`คือ${elements[0]} ${elements[1]} และ${elements[2]} และเป็น${modes[0]} ${modes[1]} และ${modes[2]} ตามลำดับ`);
+    const strengths = guides.find(({ slug }) => slug === "western")!.strengths.join(" ");
+    expect(strengths).toContain(`สามแบบ คือ${plain.활동} ${plain.고정} และ${plain.변통}`);
     expect(WESTERN_RULES.C4!(raw).basis).toMatchObject({ parts: [{ body: "moon" }] });
     expect(WESTERN_RULES.A1!(raw).basis).toMatchObject({ parts: [{ body: "sun" }, { body: "moon" }, { body: "asc" }] });
   });
