@@ -12,6 +12,8 @@ export type BellClock =
   /** 12월 31일 */
   | { kind: "eve"; hours: number; minutes: number; seconds: number }
   | { kind: "newYear"; days: number; hours: number }
+  /** 새해 첫날이다. `fresh` 는 해가 막 바뀌어 종 위에 인사를 크게 보일 때다. */
+  | { kind: "firstDay"; fresh: boolean }
   /** 음력 설을 쇠는 언어에서 새해가 된 뒤 설까지 */
   | { kind: "lunar"; days: number }
   | { kind: "lunarToday" }
@@ -22,6 +24,8 @@ export type BellClock =
 
 const DAY_MS = 86_400_000;
 export const FINAL_SECONDS = 10;
+/** 해가 바뀐 뒤 종 위에 인사를 크게 보이는 시간(초)이다. */
+const FRESH_SECONDS = 10;
 const FAR_DAYS = 31;
 
 /** 서머타임이 있는 시간대에서도 하루를 하루로 센다. */
@@ -45,6 +49,9 @@ export function bellClock(now: Date, lunarNewYears: readonly CalendarDay[], wish
   if (now.getMonth() === 11 && now.getDate() === 31) {
     const seconds = Math.ceil(left / 1000);
     return { kind: "eve", hours: Math.floor(seconds / 3600), minutes: Math.floor((seconds % 3600) / 60), seconds: seconds % 60 };
+  }
+  if (now.getMonth() === 0 && now.getDate() === 1) {
+    return { kind: "firstDay", fresh: now.getTime() - new Date(now.getFullYear(), 0, 1).getTime() < FRESH_SECONDS * 1000 };
   }
   const lunar = lunarNewYears.find(({ year }) => year === now.getFullYear());
   if (lunar) {

@@ -46,6 +46,8 @@
     "clock": {
       "newYear": "新年まで{days}日と{hours}時間",
       "eve": "新年まで {time}",
+      "firstDay": "あけましておめでとうございます",
+      "firstDayRow": ["あけまして", "おめでとうございます"],
       "lunar": "旧正月まで{days}日",
       "lunarToday": "今日は旧正月です",
       "wishes": "旧暦1月15日まであと{days}日",

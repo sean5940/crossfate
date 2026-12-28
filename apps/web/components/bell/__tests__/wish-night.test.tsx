@@ -101,7 +101,8 @@ async function open({ time, sent = null, passed = 0, room = null }: { time: Date
 const eve = (h: number, m: number, s = 0) => new Date(2026, 11, 31, h, m, s);
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  // 시작 시각을 시험이 쓰는 날보다 앞에 둔다. 기기의 시각에 맡기면 그날이 지난 뒤 다음 프레임이 최대 31ms 뒤로 밀린다.
+  vi.useFakeTimers({ now: new Date(2026, 11, 1) });
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
   vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
@@ -163,6 +164,16 @@ describe("0시 앞뒤", () => {
     expect(localStorage.getItem("bell:solo:33")).toBeNull();
     await pick(1);
     expect(lineText()).toContain("1,234장");
+  });
+
+  it("해가 바뀌면 종 위에 인사를 10초 동안 크게 보이고 그날은 시각 자리에 인사를 둔다", async () => {
+    const greetings = () => (document.body.textContent ?? "").split(play.clock.firstDay).length - 1;
+    await open({ time: eve(23, 59, 55) });
+    expect([document.body.textContent?.includes("00:00:05"), greetings()]).toEqual([true, 0]);
+    await wait(6_000);
+    expect(greetings()).toBe(2);
+    await wait(10_000);
+    expect(greetings()).toBe(1);
   });
 
   it("23시 59분 59초에 건 장은 답이 새해에 와도 새해 몫을 쓰지 않는다", async () => {

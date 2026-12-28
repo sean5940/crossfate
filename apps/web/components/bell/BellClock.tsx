@@ -18,6 +18,8 @@ function clockText(clock: Clock, copy: BellPlayCopy["clock"]): string {
       return fillBell(copy.eve, { time: [clock.hours, clock.minutes, clock.seconds].map(two).join(":") });
     case "newYear":
       return fillBell(copy.newYear, { days: String(clock.days), hours: String(clock.hours) });
+    case "firstDay":
+      return copy.firstDay;
     case "lunar":
       return fillBell(copy.lunar, { days: String(clock.days) });
     case "lunarToday":
@@ -40,7 +42,7 @@ export function BellClock({
   lunarNewYears: readonly CalendarDay[];
   wishesUntil: CalendarDay | null;
   onNewYear(): void;
-  /** 마지막 10초의 숫자다. 그 밖의 때는 null 이다. */
+  /** 마지막 10초의 숫자다. 해가 막 바뀌면 0 이고 그 밖의 때는 null 이다. */
   onFinal(seconds: number | null): void;
 }): JSX.Element {
   const [clock, setClock] = useState<Clock | null>(null);
@@ -56,7 +58,7 @@ export function BellClock({
       previous = now;
       const next = bellClock(now, lunarNewYears, wishesUntil);
       setClock(next);
-      counted(next.kind === "final" ? next.seconds : null);
+      counted(next.kind === "final" ? next.seconds : next.kind === "firstDay" && next.fresh ? 0 : null);
       // 초가 바뀌는 때에 맞춰 다시 본다.
       timer = setTimeout(update, 1010 - now.getMilliseconds());
     };
@@ -65,7 +67,8 @@ export function BellClock({
   }, [lunarNewYears, wishesUntil]);
 
   return (
-    <p className={`${KR_LABEL} min-h-[22px] tabular-nums text-(--kr-text-muted)`}>
+    // 0시에 줄이 늘어 치는 단추가 밀리지 않게 인사는 한 줄로 둔다.
+    <p className={`${KR_LABEL} min-h-[22px] tabular-nums text-(--kr-text-muted) ${clock?.kind === "firstDay" ? "whitespace-nowrap" : ""}`}>
       {clock === null ? null : clockText(clock, copy)}
     </p>
   );

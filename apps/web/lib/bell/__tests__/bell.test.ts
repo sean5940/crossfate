@@ -53,11 +53,20 @@ describe("남은 시간", () => {
     expect(bellClock(new Date(2026, 11, 31, 23, 59, 59, 500), korea)).toEqual({ kind: "final", seconds: 1 });
   });
 
-  it("해가 바뀌면 설까지, 설날, 설 뒤에는 다음 제야까지 센다", () => {
-    expect(bellClock(new Date(2027, 0, 1, 0, 0, 5), korea)).toEqual({ kind: "lunar", days: 37 });
+  it("새해 첫날에는 인사를 보이고 막 바뀐 10초만 크게 보인다", () => {
+    for (const lunar of [korea, []]) {
+      expect(bellClock(new Date(2027, 0, 1, 0, 0, 0), lunar)).toEqual({ kind: "firstDay", fresh: true });
+      expect(bellClock(new Date(2027, 0, 1, 0, 0, 9, 999), lunar)).toEqual({ kind: "firstDay", fresh: true });
+      expect(bellClock(new Date(2027, 0, 1, 0, 0, 10), lunar)).toEqual({ kind: "firstDay", fresh: false });
+      expect(bellClock(new Date(2027, 0, 1, 23, 59, 59), lunar)).toEqual({ kind: "firstDay", fresh: false });
+    }
+  });
+
+  it("첫날이 지나면 설까지, 설날, 설 뒤에는 다음 제야까지 센다", () => {
+    expect(bellClock(new Date(2027, 0, 2, 0, 0, 0), korea)).toEqual({ kind: "lunar", days: 36 });
     expect(bellClock(new Date(2027, 1, 7, 9), korea)).toEqual({ kind: "lunarToday" });
     expect(bellClock(new Date(2027, 1, 8, 9), korea)).toEqual({ kind: "nextEve", days: 326 });
-    expect(bellClock(new Date(2027, 0, 1, 0, 0, 5), [])).toEqual({ kind: "nextEve", days: 364 });
+    expect(bellClock(new Date(2027, 0, 2, 0, 0, 5), [])).toEqual({ kind: "nextEve", days: 363 });
   });
 
   it("소원지가 걸려 있는 동안에는 설 뒤에 정월대보름까지 센다", () => {
@@ -66,7 +75,7 @@ describe("남은 시간", () => {
     expect(bellClock(new Date(2027, 1, 8, 9), korea, last)).toEqual({ kind: "wishes", days: 13 });
     expect(bellClock(new Date(2027, 1, 21, 23), korea, last)).toEqual({ kind: "wishes", days: 0 });
     expect(bellClock(new Date(2027, 1, 22), korea, last)).toEqual({ kind: "nextEve", days: 312 });
-    expect(bellClock(new Date(2027, 0, 1, 0, 0, 5), [], last)).toEqual({ kind: "wishes", days: 51 });
+    expect(bellClock(new Date(2027, 0, 2, 0, 0, 5), [], last)).toEqual({ kind: "wishes", days: 50 });
     expect(bellClock(new Date(2026, 11, 26, 21), [], last).kind).toBe("newYear");
   });
 
