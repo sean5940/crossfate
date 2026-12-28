@@ -20,7 +20,7 @@ import { nowInKorea } from "@/server/date-tools/first-look";
 import { DateToolScreen } from "./DateToolScreen";
 import { AlmanacFigure } from "./figures";
 import { ReceivedCard } from "./DayMaster";
-import { IljinToday, IljinWeek } from "./IljinToday";
+import { IljinByStem, IljinToday, IljinWeek } from "./IljinToday";
 import { ManseExample } from "./ManseExample";
 import { ManseGuide } from "./ManseGuide";
 import { dateToolKey } from "./messages";
@@ -216,6 +216,7 @@ export function DateToolPage({
         ) : null}
         {tool === "iljin" ? (
           <div className="mt-4 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-10 min-[1100px]:col-span-2">
+            <IljinByStem locale={locale} today={today} />
             <IljinWeek locale={locale} today={today} />
             <Guide tool={tool} copy={copy} />
             <LunarEntry locale={locale} uxKey={dateToolKey("iljin", "link_lunar")} />
