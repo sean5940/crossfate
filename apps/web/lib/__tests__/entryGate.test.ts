@@ -167,3 +167,34 @@ describe("진입 판정 순서", () => {
     if (decision.kind === "forward") expect(decision.request.headers.get(ACCESS_COUNTRY_HEADER)).toBe("US");
   });
 });
+
+describe("암호화하지 않은 운영 주소", () => {
+  const secureOf = (url: string, country = "KR", init?: RequestInit) => decideEntry(new Request(url, init), country, ON);
+
+  it("언어를 정하거나 Next 로 넘기기 전에 https 로 보낸다", () => {
+    for (const init of [{ headers: EN_HEADERS }, { method: "POST", body: "a=1", headers: { "next-action": "1" } }, undefined]) {
+      const decision = secureOf("http://crossfate.app/?ref=x", "US", init);
+      expect(decision.kind).toBe("respond");
+      if (decision.kind !== "respond") return;
+      expect(decision.response.status).toBe(308);
+      expect(decision.response.headers.get("location")).toBe("https://crossfate.app/?ref=x");
+      // 언어마다 갈리는 이동이 아니라서 언어 머리와 쿠키를 싣지 않는다.
+      expect(decision.response.headers.has("vary")).toBe(false);
+      expect(decision.response.headers.has("set-cookie")).toBe(false);
+    }
+  });
+
+  it("막는 나라는 옮기지 않고 안내를 바로 준다", () => {
+    const decision = secureOf("http://crossfate.app/", "CN");
+    expect(decision.kind).toBe("respond");
+    if (decision.kind !== "respond") return;
+    expect(decision.response.status).toBe(451);
+  });
+
+  it("나라 서명을 읽는 진입점도 같은 답을 낸다", async () => {
+    const decision = await decideEntryWithRelay(new Request("http://crossfate.app/bell"), "KR", { ...ON, OWNER_SECRET: "test-only" });
+    expect(decision.kind).toBe("respond");
+    if (decision.kind !== "respond") return;
+    expect(decision.response.headers.get("location")).toBe("https://crossfate.app/bell");
+  });
+});
