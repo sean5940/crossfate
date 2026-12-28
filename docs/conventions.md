@@ -55,8 +55,8 @@ superseded-by: null
 - 소축 판정을 고치면 궁합도 바뀔 수 있다. 궁합 축은 소축을 `sources` 로 받아 쓴다(예: M5 「돈 가치관」은 `B1`·`B2`·`B3`, `packages/match/src/index.ts`). 사주 규칙처럼 소축을 바꾸는 설계는 그 소축을 쓰는 궁합 축을 먼저 찾아 영향 범위에 적는다.
 - `apps/web` 안에서:
   - `app/` — 라우트와 서버 액션. 서버 액션은 `app/actions.ts` 한 파일에 모여 있다.
-  - `components/` — 화면 조각. 계산하지 않고 받은 값을 그린다.
-  - `lib/` — 입력 파싱, 해설 자료(`systemGuide.ts`·`compareGuide.ts`·`faq.ts`·`legal.ts`), 구매, 유형 그림.
+  - `components/` — 화면 조각. 계산하지 않고 받은 값을 그린다. 숫자를 받는 칸은 `components/ui/DigitInput.tsx` 로 그린다. 일본어·중국어 자판이 넣는 전각 숫자를 보통 숫자로 바꿔 넘긴다.
+  - `lib/` — 입력 파싱(글로 받은 날짜와 시각은 `lib/plain-digits.ts` 의 `plainDigits` 를 먼저 거친다), 해설 자료(`systemGuide.ts`·`compareGuide.ts`·`faq.ts`·`legal.ts`), 구매, 유형 그림.
   - `lib/db/` — 저장소 인터페이스(`types.ts`)와 구현(`file.ts`, `d1.ts`), 고르기(`index.ts`).
 - 같은 내용을 두 벌로 두지 않는다. 자주 묻는 질문은 화면과 JSON-LD 가 `lib/faq.ts` 하나에서 나오고, 랜딩의 체계 소개와 `/system/*` 해설은 `lib/systemGuide.ts` 를 함께 쓴다. 기본 호칭은 `FALLBACK_NAMES` 한곳에 둔다.
 - 파일 첫머리에 `/** */` 로 이 파일이 무엇이고 왜 이렇게 했는지 적는다(대부분의 모듈이 이렇게 돼 있다).
