@@ -2,6 +2,8 @@
 /**
  * 신년 글 전체를 보는 인수 시험(TC-newyear-tojeong-ddi-004·007·008).
  * 144괘 글이 모두 모인 뒤에야 004 와 008 이 통과한다.
+ *
+ * 2026-12-29: 삼재가 아닌 해의 글을 「삼재 아님으로 나와요」 에서 「삼재가 아니에요」 로 고쳤다. 글마다 그 단계를 밝힌다는 약속은 그대로다.
  */
 import { describe, expect, it, vi } from "vitest";
 
@@ -105,7 +107,7 @@ describe("신년 글", () => {
     expect(SAMJAE_STAGE_TEXTS.deul).toContain("들삼재");
     expect(SAMJAE_STAGE_TEXTS.nul).toContain("눌삼재");
     expect(SAMJAE_STAGE_TEXTS.nal).toContain("날삼재");
-    expect(SAMJAE_STAGE_TEXTS.none).toContain("삼재 아님");
+    expect(SAMJAE_STAGE_TEXTS.none).toContain("삼재가 아니에요");
     expect(BASIS_SPLIT_TEXT).toContain("입춘");
     expect(hasSeol(BASIS_SPLIT_TEXT), "갈림 설명 글의 「설」").toBe(true);
   });

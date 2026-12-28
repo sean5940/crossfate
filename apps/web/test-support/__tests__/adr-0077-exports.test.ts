@@ -284,8 +284,19 @@ describe("시그니처", () => {
       note?: string | null;
       aside?: ReactNode;
     }>();
-    expectTypeOf(NewyearMyResult).parameter(0).toEqualTypeOf<{ locale: NewyearLocale; kakaoKey: string | null; submit: Submit }>();
-    expectTypeOf(NewyearResultSheet).parameter(0).toEqualTypeOf<{ view: NewyearView; kakaoKey: string | null; shared: boolean }>();
+    // `bell` 은 쪽이 그려서 넘기는 종 입구다. 철이 아니면 비어 있고 6절의 화면 그대로다.
+    expectTypeOf(NewyearMyResult).parameter(0).toEqualTypeOf<{
+      locale: NewyearLocale;
+      kakaoKey: string | null;
+      submit: Submit;
+      bell?: ReactNode;
+    }>();
+    expectTypeOf(NewyearResultSheet).parameter(0).toEqualTypeOf<{
+      view: NewyearView;
+      kakaoKey: string | null;
+      shared: boolean;
+      bell?: ReactNode;
+    }>();
     expectTypeOf(NewyearShareActions).parameter(0).toEqualTypeOf<{
       locale: NewyearLocale;
       kind: "tojeong" | "ddi";
