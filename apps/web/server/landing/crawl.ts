@@ -17,6 +17,7 @@ const CRAWLERS: readonly (readonly [name: string, pattern: RegExp])[] = [
   ["naver", /Yeti|NaverBot/i],
   ["daum", /Daumoa/i],
   ["google", /Googlebot|Google-InspectionTool|GoogleOther/i],
+  ["google-ads", /Mediapartners-Google|AdsBot-Google/i],
   ["bing", /bingbot/i],
   ["yandex", /YandexBot/i],
   ["duckduckgo", /DuckDuckBot|DuckAssistBot/i],
