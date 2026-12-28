@@ -73,7 +73,12 @@ describe("태국어 태국 점성술 물음", () => {
 
   it("새벽에 태어난 사람의 요일이 엔진과 같다", () => {
     expect([dayOf("1995-04-13", "02:00"), dayOf("1995-04-12", "03:00")]).toEqual(["wedNight", "tue"]);
-    expect(dawn).toContain("นับเป็นพุธกลางคืน เพราะเราขึ้นวันใหม่ตอน 06.00 น.");
+    expect(dawn).toMatch(/^นับเป็นพุธกลางคืน /);
+    expect(dawn).toContain("CROSSFATE จึงใช้ 06.00 น. เป็นเวลาขึ้นวันใหม่ของทุกวัน");
+    // 1995-04-09 는 일요일이다. 이레 모두 오전 6시에 요일이 바뀐다.
+    const week = ["09", "10", "11", "12", "13", "14", "15"].map((date) => `1995-04-${date}`);
+    expect(week.map((date) => dayOf(date, "06:00"))).toEqual(["sun", "mon", "tue", "wed", "thu", "fri", "sat"]);
+    expect(week.map((date) => dayOf(date, "05:59"))).toEqual(["sat", "sun", "mon", "tue", "wedNight", "thu", "fri"]);
     expect(dawn).toContain(`คนที่เกิดวันพุธตอนตีสามจึงยังเป็นคน${day("tue").name}`);
   });
 

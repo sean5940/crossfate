@@ -4,7 +4,7 @@ import { branchTenGod, computeAll, computePillars, computeSajuBirth, daysToTerm,
 import { axisNames, sajuElementName, stemName, tenGodName } from "@crossfate/narrate";
 import { describe, expect, it } from "vitest";
 
-import { branchElement, stemElement, stemPolarity, type Pillar } from "../../../../../../packages/engines/src/saju/ganzhi";
+import { BRANCH_MAIN_STEM, branchElement, branchPolarity, stemElement, stemPolarity, type Pillar } from "../../../../../../packages/engines/src/saju/ganzhi";
 import { tenGod } from "../../../../../../packages/engines/src/saju/tenGods";
 import { jaPillar, numbersOf } from "../../../guides/__tests__/examples/ja-example";
 import { birthIn, PERSON, writtenIn } from "./person";
@@ -49,6 +49,13 @@ describe("ja 사주 보기", () => {
     const { year, month, day, hour } = raw;
     const seven = [stemRow(year), branchRow(year), stemRow(month), branchRow(month), branchRow(day), stemRow(hour!), branchRow(hour!)];
     expect(charts!.rows.map((row) => [row[1], row[2]!.split("\uff08")[0]])).toEqual(seven.map(([letter, element, god]) => [`${letter}\uff08${sajuElementName(element, "ja")}\uff09`, tenGodName(god, "ja")]));
+    // 같은 금인데 이름이 갈리는 두 글자와 본기의 음양을 따르는 해수를 글이 맞게 적었는지 본다.
+    const [YANG, YIN] = ["\u967d", "\u9670"];
+    const godAt = (i: number) => charts!.rows[i]![2]!.split("\uff08")[0];
+    expect([stemPolarity(month.stem), branchPolarity(day.branch), branchPolarity(year.branch)]).toEqual(["양", "음", "양"]);
+    expect(paragraphs[1]).toContain(`${YANG}\u306e${seven[2]![0]}\u306f${godAt(2)}`);
+    expect(paragraphs[1]).toContain(`${YIN}\u306e${seven[4]![0]}\u306f${godAt(4)}`);
+    expect(paragraphs[1]).toContain(`${seven[1]![0]}\u306e\u672c\u6c17\u306f${stemName(BRANCH_MAIN_STEM[year.branch], "ja")}`);
   });
 
   it("묶음의 글자 수와 두 항목의 기울기가 엔진과 같다", () => {

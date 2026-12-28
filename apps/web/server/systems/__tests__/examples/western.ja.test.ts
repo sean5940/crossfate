@@ -48,9 +48,9 @@ describe("ja 서양 점성술 보기", () => {
     expect([moonAt("1995-04-12", "00:00"), moonAt("1995-04-12", "23:59")]).toEqual([VIRGO, VIRGO]);
     expect([moonAt("1995-04-14", "00:00"), moonAt("1995-04-14", "05:00")]).toEqual([VIRGO, LIBRA]);
     expect(sky({ time: null }).moon.sign.index).toBe(VIRGO);
-    expect(["18:50", "19:50"].map((time) => sky({ time }).asc!.sign.index)).toEqual([SCORPIO, SCORPIO]);
+    expect(["19:00", "19:40"].map((time) => sky({ time }).asc!.sign.index)).toEqual([SCORPIO, SCORPIO]);
     expect(sky({ time: "18:20" }).asc!.sign.index).toBe(LIBRA);
-    expect(numbersOf(paragraphs[2]!)).toEqual([4, 11, 14, 12, 30, 1, 18, 20]);
+    expect(numbersOf(paragraphs[2]!)).toEqual([4, 11, 14, 12, 20, 1, 18, 20]);
     for (const sign of [VIRGO, SCORPIO, LIBRA]) expect(paragraphs[2]).toContain(signName(sign, "ja"));
   });
 

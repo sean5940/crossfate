@@ -23,7 +23,7 @@
       {
         "aspect": "How much the time matters",
         "left": "Changes the whole hour pillar",
-        "right": "Only splits Wednesday into day and night"
+        "right": "Before 6 AM counts as the day before; Wednesday splits in two"
       },
       {
         "aspect": "Timing",

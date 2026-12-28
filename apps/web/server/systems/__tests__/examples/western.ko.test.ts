@@ -79,7 +79,10 @@ describe("한국어 서양 점성술 해설의 보기", () => {
       return { element: ELEMENTS[sign.element], mode: MODES[sign.mode] };
     };
     const [sun, moon, asc] = [trait("sun"), trait("moon"), trait("asc")];
-    expect(text).toContain(`${name(person, "sun")}는 ${sun.element}이고 ${sun.mode}, ${name(person, "moon")}는 ${moon.element}이고 ${moon.mode}, ${name(person, "asc")}는 ${asc.element}이고 ${asc.mode}이에요.`);
+    const both = ({ element, mode }: ReturnType<typeof trait>) => `${withJosa(element, "과")} ${mode}`;
+    expect(text).toContain(`${name(person, "sun")}는 ${both(sun)}, ${name(person, "moon")}는 ${both(moon)}, ${name(person, "asc")}는 ${both(asc)}이에요.`);
+    expect([new Set(SIGNS.map(({ element }) => element)).size, new Set(SIGNS.map(({ mode }) => mode)).size]).toEqual([4, 3]);
+    expect(text).toContain(`원소는 ${Object.values(ELEMENTS).join("·")} 넷이고 움직임은 ${Object.values(MODES).join("·")} 셋이에요.`);
     expect([sun.mode, moon.mode, asc.mode]).not.toContain("유지");
     const score = crossRead(computeBirthReadings(birthIn("ko"))).verdicts.find((v) => v.axis.id === "A3")?.scores.find((s) => s.system === "western")?.score;
     expect(score).toBeGreaterThan(0);
@@ -106,7 +109,7 @@ describe("한국어 서양 점성술 해설의 물음", () => {
     expect(western.filter((axis) => parts(axis).length !== 3)).toEqual(["C4", "D3"]);
     expect(parts("C4")).toEqual(["moon"]);
     expect(parts("D3")).toEqual(["western.asc"]);
-    expect(three).toContain("하나만 골라 쓰는 곳은 둘이에요.");
+    expect(three).toContain("두 항목에서만 하나를 골라 써요.");
   });
 });
 

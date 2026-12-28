@@ -11,7 +11,7 @@
         },
         {
           "kind": "paragraph",
-          "text": "The clock comes first. New York was on daylight saving time that day, so we take an hour off. Moving to the city's own sun time adds about four minutes, which makes it 6:23 PM. That falls in the hour called yu, from 5 PM to 7 PM. Straight off the clock, 7:20 PM would have been the next hour, sul, and the last two characters would be different."
+          "text": "The clock comes first. New York was on daylight saving time that day, so we take an hour off. Moving to the city's own sun time adds just under four minutes, which makes it 6:23 PM. That falls in the hour called yu, from 5 PM to 7 PM. Straight off the clock, 7:20 PM would have been the next hour, sul, and the last two characters would be different."
         },
         {
           "kind": "link",
@@ -25,15 +25,15 @@
         {
           "kind": "table",
           "caption": "The other seven characters, seen from a Gye (yin Water) Day Master",
-          "head": ["Place", "Character", "Relation to the Day Master"],
+          "head": ["Place", "Character", "Relation to you"],
           "rows": [
             ["Year, top", "Eul, Wood", "Eating God: you feed it"],
-            ["Year, bottom", "hae, Water", "Rob Wealth: same element as you"],
-            ["Month, top", "Gyeong, Metal", "Direct Resource: it feeds you"],
-            ["Month, bottom", "jin, Earth", "Direct Officer: it holds you in check"],
-            ["Day, bottom", "yu, Metal", "Indirect Resource: it feeds you"],
-            ["Hour, top", "Sin, Metal", "Indirect Resource: it feeds you"],
-            ["Hour, bottom", "yu, Metal", "Indirect Resource: it feeds you"]
+            ["Year, bottom", "hae, Water", "Rob Wealth: same element"],
+            ["Month, top", "Gyeong, Metal", "Direct Resource: feeds you"],
+            ["Month, bottom", "jin, Earth", "Direct Officer: curbs you"],
+            ["Day, bottom", "yu, Metal", "Indirect Resource: feeds you"],
+            ["Hour, top", "Sin, Metal", "Indirect Resource: feeds you"],
+            ["Hour, bottom", "yu, Metal", "Indirect Resource: feeds you"]
           ]
         },
         {
@@ -42,7 +42,7 @@
         },
         {
           "kind": "paragraph",
-          "text": "There is no Fire at all, and for a Water person Fire stands for Wealth. That doesn't mean a life without money. It means the eight characters don't say how money tends to come in, as steady pay or in bursts. On that question Crossfate leaves Saju in the middle and lets the other three systems tip the answer."
+          "text": "There is no Fire at all, and for a Water person Fire stands for Wealth. That doesn't mean a life without money. It means the eight characters don't say how money tends to come in, as steady pay or in bursts. On that question Crossfate leaves Saju in the middle, so any lean has to come from the other three systems."
         },
         {
           "kind": "link",
@@ -65,12 +65,12 @@
         },
         {
           "kind": "paragraph",
-          "text": "So the same eight characters lead into different decades. We read each block by its top character. For the man, Jeong is Fire, the element the chart was missing, so Wealth arrives in the third block. For the woman, the top characters are Metal and then Water twice, more of what the chart already has."
+          "text": "So the same eight characters lead into different decades. We read each block by its top character. For the man, Jeong is Fire, the element the chart was missing, so Wealth, the money side of a chart, first comes into the reading at ages 22 to 31. That makes money a topic of those years. It doesn't promise any. For the woman, the top characters are Metal and then Water twice, so her first three blocks bring more of what the chart already has."
         }
       ]
     },
     "questions": {
-      "title": "Questions people ask about Saju",
+      "title": "Twins, Luck Pillars and BaZi",
       "items": [
         {
           "question": "Do twins have the same Saju chart?",
@@ -94,7 +94,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "In the example, the man counts back 7 days to Cheongmyeong, on April 5, and starts at 2. The woman counts forward 23 days to Ipha, which came on May 5 in New York, and starts at 8. We count whole days and round to the nearest year. The old rule counts down to the hour, so another calculator may be a year off from ours."
+              "text": "In the example, the month pillar changed at Cheongmyeong (“clear and bright”) on April 5 and changes next at Ipha (“start of summer”), which came on May 5 in New York. The man counts back 7 days to the first and starts at 2. The woman counts forward 23 days to the second and starts at 8. We count whole days and round to the nearest year. The old rule counts down to the hour, so another calculator may be a year off from ours."
             }
           ]
         },
@@ -120,7 +120,7 @@
     },
     "sources": [
       {
-        "text": "Wikipedia, Four Pillars of Destiny (history, the ten relations, Luck Pillar directions)",
+        "text": "Wikipedia, Four Pillars of Destiny (history and the ten relations)",
         "href": "https://en.wikipedia.org/wiki/Four_Pillars_of_Destiny"
       },
       {
@@ -140,7 +140,7 @@
         "href": "https://www.timeanddate.com/time/change/usa/new-york?year=1995"
       },
       {
-        "text": "Sanming Tonghui, volume 2, Wikisource (three days to a year, in Chinese)",
+        "text": "Sanming Tonghui, volume 2, Wikisource (Luck Pillar directions and three days to a year, in Chinese)",
         "href": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B702"
       }
     ]
@@ -180,7 +180,7 @@
         },
         {
           "kind": "paragraph",
-          "text": "To read money, look at two rows. The Moon is in the wealth house and Mars is in the foundations house. We give the Moon a slight pull inward and Mars a strong push outward. Foundations wins, so on Thai astrology alone this person leans toward saving money over spending it. Tradition decides which planet sits where. How hard each one pushes is our own number."
+          "text": "To read money, look at two rows. The Moon is in the wealth house and Mars is in the foundations house. We read the wealth house as money coming in and the foundations house as money that stays put, and the house whose planet pushes outward harder wins. We give the Moon a slight pull inward and Mars a strong push outward. Foundations wins, so on Thai astrology alone this person leans toward saving. Tradition decides which planet sits where. How hard each one pushes is our own number."
         },
         {
           "kind": "paragraph",
@@ -188,12 +188,12 @@
         },
         {
           "kind": "paragraph",
-          "text": "If this person had been born at noon that day, every row would change. Mercury would take the followers house, Rahu would move to wealth and Venus to foundations. The lucky color would be green, the direction south and the number 17, with pink to avoid. The money answer would still come out as saving, because we have Venus pushing outward and Rahu pulling in."
+          "text": "If this person had been born at noon that day, every row would change. Mercury would take the followers house, Rahu would move to wealth and Venus to foundations. The lucky color would be green, the direction south and the number 17, with pink to avoid. The money answer would still come out as saving, because we have Venus, now in foundations, pushing outward and Rahu pulling in."
         }
       ]
     },
     "questions": {
-      "title": "Questions people ask about Thai birth days",
+      "title": "Wednesday nights, early mornings and colors",
       "items": [
         {
           "question": "When does Wednesday night start and end?",
@@ -312,12 +312,12 @@
         },
         {
           "kind": "paragraph",
-          "text": "For most questions Crossfate averages the three signs. Elements decide things like how outgoing you are, and modes decide things like how you take to change. Two questions go to one sign alone: the Moon answers how much space you need in love, and the rising sign answers how others notice you. Who answers what is our choice. Other astrologers divide it up in their own way."
+          "text": "For most questions Crossfate averages the three signs. Elements decide things like how outgoing you are, and modes decide things like how you take to change. Two questions go to one sign alone: the Moon answers how much space you need in love, and the rising sign answers whether you get noticed for your results or your reputation. Who answers what is our choice. Other astrologers divide it up in their own way."
         }
       ]
     },
     "questions": {
-      "title": "Questions people ask about their signs",
+      "title": "Sign changes, Ophiuchus and mixed signs",
       "items": [
         {
           "question": "I was born on the day the sign changes. Which sign am I?",
@@ -354,7 +354,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "The person in our example has a different sign in each place. A new coworker would meet the Libra side, easy to talk to. A close friend would know the Virgo Moon, who worries over details in private. The Aries Sun is what drives the big decisions. If your horoscope never quite fits, try reading the one for your Moon or your rising sign as well."
+              "text": "The person in our example has a different sign in each place. In astrology's terms, a new coworker would meet the Libra side first, easy to talk to. A close friend would see more of the Virgo Moon, careful about details. The Aries Sun is read as the drive underneath. Crossfate doesn't pick a winner. On most questions the three count equally."
             }
           ]
         }
@@ -398,10 +398,10 @@
           "caption": "The sums for April 12, 1995",
           "head": ["Number", "How it adds up", "Answer"],
           "rows": [
-            ["Life Path", "4+1+2+1+9+9+5 = 31, then 3+1", "Life Path 4"],
-            ["Birthday number", "1+2", "Birthday number 3"],
-            ["Personal Year for 2026", "4+1+2+2+0+2+6 = 17, then 1+7", "Year 8"],
-            ["Personal Year for 2027", "4+1+2+2+0+2+7 = 18, then 1+8", "Year 9"]
+            ["Life Path", "4+1+2+1+9+9+5 = 31, 3+1", "4"],
+            ["Birthday number", "1+2", "3"],
+            ["Personal Year for 2026", "4+3+1", "8"],
+            ["Personal Year for 2027", "4+3+11 = 18, 1+8", "9"]
           ]
         },
         {
@@ -410,16 +410,16 @@
         },
         {
           "kind": "paragraph",
-          "text": "The first two numbers never change. In our wording, 4 is the one who builds things up brick by brick, and 3 is the one who lives for words and fun. Put together, that's a steady worker who is also good company. On most questions we count the Life Path number twice as heavily as the Birthday number, so the builder comes through first. That weighting is our choice, not a rule of numerology."
+          "text": "The first two numbers never change. In our wording, 4 is the one who builds things up brick by brick, and 3 is the one who lives for words and fun. On most questions we count the Life Path number twice as heavily as the Birthday number, so the builder comes through first. That weighting is our choice, not a rule of numerology."
         },
         {
           "kind": "paragraph",
-          "text": "The Personal Year is different. It describes a year, not a person, and it moves up by one every January: 8, then 9, then back to 1 in 2028. Everyone born on April 12 shares it, whatever year they were born, because your birth year isn't part of the sum."
+          "text": "The Personal Year is different. It describes a year, not a person, and it moves up by one every January: 8, then 9, then back to 1 in 2028. Everyone born on April 12 shares it, whatever year they were born, because your birth year isn't part of the sum. Here we reduce the month, the day and the year first and then add: April is 4, the 12th is 3, 2026 is 1 and 2027 is 11."
         }
       ]
     },
     "questions": {
-      "title": "Questions people ask about Numerology",
+      "title": "New Year, Pythagoras and names",
       "items": [
         {
           "question": "Does my Personal Year change on January 1 or on my birthday?",
@@ -443,7 +443,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "What people do today is much newer. A review of Underwood Dudley's book on the subject says it was mostly the work of L. Dow Balliett of Atlantic City, a little over a hundred years ago. The word “numerology” itself isn't recorded in English before about 1907."
+              "text": "What people do today is much newer. A 2000 review of Underwood Dudley's book on the subject says it was virtually invented by L. Dow Balliett of Atlantic City, around 1900. The word “numerology” itself isn't recorded in English before about 1907."
             }
           ]
         },

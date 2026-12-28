@@ -7,11 +7,11 @@
       "body": [
         { "kind": "paragraph", "text": "這一頁用一個虛構的人來說明。他在1995年4月12日晚上7點20分出生，地點是台北。泰國占星術、西洋占星術和數字命理的說明頁，也都用這個人。他的四柱是乙亥年、庚辰月、癸酉日、壬戌時。台北的太陽比時鐘早6分鐘左右，所以時柱用校正後的7點26分來定。" },
         { "kind": "link", "to": "method", "text": "出生時間怎麼校正，四柱怎麼排" },
-        { "kind": "paragraph", "text": "日柱的「癸」代表他自己，屬水。其他七個字，都拿來和這個癸水比。地支裡藏著天干，比的時候看最主要的那一個（本氣）。例如亥的本氣是壬，所以用壬水來比。" },
+        { "kind": "paragraph", "text": "日柱的「癸」代表他自己，屬水。其他七個字，都拿來和這個癸水比，得到的關係就叫「十神」。地支裡藏著天干，比的時候看最主要的那一個（本氣）。例如亥的本氣是壬，所以用壬水來比。" },
         {
           "kind": "table",
           "caption": "其他七個字和日主癸水的關係",
-          "head": ["位置", "字", "和日主的關係"],
+          "head": ["位置", "字", "十神"],
           "rows": [
             ["年柱天干", "乙（木）", "食神"],
             ["年柱地支", "亥（水）", "劫財"],
@@ -58,8 +58,8 @@
         {
           "question": "韓國的四柱和台灣的八字是同一種嗎？",
           "body": [
-            { "kind": "paragraph", "text": "是同一套。韓國把出生的年、月、日、時叫做「四柱」，同樣在立春換年、在節氣換月。會讓答案不同的，是晚上11點以後算哪一天。這一點不分韓國或台灣，本來就有兩派。" },
-            { "kind": "paragraph", "text": "交叉運勢在午夜換日。假設這個人改成晚上11點30分出生，我們排出來是癸酉日、甲子時。習慣晚上11點就換日的話，會是甲戌日、甲子時。日主從癸水變成甲木，七個字的關係也要全部重看。" },
+            { "kind": "paragraph", "text": "是同一套。韓國把出生的年、月、日、時叫做「四柱」，同樣在立春換年，在十二個「節」換月。會讓答案不同的，是晚上11點以後算哪一天。這一點不分韓國或台灣，本來就有兩派。" },
+            { "kind": "paragraph", "text": "交叉運勢在午夜換日，也就是把夜子時算在當天的那一派。假設這個人改成晚上11點30分出生，日柱還是當天的癸酉，時柱則從隔天的日干甲起，所以是甲子時。習慣晚上11點就換日的話，會是甲戌日、甲子時。日主從癸水變成甲木，七個字的關係也要全部重看。" },
             { "kind": "link", "to": "guide:day-master", "text": "日主是什麼，生在午夜前後會怎麼換" }
           ]
         }
@@ -68,6 +68,7 @@
     "sources": [
       { "text": "香港天文台「天干地支」（八字的組成）", "href": "https://www.hko.gov.hk/tc/gts/time/stemsandbranches.htm" },
       { "text": "維基百科「八字」（換年、換月，以及換日的兩派）", "href": "https://zh.wikipedia.org/zh-tw/%E5%85%AB%E5%AD%97" },
+      { "text": "香港天文台「1995年公曆與農曆對照表」（清明和立夏的日期）", "href": "https://www.hko.gov.hk/tc/gts/time/calendar/text/files/T1995c.txt" },
       { "text": "維基文庫《三命通會》卷二（三天算一歲的起運算法）", "href": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B702" },
       { "text": "韓國民族文化大百科「四柱」（韓國的換年、換月和子時，韓文）", "href": "https://encykorea.aks.ac.kr/Article/E0025957" }
     ]
@@ -84,18 +85,18 @@
           "caption": "星期三夜晚出生的人，八個位置上各是什麼",
           "head": ["位置", "星期", "守護星"],
           "rows": [
-            ["追隨者", "星期三（夜晚）", "羅睺"],
-            ["活力", "星期五", "金星"],
-            ["權威", "星期日", "太陽"],
-            ["財富", "星期一", "月亮"],
-            ["根基", "星期二", "火星"],
-            ["努力", "星期三（白天）", "水星"],
-            ["貴人", "星期六", "土星"],
-            ["阻礙", "星期四", "木星"]
+            ["眷屬（追隨者）", "星期三（夜晚）", "羅睺"],
+            ["壽命（活力）", "星期五", "金星"],
+            ["威德（權威）", "星期日", "太陽"],
+            ["吉祥（財富）", "星期一", "月亮"],
+            ["根本（根基）", "星期二", "火星"],
+            ["精進（努力）", "星期三（白天）", "水星"],
+            ["輔臣（貴人）", "星期六", "土星"],
+            ["黑闇（阻礙）", "星期四", "木星"]
           ]
         },
         { "kind": "paragraph", "text": "填的時候，先把出生的星期放在「追隨者」，再照固定的順序往下排。順序是日、一、二、三（白天）、六、四、三（夜晚）、五，走到五再回到日。這和日曆不一樣，所以星期三夜晚的下一個是星期五，不是星期四。換一個星期出生，順序不變，只是起點不同。" },
-        { "kind": "paragraph", "text": "想知道錢存不存得住，就拿「財富」的月亮和「根基」的火星來比。交叉運勢訂的力道裡，月亮偏向往內收，火星偏向往外衝。強的那顆坐在根基，所以解讀成偏向存錢，而不是拿去運用。這只是泰國占星術這一票，最後還要和其他三種方式合在一起看。" },
+        { "kind": "paragraph", "text": "想知道錢存不存得住，就拿「財富」的月亮和「根基」的火星來比。月亮偏向往內收，火星偏向往外衝，這是交叉運勢自己訂的力道。往外衝的那顆坐在根基，所以解讀成偏向存錢，而不是拿去運用。這是只看泰國占星術的結果，完整的解讀還會加上其他三種方式。" },
         { "kind": "paragraph", "text": "幸運色灰色、方位西北、幸運數字12，都跟著守護星羅睺走。要避開的橘色則是從「阻礙」來的。坐在那裡的是星期四，而橘色正是星期四的顏色。" },
         { "kind": "paragraph", "text": "如果他早幾個小時，在當天下午2點出生，就是「星期三（白天）」，守護星換成水星。八個位置全部重排，「財富」從月亮變成羅睺，「阻礙」從星期四變成星期二。要避開的顏色也跟著從橘色變成粉紅色。" }
       ]
@@ -127,7 +128,7 @@
         {
           "question": "泰國人會把這八個位置用在哪裡？",
           "body": [
-            { "kind": "paragraph", "text": "取名字時會用到。朱拉隆功大學2002年的一篇論文提到，泰國人取名時常參考這套占星術，會避開出生那天的 kalakini 字母。kalakini 就是上面表裡的「阻礙」。泰文字母分給八個星期，落在阻礙的那一組就不拿來取名。" },
+            { "kind": "paragraph", "text": "取名字時會用到。朱拉隆功大學2002年的一篇論文提到，泰國人取名時常參考這套占星術，會避開出生那天的 kalakini 字母。kalakini 就是上面表裡的「黑闇（阻礙）」。泰文字母分給八個星期，落在阻礙的那一組就不拿來取名。" },
             { "kind": "paragraph", "text": "交叉運勢不看名字。我們只用八個位置上的星，來解讀個性、感情、工作、財運和時機。" }
           ]
         }
@@ -137,7 +138,7 @@
       { "text": "MGR Online，生日佛像為什麼有八種姿勢（星期三日夜的時間，泰文）", "href": "https://mgronline.com/onlinesection/detail/9660000000175" },
       { "text": "維基百科「泰國曆」（出生證明上的星期、每個星期幾的顏色）", "href": "https://zh.wikipedia.org/zh-tw/%E6%B3%B0%E5%9C%8B%E6%9B%86" },
       { "text": "Thailand Foundation，泰國人對顏色的看法（羅睺的顏色、要避開的顏色，英文）", "href": "https://thailandfoundation.or.th/this-car-is-technically-red-beliefs-about-colors-in-thailand/" },
-      { "text": "泰文維基百科「泰國占星術」條目（八個位置和排列順序）", "href": "https://th.wikipedia.org/wiki/%E0%B9%82%E0%B8%AB%E0%B8%A3%E0%B8%B2%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C%E0%B9%84%E0%B8%97%E0%B8%A2" },
+      { "text": "泰文維基百科「泰國占星術」條目（從印度傳入的由來、八個位置和排列順序）", "href": "https://th.wikipedia.org/wiki/%E0%B9%82%E0%B8%AB%E0%B8%A3%E0%B8%B2%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C%E0%B9%84%E0%B8%97%E0%B8%A2" },
       { "text": "朱拉隆功大學論文，泰國人名裡的吉祥與 kalakini（2002年，泰文、英文摘要）", "href": "https://digital.car.chula.ac.th/chulaetd/24203" }
     ]
   },
@@ -165,7 +166,7 @@
       ]
     },
     "questions": {
-      "title": "對星座常有的疑問",
+      "title": "換星座那天、蛇夫座，還有三個星座",
       "items": [
         {
           "question": "生日剛好在換星座那天，我算哪一個星座？",
@@ -193,8 +194,9 @@
       { "text": "香港天文台「二十四節氣」（黃經0度的春分、30度的穀雨）", "href": "https://www.hko.gov.hk/tc/gts/time/24solarterms.htm" },
       { "text": "中央氣象署數位科普網「黃道12星座點點名」（十二宮只借用星座的名字）", "href": "https://edu.cwa.gov.tw/PopularScience/as/as_6.html" },
       { "text": "國際天文學聯合會天文教育辦公室「蛇夫座星圖」（太陽經過的時期）", "href": "https://astro4edu.org/zh-hant/resources/diagram/ef73go0hL43/" },
-      { "text": "維基百科「Horoscope」（完整星盤裡的行星和十二宮位，英文）", "href": "https://en.wikipedia.org/wiki/Horoscope" },
-      { "text": "維基百科「Planets in astrology」（太陽和月亮代表什麼，英文）", "href": "https://en.wikipedia.org/wiki/Planets_in_astrology" }
+      { "text": "維基百科「Astrological sign」（四種元素、三種類別、十二宮位，英文）", "href": "https://en.wikipedia.org/wiki/Astrological_sign" },
+      { "text": "維基百科「Planets in astrology」（太陽、月亮和其他行星代表什麼，英文）", "href": "https://en.wikipedia.org/wiki/Planets_in_astrology" },
+      { "text": "維基百科「Ascendant」（上升星座代表什麼，英文）", "href": "https://en.wikipedia.org/wiki/Ascendant" }
     ]
   },
   "numerology": {
@@ -211,8 +213,8 @@
           "rows": [
             ["生命靈數", "1+9+9+5+4+1+2=31，3+1=4", "4"],
             ["生日數", "1+2=3", "3"],
-            ["2026年的流年數", "4+3+1=8", "8"],
-            ["2027年的流年數", "4+3+11=18，1+8=9", "9"]
+            ["流年數（2026）", "4+3+1=8", "8"],
+            ["流年數（2027）", "4+3+11=18，1+8=9", "9"]
           ]
         },
         { "kind": "paragraph", "text": "流年數的三個加數，依序是月、日、年各自化簡的結果。4月是4，12日是3。2026的四個數字加起來是10，再化成1。2027加起來是11，所以先保留不動，等三個數加完再化簡。流年數從1走到9就重新開始，這個人在2028年又回到1。" },
@@ -221,7 +223,7 @@
       ]
     },
     "questions": {
-      "title": "算完之後常有的疑問",
+      "title": "數字命理的由來、換年和別的算法",
       "items": [
         {
           "question": "生命靈數是畢達哥拉斯發明的嗎？",
@@ -253,12 +255,12 @@
       ]
     },
     "sources": [
-      { "text": "友和 YOHO，生命靈數的計算方法（生日數和天賦數的分別）", "href": "https://www.yohohongkong.com/zh-hk/post/1494-%E7%94%9F%E5%91%BD%E9%9D%88%E6%95%B8%E6%98%AF%E4%BB%80%E9%BA%BD" },
       { "text": "維基百科「民國紀年」（西元減1911就是民國年）", "href": "https://zh.wikipedia.org/zh-tw/%E6%B0%91%E5%9C%8B%E7%B4%80%E5%B9%B4" },
       { "text": "史丹佛哲學百科「Pythagoras」（沒有留下著作，英文）", "href": "https://plato.stanford.edu/entries/pythagoras/" },
       { "text": "NZ Skeptics，《Numerology, or What Pythagoras Wrought》書評（現代數字命理的由來，英文）", "href": "https://articles.skeptics.nz/2000/05/01/numerology-or-what-pythagoras-wrought" },
       { "text": "The Old Farmer's Almanac，流年數（換年的兩種說法，英文）", "href": "https://www.almanac.com/whats-your-personal-year-number-numerology-guide" },
-      { "text": "維基百科「Numerology」（把名字的字母換成數字，英文）", "href": "https://en.wikipedia.org/wiki/Numerology" }
+      { "text": "維基百科「Numerology」（把名字的字母換成數字，英文）", "href": "https://en.wikipedia.org/wiki/Numerology" },
+      { "text": "Marie Claire 台灣版「什麼是生命靈數？」（天賦數是年月日數字的總和）", "href": "https://www.marieclaire.com.tw/lifestyle/astrology/60229" }
     ]
   }
 }

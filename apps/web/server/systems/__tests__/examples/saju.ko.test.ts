@@ -43,7 +43,9 @@ describe("한국어 사주 해설의 보기", () => {
     expect(text).toContain("1995년 4월 12일 수요일 저녁 7시 20분에 서울에서");
     const solar = pillarClock(person)!;
     expect(solar.date).toBe(PERSON.date);
-    expect(text).toContain(`시계에서 ${Math.round(-solar.correctionMinutes)}분쯤을 빼고 저녁 ${spoken(minutesOf(solar.time))}으로`);
+    // 32분보다 조금 더 빼서 6시 48분이 아니라 47분이 된다. 그래서 글이 「남짓」 이라고 적는다.
+    expect(-solar.correctionMinutes % 1).toBeGreaterThan(0);
+    expect(text).toContain(`시계에서 ${Math.floor(-solar.correctionMinutes)}분 남짓을 빼고 저녁 ${spoken(minutesOf(solar.time))}으로`);
   });
 
   it("일곱 글자의 오행과 십신이 엔진과 같다", () => {
@@ -79,7 +81,10 @@ describe("한국어 사주 해설의 보기", () => {
     expect(sajuScore("B2")).toBeLessThan(0);
     expect(sajuScore("B1")).toBe(0);
     expect(text).toContain("감정을 속에 두고 들어온 돈을 모으는 쪽");
-    expect(text).toContain("어느 쪽으로도 기울지 않아요");
+    expect(text).toContain("이 사람은 재성이 없으니 사주만으로는 어느 쪽인지 말하지 않아요.");
+    // 모으는 쪽이라는 풀이는 편재와 식상을 정재와 인성에 견준 값이다. 재성이 없으니 식신과 인성만 남는다.
+    expect([raw.tenGods.상관, raw.groups.식상, raw.groups.인성]).toEqual([0, 1, 4]);
+    expect(text).toContain("인성과 식신을 견줘서 나온 거예요.");
   });
 
   it("남녀의 대운 첫 셋과 나아가는 방향이 엔진과 같다", () => {
@@ -92,7 +97,7 @@ describe("한국어 사주 해설의 보기", () => {
     expect([male.luckDirection, female.luckDirection]).toEqual(["backward", "forward"]);
     expect(stemPolarity(pillars.year[0] as Stem)).toBe("음");
     expect(text).toContain(`월주 ${pillars.month}에서 한 칸씩`);
-    expect(text).toContain(`${pillars.year}년은 음의 해라서 남자는 예순 간지를 거꾸로 세고 여자는 차례대로`);
+    expect(text).toContain(`${pillars.year}년의 첫 글자 ‘${pillars.year[0]}’은 음의 글자예요. 이런 해에 태어난 남자는 예순 간지를 거꾸로 세고 여자는 차례대로`);
     const yang = computeSajuBirth(birthIn("ko", { date: "1996-04-12", gender: "male" })).raw;
     expect(yang.luckDirection).toBe("forward");
   });

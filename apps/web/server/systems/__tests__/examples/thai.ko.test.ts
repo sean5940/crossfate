@@ -1,9 +1,11 @@
 // @vitest-environment node
 /** 한국어 태국 점성술 해설의 보기와 물음에 적은 값을 엔진에서 다시 얻어 견준다. */
 import { crossRead } from "@crossfate/axes";
-import { computeAll, computeBirthReadings, computeThai, THAI_DAYS } from "@crossfate/engines";
+import { computeAll, computeBirthReadings, computePillars, computeThai, THAI_DAYS } from "@crossfate/engines";
 import { luckyItems, thaiDayNames, thaiHouseName } from "@crossfate/narrate";
 import { describe, expect, it } from "vitest";
+
+import systems from "@/i18n/ko/systems.json";
 
 import { birthIn, writtenIn } from "./person";
 
@@ -28,7 +30,7 @@ describe("한국어 태국 점성술 해설의 보기", () => {
     );
     expect(day.key).toBe("wedNight");
     expect(text).toContain("1995년 4월 12일 수요일 저녁 7시 20분에 서울에서 태어났어요.");
-    expect(text).toContain(`밤 수요일이고 지키는 별은 ${thaiDayNames("wed", "ko").planet}이 아니라 ${thaiDayNames("wedNight", "ko").planet}예요.`);
+    expect(text).toContain(`밤 수요일이고 수호성은 ${thaiDayNames("wed", "ko").planet}이 아니라 ${thaiDayNames("wedNight", "ko").planet}예요.`);
   });
 
   it("자리를 채우는 차례가 엔진과 같다", () => {
@@ -47,6 +49,7 @@ describe("한국어 태국 점성술 해설의 보기", () => {
     expect(text).toContain(`재물 자리에 ${money.planet}, 기반 자리에 ${base.planet}이 앉아서 모이는 쪽`);
     expect(THAI_DAYS.mon.traits.outward).toBeLessThan(0);
     expect(THAI_DAYS.tue.traits.outward).toBeGreaterThan(0);
+    expect(text).toContain(`${money.planet}을 안으로 거두는 별로, ${base.planet}을 밖으로 뻗는 별로`);
     const b2 = crossRead(computeBirthReadings(birthIn("ko"))).verdicts.find((v) => v.axis.id === "B2");
     expect(b2?.scores.find((s) => s.system === "thai")?.score).toBeLessThan(0);
   });
@@ -88,4 +91,12 @@ describe("한국어 태국 점성술 해설의 물음", () => {
     const lucky = luckyOf();
     expect(colors).toContain(`교차운세는 ${lucky.color} 하나로 정해서 쓰고 피할 색은 태국재단의 글과 똑같이 ${lucky.avoidColor}이에요.`);
   });
+});
+
+it("띠는 1월 1일에 바뀌고 사주의 해는 입춘에 바뀐다", () => {
+  const zodiacAt = (date: string) => thaiOf({ date, time: "12:00" }).zodiac.index;
+  const yearAt = (date: string) => computePillars(birthIn("ko", { date, time: "12:00" })).year;
+  expect([zodiacAt("1994-12-31") === zodiacAt("1995-01-01"), zodiacAt("1995-01-01") === zodiacAt("1995-02-05")]).toEqual([false, true]);
+  expect([yearAt("1994-12-31") === yearAt("1995-02-03"), yearAt("1995-02-03") === yearAt("1995-02-05")]).toEqual([true, false]);
+  expect(systems.find(({ slug }) => slug === "thai")!.usage).toContain("이 띠는 1월 1일을 기준으로 정해요. 그래서 1월이나 2월 초에 태어났다면");
 });

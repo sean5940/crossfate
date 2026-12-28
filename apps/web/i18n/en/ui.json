@@ -330,7 +330,7 @@
     "thaiDaysTitle": "What each day of the week carries",
     "thaiDaysIntro": "In Thailand, each day of the week has its own guardian planet, color and direction. Some people even wear their day's color on important days.",
     "thaiDaysHead": ["Day", "Guardian planet", "Lucky color", "Direction", "Trait"],
-    "thaiDaysNote": "There are two Wednesdays because day and night are read separately. If you were born between 6 p.m. and 6 a.m., you count as a Wednesday night birth.",
+    "thaiDaysNote": "There are two Wednesdays because day and night are read separately. If you were born from 6 PM on Wednesday until just before 6 AM on Thursday, you count as a Wednesday night birth. On any other day too, a birth before 6 AM counts as the day before.",
     "strengthsTitle": "What it reads well",
     "limitsTitle": "What it can't see",
     "usageTitle": "How Crossfate uses it",

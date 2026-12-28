@@ -2,7 +2,7 @@
 // 번체 태국 점성술 해설의 요일·별·색·시각을 엔진을 다시 돌려 견준다.
 import { crossRead } from "@crossfate/axes";
 import { computeAll, computeThai, THAI_DAY_START_HOUR, type TaksaHouseKey, type ThaiDayKey } from "@crossfate/engines";
-import { luckyItems, thaiDayNames } from "@crossfate/narrate";
+import { luckyItems, thaiDayNames, thaiHouseName } from "@crossfate/narrate";
 import { describe, expect, it } from "vitest";
 
 import { COMMA, numbersOf } from "@/server/guides/__tests__/examples/zh-hant-example";
@@ -43,7 +43,10 @@ describe("zh-hant thai 의 보기", () => {
     inOrder(paragraphs[0]!, [names(mine.day.key).name, names(mine.day.key).planet]);
   });
 
-  it("여덟 자리의 요일과 별이 엔진과 같다", () => {
+  it("여덟 자리의 이름은 결과 화면과 같고 요일과 별은 엔진과 같다", () => {
+    expect(tables[0]!.rows.map((row) => row[0]!.normalize("NFKC").split("(")[0])).toEqual(mine.chart.map(({ house }) => thaiHouseName(house, L)));
+    // 넷째 물음은 피하는 자리를 표의 줄 머리 그대로 부른다.
+    expect(answers[3]).toContain(tables[0]!.rows[mine.chart.findIndex(({ house }) => house === "kalakini")]![0]);
     expect(tables[0]!.rows.map((row) => row.slice(1))).toEqual(mine.chart.map(({ day: one }) => [names(one.key).name, names(one.key).planet]));
   });
 
