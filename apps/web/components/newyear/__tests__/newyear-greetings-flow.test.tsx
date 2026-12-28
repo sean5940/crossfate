@@ -3,13 +3,19 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("server-only", () => ({}));
+vi.mock("next/font/local", () => ({ default: () => ({ className: "", variable: "", style: {} }) }));
 vi.mock("@/lib/newyear/card-picture", () => ({ drawCardPicture: vi.fn(async () => new Blob(["그림"], { type: "image/png" })) }));
 
 import { CopyBoard, CopyFailed, CopyLine } from "@/components/newyear/CopyLine";
+import { GreetingAbroad } from "@/components/newyear/GreetingAbroad";
+import { GreetingSheet } from "@/components/newyear/GreetingSheet";
 import { NewyearCard, type CardAnimal } from "@/components/newyear/NewyearCard";
+import { abroadGreetings, KO_GREETINGS } from "@/content/newyear-greetings";
 import cardCopy from "@/i18n/newyear-card.json";
 import { drawCardPicture } from "@/lib/newyear/card-picture";
 import { CARD_LIMITS } from "@/lib/newyear/card-scene";
+import { greetingTime } from "@/server/newyear/greeting-season";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
 
 const TO_NAMES = { parent: "어른께", friend: "친구에게", child: "아이에게" };
@@ -304,7 +310,7 @@ describe("연하장 보내기", () => {
 describe("복사", () => {
   const open = () =>
     render(
-      <CopyBoard words={{ copied: "복사했어요", failed: "복사하지 못했어요" }}>
+      <CopyBoard words={{ copied: "복사했어요", failed: "복사하지 못했어요" }} next={{ href: "/newyear", label: "내 신년 운세 보기", uxKey: "next" }}>
         {["a1", "a2"].map((id) => (
           <div key={id}>
             <p id={id}>글 {id}</p>
@@ -335,5 +341,54 @@ describe("복사", () => {
     expect(screen.getAllByText("복사하지 못했어요")).toHaveLength(2);
     expect(document.getElementById("a2")?.nextElementSibling?.textContent).toBe("복사하지 못했어요");
     expect(screen.getByText("복사 a2")).toBeTruthy();
+  });
+});
+
+describe("복사한 뒤에 이어지는 길", () => {
+  const TIME = greetingTime(new Date("2026-12-31T21:00:00+09:00"));
+  const copy = (id: string) => act(async () => fireEvent.click(document.querySelector(`button[aria-describedby="${id}"]`)!));
+  const nexts = () => [...document.querySelectorAll<HTMLAnchorElement>('[data-ux-key="ux.newyear_greetings.01.next"]')];
+
+  it("마지막으로 복사한 글 아래에 하나만 나오고 「복사했어요」가 지워져도 남는다", async () => {
+    vi.useFakeTimers();
+    render(<GreetingSheet locale="ko" copy={KO_GREETINGS} time={TIME} />);
+    expect(nexts()).toEqual([]);
+    await copy("all1");
+    expect(nexts().map((link) => [link.textContent, link.getAttribute("href")])).toEqual([["내 신년 운세 보기", "/newyear"]]);
+    act(() => vi.advanceTimersByTime(60_000));
+    expect(nexts()).toHaveLength(1);
+    await copy("boss4");
+    expect(nexts().map((link) => link.closest("li")?.contains(document.getElementById("boss4")))).toEqual([true]);
+  });
+
+  it("상을 당한 분께 보내는 글을 복사하면 앞의 링크도 사라진다", async () => {
+    render(<GreetingSheet locale="ko" copy={KO_GREETINGS} time={TIME} />);
+    await copy("boss4");
+    for (const { id } of KO_GREETINGS.care.lines) {
+      await copy(id);
+      expect(writeText).toHaveBeenLastCalledWith(document.getElementById(id)?.textContent);
+      expect(nexts(), id).toEqual([]);
+    }
+  });
+
+  it("복사가 막히면 나오지 않는다", async () => {
+    writeText.mockRejectedValue(new Error("막힘"));
+    render(<GreetingSheet locale="ko" copy={KO_GREETINGS} time={TIME} />);
+    await copy("all1");
+    expect(nexts()).toEqual([]);
+  });
+
+  it.each([
+    ["en", "See my New Year fortune"],
+    ["ja", "自分の新年の運勢を見る"],
+    ["zh-hant", "看我的新年運勢"],
+    ["th", "ดูดวงปีใหม่ของฉัน"],
+  ] as const)("%s 쪽도 그 언어의 신년 운세로 잇는다", async (locale, label) => {
+    const greetings = abroadGreetings(locale);
+    render(<GreetingAbroad locale={locale} copy={greetings} time={TIME} />);
+    for (const id of [greetings.hero.id, greetings.blocks.flatMap(({ lines }) => lines ?? [])[0]!.id]) {
+      await copy(id);
+      expect(nexts().map((link) => [link.textContent, link.getAttribute("href")]), id).toEqual([[label, `/${locale}/newyear`]]);
+    }
   });
 });
