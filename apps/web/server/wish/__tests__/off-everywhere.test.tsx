@@ -54,7 +54,9 @@ it.each(["2026-12-28T00:00:00+09:00", "2027-01-20T12:00:00+09:00"])("파는 동�
   vi.setSystemTime(new Date(now));
   vi.stubEnv("WISH_SALES", "on");
   const shown = async (locale: string) => renderToStaticMarkup(await BellPage({ params: Promise.resolve({ locale }), searchParams: Promise.resolve({}) }));
-  expect(await shown("ko")).toContain("1,000원 소원지는 무엇이 다른가요?");
+  const korean = await shown("ko");
+  expect(korean).toContain("1,000원 소원지는 무엇이 다른가요?");
+  expect(korean).toMatch(/<button[^>]*>1,000원 소원지 쓰기<\/button>/);
   for (const locale of ["en", "ja"]) expect(await shown(locale)).not.toMatch(/1,000원|\/bell\/wish/);
   expect(JSON.stringify(await sitemap())).not.toMatch(/\/bell\/wish|\/wish\//);
 });
