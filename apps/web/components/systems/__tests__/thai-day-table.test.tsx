@@ -2,7 +2,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import type { Locale } from "@/i18n/config";
+import type { Locale } from "@crossfate/narrate";
 
 import { ThaiDayTable } from "../ThaiDayTable";
 

@@ -1,10 +1,9 @@
 /** 태국 점성술 해설의 요일 표다. 요일마다 수호성, 색, 방향, 강점을 한 줄에 적는다. 서버 컴포넌트다. */
 import type { JSX } from "react";
 
-import { thaiDayTable } from "@crossfate/narrate";
+import { thaiDayTable, type Locale } from "@crossfate/narrate";
 
 import { KR_CAPTION } from "@/components/newyear/kr-ui";
-import type { Locale } from "@/i18n/config";
 
 const MUTED = "px-3 py-3 text-(--kr-text-muted)";
 
