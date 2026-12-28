@@ -1,7 +1,7 @@
 /** 한국어 연말·새해 인사말 쪽의 본문이다(`/newyear/greetings`). 복사만 브라우저가 맡고 글은 모두 서버가 그린다. 해외 쪽(`GreetingAbroad`)도 여기의 부품을 쓴다. */
 import { Fragment, type JSX, type ReactNode } from "react";
 
-import { CopyBoard, CopyFailed, CopyLine } from "@/components/newyear/CopyLine";
+import { CopiedNext, CopyBoard, CopyFailed, CopyLine, type CopyNext } from "@/components/newyear/CopyLine";
 import {
   KR_BODY,
   KR_BRAND,
@@ -17,7 +17,7 @@ import {
   LETTER_LINES,
 } from "@/components/newyear/kr-ui";
 import { KrFaq } from "@/components/newyear/KrFaq";
-import { fillCopy } from "@/components/newyear/newyear-copy";
+import { fillCopy, newyearDdiCopy } from "@/components/newyear/newyear-copy";
 import { SeollalLink } from "@/components/seollal/SeollalLink";
 import { Link } from "@/components/ui/Link";
 import { patchClass, type PatchTone } from "@/components/ui/Patch";
@@ -27,12 +27,16 @@ import type { NewyearGreetingsLocale } from "@/i18n/newyear-greetings-locales";
 import { lineHash } from "@/lib/newyear/card-link";
 import { showsDecember, type GreetingTime } from "@/server/newyear/greeting-season";
 import { cardTextOf, greetingsMoreLinks, heroLine, linesInSeason } from "@/server/newyear/greetings";
-import { newyearCardPath } from "@/server/newyear/paths";
+import { newyearCardPath, newyearInputPath } from "@/server/newyear/paths";
 
 export const key = (name: string) => `ux.newyear_greetings.01.${name}`;
 
 export const WIDE = "mt-0.5 min-[1100px]:max-w-[936px]";
 export const TEXT_LINK = `${KR_LABEL} inline-flex min-h-12 items-center underline decoration-1 underline-offset-4`;
+
+export function copyNext(locale: NewyearGreetingsLocale): CopyNext {
+  return { href: newyearInputPath(locale), label: newyearDdiCopy(locale).myReading, uxKey: key("next") };
+}
 
 /** 받는 사람을 고르는 자리다. 구획 끝의 「다른 사람 고르기」가 여기로 돌아온다. */
 export const WHO_ID = "who";
@@ -63,12 +67,12 @@ export function GreetingSheet({ locale, copy, time }: { locale: NewyearGreetings
   };
   const section = (group: GreetingGroup, lead?: string) => (
     <Section key={group.id} group={group} lead={lead} again={ui.again}>
-      <Lines locale={locale} copy={copy} time={time} lines={group.lines} />
+      <Lines locale={locale} copy={copy} time={time} lines={group.lines} next={group.id !== care.id} />
       {group.id === seollal.id ? <SeollalLink locale={locale} uxKey={key("to_seollal")} /> : null}
     </Section>
   );
   return (
-    <CopyBoard words={{ copied: ui.copied, failed: ui.copyFailed }}>
+    <CopyBoard words={{ copied: ui.copied, failed: ui.copyFailed }} next={copyNext(locale)}>
       <div className="grid gap-0.5 min-[1100px]:max-w-[936px] min-[1100px]:grid-cols-2">
         <Hero locale={locale} copy={copy} time={time} />
         <Who copy={copy} />
@@ -132,11 +136,14 @@ function Hero({ locale, copy, time }: { locale: NewyearGreetingsLocale; copy: Gr
         <p className={`${KR_LABEL} mt-2`}>{time.season === "off" ? copy.ui.eldersOff : copy.ui.elders}</p>
         <CopyLine lineId={line.id} label={copy.ui.heroCopy} uxKey={key("hero.copy")} className={`${KR_PRIMARY_BUTTON} mt-2`} />
         <CopyFailed lineId={line.id} />
-        {href === null ? null : (
-          <Link href={href} prefetch={false} aria-describedby={line.id} data-ux-key={key("hero.card")} className={`${TEXT_LINK} mt-1`}>
-            {copy.ui.heroCard}
-          </Link>
-        )}
+        <div className="mt-1 flex flex-wrap gap-x-5 empty:hidden">
+          {href === null ? null : (
+            <Link href={href} prefetch={false} aria-describedby={line.id} data-ux-key={key("hero.card")} className={TEXT_LINK}>
+              {copy.ui.heroCard}
+            </Link>
+          )}
+          <CopiedNext lineId={line.id} />
+        </div>
       </div>
     </div>
   );
@@ -192,8 +199,8 @@ export function Section({ group, lead, again, children }: { group: { id: string;
   );
 }
 
-/** 글 사이는 가는 선으로만 나눈다. */
-function Lines({ locale, copy: { ui }, time, lines }: { locale: NewyearGreetingsLocale; copy: GreetingsCopy; time: GreetingTime; lines: readonly GreetingLine[] }): JSX.Element {
+/** 글 사이는 가는 선으로만 나눈다. `next` 가 거짓이면 복사한 뒤에 다른 화면을 권하지 않는다. */
+function Lines({ locale, copy: { ui }, time, lines, next }: { locale: NewyearGreetingsLocale; copy: GreetingsCopy; time: GreetingTime; lines: readonly GreetingLine[]; next: boolean }): JSX.Element {
   return (
     <ul className="mt-3 grid min-[1100px]:grid-cols-2 min-[1100px]:gap-x-8">
       {linesInSeason(lines, time.season).map((line) => {
@@ -211,14 +218,15 @@ function Lines({ locale, copy: { ui }, time, lines }: { locale: NewyearGreetings
             </p>
             {line.text.includes("○") ? <p className={`${KR_CAPTION} mt-1 text-(--kr-text-muted)`}>{ui.nameFirst}</p> : null}
             <CopyFailed lineId={line.id} />
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-x-2">
               {/* 「복사했어요」로 바뀌어도 옆 링크가 밀리지 않게 폭을 잡아 둔다. */}
               <CopyLine lineId={line.id} label={ui.copy} uxKey={key(`${line.id}.copy`)} className={`${TEXT_LINK} min-w-20`} />
               {href === null ? null : (
-                <Link href={href} prefetch={false} aria-describedby={line.id} data-ux-key={key(`${line.id}.card`)} className={TEXT_LINK}>
+                <Link href={href} prefetch={false} aria-describedby={line.id} data-ux-key={key(`${line.id}.card`)} className={`${TEXT_LINK} mr-3`}>
                   {ui.card}
                 </Link>
               )}
+              {next ? <CopiedNext lineId={line.id} /> : null}
             </div>
           </li>
         );

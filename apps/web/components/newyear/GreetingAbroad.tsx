@@ -1,9 +1,9 @@
 /** 해외 언어의 인사말 쪽이다(`/en/newyear/greetings`). 한국말 새해 인사를 소리, 뜻, 쓰는 자리와 함께 보인다. */
 import type { JSX } from "react";
 
-import { CopyBoard, CopyFailed, CopyLine } from "@/components/newyear/CopyLine";
+import { CopiedNext, CopyBoard, CopyFailed, CopyLine } from "@/components/newyear/CopyLine";
 import { HANGUL_FONT, krHangul } from "@/components/newyear/greeting-font";
-import { cardHref, key, More, Section, Sources, TEXT_LINK, WHO_ID, WIDE } from "@/components/newyear/GreetingSheet";
+import { cardHref, copyNext, key, More, Section, Sources, TEXT_LINK, WHO_ID, WIDE } from "@/components/newyear/GreetingSheet";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KR_LETTER, KR_PRIMARY_BUTTON, KR_SECONDARY_BUTTON, KrIcon, KrPiece, LETTER_LINES } from "@/components/newyear/kr-ui";
 import { fillCopy } from "@/components/newyear/newyear-copy";
 import { HeadingText } from "@/components/ui/HeadingText";
@@ -28,7 +28,7 @@ export function GreetingAbroad({ locale, copy, time }: { locale: AbroadGreetings
   const { ui, faq, cardPiece } = copy;
   const values = dateValues(locale, copy, time.seollal);
   return (
-    <CopyBoard words={{ copied: ui.copied, failed: ui.copyFailed }}>
+    <CopyBoard words={{ copied: ui.copied, failed: ui.copyFailed }} next={copyNext(locale)}>
       <div className={locale !== "en" ? krHangul.variable : undefined}>
         <div className="grid gap-0.5 min-[1100px]:max-w-[936px] min-[1100px]:grid-cols-2">
           <Hero locale={locale} copy={copy} time={time} />
@@ -145,11 +145,14 @@ function Hero({ locale, copy: { heading, hero, ui }, time }: { locale: AbroadGre
         <p className={`${KR_LABEL} mt-3 pb-2`}>
           <Mixed text={hero.who ?? ""} locale={locale} />
         </p>
-        {href === null ? null : (
-          <Link href={href} prefetch={false} aria-describedby={hero.id} data-ux-key={key("hero.card")} className={TEXT_LINK}>
-            {ui.heroCard}
-          </Link>
-        )}
+        <div className="flex flex-wrap gap-x-5 empty:hidden">
+          {href === null ? null : (
+            <Link href={href} prefetch={false} aria-describedby={hero.id} data-ux-key={key("hero.card")} className={TEXT_LINK}>
+              {ui.heroCard}
+            </Link>
+          )}
+          <CopiedNext lineId={hero.id} />
+        </div>
       </div>
     </div>
   );
@@ -250,13 +253,14 @@ function Line({ locale, ui, line, time }: { locale: AbroadGreetingsLocale; ui: A
       <p className={`${KR_BODY} mt-1`}>{line.meaning}</p>
       {line.who === undefined ? null : <p className={`${KR_CAPTION} mt-1 text-(--kr-text-muted)`}>{line.who}</p>}
       <CopyFailed lineId={line.id} />
-      <div className="mt-auto flex gap-2">
+      <div className="mt-auto flex flex-wrap gap-x-2">
         <CopyLine lineId={line.id} label={ui.copy} uxKey={key(`${line.id}.copy`)} className={`${TEXT_LINK} min-w-20`} />
         {href === null ? null : (
-          <Link href={href} prefetch={false} aria-describedby={line.id} data-ux-key={key(`${line.id}.card`)} className={TEXT_LINK}>
+          <Link href={href} prefetch={false} aria-describedby={line.id} data-ux-key={key(`${line.id}.card`)} className={`${TEXT_LINK} mr-3`}>
             {ui.card}
           </Link>
         )}
+        <CopiedNext lineId={line.id} />
       </div>
     </li>
   );
