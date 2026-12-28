@@ -121,7 +121,7 @@ export default async function BellPage(props: PageProps): Promise<JSX.Element> {
               {...(sale !== "before" && now < WISH_LINE_END ? { prayLine: <PrayLine copy={{ line, pray, report, closed: { down: closed.down } }} /> } : {})}
             />
             <WishAbout copy={wish.copy} />
-            {sale === "open" ? <WishFaq copy={paidWish.faq} /> : null}
+            {sale === "open" ? <WishFaq copy={paidWish.faq} write={paidWish.offer.write} /> : null}
           </>
         )}
         <BellReading items={reading} copy={copy.reading} />
