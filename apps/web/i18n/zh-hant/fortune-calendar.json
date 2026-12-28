@@ -5,6 +5,7 @@
     "monthDay": "{month}{day}日",
     "monthDayWeekday": "{month}{day}日（{weekday}）",
     "yearMonthDay": "{year}年{month}{day}日",
+    "yearOffset": 0,
     "weekRange": "{start}到{end}"
   },
   "homeScreen": "把這個頁面加到主畫面或書籤，之後就能再回來看。",

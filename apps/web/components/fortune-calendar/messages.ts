@@ -6,7 +6,7 @@
 
 import type { FortuneScreens } from "@/i18n/fortune-calendar-screens";
 import { fillTemplate } from "@/lib/fill-template";
-import { formatMonthDay, formatMonthDayWeekday } from "@/server/fortune-calendar/date-format";
+import { formatMonthDay, formatMonthDayWeekday, screenYear } from "@/server/fortune-calendar/date-format";
 import { formatMonthDayKo, formatMonthDayWeekdayKo } from "@/server/fortune-calendar/kst-period";
 import type { WeekKey } from "@/server/fortune-calendar/kst-period";
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
@@ -66,14 +66,14 @@ export function weekAreaMessages(copy: FortuneScreens | undefined): WeekAreaMess
 export function yearAreaMessages(copy: FortuneScreens | undefined): YearAreaMessages {
   if (copy === undefined) return YEAR_AREA_MESSAGES_KO;
   return {
-    title: (year) => fillTemplate(copy.year.title, { year }),
-    nextChange: (year) => fillTemplate(copy.year.nextChange, { year }),
+    title: (year) => fillTemplate(copy.year.title, { year: screenYear(copy.dates, year) }),
+    nextChange: (year) => fillTemplate(copy.year.nextChange, { year: screenYear(copy.dates, year) }),
     homeScreen: copy.homeScreen,
   };
 }
 
 export function yearMatchTitle(copy: FortuneScreens | undefined, year: number): string {
-  return copy === undefined ? YEAR_MATCH_TITLE_KO(year) : fillTemplate(copy.year.matchTitle, { year });
+  return copy === undefined ? YEAR_MATCH_TITLE_KO(year) : fillTemplate(copy.year.matchTitle, { year: screenYear(copy.dates, year) });
 }
 
 export interface PreOpenMessages {
@@ -127,10 +127,11 @@ export function periodDeepMessages(
 ): PeriodDeepMessages {
   if (copy === undefined) return periodDeepMessagesKo(product, periodKey, isCurrent);
   if (product !== "week-deep") {
-    const pastItem = (key: string) => fillTemplate(copy.year.pastItem, { year: Number(key) });
+    const yearOf = (key: string) => screenYear(copy.dates, Number(key));
+    const pastItem = (key: string) => fillTemplate(copy.year.pastItem, { year: yearOf(key) });
     return product === "group-deep"
       ? { title: copy.groupPage.deepTitle, pastHeading: copy.groupPage.pastHeading, pastItem }
-      : { title: fillTemplate(copy.year.deepTitle, { year: Number(periodKey) }), pastHeading: copy.year.pastHeading, pastItem };
+      : { title: fillTemplate(copy.year.deepTitle, { year: yearOf(periodKey) }), pastHeading: copy.year.pastHeading, pastItem };
   }
   return {
     title: isCurrent ? copy.week.deepTitle : fillTemplate(copy.week.pastDeepTitle, { date: formatMonthDay(copy.dates, periodKey) }),

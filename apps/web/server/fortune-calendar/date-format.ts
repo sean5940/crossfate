@@ -19,11 +19,16 @@ import type { DateKey, WeekKey } from "./kst-period";
 
 export type DateTemplates = FortuneScreens["dates"];
 
+/** 화면에 적을 해다. 태국어는 불기로 적어 서기에 543 을 더한다. 주소와 저장 값의 해는 서기 그대로 쓴다. */
+export function screenYear(dates: DateTemplates, year: number): number {
+  return year + dates.yearOffset;
+}
+
 function partsOf(dates: DateTemplates, date: DateKey): { year: number; month: string; day: number; weekday: string } {
   const [year = 0, month = 1, day = 1] = date.split("-").map(Number);
   // getUTCDay 는 일요일이 0 이고 문구 파일의 요일은 월요일이 첫 칸이다.
   const weekday = (new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 6) % 7;
-  return { year, month: dates.months[month - 1] ?? "", day, weekday: dates.weekdays[weekday] ?? "" };
+  return { year: screenYear(dates, year), month: dates.months[month - 1] ?? "", day, weekday: dates.weekdays[weekday] ?? "" };
 }
 
 export function formatMonthDay(dates: DateTemplates | undefined, date: DateKey): string {

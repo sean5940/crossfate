@@ -7,7 +7,7 @@
 import type { FortuneScreens } from "@/i18n/fortune-calendar-screens";
 import { fillTemplate } from "@/lib/fill-template";
 import { GROUP_PEER_SEASON_NAMES_OPEN } from "@/lib/group-season-name-switch";
-import { formatYearMonthDay } from "@/server/fortune-calendar/date-format";
+import { formatYearMonthDay, screenYear } from "@/server/fortune-calendar/date-format";
 import { formatYearMonthDayKo } from "@/server/fortune-calendar/kst-period";
 import type { KeptReason } from "@/server/groups/group-store";
 
@@ -245,9 +245,9 @@ export function groupPageMessages(copy: FortuneScreens | undefined): GroupPageMe
     selfLabel: (n) => fillTemplate(page.selfLabel, { n }),
     memberLabel: (n) => fillTemplate(page.memberLabel, { n }),
     overallScore: (score) => fillTemplate(page.overallScore, { score }),
-    yearLine: (year, line) => fillTemplate(page.yearLine, { year, line }),
+    yearLine: (year, line) => fillTemplate(page.yearLine, { year: screenYear(copy.dates, year), line }),
     axisLine: (label, score) => fillTemplate(page.axisLine, { label, score }),
-    tipsTitle: (year) => fillTemplate(page.tipsTitle, { year }),
+    tipsTitle: (year) => fillTemplate(page.tipsTitle, { year: screenYear(copy.dates, year) }),
     // 새로 사라는 안내라 결제를 받지 않는 언어에는 없다. 이 글이 놓이는 자리도 그리지 않는다.
     tipsIntro: () => "",
   };
@@ -257,7 +257,7 @@ export function keptPanelMessages(copy: FortuneScreens | undefined): KeptPanelMe
   if (copy === undefined) return KEPT_PANEL_MESSAGES_KO;
   const { kept, groupPage } = copy;
   return {
-    title: (year) => fillTemplate(kept.title, { year }),
+    title: (year) => fillTemplate(kept.title, { year: screenYear(copy.dates, year) }),
     groupLine: (createdAt, reason) =>
       fillTemplate(kept.groupLine, {
         date: formatYearMonthDay(copy.dates, createdAt),

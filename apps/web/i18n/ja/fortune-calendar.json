@@ -5,6 +5,7 @@
     "monthDay": "{month}{day}日",
     "monthDayWeekday": "{month}{day}日（{weekday}）",
     "yearMonthDay": "{year}年{month}{day}日",
+    "yearOffset": 0,
     "weekRange": "{start}〜{end}"
   },
   "homeScreen": "このページをホーム画面に追加するか、ブックマークしておくと、また見に来られます。",

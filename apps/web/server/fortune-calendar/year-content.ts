@@ -22,6 +22,7 @@ import {
   tenGodGroup,
   yearPillar,
 } from "./calendar-math";
+import { screenYear } from "./date-format";
 import { fortuneLines, type FortuneLines } from "./lines";
 import type { FortunePair, FortunePerson } from "./person-source";
 import {
@@ -43,13 +44,19 @@ function fillYear(sentence: string, year: number): string {
   return sentence.split(YEAR_PLACEHOLDER).join(String(year));
 }
 
+/** 한국어 밖 문장의 `{year}` 자리를 그 언어가 적는 해로 바꾼다. */
+function fillScreenYear(sentence: string, year: number, locale: string): string {
+  const dates = fortuneScreens(locale)?.dates;
+  return fillTemplate(sentence, { year: dates === undefined ? year : screenYear(dates, year) });
+}
+
 /** '<year>년은 …'. 그해 천간과 일간의 십신 열에서 개인년 수 번째 문장을 꺼낸다. */
 export function yearFortune(person: FortunePerson, year: number, locale = "ko"): string {
   const god = tenGod(person.dayMaster, yearPillar(year).stem);
   const lines = fortuneLines(locale);
   if (lines !== null) {
     const number = lines.year.fortuneNumbers[personalYearNumber(person.birth, year) - 1] ?? "";
-    return [fillTemplate(lines.year.fortuneGods[god], { year }), number].join(lines.join);
+    return [fillScreenYear(lines.year.fortuneGods[god], year, locale), number].join(lines.join);
   }
   const sentence = YEAR_FORTUNE_LINES[god][personalYearNumber(person.birth, year) - 1];
   return sentence === undefined ? "" : fillYear(sentence, year);
@@ -70,7 +77,7 @@ export function yearDeepSections(person: FortunePerson, year: number, locale = "
     return [
       { title: flow, body: [text.flowGods[god], text.flowNumbers[number - 1] ?? ""].join(lines.join) },
       { title: monthly, body: monthLines.join("\n") },
-      { title: advice, body: fillTemplate(text.advice[tenGodGroup(person.dayMaster, yearStem)], { year }) },
+      { title: advice, body: fillScreenYear(text.advice[tenGodGroup(person.dayMaster, yearStem)], year, locale) },
     ];
   }
   const months = Array.from({ length: 12 }, (_, i) => {
@@ -122,7 +129,7 @@ export function yearMatchLine(pair: FortunePair, year: number, locale = "ko"): s
   const lines = fortuneLines(locale);
   if (lines !== null) {
     const { matchFirst, matchSecond, matchClosings } = lines.year;
-    return fillTemplate(sentenceOfIndex(index, matchFirst, matchSecond, matchClosings, lines.join), { year });
+    return fillScreenYear(sentenceOfIndex(index, matchFirst, matchSecond, matchClosings, lines.join), year, locale);
   }
   const sentence = YEAR_MATCH_LINES[index];
   return sentence === undefined ? "" : fillYear(sentence, year);

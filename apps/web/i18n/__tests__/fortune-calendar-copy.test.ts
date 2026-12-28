@@ -16,11 +16,13 @@ import { periodDeepMessages, weekAreaMessages, yearAreaMessages, yearMatchTitle 
 import { formatWeekRange } from "@/server/fortune-calendar/date-format";
 import { fortuneLines } from "@/server/fortune-calendar/lines";
 import type { FortuneLines } from "@/server/fortune-calendar/lines";
-import { sentenceOfIndex, workTipOfIndex } from "@/server/fortune-calendar/year-content";
+import type { FortunePerson } from "@/server/fortune-calendar/person-source";
+import { sentenceOfIndex, workTipOfIndex, yearDeepSections, yearFortune, yearMatchLine } from "@/server/fortune-calendar/year-content";
 import { WEEKLY_LINE_POOLS, WEEKLY_READING_NUMBER_LINES } from "@/server/fortune-calendar/weekly-dictionary";
 import { WORK_TIP_LINES, YEAR_FLOW_NUMBER_LINES, YEAR_MONTH_LINES } from "@/server/fortune-calendar/year-dictionary";
 import { GROUP_AXIS_READINGS, GROUP_AXIS_TIPS, localizeStoredGroupDeep } from "@/server/groups/group-deep-content";
 import type { WorkAxisId } from "@/server/groups/work-axes";
+import { shownYear } from "@/server/newyear/shown-year";
 
 import { SUPPORTED_LOCALES } from "../config";
 import { FORTUNE_CALENDAR_LOCALES, isFortuneCalendarLocale, type FortuneCalendarForeignLocale } from "../fortune-calendar-locales";
@@ -39,6 +41,7 @@ const FOREIGN = FORTUNE_CALENDAR_LOCALES.filter((locale): locale is FortuneCalen
 const AXES = Object.keys(GROUP_AXIS_READINGS) as WorkAxisId[];
 const INDEXES = Array.from({ length: 50 }, (_, index) => index);
 const AT = new Date("2027-03-04T03:00:00.000Z");
+const PERSON: FortunePerson = { birth: { year: 1995, month: 3, day: 4 }, dayMaster: 0 };
 
 interface TextAt {
   path: string;
@@ -150,6 +153,29 @@ describe.each(FOREIGN)("%s 이번 주·올해·그룹 운세 글", (locale) => {
     ];
     expect(shown.length).toBeGreaterThan(80);
     expect(shown.filter(({ text }) => text.trim() === "" || /[{}]|undefined|NaN|\[object|[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]/.test(text))).toEqual([]);
+  });
+
+  it("해를 적는 글이 모두 신년 화면과 같은 해를 적는다", () => {
+    const area = yearAreaMessages(screens);
+    const group = groupPageMessages(screens);
+    const kept = keptPanelMessages(screens);
+    const deep = periodDeepMessages(screens, "year-deep", "2027", true);
+    const shown = [
+      area.title(2027),
+      area.nextChange(2027),
+      yearMatchTitle(screens, 2027),
+      deep.title,
+      deep.pastItem("2027"),
+      group.yearLine(2027, ""),
+      group.tipsTitle(2027),
+      groupAreaMessages(screens).linkLabel(AT),
+      kept.title(2027),
+      kept.groupLine(AT, "left"),
+      yearFortune(PERSON, 2027, locale),
+      yearMatchLine({ a: PERSON, b: PERSON }, 2027, locale),
+      yearDeepSections(PERSON, 2027, locale).at(-1)?.body ?? "",
+    ];
+    for (const text of shown) expect(text.match(/\d{4}/g), text).toEqual([String(shownYear(locale, 2027))]);
   });
 
   it("숫자 다섯 줄을 복권이라고 부르거나 당첨을 말하지 않는다", () => {

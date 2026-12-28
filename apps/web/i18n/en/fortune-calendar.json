@@ -5,6 +5,7 @@
     "monthDay": "{month} {day}",
     "monthDayWeekday": "{weekday}, {month} {day}",
     "yearMonthDay": "{month} {day}, {year}",
+    "yearOffset": 0,
     "weekRange": "{start} to {end}"
   },
   "homeScreen": "Add this page to your home screen or bookmarks so you can come back to it.",
