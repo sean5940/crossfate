@@ -1,12 +1,11 @@
 // 일본어 「상승궁」 글의 시각표와 셈을 도쿄로 다시 얻어 견준다.
-import { computeWestern, SIGNS, type BirthInput } from "@crossfate/engines";
+import { ascendant, computeWestern, SIGNS, type BirthInput } from "@crossfate/engines";
 import { signName } from "@crossfate/narrate";
 import { describe, expect, it, vi } from "vitest";
 
 import { jaGuide, numbersOf } from "./ja-example";
 
-// 마흔 해를 네 도시에서 돌린다. 느린 기계에서도 끝나게 넉넉히 준다.
-vi.setConfig({ testTimeout: 180_000 });
+vi.setConfig({ testTimeout: 60_000 });
 
 const [DAY_MS, DAY_MINUTES] = [86_400_000, 1440];
 const BASE = "1996-08-10";
@@ -30,6 +29,12 @@ function skyAt(date: string, minute: number, place: Place = TOKYO) {
 }
 /** 떠오르던 별자리의 번호다. 0 이 양자리다. */
 const risingAt = (date: string, minute: number, place?: Place) => SIGNS.findIndex(({ ko }) => ko === skyAt(date, minute, place).asc?.sign.ko);
+/**
+ * 같은 답을 상승점만 셈해 얻는다. 수백만 번 도는 셈에 쓴다. `computeWestern` 으로 돌리면 CI 에서 1분 넘게 쉬지 않아 vitest 가 응답을 기다리다 끝난다.
+ * 일본은 1952년 뒤로 세계시보다 늘 9시간 앞서 시간대 표를 보지 않는다.
+ */
+const quickRisingAt = (date: string, minute: number, { lat, lon }: Place) =>
+  Math.floor(ascendant(2_440_587.5 + Date.parse(date) / DAY_MS + (minute - 540) / DAY_MINUTES, lat!, lon!) / 30);
 
 function spansOf(place?: Place) {
   const starts: { sign: number; from: number }[] = [];
@@ -69,6 +74,15 @@ describe("ja rising-sign 의 보기", () => {
     expect(guide.numbers(2)).toEqual([1996, 8, 10, 5, 9]);
   });
 
+  it("상승점만 셈한 답이 엔진 전체의 답과 같다", () => {
+    const dates = Array.from({ length: 31 }, (_, i) => dateAfter("1970-01-01", i * 487));
+    const minutes = Array.from({ length: 39 }, (_, i) => i * 37);
+    const differs = [TOKYO, NAGOYA, OSAKA, FUKUOKA, SAPPORO].flatMap((place) =>
+      dates.flatMap((date) => minutes.filter((minute) => quickRisingAt(date, minute, place) !== risingAt(date, minute, place))),
+    );
+    expect(differs).toEqual([]);
+  });
+
   it("표로 어림하는 방법이 맞는 몫이 글과 같다", () => {
     const table = Array.from({ length: DAY_MINUTES }, (_, minute) => risingAt(BASE, minute));
     const minutesLate = (place: Place) => Math.round((TOKYO.lon! - place.lon!) * 4);
@@ -79,7 +93,7 @@ describe("ja rising-sign 의 보기", () => {
         const days = (ms - Date.UTC(Number(date.slice(0, 4)), 7, 10)) / DAY_MS;
         for (let minute = 0; minute < DAY_MINUTES; minute += 60) {
           const moved = (minute - minutesLate(place) + 4 * days) % DAY_MINUTES;
-          if (table[(moved + DAY_MINUTES) % DAY_MINUTES] === risingAt(date, minute, place)) same += 1;
+          if (table[(moved + DAY_MINUTES) % DAY_MINUTES] === quickRisingAt(date, minute, place)) same += 1;
           all += 1;
         }
       }
@@ -133,7 +147,7 @@ describe("ja rising-sign 의 보기", () => {
   it("시각이나 도시가 달라질 때 상승궁이 바뀌는 몫이 글과 같다", () => {
     const yearOf = (place: Place) =>
       Array.from({ length: 367 }, (_, day) => dateAfter("1996-01-01", day)).flatMap((date, day) =>
-        Array.from({ length: day === 366 ? 60 : DAY_MINUTES }, (_, minute) => risingAt(date, minute, place)),
+        Array.from({ length: day === 366 ? 60 : DAY_MINUTES }, (_, minute) => quickRisingAt(date, minute, place)),
       );
     const all = 366 * DAY_MINUTES;
     const [tokyo, osaka, fukuoka] = [TOKYO, OSAKA, FUKUOKA].map(yearOf) as [number[], number[], number[]];
