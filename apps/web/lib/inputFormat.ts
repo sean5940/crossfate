@@ -5,6 +5,7 @@
  * 여기서 만든 `1994.03.15`, `07:20` 도 숫자로 적은 값과 똑같이 읽힌다.
  * 형식이 맞지 않는 값은 그대로 돌려준다. 틀렸는지는 제출 때 `parse.ts` 가 가른다.
  */
+import { parseTime, writesHalfDay } from "./birth-value";
 
 /** 날짜 칸에 적을 수 있는 글자. 숫자와 구분자, `1994년 3월 15일` 의 단위 글자다. */
 const DATE_CHARS = /^[\d\s.\-/년월일]+$/;
@@ -116,9 +117,13 @@ export function birthDateExample(locale: string): string {
   return locale === "th" ? "25370315" : "19940315";
 }
 
-/** 숫자 네 자리를 `HH:MM` 으로 바꾼다. `parseTime` 이 세 자리를 받지 않으므로 세 자리는 건드리지 않는다. */
+/**
+ * 숫자 네 자리를 `HH:MM` 으로 바꾼다. `parseTime` 이 세 자리를 받지 않으므로 세 자리는 건드리지 않는다.
+ * 오전이나 오후를 적은 값은 읽은 시각을 24시간제로 보여 준다. 잘못 읽었으면 손님이 그 자리에서 안다.
+ */
 export function formatBirthTime(raw: string): string {
   const text = raw.trim();
+  if (writesHalfDay(text)) return parseTime(text) ?? raw;
   if (!TIME_CHARS.test(text)) return raw;
 
   const digits = text.replace(/\D/g, "");
