@@ -169,7 +169,7 @@ describe("결제 시작", () => {
       expect(await start({ early: true, agreed: false }, LAST)).toMatchObject({ status: 400, body: { code: "not_agreed" } });
       expect(await rows()).toEqual([]);
       expect((await start({ early: true }, LAST)).status).toBe(200);
-      expect((await start({ early: true }, { now: new Date("2026-12-30T00:00:00+09:00") })).status).toBe(200);
+      expect((await start({ early: true }, { now: new Date("2026-12-28T00:00:00+09:00") })).status).toBe(200);
       expect(await rows()).toHaveLength(2);
     });
 

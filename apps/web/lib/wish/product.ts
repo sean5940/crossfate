@@ -13,8 +13,8 @@ export const WISH_ORDER_NAME = "소원지 1장 걸기";
 /** 눈에 보이는 글자로 센 한도다. */
 export const WISH_LETTERS = 40;
 
-/** 파는 첫 순간이다. 이때부터 약관과 환불 정책 화면에 `WISH_TERMS_START` 의 새 판이 미리 보인다. 더 당기면 동의받을 글이 없다. */
-export const WISH_SALE_START = new Date("2026-12-30T00:00:00+09:00");
+/** 파는 첫 순간이다. 운영자가 12월 28일에 바로 열기로 했다. */
+export const WISH_SALE_START = new Date("2026-12-28T00:00:00+09:00");
 /**
  * 소원지 기준이 든 약관·환불 정책·개인정보처리방침의 새 판이 모두에게 적용되는 순간이다.
  * `lib/legal.ts` 의 두 적용일과 같은 날이다. 이 파일은 아무것도 가져오지 않으므로 값을 적고 시험이 견준다.

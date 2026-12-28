@@ -32,7 +32,7 @@ const AXIS_NAMES: WholeText = { from: "packages/axes/src/definitions.ts", only: 
 const BELL_COPY: WholeText = { from: "apps/web/content/bell/copy" };
 /** 본관과 성이다. 다른 나라 판의 지방 쓰는 법에서 성을 넣어야 목록으로 나온다. */
 const CLANS: WholeText = { from: "packages/engines/src/jibang/clans.ts" };
-/** 1,000원 소원지의 글이다. 2026년 12월 30일부터 종 화면에 나와서 그 전에는 개발 서버를 돌아도 보이지 않는다. */
+/** 1,000원 소원지의 글이다. 판매를 켠 동안에만 종 화면에 나와서 개발 서버를 돌아도 보이지 않는다. */
 const WISH_SALE: WholeText = { from: "apps/web/content/wish" };
 /** 소원지를 묻는 글의 답이다. 소원지 글 가운데 이것만 제목 400 으로 그린다. */
 const WISH_ANSWER: WholeText = { from: "apps/web/content/wish/copy.ko.json", only: /"faq": \{[^}]*"body": "([^"]+)"/g };

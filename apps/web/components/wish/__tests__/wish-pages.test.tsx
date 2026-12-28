@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import OrderPage, { generateMetadata as orderMetadata } from "@/app/[locale]/bell/wish/page";
+import LegalEditionPage from "@/app/[locale]/legal/[slug]/editions/[date]/page";
 import WishPage, { generateMetadata } from "@/app/[locale]/wish/[key]/page";
 import { I18nProvider } from "@/i18n/client";
 import { getMessages, pickClientMessages } from "@/i18n/messages";
@@ -64,8 +65,8 @@ describe("쓰기 화면의 네 상태", () => {
   };
 
   it.each([
-    ["파는 날 전", "2026-12-29T23:59:59+09:00", "on"],
-    ["운영에 시험 값을 넣었을 때", "2026-12-29T12:00:00+09:00", "test"],
+    ["파는 날 전", "2026-12-27T23:59:59+09:00", "on"],
+    ["운영에 시험 값을 넣었을 때", "2026-12-27T12:00:00+09:00", "test"],
   ])("%s 에는 없는 주소다", async (_, now, sales) => {
     at(now, sales);
     await expect(OrderPage(props())).rejects.toMatchObject(isNotFound);
@@ -79,9 +80,9 @@ describe("쓰기 화면의 네 상태", () => {
     await expect(OrderPage(props("en"))).rejects.toMatchObject(isNotFound);
   });
 
-  const LINKS = { terms: "/legal/terms#upcoming-version", refund: "/legal/refund#upcoming-version", privacy: "/legal/privacy#upcoming-version" };
+  const LINKS = { terms: "/legal/terms/editions/2027-01-08", refund: "/legal/refund/editions/2027-01-08", privacy: "/legal/privacy/editions/2027-01-08" };
   it.each([
-    ["2026-12-30T00:00:00+09:00", LINKS],
+    ["2026-12-28T00:00:00+09:00", LINKS],
     ["2027-01-07T23:59:59+09:00", LINKS],
     ["2027-01-08T00:00:00+09:00", null],
   ])("%s 에 쓰는 사람에게 넘기는 새 판의 주소가 맞다", async (now, early) => {
@@ -89,6 +90,19 @@ describe("쓰기 화면의 네 상태", () => {
     const page = await OrderPage(props());
     expect(page.props.children.props.early).toEqual(early);
     expect(markup(page)).toContain(copy.order.whom);
+  });
+
+  it.each(["terms", "refund", "privacy"])("그 주소는 파는 첫 순간부터 %s 의 1월 8일 판을 보인다. 적용일부터는 문서 화면으로 보낸다", async (slug) => {
+    const open = () => LegalEditionPage({ params: Promise.resolve({ locale: "ko", slug, date: "2027-01-08" }) });
+    // 12월 29일까지 문서 화면은 12월 30일 판만 미리 보인다. 그때도 동의받을 글이 이 주소에 있어야 한다.
+    for (const now of ["2026-12-28T00:00:00+09:00", "2026-12-30T00:00:00+09:00", "2027-01-07T23:59:59+09:00"]) {
+      at(now, "on");
+      const shown = markup(await open());
+      expect(shown, now).toMatch(/2027년 1월 8일부터 적용할 (약관|정책|방침)/);
+      expect(shown, now).toContain("1,000원 소원지");
+    }
+    at("2027-01-08T00:00:00+09:00", "on");
+    await expect(open()).rejects.toMatchObject({ digest: expect.stringContaining(`/legal/${slug};`) });
   });
 
   it.each([

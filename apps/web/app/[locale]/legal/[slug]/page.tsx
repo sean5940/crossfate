@@ -22,7 +22,6 @@ import {
 } from "@/components/open-step/legal-clause-messages";
 import { getOpenStepTermsMessages } from "@/components/open-step/terms-messages";
 import { LegalChangeSummary } from "@/components/legal/LegalChangeSummary";
-import { OpenAtHash } from "@/components/legal/OpenAtHash";
 import { PrivacyGa4Section } from "@/components/legal/PrivacyGa4Section";
 import { versionAsApplied } from "@/components/legal/version-as-applied";
 import { NoticeBanner } from "@/components/NoticeBanner";
@@ -59,6 +58,7 @@ import {
   legalDocAt,
   legalDocs,
   UPCOMING_VERSION_ANCHOR,
+  WISH_SLIP_TERMS_EFFECTIVE_DATE,
   type LegalVersion,
 } from "@/lib/legal";
 import { needsEarlyTerms } from "@/lib/wish/product";
@@ -126,7 +126,7 @@ export default async function LegalPage({ params }: Params) {
   const now = new Date();
   const { doc, upcoming, notice } = legalDocAt(found, now, locale);
   // 새 판이 모두에게 적용되기 전에 1,000원 소원지를 파는 동안이다. 지금 본문에는 소원지 기준이 없고 새 결제를 받지 않는다고 적혀 있어 먼저 알린다
-  const wishEarly = upcoming !== null && needsEarlyTerms(now) && wishSale(locale, now) === "open";
+  const wishEarly = needsEarlyTerms(now) && wishSale(locale, now) === "open";
 
   // 열어보기 문장·새 절·접힘 Key 는 KR.ko 판에서만 그린다. 다른 판은 원문 그대로다.
   const edition = editionFor(locale, country);
@@ -173,9 +173,12 @@ export default async function LegalPage({ params }: Params) {
       {wishEarly && (
         <div className="mt-4">
           <p className={`${KR_BODY} font-bold`}>{wishCopy.legal.early}</p>
-          <a href={`#${UPCOMING_VERSION_ANCHOR}`} className={`${KR_LABEL} inline-flex min-h-12 items-center underline underline-offset-4`}>
+          <Link
+            href={localePath(locale, `/legal/${doc.slug}/editions/${WISH_SLIP_TERMS_EFFECTIVE_DATE}`)}
+            className={`${KR_LABEL} inline-flex min-h-12 items-center underline underline-offset-4`}
+          >
             {wishCopy.legal.earlyLink}
-          </a>
+          </Link>
         </div>
       )}
       <p className={`mt-4 ${KR_BODY}`}>{doc.intro}</p>
@@ -243,9 +246,9 @@ export default async function LegalPage({ params }: Params) {
       </Patch>
 
       {upcoming && doc.upcomingLabel && (
-        <OpenAtHash id={UPCOMING_VERSION_ANCHOR}>
+        <div id={UPCOMING_VERSION_ANCHOR}>
           <PreviousVersions label={doc.upcomingLabel} versions={[asApplied(upcoming, { upcoming: true })]} />
-        </OpenAtHash>
+        </div>
       )}
 
       {doc.previousLabel && doc.previous && doc.previous.length > 0 && (

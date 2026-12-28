@@ -13,7 +13,7 @@ import copy from "@/content/wish/copy.ko.json";
 import lines from "@/content/wish/lines.ko.json";
 import { publicPath } from "@/i18n/public-path";
 import { pageContext } from "@/i18n/server";
-import { UPCOMING_VERSION_ANCHOR } from "@/lib/legal";
+import { WISH_SLIP_TERMS_EFFECTIVE_DATE } from "@/lib/legal";
 import { needsEarlyTerms } from "@/lib/wish/product";
 import { isOwnOpenOn, wishSale } from "@/server/wish/switch";
 
@@ -35,15 +35,15 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   return { title: copy.order.title, description: copy.order.intro, robots: { index: false, follow: false } };
 }
 
-/** 아직 적용 전인 새 판을 미리 보는 주소다. `lib/legal.ts` 는 문서 글을 통째로 가져오므로 화면 부품에 두지 않고 여기서 만들어 넘긴다. */
-const upcomingHref = (slug: string) => `${publicPath("ko", `/legal/${slug}`)}#${UPCOMING_VERSION_ANCHOR}`;
+/** 먼저 적용할 새 판만 보이는 주소다. `lib/legal.ts` 는 문서 글을 통째로 가져오므로 화면 부품에 두지 않고 여기서 만들어 넘긴다. */
+const newTermsHref = (slug: string) => publicPath("ko", `/legal/${slug}/editions/${WISH_SLIP_TERMS_EFFECTIVE_DATE}`);
 
 export default async function BellWishPage(props: PageProps): Promise<JSX.Element> {
   const sale = await resolve(props);
   const { pay } = await props.searchParams;
   const back: WishPayReturn = pay === "stopped" || pay === "checking" ? pay : null;
   const { order, refused, closed } = copy;
-  const early = needsEarlyTerms(new Date()) ? { terms: upcomingHref("terms"), refund: upcomingHref("refund"), privacy: upcomingHref("privacy") } : null;
+  const early = needsEarlyTerms(new Date()) ? { terms: newTermsHref("terms"), refund: newTermsHref("refund"), privacy: newTermsHref("privacy") } : null;
   return (
     <ScreenFrame locale="ko" pathname={publicPath("ko", "/bell/wish")} open={[]}>
       {sale === "open" ? (

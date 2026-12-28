@@ -169,11 +169,12 @@ describe("새 판이 적용되기 전에 1,000원 소원지를 파는 동안", (
   it.each(["terms", "refund", "privacy"])("%s 화면의 본문 앞에 새 판을 먼저 적용한다고 적는다. 파는 때와 한국어 화면에만 적는다", async (slug) => {
     for (const [name, value] of Object.entries(PORTONE)) vi.stubEnv(name, value);
     vi.stubEnv("WISH_SALES", "on");
-    for (const at of ["2026-12-30T00:00:00", "2027-01-01T00:00:00", "2027-01-07T23:59:59"]) {
+    for (const at of ["2026-12-28T00:00:00", "2026-12-30T00:00:00", "2027-01-07T23:59:59"]) {
       expect(await said("ko", slug, at), at).toBe(true);
       expect(await said("en", slug, at), at).toBe(false);
     }
-    for (const at of ["2026-12-29T23:59:59", "2027-01-08T00:00:00"]) expect(await said("ko", slug, at), at).toBe(false);
+    expect((await legal("ko", slug, "2026-12-28T00:00:00")).html).toContain(`href="/legal/${slug}/editions/2027-01-08"`);
+    for (const at of ["2026-12-27T23:59:59", "2027-01-08T00:00:00"]) expect(await said("ko", slug, at), at).toBe(false);
     vi.stubEnv("WISH_SALES", "off");
     expect(await said("ko", slug, "2026-12-30T00:00:00")).toBe(false);
   });
