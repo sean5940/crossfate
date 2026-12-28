@@ -12,6 +12,7 @@ import { ACTIVE_PATCH } from "./nav-patch";
  * 메뉴의 링크다. 보던 화면을 다 그린 뒤 가리키는 화면을 통째로 미리 받아 둔다. 받은 것은 5분 동안 쓴다.
  * 서버까지 다녀오는 데 0.2초, 잠든 서버를 깨우면 1초가 걸려서 누른 뒤에 받으면 멈춘 것처럼 보인다.
  * `ahead` 가 거짓이면 미리 받지 않는다. 한 화면에 많은 링크는 이렇게 둔다.
+ * 방문 기록이 이 미리 받기를 보고 사람을 센다(`server/landing/follow.ts`). 메뉴가 미리 받기를 그만두면 사람 수가 0 이 된다.
  */
 export function NavLink({ ahead = true, ...link }: Omit<ComponentProps<typeof Link>, "prefetch"> & { ahead?: boolean }): JSX.Element {
   const settled = useSyncExternalStore(onPageSettled, isPageSettled, () => false);

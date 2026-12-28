@@ -12,6 +12,7 @@ type Env = { LANDING?: LandingSink; LANDING_MODE?: string };
 
 const isLandingHost = (host: string) => host === "crossfate.app";
 const ctx = { waitUntil: () => {} };
+const later = { ...ctx, wait: async () => {} };
 
 function pageRequest(host = "crossfate.app") {
   return landingRequest({
@@ -38,7 +39,7 @@ describe("recordLanding 모드별 쓰기", () => {
   it("off 는 쓰지 않고 prod 는 바인딩이 없으면 아무것도 하지 않는다", () => {
     const ds = capturingLandingDataset();
     const log: string[] = [];
-    const deps = { isLandingHost, log: (line: string) => log.push(line) };
+    const deps = { ...later, isLandingHost, log: (line: string) => log.push(line) };
 
     recordLanding(pageRequest(), htmlResponse(), { ...deps, dataset: ds, mode: "off" });
     recordLanding(pageRequest(), htmlResponse(), { ...deps, dataset: null, mode: "prod" });
@@ -54,6 +55,7 @@ describe("recordLanding 모드별 쓰기", () => {
     const hostCheck = vi.fn(() => false);
 
     recordLanding(pageRequest("crossfate-preview.example.workers.dev"), htmlResponse(), {
+      ...later,
       dataset: null,
       mode: "capture",
       isLandingHost: hostCheck,
@@ -70,6 +72,7 @@ describe("recordLanding 모드별 쓰기", () => {
 
   it("log 가 던져도 recordLanding 은 던지지 않는다", () => {
     const deps = {
+      ...later,
       dataset: throwingLandingDataset(),
       mode: "prod" as const,
       isLandingHost,

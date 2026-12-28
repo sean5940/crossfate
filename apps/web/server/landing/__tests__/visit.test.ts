@@ -22,7 +22,7 @@ const PERSON = {
 const KT = { asn: 4766, asOrganization: "Korea Telecom", country: "KR" };
 const AWS = { asn: 14618, asOrganization: "Amazon.com, Inc.", country: "US" };
 
-/** 운영처럼 바인딩 둘을 준 채 화면 하나를 열고 적힌 줄과 응답을 돌려준다. */
+/** 운영처럼 바인딩 둘을 준 채 화면 하나를 열고 적힌 줄과 응답을 돌려준다. 요청이 바로 뒤따른 것으로 친다(가르는 일은 follow.test.ts). */
 async function open(
   path: string,
   options: { headers?: Record<string, string>; cf?: Record<string, unknown>; landing?: LandingSink; visit?: LandingSink; host?: string; mode?: string } = {},
@@ -30,14 +30,18 @@ async function open(
   const landing = capturingLandingDataset();
   const visit = capturingLandingDataset();
   const log: string[] = [];
+  const marks: string[] = [];
+  const waited: Promise<unknown>[] = [];
   const answer = htmlResponse({ body: "<!doctype html><p>글</p>" });
   const env = { LANDING: options.landing ?? landing, VISIT: options.visit ?? visit, LANDING_MODE: options.mode };
-  const response = await withLanding<typeof env>(async () => answer, { log: (line) => log.push(line) })(
+  const follow = { put: async () => {}, has: async (url: string) => marks.push(url) > 0 };
+  const response = await withLanding<typeof env>(async () => answer, { log: (line) => log.push(line), follow, wait: async () => {} })(
     landingRequest({ url: `https://${options.host ?? "crossfate.app"}${path}`, headers: { ...PERSON, ...options.headers }, cf: options.cf ?? KT }),
     env,
-    { waitUntil: () => {} },
+    { waitUntil: (promise) => void waited.push(promise) },
   );
-  return { landing: landing.points(), visit: visit.points(), log, same: response === answer };
+  await Promise.all(waited);
+  return { landing: landing.points(), visit: visit.points(), log, marks, same: response === answer };
 }
 
 describe("방문 한 줄의 칸", () => {
@@ -103,13 +107,14 @@ describe("적지 않는 값", () => {
     ["/newyear/r/secret_id_42", "/newyear/r/*"],
     ["/santong/s/secret_id_42", "/santong/s/*"],
     ["/ja/santong/result/2026-12-25/secret_id_42", "/ja/santong/result/*"],
-  ])("%s 는 %s 로 적고 IP·쿠키·User-Agent·망은 어디에도 없다", async (path, expected) => {
+  ])("%s 는 %s 로 적고 IP·쿠키·User-Agent·망은 표시 주소와 로그에도 없다", async (path, expected) => {
     for (const cf of [KT, AWS]) {
-      const { visit, landing, log } = await open(`${path}?birth=1990-01-02`, { cf });
+      const { visit, landing, log, marks } = await open(`${path}?birth=1990-01-02`, { cf });
+      expect(marks).toHaveLength(cf === KT ? 1 : 0);
       expect(visit).toHaveLength(1);
       expect(visit[0]?.blobs).toHaveLength(VISIT_BLOB_FIELDS.length);
       expect(visit[0]?.blobs[5]).toBe(expected);
-      const written = JSON.stringify([visit, landing, log]);
+      const written = JSON.stringify([visit, landing, log, marks]);
       for (const word of FORBIDDEN) expect(written, word).not.toContain(word);
     }
   });

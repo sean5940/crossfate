@@ -4,8 +4,10 @@
  */
 import { isProductionHost } from "../../lib/hostPolicy.ts";
 import { type LandingPoint, landingPointFor, toDataPoint } from "../../lib/traffic/landing-classify.ts";
-import { landingDecision } from "./decide.ts";
-import { writeVisit } from "./visit.ts";
+import { isVerifiedBot, LANDING_SKIP_HEADERS, landingDecision } from "./decide.ts";
+import { cacheFollowStore, type FollowStore, pageMarkOf, sourceMarksOf, wasFollowed } from "./follow.ts";
+import { hiddenBotReasonOf } from "./hidden-bot.ts";
+import { isOwnDevice, visitPointFor, writeVisit } from "./visit.ts";
 
 export const LANDING_DATASET_BINDING = "LANDING";
 export const LANDING_DATASET_NAME = "crossfate_landing";
@@ -29,9 +31,14 @@ export interface LandingDeps {
   dataset: LandingSink | null;
   /** 사람과 숨은 봇을 가른 방문 기록이다(visit.ts). prod 모드에서만 쓴다. */
   visits?: LandingSink | null;
+  /** 뒤따른 요청의 표시를 두는 곳이다(follow.ts). 없으면 확인할 길이 없어 사람으로 적지 않는다. */
+  follow?: FollowStore | null;
   mode: LandingMode;
   isLandingHost(host: string): boolean;
   log(line: string): void;
+  /** 응답을 보낸 뒤에도 끝까지 돌 일을 넘긴다. */
+  waitUntil(promise: Promise<unknown>): void;
+  wait(ms: number): Promise<void>;
 }
 
 /** 요청 값은 줄에 싣지 않는다. 로그도 던질 수 있어 감싼다. */
@@ -41,6 +48,59 @@ function logFailure(deps: LandingDeps, line: string): void {
   } catch {
     // 기록 실패가 응답을 막아서는 안 된다.
   }
+}
+
+/**
+ * 화면 안에서 나온 `rsc` 요청이면 그 화면에 표시를 둔다. 동기로 돌고 던지지 않는다.
+ * 앞단도 뒤로 넘기는 요청에 부른다. 두 Worker 가 기본 캐시를 함께 쓰는지 확인하지 못해 저마다 둔다.
+ */
+export function noteFollowed(request: Request, deps: LandingDeps): void {
+  const store = deps.follow ?? null;
+  if (deps.mode !== "prod" || !deps.visits || store === null) return;
+  try {
+    if (request.method !== "GET" || !request.headers.has("rsc")) return;
+    if (!deps.isLandingHost(new URL(request.url).hostname) || isVerifiedBot(request)) return;
+    if (LANDING_SKIP_HEADERS.some((name) => request.headers.has(name)) || isOwnDevice(request.headers.get("cookie"))) return;
+    for (const mark of sourceMarksOf(request)) deps.waitUntil(mark.then((url) => store.put(url)).catch(() => undefined));
+  } catch {
+    // 표시를 못 두면 그 방문을 덜 셀 뿐이다.
+  }
+}
+
+/** 데이터를 아끼는 브라우저다. 메뉴가 미리 받지 않아(lib/page-settled.ts) 뒤따르는 요청이 없다. */
+function savesData(request: Request): boolean {
+  return request.headers.get("save-data")?.trim().toLowerCase() === "on";
+}
+
+/**
+ * 한 방문에 한 줄만 적는다. 머리글로 봇임이 드러나면 바로 적고 나머지는 뒤따른 요청을 기다려 적는다.
+ * 기다린 뒤에는 `request` 를 읽지 않게 두 줄을 미리 만든다.
+ */
+function recordVisit(request: Request, landing: LandingPoint, visits: LandingSink, deps: LandingDeps): void {
+  if (isOwnDevice(request.headers.get("cookie"))) return;
+  const why = hiddenBotReasonOf(request);
+  if (why !== null || savesData(request)) return writeVisit(visitPointFor(request, landing, why), visits);
+
+  const person = visitPointFor(request, landing, null);
+  const pageOnly = visitPointFor(request, landing, "page_only");
+  const store = deps.follow ?? null;
+  if (store === null) return writeVisit(pageOnly, visits);
+
+  const mark = pageMarkOf(request);
+  const settle = async (): Promise<void> => {
+    let followed = false;
+    try {
+      followed = await wasFollowed(store, mark, deps.wait);
+    } catch {
+      logFailure(deps, "visit_follow_failed");
+    }
+    try {
+      writeVisit(followed ? person : pageOnly, visits);
+    } catch {
+      logFailure(deps, "visit_write_failed");
+    }
+  };
+  deps.waitUntil(settle());
 }
 
 /**
@@ -72,48 +132,53 @@ export function recordLanding(request: Request, response: Response, deps: Landin
 
   if (deps.mode !== "prod" || point === null || visits === null) return;
   try {
-    writeVisit(request, point, visits);
+    recordVisit(request, point, visits, deps);
   } catch {
     logFailure(deps, "visit_write_failed");
   }
 }
 
-export type FetchHandler<E> = (
-  request: Request,
-  env: E,
-  ctx: { waitUntil(p: Promise<unknown>): void },
-) => Promise<Response>;
+type LandingCtx = { waitUntil(p: Promise<unknown>): void };
+type LandingEnv = { LANDING?: LandingSink; VISIT?: LandingSink; LANDING_MODE?: string };
+
+export type FetchHandler<E> = (request: Request, env: E, ctx: LandingCtx) => Promise<Response>;
+
+export function landingDepsOf(env: LandingEnv, ctx: LandingCtx, overrides?: Partial<LandingDeps>): LandingDeps {
+  return {
+    dataset: overrides?.dataset !== undefined ? overrides.dataset : (env.LANDING ?? null),
+    visits: overrides?.visits !== undefined ? overrides.visits : (env.VISIT ?? null),
+    follow: overrides?.follow !== undefined ? overrides.follow : cacheFollowStore(),
+    mode: overrides?.mode ?? landingModeOf(env.LANDING_MODE),
+    isLandingHost: overrides?.isLandingHost ?? isProductionHost,
+    log: overrides?.log ?? ((line) => console.log(line)),
+    waitUntil: overrides?.waitUntil ?? ((promise) => ctx.waitUntil(promise)),
+    wait: overrides?.wait ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms))),
+  };
+}
 
 /** 안쪽 처리기의 응답을 같은 객체로 돌려준다. */
-export function withLanding<E extends { LANDING?: LandingSink; VISIT?: LandingSink; LANDING_MODE?: string }>(
-  inner: FetchHandler<E>,
-  overrides?: Partial<LandingDeps>,
-): FetchHandler<E> {
+export function withLanding<E extends LandingEnv>(inner: FetchHandler<E>, overrides?: Partial<LandingDeps>): FetchHandler<E> {
   let modeInvalidLogged = false;
 
   return async (request, env, ctx) => {
+    const deps = landingDepsOf(env, ctx, overrides);
+    // 응답을 만드는 데 걸리는 시간만큼 표시가 늦어지지 않게 먼저 시작한다.
+    noteFollowed(request, deps);
     const response = await inner(request, env, ctx);
-    const log = overrides?.log ?? ((line: string) => console.log(line));
 
     if (overrides?.mode === undefined && !modeInvalidLogged) {
       const raw = env.LANDING_MODE;
       if (landingModeOf(raw) === "off" && raw !== "off") {
         modeInvalidLogged = true;
         try {
-          log("landing_mode_invalid");
+          deps.log("landing_mode_invalid");
         } catch {
           // 로그 실패가 응답을 막아서는 안 된다.
         }
       }
     }
 
-    recordLanding(request, response, {
-      dataset: overrides?.dataset !== undefined ? overrides.dataset : (env.LANDING ?? null),
-      visits: overrides?.visits !== undefined ? overrides.visits : (env.VISIT ?? null),
-      mode: overrides?.mode ?? landingModeOf(env.LANDING_MODE),
-      isLandingHost: overrides?.isLandingHost ?? isProductionHost,
-      log,
-    });
+    recordLanding(request, response, deps);
     return response;
   };
 }

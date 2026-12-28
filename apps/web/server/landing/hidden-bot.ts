@@ -5,7 +5,10 @@
  * 한글 주석은 배열과 정규식 안에 두지 않는다. 묶음에 그대로 남아 서버 메모리를 두 배로 쓴다.
  */
 
-/** 위에서부터 먼저 맞는 것을 쓴다. 이름은 기록에 그대로 남으므로 바꾸지 않는다. */
+/**
+ * 위에서부터 먼저 맞는 것을 쓴다. 이름은 기록에 그대로 남으므로 바꾸지 않는다.
+ * 마지막의 `page_only` 는 머리글로 정하지 않는다. 화면을 준 뒤 뒤따른 요청이 없을 때 landing-fetch.ts 가 붙인다.
+ */
 export const HIDDEN_BOT_REASONS = [
   "tool",
   "not_page_open",
@@ -13,6 +16,7 @@ export const HIDDEN_BOT_REASONS = [
   "no_browser_marks",
   "no_language",
   "fake_chrome",
+  "page_only",
 ] as const;
 export type HiddenBotReason = (typeof HIDDEN_BOT_REASONS)[number];
 
@@ -124,7 +128,7 @@ function shouldSendBrands(userAgent: string, hasFetchMarks: boolean): boolean {
   return Number(chrome[1]) >= 89 || !hasFetchMarks;
 }
 
-/** 이름을 숨긴 봇이면 까닭 하나를, 사람의 브라우저로 보이면 null 을 낸다. */
+/** 머리글로 봇임이 드러나면 까닭 하나를, 사람의 브라우저로 보이면 null 을 낸다. */
 export function hiddenBotReasonOf(request: Request): HiddenBotReason | null {
   const { headers } = request;
   const userAgent = headers.get("user-agent") ?? "";
