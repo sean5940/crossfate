@@ -2,7 +2,9 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { TAEKIL_REASON_TEMPLATES } from "../../manse-texts";
-import { pickTaekil, taekilMonthOptions, type TaekilPurpose } from "../pick";
+import { computeManseTable } from "../../manse/table";
+import { STEMS } from "../../saju/ganzhi";
+import { isFavoredStem, pickTaekil, TAEKIL_MAX_PICKS, taekilMonthOptions, type TaekilPurpose } from "../pick";
 
 // 한 해 음력을 처음 계산할 때 시간이 걸린다.
 vi.setConfig({ testTimeout: 60_000 });
@@ -28,6 +30,30 @@ describe("택일", () => {
     ["opening", ["2027-02-06", "2027-02-16", "2027-02-26", "2027-02-08", "2027-02-09"]],
   ] as const)("%s 는 손 없는 날을 먼저, 그다음 이른 날을 다섯까지 고른다", (purpose, dates) => {
     expect(monthOf(GAP_DAY, purpose, "2027-02").picks.map((pick) => pick.date)).toEqual(dates);
+  });
+
+  it("열 일간과 열 천간의 이사 짝이 손으로 푼 표와 같다", () => {
+    const favored = Object.fromEntries(STEMS.map((mine) => [mine, STEMS.filter((day) => isFavoredStem("move", mine, day)).join("")]));
+    // 식신은 내가 낳는 같은 음양, 정재는 내가 이기는 다른 음양, 편인과 정인은 나를 낳는 두 글자다.
+    expect(favored).toEqual({
+      갑: "병기임계", 을: "정무임계", 병: "갑을무신", 정: "갑을기경", 무: "병정경계",
+      기: "병정신임", 경: "을무기임", 신: "갑무기계", 임: "갑정경신", 계: "을병경신",
+    });
+  });
+
+  it("이사 날은 일간과 맞는 손 없는 날을 앞에서 다섯까지 고른 것이다", () => {
+    const seen = new Set<string>();
+    for (const input of TEN_DAY_MASTERS) {
+      const table = computeManseTable(input);
+      if (!table.ok) throw new Error(table.error);
+      seen.add(table.dayMaster);
+      for (const month of ["2026-12", ...MONTHS]) {
+        const { days, picks } = monthOf(input, "move", month);
+        const fits = days.filter(({ sonFree, iljin }) => sonFree && isFavoredStem("move", table.dayMaster, iljin.stem));
+        expect(picks.map(({ date }) => date), `${table.dayMaster} ${month}`).toEqual(fits.slice(0, TAEKIL_MAX_PICKS).map(({ date }) => date));
+      }
+    }
+    expect(seen.size).toBe(10);
   });
 
   it("손 없는 날과 아닌 날에 다른 까닭을 단다", () => {

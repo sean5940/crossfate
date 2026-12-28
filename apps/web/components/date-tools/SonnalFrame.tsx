@@ -1,9 +1,10 @@
 // 손 없는 날 쪽 둘이 함께 쓰는 틀과 글이다. 서버가 다 그리고 브라우저 코드는 없다.
 import type { JSX, ReactNode } from "react";
 
-import { KR_BODY, KR_BRAND, KR_DISPLAY } from "@/components/newyear/kr-ui";
+import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_LABEL } from "@/components/newyear/kr-ui";
 import { Button } from "@/components/ui/Button";
 import { frameCopy } from "@/components/ui/frame-copy";
+import { HeadingText } from "@/components/ui/HeadingText";
 import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
@@ -69,7 +70,16 @@ export function SonnalFrame({
   );
 }
 
-/** 손 없는 날이 무엇인지와 택일로 가는 버튼이다. */
+/**
+ * 2026-12-28 에 열어 확인한 자료다. 앞의 것은 손의 뜻과 음력 끝수 9·0, 이사와 혼례에 이날을 고르던 풍속을 적었고
+ * 뒤의 것은 이사 날을 일진을 보고 정하던 풍속을 적었다.
+ */
+const SOURCES = [
+  { id: "sonnal", href: "https://folkency.nfm.go.kr/topic/detail/8421" },
+  { id: "iljin", href: "https://encykorea.aks.ac.kr/Article/E0047325" },
+] as const;
+
+/** 손 없는 날이 무엇인지와 읽은 자료, 택일로 가는 버튼이다. */
 export function SonnalGuide({ locale }: { locale: AppLocale }): JSX.Element {
   const { sonnal } = dateToolCopy(locale);
   return (
@@ -82,6 +92,24 @@ export function SonnalGuide({ locale }: { locale: AppLocale }): JSX.Element {
           </p>
           <p className={`${KR_BODY} mt-3`}>{sonnal.about}</p>
           {sonnal.lunarNote === "" ? null : <p className={`${KR_BODY} mt-3`}>{sonnal.lunarNote}</p>}
+          <h3 className={`${KR_LABEL} mt-4 font-bold!`}>{sonnal.sourcesTitle}</h3>
+          <ul className={KR_CAPTION}>
+            {SOURCES.map(({ id, href }) => (
+              <li key={id}>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-ux-key={dateToolKey("taekil", "sonnal_source")}
+                  className="inline-flex min-h-11 items-center underline underline-offset-4"
+                >
+                  <span className="min-w-0 wrap-break-word">
+                    <HeadingText text={sonnal.sourceNames[id]} locale={locale} />
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </Patch>
       </PatchGrid>
       <div className="space-y-3">
