@@ -210,6 +210,8 @@ superseded-by: null
   - 서비스 이름은 화면에 나오는 대로 쓴다. 한국어는 "교차운세", 영어는 "Crossfate" 다(`apps/web/i18n/en/ui.json` 의 `brand`).
   - 출생 장소는 선택 입력이다. 장소가 없으면 서울 좌표와 시간대로 계산한다(`apps/web/lib/parse.ts` 의 `SEOUL`). "장소가 있어야 계산된다"고 쓰지 않는다.
   - 태국 점성술은 태어난 요일에서 출발한다. 수요일을 낮과 밤으로 나눠 여덟 요일로 본다(`packages/engines/src/thai/data.ts`).
+- 해설 글 본문은 여섯 가지 블록(`heading`·`paragraph`·`compare`·`table`·`link`·`sources`)으로 쓴다(`apps/web/server/guides/guide-types.ts`). 표는 네 열까지이고 줄마다 칸 수가 머리와 같다. `link` 의 `to` 는 공개 쪽 등록표의 열쇠다. 그 언어에 쪽이 없으면 링크가 그려지지 않으니 글은 링크 없이도 뜻이 통하게 쓴다. `sources` 는 글마다 하나이고 맨 끝이다. `guide-validate.ts` 와 그 시험이 막는다.
+- 해설 글 목록 아래의 주제 묶음은 `apps/web/server/guides/guide-topics.ts` 에 등록표 열쇠로 적는다. 설명은 그 쪽이 이미 쓰는 글에서 가져온다.
 
 ### 문구 파일 위치
 
