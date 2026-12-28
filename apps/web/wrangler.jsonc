@@ -50,9 +50,11 @@
   // 외부 문서 요청마다 착지 한 건(일곱 칸)을 쓰는 Analytics Engine(server/landing/landing-fetch.ts).
   // LANDING_MODE 는 vars 에 박지 않고 대시보드나 배포 때 넣는다. 개발 서버(env.dev)에는 두지 않는다.
   // CRAWL 에는 검색 로봇이 읽어 간 공개 쪽을 따로 적는다(server/landing/crawl.ts). 사람의 요청은 적지 않는다.
+  // VISIT 에는 착지 한 건마다 사람인지 이름을 숨긴 봇인지 적는다(server/landing/visit.ts).
   "analytics_engine_datasets": [
     { "binding": "LANDING", "dataset": "crossfate_landing" },
-    { "binding": "CRAWL", "dataset": "crossfate_crawl" }
+    { "binding": "CRAWL", "dataset": "crossfate_crawl" },
+    { "binding": "VISIT", "dataset": "crossfate_visit" }
   ],
   // 종 만들기와 소원지 걸기를 접속 주소마다 1분에 60번까지만 받는다(server/bell/guard.ts).
   // PRAY_GUARD 는 같이 빌기를 접속 주소와 종이 한 장마다 1분에 5번까지만 받는다.

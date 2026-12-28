@@ -33,6 +33,7 @@ function world(table: FrontTable = TABLE, options: { back?: (request: Request) =
   const toBack: Request[] = [];
   const landing: unknown[] = [];
   const crawl: unknown[] = [];
+  const visit: { blobs?: string[] }[] = [];
   const pending: Promise<unknown>[] = [];
   const back =
     options.back ??
@@ -56,6 +57,7 @@ function world(table: FrontTable = TABLE, options: { back?: (request: Request) =
     },
     LANDING: { writeDataPoint: (point) => void landing.push(point) },
     CRAWL: { writeDataPoint: (point) => void crawl.push(point) },
+    VISIT: { writeDataPoint: (point) => void visit.push(point) },
   };
   const target = createFront(table, () => now);
   const ask = async (path: string, init: RequestInit = {}, country: string | undefined = "KR") => {
@@ -66,7 +68,7 @@ function world(table: FrontTable = TABLE, options: { back?: (request: Request) =
     await Promise.all(pending.splice(0));
     return { request, response, text, front: response.headers.get(FRONT_HEADER) };
   };
-  return { ask, env, toBack, landing, crawl, tick: (ms: number) => void (now += ms) };
+  return { ask, env, toBack, landing, crawl, visit, tick: (ms: number) => void (now += ms) };
 }
 
 const pagesAsked = (requests: readonly Request[]) => requests.filter((request) => !request.url.endsWith("/api/snap-key"));
@@ -92,6 +94,7 @@ describe("꺼진 앞단", () => {
     expect(mark).toBe("off");
     expect(text).toBe("뒤가 그린 글");
     expect(w.landing).toHaveLength(0);
+    expect(w.visit).toHaveLength(0);
     expect(w.crawl).toHaveLength(0);
   });
 
@@ -138,6 +141,27 @@ describe("켜진 앞단이 저장본을 내는 요청", () => {
     expect(response.headers.has("x-robots-tag")).toBe(false);
     expect(pagesAsked(w.toBack)).toHaveLength(0);
     expect(w.landing).toHaveLength(1);
+    expect(w.visit).toHaveLength(1);
+  });
+
+  // 나라 칸은 보지 않는다. Node 의 Request 는 복사할 때 cf 를 잃지만 workerd 는 남긴다.
+  it("방문에 사람인지와 화면 주소를 적는다", async () => {
+    const w = world();
+    const headers = {
+      "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Mobile/15E148 Safari/604.1",
+      "accept-language": "ko-KR",
+      "sec-fetch-mode": "navigate",
+      "sec-fetch-dest": "document",
+    };
+    expect((await w.ask("/guides", { headers })).front).toBe("hit");
+    expect(w.visit[0]?.blobs?.slice(0, 6)).toEqual(["person", "", "unknown", "guides", "ko", "/guides"]);
+  });
+
+  it("운영자 기기에도 저장본을 내고 방문만 적지 않는다", async () => {
+    const w = world();
+    expect((await w.ask("/guides", { headers: { cookie: "visit_mine=1; cf_locale=ko" } })).front).toBe("hit");
+    expect(w.landing).toHaveLength(1);
+    expect(w.visit).toHaveLength(0);
   });
 
   it("모양을 넣은 글은 사람이 여는 브라우저에만 준다", async () => {
@@ -228,6 +252,9 @@ describe("켜진 앞단이 넘기는 요청", () => {
     ["/santong/result/2027-01-12/3", {}, "page"],
     ["/santong/s/abc123", {}, "page"],
     ["/omikuji/s/abc123", {}, "page"],
+    // 쿠키를 두는 주소다. 저장본으로 답하면 쿠키가 가지 않는다.
+    ["/api/visit/mine", {}, "page"],
+    ["/api/visit/mine?off=1", {}, "page"],
     ["/bell/wish", {}, "page"],
     ["/bell/wish?pay=ready", {}, "page"],
     ["/wish/AbCdEf0123456789", {}, "page"],
