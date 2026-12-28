@@ -292,6 +292,9 @@
   "iljinNow": {
     "title": "Today's sign",
     "note": "This is today's date in Korea. It moves on at midnight Korean time.",
+    "stemsTitle": "Today for every Day Master",
+    "stemsLead": "The same day reads differently for each Day Master, the first sign of the day you were born. Not sure which one is yours? Enter your birth date above.",
+    "stemsMeaning": "What do {first} and {second} mean?",
     "weekTitle": "This week's iljin",
     "weekLead": "An iljin is the stem and branch given to a day. The same pair comes back every sixty days.",
     "date": "Date",

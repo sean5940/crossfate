@@ -292,6 +292,9 @@
   "iljinNow": {
     "title": "Can chi của hôm nay",
     "note": "Đây là hôm nay theo giờ Hàn Quốc. Qua nửa đêm giờ Hàn Quốc sẽ chuyển sang ngày sau.",
+    "stemsTitle": "Hôm nay theo từng Nhật Chủ",
+    "stemsLead": "Cùng một ngày nhưng mỗi Nhật Chủ đọc một khác. Nhật Chủ là chữ đầu trong can chi của ngày sinh. Nếu chưa biết, hãy nhập ngày sinh ở trên.",
+    "stemsMeaning": "Xem ý nghĩa của {first}, {second}",
     "weekTitle": "Can chi tuần này",
     "weekLead": "Can chi của ngày (iljin) gồm một thiên can và một địa chi. Cứ sáu mươi ngày lại gặp cặp chữ cũ.",
     "date": "Ngày",

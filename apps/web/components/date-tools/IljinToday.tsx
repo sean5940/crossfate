@@ -3,11 +3,17 @@ import { Fragment, type JSX } from "react";
 
 import type { DateKey } from "@crossfate/engines/date-tools";
 
-import { KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
+import { Button } from "@/components/ui/Button";
+import { HeadingText } from "@/components/ui/HeadingText";
 import { dateToolCopy, dateToolScreenCopy, type DateToolScreenCopy } from "@/content/date-tools";
+import { stemIdOf } from "@/content/date-tools/codes";
+import { manseDayCopy } from "@/content/date-tools/manse/day";
 import type { AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
+import { dateToolHref } from "@/lib/date-tools/entries";
 import { iljinOf, iljinWeek, type IljinDay } from "@/server/date-tools/first-look";
+import { iljinByStem } from "@/server/date-tools/iljin-stems";
 
 import { dateToolKey, dateWords, iljinDayText, lunarText, pillarText, standalone } from "./messages";
 import { hanjaNamed, soundOf, spelledOut } from "./PillarTable";
@@ -15,6 +21,9 @@ import { TABLE, TABLE_CELL, TABLE_HEAD } from "./table-ui";
 import { elementOf, glyphOf, WoodType, type GanjiLetter } from "./WoodType";
 
 const key = (name: string) => dateToolKey("iljin", name);
+
+/** 결과를 기다리거나 결과가 나오면 자리를 비운다. */
+const RECEDES = "group-has-[[data-status=loading]]/tool:hidden group-has-[[data-status=result]]/tool:hidden";
 
 function Letters({ copy, pillar }: { copy: DateToolScreenCopy; pillar: IljinDay["pillar"] }) {
   const letters: readonly GanjiLetter[] = [{ stem: pillar.stem }, { branch: pillar.branch }];
@@ -42,7 +51,7 @@ export function IljinToday({ locale, today, className = "" }: { locale: AppLocal
   return (
     <section
       aria-labelledby="iljin-now"
-      className={`min-w-0 group-has-[[data-status=loading]]/tool:hidden group-has-[[data-status=result]]/tool:hidden ${className}`}
+      className={`min-w-0 ${RECEDES} ${className}`}
     >
       <h2 id="iljin-now" className={KR_HEADLINE}>
         {words.title}
@@ -75,6 +84,48 @@ export function IljinToday({ locale, today, className = "" }: { locale: AppLocal
       <p data-ux-key={key("now_note")} className={`${KR_CAPTION} mt-2 text-(--kr-text-muted)`}>
         {words.note}
       </p>
+    </section>
+  );
+}
+
+/**
+ * 일간 열 가지마다 오늘 읽을 글이다. 내 일간을 아는 사람은 생년월일을 넣지 않고 바로 찾아 읽는다.
+ * 결과 화면은 오늘 말고 다른 날도 고를 수 있어, 결과가 나오면 물러난다.
+ */
+export function IljinByStem({ locale, today }: { locale: AppLocale; today: DateKey }): JSX.Element {
+  const copy = dateToolScreenCopy(locale);
+  const words = dateToolCopy(locale).iljinNow;
+  const { stems } = manseDayCopy(locale);
+  return (
+    <section aria-labelledby="iljin-stems" className={`min-w-0 ${RECEDES}`}>
+      <h2 id="iljin-stems" className={KR_HEADLINE}>
+        <HeadingText text={words.stemsTitle} locale={locale} />
+      </h2>
+      <p className={`${KR_LABEL} mt-1 mb-3`}>
+        <HeadingText text={words.stemsLead} locale={locale} />
+      </p>
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-[2px] bg-(--kr-seam-line) p-[2px] min-[840px]:grid-cols-2">
+        {iljinByStem(locale, today).map(({ stem, text }) => (
+          <li key={stem} data-ux-key={key("stem_row")} className="bg-(--kr-saemosi) p-4 dark:bg-(--kr-ottchil-raised)">
+            <h3 className={`${KR_LABEL} flex flex-wrap items-center gap-x-2 font-bold!`}>
+              {hanjaNamed(copy) ? null : (
+                <span aria-hidden="true" lang="zh-Hant" className="font-[family-name:var(--kr-font-ganji)] text-[22px] leading-[28px]">
+                  {glyphOf({ stem })}
+                </span>
+              )}
+              <span>
+                <HeadingText text={stems[stemIdOf(stem)].label} locale={locale} />
+              </span>
+            </h3>
+            <p className={`${KR_BODY} mt-1`}>
+              <HeadingText text={text} locale={locale} />
+            </p>
+          </li>
+        ))}
+      </ul>
+      <Button variant="link" href={`${dateToolHref("manse", locale)}#manse-ten-gods`} uxKey={key("stems_meaning")} className="mt-2">
+        {fmt(words.stemsMeaning, { first: copy.names.tenGods.식신, second: copy.names.tenGods.편인 })}
+      </Button>
     </section>
   );
 }
