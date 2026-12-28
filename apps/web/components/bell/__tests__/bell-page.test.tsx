@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import BellPage, { generateMetadata } from "@/app/[locale]/bell/page";
 import { BellEntry } from "@/components/bell/BellEntry";
 import { bellPassUrl, bellWishUrl } from "@/components/bell/BellShare";
-import { bellCopy, bellPaperCopy, bellReading, bellWishCopy, type BellWishCopy } from "@/content/bell";
+import { CEREMONY_READING_ID, bellCopy, bellPaperCopy, bellReading, bellWishCopy, type BellWishCopy } from "@/content/bell";
 import { BELL_LOCALES } from "@/i18n/bell-locales";
 import type { AppLocale } from "@/i18n/config";
 
@@ -58,7 +58,9 @@ describe("종 쪽을 서버가 그린 모습", () => {
     expect(bell?.className).not.toContain("opacity-0");
     expect(page.querySelectorAll('[data-ux-key="ux.bell.01.strike"]')).toHaveLength(1);
     const headings = async () => text(await screen(locale), "h2");
-    const under = ({ line, about }: Pick<BellWishCopy, "about"> & { line: { heading: string } }) => [line.heading, about.title, ...bellReading(locale).map(({ title }) => title)];
+    const titles = (ceremony: boolean) => bellReading(locale).filter(({ id }) => (id === CEREMONY_READING_ID) === ceremony).map(({ title }) => title);
+    // 올해 타종 안내는 소원줄 바로 아래에 있고 나머지 읽을거리는 맨 아래에 있다
+    const under = ({ line, about }: Pick<BellWishCopy, "about"> & { line: { heading: string } }) => [line.heading, ...titles(true), about.title, ...titles(false)];
     expect(await headings()).toEqual(under(bellPaperCopy(locale)));
     vi.stubEnv("BELL_WISH_LINE", "on");
     expect(await headings()).toEqual(under(bellWishCopy(locale)));
@@ -93,7 +95,8 @@ describe.each([
   it.each(BELL_LOCALES)("%s: 자바스크립트가 없어도 열두 소원과 설명을 읽는다", async (locale) => {
     const { wishes, about, hang } = copyOf(locale);
     const page = await screen(locale);
-    expect(text(page, "article li").slice(0, 12)).toEqual(wishes);
+    const wishList = [...page.querySelectorAll("article")].find((e) => e.querySelector("h2")?.textContent?.trim() === about.title);
+    expect([...(wishList?.querySelectorAll("li") ?? [])].map((e) => e.textContent?.trim())).toEqual(wishes);
     expect(page.body.textContent).toContain(about.body);
     expect(page.body.textContent).toContain(hang.disclaimer);
   });

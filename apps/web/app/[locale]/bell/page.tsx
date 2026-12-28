@@ -10,7 +10,7 @@ import { connection } from "next/server";
 import type { JSX } from "react";
 
 import { BellPlay } from "@/components/bell/BellPlay";
-import { BellReading } from "@/components/bell/BellReading";
+import { BellReading, ReadingPatches } from "@/components/bell/BellReading";
 import { WishAbout } from "@/components/bell/WishAbout";
 import { WishBoard } from "@/components/bell/WishBoard";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
@@ -87,7 +87,9 @@ export default async function BellPage(props: PageProps): Promise<JSX.Element> {
   const kakaoKey = locale === "ko" ? kakaoJsKey() : null;
   const copy = screenMessages(bellCopy(locale));
   const ld = webPageJsonLdBlock(findPublicPage("bell"), locale, copy.seo.description);
-  const reading = bellReading(locale).filter(({ id }) => id !== CEREMONY_READING_ID || isCeremonyAhead(now));
+  const reading = bellReading(locale);
+  // 제야의 종을 찾아온 사람은 올해 타종이 언제인지부터 묻는다. 행사가 끝날 때까지만 소원줄 바로 아래에 둔다.
+  const ceremony = isCeremonyAhead(now) ? reading.filter(({ id }) => id === CEREMONY_READING_ID) : [];
   const sale = wishSale(locale, now);
   const { line, pray, report, closed } = paidWish;
 
@@ -110,21 +112,24 @@ export default async function BellPage(props: PageProps): Promise<JSX.Element> {
           wishDoor={wish?.door}
         />
         {wish === null ? null : (
+          <WishBoard
+            view={wish}
+            shareCopy={copy.share}
+            locale={locale}
+            pageUrl={pageUrl}
+            kakaoKey={kakaoKey}
+            {...(sale === "open" ? { offer: paidWish.offer } : {})}
+            {...(sale !== "before" && now < WISH_LINE_END ? { prayLine: <PrayLine copy={{ line, pray, report, closed: { down: closed.down } }} /> } : {})}
+          />
+        )}
+        <ReadingPatches items={ceremony} copy={copy.reading} />
+        {wish === null ? null : (
           <>
-            <WishBoard
-              view={wish}
-              shareCopy={copy.share}
-              locale={locale}
-              pageUrl={pageUrl}
-              kakaoKey={kakaoKey}
-              {...(sale === "open" ? { offer: paidWish.offer } : {})}
-              {...(sale !== "before" && now < WISH_LINE_END ? { prayLine: <PrayLine copy={{ line, pray, report, closed: { down: closed.down } }} /> } : {})}
-            />
             <WishAbout copy={wish.copy} />
             {sale === "open" ? <WishFaq copy={paidWish.faq} write={paidWish.offer.write} /> : null}
           </>
         )}
-        <BellReading items={reading} copy={copy.reading} />
+        <BellReading items={reading.filter(({ id }) => id !== CEREMONY_READING_ID)} copy={copy.reading} />
       </ScreenFrame>
     </>
   );
