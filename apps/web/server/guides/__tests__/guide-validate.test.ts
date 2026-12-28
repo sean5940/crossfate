@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { getGuideArticles } from "../guide-source";
-import type { GuideArticle } from "../guide-types";
+import type { GuideArticle, GuideBlock } from "../guide-types";
 import { validateGuideArticles } from "../guide-validate";
 
 function article(overrides: Partial<GuideArticle> = {}): GuideArticle {
@@ -96,5 +96,46 @@ describe("글 출처 검사", () => {
       "ko/sample-guide: compare 행에 빈 칸이 있음",
       "ko/sample-guide: compare 블록이 두 개 이상임",
     ]);
+  });
+
+  /** 문단 하나 뒤에 블록을 붙인 글의 문제를 낸다. */
+  const problemsWith = (...blocks: GuideBlock[]) =>
+    validateGuideArticles([article({ body: [{ kind: "paragraph", text: "본문" }, ...blocks] })]).map((line) => line.replace("ko/sample-guide: ", ""));
+  const table = (head: string[], ...rows: string[][]): GuideBlock => ({ kind: "table", caption: "표 제목", head, rows });
+  const sources: GuideBlock = { kind: "sources", items: [{ text: "자료", href: "https://example.com/a" }, { text: "종이책" }] };
+
+  it("칸이 맞는 표와 링크와 맨 끝의 자료 목록은 통과한다", () => {
+    expect(problemsWith(table(["가", "나"], ["1", "2"]), { kind: "link", to: "method", text: "계산 방법" }, sources)).toEqual([]);
+    expect(problemsWith(table(["가", "나", "다", "라"], ["1", "2", "3", "4"]))).toEqual([]);
+  });
+
+  it("표의 칸 수가 머리와 다르거나 빈 칸이 있으면 문제로 알린다", () => {
+    expect(problemsWith(table(["가", "나"], ["1", "2"], ["1"], ["1", "2", "3"]))).toEqual([
+      "table 2번째 줄의 칸 수가 머리와 다름(1 / 2)",
+      "table 3번째 줄의 칸 수가 머리와 다름(3 / 2)",
+    ]);
+    expect(problemsWith(table(["가", "나"], ["1", " "]))).toEqual(["table 에 빈 칸이 있음"]);
+    expect(problemsWith(table(["가", ""], ["1", "2"]))).toEqual(["table 에 빈 칸이 있음"]);
+  });
+
+  it("표의 열이 넷을 넘거나 줄이나 제목이 없으면 문제로 알린다", () => {
+    expect(problemsWith(table(["가", "나", "다", "라", "마"], ["1", "2", "3", "4", "5"]))).toEqual(["table 열이 4개를 넘음"]);
+    expect(problemsWith(table(["가", "나"]))).toEqual(["table 에 줄이 없음"]);
+    expect(problemsWith({ kind: "table", caption: " ", head: ["가", "나"], rows: [["1", "2"]] })).toEqual(["table 제목이 비어 있음"]);
+  });
+
+  it("자료 목록이 둘이거나 맨 끝이 아니거나 주소가 이상하면 문제로 알린다", () => {
+    expect(problemsWith(sources, { kind: "paragraph", text: "뒤 문단" })).toEqual(["sources 블록이 본문의 맨 끝이 아님"]);
+    expect(problemsWith(sources, sources)).toEqual(["sources 블록이 두 개 이상임", "sources 블록이 본문의 맨 끝이 아님"]);
+    expect(problemsWith({ kind: "sources", items: [] })).toEqual(["sources 에 자료가 없음"]);
+    expect(problemsWith({ kind: "sources", items: [{ text: "" }, { text: "자료", href: "/lunar" }] })).toEqual([
+      "sources 에 이름이 빈 자료가 있음",
+      "sources 주소가 http 주소가 아님(/lunar)",
+    ]);
+  });
+
+  it("링크의 빈 칸과 번역 자료에 잘못 적은 종류 이름을 문제로 알린다", () => {
+    expect(problemsWith({ kind: "link", to: "", text: " " })).toEqual(["link 의 쪽 열쇠가 비어 있음", "link 텍스트가 비어 있음"]);
+    expect(problemsWith({ kind: "tabel" } as unknown as GuideBlock)).toEqual(["모르는 블록 종류(tabel)"]);
   });
 });

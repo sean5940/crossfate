@@ -1,5 +1,5 @@
 // 글 출처 검사. 규칙은 타입·픽스처·인수 테스트에서 도출했다(ADR-0010 2절 원문과 다르면 원문이 이긴다).
-import { GUIDE_SLUG_PATTERN, isGuideLang, type GuideArticle } from "./guide-types";
+import { GUIDE_SLUG_PATTERN, isGuideLang, type GuideArticle, type GuideBlock } from "./guide-types";
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -14,6 +14,55 @@ function isCalendarDate(raw: string): boolean {
 
 function blank(text: string): boolean {
   return text.trim() === "";
+}
+
+/** 휴대폰 폭에서 글이 읽히는 열 수의 끝이다. */
+const TABLE_MAX_COLUMNS = 4;
+
+function tableProblems({ caption, head, rows }: Extract<GuideBlock, { kind: "table" }>): readonly string[] {
+  const problems: string[] = [];
+  if (blank(caption)) problems.push("table 제목이 비어 있음");
+  if (head.length < 2) problems.push("table 열이 둘보다 적음");
+  if (head.length > TABLE_MAX_COLUMNS) problems.push(`table 열이 ${TABLE_MAX_COLUMNS}개를 넘음`);
+  if (rows.length === 0) problems.push("table 에 줄이 없음");
+  rows.forEach((row, index) => {
+    if (row.length !== head.length) problems.push(`table ${index + 1}번째 줄의 칸 수가 머리와 다름(${row.length} / ${head.length})`);
+  });
+  if ([head, ...rows].some((cells) => cells.some(blank))) problems.push("table 에 빈 칸이 있음");
+  return problems;
+}
+
+function sourcesProblems({ items }: Extract<GuideBlock, { kind: "sources" }>): readonly string[] {
+  const problems: string[] = [];
+  if (items.length === 0) problems.push("sources 에 자료가 없음");
+  if (items.some(({ text }) => blank(text))) problems.push("sources 에 이름이 빈 자료가 있음");
+  for (const { href } of items) {
+    if (href !== undefined && !(/^https?:\/\//.test(href) && URL.canParse(href))) problems.push(`sources 주소가 http 주소가 아님(${href})`);
+  }
+  return problems;
+}
+
+function blockProblems(block: GuideBlock): readonly string[] {
+  switch (block.kind) {
+    case "table":
+      return tableProblems(block);
+    case "sources":
+      return sourcesProblems(block);
+    case "compare": {
+      const problems: string[] = [];
+      if (block.rows.length === 0) problems.push("compare 블록에 행이 없음");
+      if (block.rows.some((r) => blank(r.system) || blank(r.basedOn) || blank(r.looksAt))) problems.push("compare 행에 빈 칸이 있음");
+      return problems;
+    }
+    case "link":
+      return [...(blank(block.to) ? ["link 의 쪽 열쇠가 비어 있음"] : []), ...(blank(block.text) ? ["link 텍스트가 비어 있음"] : [])];
+    case "heading":
+    case "paragraph":
+      return blank(block.text) ? [`${block.kind} 텍스트가 비어 있음`] : [];
+    default:
+      // 번역 자료는 JSON 이라 타입 검사가 종류 이름의 오타를 잡지 못한다.
+      return [`모르는 블록 종류(${String((block as { kind: unknown }).kind)})`];
+  }
 }
 
 export function validateGuideArticles(articles: readonly GuideArticle[]): readonly string[] {
@@ -52,17 +101,10 @@ export function validateGuideArticles(articles: readonly GuideArticle[]): readon
     seenSummaries.add(summaryKey);
 
     if (!a.body.some((b) => b.kind === "paragraph")) at("본문에 문단이 없음");
-    let compareBlocks = 0;
-    for (const block of a.body) {
-      if (block.kind === "compare") {
-        compareBlocks += 1;
-        if (block.rows.length === 0) at("compare 블록에 행이 없음");
-        if (block.rows.some((r) => blank(r.system) || blank(r.basedOn) || blank(r.looksAt))) at("compare 행에 빈 칸이 있음");
-      } else if (blank(block.text)) {
-        at(`${block.kind} 텍스트가 비어 있음`);
-      }
-    }
-    if (compareBlocks > 1) at("compare 블록이 두 개 이상임");
+    for (const block of a.body) blockProblems(block).forEach(at);
+    if (a.body.filter((b) => b.kind === "compare").length > 1) at("compare 블록이 두 개 이상임");
+    if (a.body.filter((b) => b.kind === "sources").length > 1) at("sources 블록이 두 개 이상임");
+    if (a.body.slice(0, -1).some((b) => b.kind === "sources")) at("sources 블록이 본문의 맨 끝이 아님");
   }
 
   return problems;

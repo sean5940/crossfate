@@ -26,7 +26,7 @@ it("guide copy target count", () => {
 for (const lang of ["ko", "en"] as const) {
   it(`guide copy ui ${lang}`, () => {
     const units = uiCopyUnits(lang);
-    expect(units.length).toBe(7);
+    expect(units.length).toBe(15);
     const description = { id: `index description ${lang}`, text: GUIDE_INDEX_DESCRIPTION[lang], lang };
     const found = [...units, description].flatMap((unit) => check(unit).map((reason) => `${unit.id}: ${reason}`));
     expect(found, found.join("; ")).toEqual([]);

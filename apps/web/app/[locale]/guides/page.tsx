@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { GuideIndexList } from "@/components/guides/GuideIndexList";
+import { GuideTopicPatches } from "@/components/guides/GuideTopicPatches";
 import { PageFrame } from "@/components/ui/PageFrame";
+import { PatchGrid } from "@/components/ui/Patch";
 import { enabledLocales, isEnabledLocale } from "@/i18n/config";
 import { guideIndexItems } from "@/server/guides/guide-index";
 import { guidesOf } from "@/server/guides/guide-routing";
 import { getGuideArticles } from "@/server/guides/guide-source";
+import { guideTopics } from "@/server/guides/guide-topics";
 import { GUIDE_LANGS, isGuideLang, type GuideLang } from "@/server/guides/guide-types";
 import { GUIDE_INDEX_DESCRIPTION, GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
 import { alternatesMetadata } from "@/server/seo/alternates";
@@ -55,7 +58,10 @@ export default async function GuideIndexPage({ params }: Params) {
   return (
     <PageFrame locale={lang} pathname="/guides">
       <div className="max-w-2xl pt-4">
-        <GuideIndexList lang={lang} articles={guideIndexItems(lang)} copy={GUIDE_UI_COPY[lang]} />
+        <PatchGrid columns={1}>
+          <GuideIndexList lang={lang} articles={guideIndexItems(lang)} copy={GUIDE_UI_COPY[lang]} />
+          <GuideTopicPatches lang={lang} topics={guideTopics(lang)} />
+        </PatchGrid>
       </div>
     </PageFrame>
   );

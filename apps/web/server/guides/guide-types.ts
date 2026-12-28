@@ -20,10 +20,22 @@ export interface GuideCompareRow {
   looksAt: string;
 }
 
+/** 읽은 자료 하나다. 주소가 없는 책은 이름만 적는다. */
+export interface GuideSource {
+  text: string;
+  href?: string;
+}
+
 export type GuideBlock =
   | { kind: "heading"; text: string }
   | { kind: "paragraph"; text: string }
-  | { kind: "compare"; rows: readonly GuideCompareRow[] };
+  | { kind: "compare"; rows: readonly GuideCompareRow[] }
+  /** 첫 칸이 줄 머리다. `caption` 은 눈에 보이는 표 제목이다. */
+  | { kind: "table"; caption: string; head: readonly string[]; rows: readonly (readonly string[])[] }
+  /** `to` 는 공개 쪽 등록표의 열쇠다. 그 언어에 쪽이 없으면 그리지 않으므로 글은 링크 없이도 뜻이 통해야 한다. */
+  | { kind: "link"; to: string; text: string }
+  /** 글마다 하나이고 본문의 맨 끝이다. 제목은 화면 고정 문구에 있다. */
+  | { kind: "sources"; items: readonly GuideSource[] };
 
 export interface GuideArticle {
   slug: string;

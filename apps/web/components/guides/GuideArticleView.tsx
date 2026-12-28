@@ -1,4 +1,5 @@
-// 해설 글 화면. 서버 컴포넌트이고 날짜·난수를 쓰지 않아 하이드레이션이 어긋나지 않는다.
+// 해설 글 화면. 서버 컴포넌트이고 지금 시각·난수를 쓰지 않아 하이드레이션이 어긋나지 않는다.
+import { GuideByline, GuidePageLink, GuideSources, GuideTable } from "@/components/guides/GuideBlocks";
 import { GuideCompareBlock } from "@/components/guides/GuideCompareBlock";
 import { RelatedReadingBlock } from "@/components/guides/RelatedReadingBlock";
 import { MethodLink } from "@/components/method/MethodLink";
@@ -63,25 +64,32 @@ export function GuideArticleView(props: {
           data-ux-key="ux.seo_geo_aeo.01.short_answer"
           className={`mt-4 ${KR_READING} break-keep wrap-break-word`}
         >
-          {article.shortAnswer}
+          <HeadingText text={article.shortAnswer} locale={article.lang} />
         </p>
         <div data-ux-key="ux.seo_geo_aeo.01.body" className="mt-8">
           {article.body.map((block, i) => {
-            if (block.kind === "heading") {
-              return (
-                <h2 key={i} className={`mt-8 ${KR_BRAND} break-keep wrap-break-word`}>
-                  {block.text}
-                </h2>
-              );
+            switch (block.kind) {
+              case "heading":
+                return (
+                  <h2 key={i} className={`mt-8 ${KR_BRAND} break-keep wrap-break-word`}>
+                    <HeadingText text={block.text} locale={article.lang} />
+                  </h2>
+                );
+              case "paragraph":
+                return (
+                  <p key={i} className={`mt-4 ${KR_BODY}`}>
+                    <HeadingText text={block.text} locale={article.lang} />
+                  </p>
+                );
+              case "compare":
+                return <GuideCompareBlock key={i} copy={copy} rows={block.rows} />;
+              case "table":
+                return <GuideTable key={i} block={block} lang={article.lang} />;
+              case "link":
+                return <GuidePageLink key={i} block={block} lang={article.lang} />;
+              case "sources":
+                return <GuideSources key={i} block={block} copy={copy} lang={article.lang} />;
             }
-            if (block.kind === "paragraph") {
-              return (
-                <p key={i} className={`mt-4 ${KR_BODY}`}>
-                  {block.text}
-                </p>
-              );
-            }
-            return <GuideCompareBlock key={i} copy={copy} rows={block.rows} />;
           })}
         </div>
         {/* 시각을 어림해 보려는 사람이 읽는 글이라 열두 시 표로 잇는다. */}
@@ -90,6 +98,7 @@ export function GuideArticleView(props: {
             <MethodLink locale={article.lang} hours uxKey="ux.method.01.from_guide" />
           </p>
         )}
+        <GuideByline article={article} copy={copy} template={related !== undefined} />
       </Patch>
       <GuideEndBlocks lang={article.lang} copy={copy} related={related} />
     </article>

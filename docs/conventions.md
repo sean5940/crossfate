@@ -55,8 +55,8 @@ superseded-by: null
 - 소축 판정을 고치면 궁합도 바뀔 수 있다. 궁합 축은 소축을 `sources` 로 받아 쓴다(예: M5 「돈 가치관」은 `B1`·`B2`·`B3`, `packages/match/src/index.ts`). 사주 규칙처럼 소축을 바꾸는 설계는 그 소축을 쓰는 궁합 축을 먼저 찾아 영향 범위에 적는다.
 - `apps/web` 안에서:
   - `app/` — 라우트와 서버 액션. 서버 액션은 `app/actions.ts` 한 파일에 모여 있다.
-  - `components/` — 화면 조각. 계산하지 않고 받은 값을 그린다.
-  - `lib/` — 입력 파싱, 해설 자료(`systemGuide.ts`·`compareGuide.ts`·`faq.ts`·`legal.ts`), 구매, 유형 그림.
+  - `components/` — 화면 조각. 계산하지 않고 받은 값을 그린다. 숫자를 받는 칸은 `components/ui/DigitInput.tsx` 로 그린다. 일본어·중국어 자판이 넣는 전각 숫자를 보통 숫자로 바꿔 넘긴다.
+  - `lib/` — 입력 파싱(글로 받은 날짜와 시각은 `lib/plain-digits.ts` 의 `plainDigits` 를 먼저 거친다), 해설 자료(`systemGuide.ts`·`compareGuide.ts`·`faq.ts`·`legal.ts`), 구매, 유형 그림.
   - `lib/db/` — 저장소 인터페이스(`types.ts`)와 구현(`file.ts`, `d1.ts`), 고르기(`index.ts`).
 - 같은 내용을 두 벌로 두지 않는다. 자주 묻는 질문은 화면과 JSON-LD 가 `lib/faq.ts` 하나에서 나오고, 랜딩의 체계 소개와 `/system/*` 해설은 `lib/systemGuide.ts` 를 함께 쓴다. 기본 호칭은 `FALLBACK_NAMES` 한곳에 둔다.
 - 파일 첫머리에 `/** */` 로 이 파일이 무엇이고 왜 이렇게 했는지 적는다(대부분의 모듈이 이렇게 돼 있다).
@@ -210,6 +210,8 @@ superseded-by: null
   - 서비스 이름은 화면에 나오는 대로 쓴다. 한국어는 "교차운세", 영어는 "Crossfate" 다(`apps/web/i18n/en/ui.json` 의 `brand`).
   - 출생 장소는 선택 입력이다. 장소가 없으면 서울 좌표와 시간대로 계산한다(`apps/web/lib/parse.ts` 의 `SEOUL`). "장소가 있어야 계산된다"고 쓰지 않는다.
   - 태국 점성술은 태어난 요일에서 출발한다. 수요일을 낮과 밤으로 나눠 여덟 요일로 본다(`packages/engines/src/thai/data.ts`).
+- 해설 글 본문은 여섯 가지 블록(`heading`·`paragraph`·`compare`·`table`·`link`·`sources`)으로 쓴다(`apps/web/server/guides/guide-types.ts`). 표는 네 열까지이고 줄마다 칸 수가 머리와 같다. `link` 의 `to` 는 공개 쪽 등록표의 열쇠다. 그 언어에 쪽이 없으면 링크가 그려지지 않으니 글은 링크 없이도 뜻이 통하게 쓴다. `sources` 는 글마다 하나이고 맨 끝이다. `guide-validate.ts` 와 그 시험이 막는다.
+- 해설 글 목록 아래의 주제 묶음은 `apps/web/server/guides/guide-topics.ts` 에 등록표 열쇠로 적는다. 설명은 그 쪽이 이미 쓰는 글에서 가져온다.
 
 ### 문구 파일 위치
 

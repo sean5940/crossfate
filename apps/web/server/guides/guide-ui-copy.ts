@@ -10,6 +10,16 @@ export interface GuideUiCopy {
   compareLooksAt: string;
   startLead: string;
   startLink: string;
+  /** 글 끝에 읽은 자료를 적는 구획의 제목이다. */
+  sourcesTitle: string;
+  writtenBy: string;
+  firstWritten: string;
+  lastEdited: string;
+  /** 목록 아래에 다른 쪽을 주제로 묶은 제목 넷이다. 묶음에 드는 쪽은 `guide-topics.ts` 에 있다. */
+  topicCalculation: string;
+  topicSigns: string;
+  topicFamily: string;
+  topicKorean: string;
 }
 
 const translatedUi = Object.fromEntries(
@@ -25,6 +35,14 @@ export const GUIDE_UI_COPY: Readonly<Record<GuideLang, GuideUiCopy>> = {
     compareLooksAt: "보는 것:",
     startLead: "내 생년월일로 무료 결과를 만들어 볼 수 있습니다.",
     startLink: "무료 결과 만들기",
+    sourcesTitle: "읽은 자료",
+    writtenBy: "쓴 곳",
+    firstWritten: "처음 쓴 날",
+    lastEdited: "고친 날",
+    topicCalculation: "계산이 궁금할 때",
+    topicSigns: "띠와 유형",
+    topicFamily: "집안 행사와 명절",
+    topicKorean: "한국 이름과 말",
   },
   en: {
     indexTitle: "Guides",
@@ -34,6 +52,14 @@ export const GUIDE_UI_COPY: Readonly<Record<GuideLang, GuideUiCopy>> = {
     compareLooksAt: "Looks at:",
     startLead: "You can make a free result from your birth date.",
     startLink: "Make my free result",
+    sourcesTitle: "What we read",
+    writtenBy: "Written by",
+    firstWritten: "First published",
+    lastEdited: "Last updated",
+    topicCalculation: "How it's calculated",
+    topicSigns: "Zodiac animals and types",
+    topicFamily: "Korean family rites and holidays",
+    topicKorean: "Korean names and phrases",
   },
   ...translatedUi,
 };

@@ -21,8 +21,8 @@ export const FACES: readonly Face[] = [
   ...WEIGHTS.map((weight): Face => ({ name: `sans-${weight}`, family: "sans", weight, source: `gothic-a1-${weight}.woff2` })),
 ];
 
-/** 핵심 벌 여섯을 더한 크기의 한도 */
-export const CORE_TOTAL_MAX = 380 * 1024;
+/** 핵심 벌 여섯을 더한 크기의 한도(ADR-0157). 여섯 벌을 모두 받는 쪽은 드물어 속도는 아래의 네 벌 한도가 지킨다. */
+export const CORE_TOTAL_MAX = 390 * 1024;
 /** 보통 쪽이 받는 네 벌(제목 700 과 본문 셋)을 더한 크기의 한도 */
 export const COMMON_TOTAL_MAX = 300 * 1024;
 export const COMMON_FACES: readonly Face["name"][] = ["serif-700", "sans-400", "sans-500", "sans-700"];
