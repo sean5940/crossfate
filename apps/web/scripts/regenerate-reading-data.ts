@@ -19,6 +19,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { register } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { setImmediate as breathe } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
@@ -250,6 +251,8 @@ async function measureImpact(baseDump: CalendarBaseDump): Promise<ReadingRegenIm
   };
 
   for (const { id, input } of sample) {
+    // 표본마다 한 번 쉰다. 느린 CI 에서는 이 고리가 1분을 넘고 그동안 vitest 가 진행 보고를 받지 못해 통과한 시험까지 실패로 끝낸다.
+    await breathe();
     const old = dumped.get(id);
     if (old === undefined) throw new Error(`바꾸기 전 덤프에 표본이 없다: ${id}`);
     const before = await readingFingerprintWith(input, NO_CORRECTIONS, ZERO_DOMAIN_CUTS);
