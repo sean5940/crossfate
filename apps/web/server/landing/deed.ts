@@ -5,28 +5,9 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { headers } from "next/headers";
 
-import { isProductionHost } from "@/lib/hostPolicy";
-import { landingPointFor } from "@/lib/traffic/landing-classify";
-
-import { isVerifiedBot, LANDING_SKIP_HEADERS } from "./decide";
+import { deedPointOf } from "./deed-point";
 import { landingModeOf, type LandingSink } from "./landing-fetch";
-import { type Deed, deedPointFor, isOwnDevice, type VisitPoint, type VisitRequest, writeVisit } from "./visit";
-
-/** 그 일을 처음 하는 화면이다. 결과 화면은 같은 입력으로 다시 셈하므로 넣지 않는다. */
-const DEED_PAGES: Readonly<Record<Deed, readonly string[]>> = {
-  newyear_result: ["/newyear", "/newyear/tojeong"],
-};
-
-/** 적을 줄이다. `request.url` 은 누른 화면의 주소다. 방문 기록이 빼는 것(시험 서버, 봇, 우리 점검, 운영자 기기)은 여기서도 뺀다. */
-export function deedPointOf(deed: Deed, request: VisitRequest): VisitPoint | null {
-  const url = new URL(request.url);
-  if (!isProductionHost(url.hostname) || isVerifiedBot(request)) return null;
-  if (LANDING_SKIP_HEADERS.some((name) => request.headers.has(name)) || isOwnDevice(request.headers.get("cookie"))) return null;
-
-  const landing = landingPointFor(url, null);
-  const page = url.pathname.startsWith(`/${landing.locale}/`) ? url.pathname.slice(landing.locale.length + 1) : url.pathname;
-  return DEED_PAGES[deed].includes(page) ? deedPointFor(request, landing, deed) : null;
-}
+import { type Deed, writeVisit } from "./visit";
 
 /** 서버 액션이 부른다. Worker 밖(로컬 `next dev`·시험)에는 적을 곳이 없다. 세지 못해도 던지지 않는다. */
 export async function noteDeed(deed: Deed): Promise<void> {

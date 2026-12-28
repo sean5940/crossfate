@@ -31,8 +31,11 @@ export type VisitPoint = Readonly<Record<(typeof VISIT_BLOB_FIELDS)[number], str
 /** 줄을 만드는 데 읽는 것만 적은 요청이다. `cf` 는 Cloudflare 가 붙인다. */
 export type VisitRequest = Pick<Request, "url"> & { headers: Pick<Headers, "get" | "has">; cf?: unknown };
 
-/** 사람이 한 일 가운데 D1 에 줄이 남지 않는 것이다. 이름은 기록에 그대로 남으므로 바꾸지 않는다. */
-export type Deed = "newyear_result";
+/**
+ * 사람이 한 일 가운데 D1 에 줄이 남지 않는 것이다. 이름은 기록에 그대로 남으므로 바꾸지 않는다.
+ * `newyear_result` 는 신년 운세 결과를 본 것, `ddi_read` 는 띠 하나의 운세를 골라 연 것이다.
+ */
+export type Deed = "newyear_result" | "ddi_read";
 
 /** 운영자가 자기 기기를 방문 수에서 빼려고 `/api/visit/mine` 에서 받는 쿠키다. 손님에게는 주지 않는다. */
 export const OWN_DEVICE_COOKIE = "visit_mine";

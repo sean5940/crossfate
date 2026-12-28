@@ -1,9 +1,11 @@
 /**
  * 화면을 받은 브라우저가 그 화면에서 요청을 더 보냈는지 적어 두고 찾는 모듈이다.
  * 진짜 브라우저는 화면을 그린 뒤 메뉴의 화면들을 `rsc` 로 미리 받는다. 화면만 긁어 가는 봇은 받지 않는다.
+ * 그 전에 링크를 누른 사람은 다음 화면을 통째로 연다. 이것도 뒤따른 요청으로 본다.
  * 표시는 60초 뒤 사라진다. 화면 경로, 나라, 망 번호, User-Agent 를 한데 뭉갠 해시만 남고 원래 값은 남지 않는다.
  * Worker 가 번들로 읽으므로 `@/` 별칭을 쓰지 않는다.
  */
+import { hiddenBotReasonOf } from "./hidden-bot.ts";
 
 /** 표시를 두는 곳이다. 시험은 Map 으로 된 대역을 끼운다. */
 export interface FollowStore {
@@ -60,7 +62,17 @@ function sameHostPath(value: string | null, url: URL): string | null {
 }
 
 /**
- * `rsc` 요청이 나온 화면의 표시 주소다. 두 머리글이 다른 화면을 가리키면 둘 다 낸다.
+ * 우리 화면의 링크를 눌러 다음 화면을 통째로 연 요청인지 본다. 스크립트가 붙기 전에 누르면 `rsc` 대신 이렇게 온다.
+ * 머리글로 봇임이 드러나면 아니다.
+ */
+export function opensNextPage(request: Request): boolean {
+  const { headers } = request;
+  if (headers.get("sec-fetch-site") !== "same-origin" || headers.get("sec-fetch-mode") !== "navigate") return false;
+  return hiddenBotReasonOf(request) === null;
+}
+
+/**
+ * 뒤따른 요청이 나온 화면의 표시 주소다. 두 머리글이 다른 화면을 가리키면 둘 다 낸다.
  * 소원지는 `referrer: origin` 이라 `referer` 에 경로가 없어 `next-url` 까지 본다.
  */
 export function sourceMarksOf(request: Request): Promise<string>[] {

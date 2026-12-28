@@ -47,7 +47,8 @@ export type LandingPoint = Readonly<Record<LandingField, string>>;
 
 export const UTM_MAX_LENGTH = 64;
 export const GOOGLE_SEARCH_HOST_PATTERN: RegExp = /^(www\.)?google\.[a-z]{2,3}(\.[a-z]{2})?$/;
-export const NAVER_SEARCH_HOSTS: readonly string[] = ["search.naver.com", "m.search.naver.com"];
+/** `ad.` 이 든 둘은 검색 결과에서 「광고 더보기」 를 누르면 나오는 화면이다. */
+export const NAVER_SEARCH_HOSTS: readonly string[] = ["search.naver.com", "m.search.naver.com", "ad.search.naver.com", "m.ad.search.naver.com"];
 export const SEARCH_OTHER_HOSTS: readonly string[] = [
   "bing.com",
   "www.bing.com",

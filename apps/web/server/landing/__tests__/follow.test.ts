@@ -96,6 +96,13 @@ function world(options: { store?: Partial<FollowStore> | null; visit?: LandingSi
       await Promise.all(waited);
       return same;
     },
+    /** 링크를 눌러 우리 화면을 통째로 연다. */
+    async click(options: Ask = {}) {
+      const headers = { "sec-fetch-site": "same-origin", "sec-fetch-mode": "navigate", "sec-fetch-dest": "document", ...options.headers };
+      const { same, waited } = await ask({ path: "/age", ...options, headers });
+      await Promise.all(waited);
+      return same;
+    },
     at: (ms: number, run: () => Promise<unknown>) => void events.push({ at: ms, run }),
     async run() {
       release();
@@ -191,6 +198,30 @@ describe("어느 화면에서 나온 요청인지", () => {
     expect(w.marks.size).toBe(1);
     await w.rsc({ headers: { ...from("/age"), "next-url": "/ko/birth" } });
     expect(w.marks.size).toBe(3);
+  });
+});
+
+describe("스크립트가 붙기 전에 링크를 누른 방문", () => {
+  it("다음 화면을 통째로 열어도 떠나온 화면의 방문은 사람이다", async () => {
+    const w = world();
+    w.at(1500, () => w.click({ headers: from("/guides") }));
+    await w.open();
+    await w.run();
+    expect(w.kinds()).toEqual([PERSON]);
+    expect(w.landing()).toHaveLength(1);
+  });
+
+  it.each<[string, Ask]>([
+    ["다른 사이트에서 연 것", { headers: { ...from("/guides"), "sec-fetch-site": "cross-site" } }],
+    ["다른 화면에서 누른 것", { headers: from("/birth") }],
+    ["앞 주소만 우리 것으로 꾸민 것", { headers: { ...from("/guides"), "sec-fetch-site": "none" } }],
+    ["우리 점검", { headers: { ...from("/guides"), "x-crossfate-smoke": "1" } }],
+  ])("%s은 이 방문을 사람으로 만들지 않는다", async (_name, options) => {
+    const w = world();
+    w.at(1500, () => w.click(options));
+    await w.open();
+    await w.run();
+    expect(w.kinds()).toEqual([PAGE_ONLY]);
   });
 });
 

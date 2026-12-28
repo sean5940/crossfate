@@ -5,7 +5,8 @@
 import { isProductionHost } from "../../lib/hostPolicy.ts";
 import { type LandingPoint, landingPointFor, toDataPoint } from "../../lib/traffic/landing-classify.ts";
 import { isVerifiedBot, LANDING_SKIP_HEADERS, landingDecision } from "./decide.ts";
-import { cacheFollowStore, type FollowStore, pageMarkOf, sourceMarksOf, wasFollowed } from "./follow.ts";
+import { openedPointOf } from "./deed-point.ts";
+import { cacheFollowStore, type FollowStore, opensNextPage, pageMarkOf, sourceMarksOf, wasFollowed } from "./follow.ts";
 import { hiddenBotReasonOf } from "./hidden-bot.ts";
 import { isOwnDevice, visitPointFor, writeVisit } from "./visit.ts";
 
@@ -51,19 +52,34 @@ function logFailure(deps: LandingDeps, line: string): void {
 }
 
 /**
- * 화면 안에서 나온 `rsc` 요청이면 그 화면에 표시를 둔다. 동기로 돌고 던지지 않는다.
+ * 화면 안에서 나온 `rsc` 요청이나 링크를 눌러 연 요청이면 떠나온 화면에 표시를 둔다. 동기로 돌고 던지지 않는다.
  * 앞단도 뒤로 넘기는 요청에 부른다. 두 Worker 가 기본 캐시를 함께 쓰는지 확인하지 못해 저마다 둔다.
  */
 export function noteFollowed(request: Request, deps: LandingDeps): void {
   const store = deps.follow ?? null;
   if (deps.mode !== "prod" || !deps.visits || store === null) return;
   try {
-    if (request.method !== "GET" || !request.headers.has("rsc")) return;
+    if (request.method !== "GET" || !(request.headers.has("rsc") || opensNextPage(request))) return;
     if (!deps.isLandingHost(new URL(request.url).hostname) || isVerifiedBot(request)) return;
     if (LANDING_SKIP_HEADERS.some((name) => request.headers.has(name)) || isOwnDevice(request.headers.get("cookie"))) return;
     for (const mark of sourceMarksOf(request)) deps.waitUntil(mark.then((url) => store.put(url)).catch(() => undefined));
   } catch {
     // 표시를 못 두면 그 방문을 덜 셀 뿐이다.
+  }
+}
+
+/**
+ * 우리 화면에서 눌러 연 것 가운데 따로 세는 일을 적는다. 화면이 나온 뒤에만 센다. 던지지 않는다.
+ * 앞단은 뒤로 넘기는 요청에 부르지 않는다. 함께 적으면 두 번 센다.
+ */
+function recordOpened(request: Request, response: Response, deps: LandingDeps): void {
+  const visits = deps.visits ?? null;
+  if (deps.mode !== "prod" || visits === null || !response.ok) return;
+  try {
+    const point = openedPointOf(request);
+    if (point !== null) writeVisit(point, visits);
+  } catch {
+    logFailure(deps, "visit_write_failed");
   }
 }
 
@@ -179,6 +195,7 @@ export function withLanding<E extends LandingEnv>(inner: FetchHandler<E>, overri
     }
 
     recordLanding(request, response, deps);
+    recordOpened(request, response, deps);
     return response;
   };
 }
