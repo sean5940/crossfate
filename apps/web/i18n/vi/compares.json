@@ -5,15 +5,15 @@
     "right": "thai",
     "tagline": "Cùng là truyền thống châu Á mà điểm xuất phát khác nhau",
     "difference": [
-      "Tứ Trụ dùng cả năm, tháng, ngày, giờ sinh. Kết luận đến từ quan hệ giữa tám chữ của bốn trụ, nên chỉ cần giờ khác đi là nội dung luận giải đã đổi.",
-      "Chiêm tinh Thái chỉ xuất phát từ thứ trong tuần lúc sinh. Khi đã có thứ, các thứ còn lại tự xếp vào tám cung, và mỗi cung phụ trách tiền tài, danh dự hay quan hệ.",
-      "Vì vậy Tứ Trụ chia kết quả rất nhỏ theo từng người, còn chiêm tinh Thái thì những người sinh cùng thứ có chung khung lớn. Tứ Trụ tỉ mỉ, chiêm tinh Thái rõ nét."
+      "Tứ Trụ dùng cả năm, tháng, ngày, giờ sinh. Kết luận đến từ quan hệ giữa tám chữ của bốn trụ. Trụ giờ đổi hai tiếng một lần, nên sinh cùng ngày mà khác khung giờ thì nội dung luận giải cũng khác.",
+      "Chiêm tinh Thái cũng có cách lập lá số theo giờ sinh. CROSSFATE dùng taksa, cách xuất phát từ thứ trong tuần lúc sinh. Khi đã có thứ, các thứ còn lại tự xếp vào tám cung, và mỗi cung phụ trách tiền tài, danh dự hay quan hệ.",
+      "Vì vậy Tứ Trụ chia kết quả rất nhỏ theo từng người, còn với taksa thì những người sinh cùng thứ có chung khung lớn."
     ],
     "table": [
       {
         "aspect": "Điểm xuất phát",
         "left": "Năm, tháng, ngày, giờ sinh",
-        "right": "Thứ trong tuần lúc sinh"
+        "right": "Thứ trong tuần lúc sinh (taksa)"
       },
       {
         "aspect": "Số khả năng",
@@ -22,13 +22,13 @@
       },
       {
         "aspect": "Sức nặng của giờ sinh",
-        "left": "Đổi nguyên cả trụ giờ",
+        "left": "Trụ giờ đổi hai tiếng một lần",
         "right": "Chỉ tách ngày và đêm cho thứ Tư"
       },
       {
         "aspect": "Xem thời vận",
         "left": "Xem dòng vận theo chặng mười năm",
-        "right": "Chỉ xem thành đạt sớm hay muộn"
+        "right": "CROSSFATE chỉ xem sớm hay muộn"
       },
       {
         "aspect": "Lời khuyên thực tế",
@@ -37,13 +37,13 @@
       },
       {
         "aspect": "Giới tính",
-        "left": "Cần để tính Đại Vận",
+        "left": "Cần để tính vận mười năm",
         "right": "Không dùng"
       }
     ],
-    "whenLeft": "Khi muốn biết khi nào điều gì sẽ đến. Tứ Trụ là một trong số ít cách nói được theo khoảng tuổi.",
-    "whenRight": "Khi muốn biết tính khí bẩm sinh trong một câu, hoặc khi không biết giờ sinh. Chỉ cần ngày cũng xem được phần lớn.",
-    "together": "Chiêm tinh Thái gom những kết quả Tứ Trụ chia nhỏ vào một khung lớn. Hai bên cùng chỉ về một hướng thì chúng tôi đọc là khuynh hướng rõ nét, còn lệch nhau thì đọc là mặt thay đổi tùy hoàn cảnh."
+    "whenLeft": "Khi muốn xem vận theo từng chặng tuổi. Trong bốn phép tính CROSSFATE dùng, chỉ Tứ Trụ cho ra khoảng tuổi. Cần nhập giới tính mới xem được.",
+    "whenRight": "Khi muốn biết tính khí bẩm sinh trong một câu, hoặc khi không biết giờ sinh. Chỉ cần ngày cũng xếp được đủ tám cung. Nếu sinh trước 6 giờ sáng, hoặc sinh vào thứ Tư từ 6 giờ tối trở đi, thì cần giờ sinh mới xác định đúng thứ.",
+    "together": "CROSSFATE hỏi Tứ Trụ và chiêm tinh Thái cùng một bộ câu hỏi rồi đặt hai câu trả lời cạnh nhau. Trả lời giống nhau không phải là bằng chứng cho thấy đúng. Lệch nhau thì chúng tôi đọc là mặt thay đổi tùy hoàn cảnh."
   },
   {
     "slug": "saju-vs-western",
@@ -51,9 +51,9 @@
     "right": "western",
     "tagline": "Cả hai cùng xem khoảnh khắc chào đời nhưng dựa trên dữ liệu khác nhau",
     "difference": [
-      "Tứ Trụ không nhìn trực tiếp lên bầu trời. Nó đổi năm, tháng, ngày, giờ thành ký hiệu Can Chi rồi xét quan hệ giữa các ký hiệu đó. Vị trí các thiên thể không đi vào phép tính.",
+      "Tứ Trụ đổi năm, tháng, ngày, giờ thành ký hiệu Can Chi rồi xét quan hệ giữa các ký hiệu đó. Thứ duy nhất lấy từ bầu trời là vị trí Mặt Trời, vì tiết khí dùng để đổi năm và tháng được định theo vị trí này. Vị trí Mặt Trăng và các hành tinh không đi vào phép tính.",
       "Chiêm tinh phương Tây nhìn bầu trời thật. Nó tính bằng góc xem lúc đó Mặt Trời và Mặt Trăng ở đâu, và cung nào đang mọc ở đường chân trời phía đông.",
-      "Vì vậy nơi sinh cũng được dùng khác nhau. Trong chiêm tinh phương Tây, cùng một thời điểm nhưng khác nơi thì cung mọc ở đường chân trời phía đông cũng khác. Tứ Trụ dùng nơi sinh để chỉnh giờ đồng hồ theo kinh độ ở đó trước khi lập trụ giờ. Không biết nơi sinh vẫn lập được bốn trụ."
+      "Vì vậy nơi sinh cũng được dùng khác nhau. Trong chiêm tinh phương Tây, cùng một thời điểm nhưng hai nơi cách xa nhau thì cung mọc ở đường chân trời phía đông có thể khác. Tứ Trụ dùng nơi sinh để chỉnh giờ đồng hồ theo kinh độ ở đó trước khi lập trụ giờ. Không biết nơi sinh vẫn lập được bốn trụ."
     ],
     "table": [
       {
@@ -69,7 +69,7 @@
       {
         "aspect": "Cách phân chia",
         "left": "Tiền bạc · nghề nghiệp · quan hệ",
-        "right": "Trung tâm tính cách · nội tâm · ấn tượng đầu"
+        "right": "Tính cách · nội tâm · ấn tượng đầu"
       },
       {
         "aspect": "Nói được là khi nào",
@@ -84,7 +84,7 @@
     ],
     "whenLeft": "Khi muốn xem tách từng lĩnh vực. Có thể phân biệt kiểu tiền bạc thì thuận mà quan hệ lại vướng.",
     "whenRight": "Khi muốn xem tách vẻ ngoài và nội tâm. Mặt Trời, Mặt Trăng và Cung Mọc mỗi thứ cho thấy một mặt khác nhau.",
-    "together": "Tứ Trụ chia theo lĩnh vực như tiền bạc, nghề nghiệp, quan hệ, còn chiêm tinh phương Tây chia tính cách thành bên ngoài và bên trong. Hai cách chia khác nhau, nên xem cùng lúc là rà được một người theo cả chiều ngang lẫn chiều dọc. Hai bên xuất phát từ hai chỗ khác nhau, nên không thể lấy bên này làm thước để chấm điểm bên kia.",
+    "together": "Khi chia bầu trời thành mười hai nhà, chiêm tinh phương Tây cũng xem riêng tiền bạc, nghề nghiệp, quan hệ như Tứ Trụ. CROSSFATE chỉ xem Mặt Trời, Mặt Trăng và Cung Mọc, nên phần lớn nói về tính cách. Dù vậy, chúng tôi vẫn hỏi cả hai cùng những câu về tiền bạc, tình cảm và công việc rồi đặt hai câu trả lời cạnh nhau. Hai bên xuất phát từ hai chỗ khác nhau, nên không thể lấy bên này làm thước để chấm điểm bên kia.",
     "metaTitle": "Tứ Trụ và chiêm tinh phương Tây khác nhau thế nào? - CROSSFATE",
     "heading": {
       "pair": "Tứ Trụ và chiêm tinh phương Tây",
@@ -102,12 +102,12 @@
         },
         {
           "system": "Chiêm tinh phương Tây",
-          "basedOn": "Vị trí Mặt Trời, Mặt Trăng và các hành tinh vào lúc sinh",
+          "basedOn": "Vị trí Mặt Trời, Mặt Trăng và các hành tinh vào lúc sinh (CROSSFATE chỉ tính Mặt Trời, Mặt Trăng và Cung Mọc)",
           "looksAt": "Cách sắp xếp các cung như cung Mặt Trời, Mặt Trăng, Cung Mọc"
         },
         {
           "system": "Chiêm tinh Thái",
-          "basedOn": "Thứ trong tuần của ngày sinh",
+          "basedOn": "Thứ trong tuần của ngày sinh (taksa, cách CROSSFATE dùng)",
           "looksAt": "Tám vị trí được xếp lần lượt bắt đầu từ thứ của ngày sinh"
         },
         {
@@ -124,9 +124,9 @@
     "right": "western",
     "tagline": "Cả hai cùng xem sao nhưng cách xem khác nhau",
     "difference": [
-      "Chiêm tinh Thái có gốc từ cách xem sao của Ấn Độ nên là họ hàng xa với chiêm tinh phương Tây. Ở Thái Lan, người ta không đo trực tiếp vị trí các sao mà định hình thành cách giao cho mỗi thứ trong tuần một sao.",
-      "Chiêm tinh phương Tây đến nay vẫn tính góc thật. Sinh cùng ngày mà khác giờ thì Cung Mọc đã khác.",
-      "Vì vậy chiêm tinh Thái chỉ cần ngày là có kết luận, còn chiêm tinh phương Tây càng biết rõ giờ và nơi sinh thì càng chi tiết."
+      "Chiêm tinh Thái có gốc từ cách xem sao của Ấn Độ nên là họ hàng xa với chiêm tinh phương Tây. Thái Lan cũng có cách tính vị trí các sao. Cách CROSSFATE dùng là taksa, không đo vị trí mà giao cho mỗi thứ trong tuần một sao.",
+      "Chiêm tinh phương Tây đến nay vẫn tính góc thật. Sinh cùng ngày mà cách nhau vài tiếng thì Cung Mọc đã khác.",
+      "Vì vậy với taksa chỉ cần đúng thứ là có kết luận. Chỉ người sinh trước 6 giờ sáng, hoặc sinh vào thứ Tư từ 6 giờ tối trở đi, mới cần giờ sinh. Chiêm tinh phương Tây thì càng biết rõ giờ và nơi sinh càng chi tiết."
     ],
     "table": [
       {
@@ -136,13 +136,13 @@
       },
       {
         "aspect": "Thông tin cần có",
-        "left": "Ngày",
+        "left": "Ngày (rạng sáng, tối thứ Tư: thêm giờ)",
         "right": "Ngày · giờ · nơi sinh"
       },
       {
         "aspect": "Độ rộng của kết quả",
         "left": "Tám nhóm theo thứ trong tuần",
-        "right": "Tổ hợp của ba yếu tố"
+        "right": "CROSSFATE: Mặt Trời, Mặt Trăng, Cung Mọc"
       },
       {
         "aspect": "Lời khuyên dùng được ngay",
@@ -152,7 +152,7 @@
     ],
     "whenLeft": "Khi cần lời khuyên dùng được ngay như màu hay hướng may mắn.",
     "whenRight": "Khi biết chính xác giờ sinh và muốn xem thật chi tiết.",
-    "together": "Chung gốc nên có chỗ trùng nhau. Bên Thái nặng về lời khuyên cho đời sống, bên phương Tây nặng về đọc nội tâm. Hai bên cùng nói một điều thì hành động bên ngoài và nội tâm bên trong của bạn là một."
+    "together": "Hành tinh gắn với các thứ trong tuần ở hai bên giống nhau, chẳng hạn thứ Ba đều thuộc Sao Hỏa. Bên Thái nặng về lời khuyên cho đời sống, bên phương Tây nặng về đọc nội tâm. Hai bên cùng nói một điều cũng có thể chỉ là ngẫu nhiên."
   },
   {
     "slug": "saju-vs-numerology",
@@ -161,8 +161,8 @@
     "tagline": "Khác nhau giữa phép tính phức tạp và phép tính đơn giản",
     "difference": [
       "Tứ Trụ phải xét quan hệ giữa tám chữ nên phép tính phức tạp. Cũng nhờ vậy mà kết quả khác nhau theo từng người và xem tách được từng lĩnh vực.",
-      "Thần số học chỉ là cộng các chữ số rồi rút về một chữ số. Phép tính đơn giản, kết quả cũng đơn giản.",
-      "Kết luận của Thần số học chỉ có khoảng chín loại, nên nhiều người nhận cùng một số. Hữu ích để nắm hướng đi lớn của cuộc đời, nhưng căn cứ yếu khi phán đoán chi tiết."
+      "Thần số học gần như chỉ là cộng các chữ số rồi rút về một chữ số, giữa chừng ra 11, 22 hay 33 thì dừng lại. Phép tính đơn giản, kết quả cũng đơn giản.",
+      "Số chủ đạo CROSSFATE dùng chỉ có mười hai loại, từ 1 đến 9 cùng 11, 22 và 33, nên nhiều người nhận cùng một số. Hữu ích để nắm hướng đi lớn của cuộc đời, nhưng chúng tôi cho rằng căn cứ còn yếu khi phán đoán chi tiết."
     ],
     "table": [
       {
@@ -173,31 +173,31 @@
       {
         "aspect": "Số kết quả",
         "left": "Chia rất nhỏ theo từng người",
-        "right": "Khoảng chín loại"
+        "right": "Mười hai số chủ đạo"
       },
       {
         "aspect": "Phân chia lĩnh vực",
         "left": "Chia tiền bạc · nghề nghiệp · quan hệ",
-        "right": "Khó chia"
+        "right": "Dùng chung hai con số"
       },
       {
         "aspect": "Thông tin cần có",
-        "left": "Ngày và giờ",
+        "left": "Ngày và giờ (thiếu giờ thì ba trụ)",
         "right": "Chỉ ngày"
       }
     ],
     "whenLeft": "Khi muốn biết cụ thể từng lĩnh vực ra sao.",
     "whenRight": "Khi muốn nắm hướng đi lớn của cuộc đời trong một từ.",
-    "together": "Thần số học nắm hướng lớn, Tứ Trụ lấp đầy bên trong. Ở những hạng mục căn cứ yếu, chúng tôi bỏ Thần số học ra."
+    "together": "CROSSFATE hỏi Tứ Trụ và Thần số học cùng một điều rồi đối chiếu hai câu trả lời. Riêng cách đối diện xung đột và sức chịu áp lực thì chúng tôi không hỏi Thần số học vì căn cứ yếu."
   },
   {
     "slug": "thai-vs-numerology",
     "left": "thai",
     "right": "numerology",
-    "tagline": "Cả hai chỉ cần ngày nhưng xem những điều khác nhau",
+    "tagline": "Cả hai đều xuất phát từ ngày sinh nhưng xem những điều khác nhau",
     "difference": [
-      "Cả hai không cần giờ sinh vẫn ra kết luận. Chiêm tinh Thái xuất phát từ thứ trong tuần, Thần số học xuất phát từ tổng các chữ số.",
-      "Chiêm tinh Thái xếp các thứ vào tám cung để đọc riêng tiền tài, danh dự, quan hệ. Thần số học thì dùng một con số để nói về cả tính cách lẫn cuộc sống.",
+      "Cả hai dù không có giờ sinh vẫn ra kết luận. Taksa, cách xem của Thái Lan mà CROSSFATE dùng, xuất phát từ thứ trong tuần, còn Thần số học xuất phát từ tổng các chữ số.",
+      "Chiêm tinh Thái xếp các thứ vào tám cung để đọc riêng tiền tài, danh dự, quan hệ. Thần số học thì lấy số chủ đạo làm chính, xem kèm số của ngày sinh, để nói về cả tính cách lẫn cuộc sống.",
       "Vì vậy khả năng xem tách từng lĩnh vực của chiêm tinh Thái lớn hơn."
     ],
     "table": [
@@ -209,7 +209,7 @@
       {
         "aspect": "Xem riêng tiền bạc và quan hệ",
         "left": "Chia theo tám cung",
-        "right": "Gộp chung vào một con số"
+        "right": "Dùng chung hai con số"
       },
       {
         "aspect": "Lời khuyên cho đời sống",
@@ -218,22 +218,22 @@
       },
       {
         "aspect": "Khi không có giờ",
-        "left": "Xem được phần lớn",
+        "left": "Rạng sáng, tối thứ Tư có thể khác",
         "right": "Xem được toàn bộ"
       }
     ],
     "whenLeft": "Khi chỉ biết ngày mà vẫn muốn xem tách từng lĩnh vực.",
     "whenRight": "Khi chỉ muốn biết hướng đi lớn theo cách đơn giản nhất.",
-    "together": "Cả hai chỉ cần ngày, nên đặc biệt hữu ích cho người không biết giờ sinh. Khi không có giờ, chính hai hệ này là chỗ dựa cho kết quả."
+    "together": "Với chiêm tinh Thái, nếu có khả năng bạn sinh trước 6 giờ sáng hoặc vào tối thứ Tư thì cần xác nhận thứ trước. Khi không có giờ, CROSSFATE vẫn xem thêm ba trụ của Tứ Trụ cùng cung Mặt Trời và Mặt Trăng bên cạnh hai hệ này."
   },
   {
     "slug": "western-vs-numerology",
     "left": "western",
     "right": "numerology",
-    "tagline": "Cùng truyền thống phương Tây mà cách tính khác hẳn nhau",
+    "tagline": "Đều quen thuộc ở phương Tây mà cách tính khác hẳn nhau",
     "difference": [
-      "Chiêm tinh phương Tây đo góc trên bầu trời, Thần số học thì cộng các chữ số. Cả hai đều có gốc phương Tây nhưng phép tính không có điểm chung nào.",
-      "Chiêm tinh phương Tây càng biết giờ và nơi sinh thì càng chi tiết. Thần số học thì thêm bao nhiêu thông tin kết quả cũng không chi tiết hơn."
+      "Chiêm tinh phương Tây đo góc trên bầu trời, Thần số học thì cộng các chữ số. Điểm chung duy nhất là cùng dùng ngày sinh.",
+      "Chiêm tinh phương Tây càng biết giờ và nơi sinh thì càng chi tiết. Thần số học ở CROSSFATE chỉ dùng ngày tháng năm sinh, nên thêm giờ và nơi sinh thì kết quả vẫn giữ nguyên."
     ],
     "table": [
       {
@@ -244,16 +244,16 @@
       {
         "aspect": "Khi có thêm thông tin",
         "left": "Chi tiết hơn",
-        "right": "Giữ nguyên"
+        "right": "Biết giờ và nơi sinh vẫn giữ nguyên"
       },
       {
         "aspect": "Kết quả có thể ra",
-        "left": "Tổ hợp Mặt Trời, Mặt Trăng và Cung Mọc",
-        "right": "Khoảng mười loại"
+        "left": "CROSSFATE: tổ hợp Mặt Trời, Mặt Trăng, Cung Mọc",
+        "right": "Mười hai số chủ đạo"
       }
     ],
     "whenLeft": "Khi biết giờ sinh và muốn xem tách tính cách bên ngoài và bên trong.",
     "whenRight": "Khi chỉ biết ngày sinh và chỉ cần hướng đi lớn.",
-    "together": "Không dùng chung dữ liệu nào nên rất hợp để kiểm tra chéo nhau. Hai phép tính hoàn toàn khác mà ra cùng một kết luận thì chúng tôi đọc là khuynh hướng rõ nét."
+    "together": "Hai bên ra cùng một kết luận cũng có thể chỉ là trùng hợp, nên không thể lấy bên này kiểm tra bên kia. Nếu khác nhau thì chúng tôi đọc là mặt bộc lộ khác đi trong từng tình huống."
   }
 ]
