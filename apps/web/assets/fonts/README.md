@@ -24,7 +24,7 @@ woff2 는 `pyftsubset` 으로 완성형 한글 2,350자, 자모, 라틴·라틴 
 
 - 핵심 벌(`core/<서체>-<굵기>-core.woff2`)에는 화면이 그리는 글자를 담는다. 보통 쪽은 이 가운데 네 벌(제목 700, 본문 400·500·700)만 받는다.
 - 나머지 벌(`core/<서체>-<굵기>-rest.woff2`)에는 그 밖의 글자를 담는다. 브라우저는 별명처럼 핵심 벌에 없는 글자가 화면에 나올 때만 받는다. 글자의 범위(`unicode-range`)는 `components/newyear/fonts-rest.ts` 에 있다.
-- 핵심 벌의 글자 목록은 `core/<서체>-<굵기>.txt` 다. 세 가지를 더한 것이다: 개발 서버의 한국어·영어 화면이 그린 글자, 화면을 다 열 수 없는 글(산통 시조, 그림에만 쓰는 글)의 글자, 한국어 자료에 자주 나오는 글자.
+- 핵심 벌의 글자 목록은 `core/<서체>-<굵기>.txt` 다. 세 가지를 더한 것이다: 개발 서버의 한국어·영어 화면이 그린 글자, 화면을 다 열 수 없는 글(산통 시조, 그림에만 쓰는 글, 파는 날에야 나오는 소원지 글)의 글자, 한국어 자료에 자주 나오는 글자.
 - 핵심 벌에는 브라우저가 스스로 켜는 글꼴 기능과 `tabular-nums` 만 남겼다. `small-caps` 같은 다른 기능을 새로 쓰려면 `scripts/fonts/core.mts` 의 `CORE_FEATURES` 에 더한다.
 - 제목 글꼴의 굵기는 400·500·700 뿐이다. 다른 굵기를 쓰면 가까운 굵기로 그려진다.
 
@@ -37,7 +37,7 @@ corepack pnpm --filter @crossfate/web fonts:core --server=http://localhost:3000
 corepack pnpm --filter @crossfate/web fonts:core --from-lists
 ```
 
-HarfBuzz 의 `hb-subset` 15.2.0 이 있어야 한다. 크기 한도(핵심 여섯 벌 380KB, 보통 쪽 네 벌 300KB)를 넘으면 명령이 실패로 끝난다. 그때는 화면에 그대로 나오지 않는 자료가 더 있는지 보고 `scripts/fonts/corpus.mts` 의 `SKIP` 에 더한다. 그래도 넘으면 `scripts/fonts/core.mts` 의 `FREQUENT` 를 줄인다. 잦은 글자는 거의 다 화면에 나와서 이 수를 줄여도 1KB 가 채 줄지 않는다.
+HarfBuzz 의 `hb-subset` 15.2.0 이 있어야 한다. 크기 한도(핵심 여섯 벌 390KB, 보통 쪽 네 벌 300KB)를 넘으면 명령이 실패로 끝난다. 그때는 화면에 그대로 나오지 않는 자료가 더 있는지 보고 `scripts/fonts/corpus.mts` 의 `SKIP` 에 더한다. 그래도 넘으면 `scripts/fonts/core.mts` 의 `FREQUENT` 를 줄인다. 잦은 글자는 거의 다 화면에 나와서 이 수를 줄여도 1KB 가 채 줄지 않는다.
 `hb-subset` 에 woff2 를 바로 주지 않는다. FreeType 으로 열면(`--face-loader=ft`) 맨 마지막 글리프가 빠진다. Gothic A1 에서는 「랗」 의 받침이고 Hahmlet 에서는 굵기 500·700 의 「₩」 다. `fonts:core` 와 `og:fonts` 는 원본을 `scripts/fonts/woff2.mts` 의 `toTtf` 로 먼저 푼다. 아래에 적은 손 명령은 이 두 글자를 담지 않을 때만 쓴다.
 
 서버를 도는 명령은 지어낸 사람으로 결과를 만든다. 그래서 이 기기의 개발 서버가 아닌 주소를 주면 공개 쪽만 연다.

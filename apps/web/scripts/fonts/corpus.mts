@@ -32,6 +32,10 @@ const AXIS_NAMES: WholeText = { from: "packages/axes/src/definitions.ts", only: 
 const BELL_COPY: WholeText = { from: "apps/web/content/bell/copy" };
 /** 본관과 성이다. 다른 나라 판의 지방 쓰는 법에서 성을 넣어야 목록으로 나온다. */
 const CLANS: WholeText = { from: "packages/engines/src/jibang/clans.ts" };
+/** 1,000원 소원지의 글이다. 2027년 1월 8일부터 종 화면에 나와서 그 전에는 개발 서버를 돌아도 보이지 않는다. */
+const WISH_SALE: WholeText = { from: "apps/web/content/wish" };
+/** 소원지를 묻는 글의 답이다. 소원지 글 가운데 이것만 제목 400 으로 그린다. */
+const WISH_ANSWER: WholeText = { from: "apps/web/content/wish/copy.ko.json", only: /"faq": \{[^}]*"body": "([^"]+)"/g };
 /** 이름 궁합 그림의 글이다. */
 const NAME_PICTURE: WholeText = { from: "apps/web/content/name-match/ko.json", only: /"picture": \{([^}]+)\}/g };
 
@@ -40,11 +44,11 @@ const NAME_PICTURE: WholeText = { from: "apps/web/content/name-match/ko.json", o
  * 산통의 시조는 제목 400(`KR_READING`)이고 소원지와 이름 궁합·띠 궁합 그림의 글은 제목 700 과 500 이다.
  */
 const WHOLE_TEXTS: Partial<Record<Face["name"], readonly WholeText[]>> = {
-  "serif-400": [{ from: "apps/web/content/omikuji" }],
+  "serif-400": [{ from: "apps/web/content/omikuji" }, WISH_ANSWER],
   "serif-500": [NAME_PICTURE, { from: "apps/web/content/zodiac-match/ui/ko.json", only: /"eye": "([^"]+)"/g }],
-  "serif-700": [NAME_PICTURE, BELL_COPY, { from: "apps/web/content/bell/wish/ko.json" }],
-  "sans-500": [CELL_NAMES, AXIS_NAMES, CLANS],
-  "sans-700": [CELL_NAMES, AXIS_NAMES, FEAST_NAMES, BELL_COPY],
+  "serif-700": [NAME_PICTURE, BELL_COPY, { from: "apps/web/content/bell/wish/ko.json" }, WISH_SALE],
+  "sans-500": [CELL_NAMES, AXIS_NAMES, CLANS, WISH_SALE],
+  "sans-700": [CELL_NAMES, AXIS_NAMES, FEAST_NAMES, BELL_COPY, WISH_SALE],
 };
 /** 숫자와 이름 뒤에 붙는 조사다. 자료에는 자리 이름으로만 적혀 있다. */
 const JOSA = "은는이가을를과와";
