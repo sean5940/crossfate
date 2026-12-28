@@ -24,3 +24,20 @@ export function noindexOffProduction(url: string, response: Response): Response 
     headers,
   });
 }
+
+/**
+ * 운영 주소를 암호화하지 않은 `http` 로 열면 본 주소의 `https` 로 보낸다. 옮길 일이 없으면 null 이다.
+ *
+ * 생년월일을 넣는 사이트라 글자가 그대로 지나가면 안 된다. 메신저는 앞을 떼고 적은 `crossfate.app` 을
+ * `http` 주소로 잇기도 한다. 308 이라 폼을 낸 요청도 방법과 본문을 지킨 채 다시 간다.
+ * `www` 로 온 것도 여기서 본 주소로 바로 보내 두 번 옮기지 않는다. 로컬 프리뷰와 시험 서버의 `http` 는 건드리지 않는다.
+ * 정적 자산은 Worker 앞에서 나가므로 이 이동을 거치지 않는다.
+ */
+export function moveToHttps(request: Request): Response | null {
+  const url = new URL(request.url);
+  if (url.protocol !== "http:" || !isProductionHost(url.hostname)) return null;
+  return new Response(null, {
+    status: 308,
+    headers: { location: `https://crossfate.app${url.pathname}${url.search}` },
+  });
+}

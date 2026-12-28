@@ -1,5 +1,5 @@
 /**
- * Worker 진입점이 요청마다 거치는 순서: 막는 나라 -> 나라 헤더 -> 언어 판정(이동·고른 언어 쿠키·측정 신호).
+ * Worker 진입점이 요청마다 거치는 순서: 막는 나라 -> https 이동 -> 나라 헤더 -> 언어 판정(이동·고른 언어 쿠키·측정 신호).
  *
  * worker.ts 는 tsconfig 밖이라 시험이 닿지 못한다. 순서를 이 함수로 빼서 시험과 Worker 가
  * 같은 코드를 부르게 한다. Worker 진입점이 쓰므로 `@/` 별칭 없이 상대 경로로만 가져온다.
@@ -13,6 +13,7 @@ import {
   type OperatorLocale,
 } from "../../i18n/locale-route";
 import { isContentCrawler } from "../../server/landing/decide";
+import { moveToHttps } from "../hostPolicy";
 import { ACCESS_COUNTRY_HEADER, withAccessCountryHeader, type AccessCountryEnv } from "./access-country";
 import {
   ACCESS_COUNTRY_RELAY_HEADER,
@@ -79,6 +80,9 @@ export function decideEntry(
   testOnly?: { ignorePref?: boolean },
 ): EntryDecision {
   if (isBlockedCountry(cfCountry)) return { kind: "respond", response: blockedResponse() };
+
+  const secure = moveToHttps(request);
+  if (secure) return { kind: "respond", response: secure };
 
   // Next 로 넘기는 요청에는 접속 나라 헤더를 늘 다시 써서 손님이 보낸 값을 버린다.
   const forwarded = withAccessCountryHeader(request, cfCountry, env);
