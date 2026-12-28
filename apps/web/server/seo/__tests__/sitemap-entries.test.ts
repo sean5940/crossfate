@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import sitemap from "../../../app/sitemap";
 import { getGuideArticles } from "../../guides/guide-source";
 import { ddiHubUpdated, DDI_STORY_UPDATED } from "../../newyear/ddi-story";
+import { compareDepth } from "../../systems/compare-depth";
 import { systemDepth } from "../../systems/system-depth";
 import { buildSitemap } from "../sitemap-entries";
 
@@ -25,7 +26,7 @@ describe("사이트맵 항목", () => {
     expect(urls).toContain(`${ORIGIN}/en`);
   });
 
-  it("화면에 고친 날을 적는 해설 글과 체계 해설과 띠별 운세만 lastModified 를 갖고 다른 항목에는 키 자체가 없다", () => {
+  it("화면에 고친 날을 적는 해설 글과 체계 해설과 비교와 띠별 운세만 lastModified 를 갖고 다른 항목에는 키 자체가 없다", () => {
     const articles = getGuideArticles().filter((a) => a.lang === "ko" || a.lang === "en");
     const entries = buildSitemap();
     const guideEntries = entries.filter((e) => /\/guides\/[^/]+$/.test(e.url));
@@ -35,18 +36,20 @@ describe("사이트맵 항목", () => {
       const slug = e.url.slice(e.url.lastIndexOf("/") + 1);
       expect(e.lastModified).toBe(articles.find((a) => a.slug === slug && a.lang === lang)?.dateModified);
     }
-    const systems = entries.filter((e) => /\/system\/[^/]+$/.test(e.url));
-    expect(systems).toHaveLength(2 * 4);
-    for (const e of systems) {
+    const explained = entries.filter((e) => /\/(system|compare)\/[^/]+$/.test(e.url));
+    expect(explained).toHaveLength(2 * (4 + 6));
+    for (const e of explained) {
       const lang = e.url.startsWith(`${ORIGIN}/en/`) ? "en" : "ko";
-      expect(e.lastModified, e.url).toBe(systemDepth(lang, e.url.slice(e.url.lastIndexOf("/") + 1))?.dateModified);
+      const depth = e.url.includes("/system/") ? systemDepth : compareDepth;
+      expect(e.lastModified, e.url).toBe(depth(lang, e.url.slice(e.url.lastIndexOf("/") + 1))?.dateModified);
+      expect(e.lastModified, e.url).toBeDefined();
     }
     // 두 언어 모두 띠 열두 쪽과 모음에 긴 글이 있다.
     const ddi = entries.filter((e) => /\/newyear\/ddi(\/|$)/.test(e.url));
     const dated = ddi.filter((e) => "lastModified" in e);
     expect(dated.map((e) => e.url)).toHaveLength(2 * (12 + 1));
     for (const e of dated) expect(e.lastModified, e.url).toBe(e.url.endsWith("/newyear/ddi") ? ddiHubUpdated("ko") : DDI_STORY_UPDATED.ko);
-    const others = entries.filter((e) => ![...guideEntries, ...systems, ...dated].includes(e));
+    const others = entries.filter((e) => ![...guideEntries, ...explained, ...dated].includes(e));
     expect(others.length).toBeGreaterThan(0);
     for (const e of others) expect("lastModified" in e, e.url).toBe(false);
   });
