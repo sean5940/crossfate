@@ -14,6 +14,7 @@ const PERSON = {
   "accept-language": "ko-KR",
 };
 const KT = { asn: 4766, asOrganization: "Korea Telecom", country: "KR" };
+const AWS = { asn: 14618, asOrganization: "Amazon.com, Inc.", country: "US" };
 const MOVE = { rsc: "1", referer: AD };
 const CLICK = { "sec-fetch-site": "same-origin", "sec-fetch-mode": "navigate", "sec-fetch-dest": "document", referer: AD };
 
@@ -73,7 +74,9 @@ describe("세지 않는 것", () => {
     ["다른 사이트에서 누른 것", { rsc: "1", referer: "https://example.com/newyear/ddi" }, {}],
     ["앞 주소만 우리 것으로 꾸민 도구", { referer: AD }, {}],
     ["크롬인 척하는 도구", { ...CLICK, "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" }, {}],
-    ["서버를 빌려 쓰는 망에서 통째로 연 것", CLICK, { cf: { asn: 14618, asOrganization: "Amazon.com, Inc.", country: "US" } }],
+    ["서버를 빌려 쓰는 망에서 통째로 연 것", CLICK, { cf: AWS }],
+    ["서버를 빌려 쓰는 망의 자동 브라우저가 누른 것", MOVE, { cf: AWS }],
+    ["브라우저가 아닌 프로그램", { ...MOVE, "user-agent": "curl/8.7.1" }, {}],
     ["GET 이 아닌 것", MOVE, { method: "POST" }],
     ["없는 화면", MOVE, { status: 404 }],
     ["시험 서버", { rsc: "1", referer: "https://crossfate-preview.example.workers.dev/newyear/ddi" }, { host: "https://crossfate-preview.example.workers.dev" }],

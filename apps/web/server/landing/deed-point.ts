@@ -6,6 +6,7 @@ import { isProductionHost } from "../../lib/hostPolicy.ts";
 import { landingPointFor, pathGroupOf } from "../../lib/traffic/landing-classify.ts";
 import { isVerifiedBot, LANDING_SKIP_HEADERS } from "./decide.ts";
 import { opensNextPage } from "./follow.ts";
+import { sentByMachine } from "./hidden-bot.ts";
 import { type Deed, deedPointFor, isOwnDevice, type VisitPoint, type VisitRequest } from "./visit.ts";
 
 /** 그 일을 처음 하는 화면이다. 신년 결과 화면은 같은 입력으로 다시 셈하므로 넣지 않는다. null 이면 우리 화면 어디서든 센다. */
@@ -26,7 +27,7 @@ function pageOf(pathname: string): string {
 /** 적을 줄이다. `request.url` 은 누른 화면의 주소다. 방문 기록이 빼는 것(시험 서버, 봇, 우리 점검, 운영자 기기)은 여기서도 뺀다. */
 export function deedPointOf(deed: Deed, request: VisitRequest): VisitPoint | null {
   const url = new URL(request.url);
-  if (!isProductionHost(url.hostname) || isVerifiedBot(request)) return null;
+  if (!isProductionHost(url.hostname) || isVerifiedBot(request) || sentByMachine(request)) return null;
   if (LANDING_SKIP_HEADERS.some((name) => request.headers.has(name)) || isOwnDevice(request.headers.get("cookie"))) return null;
 
   const pages = DEED_PAGES[deed];

@@ -93,17 +93,20 @@ const IN_APP_UA =
 
 type NetworkCf = { asn?: unknown; asOrganization?: unknown };
 
+/** 보낸 쪽을 가리는 데 읽는 것만 적은 요청이다. */
+type Sender = { headers: Pick<Headers, "get">; cf?: unknown };
+
 /**
  * 안드로이드 크롬은 구글 검색 결과를 구글의 대리 서버로 미리 받는다. 손님이 누르면 이때 받은 글을 쓴다.
  * 그래서 구글 망에서 왔어도 머리글만으로 봇이라 하지 않는다. 다만 뒤따르는 요청은 손님의 망에서 와서 대개 `page_only` 가 된다.
  * 대리 서버는 AS15169 에 있다. 손님에게 빌려주는 구글 클라우드(AS396982)는 봐주지 않는다.
  */
-function fromGooglePrefetchProxy(request: Request, asn: unknown): boolean {
+function fromGooglePrefetchProxy(request: Sender, asn: unknown): boolean {
   return Number(asn) === 15169 && /anonymous-client-ip/i.test(request.headers.get("sec-purpose") ?? "");
 }
 
-function fromServerRental(request: Request): boolean {
-  const cf = (request as { cf?: NetworkCf }).cf;
+function fromServerRental(request: Sender): boolean {
+  const cf = request.cf as NetworkCf | undefined;
   const name = typeof cf?.asOrganization === "string" ? cf.asOrganization : "";
   if (fromGooglePrefetchProxy(request, cf?.asn)) return false;
   if (SERVER_RENTAL_ASNS.has(Number(cf?.asn))) return true;
@@ -140,6 +143,15 @@ function opensSharedLink(request: Request): boolean {
   return crawlPathOf(pathname, pathGroupOf(pathname).locale).endsWith("/*");
 }
 
+function fromTool(userAgent: string): boolean {
+  return !BROWSER_UA_START.test(userAgent) || !ENGINE_UA.test(userAgent) || TOOL_UA.test(userAgent);
+}
+
+/** 사람의 기기가 아니라 프로그램이나 빌려 쓰는 서버가 보냈는지 본다. 화면을 여는 요청이 아니어도 쓸 수 있다. */
+export function sentByMachine(request: Sender): boolean {
+  return fromTool(request.headers.get("user-agent") ?? "") || fromServerRental(request);
+}
+
 /** 머리글로 봇임이 드러나면 까닭 하나를, 사람의 브라우저로 보이면 null 을 낸다. */
 export function hiddenBotReasonOf(request: Request): HiddenBotReason | null {
   const { headers } = request;
@@ -148,7 +160,7 @@ export function hiddenBotReasonOf(request: Request): HiddenBotReason | null {
   const dest = headers.get("sec-fetch-dest");
   const hasFetchMarks = mode !== null && dest !== null;
 
-  if (!BROWSER_UA_START.test(userAgent) || !ENGINE_UA.test(userAgent) || TOOL_UA.test(userAgent)) return "tool";
+  if (fromTool(userAgent)) return "tool";
   if ((mode !== null && mode !== "navigate") || (dest !== null && dest !== "document")) return "not_page_open";
   if (fromServerRental(request)) return "datacenter";
   if (!hasFetchMarks && shouldSendFetchMarks(userAgent)) return opensSharedLink(request) ? "link_preview" : "no_browser_marks";

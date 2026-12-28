@@ -95,8 +95,10 @@ describe("세지 않는 것", () => {
     expect(await press(headers)).toEqual({ ok: true, points: [] });
   });
 
-  it("Cloudflare 가 확인한 봇", async () => {
-    expect(await press({ referer: AD }, { cf: { ...KT, verifiedBotCategory: "Search Engine Crawler" } })).toEqual({ ok: true, points: [] });
+  it("Cloudflare 가 확인한 봇과 서버를 빌려 쓰는 망", async () => {
+    for (const cf of [{ ...KT, verifiedBotCategory: "Search Engine Crawler" }, { asn: 14618, asOrganization: "Amazon.com, Inc.", country: "US" }]) {
+      expect(await press({ referer: AD }, { cf })).toEqual({ ok: true, points: [] });
+    }
   });
 
   it("기록을 끈 때", async () => {
