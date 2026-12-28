@@ -14,6 +14,8 @@ vi.setConfig({ testTimeout: 60_000 });
 
 const ORIGIN = "https://crossfate.app";
 const NOT_FOUND = { digest: "NEXT_HTTP_ERROR_FALLBACK;404" };
+/** 「손 없는 날이란」 아래의 읽은 자료다. */
+const SOURCES = ["https://folkency.nfm.go.kr/topic/detail/8421", "https://encykorea.aks.ac.kr/Article/E0047325"];
 
 const indexParams = (locale: string) => ({ params: Promise.resolve({ locale }) });
 const monthParams = (locale: string, month: string) => ({ params: Promise.resolve({ locale, month }) });
@@ -53,7 +55,7 @@ describe("한 달 쪽", () => {
     const listed = [...root.querySelectorAll("[data-ux-key$='.sonnal_day'] h3")].map((day) => day.textContent);
     expect(listed[0]).toBe("Wednesday, January 6");
     const hrefs = [...root.querySelectorAll("main a")].map((link) => link.getAttribute("href"));
-    expect(hrefs).toEqual(["/en/taekil/sonnal/2026-12", "/en/taekil/sonnal/2027-02", "/en/taekil/sonnal", "/en/taekil"]);
+    expect(hrefs).toEqual(["/en/taekil/sonnal/2026-12", "/en/taekil/sonnal/2027-02", "/en/taekil/sonnal", "/en/manse", ...SOURCES, "/en/taekil"]);
     expect(html.replaceAll("한국어", "")).not.toMatch(/[가-힣]/);
     const meta = await monthMetadata(monthParams("en", "2027-01"));
     expect(meta.title).toBe("Son eomneun nal in January 2027 · Crossfate");
@@ -86,7 +88,7 @@ describe("한 달 쪽", () => {
     const listed = [...root.querySelectorAll("[data-ux-key$='.sonnal_day'] h3")].map((day) => day.textContent);
     expect(listed).toEqual(["1월 6일 수요일", "1월 7일 목요일", "1월 16일 토요일", "1월 17일 일요일", "1월 26일 화요일", "1월 27일 수요일"]);
     const hrefs = [...root.querySelectorAll("main a")].map((link) => link.getAttribute("href"));
-    expect(hrefs).toEqual(["/taekil/sonnal/2026-12", "/taekil/sonnal/2027-02", "/taekil/sonnal", "/taekil"]);
+    expect(hrefs).toEqual(["/taekil/sonnal/2026-12", "/taekil/sonnal/2027-02", "/taekil/sonnal", "/manse", ...SOURCES, "/taekil"]);
     expect(root.querySelectorAll("h1")).toHaveLength(1);
     const ld = JSON.parse(root.querySelector("script[type='application/ld+json']")?.textContent ?? "null");
     expect(ld).toMatchObject({ "@type": "WebPage", name: "2027년 1월 손 없는 날", url: `${ORIGIN}/taekil/sonnal/2027-01` });

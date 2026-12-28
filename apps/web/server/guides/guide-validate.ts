@@ -4,7 +4,7 @@ import { GUIDE_SLUG_PATTERN, isGuideLang, type GuideArticle, type GuideBlock } f
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /** 실제 달력에 있는 YYYY-MM-DD 인지 본다. 2026-02-30 같은 날짜는 거른다. */
-function isCalendarDate(raw: string): boolean {
+export function isCalendarDate(raw: string): boolean {
   const m = ISO_DATE.exec(raw);
   if (!m) return false;
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
@@ -42,7 +42,7 @@ function sourcesProblems({ items }: Extract<GuideBlock, { kind: "sources" }>): r
   return problems;
 }
 
-function blockProblems(block: GuideBlock): readonly string[] {
+export function guideBlockProblems(block: GuideBlock): readonly string[] {
   switch (block.kind) {
     case "table":
       return tableProblems(block);
@@ -101,7 +101,7 @@ export function validateGuideArticles(articles: readonly GuideArticle[]): readon
     seenSummaries.add(summaryKey);
 
     if (!a.body.some((b) => b.kind === "paragraph")) at("본문에 문단이 없음");
-    for (const block of a.body) blockProblems(block).forEach(at);
+    for (const block of a.body) guideBlockProblems(block).forEach(at);
     if (a.body.filter((b) => b.kind === "compare").length > 1) at("compare 블록이 두 개 이상임");
     if (a.body.filter((b) => b.kind === "sources").length > 1) at("sources 블록이 두 개 이상임");
     if (a.body.slice(0, -1).some((b) => b.kind === "sources")) at("sources 블록이 본문의 맨 끝이 아님");

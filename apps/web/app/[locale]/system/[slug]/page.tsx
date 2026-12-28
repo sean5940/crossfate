@@ -8,6 +8,7 @@ import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { SinsalEntry } from "@/components/sinsal/SinsalEntry";
+import { SystemExample, SystemQuestions, SystemReferences } from "@/components/systems/SystemDepthSections";
 import { Button } from "@/components/ui/Button";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid, patchClass } from "@/components/ui/Patch";
@@ -24,6 +25,7 @@ import { alternatesMetadata } from "@/server/seo/alternates";
 import { webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { findPublicPage } from "@/server/seo/public-pages";
 import { sharePreview } from "@/server/seo/share-cards";
+import { systemDepth } from "@/server/systems/system-depth";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
 
@@ -53,13 +55,16 @@ export default async function SystemPage({ params }: Params) {
   const guide = findGuide(locale, slug);
   if (!guide) notFound();
 
+  // 이어 읽기와 결과 안내 문구가 없는 언어는 한 단에 기존 버튼만 둔다.
+  const guideLang = isGuideLang(locale) ? locale : null;
+  const depth = guideLang ? systemDepth(guideLang, guide.slug) : undefined;
   const ld = webPageJsonLdBlock(
     findPublicPage(`system:${guide.slug}`),
     locale,
     systemDescription(locale, guide),
+    undefined,
+    depth?.dateModified,
   );
-  // 이어 읽기와 결과 안내 문구는 한국어·영어만 있다. 그 밖의 언어는 한 단에 기존 버튼만 둔다.
-  const guideLang = isGuideLang(locale) ? locale : null;
   const manse = findPublicPage("date_tool:manse")?.paths.get(locale);
 
   return (
@@ -160,6 +165,8 @@ export default async function SystemPage({ params }: Params) {
             </section>
           )}
 
+          {guideLang && depth && <SystemExample depth={depth} lang={guideLang} />}
+
           <section data-ui="patch" className={patchClass("kr-saemosi")}>
             <h2 className={KR_BRAND}>{t.strengthsTitle}</h2>
             <ul className={`mt-3 ${KR_BODY}`}>
@@ -183,10 +190,14 @@ export default async function SystemPage({ params }: Params) {
             </ul>
           </section>
 
+          {guideLang && depth && <SystemQuestions depth={depth} lang={guideLang} />}
+
           <section data-ui="patch" className={patchClass("kr-yeonchija")}>
             <h2 className={KR_LABEL}>{t.usageTitle}</h2>
             <p className={`mt-2 ${KR_BODY}`}>{guide.usage}</p>
           </section>
+
+          {guideLang && depth && <SystemReferences depth={depth} copy={GUIDE_UI_COPY[guideLang]} lang={guideLang} />}
         </PatchGrid>
 
         {slug === "saju" ? <SinsalEntry locale={locale} uxKey="ux.sinsal.system_saju.entry" className="mt-10" /> : null}

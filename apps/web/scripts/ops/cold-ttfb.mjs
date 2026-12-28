@@ -86,6 +86,8 @@ function get(socket, host, path) {
         path,
         createConnection: () => socket,
         headers: {
+          // 소켓을 따로 열면 Node 가 Host 에 `:80` 을 붙인다. 앞단은 그 주소를 모르는 주소로 보고 저장본을 내지 않는다.
+          host,
           "x-crossfate-smoke": "1",
           "user-agent": "crossfate-cold-ttfb",
           "accept-language": "ko-KR,ko;q=0.9",

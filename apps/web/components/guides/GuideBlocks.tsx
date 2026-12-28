@@ -117,9 +117,10 @@ export function GuidePageLink({ block, lang }: { block: BlockOf<"link">; lang: G
   );
 }
 
-export function GuideSources({ block, copy, lang }: { block: BlockOf<"sources">; copy: GuideUiCopy; lang: GuideLang }): JSX.Element {
+export function GuideSources(props: { block: BlockOf<"sources">; copy: GuideUiCopy; lang: GuideLang; className?: string }): JSX.Element {
+  const { block, copy, lang, className = "mt-10" } = props;
   return (
-    <section data-ux-key={KEYS.sources} className="mt-10">
+    <section data-ux-key={KEYS.sources} className={className}>
       <h2 className={`${KR_BRAND} break-keep wrap-break-word`}>{copy.sourcesTitle}</h2>
       <ul className={`mt-1 ${KR_CAPTION}`}>
         {block.items.map(({ text, href }) => (
@@ -156,7 +157,12 @@ export function guideDateText(lang: GuideLang, key: string): string {
 }
 
 /** 글마다 같은 틀이라 본문 겹침 판정에서 빼는 표지를 단다. 본문 표지가 없는 자리에서는 `template` 을 끈다. */
-export function GuideByline({ article, copy, template }: { article: GuideArticle; copy: GuideUiCopy; template: boolean }): JSX.Element {
+export function GuideByline(props: {
+  article: Pick<GuideArticle, "lang" | "datePublished" | "dateModified">;
+  copy: GuideUiCopy;
+  template: boolean;
+}): JSX.Element {
+  const { article, copy, template } = props;
   const { lang, datePublished, dateModified } = article;
   const rows = [
     { name: copy.writtenBy, value: frameCopy(lang).brand },

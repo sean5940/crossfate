@@ -2,7 +2,7 @@
   {
     "slug": "saju",
     "name": "Saju",
-    "origin": "Korea and China",
+    "origin": "China",
     "tagline": "Turns the year, month, day and hour of your birth into eight characters and reads them",
     "intro": [
       "Saju, also known as the Four Pillars of Destiny (BaZi in Chinese), turns the year, month, day and hour of your birth into two characters each, for eight characters in all. In Korean it's often called saju palja, “four pillars, eight characters.” Each of the eight characters carries one of five qualities, Wood, Fire, Earth, Metal or Water, and they support or hold each other back.",
@@ -19,7 +19,7 @@
       },
       {
         "step": "Check where the year and month turn",
-        "detail": "The Saju year doesn't start on January 1 or at Lunar New Year. It starts at Ipchun, the beginning of spring, around February 4. If you were born on February 3, 1990, you still belong to 1989, the year of the Snake. Born on February 5, you belong to 1990, the year of the Horse. The months turn at the solar terms, not on the 1st."
+        "detail": "The Saju year doesn't start on January 1 or at Lunar New Year. It starts at Ipchun, the beginning of spring, around February 4. If you were born on February 3, 1990, you still belong to 1989, the year of the Snake. Born on February 5, you belong to 1990, the year of the Horse. The months don't turn on the 1st either. They turn at twelve of the twenty-four solar terms, points spaced evenly along the Sun's yearly path. It's every other one, starting with Ipchun."
       },
       {
         "step": "Find your Day Master",
@@ -27,7 +27,7 @@
       },
       {
         "step": "Read the relationships",
-        "detail": "Each of the other characters is sorted into one of ten types, depending on whether it supports you, pressures you, is supported by you or is pressured by you. Money, career, learning and competition each fall into these types."
+        "detail": "Each of the other characters supports you, pressures you, is supported by you, is pressured by you or shares your element. Whether its yin or yang matches yours splits each of those five in two, which makes ten types. Money, career, learning and competition each take in two of the ten."
       },
       {
         "step": "Follow the flow",
@@ -35,14 +35,14 @@
       }
     ],
     "strengths": [
-      "It looks closely at timing. Of the four, Saju is the only one that can say what kind of flow runs from one age to another.",
+      "It looks closely at timing. Of the four calculations Crossfate runs, Saju is the only one that gives you age ranges.",
       "It separates areas of life. Money, career and relationships each map to different characters, so it can tell apart the areas that go well from the ones that get stuck, even within one person.",
       "Add your time of birth and it gets much more detailed."
     ],
     "limits": [
-      "If you were born on the very day a solar term begins, your birth month depends on the exact time. When you enter a birth time, Crossfate checks it against the moment the term begins, down to the minute. Without one, we go by the date alone, so your month may be counted differently from the true one.",
+      "If you were born on the very day one of those twelve solar terms begins, your birth month depends on the exact time. On the day of Ipchun, so does your birth year. When you enter a birth time, Crossfate checks it against the moment the term begins, down to the minute. Without one, we go by the date alone, so your month pillar, or your year pillar on the day of Ipchun, may come out wrong.",
       "Without your gender, we can't calculate the Luck Pillars.",
-      "People born at the same time get the same eight characters.",
+      "People born at the same time in the same place get the same eight characters. The same clock time in another city can give a different hour pillar.",
       "Two readers can word the same eight characters a little differently."
     ],
     "metaTitle": "What is Saju? Korean Four Pillars, Explained - Crossfate",
@@ -53,7 +53,7 @@
       "lead": "Want to see your own eight characters? Enter your birth date and we'll set up your four pillars.",
       "cta": "Open the Saju Calculator"
     },
-    "usage": "At Crossfate, Saju weighs in on all nineteen areas we read. It's especially useful in the timing areas, where it fills in what the other systems can't say."
+    "usage": "At Crossfate, Saju goes into every part of your reading: personality, love, work, money and timing. Once you give your gender, your Luck Pillars count too, and Saju carries the most weight in timing."
   },
   {
     "slug": "thai",
@@ -61,13 +61,13 @@
     "origin": "Thailand",
     "tagline": "Starts from the day of the week you were born",
     "intro": [
-      "Thai astrology grew out of star lore that came over from India and blended with Thai Buddhist culture. Unlike Western star signs, it doesn't go by the month you were born; it treats the day of the week you were born as the most important starting point. That's why people in Thailand often ask someone they've just met what day they were born on.",
-      "There aren't seven days but eight. Wednesday is split into day and night, and Wednesday night is counted separately because it's said to be watched over by a different planet."
+      "Thai astrology grew out of star lore that came over from India. One of its methods draws a chart of the sky at your time of birth. Crossfate uses another one, called taksa, which starts from the day of the week you were born. Thai birth certificates even record that weekday along with the date.",
+      "There aren't seven days but eight. Wednesday is split into day and night, and Wednesday night is counted separately because it's said to be watched over by Rahu instead of Mercury."
     ],
     "how": [
       {
         "step": "Find the day you were born",
-        "detail": "We work out the day of the week from your date. If you were born on a Wednesday, we also check whether it was between 6 p.m. and 6 a.m."
+        "detail": "We work out the day of the week from your date. The day starts at 6 AM, so a birth before 6 AM counts as the day before. From 6 PM on Wednesday until just before 6 AM on Thursday is Wednesday night."
       },
       {
         "step": "Lay out the eight houses",
@@ -75,19 +75,19 @@
       },
       {
         "step": "Read each house",
-        "detail": "Which day lands in the wealth house shapes what your money is like. A slow planet there means money that gathers gradually; a fast planet means money that comes and goes in big swings."
+        "detail": "Each house is read by the planet of the day that lands in it. To see whether you tend to save money or keep it moving, we compare the planets in the wealth house and the foundations house. If the wealth planet pushes outward more, money keeps moving. If the foundations planet does, money stays put. How hard each planet pushes is a value Crossfate set."
       }
     ],
     "strengths": [
       "It gives a clear read on your inborn temperament. One day of the week sets the broad outline of your personality, so the results don't come out vague.",
       "It comes with advice you can use right away, like lucky colors, directions and numbers.",
-      "Your date of birth alone covers most of it. Not knowing your time of birth doesn't make it much shallower."
+      "You can get a reading from your date of birth alone. The time only matters if you were born before 6 AM or on a Wednesday evening."
     ],
     "limits": [
       "Everyone born on the same day of the week gets the same basic personality. When it comes to detail, it falls behind Saju.",
-      "If you were born on a Wednesday but don't know the time, we treat it as daytime. If you were actually born at night, the result changes."
+      "If you don't know your time of birth, we use the calendar day and treat Wednesday as daytime. If you were actually born before 6 AM, or on Wednesday night, the result changes."
     ],
-    "usage": "At Crossfate, Thai astrology also weighs in on all nineteen areas. Your lucky colors and directions, and your Thai zodiac year, come from here too."
+    "usage": "At Crossfate, Thai astrology is used for personality, love, work, money and timing. Your lucky colors and directions, and the zodiac animal of your birth year, come from here too. We change the animal on January 1, so if you were born early in the year, a Thai or Chinese calendar may give you a different one."
   },
   {
     "slug": "western",
@@ -95,21 +95,21 @@
     "origin": "The West",
     "tagline": "Looks at the Sun, the Moon and the eastern horizon at the moment you were born",
     "intro": [
-      "What most people call their star sign is simply where the Sun was when they were born. But the Sun alone can't describe a whole person. A proper Western astrology reading looks at three things together: the Sun, the Moon and the rising sign.",
-      "The Sun is the direction you show outwardly. The Moon is your emotional default, and the rising sign is how you first come across to others. The rising sign is whatever was coming up over the eastern horizon at the moment you were born, so it takes your time and place of birth to work it out."
+      "What most people call their star sign is simply where the Sun was when they were born. But the Sun alone can't describe a whole person. A full birth chart also maps the other planets and divides the sky into twelve houses. Crossfate uses three parts of that chart: the Sun, the Moon and the rising sign.",
+      "The Sun stands for the core of your personality. The Moon is your emotional default, and the rising sign is how you first come across to others. The rising sign is whatever was coming up over the eastern horizon at the moment you were born, so it takes your time and place of birth to work it out."
     ],
     "how": [
       {
         "step": "Find the Sun's position",
-        "detail": "We calculate where in the sky the Sun was on the day you were born. This is what people usually mean by their star sign."
+        "detail": "We calculate where in the sky the Sun was at the moment you were born, or at noon that day if you don't know the time. This is what people usually mean by their star sign."
       },
       {
         "step": "Find the Moon's position",
-        "detail": "We find where the Moon was at the same moment. The Moon changes signs every two and a half days, so the date alone usually pins it down."
+        "detail": "We find where the Moon was at the same moment. The Moon stays in a sign for about 2 days and 7 hours on average. On about four days in ten it changes signs partway through the day, so if you were born on one of those days, you need the time as well."
       },
       {
         "step": "Find the rising sign",
-        "detail": "From your time and place of birth, we calculate what was rising over the eastern horizon. It moves fast enough to change signs in an hour or two."
+        "detail": "From your time and place of birth, we calculate what was rising over the eastern horizon. It moves fast. In New York a sign takes anywhere from about 1 hour 10 minutes to 2 and a half hours to rise. If you don't pick a city, we use the largest one in the country you chose."
       }
     ],
     "strengths": [
@@ -118,7 +118,7 @@
     ],
     "limits": [
       "Without a time of birth, the rising sign drops out, and there's less to go on when it comes to how others see you.",
-      "It doesn't speak to timing. The Sun, Moon and rising sign are a snapshot of the moment you were born, so saying when something will happen takes a different calculation. That's why Western astrology stays out of the timing areas at Crossfate.",
+      "The Sun, Moon and rising sign can't speak to timing on their own. They are a snapshot of the moment you were born, so saying when something will happen takes a different calculation. That's why Western astrology stays out of the timing areas at Crossfate.",
       "We calculate the Moon's position with an approximation, so if you were born near the edge of a sign, your result may wobble."
     ],
     "usage": "At Crossfate, Western astrology weighs in on the areas covering personality, money, relationships and work, and sits out the timing areas. We'd rather not give an answer where there's nothing to base it on."
@@ -135,25 +135,25 @@
     "how": [
       {
         "step": "Find your Life Path number",
-        "detail": "Add up every digit of your date of birth and reduce it to one digit."
+        "detail": "Add up every digit of your date of birth in one go and reduce it to one digit. Stop if you land on 11, 22 or 33."
       },
       {
         "step": "Find your Birthday number",
-        "detail": "Reduce just the day of the month you were born."
+        "detail": "Reduce just the day of the month you were born. If you land on 11 or 22, stop there too."
       },
       {
         "step": "Find this year's number",
-        "detail": "Add this year to your birth month and day, then reduce it. This tracks a flow that cycles every nine years."
+        "detail": "Add this year to your birth month and day, then reduce it. If the final answer is 11 or 22, reduce it once more, so this number always runs from 1 to 9 and starts over every nine years. We use it to pick the lines in your yearly fortune."
       }
     ],
     "strengths": [
-      "The math is simple, so the results don't wobble. It needs neither your time nor your place of birth.",
+      "The math is simple. Add the same way and anyone gets the same answer. It needs neither your time nor your place of birth.",
       "It sums up the big direction of your life in a single word."
     ],
     "limits": [
-      "It has the thinnest basis of the four. Since one number speaks for your whole personality, it has less to say than the other systems in the finer areas.",
+      "We think it has the thinnest basis of the four. Since one number speaks for your whole personality, it has less to say than the other systems in the finer areas.",
       "So at Crossfate, it sits out some areas. We didn't think a single number gives any basis for judging how you handle conflict or how well you stand up to pressure."
     ],
-    "usage": "At Crossfate, Numerology weighs in on seventeen of the nineteen areas. It sits out the two where it has nothing to base a call on."
+    "usage": "At Crossfate, Numerology weighs in on personality, love, work, money and timing. It sits out only those two questions, conflict and pressure, where it has nothing to base a call on."
   }
 ]
