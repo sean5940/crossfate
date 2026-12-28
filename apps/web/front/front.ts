@@ -29,6 +29,7 @@ export interface FrontEnv {
   /** 저장본을 싣지 않은 판(`off`)에는 없다. */
   ASSETS?: Fetcher;
   LANDING?: LandingSink;
+  VISIT?: LandingSink;
   CRAWL?: LandingSink;
 }
 

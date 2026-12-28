@@ -13,7 +13,8 @@
   // 데이터셋은 이름으로 묶이므로 뒤와 같은 표에 쌓인다.
   "analytics_engine_datasets": [
     { "binding": "LANDING", "dataset": "crossfate_landing" },
-    { "binding": "CRAWL", "dataset": "crossfate_crawl" }
+    { "binding": "CRAWL", "dataset": "crossfate_crawl" },
+    { "binding": "VISIT", "dataset": "crossfate_visit" }
   ],
   "env": {
     // 손님이 없는 시험용이다. Route 를 못 거는 자리라 자기 workers.dev 주소를 쓴다.

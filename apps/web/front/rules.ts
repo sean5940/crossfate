@@ -22,7 +22,7 @@ export const PASS_HEADERS: readonly string[] = [
 const QUERY_ALLOWED = /^(?:utm_[a-z_]+|fbclid|gclid|gad_[a-z_]+|gbraid|wbraid)$/;
 
 /** 서버가 그리는 글을 바꾸지 않는 쿠키다. 만든 사람이나 나이 확인 쿠키가 있으면 뒤가 그린다. */
-const COOKIE_ALLOWED = /^(?:cf_locale|_ga|_ga_[A-Za-z0-9]+)$/;
+const COOKIE_ALLOWED = /^(?:cf_locale|visit_mine|_ga|_ga_[A-Za-z0-9]+)$/;
 
 export function cookiesAllowed(header: string | null): boolean {
   return (header ?? "")
