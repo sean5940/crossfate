@@ -22,8 +22,12 @@ export type HiddenBotReason = (typeof HIDDEN_BOT_REASONS)[number];
  */
 const BROWSER_UA_START = /^(?:Mozilla\/\d\.\d \(|Opera\/)/;
 
+/** 브라우저는 화면을 그리는 엔진 이름도 적는다. `Mozilla/5.0 (X11; Linux x86_64)` 처럼 괄호에서 끝나면 프로그램이다. */
+const ENGINE_UA = /AppleWebKit|Gecko|Trident|Presto/;
+
 /** 브라우저 꼴 안에 적힌 프로그램 이름이다. `compatible;` 은 옛 IE 말고는 프로그램이 자기를 밝힐 때 쓴다. */
-const TOOL_UA = /python|scrapy|phantomjs|selenium|puppeteer|playwright|compatible;(?! MSIE)/i;
+const TOOL_UA =
+  /python|scrapy|phantomjs|selenium|puppeteer|playwright|\b(?:curl|wget|axios|node-fetch|undici|go-http-client|libwww-perl)\/|compatible;(?! MSIE)/i;
 
 /** RIPEstat 에서 이름을 확인한 번호다(2026-12-28). 망 이름이 비어 올 때도 알아보려고 둔다. */
 const SERVER_RENTAL_ASNS: ReadonlySet<number> = new Set([
@@ -57,6 +61,9 @@ const SERVER_RENTAL_ASNS: ReadonlySet<number> = new Set([
   9286, // KINX
   38700, // SMILESERV
   7684, 9370, 9371, // SAKURA Internet
+  21859, // Zenlayer
+  54600, // PEG TECH
+  53667, // FranTech
 ]);
 
 /**
@@ -75,10 +82,19 @@ const IN_APP_UA =
 
 type NetworkCf = { asn?: unknown; asOrganization?: unknown };
 
+/**
+ * 안드로이드 크롬은 구글 검색 결과를 구글의 대리 서버로 미리 받는다. 손님이 누르면 이때 받은 글을 쓴다.
+ * 그래서 구글 망에서 왔어도 사람으로 남긴다. 누르지 않은 것까지 세지만 서버는 둘을 가르지 못한다.
+ * 대리 서버는 AS15169 에 있다. 손님에게 빌려주는 구글 클라우드(AS396982)는 봐주지 않는다.
+ */
+function fromGooglePrefetchProxy(request: Request, asn: unknown): boolean {
+  return Number(asn) === 15169 && /anonymous-client-ip/i.test(request.headers.get("sec-purpose") ?? "");
+}
+
 function fromServerRental(request: Request): boolean {
   const cf = (request as { cf?: NetworkCf }).cf;
   const name = typeof cf?.asOrganization === "string" ? cf.asOrganization : "";
-  if (RELAY_NAME.test(name)) return false;
+  if (RELAY_NAME.test(name) || fromGooglePrefetchProxy(request, cf?.asn)) return false;
   return SERVER_RENTAL_ASNS.has(Number(cf?.asn)) || SERVER_RENTAL_NAME.test(name);
 }
 
@@ -95,18 +111,27 @@ function shouldSendFetchMarks(userAgent: string): boolean {
   return atLeast(/Chrome\/(\d+)/, 80) || atLeast(/Firefox\/(\d+)/, 90) || atLeast(/Version\/(\d+)\.(\d+)[^)]* Safari\//, 16, 4);
 }
 
+/** 크롬은 89 부터 `sec-ch-ua` 를 보낸다. 앱 안 브라우저는 판과 상관없이 빠뜨리기도 한다. */
+function shouldSendBrands(userAgent: string, hasFetchMarks: boolean): boolean {
+  const chrome = /Chrome\/(\d+)/.exec(userAgent);
+  if (chrome === null || IN_APP_UA.test(userAgent)) return false;
+  // 옛 크롬이라면서 sec-fetch 도 없으면 흉내로 본다. 운영에서 크롬 58 이라고 하는 요청이 서버 망에서 왔다.
+  return Number(chrome[1]) >= 89 || !hasFetchMarks;
+}
+
 /** 이름을 숨긴 봇이면 까닭 하나를, 사람의 브라우저로 보이면 null 을 낸다. */
 export function hiddenBotReasonOf(request: Request): HiddenBotReason | null {
   const { headers } = request;
   const userAgent = headers.get("user-agent") ?? "";
   const mode = headers.get("sec-fetch-mode");
   const dest = headers.get("sec-fetch-dest");
+  const hasFetchMarks = mode !== null && dest !== null;
 
-  if (!BROWSER_UA_START.test(userAgent) || TOOL_UA.test(userAgent)) return "tool";
+  if (!BROWSER_UA_START.test(userAgent) || !ENGINE_UA.test(userAgent) || TOOL_UA.test(userAgent)) return "tool";
   if ((mode !== null && mode !== "navigate") || (dest !== null && dest !== "document")) return "not_page_open";
   if (fromServerRental(request)) return "datacenter";
-  if ((mode === null || dest === null) && shouldSendFetchMarks(userAgent)) return "no_browser_marks";
+  if (!hasFetchMarks && shouldSendFetchMarks(userAgent)) return "no_browser_marks";
   if ((headers.get("accept-language") ?? "").trim() === "") return "no_language";
-  if (/Chrome\/\d/.test(userAgent) && !headers.has("sec-ch-ua") && !IN_APP_UA.test(userAgent)) return "fake_chrome";
+  if (!headers.has("sec-ch-ua") && shouldSendBrands(userAgent, hasFetchMarks)) return "fake_chrome";
   return null;
 }

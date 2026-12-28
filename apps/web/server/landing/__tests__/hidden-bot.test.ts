@@ -7,6 +7,7 @@ import { hiddenBotReasonOf } from "../hidden-bot";
 
 const KT = { asn: 4766, asOrganization: "Korea Telecom" };
 const AWS = { asn: 14618, asOrganization: "Amazon.com, Inc." };
+const GOOGLE = { asn: 15169, asOrganization: "Google LLC" };
 
 /** 요즘 브라우저가 주소를 열 때 늘 보내는 머리글이다. */
 const MARKS = {
@@ -29,6 +30,8 @@ const UA = {
   macSafari163: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.3 Safari/605.1.15",
   androidChrome: "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Mobile Safari/537.36",
   samsung: "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/30.0 Chrome/146.0.0.0 Mobile Safari/537.36",
+  samsung14:
+    "Mozilla/5.0 (Linux; Android 11; SAMSUNG SM-G991N) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/14.0 Chrome/87.0.4280.141 Mobile Safari/537.36",
   chrome: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
   oldChrome: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
   edge: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36 Edg/156.0.0.0",
@@ -64,9 +67,25 @@ describe("사람으로 남아야 하는 브라우저", () => {
     ["네이버(안드로이드)", { "user-agent": `${ANDROID_APP} NAVER(inapp; search; 2000; 13.1.0)`, ...MARKS }],
     ["인스타그램(아이폰)", { "user-agent": `${IPHONE} Mobile/15E148 Instagram 410.0.0.0.1 (iPhone17,1; iOS 18_7; ko_KR)`, ...MARKS }],
     ["인스타그램(안드로이드)", { "user-agent": `${ANDROID_APP} Instagram 410.0.0.0.1 Android (36/16; 480dpi)`, ...MARKS }],
+    // 크롬 89 아래는 sec-fetch 만 보내고 sec-ch-ua 는 보내지 않는다.
+    ["옛 삼성 인터넷(크롬 87)", { "user-agent": UA.samsung14, ...MARKS }],
+    ["옛 데스크톱 크롬 88", { "user-agent": UA.chrome.replace("Chrome/156", "Chrome/88"), ...MARKS }],
+    ["IE 11", bare("Mozilla/5.0 (Windows NT 10.0; WOW64; Trident/7.0; rv:11.0) like Gecko")],
+    ["옛 오페라", bare("Opera/9.80 (Windows NT 6.1; WOW64) Presto/2.12.388 Version/12.18")],
   ])("%s", (_name, headers) => {
     expect(reasonOf(headers)).toBeNull();
   });
+
+  // 크롬 문서와 소스는 값을 다른 띄어쓰기와 대소문자로 적는다.
+  it.each(["prefetch;anonymous-client-ip", "Prefetch; anonymous-client-ip"])(
+    "안드로이드 크롬이 구글 검색에서 미리 받는 요청(%s)",
+    (purpose) => {
+      const prefetch = { "user-agent": UA.androidChrome, ...MARKS, ...BRANDS, referer: "https://www.google.com/", "sec-purpose": purpose };
+      expect(reasonOf(prefetch, GOOGLE)).toBeNull();
+      // 망만 봐준다. 뒤의 규칙은 그대로 본다.
+      expect(reasonOf(without(prefetch, "sec-ch-ua"), GOOGLE)).toBe("fake_chrome");
+    },
+  );
 
   it.each([
     [13335, "Cloudflare, Inc."],
@@ -106,6 +125,10 @@ describe("tool: 프로그램 이름", () => {
     "", "curl/8.7.1", "python-requests/2.32.3", "axios/1.7.9", "node", "Go-http-client/2.0", "okhttp/4.12.0", "Ruby", "Mozilla/5.0",
     "Mozilla/5.0 (compatible; CensysInspect/1.1; +https://about.censys.io/)",
     "Mozilla/5.0 (Unknown; Linux x86_64) AppleWebKit/538.1 (KHTML, like Gecko) PhantomJS/2.1.1 Safari/538.1",
+    // 엔진 이름이 없다.
+    "Mozilla/5.0 (X11; Linux x86_64)", "Mozilla/5.0 (Windows NT 10.0) curl/8", "Mozilla/5.0 (compatible; MSIE 9.0; Windows NT 6.1)",
+    // 브라우저 글 뒤에 프로그램 이름을 붙였다.
+    `${UA.chrome} curl/8.7.1`, `${UA.firefox} axios/1.7.9`,
   ])("%j", (userAgent) => {
     expect(reasonOf({ ...MARKS, "user-agent": userAgent })).toBe("tool");
   });
@@ -135,8 +158,18 @@ describe("datacenter: 서버를 빌려주는 회사의 망", () => {
     // 번호 목록에 없는 회사는 이름으로 안다.
     [64500, "Example Cloud Hosting Ltd"], [47583, "Hostinger International Limited"], [9287, "True Internet Data Center Company Limited"],
     [38700, "SMILESERV"],
+    [21859, "Zenlayer Inc"], [54600, "PEG TECH INC"], [53667, "FranTech Solutions"],
   ])("%i %s", (asn, asOrganization) => {
     expect(reasonOf(visitor, { asn, asOrganization })).toBe("datacenter");
+  });
+
+  it("구글 망은 검색에서 미리 받는 요청만 봐준다", () => {
+    const prefetch = { ...visitor, "sec-purpose": "prefetch;anonymous-client-ip" };
+    expect(reasonOf(visitor, GOOGLE)).toBe("datacenter");
+    expect(reasonOf({ ...visitor, "sec-purpose": "prefetch" }, GOOGLE)).toBe("datacenter");
+    // 구글 클라우드와 다른 회사의 망은 같은 머리글을 붙여도 봐주지 않는다.
+    expect(reasonOf(prefetch, { asn: 396982, asOrganization: "Google LLC" })).toBe("datacenter");
+    expect(reasonOf(prefetch, AWS)).toBe("datacenter");
   });
 
   it("이름이 비어 있어도 번호로 안다", () => {
@@ -164,6 +197,10 @@ describe("no_language: 언어를 밝히지 않음", () => {
 describe("fake_chrome: 크롬이라면서 sec-ch-ua 가 없음", () => {
   it.each([UA.chrome, UA.androidChrome, UA.edge])("%s", (userAgent) => {
     expect(reasonOf({ "user-agent": userAgent, ...MARKS })).toBe("fake_chrome");
+  });
+
+  it("sec-ch-ua 는 크롬 89 부터 있어야 한다", () => {
+    expect(reasonOf({ "user-agent": UA.chrome.replace("Chrome/156", "Chrome/89"), ...MARKS })).toBe("fake_chrome");
   });
 
   it("sec-fetch 를 보내지 않던 옛 크롬을 대는 요청도 여기서 걸린다", () => {
