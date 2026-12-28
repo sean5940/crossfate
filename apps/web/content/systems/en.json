@@ -1,0 +1,498 @@
+{
+  "saju": {
+    "datePublished": "2026-11-01",
+    "dateModified": "2026-12-28",
+    "example": {
+      "title": "How eight characters become a reading",
+      "body": [
+        {
+          "kind": "paragraph",
+          "text": "Here is one made-up birthday taken all the way through: Wednesday, April 12, 1995, at 7:20 PM in New York. Our guides to Thai astrology, Western astrology and Numerology read the same person, so you can compare what each one does with the same birth."
+        },
+        {
+          "kind": "paragraph",
+          "text": "The clock comes first. New York was on daylight saving time that day, so we take an hour off. Moving to the city's own sun time adds about four minutes, which makes it 6:23 PM. That falls in the hour called yu, from 5 PM to 7 PM. Straight off the clock, 7:20 PM would have been the next hour, sul, and the last two characters would be different."
+        },
+        {
+          "kind": "link",
+          "to": "method",
+          "text": "How we adjust a birth time for the city and for daylight saving time"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The four pillars are Eul-hae for the year, Gyeong-jin for the month, Gye-yu for the day and Sin-yu for the hour. The first half of the day pillar, Gye, is the Day Master. Gye is yin Water, so this person is read as Water, and each of the other seven characters gets its meaning from what it does to Water."
+        },
+        {
+          "kind": "table",
+          "caption": "The other seven characters, seen from a Gye (yin Water) Day Master",
+          "head": ["Place", "Character", "Relation to the Day Master"],
+          "rows": [
+            ["Year, top", "Eul, Wood", "Eating God: you feed it"],
+            ["Year, bottom", "hae, Water", "Rob Wealth: same element as you"],
+            ["Month, top", "Gyeong, Metal", "Direct Resource: it feeds you"],
+            ["Month, bottom", "jin, Earth", "Direct Officer: it holds you in check"],
+            ["Day, bottom", "yu, Metal", "Indirect Resource: it feeds you"],
+            ["Hour, top", "Sin, Metal", "Indirect Resource: it feeds you"],
+            ["Hour, bottom", "yu, Metal", "Indirect Resource: it feeds you"]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Metal feeds Water, and four of the seven are Metal, so Resource runs this chart. Resource is the side of learning, support and taking things in. When Crossfate scores a chart, Resource and Officer count toward turning inward, while Output (the characters you feed) and characters of your own element count toward turning outward. Five against two puts this person well on the inward side: someone who thinks it over before saying it out loud."
+        },
+        {
+          "kind": "paragraph",
+          "text": "There is no Fire at all, and for a Water person Fire stands for Wealth. That doesn't mean a life without money. It means the eight characters don't say how money tends to come in, as steady pay or in bursts. On that question Crossfate leaves Saju in the middle and lets the other three systems tip the answer."
+        },
+        {
+          "kind": "link",
+          "to": "guide:five-elements",
+          "text": "What a missing element does and doesn't tell you"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Timing comes from the Luck Pillars, ten-year blocks that start next to the month pillar and move one step at a time through the cycle of sixty. Gender sets the direction. The top character of this year pillar, Eul, is yin, and in a yin year the blocks run backward for a man and forward for a woman."
+        },
+        {
+          "kind": "table",
+          "caption": "The first three Luck Pillars for this birthday (Korean ages, counted as 1 at birth)",
+          "head": ["Order", "If this is a man", "If this is a woman"],
+          "rows": [
+            ["First", "Gi-myo, ages 2 to 11", "Sin-sa, ages 8 to 17"],
+            ["Second", "Mu-in, ages 12 to 21", "Im-o, ages 18 to 27"],
+            ["Third", "Jeong-chuk, ages 22 to 31", "Gye-mi, ages 28 to 37"]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "So the same eight characters lead into different decades. We read each block by its top character. For the man, Jeong is Fire, the element the chart was missing, so Wealth arrives in the third block. For the woman, the top characters are Metal and then Water twice, more of what the chart already has."
+        }
+      ]
+    },
+    "questions": {
+      "title": "Questions people ask about Saju",
+      "items": [
+        {
+          "question": "Do twins have the same Saju chart?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "Usually, yes. One hour pillar covers two hours. In the example above it runs from 5:57 PM until just before 7:57 PM on the clock, so twins born a few minutes apart nearly always share it. If the change of hour falls between the two births, their hour pillars differ."
+            },
+            {
+              "kind": "paragraph",
+              "text": "A boy and a girl with the same eight characters still get different Luck Pillars, because theirs run in opposite directions. Two girls or two boys with the same eight characters get the same Saju reading from us."
+            }
+          ]
+        },
+        {
+          "question": "Why do Luck Pillars start at a different age for each person?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "Because the starting age depends on how far your birthday is from the point where the month pillar changes. An old rule, found in the Chinese handbook Sanming Tonghui, turns every three days of that distance into one year of age."
+            },
+            {
+              "kind": "paragraph",
+              "text": "In the example, the man counts back 7 days to Cheongmyeong, on April 5, and starts at 2. The woman counts forward 23 days to Ipha, which came on May 5 in New York, and starts at 8. We count whole days and round to the nearest year. The old rule counts down to the hour, so another calculator may be a year off from ours."
+            }
+          ]
+        },
+        {
+          "question": "Is Saju the same as Chinese BaZi?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "Yes, it's the same system under its Korean name. It took shape in China, where Li Xuzhong of the Tang dynasty is linked with reading the year, month and day, and Xu Ziping of the Song dynasty with adding the hour. Koreans have practiced it since at least the Goryeo dynasty (918 to 1392)."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Saju means “four pillars” and BaZi means “eight characters.” The characters are the same and only the pronunciation changes: the day we call Gye-yu is Gui-you in Mandarin. If a BaZi site gives you a different chart, look at how it handled the clock. Some calculators don't adjust for the city, and they don't all start the day at the same hour."
+            },
+            {
+              "kind": "link",
+              "to": "guide:day-master",
+              "text": "All ten Day Masters, with their Korean and Chinese names"
+            }
+          ]
+        }
+      ]
+    },
+    "sources": [
+      {
+        "text": "Wikipedia, Four Pillars of Destiny (history, the ten relations, Luck Pillar directions)",
+        "href": "https://en.wikipedia.org/wiki/Four_Pillars_of_Destiny"
+      },
+      {
+        "text": "Encyclopedia of Korean Culture, entry on saju (month changes and ten-year blocks, in Korean)",
+        "href": "https://encykorea.aks.ac.kr/Article/E0025957"
+      },
+      {
+        "text": "Hong Kong Observatory, Heavenly Stems and Earthly Branches (the two-hour periods)",
+        "href": "https://www.hko.gov.hk/en/gts/time/stemsandbranches.htm"
+      },
+      {
+        "text": "Hong Kong Observatory, calendar table for 1995 (weekday and solar terms, Hong Kong dates)",
+        "href": "https://www.hko.gov.hk/en/gts/time/calendar/text/files/T1995e.txt"
+      },
+      {
+        "text": "timeanddate.com, New York clock changes in 1995",
+        "href": "https://www.timeanddate.com/time/change/usa/new-york?year=1995"
+      },
+      {
+        "text": "Sanming Tonghui, volume 2, Wikisource (three days to a year, in Chinese)",
+        "href": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B702"
+      }
+    ]
+  },
+  "thai": {
+    "datePublished": "2026-11-01",
+    "dateModified": "2026-12-28",
+    "example": {
+      "title": "Filling the eight houses for one birthday",
+      "body": [
+        {
+          "kind": "paragraph",
+          "text": "The person here is made up: born in New York on Wednesday, April 12, 1995, at 7:20 PM. You'll meet the same birthday in our other three guides."
+        },
+        {
+          "kind": "paragraph",
+          "text": "7:20 PM on a Wednesday is past 6 PM, so this is a Wednesday night birth. The guardian is Rahu, not Mercury. Rahu isn't a planet you could point a telescope at, but Thai astrology counts it alongside the others. We go by the clock in the city of birth as it stood, with no correction like the one we make for Saju."
+        },
+        {
+          "kind": "table",
+          "caption": "The eight houses for a Wednesday night birth",
+          "head": ["House", "Day that lands in it", "Its planet"],
+          "rows": [
+            ["Followers (Boriwan)", "Wednesday (night)", "Rahu"],
+            ["Vitality (Ayu)", "Friday", "Venus"],
+            ["Authority (Det)", "Sunday", "Sun"],
+            ["Wealth (Si)", "Monday", "Moon"],
+            ["Foundations (Mula)", "Tuesday", "Mars"],
+            ["Effort (Utsaha)", "Wednesday (day)", "Mercury"],
+            ["Patrons (Montri)", "Saturday", "Saturn"],
+            ["Obstacles (Kalakini)", "Thursday", "Jupiter"]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "The days are out of calendar order on purpose. Taksa puts them on a fixed circle: Sunday, Monday, Tuesday, Wednesday day, Saturday, Thursday, Wednesday night, Friday, then Sunday again. You start at your own day and go once around. Nothing else goes in, so everyone born on a Wednesday night gets this same table, whatever the year or the city."
+        },
+        {
+          "kind": "paragraph",
+          "text": "To read money, look at two rows. The Moon is in the wealth house and Mars is in the foundations house. We give the Moon a slight pull inward and Mars a strong push outward. Foundations wins, so on Thai astrology alone this person leans toward saving money over spending it. Tradition decides which planet sits where. How hard each one pushes is our own number."
+        },
+        {
+          "kind": "paragraph",
+          "text": "The lucky details come off the same circle. Northwest is where Wednesday night sits on it. Orange is the color to avoid because it belongs to Thursday, the day in the obstacles house. Gray and the number 12 are the ones we list for Wednesday night itself."
+        },
+        {
+          "kind": "paragraph",
+          "text": "If this person had been born at noon that day, every row would change. Mercury would take the followers house, Rahu would move to wealth and Venus to foundations. The lucky color would be green, the direction south and the number 17, with pink to avoid. The money answer would still come out as saving, because we have Venus pushing outward and Rahu pulling in."
+        }
+      ]
+    },
+    "questions": {
+      "title": "Questions people ask about Thai birth days",
+      "items": [
+        {
+          "question": "When does Wednesday night start and end?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "It starts at 6 PM on Wednesday and ends just before 6 AM on Thursday. At 5:59 PM on Wednesday you're still a daytime birth, and at 3 AM on Thursday you're still a Wednesday night one. Taksa works with eight guardians and a week has only seven days, so one day had to be shared between two."
+            }
+          ]
+        },
+        {
+          "question": "I was born before dawn. Which day is mine?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "The day before, if you were born before 6 AM. Someone born at 3 AM on a Wednesday counts as a Tuesday birth with us, and from 6 AM on it's Wednesday. That follows the same clock as Wednesday night, which runs past midnight and stops at 6 AM. We use 6 AM all year and don't look up the actual sunrise."
+            },
+            {
+              "kind": "paragraph",
+              "text": "If you leave the time blank, we use the calendar day. So if you know you were born in the small hours, even a rough time is worth entering."
+            },
+            {
+              "kind": "link",
+              "to": "guide:birth-time-unknown",
+              "text": "Where to look for your birth time if you don't know it"
+            }
+          ]
+        },
+        {
+          "question": "Why do sources give Wednesday night different colors?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "Because there is no single agreed list. The Thailand Foundation gives black, Wikipedia's page on the Thai calendar gives light green, and we use gray. Some lists aren't even about the color of the day. They tell you which colors are good to wear on it, and those can be several."
+            },
+            {
+              "kind": "paragraph",
+              "text": "The color to avoid is easier to check, since it's the color of the day in your obstacles house. For Wednesday night that's orange, and the Thailand Foundation says the same."
+            }
+          ]
+        },
+        {
+          "question": "What do people in Thailand use the eight houses for?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "Naming babies is the best-documented use. Each of the eight days has its own set of letters, so every house comes with letters too. Parents keep the obstacles letters for the child's birth day out of the name, and like to start it with one from the authority or wealth house. A Chulalongkorn University thesis on Thai names found that taksa handbooks were the main guide."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Crossfate doesn't suggest names. We use the houses only to read the planets that land in them."
+            }
+          ]
+        }
+      ]
+    },
+    "sources": [
+      {
+        "text": "Wikipedia, Thai calendar (birth certificates and the two Wednesday colors)",
+        "href": "https://en.wikipedia.org/wiki/Thai_calendar"
+      },
+      {
+        "text": "Thailand Foundation, beliefs about colors in Thailand",
+        "href": "https://thailandfoundation.or.th/this-car-is-technically-red-beliefs-about-colors-in-thailand/"
+      },
+      {
+        "text": "MGR Online on the hours of Wednesday day and night (in Thai)",
+        "href": "https://mgronline.com/onlinesection/detail/9660000000175"
+      },
+      {
+        "text": "Thai Wikipedia, Thai astrology (the circle of days and the house names, in Thai)",
+        "href": "https://th.wikipedia.org/wiki/%E0%B9%82%E0%B8%AB%E0%B8%A3%E0%B8%B2%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C%E0%B9%84%E0%B8%97%E0%B8%A2"
+      },
+      {
+        "text": "Chulalongkorn University, 2002 thesis on changing beliefs in Thai names (in Thai)",
+        "href": "https://digital.car.chula.ac.th/chulaetd/24203"
+      }
+    ]
+  },
+  "western": {
+    "datePublished": "2026-11-01",
+    "dateModified": "2026-12-28",
+    "example": {
+      "title": "Sun, Moon and rising sign for one person",
+      "body": [
+        {
+          "kind": "paragraph",
+          "text": "Say someone was born in New York at 7:20 PM on Wednesday, April 12, 1995. We made this birthday up, and all four of our system guides use it. New York was on daylight saving time, so the moment we calculate for is 11:20 PM in universal time."
+        },
+        {
+          "kind": "table",
+          "caption": "Three positions at that moment",
+          "head": ["Part", "Degrees around the zodiac", "Sign"],
+          "rows": [
+            ["Sun", "22°", "Aries, 22° in"],
+            ["Moon", "168°", "Virgo, 18° in"],
+            ["Rising sign", "201°", "Libra, 21° in"]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "The degrees go once around the sky, from 0 to 360, starting where the Sun stands at the March equinox. Every sign gets 30 of them, so you divide by 30 to find the sign. The Moon at 168° is past five full signs, Aries through Leo, with 18° left over. That puts it in the sixth sign, Virgo."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Two of the three would come out the same without a birth time. The Sun was still a week away from Taurus, and the Moon had moved into Virgo the morning before and stayed until the afternoon of April 13. The rising sign is the one that depends on the clock. Libra came up at 5:34 PM and gave way to Scorpio at 8:06 PM. A birth time that's half an hour off still gives Libra here, but one that's an hour late gives Scorpio."
+        },
+        {
+          "kind": "link",
+          "to": "guide:rising-sign",
+          "text": "A full day of rising signs in New York, sign by sign"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Each sign also has an element and a mode. Aries is fire, Virgo is earth and Libra is air, so no element leads. The modes do lean one way. Aries and Libra are cardinal, the mode of getting things started, and Virgo is mutable, the mode of adjusting."
+        },
+        {
+          "kind": "paragraph",
+          "text": "For most questions Crossfate averages the three signs. Elements decide things like how outgoing you are, and modes decide things like how you take to change. Two questions go to one sign alone: the Moon answers how much space you need in love, and the rising sign answers how others notice you. Who answers what is our choice. Other astrologers divide it up in their own way."
+        }
+      ]
+    },
+    "questions": {
+      "title": "Questions people ask about their signs",
+      "items": [
+        {
+          "question": "I was born on the day the sign changes. Which sign am I?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "You're the sign the Sun was in at your moment of birth, so you need the time and the place to be sure. You can't be both. The Sun crosses from one sign to the next at a single moment, the same for the whole world, and local clocks can turn that moment into different dates."
+            },
+            {
+              "kind": "paragraph",
+              "text": "The dates you see printed are rounded. The March equinox can fall on the 19th, 20th or 21st, and the start of every other sign shifts a little from year to year too. In New York the Sun entered Taurus on April 20 in 1995 and on April 19 in 1996. If you don't enter a time, we use noon."
+            }
+          ]
+        },
+        {
+          "question": "Does Ophiuchus change my sign?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "No. The signs are twelve equal slices of 30 degrees, measured from the March equinox. They share names with star patterns, but they aren't the star patterns. The Sun does pass in front of a thirteenth constellation, Ophiuchus, from about November 30 to December 18, but it isn't one of the slices."
+            },
+            {
+              "kind": "paragraph",
+              "text": "So someone born on December 5 is a Sagittarius with us. The Moon and the rising sign are placed on the same twelve slices."
+            }
+          ]
+        },
+        {
+          "question": "My Sun, Moon and rising sign are all different. Which one is me?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "All three, because each one describes a different layer. The Sun stands for the core of your personality, the Moon for your emotions and habits, and the rising sign for the way you come across."
+            },
+            {
+              "kind": "paragraph",
+              "text": "The person in our example has a different sign in each place. A new coworker would meet the Libra side, easy to talk to. A close friend would know the Virgo Moon, who worries over details in private. The Aries Sun is what drives the big decisions. If your horoscope never quite fits, try reading the one for your Moon or your rising sign as well."
+            }
+          ]
+        }
+      ]
+    },
+    "sources": [
+      {
+        "text": "Wikipedia, Astrological sign (30-degree signs, elements and modes)",
+        "href": "https://en.wikipedia.org/wiki/Astrological_sign"
+      },
+      {
+        "text": "Wikipedia, Horoscope (what a full birth chart includes)",
+        "href": "https://en.wikipedia.org/wiki/Horoscope"
+      },
+      {
+        "text": "Wikipedia, Planets in astrology (the Sun and the Moon)",
+        "href": "https://en.wikipedia.org/wiki/Planets_in_astrology"
+      },
+      {
+        "text": "Wikipedia, Ascendant (the rising sign and first impressions)",
+        "href": "https://en.wikipedia.org/wiki/Ascendant"
+      },
+      {
+        "text": "EarthSky, the Sun in front of Ophiuchus",
+        "href": "https://earthsky.org/constellations/born-between-november-29-and-december-18-heres-your-constellation/"
+      }
+    ]
+  },
+  "numerology": {
+    "datePublished": "2026-11-01",
+    "dateModified": "2026-12-28",
+    "example": {
+      "title": "Three numbers from one birthday",
+      "body": [
+        {
+          "kind": "paragraph",
+          "text": "Take the made-up person from our other three guides, born on Wednesday, April 12, 1995, at 7:20 PM in New York. Numerology uses only the date. The weekday, the hour and the city drop out."
+        },
+        {
+          "kind": "table",
+          "caption": "The sums for April 12, 1995",
+          "head": ["Number", "How it adds up", "Answer"],
+          "rows": [
+            ["Life Path", "4+1+2+1+9+9+5 = 31, then 3+1", "Life Path 4"],
+            ["Birthday number", "1+2", "Birthday number 3"],
+            ["Personal Year for 2026", "4+1+2+2+0+2+6 = 17, then 1+7", "Year 8"],
+            ["Personal Year for 2027", "4+1+2+2+0+2+7 = 18, then 1+8", "Year 9"]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "It makes no difference whether you write the date month first or day first. 4/12/1995 and 12/4/1995 hold the same digits, and a sum doesn't care about order."
+        },
+        {
+          "kind": "paragraph",
+          "text": "The first two numbers never change. In our wording, 4 is the one who builds things up brick by brick, and 3 is the one who lives for words and fun. Put together, that's a steady worker who is also good company. On most questions we count the Life Path number twice as heavily as the Birthday number, so the builder comes through first. That weighting is our choice, not a rule of numerology."
+        },
+        {
+          "kind": "paragraph",
+          "text": "The Personal Year is different. It describes a year, not a person, and it moves up by one every January: 8, then 9, then back to 1 in 2028. Everyone born on April 12 shares it, whatever year they were born, because your birth year isn't part of the sum."
+        }
+      ]
+    },
+    "questions": {
+      "title": "Questions people ask about Numerology",
+      "items": [
+        {
+          "question": "Does my Personal Year change on January 1 or on my birthday?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "With us, on January 1. Numerologists use both rules. By the birthday rule, the person in our example wouldn't enter Year 9 until April 12, 2027. Until then, a site that goes by birthdays would still show 8 when we show 9."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Crossfate follows the date in Korea, so in New York the number turns over at 10 AM on December 31."
+            }
+          ]
+        },
+        {
+          "question": "Did Pythagoras invent numerology?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "There's no good evidence that he did. Pythagoras wrote nothing himself, and everything we know about him comes from other people's reports. Those reports do say he honored numbers and tied them to meanings, which may be why he still gets the credit."
+            },
+            {
+              "kind": "paragraph",
+              "text": "What people do today is much newer. A review of Underwood Dudley's book on the subject says it was mostly the work of L. Dow Balliett of Atlantic City, a little over a hundred years ago. The word “numerology” itself isn't recorded in English before about 1907."
+            }
+          ]
+        },
+        {
+          "question": "Is this the same as reading a name or a phone number?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "No, we use your date of birth and nothing else. Name numerology first gives every letter a value from 1 to 9 and then adds those up. The adding is the same, but the starting material isn't, so a name and a birthday can easily point to different numbers. We don't read names or phone numbers."
+            }
+          ]
+        },
+        {
+          "question": "Another site gave me a different number. Which one is right?",
+          "body": [
+            {
+              "kind": "paragraph",
+              "text": "Check how it added before you decide. Some sites reduce the month, day and year separately first, and some don't stop at 11, 22 or 33."
+            },
+            {
+              "kind": "link",
+              "to": "guide:life-path-number",
+              "text": "Both ways of adding, with birthdays where they disagree"
+            }
+          ]
+        }
+      ]
+    },
+    "sources": [
+      {
+        "text": "Stanford Encyclopedia of Philosophy, Pythagoras",
+        "href": "https://plato.stanford.edu/entries/pythagoras/"
+      },
+      {
+        "text": "NZ Skeptics, Numerology, or What Pythagoras Wrought (book review, 2000)",
+        "href": "https://articles.skeptics.nz/2000/05/01/numerology-or-what-pythagoras-wrought"
+      },
+      {
+        "text": "Wikipedia, Numerology (when the word appears, letter values)",
+        "href": "https://en.wikipedia.org/wiki/Numerology"
+      },
+      {
+        "text": "Almanac.com, What's Your Personal Year Number? (both starting dates)",
+        "href": "https://www.almanac.com/whats-your-personal-year-number-numerology-guide"
+      },
+      {
+        "text": "Encyclopedia.com, Numerology (adding up birth dates and names)",
+        "href": "https://www.encyclopedia.com/philosophy-and-religion/other-religious-beliefs-and-general-terms/miscellaneous-religion/numerology"
+      }
+    ]
+  }
+}

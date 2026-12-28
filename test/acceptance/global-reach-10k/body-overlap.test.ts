@@ -32,8 +32,8 @@ beforeAll(() => {
 const KEY = (name: string): string => `[data-ux-key="ux.seo_geo_aeo.01.${name}"]`;
 /** 틀 표지 안에 들면 안 되는 본문 요소다. 체계·비교 쪽은 본문 Key 가 없어 요소 이름으로도 본다. */
 const BODY_PARTS = [...["page_title", "short_answer", "body", "compare_block"].map(KEY), "[data-cf-body]", "h1", "table", "td"].join(", ");
-/** 결과 안내(T04)와 이어 읽기(T05)의 Key 다. */
-const LISTED_KEYS = [KEY("start_lead"), KEY("start_link"), '[data-ux-key="ux.global_reach_10k.02.related_list"]'].join(", ");
+/** 결과 안내(T04), 이어 읽기(T05), 쓴 날(T08)의 Key 다. 쓴 날은 2026-12-28 에 체계 해설에 더했다. */
+const LISTED_KEYS = [KEY("start_lead"), KEY("start_link"), '[data-ux-key="ux.global_reach_10k.02.related_list"]', '[data-ux-key="ux.guides_depth.01.byline"]'].join(", ");
 const CLUSTER_PATH = /^(\/(ko|en))?\/(system|compare|guides)\//;
 
 /** T04·T05 이거나 다른 체계·비교로 가는 링크 목록(T07)인지 본다. T07 은 Key 가 없어 링크로 알아본다. */
