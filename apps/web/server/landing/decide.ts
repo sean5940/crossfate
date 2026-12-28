@@ -23,15 +23,18 @@ export type LandingSkipReason =
   | "bot"
   | "smoke";
 
-export function verifiedByCloudflare(request: Request): boolean {
-  const cf = (request as { cf?: { botManagement?: { verifiedBot?: boolean }; verifiedBotCategory?: string } }).cf;
+/** 봇을 가리는 데 읽는 것만 적은 요청이다. */
+type Asker = { headers: Pick<Headers, "get">; cf?: unknown };
+
+export function verifiedByCloudflare(request: Asker): boolean {
+  const cf = request.cf as { botManagement?: { verifiedBot?: boolean }; verifiedBotCategory?: string } | undefined;
   if (cf?.botManagement?.verifiedBot === true) return true;
   if (typeof cf?.verifiedBotCategory === "string" && cf.verifiedBotCategory !== "") return true;
   return false;
 }
 
 /** 요청의 `cf` 두 칸과 User-Agent 로 확인된 봇인지 본다. */
-export function isVerifiedBot(request: Request): boolean {
+export function isVerifiedBot(request: Asker): boolean {
   return verifiedByCloudflare(request) || LANDING_CRAWLER_UA_PATTERN.test(request.headers.get("user-agent") ?? "");
 }
 
