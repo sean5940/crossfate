@@ -4,6 +4,8 @@
  */
 import type { Gender } from "@crossfate/engines";
 
+import { plainDigits } from "./plain-digits";
+
 /** 출생지 값이 오지 않았을 때 쓰는 서울 기준값. 출생지 입력이 생기기 전에는 늘 이 값이었다. */
 export const SEOUL = { lat: 37.5665, lon: 126.978, tzOffsetMinutes: 540 };
 
@@ -35,7 +37,7 @@ function hourOf(h: number, half: "am" | "pm", raw: string): number | null {
  * 뜻을 모르는 말이 섞였으면 받지 않는다. 숫자만 골라 읽으면 `11:59 PM` 이 오전이 된다.
  */
 export function parseTime(raw: string): string | null {
-  const digits = raw.replace(/\D/g, "");
+  const digits = plainDigits(raw).replace(/\D/g, "");
   const word = wordIn(raw);
   const half = HALF_DAYS.get(word);
   if (word !== "" && half === undefined) return null;

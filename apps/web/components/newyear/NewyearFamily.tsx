@@ -16,6 +16,7 @@ import {
 } from "@/components/newyear/kr-ui";
 import { fillCopy, kitAlt, newyearCopy, newyearFamilyCopy } from "@/components/newyear/newyear-copy";
 import { SQUEEZED_FORM } from "@/components/newyear/squeeze";
+import { DigitInput } from "@/components/ui/DigitInput";
 import { trackEvent } from "@/lib/analytics/client";
 import { westernYear } from "@/lib/inputFormat";
 import {
@@ -170,14 +171,11 @@ export function NewyearFamily({
                     >
                       {copy.yearField}
                     </label>
-                    <input
+                    <DigitInput
                       id={yearId(person.id)}
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete="off"
                       maxLength={4}
                       value={person.year}
-                      onChange={(event) => change(person.id, "year", westernYear(event.target.value, locale))}
+                      onText={(text) => change(person.id, "year", westernYear(text, locale))}
                       aria-invalid={error ? true : undefined}
                       aria-describedby={error ? errorId(person.id) : undefined}
                       data-ux-key={uxKey("year_field")}
