@@ -381,7 +381,7 @@ export function BirthForm({
           name="time"
           type="text"
           inputMode="numeric"
-          maxLength={8}
+          maxLength={12}
           autoComplete="off"
           onBlur={(e) => {
             e.currentTarget.value = formatBirthTime(e.currentTarget.value);
