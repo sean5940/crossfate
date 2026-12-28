@@ -287,6 +287,8 @@ describe("세 문서의 새 판이 모두에게 적용되기 전", () => {
     await press(button);
     expect(blamed()).toEqual(empty.map(box));
     expect(screen.getAllByRole("alert")).toHaveLength(empty.length);
+    // 까닭의 아이디가 겹치면 화면을 읽어 주는 도구가 두 칸에서 같은 자리를 짚는다.
+    expect(new Set(blamed().map((at) => at.getAttribute("aria-describedby"))).size).toBe(empty.length);
     expect(document.activeElement).toBe(box(empty[0]!));
     expect(asked).toEqual([]);
     await tick(empty[0]!);
