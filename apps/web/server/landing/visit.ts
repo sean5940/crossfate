@@ -5,7 +5,7 @@
  */
 import type { LandingPoint } from "../../lib/traffic/landing-classify.ts";
 import { crawlPathOf } from "./crawl.ts";
-import { hiddenBotReasonOf } from "./hidden-bot.ts";
+import type { HiddenBotReason } from "./hidden-bot.ts";
 import type { LandingSink } from "./landing-fetch.ts";
 
 export const VISIT_DATASET_BINDING = "VISIT";
@@ -42,9 +42,8 @@ export function deviceOf(userAgent: string): "phone" | "computer" | "" {
   return "";
 }
 
-/** 출처·언어·표시는 착지에서 정한 값을 그대로 쓴다. */
-export function visitPointFor(request: Request, landing: LandingPoint): VisitPoint {
-  const why = hiddenBotReasonOf(request);
+/** 까닭이 null 이면 사람이다. 출처·언어·표시는 착지에서 정한 값을 그대로 쓴다. */
+export function visitPointFor(request: Request, landing: LandingPoint, why: HiddenBotReason | null): VisitPoint {
   const country = (request as { cf?: { country?: unknown } }).cf?.country;
   return {
     kind: why === null ? "person" : "hidden_bot",
@@ -62,9 +61,7 @@ export function visitPointFor(request: Request, landing: LandingPoint): VisitPoi
   };
 }
 
-/** 착지로 적기로 한 요청만 받는다. 쓰기가 던지면 그대로 던지므로 부르는 쪽이 잡는다. */
-export function writeVisit(request: Request, landing: LandingPoint, dataset: LandingSink): void {
-  if (isOwnDevice(request.headers.get("cookie"))) return;
-  const point = visitPointFor(request, landing);
+/** 쓰기가 던지면 그대로 던지므로 부르는 쪽이 잡는다. */
+export function writeVisit(point: VisitPoint, dataset: LandingSink): void {
   dataset.writeDataPoint({ blobs: VISIT_BLOB_FIELDS.map((field) => point[field]), indexes: [point.kind], doubles: [] });
 }

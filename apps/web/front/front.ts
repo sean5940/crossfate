@@ -10,7 +10,7 @@
 import { decideEntry, withLocaleOutcome } from "../lib/geo/entry-gate";
 import { noindexOffProduction } from "../lib/hostPolicy";
 import { recordCrawl } from "../server/landing/crawl";
-import { type LandingSink, withLanding } from "../server/landing/landing-fetch";
+import { landingDepsOf, type LandingSink, noteFollowed, withLanding } from "../server/landing/landing-fetch";
 import { santongRedirects } from "../server/omikuji/santong-redirects";
 import { cookiesAllowed, passReasonOf, queryAllowed, type PassReason } from "./rules";
 import { partAt, snapshotAssetPath, type FrontTable, type SnapshotPart } from "./table";
@@ -136,7 +136,11 @@ export function createFront(table: FrontTable, now: () => number = Date.now) {
         console.error("front_answer_failed");
         result = "error";
       }
-      return typeof result === "string" ? pass(request, env, `skip:${result}`) : result;
+      if (typeof result !== "string") return result;
+      // 저장본을 앞단이 냈으면 그 방문도 앞단이 적는다. 그래서 뒤로 넘기는 요청에도 표시를 둔다.
+      // 앞단에 걸린 길로 온 것만 여기를 지난다. `*` 없는 길은 `?_rsc=` 가 붙으면 걸리지 않아 뒤로 바로 간다.
+      noteFollowed(request, landingDepsOf(env, ctx));
+      return pass(request, env, `skip:${result}`);
     },
   };
 }

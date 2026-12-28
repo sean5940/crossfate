@@ -34,7 +34,6 @@ function world(table: FrontTable = TABLE, options: { back?: (request: Request) =
   const landing: unknown[] = [];
   const crawl: unknown[] = [];
   const visit: { blobs?: string[] }[] = [];
-  const pending: Promise<unknown>[] = [];
   const back =
     options.back ??
     (async (request: Request) =>
@@ -63,9 +62,10 @@ function world(table: FrontTable = TABLE, options: { back?: (request: Request) =
   const ask = async (path: string, init: RequestInit = {}, country: string | undefined = "KR") => {
     const request: Asked = new Request(`https://crossfate.app${path}`, init);
     Object.defineProperty(request, "cf", { value: { country } });
+    const pending: Promise<unknown>[] = [];
     const response = await target.fetch(request as never, env, { waitUntil: (promise) => void pending.push(promise) });
     const text = await response.text();
-    await Promise.all(pending.splice(0));
+    await Promise.all(pending);
     return { request, response, text, front: response.headers.get(FRONT_HEADER) };
   };
   return { ask, env, toBack, landing, crawl, visit, tick: (ms: number) => void (now += ms) };
@@ -144,17 +144,43 @@ describe("켜진 앞단이 저장본을 내는 요청", () => {
     expect(w.visit).toHaveLength(1);
   });
 
-  // 나라 칸은 보지 않는다. Node 의 Request 는 복사할 때 cf 를 잃지만 workerd 는 남긴다.
-  it("방문에 사람인지와 화면 주소를 적는다", async () => {
-    const w = world();
-    const headers = {
+  describe("방문에 사람인지와 화면 주소를 적는 일", () => {
+    const visitor = {
       "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Mobile/15E148 Safari/604.1",
       "accept-language": "ko-KR",
-      "sec-fetch-mode": "navigate",
-      "sec-fetch-dest": "document",
     };
-    expect((await w.ask("/guides", { headers })).front).toBe("hit");
-    expect(w.visit[0]?.blobs?.slice(0, 6)).toEqual(["person", "", "unknown", "guides", "ko", "/guides"]);
+    const opening = { headers: { ...visitor, "sec-fetch-mode": "navigate", "sec-fetch-dest": "document" } };
+    const following = { headers: { ...visitor, rsc: "1", referer: "https://crossfate.app/guides", "next-url": "/ko/guides" } };
+    const marks = new Set<string>();
+
+    beforeEach(() => {
+      marks.clear();
+      vi.useFakeTimers({ toFake: ["setTimeout"] });
+      vi.stubGlobal("caches", { default: { put: async (url: string) => void marks.add(url), match: async (url: string) => (marks.has(url) ? new Response() : undefined) } });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    });
+
+    // 나라는 비워 둔다. Node 의 Request 는 복사할 때 cf 를 잃지만 workerd 는 남긴다.
+    it("저장본을 낸 뒤 rsc 가 뒤로 넘어가면 사람으로 적는다", async () => {
+      const w = world();
+      const visit = w.ask("/guides", opening, "");
+      expect((await w.ask("/type?_rsc=1a2b", following, "")).front).toBe("skip:header");
+      expect(marks.size).toBe(1);
+      expect(w.visit).toHaveLength(0);
+      await vi.waitFor(() => expect(vi.getTimerCount()).toBe(1));
+      await vi.advanceTimersByTimeAsync(3000);
+      expect((await visit).front).toBe("hit");
+      expect(w.visit.map(({ blobs }) => blobs?.slice(0, 6))).toEqual([["person", "", "unknown", "guides", "ko", "/guides"]]);
+    });
+
+    it("꺼진 앞단은 rsc 를 넘기면서 표시를 두지 않는다", async () => {
+      const w = world(OFF_TABLE);
+      expect((await w.ask("/type?_rsc=1a2b", following, "")).front).toBe("off");
+      expect(marks.size).toBe(0);
+    });
   });
 
   it("운영자 기기에도 저장본을 내고 방문만 적지 않는다", async () => {
