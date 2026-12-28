@@ -6,7 +6,7 @@ import { isProductionHost } from "../../lib/hostPolicy.ts";
 import { type LandingPoint, landingPointFor, toDataPoint } from "../../lib/traffic/landing-classify.ts";
 import { isVerifiedBot, LANDING_SKIP_HEADERS, landingDecision } from "./decide.ts";
 import { openedPointOf } from "./deed-point.ts";
-import { cacheFollowStore, type FollowStore, markFollowed, openedMarkOf, opensNextPage, pageMarkOf, sourcePagesOf, wasFollowed } from "./follow.ts";
+import { cacheFollowStore, type FollowStore, markFollowed, markOpened, opensNextPage, pageMarkOf, sourcePagesOf, wasFollowed } from "./follow.ts";
 import { hiddenBotReasonOf } from "./hidden-bot.ts";
 import { elsewherePointFor, isOwnDevice, visitPointFor, writeVisit } from "./visit.ts";
 
@@ -58,7 +58,7 @@ function comesFromPage(request: Request): boolean {
 }
 
 /**
- * 우리 화면에서 나온 요청이면 떠나온 화면에 표시를 둔다. 그 화면을 내준 지점이 아니면 그 사실도 한 줄 적는다.
+ * 우리 화면에서 나온 요청이면 떠나온 화면에 표시를 둔다. 이 지점이 그 화면을 지켜보고 있지 않으면 그 사실도 한 줄 적는다.
  * 동기로 돌고 던지지 않는다.
  * 앞단도 뒤로 넘기는 요청에 부른다. 두 Worker 가 기본 캐시를 함께 쓰는지 확인하지 못해 저마다 둔다.
  */
@@ -117,7 +117,7 @@ function recordVisit(request: Request, landing: LandingPoint, visits: LandingSin
   if (store === null) return writeVisit(pageOnly, visits);
 
   const mark = pageMarkOf(request);
-  deps.waitUntil(mark.then((url) => store.put(openedMarkOf(url))).catch(() => undefined));
+  deps.waitUntil(markOpened(store, mark).catch(() => undefined));
   const settle = async (): Promise<void> => {
     let followed = false;
     try {

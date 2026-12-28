@@ -272,6 +272,24 @@ describe("화면과 다른 접속 지점으로 온 뒤따른 요청", () => {
     expect([w.kinds(), w.elsewhere()]).toEqual([[PERSON], []]);
   });
 
+  it("지켜보기가 끝난 뒤에 처음 이어 온 요청도 남긴다", async () => {
+    const kept = new Map<string, number>();
+    let now = 0;
+    const store: FollowStore = {
+      put: async (url, seconds) => void kept.set(url, now + seconds * 1000),
+      has: async (url) => (kept.get(url) ?? 0) > now,
+    };
+    const w = world({ store });
+    await w.open();
+    await w.run();
+    now = 24_000;
+    await w.rsc({ headers: from("/age") });
+    now = 45_000;
+    await w.submit({ headers: from("/guides") });
+    expect(w.kinds()).toEqual([PAGE_ONLY]);
+    expect(w.elsewhere().map((row) => row[5])).toEqual(["/age", "/guides"]);
+  });
+
   it("망이 바뀐 사람도 남긴다", async () => {
     const w = world();
     w.at(1500, () => w.rsc({ headers: from("/guides"), cf: { ...KT, asn: 9318 } }));
@@ -415,13 +433,13 @@ describe("표시에 남는 것", () => {
     expect(w.log).toEqual([]);
   });
 
-  it("Workers 의 기본 캐시에 빈 본문으로 60초만 둔다", async () => {
+  it("Workers 의 기본 캐시에 빈 본문으로 정한 초만큼만 둔다", async () => {
     const saved = new Map<string, Response>();
     vi.stubGlobal("caches", { default: { put: async (url: string, response: Response) => void saved.set(url, response), match: async (url: string) => saved.get(url) } });
     const store = cacheFollowStore()!;
     const url = `${HOST}/__visit/a`;
     expect(await store.has(url)).toBe(false);
-    await store.put(url);
+    await store.put(url, 60);
     expect(await store.has(url)).toBe(true);
     expect(saved.get(url)!.body).toBeNull();
     expect([...saved.get(url)!.headers]).toEqual([["cache-control", "max-age=60"]]);
