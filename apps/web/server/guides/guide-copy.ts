@@ -56,6 +56,12 @@ export function guideCopyUnits(article: GuideArticle): readonly CopyUnit[] {
         units.push(make(`body${index}.row${rowIndex}.basedOn`, row.basedOn));
         units.push(make(`body${index}.row${rowIndex}.looksAt`, row.looksAt));
       });
+    } else if (block.kind === "table") {
+      units.push(make(`body${index}.caption`, block.caption));
+      block.head.forEach((cell, column) => units.push(make(`body${index}.head${column}`, cell)));
+      block.rows.forEach((row, rowIndex) => row.forEach((cell, column) => units.push(make(`body${index}.row${rowIndex}.${column}`, cell))));
+    } else if (block.kind === "sources") {
+      block.items.forEach(({ text }, item) => units.push(make(`body${index}.source${item}`, text)));
     } else {
       units.push(make(`body${index}`, block.text));
     }

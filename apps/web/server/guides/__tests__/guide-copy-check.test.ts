@@ -70,4 +70,29 @@ describe("문구 검사 함수", () => {
     expect(guideCopyViolations([article], check)).toEqual(first);
     expect(first[0]?.unit).toMatchObject({ lang: "ko", slug: "x" });
   });
+
+  it("표와 링크와 자료 목록의 글도 빠짐없이 검사하고 주소와 쪽 열쇠는 보지 않는다", () => {
+    const article: GuideArticle = {
+      slug: "x",
+      lang: "ko",
+      title: "제목",
+      summary: "요약",
+      shortAnswer: "답",
+      targetQuery: "제목",
+      datePublished: "2026-11-02",
+      dateModified: "2026-11-09",
+      body: [
+        { kind: "table", caption: "갈림 표", head: ["이름", "체계"], rows: [["가", "나"], ["다만", "라"]] },
+        { kind: "link", to: "체계", text: "체계 보기" },
+        { kind: "sources", items: [{ text: "자료", href: "https://example.com/체계" }, { text: "체계 사전" }] },
+      ],
+    };
+    expect(guideCopyViolations([article], check).map((v) => `${v.unit.id}: ${v.reason}`)).toEqual([
+      "ko/x#body0.caption: 금지어: 갈림",
+      "ko/x#body0.head1: 금지어: 체계",
+      "ko/x#body0.row1.0: AI 투 표현: 다만",
+      "ko/x#body1: 금지어: 체계",
+      "ko/x#body2.source1: 금지어: 체계",
+    ]);
+  });
 });
