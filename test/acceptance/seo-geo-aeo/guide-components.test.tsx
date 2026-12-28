@@ -53,7 +53,10 @@ const EXPECTED_UX_KEYS = [
   "03.guide_index_link",
 ].map(KEY);
 
-/** 테스트 계획 고정 문구(UXDR-0010 2절). 구현 상수와 글자까지 같은지 먼저 본다. */
+/**
+ * 테스트 계획 고정 문구(UXDR-0010 2절). 구현 상수와 글자까지 같은지 먼저 본다.
+ * 2026-12-28 에 글 끝의 자료·쓴 곳·날짜와 목록의 주제 묶음 문구 여덟을 더했다. 앞의 일곱은 그대로다.
+ */
 const FIXED_COPY = {
   ko: {
     indexTitle: "해설 글 모음",
@@ -63,6 +66,14 @@ const FIXED_COPY = {
     compareLooksAt: "보는 것:",
     startLead: "내 생년월일로 무료 결과를 만들어 볼 수 있습니다.",
     startLink: "무료 결과 만들기",
+    sourcesTitle: "읽은 자료",
+    writtenBy: "쓴 곳",
+    firstWritten: "처음 쓴 날",
+    lastEdited: "고친 날",
+    topicCalculation: "계산이 궁금할 때",
+    topicSigns: "띠와 유형",
+    topicFamily: "집안 행사와 명절",
+    topicKorean: "한국 이름과 말",
   },
   en: {
     indexTitle: "Guides",
@@ -72,6 +83,14 @@ const FIXED_COPY = {
     compareLooksAt: "Looks at:",
     startLead: "You can make a free result from your birth date.",
     startLink: "Make my free result",
+    sourcesTitle: "What we read",
+    writtenBy: "Written by",
+    firstWritten: "First published",
+    lastEdited: "Last updated",
+    topicCalculation: "How it's calculated",
+    topicSigns: "Zodiac animals and types",
+    topicFamily: "Korean family rites and holidays",
+    topicKorean: "Korean names and phrases",
   },
 } as const;
 
