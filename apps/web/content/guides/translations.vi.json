@@ -19,317 +19,615 @@
  "relatedTitle": "Đọc tiếp",
  "indexDescription": "Không biết giờ sinh, sinh nhật theo âm lịch, con giáp đổi vào ngày nào: giải thích từng điều hay gây vướng mắc khi xem Tứ Trụ.",
  "articles": [
-  {
-   "slug": "birth-time-unknown",
-   "title": "Xem Tứ Trụ khi không biết giờ sinh thì làm thế nào?",
-   "summary": "Bài viết tách riêng phần bị thiếu và phần vẫn xem được trong Tứ Trụ và chiêm tinh phương Tây khi không biết giờ sinh.",
-   "shortAnswer": "Không biết giờ sinh vẫn xem được trụ năm, trụ tháng và trụ ngày. Phần bị thiếu là trụ giờ và Cung Mọc trong chiêm tinh phương Tây.",
-   "targetQuery": "Xem Tứ Trụ khi không biết giờ sinh",
-   "datePublished": "2026-12-25",
-   "dateModified": "2026-12-25",
-   "body": [
     {
-     "kind": "heading",
-     "text": "Những phần cần có giờ mới tính được"
+      "slug": "birth-time-unknown",
+      "title": "Xem Tứ Trụ khi không biết giờ sinh thì làm thế nào?",
+      "summary": "Không biết giờ sinh thì Tứ Trụ và chiêm tinh mất phần nào, còn phần nào? Bài có bảng tra nhanh, kết quả thử một ngày sinh từ 0 giờ đến 23 giờ và loại giấy tờ có ghi giờ sinh.",
+      "shortAnswer": "Không biết giờ sinh, bạn vẫn có sáu trong tám chữ của Tứ Trụ. Phần thiếu là hai chữ của trụ giờ và Cung Mọc trong chiêm tinh phương Tây. Khi nhập, đừng điền đại một giờ mà hãy chọn “Không biết giờ”.",
+      "targetQuery": "Xem Tứ Trụ khi không biết giờ sinh",
+      "datePublished": "2026-12-25",
+      "dateModified": "2026-12-28",
+      "body": [
+        { "kind": "heading", "text": "Không có giờ sinh thì mất phần nào?" },
+        { "kind": "paragraph", "text": "Trụ năm, trụ tháng và trụ ngày chỉ cần ngày tháng năm sinh. Hai phần không thể tính khi thiếu giờ là trụ giờ và Cung Mọc. Cung Mọc là cung hoàng đạo đang nhô lên ở phía đông lúc bạn chào đời. Những phần còn lại vẫn dùng được, có phần chỉ là gần đúng. CROSSFATE tính như bảng dưới đây." },
+        {
+          "kind": "table",
+          "caption": "Khi không biết giờ sinh, từng phần ra sao",
+          "head": ["Phần", "Khi thiếu giờ", "Khi nào cần giờ"],
+          "rows": [
+            ["Trụ năm, trụ tháng", "Vẫn có", "Sinh đúng ngày đổi tiết khí"],
+            ["Trụ ngày", "Vẫn có", "Sinh quanh 0 giờ"],
+            ["Trụ giờ", "Bỏ", "Luôn cần"],
+            ["Cung Mặt Trời", "Tính lúc 12 giờ trưa", "Sinh đúng ngày Mặt Trời đổi cung"],
+            ["Cung Mặt Trăng", "Tính lúc 12 giờ trưa", "Ngày Mặt Trăng đổi cung (khoảng 4/10 ngày)"],
+            ["Cung Mọc", "Bỏ", "Luôn cần"],
+            ["Thứ trong chiêm tinh Thái", "Theo thứ trên lịch", "Sinh thứ Tư hoặc trước 6 giờ sáng"],
+            ["Số chủ đạo", "Vẫn có", "Không cần"]
+          ]
+        },
+        { "kind": "paragraph", "text": "Trụ tháng đổi theo tiết khí, mỗi năm mười hai lần. Ví dụ ngày 7/9/2000, tiết Bạch Lộ đến lúc 16 giờ 59 theo giờ Seoul. Sinh trước lúc đó là tháng Giáp Thân, sinh sau là tháng Ất Dậu. Nếu không có giờ, chúng tôi coi cả ngày đã sang tháng mới, tức Ất Dậu. Riêng ngày có Lập Xuân thì cả trụ năm lẫn con giáp cũng có thể khác." },
+        { "kind": "paragraph", "text": "Chiêm tinh Thái chia thứ Tư thành ban ngày và ban đêm. Ban đêm kéo dài từ 6 giờ tối đến trước 6 giờ sáng hôm sau. Không biết giờ thì tính là ban ngày." },
+        { "kind": "heading", "text": "Thử đủ 24 giờ thì kết quả khác nhau bao nhiêu?" },
+        { "kind": "paragraph", "text": "Chúng tôi lấy một ngày sinh giả định là 21/9/2000 ở Seoul, rồi nhập lần lượt từng giờ từ 0 đến 23. Kết quả có mười hai trụ giờ và mười hai Cung Mọc khác nhau. CROSSFATE có 32 kiểu người, riêng ngày này đã ra năm kiểu. Ở Seoul, Mặt Trời chậm hơn đồng hồ khoảng 32 phút, nên trụ giờ được tính sau khi trừ đi chừng đó. Ô nào có hai kết quả thì kết quả đứng trước thuộc giờ sớm hơn." },
+        {
+          "kind": "table",
+          "caption": "Sinh ngày 21/9/2000 ở Seoul, kết quả theo từng giờ",
+          "head": ["Giờ nhập", "Trụ giờ", "Cung Mọc", "Kiểu người"],
+          "rows": [
+            ["0, 1 giờ", "Canh Tý", "Cự Giải", "Cánh Én, Chú Rái Cá"],
+            ["2, 3 giờ", "Tân Sửu", "Sư Tử", "Linh Miêu"],
+            ["4, 5 giờ", "Nhâm Dần", "Sư Tử, Xử Nữ", "Cánh Én"],
+            ["6, 7 giờ", "Quý Mão", "Xử Nữ, Thiên Bình", "Cánh Én"],
+            ["8, 9 giờ", "Giáp Thìn", "Thiên Bình, Bọ Cạp", "Cánh Én"],
+            ["10, 11 giờ", "Ất Tỵ", "Bọ Cạp", "Cánh Én"],
+            ["12, 13 giờ", "Bính Ngọ", "Nhân Mã", "Cánh Én"],
+            ["14, 15 giờ", "Đinh Mùi", "Ma Kết", "Lưng Trâu"],
+            ["16, 17 giờ", "Mậu Thân", "Bảo Bình", "Đuôi Sóc"],
+            ["18, 19 giờ", "Kỷ Dậu", "Song Ngư, Bạch Dương", "Đuôi Sóc"],
+            ["20, 21 giờ", "Canh Tuất", "Kim Ngưu", "Đuôi Sóc"],
+            ["22, 23 giờ", "Tân Hợi", "Song Tử", "Đuôi Sóc"]
+          ]
+        },
+        { "kind": "paragraph", "text": "Cả 24 lần đều ra trụ năm Canh Thìn và trụ tháng Ất Dậu. Trụ ngày là Nhâm Ngọ trong 23 lần. Chỉ lúc 0 giờ đúng mới ra Tân Tỵ, tức trụ của ngày hôm trước. Mặt Trăng chuyển từ Song Tử sang Cự Giải trong khoảng từ 13 đến 14 giờ. Nếu để trống giờ, kiểu người là “Cánh Én”, trùng với 11 trong 24 lần thử." },
+        { "kind": "paragraph", "text": "Mỗi ngày sinh cho ra số kiểu khác nhau. Chúng tôi thử theo cách đó với 3.653 ngày, từ năm 1991 đến năm 2000. Trung bình mỗi ngày ra 5,8 kiểu. Chỉ có 32 ngày mà cả 24 giờ đều ra cùng một kiểu." },
+        { "kind": "heading", "text": "Nhập đại 0 giờ hoặc 12 giờ có được không?" },
+        { "kind": "paragraph", "text": "Không nên. Làm vậy thì trụ giờ và Cung Mọc của một giờ không có thật sẽ lẫn vào phần luận giải. Nhập 0 giờ còn có thể làm lệch cả ngày. Ở Seoul, 0 giờ đúng tính theo Mặt Trời mới là 23 giờ 27 đêm trước, nên trụ ngày lùi lại một ngày. Ở Hà Nội và TP. Hồ Chí Minh, Mặt Trời đi trước đồng hồ vài phút nên không bị lùi ngày. Dù vậy, trụ giờ và Cung Mọc vẫn là của một giờ đoán mò." },
+        { "kind": "heading", "text": "Nếu chỉ nhớ “tầm 8 giờ sáng”?" },
+        { "kind": "paragraph", "text": "Lệch bao nhiêu thì vẫn ổn? Chúng tôi đếm trên chính 3.653 ngày ở trên. Lệch một tiếng thì trụ giờ đổi trong khoảng một nửa số lần, còn kiểu người đổi khoảng bốn trong mười lần. Lệch hai tiếng thì trụ giờ luôn đổi, còn kiểu người đổi khoảng sáu trong mười lần." },
+        { "kind": "paragraph", "text": "Vì vậy đừng chốt một giờ duy nhất. Hãy thử hai, ba giờ có khả năng rồi so kết quả. Phần nào ở giờ nào cũng giống nhau thì dù nhớ hơi sai cũng vẫn đúng với bạn. Với ngày sinh ở trên, chỉ cần nhớ “sinh lúc chiều tối” là đủ. Từ 16 đến 23 giờ, nhập giờ nào cũng ra “Đuôi Sóc”." },
+        { "kind": "heading", "text": "Giấy tờ nào có ghi giờ sinh?" },
+        { "kind": "paragraph", "text": "Nơi nên tìm trước là giấy chứng sinh, tờ giấy cơ sở y tế cấp khi em bé chào đời. Mẫu của Bộ Y tế có dòng ghi giờ, phút, ngày, tháng, năm sinh. Mẫu ban hành năm 2012 đã có dòng này, mẫu dùng từ ngày 1/10/2025 cũng vậy. Giấy khai sinh là một giấy khác. Phần nội dung khai sinh trong Nghị định 123/2015/NĐ-CP nói tới ngày, tháng, năm sinh chứ không nhắc tới giờ." },
+        { "kind": "paragraph", "text": "Theo quy định hiện nay, giấy chứng sinh được lập thành hai bản, một bản giao cho gia đình và một bản lưu ở cơ sở y tế. Khi đăng ký khai sinh phải nộp bản chính, nên có thể nhà bạn không còn giữ. Khi đó hãy hỏi nơi bạn được sinh ra xem bản lưu còn không. Thông tư 22/2025/TT-BYT cũng cho phép xin cấp lại khi giấy bị mất. Người nộp đơn là mẹ của bạn hoặc người được mẹ ủy quyền, nộp tại nơi đã cấp bản đầu, và nơi đó phải còn xác minh được thông tin. Chúng tôi chưa tìm thấy quy định nói bản này được giữ bao nhiêu năm, vì vậy bạn nên gọi điện hỏi trước khi đi." },
+        { "kind": "paragraph", "text": "Không có giấy thì hỏi người nhà. Nếu không ai nhớ chính xác mấy giờ, hãy hỏi theo cảnh lúc đó: trời đã sáng chưa, nhà đã ăn cơm tối chưa. Bạn cũng có thể lục lại sổ tay hoặc mặt sau những tấm ảnh cũ." },
+        { "kind": "paragraph", "text": "Tìm được giờ rồi thì nhập đúng như giấy ghi. Ô giờ sinh nhận bốn chữ số theo giờ 24 tiếng, nên 3 giờ chiều là 1500. Nếu người nhà chỉ nhớ “3 giờ”, hãy hỏi lại là rạng sáng hay buổi chiều. Bạn không cần tự trừ giờ mùa hè, múi giờ cũ hay độ lệch của từng thành phố. Khi bạn chọn nơi sinh, CROSSFATE đã chỉnh những thứ đó. Tự trừ trước thì thành ra chỉnh hai lần." },
+        { "kind": "link", "to": "method", "text": "Bảng giờ trong Tứ Trụ và cách chỉnh giờ sinh" },
+        { "kind": "link", "to": "date_tool:manse", "text": "Xem ba trụ không cần giờ sinh trên Vạn niên lịch" },
+        {
+          "kind": "sources",
+          "items": [
+            { "text": "LuatVietnam, Thông tư 22/2025/TT-BYT về cấp và sử dụng giấy chứng sinh", "href": "https://luatvietnam.vn/y-te/thong-tu-22-2025-tt-byt-cua-bo-y-te-quy-dinh-cap-va-su-dung-giay-chung-sinh-404073-d1.html" },
+            { "text": "LuatVietnam, Thông tư 17/2012/TT-BYT về cấp và sử dụng giấy chứng sinh (đã được thay thế)", "href": "https://luatvietnam.vn/y-te/thong-tu-17-2012-tt-byt-bo-y-te-74756-d1.html" },
+            { "text": "LuatVietnam, Nghị định 123/2015/NĐ-CP hướng dẫn Luật Hộ tịch", "href": "https://luatvietnam.vn/dan-su/nghi-dinh-123-2015-nd-cp-chinh-phu-100409-d1.html" }
+          ]
+        }
+      ]
     },
     {
-     "kind": "paragraph",
-     "text": "Tứ Trụ dựng năm, tháng, ngày và giờ sinh thành bốn trụ. Trong đó, trụ thể hiện giờ sinh gọi là trụ giờ. Không có giờ sinh thì không thể lập trụ giờ."
+      "slug": "lunar-or-solar-birthday",
+      "title": "Nên xem Tứ Trụ theo lịch âm hay lịch dương? Cách nhập ngày sinh",
+      "summary": "Chỉ nhớ sinh nhật âm lịch thì nhập thế nào khi xem Tứ Trụ? Bài so kết quả khi cùng một con số được hiểu là dương lịch, tháng thường và tháng nhuận, kèm cách nhận ra ngày trên giấy tờ thuộc lịch nào.",
+      "shortAnswer": "Dùng lịch nào cũng được, miễn là cùng một ngày. Ngày âm lịch sẽ được đổi sang dương lịch, rồi Tứ Trụ được dựng theo tiết khí. Khi nhập, hãy chọn “Âm lịch”. Nếu sinh vào tháng nhuận, đánh dấu thêm “Tôi sinh vào tháng nhuận”.",
+      "targetQuery": "xem Tứ Trụ theo lịch âm hay lịch dương",
+      "datePublished": "2026-12-25",
+      "dateModified": "2026-12-28",
+      "body": [
+        { "kind": "heading", "text": "Tứ Trụ chẳng phải xem theo âm lịch sao?" },
+        { "kind": "paragraph", "text": "Nhiều gia đình nhớ sinh nhật và ngày giỗ theo âm lịch, nên dễ nghĩ sinh tháng Giêng thì tháng trong Tứ Trụ cũng là tháng Giêng. Thật ra không phải. Tháng trong Tứ Trụ đổi khi sang tiết khí mới, không đổi vào mùng 1. Năm trong Tứ Trụ cũng đổi vào Lập Xuân chứ không đổi vào Tết. Tiết khí tính theo vị trí Mặt Trời, nên năm nào cũng rơi vào gần như cùng một ngày dương lịch." },
+        { "kind": "paragraph", "text": "Tháng âm lịch và tháng Tứ Trụ lệch nhau bao nhiêu? Chúng tôi coi tháng bắt đầu từ Lập Xuân là tháng 1, rồi so từng ngày với âm lịch Việt Nam. Từ năm 1941 đến năm 2020 có 29.220 ngày, trong đó 22.066 ngày hai số tháng giống nhau. Nói cách khác, cứ bốn ngày lại có một ngày tháng Tứ Trụ đi trước hoặc đi sau một tháng." },
+        { "kind": "paragraph", "text": "Tứ Trụ gồm trụ năm, trụ tháng, trụ ngày và trụ giờ, mỗi trụ hai chữ. Trụ ngày dùng sáu mươi tên gọi xoay vòng, mỗi ngày một tên. Đã là cùng một ngày thì viết theo âm lịch hay dương lịch, trụ ngày vẫn như nhau." },
+        { "kind": "heading", "text": "Cùng một con số, nhập ba kiểu thì khác nhau ra sao?" },
+        { "kind": "paragraph", "text": "Lấy ngày sinh giả định 20/3/1993. Năm 1993 có hai tháng 3 âm lịch, tháng trước là tháng thường, tháng sau là tháng nhuận. Cả ba trường hợp đều sinh lúc 10 giờ sáng ở Hà Nội. Âm lịch trong bài là âm lịch Việt Nam, từ năm 1968 tính theo giờ UTC+7." },
+        {
+          "kind": "table",
+          "caption": "Nhập 20/3/1993 theo ba kiểu",
+          "head": ["Mục", "Dương lịch", "Âm lịch, tháng thường", "Âm lịch, tháng nhuận"],
+          "rows": [
+            ["Ngày dương lịch", "20/3", "11/4", "11/5"],
+            ["Trụ năm", "Quý Dậu", "Quý Dậu", "Quý Dậu"],
+            ["Trụ tháng", "Ất Mão", "Bính Thìn", "Đinh Tỵ"],
+            ["Trụ ngày", "Canh Tý", "Nhâm Tuất", "Nhâm Thìn"],
+            ["Trụ giờ", "Tân Tỵ", "Ất Tỵ", "Ất Tỵ"],
+            ["Cung Mặt Trời", "Song Ngư", "Bạch Dương", "Kim Ngưu"],
+            ["Số chủ đạo", "9", "1", "11"]
+          ]
+        },
+        { "kind": "paragraph", "text": "Trụ năm giống nhau, còn trụ tháng và trụ ngày thì cả ba đều khác. Cung Mặt Trời và số chủ đạo cũng khác. Người sinh ngày 20 tháng 3 âm lịch không cộng số 20 với số 3, mà cộng các chữ số của ngày đã đổi sang dương lịch. Ở Hà Nội, 10 giờ trên đồng hồ là khoảng 10 giờ 3 phút theo Mặt Trời. Trụ giờ được tính theo giờ này." },
+        { "kind": "paragraph", "text": "Những ngày khác có vậy không? Với mỗi ngày từ năm 1941 đến năm 2020, chúng tôi nhập cùng con số hai lần, một lần là dương lịch, một lần là âm lịch tháng thường. Có 28.255 ngày tồn tại ở cả hai lịch. Ngày âm lịch đến muộn hơn ngày dương lịch cùng số từ 19 đến 53 ngày, trung bình 37 ngày. Không ngày nào có cùng trụ ngày. Chỉ 1.253 ngày có cùng trụ tháng và 1.258 ngày có cùng cung Mặt Trời. Chọn nhầm lịch thì gần như ra Tứ Trụ của người khác." },
+        { "kind": "heading", "text": "Ngày trên giấy tờ là âm lịch hay dương lịch?" },
+        { "kind": "paragraph", "text": "Nếu nhà bạn vẫn nhớ sinh nhật âm lịch, bạn có thể tự kiểm tra. Cứ coi ngày trên giấy là dương lịch, rồi tra lịch bloc hoặc lịch vạn niên xem đó là ngày âm nào. Ví dụ một người sinh năm 1993, gia đình nhớ sinh nhật là 20 tháng 3 âm lịch, thì đọc như sau." },
+        {
+          "kind": "table",
+          "caption": "Nhà nhớ sinh nhật 20/3 âm lịch: đọc ngày trên giấy thế nào",
+          "head": ["Ngày trên giấy", "Đổi sang âm lịch", "Cách hiểu"],
+          "rows": [
+            ["11/4/1993", "20/3", "Giấy ghi dương lịch"],
+            ["11/5/1993", "20/3 nhuận", "Giấy ghi dương lịch, sinh tháng nhuận"],
+            ["20/3/1993", "28/2", "Có thể giấy chép nguyên ngày âm lịch"],
+            ["2/6/1993", "13/4", "Không khớp lịch nào, nên hỏi người nhà"]
+          ]
+        },
+        { "kind": "paragraph", "text": "Nếu rơi vào dòng thứ ba, hãy chọn “Âm lịch” ở màn hình nhập rồi điền con số trên giấy. Có khi nhìn số là biết ngay. Âm lịch không có ngày 31, nên sinh ngày 31 thì chắc chắn là dương lịch. Dương lịch không có ngày 30 tháng 2, nên 30/2 chắc chắn là âm lịch. Nếu người nhà nhớ hôm đó là thứ mấy, hãy so với thứ của ngày đã đổi. Nhớ tra bằng lịch Việt Nam: từ năm 1941 đến năm 2020, có 21 tháng âm lịch mà mùng 1 không trùng với mùng 1 của lịch Trung Quốc." },
+        { "kind": "paragraph", "text": "Theo quy định, giấy khai sinh dùng dương lịch. Nghị định 123/2015/NĐ-CP nói ngày, tháng, năm sinh được xác định theo dương lịch. Mẫu giấy chứng sinh hiện nay cũng hướng dẫn ghi theo dương lịch. Dù vậy, ngày trên giấy vẫn có thể khác ngày sinh thật, nên đừng kết luận chỉ từ một tờ giấy." },
+        { "kind": "heading", "text": "Ba lỗi hay gặp khi nhập ngày âm lịch" },
+        { "kind": "paragraph", "text": "Thứ nhất là quên đánh dấu tháng nhuận. Khi đó ngày sinh bị tính vào tháng thường đứng ngay trước, và trụ ngày sai theo. Từ năm 1941 đến năm 2020 có 30 tháng nhuận. Nếu năm sinh của bạn không nhuận đúng tháng đó thì không cần đánh dấu." },
+        { "kind": "paragraph", "text": "Thứ hai là ngày 30 âm lịch. Có tháng đủ 30 ngày, có tháng thiếu chỉ 29 ngày. Trong 990 tháng âm lịch của giai đoạn trên, 464 tháng dừng ở ngày 29. Tháng 3 nhuận năm 1993 cũng chỉ có 29 ngày, nên không có ngày 30 tháng 3 nhuận. Nếu bạn nhập một ngày không tồn tại, CROSSFATE sẽ nhắc bạn kiểm tra lại." },
+        { "kind": "paragraph", "text": "Thứ ba là năm sinh của người sinh tháng Chạp. Theo dương lịch, tháng Chạp thường đã sang năm sau. Ngày 10 tháng 12 năm 1993 âm lịch là ngày 21/1/1994 dương lịch. Nếu đã chọn “Âm lịch”, hãy giữ nguyên năm âm lịch là 1993." },
+        { "kind": "link", "to": "lunar", "text": "Đổi qua lại giữa âm lịch và dương lịch" },
+        { "kind": "link", "to": "date_tool:manse", "text": "Nhập ngày dương lịch vừa đổi vào Vạn niên lịch" },
+        {
+          "kind": "sources",
+          "items": [
+            { "text": "LuatVietnam, Nghị định 123/2015/NĐ-CP hướng dẫn Luật Hộ tịch", "href": "https://luatvietnam.vn/dan-su/nghi-dinh-123-2015-nd-cp-chinh-phu-100409-d1.html" },
+            { "text": "LuatVietnam, Thông tư 22/2025/TT-BYT về cấp và sử dụng giấy chứng sinh", "href": "https://luatvietnam.vn/y-te/thong-tu-22-2025-tt-byt-cua-bo-y-te-quy-dinh-cap-va-su-dung-giay-chung-sinh-404073-d1.html" },
+            { "text": "Bách khoa toàn thư Văn hóa Dân tộc Hàn Quốc, mục “Tứ Trụ” (tiếng Hàn)", "href": "https://encykorea.aks.ac.kr/Article/E0025957" },
+            { "text": "Bách khoa toàn thư Văn hóa Dân tộc Hàn Quốc, mục “Tiết khí” (tiếng Hàn)", "href": "https://encykorea.aks.ac.kr/Article/E0049791" },
+            { "text": "Bách khoa toàn thư Văn hóa Dân tộc Hàn Quốc, mục “Âm lịch” (tiếng Hàn)", "href": "https://encykorea.aks.ac.kr/Article/E0059009" }
+          ]
+        }
+      ]
     },
     {
-     "kind": "paragraph",
-     "text": "Chiêm tinh phương Tây cũng vậy. Cung Mọc là cung hoàng đạo nằm ở đường chân trời phía đông vào đúng giờ sinh, nên thiếu giờ thì không tính được."
+      "slug": "zodiac-year-cutoff",
+      "title": "Nên tính con giáp theo Lập Xuân hay Tết Nguyên Đán?",
+      "summary": "Sinh giữa Tết Nguyên Đán và Lập Xuân thì mỗi cách tính ra một con giáp. Bảng trong bài cho biết những ngày sinh như vậy từ năm 2020 đến năm 2030.",
+      "shortAnswer": "Tứ Trụ đổi con giáp vào Lập Xuân, còn thường ngày người Việt đổi vào Tết Nguyên Đán. Chỉ người sinh giữa hai ngày này mới có hai con giáp.",
+      "targetQuery": "tính con giáp theo Lập Xuân hay Tết Nguyên Đán",
+      "datePublished": "2026-12-25",
+      "dateModified": "2026-12-28",
+      "body": [
+        { "kind": "heading", "text": "Ngày sinh của tôi có rơi vào giữa không?" },
+        { "kind": "paragraph", "text": "Từ năm 1940 đến năm 2030, Tết sớm nhất là ngày 21/1 và muộn nhất là ngày 19/2. Lập Xuân rơi vào khoảng từ ngày 3 đến ngày 5 tháng 2. Vì vậy, sinh từ ngày 20/1 trở về trước thì tính cách nào cũng là con giáp của năm cũ. Sinh từ ngày 19/2 trở đi thì tính cách nào cũng là con giáp của năm mới." },
+        { "kind": "paragraph", "text": "Nếu sinh ở khoảng giữa, hãy tra ngày Tết và ngày Lập Xuân của năm đó. Số ngày sinh kẹt giữa hai mốc ít hơn bạn nghĩ. Không kể chính ngày Lập Xuân, 91 năm ấy có 33.238 ngày thì chỉ 619 ngày như vậy. Cứ khoảng 54 ngày mới có một ngày." },
+        { "kind": "heading", "text": "Năm Tết đến trước Lập Xuân" },
+        { "kind": "paragraph", "text": "Tết đã qua mà Lập Xuân chưa tới thì thường ngày bạn mang con giáp mới, còn trong Tứ Trụ vẫn là con giáp cũ. Lấy ngày sinh giả định 28/1/1993. Năm đó Tết là ngày 23/1, Lập Xuân là ngày 4/2. Tính theo Tết là tuổi Dậu, tính theo Lập Xuân là tuổi Thân. Người sinh đầu năm 1985 nên tra lịch Việt Nam, vì Tết năm đó ở Việt Nam là ngày 21/1, còn ở Trung Quốc là ngày 20/2." },
+        { "kind": "heading", "text": "Năm Lập Xuân đến trước Tết" },
+        { "kind": "paragraph", "text": "Lúc này thì ngược lại. Tứ Trụ sang con giáp mới trước, còn thường ngày vẫn giữ con giáp cũ cho đến Tết. Hãy hình dung một em bé chào đời ngày 5/2/2027. Lập Xuân là ngày 4/2, Tết là ngày 6/2. Cả nhà sẽ gọi bé là tuổi Ngọ, còn lá số Tứ Trụ ghi tuổi Mùi." },
+        { "kind": "paragraph", "text": "Trong 91 năm, Tết đến trước 42 lần và Lập Xuân đến trước 47 lần. Năm 1943 và năm 1992, hai ngày trùng nhau." },
+        { "kind": "heading", "text": "Những ngày sinh có hai con giáp, từ năm 2020 đến năm 2030" },
+        {
+          "kind": "table",
+          "caption": "Ngày sinh ra hai con giáp, 2020–2030",
+          "head": ["Ngày sinh", "Tính theo Tết", "Tính theo Lập Xuân"],
+          "rows": [
+            ["25/1–3/2/2020", "Tuổi Tý", "Tuổi Hợi"],
+            ["4/2–11/2/2021", "Tuổi Tý", "Tuổi Sửu"],
+            ["1/2–3/2/2022", "Tuổi Dần", "Tuổi Sửu"],
+            ["22/1–3/2/2023", "Tuổi Mão", "Tuổi Dần"],
+            ["5/2–9/2/2024", "Tuổi Mão", "Tuổi Thìn"],
+            ["29/1–2/2/2025", "Tuổi Tỵ", "Tuổi Thìn"],
+            ["5/2–16/2/2026", "Tuổi Tỵ", "Tuổi Ngọ"],
+            ["Chỉ 5/2/2027", "Tuổi Ngọ", "Tuổi Mùi"],
+            ["26/1–3/2/2028", "Tuổi Thân", "Tuổi Mùi"],
+            ["4/2–12/2/2029", "Tuổi Thân", "Tuổi Dậu"],
+            ["2/2–3/2/2030", "Tuổi Tuất", "Tuổi Dậu"]
+          ]
+        },
+        {
+          "kind": "table",
+          "caption": "Tết và Lập Xuân, 2020–2030",
+          "head": ["Năm", "Tết", "Lập Xuân", "Đến trước"],
+          "rows": [
+            ["2020", "25/1", "4/2", "Tết"],
+            ["2021", "12/2", "3/2", "Lập Xuân"],
+            ["2022", "1/2", "4/2", "Tết"],
+            ["2023", "22/1", "4/2", "Tết"],
+            ["2024", "10/2", "4/2", "Lập Xuân"],
+            ["2025", "29/1", "3/2", "Tết"],
+            ["2026", "17/2", "4/2", "Lập Xuân"],
+            ["2027", "6/2", "4/2", "Lập Xuân"],
+            ["2028", "26/1", "4/2", "Tết"],
+            ["2029", "13/2", "3/2", "Lập Xuân"],
+            ["2030", "2/2", "4/2", "Tết"]
+          ]
+        },
+        { "kind": "paragraph", "text": "Sinh đúng ngày Lập Xuân thì phải xem cả giờ, nên bảng đầu không tính ngày đó. Các ngày đều theo giờ Việt Nam. Đến năm 2027, Lập Xuân dựa trên số liệu của Viện Thiên văn Hàn Quốc, đổi sang giờ Việt Nam. Từ năm 2028 trở đi là ngày do chúng tôi tự tính." },
+        { "kind": "heading", "text": "Sinh đúng ngày Lập Xuân thì xem cả giờ" },
+        { "kind": "paragraph", "text": "Lập Xuân là một thời điểm, không phải cả ngày. Năm 2025, thời điểm đó là 21 giờ 10 ngày 3/2 theo giờ Việt Nam. Em bé sinh lúc 15 giờ hôm ấy vẫn là tuổi Thìn trong Tứ Trụ, còn em bé sinh lúc 21 giờ 30 đã là tuổi Tỵ. Tết đã qua từ trước nên thường ngày cả hai đều là tuổi Tỵ." },
+        { "kind": "paragraph", "text": "Nếu chỉ nhớ Lập Xuân là ngày 4/2, bạn sẽ bỏ sót vài năm. Từ năm 1940 đến năm 2030 có 75 năm rơi vào ngày 4/2. Có 10 năm rơi vào ngày 5/2, lần cuối là năm 1972. Có 6 năm rơi vào ngày 3/2, là các năm 2009, 2013, 2017, 2021, 2025 và 2029." },
+        { "kind": "heading", "text": "Tết hay Lập Xuân, bên nào đúng?" },
+        { "kind": "paragraph", "text": "Bách khoa toàn thư Văn hóa Dân tộc Hàn Quốc, ở mục về Tứ Trụ, lấy Lập Xuân làm đầu năm. Dù đã ăn Tết, người sinh trước Lập Xuân vẫn dựng trụ năm bằng hai chữ của năm cũ. Mục về con giáp trên Wikipedia tiếng Hàn thì ghi cả hai mốc, mùng 1 tháng 1 âm lịch và Lập Xuân." },
+        { "kind": "paragraph", "text": "Ở Việt Nam, tên năm như Bính Ngọ hay Đinh Mùi gắn với Tết. Bài “Tết Nguyên Đán” trên Wikipedia tiếng Việt có bảng ghi ngày mùng 1 Tết của từng năm con giáp. Chẳng hạn năm Bính Ngọ bắt đầu ngày 17/2/2026 và năm Đinh Mùi bắt đầu ngày 6/2/2027. Hàn Quốc thì có học giả cho rằng con giáp dùng hằng ngày cũng đổi vào Lập Xuân, theo một bài báo năm 2011." },
+        { "kind": "paragraph", "text": "Trong những nguồn đã đọc, chúng tôi chưa thấy văn bản nào của cơ quan nhà nước quy định con giáp phải tính từ ngày nào. Con giáp bà kể và con giáp trong lá số Tứ Trụ có khác nhau thì cũng không ai nhớ sai. Chỉ là mỗi bên bắt đầu năm từ một ngày khác." },
+        { "kind": "heading", "text": "Vậy tôi nên nói mình tuổi gì?" },
+        { "kind": "paragraph", "text": "Ai hỏi tuổi thì cứ nói con giáp tính theo Tết. Khi xem Tứ Trụ hay Vạn niên lịch của CROSSFATE thì năm đổi vào Lập Xuân. Với tử vi theo con giáp hay hạn tam tai, mỗi nơi có thể lấy một mốc, nên hãy xem bài đó tính từ ngày nào trước đã." },
+        { "kind": "paragraph", "text": "Biết sinh nhật âm lịch thì tìm con giáp theo Tết rất dễ. Năm âm lịch bạn sinh ra chính là năm của con giáp đó. Ngày 28/1/1993 là mùng 6 tháng 1 năm 1993 âm lịch, nên là tuổi Dậu. Ngày 5/2/2027 vẫn là ngày 29 tháng 12 năm 2026 âm lịch, nên là tuổi Ngọ." },
+        { "kind": "link", "to": "zodiac", "text": "Tìm ngày Tết và Lập Xuân của năm bạn sinh" },
+        { "kind": "link", "to": "lunar", "text": "Đổi ngày sinh của tôi sang âm lịch" },
+        { "kind": "link", "to": "date_tool:manse", "text": "Xem trụ năm của tôi theo Tứ Trụ" },
+        {
+          "kind": "sources",
+          "items": [
+            { "text": "Wikipedia tiếng Việt, “Tết Nguyên Đán”", "href": "https://vi.wikipedia.org/wiki/T%E1%BA%BFt_Nguy%C3%AAn_%C4%90%C3%A1n" },
+            { "text": "VTC News, “Lập Xuân 2027 là ngày nào”", "href": "https://vtcnews.vn/lap-xuan-2027-la-ngay-nao-ar1054498.html" },
+            { "text": "Wikipedia tiếng Anh, “Vietnamese calendar”", "href": "https://en.wikipedia.org/wiki/Vietnamese_calendar" },
+            { "text": "Bách khoa toàn thư Văn hóa Dân tộc Hàn Quốc, mục “Tứ Trụ” (tiếng Hàn)", "href": "https://encykorea.aks.ac.kr/Article/E0025957" },
+            { "text": "Wikipedia tiếng Hàn, mục về con giáp (tiếng Hàn)", "href": "https://ko.wikipedia.org/wiki/%EB%9D%A0_(%EC%83%9D%EC%B4%88)" },
+            { "text": "Baby News, bài ngày 13/1/2011 về mốc đổi con giáp (tiếng Hàn)", "href": "https://www.ibabynews.com/news/articleView.html?idxno=1050" }
+          ]
+        }
+      ]
     },
     {
-     "kind": "heading",
-     "text": "Những phần vẫn xem được khi thiếu giờ"
+      "slug": "five-elements",
+      "title": "Hiểu về ngũ hành trong Tứ Trụ: Mộc, Hỏa, Thổ, Kim, Thủy dùng ở đâu?",
+      "summary": "Cách đổi tám chữ của Tứ Trụ sang Mộc, Hỏa, Thổ, Kim, Thủy rồi đếm, làm từng bước với một ngày sinh giả định. Chúng tôi cũng đếm thử xem lá số thiếu một hành thường gặp đến mức nào.",
+      "shortAnswer": "Ngũ hành gồm Mộc (cây), Hỏa (lửa), Thổ (đất), Kim (kim loại) và Thủy (nước). Mỗi chữ trong tám chữ của Tứ Trụ thuộc một hành. Chỉ khoảng ba trong mười lá số có đủ cả năm hành, nên thiếu một hành là chuyện thường gặp.",
+      "targetQuery": "ngũ hành trong Tứ Trụ",
+      "datePublished": "2026-12-25",
+      "dateModified": "2026-12-28",
+      "body": [
+        { "kind": "heading", "text": "Chữ của tôi thuộc hành nào?" },
+        { "kind": "paragraph", "text": "Nhập ngày giờ sinh vào Vạn niên lịch, bạn sẽ thấy bốn trụ năm, tháng, ngày, giờ, mỗi trụ hai chữ. Chữ trên là một trong mười thiên can, chữ dưới là một trong mười hai địa chi. Tìm từng chữ trong bảng dưới đây là biết nó thuộc hành nào." },
+        {
+          "kind": "table",
+          "caption": "Mỗi chữ thuộc hành nào",
+          "head": ["Hành", "Chữ trên", "Chữ dưới", "Mùa và hướng"],
+          "rows": [
+            ["Mộc (cây)", "Giáp, Ất", "Dần, Mão", "Xuân, phía đông"],
+            ["Hỏa (lửa)", "Bính, Đinh", "Tỵ, Ngọ", "Hạ, phía nam"],
+            ["Thổ (đất)", "Mậu, Kỷ", "Sửu, Thìn, Mùi, Tuất", "Giao mùa, ở giữa"],
+            ["Kim (kim loại)", "Canh, Tân", "Thân, Dậu", "Thu, phía tây"],
+            ["Thủy (nước)", "Nhâm, Quý", "Tý, Hợi", "Đông, phía bắc"]
+          ]
+        },
+        { "kind": "paragraph", "text": "Để ý hai chữ Tân và Thân. Tân là chữ trên, Thân là chữ dưới, viết gần giống nhau nên dễ nhìn nhầm. Cả hai đều thuộc Kim, nên khi đếm ngũ hành, có nhầm thì kết quả vẫn đúng." },
+        { "kind": "link", "to": "date_tool:manse", "text": "Xem tám chữ của tôi trên Vạn niên lịch" },
+        { "kind": "heading", "text": "Đếm thử với một ngày sinh" },
+        { "kind": "paragraph", "text": "Lấy một người giả định sinh lúc 18 giờ 10 ngày 23/11/1994 ở Seoul. Trụ năm và trụ tháng được chia theo thời điểm đổi tiết khí. Trụ ngày và trụ giờ được tính sau khi trừ 32 phút trên đồng hồ. Mặt Trời ở Seoul đến muộn hơn giờ chuẩn Hàn Quốc chừng đó." },
+        {
+          "kind": "table",
+          "caption": "Tám chữ của ngày sinh giả định, đổi sang ngũ hành",
+          "head": ["Trụ", "Hai chữ", "Chữ trên", "Chữ dưới"],
+          "rows": [
+            ["Trụ năm", "Giáp Tuất", "Giáp là Mộc", "Tuất là Thổ"],
+            ["Trụ tháng", "Ất Hợi", "Ất là Mộc", "Hợi là Thủy"],
+            ["Trụ ngày", "Quý Sửu", "Quý là Thủy", "Sửu là Thổ"],
+            ["Trụ giờ", "Tân Dậu", "Tân là Kim", "Dậu là Kim"]
+          ]
+        },
+        { "kind": "paragraph", "text": "Lá số này có hai Mộc, hai Thổ, hai Kim, hai Thủy và không có Hỏa. Nếu không biết giờ sinh, hai chữ của trụ giờ mất đi và Kim cũng về 0. Bạn để trống giờ mà thấy thiếu nhiều hành thì có thể là vì vậy." },
+        { "kind": "heading", "text": "Thiếu hẳn một hành có xấu không?" },
+        { "kind": "paragraph", "text": "Thiếu hành là chuyện rất thường. Chúng tôi giả định ở Seoul cứ hai tiếng, kể từ 0 giờ, lại có một người ra đời, từ ngày 1/1/1960 đến ngày 31/12/2019. Tổng cộng là 262.980 người. Với trường hợp không biết giờ, chúng tôi lấy mỗi ngày một người, được 21.915 người, và chỉ đếm sáu chữ." },
+        {
+          "kind": "table",
+          "caption": "Một lá số có bao nhiêu hành?",
+          "head": ["Số hành có mặt", "Biết giờ sinh", "Không biết giờ"],
+          "rows": [
+            ["Đủ năm hành", "30,5%", "10,9%"],
+            ["Bốn hành", "52,4%", "49,0%"],
+            ["Ba hành", "16,2%", "35,7%"],
+            ["Hai hành trở xuống", "0,8%", "4,5%"]
+          ]
+        },
+        { "kind": "paragraph", "text": "Dù biết giờ sinh, vẫn có khoảng bảy trong mười người thiếu ít nhất một hành. Thổ ít bị thiếu nhất, chỉ 7,7% số người không có Thổ. Bốn hành còn lại, mỗi hành vắng mặt ở khoảng 20% số người. Lý do là trong mười hai chữ dưới đã có bốn chữ thuộc Thổ." },
+        { "kind": "paragraph", "text": "Bách khoa toàn thư Văn hóa Dân tộc Hàn Quốc nhắc tới quan niệm xưa coi lá số đủ và đều các hành là đẹp. Trong ví dụ ở đó, một hành có từ 3 chữ trở lên là thừa, không có chữ nào là thiếu. Áp thước đo này cho 262.980 người thì chỉ 12,0% không thừa cũng không thiếu. Gần chín trong mười người lệch ở đâu đó, nên khó dựa vào một ô trống để nói về tính cách hay tương lai." },
+        { "kind": "heading", "text": "Nếu đếm cả những chữ ẩn bên trong" },
+        { "kind": "paragraph", "text": "Theo Tứ Trụ, trong mỗi chữ dưới còn ẩn vài chữ trên, gọi là can tàng. Ở ngày sinh giả định, chữ Tuất chứa Tân, Đinh và Mậu. Đinh thuộc Hỏa, nên lá số nhìn ngoài không có Hỏa thì bên trong lại có một. Bốn trụ có tất cả 11 chữ ẩn. Cộng với tám chữ bên ngoài, Kim lên tới sáu và thành hành nhiều nhất." },
+        { "kind": "paragraph", "text": "CROSSFATE chỉ đếm tám chữ nhìn thấy, mỗi chữ tính một lần. Can tàng được ghi riêng trong bảng Vạn niên lịch và không cộng vào số đếm ngũ hành. Nếu tính cả chữ ẩn, tỷ lệ người có đủ năm hành tăng từ 30,5% lên 81,5%. Khi nơi khác đếm ra số khác, trước hết hãy xem họ có tính can tàng không." },
+        { "kind": "heading", "text": "Tương sinh và tương khắc" },
+        { "kind": "paragraph", "text": "Vòng tương sinh đi theo thứ tự Mộc, Hỏa, Thổ, Kim, Thủy. Mộc sinh Hỏa, Hỏa sinh Thổ, Thổ sinh Kim, Kim sinh Thủy, rồi Thủy lại sinh Mộc." },
+        { "kind": "paragraph", "text": "Vòng tương khắc thì nhảy cách một hành. Mộc khắc Thổ, Thổ khắc Thủy, Thủy khắc Hỏa, Hỏa khắc Kim, Kim khắc Mộc. Bách khoa toàn thư Văn hóa Dân gian Hàn Quốc giải thích chữ “khắc” là giữ lại, không cho hành kia chạy lung tung. Nghĩa gần với can ngăn hơn là đánh nhau." },
+        { "kind": "paragraph", "text": "Vòng tương sinh còn để lại dấu trong tên người. Theo Wikipedia tiếng Việt, con cháu các phiên hệ của hoàng tộc nhà Nguyễn được đặt tên bằng chữ mang bộ ngũ hành, mỗi đời một bộ: Thổ, Kim, Thủy, Mộc, Hỏa. Hết năm đời lại quay về Thổ. Ở Hàn Quốc, nhiều dòng họ cũng chọn chữ đặt tên cho từng đời theo vòng này." },
+        { "kind": "heading", "text": "Đếm xong thì xem gì tiếp?" },
+        { "kind": "paragraph", "text": "Hãy tìm chữ đại diện cho chính bạn. Đó là Nhật Chủ, chữ trên của trụ ngày. Ngày sinh giả định có Nhật Chủ là Quý, thuộc Thủy. Khi đó hai Kim là chữ sinh ra mình, hai Mộc là chữ mình sinh ra, hai Thổ là chữ khắc mình. Cũng là hai Kim, nhưng với người có Nhật Chủ thuộc Mộc thì lại là chữ khắc mình." },
+        { "kind": "link", "to": "guide:day-master", "text": "Cách tìm Nhật Chủ và bảng mười Nhật Chủ" },
+        {
+          "kind": "sources",
+          "items": [
+            { "text": "Wikipedia tiếng Việt, “Ngũ hành”", "href": "https://vi.wikipedia.org/wiki/Ng%C5%A9_h%C3%A0nh" },
+            { "text": "Wikipedia tiếng Việt, “Đế hệ thi”", "href": "https://vi.wikipedia.org/wiki/%C4%90%E1%BA%BF_h%E1%BB%87_thi" },
+            { "text": "Bách khoa toàn thư Văn hóa Dân gian Hàn Quốc, mục “Âm dương ngũ hành” (tiếng Hàn)", "href": "https://folkency.nfm.go.kr/topic/detail/346" },
+            { "text": "Bách khoa toàn thư Văn hóa Dân tộc Hàn Quốc, mục “Tứ Trụ” (tiếng Hàn)", "href": "https://encykorea.aks.ac.kr/Article/E0025957" },
+            { "text": "Bách khoa toàn thư Văn hóa Dân tộc Hàn Quốc, mục “Tên” (tiếng Hàn)", "href": "https://encykorea.aks.ac.kr/Article/E0044126" },
+            { "text": "Wikipedia tiếng Hàn, mục về can tàng (tiếng Hàn)", "href": "https://ko.wikipedia.org/wiki/%EC%A7%80%EC%9E%A5%EA%B0%84" },
+            { "text": "Tỷ lệ ngũ hành do chúng tôi đếm ngày 28/12/2026, dùng cùng cách tính với Vạn niên lịch của CROSSFATE." }
+          ]
+        }
+      ]
     },
     {
-     "kind": "paragraph",
-     "text": "Trụ năm, trụ tháng và trụ ngày chỉ cần ngày tháng năm sinh là có. Cung Mặt Trời trong chiêm tinh phương Tây và số chủ đạo trong thần số học cũng chỉ tính từ ngày sinh. Vì vậy, người không biết giờ sinh vẫn xem được trọn vẹn những phần này."
+      "slug": "day-master",
+      "title": "Nhật Chủ là gì? Chữ đại diện cho chính mình trong Tứ Trụ",
+      "summary": "Cách tìm Nhật Chủ trên Vạn niên lịch và bảng mười Nhật Chủ. Bài còn đặt cạnh nhau hai người cùng Nhật Chủ nhưng khác tháng sinh để bạn thấy lá số khác nhau ở đâu.",
+      "shortAnswer": "Nhật Chủ là chữ trên trong hai chữ của trụ ngày. Tứ Trụ coi chữ này là chính bạn, rồi xem bảy chữ còn lại có quan hệ gì với nó. Không biết giờ sinh, bạn vẫn tìm được Nhật Chủ từ ngày tháng năm sinh.",
+      "targetQuery": "Nhật Chủ là gì",
+      "datePublished": "2026-12-25",
+      "dateModified": "2026-12-28",
+      "body": [
+        { "kind": "heading", "text": "Tìm Nhật Chủ trên Vạn niên lịch" },
+        { "kind": "paragraph", "text": "Hãy tìm cột “Ngày” trên Vạn niên lịch. Cột này có hai chữ, chữ nằm trên là Nhật Chủ. Nếu lá số viết ngang như “ngày Giáp Thìn” thì đó là chữ đứng trước." },
+        { "kind": "paragraph", "text": "Lấy một người giả định sinh lúc 9 giờ 40 sáng ngày 24/3/1993 ở Seoul. Bốn trụ là năm Quý Dậu, tháng Ất Mão, ngày Giáp Thìn, giờ Kỷ Tỵ. Trụ ngày là Giáp Thìn nên Nhật Chủ là Giáp. Trụ năm và trụ tháng được chia theo thời điểm đổi tiết khí. Ở Seoul, Mặt Trời chậm hơn đồng hồ khoảng 32 phút, nên trụ ngày và trụ giờ tính theo khoảng 9 giờ 8 phút." },
+        { "kind": "link", "to": "date_tool:manse", "text": "Tìm Nhật Chủ của tôi trên Vạn niên lịch" },
+        { "kind": "heading", "text": "Nhật Chủ, chi ngày, trụ ngày và con giáp khác nhau thế nào?" },
+        {
+          "kind": "table",
+          "caption": "Bốn tên gọi, xem trên người sinh ngày 24/3/1993",
+          "head": ["Tên gọi", "Là chữ nào", "Ở ví dụ này", "Bao lâu lặp lại"],
+          "rows": [
+            ["Nhật Chủ", "Chữ trên của trụ ngày", "Giáp", "10 ngày"],
+            ["Chi ngày", "Chữ dưới của trụ ngày", "Thìn", "12 ngày"],
+            ["Trụ ngày", "Hai chữ của ngày sinh", "Giáp Thìn", "60 ngày"],
+            ["Con giáp", "Chữ dưới của trụ năm", "Dậu (gà)", "12 năm"]
+          ]
+        },
+        { "kind": "paragraph", "text": "Con giáp nhìn vào năm sinh, còn Nhật Chủ nhìn vào ngày sinh. Bạn bè cùng tuổi Dậu có chung một con giáp, nhưng Nhật Chủ của họ chia thành mười loại." },
+        { "kind": "paragraph", "text": "Trong tháng 3/1993, các ngày 4, 14 và 24 có Nhật Chủ là Giáp. Còn một người em cùng ngày sinh nhưng kém một tuổi thì sao? Ngày 24/3/1994 là ngày Kỷ Dậu, nên Nhật Chủ của người em là Kỷ. Chia 365 ngày thành từng nhóm mười ngày thì dư năm ngày, vì vậy chữ cũng nhích đi năm bậc. Nếu ở giữa có ngày 29/2 thì nhích sáu bậc." },
+        { "kind": "heading", "text": "Nhật Chủ của tôi là chữ thế nào?" },
+        { "kind": "paragraph", "text": "Mười Nhật Chủ là năm hành, mỗi hành chia thành một chữ dương và một chữ âm. Cuốn sách Tứ Trụ xưa “Trích Thiên Tủy” tả dáng vẻ của từng chữ. Chúng tôi chọn một nét trong mỗi đoạn và diễn lại bằng lời dễ hiểu." },
+        {
+          "kind": "table",
+          "caption": "Mười Nhật Chủ",
+          "head": ["Nhật Chủ", "Hành", "Âm dương", "Hình ảnh trong “Trích Thiên Tủy”"],
+          "rows": [
+            ["Giáp", "Mộc (cây)", "Dương", "Cây vươn thẳng lên trời"],
+            ["Ất", "Mộc (cây)", "Âm", "Cây mềm mà không yếu"],
+            ["Bính", "Hỏa (lửa)", "Dương", "Lửa không ngại sương tuyết"],
+            ["Đinh", "Hỏa (lửa)", "Âm", "Lửa dịu, bên trong sáng"],
+            ["Mậu", "Thổ (đất)", "Dương", "Đất chắc và nặng"],
+            ["Kỷ", "Thổ (đất)", "Âm", "Đất thấp và ẩm"],
+            ["Canh", "Kim (kim loại)", "Dương", "Kim loại cứng và mạnh"],
+            ["Tân", "Kim (kim loại)", "Âm", "Kim loại ấm và trong"],
+            ["Nhâm", "Thủy (nước)", "Dương", "Dòng nước lớn chảy không nghỉ"],
+            ["Quý", "Thủy (nước)", "Âm", "Dòng nước nhỏ mà chảy tới nơi xa"]
+          ]
+        },
+        { "kind": "paragraph", "text": "Cùng là kim loại mà Canh thì cứng, Tân thì trong. Những hình ảnh này giúp bạn làm quen với từng chữ, nhưng một dòng như vậy chưa phải là tính cách của bạn. Cứ mười ngày lại có một ngày Giáp, và mọi người sinh hôm đó đều chung một Nhật Chủ." },
+        { "kind": "heading", "text": "Cùng Nhật Chủ thì lá số có giống nhau không?" },
+        { "kind": "paragraph", "text": "Thêm một người giả định nữa, sinh lúc 9 giờ 40 sáng ngày 20/9/1993 ở Seoul. Người này sinh sau người trước 180 ngày. Tên của ngày cứ 60 ngày lại lặp lại, nên đây cũng là ngày Giáp Thìn. Trụ năm và trụ giờ giống hệt, chỉ trụ tháng là khác." },
+        {
+          "kind": "table",
+          "caption": "Hai người cùng Nhật Chủ Giáp",
+          "head": ["Điểm so sánh", "Sinh ngày 24/3", "Sinh ngày 20/9"],
+          "rows": [
+            ["Trụ ngày", "Giáp Thìn", "Giáp Thìn"],
+            ["Trụ tháng", "Ất Mão", "Tân Dậu"],
+            ["Hành của trụ tháng", "Hai Mộc", "Hai Kim"],
+            ["Mộc trong tám chữ", "3", "1"],
+            ["Kim trong tám chữ", "1", "3"],
+            ["Trụ tháng với Nhật Chủ", "Kiếp Tài", "Chính Quan"]
+          ]
+        },
+        { "kind": "paragraph", "text": "Giáp sinh tháng 3 có hai chữ Mộc ở trụ tháng. Chữ cùng hành với mình nhưng khác âm dương gọi là Kiếp Tài. Giáp sinh tháng 9 có hai chữ Kim ở trụ tháng, mà Kim khắc Mộc. Chữ khắc mình và khác âm dương gọi là Chính Quan." },
+        { "kind": "paragraph", "text": "Chỉ khác một trụ mà chuyện để đọc đã khác như vậy. “Trích Thiên Tủy” khi nói về Giáp cũng tách riêng Giáp mùa xuân và Giáp mùa thu. Vì thế, tìm được Nhật Chủ rồi thì xem tiếp đến chữ của tháng sinh." },
+        { "kind": "link", "to": "guide:five-elements", "text": "Cách đếm tám chữ theo ngũ hành" },
+        { "kind": "heading", "text": "Vì sao lấy ngày sinh mà không lấy năm sinh?" },
+        { "kind": "paragraph", "text": "Cách xem cổ hơn lấy năm sinh làm trung tâm. Cách lấy ngày sinh định hình từ một cuốn sách mà người ta cho là Từ Tử Bình đã chú giải. Tương truyền ông sống ở Trung Quốc khoảng một nghìn năm trước, còn ông có thật hay không thì mỗi học giả nói một khác. Ngày nay, Bách khoa toàn thư Văn hóa Dân tộc Hàn Quốc cũng viết rằng Tứ Trụ xoay quanh chữ trên của ngày sinh." },
+        { "kind": "heading", "text": "Nếu sinh quanh nửa đêm" },
+        { "kind": "paragraph", "text": "Sang ngày mới thì Nhật Chủ cũng đổi. Giả sử bạn sinh lúc 0 giờ 20 ngày 25/3/1993 ở Seoul. CROSSFATE trừ 32 phút và tính thành 23 giờ 47 ngày 24. Nhật Chủ khi đó là Giáp của ngày 24, chưa phải Ất của ngày 25. Từ 0 giờ 33 trở đi mới là Ất. Nếu để trống giờ thì tính theo ngày trên lịch và ra Ất. Ở Hà Nội hay TP. Hồ Chí Minh, đồng hồ chỉ lệch với Mặt Trời vài phút. Dù vậy, sinh sát nửa đêm thì nên nhập cả giờ lẫn nơi sinh." },
+        { "kind": "link", "to": "method", "text": "Vì sao sinh lúc 11 giờ đêm, mỗi nơi lại ra một kết quả" },
+        {
+          "kind": "sources",
+          "items": [
+            { "text": "Wikipedia tiếng Việt, “Can Chi”", "href": "https://vi.wikipedia.org/wiki/Can_Chi" },
+            { "text": "Bách khoa toàn thư Văn hóa Dân tộc Hàn Quốc, mục “Tứ Trụ” (tiếng Hàn)", "href": "https://encykorea.aks.ac.kr/Article/E0025957" },
+            { "text": "Wikisource, “Trích Thiên Tủy”, phần nói về thiên can (tiếng Trung)", "href": "https://zh.wikisource.org/zh-hant/%E6%BB%B4%E5%A4%A9%E9%AB%93" },
+            { "text": "Kim Man-tae, bài nghiên cứu năm 2016 về một sách mệnh lý cổ của Trung Quốc (tiếng Hàn)", "href": "https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART002138961" }
+          ]
+        }
+      ]
     },
     {
-     "kind": "paragraph",
-     "text": "Khi không có giờ sinh, CROSSFATE cũng bỏ trụ giờ và Cung Mọc, dùng những phần còn lại để cho ra kết quả, đồng thời ghi rõ trên màn hình phần nào đã bị bỏ."
+      "slug": "rising-sign",
+      "title": "Cung Mọc là gì và vì sao cần có giờ sinh?",
+      "summary": "Cung Mọc là cung hoàng đạo nhô lên ở chân trời phía đông lúc bạn chào đời. Bài có bảng giờ tính từng phút cho một ngày ở Hà Nội, cách ước lượng Cung Mọc của bạn và điều xảy ra khi giờ sinh lệch 30 phút.",
+      "shortAnswer": "Cung Mọc là cung hoàng đạo đang nhô lên ở chân trời phía đông lúc bạn chào đời. Trong một ngày, cả mười hai cung lần lượt mọc lên. Vì vậy, người sinh cùng ngày vẫn có thể khác Cung Mọc, tùy giờ sinh và nơi sinh.",
+      "targetQuery": "Cung Mọc là gì",
+      "datePublished": "2026-12-25",
+      "dateModified": "2026-12-28",
+      "body": [
+        { "kind": "heading", "text": "Cung Mọc khác gì với cung hoàng đạo tôi vẫn biết?" },
+        { "kind": "paragraph", "text": "Cung bạn hay nói tới là cung Mặt Trời, tức vị trí của Mặt Trời vào ngày sinh. Vì vậy gần như chỉ cần ngày sinh là biết. Cung Mọc thì cần cả giờ sinh và nơi sinh. Tên tiếng Anh của Cung Mọc là Rising Sign hoặc Ascendant." },
+        { "kind": "paragraph", "text": "Lấy ngày sinh giả định 10/8/1996 ở Hà Nội. Người sinh lúc 6 giờ sáng và người sinh lúc 20 giờ 30 đều có cung Mặt Trời là Sư Tử. Nhưng Cung Mọc của người sinh buổi sáng là Sư Tử, của người sinh buổi tối là Song Ngư. Trong chiêm tinh, cung Mặt Trời nói về phần cốt lõi của tính cách, còn Cung Mọc nói về hình ảnh trong mắt người khác. Đọc theo cách đó, hai người này bên trong giống nhau mà ấn tượng đầu tiên lại khác." },
+        { "kind": "link", "to": "system:western", "text": "Cách đọc chung Mặt Trời, Mặt Trăng và Cung Mọc" },
+        { "kind": "heading", "text": "Trong một ngày, Cung Mọc đổi vào những giờ nào?" },
+        { "kind": "paragraph", "text": "Chúng tôi tính bầu trời Hà Nội của đúng ngày đó, từng phút một. Giờ trong bảng là giờ trên đồng hồ, viết theo kiểu 24 tiếng." },
+        {
+          "kind": "table",
+          "caption": "Giờ các cung mọc ở Hà Nội, ngày 10/8/1996",
+          "head": ["Cung Mọc", "Bắt đầu mọc", "Kéo dài"],
+          "rows": [
+            ["Song Tử", "00:02", "2 giờ 3 phút"],
+            ["Cự Giải", "02:05", "2 giờ 14 phút"],
+            ["Sư Tử", "04:19", "2 giờ 14 phút"],
+            ["Xử Nữ", "06:33", "2 giờ 9 phút"],
+            ["Thiên Bình", "08:42", "2 giờ 9 phút"],
+            ["Bọ Cạp", "10:51", "2 giờ 14 phút"],
+            ["Nhân Mã", "13:05", "2 giờ 14 phút"],
+            ["Ma Kết", "15:19", "2 giờ 3 phút"],
+            ["Bảo Bình", "17:22", "1 giờ 44 phút"],
+            ["Song Ngư", "19:06", "1 giờ 34 phút"],
+            ["Bạch Dương", "20:40", "1 giờ 33 phút"],
+            ["Kim Ngưu", "22:13", "1 giờ 45 phút"]
+          ]
+        },
+        { "kind": "paragraph", "text": "Hai phút đầu sau nửa đêm vẫn thuộc Kim Ngưu, cung đã mọc từ tối hôm trước. Mười hai cung không chia đều một ngày. Bọ Cạp ở lại 2 giờ 14 phút, còn Bạch Dương chỉ 1 giờ 33 phút. Trục Trái Đất nghiêng nên mỗi cung mọc nhanh chậm khác nhau. Nếu giờ sinh trải đều trong ngày thì ở Hà Nội, người có Cung Mọc Bọ Cạp nhiều gấp khoảng 1,4 lần người có Cung Mọc Bạch Dương." },
+        { "kind": "heading", "text": "Ước lượng Cung Mọc của bạn từ bảng này" },
+        { "kind": "paragraph", "text": "Mỗi ngày các vì sao mọc sớm hơn khoảng 4 phút. Nhờ vậy, bạn chỉ cần dời giờ sinh theo số ngày chênh lệch là tra được bảng cho ngày sinh khác, kể cả khác năm. Bảng này tính cho Hà Nội, theo giờ Việt Nam hiện nay. Nếu bạn sinh ở miền Nam từ năm 1960 đến giữa tháng 6 năm 1975 thì trừ một tiếng trước. Đồng hồ miền Nam khi đó nhanh hơn bây giờ một tiếng." },
+        { "kind": "paragraph", "text": "Thử với người sinh lúc 7 giờ sáng ngày 9/10. Ngày này sau ngày 10/8 đúng 60 ngày, nên cộng thêm 60×4, tức 240 phút. Giờ mới là 11 giờ, tra bảng ra Bọ Cạp. Sinh nhật đứng trước ngày 10/8 thì trừ thay vì cộng. Kết quả quá 24 giờ thì bớt 24 tiếng, nhỏ hơn 0 giờ thì thêm 24 tiếng." },
+        { "kind": "paragraph", "text": "Chúng tôi thử cách này cho Hà Nội, mỗi tiếng một lần, mọi ngày từ năm 1970 đến năm 2009. Cứ 100 lần thì khoảng 95 lần khớp với Cung Mọc mà CROSSFATE tính. Dùng bảng cho người sinh ở TP. Hồ Chí Minh thì còn khoảng 90 lần." },
+        { "kind": "paragraph", "text": "Nhớ theo lúc Mặt Trời mọc và lặn còn dễ hơn. Khi Mặt Trời mọc, cung có Mặt Trời cũng nằm ở chân trời phía đông. Vì thế, người sinh lúc bình minh thường có Cung Mọc trùng với cung Mặt Trời. Sinh lúc hoàng hôn thì Cung Mọc là cung đối diện, cách sáu cung. Ngày 10/8 ở Hà Nội, vị trí của Mặt Trời chạm chân trời phía đông khoảng 5 giờ 37 và chạm chân trời phía tây khoảng 18 giờ 26. Cung Mọc lúc đó lần lượt là Sư Tử và Bảo Bình." },
+        { "kind": "heading", "text": "Giờ sinh lệch 30 phút thì Cung Mọc có đổi không?" },
+        { "kind": "paragraph", "text": "Chúng tôi tính cả năm 1996 ở Hà Nội, từng phút một. Giờ sinh lệch 30 phút thì cứ bốn lần có một lần Cung Mọc đổi. Lệch một tiếng thì hai lần có một lần đổi. Nếu bạn sinh vào giữa khoảng giờ của một cung, lệch 30 phút vẫn chưa sao. Nếu sinh gần lúc chuyển cung, hãy đọc cả hai cung liền nhau." },
+        { "kind": "paragraph", "text": "Chúng tôi chưa đo xem Cung Mọc của CROSSFATE lệch mấy phút so với các dữ liệu thiên văn khác. Nếu giờ sinh chỉ cách lúc chuyển cung vài phút, bạn có thể thuộc cung bên cạnh. Không biết giờ sinh thì kết quả sẽ bỏ Cung Mọc ra." },
+        { "kind": "link", "to": "guide:birth-time-unknown", "text": "Không biết giờ sinh thì xem được những gì" },
+        { "kind": "heading", "text": "Sinh cùng một lúc nhưng ở thành phố khác thì sao?" },
+        { "kind": "paragraph", "text": "Ở mỗi thành phố, chân trời phía đông hướng về một phần trời khác nhau. Chúng tôi lấy thời điểm đồng hồ Hà Nội chỉ 17 giờ 5 phút và tính cho bảy thành phố. Đồng hồ London và New York khi đó đang theo giờ mùa hè." },
+        {
+          "kind": "table",
+          "caption": "Cùng một thời điểm ở bảy thành phố (10/8/1996)",
+          "head": ["Thành phố", "Giờ địa phương", "Cung Mọc"],
+          "rows": [
+            ["Hà Nội", "17:05", "Ma Kết"],
+            ["TP. Hồ Chí Minh", "17:05", "Bảo Bình"],
+            ["Seoul", "19:05", "Bảo Bình"],
+            ["Tokyo", "19:05", "Bảo Bình"],
+            ["London", "11:05", "Thiên Bình"],
+            ["New York", "06:05", "Sư Tử"],
+            ["Sydney", "20:05", "Song Ngư"]
+          ]
+        },
+        { "kind": "paragraph", "text": "Hà Nội và TP. Hồ Chí Minh dùng chung một giờ mà kết quả vẫn khác. Ở TP. Hồ Chí Minh, Bảo Bình bắt đầu mọc sớm hơn Hà Nội 20 phút. Tính cả năm 1996, cứ 100 phút thì có khoảng 10 phút hai thành phố khác Cung Mọc. Ở Nam bán cầu, cung mọc nhanh và cung mọc chậm đổi chỗ cho nhau. Hôm đó ở Sydney, Bạch Dương ở lại 2 giờ 22 phút, còn Xử Nữ 1 giờ 20 phút." },
+        { "kind": "heading", "text": "Cung có giống chòm sao trên trời đêm không?" },
+        { "kind": "paragraph", "text": "Tên giống nhau nhưng vị trí thì khác. Cung trong chiêm tinh là mười hai phần bằng nhau trên đường Mặt Trời đi qua, mỗi phần 30 độ. Phần đầu tiên bắt đầu từ vị trí của Mặt Trời lúc xuân phân. Vị trí đó dịch chuyển giữa các vì sao khoảng 1,4 độ mỗi thế kỷ, nên các cung và chòm sao thật đã lệch nhau. Mở ứng dụng ngắm sao và xem trời phía đông đúng giờ sinh, bạn có thể thấy một tên khác với Cung Mọc." },
+        {
+          "kind": "sources",
+          "items": [
+            { "text": "Wikipedia tiếng Việt, “Cung Hoàng Đạo”", "href": "https://vi.wikipedia.org/wiki/Cung_Ho%C3%A0ng_%C4%90%E1%BA%A1o" },
+            { "text": "Wikipedia tiếng Anh, “Ascendant”", "href": "https://en.wikipedia.org/wiki/Ascendant" },
+            { "text": "Wikipedia tiếng Hàn, mục về hoàng đạo (tiếng Hàn)", "href": "https://ko.wikipedia.org/wiki/%ED%99%A9%EB%8F%84%EB%8C%80" },
+            { "text": "Văn phòng Giáo dục Thiên văn của Hiệp hội Thiên văn Quốc tế, mục “Ngày sao” (tiếng Hàn)", "href": "https://www.astro4edu.org/ko/resources/glossary/term/490/" }
+          ]
+        }
+      ]
     },
     {
-     "kind": "heading",
-     "text": "Có nên đoán giờ rồi nhập vào không?"
+      "slug": "life-path-number",
+      "title": "Thần số học: cách tính số chủ đạo theo từng bước",
+      "summary": "Các bước cộng ngày tháng năm sinh để ra số chủ đạo và khi nào dừng ở 11, 22, 33, kèm ví dụ. Bài cũng chỉ ra ngày sinh nào cho hai đáp án và kết quả đếm mọi ngày sinh trong 60 năm.",
+      "shortAnswer": "Cộng tất cả chữ số của ngày tháng năm sinh, rồi cộng tiếp cho đến khi còn một chữ số. Nếu ra 11, 22 hoặc 33 thì dừng ở đó.",
+      "targetQuery": "cách tính số chủ đạo",
+      "datePublished": "2026-12-25",
+      "dateModified": "2026-12-28",
+      "body": [
+        { "kind": "heading", "text": "Các bước tính số chủ đạo" },
+        { "kind": "paragraph", "text": "Thử với ngày sinh giả định 13/2/1987. Tách từng chữ số rồi cộng 1+3+2+1+9+8+7, được 31. Số này có hai chữ số nên cộng tiếp 3+1. Đáp án là 4, và đó là số chủ đạo. Bạn không cần giờ sinh hay nơi sinh." },
+        { "kind": "paragraph", "text": "Với ngày 24/7/1996, 2+4+7+1+9+9+6 bằng 38, rồi 3+8 bằng 11. Đến đây nhiều người muốn cộng tiếp 1+1, nhưng hãy dừng lại. 11, 22 và 33 được gọi là số bậc thầy và không rút về một chữ số. Vậy số chủ đạo của ngày sinh này là 11. Có sách chỉ coi 11 và 22 là số bậc thầy. CROSSFATE dùng cả ba số này." },
+        { "kind": "heading", "text": "Sao đáp án ở đây khác nơi khác?" },
+        { "kind": "paragraph", "text": "Ngay trong bách khoa toàn thư cũng có hai cách tính. Một cách cộng tất cả chữ số cùng lúc. Cách kia rút gọn riêng ngày, tháng, năm rồi cộng ba số đó lại. Trong lúc rút riêng mà gặp 11 hay 22 thì giữ nguyên. CROSSFATE dùng cách cộng cùng lúc. Bài “Thần số học” trên Wikipedia tiếng Việt thì chỉ nói rút đến khi còn một chữ số, không nhắc tới số bậc thầy." },
+        {
+          "kind": "table",
+          "caption": "Bốn ngày sinh giả định, tính theo hai cách",
+          "head": ["Ngày sinh", "Cộng cùng lúc", "Rút riêng rồi cộng"],
+          "rows": [
+            ["13/2/1987", "31 → 4", "4+2+7=13 → 4"],
+            ["24/7/1996", "38 → 11", "6+7+7=20 → 2"],
+            ["29/4/1996", "40 → 4", "11+4+7=22"],
+            ["2/7/1995", "33", "2+7+6=15 → 6"]
+          ]
+        },
+        { "kind": "paragraph", "text": "Dù cộng cách nào, số 1 cũng không thành số 5. Đáp án chỉ đổi giữa 2 và 11, 4 và 22, 6 và 33. Vì 1+1 là 2, 2+2 là 4, 3+3 là 6, nên khác nhau chỉ ở chỗ có dừng ở số bậc thầy hay không. Đếm mọi ngày từ năm 1950 đến năm 2009 thì cứ 100 ngày có khoảng 14 ngày rơi vào trường hợp này." },
+        { "kind": "paragraph", "text": "Chúng tôi không tìm thấy tiêu chuẩn nào để nói cách nào đúng. Khi so với người nhà hay bạn bè, chỉ cần mọi người dùng chung một cách. Nếu bạn có hai đáp án, hãy đọc luận giải của cả hai số." },
+        { "kind": "heading", "text": "Số chủ đạo của tôi có hiếm không?" },
+        { "kind": "paragraph", "text": "Chúng tôi tính hết 21.915 ngày, từ ngày 1/1/1950 đến ngày 31/12/2009, theo cách của CROSSFATE. Cột giữa là lời tóm tắt CROSSFATE đặt cho từng số." },
+        {
+          "kind": "table",
+          "caption": "Số chủ đạo của các ngày sinh 1950–2009",
+          "head": ["Số", "Tóm tắt", "Số ngày"],
+          "rows": [
+            ["1", "Người luôn đi đầu", "2.434 ngày (11,1%)"],
+            ["2", "Người làm cầu nối", "327 ngày (1,5%)"],
+            ["3", "Người sống bằng lời nói và niềm vui", "2.437 ngày (11,1%)"],
+            ["4", "Người xây từng viên gạch", "1.992 ngày (9,1%)"],
+            ["5", "Người không chịu nổi ràng buộc", "2.437 ngày (11,1%)"],
+            ["6", "Người gánh trách nhiệm", "1.134 ngày (5,2%)"],
+            ["7", "Người một mình đào sâu", "2.433 ngày (11,1%)"],
+            ["8", "Người muốn nắm cuộc chơi", "2.431 ngày (11,1%)"],
+            ["9", "Người nhìn xa và biết buông", "2.433 ngày (11,1%)"],
+            ["11", "Người nhận ra trước tiên", "2.110 ngày (9,6%)"],
+            ["22", "Người biến điều lớn lao thành hiện thực", "446 ngày (2,0%)"],
+            ["33", "Người sống vì người khác", "1.301 ngày (5,9%)"]
+          ]
+        },
+        { "kind": "paragraph", "text": "Các số 1, 3, 5, 7, 8, 9 ra khá đều, khoảng chín ngày có một ngày. Hiếm nhất không phải số bậc thầy mà là số 2, vì phần lớn ngày sinh lẽ ra thành 2 đã dừng ở 11. Chuyện số 33 hiếm cũng tùy cách tính. Cộng cùng lúc thì có 1.301 ngày, rút riêng rồi cộng thì chỉ có 191 ngày." },
+        { "kind": "heading", "text": "Có số không xuất hiện ở một số năm sinh" },
+        { "kind": "paragraph", "text": "Theo cách của CROSSFATE, người sinh từ ngày 11/10/1980 đến ngày 28/7/2000 không bao giờ ra số 2. Muốn ra 2, tổng các chữ số phải là 2 hoặc 20. Trong khoảng đó, đến hết năm 1999 không ngày nào có tổng nhỏ hơn 21, còn từ đầu năm 2000 đến ngày 28/7/2000 thì tổng chưa tới 20. Nếu bạn sinh trong khoảng này mà nơi khác cho ra 2, họ đã rút tiếp số 11 hoặc đã dùng cách rút riêng." },
+        { "kind": "paragraph", "text": "Số 33 xuất hiện lần cuối ở ngày 20/12/1999, rồi phải đến ngày 29/9/2029 mới trở lại. Nếu một em bé sinh trong những năm 2000 được cho là số 33, hẳn nơi đó đã rút riêng ngày, tháng, năm rồi mới cộng." },
+        { "kind": "heading", "text": "Kiểm tra trước khi cộng" },
+        { "kind": "paragraph", "text": "Hãy cộng đủ bốn chữ số của năm. Viết 1987 thành 87 thì tổng còn 21 và đáp án đổi từ 4 thành 3. Số 0 cộng vào không làm thay đổi gì, nên ghi tháng 2 là 02 cũng được." },
+        { "kind": "paragraph", "text": "Với sinh nhật âm lịch, phải quyết định trước sẽ cộng ngày nào. CROSSFATE đổi sang dương lịch rồi mới cộng. Ngày 24/7/1996 âm lịch là ngày 6/9/1996 dương lịch. Cộng thẳng số âm lịch thì ra 11, đổi sang dương lịch rồi cộng thì ra 4." },
+        { "kind": "link", "to": "lunar", "text": "Đổi sinh nhật âm lịch sang dương lịch" },
+        { "kind": "heading", "text": "Tính thêm số ngày sinh và số năm cá nhân" },
+        { "kind": "paragraph", "text": "Số ngày sinh là ngày sinh được rút gọn. Sinh ngày 13 thì 1+3 là 4. Số năm cá nhân thì thay năm sinh bằng năm nay. Riêng số này, CROSSFATE rút riêng ngày, tháng, năm rồi mới cộng. Người sinh ngày 13/2/1987 trong năm 2027 có 4+2+11=17, rồi 1+7 là 8. Số 11 ở đây có được khi rút 2027. Đó là số bậc thầy nên giữ nguyên." },
+        { "kind": "link", "to": "system:numerology", "text": "Thần số học cho biết gì và không cho biết gì" },
+        {
+          "kind": "sources",
+          "items": [
+            { "text": "Wikipedia tiếng Việt, “Thần số học”", "href": "https://vi.wikipedia.org/wiki/Th%E1%BA%A7n_s%E1%BB%91_h%E1%BB%8Dc" },
+            { "text": "Encyclopedia.com, “Numerology” (tiếng Anh)", "href": "https://www.encyclopedia.com/philosophy-and-religion/other-religious-beliefs-and-general-terms/miscellaneous-religion/numerology" }
+          ]
+        }
+      ]
     },
     {
-     "kind": "paragraph",
-     "text": "Nếu nhập một giờ đoán chừng, trụ giờ có thể bị đổi. Mỗi trụ giờ ứng với hai tiếng, nên chỉ lệch một khoảng là đã ra trụ khác. Phần nào không biết thì cứ để là không biết sẽ tốt hơn. Khi hỏi được cha mẹ hoặc tìm thấy giấy tờ ghi giờ sinh, bạn có thể thêm giờ vào và xem lại."
+      "slug": "compatibility",
+      "title": "Cách xem hợp tuổi theo Tứ Trụ: so điều gì giữa hai người?",
+      "summary": "Đặt bốn trụ của hai người giả định cạnh nhau rồi xem lần lượt Nhật Chủ, chi ngày, ngũ hành và con giáp. Chúng tôi cũng đếm xem xung và wonjin, những cặp chữ người Hàn cho là kỵ nhau, thường gặp đến đâu.",
+      "shortAnswer": "Viết bốn trụ của hai người cạnh nhau, rồi so lần lượt hai chữ của ngày sinh, ngũ hành và con giáp. Một cặp có thể vừa có “hợp”, vừa có “wonjin”, tên người Hàn gọi những cặp chữ kỵ nhau.",
+      "targetQuery": "xem hợp tuổi theo Tứ Trụ",
+      "datePublished": "2026-12-25",
+      "dateModified": "2026-12-28",
+      "body": [
+        { "kind": "heading", "text": "Trước hết, viết bốn trụ cạnh nhau" },
+        { "kind": "paragraph", "text": "Khánh và Giang là hai người giả định, cả tên lẫn ngày sinh. Khánh sinh lúc 11 giờ 50 ngày 18/8/1990, Giang sinh lúc 19 giờ 50 ngày 2/8/1994, đều ở Seoul. Nhập hai ngày sinh vào Vạn niên lịch thì được như sau." },
+        {
+          "kind": "table",
+          "caption": "Bốn trụ của Khánh và Giang",
+          "head": ["Trụ", "Khánh", "Giang"],
+          "rows": [
+            ["Trụ năm", "Canh Ngọ", "Giáp Tuất"],
+            ["Trụ tháng", "Giáp Thân", "Tân Mùi"],
+            ["Trụ ngày", "Ất Mão", "Canh Thân"],
+            ["Trụ giờ", "Nhâm Ngọ", "Bính Tuất"]
+          ]
+        },
+        { "kind": "paragraph", "text": "Trụ năm và trụ tháng đổi theo thời điểm sang tiết khí. Giờ sinh được tính theo Mặt Trời ở Seoul, sớm hơn đồng hồ 32 phút. Khi xem hợp tuổi theo Tứ Trụ, dòng cần nhìn đầu tiên là dòng thứ ba, trụ ngày." },
+        { "kind": "link", "to": "date_tool:manse", "text": "Tìm bốn trụ của tôi trên Vạn niên lịch" },
+        { "kind": "heading", "text": "So chữ trên của ngày sinh" },
+        { "kind": "paragraph", "text": "Chữ trên của trụ ngày là Nhật Chủ, chữ đại diện cho chính người đó. Nhật Chủ của Khánh là Ất, của Giang là Canh. Ất thuộc Mộc, Canh thuộc Kim, mà Kim khắc Mộc. Nhưng Ất và Canh cũng là một cặp thiên can hợp." },
+        { "kind": "paragraph", "text": "Không chỉ hai người này như vậy. Mười chữ trên ghép với nhau được 100 trường hợp. Trong đó 20 trường hợp cùng hành, 40 trường hợp bên này sinh bên kia, 40 trường hợp bên này khắc bên kia. Có 10 trường hợp là thiên can hợp, và tất cả đều nằm trong nhóm khắc. Vì vậy, mới nghe chữ “khắc” thì đừng vội cho là xấu." },
+        { "kind": "link", "to": "guide:five-elements", "text": "Đọc vòng tương sinh và tương khắc" },
+        { "kind": "heading", "text": "Tìm hợp, xung và wonjin ở chữ dưới" },
+        { "kind": "paragraph", "text": "Chữ dưới của trụ ngày là chi ngày. Tứ Trụ đọc đây là vị trí của vợ hoặc chồng. Chi ngày của Khánh là Mão, của Giang là Thân. Người Hàn gọi Mão và Thân là wonjin, tức một cặp bị coi là kỵ nhau. Vậy là chữ trên thì hợp, chữ dưới lại kỵ." },
+        { "kind": "paragraph", "text": "Hãy tìm chữ của hai bạn trong bảng dưới đây. Dòng đầu so chữ trên với nhau, các dòng còn lại so chữ dưới. Cặp nào không có trong bảng thì không mang tên nào trong năm tên này. Wonjin không phải là lục hại, hai danh sách chỉ trùng nhau một phần." },
+        {
+          "kind": "table",
+          "caption": "Những cặp chữ hợp, xung và wonjin",
+          "head": ["Quan hệ", "Cặp chữ", "Thường gặp"],
+          "rows": [
+            ["Thiên can hợp", "Giáp–Kỷ, Ất–Canh, Bính–Tân, Đinh–Nhâm, Mậu–Quý", "1 trong 10 cặp"],
+            ["Lục hợp", "Tý–Sửu, Dần–Hợi, Mão–Tuất, Thìn–Dậu, Tỵ–Thân, Ngọ–Mùi", "1 trong 12 cặp"],
+            ["Tam hợp", "Hai chữ trong Thân–Tý–Thìn, Tỵ–Dậu–Sửu, Dần–Ngọ–Tuất, Hợi–Mão–Mùi", "1 trong 6 cặp"],
+            ["Xung", "Tý–Ngọ, Sửu–Mùi, Dần–Thân, Mão–Dậu, Thìn–Tuất, Tỵ–Hợi", "1 trong 12 cặp"],
+            ["Wonjin", "Tý–Mùi, Sửu–Ngọ, Dần–Dậu, Mão–Thân, Thìn–Hợi, Tỵ–Tuất", "1 trong 12 cặp"]
+          ]
+        },
+        { "kind": "paragraph", "text": "Để có cột cuối, chúng tôi ghép 60 trụ ngày với nhau thành 3.600 cặp rồi đếm. Chỉ xét chi ngày thôi, cứ mười hai cặp đã có một cặp bị gọi là wonjin." },
+        { "kind": "heading", "text": "Đếm xem hai người có bù hành còn thiếu cho nhau không" },
+        { "kind": "paragraph", "text": "Giờ hãy đổi tám chữ của mỗi người sang ngũ hành rồi đếm. Chúng tôi không tính các chữ ẩn bên trong." },
+        {
+          "kind": "table",
+          "caption": "Ngũ hành của Khánh và Giang",
+          "head": ["Hành", "Khánh", "Giang", "Cộng lại"],
+          "rows": [
+            ["Mộc", "3", "1", "4"],
+            ["Hỏa", "2", "1", "3"],
+            ["Thổ", "0", "3", "3"],
+            ["Kim", "2", "3", "5"],
+            ["Thủy", "1", "0", "1"]
+          ]
+        },
+        { "kind": "paragraph", "text": "Khánh thiếu Thổ, Giang thiếu Thủy. Giang có Thổ bù cho Khánh, Khánh có Thủy bù cho Giang. Người này có đúng thứ người kia thiếu, nên cặp này dễ được khen là trời sinh một đôi." },
+        { "kind": "paragraph", "text": "Những cặp như vậy nhiều đến đâu? Chúng tôi lập lá số cho mọi ngày từ năm 1990 đến năm 2009, cứ hai tiếng một lá số, rồi ghép đôi tất cả với nhau. Trong 100 cặp thì 85 cặp cộng lại có đủ năm hành. Những cặp như Khánh và Giang, người nào cũng thiếu hành và được người kia bù cho, chiếm 31 cặp." },
+        { "kind": "heading", "text": "Con giáp có khi cho câu trả lời khác" },
+        { "kind": "paragraph", "text": "Khánh tuổi Ngọ, Giang tuổi Tuất. Dần, Ngọ, Tuất là một bộ tam hợp. Hai người giữ hai trong ba chữ đó nên thường được coi là hợp. Xét ngày sinh thì là wonjin, xét năm sinh thì lại cùng một phe. Cha mẹ nhìn tuổi bảo hợp, thầy xem Tứ Trụ lại bảo kỵ, là vì vậy." },
+        { "kind": "paragraph", "text": "Nếu một trong hai người sinh từ cuối tháng 1 đến giữa tháng 2, hãy kiểm tra lại con giáp trước. Tính theo Tết và tính theo Lập Xuân có thể ra hai con giáp khác nhau." },
+        { "kind": "link", "to": "zodiac_match_index", "text": "Chọn hai con giáp để xem quan hệ" },
+        { "kind": "link", "to": "guide:zodiac-year-cutoff", "text": "Con giáp của người sinh giữa Tết và Lập Xuân" },
+        { "kind": "heading", "text": "Gặp xung hay wonjin thì có phải chia tay không?" },
+        { "kind": "paragraph", "text": "Không. Giả định mười hai chữ dưới xuất hiện đều nhau, chúng tôi đếm ở cả chi ngày lẫn con giáp. Cứ 100 cặp thì 31 cặp có xung hoặc wonjin ở ít nhất một chỗ. Tính thêm cả hình, phá, hại thì lên tới 59 cặp, tức quá nửa. Có 20 cặp vừa được lục hợp hay tam hợp, vừa dính một tên xấu." },
+        { "kind": "paragraph", "text": "Những tên gọi này chỉ dựa vào ngày và năm sinh. Chúng không cho biết sau khi cãi nhau ai là người mở lời trước, hay đêm muộn ai ra bến xe đón người kia. Có nên đến với nhau không, hãy nhìn vào những chuyện như thế." },
+        { "kind": "heading", "text": "Khi một người không biết giờ sinh" },
+        { "kind": "paragraph", "text": "Nhật Chủ, chi ngày và con giáp vẫn so được như thường. Phần thiếu là hai chữ của trụ giờ. Bỏ giờ sinh của Giang thì mất Bính và Tuất. Chữ Hỏa duy nhất biến mất, Thổ từ ba còn hai. Vì vậy, khi một người không biết giờ sinh hiện ra là thiếu Hỏa, chưa thể nói người đó thiếu thật." },
+        { "kind": "paragraph", "text": "Sinh quanh 12 giờ đêm thì nên xem lại cả trụ ngày. Thử đổi giờ sinh của Giang thành 0 giờ 10 ngày 2/8. Theo Mặt Trời ở Seoul thì lúc đó vẫn là đêm 1/8, nên trụ ngày thành Kỷ Mùi. Thiên can hợp và wonjin với Khánh đều mất, còn hai chữ dưới lại thuộc cùng một bộ tam hợp." },
+        { "kind": "heading", "text": "Người Hàn nói “geotgunghap” và “sokgunghap” là gì?" },
+        { "kind": "paragraph", "text": "Đây là hai từ tiếng Hàn, có thể hiểu là “hợp bên ngoài” và “hợp bên trong”. Theo Bách khoa toàn thư Văn hóa Dân tộc Hàn Quốc, geotgunghap là so con giáp, như Ngọ của Khánh với Tuất của Giang. Còn sokgunghap là so ngũ hành. Có người dùng theo nghĩa khác, nên hãy hỏi họ dựa vào đâu. Ở Việt Nam, chuyện hợp tuổi cũng hay xoay quanh con giáp. Trong một thư gửi VnExpress năm 2013, người bố không cho con trai quen bạn gái. Lý do là hai nhà cộng lại có đủ Dần, Thân, Tỵ, Hợi, bốn tuổi bị coi là xung khắc." },
+        { "kind": "heading", "text": "Nếu muốn xem cả điểm số" },
+        { "kind": "paragraph", "text": "Mỗi nơi tính điểm hợp đôi một kiểu. Phần “Hợp đôi” của CROSSFATE so năm điều, như nhịp liên lạc hay cách tiêu tiền, rồi mới cho điểm. Hợp và wonjin trong bài này không được tính vào điểm đó. Muốn xem, bạn nhập ngày sinh của mình để nhận một link, rồi gửi link đó cho người kia." },
+        { "kind": "link", "to": "pair_match", "text": "Xem điểm hợp đôi từ ngày sinh của hai người" },
+        {
+          "kind": "sources",
+          "items": [
+            { "text": "VnExpress, “‘Tứ hành xung’ chia rẽ tình yêu”, 16/9/2013", "href": "https://vnexpress.net/tu-hanh-xung-chia-re-tinh-yeu-2880099.html" },
+            { "text": "Wikipedia tiếng Việt, “Ngũ hành”", "href": "https://vi.wikipedia.org/wiki/Ng%C5%A9_h%C3%A0nh" },
+            { "text": "Bách khoa toàn thư Văn hóa Dân tộc Hàn Quốc, mục về xem hợp tuổi (tiếng Hàn)", "href": "https://encykorea.aks.ac.kr/Article/E0006817" },
+            { "text": "Bách khoa toàn thư Văn hóa Dân tộc Hàn Quốc, mục “Tứ Trụ” (tiếng Hàn)", "href": "https://encykorea.aks.ac.kr/Article/E0025957" },
+            { "text": "Bách khoa toàn thư Văn hóa Dân tộc Hàn Quốc, mục về wonjin (tiếng Hàn)", "href": "https://encykorea.aks.ac.kr/Article/E0023750" },
+            { "text": "Bách khoa toàn thư Văn hóa Dân gian Hàn Quốc, mục “Âm dương ngũ hành” (tiếng Hàn)", "href": "https://folkency.nfm.go.kr/topic/detail/346" },
+            { "text": "Wikisource, “Tam Mệnh Thông Hội”, quyển 2 (tiếng Trung)", "href": "https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29/%E5%8D%B702" },
+            { "text": "Nam Gi-dong và Kim Man-tae, bài nghiên cứu năm 2018 về xem hợp tuổi vợ chồng (tiếng Hàn)", "href": "https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART002338687" }
+          ]
+        }
+      ]
     }
-   ]
-  },
-  {
-   "slug": "lunar-or-solar-birthday",
-   "title": "Nên xem Tứ Trụ theo lịch âm hay lịch dương? Cách nhập ngày sinh",
-   "summary": "Bài viết hướng dẫn người có ngày sinh âm lịch nhập ngày thế nào khi xem Tứ Trụ và đánh dấu tháng nhuận ra sao.",
-   "shortAnswer": "Tứ Trụ không dùng thẳng ngày âm lịch mà dựng các trụ theo ngày đã đổi sang dương lịch và theo tiết khí. Nếu có ngày sinh âm lịch, bạn chọn âm lịch khi nhập, sinh vào tháng nhuận thì đánh dấu thêm tháng nhuận.",
-   "targetQuery": "xem Tứ Trụ theo lịch âm hay lịch dương",
-   "datePublished": "2026-12-25",
-   "dateModified": "2026-12-25",
-   "body": [
-    {
-     "kind": "heading",
-     "text": "Không lập trụ thẳng từ ngày âm lịch"
-    },
-    {
-     "kind": "paragraph",
-     "text": "Khi lập Tứ Trụ, người ta thường đổi sang ngày dương lịch rồi mới tính. Trụ tháng thay đổi theo tiết khí, không theo tháng âm lịch. Vì vậy, sang mùng 1 âm lịch không có nghĩa là trụ tháng cũng đổi."
-    },
-    {
-     "kind": "heading",
-     "text": "Nếu ngày sinh của bạn là âm lịch"
-    },
-    {
-     "kind": "paragraph",
-     "text": "Nếu cha mẹ vẫn nhớ sinh nhật của bạn theo âm lịch, ngày đó có thể khác với ngày sinh trên giấy tờ. Khi không chắc ngày nào mới là ngày sinh thật, hãy kiểm tra ngày ghi trên giấy khai sinh trước."
-    },
-    {
-     "kind": "paragraph",
-     "text": "CROSSFATE nhận trực tiếp ngày sinh âm lịch. Khi bạn chọn âm lịch ở màn hình nhập, dịch vụ sẽ đổi sang dương lịch rồi tính. Nếu năm đó có tháng nhuận và bạn sinh đúng vào tháng nhuận, hãy đánh dấu là tháng nhuận. Nếu không đánh dấu, ngày sẽ được tính theo tháng thường cùng số và lệch đi gần một tháng."
-    },
-    {
-     "kind": "paragraph",
-     "text": "Ngày sinh dương lịch thì cứ nhập như bình thường. Chỉ cần nhập đúng ngày, Tứ Trụ sẽ không khác đi vì bạn dùng loại lịch nào."
-    }
-   ]
-  },
-  {
-   "slug": "zodiac-year-cutoff",
-   "title": "Nên tính con giáp theo Lập Xuân hay Tết Nguyên Đán?",
-   "summary": "Bài viết chỉ ra vì sao có cách nói con giáp đổi vào Lập Xuân thay vì Tết Nguyên Đán, và những ngày mà hai mốc này cho kết quả khác nhau.",
-   "shortAnswer": "Trong Tứ Trụ, con giáp đổi vào Lập Xuân. Người sinh từ cuối tháng 1 đến đầu tháng 2 có thể có con giáp khác với cách tính theo Tết Nguyên Đán dùng hằng ngày.",
-   "targetQuery": "tính con giáp theo Lập Xuân hay Tết Nguyên Đán",
-   "datePublished": "2026-12-25",
-   "dateModified": "2026-12-25",
-   "body": [
-    {
-     "kind": "heading",
-     "text": "Con giáp chính là Địa Chi của trụ năm"
-    },
-    {
-     "kind": "paragraph",
-     "text": "Con giáp là cách gọi Địa Chi của năm sinh bằng tên con vật. Tý là chuột, Sửu là trâu, Dần là hổ, cứ thế tiếp tục. Trong Tứ Trụ, Địa Chi của năm nằm ở trụ năm, và phải qua Lập Xuân thì trụ năm mới chuyển sang năm mới."
-    },
-    {
-     "kind": "heading",
-     "text": "Tết Nguyên Đán và Lập Xuân là hai ngày khác nhau"
-    },
-    {
-     "kind": "paragraph",
-     "text": "Tết Nguyên Đán là mùng 1 tháng 1 âm lịch, nên mỗi năm rơi vào một ngày khác nhau trong khoảng từ cuối tháng 1 đến giữa tháng 2 dương lịch. Lập Xuân là một tiết khí, gần như cố định quanh ngày 4 tháng 2 dương lịch. Vì vậy có năm Tết đến trước Lập Xuân, có năm Tết đến sau."
-    },
-    {
-     "kind": "paragraph",
-     "text": "Vào năm Tết đến trước Lập Xuân, người sinh giữa hai ngày này sẽ có con giáp khác nhau tùy theo mốc được chọn. Tính theo Tết thì đã sang con giáp mới, còn tính theo Lập Xuân thì vẫn là con giáp của năm cũ."
-    },
-    {
-     "kind": "heading",
-     "text": "Nên dùng mốc nào?"
-    },
-    {
-     "kind": "paragraph",
-     "text": "Khi xem Tứ Trụ, mốc đúng là Lập Xuân. Phần Tứ Trụ của CROSSFATE cũng tính trụ năm theo Lập Xuân. Nếu bạn sinh đầu tháng 2 và chưa chắc về con giáp của mình, hãy nhập ngày sinh rồi xem trụ năm."
-    }
-   ]
-  },
-  {
-   "slug": "five-elements",
-   "title": "Hiểu về ngũ hành trong Tứ Trụ: Mộc, Hỏa, Thổ, Kim, Thủy dùng ở đâu?",
-   "summary": "Bài viết giải thích ngũ hành gồm những gì, gắn với tám chữ của Tứ Trụ ra sao và được dùng làm nguyên liệu luận giải thế nào.",
-   "shortAnswer": "Ngũ hành là năm tính chất Mộc, Hỏa, Thổ, Kim, Thủy. Mỗi chữ trong tám chữ của Tứ Trụ đều gắn với một trong năm tính chất này.",
-   "targetQuery": "ngũ hành trong Tứ Trụ",
-   "datePublished": "2026-12-25",
-   "dateModified": "2026-12-25",
-   "body": [
-    {
-     "kind": "heading",
-     "text": "Năm tính chất"
-    },
-    {
-     "kind": "paragraph",
-     "text": "Ngũ hành gồm cây (Mộc), lửa (Hỏa), đất (Thổ), kim loại (Kim) và nước (Thủy). Người xưa muốn giải thích những thay đổi trong đời qua cách năm tính chất này hòa hợp và đối chọi với nhau. Tứ Trụ đem suy nghĩ đó gắn vào từng chữ."
-    },
-    {
-     "kind": "heading",
-     "text": "Mỗi chữ gắn với một hành"
-    },
-    {
-     "kind": "paragraph",
-     "text": "Mười chữ Thiên Can và mười hai chữ Địa Chi, chữ nào cũng thuộc về một hành. Giáp và Ất là Mộc, Bính và Đinh là Hỏa, Mậu và Kỷ là Thổ, Canh và Tân là Kim, Nhâm và Quý là Thủy. Đổi tám chữ của Tứ Trụ theo cách này thì đếm được mỗi hành có bao nhiêu."
-    },
-    {
-     "kind": "heading",
-     "text": "Cách dùng khi luận giải"
-    },
-    {
-     "kind": "paragraph",
-     "text": "Các hành được xem là có quan hệ nuôi dưỡng hoặc kìm giữ nhau. Chẳng hạn Mộc nuôi Hỏa, còn Thủy kìm Hỏa. Khi luận giải, người xem đọc trong tám chữ hành nào nhiều, hành nào ít và những hành nào nằm cạnh nhau."
-    },
-    {
-     "kind": "paragraph",
-     "text": "Hành nhiều hay ít chỉ là một manh mối để đọc, không phải con số định đoạt một ngày hay tương lai của ai. Cùng một lá Tứ Trụ, lời giải vẫn khác nhau đôi chút tùy cách đọc của mỗi người."
-    }
-   ]
-  },
-  {
-   "slug": "day-master",
-   "title": "Nhật Chủ là gì? Chữ đại diện cho chính mình trong Tứ Trụ",
-   "summary": "Bài viết cho biết Nhật Chủ là chữ nào trong trụ ngày, mười Thiên Can gồm những gì và vì sao Tứ Trụ lấy Nhật Chủ làm điểm mốc.",
-   "shortAnswer": "Nhật Chủ là chữ phía trên của trụ ngày, tức trụ ứng với ngày sinh. Khi đọc Tứ Trụ, chữ này là điểm mốc đại diện cho chính người được xem.",
-   "targetQuery": "Nhật Chủ là gì",
-   "datePublished": "2026-12-25",
-   "dateModified": "2026-12-25",
-   "body": [
-    {
-     "kind": "heading",
-     "text": "Chữ phía trên của trụ ngày"
-    },
-    {
-     "kind": "paragraph",
-     "text": "Trụ ngày có hai chữ. Chữ trên là Thiên Can, chữ dưới là Địa Chi, và chữ Thiên Can phía trên được gọi là Nhật Chủ. Ví dụ, trụ ngày là Giáp Tý thì Nhật Chủ là Giáp."
-    },
-    {
-     "kind": "heading",
-     "text": "Mười Nhật Chủ"
-    },
-    {
-     "kind": "paragraph",
-     "text": "Thiên Can có mười chữ Giáp, Ất, Bính, Đinh, Mậu, Kỷ, Canh, Tân, Nhâm, Quý, nên Nhật Chủ cũng là một trong mười chữ đó. Mỗi chữ mang một hành và một tính âm hoặc dương. Giáp là Mộc dương, Ất là Mộc âm, Bính là Hỏa dương, cứ thế đi thành từng cặp."
-    },
-    {
-     "kind": "heading",
-     "text": "Vì sao lấy Nhật Chủ làm mốc?"
-    },
-    {
-     "kind": "paragraph",
-     "text": "Tứ Trụ đọc tám chữ cùng một lúc, nên phải chọn sẵn một điểm mốc thì quan hệ giữa các chữ mới có nghĩa. Cách xem này coi Thiên Can của ngày sinh là chính mình, rồi xét bảy chữ còn lại đứng ở vị trí nào so với mình."
-    },
-    {
-     "kind": "paragraph",
-     "text": "Muốn biết Nhật Chủ thì cần có trụ ngày, mà trụ ngày chỉ cần ngày tháng năm sinh là tính được. Dù không biết giờ sinh, bạn vẫn xem được Nhật Chủ của mình."
-    }
-   ]
-  },
-  {
-   "slug": "rising-sign",
-   "title": "Cung Mọc là gì và vì sao cần có giờ sinh?",
-   "summary": "Bài viết giải thích Cung Mọc trong chiêm tinh phương Tây chỉ cung nào, vì sao phải có giờ sinh mới tính được và nơi sinh ảnh hưởng ra sao.",
-   "shortAnswer": "Cung Mọc là cung hoàng đạo đang mọc ở đường chân trời phía đông vào lúc sinh. Phải có giờ sinh mới tính được, và nơi sinh khác nhau thì kết quả cũng khác.",
-   "targetQuery": "Cung Mọc là gì",
-   "datePublished": "2026-12-25",
-   "dateModified": "2026-12-25",
-   "body": [
-    {
-     "kind": "heading",
-     "text": "Cung hoàng đạo ở chân trời phía đông"
-    },
-    {
-     "kind": "paragraph",
-     "text": "Trái Đất quay một vòng mỗi ngày, nên mười hai cung hoàng đạo lần lượt mọc lên khỏi đường chân trời phía đông. Cung đang mọc ở đó đúng lúc bạn chào đời chính là Cung Mọc. Người ta còn gọi đây là điểm Mọc."
-    },
-    {
-     "kind": "heading",
-     "text": "Cần cả giờ sinh lẫn nơi sinh"
-    },
-    {
-     "kind": "paragraph",
-     "text": "Mỗi cung đi qua đường chân trời trong khoảng hơn hai tiếng. Vì vậy, giờ sinh chỉ lệch một chút là Cung Mọc có thể đổi. Nơi sinh cũng có ảnh hưởng, bởi vĩ độ và kinh độ khác nhau thì cung mọc ở phía đông vào cùng một thời điểm cũng khác nhau."
-    },
-    {
-     "kind": "heading",
-     "text": "Khác với cung Mặt Trời"
-    },
-    {
-     "kind": "paragraph",
-     "text": "Cung hoàng đạo mà mọi người thường nhắc tới là cung Mặt Trời. Cung Mặt Trời chỉ cần ngày sinh là xác định được, còn Cung Mọc có thể khác nhau ngay cả giữa những người sinh cùng ngày."
-    },
-    {
-     "kind": "paragraph",
-     "text": "Không biết giờ sinh thì không tính được Cung Mọc. Trong trường hợp đó, CROSSFATE cũng bỏ Cung Mọc và cho ra kết quả từ những phần còn lại."
-    }
-   ]
-  },
-  {
-   "slug": "life-path-number",
-   "title": "Thần số học: cách tính số chủ đạo theo từng bước",
-   "summary": "Bài viết trình bày các bước cộng mọi chữ số của ngày sinh rồi rút về một chữ số, cùng ngoại lệ dừng lại ở 11, 22, 33, có kèm ví dụ.",
-   "shortAnswer": "Cộng tất cả chữ số của ngày tháng năm sinh, rồi cộng tiếp cho đến khi còn một chữ số. Nếu ra 11, 22 hoặc 33 thì dừng ở đó.",
-   "targetQuery": "cách tính số chủ đạo",
-   "datePublished": "2026-12-25",
-   "dateModified": "2026-12-25",
-   "body": [
-    {
-     "kind": "heading",
-     "text": "Các bước tính"
-    },
-    {
-     "kind": "paragraph",
-     "text": "Trong thần số học, số chủ đạo được tính từ ngày tháng năm sinh. Bạn cộng từng chữ số của ngày, tháng và năm, nếu tổng có từ hai chữ số trở lên thì lại cộng các chữ số của tổng đó. Lặp lại cho đến khi chỉ còn một chữ số."
-    },
-    {
-     "kind": "heading",
-     "text": "Dừng lại ở 11, 22, 33"
-    },
-    {
-     "kind": "paragraph",
-     "text": "Khi tổng là 11, 22 hoặc 33, ta giữ nguyên chứ không rút gọn nữa. Ba số này được gọi là số bậc thầy, và theo thông lệ thì không rút tiếp kiểu 1+1=2."
-    },
-    {
-     "kind": "heading",
-     "text": "Thử tính một lần"
-    },
-    {
-     "kind": "paragraph",
-     "text": "Lấy ví dụ người sinh ngày 14 tháng 5 năm 1990. Viết rời từng chữ số ta có 1, 4, 0, 5, 1, 9, 9, 0, tổng là 29. Vì 29 có hai chữ số nên cộng tiếp 2+9, được 11. Số 11 là số bậc thầy nên dừng tại đây, và số chủ đạo là 11."
-    },
-    {
-     "kind": "paragraph",
-     "text": "Một ví dụ khác là người sinh ngày 27 tháng 3 năm 1985: 2+7+0+3+1+9+8+5 bằng 35, rồi 3+5 bằng 8, nên số chủ đạo là 8. Nếu chưa chắc mình tính đúng, bạn cứ cộng lại một lần nữa xem có ra cùng kết quả không."
-    }
-   ]
-  },
-  {
-   "slug": "compatibility",
-   "title": "Cách xem hợp tuổi theo Tứ Trụ: so điều gì giữa hai người?",
-   "summary": "Bài viết cho biết xem hợp tuổi theo Tứ Trụ dựa trên thông tin nào của hai người, đọc ra điều gì và vì sao không chia thành hợp hay không hợp.",
-   "shortAnswer": "Đặt Tứ Trụ của hai người cạnh nhau rồi đọc quan hệ giữa các chữ và ngũ hành của hai bên. Cách xem này không đưa ra kết luận hợp hay không hợp.",
-   "targetQuery": "xem hợp tuổi theo Tứ Trụ",
-   "datePublished": "2026-12-25",
-   "dateModified": "2026-12-25",
-   "body": [
-    {
-     "kind": "heading",
-     "text": "Đặt Tứ Trụ của hai người cạnh nhau"
-    },
-    {
-     "kind": "paragraph",
-     "text": "Muốn xem hợp tuổi thì cần ngày tháng năm sinh của cả hai người. Mỗi người được lập một lá Tứ Trụ tám chữ, sau đó xem các chữ của người này nối với các chữ của người kia ra sao."
-    },
-    {
-     "kind": "heading",
-     "text": "Những điều được xem"
-    },
-    {
-     "kind": "paragraph",
-     "text": "Người xem đọc xem ngũ hành của hai bên nuôi dưỡng hay va chạm nhau, và hành còn thiếu ở người này có được người kia bù vào không. Quan hệ giữa hai Nhật Chủ cũng là phần hay được xem."
-    },
-    {
-     "kind": "heading",
-     "text": "Không chia thành tốt hay xấu"
-    },
-    {
-     "kind": "paragraph",
-     "text": "Nói hai người hợp nhau chỉ có nghĩa là họ có nhiều điểm dễ chịu khi ở cạnh nhau. Có chỗ lệch nhau cũng không có nghĩa là không nên gặp gỡ. Cách đọc phù hợp là để biết hai người dễ hiểu nhau ở đâu và cư xử khác nhau ở đâu."
-    },
-    {
-     "kind": "paragraph",
-     "text": "Đọc cho vui thì được, nhưng chưa đủ để làm căn cứ quyết định hai người có nên gắn bó với nhau hay không."
-    }
-   ]
-  }
- ]
+  ]
 }
