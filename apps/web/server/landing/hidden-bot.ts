@@ -1,0 +1,112 @@
+/**
+ * 착지로 적은 요청이 사람의 브라우저인지 이름을 숨긴 봇인지 가르는 판정 모듈이다.
+ * IP 는 읽지 않는다. 망 번호, 망 이름, User-Agent 는 판정에만 쓰고 까닭 이름 하나만 돌려준다.
+ * Worker 가 번들로 읽으므로 `@/` 별칭을 쓰지 않는다.
+ * 한글 주석은 배열과 정규식 안에 두지 않는다. 묶음에 그대로 남아 서버 메모리를 두 배로 쓴다.
+ */
+
+/** 위에서부터 먼저 맞는 것을 쓴다. 이름은 기록에 그대로 남으므로 바꾸지 않는다. */
+export const HIDDEN_BOT_REASONS = [
+  "tool",
+  "not_page_open",
+  "datacenter",
+  "no_browser_marks",
+  "no_language",
+  "fake_chrome",
+] as const;
+export type HiddenBotReason = (typeof HIDDEN_BOT_REASONS)[number];
+
+/**
+ * 브라우저는 모두 `Mozilla/5.0 (기기 …)` 꼴로 시작한다. 옛 오페라만 자기 이름을 쓴다.
+ * `curl/8.7` 이나 `axios/1.7` 처럼 이 꼴이 아니면 프로그램이다. 이름을 하나씩 적어 두지 않아도 된다.
+ */
+const BROWSER_UA_START = /^(?:Mozilla\/\d\.\d \(|Opera\/)/;
+
+/** 브라우저 꼴 안에 적힌 프로그램 이름이다. `compatible;` 은 옛 IE 말고는 프로그램이 자기를 밝힐 때 쓴다. */
+const TOOL_UA = /python|scrapy|phantomjs|selenium|puppeteer|playwright|compatible;(?! MSIE)/i;
+
+/** RIPEstat 에서 이름을 확인한 번호다(2026-12-28). 망 이름이 비어 올 때도 알아보려고 둔다. */
+const SERVER_RENTAL_ASNS: ReadonlySet<number> = new Set([
+  7224, 8987, 14618, 16509, // Amazon
+  15169, 19527, 396982, // Google
+  8068, 8075, // Microsoft
+  31898, // Oracle
+  14061, // DigitalOcean
+  16276, // OVH
+  24940, 213230, // Hetzner
+  20473, // Vultr
+  40021, 51167, 141995, // Contabo
+  12876, // Scaleway
+  37963, 45102, // Alibaba
+  45090, 132203, // Tencent
+  55990, 136907, // Huawei Cloud
+  28753, 30633, 59253, 60781, 396362, // Leaseweb
+  8560, // IONOS
+  26496, 398101, // GoDaddy
+  33070, // Rackspace
+  36352, // ColoCrossing
+  9009, // M247
+  60068, 212238, // Datacamp
+  40676, // Psychz
+  7979, // Servers.com
+  199524, 202422, // Gcore
+  49505, // Selectel
+  135377, // UCloud
+  62240, // Clouvider
+  23576, // NAVER Cloud
+  9286, // KINX
+  38700, // SMILESERV
+  7684, 9370, 9371, // SAKURA Internet
+]);
+
+/**
+ * 번호 목록에 없는 회사를 이름으로 알아본다. 집과 휴대폰 통신사 이름에 드는 낱말(telecom, internet, network,
+ * data communication, broadband)은 쓰지 않는다. 구글은 집 인터넷(Google Fiber)이 따로 있어 회사 이름까지 본다.
+ */
+const SERVER_RENTAL_NAME =
+  /cloud|hosting|\bhost|\bvps\b|\bservers?\b|colocation|data ?cent(?:er|re)|amazon\.com|amazon (?:data|technologies)|\baws\b|google llc|microsoft|oracle|digitalocean|\bovh|hetzner|vultr|constant company|contabo|scaleway|alibaba|aliyun|tencent|leaseweb|ionos|godaddy|colocrossing|\bm247|datacamp|psychz|g-?core|selectel|clouvider|namecheap|\bkinx\b|smileserv|gabia|cafe24|sakura internet/i;
+
+/** 아이폰의 비공개 릴레이와 WARP 가 나오는 망이다. 사람이 이 망으로 들어온다. */
+const RELAY_NAME = /cloudflare|akamai|fastly|\bapple\b/i;
+
+/** 앱 안에서 여는 브라우저다. 앱에 따라 `sec-ch-ua` 를 보내지 않는다. */
+const IN_APP_UA =
+  /; wv\)|KAKAOTALK|NAVER\(inapp|DaumApps|Instagram|Barcelona|FBAN|FBAV|FB_IAB|\bLine\/|BAND\/|Twitter|TikTok|musical_ly|BytedanceWebview|MicroMessenger|Snapchat/i;
+
+type NetworkCf = { asn?: unknown; asOrganization?: unknown };
+
+function fromServerRental(request: Request): boolean {
+  const cf = (request as { cf?: NetworkCf }).cf;
+  const name = typeof cf?.asOrganization === "string" ? cf.asOrganization : "";
+  if (RELAY_NAME.test(name)) return false;
+  return SERVER_RENTAL_ASNS.has(Number(cf?.asn)) || SERVER_RENTAL_NAME.test(name);
+}
+
+/** User-Agent 가 밝힌 판이 `sec-fetch-*` 를 늘 보내는 판인지 본다. 판을 모르면 아니라고 본다. */
+function shouldSendFetchMarks(userAgent: string): boolean {
+  const atLeast = (pattern: RegExp, major: number, minor = 0): boolean => {
+    const found = pattern.exec(userAgent);
+    if (found === null) return false;
+    const [foundMajor, foundMinor] = [Number(found[1]), Number(found[2] ?? 0)];
+    return foundMajor > major || (foundMajor === major && foundMinor >= minor);
+  };
+  // 아이폰과 아이패드는 어느 브라우저든 사파리 엔진을 쓰므로 운영체제 판을 본다.
+  if (/iPhone|iPad|iPod/.test(userAgent)) return atLeast(/ OS (\d+)_(\d+)/, 16, 4);
+  return atLeast(/Chrome\/(\d+)/, 80) || atLeast(/Firefox\/(\d+)/, 90) || atLeast(/Version\/(\d+)\.(\d+)[^)]* Safari\//, 16, 4);
+}
+
+/** 이름을 숨긴 봇이면 까닭 하나를, 사람의 브라우저로 보이면 null 을 낸다. */
+export function hiddenBotReasonOf(request: Request): HiddenBotReason | null {
+  const { headers } = request;
+  const userAgent = headers.get("user-agent") ?? "";
+  const mode = headers.get("sec-fetch-mode");
+  const dest = headers.get("sec-fetch-dest");
+
+  if (!BROWSER_UA_START.test(userAgent) || TOOL_UA.test(userAgent)) return "tool";
+  if ((mode !== null && mode !== "navigate") || (dest !== null && dest !== "document")) return "not_page_open";
+  if (fromServerRental(request)) return "datacenter";
+  if ((mode === null || dest === null) && shouldSendFetchMarks(userAgent)) return "no_browser_marks";
+  if ((headers.get("accept-language") ?? "").trim() === "") return "no_language";
+  if (/Chrome\/\d/.test(userAgent) && !headers.has("sec-ch-ua") && !IN_APP_UA.test(userAgent)) return "fake_chrome";
+  return null;
+}
