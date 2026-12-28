@@ -10,7 +10,7 @@ vi.mock("@/lib/newyear/card-picture", () => ({ drawCardPicture: vi.fn(async () =
 import { CopyBoard, CopyFailed, CopyLine } from "@/components/newyear/CopyLine";
 import { GreetingAbroad } from "@/components/newyear/GreetingAbroad";
 import { GreetingSheet } from "@/components/newyear/GreetingSheet";
-import { NewyearCard, type CardAnimal } from "@/components/newyear/NewyearCard";
+import { CARD_FRAME, NewyearCard, type CardAnimal } from "@/components/newyear/NewyearCard";
 import { abroadGreetings, KO_GREETINGS } from "@/content/newyear-greetings";
 import cardCopy from "@/i18n/newyear-card.json";
 import { drawCardPicture } from "@/lib/newyear/card-picture";
@@ -107,8 +107,14 @@ describe("연하장", () => {
 describe("연하장 보내기", () => {
   const { send, form } = cardCopy.ko;
   const share = vi.fn<(data: ShareData) => Promise<void>>();
-  const press = (label: string) => act(async () => fireEvent.click(screen.getByText(label)));
-  const status = () => screen.getByRole("status").textContent;
+  /** 「그림으로 보내기」 는 카드 아래와 폼 끝에 하나씩 있다. 앞의 것이 카드 아래다. */
+  const first = (label: string) => screen.getAllByText(label)[0]!;
+  const press = (label: string) => act(async () => fireEvent.click(first(label)));
+  const below = () => document.querySelector<HTMLButtonElement>('[data-ux-key="ux.newyear_card.01.send_image_below"]')!;
+  /** 안내 칸은 카드 아래와 폼 끝에 하나씩 있고 누른 단추 쪽에만 글이 있다. */
+  const statuses = () => screen.getAllByRole("status").map((one) => one.textContent);
+  const status = () => statuses().join("");
+  const follows = (a: Element, b: Element) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 
   const open = () =>
     render(
@@ -182,7 +188,7 @@ describe("연하장 보내기", () => {
     withShareSheet();
     open();
     await press(send.image);
-    const locked = [screen.getByText(send.image), screen.getByText(send.save)] as HTMLButtonElement[];
+    const locked = [first(send.image), screen.getByText(send.save), below()] as HTMLButtonElement[];
     for (const button of locked) {
       expect([button.getAttribute("aria-disabled"), button.getAttribute("aria-busy"), button.disabled]).toEqual(["true", "true", false]);
       await act(async () => fireEvent.click(button));
@@ -216,33 +222,34 @@ describe("연하장 보내기", () => {
     expect(scrollBy.mock.calls).toEqual(calls);
   });
 
-  it("위쪽 띠 칸을 눌러 그림이 접힐 때는 화면을 움직이지 않는다", async () => {
+  it.each([
+    ["띠", "호랑이"],
+    ["받는 사람", "친구에게"],
+    ["모양", form.styles.jagae],
+  ])("%s 칸을 눌러 카드 아래의 그림이 접힐 때도 밀린 만큼 화면을 되돌린다", async (_, label) => {
     const scrollBy = vi.spyOn(window, "scrollBy").mockImplementation(() => {});
     open();
     await press(send.save);
     shiftField(-262);
-    fireEvent.click(screen.getByLabelText("호랑이"));
+    fireEvent.click(screen.getByLabelText(label));
     expect(screen.queryByAltText(send.savedAlt)).toBeNull();
-    expect(scrollBy).not.toHaveBeenCalled();
+    expect(scrollBy.mock.calls).toEqual([[{ top: -262, behavior: "instant" }]]);
   });
 
-  it("글이나 이름을 고친 때만 이름 칸 아래에 테두리 단추가 나오고 같은 그림을 보낸다", async () => {
+  it("이름 칸 아래의 테두리 단추도 같은 그림을 보내고 안내는 누른 단추 아래에 나온다", async () => {
     open();
-    const edited = () => document.querySelector('[data-ux-key="ux.newyear_card.01.send_edited"]');
     const nameBox = document.querySelector('input[type="text"]')!;
-    expect(edited()).toBeNull();
     fireEvent.change(nameBox, { target: { value: "지은" } });
-    const button = edited()!;
-    expect(button.textContent).toBe(send.image);
-    expect(button.className).not.toContain("bg-(--kr-hongwha)");
-    expect(nameBox.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    await act(async () => fireEvent.click(button));
-    expect(status()).toBe(send.sent);
+    expect(below().textContent).toBe(send.image);
+    expect(below().className).not.toContain("bg-(--kr-hongwha)");
+    expect(follows(nameBox, below())).toBe(true);
+    await act(async () => fireEvent.click(below()));
+    expect(statuses()).toEqual(["", send.sent]);
     expect(writeText.mock.lastCall?.[0]).toContain("양 어른 글\n지은\n");
-    fireEvent.change(nameBox, { target: { value: "" } });
-    expect(edited()).toBeNull();
-    fireEvent.change(screen.getByLabelText(form.text), { target: { value: "고친 글" } });
-    expect(edited()).not.toBeNull();
+    await press(send.text);
+    expect(statuses()).toEqual(["", send.copied]);
+    await press(send.image);
+    expect(statuses()).toEqual([send.sent, ""]);
   });
 
   it.each([
@@ -287,7 +294,7 @@ describe("연하장 보내기", () => {
     open();
     fireEvent.change(screen.getByLabelText(form.text), { target: { value: "외할머니께" } });
     fireEvent.change(document.querySelector('input[type="text"]')!, { target: { value: "지은" } });
-    await act(async () => fireEvent.click(screen.getAllByText(send.image)[0]!));
+    await press(send.image);
     await press(send.text);
     const urls = [...share.mock.calls.map(([data]) => data.url ?? ""), writeText.mock.lastCall?.[0].split("\n").at(-1) ?? ""];
     expect(urls).toHaveLength(3);
@@ -297,13 +304,26 @@ describe("연하장 보내기", () => {
     expect(share.mock.lastCall?.[0].text).toContain("외할머니께\n지은");
   });
 
-  it("보내는 조각은 고르는 칸 뒤, 인사말 앞에 있고 채운 버튼은 하나다", () => {
+  it("보내는 단추는 카드 바로 아래, 고르는 칸 앞에 있고 채운 버튼은 하나다", () => {
     open();
-    const image = screen.getByText(send.image);
-    const follows = (a: Element, b: Element) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-    expect(follows(screen.getByText(form.style), image)).toBe(true);
-    expect(follows(image, screen.getByLabelText(form.text))).toBe(true);
+    const image = first(send.image);
+    expect(follows(document.querySelector("[data-newyear-card]")!, image)).toBe(true);
+    expect(follows(image, screen.getByText(form.ddi))).toBe(true);
     expect([...document.querySelectorAll("button, a")].filter((one) => one.className.includes("bg-(--kr-hongwha)"))).toEqual([image]);
+  });
+
+  /** 처음 온 태국 손님이 이 화면에서 누를 것을 하나도 보지 못했다. 카드가 화면을 다 채우고 쿠키 안내가 그 아래를 가렸다. */
+  it.each([
+    [360, 640, 159],
+    [390, 664, 141],
+    [360, 780, 159],
+    [430, 932, 123],
+  ])("폭 %i, 높이 %i 에서 쿠키 안내가 떠 있어도 보내는 단추가 첫 화면에 다 보인다", (width, svh, banner) => {
+    const rest = Number(/(?:^| )\[--card-rest:(\d+)px\]/.exec(CARD_FRAME)![1]);
+    const [, least, scale] = /w-\[clamp\((\d+)px,calc\(\(100svh-var\(--card-rest\)\)\*([\d.]+)\),100%\)\]/.exec(CARD_FRAME)!;
+    const card = Math.max(Number(least), Math.min((svh - rest) * Number(scale), width - 32)) / 0.8;
+    // 머리줄, 제목, 카드, 틈, 조각의 여백, 단추를 더한 값이다.
+    expect(56 + 52 + card + 8 + 12 + 56).toBeLessThanOrEqual(svh - banner);
   });
 });
 
