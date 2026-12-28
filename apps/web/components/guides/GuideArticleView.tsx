@@ -64,7 +64,7 @@ export function GuideArticleView(props: {
           data-ux-key="ux.seo_geo_aeo.01.short_answer"
           className={`mt-4 ${KR_READING} break-keep wrap-break-word`}
         >
-          {article.shortAnswer}
+          <HeadingText text={article.shortAnswer} locale={article.lang} />
         </p>
         <div data-ux-key="ux.seo_geo_aeo.01.body" className="mt-8">
           {article.body.map((block, i) => {
@@ -72,13 +72,13 @@ export function GuideArticleView(props: {
               case "heading":
                 return (
                   <h2 key={i} className={`mt-8 ${KR_BRAND} break-keep wrap-break-word`}>
-                    {block.text}
+                    <HeadingText text={block.text} locale={article.lang} />
                   </h2>
                 );
               case "paragraph":
                 return (
                   <p key={i} className={`mt-4 ${KR_BODY}`}>
-                    {block.text}
+                    <HeadingText text={block.text} locale={article.lang} />
                   </p>
                 );
               case "compare":

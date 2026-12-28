@@ -90,6 +90,47 @@ describe("해설 글의 새 블록", () => {
     expect(texts(table.querySelectorAll("tbody .whitespace-nowrap"))).toEqual(["10시·11시", "갑·기,", "을·경", "신·자·진", "7+2+4=13 → 4"]);
   });
 
+  it("다른 언어의 표도 날짜와 시각과 짧은 칸을 가운데서 가르지 않고 글은 그대로다", () => {
+    // 코드에 한자를 적지 않으려고 달력 글자는 번호로 만든다.
+    const [year, month, day] = ["\u5e74", "\u6708", "\u65e5"];
+    const pair = `${year}・${month}`;
+    const cases: [GuideLang, string, string[]][] = [
+      ["en", "Byeong-jin, April 11, 1993", ["Byeong-jin,", "April 11,"]],
+      ["en", "Rat", []],
+      ["th", "11 เม.ย. 2536", ["11 เม.ย."]],
+      ["th", "1 ใน 10 คู่", ["1 ใน", "10 คู่"]],
+      ["th", "คิดที่ 12.00 น.", ["12.00 น."]],
+      ["th", "เปี้ยโง่ว", ["เปี้ยโง่ว"]],
+      ["ja", "11", ["11"]],
+      ["ja", `${pair}\u3001${pair}`, [pair, pair]],
+      ["ja", "カレンダーのとおり", ["カレンダー"]],
+      ["ja", "ライフパスナンバー", ["ライフパス", "ナンバー"]],
+      ["ja", `1996${year}7${month}24${day}`, [`1996${year}`, `7${month}24${day}`]],
+      ["zh-hant", `2,434${day}\uff0811.1%\uff09`, [`2,434${day}`, "\uff0811.1%\uff09"]],
+    ];
+    for (const [lang, text, held] of cases) {
+      const block = { kind: "table", caption: "-", head: [text, "-"], rows: [["-", text]] } as const;
+      const table = parse(<GuideTable block={block} lang={lang} />);
+      for (const cell of [table.querySelector("thead th"), table.querySelector("tbody td")]) {
+        expect(cell?.textContent).toBe(text);
+        // 태국어는 안쪽 낱말도 따로 붙들어 겹친 묶음이 생긴다. 바깥 것만 본다.
+        expect(texts(cell?.querySelectorAll(":scope > .whitespace-nowrap") ?? [])).toEqual(held);
+      }
+    }
+  });
+
+  it("태국어 문단과 소제목도 떼면 안 되는 말을 한 줄에 붙든다", () => {
+    const text = "ถ้าเป็นวันเดียวกัน ปาจื้อก็ออกมาเหมือนกัน";
+    const thai = { ...article("th"), shortAnswer: text, body: [{ kind: "heading", text }, { kind: "paragraph", text }] } as const;
+    const doc = parse(<GuideArticleView article={thai} copy={GUIDE_UI_COPY.th} />);
+    const [answer] = keyed(doc, "ux.seo_geo_aeo.01.short_answer");
+    const [body] = keyed(doc, "ux.seo_geo_aeo.01.body");
+    for (const element of [answer, ...(body?.children ?? [])]) {
+      expect(element?.textContent).toBe(text);
+      expect(texts(element?.querySelectorAll(".whitespace-nowrap") ?? [])).toEqual(["ปาจื้อ"]);
+    }
+  });
+
   it("다른 쪽 링크는 그 언어 주소로 가고 쪽이 없으면 그리지 않는다", () => {
     const hrefs = (lang: GuideLang) => keyed(view(lang), KEYS.pageLink).map((link) => link.getAttribute("href"));
     expect(hrefs("ko")).toEqual(["/method"]);

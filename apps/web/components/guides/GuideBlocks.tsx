@@ -20,11 +20,34 @@ type BlockOf<Kind extends GuideBlock["kind"]> = Extract<GuideBlock, { kind: Kind
 
 const TEXT_LINK = `${KR_LABEL} inline-flex min-h-11 items-center underline underline-offset-4`;
 
-/** 좁은 칸에서 「갑·기」 나 「20 → 2」 가 가운데서 갈라지지 않게 붙드는 짧은 묶음이다. */
-const HELD_TOGETHER = /([^\s·]{1,4}(?:·[^\s·]{1,4}){1,2}|\S{1,12} → \S{1,4})/;
+/** 좁은 칸에서 가운데가 갈라지지 않게 붙드는 짧은 묶음이다. 줄마다 붙드는 보기를 적는다. */
+const HELD_TOGETHER = new RegExp(
+  `(${[
+    String.raw`[^\s·\u3001,]{1,4}(?:·[^\s·\u3001,]{1,4}){1,2},?`, // 갑·기
+    String.raw`\S{1,12} → \S{1,4}`, // 20 → 2
+    String.raw`[\p{L}\p{M}]{1,7}(?:[-–][\p{L}\p{M}]{1,7}){1,2},?`, // Byeong-jin
+    String.raw`\d{1,2} [ก-๙]{1,3}\.[ก-๙]{1,2}\.`, // 태국어의 4월 11일
+    String.raw`\d[\d,]* [ก-๙]{1,3}(?![ก-๙.])`, // 태국어의 10쌍
+    String.raw`[A-Z][a-z]{2,8} \d{1,2}(?!\d),?`, // April 11,
+    String.raw`\p{Script=Han}(?:・\p{Script=Han}){1,3}`, // 일본어 가운뎃점으로 이은 간지
+    String.raw`\p{Script=Han}?\d{1,2}\p{Script=Han}{1,2}\d{1,2}\p{Script=Han}`, // 한자로 적은 3월 20일과 2시간 15분
+    String.raw`\d[\d,.]*\p{Script=Han}`, // 한자로 적은 1993년
+    String.raw`\p{Script=Han}{2,5}\u3001`, // 모점으로 이은 한자 낱말
+    String.raw`\uff08[^\uff08\uff09]{1,5}\uff09`, // 전각 괄호와 그 안의 짧은 말
+    String.raw`ライフパス|ナンバー|(?:\p{Script=Katakana}|\u30fc){2,6}\u3001?`, // 가타카나 낱말. 생명수만 둘로 나눈다
+  ].join("|")})`,
+  "u",
+);
+
+/** 짧은 칸은 통째로 붙든다. 낱말 사이를 띄지 않는 언어는 칸이 좁으면 「11」 도 한 글자씩 갈라진다. */
+const SHORT_CELL: Partial<Record<GuideLang, RegExp>> = {
+  ja: /^\S{1,5}$/,
+  "zh-hant": /^\S{1,5}$/,
+  th: /^(?:[^\s\p{M}]\p{M}*){1,6}$/u,
+};
 
 function CellText({ text, lang }: { text: string; lang: GuideLang }): JSX.Element {
-  const parts = text.split(HELD_TOGETHER);
+  const parts = SHORT_CELL[lang]?.test(text) ? ["", text, ""] : text.split(HELD_TOGETHER);
   if (parts.length === 1) return <HangulText text={text} locale={lang} />;
   return (
     <>
@@ -44,7 +67,9 @@ function CellText({ text, lang }: { text: string; lang: GuideLang }): JSX.Elemen
 /** 칸은 그 안의 가장 긴 낱말까지 줄어든다. 네 열이면 글자와 여백을 한 단 줄여 휴대폰 폭에 넣는다. */
 export function GuideTable({ block, lang }: { block: BlockOf<"table">; lang: GuideLang }): JSX.Element {
   const dense = block.head.length > 3;
-  const cell = `${TABLE_CELL} ${dense ? `${KR_CAPTION} px-1.5!` : KR_LABEL} text-left break-keep wrap-break-word`;
+  // 가타카나 낱말은 글자가 넓어 일본어만 여백을 더 줄인다.
+  const densePad = lang === "ja" ? "px-1!" : "px-1.5!";
+  const cell = `${TABLE_CELL} ${dense ? `${KR_CAPTION} ${densePad}` : KR_LABEL} text-left break-keep wrap-break-word`;
   return (
     <div className="mt-5 overflow-x-auto">
       <table data-ux-key={KEYS.table} className={TABLE}>
@@ -54,8 +79,8 @@ export function GuideTable({ block, lang }: { block: BlockOf<"table">; lang: Gui
         <thead>
           <tr>
             {block.head.map((text, column) => (
-              <th key={column} scope="col" className={`${TABLE_HEAD} ${dense ? "px-1.5!" : ""} text-left break-keep wrap-break-word`}>
-                <HangulText text={text} locale={lang} />
+              <th key={column} scope="col" className={`${TABLE_HEAD} ${dense ? densePad : ""} text-left break-keep wrap-break-word`}>
+                <CellText text={text} lang={lang} />
               </th>
             ))}
           </tr>
