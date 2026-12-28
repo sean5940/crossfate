@@ -13,8 +13,13 @@ export const WISH_ORDER_NAME = "소원지 1장 걸기";
 /** 눈에 보이는 글자로 센 한도다. */
 export const WISH_LETTERS = 40;
 
-/** 파는 첫 순간이다. 세 문서의 새 판이 적용되는 날보다 앞서면 안 된다. */
-export const WISH_SALE_START = new Date("2027-01-08T00:00:00+09:00");
+/** 파는 첫 순간이다. 운영자가 12월 28일에 바로 열기로 했다. */
+export const WISH_SALE_START = new Date("2026-12-28T00:00:00+09:00");
+/**
+ * 소원지 기준이 든 약관·환불 정책·개인정보처리방침의 새 판이 모두에게 적용되는 순간이다.
+ * `lib/legal.ts` 의 두 적용일과 같은 날이다. 이 파일은 아무것도 가져오지 않으므로 값을 적고 시험이 견준다.
+ */
+export const WISH_TERMS_START = new Date("2027-01-08T00:00:00+09:00");
 /** 이 순간부터 팔지 않는다. */
 export const WISH_SALE_END = new Date("2027-02-14T23:00:00+09:00");
 /** 이 순간부터 결제된 것은 걸지 않는다. 닫기 직전에 연 결제창을 기다려 주는 끝이다. */
@@ -25,6 +30,11 @@ export const WISH_HANG_UNTIL = new Date("2027-02-16T00:00:00+09:00");
 export const WISH_LINE_END = new Date("2027-02-22T00:00:00+09:00");
 /** 이 순간부터 새벽 청소가 글과 기록을 지운다. 소유 쿠키도 이때까지 둔다. */
 export const WISH_ERASE_AT = new Date("2027-02-28T00:00:00+09:00");
+
+/** 새 판이 모두에게 적용되기 전인가. 그때 사는 사람에게는 새 판을 먼저 적용하는 데 따로 동의를 받는다. */
+export function needsEarlyTerms(at: Date): boolean {
+  return at.getTime() < WISH_TERMS_START.getTime();
+}
 
 export interface WishWhom {
   no: number;

@@ -28,30 +28,37 @@ const press = (name: string | RegExp) => act(async () => { fireEvent.click(scree
 const type = (text: string) => act(async () => { fireEvent.change(document.querySelector("#wish-text")!, { target: { value: text } }); });
 const draft = () => JSON.parse(sessionStorage.getItem("wish:draft") ?? "null");
 
-async function open({ ownOpen = true, back = null }: { ownOpen?: boolean; back?: WishPayReturn } = {}) {
+type Early = Parameters<typeof WishOrder>[0]["early"];
+/** 세 문서의 새 판이 모두에게 적용되기 전에 쪽이 넘기는 주소다. */
+const EARLY = { terms: "/legal/terms#새판", refund: "/legal/refund#새판", privacy: "/legal/privacy#새판" };
+
+async function open({ ownOpen = true, back = null, early = null }: { ownOpen?: boolean; back?: WishPayReturn; early?: Early } = {}) {
   render(
     <I18nProvider locale="ko" messages={pickClientMessages(getMessages("ko").ui)}>
-      <WishOrder copy={copy} lines={lines} ownOpen={ownOpen} back={back} />
+      <WishOrder copy={copy} lines={lines} ownOpen={ownOpen} back={back} early={early} />
     </I18nProvider>,
   );
   await wait(0);
 }
 const save = (over: object = {}) => sessionStorage.setItem("wish:draft", JSON.stringify({ text: BODY, carried: false, whom: 2, open: false, key: null, ...over }));
 
-async function toPay() {
+async function toPay(early: Early = null) {
   save();
-  await open({ back: null });
+  await open({ back: null, early });
   await press(copy.order.next);
   await press(copy.order.next);
 }
-async function fillAndPay() {
+const fill = () => act(async () => {
   const [name, phone, email] = [...document.querySelectorAll<HTMLInputElement>("input:not([type=checkbox])")];
-  await act(async () => {
-    fireEvent.change(name!, { target: { value: "홍길동" } });
-    fireEvent.change(phone!, { target: { value: "01012345678" } });
-    fireEvent.change(email!, { target: { value: "me@example.com" } });
-    fireEvent.click(document.querySelector("input[type=checkbox]")!);
-  });
+  fireEvent.change(name!, { target: { value: "홍길동" } });
+  fireEvent.change(phone!, { target: { value: "01012345678" } });
+  fireEvent.change(email!, { target: { value: "me@example.com" } });
+});
+const box = (name: string) => screen.getByRole<HTMLInputElement>("checkbox", { name });
+const tick = (name: string) => act(async () => { fireEvent.click(box(name)); });
+async function fillAndPay() {
+  await fill();
+  await tick(copy.pay.agree);
   await press(copy.pay.button);
 }
 
@@ -249,6 +256,85 @@ describe("셋째 걸음", () => {
       cleanup();
       window.history.replaceState(null, "");
     }
+  });
+});
+
+describe("세 문서의 새 판이 모두에게 적용되기 전", () => {
+  const { early, agree, agreeMissing, button } = copy.pay;
+  /** 까닭이 붙은 칸이다. */
+  const blamed = () => screen.getAllByRole("checkbox").filter((at) => at.getAttribute("aria-invalid") === "true" && document.getElementById(at.getAttribute("aria-describedby") ?? "")?.textContent === agreeMissing);
+
+  it("새 판을 새 탭으로 여는 링크 셋과 따로 누르는 칸을 지금 있는 칸 위에 둔다. 미리 눌러 두지 않는다", async () => {
+    await toPay(EARLY);
+    expect(seen()).toContain(early.body);
+    for (const slug of ["terms", "refund", "privacy"] as const) {
+      const link = screen.getByRole("link", { name: early[slug] });
+      expect(["href", "target", "rel"].map((name) => link.getAttribute(name))).toEqual([EARLY[slug], "_blank", "noopener noreferrer"]);
+    }
+    expect(screen.getAllByRole<HTMLInputElement>("checkbox")).toEqual([box(early.agree), box(agree)]);
+    expect([box(early.agree).checked, box(agree).checked]).toEqual([false, false]);
+  });
+
+  it.each([
+    ["둘 다 비었으면", [], [early.agree, agree]],
+    ["새 판 칸만 비었으면", [agree], [early.agree]],
+    ["지금 있는 칸만 비었으면", [early.agree], [agree]],
+  ])("%s 그 칸마다 까닭을 적고 위에 있는 빈 칸으로 초점을 옮긴다. 결제는 시작하지 않는다", async (_, ticked, empty) => {
+    const asked = fakeServer({ "/": START });
+    await toPay(EARLY);
+    await fill();
+    for (const name of ticked) await tick(name);
+    await press(button);
+    expect(blamed()).toEqual(empty.map(box));
+    expect(screen.getAllByRole("alert")).toHaveLength(empty.length);
+    // 까닭의 아이디가 겹치면 화면을 읽어 주는 도구가 두 칸에서 같은 자리를 짚는다.
+    expect(new Set(blamed().map((at) => at.getAttribute("aria-describedby"))).size).toBe(empty.length);
+    expect(document.activeElement).toBe(box(empty[0]!));
+    expect(asked).toEqual([]);
+    await tick(empty[0]!);
+    expect(blamed()).toEqual(empty.slice(1).map(box));
+  });
+
+  it("두 칸을 모두 누르면 결제가 시작되고 동의했다고 보낸다", async () => {
+    const asked = fakeServer({ "/": START, "/<열쇠>/confirm": { state: "not_paid" } });
+    await toPay(EARLY);
+    await fill();
+    await tick(early.agree);
+    await tick(agree);
+    await press(button);
+    expect(asked[0]).toEqual({ path: "/", body: { agreed: true, early: true, whom: 2, open: false, text: BODY } });
+    expect(moved.asked).toHaveLength(1);
+  });
+
+  it("앞 결제를 확인한 뒤 새로 시작할 때도 동의했다고 보낸다", async () => {
+    const asked = fakeServer({ "/": [{ key: KEY, state: "checking" }, START], "/<열쇠>/confirm": { state: "not_paid" } });
+    save({ key: KEY });
+    await open({ back: "stopped", early: EARLY });
+    await fill();
+    await tick(early.agree);
+    await tick(agree);
+    await press(copy.pay.again);
+    expect(asked.filter(({ path }) => path === "/").map(({ body }) => (body as { early?: unknown }).early)).toEqual([true, true]);
+  });
+
+  it("글을 고치고 오면 두 칸을 모두 다시 받는다", async () => {
+    await toPay(EARLY);
+    await tick(early.agree);
+    await tick(agree);
+    await press(copy.pay.edit);
+    await press(copy.order.next);
+    await press(copy.order.next);
+    expect([box(early.agree).checked, box(agree).checked]).toEqual([false, false]);
+  });
+
+  it("적용된 뒤에는 구획이 없고 동의했다고 보내지 않는다", async () => {
+    const asked = fakeServer({ "/": START, "/<열쇠>/confirm": { state: "not_paid" } });
+    await toPay();
+    expect(seen()).not.toContain(early.body);
+    expect(screen.queryAllByRole("link")).toEqual([]);
+    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+    await fillAndPay();
+    expect(asked[0]?.body).toEqual({ agreed: true, whom: 2, open: false, text: BODY });
   });
 });
 

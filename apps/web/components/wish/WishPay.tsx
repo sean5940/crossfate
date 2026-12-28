@@ -26,11 +26,40 @@ type Pay =
   /** `returned` 는 모바일 결제를 그만두고 돌아와 화면이 새로 그려진 때다. 단추가 멀어서 까닭을 제목 아래에 둔다. */
   | { phase: "stopped"; why: "notPaid" | "unavailable" | "busy"; returned?: boolean };
 
+/** 세 문서의 새 판을 미리 보는 주소다. */
+export type EarlyTermsLinks = Record<"terms" | "refund" | "privacy", string>;
+
+/** 결제 전에 누르는 확인 칸이다. 누르지 않았으면 바로 아래에 까닭을 적는다. */
+function Check({ boxRef, checked, missing, onChange, text, error, errorId }: { boxRef: RefObject<HTMLInputElement | null>; checked: boolean; missing: boolean; onChange(checked: boolean): void; text: string; error: string; errorId: string }): JSX.Element {
+  return (
+    <>
+      <label className="mt-3 flex min-h-12 cursor-pointer items-start gap-3 py-2">
+        <input
+          ref={boxRef}
+          type="checkbox"
+          checked={checked}
+          aria-invalid={missing || undefined}
+          aria-describedby={missing ? errorId : undefined}
+          onChange={(event) => onChange(event.target.checked)}
+          className="mt-0.5 size-6 shrink-0 scroll-mb-40 accent-(--kr-hongwha)"
+        />
+        <span className={KR_BODY}>{text}</span>
+      </label>
+      {missing ? (
+        <p id={errorId} role="alert" className={FIELD_ERROR_CLASS}>
+          {error}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
 export function WishPay({
   copy,
   order,
   ready,
   notPaid,
+  early,
   buyer,
   headRef,
   onKey,
@@ -44,6 +73,8 @@ export function WishPay({
   ready: boolean;
   /** 모바일 결제를 그만두고 돌아왔다. */
   notPaid: boolean;
+  /** 세 문서의 새 판이 아직 모두에게 적용되지 않았다. 먼저 적용하는 데 따로 동의를 받는다. 적용된 뒤에는 `null` 이다. */
+  early: EarlyTermsLinks | null;
   /** 이름·휴대폰·이메일 칸과 적은 값이다. */
   buyer: ReturnType<typeof useSaleBuyerFields>;
   headRef: RefObject<HTMLHeadingElement | null>;
@@ -56,7 +87,10 @@ export function WishPay({
   const [pay, setPay] = useState<Pay>(notPaid ? { phase: "stopped", why: "notPaid", returned: true } : { phase: "idle" });
   const [agreed, setAgreed] = useState(false);
   const [agreeMissing, setAgreeMissing] = useState(false);
+  const [earlyAgreed, setEarlyAgreed] = useState(false);
+  const [earlyMissing, setEarlyMissing] = useState(false);
   const agreeRef = useRef<HTMLInputElement>(null);
+  const earlyRef = useRef<HTMLInputElement>(null);
   const noteRef = useRef<HTMLDivElement>(null);
   const { fields, customer, validate } = buyer;
 
@@ -80,18 +114,24 @@ export function WishPay({
 
   /** 결제를 시작한다. 앞서 연 결제가 있는데 이 브라우저의 것이 아니면 내지 않은 것을 확인한 뒤 새로 시작한다. */
   const begin = async (key: string | null) => {
-    const answer = await startWishPayment({ ...order, key });
+    // `press` 가 두 칸을 모두 본 뒤에만 부른다.
+    const agreedOrder: WishOrderBody = early === null ? order : { ...order, early: true };
+    const answer = await startWishPayment({ ...agreedOrder, key });
     if (!("state" in answer) || key === null) return answer;
-    if (answer.state === "down") return await startWishPayment({ ...order, key: null });
-    return answer.state === "checking" && (await confirmWishPayment(key)) === "not_paid" ? await startWishPayment({ ...order, key: null }) : answer;
+    if (answer.state === "down") return await startWishPayment({ ...agreedOrder, key: null });
+    return answer.state === "checking" && (await confirmWishPayment(key)) === "not_paid" ? await startWishPayment({ ...agreedOrder, key: null }) : answer;
   };
 
   const press = async () => {
     if (pay.phase === "opening") return;
     if (!validate()) return;
-    if (!agreed) {
-      flushSync(() => setAgreeMissing(true));
-      agreeRef.current?.focus();
+    const earlyEmpty = early !== null && !earlyAgreed;
+    if (earlyEmpty || !agreed) {
+      flushSync(() => {
+        setEarlyMissing(earlyEmpty);
+        setAgreeMissing(!agreed);
+      });
+      (earlyEmpty ? earlyRef : agreeRef).current?.focus();
       return;
     }
     setPay({ phase: "opening" });
@@ -155,26 +195,42 @@ export function WishPay({
         <p className={`${KR_LABEL} mt-5 border-t border-(--kr-seam-line) pt-4`}>{copy.fieldsNote}</p>
         <div className="[&_input]:scroll-mb-40">{fields}</div>
         <p className={`${KR_CAPTION} mt-3 text-(--kr-text-muted)`}>{copy.savedNote}</p>
-        <label className="mt-3 flex min-h-12 cursor-pointer items-start gap-3 py-2">
-          <input
-            ref={agreeRef}
-            type="checkbox"
-            checked={agreed}
-            aria-invalid={agreeMissing || undefined}
-            aria-describedby={agreeMissing ? "wish-agree-error" : undefined}
-            onChange={(event) => {
-              setAgreed(event.target.checked);
-              setAgreeMissing(false);
-            }}
-            className="mt-0.5 size-6 shrink-0 scroll-mb-40 accent-(--kr-hongwha)"
-          />
-          <span className={KR_BODY}>{copy.agree}</span>
-        </label>
-        {agreeMissing ? (
-          <p id="wish-agree-error" role="alert" className={FIELD_ERROR_CLASS}>
-            {copy.agreeMissing}
-          </p>
-        ) : null}
+        {early === null ? null : (
+          <div className="mt-5 border-t border-(--kr-seam-line) pt-4">
+            <p className={KR_LABEL}>{copy.early.body}</p>
+            <p className="mt-1 flex flex-wrap gap-x-4">
+              {(["terms", "refund", "privacy"] as const).map((slug) => (
+                <a key={slug} href={early[slug]} target="_blank" rel="noopener noreferrer" className={`${KR_LABEL} inline-flex min-h-12 items-center underline underline-offset-4`}>
+                  {copy.early[slug]}
+                </a>
+              ))}
+            </p>
+            <Check
+              boxRef={earlyRef}
+              checked={earlyAgreed}
+              missing={earlyMissing}
+              onChange={(checked) => {
+                setEarlyAgreed(checked);
+                setEarlyMissing(false);
+              }}
+              text={copy.early.agree}
+              error={copy.agreeMissing}
+              errorId="wish-early-error"
+            />
+          </div>
+        )}
+        <Check
+          boxRef={agreeRef}
+          checked={agreed}
+          missing={agreeMissing}
+          onChange={(checked) => {
+            setAgreed(checked);
+            setAgreeMissing(false);
+          }}
+          text={copy.agree}
+          error={copy.agreeMissing}
+          errorId="wish-agree-error"
+        />
         <div ref={noteRef} tabIndex={-1} role="status" className={`${KR_BODY} mt-2 scroll-mb-40`}>
           {returned ? null : reason}
         </div>

@@ -39,6 +39,7 @@ import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL } from "@/componen
 import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid, patchClass } from "@/components/ui/Patch";
+import wishCopy from "@/content/wish/copy.ko.json";
 import { copyLocaleOf, localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { legalPath } from "@/i18n/public-path";
@@ -57,13 +58,16 @@ import {
   legalDocAt,
   legalDocs,
   UPCOMING_VERSION_ANCHOR,
+  WISH_SLIP_TERMS_EFFECTIVE_DATE,
   type LegalVersion,
 } from "@/lib/legal";
+import { needsEarlyTerms } from "@/lib/wish/product";
 import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
 import { LEGAL_AGE_CLAUSE_EN } from "@/server/legal/age-clause";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { findPublicPage } from "@/server/seo/public-pages";
 import { sharePreview } from "@/server/seo/share-cards";
+import { wishSale } from "@/server/wish/switch";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
 
@@ -119,7 +123,10 @@ export default async function LegalPage({ params }: Params) {
    * 페이지가 요청마다 그려지므로 `connection()` 을 따로 부르지 않는다(첫 화면과 다르다).
    * 헤더 읽기를 빼면 이 판정도 굳으니 함께 본다.
    */
-  const { doc, upcoming, notice } = legalDocAt(found, new Date(), locale);
+  const now = new Date();
+  const { doc, upcoming, notice } = legalDocAt(found, now, locale);
+  // 새 판이 모두에게 적용되기 전에 1,000원 소원지를 파는 동안이다. 지금 본문에는 소원지 기준이 없고 새 결제를 받지 않는다고 적혀 있어 먼저 알린다
+  const wishEarly = needsEarlyTerms(now) && wishSale(locale, now) === "open";
 
   // 열어보기 문장·새 절·접힘 Key 는 KR.ko 판에서만 그린다. 다른 판은 원문 그대로다.
   const edition = editionFor(locale, country);
@@ -163,8 +170,19 @@ export default async function LegalPage({ params }: Params) {
       <p className={`mt-2 ${KR_CAPTION} text-(--kr-text-muted)`}>
         {fmt(t.updatedAt, { date: doc.updatedAt })}
       </p>
+      {wishEarly && (
+        <div className="mt-4">
+          <p className={`${KR_BODY} font-bold`}>{wishCopy.legal.early}</p>
+          <Link
+            href={localePath(locale, `/legal/${doc.slug}/editions/${WISH_SLIP_TERMS_EFFECTIVE_DATE}`)}
+            className={`${KR_LABEL} inline-flex min-h-12 items-center underline underline-offset-4`}
+          >
+            {wishCopy.legal.earlyLink}
+          </Link>
+        </div>
+      )}
       <p className={`mt-4 ${KR_BODY}`}>{doc.intro}</p>
-      {doc.changeSummary && (locale === "ko" || locale === "en") && (
+      {doc.changeSummary &&(locale === "ko" || locale === "en") && (
         <LegalChangeSummary locale={locale} slug={doc.slug} summary={doc.changeSummary} />
       )}
 

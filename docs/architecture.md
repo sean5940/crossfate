@@ -228,7 +228,8 @@ crossfate/
   - 철이 끝났으면 503 `closed` 이고 표가 없으면 503 `no_table` 이다. 이때 화면은 고르기·그림 저장·보내기만 남긴다.
   - 다음 철(2028년)에 함께 바꿀 것: `apps/web/lib/bell/wish.ts` 의 `WISH_SEASON`·`WISH_END`·`WISH_LAST_DAY`, `apps/web/server/bell/wish-room.ts` 의 `EVE`·`EVE_OVER`, `apps/web/server/bell/season.ts` 의 `CEREMONY_END`, `apps/web/content/bell/wish/*.json`·`paper/*.json` 의 `line.until`·`about.body` 날짜와 `paper/*.json` 의 `picture`, `apps/web/content/bell/reading/*.json` 의 올해 타종 글.
   - 소원 글을 고치면 `corepack pnpm --filter @crossfate/web bell:bake-wishes` 로 공유 그림을 다시 굽는다.
-- 1,000원 소원지(`/bell/wish` 에서 쓰고 `/wish/<열쇠>` 에서 본다): 한국어에만 있고 2027년 1월 8일부터 2월 14일 밤 11시까지 판다. 상품 값과 날짜는 `apps/web/lib/wish/product.ts`, 화면은 `apps/web/components/wish/`, 서버는 `apps/web/server/wish/` 다.
+- 1,000원 소원지(`/bell/wish` 에서 쓰고 `/wish/<열쇠>` 에서 본다): 한국어에만 있고 2026년 12월 28일부터 2027년 2월 14일 밤 11시까지 판다. 상품 값과 날짜는 `apps/web/lib/wish/product.ts`, 화면은 `apps/web/components/wish/`, 서버는 `apps/web/server/wish/` 다.
+  - 소원지 기준이 든 약관·환불 정책·개인정보처리방침의 새 판은 2027년 1월 8일에 모두에게 적용된다(`WISH_TERMS_START`). 그 전에 사는 사람에게는 새 판을 먼저 적용하는 데 결제 화면에서 따로 동의를 받는다. 화면은 새 판만 보이는 주소(`/legal/<문서>/editions/2027-01-08`)와 확인 칸을 보이고 서버는 요청의 `early` 가 `true` 가 아니면 400 `not_agreed` 로 거절한다. 파는 동안에는 세 문서의 한국어 화면도 본문 앞에 새 판을 먼저 적용한다고 알린다. 새 판에 동의했다는 칸은 표에 따로 없다. 그 전에 시작한 결제는 모두 서버가 동의를 본 것이므로 계약 내용은 결제 시각만 보고 「적용한 기준」 줄을 더한다. 1월 8일 0시부터는 링크와 칸이 사라지고 서버도 `early` 를 보지 않는다.
   - 스위치는 둘이다(`apps/web/server/wish/switch.ts`). `WISH_SALES` 가 `on` 이고 파는 때여야 판다. `WISH_OWN_OPEN` 은 고쳐 쓴 글을 펴서 거는 일만 켠다. 둘 다 비밀값으로 넣고 요청마다 읽는다. `WISH_SALES` 를 꺼도 이미 걸린 소원지의 보기·같이 빌기·신고·내리기·환불·새벽 청소는 그대로 돈다.
   - 표는 `0017_bell_paid_wishes.sql` 의 `bell_paid_wishes` 다. 저장소는 메모리·D1 두 구현이 같은 의미를 지킨다. 로컬 `next dev` 는 메모리를 써서 서버를 끄면 사라진다. 누가 빌었고 누가 신고했는지는 남기지 않는다.
   - 돈은 `apps/web/server/wish/settle.ts` 의 `settleWishPayment` 하나가 확인하고 건다. 웹훅은 바로 부르고 화면·모바일 복귀·새벽 청소는 포트원에 먼저 묻는 `confirmWish` 를 거친다. 구매 행은 상품 id `bell-wish` 로 남고 `ProductId`(리포트 상품)에는 넣지 않는다.

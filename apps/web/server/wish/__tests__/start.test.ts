@@ -156,6 +156,35 @@ describe("결제 시작", () => {
     expect(await rows()).toEqual([]);
   });
 
+  describe("세 문서의 새 판이 모두에게 적용되기 전", () => {
+    const LAST = { now: new Date("2027-01-07T23:59:59+09:00") };
+    const APPLIED = { now: new Date("2027-01-08T00:00:00+09:00") };
+
+    it.each([[{}], [{ early: "true" }], [{ early: false }], [{ early: 1 }]])("%j 이면 400 이고 줄이 생기지 않는다", async (over) => {
+      expect(await start(over, LAST)).toMatchObject({ status: 400, body: { code: "not_agreed" }, cookie: null });
+      expect(await rows()).toEqual([]);
+    });
+
+    it("먼저 적용하는 데 동의했으면 받는다. 다른 확인까지 대신하지는 않는다", async () => {
+      expect(await start({ early: true, agreed: false }, LAST)).toMatchObject({ status: 400, body: { code: "not_agreed" } });
+      expect(await rows()).toEqual([]);
+      expect((await start({ early: true }, LAST)).status).toBe(200);
+      expect((await start({ early: true }, { now: new Date("2026-12-28T00:00:00+09:00") })).status).toBe(200);
+      expect(await rows()).toHaveLength(2);
+    });
+
+    it("동의 없이는 앞서 쓴 소원지의 글도 바꾸지 못한다", async () => {
+      const first = await start({ early: true }, LAST);
+      const again = await start({ key: first.body.key, text: OWN, open: false }, LAST, { cookie: first.cookie ?? "" });
+      expect(again).toMatchObject({ status: 400, body: { code: "not_agreed" } });
+      expect(await rows()).toMatchObject([{ body: READY }]);
+    });
+
+    it("적용된 뒤에는 그 동의를 보지 않는다", async () => {
+      for (const over of [{}, { early: false }, { early: true }]) expect((await start(over, APPLIED)).status).toBe(200);
+    });
+  });
+
   it("고쳐 쓴 글은 비밀값이 켜져 있고 기다리는 글이 서른 장보다 적을 때만 펴서 건다", async () => {
     vi.stubEnv("WISH_OWN_OPEN", "on");
     expect((await start({ text: OWN })).status).toBe(200);

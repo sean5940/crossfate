@@ -4,6 +4,7 @@ import type { JSX } from "react";
 import { KR_LABEL } from "@/components/newyear/kr-ui";
 import type wishCopy from "@/content/wish/copy.ko.json";
 import { fillBell } from "@/lib/bell/fill";
+import { needsEarlyTerms } from "@/lib/wish/product";
 import type { WishSheet } from "@/server/wish/view";
 
 type Receipt = NonNullable<Extract<WishSheet, { mine: true }>["receipt"]>;
@@ -36,6 +37,7 @@ export function WishContract({
     [copy.paymentId, receipt.paymentId],
     [copy.period, copy.periodValue],
     [copy.refund, fillBell(copy.refundValue, { date: kst(receipt.refundUntil).date })],
+    ...(needsEarlyTerms(new Date(receipt.paidAt)) ? [[copy.early, copy.earlyValue]] : []),
   ];
   return (
     <details>
