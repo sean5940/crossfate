@@ -42,8 +42,10 @@ describe.each(ZODIAC_MATCH_LOCALES)("%s 띠 궁합", (locale) => {
   it("허브는 첫 짝의 답과 144칸 표와 열두 쪽의 링크를 서버에서 그린다", async () => {
     const html = renderToStaticMarkup(await MatchHub({ locale, sent: null }));
     const { hub, lines } = await loadZodiacHub(locale);
-    expect(html).toContain(escaped(hub.verdicts.yukhap_mixed));
-    expect(html).toContain(escaped(lines["snake-monkey"]!));
+    // 태국어는 떼면 안 되는 낱말을 span 으로 붙든다.
+    const words = html.replace(/<\/?span[^>]*>/g, "");
+    expect(words).toContain(escaped(hub.verdicts.yukhap_mixed));
+    expect(words).toContain(escaped(lines["snake-monkey"]!));
     expect(html.match(/<td/g)).toHaveLength(144);
     for (const slug of DDI_SLUGS) expect(html).toContain(`href="${zodiacSignHref(locale, slug)}"`);
     expect(html.match(/<h1/g)).toHaveLength(1);
