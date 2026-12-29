@@ -1,8 +1,10 @@
-/** 한국어로 서로 부르는 말의 언어별 글이다. 두 언어의 글이 함께 딸려 오므로 서버에서만 부른다. */
+/** 한국어로 서로 부르는 말의 언어별 글이다. 네 언어의 글이 함께 딸려 오므로 서버에서만 부른다. */
 import type { WhatToCallLocale } from "@/i18n/what-to-call-locales";
 
 import en from "./en.json";
 import ja from "./ja.json";
+import th from "./th.json";
+import zhHant from "./zh-hant.json";
 
 /** 한 줄에 두 방향이 있거나(`you`, `they`) 서로 같은 말을 쓴다(`both`). */
 export type CallRow = { who: string } & ({ you: string; they: string } | { both: string });
@@ -33,7 +35,7 @@ export interface WhatToCallCopy extends Omit<Same, "close" | "work" | "met" | "c
   ahOrYa: Omit<Same["ahOrYa"], "koreanNames" | "yourNames" | "spelling"> & { koreanNames: readonly CalledName[]; yourNames: readonly CalledName[]; spelling?: string };
 }
 
-const COPY = { en, ja } as const satisfies Readonly<Record<WhatToCallLocale, WhatToCallCopy>>;
+const COPY = { en, ja, "zh-hant": zhHant, th } as const satisfies Readonly<Record<WhatToCallLocale, WhatToCallCopy>>;
 
 export function whatToCallCopy(locale: WhatToCallLocale): WhatToCallCopy {
   return COPY[locale];
@@ -43,14 +45,19 @@ export function whatToCallCopy(locale: WhatToCallLocale): WhatToCallCopy {
 export const WHAT_TO_CALL_SHARE: Readonly<Record<WhatToCallLocale, string>> = {
   en: "What would we call each other in Korean?",
   ja: "\u97d3\u56fd\u8a9e\u3067\u3001\u304a\u305f\u304c\u3044\u3092\u4f55\u3068\u3088\u3076\uff1f",
+  "zh-hant": "\u7528\u97d3\u6587\n\u600e\u9ebc\u7a31\u547c\u5c0d\u65b9",
+  th: "คนเกาหลี\nเรียกกันยังไง",
 };
+
+/** 국립국어원 학습사전의 언어판이다. 번체 판은 없어 중국어(간체) 판을 연다. */
+const DICTIONARY: Readonly<Record<WhatToCallLocale, string>> = { en: "eng", ja: "jpn", "zh-hant": "chn", th: "tha" };
 
 const answer = (id: number): string => `https://www.korean.go.kr/front/onlineQna/onlineQnaView.do?mn_id=216&qna_seq=${id}`;
 
 /** `sources.items` 와 같은 차례다. 사전만 언어마다 주소가 다르다. */
 export function sourceUrls(locale: WhatToCallLocale): readonly string[] {
   return [
-    `https://krdict.korean.go.kr/${locale === "ja" ? "jpn" : "eng"}/`,
+    `https://krdict.korean.go.kr/${DICTIONARY[locale]}/`,
     answer(339615),
     answer(334872),
     answer(320324),

@@ -13,6 +13,7 @@ import { koreanNameHowCopy } from "@/content/korean-name";
 import { sourceUrls, whatToCallCopy, type CalledName } from "@/content/what-to-call";
 import { KOREAN_NAME_INDEXED_LOCALES } from "@/i18n/korean-name-locales";
 import { isWhatToCallLocale, WHAT_TO_CALL_LOCALES, type WhatToCallLocale } from "@/i18n/what-to-call-locales";
+import { shownYear } from "@/server/newyear/shown-year";
 import { whatToCallJsonLd, whatToCallMetadata } from "@/server/seo/what-to-call-head";
 
 import { WhatToCallPage } from "../WhatToCallPage";
@@ -45,8 +46,12 @@ function keysOf(value: unknown, at = ""): string[] {
 }
 
 describe("서로 부르는 말의 글", () => {
-  it("두 언어의 열쇠가 같다", () => {
-    expect(keysOf(read("ja")).sort()).toEqual(keysOf(read("en")).sort());
+  it("모든 언어의 열쇠가 같다", () => {
+    for (const locale of WHAT_TO_CALL_LOCALES) {
+      // 문단과 덧붙이는 말의 수는 언어마다 다르다.
+      const keys = (one: WhatToCallLocale) => keysOf(read(one)).filter((key) => !/^\.(?:copy\.lines\.\d+\.note|ahOrYa\.body\.\d+|close\.notes\.\d+)$/.test(key)).sort();
+      expect(keys(locale), locale).toEqual(keys("en"));
+    }
   });
 
   // 부르는 말은 집안과 일터마다 다르다. 꼭 그래야 한다고 적지 않는다.
@@ -81,6 +86,15 @@ describe("서로 부르는 말의 글", () => {
     for (const { name = "", call } of whatToCallCopy("ja").ahOrYa.yourNames) expect(call.endsWith("아"), name).toBe(name.endsWith("\u3093"));
   });
 
+  it("사전의 주소는 그 언어의 판이다", () => {
+    expect(WHAT_TO_CALL_LOCALES.map((locale) => [locale, sourceUrls(locale)[0]])).toEqual([
+      ["en", "https://krdict.korean.go.kr/eng/"],
+      ["ja", "https://krdict.korean.go.kr/jpn/"],
+      ["zh-hant", "https://krdict.korean.go.kr/chn/"],
+      ["th", "https://krdict.korean.go.kr/tha/"],
+    ]);
+  });
+
   it("1~2월생을 설명하는 해가 셈한 입학 해와 맞는다", () => {
     expect(schoolEntryYear(1995, 2)).toBe(schoolEntryYear(1994, 3));
     expect(schoolEntryYear(1995, 2)).not.toBe(schoolEntryYear(1994, 2));
@@ -89,17 +103,24 @@ describe("서로 부르는 말의 글", () => {
     const { title, body } = whatToCallCopy("en").earlyBirthday;
     expect(title).toContain("2002");
     for (const year of ["1995", "1994", "2002"]) expect(body).toContain(year);
+    // 태국어는 해를 불기로 적는다.
+    const thai = whatToCallCopy("th").earlyBirthday;
+    expect(thai.title).toContain(String(shownYear("th", 2002)));
+    for (const year of [1995, 1994, 2002]) expect(thai.body).toContain(String(shownYear("th", year)));
+    expect(`${thai.title} ${thai.body}`).not.toMatch(/\b(?:19|20)\d{2}\b/);
   });
 
-  it("일본어 쪽에 나오는 한글이 그 쪽의 글꼴에 모두 있다", () => {
+  it("일본어·번체·태국어 쪽에 나오는 한글이 그 쪽들의 글꼴에 모두 있다", () => {
     const opentype = createRequire(createRequire(import.meta.url).resolve("satori"))("@shuding/opentype.js") as {
       parse(data: ArrayBuffer): { charToGlyphIndex(char: string): number };
     };
     const bytes = readFileSync(new URL("../../../assets/fonts/hahmlet-700-what-to-call.ttf", import.meta.url));
     const font = opentype.parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length) as ArrayBuffer);
-    const written = new Set([...hangulIn(read("ja")), ...whatToCallCopy("ja").copy.lines.flatMap(({ ko }) => [...ko])]);
-    expect(written.size).toBeGreaterThan(60);
-    expect([...written].filter((char) => font.charToGlyphIndex(char) === 0)).toEqual([]);
+    for (const locale of WHAT_TO_CALL_LOCALES.filter((one) => one !== "en")) {
+      const written = new Set([...hangulIn(read(locale)), ...whatToCallCopy(locale).copy.lines.flatMap(({ ko }) => [...ko])]);
+      expect(written.size, locale).toBeGreaterThan(60);
+      expect([...written].filter((char) => font.charToGlyphIndex(char) === 0), locale).toEqual([]);
+    }
     expect(font.charToGlyphIndex("\ud7a3")).toBe(0);
   });
 });
@@ -129,7 +150,7 @@ describe.each(WHAT_TO_CALL_LOCALES)("서로 부르는 말 쪽(%s)", (locale) => 
     const table = plain(page(locale).split('data-ux-key="ux.what_to_call.01.words_table"')[1]?.split("</table>")[0]?.replaceAll("</td>", "|").replaceAll("</th>", "|") ?? "");
     const { words } = copy.close;
     const cell = (speaker: "woman" | "man", elder: "woman" | "man"): string => `${ELDER_HANGUL[elderWord(speaker, elder)]} ${words[elderWord(speaker, elder)]}`;
-    expect(table).toContain(`${words.olderWoman}|${words.olderMan}|${words.womanSays}|${cell("woman", "woman")}|${cell("woman", "man")}|${words.manSays}|${cell("man", "woman")}|${cell("man", "man")}|`);
+    expect(table).toContain(plain(`${words.olderWoman}|${words.olderMan}|${words.womanSays}|${cell("woman", "woman")}|${cell("woman", "man")}|${words.manSays}|${cell("man", "woman")}|${cell("man", "man")}|`));
   });
 
   it("본문의 한글에는 모두 한국어 표시가 있다", () => {
@@ -144,7 +165,7 @@ describe.each(WHAT_TO_CALL_LOCALES)("서로 부르는 말 쪽(%s)", (locale) => 
     const { copy: phrases } = copy;
     // 검색 글은 화면에 없고, 복사 알림은 누른 뒤에 나온다.
     const unused = new Set([...strings(copy.seo), phrases.copied, phrases.failed]);
-    for (const line of strings(copy).filter((one) => !unused.has(one))) expect(text).toContain(line);
+    for (const line of strings(copy).filter((one) => !unused.has(one))) expect(text).toContain(plain(line));
   });
 
   it("검색 제목과 설명, 구조화 데이터 두 덩이가 글과 같다", () => {

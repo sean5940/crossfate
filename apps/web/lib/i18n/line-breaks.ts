@@ -24,3 +24,21 @@ export function thaiWords(text: string): string[] | null {
   }
   return words;
 }
+
+const EN_MONTH = /\b(January|February|March|April|May|June|July|August|September|October|November|December) (?=\d)/g;
+/** 영어의 시각과 AM·PM 사이다. */
+const EN_CLOCK = /(\d) (?=[AP]M\b)/g;
+/** 숫자와 단위(년·월·일·시·분·주·살), 달과 날, 날과 요일의 괄호, 그리고 「대만」·「한국」 의 두 글자 사이다. */
+const CJK_PAIR = /\d(?=[\u5e74\u6708\u65e5\u6642\u9ede\u5206\u9031\u5929\u6b72\u6b73])|\u6708(?=\d)|\u65e5(?=\uff08)|\u53f0(?=\u7063)|\u97d3(?=\u570b)/g;
+/** 요일이나 자료의 언어를 적은 짧은 괄호다. 로마자는 스스로 갈리지 않아 뺀다. */
+const SHORT_BRACKET = /\uff08[^\uff08\uff09A-Za-z]{1,4}\uff09/g;
+/** 음절을 붙임표로 이은 한국말 소리다. */
+const THAI_SOUND = /-(?=[\u0e01-\u0e4e])/g;
+
+/** 줄이 바뀌면 읽기 나쁜 자리에 보이지 않는 이음 글자를 넣는다. 문서 제목과 같아야 하는 h1 에는 쓰지 않는다. */
+export function heldWords(text: string, locale: string): string {
+  if (locale === "en") return text.replace(EN_MONTH, "$1\u00a0").replace(EN_CLOCK, "$1\u00a0");
+  if (locale === "th") return text.replace(THAI_SOUND, "-\u2060");
+  if (locale !== "ja" && locale !== "zh-hant") return text;
+  return text.replace(SHORT_BRACKET, (bracket) => [...bracket].join("\u2060")).replace(CJK_PAIR, "$&\u2060");
+}

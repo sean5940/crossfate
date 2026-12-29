@@ -13,7 +13,7 @@
 | `hahmlet-700-kana.ttf` | Hahmlet 700. 가나를 옮기면 나올 수 있는 한글과 한국 이름·성에 쓰는 한글만 담았다. `name-match:font` 가 Google Fonts CSS API 의 `text=` 로 받는다 | 일본어 이름 궁합 화면의 한글 |
 | `noto-serif-kr-500-jibang.ttf` | Noto Serif KR 500. 지방 글귀 표에 나오는 한자만 담았다. `jibang:glyphs` 가 Google Fonts CSS API 의 `text=` 로 받는다 | 지방 쓰는 법(`/jesa/jibang`)의 글귀 표 |
 | `hahmlet-400-greetings.ttf` | `hahmlet-var.woff2` 의 굵기 400. `content/newyear-greetings/` 의 `ja`·`zh-hant`·`th` 에 나오는 한글과 빈칸·`!`·`,`·`.` 만 담았다 | 세 언어 인사말 쪽(`/<언어>/newyear/greetings`)의 한글과 번체·태국어 연하장에 적는 한국말 인사 |
-| `hahmlet-700-what-to-call.ttf` | `hahmlet-var.woff2` 의 굵기 700. `content/what-to-call/ja.json` 에 나오는 한글과 빈칸·`!`·`?`·`,`·`.`·`/` 만 담았다 | 일본어의 서로 부르는 말 쪽(`/ja/what-to-call`)의 한글 |
+| `hahmlet-700-what-to-call.ttf` | `hahmlet-var.woff2` 의 굵기 700. `content/what-to-call/` 의 `ja`·`zh-hant`·`th` 에 나오는 한글과 빈칸·`!`·`?`·`,`·`.`·`/` 만 담았다 | 세 언어의 서로 부르는 말 쪽(`/<언어>/what-to-call`)의 한글 |
 | `hahmlet-700-og-title.ttf` | Hahmlet 굵기 700 | 공유 이미지에 나오는 정해진 한국어 글(유형 이름과 앞말, 자기 칸 이름, 궁합 등급, 뽑기 등급, 요일 줄, 고정 문구)과 ASCII |
 
 woff2 는 `pyftsubset` 으로 완성형 한글 2,350자, 자모, 라틴·라틴 확장, 문장 부호만 남겼다. 그 밖의 글자는 다음 순위 글꼴로 그린다.

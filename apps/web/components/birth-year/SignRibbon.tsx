@@ -9,6 +9,7 @@ import type { YearInfoLocale } from "@/i18n/birth-year-locales";
 import { clockText, dateText } from "@/lib/birth-year/text";
 import { ribbonOf, type TurnDates } from "@/lib/birth-year/turns";
 import { fillTemplate } from "@/lib/fill-template";
+import { shownYear } from "@/server/newyear/shown-year";
 
 export interface RibbonCopy {
   newYearRow: string;
@@ -117,7 +118,7 @@ export function SignRibbon({
     <figure data-ux-key={uxKey} className="m-0">
       <figcaption className="sr-only">
         {fillTemplate(copy.describe, {
-          year: turn.year,
+          year: shownYear(locale, turn.year),
           end: dateText(locale, ribbon.end),
           newYear,
           ipchun: `${ipchun} ${clock}`,

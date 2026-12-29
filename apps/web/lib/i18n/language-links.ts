@@ -175,7 +175,7 @@ const koreanNameRoutes = (locale: OperatorLocale): readonly string[] => [
   ...(isKoreanNameIndexedLocale(locale) ? [KOREAN_NAME_HOW_PATH] : []),
 ];
 
-/** 한국어로 서로 부르는 말이다. 영어와 일본어에만 있다(i18n/what-to-call-locales.ts). */
+/** 한국어로 서로 부르는 말이다. 글을 마친 해외 언어에만 있다(i18n/what-to-call-locales.ts). */
 const whatToCallRoutes = (locale: OperatorLocale): readonly string[] => (isWhatToCallLocale(locale) ? [WHAT_TO_CALL_PATH] : []);
 
 /** 띠 궁합 허브와 띠마다의 쪽이다. 글을 마친 언어에만 있다(i18n/zodiac-match-locales.ts). */
