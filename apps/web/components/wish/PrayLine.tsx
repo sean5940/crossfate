@@ -39,6 +39,7 @@ export function PrayLine({ copy }: { copy: PrayLineCopy }): JSX.Element | null {
   const [chosen, setChosen] = useState<string | null>(null);
   const ropeRef = useRef<HTMLCanvasElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let live = true;
@@ -57,7 +58,12 @@ export function PrayLine({ copy }: { copy: PrayLineCopy }): JSX.Element | null {
 
   const hung = papers.length > 0;
   useEffect(() => {
-    if (hung) paintRope(ropeRef.current, HEIGHT, SIZE.rope, [], SIZE);
+    if (!hung) return;
+    paintRope(ropeRef.current, HEIGHT, SIZE.rope, [], SIZE);
+    // 소원지 한 장에서 이 줄을 보러 왔다. 줄은 화면이 뜬 뒤에 그려져 브라우저가 찾아오지 못한다.
+    if (window.location.hash !== "#pray-line") return;
+    sectionRef.current?.scrollIntoView?.({ block: "center" });
+    sectionRef.current?.focus({ preventScroll: true });
   }, [hung]);
   useEffect(() => {
     if (chosen !== null) panelRef.current?.scrollIntoView?.({ block: "nearest" });
@@ -67,7 +73,7 @@ export function PrayLine({ copy }: { copy: PrayLineCopy }): JSX.Element | null {
   const open = papers.find(({ id }) => id === chosen);
   const change = (id: string, next: (paper: Paper) => Paper) => setPapers((list) => list.map((paper) => (paper.id === id ? next(paper) : paper)));
   return (
-    <section className="mt-9" aria-labelledby="pray-line">
+    <section ref={sectionRef} tabIndex={-1} className="mt-9 outline-none" aria-labelledby="pray-line">
       <h2 id="pray-line" className={`${KR_BRAND} px-5`}>
         {copy.line.title}
       </h2>

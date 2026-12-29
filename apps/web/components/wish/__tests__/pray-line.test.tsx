@@ -131,6 +131,24 @@ describe("같이 비는 소원지", () => {
     await line([OPENED]);
     for (const button of document.querySelectorAll("button")) expect(button.outerHTML).not.toContain("펴진 소원");
   });
+
+  it.each([
+    ["#pray-line", [OPENED], 1],
+    ["#pray-line", [], 0],
+    ["", [OPENED], 0],
+    ["#wish-line", [OPENED], 0],
+  ])("주소 끝이 %j 이고 걸린 것이 %j 이면 줄로 %i 번 내려간다", async (hash, wishes, times) => {
+    const down = vi.fn();
+    Element.prototype.scrollIntoView = down;
+    window.history.replaceState(null, "", `/bell${hash}`);
+    await line(wishes);
+    expect(down).toHaveBeenCalledTimes(times);
+    const section = document.querySelector("section");
+    if (times === 1) expect(down.mock.contexts).toEqual([section]);
+    expect(document.activeElement).toBe(times === 1 ? section : document.body);
+    Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+    window.history.replaceState(null, "", "/");
+  });
 });
 
 describe("권하는 자리", () => {
@@ -163,6 +181,13 @@ describe("권하는 자리", () => {
     expect(sessionStorage.getItem("wish:draft")).toBeNull();
   });
 
+  it("무료 소원지를 걸기 전이면 바로 위의 단추가 무료라고 함께 알리고 아무것도 옮기지 않는다", async () => {
+    render(<WishOffer copy={copy.offer} own={undefined} fresh />);
+    expect(seen()).toBe(`${copy.offer.fresh}${copy.offer.freshBody}${copy.offer.write}`);
+    await press(copy.offer.write);
+    expect([moved.to, sessionStorage.getItem("wish:draft")]).toEqual([["/bell/wish"], null]);
+  });
+
   it("상담 창구가 떠 있는 글에는 권하지 않는다", () => {
     render(<WishOffer copy={copy.offer} own="이제 그만 죽고 싶다" />);
     expect(seen()).toBe("");
@@ -170,9 +195,12 @@ describe("권하는 자리", () => {
 
   it("이미 건 브라우저에는 내 소원지로 가는 단추만 둔다", async () => {
     localStorage.setItem("wish:mine", JSON.stringify([{ id: ID, key: KEY }]));
-    render(<WishOffer copy={copy.offer} own={BODY} />);
-    expect(seen()).toBe(copy.offer.mine);
-    await press(copy.offer.mine);
-    expect(moved.to).toEqual([`/wish/${KEY}`]);
+    for (const fresh of [false, true]) {
+      render(<WishOffer copy={copy.offer} own={fresh ? undefined : BODY} fresh={fresh} />);
+      expect(seen()).toBe(copy.offer.mine);
+      await press(copy.offer.mine);
+      cleanup();
+    }
+    expect(moved.to).toEqual([`/wish/${KEY}`, `/wish/${KEY}`]);
   });
 });

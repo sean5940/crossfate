@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BellPlay } from "@/components/bell/BellPlay";
 import { WishLine } from "@/components/bell/WishLine";
 import { bellCopy, bellLines, bellWishCopy } from "@/content/bell";
+import paidWish from "@/content/wish/copy.ko.json";
 import { wishLayout } from "@/lib/bell/wish";
 
 const night = vi.hoisted(() => ({ pictures: [] as { sheets: { letter: { text: string; own?: boolean } }[] }[], hit: (() => {}) as (power: number) => void, cancelled: 0, pushed: [] as string[] }));
@@ -72,7 +73,7 @@ const tapPaper = (nth: number) => act(async () => document.querySelectorAll<HTML
 const hungOn = (day: string, wish = 2) => localStorage.setItem(MINE, JSON.stringify({ wish, ordinal: 2, day }));
 const saved = () => JSON.parse(localStorage.getItem(MINE) ?? "null") as { wish: number; day: string } | null;
 
-async function open({ time, sent = null, passed = 0, room = null }: { time: Date; sent?: number | null; passed?: number; room?: string | null }): Promise<void> {
+async function open({ time, sent = null, passed = 0, room = null, offer }: { time: Date; sent?: number | null; passed?: number; room?: string | null; offer?: typeof paidWish.offer }): Promise<void> {
   vi.setSystemTime(time);
   window.history.replaceState(null, "", `/bell${sent === null ? "" : `?w=${sent}`}`);
   render(
@@ -92,7 +93,7 @@ async function open({ time, sent = null, passed = 0, room = null }: { time: Date
         lunarNewYears={[]}
         wishDoor={{ open: hang.open, join: hang.joinSent, sentLabel: hang.sent, sent: sent === null ? null : (copy.wishes[sent - 1] ?? null) }}
       />
-      <WishLine copy={copy} shareCopy={bellCopy("ko").share} locale="ko" pageUrl={PAGE} kakaoKey={null} sent={sent} />
+      <WishLine copy={copy} shareCopy={bellCopy("ko").share} locale="ko" pageUrl={PAGE} kakaoKey={null} sent={sent} offer={offer} />
     </>,
   );
   await wait(10);
@@ -528,6 +529,122 @@ describe("직접 쓰기", () => {
     expect(document.querySelector('a[href="tel:109"]')).not.toBeNull();
     // 살핀 결과를 남기지 않는다.
     expect(Object.keys(saved() ?? {}).sort()).toEqual(["day", "ordinal", "own", "wish"]);
+  });
+});
+
+describe("1,000원 소원지를 권하는 자리", () => {
+  const { offer } = paidWish;
+  const write = () => [...document.querySelectorAll("button")].find((e) => e.textContent === offer.write);
+  /** 지금 권하는 글이다. 단추도 그때만 있어야 한다. */
+  const offered = () => {
+    const texts = [offer.fresh, offer.picked, offer.own].filter((text) => lineText().includes(text));
+    expect(write() !== undefined).toBe(texts.length > 0);
+    return texts;
+  };
+  const area = () => at("ux.bell.02.write_text") as HTMLTextAreaElement;
+  const type = (value: string) => act(async () => void fireEvent.change(area(), { target: { value } }));
+  const begin = async () => {
+    await click("ux.bell.02.open");
+    if (area() === null) await click("ux.bell.02.write");
+  };
+
+  it("아직 걸지 않았으면 「소원지 걸기」 아래에 두고 고르거나 읽는 동안에는 치운다", async () => {
+    await open({ time: eve(21, 0), offer });
+    expect(offered()).toEqual([offer.fresh]);
+    expect(at("ux.bell.02.open")?.compareDocumentPosition(write() as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    await tapPaper(1);
+    expect(offered()).toEqual([]);
+    await tapPaper(1);
+    expect(offered()).toEqual([offer.fresh]);
+    await click("ux.bell.02.open");
+    expect(offered()).toEqual([]);
+    await pick(3);
+    expect(offered()).toEqual([offer.picked]);
+  });
+
+  it("직접 써서 걸었으면 그 글로 권하고 0시가 지나 또 걸 수 있을 때도 거는 단추 아래에 있다", async () => {
+    await open({ time: eve(23, 58), offer });
+    await begin();
+    await type("올해는 엄마랑 바다 보러 가기를");
+    await click("ux.bell.02.write_hang");
+    expect(offered()).toEqual([offer.own]);
+    await wait(125_000);
+    expect(offered()).toEqual([offer.own]);
+    expect(at("ux.bell.02.open")?.compareDocumentPosition(write() as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("어제 건 사람에게는 처음 온 사람처럼, 오늘 건 사람에게는 건 뒤의 글로 권한다", async () => {
+    for (const [day, text] of [["2026-12-30", offer.fresh], ["2026-12-31", offer.picked]] as const) {
+      hungOn(day);
+      await open({ time: eve(21, 0), offer });
+      expect(offered()).toEqual([text]);
+      cleanup();
+    }
+  });
+
+  it("친구의 소원으로 왔으면 같이 건 뒤에만 권한다", async () => {
+    await open({ time: eve(21, 0), sent: 3, offer });
+    expect(offered()).toEqual([]);
+    await tapPaper(3);
+    expect(offered()).toEqual([]);
+    await click("ux.bell.01.wish_join");
+    await click("ux.bell.02.join");
+    expect(offered()).toEqual([offer.picked]);
+  });
+
+  it("걸지 못했거나 줄이 닫혔으면 권하지 않는다. 이미 건 사람에게는 줄이 닫혀도 남는다", async () => {
+    await open({ time: eve(21, 0), offer });
+    server.answer = async () => new Response(null, { status: 429 });
+    await click("ux.bell.02.open");
+    await pick(3);
+    expect([has("ux.bell.02.retry"), offered()]).toEqual([true, []]);
+    cleanup();
+    server.down = true;
+    await open({ time: eve(21, 0), offer });
+    expect([lineText().includes(hang.off), offered()]).toEqual([true, []]);
+    cleanup();
+    hungOn("2026-12-31");
+    await open({ time: eve(21, 0), offer });
+    expect(offered()).toEqual([offer.picked]);
+  });
+
+  it("힘든 말을 적다가 닫았으면 돈 이야기를 하지 않는다. 다른 글로 고치면 다시 권한다", async () => {
+    await open({ time: eve(21, 0), offer });
+    for (const [text, shown] of [["그냥 죽고 싶다", []], ["올해는 웃는 날이 많기를", [offer.fresh]]] as const) {
+      await begin();
+      await type(text);
+      for (let n = 0; n < 2; n++) await tapPaper(1);
+      expect([has("ux.bell.02.open"), offered()]).toEqual([true, shown]);
+    }
+  });
+
+  it("힘든 말을 써서 건 사람에게는 날이 바뀌어 상담 안내가 사라진 뒤에도 권하지 않는다", async () => {
+    for (const day of ["2026-12-31", "2026-12-30"]) {
+      localStorage.setItem(MINE, JSON.stringify({ wish: 12, ordinal: 2, day, own: "그냥 죽고 싶다" }));
+      await open({ time: eve(21, 0), offer });
+      expect([has("ux.bell.02.open"), offered()]).toEqual([day === "2026-12-30", []]);
+      cleanup();
+    }
+  });
+
+  it("줄을 처음 읽기 전에는 권하지 않는다. 안 되던 줄이 살아나면 단추와 함께 나온다", async () => {
+    let reply = () => {};
+    vi.stubGlobal("fetch", () => new Promise<Response>((done) => (reply = () => done(new Response(null, { status: 503 })))));
+    await open({ time: eve(21, 0), offer });
+    expect([has("ux.bell.02.open"), offered()]).toEqual([true, []]);
+    await act(async () => reply());
+    expect([lineText().includes(hang.off), offered()]).toEqual([true, []]);
+    vi.stubGlobal("fetch", answer);
+    await wait(60_000);
+    expect([lineText().includes(hang.off), offered()]).toEqual([false, [offer.fresh]]);
+  });
+
+  it("팔지 않으면 아무것도 권하지 않는다", async () => {
+    await open({ time: eve(21, 0) });
+    expect(offered()).toEqual([]);
+    await click("ux.bell.02.open");
+    await pick(3);
+    expect(offered()).toEqual([]);
   });
 });
 

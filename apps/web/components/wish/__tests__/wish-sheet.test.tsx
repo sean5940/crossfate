@@ -39,6 +39,8 @@ const show = async (sheet: Sheet) => {
 const seen = () => document.body.textContent ?? "";
 const button = (name: string) => screen.queryByRole("button", { name });
 const press = (name: string) => act(async () => { fireEvent.click(screen.getByRole("button", { name })); await vi.advanceTimersByTimeAsync(1_200); });
+/** 종 화면의 같이 비는 줄로 가는 단추다. */
+const onBell = () => screen.queryByRole("link", { name: copy.sheet.onBell });
 
 beforeEach(() => {
   noCanvas();
@@ -63,7 +65,14 @@ describe("쓴 사람", () => {
     expect(seen()).toContain(BODY);
     expect(seen()).toContain(text);
     expect(button(copy.sheet.send)).not.toBeNull();
+    expect(onBell()?.getAttribute("href")).toBe("/bell#pray-line");
     expect(seen()).toContain(copy.sheet.none);
+  });
+
+  it("글을 아직 불러오지 못했으면 종 화면으로 보내지 않는다", () => {
+    fakeServer({ "/<열쇠>": 500 });
+    mount(peekOf(mine()));
+    expect([button(copy.sheet.send), onBell()].map((at) => at === null)).toEqual([false, true]);
   });
 
   it("글 칸은 글이 오기 전부터 있어 종이가 펴진 뒤에 글이 나온다", async () => {
@@ -86,7 +95,7 @@ describe("쓴 사람", () => {
     localStorage.setItem("wish:mine", JSON.stringify([{ id: ID, key: KEY }]));
     await show(mine({ ...over, body: null }));
     expect(seen()).toContain(text);
-    expect(button(copy.sheet.send)).toBeNull();
+    expect([button(copy.sheet.send), onBell()]).toEqual([null, null]);
     expect(localStorage.getItem("wish:mine")).toBe("[]");
   });
 
@@ -94,7 +103,7 @@ describe("쓴 사람", () => {
     await show(mine({ state: "hidden" }));
     expect(seen()).toContain(BODY);
     expect(seen()).toContain(copy.states.hidden);
-    expect(button(copy.sheet.send)).toBeNull();
+    expect([button(copy.sheet.send), onBell()]).toEqual([null, null]);
     expect(seen()).not.toContain(copy.sheet.none);
     cleanup();
     await show(mine({ state: "hidden", prayed: 2 }));
@@ -155,7 +164,7 @@ describe("쓴 사람", () => {
     await show(mine({ over: true, prayed: 3 }));
     expect(seen()).toContain(BODY);
     expect(seen()).toContain(copy.closed.over);
-    expect(button(copy.sheet.send)).toBeNull();
+    expect([button(copy.sheet.send), onBell()]).toEqual([null, null]);
     expect(seen()).not.toContain(copy.sheet.keep);
   });
 });
@@ -172,6 +181,7 @@ describe("받은 사람", () => {
     expect(seen()).toContain(copy.pray.first);
     expect(seen()).toContain(copy.sheet.disclaimer);
     expect(seen()).not.toContain("1,000원");
+    expect(onBell()).toBeNull();
   });
 
   it("같이 빌면 횟수가 늘고 무료로 거는 길이 나온다. 다시 와도 또 빌지 않는다", async () => {

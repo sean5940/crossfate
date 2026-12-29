@@ -206,6 +206,11 @@ export function WishSheet({
           {reload}
           {/* 신고로 가린 동안에는 링크로도 못 읽는다. 보내라고 하지 않는다. */}
           {sendable ? <SendWish {...{ pageUrl, image, kakaoKey, copy }} label={copy.sheet.send} note={copy.sheet.sendNote} quiet={false} /> : null}
+          {sendable && sheet !== null ? (
+            <a href={`${bellHref}#pray-line`} className={KR_SECONDARY_BUTTON}>
+              {copy.sheet.onBell}
+            </a>
+          ) : null}
           {sheet === null ? null : (
             <p className={`${KR_BODY} text-center text-balance`}>{sheet.prayed > 0 ? fillBell(copy.pray.count, { n: sheet.prayed.toLocaleString("ko") }) : sendable ? copy.sheet.none : null}</p>
           )}
