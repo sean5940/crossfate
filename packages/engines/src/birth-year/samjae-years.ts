@@ -1,7 +1,7 @@
 /** 띠마다 삼재가 드는 세 해를 해 번호로 센다. 단계 표는 신년 화면과 같은 `SAMJAE_TABLE` 이다. */
 
 import { yearGanji } from "../calendar/ganji";
-import { samjaeStage, type SamjaeStage } from "../newyear/ddi";
+import { samjaeStage, type SamjaeStage } from "../newyear/samjae";
 
 /** 들삼재, 눌삼재, 날삼재 차례의 세 해다. */
 export type SamjaeSpan = readonly [deul: number, nul: number, nal: number];

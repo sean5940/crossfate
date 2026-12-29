@@ -10,6 +10,9 @@ import { isSolarDate, type LunarDate, type SolarDate } from "../calendar/lunar";
 import { KST_OFFSET_MS } from "../kst";
 import { jieEntry } from "../solarTerms";
 import { resolveBirth } from "./birth";
+import { samjaeStage, type SamjaeStage } from "./samjae";
+
+export { SAMJAE_TABLE, samjaeStage, type SamjaeStage } from "./samjae";
 
 /** `birthTime` 은 한국 표준시다. 없는 시각(24시 등)을 넣으면 `invalid_date` 다. */
 export type DdiInput = {
@@ -20,9 +23,6 @@ export type DdiInput = {
 
 /** `branch` 는 자 0 ~ 해 11, `name` 은 「토끼」 꼴이다. */
 export type Ddi = { branch: number; name: string };
-
-/** 삼재가 아니면 `none`, 드는 해 `deul`, 묵는 해 `nul`, 나가는 해 `nal`. */
-export type SamjaeStage = "none" | "deul" | "nul" | "nal";
 
 export type DdiError = "invalid_date" | "birth_after_target" | "year_out_of_range";
 
@@ -41,32 +41,6 @@ export type DdiResult =
 export const DDI_NAMES: readonly string[] = [
   "쥐", "소", "호랑이", "토끼", "용", "뱀", "말", "양", "원숭이", "닭", "개", "돼지",
 ];
-
-/** 삼합 무리마다 삼재가 드는 해의 지지. 묵는 해와 나가는 해가 바로 뒤를 잇는다. */
-const SAMJAE_GROUPS: readonly { ddi: readonly number[]; deul: number }[] = [
-  { ddi: [8, 0, 4], deul: 2 }, // 신자진 띠: 인묘진 해
-  { ddi: [5, 9, 1], deul: 11 }, // 사유축 띠: 해자축 해
-  { ddi: [2, 6, 10], deul: 8 }, // 인오술 띠: 신유술 해
-  { ddi: [11, 3, 7], deul: 5 }, // 해묘미 띠: 사오미 해
-];
-
-const BRANCH_INDEXES = Array.from({ length: 12 }, (_, branch) => branch);
-const STAGES: readonly SamjaeStage[] = ["deul", "nul", "nal"];
-
-/** `[띠 지지][해 지지]` 로 찾는 삼재 단계. */
-export const SAMJAE_TABLE: Readonly<Record<number, Readonly<Record<number, SamjaeStage>>>> = Object.fromEntries(
-  SAMJAE_GROUPS.flatMap(({ ddi, deul }) =>
-    ddi.map((branch) => [
-      branch,
-      Object.fromEntries(BRANCH_INDEXES.map((year) => [year, STAGES[(year - deul + 12) % 12] ?? "none"])),
-    ]),
-  ),
-);
-
-/** 띠와 보려는 해의 지지로 삼재 단계를 찾는다. */
-export function samjaeStage(ddiBranch: number, yearBranch: number): SamjaeStage {
-  return SAMJAE_TABLE[ddiBranch]?.[yearBranch] ?? "none";
-}
 
 const isClockTime = ({ hour, minute }: { hour: number; minute: number }) =>
   Number.isInteger(hour) && hour >= 0 && hour <= 23 && Number.isInteger(minute) && minute >= 0 && minute <= 59;

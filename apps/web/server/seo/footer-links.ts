@@ -3,7 +3,9 @@
  * 화면이 있는지는 공개 페이지 등록표로 본다. 새 화면을 바닥글에 놓으려면 알맞은 묶음에 등록표 열쇠를 더한다.
  */
 import { frameCopy } from "@/components/ui/frame-copy";
+import { carefulYearCopy } from "@/content/careful-year";
 import { dateToolCopy } from "@/content/date-tools";
+import { isCarefulYearLocale } from "@/i18n/careful-year-locales";
 import type { AppLocale } from "@/i18n/config";
 import { NEWYEAR_TARGET_YEAR } from "@/server/newyear/constants";
 
@@ -23,6 +25,7 @@ const GROUP_KEYS = {
     "newyear_ddi_index",
     "newyear_family",
     "samjae",
+    "careful_year",
     `year_info:${NEWYEAR_TARGET_YEAR}`,
     "seollal",
     "yut",
@@ -56,6 +59,8 @@ function labelOf(page: PublicPage, locale: AppLocale): string {
       return footer.types;
     case "sonnal":
       return dateToolCopy(locale).sonnal.entryTitle;
+    case "careful_year":
+      return isCarefulYearLocale(locale) ? carefulYearCopy(locale).name : publicPageHeading(page, locale);
     default:
       return publicPageHeading(page, locale);
   }

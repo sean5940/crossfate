@@ -11,6 +11,7 @@ import { SeollalLink } from "@/components/seollal/SeollalLink";
 import { Link } from "@/components/ui/Link";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
 import { calendarCopy } from "@/content/calendar";
+import { carefulYearCopy } from "@/content/careful-year";
 import { HWANGAP_ENTRY } from "@/content/hwangap/entry";
 import { ganjiTexts } from "@/content/ganji/seo";
 import { SEOLLAL_YEAR } from "@/content/seollal/year-2027";
@@ -21,6 +22,7 @@ import { fmt } from "@/i18n/format";
 import { publicPath } from "@/i18n/public-path";
 import { clockText, dateText } from "@/lib/birth-year/text";
 import { AGE_PATH, SAMJAE_PATH, YEAR_INFO_YEARS, yearInfoPath } from "@/lib/birth-year/years";
+import { CAREFUL_YEAR_PATH } from "@/lib/careful-year/paths";
 import { HWANGAP_PATH } from "@/lib/hwangap/paths";
 import { birthMatchPath } from "@/lib/pair-match/href";
 import { GANJI_PATH } from "@/lib/ganji/paths";
@@ -235,6 +237,7 @@ export function YearInfoSheet({ locale, year, now }: { locale: BirthYearLocale; 
             label: fmt(copy.nav.year, { year: other }),
           })),
           { key: "samjae", href: SAMJAE_PATH, label: fmt(copy.nav.samjae, { year: view.clock.titleYear }) },
+          { key: "careful_year", href: CAREFUL_YEAR_PATH, label: carefulYearCopy(locale).entry },
           { key: "zodiac", href: ZODIAC_PATH, label: zodiacCopy(locale).entry },
           { key: "ganji", href: GANJI_PATH, label: ganjiTexts(locale).entry },
           { key: "age", href: AGE_PATH, label: copy.nav.age },

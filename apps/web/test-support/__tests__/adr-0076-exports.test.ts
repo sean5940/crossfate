@@ -407,6 +407,7 @@ describe("ADR-0076 상수의 값", () => {
       method: ["ko", "en", "ja", "zh-hant", "th"],
       lunar: ["ko", "en", "ja", "zh-hant", "th"],
       zodiac: ["ko", "en", "ja", "zh-hant", "th"],
+      careful_year: ["ko", "en", "ja", "zh-hant", "th"],
     });
   });
 

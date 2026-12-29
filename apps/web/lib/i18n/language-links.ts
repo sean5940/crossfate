@@ -26,6 +26,7 @@ import { publicPath } from "@/i18n/public-path";
 import { isSantongLocale } from "@/i18n/santong-locales";
 import { isSinsalLocale } from "@/i18n/sinsal-locales";
 import { isWhatToCallLocale } from "@/i18n/what-to-call-locales";
+import { isCarefulYearLocale } from "@/i18n/careful-year-locales";
 import { isZodiacMatchLocale } from "@/i18n/zodiac-match-locales";
 import { isZodiacLocale } from "@/i18n/zodiac-locales";
 import { isTojeongLocale } from "@/i18n/tojeong-locales";
@@ -43,6 +44,7 @@ import { SEOLLAL_PATH } from "@/lib/seollal/paths";
 import { YUT_PATH } from "@/lib/yut/paths";
 import { NAME_MATCH_PATH } from "@/lib/name-match/paths";
 import { WHAT_TO_CALL_PATH } from "@/lib/what-to-call/paths";
+import { CAREFUL_YEAR_PATH } from "@/lib/careful-year/paths";
 import { ZODIAC_PATH } from "@/lib/zodiac/paths";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { isGuideLang } from "@/server/guides/guide-types";
@@ -236,6 +238,7 @@ function translatedRoutes(locale: OperatorLocale): readonly string[] {
     ...lunarRoutes(locale),
     ...pairMatchRoutes(locale),
     ...(isZodiacLocale(locale) ? [ZODIAC_PATH] : []),
+    ...(isCarefulYearLocale(locale) ? [CAREFUL_YEAR_PATH] : []),
     ...(isAbroadYearLocale(locale) ? ABROAD_YEAR_ROUTES : []),
     ...(isGuideLang(locale) ? ["/guides", "/guides/[slug]"] : []),
     ...(isTypePageLocale(locale) ? ["/type"] : []),
@@ -272,12 +275,13 @@ export const LOCALE_ROUTE_TABLE: Readonly<Record<OperatorLocale, readonly string
     ...lunarRoutes("ko"),
     ...pairMatchRoutes("ko"),
     ZODIAC_PATH,
+    CAREFUL_YEAR_PATH,
     ...GROUP_ROUTES,
     "/group/[id]/checkout",
     "/bell/wish",
     "/wish/[key]",
   ],
-  en: [...SHARED_ROUTES, ...SANTONG_ROUTES, ...BELL_ROUTES, ...NEWYEAR_ROUTES, ...NEWYEAR_CARD_ROUTES, ...newyearGreetingsRoutes("en"), ...TOJEONG_ROUTES, ...ABROAD_YEAR_ROUTES, ...koreanNameRoutes("en"), ...whatToCallRoutes("en"), ...zodiacMatchRoutes("en"), ...nameMatchRoutes("en"), ...hwangapRoutes("en"), ...jesaRoutes("en"), ...jeolgiRoutes("en"), ...ganjiRoutes("en"),...methodRoutes("en"), ...lunarRoutes("en"), ...pairMatchRoutes("en"), ZODIAC_PATH, ...GROUP_ROUTES],
+  en: [...SHARED_ROUTES, ...SANTONG_ROUTES, ...BELL_ROUTES, ...NEWYEAR_ROUTES, ...NEWYEAR_CARD_ROUTES, ...newyearGreetingsRoutes("en"), ...TOJEONG_ROUTES, ...ABROAD_YEAR_ROUTES, ...koreanNameRoutes("en"), ...whatToCallRoutes("en"), ...zodiacMatchRoutes("en"), ...nameMatchRoutes("en"), ...hwangapRoutes("en"), ...jesaRoutes("en"), ...jeolgiRoutes("en"), ...ganjiRoutes("en"),...methodRoutes("en"), ...lunarRoutes("en"), ...pairMatchRoutes("en"), ZODIAC_PATH, CAREFUL_YEAR_PATH, ...GROUP_ROUTES],
   ja: translatedRoutes("ja"),
   "zh-hant": translatedRoutes("zh-hant"),
   th: translatedRoutes("th"),

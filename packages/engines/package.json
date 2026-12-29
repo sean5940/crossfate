@@ -10,6 +10,7 @@
     "./anniversary": "./src/anniversary/index.ts",
     "./birth-year": "./src/birth-year/index.ts",
     "./birth-year/age": "./src/birth-year/age.ts",
+    "./birth-year/careful-years": "./src/birth-year/careful-years.ts",
     "./birth-year/feasts": "./src/birth-year/feasts.ts",
     "./birth-year/korean-life": "./src/birth-year/korean-life.ts",
     "./calling": "./src/calling/index.ts",

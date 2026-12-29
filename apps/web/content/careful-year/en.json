@@ -1,0 +1,229 @@
+{
+  "seo": {
+    "title": "Fan Tai Sui {year} Signs, Yakudoshi, and Pi Chong",
+    "description": "The {twBoth} offend Tai Sui in {year}. Pick a birth year to check yakudoshi, Pi Chong, and samjae too, up to twelve years ahead."
+  },
+  "share": {
+    "title": "Unlucky years\nin four places",
+    "line": "Check all four with one birth year"
+  },
+  "entry": "See Fan Tai Sui and yakudoshi by birth year",
+  "name": "Unlucky Years in Four Places",
+  "title": "Fan Tai Sui {year} signs, plus yakudoshi, samjae, and Pi Chong",
+  "lead": [
+    "Fan Tai Sui lists for {year} agree on the {twBoth}.",
+    "Japan, Thailand, and Korea each count unlucky years their own way."
+  ],
+  "signs": ["Rat", "Ox", "Tiger", "Rabbit", "Dragon", "Snake", "Horse", "Goat", "Monkey", "Rooster", "Dog", "Pig"],
+  "short": ["Rat", "Ox", "Tiger", "Rabbit", "Dragon", "Snake", "Horse", "Goat", "Monkey", "Rooster", "Dog", "Pig"],
+  "stage": { "deul": "entering", "nul": "staying", "nal": "leaving" },
+  "finder": {
+    "title": "Check your birth year",
+    "label": "Birth year",
+    "choose": "Choose a year",
+    "option": "{birth} ({sign})",
+    "born": "Born in {birth}: {sign}",
+    "early": "Born between January 1 and {eve}",
+    "earlyNote": "That was before Lunar New Year, so we used the {sign}. Yakudoshi goes by age, not by sign, so it stays the same.",
+    "age": "Counting age means you are 1 in the year you are born, and you add a year every January 1.",
+    "privacy": "Your year stays on this screen. We don’t send it or save it.",
+    "noScript": "This picker needs JavaScript. You can find your sign in the table of twelve signs below.",
+    "toDdi": "See {year} for the {sign}"
+  },
+  "count": {
+    "same": {
+      "none": "{year} doesn’t count as an unlucky year in any of the four places.",
+      "part": "{year} counts as an unlucky year on some lists only.",
+      "one": "{year} counts as an unlucky year in one of the four places.",
+      "two": "{year} counts as an unlucky year in two of the four places.",
+      "three": "{year} counts as an unlucky year in three of the four places.",
+      "four": "{year} counts as an unlucky year in all four places."
+    },
+    "near": "This count leaves out the year before and the year after a yakudoshi.",
+    "some": "This count leaves out places where only some lists include you.",
+    "split": "Where {year} counts as an unlucky year",
+    "word": { "none": "Nowhere", "part": "Some lists only", "one": "One place", "two": "Two places", "three": "Three places", "four": "All four places" }
+  },
+  "who": { "man": "Men", "woman": "Women" },
+  "result": {
+    "korea": {
+      "label": "Korea: samjae",
+      "deul": "Yes. It’s the entering year, the first of three. The last one is {to}.",
+      "nul": "Yes. It’s the staying year, the second of three. The last one is {to}.",
+      "nal": "Yes. It’s the leaving year, the last of three. The first one was {from}.",
+      "none": "No. The next samjae runs from {from} to {to}."
+    },
+    "nines": {
+      "label": "Korea: ahopsu",
+      "yes": "Yes. Counting age {age} has a nine in it.",
+      "no": "No. The next one is {next}, at counting age {age}."
+    },
+    "japan": {
+      "label": "Japan: yakudoshi",
+      "main": "Yes. Counting age {age} is a yakudoshi.",
+      "maybe": "It depends on the list. Some add counting age 61 for women, along with the years before and after, and some leave it out.",
+      "before": "It’s the year before a yakudoshi, which comes in {mainYear} at counting age {mainAge}.",
+      "after": "It’s the year after a yakudoshi, which came in {mainYear} at counting age {mainAge}.",
+      "none": "No. The next one is {next}, at counting age {age}.",
+      "nextMaybe": "No. Some lists add counting age 61 for women, which will be {next}.",
+      "over": "No. All the ages in the chart have passed."
+    },
+    "taiwan": {
+      "label": "Taiwan: Fan Tai Sui",
+      "self": "Yes. It’s the year’s own sign.",
+      "opposite": "Yes. It’s the sign directly opposite the year’s sign.",
+      "side": "Yes. News sites and several temples both list it.",
+      "harm": "It depends on the list. News sites include it, and several temples leave it out.",
+      "temple": "It depends on the list. News sites leave it out, and several temples include it.",
+      "none": "No. The next year on both kinds of list is {next}."
+    },
+    "thailand": {
+      "label": "Thailand: Pi Chong",
+      "direct": "Yes. It’s the direct clash, the one marked 100% in Thailand.",
+      "joint": "Yes. It’s one of the three signs counted along with the direct clash.",
+      "some": "Not on the usual list, but some lists include it.",
+      "none": "No. The next year on the usual list is {next}."
+    }
+  },
+  "strip": {
+    "title": "The next twelve years",
+    "rows": { "korea": "Samjae", "nines": "Ahopsu", "man": "Japan, men", "woman": "Japan, women", "taiwan": "Taiwan", "thailand": "Thailand" },
+    "full": "An unlucky year",
+    "part": "On some lists only, or the year before or after a yakudoshi",
+    "none": "Not an unlucky year"
+  },
+  "pieces": {
+    "korea": {
+      "title": "Korea: samjae and ahopsu",
+      "answer": "The samjae signs for {year} are the {krSigns}. Their three years run from {krFrom} to {krTo}, and {year} is the {krStage} year.",
+      "text": [
+        "Samjae means three disasters: water, fire, and wind. Three signs share the same three years, then get nine years off. Koreans call those three years entering, staying, and leaving.",
+        "Ahopsu is an age with a nine in it, like 19 or 29. The Standard Korean Language Dictionary says that when a man reaches one, people avoid holding a wedding or moving house. These days people say it about women too.",
+        "By counting age, people born in {nines} have an ahopsu in {year}. Some Koreans go by regular age, and then it’s the people born one year earlier."
+      ]
+    },
+    "japan": {
+      "title": "Japan: yakudoshi goes by age",
+      "answer": "The yakudoshi birth years for {year} are {jpMen} for men. For women, they are {jpWomen}.",
+      "text": [
+        "This page uses the ages listed by the Association of Shinto Shrines: 25, 42, and 61 for men and 19, 33, and 37 for women. They are counting ages, which means you are 1 in the year you are born and add a year every January 1.",
+        "People usually see 42 for men and 33 for women as the big ones. Many places also count the year before, maeyaku, and the year after, atoyaku.",
+        "Shrines and temples don’t all use the same ages. Some temples leave out 37 for women. The Association adds 61 for women in brackets, which in {year} means women born in {jpWoman61}."
+      ]
+    },
+    "taiwan": {
+      "title": "Taiwan: Fan Tai Sui, or offending Tai Sui",
+      "answer": "For {year}, the {twBoth} are on both kinds of list in Taiwan: the ones in the news and the ones several temples use.",
+      "lists": {
+        "split": "News sites and fortune tellers also name the {twMedia}. Several temples include the {twTemple}.",
+        "media": "News sites and fortune tellers also name the {twMedia}. Several temples leave it out.",
+        "same": "This is a year when the two kinds of list match."
+      },
+      "text": [
+        "Tai Sui is the god in charge of the year. The idea grew out of the sixty-year cycle once used to count years, and sixty gods are said to take turns.",
+        "News sites and fortune tellers name the year’s own sign (Zhi Tai Sui) and the sign opposite it, the clash (Chong). They add the signs tied to the year’s sign by punishment (Xing), break (Po), and harm (Hai).",
+        "Several temples list four signs, each three steps apart on the wheel. That’s why a sign can be on one list and not on the other.",
+        "Taiwan also has a custom of honoring Tai Sui, called An Tai Sui. It starts in the first lunar month and closes at the end of the year, on a day that differs by temple."
+      ]
+    },
+    "thailand": {
+      "title": "Thailand: Pi Chong, the clashing year",
+      "answer": "For Pi Chong {year}, the direct clash is the {thDirect}. The {thJoint} are counted along with it.",
+      "some": "The {thSome} isn’t on the usual list, but some lists include it.",
+      "text": [
+        "Pi means year, and chong comes from a Chinese word for clashing or not getting along. The idea is said to have come to Thailand with Chinese migrants. You may also see it spelled Pee Chong.",
+        "The four signs people in Thailand usually name sit three steps apart on the wheel. The sign opposite the year’s sign is marked 100%. That number means a direct clash, not the chance of something going wrong.",
+        "People usually count Pi Chong {year} from Chinese New Year on {cnyDay} to the day before the next one, {cnyEndDay}, {cnyEndYear}. On a Thai calendar, {year} is {be}."
+      ]
+    }
+  },
+  "home": { "title": "By birth year", "born": "Born in {years}", "link": "See {year} for all twelve animals" },
+  "ages": {
+    "title": "Yakudoshi {year} chart by birth year",
+    "columns": { "age": "Counting age", "before": "Before", "main": "Yakudoshi", "after": "After" },
+    "bracket": "Some places leave out 61 for women."
+  },
+  "everyone": {
+    "title": "Who is on the list in all four places",
+    "text": "In {year}, that means {everyone}.",
+    "man": "men born in {birth}",
+    "woman": "women born in {birth}",
+    "both": "everyone born in {birth}",
+    "nineteen": "Women at counting age 19 are on the list in all four places every year. Nineteen is an ahopsu in Korea and a yakudoshi for women in Japan. It’s also the year opposite your own sign, so Taiwan and Thailand count it too. If you were born before Lunar New Year, you take the sign of the year before, so your answer is different.",
+    "note": "Men at counting ages 25 and 61 and women at 37 have their yakudoshi in a year of their own sign. In {year}, the {animal} is also a samjae sign in Korea, so all four counts meet for them."
+  },
+  "wheel": {
+    "title": "Put the signs on a wheel and shapes appear",
+    "legend": "Show on the wheel",
+    "alt": "The twelve signs placed clockwise on a wheel, with lines joining the signs listed for {year}",
+    "part": "dotted outline",
+    "dotted": "A dotted outline means only one kind of list has that sign.",
+    "views": {
+      "korea": { "label": "Korea", "note": "Korea’s three signs sit four steps apart, so they make a triangle. The same triangle stays for three years, then the next one takes over." },
+      "taiwan": { "label": "Taiwan", "note": "Several temples in Taiwan list four signs, three steps apart, so they make a square." },
+      "thailand": { "label": "Thailand", "note": "The four signs usually named in Thailand are three steps apart too. The thick line joins the year’s sign and its direct clash." }
+    }
+  },
+  "table": {
+    "title": "Find your sign",
+    "text": "Here is where each sign stands in {year}. Yakudoshi goes by age, not by sign, so it isn’t in this table.",
+    "columns": { "sign": "Sign", "korea": "Samjae", "taiwan": "Fan Tai Sui", "thailand": "Pi Chong" },
+    "none": "no",
+    "part": "some lists only",
+    "taiwan": { "self": "same sign", "opposite": "clash", "punish": "punish", "break": "break", "harm": "harm", "temple": "temples", "join": ", " },
+    "thailand": { "direct": "direct", "joint": "joint", "some": "some lists" },
+    "note": "Clash is the sign opposite the year’s sign. Punish, break, and harm are names for other ties with it.",
+    "faint": "Pale text marks a sign that only some lists include."
+  },
+  "years": {
+    "title": "Signs on the lists for the next twelve years",
+    "columns": { "year": "Year", "korea": "Korea", "taiwan": "Taiwan", "thailand": "Thailand" },
+    "yearCell": "{year}",
+    "note": "For Taiwan, we show only the signs on both the news lists and the temple lists. For Thailand, the direct clash comes first."
+  },
+  "faq": {
+    "title": "Common questions",
+    "items": [
+      {
+        "q": "Is Fan Tai Sui the same as ben ming nian?",
+        "a": "Not quite. Ben ming nian is the year of your own sign, and it’s one kind of Fan Tai Sui. Fan Tai Sui lists also have the opposite sign and a few others."
+      },
+      {
+        "when": "split",
+        "q": "Why do some lists have the {twMedia} and others the {twTemple}?",
+        "a": "News sites and fortune tellers count the {twMedia} through a relation called harm. Several temples list four signs that sit three steps apart, and the {twTemple} is one of them. Both kinds of list are in use."
+      },
+      {
+        "q": "When does Fan Tai Sui {year} start?",
+        "a": "People usually count from Lunar New Year, which is {cnyDay} in Taiwan. Fortune tellers go by the start of spring, {ipchun}. For yakudoshi, many places in Japan start on January 1."
+      },
+      {
+        "q": "I was born in January or February. Which sign am I?",
+        "a": "If you were born before Lunar New Year, you usually take the sign of the year before. Pick your birth year above to see where the line falls. Yakudoshi goes by birth year, though some shrines put people born before the start of spring with the year before."
+      },
+      {
+        "q": "How do I work out my yakudoshi age?",
+        "a": "Subtract your birth year from {year} and add 1. That’s your counting age, the one in the chart on this page. Some temples go by regular age."
+      },
+      {
+        "q": "If I’m on all four lists, will {year} be a bad year?",
+        "a": "No list can tell you that. Four customs for counting years happened to meet in the same one."
+      }
+    ]
+  },
+  "more": "Keep going",
+  "sources": {
+    "title": "Sources",
+    "items": [
+      { "name": "TVBS News, Fan Tai Sui signs for 2027 (Chinese)", "url": "https://news.tvbs.com.tw/life/4066292" },
+      { "name": "Sidian Wumiao temple in Taiwan, lamps and Tai Sui (Chinese)", "url": "https://www.twsdwumiao.org.tw/?act=lamp" },
+      { "name": "Taiwan Cultural Memory Bank, Tai Sui (Chinese)", "url": "https://tcmb.culture.tw/zh-tw/detail?indexCode=Culture_Event&id=326717" },
+      { "name": "Association of Shinto Shrines, yakudoshi ages (Japanese)", "url": "https://www.jinjahoncho.or.jp/omairi/yakubarai/" },
+      { "name": "Meiji Jingu, how to count yakudoshi (Japanese)", "url": "https://www.meijijingu.or.jp/faq/?ca=4" },
+      { "name": "Thailand Foundation, where Pi Chong comes from", "url": "https://thailandfoundation.or.th/the-cursed-year-and-how-to-fix-it-from-chinese-belief-to-thai-practice/" },
+      { "name": "Sanook, Pi Chong 2570 (Thai)", "url": "https://www.sanook.com/horoscope/337326/" },
+      { "name": "Encyclopedia of Korean Culture, “Samjae” (Korean)", "url": "https://encykorea.aks.ac.kr/Article/E0026787" },
+      { "name": "Korea JoongAng Daily, on ages that end in 9", "url": "https://www.koreajoongangdaily.com/korea/99-problems-and-this-number-is-one-why-koreans-are-wary-of-ages-that-end-in-9/12922210" }
+    ]
+  }
+}

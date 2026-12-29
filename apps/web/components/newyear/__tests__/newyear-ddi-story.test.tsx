@@ -123,13 +123,16 @@ describe("번체와 태국어의 새해 띠 쪽", () => {
     const clash = localClash(locale)!;
     for (const [branch, slug] of DDI_SLUGS.entries()) {
       const { document } = await open(newyearDdiPagePath(locale, slug));
-      const sign = clash.signs.find((one) => one.slug === slug);
-      expect(textOf(document.querySelector("main h1 + p")), slug).toBe(sign ? clash.answer.replace("{name}", sign.name) : clash.clear);
+      const everywhere = clash.signs.find((one) => one.slug === slug);
+      // 일부에서만 넣는 띠는 이름표의 말이 혼자 선다.
+      const sign = everywhere ?? clash.others.find((one) => one.slug === slug);
+      expect(textOf(document.querySelector("main h1 + p")), slug).toBe(everywhere ? clash.answer.replace("{name}", everywhere.name) : (sign?.name ?? clash.clear));
       const tag = document.querySelector('[data-ux-key="ux.newyear_ddi.01.local_clash"]')!;
       expect(textOf(tag), slug).toBe(sign?.name ?? clash.clear);
       const piece = textOf(tag.closest("section"));
       expect(piece).toContain(sign?.text ?? clash.clearText.replace("{name}", newyearDdiName(locale, branch)));
       expect(piece.includes(clash.note), slug).toBe(sign !== undefined);
+      expect(tag.closest("section")!.querySelector('[data-ux-key="ux.newyear_ddi.01.careful_year"]')?.getAttribute("href"), slug).toBe(`/${locale}/careful-year`);
       expect(tag.closest("section")!.nextElementSibling!.querySelector('[data-ux-key="ux.newyear_screens.03.samjae_chip"]')).not.toBeNull();
     }
   });
@@ -153,6 +156,8 @@ describe("번체와 태국어의 새해 띠 쪽", () => {
     expect([...list.querySelectorAll("a")].map((link) => link.getAttribute("href"))).toEqual(clash.signs.map(({ slug }) => newyearDdiPagePath(locale, slug)));
     for (const { name, text } of clash.signs) expect(textOf(list)).toContain(`${name}${text}`);
     expect(textOf(list.closest("section"))).toContain(clash.note);
+    for (const { text } of clash.others) expect(textOf(list.closest("section"))).toContain(text);
+    expect(list.closest("section")!.querySelector(`a[href="/${locale}/careful-year"]`)).not.toBeNull();
     expect(textOf(list.closest("section"))).toContain(clash.korea);
     const button = document.querySelector('[data-ux-key="ux.newyear_ddi.02.my_reading"]')!;
     expect(button.compareDocumentPosition(list) & 4).toBe(4);

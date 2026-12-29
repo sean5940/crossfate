@@ -4,6 +4,9 @@
  */
 import { BRANCHES } from "../saju/ganzhi";
 import { isWonjinPair } from "../sinsal/find";
+import { HAE_PAIRS, HYEONG_PAIRS, inPairs, PA_PAIRS, YUKHAP_PAIRS, type BranchPair as Pair } from "./pairs";
+
+export { YUKHAP_PAIRS } from "./pairs";
 
 /** 육합, 삼합의 둘, 방합, 충, 원진, 해, 형, 파, 같은 띠다. */
 export type ZodiacTie = "yukhap" | "samhap" | "banghap" | "chung" | "wonjin" | "hae" | "hyeong" | "pa" | "same";
@@ -11,18 +14,10 @@ export type ZodiacTie = "yukhap" | "samhap" | "banghap" | "chung" | "wonjin" | "
 /** `tiesOf` 가 이름을 내는 차례다. 표의 칸에는 맨 앞의 이름을 쓴다. */
 export const ZODIAC_TIES = ["yukhap", "samhap", "banghap", "chung", "wonjin", "hae", "hyeong", "pa", "same"] as const satisfies readonly ZodiacTie[];
 
-type Pair = readonly [number, number];
-
-export const YUKHAP_PAIRS: readonly Pair[] = [[0, 1], [2, 11], [3, 10], [4, 9], [5, 8], [6, 7]];
-const HAE_PAIRS: readonly Pair[] = [[0, 7], [1, 6], [2, 5], [3, 4], [8, 11], [9, 10]];
-const HYEONG_PAIRS: readonly Pair[] = [[0, 3], [2, 5], [5, 8], [2, 8], [1, 10], [7, 10], [1, 7]];
-const PA_PAIRS: readonly Pair[] = [[0, 9], [1, 4], [2, 11], [3, 6], [5, 8], [7, 10]];
 /** 이 둘의 파는 요즘 표에만 있다. 옛 책은 육합이라 파로 치지 않는다고 적었다. */
 const MODERN_PA_PAIRS: readonly Pair[] = [[2, 11], [5, 8]];
 /** 용·말·닭·돼지는 같은 글자끼리도 형이다. */
 const SELF_HYEONG: readonly number[] = [4, 6, 9, 11];
-
-const inPairs = (pairs: readonly Pair[], a: number, b: number): boolean => pairs.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 
 function branchName(branch: number) {
   const name = BRANCHES[branch];

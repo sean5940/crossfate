@@ -40,6 +40,7 @@ export const SNAPSHOT_KINDS: Readonly<Record<PublicPageKind, "try" | "never">> =
   method: "try",
   lunar: "try",
   zodiac: "try",
+  careful_year: "try",
   zodiac_match_index: "try",
   zodiac_match: "try",
   pair_match: "never",

@@ -234,9 +234,16 @@ export function zodiacPaths(l: string): readonly string[] {
   return l === "ko" || l === "en" ? ZODIAC_PATHS : [];
 }
 
+/** 네 나라의 조심하는 해다. 한국어와 영어에 있다(일본어는 이 묶음이 세지 않는다). */
+export const CAREFUL_YEAR_PATHS: readonly string[] = ["/careful-year"];
+
+export function carefulYearPaths(l: string): readonly string[] {
+  return l === "ko" || l === "en" ? CAREFUL_YEAR_PATHS : [];
+}
+
 /** 언어 l 의 공개 페이지 수다. 글 출처의 그 언어 글 수만 구현에서 읽는다. */
 export function expectedCount(l: string, articles: readonly GuideArticle[] = getGuideArticles()): number {
-  const base = 1 + N_SYS + N_CMP + hubCount(l) + 32 + omikujiCount(l) + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + newyearDdiCount(l) + newyearEntryCount(l) + newyearDdiIndexCount(l) + newyearCardCount(l) + newyearGreetingsCount(l) + newyearTojeongCount(l) + newyearFamilyCount(l) + bellCount(l) + birthYearPaths(l).length + sinsalPaths(l).length + koreanNamePaths(l).length + whatToCallPaths(l).length + METHOD_PATHS.length + lunarPaths(l).length + zodiacPaths(l).length + zodiacMatchPaths(l).length + pairMatchPaths(l).length + nameMatchPaths(l).length + hwangapPaths(l).length + daeboreumPaths(l).length + seollalPaths(l).length + yutPaths(l).length + jesaPaths(l).length + jeolgiPaths(l).length + ganjiPaths(l).length + (LEGAL_PATHS[l] ?? []).length;
+  const base = 1 + N_SYS + N_CMP + hubCount(l) + 32 + omikujiCount(l) + DATE_TOOL_PATHS.length + SONNAL_PATHS.length + CALENDAR_PATHS.length + newyearDdiCount(l) + newyearEntryCount(l) + newyearDdiIndexCount(l) + newyearCardCount(l) + newyearGreetingsCount(l) + newyearTojeongCount(l) + newyearFamilyCount(l) + bellCount(l) + birthYearPaths(l).length + sinsalPaths(l).length + koreanNamePaths(l).length + whatToCallPaths(l).length + METHOD_PATHS.length + lunarPaths(l).length + zodiacPaths(l).length + carefulYearPaths(l).length + zodiacMatchPaths(l).length + pairMatchPaths(l).length + nameMatchPaths(l).length + hwangapPaths(l).length + daeboreumPaths(l).length + seollalPaths(l).length + yutPaths(l).length + jesaPaths(l).length + jeolgiPaths(l).length + ganjiPaths(l).length + (LEGAL_PATHS[l] ?? []).length;
   if (l !== "ko" && l !== "en") return base;
   return base + 1 + articles.filter((a) => a.lang === l).length;
 }
@@ -283,6 +290,7 @@ export function expectedPublicUrls(
     for (const path of METHOD_PATHS) paths.push(pp(l, path));
     for (const path of lunarPaths(l)) paths.push(pp(l, path));
     for (const path of zodiacPaths(l)) paths.push(pp(l, path));
+    for (const path of carefulYearPaths(l)) paths.push(pp(l, path));
     for (const p of LEGAL_PATHS[l] ?? []) paths.push(pp(l, p));
     if (l === "ko" || l === "en") {
       paths.push(pp(l, "/guides"));
