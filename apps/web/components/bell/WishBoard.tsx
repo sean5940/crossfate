@@ -10,7 +10,7 @@ import { WishPaper } from "./WishPaper";
 
 /** 1,000원 소원지가 소원줄에 끼우는 두 자리다. 팔기 전에는 아예 넘기지 않아 종 화면이 전과 똑같다. */
 export interface PaidWishSlots {
-  /** 무료 소원지를 건 뒤에 권하는 글. 파는 동안에만 있다. */
+  /** 「소원지 걸기」 아래에서 1,000원 소원지를 권하는 글. 파는 동안에만 있다. */
   offer?: WishOfferCopy;
   /** 「같이 비는 소원지」 줄 */
   prayLine?: ReactNode;

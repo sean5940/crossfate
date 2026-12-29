@@ -14,6 +14,7 @@ import { WishOffer } from "@/components/wish/WishOffer";
 import type { BellShareCopy, BellWishCopy } from "@/content/bell";
 import { bellWishPreviewSrc } from "@/lib/bell/art";
 import { onBellSignal, sendBellSignal } from "@/lib/bell/bell-signal";
+import { needsCare } from "@/lib/bell/care";
 import { fillBell } from "@/lib/bell/fill";
 import { ownWishLimit } from "@/lib/bell/own-wish";
 import { SECRET_WISH, currentRow, slotBox, wishLayout, wishPlace, type WishLayout } from "@/lib/bell/wish";
@@ -331,6 +332,11 @@ export function WishLine({
     );
   };
   const canPick = !doneToday;
+  /**
+   * 1,000원 소원지를 권할 때다. 무료로 고르거나 읽거나 거는 동안에는 돈 이야기를 하지 않는다. 힘든 말을 적었거나 지난번에 그런 글을 걸었을 때도 같다.
+   * 아직 걸지 않은 사람에게는 줄을 한 번 읽은 뒤에 보인다. 줄이 안 되는 때에 나타났다 사라지며 아래를 밀지 않는다.
+   */
+  const offering = !picking && kept === null && reading === null && !needsCare(draft) && !needsCare(mine?.own ?? "") && (hungWish !== null || (sent === null && board !== null && !off));
   /** 무엇이 남는지는 거는 단추가 있는 곳마다 함께 보인다. */
   const privacy = <p className={`${KR_CAPTION} text-center text-balance text-(--kr-text-muted)`}>{hang.privacy}</p>;
   /** 마지막 단이 비어 있으면 종이가 걸릴 자리만큼 글을 올린다. 작은 휴대폰에서도 줄과 단추가 함께 보인다. */
@@ -421,7 +427,6 @@ export function WishLine({
             )}
             {keepOrSend(hungWish, hungWish.ordinal, canPick && reading !== null)}
             {doneToday && reading === null && today < LAST_WISH_DAY ? <p className={`${KR_LABEL} text-center text-(--kr-text-muted)`}>{hang.again}</p> : null}
-            {offer === undefined || reading !== null ? null : <WishOffer copy={offer} own={hungWish.own} />}
           </>
         )}
         {!canPick || picking || kept !== null ? null : reading === null ? (
@@ -444,6 +449,7 @@ export function WishLine({
             {off ? null : privacy}
           </>
         )}
+        {offer !== undefined && offering ? <WishOffer copy={offer} own={hungWish?.own} fresh={hungWish === null} /> : null}
       </div>
 
       {picking && canPick ? (

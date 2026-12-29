@@ -21,6 +21,8 @@ export interface PortonePayment {
   paidAt?: string;
   /** 결제가 실패한 까닭이다. `status` 가 FAILED 일 때 온다. */
   failure?: { reason?: string; pgCode?: string; pgMessage?: string };
+  /** 고른 결제 수단이다. 카드이면 `card` 에, 간편결제이면 `provider` 에 회사 이름이 온다. 없을 수도 있다. 카드 번호 칸은 읽지 않으려고 두지 않는다. */
+  method?: { type?: string; provider?: string; card?: { issuer?: string; publisher?: string } };
 }
 
 export interface VerifyContext {

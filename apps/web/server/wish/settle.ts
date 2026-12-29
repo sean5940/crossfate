@@ -63,16 +63,20 @@ function hangOf({ body, openWanted }: { body: string; openWanted: boolean }, now
   return { body, openWanted, review: openWanted ? (ready ? "ok" : "wait") : null, checkedAt: ready ? now.toISOString() : null, now };
 }
 
-/** 돈이 나가지 않은 까닭을 남긴다. 결제창에서 무엇이 막혔는지 알 길이 여기뿐이다. 글과 열쇠는 적지 않는다. */
-function noteUnpaid(paymentId: string, status: string, { pgCode, pgMessage, reason }: NonNullable<PortonePayment["failure"]> = {}): void {
-  console.warn([`[wish] 결제 안 됨 ${paymentId}: ${status}`, pgCode, pgMessage ?? reason].filter(Boolean).join(" "));
+/**
+ * 돈이 나가지 않은 까닭을 남긴다. 결제창에서 무엇이 막혔는지 알 길이 여기뿐이다.
+ * 카드 회사마다 따로 막힐 수 있어 회사 이름까지 적는다. 글과 열쇠와 카드 번호는 적지 않는다.
+ */
+function noteUnpaid(paymentId: string, status: string, { failure = {}, method = {} }: Pick<PortonePayment, "failure" | "method"> = {}): void {
+  const company = method.provider ?? method.card?.issuer ?? method.card?.publisher;
+  console.warn([`[wish] 결제 안 됨 ${paymentId}: ${status}`, method.type, company, failure.pgCode, failure.pgMessage ?? failure.reason].filter(Boolean).join(" "));
 }
 
 export async function settleWishPayment(payment: PortonePayment, { store, config, now }: WishSettleDeps): Promise<WishSettle> {
   const paymentId = payment.id;
   if (!paymentId) return { kind: "refused", code: "payment_id" };
   if (payment.status === "READY" || payment.status === "FAILED") {
-    noteUnpaid(paymentId, payment.status, payment.failure);
+    noteUnpaid(paymentId, payment.status, payment);
     return { kind: "not_paid" };
   }
 

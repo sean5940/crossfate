@@ -1,4 +1,4 @@
-/** 종 화면의 물음과 답이다. 파는 동안에만 서버가 그린다. 무료 소원지를 걸지 않은 사람도 여기서 쓰러 간다. */
+/** 종 화면의 물음과 답이다. 파는 동안에만 서버가 그린다. 소원줄에서 권하는 글보다 자세히 적었고 여기서도 쓰러 간다. */
 import type { JSX } from "react";
 
 import { KR_BRAND, KR_READING } from "@/components/newyear/kr-ui";
