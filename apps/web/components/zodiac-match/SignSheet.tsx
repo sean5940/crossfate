@@ -12,11 +12,12 @@ import { SobanRing, type RingLine, type RingThread } from "@/components/newyear/
 import { PairText, PairTitle } from "@/components/pair-match/PairText";
 import { Link } from "@/components/ui/Link";
 import { Patch, PatchGrid, patchClass } from "@/components/ui/Patch";
+import { QueryLink } from "@/components/ui/QueryLink";
 import { loadZodiacHub, zodiacMatchUi } from "@/content/zodiac-match";
 import type { ZodiacEye, ZodiacHubText, ZodiacUi } from "@/content/zodiac-match/types";
 import { fmt } from "@/i18n/format";
 import type { ZodiacMatchLocale } from "@/i18n/zodiac-match-locales";
-import { zodiacEyeHref, zodiacMatchHref, zodiacPairHref, zodiacSignHref } from "@/lib/zodiac-match/address";
+import { pairParams, zodiacEyeHref, zodiacMatchHref, zodiacSignHref } from "@/lib/zodiac-match/address";
 import { loadZodiacEyes } from "@/lib/zodiac-match/load";
 import { zodiacSignPath } from "@/lib/zodiac-match/paths";
 import { gapShortText, joinText, mainTies, pairVars, sceneLabel, tieText, type SignNames, type TieWords } from "@/lib/zodiac-match/words";
@@ -221,9 +222,9 @@ function OtherSign({
               {text}
             </a>
           ))}
-          <Link href={zodiacPairHref(locale, { a: host, b: branch })} prefetch={false} rel="nofollow" data-ux-key={signKey("send")} className={LINK}>
+          <QueryLink page={zodiacMatchHref(locale)} params={pairParams({ a: host, b: branch })} data-ux-key={signKey("send")} className={LINK}>
             {ui.signPage.send}
-          </Link>
+          </QueryLink>
         </p>
       </div>
     </section>

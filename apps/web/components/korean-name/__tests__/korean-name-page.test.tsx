@@ -52,7 +52,11 @@ describe("한국 이름 화면", () => {
       const html = renderToStaticMarkup(<KoreanNamePage locale={locale} sent={null} />);
       expect(html.includes("/korean-name/how"), locale).toBe(locale !== "ko");
     }
-    for (const locale of KOREAN_NAME_INDEXED_LOCALES) expect(renderToStaticMarkup(<KoreanNameHow locale={locale} />)).toContain(`href="/${locale}/korean-name"`);
+    for (const locale of KOREAN_NAME_INDEXED_LOCALES) {
+      const html = renderToStaticMarkup(<KoreanNameHow locale={locale} />);
+      expect(html).toContain(`href="/${locale}/korean-name"`);
+      expect(html, "색인하지 않는 카드 주소는 화면 글에 걸지 않는다").not.toMatch(/<a\b[^>]*\shref="\/[^"]*\?/);
+    }
   });
 });
 

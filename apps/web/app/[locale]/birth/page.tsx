@@ -34,7 +34,9 @@ const KEY = "ux.epic_20261102.02";
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale, ui } = await pageContext(params);
   const { metaTitle: title, metaDescription: description } = ui.birth;
-  return { title, description, ...birthSharePreview(locale, description, localePath(locale, "/birth")) };
+  const path = localePath(locale, "/birth");
+  // 첫 화면이 `?start=group` 처럼 시작 표시를 붙여 잇는다. 검색에는 표시가 없는 주소 하나만 남긴다.
+  return { title, description, alternates: { canonical: path }, ...birthSharePreview(locale, description, path) };
 }
 
 export default async function BirthPage({ params, searchParams }: PageProps) {

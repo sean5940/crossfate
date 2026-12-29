@@ -27,7 +27,10 @@ export function zodiacEyeHref(locale: ZodiacMatchLocale, a: number, b: number): 
   return `${zodiacSignHref(locale, ddiSlugOf(a))}#${ddiSlugOf(b)}`;
 }
 
-export const pairQuery = ({ a, b }: ZodiacPair): string => `?a=${a + 1}&b=${b + 1}`;
+/** 주소에 싣는 값이다. */
+export const pairParams = ({ a, b }: ZodiacPair): Readonly<Record<string, string>> => ({ a: String(a + 1), b: String(b + 1) });
+
+export const pairQuery = (pair: ZodiacPair): string => `?${new URLSearchParams(pairParams(pair))}`;
 
 export function zodiacPairHref(locale: ZodiacMatchLocale, pair: ZodiacPair): string {
   return `${zodiacMatchHref(locale)}${pairQuery(pair)}`;
