@@ -93,6 +93,7 @@ async function run(over: {
   nowSeconds?: number;
   purchaseStore?: PurchaseStore;
   wishStore?: PaidWishStore;
+  noteRefused?: (product: string, code: string) => void;
 }) {
   const rawBody = over.rawBody ?? BODY;
   return processWebhook({
@@ -105,6 +106,7 @@ async function run(over: {
     fetchImpl: over.fetchImpl ?? fakeFetch(200, paidBody()),
     purchaseStore: over.purchaseStore,
     wishStore: over.wishStore,
+    noteRefused: over.noteRefused,
   });
 }
 
@@ -370,6 +372,64 @@ describe("취소 웹훅 처리", () => {
     expect(status).toBe(400);
     expect(fetchImpl).not.toHaveBeenCalled();
     expect(store.markPurchaseRefunded).not.toHaveBeenCalled();
+  });
+});
+
+describe("막힌 결제 웹훅", () => {
+  const rawBody = JSON.stringify({ type: "Transaction.Failed", data: { paymentId: "pay-1" } });
+  const refused = (over: Record<string, unknown> = {}) =>
+    paidBody({
+      status: "FAILED",
+      amount: { total: 1000, paid: 0, cancelled: 0 },
+      failure: { reason: "PG사 결제 실패", pgCode: "00HH", pgMessage: "서브가맹점 정보 미확인" },
+      ...over,
+    });
+
+  async function refuse(over: Record<string, unknown> = {}, fetchStatus = 200) {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { store } = fakeStore();
+    const noteRefused = vi.fn();
+    const status = await run({ rawBody, fetchImpl: fakeFetch(fetchStatus, refused(over)), store, wishStore: createMemoryPaidWishStore(), noteRefused });
+    expect(store.recordPurchase).not.toHaveBeenCalled();
+    expect(store.markPurchaseRefunded).not.toHaveBeenCalled();
+    return { status, counted: noteRefused.mock.calls, lines: warn.mock.calls.flat() };
+  }
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it.each([
+    ["luck-deep", encodeCustomData("luck-deep", "abc")],
+    ["bell-wish", wishCustomData("wish-1")],
+    ["other", ""],
+    ["other", JSON.stringify({ p: "누가 지어낸 값", t: "x" })],
+  ])("무엇을 사다 막혔는지 %s 로 한 번 세고 까닭을 남기며 200 을 낸다", async (product, customData) => {
+    expect(await refuse({ customData })).toEqual({
+      status: 200,
+      counted: [[product, "00HH"]],
+      lines: [`[payment] 결제 안 됨 pay-1: ${product} 00HH 서브가맹점 정보 미확인`],
+    });
+  });
+
+  it.each([
+    ["없으면", undefined, "까닭 없음"],
+    ["비어 있으면", null, "까닭 없음"],
+    ["꼴이 다르면", { reason: "막힘", pgCode: "코드 / 아님" }, "막힘"],
+  ])("오류 코드가 %s none 으로 센다", async (_name, failure, words) => {
+    const { status, counted, lines } = await refuse({ failure });
+    expect({ status, counted }).toEqual({ status: 200, counted: [["luck-deep", "none"]] });
+    expect(lines).toEqual([`[payment] 결제 안 됨 pay-1: luck-deep none ${words}`]);
+  });
+
+  it.each([
+    ["같은 번호로 다시 내서 이미 결제됐으면", { status: "PAID" }],
+    ["조회한 결제 번호가 다르면", { id: "pay-other" }],
+  ])("%s 세지 않고 200 을 낸다", async (_name, over) => {
+    expect(await refuse(over)).toEqual({ status: 200, counted: [], lines: [] });
+  });
+
+  it("조회가 실패하면 세지 않고 포트원이 다시 보내게 한다", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await refuse({}, 503)).toEqual({ status: 500, counted: [], lines: [] });
   });
 });
 

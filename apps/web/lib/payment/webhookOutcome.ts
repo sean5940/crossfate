@@ -3,7 +3,8 @@
  *
  * 서명 확인 → 결제 아이디 추출 → 조회 → 판정 → 동의 증거 읽기 → 기록을 잇고, 어디서 멈췄는지로
  * 코드를 고른다. 취소·부분 취소 웹훅은 판정 대신 조회한 상태가 CANCELLED·PARTIAL_CANCELLED
- * 일 때만 구매 행에 환불 시각을 남긴다. 200 이 아니면 포트원이 같은 웹훅을 다시 보내므로
+ * 일 때만 구매 행에 환불 시각을 남긴다. 실패 웹훅은 까닭과 횟수만 남기고 저장소를 만지지 않는다.
+ * 200 이 아니면 포트원이 같은 웹훅을 다시 보내므로
  * 다시 보내 주면 나을 실패만 500 이다. 조회 5xx·401·403·408·429·네트워크 실패는 이 함수가
  * 500 을 돌려주고, 저장소 예외는 잡지 않아 Next 가 500 을 낸다. 환경과 저장소는 인자로 받아
  * Next 없이 테스트한다.
@@ -43,6 +44,8 @@ export interface WebhookInput {
   purchaseStore?: PurchaseStore;
   /** 1,000원 소원지의 저장소. 없으면 소원지 결제도 옛 길로 가서 모르는 상품으로 거절된다. */
   wishStore?: PaidWishStore;
+  /** 막힌 결제 하나를 센다. 없으면 로그만 남긴다. */
+  noteRefused?: (product: string, code: string) => void;
 }
 
 /**
@@ -89,6 +92,11 @@ export async function processWebhook(input: WebhookInput): Promise<number> {
   if (!fetched.ok) {
     console.error(`[payment] 웹훅 결제 조회 실패 ${paymentId} retryable=${fetched.retryable}`);
     return fetched.retryable ? 500 : 200;
+  }
+
+  if (payload.kind === "failed") {
+    recordRefusal(fetched.payment, input, paymentId);
+    return 200;
   }
 
   if (input.wishStore && wishIdOf(fetched.payment) !== null) {
@@ -169,6 +177,34 @@ async function settleWish(
     console.error(`[wish] 웹훅 처리 실패 ${paymentId}: ${error instanceof Error ? error.name : "unknown"}`);
     return 500;
   }
+}
+
+/** 결제에 실린 상품 이름이다. 기간 상품은 싣지 않아서 `other` 다. */
+function productIn(customData: PortonePayment["customData"]): string {
+  try {
+    const { p } = JSON.parse(customData ?? "") as { p?: unknown };
+    return typeof p === "string" && /^[a-z-]{1,24}$/.test(p) ? p : "other";
+  } catch {
+    return "other";
+  }
+}
+
+/**
+ * 결제가 막힌 까닭을 남긴다. 모든 상품을 여기서 센다. 리포트를 PC 에서 사다 막히면 서버가 알 길이 이 웹훅뿐이다.
+ * 소원지는 화면이 확인을 물을 때 `server/wish/settle.ts` 도 카드 회사를 더한 줄을 따로 남긴다.
+ * 같은 번호로 다시 내서 이미 결제됐으면 조회한 상태가 FAILED 가 아니라 남기지 않는다.
+ */
+function recordRefusal(
+  { id, status, customData, failure }: PortonePayment,
+  { noteRefused }: Pick<WebhookInput, "noteRefused">,
+  paymentId: string,
+): void {
+  if (id !== paymentId || status !== "FAILED") return;
+  const { pgCode = "", pgMessage, reason } = failure ?? {};
+  const product = productIn(customData);
+  const code = /^[A-Za-z0-9_-]{1,24}$/.test(pgCode) ? pgCode : "none";
+  console.warn(`[payment] 결제 안 됨 ${paymentId}: ${product} ${code} ${pgMessage ?? reason ?? "까닭 없음"}`);
+  noteRefused?.(product, code);
 }
 
 /**

@@ -5,6 +5,7 @@
  * 이 에픽의 새 심볼과 `support/shared.ts` 는 import 하지 않는다. 스텁 위에서도 통과해야 하기 때문이다.
  * 결제 흐름 기록은 `__golden__/extract-flow.extract.tsx` 와 같은 진입점·대역 구성으로 뜬다.
  * 골든 'paid' 경우의 결제 영역 글에 실패 문구가 들어 있는 것은 원천 커밋에서 그렇게 기록된 값이라 그대로 견준다.
+ * 실패 문구는 2026-12-29 에 「카드가 안 됐으면 다른 회사 카드로 해 보세요.」 를 더해 골든 네 곳에도 같은 문장을 넣었다.
  */
 
 import { cleanup, fireEvent, waitFor } from "@testing-library/react";
