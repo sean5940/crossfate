@@ -115,7 +115,8 @@ function ElderWords({ locale, words }: { locale: WhatToCallLocale; words: WhatTo
                   <span lang="ko" className={`${KR_BRAND} ${hangulFont(locale)}`}>
                     {ELDER_HANGUL[word]}
                   </span>{" "}
-                  {words[word]}
+                  {/* 좁은 칸에서는 소리를 통째로 다음 줄로 내린다. */}
+                  <span className="inline-block">{words[word]}</span>
                 </td>
               );
             })}

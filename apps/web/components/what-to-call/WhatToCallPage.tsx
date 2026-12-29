@@ -75,6 +75,11 @@ function Text({ locale, children }: { locale: WhatToCallLocale; children: string
 
 const lineId = (at: number): string => `say-${at + 1}`;
 
+/** 한국말의 소리를 로마자로 적는 언어다. 일본어는 가나로, 태국어는 태국 글자로 적는다. */
+const ROMANIZED: ReadonlySet<WhatToCallLocale> = new Set(["en", "zh-hant"]);
+/** 괄호를 전각으로 적는 언어다. */
+const WIDE_BRACKETS: ReadonlySet<WhatToCallLocale> = new Set(["ja", "zh-hant"]);
+
 /** 첫 문장은 크게 놓고, 네 낱말을 묻는 네 줄은 한 조각에 붙이고, 나머지 셋을 또 한 조각에 둔다. */
 function Phrases({ locale, copy: { copy } }: Part): JSX.Element {
   const [first, ...rest] = copy.lines;
@@ -107,8 +112,8 @@ function Phrases({ locale, copy: { copy } }: Part): JSX.Element {
 function Said({ locale, line: { sound, meaning, note } }: { locale: WhatToCallLocale; line: CopyPhrase }): JSX.Element {
   return (
     <>
-      <p lang={locale === "en" ? "ko-Latn" : undefined} className={`${KR_LABEL} mt-1 text-(--kr-text-muted)`}>
-        {sound}
+      <p lang={ROMANIZED.has(locale) ? "ko-Latn" : undefined} className={`${KR_LABEL} mt-1 text-(--kr-text-muted)`}>
+        <CallText text={sound} locale={locale} />
       </p>
       <p className={`${KR_BODY} font-medium`}>
         <CallText text={meaning} locale={locale} />
@@ -188,12 +193,12 @@ function AhOrYa({ locale, copy: { ahOrYa } }: Part): JSX.Element {
 
 /** 이름의 한글은 본문 400 으로 그린다. 다른 굵기의 핵심 벌에는 「벤」 같은 글자가 없어 나머지 벌을 더 받는다. */
 function Called({ locale, name: { name, call, sound, or } }: { locale: WhatToCallLocale; name: CalledName }): JSX.Element {
-  const [open, close] = locale === "ja" ? ["\uff08", "\uff09"] : [" (", ")"];
+  const [open, close] = WIDE_BRACKETS.has(locale) ? ["\uff08", "\uff09"] : [" (", ")"];
   const spoken = (at: { call: string; sound: string }): JSX.Element => (
     <span className="inline-block">
       <CallText text={at.call} locale={locale} />
       {open}
-      {at.sound}
+      {at.sound.replaceAll("-", "-\u2060")}
       {close}
     </span>
   );
