@@ -58,6 +58,7 @@ import { findLegal } from "@/lib/legal";
 import { isCardSlug } from "@/lib/sinsal/cards";
 import { findGuide, systemHeading, systemMetaTitle } from "@/lib/systemGuide";
 import { sonnalCalendar, sonnalDates, sonnalMonthName } from "@/server/date-tools/sonnal";
+import { sonnalCalendars, sonnalYearCounts } from "@/server/date-tools/sonnal-year";
 import { abroadYearSeo } from "@/server/birth-year/abroad-view";
 import { birthYearPack } from "@/server/birth-year/packs";
 import { birthYearSeo } from "@/server/birth-year/view";
@@ -135,7 +136,7 @@ function sonnalHeading(page: PublicPage, locale: SiteLocale): string {
 export function sonnalPageDescription(slug: string | null, locale: AppLocale): string {
   const copy = dateToolCopy(locale);
   const month = slug === null ? null : sonnalMonthOf(slug);
-  if (month === null) return copy.sonnal.indexDescription;
+  if (month === null) return fmt(copy.sonnal.indexDescription, sonnalYearCounts(sonnalCalendars()));
   return fmt(copy.sonnal.monthDescription, {
     yearMonth: sonnalMonthName(copy, month),
     dates: sonnalDates(copy, sonnalCalendar(month)),

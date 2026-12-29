@@ -136,9 +136,12 @@ function lunarMonthStartFact(copy: DateToolCopy, { days }: SonnalCalendar): stri
   return fmt(monthStart, { items: items.join(separator) });
 }
 
-/** 문장을 잇는다. 온점이 한 칸을 차지하는 일본어와 중국어에는 띄어쓰기를 넣지 않는다. */
+/** 앞 문장 뒤에 두는 빈칸이다. 온점이 한 칸을 차지하는 일본어와 중국어에는 띄어쓰기를 넣지 않는다. */
+export const sentenceGap = (sentence: string): string => (sentence.endsWith("\u3002") ? "" : " ");
+
+/** 문장을 잇는다. */
 function joinSentences(sentences: readonly string[]): string {
-  return sentences.filter((text) => text !== "").reduce((joined, next) => `${joined}${joined.endsWith("\u3002") ? "" : " "}${next}`);
+  return sentences.filter((text) => text !== "").reduce((joined, next) => `${joined}${sentenceGap(joined)}${next}`);
 }
 
 /** 그 달에만 맞는 글이다. 달마다 글이 달라 같은 쪽이 되풀이되지 않는다. */

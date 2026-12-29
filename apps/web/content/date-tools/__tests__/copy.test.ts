@@ -48,10 +48,10 @@ async function textsOf(locale: AppLocale): Promise<DateToolTexts> {
   return texts;
 }
 
-/** 다른 언어에만 적는 음력 안내다. 한국 음력을 쓰는 한국어 화면에는 두지 않는다. */
-const EMPTY_IN_KOREAN = ["screen.taekil.lunarNote", "sonnal.lunarNote"];
+/** 다른 언어에만 적는 글이다. 음력 안내 둘은 한국 음력을 쓰는 한국어 화면에 두지 않고, 손 없는 날이 무엇인지는 한국어 화면의 머리에 적지 않는다. */
+const EMPTY_IN_KOREAN = ["screen.taekil.lunarNote", "sonnal.indexLead", "sonnal.lunarNote"];
 
-it("한국어 글은 음력 안내 둘 말고는 비지 않는다", () => {
+it("한국어 글은 다른 언어에만 적는 셋 말고는 비지 않는다", () => {
   const empty = leaves(dateToolCopy("ko")).filter(([, text]) => text.trim() === "");
   expect(empty.map(([path]) => path)).toEqual(EMPTY_IN_KOREAN);
 });
