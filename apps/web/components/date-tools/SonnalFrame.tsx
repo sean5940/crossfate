@@ -16,15 +16,19 @@ import { dateToolHref } from "@/lib/date-tools/entries";
 import { dateToolKey } from "./messages";
 import { Disclaimer } from "./result-parts";
 
+/** 가타카나만으로 된 낱말이다. 브라우저는 일본어를 아무 글자에서나 끊는다. */
+const KATAKANA_WORD = /^[\u30a1-\u30fc]+$/;
+
 /** 좁은 폭에서 「손 없는 날」 이 두 줄로 갈리지 않게 묶는다. 제목에 그 말이 그대로 없으면 묶지 않는다. 영어 이름은 폭 360 밑에서 카드보다 넓어 그때만 푼다. */
 function titleWithName(title: string, name: string): ReactNode {
   const at = title.indexOf(name);
   if (at === -1) return title;
+  const rest = title.slice(at + name.length);
   return (
     <>
       {title.slice(0, at)}
       <span className={name.length > 10 ? "min-[360px]:whitespace-nowrap" : "whitespace-nowrap"}>{name}</span>
-      {title.slice(at + name.length)}
+      {KATAKANA_WORD.test(rest) ? <span className="whitespace-nowrap">{rest}</span> : rest}
     </>
   );
 }
@@ -33,12 +37,15 @@ export function SonnalFrame({
   locale,
   pathname,
   title,
+  answer,
   lead,
   children,
 }: {
   locale: AppLocale;
   pathname: string;
   title: string;
+  /** 제목 바로 아래에 먼저 보일 답이다. */
+  answer?: ReactNode;
   lead: string;
   children: ReactNode;
 }): JSX.Element {
@@ -59,9 +66,12 @@ export function SonnalFrame({
             <h1 data-ux-key={dateToolKey("taekil", "sonnal_title")} className={`${KR_DISPLAY} text-balance`}>
               {titleWithName(title, dateToolCopy(locale).screen.sonFree)}
             </h1>
-            <p data-ux-key={dateToolKey("taekil", "sonnal_lead")} className={`${KR_BODY} mt-2`}>
-              {lead}
-            </p>
+            {answer}
+            {lead === "" ? null : (
+              <p data-ux-key={dateToolKey("taekil", "sonnal_lead")} className={`${KR_BODY} mt-2`}>
+                {lead}
+              </p>
+            )}
           </Patch>
         </PatchGrid>
         {children}
@@ -71,7 +81,7 @@ export function SonnalFrame({
 }
 
 /**
- * 2026-12-28 에 열어 확인한 자료다. 앞의 것은 손의 뜻과 음력 끝수 9·0, 이사와 혼례에 이날을 고르던 풍속을 적었고
+ * 2026-12-28 과 29 에 열어 확인한 자료다. 앞의 것은 손의 뜻과 음력 날짜마다의 방향, 이날을 고르던 여러 풍속을 적었고
  * 뒤의 것은 이사 날을 일진을 보고 정하던 풍속을 적었다.
  */
 const SOURCES = [
@@ -79,8 +89,8 @@ const SOURCES = [
   { id: "iljin", href: "https://encykorea.aks.ac.kr/Article/E0047325" },
 ] as const;
 
-/** 손 없는 날이 무엇인지와 읽은 자료, 택일로 가는 버튼이다. */
-export function SonnalGuide({ locale }: { locale: AppLocale }): JSX.Element {
+/** 손 없는 날이 무엇인지와 읽은 자료, 택일로 가는 버튼이다. 같은 자료에서 더 읽을 글은 `children` 으로 그 사이에 둔다. */
+export function SonnalGuide({ locale, children }: { locale: AppLocale; children?: ReactNode }): JSX.Element {
   const { sonnal } = dateToolCopy(locale);
   return (
     <>
@@ -112,6 +122,7 @@ export function SonnalGuide({ locale }: { locale: AppLocale }): JSX.Element {
           </ul>
         </Patch>
       </PatchGrid>
+      {children}
       <div className="space-y-3">
         <p className={KR_BODY}>{sonnal.toTaekilNote}</p>
         <Button href={dateToolHref("taekil", locale)} uxKey={dateToolKey("taekil", "sonnal_to_taekil")}>

@@ -96,12 +96,70 @@ describe("한 달 쪽", () => {
 });
 
 describe("달 목록 쪽과 입구", () => {
+  /** 한국 날짜 `today` 낮에 연 화면이다. */
+  async function indexOn(today: string, locale = "ko") {
+    vi.useFakeTimers({ now: new Date(`${today}T12:00:00+09:00`), toFake: ["Date"] });
+    try {
+      return documentOf(renderToStaticMarkup(await SonnalIndexPage(indexParams(locale))));
+    } finally {
+      vi.useRealTimers();
+    }
+  }
+  const monthLinks = (root: Document) => [...root.querySelectorAll("main a[data-ux-key$='.sonnal_month']")];
+  const texts = (root: Document, name: string) =>
+    [...root.querySelectorAll(`[data-ux-key$='.${name}']`)].map((node) => node.textContent?.replaceAll("\u00a0", " "));
+
   it("열세 달로 가는 링크가 있고 생년월일을 묻는 칸이 없다", async () => {
-    const root = documentOf(renderToStaticMarkup(await SonnalIndexPage(indexParams("ko"))));
-    const hrefs = [...root.querySelectorAll("main a[href^='/taekil/sonnal/']")].map((link) => link.getAttribute("href"));
-    expect(hrefs).toEqual(SONNAL_MONTHS.map((month) => `/taekil/sonnal/${month}`));
+    const root = await indexOn("2026-12-28");
+    expect(monthLinks(root).map((link) => link.getAttribute("href"))).toEqual(SONNAL_MONTHS.map((month) => `/taekil/sonnal/${month}`));
     expect(root.querySelectorAll("main input, main form")).toHaveLength(0);
     expect((await indexMetadata(indexParams("ko"))).alternates?.canonical).toBe(`${ORIGIN}/taekil/sonnal`);
+  });
+
+  it("손 없는 날이 다 지난 해는 뒤로 보낸다", async () => {
+    const root = await indexOn("2026-12-29");
+    expect(monthLinks(root).map((link) => link.getAttribute("href"))).toEqual(
+      [...SONNAL_MONTHS.slice(1), "2026-12"].map((month) => `/taekil/sonnal/${month}`),
+    );
+    expect([...root.querySelectorAll("h2[id^='sonnal-20']")].map((heading) => heading.textContent)).toEqual(["2027년", "2026년"]);
+  });
+
+  it("제목 바로 아래에 가장 가까운 날을 적고 달마다 요일을 붙이며 주말만 굵게 한다", async () => {
+    const root = await indexOn("2026-12-29");
+    expect(texts(root, "sonnal_next_day")).toEqual([
+      "가장 가까운 손 없는 날은 1월 6일 수요일이에요. 주말로는 1월 16일 토요일이 가장 가까워요.",
+    ]);
+    const next = [...root.querySelectorAll("[data-ux-key$='.sonnal_next_month']")];
+    expect(next.map((link) => link.getAttribute("href"))).toEqual(["/taekil/sonnal/2027-01", "/taekil/sonnal/2027-01"]);
+    expect(next.every((link) => link.classList.contains("whitespace-nowrap"))).toBe(true);
+    const [january] = monthLinks(root);
+    expect(january?.textContent).toContain("1월6일(수), 7일(목), 16일(토), 17일(일), 26일(화), 27일(수)");
+    expect([...(january?.querySelectorAll("span.font-bold.whitespace-nowrap") ?? [])].map((day) => day.textContent)).toEqual(["16일(토),", "17일(일),"]);
+  });
+
+  it("일본어 제목은 가타카나 낱말을 가운데에서 끊지 않는다", async () => {
+    vi.stubEnv("ENABLED_LOCALES", "ko,en,ja");
+    const root = await indexOn("2026-12-29", "ja");
+    expect([...root.querySelectorAll("h1 .whitespace-nowrap")].map((part) => part.textContent)).toEqual([expect.stringContaining("ソン"), "カレンダー"]);
+  });
+
+  it("방향 표와 겹치는 날 표에 줄과 칸의 머리가 있고 읽은 자료를 단다", async () => {
+    const root = await indexOn("2026-12-29");
+    expect(root.querySelectorAll("table")).toHaveLength(2);
+    for (const table of root.querySelectorAll("table")) {
+      expect(table.querySelectorAll("thead th[scope='col']")).toHaveLength(2);
+      for (const row of table.querySelectorAll("tbody tr")) expect(row.querySelectorAll("th[scope='row']")).toHaveLength(1);
+    }
+    expect(texts(root, "sonnal_direction_row")).toHaveLength(5);
+    expect(texts(root, "sonnal_custom")).toHaveLength(5);
+    expect([...root.querySelectorAll("[data-ux-key$='.sonnal_source']")].map((link) => link.getAttribute("href"))).toEqual(SOURCES);
+  });
+
+  it("검색 설명의 개수는 달력에서 센다", async () => {
+    expect((await indexMetadata(indexParams("ko"))).description).toBe(
+      "2027년 손 없는 날 68번을 달마다 요일과 함께 적었어요. 주말과 겹치는 17번과 날짜마다 손이 있는 방향도 함께 봐요. 무료예요.",
+    );
+    expect((await indexMetadata(indexParams("en"))).description).toContain("All 68 son eomneun nal of 2027");
   });
 
   it("택일 화면에 달 목록으로 가는 링크가 하나 있다", async () => {

@@ -1,4 +1,4 @@
-import { Fragment, type JSX } from "react";
+import type { JSX } from "react";
 
 import { TAEKIL_RULES } from "@crossfate/engines/date-tools";
 
@@ -29,28 +29,16 @@ import {
   type SonnalDay,
 } from "@/server/date-tools/sonnal";
 
+import { DateList } from "./DateList";
 import { dateToolKey, dateWords, iljinDayText, lunarText, standalone } from "./messages";
 import { MonthCalendar } from "./MonthCalendar";
+import { sonnalDayItem } from "./sonnal-day-item";
 import { SonnalFrame, SonnalGuide } from "./SonnalFrame";
 import { TABLE, TABLE_CELL, TABLE_HEAD } from "./table-ui";
 
 const key = (name: string) => dateToolKey("taekil", name);
 
 const PAPER = "bg-(--kr-saemosi) dark:bg-(--kr-ottchil-raised)";
-
-/** 「6일(수), 16일(토)」 이다. 날짜 하나가 두 줄로 갈리지 않게 묶는다. */
-function PickDays({ copy: { sonnal, date }, days }: { copy: DateToolCopy; days: readonly SonnalDay[] }) {
-  const comma = sonnal.separator.trimEnd();
-  return days.map(({ day, weekday }, index) => (
-    <Fragment key={day}>
-      <span className="whitespace-nowrap">
-        {fmt(sonnal.pickItem, { day, weekday: date.weekdaysShort[weekday] ?? "" })}
-        {index < days.length - 1 ? comma : null}
-      </span>
-      {index < days.length - 1 ? sonnal.separator.slice(comma.length) : null}
-    </Fragment>
-  ));
-}
 
 /** 일간마다 이달의 손 없는 날 가운데 맞는 날이다. 고르는 규칙은 택일 도구의 이사 날과 같다. */
 function StemPicks({ locale, copy, screen, calendar }: { locale: AppLocale; copy: DateToolCopy; screen: DateToolScreenCopy; calendar: SonnalCalendar }) {
@@ -87,7 +75,11 @@ function StemPicks({ locale, copy, screen, calendar }: { locale: AppLocale; copy
                 <HeadingText text={stems[stemIdOf(stem)].label} locale={locale} />
               </th>
               <td className={`${TABLE_CELL} ${KR_LABEL} tabular-nums ${days.length === 0 ? "text-(--kr-text-muted)" : ""}`}>
-                {days.length === 0 ? sonnal.pickNone : <PickDays copy={copy} days={days} />}
+                {days.length === 0 ? (
+                  sonnal.pickNone
+                ) : (
+                  <DateList items={days.map((day) => sonnalDayItem(copy, day))} separator={sonnal.separator} />
+                )}
               </td>
             </tr>
           ))}
