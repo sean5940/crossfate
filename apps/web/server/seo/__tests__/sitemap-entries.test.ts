@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import sitemap from "../../../app/sitemap";
+import { NEWYEAR_CARD_LOCALES } from "../../../i18n/newyear-card-locales";
+import { shelfPicture } from "../../../lib/newyear/card-shelf";
 import { getGuideArticles } from "../../guides/guide-source";
+import { DDI_SLUGS } from "../../newyear/constants";
 import { ddiHubUpdated, DDI_STORY_UPDATED } from "../../newyear/ddi-story";
 import { compareDepth } from "../../systems/compare-depth";
 import { systemDepth } from "../../systems/system-depth";
@@ -81,6 +84,15 @@ describe("사이트맵 항목", () => {
     const languages = { ko: `${ORIGIN}/${path}`, en: `${ORIGIN}/en/${path}`, "x-default": `${ORIGIN}/${path}` };
     for (const url of [languages.ko, languages.en]) {
       expect(entries.filter((e) => e.url === url)).toEqual([{ url, alternates: { languages } }]);
+    }
+  });
+
+  it("연하장만 그림 주소를 함께 싣고 그 그림이 화면의 그림과 같다", () => {
+    vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,zh-hant,th");
+    const pictured = buildSitemap().filter((e) => "images" in e);
+    expect(pictured.map((e) => e.url)).toEqual(["", "/en", "/ja", "/zh-hant", "/th"].map((head) => `${ORIGIN}${head}/newyear/card`));
+    for (const [index, lang] of NEWYEAR_CARD_LOCALES.entries()) {
+      expect(pictured[index]?.images).toEqual(DDI_SLUGS.map((slug) => `${ORIGIN}${shelfPicture(lang, slug)}`));
     }
   });
 

@@ -74,6 +74,8 @@ HarfBuzz 의 `hb-subset` 15.2.0 이 있어야 한다. 크기 한도(핵심 여�
 
 공개 페이지 공유 그림(`public/og/`)의 글꼴은 `scripts/share-preview/fonts/<언어>.ttf` 다. 한국어·영어·베트남어는 Hahmlet, 일본어는 Noto Serif JP, 번체는 Noto Serif TC, 태국어는 Noto Serif Thai 이고 모두 굵기 700, SIL OFL 1.1 이다. 그림에 쓰는 글자만 담았고 새 글자가 나오면 `share:previews` 가 다시 받는다.
 
+연하장 화면에 펼쳐 둔 완성된 카드(`public/newyear/cards/`)도 만들 때만 글꼴을 읽는다. 일본어와 태국어는 `public/og-fonts/` 의 Noto Sans JP·Noto Sans Thai 를 쓰고 번체는 `scripts/newyear-cards/noto-sans-tc-700-cards.ttf` 를 쓴다. 뒤의 것은 Noto Sans TC 700(`OFL-noto-sans-tc.txt`)에서 번체 인사말 서른여섯 개의 글자만 `hb-subset --text-file=<글자 파일> --no-hinting` 으로 뽑았다. 이 세 언어에서 글꼴에 없는 글자가 나오면 `newyear:cards` 가 그 글자를 적고 멈춘다.
+
 지방 종이의 글자는 글꼴 대신 윤곽선(`content/jesa/jibang-glyphs.json`, 본관은 `jibang-clan-glyphs.json`)으로 그린다. 같은 명령이 한글은 Hahmlet 500, 한자는 Noto Serif KR 500 에서 뽑는다. 본관 표를 바꾸면 다시 돌린다. 빠진 글자는 `lib/jibang/__tests__/paper.test.ts` 가 알려 준다.
 
 입춘첩(`/jeolgi/ipchun`)의 글자도 윤곽선(`content/ipchun/glyphs/`)으로 그린다. 한글 여덟 자는 Hahmlet 700, 한자 스물두 자는 Yuji Boku 에서 뽑았다. Yuji Boku 는 SIL OFL 1.1 이고 라이선스 글은 `OFL-yuji-boku.txt` 다. 글꼴 파일(8.1MB)은 저장소에 두지 않는다. 2026-12-27 에 `google/fonts` 의 `ofl/yujiboku/YujiBoku-Regular.ttf` 를 받아 `ipchun:glyphs --font=<그 파일의 절대 경로>` 로 뽑았다. 글귀를 더해 새 한자가 나오면 받아서 다시 돌리고 `ipchun:files` 와 `share:previews` 를 이어서 돌린다.

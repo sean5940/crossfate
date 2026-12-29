@@ -3,13 +3,17 @@
 import { JSDOM } from "jsdom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import japaneseBreaks from "@/content/newyear/card-breaks/ja.json";
+import kept from "@/content/newyear/card-breaks/kept.json";
 import thaiBreaks from "@/content/newyear/card-breaks/th.json";
 import chineseBreaks from "@/content/newyear/card-breaks/zh-hant.json";
 import cardGreetings from "@/content/newyear/card-greetings.json";
 import { koreanEnglishPage, koreanOnlyPage } from "@/i18n/korean-only";
+import { NEWYEAR_CARD_LOCALES } from "@/i18n/newyear-card-locales";
 import { helloAndText, markBreaks, withoutBreaks } from "@/lib/newyear/card-breaks";
 import { cardHash, FIRST_CARD, GREETING_KINDS, readCardHash } from "@/lib/newyear/card-link";
-import { BREAK, CARD_HEIGHT, CARD_LIMITS, CARD_STYLES, cardScene, fitCardText, LEANS_BACK, type CardLine } from "@/lib/newyear/card-scene";
+import { BREAK, CARD_HEIGHT, CARD_LIMITS, CARD_STYLES, cardScene, fitCardText, LEANS_BACK, widthOf, type CardLine } from "@/lib/newyear/card-scene";
+import { cardTextsOf } from "@/server/newyear/card-texts";
 import { DDI_SLUGS } from "@/server/newyear/constants";
 import { loadDdiStories } from "@/server/newyear/ddi-story";
 import { fetchNewyearPageForTest } from "@/test-support/newyear-screens";
@@ -58,9 +62,13 @@ describe("연하장 그림", () => {
     ["줄을 여러 번 바꾼 글", "복\n".repeat(CARD_LIMITS.ko.text / 2)],
     ["한 글자씩 띄운 글", "복 ".repeat(CARD_LIMITS.ko.text / 2)],
     ["넓은 영어 글자", "W".repeat(CARD_LIMITS.ko.text)],
+    ["느낌표를 길게 이은 글", `새해 복 많이 받아${"！".repeat(60)}`],
+    ["느낌표를 길게 이은 일본어 글", `あけましておめでとう${"！".repeat(10)}`],
   ])("%s도 칸을 넘지 않는다", (_, text) => {
     const { size, lines } = fitCardText(text, 820, 318);
     expect(lines.length * size * 1.5).toBeLessThanOrEqual(318);
+    // 줄 끝에 닫는 부호가 하나 더 붙은 때만 한 글자까지 넘친다.
+    for (const line of lines) expect(widthOf(line) * size, line).toBeLessThanOrEqual(820 + size);
     expect(flat(lines.join(""))).toBe(flat(text));
   });
 
@@ -92,7 +100,7 @@ describe("낱말 사이를 띄지 않는 언어의 줄 나누기", () => {
     for (const line of lines) {
       expect(line, marked).not.toMatch(NOT_FIRST);
       expect(line, marked).not.toMatch(NOT_LAST);
-      expect(line, marked).not.toContain(BREAK);
+      expect(line, marked).toBe(withoutBreaks(line));
       // 줄에 한 글자만 남지 않는다.
       expect(line.replace(/[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e\p{P}\s]/gu, "").length, marked).toBeGreaterThan(1);
     }
@@ -132,6 +140,29 @@ describe("낱말 사이를 띄지 않는 언어의 줄 나누기", () => {
     expect(linesIn("zh-hant", "\u4f60\u9084\u597d\u55ce？！")).toHaveLength(1);
     expect(linesIn("zh-hant", "\u795d\u60a8\u65b0\u5e74\u5feb\u6a02！！\u8eab\u9ad4\u5065\u5eb7！")).toEqual(["\u795d\u60a8\u65b0\u5e74\u5feb\u6a02！！", "\u8eab\u9ad4\u5065\u5eb7！"]);
     expect(linesIn("ja", "おめでとう！！")).toHaveLength(1);
+    // 길게 이어 쓰면 한 줄에 두지 않는다. 양 끝이 카드 밖에서 잘린다.
+    for (const line of linesIn("zh-hant", `\u65b0\u5e74\u5feb\u6a02${"！".repeat(20)}`)) expect(widthOf(line), line).toBeLessThan(16);
+  });
+
+  it.each(NEWYEAR_CARD_LOCALES)("준비된 인사말이 모두 카드에 들어가고 한 줄에 묶기로 적은 말은 갈리지 않는다(%s)", async (locale) => {
+    const stories = (await loadDdiStories(locale))!;
+    const cards = DDI_SLUGS.flatMap((slug) => Object.values(cardTextsOf(locale, slug, stories[slug]))).map((text) => ({ text: withoutBreaks(text), lines: linesOf(markBreaks(locale, text)) }));
+    for (const phrase of kept[locale]) {
+      const written = cards.filter(({ text }) => text.includes(phrase));
+      expect(written.length, `인사말에 없는 말 ${phrase}`).toBeGreaterThan(0);
+      for (const { lines } of written) expect(lines.some((line) => line.includes(phrase.replace(/\s/g, " "))), `${phrase} / ${lines.join(" / ")}`).toBe(true);
+    }
+  });
+
+  it("일본어의 긴 히라가나는 낱말 가운데에서 끊지 않고 마침표만 다음 줄에 남기지 않는다", async () => {
+    const stories = (await loadDdiStories("ja"))!;
+    for (const [slug, texts] of Object.entries(japaneseBreaks)) {
+      for (const [kind, written] of Object.entries(texts)) {
+        expect(written.replaceAll("|", ""), slug).toBe(stories[slug as "horse"].greetings[kind as "child"]);
+        for (const line of linesOf(written.replaceAll("|", BREAK))) expect(written.split("|").some((phrase) => line.startsWith(phrase)), line).toBe(true);
+      }
+    }
+    expect(fitCardText(`${"あ".repeat(14)}。`, 820, 318).lines).toEqual([`${"あ".repeat(14)}。`]);
   });
 
   it("태국어의 되풀이 부호를 붙여 써도 앞 낱말이 갈리지 않고 여는 부호는 뒤 낱말에 붙는다", () => {
@@ -228,19 +259,20 @@ describe("연하장 쪽", () => {
     expect(await spoken("ja", /おめでとう/)).toEqual([]);
   });
 
-  it("번체와 태국어 쪽은 서버가 그린 첫 카드부터 구절 사이에서 줄을 바꾸고 표시 글자를 내보내지 않는다", async () => {
+  it.each(NEWYEAR_CARD_LOCALES)("서버가 그린 첫 카드부터 표시한 자리에서 줄을 바꾸고 표시 글자를 내보내지 않는다(%s)", async (locale) => {
     vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,zh-hant,th");
-    for (const [locale, book] of [["zh-hant", chineseBreaks], ["th", thaiBreaks]] as const) {
-      const { status, html } = await fetchNewyearPageForTest(`/${locale}/newyear/card`);
-      expect(status, locale).toBe(200);
-      const document = new JSDOM(html).window.document as Document;
-      const drawn = [...document.querySelectorAll("[data-newyear-card] svg text")].map((line) => line.textContent ?? "");
-      const { lines } = fitCardText(book.goat.parent.replaceAll("|", BREAK), 820, 318);
-      expect(drawn, locale).toEqual(expect.arrayContaining(lines));
-      expect(document.querySelector("textarea")?.textContent).toBe(book.goat.parent.replaceAll("|", ""));
-      expect(document.querySelector("main")?.textContent).not.toMatch(new RegExp(`[|${BREAK}]`));
-      expect(document.querySelector(`main a[href="/${locale}/newyear/ddi/goat"]`)).not.toBeNull();
-    }
+    const base = locale === "ko" ? "" : `/${locale}`;
+    const { status, html } = await fetchNewyearPageForTest(`${base}/newyear/card`);
+    expect(status).toBe(200);
+    const document = new JSDOM(html).window.document as Document;
+    const drawn = [...document.querySelectorAll("[data-newyear-card] svg text")].map((line) => line.textContent ?? "");
+    const text = cardTextsOf(locale, "goat", (await loadDdiStories(locale))!.goat).parent;
+    expect(drawn).toEqual(expect.arrayContaining(fitCardText(text, 820, 318).lines));
+    expect(document.querySelector("textarea")?.textContent).toBe(withoutBreaks(text));
+    const shown = document.querySelector("main")?.textContent ?? "";
+    expect(shown).toBe(withoutBreaks(shown));
+    expect(shown).not.toContain("|");
+    expect(document.querySelector(`main a[href="${base}/newyear/ddi/goat"]`)).not.toBeNull();
   });
 
   it("글이 없는 언어의 주소는 없고 그 언어로 온 방문자에게는 영어 화면을 보인다", async () => {

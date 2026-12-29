@@ -14,16 +14,14 @@ import { NewyearBar } from "@/components/newyear/NewyearHead";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { HeadingText } from "@/components/ui/HeadingText";
 import { Link } from "@/components/ui/Link";
-import thaiBreaks from "@/content/newyear/card-breaks/th.json";
-import chineseBreaks from "@/content/newyear/card-breaks/zh-hant.json";
-import cardGreetingsByLocale from "@/content/newyear/card-greetings.json";
 import { greetingsCopy } from "@/content/newyear-greetings";
 import cardCopy from "@/i18n/newyear-card.json";
 import { isNewyearCardLocale, type NewyearCardLocale } from "@/i18n/newyear-card-locales";
 import { isNewyearGreetingsLocale } from "@/i18n/newyear-greetings-locales";
-import { BREAK, CARD_LIMITS } from "@/lib/newyear/card-scene";
-import { DDI_SLUGS, type DdiSlug } from "@/server/newyear/constants";
-import { ddiStoryCopy, joinSentences, loadDdiStories, type DdiStory } from "@/server/newyear/ddi-story";
+import { CARD_LIMITS } from "@/lib/newyear/card-scene";
+import { cardTextsOf } from "@/server/newyear/card-texts";
+import { DDI_SLUGS } from "@/server/newyear/constants";
+import { ddiStoryCopy, joinSentences, loadDdiStories } from "@/server/newyear/ddi-story";
 import { greetingTime } from "@/server/newyear/greeting-season";
 import { cardGreetings } from "@/server/newyear/greetings";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
@@ -42,20 +40,6 @@ const KEY = "newyear_card";
 
 /** 인사말로 잇는 링크를 요청한 날짜로 켜고 끈다. 빌드 때 굳으면 철이 지나도 남는다. */
 export const dynamic = "force-dynamic";
-
-/** 카드 머리의 새해 인사와 말이 겹치지 않게 고쳐 쓴 글이다. 없는 띠는 띠 쪽의 인사말을 그대로 쓴다. */
-const animalGreetings: Partial<Record<NewyearCardLocale, Partial<Record<DdiSlug, Partial<DdiStory["greetings"]>>>>> = cardGreetingsByLocale;
-
-/** 낱말 사이를 띄지 않는 언어의 인사말이다. 구절 사이에 `|` 를 적어 카드가 그 자리에서만 줄을 바꾼다. 기기마다 다른 낱말 사전을 쓰지 않아 서버와 브라우저의 첫 카드가 같다. */
-const markedGreetings: Partial<Record<NewyearCardLocale, Record<DdiSlug, DdiStory["greetings"]>>> = { "zh-hant": chineseBreaks, th: thaiBreaks };
-
-const markOf = (text: string) => text.replaceAll("|", BREAK);
-
-function greetingsOf(locale: NewyearCardLocale, slug: DdiSlug, story: DdiStory): DdiStory["greetings"] {
-  const marked = markedGreetings[locale]?.[slug];
-  if (marked === undefined) return { ...story.greetings, ...animalGreetings[locale]?.[slug] };
-  return { parent: markOf(marked.parent), friend: markOf(marked.friend), child: markOf(marked.child) };
-}
 
 async function cardLocale(params: Params): Promise<NewyearCardLocale> {
   const locale = await newyearPageLocale(params);
@@ -109,7 +93,7 @@ export default async function NewyearCardPage({ params }: { params: Params }): P
       asset,
       alt: kitAlt(locale, "grid", asset),
       path: newyearDdiPagePath(locale, slug),
-      greetings: greetingsOf(locale, slug, stories[slug]),
+      greetings: cardTextsOf(locale, slug, stories[slug]),
     };
   });
   return (

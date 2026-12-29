@@ -17,6 +17,7 @@
       "to": "누구에게 보내요",
       "text": "인사말",
       "reset": "준비된 인사말로 되돌리기",
+      "restore": "쓰던 글로 되돌리기",
       "name": "보내는 사람",
       "nameHint": "안 적어도 돼요",
       "style": "카드 모양",
@@ -36,6 +37,14 @@
       "copied": "글과 주소를 복사했어요. 대화방에 붙여 넣으면 돼요.",
       "copyFailed": "복사하지 못했어요. 아래 글을 길게 눌러 복사해 주세요.",
       "failed": "그림을 만들지 못했어요. 다시 눌러 주세요."
+    },
+    "shelf": {
+      "title": "바로 저장하는 새해 인사 카드 열두 장",
+      "note": "휴대폰에서 그림을 길게 누르면 저장할 수 있어요. 카드를 고르면 맨 위에 크게 떠서 글을 고치고 이름을 넣을 수 있어요. 글은 모두 어른께 드리는 인사말이에요.",
+      "use": "이 카드 고르기",
+      "texts": "새해 인사말 서른여섯 개",
+      "textsNote": "글을 넣으면 맨 위 카드의 그림도 바뀌어요.",
+      "put": "카드에 넣기"
     },
     "about": {
       "title": "연하장은 언제 보낼까요",
@@ -65,6 +74,7 @@
       "to": "Who is it for?",
       "text": "Message",
       "reset": "Go back to the suggested message",
+      "restore": "Go back to my own message",
       "name": "From",
       "nameHint": "Optional",
       "style": "Card style",
@@ -84,6 +94,14 @@
       "copied": "Text and link copied. Paste it into your chat.",
       "copyFailed": "Couldn't copy it. Press and hold the text below to copy.",
       "failed": "Couldn't make the picture. Please try again."
+    },
+    "shelf": {
+      "title": "12 free New Year cards for 2027",
+      "note": "On a phone, press and hold a picture to save it. Choose a card and it opens large at the top, where you can change the words and add your name. All 12 are worded for an elder.",
+      "use": "Use this card",
+      "texts": "All 36 greetings",
+      "textsNote": "The animal on the card changes to match the greeting.",
+      "put": "Put on card"
     },
     "about": {
       "title": "When to send a New Year card",
@@ -112,6 +130,7 @@
       "to": "誰に送りますか",
       "text": "あいさつ文",
       "reset": "用意された文に戻す",
+      "restore": "自分で書いた文に戻す",
       "name": "差出人",
       "nameHint": "なくてもかまいません",
       "style": "カードの柄",
@@ -131,6 +150,14 @@
       "copied": "文とリンクをコピーしました。トークに貼り付けてください。",
       "copyFailed": "コピーできませんでした。下の文を長押ししてコピーしてください。",
       "failed": "画像を作れませんでした。もう一度押してください。"
+    },
+    "shelf": {
+      "title": "そのまま使える年賀状画像 12枚",
+      "note": "スマホで画像を長押しすると保存できます。カードを選ぶと一番上に大きく表示され、文を直したり名前を入れたりできます。文はどれも目上の方に送るあいさつです。",
+      "use": "このカードを選ぶ",
+      "texts": "新年のあいさつ文 36種類",
+      "textsNote": "文に合わせて、絵の干支も変わります。",
+      "put": "カードに入れる"
     },
     "about": {
       "title": "年賀状はいつまでに送る？",
@@ -164,6 +191,7 @@
       "to": "要送給誰",
       "text": "祝福文字",
       "reset": "換回原本的祝福",
+      "restore": "換回我自己寫的文字",
       "name": "署名",
       "nameHint": "可以不填",
       "style": "賀卡樣式",
@@ -186,6 +214,14 @@
       "copied": "文字和連結都複製好了，貼到聊天室就可以了。",
       "copyFailed": "沒辦法複製，請長按下面的文字來複製。",
       "failed": "圖片沒有做成功，請再按一次。"
+    },
+    "shelf": {
+      "title": "12 張現成的 2027 新年賀卡",
+      "note": "在手機上長按圖片，就能直接存下來。選一張賀卡，它就會放大出現在最上面，可以改文字，也可以加上署名。文字都是寫給長輩的祝福。",
+      "use": "選這張賀卡",
+      "texts": "36 則新年祝福語",
+      "textsNote": "放進賀卡後，圖案也會換成那個生肖。",
+      "put": "放進賀卡"
     },
     "about": {
       "title": "新年賀卡什麼時候傳？",
@@ -214,6 +250,7 @@
       "to": "ส่งให้ใคร",
       "text": "คำอวยพร",
       "reset": "กลับไปใช้คำอวยพรที่เตรียมไว้",
+      "restore": "กลับไปใช้ข้อความที่เขียนเอง",
       "name": "จาก",
       "nameHint": "ไม่ใส่ก็ได้",
       "style": "ลายการ์ด",
@@ -233,6 +270,14 @@
       "copied": "คัดลอกข้อความกับลิงก์แล้ว เอาไปวางในแชตได้เลย",
       "copyFailed": "คัดลอกไม่ได้ กดค้างที่ข้อความด้านล่างเพื่อคัดลอก",
       "failed": "ทำรูปไม่สำเร็จ ลองกดอีกครั้งนะ"
+    },
+    "shelf": {
+      "title": "การ์ดอวยพรปีใหม่ 2570 สำเร็จรูป 12 แบบ",
+      "note": "บนมือถือ กดค้างที่รูปเพื่อบันทึกได้เลย เมื่อเลือกการ์ด ใบนั้นจะขึ้นไปแสดงขนาดใหญ่ด้านบน แก้ข้อความหรือใส่ชื่อได้ ข้อความทุกใบเขียนถึงผู้ใหญ่",
+      "use": "เลือกการ์ดนี้",
+      "texts": "คำอวยพรปีใหม่ 36 แบบ",
+      "textsNote": "เมื่อใส่ในการ์ด รูปจะเปลี่ยนตามปีนักษัตรของคำอวยพรด้วย",
+      "put": "ใส่ในการ์ด"
     },
     "about": {
       "title": "ส่งการ์ดปีใหม่วันไหนดี",
