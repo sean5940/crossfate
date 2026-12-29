@@ -16,14 +16,14 @@ import { dateToolHref } from "@/lib/date-tools/entries";
 import { dateToolKey } from "./messages";
 import { Disclaimer } from "./result-parts";
 
-/** 좁은 폭에서 「손 없는 날」 이 두 줄로 갈리지 않게 묶는다. 제목에 그 말이 그대로 없으면 묶지 않는다. */
+/** 좁은 폭에서 「손 없는 날」 이 두 줄로 갈리지 않게 묶는다. 제목에 그 말이 그대로 없으면 묶지 않는다. 영어 이름은 폭 360 밑에서 카드보다 넓어 그때만 푼다. */
 function titleWithName(title: string, name: string): ReactNode {
   const at = title.indexOf(name);
   if (at === -1) return title;
   return (
     <>
       {title.slice(0, at)}
-      <span className="whitespace-nowrap">{name}</span>
+      <span className={name.length > 10 ? "min-[360px]:whitespace-nowrap" : "whitespace-nowrap"}>{name}</span>
       {title.slice(at + name.length)}
     </>
   );
