@@ -37,7 +37,7 @@
       "greetNote": "인사말 아래에 이 쪽 주소가 함께 가요.",
       "send": "보내기",
       "copy": "글 복사",
-      "copied": "글과 주소를 복사했어요",
+      "copied": "글과 주소를 복사했어요. 대화방에 붙여 넣으면 돼요.",
       "copyFailed": "복사하지 못했어요. 아래 글을 길게 눌러 복사해 주세요.",
       "samjaeLink": "삼재띠와 삼재 해 모두 보기"
     }
@@ -80,7 +80,7 @@
       "greetNote": "The link to this page goes along with the message.",
       "send": "Send",
       "copy": "Copy",
-      "copied": "Text and link copied",
+      "copied": "Text and link copied. Paste them into your chat.",
       "copyFailed": "Couldn't copy it. Press and hold the text below to copy.",
       "samjaeLink": "See all samjae signs and years"
     }
@@ -123,7 +123,7 @@
       "greetNote": "あいさつの下に、このページのリンクも入ります。",
       "send": "送る",
       "copy": "コピー",
-      "copied": "文とリンクをコピーしました",
+      "copied": "文とリンクをコピーしました。トークに貼り付けてください。",
       "copyFailed": "コピーできませんでした。下の文を長押ししてコピーしてください。",
       "samjaeLink": "三災の干支と年をすべて見る"
     }
@@ -166,7 +166,7 @@
       "greetNote": "祝福下面會附上這一頁的連結。",
       "send": "傳送",
       "copy": "複製文字",
-      "copied": "文字和連結都複製好了",
+      "copied": "文字和連結都複製好了，貼到聊天室就可以了。",
       "copyFailed": "沒辦法複製，請長按下面的文字來複製。",
       "samjaeLink": "看所有三災的生肖和年份"
     }
@@ -209,7 +209,7 @@
       "greetNote": "ลิงก์ของหน้านี้จะไปพร้อมกับคำอวยพร",
       "send": "ส่ง",
       "copy": "คัดลอกข้อความ",
-      "copied": "คัดลอกข้อความและลิงก์แล้ว",
+      "copied": "คัดลอกข้อความและลิงก์แล้ว เอาไปวางในแชตได้เลย",
       "copyFailed": "คัดลอกไม่ได้ กดค้างที่ข้อความด้านล่างเพื่อคัดลอก",
       "samjaeLink": "ดูปีนักษัตรและปีซัมแจทั้งหมด"
     }
@@ -252,7 +252,7 @@
       "greetNote": "Đường dẫn tới trang này sẽ đi kèm lời chúc.",
       "send": "Gửi",
       "copy": "Sao chép",
-      "copied": "Đã sao chép lời chúc và đường dẫn",
+      "copied": "Đã sao chép lời chúc và đường dẫn. Dán vào khung chat nhé.",
       "copyFailed": "Chưa sao chép được. Hãy nhấn giữ phần chữ bên dưới để sao chép.",
       "samjaeLink": "Xem các tuổi và năm tam tai"
     }

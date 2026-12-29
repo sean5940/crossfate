@@ -74,7 +74,7 @@
       "copyPrimary": "Copy result link",
       "copy": "Copy link",
       "note": "Shared links never include your birth date.",
-      "copied": "Link copied",
+      "copied": "Link copied. Paste it into your chat.",
       "copyFailed": "We couldn't copy the link. Press and hold the link below to copy it.",
       "ready": "The share window is ready"
     },
