@@ -9,7 +9,7 @@ import { josa } from "@/lib/sinsal/words";
 const WORDS = {
   share: "이 쪽 보내기",
   note: "뜻과 찾는 표가 있는 주소만 나가요. 내 결과는 담지 않아요.",
-  copied: "주소를 복사했어요.",
+  copied: "주소를 복사했어요. 대화방에 붙여 넣으면 돼요.",
   copyFailed: "복사하지 못했어요. 아래 글을 길게 눌러 복사해 주세요.",
 } as const;
 
