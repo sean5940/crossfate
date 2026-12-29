@@ -19,6 +19,8 @@ export interface PortonePayment {
   /** 결제 요청 때 실어 보낸 JSON 문자열. */
   customData?: string | null;
   paidAt?: string;
+  /** 결제가 실패한 까닭이다. `status` 가 FAILED 일 때 온다. */
+  failure?: { reason?: string; pgCode?: string; pgMessage?: string };
 }
 
 export interface VerifyContext {

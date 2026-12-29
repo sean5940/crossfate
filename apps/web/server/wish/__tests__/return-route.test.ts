@@ -16,6 +16,7 @@ vi.mock("@opennextjs/cloudflare", () => ({ getCloudflareContext: () => { throw n
 vi.mock("../get-wish-store", () => ({ getPaidWishStore: () => holder.store }));
 
 const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
 let store: PaidWishStore;
 
 beforeEach(async () => {
@@ -41,6 +42,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   logged.mockClear();
+  warned.mockClear();
 });
 
 async function back({ id = WISH.id, search = `?paymentId=${WISH.paymentId}`, answer = paidPayment() as PortonePayment | number, locale = "ko" } = {}) {
@@ -76,6 +78,16 @@ describe("소원지의 모바일 결제 복귀", () => {
   ])("%s 알맞은 화면으로 간다", async (_, answer, to, withCookie) => {
     const answered = await back({ answer });
     expect([answered.status, answered.to, answered.cookie !== null]).toEqual([303, to, withCookie]);
+  });
+
+  it.each([
+    ["&code=FAILURE_TYPE_PG&pgCode=V801&message=%EC%A7%80%EC%96%B4%EB%82%B8+%EA%B8%80", "FAILURE_TYPE_PG V801"],
+    ["&code=PAY_PROCESS_CANCELED", "PAY_PROCESS_CANCELED"],
+    ["", "코드 없음"],
+    ["&code=%0A%5Bwish%5D+%EA%B0%80%EC%A7%9C&pgCode=" + "9".repeat(41), "코드 없음"],
+  ])("결제하지 않고 돌아오면 주소의 코드만 남기고 나머지 글은 버린다(%s)", async (extra, codes) => {
+    expect((await back({ search: `?paymentId=${WISH.paymentId}${extra}`, answer: paidPayment({ status: "READY" }) })).to).toBe("/bell/wish?pay=stopped");
+    expect(warned.mock.calls).toEqual([["[wish] 결제 안 됨 pay-1: READY"], [`[wish] 결제하지 않고 돌아옴 pay-1: ${codes}`]]);
   });
 
   it("번호만 맞고 결제 번호가 틀리면 열쇠도 쿠키도 주지 않고 묻지도 않는다", async () => {

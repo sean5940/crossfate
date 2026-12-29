@@ -17,6 +17,12 @@ const STOPPED = "/bell/wish?pay=stopped";
 
 type ReturnDeps = Partial<Pick<WishSettleDeps, "store" | "now" | "fetchImpl">>;
 
+/** 결제창이 주소에 붙여 보낸 오류 코드다. 누구나 지어낼 수 있는 값이라 기록에만 쓰고 코드 꼴이 아니면 버린다. */
+function codesOf(params: URLSearchParams): string {
+  const codes = ["code", "pgCode"].map((name) => params.get(name) ?? "").filter((value) => /^[A-Za-z0-9_.-]{1,40}$/.test(value));
+  return codes.length === 0 ? "코드 없음" : codes.join(" ");
+}
+
 function go(location: string, cookie: string | null = null): Response {
   const headers = new Headers({ Location: location, "cache-control": "no-store" });
   if (cookie !== null) headers.set("Set-Cookie", cookie);
@@ -24,7 +30,8 @@ function go(location: string, cookie: string | null = null): Response {
 }
 
 export async function handleWishReturn(request: Request, id: string, { store, now = new Date(), fetchImpl }: ReturnDeps = {}): Promise<Response> {
-  const paymentId = new URL(request.url).searchParams.get("paymentId") ?? "";
+  const { searchParams } = new URL(request.url);
+  const paymentId = searchParams.get("paymentId") ?? "";
   if (!PAYMENT_ID_PATTERN.test(paymentId)) return go(WAITING);
 
   let wish: WishRecord | null = null;
@@ -40,7 +47,10 @@ export async function handleWishReturn(request: Request, id: string, { store, no
     // 주소에 `code` 가 붙어 와도 돈이 나갔을 수 있다. 먼저 포트원에 묻는다.
     const settled = await confirmWish({ paymentId }, { store: wishes, config, now, fetchImpl });
     if (settled.kind === "hung") return await mine();
-    if (settled.kind === "not_paid") return go(STOPPED);
+    if (settled.kind === "not_paid") {
+      console.warn(`[wish] 결제하지 않고 돌아옴 ${paymentId}: ${codesOf(searchParams)}`);
+      return go(STOPPED);
+    }
     if (settled.kind === "refused") {
       console.error(`[wish] 결제 복귀 거절 ${paymentId}: ${settled.code}`);
       return go(WAITING);

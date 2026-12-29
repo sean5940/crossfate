@@ -98,6 +98,7 @@ it.each(METHODS)("%s 만 실패해도 로그에 글과 열쇠가 없다", async 
 
 it.each<[string, PortonePayment | number]>([
   ["조회 실패", 503],
+  ["거절된 카드", paidPayment({ status: "FAILED", failure: { pgCode: "R001", pgMessage: "한도 초과" } })],
   ["금액 다름", paidPayment({ amount: { total: 900, paid: 900, cancelled: 0 } })],
   ["늦게 낸 돈", paidPayment({ paidAt: "2027-02-16T00:00:00+09:00" })],
 ])("%s 의 로그에도 글과 열쇠가 없다", async (_, answer) => {

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
 
@@ -8,6 +8,9 @@ import { createMemoryPaidWishStore } from "../memory-wish-store";
 import { confirmWish, settleWishPayment } from "../settle";
 import type { PaidWishStore } from "../wish-store";
 import { OWN, READY, WISH, depsOf, minutes, paidPayment, startWish } from "./support";
+
+const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+beforeEach(() => warned.mockClear());
 
 const HUNG = { kind: "hung", key: WISH.key };
 const at = (time: string) => new Date(`${time}+09:00`);
@@ -47,6 +50,26 @@ describe.each<[string, () => PaidWishStore]>([
     await startWish(store);
     expect(await confirmWish(WISH, depsOf(store, paidPayment({ status })))).toEqual({ kind });
     expect(await store.findById(WISH.id)).toMatchObject({ purchase: null, hungAt: null });
+  });
+
+  it.each<[string, Parameters<typeof depsOf>[1], string]>([
+    ["카드가 거절되면 결제대행사의 코드와 글을", paidPayment({ status: "FAILED", failure: { reason: "승인 실패", pgCode: "R001", pgMessage: "한도 초과" } }), "FAILED R001 한도 초과"],
+    ["결제대행사의 글이 없으면 포트원의 글을", paidPayment({ status: "FAILED", failure: { reason: "승인 실패" } }), "FAILED 승인 실패"],
+    ["까닭이 비어 있으면 상태만", paidPayment({ status: "FAILED", failure: {} }), "FAILED"],
+    ["결제창만 열었으면 상태만", paidPayment({ status: "READY" }), "READY"],
+    ["포트원이 모르는 결제면 그렇다고", 404, "포트원에 없는 결제"],
+  ])("%s 기록에 남긴다", async (_, answer, why) => {
+    await startWish(store);
+    await confirmWish(WISH, depsOf(store, answer));
+    expect(warned.mock.calls).toEqual([[`[wish] 결제 안 됨 pay-1: ${why}`]]);
+  });
+
+  it("결제됐거나 아직 모르면 안 됐다고 남기지 않는다", async () => {
+    await startWish(store);
+    await confirmWish(WISH, depsOf(store, 503));
+    await confirmWish(WISH, depsOf(store, paidPayment({ status: "PAY_PENDING" })));
+    await confirmWish(WISH, depsOf(store));
+    expect(warned).not.toHaveBeenCalled();
   });
 
   it("다른 결제의 답이 오면 받지 않는다", async () => {
