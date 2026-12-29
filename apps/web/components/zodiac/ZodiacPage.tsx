@@ -9,11 +9,13 @@ import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KR_SE
 import { HangulText } from "@/components/ui/HangulText";
 import { HeadingText } from "@/components/ui/HeadingText";
 import { Patch } from "@/components/ui/Patch";
+import { carefulYearCopy } from "@/content/careful-year";
 import { zodiacCopy, type ZodiacCopy } from "@/content/zodiac";
 import { isGanjiLocale } from "@/i18n/ganji-locales";
 import { publicPath } from "@/i18n/public-path";
 import type { ZodiacLocale } from "@/i18n/zodiac-locales";
 import { AGE_PATH, SAMJAE_PATH, yearInfoPath } from "@/lib/birth-year/years";
+import { CAREFUL_YEAR_PATH } from "@/lib/careful-year/paths";
 import { GANJI_PATH, GANJI_YEARS_ID } from "@/lib/ganji/paths";
 import { posterPdfPath, posterPngPath, POSTER_SIZE, ZODIAC_PATH } from "@/lib/zodiac/paths";
 import { NEWYEAR_TARGET_YEAR } from "@/server/newyear/constants";
@@ -500,11 +502,12 @@ const FOREIGN_ORDER: readonly PartName[] = ["finder", "abroad", "chant", "word",
 const KOREAN_ORDER: readonly PartName[] = ["finder", "chant", "wheel", "table", "sixty", "colors", "word", "tale", "stone", "abroad", "print"];
 
 /** 나이표와 삼재는 한국어에만 있다. 글이 빈 길은 그 언어에 없는 쪽이다. */
-function moreLinks({ more }: ZodiacCopy): readonly MoreLink[] {
+function moreLinks(locale: ZodiacLocale, { more }: ZodiacCopy): readonly MoreLink[] {
   return [
     { key: "year", href: yearInfoPath(NEWYEAR_TARGET_YEAR), label: more.year },
     { key: "age", href: AGE_PATH, label: more.age },
     { key: "samjae", href: SAMJAE_PATH, label: more.samjae },
+    { key: "careful_year", href: CAREFUL_YEAR_PATH, label: carefulYearCopy(locale).entry },
     { key: "manse", href: "/manse", label: more.manse },
   ].filter(({ label }) => label !== "");
 }
@@ -519,7 +522,7 @@ export function ZodiacPage({ locale, now }: { locale: ZodiacLocale; now: Date })
           const Part = PARTS[name];
           return <Part key={name} {...part} />;
         })}
-        <MoreLinks locale={locale} title={part.copy.more.title} uxKey={key} first={{ key: "ddi", href: "/newyear/ddi", label: part.copy.more.ddi }} rest={moreLinks(part.copy)} />
+        <MoreLinks locale={locale} title={part.copy.more.title} uxKey={key} first={{ key: "ddi", href: "/newyear/ddi", label: part.copy.more.ddi }} rest={moreLinks(locale, part.copy)} />
         <Basis {...part} />
       </div>
     </BirthYearFrame>

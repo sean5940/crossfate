@@ -16,6 +16,7 @@ import { typeNames } from "@crossfate/narrate";
 import { dateWords } from "@/components/date-tools/messages";
 import { omikujiForeignCopy } from "@/components/omikuji/copy-by-locale";
 import { calendarCopy } from "@/content/calendar";
+import { carefulYearCopy } from "@/content/careful-year";
 import { dateToolCopy, type DateToolCopy } from "@/content/date-tools";
 import { STEM_ELEMENT, stemIdOf, type Stem } from "@/content/date-tools/codes";
 import { manseDayCopy } from "@/content/date-tools/manse/day";
@@ -40,6 +41,7 @@ import type { TypePageLocale } from "@/content/type-pages/locales";
 import { zodiacMatchUi } from "@/content/zodiac-match";
 import { zodiacCopy } from "@/content/zodiac";
 import { isAbroadYear, isAbroadYearLocale, isBirthYearLocale, type BirthYearLocale } from "@/i18n/birth-year-locales";
+import { isCarefulYearLocale } from "@/i18n/careful-year-locales";
 import { isAppLocale, type AppLocale } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { friendBoardCopy, hasFriendBoardCopy } from "@/i18n/friend-board";
@@ -223,6 +225,10 @@ const CARD_OF_KIND: Readonly<Record<PublicPageKind, CardOf>> = {
   zodiac: (page, locale) => {
     if (!isZodiacLocale(locale)) throw new Error(`${locale} 의 띠 순서 글이 없습니다`);
     return { file: fileOf(page), ...zodiacCopy(locale).share, art: { kind: "ddi", slugs: ["rat", "ox", "tiger"] } };
+  },
+  careful_year: (page, locale) => {
+    if (!isCarefulYearLocale(locale)) throw new Error(`${locale} 의 조심하는 해 글이 없습니다`);
+    return { file: fileOf(page), ...carefulYearCopy(locale).share, art: { kind: "ddi", slugs: ["goat", "ox", "dog"] } };
   },
   samjae: (page, locale) => ({
     file: fileOf(page),

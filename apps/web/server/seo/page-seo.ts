@@ -28,6 +28,7 @@ import { pairCopy } from "@/content/pair-match";
 import { nameMatchCopy } from "@/content/name-match";
 import { isTypePageLocale } from "@/content/type-pages/locales";
 import { whatToCallCopy } from "@/content/what-to-call";
+import { carefulYearCopy } from "@/content/careful-year";
 import { zodiacMatchUi } from "@/content/zodiac-match";
 import { zodiacCopy } from "@/content/zodiac";
 import { isBellLocale } from "@/i18n/bell-locales";
@@ -48,6 +49,7 @@ import { isMethodLocale } from "@/i18n/method-locales";
 import { isNameMatchLocale } from "@/i18n/name-match-locales";
 import { fmt } from "@/i18n/format";
 import { isSinsalLocale } from "@/i18n/sinsal-locales";
+import { isCarefulYearLocale } from "@/i18n/careful-year-locales";
 import { isZodiacMatchLocale } from "@/i18n/zodiac-match-locales";
 import { isZodiacLocale } from "@/i18n/zodiac-locales";
 import { isTojeongLocale } from "@/i18n/tojeong-locales";
@@ -76,13 +78,14 @@ import { jeolgiSeo } from "@/server/jeolgi/seo";
 import { newyearDdiName } from "@/server/newyear/ddi-names";
 import { ddiStoryCopy } from "@/server/newyear/ddi-story";
 import { greetingTime } from "@/server/newyear/greeting-season";
-import { localClash } from "@/server/newyear/local-clash";
+import { clashOf, localClash } from "@/server/newyear/local-clash";
 import { newyearSeoCopy, type NewyearSeoCopy } from "@/server/newyear/seo-copy";
 import { shownYear } from "@/server/newyear/shown-year";
 import { isOmikujiLocale } from "@/server/omikuji/paths";
 import { typePageTitle } from "@/server/type-pages/type-page-content";
 import { TYPE_PAGE_PACKS } from "@/server/type-pages/type-page-packs";
 import { hwangapClock } from "@/server/hwangap/view";
+import { carefulYearSeo } from "@/server/careful-year/view";
 import { signHeadText } from "@/server/zodiac-match/names";
 
 import type { SiteLocale } from "./locales";
@@ -172,6 +175,7 @@ export function publicPageListName(page: PublicPage, locale: SiteLocale): string
   if (page.kind === "newyear_greetings" || page.kind === "hwangap" || page.kind === "daeboreum" || page.kind === "seollal" || page.kind === "yut") return publicPageHeading(page, locale);
   if (page.kind === "jeolgi" && isJeolgiLocale(locale)) return jeolgiTexts(locale).listName;
   if (page.kind === "ipchun") return IPCHUN_TEXTS.listName;
+  if (page.kind === "careful_year" && isCarefulYearLocale(locale)) return carefulYearCopy(locale).name;
   if (isBirthYearLocale(locale)) {
     const { age, samjae } = birthYearPack(locale).copy;
     if (page.kind === "age") return age.title;
@@ -262,6 +266,9 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale, now: Date 
     case "zodiac":
       if (!isZodiacLocale(locale)) throw missing(page, locale);
       return withBrand(zodiacCopy(locale).seo.title, locale);
+    case "careful_year":
+      if (!isCarefulYearLocale(locale)) throw missing(page, locale);
+      return withBrand(carefulYearSeo(locale, now).title, locale);
     case "korean_name":
       if (!isKoreanNameIndexedLocale(locale)) throw missing(page, locale);
       return withBrand(koreanNameCopy(locale).seo.title, locale);
@@ -343,7 +350,8 @@ function newyearSeo(key: Exclude<keyof NewyearSeoCopy, "ddiClear">, locale: Newy
     values.years = years.join(YEAR_JOINERS[locale] ?? "·");
     values.from = String(years[0]);
     values.to = String(years.at(-1));
-    values.clash = localClash(locale)?.signs.find((sign) => sign.slug === slug)?.name ?? seo.ddiClear ?? "";
+    const clash = localClash(locale);
+    values.clash = (clash === null ? null : clashOf(clash, slug)?.name) ?? seo.ddiClear ?? "";
   }
   return fillCopy(seo[key], values);
 }
@@ -456,6 +464,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale, now: Dat
     case "zodiac":
       if (!isZodiacLocale(locale)) throw missing(page, locale);
       return zodiacCopy(locale).order.title;
+    case "careful_year":
+      if (!isCarefulYearLocale(locale)) throw missing(page, locale);
+      return carefulYearSeo(locale, now).heading;
     case "korean_name":
       if (!isKoreanNameIndexedLocale(locale)) throw missing(page, locale);
       return koreanNameCopy(locale).page.title;

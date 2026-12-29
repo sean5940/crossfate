@@ -5,11 +5,13 @@ import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL } from "@/components/newyear/kr-ui";
 import { kitAlt } from "@/components/newyear/newyear-copy";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
+import { carefulYearCopy } from "@/content/careful-year";
 import { zodiacCopy } from "@/content/zodiac";
 import { tojeongCopy } from "@/content/tojeong";
 import type { BirthYearLocale } from "@/i18n/birth-year-locales";
 import { fmt } from "@/i18n/format";
 import { AGE_PATH, nearestYearInfo, SAMJAE_PATH, yearInfoPath } from "@/lib/birth-year/years";
+import { CAREFUL_YEAR_PATH } from "@/lib/careful-year/paths";
 import { ZODIAC_PATH } from "@/lib/zodiac/paths";
 import { birthYearPack } from "@/server/birth-year/packs";
 import { samjaeView, signFacts, turnTable } from "@/server/birth-year/view";
@@ -173,6 +175,7 @@ export function SamjaeSheet({ locale, now }: { locale: BirthYearLocale; now: Dat
         uxKey={key}
         first={{ key: "newyear", href: "/newyear", label: fmt(copy.nav.newyear, { year: NEWYEAR_TARGET_YEAR }) }}
         rest={[
+          { key: "careful_year", href: CAREFUL_YEAR_PATH, label: carefulYearCopy(locale).entry },
           { key: "ddi_index", href: "/newyear/ddi", label: ddiStoryCopy(locale).hub.title },
           { key: "tojeong", href: TOJEONG_PATH, label: tojeongCopy(locale).entry },
           { key: "year", href: yearInfoPath(yearInfo), label: fmt(copy.nav.year, { year: yearInfo }) },

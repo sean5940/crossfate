@@ -2,6 +2,7 @@
 import type { JSX } from "react";
 
 import { DdiSoban, DdiTieLegend } from "@/components/newyear/DdiSoban";
+import { CarefulYearEntry } from "@/components/careful-year/CarefulYearEntry";
 import { GreetingsLink } from "@/components/newyear/GreetingsLink";
 import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KR_PRIMARY_BUTTON, KrPiece } from "@/components/newyear/kr-ui";
@@ -19,6 +20,7 @@ import type { NewyearLocale } from "@/i18n/newyear-locales";
 import { DDI_SLUGS, ddiBirthYears, NEWYEAR_TARGET_YEAR, targetYearStage, type DdiSlug } from "@/server/newyear/constants";
 import { ddiHubUpdated, ddiStoryCopy, updatedText, type DdiStory } from "@/server/newyear/ddi-story";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
+import { localClash } from "@/server/newyear/local-clash";
 import { newyearDdiPagePath, newyearInputPath } from "@/server/newyear/paths";
 import { shownYear } from "@/server/newyear/shown-year";
 import { newyearTexts } from "@/server/newyear/texts";
@@ -106,6 +108,8 @@ export function NewyearDdiHub({ locale, stories, now }: { locale: NewyearLocale;
       <NewyearCardLink locale={locale} uxKey="ux.newyear_ddi.02.card" className="mt-0.5 min-[1100px]:max-w-[936px]" />
       <GreetingsLink locale={locale} now={now} uxKey="ux.newyear_ddi.02.greetings" className="mt-0.5 min-[1100px]:max-w-[936px]" />
       <ZodiacEntry locale={locale} uxKey="ux.newyear_ddi.02.zodiac" className="mt-0.5 min-[1100px]:max-w-[936px]" />
+      {/* 네 띠를 따로 세는 언어는 그 조각이 이미 그리로 보낸다. */}
+      {localClash(locale) === null ? <CarefulYearEntry locale={locale} uxKey="ux.newyear_ddi.02.careful_year" className="mt-0.5 min-[1100px]:max-w-[936px]" /> : null}
       <TojeongLink locale={locale} uxKey="ux.newyear_ddi.02.tojeong" className="mt-0.5 min-[1100px]:max-w-[936px]" />
 
       <footer className="mt-0.5 min-[1100px]:max-w-[936px]">

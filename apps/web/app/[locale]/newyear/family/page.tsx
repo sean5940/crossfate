@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { CarefulYearLink } from "@/components/careful-year/CarefulYearEntry";
 import { newyearPageLocale } from "@/components/newyear/newyear-page";
 import { KR_BRAND, KR_CAPTION, KR_LABEL, KR_SECONDARY_BUTTON, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { kitAlt, newyearCopy, newyearDdiCopy, newyearFamilyCopy } from "@/components/newyear/newyear-copy";
@@ -70,6 +71,7 @@ export default async function NewyearFamilyPage({ params }: { params: Params }) 
               <li data-ux-key={uxKey("birth_note")}>{ddi.birthNote}</li>
               <li>{ddi.samjaeNote}</li>
             </ul>
+            <CarefulYearLink locale={locale} uxKey={uxKey("careful_year")} className="mt-1" />
             <p className={`${KR_CAPTION} mt-3`}>{disclaimer}</p>
           </KrPiece>
           <KrPiece tone="ssuk">

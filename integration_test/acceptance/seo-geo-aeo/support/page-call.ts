@@ -53,6 +53,7 @@ const SEGMENT_PAGES: Record<string, { dir: string; param?: string }> = {
   age: { dir: "age" },
   samjae: { dir: "samjae" },
   zodiac: { dir: "zodiac" },
+  "careful-year": { dir: "careful-year" },
   year: { dir: "year/[year]", param: "year" },
 };
 

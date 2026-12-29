@@ -12,12 +12,14 @@ import { bellCopy } from "@/content/bell";
 import { calendarCopy } from "@/content/calendar";
 import { KOREAN_NAME_ENTRY } from "@/content/korean-name/entry";
 import { greetingsCopy } from "@/content/newyear-greetings";
+import { carefulYearCopy } from "@/content/careful-year";
 import { zodiacCopy } from "@/content/zodiac";
 import { tojeongCopy } from "@/content/tojeong";
 import type { AbroadYear, AbroadYearLocale } from "@/i18n/birth-year-locales";
 import { isKoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { publicPath } from "@/i18n/public-path";
 import { abroadYearShareUrl, yearInfoPath } from "@/lib/birth-year/years";
+import { CAREFUL_YEAR_PATH } from "@/lib/careful-year/paths";
 import { ZODIAC_PATH } from "@/lib/zodiac/paths";
 import { CALENDAR_PATH } from "@/lib/calendar/paths";
 import { KOREAN_NAME_PATH } from "@/lib/korean-name/paths";
@@ -235,6 +237,7 @@ export function AbroadYearSheet({ locale, year, now }: { locale: AbroadYearLocal
           { key: "ddi_before", href: `/newyear/ddi/${ddiSlugOf(view.previousBranch)}`, label: copy.nav.horse },
           { key: "ddi_index", href: "/newyear/ddi", label: ddiStoryCopy(locale).hub.title },
           { key: "zodiac", href: ZODIAC_PATH, label: zodiacCopy(locale).entry },
+          { key: "careful_year", href: CAREFUL_YEAR_PATH, label: carefulYearCopy(locale).entry },
           { key: "tojeong", href: TOJEONG_PATH, label: tojeongCopy(locale).entry },
           { key: "birth", href: "/birth", label: copy.nav.birth },
           ...(isKoreanNameIndexedLocale(locale) ? [{ key: "korean_name", href: KOREAN_NAME_PATH, label: KOREAN_NAME_ENTRY[locale].name }] : []),

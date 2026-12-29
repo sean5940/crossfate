@@ -1,6 +1,7 @@
 /** 대만과 태국이 새해에 따로 세는 네 띠다. 그런 셈이 없는 언어에서는 아무것도 그리지 않는다. */
 import type { JSX } from "react";
 
+import { CarefulYearLink } from "@/components/careful-year/CarefulYearEntry";
 import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_HEADLINE, KR_LABEL, KrPiece } from "@/components/newyear/kr-ui";
 import { fillCopy, kitAlt, newyearCopy } from "@/components/newyear/newyear-copy";
@@ -9,12 +10,14 @@ import { Link } from "@/components/ui/Link";
 import type { NewyearLocale } from "@/i18n/newyear-locales";
 import { DDI_SLUGS, ddiBirthYears, ddiSlugOf } from "@/server/newyear/constants";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
-import { localClash } from "@/server/newyear/local-clash";
+import { clashOf, localClash } from "@/server/newyear/local-clash";
 import { newyearDdiPagePath } from "@/server/newyear/paths";
 import { shownYear } from "@/server/newyear/shown-year";
 import { newyearTexts } from "@/server/newyear/texts";
 
 const TAG = `${KR_LABEL} inline-block bg-(--kr-jjok) font-bold! text-(--kr-mosi) dark:bg-(--kr-jagae) dark:text-(--kr-ottchil)`;
+/** 일부에서만 넣는 띠의 이름표는 속을 비운다. */
+const HOLLOW_TAG = `${KR_LABEL} inline-block border border-(--kr-text) font-bold!`;
 
 /** 모음 쪽의 조각이다. 네 띠를 한자리에서 보이고 저마다의 쪽으로 잇는다. */
 export function LocalClashHub({ locale, className }: { locale: NewyearLocale; className?: string }): JSX.Element | null {
@@ -54,10 +57,16 @@ export function LocalClashHub({ locale, className }: { locale: NewyearLocale; cl
           );
         })}
       </ul>
+      {clash.others.map(({ slug, text }) => (
+        <p key={slug} className={`${KR_LABEL} border-t border-(--kr-seam-line) py-3`}>
+          {text}
+        </p>
+      ))}
       <p className={`${KR_LABEL} border-t border-(--kr-seam-line) pt-3`}>{clash.note}</p>
       <p className={`${KR_LABEL} mt-2`}>
         <HeadingText text={clash.korea} locale={locale} />
       </p>
+      <CarefulYearLink locale={locale} uxKey="ux.newyear_ddi.02.careful_year" className="mt-1" />
     </KrPiece>
   );
 }
@@ -66,25 +75,27 @@ export function LocalClashHub({ locale, className }: { locale: NewyearLocale; cl
 export function localClashAnswer(locale: NewyearLocale, branch: number): string | null {
   const clash = localClash(locale);
   if (clash === null) return null;
-  const sign = clash.signs.find(({ slug }) => slug === ddiSlugOf(branch));
-  return sign === undefined ? clash.clear : fillCopy(clash.answer, { name: sign.name });
+  const sign = clashOf(clash, ddiSlugOf(branch));
+  if (sign === null) return clash.clear;
+  return sign.usual ? fillCopy(clash.answer, { name: sign.name }) : sign.name;
 }
 
-/** 낱쪽의 풀이 조각이다. 네 띠가 아니면 아니라고 적는다. */
+/** 낱쪽의 풀이 조각이다. 네 띠가 아니면 아니라고, 넣는 곳도 있는 띠면 그렇다고 적는다. */
 export function LocalClashPiece({ locale, branch, className }: { locale: NewyearLocale; branch: number; className?: string }): JSX.Element | null {
   const clash = localClash(locale);
   if (clash === null) return null;
-  const sign = clash.signs.find(({ slug }) => slug === ddiSlugOf(branch));
+  const sign = clashOf(clash, ddiSlugOf(branch));
   return (
     <KrPiece className={className}>
       <h2 className={KR_BRAND}>{clash.title}</h2>
       <p className="mt-2">
-        <span data-ux-key="ux.newyear_ddi.01.local_clash" className={`${TAG} px-3 py-1`}>
+        <span data-ux-key="ux.newyear_ddi.01.local_clash" className={`${sign?.usual === false ? HOLLOW_TAG : TAG} px-3 py-1`}>
           {sign?.name ?? clash.clear}
         </span>
       </p>
       <p className={`${KR_LABEL} mt-2`}>{sign?.text ?? fillCopy(clash.clearText, { name: newyearTexts(locale).ddiName(branch) })}</p>
-      {sign === undefined ? null : <p className={`${KR_LABEL} mt-2`}>{clash.note}</p>}
+      {sign === null ? null : <p className={`${KR_LABEL} mt-2`}>{clash.note}</p>}
+      <CarefulYearLink locale={locale} uxKey="ux.newyear_ddi.01.careful_year" className="mt-1" />
     </KrPiece>
   );
 }

@@ -5,6 +5,7 @@
 import { isTypePageLocale } from "../content/type-pages/locales";
 import { isGuideLang } from "../server/guides/guide-types";
 import { isBellLocale } from "./bell-locales";
+import { isCarefulYearLocale } from "./careful-year-locales";
 import { BIRTH_YEAR_SECTIONS, isBirthYearLocale, yearInfoLocales } from "./birth-year-locales";
 import { DAEBOREUM_LOCALES, isDaeboreumLocale } from "./daeboreum-locales";
 import { isFortuneCalendarLocale } from "./fortune-calendar-locales";
@@ -64,7 +65,7 @@ const KOREAN_ENGLISH_SECTIONS: ReadonlySet<string> = new Set(["legal"]);
 
 /**
  * 언어 접두어를 뗀 경로와 방문자가 고른 언어를 받는다. 참이면 그 언어 화면이 없어 영어 화면을 보인다.
- * 해설 글(`GUIDE_LANGS`), 신년 운세(`NEWYEAR_LOCALES`), 새해 연하장(`NEWYEAR_CARD_LOCALES`), 연말·새해 인사말(`NEWYEAR_GREETINGS_LOCALES`), 토정비결 조견표(`TOJEONG_LOCALES`), 산통 뽑기(`SANTONG_LOCALES`), 제야의 종(`BELL_LOCALES`), 한국 이름(`KOREAN_NAME_LOCALES`), 서로 부르는 말(`WHAT_TO_CALL_LOCALES`), 사주 계산 방법(`METHOD_LOCALES`), 음력 변환(`LUNAR_LOCALES`), 띠 순서(`ZODIAC_LOCALES`), 유형 목록(`TYPE_PAGE_LOCALES`)은
+ * 해설 글(`GUIDE_LANGS`), 신년 운세(`NEWYEAR_LOCALES`), 새해 연하장(`NEWYEAR_CARD_LOCALES`), 연말·새해 인사말(`NEWYEAR_GREETINGS_LOCALES`), 토정비결 조견표(`TOJEONG_LOCALES`), 산통 뽑기(`SANTONG_LOCALES`), 제야의 종(`BELL_LOCALES`), 한국 이름(`KOREAN_NAME_LOCALES`), 서로 부르는 말(`WHAT_TO_CALL_LOCALES`), 사주 계산 방법(`METHOD_LOCALES`), 음력 변환(`LUNAR_LOCALES`), 띠 순서(`ZODIAC_LOCALES`), 네 나라의 조심하는 해(`CAREFUL_YEAR_LOCALES`), 유형 목록(`TYPE_PAGE_LOCALES`)은
  * 번역을 마친 언어마다 자기 화면이 있다. 유형 소개(`/type/<이름>`)는 모든 언어에 있다.
  */
 export function koreanEnglishPage(pathname: string, locale: string): boolean {
@@ -79,6 +80,7 @@ export function koreanEnglishPage(pathname: string, locale: string): boolean {
   if (segments[0] === "bell") return !isBellLocale(locale);
   if (segments[0] === "lunar") return !isLunarLocale(locale);
   if (segments[0] === "zodiac") return !isZodiacLocale(locale);
+  if (segments[0] === "careful-year") return !isCarefulYearLocale(locale);
   if (segments[0] === "korean-name") return segments[1] === "how" ? !isKoreanNameIndexedLocale(locale) : !isKoreanNameLocale(locale);
   if (segments[0] === "what-to-call") return !isWhatToCallLocale(locale);
   if (segments[0] === "zodiac-match") return !koreanOnlyPage(pathname, locale) && !isZodiacMatchLocale(locale);

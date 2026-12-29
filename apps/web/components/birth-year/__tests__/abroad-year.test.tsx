@@ -200,7 +200,7 @@ describe("화면의 글", () => {
     for (const locale of ABROAD_YEAR_LOCALES) {
       const { container } = render(wrap(locale, await YearInfoPage(props(locale))));
       const hrefs = [...container.querySelectorAll('main nav[aria-labelledby="birth-year-more"] a')].map((a) => a.getAttribute("href") ?? "");
-      expect(hrefs).toHaveLength(11);
+      expect(hrefs).toHaveLength(12);
       expect(hrefs[1]).toBe(`/${locale}/newyear/greetings`);
       for (const href of hrefs) expect(hasLocaleRoute(locale, href.replace(`/${locale}`, "")), href).toBe(true);
       cleanup();

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { NewyearBirthYearLinks } from "@/components/birth-year/NewyearBirthYear";
+import { CarefulYearLink } from "@/components/careful-year/CarefulYearEntry";
 import { KitFigure } from "@/components/newyear/KitFigure";
 import {
   KR_BODY,
@@ -35,6 +36,7 @@ import {
 } from "@/server/newyear/constants";
 import { DDI_STORY_UPDATED, ddiStoryCopy, joinSentences, updatedText, type DdiStory } from "@/server/newyear/ddi-story";
 import { kitAssetOfBranch } from "@/server/newyear/kit-names";
+import { localClash } from "@/server/newyear/local-clash";
 import { newyearCardPath, newyearDdiPagePath } from "@/server/newyear/paths";
 import { besideYear, shownYear } from "@/server/newyear/shown-year";
 import { newyearTexts, type NewyearLocale } from "@/server/newyear/texts";
@@ -84,6 +86,8 @@ export function NewyearDdiSheet({ locale, slug, story = null }: { locale: Newyea
         >
           {ddiStoryCopy(locale).story.samjaeLink}
         </Link>
+      ) : localClash(locale) === null ? (
+        <CarefulYearLink locale={locale} uxKey="ux.newyear_ddi.01.careful_year" className="mt-1" />
       ) : null}
     </KrPiece>
   );
