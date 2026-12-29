@@ -11,8 +11,11 @@ export function koreanNameHref(locale: KoreanNameLocale): string {
   return publicPath(locale, KOREAN_NAME_PATH);
 }
 
+/** 주소에 싣는 값이다. */
+export const nameCardParams = (id: number, shape: CardShape): Readonly<Record<string, string>> => ({ n: String(id), c: String(CARD_SHAPES.indexOf(shape) + 1) });
+
 export function nameCardHref(locale: KoreanNameLocale, id: number, shape: CardShape): string {
-  return `${koreanNameHref(locale)}?n=${id}&c=${CARD_SHAPES.indexOf(shape) + 1}`;
+  return `${koreanNameHref(locale)}?${new URLSearchParams(nameCardParams(id, shape))}`;
 }
 
 export interface SentCard {

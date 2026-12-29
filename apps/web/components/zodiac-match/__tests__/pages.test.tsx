@@ -63,6 +63,14 @@ describe.each(ZODIAC_MATCH_LOCALES)("%s 띠 궁합", (locale) => {
     }
   });
 
+  it("두 띠를 담은 주소는 화면 글에 걸지 않는다", async () => {
+    const pages = [await MatchHub({ locale, sent: null }), ...(await Promise.all(DDI_SLUGS.map((slug) => SignSheet({ locale, slug }))))];
+    for (const page of pages) expect(renderToStaticMarkup(page)).not.toMatch(/<a\b[^>]*\shref="\/[^"]*\?/);
+    const send = renderToStaticMarkup(await SignSheet({ locale, slug: "ox" })).match(/<a [^>]*data-ux-key="[^"]*\.send"[^>]*>/g) ?? [];
+    expect(send).toHaveLength(DDI_SLUGS.length);
+    for (const link of send) expect(link).toContain(`href="${zodiacMatchHref(locale)}"`);
+  });
+
   it("받은 짝의 주소는 색인하지 않고 대표 주소가 허브다", async () => {
     const hub = await zodiacMatchMetadata(null, locale);
     const sent = await sentPairMetadata({ a: 5, b: 8 }, locale);

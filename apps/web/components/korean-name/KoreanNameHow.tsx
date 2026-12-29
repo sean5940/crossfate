@@ -10,6 +10,7 @@ import { frameCopy } from "@/components/ui/frame-copy";
 import { Link } from "@/components/ui/Link";
 import { PageFrame } from "@/components/ui/PageFrame";
 import { Patch, PatchGrid } from "@/components/ui/Patch";
+import { QueryLink } from "@/components/ui/QueryLink";
 import { dateToolScreenCopy } from "@/content/date-tools";
 import { ELEMENTS } from "@/content/date-tools/codes";
 import { koreanNameHowCopy, koreanNameTexts } from "@/content/korean-name";
@@ -18,7 +19,7 @@ import { fmt } from "@/i18n/format";
 import type { KoreanNameIndexedLocale } from "@/i18n/korean-name-locales";
 import { publicPath } from "@/i18n/public-path";
 import { isWhatToCallLocale } from "@/i18n/what-to-call-locales";
-import { koreanNameHref, nameCardHref } from "@/lib/korean-name/address";
+import { koreanNameHref, nameCardParams } from "@/lib/korean-name/address";
 import { meaningOf, soundOf } from "@/lib/korean-name/card-name";
 import { CALLED_NAMES, GENERATIONS, NAME_RADICALS, SAME_SOUND_NAMES } from "@/lib/korean-name/how";
 import { nameJoins } from "@/lib/korean-name/joins";
@@ -95,16 +96,15 @@ export function KoreanNameHow({ locale }: { locale: KoreanNameIndexedLocale }): 
                   </span>
                   <span className={`${KR_CAPTION} min-[600px]:text-[16px] min-[600px]:leading-[24px]`}>{meaningOf(name, texts)}</span>
                 </span>
-                <Link
-                  href={nameCardHref(locale, name.id, "dojang")}
-                  prefetch={false}
-                  rel="nofollow"
+                <QueryLink
+                  page={koreanNameHref(locale)}
+                  params={nameCardParams(name.id, "dojang")}
                   data-ux-key={key("same_card")}
                   aria-label={`${same.open}${label}${meaningOf(name, texts)}`}
                   className={`${KR_CAPTION} flex min-h-12 items-center justify-center px-1 pb-1 text-center font-bold underline underline-offset-4`}
                 >
                   {same.open}
-                </Link>
+                </QueryLink>
               </li>
             ))}
           </ul>
