@@ -4,9 +4,10 @@
  * 새해 연하장이다. 고른 띠와 적은 글이 카드에 바로 나타난다.
  * 적은 글과 이름은 이 기기 밖으로 보내지 않는다. 주소에도 분석 이벤트에도 싣지 않는다.
  */
-import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type JSX, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type JSX, type ReactNode } from "react";
 
 import { CardArt } from "@/components/newyear/CardArt";
+import { CardShelf } from "@/components/newyear/CardShelf";
 import { KitFigure } from "@/components/newyear/KitFigure";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_LABEL, KR_PRIMARY_BUTTON, KR_SECONDARY_BUTTON, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { HeadingText } from "@/components/ui/HeadingText";
@@ -47,6 +48,17 @@ type Notice = "shared" | "sent" | "uncopied" | "saved" | "copied" | "copy_failed
 
 /** 누른 단추가 있던 곳이다. 안내는 누른 단추 가까이에 보인다. */
 type Place = "card" | "form";
+
+/** `draft` 는 고쳐 쓰는 글이고 null 이면 준비된 인사말을 쓴다. `kept` 는 그 앞에 쓰던 글이라 되돌릴 수 있다. */
+interface Writing {
+  draft: string | null;
+  kept: string | null;
+}
+
+const written = (draft: string | null) => (draft === null || draft.trim() === "" ? null : draft);
+const putAway = ({ draft, kept }: Writing): Writing => ({ draft: null, kept: written(draft) ?? kept });
+/** 지금 고치던 글과 맞바꾼다. 어느 글도 잃지 않는다. */
+const bringBack = ({ draft, kept }: Writing): Writing => ({ draft: kept, kept: written(draft) });
 
 const FILE_NAME = "crossfate-newyear-card.png";
 const uxKey = (name: string) => `ux.newyear_card.01.${name}`;
@@ -99,8 +111,9 @@ export function NewyearCard({
   const id = useId();
   const linked = readCardHash(useSyncExternalStore(onHash, () => window.location.hash, () => ""));
   const [picked, setPicked] = useState<Partial<CardPick>>({});
-  const [draft, setDraft] = useState<string | null>(null);
+  const [{ draft, kept }, setWriting] = useState<Writing>({ draft: null, kept: null });
   const [name, setName] = useState("");
+  const [fromShelf, setFromShelf] = useState(false);
   const [style, setStyle] = useState<CardStyle>("jogak");
   const [notice, setNotice] = useState<{ kind: Notice; of: string; at: Place } | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
@@ -108,13 +121,14 @@ export function NewyearCard({
   const busy = useRef(false);
   const told = useRef<Record<Place, HTMLDivElement | null>>({ card: null, form: null });
   const field = useRef<HTMLTextAreaElement>(null);
+  const art = useRef<SVGSVGElement>(null);
   const heldTop = useRef<number | null>(null);
 
   const slug = picked.slug ?? linked.slug;
   const to = picked.to ?? linked.to;
   const animal = animals.find((one) => one.slug === slug) ?? animals[0]!;
-  // 받는 사람을 바꾸면 말높이가 달라지므로 골라 온 글 대신 띠의 인사말을 쓴다.
-  const line = lines.find((one) => one.id === linked.line && one.to === to)?.text;
+  // 받는 사람을 바꾸면 말높이가 달라지므로 골라 온 글 대신 띠의 인사말을 쓴다. 아래에 펼친 카드에서 고른 때도 그 카드의 글을 쓴다.
+  const line = fromShelf ? undefined : lines.find((one) => one.id === linked.line && one.to === to)?.text;
   const ready = line ?? animal.greetings[to];
   const text = draft ?? withoutBreaks(ready);
   const noAnimal = linked.anyone === true && picked.slug === undefined;
@@ -144,9 +158,13 @@ export function NewyearCard({
     const moved = field.current.getBoundingClientRect().top - held;
     if (moved !== 0) window.scrollBy({ top: moved, behavior: "instant" });
   });
-  const write = (value: string | null) => {
+  const write = (value: string) => {
     hold();
-    setDraft(value);
+    setWriting((now) => ({ ...now, draft: value }));
+  };
+  const turnBack = (how: (now: Writing) => Writing) => {
+    hold();
+    setWriting(how);
   };
   const pick = (part: Partial<CardPick>) => {
     hold();
@@ -156,6 +174,19 @@ export function NewyearCard({
     hold();
     setStyle(one);
   };
+  /**
+   * 펼친 카드나 인사말을 골랐다. 그 카드가 보이는 맨 위로 올라간다. 초점을 카드에 두어 바뀐 띠와 글이 소리로 읽히고 다음 칸이 보내는 단추가 되게 한다.
+   * 그림을 그리는 동안에는 바꾸지 않는다. 화면과 다른 카드가 나간다.
+   */
+  const choose = useCallback((whole: CardPick, look?: CardStyle) => {
+    if (busy.current) return;
+    setPicked(whole);
+    setFromShelf(true);
+    setWriting(putAway);
+    if (look !== undefined) setStyle(look);
+    art.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  }, []);
 
   const words = [copy.hello[to], text.trim(), name.trim()].filter(Boolean).join("\n");
   const pageUrl = () => cardShareUrl(noAnimal ? hubPath : animal.path, window.location.origin);
@@ -253,7 +284,7 @@ export function NewyearCard({
             <HeadingText text={copy.title} locale={locale} />
           </h1>
           <div className={`outline-2 outline-(--kr-seam-line) ${CARD_FRAME}`} data-newyear-card={style}>
-            <CardArt scene={scene} dollSrc={dollSrc} label={copy.art.replace("{name}", animal.name).replace("{text}", helloAndText(locale, copy.hello[to], text))} hangul={hangulFont !== undefined} />
+            <CardArt ref={art} scene={scene} dollSrc={dollSrc} label={copy.art.replace("{name}", animal.name).replace("{text}", helloAndText(locale, copy.hello[to], text))} hangul={hangulFont !== undefined} />
           </div>
           {/* 처음 온 사람이 첫 화면에서 바로 보내게 카드 바로 아래에 둔다. 고르고 고친 사람은 폼 끝의 단추로 보낸다. */}
           <KrPiece as="div" tone="chija" className="mt-2 p-3!">
@@ -333,8 +364,13 @@ export function NewyearCard({
               </Link>
             )}
             {draft === null ? null : (
-              <button type="button" onClick={() => write(null)} data-ux-key={uxKey("reset")} className={`${KR_LABEL} min-h-11 underline underline-offset-4`}>
+              <button type="button" onClick={() => turnBack(putAway)} data-ux-key={uxKey("reset")} className={`${KR_LABEL} min-h-11 underline underline-offset-4`}>
                 {copy.form.reset}
+              </button>
+            )}
+            {kept === null ? null : (
+              <button type="button" onClick={() => turnBack(bringBack)} data-ux-key={uxKey("restore")} className={`${KR_LABEL} min-h-11 underline underline-offset-4`}>
+                {copy.form.restore}
               </button>
             )}
           </div>
@@ -371,6 +407,8 @@ export function NewyearCard({
           </div>
         </KrPiece>
       </div>
+
+      <CardShelf locale={locale} copy={copy} toNames={toNames} animals={animals} onChoose={choose} />
     </div>
   );
 }

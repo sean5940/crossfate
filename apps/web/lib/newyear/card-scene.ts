@@ -69,8 +69,10 @@ const rect = (x0: number, y0: number, x1: number, y1: number) => [[x0, y0], [x1,
 const LOWER = [0.56, 0.64, 0.54, 0.67, 0.57, 0.4, 0.56, 0.68, 0.35, 0.31, 0.62, 0.32, 1.01, 0.7, 0.63, 0.67, 0.64, 0.46, 0.52, 0.41, 0.68, 0.58, 0.83, 0.59, 0.55, 0.53];
 const UPPER = [0.85, 0.77, 0.82, 0.86, 0.77, 0.72, 0.86, 0.94, 0.43, 0.43, 0.84, 0.72, 1.1, 0.85, 0.94, 0.7, 0.94, 0.8, 0.67, 0.72, 0.9, 0.85, 1.2, 0.86, 0.85, 0.7];
 
-/** 줄을 바꿔도 되는 자리를 나타내는 보이지 않는 글자다. `card-breaks.ts` 가 글에 넣고 여기서 나누면서 없앤다. 그림에는 남지 않는다. */
+/** 줄을 바꿔도 되는 자리를 나타내는 보이지 않는 글자다. `card-breaks.ts` 와 `server/newyear/card-texts.ts` 가 글에 넣고 여기서 나누면서 없앤다. 그림에는 남지 않는다. */
 export const BREAK = "\u200b";
+/** 빈칸이나 조사 뒤라도 줄을 바꾸지 않는 자리를 나타내는 보이지 않는 글자다. `BREAK` 처럼 나누면서 없앤다. */
+export const GLUE = "\u2060";
 
 /** 태국 글자의 너비다. 위아래에 붙는 모음과 부호는 자리를 차지하지 않는다. 기기 글꼴(Thonburi, Noto Serif Thai)을 재어 정했다. */
 function thaiWidth(char: string): number {
@@ -80,7 +82,7 @@ function thaiWidth(char: string): number {
 }
 
 function charWidth(char: string): number {
-  if (char === BREAK) return 0;
+  if (char === BREAK || char === GLUE) return 0;
   if (/\s/.test(char)) return 0.26;
   if (/[.,'"!:;-]/.test(char)) return 0.38;
   const code = char.codePointAt(0) ?? 0;
@@ -119,7 +121,7 @@ function phrasesOf(word: string): string[] {
   for (const char of word) {
     const before = phrase.at(-1) ?? "";
     const closes = /[、。！？」』）]/.test(before) && !/[、。！？」』）]/.test(char);
-    const turns = IS_HIRAGANA.test(before) && !/[おご]/.test(before) && !IS_HIRAGANA.test(char) && !/[、。！？」』）ー々]/.test(char);
+    const turns = IS_HIRAGANA.test(before) && !/[おご]/.test(before) && !IS_HIRAGANA.test(char) && !/[、。！？」』）ー々\u2060]/.test(char);
     if (phrase !== "" && (closes || turns)) {
       phrases.push(phrase);
       phrase = "";
@@ -129,8 +131,8 @@ function phrasesOf(word: string): string[] {
   return [...phrases, phrase];
 }
 
-/** 앞말에 기대는 낱말이다. 「하고 싶은 걸」, 「싶은 것부터」 처럼 앞 낱말과 한 줄에 둔다. */
-export const LEANS_BACK = /^(?:[걸것게건수때데줄뿐채적지만][.,!?]?|것.+)$/;
+/** 앞말에 기대는 낱말이다. 「하고 싶은 걸」, 「싶은 것부터」, 「맡을 테니」 처럼 앞 낱말과 한 줄에 둔다. */
+export const LEANS_BACK = /^(?:[걸것게건수때데줄뿐채적지만][.,!?]?|(?:것|테니(?!스)|텐데).*)$/;
 
 /** 태국어의 되풀이 부호와 끝말(\u0e19\u0e30)이다. 앞말과 빈칸을 두고 쓰지만 줄 첫머리에 오지 않는다. */
 const THAI_LEANS_BACK = /^(?:[\u0e46\u0e2f]|\u0e19\u0e30$)/;
@@ -140,21 +142,21 @@ function wordsOf(paragraph: string, max: number): string[] {
   const words: string[] = [];
   for (const word of paragraph.split(/\s+/).filter(Boolean)) {
     const last = words.at(-1);
-    const joined = LEANS_BACK.test(word) || (last !== undefined && /^[가-힣]$/.test(last) && word.length > 1);
+    const joined = last?.endsWith(GLUE) || LEANS_BACK.test(word) || (last !== undefined && /^[가-힣]$/.test(last) && word.length > 1);
     if (last !== undefined && (THAI_LEANS_BACK.test(word) || (joined && widthOf(`${last} ${word}`) <= max))) words[words.length - 1] = `${last} ${word}`;
     else words.push(word);
   }
   return words;
 }
 
-/** 한 줄보다 긴 조각은 글자에서 끊는다. */
+/** 한 줄보다 긴 조각은 글자에서 끊는다. 닫는 부호는 다음 줄 첫머리로 보내지 않고 조금 넘치게 둔다. */
 function unitsOf(paragraph: string, max: number): Unit[] {
   return wordsOf(paragraph, max).flatMap((word) => {
     const parts: string[] = [];
     for (const phrase of phrasesOf(word)) {
       let part = "";
       for (const char of phrase) {
-        if (part !== "" && widthOf(part + char) > max) {
+        if (part !== "" && widthOf(part + char) > max && !/[、。！？」』）]/.test(char)) {
           parts.push(part);
           part = "";
         }
@@ -167,7 +169,7 @@ function unitsOf(paragraph: string, max: number): Unit[] {
   });
 }
 
-const lineOf = (units: readonly Unit[]): string => units.map(({ text, spaced }, index) => (spaced && index > 0 ? ` ${text}` : text)).join("");
+const lineOf = (units: readonly Unit[]): string => units.map(({ text, spaced }, index) => (spaced && index > 0 ? ` ${text}` : text)).join("").replaceAll(GLUE, "");
 
 /** 구절 가운데서 끊는 값이다. 줄 끝이 두 글자 남짓 비는 것과 같게 본다. */
 const LOOSE_COST = 6;

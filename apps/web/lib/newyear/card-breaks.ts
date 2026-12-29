@@ -5,7 +5,7 @@
 import type { NewyearCardLocale } from "@/i18n/newyear-card-locales";
 import { HAS_THAI, NOT_FIRST, NOT_LAST, thaiWords } from "@/lib/i18n/line-breaks";
 
-import { BREAK } from "./card-scene";
+import { BREAK, GLUE } from "./card-scene";
 
 /** 새해를 뜻하는 한 낱말인데 사전이 둘로 나눈다. */
 const THAI_NEW_YEAR = new RegExp(`(\u0e1b\u0e35)${BREAK}(\u0e43\u0e2b\u0e21\u0e48)`, "g");
@@ -61,7 +61,8 @@ export function markWords(locale: NewyearCardLocale, text: string): string {
     .join("");
 }
 
-export const withoutBreaks = (text: string): string => text.replaceAll(BREAK, "");
+/** 화면과 보내는 글에는 보이지 않는 표시를 남기지 않는다. */
+export const withoutBreaks = (text: string): string => text.replaceAll(BREAK, "").replaceAll(GLUE, "");
 
 const AFTER_HELLO: Readonly<Record<NewyearCardLocale, string>> = { ko: ". ", en: ". ", ja: ". ", "zh-hant": "\u3002", th: " " };
 

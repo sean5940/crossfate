@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** 인사말을 복사하고 연하장으로 넘겨 받는 두 브라우저 부품을 눌러 본다. */
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -101,6 +101,87 @@ describe("연하장", () => {
     open(hash);
     expect(text()).toBe(expected);
     expect(checkedAnimals()).toBe(checked);
+  });
+
+  describe("아래에 펼친 카드", () => {
+    const scrollTo = vi.fn();
+    const part = (name: string) => within(document.querySelector<HTMLElement>(`[data-ux-key="ux.newyear_card.01.${name}"]`)!);
+    const checkedStyle = () => screen.getAllByRole<HTMLInputElement>("radio").find((one) => one.name.endsWith("-style") && one.checked)?.closest("label")?.textContent;
+    const { styles, reset, restore, text: field } = cardCopy.ko.form;
+    const { use, put } = cardCopy.ko.shelf;
+    const useCard = (name: string) => fireEvent.click(part("shelf").getByRole("button", { name: `${name}, ${use}` }));
+    const edit = (value: string) => fireEvent.change(screen.getByLabelText(field), { target: { value } });
+
+    beforeEach(() => {
+      scrollTo.mockReset();
+      vi.stubGlobal("scrollTo", scrollTo);
+    });
+
+    it.each([
+      ["단추를", () => useCard("양")],
+      ["그림을", () => fireEvent.click(part("shelf").getAllByRole("img")[1]!)],
+    ])("%s 누르면 그 카드가 모양까지 맨 위에 올라가고 초점이 바뀐 카드로 간다", async (_, press) => {
+      open("#any-friend");
+      expect(checkedStyle()).toBe(styles.jogak);
+      press();
+      expect([text(), checkedAnimals(), checkedStyle()]).toEqual(["양 어른 글", 1, styles.jagae]);
+      expect(document.activeElement?.closest("[data-newyear-card]")).not.toBeNull();
+      expect(document.activeElement?.getAttribute("aria-label")).toBe("양 인형이 든 2027년 연하장. 새해 복 많이 받으세요. 양 어른 글");
+      expect(scrollTo.mock.calls).toEqual([[{ top: 0, behavior: "smooth" }]]);
+      expect(await sent()).toMatch(sentTo("/newyear/ddi/goat"));
+    });
+
+    it("인사말을 카드에 넣으면 띠와 받는 사람도 바뀌고 모양은 그대로다", () => {
+      open("");
+      fireEvent.click(screen.getByLabelText(styles.jagae));
+      const line = part("shelf_texts").getByText("호랑이 친구 글");
+      fireEvent.click(within(line.closest("li")!).getByRole("button", { name: `호랑이, ${put}`, hidden: true }));
+      expect([text(), checkedAnimals(), checkedStyle()]).toEqual(["호랑이 친구 글", 1, styles.jagae]);
+      expect(screen.getByLabelText<HTMLInputElement>("친구에게").checked).toBe(true);
+      expect(scrollTo).toHaveBeenCalledOnce();
+    });
+
+    it("고쳐 쓰던 글은 다른 카드를 고르고 그 글을 또 고친 뒤에도 되돌릴 수 있다", () => {
+      open("");
+      edit("외할머니께 쓴 글");
+      expect(screen.queryByText(restore)).toBeNull();
+      useCard("호랑이");
+      expect(text()).toBe("호랑이 어른 글");
+      edit("호랑이 어른 글!");
+      fireEvent.click(screen.getByText(restore));
+      expect([text(), checkedAnimals()]).toEqual(["외할머니께 쓴 글", 1]);
+      fireEvent.click(screen.getByText(restore));
+      expect(text()).toBe("호랑이 어른 글!");
+      fireEvent.click(screen.getByText(restore));
+      fireEvent.click(screen.getByText(reset));
+      expect(text()).toBe("호랑이 어른 글");
+      fireEvent.click(screen.getByText(restore));
+      expect(text()).toBe("외할머니께 쓴 글");
+      expect(screen.queryByText(restore)).toBeNull();
+    });
+
+    it("비워 둔 글은 되돌릴 글로 치지 않는다", () => {
+      open("");
+      edit("  ");
+      useCard("호랑이");
+      expect(screen.queryByText(restore)).toBeNull();
+    });
+
+    it("인사말 화면에서 골라 온 글이 있어도 누른 카드의 글을 쓰고 받는 사람을 바꿨다 돌아와도 그렇다", () => {
+      open("#any-parent-boss1");
+      useCard("호랑이");
+      expect(text()).toBe("호랑이 어른 글");
+      fireEvent.click(screen.getByLabelText("친구에게"));
+      fireEvent.click(screen.getByLabelText("어른께"));
+      expect(text()).toBe("호랑이 어른 글");
+    });
+
+    it("움직임을 줄이라고 한 기기에서는 곧바로 맨 위로 간다", () => {
+      vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(prefers-reduced-motion: reduce)" }));
+      open("");
+      useCard("양");
+      expect(scrollTo.mock.calls).toEqual([[{ top: 0, behavior: "instant" }]]);
+    });
   });
 });
 
@@ -285,6 +366,36 @@ describe("연하장 보내기", () => {
     fireEvent.change(screen.getByLabelText(form.text), { target: { value: "고친 글" } });
     expect(status()).toBe("");
     expect(screen.queryByAltText(send.savedAlt)).toBeNull();
+  });
+
+  describe("아래에 펼친 카드를 고르면", () => {
+    const useTiger = () => fireEvent.click(screen.getByRole("button", { name: `호랑이, ${cardCopy.ko.shelf.use}` }));
+    const text = () => (screen.getByLabelText(form.text) as HTMLTextAreaElement).value;
+
+    beforeEach(() => void vi.spyOn(window, "scrollTo").mockImplementation(() => {}));
+
+    it("앞서 만든 그림과 안내를 내린다", async () => {
+      open();
+      await press(send.save);
+      expect(screen.getByAltText(send.savedAlt)).toBeTruthy();
+      useTiger();
+      expect(status()).toBe("");
+      expect(screen.queryByAltText(send.savedAlt)).toBeNull();
+    });
+
+    it("그리는 동안에는 바꾸지 않아 화면과 다른 카드가 나가지 않는다", async () => {
+      let drawn: (picture: Blob) => void = () => {};
+      vi.mocked(drawCardPicture).mockImplementationOnce(() => new Promise((done) => (drawn = done)));
+      withShareSheet();
+      open();
+      await press(send.image);
+      useTiger();
+      expect(text()).toBe("양 어른 글");
+      await act(async () => drawn(new Blob(["그림"], { type: "image/png" })));
+      expect(share.mock.lastCall?.[0].text).toContain("양 어른 글");
+      useTiger();
+      expect(text()).toBe("호랑이 어른 글");
+    });
   });
 
   it("나가는 주소와 화면 주소와 분석에 적은 글과 이름이 없다", async () => {
