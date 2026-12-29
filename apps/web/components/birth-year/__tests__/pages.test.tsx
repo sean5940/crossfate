@@ -71,7 +71,7 @@ async function mainOf(path: string): Promise<HTMLElement> {
 const textsOf = (root: HTMLElement) =>
   [...root.querySelectorAll("h1, h2, h3, p, dt, dd, li, td, th, a, figcaption, label, option")].map((node) => node.textContent?.trim() ?? "");
 
-const VERB_FORMS: readonly string[] = ["찾는", "있는", "끊는", "맞는"];
+const VERB_FORMS: readonly string[] = ["찾는", "있는", "끊는", "맞는", "묻는"];
 
 /** 받침과 맞지 않는 조사다. 낱말 끝에 붙은 것만 본다. */
 function wrongJosa(text: string): readonly string[] {

@@ -4,6 +4,7 @@ import type { JSX } from "react";
 import { IpchunLink } from "@/components/ipchun/IpchunLink";
 import { JeolgiLink } from "@/components/jeolgi/JeolgiLink";
 import { KitFigure } from "@/components/newyear/KitFigure";
+import { KrFaq } from "@/components/newyear/KrFaq";
 import { KR_BODY, KR_BRAND, KR_HEADLINE, KR_LABEL, KrIcon } from "@/components/newyear/kr-ui";
 import { kitAlt } from "@/components/newyear/newyear-copy";
 import { NewyearHeadPanel } from "@/components/newyear/NewyearHead";
@@ -30,6 +31,7 @@ import { ZODIAC_PATH } from "@/lib/zodiac/paths";
 import { CALENDAR_PATH } from "@/lib/calendar/paths";
 import { birthYearPack } from "@/server/birth-year/packs";
 import { newYearEve, yearInfoView } from "@/server/birth-year/view";
+import { yearNameView } from "@/server/birth-year/year-name";
 import { CALENDAR_YEAR } from "@/server/calendar/year-calendar";
 import { DDI_HANJA, NEWYEAR_TARGET_YEAR, ddiSlugOf } from "@/server/newyear/constants";
 import { ddiStoryCopy } from "@/server/newyear/ddi-story";
@@ -40,6 +42,7 @@ import { BODY_CELL, HEAD_CELL, TABLE_CLASS } from "./AgeIndex";
 import { BirthYearFrame, MoreLinks, type MoreLink } from "./BirthYearFrame";
 import { SignRibbon } from "./SignRibbon";
 import { TwoSigns } from "./TwoSigns";
+import { YearMeaning, YearPast, YearSources, YearTale } from "./YearName";
 
 const key = (name: string) => `ux.birth_year.02.${name}`;
 
@@ -47,6 +50,7 @@ export function YearInfoSheet({ locale, year, now }: { locale: BirthYearLocale; 
   const view = yearInfoView(locale, year, now);
   const { copy } = birthYearPack(locale);
   const { turn, dates, samjae, people, milestones } = view;
+  const naming = yearNameView(locale, year);
   const asset = kitAssetOfBranch(view.branch);
   const { ipchun } = turn.dates;
   const ddi: MoreLink = {
@@ -110,6 +114,8 @@ export function YearInfoSheet({ locale, year, now }: { locale: BirthYearLocale; 
           </dl>
         </Patch>
       </div>
+
+      <YearMeaning meaning={naming.meaning} uxKey={key("meaning")} />
 
       <section aria-labelledby="year-turn">
         <h2 id="year-turn" className={KR_HEADLINE}>
@@ -210,6 +216,11 @@ export function YearInfoSheet({ locale, year, now }: { locale: BirthYearLocale; 
           </dl>
         </section>
       </div>
+
+      {naming.tale === null ? null : <YearTale tale={naming.tale} uxKey={key("tale")} />}
+      {naming.past === null ? null : <YearPast past={naming.past} uxKey={key("past")} />}
+      <KrFaq title={naming.faq.title} items={naming.faq.items} uxKey={key("faq")} />
+      <YearSources sources={naming.sources} uxKey={key("sources")} />
 
       <MoreLinks
         locale={locale}
