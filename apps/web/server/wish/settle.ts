@@ -63,10 +63,18 @@ function hangOf({ body, openWanted }: { body: string; openWanted: boolean }, now
   return { body, openWanted, review: openWanted ? (ready ? "ok" : "wait") : null, checkedAt: ready ? now.toISOString() : null, now };
 }
 
+/** 돈이 나가지 않은 까닭을 남긴다. 결제창에서 무엇이 막혔는지 알 길이 여기뿐이다. 글과 열쇠는 적지 않는다. */
+function noteUnpaid(paymentId: string, status: string, { pgCode, pgMessage, reason }: NonNullable<PortonePayment["failure"]> = {}): void {
+  console.warn([`[wish] 결제 안 됨 ${paymentId}: ${status}`, pgCode, pgMessage ?? reason].filter(Boolean).join(" "));
+}
+
 export async function settleWishPayment(payment: PortonePayment, { store, config, now }: WishSettleDeps): Promise<WishSettle> {
   const paymentId = payment.id;
   if (!paymentId) return { kind: "refused", code: "payment_id" };
-  if (payment.status === "READY" || payment.status === "FAILED") return { kind: "not_paid" };
+  if (payment.status === "READY" || payment.status === "FAILED") {
+    noteUnpaid(paymentId, payment.status, payment.failure);
+    return { kind: "not_paid" };
+  }
 
   const cancelled = payment.status === "CANCELLED" || payment.status === "PARTIAL_CANCELLED";
   if (payment.status !== "PAID" && !cancelled) return { kind: "unknown" };
@@ -109,7 +117,10 @@ export async function confirmWish({ paymentId }: { paymentId: string }, deps: Wi
   if (wish !== null && wish.hungAt !== null) return { kind: "hung", key: wish.key };
 
   const fetched = await fetchPayment(paymentId, deps.config.apiSecret, deps.fetchImpl);
-  if (!fetched.ok) return { kind: fetched.missing ? "not_paid" : "unknown" };
+  if (!fetched.ok) {
+    if (fetched.missing) noteUnpaid(paymentId, "포트원에 없는 결제");
+    return { kind: fetched.missing ? "not_paid" : "unknown" };
+  }
   if (fetched.payment.id !== paymentId) return { kind: "refused", code: "payment_id" };
   return settleWishPayment(fetched.payment, deps);
 }
