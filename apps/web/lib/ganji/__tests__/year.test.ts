@@ -40,12 +40,12 @@ describe("해 이름", () => {
   });
 
   it("사건 이름의 앞 두 글자가 그해 이름이고 저마다 백과사전의 다른 글로 간다", () => {
-    expect(GANJI_EVENTS).toHaveLength(37);
+    expect(GANJI_EVENTS).toHaveLength(39);
     for (const { year, name, source } of GANJI_EVENTS) {
       expect(name.slice(0, 2), `${year} ${name}`).toBe(ganjiName(ganjiIndex(year)));
       expect(source).toMatch(/^https:\/\/encykorea\.aks\.ac\.kr\/Article\/E\d{7}$/);
     }
-    expect(new Set(GANJI_EVENTS.map(({ source }) => source)).size).toBe(37);
+    expect(new Set(GANJI_EVENTS.map(({ source }) => source)).size).toBe(39);
   });
 });
 
