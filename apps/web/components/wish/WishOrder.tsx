@@ -24,7 +24,7 @@ import { WishChecking } from "./WishChecking";
 import { WishPay, type EarlyTermsLinks } from "./WishPay";
 import { WishPiece } from "./WishPiece";
 import { openPage } from "./open-page";
-import type { WishOrderRefusal } from "./wish-api";
+import { confirmWishPayment, type WishOrderRefusal } from "./wish-api";
 import { EMPTY_DRAFT, readDraft, writeDraft, type WishDraft } from "./wish-memory";
 
 export type WishOrderCopy = Pick<typeof wishCopy, "order" | "pay" | "refused">;
@@ -34,6 +34,10 @@ export type WishPayReturn = "stopped" | "checking" | null;
 type Step = 1 | 2 | 3;
 /** 띠를 묻지 않는 자리다. */
 const HOME = 9;
+/** 결제가 없다고 알린 뒤 이만큼 지나 한 번 더 묻는다. */
+const ASK_AGAIN_MS = 3_000;
+/** 두 번 두드린 것으로 보는 시간이다. */
+const TWICE_MS = 500;
 
 const never = () => () => {};
 
@@ -74,6 +78,7 @@ function Steps({ copy, lines, ownOpen, back, early, saved }: WishOrderProps & { 
   const [openClosed, setOpenClosed] = useState(!ownOpen);
   const headRef = useRef<HTMLHeadingElement>(null);
   const waitRef = useRef<HTMLDivElement>(null);
+  const fieldsRef = useRef<HTMLParagraphElement>(null);
   // 글을 고치고 와도 적은 칸이 남게 여기서 든다. 화면을 닫으면 사라진다.
   const buyer = useSaleBuyerFields("domestic", "");
 
@@ -105,7 +110,10 @@ function Steps({ copy, lines, ownOpen, back, early, saved }: WishOrderProps & { 
   }, [back, saved]);
   const onPop = useEffectEvent((event: PopStateEvent) => {
     // 보던 높이는 브라우저가 되돌린다. 초점만 바뀐 걸음의 제목으로 옮긴다.
-    flushSync(() => setStep(stepAt(event.state, draft)));
+    flushSync(() => {
+      setNotPaid(false);
+      setStep(stepAt(event.state, draft));
+    });
     headRef.current?.focus({ preventScroll: true });
   });
   useEffect(() => {
@@ -123,7 +131,7 @@ function Steps({ copy, lines, ownOpen, back, early, saved }: WishOrderProps & { 
   if (checking !== null) {
     return (
       <WishPiece>
-        <div ref={waitRef} tabIndex={-1}>
+        <div ref={waitRef} tabIndex={-1} className="outline-none">
           <WishChecking
             wishKey={checking.key}
             paid={checking.paid}
@@ -142,6 +150,15 @@ function Steps({ copy, lines, ownOpen, back, early, saved }: WishOrderProps & { 
     );
   }
 
+  // 서버는 쓰던 글이 이 브라우저에 있는지 모른다. 둘 다에 맞는 두 줄만 그린다.
+  if (!saved && back === "stopped") {
+    return (
+      <WishPiece>
+        <StoppedHead copy={copy.pay.stopped} headRef={headRef} />
+      </WishPiece>
+    );
+  }
+
   const text = tidyOwnWish(draft.text);
   if (step === 1 || draft.whom === null) {
     return <WriteStep {...{ copy, lines, draft, change, headRef, notPaid }} refused={refused} onNext={() => go(2)} />;
@@ -149,19 +166,30 @@ function Steps({ copy, lines, ownOpen, back, early, saved }: WishOrderProps & { 
   if (step === 2 || draft.open === null) {
     return <ReadStep {...{ copy: copy.order, text, change, headRef, openClosed }} open={draft.open} onEdit={() => go(1)} onNext={() => go(3)} />;
   }
+  if (notPaid) {
+    /** 읽은 안내와 값은 지나 바로 카드에 필요한 칸으로 데려간다. 자판이 올라오지 않게 칸이 아니라 그 위의 글에 초점을 둔다. */
+    const again = () => {
+      flushSync(() => setNotPaid(false));
+      const note = fieldsRef.current;
+      note?.scrollIntoView?.({ block: "start" });
+      note?.focus({ preventScroll: true });
+      // 단추가 있던 자리에 이메일 칸이 온다. 두 번 두드린 둘째 누름이 그 칸을 열지 않게 잠깐 막는다.
+      const box = note?.parentElement;
+      box?.style.setProperty("pointer-events", "none");
+      setTimeout(() => box?.style.removeProperty("pointer-events"), TWICE_MS);
+    };
+    return <Stopped {...{ copy: copy.pay, text, headRef }} wishKey={draft.key} refill={buyer.customer?.fullName === ""} onAgain={again} onEdit={() => go(1)} />;
+  }
   return (
     <WishPay
       copy={copy.pay}
       order={{ whom: draft.whom, open: draft.open, text, key: draft.key }}
       ready={isReadyLine(text)}
-      notPaid={notPaid}
       early={early}
       buyer={buyer}
       headRef={headRef}
-      onKey={(key) => {
-        setNotPaid(false);
-        change({ key });
-      }}
+      fieldsRef={fieldsRef}
+      onKey={(key) => change({ key })}
       onChecking={setChecking}
       onEdit={() => go(1)}
       onRefused={(code) => {
@@ -170,6 +198,77 @@ function Steps({ copy, lines, ownOpen, back, early, saved }: WishOrderProps & { 
         setRefused(code);
       }}
     />
+  );
+}
+
+function StoppedHead({ copy, headRef }: { copy: WishOrderCopy["pay"]["stopped"]; headRef: RefObject<HTMLHeadingElement | null> }): JSX.Element {
+  return (
+    <>
+      <h1 ref={headRef} tabIndex={-1} className={KR_HEADLINE}>
+        {copy.title}
+      </h1>
+      <p role="status" className={`${KR_BODY} mt-1`}>
+        {copy.money}
+      </p>
+    </>
+  );
+}
+
+/** 결제가 안 된 채 돌아온 사람이 먼저 보는 화면이다. 줄에 걸린 그림을 함께 두면 다 된 것으로 읽혀 두지 않는다. */
+function Stopped({
+  copy,
+  text,
+  headRef,
+  wishKey,
+  refill,
+  onAgain,
+  onEdit,
+}: {
+  copy: WishOrderCopy["pay"];
+  text: string;
+  headRef: RefObject<HTMLHeadingElement | null>;
+  wishKey: string | null;
+  /** 이름과 연락처를 다시 적어야 한다. */
+  refill: boolean;
+  onAgain(): void;
+  onEdit(): void;
+}): JSX.Element {
+  const { stopped } = copy;
+  useEffect(() => {
+    // 낸 결제가 늦게 잡혔으면 그 소원지로 간다. 모른다는 답은 통신이 끊겨도 오므로 화면을 바꾸지 않는다.
+    if (wishKey === null) return;
+    const timer = setTimeout(async () => {
+      if ((await confirmWishPayment(wishKey)) === "hung") openPage(`/wish/${wishKey}`);
+    }, ASK_AGAIN_MS);
+    return () => clearTimeout(timer);
+  }, [wishKey]);
+
+  return (
+    <WishPiece>
+      <StoppedHead copy={stopped} headRef={headRef} />
+      <p className={`${KR_BODY} mt-2`}>{stopped.card}</p>
+      <div className="mt-4 border-t border-(--kr-seam-line) pt-3">
+        <p className={`${KR_LABEL} text-(--kr-text-muted)`}>{stopped.kept}</p>
+        <p className={`${KR_BODY} mt-1 font-[family-name:var(--kr-font-serif)]! font-bold [overflow-wrap:anywhere]`} translate="no" dir="auto">
+          {text}
+        </p>
+      </div>
+      <div className="mt-4 grid gap-1">
+        <Button onClick={onAgain}>{copy.again}</Button>
+        {refill ? <p className={`${KR_LABEL} mt-1 text-center text-balance text-(--kr-text-muted)`}>{stopped.refill}</p> : null}
+        <div className="flex flex-wrap justify-center">
+          <Button variant="link" className="px-4" onClick={onEdit}>
+            {copy.edit}
+          </Button>
+          <Button variant="link" className="px-4" onClick={() => openPage("/bell")}>
+            {stopped.bell}
+          </Button>
+        </div>
+      </div>
+      <p className={`${KR_LABEL} mt-2 border-t border-(--kr-seam-line) pt-3 text-(--kr-text-muted)`}>
+        <LinkedText text={stopped.alarm} />
+      </p>
+    </WishPiece>
   );
 }
 
@@ -203,13 +302,16 @@ function WriteStep({
   draft: WishDraft;
   change(part: Partial<WishDraft>): void;
   headRef: RefObject<HTMLHeadingElement | null>;
-  /** 모바일 결제를 그만두고 돌아왔는데 쓰던 글이 이 브라우저에 없다. */
+  /** 결제가 안 된 채 이 걸음에 섰다. 거의 모두 쓰던 글이 이 브라우저에 없는 때다. */
   notPaid: boolean;
   refused: WishOrderRefusal | null;
   onNext(): void;
 }): JSX.Element {
   const { order } = copy;
+  const { stopped } = copy.pay;
   const { whom, text } = draft;
+  /** 글이 없는 채로 왔다. 새 글을 적는 동안 안내가 사라져 칸이 밀리지 않게 처음 한 번만 본다. */
+  const [lost] = useState(() => tidyOwnWish(text) === "");
   const [zodiac, setZodiac] = useState<number | null>(null);
   /** 쓰기 칸을 펼쳤다. 가져온 글이나 쓰던 글이 있으면 처음부터 펼친다. */
   const [writing, setWriting] = useState(text !== "" || whom === HOME);
@@ -291,11 +393,22 @@ function WriteStep({
 
   return (
     <WishPiece>
-      <h1 ref={headRef} tabIndex={-1} className={KR_HEADLINE}>
-        {order.title}
-      </h1>
-      {notPaid ? <p role="status" className={`${KR_BODY} mt-1`}>{copy.pay.notPaid}</p> : null}
-      <p className={`${KR_LABEL} mt-1 text-(--kr-text-muted)`}>{order.intro}</p>
+      {notPaid ? (
+        <>
+          <StoppedHead copy={stopped} headRef={headRef} />
+          {lost ? <p className={`${KR_LABEL} mt-2 text-(--kr-text-muted)`}>{stopped.lost}</p> : null}
+          <p className={`${KR_LABEL} mt-1 text-(--kr-text-muted)`}>
+            <LinkedText text={stopped.alarm} />
+          </p>
+        </>
+      ) : (
+        <>
+          <h1 ref={headRef} tabIndex={-1} className={KR_HEADLINE}>
+            {order.title}
+          </h1>
+          <p className={`${KR_LABEL} mt-1 text-(--kr-text-muted)`}>{order.intro}</p>
+        </>
+      )}
 
       <div ref={whomRef} tabIndex={-1} role="group" aria-labelledby="wish-whom" aria-describedby={whomMissing ? "wish-whom-error" : undefined} className="mt-4 scroll-mt-3">
         <h2 id="wish-whom" className={KR_BRAND}>

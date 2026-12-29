@@ -310,10 +310,11 @@ describe("세 문서의 새 판이 모두에게 적용되기 전", () => {
     const asked = fakeServer({ "/": [{ key: KEY, state: "checking" }, START], "/<열쇠>/confirm": { state: "not_paid" } });
     save({ key: KEY });
     await open({ back: "stopped", early: EARLY });
+    await press(copy.pay.again);
     await fill();
     await tick(early.agree);
     await tick(agree);
-    await press(copy.pay.again);
+    await press(button);
     expect(asked.filter(({ path }) => path === "/").map(({ body }) => (body as { early?: unknown }).early)).toEqual([true, true]);
   });
 
@@ -379,17 +380,8 @@ describe("뒤로 가기와 새로 고침", () => {
     moved.window = () => new Promise((resolve) => { paid = resolve; });
     save();
     await open({ back });
-    if (back === null) {
-      await press(copy.order.next);
-      await press(copy.order.next);
-    }
-    const again = back === null ? copy.pay.button : copy.pay.again;
-    const boxes = [...document.querySelectorAll<HTMLInputElement>("input")];
-    await act(async () => {
-      ["홍길동", "01012345678", "me@example.com"].forEach((value, i) => fireEvent.change(boxes[i]!, { target: { value } }));
-      fireEvent.click(boxes[3]!);
-    });
-    await press(again);
+    for (const name of back === null ? [copy.order.next, copy.order.next] : [copy.pay.again]) await press(name);
+    await fillAndPay();
     await popTo(2);
     expect(heading().textContent).toBe(copy.order.how);
     await act(async () => { paid({ kind: "paid" }); await vi.advanceTimersByTimeAsync(50); });
@@ -402,25 +394,133 @@ describe("뒤로 가기와 새로 고침", () => {
 });
 
 describe("모바일 결제에서 돌아왔을 때", () => {
-  it("그만두었는데 쓰던 글이 없으면 첫 걸음의 제목 아래에 적는다", async () => {
+  const { stopped } = copy.pay;
+  const confirms = (asked: { path: string }[]) => asked.filter(({ path }) => path === "/<열쇠>/confirm").length;
+  const returned = async (over: object = {}) => {
+    save({ key: KEY, ...over });
     await open({ back: "stopped" });
-    expect(seen()).toContain(`${copy.order.title}${copy.pay.notPaid}`);
+  };
+
+  it("결제가 안 됐으면 그 말과 쓴 글과 다시 할 일만 보인다. 줄에 걸린 그림과 결제 칸은 두지 않는다", async () => {
+    await returned();
+    expect(heading().textContent).toBe(stopped.title);
+    expect(screen.getByRole("status").textContent).toBe(stopped.money);
+    for (const text of [stopped.card, stopped.kept, BODY, stopped.refill, stopped.alarm]) expect(seen()).toContain(text);
+    expect(screen.getAllByRole("button").map(({ textContent }) => textContent)).toEqual([copy.pay.again, copy.pay.edit, stopped.bell]);
+    expect(screen.getByRole("link").getAttribute("href")).toBe("mailto:contact@crossfate.app");
+    for (const tag of ["canvas", "input"]) expect(document.querySelector(tag)).toBeNull();
+    expect(seen()).not.toContain(copy.pay.title);
   });
 
-  it("확인하다 결제가 없다고 나오면 셋째 걸음으로 돌아오고 초점은 제목에 있다", async () => {
+  it("다시 결제하기를 누르면 카드에 필요한 칸 바로 위로 간다. 이름 칸에 초점을 두어 자판을 띄우지 않는다", async () => {
+    const down = vi.fn();
+    Element.prototype.scrollIntoView = down;
+    await returned();
+    await press(copy.pay.again);
+    expect(heading().textContent).toBe(copy.pay.title);
+    expect(document.activeElement?.textContent).toBe(copy.pay.fieldsNote);
+    expect(down.mock.contexts).toEqual([document.activeElement]);
+    expect(seen()).not.toContain(stopped.money);
+    Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+  });
+
+  it("다시 결제하기를 두 번 두드려도 그 자리에 온 칸이 열리지 않는다", async () => {
+    await returned();
+    await press(copy.pay.again);
+    const box = document.querySelector("input")!.closest<HTMLElement>("[style]");
+    expect(box?.style.pointerEvents).toBe("none");
+    await wait(500);
+    expect(box?.style.pointerEvents).toBe("");
+  });
+
+  it("글을 고치러 가면 결제가 안 됐다는 말이 따라오지 않는다", async () => {
+    await returned();
+    await press(copy.pay.edit);
+    expect(heading().textContent).toBe(copy.order.title);
+    expect(seen()).not.toContain(stopped.money);
+    await press(copy.order.next);
+    await press(copy.order.next);
+    expect(heading().textContent).toBe(copy.pay.title);
+  });
+
+  it("종 화면으로 갈 수 있다", async () => {
+    await returned();
+    await press(stopped.bell);
+    expect(moved.to).toEqual(["/bell"]);
+  });
+
+  it.each([
+    ["hung", [`/wish/${KEY}`]],
+    ["not_paid", []],
+    ["checking", []],
+    ["refused", []],
+  ])("3초 뒤에 한 번만 더 묻고 답이 %s 이면 간 곳이 %j 다", async (state, to) => {
+    const asked = fakeServer({ "/<열쇠>/confirm": { state } });
+    await returned();
+    await wait(2_900);
+    expect(confirms(asked)).toBe(0);
+    await wait(200);
+    expect(confirms(asked)).toBe(1);
+    await wait(60_000);
+    expect([confirms(asked), moved.to, heading().textContent]).toEqual([1, to, stopped.title]);
+  });
+
+  it("다시 결제하러 갔거나 앞 결제의 열쇠가 없으면 더 묻지 않는다", async () => {
+    const asked = fakeServer({ "/<열쇠>/confirm": { state: "hung" } });
+    await returned();
+    await press(copy.pay.again);
+    await wait(10_000);
+    cleanup();
+    window.history.replaceState(null, "");
+    await returned({ key: null });
+    await wait(10_000);
+    expect([asked, moved.to]).toEqual([[], []]);
+  });
+
+  it("확인하다 결제가 없다고 나오면 같은 화면을 보이고 초점은 제목에 있다", async () => {
     fakeServer({ "/<열쇠>/confirm": { state: "not_paid" } });
     save({ key: KEY });
     await open({ back: "checking" });
     await wait(50);
-    expect(seen()).toContain(`${copy.pay.title}${copy.pay.notPaid}`);
+    expect(heading().textContent).toBe(stopped.title);
     expect(document.activeElement).toBe(heading());
   });
 
-  it("그만두었으면 셋째 걸음에서 까닭을 제목 아래에 적는다", async () => {
-    save({ key: KEY });
+  it("칸을 채운 채 확인하다 온 사람에게는 다시 적으라고 하지 않는다. 적은 값도 남아 있다", async () => {
+    fakeServer({ "/": START, "/<열쇠>/confirm": [{ state: "checking" }, { state: "not_paid" }] });
+    await toPay();
+    await fillAndPay();
+    expect(seen()).toBe(copy.pay.checking);
+    await wait(4_000);
+    expect(heading().textContent).toBe(stopped.title);
+    expect(seen()).not.toContain(stopped.refill);
+    await press(copy.pay.again);
+    expect(document.querySelector<HTMLInputElement>("input")?.value).toBe("홍길동");
+  });
+
+  it("쓰던 글이 이 창에 없으면 첫 걸음에서 그렇다고 알린다. 소원지가 걸린 것처럼 이어 쓰라고 하지 않는다", async () => {
     await open({ back: "stopped" });
-    expect(seen()).toContain(`${copy.pay.title}${copy.pay.notPaid}`);
-    expect(screen.getByRole("button", { name: copy.pay.again })).not.toBeNull();
+    expect(heading().textContent).toBe(stopped.title);
+    expect(screen.getByRole("status").textContent).toBe(stopped.money);
+    for (const text of [stopped.lost, stopped.alarm]) expect(seen()).toContain(text);
+    expect(seen()).not.toContain(copy.order.intro);
+    await press("우리 집");
+    await press(lines.home[0]!);
+    expect(seen()).toContain(stopped.lost);
+  });
+
+  it("결제창을 연 채 첫 걸음으로 왔다가 결제가 없다고 나와도 쓴 글이 없다고 하지 않는다", async () => {
+    fakeServer({ "/": START, "/<열쇠>/confirm": [{ state: "checking" }, { state: "not_paid" }] });
+    let close: (result: { kind: string }) => void = () => {};
+    moved.window = () => new Promise((resolve) => { close = resolve; });
+    await toPay();
+    await fillAndPay();
+    await popTo();
+    await act(async () => { close({ kind: "cancelled" }); await vi.advanceTimersByTimeAsync(50); });
+    expect(seen()).toBe(copy.pay.checking);
+    await wait(4_000);
+    expect([heading().textContent, document.querySelector<HTMLTextAreaElement>("#wish-text")?.value]).toEqual([stopped.title, BODY]);
+    expect(seen()).not.toContain(stopped.lost);
   });
 
   it("아직 모르면 기다리고 확인되면 소원지로 간다", async () => {

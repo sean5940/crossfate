@@ -105,6 +105,14 @@ describe("쓰기 화면의 네 상태", () => {
     await expect(open()).rejects.toMatchObject({ digest: expect.stringContaining(`/legal/${slug};`) });
   });
 
+  it("결제가 안 된 채 돌아온 화면은 쓰던 글이 있는지 모르는 서버가 두 줄만 그린다", async () => {
+    at("2027-01-20T12:00:00+09:00", "on");
+    const shown = markup(await OrderPage(props("ko", "stopped")));
+    const { title, money, lost, kept } = copy.pay.stopped;
+    for (const text of [title, money]) expect(shown).toContain(text);
+    for (const text of [lost, kept, copy.order.title, copy.order.whom, copy.pay.title]) expect(shown).not.toContain(text);
+  });
+
   it.each([
     ["껐을 때", "2027-01-20T12:00:00+09:00", "off", copy.closed.off],
     ["끝났을 때", "2027-02-15T12:00:00+09:00", "on", copy.closed.ended],

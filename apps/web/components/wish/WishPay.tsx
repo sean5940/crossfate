@@ -23,8 +23,7 @@ type PayCopy = (typeof wishCopy)["pay"];
 type Pay =
   | { phase: "idle" }
   | { phase: "opening" }
-  /** `returned` 는 모바일 결제를 그만두고 돌아와 화면이 새로 그려진 때다. 단추가 멀어서 까닭을 제목 아래에 둔다. */
-  | { phase: "stopped"; why: "notPaid" | "unavailable" | "busy"; returned?: boolean };
+  | { phase: "stopped"; why: "notPaid" | "unavailable" | "busy" };
 
 /** 세 문서의 새 판을 미리 보는 주소다. */
 export type EarlyTermsLinks = Record<"terms" | "refund" | "privacy", string>;
@@ -58,10 +57,10 @@ export function WishPay({
   copy,
   order,
   ready,
-  notPaid,
   early,
   buyer,
   headRef,
+  fieldsRef,
   onKey,
   onChecking,
   onEdit,
@@ -71,20 +70,20 @@ export function WishPay({
   order: WishOrderBody;
   /** 지어 둔 문장이다. 펴서 걸면 읽지 않고 바로 펴진다. */
   ready: boolean;
-  /** 모바일 결제를 그만두고 돌아왔다. */
-  notPaid: boolean;
   /** 세 문서의 새 판이 아직 모두에게 적용되지 않았다. 먼저 적용하는 데 따로 동의를 받는다. 적용된 뒤에는 `null` 이다. */
   early: EarlyTermsLinks | null;
   /** 이름·휴대폰·이메일 칸과 적은 값이다. */
   buyer: ReturnType<typeof useSaleBuyerFields>;
   headRef: RefObject<HTMLHeadingElement | null>;
+  /** 이름·휴대폰·이메일 칸 바로 위의 글이다. 다시 결제하러 온 사람을 여기로 데려온다. */
+  fieldsRef: RefObject<HTMLParagraphElement | null>;
   onKey(key: string | null): void;
   /** 냈거나 냈는지 모른다. 확인 화면은 바깥이 그린다. 결제창이 열린 동안 이 화면을 떠났어도 불린다. */
   onChecking(wait: { key: string; paid: boolean }): void;
   onEdit(): void;
   onRefused(code: WishOrderRefusal): void;
 }): JSX.Element {
-  const [pay, setPay] = useState<Pay>(notPaid ? { phase: "stopped", why: "notPaid", returned: true } : { phase: "idle" });
+  const [pay, setPay] = useState<Pay>({ phase: "idle" });
   const [agreed, setAgreed] = useState(false);
   const [agreeMissing, setAgreeMissing] = useState(false);
   const [earlyAgreed, setEarlyAgreed] = useState(false);
@@ -168,16 +167,12 @@ export function WishPay({
       : [folded, { whom, body: text, open: true, caption: copy.seenOpened }]
     : [folded, { whom, body: text, open: true, caption: copy.seenByLink }];
 
-  const reason = pay.phase === "stopped" ? copy[pay.why] : null;
-  const returned = pay.phase === "stopped" && pay.returned === true;
-
   return (
     <>
       <div className="px-1 pb-3">
         <h1 ref={headRef} tabIndex={-1} className={KR_HEADLINE}>
           {copy.title}
         </h1>
-        {returned ? <p role="status" className={`${KR_BODY} mt-1`}>{reason}</p> : null}
       </div>
       <WishStage sheets={sheets} />
       <WishPiece>
@@ -192,7 +187,9 @@ export function WishPay({
             </li>
           ))}
         </ul>
-        <p className={`${KR_LABEL} mt-5 border-t border-(--kr-seam-line) pt-4`}>{copy.fieldsNote}</p>
+        <p ref={fieldsRef} tabIndex={-1} className={`${KR_LABEL} mt-5 scroll-mt-3 border-t border-(--kr-seam-line) pt-4`}>
+          {copy.fieldsNote}
+        </p>
         <div className="[&_input]:scroll-mb-40">{fields}</div>
         <p className={`${KR_CAPTION} mt-3 text-(--kr-text-muted)`}>{copy.savedNote}</p>
         {early === null ? null : (
@@ -232,7 +229,7 @@ export function WishPay({
           errorId="wish-agree-error"
         />
         <div ref={noteRef} tabIndex={-1} role="status" className={`${KR_BODY} mt-2 scroll-mb-40`}>
-          {returned ? null : reason}
+          {pay.phase === "stopped" ? copy[pay.why] : null}
         </div>
         <div className="mt-2 grid gap-1">
           <Button aria-disabled={pay.phase === "opening" || undefined} className="aria-disabled:opacity-60" onClick={() => void press()}>
