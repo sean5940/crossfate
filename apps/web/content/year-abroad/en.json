@@ -87,5 +87,50 @@
     "horse": "What 2027 holds for Horses",
     "birth": "Get a reading from your birth date",
     "bell": "Ring the New Year bell"
+  },
+  "visit": {
+    "title": "What’s open in Korea over Seollal?",
+    "lead": "Most 2027 notices aren’t out yet, so much of this comes from past years. Checked on December 29, 2026.",
+    "rows": {
+      "palace": {
+        "name": "Royal palaces",
+        "text": "Seoul’s four main palaces (Gyeongbokgung, Changdeokgung, Deoksugung and Changgyeonggung), Jongmyo Shrine and the Joseon royal tombs were free for the whole holiday in 2024, 2025 and 2026. The Secret Garden at Changdeokgung wasn’t included. In each of those years, they all closed the day after the holiday. In 2027 that day would be {after}. The 2027 notice isn’t out yet. The 2026 one came on February 2, about two weeks before Seollal."
+      },
+      "museum": {
+        "name": "Museums",
+        "text": "The National Museum of Korea, the National Folk Museum and the National Palace Museum close on Seollal itself. In 2027 that’s {seollal}. The National Palace Museum hasn’t posted its 2027 closing days yet, so we went by its 2026 notice."
+      },
+      "shop": {
+        "name": "Department stores and restaurants",
+        "text": "Most department stores closed for two days in 2025 and 2026. That usually meant the day before Seollal and Seollal itself, though a few branches closed on Seollal and the day after instead. Many restaurants close on Seollal too. Convenience stores and shops near tourist sights are more likely to be open. Check Naver Map for that day’s hours before you go."
+      },
+      "train": {
+        "name": "Trains",
+        "text": "Seollal train tickets have their own booking period. In 2026, KORAIL’s began in mid-January and was open only to its members. Leftover seats went on sale online and at stations the afternoon it ended. The 2027 dates aren’t out yet. KTX and SRT merged in September 2026, so you now book both in one app, 코레일\u2060+ (KORAIL+). Planning to use a KORAIL Pass? One company that sells it warns that seats may not be available over Seollal, though you can still get a standing ticket."
+      },
+      "night": {
+        "name": "Last subway in Seoul",
+        "text": "In 2025 and 2026, Seoul ran its subway later on Seollal and the day after. The last trains reached their final stops at 2 AM in 2025 and 1 AM in 2026, so they left other stations before that. The 2027 times aren’t out yet."
+      },
+      "money": {
+        "name": "Changing money",
+        "text": "Most bank branches close for the holiday, which runs from {from} to {to} in 2027. Over the 2026 holiday, bank counters in both terminals at Incheon Airport changed money every day from 6 AM to 10 PM."
+      },
+      "help": {
+        "name": "1330 travel helpline",
+        "text": "Call 1330 in Korea or +82-2-1330 from abroad. You can talk to someone in English 24 hours a day."
+      }
+    },
+    "sourcesTitle": "Sources",
+    "sources": [
+      "Korea Tourism Organization, Seollal holiday guide, 2026 (English)",
+      "Newsis, free entry to palaces and royal tombs over Seollal, February 2026 (Korean)",
+      "National Museum of Korea, visitor information (Korean)",
+      "The Asia Business Daily, department store closing days for Seollal, February 2026 (Korean)",
+      "KORAIL, booking Seollal train tickets, January 2026 (Korean)",
+      "Korea Policy Briefing, KTX and SRT merger, August 2026 (Korean)",
+      "Seoul Metropolitan Government, public transport over Seollal, February 2026 (Korean)",
+      "Korea Tourism Organization, 1330 travel helpline (English)"
+    ]
   }
 }

@@ -2,13 +2,14 @@
 import { lunarDayInSolar, yearTurn } from "@crossfate/engines/birth-year";
 import { countingAge, dayNumberOf, fullAgesIn, weekdayOf, type CivilDate } from "@crossfate/engines/birth-year/age";
 
-import { abroadYearCopy, type AbroadYearCopy } from "@/content/year-abroad";
+import { abroadYearCopy, VISIT_SOURCE_URLS, type AbroadYearCopy } from "@/content/year-abroad";
 import type { AbroadYear, AbroadYearLocale } from "@/i18n/birth-year-locales";
 import { fillTemplate } from "@/lib/fill-template";
 import { screenMessages } from "@/lib/i18n/stretch";
 import { clockText, dateText } from "@/lib/birth-year/text";
 import { branchOfYear, type TurnDates } from "@/lib/birth-year/turns";
 import { BIRTH_YEAR_MIN, yearsBetween } from "@/lib/birth-year/years";
+import { besideYear, shownYear } from "@/server/newyear/shown-year";
 
 import { yearClock } from "./clock";
 import { KO_RULES } from "./rules/ko";
@@ -29,6 +30,8 @@ export const SPLIT_YEARS: readonly number[] = [1944, 1954, 1958, 1966, 1988, 199
 
 /** 표에는 요즘 해만 싣는다. */
 const SPLIT_TABLE_FROM = 1988;
+
+const VISIT_ROWS = ["palace", "museum", "shop", "train", "night", "money", "help"] as const;
 
 /** 그림의 가로 폭이다. 두 도시의 자정과 합삭이 모두 들어간다. */
 const FIGURE_FROM = "T14:00:00Z";
@@ -66,6 +69,17 @@ function moonFigure(locale: AbroadYearLocale, copy: AbroadYearCopy, moon: Date) 
   };
 }
 
+/** 표의 해다. 번체는 민국 해를, 태국어는 불기 곁에 서기를 작게 함께 적는다. */
+const yearCell = (locale: AbroadYearLocale, year: number) => ({ year: shownYear(locale, year), beside: besideYear(locale, year) });
+
+const dayAfter = ({ year, month, day }: CivilDate): CivilDate => localTime(new Date(Date.UTC(year, month - 1, day + 1)), 0).date;
+
+/** 설 연휴에 한국에 가는 사람에게 하는 말이다. */
+const visitView = (copy: AbroadYearCopy["visit"], days: Readonly<Record<"eve" | "seollal" | "after" | "from" | "to", string>>) => ({
+  rows: VISIT_ROWS.map((key) => ({ key, name: copy.rows[key].name, text: fillTemplate(copy.rows[key].text, days) })),
+  sources: copy.sources.map((name, at) => ({ name, href: VISIT_SOURCE_URLS[at] ?? "" })),
+});
+
 function joined(items: readonly (string | number)[], copy: AbroadYearCopy["other"]): string {
   return `${items.slice(0, -1).join(copy.listJoin)}${copy.lastJoin}${items.at(-1) ?? ""}`;
 }
@@ -97,7 +111,9 @@ export function abroadYearView(locale: AbroadYearLocale, year: AbroadYear, now: 
   const holiday = KO_RULES.holidaysIn(year).find(({ key }) => key === "newYear");
   if (holiday === undefined) throw new Error(`${year}년 설 연휴가 없다`);
   const lastOff = holiday.substitute ?? holiday.to;
-  const left = dayNumberOf(turn.newYear) - dayNumberOf(yearClock(now, KOREA_OFFSET).today);
+  const afterHoliday = dayAfter(lastOff);
+  const { today } = yearClock(now, KOREA_OFFSET);
+  const left = dayNumberOf(turn.newYear) - dayNumberOf(today);
   const { countdown } = copy.dates;
   const clocks = { china: localTime(moon, CHINA_OFFSET), korea: localTime(moon, KOREA_OFFSET), vietnam: localTime(moon, VIETNAM_OFFSET) };
 
@@ -113,7 +129,7 @@ export function abroadYearView(locale: AbroadYearLocale, year: AbroadYear, now: 
           ? countdown.tomorrow
           : left === 0
             ? countdown.today
-            : fillTemplate(countdown.past, { next: fillTemplate(copy.dates.nextDate, { date: write(next), year: next.year }) }),
+            : fillTemplate(countdown.past, { next: fillTemplate(copy.dates.nextDate, { date: write(next), year: shownYear(locale, next.year) }) }),
     dates: [
       { key: "korea", name: copy.dates.korea, value: full(turn.newYear), note: null },
       { key: "china", name: copy.dates.china, value: full(china), note: null },
@@ -144,10 +160,21 @@ export function abroadYearView(locale: AbroadYearLocale, year: AbroadYear, now: 
       figure: moonFigure(locale, copy, moon),
       vietnam: fillTemplate(copy.why.vietnam, { clock: clockText(locale, clocks.vietnam), date: write(clocks.vietnam.date) }),
     },
+    /** 연휴 다음 날 고궁이 쉬는 것까지 끝나면 비운다. */
+    visit:
+      dayNumberOf(today) > dayNumberOf(afterHoliday)
+        ? null
+        : visitView(copy.visit, {
+            eve: full(newYearEve(turn.newYear)),
+            seollal: full(turn.newYear),
+            after: full(afterHoliday),
+            from: write(holiday.from),
+            to: write(lastOff),
+          }),
     other: {
-      text: fillTemplate(copy.other.text, { years: joined(SPLIT_YEARS, copy.other) }),
+      text: fillTemplate(copy.other.text, { years: joined(SPLIT_YEARS.map((each) => shownYear(locale, each)), copy.other) }),
       rows: SPLIT_YEARS.filter((each) => each >= SPLIT_TABLE_FROM).map((each) => ({
-        year: each,
+        ...yearCell(locale, each),
         korea: write(lunarDayInSolar(each, 1, 1)),
         china: write(lunarDayInSolar(each, 1, 1, "chinese")),
         same: each === year,
@@ -168,7 +195,7 @@ export function abroadYearView(locale: AbroadYearLocale, year: AbroadYear, now: 
     people: yearsBetween(BIRTH_YEAR_MIN, year - 1)
       .filter((birthYear) => branchOfYear(birthYear) === turn.ganji.branch)
       .map((birthYear) => ({
-        year: birthYear,
+        ...yearCell(locale, birthYear),
         full: fullAgesIn(birthYear, year).after,
         counting: countingAge(birthYear, year),
         newYear: write(lunarDayInSolar(birthYear, 1, 1)),

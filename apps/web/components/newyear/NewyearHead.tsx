@@ -99,7 +99,7 @@ export function NewyearHeadPanel({
   kind,
 }: {
   title: ReactNode;
-  subtitle: string;
+  subtitle: ReactNode;
   asset: KitAsset;
   alt: string;
   hanja: string;

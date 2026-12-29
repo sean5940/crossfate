@@ -20,7 +20,7 @@ export function isBirthYearLocale(locale: string | null | undefined): locale is 
  * 해외 사람에게 한국 설날을 소개하는 해 쪽의 언어와 해다. 한국 제도인 나이표와 삼재는 이 언어로 열지 않는다.
  * 글은 `content/year-abroad/<언어>.json` 에 있고 2027년에 맞춰 썼다. 해를 더하려면 글부터 고친다.
  */
-export const ABROAD_YEAR_LOCALES = ["en", "ja"] as const;
+export const ABROAD_YEAR_LOCALES = ["en", "ja", "zh-hant", "th"] as const;
 export const ABROAD_YEARS = [2027] as const;
 
 export type AbroadYearLocale = (typeof ABROAD_YEAR_LOCALES)[number];
