@@ -13,6 +13,8 @@ const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
 beforeEach(() => warned.mockClear());
 
 const HUNG = { kind: "hung", key: WISH.key };
+/** 포트원이 주는 카드 칸이다. 번호가 함께 온다. */
+const CARD = { type: "PaymentMethodCard", card: { issuer: "SHINHAN_CARD", publisher: "BC_CARD", bin: "941083", number: "94108300****0000", name: "신한카드" } };
 const at = (time: string) => new Date(`${time}+09:00`);
 
 describe.each<[string, () => PaidWishStore]>([
@@ -55,6 +57,9 @@ describe.each<[string, () => PaidWishStore]>([
   it.each<[string, Parameters<typeof depsOf>[1], string]>([
     ["카드가 거절되면 결제대행사의 코드와 글을", paidPayment({ status: "FAILED", failure: { reason: "승인 실패", pgCode: "R001", pgMessage: "한도 초과" } }), "FAILED R001 한도 초과"],
     ["결제대행사의 글이 없으면 포트원의 글을", paidPayment({ status: "FAILED", failure: { reason: "승인 실패" } }), "FAILED 승인 실패"],
+    ["카드 번호는 빼고 카드 회사를", paidPayment({ status: "FAILED", method: CARD, failure: { pgCode: "00HH", pgMessage: "서브가맹점 정보 미확인" } }), "FAILED PaymentMethodCard SHINHAN_CARD 00HH 서브가맹점 정보 미확인"],
+    ["발급한 곳을 모르면 낸 회사를", paidPayment({ status: "FAILED", method: { type: "PaymentMethodCard", card: { publisher: "BC_CARD" } } }), "FAILED PaymentMethodCard BC_CARD"],
+    ["간편결제면 그 회사를", paidPayment({ status: "FAILED", method: { type: "PaymentMethodEasyPay", provider: "KAKAOPAY" } }), "FAILED PaymentMethodEasyPay KAKAOPAY"],
     ["까닭이 비어 있으면 상태만", paidPayment({ status: "FAILED", failure: {} }), "FAILED"],
     ["결제창만 열었으면 상태만", paidPayment({ status: "READY" }), "READY"],
     ["포트원이 모르는 결제면 그렇다고", 404, "포트원에 없는 결제"],
