@@ -30,8 +30,8 @@ import { BirthYearFrame, MoreLinks } from "./BirthYearFrame";
 const key = (name: string) => `ux.birth_year.01.${name}`;
 
 export const TABLE_CLASS = "w-full border-collapse text-center tabular-nums";
-export const HEAD_CELL = `${KR_CAPTION} border-b-2 border-(--kr-text) px-1 py-2 align-bottom font-bold`;
-export const BODY_CELL = `${KR_LABEL} border-b border-(--kr-seam-line) px-1 py-2.5`;
+export const HEAD_CELL = `${KR_CAPTION} border-b-2 border-(--kr-text) px-1 py-2 align-bottom font-bold max-[359px]:px-0.5`;
+export const BODY_CELL = `${KR_LABEL} border-b border-(--kr-seam-line) px-1 py-2.5 max-[359px]:px-0.5`;
 
 function DecadeTable({
   locale,
@@ -47,7 +47,7 @@ function DecadeTable({
       <h3 id={decade.id} className={`${KR_BRAND} mb-2 scroll-mt-4`}>
         {decade.title}
       </h3>
-      <table className={TABLE_CLASS}>
+      <table className={`${TABLE_CLASS} max-[359px]:-mx-1 max-[359px]:w-[calc(100%+8px)]`}>
         <thead>
           <tr>
             {[columns.year, ...columns.full, columns.counting, columns.sign, columns.newYear].map((name) => (

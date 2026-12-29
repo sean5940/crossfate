@@ -50,7 +50,7 @@ export function SamjaeSheet({ locale, now }: { locale: BirthYearLocale; now: Dat
                 alt={kitAlt(locale, "ddi", kitAssetOfBranch(branch))}
                 surface="head"
                 eager
-                className="min-[1100px]:size-[120px]!"
+                className="max-[411px]:size-[calc((100vw-100px)/3)]! min-[1100px]:size-[120px]!"
               />
             ))}
           </div>
