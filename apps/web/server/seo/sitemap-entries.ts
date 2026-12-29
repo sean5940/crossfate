@@ -1,9 +1,12 @@
 import type { MetadataRoute } from "next";
 
 import { enabledLocales } from "@/i18n/config";
+import { isNewyearCardLocale } from "@/i18n/newyear-card-locales";
 import { isNewyearLocale } from "@/i18n/newyear-locales";
 import { publicPath } from "@/i18n/public-path";
+import { shelfPicture } from "@/lib/newyear/card-shelf";
 import { getGuideArticles } from "@/server/guides/guide-source";
+import { DDI_SLUGS } from "@/server/newyear/constants";
 import { ddiHubUpdated, DDI_STORY_UPDATED } from "@/server/newyear/ddi-story";
 import { compareDepth } from "@/server/systems/compare-depth";
 import { systemDepth } from "@/server/systems/system-depth";
@@ -31,6 +34,11 @@ function lastModifiedOf(page: PublicPage, lang: SiteLocale): string | undefined 
   }
 }
 
+/** 저장해서 보내는 연하장 그림이 있는 쪽이다. 카드는 그림으로 찾는 사람이 많아 이미지 검색에도 알린다. */
+function imagesOf(page: PublicPage, lang: SiteLocale): string[] | undefined {
+  return page.kind === "newyear_card" && isNewyearCardLocale(lang) ? DDI_SLUGS.map((slug) => absoluteUrl(shelfPicture(lang, slug))) : undefined;
+}
+
 /**
  * 공개 페이지 등록표의 켜진 언어판 주소를 운영 주소로 낸다.
  * 항목마다 그 페이지 head 와 같은 언어별 대체 주소를 단다. head 에 대체 주소가 없는 페이지는 주소만 낸다.
@@ -48,7 +56,8 @@ export function buildSitemap(): MetadataRoute.Sitemap {
       }
       const alternates = { languages };
       const lastModified = lastModifiedOf(page, lang);
-      entries.push(lastModified === undefined ? { url, alternates } : { url, lastModified, alternates });
+      const images = imagesOf(page, lang);
+      entries.push({ url, ...(lastModified === undefined ? {} : { lastModified }), alternates, ...(images === undefined ? {} : { images }) });
     }
   }
   for (const locale of enabledLocales()) {
