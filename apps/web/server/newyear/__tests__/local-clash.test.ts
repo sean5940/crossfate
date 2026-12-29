@@ -7,7 +7,7 @@ import { big5Chars } from "@/test-support/big5";
 
 import { DDI_SLUGS, NEWYEAR_TARGET_YEAR, type DdiSlug } from "../constants";
 import { DDI_TIES, solarMonthText, updatedText, type DdiTie } from "../ddi-story";
-import { LOCAL_CLASH_YEAR, localClash } from "../local-clash";
+import { clashOf, LOCAL_CLASH_YEAR, localClash } from "../local-clash";
 import { besideYear, shownYear } from "../shown-year";
 
 const signsOf = (locale: "zh-hant" | "th") => localClash(locale)!.signs.map(({ slug }) => slug);
@@ -34,13 +34,29 @@ describe("그 나라의 새해 띠 셈", () => {
     expect(signsOf("th")[0]).toBe("ox");
   });
 
+  it("흔한 명단에 없지만 넣는 곳도 있는 띠는 아니라고 못 박지 않는다", () => {
+    // 번체는 사당이, 태국어는 일부가 따로 넣는 띠다. 네 띠와 겹치지 않는다.
+    expect(localClash("zh-hant")!.others.map(({ slug }) => slug)).toEqual(["dragon"]);
+    expect(localClash("th")!.others.map(({ slug }) => slug)).toEqual(["rat"]);
+    for (const locale of ["zh-hant", "th"] as const) {
+      const clash = localClash(locale)!;
+      for (const { slug, name } of clash.others) {
+        expect(signsOf(locale)).not.toContain(slug);
+        expect(clashOf(clash, slug)).toMatchObject({ name, usual: false });
+        expect(newyearDdiPageTitle(slug, locale)).toContain(name);
+      }
+      expect(clashOf(clash, "ox")).toMatchObject({ usual: true });
+      expect(clashOf(clash, "tiger")).toBeNull();
+    }
+  });
+
   it("끼우는 자리가 맞고 다른 나라 글자가 섞이지 않는다", () => {
     const big5 = big5Chars();
     for (const locale of ["zh-hant", "th"] as const) {
-      const { signs, ...texts } = localClash(locale)!;
+      const { signs, others, ...texts } = localClash(locale)!;
       expect(texts.answer).toContain("{name}");
       expect(texts.clearText).toContain("{name}");
-      const all = [...Object.values(texts).map((text) => text.replace(/\{\w+\}/g, "")), ...signs.flatMap(({ name, text }) => [name, text])].join("");
+      const all = [...Object.values(texts).map((text) => text.replace(/\{\w+\}/g, "")), ...[...signs, ...others].flatMap(({ name, text }) => [name, text])].join("");
       expect(all).not.toMatch(/[가-힣A-Za-z]/);
       const han = all.match(/\p{Script=Han}/gu) ?? [];
       if (locale === "th") expect(han).toEqual([]);

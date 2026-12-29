@@ -1,4 +1,4 @@
-/** 신년 화면의 검색 제목·설명 틀이다. `{year}` 는 보려는 해, `{name}` 은 그 언어의 띠 이름, `{years}` 는 그 띠에 드는 해들, `{from}`·`{to}` 는 그 처음과 끝이다. `{ce}` 는 불기로 적는 태국어가 곁에 적는 서기, `{clash}` 는 대만과 태국이 따로 세는 네 띠의 이름표다. */
+/** 신년 화면의 검색 제목·설명 틀이다. `{year}` 는 보려는 해, `{name}` 은 그 언어의 띠 이름, `{years}` 는 그 띠에 드는 해들, `{from}`·`{to}` 는 그 처음과 끝이다. `{ce}` 는 불기로 적는 태국어가 곁에 적는 서기, `{clash}` 는 대만과 태국이 따로 세는 띠의 이름표다. 일부에서만 넣는 띠에도 이름표가 있다. */
 import type { NewyearLocale } from "@/i18n/newyear-locales";
 
 import { newyearPack } from "./locale-packs";
@@ -11,7 +11,7 @@ export interface NewyearSeoCopy {
   ddiTitle: string;
   ddiDescription: string;
   ddiHeading: string;
-  /** 네 띠가 아닐 때 `{clash}` 에 넣는 말이다. */
+  /** 어느 명단에도 없는 띠일 때 `{clash}` 에 넣는 말이다. */
   ddiClear?: string;
 }
 
