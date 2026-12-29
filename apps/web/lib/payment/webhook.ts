@@ -104,7 +104,7 @@ export async function readLimitedBody(request: Request, limit: number): Promise<
 }
 
 export interface WebhookPayload {
-  kind: "paid" | "cancelled" | "partial_cancelled";
+  kind: "paid" | "failed" | "cancelled" | "partial_cancelled";
   paymentId: string;
 }
 
@@ -112,6 +112,8 @@ function kindOf(type: unknown): WebhookPayload["kind"] | null {
   switch (type) {
     case "Transaction.Paid":
       return "paid";
+    case "Transaction.Failed":
+      return "failed";
     case "Transaction.Cancelled":
       return "cancelled";
     case "Transaction.PartialCancelled":
@@ -122,7 +124,7 @@ function kindOf(type: unknown): WebhookPayload["kind"] | null {
 }
 
 /**
- * 결제 완료·취소·부분 취소 웹훅이면 확인할 결제 아이디를 종류와 함께 낸다.
+ * 결제 완료·실패·취소·부분 취소 웹훅이면 확인할 결제 아이디를 종류와 함께 낸다.
  * 본문은 믿지 않고 아이디만 쓴다. 그 밖의 type 이나 모양은 null 이고 호출한 쪽이
  * 200 으로 넘긴다.
  */

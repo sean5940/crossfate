@@ -12,6 +12,7 @@ import { DEFAULT_LOCALE, findProduct } from "@crossfate/narrate";
 import { store } from "@/lib/db";
 import { readPaymentConfig } from "@/lib/payment/env";
 import { processWebhookRequest } from "@/lib/payment/webhookOutcome";
+import { notePayRefused } from "@/server/landing/deed";
 import { getPurchaseStore } from "@/server/purchases/purchase-store";
 import { getPaidWishStore } from "@/server/wish/get-wish-store";
 
@@ -23,6 +24,7 @@ export async function POST(request: Request): Promise<Response> {
     purchaseStore: getPurchaseStore(),
     wishStore: getPaidWishStore(),
     priceOf: (id) => findProduct(id, DEFAULT_LOCALE)?.price,
+    noteRefused: notePayRefused,
   });
   return new Response(null, { status });
 }

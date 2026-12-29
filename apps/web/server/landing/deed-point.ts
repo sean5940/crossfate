@@ -7,7 +7,7 @@ import { landingPointFor, pathGroupOf } from "../../lib/traffic/landing-classify
 import { isVerifiedBot, LANDING_SKIP_HEADERS } from "./decide.ts";
 import { opensNextPage } from "./follow.ts";
 import { sentByMachine } from "./hidden-bot.ts";
-import { type Deed, deedPointFor, isOwnDevice, type VisitPoint, type VisitRequest } from "./visit.ts";
+import { type Deed, deedPointFor, isOwnDevice, VISIT_BLOB_FIELDS, type VisitPoint, type VisitRequest } from "./visit.ts";
 
 /** 그 일을 처음 하는 화면이다. 신년 결과 화면은 같은 입력으로 다시 셈하므로 넣지 않는다. null 이면 우리 화면 어디서든 센다. */
 const DEED_PAGES: Readonly<Record<Deed, readonly string[] | null>> = {
@@ -33,6 +33,15 @@ export function deedPointOf(deed: Deed, request: VisitRequest): VisitPoint | nul
   const pages = DEED_PAGES[deed];
   if (pages !== null && !pages.includes(pageOf(url.pathname))) return null;
   return deedPointFor(request, landingPointFor(url, null), deed);
+}
+
+/**
+ * 포트원이 알려 온 막힌 결제 한 줄이다. 손님의 요청이 아니라서 나라·기기·광고 표지 칸은 빈다.
+ * 길 칸에는 화면 대신 무엇을 사다 어느 오류 코드로 막혔는지 적는다. 결제 번호와 이름은 적지 않는다.
+ */
+export function refusedPointOf(product: string, code: string): VisitPoint {
+  const blank = Object.fromEntries(VISIT_BLOB_FIELDS.map((field) => [field, ""])) as VisitPoint;
+  return { ...blank, kind: "deed", why: "pay_refused", path: `/pay/${product}/${code}` };
 }
 
 /**

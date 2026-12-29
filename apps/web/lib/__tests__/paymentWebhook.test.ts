@@ -93,6 +93,7 @@ describe("웹훅 본문 읽기", () => {
 
   // 취소와 부분 취소를 한 종류로 합치면 호출한 쪽이 둘을 구분하지 못한다. type 마다 종류를 따로 낸다.
   it.each([
+    ["Transaction.Failed", "failed"],
     ["Transaction.Cancelled", "cancelled"],
     ["Transaction.PartialCancelled", "partial_cancelled"],
   ] as const)("%s 웹훅에서 %s 종류와 결제 아이디를 꺼낸다", (type, kind) => {
@@ -108,7 +109,7 @@ describe("웹훅 본문 읽기", () => {
   });
 
   // 결제 아이디가 빈 문자열이면 조회 주소가 `/payments/` 가 되므로 어느 종류든 null 이어야 한다.
-  it.each(["Transaction.Paid", "Transaction.Cancelled", "Transaction.PartialCancelled"])(
+  it.each(["Transaction.Paid", "Transaction.Failed", "Transaction.Cancelled", "Transaction.PartialCancelled"])(
     "%s 웹훅의 결제 아이디가 빈 문자열이면 null 이다",
     (type) => {
       expect(parseWebhookPayload(JSON.stringify({ type, data: { paymentId: "" } }))).toBeNull();

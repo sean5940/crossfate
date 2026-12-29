@@ -6,6 +6,7 @@ import type { NewyearFormInput } from "@/server/newyear/input";
 import { capturingLandingDataset, throwingLandingDataset } from "@/test-support/landing";
 
 import { LANDING_SKIP_HEADERS } from "../decide";
+import { notePayRefused } from "../deed";
 import type { LandingSink } from "../landing-fetch";
 import { VISIT_BLOB_FIELDS } from "../visit";
 
@@ -103,6 +104,31 @@ describe("세지 않는 것", () => {
 
   it("기록을 끈 때", async () => {
     expect(await press({ referer: AD }, { env: { LANDING_MODE: "off" } })).toEqual({ ok: true, points: [] });
+  });
+});
+
+describe("막힌 결제", () => {
+  /** 운영 Worker 가 포트원의 웹훅을 받은 때처럼 부른다. */
+  function refuse(env: Record<string, unknown> = {}) {
+    const visit = capturingLandingDataset();
+    given.headers = { "user-agent": "PortOne", "cf-connecting-ip": "203.0.113.7" };
+    given.context = { env: { VISIT: visit, ...env }, cf: { country: "KR" } };
+    notePayRefused("luck-deep", "00HH");
+    return visit.points();
+  }
+
+  it("무엇을 사다 어느 코드로 막혔는지만 한 줄 적는다", () => {
+    expect(refuse()).toEqual([
+      { blobs: ["deed", "pay_refused", "", "", "", "/pay/luck-deep/00HH", "", "", "", "", "", ""], indexes: ["deed"], doubles: [] },
+    ]);
+  });
+
+  it("기록을 껐거나 적을 곳이 없으면 적지 않고 던지지 않는다", () => {
+    expect(refuse({ LANDING_MODE: "off" })).toEqual([]);
+    expect(refuse({ VISIT: undefined })).toEqual([]);
+    expect(refuse({ VISIT: throwingLandingDataset() })).toEqual([]);
+    given.context = null;
+    expect(() => notePayRefused("luck-deep", "00HH")).not.toThrow();
   });
 });
 

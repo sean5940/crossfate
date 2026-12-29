@@ -34,6 +34,7 @@ export type VisitRequest = Pick<Request, "url"> & { headers: Pick<Headers, "get"
 /**
  * 사람이 한 일 가운데 D1 에 줄이 남지 않는 것이다. 이름은 기록에 그대로 남으므로 바꾸지 않는다.
  * `newyear_result` 는 신년 운세 결과를 본 것, `ddi_read` 는 띠 하나의 운세를 골라 연 것이다.
+ * 막힌 결제(`pay_refused`)는 손님이 누른 화면을 몰라서 여기 없다. `refusedPointOf`(deed-point.ts)가 줄을 만든다.
  */
 export type Deed = "newyear_result" | "ddi_read";
 
