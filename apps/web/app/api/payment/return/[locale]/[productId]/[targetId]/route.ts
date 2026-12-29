@@ -2,9 +2,9 @@
  * 모바일 결제창 복귀.
  *
  * 포트원이 `redirectUrl` 로 돌려보내면 서버가 결제를 확인한 뒤 결과·궁합 화면으로
- * 303 이동한다. 이동 주소는 `/result/<id>` 와 `/match/<id>` 두 모양뿐이라 열린
+ * 303 이동한다. 이동 주소는 `/result/<id>`·`/match/<id>` 와 그 아래 결제 화면뿐이라 열린
  * 리다이렉트가 되지 않는다. 결제 실패·취소·개발용 어댑터는 확인하지 않고
- * `?pay=failed` 를 붙여 돌려보낸다. 확인하다 던지면 `?pay` 없이 상품 화면으로 보낸다.
+ * 결제 화면에 `?pay=failed` 를 붙여 돌려보낸다. 결제가 됐는지 모르면 `?pay` 없이 상품 화면으로 보낸다.
  * 1,000원 소원지는 `server/wish/return.ts` 가 맡는다.
  */
 
@@ -60,7 +60,8 @@ async function reportReturn(
   request: Request,
   { base, productId, targetId }: { base: string; productId: ProductId; targetId: string },
 ): Promise<Response> {
-  const failed = `${base}?pay=failed`;
+  // 결제가 안 됐다는 안내와 다시 결제하는 폼은 결제 화면에만 있다. 결과·궁합 화면으로 보내면 아무 말도 나오지 않는다.
+  const failed = `${base}/checkout?pay=failed`;
 
   const query = new URL(request.url).searchParams;
   const paymentId = query.get("paymentId");
@@ -71,7 +72,8 @@ async function reportReturn(
   if (!adapter.live) return redirectTo(failed);
 
   const confirmed = await confirmCheckoutPayment({ productId, targetId, paymentId });
-  return redirectTo(confirmed.ok ? base : failed);
+  // `retryable` 이면 포트원이 답하지 않아 결제가 됐는지 모른다. 다시 내라고 하면 두 번 낼 수 있어 상품 화면으로만 보낸다.
+  return redirectTo(confirmed.ok || confirmed.retryable ? base : failed);
 }
 
 /** 로그에 남길 결제 번호다. 주소에서 온 값이라 결제 번호 꼴일 때만 적는다. */
