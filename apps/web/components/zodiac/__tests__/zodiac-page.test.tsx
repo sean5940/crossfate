@@ -159,7 +159,7 @@ describe("서버가 보내는 화면", () => {
   it("이어지는 길은 모두 그 언어에 있는 화면이다", async () => {
     for (const locale of ZODIAC_LOCALES) {
       const hrefs = [...(await serverPage(locale)).querySelectorAll('nav[aria-labelledby="birth-year-more"] a')].map((a) => a.getAttribute("href") ?? "");
-      expect(hrefs, locale).toHaveLength({ ko: 6, en: 4, ja: 4, "zh-hant": 3, th: 3 }[locale]);
+      expect(hrefs, locale).toHaveLength({ ko: 6, en: 4, ja: 4, "zh-hant": 4, th: 4 }[locale]);
       for (const href of hrefs) expect(hasLocaleRoute(locale, locale === "ko" ? href : href.replace(`/${locale}`, "")), href).toBe(true);
     }
   });
