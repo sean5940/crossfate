@@ -111,6 +111,8 @@ interface Unit {
 
 const HAS_KANA = /[\u3040-\u30ff]/;
 const IS_HIRAGANA = /[\u3041-\u3096]/;
+/** 닫는 부호다. 줄 첫머리에 두지 않는다. */
+const CLOSES = /[、。！？」』）]/;
 
 /** 표시한 글은 그 자리에서 나눈다. 띄어 쓰지 않는 일본어는 조사 뒤와 문장 부호 뒤에서만 끊는다. 「お茶」 처럼 앞에 붙는 말은 떼지 않는다. */
 function phrasesOf(word: string): string[] {
@@ -120,7 +122,7 @@ function phrasesOf(word: string): string[] {
   let phrase = "";
   for (const char of word) {
     const before = phrase.at(-1) ?? "";
-    const closes = /[、。！？」』）]/.test(before) && !/[、。！？」』）]/.test(char);
+    const closes = CLOSES.test(before) && !CLOSES.test(char);
     const turns = IS_HIRAGANA.test(before) && !/[おご]/.test(before) && !IS_HIRAGANA.test(char) && !/[、。！？」』）ー々\u2060]/.test(char);
     if (phrase !== "" && (closes || turns)) {
       phrases.push(phrase);
@@ -149,14 +151,14 @@ function wordsOf(paragraph: string, max: number): string[] {
   return words;
 }
 
-/** 한 줄보다 긴 조각은 글자에서 끊는다. 닫는 부호는 다음 줄 첫머리로 보내지 않고 조금 넘치게 둔다. */
+/** 한 줄보다 긴 조각은 글자에서 끊는다. 닫는 부호는 다음 줄 첫머리로 보내지 않고 한 글자까지 넘치게 둔다. 그보다 길게 이은 부호는 카드 밖에서 잘리므로 끊는다. */
 function unitsOf(paragraph: string, max: number): Unit[] {
   return wordsOf(paragraph, max).flatMap((word) => {
     const parts: string[] = [];
     for (const phrase of phrasesOf(word)) {
       let part = "";
       for (const char of phrase) {
-        if (part !== "" && widthOf(part + char) > max && !/[、。！？」』）]/.test(char)) {
+        if (part !== "" && widthOf(part + char) > max + (CLOSES.test(char) ? 1 : 0)) {
           parts.push(part);
           part = "";
         }

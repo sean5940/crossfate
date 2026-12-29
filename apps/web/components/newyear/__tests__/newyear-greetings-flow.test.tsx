@@ -141,20 +141,28 @@ describe("연하장", () => {
       expect(scrollTo).toHaveBeenCalledOnce();
     });
 
-    it("고쳐 쓰던 글은 다른 카드를 고르고 그 글을 또 고친 뒤에도 되돌릴 수 있다", () => {
+    it("고쳐 쓰던 글은 다른 카드를 거듭 고르고 고쳐도 하나도 잃지 않는다", () => {
       open("");
+      const back = () => {
+        fireEvent.click(screen.getByText(restore));
+        return text();
+      };
       edit("외할머니께 쓴 글");
       expect(screen.queryByText(restore)).toBeNull();
       useCard("호랑이");
       expect(text()).toBe("호랑이 어른 글");
       edit("호랑이 어른 글!");
-      fireEvent.click(screen.getByText(restore));
-      expect([text(), checkedAnimals()]).toEqual(["외할머니께 쓴 글", 1]);
-      fireEvent.click(screen.getByText(restore));
-      expect(text()).toBe("호랑이 어른 글!");
-      fireEvent.click(screen.getByText(restore));
+      useCard("양");
+      expect([text(), back(), back(), back()]).toEqual(["양 어른 글", "호랑이 어른 글!", "외할머니께 쓴 글", "호랑이 어른 글!"]);
+      expect(checkedAnimals()).toBe(1);
       fireEvent.click(screen.getByText(reset));
-      expect(text()).toBe("호랑이 어른 글");
+      expect([text(), back(), back()]).toEqual(["양 어른 글", "호랑이 어른 글!", "외할머니께 쓴 글"]);
+    });
+
+    it("간직한 글이 하나뿐이면 되돌린 뒤에 그 단추가 사라진다", () => {
+      open("");
+      edit("외할머니께 쓴 글");
+      useCard("호랑이");
       fireEvent.click(screen.getByText(restore));
       expect(text()).toBe("외할머니께 쓴 글");
       expect(screen.queryByText(restore)).toBeNull();

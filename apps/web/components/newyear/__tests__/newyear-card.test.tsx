@@ -12,7 +12,7 @@ import { koreanEnglishPage, koreanOnlyPage } from "@/i18n/korean-only";
 import { NEWYEAR_CARD_LOCALES } from "@/i18n/newyear-card-locales";
 import { helloAndText, markBreaks, withoutBreaks } from "@/lib/newyear/card-breaks";
 import { cardHash, FIRST_CARD, GREETING_KINDS, readCardHash } from "@/lib/newyear/card-link";
-import { BREAK, CARD_HEIGHT, CARD_LIMITS, CARD_STYLES, cardScene, fitCardText, LEANS_BACK, type CardLine } from "@/lib/newyear/card-scene";
+import { BREAK, CARD_HEIGHT, CARD_LIMITS, CARD_STYLES, cardScene, fitCardText, LEANS_BACK, widthOf, type CardLine } from "@/lib/newyear/card-scene";
 import { cardTextsOf } from "@/server/newyear/card-texts";
 import { DDI_SLUGS } from "@/server/newyear/constants";
 import { loadDdiStories } from "@/server/newyear/ddi-story";
@@ -62,9 +62,13 @@ describe("연하장 그림", () => {
     ["줄을 여러 번 바꾼 글", "복\n".repeat(CARD_LIMITS.ko.text / 2)],
     ["한 글자씩 띄운 글", "복 ".repeat(CARD_LIMITS.ko.text / 2)],
     ["넓은 영어 글자", "W".repeat(CARD_LIMITS.ko.text)],
+    ["느낌표를 길게 이은 글", `새해 복 많이 받아${"！".repeat(60)}`],
+    ["느낌표를 길게 이은 일본어 글", `あけましておめでとう${"！".repeat(10)}`],
   ])("%s도 칸을 넘지 않는다", (_, text) => {
     const { size, lines } = fitCardText(text, 820, 318);
     expect(lines.length * size * 1.5).toBeLessThanOrEqual(318);
+    // 줄 끝에 닫는 부호가 하나 더 붙은 때만 한 글자까지 넘친다.
+    for (const line of lines) expect(widthOf(line) * size, line).toBeLessThanOrEqual(820 + size);
     expect(flat(lines.join(""))).toBe(flat(text));
   });
 
@@ -136,6 +140,8 @@ describe("낱말 사이를 띄지 않는 언어의 줄 나누기", () => {
     expect(linesIn("zh-hant", "\u4f60\u9084\u597d\u55ce？！")).toHaveLength(1);
     expect(linesIn("zh-hant", "\u795d\u60a8\u65b0\u5e74\u5feb\u6a02！！\u8eab\u9ad4\u5065\u5eb7！")).toEqual(["\u795d\u60a8\u65b0\u5e74\u5feb\u6a02！！", "\u8eab\u9ad4\u5065\u5eb7！"]);
     expect(linesIn("ja", "おめでとう！！")).toHaveLength(1);
+    // 길게 이어 쓰면 한 줄에 두지 않는다. 양 끝이 카드 밖에서 잘린다.
+    for (const line of linesIn("zh-hant", `\u65b0\u5e74\u5feb\u6a02${"！".repeat(20)}`)) expect(widthOf(line), line).toBeLessThan(16);
   });
 
   it.each(NEWYEAR_CARD_LOCALES)("준비된 인사말이 모두 카드에 들어가고 한 줄에 묶기로 적은 말은 갈리지 않는다(%s)", async (locale) => {

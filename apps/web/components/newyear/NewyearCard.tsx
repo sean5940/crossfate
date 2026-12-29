@@ -49,16 +49,17 @@ type Notice = "shared" | "sent" | "uncopied" | "saved" | "copied" | "copy_failed
 /** 누른 단추가 있던 곳이다. 안내는 누른 단추 가까이에 보인다. */
 type Place = "card" | "form";
 
-/** `draft` 는 고쳐 쓰는 글이고 null 이면 준비된 인사말을 쓴다. `kept` 는 그 앞에 쓰던 글이라 되돌릴 수 있다. */
+/** `draft` 는 고쳐 쓰는 글이고 null 이면 준비된 인사말을 쓴다. `kept` 는 그 앞에 쓰던 글들이고 뒤의 것부터 되돌린다. */
 interface Writing {
   draft: string | null;
-  kept: string | null;
+  kept: readonly string[];
 }
 
-const written = (draft: string | null) => (draft === null || draft.trim() === "" ? null : draft);
-const putAway = ({ draft, kept }: Writing): Writing => ({ draft: null, kept: written(draft) ?? kept });
-/** 지금 고치던 글과 맞바꾼다. 어느 글도 잃지 않는다. */
-const bringBack = ({ draft, kept }: Writing): Writing => ({ draft: kept, kept: written(draft) });
+/** 빈칸만 남긴 글은 간직하지 않는다. */
+const written = (draft: string | null): readonly string[] => (draft === null || draft.trim() === "" ? [] : [draft]);
+const putAway = ({ draft, kept }: Writing): Writing => ({ draft: null, kept: [...kept, ...written(draft)] });
+/** 지금 고치던 글은 맨 앞에 넣는다. 거듭 누르면 간직한 글이 차례로 모두 나온다. */
+const bringBack = ({ draft, kept }: Writing): Writing => ({ draft: kept.at(-1) ?? null, kept: [...written(draft), ...kept.slice(0, -1)] });
 
 const FILE_NAME = "crossfate-newyear-card.png";
 const uxKey = (name: string) => `ux.newyear_card.01.${name}`;
@@ -111,7 +112,7 @@ export function NewyearCard({
   const id = useId();
   const linked = readCardHash(useSyncExternalStore(onHash, () => window.location.hash, () => ""));
   const [picked, setPicked] = useState<Partial<CardPick>>({});
-  const [{ draft, kept }, setWriting] = useState<Writing>({ draft: null, kept: null });
+  const [{ draft, kept }, setWriting] = useState<Writing>({ draft: null, kept: [] });
   const [name, setName] = useState("");
   const [fromShelf, setFromShelf] = useState(false);
   const [style, setStyle] = useState<CardStyle>("jogak");
@@ -368,7 +369,7 @@ export function NewyearCard({
                 {copy.form.reset}
               </button>
             )}
-            {kept === null ? null : (
+            {kept.length === 0 ? null : (
               <button type="button" onClick={() => turnBack(bringBack)} data-ux-key={uxKey("restore")} className={`${KR_LABEL} min-h-11 underline underline-offset-4`}>
                 {copy.form.restore}
               </button>
