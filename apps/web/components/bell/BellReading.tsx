@@ -11,7 +11,7 @@ export function ReadingPatches({ items, copy }: { items: readonly BellReadingIte
     <PatchGrid columns={1} className="mt-6">
       {items.map((item) => (
         <Patch key={item.id} tone="kr-saemosi" weave>
-          <article>
+          <article id={item.id} className="scroll-mt-6">
             <h2 className={KR_BRAND}>{item.title}</h2>
             <p className={`${KR_READING} mt-2`}>{item.body}</p>
             <details className="mt-3">

@@ -80,6 +80,7 @@ export function BellPlay({
   fortuneHref,
   lunarNewYears,
   wishDoor = null,
+  ceremony = null,
 }: {
   copy: BellPlayCopy;
   shareCopy: BellShareCopy;
@@ -100,6 +101,8 @@ export function BellPlay({
   lunarNewYears: readonly CalendarDay[];
   /** 소원줄이 닫혀 있으면 null */
   wishDoor?: BellWishDoor | null;
+  /** 올해 타종 행사의 때를 알리는 한 줄과 그 안내 글의 자리다. 행사가 끝났거나 안내가 없는 언어면 null */
+  ceremony?: { text: string; href: string } | null;
 }): JSX.Element {
   const [count, setCount] = useState(passed);
   /** 지금 화면의 종이 넘겨받은 종이면 그 횟수다. 새 종이나 내가 치던 종이면 0 이다. */
@@ -528,6 +531,12 @@ export function BellPlay({
             </div>
           ) : line === undefined ? (
             <div className="text-center">
+              {/* 타종 행사가 언제인지 보러 온 사람을 위한 한 줄이다. 치는 글보다 먼저 둬야 낮은 휴대폰의 첫 화면에 들어온다. 친구의 종을 받은 사람에게는 보이지 않는다. */}
+              {ceremony === null || received > 0 ? null : (
+                <a href={ceremony.href} data-ux-key="ux.bell.01.ceremony" className={`${KR_LABEL} inline-flex min-h-12 items-center break-keep text-balance underline underline-offset-4`}>
+                  {ceremony.text}
+                </a>
+              )}
               <p className={KR_BODY}>{receivedDone ? copy.receivedDone : received > 0 ? fillBell(copy.received, { n: String(count), next: String(count + 1) }) : copy.intro}</p>
               <p className={`${KR_LABEL} mt-1 text-balance text-(--kr-text-muted)`}>{receivedDone ? copy.receivedDoneHint : copy.hint}</p>
             </div>
