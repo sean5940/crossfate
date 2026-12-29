@@ -45,8 +45,23 @@ export interface CardAnimal {
  */
 type Notice = "shared" | "sent" | "uncopied" | "saved" | "copied" | "copy_failed" | "failed";
 
+/** 누른 단추가 있던 곳이다. 안내는 누른 단추 가까이에 보인다. */
+type Place = "card" | "form";
+
 const FILE_NAME = "crossfate-newyear-card.png";
 const uxKey = (name: string) => `ux.newyear_card.01.${name}`;
+
+/**
+ * 카드의 너비다. 처음 온 사람의 화면 아래를 쿠키 안내가 가려도 카드 바로 아래 「그림으로 보내기」 가 첫 화면에 다 보이게, 낮은 화면에서는 카드를 줄인다.
+ * `--card-rest` 는 카드 말고 첫 화면에 드는 것의 높이다. 좁은 폭은 머리줄 56, 제목 52, 틈 8, 조각 여백 12, 단추 56 에 가장 높은 안내 159 와 숨 쉴 틈 5 를 더했다. 넓은 폭은 안내가 71 이다.
+ * 카드는 가로 4, 세로 5 라 남은 높이에 0.8 을 곱한다. 주소창이 접힐 때 카드가 출렁이지 않게 `svh` 로 잰다.
+ */
+export const CARD_FRAME =
+  "mx-auto w-full [--card-rest:348px] min-[1100px]:[--card-rest:272px] " +
+  "supports-[height:1svh]:w-[clamp(220px,calc((100svh-var(--card-rest))*.8),100%)]";
+
+/** 제목이 긴 언어다. 좁은 폭에서 두 줄이 되면 그만큼 카드를 더 줄여야 해서 글자를 화면 폭에 맞춘다. */
+const LONG_TITLE: readonly NewyearCardLocale[] = ["en", "ja"];
 
 const onHash = (listener: () => void) => {
   window.addEventListener("hashchange", listener);
@@ -87,11 +102,11 @@ export function NewyearCard({
   const [draft, setDraft] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [style, setStyle] = useState<CardStyle>("jogak");
-  const [notice, setNotice] = useState<{ kind: Notice; of: string } | null>(null);
+  const [notice, setNotice] = useState<{ kind: Notice; of: string; at: Place } | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const [drawing, setDrawing] = useState(false);
   const busy = useRef(false);
-  const status = useRef<HTMLDivElement>(null);
+  const told = useRef<Record<Place, HTMLDivElement | null>>({ card: null, form: null });
   const field = useRef<HTMLTextAreaElement>(null);
   const heldTop = useRef<number | null>(null);
 
@@ -114,10 +129,10 @@ export function NewyearCard({
 
   // 처음 온 사람은 화면 아래를 쿠키 안내가 가린다. 안내 글과 그림이 그 뒤에 숨으면 보이는 데까지 올린다.
   useEffect(() => {
-    if (notice !== null) status.current?.scrollIntoView?.({ block: "nearest" });
+    if (notice !== null) told.current[notice.at]?.scrollIntoView?.({ block: "nearest" });
   }, [notice]);
 
-  // 글이나 이름을 고치면 위쪽의 안내와 그림이 접힌다. 글 칸이 밀린 만큼 화면을 되돌려 적고 있는 칸이 튀지 않게 한다.
+  // 카드를 고치면 카드 아래의 안내와 그림이 접힌다. 글 칸이 밀린 만큼 화면을 되돌려 고르거나 적고 있는 칸이 튀지 않게 한다.
   // 접힌 높이로 셈하지 않는다. 크롬이 스스로 되돌린 때(scroll anchoring)에는 두 번 밀린다.
   const hold = () => {
     heldTop.current = field.current?.getBoundingClientRect().top ?? null;
@@ -133,15 +148,23 @@ export function NewyearCard({
     hold();
     setDraft(value);
   };
+  const pick = (part: Partial<CardPick>) => {
+    hold();
+    setPicked((now) => ({ ...now, ...part }));
+  };
+  const dress = (one: CardStyle) => {
+    hold();
+    setStyle(one);
+  };
 
   const words = [copy.hello[to], text.trim(), name.trim()].filter(Boolean).join("\n");
   const pageUrl = () => cardShareUrl(noAnimal ? hubPath : animal.path, window.location.origin);
   const message = () => `${words}\n${pageUrl()}`;
-  // 보내는 조각이 글 칸보다 위에 있다. 카드를 고치면 앞서 만든 그림과 안내를 내려 옛 카드를 저장하지 않게 한다.
+  // 보내는 단추가 고르는 칸보다 위에 있다. 카드를 고치면 앞서 만든 그림과 안내를 내려 옛 카드를 저장하지 않게 한다.
   const card = [style, chosen, words].join("\n");
-  const shown = notice?.of === card ? notice.kind : null;
-  const pictureOnly = shown === "saved" || shown === "uncopied";
-  const tell = (kind: Notice) => setNotice({ kind, of: card });
+  const shown = notice?.of === card ? notice : null;
+  const pictureOnly = shown?.kind === "saved" || shown?.kind === "uncopied";
+  const tell = (kind: Notice, at: Place) => setNotice({ kind, of: card, at });
   const picture = () => {
     const styles = getComputedStyle(field.current ?? document.documentElement);
     return drawCardPicture(scene, dollSrc, styles.getPropertyValue("--kr-font-serif") || "serif", styles.getPropertyValue("--kr-font-hangul") || undefined);
@@ -165,54 +188,91 @@ export function NewyearCard({
   };
 
   /** 앱 안 브라우저는 내려받기를 조용히 막는다. 만든 그림을 화면에도 두어 길게 눌러 저장할 수 있게 한다. */
-  const keep = (blob: Blob, kind: "sent" | "uncopied" | "saved") => {
+  const keep = (blob: Blob, kind: "sent" | "uncopied" | "saved", at: Place) => {
     downloadBlob(blob, FILE_NAME);
     setSaved(URL.createObjectURL(blob));
-    tell(kind);
+    tell(kind, at);
   };
 
   const save = async () => {
     if (!begin()) return;
     const blob = await draw();
-    if (blob === null) tell("failed");
-    else keep(blob, "saved");
+    if (blob === null) tell("failed", "card");
+    else keep(blob, "saved", "card");
   };
 
-  const sendImage = async () => {
+  const sendImage = async (at: Place) => {
     if (!begin()) return;
     // 그림만 받고 글과 주소를 버리는 앱이 있어 복사도 해 둔다. 기다린 뒤에는 브라우저가 복사를 막을 수 있어 누른 그 순간에 부른다.
     const copying = copyShareUrl(message());
     const blob = await draw();
     const copied = (await copying) === "copied";
-    if (blob === null) return tell("failed");
+    if (blob === null) return tell("failed", at);
     const file = shareImageFile(blob, FILE_NAME);
     // 파일을 못 받는 공유 창에 주소만 보내지 않는다. 그림을 저장해 손으로 고르게 한다.
     const takesFile = canNativeShare() && navigator.canShare?.({ files: [file] }) === true;
-    if (!takesFile || (await nativeShare({ url: pageUrl(), file, text: words })) === "failed") return keep(blob, copied ? "sent" : "uncopied");
-    if (copied) tell("shared");
+    if (!takesFile || (await nativeShare({ url: pageUrl(), file, text: words })) === "failed") return keep(blob, copied ? "sent" : "uncopied", at);
+    if (copied) tell("shared", at);
   };
 
   const sendText = async () => {
     setNotice(null);
     if (canNativeShare() && (await nativeShare({ url: pageUrl(), file: null, text: words })) !== "failed") return;
-    tell((await copyShareUrl(message())) === "copied" ? "copied" : "copy_failed");
+    tell((await copyShareUrl(message())) === "copied" ? "copied" : "copy_failed", "form");
   };
 
-  // 태국어 글은 반 칸 단추의 기본 여백으로는 두 줄이 된다.
-  const half = locale === "th" ? `${KR_SECONDARY_BUTTON} px-2!` : KR_SECONDARY_BUTTON;
   // disabled 로 잠그면 누른 순간 초점이 사라진다.
   const lock = { "aria-busy": drawing || undefined, "aria-disabled": drawing || undefined };
+
+  /** 누른 단추 아래에 보일 안내다. 다른 단추를 눌렀으면 없다. */
+  const notes = (at: Place): ReactNode => {
+    if (shown?.at !== at) return null;
+    const { send } = copy;
+    const { kind } = shown;
+    const said = { shared: send.shared, sent: send.sent, uncopied: send.saved, saved: send.saved, copied: send.copied, copy_failed: send.copyFailed, failed: send.failed }[kind];
+    return (
+      <>
+        <p className="font-bold">{said}</p>
+        {(kind === "sent" || pictureOnly) && saved !== null ? (
+          // 아래에 글과 주소도 적는 때는 한 화면에 들게 그림을 줄인다. 길게 눌러 저장하면 크기는 같다.
+          // eslint-disable-next-line @next/next/no-img-element -- 브라우저가 방금 만든 그림이라 최적화할 주소가 없다
+          <img src={saved} alt={send.savedAlt} width={1080} height={1350} className={`mt-3 h-auto w-full ${kind === "uncopied" ? "max-w-36" : "max-w-60"}`} />
+        ) : null}
+        {kind === "uncopied" ? <p className="mt-3 font-bold">{send.copyFailed}</p> : null}
+        {kind === "copy_failed" || kind === "uncopied" ? <p className={`${KR_BODY} mt-1 break-all whitespace-pre-wrap select-all`}>{message()}</p> : null}
+      </>
+    );
+  };
 
   return (
     <div className={`grid gap-0.5 min-[1100px]:max-w-[936px] min-[1100px]:grid-cols-[minmax(0,456fr)_minmax(0,456fr)] min-[1100px]:gap-x-6${hangulFont === undefined ? "" : ` ${hangulFont}`}`}>
       <div className="min-w-0">
-        <div className="min-[1100px]:sticky min-[1100px]:top-6">
-          <h1 className={`${KR_DISPLAY} pt-3 pb-3 text-center`}>
+        {/* 안내가 뜬 동안에는 붙여 두지 않는다. 칸이 화면보다 길어져 안내가 잘린다. */}
+        <div className={shown?.at === "card" ? undefined : "min-[1100px]:sticky min-[1100px]:top-6"}>
+          <h1 className={`${KR_DISPLAY} pt-1 pb-2 text-center min-[1100px]:pt-3 min-[1100px]:pb-3${LONG_TITLE.includes(locale) ? " max-[430px]:text-[clamp(24px,7.5vw,32px)]" : ""}`}>
             <HeadingText text={copy.title} locale={locale} />
           </h1>
-          <div className="outline-2 outline-(--kr-seam-line)" data-newyear-card={style}>
+          <div className={`outline-2 outline-(--kr-seam-line) ${CARD_FRAME}`} data-newyear-card={style}>
             <CardArt scene={scene} dollSrc={dollSrc} label={copy.art.replace("{name}", animal.name).replace("{text}", helloAndText(locale, copy.hello[to], text))} hangul={hangulFont !== undefined} />
           </div>
+          {/* 처음 온 사람이 첫 화면에서 바로 보내게 카드 바로 아래에 둔다. 고르고 고친 사람은 폼 끝의 단추로 보낸다. */}
+          <KrPiece as="div" tone="chija" className="mt-2 p-3!">
+            <div className="flex gap-2">
+              <button type="button" {...lock} onClick={() => void sendImage("card")} data-ux-key={uxKey("send_image")} className={`${KR_PRIMARY_BUTTON} min-w-0 flex-1 px-3! aria-disabled:opacity-60`}>
+                <KrIcon name="send" size={20} />
+                {copy.send.image}
+              </button>
+              <button type="button" {...lock} onClick={() => void save()} data-ux-key={uxKey("save")} className={`${KR_SECONDARY_BUTTON} w-auto! shrink-0 px-3! aria-disabled:opacity-60`}>
+                <KrIcon name="down" size={20} />
+                {copy.send.save}
+              </button>
+            </div>
+            {/* 그림만 만든 때는 주소가 나가지 않는다. */}
+            {pictureOnly ? null : <p className={`${KR_CAPTION} mt-2`}>{noAnimal ? copy.send.addressAny : copy.send.address.replace("{name}", animal.name)}</p>}
+            <div ref={(node) => void (told.current.card = node)} role="status" className={`${KR_LABEL} mt-3 empty:mt-0`}>
+              {notes("card")}
+            </div>
+          </KrPiece>
         </div>
       </div>
 
@@ -227,7 +287,7 @@ export function NewyearCard({
                   (one.slug === chosen ?"border-(--kr-ottchil) bg-(--kr-yeonchija) font-bold dark:border-(--kr-jagae) dark:bg-(--kr-jagae) dark:text-(--kr-ottchil)" : "border-transparent")
                 }
               >
-                <input type="radio" name={`${id}-ddi`} checked={one.slug === chosen} onChange={() => setPicked((now) => ({ ...now, slug: one.slug }))} className="sr-only" />
+                <input type="radio" name={`${id}-ddi`} checked={one.slug === chosen} onChange={() => pick({ slug: one.slug })} className="sr-only" />
                 <span aria-hidden="true">
                   <KitFigure asset={one.asset} size={160} box={42} alt={one.alt} className="min-[1100px]:size-14!" />
                 </span>
@@ -237,48 +297,14 @@ export function NewyearCard({
           </Choices>
           <Choices legend={copy.form.to} className="grid-cols-3 gap-2">
             {GREETING_KINDS.map((kind) => (
-              <Choice key={kind} name={`${id}-to`} label={toNames[kind]} checked={kind === to} onChoose={() => setPicked((now) => ({ ...now, to: kind }))} />
+              <Choice key={kind} name={`${id}-to`} label={toNames[kind]} checked={kind === to} onChoose={() => pick({ to: kind })} />
             ))}
           </Choices>
           <Choices legend={copy.form.style} className="grid-cols-2 gap-2">
             {CARD_STYLES.map((one) => (
-              <Choice key={one} name={`${id}-style`} label={copy.form.styles[one]} checked={one === style} onChoose={() => setStyle(one)} />
+              <Choice key={one} name={`${id}-style`} label={copy.form.styles[one]} checked={one === style} onChoose={() => dress(one)} />
             ))}
           </Choices>
-        </KrPiece>
-
-        {/* 띠를 고를 때 카드가 가려지지 않게 카드 바로 아래가 아니라 고르는 칸 뒤에 둔다. 글을 고치지 않는 사람은 여기서 바로 보낸다. */}
-        <KrPiece as="div" tone="chija">
-          <button type="button" {...lock} onClick={() => void sendImage()} data-ux-key={uxKey("send_image")} className={`${KR_PRIMARY_BUTTON} aria-disabled:opacity-60`}>
-            <KrIcon name="send" size={20} />
-            {copy.send.image}
-          </button>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <button type="button" {...lock} onClick={() => void save()} data-ux-key={uxKey("save")} className={`${half} aria-disabled:opacity-60`}>
-              <KrIcon name="down" size={20} />
-              {copy.send.save}
-            </button>
-            <button type="button" onClick={() => void sendText()} data-ux-key={uxKey("send_text")} className={half}>
-              <KrIcon name="link" size={20} />
-              {copy.send.text}
-            </button>
-          </div>
-          {/* 그림만 만든 때는 주소가 나가지 않는다. */}
-          {pictureOnly ? null : <p className={`${KR_LABEL} mt-3`}>{noAnimal ? copy.send.addressAny : copy.send.address.replace("{name}", animal.name)}</p>}
-          <div ref={status} role="status" className={KR_LABEL}>
-            {shown === null ? null : (
-              <p className="mt-3 font-bold">
-                {{ shared: copy.send.shared, sent: copy.send.sent, uncopied: copy.send.saved, saved: copy.send.saved, copied: copy.send.copied, copy_failed: copy.send.copyFailed, failed: copy.send.failed }[shown]}
-              </p>
-            )}
-            {(shown === "sent" || pictureOnly) && saved !== null ? (
-              // 아래에 글과 주소도 적는 때는 한 화면에 들게 그림을 줄인다. 길게 눌러 저장하면 크기는 같다.
-              // eslint-disable-next-line @next/next/no-img-element -- 브라우저가 방금 만든 그림이라 최적화할 주소가 없다
-              <img src={saved} alt={copy.send.savedAlt} width={1080} height={1350} className={`mt-3 h-auto w-full ${shown === "uncopied" ? "max-w-36" : "max-w-60"}`} />
-            ) : null}
-            {shown === "uncopied" ? <p className="mt-3 font-bold">{copy.send.copyFailed}</p> : null}
-            {shown === "copy_failed" || shown === "uncopied" ? <p className={`${KR_BODY} mt-1 break-all whitespace-pre-wrap select-all`}>{message()}</p> : null}
-          </div>
         </KrPiece>
 
         <KrPiece as="div">
@@ -329,13 +355,20 @@ export function NewyearCard({
             className={`${FIELD} mt-2 h-14`}
           />
           <p className={`${KR_CAPTION} mt-2 text-(--kr-text-muted)`}>{copy.form.privacy}</p>
-          {/* 글을 고친 사람은 보내는 조각을 지나왔다. 되돌아가지 않고 여기서 보낸다. */}
-          {draft === null && name === "" ? null : (
-            <button type="button" {...lock} onClick={() => void sendImage()} data-ux-key={uxKey("send_edited")} className={`${KR_SECONDARY_BUTTON} mt-4 aria-disabled:opacity-60`}>
+          {/* 고르고 고친 사람은 카드 아래의 단추를 지나왔다. 되돌아가지 않고 여기서 보낸다. */}
+          <div className="mt-4 grid gap-2">
+            <button type="button" {...lock} onClick={() => void sendImage("form")} data-ux-key={uxKey("send_image_below")} className={`${KR_SECONDARY_BUTTON} aria-disabled:opacity-60`}>
               <KrIcon name="send" size={20} />
               {copy.send.image}
             </button>
-          )}
+            <button type="button" onClick={() => void sendText()} data-ux-key={uxKey("send_text")} className={KR_SECONDARY_BUTTON}>
+              <KrIcon name="link" size={20} />
+              {copy.send.text}
+            </button>
+          </div>
+          <div ref={(node) => void (told.current.form = node)} role="status" className={`${KR_LABEL} mt-3 empty:mt-0`}>
+            {notes("form")}
+          </div>
         </KrPiece>
       </div>
     </div>
