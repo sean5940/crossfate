@@ -88,8 +88,9 @@ export default async function BellPage(props: PageProps): Promise<JSX.Element> {
   const copy = screenMessages(bellCopy(locale));
   const ld = webPageJsonLdBlock(findPublicPage("bell"), locale, copy.seo.description);
   const reading = bellReading(locale);
-  // 제야의 종을 찾아온 사람은 올해 타종이 언제인지부터 묻는다. 행사가 끝날 때까지만 소원줄 바로 아래에 둔다.
+  // 제야의 종을 찾아온 사람은 올해 타종이 언제인지부터 묻는다. 행사가 끝날 때까지만 소원줄 바로 아래에 두고 종 밑의 한 줄이 그리로 잇는다.
   const ceremony = isCeremonyAhead(now) ? reading.filter(({ id }) => id === CEREMONY_READING_ID) : [];
+  const [notice] = ceremony.flatMap(({ id, short }) => (short === undefined ? [] : [{ text: short, href: `#${id}` }]));
   const sale = wishSale(locale, now);
   const { line, pray, report, closed } = paidWish;
 
@@ -110,6 +111,7 @@ export default async function BellPage(props: PageProps): Promise<JSX.Element> {
           fortuneHref={isNewyearLocale(locale) ? publicPath(locale, "/newyear") : null}
           lunarNewYears={lunarNewYearsFor(locale, now)}
           wishDoor={wish?.door}
+          ceremony={notice}
         />
         {wish === null ? null : (
           <WishBoard

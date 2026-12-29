@@ -55,6 +55,8 @@ export interface BellLine {
 export interface BellReadingItem {
   id: string;
   title: string;
+  /** 종 바로 아래에 먼저 보이는 한 줄이다. 누르면 이 글로 내려간다. */
+  short?: string;
   body: string;
   sources: readonly { title: string; url: string }[];
 }
@@ -62,6 +64,7 @@ export interface BellReadingItem {
 interface RawReading {
   id?: string;
   title: string;
+  short?: string;
   body: string;
   sources: readonly (string | { title: string; url: string })[];
 }
@@ -105,9 +108,10 @@ export const CEREMONY_READING_ID = "when_where";
 
 /** 출처에 이름이 없으면 사이트 주소를 이름으로 쓴다. */
 export function bellReading(locale: BellLocale): readonly BellReadingItem[] {
-  return TEXTS[locale].reading.map(({ id, title, body, sources }, i) => ({
+  return TEXTS[locale].reading.map(({ id, title, short, body, sources }, i) => ({
     id: id ?? `reading_${i + 1}`,
     title,
+    ...(short === undefined ? {} : { short }),
     body,
     sources: sources.map((source) => (typeof source === "string" ? { title: new URL(source).hostname.replace(/^www\./, ""), url: source } : source)),
   }));

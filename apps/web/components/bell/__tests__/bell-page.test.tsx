@@ -78,6 +78,26 @@ describe("종 쪽을 서버가 그린 모습", () => {
     expect(text(await screen("ko"), "h2")).toHaveLength(4);
   });
 
+  const notice = 'a[data-ux-key="ux.bell.01.ceremony"]';
+
+  it.each(BELL_LOCALES)("%s: 종 바로 아래 한 줄이 올해 타종 안내로 잇는다", async (locale) => {
+    const page = await screen(locale);
+    const ceremony = bellReading(locale).find(({ id }) => id === CEREMONY_READING_ID);
+    // 일본어 종은 그 나라 절의 종이라 보신각 안내가 없다
+    expect(text(page, notice)).toEqual(ceremony === undefined ? [] : [ceremony.short]);
+    if (ceremony === undefined) return;
+    expect(ceremony.short).toBeTruthy();
+    expect(page.querySelector(page.querySelector(notice)?.getAttribute("href") ?? "")?.querySelector("h2")?.textContent).toBe(ceremony.title);
+  });
+
+  it("그 한 줄은 행사가 끝났거나 친구의 종을 받은 사람에게는 없다", async () => {
+    expect((await screen("ko", "12")).querySelector(notice)).toBeNull();
+    vi.setSystemTime(new Date("2027-01-01T00:24:59+09:00"));
+    expect((await screen("ko")).querySelector(notice)).not.toBeNull();
+    vi.setSystemTime(new Date("2027-01-01T00:25:00+09:00"));
+    expect((await screen("ko")).querySelector(notice)).toBeNull();
+  });
+
   it("글이 없는 언어는 404 다", async () => {
     vi.stubEnv("ENABLED_LOCALES", "ko,en,ja,vi");
     await expect(BellPage(props("vi"))).rejects.toThrow(/404|NOT_FOUND/);
