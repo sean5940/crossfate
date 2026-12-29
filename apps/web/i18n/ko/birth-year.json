@@ -204,12 +204,12 @@
     },
     "year": {
       "title": "{year}년은 {color} {animal}의 해",
-      "metaTitle": "{year}년은 무슨 해, 무슨 띠? {ganji}년 {color} {animal}띠 해와 설날 · 교차운세",
-      "metaDescription": "{year}년은 {ganji}년, {color} {animal}의 해예요. 설날은 {newYear}이고 입춘은 {ipchun}이에요. 띠가 바뀌는 날과 그해 삼재띠, 환갑과 칠순을 맞는 해를 봐요.",
+      "metaTitle": "{year}년은 무슨 해, 무슨 띠? {ganji}년 뜻과 {color} {animal}띠 해, 설날 · 교차운세",
+      "metaDescription": "{year}년은 {ganji}년, {color} {animal}의 해예요. 설날은 {newYear}이고 입춘은 {ipchun}이에요. {ganji}년의 뜻과 띠가 바뀌는 날, 삼재띠, 환갑과 칠순을 맞는 해를 봐요.",
       "lead": {
-        "future": "간지로 {ganji}년이에요. 첫 글자 {stem:이} {element:을} 뜻해 {color} {animal}의 해라고 불러요.",
-        "current": "올해는 {ganji}년이에요. 첫 글자 {stem:이} {element:을} 뜻해 {color} {animal}의 해라고 불러요.",
-        "past": "지난 {ganji}년이에요. 첫 글자 {stem:이} {element:을} 뜻해 {color} {animal}의 해라고 불렀어요."
+        "future": "간지로 {ganji}년이에요. 앞 글자 {stem:이} {element:을} 뜻해 {color} {animal}의 해라고 불러요.",
+        "current": "올해는 {ganji}년이에요. 앞 글자 {stem:이} {element:을} 뜻해 {color} {animal}의 해라고 불러요.",
+        "past": "지난 {ganji}년이에요. 앞 글자 {stem:이} {element:을} 뜻해 {color} {animal}의 해라고 불렀어요."
       },
       "newer": "{year}년은 지난해예요. {next}년 보기",
       "upcoming": "이제 {next}년이 와요. {next}년 보기",
