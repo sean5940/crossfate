@@ -88,7 +88,7 @@ describe("제사 순서", () => {
 });
 
 describe("세 쪽의 글", () => {
-  const paragraphs = (page: Document) => new Set([...mainOf(page).querySelectorAll("p, dd, li, td")].filter((node) => node.children.length < 3 && node.closest('[data-ux-key$=".sources"]') === null).map(textOf).filter((text) => text.length > 18));
+  const paragraphs = (page: Document) => new Set([...mainOf(page).querySelectorAll("p, dd, li, td")].filter((node) => node.children.length < 3 && node.closest("aside") === null && node.closest('[data-ux-key$=".sources"]') === null).map(textOf).filter((text) => text.length > 18));
 
   it.each([[sang, order], [sang, jibang], [order, jibang]])("같은 문단이 없다", (one, other) => {
     const shared = [...paragraphs(one)].filter((text) => paragraphs(other).has(text));

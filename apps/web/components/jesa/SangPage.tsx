@@ -3,6 +3,7 @@ import type { JSX, ReactNode } from "react";
 
 import { dateWords } from "@/components/date-tools/messages";
 import { KR_BODY, KR_BRAND, KR_HEADLINE, KR_LABEL, KrPiece } from "@/components/newyear/kr-ui";
+import { ShopShelf } from "@/components/shop/ShopShelf";
 import { dateToolCopy } from "@/content/date-tools";
 import { JESA_COMMON } from "@/content/jesa/common";
 import { JESA_ENTRY } from "@/content/jesa/entry";
@@ -20,6 +21,7 @@ import { CALENDAR_YEAR } from "@/server/calendar/year-calendar";
 import { findPublicPage } from "@/server/seo/public-pages";
 
 import { Board } from "./Board";
+import { jesaKey } from "./keys";
 import { ANCHOR, Basis, CELL, HEAD_CELL, Items, JesaFrame, More, READ, SeeJibang, SendPiece, Sources } from "./parts";
 
 const headId = (board: BoardKey) => `${board}-title`;
@@ -52,6 +54,7 @@ export function SangPage({ locale, now }: { locale: JesaLocale; now: Date }): JS
         <SmallPiece />
         <SayingsPiece />
         <AvoidPiece />
+        <ShopShelf shelf="jesa" uxKey={(name) => jesaKey("sang", name)} />
         <SendPiece page="sang" path={path} text={shareTitle} />
         <More
           page="sang"

@@ -127,6 +127,8 @@ describe("글", () => {
     const problems = new Set<string>();
     for (const day of DAYS) {
       for (const node of documentAt(at(day)).querySelectorAll("main h1, main h2, main h3, main p, main a, main label, main legend, main button, main th, main td")) {
+        // 쿠팡이 정한 표시 문구는 우리 말투로 고칠 수 없다.
+        if (node.hasAttribute("data-shop-notice")) continue;
         const text = node.textContent?.trim() ?? "";
         if (/[{}*]|undefined|null|NaN/.test(text)) problems.add(`빈 자리: ${text}`);
         if (/(다가|는데|지만|면서|어서|아서|니까|[가-힣]고), /.test(text)) problems.add(`쉼표: ${text}`);

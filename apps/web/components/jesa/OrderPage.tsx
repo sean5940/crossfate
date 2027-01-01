@@ -2,6 +2,7 @@
 import type { JSX } from "react";
 
 import { KR_BODY, KR_BRAND, KR_HEADLINE, KR_LABEL, KR_READING, KrPiece } from "@/components/newyear/kr-ui";
+import { ShopShelf } from "@/components/shop/ShopShelf";
 import { JESA_COMMON } from "@/content/jesa/common";
 import { JESA_ENTRY } from "@/content/jesa/entry";
 import { CHANGE, CHARYE_ORDER, GIJE, ORDER_SOURCES, type OrderStep, PRAYER, SHORT, WHEN, WHO } from "@/content/jesa/order";
@@ -11,6 +12,7 @@ import { publicPath } from "@/i18n/public-path";
 import { JESA_49JAE_PATH, JESA_PATH, JESA_SANG_PATH } from "@/lib/jesa/paths";
 import { findPublicPage } from "@/server/seo/public-pages";
 
+import { jesaKey } from "./keys";
 import { ANCHOR, Basis, CELL, HEAD_CELL, Items, JesaFrame, More, READ, SeeJibang, SendPiece, Sources } from "./parts";
 
 const JUMPS = [
@@ -61,6 +63,7 @@ export function OrderPage({ locale }: { locale: JesaLocale }): JSX.Element {
             <Basis>{CHANGE.closingBasis}</Basis>
           </KrPiece>
         </div>
+        <ShopShelf shelf="jesa" uxKey={(name) => jesaKey("order", name)} />
         <SendPiece page="order" path={path} text={shareTitle} />
         <More
           page="order"

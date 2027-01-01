@@ -5,6 +5,7 @@ import { BirthYearFrame } from "@/components/birth-year/BirthYearFrame";
 import { KR_BODY, KR_BRAND, KR_CAPTION, KR_DISPLAY, KR_HEADLINE, KR_LABEL, KrIcon, KrPiece } from "@/components/newyear/kr-ui";
 import { KrFaq } from "@/components/newyear/KrFaq";
 import { KrTable } from "@/components/newyear/KrTable";
+import { ShopShelf } from "@/components/shop/ShopShelf";
 import { Link } from "@/components/ui/Link";
 import { YutLink } from "@/components/yut/YutLink";
 import { SEOLLAL_COPY } from "@/content/seollal";
@@ -45,6 +46,7 @@ export function SeollalPage({ locale, now }: { locale: SeollalLocale; now: Date 
         )}
         {view.train ? <Train /> : null}
         <Prepare locale={locale} shows={view.prepare} ipchun={view.ipchun} />
+        {view.prepare === "list" ? <ShopShelf shelf="seollal" uxKey={key} /> : null}
         <Section id="ahead" title={copy.ahead.title}>
           <KrTable uxKey={key("ahead")} columns={copy.ahead.columns} rows={view.aheadRows} />
           <p className={`${KR_CAPTION} mt-2`}>{copy.ahead.note}</p>
