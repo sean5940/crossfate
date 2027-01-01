@@ -228,7 +228,7 @@ describe("스크립트 없이 받는 글", () => {
   it("형제 쪽과 같은 문단이 없다", () => {
     const paragraphs = (of: Element) => new Set([...of.querySelectorAll("p, dd, li, td")].filter((node) => node.children.length < 3 && node.closest('[data-ux-key$=".sources"], [data-ux-key$=".more"]') === null).map(textOf).filter((text) => text.length > 18));
     const mine = paragraphs(main);
-    for (const sibling of [still(<SangPage locale="ko" now={NOW} />), still(<OrderPage locale="ko" />)]) {
+    for (const sibling of [still(<SangPage locale="ko" now={NOW} />), still(<OrderPage locale="ko" now={NOW} />)]) {
       const theirs = paragraphs(mainOf(sibling));
       expect([...mine].filter((text) => theirs.has(text) && !/보기$|원문을 확인했어요/.test(text))).toEqual([]);
       expect(sibling.querySelector('main a[href="/jesa/49jae"], a[href="/jesa/49jae"]')).not.toBeNull();

@@ -30,7 +30,7 @@ const NOW = new Date("2026-12-25T03:00:00Z");
 const doc = (page: ReactElement) =>
   new DOMParser().parseFromString(renderToStaticMarkup(<I18nProvider locale="ko" messages={pickClientMessages(getMessages("ko").ui)}>{page}</I18nProvider>), "text/html");
 const sang = doc(<SangPage locale="ko" now={NOW} />);
-const order = doc(<OrderPage locale="ko" />);
+const order = doc(<OrderPage locale="ko" now={NOW} />);
 const jibang = doc(<JibangPage locale="ko" />);
 const PAGES = [["sang", sang, SANG_SOURCES], ["order", order, ORDER_SOURCES], ["jibang", jibang, JIBANG_SOURCES]] as const;
 /** 바닥글과 내비를 뺀 이 쪽의 글이다. */
@@ -88,7 +88,7 @@ describe("제사 순서", () => {
 });
 
 describe("세 쪽의 글", () => {
-  const paragraphs = (page: Document) => new Set([...mainOf(page).querySelectorAll("p, dd, li, td")].filter((node) => node.children.length < 3 && node.closest("aside") === null && node.closest('[data-ux-key$=".sources"]') === null).map(textOf).filter((text) => text.length > 18));
+  const paragraphs = (page: Document) => new Set([...mainOf(page).querySelectorAll("p, dd, li, td")].filter((node) => node.children.length < 3 && node.closest('[data-ux-key$=".sources"]') === null).map(textOf).filter((text) => text.length > 18));
 
   it.each([[sang, order], [sang, jibang], [order, jibang]])("같은 문단이 없다", (one, other) => {
     const shared = [...paragraphs(one)].filter((text) => paragraphs(other).has(text));

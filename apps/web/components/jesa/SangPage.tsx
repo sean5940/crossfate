@@ -3,7 +3,7 @@ import type { JSX, ReactNode } from "react";
 
 import { dateWords } from "@/components/date-tools/messages";
 import { KR_BODY, KR_BRAND, KR_HEADLINE, KR_LABEL, KrPiece } from "@/components/newyear/kr-ui";
-import { ShopShelf } from "@/components/shop/ShopShelf";
+import { ShopBanner } from "@/components/shop/ShopBanner";
 import { dateToolCopy } from "@/content/date-tools";
 import { JESA_COMMON } from "@/content/jesa/common";
 import { JESA_ENTRY } from "@/content/jesa/entry";
@@ -54,7 +54,7 @@ export function SangPage({ locale, now }: { locale: JesaLocale; now: Date }): JS
         <SmallPiece />
         <SayingsPiece />
         <AvoidPiece />
-        <ShopShelf shelf="jesa" uxKey={(name) => jesaKey("sang", name)} />
+        <ShopBanner banner="jesa" now={now} uxKey={jesaKey("sang", "shop")} />
         <SendPiece page="sang" path={path} text={shareTitle} />
         <More
           page="sang"
