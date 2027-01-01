@@ -30,7 +30,7 @@ const NOW = new Date("2026-12-25T03:00:00Z");
 const doc = (page: ReactElement) =>
   new DOMParser().parseFromString(renderToStaticMarkup(<I18nProvider locale="ko" messages={pickClientMessages(getMessages("ko").ui)}>{page}</I18nProvider>), "text/html");
 const sang = doc(<SangPage locale="ko" now={NOW} />);
-const order = doc(<OrderPage locale="ko" />);
+const order = doc(<OrderPage locale="ko" now={NOW} />);
 const jibang = doc(<JibangPage locale="ko" />);
 const PAGES = [["sang", sang, SANG_SOURCES], ["order", order, ORDER_SOURCES], ["jibang", jibang, JIBANG_SOURCES]] as const;
 /** 바닥글과 내비를 뺀 이 쪽의 글이다. */
