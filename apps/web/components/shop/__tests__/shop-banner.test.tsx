@@ -21,7 +21,7 @@ describe("쿠팡 배너 조각", () => {
   });
 
   it("배너를 켜는 때의 처리방침에는 쿠팡이 받는 정보가 적혀 있다", () => {
-    const text = (now: Date): string => JSON.stringify(legalDocAt(findLegal("ko", "privacy")!, now, "ko").sections);
+    const text = (now: Date): string => JSON.stringify(legalDocAt(findLegal("ko", "privacy")!, now, "ko").doc.sections);
     expect(text(AFTER)).toContain("쿠팡이 IP 주소와 브라우저, 기기 종류를 받고 쿠키를 둘 수 있습니다.");
     expect(text(AFTER)).not.toContain("하나하나 구별하지 않습니다. 광고용 쿠키와 광고 추적 도구는 쓰지 않습니다.");
   });
