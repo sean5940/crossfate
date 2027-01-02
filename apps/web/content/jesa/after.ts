@@ -120,7 +120,7 @@ export const DEADLINES = {
       link: "조문 보기",
       href: "https://www.law.go.kr/법령/민법/제1019조",
     },
-    { name: "안심상속", about: "재산과 빚을 한 번에 조회", limit: "신청 기한은 정부24에서 확인하세요.", ask: "정부24, 주민센터", link: "정부24 안내 보기", href: "https://www.gov.kr/portal/onestopSvc/safeInheritance" },
+    { name: "안심상속", about: "재산과 빚을 한 번에 조회", limit: "돌아가신 달의 마지막 날부터 1년 안", note: "재산을 조회하는 기한이에요. 상속포기와 한정승인은 이보다 빠른 3개월 안에 정해야 해요.", ask: "정부24, 주민센터", link: "정부24 안내 보기", href: "https://www.gov.kr/portal/onestopSvc/safeInheritance" },
   ],
   checked: "{date}에 조문과 안내를 확인했어요.",
 } as const;
